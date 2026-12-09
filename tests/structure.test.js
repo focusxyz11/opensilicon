@@ -130,3 +130,9 @@ test('no source file grows into a monolith (800 lines)', () => {
     assert.ok(n <= 800, `${rel(f)} has ${n} lines: split it by what it draws or computes`);
   }
 });
+
+test('the lab never imports from the sandbox', () => {
+  for (const f of [...files('kernel', ['.js']), ...files('stage', ['.js']), ...files('columns', ['.js']), ...files('island', ['.js']), ...files('places', ['.js']), join(root, 'index.html')]) {
+    assert.ok(!/sandbox\//.test(readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')), `${rel(f)} reaches into sandbox/`);
+  }
+});
