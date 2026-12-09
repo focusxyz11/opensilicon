@@ -1,0 +1,35 @@
+# Open Silicon — notes for Claude
+
+The clean rebuild of focusxyz11/open-silicon-lab ("the old repo"). It replaces the old site once it is better. **Nothing new is designed here: existing resources are organized.** Read README.md first; it is the whole rulebook.
+
+## The rule
+**One level, one visual system. One row, one place on the island. A question is a light across cells.** Nothing outside the grid.
+
+- Levels and their systems: `kernel/levels.js` (Principle → Sketch, Intuition → Dive, Engineering → Stack and challenge, Exact → Real tool, Ensemble → Together). A renderer lives only in `columns/<system>/` and draws its level for every place.
+- Places: `kernel/places.js`. A place's own engines, cell content and tests live in `places/<place>/`.
+- The grid: `kernel/cells.js`. A cell is `filled` (with `from`: the old routes it ports from), `gap`, or `frontier` (Exact only, a new machine with no real tool yet: drawn as an open job, never a guess). A cell never names a visual system.
+- Questions: `kernel/questions.js`; each lights cells across places and levels. Content hangs from questions, never from pages. Never answer a question directly.
+- Read the grid through `kernel/grid.js`; nothing keeps its own copy.
+- `npm test` enforces all of this, including the folder structure. Never weaken a test to get green; if the rule must change, say so on the issue.
+
+## Adding something
+It is one of: a cell filled by its column's system, an engine, a question's light, or a challenge. Anything else goes in `sandbox/<idea>/` until it fits a slot. When you fill a cell, update its state in `kernel/cells.js` in the same PR.
+
+## Porting from the old repo
+Port what exists; do not redesign it. Each issue names the old paths. Clone the old repo read-only beside this one. Bring code across into the column or place it belongs to, simplify it to the new structure, and drop what the grid has no cell for (list it in the PR). Industry figures keep their source and date.
+
+## Key concepts (the owner's, always)
+First principles; challenge-based (the challenge comes before any explanation, judged by an engine with its trade-offs, never by a dial's position); visual-first (the picture explains, words are its caption); AI-native (AI computes and explores, people judge and understand); self-organizing (design only the floor). Next-generation computer architecture is the highest priority. Design must be clear, simple and powerful, at the standard of a modern game, or left out. Desktop first; the phone gets a simpler version on purpose.
+
+The owner dislikes: text in a small corner window or side panel, forced step-by-step guides, cartoon looks, wires from text to picture, preset two-option choices, abrupt transitions, long footers.
+
+## Code
+Plain ES modules, no framework, no build step. English only for now. Engines are pure and run headless in tests; every input and output states its unit and valid range, and whether it is measured or modeled.
+
+## Commands
+- `npm test`: must pass before you push.
+- `npm run grid`: print the grid and each cell's state.
+- `npm start`: serve locally on port 8000.
+
+## Workflow
+Branch, open a pull request, let the `test` check pass; the owner merges. Keep PRs focused, one issue each. The owner discusses concepts and standards, not details: settle a detail with the recommended option and write it on the issue. Labels: `task` (ready to build), `priority`, `to-decide` (a prepared choice with a reversible default you may take), `to-discuss` (no default; do not build). "Waits for: #n" lines mean wait until #n is merged.
