@@ -13,4 +13,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+      - run: npm ci
       - run: npm test
+      # the real page in Chrome (preinstalled on the runner): the island and every cell, desktop and phone
+      - run: npm run smoke
