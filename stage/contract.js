@@ -5,8 +5,10 @@
        mount(el, ctx) → { update(ctx), unmount() }
      }
 
-   mount draws into `el` (the stage); update redraws for a new ctx without a cut (same place, new state); unmount
-   removes everything it added. A column never imports an engine: it gets them through ctx.
+   mount draws its level of the place into the one world (ctx.world.place, already standing at the place's spot) and
+   says its one caption; update redraws for a new ctx without a cut; unmount removes everything it added. The camera
+   and the island belong to the stage: a column never moves between places, never makes a renderer of its own, and
+   never imports an engine (it gets them through ctx).
 
    ctx (read only):
      place, level        ids;  placeInfo, levelInfo   their entries in kernel/
@@ -14,6 +16,10 @@
      engines             the engines that judge this place at this level (kernel/engines.js)
      run(engine, input)  runs one with the contract checked
      lights              the questions lighting this cell
+     spot                where the place stands on the island { x, y, z, w }
+     world               the one world (stage/world.js): THREE, scene, camera, kit (materials by palette name,
+                         shapes), labels (HTML at 3D points), place (this cell's layer), onFrame(fn), flyTo(pose)
+     caption             the one caption: caption.say(text, { at: { obj, offset } }), at most 160 characters
      go(address)         moves the stage (the address is the only way to move) */
 
 import { SYSTEM_IDS } from '../kernel/levels.js';

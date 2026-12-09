@@ -27,7 +27,7 @@ Something new is one of: a place's cell (filled by its column's system), an engi
 
 ```
 kernel/     the grid as data: places, levels, cells, questions, the engine contract (draws nothing)
-stage/      the one stage: the address, the layer above, the column contract
+stage/      the one stage: the one 3D world and camera, labels, the caption, the address, the layer above, the column contract
 columns/    sketch, dive, stack, real, together (one renderer each, one contract)
 places/     one folder per place: its engines and cell content
 island/     the home: places on the island, zoom = scale

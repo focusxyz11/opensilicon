@@ -5,16 +5,23 @@ a { color: inherit; }
 button { font: inherit; color: inherit; }
 code { font: 400 13px/1.4 var(--mono); color: var(--muted); }
 
-/* the world: one frame at a time, crossfaded on a level move, zoomed going in and out */
+/* the world: one canvas, the whole screen */
 #world { position: fixed; inset: 0; }
-.frame { position: absolute; inset: 0; transition: opacity var(--move), transform var(--move), filter var(--move); }
-.enter-arrive, .enter-level { opacity: 0; }
-.enter-in { opacity: 0; transform: scale(.92); }
-.enter-out { opacity: 0; transform: scale(1.08); }
-.leave-level { opacity: 0; }
-.leave-in { opacity: 0; transform: scale(1.12); filter: blur(6px); }
-.leave-out { opacity: 0; transform: scale(.9); filter: blur(6px); }
-@media (prefers-reduced-motion: reduce) { .frame { transition: opacity 120ms linear; transform: none !important; filter: none !important; } }
+.world3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* labels: HTML over the world at 3D points */
+#labels { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+.label3 { position: absolute; left: 0; top: 0; pointer-events: auto; white-space: nowrap; transition: opacity var(--move); }
+.label3-off { opacity: 0; pointer-events: none; }
+.label-place { font: var(--t-label); padding: 6px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; backdrop-filter: blur(10px); cursor: pointer; box-shadow: var(--shadow); }
+.label-place:hover { border-color: var(--accent); }
+body[data-view=cell] .label-place { opacity: .0; pointer-events: none; }
+
+/* the caption: one at a time, short, low on the picture or beside its thing */
+.caption { position: fixed; z-index: 10; left: 50%; bottom: 112px; transform: translateX(-50%); max-width: min(640px, 86vw); margin: 0; text-align: center; font: var(--t-read); text-wrap: balance; text-shadow: 0 0 2px var(--bg), 0 0 12px var(--bg), 0 0 24px var(--bg); opacity: 0; transition: opacity var(--move); }
+.caption-on { opacity: 1; }
+.caption-anchor { pointer-events: none; }
+.caption-at { position: static; transform: none; max-width: 320px; text-align: left; }
 
 /* the layer above: the way home and where you are */
 .layer-top { position: fixed; z-index: 10; top: 18px; left: 22px; right: 22px; display: flex; align-items: baseline; gap: 22px; pointer-events: none; }
@@ -42,33 +49,10 @@ code { font: 400 13px/1.4 var(--mono); color: var(--muted); }
 .light-q { margin: 0; font: var(--t-q); }
 .light-next { margin-top: 8px; background: none; border: 1px solid var(--line); border-radius: 999px; padding: 2px 12px; font: var(--t-kicker); color: var(--muted); cursor: pointer; }
 
-/* placeholders: the cell, honestly, until its column is ported */
-.col { position: absolute; inset: 0; display: grid; place-items: center; padding: 120px 40px; }
-.ph { max-width: 720px; text-align: center; }
-.ph-state { font: var(--t-title); margin: 0 0 18px; }
-.ph-gap .ph-state, .ph-frontier .ph-state { color: var(--muted); }
-.ph-runs { list-style: none; padding: 0; margin: 0 0 18px; }
-.ph-runs li { display: flex; gap: 10px; justify-content: center; align-items: baseline; flex-wrap: wrap; }
-.eng { font: var(--t-kicker); color: var(--muted); }
-.fig { font: var(--t-fig); }
-.unit { font: var(--t-small); color: var(--muted); }
-.kind { font: var(--t-kicker); text-transform: uppercase; letter-spacing: .08em; }
-.kind-measured { color: var(--measured); }
-.kind-modeled { color: var(--modeled); }
-.ph-note { font: var(--t-small); color: var(--muted); }
-
-/* the island's placeholder */
-.island { position: absolute; inset: 0; display: flex; gap: 56px; align-items: center; justify-content: center; padding: 80px 40px; flex-wrap: wrap; }
-.isle { display: grid; gap: 14px; }
-.isle-title { margin: 0; font: var(--t-kicker); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.isle-places { display: grid; gap: 10px; }
-.place { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; min-width: 240px; padding: 14px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); text-decoration: none; transition: transform var(--move), border-color var(--move); }
-.place:hover { transform: translateY(-2px); border-color: var(--accent); }
-.place-name { font: var(--t-label); }
-.place-tag { font: var(--t-kicker); color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
-
 @media (max-width: 720px) {
-  .lv { min-width: 0; padding: 8px 10px; }
+  .layer-strip { left: 8px; right: 8px; transform: none; justify-content: space-between; gap: 2px; padding: 4px; }
+  .lv { min-width: 0; padding: 7px 8px; }
+  .lv-name { font: 700 13px/1.2 var(--sans); }
   .lv-judge { display: none; }
-  .island { gap: 28px; }
+  .caption { bottom: 96px; }
 }

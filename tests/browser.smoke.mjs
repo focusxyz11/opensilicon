@@ -19,14 +19,16 @@ const server = createServer(async (req, res) => {
 }).listen(0);
 const base = `http://localhost:${server.address().port}/`;
 
-const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : { channel: 'chrome' });
+const args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
+const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args } : { channel: 'chrome', args });
 const failures = [];
 for (const [width, height, scheme, tag] of [[1280, 820, 'dark', 'desktop'], [390, 844, 'light', 'phone']]) {
   const page = await browser.newPage({ viewport: { width, height }, colorScheme: scheme });
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   page.on('pageerror', e => failures.push(`${tag}: ${e.message}`));
   await page.goto(base + '#/');
-  await page.waitForSelector('.place');
+  await page.waitForSelector('.label-place');
+  if (!(await page.locator('canvas.world3d').count())) failures.push(`${tag}: no world canvas`);
   for (const p of PLACE_IDS) for (const l of LEVEL_IDS) {
     await page.evaluate(h => { location.hash = h; }, `#/${p}/${l}`);
     await page.waitForFunction(t => document.title.startsWith(t), (await placeName(page, p)));
@@ -37,14 +39,14 @@ for (const [width, height, scheme, tag] of [[1280, 820, 'dark', 'desktop'], [390
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => location.hash === '#/');
   await page.waitForTimeout(600);
-  const frames = await page.locator('.frame').count();
-  if (frames !== 1) failures.push(`${tag}: ${frames} frames left on the stage, expected 1`);
+  const canvases = await page.locator('canvas').count();
+  if (canvases !== 1) failures.push(`${tag}: ${canvases} canvases, expected the one world`);
   await page.close();
 }
 await browser.close();
 server.close();
 if (failures.length) { console.error('Browser check failed:\n' + failures.join('\n')); process.exit(1); }
-console.log(`Browser check passed: the island and ${PLACE_IDS.length * LEVEL_IDS.length} cells, desktop and phone.`);
+console.log(`Browser check passed: the world, the island and ${PLACE_IDS.length * LEVEL_IDS.length} cells, desktop and phone.`);
 
 async function placeName(page, id) {
   const { place } = await import('../kernel/grid.js');

@@ -18,6 +18,12 @@
   --t-fig: 500 18px/1.2 var(--mono);
   --t-kicker: 600 11px/1.4 var(--mono);
   --move: 420ms cubic-bezier(.2, .7, .2, 1);
+  /* the 3D world: its colours, light and glow, read by stage/world.js (from the old repo's src/v2/kit3d.js) */
+  --w-sky: #0b1120; --w-ground: #1d2a33; --w-grass: #1f3a32; --w-sea: #0e2238; --w-road: #343c4c; --w-road-line: #6b7586;
+  --w-white: #c9d1dc; --w-wall: #3a4456; --w-slate: #55657c; --w-dark: #1c2330; --w-metal: #7d8796; --w-glass: #5aa9e6;
+  --w-accent: #5aa9ff; --w-warm: #ffb347; --w-good: #45d08a; --w-bad: #ff6b62; --w-sand: #6e6047; --w-chip: #1d222a;
+  --w-silicon: #3d4f70; --w-oxide: #8fb3d9; --w-gate: #b5683a; --w-electron: #5aa9ff;
+  --w-hemi-sky: #6f86b6; --w-hemi-ground: #10141c; --w-sun: #a9bff0; --w-hemi-i: .5; --w-sun-i: .9; --w-glow: 1;
   color-scheme: dark;
 }
 :root[data-theme=light] {
@@ -25,6 +31,11 @@
   --ink: #16202e; --muted: #5b6a80; --accent: #2f7de1; --accent-ink: #fff;
   --measured: #1f9d5c; --modeled: #2f7de1; --guess: #b86e00;
   --shadow: 0 18px 50px rgba(30, 50, 80, .18); color-scheme: light;
+  --w-sky: #cfe0ee; --w-ground: #b9cf9e; --w-grass: #93b679; --w-sea: #6fa8d0; --w-road: #6f7682; --w-road-line: #f4f1ea;
+  --w-white: #f3f1ec; --w-wall: #dcd8d0; --w-slate: #5d6b7e; --w-dark: #2f3a4a; --w-metal: #b7bec8; --w-glass: #9fc4dc;
+  --w-accent: #2f7de1; --w-warm: #f0a33a; --w-good: #2fa36b; --w-bad: #d8504a; --w-sand: #e6cf9c; --w-chip: #2a2f38;
+  --w-silicon: #7f8da2; --w-oxide: #c9d4e2; --w-gate: #b5683a; --w-electron: #2f7de1;
+  --w-hemi-sky: #eaf2ff; --w-hemi-ground: #8a8270; --w-sun: #fff1dc; --w-hemi-i: .55; --w-sun-i: 2.1; --w-glow: 0;
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme]) {
@@ -32,5 +43,10 @@
     --ink: #16202e; --muted: #5b6a80; --accent: #2f7de1; --accent-ink: #fff;
     --measured: #1f9d5c; --modeled: #2f7de1; --guess: #b86e00;
     --shadow: 0 18px 50px rgba(30, 50, 80, .18); color-scheme: light;
+    --w-sky: #cfe0ee; --w-ground: #b9cf9e; --w-grass: #93b679; --w-sea: #6fa8d0; --w-road: #6f7682; --w-road-line: #f4f1ea;
+    --w-white: #f3f1ec; --w-wall: #dcd8d0; --w-slate: #5d6b7e; --w-dark: #2f3a4a; --w-metal: #b7bec8; --w-glass: #9fc4dc;
+    --w-accent: #2f7de1; --w-warm: #f0a33a; --w-good: #2fa36b; --w-bad: #d8504a; --w-sand: #e6cf9c; --w-chip: #2a2f38;
+    --w-silicon: #7f8da2; --w-oxide: #c9d4e2; --w-gate: #b5683a; --w-electron: #2f7de1;
+    --w-hemi-sky: #eaf2ff; --w-hemi-ground: #8a8270; --w-sun: #fff1dc; --w-hemi-i: .55; --w-sun-i: 2.1; --w-glow: 0;
   }
 }
