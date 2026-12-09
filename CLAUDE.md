@@ -21,6 +21,8 @@ Port what exists; do not redesign it. Each issue names the old paths. Clone the 
 ## Key concepts (the owner's, always)
 First principles; challenge-based (the challenge comes before any explanation, judged by an engine with its trade-offs, never by a dial's position); visual-first (the picture explains, words are its caption); AI-native (AI computes and explores, people judge and understand); self-organizing (design only the floor). Next-generation computer architecture is the highest priority. Design must be clear, simple and powerful, at the standard of a modern game, or left out. Desktop first; the phone gets a simpler version on purpose.
 
+**Designed like a game** (the owner, 9 December 2026, old repo #1267): exploring is one continuous experience, as in a 3D game, never broken abruptly into a completely different view; zooming in is continuous. The world shows real looks only, and the concept level never mixes into it: concepts, lenses, challenges and progress are a layer designed above the world, in the scene's own style, never objects standing in it. No new visual system and no prototype of one. Labels are HTML over projected points, never words drawn into a 3D scene. On the picture, questions are met one at a time.
+
 The owner dislikes: text in a small corner window or side panel, forced step-by-step guides, cartoon looks, wires from text to picture, preset two-option choices, abrupt transitions, long footers.
 
 ## Code
@@ -32,4 +34,6 @@ Plain ES modules, no framework, no build step. English only for now. Engines are
 - `npm start`: serve locally on port 8000.
 
 ## Workflow
-Branch, open a pull request, let the `test` check pass; the owner merges. Keep PRs focused, one issue each. The owner discusses concepts and standards, not details: settle a detail with the recommended option and write it on the issue. Labels: `task` (ready to build), `priority`, `to-decide` (a prepared choice with a reversible default you may take), `to-discuss` (no default; do not build). "Waits for: #n" lines mean wait until #n is merged.
+Branch, open a pull request, let the `test` check pass. The scheduled shifts (evening and night) merge their own green PRs and never a red one; a chat session leaves merging to the owner; nobody ever merges, closes or edits a PR the owner opened. Keep PRs focused, one issue each; close it with `Closes #n`. Sizes: `size:small` (words, docs, one data file, or a fix inside one view, under ~100 lines), `size:medium` (one column renderer, one place, or one engine with its tests), `size:large` (shared files beyond additions, or several columns or places). `unblocks` marks what other work waits on: built first. The owner discusses concepts and standards, not details: settle a detail with the recommended option and write it on the issue. Labels: `task` (ready to build), `priority`, `to-decide` (a prepared choice with a reversible default you may take), `to-discuss` (no default; do not build). "Waits for: #n" lines mean wait until #n is merged. A `to-decide` with no answer from the owner by the start of the next night is built with its default, noted on the issue, and labelled `default-built`. Never edit `.github/workflows/` without the owner.
+
+The old repo (focusxyz11/open-silicon-lab) is frozen: read it, port from it, never build there.
