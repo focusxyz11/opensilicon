@@ -1,0 +1,81 @@
+/* The benchmark's additions to the stage's style (assets/stage.css). Colours and type only through
+   assets/tokens.css. Aiming for: assets/stage.css, once #23 is approved. */
+
+/* the one place for control: what you can change sits on the level strip, one panel */
+.layer-strip { left: 0; right: 0; transform: none; width: max-content; max-width: calc(100vw - 16px); margin: 0 auto; display: grid; grid-template-columns: repeat(5, auto); gap: 2px 6px; border-radius: 30px; }
+.lv { border-radius: 24px; }
+.tray { grid-column: 1 / -1; display: flex; justify-content: center; gap: 12px 34px; padding: 12px 26px 10px; }
+.tray-in { animation: tray-in var(--move) both; }
+@keyframes tray-in { from { opacity: 0; transform: translateY(6px); } }
+.dial { flex: 0 1 230px; display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 10px; row-gap: 6px; cursor: pointer; }
+.dial-name { font: 400 12.5px/1.3 var(--sans); color: var(--muted); white-space: nowrap; }
+.dial-value { font: 500 12.5px/1.3 var(--mono); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dial input { grid-column: 1 / -1; -webkit-appearance: none; appearance: none; width: 100%; height: 18px; margin: 0; background: none; cursor: pointer; --at: 50%; }
+.dial input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--at), var(--line) var(--at)); }
+.dial input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--at), var(--line) var(--at)); }
+.dial input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: 50%; background: var(--ink); border: 3px solid var(--accent); box-shadow: var(--shadow); transition: transform var(--move); }
+.dial input::-moz-range-thumb { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); border: 3px solid var(--accent); }
+.dial input:hover::-webkit-slider-thumb, .dial input:focus-visible::-webkit-slider-thumb { transform: scale(1.2); }
+.dial input:focus-visible { outline: none; }
+
+/* each judge carries its engine's verdict: yes, not yet, or no judge yet */
+.lv-name::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; vertical-align: 1px; border: 1.5px solid var(--muted); opacity: .55; transition: background var(--move), border-color var(--move), opacity var(--move); }
+.lv[data-verdict=yes] .lv-name::before { background: var(--good); border-color: var(--good); opacity: 1; }
+.lv[data-verdict=no] .lv-name::before { border-color: var(--warm); opacity: 1; }
+.lv-on .lv-name::before { border-color: var(--accent-ink); }
+.lv-on[data-verdict=yes] .lv-name::before { background: var(--accent-ink); border-color: var(--accent-ink); }
+
+/* figures on the object: a number at its part, saying how true it is */
+.fig { pointer-events: none; display: grid; justify-items: center; gap: 1px; padding: 7px 12px 6px; text-align: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; backdrop-filter: blur(10px); animation: fig-in var(--move) both; }
+@keyframes fig-in { from { opacity: 0; } }
+.fig-out { opacity: 0; transition: opacity var(--move); }
+.fig-value { font: var(--t-fig); }
+.fig-what { font: 400 12.5px/1.3 var(--sans); color: var(--muted); }
+.fig-mark { margin-top: 2px; font: var(--t-kicker); letter-spacing: .08em; text-transform: uppercase; }
+.fig-rough .fig-mark { color: var(--guess); }
+.fig-computed .fig-mark { color: var(--modeled); }
+.fig-exact .fig-mark { color: var(--measured); }
+.fig-tone-warm .fig-value { color: var(--warm); }
+.fig-tone-bad .fig-value { color: var(--bad); }
+/* a part's name: the quiet kind */
+.fig-name { padding: 0; background: none; border: 0; backdrop-filter: none; font: 400 13px/1.3 var(--sans); color: var(--ink); text-shadow: 0 0 2px var(--bg), 0 0 10px var(--bg), 0 0 18px var(--bg); }
+/* today's bar: today's value a tick, yours a dot */
+.fig-bar { position: relative; width: 88px; height: 12px; margin: 4px 0 1px; }
+.fig-bar::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; height: 2px; border-radius: 1px; background: var(--line); }
+.fig-today { position: absolute; top: 0; width: 2px; height: 12px; margin-left: -1px; background: var(--ink); }
+.fig-you { position: absolute; top: 1px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--muted); transition: left var(--move), background var(--move); }
+.fig-bar-ahead .fig-you { background: var(--good); }
+.fig-bar-behind .fig-you { background: var(--warm); }
+/* the real tool's curve */
+.fig-curve { display: block; margin: 4px 0 1px; overflow: visible; }
+.fig-curve-line { fill: none; stroke: var(--measured); stroke-width: 2; stroke-linejoin: round; }
+.fig-curve-floor { stroke: var(--modeled); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.fig-curve-dot { fill: var(--ink); }
+
+/* the caption beside its thing: at most two lines */
+.caption { left: 0; right: 0; transform: none; width: fit-content; margin: 0 auto; bottom: calc(var(--strip-h, 150px) + 44px); max-width: min(560px, 88vw); }
+
+/* the question: a light above the picture */
+.layer-light { top: 58px; width: min(640px, 88vw); pointer-events: none; }
+.layer-light::before { content: ""; position: absolute; left: 50%; top: -74px; width: 420px; height: 150px; transform: translateX(-50%); background: radial-gradient(closest-side, var(--warm), transparent); opacity: .16; z-index: -1; }
+.light-q { text-wrap: balance; text-shadow: 0 0 2px var(--bg), 0 0 14px var(--bg); }
+.where { transition: opacity var(--move); }
+
+@media (max-width: 720px) {
+  .layer-strip { border-radius: 22px; }
+  .layer-strip { grid-template-columns: repeat(5, 1fr); width: auto; left: 8px; right: 8px; gap: 2px; }
+  .lv { border-radius: 16px; padding: 9px 2px; }
+  .lv-name { font: 700 11px/1.2 var(--sans); }
+  .lv-name::before { display: block; margin: 0 auto 4px; }
+  .tray { gap: 8px 18px; padding: 10px 14px 8px; flex-wrap: wrap; }
+  .dial { flex: 1 1 40%; }
+  .layer-light { top: 50px; }
+  .light-q { font: italic 400 16px/1.35 var(--serif); }
+  .fig { padding: 5px 9px 4px; }
+  .fig-value { font: 500 15px/1.2 var(--mono); }
+  .fig-name { display: none; }
+  .caption { font: var(--t-small); bottom: calc(var(--strip-h, 150px) + 30px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tray-in, .fig { animation: none; }
+}
