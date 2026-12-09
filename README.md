@@ -2,7 +2,7 @@
 
 An open lab for the next generation of computer architecture: face a real challenge first, see it from pure concept to the real world, and compare your design with everyone else's.
 
-This repo is the clean rebuild of [open-silicon-lab](https://github.com/focusxyz11/open-silicon-lab). The old site stays live until this one is better, and then this one replaces it. **Nothing new gets designed here: existing resources get organized.**
+It is one world. Every place stands on the island, from the atom to the machines; every place can be seen at five levels, from the idea alone to the real tools; and the core questions connect them all.
 
 ## The rule (the whole rulebook)
 
