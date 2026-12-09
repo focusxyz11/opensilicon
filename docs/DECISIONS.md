@@ -2,6 +2,12 @@
 
 The owner's decisions, newest first, one short entry each: what was decided and why. Decisions from before the rebuild are in the old repo's `docs/DECISIONS.md` (focusxyz11/open-silicon-lab). This file stays under 600 lines (`tests/structure.test.js`): when it nears that, older entries are condensed into one line each.
 
+## 9 December 2026 (evening): the daily loop, spec first
+
+- **The evening prototypes and specifies; the night builds only what is specified.** A task is `spec-ready` when its spec settles every detail and, if it is seen, its prototype has screenshots checked against the design bar. The night builds nothing else, and stops when the queue is empty. So that this time it succeeds: no detail is decided while building.
+- **Both shifts run on Opus** at the beginning of the rebuild.
+- **The evening builds the core prototype first:** tonight, the design benchmark (#23), which the owner approves in a day session.
+
 ## 9 December 2026 (afternoon): design first, and the domains
 
 - **Start over on the whole project, not from zero.** Concept, content, engines, design and workflow are all reconsidered from the beginning; what the old repo already has is reused wherever it holds up.

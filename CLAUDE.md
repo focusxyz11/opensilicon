@@ -46,6 +46,12 @@ Plain ES modules, no framework, no build step. English only for now. Engines are
 - `npm run smoke`: open the island and every cell in Chrome; must pass before you push.
 - `npm start`: serve locally on port 8000.
 
+## The daily loop
+- **Day** (the owner, in chat): concept and standards; approves prototypes.
+- **Evening** (5:15–8:45 PM New York, Opus): the prototype-and-spec shift. Builds the core prototype in `sandbox/`, finishes the important tasks, and turns the night's tasks into complete specs: the files, what each draws or computes, the cells it fills, every detail settled, Done-when lines a test can check, and a prototype with screenshots for anything seen. Then it labels the task `spec-ready`.
+- **Night** (1:30–7:30 AM, Opus): builds **only** `spec-ready` tasks, exactly to the spec. A gap in a spec goes back to the evening, written on the issue; the night never decides a detail and never files new work. When the queue is empty, it stops.
+- **Morning:** the report on the plan issue, with screenshots, checked against the design bar (#23).
+
 ## Workflow
 Branch, open a pull request, let the `test` check pass. The scheduled shifts (evening and night) merge their own green PRs and never a red one; a chat session leaves merging to the owner; nobody ever merges, closes or edits a PR the owner opened. Keep PRs focused, one issue each; close it with `Closes #n`. Sizes: `size:small` (words, docs, one data file, or a fix inside one view, under ~100 lines), `size:medium` (one column renderer, one place, or one engine with its tests), `size:large` (shared files beyond additions, or several columns or places). `unblocks` marks what other work waits on: built first. The owner discusses concepts and standards, not details: settle a detail with the recommended option and write it on the issue. Labels: `task` (ready to build), `priority`, `to-decide` (a prepared choice with a reversible default you may take), `to-discuss` (no default; do not build). "Waits for: #n" lines mean wait until #n is merged. A `to-decide` with no answer from the owner by the start of the next night is built with its default, noted on the issue, and labelled `default-built`. Never edit `.github/workflows/` without the owner.
 
