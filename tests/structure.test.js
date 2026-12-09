@@ -86,6 +86,15 @@ test('the kernel draws nothing and imports no drawing', () => {
   }
 });
 
+test('one renderer: only stage/world.js makes one; columns, places and the island draw through ctx.world', () => {
+  for (const f of [...files('columns', ['.js']), ...files('island', ['.js']), ...files('places', ['.js']), ...files('stage', ['.js'])]) {
+    if (rel(f) === 'stage/world.js') continue;
+    const src = readFileSync(f, 'utf8');
+    assert.ok(!/WebGLRenderer|getContext\(['"](webgl|2d)/.test(src), `${rel(f)} makes a renderer of its own`);
+    assert.ok(!/assets\/vendor\/three/.test(src) || rel(f) === 'stage/kit.js', `${rel(f)} imports three.js directly: use ctx.world.THREE`);
+  }
+});
+
 test('columns and the island never import an engine: they get engines through ctx', () => {
   for (const f of [...files('columns', ['.js']), ...files('island', ['.js'])]) {
     assert.ok(!/places\/[^'"]*\/engines\//.test(readFileSync(f, 'utf8')), `${rel(f)} imports an engine directly`);
@@ -100,9 +109,9 @@ test('colours live only in assets/tokens.css', () => {
     readFileSync(f, 'utf8').split('\n').forEach((line, i) =>
       assert.ok(!hex.test(line) && !/rgba?\(/.test(line), `${rel(f)}:${i + 1} has a colour; name it in assets/tokens.css`));
   }
-  const quotedHex = /['"`]#[0-9a-fA-F]{6}['"`]/;
-  for (const f of [...files('columns', ['.js']), ...files('stage', ['.js']), ...files('island', ['.js'])]) {
-    assert.ok(!quotedHex.test(readFileSync(f, 'utf8')), `${rel(f)} has a colour; read it from the tokens`);
+  const codeColour = /['"`]#[0-9a-fA-F]{6}['"`]|\b0x[0-9a-fA-F]{6}\b/;
+  for (const f of [...files('columns', ['.js']), ...files('stage', ['.js']), ...files('island', ['.js']), ...files('places', ['.js'])]) {
+    assert.ok(!codeColour.test(readFileSync(f, 'utf8')), `${rel(f)} has a colour; use a palette name from assets/tokens.css (kit.mat('metal'))`);
   }
 });
 

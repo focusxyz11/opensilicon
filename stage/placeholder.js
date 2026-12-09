@@ -1,40 +1,38 @@
-/* What a column draws until its real renderer is ported: the cell, honestly. A filled cell names the old routes it
-   comes from, a gap says which system will draw it, a frontier says no real tool exists yet. Any engine judging the
-   cell runs live, so the whole pipe (kernel → engine → column) works before the drawing does. */
-
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/* What a column draws until its real renderer is brought over: the cell, honestly, in the one world. A soft ring at
+   the place, and one caption: where the cell comes from (filled), that nothing draws it yet (gap), or that no real
+   tool exists yet (frontier). Any engine judging the cell runs live, its figure in the caption, so the whole pipe
+   (kernel → engine → column → world) works before the drawing does. */
 
 export function placeholderColumn(system, issue) {
   return {
     system,
     mount(el, ctx) {
-      const root = document.createElement('section');
-      root.className = 'col col-' + system;
-      el.append(root);
-      const draw = c => { root.innerHTML = body(c, issue); };
-      draw(ctx);
-      return { update: draw, unmount: () => root.remove() };
+      const { world } = ctx;
+      let ring = null;
+      if (world) {
+        const T = world.THREE, kind = { filled: 'accent', gap: 'slate', frontier: 'warm' }[ctx.cell.state];
+        ring = new T.Mesh(new T.TorusGeometry(ctx.spot.w * 0.78, 0.07, 12, 96), world.kit.glow(kind, 1.2));
+        ring.rotation.x = Math.PI / 2; ring.position.y = 0.05;
+        world.place.add(ring);
+      }
+      const say = c => ctx.caption.say(text(c, issue));
+      say(ctx);
+      return {
+        update: say,
+        unmount() { if (ring) { ring.removeFromParent(); ring.geometry.dispose(); } }
+      };
     }
   };
 }
 
-function body(ctx, issue) {
+function text(ctx, issue) {
   const { cell } = ctx;
-  const state = cell.state === 'filled'
-    ? `To port from ${cell.from.map(r => `<code>${esc(r)}</code>`).join(', ')}`
-    : cell.state === 'gap'
-      ? 'A gap: nothing draws this yet'
-      : 'The frontier: no real tool exists for this machine yet. An open job, never a guess.';
-  const runs = ctx.engines.map(e => {
+  const figures = ctx.engines.map(e => {
     const out = ctx.run(e);
-    const vals = Object.entries(out.values).map(([k, v]) =>
-      `<span class="fig">${v.toPrecision(3)}</span> <span class="unit">${esc(e.outputs[k].unit)}</span>` +
-      `<span class="kind kind-${e.outputs[k].kind}">${e.outputs[k].kind}</span>`).join(' ');
-    return `<li><span class="eng">${esc(e.id)}</span> ${vals}</li>`;
-  }).join('');
-  return `<div class="ph ph-${cell.state}">
-    <p class="ph-state">${state}</p>
-    ${runs ? `<ul class="ph-runs">${runs}</ul>` : ''}
-    <p class="ph-note">Placeholder of the ${esc(ctx.levelInfo.name)} column until #${issue} ports it.</p>
-  </div>`;
+    return Object.entries(out.values).map(([k, v]) => `${v.toPrecision(3)} ${e.outputs[k].unit}`).join(', ');
+  }).filter(Boolean).join('; ');
+  const state = cell.state === 'filled' ? `${ctx.levelInfo.name} comes from the old ${cell.from[0]}`
+    : cell.state === 'gap' ? `Nothing draws ${ctx.placeInfo.name} at ${ctx.levelInfo.name} yet`
+      : 'The frontier: no real tool exists for this machine yet';
+  return (figures ? `${figures}. ` : '') + `${state} (#${issue}).`;
 }

@@ -15,7 +15,7 @@ The clean rebuild of focusxyz11/open-silicon-lab ("the old repo"). It replaces t
 ## Adding something
 It is one of: a cell filled by its column's system, an engine, a question's light, or a challenge. Anything else goes in `sandbox/<idea>/` until it fits a slot. When you fill a cell, update its state in `kernel/cells.js` in the same PR.
 
-- **A column** replaces the placeholder in `columns/<system>/index.js` and keeps the contract in `stage/contract.js`: `mount(el, ctx) → { update, unmount }`. It draws its level for every place and gets engines only through `ctx`.
+- **A column** replaces the placeholder in `columns/<system>/index.js` and keeps the contract in `stage/contract.js`: `mount(el, ctx) → { update, unmount }`. It draws its level for every place into the one world (`ctx.world.place`, with materials by palette name from `ctx.world.kit`), says one caption (`ctx.caption`), and gets engines only through `ctx`. Only `stage/world.js` makes a renderer; the camera and the island belong to the stage.
 - **An engine** goes in `places/<place>/engines/<name>.js`, follows `kernel/engines.js` (inputs with unit, range and default; outputs with unit and measured or modeled), and is listed in `places/<place>/index.js`. `places/switch/engines/swing.js` is the example.
 - **Style** only through the variables in `assets/tokens.css`; a new colour or typeface is named there first.
 
