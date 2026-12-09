@@ -1,0 +1,14 @@
+{
+  "name": "opensilicon",
+  "private": true,
+  "type": "module",
+  "description": "An open lab for the next generation of computer architecture",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "grid": "node kernel/grid.js",
+    "start": "npx --yes http-server -p 8000 -c-1 ."
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
