@@ -2,6 +2,12 @@
 
 The owner's decisions, newest first, one short entry each: what was decided and why. Decisions from before the rebuild are in the old repo's `docs/DECISIONS.md` (focusxyz11/open-silicon-lab). This file stays under 600 lines (`tests/structure.test.js`): when it nears that, older entries are condensed into one line each.
 
+## 9 December 2026 (afternoon): design first, and the domains
+
+- **Start over on the whole project, not from zero.** Concept, content, engines, design and workflow are all reconsidered from the beginning; what the old repo already has is reused wherever it holds up.
+- **Design comes first** (#23). The old site drew one switch in four styles and wrapped every picture in text panels. One place, the switch at all five levels entered from the island, is designed to the full standard in a day session with the owner; it becomes the design reference. The tasks that draw wait for it; the tasks that draw nothing go ahead.
+- **The domains:** `opensilicon.cc` is the new site (this repo); `cc.opensilicon.cc` keeps the old one live.
+
 ## 9 December 2026: the rebuild
 
 - **A new repo, built beside the old one, replaces it once better.** The old lab had about ten overlapping ways of organizing (grid, faces, places, turns, rungs, levels × parts, lenses, kinds of view, modes, moves), 111 engines, and 900 KB of documents. Each iteration had added a system. The old repo is frozen: read it, port from it.
