@@ -15,6 +15,18 @@ The clean rebuild of focusxyz11/open-silicon-lab ("the old repo"). It replaces t
 ## Adding something
 It is one of: a cell filled by its column's system, an engine, a question's light, or a challenge. Anything else goes in `sandbox/<idea>/` until it fits a slot. When you fill a cell, update its state in `kernel/cells.js` in the same PR.
 
+- **A column** replaces the placeholder in `columns/<system>/index.js` and keeps the contract in `stage/contract.js`: `mount(el, ctx) → { update, unmount }`. It draws its level for every place and gets engines only through `ctx`.
+- **An engine** goes in `places/<place>/engines/<name>.js`, follows `kernel/engines.js` (inputs with unit, range and default; outputs with unit and measured or modeled), and is listed in `places/<place>/index.js`. `places/switch/engines/swing.js` is the example.
+- **Style** only through the variables in `assets/tokens.css`; a new colour or typeface is named there first.
+
+## Lessons from the old repo (each is now a test)
+- Each view grew its own shell and look → one stage, one column contract, colours only in the tokens.
+- Engines in many shapes, some duplicated → one engine contract; every engine runs headless at its levels.
+- Rules in 900 KB of documents → rules in tests; README ≤ 80 lines, CLAUDE.md ≤ 100, at most 4 docs.
+- One topic spread over six folders → one folder per place, one per column.
+- Shifts filed new ideas faster than the design could hold them → shifts only file port tasks from `docs/INVENTORY.md` and the grid's gaps.
+- Bugs only a browser sees → `npm run smoke` opens every cell in Chrome on every PR.
+
 ## Porting from the old repo
 Port what exists; do not redesign it. Each issue names the old paths. Clone the old repo read-only beside this one. Bring code across into the column or place it belongs to, simplify it to the new structure, and drop what the grid has no cell for (list it in the PR). Industry figures keep their source and date.
 
@@ -31,6 +43,7 @@ Plain ES modules, no framework, no build step. English only for now. Engines are
 ## Commands
 - `npm test`: must pass before you push.
 - `npm run grid`: print the grid and each cell's state.
+- `npm run smoke`: open the island and every cell in Chrome; must pass before you push.
 - `npm start`: serve locally on port 8000.
 
 ## Workflow

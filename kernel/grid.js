@@ -36,4 +36,4 @@ export function table() {
   return [head, ...rows].join('\n');
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) console.log(table());
+if (typeof process !== 'undefined' && import.meta.url === `file://${process.argv[1]}`) console.log(table());

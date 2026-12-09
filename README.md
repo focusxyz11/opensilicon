@@ -26,12 +26,16 @@ Something new is one of: a place's cell (filled by its column's system), an engi
 ## Where things are
 
 ```
-kernel/     places, levels, questions, engines registry, ledger
-columns/    sketch, dive, stack, real, together (one renderer each)
-places/     one folder per place: its engines, cells' content, tests
+kernel/     the grid as data: places, levels, cells, questions, the engine contract (draws nothing)
+stage/      the one stage: the address, the layer above, the column contract
+columns/    sketch, dive, stack, real, together (one renderer each, one contract)
+places/     one folder per place: its engines and cell content
 island/     the home: places on the island, zoom = scale
+assets/     the one style (tokens.css: every colour and typeface)
 sandbox/    prototypes and brainstorms, anything goes
 ```
+
+`#/` is the island; `#/<place>/<level>` is a cell. `npm test` checks the rule; `npm run smoke` opens every cell in Chrome.
 
 Plain ES modules, no framework, no build step. English first.
 

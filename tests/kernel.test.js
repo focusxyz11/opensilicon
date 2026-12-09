@@ -77,7 +77,7 @@ test('seventeen questions; each light falls on a real cell', () => {
 });
 
 /* nothing outside the grid, in the folders too */
-const ALLOWED_DIRS = ['kernel', 'columns', 'places', 'island', 'sandbox', 'tests', 'docs', 'assets', '.github', '.git', 'node_modules'];
+const ALLOWED_DIRS = ['kernel', 'stage', 'columns', 'places', 'island', 'sandbox', 'tests', 'docs', 'assets', '.github', '.git', 'node_modules'];
 const dirs = d => existsSync(d) ? readdirSync(d).filter(n => statSync(join(d, n)).isDirectory()) : [];
 
 test('top-level folders are only the README\'s', () => {

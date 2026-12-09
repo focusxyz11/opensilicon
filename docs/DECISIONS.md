@@ -1,0 +1,15 @@
+# Decisions
+
+The owner's decisions, newest first, one short entry each: what was decided and why. Decisions from before the rebuild are in the old repo's `docs/DECISIONS.md` (focusxyz11/open-silicon-lab). This file stays under 600 lines (`tests/structure.test.js`): when it nears that, older entries are condensed into one line each.
+
+## 9 December 2026: the rebuild
+
+- **A new repo, built beside the old one, replaces it once better.** The old lab had about ten overlapping ways of organizing (grid, faces, places, turns, rungs, levels × parts, lenses, kinds of view, modes, moves), 111 engines, and 900 KB of documents. Each iteration had added a system. The old repo is frozen: read it, port from it.
+- **Nothing new is designed; existing resources are organized.** The visual systems already span pure concept to the real world.
+- **The rule:** one level, one visual system; one row, one place on the island; a question is a light across cells. Principle → Sketch, Intuition → Dive, Engineering → Stack and challenge, Exact → Real tool, Ensemble → Together.
+- **The island is the board.** Every picture shows it, at some zoom and some level; the visitor designs on it the way they would design a next-generation computer.
+- **The core questions connect everything.** A question lights cells across places and levels; content hangs from questions, never from pages.
+- **Later: your own island in a shared sea.** Neighbours' architectures visible across the water, compared by the ledger. First the basic structure and the first loop: Hold → the island → one challenge → your result beside others'.
+- **Designed like a game** (from the old repo, #1267): one continuous world, continuous zoom; real looks in the world, the concept level as a layer above it.
+- **Rules live in tests, not documents** (the lesson of the old repo): the grid, the column and engine contracts, the folder structure, one style, and short documents are all checked by `npm test` and the browser check.
+- **The shifts build; the shifts only port.** The evening and night sessions build the issues and merge green PRs. New work comes from the inventory of the old repo and the grid's gaps, never from new ideas the shifts invent.
