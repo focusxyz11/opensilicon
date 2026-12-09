@@ -52,7 +52,18 @@ Plain ES modules, no framework, no build step. English only for now. Engines are
 - **Night** (1:30–7:30 AM, Opus): builds **only** `spec-ready` tasks, exactly to the spec. A gap in a spec goes back to the evening, written on the issue; the night never decides a detail and never files new work. When the queue is empty, it stops.
 - **Morning:** the report on the plan issue, with screenshots, checked against the design bar (#23).
 
+## Undecided items: who settles what
+| Kind | Who settles it | Label | What happens |
+|---|---|---|---|
+| A detail (a look, a wording, a number, a layout, which reasonable implementation) | the evening, in the spec | none | written into the spec as "Settled (<date>), which can be changed: …"; never asked |
+| A choice with a reversible default | the owner; the default if no answer | `to-decide` | numbered options, a recommendation, and "Default if no answer by <the next 1:30 AM> New York time", written once and never moved; when it passes, the evening writes the default into the spec |
+| A concept or a standard, or approving a prototype | the owner only | `to-discuss` | nothing that depends on it is built; it is listed under For the owner in every plan until answered |
+The owner answers on the issue (an option's number, or words). "Not sure yet" keeps the default and its deadline. The night decides nothing: a gap in a spec is written on the issue and `spec-ready` comes off.
+
+## Merging
+The evening and the night merge their own PRs: squash-merge once the `test` check is green and the branch is up to date with main (merge main into it and wait again if not), then delete the branch. Never merge red, never skip a check, and never merge, close or edit a PR the owner opened. A chat session leaves merging to the owner.
+
 ## Workflow
-Branch, open a pull request, let the `test` check pass. The scheduled shifts (evening and night) merge their own green PRs and never a red one; a chat session leaves merging to the owner; nobody ever merges, closes or edits a PR the owner opened. Keep PRs focused, one issue each; close it with `Closes #n`. Sizes: `size:small` (words, docs, one data file, or a fix inside one view, under ~100 lines), `size:medium` (one column renderer, one place, or one engine with its tests), `size:large` (shared files beyond additions, or several columns or places). `unblocks` marks what other work waits on: built first. The owner discusses concepts and standards, not details: settle a detail with the recommended option and write it on the issue. Labels: `task` (ready to build), `priority`, `to-decide` (a prepared choice with a reversible default you may take), `to-discuss` (no default; do not build). "Waits for: #n" lines mean wait until #n is merged. A `to-decide` with no answer from the owner by the start of the next night is built with its default, noted on the issue, and labelled `default-built`. Never edit `.github/workflows/` without the owner.
+Branch, open a pull request, let the `test` check pass, merge as above. Keep PRs focused, one issue each; close it with `Closes #n`. Sizes: `size:small` (words, docs, one data file, or a fix inside one view, under ~100 lines), `size:medium` (one column renderer, one place, or one engine with its tests), `size:large` (shared files beyond additions, or several columns or places). `unblocks` marks what other work waits on: built first. Labels: `task`, `priority`, `spec-ready` (the night may build it), `to-decide`, `to-discuss`, `default-built` (built with its default; the owner can still change it). "Waits for: #n" lines mean wait until #n is merged. Never edit `.github/workflows/` without the owner.
 
 The old repo (focusxyz11/open-silicon-lab) is frozen: read it, port from it, never build there.
