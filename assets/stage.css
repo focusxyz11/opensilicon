@@ -13,9 +13,6 @@ code { font: 400 13px/1.4 var(--mono); color: var(--muted); }
 #labels { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
 .label3 { position: absolute; left: 0; top: 0; pointer-events: auto; white-space: nowrap; transition: opacity var(--move); }
 .label3-off { opacity: 0; pointer-events: none; }
-.label-place { font: var(--t-label); padding: 6px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; backdrop-filter: blur(10px); cursor: pointer; box-shadow: var(--shadow); }
-.label-place:hover { border-color: var(--accent); }
-body[data-view=cell] .label-place { opacity: .0; pointer-events: none; }
 
 /* the caption: one at a time, short, low on the picture or beside its thing */
 .caption { position: fixed; z-index: 10; left: 50%; bottom: 112px; transform: translateX(-50%); max-width: min(640px, 86vw); margin: 0; text-align: center; font: var(--t-read); text-wrap: balance; text-shadow: 0 0 2px var(--bg), 0 0 12px var(--bg), 0 0 24px var(--bg); opacity: 0; transition: opacity var(--move); }
@@ -28,7 +25,14 @@ body[data-view=cell] .label-place { opacity: .0; pointer-events: none; }
 .layer-top > * { pointer-events: auto; }
 .brand { font: 700 17px/1 var(--serif); text-decoration: none; letter-spacing: .01em; }
 .where { display: flex; gap: 12px; align-items: baseline; }
-.where-place { font: var(--t-label); }
+.where-place { font: var(--t-label); cursor: pointer; list-style: none; }
+.where-place::-webkit-details-marker { display: none; }
+.where-place::after { content: " ▾"; color: var(--muted); font-weight: 400; }
+.places { position: relative; }
+.places-list { position: absolute; top: calc(100% + 10px); left: -14px; display: grid; min-width: 220px; padding: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; backdrop-filter: blur(14px); box-shadow: var(--shadow); }
+.places-list a { padding: 8px 12px; border-radius: 9px; text-decoration: none; font: var(--t-small); }
+.places-list a:hover { background: var(--line); }
+.places-list a[aria-current] { color: var(--accent); }
 .where-level { font: var(--t-kicker); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 
 /* the level strip: five levels, each with its judge */

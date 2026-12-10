@@ -1,4 +1,4 @@
-/* The places: the rows of the grid, each a place on the island. Ordered by scale, then the making, then the
+/* The places: the rows of the grid. Ordered by scale, then the making, then the
    flagship's machines (One task, many machines). `from` is the place's id in the old repo's grid
    (focusxyz11/open-silicon-lab, src/data/levels.js THINGS), for porting. */
 

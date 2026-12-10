@@ -1,6 +1,6 @@
 /* The camera's moves, said from the object. A view is where the camera looks from, in the object's own units:
    { at: [x, y, z], r, tilt, turn } (the point looked at, the distance, the angle down and the angle round). Flying
-   changes the distance by ratio, not by metres, so a flight from the whole island down to a switch a hand wide slows
+   changes the distance by ratio, not by metres, so a flight from far away down to a switch a hand wide slows
    as it arrives instead of slamming in; the point looked at closes in as the distance does. It moves the stage's one
    camera (world.placeCamera); with reduced motion it sets the pose at once.
 

@@ -29,7 +29,6 @@ test('every column keeps the contract', async () => {
     assert.ok(existsSync(f), `columns/${s}/index.js is missing`);
     assert.deepEqual(checkColumn(await import(f), s), [], `columns/${s}`);
   }
-  assert.deepEqual(checkColumn(await import(join(root, 'island', 'index.js')), 'island'), [], 'island');
 });
 
 test('every place lists its engines, and every engine keeps the contract', async () => {
@@ -66,12 +65,13 @@ test('the switch swings about 60 mV per tenfold at room temperature', async () =
   assert.ok(Math.abs(values.swing - 59.5) < 0.1, `got ${values.swing}`);
 });
 
-test('the address: island, cells, unknown places, and the level move held at the ends', () => {
-  assert.deepEqual(parseAddress(''), { view: 'island' });
-  assert.deepEqual(parseAddress('#/'), { view: 'island' });
+test('the address: home, cells, unknown places, and the level move held at the ends', () => {
+  assert.deepEqual(parseAddress(''), { view: 'home' });
+  assert.deepEqual(parseAddress('#/'), { view: 'home' });
   assert.deepEqual(parseAddress('#/switch'), { view: 'cell', place: 'switch', level: 'intuition' });
   assert.deepEqual(parseAddress('#/fab/exact'), { view: 'cell', place: 'fab', level: 'exact' });
-  assert.equal(parseAddress('#/nowhere/exact').view, 'island');
+  assert.equal(parseAddress('#/nowhere/exact').view, 'home');
+  assert.equal(addressOf(), '#/switch/intuition');
   assert.equal(addressOf('chip', 'ensemble'), '#/chip/ensemble');
   assert.equal(stepLevel('principle', -1), 'principle');
   assert.equal(stepLevel('exact', 1), 'ensemble');
@@ -82,12 +82,12 @@ test('the kernel draws nothing and imports no drawing', () => {
   for (const f of files('kernel', ['.js'])) {
     const src = readFileSync(f, 'utf8');
     assert.ok(!/\bdocument\.|\bwindow\./.test(src), `${rel(f)} touches the page`);
-    assert.ok(!/from ['"]\.\.\/(columns|stage|island)\//.test(src), `${rel(f)} imports drawing code`);
+    assert.ok(!/from ['"]\.\.\/(columns|stage)\//.test(src), `${rel(f)} imports drawing code`);
   }
 });
 
-test('one renderer: only stage/world.js makes one; columns, places and the island draw through ctx.world', () => {
-  for (const f of [...files('columns', ['.js']), ...files('island', ['.js']), ...files('places', ['.js']), ...files('stage', ['.js'])]) {
+test('one renderer: only stage/world.js makes one; columns and places draw through ctx.world', () => {
+  for (const f of [...files('columns', ['.js']), ...files('places', ['.js']), ...files('stage', ['.js'])]) {
     if (rel(f) === 'stage/world.js') continue;
     const src = readFileSync(f, 'utf8');
     assert.ok(!/WebGLRenderer|getContext\(['"](webgl|2d)/.test(src), `${rel(f)} makes a renderer of its own`);
@@ -95,22 +95,22 @@ test('one renderer: only stage/world.js makes one; columns, places and the islan
   }
 });
 
-test('columns and the island never import an engine: they get engines through ctx', () => {
-  for (const f of [...files('columns', ['.js']), ...files('island', ['.js'])]) {
+test('columns never import an engine: they get engines through ctx', () => {
+  for (const f of [...files('columns', ['.js'])]) {
     assert.ok(!/places\/[^'"]*\/engines\//.test(readFileSync(f, 'utf8')), `${rel(f)} imports an engine directly`);
   }
 });
 
 test('colours live only in assets/tokens.css', () => {
   const hex = /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b(?![\w-])/;
-  const css = [...files('assets', ['.css']), ...files('columns', ['.css']), ...files('stage', ['.css']), ...files('island', ['.css']), ...files('places', ['.css'])]
+  const css = [...files('assets', ['.css']), ...files('columns', ['.css']), ...files('stage', ['.css']), ...files('places', ['.css'])]
     .filter(f => rel(f) !== 'assets/tokens.css');
   for (const f of css) {
     readFileSync(f, 'utf8').split('\n').forEach((line, i) =>
       assert.ok(!hex.test(line) && !/rgba?\(/.test(line), `${rel(f)}:${i + 1} has a colour; name it in assets/tokens.css`));
   }
   const codeColour = /['"`]#[0-9a-fA-F]{6}['"`]|\b0x[0-9a-fA-F]{6}\b/;
-  for (const f of [...files('columns', ['.js']), ...files('stage', ['.js']), ...files('island', ['.js']), ...files('places', ['.js'])]) {
+  for (const f of [...files('columns', ['.js']), ...files('stage', ['.js']), ...files('places', ['.js'])]) {
     assert.ok(!codeColour.test(readFileSync(f, 'utf8')), `${rel(f)} has a colour; use a palette name from assets/tokens.css (kit.mat('metal'))`);
   }
 });
@@ -125,14 +125,14 @@ test('documents stay short: the rules live in tests', () => {
 });
 
 test('no source file grows into a monolith (800 lines)', () => {
-  for (const f of [...files('kernel', ['.js']), ...files('stage', ['.js']), ...files('columns', ['.js', '.css']), ...files('island', ['.js', '.css']), ...files('places', ['.js'])]) {
+  for (const f of [...files('kernel', ['.js']), ...files('stage', ['.js']), ...files('columns', ['.js', '.css']), ...files('places', ['.js'])]) {
     const n = readFileSync(f, 'utf8').split('\n').length;
     assert.ok(n <= 800, `${rel(f)} has ${n} lines: split it by what it draws or computes`);
   }
 });
 
 test('the lab never imports from the sandbox', () => {
-  for (const f of [...files('kernel', ['.js']), ...files('stage', ['.js']), ...files('columns', ['.js']), ...files('island', ['.js']), ...files('places', ['.js']), join(root, 'index.html')]) {
+  for (const f of [...files('kernel', ['.js']), ...files('stage', ['.js']), ...files('columns', ['.js']), ...files('places', ['.js']), join(root, 'index.html')]) {
     assert.ok(!/sandbox\//.test(readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')), `${rel(f)} reaches into sandbox/`);
   }
 });

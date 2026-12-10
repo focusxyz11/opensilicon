@@ -1,7 +1,7 @@
 /* Labels: HTML over the world at 3D points, never words drawn into the scene, so any language and any length works.
    Each label follows its point, hides when its point is behind the camera, off screen or outside its distance range,
    and a label never covers another: the more important one keeps its place, the other waits until there is room.
-   Labels belong to a layer ('island' or 'place') so a place's labels go when the place is cleared. From the old
+   Labels belong to a layer ('place' by default) so a place's labels go when the place is cleared. From the old
    repo's src/v2/kit3d.js. */
 
 const GAP = 6;

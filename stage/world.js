@@ -1,5 +1,5 @@
-/* The one world. One renderer, one scene, one camera, for everything the lab shows: the island and every place on
-   it are in this scene, and moving between them is the camera flying, never a cut (CLAUDE.md, "Designed like a
+/* The one world. One renderer, one scene, one camera, for everything the lab shows: each place stands in this
+   scene on its floor, and every change is the camera or the object moving, never a cut (CLAUDE.md, "Designed like a
    game"). Its colours and light are read from assets/tokens.css (the --w-* variables), so night and day and every
    colour live in one place. Words are never drawn into the scene: labels are HTML over projected points
    (stage/labels.js). From the old repo's src/v2/kit3d.js. */
@@ -76,14 +76,16 @@ export function createWorld(host, labelHost) {
     kit.repaint();
   }
   paint();
-  lightAround(new THREE.Vector3(), 160);
+  lightAround(new THREE.Vector3(), 40);
   /* night and day follow the visitor's setting, live */
   matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => { P = readPalette(); paint(); });
 
-  /* layers: the island stays for good; a place's drawing is a layer the stage clears when the cell changes */
-  const island = new THREE.Group(); island.name = 'island';
+  /* the floor every place stands on: plain ground that takes shadows, fading into the sky (no scenery: the island is
+     a system of its own, built last); and the place's layer, which the stage clears when the place changes */
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(400, 96), kit.mat('ground', { roughness: 0.9 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; floor.name = 'floor';
   const place = new THREE.Group(); place.name = 'place';
-  scene.add(island, place);
+  scene.add(floor, place);
 
   const labels = createLabels(THREE, labelHost);
   const frameFns = new Set();
@@ -126,7 +128,7 @@ export function createWorld(host, labelHost) {
   });
 
   return {
-    THREE, scene, camera, kit, labels, island, place,
+    THREE, scene, camera, kit, labels, floor, place,
     palette: () => P,
     flyTo, placeCamera, lightAround,
     /* run fn(dt, now) every frame; returns the way to stop */
