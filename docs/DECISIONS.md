@@ -2,6 +2,12 @@
 
 The owner's decisions, newest first, one short entry each: what was decided and why. Decisions from before the rebuild are in the old repo's `docs/DECISIONS.md` (focusxyz11/open-silicon-lab). This file stays under 600 lines (`tests/structure.test.js`): when it nears that, older entries are condensed into one line each.
 
+## 9 December 2026 (night): the island comes last
+
+- **The island is a system of its own, built last:** a game over everything (a gamification layer), once the places and levels it joins all work. It is not the board the places stand on, and nothing is built for it now. Your own island in a shared sea stays its later form.
+- **The placeholder island is deleted,** so it cannot shape later design. Each place stands alone at the centre of the world's floor; home opens the switch; the place name at the top lists the places.
+- **No separate system for each prototype:** a prototype builds on the core system in `stage/`, and what it proves moves into the core.
+
 ## 9 December 2026 (evening): the daily loop, spec first
 
 - **The evening prototypes and specifies; the night builds only what is specified.** A task is `spec-ready` when its spec settles every detail and, if it is seen, its prototype has screenshots checked against the design bar. The night builds nothing else, and stops when the queue is empty. So that this time it succeeds: no detail is decided while building.

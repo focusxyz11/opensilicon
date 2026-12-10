@@ -1,4 +1,4 @@
-/* The rule as code (README.md): one level, one visual system; one row, one place on the island; a question is a
+/* The rule as code (README.md): one level, one visual system; one row, one place; a question is a
    light across cells; nothing outside the grid. */
 
 import { test } from 'node:test';
@@ -77,7 +77,7 @@ test('seventeen questions; each light falls on a real cell', () => {
 });
 
 /* nothing outside the grid, in the folders too */
-const ALLOWED_DIRS = ['kernel', 'stage', 'columns', 'places', 'island', 'sandbox', 'tests', 'docs', 'assets', '.github', '.git', 'node_modules'];
+const ALLOWED_DIRS = ['kernel', 'stage', 'columns', 'places', 'sandbox', 'tests', 'docs', 'assets', '.github', '.git', 'node_modules'];
 const dirs = d => existsSync(d) ? readdirSync(d).filter(n => statSync(join(d, n)).isDirectory()) : [];
 
 test('top-level folders are only the README\'s', () => {

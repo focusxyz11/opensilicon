@@ -3,7 +3,7 @@
 The clean rebuild of focusxyz11/open-silicon-lab ("the old repo"). It replaces the old site once it is better. **Nothing new is designed here: existing resources are organized.** Read README.md first; it is the whole rulebook.
 
 ## The rule
-**One level, one visual system. One row, one place on the island. A question is a light across cells.** Nothing outside the grid.
+**One level, one visual system. One row, one place. A question is a light across cells.** Nothing outside the grid. The island is not part of the grid: it is a game of its own over everything, built last; build nothing for it now.
 
 - Levels and their systems: `kernel/levels.js` (Principle → Sketch, Intuition → Dive, Engineering → Stack and challenge, Exact → Real tool, Ensemble → Together). A renderer lives only in `columns/<system>/` and draws its level for every place.
 - Places: `kernel/places.js`. A place's own engines, cell content and tests live in `places/<place>/`.
@@ -15,7 +15,7 @@ The clean rebuild of focusxyz11/open-silicon-lab ("the old repo"). It replaces t
 ## Adding something
 It is one of: a cell filled by its column's system, an engine, a question's light, or a challenge. Anything else goes in `sandbox/<idea>/` until it fits a slot. When you fill a cell, update its state in `kernel/cells.js` in the same PR.
 
-- **A column** replaces the placeholder in `columns/<system>/index.js` and keeps the contract in `stage/contract.js`: `mount(el, ctx) → { update, unmount }`. It draws its level for every place into the one world (`ctx.world.place`, with materials by palette name from `ctx.world.kit`), says one caption (`ctx.caption`), and gets engines only through `ctx`. Only `stage/world.js` makes a renderer; the camera and the island belong to the stage.
+- **A column** replaces the placeholder in `columns/<system>/index.js` and keeps the contract in `stage/contract.js`: `mount(el, ctx) → { update, unmount }`. It draws its level for every place into the one world (`ctx.world.place`, with materials by palette name from `ctx.world.kit`), says one caption (`ctx.caption`), and gets engines only through `ctx`. Only `stage/world.js` makes a renderer; the camera belongs to the stage, and each place stands alone at the centre of the floor (`stage/camera.js`).
 - **An engine** goes in `places/<place>/engines/<name>.js`, follows `kernel/engines.js` (inputs with unit, range and default; outputs with unit and measured or modeled), and is listed in `places/<place>/index.js`. `places/switch/engines/swing.js` is the example.
 - **Style** only through the variables in `assets/tokens.css`; a new colour or typeface is named there first.
 
@@ -43,7 +43,7 @@ Plain ES modules, no framework, no build step. English only for now. Engines are
 ## Commands
 - `npm test`: must pass before you push.
 - `npm run grid`: print the grid and each cell's state.
-- `npm run smoke`: open the island and every cell in Chrome; must pass before you push.
+- `npm run smoke`: open home and every cell in Chrome; must pass before you push.
 - `npm start`: serve locally on port 8000.
 
 ## The daily loop

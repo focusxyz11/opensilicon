@@ -1,5 +1,5 @@
 /* The one style. Every colour, typeface and size the lab uses is named here and only here; columns, the stage and
-   the island read these variables (tests/structure.test.js keeps colours out of every other file). Night by
+   the world read these variables (tests/structure.test.js keeps colours out of every other file). Night by
    default, day by the visitor's setting. From the old repo's src/styles/base.css. */
 :root {
   --bg: #0b1120; --panel: rgba(16, 23, 38, .78); --panel-solid: #111a2b; --line: rgba(160, 180, 210, .18);

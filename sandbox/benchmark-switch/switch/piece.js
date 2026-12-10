@@ -33,8 +33,8 @@ const CELL = [TILE / GRID.cols / SCALE, TILE / GRID.rows / SCALE];
 
 export function createSwitchPiece({ world, caption, move }) {
   const { kit } = world;
-  /* the plinth's tile is 0.06 under the place's spot (island/index.js: the spot floats just above it) */
-  const root = kit.group(world.place, (GRID.home[0] - (GRID.cols - 1) / 2) * CELL[0] * SCALE, -0.06, (GRID.home[1] - (GRID.rows - 1) / 2) * CELL[1] * SCALE);
+  /* the object stands on the floor at the place's spot */
+  const root = kit.group(world.place, (GRID.home[0] - (GRID.cols - 1) / 2) * CELL[0] * SCALE, 0, (GRID.home[1] - (GRID.rows - 1) / 2) * CELL[1] * SCALE);
   root.scale.setScalar(SCALE);
   const body = createBody(world, root, { floor: 0.9 });
   const mats = {};
@@ -304,8 +304,8 @@ export function createSwitchPiece({ world, caption, move }) {
     input: level => LEVELS[level].input(),
     judged: level => level !== 'exact' || silicon(),
     dials: () => LEVELS[at].dials(),
-    /* show a level: the same object, redrawn where it stands, over ms. arrive: the camera is still flying in from
-       the island for that long, so the figures and the caption wait for it */
+    /* show a level: the same object, redrawn where it stands, over ms. arrive: the camera is still flying in for
+       that long, so the figures and the caption wait for it */
     show(c, ms, arrive = 0) {
       const first = at !== c.level;
       ctx = c; at = c.level;
@@ -326,7 +326,7 @@ export function createSwitchPiece({ world, caption, move }) {
       clearTimeout(sayTimer);
       sayTimer = setTimeout(() => speak(out.verdict), 380);
     },
-    /* back on the island: the device as built, at rest on its plinth */
+    /* away from the switch: the device as built, at rest */
     rest(ms) {
       at = null; said = ''; clearTimeout(sayTimer);
       electrons.hand(ms);

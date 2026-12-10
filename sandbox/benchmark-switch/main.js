@@ -1,9 +1,10 @@
-/* The design benchmark (#23): the switch at five levels, as one continuous piece, entered from the island. Aiming
-   for: the standard every column follows, and the switch's five cells.
+/* The design benchmark (#23): the switch at five levels, as one continuous piece. Aiming for: the standard every
+   column follows, and the switch's five cells. (The island it was first entered from was taken out on 9 December
+   2026: the island is a system of its own, built last.)
 
    This is stage/app.js with one change: a place can have a piece, an object that stands on its plinth for good and
    is redrawn by each level where it stands, instead of a drawing that is taken down and put up again between
-   levels. Everything else is the lab's own: the one world, the island, the labels, the caption, the level strip, the
+   levels. Everything else is the lab's own: the one world, its floor, the labels, the caption, the level strip, the
    address, the engines through their contract. Places without a piece are drawn by the lab's columns as they are. */
 
 import { parseAddress, addressOf, stepLevel } from '../../stage/address.js';
@@ -13,7 +14,7 @@ import { createCaption } from '../../stage/caption.js';
 import { cell, level as levelInfo, place as placeInfo, question, systemOf } from '../../kernel/grid.js';
 import { LEVEL_IDS } from '../../kernel/levels.js';
 import { loadEngines, enginesAt, runEngine } from '../../kernel/engines.js';
-import { build as buildIsland, spotOf, poseOf as placePose, OVERVIEW } from '../../island/index.js';
+import { SPOT, poseOf as placePose } from '../../stage/camera.js';
 import { createFlights, poseOf } from './piece/camera.js';
 import { createControl } from './piece/control.js';
 import { createSwitchPiece, LIGHTS } from './switch/piece.js';
@@ -36,25 +37,16 @@ const caption = createCaption(layerHost, world.labels);
 const layer = createLayer(layerHost, { addressOf });
 const control = createControl(layerHost.querySelector('.layer-strip'));
 const flights = createFlights(world);
-buildIsland(world, go, addressOf);
-/* from as far back as a narrow picture stands, the island's names still show, and the benchmark's own is never
-   crowded out by its neighbours */
-for (const L of world.labels.list) { L.far = Infinity; if (L.el.dataset.place === 'switch') L.rank += 1; }
-
-/* the switch stands on its plinth from the start: going in is only the camera */
-const SPOT = spotOf('switch');
+/* the switch stands at the centre of the floor from the start */
 world.place.position.set(SPOT.x, SPOT.y, SPOT.z);
 const pieces = { switch: createSwitchPiece({ world, caption, move: () => moves().word }) };
 let current = null;   // { key, addr, view? }
 
 const aspect = () => worldHost.clientWidth / Math.max(1, worldHost.clientHeight);
-/* the whole island: on a narrow picture the camera stands farther back to keep it all in */
-function overview() {
-  const back = Math.max(1, 1.45 / aspect()), [tx, ty, tz] = OVERVIEW.target;
-  return { target: OVERVIEW.target, position: OVERVIEW.position.map((v, i) => [tx, ty, tz][i] + (v - [tx, ty, tz][i]) * back) };
-}
+/* where a flight starts when the camera has not been told a pose yet: the stage's view of a place */
+const overview = () => placePose(aspect());
 /* the sun's shadows around a point: the stage's, with the shadow's offset kept in proportion to the span, so a
-   thing a hand wide is shadowed as crisply as the island */
+   thing a hand wide is shadowed as crisply as a large one */
 function lightAround(point, span) {
   world.lightAround(new world.THREE.Vector3(...point), span);
   const sun = world.scene.children.find(o => o.isDirectionalLight);
@@ -70,7 +62,7 @@ function contextFor(addr) {
     place: addr.place, level: addr.level,
     placeInfo: placeInfo(addr.place), levelInfo: levelInfo(addr.level),
     cell: cell(addr.place, addr.level),
-    spot: spotOf(addr.place),
+    spot: SPOT,
     engines: enginesAt(engines, addr.place, addr.level),
     run: (e, input) => runEngine(e, input, addr.level),
     /* one question at a time: the one that lives at this cell */
@@ -89,9 +81,10 @@ function judge(addr) {
 }
 
 function render() {
-  const addr = parseAddress(location.hash), ctx = contextFor(addr);
-  const piece = addr.view === 'cell' ? pieces[addr.place] : null;
-  const key = addr.view === 'cell' ? `${addr.place}/${addr.level}` : 'island';
+  const addr = parseAddress(location.hash);
+  if (addr.view !== 'cell') { location.replace(addressOf()); return; }
+  const ctx = contextFor(addr), piece = pieces[addr.place] || null;
+  const key = `${addr.place}/${addr.level}`;
   layer.show(addr, ctx);
   document.title = addr.view === 'cell' ? `${ctx.placeInfo.name} · ${ctx.levelInfo.name} · Open Silicon` : 'Open Silicon';
   document.body.dataset.view = addr.view;
@@ -105,6 +98,8 @@ function render() {
   /* the first picture is set, not flown to; after that every change is a move */
   const { redraw, flight } = moves(), flown = was ? (inside ? redraw : flight) : 0;
 
+  /* one place at a time on the floor: the switch shows only at the switch */
+  world.place.visible = !!piece;
   if (piece) {
     piece.show(ctx, was ? redraw : 0, was && !inside ? flight * 0.75 : 0);
     control.dials(piece.dials(), (id, value) => { piece.set(id, value); control.dials(piece.dials()); judge(addr); });
@@ -115,18 +110,12 @@ function render() {
     current = { key, addr };
     return;
   }
-  /* away from the piece: it rests on its plinth as built, and the lab's own island and columns draw the rest */
+  /* away from the piece: it rests as built, hidden, and the lab's own columns draw the other place */
   Object.values(pieces).forEach(p => p.rest(was ? redraw : 0));
-  if (addr.view === 'cell') {
-    const s = ctx.spot;
-    flights.fly(placePose(addr.place, aspect()), flown, overview());
-    lightAround([s.x, 0, s.z], 40);
-    current = { key, addr, view: columns[systemOf(addr.level)].mount(worldHost, { ...ctx, world: { ...world, place: other(s) } }) };
-  } else {
-    flights.fly(overview(), flown, overview());
-    lightAround([0, 0, 0], 160);
-    current = { key, addr, view: { unmount() {} } };
-  }
+  const s = ctx.spot;
+  flights.fly(placePose(aspect()), flown, overview());
+  lightAround([s.x, 0, s.z], 40);
+  current = { key, addr, view: columns[systemOf(addr.level)].mount(worldHost, { ...ctx, world: { ...world, place: other(s) } }) };
 }
 /* another place's drawing gets a layer of its own at its spot (the piece keeps the place layer) */
 let otherLayer = null;
@@ -141,7 +130,6 @@ addEventListener('resize', () => { const c = current; if (c?.addr.view === 'cell
 addEventListener('keydown', e => {
   if (e.target.closest?.('input, textarea, select')) return;
   const addr = parseAddress(location.hash);
-  if (e.key === 'Escape' && addr.view === 'cell') go(addressOf());
   if (addr.view !== 'cell') return;
   if (e.key === 'ArrowRight') go(addressOf(addr.place, stepLevel(addr.level, 1)));
   if (e.key === 'ArrowLeft') go(addressOf(addr.place, stepLevel(addr.level, -1)));

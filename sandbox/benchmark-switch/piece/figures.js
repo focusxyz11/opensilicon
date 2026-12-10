@@ -13,7 +13,7 @@
                  bar?: { you, today, min, max, log?, better: 'lower' | 'higher' }, html?, tone?: 'warm' | 'bad' } */
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-/* the island's place labels keep their room (rank 10) even while a cell hides them: figures stand above them */
+/* figures stand above other labels */
 const OVER = 20;
 const MARKS = { rough: 'rough', computed: 'computed', exact: 'real tool' };
 

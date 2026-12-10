@@ -1,8 +1,10 @@
 /* The layer above the world (CLAUDE.md, "Designed like a game"): never objects standing in the scene. It holds the
-   way home, the place you are at, the five levels with their judges (the level strip), and the questions lighting
-   this cell, met one at a time. */
+   name, the place you are at (which opens the list of places: the way between places until the island, a system of
+   its own, is built), the five levels with their judges (the level strip), and the questions lighting this cell,
+   met one at a time. */
 
 import { LEVELS } from '../kernel/levels.js';
+import { PLACES } from '../kernel/places.js';
 import { CELLS } from '../kernel/cells.js';
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -21,7 +23,9 @@ export function createLayer(host, { addressOf }) {
   function show(addr, ctx) {
     const atCell = addr.view === 'cell';
     top.innerHTML = `<a class="brand" href="${addressOf()}">Open Silicon</a>` +
-      (atCell ? `<span class="where"><span class="where-place">${esc(ctx.placeInfo.name)}</span>` +
+      (atCell ? `<span class="where"><details class="places"><summary class="where-place">${esc(ctx.placeInfo.name)}</summary>` +
+        `<nav class="places-list" aria-label="Places">${PLACES.map(p => `<a href="${addressOf(p.id, addr.level)}"` +
+        `${p.id === addr.place ? ' aria-current="page"' : ''}>${esc(p.name)}</a>`).join('')}</nav></details>` +
         `<span class="where-level">${esc(ctx.levelInfo.name)}</span></span>` : '');
     strip.hidden = !atCell;
     light.hidden = !atCell || !ctx.lights.length;

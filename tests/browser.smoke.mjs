@@ -1,4 +1,5 @@
-/* The browser check: opens the real page in Chrome, visits the island and every cell, moves a level with the keys,
+/* The browser check: opens the real page in Chrome, checks home opens the first place, visits every cell, moves a
+   level with the keys,
    and fails on any error in the page. `npm run smoke`. Node tests can't see what only breaks in a browser. */
 
 import { createServer } from 'node:http';
@@ -27,7 +28,8 @@ for (const [width, height, scheme, tag] of [[1280, 820, 'dark', 'desktop'], [390
   await page.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
   page.on('pageerror', e => failures.push(`${tag}: ${e.message}`));
   await page.goto(base + '#/');
-  await page.waitForSelector('.label-place');
+  await page.waitForFunction(() => location.hash === '#/switch/intuition');
+  await page.waitForSelector('.where-place');
   if (!(await page.locator('canvas.world3d').count())) failures.push(`${tag}: no world canvas`);
   for (const p of PLACE_IDS) for (const l of LEVEL_IDS) {
     await page.evaluate(h => { location.hash = h; }, `#/${p}/${l}`);
@@ -36,8 +38,9 @@ for (const [width, height, scheme, tag] of [[1280, 820, 'dark', 'desktop'], [390
   await page.evaluate(() => { location.hash = '#/switch/principle'; });
   await page.keyboard.press('ArrowRight');
   await page.waitForFunction(() => location.hash === '#/switch/intuition');
-  await page.keyboard.press('Escape');
-  await page.waitForFunction(() => location.hash === '#/');
+  await page.click('.where-place');
+  await page.click('.places-list a[href="#/fab/intuition"]');
+  await page.waitForFunction(() => location.hash === '#/fab/intuition');
   await page.waitForTimeout(600);
   const canvases = await page.locator('canvas').count();
   if (canvases !== 1) failures.push(`${tag}: ${canvases} canvases, expected the one world`);
@@ -46,7 +49,7 @@ for (const [width, height, scheme, tag] of [[1280, 820, 'dark', 'desktop'], [390
 await browser.close();
 server.close();
 if (failures.length) { console.error('Browser check failed:\n' + failures.join('\n')); process.exit(1); }
-console.log(`Browser check passed: the world, the island and ${PLACE_IDS.length * LEVEL_IDS.length} cells, desktop and phone.`);
+console.log(`Browser check passed: the world, home and ${PLACE_IDS.length * LEVEL_IDS.length} cells, desktop and phone.`);
 
 async function placeName(page, id) {
   const { place } = await import('../kernel/grid.js');
