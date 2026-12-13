@@ -58,6 +58,17 @@ test('the direction keeps the standard, proposals and open questions apart', () 
   }
 });
 
+test('only kit/styles.js holds colours', () => {
+  const scan = dir => readdirSync(join(root, dir), { withFileTypes: true }).flatMap(e =>
+    e.isDirectory() ? (e.name === 'vendor' ? [] : scan(join(dir, e.name))) : /\.(js|css|html)$/.test(e.name) ? [join(dir, e.name)] : []);
+  const files = ['kit', 'engines', 'places'].filter(d => existsSync(join(root, d))).flatMap(scan);
+  if (existsSync(join(root, 'index.html'))) files.push('index.html');
+  for (const file of files.filter(f => f !== join('kit', 'styles.js'))) {
+    const found = read(file).match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b|rgba?\(|hsla?\(/i);
+    assert.equal(found, null, `${file} names a colour (${found?.[0]}); colours live only in kit/styles.js`);
+  }
+});
+
 test('every place has an entry file', () => {
   const places = join(root, 'places');
   if (!existsSync(places)) return;
