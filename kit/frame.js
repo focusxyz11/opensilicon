@@ -6,7 +6,11 @@
      "break it" at the bottom right;                    one short caption, low on the picture
    No side panel, no corner window, no step-by-step guide. A place fills the frame; the frame never decides anything. */
 
-const KIND = { measured: 'measured', modeled: 'computed', rough: 'rough ~', law: 'the law' };
+/* how true a number is: an engine's kinds, then the kinds of a sourced fact (engines/data/facts.json) */
+const KIND = {
+  measured: 'measured', modeled: 'computed', rough: 'rough ~', law: 'the law',
+  reported: 'reported', peer: 'peer-reviewed', claim: 'vendor claim', estimate: 'estimate', projection: 'projection'
+};
 const CAPTION_MAX = 140;
 
 const el = (tag, cls, parent, text) => {
@@ -73,13 +77,20 @@ export function createFrame(host, { levels, onLevel }) {
   return {
     place(name) { placeName.textContent = name ? ` · ${name}` : ''; },
     question(text) { question.textContent = text || ''; },
-    /* number({ value, digits, unit, kind, label }): kind is measured, modeled, rough or law */
+    /* number({ value | text, digits, unit, kind, label, source? }): kind says how true it is (KIND); a number taken
+       from a fact carries source { text, url, checked }, and its label links there */
     number(n) {
       number.hidden = !n;
       if (!n) return;
+      if (!KIND[n.kind]) throw new RangeError(`a number's kind is one of ${Object.keys(KIND)}, not "${n.kind}"`);
       value.textContent = n.text ?? n.value.toLocaleString('en-US', { maximumFractionDigits: n.digits ?? 1, minimumFractionDigits: n.digits ?? 1 });
       unit.textContent = n.unit;
-      numberKicker.textContent = [n.label, KIND[n.kind] ?? n.kind].filter(Boolean).join(' · ');
+      numberKicker.replaceChildren();
+      if (n.label && n.source?.url) {
+        const a = el('a', 'frame-source', numberKicker, n.label);
+        Object.assign(a, { href: n.source.url, target: '_blank', rel: 'noopener', title: `${n.source.text}, checked ${n.source.checked}` });
+      } else if (n.label) numberKicker.append(n.label);
+      numberKicker.append(`${n.label ? ' · ' : ''}${KIND[n.kind]}`);
     },
     /* control({ name, min, max, step, value, unit, format, onInput }) or null */
     control(c) {
