@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { poseAt, frameAt, distanceFor, scaleBar } from '../kit/camera.js';
 import { parseAddress, addressOf } from '../kit/address.js';
 import { checkPlace } from '../kit/place.js';
+import { judge } from '../engines/contract.js';
+import { KIND } from '../kit/frame.js';
 import { LEVEL_IDS, weightsAt } from '../kit/levels.js';
 import { PLACES } from '../places/index.js';
 import { QUESTIONS } from '../kit/questions.js';
@@ -79,6 +81,7 @@ test('a place draws its object and nothing else: no renderer, no camera, no page
       assert.doesNotMatch(src, /from\s+['"][^'"]*(three|kit\/world|kit\/camera)[^'"]*['"]/, `${where} imports what only the stage may use; it gets THREE through ctx`);
       assert.doesNotMatch(src, /\bdocument\.|\bwindow\.|WebGLRenderer|PerspectiveCamera/, `${where} reaches past its object: the frame and the stage own the page`);
       assert.doesNotMatch(src, /frame\.question\(/, `${where} words its own question: name one of kit/questions.js instead`);
+      assert.doesNotMatch(src, /frame\.(control|breakIt|challenge)\(/, `${where} draws its own control or challenge: declare them, the stage runs them`);
     }
   }
 });
@@ -105,4 +108,21 @@ test('the scale bar is a round length, drawn at its true size on screen', () => 
     assert.match(String(s.length / 10 ** Math.floor(Math.log10(s.length) + 1e-9)), /^(1|2|5)(\.0+)?$/);
   }
   assert.equal(scaleBar(280, 900, 'nm').label.endsWith(' nm'), true);
+});
+
+test('every challenge is judged by its engine, with a verdict and a trade-off, anywhere along its control', async () => {
+  for (const id of PLACES) {
+    const place = (await import(`../places/${id}/index.js`)).default;
+    const ch = place.challenge;
+    if (!ch) continue;
+    const engine = (await import(`../engines/${ch.engine}.js`)).default;
+    const c = place.control, seen = new Set();
+    for (const v of [c.min, c.start, c.max, (c.min + c.max) / 2]) {
+      const r = judge(engine, ch.input(v));
+      seen.add(r.passes);
+      const n = ch.number(r);
+      assert.ok(KIND[n.kind] && Number.isFinite(n.value ?? Number(n.text)), `${id}: the challenge's number at ${v} ${c.unit}`);
+    }
+    assert.equal(seen.size, 2, `${id}: somewhere along its control the challenge can be passed, and somewhere failed`);
+  }
 });

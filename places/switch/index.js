@@ -25,7 +25,7 @@ const HALF_W = S.sheetWidth / 2, GATE_Z = HALF_W + S.wrap, SD_Z = HALF_W + 2;
 const G = S.gateLength / 2, SP = G + S.innerSpacer, SD = S.gatePitch / 2;  // x: gate edge, spacer edge, mid-pitch
 const CUT = 0;                                                              // the section: through the middle of the sheets
 const SINK = TOP + 20;                                                      // how far a part sinks to leave the picture
-const SUPPLY = { min: 0.9, max: 1.3, start: 1.2 };
+const SUPPLY = { min: 0.9, max: 1.3, step: 0.01, start: 1.2 };
 const HILL = { kT: 8, start: 2, max: 6, half: 60, width: 14 };            // the idea: kT in scene units, heights in kT
 const V_SAT = 1e5;                                                          // m/s, electrons' top speed in silicon (Sze & Ng, 2007)
 const CROSS_SECONDS = 4;                                                    // how long one electron takes across, in the picture
@@ -90,6 +90,16 @@ export default {
   },
   slow: SLOW,
   source: SOURCE,
+
+  /* the one control, and the challenge the stage runs on it (kit/place.js) */
+  control: { name: 'Supply', unit: 'V', digits: 2, ...SUPPLY },
+  challenge: {
+    label: 'Break it: a billion copies, ten years',
+    undo: 'Back to today',
+    engine: 'copies',
+    input: supply => ({ supply }),
+    number: r => ({ value: r.values.alive, digits: 0, unit: 'of 100 chips still work', label: 'SkyWater 130 nm spreads', kind: 'modeled' })
+  },
 
   build(ctx) {
     const { THREE, group, shapes, mat, labels, frame, run } = ctx;
@@ -162,7 +172,7 @@ export default {
       labels.add(idea, [-HILL.half + 6, Y0, HALF_W], 'electrons, by their energy', { rank: 2 })
     ];
 
-    let supply = SUPPLY.start, broken = false, shown = -1, dirty = true, verdict = null, power = 0;
+    let supply = SUPPLY.start, shown = -1, dirty = true, power = 0;
     const law = run('swing', { temperature: 300 }).values.swing / 1000;     // V per tenfold, from the law's engine
     const setBarrier = v => {
       barrier = clamp(HILL.start + (Math.LN10 * (SUPPLY.start - v)) / law, 0, HILL.max);
@@ -170,21 +180,9 @@ export default {
     };
     setBarrier(supply);
 
-    frame.control({ name: 'Supply', min: SUPPLY.min, max: SUPPLY.max, step: 0.01, value: supply, format: v => `${v.toFixed(2)} V`,
-      onInput: v => { supply = v; dirty = true; setBarrier(v); } });
-    const breakLabel = () => frame.breakIt({ label: broken ? 'Back to today' : 'Break it: a billion copies, ten years', broken,
-      onClick: () => { broken = !broken; dirty = true; breakLabel(); } });
-    breakLabel();
-
-    /* the frame's words for the level the picture holds most of */
+    /* the frame's words for the level the picture holds most of; while the challenge runs, the stage shows its
+       judge's words instead */
     function speak(level) {
-      if (broken) {
-        verdict = run('copies', { supply });
-        frame.number({ value: verdict.values.alive, digits: 0, unit: 'of 100 chips still work', label: 'SkyWater 130 nm spreads', kind: 'modeled' });
-        frame.caption(verdict.verdict);
-        return;
-      }
-      verdict = null;
       if (level === 0) {
         frame.number({ value: S.gatePitch, digits: 0, unit: 'nm from one gate to the next', label: 'IBM 2 nm, 2021', kind: figure(FACT_ID, 'gatePitch').kind, source: sourceOf(SOURCE) });
         frame.caption('One switch among its neighbours, at true size. A chip holds billions, each a little different.');
@@ -210,7 +208,8 @@ export default {
     }
 
     return {
-      update({ dials, weights, time }) {
+      update({ dials, weights, time, control, challenge }) {
+        if (control !== supply) { supply = control; dirty = true; setBarrier(supply); }
         /* how much slower than life, with the time dial's own slowing: the caption says it as it changes */
         const nowPower = Math.round(Math.log10(slowedBy / (1 + (SLOW - 1) * dials.time)));
         if (nowPower !== power) { power = nowPower; dirty = true; }
@@ -227,7 +226,7 @@ export default {
         }
 
         /* the worst of a billion copies, somewhere on the chip, is a switch like this one */
-        const fails = verdict && !verdict.passes;
+        const fails = challenge && !challenge.result.passes;
         for (const g of gates) g.mesh.material = mat(fails ? 'accent' : 'gate', fails ? 'solid' : 'metal');
 
         /* nothing is squashed or cut away: the neighbours sink into the ground where the level gives the count up,

@@ -7,7 +7,7 @@
    No side panel, no corner window, no step-by-step guide. A place fills the frame; the frame never decides anything. */
 
 /* how true a number is: an engine's kinds, then the kinds of a sourced fact (engines/data/facts.json) */
-const KIND = {
+export const KIND = {
   measured: 'measured', modeled: 'computed', rough: 'rough ~', law: 'the law',
   reported: 'reported', peer: 'peer-reviewed', claim: 'vendor claim', estimate: 'estimate', projection: 'projection'
 };
@@ -41,8 +41,10 @@ export function createFrame(host, { levels, onLevel }) {
   const scaleText = el('span', 'frame-scale-text', scale);
   scale.setAttribute('aria-hidden', 'true');
 
-  const caption = el('p', 'frame-caption', host);
+  const words = el('div', 'frame-words', host);
+  const caption = el('p', 'frame-caption', words);
   caption.setAttribute('aria-live', 'polite');
+  const tradeoff = el('p', 'frame-tradeoff', words);
 
   const bottom = el('footer', 'frame-bottom', host);
   const control = el('label', 'frame-control', bottom);
@@ -73,6 +75,27 @@ export function createFrame(host, { levels, onLevel }) {
   let onBreak = null;
   breakButton.addEventListener('click', () => { if (onBreak) onBreak(); });
 
+  /* the place's own words, kept while a challenge stands in for them */
+  const placeWords = { number: null, caption: '' };
+  let challenged = false;
+  function showNumber(n) {
+    number.hidden = !n;
+    if (!n) return;
+    if (!KIND[n.kind]) throw new RangeError(`a number's kind is one of ${Object.keys(KIND)}, not "${n.kind}"`);
+    value.textContent = n.text ?? n.value.toLocaleString('en-US', { maximumFractionDigits: n.digits ?? 1, minimumFractionDigits: n.digits ?? 1 });
+    unit.textContent = n.unit;
+    numberKicker.replaceChildren();
+    if (n.label && n.source?.url) {
+      const a = el('a', 'frame-source', numberKicker, n.label);
+      Object.assign(a, { href: n.source.url, target: '_blank', rel: 'noopener', title: `${n.source.text}, checked ${n.source.checked}` });
+    } else if (n.label) numberKicker.append(n.label);
+    numberKicker.append(`${n.label ? ' · ' : ''}${KIND[n.kind]}`);
+  }
+  function showCaption(text) {
+    caption.textContent = text || '';
+    caption.classList.toggle('frame-caption-on', !!text);
+  }
+
   let lastLevel = -1;
   return {
     place(name) { placeName.textContent = name ? ` · ${name}` : ''; },
@@ -80,17 +103,22 @@ export function createFrame(host, { levels, onLevel }) {
     /* number({ value | text, digits, unit, kind, label, source? }): kind says how true it is (KIND); a number taken
        from a fact carries source { text, url, checked }, and its label links there */
     number(n) {
-      number.hidden = !n;
-      if (!n) return;
-      if (!KIND[n.kind]) throw new RangeError(`a number's kind is one of ${Object.keys(KIND)}, not "${n.kind}"`);
-      value.textContent = n.text ?? n.value.toLocaleString('en-US', { maximumFractionDigits: n.digits ?? 1, minimumFractionDigits: n.digits ?? 1 });
-      unit.textContent = n.unit;
-      numberKicker.replaceChildren();
-      if (n.label && n.source?.url) {
-        const a = el('a', 'frame-source', numberKicker, n.label);
-        Object.assign(a, { href: n.source.url, target: '_blank', rel: 'noopener', title: `${n.source.text}, checked ${n.source.checked}` });
-      } else if (n.label) numberKicker.append(n.label);
-      numberKicker.append(`${n.label ? ' · ' : ''}${KIND[n.kind]}`);
+      placeWords.number = n;
+      if (!challenged) showNumber(n);
+    },
+    caption(text) {
+      if (text && text.length > CAPTION_MAX) throw new Error(`a caption is at most ${CAPTION_MAX} characters: "${text.slice(0, 40)}…"`);
+      placeWords.caption = text;
+      if (!challenged) showCaption(text);
+    },
+    /* challenge({ number, verdict, tradeoff }) or null: while a challenge runs, its judge's words stand in for the
+       place's; when it ends, the place's words come back */
+    challenge(c) {
+      challenged = !!c;
+      showNumber(c ? c.number : placeWords.number);
+      showCaption(c ? c.verdict : placeWords.caption);
+      tradeoff.textContent = c?.tradeoff ? `The trade-off: ${c.tradeoff}` : '';
+      tradeoff.classList.toggle('frame-tradeoff-on', !!c?.tradeoff);
     },
     /* control({ name, min, max, step, value, unit, format, onInput }) or null */
     control(c) {
@@ -117,11 +145,6 @@ export function createFrame(host, { levels, onLevel }) {
       if (!s) return;
       scaleBar.style.width = `${s.px.toFixed(1)}px`;
       if (scaleText.textContent !== s.label) scaleText.textContent = s.label;
-    },
-    caption(text) {
-      if (text && text.length > CAPTION_MAX) throw new Error(`a caption is at most ${CAPTION_MAX} characters: "${text.slice(0, 40)}…"`);
-      caption.textContent = text || '';
-      caption.classList.toggle('frame-caption-on', !!text);
     },
     /* the level marker follows the dial's value, so it eases with the picture */
     level(v) {
