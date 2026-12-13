@@ -13,6 +13,7 @@ import { poseAt, scaleBar } from './camera.js';
 import { parseAddress, addressOf } from './address.js';
 import { runEngine } from '../engines/contract.js';
 import { PLACES } from '../places/index.js';
+import { QUESTIONS } from './questions.js';
 
 applyShared(document.documentElement);
 const host = document.getElementById('world');
@@ -36,6 +37,7 @@ async function load(id) {
   world.clearPlace();
   world.fit(Math.max(place.view.whole, ...Object.values(place.view.frames ?? {}).map(f => f.span ?? 0)));
   frame.place(place.name);
+  frame.question(QUESTIONS[place.question]);
   const ctx = {
     THREE, group: world.place, shapes: world.shapes, labels: world.labels, frame, dials,
     mat: (role, kind) => world.materials.get(role, kind),

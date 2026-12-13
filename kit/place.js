@@ -5,6 +5,7 @@
      id:       '<id>'                 the folder's name
      name:     'The switch'           as the frame shows it
      unit:     'nm'                   the unit its sizes are in; the scale bar shows it where the level keeps size true
+     question: 'physics'              which of the 17 core questions it asks (kit/questions.js); the stage shows its words
      engines:  ['swing', ...]         the engines it runs (engines/<id>.js); its numbers come only from these
      view:     { whole, detail, center, focus, tilt, turn, frames? }   how the stage frames it (kit/camera.js)
      slow:     how far the time dial slows its clock, at full turn (0.05: twenty times)
@@ -16,7 +17,7 @@
      mat(role, kind)   a material by role from the current level's style set (kit/materials.js); never a colour
      shapes            box, cylinder, sphere, group, outline (kit/shapes.js)
      labels            names over 3D points (kit/labels.js)
-     frame             the question, the number, the control, break it, the caption (kit/frame.js)
+     frame             the number, the control, break it, the caption (kit/frame.js); the stage sets the question
      run(id, input)    runs one of its engines with the contract checked (engines/contract.js)
      dials             set(name, target): a place may aim a dial (its challenge resetting the voltage, say)
 
@@ -31,6 +32,7 @@
 
 import { checkEngine } from '../engines/contract.js';
 import { LEVEL_IDS } from './levels.js';
+import { QUESTIONS } from './questions.js';
 
 export function checkPlace(place, folder, engines = {}, levels = LEVEL_IDS) {
   const errs = [];
@@ -38,6 +40,7 @@ export function checkPlace(place, folder, engines = {}, levels = LEVEL_IDS) {
   if (place.id !== folder) errs.push(`id "${place.id}" must match its folder "${folder}"`);
   if (typeof place.name !== 'string' || !place.name) errs.push('name: as the frame shows it');
   if (place.unit != null && !['nm', 'µm', 'mm', 'm'].includes(place.unit)) errs.push('unit: nm, µm, mm or m');
+  if (!QUESTIONS[place.question]) errs.push(`question: one of the core questions' ids (kit/questions.js), not "${place.question}"`);
   if (!Array.isArray(place.engines)) errs.push('engines: the list of engines it runs');
   else for (const id of place.engines) {
     if (!engines[id]) errs.push(`engine "${id}" is not in engines/`);

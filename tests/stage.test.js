@@ -11,6 +11,7 @@ import { parseAddress, addressOf } from '../kit/address.js';
 import { checkPlace } from '../kit/place.js';
 import { LEVEL_IDS, weightsAt } from '../kit/levels.js';
 import { PLACES } from '../places/index.js';
+import { QUESTIONS } from '../kit/questions.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const VIEW = {
@@ -77,15 +78,24 @@ test('a place draws its object and nothing else: no renderer, no camera, no page
       const where = `places/${id}/${f}`;
       assert.doesNotMatch(src, /from\s+['"][^'"]*(three|kit\/world|kit\/camera)[^'"]*['"]/, `${where} imports what only the stage may use; it gets THREE through ctx`);
       assert.doesNotMatch(src, /\bdocument\.|\bwindow\.|WebGLRenderer|PerspectiveCamera/, `${where} reaches past its object: the frame and the stage own the page`);
+      assert.doesNotMatch(src, /frame\.question\(/, `${where} words its own question: name one of kit/questions.js instead`);
     }
   }
 });
 
 test('the checker catches a broken place', () => {
-  assert.ok(checkPlace({ id: 'x', name: 'X', engines: [], view: { whole: 1, detail: 2, center: [0, 0, 0] }, build() {} }, 'x').length);
-  assert.ok(checkPlace({ id: 'x', name: 'X', engines: ['nope'], view: { whole: 2, detail: 1, center: [0, 0, 0] }, build() {} }, 'x').length);
-  assert.ok(checkPlace({ id: 'x', name: 'X', engines: [], view: { whole: 2, detail: 1, center: [0, 0, 0], frames: { principle: { span: 1 } } }, build() {} }, 'x').length);
-  assert.deepEqual(checkPlace({ id: 'x', name: 'X', engines: [], view: { whole: 2, detail: 1, center: [0, 0, 0] }, build() {} }, 'x'), []);
+  const ok = { id: 'x', name: 'X', question: 'perfect', engines: [], view: { whole: 2, detail: 1, center: [0, 0, 0] }, build() {} };
+  assert.deepEqual(checkPlace(ok, 'x'), []);
+  assert.ok(checkPlace({ ...ok, view: { ...ok.view, whole: 1, detail: 2 } }, 'x').length);
+  assert.ok(checkPlace({ ...ok, engines: ['nope'] }, 'x').length);
+  assert.ok(checkPlace({ ...ok, view: { ...ok.view, frames: { principle: { span: 1 } } } }, 'x').length);
+  assert.ok(checkPlace({ ...ok, question: 'Fight physics or use it?' }, 'x').length, 'a question in its own words');
+});
+
+test('the 17 core questions, kept as written', () => {
+  assert.equal(Object.keys(QUESTIONS).length, 17);
+  for (const [id, q] of Object.entries(QUESTIONS)) assert.match(q, /\?$/, `${id} is a question`);
+  assert.equal(QUESTIONS.perfect, 'Why does a perfect design fail in the real world?', 'the benchmark question');
 });
 
 test('the scale bar is a round length, drawn at its true size on screen', () => {

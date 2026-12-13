@@ -56,7 +56,7 @@ Not a path to follow: each step can start at any rung, and a visitor who stops e
 
 ## The core questions · Standard, with a Proposal
 
-**Standard.** The 17 core questions are the hidden framework: open, never answered directly, met one at a time. The benchmark: *Why does a perfect design fail in the real world?* Their wording is in the old repo's `src/data/questions.js` and is kept as written.
+**Standard.** The 17 core questions are the hidden framework: open, never answered directly, met one at a time. The benchmark: *Why does a perfect design fail in the real world?* Their wording is in the old repo's `src/i18n/en/core.json` (`home.q.*`, and `field.perfect.q` for the benchmark) and is kept as written in `kit/questions.js`; a place names its question by id.
 
 **Proposal (12 December 2026).** Each question is a tension you feel at a place in the machine:
 

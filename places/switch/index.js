@@ -10,7 +10,7 @@
              lets the electrons show, bigger, fewer and slower than they are, and says so; Idea keeps only the law:
              the hill the gate lowers. What each level keeps is a proposal (docs/LEVELS.md, #32): this is its prototype.
 
-   The frame: the question stays; the number is what the level keeps exact (a measured size at Real and Cutaway, the
+   The frame: its question, fight physics or use it (kit/questions.js), stays; the number is what the level keeps exact (a measured size at Real and Cutaway, the
    rough model at Larger than life, the law at Idea); one control, the supply; break it: a billion copies for ten
    years, judged by engines/copies.js. */
 
@@ -75,6 +75,7 @@ export default {
   id: 'switch',
   name: 'The switch',
   unit: 'nm',
+  question: 'physics',
   engines: ['toy', 'swing', 'copies'],
   view: {
     whole: 280, detail: 34, center: [0, 40, 0], focus: [0, SHEET_Y[1] + 2, CUT], tilt: 0.42, turn: -0.42,
@@ -167,7 +168,6 @@ export default {
     };
     setBarrier(supply);
 
-    frame.question('Fight physics to keep logic exact, or let physical law compute?');
     frame.control({ name: 'Supply', min: SUPPLY.min, max: SUPPLY.max, step: 0.01, value: supply, format: v => `${v.toFixed(2)} V`,
       onInput: v => { supply = v; dirty = true; setBarrier(v); } });
     const breakLabel = () => frame.breakIt({ label: broken ? 'Back to today' : 'Break it: a billion copies, ten years', broken,
