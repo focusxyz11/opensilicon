@@ -27,8 +27,8 @@ The verdicts are a **Proposal** (the architecture doc, 12 December 2026): **Keep
 | Place | Engines | Verdict |
 | --- | --- | --- |
 | Atom and materials | crystal, dope, substrate, settle | Keep |
-| Switch | `before-zero`: `places/switch/engines/` (swing, copies, invent, sky130, toy) | Ported (13 Dec), with their tests |
-| Switch, still to port | switch (Invent a transistor), levelmodel, floor | Keep |
+| Switch | switch (Invent a transistor) and levelmodel, by way of `before-zero`'s `places/switch/engines/` | Ported (13 Dec) with their tests, as swing, toy, invent, sky130 and copies |
+| Switch, still to port | floor (the physics floor: Landauer, Carnot, light), for the chip; switch's invented material, front and ledger | Keep |
 | Gate and logic | tinychip, cells, latch, rules, verilog, timing | Keep |
 | Block | alu, design, bench, placer, floorplan, clockpower | Keep |
 | Core | core, corearch, riscv, rvpuzzles | Keep |
