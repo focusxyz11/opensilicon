@@ -88,7 +88,7 @@ One rung, the switch, inside the assembled machine, to the standard of a modern 
 
 Done when: one continuous zoom from the chip to one switch; the chip pulls apart and back together; one challenge judged by the switch engine; the time control runs from one flip to years of wear; how true each figure is shows on screen; no side panel, no dropdown; smooth on a typical laptop, with a simpler phone version on purpose.
 
-**Built so far (13 December 2026), as the working prototype of #32 and #34, to approve or change.** The stage (`kit/`): one world, the frame, the dials, the camera, one style set per level, the address `#/<place>/<level>`. The switch (`places/switch/`): at true size, at all four levels, with zoom, pull apart, cut open and slow time; one control and one challenge judged by an engine; how true each number is shown beside it. Not yet: the chip around the switch, pulling the chip apart, time from one flip to years of wear.
+**Built so far (13 December 2026), as the working prototype of #32 and #34, to approve or change.** The stage (`kit/`): one world, the frame, the dials, the camera, one style set per level, the address `#/<place>/<level>`. The switch (`places/switch/`): at true size, at all four levels, with zoom, pull apart, cut open, and time from one flip to ten years of wear where the level lets time be bent; one control and one challenge judged by an engine with its trade-off; every figure from a sourced fact, linked on screen. Not yet: the chip around the switch, pulling the chip apart.
 
 ## Open questions
 

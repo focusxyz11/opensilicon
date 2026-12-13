@@ -41,6 +41,17 @@ export function createFrame(host, { levels, onLevel }) {
   const scaleText = el('span', 'frame-scale-text', scale);
   scale.setAttribute('aria-hidden', 'true');
 
+  /* time: how much of the thing's time passes in one second of looking, and how old it is; shown only where the
+     level lets time be bent */
+  const time = el('label', 'frame-time', host);
+  const timeName = el('span', 'frame-time-name', time, 'Time');
+  const timeInput = el('input', null, time);
+  Object.assign(timeInput, { type: 'range', min: 0, max: 1, step: 0.001 });
+  const timeText = el('output', 'frame-time-text', time);
+  let onTime = null;
+  timeInput.addEventListener('input', () => onTime?.(+timeInput.value));
+  void timeName;
+
   const words = el('div', 'frame-words', host);
   const caption = el('p', 'frame-caption', words);
   caption.setAttribute('aria-live', 'polite');
@@ -138,6 +149,15 @@ export function createFrame(host, { levels, onLevel }) {
       if (!b) return;
       breakButton.textContent = b.label;
       breakButton.classList.toggle('frame-break-on', !!b.broken);
+    },
+    /* time({ dial, text, opacity, onInput }) or null */
+    time(s) {
+      time.style.opacity = s ? String(s.opacity) : '0';
+      time.style.pointerEvents = s && s.opacity > 0.5 ? 'auto' : 'none';
+      if (!s) return;
+      onTime = s.onInput;
+      if (document.activeElement !== timeInput && Math.abs(+timeInput.value - s.dial) > 0.0005) timeInput.value = s.dial;
+      if (timeText.textContent !== s.text) timeText.textContent = s.text;
     },
     /* scale({ px, label, opacity }) or null: px is the bar's length on screen */
     scale(s) {

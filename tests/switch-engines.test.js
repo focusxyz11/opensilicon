@@ -80,3 +80,10 @@ test('the switch is drawn from sourced figures; whatever is drawn to fit says so
   assert.ok(SIZE.gateLength + 2 * SIZE.innerSpacer < SIZE.gatePitch, 'a gate and its spacers fit inside one gate pitch');
   assert.ok(SIZE.sheets * (SIZE.sheetThick + SIZE.sheetGap) < SIZE.stack, 'the sheets fit inside the stack');
 });
+
+test('the wear the picture shows is the wear the judge uses', async () => {
+  const { wearShift } = await import('../engines/copies.js');
+  assert.equal(wearShift(0), 0);
+  assert.equal(wearShift(10), 30, 'its full guess at ten years');
+  assert.ok(wearShift(1) > 15 && wearShift(1) < 20, 'most of it comes in the first year: years to the power 0.2');
+});

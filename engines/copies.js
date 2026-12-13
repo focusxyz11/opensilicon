@@ -15,6 +15,9 @@ import { keyOf } from './sky130.js';
 export const CHIPS = 240;
 export const GOAL = { copies: 1e9, years: 10, alive: 0.99 };
 const DECADES = 4, WEAR_EXP = 0.2;
+/* the wear model on its own, for pictures of a switch growing old: how far the threshold has crept after some years,
+   in mV, for a creep of `wear` mV in ten years (its size a guess, its shape the usual one) */
+export const wearShift = (years, wear = 30) => (years > 0 ? wear * Math.pow(years / 10, WEAR_EXP) : 0);
 
 const mulberry = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 /* the upper tail of the normal: z with P(Z > z) = p (Acklam's rational approximation) */

@@ -35,7 +35,7 @@ Rebuilding from first principles since 10 December 2026, in the open.
 | ✓ The framework's core | Levels, one style set per level, values that ease, the engine contract |
 | ✓ The stage and the switch | One world, the frame, the camera; the switch at true size at all four levels, a working prototype to approve |
 | ◌ Open questions | [Levels of visualization](https://github.com/focusxyz11/opensilicon/issues/32) · [The world](https://github.com/focusxyz11/opensilicon/issues/33) · [The exploration system](https://github.com/focusxyz11/opensilicon/issues/34) |
-| ◌ Next | The chip around the switch, time over years, then the next rungs ([the plan](https://github.com/focusxyz11/opensilicon/issues/35)) |
+| ◌ Next | The chip around the switch, then the next rungs ([the plan](https://github.com/focusxyz11/opensilicon/issues/35)) |
 
 The earlier lab still runs at [cc.opensilicon.cc](https://cc.opensilicon.cc).
 
@@ -47,7 +47,7 @@ npm test         # the rules and every engine, in Node 20 or later
 npm run smoke    # every place at every level in headless Chrome (needs Playwright)
 ```
 
-Scroll to zoom, drag to turn, ← → or 1–4 to change level; A pulls apart, C cuts open, T slows time.
+Scroll to zoom, drag to turn, ← → or 1–4 to change level; A pulls apart, C cuts open; T runs time from one flip to years, [ ] a step at a time.
 
 ## Read more
 
