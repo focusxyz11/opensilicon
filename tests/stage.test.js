@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { poseAt, frameAt, distanceFor, scaleBar } from '../kit/camera.js';
+import { poseAt, frameAt, distanceFor, scaleBar, mapFrame, mapPose } from '../kit/camera.js';
 import { parseAddress, addressOf } from '../kit/address.js';
 import { checkPlace } from '../kit/place.js';
 import { judge } from '../engines/contract.js';
@@ -146,4 +146,37 @@ test('time: the dial runs on a log scale, real time where it is kept, the age ho
   assert.equal(duration(years(3.2)), '3.2 years');
   assert.equal(duration(86400), '1 day');
   assert.equal(duration(1), '1 s');
+});
+
+test('a smaller place inside a larger one: the deepest view of the larger is exactly the first of the smaller', () => {
+  const chip = { whole: 14000, detail: 1, center: [0, 50, 0], tilt: 0.6, turn: -0.5 };
+  const at = [0, 99.986, 0], k = 0.001;   // a switch in nm, on a chip in µm
+  for (const level of [0, 0.5, 1]) {
+    const w = weightsAt(level);
+    const inner = mapFrame(frameAt(VIEW, w), at, k);
+    for (const orbit of [{ turn: 0, tilt: 0 }, { turn: 0.3, tilt: -0.2 }]) {
+      const outer = poseAt(chip, { zoom: 1, weights: w, inner, across: 0.2 }, 1.6, orbit);
+      const first = mapPose(poseAt(VIEW, { zoom: 0, weights: w, across: 0.2 }, 1.6, orbit), at, k);
+      assert.ok(gap(outer.position, first.position) < 1e-9 * outer.distance + 1e-12, `the camera jumps at level ${level}`);
+      assert.ok(gap(outer.target, first.target) < 1e-9, 'the camera looks somewhere else');
+    }
+  }
+  let last = poseAt(chip, { zoom: 0, inner: mapFrame(frameAt(VIEW), at, k) }).position;
+  for (let z = 0.01; z <= 1.0001; z += 0.01) {
+    const now = poseAt(chip, { zoom: z, inner: mapFrame(frameAt(VIEW), at, k) });
+    assert.ok(gap(now.position, last) < now.distance * 0.6 + 1e-9, `the dive jumps at zoom ${z.toFixed(2)}`);
+    last = now.position;
+  }
+});
+
+test('places inside places: every slot holds a place that exists, and none holds itself', async () => {
+  for (const id of PLACES) {
+    const place = (await import(`../places/${id}/index.js`)).default;
+    for (const s of place.slots ?? []) {
+      assert.ok(PLACES.includes(s.place), `${id} holds "${s.place}", which is not a place`);
+      assert.notEqual(s.place, id);
+      const inner = (await import(`../places/${s.place}/index.js`)).default;
+      assert.ok(inner.view.whole * s.scale < place.view.whole, `${s.place} is smaller than ${id}, which holds it`);
+    }
+  }
 });

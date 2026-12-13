@@ -72,7 +72,7 @@ Discussed on [#32](https://github.com/focusxyz11/opensilicon/issues/32). Nothing
 - Is a level defined by what it is exact about, with everything else bent or given up on purpose?
 - Are these the right four kinds of truth: how it looks, what it is made of, how it works, why it must be so?
 - Should every bend be shown on screen, or only when it could mislead?
-- Must every place have all four levels, or only the ones its question needs?
+- Must every place have all four levels, or only the ones its question needs? (The chip tries the second for now: it declares Real and Cutaway, the only ones drawn to the bar, and the strip greys the others there.)
 - Where do the old "many over years" views go: a level of their own, or the time and count settings at every level?
 
 ## Earlier tries · History

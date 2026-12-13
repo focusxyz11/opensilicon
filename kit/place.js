@@ -10,6 +10,10 @@
      view:     { whole, detail, center, focus, tilt, turn, frames? }   how the stage frames it (kit/camera.js)
      time:     { slowest, fastest, horizon, start }   its pace on the time dial, in seconds of its own time per second
                of looking, and the age it can reach (kit/time.js)
+     levels:   [level ids]            the levels drawn for it so far (all, when left out); whether every place must have
+               all four is open (#32)
+     slots:    [{ place, at: [x, y, z], scale }]   the smaller place that sits in it: its origin at `at`, one of its
+               units `scale` of this place's. The stage builds both into one world and zooms from one into the other
      truth:    { sizeTrue: [level ids], timeBent: [level ids] }   where the scale bar shows, and where time may be
                bent; elsewhere the stage keeps real time. Its view of docs/LEVELS.md, a proposal
      control:  { name, unit, digits, min, max, step, start }   its one control; the stage draws it
@@ -32,6 +36,7 @@
      control           the control's value;  challenge   null, or { result } while it runs (result.passes...)
      seconds           seconds of looking since it loaded, for motion that is not the thing's own time
      pace, age         seconds of its own time per second of looking now, and its age in its own seconds
+     focus, view       whether it has the focus; and { span, pxPerUnit }: the picture's span and one unit's pixels
      dials             every dial's value, eased: zoom, apart, cut, time, across, level
      weights           how much of each level the picture holds now ({ real: 0.25, cutaway: 0.75, ... })
      dt                real seconds since the last frame
@@ -63,6 +68,12 @@ export function checkPlace(place, folder, engines = {}, levels = LEVEL_IDS) {
   for (const [k, ids] of Object.entries(place.truth ?? {})) {
     if (!['sizeTrue', 'timeBent'].includes(k)) errs.push(`truth: "${k}" is not sizeTrue or timeBent`);
     for (const id of ids) if (!levels.includes(id)) errs.push(`truth.${k}: "${id}" is not a level`);
+  }
+  if (place.levels && !(Array.isArray(place.levels) && place.levels.length && place.levels.every(id => levels.includes(id))))
+    errs.push('levels: the ids of the levels it has');
+  for (const s of place.slots ?? []) {
+    if (typeof s.place !== 'string' || !(s.scale > 0) || !(Array.isArray(s.at) && s.at.length === 3 && s.at.every(Number.isFinite)))
+      errs.push('slots: { place, at: [x, y, z], scale }');
   }
   const ch = place.challenge;
   if (ch) {

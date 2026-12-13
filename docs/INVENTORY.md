@@ -8,7 +8,7 @@ The verdicts are a **Proposal** (the architecture doc, 12 December 2026): **Keep
 
 | What | Where | Verdict | Goes to |
 | --- | --- | --- | --- |
-| The dive: one continuous zoom from a data centre to the atom | `src/v2/dc3d.js`, `pcb3d.js`, `board3d.js`, `chip3d.js`, `gate3d.js`, `switch3d.js`, `atom3d.js`, `wafer3d.js` | Keep | the assembled machine, zoom, the Real level |
+| The dive: one continuous zoom from a data centre to the atom | `src/v2/dc3d.js`, `pcb3d.js`, `board3d.js`, `chip3d.js`, `gate3d.js`, `switch3d.js`, `atom3d.js`, `wafer3d.js` | Rebuilt in part (13 Dec): places inside places, the chip holding the switch (`kit/app.js`); the rungs above the chip still to come | the assembled machine, zoom, the Real level |
 | The shared 3D kit: one renderer, light, materials, labels as HTML | `src/v2/kit3d.js`; `before-zero`: `stage/` | Ported (13 Dec): renderer, materials by role, shapes, labels | `kit/` |
 | Your stack, the blueprint look (Fable, 26 November) | `docs/prototypes/stack/` | Keep the look | the pulled-apart pose; a candidate for Cutaway |
 | One world, one camera (28 November) | `docs/prototypes/one-world/` | Reference | the camera rig |

@@ -31,6 +31,9 @@ export function createDials(spec = DIALS) {
     /* aim a dial; it gets there on its own, eased */
     set(k, target) { const s = get(k); s.target = clamp(target, s.min, s.max); },
     nudge(k, by) { const s = get(k); s.target = clamp(s.target + by, s.min, s.max); },
+    /* move a dial at once, value and target: only where the picture does not change, as when focus passes from a
+       place to the smaller place inside it at the same camera pose */
+    jump(k, v) { const s = get(k); s.value = s.target = clamp(v, s.min, s.max); },
     /* move every dial one frame; with `still` (reduced motion) every dial lands at once */
     tick(dt, { still = false } = {}) {
       let moved = false;

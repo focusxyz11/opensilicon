@@ -28,7 +28,8 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   page.on('pageerror', e => errors.push(e.message));
   page.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)/.test(r.url())) errors.push(`failed to load ${r.url()}`); });
   for (const place of PLACES) {
-    for (const level of LEVEL_IDS) {
+    const levels = (await import(`../places/${place}/index.js`)).default.levels ?? LEVEL_IDS;
+    for (const level of levels) {
       await page.goto(`${base}#/${place}/${level}`);
       await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 30000 });
       await page.evaluate(l => window.__lab.dials.set('level', l), LEVEL_IDS.indexOf(level));
@@ -48,6 +49,22 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       if (errors.length) failures.push(`${place}, its challenge, ${size}: ${errors.splice(0).join(' | ')}`);
     }
   }
+  /* one dive: from the first place's widest view into the place in its slot and on down, then back out */
+  await page.goto(`${base}#/${PLACES[0]}/real`);
+  await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 30000 });
+  const path = [];
+  for (const way of [1, -1]) {
+    for (let i = 0; i < 160; i++) {
+      await page.evaluate(d => window.__lab.zoomBy(d), way * 0.12);
+      await page.waitForTimeout(60);
+      const at = await page.evaluate(() => window.__lab.place);
+      if (path.at(-1) !== at) path.push(at);
+      if (way < 0 && at === PLACES[0] && await page.evaluate(() => window.__lab.dials.value('zoom') < 0.01)) break;
+    }
+    if (out) await page.screenshot({ path: join(out, `dive-${way > 0 ? 'in' : 'out'}-${size}.png`) });
+  }
+  console.log(`${errors.length ? 'not ok' : 'ok'} the dive, ${path.join(' → ')}, ${size}`);
+  if (errors.length || path.length < 3) failures.push(`the dive, ${size}: ${path.join(' → ')} ${errors.splice(0).join(' | ')}`);
   await page.close();
 }
 

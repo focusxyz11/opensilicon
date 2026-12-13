@@ -36,14 +36,16 @@ export function createFrame(host, { levels, onLevel }) {
   const unit = el('span', 'frame-unit', numberLine);
 
   /* the scale bar: a length on the picture at the depth of what the camera looks at */
-  const scale = el('div', 'frame-scale', host);
+  /* the meters: the scale bar and the time bar, bottom left on a desktop, under the number on a phone */
+  const meters = el('div', 'frame-meters', top);
+  const scale = el('div', 'frame-scale', meters);
   const scaleBar = el('span', 'frame-scale-bar', scale);
   const scaleText = el('span', 'frame-scale-text', scale);
   scale.setAttribute('aria-hidden', 'true');
 
   /* time: how much of the thing's time passes in one second of looking, and how old it is; shown only where the
      level lets time be bent */
-  const time = el('label', 'frame-time', host);
+  const time = el('label', 'frame-time', meters);
   const timeName = el('span', 'frame-time-name', time, 'Time');
   const timeInput = el('input', null, time);
   Object.assign(timeInput, { type: 'range', min: 0, max: 1, step: 0.001 });
@@ -165,6 +167,14 @@ export function createFrame(host, { levels, onLevel }) {
       if (!s) return;
       scaleBar.style.width = `${s.px.toFixed(1)}px`;
       if (scaleText.textContent !== s.label) scaleText.textContent = s.label;
+    },
+    /* the levels the place in focus has; the others can't be chosen there */
+    available(ids) {
+      buttons.forEach((btn, i) => {
+        const on = ids.includes(levels[i].id);
+        btn.disabled = !on;
+        btn.title = on ? levels[i].question : `${levels[i].name}: not drawn for this place yet`;
+      });
     },
     /* the level marker follows the dial's value, so it eases with the picture */
     level(v) {
