@@ -81,8 +81,8 @@ export default {
     whole: 280, detail: 34, center: [0, 40, 0], focus: [0, SHEET_Y[1] + 2, CUT], tilt: 0.42, turn: -0.42,
     frames: {
       real: { span: 235, center: [0, 26, 0], tilt: 0.55, turn: -0.55 },
-      cutaway: { span: 150, center: [0, 50, 0], tilt: 0.38, turn: -0.42 },
-      larger: { span: 100, center: [0, 48, 0], tilt: 0.24, turn: -0.32 },
+      cutaway: { span: 160, center: [0, 56, 0], tilt: 0.38, turn: -0.42 },
+      larger: { span: 118, center: [0, 56, 0], tilt: 0.24, turn: -0.32 },
       idea: { span: 135, center: [0, 30, 0], tilt: 0.3, turn: -0.22 }
     }
   },
