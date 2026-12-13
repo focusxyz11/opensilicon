@@ -1,6 +1,6 @@
 # Open Silicon: notes for Claude
 
-The rebuild of focusxyz11/open-silicon-lab ("the old repo"). Read README.md first: it is the rulebook. The old repo is frozen: read it and port from it, never build there.
+The rebuild of focusxyz11/open-silicon-lab ("the old repo"). README.md is the front door; **CONTRIBUTING.md is the bar every change clears, and the rules for what can be built: read it first.** The old repo is frozen: read it and port from it, never build there.
 
 ## Where the direction lives
 
@@ -29,7 +29,8 @@ The owner dislikes: text in a small corner window or side panel, forced step-by-
 - **Connect, don't add.** New work fills an existing slot (a place, an engine, a level's style, a challenge). Anything else goes in `sandbox/<idea>/` until it fits. No new visual system, ever: there are enough design resources; the job is organizing them.
 - **Port, don't reinvent.** Before writing an engine or a scene, check `docs/INVENTORY.md` and the old repo. Bring code across, simplify it to the new structure, keep its tests, and keep every industry figure's source and date.
 - **Rules live in tests.** `npm test` must pass. Never weaken a test to get green; if a rule must change, say so on the issue for the owner.
-- **Keep it short.** README.md under 80 lines, this file under 100, `docs/` four files, DECISIONS.md under 600 lines. Condense; don't add documents.
+- **Keep it short.** README.md under 80 lines and free of rules, this file under 100, `docs/` four files, DECISIONS.md under 600 lines. Condense; don't add documents.
+- **Show your work.** Anything seen goes into its pull request with screenshots, as CONTRIBUTING.md asks. Look at every screenshot you make before you call it done.
 
 ## Undecided items
 
@@ -43,8 +44,8 @@ The owner dislikes: text in a small corner window or side panel, forced step-by-
 
 ## Pull requests
 
-Branch `claude/<topic>`, one topic per pull request, `npm test` green, `Closes #n` where an issue exists. A chat session leaves merging to the owner. Never edit `.github/workflows/` without the owner's yes. Labels: `task`, `plan`, `priority`, `spec-ready`, `to-decide`, `to-discuss`, `size:small|medium|large`.
+Branch `claude/<topic>`, one topic per pull request, the bar in CONTRIBUTING.md cleared, `npm test` green, `Closes #n` where an issue exists. A chat session leaves merging to the owner. Never edit `.github/workflows/` without the owner's yes. Labels: `task`, `plan`, `priority`, `spec-ready`, `to-decide`, `to-discuss`, `size:small|medium|large`.
 
 ## Code
 
-Defaults carried from the first rebuild (9 December 2026); they can change. Plain ES modules, no framework, no build step. Engines are pure functions that run headless in tests; every input and output states its unit, its valid range, and whether it is measured or modeled. One renderer for the whole world. Colours and type only through one style set per level.
+Defaults carried from the first rebuild (9 December 2026); they can change. Plain ES modules, no framework, no build step. Engines follow `engines/contract.js`: pure, headless, every input and output with its unit, range, and whether it is measured or modeled. One renderer for the whole world. Colours only in `kit/styles.js`, one set per level; the levels only in `kit/levels.js`; every way of exploring is a dial in `kit/dials.js` that eases, never a cut.
