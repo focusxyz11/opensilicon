@@ -80,3 +80,12 @@ test('every place has an entry file', () => {
     assert.ok(existsSync(join(places, name, 'index.js')), `places/${name}/ has no index.js`);
   }
 });
+
+test('an issue form for each kind of work, labelled as CLAUDE.md names it', () => {
+  const labels = readFileSync(join(root, 'CLAUDE.md'), 'utf8').match(/Labels: (.+)\./)[1];
+  for (const [form, label] of [['task', 'task'], ['discuss', 'to-discuss'], ['decide', 'to-decide']]) {
+    const src = readFileSync(join(root, '.github', 'ISSUE_TEMPLATE', `${form}.yml`), 'utf8');
+    assert.match(src, new RegExp(`^labels: \\[${label}\\]$`, 'm'), `${form}.yml is labelled ${label}`);
+    assert.ok(labels.includes('`' + label + '`'), `CLAUDE.md lists the label ${label}`);
+  }
+});

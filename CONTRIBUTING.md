@@ -46,8 +46,8 @@ A pull request merges only when it clears every line that applies to it. "Almost
 
 ## How a change flows
 
-1. A concept or a standard is discussed with the owner; an open one is an issue labelled `to-discuss`.
-2. Build work is an issue with a spec: the files, what each draws or computes, and Done-when lines a test or a screenshot can check.
+1. A concept or a standard is discussed with the owner; an open one is an issue from the **To discuss** form. A choice with a reversible default uses **To decide**.
+2. Build work is an issue from the **Task** form: the slot it fills, the files and what each draws or computes, what it ports, what it waits on, and Done-when lines a test or a screenshot can check. It is built once it is labelled `spec-ready`.
 3. The pull request does one thing, closes its issue, and clears the bar above, screenshots included.
 4. The owner merges. Sessions never merge their own work from a chat.
 
