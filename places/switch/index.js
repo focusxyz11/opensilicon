@@ -28,10 +28,11 @@ const SUPPLY = { min: 0.9, max: 1.3, start: 1.2 };
 const HILL = { kT: 8, start: 2, max: 6, half: 60, width: 14 };            // the idea: kT in scene units, heights in kT
 const V_SAT = 1e5;                                                          // m/s, electrons' top speed in silicon (Sze & Ng, 2007)
 const CROSS_SECONDS = 4;                                                    // how long one electron takes across, in the picture
+const SLOW = 0.05;                                                          // the time dial, turned fully, runs the clock 20 times slower
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const smooth = v => { const t = clamp(v); return t * t * (3 - 2 * t); };
-const power = n => String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+const sup = n => String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
 
 /* a block the sheets pass through, as boxes that leave room for them: slabs between the sheets, and pieces at each
    side of every sheet. margin: the gap left round a sheet (the gate leaves room for its skin of insulator) */
@@ -86,7 +87,7 @@ export default {
       idea: { span: 135, center: [0, 30, 0], tilt: 0.3, turn: -0.22 }
     }
   },
-  slow: 0.05,
+  slow: SLOW,
   source: SOURCE,
 
   build(ctx) {
@@ -160,7 +161,7 @@ export default {
       labels.add(idea, [-HILL.half + 6, Y0, HALF_W], 'electrons, by their energy', { rank: 2 })
     ];
 
-    let supply = SUPPLY.start, broken = false, shown = -1, dirty = true, verdict = null;
+    let supply = SUPPLY.start, broken = false, shown = -1, dirty = true, verdict = null, power = 0;
     const law = run('swing', { temperature: 300 }).values.swing / 1000;     // V per tenfold, from the law's engine
     const setBarrier = v => {
       barrier = clamp(HILL.start + (Math.LN10 * (SUPPLY.start - v)) / law, 0, HILL.max);
@@ -192,7 +193,7 @@ export default {
       } else if (level === 2) {
         const t = run('toy', { voltage: clamp(supply, 0.3, 1.2), length: S.gateLength }).values.tenfolds;
         frame.number({ text: '~' + t.toFixed(1), unit: 'tenfolds between off and on', label: 'A rough model', kind: 'rough' });
-        frame.caption(`Larger than life: one ball for many electrons, a few nanometres wide, slowed about 10${power(Math.round(Math.log10(slowedBy)))} times.`);
+        frame.caption(`Larger than life: one ball for many electrons, a few nanometres wide, slowed about 10${sup(power)} times.`);
       } else {
         frame.number({ value: law * 1000, unit: 'mV per tenfold', label: 'At room temperature', kind: 'law' });
         frame.caption('Only the law: every 59.5 mV the gate lowers the hill, ten times more electrons have the energy to cross.');
@@ -209,6 +210,9 @@ export default {
 
     return {
       update({ dials, weights, time }) {
+        /* how much slower than life, with the time dial's own slowing: the caption says it as it changes */
+        const nowPower = Math.round(Math.log10(slowedBy / (1 + (SLOW - 1) * dials.time)));
+        if (nowPower !== power) { power = nowPower; dirty = true; }
         const level = Math.round(dials.level);
         if (level !== shown || dirty) { speak(level); shown = level; dirty = false; }
 
