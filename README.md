@@ -1,67 +1,54 @@
-# Open Silicon
+<h1 align="center">Open Silicon</h1>
 
-An open lab for next-generation computer architecture, explored as one continuous world. Challenge first, visual first, every number from a model.
+<p align="center"><b>An open lab for the next generation of computer architecture.</b><br>One continuous world, from the atom to the machine. Every challenge judged by a model, every number computed.</p>
 
-**Status:** rebuilding from first principles since 10 December 2026. The framework is settled here before anything is drawn. The earlier lab runs at [cc.opensilicon.cc](https://cc.opensilicon.cc); its repo, [focusxyz11/open-silicon-lab](https://github.com/focusxyz11/open-silicon-lab), is frozen and is the reference to port from.
+<p align="center">
+  <a href="#what-it-is">What it is</a> ·
+  <a href="#where-it-stands">Where it stands</a> ·
+  <a href="#run-it">Run it</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-## The framework in one picture
+<p align="center"><img src=".github/assets/hero.webp" width="900" alt="One transistor on one stage, drawn four times from left to right: real, with metal gates and copper caps; cut open in plain colours; cut open with glowing electrons flowing through thickened sheets; and as an idea, a hill the gate pushes down with electrons spilling over. Above: the question, fight physics to keep logic exact or let physical law compute, and the number 59.5 millivolts per tenfold. Below: a dial moving from one level to the next."></p>
 
-```mermaid
-flowchart TB
-  F["The frame, above the world: a question · one number from the engine · one control · break it"]
-  subgraph S["The stage: one set, one light, one camera, true size"]
-    W["Ways of exploring<br/>zoom · pull apart · cut open · time · look across"]
-    O["The object in focus<br/>one place at a time"]
-    L["Levels of visualization<br/>Real · Cutaway · Larger than life · Idea"]
-    W --> O
-    L --> O
-  end
-  O --> F
-  E["Engines: every motion and every number"] --> S
-  K["Kit: one style per level, and the checks"] --> S
-```
+<p align="center"><sub>One switch, the same object at four levels of visualization, each drawn with that level's one style. The number is computed by the lab's own engine, <code>engines/swing.js</code>.</sub></p>
 
-- **Ways of exploring** say how you move. **Levels of visualization** say how much of the real thing the picture keeps. They are two different kinds and are never mixed.
-- The picture is the direction, not a decision: the names in it are working names, the system is a proposal, and what each level keeps and gives up is still being discussed ([docs/LEVELS.md](docs/LEVELS.md)).
+---
 
-## The rules
+## What it is
 
-The owner's standard. Tests enforce what they can.
+**One world.** Every place, from the atom to the machine, stands on one stage. You zoom in, pull it apart, cut it open and slow time without ever leaving it: nothing cuts to another view.
 
-1. **One continuous world.** Exploring is one experience, as in a 3D game, never broken into a completely different view. Zoom is continuous.
-2. **One level, one style.** Each level of visualization has one style and one logic, and every place at that level uses them. A place never chooses its own look.
-3. **Real looks never mix with concepts.** Questions, challenges and progress live in a layer above the world, never as objects standing in it.
-4. **Every number comes from an engine,** with its unit, its valid range and how true it is. A dial's position never counts; the engine's verdict does.
-5. **The challenge comes before the explanation,** judged by an engine with its trade-offs.
-6. **Nothing outside the structure.** New work fills a place, an engine, a level's style or a challenge. Anything else waits in `sandbox/`.
-7. **Rules live in tests, not documents.** This README stays under 80 lines, CLAUDE.md under 100, and `docs/` holds four files.
+**Levels of visualization, one style each.** The same object can be seen as it really is, opened up, larger than life, or as the idea behind it. Each level is exact about something and gives the rest up on purpose, and every place at a level looks the same. What each level keeps is [still being settled](https://github.com/focusxyz11/opensilicon/issues/32).
 
-## Documents
+**Challenges first.** You change something until it breaks. A model, not a dial, says what failed and why, with its trade-offs. The explanation comes after.
 
-| Document | What it holds |
+**Built for what comes next.** The goal is the machine that doesn't exist yet: new switches, new ways to compute, judged on the same budgets as today's computer. AI agents explore beside people.
+
+## Where it stands
+
+Rebuilding from first principles since 10 December 2026, in the open.
+
+| | |
 | --- | --- |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | The direction: the world, the system, the main thread, the core questions |
-| [docs/LEVELS.md](docs/LEVELS.md) | Levels of visualization: the owner's standard, the proposal, the open questions |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | The owner's decisions, newest first, each with its reason |
-| [docs/INVENTORY.md](docs/INVENTORY.md) | What the old repo holds, and where each part goes |
+| ✓ The foundation | The direction, the inventory of the old lab, the structure tests ([#36](https://github.com/focusxyz11/opensilicon/pull/36)) |
+| ✓ The framework's core | Levels, one style set per level, values that ease, the engine contract |
+| ◌ Open questions | [Levels of visualization](https://github.com/focusxyz11/opensilicon/issues/32) · [The world](https://github.com/focusxyz11/opensilicon/issues/33) · [The exploration system](https://github.com/focusxyz11/opensilicon/issues/34) |
+| ◌ Next | The stage, then the first place: the switch ([the plan](https://github.com/focusxyz11/opensilicon/issues/35)) |
 
-The discussion itself lives in three Claude artifacts: [the architecture, second round](https://claude.ai/artifact/L5DEWL4WnzP5i5PUQfx8MN), [levels of visualization](https://claude.ai/artifact/5EVUTdaK41Ai4FQo5iC6ot) and [the architecture whiteboard](https://claude.ai/artifact/NarqeqL5brvDR1kUoshnNk). When one of them settles something, it is written here.
+The earlier lab still runs at [cc.opensilicon.cc](https://cc.opensilicon.cc).
 
-## Layout
+## Run it
 
-```
-docs/        the four documents above
-engines/     pure models with units, ported from the old repo (none yet)
-kit/         the stage, the camera and one style set per level (none yet)
-places/      one folder per place: switch, gate, chip, fab... (none yet)
-sandbox/     ideas waiting for a slot
-tests/       the rules, as tests
+```sh
+npm test                      # the rules and every engine, in Node 20 or later
+node .github/assets/hero.mjs  # redraws the picture above from the lab's own styles and engine
 ```
 
-## Working on it
+## Read more
 
-- `npm test` runs the rules. It must pass before a pull request merges.
-- Concepts and standards are discussed in chat with the owner. Build work goes as GitHub issues; open concept questions carry `to-discuss`.
-- A chat session opens pull requests and leaves merging to the owner.
+[Architecture](docs/ARCHITECTURE.md) · [Levels of visualization](docs/LEVELS.md) · [Decisions](docs/DECISIONS.md) · [Inventory of the old lab](docs/INVENTORY.md) · [Contributing and the bar](CONTRIBUTING.md)
 
-Everything before 10 December 2026 is on the branch `before-zero`.
+## License
+
+[MIT](LICENSE). Built by people and AI together; every figure keeps its source.

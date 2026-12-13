@@ -4,6 +4,9 @@ The owner's decisions, newest first: what was decided and why. Only decisions go
 
 ## 13 December 2026
 
+- **A higher standard for the new project, from every perspective.** The bar every change clears is written in CONTRIBUTING.md (design, truth, craft, code, review, with screenshots), and every pull request ticks it. Why (the owner): "We should make a much better project than the previous one for every perspective."
+- **The README is the front door, not a rulebook.** It shows what the lab is, with a real picture drawn from the lab's own styles and engine; the rules live in CONTRIBUTING.md and in the tests. Why (the owner): the first README and its diagram were "very bad", and "the rules shouldn't be written there".
+- **The framework comes first in code, then work goes through pull requests.** Why (the owner): "We should have the framework and then start to work through PR."
 - **Start building the new repo now.** Organize everything to rebuild the structure; the main framework and its documents are the direction; the old repo stays the reference. This pull request is the first step: the four documents, the inventory and the structure tests. Why: the framework now exists on paper, so the structure can follow it.
 - **Levels of visualization get a document of their own,** with the owner's standard, proposals and open questions kept apart. For each level the key question is how precise it is and what it has to compromise. Why (the owner): "Otherwise, we fall again trying to show everything, and fail." Not yet agreed: "I don't think we are on the same page yet."
 - **One level, one style.** Consistency means the same style and the same logic at the same level of visualization, used by every place at that level. Why: the old problem was different styles and different logic everywhere; the switch alone was drawn in five styles by five views.

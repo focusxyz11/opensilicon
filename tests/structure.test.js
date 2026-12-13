@@ -10,14 +10,14 @@ const lines = (path) => read(path).trimEnd().split('\n').length;
 
 const TOP_LEVEL = new Set([
   '.git', '.github', '.gitignore', 'node_modules', 'package.json', 'package-lock.json',
-  'LICENSE', 'README.md', 'CLAUDE.md', 'CNAME', 'index.html',
+  'LICENSE', 'README.md', 'CLAUDE.md', 'CONTRIBUTING.md', 'CNAME', 'index.html',
   'docs', 'engines', 'kit', 'places', 'sandbox', 'tests'
 ]);
 const DOCS = ['ARCHITECTURE.md', 'DECISIONS.md', 'INVENTORY.md', 'LEVELS.md'];
 const LIMITS = { 'README.md': 80, 'CLAUDE.md': 100, 'docs/DECISIONS.md': 600 };
 const DOC_LIMIT = 250;
 const STATUS = /\b(Standard|Proposal|Open|History)\b/;
-const markdown = ['README.md', 'CLAUDE.md', ...DOCS.map((d) => `docs/${d}`)];
+const markdown = ['README.md', 'CLAUDE.md', 'CONTRIBUTING.md', ...DOCS.map((d) => `docs/${d}`)];
 
 test('nothing stands outside the structure at the top level', () => {
   const extra = readdirSync(root).filter((name) => !TOP_LEVEL.has(name));
@@ -35,9 +35,12 @@ test('documents stay short', () => {
   }
 });
 
-test('README links every document', () => {
+test('README is the front door: the picture, every document, and the bar kept in CONTRIBUTING.md', () => {
   const readme = read('README.md');
   for (const doc of DOCS) assert.ok(readme.includes(`(docs/${doc})`), `README.md does not link docs/${doc}`);
+  for (const [, src] of readme.matchAll(/<img src="([^"]+)"/g)) assert.ok(existsSync(join(root, src)), `README.md shows ${src}, which does not exist`);
+  assert.ok(readme.includes('(CONTRIBUTING.md)'), 'README.md points to CONTRIBUTING.md');
+  assert.doesNotMatch(readme, /^#+ .*\b(rules|the bar)\b/im, 'the rules and the bar live in CONTRIBUTING.md, not in the README');
 });
 
 test('every relative link points at a file that exists', () => {
@@ -55,6 +58,17 @@ test('the direction keeps the standard, proposals and open questions apart', () 
     for (const [, heading] of read(path).matchAll(/^## (.+)$/gm)) {
       assert.match(heading, STATUS, `${path}: "${heading}" must say Standard, Proposal, Open or History`);
     }
+  }
+});
+
+test('only kit/styles.js holds colours', () => {
+  const scan = dir => readdirSync(join(root, dir), { withFileTypes: true }).flatMap(e =>
+    e.isDirectory() ? (e.name === 'vendor' ? [] : scan(join(dir, e.name))) : /\.(js|css|html)$/.test(e.name) ? [join(dir, e.name)] : []);
+  const files = ['kit', 'engines', 'places'].filter(d => existsSync(join(root, d))).flatMap(scan);
+  if (existsSync(join(root, 'index.html'))) files.push('index.html');
+  for (const file of files.filter(f => f !== join('kit', 'styles.js'))) {
+    const found = read(file).match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b|rgba?\(|hsla?\(/i);
+    assert.equal(found, null, `${file} names a colour (${found?.[0]}); colours live only in kit/styles.js`);
   }
 });
 
