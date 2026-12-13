@@ -48,4 +48,4 @@ Branch `claude/<topic>`, one topic per pull request, the bar in CONTRIBUTING.md 
 
 ## Code
 
-Defaults carried from the first rebuild (9 December 2026); they can change. Plain ES modules, no framework, no build step. Engines follow `engines/contract.js`: pure, headless, every input and output with its unit, range, and whether it is measured or modeled. One renderer for the whole world. Colours only in `kit/styles.js`, one set per level; the levels only in `kit/levels.js`; every way of exploring is a dial in `kit/dials.js` that eases, never a cut.
+Defaults carried from the first rebuild (9 December 2026); they can change. Plain ES modules, no framework, no build step. Engines follow `engines/contract.js`: pure, headless, every input and output with its unit, range, and whether it is measured or modeled. One renderer for the whole world. Colours only in `kit/styles.js`, one set per level; the levels only in `kit/levels.js`; every way of exploring is a dial in `kit/dials.js` that eases, never a cut. A place follows `kit/place.js`; `places/switch/` is the reference to copy. `npm run shots` saves every place at every level, desktop and phone, for the pull request.

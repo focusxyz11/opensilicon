@@ -1,0 +1,98 @@
+/* The stage's pure parts and the place contract: the camera never jumps, the address always says where you are,
+   and every place keeps to the contract (kit/place.js). */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { poseAt, frameAt, distanceFor, scaleBar } from '../kit/camera.js';
+import { parseAddress, addressOf } from '../kit/address.js';
+import { checkPlace } from '../kit/place.js';
+import { LEVEL_IDS, weightsAt } from '../kit/levels.js';
+import { PLACES } from '../places/index.js';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const VIEW = {
+  whole: 200, detail: 10, center: [0, 20, 0], focus: [0, 5, 0], tilt: 0.4, turn: -0.4,
+  frames: { real: { span: 200, center: [0, 20, 0] }, idea: { span: 50, center: [0, 10, 0], tilt: 0.2 } }
+};
+const gap = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+
+test('the camera moves smoothly: small turns of a dial make small moves', () => {
+  for (const dial of ['zoom', 'across']) {
+    let last = poseAt(VIEW, { [dial]: 0 }).position;
+    for (let k = 1; k <= 100; k++) {
+      const now = poseAt(VIEW, { [dial]: k / 100 }).position;
+      assert.ok(gap(now, last) < 0.05 * distanceFor(VIEW.whole), `${dial} jumps at ${k / 100}`);
+      last = now;
+    }
+  }
+  let last = poseAt(VIEW, { weights: weightsAt(0) }).position;
+  for (let k = 1; k <= 300; k++) {
+    const now = poseAt(VIEW, { weights: weightsAt(k / 100) }).position;
+    assert.ok(gap(now, last) < 0.05 * distanceFor(VIEW.whole), `the level dial jumps the camera at ${k / 100}`);
+    last = now;
+  }
+});
+
+test('zoom runs from the whole to the detail; each level frames the place its own way', () => {
+  assert.equal(poseAt(VIEW, { zoom: 0 }).span, 200);
+  assert.ok(Math.abs(poseAt(VIEW, { zoom: 1 }).span - 10) < 1e-9);
+  assert.deepEqual(poseAt(VIEW, { zoom: 1 }).target, VIEW.focus);
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  assert.ok(near(frameAt(VIEW, weightsAt(0)).span, 200));
+  assert.ok(Math.abs(frameAt(VIEW, weightsAt(3)).span - 50) < 1e-9, 'Idea frames at its own span');
+  assert.equal(frameAt(VIEW, weightsAt(3)).tilt, 0.2);
+  const mid = frameAt(VIEW, { real: 0.5, idea: 0.5 }).span;
+  assert.ok(Math.abs(mid - 100) < 1e-9, 'spans blend on a log scale, as a dive does');
+  assert.ok(near(frameAt(VIEW, { cutaway: 1 }).span, 200), 'a level with no frame of its own uses the view');
+  assert.ok(distanceFor(10, 0.5) > distanceFor(10, 1.6), 'a narrow picture stands farther back');
+});
+
+test('the address always says where you are, and anything unknown opens the start', () => {
+  assert.deepEqual(parseAddress('#/switch/idea', ['switch'], LEVEL_IDS), { place: 'switch', level: 3 });
+  assert.deepEqual(parseAddress('', ['switch'], LEVEL_IDS), { place: 'switch', level: 0 });
+  assert.deepEqual(parseAddress('#/nowhere/nothing', ['switch'], LEVEL_IDS), { place: 'switch', level: 0 });
+  assert.equal(addressOf('switch', 'cutaway'), '#/switch/cutaway');
+  for (const id of LEVEL_IDS) assert.equal(LEVEL_IDS[parseAddress(addressOf('switch', id), ['switch'], LEVEL_IDS).level], id);
+});
+
+test('every place is listed, has its folder, and keeps the contract', async () => {
+  const folders = readdirSync(join(root, 'places'), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);
+  assert.deepEqual([...folders].sort(), [...PLACES].sort(), 'places/index.js lists exactly the folders in places/');
+  for (const id of PLACES) {
+    const place = (await import(`../places/${id}/index.js`)).default;
+    const engines = {};
+    for (const e of place.engines ?? []) if (existsSync(join(root, 'engines', `${e}.js`))) engines[e] = (await import(`../engines/${e}.js`)).default;
+    assert.deepEqual(checkPlace(place, id, engines), [], `${id} breaks the place contract`);
+  }
+});
+
+test('a place draws its object and nothing else: no renderer, no camera, no page of its own', () => {
+  for (const id of PLACES) {
+    const dir = join(root, 'places', id);
+    for (const f of readdirSync(dir).filter(f => f.endsWith('.js'))) {
+      const src = readFileSync(join(dir, f), 'utf8');
+      const where = `places/${id}/${f}`;
+      assert.doesNotMatch(src, /from\s+['"][^'"]*(three|kit\/world|kit\/camera)[^'"]*['"]/, `${where} imports what only the stage may use; it gets THREE through ctx`);
+      assert.doesNotMatch(src, /\bdocument\.|\bwindow\.|WebGLRenderer|PerspectiveCamera/, `${where} reaches past its object: the frame and the stage own the page`);
+    }
+  }
+});
+
+test('the checker catches a broken place', () => {
+  assert.ok(checkPlace({ id: 'x', name: 'X', engines: [], view: { whole: 1, detail: 2, center: [0, 0, 0] }, build() {} }, 'x').length);
+  assert.ok(checkPlace({ id: 'x', name: 'X', engines: ['nope'], view: { whole: 2, detail: 1, center: [0, 0, 0] }, build() {} }, 'x').length);
+  assert.ok(checkPlace({ id: 'x', name: 'X', engines: [], view: { whole: 2, detail: 1, center: [0, 0, 0], frames: { principle: { span: 1 } } }, build() {} }, 'x').length);
+  assert.deepEqual(checkPlace({ id: 'x', name: 'X', engines: [], view: { whole: 2, detail: 1, center: [0, 0, 0] }, build() {} }, 'x'), []);
+});
+
+test('the scale bar is a round length, drawn at its true size on screen', () => {
+  for (const d of [3, 47, 280, 9000]) {
+    const s = scaleBar(d, 900, 'nm');
+    assert.ok(s.px > 50 && s.px < 160, `a bar of ${s.px} px at distance ${d}`);
+    assert.match(String(s.length / 10 ** Math.floor(Math.log10(s.length) + 1e-9)), /^(1|2|5)(\.0+)?$/);
+  }
+  assert.equal(scaleBar(280, 900, 'nm').label.endsWith(' nm'), true);
+});

@@ -4,7 +4,11 @@
   "type": "module",
   "description": "An open lab for next-generation computer architecture, explored as one continuous world.",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "start": "node tests/serve.mjs",
+    "smoke": "node tests/browser.smoke.mjs",
+    "shots": "node tests/browser.smoke.mjs --out shots",
+    "hero": "node .github/assets/hero.mjs"
   },
   "engines": {
     "node": ">=20"

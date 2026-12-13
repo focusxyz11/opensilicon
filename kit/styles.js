@@ -14,10 +14,11 @@ const SHARED = {
   frame: { ink: '#1b1d22', muted: '#636a75', panel: '#ffffff', line: '#d6d3cb', accent: '#d85a30' },
   /* each thing that flows looks the same at every level where it appears */
   flows: { electron: '#2f8fe0', heat: '#e2662f', signal: '#2fa36b' },
+  /* an editorial serif for questions and numbers, a clear sans for names, a mono for kickers and units */
   type: {
-    sans: '"Atkinson Hyperlegible Next", system-ui, sans-serif',
-    serif: '"Besley", Georgia, serif',
-    mono: '"Martian Mono", ui-monospace, monospace'
+    serif: "'Instrument Serif', 'Crimson Text', Georgia, serif",
+    sans: "Inter, 'Helvetica Neue', Arial, sans-serif",
+    mono: "'JetBrains Mono', 'DejaVu Sans Mono', ui-monospace, monospace"
   }
 };
 
@@ -25,7 +26,7 @@ export const STYLES = {
   real: {
     sky: '#e9e7e1', floor: '#dcd9d2',
     light: { sky: '#f4f1ea', ground: '#8a8270', hemi: 0.6, sun: '#fff4e2', sunI: 2.2, exposure: 0.95, shadows: 1 },
-    surface: { finish: 1, roughness: 0.55, metalness: 0.35 },
+    surface: { finish: 1, roughness: 0.55, metalness: 0.35 }, glow: 0,
     ink: { line: 0, color: '#1b1b19' },
     roles: {
       silicon: '#56627a', oxide: '#c9d4e2', metal: '#b7bec8', copper: '#c07a3e', gate: '#7b818c', doped: '#a3a19c',
@@ -35,7 +36,7 @@ export const STYLES = {
   cutaway: {
     sky: '#ecebe6', floor: '#e2e0da',
     light: { sky: '#f7f5f0', ground: '#9a9384', hemi: 0.7, sun: '#ffffff', sunI: 1.9, exposure: 0.95, shadows: 1 },
-    surface: { finish: 0, roughness: 0.8, metalness: 0 },
+    surface: { finish: 0, roughness: 0.8, metalness: 0 }, glow: 0.2,
     ink: { line: 0.25, color: '#1b1b19' },
     roles: {
       silicon: '#9aa6b8', oxide: '#e4ebf3', metal: '#c2c7ce', copper: '#d9a066', gate: '#5b8def', doped: '#f2d3a8',
@@ -45,17 +46,18 @@ export const STYLES = {
   larger: {
     sky: '#e3e6ec', floor: '#d8dce3',
     light: { sky: '#f2f4f8', ground: '#8a8f9a', hemi: 0.75, sun: '#ffffff', sunI: 1.6, exposure: 0.95, shadows: 1 },
-    surface: { finish: 0, roughness: 0.85, metalness: 0 },
+    surface: { finish: 0, roughness: 0.85, metalness: 0 }, glow: 1,
     ink: { line: 0.25, color: '#1b1b19' },
+    /* what happens is the subject here: the structure recedes into soft greys, so what flows stands out */
     roles: {
-      silicon: '#a9b4c4', oxide: '#f2f5fa', metal: '#c8ccd2', copper: '#dcab7a', gate: '#3d7bf5', doped: '#f2d3a8',
-      contact: '#b0aea8', package: '#7b8290', board: '#9cc2a6', plain: '#eceae5', accent: '#d85a30'
+      silicon: '#d9dfe8', oxide: '#f2f5fa', metal: '#c8ccd2', copper: '#e2c6a8', gate: '#b4bccb', doped: '#ece4d6',
+      contact: '#c9c7c2', package: '#9aa0ab', board: '#c5d6c9', plain: '#f1f0ec', accent: '#d85a30'
     }
   },
   idea: {
     sky: '#f7f6f2', floor: '#f1efe9',
     light: { sky: '#ffffff', ground: '#d8d4ca', hemi: 1.1, sun: '#ffffff', sunI: 0.9, exposure: 1, shadows: 0 },
-    surface: { finish: 0, roughness: 1, metalness: 0 },
+    surface: { finish: 0, roughness: 1, metalness: 0 }, glow: 0,
     ink: { line: 1, color: '#1b1b19' },
     roles: {
       silicon: '#fbfaf7', oxide: '#fbfaf7', metal: '#fbfaf7', copper: '#fbfaf7', gate: '#fbfaf7', doped: '#fbfaf7',

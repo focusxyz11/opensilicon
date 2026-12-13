@@ -9,7 +9,7 @@ The verdicts are a **Proposal** (the architecture doc, 12 December 2026): **Keep
 | What | Where | Verdict | Goes to |
 | --- | --- | --- | --- |
 | The dive: one continuous zoom from a data centre to the atom | `src/v2/dc3d.js`, `pcb3d.js`, `board3d.js`, `chip3d.js`, `gate3d.js`, `switch3d.js`, `atom3d.js`, `wafer3d.js` | Keep | the assembled machine, zoom, the Real level |
-| The shared 3D kit: one renderer, light, materials, labels as HTML | `src/v2/kit3d.js`; `before-zero`: `stage/` | Keep | `kit/` |
+| The shared 3D kit: one renderer, light, materials, labels as HTML | `src/v2/kit3d.js`; `before-zero`: `stage/` | Ported (13 Dec): renderer, materials by role, shapes, labels | `kit/` |
 | Your stack, the blueprint look (Fable, 26 November) | `docs/prototypes/stack/` | Keep the look | the pulled-apart pose; a candidate for Cutaway |
 | One world, one camera (28 November) | `docs/prototypes/one-world/` | Reference | the camera rig |
 | The switch benchmark at five levels | `before-zero`: `sandbox/benchmark-switch/` | Reference | what to avoid: one look at every level |
@@ -27,7 +27,8 @@ The verdicts are a **Proposal** (the architecture doc, 12 December 2026): **Keep
 | Place | Engines | Verdict |
 | --- | --- | --- |
 | Atom and materials | crystal, dope, substrate, settle | Keep |
-| Switch | switch (Invent a transistor), levelmodel, floor; `before-zero`: `places/switch/engines/` (swing, copies, invent, sky130, toy) | Keep, first to port |
+| Switch | `before-zero`: `places/switch/engines/` (swing, copies, invent, sky130, toy) | Ported (13 Dec), with their tests |
+| Switch, still to port | switch (Invent a transistor), levelmodel, floor | Keep |
 | Gate and logic | tinychip, cells, latch, rules, verilog, timing | Keep |
 | Block | alu, design, bench, placer, floorplan, clockpower | Keep |
 | Core | core, corearch, riscv, rvpuzzles | Keep |
