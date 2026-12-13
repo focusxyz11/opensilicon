@@ -1,0 +1,68 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { join, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const read = (path) => readFileSync(join(root, path), 'utf8');
+const lines = (path) => read(path).trimEnd().split('\n').length;
+
+const TOP_LEVEL = new Set([
+  '.git', '.github', '.gitignore', 'node_modules', 'package.json', 'package-lock.json',
+  'LICENSE', 'README.md', 'CLAUDE.md', 'CNAME', 'index.html',
+  'docs', 'engines', 'kit', 'places', 'sandbox', 'tests'
+]);
+const DOCS = ['ARCHITECTURE.md', 'DECISIONS.md', 'INVENTORY.md', 'LEVELS.md'];
+const LIMITS = { 'README.md': 80, 'CLAUDE.md': 100, 'docs/DECISIONS.md': 600 };
+const DOC_LIMIT = 250;
+const STATUS = /\b(Standard|Proposal|Open|History)\b/;
+const markdown = ['README.md', 'CLAUDE.md', ...DOCS.map((d) => `docs/${d}`)];
+
+test('nothing stands outside the structure at the top level', () => {
+  const extra = readdirSync(root).filter((name) => !TOP_LEVEL.has(name));
+  assert.deepEqual(extra, [], `not part of the structure: ${extra.join(', ')} (README.md, "Layout")`);
+});
+
+test('docs holds exactly the four documents', () => {
+  assert.deepEqual(readdirSync(join(root, 'docs')).sort(), DOCS);
+});
+
+test('documents stay short', () => {
+  for (const path of markdown) {
+    const limit = LIMITS[path] ?? DOC_LIMIT;
+    assert.ok(lines(path) <= limit, `${path} has ${lines(path)} lines; the limit is ${limit}`);
+  }
+});
+
+test('README links every document', () => {
+  const readme = read('README.md');
+  for (const doc of DOCS) assert.ok(readme.includes(`(docs/${doc})`), `README.md does not link docs/${doc}`);
+});
+
+test('every relative link points at a file that exists', () => {
+  for (const path of markdown) {
+    for (const [, target] of read(path).matchAll(/\]\(([^)\s]+)\)/g)) {
+      if (/^(https?:|mailto:|#)/.test(target)) continue;
+      const file = resolve(root, dirname(path), target.split('#')[0]);
+      assert.ok(existsSync(file), `${path} links ${target}, which does not exist`);
+    }
+  }
+});
+
+test('the direction keeps the standard, proposals and open questions apart', () => {
+  for (const path of ['docs/ARCHITECTURE.md', 'docs/LEVELS.md']) {
+    for (const [, heading] of read(path).matchAll(/^## (.+)$/gm)) {
+      assert.match(heading, STATUS, `${path}: "${heading}" must say Standard, Proposal, Open or History`);
+    }
+  }
+});
+
+test('every place has an entry file', () => {
+  const places = join(root, 'places');
+  if (!existsSync(places)) return;
+  for (const name of readdirSync(places)) {
+    if (!statSync(join(places, name)).isDirectory()) continue;
+    assert.ok(existsSync(join(places, name, 'index.js')), `places/${name}/ has no index.js`);
+  }
+});
