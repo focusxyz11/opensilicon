@@ -1,0 +1,69 @@
+# Levels of visualization
+
+What each level keeps exact and what it gives up. Each section is marked **Standard** (the owner's words), **Proposal** (not decided) or **Open**. The discussion: [Levels of visualization: what each level keeps and gives up](https://claude.ai/artifact/5EVUTdaK41Ai4FQo5iC6ot). The owner (13 December 2026): "We are not on the same page yet", so nothing below the Standard is decided.
+
+## Standard
+
+| Date | The owner's words |
+| --- | --- |
+| 13 Dec | The past problem was different styles and different logic everywhere. Consistency means the same style at the same level. |
+| 13 Dec | What matters is how precise each level is and what has to be compromised at each one. Otherwise we fall again into trying to show everything, and fail. |
+| 13 Dec | A system with a continuous exploration experience and a consistent style; learn from Anatomy and Machine Skill, without copying everything. |
+| 10 Dec | Levels differ in size: some show the real size, some a size bent so it can be presented and understood. |
+| 10 Dec | Every level, even a conceptual one, has its looks, its parameters and its diagrams. A concept view must not just be a diagram; a real view need not be a microscope image. |
+| 10 Dec | Two kinds, named apart: ways of exploring (such as the dive) and levels of visualization (from pure concept to the real look). |
+| 9 Dec | Each level needs its own unique design and style. A pure conceptual view is missing. The dive can work inside any level. |
+| 9 Dec | Every design sits at levels from pure concept to how the real thing looks. The fab view was neither a good picture of a real fab nor of how making works. |
+| 3 Dec | A level is a consistency of goal, design and style. One picture cannot serve understanding and precise simulation at once. |
+
+## The core problem · Proposal
+
+A real switch is a few nanometres across, flips in picoseconds and has a billion neighbours. Drawn true to size, speed and count, nothing about how it works can be seen; drawn so it can be understood, it is no longer true. So each level has to choose, and states four things: what it is **exact** about, what it **bends** on purpose (shown on screen, saying by how much), what it **gives up** entirely, and what it must **never** do.
+
+## The precision map · Proposal
+
+● exact · ◐ bent on purpose, shown on screen · ○ given up
+
+| Kind of truth | Real | Cutaway | Larger than life | Idea |
+| --- | :-: | :-: | :-: | :-: |
+| Shape: which part is where | ● | ● | ● | ○ |
+| Size and proportion | ● | ● | ◐ | ○ |
+| Count: a billion, or a few | ● | ● | ◐ | ○ |
+| Speed and time | ● | ○ | ◐ | ◐ |
+| Surface and materials | ● | ○ | ○ | ○ |
+| What happens inside: electrons, heat, signals | ○ | ○ | ● | ◐ |
+| The law: why it must be so | ○ | ○ | ◐ | ● |
+
+## Each level's contract · Proposal
+
+| | Real | Cutaway | Larger than life | Idea |
+| --- | --- | --- | --- | --- |
+| Its one question | What is it, really? | What is it made of? | How does it work? | Why must it be so? |
+| Exact about | How it looks | Structure, at true size | What happens, in direction and ratio | The law |
+| Bent, shown on screen | Nothing | Nothing | Size, count and speed ("oxide ×10 thicker", "slowed 10¹²×") | Everything but the law |
+| Given up | What happens inside | The surface, and all motion | True proportions, surface detail | The chip's shape, size, materials |
+| Its numbers | Measured, sourced, dated | Dimensions to scale | Computed by an engine, marked rough | Exact, for an ideal world |
+| Must never | Draw anything invisible | Bend a size, show a flow | Feed a bent picture into a real number | Wear a chip's shape |
+| Reference | Machine Skill's studio | Machine Skill's section faces | Machine Skill's slow motion and flows | Anatomy's invented objects |
+
+The distance between Idea and Real is the benchmark question: a design exact for an ideal world meets everything Real keeps and Idea gave up.
+
+## One level, one style · Standard, with a Proposal
+
+**Standard (13 December 2026).** Each level has one style and one logic, and every place at that level uses them. A place never chooses its own look: the switch, the gate, the chip and the fab look alike at the same level.
+
+**Proposal.** The kit holds one style set per level (materials and colours, light, line, what moves, which words sit on the picture). Shared by every level: the stage and camera, the frame, the type, the ways of exploring, and the colour of each thing that flows (an electron looks the same wherever it appears). A test fails any place that uses another level's style or a colour outside its set.
+
+## Open
+
+Discussed on [#32](https://github.com/focusxyz11/opensilicon/issues/32). Nothing that depends on these is built until the owner answers.
+
+- Is a level defined by what it is exact about, with everything else bent or given up on purpose?
+- Are these the right four kinds of truth: how it looks, what it is made of, how it works, why it must be so?
+- Should every bend be shown on screen, or only when it could mislead?
+- Must every place have all four levels, or only the ones its question needs?
+- Where do the old "many over years" views go: a level of their own, or the time and count settings at every level?
+
+## Earlier tries · History
+
+Ten sets of levels in three weeks, each named after something other than what the picture keeps, so the pictures never changed. The main ones: Explain, Structure, Trade-off, Build, System (3 December); Concept, Mechanism, Model, Real, System (3 December); Principle, Intuition, Engineering, Exact, Ensemble (3 December; the old repo's grid); Sketch, Dive, Stack, Real tool, Together (9 December; branch `before-zero`); Concept, Diagram, Model, Real (10 December); one dial from bent to true (12 December).
