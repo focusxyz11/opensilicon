@@ -45,7 +45,7 @@ The verdicts are a **Proposal** (the architecture doc, 12 December 2026): **Keep
 
 | What | Where | Verdict |
 | --- | --- | --- |
-| 359 sourced industry facts, in five kinds, with check dates | `src/data/facts.json` | Keep, each with its source and date |
+| 359 sourced industry facts, in five kinds, with check dates | `src/data/facts.json` | Ported (13 Dec): `engines/data/facts.json`, read by id through `engines/data/facts.js` |
 | 159 sources | `src/data/sources.json` | Keep |
 | The core questions' wording | `src/i18n/en/core.json` (`home.q.*`, `field.perfect.q`) | Ported as written (13 Dec): `kit/questions.js` |
 | The questions from the field: who asked, what opened | `src/data/questions.js` | Keep |

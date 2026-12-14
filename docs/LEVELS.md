@@ -55,7 +55,7 @@ The map above, built once so it can be judged on screen rather than on paper: `p
 | | Real | Cutaway | Larger than life | Idea |
 | --- | --- | --- | --- | --- |
 | The picture | The switch and four neighbours at true size (IBM's 2 nm nanosheet, 2021) | The same row, opened along the current: three 5 nm sheets inside the gate | The neighbours sink; electrons cross the sheets | The switch sinks; a hill the gate lowers, electrons by their energy |
-| Its number | 44 nm gate pitch, measured | 12 nm gate length, measured | ~5 tenfolds, a rough model | 59.5 mV per tenfold, the law |
+| Its number | 44 nm gate pitch, reported (a sourced fact) | 12 nm gate length, reported | ~5 tenfolds, a rough model | 59.5 mV per tenfold, the law |
 | Bent, and said so | Nothing | Nothing | Electrons drawn as balls, one for many, slowed about 10¹³× | Heights in kT; only the law is exact |
 | Break it | A billion copies for ten years at the chosen supply, judged by `engines/copies.js` (SkyWater 130 nm spreads, said on screen) | | | |
 

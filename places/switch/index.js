@@ -14,7 +14,8 @@
    rough model at Larger than life, the law at Idea); one control, the supply; break it: a billion copies for ten
    years, judged by engines/copies.js. */
 
-import { SIZE, SOURCE } from './size.js';
+import { SIZE, SOURCE, FACT as FACT_ID } from './size.js';
+import { figure, sourceOf } from '../../engines/data/facts.js';
 
 const S = SIZE;
 const Y0 = S.substrate;                                                     // the top of the substrate
@@ -185,10 +186,10 @@ export default {
       }
       verdict = null;
       if (level === 0) {
-        frame.number({ value: S.gatePitch, digits: 0, unit: 'nm from one gate to the next', label: 'IBM 2 nm, 2021', kind: 'measured' });
+        frame.number({ value: S.gatePitch, digits: 0, unit: 'nm from one gate to the next', label: 'IBM 2 nm, 2021', kind: figure(FACT_ID, 'gatePitch').kind, source: sourceOf(SOURCE) });
         frame.caption('One switch among its neighbours, at true size. A chip holds billions, each a little different.');
       } else if (level === 1) {
-        frame.number({ value: S.gateLength, digits: 0, unit: 'nm of gate round three sheets', label: 'IBM 2 nm, 2021', kind: 'measured' });
+        frame.number({ value: S.gateLength, digits: 0, unit: 'nm of gate round three sheets', label: 'IBM 2 nm, 2021', kind: figure(FACT_ID, 'gateLength').kind, source: sourceOf(SOURCE) });
         frame.caption('Cut open: three sheets of silicon, 5 nm thick, and a gate that holds each one from every side.');
       } else if (level === 2) {
         const t = run('toy', { voltage: clamp(supply, 0.3, 1.2), length: S.gateLength }).values.tenfolds;

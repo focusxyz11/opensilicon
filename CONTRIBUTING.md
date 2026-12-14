@@ -15,7 +15,7 @@ A pull request merges only when it clears every line that applies to it. "Almost
 
 **Truth**
 
-5. **Every number comes from an engine,** with its unit, its valid range, and whether it is measured or modeled. Every industry figure carries its source and the date it was checked.
+5. **Every number comes from an engine or a sourced fact,** with its unit, its valid range, and how true it is. Every industry figure is a fact in `engines/data/facts.json`, named by id, with its source and the day it was checked; the number links to its source on screen.
 6. **Every bend is shown.** A level that bends size, count or time says on screen what it bent and by how much.
 7. **Nothing a level gave up sneaks back.** No electrons at Real, no chip shape at Idea.
 8. **A challenge is judged by an engine,** with its trade-offs, never by where a dial stands.
