@@ -10,7 +10,7 @@ export const DIALS = {
   zoom: { min: 0, max: 1, value: 0, tau: 0.5 },      // 0: the whole object; 1: its smallest part, at true size
   apart: { min: 0, max: 1, value: 0, tau: 0.45 },    // 1: pulled apart into its stack
   cut: { min: 0, max: 1, value: 0, tau: 0.42 },      // 1: the section plane swept in
-  time: { min: 0, max: 1, value: 0, tau: 0.35 },     // 0: real time; 1: slowed the most
+  time: { min: 0, max: 1, value: 0, tau: 0.35 },     // 0: the place's slowest pace (one flip); 1: its fastest (years) (kit/time.js)
   across: { min: 0, max: 1, value: 0, tau: 0.45 },   // 1: looking across one rung at its neighbours
   level: { min: 0, max: LEVELS.length - 1, value: 0, tau: 0.6 }   // 0: Real, to the last level
 };
@@ -31,6 +31,9 @@ export function createDials(spec = DIALS) {
     /* aim a dial; it gets there on its own, eased */
     set(k, target) { const s = get(k); s.target = clamp(target, s.min, s.max); },
     nudge(k, by) { const s = get(k); s.target = clamp(s.target + by, s.min, s.max); },
+    /* move a dial at once, value and target: only where the picture does not change, as when focus passes from a
+       place to the smaller place inside it at the same camera pose */
+    jump(k, v) { const s = get(k); s.value = s.target = clamp(v, s.min, s.max); },
     /* move every dial one frame; with `still` (reduced motion) every dial lands at once */
     tick(dt, { still = false } = {}) {
       let moved = false;

@@ -2,16 +2,17 @@
      wheel or pinch        zoom
      drag                  turn the picture (the camera's own easing; it springs back a little at the ends)
      ← →, 1 to 4           the level of visualization
-     A  pull apart,  C  cut open,  T  slow time,  X  look across (each toggles its dial)
+     A  pull apart,  C  cut open,  T  one flip or years,  X  look across (each toggles its dial)
+     [ ]                   time a step slower or faster
      + −                   zoom
    Settled 13 December 2026, can be changed. The level strip and the frame's control work by pointer too. */
 
-export function createInput(target, dials, { levels, orbit }) {
+export function createInput(target, dials, { levels, orbit, zoomBy = d => dials.nudge('zoom', d) }) {
   const toggle = k => dials.set(k, dials.target(k) > 0.5 ? 0 : 1);
 
   target.addEventListener('wheel', e => {
     e.preventDefault();
-    dials.nudge('zoom', -e.deltaY * 0.0012);
+    zoomBy(-e.deltaY * 0.0012);
   }, { passive: false });
 
   /* one pointer turns the picture; two pinch to zoom */
@@ -30,7 +31,7 @@ export function createInput(target, dials, { levels, orbit }) {
     down.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pinch && down.size === 2) {
       const now = spread();
-      dials.nudge('zoom', Math.log(now / pinch) * 0.6);
+      zoomBy(Math.log(now / pinch) * 0.6);
       pinch = now;
     } else if (drag) {
       orbit.target.turn = Math.max(-0.9, Math.min(0.9, drag.turn - (e.clientX - drag.x) * 0.005));
@@ -51,8 +52,10 @@ export function createInput(target, dials, { levels, orbit }) {
     else if (k === 'c') toggle('cut');
     else if (k === 't') toggle('time');
     else if (k === 'x') toggle('across');
-    else if (k === '+' || k === '=') dials.nudge('zoom', 0.15);
-    else if (k === '-') dials.nudge('zoom', -0.15);
+    else if (k === '[') dials.nudge('time', -0.05);
+    else if (k === ']') dials.nudge('time', 0.05);
+    else if (k === '+' || k === '=') zoomBy(0.15);
+    else if (k === '-') zoomBy(-0.15);
     else return;
     e.preventDefault();
   });

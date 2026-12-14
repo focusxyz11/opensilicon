@@ -5,7 +5,7 @@
 
    One object, every dial:
      zoom    from the row of switches to the sheets at the cut face     apart   the layers lift off one another
-     cut     the section sweeps in from the front, through the row      time    the place's clock slows
+     cut     the section sweeps in from the front, through the row      time    one flip slowed to seconds, or years of wear
      level   Real keeps the surface and the neighbours; Cutaway opens the section in plain colours; Larger than life
              lets the electrons show, bigger, fewer and slower than they are, and says so; Idea keeps only the law:
              the hill the gate lowers. What each level keeps is a proposal (docs/LEVELS.md, #32): this is its prototype.
@@ -14,7 +14,10 @@
    rough model at Larger than life, the law at Idea); one control, the supply; break it: a billion copies for ten
    years, judged by engines/copies.js. */
 
-import { SIZE, SOURCE } from './size.js';
+import { SIZE, SOURCE, FACT as FACT_ID } from './size.js';
+import { figure, sourceOf } from '../../engines/data/facts.js';
+import { wearShift } from '../../engines/copies.js';
+import { duration } from '../../kit/time.js';
 
 const S = SIZE;
 const Y0 = S.substrate;                                                     // the top of the substrate
@@ -24,15 +27,15 @@ const HALF_W = S.sheetWidth / 2, GATE_Z = HALF_W + S.wrap, SD_Z = HALF_W + 2;
 const G = S.gateLength / 2, SP = G + S.innerSpacer, SD = S.gatePitch / 2;  // x: gate edge, spacer edge, mid-pitch
 const CUT = 0;                                                              // the section: through the middle of the sheets
 const SINK = TOP + 20;                                                      // how far a part sinks to leave the picture
-const SUPPLY = { min: 0.9, max: 1.3, start: 1.2 };
+const SUPPLY = { min: 0.9, max: 1.3, step: 0.01, start: 1.2 };
 const HILL = { kT: 8, start: 2, max: 6, half: 60, width: 14 };            // the idea: kT in scene units, heights in kT
 const V_SAT = 1e5;                                                          // m/s, electrons' top speed in silicon (Sze & Ng, 2007)
-const CROSS_SECONDS = 4;                                                    // how long one electron takes across, in the picture
-const SLOW = 0.05;                                                          // the time dial, turned fully, runs the clock 20 times slower
+const CROSS = (2 * SD * 1e-9) / V_SAT;                                      // s: one electron from source to drain, about 0.44 ps
+const YEAR = 365.25 * 24 * 3600;
+const TRAPS = 24;                                                           // charges drawn trapped in the skin when wear is full
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const smooth = v => { const t = clamp(v); return t * t * (3 - 2 * t); };
-const sup = n => String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
 
 /* a block the sheets pass through, as boxes that leave room for them: slabs between the sheets, and pieces at each
    side of every sheet. margin: the gap left round a sheet (the gate leaves room for its skin of insulator) */
@@ -81,14 +84,27 @@ export default {
   view: {
     whole: 280, detail: 34, center: [0, 40, 0], focus: [0, SHEET_Y[1] + 2, CUT], tilt: 0.42, turn: -0.42,
     frames: {
-      real: { span: 235, center: [0, 26, 0], tilt: 0.55, turn: -0.55 },
+      real: { span: 235, center: [0, 26, 0], tilt: 1.12, turn: -0.45 },
       cutaway: { span: 160, center: [0, 56, 0], tilt: 0.38, turn: -0.42 },
       larger: { span: 118, center: [0, 56, 0], tilt: 0.24, turn: -0.32 },
       idea: { span: 135, center: [0, 30, 0], tilt: 0.3, turn: -0.22 }
     }
   },
-  slow: SLOW,
+  /* time: from one flip slowed into seconds (0.1 ps a second) to ten years in about ten seconds; bent only where the
+     level lets it be (the prototype's reading of docs/LEVELS.md): real time at Real and Cutaway */
+  time: { slowest: 1e-13, fastest: 3e7, horizon: 10 * YEAR, start: 0 },
+  truth: { sizeTrue: ['real', 'cutaway'], timeBent: ['larger', 'idea'] },
   source: SOURCE,
+
+  /* the one control, and the challenge the stage runs on it (kit/place.js) */
+  control: { name: 'Supply', unit: 'V', digits: 2, ...SUPPLY },
+  challenge: {
+    label: 'Break it: a billion copies, ten years',
+    undo: 'Back to today',
+    engine: 'copies',
+    input: supply => ({ supply }),
+    number: r => ({ value: r.values.alive, digits: 0, unit: 'of 100 chips still work', label: 'SkyWater 130 nm spreads', kind: 'modeled' })
+  },
 
   build(ctx) {
     const { THREE, group, shapes, mat, labels, frame, run } = ctx;
@@ -125,7 +141,18 @@ export default {
     const PER = N_E / S.sheets;   // evenly spaced along each sheet, each sheet a little behind the one above
     const seeds = Array.from({ length: N_E }, (_, i) => ({ sheet: i % S.sheets, u: (Math.floor(i / S.sheets) + (i % S.sheets) / S.sheets) / PER, dz: (i % 2) * 0.8 }));
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
-    const slowedBy = CROSS_SECONDS / ((2 * SD * 1e-9) / V_SAT);
+    let phase = 0;
+
+    /* wear, at Larger than life: charge trapped in the insulating skin of the sheets, which raises the threshold
+       (engines/copies.js, its size a guess). Drawn at the cut face, one dot for many charges */
+    const traps = new THREE.InstancedMesh(new THREE.SphereGeometry(0.55, 10, 8), mat('electron', 'flow'), TRAPS);
+    traps.castShadow = false;
+    body.add(traps);
+    const trapAt = Array.from({ length: TRAPS }, (_, i) => {
+      const sheet = i % S.sheets, above = Math.floor(i / S.sheets) % 2 === 0;
+      const y = SHEET_Y[sheet] + (above ? S.sheetThick + S.oxide / 2 : -S.oxide / 2);
+      return [-G + 0.8 + (((i * 0.618) % 1) * (2 * G - 1.6)), y, CUT + 0.3];
+    });
 
     /* the idea: no transistor, only the hill the gate lowers. Heights are in kT, the energy heat gives an electron;
        the electrons' energies are the exact quantiles of the Boltzmann spread, so the share that clears the hill is
@@ -161,42 +188,33 @@ export default {
       labels.add(idea, [-HILL.half + 6, Y0, HALF_W], 'electrons, by their energy', { rank: 2 })
     ];
 
-    let supply = SUPPLY.start, broken = false, shown = -1, dirty = true, verdict = null, power = 0;
+    let supply = SUPPLY.start, shown = -1, dirty = true, aged = '', shift = 0;
     const law = run('swing', { temperature: 300 }).values.swing / 1000;     // V per tenfold, from the law's engine
-    const setBarrier = v => {
-      barrier = clamp(HILL.start + (Math.LN10 * (SUPPLY.start - v)) / law, 0, HILL.max);
-      shapeHill(barrier);
+    /* the hill's height in kT: the gate lowers it by ln 10 kT every 59.5 mV, and wear raises it as the threshold creeps */
+    const setBarrier = () => {
+      const b = clamp(HILL.start + (Math.LN10 * (SUPPLY.start - supply + shift / 1000)) / law, 0, HILL.max);
+      if (Math.abs(b - barrier) > 0.01 || !hill) { barrier = b; shapeHill(barrier); }
     };
-    setBarrier(supply);
+    setBarrier();
 
-    frame.control({ name: 'Supply', min: SUPPLY.min, max: SUPPLY.max, step: 0.01, value: supply, format: v => `${v.toFixed(2)} V`,
-      onInput: v => { supply = v; dirty = true; setBarrier(v); } });
-    const breakLabel = () => frame.breakIt({ label: broken ? 'Back to today' : 'Break it: a billion copies, ten years', broken,
-      onClick: () => { broken = !broken; dirty = true; breakLabel(); } });
-    breakLabel();
-
-    /* the frame's words for the level the picture holds most of */
+    /* the frame's words for the level the picture holds most of; while the challenge runs, the stage shows its
+       judge's words instead */
     function speak(level) {
-      if (broken) {
-        verdict = run('copies', { supply });
-        frame.number({ value: verdict.values.alive, digits: 0, unit: 'of 100 chips still work', label: 'SkyWater 130 nm spreads', kind: 'modeled' });
-        frame.caption(verdict.verdict);
-        return;
-      }
-      verdict = null;
       if (level === 0) {
-        frame.number({ value: S.gatePitch, digits: 0, unit: 'nm from one gate to the next', label: 'IBM 2 nm, 2021', kind: 'measured' });
+        frame.number({ value: S.gatePitch, digits: 0, unit: 'nm from one gate to the next', label: 'IBM 2 nm, 2021', kind: figure(FACT_ID, 'gatePitch').kind, source: sourceOf(SOURCE) });
         frame.caption('One switch among its neighbours, at true size. A chip holds billions, each a little different.');
       } else if (level === 1) {
-        frame.number({ value: S.gateLength, digits: 0, unit: 'nm of gate round three sheets', label: 'IBM 2 nm, 2021', kind: 'measured' });
+        frame.number({ value: S.gateLength, digits: 0, unit: 'nm of gate round three sheets', label: 'IBM 2 nm, 2021', kind: figure(FACT_ID, 'gateLength').kind, source: sourceOf(SOURCE) });
         frame.caption('Cut open: three sheets of silicon, 5 nm thick, and a gate that holds each one from every side.');
       } else if (level === 2) {
         const t = run('toy', { voltage: clamp(supply, 0.3, 1.2), length: S.gateLength }).values.tenfolds;
         frame.number({ text: '~' + t.toFixed(1), unit: 'tenfolds between off and on', label: 'A rough model', kind: 'rough' });
-        frame.caption(`Larger than life: one ball for many electrons, a few nanometres wide, slowed about 10${sup(power)} times.`);
+        frame.caption(aged ? `After ${aged}, charge trapped in the skin has raised the threshold ${shift.toFixed(0)} mV (its size is a guess).`
+          : 'Larger than life: one ball for many electrons, each drawn a few nanometres wide.');
       } else {
         frame.number({ value: law * 1000, unit: 'mV per tenfold', label: 'At room temperature', kind: 'law' });
-        frame.caption('Only the law: every 59.5 mV the gate lowers the hill, ten times more electrons have the energy to cross.');
+        frame.caption(aged ? `After ${aged} the hill stands ${shift.toFixed(0)} mV higher, and fewer electrons have the energy to cross.`
+          : 'Only the law: every 59.5 mV the gate lowers the hill, ten times more electrons have the energy to cross.');
       }
     }
 
@@ -209,10 +227,13 @@ export default {
     }
 
     return {
-      update({ dials, weights, time }) {
-        /* how much slower than life, with the time dial's own slowing: the caption says it as it changes */
-        const nowPower = Math.round(Math.log10(slowedBy / (1 + (SLOW - 1) * dials.time)));
-        if (nowPower !== power) { power = nowPower; dirty = true; }
+      update({ dials, weights, seconds, dt, pace, age, control, challenge }) {
+        if (control !== supply) { supply = control; dirty = true; setBarrier(); }
+        /* wear: only a switch that has aged a day or more shows it, and the words say how old it is */
+        shift = wearShift(age / YEAR);
+        const nowAged = age >= 86400 ? duration(age) : '';
+        if (nowAged !== aged) { aged = nowAged; dirty = true; }
+        setBarrier();
         const level = Math.round(dials.level);
         if (level !== shown || dirty) { speak(level); shown = level; dirty = false; }
 
@@ -226,7 +247,7 @@ export default {
         }
 
         /* the worst of a billion copies, somewhere on the chip, is a switch like this one */
-        const fails = verdict && !verdict.passes;
+        const fails = challenge && !challenge.result.passes;
         for (const g of gates) g.mesh.material = mat(fails ? 'accent' : 'gate', fails ? 'solid' : 'metal');
 
         /* nothing is squashed or cut away: the neighbours sink into the ground where the level gives the count up,
@@ -239,9 +260,13 @@ export default {
         idea.position.y = -smooth(1 - weights.idea) * (Y0 + HILL.kT * HILL.max);
         idea.visible = weights.idea > 0.005;
 
-        const see = clamp(weights.larger * 1.5) * shape;
+        /* electrons cross in their own time: about 0.44 ps each, at the pace the time dial sets. Past a couple of
+           crossings a second they blur, and fade */
+        phase = (phase + (pace * dt) / CROSS) % 1;
+        const crossings = pace / CROSS;
+        const see = clamp(weights.larger * 1.5) * shape * clamp(1 - (Math.log10(Math.max(crossings, 1e-9)) - 0.3) / 1.5);
         seeds.forEach((e, i) => {
-          const u = (e.u + time / CROSS_SECONDS) % 1;
+          const u = (e.u + phase) % 1;
           p.set(-SD - 8 + u * (2 * SD + 16), SHEET_Y[e.sheet] + S.sheetThick / 2 + 2 * lift, CUT + 0.9 + e.dz);
           s.setScalar(Math.max(0.0001, see));
           electrons.setMatrixAt(i, m4.compose(p, q, s));
@@ -249,17 +274,26 @@ export default {
         electrons.instanceMatrix.needsUpdate = true;
         electrons.visible = see > 0.01;
 
+        const trapped = Math.round((TRAPS * shift) / 30), showTraps = clamp(weights.larger * 1.5) * shape;
+        trapAt.forEach(([x, y, z], i) => {
+          p.set(x, y + 2 * lift, z);
+          s.setScalar(i < trapped ? Math.max(0.0001, showTraps) : 0.0001);
+          traps.setMatrixAt(i, m4.compose(p, q, s));
+        });
+        traps.instanceMatrix.needsUpdate = true;
+        traps.visible = showTraps > 0.01 && trapped > 0;
+
         /* each electron climbs the hill as far as its energy takes it; the ones with more energy than the hill
            cross, and come round again */
         const L = HILL.half - 4;
         energies.forEach((E, i) => {
           const z = -HALF_W + 4 + ((i * 0.618) % 1) * (2 * HALF_W - 8);
           let x;
-          if (E > barrier) x = -L + (((time * 0.12 + i * 0.37) % 1) * 2 * L);
+          if (E > barrier) x = -L + (((seconds * 0.12 + i * 0.37) % 1) * 2 * L);
           else {
             const turn = -HILL.width * Math.sqrt(Math.log(barrier / Math.max(E, 1e-3)));
             const foot = -L + ((i * 0.29) % 1) * 8;
-            x = foot + (Math.max(foot, turn) - foot) * (0.5 - 0.5 * Math.cos(time * (0.9 + (i % 5) * 0.13) + i));
+            x = foot + (Math.max(foot, turn) - foot) * (0.5 - 0.5 * Math.cos(seconds * (0.9 + (i % 5) * 0.13) + i));
           }
           p.set(x, hillY(x, barrier) + 2.2, z);
           s.setScalar(1);

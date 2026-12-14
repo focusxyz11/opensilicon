@@ -68,10 +68,22 @@ test('copies: 85 of 100 chips of a billion live ten years at 1.1 V; the challeng
   assert.ok(runEngine(copies, { copies: 1e3 }).values.alive > r.values.alive, 'fewer copies, a milder worst one');
 });
 
-test('the switch is drawn from measured sizes, each with its source', async () => {
-  const { SIZE, SOURCE } = await import('../places/switch/size.js');
+test('the switch is drawn from sourced figures; whatever is drawn to fit says so', async () => {
+  const { SIZE, FACT } = await import('../places/switch/size.js');
+  const { fact } = await import('../engines/data/facts.js');
   for (const [k, v] of Object.entries(SIZE)) assert.ok(Number.isFinite(v) && v > 0, `${k} must be a positive size`);
-  assert.match(SOURCE.url, /^https:\/\//);
+  const src = (await import('node:fs')).readFileSync(new URL('../places/switch/size.js', import.meta.url), 'utf8');
+  for (const k of Object.keys(SIZE)) {
+    const line = src.split('\n').find(l => l.trim().startsWith(k + ':'));
+    assert.ok(/nm\('/.test(line) ? fact(FACT).figures[k] : /drawn/.test(line), `${k} is either a sourced figure or marked drawn`);
+  }
   assert.ok(SIZE.gateLength + 2 * SIZE.innerSpacer < SIZE.gatePitch, 'a gate and its spacers fit inside one gate pitch');
   assert.ok(SIZE.sheets * (SIZE.sheetThick + SIZE.sheetGap) < SIZE.stack, 'the sheets fit inside the stack');
+});
+
+test('the wear the picture shows is the wear the judge uses', async () => {
+  const { wearShift } = await import('../engines/copies.js');
+  assert.equal(wearShift(0), 0);
+  assert.equal(wearShift(10), 30, 'its full guess at ten years');
+  assert.ok(wearShift(1) > 15 && wearShift(1) < 20, 'most of it comes in the first year: years to the power 0.2');
 });

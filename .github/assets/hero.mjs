@@ -37,8 +37,8 @@ for (const [i, level] of LEVELS.entries()) {
 /* the layout: the four takes in a row, each on its own level's sky, the names under them in the frame's type */
 const { type, frame } = shared();
 const cells = LEVELS.map((l, i) => `
-  <figure style="margin:0;overflow:hidden">
-    <img src="data:image/png;base64,${tiles[i]}" style="display:block;width:132%;margin:-4% -16% -14%">
+  <figure style="margin:0;background:${STYLES[l.id].sky}">
+    <div style="overflow:hidden;aspect-ratio:1.42"><img src="data:image/png;base64,${tiles[i]}" style="display:block;width:132%;margin:-4% -16% 0"></div>
     <figcaption><b>${l.name}</b><span>${KEEPS[l.id]}</span></figcaption>
   </figure>`).join('');
 await page.setViewportSize({ width: 1800, height: 900 });
@@ -48,26 +48,12 @@ await page.setContent(`<!doctype html><html><head>
     body { margin: 0; background: ${STYLES.real.sky}; color: ${frame.ink}; font-family: ${type.sans}; }
     main { width: 1800px; }
     .row { display: grid; grid-template-columns: repeat(4, 1fr); }
-    figcaption { display: grid; gap: 6px; padding: 4px 0 30px; text-align: center; }
+    figcaption { display: grid; gap: 6px; padding: 18px 0 26px; text-align: center; }
     figcaption b { font: 600 26px/1.1 ${type.sans}; }
     figcaption span { font: 500 15px/1.2 ${type.mono}; letter-spacing: .04em; color: ${frame.muted}; }
-    p { margin: 0; padding: 4px 0 28px; text-align: center; font: 500 15px/1 ${type.mono}; letter-spacing: .18em; text-transform: uppercase; color: ${frame.muted}; }
+    p { margin: 0; padding: 0 0 28px; text-align: center; font: 500 15px/1 ${type.mono}; letter-spacing: .18em; text-transform: uppercase; color: ${frame.muted}; background: linear-gradient(90deg, ${LEVELS.map(l => STYLES[l.id].sky).join(', ')}); }
   </style></head><body><main><div class="row">${cells}</div><p>One switch · one stage · the level eases, never cuts</p></main></body></html>`);
 await page.waitForTimeout(800);
-/* each name sits on its own take's ground: the colour of the take's bottom edge */
-await page.evaluate(async () => {
-  for (const f of document.querySelectorAll('figure')) {
-    const img = f.querySelector('img');
-    await img.decode();
-    const c = Object.assign(document.createElement('canvas'), { width: img.naturalWidth, height: img.naturalHeight });
-    const g = c.getContext('2d');
-    g.drawImage(img, 0, 0);
-    const [r, gr, b] = g.getImageData(img.naturalWidth / 2, Math.round(img.naturalHeight * 0.86), 1, 1).data;
-    f.style.background = `rgb(${r}, ${gr}, ${b})`;
-  }
-  const figs = [...document.querySelectorAll('figure')].map(f => f.style.background);
-  document.querySelector('p').style.background = `linear-gradient(90deg, ${figs.join(', ')})`;
-});
 const png = await page.locator('main').screenshot();
 /* WebP keeps the README light: the browser encodes it from the screenshot */
 const webp = await page.evaluate(async b64 => {

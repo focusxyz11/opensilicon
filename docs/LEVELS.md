@@ -55,8 +55,8 @@ The map above, built once so it can be judged on screen rather than on paper: `p
 | | Real | Cutaway | Larger than life | Idea |
 | --- | --- | --- | --- | --- |
 | The picture | The switch and four neighbours at true size (IBM's 2 nm nanosheet, 2021) | The same row, opened along the current: three 5 nm sheets inside the gate | The neighbours sink; electrons cross the sheets | The switch sinks; a hill the gate lowers, electrons by their energy |
-| Its number | 44 nm gate pitch, measured | 12 nm gate length, measured | ~5 tenfolds, a rough model | 59.5 mV per tenfold, the law |
-| Bent, and said so | Nothing | Nothing | Electrons drawn as balls, one for many, slowed about 10¹³× | Heights in kT; only the law is exact |
+| Its number | 44 nm gate pitch, reported (a sourced fact) | 12 nm gate length, reported | ~5 tenfolds, a rough model | 59.5 mV per tenfold, the law |
+| Bent, and said so | Nothing; real time | Nothing; real time | Electrons drawn as balls, one for many; time from one flip (1 s here: 0.1 ps) to years, on the time bar | Heights in kT; time to years, the hill rising with wear |
 | Break it | A billion copies for ten years at the chosen supply, judged by `engines/copies.js` (SkyWater 130 nm spreads, said on screen) | | | |
 
 ## One level, one style · Standard, with a Proposal
@@ -72,7 +72,7 @@ Discussed on [#32](https://github.com/focusxyz11/opensilicon/issues/32). Nothing
 - Is a level defined by what it is exact about, with everything else bent or given up on purpose?
 - Are these the right four kinds of truth: how it looks, what it is made of, how it works, why it must be so?
 - Should every bend be shown on screen, or only when it could mislead?
-- Must every place have all four levels, or only the ones its question needs?
+- Must every place have all four levels, or only the ones its question needs? (The chip tries the second for now: it declares Real and Cutaway, the only ones drawn to the bar, and the strip greys the others there.)
 - Where do the old "many over years" views go: a level of their own, or the time and count settings at every level?
 
 ## Earlier tries · History

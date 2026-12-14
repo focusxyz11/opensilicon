@@ -6,9 +6,11 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { poseAt, frameAt, distanceFor, scaleBar } from '../kit/camera.js';
+import { poseAt, frameAt, distanceFor, scaleBar, mapFrame, mapPose } from '../kit/camera.js';
 import { parseAddress, addressOf } from '../kit/address.js';
 import { checkPlace } from '../kit/place.js';
+import { judge } from '../engines/contract.js';
+import { KIND } from '../kit/frame.js';
 import { LEVEL_IDS, weightsAt } from '../kit/levels.js';
 import { PLACES } from '../places/index.js';
 import { QUESTIONS } from '../kit/questions.js';
@@ -79,6 +81,7 @@ test('a place draws its object and nothing else: no renderer, no camera, no page
       assert.doesNotMatch(src, /from\s+['"][^'"]*(three|kit\/world|kit\/camera)[^'"]*['"]/, `${where} imports what only the stage may use; it gets THREE through ctx`);
       assert.doesNotMatch(src, /\bdocument\.|\bwindow\.|WebGLRenderer|PerspectiveCamera/, `${where} reaches past its object: the frame and the stage own the page`);
       assert.doesNotMatch(src, /frame\.question\(/, `${where} words its own question: name one of kit/questions.js instead`);
+      assert.doesNotMatch(src, /frame\.(control|breakIt|challenge)\(/, `${where} draws its own control or challenge: declare them, the stage runs them`);
     }
   }
 });
@@ -105,4 +108,75 @@ test('the scale bar is a round length, drawn at its true size on screen', () => 
     assert.match(String(s.length / 10 ** Math.floor(Math.log10(s.length) + 1e-9)), /^(1|2|5)(\.0+)?$/);
   }
   assert.equal(scaleBar(280, 900, 'nm').label.endsWith(' nm'), true);
+});
+
+test('every challenge is judged by its engine, with a verdict and a trade-off, anywhere along its control', async () => {
+  for (const id of PLACES) {
+    const place = (await import(`../places/${id}/index.js`)).default;
+    const ch = place.challenge;
+    if (!ch) continue;
+    const engine = (await import(`../engines/${ch.engine}.js`)).default;
+    const c = place.control, seen = new Set();
+    for (const v of [c.min, c.start, c.max, (c.min + c.max) / 2]) {
+      const r = judge(engine, ch.input(v));
+      seen.add(r.passes);
+      const n = ch.number(r);
+      assert.ok(KIND[n.kind] && Number.isFinite(n.value ?? Number(n.text)), `${id}: the challenge's number at ${v} ${c.unit}`);
+    }
+    assert.equal(seen.size, 2, `${id}: somewhere along its control the challenge can be passed, and somewhere failed`);
+  }
+});
+
+test('time: the dial runs on a log scale, real time where it is kept, the age holds and rewinds', async () => {
+  const { paceAt, ageStep, duration, years } = await import('../kit/time.js');
+  const T = { slowest: 1e-13, fastest: 3e7, horizon: years(10) };
+  assert.ok(Math.abs(paceAt(T, 0) - 1e-13) < 1e-25);
+  assert.ok(Math.abs(paceAt(T, 1) / 3e7 - 1) < 1e-9);
+  assert.equal(paceAt(T, 0.7, 0), 1, 'where time is kept, it runs in real time');
+  let last = paceAt(T, 1, 1);
+  for (let k = 1; k <= 100; k++) {
+    const now = paceAt(T, 1, 1 - k / 100);
+    assert.ok(Math.abs(Math.log10(now) - Math.log10(last)) < 0.2, 'easing between levels never jumps the pace');
+    last = now;
+  }
+  assert.equal(ageStep(0, 3e7, 100, T, false), T.horizon, 'the age holds at the horizon');
+  assert.ok(ageStep(years(5), 1e-13, 0.1, T, true) < years(5), 'it rewinds');
+  assert.equal(duration(0.44e-12), '0.44 ps');
+  assert.equal(duration(years(0.5)), '0.5 years');
+  assert.equal(duration(years(3.2)), '3.2 years');
+  assert.equal(duration(86400), '1 day');
+  assert.equal(duration(1), '1 s');
+});
+
+test('a smaller place inside a larger one: the deepest view of the larger is exactly the first of the smaller', () => {
+  const chip = { whole: 14000, detail: 1, center: [0, 50, 0], tilt: 0.6, turn: -0.5 };
+  const at = [0, 99.986, 0], k = 0.001;   // a switch in nm, on a chip in µm
+  for (const level of [0, 0.5, 1]) {
+    const w = weightsAt(level);
+    const inner = mapFrame(frameAt(VIEW, w), at, k);
+    for (const orbit of [{ turn: 0, tilt: 0 }, { turn: 0.3, tilt: -0.2 }]) {
+      const outer = poseAt(chip, { zoom: 1, weights: w, inner, across: 0.2 }, 1.6, orbit);
+      const first = mapPose(poseAt(VIEW, { zoom: 0, weights: w, across: 0.2 }, 1.6, orbit), at, k);
+      assert.ok(gap(outer.position, first.position) < 1e-9 * outer.distance + 1e-12, `the camera jumps at level ${level}`);
+      assert.ok(gap(outer.target, first.target) < 1e-9, 'the camera looks somewhere else');
+    }
+  }
+  let last = poseAt(chip, { zoom: 0, inner: mapFrame(frameAt(VIEW), at, k) }).position;
+  for (let z = 0.01; z <= 1.0001; z += 0.01) {
+    const now = poseAt(chip, { zoom: z, inner: mapFrame(frameAt(VIEW), at, k) });
+    assert.ok(gap(now.position, last) < now.distance * 0.6 + 1e-9, `the dive jumps at zoom ${z.toFixed(2)}`);
+    last = now.position;
+  }
+});
+
+test('places inside places: every slot holds a place that exists, and none holds itself', async () => {
+  for (const id of PLACES) {
+    const place = (await import(`../places/${id}/index.js`)).default;
+    for (const s of place.slots ?? []) {
+      assert.ok(PLACES.includes(s.place), `${id} holds "${s.place}", which is not a place`);
+      assert.notEqual(s.place, id);
+      const inner = (await import(`../places/${s.place}/index.js`)).default;
+      assert.ok(inner.view.whole * s.scale < place.view.whole, `${s.place} is smaller than ${id}, which holds it`);
+    }
+  }
 });

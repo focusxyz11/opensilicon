@@ -64,12 +64,15 @@ export function createWorld(host, labelHost) {
   const shapes = createShapes(THREE, RoundedBoxGeometry, materials);
   const labels = createLabels(THREE, labelHost);
 
-  /* the floor, the sun's shadows and the fog are sized to the place; set when a place arrives */
+  /* the floor is sized to the largest place on the stage, once; the sun and its shadows follow what the camera looks
+     at, sized to what is in the picture, so a dive from a chip to one switch keeps sharp shadows all the way down */
   function fit(span) {
     floor.scale.setScalar(span * 40);
     floor.position.y = -0.001 * span;
-    sun.position.set(-span * 0.6, span * 1.6, span * 1.1);
-    sun.target.position.set(0, 0, 0);
+  }
+  function follow(target, span) {
+    sun.position.set(target[0] - span * 0.6, target[1] + span * 1.6, target[2] + span * 1.1);
+    sun.target.position.set(...target);
     const r = span * 0.6, texel = (2 * r) / sun.shadow.mapSize.x;
     Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: span * 0.5, far: span * 3.5 });
     sun.shadow.bias = -0.0002;
@@ -77,6 +80,7 @@ export function createWorld(host, labelHost) {
     sun.shadow.camera.updateProjectionMatrix();
   }
   fit(10);
+  follow([0, 0, 0], 10);
 
   /* the look at the current level: sky, floor, light, shadows, every material and the ink */
   function applyStyle(style, flows) {
@@ -116,11 +120,12 @@ export function createWorld(host, labelHost) {
 
   return {
     THREE, renderer, scene, camera, place, materials, shapes, labels, soft,
-    fit, applyStyle, look,
+    fit, follow, applyStyle, look,
     aspect: () => host.clientWidth / Math.max(1, host.clientHeight),
-    render() {
+    /* focus: the place whose names show; a smaller or larger place on the stage keeps its names hidden */
+    render(focus) {
       renderer.render(scene, camera);
-      labels.update(camera, host.clientWidth, host.clientHeight);
+      labels.update(camera, host.clientWidth, host.clientHeight, focus);
     },
     /* clear the place's layer: its meshes and its labels */
     clearPlace() {
