@@ -9,9 +9,9 @@
   <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
-<p align="center"><img src=".github/assets/hero.webp" width="900" alt="One transistor on one stage, drawn four times from left to right: real, with metal gates and copper caps; cut open in plain colours; cut open with glowing electrons flowing through thickened sheets; and as an idea, a hill the gate pushes down with electrons spilling over. Above: the question, fight physics to keep logic exact or let physical law compute, and the number 59.5 millivolts per tenfold. Below: a dial moving from one level to the next."></p>
+<p align="center"><img src=".github/assets/hero.webp" width="900" alt="The same transistor on the lab's stage, taken four times from left to right. Real: a row of five switches at true size, grey gates between white spacers on a slate substrate. Cutaway: the row cut open along the current, three thin silicon sheets running through each blue gate. Larger than life: one switch alone, cut open, with rows of glowing electrons crossing its three sheets from source to drain. Idea: no transistor, only a white hill drawn in ink, with electrons piled at its foot and a few crossing over the top."></p>
 
-<p align="center"><sub>One switch, the same object at four levels of visualization, each drawn with that level's one style. The number is computed by the lab's own engine, <code>engines/swing.js</code>.</sub></p>
+<p align="center"><sub>Four takes of the stage at its four levels of visualization: one object, each level in its own style. Redrawn from the lab itself by <code>npm run hero</code>.</sub></p>
 
 ---
 
@@ -33,17 +33,21 @@ Rebuilding from first principles since 10 December 2026, in the open.
 | --- | --- |
 | ✓ The foundation | The direction, the inventory of the old lab, the structure tests ([#36](https://github.com/focusxyz11/opensilicon/pull/36)) |
 | ✓ The framework's core | Levels, one style set per level, values that ease, the engine contract |
+| ✓ The stage and the switch | One world, the frame, the camera; the switch at true size at all four levels, a working prototype to approve |
 | ◌ Open questions | [Levels of visualization](https://github.com/focusxyz11/opensilicon/issues/32) · [The world](https://github.com/focusxyz11/opensilicon/issues/33) · [The exploration system](https://github.com/focusxyz11/opensilicon/issues/34) |
-| ◌ Next | The stage, then the first place: the switch ([the plan](https://github.com/focusxyz11/opensilicon/issues/35)) |
+| ◌ Next | The chip around the switch, time over years, then the next rungs ([the plan](https://github.com/focusxyz11/opensilicon/issues/35)) |
 
 The earlier lab still runs at [cc.opensilicon.cc](https://cc.opensilicon.cc).
 
 ## Run it
 
 ```sh
-npm test                      # the rules and every engine, in Node 20 or later
-node .github/assets/hero.mjs  # redraws the picture above from the lab's own styles and engine
+npm start        # the lab at http://localhost:8000, nothing to install or build
+npm test         # the rules and every engine, in Node 20 or later
+npm run smoke    # every place at every level in headless Chrome (needs Playwright)
 ```
+
+Scroll to zoom, drag to turn, ← → or 1–4 to change level; A pulls apart, C cuts open, T slows time.
 
 ## Read more
 

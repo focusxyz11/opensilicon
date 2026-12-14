@@ -56,7 +56,7 @@ Not a path to follow: each step can start at any rung, and a visitor who stops e
 
 ## The core questions · Standard, with a Proposal
 
-**Standard.** The 17 core questions are the hidden framework: open, never answered directly, met one at a time. The benchmark: *Why does a perfect design fail in the real world?* Their wording is in the old repo's `src/data/questions.js` and is kept as written.
+**Standard.** The 17 core questions are the hidden framework: open, never answered directly, met one at a time. The benchmark: *Why does a perfect design fail in the real world?* Their wording is in the old repo's `src/i18n/en/core.json` (`home.q.*`, and `field.perfect.q` for the benchmark) and is kept as written in `kit/questions.js`; a place names its question by id.
 
 **Proposal (12 December 2026).** Each question is a tension you feel at a place in the machine:
 
@@ -88,9 +88,11 @@ One rung, the switch, inside the assembled machine, to the standard of a modern 
 
 Done when: one continuous zoom from the chip to one switch; the chip pulls apart and back together; one challenge judged by the switch engine; the time control runs from one flip to years of wear; how true each figure is shows on screen; no side panel, no dropdown; smooth on a typical laptop, with a simpler phone version on purpose.
 
+**Built so far (13 December 2026), as the working prototype of #32 and #34, to approve or change.** The stage (`kit/`): one world, the frame, the dials, the camera, one style set per level, the address `#/<place>/<level>`. The switch (`places/switch/`): at true size, at all four levels, with zoom, pull apart, cut open and slow time; one control and one challenge judged by an engine; how true each number is shown beside it. Not yet: the chip around the switch, pulling the chip apart, time from one flip to years of wear.
+
 ## Open questions
 
-Each is a `to-discuss` issue; the order of work is on [#35](https://github.com/focusxyz11/opensilicon/issues/35). Nothing that depends on one is built until the owner answers.
+Each is a `to-discuss` issue; the order of work is on [#35](https://github.com/focusxyz11/opensilicon/issues/35). Nothing that depends on one is built until the owner answers. The one exception: the stage and the switch, built at the owner's request as their working prototype (13 December 2026); nothing more is built on them until the owner approves or changes it.
 
 - What each level of visualization keeps and gives up ([LEVELS.md](LEVELS.md); [#32](https://github.com/focusxyz11/opensilicon/issues/32)).
 - The world and the main thread: is it one machine, taken apart then invented, with the switch first? ([#33](https://github.com/focusxyz11/opensilicon/issues/33))

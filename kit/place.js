@@ -1,0 +1,60 @@
+/* The place contract. A place is one object on the one stage: the switch, the gate, the chip, the fab. It lives in
+   places/<id>/index.js and is listed in places/index.js.
+
+   export default {
+     id:       '<id>'                 the folder's name
+     name:     'The switch'           as the frame shows it
+     unit:     'nm'                   the unit its sizes are in; the scale bar shows it where the level keeps size true
+     question: 'physics'              which of the 17 core questions it asks (kit/questions.js); the stage shows its words
+     engines:  ['swing', ...]         the engines it runs (engines/<id>.js); its numbers come only from these
+     view:     { whole, detail, center, focus, tilt, turn, frames? }   how the stage frames it (kit/camera.js)
+     slow:     how far the time dial slows its clock, at full turn (0.05: twenty times)
+     build(ctx) → { update(state), dispose?() }
+   }
+
+   ctx (read only):
+     THREE, group      the place's layer, standing at the centre of the floor
+     mat(role, kind)   a material by role from the current level's style set (kit/materials.js); never a colour
+     shapes            box, cylinder, sphere, group, outline (kit/shapes.js)
+     labels            names over 3D points (kit/labels.js)
+     frame             the number, the control, break it, the caption (kit/frame.js); the stage sets the question
+     run(id, input)    runs one of its engines with the contract checked (engines/contract.js)
+     dials             set(name, target): a place may aim a dial (its challenge resetting the voltage, say)
+
+   state, every frame (read only):
+     dials             every dial's value, eased: zoom, apart, cut, time, across, level
+     weights           how much of each level the picture holds now ({ real: 0.25, cutaway: 0.75, ... })
+     time              the place's own clock in seconds: real seconds, slowed by the time dial as the place says
+     dt                real seconds since the last frame
+
+   A place never makes a renderer, never names a colour, never moves the camera and never cuts to another view: it
+   draws its one object, and as the dials and weights change, the object changes with them. */
+
+import { checkEngine } from '../engines/contract.js';
+import { LEVEL_IDS } from './levels.js';
+import { QUESTIONS } from './questions.js';
+
+export function checkPlace(place, folder, engines = {}, levels = LEVEL_IDS) {
+  const errs = [];
+  if (!place || typeof place !== 'object') return ['no default export'];
+  if (place.id !== folder) errs.push(`id "${place.id}" must match its folder "${folder}"`);
+  if (typeof place.name !== 'string' || !place.name) errs.push('name: as the frame shows it');
+  if (place.unit != null && !['nm', 'µm', 'mm', 'm'].includes(place.unit)) errs.push('unit: nm, µm, mm or m');
+  if (!QUESTIONS[place.question]) errs.push(`question: one of the core questions' ids (kit/questions.js), not "${place.question}"`);
+  if (!Array.isArray(place.engines)) errs.push('engines: the list of engines it runs');
+  else for (const id of place.engines) {
+    if (!engines[id]) errs.push(`engine "${id}" is not in engines/`);
+    else errs.push(...checkEngine(engines[id], id).map(e => `engine ${id}: ${e}`));
+  }
+  const v = place.view;
+  if (!v || !(v.whole > 0) || !(v.detail > 0) || v.detail > v.whole) errs.push('view: whole and detail spans, detail no larger than whole');
+  const point = p => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
+  if (v && !point(v.center)) errs.push('view: center [x, y, z]');
+  if (v?.focus && !point(v.focus)) errs.push('view: focus [x, y, z]');
+  for (const [id, f] of Object.entries(v?.frames ?? {})) {
+    if (!levels.includes(id)) errs.push(`view.frames: "${id}" is not a level`);
+    if (!(f.span > 0) || (f.center && !point(f.center))) errs.push(`view.frames.${id}: a span, and a center [x, y, z]`);
+  }
+  if (typeof place.build !== 'function') errs.push('build(ctx) must be a function');
+  return errs;
+}

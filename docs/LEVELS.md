@@ -40,13 +40,24 @@ A real switch is a few nanometres across, flips in picoseconds and has a billion
 | --- | --- | --- | --- | --- |
 | Its one question | What is it, really? | What is it made of? | How does it work? | Why must it be so? |
 | Exact about | How it looks | Structure, at true size | What happens, in direction and ratio | The law |
-| Bent, shown on screen | Nothing | Nothing | Size, count and speed ("oxide ×10 thicker", "slowed 10¹²×") | Everything but the law |
+| Bent, shown on screen | Nothing | Nothing | Size, count and speed ("one ball for many electrons", "slowed 10¹³×") | Everything but the law |
 | Given up | What happens inside | The surface, and all motion | True proportions, surface detail | The chip's shape, size, materials |
 | Its numbers | Measured, sourced, dated | Dimensions to scale | Computed by an engine, marked rough | Exact, for an ideal world |
 | Must never | Draw anything invisible | Bend a size, show a flow | Feed a bent picture into a real number | Wear a chip's shape |
 | Reference | Machine Skill's studio | Machine Skill's section faces | Machine Skill's slow motion and flows | Anatomy's invented objects |
 
 The distance between Idea and Real is the benchmark question: a design exact for an ideal world meets everything Real keeps and Idea gave up.
+
+## The switch, tried at every level · Proposal (13 December 2026)
+
+The map above, built once so it can be judged on screen rather than on paper: `places/switch/`, open at `#/switch/real` and so on. One object; the level eases from one column to the next.
+
+| | Real | Cutaway | Larger than life | Idea |
+| --- | --- | --- | --- | --- |
+| The picture | The switch and four neighbours at true size (IBM's 2 nm nanosheet, 2021) | The same row, opened along the current: three 5 nm sheets inside the gate | The neighbours sink; electrons cross the sheets | The switch sinks; a hill the gate lowers, electrons by their energy |
+| Its number | 44 nm gate pitch, measured | 12 nm gate length, measured | ~5 tenfolds, a rough model | 59.5 mV per tenfold, the law |
+| Bent, and said so | Nothing | Nothing | Electrons drawn as balls, one for many, slowed about 10¹³× | Heights in kT; only the law is exact |
+| Break it | A billion copies for ten years at the chosen supply, judged by `engines/copies.js` (SkyWater 130 nm spreads, said on screen) | | | |
 
 ## One level, one style · Standard, with a Proposal
 

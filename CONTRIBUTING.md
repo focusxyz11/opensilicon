@@ -65,6 +65,12 @@ tests/     the rules, as tests
 ## Checks
 
 ```sh
-npm test                      # the structure, the styles, the dials, every engine
-node .github/assets/hero.mjs  # the README picture, redrawn from kit/styles.js and engines/swing.js
+npm test         # the structure, the styles, the dials, the camera, every engine and place contract
+npm run smoke    # every place at every level in headless Chrome: no errors (needs Playwright)
+npm run shots    # the same, saving desktop and phone screenshots to shots/ for the pull request
+npm run hero     # the README picture, taken from the stage itself
 ```
+
+## Making a place
+
+Copy the reference, `places/switch/`, and list the new folder in `places/index.js`. The contract is in `kit/place.js` and its test in `tests/stage.test.js`: a place builds its one object from the kit's shapes and materials by role, reads the dials and level weights every frame, and puts its words in the frame. It never names a colour, moves the camera or touches the page. Its sizes live in a file of their own, each with its source.

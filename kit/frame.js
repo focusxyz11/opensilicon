@@ -1,0 +1,128 @@
+/* The frame: the one layer of words above the world, the same at every level and every place (docs/ARCHITECTURE.md,
+   "The system"). Concepts, questions and challenges live here, never as objects in the scene (CLAUDE.md, "Designed
+   like a game"). It holds, always in the same places:
+     the question at the top left, one at a time;       the number at the top right, from an engine, with its kind
+     one control at the bottom left;                    the levels at the bottom, the marker easing with the dial
+     "break it" at the bottom right;                    one short caption, low on the picture
+   No side panel, no corner window, no step-by-step guide. A place fills the frame; the frame never decides anything. */
+
+const KIND = { measured: 'measured', modeled: 'computed', rough: 'rough ~', law: 'the law' };
+const CAPTION_MAX = 140;
+
+const el = (tag, cls, parent, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  parent?.append(e);
+  return e;
+};
+
+export function createFrame(host, { levels, onLevel }) {
+  const top = el('header', 'frame-top', host);
+  const where = el('p', 'frame-where', top);
+  const brand = el('a', 'frame-brand', where, 'Open Silicon');
+  brand.href = '#/';
+  const placeName = el('span', 'frame-place', where);
+  const question = el('p', 'frame-question', top);
+
+  const number = el('div', 'frame-number', top);
+  const numberKicker = el('p', 'frame-kicker', number);
+  const numberLine = el('p', 'frame-figure', number);
+  const value = el('span', 'frame-value', numberLine);
+  const unit = el('span', 'frame-unit', numberLine);
+
+  /* the scale bar: a length on the picture at the depth of what the camera looks at */
+  const scale = el('div', 'frame-scale', host);
+  const scaleBar = el('span', 'frame-scale-bar', scale);
+  const scaleText = el('span', 'frame-scale-text', scale);
+  scale.setAttribute('aria-hidden', 'true');
+
+  const caption = el('p', 'frame-caption', host);
+  caption.setAttribute('aria-live', 'polite');
+
+  const bottom = el('footer', 'frame-bottom', host);
+  const control = el('label', 'frame-control', bottom);
+  const controlName = el('span', 'frame-control-name', control);
+  const input = el('input', null, control);
+  input.type = 'range';
+  const output = el('output', 'frame-control-value', control);
+  let onInput = null, format = String;
+  input.addEventListener('input', () => { output.textContent = format(+input.value); if (onInput) onInput(+input.value); });
+
+  const strip = el('nav', 'frame-levels', bottom);
+  strip.setAttribute('aria-label', 'Levels of visualization');
+  const marker = el('span', 'frame-levels-marker', strip);
+  const buttons = levels.map((l, i) => {
+    const b = el('button', 'frame-level', strip, l.name);
+    b.type = 'button';
+    b.title = l.question;
+    b.addEventListener('click', () => onLevel(i));
+    return b;
+  });
+  /* the names again, light, inside the marker: as it slides, each name turns light exactly where the marker covers it */
+  const lit = el('span', 'frame-levels-lit', marker);
+  lit.setAttribute('aria-hidden', 'true');
+  const litNames = levels.map(l => el('span', 'frame-level frame-level-lit', lit, l.name));
+
+  const breakButton = el('button', 'frame-break', bottom);
+  breakButton.type = 'button';
+  let onBreak = null;
+  breakButton.addEventListener('click', () => { if (onBreak) onBreak(); });
+
+  let lastLevel = -1;
+  return {
+    place(name) { placeName.textContent = name ? ` · ${name}` : ''; },
+    question(text) { question.textContent = text || ''; },
+    /* number({ value, digits, unit, kind, label }): kind is measured, modeled, rough or law */
+    number(n) {
+      number.hidden = !n;
+      if (!n) return;
+      value.textContent = n.text ?? n.value.toLocaleString('en-US', { maximumFractionDigits: n.digits ?? 1, minimumFractionDigits: n.digits ?? 1 });
+      unit.textContent = n.unit;
+      numberKicker.textContent = [n.label, KIND[n.kind] ?? n.kind].filter(Boolean).join(' · ');
+    },
+    /* control({ name, min, max, step, value, unit, format, onInput }) or null */
+    control(c) {
+      control.hidden = !c;
+      onInput = c?.onInput ?? null;
+      if (!c) return;
+      controlName.textContent = c.name;
+      Object.assign(input, { min: c.min, max: c.max, step: c.step ?? 'any', value: c.value });
+      format = c.format ?? (v => `${v} ${c.unit}`);
+      output.textContent = format(c.value);
+    },
+    controlValue(v) { input.value = v; output.textContent = format(v); },
+    /* breakIt({ label, onClick, broken }) or null */
+    breakIt(b) {
+      breakButton.hidden = !b;
+      onBreak = b?.onClick ?? null;
+      if (!b) return;
+      breakButton.textContent = b.label;
+      breakButton.classList.toggle('frame-break-on', !!b.broken);
+    },
+    /* scale({ px, label, opacity }) or null: px is the bar's length on screen */
+    scale(s) {
+      scale.style.opacity = s ? String(s.opacity ?? 1) : '0';
+      if (!s) return;
+      scaleBar.style.width = `${s.px.toFixed(1)}px`;
+      if (scaleText.textContent !== s.label) scaleText.textContent = s.label;
+    },
+    caption(text) {
+      if (text && text.length > CAPTION_MAX) throw new Error(`a caption is at most ${CAPTION_MAX} characters: "${text.slice(0, 40)}…"`);
+      caption.textContent = text || '';
+      caption.classList.toggle('frame-caption-on', !!text);
+    },
+    /* the level marker follows the dial's value, so it eases with the picture */
+    level(v) {
+      if (Math.abs(v - lastLevel) < 1e-4) return;
+      lastLevel = v;
+      const a = buttons[Math.floor(v)], b = buttons[Math.min(buttons.length - 1, Math.floor(v) + 1)], t = v - Math.floor(v);
+      const x = a.offsetLeft + (b.offsetLeft - a.offsetLeft) * t, w = a.offsetWidth + (b.offsetWidth - a.offsetWidth) * t;
+      marker.style.transform = `translateX(${x.toFixed(1)}px)`;
+      marker.style.width = `${w.toFixed(1)}px`;
+      lit.style.transform = `translateX(${(-x).toFixed(1)}px)`;
+      litNames.forEach((n, i) => { n.style.left = `${buttons[i].offsetLeft}px`; n.style.top = `${buttons[i].offsetTop - marker.offsetTop}px`; });
+      buttons.forEach((btn, i) => btn.setAttribute('aria-pressed', String(Math.round(v) === i)));
+    }
+  };
+}

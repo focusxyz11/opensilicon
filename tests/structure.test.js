@@ -20,7 +20,9 @@ const STATUS = /\b(Standard|Proposal|Open|History)\b/;
 const markdown = ['README.md', 'CLAUDE.md', 'CONTRIBUTING.md', ...DOCS.map((d) => `docs/${d}`)];
 
 test('nothing stands outside the structure at the top level', () => {
-  const extra = readdirSync(root).filter((name) => !TOP_LEVEL.has(name));
+  /* what git ignores (screenshots, installed packages) never reaches the repo, so it is not checked */
+  const ignored = new Set(readFileSync(join(root, '.gitignore'), 'utf8').split('\n').map(l => l.trim().replace(/\/$/, '')).filter(Boolean));
+  const extra = readdirSync(root).filter((name) => !TOP_LEVEL.has(name) && !ignored.has(name));
   assert.deepEqual(extra, [], `not part of the structure: ${extra.join(', ')} (README.md, "Layout")`);
 });
 

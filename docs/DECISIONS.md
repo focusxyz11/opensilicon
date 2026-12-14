@@ -4,6 +4,7 @@ The owner's decisions, newest first: what was decided and why. Only decisions go
 
 ## 13 December 2026
 
+- **The basic framework is built in one long run, before work goes through issues.** The stage and the switch, as the reference place every later place copies, at all four levels; then the browser check and the issue templates. What they build on (#32, #34) is still a proposal: the switch is its working prototype, to approve or change. Why (the owner): "Now it's a bit risky to start from zero to build frameworks through only issues."
 - **A higher standard for the new project, from every perspective.** The bar every change clears is written in CONTRIBUTING.md (design, truth, craft, code, review, with screenshots), and every pull request ticks it. Why (the owner): "We should make a much better project than the previous one for every perspective."
 - **The README is the front door, not a rulebook.** It shows what the lab is, with a real picture drawn from the lab's own styles and engine; the rules live in CONTRIBUTING.md and in the tests. Why (the owner): the first README and its diagram were "very bad", and "the rules shouldn't be written there".
 - **The framework comes first in code, then work goes through pull requests.** Why (the owner): "We should have the framework and then start to work through PR."

@@ -9,7 +9,7 @@ The verdicts are a **Proposal** (the architecture doc, 12 December 2026): **Keep
 | What | Where | Verdict | Goes to |
 | --- | --- | --- | --- |
 | The dive: one continuous zoom from a data centre to the atom | `src/v2/dc3d.js`, `pcb3d.js`, `board3d.js`, `chip3d.js`, `gate3d.js`, `switch3d.js`, `atom3d.js`, `wafer3d.js` | Keep | the assembled machine, zoom, the Real level |
-| The shared 3D kit: one renderer, light, materials, labels as HTML | `src/v2/kit3d.js`; `before-zero`: `stage/` | Keep | `kit/` |
+| The shared 3D kit: one renderer, light, materials, labels as HTML | `src/v2/kit3d.js`; `before-zero`: `stage/` | Ported (13 Dec): renderer, materials by role, shapes, labels | `kit/` |
 | Your stack, the blueprint look (Fable, 26 November) | `docs/prototypes/stack/` | Keep the look | the pulled-apart pose; a candidate for Cutaway |
 | One world, one camera (28 November) | `docs/prototypes/one-world/` | Reference | the camera rig |
 | The switch benchmark at five levels | `before-zero`: `sandbox/benchmark-switch/` | Reference | what to avoid: one look at every level |
@@ -27,7 +27,8 @@ The verdicts are a **Proposal** (the architecture doc, 12 December 2026): **Keep
 | Place | Engines | Verdict |
 | --- | --- | --- |
 | Atom and materials | crystal, dope, substrate, settle | Keep |
-| Switch | switch (Invent a transistor), levelmodel, floor; `before-zero`: `places/switch/engines/` (swing, copies, invent, sky130, toy) | Keep, first to port |
+| Switch | switch (Invent a transistor) and levelmodel, by way of `before-zero`'s `places/switch/engines/` | Ported (13 Dec) with their tests, as swing, toy, invent, sky130 and copies |
+| Switch, still to port | floor (the physics floor: Landauer, Carnot, light), for the chip; switch's invented material, front and ledger | Keep |
 | Gate and logic | tinychip, cells, latch, rules, verilog, timing | Keep |
 | Block | alu, design, bench, placer, floorplan, clockpower | Keep |
 | Core | core, corearch, riscv, rvpuzzles | Keep |
@@ -46,7 +47,8 @@ The verdicts are a **Proposal** (the architecture doc, 12 December 2026): **Keep
 | --- | --- | --- |
 | 359 sourced industry facts, in five kinds, with check dates | `src/data/facts.json` | Keep, each with its source and date |
 | 159 sources | `src/data/sources.json` | Keep |
-| The core questions' wording | `src/data/questions.js` | Keep as written |
+| The core questions' wording | `src/i18n/en/core.json` (`home.q.*`, `field.perfect.q`) | Ported as written (13 Dec): `kit/questions.js` |
+| The questions from the field: who asked, what opened | `src/data/questions.js` | Keep |
 | Marked guesses with ranges | `src/data/fidelity.js` | Rebuild as marks shown on screen |
 | Translations | `src/i18n/` | Leave behind: English while building |
 
