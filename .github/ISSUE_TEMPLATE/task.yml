@@ -1,0 +1,53 @@
+name: Task
+description: Build work with a spec, ready for a session to pick up.
+labels: [task]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A task fills a slot that already exists: a place, an engine, a level's style, a challenge, or a part of the stage. Anything else waits in `sandbox/`. Its pull request clears the bar in [CONTRIBUTING.md](../blob/main/CONTRIBUTING.md), screenshots included. A session builds it only once it is labelled `spec-ready`.
+  - type: dropdown
+    id: slot
+    attributes:
+      label: The slot it fills
+      options: [A place, An engine, A level's style, A challenge, The stage (kit/), Tests or docs]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What, and why
+      description: One paragraph. Which core question or which part of the plan (#35) it serves.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files
+      description: Each file it adds or changes, and what that file draws or computes, with units.
+      placeholder: "places/chip/index.js: the die at true size, 1 mm across, its switches as..."
+    validations:
+      required: true
+  - type: textarea
+    id: port
+    attributes:
+      label: Ported from
+      description: The old repo's paths, or before-zero's (docs/INVENTORY.md). "Nothing" only if nothing fits.
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Lines a test or a screenshot can check.
+      placeholder: "- npm test checks ...\n- At Cutaway, desktop and phone: ..."
+    validations:
+      required: true
+  - type: textarea
+    id: waits
+    attributes:
+      label: Waits on
+      description: Open questions (to-discuss) or issues that must be settled first. Leave empty if none.
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      options: [small, medium, large]
