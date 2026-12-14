@@ -19,7 +19,7 @@
 
 **One world.** Every place, from the atom to the machine, stands on one stage. You zoom in, pull it apart, cut it open and slow time without ever leaving it: nothing cuts to another view.
 
-**Levels of visualization, one style each.** The same object can be seen as it really is, opened up, larger than life, or as the idea behind it. Each level is exact about something and gives the rest up on purpose, and every place at a level looks the same. What each level keeps is [still being settled](https://github.com/focusxyz11/opensilicon/issues/32).
+**Levels of visualization, one style each.** The same object can be seen as it really is, opened up, larger than life, or as the idea behind it. Each level is exact about something and gives the rest up on purpose, and every place at a level looks the same. What each level keeps and gives up was [decided on 14 December 2026](docs/LEVELS.md).
 
 **Challenges first.** You change something until it breaks. A model, not a dial, says what failed and why, with its trade-offs. The explanation comes after.
 
