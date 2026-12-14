@@ -14,7 +14,7 @@
    a stack in glass above them, every wire cut where the plane meets it. */
 
 import { SIZE, LAYERS, WIRING_TOP } from './size.js';
-import { layWires, layVias, openings } from './wiring.js';
+import { layWires, layVias, openings, KEEP } from './wiring.js';
 import { SIZE as SWITCH_SIZE } from '../switch/size.js';
 import SWITCH from '../switch/index.js';
 import { figure, sourceOf, fact } from '../../engines/data/facts.js';
@@ -23,8 +23,6 @@ const S = SIZE, H = S.die / 2, TOP = S.thick, CUT = 0;
 const NM = 0.001;
 /* where the switch sits: its substrate's top just under the die's, so its parts rise out of the die's surface */
 const SLOT_AT = [0, TOP - (SWITCH_SIZE.substrate + 0.2) * NM, 0];
-/* the switch's own footprint, which the field leaves free: its five gates and their sources and drains */
-const KEEP = { x: 0.125, z: 0.026 };
 /* the dive's path through the wiring, at Real: from what the switch's first view at Real looks at, up towards its
    camera (places/switch/index.js, view.frames.real). The wiring is routed round it (./wiring.js) */
 const AT_REAL = SWITCH.view.frames.real;
@@ -121,8 +119,8 @@ export default {
     for (const mesh of [wireMesh, viaMesh]) { mesh.castShadow = mesh.receiveShadow = true; mesh.count = 0; mesh.frustumCulled = false; wiring.add(mesh); }
     const glass = shapes.box(root, [S.die, WIRING_TOP, S.die], [0, TOP, 0], mat('oxide', 'glass'));
     let wired = '';
-    function wire(rises, R, front) {
-      const key = rises.map(r => r.toFixed(2)).join() + `|${R.toFixed(4)}|${front.toFixed(4)}`;
+    function wire(rises, field, R, front) {
+      const key = rises.map(r => r.toFixed(2)).join() + `|${field.toFixed(2)}|${R.toFixed(4)}|${front.toFixed(4)}`;
       if (key === wired) return;
       wired = key;
       let i = 0, j = 0;
@@ -136,7 +134,7 @@ export default {
           if (h < 1e-6 || i >= WMAX.wires) return;
           wireMesh.setMatrixAt(i++, m4.compose(p.set((x0 + x1) / 2, y0 + h / 2, (z0 + z1) / 2), q, s.set(x1 - x0, h, z1 - z0)));
         });
-        if (k === 0 || rises[k - 1] < 0.99 || rise < 0.99) return;
+        if ((k ? rises[k - 1] : field) < 0.99 || rise < 0.99) return;
         layVias(k, { R: r, front, holes: HOLES }, (x0, x1, y0, y1, z0, z1, d) => {
           if (fade(d) < 0.99 || j >= WMAX.vias) return;
           viaMesh.setMatrixAt(j++, m4.compose(p.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), q, s.set(x1 - x0, y1 - y0, z1 - z0)));
@@ -185,7 +183,10 @@ export default {
         field.visible = rise > 0.001;
         const rises = LAYERS.map(L => smooth((L.pitch * view.pxPerUnit - 3) / 5) * smooth(stay));
         wiring.visible = rises.some(r => r > 0.01);
-        if (wiring.visible) wire(rises, Math.max(view.span * 1.2, 0.4), front);
+        /* laid a little wider than the picture (a phone's is tall), and only again once the picture has grown or shrunk
+           by a tenth, so a dive does not lay it every frame */
+        const reach = 1.1 ** Math.ceil(Math.log(Math.max(view.span * 1.6, 0.4)) / Math.log(1.1));
+        if (wiring.visible) wire(rises.map(r => Math.round(r * 20) / 20), rise, reach, front);
         glass.visible = open > 0.01 && stay > 0.01;
         const g = Math.max(1e-6, open * stay);
         glass.scale.set(1, g, die.scale.z);

@@ -8,7 +8,12 @@
    are left empty for a few pitches round it, as a router leaves tracks free. Nothing is cut or thinned for the
    camera; the stack is laid that way. */
 
-import { LAYERS } from './size.js';
+import { LAYERS, SIZE } from './size.js';
+
+/* the switches' footprint at the dive's end, which the field leaves free for the switch to stand in */
+export const KEEP = { x: 0.125, z: 0.026 };
+/* below M0: the switches' gate lines, which M0's contacts land on (a gate line wherever the field has one) */
+const GROUND = { name: 'gates', pitch: SIZE.gatePitch, width: SIZE.gateLine, y: 0, height: SIZE.gateHeight, run: 'z' };
 
 const PIECE = 10;           // pitches: the length of a piece of track
 const FILL = 0.8;           // drawn: how many pieces of a track carry wire
@@ -75,6 +80,10 @@ export function layWires(i, { cx = 0, cz = 0, R, front = Infinity, hole = null }
 
 /* whether layer i carries wire at a point, the room round the path included */
 export function wireAt(i, x, z, hole = null) {
+  if (i < 0) {
+    const t = Math.round(x / GROUND.pitch);
+    return Math.abs(x - t * GROUND.pitch) <= GROUND.width / 2 && !(Math.abs(x) < KEEP.x && Math.abs(z) < KEEP.z);
+  }
   const L = LAYERS[i], p = L.pitch, len = PIECE * p, alongX = L.run === 'x';
   const [across, along] = alongX ? [z, x] : [x, z];
   const t = Math.round(across / p);
@@ -87,10 +96,10 @@ export function wireAt(i, x, z, hole = null) {
   return true;
 }
 
-/* the vias from layer i down to layer i - 1: one at most per piece of wire, only where a wire of the layer below
-   runs under it, so every via joins two wires */
+/* the vias from layer i down to layer i - 1 (from M0, the contacts down onto the switches' gate lines): one at most
+   per piece of wire, only where a wire of the layer below runs under it, so every via joins two wires */
 export function layVias(i, { cx = 0, cz = 0, R, front = Infinity, holes = [] }, emit) {
-  const L = LAYERS[i], B = LAYERS[i - 1], p = L.pitch, len = PIECE * p, alongX = L.run === 'x';
+  const L = LAYERS[i], B = i ? LAYERS[i - 1] : GROUND, p = L.pitch, len = PIECE * p, alongX = L.run === 'x';
   const side = Math.min(L.width, B.width), y0 = B.y + B.height, y1 = L.y;
   const [ac, lc] = alongX ? [cz, cx] : [cx, cz];
   const t0 = Math.ceil((ac - R) / p), t1 = Math.floor((ac + R) / p);
@@ -104,7 +113,7 @@ export function layVias(i, { cx = 0, cz = 0, R, front = Infinity, holes = [] }, 
       const along = k * B.pitch;
       if (Math.abs(along - lc) > reach) continue;
       const [x, z] = alongX ? [along, across] : [across, along];
-      if (!wireAt(i, x, z, holes[i]) || !wireAt(i - 1, x, z, holes[i - 1])) continue;
+      if (!wireAt(i, x, z, holes[i]) || !wireAt(i - 1, x, z, holes[i - 1] ?? null)) continue;
       if (z - side / 2 >= front) continue;
       emit(x - side / 2, x + side / 2, y0, y1, z - side / 2, Math.min(z + side / 2, front), Math.hypot(x - cx, z - cz));
       n++;

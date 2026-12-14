@@ -26,14 +26,15 @@ test('the stack keeps its sourced figures: its count, its finest pitches, and th
   assert.ok(WIRING_TOP > 5 && WIRING_TOP < 30, 'the stack is micrometres tall, on a die a hundred thick');
 });
 
-test('every via joins a wire above to a wire below', () => {
+test('every via joins a wire above to a wire below, and M0 lands on the switches\' gate lines', () => {
   const holes = openings([0, 0, 0], { tilt: 1.12, turn: -0.45 });
-  for (let i = 1; i < 8; i++) {
+  for (let i = 0; i < 8; i++) {
     let n = 0;
     layVias(i, { R: 40 * LAYERS[i].pitch, holes }, (x0, x1, y0, y1, z0, z1) => {
       const x = (x0 + x1) / 2, z = (z0 + z1) / 2;
       assert.ok(wireAt(i, x, z, holes[i]) && wireAt(i - 1, x, z, holes[i - 1]), `a via of ${LAYERS[i].name} at ${x}, ${z}`);
-      assert.ok(Math.abs(y0 - (LAYERS[i - 1].y + LAYERS[i - 1].height)) < 1e-9 && Math.abs(y1 - LAYERS[i].y) < 1e-9);
+      const below = i ? LAYERS[i - 1].y + LAYERS[i - 1].height : figure('ibm-2nm-nanosheet', 'stack').value / 1000;
+      assert.ok(Math.abs(y0 - below) < 1e-9 && Math.abs(y1 - LAYERS[i].y) < 1e-9, 'it reaches from the top of the one to the bottom of the other');
       n++;
     });
     assert.ok(n > 10, `${LAYERS[i].name} has vias`);
@@ -68,7 +69,7 @@ test('the dive at Real goes down through the real gaps: no wire is crossed or cu
       layWires(i, { cx: at[0], cz: at[2], R, hole: holes[i] }, (...box) => {
         assert.ok(gapTo(at, box.slice(0, 6)) > near, `the camera ${distance.toFixed(3)} µm out cuts a wire of ${L.name}`);
       });
-      if (i > 0) layVias(i, { cx: at[0], cz: at[2], R, holes }, (...box) => {
+      layVias(i, { cx: at[0], cz: at[2], R, holes }, (...box) => {
         assert.ok(gapTo(at, box.slice(0, 6)) > near, `the camera cuts a via under ${L.name}`);
       });
     });
