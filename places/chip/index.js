@@ -100,7 +100,7 @@ export default {
     }
 
     const names = [
-      labels.add(root, [-H, TOP, H], 'a die, a centimetre square', { rank: 2 }),
+      labels.add(root, [H, TOP, -H], 'a die, a centimetre square', { rank: 2 }),   // a far corner: open space at Real, and on the half the cut keeps
       labels.add(root, [0, TOP, 0], 'one switch, among billions', { rank: 3 })
     ];
 

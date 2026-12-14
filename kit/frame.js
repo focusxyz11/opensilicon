@@ -168,6 +168,20 @@ export function createFrame(host, { levels, onLevel }) {
       scaleBar.style.width = `${s.px.toFixed(1)}px`;
       if (scaleText.textContent !== s.label) scaleText.textContent = s.label;
     },
+    /* the boxes the frame's words take on screen, [left, top, right, bottom] in the page's pixels: the names on the
+       picture keep out of them (kit/labels.js). Only what shows counts: a caption faded out, an empty question or a
+       meter at nothing leaves its place free. */
+    occupied() {
+      const shown = [question, number, bottom];
+      if (caption.classList.contains('frame-caption-on')) shown.push(caption);
+      if (tradeoff.classList.contains('frame-tradeoff-on')) shown.push(tradeoff);
+      if (+(scale.style.opacity || 0) > 0.02) shown.push(scale);
+      if (+(time.style.opacity || 0) > 0.02) shown.push(time);
+      return shown.filter(e => e.textContent.trim()).map(e => {
+        const r = e.getBoundingClientRect();
+        return [r.left, r.top, r.right, r.bottom];
+      }).filter(([l, t, r, b]) => r > l && b > t);
+    },
     /* the levels the place in focus has; the others can't be chosen there */
     available(ids) {
       buttons.forEach((btn, i) => {

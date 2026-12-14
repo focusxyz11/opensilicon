@@ -11,6 +11,18 @@ import { PLACES } from '../places/index.js';
 import { LEVEL_IDS } from '../kit/levels.js';
 
 const WAIT = 120000;   // generous: CI has no graphics chip
+
+/* a name on the picture never covers the frame's words (kit/labels.js): the boxes of the labels showing, against the
+   boxes the frame says its words take */
+const COVERED = () => {
+  const words = window.__lab.occupied();
+  const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  return [...document.querySelectorAll('.label')]
+    .filter(e => +getComputedStyle(e).opacity > 0.02)
+    .map(e => { const r = e.getBoundingClientRect(); return { text: e.textContent, box: [r.left, r.top, r.right, r.bottom] }; })
+    .filter(l => words.some(w => hit(l.box, w)))
+    .map(l => l.text);
+};
 const out = process.argv.includes('--out') ? resolve(process.argv[process.argv.indexOf('--out') + 1]) : null;
 
 const server = await serve();
@@ -38,6 +50,8 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await page.waitForFunction(() => window.__lab.dials.settled(), null, { timeout: WAIT });
       await page.waitForTimeout(400);
       if (out) await page.screenshot({ path: join(out, `${place}-${level}-${size}.png`) });
+      const covered = await page.evaluate(COVERED);
+      if (covered.length) errors.push(`a label covers the frame's words: ${covered.join(', ')}`);
       console.log(`${errors.length ? 'not ok' : 'ok'} ${place} at ${level}, ${size}`);
       if (errors.length) failures.push(`${place} at ${level}, ${size}: ${errors.splice(0).join(' | ')}`);
     }
