@@ -10,7 +10,10 @@ Next-generation computer architecture is the highest priority: diverse machines 
 
 Exploring is one continuous experience, as in a 3D game: never broken abruptly into a completely different view; zoom is continuous; real looks never mix with the concept level, which is a layer above the world (9 December 2026). The island is a game of its own over everything, built last (9 December 2026).
 
-## The world: one machine · Proposal (round two, 12 December 2026)
+## The world: one machine · Standard (decided 14 December 2026, #33)
+
+Proposed in round two (12 December 2026); the owner decided it on 14 December 2026: the lab is one machine, its stack of rungs is the order of places inside places, and the landscape of every machine, with the island at its top, is the community's home, built last.
+
 
 - **One machine in its surroundings** (a phone, a car, a data centre). Software tells it what to do, and a job always runs through it.
 - **Two poses, one move.** Pulled apart, it is the stack: atom, switch, gate, block, chip, package, machine, mind, each built from the one below. Assembled, it is the real thing at true size.
@@ -45,7 +48,7 @@ flowchart LR
 
 **Places inside places · Standard (approved 14 December 2026).** A place names the smaller place it holds; one zoom runs from the larger into the smaller at the same camera pose, and the frame and the address follow ([#43](https://github.com/focusxyz11/opensilicon/issues/43)). The chip holding the switch is the first; every rung is built the same way.
 
-## The main thread: take it apart, then invent · Proposal (12 December 2026)
+## The main thread: take it apart, then invent · Standard (decided 14 December 2026, #33)
 
 Not a path to follow: each step can start at any rung, and a visitor who stops early has still changed a real machine.
 
@@ -94,6 +97,6 @@ Done when: one continuous zoom from the chip to one switch; the chip pulls apart
 
 ## Open questions
 
-Each is a `to-discuss` issue; the order of work is on [#35](https://github.com/focusxyz11/opensilicon/issues/35). Nothing that depends on one is built until the owner answers. The levels (#32), the system (#34) and places inside places (#43) were decided on 14 December 2026.
+Each is a `to-discuss` issue; the order of work is on [#35](https://github.com/focusxyz11/opensilicon/issues/35). Nothing that depends on one is built until the owner answers. The levels (#32), the system (#34), places inside places (#43), and the world and the main thread (#33) were decided on 14 December 2026.
 
-- The world and the main thread: is it one machine, taken apart then invented, with the switch first? ([#33](https://github.com/focusxyz11/opensilicon/issues/33))
+- None open. Still a Proposal in this document: the first build's exact take, and each core question as a tension at a place.
