@@ -1,6 +1,7 @@
 /* Time on the stage. The time dial runs on a log scale between a place's slowest and fastest pace, in seconds of the
-   thing's time per second of looking: from one flip slowed into seconds to years in a few seconds. A place says at
-   which levels its time may be bent (`truth.timeBent`); elsewhere the stage keeps real time, eased across levels.
+   thing's time per second of looking: from one flip slowed into seconds to years in a few seconds. The kit's levels
+   contract decides at which levels time is bent (kit/levels.js, `keeps.time`); elsewhere the stage keeps real time,
+   eased across levels.
    The thing's age runs only while time is bent, holds at the place's horizon, and eases back to new when the dial
    is turned back to its slowest end. Pure: tested in node. */
 

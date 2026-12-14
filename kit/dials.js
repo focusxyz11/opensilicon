@@ -1,7 +1,7 @@
 /* The dials. Every way of exploring and the level of visualization is a value that eases toward its target, never
-   a switch to another view (docs/ARCHITECTURE.md, "The system"; Proposal #34). A gesture or a button sets a target;
-   one tick a frame moves every value; a view reads the values, never the targets, so whatever it draws changes
-   continuously. Time constants after Machine Skill's lab kit (explode 0.45 s, cut 0.42 s, slow motion 0.35 s).
+   a switch to another view (docs/ARCHITECTURE.md, "The system": Standard, approved 14 December 2026 on #34). A
+   gesture or a button sets a target; one tick a frame moves every value; a view reads the values, never the targets,
+   so whatever it draws changes continuously. Time constants after Machine Skill's lab kit (explode 0.45 s, cut 0.42 s, slow motion 0.35 s).
    The list of dials is working names, like the levels. Pure: tested in node. */
 
 import { LEVELS } from './levels.js';

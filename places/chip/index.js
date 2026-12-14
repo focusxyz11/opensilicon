@@ -2,8 +2,9 @@
    switch sits in (its slot): zoom into the centre of the die and the focus passes to the switch, at the same camera
    pose, without a cut (kit/app.js). The first build's opening: a chip that runs too hot (docs/ARCHITECTURE.md).
 
-   Only Real and Cutaway are drawn so far, so those are the levels it declares: whether every place must have all four
-   is open (docs/LEVELS.md, #32). At the other levels it is only the ground the switch stands on.
+   Only Real and Cutaway are drawn so far, so those are the levels it declares. Every place gets all four in the end;
+   until Larger than life and Idea are drawn to the bar they stay greyed here (docs/LEVELS.md, Standard, 14 December
+   2026). At those levels it is only the ground the switch stands on.
 
    Real: the die, its top the switches' field: gate lines at the true 44 nm pitch crossing rows of active strips, drawn
    one by one near the centre (beyond, they are finer than a pixel). Cutaway: the section through the centre, the same
@@ -39,7 +40,6 @@ export default {
     }
   },
   slots: [{ place: 'switch', at: SLOT_AT, scale: NM }],
-  truth: { sizeTrue: ['real', 'cutaway'] },
 
   build(ctx) {
     const { THREE, group, shapes, mat, labels, frame } = ctx;

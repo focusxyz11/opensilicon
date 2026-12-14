@@ -95,6 +95,12 @@ test('the checker catches a broken place', () => {
   assert.ok(checkPlace({ ...ok, question: 'Fight physics or use it?' }, 'x').length, 'a question in its own words');
 });
 
+test('a place never declares its own reading of the levels contract: it is the kit\'s', () => {
+  const ok = { id: 'x', name: 'X', question: 'perfect', engines: [], view: { whole: 2, detail: 1, center: [0, 0, 0] }, build() {} };
+  for (const truth of [{ sizeTrue: ['real'], timeBent: ['idea'] }, {}, undefined])
+    assert.deepEqual(checkPlace({ ...ok, truth }, 'x'), ["the levels contract is the kit's: kit/levels.js"]);
+});
+
 test('the 17 core questions, kept as written', () => {
   assert.equal(Object.keys(QUESTIONS).length, 17);
   for (const [id, q] of Object.entries(QUESTIONS)) assert.match(q, /\?$/, `${id} is a question`);
