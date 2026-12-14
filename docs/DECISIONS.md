@@ -8,6 +8,8 @@ The owner's decisions, newest first: what was decided and why. Only decisions go
 - **The exploration system is approved** (#34): one stage and one object in focus; every way of exploring and the level itself are dials that ease, never a cut; a frame of words around the picture (a question, one number with how true it is, one control, break it).
 - **Places inside places are approved** (#43): a place names the smaller place it holds, and one zoom runs from one into the other at the same camera pose. The next rungs are built the same way.
 - **The browser check runs on every pull request** (#44). Why: a pull request that breaks a picture can't pass, whoever opened it.
+- **At Real, the dive goes down through the real gaps** (#60). Going from the chip down to the switch at Real, the camera descends between the wires, where the real chip has room: nothing thins, fades or is cut away at Real, and the zoom stays one smooth move. To see the wiring as structure, you open it (Cutaway) or pull it apart. Why (the owner, choosing it over wires thinning as you pass and over Real stopping at the top metal): Real is exact about how it looks, so its path down has to be true too.
+- **The chip gets its other two levels next:** heat at Larger than life (#58) and the physics floor at Idea (#59), marked ready for the night; each is left open for the owner to see the screenshots before it merges.
 - **The night session starts again, from tonight.** Why (the owner): "We should also start the night session tonight."
 
 ## 13 December 2026

@@ -51,6 +51,8 @@ A real switch is a few nanometres across, flips in picoseconds and has a billion
 | Must never | Draw anything invisible | Bend a size, show a flow | Feed a bent picture into a real number | Wear a chip's shape |
 | Reference | Machine Skill's studio | Machine Skill's section faces | Machine Skill's slow motion and flows | Anatomy's invented objects |
 
+**Going down at Real · Standard (14 December 2026).** The dive at Real passes only where the real thing has room: from the chip to the switch it descends between the wires, through the real gaps. Nothing thins, fades or is cut away at Real; to see inside as structure, open it (Cutaway) or pull it apart.
+
 The distance between Idea and Real is the benchmark question: a design exact for an ideal world meets everything Real keeps and Idea gave up.
 
 ## The switch at every level, the reference · Standard (approved 14 December 2026)
