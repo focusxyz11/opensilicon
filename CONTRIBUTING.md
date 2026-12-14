@@ -66,7 +66,7 @@ tests/     the rules, as tests
 
 ```sh
 npm test         # the structure, the styles, the dials, the camera, every engine and place contract
-npm run smoke    # every place at every level in headless Chrome: no errors (needs Playwright)
+npm run smoke    # every place at every level in headless Chrome: no errors (needs Playwright; CI runs it too)
 npm run shots    # the same, saving desktop and phone screenshots to shots/ for the pull request
 npm run hero     # the README picture, taken from the stage itself
 ```
