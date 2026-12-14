@@ -2,6 +2,14 @@
 
 The owner's decisions, newest first: what was decided and why. Only decisions go here; proposals stay in their documents until the owner settles them. Before the rebuild: the old repo's [docs/DECISIONS.md](https://github.com/focusxyz11/open-silicon-lab/blob/main/docs/DECISIONS.md) (9 November to 9 December 2026).
 
+## 14 December 2026
+
+- **The levels of visualization are decided** (#32). The precision contract is adopted as it is: each level is exact about one kind of truth (Real: how it looks; Cutaway: what it is made of and how it is arranged; Larger than life: what happens; Idea: why it must be so), and everything else is bent on purpose or given up. Every bend is shown on screen, always. Every place gets all four levels in the end, never a weak one; a level not yet drawn to the bar stays greyed there. Many over years is not a level: it lives in the time and count settings and in the challenge. The names stay: Real, Cutaway, Larger than life, Idea. Why: the switch and chip prototype showed each answer working on screen.
+- **The exploration system is approved** (#34): one stage and one object in focus; every way of exploring and the level itself are dials that ease, never a cut; a frame of words around the picture (a question, one number with how true it is, one control, break it).
+- **Places inside places are approved** (#43): a place names the smaller place it holds, and one zoom runs from one into the other at the same camera pose. The next rungs are built the same way.
+- **The browser check runs on every pull request** (#44). Why: a pull request that breaks a picture can't pass, whoever opened it.
+- **The night session starts again, from tonight.** Why (the owner): "We should also start the night session tonight."
+
 ## 13 December 2026
 
 - **The basic framework is finished in one long run, not grown through issues.** Sourced facts, challenges judged by an engine, time from one flip to years, and places inside places with one continuous zoom, each as its own pull request. The issues filed earlier stay as the record and are closed by those pull requests. Why (the owner): "We should have a long run to have the basic framework instead of working on github issues."

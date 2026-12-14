@@ -18,7 +18,7 @@ Exploring is one continuous experience, as in a 3D game: never broken abruptly i
 - **One thing in focus:** one place, one question and one challenge at a time.
 - **The island is the top of the zoom:** zoomed out far enough, your machine stands among everyone's, each in the place it serves (built last).
 
-## The system · Proposal (13 December 2026)
+## The system · Standard (approved 14 December 2026)
 
 Learned from [Anatomy](https://github.com/wheresryan22/anatomy) and [Machine Skill](https://github.com/AirsupHQ/machine-skill), not copied.
 
@@ -42,6 +42,8 @@ flowchart LR
 | Kit and checks | One style set per level; audits and critic screenshots hold the bar |
 
 "Break it" is the form a challenge takes: change something until it fails, and the engine says what failed and why.
+
+**Places inside places · Standard (approved 14 December 2026).** A place names the smaller place it holds; one zoom runs from the larger into the smaller at the same camera pose, and the frame and the address follow ([#43](https://github.com/focusxyz11/opensilicon/issues/43)). The chip holding the switch is the first; every rung is built the same way.
 
 ## The main thread: take it apart, then invent · Proposal (12 December 2026)
 
@@ -88,12 +90,10 @@ One rung, the switch, inside the assembled machine, to the standard of a modern 
 
 Done when: one continuous zoom from the chip to one switch; the chip pulls apart and back together; one challenge judged by the switch engine; the time control runs from one flip to years of wear; how true each figure is shows on screen; no side panel, no dropdown; smooth on a typical laptop, with a simpler phone version on purpose.
 
-**Built so far (13 December 2026), as the working prototype of #32 and #34, to approve or change.** The stage (`kit/`): one world, the frame, the dials, the camera, one style set per level, the address `#/<place>/<level>`. The switch (`places/switch/`): at true size, at all four levels, with zoom, pull apart, cut open, and time from one flip to ten years of wear where the level lets time be bent; one control and one challenge judged by an engine with its trade-off; every figure from a sourced fact, linked on screen. Places inside places (#43): the chip, a die at true size whose top is a field of switches at the true pitch, holds the switch, and one continuous zoom runs from the centimetre die to one 5 nm sheet; the focus, the frame and the address pass from one place to the other at the same camera pose. Not yet: pulling the chip apart, the rungs between (block, gate), the chip at Larger than life and Idea.
+**Built so far (13 December 2026; the levels and the system it builds on approved 14 December).** The stage (`kit/`): one world, the frame, the dials, the camera, one style set per level, the address `#/<place>/<level>`. The switch (`places/switch/`): at true size, at all four levels, with zoom, pull apart, cut open, and time from one flip to ten years of wear where the level lets time be bent; one control and one challenge judged by an engine with its trade-off; every figure from a sourced fact, linked on screen. Places inside places (#43): the chip, a die at true size whose top is a field of switches at the true pitch, holds the switch, and one continuous zoom runs from the centimetre die to one 5 nm sheet; the focus, the frame and the address pass from one place to the other at the same camera pose. Not yet: pulling the chip apart, the rungs between (block, gate), the chip at Larger than life and Idea.
 
 ## Open questions
 
-Each is a `to-discuss` issue; the order of work is on [#35](https://github.com/focusxyz11/opensilicon/issues/35). Nothing that depends on one is built until the owner answers. The one exception: the stage and the switch, built at the owner's request as their working prototype (13 December 2026); nothing more is built on them until the owner approves or changes it.
+Each is a `to-discuss` issue; the order of work is on [#35](https://github.com/focusxyz11/opensilicon/issues/35). Nothing that depends on one is built until the owner answers. The levels (#32), the system (#34) and places inside places (#43) were decided on 14 December 2026.
 
-- What each level of visualization keeps and gives up ([LEVELS.md](LEVELS.md); [#32](https://github.com/focusxyz11/opensilicon/issues/32)).
 - The world and the main thread: is it one machine, taken apart then invented, with the switch first? ([#33](https://github.com/focusxyz11/opensilicon/issues/33))
-- The system: is every way of exploring and every level a value that eases on one object, with "break it" as every challenge's form? ([#34](https://github.com/focusxyz11/opensilicon/issues/34))

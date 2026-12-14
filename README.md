@@ -33,9 +33,10 @@ Rebuilding from first principles since 10 December 2026, in the open.
 | --- | --- |
 | ✓ The foundation | The direction, the inventory of the old lab, the structure tests ([#36](https://github.com/focusxyz11/opensilicon/pull/36)) |
 | ✓ The framework's core | Levels, one style set per level, values that ease, the engine contract |
-| ✓ The stage and the switch | One world, the frame, the camera; the switch at true size at all four levels, a working prototype to approve |
+| ✓ The stage and the switch | One world, the frame, the camera; the switch at true size at all four levels, the reference place |
+| ✓ Decided | [The levels](https://github.com/focusxyz11/opensilicon/issues/32) · [the exploration system](https://github.com/focusxyz11/opensilicon/issues/34) · [places inside places](https://github.com/focusxyz11/opensilicon/issues/43) (14 December) |
 | ✓ The framework | Sourced facts, challenges judged by an engine, time from one flip to years, and one zoom from the chip into the switch |
-| ◌ Open questions | [Levels of visualization](https://github.com/focusxyz11/opensilicon/issues/32) · [The world](https://github.com/focusxyz11/opensilicon/issues/33) · [The exploration system](https://github.com/focusxyz11/opensilicon/issues/34) |
+| ◌ Open question | [The world and the main thread](https://github.com/focusxyz11/opensilicon/issues/33) |
 | ◌ Next | The rungs between and above: gate, block, package, machine ([the plan](https://github.com/focusxyz11/opensilicon/issues/35)) |
 
 The earlier lab still runs at [cc.opensilicon.cc](https://cc.opensilicon.cc).

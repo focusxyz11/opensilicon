@@ -11,7 +11,7 @@ The rebuild of focusxyz11/open-silicon-lab ("the old repo"). README.md is the fr
 ## The two kinds of visualization
 
 - **Ways of exploring** are how you move, such as the dive (zoom). The dive can work inside any level.
-- **Levels of visualization** run from pure concept to the real look. What each level keeps exact and what it gives up is still open (`docs/LEVELS.md`): never settle it in code.
+- **Levels of visualization** run from pure concept to the real look. What each level keeps exact and what it gives up is the owner's standard since 14 December 2026: the contract in `docs/LEVELS.md`. Every bend is shown on screen; a level not yet drawn to the bar stays greyed at that place.
 - Never mix them, and never let one view serve two levels. The old lab failed by trying to show everything at once: the fab view was neither a good picture of a real fab nor of how making works.
 - **One level, one style:** every place at a level uses that level's one style and logic. A place never brings its own colours, light or type.
 
