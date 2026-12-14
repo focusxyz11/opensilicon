@@ -73,4 +73,4 @@ npm run hero     # the README picture, taken from the stage itself
 
 ## Making a place
 
-Copy the reference, `places/switch/`, and list the new folder in `places/index.js`. The contract is in `kit/place.js` and its test in `tests/stage.test.js`: a place builds its one object from the kit's shapes and materials by role, reads the dials and level weights every frame, and puts its words in the frame. It never names a colour, moves the camera or touches the page. Its sizes live in a file of their own, each with its source.
+Copy the reference, `places/switch/`, and list the new folder in `places/index.js`. The contract is in `kit/place.js` and its test in `tests/stage.test.js`: a place builds its one object from the kit's shapes and materials by role, reads the dials and level weights every frame, and puts its words in the frame. It declares its one control and its challenge; the stage draws the control and runs the challenge with its engine as judge, so a challenge can't be judged by a dial's position. It never names a colour, moves the camera or touches the page. Its sizes live in a file of their own, each with its source.

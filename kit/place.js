@@ -9,6 +9,10 @@
      engines:  ['swing', ...]         the engines it runs (engines/<id>.js); its numbers come only from these
      view:     { whole, detail, center, focus, tilt, turn, frames? }   how the stage frames it (kit/camera.js)
      slow:     how far the time dial slows its clock, at full turn (0.05: twenty times)
+     control:  { name, unit, digits, min, max, step, start }   its one control; the stage draws it
+     challenge: { label, undo, engine, input(control) → engine input, number(result) → the frame's number }
+               its "break it": the stage runs it with judge() (engines/contract.js) and shows the verdict and a
+               trade-off in place of the place's own words until it ends
      build(ctx) → { update(state), dispose?() }
    }
 
@@ -17,11 +21,12 @@
      mat(role, kind)   a material by role from the current level's style set (kit/materials.js); never a colour
      shapes            box, cylinder, sphere, group, outline (kit/shapes.js)
      labels            names over 3D points (kit/labels.js)
-     frame             the number, the control, break it, the caption (kit/frame.js); the stage sets the question
+     frame             the number and the caption (kit/frame.js); the stage sets the question, the control and break it
      run(id, input)    runs one of its engines with the contract checked (engines/contract.js)
      dials             set(name, target): a place may aim a dial (its challenge resetting the voltage, say)
 
    state, every frame (read only):
+     control           the control's value;  challenge   null, or { result } while it runs (result.passes...)
      dials             every dial's value, eased: zoom, apart, cut, time, across, level
      weights           how much of each level the picture holds now ({ real: 0.25, cutaway: 0.75, ... })
      time              the place's own clock in seconds: real seconds, slowed by the time dial as the place says
@@ -45,6 +50,16 @@ export function checkPlace(place, folder, engines = {}, levels = LEVEL_IDS) {
   else for (const id of place.engines) {
     if (!engines[id]) errs.push(`engine "${id}" is not in engines/`);
     else errs.push(...checkEngine(engines[id], id).map(e => `engine ${id}: ${e}`));
+  }
+  const c = place.control;
+  if (c && !(typeof c.name === 'string' && c.unit && c.min < c.max && c.step > 0 && c.start >= c.min && c.start <= c.max))
+    errs.push('control: a name, a unit, min < max, a step, and a start between them');
+  const ch = place.challenge;
+  if (ch) {
+    if (!c) errs.push('challenge: needs the control it is run on');
+    if (!place.engines?.includes(ch.engine)) errs.push(`challenge: its engine "${ch.engine}" must be one the place lists`);
+    if (!(typeof ch.label === 'string' && ch.label && typeof ch.undo === 'string' && ch.undo)) errs.push('challenge: a label, and the words to undo it');
+    if (typeof ch.input !== 'function' || typeof ch.number !== 'function') errs.push('challenge: input(control) and number(result)');
   }
   const v = place.view;
   if (!v || !(v.whole > 0) || !(v.detail > 0) || v.detail > v.whole) errs.push('view: whole and detail spans, detail no larger than whole');

@@ -11,7 +11,7 @@ import { LEVELS, LEVEL_IDS, weightsAt } from './levels.js';
 import { styleAt, shared, applyShared } from './styles.js';
 import { poseAt, scaleBar } from './camera.js';
 import { parseAddress, addressOf } from './address.js';
-import { runEngine } from '../engines/contract.js';
+import { runEngine, judge } from '../engines/contract.js';
 import { PLACES } from '../places/index.js';
 import { QUESTIONS } from './questions.js';
 
@@ -24,7 +24,7 @@ const orbit = { turn: 0, tilt: 0, target: { turn: 0, tilt: 0 } };
 createInput(host, dials, { levels: LEVELS, orbit });
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
-/* for the browser check (tests/browser.smoke.mjs): the dials, and whether the place has drawn */
+/* for the browser check (tests/browser.smoke.mjs): the dials, the world, whether the place has drawn, and its challenge */
 const lab = window.__lab = { dials, world, ready: false, place: null };
 
 let current = null;
@@ -38,6 +38,7 @@ async function load(id) {
   world.fit(Math.max(place.view.whole, ...Object.values(place.view.frames ?? {}).map(f => f.span ?? 0)));
   frame.place(place.name);
   frame.question(QUESTIONS[place.question]);
+  frame.challenge(null);
   const ctx = {
     THREE, group: world.place, shapes: world.shapes, labels: world.labels, frame, dials,
     mat: (role, kind) => world.materials.get(role, kind),
@@ -46,8 +47,29 @@ async function load(id) {
       return runEngine(engines[engine], input);
     }
   };
-  current = { id, place, instance: place.build(ctx), time: 0 };
+  current = { id, place, instance: place.build(ctx), time: 0, control: place.control?.start ?? null, challenge: null };
   lab.place = id;
+
+  /* the place's one control and its challenge belong to the stage: the place declares them, the stage runs them, so
+     every challenge in the lab is set up, judged and shown the same way */
+  const c = place.control;
+  frame.control(c ? {
+    name: c.name, min: c.min, max: c.max, step: c.step, value: c.start, format: v => `${v.toFixed(c.digits ?? 2)} ${c.unit}`,
+    onInput: v => { current.control = v; if (current.challenge) rejudge(); }
+  } : null);
+  const ch = place.challenge;
+  const button = () => frame.breakIt(ch ? { label: current.challenge ? ch.undo : ch.label, broken: !!current.challenge, onClick: toggle } : null);
+  function rejudge() {
+    const result = judge(engines[ch.engine], ch.input(current.control));
+    current.challenge = { result };
+    frame.challenge({ number: ch.number(result), verdict: result.verdict, tradeoff: result.tradeoffs[0] });
+  }
+  function toggle() {
+    if (current.challenge) { current.challenge = null; frame.challenge(null); } else rejudge();
+    button();
+  }
+  button();
+  lab.challenge = toggle;
 }
 
 let shownLevel = -1;
@@ -87,7 +109,7 @@ world.renderer.setAnimationLoop(now => {
   frame.scale(current.place.unit && sizeTrue > 0.01 ? { ...scaleBar(pose.distance, host.clientHeight, current.place.unit), opacity: sizeTrue } : null);
   const slow = current.place.slow ?? 0.05;
   current.time += dt * (1 + (slow - 1) * values.time);
-  current.instance.update({ dials: values, weights, time: current.time, dt });
+  current.instance.update({ dials: values, weights, time: current.time, dt, control: current.control, challenge: current.challenge });
   world.render();
   lab.ready = true;
 });

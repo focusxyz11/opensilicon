@@ -38,6 +38,15 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       console.log(`${errors.length ? 'not ok' : 'ok'} ${place} at ${level}, ${size}`);
       if (errors.length) failures.push(`${place} at ${level}, ${size}: ${errors.splice(0).join(' | ')}`);
     }
+    /* its challenge, on and off again */
+    if (await page.evaluate(() => typeof window.__lab.challenge === 'function')) {
+      await page.evaluate(() => window.__lab.challenge());
+      await page.waitForTimeout(600);
+      if (out) await page.screenshot({ path: join(out, `${place}-challenge-${size}.png`) });
+      await page.evaluate(() => window.__lab.challenge());
+      console.log(`${errors.length ? 'not ok' : 'ok'} ${place}, its challenge, ${size}`);
+      if (errors.length) failures.push(`${place}, its challenge, ${size}: ${errors.splice(0).join(' | ')}`);
+    }
   }
   await page.close();
 }

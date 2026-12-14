@@ -6,8 +6,11 @@
      source:  where it comes from (the old repo's path, a paper, a dataset)
      inputs:  { name: { unit, range: [min, max], default } }      every input in range, or it throws
      outputs: { name: { unit, kind: 'measured' | 'modeled' } }    measured kept apart from modeled
-     run(input) → { values: { name: number }, verdict?: string, tradeoffs?: [string] }
+     run(input) → { values: { name: number }, verdict?: string, tradeoffs?: [string], passes?: boolean }
    }
+
+   An engine that judges a challenge (a place's "break it") also says whether it passes, in words, with what it costs:
+   judge() holds it to that.
 
    A verdict comes from the engine, never from a dial's position (the owner, 30 November 2026). From before-zero's
    kernel/engines.js, without the old grid's places and levels: any place may run any engine. */
@@ -50,5 +53,15 @@ export function runEngine(e, input = {}) {
     if (!e.outputs[k]) throw new Error(`${e.id}: undeclared output ${k}`);
     if (!Number.isFinite(v)) throw new Error(`${e.id}: output ${k} is not a finite number`);
   }
+  return out;
+}
+
+/* a challenge's judge: pass or fail, the verdict in words, and at least one trade-off (the owner: "judged by an engine
+   with its trade-offs, never by a dial's position") */
+export function judge(e, input) {
+  const out = runEngine(e, input);
+  if (typeof out?.passes !== 'boolean') throw new Error(`${e.id}: a judge says whether it passes`);
+  if (typeof out.verdict !== 'string' || !out.verdict) throw new Error(`${e.id}: a judge gives its verdict in words`);
+  if (!Array.isArray(out.tradeoffs) || !out.tradeoffs.length) throw new Error(`${e.id}: a judge names what it costs`);
   return out;
 }
