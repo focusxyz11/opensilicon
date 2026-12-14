@@ -122,10 +122,12 @@ export function createWorld(host, labelHost) {
     THREE, renderer, scene, camera, place, materials, shapes, labels, soft,
     fit, follow, applyStyle, look,
     aspect: () => host.clientWidth / Math.max(1, host.clientHeight),
-    /* focus: the place whose names show; a smaller or larger place on the stage keeps its names hidden */
-    render(focus) {
+    /* focus: the place whose names show; a smaller or larger place on the stage keeps its names hidden. keepClear: the
+       frame's words, which no name covers */
+    render(focus, keepClear = []) {
       renderer.render(scene, camera);
-      labels.update(camera, host.clientWidth, host.clientHeight, focus);
+      const at = host.getBoundingClientRect();
+      labels.update(camera, host.clientWidth, host.clientHeight, focus, keepClear.map(([l, t, r, b]) => [l - at.left, t - at.top, r - at.left, b - at.top]));
     },
     /* clear the place's layer: its meshes and its labels */
     clearPlace() {

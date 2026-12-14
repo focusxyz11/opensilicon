@@ -39,7 +39,7 @@ createInput(host, dials, { levels: LEVELS, orbit, zoomBy });
 
 /* for the browser check (tests/browser.smoke.mjs): the dials, the world, whether it has drawn, the place in focus,
    its challenge, and the zoom as a visitor turns it */
-const lab = window.__lab = { dials, world, ready: false, place: null, zoomBy };
+const lab = window.__lab = { dials, world, ready: false, place: null, zoomBy, occupied: () => frame.occupied() };
 
 const modules = new Map();
 async function placeModule(id) {
@@ -221,6 +221,6 @@ world.renderer.setAnimationLoop(now => {
     const view = { span: pose.span / n.k, pxPerUnit: pxPerWorld * n.k };
     n.instance.update({ dials: values, weights, seconds: n.seconds, dt, pace: mine ? pace : 1, age: n.age, control: n.control, challenge: n.challenge, focus: mine, view });
   }
-  world.render(F.id);
+  world.render(F.id, frame.occupied());
   lab.ready = true;
 });
