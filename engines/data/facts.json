@@ -4403,6 +4403,40 @@
      "note": "read off the section by the article's author"
     }
    }
+  },
+  {
+   "id": "intel4-wiring",
+   "topic": "transistor",
+   "detail": "Intel 4 (2022), the most recent leading-edge process whose whole wiring stack is described in public: 18 metal layers (one more than Intel 7's 17), the top two thick. The finest layer, M0, is pegged to the 30 nm fin pitch (down from 40 nm in Intel 7); M1 and M3 are pegged to the 50 nm gate pitch; M2 and M4 both have a 45 nm pitch. M0 to M4 are enhanced copper (a copper core clad in cobalt over a tantalum barrier). The pitches above M4 and the wires' thickness are not given. Read by the chip's wiring (places/chip/size.js), which pegs M1 and M3 to its own 44 nm gate pitch by the same rule.",
+   "kind": "reported",
+   "label": "Intel 4's wiring stack",
+   "source": "WikiChip Fuse, A Look At Intel 4 Process Technology",
+   "status": "new",
+   "url": "https://fuse.wikichip.org/news/6720/a-look-at-intel-4-process-technology/3",
+   "value": "18 metal layers, the top two thick; M0 30 nm pitch (on the fins); M1 and M3 on the 50 nm gate pitch; M2 and M4 45 nm",
+   "verified": "2026-12-14",
+   "figures": {
+    "layers": {
+     "value": 18,
+     "unit": "layers"
+    },
+    "thick": {
+     "value": 2,
+     "unit": "layers"
+    },
+    "m0Pitch": {
+     "value": 30,
+     "unit": "nm"
+    },
+    "gatePitch": {
+     "value": 50,
+     "unit": "nm"
+    },
+    "m2Pitch": {
+     "value": 45,
+     "unit": "nm"
+    }
+   }
   }
  ],
  "changes": [

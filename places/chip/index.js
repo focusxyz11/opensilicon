@@ -7,11 +7,16 @@
    2026). At those levels it is only the ground the switch stands on.
 
    Real: the die, its top the switches' field: gate lines at the true 44 nm pitch crossing rows of active strips, drawn
-   one by one near the centre (beyond, they are finer than a pixel). Cutaway: the section through the centre, the same
-   plane as the switch's, so the cut carries on all the way down: the switches are a skin on the silicon. */
+   one by one near the centre (beyond, they are finer than a pixel), and over them the wiring, eighteen layers of
+   copper (./size.js, ./wiring.js), routed round the dive's path so the camera goes down through real gaps (#60).
+   The glass the wires are held in is clear at Real, as silica is. Cutaway: the section through the centre, the same
+   plane as the switch's, so the cut carries on all the way down: the switches are a skin on the silicon, the wiring
+   a stack in glass above them, every wire cut where the plane meets it. */
 
-import { SIZE } from './size.js';
+import { SIZE, LAYERS, WIRING_TOP } from './size.js';
+import { layWires, layVias, openings } from './wiring.js';
 import { SIZE as SWITCH_SIZE } from '../switch/size.js';
+import SWITCH from '../switch/index.js';
 import { figure, sourceOf, fact } from '../../engines/data/facts.js';
 
 const S = SIZE, H = S.die / 2, TOP = S.thick, CUT = 0;
@@ -20,6 +25,11 @@ const NM = 0.001;
 const SLOT_AT = [0, TOP - (SWITCH_SIZE.substrate + 0.2) * NM, 0];
 /* the switch's own footprint, which the field leaves free: its five gates and their sources and drains */
 const KEEP = { x: 0.125, z: 0.026 };
+/* the dive's path through the wiring, at Real: from what the switch's first view at Real looks at, up towards its
+   camera (places/switch/index.js, view.frames.real). The wiring is routed round it (./wiring.js) */
+const AT_REAL = SWITCH.view.frames.real;
+const DIVE = { target: SLOT_AT.map((c, i) => c + AT_REAL.center[i] * NM - (i === 1 ? TOP : 0)), tilt: AT_REAL.tilt, turn: AT_REAL.turn };
+const HOLES = openings(DIVE.target, DIVE);
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const smooth = v => { const t = clamp(v); return t * t * (3 - 2 * t); };
 
@@ -99,6 +109,44 @@ export default {
       lineMesh.instanceMatrix.needsUpdate = stripMesh.instanceMatrix.needsUpdate = true;
     }
 
+    /* the wiring: copper wires and vias, layer upon layer, laid round what the camera looks at, each layer once its
+       pitch is a few pixels wide (finer than that it is the plain top). At Cutaway the insulator they are held in
+       shows in section, a glass block over the stack, cut at the same plane */
+    const WMAX = { wires: 36000, vias: 9000 };
+    const wireMesh = new THREE.InstancedMesh(unit, mat('copper', 'metal'), WMAX.wires);
+    const viaMesh = new THREE.InstancedMesh(unit, mat('copper', 'metal'), WMAX.vias);
+    const wiring = new THREE.Group();
+    wiring.position.y = TOP;
+    root.add(wiring);
+    for (const mesh of [wireMesh, viaMesh]) { mesh.castShadow = mesh.receiveShadow = true; mesh.count = 0; mesh.frustumCulled = false; wiring.add(mesh); }
+    const glass = shapes.box(root, [S.die, WIRING_TOP, S.die], [0, TOP, 0], mat('oxide', 'glass'));
+    let wired = '';
+    function wire(rises, R, front) {
+      const key = rises.map(r => r.toFixed(2)).join() + `|${R.toFixed(4)}|${front.toFixed(4)}`;
+      if (key === wired) return;
+      wired = key;
+      let i = 0, j = 0;
+      LAYERS.forEach((L, k) => {
+        const rise = rises[k];
+        if (rise < 0.01) return;
+        const r = Math.min(R, 100 * L.pitch);
+        const fade = d => { const t = clamp((1 - d / r) / 0.3); return t * t * (3 - 2 * t); };
+        layWires(k, { R: r, front, hole: HOLES[k] }, (x0, x1, y0, y1, z0, z1, d) => {
+          const h = (y1 - y0) * rise * fade(d);
+          if (h < 1e-6 || i >= WMAX.wires) return;
+          wireMesh.setMatrixAt(i++, m4.compose(p.set((x0 + x1) / 2, y0 + h / 2, (z0 + z1) / 2), q, s.set(x1 - x0, h, z1 - z0)));
+        });
+        if (k === 0 || rises[k - 1] < 0.99 || rise < 0.99) return;
+        layVias(k, { R: r, front, holes: HOLES }, (x0, x1, y0, y1, z0, z1, d) => {
+          if (fade(d) < 0.99 || j >= WMAX.vias) return;
+          viaMesh.setMatrixAt(j++, m4.compose(p.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), q, s.set(x1 - x0, y1 - y0, z1 - z0)));
+        });
+      });
+      wireMesh.count = i;
+      viaMesh.count = j;
+      wireMesh.instanceMatrix.needsUpdate = viaMesh.instanceMatrix.needsUpdate = true;
+    }
+
     const names = [
       labels.add(root, [H, TOP, -H], 'a die, a centimetre square', { rank: 2 }),   // a far corner: open space at Real, and on the half the cut keeps
       labels.add(root, [0, TOP, 0], 'one switch, among billions', { rank: 3 })
@@ -110,10 +158,10 @@ export default {
     function speak(level) {
       if (level === 0) {
         frame.number({ value: heat.value, digits: 0, unit: 'W a square centimetre, the most a cold plate takes off', label: 'A cold plate', kind: heat.kind, source: sourceOf(fact('heat-cooler-plate')) });
-        frame.caption('A chip at true size: a square centimetre of silicon, its top a field of billions of switches.');
+        frame.caption(`A chip at true size: a square centimetre of silicon, billions of switches under ${LAYERS.length} layers of copper wiring.`);
       } else {
         frame.number({ value: stack.value, digits: 0, unit: 'nm: the skin every switch lives in', label: 'IBM 2 nm, 2021', kind: stack.kind, source: sourceOf(fact('ibm-2nm-nanosheet')) });
-        frame.caption('Cut open: the switches are a skin on the silicon, the top 75 nm of a die drawn 100 µm thick.');
+        frame.caption(`Cut open: the switches are a skin 75 nm thick, under ${Math.round(WIRING_TOP)} µm of wiring in glass, on a die drawn 100 µm thick.`);
       }
     }
 
@@ -135,6 +183,14 @@ export default {
         const px = S.gatePitch * view.pxPerUnit, rise = smooth((px - 1.5) / 2.5) * smooth(stay);
         if (rise > 0.001) lay(clamp(view.span * 1.2, 0.4, RMAX), rise, front);
         field.visible = rise > 0.001;
+        const rises = LAYERS.map(L => smooth((L.pitch * view.pxPerUnit - 3) / 5) * smooth(stay));
+        wiring.visible = rises.some(r => r > 0.01);
+        if (wiring.visible) wire(rises, Math.max(view.span * 1.2, 0.4), front);
+        glass.visible = open > 0.01 && stay > 0.01;
+        const g = Math.max(1e-6, open * stay);
+        glass.scale.set(1, g, die.scale.z);
+        glass.position.y = TOP + (WIRING_TOP * g) / 2;
+        glass.position.z = die.position.z - 1e-4 * view.span;
         for (const l of names) l.opacity = clamp(1 - weights.larger - weights.idea);
       }
     };
