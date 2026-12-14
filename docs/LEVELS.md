@@ -1,11 +1,16 @@
 # Levels of visualization
 
-What each level keeps exact and what it gives up. Each section is marked **Standard** (the owner's words), **Proposal** (not decided) or **Open**. The discussion: [Levels of visualization: what each level keeps and gives up](https://claude.ai/artifact/5EVUTdaK41Ai4FQo5iC6ot). The owner (13 December 2026): "We are not on the same page yet", so nothing below the Standard is decided.
+What each level keeps exact and what it gives up. Each section is marked **Standard** (the owner's words), **Proposal** (not decided) or **Open**. The discussion: [Levels of visualization: what each level keeps and gives up](https://claude.ai/artifact/5EVUTdaK41Ai4FQo5iC6ot). The owner decided the levels on 14 December 2026: the contract and the precision map below are Standard.
 
 ## Standard
 
 | Date | The owner's words |
 | --- | --- |
+| 14 Dec | The precision contract is adopted as it is: each level is exact about one kind of truth (Real: how it looks; Cutaway: what it is made of and how it is arranged; Larger than life: what happens; Idea: why it must be so). Everything else is bent on purpose or given up. |
+| 14 Dec | Every bend is shown on screen, always. |
+| 14 Dec | Every place gets all four levels in the end, never a weak one: a level not yet drawn to the bar stays greyed at that place. |
+| 14 Dec | Many over years (a billion copies, ten years of wear) is not a level: it lives in the time and count settings, and in the challenge, at every level. |
+| 14 Dec | The four names stay: Real, Cutaway, Larger than life, Idea. |
 | 13 Dec | The past problem was different styles and different logic everywhere. Consistency means the same style at the same level. |
 | 13 Dec | What matters is how precise each level is and what has to be compromised at each one. Otherwise we fall again into trying to show everything, and fail. |
 | 13 Dec | A system with a continuous exploration experience and a consistent style; learn from Anatomy and Machine Skill, without copying everything. |
@@ -16,11 +21,11 @@ What each level keeps exact and what it gives up. Each section is marked **Stand
 | 9 Dec | Every design sits at levels from pure concept to how the real thing looks. The fab view was neither a good picture of a real fab nor of how making works. |
 | 3 Dec | A level is a consistency of goal, design and style. One picture cannot serve understanding and precise simulation at once. |
 
-## The core problem · Proposal
+## The core problem · Standard (14 December 2026)
 
 A real switch is a few nanometres across, flips in picoseconds and has a billion neighbours. Drawn true to size, speed and count, nothing about how it works can be seen; drawn so it can be understood, it is no longer true. So each level has to choose, and states four things: what it is **exact** about, what it **bends** on purpose (shown on screen, saying by how much), what it **gives up** entirely, and what it must **never** do.
 
-## The precision map · Proposal
+## The precision map · Standard (14 December 2026)
 
 ● exact · ◐ bent on purpose, shown on screen · ○ given up
 
@@ -34,7 +39,7 @@ A real switch is a few nanometres across, flips in picoseconds and has a billion
 | What happens inside: electrons, heat, signals | ○ | ○ | ● | ◐ |
 | The law: why it must be so | ○ | ○ | ◐ | ● |
 
-## Each level's contract · Proposal
+## Each level's contract · Standard (14 December 2026)
 
 | | Real | Cutaway | Larger than life | Idea |
 | --- | --- | --- | --- | --- |
@@ -48,7 +53,7 @@ A real switch is a few nanometres across, flips in picoseconds and has a billion
 
 The distance between Idea and Real is the benchmark question: a design exact for an ideal world meets everything Real keeps and Idea gave up.
 
-## The switch, tried at every level · Proposal (13 December 2026)
+## The switch at every level, the reference · Standard (approved 14 December 2026)
 
 The map above, built once so it can be judged on screen rather than on paper: `places/switch/`, open at `#/switch/real` and so on. One object; the level eases from one column to the next.
 
@@ -59,21 +64,15 @@ The map above, built once so it can be judged on screen rather than on paper: `p
 | Bent, and said so | Nothing; real time | Nothing; real time | Electrons drawn as balls, one for many; time from one flip (1 s here: 0.1 ps) to years, on the time bar | Heights in kT; time to years, the hill rising with wear |
 | Break it | A billion copies for ten years at the chosen supply, judged by `engines/copies.js` (SkyWater 130 nm spreads, said on screen) | | | |
 
-## One level, one style · Standard, with a Proposal
+## One level, one style · Standard
 
 **Standard (13 December 2026).** Each level has one style and one logic, and every place at that level uses them. A place never chooses its own look: the switch, the gate, the chip and the fab look alike at the same level.
 
-**Proposal.** The kit holds one style set per level (materials and colours, light, line, what moves, which words sit on the picture). Shared by every level: the stage and camera, the frame, the type, the ways of exploring, and the colour of each thing that flows (an electron looks the same wherever it appears). A test fails any place that uses another level's style or a colour outside its set.
+**Standard (14 December 2026, with the system).** The kit holds one style set per level (materials and colours, light, line, what moves, which words sit on the picture). Shared by every level: the stage and camera, the frame, the type, the ways of exploring, and the colour of each thing that flows (an electron looks the same wherever it appears). A test fails any place that uses another level's style or a colour outside its set.
 
 ## Open
 
-Discussed on [#32](https://github.com/focusxyz11/opensilicon/issues/32). Nothing that depends on these is built until the owner answers.
-
-- Is a level defined by what it is exact about, with everything else bent or given up on purpose?
-- Are these the right four kinds of truth: how it looks, what it is made of, how it works, why it must be so?
-- Should every bend be shown on screen, or only when it could mislead?
-- Must every place have all four levels, or only the ones its question needs? (The chip tries the second for now: it declares Real and Cutaway, the only ones drawn to the bar, and the strip greys the others there.)
-- Where do the old "many over years" views go: a level of their own, or the time and count settings at every level?
+None. The five questions of [#32](https://github.com/focusxyz11/opensilicon/issues/32) were answered on 14 December 2026; the answers are in the Standard above.
 
 ## Earlier tries · History
 
