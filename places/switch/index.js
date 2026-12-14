@@ -8,7 +8,8 @@
      cut     the section sweeps in from the front, through the row      time    one flip slowed to seconds, or years of wear
      level   Real keeps the surface and the neighbours; Cutaway opens the section in plain colours; Larger than life
              lets the electrons show, bigger, fewer and slower than they are, and says so; Idea keeps only the law:
-             the hill the gate lowers. What each level keeps is a proposal (docs/LEVELS.md, #32): this is its prototype.
+             the hill the gate lowers. What each level keeps is the owner's standard since 14 December 2026 (docs/LEVELS.md,
+             #32), and this is its reference, approved the same day.
 
    The frame: its question, fight physics or use it (kit/questions.js), stays; the number is what the level keeps exact (a measured size at Real and Cutaway, the
    rough model at Larger than life, the law at Idea); one control, the supply; break it: a billion copies for ten
@@ -91,9 +92,8 @@ export default {
     }
   },
   /* time: from one flip slowed into seconds (0.1 ps a second) to ten years in about ten seconds; bent only where the
-     level lets it be (the prototype's reading of docs/LEVELS.md): real time at Real and Cutaway */
+     kit's levels contract bends it (kit/levels.js): real time at Real and Cutaway */
   time: { slowest: 1e-13, fastest: 3e7, horizon: 10 * YEAR, start: 0 },
-  truth: { sizeTrue: ['real', 'cutaway'], timeBent: ['larger', 'idea'] },
   source: SOURCE,
 
   /* the one control, and the challenge the stage runs on it (kit/place.js) */

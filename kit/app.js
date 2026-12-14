@@ -10,7 +10,7 @@ import { createWorld, THREE } from './world.js';
 import { createFrame } from './frame.js';
 import { createDials } from './dials.js';
 import { createInput } from './input.js';
-import { LEVELS, LEVEL_IDS, weightsAt } from './levels.js';
+import { LEVELS, LEVEL_IDS, weightsAt, shareOf } from './levels.js';
 import { styleAt, shared, applyShared } from './styles.js';
 import { poseAt, frameAt, mapFrame, mapPose, scaleBar } from './camera.js';
 import { parseAddress, addressOf } from './address.js';
@@ -200,10 +200,9 @@ world.renderer.setAnimationLoop(now => {
   world.look(pose);
   world.follow(pose.target, pose.span);
 
-  /* where size is kept true the scale bar shows; where time may be bent the time dial works, elsewhere real time.
-     Which levels those are, the place says (its truth: a proposal, docs/LEVELS.md) */
-  const truth = F.place.truth ?? {}, share = ids => (ids ?? []).reduce((s, id) => s + (weights[id] ?? 0), 0);
-  const sizeTrue = share(truth.sizeTrue), bent = share(truth.timeBent);
+  /* where size is kept exact the scale bar shows; where time is bent the time dial works, elsewhere real time.
+     Which levels those are, the kit's levels contract says, the same for every place (kit/levels.js, docs/LEVELS.md) */
+  const sizeTrue = shareOf(weights, 'size', 'exact'), bent = shareOf(weights, 'time', 'bent');
   frame.scale(F.place.unit && sizeTrue > 0.01 ? { ...scaleBar(local.distance, host.clientHeight, F.place.unit), opacity: sizeTrue } : null);
   const T = F.place.time;
   const pace = T ? paceAt(T, values.time, bent) : 1;

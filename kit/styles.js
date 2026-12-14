@@ -4,8 +4,9 @@
    one in the lab that holds colours (tests/structure.test.js).
 
    The fields are the framework. The values are a first draft from the references in docs/LEVELS.md (Machine
-   Skill's studio for Real, Anatomy's paper and ink for Idea) and wait for #32: settled 13 December 2026, can be
-   changed. Every set has the same fields, so the level dial can blend one into the next. */
+   Skill's studio for Real, Anatomy's paper and ink for Idea). What each level keeps and gives up was decided on
+   14 December 2026 (docs/LEVELS.md, Standard, #32); the values themselves are a detail: settled 13 December 2026,
+   can be changed. Every set has the same fields, so the level dial can blend one into the next. */
 
 import { LEVEL_IDS } from './levels.js';
 
