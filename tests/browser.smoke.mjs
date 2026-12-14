@@ -49,7 +49,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       await page.evaluate(l => window.__lab.dials.jump('level', l), LEVEL_IDS.indexOf(level));
       await page.waitForFunction(() => window.__lab.dials.settled(), null, { timeout: WAIT });
       await page.waitForTimeout(400);
-      if (out) await page.screenshot({ path: join(out, `${place}-${level}-${size}.png`) });
+      if (out) await page.screenshot({ path: join(out, `${place}-${level}-${size}.png`), timeout: WAIT });
       const covered = await page.evaluate(COVERED);
       if (covered.length) errors.push(`a label covers the frame's words: ${covered.join(', ')}`);
       console.log(`${errors.length ? 'not ok' : 'ok'} ${place} at ${level}, ${size}`);
@@ -59,7 +59,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     if (await page.evaluate(() => typeof window.__lab.challenge === 'function')) {
       await page.evaluate(() => window.__lab.challenge());
       await page.waitForTimeout(600);
-      if (out) await page.screenshot({ path: join(out, `${place}-challenge-${size}.png`) });
+      if (out) await page.screenshot({ path: join(out, `${place}-challenge-${size}.png`), timeout: WAIT });
       await page.evaluate(() => window.__lab.challenge());
       console.log(`${errors.length ? 'not ok' : 'ok'} ${place}, its challenge, ${size}`);
       if (errors.length) failures.push(`${place}, its challenge, ${size}: ${errors.splice(0).join(' | ')}`);
@@ -79,7 +79,7 @@ for (const [size, viewport] of Object.entries(SIZES)) {
       if (way > 0 && path.length >= 2 && await page.evaluate(() => window.__lab.dials.value('zoom') > 0.5)) break;
       if (way < 0 && at === PLACES[0] && await page.evaluate(() => window.__lab.dials.value('zoom') < 0.01)) break;
     }
-    if (out) await page.screenshot({ path: join(out, `dive-${way > 0 ? 'in' : 'out'}-${size}.png`) });
+    if (out) await page.screenshot({ path: join(out, `dive-${way > 0 ? 'in' : 'out'}-${size}.png`), timeout: WAIT });
   }
   console.log(`${errors.length ? 'not ok' : 'ok'} the dive, ${path.join(' → ')}, ${size}`);
   if (errors.length || path.length < 3) failures.push(`the dive, ${size}: ${path.join(' → ')} ${errors.splice(0).join(' | ')}`);
