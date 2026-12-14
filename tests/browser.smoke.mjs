@@ -10,6 +10,7 @@ import { serve } from './serve.mjs';
 import { PLACES } from '../places/index.js';
 import { LEVEL_IDS } from '../kit/levels.js';
 
+const WAIT = 120000;   // generous: CI has no graphics chip
 const out = process.argv.includes('--out') ? resolve(process.argv[process.argv.indexOf('--out') + 1]) : null;
 
 const server = await serve();
@@ -31,9 +32,10 @@ for (const [size, viewport] of Object.entries(SIZES)) {
     const levels = (await import(`../places/${place}/index.js`)).default.levels ?? LEVEL_IDS;
     for (const level of levels) {
       await page.goto(`${base}#/${place}/${level}`);
-      await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 30000 });
-      await page.evaluate(l => window.__lab.dials.set('level', l), LEVEL_IDS.indexOf(level));
-      await page.waitForFunction(() => window.__lab.dials.settled(), null, { timeout: 30000 });
+      await page.waitForFunction(() => window.__lab?.ready, null, { timeout: WAIT });
+      /* straight to the level: this checks for errors, not easing, and a software renderer (CI) draws a frame or two a second */
+      await page.evaluate(l => window.__lab.dials.jump('level', l), LEVEL_IDS.indexOf(level));
+      await page.waitForFunction(() => window.__lab.dials.settled(), null, { timeout: WAIT });
       await page.waitForTimeout(400);
       if (out) await page.screenshot({ path: join(out, `${place}-${level}-${size}.png`) });
       console.log(`${errors.length ? 'not ok' : 'ok'} ${place} at ${level}, ${size}`);
@@ -51,14 +53,16 @@ for (const [size, viewport] of Object.entries(SIZES)) {
   }
   /* one dive: from the first place's widest view into the place in its slot and on down, then back out */
   await page.goto(`${base}#/${PLACES[0]}/real`);
-  await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 30000 });
+  await page.waitForFunction(() => window.__lab?.ready, null, { timeout: WAIT });
   const path = [];
   for (const way of [1, -1]) {
-    for (let i = 0; i < 160; i++) {
+    const until = Date.now() + WAIT;
+    while (Date.now() < until) {
       await page.evaluate(d => window.__lab.zoomBy(d), way * 0.12);
-      await page.waitForTimeout(60);
+      await page.waitForTimeout(150);
       const at = await page.evaluate(() => window.__lab.place);
       if (path.at(-1) !== at) path.push(at);
+      if (way > 0 && path.length >= 2 && await page.evaluate(() => window.__lab.dials.value('zoom') > 0.5)) break;
       if (way < 0 && at === PLACES[0] && await page.evaluate(() => window.__lab.dials.value('zoom') < 0.01)) break;
     }
     if (out) await page.screenshot({ path: join(out, `dive-${way > 0 ? 'in' : 'out'}-${size}.png`) });
