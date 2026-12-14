@@ -126,3 +126,24 @@ test('every challenge is judged by its engine, with a verdict and a trade-off, a
     assert.equal(seen.size, 2, `${id}: somewhere along its control the challenge can be passed, and somewhere failed`);
   }
 });
+
+test('time: the dial runs on a log scale, real time where it is kept, the age holds and rewinds', async () => {
+  const { paceAt, ageStep, duration, years } = await import('../kit/time.js');
+  const T = { slowest: 1e-13, fastest: 3e7, horizon: years(10) };
+  assert.ok(Math.abs(paceAt(T, 0) - 1e-13) < 1e-25);
+  assert.ok(Math.abs(paceAt(T, 1) / 3e7 - 1) < 1e-9);
+  assert.equal(paceAt(T, 0.7, 0), 1, 'where time is kept, it runs in real time');
+  let last = paceAt(T, 1, 1);
+  for (let k = 1; k <= 100; k++) {
+    const now = paceAt(T, 1, 1 - k / 100);
+    assert.ok(Math.abs(Math.log10(now) - Math.log10(last)) < 0.2, 'easing between levels never jumps the pace');
+    last = now;
+  }
+  assert.equal(ageStep(0, 3e7, 100, T, false), T.horizon, 'the age holds at the horizon');
+  assert.ok(ageStep(years(5), 1e-13, 0.1, T, true) < years(5), 'it rewinds');
+  assert.equal(duration(0.44e-12), '0.44 ps');
+  assert.equal(duration(years(0.5)), '0.5 years');
+  assert.equal(duration(years(3.2)), '3.2 years');
+  assert.equal(duration(86400), '1 day');
+  assert.equal(duration(1), '1 s');
+});

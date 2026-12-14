@@ -2,7 +2,8 @@
      wheel or pinch        zoom
      drag                  turn the picture (the camera's own easing; it springs back a little at the ends)
      ← →, 1 to 4           the level of visualization
-     A  pull apart,  C  cut open,  T  slow time,  X  look across (each toggles its dial)
+     A  pull apart,  C  cut open,  T  one flip or years,  X  look across (each toggles its dial)
+     [ ]                   time a step slower or faster
      + −                   zoom
    Settled 13 December 2026, can be changed. The level strip and the frame's control work by pointer too. */
 
@@ -51,6 +52,8 @@ export function createInput(target, dials, { levels, orbit }) {
     else if (k === 'c') toggle('cut');
     else if (k === 't') toggle('time');
     else if (k === 'x') toggle('across');
+    else if (k === '[') dials.nudge('time', -0.05);
+    else if (k === ']') dials.nudge('time', 0.05);
     else if (k === '+' || k === '=') dials.nudge('zoom', 0.15);
     else if (k === '-') dials.nudge('zoom', -0.15);
     else return;

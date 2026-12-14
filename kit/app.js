@@ -11,6 +11,7 @@ import { LEVELS, LEVEL_IDS, weightsAt } from './levels.js';
 import { styleAt, shared, applyShared } from './styles.js';
 import { poseAt, scaleBar } from './camera.js';
 import { parseAddress, addressOf } from './address.js';
+import { paceAt, ageStep, duration } from './time.js';
 import { runEngine, judge } from '../engines/contract.js';
 import { PLACES } from '../places/index.js';
 import { QUESTIONS } from './questions.js';
@@ -47,7 +48,8 @@ async function load(id) {
       return runEngine(engines[engine], input);
     }
   };
-  current = { id, place, instance: place.build(ctx), time: 0, control: place.control?.start ?? null, challenge: null };
+  current = { id, place, instance: place.build(ctx), seconds: 0, age: 0, control: place.control?.start ?? null, challenge: null };
+  dials.set('time', place.time?.start ?? 0);
   lab.place = id;
 
   /* the place's one control and its challenge belong to the stage: the place declares them, the stage runs them, so
@@ -104,12 +106,22 @@ world.renderer.setAnimationLoop(now => {
   const values = dials.values(), weights = weightsAt(level);
   const pose = poseAt(current.place.view, { ...values, weights }, world.aspect(), orbit);
   world.look(pose);
-  /* the scale bar only where the level keeps size true (docs/LEVELS.md, the precision map) */
-  const sizeTrue = weights.real + weights.cutaway;
+  /* where size is kept true the scale bar shows; where time may be bent the time dial works, elsewhere real time.
+     Which levels those are, the place says (its truth: a proposal, docs/LEVELS.md) */
+  const truth = current.place.truth ?? {}, share = ids => (ids ?? []).reduce((s, id) => s + (weights[id] ?? 0), 0);
+  const sizeTrue = share(truth.sizeTrue), bent = share(truth.timeBent);
   frame.scale(current.place.unit && sizeTrue > 0.01 ? { ...scaleBar(pose.distance, host.clientHeight, current.place.unit), opacity: sizeTrue } : null);
-  const slow = current.place.slow ?? 0.05;
-  current.time += dt * (1 + (slow - 1) * values.time);
-  current.instance.update({ dials: values, weights, time: current.time, dt, control: current.control, challenge: current.challenge });
+  const T = current.place.time;
+  const pace = T ? paceAt(T, values.time, bent) : 1;
+  if (T) {
+    current.age = ageStep(current.age, bent > 0.01 ? pace : 0, dt, T, dials.target('time') < 0.001 && current.age > 0);
+    frame.time(bent > 0.01 ? {
+      dial: values.time, opacity: bent, onInput: v => dials.set('time', v),
+      text: `1 s here: ${duration(pace)}${current.age >= 1 ? ` · ${duration(current.age)} old` : ''}`
+    } : null);
+  }
+  current.seconds += dt;
+  current.instance.update({ dials: values, weights, seconds: current.seconds, dt, pace, age: current.age, control: current.control, challenge: current.challenge });
   world.render();
   lab.ready = true;
 });
