@@ -3,6 +3,7 @@
 <p align="center"><b>An open lab for the next generation of computer architecture.</b><br>One continuous world, from the atom to the machine. Every challenge judged by a model, every number computed.</p>
 
 <p align="center">
+  <a href="https://focusxyz11.github.io/opensilicon/"><b>Open the lab</b></a> ·
   <a href="#what-it-is">What it is</a> ·
   <a href="#where-it-stands">Where it stands</a> ·
   <a href="#run-it">Run it</a> ·
@@ -34,14 +35,15 @@ Rebuilding from first principles since 10 December 2026, in the open.
 | ✓ The foundation | The direction, the inventory of the old lab, the structure tests ([#36](https://github.com/focusxyz11/opensilicon/pull/36)) |
 | ✓ The framework's core | Levels, one style set per level, values that ease, the engine contract |
 | ✓ The stage and the switch | One world, the frame, the camera; the switch at true size at all four levels, the reference place |
-| ✓ Decided | [The levels](https://github.com/focusxyz11/opensilicon/issues/32) · [the exploration system](https://github.com/focusxyz11/opensilicon/issues/34) · [places inside places](https://github.com/focusxyz11/opensilicon/issues/43) (14 December) |
+| ✓ Decided | [The levels](https://github.com/focusxyz11/opensilicon/issues/32) · [the exploration system](https://github.com/focusxyz11/opensilicon/issues/34) · [places inside places](https://github.com/focusxyz11/opensilicon/issues/43) · [one machine, taken apart then invented](https://github.com/focusxyz11/opensilicon/issues/33) (14 December) |
 | ✓ The framework | Sourced facts, challenges judged by an engine, time from one flip to years, and one zoom from the chip into the switch |
-| ◌ Open question | [The world and the main thread](https://github.com/focusxyz11/opensilicon/issues/33) |
-| ◌ Next | The rungs between and above: gate, block, package, machine ([the plan](https://github.com/focusxyz11/opensilicon/issues/35)) |
+| ◌ Building | The chip at all four levels and its wiring; the rungs between and above: gate, block, package, then the machine ([the plan](https://github.com/focusxyz11/opensilicon/issues/35)) |
 
 The earlier lab still runs at [cc.opensilicon.cc](https://cc.opensilicon.cc).
 
 ## Run it
+
+The lab runs in the browser at [focusxyz11.github.io/opensilicon](https://focusxyz11.github.io/opensilicon/), always the latest `main`. To run it yourself:
 
 ```sh
 npm start        # the lab at http://localhost:8000, nothing to install or build
