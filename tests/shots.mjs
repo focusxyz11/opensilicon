@@ -1,0 +1,60 @@
+/* The look check: opens the lab in headless Chrome at every level of visualization, fails on any error in the page,
+   and saves a screenshot of each for the pull request. Needs Playwright with Chromium:
+     node tests/shots.mjs [out dir] [--phone]                    (npm run shots) */
+
+import { mkdir } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { createRequire } from 'node:module';
+import { serve } from './serve.mjs';
+import { LEVEL_IDS } from '../kit/levels.js';
+
+const out = resolve(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'shots');
+const phone = process.argv.includes('--phone');
+const WAIT = 120000;
+const server = await serve();
+const load = async () => { try { return await import('playwright'); } catch { return createRequire('/opt/npm-tools/')('playwright'); } };
+const { chromium } = await load();
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+await mkdir(out, { recursive: true });
+const page = await browser.newPage({ viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, deviceScaleFactor: phone ? 2 : 1 });
+const errors = [];
+page.on('console', m => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)/.test(m.text())) errors.push(m.text()); });
+page.on('pageerror', e => errors.push(e.message));
+page.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)/.test(r.url())) errors.push(`failed to load ${r.url()}`); });
+
+await page.goto(server.url);
+await page.waitForFunction(() => window.__lab?.ready, null, { timeout: WAIT });
+const settle = async frames => {
+  const from = await page.evaluate(() => window.__lab.frames);
+  await page.waitForFunction(n => window.__lab.frames >= n, from + frames, { timeout: WAIT });
+};
+const shot = name => page.screenshot({ path: join(out, `${name}${phone ? '-phone' : ''}.png`), timeout: WAIT });
+
+/* each level, then the stops between them, then the control at its lowest */
+const stops = [...LEVEL_IDS.map((id, i) => [id, i]), ['between-real-cutaway', 0.5], ['between-cutaway-larger', 1.5], ['between-larger-idea-1', 2.25], ['between-larger-idea-2', 2.5], ['between-larger-idea-3', 2.75]];
+const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
+for (const [name, level] of stops) {
+  if (only && !only.includes(name)) continue;
+  await page.evaluate(l => { window.__lab.dials.jump('level', l); window.__lab.dials.jump('supply', 1.8); }, level);
+  if (level > 1.3) { await page.evaluate(() => window.__lab.clockAt(0.5, true)); await settle(45); } else await settle(4);
+  await shot(name);
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
+/* the gate off: the hill stands, almost nothing crosses */
+if (!only || only.includes('idea-gate-off')) {
+  await page.evaluate(() => { window.__lab.dials.jump('level', 3); window.__lab.clockAt(1.5, true); });
+  await settle(30);
+  await shot('idea-gate-off');
+}
+for (const [name, level] of [['larger-low-voltage', 2], ['idea-low-voltage', 3]]) {
+  if (only && !only.includes(name)) continue;
+  await page.evaluate(l => { window.__lab.dials.jump('level', l); window.__lab.dials.jump('supply', 1.05); }, level);
+  await page.evaluate(() => { const s = document.querySelector('input[type=range]'); s.value = 1.05; s.dispatchEvent(new Event('input')); });
+  await page.evaluate(() => window.__lab.clockAt(0.5, true)); await settle(45);
+  await shot(name);
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
+
+await browser.close();
+server.close();
+if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
