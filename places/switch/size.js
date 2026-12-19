@@ -20,7 +20,7 @@ export const SIZE = {
   wrap: 5,                          // drawn: how far the gate reaches past the sides of the sheets
   rise: 50,                         // drawn: the top of the source and drain, a little above the top sheet
   rowPitch: 80,                     // drawn: from one stack of sheets to the next along a gate
-  contact: 40,                      // drawn: how far a contact stands above the source and drain
+  contact: 22,                      // drawn: how far a contact stands above the source and drain, to a little over the gate
   wire: 16                          // drawn: the height of the first copper wire
 };
 

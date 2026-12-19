@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SIZE, BENT, FACT } from '../places/switch/size.js';
 import { fact } from '../engines/data/facts.js';
-import { layout, sizesAt, cutBox, DEPTH } from '../places/switch/layout.js';
+import { layout, sizesAt, cutBox, DEPTH, FIELD, GATES, FAR_GATES } from '../places/switch/layout.js';
 import { createElectrons, hillAt, pushAt, HILL_OFF, HILL_ON, CROSS } from '../places/switch/electrons.js';
 import { MATERIALS } from '../kit/styles.js';
 
@@ -33,10 +33,13 @@ const overlap = (a, b) => a[0] < b[1] - 1e-9 && b[0] < a[1] - 1e-9 && a[2] < b[3
 
 test('no two boxes overlap, at true size and bent, so a flat cut shows a clean section', () => {
   for (const bend of [0, 0.5, 1]) {
-    const all = Object.entries(layout(bend).parts).flatMap(([m, list]) => list.map(b => ({ m, b })));
+    const L = layout(bend);
+    const all = [L.parts, L.far].flatMap(set => Object.entries(set).flatMap(([m, list]) => list.map(b => ({ m, b }))));
     for (const { b } of all) assert.ok(b[0] < b[1] && b[2] < b[3] && b[4] < b[5], 'every box has a size');
     /* the middle switch and its neighbours either side: every pair */
     const near = all.filter(({ b }) => b[0] < 60 && b[1] > -60 && b[4] < 30 && b[5] > -30);
+    /* and where the switches drawn in full meet the field beyond */
+    near.push(...all.filter(e => !near.includes(e) && e.b[0] < 290 && e.b[1] > 190 && e.b[4] < 190 && e.b[5] > 60));
     for (let i = 0; i < near.length; i++) for (let j = i + 1; j < near.length; j++) {
       assert.equal(overlap(near[i].b, near[j].b), false, `${near[i].m} [${near[i].b}] overlaps ${near[j].m} [${near[j].b}] at bend ${bend}`);
     }
@@ -44,10 +47,18 @@ test('no two boxes overlap, at true size and bent, so a flat cut shows a clean s
 });
 
 test('no part appears or vanishes between true size and Larger than life', () => {
-  const count = bend => Object.values(layout(bend).parts).map(l => l.length).join();
+  const count = bend => [layout(bend).parts, layout(bend).far].map(set => Object.values(set).map(l => l.length).join()).join();
   assert.equal(count(0), count(0.37)); assert.equal(count(0), count(1));
   assert.deepEqual(sizesAt(0).sheetY, [10, 25, 40]);
   assert.ok(sizesAt(1).oxide > sizesAt(0).oxide);
+});
+
+test('the neighbours go on past the picture: the field reaches far beyond the switches drawn in full', () => {
+  const { parts, far } = layout(0);
+  assert.ok(FAR_GATES > GATES.at(-1) * 4 && FIELD > 1000);
+  assert.ok(far.doped.length > parts.doped.length * 20, 'far more switches in the field than in the middle');
+  assert.equal(far.sheet.length + far.oxide.length, 0, 'the field is drawn from outside only');
+  assert.equal(DEPTH, FIELD);
 });
 
 test('a cut removes what is in front of it and trims what it passes through', () => {

@@ -32,17 +32,22 @@ const shot = name => page.screenshot({ path: join(out, `${name}${phone ? '-phone
 
 /* each level, then the stops between them, then the control at its lowest */
 const stops = [...LEVEL_IDS.map((id, i) => [id, i]), ['between-real-cutaway', 0.5], ['between-cutaway-larger', 1.5], ['between-larger-idea-1', 2.25], ['between-larger-idea-2', 2.5], ['between-larger-idea-3', 2.75]];
+const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
 for (const [name, level] of stops) {
+  if (only && !only.includes(name)) continue;
   await page.evaluate(l => { window.__lab.dials.jump('level', l); window.__lab.dials.jump('supply', 1.8); }, level);
   if (level > 1.3) { await page.evaluate(() => window.__lab.clockAt(0.5, true)); await settle(45); } else await settle(4);
   await shot(name);
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
 /* the gate off: the hill stands, almost nothing crosses */
-await page.evaluate(() => { window.__lab.dials.jump('level', 3); window.__lab.clockAt(1.5, true); });
-await settle(30);
-await shot('idea-gate-off');
+if (!only || only.includes('idea-gate-off')) {
+  await page.evaluate(() => { window.__lab.dials.jump('level', 3); window.__lab.clockAt(1.5, true); });
+  await settle(30);
+  await shot('idea-gate-off');
+}
 for (const [name, level] of [['larger-low-voltage', 2], ['idea-low-voltage', 3]]) {
+  if (only && !only.includes(name)) continue;
   await page.evaluate(l => { window.__lab.dials.jump('level', l); window.__lab.dials.jump('supply', 1.05); }, level);
   await page.evaluate(() => { const s = document.querySelector('input[type=range]'); s.value = 1.05; s.dispatchEvent(new Event('input')); });
   await page.evaluate(() => window.__lab.clockAt(0.5, true)); await settle(45);

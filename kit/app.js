@@ -21,7 +21,6 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const stage = createStage(world);
 const dials = createDials();
 const place = createSwitch(stage);
-stage.fit(view.span, view.floor);
 
 /* the engines: the heat of a flip, and whether chips of a billion copies still work */
 const threshold = runEngine(sky130).values.threshold;
@@ -108,7 +107,8 @@ function tick(now) {
   const want = level > 1.3 && clock % 2 < 1 ? 1 : 0;
   on += (want - on) * (still ? 1 : 1 - Math.exp(-dt / 0.09));
   const push = pushAt(dials.value('supply'), threshold), hill = hillAt(on, push);
-  place.update({ level, weights, style, hill, on, flow: on * push, dt, camera: stage.camera });
+  place.update({ level, weights, style, hill, on, flow: on * push, heat: (dials.value('supply') / 1.8) ** 2, dt, camera: stage.camera });
+  frame.setClock(Math.max(0, Math.min(1, (level - 1.4) / 0.5)), want === 1);
 
   frame.setLevel(level, marks);
   const [w, h] = size;

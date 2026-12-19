@@ -1,16 +1,20 @@
-/* The switch among its neighbours, as boxes: seven gates along the current, three stacks of sheets along each gate,
-   on a block of silicon. Every part is a box [x0, x1, y0, y1, z0, z1] in nanometres, named by its material, with
-   x along the current, y up and z along the gate; the switch in focus is the middle gate over the middle stack, at
-   the origin. No two boxes overlap, so a flat cut at any z shows a clean section. The number of boxes never depends
-   on the sizes, so the picture can ease from true size to the bent sizes of Larger than life without a part
-   appearing or vanishing. Pure: tested in node. */
+/* The switch among its neighbours, as boxes. Every part is a box [x0, x1, y0, y1, z0, z1] in nanometres, named by
+   its material, with x along the current, y up and z along the gate; the switch in focus is the middle gate over the
+   middle stack of sheets, at the origin. The neighbours go on in every direction: the eleven gates and three stacks
+   round the middle are drawn in full (`parts`), and the field beyond them, out to FIELD each way, is drawn from
+   outside only (`far`), since nothing ever looks inside it. No two boxes overlap, so a flat cut at any z shows a
+   clean section. The number of boxes never depends on the sizes, so the picture can ease from true size to the bent
+   sizes of Larger than life without a part appearing or vanishing. Pure: tested in node. */
 
 import { SIZE, BENT } from './size.js';
 
-export const GATES = [-3, -2, -1, 0, 1, 2, 3];
+export const GATES = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
 export const ROWS = [-1, 0, 1];
-export const DEPTH = 125;      // drawn: the block reaches this far along the gates, each side
-export const PLINTH = 26;      // drawn: the thickness of the silicon block shown
+export const FAR_GATES = 26, FAR_ROWS = 14;   // drawn: how many gates and stacks the field reaches, each way
+export const FIELD = 1190;     // drawn: how far the field is drawn, each way; the haze takes it before its edge
+export const DEPTH = FIELD;    // where a cut starts from: the front of the field
+export const DEEP = 300;       // drawn: how much of the silicon under the switches is drawn
+export const BARED = -140;     // drawn: the first copper wires are taken off in front of here, as a sample is prepared, so the switches show
 
 /* the sizes at a bend from 0 (true size) to 1 (Larger than life) */
 export function sizesAt(bend = 0) {
@@ -28,20 +32,20 @@ export function sizesAt(bend = 0) {
 
 export function layout(bend = 0) {
   const s = sizesAt(bend), ox = s.oxide;
-  const parts = { silicon: [], gate: [], sheet: [], oxide: [], doped: [], spacer: [], contact: [], copper: [] };
-  const end = GATES.at(-1) * s.gatePitch + s.gatePitch - s.reach;
-  parts.silicon.push([-end, end, -PLINTH, 0, -DEPTH, DEPTH]);
+  const mk = () => ({ silicon: [], gate: [], sheet: [], oxide: [], doped: [], spacer: [], contact: [], copper: [] });
+  const parts = mk(), far = mk();
+  parts.silicon.push([-FIELD, FIELD, -DEEP, 0, -FIELD, FIELD]);
 
-  /* along a gate, the stretches with no sheets under it: before the first stack, between stacks, after the last */
+  /* along a gate, the stretches with no sheets drawn under it: before the first stack, between stacks, after the last */
   const rowZ = ROWS.map(r => r * s.rowPitch);
   const bare = [];
-  let z = -DEPTH;
+  let z = -FIELD;
   for (const c of rowZ) { bare.push([z, c - s.side - ox]); z = c + s.side + ox; }
-  bare.push([z, DEPTH]);
+  bare.push([z, FIELD]);
   const open = [];   // the same stretches for the spacers, which have no oxide skin
-  z = -DEPTH;
+  z = -FIELD;
   for (const c of rowZ) { open.push([z, c - s.side]); z = c + s.side; }
-  open.push([z, DEPTH]);
+  open.push([z, FIELD]);
 
   for (const g of GATES) {
     const X = g * s.gatePitch;
@@ -74,16 +78,27 @@ export function layout(bend = 0) {
     }
   }
 
-  /* between each pair of gates, and past the last gate at each end: source or drain, its contact, the copper above */
-  for (let g = GATES[0] - 1; g <= GATES.at(-1); g++) {
-    const x0 = g * s.gatePitch + s.reach, x1 = (g + 1) * s.gatePitch - s.reach, mid = (x0 + x1) / 2;
-    for (const c of rowZ) {
-      parts.doped.push([x0, x1, 0, s.rise, c - s.side, c + s.side]);
-      parts.contact.push([mid - 7, mid + 7, s.rise, s.rise + s.contact, c - 12, c + 12]);
-    }
-    parts.copper.push([mid - 9, mid + 9, s.rise + s.contact, s.rise + s.contact + s.wire, -DEPTH, DEPTH]);
+  /* the gates of the field beyond, from outside: the metal and its two spacers, the whole length */
+  for (let g = -FAR_GATES; g <= FAR_GATES; g++) {
+    if (g >= GATES[0] && g <= GATES.at(-1)) continue;
+    const X = g * s.gatePitch;
+    far.gate.push([X - s.half, X + s.half, 0, s.gateTop, -FIELD, FIELD]);
+    far.spacer.push([X - s.reach, X - s.half, 0, s.gateTop, -FIELD, FIELD], [X + s.half, X + s.reach, 0, s.gateTop, -FIELD, FIELD]);
   }
-  return { parts, sizes: s };
+
+  /* between each pair of gates: source or drain, its contact, the copper above; in full round the middle, and the
+     same from outside in the field */
+  for (let g = -FAR_GATES - 1; g <= FAR_GATES; g++) {
+    const x0 = g * s.gatePitch + s.reach, x1 = (g + 1) * s.gatePitch - s.reach, mid = (x0 + x1) / 2;
+    const near = g >= GATES[0] - 1 && g <= GATES.at(-1);
+    for (let r = -FAR_ROWS; r <= FAR_ROWS; r++) {
+      const c = r * s.rowPitch, to = near && ROWS.includes(r) ? parts : far;
+      to.doped.push([x0, x1, 0, s.rise, c - s.side, c + s.side]);
+      to.contact.push([mid - 7, mid + 7, s.rise, s.rise + s.contact, c - 12, c + 12]);
+    }
+    (near ? parts : far).copper.push([mid - 9, mid + 9, s.rise + s.contact, s.rise + s.contact + s.wire, -FIELD, BARED]);
+  }
+  return { parts, far, sizes: s };
 }
 
 /* a flat cut: everything in front of z = at is gone; a box wholly in front comes back as null */

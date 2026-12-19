@@ -15,7 +15,11 @@ export function createFrame(host, { question, onLevel, onSupply, supply }) {
   const lvl = el('p', 'level-line');
   const lvlName = el('b'), lvlQ = el('span');
   lvl.append(lvlName, lvlQ);
-  top.append(q, lvl);
+  /* where a level shows time slowed, a clock: is the gate on or off just now */
+  const clock = el('p', 'clock');
+  const clockDot = el('i'), clockWords = el('span');
+  clock.append(clockDot, clockWords);
+  top.append(q, lvl, clock);
 
   /* the level dial: four stops and a knob that sits wherever the dial is, between stops too */
   const dial = el('nav', 'dial');
@@ -75,6 +79,12 @@ export function createFrame(host, { question, onLevel, onSupply, supply }) {
       marks.textContent = marksBy[LEVELS[i].id];
       knob.style.left = `${(value / (LEVELS.length - 1)) * 100}%`;
       stops.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
+    },
+    setClock(show, on) {
+      clock.style.opacity = String(show);
+      clockDot.className = on ? 'on' : '';
+      const words = on ? 'Gate on' : 'Gate off';
+      if (clockWords.textContent !== words) clockWords.textContent = words;
     },
     setSource(text, url, model) {
       source.innerHTML = '';

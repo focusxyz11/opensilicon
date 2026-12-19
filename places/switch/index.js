@@ -10,7 +10,7 @@
    The place names materials, never colours: the look comes from the level's style (kit/styles.js). Geometry comes
    from layout.js, the electrons from electrons.js; both are pure. This file only draws. */
 
-import { layout, cutBox, sizesAt, DEPTH, PLINTH } from './layout.js';
+import { layout, cutBox, sizesAt, DEPTH, BARED } from './layout.js';
 import { SIZE, BENT, SOURCE as FACT_SOURCE } from './size.js';
 import { createElectrons, hillAt, HILL_OFF, SOURCE, CROSS, DRAIN, LEAVE } from './electrons.js';
 import { MATERIALS, FLOWS, INK, PAPER, ACCENT, hexToRgb } from '../../kit/styles.js';
@@ -24,13 +24,11 @@ const FLOOR_S = 24, FLOOR_D = 15;   // the source's and the drain's floors at Id
 const SLAB = 20;          // the depth of the paper hill
 
 export const view = {
-  floor: -PLINTH,
-  span: 420,
   /* where the camera stands at each level; they blend with the level dial */
   frames: {
-    real: { span: 470, center: [0, 34, 0], tilt: 0.36, turn: 0.62 },
+    real: { span: 300, center: [0, 36, 0], tilt: 0.34, turn: 0.56 },
     cutaway: { span: 215, center: [0, 44, 0], tilt: 0.14, turn: 0.26 },
-    larger: { span: 132, center: [0, 42, 0], tilt: 0.09, turn: 0.12 },
+    larger: { span: 112, center: [0, 36, 0], tilt: 0.08, turn: 0.1 },
     idea: { span: 100, center: [0, 30, -6], tilt: 0.27, turn: 0.22 }
   }
 };
@@ -42,36 +40,57 @@ export function createSwitch(stage) {
   const unit = new THREE.BoxGeometry(1, 1, 1);
   const m4 = new THREE.Matrix4(), pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scl = new THREE.Vector3();
 
-  /* one instanced mesh a material: a few hundred boxes, moved only when a dial moves. Every box has the same small
-     rounded edge whatever its size, so an edge catches the light as a real edge does: the box is drawn from a
-     rounded unit cube whose core is stretched to the box and whose rounding keeps its radius (uBevel, in nm). */
-  const round = new RoundedBoxGeometry(1, 1, 1, 3, 0.25);
+  /* one instanced mesh a material, for the switches drawn in full, and one more for the field beyond. Every box has
+     the same small rounded edge whatever its size, so an edge catches the light as a real edge does: the box is
+     drawn from a rounded unit cube whose core is stretched to the box and whose rounding keeps its radius (uBevel,
+     in nm). At Real a material also has a little grain (uGrain): no real surface is one flat colour. */
+  const round = new RoundedBoxGeometry(1, 1, 1, 2, 0.25);
   {
     const p = round.attributes.position, n = round.attributes.normal, core = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) for (let k = 0; k < 3; k++) core[i * 3 + k] = (p.array[i * 3 + k] - n.array[i * 3 + k] * 0.25) / 0.25;
     round.setAttribute('aCore', new THREE.BufferAttribute(core, 3));
   }
-  const bevel = { value: 0.6 };
+  const bevel = { value: 0.4 }, grain = { value: 1 };
   const shape = shader => {
     shader.uniforms.uBevel = bevel;
-    shader.vertexShader = 'attribute vec3 aCore;\nattribute vec3 iHalf;\nattribute vec3 iAt;\nuniform float uBevel;\n' + shader.vertexShader
-      .replace('#include <begin_vertex>', 'float rr = min(uBevel, 0.45 * min(iHalf.x, min(iHalf.y, iHalf.z)));\nvec3 transformed = aCore * (iHalf - rr) + normal * rr + iAt;');
+    shader.vertexShader = 'attribute vec3 aCore;\nattribute vec3 iHalf;\nattribute vec3 iAt;\nuniform float uBevel;\nvarying vec3 vAt;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', 'float rr = min(uBevel, 0.45 * min(iHalf.x, min(iHalf.y, iHalf.z)));\nvec3 transformed = aCore * (iHalf - rr) + normal * rr + iAt;\nvAt = transformed;');
   };
-  const first = layout(0).parts;
-  const meshes = {};
-  for (const name of MATERIALS) {
-    const count = first[name].length, g = round.clone();
+  const NOISE = `uniform float uGrain; varying vec3 vAt;
+float h31(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
+float vnoise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h31(i), h31(i + vec3(1, 0, 0)), f.x), mix(h31(i + vec3(0, 1, 0)), h31(i + vec3(1, 1, 0)), f.x), f.y),
+             mix(mix(h31(i + vec3(0, 0, 1)), h31(i + vec3(1, 0, 1)), f.x), mix(h31(i + vec3(0, 1, 1)), h31(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+`;
+  const surface = shader => {
+    shape(shader);
+    shader.uniforms.uGrain = grain;
+    shader.fragmentShader = NOISE + shader.fragmentShader
+      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat grainAt = vnoise(vAt * 0.8) * 0.5 + vnoise(vAt * 2.6) * 0.5;\ndiffuseColor.rgb *= 1.0 + uGrain * 0.17 * (grainAt - 0.5);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor * (1.0 + uGrain * 0.8 * (grainAt - 0.5)), 0.05, 1.0);');
+  };
+  const first = layout(0);
+  const meshes = {}, farMeshes = {};
+  const boxes = (count, mat, shadow) => {
+    const g = round.clone();
     g.setAttribute('iHalf', new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3));
     g.setAttribute('iAt', new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3));
-    const mat = new THREE.MeshStandardMaterial({ transparent: false });
-    mat.onBeforeCompile = shape;
     const mesh = new THREE.InstancedMesh(g, mat, count);
-    mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-    mesh.customDepthMaterial.onBeforeCompile = shape;
-    mesh.castShadow = mesh.receiveShadow = true;
+    if (shadow) {
+      mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+      mesh.customDepthMaterial.onBeforeCompile = shape;
+    }
+    mesh.castShadow = shadow;
+    mesh.receiveShadow = true;
     mesh.frustumCulled = false;
     group.add(mesh);
-    meshes[name] = mesh;
+    return mesh;
+  };
+  for (const name of MATERIALS) {
+    const mat = new THREE.MeshStandardMaterial();
+    mat.onBeforeCompile = surface;
+    meshes[name] = boxes(first.parts[name].length, mat, true);
+    if (first.far[name].length) farMeshes[name] = boxes(first.far[name].length, mat, false);
   }
 
   /* the electrons: a shaded ball, an ink rim for Idea, a soft glow for Larger than life */
@@ -102,6 +121,24 @@ export function createSwitch(stage) {
   })();
   for (const m of [balls, rims, halo]) { m.frustumCulled = false; group.add(m); }
   halo.renderOrder = 2;
+  /* the heat each flip leaves, where the electrons give up their energy: drawn as a glow, as strong as the heat */
+  const warm = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d'), grad = g.createRadialGradient(64, 64, 2, 64, 64, 64), [r, gg, b] = hexToRgb(FLOWS.heat).map(v => Math.round(v * 255));
+    grad.addColorStop(0, `rgba(${r},${gg},${b},0.8)`);
+    grad.addColorStop(0.4, `rgba(${r},${gg},${b},0.3)`);
+    grad.addColorStop(1, `rgba(${r},${gg},${b},0)`);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 128, 128);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, fog: false }));
+    m.renderOrder = 3; m.frustumCulled = false; m.visible = false;
+    group.add(m);
+    return m;
+  })();
+  let wasOn = false, pulse = 0;
 
   /* the hill of Idea: a paper slab whose top is the energy an electron needs at each place along the current */
   const XS = Array.from({ length: 129 }, (_, i) => -80 + i * 1.25);
@@ -158,7 +195,7 @@ export function createSwitch(stage) {
     const key = bend.toFixed(4) + '|' + cut.toFixed(3) + '|' + sink.toFixed(4);
     if (key !== lastKey) {
       lastKey = key;
-      const { parts } = layout(bend);
+      const { parts, far } = layout(bend);
       /* what stands above the source and drain folds down first, then the neighbours sink, then the switch itself */
       const s0 = sizesAt(bend), near = SIZE.gatePitch - s0.reach;
       const down = b => {
@@ -170,20 +207,24 @@ export function createSwitch(stage) {
         const to = base(wide(mid)) - 1, y1 = mix(b[3], b[2], fold);
         return [b[0], b[1], mix(b[2], Math.min(b[2], to), go), mix(y1, Math.min(y1, to), go), b[4], b[5]];
       };
-      for (const name of MATERIALS) {
-        const mesh = meshes[name];
-        parts[name].forEach((b, i) => setBox(mesh, i, down(cut >= DEPTH ? b : cutBox(b, cut))));
-        mesh.geometry.attributes.iHalf.needsUpdate = mesh.geometry.attributes.iAt.needsUpdate = true;
+      for (const [set, from] of [[meshes, parts], [farMeshes, far]]) {
+        for (const name of Object.keys(set)) {
+          const mesh = set[name];
+          from[name].forEach((b, i) => setBox(mesh, i, down(cut >= DEPTH ? b : cutBox(b, cut))));
+          mesh.geometry.attributes.iHalf.needsUpdate = mesh.geometry.attributes.iAt.needsUpdate = true;
+        }
       }
     }
     /* a real edge is a little round; a plain section is drawn crisp */
-    bevel.value = mix(0.4, 0.1, smooth(0.1, 0.9, level));
+    bevel.value = mix(0.45, 0.1, smooth(0.1, 0.9, level));
+    grain.value = style.grain;
     for (const name of MATERIALS) {
       const mat = meshes[name].material, s = style.materials[name];
       mat.color.setRGB(s.color[0], s.color[1], s.color[2], THREE.SRGBColorSpace);
       mat.roughness = s.rough;
       mat.metalness = s.metal;
       meshes[name].visible = sink < 1;
+      if (farMeshes[name]) farMeshes[name].visible = melt < 0.5;
     }
     /* where the level shows what flows, the gate is bright while it is on and dull while it is off */
     const gate = meshes.gate.material, flows = style.glow * (1 - smooth(0, 0.6, melt));
@@ -240,6 +281,19 @@ export function createSwitch(stage) {
       balls.material.emissiveIntensity = 0.25 + 0.35 * style.glow;
     }
 
+    /* the heat of a flip: a glow that flares each time the gate flips and fades before the next */
+    if ((state.on > 0.5) !== wasOn) { wasOn = state.on > 0.5; pulse = 1; }
+    pulse *= Math.exp(-state.dt / 0.4);
+    const hot = style.glow * show * state.heat * pulse;
+    warm.visible = hot > 0.01;
+    if (warm.visible) {
+      const s = sizesAt(1), k = smooth(0.1, 0.9, melt);
+      warm.position.set(mix(geo.reach + 4, wide(geo.reach + 8), k), mix(s.sheetsTop / 2 + 4, FLOOR_D + 5, k), mix(R + 0.6, -3, k));
+      warm.quaternion.copy(state.camera.quaternion);
+      warm.scale.setScalar(mix(64, 44, k) * (0.75 + 0.25 * pulse));
+      warm.material.opacity = Math.min(1, hot * 1.1);
+    }
+
     /* the hill */
     const hillShow = smooth(0.2, 0.85, melt);
     slab.visible = inkLine.visible = offLine.visible = plunger.visible = hillShow > 0.01;
@@ -274,28 +328,28 @@ export function createSwitch(stage) {
 
   /* names on the picture, for the frame to place: each belongs to a level and fades with it */
   function labels(w) {
-    const t = sizesAt(0), b = sizesAt(1), up = t.rise + t.contact + t.wire, pitch = SIZE.gatePitch;
+    const t = sizesAt(0), b = sizesAt(1), up = t.rise + t.contact + t.wire, pitch = SIZE.gatePitch, gap = SIZE.rowPitch / 2;
     return [
-      { text: 'gate', at: [0, t.gateTop, DEPTH], w: w.real },
-      { text: 'copper wire', at: [pitch * 1.5, up, DEPTH], w: w.real },
-      { text: 'contact', at: [-pitch * 1.5, t.rise + t.contact * 0.55, 92], w: w.real, on: true },
-      { text: 'silicon', at: [pitch * 2.6, -PLINTH * 0.5, DEPTH], w: w.real, on: true },
+      { text: 'gate', at: [-pitch, t.gateTop, gap], w: w.real },
+      { text: 'copper wire', at: [pitch * 1.5, up, BARED], w: w.real },
+      { text: 'contact', at: [pitch * 0.5, t.rise + t.contact * 0.5, SIZE.rowPitch + 12], w: w.real, left: true },
       { text: 'gate', at: [0, t.gateTop, 0], w: w.cutaway },
       { text: 'source', at: [-pitch / 2, t.rise * 0.5, 0], w: w.cutaway, on: true },
       { text: 'drain', at: [pitch / 2, t.rise * 0.5, 0], w: w.cutaway, on: true },
       { text: 'nanosheet', at: [-pitch - 8.5, t.sheetY[1] + t.sheetThick / 2, 0], w: w.cutaway, on: true, left: true },
       { text: 'contact', at: [-pitch * 1.5, t.rise + t.contact * 0.5, 0], w: w.cutaway, on: true },
-      { text: 'copper wire', at: [pitch * 1.5, up, 0], w: w.cutaway },
-      { text: 'silicon', at: [pitch * 1.6, -PLINTH * 0.55, 0], w: w.cutaway, on: true },
+      { text: 'silicon', at: [pitch * 1.6, -16, 0], w: w.cutaway, on: true },
       { text: 'electrons', at: [-pitch / 2, b.rise, 0], w: w.larger },
-      { text: 'oxide', at: [0, b.sheetY[2] + b.sheetThick + b.oxide / 2, 0], w: w.larger, tiny: true }
+      { text: 'oxide', at: [0, b.sheetY[2] + b.sheetThick + b.oxide / 2, 0], w: w.larger, tiny: true },
+      { text: 'heat', at: [geo.reach + 4, -4, 0], w: w.larger, down: true }
     ];
   }
 
   /* the scale bars: true size is shown with a bar wherever the level keeps it */
   function bars(w) {
+    const t = sizesAt(0);
     return [
-      { from: [0, -PLINTH, DEPTH + 16], to: [SIZE.gatePitch, -PLINTH, DEPTH + 16], text: `${SIZE.gatePitch} nm, gate to gate`, w: w.real },
+      { from: [0, t.gateTop, SIZE.rowPitch / 2], to: [SIZE.gatePitch, t.gateTop, SIZE.rowPitch / 2], text: `${SIZE.gatePitch} nm, gate to gate`, w: w.real },
       { from: [-SIZE.gateLength / 2, -7, 0], to: [SIZE.gateLength / 2, -7, 0], text: `${SIZE.gateLength} nm gate`, w: w.cutaway }
     ];
   }
@@ -305,9 +359,9 @@ export function createSwitch(stage) {
 
 /* what each level keeps and bends for this place, for the frame's line of marks (every bend shows on screen) */
 export const marks = {
-  real: 'True size and materials. The glass that fills the gaps is left out so the parts can be seen.',
+  real: 'True size and materials, among its neighbours. As for a microscope, the wiring above and the glass between the parts are taken off; the first copper wires are left on at the back.',
   cutaway: 'True size, cut through the middle of the sheets. One plain colour for each material.',
-  larger: `Bent to be seen: the oxide ${(BENT.oxide / SIZE.oxide).toFixed(1)}× thick, the sheets ${(BENT.sheetThick / SIZE.sheetThick).toFixed(1)}×. A few dozen electrons stand for billions, slowed about a trillion times.`,
+  larger: `Bent to be seen: the oxide ${(BENT.oxide / SIZE.oxide).toFixed(1)}× thick, the sheets ${(BENT.sheetThick / SIZE.sheetThick).toFixed(1)}×. A few dozen electrons stand for billions, slowed about a trillion times. Heat is drawn as a glow.`,
   idea: 'No size here. Height is energy: an electron crosses only while heat lifts it above the hill.'
 };
 

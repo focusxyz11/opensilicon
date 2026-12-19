@@ -1,7 +1,8 @@
-/* The stage: one set, one light, one camera for everything the lab shows (the core, "Exploring it"). A place stands
-   at the centre; every change is the camera, a dial or the object moving, never a cut. The backdrop, the light and
-   the shadow come from the style at the current mix of levels (kit/styles.js), applied every frame the level dial
-   moves. Words are never drawn into the scene. */
+/* The stage: one light, one camera and one lens for everything the lab shows (the core, "Exploring it"). A place
+   stands at the centre; every change is the camera, a dial or the object moving, never a cut. The backdrop, the
+   light, the haze and the lens come from the style at the current mix of levels (kit/styles.js), applied every
+   frame. The picture is drawn once into a buffer and then through the lens: what is far from the point in focus
+   blurs, as it does for any camera this close to something this small. Words are never drawn into the scene. */
 
 import * as THREE from './vendor/three.min.js';
 import { RoomEnvironment, RoundedBoxGeometry } from './vendor/three-extras.js';
@@ -10,86 +11,138 @@ import { rgbToHex } from './styles.js';
 export { THREE };
 export const FOV = 26;
 
+const LENS_VERTEX = 'varying vec2 vUv;\nvoid main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+const LENS_FRAGMENT = `
+uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uTexel;
+uniform float uNear; uniform float uFar; uniform float uFocus; uniform float uAperture; uniform float uMax; uniform float uExposure;
+varying vec2 vUv;
+float viewZ(vec2 uv) { float d = texture2D(tDepth, uv).x; return (2.0 * uNear * uFar) / (uFar + uNear - (d * 2.0 - 1.0) * (uFar - uNear)); }
+/* how wide a point at depth z is smeared, in pixels */
+float smear(float z) { return min(abs(z - uFocus) / z * uAperture, uMax); }
+void main() {
+  vec3 col = texture2D(tColor, vUv).rgb;
+  if (uAperture > 0.01) {
+    float zc = viewZ(vUv), rc = smear(zc), w = 1.0;
+    float spin = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2831853;
+    for (int i = 1; i < TAPS; i++) {
+      float fi = float(i), r = sqrt(fi / float(TAPS)) * uMax, a = fi * 2.39996323 + spin;
+      vec2 uv = vUv + vec2(cos(a), sin(a)) * r * uTexel;
+      float zs = viewZ(uv), rs = smear(zs);
+      if (zs > zc) rs = min(rs, rc * 2.0 + 0.5);   /* what is behind never smears over what is sharp in front */
+      float k = smoothstep(r - 0.75, r + 0.75, rs);
+      col += texture2D(tColor, uv).rgb * k; w += k;
+    }
+    col /= w;
+  }
+  col *= uExposure;
+  /* colours stay as the style wrote them; only what is brighter than paper is eased down */
+  col = mix(col, 0.97 + 0.03 * (1.0 - exp(-(col - 0.97) / 0.03)), step(0.97, col));
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+}`;
+
 export function createStage(host) {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance', preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.toneMapping = THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = 1.0;
+  renderer.toneMapping = THREE.NoToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.setClearColor(0x000000, 0);
   const canvas = renderer.domElement;
   canvas.className = 'world';
   canvas.setAttribute('aria-hidden', 'true');
   host.prepend(canvas);
 
-  /* a software renderer (no graphics chip) draws at pixel ratio 1 with a smaller shadow map */
+  /* a software renderer (no graphics chip) draws at pixel ratio 1, with a smaller shadow map and a coarser lens */
   let soft = false;
   try {
     const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
     soft = /swiftshader|llvmpipe|software/i.test(String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || ''));
   } catch { /* unknown: keep full quality */ }
-  renderer.setPixelRatio(soft ? 1 : Math.min(2, devicePixelRatio || 1));
+  const ratio = soft ? 1 : Math.min(1.5, devicePixelRatio || 1);
+  renderer.setPixelRatio(ratio);
 
   const scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.background = new THREE.Color();
+  scene.fog = new THREE.Fog(0xffffff, 1, 2);
   const camera = new THREE.PerspectiveCamera(FOV, 1, 1, 20000);
 
   const fill = new THREE.HemisphereLight(0xffffff, 0xb9b4aa, 1);
-  const key = new THREE.DirectionalLight(0xfff6ea, 1);
+  const key = new THREE.DirectionalLight(0xfff1df, 1);
   key.castShadow = true;
   key.shadow.mapSize.set(soft ? 1024 : 4096, soft ? 1024 : 4096);
-  key.shadow.radius = 5;
+  key.shadow.radius = 4;
   key.shadow.blurSamples = 16;
-  const rim = new THREE.DirectionalLight(0xdfe8ff, 1);
-  scene.add(fill, key, key.target, rim);
+  const rim = new THREE.DirectionalLight(0xdce6ff, 1);
+  scene.add(fill, key, key.target, rim, rim.target);
 
-  /* the set's floor only catches the shadow; the backdrop behind it is the page's, so the set has no edge */
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.3 }));
-  floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
-  scene.add(floor);
+  /* the buffer the scene is drawn into, with its depth, and the lens that draws the buffer to the page */
+  const target = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: soft ? 0 : 4, depthTexture: new THREE.DepthTexture(2, 2) });
+  const lens = new THREE.ShaderMaterial({
+    defines: { TAPS: soft ? 14 : 44 },
+    uniforms: {
+      tColor: { value: target.texture }, tDepth: { value: target.depthTexture }, uTexel: { value: new THREE.Vector2() },
+      uNear: { value: 1 }, uFar: { value: 2 }, uFocus: { value: 1 }, uAperture: { value: 0 }, uMax: { value: 1 }, uExposure: { value: 1 }
+    },
+    vertexShader: LENS_VERTEX, fragmentShader: LENS_FRAGMENT, depthTest: false, depthWrite: false
+  });
+  const lensScene = new THREE.Scene(), lensCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const pane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), lens);
+  pane.frustumCulled = false;
+  lensScene.add(pane);
 
-  /* fit(span, floorY): the set is sized once to the place standing on it */
-  function fit(span, floorY) {
-    floor.scale.setScalar(span * 30);
-    floor.position.y = floorY;
-    key.position.set(-span * 0.55, span * 1.5, span * 1.05);
-    key.target.position.set(0, 0, 0);
-    rim.position.set(span * 0.9, span * 0.7, -span * 1.2);
-    const r = span * 0.85;
-    Object.assign(key.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: span * 0.2, far: span * 4 });
-    key.shadow.bias = -0.0004;
-    key.shadow.normalBias = (2 * r / key.shadow.mapSize.x) * 1.5;
-    key.shadow.camera.updateProjectionMatrix();
-  }
+  let style = null, height = 1;
 
   function setStyle(s) {
+    style = s;
     key.intensity = s.key;
     fill.intensity = s.fill;
     rim.intensity = s.rim;
     scene.environmentIntensity = s.env;
-    floor.material.opacity = s.shadow;
     key.shadow.intensity = Math.min(1, s.shadow * 2.4);
+    scene.background.setRGB(s.sky[0], s.sky[1], s.sky[2], THREE.SRGBColorSpace);
+    scene.fog.color.copy(scene.background);
     host.style.setProperty('--sky', rgbToHex(s.sky));
     host.style.setProperty('--edge', rgbToHex(s.edge));
     host.style.setProperty('--fog', s.fog.toFixed(3));
+    lens.uniforms.uExposure.value = s.exposure;
   }
 
-  /* the camera looks at `center` from `span` far enough to fill the picture; tilt above the floor, turn around it */
+  /* the camera looks at `center` from far enough for `span` to fill the picture; tilt above the floor, turn around
+     it. The light, its shadow, the haze and the lens all follow the same span, so the stage works at any size. */
   function setCamera({ span, center, tilt, turn }) {
     const aspect = camera.aspect, fit = span / (2 * Math.tan((FOV * Math.PI) / 360));
     const d = fit * 1.12 * Math.max(1, 1.45 / aspect);
     camera.position.set(center[0] + d * Math.cos(tilt) * Math.sin(turn), center[1] + d * Math.sin(tilt), center[2] + d * Math.cos(tilt) * Math.cos(turn));
     camera.lookAt(center[0], center[1], center[2]);
-    camera.near = d * 0.05;
-    camera.far = d * 30;
+    camera.near = d * 0.08;
+    camera.far = d * 12;
     camera.updateProjectionMatrix();
+
+    key.position.set(center[0] - span * 0.55, center[1] + span * 1.5, center[2] + span * 1.05);
+    key.target.position.set(center[0], center[1], center[2]);
+    rim.position.set(center[0] + span * 0.9, center[1] + span * 0.7, center[2] - span * 1.2);
+    rim.target.position.set(center[0], center[1], center[2]);
+    const r = span * 0.9;
+    Object.assign(key.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: span * 0.2, far: span * 4.5 });
+    key.shadow.bias = -0.0004;
+    key.shadow.normalBias = (2 * r / key.shadow.mapSize.x) * 1.5;
+    key.shadow.camera.updateProjectionMatrix();
+
+    const haze = style ? style.haze : 0, dof = style ? style.dof : 0;
+    scene.fog.near = d * 1.03;
+    scene.fog.far = d * (12 - 9.9 * haze);
+    const u = lens.uniforms, px = height * ratio / 900;
+    u.uNear.value = camera.near; u.uFar.value = camera.far; u.uFocus.value = d;
+    u.uAperture.value = 30 * dof * px; u.uMax.value = Math.max(1, 13 * Math.min(1, dof * 1.5) * px);
   }
 
   function resize() {
     const w = host.clientWidth || 1, h = host.clientHeight || 1;
+    height = h;
     renderer.setSize(w, h, false);
+    target.setSize(Math.round(w * ratio), Math.round(h * ratio));
+    lens.uniforms.uTexel.value.set(1 / (w * ratio), 1 / (h * ratio));
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     return [w, h];
@@ -103,5 +156,12 @@ export function createStage(host) {
     return [((v.x + 1) / 2) * host.clientWidth, ((1 - v.y) / 2) * host.clientHeight];
   }
 
-  return { THREE, RoundedBoxGeometry, renderer, scene, camera, canvas, soft, fit, setStyle, setCamera, resize, project, render: () => renderer.render(scene, camera) };
+  function render() {
+    renderer.setRenderTarget(target);
+    renderer.render(scene, camera);
+    renderer.setRenderTarget(null);
+    renderer.render(lensScene, lensCamera);
+  }
+
+  return { THREE, RoundedBoxGeometry, renderer, scene, camera, canvas, soft, setStyle, setCamera, resize, project, render };
 }
