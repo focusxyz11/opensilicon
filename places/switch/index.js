@@ -1,0 +1,315 @@
+/* The switch on the stage, at every level of visualization, as one object that changes continuously with the level
+   dial (the core, "Levels of visualization").
+
+   Real             the transistor among its neighbours, true size, true materials.
+   Cutaway          a flat cut sweeps in to the middle of the sheets; every material turns one plain colour.
+   Larger than life the oxide and the sheets swell so they can be seen; electrons flow when the gate is on.
+   Idea             the chip shape goes: a hill the gate pushes down, and electrons that cross only while their
+                    energy is above it.
+
+   The place names materials, never colours: the look comes from the level's style (kit/styles.js). Geometry comes
+   from layout.js, the electrons from electrons.js; both are pure. This file only draws. */
+
+import { layout, cutBox, sizesAt, DEPTH, PLINTH } from './layout.js';
+import { SIZE, BENT, SOURCE as FACT_SOURCE } from './size.js';
+import { createElectrons, hillAt, HILL_OFF, SOURCE, CROSS, DRAIN, LEAVE } from './electrons.js';
+import { MATERIALS, FLOWS, INK, PAPER, ACCENT, hexToRgb } from '../../kit/styles.js';
+
+const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const mix = (a, b, t) => a + (b - a) * t;
+
+const R = 1.5;            // nm: how large an electron is drawn (it has no size; Larger than life marks it)
+const KT = 4.0;           // nm of height for one kT of energy, at Idea
+const FLOOR_S = 24, FLOOR_D = 15;   // the source's and the drain's floors at Idea
+const SLAB = 20;          // the depth of the paper hill
+
+export const view = {
+  floor: -PLINTH,
+  span: 420,
+  /* where the camera stands at each level; they blend with the level dial */
+  frames: {
+    real: { span: 470, center: [0, 34, 0], tilt: 0.36, turn: 0.62 },
+    cutaway: { span: 215, center: [0, 44, 0], tilt: 0.14, turn: 0.26 },
+    larger: { span: 132, center: [0, 42, 0], tilt: 0.09, turn: 0.12 },
+    idea: { span: 100, center: [0, 30, -6], tilt: 0.27, turn: 0.22 }
+  }
+};
+
+export function createSwitch(stage) {
+  const { THREE, RoundedBoxGeometry, scene } = stage;
+  const group = new THREE.Group();
+  scene.add(group);
+  const unit = new THREE.BoxGeometry(1, 1, 1);
+  const m4 = new THREE.Matrix4(), pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scl = new THREE.Vector3();
+
+  /* one instanced mesh a material: a few hundred boxes, moved only when a dial moves. Every box has the same small
+     rounded edge whatever its size, so an edge catches the light as a real edge does: the box is drawn from a
+     rounded unit cube whose core is stretched to the box and whose rounding keeps its radius (uBevel, in nm). */
+  const round = new RoundedBoxGeometry(1, 1, 1, 3, 0.25);
+  {
+    const p = round.attributes.position, n = round.attributes.normal, core = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) for (let k = 0; k < 3; k++) core[i * 3 + k] = (p.array[i * 3 + k] - n.array[i * 3 + k] * 0.25) / 0.25;
+    round.setAttribute('aCore', new THREE.BufferAttribute(core, 3));
+  }
+  const bevel = { value: 0.6 };
+  const shape = shader => {
+    shader.uniforms.uBevel = bevel;
+    shader.vertexShader = 'attribute vec3 aCore;\nattribute vec3 iHalf;\nattribute vec3 iAt;\nuniform float uBevel;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', 'float rr = min(uBevel, 0.45 * min(iHalf.x, min(iHalf.y, iHalf.z)));\nvec3 transformed = aCore * (iHalf - rr) + normal * rr + iAt;');
+  };
+  const first = layout(0).parts;
+  const meshes = {};
+  for (const name of MATERIALS) {
+    const count = first[name].length, g = round.clone();
+    g.setAttribute('iHalf', new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3));
+    g.setAttribute('iAt', new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3));
+    const mat = new THREE.MeshStandardMaterial({ transparent: false });
+    mat.onBeforeCompile = shape;
+    const mesh = new THREE.InstancedMesh(g, mat, count);
+    mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+    mesh.customDepthMaterial.onBeforeCompile = shape;
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    group.add(mesh);
+    meshes[name] = mesh;
+  }
+
+  /* the electrons: a shaded ball, an ink rim for Idea, a soft glow for Larger than life */
+  const bentSizes = sizesAt(1);
+  const geo = {
+    reach: bentSizes.reach, span: bentSizes.gatePitch - 2 * bentSizes.reach, lanes: bentSizes.sheets,
+    /* where each sheet sits across the drain, so an electron leaves its sheet at the height it crossed at */
+    laneU: bentSizes.sheetY.map(y => (y + bentSizes.sheetThick / 2 - 2.5) / (bentSizes.rise - 5))
+  };
+  const sim = createElectrons({ count: 64, seed: 7, geo });
+  const N = sim.list.length;
+  const ball = new THREE.SphereGeometry(1, 24, 16);
+  const cyan = new THREE.Color(FLOWS.electron);
+  const balls = new THREE.InstancedMesh(ball, new THREE.MeshStandardMaterial({ color: cyan, emissive: cyan, emissiveIntensity: 0.35, roughness: 0.35, metalness: 0 }), N);
+  const rims = new THREE.InstancedMesh(ball, new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide, transparent: true }), N);
+  const halo = (() => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d'), grad = g.createRadialGradient(64, 64, 8, 64, 64, 64);
+    grad.addColorStop(0, 'rgba(20,174,232,0.55)');
+    grad.addColorStop(0.45, 'rgba(20,174,232,0.16)');
+    grad.addColorStop(1, 'rgba(20,174,232,0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 128, 128);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }), N);
+  })();
+  for (const m of [balls, rims, halo]) { m.frustumCulled = false; group.add(m); }
+  halo.renderOrder = 2;
+
+  /* the hill of Idea: a paper slab whose top is the energy an electron needs at each place along the current */
+  const XS = Array.from({ length: 129 }, (_, i) => -80 + i * 1.25);
+  const tones = new THREE.DataTexture(new Uint8Array([150, 150, 150, 255, 196, 196, 196, 255, 232, 232, 232, 255, 255, 255, 255, 255]), 4, 1);
+  tones.minFilter = tones.magFilter = THREE.NearestFilter;
+  tones.needsUpdate = true;
+  const slabGeo = new THREE.BufferGeometry();
+  const slabPos = new Float32Array(XS.length * 4 * 3);   // per x: top back, top front, front top, front bottom
+  slabGeo.setAttribute('position', new THREE.BufferAttribute(slabPos, 3));
+  const idx = [];
+  for (let i = 0; i < XS.length - 1; i++) {
+    const a = i * 4, b = a + 4;
+    idx.push(a, a + 1, b + 1, a, b + 1, b);              // the top
+    idx.push(a + 2, a + 3, b + 3, a + 2, b + 3, b + 2);  // the front
+  }
+  slabGeo.setIndex(idx);
+  const slab = new THREE.Mesh(slabGeo, new THREE.MeshToonMaterial({ color: PAPER, gradientMap: tones, transparent: true }));
+  const ribbon = (dash) => {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(XS.length * 2 * 3), 3));
+    const ix = [];
+    for (let i = 0; i < XS.length - 1; i++) if (!dash || i % 5 < 3) ix.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2);
+    g.setIndex(ix);
+    return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: INK, transparent: true, side: THREE.DoubleSide }));
+  };
+  const inkLine = ribbon(false), offLine = ribbon(true);
+  const plunger = new THREE.Mesh(unit, new THREE.MeshToonMaterial({ color: ACCENT, gradientMap: tones, transparent: true }));
+  for (const m of [slab, inkLine, offLine, plunger]) { m.frustumCulled = false; m.visible = false; group.add(m); }
+
+  /* Idea has no size, so the source and the drain are given room: beyond the gate, lengths are drawn 1.9 times */
+  const wide = x => Math.sign(x) * (Math.abs(x) <= geo.reach ? Math.abs(x) : geo.reach + (Math.abs(x) - geo.reach) * 1.9);
+  const bump = x => Math.exp(-((x / 8.5) ** 2));
+  const base = x => FLOOR_S - (FLOOR_S - FLOOR_D) * smooth(-2, 16, x);
+  const hillY = (x, kT, grow) => base(x) + kT * KT * bump(x) * grow;
+
+  function setBox(mesh, i, b) {
+    const half = mesh.geometry.attributes.iHalf.array, at = mesh.geometry.attributes.iAt.array, o = i * 3;
+    if (!b) { half[o] = half[o + 1] = half[o + 2] = 0; return; }
+    for (let k = 0; k < 3; k++) { half[o + k] = (b[k * 2 + 1] - b[k * 2]) / 2; at[o + k] = (b[k * 2 + 1] + b[k * 2]) / 2; }
+  }
+
+  let lastKey = '';
+  const col = new THREE.Color();
+
+  /* state: { level, weights, style, hill (kT, now), on (0 to 1), dt, camera } */
+  function update(state) {
+    const { level, style } = state;
+    const bend = smooth(1.05, 1.95, level), melt = Math.max(0, level - 2);
+    const cut = level >= 1 ? 0 : DEPTH * (1 - smooth(0.08, 0.92, level));
+    /* toward Idea the chip shape goes: every part, turning paper-white, sinks into the floor the hill stands on */
+    const sink = Math.min(1, melt / 0.8);
+
+    /* the boxes: only when the bend, the cut or the sinking moved */
+    const key = bend.toFixed(4) + '|' + cut.toFixed(3) + '|' + sink.toFixed(4);
+    if (key !== lastKey) {
+      lastKey = key;
+      const { parts } = layout(bend);
+      /* what stands above the source and drain folds down first, then the neighbours sink, then the switch itself */
+      const s0 = sizesAt(bend), near = SIZE.gatePitch - s0.reach;
+      const down = b => {
+        if (!b || melt <= 0) return b;
+        const mid = (b[0] + b[1]) / 2, far = Math.abs(mid) > near || b[5] < -s0.side - 1;
+        const fold = b[2] >= s0.rise - 0.01 ? smooth(0, 0.3, melt) : 0;
+        const go = far ? smooth(0.05, 0.5, melt) : smooth(0.3, 0.8, melt);
+        if (fold >= 1 || go >= 1) return null;
+        const to = base(wide(mid)) - 1, y1 = mix(b[3], b[2], fold);
+        return [b[0], b[1], mix(b[2], Math.min(b[2], to), go), mix(y1, Math.min(y1, to), go), b[4], b[5]];
+      };
+      for (const name of MATERIALS) {
+        const mesh = meshes[name];
+        parts[name].forEach((b, i) => setBox(mesh, i, down(cut >= DEPTH ? b : cutBox(b, cut))));
+        mesh.geometry.attributes.iHalf.needsUpdate = mesh.geometry.attributes.iAt.needsUpdate = true;
+      }
+    }
+    /* a real edge is a little round; a plain section is drawn crisp */
+    bevel.value = mix(0.4, 0.1, smooth(0.1, 0.9, level));
+    for (const name of MATERIALS) {
+      const mat = meshes[name].material, s = style.materials[name];
+      mat.color.setRGB(s.color[0], s.color[1], s.color[2], THREE.SRGBColorSpace);
+      mat.roughness = s.rough;
+      mat.metalness = s.metal;
+      meshes[name].visible = sink < 1;
+    }
+    /* where the level shows what flows, the gate is bright while it is on and dull while it is off */
+    const gate = meshes.gate.material, flows = style.glow * (1 - smooth(0, 0.6, melt));
+    gate.color.lerp(col.set('#8fa3cf'), 0.75 * flows * (1 - state.on));
+    gate.emissive.set(ACCENT);
+    gate.emissiveIntensity = 0.5 * flows * state.on;
+    /* and the sheets light up with the colour of what flows through them, as strongly as the gate lets it flow */
+    meshes.sheet.material.color.lerp(col.set('#a9e0fa'), 0.7 * flows * state.flow);
+
+    /* the electrons */
+    const show = smooth(1.35, 1.9, level);
+    balls.visible = rims.visible = halo.visible = show > 0.01;
+    if (show > 0.01) {
+      sim.step(state.dt, state.hill);
+      const s = sizesAt(1), k = smooth(0.1, 0.9, melt), grow = smooth(0.15, 1, melt);
+      const yBox = u => 2.5 + u * (s.rise - 5), laneY = l => s.sheetY[l] + s.sheetThick / 2;
+      const srcMid = -(geo.reach + geo.span / 2), top = s.rise + s.contact * 0.9;
+      const camQ = state.camera.quaternion;
+      sim.list.forEach((p, i) => {
+        /* each electron has a place at Larger than life (xL, yL) and a place at Idea (xI, yI); the level blends them */
+        let xL = p.x, xI = wide(p.x), yL, yI, size = 1;
+        const hillTop = x => hillY(x, state.hill, grow) + R + 0.5;
+        if (p.state === SOURCE || p.state === DRAIN) {
+          yL = yBox(p.u);
+          yI = Math.max(hillTop(xI), (p.state === SOURCE ? FLOOR_S : FLOOR_D) + R + p.e * KT * (p.state === SOURCE ? 1 : 0.4));
+        } else if (p.state === CROSS) {
+          const a = smooth(0, 0.3, p.phase), b = Math.max(0, (p.phase - 0.3) / 0.7);
+          xL = p.phase < 0.3 ? mix(p.from, -geo.reach, a) : mix(-geo.reach, geo.reach + 1.5, b);
+          xI = p.phase < 0.3 ? mix(wide(p.from), -geo.reach, a) : xL;
+          yL = mix(yBox(p.fromU), laneY(p.lane), a);
+          yI = Math.max(hillTop(xI), mix(FLOOR_S + R + p.e * KT, hillTop(xI), a));
+        } else if (p.state === LEAVE) {
+          xL = mix(p.x, -srcMid, p.phase);
+          xI = wide(p.x) + 18 * p.phase;
+          yL = mix(yBox(p.u), top, p.phase);
+          yI = FLOOR_D + R + p.e * KT * 0.4 * (1 - p.phase);
+          size = 1 - p.phase;
+        } else {
+          xL = srcMid;
+          xI = mix(wide(srcMid) - 30, wide(srcMid), p.phase);
+          yL = mix(top, yBox(p.u), p.phase);
+          yI = FLOOR_S + R + p.e * KT * p.phase;
+          size = p.phase;
+        }
+        const x = mix(xL, xI, k), y = mix(yL, yI, k), z = mix(R + 0.3, -3.2, k), r = R * size * show;
+        pos.set(x, y, z);
+        balls.setMatrixAt(i, m4.compose(pos, quat.identity(), scl.setScalar(r)));
+        rims.setMatrixAt(i, m4.compose(pos, quat.identity(), scl.setScalar(r * 1.16)));
+        halo.setMatrixAt(i, m4.compose(pos, camQ, scl.setScalar(r * 5.2)));
+      });
+      for (const m of [balls, rims, halo]) m.instanceMatrix.needsUpdate = true;
+      rims.material.opacity = smooth(0.2, 0.9, melt);
+      halo.material.opacity = style.glow * (1 - 0.5 * k);
+      balls.material.emissiveIntensity = 0.25 + 0.35 * style.glow;
+    }
+
+    /* the hill */
+    const hillShow = smooth(0.2, 0.85, melt);
+    slab.visible = inkLine.visible = offLine.visible = plunger.visible = hillShow > 0.01;
+    if (hillShow > 0.01) {
+      const grow = smooth(0.15, 1, melt), bottom = FLOOR_D - 9;
+      const lp = inkLine.geometry.attributes.position.array, op = offLine.geometry.attributes.position.array;
+      /* an ink line keeps its thickness on a slope: it is drawn across the line, not straight up */
+      const across = (f, x) => { const d = (f(x + 0.4) - f(x - 0.4)) / 0.8, n = Math.hypot(1, d); return [-d / n, 1 / n]; };
+      const now = x => hillY(x, state.hill, grow), off = x => hillY(x, HILL_OFF, grow);
+      XS.forEach((x, i) => {
+        const y = now(x), o = i * 12, [nx, ny] = across(now, x), yo = off(x), [mx, my] = across(off, x);
+        slabPos.set([x, y, -SLAB, x, y, 0, x, y, 0, x, bottom, 0], o);
+        lp.set([x + nx * 0.3, y + ny * 0.3, 0.05, x - nx * 0.3, y - ny * 0.3, 0.05], i * 6);
+        op.set([x + mx * 0.16, yo + my * 0.16, 0.1, x - mx * 0.16, yo - my * 0.16, 0.1], i * 6);
+      });
+      slabGeo.attributes.position.needsUpdate = true;
+      slabGeo.computeVertexNormals();
+      inkLine.geometry.attributes.position.needsUpdate = true;
+      offLine.geometry.attributes.position.needsUpdate = true;
+      slab.material.opacity = hillShow;
+      inkLine.material.opacity = hillShow;
+      offLine.material.opacity = hillShow * 0.4;
+      /* the gate, now a block that presses the hill down */
+      const y0 = hillY(0, state.hill, grow), s = sizesAt(1);
+      const from = [(s.sheetsTop + s.gateTop) / 2 + s.oxide / 2, s.gateTop - s.sheetsTop - s.oxide];
+      const h = mix(from[1], 16, grow), yc = mix(from[0], y0 + 0.4 + h / 2, grow);
+      plunger.position.set(0, yc, mix(-s.side / 2, -SLAB + 6, grow));
+      plunger.scale.set(SIZE.gateLength, h, mix(s.side, 12, grow));
+      plunger.material.opacity = hillShow;
+    }
+  }
+
+  /* names on the picture, for the frame to place: each belongs to a level and fades with it */
+  function labels(w) {
+    const t = sizesAt(0), b = sizesAt(1), up = t.rise + t.contact + t.wire, pitch = SIZE.gatePitch;
+    return [
+      { text: 'gate', at: [0, t.gateTop, DEPTH], w: w.real },
+      { text: 'copper wire', at: [pitch * 1.5, up, DEPTH], w: w.real },
+      { text: 'contact', at: [-pitch * 1.5, t.rise + t.contact * 0.55, 92], w: w.real, on: true },
+      { text: 'silicon', at: [pitch * 2.6, -PLINTH * 0.5, DEPTH], w: w.real, on: true },
+      { text: 'gate', at: [0, t.gateTop, 0], w: w.cutaway },
+      { text: 'source', at: [-pitch / 2, t.rise * 0.5, 0], w: w.cutaway, on: true },
+      { text: 'drain', at: [pitch / 2, t.rise * 0.5, 0], w: w.cutaway, on: true },
+      { text: 'nanosheet', at: [-pitch - 8.5, t.sheetY[1] + t.sheetThick / 2, 0], w: w.cutaway, on: true, left: true },
+      { text: 'contact', at: [-pitch * 1.5, t.rise + t.contact * 0.5, 0], w: w.cutaway, on: true },
+      { text: 'copper wire', at: [pitch * 1.5, up, 0], w: w.cutaway },
+      { text: 'silicon', at: [pitch * 1.6, -PLINTH * 0.55, 0], w: w.cutaway, on: true },
+      { text: 'electrons', at: [-pitch / 2, b.rise, 0], w: w.larger },
+      { text: 'oxide', at: [0, b.sheetY[2] + b.sheetThick + b.oxide / 2, 0], w: w.larger, tiny: true }
+    ];
+  }
+
+  /* the scale bars: true size is shown with a bar wherever the level keeps it */
+  function bars(w) {
+    return [
+      { from: [0, -PLINTH, DEPTH + 16], to: [SIZE.gatePitch, -PLINTH, DEPTH + 16], text: `${SIZE.gatePitch} nm, gate to gate`, w: w.real },
+      { from: [-SIZE.gateLength / 2, -7, 0], to: [SIZE.gateLength / 2, -7, 0], text: `${SIZE.gateLength} nm gate`, w: w.cutaway }
+    ];
+  }
+
+  return { group, update, labels, bars, view, sim };
+}
+
+/* what each level keeps and bends for this place, for the frame's line of marks (every bend shows on screen) */
+export const marks = {
+  real: 'True size and materials. The glass that fills the gaps is left out so the parts can be seen.',
+  cutaway: 'True size, cut through the middle of the sheets. One plain colour for each material.',
+  larger: `Bent to be seen: the oxide ${(BENT.oxide / SIZE.oxide).toFixed(1)}× thick, the sheets ${(BENT.sheetThick / SIZE.sheetThick).toFixed(1)}×. A few dozen electrons stand for billions, slowed about a trillion times.`,
+  idea: 'No size here. Height is energy: an electron crosses only while heat lifts it above the hill.'
+};
+
+export const source = FACT_SOURCE;
+export { hillAt };

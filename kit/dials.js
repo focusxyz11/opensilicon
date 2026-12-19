@@ -1,0 +1,46 @@
+/* The dials. The level of visualization and every way of exploring is a value that eases toward its target, never a
+   switch to another view (the core, "Exploring it"). A gesture or a key sets a target; one tick a frame moves every
+   value; the picture reads the values, never the targets, so whatever it draws changes continuously. Time constants
+   after Machine Skill's lab kit. Ported from the second start's kit/dials.js. Pure: tested in node. */
+
+import { LEVELS } from './levels.js';
+
+export const DIALS = {
+  level: { min: 0, max: LEVELS.length - 1, value: 0, tau: 0.55 },   // 0: Real, to the last level
+  turn: { min: -0.7, max: 0.7, value: 0, tau: 0.18 },               // the visitor's turn of the picture, radians
+  tilt: { min: -0.12, max: 0.45, value: 0, tau: 0.18 },             // and its tilt
+  supply: { min: 0.8, max: 1.8, value: 1.8, tau: 0.12 }             // V: the one control
+};
+
+const SNAP = 1e-4;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+export function createDials(spec = DIALS) {
+  const d = Object.fromEntries(Object.entries(spec).map(([k, s]) => [k, { ...s, target: s.value }]));
+  const get = k => {
+    if (!d[k]) throw new RangeError(`unknown dial "${k}"`);
+    return d[k];
+  };
+  return {
+    names: Object.keys(d),
+    value: k => get(k).value,
+    target: k => get(k).target,
+    /* aim a dial; it gets there on its own, eased */
+    set(k, target) { const s = get(k); s.target = clamp(target, s.min, s.max); },
+    nudge(k, by) { const s = get(k); s.target = clamp(s.target + by, s.min, s.max); },
+    /* move a dial at once, value and target (tests, reduced motion) */
+    jump(k, v) { const s = get(k); s.value = s.target = clamp(v, s.min, s.max); },
+    /* move every dial one frame; with `still` (reduced motion) every dial lands at once */
+    tick(dt, { still = false } = {}) {
+      let moved = false;
+      for (const s of Object.values(d)) {
+        if (s.value === s.target) continue;
+        s.value = still ? s.target : s.value + (s.target - s.value) * (1 - Math.exp(-Math.max(0, dt) / s.tau));
+        if (Math.abs(s.target - s.value) < SNAP) s.value = s.target;
+        moved = true;
+      }
+      return moved;
+    },
+    settled: () => Object.values(d).every(s => s.value === s.target)
+  };
+}
