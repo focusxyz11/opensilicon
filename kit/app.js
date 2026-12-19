@@ -18,7 +18,12 @@ const QUESTION = 'Where does the digital world end and the physical begin?';
 const world = document.getElementById('world');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const stage = createStage(world);
+let stage;
+try { stage = createStage(world); } catch (error) {
+  /* no WebGL: say so in the frame's own type, and stop */
+  document.getElementById('frame').innerHTML = `<header class="top"><h1 class="question">${QUESTION}</h1><p class="level-line">This page draws in 3D and needs WebGL, which this browser has switched off or does not have.</p></header>`;
+  throw error;
+}
 const dials = createDials();
 const place = createSwitch(stage);
 

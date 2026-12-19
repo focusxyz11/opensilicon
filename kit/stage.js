@@ -77,7 +77,9 @@ export function createStage(host) {
   scene.add(fill, key, key.target, rim, rim.target);
 
   /* the buffer the scene is drawn into, with its depth, and the lens that draws the buffer to the page */
-  const target = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType, samples: soft ? 0 : 4, depthTexture: new THREE.DepthTexture(2, 2) });
+  /* a wide-range buffer where the graphics chip can draw into one, else an ordinary one */
+  const wide = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
+  const target = new THREE.WebGLRenderTarget(2, 2, { type: wide ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: soft ? 0 : 4, depthTexture: new THREE.DepthTexture(2, 2) });
   const lens = new THREE.ShaderMaterial({
     defines: { TAPS: soft ? 14 : 44 },
     uniforms: {
