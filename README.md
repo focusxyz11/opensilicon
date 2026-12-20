@@ -8,6 +8,6 @@ An open lab where you take today's computer apart and invent the next one, in on
 - **The system:** [the canvas](https://claude.ai/artifact/NarqeqL5brvDR1kUoshnNk), one picture.
 - **The earlier lab:** [cc.opensilicon.cc](https://cc.opensilicon.cc), a source to port from.
 
-Cleared on 14 December 2026 to be rebuilt, structure first. What was here before is kept on the branch `second-start`.
+Cleared on 14 December 2026 to be rebuilt, one slice first: the switch at every level, then the gate. What was here before is kept on the branch `second-start`.
 
 MIT licence.
