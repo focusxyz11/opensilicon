@@ -74,9 +74,11 @@ goTo(fromHash(), true);
 addEventListener('hashchange', () => goTo(fromHash()));
 
 /* input: the wheel runs along the take, the arrow keys step from stop to stop; a drag turns the picture */
-let idle = 0;
+let idle = 0, rest = 0;   // when the wheel last moved; the level it last settled on
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-world.addEventListener('wheel', e => {
+/* the wheel is heard anywhere on the page, so a name or a line of words under the pointer does not swallow it */
+addEventListener('wheel', e => {
+  if (e.target === frame.slider) return;
   e.preventDefault();
   /* at the gate the levels are reached from the level dial; the wheel goes on down to the switch */
   if (aim.level > 0 || (e.deltaY > 0 && aim.zoom === 1)) aim.level = clamp(aim.level + e.deltaY * 0.0022, 0, LEVEL_IDS.length - 1);
@@ -132,8 +134,11 @@ function tick(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
   /* a wheel that has come to rest lets the level settle on the nearest stop, and the zoom on a place it is close to */
+  if (!idle && Number.isInteger(aim.level)) rest = aim.level;
   if (idle && now - idle > 500 && !drag) {
-    aim.level = Math.round(aim.level);
+    /* one notch of a wheel is enough to go on to the next level: a small move commits, it does not fall back */
+    const moved = aim.level - rest;
+    aim.level = Math.abs(moved) > 0.15 ? clamp(rest + Math.sign(moved) * Math.max(1, Math.round(Math.abs(moved))), 0, LEVEL_IDS.length - 1) : rest;
     for (const z of [0, ZG, 1]) if (Math.abs(aim.zoom - z) < 0.03) aim.zoom = z;
     idle = 0;
   }
@@ -147,7 +152,10 @@ function tick(now) {
   const zoom = dials.value('zoom'), level = dials.value('level'), weights = weightsAt(level), style = styleAt(weights);
   /* which place is in view: the gate down to halfway toward the switch, then the switch */
   const toSwitch = smooth(ZG, 1, zoom), atGate = zoom < (ZG + 1) / 2, near = smooth(ZG - 0.08, ZG, zoom);
-  const fG = frameAt(gateView.frames, weights), fS = frameAt(view.frames, weights);
+  /* at the gate the camera moves first and the picture changes under it: up above before the cut comes down, and
+     down to the side before the hills rise */
+  const camAt = level < 1 ? smooth(0, 0.65, level) : level < 2 ? level : 2 + smooth(0, 0.55, level - 2);
+  const fG = frameAt(gateView.frames, weightsAt(camAt)), fS = frameAt(view.frames, weights);
   const f = { span: Math.exp(mix(Math.log(fG.span), Math.log(fS.span), toSwitch)), tilt: mix(fG.tilt, fS.tilt, toSwitch), turn: mix(fG.turn, fS.turn, toSwitch), center: fG.center.map((c, i) => mix(c, fS.center[i], toSwitch)) };
   /* the zoom sets the width of the picture down to the gate; from there the places' own frames do */
   const span = zoom < ZG ? spanAt(zoom) * (f.span / VIEW.gate) ** near : f.span;
@@ -169,7 +177,7 @@ function tick(now) {
   on += (want - on) * (still ? 1 : 1 - Math.exp(-dt / 0.09));
   const supply = dials.value('supply'), push = pushAt(supply, threshold), hill = hillAt(on, push);
   const [w, h] = size, height = stage.camera.position.y - center[1];
-  const top = smooth(0.08, 0.92, level), bend = smooth(1.05, 1.95, level);
+  const top = smooth(0.4, 0.95, level), bend = smooth(1.05, 1.95, level);
   chip.update({ span, height, style, pixels: h });
   /* the gate stands on the switch's ground: while it is in view the ground takes the gate's cut and keeps the
      switch's own marks off */
@@ -185,7 +193,9 @@ function tick(now) {
   frame.setZoom(zoom, wide(span));
   const id = LEVELS[Math.round(level)].id;
   frame.setLevel(level, zoom < ZG - 0.012 ? marksAt(span) : atGate ? gateMarks[id] : marks[id]);
-  const pin = l => ({ ...l, px: stage.project(...l.at) }), rule = b => ({ ...b, a: stage.project(...b.from), b: stage.project(...b.to) });
+  /* a name belongs to its level: between two levels neither level's names are in the way */
+  const own = v => smooth(0.5, 1, v);
+  const pin = l => ({ ...l, w: own(l.w), px: stage.project(...l.at) }), rule = b => ({ ...b, w: own(b.w), a: stage.project(...b.from), b: stage.project(...b.to) });
   const sw = smooth(0.97, 1, zoom), gw = smooth(ZG - 0.02, ZG, zoom) * (1 - smooth(ZG + 0.005, ZG + 0.03, zoom));
   frame.setLabels([...place.labels(weights).map(l => ({ ...l, w: l.w * sw })), ...gate.labels(weights).map(l => ({ ...l, w: l.w * gw })), ...chip.labels(span)].map(pin));
   frame.setBars([...place.bars(weights).map(b => ({ ...b, w: b.w * sw })), ...gate.bars(weights).map(b => ({ ...b, w: b.w * gw })), ...chip.bars(span)].map(rule));

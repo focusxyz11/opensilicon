@@ -16,7 +16,7 @@ import { createCharge, reads, NS, NX, OUT, PX, PS, AWAY } from './charge.js';
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
-const R = 1.5, KT = 4.0, SLAB = 20;        // as at the switch: an electron's drawn size, a kT of height, the paper's depth
+const R = 1.5, KT = 2.5, SLAB = 20;        // an electron's drawn size and the paper's depth as at the switch; a kT of height is drawn lower here, to leave room for two hills
 const ROW = SIZE.rowPitch;                 // the p switch is one row in front of the n switch
 const X_S = -SIZE.gatePitch / 2, X_D = SIZE.gatePitch / 2;   // the middles of the sources and of the drains
 const track = k => BARED - SIZE.wirePitch * 0.25 + k * SIZE.wirePitch;   // the lowest wiring layer's tracks (places/chip keeps the same step)
@@ -26,10 +26,10 @@ const A = -20, B = 20;                     // Idea: where the two hills stand
 
 export const view = {
   frames: {
-    real: { span: 430, center: [0, 40, ROW / 2], tilt: 0.62, turn: 0.5 },
-    cutaway: { span: 250, center: [0, 27, ROW / 2], tilt: 1.3, turn: 0 },
-    larger: { span: 170, center: [0, 27, ROW / 2], tilt: 1.3, turn: 0 },
-    idea: { span: 150, center: [0, 26, -6], tilt: 0.27, turn: 0.2 }
+    real: { span: 430, center: [0, 40, ROW / 2], tilt: 0.7, turn: 0.34 },
+    cutaway: { span: 260, center: [0, 27, ROW * 0.7], tilt: 1.3, turn: 0 },
+    larger: { span: 190, center: [0, 27, ROW * 0.7], tilt: 1.3, turn: 0 },
+    idea: { span: 150, center: [0, 24, -6], tilt: 0.27, turn: 0.2 }
   }
 };
 
@@ -55,7 +55,7 @@ export function wiring() {
 /* Idea: the height at x. left: the ground side; right: the supply side; middle: the output wire, at `level` between
    them; hills of hA and hB kT */
 export function profileAt(x, { supply, level, hA, hB }) {
-  const low = HIGH - DROP * supply / 1.8, mid = mix(low, HIGH, level), bump = c => Math.exp(-(((x - c) / 6.5) ** 2));
+  const low = HIGH - DROP * supply / 1.8, mid = mix(low, HIGH, level), bump = c => Math.exp(-(((x - c) / 8) ** 2));
   return HIGH + (mid - HIGH) * smooth(A - 5, A + 5, x) + (low - mid) * smooth(B - 5, B + 5, x) + KT * (hA * bump(A) + hB * bump(B));
 }
 
@@ -81,7 +81,7 @@ export function createGate(stage, kit, marks) {
   const sim = createCharge({});
   const dots = marks.electrons(group, sim.list.length);
   const paper = marks.profile(group, Array.from({ length: 121 }, (_, i) => -75 + i * 1.25), SLAB);
-  const beam = marks.block(group);
+  const beam = marks.block(group), post = marks.strokes(group, 1);
 
   let lastLid = -1, level = 0, soft = 0;
 
@@ -91,7 +91,7 @@ export function createGate(stage, kit, marks) {
   function update(state) {
     const { style } = state;
     level = state.level;
-    const top = smooth(0.08, 0.92, level), bend = smooth(1.05, 1.95, level), melt = Math.max(0, level - 2);
+    const top = smooth(0.4, 0.95, level), bend = smooth(1.05, 1.95, level), melt = Math.max(0, level - 2);
     const s = sizesAt(bend), lidAt = lidHeight(s, top), cutY = lidHeight(s, 1);
     group.visible = state.shown > 0;
     if (!group.visible) return;
@@ -138,7 +138,7 @@ export function createGate(stage, kit, marks) {
       dots.done(smooth(0.2, 0.9, melt), style.glow * (1 - 0.5 * k));
 
       /* the idea: the paper, and the input as one beam that presses one hill down as it lets the other up */
-      const grow = smooth(0.2, 0.85, melt);
+      const grow = smooth(0.45, 0.95, melt);
       paper.set(x => profileAt(x, hills), HIGH - DROP - 12, grow);
       beam.visible = grow > 0.01;
       if (beam.visible) {
@@ -147,8 +147,11 @@ export function createGate(stage, kit, marks) {
         beam.rotation.z = Math.atan2(yb - ya, B - A);
         beam.scale.set(Math.hypot(B - A, yb - ya) + 10, 2.4, 10);
         beam.material.opacity = grow;
+        /* it rocks on a post that stands on the output's own level */
+        post.put(0, [-0.5, 0.5, profileAt(0, hills), (ya + yb) / 2 - 1.2, -SLAB + 5.5, -SLAB + 6.5]);
       }
-    } else { paper.set(() => 0, 0, 0); beam.visible = false; }
+      post.done(grow);
+    } else { paper.set(() => 0, 0, 0); beam.visible = false; post.done(0); }
   }
 
   function labels(w) {
@@ -168,9 +171,9 @@ export function createGate(stage, kit, marks) {
       { text: 'supply', at: [52, cut, Z_SUP], w: w.larger, down: true },
       { text: 'input', at: [-52, cut, Z_IN], w: w.larger, on: true },
       { text: 'output wire', at: [64, cut, Z_OUT], w: w.larger, on: true },
-      { text: 'ground', at: [-52, profileAt(-52, hills) + 9, -3], w: w.idea },
-      { text: 'output', at: [0, profileAt(0, hills) + 9, -3], w: w.idea },
-      { text: 'supply', at: [52, profileAt(52, hills) + 9, -3], w: w.idea },
+      { text: 'ground: reads 0', at: [-52, profileAt(-52, hills) + 9, -3], w: w.idea },
+      { text: `output wire: reads ${reads(soft)}`, at: [0, profileAt(0, hills) - 7, 0], w: w.idea, down: true },
+      { text: 'supply: reads 1', at: [52, profileAt(52, hills) + 9, -3], w: w.idea },
       { text: 'input', at: [0, profileAt(0, hills) + KT * HILL_OFF + 8, -14], w: w.idea }
     ];
   }
