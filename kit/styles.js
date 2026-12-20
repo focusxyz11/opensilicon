@@ -10,7 +10,7 @@
 import { LEVEL_IDS } from './levels.js';
 
 /* every material a place may name */
-export const MATERIALS = ['silicon', 'gate', 'sheet', 'oxide', 'doped', 'spacer', 'contact', 'copper'];
+export const MATERIALS = ['silicon', 'gate', 'sheet', 'oxide', 'doped', 'spacer', 'contact', 'copper', 'coat'];
 
 /* what flows, the same at every level */
 export const FLOWS = { electron: '#14aee8', heat: '#f0642f' };
@@ -20,7 +20,7 @@ export const INK = '#1f232b', PAPER = '#f5f2eb', ACCENT = '#3b74e6';
 const matte = color => ({ color, rough: 0.92, metal: 0 });
 const PLAIN = {
   silicon: matte('#d9d5ca'), gate: matte(ACCENT), sheet: matte('#f3e8cf'), oxide: matte('#ffffff'),
-  doped: matte('#e9c49a'), spacer: matte('#c6c4bd'), contact: matte('#a09e97'), copper: matte('#c98b58')
+  doped: matte('#e9c49a'), spacer: matte('#c6c4bd'), contact: matte('#a09e97'), copper: matte('#c98b58'), coat: matte('#8d8172')
 };
 const paper = Object.fromEntries(MATERIALS.map(m => [m, matte(PAPER)]));
 
@@ -35,7 +35,8 @@ export const STYLES = {
       doped: { color: '#5d616a', rough: 0.55, metal: 0.35 },
       spacer: { color: '#74766f', rough: 0.62, metal: 0 },
       contact: { color: '#868a91', rough: 0.32, metal: 1 },
-      copper: { color: '#d08650', rough: 0.4, metal: 0.82 }
+      copper: { color: '#d08650', rough: 0.4, metal: 0.82 },
+      coat: { color: '#3b3632', rough: 0.55, metal: 0.1 }
     }
   },
   cutaway: { sky: '#ece9e2', edge: '#d9d5cc', key: 2.3, fill: 0.95, rim: 0.4, env: 0.55, shadow: 0.3, glow: 0, line: 0.5, fog: 0.85, dof: 0.3, haze: 1, grain: 0, exposure: 0.84, materials: PLAIN },

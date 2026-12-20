@@ -10,11 +10,11 @@ import { SIZE, BENT } from './size.js';
 
 export const GATES = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
 export const ROWS = [-1, 0, 1];
-export const FAR_GATES = 26, FAR_ROWS = 14;   // drawn: how many gates and stacks the field reaches, each way
-export const FIELD = 1190;     // drawn: how far the field is drawn, each way; the haze takes it before its edge
-export const DEPTH = FIELD;    // where a cut starts from: the front of the field
+export const FAR_GATES = 50, FAR_ROWS = 27;   // drawn: how many gates and stacks the field reaches, each way
+export const FIELD = 2200;     // drawn: how far the field is drawn, each way; the haze takes it before its edge, on the way down too
+export const DEPTH = 1190;     // where a cut starts from: in front of everything the picture shows at the switch
 export const DEEP = 300;       // drawn: how much of the silicon under the switches is drawn
-export const BARED = -140;     // drawn: the first copper wires are taken off in front of here, as a sample is prepared, so the switches show
+export const BARED = -140;     // drawn: the first copper wires are lifted off in front of here, so the switches show
 
 /* the sizes at a bend from 0 (true size) to 1 (Larger than life) */
 export function sizesAt(bend = 0) {
@@ -32,7 +32,7 @@ export function sizesAt(bend = 0) {
 
 export function layout(bend = 0) {
   const s = sizesAt(bend), ox = s.oxide;
-  const mk = () => ({ silicon: [], gate: [], sheet: [], oxide: [], doped: [], spacer: [], contact: [], copper: [] });
+  const mk = () => ({ silicon: [], gate: [], sheet: [], oxide: [], doped: [], spacer: [], contact: [], copper: [] });   // no top coat here: places/chip
   const parts = mk(), far = mk();
   parts.silicon.push([-FIELD, FIELD, -DEEP, 0, -FIELD, FIELD]);
 
@@ -96,7 +96,12 @@ export function layout(bend = 0) {
       to.doped.push([x0, x1, 0, s.rise, c - s.side, c + s.side]);
       to.contact.push([mid - 7, mid + 7, s.rise, s.rise + s.contact, c - 12, c + 12]);
     }
-    (near ? parts : far).copper.push([mid - 9, mid + 9, s.rise + s.contact, s.rise + s.contact + s.wire, -FIELD, BARED]);
+  }
+  /* the first copper wires, the lowest layer of the wiring: they run across the gates, and those in front of BARED
+     are lifted off with the rest of the wiring (places/chip) */
+  for (let k = 0; BARED - s.wirePitch * (k + 0.75) > -FIELD; k++) {
+    const zc = BARED - s.wirePitch * (k + 0.25);
+    far.copper.push([-FIELD, FIELD, s.rise + s.contact, s.rise + s.contact + s.wire, zc - s.wirePitch / 4, zc + s.wirePitch / 4]);
   }
   return { parts, far, sizes: s };
 }

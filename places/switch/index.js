@@ -33,64 +33,20 @@ export const view = {
   }
 };
 
-export function createSwitch(stage) {
-  const { THREE, RoundedBoxGeometry, scene } = stage;
+export function createSwitch(stage, kit) {
+  const { THREE, scene } = stage;
   const group = new THREE.Group();
   scene.add(group);
   const unit = new THREE.BoxGeometry(1, 1, 1);
   const m4 = new THREE.Matrix4(), pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scl = new THREE.Vector3();
 
-  /* one instanced mesh a material, for the switches drawn in full, and one more for the field beyond. Every box has
-     the same small rounded edge whatever its size, so an edge catches the light as a real edge does: the box is
-     drawn from a rounded unit cube whose core is stretched to the box and whose rounding keeps its radius (uBevel,
-     in nm). At Real a material also has a little grain (uGrain): no real surface is one flat colour. */
-  const round = new RoundedBoxGeometry(1, 1, 1, 2, 0.25);
-  {
-    const p = round.attributes.position, n = round.attributes.normal, core = new Float32Array(p.count * 3);
-    for (let i = 0; i < p.count; i++) for (let k = 0; k < 3; k++) core[i * 3 + k] = (p.array[i * 3 + k] - n.array[i * 3 + k] * 0.25) / 0.25;
-    round.setAttribute('aCore', new THREE.BufferAttribute(core, 3));
-  }
-  const bevel = { value: 0.4 }, grain = { value: 1 };
-  const shape = shader => {
-    shader.uniforms.uBevel = bevel;
-    shader.vertexShader = 'attribute vec3 aCore;\nattribute vec3 iHalf;\nattribute vec3 iAt;\nuniform float uBevel;\nvarying vec3 vAt;\n' + shader.vertexShader
-      .replace('#include <begin_vertex>', 'float rr = min(uBevel, 0.45 * min(iHalf.x, min(iHalf.y, iHalf.z)));\nvec3 transformed = aCore * (iHalf - rr) + normal * rr + iAt;\nvAt = transformed;');
-  };
-  const NOISE = `uniform float uGrain; varying vec3 vAt;
-float h31(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
-float vnoise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(h31(i), h31(i + vec3(1, 0, 0)), f.x), mix(h31(i + vec3(0, 1, 0)), h31(i + vec3(1, 1, 0)), f.x), f.y),
-             mix(mix(h31(i + vec3(0, 0, 1)), h31(i + vec3(1, 0, 1)), f.x), mix(h31(i + vec3(0, 1, 1)), h31(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
-`;
-  const surface = shader => {
-    shape(shader);
-    shader.uniforms.uGrain = grain;
-    shader.fragmentShader = NOISE + shader.fragmentShader
-      .replace('#include <color_fragment>', '#include <color_fragment>\nfloat grainAt = vnoise(vAt * 0.8) * 0.5 + vnoise(vAt * 2.6) * 0.5;\ndiffuseColor.rgb *= 1.0 + uGrain * 0.17 * (grainAt - 0.5);')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor * (1.0 + uGrain * 0.8 * (grainAt - 0.5)), 0.05, 1.0);');
-  };
+  /* one instanced mesh a material, for the switches drawn in full, and one more for the field beyond */
   const first = layout(0);
   const meshes = {}, farMeshes = {};
-  const boxes = (count, mat, shadow) => {
-    const g = round.clone();
-    g.setAttribute('iHalf', new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3));
-    g.setAttribute('iAt', new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3));
-    const mesh = new THREE.InstancedMesh(g, mat, count);
-    if (shadow) {
-      mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
-      mesh.customDepthMaterial.onBeforeCompile = shape;
-    }
-    mesh.castShadow = shadow;
-    mesh.receiveShadow = true;
-    mesh.frustumCulled = false;
-    group.add(mesh);
-    return mesh;
-  };
-  for (const name of MATERIALS) {
-    const mat = new THREE.MeshStandardMaterial();
-    mat.onBeforeCompile = surface;
-    meshes[name] = boxes(first.parts[name].length, mat, true);
-    if (first.far[name].length) farMeshes[name] = boxes(first.far[name].length, mat, false);
+  const NAMES = Object.keys(first.parts);
+  for (const name of NAMES) {
+    meshes[name] = kit.mesh(group, first.parts[name].length, kit.materials[name], true);
+    if (first.far[name].length) farMeshes[name] = kit.mesh(group, first.far[name].length, kit.materials[name], false);
   }
 
   /* the electrons: a shaded ball, an ink rim for Idea, a soft glow for Larger than life */
@@ -174,16 +130,11 @@ float vnoise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
   const base = x => FLOOR_S - (FLOOR_S - FLOOR_D) * smooth(-2, 16, x);
   const hillY = (x, kT, grow) => base(x) + kT * KT * bump(x) * grow;
 
-  function setBox(mesh, i, b) {
-    const half = mesh.geometry.attributes.iHalf.array, at = mesh.geometry.attributes.iAt.array, o = i * 3;
-    if (!b) { half[o] = half[o + 1] = half[o + 2] = 0; return; }
-    for (let k = 0; k < 3; k++) { half[o + k] = (b[k * 2 + 1] - b[k * 2]) / 2; at[o + k] = (b[k * 2 + 1] + b[k * 2]) / 2; }
-  }
-
   let lastKey = '';
   const col = new THREE.Color();
 
-  /* state: { level, weights, style, hill (kT, now), on (0 to 1), dt, camera } */
+  /* state: { level, weights, style, hill (kT, now), on (0 to 1), dt, camera, near: 0 while the zoom is too far out
+     for the switches to show, 1 at the switch } */
   function update(state) {
     const { level, style } = state;
     const bend = smooth(1.05, 1.95, level), melt = Math.max(0, level - 2);
@@ -210,19 +161,16 @@ float vnoise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
       for (const [set, from] of [[meshes, parts], [farMeshes, far]]) {
         for (const name of Object.keys(set)) {
           const mesh = set[name];
-          from[name].forEach((b, i) => setBox(mesh, i, down(cut >= DEPTH ? b : cutBox(b, cut))));
-          mesh.geometry.attributes.iHalf.needsUpdate = mesh.geometry.attributes.iAt.needsUpdate = true;
+          from[name].forEach((b, i) => kit.set(mesh, i, down(cut >= DEPTH ? b : cutBox(b, cut))));
+          kit.sent(mesh);
         }
       }
     }
     /* a real edge is a little round; a plain section is drawn crisp */
-    bevel.value = mix(0.45, 0.1, smooth(0.1, 0.9, level));
-    grain.value = style.grain;
-    for (const name of MATERIALS) {
-      const mat = meshes[name].material, s = style.materials[name];
-      mat.color.setRGB(s.color[0], s.color[1], s.color[2], THREE.SRGBColorSpace);
-      mat.roughness = s.rough;
-      mat.metalness = s.metal;
+    kit.bevel.value = mix(0.45, 0.1, smooth(0.1, 0.9, level));
+    /* this far out the switches are smaller than a dot: the place is not drawn */
+    group.visible = state.near > 0;
+    for (const name of NAMES) {
       meshes[name].visible = sink < 1;
       if (farMeshes[name]) farMeshes[name].visible = melt < 0.5;
     }
@@ -331,7 +279,7 @@ float vnoise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 *
     const t = sizesAt(0), b = sizesAt(1), up = t.rise + t.contact + t.wire, pitch = SIZE.gatePitch, gap = SIZE.rowPitch / 2;
     return [
       { text: 'gate', at: [-pitch, t.gateTop, gap], w: w.real },
-      { text: 'copper wire', at: [pitch * 1.5, up, BARED], w: w.real },
+      { text: 'copper wire', at: [pitch * 1.5, up, BARED - 7.5], w: w.real },
       { text: 'contact', at: [pitch * 0.5, t.rise + t.contact * 0.5, SIZE.rowPitch + 12], w: w.real, left: true },
       { text: 'gate', at: [0, t.gateTop, 0], w: w.cutaway },
       { text: 'source', at: [-pitch / 2, t.rise * 0.5, 0], w: w.cutaway, on: true },

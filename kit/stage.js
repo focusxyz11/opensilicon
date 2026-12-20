@@ -111,8 +111,9 @@ export function createStage(host) {
   }
 
   /* the camera looks at `center` from far enough for `span` to fill the picture; tilt above the floor, turn around
-     it. The light, its shadow, the haze and the lens all follow the same span, so the stage works at any size. */
-  function setCamera({ span, center, tilt, turn }) {
+     it. The light, its shadow, the haze and the lens all follow the same span, so the stage works at any size.
+     `shade`: how far from the middle shadows are cast, in spans. */
+  function setCamera({ span, center, tilt, turn, shade = 0.9 }) {
     const aspect = camera.aspect, fit = span / (2 * Math.tan((FOV * Math.PI) / 360));
     const d = fit * 1.12 * Math.max(1, 1.45 / aspect);
     camera.position.set(center[0] + d * Math.cos(tilt) * Math.sin(turn), center[1] + d * Math.sin(tilt), center[2] + d * Math.cos(tilt) * Math.cos(turn));
@@ -125,7 +126,7 @@ export function createStage(host) {
     key.target.position.set(center[0], center[1], center[2]);
     rim.position.set(center[0] + span * 0.9, center[1] + span * 0.7, center[2] - span * 1.2);
     rim.target.position.set(center[0], center[1], center[2]);
-    const r = span * 0.9;
+    const r = span * shade;   // how far from the middle shadows are cast: wider where the picture shows more ground
     Object.assign(key.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: span * 0.2, far: span * 4.5 });
     key.shadow.bias = -0.0004;
     key.shadow.normalBias = (2 * r / key.shadow.mapSize.x) * 1.5;

@@ -8,7 +8,7 @@ import { LEVELS } from './levels.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-export function createFrame(host, { question, onLevel, onSupply, supply }) {
+export function createFrame(host, { question, onLevel, onZoom, onSupply, supply }) {
   host.innerHTML = '';
   const top = el('header', 'top');
   const q = el('h1', 'question', question);
@@ -34,7 +34,19 @@ export function createFrame(host, { question, onLevel, onSupply, supply }) {
   });
   const row = el('div', 'stops');
   row.append(...stops);
-  dial.append(track, row);
+  /* above it, the zoom: from the whole chip down to the switch, with the width of the picture on its knob */
+  const zoom = el('div', 'zoom');
+  const ends = ['The chip', 'The switch'].map((name, i) => {
+    const b = el('button', 'stop', name);
+    b.type = 'button';
+    b.addEventListener('click', () => onZoom(i));
+    return b;
+  });
+  const rail = el('div', 'track'), grip = el('div', 'knob'), across = el('span', 'across');
+  grip.append(across);
+  rail.append(grip);
+  zoom.append(ends[0], rail, ends[1]);
+  dial.append(zoom, track, row);
 
   const marks = el('p', 'marks');
   const source = el('p', 'source');
@@ -71,12 +83,19 @@ export function createFrame(host, { question, onLevel, onSupply, supply }) {
 
   return {
     /* level: the dial's value; shows the nearest level's words, fading as the dial passes between two */
-    setLevel(value, marksBy) {
+    /* zoom: 0 the chip, 1 the switch; width: the picture's, in words. Away from the switch only Real is shown. */
+    setZoom(value, width) {
+      grip.style.left = `${value * 100}%`;
+      if (across.textContent !== width) across.textContent = width;
+      ends.forEach((b, k) => b.setAttribute('aria-current', Math.round(value) === k ? 'true' : 'false'));
+      row.style.opacity = track.style.opacity = String(0.4 + 0.6 * Math.max(0, Math.min(1, (value - 0.9) / 0.1)));
+    },
+    setLevel(value, words) {
       const i = Math.round(value), near = 1 - Math.min(1, Math.abs(value - i) * 2.4);
       lvlName.textContent = LEVELS[i].name;
       lvlQ.textContent = LEVELS[i].question;
       lvl.style.opacity = marks.style.opacity = String(near);
-      marks.textContent = marksBy[LEVELS[i].id];
+      if (marks.textContent !== words) marks.textContent = words;
       knob.style.left = `${(value / (LEVELS.length - 1)) * 100}%`;
       stops.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
     },

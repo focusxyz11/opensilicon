@@ -25,6 +25,26 @@ export const FACTS = [
       sheetGap: { value: 10, unit: 'nm', kind: 'estimate', note: "read off the section by the article's author" },
       innerSpacer: { value: 5, unit: 'nm', kind: 'estimate', note: "read off the section by the article's author" }
     }
+  },
+  {
+    id: 'intel-4-wiring',
+    topic: 'wiring',
+    label: "Intel 4's wiring: eighteen layers of metal, the lowest at a 30 nm pitch",
+    value: '18 metal layers; M0 at the fin pitch (30 nm), M1 and M3 at the gate pitch (50 nm), M2 and M4 at 1.5 times the fin pitch (45 nm)',
+    detail: "Intel 4's interconnect design rules as Semiconductor Digest reported them from Intel's 2022 VLSI paper: an 18-layer metal stack; the M0 pitch matches the fin pitch, M1 and M3 match the contacted gate pitch, and M2 and M4, which run parallel to the fins, are at 1.5 times the fin pitch. The fin pitch is 30 nm and the gate pitch 50 nm. The pitches of the thirteen layers above M4 are in a table printed as an image and are not recorded here. IBM published no wiring sizes for its 2 nm test chip, so the lab draws this chip's.",
+    kind: 'reported',
+    source: 'Semiconductor Digest',
+    published: '2022-10-01',
+    url: 'https://semiconductor-digest.com/?p=20581',
+    verified: '2026-12-19',
+    figures: {
+      layers: { value: 18, unit: 'layers' },
+      m0Pitch: { value: 30, unit: 'nm' },
+      m1Pitch: { value: 50, unit: 'nm', note: "the gate pitch of Intel 4" },
+      m2Pitch: { value: 45, unit: 'nm' },
+      m3Pitch: { value: 50, unit: 'nm', note: "the gate pitch of Intel 4" },
+      m4Pitch: { value: 45, unit: 'nm' }
+    }
   }
 ];
 
