@@ -6,7 +6,7 @@
 import { LEVELS } from './levels.js';
 
 export const DIALS = {
-  zoom: { min: 0, max: 1, value: 0, tau: 0.5, speed: 0.22 },        // 0: the whole chip, 1: the switch; never faster than `speed` a second, so the way down is a journey, not a cut
+  zoom: { min: 0, max: 1, value: 0, tau: 0.5, speed: 0.09 },        // 0: the whole chip, 1: the switch; never faster than `speed` a second, so the way down is a journey, not a cut
   level: { min: 0, max: LEVELS.length - 1, value: 0, tau: 0.55 },   // 0: Real, to the last level
   turn: { min: -0.7, max: 0.7, value: 0, tau: 0.18 },               // the visitor's turn of the picture, radians
   tilt: { min: -0.12, max: 0.45, value: 0, tau: 0.18 },             // and its tilt

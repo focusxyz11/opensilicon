@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DIE, BUMP, LAYERS, STACK_TOP, LIFTS, VIEW } from '../places/chip/size.js';
+import { DIE, BUMP, LAYERS, STACK_TOP, LIFTS, VIEW, PACE, spanAt } from '../places/chip/size.js';
 import { liftsAt, focusAt, marksAt } from '../places/chip/index.js';
 import { fact, figure } from '../engines/data/facts.js';
 import { SIZE } from '../places/switch/size.js';
@@ -47,11 +47,25 @@ test('what lies over the switches lifts off in order, with no gap and no jump', 
   assert.equal(focusAt(VIEW.switch), 36);
 });
 
+test('the zoom is paced by what there is to see: every lift gets the same share of the dial', () => {
+  assert.ok(Math.abs(spanAt(0) / VIEW.chip - 1) < 1e-9);
+  assert.ok(Math.abs(spanAt(1) - VIEW.switch) < 1e-6);
+  let last = spanAt(0);
+  for (let z = 0.001; z <= 1; z += 0.001) { const s = spanAt(z); assert.ok(s < last, `the view only narrows, at ${z.toFixed(3)}`); last = s; }
+  const share = (PACE.down - PACE.lifts) / LIFTS.length;
+  LIFTS.forEach((l, i) => {
+    assert.ok(Math.abs(spanAt(PACE.lifts + i * share) / l.from - 1) < 1e-9, `${l.what} starts on its mark`);
+    /* in the first part of its turn it lies still, by the end it is off */
+    assert.equal(liftsAt(spanAt(PACE.lifts + (i + 0.2) * share))[i], 0);
+    assert.ok(liftsAt(spanAt(PACE.lifts + (i + 1) * share))[i] > 1 - 1e-6);
+  });
+});
+
 test('the way down is a journey: the zoom dial has a top speed', () => {
   const d = createDials();
   d.set('zoom', 1);
   d.tick(0.1);
   assert.ok(d.value('zoom') <= DIALS.zoom.speed * 0.1 + 1e-9);
-  for (let i = 0; i < 600; i++) d.tick(1 / 60);
+  for (let i = 0; i < 1200; i++) d.tick(1 / 60);
   assert.equal(d.value('zoom'), 1);
 });

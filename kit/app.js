@@ -10,7 +10,7 @@ import { styleAt } from './styles.js';
 import { createBoxes } from './boxes.js';
 import { createSwitch, view, marks, source } from '../places/switch/index.js';
 import { createChip, focusAt, marksAt } from '../places/chip/index.js';
-import { VIEW } from '../places/chip/size.js';
+import { spanAt, VIEW } from '../places/chip/size.js';
 import { hillAt, pushAt } from '../places/switch/electrons.js';
 import { runEngine } from '../engines/contract.js';
 import flip from '../engines/flip.js';
@@ -132,13 +132,14 @@ function tick(now) {
   dials.tick(dt, { still });
   const zoom = dials.value('zoom'), level = dials.value('level'), weights = weightsAt(level), style = styleAt(weights);
   const f = frameAt(weights), near = smooth(0.9, 1, zoom);
-  const span = Math.exp(mix(Math.log(VIEW.chip), Math.log(f.span), zoom));
+  /* the zoom sets the width of the picture down to the switch; from there the level's own frame does */
+  const span = spanAt(zoom) * (f.span / VIEW.switch) ** near;
   /* from far off the lens is stopped down, and grain too fine to see is left out */
   style.dof *= mix(0.35, 1, smooth(0.88, 1, zoom));
-  style.fog *= mix(1.08, 1, smooth(0.9, 1, zoom)) * mix(0.6, 1, smooth(0.05, 0.3, zoom));
+  style.fog *= mix(0.6, 1, smooth(0.05, 0.15, zoom)) * mix(1.2, 1, smooth(0.9, 1, zoom));   // over the wiring the words need a calmer ground
   /* on the way down the camera looks almost straight down, into the wiring, where one layer shows through the
      gaps of the next; it comes back level at the switch */
-  const steep = 0.85 * smooth(0.24, 0.5, zoom) * (1 - smooth(0.9, 0.99, zoom));
+  const steep = 0.85 * smooth(0.12, 0.3, zoom) * (1 - smooth(0.87, 0.99, zoom));
   stage.setStyle(style);
   kit.applyStyle(style, smooth(2500, 500, span));
   const center = [f.center[0] * near, mix(focusAt(span), f.center[1], near), f.center[2] * near];

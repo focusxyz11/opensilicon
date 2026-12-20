@@ -33,17 +33,48 @@ export const LAYERS = (() => {
 })();
 export const STACK_TOP = LAYERS.at(-1).y + LAYERS.at(-1).tall;   // the top of the wiring, above the silicon
 
-/* The zoom, as the width of the view. Each thing above the switches is lifted off while the view narrows from
-   `from` to `to`: the top coat and its bumps first, then the wiring from the top layer down, each when some eighty
-   of its wires cross the picture. The front of the lowest layer goes last; its back is left on. */
+/* The way down, as the width of the view. Each thing above the switches is lifted off while the view narrows from
+   `from` to `to`: the top coat and its bumps first, then the wiring from the top layer down, each when some
+   forty-five of its wires cross the picture, or a fifth closer than the last where the layers are too alike for
+   that. The front of the lowest layer goes last; its back is left on. */
 export const VIEW = { chip: 2.4e7, switch: 300 };
+const ACROSS = 45, CLOSER = 1.2;
 export const LIFTS = (() => {
-  const out = [{ what: 'coat', from: 8e5, to: 80 * LAYERS.at(-1).pitch }];
+  const out = [{ what: 'coat', from: 8e5, to: ACROSS * LAYERS.at(-1).pitch }];
   let at = out[0].to;
   for (let i = LAYERS.length - 1; i >= 0; i--) {
-    const next = i > 0 ? Math.min(80 * LAYERS[i - 1].pitch, at / 1.25) : at / 1.25;
+    const next = i > 0 ? Math.min(ACROSS * LAYERS[i - 1].pitch, at / CLOSER) : at / CLOSER;
     out.push({ what: LAYERS[i].name, layer: i, from: at, to: next });
     at = next;
   }
   return out;
 })();
+
+/* The zoom dial runs 0, the whole chip, to 1, the switch. It is paced by what there is to see, not by size: every
+   lift gets the same share of the dial, so a layer is on screen as long as any other whether the view narrows
+   fourfold under it or by a fifth. Between the marks the width eases, with no change of pace to feel. */
+export const PACE = { lifts: 0.15, down: 0.93 };   // where on the dial the lifting starts and where it is done
+const MARKS = (() => {
+  const z = [0], w = [VIEW.chip], share = (PACE.down - PACE.lifts) / LIFTS.length;
+  LIFTS.forEach((l, i) => { z.push(PACE.lifts + i * share); w.push(l.from); });
+  z.push(PACE.down, 1);
+  w.push(LIFTS.at(-1).to, VIEW.switch);
+  return { z, y: w.map(Math.log) };
+})();
+/* a curve through the marks that never turns back (Fritsch and Carlson's slopes) */
+const SLOPES = (() => {
+  const { z, y } = MARKS, n = z.length, d = [], m = new Array(n);
+  for (let i = 0; i < n - 1; i++) d.push((y[i + 1] - y[i]) / (z[i + 1] - z[i]));
+  m[0] = d[0];
+  m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
+  return m;
+})();
+/* the width of the view, in nm, at a place on the zoom dial */
+export function spanAt(zoom) {
+  const { z, y } = MARKS, v = Math.max(0, Math.min(1, zoom));
+  let i = 0;
+  while (i < z.length - 2 && v > z[i + 1]) i++;
+  const h = z[i + 1] - z[i], t = (v - z[i]) / h, t2 = t * t, t3 = t2 * t;
+  return Math.exp((2 * t3 - 3 * t2 + 1) * y[i] + (t3 - 2 * t2 + t) * h * SLOPES[i] + (-2 * t3 + 3 * t2) * y[i + 1] + (t3 - t2) * h * SLOPES[i + 1]);
+}

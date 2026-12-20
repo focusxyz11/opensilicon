@@ -307,7 +307,7 @@ export function createSwitch(stage, kit) {
 
 /* what each level keeps and bends for this place, for the frame's line of marks (every bend shows on screen) */
 export const marks = {
-  real: 'True size and materials, among its neighbours. As for a microscope, the wiring above and the glass between the parts are taken off; the first copper wires are left on at the back.',
+  real: 'True size and materials, among its neighbours. As for a microscope, the wiring above and the glass between the parts are taken off; the first copper wires, in their dark liner, are left on at the back.',
   cutaway: 'True size, cut through the middle of the sheets. One plain colour for each material.',
   larger: `Bent to be seen: the oxide ${(BENT.oxide / SIZE.oxide).toFixed(1)}× thick, the sheets ${(BENT.sheetThick / SIZE.sheetThick).toFixed(1)}×. A few dozen electrons stand for billions, slowed about a trillion times. Heat is drawn as a glow.`,
   idea: 'No size here. Height is energy: an electron crosses only while heat lifts it above the hill.'

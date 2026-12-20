@@ -1,22 +1,25 @@
 /* The chip the switch sits in, and the way down to it. At the start it is the whole die on the set, face up as it
    was made. As the view narrows, what lies over the switches is lifted off, one thing at a time: the top coat with
-   its bumps, then the wiring from its top layer down (the core's "pull apart"). Each rises toward the lens, goes out
-   of focus and is gone, and the next is in plain view. Only the wiring layers the picture can resolve are drawn as
+   its bumps, then the wiring from its top layer down (the core's "pull apart"). Each lies still to be looked at,
+   then rises toward the lens, growing as it comes, and is gone; the next is in plain view. Only the wiring layers the picture can resolve are drawn as
    wires, three at most; what lies under them is one plate until its turn comes. The back of the lowest layer is
    never lifted: it is the copper the switch's own place shows. Sizes: size.js. */
 
 import { DIE, BUMP, COAT, LAYERS, STACK_TOP, LIFTS, VIEW } from './size.js';
+
+const HELD = 0.35;             // drawn: the share of its turn a layer lies still and sharp, before it lifts
 import { BARED } from '../switch/layout.js';
 import { SIZE } from '../switch/size.js';
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
 const MOST = 2000;             // the most wires of one layer drawn at once
-const DEEPER = 0.3;            // drawn: how much darker a layer of wiring is for each layer still over it
+const DEEPER = 0.24;            // drawn: how much darker a layer of wiring is for each layer still over it
 const SWITCH_TOP = 36;         // where the camera looks once everything is off: the switch's own frame at Real
 
-/* how far each lift has gone, 0 to 1, at a view `span` wide */
-export const liftsAt = span => LIFTS.map(l => Math.max(0, Math.min(1, Math.log(l.from / span) / Math.log(l.from / l.to))));
+/* how far each lift has gone, 0 to 1, at a view `span` wide: a layer lies still for the first part of its turn, to
+   be looked at, and lifts in the rest */
+export const liftsAt = span => LIFTS.map(l => Math.max(0, Math.min(1, (Math.log(l.from / span) / Math.log(l.from / l.to) - HELD) / (1 - HELD))));
 
 const topOf = l => (l.what === 'coat' ? STACK_TOP + COAT : LAYERS[l.layer].y + LAYERS[l.layer].tall);
 /* the height in focus: the top of whatever is uppermost, easing down to the next as it lifts */
@@ -91,7 +94,7 @@ export function createChip(stage, kit) {
   /* state: { span: the width of the view in nm, height: the camera's height above what it looks at, style, pixels:
      the picture's height in pixels } */
   function update({ span, height, style, pixels }) {
-    const done = liftsAt(span), rise = l => smooth(0, 1, l) * height * 1.15, fade = l => 1 - smooth(0.3, 0.8, l), shadeOf = l => 1 - smooth(0.04, 0.5, l);
+    const done = liftsAt(span), rise = l => smooth(0, 1, l) * height * 0.42, fade = l => 1 - smooth(0.3, 0.8, l), shadeOf = l => 1 - smooth(0.04, 0.5, l);
     const perNm = pixels / (span * 1.12);
     group.visible = span > VIEW.switch * 1.2 || done.at(-1) < 1;
 
@@ -132,6 +135,7 @@ export function createChip(stage, kit) {
       slot.mesh.position.y = rise(o.l);
       slot.look.opacity = fade(o.l);
       slot.look.color.multiplyScalar(DEEPER ** above);
+      slot.look.userData.side.multiplyScalar(DEEPER ** above);
       above += fade(o.l);
     });
     /* under the wires drawn, or under the coat when none can be, the rest of the wiring is one plate */
@@ -163,5 +167,5 @@ export function createChip(stage, kit) {
 /* what the frame's line of marks says on the way down: every bend, and whose sizes these are */
 export function marksAt(span) {
   if (span > 6e5) return 'True size: the bare chip, face up as it was made. In its package it sits face down. Its size is drawn: IBM says only "the size of a fingernail".';
-  return `True size. What lies over the switches is lifted off as you go down. The wiring is another chip's, Intel 4's: its ${LAYERS.filter(l => l.sourced).length} lowest layers at their published pitches, the ${LAYERS.filter(l => !l.sourced).length} above drawn to fit. Gate pitch ${SIZE.gatePitch} nm.`;
+  return `True size. What lies over the switches is lifted off as you go down. Each wire is copper in a thin dark liner. The wiring is another chip's, Intel 4's: its ${LAYERS.filter(l => l.sourced).length} lowest layers at their published pitches, the ${LAYERS.filter(l => !l.sourced).length} above drawn to fit. Gate pitch ${SIZE.gatePitch} nm.`;
 }

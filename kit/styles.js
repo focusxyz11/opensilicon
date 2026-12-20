@@ -35,7 +35,7 @@ export const STYLES = {
       doped: { color: '#5d616a', rough: 0.55, metal: 0.35 },
       spacer: { color: '#74766f', rough: 0.62, metal: 0 },
       contact: { color: '#868a91', rough: 0.32, metal: 1 },
-      copper: { color: '#d08650', rough: 0.4, metal: 0.82 },
+      copper: { color: '#d08650', rough: 0.4, metal: 0.82, side: '#4f4c49' },   // side: the thin dark liner a copper wire is made in, which covers its flanks
       coat: { color: '#3b3632', rough: 0.55, metal: 0.1 }
     }
   },
@@ -53,7 +53,7 @@ const NUMS = ['key', 'fill', 'rim', 'env', 'shadow', 'glow', 'line', 'fog', 'dof
 export function styleAt(weights) {
   const out = { sky: [0, 0, 0], edge: [0, 0, 0], materials: {} };
   for (const n of NUMS) out[n] = 0;
-  for (const m of MATERIALS) out.materials[m] = { color: [0, 0, 0], rough: 0, metal: 0 };
+  for (const m of MATERIALS) out.materials[m] = { color: [0, 0, 0], side: [0, 0, 0], rough: 0, metal: 0 };
   for (const id of LEVEL_IDS) {
     const w = weights[id] ?? 0;
     if (!(w > 0)) continue;
@@ -63,6 +63,7 @@ export function styleAt(weights) {
     for (const m of MATERIALS) {
       const a = s.materials[m], b = out.materials[m];
       hexToRgb(a.color).forEach((v, i) => { b.color[i] += w * v; });
+      hexToRgb(a.side ?? a.color).forEach((v, i) => { b.side[i] += w * v; });   // a material's flanks are its own colour unless a level says otherwise
       b.rough += w * a.rough;
       b.metal += w * a.metal;
     }
