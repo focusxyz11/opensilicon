@@ -1,0 +1,15 @@
+{
+  "name": "opensilicon",
+  "private": true,
+  "type": "module",
+  "description": "An open lab where you take today's computer apart and invent the next one, in one continuous world.",
+  "scripts": {
+    "test": "node --test",
+    "start": "node tests/serve.mjs",
+    "shots": "node tests/shots.mjs shots"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

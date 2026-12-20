@@ -1,0 +1,73 @@
+/* One style per level of visualization, written once; every place at a level uses it and nothing else (the core,
+   "Levels of visualization"; the board's style sheet). A place never chooses a colour: it names a material, and the
+   level says how that material looks. Because a level is a dial, the styles blend: styleAt(weights) is the look at
+   any point between two levels, so a change of level is one continuous change of look.
+
+   Real: true materials under studio light. Cutaway: one plain matte colour per material. Larger than life:
+   Cutaway's colours, plus a colour for each thing that flows. Idea: paper-white solids, ink lines, one accent.
+   What flows keeps its colour at every level, so an electron looks the same wherever it appears. Pure: tested in node. */
+
+import { LEVEL_IDS } from './levels.js';
+
+/* every material a place may name */
+export const MATERIALS = ['silicon', 'gate', 'sheet', 'oxide', 'doped', 'spacer', 'contact', 'copper', 'coat', 'sige'];
+
+/* what flows, the same at every level */
+export const FLOWS = { electron: '#14aee8', heat: '#f0642f' };
+
+export const INK = '#1f232b', PAPER = '#f5f2eb', ACCENT = '#3b74e6';
+
+const matte = color => ({ color, rough: 0.92, metal: 0 });
+const PLAIN = {
+  silicon: matte('#d9d5ca'), gate: matte(ACCENT), sheet: matte('#f3e8cf'), oxide: matte('#ffffff'),
+  doped: matte('#e9c49a'), spacer: matte('#c6c4bd'), contact: matte('#a09e97'), copper: matte('#c98b58'), coat: matte('#8d8172'), sige: matte('#b7d3a4')
+};
+const paper = Object.fromEntries(MATERIALS.map(m => [m, matte(PAPER)]));
+
+export const STYLES = {
+  real: {
+    sky: '#d3d0c9', edge: '#b9b5ac', key: 2.6, fill: 0.6, rim: 1.3, env: 1.15, shadow: 0.5, glow: 0, line: 0, fog: 0.8, dof: 0.9, haze: 1, grain: 1, exposure: 1,
+    materials: {
+      silicon: { color: '#40444c', rough: 0.36, metal: 0.5 },
+      gate: { color: '#2b2e34', rough: 0.62, metal: 0.45 },
+      sheet: { color: '#4b5059', rough: 0.34, metal: 0.5 },
+      oxide: { color: '#b9c3c8', rough: 0.2, metal: 0 },
+      doped: { color: '#5d616a', rough: 0.55, metal: 0.35 },
+      spacer: { color: '#74766f', rough: 0.62, metal: 0 },
+      contact: { color: '#868a91', rough: 0.32, metal: 1 },
+      copper: { color: '#d08650', rough: 0.4, metal: 0.82, side: '#4f4c49' },   // side: the thin dark liner a copper wire is made in, which covers its flanks
+      coat: { color: '#3b3632', rough: 0.55, metal: 0.1 },
+      sige: { color: '#6d6a62', rough: 0.5, metal: 0.25 }   // silicon-germanium, the p switch's source and drain
+    }
+  },
+  cutaway: { sky: '#ece9e2', edge: '#d9d5cc', key: 2.3, fill: 0.95, rim: 0.4, env: 0.55, shadow: 0.3, glow: 0, line: 0.5, fog: 0.85, dof: 0.3, haze: 1, grain: 0, exposure: 0.84, materials: PLAIN },
+  larger: { sky: '#e9e7e2', edge: '#d3d0c9', key: 2.1, fill: 1.0, rim: 0.3, env: 0.5, shadow: 0.26, glow: 1, line: 0.5, fog: 1, dof: 0.4, haze: 1, grain: 0, exposure: 0.84, materials: PLAIN },
+  idea: { sky: PAPER, edge: '#ebe7de', key: 1.9, fill: 1.25, rim: 0, env: 0.3, shadow: 0, glow: 0.4, line: 1, fog: 0, dof: 0, haze: 0, grain: 0, exposure: 1, materials: paper }
+};
+
+export const hexToRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+export const rgbToHex = c => '#' + c.map(v => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('');
+
+const NUMS = ['key', 'fill', 'rim', 'env', 'shadow', 'glow', 'line', 'fog', 'dof', 'haze', 'grain', 'exposure'];
+
+/* the look at a mix of levels: colours as [r, g, b] in sRGB, 0 to 1 */
+export function styleAt(weights) {
+  const out = { sky: [0, 0, 0], edge: [0, 0, 0], materials: {} };
+  for (const n of NUMS) out[n] = 0;
+  for (const m of MATERIALS) out.materials[m] = { color: [0, 0, 0], side: [0, 0, 0], rough: 0, metal: 0 };
+  for (const id of LEVEL_IDS) {
+    const w = weights[id] ?? 0;
+    if (!(w > 0)) continue;
+    const s = STYLES[id];
+    for (const n of NUMS) out[n] += w * s[n];
+    for (const k of ['sky', 'edge']) hexToRgb(s[k]).forEach((v, i) => { out[k][i] += w * v; });
+    for (const m of MATERIALS) {
+      const a = s.materials[m], b = out.materials[m];
+      hexToRgb(a.color).forEach((v, i) => { b.color[i] += w * v; });
+      hexToRgb(a.side ?? a.color).forEach((v, i) => { b.side[i] += w * v; });   // a material's flanks are its own colour unless a level says otherwise
+      b.rough += w * a.rough;
+      b.metal += w * a.metal;
+    }
+  }
+  return out;
+}
