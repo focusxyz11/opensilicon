@@ -37,7 +37,7 @@ export const STACK_TOP = LAYERS.at(-1).y + LAYERS.at(-1).tall;   // the top of t
    `from` to `to`: the top coat and its bumps first, then the wiring from the top layer down, each when some
    forty-five of its wires cross the picture, or a fifth closer than the last where the layers are too alike for
    that. The front of the lowest layer goes last; its back is left on. */
-export const VIEW = { chip: 2.4e7, switch: 300 };
+export const VIEW = { chip: 2.4e7, gate: 430, switch: 300 };
 const ACROSS = 45, CLOSER = 1.2;
 export const LIFTS = (() => {
   const out = [{ what: 'coat', from: 8e5, to: ACROSS * LAYERS.at(-1).pitch }];
@@ -51,14 +51,14 @@ export const LIFTS = (() => {
 })();
 
 /* The zoom dial runs 0, the whole chip, to 1, the switch. It is paced by what there is to see, not by size: every
-   lift gets the same share of the dial, so a layer is on screen as long as any other whether the view narrows
+   lift gets the same share of the dial down to the gate, so a layer is on screen as long as any other whether the view narrows
    fourfold under it or by a fifth. Between the marks the width eases, with no change of pace to feel. */
-export const PACE = { lifts: 0.15, down: 0.93 };   // where on the dial the lifting starts and where it is done
+export const PACE = { lifts: 0.15, down: 0.8, gate: 0.86 };   // where on the dial the lifting starts, where it is done, and where the gate is; from the gate to the switch (1) the app blends the two places' own frames
 const MARKS = (() => {
   const z = [0], w = [VIEW.chip], share = (PACE.down - PACE.lifts) / LIFTS.length;
   LIFTS.forEach((l, i) => { z.push(PACE.lifts + i * share); w.push(l.from); });
-  z.push(PACE.down, 1);
-  w.push(LIFTS.at(-1).to, VIEW.switch);
+  z.push(PACE.down, PACE.gate);
+  w.push(LIFTS.at(-1).to, VIEW.gate);
   return { z, y: w.map(Math.log) };
 })();
 /* a curve through the marks that never turns back (Fritsch and Carlson's slopes) */
@@ -70,9 +70,9 @@ const SLOPES = (() => {
   for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
   return m;
 })();
-/* the width of the view, in nm, at a place on the zoom dial */
+/* the width of the view, in nm, at a place on the zoom dial, down to the gate */
 export function spanAt(zoom) {
-  const { z, y } = MARKS, v = Math.max(0, Math.min(1, zoom));
+  const { z, y } = MARKS, v = Math.max(0, Math.min(PACE.gate, zoom));
   let i = 0;
   while (i < z.length - 2 && v > z[i + 1]) i++;
   const h = z[i + 1] - z[i], t = (v - z[i]) / h, t2 = t * t, t3 = t2 * t;

@@ -96,7 +96,7 @@ export function createChip(stage, kit) {
   function update({ span, height, style, pixels }) {
     const done = liftsAt(span), rise = l => smooth(0, 1, l) * height * 0.42, fade = l => 1 - smooth(0.3, 0.8, l), shadeOf = l => 1 - smooth(0.04, 0.5, l);
     const perNm = pixels / (span * 1.12);
-    group.visible = span > VIEW.switch * 1.2 || done.at(-1) < 1;
+    group.visible = span > VIEW.gate * 1.02 || done.at(-1) < 1;
 
     floor.visible = span > 4e5;
     floor.material.opacity = style.shadow;

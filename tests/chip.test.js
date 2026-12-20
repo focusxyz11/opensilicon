@@ -35,7 +35,7 @@ test('what lies over the switches lifts off in order, with no gap and no jump', 
     assert.ok(l.from > l.to);
     if (i > 0) assert.equal(l.from, LIFTS[i - 1].to, 'each lift starts where the last ended');
   });
-  assert.ok(LIFTS.at(-1).to > VIEW.switch && LIFTS[0].from < VIEW.chip, 'all of it happens between the chip and the switch');
+  assert.ok(LIFTS.at(-1).to > VIEW.gate && LIFTS[0].from < VIEW.chip, 'all of it happens between the chip and the gate');
   assert.ok(liftsAt(VIEW.chip).every(v => v === 0) && liftsAt(VIEW.switch).every(v => v === 1));
   /* the height in focus goes down steadily and never jumps */
   let last = focusAt(VIEW.chip);
@@ -49,9 +49,9 @@ test('what lies over the switches lifts off in order, with no gap and no jump', 
 
 test('the zoom is paced by what there is to see: every lift gets the same share of the dial', () => {
   assert.ok(Math.abs(spanAt(0) / VIEW.chip - 1) < 1e-9);
-  assert.ok(Math.abs(spanAt(1) - VIEW.switch) < 1e-6);
+  assert.ok(Math.abs(spanAt(PACE.gate) - VIEW.gate) < 1e-6, 'the paced zoom ends at the gate');
   let last = spanAt(0);
-  for (let z = 0.001; z <= 1; z += 0.001) { const s = spanAt(z); assert.ok(s < last, `the view only narrows, at ${z.toFixed(3)}`); last = s; }
+  for (let z = 0.001; z <= PACE.gate; z += 0.001) { const s = spanAt(z); assert.ok(s < last, `the view only narrows, at ${z.toFixed(3)}`); last = s; }
   const share = (PACE.down - PACE.lifts) / LIFTS.length;
   LIFTS.forEach((l, i) => {
     assert.ok(Math.abs(spanAt(PACE.lifts + i * share) / l.from - 1) < 1e-9, `${l.what} starts on its mark`);

@@ -30,9 +30,12 @@ export function sizesAt(bend = 0) {
   return s;
 }
 
+/* rows come in pairs that share a rail: n, p, p, n, and so on. Row 0, the switch's own, is an n row. */
+export const isP = r => [1, 2].includes(((r % 4) + 4) % 4);
+
 export function layout(bend = 0) {
   const s = sizesAt(bend), ox = s.oxide;
-  const mk = () => ({ silicon: [], gate: [], sheet: [], oxide: [], doped: [], spacer: [], contact: [], copper: [] });   // no top coat here: places/chip
+  const mk = () => ({ silicon: [], gate: [], sheet: [], oxide: [], doped: [], sige: [], spacer: [], contact: [], copper: [] });   // no top coat here: places/chip
   const parts = mk(), far = mk();
   parts.silicon.push([-FIELD, FIELD, -DEEP, 0, -FIELD, FIELD]);
 
@@ -93,7 +96,7 @@ export function layout(bend = 0) {
     const near = g >= GATES[0] - 1 && g <= GATES.at(-1);
     for (let r = -FAR_ROWS; r <= FAR_ROWS; r++) {
       const c = r * s.rowPitch, to = near && ROWS.includes(r) ? parts : far;
-      to.doped.push([x0, x1, 0, s.rise, c - s.side, c + s.side]);
+      to[isP(r) ? 'sige' : 'doped'].push([x0, x1, 0, s.rise, c - s.side, c + s.side]);
       to.contact.push([mid - 7, mid + 7, s.rise, s.rise + s.contact, c - 12, c + 12]);
     }
   }
@@ -106,5 +109,7 @@ export function layout(bend = 0) {
   return { parts, far, sizes: s };
 }
 
+/* a level cut: everything above y = at is gone */
+export const lidBox = (b, at) => (!b || b[2] >= at ? null : [b[0], b[1], b[2], Math.min(b[3], at), b[4], b[5]]);
 /* a flat cut: everything in front of z = at is gone; a box wholly in front comes back as null */
 export const cutBox = (b, at) => (b[4] >= at ? null : [b[0], b[1], b[2], b[3], b[4], Math.min(b[5], at)]);

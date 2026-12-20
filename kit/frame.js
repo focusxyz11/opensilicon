@@ -8,7 +8,7 @@ import { LEVELS } from './levels.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-export function createFrame(host, { question, onLevel, onZoom, onSupply, supply }) {
+export function createFrame(host, { question, onLevel, onZoom, onSupply, supply, gateAt }) {
   host.innerHTML = '';
   const top = el('header', 'top');
   const q = el('h1', 'question', question);
@@ -42,9 +42,14 @@ export function createFrame(host, { question, onLevel, onZoom, onSupply, supply 
     b.addEventListener('click', () => onZoom(i));
     return b;
   });
+  /* a place on the way: the gate, marked on the rail where it stands */
+  const mid = el('button', 'stop mid', 'The gate');
+  mid.type = 'button';
+  mid.style.left = `${gateAt * 100}%`;
+  mid.addEventListener('click', () => onZoom(gateAt));
   const rail = el('div', 'track'), grip = el('div', 'knob'), across = el('span', 'across');
   grip.append(across);
-  rail.append(grip);
+  rail.append(grip, mid);
   zoom.append(ends[0], rail, ends[1]);
   dial.append(zoom, track, row);
 
@@ -87,8 +92,12 @@ export function createFrame(host, { question, onLevel, onZoom, onSupply, supply 
     setZoom(value, width) {
       grip.style.left = `${value * 100}%`;
       if (across.textContent !== width) across.textContent = width;
-      ends.forEach((b, k) => b.setAttribute('aria-current', Math.round(value) === k ? 'true' : 'false'));
-      row.style.opacity = track.style.opacity = String(0.4 + 0.6 * Math.max(0, Math.min(1, (value - 0.9) / 0.1)));
+      const at = value < gateAt / 2 ? 0 : value < (gateAt + 1) / 2 ? 1 : 2;
+      ends.forEach((b, k) => b.setAttribute('aria-current', at === k * 2 ? 'true' : 'false'));
+      mid.setAttribute('aria-current', at === 1 ? 'true' : 'false');
+      /* the levels are for a place: dimmed on the way between places */
+      const stood = Math.max(1 - Math.abs(value - gateAt) / 0.03, 1 - (1 - value) / 0.03, 0);
+      row.style.opacity = track.style.opacity = String(0.4 + 0.6 * Math.min(1, stood));
     },
     setLevel(value, words) {
       const i = Math.round(value), near = 1 - Math.min(1, Math.abs(value - i) * 2.4);
@@ -99,10 +108,9 @@ export function createFrame(host, { question, onLevel, onZoom, onSupply, supply 
       knob.style.left = `${(value / (LEVELS.length - 1)) * 100}%`;
       stops.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
     },
-    setClock(show, on) {
+    setClock(show, on, words = on ? 'Gate on' : 'Gate off') {
       clock.style.opacity = String(show);
       clockDot.className = on ? 'on' : '';
-      const words = on ? 'Gate on' : 'Gate off';
       if (clockWords.textContent !== words) clockWords.textContent = words;
     },
     setSource(text, url, model) {

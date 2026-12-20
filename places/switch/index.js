@@ -10,7 +10,7 @@
    The place names materials, never colours: the look comes from the level's style (kit/styles.js). Geometry comes
    from layout.js, the electrons from electrons.js; both are pure. This file only draws. */
 
-import { layout, cutBox, sizesAt, DEPTH, BARED } from './layout.js';
+import { layout, cutBox, sizesAt, DEPTH, BARED, lidBox } from './layout.js';
 import { SIZE, BENT, SOURCE as FACT_SOURCE } from './size.js';
 import { createElectrons, hillAt, HILL_OFF, SOURCE, CROSS, DRAIN, LEAVE } from './electrons.js';
 import { MATERIALS, FLOWS, INK, PAPER, ACCENT, hexToRgb } from '../../kit/styles.js';
@@ -32,6 +32,9 @@ export const view = {
     idea: { span: 100, center: [0, 30, -6], tilt: 0.27, turn: 0.22 }
   }
 };
+
+/* where a level cut stands: from clear of everything down to the middle of the middle sheet */
+export const lidHeight = (s, top) => mix(s.rise + s.contact + s.wire + 12, s.sheetY[1] + s.sheetThick / 2, top);
 
 export function createSwitch(stage, kit) {
   const { THREE, scene } = stage;
@@ -137,18 +140,21 @@ export function createSwitch(stage, kit) {
      for the switches to show, 1 at the switch } */
   function update(state) {
     const { level, style } = state;
-    const bend = smooth(1.05, 1.95, level), melt = Math.max(0, level - 2);
+    /* another place standing on the same ground (the gate) may ask for its own bend, its own sinking and its own cut,
+       a level one from above (top: 0 none, 1 down to the middle sheet), and for the switch's own marks to stay off */
+    const bend = state.bend ?? smooth(1.05, 1.95, level), melt = state.melt ?? Math.max(0, level - 2), top = state.top ?? 0, own = state.own ?? 1;
     const cut = level >= 1 ? 0 : DEPTH * (1 - smooth(0.08, 0.92, level));
     /* toward Idea the chip shape goes: every part, turning paper-white, sinks into the floor the hill stands on */
     const sink = Math.min(1, melt / 0.8);
 
     /* the boxes: only when the bend, the cut or the sinking moved */
-    const key = bend.toFixed(4) + '|' + cut.toFixed(3) + '|' + sink.toFixed(4);
+    const key = bend.toFixed(4) + '|' + cut.toFixed(3) + '|' + sink.toFixed(4) + '|' + top.toFixed(4);
     if (key !== lastKey) {
       lastKey = key;
       const { parts, far } = layout(bend);
       /* what stands above the source and drain folds down first, then the neighbours sink, then the switch itself */
       const s0 = sizesAt(bend), near = SIZE.gatePitch - s0.reach;
+      const lidAt = lidHeight(s0, top), lid = b => (top > 0 ? lidBox(b, lidAt) : b);
       const down = b => {
         if (!b || melt <= 0) return b;
         const mid = (b[0] + b[1]) / 2, far = Math.abs(mid) > near || b[5] < -s0.side - 1;
@@ -161,13 +167,12 @@ export function createSwitch(stage, kit) {
       for (const [set, from] of [[meshes, parts], [farMeshes, far]]) {
         for (const name of Object.keys(set)) {
           const mesh = set[name];
-          from[name].forEach((b, i) => kit.set(mesh, i, down(cut >= DEPTH ? b : cutBox(b, cut))));
+          from[name].forEach((b, i) => kit.set(mesh, i, down(lid(cut >= DEPTH ? b : cutBox(b, cut)))));
           kit.sent(mesh);
         }
       }
     }
     /* a real edge is a little round; a plain section is drawn crisp */
-    kit.bevel.value = mix(0.45, 0.1, smooth(0.1, 0.9, level));
     /* this far out the switches are smaller than a dot: the place is not drawn */
     group.visible = state.near > 0;
     for (const name of NAMES) {
@@ -183,7 +188,7 @@ export function createSwitch(stage, kit) {
     meshes.sheet.material.color.lerp(col.set('#a9e0fa'), 0.7 * flows * state.flow);
 
     /* the electrons */
-    const show = smooth(1.35, 1.9, level);
+    const show = smooth(1.35, 1.9, level) * own;
     balls.visible = rims.visible = halo.visible = show > 0.01;
     if (show > 0.01) {
       sim.step(state.dt, state.hill);
@@ -243,7 +248,7 @@ export function createSwitch(stage, kit) {
     }
 
     /* the hill */
-    const hillShow = smooth(0.2, 0.85, melt);
+    const hillShow = smooth(0.2, 0.85, melt) * own;
     slab.visible = inkLine.visible = offLine.visible = plunger.visible = hillShow > 0.01;
     if (hillShow > 0.01) {
       const grow = smooth(0.15, 1, melt), bottom = FLOOR_D - 9;

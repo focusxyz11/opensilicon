@@ -32,11 +32,19 @@ const shot = name => page.screenshot({ path: join(out, `${name}${phone ? '-phone
 
 /* the way down from the whole chip, at stops along the zoom */
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
-for (const z of [0, 0.08, 0.14, 0.17, 0.2, 0.25, 0.33, 0.42, 0.5, 0.6, 0.7, 0.8, 0.86, 0.9, 0.92, 0.95, 0.98]) {
+for (const z of [0, 0.08, 0.14, 0.17, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.76, 0.8, 0.83, 0.9, 0.95]) {
   const name = `zoom-${String(Math.round(z * 100)).padStart(3, '0')}`;
   if (only && !only.includes(name) && !only.includes('zoom')) continue;
   await page.evaluate(v => { window.__lab.at(v, 0); window.__lab.dials.jump('supply', 1.8); }, z);
   await settle(4);
+  await shot(name);
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
+/* the gate at each level, and between them */
+for (const [name, level, t] of [['gate', 0], ['gate-cutaway', 1], ['gate-larger', 2, 0.6], ['gate-larger-off', 2, 1.6], ['gate-idea', 3, 0.7], ['gate-idea-off', 3, 1.7], ['gate-between-0', 0.5], ['gate-between-2', 2.5, 0.7]]) {
+  if (only && !only.includes(name) && !only.includes('gate')) continue;
+  await page.evaluate(([l, at]) => { window.__lab.at(window.__lab.gateAt, l); window.__lab.dials.jump('supply', 1.8); window.__lab.clockAt(at ?? 0, true); }, [level, t]);
+  await settle(t !== undefined ? 45 : 5);
   await shot(name);
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
