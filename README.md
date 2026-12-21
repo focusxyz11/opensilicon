@@ -10,11 +10,11 @@ An open lab where you take today's computer apart and invent the next one, in on
 
 ![The switch at four levels of visualization: Real, Cutaway, Larger than life, Idea](.github/assets/switch-levels.webp)
 
-![The way down: the whole chip, its bumps, the wiring lifting off layer by layer, the switches under it](.github/assets/zoom-down.webp)
+![The way down: 240 chips, one of them, its blocks, the top wires, one piece of the wiring cut open with the supply lit through it, the lowest wires over the switches](.github/assets/zoom-down.webp)
 
 ![The gate at four levels of visualization](.github/assets/gate-levels.webp)
 
-**Built so far:** the whole chip on the stage, the zoom down with the wiring lifting off on the way, the smallest gate (a NOT: two switches under one gate strip) and one of its switches, each at all four levels, with the frame of words and one control to break it. Nothing else is built until both pass.
+**Built so far:** the way down from 240 chips to one, its blocks, its wiring as one piece cut open, the smallest gate (a NOT: two switches under one gate strip) and one of its switches. The gate and the switch each stand at all four levels. One control breaks it: lower the voltage, and the chips go dark and the lit supply wire fades. Nothing else is built until this passes.
 
 Run it with `npm start` (no build step, nothing to install) and check it with `npm test`.
 

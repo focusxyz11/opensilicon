@@ -24,22 +24,30 @@ canvas.world { position: absolute; inset: 0; width: 100%; height: 100%; display:
 .question { margin: 0; max-width: 21ch; font: 400 40px/1.08 'Instrument Serif', Georgia, serif; letter-spacing: -0.005em; text-wrap: balance; }
 .level-line { margin: 14px 0 0; font-size: 14px; color: var(--quiet); }
 .level-line b { font-weight: 600; color: var(--ink); margin-right: 8px; }
+/* what is in view on the way down, under the question; it takes the level line's place */
+.under { position: relative; }
+.level-line { transition: opacity 0.2s; }
+.level-line.away { visibility: hidden; }
+.moment { position: absolute; left: 0; top: 0; width: max-content; max-width: min(34ch, 100%); transition: opacity 0.16s; }
+.moment h2 { margin: 0 0 3px; font: 600 17px/1.3 Inter, system-ui, sans-serif; }
+.moment p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
 .clock { margin: 8px 0 0; font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
 .clock i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--accent); transition: background 0.1s; }
 .clock i.on { background: var(--accent); }
 
-.foot { position: absolute; left: 40px; right: 40px; bottom: 28px; display: grid; grid-template-columns: 1fr minmax(360px, 440px) 1fr; align-items: end; gap: 32px; }
+.foot { position: absolute; left: 40px; right: 40px; bottom: 28px; display: grid; grid-template-columns: 1fr minmax(420px, 560px) 1fr; align-items: end; gap: 32px; }
 .foot-left { max-width: 34ch; }
-.marks { margin: 0 0 8px; font-size: 13px; color: var(--ink); }
+.marks { margin: 0 0 6px; font-size: 11.5px; color: var(--quiet); }
 .source { margin: 0; font-size: 11.5px; color: var(--quiet); }
 .source a { color: inherit; text-underline-offset: 2px; }
 
 .dial { justify-self: center; width: 100%; }
 .track { position: relative; height: 2px; margin: 0 12.5%; background: color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 1px; }
 .knob { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sky) 80%, transparent); }
-.zoom { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; margin: 0 6% 20px; }
+.zoom { margin: 0 24px 46px; }
 .zoom .track { margin: 0; }
-.zoom .mid { position: absolute; top: 9px; translate: -50% 0; white-space: nowrap; padding: 2px 4px; }
+.place { position: absolute; top: 9px; translate: -50% 0; white-space: nowrap; }
+.place::before { content: ''; position: absolute; left: 50%; top: -11px; width: 1px; height: 7px; background: var(--ink); opacity: 0.45; }
 .across { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; font-size: 11.5px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 0 3px var(--sky), 0 0 6px var(--sky); }
 .track, .stops { transition: opacity 0.2s; }
 .stops { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 10px; }
@@ -59,11 +67,7 @@ input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px;
 input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 0; }
 .number { margin: 4px 0 8px; color: var(--quiet); }
 .number b { font: 400 34px/1 'Instrument Serif', Georgia, serif; color: var(--ink); font-variant-numeric: tabular-nums; margin-right: 2px; }
-.chips { display: grid; grid-template-columns: repeat(40, 1fr); gap: 2px; margin-bottom: 6px; }
-.chips i { aspect-ratio: 1; border-radius: 1px; background: var(--ink); transition: background 0.25s, opacity 0.25s; }
-.chips i.worn { opacity: 0.38; }
-.chips i.dead { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent); }
-.alive { margin: 0 0 6px; font-size: 11.5px; color: var(--quiet); }
+.alive { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
 .verdict { margin: 0 0 6px; font-size: 13px; }
 
 .names { position: absolute; inset: 0; overflow: hidden; }
@@ -94,6 +98,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .source, .how, .alive { display: none; }
   .dial { order: 1; }
   .control { order: 3; justify-self: stretch; width: 100%; }
-  .chips { display: none; }
+  .moment p { font-size: 13.5px; }
+  .place { font-size: 11.5px; }
   .number b { font-size: 26px; }
 }

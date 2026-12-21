@@ -1,5 +1,6 @@
 /* The frame of words: always in the same place and the same type, whatever the picture shows (the core, "Exploring
-   it"). The question at the top; under it the level and the question that level answers; at the foot the level
+   it"). The question at the top; under it, on the way down, the
+   name of what is in view and one line about it, and at a place the level and the question that level answers; at the foot the level
    dial, what this level keeps and bends, and the one control with the engine's number and verdict. Names on the
    picture and scale bars are placed here too, as HTML over the world, so words are never drawn into the scene.
    No side panels. */
@@ -8,7 +9,7 @@ import { LEVELS } from './levels.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-export function createFrame(host, { question, onLevel, onZoom, onSupply, supply, gateAt }) {
+export function createFrame(host, { question, onLevel, onZoom, onSupply, supply, stops: places }) {
   host.innerHTML = '';
   const top = el('header', 'top');
   const q = el('h1', 'question', question);
@@ -19,7 +20,12 @@ export function createFrame(host, { question, onLevel, onZoom, onSupply, supply,
   const clock = el('p', 'clock');
   const clockDot = el('i'), clockWords = el('span');
   clock.append(clockDot, clockWords);
-  top.append(q, lvl, clock);
+  const moment = el('div', 'moment'), momentName = el('h2'), momentLine = el('p');
+  moment.append(momentName, momentLine);
+  let momentNow = null, momentTimer = 0;
+  const under = el('div', 'under');
+  under.append(lvl, moment);
+  top.append(q, under, clock);
 
   /* the level dial: four stops and a knob that sits wherever the dial is, between stops too */
   const dial = el('nav', 'dial');
@@ -34,23 +40,22 @@ export function createFrame(host, { question, onLevel, onZoom, onSupply, supply,
   });
   const row = el('div', 'stops');
   row.append(...stops);
-  /* above it, the zoom: from the whole chip down to the switch, with the width of the picture on its knob */
+  /* above it, the zoom: every place to stop on the way down, by name, with the width of the picture on its knob */
   const zoom = el('div', 'zoom');
-  const ends = ['The chip', 'The switch'].map((name, i) => {
-    const b = el('button', 'stop', name);
-    b.type = 'button';
-    b.addEventListener('click', () => onZoom(i));
-    return b;
-  });
-  /* a place on the way: the gate, marked on the rail where it stands */
-  const mid = el('button', 'stop mid', 'The gate');
-  mid.type = 'button';
-  mid.style.left = `${gateAt * 100}%`;
-  mid.addEventListener('click', () => onZoom(gateAt));
   const rail = el('div', 'track'), grip = el('div', 'knob'), across = el('span', 'across');
   grip.append(across);
-  rail.append(grip, mid);
-  zoom.append(ends[0], rail, ends[1]);
+  rail.append(grip);
+  /* the places stand evenly on the rail, whatever share of the way lies between two of them */
+  const railAt = v => { let i = 0; while (i < places.length - 2 && v > places[i + 1][1]) i++; const a = places[i][1], b = places[i + 1][1]; return ((i + (v - a) / (b - a)) / (places.length - 1)) * 100; };
+  const placeEls = places.map(([name, z]) => {
+    const b = el('button', 'stop place', name);
+    b.type = 'button';
+    b.style.left = `${railAt(z)}%`;
+    b.addEventListener('click', () => onZoom(z));
+    rail.append(b);
+    return b;
+  });
+  zoom.append(rail);
   dial.append(zoom, track, row);
 
   const marks = el('p', 'marks');
@@ -71,12 +76,9 @@ export function createFrame(host, { question, onLevel, onZoom, onSupply, supply,
   const number = el('p', 'number');
   const numberValue = el('b'), numberName = el('span', '', ' of the heat each flip left at the start');
   number.append(numberValue, numberName);
-  const chips = el('div', 'chips');
-  chips.setAttribute('role', 'img');
-  const dots = Array.from({ length: 240 }, () => { const d = el('i'); chips.append(d); return d; });
   const alive = el('p', 'alive');
   const verdict = el('p', 'verdict');
-  control.append(head, slider, number, chips, alive, verdict);
+  control.append(head, slider, number, alive, verdict);
 
   const foot = el('footer', 'foot');
   foot.append(left, dial, control);
@@ -84,20 +86,29 @@ export function createFrame(host, { question, onLevel, onZoom, onSupply, supply,
   host.append(names, top, foot);
 
   const labelEls = [], barEls = [];
-  let lastFates = '';
 
   return {
     /* level: the dial's value; shows the nearest level's words, fading as the dial passes between two */
     /* zoom: 0 the chip, 1 the switch; width: the picture's, in words. Away from the switch only Real is shown. */
     setZoom(value, width) {
-      grip.style.left = `${value * 100}%`;
+      grip.style.left = `${railAt(value)}%`;
       if (across.textContent !== width) across.textContent = width;
-      const at = value < gateAt / 2 ? 0 : value < (gateAt + 1) / 2 ? 1 : 2;
-      ends.forEach((b, k) => b.setAttribute('aria-current', at === k * 2 ? 'true' : 'false'));
-      mid.setAttribute('aria-current', at === 1 ? 'true' : 'false');
-      /* the levels are for a place: dimmed on the way between places */
-      const stood = Math.max(1 - Math.abs(value - gateAt) / 0.03, 1 - (1 - value) / 0.03, 0);
-      row.style.opacity = track.style.opacity = String(0.4 + 0.6 * Math.min(1, stood));
+      const at = places.reduce((a, p, k) => (Math.abs(p[1] - value) < Math.abs(places[a][1] - value) ? k : a), 0);
+      placeEls.forEach((b, k) => b.setAttribute('aria-current', at === k ? 'true' : 'false'));
+      /* the levels are for the gate and the switch: out of the way until there */
+      const stood = Math.max(...places.slice(-2).map(p => 1 - Math.abs(value - p[1]) / 0.03), 0);
+      row.style.opacity = track.style.opacity = String(0.25 + 0.75 * Math.min(1, stood));
+    },
+    /* on the way down: { name, line }, or null at a place, where the level's own line stands instead */
+    setMoment(m) {
+      const key = m ? m.name : '';
+      if (momentNow === key) return;
+      momentNow = key;
+      moment.style.opacity = '0';
+      lvl.classList.toggle('away', !!m);
+      clearTimeout(momentTimer);
+      if (!m) return;
+      momentTimer = setTimeout(() => { momentName.textContent = m.name; momentLine.textContent = m.line; moment.style.opacity = '1'; }, 160);
     },
     setLevel(value, words) {
       const i = Math.round(value), near = 1 - Math.min(1, Math.abs(value - i) * 2.4);
@@ -123,20 +134,14 @@ export function createFrame(host, { question, onLevel, onZoom, onSupply, supply,
     setEngine({ supply: v, heat, fates, aliveCount, verdict: words }) {
       volts.textContent = `${v.toFixed(2)} V`;
       numberValue.textContent = `${heat.toFixed(0)}%`;
-      const keyOf = fates.join('');
-      if (keyOf !== lastFates) {
-        lastFates = keyOf;
-        fates.forEach((f, i) => { dots[i].className = f === 0 ? 'ok' : f === 1 ? 'worn' : 'dead'; });
-        chips.setAttribute('aria-label', `${aliveCount} of ${fates.length} chips alive after ten years`);
-      }
-      alive.textContent = `${aliveCount} of ${fates.length} chips, a billion switches each, work for ten years`;
+      alive.textContent = `${aliveCount} of ${fates.length} chips still work after ten years`;
       verdict.textContent = words;
     },
     /* names on the picture: list of { text, px: [x, y] or null, w, on, down, tiny } */
     setLabels(list) {
       while (labelEls.length < list.length) { const e = el('span', 'label'); names.append(e); labelEls.push(e); }
       list.forEach((l, i) => {
-        const e = labelEls[i], show = l.px && l.w > 0.04;
+        const e = labelEls[i], room = l.left ? 190 : 70, show = l.px && l.w > 0.04 && l.px[0] > room && l.px[0] < host.clientWidth - 70 && l.px[1] > 46;   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
         if (!show) return;
         if (e.textContent !== l.text) e.textContent = l.text;
