@@ -99,6 +99,7 @@ const words = createWords(host, {
   onName: n => frame.light(n)
 });
 words.still = still;
+frame.keepOff([host.querySelector('.clock')], [host.querySelector('.top')]);
 createFind(host, { onGo: go });
 host.addEventListener('pointerover', e => { const l = e.target.closest?.('.label'); if (l) { frame.light(l.dataset.id); words.lit(l.dataset.id); } });
 host.addEventListener('pointerout', e => { if (e.target.closest?.('.label')) { frame.light(null); words.lit(null); } });

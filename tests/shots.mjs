@@ -19,7 +19,7 @@ const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--ena
 await mkdir(out, { recursive: true });
 const page = await browser.newPage({ viewport: phone ? { width: 390, height: 844 } : { width: 1440, height: 900 }, deviceScaleFactor: phone ? 2 : 1 });
 const errors = [];
-page.on('console', m => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)/.test(m.text())) errors.push(m.text()); });
+page.on('console', m => { if (m.type() === 'error' && !/fonts\.(googleapis|gstatic)/.test(m.text() + m.location().url)) errors.push(m.text()); });
 page.on('pageerror', e => errors.push(e.message));
 page.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)/.test(r.url())) errors.push(`failed to load ${r.url()}`); });
 
@@ -29,7 +29,16 @@ const settle = async frames => {
   const from = await page.evaluate(() => window.__lab.frames);
   await page.waitForFunction(n => window.__lab.frames >= n, from + frames, { timeout: WAIT });
 };
-const shot = name => page.screenshot({ path: join(out, `${name}${phone ? '-phone' : ''}.png`), timeout: WAIT });
+/* take the picture, and hold that no name on it lies on a control or on the status line */
+const shot = async name => {
+  const on = await page.evaluate(() => {
+    const seen = e => { for (let p = e; p && p !== document.body; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < 0.05) return false; } return true; };
+    const kept = [...document.querySelectorAll('.dial, .control, .clock')].filter(seen).map(e => e.getBoundingClientRect());
+    return [...document.querySelectorAll('.label')].filter(seen).filter(e => { const l = e.getBoundingClientRect(); return kept.some(r => l.left < r.right && l.right > r.left && l.top < r.bottom && l.bottom > r.top); }).map(e => e.textContent);
+  });
+  if (on.length) errors.push(`${name}: names lie on the controls: ${on.join(', ')}`);
+  await page.screenshot({ path: join(out, `${name}${phone ? '-phone' : ''}.png`), timeout: WAIT });
+};
 
 /* the way down from the whole chip, at stops along the zoom */
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null;

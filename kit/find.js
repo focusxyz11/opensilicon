@@ -37,7 +37,7 @@ export function createFind(host, { onGo }) {
   const show = on => { input.hidden = !on; open.hidden = on; list.hidden = true; if (on) { entries ??= index(); input.value = ''; input.focus(); } };
   const draw = () => {
     list.hidden = !input.value.trim();
-    list.replaceChildren(...found.map((f, i) => { const b = document.createElement('button'), n = document.createElement('b'); b.type = 'button'; n.textContent = f.name; b.append(n, f.level); b.classList.toggle('at', i === at); b.addEventListener('pointerdown', e => { e.preventDefault(); choose(f); }); return b; }));
+    list.replaceChildren(...found.map((f, i) => { const b = document.createElement('button'), n = document.createElement('b'); b.type = 'button'; n.textContent = f.name; b.append(n, `${word(`${f.address.split('/')[0]}.rail`)} · ${f.level}`); b.classList.toggle('at', i === at); b.addEventListener('pointerdown', e => { e.preventDefault(); choose(f); }); return b; }));
     if (!found.length) { const p = document.createElement('p'); p.textContent = word('lab.find.none'); list.append(p); }
   };
   const choose = f => { if (!f) return; show(false); onGo(f.address); };

@@ -35,7 +35,7 @@ body.reading .top { visibility: hidden; transition: visibility 0s 0.4s; }
 .lead { margin: 0; font-size: 15px; line-height: 1.45; }
 .read-on, .look { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent); cursor: pointer; border-radius: 4px; }
 .read-on:hover, .look:hover { text-decoration: underline; text-underline-offset: 3px; }
-.clock { margin: 8px 0 0; font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.clock { width: fit-content; margin: 8px 0 0; font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
 .clock i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--accent); transition: background 0.1s; }
 .clock i.on { background: var(--accent); }
 

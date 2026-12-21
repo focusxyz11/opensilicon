@@ -3,6 +3,8 @@
 The direction is the core document and the board linked from README.md, and nothing else. What is built is in MAP.md, which the lab writes itself.
 
 - **Invent comes first:** next-generation computer architecture is the point.
+- **The switch slice first, then the gate,** in long chat runs: no issue-by-issue work until both pass and the owner has judged them.
+- **Keep documents brief:** what matters now, not a log of decisions.
 - **The owner decides concepts;** settle details yourself and say so. Merging is the owner's.
 
 ## One home for each thing

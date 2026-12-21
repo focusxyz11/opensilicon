@@ -74,6 +74,15 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, supply, s
   tip.append(tipName, tipLine);
   tip.setAttribute('role', 'status');
   host.append(names, tip, foot);
+  /* where the controls and the status line stand: no name may lie on them. Measured again only when one changes size. */
+  let taken = [], lines = [];
+  const measure = () => { taken = [left, dial, control, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
+  const seen = new ResizeObserver(measure);
+  [host, left, dial, control].forEach(e => seen.observe(e));
+  const onControls = l => {
+    const w = l.text.length * 6.4 + 12, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2, y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -42);
+    return taken.some(r => r.e.style.opacity !== '0' && x < r.x1 && x + w > r.x0 && y < r.y1 && y + 20 > r.y0);
+  };
 
   const labelEls = [], barEls = [];
 
@@ -116,6 +125,8 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, supply, s
       const w = tip.offsetWidth, h = tip.offsetHeight, x = t.px[0] + 18 + w > host.clientWidth - 12 ? t.px[0] - w - 18 : t.px[0] + 18;
       tip.style.transform = `translate(${x.toFixed(0)}px, ${Math.max(10, Math.min(host.clientHeight - h - 10, t.px[1] - h - 8)).toFixed(0)}px)`;
     },
+    /* lines of words, outside this frame, that no name may lie on either; `moves`: what shifts them */
+    keepOff(els, moves = []) { lines = els; els.concat(moves).forEach(e => seen.observe(e)); },
     /* light one name on the picture, by its id, and quiet the others; null: none */
     light(n) { for (const e of labelEls) { if (n) e.dataset.lit = e.dataset.id === n ? 'on' : 'off'; else delete e.dataset.lit; } },
     /* `clear`: how much of the page's left the words take, where no name may stand */
@@ -123,7 +134,7 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, supply, s
     setLabels(list, clear = 0) {
       while (labelEls.length < list.length) { const e = el('span', 'label'); names.append(e); labelEls.push(e); }
       list.forEach((l, i) => {
-        const e = labelEls[i], room = (l.left ? 190 : 70) + clear, show = l.px && l.w > 0.04 && l.px[0] > room && l.px[0] < host.clientWidth - 70 && l.px[1] > 46;   // a name that would be cut by the page's edge is left out
+        const e = labelEls[i], room = (l.left ? 190 : 70) + clear, show = l.px && l.w > 0.04 && l.px[0] > room && l.px[0] < host.clientWidth - 70 && l.px[1] > 46 && !onControls(l);   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
         if (!show) return;
         if (e.textContent !== l.text) e.textContent = l.text;
