@@ -1,0 +1,47 @@
+/* The way to every visible word. Words live in words/<language>/, one file a place and one for what all places share,
+   strings only; nothing visible is written anywhere else (tests/system.test.js). English is complete. Another language
+   may be partial: what it lacks shows in English, so a place can be translated on its own.
+
+   To add a language: copy words/en/ to words/<code>/, translate the strings, and add the code to LANGUAGES. */
+
+import lab from './en/lab.js';
+import chips from './en/chips.js';
+import chip from './en/chip.js';
+import blocks from './en/blocks.js';
+import topwires from './en/topwires.js';
+import wiring from './en/wiring.js';
+import lowwires from './en/lowwires.js';
+import gate from './en/gate.js';
+import switch_ from './en/switch.js';
+import { find } from '../lab/atlas.js';
+
+export const ENGLISH = { lab, chips, chip, blocks, topwires, wiring, lowwires, gate, switch: switch_ };
+export const LANGUAGES = ['en'];
+
+let now = ENGLISH, language = 'en';
+const isObject = v => v && typeof v === 'object' && !Array.isArray(v);
+const over = (base, more) => Object.fromEntries(Object.entries(base).map(([k, v]) => [k, more?.[k] === undefined ? v : isObject(v) ? over(v, more[k]) : more[k]]));
+export const everyString = (v, f) => (typeof v === 'string' ? f(v) : Array.isArray(v) ? v.map(x => everyString(x, f)) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, everyString(x, f)])));
+
+/* turn to a language. 'test' is a stand-in: every string in brackets, so a word that is not from here shows itself */
+export async function speak(code) {
+  if (code === 'test') { now = everyString(ENGLISH, s => `⟦${s}⟧`); language = code; return; }
+  if (!LANGUAGES.includes(code) || code === 'en') { now = ENGLISH; language = 'en'; return; }
+  const files = await Promise.all(Object.keys(ENGLISH).map(async k => [k, (await import(`./${code}/${k}.js`).catch(() => ({}))).default]));
+  now = over(ENGLISH, Object.fromEntries(files));
+  language = code;
+}
+export const speaking = () => (language === 'test' ? 'en' : language);
+
+/* a word by its path, its braces filled: word('gate.labels.input'), word('lab.frame.best', { heat, supply }) */
+export function word(path, fill) {
+  const s = path.split('.').reduce((o, k) => o?.[k], now);
+  if (typeof s !== 'string') throw new RangeError(`no word at "${path}" (words/en/)`);
+  return fill ? s.replace(/\{(\w+)\}/g, (all, k) => (k in fill ? fill[k] : all)) : s;
+}
+/* everything an address says: name, lead, body, turn, asks, keeps, guess, and its sources in words */
+export function wordsAt(address) { const a = find(address); return { ...now[a.place].levels[a.level], sources: a.from.map(k => now.lab.sources[k]) }; }
+/* what a part of a place says when it is pointed at */
+export const part = (place, key, fill = {}) => ({ name: word(`${place}.parts.${key}.name`, fill), line: word(`${place}.parts.${key}.line`, fill) });
+/* the names a place puts on the picture */
+export const labelsOf = place => now[place].labels ?? {};

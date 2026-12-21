@@ -5,6 +5,7 @@
 
 import { figure } from '../../engines/data/facts.js';
 import { SIZE } from '../switch/size.js';
+import { PLACES } from '../../lab/atlas.js';
 
 const W = 'intel-4-wiring';
 
@@ -56,9 +57,10 @@ export const LIFTS = (() => {
   return out;
 })();
 
-/* The zoom dial runs 0, all the chips, to 1, the switch. It is paced by what there is to see, not by size: the marks
-   say where on the dial each width of view is met. From the gate to the switch the app blends the two places' frames. */
-export const STOPS = { tray: 0, chip: 0.12, blocks: 0.25, wiring: 0.58, gate: 0.86 };
+/* The zoom dial runs 0, all the chips, to 1, the switch. It is paced by what there is to see, not by size: the atlas
+   says where on the dial each place stands, and the marks below which width of view is met there. From the gate to the switch the app blends the two places' frames. */
+const zoomOf = id => PLACES.find(p => p.id === id).zoom;
+export const STOPS = { tray: zoomOf('chips'), chip: zoomOf('chip'), blocks: zoomOf('blocks'), wiring: zoomOf('wiring'), gate: zoomOf('gate') };
 export const PACE = { gate: STOPS.gate };
 const MARKS = (() => {
   const at = [[0, VIEW.tray], [STOPS.chip, VIEW.chip], [0.19, 9e6], [STOPS.blocks, VIEW.blocks], [0.36, 1.5e5], [0.43, 3.6e4], [0.51, 1.15e4], [STOPS.wiring, VIEW.wiring], [0.63, 7000], [0.77, 1250], [0.82, 640], [STOPS.gate, VIEW.gate]];

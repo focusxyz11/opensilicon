@@ -3,12 +3,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LEVELS, LEVEL_IDS, weightsAt } from '../kit/levels.js';
+import { word } from '../words/index.js';
 import { createDials } from '../kit/dials.js';
 import { STYLES, MATERIALS, styleAt, hexToRgb, rgbToHex, FLOWS } from '../kit/styles.js';
 
 test('four levels, from the real look to the idea, each with the one question it answers', () => {
-  assert.deepEqual(LEVELS.map(l => l.name), ['Real', 'Cutaway', 'Larger than life', 'Idea']);
-  for (const l of LEVELS) assert.match(l.question, /\?$/);
+  assert.deepEqual(LEVELS.map(l => word(`lab.levels.${l.id}.name`)), ['Real', 'Cutaway', 'Larger than life', 'Idea']);
+  for (const l of LEVELS) assert.match(word(`lab.levels.${l.id}.question`), /\?$/);
   assert.deepEqual(weightsAt(1.25), { real: 0, cutaway: 0.75, larger: 0.25, idea: 0 });
 });
 

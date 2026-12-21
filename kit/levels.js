@@ -1,15 +1,13 @@
-/* The levels of visualization, in order from the real look to the idea (docs/LEVELS.md). The four names, their
-   questions and what each keeps and gives up were decided by the owner on 14 December 2026 (docs/LEVELS.md,
-   Standard, #32). The list is data, kept here and only here, and so is the levels contract: `keeps` is the precision
-   map's rows for size and time, the same for every place (exact, bent on purpose and shown on screen, or given up).
-   The level is a dial (kit/dials.js) that eases between neighbours, so moving between levels is one continuous
-   change, never a cut. */
+/* The levels of visualization, in order from the real look to the idea, decided by the owner on 14 December 2026. The
+   list is kept here and only here: `keeps` is what a level is exact about, the same for every place (exact, bent on
+   purpose and said on screen, or given up). Their names and questions are words: words/en/lab.js. The level is a dial
+   (kit/dials.js) that eases between neighbours, so moving between levels is one continuous change, never a cut. */
 
 export const LEVELS = [
-  { id: 'real', name: 'Real', question: 'What is it, really?', keeps: { size: 'exact', time: 'exact' } },
-  { id: 'cutaway', name: 'Cutaway', question: 'What is it made of?', keeps: { size: 'exact', time: 'given up' } },
-  { id: 'larger', name: 'Larger than life', question: 'How does it work?', keeps: { size: 'bent', time: 'bent' } },
-  { id: 'idea', name: 'Idea', question: 'Why must it be so?', keeps: { size: 'given up', time: 'bent' } }
+  { id: 'real', keeps: { size: 'exact', time: 'exact' } },
+  { id: 'cutaway', keeps: { size: 'exact', time: 'given up' } },
+  { id: 'larger', keeps: { size: 'bent', time: 'bent' } },
+  { id: 'idea', keeps: { size: 'given up', time: 'bent' } }
 ];
 
 export const LEVEL_IDS = LEVELS.map(l => l.id);

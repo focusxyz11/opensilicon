@@ -3,6 +3,7 @@
    as HTML over the world, so words are never drawn into the scene. The question and the claims are in kit/words.js. */
 
 import { LEVELS } from './levels.js';
+import { word } from '../words/index.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -10,11 +11,11 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, supply, s
   host.innerHTML = '';
   /* the level dial: four stops and a knob that sits wherever the dial is, between stops too */
   const dial = el('nav', 'dial');
-  dial.setAttribute('aria-label', 'Level of visualization');
+  dial.setAttribute('aria-label', word('lab.frame.levelDial'));
   const track = el('div', 'track'), knob = el('div', 'knob');
   track.append(knob);
   const stops = LEVELS.map((l, i) => {
-    const b = el('button', 'stop', l.name);
+    const b = el('button', 'stop', word(`lab.levels.${l.id}.name`));
     b.type = 'button';
     b.addEventListener('click', () => onLevel(i));
     return b;
@@ -39,23 +40,23 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, supply, s
   zoom.append(rail);
   dial.append(zoom, track, row);
 
-  const marks = el('p', 'marks');
+  const marks = el('p', 'marks'), guess = el('p', 'marks guess');
   const left = el('div', 'foot-left');
-  left.append(marks);
+  left.append(marks, guess);
 
   /* the one control */
   const control = el('section', 'control');
   const head = el('label', 'control-head');
-  const headName = el('span', 'control-name', 'Break it: lower the voltage');
+  const headName = el('span', 'control-name', word('lab.frame.breakIt'));
   const volts = el('output', 'volts');
   head.append(headName, volts);
   const slider = el('input');
   Object.assign(slider, { type: 'range', min: supply.min, max: supply.max, step: 0.01, value: supply.value });
-  slider.setAttribute('aria-label', 'Supply voltage, volts');
+  slider.setAttribute('aria-label', word('lab.frame.supply'));
   slider.addEventListener('input', () => onSupply(Number(slider.value)));
   const number = el('p', 'number');
-  const numberValue = el('b'), numberName = el('span', '', ' of the heat each flip left at the start');
-  number.append(numberValue, numberName);
+  const numberValue = el('b'), numberName = el('span', '', word('lab.frame.heat'));
+  number.append(numberValue, ' ', numberName);
   const alive = el('p', 'alive');
   const verdict = el('p', 'verdict');
   /* the coolest setting found so far that the engine passes: a score to beat, and a way back to it */
@@ -84,26 +85,27 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, supply, s
       if (across.textContent !== width) across.textContent = width;
       const at = places.reduce((a, p, k) => (Math.abs(p[1] - value) < Math.abs(places[a][1] - value) ? k : a), 0);
       placeEls.forEach((b, k) => b.setAttribute('aria-current', at === k ? 'true' : 'false'));
-      /* the levels are for the gate and the switch: out of the way until there */
-      const stood = Math.max(...places.slice(-2).map(p => 1 - Math.abs(value - p[1]) / 0.03), 0);
-      row.style.opacity = track.style.opacity = String(0.25 + 0.75 * Math.min(1, stood));
     },
-    setLevel(value, words) {
+    /* the level dial, and what this view may be trusted for: `built`, the levels that exist at this place; a level that
+       does not is left hollow and cannot be chosen */
+    setLevel(value, keeps, guessed, built) {
       const i = Math.round(value), near = 1 - Math.min(1, Math.abs(value - i) * 2.4);
-      marks.style.opacity = String(near);
-      if (marks.textContent !== words) marks.textContent = words;
+      marks.style.opacity = guess.style.opacity = String(near);
+      if (marks.textContent !== keeps) marks.textContent = keeps;
+      if (guess.textContent !== guessed) guess.textContent = guessed;
+      stops.forEach((b, k) => { const has = built.includes(LEVELS[k].id); if (b.disabled === has) { b.disabled = !has; b.title = has ? '' : word('lab.frame.notYet'); } });
       knob.style.left = `${(value / (LEVELS.length - 1)) * 100}%`;
       stops.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
     },
     /* the engine's answer at the supply the control is set to */
-    setEngine({ supply: v, heat, fates, aliveCount, verdict: words, years, best: b }) {
+    setEngine({ supply: v, heat, fates, aliveCount, passes, years, best: b }) {
       volts.textContent = `${v.toFixed(2)} V`;
       numberValue.textContent = `${heat.toFixed(0)}%`;
-      alive.textContent = `${aliveCount} of ${fates.length} chips still work after ${years}`;
-      verdict.textContent = words;
+      alive.textContent = word('lab.frame.alive', { alive: aliveCount, all: fates.length, years });
+      verdict.textContent = word(passes ? 'lab.frame.holds' : 'lab.frame.fails', { supply: `${v.toFixed(2)} V` });
       if (Number(slider.value) !== v) slider.value = v;
       best.hidden = !b;
-      if (b) best.textContent = `Your coolest that holds: ${b.heat.toFixed(0)}% at ${b.supply.toFixed(2)} V`;
+      if (b) best.textContent = word('lab.frame.best', { heat: `${b.heat.toFixed(0)}%`, supply: `${b.supply.toFixed(2)} V` });
     },
     /* t: { name, line, px }, or null */
     setTip(t) {
@@ -114,8 +116,8 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, supply, s
       const w = tip.offsetWidth, h = tip.offsetHeight, x = t.px[0] + 18 + w > host.clientWidth - 12 ? t.px[0] - w - 18 : t.px[0] + 18;
       tip.style.transform = `translate(${x.toFixed(0)}px, ${Math.max(10, Math.min(host.clientHeight - h - 10, t.px[1] - h - 8)).toFixed(0)}px)`;
     },
-    /* light one name on the picture, by its words, and quiet the others; null: none */
-    light(n) { for (const e of labelEls) { if (n) e.dataset.lit = e.textContent === n ? 'on' : 'off'; else delete e.dataset.lit; } },
+    /* light one name on the picture, by its id, and quiet the others; null: none */
+    light(n) { for (const e of labelEls) { if (n) e.dataset.lit = e.dataset.id === n ? 'on' : 'off'; else delete e.dataset.lit; } },
     /* `clear`: how much of the page's left the words take, where no name may stand */
     /* names on the picture: list of { text, px: [x, y] or null, w, on, down, tiny } */
     setLabels(list, clear = 0) {
@@ -125,6 +127,7 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, supply, s
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
         if (!show) return;
         if (e.textContent !== l.text) e.textContent = l.text;
+        e.dataset.id = l.id;
         e.className = 'label' + (l.left ? ' left' : l.on ? ' on' : l.down ? ' down' : ' up') + (l.tiny ? ' tiny' : '');
         e.style.transform = `translate(${l.px[0].toFixed(1)}px, ${l.px[1].toFixed(1)}px)`;
       });

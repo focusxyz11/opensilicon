@@ -13,7 +13,7 @@ import { lidHeight } from '../switch/index.js';
 import { SIZE } from '../switch/size.js';
 import { HILL_OFF, HILL_ON } from '../switch/electrons.js';
 import { first, onLevel } from '../../kit/touch.js';
-import { say } from '../../words/parts.js';
+import { part, word } from '../../words/index.js';
 import { createCharge, reads, NS, NX, OUT, PX, PS, AWAY } from './charge.js';
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -159,29 +159,30 @@ export function createGate(stage, kit, marks) {
   function labels(w) {
     const t = sizesAt(0), up = t.rise + t.contact + t.wire, cut = lidHeight(t, 1);
     const hills = { supply: 1.8, level: soft, hA: 0, hB: 0 };
+    const name = (id, fill) => ({ id, text: word(`gate.labels.${id}`, fill) });
     return [
-      { text: 'input', at: [-56, up, Z_IN], w: w.real },
-      { text: 'output', at: [78, up, Z_OUT], w: w.real },
-      { text: 'ground rail', at: [-110, up, Z_GND], w: w.real },
-      { text: 'supply rail', at: [110, up, Z_SUP], w: w.real, down: true },
-      { text: 'one gate strip', at: [0, cut, ROW / 2], w: w.cutaway, on: true },
-      { text: 'n switch', at: [-56, cut, 0], w: w.cutaway, on: true },
-      { text: 'p switch', at: [-56, cut, ROW], w: w.cutaway, on: true },
-      { text: 'silicon', at: [X_D, cut, 0], w: w.cutaway, on: true, tiny: true },
-      { text: 'silicon-germanium', at: [X_D + 44, cut, ROW], w: w.cutaway, on: true, tiny: true },
-      { text: 'ground', at: [52, cut, Z_GND], w: w.larger },
-      { text: 'supply', at: [52, cut, Z_SUP], w: w.larger, down: true },
-      { text: 'input', at: [-52, cut, Z_IN], w: w.larger, on: true },
-      { text: 'output wire', at: [64, cut, Z_OUT], w: w.larger, on: true },
-      { text: 'ground: reads 0', at: [-52, profileAt(-52, hills) + 9, -3], w: w.idea },
-      { text: `output wire: reads ${reads(soft)}`, at: [0, profileAt(0, hills) - 7, 0], w: w.idea, down: true },
-      { text: 'supply: reads 1', at: [52, profileAt(52, hills) + 9, -3], w: w.idea },
-      { text: 'input', at: [0, profileAt(0, hills) + KT * HILL_OFF + 8, -14], w: w.idea }
+      { ...name('input'), at: [-56, up, Z_IN], w: w.real },
+      { ...name('output'), at: [78, up, Z_OUT], w: w.real },
+      { ...name('groundRail'), at: [-110, up, Z_GND], w: w.real },
+      { ...name('supplyRail'), at: [110, up, Z_SUP], w: w.real, down: true },
+      { ...name('strip'), at: [0, cut, ROW / 2], w: w.cutaway, on: true },
+      { ...name('n'), at: [-56, cut, 0], w: w.cutaway, on: true },
+      { ...name('p'), at: [-56, cut, ROW], w: w.cutaway, on: true },
+      { ...name('silicon'), at: [X_D, cut, 0], w: w.cutaway, on: true, tiny: true },
+      { ...name('sige'), at: [X_D + 44, cut, ROW], w: w.cutaway, on: true, tiny: true },
+      { ...name('ground'), at: [52, cut, Z_GND], w: w.larger },
+      { ...name('supply'), at: [52, cut, Z_SUP], w: w.larger, down: true },
+      { ...name('input'), at: [-52, cut, Z_IN], w: w.larger, on: true },
+      { ...name('wire'), at: [64, cut, Z_OUT], w: w.larger, on: true },
+      { ...name('ground0'), at: [-52, profileAt(-52, hills) + 9, -3], w: w.idea },
+      { ...name('wireReads', { bit: reads(soft) === 'neither' ? word('lab.numbers.neither') : reads(soft) }), at: [0, profileAt(0, hills) - 7, 0], w: w.idea, down: true },
+      { ...name('supply1'), at: [52, profileAt(52, hills) + 9, -3], w: w.idea },
+      { ...name('input'), at: [0, profileAt(0, hills) + KT * HILL_OFF + 8, -14], w: w.idea }
     ];
   }
   function bars(w) {
     const t = sizesAt(0);
-    return [{ from: [-SIZE.gatePitch, t.gateTop, ROW + 44], to: [-SIZE.gatePitch, t.gateTop, -36], text: `${2 * ROW} nm, the cell`, w: w.real }];
+    return [{ from: [-SIZE.gatePitch, t.gateTop, ROW + 44], to: [-SIZE.gatePitch, t.gateTop, -36], text: word('gate.labels.cell', { size: 2 * ROW }), w: w.real }];
   }
   /* what the output wire reads now, and how full it is */
   const output = () => ({ reads: reads(soft), full: soft });
@@ -191,26 +192,19 @@ export function createGate(stage, kit, marks) {
     const flip = { flip: true };
     if (level < 0.5) {
       const hit = first(o, d, parts.copper);
-      if (hit) return { ...say(['groundRail', 'supplyRail', 'input', 'output'][hit.i], v), boxes: hit.i === 1 ? [] : [parts.copper[hit.i]], proud: 0.8, act: hit.i === 2 ? flip : null };
+      if (hit) return { ...part('gate', ['groundRail', 'supplyRail', 'input', 'output'][hit.i], v), boxes: hit.i === 1 ? [] : [parts.copper[hit.i]], proud: 0.8, act: hit.i === 2 ? flip : null };
       return null;
     }
-    if (level > 2.5) return first(o, d, [[A - 24, B + 24, 12, 74, -SLAB, 2]]) ? { ...say('beam', v), boxes: [], act: flip } : null;
+    if (level > 2.5) return first(o, d, [[A - 24, B + 24, 12, 74, -SLAB, 2]]) ? { ...part('gate', 'beam', v), boxes: [], act: flip } : null;
     const s = sizesAt(level > 1.5 ? 1 : 0), y = lidHeight(s, 1), p = onLevel(o, d, y);
     if (!p || Math.abs(p[0]) > SIZE.gatePitch * 1.4) return null;
     const mark = (x0, x1, z0, z1) => [[x0, x1, y + 0.1, y + 0.7, z0, z1]], [x, , z] = p;
-    if (Math.abs(x) < SIZE.gateLength * 0.7 && z > -30 && z < ROW + 30) return { ...say('input', v), boxes: mark(-s.half, s.half, -s.side, ROW + s.side), act: flip };
-    if (Math.abs(z) < s.side + 6) return { ...say('n', v), boxes: mark(-SIZE.gatePitch, SIZE.gatePitch, -s.side, s.side), act: flip };
-    if (Math.abs(z - ROW) < s.side + 6) return { ...say('p', v), boxes: mark(-SIZE.gatePitch, SIZE.gatePitch, ROW - s.side, ROW + s.side), act: flip };
-    if (Math.abs(z - Z_OUT) < 7 && x > 0) return { ...say('output', v), boxes: [] };
+    if (Math.abs(x) < SIZE.gateLength * 0.7 && z > -30 && z < ROW + 30) return { ...part('gate', 'input', v), boxes: mark(-s.half, s.half, -s.side, ROW + s.side), act: flip };
+    if (Math.abs(z) < s.side + 6) return { ...part('gate', 'n', v), boxes: mark(-SIZE.gatePitch, SIZE.gatePitch, -s.side, s.side), act: flip };
+    if (Math.abs(z - ROW) < s.side + 6) return { ...part('gate', 'p', v), boxes: mark(-SIZE.gatePitch, SIZE.gatePitch, ROW - s.side, ROW + s.side), act: flip };
+    if (Math.abs(z - Z_OUT) < 7 && x > 0) return { ...part('gate', 'output', v), boxes: [] };
     return null;
   }
 
   return { group, update, labels, bars, output, pick };
 }
-
-export const marks = {
-  real: "True size and materials: two switches under one gate strip, wired as the smallest gate, a NOT. The cell's wiring is drawn: IBM's cell layouts are not published.",
-  cutaway: 'True size, cut level through the middle sheets and seen from above. One plain colour for each material. Wiring above the cut is drawn as ink lines.',
-  larger: 'Bent to be seen: the oxide 2.7× thick. A few dozen electrons stand for the real number, slowed about a trillion times. In the p switch charge moves as gaps between electrons; drawn here as the electrons\' own net motion.',
-  idea: 'No size here. Height is energy. One input lowers one hill as it lets the other up, so the middle ends level with one side or the other: that level is the bit.'
-};

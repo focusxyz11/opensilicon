@@ -1,0 +1,92 @@
+/* The words of one place, in English. Strings only: numbers in braces are filled in by words/index.js, [[word|label]]
+   ties a word to a name on the picture. Where it stands and where it leads: lab/atlas.js. */
+export default {
+  rail: 'Switch',
+  levels: {
+    real: {
+      name: 'One switch',
+      lead: 'A gate every {pitch}, each wrapped around three sheets of silicon. Point at a part to ask it.',
+      body: [
+        'This is a transistor as IBM built it for its 2 nm test chip. The [[gate]] reaches only {glen} along the current.',
+        "A switch should be on or off. A real one is never quite off: the one we can measure freely, SkyWater's, passes {on} for each micrometre of its width when on, and still leaks {off} when off."
+      ],
+      asks: [
+        'What holds the current back?'
+      ],
+      keeps: 'True size, among its neighbours. The wires above and the glass between are taken off, as for a microscope.',
+      guess: 'How far the parts go on out of sight.'
+    },
+    cutaway: {
+      name: 'What it is made of',
+      lead: 'Three sheets of silicon, each {thick} thick, held by the gate on every side.',
+      body: [
+        'Between the [[gate]] and each [[sheet|nanosheet]] lies an insulating skin a few atoms thick. At true size you can hardly see it, and it is the whole wall between on and off.',
+        'The [[source]] and the [[drain]] are silicon with other atoms mixed in, so they always have charge to give.'
+      ],
+      asks: [
+        'What if the wall were only one atom thick?'
+      ],
+      keeps: 'True size, cut through the middle. One plain colour for each material.',
+      guess: 'The skin around each sheet: it has no published figure.'
+    },
+    larger: {
+      name: 'How it works',
+      lead: 'Click to open or shut the gate. Electrons cross from source to drain while it is open.',
+      body: [
+        'Open, it carries {ratio} the current it leaks when shut. That gap is what makes it a switch.',
+        'The orange glow is [[heat]]. Each flip leaves a little behind, and it falls with the square of the voltage: at {supply}, {heat} of what it was at the start.',
+        'We spend all this to make electrons behave exactly. They never asked to.'
+      ],
+      turn: 'Shut the gate and wait. Does anything still get through?',
+      asks: [
+        'Which chips can stand a lower voltage?',
+        'Why can the voltage not fall for ever?'
+      ],
+      keeps: 'How it works. Bent to be seen: the skin is drawn {skin} times too thick, the sheets {sheets} times, and time is slowed about a trillion times.',
+      guess: 'How many electrons: a few dozen stand for billions.'
+    },
+    idea: {
+      name: 'Why it must be so',
+      lead: 'The gate only lowers a hill. Heat decides who gets over it.',
+      body: [
+        'Electrons share out heat unevenly, so a few always have enough to cross. At room temperature, every {floor} the hill comes down lets ten times more across. No switch that works this way can do better, however small it is made.',
+        'That is why the voltage stopped falling, and with it the easy gains. For decades, smaller also meant cooler. Something else has to take its place.',
+        '{room}'
+      ],
+      turn: 'This is the bottom of the machine as it is built today. What would you put here instead of a hill?',
+      asks: [
+        'What would fail first at a lower voltage?',
+        'Where else could a machine save?'
+      ],
+      keeps: 'The reason, as height: more height, more energy needed. Nothing here has a size.',
+      guess: 'The shape of the hill. The step it comes down by is an exact law, ln 10 × kT/q at 27 °C.'
+    }
+  },
+  labels: {
+    gate: 'gate',
+    copper: 'copper wire',
+    contact: 'contact',
+    source: 'source',
+    drain: 'drain',
+    nanosheet: 'nanosheet',
+    silicon: 'silicon',
+    electrons: 'electrons',
+    oxide: 'oxide',
+    heat: 'heat',
+    pitch: '{size} nm, gate to gate',
+    length: '{size} nm gate'
+  },
+  parts: {
+    gate: { name: 'gate', line: 'The push here opens or shuts the switch. Click it.' },
+    sheet: { name: 'nanosheet', line: 'Silicon, {thick} thick. The current runs through it.' },
+    oxide: { name: 'oxide', line: 'The wall. It lets the push through and keeps the electrons in.' },
+    source: { name: 'source', line: 'Electrons wait here for the gate to open.' },
+    drain: { name: 'drain', line: 'Where they end up, giving off heat.' },
+    ends: { name: 'source or drain', line: 'The two ends of a neighbour switch.' },
+    spacer: { name: 'spacer', line: 'Keeps the gate and the ends from touching.' },
+    contact: { name: 'contact', line: 'A plug that joins the switch to the wires above.' },
+    copper: { name: 'copper wire', line: 'The lowest wires, {m0} from one to the next.' },
+    silicon: { name: 'silicon', line: 'The ground everything stands on.' },
+    hill: { name: 'the gate', line: 'Click to press the hill down, or let it go.' }
+  }
+};

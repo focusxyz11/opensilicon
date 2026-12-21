@@ -12,9 +12,10 @@ import { DIE, BUMP, COAT, LAYERS, STACK_TOP, LIFTS, VIEW, TRAY, PIECE, STOPS, tr
 import { BLOCKS, hash, wiresOn, cutOpen, supplyPath, BUMP_AT } from './blocks.js';
 import { ACCENT } from '../../kit/styles.js';
 import { first, onLevel, along } from '../../kit/touch.js';
-import { say } from '../../words/parts.js';
+import { part, word } from '../../words/index.js';
 import { BARED } from '../switch/layout.js';
 import { SIZE } from '../switch/size.js';
+import { volts } from '../../lab/numbers.js';
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
@@ -299,18 +300,19 @@ export function createChip(stage, kit) {
   const SPOTS = { memory: spot('memory', -1.5e6, 0.6e6), logic: spot('logic', 2e6, -0.6e6) };
   function labels(span) {
     const w = inView(span, 8.6e6, 7.2e6, 3.4e6, 2.2e6), hi = topOf({ layer: PIECE.top }, apartNow), s = halfOf(PIECE.top), piece = inView(span, 1e4, 8.9e3, 6900, 5600);
+    const name = (place, id) => ({ id, text: word(`${place}.labels.${id}`) });
     return [
-      { text: 'the supply comes in here', at: [BUMP_AT[0], STACK_TOP + COAT + BUMP.tall, BUMP_AT[1]], w: Math.max(w, inView(span, 1.1e6, 8e5, 3.4e5, 2.4e5)) },
-      { text: 'memory', at: SPOTS.memory, w, on: true },
-      { text: 'logic', at: SPOTS.logic, w, on: true },
-      { text: 'thick wires bring power', at: [-s * 0.55, hi, -s * 0.5], w: piece },
-      { text: 'thin wires join neighbours', at: [-halfOf(3) * 0.75, yOf(3, apartNow), halfOf(3)], w: piece, left: true },
-      { text: 'the supply', at: [path[12].to[0], yOf(12, apartNow) + LAYERS[12].tall, path[12].to[1]], w: piece }
+      { ...name('blocks', 'bump'), at: [BUMP_AT[0], STACK_TOP + COAT + BUMP.tall, BUMP_AT[1]], w: Math.max(w, inView(span, 1.1e6, 8e5, 3.4e5, 2.4e5)) },
+      { ...name('blocks', 'memory'), at: SPOTS.memory, w, on: true },
+      { ...name('blocks', 'logic'), at: SPOTS.logic, w, on: true },
+      { ...name('wiring', 'thick'), at: [-s * 0.55, hi, -s * 0.5], w: piece },
+      { ...name('wiring', 'thin'), at: [-halfOf(3) * 0.75, yOf(3, apartNow), halfOf(3)], w: piece, left: true },
+      { ...name('wiring', 'supply'), at: [path[12].to[0], yOf(12, apartNow) + LAYERS[12].tall, path[12].to[1]], w: piece }
     ];
   }
   function bars(span) {
     const y = STACK_TOP + COAT, w = inView(span, 4.5e7, 2.9e7, 2e7, 1.6e7);
-    return [{ from: [-half, y, half], to: [half, y, half], text: `about ${DIE.side / 1e6} mm`, w }];
+    return [{ from: [-half, y, half], to: [half, y, half], text: word('chip.labels.size', { side: DIE.side / 1e6 }), w }];
   }
 
   /* what lies under the pointer, on the way down: { name, line, boxes to light, act }. act says what a click does:
@@ -324,7 +326,7 @@ export function createChip(stage, kit) {
       const [x, z] = trayAt(k).map((c, n) => c - trayAt(chosen)[n]);
       if (Math.abs(p[0] - x) > half || Math.abs(p[2] - z) > half) return null;
       const drop = (1 - life[k]) * DIE.thick * 0.72, lowest = v.lowest[k];
-      return { name: `Chip ${k + 1}`, line: `${lowest ? `Works down to ${lowest.toFixed(2)} V.` : 'Fails even at the highest voltage.'} Click to go in.`, boxes: [[x - half, x + half, -drop + BUMP.tall * 0.6, -drop + BUMP.tall * 1.6, z - half, z + half]], proud: span * 0.0012, act: { into: k } };
+      return { ...part('chips', lowest ? 'chip' : 'dead', { n: k + 1, volts: volts(lowest) }), boxes: [[x - half, x + half, -drop + BUMP.tall * 0.6, -drop + BUMP.tall * 1.6, z - half, z + half]], proud: span * 0.0012, act: { into: k } };
     }
     if (tiles.visible && liftNow[0] > 0.5 && span > 1.3e5) {
       const y = tiles.position.y + blockTop - 800, p = onLevel(o, d, y);
@@ -334,7 +336,7 @@ export function createChip(stage, kit) {
       /* a number fetched from there: its way to the logic under the middle of the view, a corner and two runs */
       const cx = (b[0] + b[1]) / 2, cz = (b[2] + b[3]) / 2, w = span * 0.0022, h = span * 0.002, up = y + h, far = b[4] === 'io', fetched = far || b[4] === 'memory', edge = far ? Math.sign(cx) * half : cx;
       const way = fetched ? [[Math.min(0, edge), Math.max(0, edge), up, up + h, cz - w, cz + w], [-w, w, up, up + h, Math.min(0, cz) - w, Math.max(0, cz) + w]] : [];
-      return { ...say(b[4], v), boxes: [[b[0], b[1], y, y + h * 0.6, b[2], b[3]], ...way] };
+      return { ...part('blocks', b[4], v), boxes: [[b[0], b[1], y, y + h * 0.6, b[2], b[3]], ...way] };
     }
     /* the wires: the nearest of every layer still on */
     let best = null;
@@ -345,10 +347,10 @@ export function createChip(stage, kit) {
       if (run && (!best || run.t < best.t)) best = { t: run.t, i, supply: true };
     });
     if (!best) return null;
-    if (best.supply) return { ...say('supply', v), boxes: [], supply: true };
+    if (best.supply) return { ...part('wiring', 'supply', v), boxes: [], supply: true };
     const L = LAYERS[best.i], b = best.b, wide = L.wide * b.wide, size = wide >= 1000 ? `${(wide / 1000).toFixed(1)} µm` : `${Math.round(wide)} nm`;
-    const line = wiring[best.i].inPiece ? `Wires ${L.pitch} nm apart, ${L.along === 'x' ? 'running across' : 'running deep'}. ${L.sourced ? 'As published for Intel 4.' : 'Drawn to fit.'} Click to go there.` : b.wide > 1 ? `A power wire, ${size} wide.` : `${size} wide, carrying signals.`;
-    return { name: `Layer ${best.i + 1} of ${LAYERS.length}`, line, boxes: [[b[0], b[1], b[2] + best.y, b[3] + best.y, b[4], b[5]]], proud: span * 0.0006, layer: wiring[best.i].inPiece ? best.i : null, act: wiring[best.i].inPiece ? { to: LIFTS[LIFT_OF[best.i]].from * 0.97 } : null };
+    const inPiece = wiring[best.i].inPiece, said = inPiece ? part('wiring', L.sourced ? 'published' : 'guessed', { n: best.i + 1, of: LAYERS.length, pitch: L.pitch }) : part('topwires', b.wide > 1 ? 'power' : 'signal', { n: best.i + 1, of: LAYERS.length, width: size });
+    return { ...said, boxes: [[b[0], b[1], b[2] + best.y, b[3] + best.y, b[4], b[5]]], proud: span * 0.0006, layer: wiring[best.i].inPiece ? best.i : null, act: wiring[best.i].inPiece ? { to: LIFTS[LIFT_OF[best.i]].from * 0.97 } : null };
   }
   /* the lit wire of layer i, against the layer's own height */
   function runs(i) {

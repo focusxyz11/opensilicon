@@ -6,30 +6,37 @@ import { createStage } from './stage.js';
 import { createDials, DIALS } from './dials.js';
 import { createFrame } from './frame.js';
 import { createWords } from './words.js';
+import { createFind } from './find.js';
 import { createTouch } from './touch.js';
-import { claimAt, claim } from '../words/claims.js';
-import { valuesAt, PULL, span as yearsOf } from '../words/values.js';
-import { LEVELS, LEVEL_IDS, weightsAt } from './levels.js';
+import { PLACES, find, placeAt, standing } from '../lab/atlas.js';
+import { valuesAt, volts, span as yearsOf } from '../lab/numbers.js';
+import { speak, speaking, word, wordsAt } from '../words/index.js';
+import { LEVEL_IDS, weightsAt } from './levels.js';
 import { styleAt } from './styles.js';
 import { createBoxes } from './boxes.js';
-import { createSwitch, view, marks } from '../places/switch/index.js';
+import { createSwitch, view } from '../places/switch/index.js';
 import { createChip, focusAt, poseAt } from '../places/chip/index.js';
 import { spanAt, VIEW, PACE, TRAY, STOPS as WAY, trayAt } from '../places/chip/size.js';
 import { createMarks } from './marks.js';
-import { createGate, view as gateView, marks as gateMarks } from '../places/gate/index.js';
+import { createGate, view as gateView } from '../places/gate/index.js';
 import { hillAt, pushAt } from '../places/switch/electrons.js';
 import { runEngine } from '../engines/contract.js';
 import flip from '../engines/flip.js';
 import copies, { GOAL } from '../engines/copies.js';
 import sky130 from '../engines/sky130.js';
 
+/* the language first: every word after this line is in it */
+await speak(new URLSearchParams(location.search).get('lang') ?? 'en');
+document.documentElement.lang = speaking();
+
 const world = document.getElementById('world');
+world.setAttribute('aria-label', word('lab.frame.world'));
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let stage;
 try { stage = createStage(world); } catch (error) {
   /* no WebGL: say so in the frame's own type, and stop */
-  document.getElementById('frame').innerHTML = `<header class="top"><h1 class="question">Open Silicon</h1><p>This page draws in 3D and needs WebGL, which this browser has switched off or does not have.</p></header>`;
+  document.getElementById('frame').innerHTML = `<header class="top"><h1 class="question">Open Silicon</h1><p>${word('lab.frame.noWebgl')}</p></header>`;
   throw error;
 }
 const dials = createDials();
@@ -38,7 +45,7 @@ const place = createSwitch(stage, kit);
 const chip = createChip(stage, kit);
 const gate = createGate(stage, kit, createMarks(stage));
 const ZG = PACE.gate;   // where the gate stands on the zoom dial; the switch is at 1
-const WAYS = [WAY.tray, WAY.chip, WAY.blocks, WAY.wiring, ZG, 1];   // the places to stop on the way down
+const WAYS = PLACES.filter(p => p.rail).map(p => p.zoom);   // the places to stop on the way down
 
 /* what the visitor sets, in the picture or in the words: the supply, how many switches a chip holds, how long it is
    used. The engines answer from it: the heat of a flip, and which chips still work */
@@ -48,10 +55,10 @@ const fatesAt = supply => runEngine(copies, { supply, copies: set.copies, years:
 let answer, best = null, lowest = [], lowKey = '';
 function ask() {
   const heat = runEngine(flip, { supply: set.supply }).values.heat, c = fatesAt(set.supply), before = answer;
-  answer = { ...set, heat, fates: c.fates, alive: c.fates.filter(f => f === 0).length, passes: c.passes, verdict: c.verdict };
+  answer = { ...set, heat, fates: c.fates, alive: c.fates.filter(f => f === 0).length, passes: c.passes };
   /* the score: the coolest supply the engine passes, on its own fixed terms */
   if (before && c.passes && set.supply < DIALS.supply.max && (!best || heat < best.heat)) best = { heat, supply: set.supply };
-  frame.setEngine({ supply: set.supply, heat, fates: c.fates, aliveCount: answer.alive, verdict: c.verdict, years: yearsOf(set.years), best });
+  frame.setEngine({ supply: set.supply, heat, fates: c.fates, aliveCount: answer.alive, passes: c.passes, years: yearsOf(set.years), best });
   tell();
 }
 /* the lowest voltage each chip works at, for a chip that is pointed at */
@@ -69,7 +76,7 @@ function tell() {
   const reads = gate.output().reads, key = `${reads}|${set.supply}|${set.copies}|${set.years}`;
   if (key === told) return;
   told = key;
-  numbers = { ...valuesAt({ ...answer, reads }), supply: PULL.supply.show(set.supply) };
+  numbers = { ...valuesAt({ ...answer, reads }), supply: volts(set.supply) };
   words.values(numbers, set);
 }
 function pull(k, v) { if (set[k] === v) return; set[k] = v; if (k === 'supply') dials.set('supply', v); ask(); }
@@ -77,36 +84,37 @@ function pull(k, v) { if (set[k] === v) return; set[k] = v; if (k === 'supply') 
 const host = document.getElementById('frame');
 const frame = createFrame(host, {
   supply: DIALS.supply,
-  stops: [['240 chips', WAY.tray], ['One chip', WAY.chip], ['Blocks', WAY.blocks], ['Wiring', WAY.wiring], ['Gate', ZG], ['Switch', 1]],
-  onLevel: i => { const z = aim.zoom === ZG ? ZG : 1; words.isOpen() ? words.go(claimAt(z, i).id) : (aim.zoom = z, aim.level = i); },
-  onZoom: z => { words.isOpen() ? words.go(claimAt(z, 0).id) : (aim.zoom = z, aim.level = 0); },
+  stops: PLACES.filter(p => p.rail).map(p => [word(`${p.id}.rail`), p.zoom]),
+  onLevel: i => { const p = placeAt(aim.zoom); go(`${p.id}/${LEVEL_IDS[i]}`); },
+  onZoom: z => go(standing(z).address),
   onSupply: v => pull('supply', v),
   onBest: () => pull('supply', best.supply)
 });
+/* go to an address: while reading, the page does, and takes the world with it */
+const go = address => { if (words.isOpen()) words.go(address); else [aim.zoom, aim.level] = find(address).at; };
 const words = createWords(host, {
   onPull: pull,
-  onGo: id => { [aim.zoom, aim.level] = claim(id).at; },
-  onRead: on => { dials.set('read', on ? 1 : 0); if (!on) [aim.zoom, aim.level] = claimAt(aim.zoom, Math.round(aim.level)).at; },
+  onGo: address => { [aim.zoom, aim.level] = find(address).at; },
+  onRead: on => { dials.set('read', on ? 1 : 0); if (!on) [aim.zoom, aim.level] = standing(aim.zoom, aim.level).at; },
   onName: n => frame.light(n)
 });
 words.still = still;
-host.addEventListener('pointerover', e => { const l = e.target.closest?.('.label'); if (l) { frame.light(l.textContent); words.lit(l.textContent); } });
+createFind(host, { onGo: go });
+host.addEventListener('pointerover', e => { const l = e.target.closest?.('.label'); if (l) { frame.light(l.dataset.id); words.lit(l.dataset.id); } });
 host.addEventListener('pointerout', e => { if (e.target.closest?.('.label')) { frame.light(null); words.lit(null); } });
 
 /* One take: from the whole chip down to the gate, on to one of its switches, then through the levels. `aim` is
    where the visitor wants to be; the dials get there in order. Levels belong to a place, so the level only moves
    while the zoom stands at the gate or at the switch, and comes back to Real before the zoom moves on. */
 const aim = { zoom: 0, level: 0 };
-const STOPS = [['chips', WAY.tray, 0], ['chip', WAY.chip, 0], ['blocks', WAY.blocks, 0], ['wiring', WAY.wiring, 0], ['gate', ZG, 0], ...LEVEL_IDS.map((id, i) => [id, 1, i]), ...LEVEL_IDS.slice(1).map((id, i) => [`gate-${id}`, ZG, i + 1])];
-const TAKE = STOPS.slice(0, WAYS.length - 1 + LEVEL_IDS.length);   // what the arrow keys step through
-const goTo = (stop, jump = false) => {
-  [, aim.zoom, aim.level] = stop;
-  if (jump) { dials.jump('zoom', aim.zoom); dials.jump('level', aim.level); }
-};
-/* the address: #chips, #chip, #blocks, #wiring, #gate, #real, #cutaway, #larger, #idea (the switch's levels), #gate-cutaway and so on; none opens at the chips */
-const fromHash = () => STOPS.find(s => s[0] === location.hash.slice(1)) ?? STOPS[0];
-goTo(fromHash(), true);
-addEventListener('hashchange', () => { goTo(fromHash()); if (words.isOpen()) words.go(claimAt(aim.zoom, aim.level).id); });
+const TAKE = PLACES.filter(p => p.rail).flatMap(p => (p.id === 'switch' ? LEVEL_IDS.filter(l => p.levels[l]) : ['real']).map(l => find(`${p.id}/${l}`)));   // what the arrow keys step through
+/* the web address: #gate-idea is the place `gate` at the level `idea`; none, or one that is not there, opens at the top */
+const nameOf = a => `#${a.place}-${a.level}`;
+const fromHash = () => TAKE.concat(PLACES.flatMap(p => LEVEL_IDS.filter(l => p.levels[l]).map(l => find(`${p.id}/${l}`)))).find(a => nameOf(a) === location.hash) ?? TAKE[0];
+[aim.zoom, aim.level] = fromHash().at;
+dials.jump('zoom', aim.zoom);
+dials.jump('level', aim.level);
+addEventListener('hashchange', () => go(fromHash().address));
 
 /* input: the wheel runs along the take, the arrow keys step from stop to stop; a drag turns the picture */
 let idle = 0, rest = 0;   // when the wheel last moved; the level it last settled on
@@ -129,7 +137,7 @@ addEventListener('keydown', e => {
   if (!step) return;
   if (words.isOpen()) { words.step(step); e.preventDefault(); return; }
   const near = WAYS.reduce((a, z, i) => (Math.abs(z - aim.zoom) < Math.abs(WAYS[a] - aim.zoom) ? i : a), 0), now = near < WAYS.length - 1 ? near : near + Math.round(aim.level);
-  goTo(TAKE[clamp(now + step, 0, TAKE.length - 1)]);
+  go(TAKE[clamp(now + step, 0, TAKE.length - 1)].address);
   e.preventDefault();
 });
 /* a drag turns the picture; a click, which is a press that did not move, does what the thing under it does */
@@ -167,13 +175,13 @@ function look() {
 }
 function act(a) {
   if (!a) return;
-  if ('into' in a) { ours = a.into; words.isOpen() ? words.go('chip') : (aim.zoom = WAY.chip, aim.level = 0); }
-  else if (a.to) { if (words.isOpen()) words.go('layers'); else aim.zoom = zoomFor(a.to); }
+  if ('into' in a) { ours = a.into; go('chip/real'); }
+  else if (a.to) { if (words.isOpen()) words.go('lowwires/real'); else aim.zoom = zoomFor(a.to); }
   else if (a.flip) {
     /* flipping shows at the level where things move: from a still one, go there first */
-    const z = aim.zoom === ZG ? ZG : 1, moving = dials.value('level') > 1.3;
+    const moving = dials.value('level') > 1.3;
     hand = moving ? 1 - (hand ?? wantNow) : 1;
-    if (!moving) { words.isOpen() ? words.go(claimAt(z, 2).id) : (aim.level = 2); }
+    if (!moving) go(`${placeAt(aim.zoom).id}/larger`);
   }
 }
 const zoomFor = nm => { let a = 0, b = ZG; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (spanAt(m) > nm) a = m; else b = m; } return (a + b) / 2; };
@@ -199,7 +207,7 @@ function frameAt(frames, weights) {
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
 /* the width of the picture, in words */
-const wide = nm => { const [v, u] = nm >= 1e6 ? [nm / 1e6, 'mm'] : nm >= 1e3 ? [nm / 1e3, 'µm'] : [nm, 'nm']; return `${v >= 100 ? Math.round(v / 10) * 10 : v >= 10 ? Math.round(v) : v.toFixed(1)} ${u} across`; };
+const wide = nm => { const [v, u] = nm >= 1e6 ? [nm / 1e6, 'mm'] : nm >= 1e3 ? [nm / 1e3, 'µm'] : [nm, 'nm']; return word('lab.frame.across', { size: `${v >= 100 ? Math.round(v / 10) * 10 : v >= 10 ? Math.round(v) : v.toFixed(1)} ${u}` }); };
 
 let wantNow = 0, beat = 0;
 let last = performance.now(), clock = 0, held = false, on = 0, hash = '', stood = 1;
@@ -264,14 +272,14 @@ function tick(now) {
   /* a real edge is a little round; a plain section is drawn crisp */
   kit.bevel.value = Math.max(mix(0.45, 0.1, smooth(0.1, 0.9, level)), span * 0.0012);
   const out = gate.output();
-  words.clock(Math.max(0, Math.min(1, (level - 1.4) / 0.5)), want === 1, atGate ? `Input ${want} · the output wire reads ${out.reads}` : `Gate ${want ? 'on' : 'off'}`);
+  words.clock(Math.max(0, Math.min(1, (level - 1.4) / 0.5)), want === 1, atGate ? word('lab.frame.input', { input: want, reads: out.reads === 'neither' ? word('lab.numbers.neither') : out.reads }) : word(want ? 'lab.frame.gateOn' : 'lab.frame.gateOff'));
   tell();
 
   frame.setZoom(zoom, wide(span));
-  const id = LEVELS[Math.round(level)].id;
-  const way = zoom < ZG - 0.012, c = claimAt(zoom, level);
-  words.show(c, way ? null : LEVELS[Math.round(level)]);
-  frame.setLevel(level, way ? c.source : atGate ? gateMarks[id] : marks[id]);
+  /* where this is, and what may be trusted here: always on screen */
+  const c = standing(zoom, level), said = wordsAt(c.address), fill = t => t.replace(/\{(\w+)\}/g, (all, k) => numbers[k] ?? all);
+  words.show(c);
+  frame.setLevel(level, fill(said.keeps), word('lab.frame.guess', { what: fill(said.guess) }), LEVEL_IDS.filter(l => l in placeAt(zoom).levels));
   document.body.style.setProperty('--read', read.toFixed(3));
   /* a name belongs to its level: between two levels neither level's names are in the way */
   const own = v => smooth(0.5, 1, v);
@@ -283,8 +291,7 @@ function tick(now) {
   touch.tick(dt);
   stage.render();
 
-  const here = Number.isInteger(level) && STOPS.find(s => s[1] === zoom && s[2] === level);
-  const at = here ? `#${here[0]}` : hash;
+  const at = Number.isInteger(level) && zoom === c.at[0] && level === c.at[1] ? nameOf(c) : hash;
   if (at !== hash) { hash = at; try { history.replaceState(null, '', at); } catch { /* a sandboxed page keeps its address */ } }
   window.__lab.frames++;
   requestAnimationFrame(tick);

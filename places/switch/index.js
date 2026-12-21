@@ -11,10 +11,10 @@
    from layout.js, the electrons from electrons.js; both are pure. This file only draws. */
 
 import { layout, cutBox, sizesAt, DEPTH, BARED, lidBox } from './layout.js';
-import { SIZE, BENT, SOURCE as FACT_SOURCE } from './size.js';
+import { SIZE } from './size.js';
 import { createElectrons, hillAt, HILL_OFF, SOURCE, CROSS, DRAIN, LEAVE } from './electrons.js';
 import { first as firstHit, along } from '../../kit/touch.js';
-import { say } from '../../words/parts.js';
+import { part, word } from '../../words/index.js';
 import { MATERIALS, FLOWS, INK, PAPER, ACCENT, hexToRgb } from '../../kit/styles.js';
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -284,19 +284,20 @@ export function createSwitch(stage, kit) {
   /* names on the picture, for the frame to place: each belongs to a level and fades with it */
   function labels(w) {
     const t = sizesAt(0), b = sizesAt(1), up = t.rise + t.contact + t.wire, pitch = SIZE.gatePitch, gap = SIZE.rowPitch / 2;
+    const name = id => ({ id, text: word(`switch.labels.${id}`) });
     return [
-      { text: 'gate', at: [-pitch, t.gateTop, gap], w: w.real },
-      { text: 'copper wire', at: [pitch * 1.5, up, BARED - 7.5], w: w.real },
-      { text: 'contact', at: [pitch * 0.5, t.rise + t.contact * 0.5, SIZE.rowPitch + 12], w: w.real, left: true },
-      { text: 'gate', at: [0, t.gateTop, 0], w: w.cutaway },
-      { text: 'source', at: [-pitch / 2, t.rise * 0.5, 0], w: w.cutaway, on: true },
-      { text: 'drain', at: [pitch / 2, t.rise * 0.5, 0], w: w.cutaway, on: true },
-      { text: 'nanosheet', at: [-pitch - 8.5, t.sheetY[1] + t.sheetThick / 2, 0], w: w.cutaway, on: true, left: true },
-      { text: 'contact', at: [-pitch * 1.5, t.rise + t.contact * 0.5, 0], w: w.cutaway, on: true },
-      { text: 'silicon', at: [pitch * 1.6, -16, 0], w: w.cutaway, on: true },
-      { text: 'electrons', at: [-pitch / 2, b.rise, 0], w: w.larger },
-      { text: 'oxide', at: [0, b.sheetY[2] + b.sheetThick + b.oxide / 2, 0], w: w.larger, tiny: true },
-      { text: 'heat', at: [geo.reach + 4, -4, 0], w: w.larger, down: true }
+      { ...name('gate'), at: [-pitch, t.gateTop, gap], w: w.real },
+      { ...name('copper'), at: [pitch * 1.5, up, BARED - 7.5], w: w.real },
+      { ...name('contact'), at: [pitch * 0.5, t.rise + t.contact * 0.5, SIZE.rowPitch + 12], w: w.real, left: true },
+      { ...name('gate'), at: [0, t.gateTop, 0], w: w.cutaway },
+      { ...name('source'), at: [-pitch / 2, t.rise * 0.5, 0], w: w.cutaway, on: true },
+      { ...name('drain'), at: [pitch / 2, t.rise * 0.5, 0], w: w.cutaway, on: true },
+      { ...name('nanosheet'), at: [-pitch - 8.5, t.sheetY[1] + t.sheetThick / 2, 0], w: w.cutaway, on: true, left: true },
+      { ...name('contact'), at: [-pitch * 1.5, t.rise + t.contact * 0.5, 0], w: w.cutaway, on: true },
+      { ...name('silicon'), at: [pitch * 1.6, -16, 0], w: w.cutaway, on: true },
+      { ...name('electrons'), at: [-pitch / 2, b.rise, 0], w: w.larger },
+      { ...name('oxide'), at: [0, b.sheetY[2] + b.sheetThick + b.oxide / 2, 0], w: w.larger, tiny: true },
+      { ...name('heat'), at: [geo.reach + 4, -4, 0], w: w.larger, down: true }
     ];
   }
 
@@ -304,8 +305,8 @@ export function createSwitch(stage, kit) {
   function bars(w) {
     const t = sizesAt(0);
     return [
-      { from: [0, t.gateTop, SIZE.rowPitch / 2], to: [SIZE.gatePitch, t.gateTop, SIZE.rowPitch / 2], text: `${SIZE.gatePitch} nm, gate to gate`, w: w.real },
-      { from: [-SIZE.gateLength / 2, -7, 0], to: [SIZE.gateLength / 2, -7, 0], text: `${SIZE.gateLength} nm gate`, w: w.cutaway }
+      { from: [0, t.gateTop, SIZE.rowPitch / 2], to: [SIZE.gatePitch, t.gateTop, SIZE.rowPitch / 2], text: word('switch.labels.pitch', { size: SIZE.gatePitch }), w: w.real },
+      { from: [-SIZE.gateLength / 2, -7, 0], to: [SIZE.gateLength / 2, -7, 0], text: word('switch.labels.length', { size: SIZE.gateLength }), w: w.cutaway }
     ];
   }
 
@@ -321,28 +322,19 @@ export function createSwitch(stage, kit) {
   };
   function pick(o, d, level, v) {
     const flip = { flip: true };
-    if (level > 2.5) return firstHit(o, d, [[-46, 46, 8, 66, -SLAB, 2]]) ? { ...say('hill', v), boxes: [], act: flip } : null;
+    if (level > 2.5) return firstHit(o, d, [[-46, 46, 8, 66, -SLAB, 2]]) ? { ...part('switch', 'hill', v), boxes: [], act: flip } : null;
     const list = listAt(level), hit = firstHit(o, d, list);
     if (!hit) return null;
     const b = list[hit.i], mid = (b[0] + b[1]) / 2, ours = Math.abs(mid) < SIZE.gatePitch && Math.abs((b[4] + Math.min(b[5], SIZE.sheetWidth / 2)) / 2) < SIZE.rowPitch / 2;
-    if (b.part === 'silicon') return level < 0.5 ? null : { ...say('silicon', v), boxes: [] };
+    if (b.part === 'silicon') return level < 0.5 ? null : { ...part('switch', 'silicon', v), boxes: [] };
     const key = b.part === 'doped' || b.part === 'sige' ? (ours && level > 0.5 ? (mid < 0 ? 'source' : 'drain') : 'ends') : b.part;
     /* a gate runs the whole depth of the field: only the part near the pointer is lit */
     const at = along(o, d, hit.t), box = [b[0], b[1], b[2], b[3], Math.max(b[4], at[2] - 60), Math.min(b[5], at[2] + 60)];
     if (b.part === 'copper') { box[0] = Math.max(b[0], at[0] - 150); box[1] = Math.min(b[1], at[0] + 150); }
-    return { ...say(key, v), boxes: [box], proud: 0.4, act: b.part === 'gate' ? flip : null };
+    return { ...part('switch', key, v), boxes: [box], proud: 0.4, act: b.part === 'gate' ? flip : null };
   }
 
   return { group, update, labels, bars, view, sim, pick };
 }
 
-/* what each level keeps and bends for this place, for the frame's line of marks (every bend shows on screen) */
-export const marks = {
-  real: 'True size and materials, among its neighbours. As for a microscope, the wiring above and the glass between the parts are taken off; the first copper wires, in their dark liner, are left on at the back.',
-  cutaway: 'True size, cut through the middle of the sheets. One plain colour for each material.',
-  larger: `Bent to be seen: the oxide ${(BENT.oxide / SIZE.oxide).toFixed(1)}× thick, the sheets ${(BENT.sheetThick / SIZE.sheetThick).toFixed(1)}×. A few dozen electrons stand for billions, slowed about a trillion times. Heat is drawn as a glow.`,
-  idea: 'No size here. Height is energy: an electron crosses only while heat lifts it above the hill.'
-};
-
-export const source = FACT_SOURCE;
 export { hillAt };

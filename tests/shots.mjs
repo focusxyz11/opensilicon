@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { serve } from './serve.mjs';
 import { LEVEL_IDS } from '../kit/levels.js';
+import { ADDRESSES } from '../lab/atlas.js';
 
 const out = resolve(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'shots');
 const phone = process.argv.includes('--phone');
@@ -50,8 +51,8 @@ for (const [name, z] of [['low-chips', 0], ['low-blocks', 0.25], ['low-wiring', 
 }
 await page.evaluate(() => { const s = document.querySelector('input[type=range]'); s.value = 1.8; s.dispatchEvent(new Event('input')); window.__lab.dials.jump('supply', 1.8); });
 /* reading: the same claims as one page, the world beside the text */
-for (const id of ['chips', 'blocks', 'wiring', 'gate-larger', 'switch-idea']) {
-  const name = `read-${id}`;
+for (const id of ['chips/real', 'blocks/real', 'wiring/real', 'gate/larger', 'switch/idea']) {
+  const name = `read-${id.replace('/', '-')}`;
   if (only && !only.includes(name) && !only.includes('read')) continue;
   await page.evaluate(i => { const l = window.__lab, w = l.words; w.still = true; if (!w.isOpen()) w.setOpen(true); w.go(i); const p = w.place(); l.dials.jump('read', 1); l.dials.jump('zoom', p.zoom); l.dials.jump('level', p.level); }, id);
   await settle(20);
@@ -89,6 +90,25 @@ for (const [name, level] of [['larger-low-voltage', 2], ['idea-low-voltage', 3]]
   await page.evaluate(() => window.__lab.clockAt(0.5, true)); await settle(45);
   await shot(name);
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
+
+/* the stand-in language puts every word that has a home in brackets: go everywhere, point about, and catch any that does not */
+if (!only || only.includes('words')) {
+  await page.goto(`${server.url}?lang=test`);
+  await page.waitForFunction(() => window.__lab?.ready, null, { timeout: WAIT });
+  const stray = new Set();
+  for (const a of ADDRESSES) {
+    await page.evaluate(([z, l]) => { window.__lab.at(z, l); if (l > 1) window.__lab.clockAt(0.6, true); }, a.at);
+    await settle(3);
+    for (const [x, y] of [[600, 330], [760, 430], [860, 520], [520, 480]]) {
+      await page.evaluate(([px, py]) => window.__lab.look(px, py), [x, y]);
+      const found = await page.evaluate(() => { const out = [], walk = document.createTreeWalker(document.getElementById('frame'), NodeFilter.SHOW_TEXT); while (walk.nextNode()) { const n = walk.currentNode, t = n.textContent.trim(); if (/\p{L}{3}/u.test(t) && !n.parentElement.closest('[data-cited]') && !/[⟦⟧]/.test((n.parentElement.closest('.claim p, .lead') ?? n).textContent)) out.push(t); } return out; });
+      found.forEach(t => stray.add(t));
+    }
+  }
+  if (stray.size) errors.push(`words with no home in words/: ${[...stray].join(' | ')}`);
+  await shot('words');
+  console.log(`${stray.size ? 'not ok' : 'ok'} words`);
 }
 
 await browser.close();
