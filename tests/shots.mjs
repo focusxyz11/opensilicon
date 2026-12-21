@@ -49,6 +49,16 @@ for (const [name, z] of [['low-chips', 0], ['low-blocks', 0.25], ['low-wiring', 
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
 await page.evaluate(() => { const s = document.querySelector('input[type=range]'); s.value = 1.8; s.dispatchEvent(new Event('input')); window.__lab.dials.jump('supply', 1.8); });
+/* reading: the same claims as one page, the world beside the text */
+for (const id of ['chips', 'blocks', 'wiring', 'gate-larger', 'switch-idea']) {
+  const name = `read-${id}`;
+  if (only && !only.includes(name) && !only.includes('read')) continue;
+  await page.evaluate(i => { const l = window.__lab, w = l.words; w.still = true; if (!w.isOpen()) w.setOpen(true); w.go(i); const p = w.place(); l.dials.jump('read', 1); l.dials.jump('zoom', p.zoom); l.dials.jump('level', p.level); }, id);
+  await settle(20);
+  await shot(name);
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
+await page.evaluate(() => { window.__lab.words.setOpen(false); window.__lab.dials.jump('read', 0); });
 /* the gate at each level, and between them */
 for (const [name, level, t] of [['gate', 0], ['gate-cutaway', 1], ['gate-larger', 2, 0.6], ['gate-larger-off', 2, 1.6], ['gate-idea', 3, 0.7], ['gate-idea-off', 3, 1.7], ['gate-between-0', 0.5], ['gate-between-2', 2.5, 0.7]]) {
   if (only && !only.includes(name) && !only.includes('gate')) continue;

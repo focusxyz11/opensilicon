@@ -4,7 +4,7 @@
    any point between two levels, so a change of level is one continuous change of look.
 
    Real: true materials under studio light. Cutaway: one plain matte colour per material. Larger than life:
-   Cutaway's colours, plus a colour for each thing that flows. Idea: paper-white solids, ink lines, one accent.
+   what stands still goes pale, and only what moves or pushes has colour. Idea: paper-white solids, ink lines, one accent.
    What flows keeps its colour at every level, so an electron looks the same wherever it appears. Pure: tested in node. */
 
 import { LEVEL_IDS } from './levels.js';
@@ -22,6 +22,10 @@ const PLAIN = {
   silicon: matte('#d9d5ca'), gate: matte(ACCENT), sheet: matte('#f3e8cf'), oxide: matte('#ffffff'),
   doped: matte('#e9c49a'), spacer: matte('#c6c4bd'), contact: matte('#a09e97'), copper: matte('#c98b58'), coat: matte('#8d8172'), sige: matte('#b7d3a4')
 };
+/* Larger than life answers how it works, so the parts turn to pale ghosts of their Cutaway colours; the gate, which
+   pushes, keeps its own, and so does everything that flows */
+const toward = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const GHOST = Object.fromEntries(Object.entries(PLAIN).map(([k, m]) => [k, k === 'gate' ? m : matte(toward(m.color, k === 'oxide' ? '#ffffff' : '#e9e7e2', 0.74))]));
 const paper = Object.fromEntries(MATERIALS.map(m => [m, matte(PAPER)]));
 
 export const STYLES = {
@@ -41,7 +45,7 @@ export const STYLES = {
     }
   },
   cutaway: { sky: '#ece9e2', edge: '#d9d5cc', key: 2.3, fill: 0.95, rim: 0.4, env: 0.55, shadow: 0.3, glow: 0, line: 0.5, fog: 0.85, dof: 0.3, haze: 1, grain: 0, exposure: 0.84, materials: PLAIN },
-  larger: { sky: '#e9e7e2', edge: '#d3d0c9', key: 2.1, fill: 1.0, rim: 0.3, env: 0.5, shadow: 0.26, glow: 1, line: 0.5, fog: 1, dof: 0.4, haze: 1, grain: 0, exposure: 0.84, materials: PLAIN },
+  larger: { sky: '#e9e7e2', edge: '#d3d0c9', key: 2.1, fill: 1.0, rim: 0.3, env: 0.5, shadow: 0.26, glow: 1, line: 0.5, fog: 1, dof: 0.4, haze: 1, grain: 0, exposure: 0.84, materials: GHOST },
   idea: { sky: PAPER, edge: '#ebe7de', key: 1.9, fill: 1.25, rim: 0, env: 0.3, shadow: 0, glow: 0.4, line: 1, fog: 0, dof: 0, haze: 0, grain: 0, exposure: 1, materials: paper }
 };
 

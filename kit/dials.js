@@ -10,6 +10,7 @@ export const DIALS = {
   level: { min: 0, max: LEVELS.length - 1, value: 0, tau: 0.55 },   // 0: Real, to the last level
   turn: { min: -0.7, max: 0.7, value: 0, tau: 0.18 },               // the visitor's turn of the picture, radians
   tilt: { min: -0.12, max: 0.45, value: 0, tau: 0.18 },             // and its tilt
+  read: { min: 0, max: 1, value: 0, tau: 0.22 },                    // 0: looking, 1: reading, the picture eased aside
   supply: { min: 0.8, max: 1.8, value: 1.8, tau: 0.12 }             // V: the one control
 };
 
@@ -31,13 +32,13 @@ export function createDials(spec = DIALS) {
     nudge(k, by) { const s = get(k); s.target = clamp(s.target + by, s.min, s.max); },
     /* move a dial at once, value and target (tests, reduced motion) */
     jump(k, v) { const s = get(k); s.value = s.target = clamp(v, s.min, s.max); },
-    /* move every dial one frame; with `still` (reduced motion) every dial lands at once */
-    tick(dt, { still = false } = {}) {
+    /* move every dial one frame, a journey's top speed raised by `hurry`; with `still` (reduced motion) every dial lands at once */
+    tick(dt, { still = false, hurry = 1 } = {}) {
       let moved = false;
       for (const s of Object.values(d)) {
         if (s.value === s.target) continue;
         let step = (s.target - s.value) * (1 - Math.exp(-Math.max(0, dt) / s.tau));
-        if (s.speed) step = clamp(step, -s.speed * dt, s.speed * dt);
+        if (s.speed) step = clamp(step, -s.speed * hurry * dt, s.speed * hurry * dt);
         s.value = still ? s.target : s.value + step;
         if (Math.abs(s.target - s.value) < SNAP) s.value = s.target;
         moved = true;

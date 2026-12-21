@@ -12,9 +12,17 @@ An open lab where you take today's computer apart and invent the next one, in on
 
 ![The way down: 240 chips, one of them, its blocks, the top wires, one piece of the wiring cut open with the supply lit through it, the lowest wires over the switches](.github/assets/zoom-down.webp)
 
+![Reading: the same dive as a page, the world travelling with the text](.github/assets/reading.webp)
+
 ![The gate at four levels of visualization](.github/assets/gate-levels.webp)
 
-**Built so far:** the way down from 240 chips to one, its blocks, its wiring as one piece cut open, the smallest gate (a NOT: two switches under one gate strip) and one of its switches. The gate and the switch each stand at all four levels. One control breaks it: lower the voltage, and the chips go dark and the lit supply wire fades. Nothing else is built until this passes.
+**Built so far:** the way down from 240 chips to one, its blocks, its wiring cut open, the smallest gate (a NOT) and one of its switches, the last two at all four levels.
+
+- **Touch it.** Point at anything and it says what it is; click a chip to go into it, a layer to travel to it, a gate to flip it. Lower the voltage and chips go dark.
+- **Read it.** "Read on" turns the same dive into a page. Scrolling the page is travelling: where the text stands, the world stands. The words are written once, in `words/claims.js`, and no number is typed into them: each comes from an engine or a sourced fact.
+- **Ask it.** Each place carries one open question, never answered, and smaller ones that lead on to where they can be felt.
+
+Nothing else is built until this passes.
 
 Run it with `npm start` (no build step, nothing to install) and check it with `npm test`.
 

@@ -29,7 +29,10 @@ test('every level styles every material, so a place can never bring its own look
     assert.deepEqual(Object.keys(STYLES[id].materials).sort(), [...MATERIALS].sort(), id);
     for (const m of MATERIALS) assert.match(STYLES[id].materials[m].color, /^#[0-9a-f]{6}$/);
   }
-  assert.ok(MATERIALS.every(m => STYLES.cutaway.materials[m] === STYLES.larger.materials[m]), "Larger than life keeps Cutaway's colours");
+  /* Larger than life is about what moves: the parts go pale, nearer one another than at Cutaway, and only the gate, which pushes, keeps its colour */
+  const spread = id => { const c = MATERIALS.filter(m => m !== 'gate').map(m => hexToRgb(STYLES[id].materials[m].color)); return Math.max(...[0, 1, 2].map(k => Math.max(...c.map(v => v[k])) - Math.min(...c.map(v => v[k])))); };
+  assert.ok(spread('larger') < spread('cutaway') * 0.4, 'what stands still goes pale');
+  assert.equal(STYLES.larger.materials.gate.color, STYLES.cutaway.materials.gate.color);
   assert.equal(new Set(MATERIALS.map(m => STYLES.cutaway.materials[m].color)).size, MATERIALS.length, 'one colour for each material at Cutaway');
   assert.equal(new Set(MATERIALS.map(m => STYLES.idea.materials[m].color)).size, 1, 'Idea is paper-white');
   assert.equal(STYLES.idea.shadow, 0, 'no cast shadow at Idea');

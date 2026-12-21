@@ -45,6 +45,23 @@ export const FACTS = [
       m3Pitch: { value: 50, unit: 'nm', note: "the gate pitch of Intel 4" },
       m4Pitch: { value: 45, unit: 'nm' }
     }
+  },
+  {
+    id: 'energy-moving-data',
+    topic: 'energy',
+    label: 'What it costs to add two numbers, and to fetch one',
+    value: 'A 16-bit add costs 0.18 pJ; reading 16 bits from memory on the chip 8 to 11 pJ, from memory outside it 640 pJ',
+    detail: 'Table I of Pedram, Richardson, Galal, Kvatinsky and Horowitz, Dark Memory and Accelerator-Rich System Optimization in the Dark Silicon Era. For a 45 nm chip; newer chips have other figures, and no table as plain as this one is published for them. The lab uses the lowest figure for memory on the chip, so it never makes the gap look larger than it is.',
+    kind: 'reported',
+    source: 'arXiv (Pedram et al.)',
+    published: '2016-02-12',
+    url: 'https://arxiv.org/pdf/1602.04183',
+    verified: '2026-11-13',
+    figures: {
+      add: { value: 0.18, unit: 'pJ' },
+      onChip: { value: 8, unit: 'pJ', note: '8 to 11: the lowest is used' },
+      outside: { value: 640, unit: 'pJ' }
+    }
   }
 ];
 
