@@ -13,6 +13,8 @@
 import { layout, cutBox, sizesAt, DEPTH, BARED, lidBox } from './layout.js';
 import { SIZE, BENT, SOURCE as FACT_SOURCE } from './size.js';
 import { createElectrons, hillAt, HILL_OFF, SOURCE, CROSS, DRAIN, LEAVE } from './electrons.js';
+import { first as firstHit, along } from '../../kit/touch.js';
+import { say } from '../../words/parts.js';
 import { MATERIALS, FLOWS, INK, PAPER, ACCENT, hexToRgb } from '../../kit/styles.js';
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -307,7 +309,31 @@ export function createSwitch(stage, kit) {
     ];
   }
 
-  return { group, update, labels, bars, view, sim };
+  /* what lies under the pointer. The boxes are the ones drawn, cut where the picture is cut */
+  const lists = {};
+  const listAt = level => {
+    const key = level < 0.5 ? 'real' : level < 1.5 ? 'cutaway' : 'larger';
+    return lists[key] ??= (() => {
+      const { parts, far } = layout(key === 'larger' ? 1 : 0), out = [];
+      for (const set of [parts, far]) for (const [name, list] of Object.entries(set)) for (const b of list) { const c = key === 'real' ? b : cutBox(b, 0); if (c) out.push(Object.assign([...c], { part: name })); }
+      return out;
+    })();
+  };
+  function pick(o, d, level, v) {
+    const flip = { flip: true };
+    if (level > 2.5) return firstHit(o, d, [[-46, 46, 8, 66, -SLAB, 2]]) ? { ...say('hill', v), boxes: [], act: flip } : null;
+    const list = listAt(level), hit = firstHit(o, d, list);
+    if (!hit) return null;
+    const b = list[hit.i], mid = (b[0] + b[1]) / 2, ours = Math.abs(mid) < SIZE.gatePitch && Math.abs((b[4] + Math.min(b[5], SIZE.sheetWidth / 2)) / 2) < SIZE.rowPitch / 2;
+    if (b.part === 'silicon') return level < 0.5 ? null : { ...say('silicon', v), boxes: [] };
+    const key = b.part === 'doped' || b.part === 'sige' ? (ours && level > 0.5 ? (mid < 0 ? 'source' : 'drain') : 'ends') : b.part;
+    /* a gate runs the whole depth of the field: only the part near the pointer is lit */
+    const at = along(o, d, hit.t), box = [b[0], b[1], b[2], b[3], Math.max(b[4], at[2] - 60), Math.min(b[5], at[2] + 60)];
+    if (b.part === 'copper') { box[0] = Math.max(b[0], at[0] - 150); box[1] = Math.min(b[1], at[0] + 150); }
+    return { ...say(key, v), boxes: [box], proud: 0.4, act: b.part === 'gate' ? flip : null };
+  }
+
+  return { group, update, labels, bars, view, sim, pick };
 }
 
 /* what each level keeps and bends for this place, for the frame's line of marks (every bend shows on screen) */

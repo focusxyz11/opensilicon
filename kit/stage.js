@@ -104,22 +104,25 @@ export function createStage(host) {
     key.shadow.intensity = Math.min(1, s.shadow * 2.4);
     scene.background.setRGB(s.sky[0], s.sky[1], s.sky[2], THREE.SRGBColorSpace);
     scene.fog.color.copy(scene.background);
-    host.style.setProperty('--sky', rgbToHex(s.sky));
-    host.style.setProperty('--edge', rgbToHex(s.edge));
-    host.style.setProperty('--fog', s.fog.toFixed(3));
+    const root = document.documentElement.style;   // the words stand on the same sky
+    root.setProperty('--sky', rgbToHex(s.sky));
+    root.setProperty('--edge', rgbToHex(s.edge));
+    root.setProperty('--fog', s.fog.toFixed(3));
     lens.uniforms.uExposure.value = s.exposure;
   }
 
   /* the camera looks at `center` from far enough for `span` to fill the picture; tilt above the floor, turn around
      it. The light, its shadow, the haze and the lens all follow the same span, so the stage works at any size.
-     `shade`: how far from the middle shadows are cast, in spans. */
-  function setCamera({ span, center, tilt, turn, shade = 0.9 }) {
+     `shade`: how far from the middle shadows are cast, in spans; `aside`: how far right of the page's middle the
+     picture stands, as a share of its width. */
+  function setCamera({ span, center, tilt, turn, shade = 0.9, aside = 0 }) {
     const aspect = camera.aspect, fit = span / (2 * Math.tan((FOV * Math.PI) / 360));
     const d = fit * 1.12 * Math.max(1, 1.45 / aspect);
     camera.position.set(center[0] + d * Math.cos(tilt) * Math.sin(turn), center[1] + d * Math.sin(tilt), center[2] + d * Math.cos(tilt) * Math.cos(turn));
     camera.lookAt(center[0], center[1], center[2]);
     camera.near = d * 0.08;
     camera.far = d * 12;
+    if (aside > 0.0005) camera.setViewOffset(host.clientWidth, host.clientHeight, -aside * host.clientWidth, 0, host.clientWidth, host.clientHeight); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
 
     key.position.set(center[0] - span * 0.55, center[1] + span * 1.5, center[2] + span * 1.05);

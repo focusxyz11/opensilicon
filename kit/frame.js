@@ -1,32 +1,13 @@
-/* The frame of words: always in the same place and the same type, whatever the picture shows (the core, "Exploring
-   it"). The question at the top; under it, on the way down, the
-   name of what is in view and one line about it, and at a place the level and the question that level answers; at the foot the level
-   dial, what this level keeps and bends, and the one control with the engine's number and verdict. Names on the
-   picture and scale bars are placed here too, as HTML over the world, so words are never drawn into the scene.
-   No side panels. */
+/* The frame round the picture: the zoom rail and the level dial at the foot, what this view bends, and the one control
+   with the engine's number and verdict. Names on the picture, what is pointed at, and scale bars are placed here too,
+   as HTML over the world, so words are never drawn into the scene. The question and the claims are in kit/words.js. */
 
 import { LEVELS } from './levels.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-export function createFrame(host, { question, onLevel, onZoom, onSupply, supply, stops: places }) {
+export function createFrame(host, { onLevel, onZoom, onSupply, onBest, supply, stops: places }) {
   host.innerHTML = '';
-  const top = el('header', 'top');
-  const q = el('h1', 'question', question);
-  const lvl = el('p', 'level-line');
-  const lvlName = el('b'), lvlQ = el('span');
-  lvl.append(lvlName, lvlQ);
-  /* where a level shows time slowed, a clock: is the gate on or off just now */
-  const clock = el('p', 'clock');
-  const clockDot = el('i'), clockWords = el('span');
-  clock.append(clockDot, clockWords);
-  const moment = el('div', 'moment'), momentName = el('h2'), momentLine = el('p');
-  moment.append(momentName, momentLine);
-  let momentNow = null, momentTimer = 0;
-  const under = el('div', 'under');
-  under.append(lvl, moment);
-  top.append(q, under, clock);
-
   /* the level dial: four stops and a knob that sits wherever the dial is, between stops too */
   const dial = el('nav', 'dial');
   dial.setAttribute('aria-label', 'Level of visualization');
@@ -59,9 +40,8 @@ export function createFrame(host, { question, onLevel, onZoom, onSupply, supply,
   dial.append(zoom, track, row);
 
   const marks = el('p', 'marks');
-  const source = el('p', 'source');
   const left = el('div', 'foot-left');
-  left.append(marks, source);
+  left.append(marks);
 
   /* the one control */
   const control = el('section', 'control');
@@ -78,12 +58,21 @@ export function createFrame(host, { question, onLevel, onZoom, onSupply, supply,
   number.append(numberValue, numberName);
   const alive = el('p', 'alive');
   const verdict = el('p', 'verdict');
-  control.append(head, slider, number, alive, verdict);
+  /* the coolest setting found so far that the engine passes: a score to beat, and a way back to it */
+  const best = el('button', 'best');
+  best.type = 'button';
+  best.hidden = true;
+  best.addEventListener('click', () => onBest());
+  control.append(head, slider, number, alive, verdict, best);
 
   const foot = el('footer', 'foot');
   foot.append(left, dial, control);
   const names = el('div', 'names');
-  host.append(names, top, foot);
+  /* what the pointer is on: its name and one line, beside it */
+  const tip = el('div', 'tip'), tipName = el('b'), tipLine = el('span');
+  tip.append(tipName, tipLine);
+  tip.setAttribute('role', 'status');
+  host.append(names, tip, foot);
 
   const labelEls = [], barEls = [];
 
@@ -99,49 +88,40 @@ export function createFrame(host, { question, onLevel, onZoom, onSupply, supply,
       const stood = Math.max(...places.slice(-2).map(p => 1 - Math.abs(value - p[1]) / 0.03), 0);
       row.style.opacity = track.style.opacity = String(0.25 + 0.75 * Math.min(1, stood));
     },
-    /* on the way down: { name, line }, or null at a place, where the level's own line stands instead */
-    setMoment(m) {
-      const key = m ? m.name : '';
-      if (momentNow === key) return;
-      momentNow = key;
-      moment.style.opacity = '0';
-      lvl.classList.toggle('away', !!m);
-      clearTimeout(momentTimer);
-      if (!m) return;
-      momentTimer = setTimeout(() => { momentName.textContent = m.name; momentLine.textContent = m.line; moment.style.opacity = '1'; }, 160);
-    },
     setLevel(value, words) {
       const i = Math.round(value), near = 1 - Math.min(1, Math.abs(value - i) * 2.4);
-      lvlName.textContent = LEVELS[i].name;
-      lvlQ.textContent = LEVELS[i].question;
-      lvl.style.opacity = marks.style.opacity = String(near);
+      marks.style.opacity = String(near);
       if (marks.textContent !== words) marks.textContent = words;
       knob.style.left = `${(value / (LEVELS.length - 1)) * 100}%`;
       stops.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
     },
-    setClock(show, on, words = on ? 'Gate on' : 'Gate off') {
-      clock.style.opacity = String(show);
-      clockDot.className = on ? 'on' : '';
-      if (clockWords.textContent !== words) clockWords.textContent = words;
-    },
-    setSource(text, url, model) {
-      source.innerHTML = '';
-      const a = el('a', '', text);
-      a.href = url; a.target = '_blank'; a.rel = 'noopener';
-      source.append('Sizes: ', a, '. ', model);
-    },
     /* the engine's answer at the supply the control is set to */
-    setEngine({ supply: v, heat, fates, aliveCount, verdict: words }) {
+    setEngine({ supply: v, heat, fates, aliveCount, verdict: words, years, best: b }) {
       volts.textContent = `${v.toFixed(2)} V`;
       numberValue.textContent = `${heat.toFixed(0)}%`;
-      alive.textContent = `${aliveCount} of ${fates.length} chips still work after ten years`;
+      alive.textContent = `${aliveCount} of ${fates.length} chips still work after ${years}`;
       verdict.textContent = words;
+      if (Number(slider.value) !== v) slider.value = v;
+      best.hidden = !b;
+      if (b) best.textContent = `Your coolest that holds: ${b.heat.toFixed(0)}% at ${b.supply.toFixed(2)} V`;
     },
+    /* t: { name, line, px }, or null */
+    setTip(t) {
+      tip.classList.toggle('on', !!t);
+      if (!t) return;
+      if (tipName.textContent !== t.name) tipName.textContent = t.name;
+      if (tipLine.textContent !== t.line) tipLine.textContent = t.line;
+      const w = tip.offsetWidth, h = tip.offsetHeight, x = t.px[0] + 18 + w > host.clientWidth - 12 ? t.px[0] - w - 18 : t.px[0] + 18;
+      tip.style.transform = `translate(${x.toFixed(0)}px, ${Math.max(10, Math.min(host.clientHeight - h - 10, t.px[1] - h - 8)).toFixed(0)}px)`;
+    },
+    /* light one name on the picture, by its words, and quiet the others; null: none */
+    light(n) { for (const e of labelEls) { if (n) e.dataset.lit = e.textContent === n ? 'on' : 'off'; else delete e.dataset.lit; } },
+    /* `clear`: how much of the page's left the words take, where no name may stand */
     /* names on the picture: list of { text, px: [x, y] or null, w, on, down, tiny } */
-    setLabels(list) {
+    setLabels(list, clear = 0) {
       while (labelEls.length < list.length) { const e = el('span', 'label'); names.append(e); labelEls.push(e); }
       list.forEach((l, i) => {
-        const e = labelEls[i], room = l.left ? 190 : 70, show = l.px && l.w > 0.04 && l.px[0] > room && l.px[0] < host.clientWidth - 70 && l.px[1] > 46;   // a name that would be cut by the page's edge is left out
+        const e = labelEls[i], room = (l.left ? 190 : 70) + clear, show = l.px && l.w > 0.04 && l.px[0] > room && l.px[0] < host.clientWidth - 70 && l.px[1] > 46;   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
         if (!show) return;
         if (e.textContent !== l.text) e.textContent = l.text;

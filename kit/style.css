@@ -18,28 +18,73 @@ canvas.world { position: absolute; inset: 0; width: 100%; height: 100%; display:
 #world::after { z-index: 2; }
 
 #frame { position: fixed; inset: 0; pointer-events: none; }
-#frame a, #frame button, #frame input { pointer-events: auto; }
+#frame a, #frame button, #frame input, #frame .n, #frame .ref { pointer-events: auto; }
 
-.top { position: absolute; left: 40px; top: 30px; right: 40px; }
-.question { margin: 0; max-width: 21ch; font: 400 40px/1.08 'Instrument Serif', Georgia, serif; letter-spacing: -0.005em; text-wrap: balance; }
+.top { position: absolute; left: 40px; top: 30px; width: min(420px, calc(100% - 80px)); opacity: calc(1 - 1.6 * var(--read, 0)); }
+body.reading .top { visibility: hidden; transition: visibility 0s 0.4s; }
+/* the sky gathers a little behind the words, whatever the picture is doing there */
+.top::before { content: ''; position: absolute; z-index: -1; inset: -60px -90px -50px -60px; background: radial-gradient(closest-side, color-mix(in srgb, var(--sky) 88%, transparent) 45%, transparent); }
+.question { margin: 0; font: 400 40px/1.08 'Instrument Serif', Georgia, serif; letter-spacing: -0.005em; text-wrap: balance; transition: opacity 0.17s; }
+.question.long { font-size: 27px; line-height: 1.14; }
+.question.away, .now.away { opacity: 0; }
 .level-line { margin: 14px 0 0; font-size: 14px; color: var(--quiet); }
 .level-line b { font-weight: 600; color: var(--ink); margin-right: 8px; }
-/* what is in view on the way down, under the question; it takes the level line's place */
-.under { position: relative; }
-.level-line { transition: opacity 0.2s; }
-.level-line.away { visibility: hidden; }
-.moment { position: absolute; left: 0; top: 0; width: max-content; max-width: min(34ch, 100%); transition: opacity 0.16s; }
-.moment h2 { margin: 0 0 3px; font: 600 17px/1.3 Inter, system-ui, sans-serif; }
-.moment p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink); }
+.now { margin-top: 14px; max-width: 36ch; transition: opacity 0.17s; }
+.level-line:not([hidden]) + .now { margin-top: 8px; }
+.now h2 { margin: 0 0 3px; font: 600 17px/1.3 Inter, system-ui, sans-serif; }
+.lead { margin: 0; font-size: 15px; line-height: 1.45; }
+.read-on, .look { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent); cursor: pointer; border-radius: 4px; }
+.read-on:hover, .look:hover { text-decoration: underline; text-underline-offset: 3px; }
 .clock { margin: 8px 0 0; font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
 .clock i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--accent); transition: background 0.1s; }
 .clock i.on { background: var(--accent); }
 
+/* reading: the claims as one page, on the same sky. No box and no edge: the sky gathers a little behind the words */
+.haze { position: absolute; inset: 0; opacity: var(--read, 0); background: linear-gradient(to right, var(--sky) 0%, color-mix(in srgb, var(--sky) 90%, transparent) 33%, transparent 52%); }
+.page { position: absolute; left: 0; top: 0; bottom: 56px; width: min(560px, 44%); padding: 15vh 24px 0 40px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; opacity: var(--read, 0); visibility: hidden; transition: visibility 0s 0.4s; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 13%, #000 82%, transparent 98%); mask-image: linear-gradient(to bottom, transparent 0, #000 13%, #000 82%, transparent 98%); }
+.page::-webkit-scrollbar { display: none; }
+.page:focus { outline: none; }
+body.reading .page { visibility: visible; transition: none; pointer-events: auto; }
+.claim { max-width: 46ch; margin-bottom: 52vh; }
+.page-question { margin: 0 0 26px; font: 400 30px/1.14 'Instrument Serif', Georgia, serif; text-wrap: balance; }
+.claim h2 { margin: 0 0 8px; font: 600 21px/1.25 Inter, system-ui, sans-serif; }
+.claim p { margin: 0 0 14px; font-size: 16px; line-height: 1.6; text-wrap: pretty; }
+.claim .page-question { font-size: 32px; line-height: 1.14; margin-bottom: 26px; }
+.claim .page-lead { font-weight: 500; }
+.claim .turn { padding: 12px 0 0; border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+.asks { margin: 18px 0; }
+.asks p { margin: 0 0 4px; font-size: 13px; color: var(--quiet); }
+.asks button { appearance: none; display: block; border: 0; background: none; padding: 4px 0; text-align: left; font: 400 21px/1.25 'Instrument Serif', Georgia, serif; color: var(--accent); cursor: pointer; border-radius: 4px; }
+.asks button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.claim .page-source, .page-end p { font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
+.page-end { max-width: 46ch; padding-bottom: 45vh; }
+.page-end a { color: inherit; }
+.look { position: absolute; left: 40px; bottom: 24px; opacity: var(--read, 0); visibility: hidden; }
+body.reading .look { visibility: visible; }
+.n { color: var(--accent); border-bottom: 1.5px dashed var(--accent); cursor: ew-resize; font-weight: 600; font-variant-numeric: tabular-nums; user-select: none; touch-action: none; white-space: nowrap; }
+.n:hover, .n:focus-visible { background: color-mix(in srgb, var(--accent) 13%, transparent); }
+.o { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ref { border-bottom: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); cursor: default; }
+.ref:hover, .ref.lit { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+#frame .page *, #frame .label { pointer-events: auto; }
+body:not(.reading) #frame .page * { pointer-events: none; }
+.read-on:focus-visible, .look:focus-visible, .asks button:focus-visible, .n:focus-visible, .ref:focus-visible, .best:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* what the pointer is on */
+#world.can { cursor: pointer; }
+.tip { position: absolute; left: 0; top: 0; max-width: 270px; padding: 8px 11px 9px; border-radius: 7px; background: color-mix(in srgb, var(--paper) 95%, transparent); font-size: 13px; line-height: 1.4; opacity: 0; transition: opacity 0.12s; }
+.tip.on { opacity: 1; }
+.tip b { display: block; font-weight: 600; }
+.label[data-lit="on"] { background: var(--accent) !important; color: #fff !important; }
+.label[data-lit="off"] { opacity: 0.35 !important; }
+
 .foot { position: absolute; left: 40px; right: 40px; bottom: 28px; display: grid; grid-template-columns: 1fr minmax(420px, 560px) 1fr; align-items: end; gap: 32px; }
 .foot-left { max-width: 34ch; }
+body.reading .foot-left { visibility: hidden; }
+.dial { transition: width 0.4s, translate 0.4s; }
+body.reading .dial { width: 74%; translate: 11% 0; }
 .marks { margin: 0 0 6px; font-size: 11.5px; color: var(--quiet); }
-.source { margin: 0; font-size: 11.5px; color: var(--quiet); }
-.source a { color: inherit; text-underline-offset: 2px; }
 
 .dial { justify-self: center; width: 100%; }
 .track { position: relative; height: 2px; margin: 0 12.5%; background: color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 1px; }
@@ -69,6 +114,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .number b { font: 400 34px/1 'Instrument Serif', Georgia, serif; color: var(--ink); font-variant-numeric: tabular-nums; margin-right: 2px; }
 .alive { margin: 0 0 4px; font-size: 13px; font-weight: 600; }
 .verdict { margin: 0 0 6px; font-size: 13px; }
+.best { appearance: none; border: 0; background: none; padding: 2px 0; font: 600 13px Inter, system-ui, sans-serif; color: var(--accent); cursor: pointer; }
 
 .names { position: absolute; inset: 0; overflow: hidden; }
 .label { position: absolute; left: 0; top: 0; padding: 1px 6px 2px; border-radius: 4px; font-size: 11.5px; font-weight: 500; letter-spacing: 0.01em; white-space: nowrap; color: var(--ink); background: color-mix(in srgb, var(--paper) 88%, transparent); transition: opacity 0.12s; }
@@ -91,14 +137,19 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 
 /* a narrow screen keeps the same frame, simpler: the picture, the question, the dial, the control */
 @media (max-width: 900px) {
-  .top { left: 20px; right: 20px; top: 18px; }
+  .top { left: 20px; top: 18px; width: calc(100% - 40px); }
   .question { font-size: 27px; }
+  .question.long { font-size: 20px; }
+  .lead { font-size: 13.5px; }
   .foot { left: 20px; right: 20px; bottom: 16px; grid-template-columns: 1fr; gap: 14px; }
-  .foot-left { order: 2; max-width: none; }
-  .source, .how, .alive { display: none; }
-  .dial { order: 1; }
-  .control { order: 3; justify-self: stretch; width: 100%; }
-  .moment p { font-size: 13.5px; }
-  .place { font-size: 11.5px; }
+  .foot-left, .alive { display: none; }
+  .control { justify-self: stretch; width: 100%; }
   .number b { font-size: 26px; }
+  .place { font-size: 11.5px; }
+  /* reading on a narrow screen: the page takes the width, and the world stays behind it, dimmed */
+  .page { width: 100%; padding: 12vh 20px 0; }
+  .haze { background: color-mix(in srgb, var(--sky) 88%, transparent); }
+  body.reading .foot { display: none; }
+  body.reading .names { display: none; }
+  .look { left: 20px; bottom: 14px; }
 }

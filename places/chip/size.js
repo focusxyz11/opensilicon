@@ -34,8 +34,8 @@ export const LAYERS = (() => {
 export const STACK_TOP = LAYERS.at(-1).y + LAYERS.at(-1).tall;   // the top of the wiring, above the silicon
 
 /* The chips around it: the 240 the copies engine follows, laid out on the set as they come off a wafer. The spacing
-   is drawn. Ours is the one at the origin. */
-export const TRAY = { across: 20, deep: 12, pitch: 17e6, ours: 130 };
+   is drawn. The one gone into is brought to the origin. */
+export const TRAY = { across: 20, deep: 12, pitch: 17e6 };
 export const trayAt = i => [(i % TRAY.across - 10) * TRAY.pitch, (Math.floor(i / TRAY.across) - 6) * TRAY.pitch];
 
 /* The one piece of wiring that is looked at from the side: layers M15 down to M1, each cut out a little wider than

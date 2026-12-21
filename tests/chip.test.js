@@ -6,9 +6,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DIE, BUMP, LAYERS, STACK_TOP, LIFTS, VIEW, PACE, STOPS, TRAY, trayAt, spanAt } from '../places/chip/size.js';
-import { liftsAt, focusAt, marksAt, momentAt, poseAt } from '../places/chip/index.js';
+import { liftsAt, focusAt, poseAt } from '../places/chip/index.js';
 import { BLOCKS, KINDS, wiresOn, supplyPath, BUMP_AT } from '../places/chip/blocks.js';
 import { CHIPS } from '../engines/copies.js';
+import { claim, claimAt } from '../words/claims.js';
 import { fact, figure } from '../engines/data/facts.js';
 import { SIZE } from '../places/switch/size.js';
 import { createDials, DIALS } from '../kit/dials.js';
@@ -27,8 +28,8 @@ test("the wiring is another chip's, and says which of its sizes are published", 
   assert.ok(STACK_TOP < DIE.thick / 50, 'all the wiring is a thin skin on the die');
   const src = readFileSync(new URL('../places/chip/size.js', import.meta.url), 'utf8');
   for (const name of ['side', 'thick', 'BUMP', 'COAT']) assert.match(src.split('\n').find(l => l.includes(name + ':') || l.includes(name + ' =')), /drawn|standard/, `${name} says where it comes from`);
-  assert.match(marksAt(1e4), /Intel 4/, 'the frame says on screen whose wiring this is');
-  assert.match(marksAt(VIEW.chip), /face up/);
+  assert.match(claim('wiring').source, /Intel 4/, 'the frame says on screen whose wiring this is');
+  assert.match(claim('chip').lead, /[Ff]ace up/);
   assert.ok(BUMP.across < BUMP.pitch);
 });
 
@@ -58,11 +59,11 @@ test('the zoom only narrows, and meets every stop on its mark', () => {
 });
 
 test('the way down never shows one kind of picture for long', () => {
-  /* the owner's eyes blurred over a long run of like views: no name of what is in view may hold for more than a fifth of the dial */
+  /* the owner's eyes blurred over a long run of like views: no claim may hold for more than a fifth of the dial */
   const seen = [];
-  for (let z = 0; z < PACE.gate; z += 0.005) { const n = momentAt(spanAt(z)).name; if (seen.at(-1)?.n === n) seen.at(-1).k++; else seen.push({ n, k: 1 }); }
+  for (let z = 0; z < PACE.gate; z += 0.005) { const n = claimAt(z).name; if (seen.at(-1)?.n === n) seen.at(-1).k++; else seen.push({ n, k: 1 }); }
   assert.equal(new Set(seen.map(s => s.n)).size, seen.length, 'each is met once');
-  assert.ok(seen.length >= 7);
+  assert.ok(seen.length >= 6);
   for (const s of seen) assert.ok(s.k * 0.005 <= 0.2, `${s.n} holds for ${(s.k * 0.005).toFixed(2)} of the way`);
   /* and the wires are never an unbroken field: most tracks are in pieces, some are bare, and power wires keep a steady step */
   for (const layer of [2, 8, 15, 17]) {
@@ -78,7 +79,7 @@ test('the chip is a city of blocks, drawn, with more to see at every size', () =
   assert.ok(BLOCKS.length > 150);
   for (const b of BLOCKS) assert.ok(b[0] < b[1] && b[2] < b[3] && Math.max(...b.slice(0, 4).map(Math.abs)) < DIE.side / 2 && KINDS.includes(b[4]));
   for (const size of [6e6, 2e6, 4e5]) assert.ok(new Set(BLOCKS.filter(b => b[0] < size / 2 && b[1] > -size / 2 && b[2] < size / 2 && b[3] > -size / 2).map(b => b[4])).size >= 2, `two kinds in a view ${size} nm wide`);
-  assert.match(marksAt(VIEW.blocks), /drawn/, 'the frame says so');
+  assert.match(claim('blocks').source, /drawn/, 'the frame says so');
 });
 
 test('the supply runs unbroken from its bump to the rail of the gate', () => {
@@ -90,12 +91,13 @@ test('the supply runs unbroken from its bump to the rail of the gate', () => {
     if (p.layer > 0) assert.equal(p.from[LAYERS[p.layer].along === 'x' ? 1 : 0], p.to[LAYERS[p.layer].along === 'x' ? 1 : 0], 'and runs the way its layer runs');
   });
   assert.equal(path.at(-1).from[1], 122);
-  assert.match(marksAt(1e5), /blue light is drawn on/, 'the frame says the light is not real');
+  assert.match(claim('top').source, /blue light is drawn on/, 'the frame says the light is not real');
 });
 
 test('the chips on the set are the ones the engine follows', () => {
   assert.equal(TRAY.across * TRAY.deep, CHIPS);
-  assert.deepEqual(trayAt(TRAY.ours), [0, 0], 'ours is at the origin');
+  const spots = new Set(Array.from({ length: CHIPS }, (_, i) => trayAt(i).join()));
+  assert.equal(spots.size, CHIPS, 'each has its own place');
 });
 
 test('the way down is a journey: the zoom dial has a top speed', () => {

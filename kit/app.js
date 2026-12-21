@@ -5,28 +5,31 @@
 import { createStage } from './stage.js';
 import { createDials, DIALS } from './dials.js';
 import { createFrame } from './frame.js';
+import { createWords } from './words.js';
+import { createTouch } from './touch.js';
+import { claimAt, claim } from '../words/claims.js';
+import { valuesAt, PULL, span as yearsOf } from '../words/values.js';
 import { LEVELS, LEVEL_IDS, weightsAt } from './levels.js';
 import { styleAt } from './styles.js';
 import { createBoxes } from './boxes.js';
-import { createSwitch, view, marks, source } from '../places/switch/index.js';
-import { createChip, focusAt, momentAt, poseAt } from '../places/chip/index.js';
-import { spanAt, VIEW, PACE, TRAY, STOPS as WAY } from '../places/chip/size.js';
+import { createSwitch, view, marks } from '../places/switch/index.js';
+import { createChip, focusAt, poseAt } from '../places/chip/index.js';
+import { spanAt, VIEW, PACE, TRAY, STOPS as WAY, trayAt } from '../places/chip/size.js';
 import { createMarks } from './marks.js';
 import { createGate, view as gateView, marks as gateMarks } from '../places/gate/index.js';
 import { hillAt, pushAt } from '../places/switch/electrons.js';
 import { runEngine } from '../engines/contract.js';
 import flip from '../engines/flip.js';
-import copies from '../engines/copies.js';
+import copies, { GOAL } from '../engines/copies.js';
 import sky130 from '../engines/sky130.js';
 
-const QUESTION = 'Where does the digital world end and the physical begin?';
 const world = document.getElementById('world');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let stage;
 try { stage = createStage(world); } catch (error) {
   /* no WebGL: say so in the frame's own type, and stop */
-  document.getElementById('frame').innerHTML = `<header class="top"><h1 class="question">${QUESTION}</h1><p class="level-line">This page draws in 3D and needs WebGL, which this browser has switched off or does not have.</p></header>`;
+  document.getElementById('frame').innerHTML = `<header class="top"><h1 class="question">Open Silicon</h1><p>This page draws in 3D and needs WebGL, which this browser has switched off or does not have.</p></header>`;
   throw error;
 }
 const dials = createDials();
@@ -37,36 +40,58 @@ const gate = createGate(stage, kit, createMarks(stage));
 const ZG = PACE.gate;   // where the gate stands on the zoom dial; the switch is at 1
 const WAYS = [WAY.tray, WAY.chip, WAY.blocks, WAY.wiring, ZG, 1];   // the places to stop on the way down
 
-/* the engines: the heat of a flip, and whether chips of a billion copies still work */
+/* what the visitor sets, in the picture or in the words: the supply, how many switches a chip holds, how long it is
+   used. The engines answer from it: the heat of a flip, and which chips still work */
+const set = { supply: DIALS.supply.value, copies: GOAL.copies, years: GOAL.years };
 const threshold = runEngine(sky130).values.threshold;
-function ask(supply) {
-  const v = Math.round(supply * 100) / 100;
-  const heat = runEngine(flip, { supply: v }).values.heat;
-  const c = runEngine(copies, { supply: v });
-  const aliveCount = c.fates.filter(f => f === 0).length;
-  return { supply: v, heat, fates: place240(c.fates), aliveCount, verdict: c.verdict };
+const fatesAt = supply => runEngine(copies, { supply, copies: set.copies, years: set.years });
+let answer, best = null, lowest = [], lowKey = '';
+function ask() {
+  const heat = runEngine(flip, { supply: set.supply }).values.heat, c = fatesAt(set.supply), before = answer;
+  answer = { ...set, heat, fates: c.fates, alive: c.fates.filter(f => f === 0).length, passes: c.passes, verdict: c.verdict };
+  /* the score: the coolest supply the engine passes, on its own fixed terms */
+  if (before && c.passes && set.supply < DIALS.supply.max && (!best || heat < best.heat)) best = { heat, supply: set.supply };
+  frame.setEngine({ supply: set.supply, heat, fates: c.fates, aliveCount: answer.alive, verdict: c.verdict, years: yearsOf(set.years), best });
+  tell();
 }
-/* which of the engine's chips lies where on the set is drawn: the one that is ours is one that lives longest */
-let lasting = null;
-function place240(fates) {
-  lasting ??= (() => { for (let v = DIALS.supply.min; v <= DIALS.supply.max; v += 0.01) { const i = runEngine(copies, { supply: v }).fates.indexOf(0); if (i >= 0) return i; } return TRAY.ours; })();
-  const out = [...fates];
-  [out[lasting], out[TRAY.ours]] = [out[TRAY.ours], out[lasting]];
-  return out;
+/* the lowest voltage each chip works at, for a chip that is pointed at */
+function lowestOf() {
+  const key = `${set.copies}|${set.years}`;
+  if (key !== lowKey) {
+    lowKey = key;
+    lowest = Array(TRAY.across * TRAY.deep).fill(0);
+    for (let v = 180; v >= 80; v--) fatesAt(v / 100).fates.forEach((f, i) => { if (f === 0) lowest[i] = v / 100; });
+  }
+  return lowest;
 }
+let told = '', numbers = {};
+function tell() {
+  const reads = gate.output().reads, key = `${reads}|${set.supply}|${set.copies}|${set.years}`;
+  if (key === told) return;
+  told = key;
+  numbers = { ...valuesAt({ ...answer, reads }), supply: PULL.supply.show(set.supply) };
+  words.values(numbers, set);
+}
+function pull(k, v) { if (set[k] === v) return; set[k] = v; if (k === 'supply') dials.set('supply', v); ask(); }
 
-const frame = createFrame(document.getElementById('frame'), {
-  question: QUESTION,
+const host = document.getElementById('frame');
+const frame = createFrame(host, {
   supply: DIALS.supply,
   stops: [['240 chips', WAY.tray], ['One chip', WAY.chip], ['Blocks', WAY.blocks], ['Wiring', WAY.wiring], ['Gate', ZG], ['Switch', 1]],
-  onLevel: i => { if (aim.zoom !== ZG) aim.zoom = 1; aim.level = i; },
-  onZoom: z => { aim.zoom = z; aim.level = 0; },
-  onSupply: v => { dials.set('supply', v); answer = ask(v); frame.setEngine(answer); }
+  onLevel: i => { const z = aim.zoom === ZG ? ZG : 1; words.isOpen() ? words.go(claimAt(z, i).id) : (aim.zoom = z, aim.level = i); },
+  onZoom: z => { words.isOpen() ? words.go(claimAt(z, 0).id) : (aim.zoom = z, aim.level = 0); },
+  onSupply: v => pull('supply', v),
+  onBest: () => pull('supply', best.supply)
 });
-const when = new Date(source.verified + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-frame.setSource(`${source.source}, 3 June 2021, checked ${when}`, source.url, "Voltages: a model, SkyWater's open 130 nm transistor in ngspice; no open model exists for a 2 nm one.");
-let answer = ask(dials.value('supply'));
-frame.setEngine(answer);
+const words = createWords(host, {
+  onPull: pull,
+  onGo: id => { [aim.zoom, aim.level] = claim(id).at; },
+  onRead: on => { dials.set('read', on ? 1 : 0); if (!on) [aim.zoom, aim.level] = claimAt(aim.zoom, Math.round(aim.level)).at; },
+  onName: n => frame.light(n)
+});
+words.still = still;
+host.addEventListener('pointerover', e => { const l = e.target.closest?.('.label'); if (l) { frame.light(l.textContent); words.lit(l.textContent); } });
+host.addEventListener('pointerout', e => { if (e.target.closest?.('.label')) { frame.light(null); words.lit(null); } });
 
 /* One take: from the whole chip down to the gate, on to one of its switches, then through the levels. `aim` is
    where the visitor wants to be; the dials get there in order. Levels belong to a place, so the level only moves
@@ -81,7 +106,7 @@ const goTo = (stop, jump = false) => {
 /* the address: #chips, #chip, #blocks, #wiring, #gate, #real, #cutaway, #larger, #idea (the switch's levels), #gate-cutaway and so on; none opens at the chips */
 const fromHash = () => STOPS.find(s => s[0] === location.hash.slice(1)) ?? STOPS[0];
 goTo(fromHash(), true);
-addEventListener('hashchange', () => goTo(fromHash()));
+addEventListener('hashchange', () => { goTo(fromHash()); if (words.isOpen()) words.go(claimAt(aim.zoom, aim.level).id); });
 
 /* input: the wheel runs along the take, the arrow keys step from stop to stop; a drag turns the picture */
 let idle = 0, rest = 0;   // when the wheel last moved; the level it last settled on
@@ -89,6 +114,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /* the wheel is heard anywhere on the page, so a name or a line of words under the pointer does not swallow it */
 addEventListener('wheel', e => {
   if (e.target === frame.slider) return;
+  /* while reading there is one thing to scroll, wherever the pointer is: the page, and the world goes with it */
+  if (words.isOpen()) { if (!words.page.contains(e.target)) words.page.scrollTop += e.deltaY; return; }
   e.preventDefault();
   /* at the gate the levels are reached from the level dial; the wheel goes on down to the switch */
   if (aim.level > 0 || (e.deltaY > 0 && aim.zoom === 1)) aim.level = clamp(aim.level + e.deltaY * 0.0022, 0, LEVEL_IDS.length - 1);
@@ -97,23 +124,59 @@ addEventListener('wheel', e => {
 }, { passive: false });
 addEventListener('keydown', e => {
   if (e.target === frame.slider) return;
+  if (e.key === 'Escape' && words.isOpen()) { words.setOpen(false); return; }
   const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
   if (!step) return;
+  if (words.isOpen()) { words.step(step); e.preventDefault(); return; }
   const near = WAYS.reduce((a, z, i) => (Math.abs(z - aim.zoom) < Math.abs(WAYS[a] - aim.zoom) ? i : a), 0), now = near < WAYS.length - 1 ? near : near + Math.round(aim.level);
   goTo(TAKE[clamp(now + step, 0, TAKE.length - 1)]);
   e.preventDefault();
 });
-let drag = null;
-world.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; world.setPointerCapture(e.pointerId); });
+/* a drag turns the picture; a click, which is a press that did not move, does what the thing under it does */
+let drag = null, pointer = null, under = null, hand = null;
+const touch = createTouch(stage, kit);
+const at = e => { const b = world.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+world.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, far: 0 }; pointer = at(e); world.setPointerCapture(e.pointerId); });
 world.addEventListener('pointermove', e => {
+  pointer = at(e);
   if (!drag) return;
-  dials.nudge('turn', -(e.clientX - drag[0]) * 0.004);
-  dials.nudge('tilt', (e.clientY - drag[1]) * 0.003);
-  drag = [e.clientX, e.clientY];
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.far += Math.abs(dx) + Math.abs(dy);
+  if (drag.far > 5) { dials.nudge('turn', -dx * 0.004); dials.nudge('tilt', dy * 0.003); }
+  drag.x = e.clientX; drag.y = e.clientY;
 });
-const drop = () => { drag = null; };
+const drop = e => { const click = drag && drag.far <= 5 && e.type === 'pointerup'; drag = null; if (click) { look(); act(under?.act); } if (e.pointerType === 'touch' && !click) pointer = null; };
 world.addEventListener('pointerup', drop);
 world.addEventListener('pointercancel', drop);
+world.addEventListener('pointerleave', () => { if (!drag) pointer = null; });
+
+/* what the pointer is on, asked of the place in view */
+let ours = 0;   // which of the 240 is gone into: first, one that lives longest
+function look() {
+  under = null;
+  if (pointer && !(drag && drag.far > 5)) {
+    const { o, d } = touch.ray(pointer[0], pointer[1], size[0], size[1]), zoom = dials.value('zoom'), level = dials.value('level'), v = numbers;
+    if (zoom < ZG - 0.03) under = chip.pick(o, d, spanAt(zoom), { ...v, lowest: zoom < WAY.blocks ? lowestOf() : [] });
+    else if (zoom < (ZG + 1) / 2) under = gate.pick(o, d, v);
+    else under = place.pick(o, d, level, v);
+  }
+  touch.light(under?.boxes, under?.proud ?? 0);
+  chip.heat(under?.layer ?? null);
+  frame.setTip(under && pointer ? { ...under, px: pointer } : null);
+  world.classList.toggle('can', !!under?.act);
+}
+function act(a) {
+  if (!a) return;
+  if ('into' in a) { ours = a.into; words.isOpen() ? words.go('chip') : (aim.zoom = WAY.chip, aim.level = 0); }
+  else if (a.to) { if (words.isOpen()) words.go('layers'); else aim.zoom = zoomFor(a.to); }
+  else if (a.flip) {
+    /* flipping shows at the level where things move: from a still one, go there first */
+    const z = aim.zoom === ZG ? ZG : 1, moving = dials.value('level') > 1.3;
+    hand = moving ? 1 - (hand ?? wantNow) : 1;
+    if (!moving) { words.isOpen() ? words.go(claimAt(z, 2).id) : (aim.level = 2); }
+  }
+}
+const zoomFor = nm => { let a = 0, b = ZG; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (spanAt(m) > nm) a = m; else b = m; } return (a + b) / 2; };
 
 let size = stage.resize();
 addEventListener('resize', () => { size = stage.resize(); });
@@ -138,12 +201,14 @@ const mix = (a, b, t) => a + (b - a) * t;
 /* the width of the picture, in words */
 const wide = nm => { const [v, u] = nm >= 1e6 ? [nm / 1e6, 'mm'] : nm >= 1e3 ? [nm / 1e3, 'µm'] : [nm, 'nm']; return `${v >= 100 ? Math.round(v / 10) * 10 : v >= 10 ? Math.round(v) : v.toFixed(1)} ${u} across`; };
 
+let wantNow = 0, beat = 0;
 let last = performance.now(), clock = 0, held = false, on = 0, hash = '', stood = 1;
 function tick(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
+  if (words.isOpen()) { const p = words.place(); aim.zoom = p.zoom; aim.level = p.level; idle = 0; }
   /* a wheel that has come to rest lets the level settle on the nearest stop, and the zoom on a place it is close to */
-  if (!idle && Number.isInteger(aim.level)) rest = aim.level;
+  if (!words.isOpen() && !idle && Number.isInteger(aim.level)) rest = aim.level;
   if (idle && now - idle > 500 && !drag) {
     /* one notch of a wheel is enough to go on to the next level: a small move commits, it does not fall back */
     const moved = aim.level - rest;
@@ -154,10 +219,11 @@ function tick(now) {
   /* to a place before the level changes; back to Real before the zoom moves on */
   const zoomNow = dials.value('zoom'), real = dials.value('level') < 0.02;
   const place_ = [ZG, 1].find(z => aim.zoom === z && Math.abs(zoomNow - z) < 0.004);
+  if (place_ === undefined) hand = null;   // a hand on the input is let go of when its place is left
   if (place_ !== undefined && aim.level > 0) stood = place_;
   dials.set('zoom', real ? aim.zoom : stood);
   dials.set('level', place_ !== undefined ? aim.level : 0);
-  dials.tick(dt, { still });
+  dials.tick(dt, { still, hurry: 1 + 1.4 * dials.value('read') });   // a page can be scrolled faster than a journey is worth watching
   const zoom = dials.value('zoom'), level = dials.value('level'), weights = weightsAt(level), style = styleAt(weights);
   /* which place is in view: the gate down to halfway toward the switch, then the switch */
   const toSwitch = smooth(ZG, 1, zoom), atGate = zoom < (ZG + 1) / 2, near = smooth(ZG - 0.08, ZG, zoom);
@@ -177,17 +243,18 @@ function tick(now) {
   const center = [f.center[0] * near, mix(focusAt(span), f.center[1], near), f.center[2] * near];
   /* the frame's words take the foot of the page, so the picture sits a little above the middle */
 /* among all the chips the picture's middle is the middle of them; by the one chip it is ours */
-  const off = smooth(WAY.chip * 0.95, 0, zoom) * -0.5 * TRAY.pitch;
-  stage.setCamera({ span, center: [center[0] + off, center[1] - span * 0.05, center[2] + off], tilt: Math.max(0.12, Math.min(1.45, mix(pose.tilt, f.tilt, near) + dials.value('tilt'))), shade: mix(1.5, 0.9, near), turn: mix(pose.turn, f.turn, near) + dials.value('turn') });
+  const back = smooth(WAY.chip * 0.95, 0, zoom), [ox, oz] = trayAt(ours).map(v => back * (-0.5 * TRAY.pitch - v)), read = dials.value('read');
+  stage.setCamera({ span: span * (1 + 0.12 * read), aside: 0.17 * read, center: [center[0] + ox, center[1] - span * 0.05 * (1 - read), center[2] + oz], tilt: Math.max(0.12, Math.min(1.45, mix(pose.tilt, f.tilt, near) + dials.value('tilt'))), shade: mix(1.5, 0.9, near), turn: mix(pose.turn, f.turn, near) + dials.value('turn') });
 
-  /* the input flips once a second where the level shows time slowed; elsewhere nothing visibly moves */
+  /* the input flips once a second where the level shows time slowed; elsewhere nothing visibly moves. A click takes it over */
   if (!held) clock += dt;
-  const want = level > 1.3 && clock % 2 < 1 ? 1 : 0;
+  const want = level > 1.3 ? hand ?? (clock % 2 < 1 ? 1 : 0) : 0;
+  wantNow = want;
   on += (want - on) * (still ? 1 : 1 - Math.exp(-dt / 0.09));
   const supply = dials.value('supply'), push = pushAt(supply, threshold), hill = hillAt(on, push);
   const [w, h] = size, height = stage.camera.position.y - center[1];
   const top = smooth(0.4, 0.95, level), bend = smooth(1.05, 1.95, level);
-  chip.update({ span, height, style, pixels: h, power: clamp((supply - DIALS.supply.min) / (DIALS.supply.max - DIALS.supply.min), 0, 1), fates: answer.fates, dt, still, leave: Math.max(smooth(0.3, 0.8, smooth(ZG, 1, zoom)), smooth(0.1, 0.5, level)) });
+  chip.update({ span, height, style, pixels: h, power: clamp((supply - DIALS.supply.min) / (DIALS.supply.max - DIALS.supply.min), 0, 1), fates: answer.fates, ours, dt, still, leave: Math.max(smooth(0.3, 0.8, smooth(ZG, 1, zoom)), smooth(0.1, 0.5, level)) });
   /* the gate stands on the switch's ground: while it is in view the ground takes the gate's cut and keeps the
      switch's own marks off */
   place.update(atGate
@@ -197,19 +264,23 @@ function tick(now) {
   /* a real edge is a little round; a plain section is drawn crisp */
   kit.bevel.value = Math.max(mix(0.45, 0.1, smooth(0.1, 0.9, level)), span * 0.0012);
   const out = gate.output();
-  frame.setClock(Math.max(0, Math.min(1, (level - 1.4) / 0.5)), want === 1, atGate ? `Input ${want} · the output wire reads ${out.reads}` : undefined);
+  words.clock(Math.max(0, Math.min(1, (level - 1.4) / 0.5)), want === 1, atGate ? `Input ${want} · the output wire reads ${out.reads}` : `Gate ${want ? 'on' : 'off'}`);
+  tell();
 
   frame.setZoom(zoom, wide(span));
   const id = LEVELS[Math.round(level)].id;
-  const moment = zoom < ZG - 0.012 ? momentAt(span) : null;
-  frame.setMoment(moment);
-  frame.setLevel(level, moment ? moment.marks : atGate ? gateMarks[id] : marks[id]);
+  const way = zoom < ZG - 0.012, c = claimAt(zoom, level);
+  words.show(c, way ? null : LEVELS[Math.round(level)]);
+  frame.setLevel(level, way ? c.source : atGate ? gateMarks[id] : marks[id]);
+  document.body.style.setProperty('--read', read.toFixed(3));
   /* a name belongs to its level: between two levels neither level's names are in the way */
   const own = v => smooth(0.5, 1, v);
   const pin = l => ({ ...l, w: own(l.w), px: stage.project(...l.at) }), rule = b => ({ ...b, w: own(b.w), a: stage.project(...b.from), b: stage.project(...b.to) });
   const sw = smooth(0.97, 1, zoom), gw = smooth(ZG - 0.02, ZG, zoom) * (1 - smooth(ZG + 0.005, ZG + 0.03, zoom));
-  frame.setLabels([...place.labels(weights).map(l => ({ ...l, w: l.w * sw })), ...gate.labels(weights).map(l => ({ ...l, w: l.w * gw })), ...chip.labels(span)].map(pin));
+  frame.setLabels([...place.labels(weights).map(l => ({ ...l, w: l.w * sw })), ...gate.labels(weights).map(l => ({ ...l, w: l.w * gw })), ...chip.labels(span)].map(pin), read * Math.min(560, size[0] * 0.44));
   frame.setBars([...place.bars(weights).map(b => ({ ...b, w: b.w * sw })), ...gate.bars(weights).map(b => ({ ...b, w: b.w * gw })), ...chip.bars(span)].map(rule));
+  if (++beat % 3 === 0) look();
+  touch.tick(dt);
   stage.render();
 
   const here = Number.isInteger(level) && STOPS.find(s => s[1] === zoom && s[2] === level);
@@ -219,7 +290,9 @@ function tick(now) {
   requestAnimationFrame(tick);
 }
 
-window.__lab = { ready: true, frames: 0, dials, stage, place, chip, gate, ask, gateAt: ZG,
+{ const f = fatesAt; for (let v = 80; v <= 180; v++) { const i = f(v / 100).fates.indexOf(0); if (i >= 0) { ours = i; break; } } }
+ask();
+window.__lab = { ready: true, words, look: (x, y) => { pointer = x === null ? null : [x, y]; look(); return under && { name: under.name, line: under.line, act: under.act ?? null }; }, click: () => act(under?.act), frames: 0, dials, stage, place, chip, gate, set, gateAt: ZG,
   /* for the look check: be at a zoom and a level at once */
   at: (zoom, level = 0) => { aim.zoom = zoom; aim.level = level; dials.jump('zoom', zoom); dials.jump('level', level); }, /* for the look check: set the gate's clock, and hold it there */
   clockAt: (t, hold = false) => { clock = t; held = hold; } };

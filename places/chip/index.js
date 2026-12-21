@@ -11,6 +11,8 @@
 import { DIE, BUMP, COAT, LAYERS, STACK_TOP, LIFTS, VIEW, TRAY, PIECE, STOPS, trayAt, halfOf } from './size.js';
 import { BLOCKS, hash, wiresOn, cutOpen, supplyPath, BUMP_AT } from './blocks.js';
 import { ACCENT } from '../../kit/styles.js';
+import { first, onLevel, along } from '../../kit/touch.js';
+import { say } from '../../words/parts.js';
 import { BARED } from '../switch/layout.js';
 import { SIZE } from '../switch/size.js';
 
@@ -147,6 +149,7 @@ export function createChip(stage, kit) {
     if (w.key === key) return;
     w.key = key;
     const phase = i === 0 ? BARED - L.pitch / 4 : L.pitch / 2, tracks = Math.floor(reach / L.pitch), mine = path[i], room = w.room;
+    w.boxes = [];
     /* the supply's track is left free for it */
     const across = L.along === 'x' ? mine.from[1] : mine.from[0];
     let k = 0;
@@ -158,23 +161,28 @@ export function createChip(stage, kit) {
         if (k >= room || !left || (i === 0 && wide > 1)) continue;   // the front of the lowest layer lifts without its long wires, which would cross the lit rail
         const [a, b] = left;
         const h = (L.wide * wide) / 2;
-        kit.set(w.wires, k++, L.along === 'x' ? [a, b, 0, L.tall, c - h, c + h] : [c - h, c + h, 0, L.tall, a, b]);
+        const box = L.along === 'x' ? [a, b, 0, L.tall, c - h, c + h] : [c - h, c + h, 0, L.tall, a, b];
+        box.wide = wide;
+        w.boxes.push(box);
+        kit.set(w.wires, k++, box);
       }
     }
     w.wires.count = k;
     kit.sent(w.wires);
   }
 
-  const shade = new THREE.Color('#7d756c'), ground = new THREE.Color('#77716a');
-  let near = 0, focus = 0, apartNow = 0, liftNow = liftsAt(VIEW.tray);
+  const pale = new THREE.Color('#cfcac0'), shade = new THREE.Color('#7d756c'), ground = new THREE.Color('#77716a');
+  let chosen = -1, hot = null, near = 0, focus = 0, apartNow = 0, liftNow = liftsAt(VIEW.tray);
 
   /* state: { span: the width of the view in nm, height: the camera's height above what it looks at, style, pixels:
      the picture's height in pixels, power: how high the supply is set, 0 to 1, fates: each chip's (0 alive, 1 worn
      out, 2 dead), dt, still, leave: 0 to 1 as the gate's wiring is left behind } */
-  function update({ span, height, style, pixels, power, fates, dt, still, leave = 0 }) {
+  function update({ span, height, style, pixels, power, fates, dt, still, leave = 0, ours: at = 0 }) {
+    if (at !== chosen) { chosen = at; lifeNow.fill(-1); }
     const done = liftNow = liftsAt(span), apart = apartNow = apartAt(span), sunk = sunkAt(span);
     const rise = l => smooth(0, 1, l) * height * 0.5, fade = l => 1 - smooth(0.35, 0.95, l), shadeOf = l => 1 - smooth(0.04, 0.5, l);
     const perNm = pixels / (span * 1.12);
+    near = span < 2100 ? 1 : 0;   // the switches under the wiring show from here on: said first, whether or not anything of the chip is still drawn
     group.visible = leave < 1;
     if (!group.visible) return;
 
@@ -192,7 +200,7 @@ export function createChip(stage, kit) {
       if (Math.abs(life[i] - lifeNow[i]) < 0.004) continue;
       lifeNow[i] = life[i];
       changed = true;
-      const [x, z] = trayAt(i), drop = (1 - life[i]) * DIE.thick * 0.72, mine = i === TRAY.ours;
+      const [x, z] = trayAt(i).map((v, k) => v - trayAt(chosen)[k]), drop = (1 - life[i]) * DIE.thick * 0.72, mine = i === chosen;
       kit.set(bodies, i, mine ? null : [x - half, x + half, -DIE.thick, -drop, z - half, z + half]);
       kit.set(tops, i, mine ? null : [x - half * 0.97, x + half * 0.97, -drop, -drop + BUMP.tall, z - half * 0.97, z + half * 0.97]);
       tops.setColorAt(i, life[i] > 0.5 ? tone.copy(dull).lerp(live, life[i] * 2 - 1) : tone.copy(dark).lerp(dull, life[i] * 2));
@@ -201,7 +209,7 @@ export function createChip(stage, kit) {
     faces.roughness = c.rough;
     faces.metalness = c.metal * 0.6;
     if (changed) { kit.sent(bodies); kit.sent(tops); tops.instanceColor.needsUpdate = true; }
-    const ours = 0.35 + 0.65 * life[TRAY.ours];
+    const ours = 0.35 + 0.65 * life[chosen];
 
     floor.visible = span > 4e5;
     floor.material.opacity = style.shadow;
@@ -240,6 +248,9 @@ export function createChip(stage, kit) {
       w.look.color.lerp(shade, 0.62 * deep);
       w.look.userData.side.lerp(shade, 0.35 + 0.3 * deep);
       w.look.metalness *= 1 - 0.6 * deep;
+      /* a layer pointed at stands out: the others go pale */
+      w.quiet = (w.quiet ?? 0) + ((hot !== null && hot !== i ? 1 : 0) - (w.quiet ?? 0)) * (1 - Math.exp(-dt / 0.12));
+      if (w.inPiece && w.quiet > 0.005) { w.look.color.lerp(pale, 0.7 * w.quiet); w.look.userData.side.lerp(pale, 0.6 * w.quiet); }
       if (w.inPiece) w.wires.userData.shade.value = shadeOf(l) * smooth(1500, 2500, span);
       /* the supply: along this layer, then down to the next */
       const p = path[i], h = L.wide * (w.inPiece ? 0.72 : 0.5), [x0, z0] = p.from, [x1, z1] = p.to;
@@ -278,7 +289,6 @@ export function createChip(stage, kit) {
       look.opacity = 1 - sunk;
     }
 
-    near = gone > 0 ? 1 : 0;
     focus = focusAt(span);
   }
 
@@ -303,21 +313,48 @@ export function createChip(stage, kit) {
     return [{ from: [-half, y, half], to: [half, y, half], text: `about ${DIE.side / 1e6} mm`, w }];
   }
 
-  return { group, update, labels, bars, near: () => near, focus: () => focus };
-}
+  /* what lies under the pointer, on the way down: { name, line, boxes to light, act }. act says what a click does:
+     { into: a chip } or { to: a width of view } */
+  function pick(o, d, span, v) {
+    if (span > 1.6e7) {
+      const p = onLevel(o, d, 0);
+      if (!p) return null;
+      const [ox, oz] = trayAt(chosen), i = Math.round((p[0] + ox) / TRAY.pitch) + 10, j = Math.round((p[2] + oz) / TRAY.pitch) + 6, k = j * TRAY.across + i;
+      if (i < 0 || i >= TRAY.across || j < 0 || j >= TRAY.deep) return null;
+      const [x, z] = trayAt(k).map((c, n) => c - trayAt(chosen)[n]);
+      if (Math.abs(p[0] - x) > half || Math.abs(p[2] - z) > half) return null;
+      const drop = (1 - life[k]) * DIE.thick * 0.72, lowest = v.lowest[k];
+      return { name: `Chip ${k + 1}`, line: `${lowest ? `Works down to ${lowest.toFixed(2)} V.` : 'Fails even at the highest voltage.'} Click to go in.`, boxes: [[x - half, x + half, -drop + BUMP.tall * 0.6, -drop + BUMP.tall * 1.6, z - half, z + half]], proud: span * 0.0012, act: { into: k } };
+    }
+    if (tiles.visible && liftNow[0] > 0.5 && span > 1.3e5) {
+      const y = tiles.position.y + blockTop - 800, p = onLevel(o, d, y);
+      if (!p || Math.max(Math.abs(p[0]), Math.abs(p[2])) > half) return null;
+      const b = BLOCKS.filter(b => p[0] > b[0] && p[0] < b[1] && p[2] > b[2] && p[2] < b[3]).sort((a, b) => b[5] - a[5])[0];
+      if (!b) return null;
+      /* a number fetched from there: its way to the logic under the middle of the view, a corner and two runs */
+      const cx = (b[0] + b[1]) / 2, cz = (b[2] + b[3]) / 2, w = span * 0.0022, h = span * 0.002, up = y + h, far = b[4] === 'io', fetched = far || b[4] === 'memory', edge = far ? Math.sign(cx) * half : cx;
+      const way = fetched ? [[Math.min(0, edge), Math.max(0, edge), up, up + h, cz - w, cz + w], [-w, w, up, up + h, Math.min(0, cz) - w, Math.max(0, cz) + w]] : [];
+      return { ...say(b[4], v), boxes: [[b[0], b[1], y, y + h * 0.6, b[2], b[3]], ...way] };
+    }
+    /* the wires: the nearest of every layer still on */
+    let best = null;
+    wiring.forEach((w, i) => {
+      if (!w.g.visible || w.look.opacity < 0.5 || !w.boxes) return;
+      const y = w.g.position.y, hit = i > 0 ? first(o, d, w.boxes, y) : null, run = first(o, d, runs(i), y);
+      if (hit && (!best || hit.t < best.t)) best = { t: hit.t, i, b: w.boxes[hit.i], y };
+      if (run && (!best || run.t < best.t)) best = { t: run.t, i, supply: true };
+    });
+    if (!best) return null;
+    if (best.supply) return { ...say('supply', v), boxes: [], supply: true };
+    const L = LAYERS[best.i], b = best.b, wide = L.wide * b.wide, size = wide >= 1000 ? `${(wide / 1000).toFixed(1)} µm` : `${Math.round(wide)} nm`;
+    const line = wiring[best.i].inPiece ? `Wires ${L.pitch} nm apart, ${L.along === 'x' ? 'running across' : 'running deep'}. ${L.sourced ? 'As published for Intel 4.' : 'Drawn to fit.'} Click to go there.` : b.wide > 1 ? `A power wire, ${size} wide.` : `${size} wide, carrying signals.`;
+    return { name: `Layer ${best.i + 1} of ${LAYERS.length}`, line, boxes: [[b[0], b[1], b[2] + best.y, b[3] + best.y, b[4], b[5]]], proud: span * 0.0006, layer: wiring[best.i].inPiece ? best.i : null, act: wiring[best.i].inPiece ? { to: LIFTS[LIFT_OF[best.i]].from * 0.97 } : null };
+  }
+  /* the lit wire of layer i, against the layer's own height */
+  function runs(i) {
+    const L = LAYERS[i], p = path[i], h = L.wide * (i > 0 && i <= PIECE.top ? 0.72 : 0.5) * 1.3;
+    return i === 0 ? [[-2200, 2200, 0, L.tall, p.from[1] - h, p.from[1] + h]] : [[Math.min(p.from[0], p.to[0]) - h, Math.max(p.from[0], p.to[0]) + h, 0, L.tall, Math.min(p.from[1], p.to[1]) - h, Math.max(p.from[1], p.to[1]) + h]];
+  }
 
-/* what the frame says on the way down: the name of what is in view, one line about it, and under them, small, every
-   bend and whose sizes these are */
-const WIDTHS = `Wiring: Intel 4's, its ${LAYERS.filter(l => l.sourced).length} lowest layers at their published pitches, the ${LAYERS.filter(l => !l.sourced).length} above drawn to fit.`;
-const MOMENTS = [
-  [3.4e7, '240 chips, a billion switches each', 'Lower the voltage and see which ones live.', 'True size. How they are laid out is drawn.'],
-  [1.5e7, 'One chip', 'Face up, as it was made. Its bumps join it to the world.', 'True size: the bare chip, face up. Its size is drawn: IBM says only "the size of a fingernail".'],
-  [2.6e5, 'A city of blocks', 'Logic beside memory, again and again, at every size.', 'The floor plan is drawn: IBM publishes none.'],
-  [3.5e4, 'The top wires', 'Now the view is about as wide as a human hair. The blue wire is the supply.', `True size. The blue light is drawn on. ${WIDTHS}`],
-  [1.3e4, 'Going under', 'Each layer runs across the one below.', `True size. The blue light is drawn on. ${WIDTHS}`],
-  [5200, 'One piece of the wiring', 'Fifteen layers in the width of a red blood cell. Follow the blue wire down.', `One piece, cut out and drawn apart; its layers are true size. ${WIDTHS}`],
-  [1250, 'Down through the layers', 'Each one is finer than the last.', `One piece, cut out and drawn apart; its layers are true size. ${WIDTHS}`],
-  [0, 'The lowest wires', `And under them the switches, ${SIZE.gatePitch} nm apart.`, `True size. ${WIDTHS}`]
-];
-export function momentAt(span) { const [, name, line, marks] = MOMENTS.find(m => span >= m[0]); return { name, line, marks }; }
-export const marksAt = span => momentAt(span).marks;
+  return { group, update, labels, bars, pick, heat: i => { hot = i; }, near: () => near, focus: () => focus };
+}
