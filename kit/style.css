@@ -1,7 +1,7 @@
 /* The frame's one type and one place for every word. The backdrop is the page's: the stage sets --sky and --edge
    from the level's style, so the set has no edge and a change of level is one continuous change. */
 
-:root { --ink: #1f232b; --quiet: #5c6068; --paper: #f5f2eb; --accent: #3b74e6; --sky: #d8d5ce; --edge: #bdb9b0; }
+:root { --ink: #1f232b; --quiet: #5c6068; --paper: #f5f2eb; --accent: #3b74e6; --accent-ink: #2456bd; --heat: #b83a12; --sky: #d8d5ce; --edge: #bdb9b0; }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; overflow: hidden; }
 body { font: 400 13px/1.45 Inter, system-ui, sans-serif; color: var(--ink); background: var(--sky); -webkit-font-smoothing: antialiased; }
@@ -33,46 +33,70 @@ body.reading .top { visibility: hidden; transition: visibility 0s 0.4s; }
 .level-line + .now { margin-top: 8px; }
 .now h2 { margin: 0 0 3px; font: 600 17px/1.3 Inter, system-ui, sans-serif; }
 .lead { margin: 0; font-size: 15px; line-height: 1.45; }
-.read-on, .look { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent); cursor: pointer; border-radius: 4px; }
+/* what to do from here: read on, or take something along */
+.acts { display: flex; gap: 22px; margin-top: 4px; }
+.follow { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--heat); cursor: pointer; border-radius: 4px; }
+.follow:hover { text-decoration: underline; text-underline-offset: 3px; }
+.level-line.followed span { color: var(--heat); font-weight: 600; }
+.read-on, .look { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
 .read-on:hover, .look:hover { text-decoration: underline; text-underline-offset: 3px; }
 .clock { width: fit-content; margin: 8px 0 0; font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
 .clock i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--accent); transition: background 0.1s; }
 .clock i.on { background: var(--accent); }
 
-/* reading: the claims as one page, on the same sky. No box and no edge: the sky gathers a little behind the words */
-.haze { position: absolute; inset: 0; opacity: var(--read, 0); background: linear-gradient(to right, var(--sky) 0%, color-mix(in srgb, var(--sky) 90%, transparent) 33%, transparent 52%); }
-.page { position: absolute; left: 0; top: 0; bottom: 56px; width: min(560px, 44%); padding: 15vh 24px 0 40px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; opacity: var(--read, 0); visibility: hidden; transition: visibility 0s 0.4s; pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 13%, #000 82%, transparent 98%); mask-image: linear-gradient(to bottom, transparent 0, #000 13%, #000 82%, transparent 98%); }
-.page::-webkit-scrollbar { display: none; }
+/* reading: the visitor's own page, on the same sky. No box and no edge: the sky gathers behind the words until they
+   stand as clear as ink on paper. Everything is sized from --reading, which the reader sets (Aa) */
+.haze { position: absolute; inset: 0; opacity: var(--read, 0); background: linear-gradient(to right, var(--sky) 0%, color-mix(in srgb, var(--sky) 97%, transparent) 44%, color-mix(in srgb, var(--sky) 72%, transparent) 50%, transparent 63%); }
+.page { position: absolute; left: 0; top: 0; bottom: 60px; width: min(calc(var(--reading) * 38), 50%); padding: 13vh 32px 0 56px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 30%, transparent) transparent; opacity: var(--read, 0); visibility: hidden; transition: visibility 0s 0.4s; pointer-events: none; font-size: var(--reading, 17px); line-height: 1.62; user-select: text;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 7%, #000 90%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 7%, #000 90%, transparent 100%); }
 .page:focus { outline: none; }
 body.reading .page { visibility: visible; transition: none; pointer-events: auto; }
-.claim { max-width: 46ch; margin-bottom: 52vh; }
-.page-question { margin: 0 0 26px; font: 400 30px/1.14 'Instrument Serif', Georgia, serif; text-wrap: balance; }
-.claim h2 { margin: 0 0 8px; font: 600 21px/1.25 Inter, system-ui, sans-serif; }
-.claim p { margin: 0 0 14px; font-size: 16px; line-height: 1.6; text-wrap: pretty; }
-.claim .page-question { font-size: 32px; line-height: 1.14; margin-bottom: 26px; }
-.claim .page-lead { font-weight: 500; }
-.claim .turn { padding: 12px 0 0; border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
-.asks { margin: 18px 0; }
-.asks p { margin: 0 0 4px; font-size: 13px; color: var(--quiet); }
-.asks button { appearance: none; display: block; border: 0; background: none; padding: 4px 0; text-align: left; font: 400 21px/1.25 'Instrument Serif', Georgia, serif; color: var(--accent); cursor: pointer; border-radius: 4px; }
-.asks button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.claim .page-source, .page-end p { font-size: 12.5px; line-height: 1.5; color: var(--quiet); }
-.page-end { max-width: 46ch; padding-bottom: 45vh; }
+.page > * { max-width: 34em; }
+.page p { margin: 0 0 0.95em; text-wrap: pretty; }
+.page button { appearance: none; display: block; border: 0; background: none; padding: 0.22em 0; font: inherit; text-align: left; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
+.page button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.page-head { margin-bottom: 9vh; }
+.page-head h1 { margin: 0 0 0.12em; font: 400 2.5em/1.05 'Instrument Serif', Georgia, serif; }
+.page-head p { color: var(--quiet); }
+.page-list { columns: 2; column-gap: 1.6em; font-size: 0.88em; line-height: 1.4; }
+.page-list button { break-inside: avoid; }
+.claim { margin-bottom: 46vh; }
+.claim:has(+ .same-place) { margin-bottom: 24vh; }
+.page-question { font: 400 1.85em/1.14 'Instrument Serif', Georgia, serif; text-wrap: balance; }
+.claim .page-question { margin-bottom: 0.9em; }
+.same-question .page-question { display: none; }
+.claim .page-where { margin: 0 0 0.3em; font-size: 0.8em; color: var(--quiet); }
+.claim h2 { margin: 0 0 0.35em; font: 600 1.38em/1.22 Inter, system-ui, sans-serif; letter-spacing: -0.01em; text-wrap: balance; }
+.claim .page-lead { font-size: 1.09em; line-height: 1.5; font-weight: 500; }
+.claim .turn { margin-top: 1.3em; padding: 0.15em 0 0.15em 0.9em; border-left: 2px solid var(--accent); }
+.asks { margin: 1.5em 0 1.3em; }
+.asks p, .doors p, .earlier p { margin: 0 0 0.2em; font-size: 0.8em; color: var(--quiet); }
+.page .asks button { font: 400 1.32em/1.25 'Instrument Serif', Georgia, serif; }
+.claim .page-source, .page-end details { font-size: 0.8em; line-height: 1.55; color: var(--quiet); }
+.page-end { padding-bottom: 40vh; }
+.doors { margin-bottom: 2em; }
+.page .doors button { width: 100%; padding: 0.7em 0; border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); border-radius: 0; }
+.doors b { display: block; font-weight: 600; font-size: 1.05em; line-height: 1.3; }
+.doors span { font-size: 0.8em; color: var(--quiet); }
+.earlier { margin-bottom: 2em; }
+.page .earlier button { font-size: 0.9em; }
+.page-end summary { cursor: pointer; margin-bottom: 0.6em; }
 .page-end a { color: inherit; }
-.look { position: absolute; left: 40px; bottom: 24px; opacity: var(--read, 0); visibility: hidden; }
-body.reading .look { visibility: visible; }
-.n { color: var(--accent); border-bottom: 1.5px dashed var(--accent); cursor: ew-resize; font-weight: 600; font-variant-numeric: tabular-nums; user-select: none; touch-action: none; white-space: nowrap; }
+.page-tools { position: absolute; left: 56px; bottom: 18px; display: flex; gap: 26px; align-items: baseline; opacity: var(--read, 0); visibility: hidden; }
+body.reading .page-tools { visibility: visible; }
+.text-size { appearance: none; border: 0; background: none; padding: 6px 4px; font: 600 16px Inter, system-ui, sans-serif; color: var(--ink); cursor: pointer; border-radius: 4px; }
+.n { color: var(--accent-ink); border-bottom: 1.5px dashed var(--accent); cursor: ew-resize; font-weight: 600; font-variant-numeric: tabular-nums; user-select: none; touch-action: none; white-space: nowrap; }
 .n:hover, .n:focus-visible { background: color-mix(in srgb, var(--accent) 13%, transparent); }
 .o { font-weight: 600; font-variant-numeric: tabular-nums; }
 .ref { border-bottom: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); cursor: default; }
 .ref:hover, .ref.lit { background: color-mix(in srgb, var(--accent) 16%, transparent); }
 #frame .page *, #frame .label { pointer-events: auto; }
 body:not(.reading) #frame .page * { pointer-events: none; }
-.read-on:focus-visible, .look:focus-visible, .asks button:focus-visible, .n:focus-visible, .ref:focus-visible, .best:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.read-on:focus-visible, .look:focus-visible, .follow:focus-visible, .text-size:focus-visible, .page button:focus-visible, .find > button:focus-visible, .n:focus-visible, .ref:focus-visible, .best:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* find: a line to type in, at the top right; a result is a place, and choosing it goes there */
 .find { position: absolute; right: 40px; top: 30px; width: 320px; text-align: right; }
+.find > button + button { margin-left: 22px; }
 .find > button { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--ink); cursor: pointer; border-radius: 4px; }
 .find input { width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--paper) 95%, transparent); font: 400 16px Inter, system-ui, sans-serif; color: var(--ink); }
 .find input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
@@ -92,9 +116,12 @@ body:not(.reading) #frame .page * { pointer-events: none; }
 
 .foot { position: absolute; left: 40px; right: 40px; bottom: 28px; display: grid; grid-template-columns: 1fr minmax(420px, 560px) 1fr; align-items: end; gap: 32px; }
 .foot-left { max-width: 34ch; }
+.scale { display: flex; align-items: center; gap: 9px; margin: 0 0 9px; font-size: 12px; font-weight: 500; }
+.scale i { flex: 0 0 74px; height: 9px; border-radius: 2px; }
 body.reading .foot-left { visibility: hidden; }
-.dial { transition: width 0.4s, translate 0.4s; }
-body.reading .dial { width: 74%; translate: 11% 0; }
+/* while reading, scrolling is travelling and each finding says where it is, so the dials step aside */
+.dial { transition: opacity 0.25s, visibility 0s; }
+body.reading .dial { opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; }
 #frame .stop:disabled { color: color-mix(in srgb, var(--ink) 34%, transparent); font-weight: 400; cursor: default; }
 .marks { margin: 0 0 6px; font-size: 11.5px; color: var(--quiet); }
 
@@ -160,9 +187,9 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .number b { font-size: 26px; }
   .place { font-size: 11.5px; }
   /* reading on a narrow screen: the page takes the width, and the world stays behind it, dimmed */
-  .page { width: 100%; padding: 12vh 20px 0; }
-  .haze { background: color-mix(in srgb, var(--sky) 88%, transparent); }
-  body.reading .foot { display: none; }
-  body.reading .names { display: none; }
-  .look { left: 20px; bottom: 14px; }
+  .page { width: 100%; padding: 11vh 22px 0; }
+  .page-list { columns: 1; }
+  .haze { background: color-mix(in srgb, var(--sky) 93%, transparent); }
+  body.reading .foot, body.reading .names { display: none; }
+  .page-tools { left: 22px; bottom: 12px; }
 }

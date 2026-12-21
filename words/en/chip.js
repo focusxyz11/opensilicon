@@ -20,6 +20,25 @@ export default {
       guess: 'The size of the chip and of its bumps: IBM says only "the size of a fingernail".'
     }
   },
+  follow: {
+    heat: {
+      real: {
+        name: 'Heat has no way out but through',
+        lead: 'The coat turns to glass, so the heat inside shows. It is never spread evenly.',
+        body: [
+          'Power comes in through the bumps, does its work, and nearly all of it ends as heat. No wire carries that away. It has to soak through the silicon to the back of the chip, where a cooler waits.',
+          'So one busy spot can hold back a whole chip. Everything round it may be cool, and still have to wait.'
+        ],
+        turn: 'Go in, and find out what the hot spots have in common.',
+        asks: [
+          'Which blocks are the hot ones?',
+          'What happens to a switch that gets hot?'
+        ],
+        keeps: 'Where the heat of one plain job is made. The deeper, the more.',
+        guess: 'The floor plan, and so where each hot spot lies.'
+      }
+    }
+  },
   labels: {
     size: 'about {side} mm'
   }

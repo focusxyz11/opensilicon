@@ -11,6 +11,7 @@ export const DIALS = {
   turn: { min: -0.7, max: 0.7, value: 0, tau: 0.18 },               // the visitor's turn of the picture, radians
   tilt: { min: -0.12, max: 0.45, value: 0, tau: 0.18 },             // and its tilt
   read: { min: 0, max: 1, value: 0, tau: 0.22 },                    // 0: looking, 1: reading, the picture eased aside
+  heat: { min: 0, max: 1, value: 0, tau: 0.35 },                    // how far the world has gone quiet round the heat that is followed
   supply: { min: 0.8, max: 1.8, value: 1.8, tau: 0.12 }             // V: the one control
 };
 

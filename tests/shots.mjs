@@ -23,7 +23,7 @@ page.on('console', m => { if (m.type() === 'error' && !/fonts\.(googleapis|gstat
 page.on('pageerror', e => errors.push(e.message));
 page.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)/.test(r.url())) errors.push(`failed to load ${r.url()}`); });
 
-await page.goto(server.url);
+await page.goto(`${server.url.split('#')[0]}?batch=1#chips-real`);   // the same visit every time
 await page.waitForFunction(() => window.__lab?.ready, null, { timeout: WAIT });
 const settle = async frames => {
   const from = await page.evaluate(() => window.__lab.frames);
@@ -69,6 +69,15 @@ for (const id of ['chips/real', 'blocks/real', 'wiring/real', 'gate/larger', 'sw
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
 await page.evaluate(() => { window.__lab.words.setOpen(false); window.__lab.dials.jump('read', 0); });
+/* heat followed through every place, and at the levels that show it moving */
+for (const [name, z, level, t] of [['heat-chips', 0], ['heat-chip', 0.12], ['heat-blocks', 0.25], ['heat-topwires', 0.41], ['heat-wiring', 0.58], ['heat-lowwires', 0.74], ['heat-gate', 0.86], ['heat-gate-larger', 0.86, 2, 0.1], ['heat-switch', 1], ['heat-switch-larger', 1, 2, 0.1], ['heat-switch-idea', 1, 3, 0.4]]) {
+  if (only && !only.includes(name) && !only.includes('heat')) continue;
+  await page.evaluate(([v, l, at]) => { window.__lab.dials.jump('supply', 1.8); window.__lab.clockAt(at ?? 0, false); window.__lab.at(v, l ?? 0, 'heat'); }, [z, level, t]);
+  await settle(8);
+  await shot(name);
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
+await page.evaluate(() => window.__lab.at(0, 0));
 /* the gate at each level, and between them */
 for (const [name, level, t] of [['gate', 0], ['gate-cutaway', 1], ['gate-larger', 2, 0.6], ['gate-larger-off', 2, 1.6], ['gate-idea', 3, 0.7], ['gate-idea-off', 3, 1.7], ['gate-between-0', 0.5], ['gate-between-2', 2.5, 0.7]]) {
   if (only && !only.includes(name) && !only.includes('gate')) continue;

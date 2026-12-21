@@ -20,8 +20,29 @@ export default {
       guess: 'How the chips are laid out.'
     }
   },
+  follow: {
+    heat: {
+      real: {
+        name: 'The heat each chip needs',
+        lead: 'Deep orange needs the most. Point at two neighbours and compare.',
+        body: [
+          'Every chip has a lowest voltage it can live on, and the heat of a flip goes with the square of the voltage. The luckiest chip here could run on {least} of the heat a flip leaves at {start}. The unluckiest needs {most}.',
+          'Give them all one voltage and it has to suit the weakest, so every strong chip burns more than it must. Makers do sort their chips, and some tune each one. That takes time on a test machine, for every chip.',
+          'These 240 are batch {batch}, drawn for this visit. Come back and you get others.'
+        ],
+        turn: 'Lower the voltage slowly. Which go dark first, the pale ones or the deep ones?',
+        asks: [
+          'What if a chip could find its own voltage?',
+          'What inside a chip makes the heat?'
+        ],
+        keeps: 'True size. The deeper the orange, the more heat that chip needs; everything else goes quiet.',
+        guess: 'How the chips are laid out.'
+      }
+    }
+  },
   parts: {
     chip: { name: 'Chip {n}', line: 'Works down to {volts}. Click to go in.' },
+    needs: { name: 'Chip {n}', line: 'Lives down to {volts}. There a flip leaves {need} of the heat it leaves at {start}. Click to go in.' },
     dead: { name: 'Chip {n}', line: 'Fails even at the highest voltage. Click to go in.' }
   }
 };

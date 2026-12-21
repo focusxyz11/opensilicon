@@ -3,6 +3,7 @@
    as HTML over the world, so words are never drawn into the scene. The question and the claims are in kit/words.js. */
 
 import { LEVELS } from './levels.js';
+import { HEATS } from './styles.js';
 import { word } from '../words/index.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -42,7 +43,11 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, supply, s
 
   const marks = el('p', 'marks'), guess = el('p', 'marks guess');
   const left = el('div', 'foot-left');
-  left.append(marks, guess);
+  /* followed: what its colours mean, from a little to the most */
+  const scale = el('p', 'scale'), bar = el('i');
+  bar.style.background = `linear-gradient(to right, #cbc6bb, ${HEATS.join(', ')})`;
+  scale.append(el('span', '', word('lab.follow.heat.least')), bar, el('span', '', word('lab.follow.heat.most')));
+  left.append(scale, marks, guess);
 
   /* the one control */
   const control = el('section', 'control');
@@ -106,6 +111,7 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, supply, s
       knob.style.left = `${(value / (LEVELS.length - 1)) * 100}%`;
       stops.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
     },
+    setFollow(f) { scale.style.opacity = f.toFixed(2); },
     /* the engine's answer at the supply the control is set to */
     setEngine({ supply: v, heat, fates, aliveCount, passes, years, best: b }) {
       volts.textContent = `${v.toFixed(2)} V`;

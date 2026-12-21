@@ -1,16 +1,18 @@
 /* Find: type a word, and go where it is. It searches the same words the page and the picture show, in the language
-   being spoken, so nothing has to be kept for it; a result is an address, and choosing one goes there. */
+   being spoken, so nothing has to be kept for it; a result is an address, and choosing one goes there. Beside it, for
+   whoever is not looking for anything: somewhere else. */
 
-import { ADDRESSES } from '../lab/atlas.js';
+import { FINDINGS } from '../lab/atlas.js';
+import { whereabouts } from './words.js';
 import { word, wordsAt, labelsOf } from '../words/index.js';
 
 const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\[\[([^\]|]+)[^\]]*\]\]/g, '$1');
 
 /* every address with what it says, weighed: its name counts most, then names on the picture, then sentences */
 export function index() {
-  return ADDRESSES.map(a => {
+  return FINDINGS.map(a => {
     const w = wordsAt(a.address), level = word(`lab.levels.${a.level}.name`), shared = Object.values(labelsOf(a.place)).filter(l => w.body.concat(w.lead).some(t => t.includes(l)));
-    return { address: a.address, name: w.name, level, fields: [[6, `${w.name} ${word(`${a.place}.rail`)}`], [4, shared.join(' ')], [3, `${word(`lab.questions.${a.q}`)} ${w.asks.join(' ')} ${level}`], [1, [w.lead, ...w.body, w.turn ?? ''].join(' ')]].map(([n, t]) => [n, plain(t)]) };
+    return { address: a.address, name: w.name, where: whereabouts(a), fields: [[6, `${w.name} ${word(`${a.place}.rail`)}`], [4, shared.join(' ')], [3, `${word(`lab.questions.${a.q}`)} ${w.asks.join(' ')} ${level}`], [1, [w.lead, ...w.body, w.turn ?? ''].join(' ')]].map(([n, t]) => [n, plain(t)]) };
   });
 }
 /* the addresses that hold every word typed, best first */
@@ -21,7 +23,7 @@ export function search(list, typed, most = 6) {
     .filter(e => e.score !== null).sort((a, b) => b.score - a.score || a.i - b.i).slice(0, most);
 }
 
-export function createFind(host, { onGo }) {
+export function createFind(host, { onGo, onElsewhere }) {
   const box = document.createElement('div'), open = document.createElement('button'), input = document.createElement('input'), list = document.createElement('div');
   box.className = 'find';
   open.type = 'button';
@@ -31,13 +33,17 @@ export function createFind(host, { onGo }) {
   input.setAttribute('aria-label', input.placeholder);
   list.className = 'found';
   input.hidden = list.hidden = true;
-  box.append(open, input, list);
+  const away = document.createElement('button');
+  away.type = 'button';
+  away.textContent = word('lab.frame.elsewhere');
+  away.addEventListener('click', onElsewhere);
+  box.append(away, open, input, list);
   host.append(box);
   let entries = null, found = [], at = 0;
-  const show = on => { input.hidden = !on; open.hidden = on; list.hidden = true; if (on) { entries ??= index(); input.value = ''; input.focus(); } };
+  const show = on => { input.hidden = !on; open.hidden = away.hidden = on; list.hidden = true; if (on) { entries ??= index(); input.value = ''; input.focus(); } };
   const draw = () => {
     list.hidden = !input.value.trim();
-    list.replaceChildren(...found.map((f, i) => { const b = document.createElement('button'), n = document.createElement('b'); b.type = 'button'; n.textContent = f.name; b.append(n, `${word(`${f.address.split('/')[0]}.rail`)} · ${f.level}`); b.classList.toggle('at', i === at); b.addEventListener('pointerdown', e => { e.preventDefault(); choose(f); }); return b; }));
+    list.replaceChildren(...found.map((f, i) => { const b = document.createElement('button'), n = document.createElement('b'); b.type = 'button'; n.textContent = f.name; b.append(n, f.where); b.classList.toggle('at', i === at); b.addEventListener('pointerdown', e => { e.preventDefault(); choose(f); }); return b; }));
     if (!found.length) { const p = document.createElement('p'); p.textContent = word('lab.find.none'); list.append(p); }
   };
   const choose = f => { if (!f) return; show(false); onGo(f.address); };

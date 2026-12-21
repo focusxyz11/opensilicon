@@ -15,7 +15,8 @@ import { first, onLevel, along } from '../../kit/touch.js';
 import { part, word } from '../../words/index.js';
 import { BARED } from '../switch/layout.js';
 import { SIZE } from '../switch/size.js';
-import { volts } from '../../lab/numbers.js';
+import { volts, needOf } from '../../lab/numbers.js';
+import { createRunners } from './runners.js';
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
@@ -89,6 +90,7 @@ export function createChip(stage, kit) {
   const coatLook = kit.copy('coat');
   coatLook.transparent = true;
   const coat = kit.mesh(top, 1, coatLook);
+  coat.renderOrder = 1;
   kit.set(coat, 0, [-half, half, STACK_TOP, STACK_TOP + COAT, -half, half]);
   kit.sent(coat);
   const n = Math.floor((DIE.side - 6e5) / BUMP.pitch / 2) * 2;   // an even count, so the way down starts between bumps
@@ -104,6 +106,7 @@ export function createChip(stage, kit) {
   }
   bumps.castShadow = bumps.receiveShadow = true;
   bumps.frustumCulled = false;
+  bumps.renderOrder = 1;
   top.add(bumps);
 
   /* the lit wire's look: one colour, whatever the layer */
@@ -123,6 +126,7 @@ export function createChip(stage, kit) {
   group.add(tiles);
   const KIND = { logic: 'copper', memory: 'contact', io: 'coat', other: 'doped' }, tileLooks = {}, blockTop = LAYERS[16].y - 60;
   const under = b => 1200 - Math.min(5, b[5]) * 200;   // how far under the thick wires a tile's top lies
+  const tileMeshes = {}, runners = createRunners(tiles, kit, blockTop + 260);
   for (const [kind, name] of Object.entries(KIND)) {
     const list = BLOCKS.filter(b => b[4] === kind), look = tileLooks[kind] = kit.copy(name);
     look.transparent = true;
@@ -131,6 +135,17 @@ export function createChip(stage, kit) {
     list.forEach((b, i) => { const g = hash(b[0] / 100, b[2] / 100, 9), h = hash(b[0] / 100, b[2] / 100, 10); m.setColorAt(i, tone.setRGB(0.62 + 0.5 * g, 0.66 + 0.46 * (0.6 * g + 0.4 * h), 0.66 + 0.6 * (0.45 * g + 0.55 * h))); });
     list.forEach((b, i) => { const t = blockTop + 200 - under(b); kit.set(m, i, [b[0], b[1], t - 190, t, b[2], b[3]]); });
     kit.sent(m);
+    tileMeshes[kind] = m;
+  }
+  /* the heat of the plain job, by kind of block (lab/numbers.js, jobAt): each share against all of it, its root taken so
+     a small one can still be told from none */
+  let jobKey = '';
+  function warmTiles(job) {
+    const key = JSON.stringify(job);
+    if (key === jobKey) return;
+    jobKey = key;
+    const v = { logic: job.adds, memory: job.near, io: job.away, other: 0 };
+    for (const [kind, m] of Object.entries(tileMeshes)) { const h = Math.sqrt(v[kind] / 100); kit.warm(m, () => h); }
   }
 
   /* the wiring, a mesh a layer: its wires, and on it the supply's own wire with the via down to the next */
@@ -153,6 +168,8 @@ export function createChip(stage, kit) {
     w.boxes = [];
     /* the supply's track is left free for it */
     const across = L.along === 'x' ? mine.from[1] : mine.from[0];
+    /* a wire's heat is its length, against the longest a view of this layer holds; a power wire is not flipped */
+    const warmth = [];
     let k = 0;
     for (let t = -tracks; t <= tracks && k < room; t++) {
       const c = phase + t * L.pitch;
@@ -165,21 +182,25 @@ export function createChip(stage, kit) {
         const box = L.along === 'x' ? [a, b, 0, L.tall, c - h, c + h] : [c - h, c + h, 0, L.tall, a, b];
         box.wide = wide;
         w.boxes.push(box);
+        warmth.push(wide > 1 ? 0 : Math.min(1, 0.08 + 0.92 * ((b - a) / (w.inPiece ? 1500 : L.pitch * 30)) ** 1.2));
         kit.set(w.wires, k++, box);
       }
     }
     w.wires.count = k;
+    kit.warm(w.wires, j => warmth[j] ?? 0);
     kit.sent(w.wires);
   }
 
   const pale = new THREE.Color('#cfcac0'), shade = new THREE.Color('#7d756c'), ground = new THREE.Color('#77716a');
+  let needNow = null, amongNow = -1, followed = 0;
   let chosen = -1, hot = null, near = 0, focus = 0, apartNow = 0, liftNow = liftsAt(VIEW.tray);
 
   /* state: { span: the width of the view in nm, height: the camera's height above what it looks at, style, pixels:
      the picture's height in pixels, power: how high the supply is set, 0 to 1, fates: each chip's (0 alive, 1 worn
      out, 2 dead), dt, still, leave: 0 to 1 as the gate's wiring is left behind } */
-  function update({ span, height, style, pixels, power, fates, dt, still, leave = 0, ours: at = 0 }) {
-    if (at !== chosen) { chosen = at; lifeNow.fill(-1); }
+  function update({ span, height, style, pixels, power, fates, dt, still, leave = 0, ours: at = 0, heat = 0, need = null, job }) {
+    if (at !== chosen) { chosen = at; needNow = null; lifeNow.fill(-1); }
+    followed = heat;
     const done = liftNow = liftsAt(span), apart = apartNow = apartAt(span), sunk = sunkAt(span);
     const rise = l => smooth(0, 1, l) * height * 0.5, fade = l => 1 - smooth(0.35, 0.95, l), shadeOf = l => 1 - smooth(0.04, 0.5, l);
     const perNm = pixels / (span * 1.12);
@@ -209,6 +230,16 @@ export function createChip(stage, kit) {
     faces.color.set('#ffffff');
     faces.roughness = c.rough;
     faces.metalness = c.metal * 0.6;
+    /* followed: what each chip needs, from the least of the 240 to the most */
+    const among = Math.round(10 * smooth(2.6e7, 4.6e7, span)) / 10;   // by one chip the others say nothing: its own heat is what is looked at
+    if (heat > 0 && need && (need !== needNow || among !== amongNow)) {
+      needNow = need;
+      amongNow = among;
+      const live = need.filter(v => v > 0).map(needOf), lo = Math.min(...live), hi = Math.max(...live);
+      const v = i => (need[i] > 0 ? among * (0.1 + 0.9 * (needOf(need[i]) - lo) / (hi - lo || 1)) : 0);
+      kit.warm(tops, v);
+      kit.warm(coat, () => v(chosen));
+    }
     if (changed) { kit.sent(bodies); kit.sent(tops); tops.instanceColor.needsUpdate = true; }
     const ours = 0.35 + 0.65 * life[chosen];
 
@@ -217,9 +248,13 @@ export function createChip(stage, kit) {
     body.visible = span > 3e3;
     top.visible = done[0] < 1;
     top.position.y = rise(done[0]);
-    coatLook.opacity = bumpLook.opacity = fade(done[0]);
+    /* followed: by one chip the coat turns to glass, and the blocks' heat shows through it */
+    const glass = heat * smooth(4.6e7, 2.6e7, span);
+    coatLook.opacity = fade(done[0]) * (1 - 0.9 * glass);
+    bumpLook.opacity = fade(done[0]) * (1 - 0.8 * glass);
     coat.userData.shade.value = shadeOf(done[0]);
-    bumps.castShadow = done[0] < 0.02;
+    bumps.castShadow = done[0] < 0.02 && glass < 0.5;
+    coat.userData.shade.value *= 1 - glass;
     bumps.visible = BUMP.across * perNm > 0.6;
     /* from far off a bump is a few pixels: bumps and coat are drawn nearer their mixed colour, so the grid does not
        shimmer, and come apart a little as they grow */
@@ -279,7 +314,9 @@ export function createChip(stage, kit) {
       plateLook.roughness = 0.75;
       plateLook.opacity = 1 - gone;
     }
-    tiles.visible = sunk < 1 && done[0] > 0;
+    tiles.visible = sunk < 1 && (done[0] > 0 || glass > 0.01);
+    if (heat > 0 && job) warmTiles(job);
+    runners.update({ show: heat * smooth(1.6e7, 9e6, span) * smooth(2.4e5, 6e5, span) * (1 - sunk), span, dt: still ? 0 : dt, job });
     tiles.position.y = y - (LAYERS[16].y - 2 - 1200);
     const TONE = { logic: 0.5, memory: 0.8, io: 1.6, other: 1.25 };
     for (const [kind, look] of Object.entries(tileLooks)) { 
@@ -305,7 +342,7 @@ export function createChip(stage, kit) {
       { ...name('blocks', 'bump'), at: [BUMP_AT[0], STACK_TOP + COAT + BUMP.tall, BUMP_AT[1]], w: Math.max(w, inView(span, 1.1e6, 8e5, 3.4e5, 2.4e5)) },
       { ...name('blocks', 'memory'), at: SPOTS.memory, w, on: true },
       { ...name('blocks', 'logic'), at: SPOTS.logic, w, on: true },
-      { ...name('wiring', 'thick'), at: [-s * 0.55, hi, -s * 0.5], w: piece },
+      { ...name('wiring', 'thick'), at: [-s * 0.55, hi, -s * 0.5], w: piece * (1 - followed) },
       { ...name('wiring', 'thin'), at: [-halfOf(3) * 0.75, yOf(3, apartNow), halfOf(3)], w: piece, left: true },
       { ...name('wiring', 'supply'), at: [path[12].to[0], yOf(12, apartNow) + LAYERS[12].tall, path[12].to[1]], w: piece }
     ];
@@ -326,7 +363,7 @@ export function createChip(stage, kit) {
       const [x, z] = trayAt(k).map((c, n) => c - trayAt(chosen)[n]);
       if (Math.abs(p[0] - x) > half || Math.abs(p[2] - z) > half) return null;
       const drop = (1 - life[k]) * DIE.thick * 0.72, lowest = v.lowest[k];
-      return { ...part('chips', lowest ? 'chip' : 'dead', { n: k + 1, volts: volts(lowest) }), boxes: [[x - half, x + half, -drop + BUMP.tall * 0.6, -drop + BUMP.tall * 1.6, z - half, z + half]], proud: span * 0.0012, act: { into: k } };
+      return { ...part('chips', !lowest ? 'dead' : v.followed ? 'needs' : 'chip', { n: k + 1, volts: volts(lowest), need: `${Math.round(needOf(lowest))}%`, start: v.start }), boxes: [[x - half, x + half, -drop + BUMP.tall * 0.6, -drop + BUMP.tall * 1.6, z - half, z + half]], proud: span * 0.0012, act: { into: k } };
     }
     if (tiles.visible && liftNow[0] > 0.5 && span > 1.3e5) {
       const y = tiles.position.y + blockTop - 800, p = onLevel(o, d, y);
@@ -336,7 +373,7 @@ export function createChip(stage, kit) {
       /* a number fetched from there: its way to the logic under the middle of the view, a corner and two runs */
       const cx = (b[0] + b[1]) / 2, cz = (b[2] + b[3]) / 2, w = span * 0.0022, h = span * 0.002, up = y + h, far = b[4] === 'io', fetched = far || b[4] === 'memory', edge = far ? Math.sign(cx) * half : cx;
       const way = fetched ? [[Math.min(0, edge), Math.max(0, edge), up, up + h, cz - w, cz + w], [-w, w, up, up + h, Math.min(0, cz) - w, Math.max(0, cz) + w]] : [];
-      return { ...part('blocks', b[4], v), boxes: [[b[0], b[1], y, y + h * 0.6, b[2], b[3]], ...way] };
+      return { ...part('blocks', v.followed && b[4] !== 'other' ? `${b[4]}Heat` : b[4], v), boxes: [[b[0], b[1], y, y + h * 0.6, b[2], b[3]], ...way] };
     }
     /* the wires: the nearest of every layer still on */
     let best = null;

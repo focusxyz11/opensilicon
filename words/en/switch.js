@@ -62,6 +62,39 @@ export default {
       guess: 'The shape of the hill. The step it comes down by is an exact law, ln 10 × kT/q at 27 °C.'
     }
   },
+  follow: {
+    heat: {
+      real: {
+        name: 'Heat makes more heat',
+        lead: 'A switch that is shut still leaks a little. The hotter it is, the more it leaks.',
+        body: [
+          "The one we can measure freely, SkyWater's, leaks {off} for each micrometre of its width when shut at room temperature. At {hotAt} it leaks {hotter} as much.",
+          'So heat feeds itself. A hot spot leaks more, and the leaking makes it hotter. A chip has to be cooled well enough to win that race, or be told to slow down.'
+        ],
+        asks: [
+          'Why does heat let electrons through?',
+          'Which chips need the most heat to work?'
+        ],
+        keeps: 'Heat is made where the current leaves each switch, at its drain.',
+        guess: 'Which of these switches are busy just now.'
+      },
+      idea: {
+        name: 'Heat is what jumps the hill',
+        lead: 'Electrons share out heat, and the lucky few with the most go over the top.',
+        body: [
+          'The warmer it is, the more of them have enough. At room temperature, making the hill {floor} higher keeps out nine of every ten that would have crossed. At {hotAt} it takes {floorHot} to do the same.',
+          'So a switch that is a hill will always leak, and always leak more as it warms. To do better you can cool it, or find a switch that does not ask heat for permission.'
+        ],
+        turn: 'What else could open and shut, if not a hill?',
+        asks: [
+          'How far down can the voltage go?',
+          'What does this do to a whole chip?'
+        ],
+        keeps: 'The reason, as height: more height, more energy needed. Nothing here has a size.',
+        guess: 'The shape of the hill. The step for each ten times is an exact law, ln 10 × kT/q.'
+      }
+    }
+  },
   labels: {
     gate: 'gate',
     copper: 'copper wire',

@@ -40,7 +40,7 @@ export function word(path, fill) {
   return fill ? s.replace(/\{(\w+)\}/g, (all, k) => (k in fill ? fill[k] : all)) : s;
 }
 /* everything an address says: name, lead, body, turn, asks, keeps, guess, and its sources in words */
-export function wordsAt(address) { const a = find(address); return { ...now[a.place].levels[a.level], sources: a.from.map(k => now.lab.sources[k]) }; }
+export function wordsAt(address) { const a = find(address), w = now[a.place]; return { ...(a.follow ? w.follow[a.follow] : w.levels)[a.level], sources: a.from.map(k => now.lab.sources[k]) }; }
 /* what a part of a place says when it is pointed at */
 export const part = (place, key, fill = {}) => ({ name: word(`${place}.parts.${key}.name`, fill), line: word(`${place}.parts.${key}.line`, fill) });
 /* the names a place puts on the picture */
