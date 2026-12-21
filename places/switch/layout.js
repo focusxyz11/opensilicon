@@ -104,7 +104,15 @@ export function layout(bend = 0) {
      are lifted off with the rest of the wiring (places/chip) */
   for (let k = 0; BARED - s.wirePitch * (k + 0.75) > -FIELD; k++) {
     const zc = BARED - s.wirePitch * (k + 0.25);
-    far.copper.push([-FIELD, FIELD, s.rise + s.contact, s.rise + s.contact + s.wire, zc - s.wirePitch / 4, zc + s.wirePitch / 4]);
+    /* real wires come in pieces, and some tracks are empty for a stretch; every ninth is a rail, unbroken. Drawn */
+    const put = (x0, x1) => far.copper.push([x0, x1, s.rise + s.contact, s.rise + s.contact + s.wire, zc - s.wirePitch / 4, zc + s.wirePitch / 4]);
+    if (k % 9 === 0) { put(-FIELD, FIELD); continue; }
+    const step = 420 + 90 * (Math.floor(k / 2) % 4), off = (Math.floor(k / 2) * 197) % step;
+    for (let c = 0, x = -FIELD - off; x < FIELD; c++, x += step) {
+      if ((Math.floor(k / 2) * 7 + c * 5) % 9 > 4) continue;
+      const x0 = Math.max(-FIELD, x + (k * 53) % 60), x1 = Math.min(FIELD, x + step - 30 - (k * 31) % 70);
+      if (x1 > x0) put(x0, x1);
+    }
   }
   return { parts, far, sizes: s };
 }

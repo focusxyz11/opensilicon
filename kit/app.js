@@ -9,8 +9,8 @@ import { LEVELS, LEVEL_IDS, weightsAt } from './levels.js';
 import { styleAt } from './styles.js';
 import { createBoxes } from './boxes.js';
 import { createSwitch, view, marks, source } from '../places/switch/index.js';
-import { createChip, focusAt, marksAt } from '../places/chip/index.js';
-import { spanAt, VIEW, PACE } from '../places/chip/size.js';
+import { createChip, focusAt, momentAt, poseAt } from '../places/chip/index.js';
+import { spanAt, VIEW, PACE, TRAY, STOPS as WAY } from '../places/chip/size.js';
 import { createMarks } from './marks.js';
 import { createGate, view as gateView, marks as gateMarks } from '../places/gate/index.js';
 import { hillAt, pushAt } from '../places/switch/electrons.js';
@@ -35,6 +35,7 @@ const place = createSwitch(stage, kit);
 const chip = createChip(stage, kit);
 const gate = createGate(stage, kit, createMarks(stage));
 const ZG = PACE.gate;   // where the gate stands on the zoom dial; the switch is at 1
+const WAYS = [WAY.tray, WAY.chip, WAY.blocks, WAY.wiring, ZG, 1];   // the places to stop on the way down
 
 /* the engines: the heat of a flip, and whether chips of a billion copies still work */
 const threshold = runEngine(sky130).values.threshold;
@@ -43,32 +44,41 @@ function ask(supply) {
   const heat = runEngine(flip, { supply: v }).values.heat;
   const c = runEngine(copies, { supply: v });
   const aliveCount = c.fates.filter(f => f === 0).length;
-  return { supply: v, heat, fates: c.fates, aliveCount, verdict: c.verdict };
+  return { supply: v, heat, fates: place240(c.fates), aliveCount, verdict: c.verdict };
+}
+/* which of the engine's chips lies where on the set is drawn: the one that is ours is one that lives longest */
+let lasting = null;
+function place240(fates) {
+  lasting ??= (() => { for (let v = DIALS.supply.min; v <= DIALS.supply.max; v += 0.01) { const i = runEngine(copies, { supply: v }).fates.indexOf(0); if (i >= 0) return i; } return TRAY.ours; })();
+  const out = [...fates];
+  [out[lasting], out[TRAY.ours]] = [out[TRAY.ours], out[lasting]];
+  return out;
 }
 
 const frame = createFrame(document.getElementById('frame'), {
   question: QUESTION,
   supply: DIALS.supply,
-  gateAt: PACE.gate,
+  stops: [['240 chips', WAY.tray], ['One chip', WAY.chip], ['Blocks', WAY.blocks], ['Wiring', WAY.wiring], ['Gate', ZG], ['Switch', 1]],
   onLevel: i => { if (aim.zoom !== ZG) aim.zoom = 1; aim.level = i; },
   onZoom: z => { aim.zoom = z; aim.level = 0; },
-  onSupply: v => { dials.set('supply', v); frame.setEngine(ask(v)); }
+  onSupply: v => { dials.set('supply', v); answer = ask(v); frame.setEngine(answer); }
 });
 const when = new Date(source.verified + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 frame.setSource(`${source.source}, 3 June 2021, checked ${when}`, source.url, "Voltages: a model, SkyWater's open 130 nm transistor in ngspice; no open model exists for a 2 nm one.");
-frame.setEngine(ask(dials.value('supply')));
+let answer = ask(dials.value('supply'));
+frame.setEngine(answer);
 
 /* One take: from the whole chip down to the gate, on to one of its switches, then through the levels. `aim` is
    where the visitor wants to be; the dials get there in order. Levels belong to a place, so the level only moves
    while the zoom stands at the gate or at the switch, and comes back to Real before the zoom moves on. */
 const aim = { zoom: 0, level: 0 };
-const STOPS = [['chip', 0, 0], ['gate', ZG, 0], ...LEVEL_IDS.map((id, i) => [id, 1, i]), ...LEVEL_IDS.slice(1).map((id, i) => [`gate-${id}`, ZG, i + 1])];
-const TAKE = STOPS.slice(0, 2 + LEVEL_IDS.length);   // what the arrow keys step through
+const STOPS = [['chips', WAY.tray, 0], ['chip', WAY.chip, 0], ['blocks', WAY.blocks, 0], ['wiring', WAY.wiring, 0], ['gate', ZG, 0], ...LEVEL_IDS.map((id, i) => [id, 1, i]), ...LEVEL_IDS.slice(1).map((id, i) => [`gate-${id}`, ZG, i + 1])];
+const TAKE = STOPS.slice(0, WAYS.length - 1 + LEVEL_IDS.length);   // what the arrow keys step through
 const goTo = (stop, jump = false) => {
   [, aim.zoom, aim.level] = stop;
   if (jump) { dials.jump('zoom', aim.zoom); dials.jump('level', aim.level); }
 };
-/* the address: #chip, #gate, #real, #cutaway, #larger, #idea (the switch's levels), #gate-cutaway and so on; none opens at the chip */
+/* the address: #chips, #chip, #blocks, #wiring, #gate, #real, #cutaway, #larger, #idea (the switch's levels), #gate-cutaway and so on; none opens at the chips */
 const fromHash = () => STOPS.find(s => s[0] === location.hash.slice(1)) ?? STOPS[0];
 goTo(fromHash(), true);
 addEventListener('hashchange', () => goTo(fromHash()));
@@ -89,7 +99,7 @@ addEventListener('keydown', e => {
   if (e.target === frame.slider) return;
   const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
   if (!step) return;
-  const now = aim.zoom < ZG / 2 ? 0 : aim.zoom < (ZG + 1) / 2 ? 1 : 2 + Math.round(aim.level);
+  const near = WAYS.reduce((a, z, i) => (Math.abs(z - aim.zoom) < Math.abs(WAYS[a] - aim.zoom) ? i : a), 0), now = near < WAYS.length - 1 ? near : near + Math.round(aim.level);
   goTo(TAKE[clamp(now + step, 0, TAKE.length - 1)]);
   e.preventDefault();
 });
@@ -125,7 +135,6 @@ function frameAt(frames, weights) {
 
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
-const CHIP = { tilt: 0.52, turn: 0.5 };   // where the camera stands for the whole chip
 /* the width of the picture, in words */
 const wide = nm => { const [v, u] = nm >= 1e6 ? [nm / 1e6, 'mm'] : nm >= 1e3 ? [nm / 1e3, 'µm'] : [nm, 'nm']; return `${v >= 100 ? Math.round(v / 10) * 10 : v >= 10 ? Math.round(v) : v.toFixed(1)} ${u} across`; };
 
@@ -139,7 +148,7 @@ function tick(now) {
     /* one notch of a wheel is enough to go on to the next level: a small move commits, it does not fall back */
     const moved = aim.level - rest;
     aim.level = Math.abs(moved) > 0.15 ? clamp(rest + Math.sign(moved) * Math.max(1, Math.round(Math.abs(moved))), 0, LEVEL_IDS.length - 1) : rest;
-    for (const z of [0, ZG, 1]) if (Math.abs(aim.zoom - z) < 0.03) aim.zoom = z;
+    for (const z of WAYS) if (Math.abs(aim.zoom - z) < 0.03) aim.zoom = z;
     idle = 0;
   }
   /* to a place before the level changes; back to Real before the zoom moves on */
@@ -161,15 +170,15 @@ function tick(now) {
   const span = zoom < ZG ? spanAt(zoom) * (f.span / VIEW.gate) ** near : f.span;
   /* from far off the lens is stopped down, and grain too fine to see is left out */
   style.dof *= mix(0.35, 1, smooth(ZG - 0.06, ZG, zoom));
-  style.fog *= mix(0.6, 1, smooth(0.05, 0.15, zoom)) * mix(1.2, 1, near);   // over the wiring the words need a calmer ground
-  /* on the way down the camera looks almost straight down, into the wiring, where one layer shows through the
-     gaps of the next; it comes back level at the gate */
-  const steep = 0.85 * smooth(0.12, 0.3, zoom) * (1 - smooth(ZG - 0.1, ZG, zoom));
+  style.fog *= mix(0.6, 1.15, smooth(0.1, 0.2, zoom)) * mix(1, 0.7, smooth(0.52, 0.57, zoom) * smooth(0.68, 0.6, zoom));   // the piece of wiring stands clear, so it needs no haze to calm it
+  const pose = poseAt(zoom);
   stage.setStyle(style);
   kit.applyStyle(style, smooth(2500, 500, span));
   const center = [f.center[0] * near, mix(focusAt(span), f.center[1], near), f.center[2] * near];
   /* the frame's words take the foot of the page, so the picture sits a little above the middle */
-  stage.setCamera({ span, center: [center[0], center[1] - span * 0.05, center[2]], tilt: Math.min(1.45, mix(CHIP.tilt, f.tilt, smooth(0, ZG, zoom)) + steep + dials.value('tilt')), shade: mix(1.7, 0.9, near), turn: mix(CHIP.turn, f.turn, smooth(0, ZG, zoom)) + dials.value('turn') });
+/* among all the chips the picture's middle is the middle of them; by the one chip it is ours */
+  const off = smooth(WAY.chip * 0.95, 0, zoom) * -0.5 * TRAY.pitch;
+  stage.setCamera({ span, center: [center[0] + off, center[1] - span * 0.05, center[2] + off], tilt: Math.max(0.12, Math.min(1.45, mix(pose.tilt, f.tilt, near) + dials.value('tilt'))), shade: mix(1.5, 0.9, near), turn: mix(pose.turn, f.turn, near) + dials.value('turn') });
 
   /* the input flips once a second where the level shows time slowed; elsewhere nothing visibly moves */
   if (!held) clock += dt;
@@ -178,7 +187,7 @@ function tick(now) {
   const supply = dials.value('supply'), push = pushAt(supply, threshold), hill = hillAt(on, push);
   const [w, h] = size, height = stage.camera.position.y - center[1];
   const top = smooth(0.4, 0.95, level), bend = smooth(1.05, 1.95, level);
-  chip.update({ span, height, style, pixels: h });
+  chip.update({ span, height, style, pixels: h, power: clamp((supply - DIALS.supply.min) / (DIALS.supply.max - DIALS.supply.min), 0, 1), fates: answer.fates, dt, still, leave: Math.max(smooth(0.3, 0.8, smooth(ZG, 1, zoom)), smooth(0.1, 0.5, level)) });
   /* the gate stands on the switch's ground: while it is in view the ground takes the gate's cut and keeps the
      switch's own marks off */
   place.update(atGate
@@ -192,7 +201,9 @@ function tick(now) {
 
   frame.setZoom(zoom, wide(span));
   const id = LEVELS[Math.round(level)].id;
-  frame.setLevel(level, zoom < ZG - 0.012 ? marksAt(span) : atGate ? gateMarks[id] : marks[id]);
+  const moment = zoom < ZG - 0.012 ? momentAt(span) : null;
+  frame.setMoment(moment);
+  frame.setLevel(level, moment ? moment.marks : atGate ? gateMarks[id] : marks[id]);
   /* a name belongs to its level: between two levels neither level's names are in the way */
   const own = v => smooth(0.5, 1, v);
   const pin = l => ({ ...l, w: own(l.w), px: stage.project(...l.at) }), rule = b => ({ ...b, w: own(b.w), a: stage.project(...b.from), b: stage.project(...b.to) });

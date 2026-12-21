@@ -1,5 +1,5 @@
-/* The chip around the switch, at true size, in nanometres: the die, the bumps that join it to its package, and the
-   wiring between them and the switches. Little of this is published for IBM's 2 nm test chip, so each size says
+/* The chip around the switch, at true size, in nanometres: the die, the bumps that join it to its package, its
+   blocks (blocks.js), and the wiring between them and the switches. Little of this is published for IBM's 2 nm test chip, so each size says
    where it comes from: a sourced fact, a rule of a sourced fact, or drawn to fit. The frame says on screen that the
    wiring is another chip's. Pure: tested in node. */
 
@@ -33,33 +33,36 @@ export const LAYERS = (() => {
 })();
 export const STACK_TOP = LAYERS.at(-1).y + LAYERS.at(-1).tall;   // the top of the wiring, above the silicon
 
-/* The way down, as the width of the view. Each thing above the switches is lifted off while the view narrows from
-   `from` to `to`: the top coat and its bumps first, then the wiring from the top layer down, each when some
-   forty-five of its wires cross the picture, or a fifth closer than the last where the layers are too alike for
-   that. The front of the lowest layer goes last; its back is left on. */
-export const VIEW = { chip: 2.4e7, gate: 430, switch: 300 };
-const ACROSS = 45, CLOSER = 1.2;
+/* The chips around it: the 240 the copies engine follows, laid out on the set as they come off a wafer. The spacing
+   is drawn. Ours is the one at the origin. */
+export const TRAY = { across: 20, deep: 12, pitch: 17e6, ours: 130 };
+export const trayAt = i => [(i % TRAY.across - 10) * TRAY.pitch, (Math.floor(i / TRAY.across) - 6) * TRAY.pitch];
+
+/* The one piece of wiring that is looked at from the side: layers M15 down to M1, each cut out a little wider than
+   the one over it, so every layer shows its edge. Drawn: the cut, not the layers. */
+export const PIECE = { top: 15, half: 2600, step: 130 };
+export const halfOf = i => PIECE.half + (PIECE.top - i) * PIECE.step;
+
+/* The way down, as the width of the view. Each thing over the switches is lifted off while the view narrows from
+   `from` to `to`, the uppermost first: the top coat and its bumps, the two thick layers of wiring, then the layers of
+   the piece one after another, then the front of the lowest layer; its back is left on. Between them there is time
+   to look: the blocks under the coat, and the piece standing on its own. */
+export const VIEW = { tray: 2.3e8, chip: 2.4e7, blocks: 6.4e6, wiring: 8.6e3, gate: 430, switch: 300 };
 export const LIFTS = (() => {
-  const out = [{ what: 'coat', from: 8e5, to: ACROSS * LAYERS.at(-1).pitch }];
-  let at = out[0].to;
-  for (let i = LAYERS.length - 1; i >= 0; i--) {
-    const next = i > 0 ? Math.min(ACROSS * LAYERS[i - 1].pitch, at / CLOSER) : at / CLOSER;
-    out.push({ what: LAYERS[i].name, layer: i, from: at, to: next });
-    at = next;
-  }
+  const out = [{ what: 'coat', from: 1.9e7, to: 9e6 }, { what: 'M17', layer: 17, from: 1.15e5, to: 3.4e4 }, { what: 'M16', layer: 16, from: 3.2e4, to: 1.15e4 }];
+  const from = 7000, to = 1250, n = PIECE.top;
+  for (let k = 0; k < n; k++) out.push({ what: `M${n - k}`, layer: n - k, from: from * (to / from) ** (k / n), to: from * (to / from) ** ((k + 1) / n) });
+  out.push({ what: 'M0', layer: 0, from: to, to: 700 });
   return out;
 })();
 
-/* The zoom dial runs 0, the whole chip, to 1, the switch. It is paced by what there is to see, not by size: every
-   lift gets the same share of the dial down to the gate, so a layer is on screen as long as any other whether the view narrows
-   fourfold under it or by a fifth. Between the marks the width eases, with no change of pace to feel. */
-export const PACE = { lifts: 0.15, down: 0.8, gate: 0.86 };   // where on the dial the lifting starts, where it is done, and where the gate is; from the gate to the switch (1) the app blends the two places' own frames
+/* The zoom dial runs 0, all the chips, to 1, the switch. It is paced by what there is to see, not by size: the marks
+   say where on the dial each width of view is met. From the gate to the switch the app blends the two places' frames. */
+export const STOPS = { tray: 0, chip: 0.12, blocks: 0.25, wiring: 0.58, gate: 0.86 };
+export const PACE = { gate: STOPS.gate };
 const MARKS = (() => {
-  const z = [0], w = [VIEW.chip], share = (PACE.down - PACE.lifts) / LIFTS.length;
-  LIFTS.forEach((l, i) => { z.push(PACE.lifts + i * share); w.push(l.from); });
-  z.push(PACE.down, PACE.gate);
-  w.push(LIFTS.at(-1).to, VIEW.gate);
-  return { z, y: w.map(Math.log) };
+  const at = [[0, VIEW.tray], [STOPS.chip, VIEW.chip], [0.19, 9e6], [STOPS.blocks, VIEW.blocks], [0.36, 1.5e5], [0.43, 3.6e4], [0.51, 1.15e4], [STOPS.wiring, VIEW.wiring], [0.63, 7000], [0.77, 1250], [0.82, 640], [STOPS.gate, VIEW.gate]];
+  return { z: at.map(a => a[0]), y: at.map(a => Math.log(a[1])) };
 })();
 /* a curve through the marks that never turns back (Fritsch and Carlson's slopes) */
 const SLOPES = (() => {

@@ -32,7 +32,7 @@ const shot = name => page.screenshot({ path: join(out, `${name}${phone ? '-phone
 
 /* the way down from the whole chip, at stops along the zoom */
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
-for (const z of [0, 0.08, 0.14, 0.17, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.76, 0.8, 0.83, 0.9, 0.95]) {
+for (const z of [0, 0.06, 0.12, 0.17, 0.25, 0.32, 0.37, 0.41, 0.46, 0.5, 0.54, 0.58, 0.64, 0.7, 0.76, 0.8, 0.83, 0.9]) {
   const name = `zoom-${String(Math.round(z * 100)).padStart(3, '0')}`;
   if (only && !only.includes(name) && !only.includes('zoom')) continue;
   await page.evaluate(v => { window.__lab.at(v, 0); window.__lab.dials.jump('supply', 1.8); }, z);
@@ -40,6 +40,15 @@ for (const z of [0, 0.08, 0.14, 0.17, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.76, 0.8, 0
   await shot(name);
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
+/* the control at its lowest, where it shows in the world: the chips' fates, and the supply's own wire */
+for (const [name, z] of [['low-chips', 0], ['low-blocks', 0.25], ['low-wiring', 0.6]]) {
+  if (only && !only.includes(name) && !only.includes('low')) continue;
+  await page.evaluate(v => { window.__lab.at(v, 0); const s = document.querySelector('input[type=range]'); s.value = 1.05; s.dispatchEvent(new Event('input')); window.__lab.dials.jump('supply', 1.05); }, z);
+  await settle(z === 0 ? 60 : 6);
+  await shot(name);
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
+await page.evaluate(() => { const s = document.querySelector('input[type=range]'); s.value = 1.8; s.dispatchEvent(new Event('input')); window.__lab.dials.jump('supply', 1.8); });
 /* the gate at each level, and between them */
 for (const [name, level, t] of [['gate', 0], ['gate-cutaway', 1], ['gate-larger', 2, 0.6], ['gate-larger-off', 2, 1.6], ['gate-idea', 3, 0.7], ['gate-idea-off', 3, 1.7], ['gate-between-0', 0.5], ['gate-between-2', 2.5, 0.7]]) {
   if (only && !only.includes(name) && !only.includes('gate')) continue;
