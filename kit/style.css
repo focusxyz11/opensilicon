@@ -30,12 +30,12 @@ body.reading .top { visibility: hidden; transition: visibility 0s 0.4s; }
 .level-line { margin: 14px 0 0; font-size: 14px; color: var(--quiet); }
 .level-line b { font-weight: 600; color: var(--ink); margin-right: 8px; }
 .now { margin-top: 14px; max-width: 36ch; transition: opacity 0.17s; }
-.level-line:not([hidden]) + .now { margin-top: 8px; }
+.level-line + .now { margin-top: 8px; }
 .now h2 { margin: 0 0 3px; font: 600 17px/1.3 Inter, system-ui, sans-serif; }
 .lead { margin: 0; font-size: 15px; line-height: 1.45; }
 .read-on, .look { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent); cursor: pointer; border-radius: 4px; }
 .read-on:hover, .look:hover { text-decoration: underline; text-underline-offset: 3px; }
-.clock { margin: 8px 0 0; font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.clock { width: fit-content; margin: 8px 0 0; font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
 .clock i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--accent); transition: background 0.1s; }
 .clock i.on { background: var(--accent); }
 
@@ -71,6 +71,17 @@ body.reading .look { visibility: visible; }
 body:not(.reading) #frame .page * { pointer-events: none; }
 .read-on:focus-visible, .look:focus-visible, .asks button:focus-visible, .n:focus-visible, .ref:focus-visible, .best:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+/* find: a line to type in, at the top right; a result is a place, and choosing it goes there */
+.find { position: absolute; right: 40px; top: 30px; width: 320px; text-align: right; }
+.find > button { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--ink); cursor: pointer; border-radius: 4px; }
+.find input { width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--paper) 95%, transparent); font: 400 16px Inter, system-ui, sans-serif; color: var(--ink); }
+.find input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.found { margin: 8px 0 0; padding: 0; border-radius: 8px; overflow: hidden; background: color-mix(in srgb, var(--paper) 95%, transparent); text-align: left; }
+.found button, .found p { appearance: none; display: block; width: 100%; margin: 0; padding: 9px 12px; border: 0; background: none; font: 400 13px/1.4 Inter, system-ui, sans-serif; color: var(--ink); text-align: left; cursor: pointer; }
+.found button b { display: block; font-size: 14px; font-weight: 600; }
+.found button.at { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+#frame .find * { pointer-events: auto; }
+
 /* what the pointer is on */
 #world.can { cursor: pointer; }
 .tip { position: absolute; left: 0; top: 0; max-width: 270px; padding: 8px 11px 9px; border-radius: 7px; background: color-mix(in srgb, var(--paper) 95%, transparent); font-size: 13px; line-height: 1.4; opacity: 0; transition: opacity 0.12s; }
@@ -84,6 +95,7 @@ body:not(.reading) #frame .page * { pointer-events: none; }
 body.reading .foot-left { visibility: hidden; }
 .dial { transition: width 0.4s, translate 0.4s; }
 body.reading .dial { width: 74%; translate: 11% 0; }
+#frame .stop:disabled { color: color-mix(in srgb, var(--ink) 34%, transparent); font-weight: 400; cursor: default; }
 .marks { margin: 0 0 6px; font-size: 11.5px; color: var(--quiet); }
 
 .dial { justify-self: center; width: 100%; }
@@ -138,7 +150,8 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 /* a narrow screen keeps the same frame, simpler: the picture, the question, the dial, the control */
 @media (max-width: 900px) {
   .top { left: 20px; top: 18px; width: calc(100% - 40px); }
-  .question { font-size: 27px; }
+  .find { right: 20px; top: 14px; width: 220px; }
+  .question { font-size: 27px; padding-right: 48px; }
   .question.long { font-size: 20px; }
   .lead { font-size: 13.5px; }
   .foot { left: 20px; right: 20px; bottom: 16px; grid-template-columns: 1fr; gap: 14px; }

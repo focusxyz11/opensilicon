@@ -1,10 +1,28 @@
 # Open Silicon: notes for Claude
 
-Read the core document and the board linked from README.md first. They are the direction; nothing else is.
+The direction is the core document and the board linked from README.md, and nothing else. What is built is in MAP.md, which the lab writes itself.
 
 - **Invent comes first:** next-generation computer architecture is the point.
-- **The system** is the architecture (on the board) and the levels of visualization (in the levels doc). One topic lives in one place.
-- **Keep documents brief:** what matters now, not a log of decisions. Old rounds stay in back tabs, for reference only.
 - **The switch slice first, then the gate,** in long chat runs: no issue-by-issue work until both pass and the owner has judged them.
-- **The owner decides concepts;** settle details yourself and say so.
-- **The old repo is frozen:** port from it, never build there. Merging is the owner's.
+- **Keep documents brief:** what matters now, not a log of decisions.
+- **The owner decides concepts;** settle details yourself and say so. Merging is the owner's.
+
+## One home for each thing
+
+| What | Where |
+| --- | --- |
+| Every place, level and route | `lab/atlas.js` |
+| Every visible word | `words/<language>/<place>.js` |
+| Every number | `engines/`, and sourced facts in `engines/data/facts.js` |
+| How a place is drawn | `places/<place>/` |
+| How a level looks, and all shared parts | `kit/` |
+
+Everything has an address, `place/level`, such as `gate/idea`. Start from it: read this page, the atlas, that place's words and its folder. Nothing more is needed.
+
+- **Zoom never changes the kind of picture;** only the level dial does.
+- **The level is always named, and a guess is always marked** (`guess` in the words, shown with ≈).
+- **Never describe the lab in a new document.** Change the thing itself, then `npm run map`.
+- **A new rule is a new test,** in `tests/system.test.js`. If it cannot be tested, it is the owner's to judge.
+- **Replace, never add beside.** Git keeps what was.
+
+Check with `npm test`, then look: `npm run shots`. The old lab (focusxyz11/open-silicon-lab) is frozen: port from it, never build there.

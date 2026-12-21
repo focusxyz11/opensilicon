@@ -6,7 +6,8 @@
   "scripts": {
     "test": "node --test",
     "start": "node tests/serve.mjs",
-    "shots": "node tests/shots.mjs shots"
+    "shots": "node tests/shots.mjs shots",
+    "map": "node lab/map.mjs"
   },
   "engines": {
     "node": ">=20"

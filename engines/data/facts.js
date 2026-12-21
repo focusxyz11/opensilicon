@@ -7,7 +7,6 @@ export const FACTS = [
   {
     id: 'ibm-2nm-nanosheet',
     topic: 'transistor',
-    label: "IBM's 2 nm nanosheet transistor, in cross-section",
     value: '44 nm gate pitch, 12 nm gate length, three sheets 5 nm thick and 40 nm wide, the stack 75 nm high',
     detail: "IBM's 2 nm gate-all-around nanosheet transistor in cross-section, as Semiconductor Digest reported it on 3 June 2021: a three-sheet stack on a bulk wafer. The gap between sheets and the inner spacer are the article author's own readings of the section, not IBM's figures. Nanosheets on the same chip can be 15 to 70 nm wide.",
     kind: 'reported',
@@ -29,7 +28,6 @@ export const FACTS = [
   {
     id: 'intel-4-wiring',
     topic: 'wiring',
-    label: "Intel 4's wiring: eighteen layers of metal, the lowest at a 30 nm pitch",
     value: '18 metal layers; M0 at the fin pitch (30 nm), M1 and M3 at the gate pitch (50 nm), M2 and M4 at 1.5 times the fin pitch (45 nm)',
     detail: "Intel 4's interconnect design rules as Semiconductor Digest reported them from Intel's 2022 VLSI paper: an 18-layer metal stack; the M0 pitch matches the fin pitch, M1 and M3 match the contacted gate pitch, and M2 and M4, which run parallel to the fins, are at 1.5 times the fin pitch. The fin pitch is 30 nm and the gate pitch 50 nm. The pitches of the thirteen layers above M4 are in a table printed as an image and are not recorded here. IBM published no wiring sizes for its 2 nm test chip, so the lab draws this chip's.",
     kind: 'reported',
@@ -49,7 +47,6 @@ export const FACTS = [
   {
     id: 'energy-moving-data',
     topic: 'energy',
-    label: 'What it costs to add two numbers, and to fetch one',
     value: 'A 16-bit add costs 0.18 pJ; reading 16 bits from memory on the chip 8 to 11 pJ, from memory outside it 640 pJ',
     detail: 'Table I of Pedram, Richardson, Galal, Kvatinsky and Horowitz, Dark Memory and Accelerator-Rich System Optimization in the Dark Silicon Era. For a 45 nm chip; newer chips have other figures, and no table as plain as this one is published for them. The lab uses the lowest figure for memory on the chip, so it never makes the gap look larger than it is.',
     kind: 'reported',

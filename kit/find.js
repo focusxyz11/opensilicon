@@ -1,0 +1,54 @@
+/* Find: type a word, and go where it is. It searches the same words the page and the picture show, in the language
+   being spoken, so nothing has to be kept for it; a result is an address, and choosing one goes there. */
+
+import { ADDRESSES } from '../lab/atlas.js';
+import { word, wordsAt, labelsOf } from '../words/index.js';
+
+const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\[\[([^\]|]+)[^\]]*\]\]/g, '$1');
+
+/* every address with what it says, weighed: its name counts most, then names on the picture, then sentences */
+export function index() {
+  return ADDRESSES.map(a => {
+    const w = wordsAt(a.address), level = word(`lab.levels.${a.level}.name`), shared = Object.values(labelsOf(a.place)).filter(l => w.body.concat(w.lead).some(t => t.includes(l)));
+    return { address: a.address, name: w.name, level, fields: [[6, `${w.name} ${word(`${a.place}.rail`)}`], [4, shared.join(' ')], [3, `${word(`lab.questions.${a.q}`)} ${w.asks.join(' ')} ${level}`], [1, [w.lead, ...w.body, w.turn ?? ''].join(' ')]].map(([n, t]) => [n, plain(t)]) };
+  });
+}
+/* the addresses that hold every word typed, best first */
+export function search(list, typed, most = 6) {
+  const asked = plain(typed).split(/\s+/).filter(Boolean);
+  if (!asked.length) return [];
+  return list.map((e, i) => ({ ...e, i, score: asked.reduce((s, w) => { const best = Math.max(0, ...e.fields.map(([n, t]) => (t.split(/[^\p{L}\p{N}]+/u).some(x => x === w) ? n + 1 : t.includes(w) ? n : 0))); return best && s !== null ? s + best : null; }, 0) }))
+    .filter(e => e.score !== null).sort((a, b) => b.score - a.score || a.i - b.i).slice(0, most);
+}
+
+export function createFind(host, { onGo }) {
+  const box = document.createElement('div'), open = document.createElement('button'), input = document.createElement('input'), list = document.createElement('div');
+  box.className = 'find';
+  open.type = 'button';
+  open.textContent = word('lab.find.open');
+  input.type = 'search';
+  input.placeholder = word('lab.find.placeholder');
+  input.setAttribute('aria-label', input.placeholder);
+  list.className = 'found';
+  input.hidden = list.hidden = true;
+  box.append(open, input, list);
+  host.append(box);
+  let entries = null, found = [], at = 0;
+  const show = on => { input.hidden = !on; open.hidden = on; list.hidden = true; if (on) { entries ??= index(); input.value = ''; input.focus(); } };
+  const draw = () => {
+    list.hidden = !input.value.trim();
+    list.replaceChildren(...found.map((f, i) => { const b = document.createElement('button'), n = document.createElement('b'); b.type = 'button'; n.textContent = f.name; b.append(n, `${word(`${f.address.split('/')[0]}.rail`)} · ${f.level}`); b.classList.toggle('at', i === at); b.addEventListener('pointerdown', e => { e.preventDefault(); choose(f); }); return b; }));
+    if (!found.length) { const p = document.createElement('p'); p.textContent = word('lab.find.none'); list.append(p); }
+  };
+  const choose = f => { if (!f) return; show(false); onGo(f.address); };
+  open.addEventListener('click', () => show(true));
+  input.addEventListener('input', () => { found = search(entries, input.value); at = 0; draw(); });
+  input.addEventListener('blur', () => show(false));
+  box.addEventListener('keydown', e => {
+    e.stopPropagation();
+    if (e.key === 'Escape') { show(false); open.focus(); }
+    else if (e.key === 'Enter' && !input.hidden && found.length) { e.preventDefault(); choose(found[at]); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + found.length) % Math.max(1, found.length); draw(); }
+  });
+  addEventListener('keydown', e => { if (e.key === '/' && input.hidden && !e.target.closest?.('input')) { e.preventDefault(); show(true); } });
+}

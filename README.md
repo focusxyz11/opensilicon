@@ -16,11 +16,14 @@ An open lab where you take today's computer apart and invent the next one, in on
 
 ![The gate at four levels of visualization](.github/assets/gate-levels.webp)
 
-**Built so far:** the way down from 240 chips to one, its blocks, its wiring cut open, the smallest gate (a NOT) and one of its switches, the last two at all four levels.
+**What is built:** [the map](MAP.md), which the lab writes itself.
 
 - **Touch it.** Point at anything and it says what it is; click a chip to go into it, a layer to travel to it, a gate to flip it. Lower the voltage and chips go dark.
-- **Read it.** "Read on" turns the same dive into a page. Scrolling the page is travelling: where the text stands, the world stands. The words are written once, in `words/claims.js`, and no number is typed into them: each comes from an engine or a sourced fact.
+- **Read it.** "Read on" turns the same dive into a page. Scrolling the page is travelling: where the text stands, the world stands.
 - **Ask it.** Each place carries one open question, never answered, and smaller ones that lead on to where they can be felt.
+- **Find it.** Press `/` and type; a result is a place, and choosing it takes you there.
+
+**Translate it:** copy `words/en/` to `words/<language>/`, translate the strings, add the language in `words/index.js`. A place at a time is fine: the rest stays in English.
 
 Nothing else is built until this passes.
 

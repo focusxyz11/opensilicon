@@ -1,0 +1,33 @@
+/* The words of one place, in English. Strings only: numbers in braces are filled in by words/index.js, [[word|label]]
+   ties a word to a name on the picture. Where it stands and where it leads: lab/atlas.js. */
+export default {
+  rail: 'Wiring',
+  levels: {
+    real: {
+      name: 'One piece of the wiring',
+      lead: 'Fifteen layers in the width of a red blood cell, cut open. Point at a layer; click to go to it.',
+      body: [
+        'Each layer runs across the one below it, like streets and avenues, so any two places can be joined with a few turns.',
+        'Parts that talk want to sit close, because every step of wire costs time and energy. Parts that work get hot, and want to sit apart. All of it has to fit in the same small block.',
+        'A bigger machine makes both worse at once: there is more to reach, and more heat in the middle.'
+      ],
+      turn: 'Follow the [[supply]] to the bottom and count its turns.',
+      asks: [
+        'What if chips were stacked, so wires went up and not out?',
+        'How thin can a wire get?'
+      ],
+      keeps: 'Every layer at true size, cut out and drawn apart.',
+      guess: 'Every layer above the five lowest. The blue light is ours too.'
+    }
+  },
+  labels: {
+    thick: 'thick wires bring power',
+    thin: 'thin wires join neighbours',
+    supply: 'the supply'
+  },
+  parts: {
+    supply: { name: 'the supply', line: '{supply}, on its way to the gate.' },
+    published: { name: 'Layer {n} of {of}', line: 'Wires {pitch} nm apart, as published for Intel 4. Click to go there.' },
+    guessed: { name: 'Layer {n} of {of}', line: 'Wires {pitch} nm apart. ≈ Our guess. Click to go there.' }
+  }
+};
