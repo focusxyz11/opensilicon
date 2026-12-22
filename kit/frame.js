@@ -1,15 +1,17 @@
-/* The frame round the picture: how it is drawn, at the foot, from the stack to the idea; and the one control, which on
+/* The frame round the picture: which machine, at the foot's left, each with how fast it writes, so that they race; how it
+   is drawn, in the middle, from the stack to the idea; and the one control, which on
    the stack is how much the machine is given to do and inside it the voltage, with the engine's number and verdict. Names on the picture, what is pointed at, and scale bars are placed here too,
    as HTML over the world, so words are never drawn into the scene. The question and the claims are in kit/words.js. */
 
 import { LEVELS } from './levels.js';
 import { HEATS } from './styles.js';
 import { word } from '../words/index.js';
-import { PULL } from '../lab/numbers.js';
+import { MACHINES } from '../lab/atlas.js';
+import { PULL, aSecond } from '../lab/numbers.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-export function createFrame(host, { onLevel, onSupply, onAnswers, onBest, onAsk, supply }) {
+export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onBest, onAsk, supply }) {
   host.innerHTML = '';
   /* the dial: how a layer looks on the stack, then the four levels, and a knob that sits wherever it is, between stops too */
   const dial = el('nav', 'dial');
@@ -66,10 +68,21 @@ export function createFrame(host, { onLevel, onSupply, onAnswers, onBest, onAsk,
   giveSlider.addEventListener('input', () => onAnswers(Math.round(2 ** (Number(giveSlider.value) * most))));
   give.append(giveHead, giveSlider, giveSays);
 
+  /* the machines: the name of each, how many words a second it writes, and a line as long as that is beside the fastest */
+  const race = el('section', 'race'), runs = MACHINES.map((m, i) => {
+    const b = el('button', 'run'), n = el('output', 'volts'), line = el('i');
+    b.type = 'button';
+    b.append(el('b', '', word(m.id === 'today' ? 'whole.machine' : `${m.id}.rail`)), n, line);
+    b.addEventListener('click', () => onMachine(i));
+    return { b, n, line };
+  });
+  race.setAttribute('aria-label', word('lab.frame.machines'));
+  race.append(el('p', 'number', word('lab.frame.race')), ...runs.map(r => r.b));
+
   const foot = el('footer', 'foot');
   const controls = el('div', 'controls');
   controls.append(control, give);
-  foot.append(dial, controls);
+  foot.append(race, dial, controls);
   const names = el('div', 'names');
   /* what the pointer is on: its name and one line, beside it */
   const tip = el('div', 'tip'), tipName = el('b'), tipLine = el('span');
@@ -83,9 +96,9 @@ export function createFrame(host, { onLevel, onSupply, onAnswers, onBest, onAsk,
   host.append(names, big, tip, scale, foot);
   /* where the controls and the status line stand: no name may lie on them. Measured again only when one changes size. */
   let taken = [], lines = [];
-  const measure = () => { taken = [levels, controls, big, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
+  const measure = () => { taken = [levels, race, controls, big, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
   const seen = new ResizeObserver(measure);
-  [host, levels, controls, big].forEach(e => seen.observe(e));
+  [host, levels, race, controls, big].forEach(e => seen.observe(e));
   const onControls = l => {
     const w = l.text.length * 6.4 + 12, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2, y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -42);
     return taken.some(r => r.e.style.opacity !== '0' && x < r.x1 && x + w > r.x0 && y < r.y1 && y + 20 > r.y0);
@@ -106,10 +119,22 @@ export function createFrame(host, { onLevel, onSupply, onAnswers, onBest, onAsk,
       control.style.display = up > 0.5 ? 'none' : '';
       give.style.display = up > 0.5 ? '' : 'none';
     },
-    /* how much of the machine works while it writes this many answers at once */
-    setGive(answers, busy) {
+    /* all: words a second of each machine; which: the one in view; show: 0 to 1 */
+    setMachines(all, which, show) {
+      const most = Math.max(...all);
+      runs.forEach((r, i) => {
+        const t = aSecond(all[i]);
+        if (r.n.textContent !== t) r.n.textContent = t;
+        r.line.style.scale = `${Math.max(0.012, all[i] / most).toFixed(4)} 1`;
+        r.b.setAttribute('aria-pressed', i === which ? 'true' : 'false');
+      });
+      race.style.opacity = show.toFixed(3);
+      race.style.visibility = show > 0.02 ? 'visible' : 'hidden';
+    },
+    /* how much of the machine works while it writes this many answers at once, in words */
+    setGive(answers, said) {
       giveN.textContent = answers.toLocaleString('en-US');
-      giveSays.textContent = word('lab.frame.working', { busy });
+      if (giveSays.textContent !== said) giveSays.textContent = said;
       const v = Math.log2(answers) / most;
       if (Math.abs(Number(giveSlider.value) - v) > 0.006) giveSlider.value = v;
     },
@@ -152,10 +177,11 @@ export function createFrame(host, { onLevel, onSupply, onAnswers, onBest, onAsk,
     setLabels(list, within = null) {
       const [x0, y0, x1, y1] = within ?? [0, 0, host.clientWidth, 1e4], one = lit && list.some(l => l.id === lit);   // the others are dim only while the lit one is in view
       while (labelEls.length < list.length) { const e = el('span', 'label'); names.append(e); labelEls.push(e); }
-      for (let i = list.length; i < labelEls.length; i++) { labelEls[i].style.opacity = '0'; delete labelEls[i].dataset.lit; }
+      for (let i = list.length; i < labelEls.length; i++) { labelEls[i].style.opacity = '0'; labelEls[i].style.pointerEvents = 'none'; delete labelEls[i].dataset.lit; }
       list.forEach((l, i) => {
         const e = labelEls[i], edge = host.clientWidth <= 900 ? 46 : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || !onControls(l));   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
+        e.style.pointerEvents = show ? '' : 'none';   // a name that is gone is not in the way of the one that is there
         if (one && show) e.dataset.lit = l.id === lit ? 'on' : 'off'; else delete e.dataset.lit;
         if (!show) return;
         if (e.textContent !== l.text) e.textContent = l.text;

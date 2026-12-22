@@ -39,6 +39,12 @@ export const pulled = (k, v, by) => {
 
 /* a share, never shown as none when there is some */
 const share = x => (x > 0 && x < 1 ? say('small') : `${Math.round(x)}%`);
+/* memory that adds, in numbers: how many times today's words for one answer, how many banks and how much wider the way
+   inside, how many numbers fall at once into one bank's adders, and what its switches are like */
+const addsNumbers = () => {
+  const f = k => figure('memory-with-adders', k).value, r = k => String(figure('memory-recipe', k).value), p = k => String(figure('memory-that-adds', k).value);
+  return { timesAdds: String(Math.round(waitAt(1, 1).words / waitAt(1).words)), banks: String(f('banks')), inside: String(f('inside') / f('outside')), abreast: String(Math.round(f('inside') / f('banks') / f('clock') / 2)), slower: r('slower'), roomier: r('room'), wires: r('wires'), pimYear: p('year'), pimFaster: p('faster'), pimSaved: `${p('saved')}%` };
+};
 const HOT = 125;   // °C: the hottest run of the measured switch
 const fixed = () => {
   const s = runEngine(sky130, { temperature: 27 }).values, hot = runEngine(sky130, { temperature: HOT }).values, f = runEngine(fetch).values, x = s.on * 1e6 / s.off, e = Math.floor(Math.log10(x));
@@ -49,17 +55,20 @@ const fixed = () => {
     floorHot: `${runEngine(swing, { temperature: HOT + 273.15 }).values.swing.toFixed(1)} mV`, hotAt: `${HOT} °C`, hotter: say('times', Math.round(hot.off / s.off)),
     start: volts(V_START), gates: String(sig2(runEngine(wire).values.gates)),
     transistors: say('billions', figure('nvidia-h100', 'transistors').value), die: `${figure('nvidia-h100', 'die').value} mm²`, boxPower: `${figure('nvidia-dgx-h100', 'power').value} kW`, sumsGrew: String(figure('sums-and-road', 'sums').value), roadGrew: String(figure('sums-and-road', 'road').value), cells: String(Math.round(SIZE.sheetThick / figure('silicon-crystal', 'cell').value)),
+    ...addsNumbers(),
     sram: String(sig2(f.onChip)), dram: sig2(f.outside).toLocaleString('en-US'),
     skin: (BENT.oxide / SIZE.oxide).toFixed(1), sheets: (BENT.sheetThick / SIZE.sheetThick).toFixed(1)
   };
 };
 let kept = null;
 
-/* how much of the machine waits (engines/wait.js): { busy: %, limit: 'road' or 'sums', … } */
-export const waitAt = answers => { const r = runEngine(wait, { answers }); return { ...r.values, limit: r.limit }; };
+/* how much of a machine waits and how fast it writes (engines/wait.js): { busy: %, all: words a second, limit: what
+   holds it up, … }. machine: which one, counted as in lab/atlas.js */
+export const waitAt = (answers, machine = 0) => { const r = runEngine(wait, { answers, machine }); return { ...r.values, limit: r.limit }; };
+export const aSecond = v => sig2(v * (1 + 1e-9)).toLocaleString('en-US');   // a hair up, so that the same speed is never rounded two ways
 const waitWords = answers => {
-  const w = waitAt(answers), few = Math.max(1, sig2(w.busy));
-  return { busy: say('ofHundred', w.busy < 1 ? say('lessThanOne') : Math.min(100, Math.round(w.busy < 10 ? few : w.busy))), could: String(sig2(w.could)), words: String(sig2(w.words)) };
+  const w = waitAt(answers), n = waitAt(answers, 1), hundred = b => b > 99.5 ? say('all') : say('ofHundred', b < 1 ? say('lessThanOne') : Math.min(100, Math.round(b < 10 ? Math.max(1, sig2(b)) : b)));
+  return { busy: hundred(w.busy), could: String(sig2(w.could)), words: String(sig2(w.words)), busyAdds: hundred(n.busy), allToday: aSecond(w.all), allAdds: aSecond(n.all) };
 };
 
 /* where the energy of the plain job goes, in percent: { adds, near, away } */

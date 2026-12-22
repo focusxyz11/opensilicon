@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 22 addresses built**, 7,632 words, one language, 18 sourced facts, 11 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 22 addresses built**, 2 machines, 9,276 words, one language, 20 sourced facts, 11 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -22,6 +22,15 @@ Written by `npm run map` from the atlas and the words. Never edit it by hand.
 A layer is in bold; the others are the whole, and the wires between Block and Gate.
 
 Heat can be followed through every place marked in the last column: 8 findings more.
+
+## The machines
+
+| Machine | Its problem | Layers it changes |
+| --- | --- | --- |
+| Today's machine | Package: Numbers cannot get to the chip fast enough, so most of it waits.<br>Chip: Every calculator is busy now, and more answers have to wait for them. | ○ |
+| Memory that adds | Package: The numbers cannot leave the memory fast enough.<br>Switch: Every adder is at work, and a memory factory makes slow switches. | Package, Chip, Block, Switch |
+
+Each goes through every layer: 9 findings more, at `place/stack~machine`.
 
 ## What we guess
 
@@ -57,6 +66,15 @@ Heat can be followed through every place marked in the last column: 8 findings m
 | `gate/real+heat` | The gate's own wiring: IBM's cells are not published. |
 | `switch/real+heat` | Which of these switches are busy just now. |
 | `switch/idea+heat` | The shape of the hill. The step for each ten times is an exact law, ln 10 × kT/q. |
+| `whole/stack~adds` | The size of it: one maker's sample, copied until it holds as much as today's. A real machine keeps the big chip too, and hands it the sums when many answers are wanted. |
+| `mind/stack~adds` | That all of its sums can move into the memory. Looking back uses numbers that are new for every word, and those are harder to keep there. |
+| `machine/stack~adds` | That it fits in the same box. The samples that exist sit on cards of their own. |
+| `package/stack~adds` | How much the big chip still does. We draw it nearly at rest. |
+| `chip/stack~adds` | The floor plan, and how much room the adders take. |
+| `blocks/stack~adds` | How it is laid out, and the time: slowed down very far. |
+| `gate/stack~adds` | How much slower we draw it. |
+| `switch/stack~adds` | How thick and how long. Every factory keeps its recipe to itself. |
+| `atom/stack~adds` | That there are only two recipes. There are many, and some are being mixed. |
 
 ## Where each big question waits
 

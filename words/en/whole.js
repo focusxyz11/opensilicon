@@ -2,6 +2,7 @@
    ties a word to a name on the picture. Where it stands and where it leads: lab/atlas.js. */
 export default {
   rail: 'The stack',
+  machine: "Today's machine",
   line: 'all eight layers, pulled apart',
   levels: {
     stack: {

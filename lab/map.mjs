@@ -3,7 +3,7 @@
 
 import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
-import { PLACES, LAYERS, STACK, ADDRESSES, FOLLOWED, FINDINGS, QUESTIONS, placesOf } from './atlas.js';
+import { PLACES, LAYERS, MACHINES, MADE, STACK, ADDRESSES, FOLLOWED, FINDINGS, QUESTIONS, placesOf } from './atlas.js';
 import { LEVEL_IDS } from '../kit/levels.js';
 import { ENGLISH, LANGUAGES, word, wordsAt } from '../words/index.js';
 import { FACTS } from '../engines/data/facts.js';
@@ -17,7 +17,7 @@ export function map() {
 
 Written by \`npm run map\` from the atlas and the words. Never edit it by hand.
 
-**One stack of ${LAYERS.length} layers, ${PLACES.length} places in all, ${ADDRESSES.length} addresses built**, ${count(ENGLISH).toLocaleString('en-US')} words, ${LANGUAGES.length === 1 ? 'one language' : `${LANGUAGES.length} languages`}, ${FACTS.length} sourced facts, ${QUESTIONS.length} big questions, each with a picture of its own.
+**One stack of ${LAYERS.length} layers, ${PLACES.length} places in all, ${ADDRESSES.length} addresses built**, ${MACHINES.length} machines, ${count(ENGLISH).toLocaleString('en-US')} words, ${LANGUAGES.length === 1 ? 'one language' : `${LANGUAGES.length} languages`}, ${FACTS.length} sourced facts, ${QUESTIONS.length} big questions, each with a picture of its own.
 
 | Place | What it is | ${ways.map(level).join(' | ')} | Heat |
 | --- | --- | ${ways.map(() => ':-:').join(' | ')} | :-: |
@@ -26,6 +26,14 @@ ${PLACES.map(p => `| ${p.layer === undefined ? word(`${p.id}.rail`) : `**${word(
 A layer is in bold; the others are the whole, and the wires between Block and Gate.
 
 Heat can be followed through every place marked in the last column: ${FOLLOWED.length} findings more.
+
+## The machines
+
+| Machine | Its problem | Layers it changes |
+| --- | --- | --- |
+${MACHINES.map((m, i) => `| ${word(i ? `${m.id}.rail` : 'whole.machine')} | ${Object.entries(m.troubles).map(([k, p]) => `${word(`${p}.rail`)}: ${word(`${i ? m.id : 'lab.frame'}.${k}`)}`).join('<br>')} | ${m.changes.map(c => word(`${c}.rail`)).join(', ') || '○'} |`).join('\n')}
+
+Each goes through every layer: ${MADE.length} findings more, at \`place/stack~machine\`.
 
 ## What we guess
 

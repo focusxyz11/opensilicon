@@ -4,12 +4,14 @@
    after Machine Skill's lab kit. Ported from the second start's kit/dials.js. Pure: tested in node. */
 
 import { LEVELS } from './levels.js';
+import { MACHINES } from '../lab/atlas.js';
 
 export const DIALS = {
   apart: { min: 0, max: 1, value: 1, tau: 0.6 },                    // the pile: 0 shut, 1 pulled apart
   up: { min: 0, max: 1, value: 1, tau: 0.2, speed: 1 },             // 1: on the stack, 0: inside one of its layers
   open: { min: 0, max: 1, value: 0, tau: 0.26, speed: 1.3 },        // on the stack: 0 the whole pile, 1 one plate alone
   deep: { min: 0, max: 7, value: 0, tau: 0.3, speed: 0.95, far: 0.7 },   // which plate; the further to go, the faster (far)
+  made: { min: 0, max: MACHINES.length - 1, value: 0, tau: 0.3, speed: 0.85 },   // which machine, by its number; between two of them their plates change places
   zoom: { min: 0.12, max: 1, value: 0.12, tau: 0.5, speed: 0.09 },  // inside, 0.12: the chip, 1: the switch; never faster than `speed` a second, so the way down is a journey, not a cut
   level: { min: 0, max: LEVELS.length - 1, value: 0, tau: 0.55 },   // 0: Real, to the last level
   turn: { min: -0.7, max: 0.7, value: 0, tau: 0.18 },               // the visitor's turn of the picture, radians

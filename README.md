@@ -8,7 +8,7 @@ An open lab where you take today's computer apart and invent the next one, in on
 - **The system:** [the canvas](https://claude.ai/artifact/NarqeqL5brvDR1kUoshnNk), one picture.
 - **The earlier lab:** [cc.opensilicon.cc](https://cc.opensilicon.cc), a source to port from.
 
-![Today's computer pulled apart into eight layers, from the AI to the atom, with the problem marked at the package](.github/assets/stack.webp)
+![Two machines, each pulled apart into the same eight layers: today's, held up at the package, and memory that adds, held up at the switch](.github/assets/machines.webp)
 
 ![The switch at four levels of visualization: Real, Cutaway, Larger than life, Idea](.github/assets/switch-levels.webp)
 
@@ -22,6 +22,7 @@ An open lab where you take today's computer apart and invent the next one, in on
 
 - **One stack.** Mind, Machine, Package, Chip, Block, Gate, Switch, Atom: home, map and guide. Go into a layer and the next one is really inside it; its door leads down.
 - **Find the problem.** The lab says which layer holds today's machine up, and why. Ask it for more answers at once and the problem moves.
+- **Change the machine.** "What if the memory could add?" Four layers slide out and four others come in; what changed is blue, and the problem is somewhere else. Both machines race at the same work, by one law, and neither always wins.
 - **Go in.** At Chip, Block, Gate and Switch the dial goes from the plate to the real thing, and on to the idea. Point at anything and it says what it is; lower the voltage and chips go dark.
 - **Follow the heat.** Take it through every place: the world goes quiet, and heat shows where the engines say it is made.
 - **Meet a question.** One big question stands over each picture, another each time you come, and what you are doing can bring one up. It opens on a picture you move by hand, with a challenge an engine judges, and never an answer.
@@ -31,7 +32,9 @@ An open lab where you take today's computer apart and invent the next one, in on
 
 **Translate it:** copy `words/en/` to `words/<language>/`, translate the strings, add the language in `words/index.js`. A place at a time is fine: the rest stays in English.
 
-Next: one new machine, a memory that adds, carried through all eight layers. Then your own.
+Next: your own machine, made by changing those same layers.
+
+**Add a machine:** a line in `lab/atlas.js`, its words, its plates, its figures in `engines/wait.js`. The tests say what is missing.
 
 Run it with `npm start` (no build step, nothing to install) and check it with `npm test`.
 
