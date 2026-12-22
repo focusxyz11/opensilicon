@@ -1,4 +1,4 @@
-/* A big question, met. It opens out of its mark in the picture and closes back into it, over the same world: the
+/* A big question, met. It opens out of its own words in the picture and closes back into them, over the same world: the
    question in the middle of the page, under it one picture that is moved by hand, a challenge its engine judges, why it
    matters, and the ways on, to the places where it is felt and the questions it runs into. Nothing here moves by
    itself, and nothing here answers it.
@@ -13,7 +13,6 @@ import { runEngine } from '../engines/contract.js';
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 export const P = { ink: '#1f232b', quiet: '#7d8087', faint: '#b1ada3', accent: '#2f66d8', hot: '#cf4a16', warm: '#e3a24f' };
-export const markOf = id => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', QUESTIONS.find(q => q.id === id).mark); s.append(p); return s; };
 
 /* a few strokes, the same for every picture */
 export function pen(c, W, H, B) {
@@ -102,7 +101,7 @@ export function createQuestion(host, { onPlace, onOpen, visit, onKeep, still }) 
     const open = el('div', 'ask-open'); open.append(el('span', '', word('lab.question.open')), el('p', '', say('open')));
     const ways = el('div', 'ask-ways'), felt = el('div'), meets = el('div'), b = (text, f) => { const x = el('button', '', text); x.type = 'button'; x.addEventListener('click', f); return x; };
     felt.append(el('span', '', word('lab.question.met')), ...placesOf(id).map(p => b(word(`${p}.rail`), () => { show(null); onPlace(`${p}/real`); })));
-    meets.append(el('span', '', word('lab.question.meets')), ...QUESTIONS.find(q => q.id === id).meets.map(q => { const x = b('', () => show(q)); x.append(markOf(q), el('i', '', word(`questions.${q}.ask`))); return x; }));
+    meets.append(el('span', '', word('lab.question.meets')), ...QUESTIONS.find(q => q.id === id).meets.map(q => { const x = b('', () => show(q)); x.append(el('i', '', word(`questions.${q}.ask`))); return x; }));
     ways.append(felt, meets);
     inside.replaceChildren(ask, el('p', 'ask-stands', say('stands')), canvas, el('p', 'ask-drag', say('drag')), reads, dare, why, open, ways, el('p', 'ask-guess', word('lab.frame.guess', { what: say('guess') })));
     root.scrollTop = 0;

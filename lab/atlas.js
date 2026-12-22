@@ -6,9 +6,9 @@
    its numbers come from (named in words/en/lab.js), and leads, the addresses its smaller questions lead to, in the order its words ask them.
    A place may also be followed through: `follow` lists what (FOLLOWS) and at which levels it has its own words there;
    at the others it says what it says at Real. What stands with something followed is `place/level+heat`.
-   asks: the big questions that wait in the picture of a place, and where: how far right of the middle and above it, as
-   shares of the page. No question owns a place, and most are met in several (QUESTIONS, below).
-   invent: the level at which a visitor may change the place and make a machine of their own (lab/machine.js). It is
+   asks: the big questions that can be met at a place. One at a time stands over its picture, in words, and another the
+   next time; one that is touched by what the visitor is doing comes first (`when`, below). No question owns a place.
+   invent: the level at which a visitor may change the place and make a machine of their own (lab/made.js). It is
    Idea and never Real, for nobody has built what they make.
    What a place says is in words/en/<id>.js; how it is drawn, in places/. There is no route: a visitor goes anywhere,
    and the page they read is made of where they have been (kit/words.js). */
@@ -19,15 +19,15 @@ import { LEVEL_IDS } from '../kit/levels.js';
 export const FOLLOWS = ['heat'];
 
 export const PLACES = [
-  { id: 'chips', zoom: 0, until: 0.07, rail: true, asks: { perfect: [-0.33, 0.27], trust: [0.05, 0.36], moore: [0.36, 0.2] }, levels: { real: { from: ['sky'], leads: ['chip/real', 'chips/real+heat'] } }, follow: { heat: { real: { from: ['sky'], leads: ['chip/real+heat', 'blocks/real+heat'] } } } },
-  { id: 'chip', zoom: 0.12, until: 0.2, rail: true, asks: { whole: [-0.3, 0.2], efficiency: [0.3, 0.26], geometry: [0.36, -0.08] }, levels: { real: { from: [], leads: ['chips/real', 'blocks/real'] } }, follow: { heat: { real: { from: ['energy'], leads: ['blocks/real+heat', 'switch/real+heat'] } } } },
-  { id: 'blocks', zoom: 0.25, until: 0.34, rail: true, asks: { fluid: [-0.34, 0.16], efficiency: [0.06, 0.37], geometry: [0.35, 0.14] }, invent: 'idea', levels: { real: { from: ['energy'], leads: ['blocks/idea', 'wiring/real'] }, idea: { from: ['energy', 'machines'], leads: ['wiring/real+heat', 'gate/idea', 'switch/larger'] } },
+  { id: 'chips', zoom: 0, until: 0.07, rail: true, asks: ['perfect', 'trust', 'moore'], levels: { real: { from: ['sky'], leads: ['chip/real', 'chips/real+heat'] } }, follow: { heat: { real: { from: ['sky'], leads: ['chip/real+heat', 'blocks/real+heat'] } } } },
+  { id: 'chip', zoom: 0.12, until: 0.2, rail: true, asks: ['whole', 'efficiency', 'geometry'], levels: { real: { from: [], leads: ['chips/real', 'blocks/real'] } }, follow: { heat: { real: { from: ['energy'], leads: ['blocks/real+heat', 'switch/real+heat'] } } } },
+  { id: 'blocks', zoom: 0.25, until: 0.34, rail: true, asks: ['fluid', 'efficiency', 'geometry'], invent: 'idea', levels: { real: { from: ['energy'], leads: ['blocks/idea', 'wiring/real'] }, idea: { from: ['energy', 'machines'], leads: ['wiring/real+heat', 'gate/idea', 'switch/larger'] } },
     follow: { heat: { real: { from: ['energy'], leads: ['wiring/real+heat', 'blocks/idea'] }, idea: { from: ['energy', 'machines'], leads: ['blocks/real+heat', 'switch/idea+heat'] } } } },
-  { id: 'topwires', zoom: 0.41, until: 0.5, asks: { geometry: [-0.3, 0.24], moore: [0.34, 0.18] }, levels: { real: { from: ['intel'], leads: ['lowwires/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['wiring/real+heat'] } } } },
-  { id: 'wiring', zoom: 0.58, until: 0.66, rail: true, asks: { geometry: [-0.33, 0.2], emergence: [0.34, 0.24], trust: [-0.38, -0.1] }, levels: { real: { from: ['intel'], leads: ['blocks/real', 'lowwires/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['chip/real+heat', 'gate/real+heat'] } } } },
-  { id: 'lowwires', zoom: 0.74, until: 0.848, asks: { emergence: [-0.32, 0.24], perfect: [0.34, 0.2] }, levels: { real: { from: ['intel'], leads: ['gate/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['gate/real+heat'] } } } },
+  { id: 'topwires', zoom: 0.41, until: 0.5, asks: ['geometry', 'moore'], levels: { real: { from: ['intel'], leads: ['lowwires/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['wiring/real+heat'] } } } },
+  { id: 'wiring', zoom: 0.58, until: 0.66, rail: true, asks: ['geometry', 'emergence', 'trust'], levels: { real: { from: ['intel'], leads: ['blocks/real', 'lowwires/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['chip/real+heat', 'gate/real+heat'] } } } },
+  { id: 'lowwires', zoom: 0.74, until: 0.848, asks: ['emergence', 'perfect'], levels: { real: { from: ['intel'], leads: ['gate/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['gate/real+heat'] } } } },
   {
-    id: 'gate', zoom: 0.86, until: 0.93, rail: true, asks: { digital: [-0.35, 0.2], physics: [0.36, 0.24], emergence: [0.4, -0.08] }, levels: {
+    id: 'gate', zoom: 0.86, until: 0.93, rail: true, asks: ['digital', 'physics', 'emergence'], levels: {
       real: { from: ['ibm'], leads: ['gate/larger'] },
       cutaway: { from: ['ibm'], leads: ['gate/larger'] },
       larger: { from: ['sky'], leads: ['gate/idea'] },
@@ -36,7 +36,7 @@ export const PLACES = [
     follow: { heat: { real: { from: [], leads: ['gate/idea', 'switch/real+heat'] } } }
   },
   {
-    id: 'switch', zoom: 1, until: 1, rail: true, asks: { physics: [-0.35, 0.22], digital: [0.36, 0.2], nature: [-0.4, -0.1], moore: [0.41, -0.1] }, levels: {
+    id: 'switch', zoom: 1, until: 1, rail: true, asks: ['physics', 'digital', 'nature', 'moore'], levels: {
       real: { from: ['sky', 'ibm'], leads: ['switch/cutaway'] },
       cutaway: { from: ['sky', 'ibm'], leads: ['switch/larger'] },
       larger: { from: ['sky'], leads: ['chips/real', 'switch/idea'] },
@@ -47,22 +47,22 @@ export const PLACES = [
 ];
 
 /* The big questions. Each opens on a picture of its own that is moved by hand (questions/<id>.js), and is never
-   answered. mark: its sign, drawn in a square of 24; meets: the questions it runs into. More are added as they are good
-   enough to show, and no page ever lists them all. */
+   answered. when: what a visitor may be doing that brings it up, following the heat or having broken chips; meets: the
+   questions it runs into. More are added as they are good enough to show, and no page ever lists them all. */
 export const QUESTIONS = [
-  { id: 'perfect', mark: 'M5 8l0 0M9 15l0 0M13 6l0 0M17 12l0 0M7 19l0 0M15 18l0 0M19 6l0 0', meets: ['whole', 'trust', 'moore'] },
-  { id: 'digital', mark: 'M2 16h4V8h6v8h6V8h4', meets: ['physics', 'fluid'] },
-  { id: 'whole', mark: 'M5 6l0 0M12 6l0 0M19 6l0 0M5 15l4 4 10-10', meets: ['perfect', 'trust', 'emergence'] },
-  { id: 'physics', mark: 'M2 12c2-5 4-5 6 0s4 5 6 0 4-5 6 0', meets: ['digital', 'nature', 'moore'] },
-  { id: 'geometry', mark: 'M4 4h16v16H4zM9 9h6v6H9z', meets: ['efficiency', 'fluid', 'perfect'] },
-  { id: 'fluid', mark: 'M4 4h16v16H4zM12 4v16M15 8h2M15 12h2M15 16h2', meets: ['geometry', 'efficiency', 'digital'] },
-  { id: 'efficiency', mark: 'M13 2L5 14h6l-1 8 8-12h-6z', meets: ['geometry', 'moore'] },
-  { id: 'trust', mark: 'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM8 12l3 3 5-6', meets: ['whole', 'nature'] },
-  { id: 'nature', mark: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18', meets: ['physics', 'emergence'] },
-  { id: 'emergence', mark: 'M7.5 8.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M4 14.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0M11 14.5a4.5 4.5 0 1 0 9 0a4.5 4.5 0 1 0-9 0', meets: ['whole', 'nature'] },
-  { id: 'moore', mark: 'M4 20V5M9 20v-9M14 20v-5M19 20v-2', meets: ['efficiency', 'physics'] }
+  { id: 'perfect', when: 'broken', meets: ['whole', 'trust', 'moore'] },
+  { id: 'digital', meets: ['physics', 'fluid'] },
+  { id: 'whole', when: 'broken', meets: ['perfect', 'trust', 'emergence'] },
+  { id: 'physics', meets: ['digital', 'nature', 'moore'] },
+  { id: 'geometry', when: 'heat', meets: ['efficiency', 'fluid', 'perfect'] },
+  { id: 'fluid', meets: ['geometry', 'efficiency', 'digital'] },
+  { id: 'efficiency', when: 'heat', meets: ['geometry', 'moore'] },
+  { id: 'trust', meets: ['whole', 'nature'] },
+  { id: 'nature', meets: ['physics', 'emergence'] },
+  { id: 'emergence', meets: ['whole', 'nature'] },
+  { id: 'moore', meets: ['efficiency', 'physics'] }
 ];
-export const placesOf = q => PLACES.filter(p => q in p.asks).map(p => p.id);
+export const placesOf = q => PLACES.filter(p => p.asks.includes(q)).map(p => p.id);
 
 /* every address, from the outside in: { address, place, level, follow, at: [zoom, level's number], from, leads } */
 const said = (p, l, follow, own) => ({ address: `${p.id}/${l}${follow ? `+${follow}` : ''}`, place: p.id, level: l, follow, at: [p.zoom, LEVEL_IDS.indexOf(l)], ...own });
@@ -79,4 +79,10 @@ export const placeAt = zoom => PLACES.find(p => zoom < p.until) ?? PLACES.at(-1)
 export function standing(zoom, level = 0, follow = null) {
   const p = placeAt(zoom), l = LEVEL_IDS[Math.round(level)] in p.levels ? LEVEL_IDS[Math.round(level)] : 'real';
   return follow && p.follow?.[follow] ? find(`${p.id}/${p.follow[follow][l] ? l : 'real'}+${follow}`) : find(`${p.id}/${l}`);
+}
+
+/* the question to meet at a place now: one that what is happening brings up, else any; the one heard longest ago first */
+export function askAt(place, doing, heard) {
+  const all = PLACES.find(p => p.id === place).asks, near = all.filter(q => QUESTIONS.find(x => x.id === q).when === doing), pool = near.length ? near : all;
+  return pool.reduce((a, q) => (heard.lastIndexOf(q) < heard.lastIndexOf(a) ? q : a));
 }

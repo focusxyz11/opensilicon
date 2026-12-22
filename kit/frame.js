@@ -4,8 +4,6 @@
 
 import { LEVELS } from './levels.js';
 import { HEATS } from './styles.js';
-import { markOf } from './question.js';
-import { QUESTIONS } from '../lab/atlas.js';
 import { word } from '../words/index.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -83,17 +81,19 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, onAsk, su
   const tip = el('div', 'tip'), tipName = el('b'), tipLine = el('span');
   tip.append(tipName, tipLine);
   tip.setAttribute('role', 'status');
-  /* the big questions waiting in the picture, each at its spot; pointed at, a mark says what it asks */
-  const signs = el('div', 'signs'), signEls = new Map(QUESTIONS.map(({ id }) => { const b = el('button', 'sign'), s = el('span', '', word(`questions.${id}.ask`)); b.type = 'button'; b.append(markOf(id), s); b.addEventListener('click', () => onAsk(id, [Number(b.dataset.x) / host.clientWidth, Number(b.dataset.y) / host.clientHeight])); signs.append(b); return [id, b]; }));
-  host.append(names, signs, tip, scale, foot);
+  /* the big question that stands over the picture, as itself: it can be read without touching anything, and gone into */
+  const big = el('button', 'big-ask'), bigText = el('span'), bigIn = el('small', '', word('lab.question.into'));
+  big.type = 'button';
+  big.append(bigText, bigIn);
+  big.addEventListener('click', () => { const r = big.getBoundingClientRect(); onAsk(big.dataset.id, [(r.left + r.width / 2) / host.clientWidth, (r.top + r.height / 2) / host.clientHeight]); });
+  host.append(names, big, tip, scale, foot);
   /* where the controls and the status line stand: no name may lie on them. Measured again only when one changes size. */
-  let taken = [], lines = [], spots = [];
-  const measure = () => { taken = [levels, zoom, control, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
+  let taken = [], lines = [];
+  const measure = () => { taken = [levels, zoom, control, big, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
   const seen = new ResizeObserver(measure);
-  [host, levels, zoom, control].forEach(e => seen.observe(e));
+  [host, levels, zoom, control, big].forEach(e => seen.observe(e));
   const onControls = l => {
     const w = l.text.length * 6.4 + 12, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2, y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -42);
-    if (spots.some(p => Math.abs(p[0] - (x + w / 2)) < w / 2 + 26 && Math.abs(p[1] - (y + 10)) < 36)) return true;
     return taken.some(r => r.e.style.opacity !== '0' && x < r.x1 && x + w > r.x0 && y < r.y1 && y + 20 > r.y0);
   };
 
@@ -116,19 +116,14 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, onAsk, su
       knob.style.left = `${(value / (LEVELS.length - 1)) * 100}%`;
       stops.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
     },
-    /* asks: { id: [right, up] } of the place in view, as shares of the page; w: how much it is there; k: how far the
-       picture has grown since it was arrived at */
-    setSigns(asks, w, k) {
-      const W = host.clientWidth, H = host.clientHeight, tight = W < 700;
-      spots = [];
-      for (const [id, b] of signEls) {
-        const at = asks[id], on = !!at && w > 0.02;
-        if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.tabIndex = on ? 0 : -1; }
-        if (!on) continue;
-        const x = W * (0.5 + at[0] * (tight ? 0.92 : 1) * k), y = H * (0.44 - at[1] * (tight ? 0.8 : 1) * k);
-        b.style.opacity = w.toFixed(2); b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; b.dataset.x = x; b.dataset.y = y; b.dataset.side = at[0] > 0.12 ? 'left' : 'right';
-        spots.push([x, y]);
-      }
+    /* id: the question that stands here now, or null; w: how much it is there. Another one comes in once the last has gone */
+    setQuestion(id, w) {
+      const same = big.dataset.id === (id ?? ''), show = same && id ? w : 0, was = Number(big.style.opacity || 0);
+      if (!same && was < 0.02) { big.dataset.id = id ?? ''; bigText.textContent = id ? word(`questions.${id}.ask`) : ''; big.classList.toggle('long', bigText.textContent.length > 90); }
+      const v = was + (show - was) * 0.16;
+      big.style.opacity = (Math.abs(v - show) < 0.01 ? show : v).toFixed(3);
+      big.inert = !(v > 0.4 && id);
+      big.style.visibility = v > 0.01 ? 'visible' : 'hidden';
     },
     setFollow(f) { scale.style.opacity = f.toFixed(2); },
     /* the engine's answer at the supply the control is set to */
@@ -142,14 +137,14 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, onAsk, su
       best.hidden = !b;
       if (b) best.textContent = word('lab.frame.best', { heat: `${b.heat.toFixed(0)}%`, supply: `${b.supply.toFixed(2)} V` });
     },
-    /* t: { name, line, px }, or null */
+    /* t: { name, line, px, lift: how much higher it stands, so it covers nothing a hand is working on }, or null */
     setTip(t) {
-      tip.classList.toggle('on', !!t);
-      if (!t) return;
+      tip.classList.toggle('on', !!t?.name);
+      if (!t?.name) return;
       if (tipName.textContent !== t.name) tipName.textContent = t.name;
       if (tipLine.textContent !== t.line) tipLine.textContent = t.line;
       const w = tip.offsetWidth, h = tip.offsetHeight, x = t.px[0] + 18 + w > host.clientWidth - 12 ? t.px[0] - w - 18 : t.px[0] + 18;
-      tip.style.transform = `translate(${x.toFixed(0)}px, ${Math.max(10, Math.min(host.clientHeight - h - 10, t.px[1] - h - 8)).toFixed(0)}px)`;
+      tip.style.transform = `translate(${x.toFixed(0)}px, ${Math.max(10, Math.min(host.clientHeight - h - 10, t.px[1] - h - 8 - (t.lift ?? 0))).toFixed(0)}px)`;
     },
     /* lines of words, outside this frame, that no name may lie on either; `moves`: what shifts them */
     keepOff(els, moves = []) { lines = els; els.concat(moves).forEach(e => seen.observe(e)); },
@@ -160,6 +155,7 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, onAsk, su
     setLabels(list, within = null) {
       const [x0, y0, x1, y1] = within ?? [0, 0, host.clientWidth, 1e4];
       while (labelEls.length < list.length) { const e = el('span', 'label'); names.append(e); labelEls.push(e); }
+      for (let i = list.length; i < labelEls.length; i++) labelEls[i].style.opacity = '0';
       list.forEach((l, i) => {
         const e = labelEls[i], room = l.left ? 190 : 70, show = l.px && l.w > 0.04 && l.px[0] > x0 + room && l.px[0] < x1 - 70 && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || !onControls(l));   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
@@ -172,6 +168,7 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, onAsk, su
     },
     /* scale bars: list of { a: [x, y], b: [x, y], text, w } in pixels */
     setBars(list) {
+      for (let i = list.length; i < barEls.length; i++) barEls[i].e.style.opacity = '0';
       while (barEls.length < list.length) {
         const e = el('div', 'bar'), line = el('i'), t = el('span');
         e.append(line, t); names.append(e); barEls.push({ e, line, t });

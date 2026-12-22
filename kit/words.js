@@ -11,7 +11,6 @@
    moves the world. A number in blue is shared with the world and can be pulled; a word tied to a name lights it. */
 
 import { find, PLACES } from '../lab/atlas.js';
-import { markOf } from './question.js';
 import { word, wordsAt } from '../words/index.js';
 import { PULL, pulled } from '../lab/numbers.js';
 import { FACTS } from '../engines/data/facts.js';
@@ -67,7 +66,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
   level.append(levelName, levelQ, trust);
   const now = el('div', 'now'), name = el('h1'), lead = el('p', 'lead'), acts = el('div', 'acts');
   const read = button('read-on', word('lab.page.read'), () => setOpen(true)), follow = button('follow', '', () => onFollow());
-  const make = button('make', word('blocks.machine.make'), () => onMake());
+  const make = button('make', word('blocks.made.make'), () => onMake());
   acts.append(read, make, follow);
   now.append(name, lead);
   const clock = el('p', 'clock'), clockDot = el('i'), clockWords = el('span');
@@ -86,7 +85,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
   page.append(start, last);
 
   const middle = e => { const r = e.getBoundingClientRect(); return [(r.left + r.width / 2) / innerWidth, (r.top + r.height / 2) / innerHeight]; };
-  const ask = q => { const b = button('big', '', () => onAsk(q, middle(b))); b.append(markOf(q), el('span', '', word(`questions.${q}.ask`))); return b; };
+  const ask = q => { const b = button('big', '', () => onAsk(q, middle(b))); b.append(el('span', '', word(`questions.${q}.ask`))); return b; };
   function build(a) {
     const s = el('section', 'claim'), said = wordsAt(a.address);
     s.id = `read-${a.address.replace(/[/+]/g, '-')}`;
@@ -102,7 +101,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
     s.append(asks);
     /* the big questions that wait here */
     const bigs = el('div', 'bigs');
-    bigs.append(el('p', '', word('lab.page.big')), ...Object.keys(PLACES.find(p => p.id === a.place).asks).map(q => ask(q)));
+    bigs.append(el('p', '', word('lab.page.big')), ...PLACES.find(p => p.id === a.place).asks.map(q => ask(q)));
     if (!a.follow && a.level === 'real') s.append(bigs);
     const small = el('p', 'page-source'), guess = el('span');
     guess.append(phrase(word('lab.frame.guess', { what: said.guess })));
@@ -135,7 +134,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
       if (p && p.place !== a.place) side = side === 'left' ? 'right' : 'left';
       s.dataset.side = side;
       if (!p || p.place === a.place) return;
-      const asks = place => Object.keys(PLACES.find(x => x.id === place).asks), q = [...asks(a.place), ...asks(p.place)].find(q => !told.has(q) && word(`questions.${q}.ask`).length < 110);
+      const asks = place => PLACES.find(x => x.id === place).asks, q = [...asks(a.place), ...asks(p.place)].find(q => !told.has(q) && word(`questions.${q}.ask`).length < 110);
       const way = el('div', 'crossing');
       if (q) { told.add(q); const e = ask(q); e.className = 'between'; way.append(e); }
       page.insertBefore(way, s);

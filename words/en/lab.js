@@ -17,6 +17,7 @@ export default {
     'votes-1956': 'How unreliable parts can make a reliable whole',
     'rule-110': 'That one small rule can compute anything a computer can',
     'way-across': 'That a way across appears at half of the links',
+    'bond-between-layers': 'What a step costs between two chips stacked face to face',
     'memory-that-adds': 'What a memory that adds has saved',
     'sums-by-current': 'How exact sums by currents are, and what they cost',
     'memory-beside': 'What it costs to move a bit from memory beside a chip, and from the board',
@@ -67,6 +68,7 @@ export default {
     checked: 'checked {date}'
   },
   question: {
+    into: 'Go into it',
     dare: 'Try this',
     why: 'Why it matters',
     best: 'Your best: {score}',
