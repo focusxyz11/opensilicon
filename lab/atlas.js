@@ -8,6 +8,8 @@
    at the others it says what it says at Real. What stands with something followed is `place/level+heat`.
    asks: the big questions that wait in the picture of a place, and where: how far right of the middle and above it, as
    shares of the page. No question owns a place, and most are met in several (QUESTIONS, below).
+   invent: the level at which a visitor may change the place and make a machine of their own (lab/machine.js). It is
+   Idea and never Real, for nobody has built what they make.
    What a place says is in words/en/<id>.js; how it is drawn, in places/. There is no route: a visitor goes anywhere,
    and the page they read is made of where they have been (kit/words.js). */
 
@@ -19,7 +21,8 @@ export const FOLLOWS = ['heat'];
 export const PLACES = [
   { id: 'chips', zoom: 0, until: 0.07, rail: true, asks: { perfect: [-0.33, 0.27], trust: [0.05, 0.36], moore: [0.36, 0.2] }, levels: { real: { from: ['sky'], leads: ['chip/real', 'chips/real+heat'] } }, follow: { heat: { real: { from: ['sky'], leads: ['chip/real+heat', 'blocks/real+heat'] } } } },
   { id: 'chip', zoom: 0.12, until: 0.2, rail: true, asks: { whole: [-0.3, 0.2], efficiency: [0.3, 0.26], geometry: [0.36, -0.08] }, levels: { real: { from: [], leads: ['chips/real', 'blocks/real'] } }, follow: { heat: { real: { from: ['energy'], leads: ['blocks/real+heat', 'switch/real+heat'] } } } },
-  { id: 'blocks', zoom: 0.25, until: 0.34, rail: true, asks: { fluid: [-0.34, 0.16], efficiency: [0.06, 0.37], geometry: [0.35, 0.14] }, levels: { real: { from: ['energy'], leads: ['blocks/real+heat', 'wiring/real'] } }, follow: { heat: { real: { from: ['energy'], leads: ['wiring/real+heat', 'gate/idea'] } } } },
+  { id: 'blocks', zoom: 0.25, until: 0.34, rail: true, asks: { fluid: [-0.34, 0.16], efficiency: [0.06, 0.37], geometry: [0.35, 0.14] }, invent: 'idea', levels: { real: { from: ['energy'], leads: ['blocks/idea', 'wiring/real'] }, idea: { from: ['energy', 'machines'], leads: ['wiring/real+heat', 'gate/idea', 'switch/larger'] } },
+    follow: { heat: { real: { from: ['energy'], leads: ['wiring/real+heat', 'blocks/idea'] }, idea: { from: ['energy', 'machines'], leads: ['blocks/real+heat', 'switch/idea+heat'] } } } },
   { id: 'topwires', zoom: 0.41, until: 0.5, asks: { geometry: [-0.3, 0.24], moore: [0.34, 0.18] }, levels: { real: { from: ['intel'], leads: ['lowwires/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['wiring/real+heat'] } } } },
   { id: 'wiring', zoom: 0.58, until: 0.66, rail: true, asks: { geometry: [-0.33, 0.2], emergence: [0.34, 0.24], trust: [-0.38, -0.1] }, levels: { real: { from: ['intel'], leads: ['blocks/real', 'lowwires/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['chip/real+heat', 'gate/real+heat'] } } } },
   { id: 'lowwires', zoom: 0.74, until: 0.848, asks: { emergence: [-0.32, 0.24], perfect: [0.34, 0.2] }, levels: { real: { from: ['intel'], leads: ['gate/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['gate/real+heat'] } } } },

@@ -12,16 +12,19 @@ An open lab where you take today's computer apart and invent the next one, in on
 
 ![The way down: 240 chips, one of them, its blocks, the top wires, one piece of the wiring cut open with the supply lit through it, the lowest wires over the switches](.github/assets/zoom-down.webp)
 
-![Reading: the same dive as a page, the world travelling with the text](.github/assets/reading.webp)
+![A machine of your own: the city as an idea, its memories adding by currents, the memory outside standing on the chip](.github/assets/invent.webp)
+
+![Reading: one even sheet, the picture a plate beside the words](.github/assets/reading.webp)
 
 ![The gate at four levels of visualization](.github/assets/gate-levels.webp)
 
 **What is built:** [the map](MAP.md), which the lab writes itself.
 
 - **Touch it.** Point at anything and it says what it is; click a chip to go into it, a layer to travel to it, a gate to flip it. Lower the voltage and chips go dark.
+- **Make a machine.** In the city of blocks, let the memory add, draw the memory outside onto the chip, move only what changed. Three jobs judge it, and no machine is best at all three. Each has an address to hand on, such as `#machine-1f1211`.
 - **Follow the heat.** Take it through every place: the world goes quiet, and heat shows where the engines say it is made.
 - **Meet a question.** Big questions wait in the pictures as small marks. One opens on a picture you move by hand, with a challenge an engine judges, and never an answer.
-- **Read it.** "Read on" opens your own page, made of the places you went, in your order. Scrolling it is travelling: the words change sides, the picture gives way.
+- **Read it.** "Read on" opens your own page, made of the places you went, in your order. One even sheet, the picture a plate beside the words; scrolling it is travelling.
 - **Come back.** Each visit begins somewhere else, with another batch of 240 chips. `?batch=7` in the address brings one batch back.
 - **Find it.** Press `/` and type; or choose "Somewhere else" and see.
 

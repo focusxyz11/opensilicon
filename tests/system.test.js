@@ -14,6 +14,8 @@ import { ENGLISH, LANGUAGES, everyString, speak, word, wordsAt, labelsOf, part }
 import { FACTS } from '../engines/data/facts.js';
 import { runEngine } from '../engines/contract.js';
 import { index, search } from '../kit/find.js';
+import { START, MEMORIES, JOB_IDS, codeOf, readCode, judged, worst, nameOf, kinOf, addsOf } from '../lab/machine.js';
+import { plateAt } from '../kit/words.js';
 import { LEVEL_IDS } from '../kit/levels.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -113,6 +115,35 @@ test('no question owns a place: several wait in each, most are met in several, a
   }
 });
 
+test('a machine of one\'s own is an idea, never Real; no machine is best at every job, and one can be found that runs them all', () => {
+  for (const p of PLACES) if (p.invent) { assert.equal(p.invent, 'idea'); assert.ok(p.levels.idea); assert.match(wordsAt(`${p.id}/idea`).guess, /nobody has built/); }
+  const every = []; for (let cells = 0; cells < 2 ** MEMORIES.length; cells++) for (const currents of [0, 1]) for (const nearer of [0, 1, 2]) for (const outAdds of [0, 1]) for (const skip of [0, 1]) every.push({ cells, currents, nearer, outAdds, skip });
+  for (const m of every) { assert.deepEqual(readCode(codeOf(m)), m, 'an address is the whole machine'); assert.doesNotMatch(nameOf(m), /[{}]| {2}/); }
+  for (const bad of ['', 'zz0000', 'ff0000', '1f0300', undefined]) assert.equal(readCode(bad), null);
+  const all = every.map(m => ({ m, r: judged(m) })), best = JOB_IDS.map(j => all.filter(x => x.r[j].passes).reduce((a, b) => (b.r[j].values.energy < a.r[j].values.energy ? b : a)));
+  assert.equal(new Set(best.map(x => codeOf(x.m))).size, JOB_IDS.length, 'every job wants another machine');
+  for (const x of best) assert.ok(JOB_IDS.some(j => !x.r[j].passes || x.r[j].values.energy > 2 * Math.min(...all.filter(y => y.r[j].passes).map(y => y.r[j].values.energy))), 'the best at one job is poor at another');
+  const fair = all.map(x => worst(x.r)).filter(v => v !== null);
+  assert.ok(Math.min(...fair) < 40 && fair.filter(v => v < 40).length < all.length / 10, 'one for all three is there, and has to be looked for');
+  assert.ok(JOB_IDS.every(j => judged(START)[j].passes && Math.abs(judged(START)[j].values.energy - 100) < 1e-9), 'it begins as today\'s');
+  assert.ok(Math.abs(addsOf({ ...START, cells: 2 ** MEMORIES.length - 1 }) - 1) < 1e-9);
+  /* removing a cost makes another the largest */
+  assert.ok(new Set(all.flatMap(x => JOB_IDS.map(j => x.r[j].most))).size >= 4);
+  for (const k of ['currents', 'outAdds', 'nearer1', 'nearer2', 'skip']) assert.match(kinOf(k), /\d/, `${k}: somebody has tried it, and measured`);
+});
+
+test('the page is one even sheet: nothing glows, fades or lies behind the words, and the picture never touches them', () => {
+  const css = read('kit/style.css'), from = css.indexOf("/* reading: the visitor's own page"), page = css.slice(from, css.indexOf('/* find:', from));
+  assert.ok(from > 0);
+  assert.doesNotMatch(page, /gradient|mask|blur|shadow|::before/, 'no light, no haze and no soft edge on the page');
+  for (const [W, H] of [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440]]) {
+    const right = plateAt(W, H, 1, 0), left = plateAt(W, H, -1, 0);
+    for (const size of [18, 20.5, 23.5]) { const margin = Math.max(56, Math.min(W / 2 - 640, W / 2 - size * 33)), words = Math.min(size * 33, W * 0.41);
+    assert.ok(margin + words < right[0] - 20 && W - margin - words > left[2] + 20, `${W}: the words reach the picture`); }
+    assert.ok(plateAt(W, H, 1, 1)[3] < H * 0.62, 'the question stands under the open plate');
+  }
+});
+
 test('search finds a place by its name, by a part, and by a word in its text', () => {
   const list = index(), top = t => search(list, t)[0]?.address;
   assert.equal(top('city of blocks'), 'blocks/real');
@@ -139,6 +170,8 @@ test('there is little to read, and it stays little', () => {
     const need = ['CLAUDE.md', 'lab/atlas.js', `words/en/${p.id}.js`, ...ALL.filter(f => f.startsWith(`places/${folder[p.id] ?? p.id}/`))];
     assert.ok(KB(need) < 60, `${p.id} takes ${KB(need).toFixed(0)} KB to read before a change; split it`);
   }
+  const own = ['CLAUDE.md', 'lab/atlas.js', 'words/en/blocks.js', 'lab/machine.js', 'engines/machine.js', 'kit/bench.js', ...ALL.filter(f => f.startsWith('places/invent/'))];
+  assert.ok(KB(own) < 60, `Invent takes ${KB(own).toFixed(0)} KB to read before a change; split it`);
   /* a file or a page named in a comment is really there */
   for (const f of ALL.filter(f => /\.(js|mjs|css)$/.test(f))) for (const [, named] of read(f).matchAll(/\b((?:docs|kit|places|engines|words|lab|tests)\/[\w./-]+\.(?:js|mjs|md|css))\b/g)) assert.ok(existsSync(join(ROOT, named)) || /Old repo|before-zero|old lab|focusxyz11/i.test(read(f)), `${f} names ${named}, which is not there`);
 });

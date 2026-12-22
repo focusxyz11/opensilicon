@@ -155,12 +155,13 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, onAsk, su
     keepOff(els, moves = []) { lines = els; els.concat(moves).forEach(e => seen.observe(e)); },
     /* light one name on the picture, by its id, and quiet the others; null: none */
     light(n) { for (const e of labelEls) { if (n) e.dataset.lit = e.dataset.id === n ? 'on' : 'off'; else delete e.dataset.lit; } },
-    /* `clear`, `clearRight`: how much of the page's left or right the words take, where no name may stand */
-    /* names on the picture: list of { text, px: [x, y] or null, w, on, down, tiny } */
-    setLabels(list, clear = 0, clearRight = 0) {
+    /* names on the picture: list of { text, px: [x, y] or null, w, on, down, tiny }. `within`: the picture's plate while
+       reading, [x0, y0, x1, y1], which no name may leave */
+    setLabels(list, within = null) {
+      const [x0, y0, x1, y1] = within ?? [0, 0, host.clientWidth, 1e4];
       while (labelEls.length < list.length) { const e = el('span', 'label'); names.append(e); labelEls.push(e); }
       list.forEach((l, i) => {
-        const e = labelEls[i], room = (l.left ? 190 : 70) + clear, show = l.px && l.w > 0.04 && l.px[0] > room && l.px[0] < host.clientWidth - 70 - clearRight && l.px[1] > 46 && !onControls(l);   // a name that would be cut by the page's edge is left out
+        const e = labelEls[i], room = l.left ? 190 : 70, show = l.px && l.w > 0.04 && l.px[0] > x0 + room && l.px[0] < x1 - 70 && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || !onControls(l));   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
         if (!show) return;
         if (e.textContent !== l.text) e.textContent = l.text;

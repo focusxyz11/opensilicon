@@ -1,9 +1,10 @@
 /* The words and the world, joined. What each finding says (words/) is shown two ways that are one thing:
 
      Looking   the picture fills the page; one caption stands under it, as a film's does: the finding's name, its line.
-     Reading   the visitor's own page: every finding they have met, in the order they met it. The words change sides from
-               one to the next and the picture gives way; between two places a big question stands alone in the middle.
-               Scrolling the page is travelling: where the text stands, the world stands.
+     Reading   the visitor's own page: every finding they have met, in the order they met it. It is one even sheet, and
+               the picture is a plate on it with a clean edge: nothing lies behind the words, nothing glows, nothing
+               fades. At a new place the words change sides; on the way there the plate opens across the sheet and a
+               big question stands under it, in the middle. Scrolling the page is travelling.
 
    Nobody lays the page out beforehand. It begins with one finding and grows by going on: stay at a place, follow a
    question, or take a door at its end, and what is met there is written next. Going from looking to reading never
@@ -20,6 +21,15 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = t => t * t * (3 - 2 * t);
 const LINE = 0.36;   // how far down the page the eye is taken to be reading
+const ramp = (a, b, x) => ease(clamp((x - a) / (b - a), 0, 1));
+
+/* where the picture stands while reading, [x0, y0, x1, y1] on a page W by H: a plate beside the words (side 1: right of
+   them, -1: left), opening (0 to 1) into a band across the page between two places; a narrow page keeps it on top */
+export function plateAt(W, H, side, opening) {
+  if (W <= 900) return [0, 0, W, H * 0.36];
+  const plate = side > 0 ? [W * 0.53, 76, W - 36, H - 36] : [36, 76, W * 0.47, H - 36], band = [36, 76, W - 36, H * 0.58];
+  return plate.map((v, i) => v + (band[i] - v) * opening);
+}
 
 /* a sentence as nodes: words tied to names, numbers to pull, numbers to read */
 function phrase(text) {
@@ -42,13 +52,13 @@ function phrase(text) {
   return out;
 }
 
-const SIZES = [17, 19.5, 22.5];   // px: how large the page can be read
+const SIZES = [18, 20.5, 23.5];   // px: how large the page can be read
 /* a finding's standing, in words: Blocks · Real · following the heat */
 export const whereabouts = a => [word(`${a.place}.rail`), word(`lab.levels.${a.level}.name`), ...(a.follow ? [word(`lab.follow.${a.follow}.now`)] : [])].join(' · ');
 
 /* onPull(k, value): a number was pulled. onGo(address): go there, while looking. onRead(on). onName(name): light a name.
-   onFollow(): follow, or let go. onAsk(id, at): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
-export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAsk, visit, onKeep }) {
+   onFollow(): follow, or let go. onMake(): make a machine of one's own here; bench: what it is made with (kit/bench.js). onAsk(id, at): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
+export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAsk, onMake, bench, visit, onKeep }) {
   const button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
   /* the caption: what may be trusted opens above it */
   const top = el('header', 'caption'), level = el('p', 'level-line'), levelName = el('b'), levelQ = el('span'), trust = button('trust', '', () => { const on = keeps.classList.toggle('on'); trust.setAttribute('aria-expanded', on); }), keeps = el('p', 'keeps');
@@ -57,17 +67,18 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
   level.append(levelName, levelQ, trust);
   const now = el('div', 'now'), name = el('h1'), lead = el('p', 'lead'), acts = el('div', 'acts');
   const read = button('read-on', word('lab.page.read'), () => setOpen(true)), follow = button('follow', '', () => onFollow());
-  acts.append(read, follow);
+  const make = button('make', word('blocks.machine.make'), () => onMake());
+  acts.append(read, make, follow);
   now.append(name, lead);
   const clock = el('p', 'clock'), clockDot = el('i'), clockWords = el('span');
   clock.append(clockDot, clockWords);
-  top.append(clock, keeps, level, now, acts);
+  top.append(clock, keeps, level, now, bench, acts);
 
   /* the page: a head with what is on it so far, the findings, the doors out of it, and the sources */
   const page = el('article', 'page'), route = [], sections = new Map(), before = visit.met.slice();
   page.setAttribute('aria-label', word('lab.page.title'));
   const start = el('header', 'page-head'), list = el('nav', 'page-list');
-  start.append(el('h1', '', word('lab.page.title')), el('p', '', word('lab.page.grows')), list);
+  start.append(el('p', 'page-title', word('lab.page.title')), el('p', '', word('lab.page.grows')), list);
   const last = el('footer', 'page-end'), doors = el('nav', 'doors'), earlier = el('nav', 'earlier'), cited = el('details'), summary = el('summary', '', word('lab.page.sources'));
   cited.append(summary);
   for (const f of FACTS) { const p = el('p'), a = el('a', '', f.source); a.href = f.url; a.target = '_blank'; a.rel = 'noopener'; a.dataset.cited = ''; p.append(el('span', '', word(`lab.facts.${f.id}`)), ': ', a, ', ', el('span', '', word('lab.page.checked', { date: f.verified })), '.'); cited.append(p); }
@@ -117,13 +128,21 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
   function refresh() {
     const all = route.map(find), told = new Set();
     between.splice(0).forEach(e => e.remove());
+    let side = 'left';
     all.forEach((a, i) => {
       const s = sections.get(a.address), p = all[i - 1];
       s.classList.toggle('same-place', p?.place === a.place);
-      s.dataset.side = i % 2 ? 'right' : 'left';
-      const asks = place => Object.keys(PLACES.find(x => x.id === place).asks), q = p && p.place !== a.place && [...asks(a.place), ...asks(p.place)].find(q => !told.has(q) && word(`questions.${q}.ask`).length < 110);
-      if (q) { told.add(q); const e = ask(q); e.className = 'between'; page.insertBefore(e, s); between.push(e); }
+      if (p && p.place !== a.place) side = side === 'left' ? 'right' : 'left';
+      s.dataset.side = side;
+      if (!p || p.place === a.place) return;
+      const asks = place => Object.keys(PLACES.find(x => x.id === place).asks), q = [...asks(a.place), ...asks(p.place)].find(q => !told.has(q) && word(`questions.${q}.ask`).length < 110);
+      const way = el('div', 'crossing');
+      if (q) { told.add(q); const e = ask(q); e.className = 'between'; way.append(e); }
+      page.insertBefore(way, s);
+      between.push(way);
     });
+    start.dataset.side = 'left';
+    last.dataset.side = side;
     list.replaceChildren(...(all.length > 1 ? all.map(a => button('', wordsAt(a.address).name, () => to(a.address))) : []));
     const end = all.at(-1), other = end && (end.follow ? `${end.place}/${end.level}` : `${end.place}/${end.level}+heat`), here = other && sections.has(other) === false && known(other) ? [other] : [];
     const door = a => { const b = button('', '', () => go(a)); b.append(el('b', '', wordsAt(a).name), el('span', '', whereabouts(find(a)))); return b; };
@@ -195,19 +214,21 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
     route: () => route.slice(),
     /* on to the next finding, or back, while reading */
     step(by) { const i = route.indexOf(shown.address); to(route[clamp(i + by, 0, route.length - 1)]); },
-    /* while reading: where the text stands is where the world should be, { zoom, level, follow } */
+    /* while reading: where the text stands is where the world should be, { zoom, level, follow }, and how its plate stands (plateAt) */
     place() {
       const y = page.scrollTop + page.clientHeight * LINE, list = route.map(a => sections.get(a));
       let i = list.findIndex(s => y < s.offsetTop + s.offsetHeight);
       if (i < 0) i = list.length - 1;
       const A = find(route[Math.max(0, i - 1)]), B = find(route[i]), a = A.at, b = B.at;
-      const side = k => (k % 2 ? -1 : 1);   // where the picture gives way to: left words, the picture right
-      if (i === 0 || y >= list[i].offsetTop) return { zoom: b[0], level: b[1], follow: B.follow, side: side(i) };
-      const from = list[i - 1].offsetTop + list[i - 1].offsetHeight, t = ease(clamp((y - from) / (list[i].offsetTop - from), 0, 1)), follow = t < 0.5 ? A.follow : B.follow, at = side(i - 1) + (side(i) - side(i - 1)) * t;
-      if (a[0] === b[0]) return { zoom: a[0], level: a[1] + (b[1] - a[1]) * t, follow, side: at };
-      /* to another place: back to Real first, then on */
-      const u = a[1] > 0 ? 0.45 : 0;
-      return t < u ? { zoom: a[0], level: a[1] * (1 - t / u), follow, side: at } : { zoom: a[0] + (b[0] - a[0]) * ((t - u) / (1 - u)), level: 0, follow, side: at };
+      const sideOf = s => (s.dataset.side === 'left' ? 1 : -1);   // words left, the plate right
+      if (i === 0) return { zoom: b[0], level: b[1], follow: B.follow, side: 1, opening: 0 };
+      const from = list[i - 1].offsetTop + list[i - 1].offsetHeight, to = list[i].offsetTop, top = page.scrollTop, H = page.clientHeight;
+      if (a[0] === b[0]) { const t = ramp(from, to, y); return { zoom: a[0], level: a[1] + (b[1] - a[1]) * t, follow: t < 0.5 ? A.follow : B.follow, side: sideOf(list[i]), opening: 0 }; }
+      /* to another place: the last words are gone before the plate opens, and it is a plate again before the next words
+         rise to where it lay. On the way back to Real first, then on */
+      const wide = to - from > H * 1.2 && innerWidth > 900, t = wide ? ramp(from + H * 0.08, to - H * 0.75, top) : ramp(from, to, y), u = a[1] > 0 ? 0.45 : 0, opening = !wide ? 0 : ramp(from - H * 0.08, from + H * 0.2, top) * (1 - ramp(to - H * 0.98, to - H * 0.62, top));
+      between.forEach(e => { const q = e.firstChild; if (q && e.nextSibling === list[i]) q.style.opacity = (ramp(from - H * 0.02, from + H * 0.2, top) * (1 - ramp(to - H * 1.08, to - H * 0.94, top))).toFixed(2); });
+      return { follow: t < 0.5 ? A.follow : B.follow, side: sideOf(list[t < 0.5 ? i - 1 : i]), opening, ...(t >= 1 ? { zoom: b[0], level: b[1] } : t < u ? { zoom: a[0], level: a[1] * (1 - t / u) } : { zoom: a[0] + (b[0] - a[0]) * ((t - u) / (1 - u)), level: 0 }) };
     },
     /* the finding in view, with the level always named, and what is followed; the words change with a short fade */
     show(c, at) {
@@ -222,6 +243,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
       }
       if (c === shown) return;
       shown = c;
+      const invent = PLACES.find(p => p.id === c.place).invent;
+      make.hidden = !invent || c.level === invent;
       now.classList.add('away');
       clearTimeout(swap);
       swap = setTimeout(() => {

@@ -60,7 +60,7 @@ for (const [name, z] of [['low-chips', 0], ['low-blocks', 0.25], ['low-wiring', 
 }
 await page.evaluate(() => { const s = document.querySelector('input[type=range]'); s.value = 1.8; s.dispatchEvent(new Event('input')); window.__lab.dials.jump('supply', 1.8); });
 /* reading: the same claims as one page, the world beside the text */
-for (const id of ['chips/real', 'blocks/real', 'wiring/real', 'gate/larger', 'switch/idea']) {
+for (const id of ['chips/real', 'blocks/real', 'blocks/idea', 'wiring/real', 'gate/larger', 'switch/idea']) {
   const name = `read-${id.replace('/', '-')}`;
   if (only && !only.includes(name) && !only.includes('read')) continue;
   await page.evaluate(i => { const l = window.__lab, w = l.words; w.still = true; if (!w.isOpen()) w.setOpen(true); w.go(i); const p = w.place(); l.dials.jump('read', 1); l.dials.jump('zoom', p.zoom); l.dials.jump('level', p.level); }, id);
@@ -91,6 +91,14 @@ for (const [name, z, level, t] of [['heat-chips', 0], ['heat-chip', 0.12], ['hea
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
 await page.evaluate(() => window.__lab.at(0, 0));
+/* a machine of one's own: today's, each job's best, one that overheats, one that errs */
+for (const [name, machine, job, what] of [['invent-today', {}, 'eye'], ['invent-eye', { cells: 31, currents: 1, nearer: 2, outAdds: 1, skip: 1 }, 'eye'], ['invent-chatbot', { nearer: 2, outAdds: 1 }, 'chatbot'], ['invent-bank', { nearer: 1, outAdds: 1 }, 'bank'], ['invent-hot', { nearer: 2 }, 'chatbot'], ['invent-wrong', { cells: 5, currents: 1 }, 'bank'], ['invent-heat', { cells: 31 }, 'eye', 'heat']]) {
+  if (only && !only.includes(name) && !only.includes('invent')) continue;
+  await page.evaluate(([m, j, w]) => { const l = window.__lab; l.at(0.25, 3, w ?? null); l.made.job = j; l.make({ cells: 0, currents: 0, nearer: 0, outAdds: 0, skip: 0, ...m }, Object.keys(m).at(-1)); }, [machine, job, what]);
+  await settle(40);
+  await shot(name);
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
 /* the gate at each level, and between them */
 for (const [name, level, t] of [['gate', 0], ['gate-cutaway', 1], ['gate-larger', 2, 0.6], ['gate-larger-off', 2, 1.6], ['gate-idea', 3, 0.7], ['gate-idea-off', 3, 1.7], ['gate-between-0', 0.5], ['gate-between-2', 2.5, 0.7]]) {
   if (only && !only.includes(name) && !only.includes('gate')) continue;
