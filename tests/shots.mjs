@@ -33,7 +33,7 @@ const settle = async frames => {
 const shot = async name => {
   const on = await page.evaluate(() => {
     const seen = e => { for (let p = e; p && p !== document.body; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < 0.05) return false; } return true; };
-    const kept = [...document.querySelectorAll('.levels, .zoom, .control, .caption h1, .caption .lead, .sign.on')].filter(seen).map(e => e.getBoundingClientRect());
+    const kept = [...document.querySelectorAll('.levels, .zoom, .control, .caption h1, .caption .lead, .big-ask, .need, .bench')].filter(seen).map(e => e.getBoundingClientRect());
     return [...document.querySelectorAll('.label')].filter(seen).filter(e => { const l = e.getBoundingClientRect(); return kept.some(r => l.left < r.right && l.right > r.left && l.top < r.bottom && l.bottom > r.top); }).map(e => e.textContent);
   });
   if (on.length) errors.push(`${name}: names lie on the controls: ${on.join(', ')}`);
@@ -91,10 +91,10 @@ for (const [name, z, level, t] of [['heat-chips', 0], ['heat-chip', 0.12], ['hea
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
 await page.evaluate(() => window.__lab.at(0, 0));
-/* a machine of one's own: today's, each job's best, one that overheats, one that errs */
-for (const [name, machine, job, what] of [['invent-today', {}, 'eye'], ['invent-eye', { cells: 31, currents: 1, nearer: 2, outAdds: 1, skip: 1 }, 'eye'], ['invent-chatbot', { nearer: 2, outAdds: 1 }, 'chatbot'], ['invent-bank', { nearer: 1, outAdds: 1 }, 'bank'], ['invent-hot', { nearer: 2 }, 'chatbot'], ['invent-wrong', { cells: 5, currents: 1 }, 'bank'], ['invent-heat', { cells: 31 }, 'eye', 'heat']]) {
+/* inventing: the empty ground, one machine for each need, today's, one that is too hot, and its heat */
+for (const [name, code, what] of [['invent-empty', 'f'], ['invent-forest', 'f02J07IJ09AJ0qK0wK0xH13K1eK1jJ1pK1qK1sI'], ['invent-pocket', 'p0kA0lB0mBA0nAA0oBB0tBA0uAB0xAB12AB14BA15BA16AB1bAB1cBB1kBA1lAA1nBA1oBA'], ['invent-ledger', 'l00B01A05A07A09A0cA0eB0gA0oA0sC0uE0xC11A12C13A1jC1kA1mA1qA1rA1sA1wB21A25A'], ['invent-hot', 'p0kCC0lCC0mCC0nCC0oCC0tCC0uCC0vCCA0wCC0xCC12CC13CC14CC15C16C'], ['invent-heat', 'p0kCC0lCC0mCC0nCC0oCC0tCC0uCC0vCCA0wCC0xCC12CC13CC14CC15C16C', 'heat']]) {
   if (only && !only.includes(name) && !only.includes('invent')) continue;
-  await page.evaluate(([m, j, w]) => { const l = window.__lab; l.at(0.25, 3, w ?? null); l.made.job = j; l.make({ cells: 0, currents: 0, nearer: 0, outAdds: 0, skip: 0, ...m }, Object.keys(m).at(-1)); }, [machine, job, what]);
+  await page.evaluate(async ([c, w]) => { const l = window.__lab, { readCode } = await import('./lab/made.js'); l.at(0.25, 3, w ?? null); l.make(readCode(c)); }, [code, what]);
   await settle(40);
   await shot(name);
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);

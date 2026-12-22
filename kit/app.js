@@ -9,7 +9,7 @@ import { createWords, plateAt } from './words.js';
 import { createFind } from './find.js';
 import { createQuestion } from './question.js';
 import { createTouch } from './touch.js';
-import { PLACES, FINDINGS, QUESTIONS, find, placeAt, standing } from '../lab/atlas.js';
+import { PLACES, FINDINGS, QUESTIONS, askAt, find, placeAt, standing } from '../lab/atlas.js';
 import { load, save, startOf, elsewhere } from './visit.js';
 import { valuesAt, jobAt, volts, span as yearsOf } from '../lab/numbers.js';
 import { speak, speaking, word, wordsAt } from '../words/index.js';
@@ -19,10 +19,9 @@ import { createBoxes } from './boxes.js';
 import { createSwitch, view } from '../places/switch/index.js';
 import { createChip, focusAt, poseAt } from '../places/chip/index.js';
 import { spanAt, VIEW, PACE, TRAY, STOPS as WAY, trayAt } from '../places/chip/size.js';
-import { createInvent, standAt } from '../places/invent/index.js';
+import { createInvent } from '../places/invent/index.js';
 import { createBench } from './bench.js';
-import { START, JOBS, JOB_IDS, judged, readCode, codeOf, isToday } from '../lab/machine.js';
-import { onLevel } from './touch.js';
+import { NEED_IDS, KIND_IDS, TODAY, bare, put, judge, count, readCode, codeOf } from '../lab/made.js';
 import { createMarks } from './marks.js';
 import { SIZE } from '../places/switch/size.js';
 import { createGate, view as gateView } from '../places/gate/index.js';
@@ -58,9 +57,11 @@ const WAYS = PLACES.filter(p => p.rail).map(p => p.zoom);   // the places to sto
 /* what the visitor sets, in the picture or in the words: the supply, how many switches a chip holds, how long it is
    used. The engines answer from it: the heat of a flip, and which chips still work */
 const set = { supply: DIALS.supply.value, copies: GOAL.copies, years: GOAL.years, far: 1 };
-/* and the machine they are making (lab/machine.js), judged for every job; the picture shows one of them running */
-const made = { machine: readCode(location.hash.match(/^#machine-(\w+)$/)?.[1]) ?? { ...START }, job: JOB_IDS[0], last: null };
-made.results = judged(made.machine);
+/* and the machine they are making (lab/made.js), judged as it stands; tool and how: the matter in hand, and whether it
+   is mixed in or put on top; past: what it was before, to go back to */
+const madeAt = () => readCode(location.hash.match(/^#made-(\w+)$/)?.[1]);   // #made-f3kA… is somebody's machine
+const made = { need: NEED_IDS[0], columns: bare(), ...madeAt(), tool: KIND_IDS[0], how: 'in' }, past = [];
+made.judged = judge(made.columns, made.need);
 /* what this browser remembers, and what this visit draws: another batch of chips, unless a link names one (?batch=7) */
 const visit = load(), asked = Number(new URLSearchParams(location.search).get('batch'));
 const batch = asked >= 1 && asked <= 9999 ? Math.floor(asked) : 1 + Math.floor(Math.random() * 9999);
@@ -87,22 +88,23 @@ function lowestOf() {
 }
 let told = '', numbers = {}, job = jobAt(set.far), follow = null;   // follow: what is taken along through every place, or null
 function tell() {
-  const reads = gate.output().reads, key = `${codeOf(made.machine)}${made.job}|${reads}|${set.supply}|${set.copies}|${set.years}|${set.far}|${follow}`;
+  const reads = gate.output().reads, key = `${codeOf(made.columns, made.need)}|${reads}|${set.supply}|${set.copies}|${set.years}|${set.far}|${follow}`;
   if (key === told) return;
   told = key;
   const needs = lowestOf().filter(v => v > 0);
-  numbers = { ...valuesAt({ ...answer, ...made, reads, batch, least: Math.min(...needs), most: Math.max(...needs) }), supply: volts(set.supply), far: String(set.far), followed: follow };
+  numbers = { ...valuesAt({ ...answer, made, reads, batch, least: Math.min(...needs), most: Math.max(...needs) }), supply: volts(set.supply), far: String(set.far), followed: follow };
   job = jobAt(set.far);
   words.values(numbers, set);
 }
-/* a move in the machine, by hand in the picture or on the bench: judged at once, for every job */
-function make(change, move = null) {
-  Object.assign(made.machine, change);
-  made.last = move;
-  made.results = judged(made.machine);
-  bench.update(made);
+/* the machine changes, by hand on the ground or from the bench, and is judged at once. keep: one more step to go back */
+function make(change, keep = true) {
+  if (keep) { past.push({ need: made.need, columns: made.columns }); if (past.length > 200) past.shift(); }
+  Object.assign(made, change);
+  made.judged = judge(made.columns, made.need);
+  bench.update({ ...made, before: past.length > 0 });
   tell();
 }
+const lay = (i, first) => { const next = put(made.columns, made.need, i, made.tool, made.how); if (Array.isArray(next)) make({ columns: next }, first); return Array.isArray(next); };
 function pull(k, v) { if (set[k] === v) return; set[k] = v; if (k === 'supply') dials.set('supply', v); ask(); }
 
 const host = document.getElementById('frame');
@@ -118,7 +120,11 @@ const frame = createFrame(host, {
 /* go to an address: while reading, the page does, and takes the world with it */
 const travel = address => { const a = find(address); [aim.zoom, aim.level] = a.at; follow = a.follow; };
 const go = address => (words.isOpen() ? words.go(address) : travel(address));
-const bench = createBench({ visit, onKeep: () => save(visit), onMove: make, onLoad: m => make(m), onJob: id => { made.job = id; bench.update(made); tell(); } });
+const bench = createBench({ visit, onKeep: () => save(visit), on: {
+  tool: tool => make({ tool }, false), how: how => make({ how }, false),
+  need: need => make({ need, columns: bare() }), clear: () => make({ columns: bare() }), today: () => make({ columns: TODAY[made.need] }), load: m => make(m),
+  undo: () => { const was = past.pop(); if (was) make(was, false); }
+} });
 const words = createWords(host, {
   bench: bench.root,
   onMake: () => { const p = placeAt(aim.zoom); if (p.invent) go(`${p.id}/${p.invent}`); },
@@ -133,6 +139,7 @@ const words = createWords(host, {
 });
 words.still = still;
 host.querySelector('.acts').prepend(bench.shelf);
+host.append(bench.top);
 const question = createQuestion(host, { visit, onKeep: () => save(visit), still, onPlace: address => go(address), onOpen: () => {} });
 frame.keepOff([host.querySelector('.caption')]);
 createFind(host, { onGo: go, onAsk: id => question.show(id, [0.9, 0.04]), onElsewhere: () => go(elsewhere(visit.met, [...words.route(), standing(aim.zoom, aim.level, follow).address])[0]) });
@@ -146,7 +153,6 @@ const aim = { zoom: 0, level: 0 };
 const TAKE = PLACES.filter(p => p.rail).flatMap(p => (p.id === 'switch' ? LEVEL_IDS.filter(l => p.levels[l]) : ['real']).map(l => find(`${p.id}/${l}`)));   // what the arrow keys step through
 /* the web address: #gate-idea is the place `gate` at the level `idea`; #blocks-real-heat has the heat followed; #ask-geometry opens that question; none, or one that is not there, opens where this visit begins */
 const nameOf = a => `#${a.address.replace(/[/+]/g, '-')}`;
-const madeAt = () => readCode(location.hash.match(/^#machine-(\w+)$/)?.[1]);   // #machine-1f1211 is somebody's machine
 const named = () => (madeAt() ? find('blocks/idea') : FINDINGS.find(a => nameOf(a) === location.hash));
 const askedFor = () => QUESTIONS.find(q => location.hash === `#ask-${q.id}`)?.id;
 const first = named()?.address ?? startOf(visit), firstAsk = askedFor();
@@ -157,7 +163,7 @@ dials.jump('zoom', aim.zoom);
 dials.jump('level', aim.level);
 dials.jump('heat', follow ? 1 : 0);
 if (firstAsk) question.show(firstAsk);
-addEventListener('hashchange', () => { if (askedFor()) question.show(askedFor()); else if (named()) { if (madeAt()) make(madeAt()); go(named().address); } });
+addEventListener('hashchange', () => { if (askedFor()) question.show(askedFor()); else if (named()) { if (madeAt() && codeOf(made.columns, made.need) !== location.hash.slice(6)) make(madeAt()); go(named().address); } });
 
 /* input: the wheel runs along the take, the arrow keys step from stop to stop; a drag turns the picture */
 let idle = 0, rest = 0;   // when the wheel last moved; the level it last settled on
@@ -189,20 +195,18 @@ addEventListener('keydown', e => {
 let drag = null, pointer = null, under = null, hand = null;
 const touch = createTouch(stage, kit);
 const at = e => { const b = world.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-world.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, far: 0 }; pointer = at(e); look(); drag.stack = !!under?.act?.stack; world.setPointerCapture(e.pointerId); });
+world.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, far: 0 }; pointer = at(e); look(); if (e.button === 0 && 'ground' in (under?.act ?? {})) { drag.laid = new Set([under.act.ground]); drag.fresh = !lay(under.act.ground, true); } world.setPointerCapture(e.pointerId); });
 world.addEventListener('pointermove', e => {
   pointer = at(e);
   if (!drag) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   drag.far += Math.abs(dx) + Math.abs(dy);
-  /* the memory outside is drawn nearer by hand; anywhere else a drag turns the picture */
-  if (drag.stack && drag.far > 5) {
-    const r = touch.ray(pointer[0], pointer[1], size[0], size[1]), p = onLevel(r.o, r.d, 0);
-    if (p) { invent.hold(p[0]); const nearer = standAt(p[0]); if (nearer !== made.machine.nearer) make({ nearer }, 'nearer'); }
-  } else if (drag.far > 5) { dials.nudge('turn', -dx * 0.004); dials.nudge('tilt', dy * 0.003); }
+  /* on the ground a hand lays matter, one stroke one step back; anywhere else a drag turns the picture */
+  if (drag.laid) { look(); const i = under?.act?.ground; if (i !== undefined && !drag.laid.has(i)) { drag.laid.add(i); if (lay(i, drag.fresh)) drag.fresh = false; } }
+  else if (drag.far > 5) { dials.nudge('turn', -dx * 0.004); dials.nudge('tilt', dy * 0.003); }
   drag.x = e.clientX; drag.y = e.clientY;
 });
-const drop = e => { const click = drag && drag.far <= 5 && e.type === 'pointerup'; drag = null; invent.hold(null); if (click) { look(); act(under?.act); } if (e.pointerType === 'touch' && !click) pointer = null; };
+const drop = e => { const click = drag && drag.far <= 5 && e.type === 'pointerup' && !drag.laid; drag = null; if (click) { look(); act(under?.act); } if (e.pointerType === 'touch' && !click) pointer = null; };
 world.addEventListener('pointerup', drop);
 world.addEventListener('pointercancel', drop);
 world.addEventListener('pointerleave', () => { if (!drag) pointer = null; });
@@ -211,9 +215,9 @@ world.addEventListener('pointerleave', () => { if (!drag) pointer = null; });
 let ours = 0;   // which of the 240 is gone into: first, one that lives longest
 function look() {
   under = null;
-  if (pointer && !(drag && drag.far > 5)) {
+  if (pointer && !(drag && drag.far > 5 && !drag.laid)) {
     const { o, d } = touch.ray(pointer[0], pointer[1], size[0], size[1]), zoom = dials.value('zoom'), level = dials.value('level'), v = numbers;
-    if (zoom < ZG - 0.03 && level > 2.4) under = invent.pick(o, d);
+    if (zoom < ZG - 0.03 && level > 2.4) under = invent.pick(o, d, made);
     else if (zoom < ZG - 0.03) under = chip.pick(o, d, spanAt(zoom), { ...v, lowest: zoom < WAY.blocks ? lowestOf() : [] });
     else if (zoom < (ZG + 1) / 2) under = gate.pick(o, d, v);
     else under = place.pick(o, d, level, v);
@@ -225,9 +229,7 @@ function look() {
 }
 function act(a) {
   if (!a) return;
-  if ('cell' in a) make({ cells: made.machine.cells ^ (1 << a.cell) }, 'cells');
-  else if (a.stack) make({ outAdds: 1 - made.machine.outAdds }, 'outAdds');
-  else if ('into' in a) { ours = a.into; go('chip/real'); }
+  if ('into' in a) { ours = a.into; go('chip/real'); }
   else if (a.to) { if (words.isOpen()) words.go('lowwires/real'); else aim.zoom = zoomFor(a.to); }
   else if (a.flip) {
     /* flipping shows at the level where things move: from a still one, go there first */
@@ -261,10 +263,11 @@ const mix = (a, b, t) => a + (b - a) * t;
 /* the width of the picture, in words */
 const wide = nm => { const [v, u] = nm >= 1e6 ? [nm / 1e6, 'mm'] : nm >= 1e3 ? [nm / 1e3, 'µm'] : [nm, 'nm']; return word('lab.frame.across', { size: `${v >= 100 ? Math.round(v / 10) * 10 : v >= 10 ? Math.round(v) : v.toFixed(1)} ${u}` }); };
 
+let askedAt = '', asksNow = null;   // the question over the picture, and where and why it came
 let wantNow = 0, beat = 0, flared = 0, flare = 0, stay = 0, standingAt = '', plate = null, plateTo = null;   // plate: where the picture stands while reading (plateAt)
 let last = performance.now(), clock = 0, held = false, on = 0, hash = '', stood = 1;
 function tick(now) {
-  const dt = Math.min(0.1, (now - last) / 1000);
+  const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));   // a frame's own time may lie before the page's first look at the clock
   last = now;
   if (words.isOpen()) { const p = words.place(); aim.zoom = p.zoom; aim.level = p.level; follow = p.follow; plateTo = plateAt(size[0], size[1], p.side, p.opening); idle = 0; }
   /* a wheel that has come to rest lets the level settle on the nearest stop, and the zoom on a place it is close to */
@@ -312,10 +315,12 @@ function tick(now) {
   /* the picture's own piece of the page: all of it while looking, a plate with a clean edge while reading */
   if (read < 0.01) plate = null;
   if (read > 0 && plateTo) plate = (plate ?? plateTo).map((v, i) => v + (plateTo[i] - v) * (still ? 1 : 1 - Math.exp(-dt / 0.14)));
+  /* the question stands above the picture, so the picture leaves it room, most of all where it is tall */
+  const room = (1 - read) * (1 - lean) * mix(0.05, 0.17, smooth(0.5, 0.56, zoom) * smooth(0.68, 0.62, zoom));
   const [W, H] = size, own_ = [0, 0, W, H], cut = plate ? own_.map((v, i) => mix(v, plate[i], read)) : own_, wideOf = Math.min(H / 1.12, W / 1.624);   // wideOf: how many pixels a span is
   const fit = Math.max(0.5, wideOf / Math.min(cut[2] - cut[0], (cut[3] - cut[1]) / 0.7));
   world.style.clipPath = plate ? `inset(${cut[1].toFixed(1)}px ${(W - cut[2]).toFixed(1)}px ${(H - cut[3]).toFixed(1)}px ${cut[0].toFixed(1)}px round ${(W > 900 ? 6 * read : 0).toFixed(1)}px)` : '';
-  stage.setCamera({ span: Math.exp(mix(Math.log(span), Math.log(own.span * mix(tall ? 0.86 : 1, own.page, read)), lean)) * mix(1, fit, read), aside: [(cut[0] + cut[2]) / 2 / W - 0.5, (cut[1] + cut[3]) / 2 / H - 0.5 - (tall ? 0.2 : 0.185) * lean * (1 - read)], center: [center[0] + ox, center[1] - span * 0.085 * Math.max(1, 1.6 * size[1] / size[0]) * (1 - read), center[2] + oz].map((v, i) => mix(v, own.center[i], lean)), tilt: Math.max(0.12, Math.min(1.45, mix(mix(pose.tilt, own.tilt, lean), f.tilt, near) + dials.value('tilt'))), shade: mix(1.5, 0.9, near), turn: mix(mix(pose.turn, own.turn, lean), f.turn, near) + dials.value('turn') });
+  stage.setCamera({ span: Math.exp(mix(Math.log(span), Math.log(own.span * mix(tall ? 0.86 : 1, own.page, read)), lean)) * (1 + room) * mix(1, fit, read), aside: [(cut[0] + cut[2]) / 2 / W - 0.5, (cut[1] + cut[3]) / 2 / H - 0.5 + 0.3 * room - (tall ? 0.16 : 0.115) * lean * (1 - read)], center: [center[0] + ox, center[1] - span * 0.085 * Math.max(1, 1.6 * size[1] / size[0]) * (1 - read), center[2] + oz].map((v, i) => mix(v, own.center[i], lean)), tilt: Math.max(0.12, Math.min(1.45, mix(mix(pose.tilt, own.tilt, lean), f.tilt, near) + dials.value('tilt'))), shade: mix(1.5, 0.9, near), turn: mix(mix(pose.turn, own.turn, lean), f.turn, near) + dials.value('turn') });
 
   /* the input flips once a second where the level shows time slowed; elsewhere nothing visibly moves. A click takes it over */
   if (!held) clock += dt;
@@ -325,7 +330,7 @@ function tick(now) {
   const supply = dials.value('supply'), push = pushAt(supply, threshold), hill = hillAt(on, push);
   const [w, h] = size, height = stage.camera.position.y - center[1];
   const top = smooth(0.4, 0.95, level), bend = smooth(1.05, 1.95, level);
-  invent.update({ machine: made.machine, answer: made.results[made.job], other: JOBS[made.job].other, show: idea, heat, dt, still });
+  invent.update({ made, show: idea, heat, dt, still });
   chip.update({ away: idea, span, height, style, pixels: h, power: clamp((supply - DIALS.supply.min) / (DIALS.supply.max - DIALS.supply.min), 0, 1), fates: answer.fates, ours, heat, job, need: heat > 0 ? lowestOf() : null, dt, still, leave: Math.max(smooth(0.3, 0.8, smooth(ZG, 1, zoom)), smooth(0.1, 0.5, level)) });
   /* the gate stands on the switch's ground: while it is in view the ground takes the gate's cut and keeps the
      switch's own marks off */
@@ -349,15 +354,16 @@ function tick(now) {
   const c = standing(zoom, shownLevel, follow), said = wordsAt(c.address), fill = t => t.replace(/\{(\w+)\}/g, (all, k) => numbers[k] ?? all);
   words.show(c, LEVEL_IDS[Math.round(shownLevel)]);
   const making = c.level === placeAt(zoom).invent;
-  if (document.body.classList.toggle('making', making) && !bench.on) { bench.on = true; bench.update(made); }
+  if (document.body.classList.toggle('making', making) && !bench.on) { bench.on = true; make({}, false); }
   /* stay at a place a little, and it is on your page */
   if (c.address !== standingAt || zoom !== aim.zoom) { standingAt = c.address; stay = 0; } else if (!words.isOpen() && !question.now() && (stay += dt) > 1.6 && stay - dt <= 1.6) words.meet(c.address);
   frame.setFollow(heat);
   words.keeps(`${fill(said.keeps)} ${word('lab.frame.guess', { what: fill(said.guess) })}`);
   frame.setLevel(shownLevel, LEVEL_IDS.filter(l => l in placeAt(zoom).levels));
-  /* the big questions wait where the visitor stands still; they open out with the picture as it is gone into */
-  const p = placeAt(zoom), off = zoom - p.zoom;
-  frame.setSigns(p.asks, question.now() ? 0 : smooth(0.035, 0.008, Math.abs(off)) * (1 - Math.min(1, read * 2)), Math.exp(off * 9));
+  /* one big question stands over the picture where the visitor stands still; what they are doing may bring up another */
+  const p = placeAt(zoom), doing = follow ?? (answer.passes ? 'looking' : 'broken'), stands = Math.abs(zoom - p.zoom) < 0.012;
+  if (stands && !making && askedAt !== `${p.id} ${doing}`) { askedAt = `${p.id} ${doing}`; asksNow = askAt(p.id, doing, visit.heard); visit.heard = [...visit.heard.filter(q => q !== asksNow), asksNow]; save(visit); }
+  frame.setQuestion(making ? null : asksNow, stands && !question.now() ? 1 - Math.min(1, read * 2) : 0);
   document.body.style.setProperty('--read', read.toFixed(3));
   /* a name belongs to its level: between two levels neither level's names are in the way */
   const clear = v => smooth(0.5, 1, v);
@@ -369,7 +375,7 @@ function tick(now) {
   touch.tick(dt);
   stage.render();
 
-  const at = question.now() ? `#ask-${question.now()}` : Number.isInteger(shownLevel) && zoom === c.at[0] ? (making && !follow && !isToday(made.machine) ? `#machine-${codeOf(made.machine)}` : nameOf(c)) : hash.startsWith('#ask-') ? nameOf(find(standing(aim.zoom, aim.level, follow).address)) : hash;
+  const at = question.now() ? `#ask-${question.now()}` : Number.isInteger(shownLevel) && zoom === c.at[0] ? (making && !follow && count(made.columns) ? `#made-${codeOf(made.columns, made.need)}` : nameOf(c)) : hash.startsWith('#ask-') ? nameOf(find(standing(aim.zoom, aim.level, follow).address)) : hash;
   if (at !== hash) { hash = at; try { history.replaceState(null, '', at); } catch { /* a sandboxed page keeps its address */ } }
   window.__lab.frames++;
   requestAnimationFrame(tick);
@@ -377,7 +383,7 @@ function tick(now) {
 
 { const f = fatesAt; for (let v = 80; v <= 180; v++) { const i = f(v / 100).fates.indexOf(0); if (i >= 0) { ours = i; break; } } }
 ask();
-window.__lab = { ready: true, words, make, made, invent, question, batch, look: (x, y) => { pointer = x === null ? null : [x, y]; look(); return under && { name: under.name, line: under.line, act: under.act ?? null }; }, click: () => act(under?.act), frames: 0, dials, stage, place, chip, gate, set, gateAt: ZG,
+window.__lab = { ready: true, words, make, made, lay, invent, question, batch, look: (x, y) => { pointer = x === null ? null : [x, y]; look(); return under && { name: under.name, line: under.line, act: under.act ?? null }; }, click: () => act(under?.act), frames: 0, dials, stage, place, chip, gate, set, gateAt: ZG,
   /* for the look check: be at a zoom and a level at once */
   at: (zoom, level = 0, what = null) => { follow = what; dials.jump('heat', what ? 1 : 0); aim.zoom = zoom; aim.level = level; dials.jump('zoom', zoom); dials.jump('level', level); }, /* for the look check: set the gate's clock, and hold it there */
   clockAt: (t, hold = false) => { clock = t; held = hold; } };

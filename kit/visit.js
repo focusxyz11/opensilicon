@@ -3,7 +3,7 @@
 
 import { FINDINGS } from '../lab/atlas.js';
 
-const KEY = 'open-silicon', EMPTY = { met: [], starts: [], size: 0 };
+const KEY = 'open-silicon', EMPTY = { met: [], starts: [], heard: [], size: 0 };
 export function load() { try { const v = JSON.parse(localStorage.getItem(KEY)); return { ...EMPTY, ...v, met: (v?.met ?? []).filter(a => FINDINGS.some(f => f.address === a)) }; } catch { return { ...EMPTY }; } }
 export function save(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* a browser that keeps nothing */ } }
 

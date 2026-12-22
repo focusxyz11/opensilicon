@@ -20,8 +20,8 @@ export const HEATS = ['#ecc09a', '#ea6a2c', '#a81e0a'];
 
 export const INK = '#1f232b', PAPER = '#f5f2eb', ACCENT = '#3b74e6';
 
-/* a machine as an idea, everywhere one is drawn: what adds, what remembers, and what moves and costs energy */
-export const DOES = { adds: ACCENT, remembers: '#dcc79c', moves: FLOWS.heat };
+/* the matter a machine is made of, wherever one is drawn as an idea, and what moves in it and costs energy */
+export const MATTER = { remembers: '#d9c398', adds: ACCENT, light: '#f4bf1c', news: '#3d9b78' }, MOVES = FLOWS.heat;
 
 const matte = color => ({ color, rough: 0.92, metal: 0 });
 const PLAIN = {

@@ -160,6 +160,17 @@ export const FACTS = [
     figures: { onTop: { value: 141.7, unit: '°C' }, beside: { value: 69.1, unit: '°C', kind: 'estimate', note: 'the report says just under 70' }, year: { value: 2025, unit: '' } }
   },
   {
+    id: 'bond-between-layers',
+    topic: 'new machines',
+    value: '0.02 pJ for each bit across a bond between two chips stacked face to face',
+    detail: "Arm Research's stacked test chip (Project Trishul, 12 nm), joined with hybrid wafer bonds at a pitch of 5.76 µm.",
+    kind: 'reported',
+    source: 'Arm Research',
+    url: 'https://developer.arm.com/community/arm-research/b/articles/posts/3d-stacking-for-next-generation-high-performance-energy-efficient-systems',
+    verified: '2026-11-27',
+    figures: { perBit: { value: 0.02, unit: 'pJ/bit' } }
+  },
+  {
     id: 'only-what-changes',
     topic: 'new machines',
     value: 'A million neurons watching video on 63 mW',

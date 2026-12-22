@@ -44,42 +44,49 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 .make[hidden] { display: none; }
 .make:hover { background: var(--accent-ink); }
 
-/* a machine of one's own: three jobs, five moves, and the ones kept, under its picture */
-.bench { display: none; }
+/* inventing: somebody's need over the picture; under it what the machine gives, and the matter to make it of */
+.need, .bench, .bench-shelf { display: none; }
+body.making .need { display: block; position: absolute; left: 50%; top: 22px; translate: -50% 0; width: min(820px, calc(100% - 500px)); text-align: center; opacity: calc(1 - 2 * var(--read, 0)); }
+body.reading .need, body.asking .need { visibility: hidden; }
+.need h2 { margin: 0; font: 400 31px/1.12 'Instrument Serif', Georgia, serif; text-wrap: balance; }
 body.making .bench { display: block; }
-body.making .caption { width: min(980px, calc(100% - 44px)); }
-body.making .caption::before { display: none; }
-body.making .caption h1 { font-size: 34px; }
-body.making .lead { max-width: none; font-size: 15.5px; margin-top: 2px; }
+body.making .caption { width: min(900px, calc(100% - 44px)); }
+body.making .caption::before, body.making .caption .now, body.making .across { display: none; }
 body.making .control { opacity: 0; visibility: hidden; }
-.bench button { appearance: none; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; border-radius: 6px; }
-.bench button:focus-visible, .make:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.bench-jobs { display: flex; justify-content: center; gap: 14px; margin: 9px 0 8px; }
-.bench .bench-job { flex: 0 0 190px; padding: 5px 10px 8px; border-bottom: 2.5px solid transparent; border-radius: 6px 6px 0 0; }
-.bench-job b { display: block; font: 400 34px/1.05 'Instrument Serif', Georgia, serif; font-variant-numeric: tabular-nums; }
-.bench-job span { display: block; font-size: 14px; font-weight: 600; }
-.bench-job small { display: block; font-size: 12.5px; color: var(--quiet); }
-.bench .bench-job:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
-.bench .bench-job[aria-pressed="true"] { border-bottom-color: var(--accent); }
-.bench .bench-job.bad b { color: color-mix(in srgb, var(--ink) 40%, transparent); }
-.bench .bench-job.bad small { color: var(--heat); font-weight: 600; }
-.bench-moves { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
-.bench .bench-move { padding: 7px 12px; font-size: 13.5px; font-weight: 500; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 24%, transparent); }
-.bench .bench-move:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
-.bench .bench-move[aria-pressed="true"] { background: var(--accent); color: #fff; box-shadow: none; }
-.bench-kin { margin: 7px 0 0; min-height: 1.45em; font-size: 13.5px; color: var(--quiet); text-wrap: balance; }
-.bench-shelf { display: none; }
-body.making .bench-shelf { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; }
-body.making .acts { align-items: center; min-height: 36px; margin-top: 2px; }
-body.making .across { display: none; }
-#frame .names .label { pointer-events: auto; }
-body.making #frame .names .label { pointer-events: none; }   /* a name that says to click a thing must not stand in the way of it */
-.bench-shelf button { appearance: none; border: 0; background: none; font: inherit; color: var(--ink); padding: 6px 2px; cursor: pointer; border-radius: 6px; }
-.bench-shelf button:hover { color: var(--accent-ink); }
-.bench-shelf button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.bench-shelf .kept { padding: 3px; color: color-mix(in srgb, var(--ink) 55%, transparent); line-height: 0; }
-.bench-shelf .kept svg { width: 50px; height: 28px; }
-.bench-shelf .kept[aria-pressed="true"] { color: var(--ink); box-shadow: 0 0 0 2px var(--accent); }
+.need button, .bench button, .bench-shelf button { appearance: none; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; border-radius: 6px; }
+.need button { padding: 4px 2px; font-size: 14px; font-weight: 600; color: var(--accent-ink); }
+.need button:hover, .bench-shelf button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.need button:focus-visible, .bench button:focus-visible, .bench-shelf button:focus-visible, .bench-shelf input:focus-visible, .make:focus-visible, .big-ask:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bench-gives { margin: 0; font: 400 42px/1.05 'Instrument Serif', Georgia, serif; font-variant-numeric: tabular-nums; transition: color 0.2s; }
+.bench-gives.stopped { color: color-mix(in srgb, var(--ink) 38%, transparent); }
+.bench-gives.met { color: #23694f; }
+.bench-state { margin: 3px 0 10px; font-size: 15.5px; min-height: 1.45em; }
+.bench-state.bad { color: var(--heat); font-weight: 600; }
+.bench-matter { display: flex; justify-content: center; gap: 8px; }
+.bench .tool { display: flex; align-items: center; gap: 9px; padding: 8px 14px 8px 9px; font-size: 14px; font-weight: 600; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent); }
+.tool i { width: 24px; height: 24px; border-radius: 4px; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.tool.away i { background: linear-gradient(to top right, transparent 46%, var(--ink) 47% 53%, transparent 54%); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 45%, transparent); }
+.bench .tool:hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.bench .tool[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.tool[aria-pressed="true"] i { box-shadow: none; }
+.tool.away[aria-pressed="true"] i { background: linear-gradient(to top right, transparent 46%, var(--paper) 47% 53%, transparent 54%); box-shadow: inset 0 0 0 1.5px var(--paper); }
+.bench-how { display: flex; justify-content: center; align-items: center; gap: 4px; margin-top: 6px; font-size: 13.5px; }
+.bench-how button { padding: 4px 9px; color: var(--quiet); }
+.bench-how button[aria-pressed="true"] { color: var(--ink); font-weight: 600; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.bench-how.off button { opacity: 0.35; }
+.bench-left { white-space: nowrap; margin-left: 14px; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.bench-kin { margin: 6px 0 0; min-height: 1.45em; font-size: 14px; color: var(--ink); text-wrap: balance; }
+.bench-kept { display: flex; gap: 7px; }
+.bench-shelf .kept { padding: 0; line-height: 0; }
+.kept canvas { width: 28px; height: 28px; border-radius: 3px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 25%, transparent); }
+.bench-shelf .kept[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent); }
+body.making .bench-shelf { display: flex; align-items: center; gap: 16px; font-size: 14px; font-weight: 600; }
+body.making .acts { align-items: center; min-height: 38px; margin-top: 2px; }
+.bench-shelf button { padding: 6px 2px; }
+.bench-shelf button:disabled { opacity: 0.35; cursor: default; text-decoration: none; }
+.bench-name[hidden] { display: none; }
+.bench-name input { width: 150px; padding: 6px 2px; border: 0; border-bottom: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent); background: none; font: 400 18px/1.1 'Instrument Serif', Georgia, serif; color: var(--ink); user-select: text; }
+.bench-name input::placeholder { color: var(--quiet); }
 
 .clock { width: fit-content; margin: 0 auto 8px; font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
 .clock i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--accent); transition: background 0.1s; }
@@ -109,13 +116,10 @@ body.reading .page > .crossing { pointer-events: none; }
 /* between two places: room for the plate to open and the world to travel, and a big question alone under it */
 .crossing { height: 172vh; text-align: center; }
 .page .between { position: sticky; top: 64vh; margin: 72vh auto 0; width: min(calc(var(--reading) * 44), calc(100% - 72px)); padding: 0; text-align: center; font: 400 2.7em/1.1 'Instrument Serif', Georgia, serif; color: var(--print); text-wrap: balance; pointer-events: auto; }
-.between svg { display: block; width: 38px; height: 38px; margin: 0 auto 0.3em; }
 .page .between:hover { text-decoration: none; color: var(--accent-ink); }
-.page button svg, .sign svg, .ask-ways svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .bigs { margin: 1.4em 0; }
 .bigs p { margin: 0 0 0.3em; font-size: 0.8em; color: var(--quiet); }
-.page .big { display: grid; grid-template-columns: 26px 1fr; gap: 0.7em; align-items: start; padding: 0.35em 0; font: 400 1.18em/1.25 'Instrument Serif', Georgia, serif; }
-.big svg { width: 24px; height: 24px; margin-top: 1px; }
+.page .big { padding: 0.35em 0; font: 400 1.18em/1.25 'Instrument Serif', Georgia, serif; }
 .claim .page-where { margin: 0 0 0.3em; font-size: 0.8em; color: var(--quiet); }
 .claim h2 { margin: 0 0 0.35em; font: 400 2.15em/1.1 'Instrument Serif', Georgia, serif; text-wrap: balance; }
 .claim .page-lead { font-size: 1.06em; line-height: 1.55; font-weight: 500; }
@@ -232,21 +236,13 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .bar i::after { right: 0; }
 .bar span { position: absolute; left: 0; top: 0; font-size: 11.5px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 0 3px var(--sky), 0 0 6px var(--sky); }
 
-/* the big questions waiting in the picture: a mark, and pointed at, what it asks */
-.signs { position: absolute; inset: 0; overflow: hidden; }
-.sign { position: absolute; left: -23px; top: -23px; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--paper) 92%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent), 0 6px 18px rgba(31, 35, 43, 0.13); color: var(--ink); cursor: pointer; visibility: hidden; opacity: 0; }
-.sign.on { visibility: visible; }
-#frame .sign:not(.on) { pointer-events: none; }
-#frame .sign svg { stroke-width: 2; }
-.sign svg { width: 24px; height: 24px; transition: scale 0.18s; }
-.sign span { position: absolute; top: 50%; width: 270px; translate: 0 -50%; padding: 10px 14px 11px; border-radius: 8px; background: color-mix(in srgb, var(--paper) 97%, transparent); font: 400 20px/1.16 'Instrument Serif', Georgia, serif; text-align: left; text-wrap: balance; opacity: 0; pointer-events: none; transition: opacity 0.14s; }
-.sign[data-side="right"] span { left: 56px; }
-.sign[data-side="left"] span { right: 56px; }
-.sign:hover { z-index: 2; }
-.sign:hover svg { scale: 1.12; }
-.sign:hover, .sign:focus-visible { background: var(--ink); color: var(--paper); }
-.sign:hover span, .sign:focus-visible span { opacity: 1; color: var(--ink); }
-.sign:focus-visible, .ask-page button:focus-visible, .ask-picture:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* the big question that stands over the picture, as itself */
+.big-ask { appearance: none; position: absolute; left: 50%; top: 62px; translate: -50% 0; width: min(700px, calc(100% - 80px)); padding: 6px 20px 8px; border: 0; border-radius: 8px; background: none; font: 400 30px/1.12 'Instrument Serif', Georgia, serif; color: var(--ink); text-align: center; text-wrap: balance; cursor: pointer; opacity: 0; visibility: hidden; }
+.big-ask::before { content: ''; position: absolute; z-index: -1; inset: -34px -90px -30px; background: radial-gradient(closest-side, color-mix(in srgb, var(--sky) 88%, transparent) 40%, transparent); }
+.big-ask.long { font-size: 23px; line-height: 1.16; width: min(760px, calc(100% - 80px)); }
+.big-ask small { display: block; margin-top: 5px; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); }
+.big-ask:hover small { text-decoration: underline; text-underline-offset: 3px; }
+.ask-page button:focus-visible, .ask-picture:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* a big question, met: it opens out of its mark over the same sky, and everything on it stands in the middle */
 .ask-page { position: absolute; inset: 0; z-index: 5; overflow-y: auto; overscroll-behavior: contain; background: var(--paper); clip-path: circle(0 at var(--x, 50%) var(--y, 40%)); visibility: hidden; transition: clip-path 0.5s cubic-bezier(0.5, 0, 0.3, 1), visibility 0s 0.5s; text-align: center; font-size: 17px; line-height: 1.55; }
@@ -279,9 +275,8 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .ask-ways > div { margin-bottom: 34px; }
 .ask-ways button { appearance: none; border: 0; background: none; margin: 0 12px; padding: 6px 2px; font: 600 16px Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
 .ask-ways button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.ask-ways div:last-child button { display: grid; grid-template-columns: 26px auto; gap: 12px; align-items: center; margin: 0 auto; text-align: left; font: 400 22px/1.2 'Instrument Serif', Georgia, serif; }
+.ask-ways div:last-child button { display: block; margin: 0 auto; text-wrap: balance; font: 400 22px/1.2 'Instrument Serif', Georgia, serif; }
 .ask-ways i { font-style: normal; }
-.ask-ways svg { width: 24px; height: 24px; }
 .ask-guess { font-size: 13.5px; color: var(--quiet); text-wrap: balance; }
 .ask-close { appearance: none; position: fixed; left: 20px; top: 14px; z-index: 6; border: 0; background: var(--paper); padding: 6px 10px; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
 .ask-close:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -301,26 +296,25 @@ body.asking .find { visibility: hidden; }
   .make { padding: 5px 9px 6px; }
   .acts { gap: 12px; }
   .acts button { font-size: 12.5px !important; white-space: nowrap; }
-  body.making .sign { display: none; }
-  body.making .caption { bottom: 118px; width: calc(100% - 24px); }
-  body.making .caption h1 { font-size: 27px; }
-  body.making .lead { font-size: 14px; line-height: 1.35; }
+  body.making .caption { bottom: 118px; width: calc(100% - 20px); }
   body.making .foot .control { display: none; }
-  .bench-jobs { gap: 2px; margin: 5px 0; }
-  .bench .bench-job { flex: 1 1 0; padding: 3px 2px 5px; }
-  .bench-job b { font-size: 26px; } .bench-job span { font-size: 12.5px; } .bench-job small { font-size: 11px; }
-  .bench-moves { gap: 5px; }
-  .bench .bench-move { padding: 6px 9px; font-size: 12.5px; }
-  .bench-kin { font-size: 12px; margin-top: 4px; }
+  body.making .need { top: 48px; width: calc(100% - 40px); }
+  .need h2 { font-size: 23px; }
+  .bench-gives { font-size: 32px; }
+  .bench-state { font-size: 13.5px; margin: 2px 0 6px; }
+  .bench-matter { gap: 4px; }
+  .bench .tool { flex: 1 1 0; flex-direction: column; gap: 4px; padding: 6px 2px; font-size: 11.5px; }
+  .bench-kin { font-size: 12px; margin-top: 3px; }
+  .bench-name input { width: 130px; font-size: 16px; }
+  .bench-how { font-size: 12px; white-space: nowrap; } .bench-how button { padding: 3px 7px; } .bench-left { margin-left: 4px; }
+  body.making .acts, body.making .bench-shelf { flex-wrap: wrap; justify-content: center; gap: 0 13px; }
+  .big-ask { top: 50px; width: calc(100% - 30px); padding: 4px 6px; font-size: 23px; } .big-ask.long { font-size: 18px; width: calc(100% - 30px); }
   .foot { left: 20px; right: 20px; bottom: 10px; grid-template-columns: 1fr; gap: 8px; }
   .levels { order: 2; width: 100%; }
   .zoom { padding-bottom: 32px; }
   .stop { font-size: 12px; }
   .control { justify-self: stretch; width: 100%; order: 3; }
   .control .says { display: none !important; }
-  .sign { width: 38px; height: 38px; left: -19px; top: -19px; }
-  .sign svg { width: 20px; height: 20px; }
-  .sign span { display: none; }
   /* reading on a narrow screen: the picture keeps the top of the page, the words the rest */
   .page { top: calc(36% + 44px); padding-top: 5vh; }
   .page > [data-side] { width: auto; margin-left: 22px; margin-right: 22px; }
