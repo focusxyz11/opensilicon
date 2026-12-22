@@ -41,7 +41,7 @@ export function createBoxes(stage) {
     shader.uniforms.uHeat = heat;
     shader.uniforms.uBeat = beat;
     shader.fragmentShader = NOISE + shader.fragmentShader
-      .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = mix(uSide, diffuseColor.rgb, smoothstep(0.3, 0.7, abs(vUp)));\nfloat grainAt = vnoise(vAt * 0.8) * 0.5 + vnoise(vAt * 2.6) * 0.5;\ndiffuseColor.rgb *= 1.0 + uGrain * 0.17 * (grainAt - 0.5);\nfloat hot = uHeat * smoothstep(0.0, 0.34, vHeat);\ndiffuseColor.rgb = mix(diffuseColor.rgb, heatTone(vHeat) * (0.82 + 0.18 * abs(vUp)), 0.94 * hot);')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 flank = uSide;\n#ifdef USE_COLOR\nflank *= vColor.rgb;\n#endif\ndiffuseColor.rgb = mix(flank, diffuseColor.rgb, smoothstep(0.3, 0.7, abs(vUp)));\nfloat grainAt = vnoise(vAt * 0.8) * 0.5 + vnoise(vAt * 2.6) * 0.5;\ndiffuseColor.rgb *= 1.0 + uGrain * 0.17 * (grainAt - 0.5);\nfloat hot = uHeat * smoothstep(0.0, 0.34, vHeat);\ndiffuseColor.rgb = mix(diffuseColor.rgb, heatTone(vHeat) * (0.82 + 0.18 * abs(vUp)), 0.94 * hot);')
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += heatTone(vHeat) * hot * vHeat * (0.3 + 0.1 * sin(uBeat * 2.2 + vOwn * 6.283));')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor * (1.0 + uGrain * 0.8 * (grainAt - 0.5)), 0.05, 1.0);');
   };

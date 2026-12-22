@@ -11,7 +11,7 @@ import flip, { V_START } from '../engines/flip.js';
 import { figure } from '../engines/data/facts.js';
 import { word } from '../words/index.js';
 import { SIZE, BENT } from '../places/switch/size.js';
-import { madeWords, bare, judge, NEED_IDS } from './made.js';
+import wait from '../engines/wait.js';
 
 const nm = (k, id = 'ibm-2nm-nanosheet') => `${figure(id, k).value} nm`;
 const sig2 = x => { const p = 10 ** (Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p; };
@@ -27,13 +27,14 @@ export const PULL = {
   supply: { min: 0.8, max: 1.8, steps: 100, name: 'voltage', show: volts },
   copies: { min: 1e3, max: 1e10, steps: 70, log: true, name: 'copies', show: count },
   years: { min: 1, max: 20, steps: 19, name: 'yearsOfUse', show: span },
-  far: { min: 0, max: 20, steps: 20, name: 'fromOutside', show: String }
+  far: { min: 0, max: 20, steps: 20, name: 'fromOutside', show: String },
+  answers: { min: 1, max: 1024, steps: 40, log: true, name: 'atOnce', show: n => (n === 1 ? say('oneAnswer') : say('answers', n.toLocaleString('en-US'))) }
 };
 export const pulled = (k, v, by) => {
   const p = PULL[k], f = p.log ? Math.log10 : x => x, g = p.log ? x => 10 ** x : x => x;
   const t = Math.max(0, Math.min(p.steps, Math.round(((f(v) - f(p.min)) / (f(p.max) - f(p.min))) * p.steps) + by));
   const out = g(f(p.min) + (t / p.steps) * (f(p.max) - f(p.min)));
-  return k === 'years' || k === 'far' ? Math.round(out) : k === 'supply' ? Math.round(out * 100) / 100 : out;
+  return k === 'years' || k === 'far' || k === 'answers' ? Math.round(out) : k === 'supply' ? Math.round(out * 100) / 100 : out;
 };
 
 /* a share, never shown as none when there is some */
@@ -47,11 +48,19 @@ const fixed = () => {
     floor: `${runEngine(swing, { temperature: 300.15 }).values.swing.toFixed(1)} mV`,
     floorHot: `${runEngine(swing, { temperature: HOT + 273.15 }).values.swing.toFixed(1)} mV`, hotAt: `${HOT} °C`, hotter: say('times', Math.round(hot.off / s.off)),
     start: volts(V_START), gates: String(sig2(runEngine(wire).values.gates)),
+    transistors: say('billions', figure('nvidia-h100', 'transistors').value), die: `${figure('nvidia-h100', 'die').value} mm²`, boxPower: `${figure('nvidia-dgx-h100', 'power').value} kW`, sumsGrew: String(figure('sums-and-road', 'sums').value), roadGrew: String(figure('sums-and-road', 'road').value), cells: String(Math.round(SIZE.sheetThick / figure('silicon-crystal', 'cell').value)),
     sram: String(sig2(f.onChip)), dram: sig2(f.outside).toLocaleString('en-US'),
     skin: (BENT.oxide / SIZE.oxide).toFixed(1), sheets: (BENT.sheetThick / SIZE.sheetThick).toFixed(1)
   };
 };
 let kept = null;
+
+/* how much of the machine waits (engines/wait.js): { busy: %, limit: 'road' or 'sums', … } */
+export const waitAt = answers => { const r = runEngine(wait, { answers }); return { ...r.values, limit: r.limit }; };
+const waitWords = answers => {
+  const w = waitAt(answers), few = Math.max(1, sig2(w.busy));
+  return { busy: say('ofHundred', w.busy < 1 ? say('lessThanOne') : Math.min(100, Math.round(w.busy < 10 ? few : w.busy))), could: String(sig2(w.could)), words: String(sig2(w.words)) };
+};
 
 /* where the energy of the plain job goes, in percent: { adds, near, away } */
 export const jobAt = far => runEngine(job, { far }).values;
@@ -61,7 +70,7 @@ export const needOf = v => runEngine(flip, { supply: v }).values.heat;
 /* state: { supply, copies, years, far, batch, alive, heat, passes, reads, least, most: the lowest voltages of the
    luckiest and the unluckiest chip } */
 export const valuesAt = s => ({
-  ...madeWords(s.made ?? { columns: bare(), need: NEED_IDS[0], judged: judge(bare(), NEED_IDS[0]) }),
+  ...waitWords(s.answers ?? 1),
   ...(kept ??= fixed()), ...Object.fromEntries(Object.entries(jobAt(s.far ?? 1)).map(([k, v]) => [k, share(v)])),
   batch: String(s.batch ?? 1), least: s.least ? `${Math.round(needOf(s.least))}%` : '', most: s.most ? `${Math.round(needOf(s.most))}%` : '', alive: String(s.alive), heat: `${s.heat.toFixed(0)}%`,
   reads: s.reads === 'neither' ? say('neither') : word('lab.numbers.bit', { bit: s.reads }),

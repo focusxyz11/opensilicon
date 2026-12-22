@@ -6,7 +6,7 @@
    A question's picture is questions/<id>.js: { engine, start, two, steps, better, input, read, draw }. It is drawn on
    the open sky, in the frame's own colours (pen, below); its words are words/en/questions.js. */
 
-import { QUESTIONS, placesOf } from '../lab/atlas.js';
+import { QUESTIONS, ADDRESSES, placesOf } from '../lab/atlas.js';
 import { word } from '../words/index.js';
 import { runEngine } from '../engines/contract.js';
 
@@ -100,7 +100,7 @@ export function createQuestion(host, { onPlace, onOpen, visit, onKeep, still }) 
     const why = el('div', 'ask-why'); for (const k of ['chip', 'ai', 'beyond']) { const d = el('div'); d.append(el('h3', '', word(`lab.question.${k}`)), el('p', '', say(k))); why.append(d); }
     const open = el('div', 'ask-open'); open.append(el('span', '', word('lab.question.open')), el('p', '', say('open')));
     const ways = el('div', 'ask-ways'), felt = el('div'), meets = el('div'), b = (text, f) => { const x = el('button', '', text); x.type = 'button'; x.addEventListener('click', f); return x; };
-    felt.append(el('span', '', word('lab.question.met')), ...placesOf(id).map(p => b(word(`${p}.rail`), () => { show(null); onPlace(`${p}/real`); })));
+    felt.append(el('span', '', word('lab.question.met')), ...placesOf(id).map(p => b(word(`${p}.rail`), () => { show(null); onPlace(ADDRESSES.find(a => a.place === p).address); })));
     meets.append(el('span', '', word('lab.question.meets')), ...QUESTIONS.find(q => q.id === id).meets.map(q => { const x = b('', () => show(q)); x.append(el('i', '', word(`questions.${q}.ask`))); return x; }));
     ways.append(felt, meets);
     inside.replaceChildren(ask, el('p', 'ask-stands', say('stands')), canvas, el('p', 'ask-drag', say('drag')), reads, dare, why, open, ways, el('p', 'ask-guess', word('lab.frame.guess', { what: say('guess') })));

@@ -105,7 +105,7 @@ test('the way down is a journey: the zoom dial has a top speed', () => {
   const d = createDials();
   d.set('zoom', 1);
   d.tick(0.1);
-  assert.ok(d.value('zoom') <= DIALS.zoom.speed * 0.1 + 1e-9);
+  assert.ok(d.value('zoom') <= DIALS.zoom.min + DIALS.zoom.speed * 0.1 + 1e-9);
   for (let i = 0; i < 1200; i++) d.tick(1 / 60);
   assert.equal(d.value('zoom'), 1);
 });

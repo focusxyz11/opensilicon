@@ -6,7 +6,10 @@
    To add a language: copy words/en/ to words/<code>/, translate the strings, and add the code to LANGUAGES. */
 
 import lab from './en/lab.js';
-import chips from './en/chips.js';
+import whole from './en/whole.js';
+import mind from './en/mind.js';
+import machine from './en/machine.js';
+import package_ from './en/package.js';
 import chip from './en/chip.js';
 import blocks from './en/blocks.js';
 import topwires from './en/topwires.js';
@@ -14,10 +17,11 @@ import wiring from './en/wiring.js';
 import lowwires from './en/lowwires.js';
 import gate from './en/gate.js';
 import switch_ from './en/switch.js';
+import atom from './en/atom.js';
 import questions from './en/questions.js';
 import { find } from '../lab/atlas.js';
 
-export const ENGLISH = { lab, questions, chips, chip, blocks, topwires, wiring, lowwires, gate, switch: switch_ };
+export const ENGLISH = { lab, questions, whole, mind, machine, package: package_, chip, blocks, topwires, wiring, lowwires, gate, switch: switch_, atom };
 export const LANGUAGES = ['en'];
 
 let now = ENGLISH, language = 'en';

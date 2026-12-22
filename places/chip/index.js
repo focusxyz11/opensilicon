@@ -198,14 +198,14 @@ export function createChip(stage, kit) {
   /* state: { span: the width of the view in nm, height: the camera's height above what it looks at, style, pixels:
      the picture's height in pixels, power: how high the supply is set, 0 to 1, fates: each chip's (0 alive, 1 worn
      out, 2 dead), dt, still, leave: 0 to 1 as the gate's wiring is left behind } */
-  function update({ span, height, style, pixels, power, fates, dt, still, leave = 0, ours: at = 0, heat = 0, need = null, job, away = 0 }) {
+  function update({ span, height, style, pixels, power, fates, dt, still, leave = 0, ours: at = 0, heat = 0, need = null, job }) {
     if (at !== chosen) { chosen = at; needNow = null; lifeNow.fill(-1); }
     followed = heat;
     const done = liftNow = liftsAt(span), apart = apartNow = apartAt(span), sunk = sunkAt(span);
     const rise = l => smooth(0, 1, l) * height * 0.5, fade = l => 1 - smooth(0.35, 0.95, l), shadeOf = l => 1 - smooth(0.04, 0.5, l);
     const perNm = pixels / (span * 1.12);
     near = span < 2100 ? 1 : 0;   // the switches under the wiring show from here on: said first, whether or not anything of the chip is still drawn
-    group.visible = leave < 1 && away < 0.98;   // away: how far the city has turned to an idea (places/invent)
+    group.visible = leave < 1;
     if (!group.visible) return;
 
     /* all the chips, each with its fate */
@@ -245,7 +245,7 @@ export function createChip(stage, kit) {
 
     floor.visible = span > 4e5;
     floor.material.opacity = style.shadow;
-    body.visible = span > 3e3 && away < 0.5;
+    body.visible = span > 3e3;
     top.visible = done[0] < 1;
     top.position.y = rise(done[0]);
     /* followed: by one chip the coat turns to glass, and the blocks' heat shows through it */
@@ -263,7 +263,7 @@ export function createChip(stage, kit) {
     coatLook.color.setRGB(...blend(mean, k.color, show), THREE.SRGBColorSpace).multiplyScalar(ours);
     bumpLook.roughness = c.rough;
     bumpLook.metalness = c.metal;
-    entry.visible = span > 1.5e5 && tray < 1 && away < 0.3;
+    entry.visible = span > 1.5e5 && tray < 1;
     light(inLook, power);
     inLook.opacity = smooth(1.5e5, 2.6e5, span);
 
@@ -312,11 +312,11 @@ export function createChip(stage, kit) {
       plateLook.color.multiplyScalar(0.3).lerp(tone.set('#4a4643').lerp(ground, sunk), mix(0.6, 0.95, sunk));
       plateLook.metalness *= 0.4;
       plateLook.roughness = 0.75;
-      plateLook.opacity = (1 - gone) * (1 - away);
+      plateLook.opacity = 1 - gone;
     }
     tiles.visible = sunk < 1 && (done[0] > 0 || glass > 0.01);
     if (heat > 0 && job) warmTiles(job);
-    runners.update({ show: heat * smooth(1.6e7, 9e6, span) * smooth(2.4e5, 6e5, span) * (1 - sunk) * (1 - away), span, dt: still ? 0 : dt, job });
+    runners.update({ show: heat * smooth(1.6e7, 9e6, span) * smooth(2.4e5, 6e5, span) * (1 - sunk), span, dt: still ? 0 : dt, job });
     tiles.position.y = y - (LAYERS[16].y - 2 - 1200);
     const TONE = { logic: 0.5, memory: 0.8, io: 1.6, other: 1.25 };
     for (const [kind, look] of Object.entries(tileLooks)) { 
@@ -324,7 +324,7 @@ export function createChip(stage, kit) {
       if (kind === 'logic') look.color.lerp(shade, 0.3);
       look.color.multiplyScalar(ours);
       look.metalness *= 0.5;
-      look.opacity = (1 - sunk) * (1 - away);
+      look.opacity = 1 - sunk;
     }
 
     focus = focusAt(span);
@@ -363,7 +363,7 @@ export function createChip(stage, kit) {
       const [x, z] = trayAt(k).map((c, n) => c - trayAt(chosen)[n]);
       if (Math.abs(p[0] - x) > half || Math.abs(p[2] - z) > half) return null;
       const drop = (1 - life[k]) * DIE.thick * 0.72, lowest = v.lowest[k];
-      return { ...part('chips', !lowest ? 'dead' : v.followed ? 'needs' : 'chip', { n: k + 1, volts: volts(lowest), need: `${Math.round(needOf(lowest))}%`, start: v.start }), boxes: [[x - half, x + half, -drop + BUMP.tall * 0.6, -drop + BUMP.tall * 1.6, z - half, z + half]], proud: span * 0.0012, act: { into: k } };
+      return { ...part('chip', !lowest ? 'dead' : v.followed ? 'needs' : 'chip', { n: k + 1, volts: volts(lowest), need: `${Math.round(needOf(lowest))}%`, start: v.start }), boxes: [[x - half, x + half, -drop + BUMP.tall * 0.6, -drop + BUMP.tall * 1.6, z - half, z + half]], proud: span * 0.0012, act: { into: k } };
     }
     if (tiles.visible && liftNow[0] > 0.5 && span > 1.3e5) {
       const y = tiles.position.y + blockTop - 800, p = onLevel(o, d, y);

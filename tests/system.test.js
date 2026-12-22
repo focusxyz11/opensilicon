@@ -6,15 +6,19 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PLACES, ADDRESSES, FOLLOWED, FINDINGS, FOLLOWS, QUESTIONS, askAt, placesOf, find, standing } from '../lab/atlas.js';
-import { startOf, elsewhere } from '../kit/visit.js';
+import { PLACES, LAYERS, DIVE, ADDRESSES, FOLLOWED, FINDINGS, FOLLOWS, QUESTIONS, HOME, STACK, alike, askAt, asksOf, onStack, placesOf, find, standing } from '../lab/atlas.js';
+import { elsewhere } from '../kit/visit.js';
 import { map } from '../lab/map.mjs';
-import { valuesAt, PULL } from '../lab/numbers.js';
+import { valuesAt, PULL, waitAt } from '../lab/numbers.js';
 import { ENGLISH, LANGUAGES, everyString, speak, word, wordsAt, labelsOf, part } from '../words/index.js';
 import { FACTS } from '../engines/data/facts.js';
 import { runEngine } from '../engines/contract.js';
 import { index, search } from '../kit/find.js';
-import { NEED_IDS, NEEDS, KIND_IDS, KINDS, TODAY, TRAITS, SIDE, bare, put, judge, count, codeOf, readCode, gives, says, kinOf, pieceOf } from '../lab/made.js';
+import { live, NEEDS, KINDS, SIDE } from '../engines/ground.js';
+import { createStack, COUNT } from '../places/stack/index.js';
+import { createBoxes } from '../kit/boxes.js';
+import * as THREE from '../kit/vendor/three.min.js';
+import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
 import { plateAt } from '../kit/words.js';
 import { LEVEL_IDS } from '../kit/levels.js';
 
@@ -27,7 +31,7 @@ const V = valuesAt({ supply: 1.2, alive: 200, heat: 44, passes: true, reads: '0'
 test('every address is whole: it stands somewhere, says everything, asks and leads on', () => {
   for (const a of FINDINGS) {
     const w = wordsAt(a.address), at = a.address;
-    assert.equal(standing(...a.at, a.follow), a, at);
+    assert.equal(a.at.up ? onStack(a.at.open, a.at.deep) : standing(a.at.zoom, a.at.level, a.follow), a, at);
     for (const k of ['name', 'lead', 'keeps', 'guess']) assert.ok(typeof w[k] === 'string' && w[k], `${at} has no ${k}`);
     assert.ok(w.body.length && w.lead.length < 130, at);
     assert.equal(w.asks.length, a.leads.length, `${at}: one place to lead to for each question`);
@@ -35,12 +39,51 @@ test('every address is whole: it stands somewhere, says everything, asks and lea
     a.leads.forEach((to, i) => { assert.notEqual(find(to), a); assert.match(w.asks[i], /\?$/); });
     w.sources.forEach(s => assert.ok(s, `${at}: a source with no name`));
   }
-  const order = ADDRESSES.map(a => a.at[0] * 100 + a.at[1]);
-  assert.deepEqual(order, [...order].sort((a, b) => a - b), 'in the order the dive meets them');
-  for (const p of PLACES) { assert.ok(p.levels.real, `${p.id}: every visit starts at Real`); assert.deepEqual(Object.keys(ENGLISH[p.id].levels).sort(), Object.keys(p.levels).sort(), `${p.id}: words and atlas list the same levels`); }
-  /* what can be followed can be followed everywhere, and at every level there is something to say */
-  for (const f of FOLLOWS) for (const p of PLACES) { assert.ok(p.follow?.[f]?.real, `${f} is lost at ${p.id}`); for (const a of ADDRESSES.filter(a => a.place === p.id)) assert.equal(standing(...a.at, f).follow, f); assert.deepEqual(Object.keys(ENGLISH[p.id].follow[f]).sort(), Object.keys(p.follow[f]).sort(), `${p.id}: words and atlas follow ${f} at the same levels`); }
+  const zooms = DIVE.map(p => p.zoom);
+  assert.deepEqual(zooms, [...zooms].sort((a, b) => a - b), 'in the order the way down meets them');
+  for (const p of PLACES) assert.deepEqual(Object.keys(ENGLISH[p.id].levels).sort(), Object.keys(p.levels).sort(), `${p.id}: words and atlas list the same levels`);
+  /* what can be followed can be followed everywhere inside, and at every level there is something to say */
+  for (const f of FOLLOWS) for (const p of DIVE) { assert.ok(p.follow?.[f]?.real, `${f} is lost at ${p.id}`); for (const a of ADDRESSES.filter(a => a.place === p.id && a.level !== STACK)) assert.equal(standing(a.at.zoom, a.at.level, f).follow, f); assert.deepEqual(Object.keys(ENGLISH[p.id].follow[f]).sort(), Object.keys(p.follow[f]).sort(), `${p.id}: words and atlas follow ${f} at the same levels`); }
   assert.deepEqual(Object.keys(ENGLISH).sort(), ['lab', 'questions', ...PLACES.map(p => p.id)].sort(), 'one file of words a place');
+});
+
+test('one stack, and every layer has the same shape: a line, a plate with named parts, a way down, questions, words', () => {
+  assert.equal(LAYERS.length, 8);
+  assert.equal(COUNT, LAYERS.length);
+  assert.deepEqual(LAYERS.map(p => p.layer), LAYERS.map((_, i) => i), 'counted from the top');
+  assert.equal(HOME, `whole/${STACK}`);
+  const kit = { boxes: () => ({}), balls: () => ({}) };
+  LAYERS.forEach((p, i) => {
+    const w = ENGLISH[p.id];
+    assert.ok(p.levels[STACK], `${p.id} is not on the stack`);
+    assert.ok(p.asks.length >= 2, `${p.id} asks nothing big`);
+    assert.ok(w.rail && w.line && w.line.length < 50 && Object.keys(w.parts).length >= 2 && Object.keys(w.labels).length >= 2, `${p.id}: its name, what it is in a line, and what its parts are`);
+    /* the dial's choice is kept from layer to layer wherever it is built, and else the plate is shown */
+    for (const l of [STACK, ...LEVEL_IDS]) assert.equal(alike(i, l).address, `${p.id}/${p.levels[l] ? l : STACK}`);
+    /* the big question under each layer in the document is its own */
+    assert.ok(asksOf(p.id).length);
+  });
+});
+
+test('the plates are really nested: each has a door to the next, and every part and name on them has its words', () => {
+  const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, stack = createStack(stage, createBoxes(stage));
+  stack.plates.forEach((p, i) => {
+    const id = LAYERS[i].id, last = i === COUNT - 1, doors = p.spots.filter(s => s.door);
+    assert.equal(doors.length, last ? 0 : 1, `${id}: one way down`);
+    if (!last) { const { at, scale } = stack.doorOf(i); assert.ok(scale > 0.02 && scale < 0.6 && Math.abs(at[0]) < 50 && Math.abs(at[2]) < 22, `${id}: its door lies on the plate, and what is behind it is smaller`); }
+    for (const s of p.spots) { assert.ok(ENGLISH[id].parts[s.id]?.name && ENGLISH[id].parts[s.id]?.line, `${id}: the part ${s.id} says nothing`); if (s.name) assert.ok(s.name in ENGLISH[id].labels, `${id}: ${s.name} has no name`); }
+    p.update(1, { dt: 0.016, still: false, busy: 0.4 });
+  });
+  /* the problem is one line under one plate */
+  for (let k = 0; k < 200; k++) stack.update(k / 60, { dt: 1 / 60, still: false, busy: 0.1, problem: 2 });
+  assert.deepEqual(stack.plates.map(p => (p.warm > 0.5 ? 1 : 0)), [0, 0, 1, 0, 0, 0, 0, 0]);
+});
+
+test('the problem is where an engine says it is, and moves when the work changes', () => {
+  assert.equal(waitAt(1).limit, 'road');
+  assert.equal(waitAt(1024).limit, 'sums');
+  let last = 0; for (const n of [1, 4, 16, 64, 256, 1024]) { const b = waitAt(n).busy; assert.ok(b >= last && b <= 100); last = b; }
+  for (const k of ['road', 'sums']) assert.ok(word(`lab.frame.${k}`));
 });
 
 test('no number is typed into a sentence, and every brace can be filled', () => {
@@ -80,12 +123,9 @@ test('a language may be partial and never breaks what it does not translate', as
   assert.equal(JSON.stringify(everyString(ENGLISH, s => s)), JSON.stringify(ENGLISH), 'strings only');
 });
 
-test('there is no way laid out: from anywhere everything can be reached, and no visit has to begin like the last', () => {
+test('there is no way laid out: from anywhere the questions lead almost everywhere', () => {
   for (const a of FINDINGS) { const seen = new Set([a.address]), next = [a.address]; while (next.length) for (const to of find(next.pop()).leads) if (!seen.has(to)) { seen.add(to); next.push(to); } assert.ok(seen.size >= FINDINGS.length * 0.7, `from ${a.address} the questions lead to only ${seen.size} of ${FINDINGS.length}`); }
-  let n = 0; const roll = () => (n = (n * 16807 + 11) % 2147483647) / 2147483647, met = [], starts = [];
-  assert.equal(startOf({ met, starts }, roll), 'chips/real', 'the first visit begins among the chips');
-  for (let i = 0; i < 40; i++) { const s = startOf({ met, starts: ['chips/real', ...starts] }, roll); assert.equal(find(s).level, 'real'); assert.ok(!starts.slice(-5).includes(s)); starts.push(s); }
-  assert.ok(new Set(starts).size > 8);
+  let n = 0; const roll = () => (n = (n * 16807 + 11) % 2147483647) / 2147483647;
   assert.ok(!elsewhere(['gate/idea'], ['gate/real'], 3, roll).includes('gate/idea'), 'what is not met yet comes first');
   assert.equal(new Set(elsewhere([], [], 3, roll).map(a => find(a).place)).size, 3);
 });
@@ -94,7 +134,7 @@ test('no question owns a place: several wait in each, most are met in several, a
   const ids = QUESTIONS.map(q => q.id);
   assert.deepEqual(Object.keys(ENGLISH.questions).sort(), [...ids].sort(), 'words and atlas list the same questions');
   assert.deepEqual(ALL.filter(f => f.startsWith('questions/')).sort(), ids.map(i => `questions/${i}.js`).sort(), 'one picture a question');
-  for (const p of PLACES) {
+  for (const p of PLACES.filter(p => p.id !== 'whole')) {
     assert.ok(p.asks.length >= 2 && p.asks.length <= 4 && new Set(p.asks).size === p.asks.length && p.asks.every(q => ids.includes(q)), `${p.id}: a few questions, never one and never a wall of them`);
     /* one at a time, in words, another each time; what the visitor is doing can bring one up */
     const heard = []; for (let i = 0; i < p.asks.length; i++) heard.push(askAt(p.id, 'looking', heard));
@@ -117,57 +157,17 @@ test('no question owns a place: several wait in each, most are met in several, a
   }
 });
 
-test('what a visitor makes is an idea, never Real: free matter on an empty ground, where laws answer and nothing is suggested', () => {
-  for (const p of PLACES) if (p.invent) { assert.equal(p.invent, 'idea'); assert.ok(p.levels.idea); assert.match(wordsAt(`${p.id}/idea`).guess, /Nobody has built/); }
-  /* every mixture is something, and can be named */
-  for (let v = 1; v < 16; v++) assert.ok(pieceOf(v).name && pieceOf(v).line);
-  for (const n of NEED_IDS) {
-    const nothing = judge(bare(), n), today = judge(TODAY[n], n);
-    assert.equal(nothing.stops, 'empty'); assert.equal(nothing.energy, null);
-    assert.ok(Math.abs(today.times - 1) < 1e-9 && !today.met, `${n}: today's machine is the measure, and is not enough`);
-    assert.ok(count(TODAY[n]) <= NEEDS[n].pieces);
-    for (const j of [nothing, today]) assert.doesNotMatch(says(j, n) + gives(n, j.times), /[{}]/);
-  }
-  /* matter: kinds mix in a piece and share its room, stack, run out, and end where the ground does */
-  const mid = 4 * SIDE + 4, one = put(bare(), 'forest', mid, 'remembers', 'in'), both = put(one, 'forest', mid, 'adds', 'in'), tower = put(one, 'forest', mid, 'adds', 'on');
-  assert.deepEqual(both[mid], [KINDS.remembers | KINDS.adds]); assert.deepEqual(tower[mid], [KINDS.remembers, KINDS.adds]); assert.deepEqual(put(both, 'forest', mid, 'away')[mid], []);
-  assert.equal(put(one, 'forest', mid, 'remembers', 'in'), null); assert.equal(put(bare(), 'pocket', 0, 'adds', 'in'), 'edge');
-  let c = bare(); for (let i = 0; i < NEEDS.forest.pieces; i++) c = put(c, 'forest', i, 'adds', 'in');
-  assert.equal(put(c, 'forest', 40, 'adds', 'in'), 'full');
-});
-
-test('every need can be met in ways that are really different, no way serves them all, and an address is the whole machine', () => {
-  /* found by a search that knew only the laws; whoever changes a law has to find others */
-  const found = {
-    forest: ['f02J07IJ09AJ0qK0wK0xH13K1eK1jJ1pK1qK1sI', 'f00J0aA0bN10A11O13J14I19K1nF1sK1wH20K22O', 'f06O0aL0iK0mF0nK0rN1lAAOA1rN1tJ1vJ28O', 'f09B0jI0kI0lI0qJ0uJ0vH0zI1iI1pI1qJ1wA25J28H'],
-    pocket: ['p0kC0lA0mC0nC0oA0tA0uC0vC0wA0xB12C13F14A15A16A1bC1cC1dA1eC1fA1kC1lA1mC1nE1oB', 'p0kA0lB0mBA0nAA0oBB0tBA0uAB0xAB12AB14BA15BA16AB1bAB1cBB1kBA1lAA1nBA1oBA', 'p0kA0lB0mA0nA0oA0tA0uB0vA0wB0xB12A13B14A15A16A1bA1cA1dB1eA1fA1lB1mA1nB1oA'],
-    ledger: ['l00B01A05A07A09A0cA0eB0gA0oA0sC0uE0xC11A12C13A1jC1kA1mA1qA1rA1sA1wB21A25A', 'l01A02D03BB0cBA0tAA0xA0zA14A16A18A1aA1bA1gB1nA1rA21B22DA24A25A27A', 'l01C03M0aA0bK0cB0hA0jC0qE0uB0wA0xI0zI14A15C17C1aA1dK1fA1gA1jC1kA1mA24I25A']
-  };
-  for (const [need, codes] of Object.entries(found)) {
-    const ways = codes.map(code => { const m = readCode(code); assert.ok(m, code); assert.equal(m.need, need); assert.equal(codeOf(m.columns, m.need), code); const j = judge(m.columns, need); assert.ok(j.met, `${code}: ${j.stops} ${j.times.toFixed(1)}`); return j.traits.join(); });
-    assert.ok(new Set(ways).size >= 2, `${need}: more than one kind of machine meets it`);
-    for (const other of NEED_IDS.filter(n => n !== need)) assert.ok(codes.some(code => !judge(readCode(code).columns, other).met), `what serves ${need} does not serve ${other}`);
-  }
-  for (const bad of ['', 'x', 'f0', 'fzzA', 'f00P', 'f00AAAAA', 'p00A', 'f00A00B', undefined]) assert.equal(readCode(bad), null, String(bad));
-  /* the lab only says afterwards what others call it, and for that somebody has measured */
-  for (const t of TRAITS) assert.ok(kinOf(t).startsWith('You '));
-  for (const t of ['place', 'tower', 'news']) assert.match(kinOf(t), /\d/);
-});
-
-test('the laws hold: near costs less than far, room is shared, warmth adds up, and more matter never makes numbers from nothing', () => {
-  const at = (...list) => { const c = bare(); for (const [x, z, ...v] of list) c[z * SIDE + x] = v; return c; }, { remembers: M, adds: A, light: L, news: D } = KINDS, e = c => judge(c, 'forest').energy;
+test('the laws a made machine will be judged by hold: near costs less than far, room is shared, warmth adds up', () => {
+  const need = NEEDS.forest, at = (...list) => { const c = Array.from({ length: SIDE * SIDE }, () => []); for (const [x, z, ...v] of list) c[z * SIDE + x] = v; return c; }, { remembers: M, adds: A } = KINDS, e = c => live(c, need).energy;
   const mem = [[2, 2, M], [2, 3, M], [2, 4, M], [2, 5, M]], hands = x => [[x, 2, A], [x, 3, A], [x, 4, A]];
   assert.ok(e(at(...mem, ...hands(3))) < e(at(...mem, ...hands(6))) && e(at(...mem, ...hands(6))) < e(at(...mem, ...hands(8))));
-  assert.ok(judge(at([2, 2, M | A]), 'forest').held < judge(at([2, 2, M]), 'forest').held);
-  const cells = [[2, 2], [2, 3], [3, 2], [3, 3]], apart = [[2, 2], [2, 6], [6, 2], [6, 6]], warm = l => judge(at(...l.map(([x, z]) => [x, z, M | A])), 'pocket').warmest;
-  assert.ok(warm(cells) > warm(apart), 'the same pieces, further apart, stay cooler');
-  assert.ok(judge(at([2, 2, M | L], [8, 8, A], [8, 7, L]), 'ledger').kinds.farlight > 0);
-  assert.ok(e(at(...mem.map(m => [m[0], m[1], M | D]), ...mem.map(m => [m[0] + 1, m[1], M | D]), ...hands(4))) < e(at(...mem, ...hands(3))) / 3, 'sleeping saves where little changes');
-  for (const n of NEED_IDS) { const j = judge(TODAY[n], n); assert.ok(Math.abs(Object.values(j.spent).reduce((a, b) => a + b, 0) - 1) < 1e-9); }
+  assert.ok(live(at([2, 2, M | A]), need).held < live(at([2, 2, M]), need).held);
+  const warm = l => live(at(...l.map(([x, z]) => [x, z, M | A])), NEEDS.pocket).warmest;
+  assert.ok(warm([[2, 2], [2, 3], [3, 2], [3, 3]]) > warm([[2, 2], [2, 6], [6, 2], [6, 6]]), 'the same pieces, further apart, stay cooler');
 });
 
 test('the page is one even sheet: nothing glows, fades or lies behind the words, and the picture never touches them', () => {
-  const css = read('kit/style.css'), from = css.indexOf("/* reading: the visitor's own page"), page = css.slice(from, css.indexOf('/* find:', from));
+  const css = read('kit/style.css'), from = css.indexOf('/* reading: '), page = css.slice(from, css.indexOf('/* where today', from));
   assert.ok(from > 0);
   assert.doesNotMatch(page, /gradient|mask|blur|shadow|::before/, 'no light, no haze and no soft edge on the page');
   for (const [W, H] of [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440]]) {
@@ -199,13 +199,11 @@ test('there is little to read, and it stays little', () => {
   assert.deepEqual(docs, ['CLAUDE.md', 'MAP.md', 'README.md'], 'direction lives in the core page, what is built in MAP.md; a new document needs the owner');
   assert.ok(KB(['CLAUDE.md']) < 2.5 && KB(['README.md']) < 4, 'CLAUDE.md and README.md stay short');
   /* to work on one place: the rules, the atlas, its words and its own code */
-  const folder = { chips: 'chip', chip: 'chip', blocks: 'chip', topwires: 'chip', wiring: 'chip', lowwires: 'chip', gate: 'gate', switch: 'switch' };
+  const folder = { whole: 'stack', mind: 'stack', machine: 'stack', package: 'stack', atom: 'stack', chip: 'chip', blocks: 'chip', topwires: 'chip', wiring: 'chip', lowwires: 'chip', gate: 'gate', switch: 'switch' };
   for (const p of PLACES) {
     const need = ['CLAUDE.md', 'lab/atlas.js', `words/en/${p.id}.js`, ...ALL.filter(f => f.startsWith(`places/${folder[p.id] ?? p.id}/`))];
     assert.ok(KB(need) < 60, `${p.id} takes ${KB(need).toFixed(0)} KB to read before a change; split it`);
   }
-  const own = ['CLAUDE.md', 'lab/atlas.js', 'words/en/blocks.js', 'lab/made.js', 'engines/ground.js', 'kit/bench.js', ...ALL.filter(f => f.startsWith('places/invent/'))];
-  assert.ok(KB(own) < 60, `Invent takes ${KB(own).toFixed(0)} KB to read before a change; split it`);
   /* a file or a page named in a comment is really there */
   for (const f of ALL.filter(f => /\.(js|mjs|css)$/.test(f))) for (const [, named] of read(f).matchAll(/\b((?:docs|kit|places|engines|words|lab|tests)\/[\w./-]+\.(?:js|mjs|md|css))\b/g)) assert.ok(existsSync(join(ROOT, named)) || /Old repo|before-zero|old lab|focusxyz11/i.test(read(f)), `${f} names ${named}, which is not there`);
 });

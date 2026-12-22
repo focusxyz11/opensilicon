@@ -1,20 +1,20 @@
 /* The words and the world, joined. What each finding says (words/) is shown two ways that are one thing:
 
      Looking   the picture fills the page; one caption stands under it, as a film's does: the finding's name, its line.
-     Reading   the visitor's own page: every finding they have met, in the order they met it. It is one even sheet, and
-               the picture is a plate on it with a clean edge: nothing lies behind the words, nothing glows, nothing
-               fades. At a new place the words change sides; on the way there the plate opens across the sheet and a
-               big question stands under it, in the middle. Scrolling the page is travelling.
+     Reading   the whole stack as one document, from the AI down to the atom: a chapter for each layer, each of its
+               findings in turn, and its big question at the end. It is one even sheet, and the picture is a plate on it
+               with a clean edge: nothing lies behind the words, nothing glows, nothing fades. At the next layer the
+               words change sides; on the way there the plate opens across the sheet and the big question stands under
+               it, in the middle. Scrolling the page is travelling.
 
-   Nobody lays the page out beforehand. It begins with one finding and grows by going on: stay at a place, follow a
-   question, or take a door at its end, and what is met there is written next. Going from looking to reading never
-   moves the world. A number in blue is shared with the world and can be pulled; a word tied to a name lights it. */
+   The page writes itself from the atlas and the words, so whatever is added to the lab is in the document. Going from
+   looking to reading never moves the world: the page opens where the visitor is. A number in blue is shared with the
+   world and can be pulled; a word tied to a name lights it. */
 
-import { find, PLACES } from '../lab/atlas.js';
+import { find, asksOf, FINDINGS, PLACES, HOME, STACK } from '../lab/atlas.js';
 import { word, wordsAt } from '../words/index.js';
 import { PULL, pulled } from '../lab/numbers.js';
 import { FACTS } from '../engines/data/facts.js';
-import { elsewhere } from './visit.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -56,40 +56,43 @@ const SIZES = [18, 20.5, 23.5];   // px: how large the page can be read
 export const whereabouts = a => [word(`${a.place}.rail`), word(`lab.levels.${a.level}.name`), ...(a.follow ? [word(`lab.follow.${a.follow}.now`)] : [])].join(' · ');
 
 /* onPull(k, value): a number was pulled. onGo(address): go there, while looking. onRead(on). onName(name): light a name.
-   onFollow(): follow, or let go. onMake(): make a machine of one's own here; bench: what it is made with (kit/bench.js). onAsk(id, at): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
-export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAsk, onMake, bench, visit, onKeep }) {
+   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is. onAsk(id, at): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
+export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAsk, onTrouble, visit, onKeep }) {
   const button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
   /* the caption: what may be trusted opens above it */
-  const top = el('header', 'caption'), level = el('p', 'level-line'), levelName = el('b'), levelQ = el('span'), trust = button('trust', '', () => { const on = keeps.classList.toggle('on'); trust.setAttribute('aria-expanded', on); }), keeps = el('p', 'keeps');
+  const top = el('header', 'caption'), level = el('p', 'level-line'), levelAt = el('b', 'at-layer'), levelName = el('b'), levelQ = el('span'), trust = button('trust', '', () => { const on = keeps.classList.toggle('on'); trust.setAttribute('aria-expanded', on); }), keeps = el('p', 'keeps');
   trust.textContent = word('lab.frame.partly');
   trust.setAttribute('aria-expanded', 'false');
-  level.append(levelName, levelQ, trust);
+  level.append(levelAt, levelName, levelQ, trust);
   const now = el('div', 'now'), name = el('h1'), lead = el('p', 'lead'), acts = el('div', 'acts');
   const read = button('read-on', word('lab.page.read'), () => setOpen(true)), follow = button('follow', '', () => onFollow());
-  const make = button('make', word('blocks.made.make'), () => onMake());
-  acts.append(read, make, follow);
+  /* where today's machine is held up, and a way there: the one thing that leads anywhere */
+  const trouble = el('p', 'trouble'), troubleAt = el('b'), troubleWhy = el('span'), there = button('there', '', () => onTrouble());
+  trouble.append(troubleAt, ' ', troubleWhy);
+  acts.append(there, read, follow);
   now.append(name, lead);
   const clock = el('p', 'clock'), clockDot = el('i'), clockWords = el('span');
   clock.append(clockDot, clockWords);
-  top.append(clock, keeps, level, now, bench, acts);
+  top.append(clock, keeps, level, now, trouble, acts);
 
-  /* the page: a head with what is on it so far, the findings, the doors out of it, and the sources */
-  const page = el('article', 'page'), route = [], sections = new Map(), before = visit.met.slice();
+  /* the page: a head with what is in it, a chapter for each place, and the sources */
+  const page = el('article', 'page'), route = PLACES.flatMap(p => FINDINGS.filter(f => f.place === p.id)).map(f => f.address), sections = new Map(), told = new Set();
   page.setAttribute('aria-label', word('lab.page.title'));
   const start = el('header', 'page-head'), list = el('nav', 'page-list');
-  start.append(el('p', 'page-title', word('lab.page.title')), el('p', '', word('lab.page.grows')), list);
-  const last = el('footer', 'page-end'), doors = el('nav', 'doors'), earlier = el('nav', 'earlier'), cited = el('details'), summary = el('summary', '', word('lab.page.sources'));
+  start.append(el('p', 'page-title', word('lab.page.title')), el('p', '', word('lab.page.about')), list);
+  const last = el('footer', 'page-end'), cited = el('details'), summary = el('summary', '', word('lab.page.sources'));
   cited.append(summary);
   for (const f of FACTS) { const p = el('p'), a = el('a', '', f.source); a.href = f.url; a.target = '_blank'; a.rel = 'noopener'; a.dataset.cited = ''; p.append(el('span', '', word(`lab.facts.${f.id}`)), ': ', a, ', ', el('span', '', word('lab.page.checked', { date: f.verified })), '.'); cited.append(p); }
-  last.append(doors, earlier, cited);
-  page.append(start, last);
+  last.append(cited);
 
   const middle = e => { const r = e.getBoundingClientRect(); return [(r.left + r.width / 2) / innerWidth, (r.top + r.height / 2) / innerHeight]; };
   const ask = q => { const b = button('big', '', () => onAsk(q, middle(b))); b.append(el('span', '', word(`questions.${q}.ask`))); return b; };
   function build(a) {
     const s = el('section', 'claim'), said = wordsAt(a.address);
     s.id = `read-${a.address.replace(/[/+]/g, '-')}`;
-    s.append(el('p', 'page-where', whereabouts(a)), el('h2', '', said.name));
+    /* a place opens its chapter: its name, and what it is in a line */
+    if (route.find(x => find(x).place === a.place) === a.address) { const h = el('header', 'chapter'); h.append(el('h2', '', word(`${a.place}.rail`)), el('p', '', word(`${a.place}.line`))); s.append(h); }
+    s.append(el('p', 'page-where', [word(`lab.levels.${a.level}.name`), ...(a.follow ? [word(`lab.follow.${a.follow}.now`)] : [])].join(' · ')), el('h3', '', said.name));
     const l = el('p', 'page-lead');
     l.append(phrase(said.lead));
     s.append(l);
@@ -99,61 +102,42 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
     asks.append(el('p', '', word('lab.page.asks')));
     said.asks.forEach((text, k) => asks.append(button('', text, () => go(a.leads[k]))));
     s.append(asks);
-    /* the big questions that wait here */
-    const bigs = el('div', 'bigs');
-    bigs.append(el('p', '', word('lab.page.big')), ...PLACES.find(p => p.id === a.place).asks.map(q => ask(q)));
-    if (!a.follow && a.level === 'real') s.append(bigs);
     const small = el('p', 'page-source'), guess = el('span');
     guess.append(phrase(word('lab.frame.guess', { what: said.guess })));
     small.append(phrase(said.keeps), ' ', guess, ' ', said.sources.join(' '));
     s.append(small);
-    fill(s);
     return s;
   }
-  /* put a finding on the page, after the one at `at` or at the end; one that is there already stays where it is */
-  function meet(address, at = route.length - 1) {
-    if (sections.has(address)) return;
-    const s = build(find(address));
-    sections.set(address, s);
-    route.splice(at + 1, 0, address);
-    page.insertBefore(s, sections.get(route[at + 2]) ?? last);
-    if (!visit.met.includes(address)) visit.met.push(address);
-    onKeep();
-    refresh();
-  }
-  /* what follows from the order: which side the words stand on, the question between two places, the list at the head,
-     and the doors at the end, each to something not met yet while there is any */
+  /* a finding the visitor has stood at is kept by their browser, for Somewhere else */
+  function meet(address) { if (!visit.met.includes(address)) { visit.met.push(address); onKeep(); } }
+  /* the order is the stack's own; at each new place the words change sides, and the big question of the one just read stands between */
   const between = [];
-  function refresh() {
-    const all = route.map(find), told = new Set();
-    between.splice(0).forEach(e => e.remove());
-    let side = 'left';
-    all.forEach((a, i) => {
-      const s = sections.get(a.address), p = all[i - 1];
-      s.classList.toggle('same-place', p?.place === a.place);
-      if (p && p.place !== a.place) side = side === 'left' ? 'right' : 'left';
-      s.dataset.side = side;
-      if (!p || p.place === a.place) return;
-      const asks = place => PLACES.find(x => x.id === place).asks, q = [...asks(a.place), ...asks(p.place)].find(q => !told.has(q) && word(`questions.${q}.ask`).length < 110);
-      const way = el('div', 'crossing');
-      if (q) { told.add(q); const e = ask(q); e.className = 'between'; way.append(e); }
-      page.insertBefore(way, s);
-      between.push(way);
-    });
-    start.dataset.side = 'left';
-    last.dataset.side = side;
-    list.replaceChildren(...(all.length > 1 ? all.map(a => button('', wordsAt(a.address).name, () => to(a.address))) : []));
-    const end = all.at(-1), other = end && (end.follow ? `${end.place}/${end.level}` : `${end.place}/${end.level}+heat`), here = other && sections.has(other) === false && known(other) ? [other] : [];
-    const door = a => { const b = button('', '', () => go(a)); b.append(el('b', '', wordsAt(a).name), el('span', '', whereabouts(find(a)))); return b; };
-    doors.replaceChildren(el('p', '', word('lab.page.next')), ...[...here, ...elsewhere(visit.met, [...route, ...here], 3 - here.length)].map(door));
-    const was = before.filter(a => !sections.has(a)).slice(-8);
-    earlier.replaceChildren(...(was.length ? [el('p', '', word('lab.page.before')), ...was.map(a => button('', wordsAt(a).name, () => go(a)))] : []));
+  route.map(find).forEach((a, i, all) => {
+    const s = build(a), p = all[i - 1];
+    s.dataset.side = !p ? 'left' : p.place === a.place ? sections.get(p.address).dataset.side : sections.get(p.address).dataset.side === 'left' ? 'right' : 'left';
+    if (p && p.place !== a.place) { const way = el('div', 'crossing'), e = bigOf(p.place); if (e) way.append(e); page.append(way); between.push(way); }
+    sections.set(a.address, s);
+    page.append(s);
+  });
+  { const e = bigOf(route.map(find).at(-1).place); if (e) last.prepend(e); last.dataset.side = sections.get(route.at(-1)).dataset.side; }
+  function bigOf(place) {
+    const q = asksOf(place).find(q => !told.has(q));
+    if (!q) return null;
+    told.add(q);
+    const b = ask(q);
+    b.className = 'between';
+    b.classList.toggle('long', word(`questions.${q}.ask`).length > 90);
+    return b;
   }
-  const known = a => { try { return !!find(a); } catch { return false; } };
+  /* what is in it: every place by name, with its findings, to go to any of them */
+  start.dataset.side = 'left';
+  for (const p of PLACES) { const row = el('div', p.layer === undefined && p.id !== 'whole' ? 'page-row way' : 'page-row'), mine = FINDINGS.filter(f => f.place === p.id), of = el('p'); mine.forEach(f => of.append(button('', wordsAt(f.address).name, () => to(f.address)))); row.append(el('h4', '', word(`${p.id}.rail`)), of); list.append(row); }
+  page.prepend(start);
+  page.append(last);
 
-  const close = button('look', word('lab.page.look'), () => setOpen(false)), size = button('text-size', 'Aa', () => { visit.size = (visit.size + 1) % SIZES.length; sized(); onKeep(); }), tools = el('div', 'page-tools');
+  const close = button('look', word('lab.page.look'), () => setOpen(false)), size = button('text-size', 'Aa', () => { visit.size = (visit.size + 1) % SIZES.length; sized(); onKeep(); }), contents = button('to-contents', word('lab.page.contents'), () => page.scrollTo({ top: 0, behavior: 'auto' })), tools = el('div', 'page-tools');
   size.setAttribute('aria-label', word('lab.page.size'));
-  tools.append(close, size);
+  tools.append(close, contents, size);
   const sized = () => { const at = shown && sections.get(shown.address), off = at ? at.offsetTop - page.scrollTop : 0; page.style.setProperty('--reading', `${SIZES[visit.size] ?? SIZES[0]}px`); if (open && at) page.scrollTop = at.offsetTop - off; };
   host.append(top, page, tools);
 
@@ -167,13 +151,13 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
     page.inert = tools.inert = !v;
     top.inert = v;
     document.body.classList.toggle('reading', v);
-    if (v && at) { meet(at.address); to(at.address, false); }
+    if (v && at) { if (at.address === HOME) page.scrollTop = 0; else to(at.address); }
     onRead(v);
     (v ? page : read).focus?.({ preventScroll: true });
   }
-  const to = (address, smooth = true) => page.scrollTo({ top: sections.get(address).offsetTop - page.clientHeight * 0.16, behavior: smooth && !still ? 'smooth' : 'auto' });
-  /* on the page, a place not met yet is written after the one being read, so the reader goes on and never back */
-  function go(address) { if (!open) { onGo(address); return; } meet(address, route.indexOf(shown?.address)); to(address); }
+  /* near by, the page scrolls there and the world travels along; far off it is there at once, and the world finds its own way */
+  function to(address) { const top = sections.get(address).offsetTop - page.clientHeight * 0.16; page.scrollTo({ top, behavior: still || Math.abs(top - page.scrollTop) > page.clientHeight * 3 ? 'auto' : 'smooth' }); }
+  const go = address => (open ? to(address) : onGo(address));
   page.tabIndex = -1;
 
   /* pull a number: drag sideways, or the arrow keys */
@@ -210,24 +194,23 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
     meet,
     /* what this view keeps true, and what in it is our guess */
     keeps(text) { if (keeps.textContent !== text) keeps.textContent = text; },
-    route: () => route.slice(),
     /* on to the next finding, or back, while reading */
     step(by) { const i = route.indexOf(shown.address); to(route[clamp(i + by, 0, route.length - 1)]); },
-    /* while reading: where the text stands is where the world should be, { zoom, level, follow }, and how its plate stands (plateAt) */
+    /* while reading: where the text stands is where the world should be, on every dial (lab/atlas.js), what is followed, and how its plate stands (plateAt) */
     place() {
       const y = page.scrollTop + page.clientHeight * LINE, list = route.map(a => sections.get(a));
       let i = list.findIndex(s => y < s.offsetTop + s.offsetHeight);
       if (i < 0) i = list.length - 1;
       const A = find(route[Math.max(0, i - 1)]), B = find(route[i]), a = A.at, b = B.at;
       const sideOf = s => (s.dataset.side === 'left' ? 1 : -1);   // words left, the plate right
-      if (i === 0) return { zoom: b[0], level: b[1], follow: B.follow, side: 1, opening: 0 };
+      if (i === 0) return { ...b, follow: B.follow, side: 1, opening: 0 };
       const from = list[i - 1].offsetTop + list[i - 1].offsetHeight, to = list[i].offsetTop, top = page.scrollTop, H = page.clientHeight;
-      if (a[0] === b[0]) { const t = ramp(from, to, y); return { zoom: a[0], level: a[1] + (b[1] - a[1]) * t, follow: t < 0.5 ? A.follow : B.follow, side: sideOf(list[i]), opening: 0 }; }
+      if (A.place === B.place) { const t = ramp(from, to, y), near = t < 0.5 ? a : b; return { ...near, level: a.up || b.up ? near.level : a.level + (b.level - a.level) * t, follow: t < 0.5 ? A.follow : B.follow, side: sideOf(list[i]), opening: 0 }; }
       /* to another place: the last words are gone before the plate opens, and it is a plate again before the next words
          rise to where it lay. On the way back to Real first, then on */
-      const wide = to - from > H * 1.2 && innerWidth > 900, t = wide ? ramp(from + H * 0.08, to - H * 0.75, top) : ramp(from, to, y), u = a[1] > 0 ? 0.45 : 0, opening = !wide ? 0 : ramp(from - H * 0.08, from + H * 0.2, top) * (1 - ramp(to - H * 0.98, to - H * 0.62, top));
+      const wide = to - from > H * 1.2 && innerWidth > 900, t = wide ? ramp(from + H * 0.08, to - H * 0.75, top) : ramp(from, to, y), u = a.level > 0 ? 0.45 : 0, opening = !wide ? 0 : ramp(from - H * 0.08, from + H * 0.2, top) * (1 - ramp(to - H * 0.98, to - H * 0.62, top));
       between.forEach(e => { const q = e.firstChild; if (q && e.nextSibling === list[i]) q.style.opacity = (ramp(from - H * 0.02, from + H * 0.2, top) * (1 - ramp(to - H * 1.08, to - H * 0.94, top))).toFixed(2); });
-      return { follow: t < 0.5 ? A.follow : B.follow, side: sideOf(list[t < 0.5 ? i - 1 : i]), opening, ...(t >= 1 ? { zoom: b[0], level: b[1] } : t < u ? { zoom: a[0], level: a[1] * (1 - t / u) } : { zoom: a[0] + (b[0] - a[0]) * ((t - u) / (1 - u)), level: 0 }) };
+      return { follow: t < 0.5 ? A.follow : B.follow, side: sideOf(list[t < 0.5 ? i - 1 : i]), opening, ...(a.up || b.up ? (a.up && b.up && a.open && b.open ? { ...b, deep: a.deep + (b.deep - a.deep) * t } : t < 0.5 ? a : b) : t >= 1 ? b : { ...b, deep: t < 0.5 ? a.deep : b.deep, ...(t < u ? { zoom: a.zoom, level: a.level * (1 - t / u) } : { zoom: a.zoom + (b.zoom - a.zoom) * ((t - u) / (1 - u)), level: 0 }) }) };
     },
     /* the finding in view, with the level always named, and what is followed; the words change with a short fade */
     show(c, at) {
@@ -242,12 +225,12 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
       }
       if (c === shown) return;
       shown = c;
-      const invent = PLACES.find(p => p.id === c.place).invent;
-      make.hidden = !invent || c.level === invent;
+      follow.hidden = c.level === STACK;
       now.classList.add('away');
       clearTimeout(swap);
       swap = setTimeout(() => {
         const said = wordsAt(c.address);
+        levelAt.textContent = word(`${c.place}.rail`);
         name.textContent = said.name;
         lead.replaceChildren(phrase(said.lead));
         fill(lead);
@@ -256,6 +239,19 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
     },
     /* the numbers, at the world's state */
     values(v, s) { values = v; state = s; fill(lead); fill(page); },
+    /* the problem: { here: whether it is at the layer in view, layer: its name, why, whole: the whole stack is in view }, or null */
+    trouble(t) {
+      const key = t ? `${t.here}${t.layer}${t.why}${t.whole}` : '';
+      if (trouble.dataset.is === key) return;
+      trouble.dataset.is = key;
+      trouble.hidden = !t || !(t.whole || t.here);
+      there.hidden = !t || t.here;
+      if (!t) return;
+      troubleAt.textContent = t.here ? word('lab.frame.troubleHere') : word('lab.frame.trouble', { layer: t.layer });
+      troubleWhy.textContent = t.why;
+      there.textContent = word(t.whole ? 'lab.frame.goThere' : 'lab.frame.trouble', { layer: t.layer }).replace(/\.$/, '');
+      there.classList.toggle('big-go', t.whole);
+    },
     /* a name on the picture is lit: so are the words tied to it */
     lit(n) { page.querySelectorAll('.ref').forEach(r => r.classList.toggle('lit', !!n && r.dataset.ref === n)); },
     clock(show, on, words) { clock.style.opacity = String(show); clockDot.className = on ? 'on' : ''; if (clockWords.textContent !== words) clockWords.textContent = words; }
