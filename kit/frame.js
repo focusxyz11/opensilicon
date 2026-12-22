@@ -4,11 +4,13 @@
 
 import { LEVELS } from './levels.js';
 import { HEATS } from './styles.js';
+import { markOf } from './question.js';
+import { QUESTIONS } from '../lab/atlas.js';
 import { word } from '../words/index.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-export function createFrame(host, { onLevel, onZoom, onSupply, onBest, supply, stops: places }) {
+export function createFrame(host, { onLevel, onZoom, onSupply, onBest, onAsk, supply, stops: places }) {
   host.innerHTML = '';
   /* the level dial: four stops and a knob that sits wherever the dial is, between stops too */
   const dial = el('nav', 'dial');
@@ -39,15 +41,14 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, supply, s
     return b;
   });
   zoom.append(rail);
-  dial.append(zoom, track, row);
+  const levels = el('div', 'levels');
+  levels.append(track, row);
+  dial.append(levels, zoom);
 
-  const marks = el('p', 'marks'), guess = el('p', 'marks guess');
-  const left = el('div', 'foot-left');
   /* followed: what its colours mean, from a little to the most */
   const scale = el('p', 'scale'), bar = el('i');
   bar.style.background = `linear-gradient(to right, #cbc6bb, ${HEATS.join(', ')})`;
   scale.append(el('span', '', word('lab.follow.heat.least')), bar, el('span', '', word('lab.follow.heat.most')));
-  left.append(scale, marks, guess);
 
   /* the one control */
   const control = el('section', 'control');
@@ -62,30 +63,37 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, supply, s
   const number = el('p', 'number');
   const numberValue = el('b'), numberName = el('span', '', word('lab.frame.heat'));
   number.append(numberValue, ' ', numberName);
-  const alive = el('p', 'alive');
+  const alive = el('span', 'alive');
   const verdict = el('p', 'verdict');
   /* the coolest setting found so far that the engine passes: a score to beat, and a way back to it */
   const best = el('button', 'best');
   best.type = 'button';
   best.hidden = true;
   best.addEventListener('click', () => onBest());
-  control.append(head, slider, number, alive, verdict, best);
+  /* the engine's words open above the control while it is used, or once something has given way */
+  const says = el('div', 'says');
+  says.append(verdict, best);
+  number.append(' · ', alive);
+  control.append(says, head, slider, number);
 
   const foot = el('footer', 'foot');
-  foot.append(left, dial, control);
+  foot.append(dial, control);
   const names = el('div', 'names');
   /* what the pointer is on: its name and one line, beside it */
   const tip = el('div', 'tip'), tipName = el('b'), tipLine = el('span');
   tip.append(tipName, tipLine);
   tip.setAttribute('role', 'status');
-  host.append(names, tip, foot);
+  /* the big questions waiting in the picture, each at its spot; pointed at, a mark says what it asks */
+  const signs = el('div', 'signs'), signEls = new Map(QUESTIONS.map(({ id }) => { const b = el('button', 'sign'), s = el('span', '', word(`questions.${id}.ask`)); b.type = 'button'; b.append(markOf(id), s); b.addEventListener('click', () => onAsk(id, [Number(b.dataset.x) / host.clientWidth, Number(b.dataset.y) / host.clientHeight])); signs.append(b); return [id, b]; }));
+  host.append(names, signs, tip, scale, foot);
   /* where the controls and the status line stand: no name may lie on them. Measured again only when one changes size. */
-  let taken = [], lines = [];
-  const measure = () => { taken = [left, dial, control, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
+  let taken = [], lines = [], spots = [];
+  const measure = () => { taken = [levels, zoom, control, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
   const seen = new ResizeObserver(measure);
-  [host, left, dial, control].forEach(e => seen.observe(e));
+  [host, levels, zoom, control].forEach(e => seen.observe(e));
   const onControls = l => {
     const w = l.text.length * 6.4 + 12, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2, y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -42);
+    if (spots.some(p => Math.abs(p[0] - (x + w / 2)) < w / 2 + 26 && Math.abs(p[1] - (y + 10)) < 36)) return true;
     return taken.some(r => r.e.style.opacity !== '0' && x < r.x1 && x + w > r.x0 && y < r.y1 && y + 20 > r.y0);
   };
 
@@ -100,16 +108,27 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, supply, s
       const at = places.reduce((a, p, k) => (Math.abs(p[1] - value) < Math.abs(places[a][1] - value) ? k : a), 0);
       placeEls.forEach((b, k) => b.setAttribute('aria-current', at === k ? 'true' : 'false'));
     },
-    /* the level dial, and what this view may be trusted for: `built`, the levels that exist at this place; a level that
+    /* the level dial, `built`: the levels that exist at this place; a level that
        does not is left hollow and cannot be chosen */
-    setLevel(value, keeps, guessed, built) {
-      const i = Math.round(value), near = 1 - Math.min(1, Math.abs(value - i) * 2.4);
-      marks.style.opacity = guess.style.opacity = String(near);
-      if (marks.textContent !== keeps) marks.textContent = keeps;
-      if (guess.textContent !== guessed) guess.textContent = guessed;
+    setLevel(value, built) {
+      const i = Math.round(value);
       stops.forEach((b, k) => { const has = built.includes(LEVELS[k].id); if (b.disabled === has) { b.disabled = !has; b.title = has ? '' : word('lab.frame.notYet'); } });
       knob.style.left = `${(value / (LEVELS.length - 1)) * 100}%`;
       stops.forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
+    },
+    /* asks: { id: [right, up] } of the place in view, as shares of the page; w: how much it is there; k: how far the
+       picture has grown since it was arrived at */
+    setSigns(asks, w, k) {
+      const W = host.clientWidth, H = host.clientHeight, tight = W < 700;
+      spots = [];
+      for (const [id, b] of signEls) {
+        const at = asks[id], on = !!at && w > 0.02;
+        if (b.classList.contains('on') !== on) { b.classList.toggle('on', on); b.tabIndex = on ? 0 : -1; }
+        if (!on) continue;
+        const x = W * (0.5 + at[0] * (tight ? 0.92 : 1) * k), y = H * (0.44 - at[1] * (tight ? 0.8 : 1) * k);
+        b.style.opacity = w.toFixed(2); b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; b.dataset.x = x; b.dataset.y = y; b.dataset.side = at[0] > 0.12 ? 'left' : 'right';
+        spots.push([x, y]);
+      }
     },
     setFollow(f) { scale.style.opacity = f.toFixed(2); },
     /* the engine's answer at the supply the control is set to */
@@ -117,6 +136,7 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, supply, s
       volts.textContent = `${v.toFixed(2)} V`;
       numberValue.textContent = `${heat.toFixed(0)}%`;
       alive.textContent = word('lab.frame.alive', { alive: aliveCount, all: fates.length, years });
+      control.classList.toggle('used', v < supply.max - 0.001);
       verdict.textContent = word(passes ? 'lab.frame.holds' : 'lab.frame.fails', { supply: `${v.toFixed(2)} V` });
       if (Number(slider.value) !== v) slider.value = v;
       best.hidden = !b;
@@ -135,12 +155,12 @@ export function createFrame(host, { onLevel, onZoom, onSupply, onBest, supply, s
     keepOff(els, moves = []) { lines = els; els.concat(moves).forEach(e => seen.observe(e)); },
     /* light one name on the picture, by its id, and quiet the others; null: none */
     light(n) { for (const e of labelEls) { if (n) e.dataset.lit = e.dataset.id === n ? 'on' : 'off'; else delete e.dataset.lit; } },
-    /* `clear`: how much of the page's left the words take, where no name may stand */
+    /* `clear`, `clearRight`: how much of the page's left or right the words take, where no name may stand */
     /* names on the picture: list of { text, px: [x, y] or null, w, on, down, tiny } */
-    setLabels(list, clear = 0) {
+    setLabels(list, clear = 0, clearRight = 0) {
       while (labelEls.length < list.length) { const e = el('span', 'label'); names.append(e); labelEls.push(e); }
       list.forEach((l, i) => {
-        const e = labelEls[i], room = (l.left ? 190 : 70) + clear, show = l.px && l.w > 0.04 && l.px[0] > room && l.px[0] < host.clientWidth - 70 && l.px[1] > 46 && !onControls(l);   // a name that would be cut by the page's edge is left out
+        const e = labelEls[i], room = (l.left ? 190 : 70) + clear, show = l.px && l.w > 0.04 && l.px[0] > room && l.px[0] < host.clientWidth - 70 - clearRight && l.px[1] > 46 && !onControls(l);   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
         if (!show) return;
         if (e.textContent !== l.text) e.textContent = l.text;

@@ -19,7 +19,7 @@ const DECADES = 4, WEAR_EXP = 0.2;
    in mV, for a creep of `wear` mV in ten years (its size a guess, its shape the usual one) */
 export const wearShift = (years, wear = 30) => (years > 0 ? wear * Math.pow(years / 10, WEAR_EXP) : 0);
 
-const mulberry = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+export const mulberry = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 /* the upper tail of the normal: z with P(Z > z) = p (Acklam's rational approximation) */
 function zUpper(p) {
   const a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.383577518672690e2, -3.066479806614716e1, 2.506628277459239];

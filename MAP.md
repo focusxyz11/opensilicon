@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**8 places, 14 of 32 addresses built**, 3,961 words, one language, 4 sourced facts, 7 core questions placed.
+**8 places, 14 of 32 addresses built**, 5,940 words, one language, 8 sourced facts, 11 big questions, each with a picture of its own.
 
 | Place | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | :-: | :-: | :-: | :-: | :-: |
@@ -45,12 +45,16 @@ Heat can be followed through every place marked in the last column: 9 findings m
 | `switch/real+heat` | Which of these switches are busy just now. |
 | `switch/idea+heat` | The shape of the hill. The step for each ten times is an exact law, ln 10 × kT/q. |
 
-## Where each question is felt
+## Where each big question waits
 
-- **Why does a perfect design fail in the real world?** `chips/real`, `chips/real+heat`
-- **How can a whole be more reliable than its parts?** `chip/real`
-- **Where should the line fall between fixed structure and fluid adaptation?** `blocks/real`, `blocks/real+heat`
-- **Is the ceiling of intelligence fundamentally a geometry problem: packing parts close to communicate, while spreading them apart to stay cool?** `topwires/real`, `wiring/real`, `lowwires/real`, `chip/real+heat`, `topwires/real+heat`, `wiring/real+heat`, `lowwires/real+heat`
-- **Where does the digital world end and the physical begin?** `gate/real`, `gate/cutaway`, `gate/larger`, `gate/idea`
-- **Fight physics to keep logic exact, or let physical law compute?** `switch/real`, `switch/cutaway`, `switch/larger`, `gate/real+heat`, `switch/real+heat`
-- **What will be the next Moore's law?** `switch/idea`, `switch/idea+heat`
+- **Why does a perfect design fail in the real world?** `#ask-perfect`, in 240 chips, Lowest wires
+- **Where does the digital world end and the physical begin?** `#ask-digital`, in Gate, Switch
+- **How can a whole be more reliable than its parts?** `#ask-whole`, in One chip
+- **Fight physics to keep logic exact, or let physical law compute?** `#ask-physics`, in Gate, Switch
+- **Is the ceiling of intelligence fundamentally a geometry problem: packing parts close to communicate, while spreading them apart to stay cool?** `#ask-geometry`, in One chip, Blocks, Top wires, Wiring
+- **Where should the line fall between fixed structure and fluid adaptation?** `#ask-fluid`, in Blocks
+- **Why does efficiency fuel consumption?** `#ask-efficiency`, in One chip, Blocks
+- **What can trust rest on when a system is too complex to inspect or test?** `#ask-trust`, in 240 chips, Wiring
+- **If almost anything in nature can compute, what if anything remains beyond computation?** `#ask-nature`, in Switch
+- **Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?** `#ask-emergence`, in Wiring, Lowest wires, Gate
+- **What will be the next Moore's law?** `#ask-moore`, in 240 chips, Top wires, Switch

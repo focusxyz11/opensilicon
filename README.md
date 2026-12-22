@@ -20,7 +20,8 @@ An open lab where you take today's computer apart and invent the next one, in on
 
 - **Touch it.** Point at anything and it says what it is; click a chip to go into it, a layer to travel to it, a gate to flip it. Lower the voltage and chips go dark.
 - **Follow the heat.** Take it through every place: the world goes quiet, and heat shows where the engines say it is made.
-- **Read it.** "Read on" opens your own page, made of the places you went, in your order. Scrolling it is travelling; a question or a door adds what comes next.
+- **Meet a question.** Big questions wait in the pictures as small marks. One opens on a picture you move by hand, with a challenge an engine judges, and never an answer.
+- **Read it.** "Read on" opens your own page, made of the places you went, in your order. Scrolling it is travelling: the words change sides, the picture gives way.
 - **Come back.** Each visit begins somewhere else, with another batch of 240 chips. `?batch=7` in the address brings one batch back.
 - **Find it.** Press `/` and type; or choose "Somewhere else" and see.
 

@@ -70,6 +70,50 @@ export const FACTS = [
     url: 'https://users.ece.utexas.edu/~mcdermot/vlsi1/main/lectures/lecture_13.pdf',
     verified: '2026-12-21',
     figures: { wire: { value: 0.2, unit: 'fF/µm' }, gate: { value: 2, unit: 'fF/µm' } }
+  },
+  {
+    id: 'transistor-trend',
+    topic: 'history',
+    value: 'From 2,300 transistors in 1971 to tens of billions in 2021',
+    detail: 'Microprocessor Trend Data, one entry a chip (CC BY 4.0); the series stands in engines/data/chips.js.',
+    kind: 'reported',
+    source: 'Karl Rupp, Microprocessor Trend Data',
+    url: 'https://github.com/karlrupp/microprocessor-trend-data',
+    verified: '2026-11-25',
+    figures: {}
+  },
+  {
+    id: 'votes-1956',
+    topic: 'reliability',
+    value: 'Parts that sometimes fail can be joined into a whole that fails less often than any of them',
+    detail: 'Probabilistic Logics and the Synthesis of Reliable Organisms from Unreliable Components, in Automata Studies (1956).',
+    kind: 'reported',
+    source: 'John von Neumann, Automata Studies (1956)',
+    url: 'https://static.ias.edu/pitp/archive/2012files/Probabilistic_Logics.pdf',
+    verified: '2026-11-28',
+    figures: {}
+  },
+  {
+    id: 'rule-110',
+    topic: 'computation',
+    value: 'Rule 110, eight bits, can compute whatever a computer can',
+    detail: 'Universality in Elementary Cellular Automata.',
+    kind: 'reported',
+    source: 'Matthew Cook, Complex Systems 15 (2004)',
+    url: 'https://www.complex-systems.com/abstracts/v15_i01_a01/',
+    verified: '2026-11-28',
+    figures: {}
+  },
+  {
+    id: 'way-across',
+    topic: 'emergence',
+    value: 'On an endless square grid a way across appears exactly when more than half of the links are there',
+    detail: 'The critical probability of bond percolation on the square lattice equals 1/2.',
+    kind: 'reported',
+    source: 'Harry Kesten, Commun. Math. Phys. 74 (1980)',
+    url: 'https://doi.org/10.1007/BF01197577',
+    verified: '2026-11-29',
+    figures: {}
   }
 ];
 
