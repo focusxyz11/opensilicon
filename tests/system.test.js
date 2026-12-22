@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PLACES, ADDRESSES, ROUTES, find, standing } from '../lab/atlas.js';
+import { PLACES, ADDRESSES, FOLLOWED, FINDINGS, FOLLOWS, find, standing } from '../lab/atlas.js';
+import { startOf, elsewhere } from '../kit/visit.js';
 import { map } from '../lab/map.mjs';
 import { valuesAt, PULL } from '../lab/numbers.js';
 import { ENGLISH, LANGUAGES, everyString, speak, word, wordsAt, labelsOf, part } from '../words/index.js';
@@ -18,12 +19,12 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const files = (dir = ROOT) => readdirSync(dir).filter(n => !['.git', 'node_modules', 'vendor', 'shots'].includes(n)).flatMap(n => { const p = join(dir, n); return statSync(p).isDirectory() ? files(p) : [relative(ROOT, p)]; });
 const read = p => readFileSync(join(ROOT, p), 'utf8');
 const ALL = files(), KB = list => list.reduce((n, p) => n + statSync(join(ROOT, p)).size, 0) / 1024;
-const V = valuesAt({ supply: 1.2, alive: 200, heat: 44, passes: true, reads: '0' });
+const V = valuesAt({ supply: 1.2, alive: 200, heat: 44, passes: true, reads: '0', least: 1.02, most: 1.15 });
 
 test('every address is whole: it stands somewhere, says everything, asks and leads on', () => {
-  for (const a of ADDRESSES) {
+  for (const a of FINDINGS) {
     const w = wordsAt(a.address), at = a.address;
-    assert.equal(standing(...a.at), a, at);
+    assert.equal(standing(...a.at, a.follow), a, at);
     for (const k of ['name', 'lead', 'keeps', 'guess']) assert.ok(typeof w[k] === 'string' && w[k], `${at} has no ${k}`);
     assert.ok(w.body.length && w.lead.length < 130, at);
     assert.match(word(`lab.questions.${a.q}`), /\?$/, at);
@@ -35,12 +36,13 @@ test('every address is whole: it stands somewhere, says everything, asks and lea
   const order = ADDRESSES.map(a => a.at[0] * 100 + a.at[1]);
   assert.deepEqual(order, [...order].sort((a, b) => a - b), 'in the order the dive meets them');
   for (const p of PLACES) { assert.ok(p.levels.real, `${p.id}: every visit starts at Real`); assert.deepEqual(Object.keys(ENGLISH[p.id].levels).sort(), Object.keys(p.levels).sort(), `${p.id}: words and atlas list the same levels`); }
-  for (const r of Object.values(ROUTES)) r.forEach(find);
+  /* what can be followed can be followed everywhere, and at every level there is something to say */
+  for (const f of FOLLOWS) for (const p of PLACES) { assert.ok(p.follow?.[f]?.real, `${f} is lost at ${p.id}`); for (const a of ADDRESSES.filter(a => a.place === p.id)) assert.equal(standing(...a.at, f).follow, f); assert.deepEqual(Object.keys(ENGLISH[p.id].follow[f]).sort(), Object.keys(p.follow[f]).sort(), `${p.id}: words and atlas follow ${f} at the same levels`); }
   assert.deepEqual(Object.keys(ENGLISH).sort(), ['lab', ...PLACES.map(p => p.id)].sort(), 'one file of words a place');
 });
 
 test('no number is typed into a sentence, and every brace can be filled', () => {
-  for (const a of ADDRESSES) {
+  for (const a of FINDINGS) {
     const w = wordsAt(a.address);
     for (const t of [w.lead, ...w.body, w.turn ?? '', w.keeps, w.guess]) {
       for (const [, k] of t.matchAll(/\{(\w+)\}/g)) assert.ok(k in V || k in PULL, `${a.address}: {${k}}`);
@@ -50,8 +52,8 @@ test('no number is typed into a sentence, and every brace can be filled', () => 
 });
 
 test('a word tied to a name on the picture is tied to one that is there', () => {
-  for (const a of ADDRESSES) for (const t of [wordsAt(a.address).lead, ...wordsAt(a.address).body, wordsAt(a.address).turn ?? '']) for (const [, w, id] of t.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) assert.ok((id ?? w) in labelsOf(a.place), `${a.address}: ${id ?? w}`);
-  for (const p of PLACES) for (const k of Object.keys(ENGLISH[p.id].parts ?? {})) { const s = part(p.id, k, { ...V, supply: '1.20 V', n: 1, of: 2, volts: '1.10 V', width: '9 nm', pitch: 9 }); assert.doesNotMatch(s.name + s.line, /[{}]/, `${p.id}.${k}`); }
+  for (const a of FINDINGS) for (const t of [wordsAt(a.address).lead, ...wordsAt(a.address).body, wordsAt(a.address).turn ?? '']) for (const [, w, id] of t.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) assert.ok((id ?? w) in labelsOf(a.place), `${a.address}: ${id ?? w}`);
+  for (const p of PLACES) for (const k of Object.keys(ENGLISH[p.id].parts ?? {})) { const s = part(p.id, k, { ...V, supply: '1.20 V', n: 1, of: 2, volts: '1.10 V', need: '40%', width: '9 nm', pitch: 9 }); assert.doesNotMatch(s.name + s.line, /[{}]/, `${p.id}.${k}`); }
 });
 
 test('nothing visible is written in code: every word lives in words/', () => {
@@ -76,10 +78,21 @@ test('a language may be partial and never breaks what it does not translate', as
   assert.equal(JSON.stringify(everyString(ENGLISH, s => s)), JSON.stringify(ENGLISH), 'strings only');
 });
 
+test('there is no way laid out: from anywhere everything can be reached, and no visit has to begin like the last', () => {
+  for (const a of FINDINGS) { const seen = new Set([a.address]), next = [a.address]; while (next.length) for (const to of find(next.pop()).leads) if (!seen.has(to)) { seen.add(to); next.push(to); } assert.ok(seen.size >= FINDINGS.length * 0.7, `from ${a.address} the questions lead to only ${seen.size} of ${FINDINGS.length}`); }
+  let n = 0; const roll = () => (n = (n * 16807 + 11) % 2147483647) / 2147483647, met = [], starts = [];
+  assert.equal(startOf({ met, starts }, roll), 'chips/real', 'the first visit begins among the chips');
+  for (let i = 0; i < 40; i++) { const s = startOf({ met, starts: ['chips/real', ...starts] }, roll); assert.equal(find(s).level, 'real'); assert.ok(!starts.slice(-5).includes(s)); starts.push(s); }
+  assert.ok(new Set(starts).size > 8);
+  assert.ok(!elsewhere(['gate/idea'], ['gate/real'], 3, roll).includes('gate/idea'), 'what is not met yet comes first');
+  assert.equal(new Set(elsewhere([], [], 3, roll).map(a => find(a).place)).size, 3);
+});
+
 test('search finds a place by its name, by a part, and by a word in its text', () => {
   const list = index(), top = t => search(list, t)[0]?.address;
   assert.equal(top('city of blocks'), 'blocks/real');
   assert.equal(top('cutaway gate'), 'gate/cutaway');
+  assert.equal(top('distance is heat'), 'wiring/real+heat');
   assert.match(top('oxide') ?? top('insulating skin'), /^switch\//);
   assert.match(top('red blood cell'), /^wiring\//);
   assert.ok(search(list, "moore's law").some(f => f.address === 'switch/idea'));

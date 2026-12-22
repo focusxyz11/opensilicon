@@ -58,6 +58,26 @@ export default {
       guess: 'The shape of the hills.'
     }
   },
+  follow: {
+    heat: {
+      real: {
+        name: 'Fill it, then throw it away',
+        lead: 'Every flip fills the output wire or empties it. Click to flip, and see which switch glows.',
+        body: [
+          'To write a 1, one switch fills the wire from the supply, and half the energy is lost on the way in. To write a 0, the other lets it all run out to the ground, and the other half is gone. Nothing is kept for the next flip.',
+          'At {supply}, a flip leaves {heat} of the heat it left at {start}.',
+          'Must it be thrown away? A wire could be emptied gently and its charge used again. Small machines have been built that do it. They pay in speed and in extra parts.'
+        ],
+        turn: 'Flip it a few times. Then lower the voltage and flip it again.',
+        asks: [
+          'What does it cost to forget?',
+          'And what if nothing flips at all?'
+        ],
+        keeps: 'Which switch the current runs through, and so where the heat is made.',
+        guess: "The gate's own wiring: IBM's cells are not published."
+      }
+    }
+  },
   labels: {
     input: 'input',
     output: 'output',

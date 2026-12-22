@@ -18,6 +18,23 @@ export default {
       guess: 'The widths up here. The blue light is ours too.'
     }
   },
+  follow: {
+    heat: {
+      real: {
+        name: 'Which wires get warm',
+        lead: 'Long signal wires glow. The wide ones that bring the power stay pale.',
+        body: [
+          'A signal wire is filled and emptied every time its bit changes, and that ends as heat. The wide wires hold the supply, which hardly moves, so there is little to fill.',
+          'They lose a little in another way: a current rubs against the metal it runs through. That is why they are made so thick.'
+        ],
+        asks: [
+          'Why does a long wire cost more than a short one?'
+        ],
+        keeps: 'Colour goes with the length of each signal wire, as drawn here.',
+        guess: 'Where each wire runs, and that all of them are equally busy.'
+      }
+    }
+  },
   parts: {
     power: { name: 'Layer {n} of {of}', line: 'A power wire, {width} wide.' },
     signal: { name: 'Layer {n} of {of}', line: '{width} wide, carrying signals.' }

@@ -16,5 +16,22 @@ export default {
       keeps: 'True size.',
       guess: 'Which wire goes where.'
     }
+  },
+  follow: {
+    heat: {
+      real: {
+        name: 'Many small trips',
+        lead: 'Down here most wires only reach a neighbour, so each one stays pale.',
+        body: [
+          'One hop costs almost nothing. But there are more of these wires than of any other kind, and small costs paid billions of times are not small.',
+          'A place where neighbours do most of the talking is the cheapest kind of machine there is. Brains are wired a lot like that.'
+        ],
+        asks: [
+          'What does a single flip leave behind?'
+        ],
+        keeps: 'Colour goes with the length of each wire, as drawn here.',
+        guess: 'Which wire goes where, and that all of them are equally busy.'
+      }
+    }
   }
 };

@@ -39,7 +39,7 @@ function between(Tc, f) {
   return v[1] + (Tc - T[1]) / (T[2] - T[1]) * (v[2] - v[1]);
 }
 
-function ensemble({ supply, copies, years, width, length, temperature, wear }) {
+function ensemble({ supply, copies, years, width, length, temperature, wear, batch }) {
   const W = nearest(D.W, width), L = nearest(D.L, length), run = (c, t) => D.runs[keyOf(c, t, W, L)];
   const vt = between(temperature, t => run('tt', t).vt), ss = between(temperature, t => run('tt', t).ss) / 1000;
   const g = between(temperature, t => (run('ss', t).vt - run('ff', t).vt) / 6);
@@ -48,7 +48,7 @@ function ensemble({ supply, copies, years, width, length, temperature, wear }) {
   const fates = [];
   let dead = 0, worn = 0;
   for (let j = 0; j < CHIPS; j++) {
-    const rnd = mulberry(9001 + j * 7919);
+    const rnd = mulberry(9001 + j * 7919 + (batch - 1) * 104729);
     const gz = zUpper(Math.min(Math.max(rnd(), 1e-12), 1 - 1e-12));
     const u = Math.max(rnd(), 1e-300), eps = -Math.expm1(Math.log(u) / copies);
     const worst = vt + g * gz + sigma * zUpper(Math.min(eps, 0.5));
@@ -72,7 +72,8 @@ export default {
     width: { unit: 'µm', range: [D.W[0], D.W.at(-1)], default: 1 },
     length: { unit: 'µm', range: [D.L[0], D.L.at(-1)], default: 0.15 },
     temperature: { unit: '°C', range: [D.T[0], D.T.at(-1)], default: 27 },
-    wear: { unit: 'mV in ten years (a guess)', range: [0, 60], default: 30 }
+    wear: { unit: 'mV in ten years (a guess)', range: [0, 60], default: 30 },
+    batch: { unit: 'which 240 chips: another number is another draw', range: [1, 9999], default: 1 }
   },
   outputs: {
     alive: { unit: '% alive', kind: 'modeled' },

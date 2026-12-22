@@ -135,6 +135,24 @@ export function createSwitch(stage, kit) {
   const base = x => FLOOR_S - (FLOOR_S - FLOOR_D) * smooth(-2, 16, x);
   const hillY = (x, kT, grow) => base(x) + kT * KT * bump(x) * grow;
 
+  /* followed: heat is made where the current leaves a switch, at its drain. Ours and any the gate names are as hot as
+     told; of the neighbours some are busy just now, which ones is drawn */
+  let warmKey = '';
+  function warmth(spots, bend) {
+    const key = JSON.stringify(spots) + bend.toFixed(2);
+    if (key === warmKey) return;
+    warmKey = key;
+    const { parts, far } = layout(bend), P = SIZE.gatePitch, Z = SIZE.rowPitch;
+    for (const [set, from] of [[meshes, parts], [farMeshes, far]]) for (const name of ['doped', 'sige']) if (set[name]) kit.warm(set[name], i => {
+      const b = from[name][i];
+      if (!b) return 0;
+      const x = (b[0] + b[1]) / 2, z = Math.round((b[4] + b[5]) / 2 / Z) * Z, s = spots.at.find(s => Math.abs(s[0] - x) < P / 2 && Math.abs(s[1] - z) < Z / 2);
+      if (s) return s[2];
+      const r = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1;
+      return r > 0.62 ? spots.others * (0.35 + 0.65 * (r - 0.62) / 0.38) : 0;
+    });
+  }
+
   let lastKey = '';
   const col = new THREE.Color();
 
@@ -148,6 +166,8 @@ export function createSwitch(stage, kit) {
     const cut = level >= 1 ? 0 : DEPTH * (1 - smooth(0.08, 0.92, level));
     /* toward Idea the chip shape goes: every part, turning paper-white, sinks into the floor the hill stands on */
     const sink = Math.min(1, melt / 0.8);
+
+    if (state.spots) warmth(state.spots, bend);
 
     /* the boxes: only when the bend, the cut or the sinking moved */
     const key = bend.toFixed(4) + '|' + cut.toFixed(3) + '|' + sink.toFixed(4) + '|' + top.toFixed(4);

@@ -20,6 +20,26 @@ export default {
       guess: 'Every layer above the five lowest. The blue light is ours too.'
     }
   },
+  follow: {
+    heat: {
+      real: {
+        name: 'Distance is heat',
+        lead: 'The longer the wire, the deeper its colour. All of it has to be filled and emptied.',
+        body: [
+          'A wire is a thing to fill. Each time a signal changes, charge has to come or go along its whole length, and the energy that took ends as heat.',
+          'A millimetre of ordinary wire takes about as much charge as the gates of {gates} switches, each a micrometre wide. Doing something is cheap. Telling somebody far away is not.',
+          'So the best machine may not be the one with the fastest parts, but the one whose parts seldom have to call far.'
+        ],
+        turn: 'Find the longest wire you can. What might it be joining?',
+        asks: [
+          'How does the heat get out from in here?',
+          'What is at the end of every wire?'
+        ],
+        keeps: 'Every layer at true size, drawn apart. Colour goes with the length of each wire.',
+        guess: 'Where each wire runs, and that all of them are equally busy.'
+      }
+    }
+  },
   labels: {
     thick: 'thick wires bring power',
     thin: 'thin wires join neighbours',

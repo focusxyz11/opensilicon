@@ -59,6 +59,17 @@ export const FACTS = [
       onChip: { value: 8, unit: 'pJ', note: '8 to 11: the lowest is used' },
       outside: { value: 640, unit: 'pJ' }
     }
+  },
+  {
+    id: 'wire-charge',
+    topic: 'energy',
+    value: "About 0.2 fF for each µm of an ordinary wire, against about 2 fF for each µm of a gate's width",
+    detail: "Lecture notes on interconnect, VLSI 1, University of Texas at Austin (after Weste and Harris). Typical figures: a wire's own changes with its width and with what runs beside it.",
+    kind: 'reported',
+    source: 'University of Texas at Austin, VLSI 1, lecture 13',
+    url: 'https://users.ece.utexas.edu/~mcdermot/vlsi1/main/lectures/lecture_13.pdf',
+    verified: '2026-12-21',
+    figures: { wire: { value: 0.2, unit: 'fF/µm' }, gate: { value: 2, unit: 'fF/µm' } }
   }
 ];
 

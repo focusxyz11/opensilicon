@@ -15,6 +15,9 @@ export const MATERIALS = ['silicon', 'gate', 'sheet', 'oxide', 'doped', 'spacer'
 /* what flows, the same at every level */
 export const FLOWS = { electron: '#14aee8', heat: '#f0642f' };
 
+/* heat, from a little to the most, on a world gone quiet: the deeper, the more */
+export const HEATS = ['#ecc09a', '#ea6a2c', '#a81e0a'];
+
 export const INK = '#1f232b', PAPER = '#f5f2eb', ACCENT = '#3b74e6';
 
 const matte = color => ({ color, rough: 0.92, metal: 0 });
@@ -74,4 +77,14 @@ export function styleAt(weights) {
     }
   }
   return out;
+}
+
+/* The same look with something followed through it, f from 0 to 1: every material goes pale and plain and keeps only a
+   little of its own lightness, so nothing but what is followed has colour. The levels stay as they are: a cut is still
+   a cut, and Idea is paper already. */
+export function quieted(style, f) {
+  if (!(f > 0)) return style;
+  const pale = c => { const l = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2], v = 0.4 + 0.5 * l ** 1.5; return [v * 1.01, v * 0.99, v * 0.95].map((x, i) => c[i] + (x - c[i]) * f); };
+  const materials = Object.fromEntries(Object.entries(style.materials).map(([k, m]) => [k, { color: pale(m.color), side: pale(m.side).map((v, i) => v * (1 - 0.18 * f * (style.materials[k].side[i] !== m.color[i] ? 1 : 0))), rough: m.rough + (0.9 - m.rough) * f, metal: m.metal * (1 - f) }]));
+  return { ...style, materials, grain: style.grain * (1 - f) };
 }

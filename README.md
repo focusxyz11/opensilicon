@@ -19,9 +19,10 @@ An open lab where you take today's computer apart and invent the next one, in on
 **What is built:** [the map](MAP.md), which the lab writes itself.
 
 - **Touch it.** Point at anything and it says what it is; click a chip to go into it, a layer to travel to it, a gate to flip it. Lower the voltage and chips go dark.
-- **Read it.** "Read on" turns the same dive into a page. Scrolling the page is travelling: where the text stands, the world stands.
-- **Ask it.** Each place carries one open question, never answered, and smaller ones that lead on to where they can be felt.
-- **Find it.** Press `/` and type; a result is a place, and choosing it takes you there.
+- **Follow the heat.** Take it through every place: the world goes quiet, and heat shows where the engines say it is made.
+- **Read it.** "Read on" opens your own page, made of the places you went, in your order. Scrolling it is travelling; a question or a door adds what comes next.
+- **Come back.** Each visit begins somewhere else, with another batch of 240 chips. `?batch=7` in the address brings one batch back.
+- **Find it.** Press `/` and type; or choose "Somewhere else" and see.
 
 **Translate it:** copy `words/en/` to `words/<language>/`, translate the strings, add the language in `words/index.js`. A place at a time is fine: the rest stays in English.
 
