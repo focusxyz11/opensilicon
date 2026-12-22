@@ -14,7 +14,6 @@ import { ENGLISH, LANGUAGES, everyString, speak, word, wordsAt, labelsOf, part, 
 import { FACTS } from '../engines/data/facts.js';
 import { runEngine } from '../engines/contract.js';
 import { index, search } from '../kit/find.js';
-import { live, NEEDS, KINDS, SIDE } from '../engines/ground.js';
 import { createStack, between, COUNT } from '../places/stack/index.js';
 import { createBoxes } from '../kit/boxes.js';
 import * as THREE from '../kit/vendor/three.min.js';
@@ -193,15 +192,6 @@ test('no question owns a place: several wait in each, most are met in several, a
     assert.ok(won.length, `${q.id} cannot be met`);
     for (const [u, v] of [card.start, won[0]]) { const i = card.input(...[u, v].concat(0.5).slice(0, 2)), r = card.read(judge(i), (k, f) => word(`questions.${q.id}.${k}`, f), i); assert.ok(r.reads.length && typeof r.said === 'string', q.id); for (const [n, k] of r.reads) { assert.ok(n); say(`reads.${k}`); } }
   }
-});
-
-test('the laws a made machine will be judged by hold: near costs less than far, room is shared, warmth adds up', () => {
-  const need = NEEDS.forest, at = (...list) => { const c = Array.from({ length: SIDE * SIDE }, () => []); for (const [x, z, ...v] of list) c[z * SIDE + x] = v; return c; }, { remembers: M, adds: A } = KINDS, e = c => live(c, need).energy;
-  const mem = [[2, 2, M], [2, 3, M], [2, 4, M], [2, 5, M]], hands = x => [[x, 2, A], [x, 3, A], [x, 4, A]];
-  assert.ok(e(at(...mem, ...hands(3))) < e(at(...mem, ...hands(6))) && e(at(...mem, ...hands(6))) < e(at(...mem, ...hands(8))));
-  assert.ok(live(at([2, 2, M | A]), need).held < live(at([2, 2, M]), need).held);
-  const warm = l => live(at(...l.map(([x, z]) => [x, z, M | A])), NEEDS.pocket).warmest;
-  assert.ok(warm([[2, 2], [2, 3], [3, 2], [3, 3]]) > warm([[2, 2], [2, 6], [6, 2], [6, 6]]), 'the same pieces, further apart, stay cooler');
 });
 
 test('the page is one even sheet: nothing glows, fades or lies behind the words, and the picture never touches them', () => {

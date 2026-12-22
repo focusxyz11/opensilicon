@@ -1,9 +1,9 @@
 # Open Silicon: notes for Claude
 
-The direction is the core document and the board linked from README.md. What is built is in MAP.md; the lab writes it.
+The direction is the core document and the board linked from README.md. What is built is in MAP.md, which the lab writes. Next: issue #87. Wrong: #88.
 
 - **Invent comes first:** next-generation architecture is the point.
-- **One stack:** today's computer, memory that adds, then the visitor's own. The owner judges each before the next.
+- **One stack:** today's computer, memory that adds, then the visitor's own, each judged first.
 - **The owner decides concepts;** settle details yourself and say so. Merging is the owner's.
 
 ## One home for each thing

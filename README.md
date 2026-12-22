@@ -6,6 +6,7 @@ An open lab where you take today's computer apart and invent the next one, in on
 
 - **The core:** [Open Silicon: the core](https://claude.ai/artifact/LMV2xSghYKN3jKjpKMPSy1), one page. Earlier rounds are kept apart, for reference only.
 - **The system:** [the canvas](https://claude.ai/artifact/NarqeqL5brvDR1kUoshnNk), one picture.
+- **The work:** [the plan](https://github.com/focusxyz11/opensilicon/issues/87), what is built next, and [the review](https://github.com/focusxyz11/opensilicon/issues/88), what is still wrong.
 - **The earlier lab:** [cc.opensilicon.cc](https://cc.opensilicon.cc), a source to port from.
 
 ![Two machines, each pulled apart into the same eight layers: today's, held up at the package, and memory that adds, held up at the switch](.github/assets/machines.webp)
@@ -31,8 +32,6 @@ An open lab where you take today's computer apart and invent the next one, in on
 - **Find it.** Press `/` and type; or choose "Somewhere else" and see.
 
 **Translate it:** copy `words/en/` to `words/<language>/`, translate the strings, add the language in `words/index.js`. A place at a time is fine: the rest stays in English.
-
-Next: your own machine, made by changing those same layers.
 
 **Add a machine:** a line in `lab/atlas.js`, its words, its plates, its figures in `engines/wait.js`. The tests say what is missing.
 
