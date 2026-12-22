@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { serve } from './serve.mjs';
 import { LEVEL_IDS } from '../kit/levels.js';
-import { ADDRESSES, QUESTIONS } from '../lab/atlas.js';
+import { ADDRESSES, MADE, QUESTIONS } from '../lab/atlas.js';
 
 const out = resolve(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'shots');
 const phone = process.argv.includes('--phone');
@@ -33,7 +33,7 @@ const settle = async frames => {
 const shot = async name => {
   const on = await page.evaluate(() => {
     const seen = e => { for (let p = e; p && p !== document.body; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < 0.05) return false; } return true; };
-    const kept = [...document.querySelectorAll('.levels, .control, .caption h1, .caption .lead, .trouble, .big-ask, .spine-name b')].filter(seen).map(e => e.getBoundingClientRect());
+    const kept = [...document.querySelectorAll('.levels, .race, .control, .caption h1, .caption .lead, .trouble, .big-ask, .spine-name b')].filter(seen).map(e => e.getBoundingClientRect());
     return [...document.querySelectorAll('.label')].filter(seen).filter(e => { const l = e.getBoundingClientRect(); return kept.some(r => l.left < r.right && l.right > r.left && l.top < r.bottom && l.bottom > r.top); }).map(e => e.textContent);
   });
   if (on.length) errors.push(`${name}: names lie on the controls: ${on.join(', ')}`);
@@ -42,7 +42,7 @@ const shot = async name => {
 
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
 /* the whole stack, every plate of it, and halfway: opening, going down through a door, and going into the real thing */
-for (const [name, to] of [...ADDRESSES.filter(a => a.level === 'stack').map(a => [a.place, a.address]), ['many', 'whole/stack']]) {
+for (const [name, to] of [...ADDRESSES.filter(a => a.level === 'stack').map(a => [a.place, a.address]), ...MADE.map(a => [`${a.machine}-${a.place}`, a.address]), ['many', 'whole/stack']]) {
   if (only && !only.includes(`stack-${name}`) && !only.includes('stack')) continue;
   await page.evaluate(([a, n]) => { window.__lab.pull('answers', n); window.__lab.be(a); }, [to, name === 'many' ? 600 : 1]);
   await settle(12);
@@ -50,7 +50,7 @@ for (const [name, to] of [...ADDRESSES.filter(a => a.level === 'stack').map(a =>
   console.log(`${errors.length ? 'not ok' : 'ok'} stack-${name}`);
 }
 await page.evaluate(() => window.__lab.pull('answers', 1));
-for (const [name, v] of [['opening', { up: 1, open: 0.45, deep: 2 }], ['down', { up: 1, open: 1, deep: 2.55 }], ['inside', { up: 0.45, open: 1, deep: 3, zoom: 0.12, level: 0 }]]) {
+for (const [name, v] of [['opening', { up: 1, open: 0.45, deep: 2 }], ['down', { up: 1, open: 1, deep: 2.55 }], ['inside', { up: 0.45, open: 1, deep: 3, zoom: 0.12, level: 0 }], ['machines', { up: 1, open: 0, deep: 2, made: 0.55 }]]) {
   if (only && !only.includes(`way-${name}`) && !only.includes('stack')) continue;
   await page.evaluate(to => { const d = window.__lab.dials; window.__lab.be('chip/stack'); Object.entries(to).forEach(([k, x]) => d.jump(k, x)); d.was = [d.set, d.jump, d.tick]; d.set = d.jump = d.tick = () => {}; }, v);
   await settle(4);
@@ -77,10 +77,10 @@ for (const [name, z] of [['low-chip', 0.12], ['low-blocks', 0.25], ['low-wiring'
 }
 await page.evaluate(() => { const s = document.querySelector('.control:not(.give) input'); s.value = 1.8; s.dispatchEvent(new Event('input')); window.__lab.dials.jump('supply', 1.8); });
 /* reading: the whole stack as one document, the world beside the text */
-for (const id of ['whole/stack', 'mind/stack', 'package/stack', 'blocks/real', 'wiring/real', 'gate/larger', 'switch/idea']) {
-  const name = `read-${id.replace('/', '-')}`;
+for (const id of ['whole/stack', 'mind/stack', 'package/stack', 'whole/stack~adds', 'switch/stack~adds', 'blocks/real', 'wiring/real', 'gate/larger', 'switch/idea']) {
+  const name = `read-${id.replace(/[/~]/g, '-')}`;
   if (only && !only.includes(name) && !only.includes('read')) continue;
-  await page.evaluate(i => { const l = window.__lab, w = l.words; w.still = true; if (!w.isOpen()) w.setOpen(true); w.go(i); const p = w.place(); l.dials.jump('read', 1); for (const k of ['up', 'open', 'deep', 'zoom', 'level']) if (p[k] !== null) l.dials.jump(k, p[k]); }, id);
+  await page.evaluate(i => { const l = window.__lab, w = l.words; w.still = true; if (!w.isOpen()) w.setOpen(true); w.go(i); const p = w.place(); l.dials.jump('read', 1); for (const k of ['up', 'open', 'deep', 'made', 'zoom', 'level']) if (p[k] !== null) l.dials.jump(k, p[k]); }, id);
   await settle(20);
   await shot(name);
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
@@ -144,7 +144,7 @@ if (!only || only.includes('words')) {
   await page.goto(`${server.url}?lang=test`);
   await page.waitForFunction(() => window.__lab?.ready, null, { timeout: WAIT });
   const stray = new Set();
-  for (const a of ADDRESSES) {
+  for (const a of [...ADDRESSES, ...MADE]) {
     await page.evaluate(a => { window.__lab.be(a.address); if (a.at.level > 1) window.__lab.clockAt(0.6, true); }, a);
     await settle(3);
     for (const [x, y] of [[600, 330], [760, 430], [860, 520], [520, 480]]) {

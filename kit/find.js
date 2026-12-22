@@ -11,7 +11,7 @@ const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, 
 /* every address with what it says, weighed: its name counts most, then names on the picture, then sentences */
 export function index() {
   return FINDINGS.map(a => {
-    const w = wordsAt(a.address), level = word(`lab.levels.${a.level}.name`), shared = Object.values(labelsOf(a.place)).filter(l => w.body.concat(w.lead).some(t => t.includes(l)));
+    const w = wordsAt(a.address), level = word(`lab.levels.${a.level}.name`), shared = Object.values(labelsOf(a.place, a.machine)).filter(l => w.body.concat(w.lead).some(t => t.includes(l)));
     return { address: a.address, name: w.name, where: whereabouts(a), fields: [[6, `${w.name} ${word(`${a.place}.rail`)}`], [4, shared.join(' ')], [3, `${w.asks.join(' ')} ${level}`], [1, [w.lead, ...w.body, w.turn ?? ''].join(' ')]].map(([n, t]) => [n, plain(t)]) };
   }).concat(QUESTIONS.map(({ id }) => { const w = k => word(`questions.${id}.${k}`); return { ask: id, name: w('ask'), where: '', fields: [[5, w('ask')], [2, w('stands')], [1, ['chip', 'ai', 'beyond', 'open', 'dare'].map(w).join(' ')]].map(([n, t]) => [n, plain(t)]) }; }));
 }

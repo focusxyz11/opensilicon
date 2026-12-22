@@ -165,6 +165,30 @@ export const FACTS = [
     figures: { cell: { value: 0.5431, unit: 'nm' } }
   },
   {
+    id: 'memory-with-adders',
+    topic: 'new machines',
+    value: '16 banks of memory on a chip of 4 gigabits, each with its own calculator: 512 GB a second read inside, 32 GB a second out; 512 billion 16-bit sums a second, at 1 GHz',
+    detail: "SK hynix's GDDR6-AiM, a sample, for each of the two dies in a package; peak figures. Capacity and calculators a die from its Hot Chips 34 poster (2022), the rest from its Hot Chips talk of 2024. For more than one answer at a time the makers leave the largest sums to an ordinary chip.",
+    kind: 'claim',
+    source: 'SK hynix, Hot Chips 2024',
+    published: '2024-08-26',
+    url: 'https://www.hc2024.hotchips.org/assets/program/conference/day1/11_HC2024.SKhynix.GuhyunKim.rev920240822.pdf',
+    verified: '2026-12-22',
+    figures: { holds: { value: 0.5, unit: 'GB' }, banks: { value: 16, unit: 'banks' }, inside: { value: 512, unit: 'GB/s' }, outside: { value: 32, unit: 'GB/s' }, sums: { value: 512, unit: 'billion a second' }, clock: { value: 1, unit: 'GHz' } }
+  },
+  {
+    id: 'memory-recipe',
+    topic: 'new machines',
+    value: 'Switches made in a memory factory are about 3 times slower than the same size made for a processor, take about 10 times the room, and have three layers of wire over them',
+    detail: "Paul McLellan on the talk UPMEM gave at Hot Chips 2019 about putting processors into memory chips. The cause, as a survey of such machines has it (arXiv 2508.19868): a thicker skin under the gate, a longer way across, and less push.",
+    kind: 'reported',
+    source: 'Cadence, Breakfast Bytes',
+    published: '2019-09-09',
+    url: 'https://community.cadence.com/cadence_blogs_8/b/breakfast-bytes/posts/hot-chips-in-dram-compute',
+    verified: '2026-12-22',
+    figures: { slower: { value: 3, unit: 'times' }, room: { value: 10, unit: 'times' }, wires: { value: 3, unit: 'layers' } }
+  },
+  {
     id: 'memory-that-adds',
     topic: 'new machines',
     value: '62% less energy and nearly 2.5 times the speed, on one job',

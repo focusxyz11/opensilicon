@@ -6,10 +6,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PLACES, LAYERS, DIVE, ADDRESSES, FOLLOWED, FINDINGS, FOLLOWS, QUESTIONS, HOME, STACK, alike, askAt, asksOf, onStack, placesOf, find, standing } from '../lab/atlas.js';
+import { PLACES, LAYERS, DIVE, ADDRESSES, FOLLOWED, FINDINGS, FOLLOWS, MACHINES, MADE, QUESTIONS, HOME, STACK, alike, askAt, asksOf, onStack, placesOf, find, standing } from '../lab/atlas.js';
 import { elsewhere } from '../kit/visit.js';
 import { map } from '../lab/map.mjs';
-import { valuesAt, PULL, waitAt } from '../lab/numbers.js';
+import { valuesAt, aSecond, PULL, waitAt } from '../lab/numbers.js';
 import { ENGLISH, LANGUAGES, everyString, speak, word, wordsAt, labelsOf, part } from '../words/index.js';
 import { FACTS } from '../engines/data/facts.js';
 import { runEngine } from '../engines/contract.js';
@@ -31,7 +31,7 @@ const V = valuesAt({ supply: 1.2, alive: 200, heat: 44, passes: true, reads: '0'
 test('every address is whole: it stands somewhere, says everything, asks and leads on', () => {
   for (const a of FINDINGS) {
     const w = wordsAt(a.address), at = a.address;
-    assert.equal(a.at.up ? onStack(a.at.open, a.at.deep) : standing(a.at.zoom, a.at.level, a.follow), a, at);
+    assert.equal(a.at.up ? onStack(a.at.open, a.at.deep, a.at.made) : standing(a.at.zoom, a.at.level, a.follow), a, at);
     for (const k of ['name', 'lead', 'keeps', 'guess']) assert.ok(typeof w[k] === 'string' && w[k], `${at} has no ${k}`);
     assert.ok(w.body.length && w.lead.length < 130, at);
     assert.equal(w.asks.length, a.leads.length, `${at}: one place to lead to for each question`);
@@ -44,7 +44,7 @@ test('every address is whole: it stands somewhere, says everything, asks and lea
   for (const p of PLACES) assert.deepEqual(Object.keys(ENGLISH[p.id].levels).sort(), Object.keys(p.levels).sort(), `${p.id}: words and atlas list the same levels`);
   /* what can be followed can be followed everywhere inside, and at every level there is something to say */
   for (const f of FOLLOWS) for (const p of DIVE) { assert.ok(p.follow?.[f]?.real, `${f} is lost at ${p.id}`); for (const a of ADDRESSES.filter(a => a.place === p.id && a.level !== STACK)) assert.equal(standing(a.at.zoom, a.at.level, f).follow, f); assert.deepEqual(Object.keys(ENGLISH[p.id].follow[f]).sort(), Object.keys(p.follow[f]).sort(), `${p.id}: words and atlas follow ${f} at the same levels`); }
-  assert.deepEqual(Object.keys(ENGLISH).sort(), ['lab', 'questions', ...PLACES.map(p => p.id)].sort(), 'one file of words a place');
+  assert.deepEqual(Object.keys(ENGLISH).sort(), ['lab', 'questions', ...PLACES.map(p => p.id), ...MACHINES.slice(1).map(m => m.id)].sort(), 'one file of words a place, and one a machine');
 });
 
 test('one stack, and every layer has the same shape: a line, a plate with named parts, a way down, questions, words', () => {
@@ -67,16 +67,23 @@ test('one stack, and every layer has the same shape: a line, a plate with named 
 
 test('the plates are really nested: each has a door to the next, and every part and name on them has its words', () => {
   const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, stack = createStack(stage, createBoxes(stage));
-  stack.plates.forEach((p, i) => {
-    const id = LAYERS[i].id, last = i === COUNT - 1, doors = p.spots.filter(s => s.door);
+  stack.sets.forEach((set, m) => set.forEach((p, i) => {
+    const machine = MACHINES[m].id, id = LAYERS[i].id, last = i === COUNT - 1, doors = p.spots.filter(s => s.door);
+    assert.equal(p === stack.sets[0][i], !MACHINES[m].changes.includes(id), `${machine}: ${id} is another plate exactly where the atlas says it changes`);
+    stack.show({ open: 1, at: i, made: m });
     assert.equal(doors.length, last ? 0 : 1, `${id}: one way down`);
     if (!last) { const { at, scale } = stack.doorOf(i); assert.ok(scale > 0.02 && scale < 0.6 && Math.abs(at[0]) < 50 && Math.abs(at[2]) < 22, `${id}: its door lies on the plate, and what is behind it is smaller`); }
-    for (const s of p.spots) { assert.ok(ENGLISH[id].parts[s.id]?.name && ENGLISH[id].parts[s.id]?.line, `${id}: the part ${s.id} says nothing`); if (s.name) assert.ok(s.name in ENGLISH[id].labels, `${id}: ${s.name} has no name`); }
-    p.update(1, { dt: 0.016, still: false, busy: 0.4 });
-  });
+    for (const s of p.spots) { const said = part(id, s.id, V, machine); assert.ok(said.name && said.line && !/[{}]/.test(said.line), `${machine} ${id}: the part ${s.id} says nothing`); if (s.name) assert.ok(s.name in labelsOf(id, machine), `${machine} ${id}: ${s.name} has no name`); }
+    p.update(1, { dt: 0.016, still: false, busy: 0.4, made: 1, which: m });
+  }));
   /* the problem is one line under one plate */
-  for (let k = 0; k < 200; k++) stack.update(k / 60, { dt: 1 / 60, still: false, busy: 0.1, problem: 2 });
-  assert.deepEqual(stack.plates.map(p => (p.warm > 0.5 ? 1 : 0)), [0, 0, 1, 0, 0, 0, 0, 0]);
+  stack.sets.forEach((set, m) => {
+    for (let k = 0; k < 200; k++) stack.update(k / 60, { dt: 1 / 60, still: false, busy: 0.1, which: m, problems: [2, 6] });
+    assert.deepEqual(set.map(p => (p.warm > 0.5 ? 1 : 0)), LAYERS.map((_, i) => (i === [2, 6][m] ? 1 : 0)));
+  });
+  /* while machines change, what changes is on its way, and what does not stands still */
+  stack.show({ made: 0.5 });
+  LAYERS.forEach((l, i) => { const [a, b] = stack.sets.map(s => s[i]); if (a === b) assert.equal(a.g.position.x, 0); else assert.ok((!a.g.visible || a.g.position.x < 0) && (!b.g.visible || b.g.position.x > 0), l.id); });
 });
 
 test('the problem is where an engine says it is, and moves when the work changes', () => {
@@ -84,6 +91,28 @@ test('the problem is where an engine says it is, and moves when the work changes
   assert.equal(waitAt(1024).limit, 'sums');
   let last = 0; for (const n of [1, 4, 16, 64, 256, 1024]) { const b = waitAt(n).busy; assert.ok(b >= last && b <= 100); last = b; }
   for (const k of ['road', 'sums']) assert.ok(word(`lab.frame.${k}`));
+});
+
+test('another machine answers a problem, goes through all eight layers, and is judged by the same law', () => {
+  const all = [...Array(1024).keys()].map(n => n + 1);
+  MACHINES.forEach((x, m) => {
+    /* whatever its engine says holds it up lies at a layer, and is said in words */
+    for (const n of all) assert.ok(waitAt(n, m).limit in x.troubles, `${x.id}: ${waitAt(n, m).limit}`);
+    for (const [limit, at] of Object.entries(x.troubles)) { assert.ok(LAYERS.some(p => p.id === at)); assert.ok(word(`${m ? x.id : 'lab.frame'}.${limit}`)); }
+    if (!m) return;
+    const w = ENGLISH[x.id];
+    assert.ok(x.answers in MACHINES[0].troubles, `${x.id} is an answer to a problem of today's`);
+    assert.match(w.whatIf, /\?$/, 'it is offered as a question');
+    assert.deepEqual(MADE.filter(a => a.machine === x.id).map(a => a.place), ['whole', ...LAYERS.map(p => p.id)], `${x.id} is carried through every layer`);
+    assert.deepEqual(Object.keys(w.says).sort(), Object.keys(x.says).sort());
+    assert.deepEqual(Object.keys(w.lines).sort(), [...x.changes].sort(), `${x.id}: a changed layer says what it is now, and no other does`);
+    /* it is better at something and worse at something: no machine wins at everything */
+    const better = all.filter(n => waitAt(n, m).all > waitAt(n).all);
+    assert.ok(better.length && better.length < all.length, `${x.id} is always the better one, or never`);
+  });
+  assert.equal(aSecond(waitAt(27).all), aSecond(waitAt(27, 1).all), 'where today catches up with memory that adds, as the page shows it');
+  assert.equal(new Set(all.filter(n => n >= 334).map(n => aSecond(waitAt(n).all))).size, 1, 'one speed is shown one way');
+  assert.ok(waitAt(26).all < waitAt(26, 1).all && waitAt(28).all > waitAt(28, 1).all);
 });
 
 test('no number is typed into a sentence, and every brace can be filled', () => {
@@ -97,7 +126,7 @@ test('no number is typed into a sentence, and every brace can be filled', () => 
 });
 
 test('a word tied to a name on the picture is tied to one that is there', () => {
-  for (const a of FINDINGS) for (const t of [wordsAt(a.address).lead, ...wordsAt(a.address).body, wordsAt(a.address).turn ?? '']) for (const [, w, id] of t.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) assert.ok((id ?? w) in labelsOf(a.place), `${a.address}: ${id ?? w}`);
+  for (const a of FINDINGS) for (const t of [wordsAt(a.address).lead, ...wordsAt(a.address).body, wordsAt(a.address).turn ?? '']) for (const [, w, id] of t.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) assert.ok((id ?? w) in labelsOf(a.place, a.machine), `${a.address}: ${id ?? w}`);
   for (const p of PLACES) for (const k of Object.keys(ENGLISH[p.id].parts ?? {})) { const s = part(p.id, k, { ...V, supply: '1.20 V', n: 1, of: 2, volts: '1.10 V', need: '40%', width: '9 nm', pitch: 9 }); assert.doesNotMatch(s.name + s.line, /[{}]/, `${p.id}.${k}`); }
 });
 
@@ -185,6 +214,7 @@ test('search finds a place by its name, by a part, and by a word in its text', (
   assert.equal(top('distance is heat'), 'wiring/real+heat');
   assert.match(top('oxide') ?? top('insulating skin'), /^switch\//);
   assert.match(top('red blood cell'), /^wiring\//);
+  assert.match(top('memory that adds'), /~adds$/);
   assert.ok(search(list, "moore's law").some(f => f.ask === 'moore'));
   assert.deepEqual(search(list, 'zebra'), []);
   assert.deepEqual(search(list, '  '), []);
@@ -201,9 +231,11 @@ test('there is little to read, and it stays little', () => {
   /* to work on one place: the rules, the atlas, its words and its own code */
   const folder = { whole: 'stack', mind: 'stack', machine: 'stack', package: 'stack', atom: 'stack', chip: 'chip', blocks: 'chip', topwires: 'chip', wiring: 'chip', lowwires: 'chip', gate: 'gate', switch: 'switch' };
   for (const p of PLACES) {
-    const need = ['CLAUDE.md', 'lab/atlas.js', `words/en/${p.id}.js`, ...ALL.filter(f => f.startsWith(`places/${folder[p.id] ?? p.id}/`))];
+    const need = ['CLAUDE.md', 'lab/atlas.js', `words/en/${p.id}.js`, ...ALL.filter(f => f.startsWith(`places/${folder[p.id] ?? p.id}/`) && !MACHINES.some(m => f.endsWith(`/${m.id}.js`)))];
     assert.ok(KB(need) < 60, `${p.id} takes ${KB(need).toFixed(0)} KB to read before a change; split it`);
   }
+  /* and on one machine: the same, with its own words, its own plates and what plates are made of */
+  for (const m of MACHINES.slice(1)) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'engines/wait.js', `words/en/${m.id}.js`, `places/stack/${m.id}.js`, 'places/stack/index.js', 'places/stack/parts.js']) < 65, m.id);
   /* a file or a page named in a comment is really there */
   for (const f of ALL.filter(f => /\.(js|mjs|css)$/.test(f))) for (const [, named] of read(f).matchAll(/\b((?:docs|kit|places|engines|words|lab|tests)\/[\w./-]+\.(?:js|mjs|md|css))\b/g)) assert.ok(existsSync(join(ROOT, named)) || /Old repo|before-zero|old lab|focusxyz11/i.test(read(f)), `${f} names ${named}, which is not there`);
 });

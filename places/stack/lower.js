@@ -57,11 +57,12 @@ export function gate(stage, group, b) {
   const x0 = gx(3), x1 = gx(4), wires = [b.add('wait', x0 - 0.9, x0 + 0.9, y + 5.8, y + 6.8, -1.2, 26), b.add('wait', x1 - 0.9, x1 + 0.9, y + 5.8, y + 6.8, 1.6, 26)], out = [b.add('wait', x1 + 5.4, x1 + 7, y + 5.8, y + 6.8, -9, 9.2), b.add('wait', x1 + 5.4, 36, y + 5.8, y + 6.8, -0.8, 0.8)];
   for (const x of [x0, x1]) b.add('contact', x - 1, x + 1, y + 4.9, y + 5.8, x === x0 ? -1 : 1.8, x === x0 ? 1.4 : 4);
   b.done();
-  let was = [0, 0, 1];
+  let was = [0, 0, 1], clock = 0;
   return {
-    update(t, { dt = 0, still }) {
-      const g = OF(t), want = [g.a, g.c, g.out];
-      was = was.map((v, i) => v + (want[i] - v) * (still ? 1 : 1 - Math.exp(-dt / 0.09)));
+    update(t, { dt = 0, still, which = 0 }) {
+      clock += dt * (which ? 0.45 : 1);   // the same gate, made of slower switches
+      const g = OF(clock), want = [g.a, g.c, g.out];
+      was = was.map((v, i) => v + (want[i] - v) * (still ? 1 : 1 - Math.exp(-dt / (which ? 0.3 : 0.09))));
       [0, 1].forEach(i => { b.tint(strips[i], 'wait', 'work', was[i]); b.tint(wires[i], 'wait', 'moves', was[i]); });
       out.forEach(o => b.tint(o, 'wait', 'moves', was[2]));
       b.send();

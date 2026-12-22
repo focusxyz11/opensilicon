@@ -1,5 +1,5 @@
-/* The way to every visible word. Words live in words/<language>/, one file a place, one for the big
-   questions and one for what all places share,
+/* The way to every visible word. Words live in words/<language>/, one file a place, one for each machine other than
+   today's, one for the big questions and one for what all places share,
    strings only; nothing visible is written anywhere else (tests/system.test.js). English is complete. Another language
    may be partial: what it lacks shows in English, so a place can be translated on its own.
 
@@ -18,10 +18,11 @@ import lowwires from './en/lowwires.js';
 import gate from './en/gate.js';
 import switch_ from './en/switch.js';
 import atom from './en/atom.js';
+import adds from './en/adds.js';
 import questions from './en/questions.js';
 import { find } from '../lab/atlas.js';
 
-export const ENGLISH = { lab, questions, whole, mind, machine, package: package_, chip, blocks, topwires, wiring, lowwires, gate, switch: switch_, atom };
+export const ENGLISH = { lab, questions, whole, mind, machine, package: package_, chip, blocks, topwires, wiring, lowwires, gate, switch: switch_, atom, adds };
 export const LANGUAGES = ['en'];
 
 let now = ENGLISH, language = 'en';
@@ -46,8 +47,11 @@ export function word(path, fill) {
   return fill ? s.replace(/\{(\w+)\}/g, (all, k) => (k in fill ? fill[k] : all)) : s;
 }
 /* everything an address says: name, lead, body, turn, asks, keeps, guess, and its sources in words */
-export function wordsAt(address) { const a = find(address), w = now[a.place]; return { ...(a.follow ? w.follow[a.follow] : w.levels)[a.level], sources: a.from.map(k => now.lab.sources[k]) }; }
+export function wordsAt(address) { const a = find(address), w = now[a.place]; return { ...(a.machine !== 'today' ? now[a.machine].says[a.place] : (a.follow ? w.follow[a.follow] : w.levels)[a.level]), sources: a.from.map(k => now.lab.sources[k]) }; }
+/* the path to a machine's own words for something, or null where it has none and today's are said */
+const own = (machine, path) => (path.split('.').reduce((o, k) => o?.[k], now[machine]) === undefined ? null : `${machine}.${path}`);
 /* what a part of a place says when it is pointed at */
-export const part = (place, key, fill = {}) => ({ name: word(`${place}.parts.${key}.name`, fill), line: word(`${place}.parts.${key}.line`, fill) });
-/* the names a place puts on the picture */
-export const labelsOf = place => now[place].labels ?? {};
+export const part = (place, key, fill = {}, machine = 'today') => { const at = own(machine, `parts.${place}.${key}.name`)?.replace(/\.name$/, '') ?? `${place}.parts.${key}`; return { name: word(`${at}.name`, fill), line: word(`${at}.line`, fill) }; };
+/* the names a place puts on the picture, and what a layer is in a line */
+export const labelsOf = (place, machine = 'today') => ({ ...now[place].labels, ...now[machine]?.labels?.[place] });
+export const lineOf = (place, machine = 'today') => word(own(machine, `lines.${place}`) ?? `${place}.line`);

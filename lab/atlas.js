@@ -13,8 +13,10 @@
    there; at the others it says what it says at Real. What stands with something followed is `place/level+heat`.
    asks: the big questions that can be met at a place. One at a time stands over its picture, in words, and another the
    next time; one that is touched by what the visitor is doing comes first (`when`, below). No question owns a place.
-   What a place says is in words/en/<id>.js; how it is drawn, in places/. There is no route: a visitor goes anywhere,
-   and the page they read is made of where they have been (kit/words.js). */
+   What a place says is in words/en/<id>.js; how it is drawn, in places/. There is no route: a visitor goes anywhere.
+
+   And there is more than one machine (MACHINES). Today's computer is the first. Every other is an answer to one of its
+   problems, carried through the same eight layers: `place/stack~machine`. */
 
 import { LEVEL_IDS } from '../kit/levels.js';
 
@@ -26,7 +28,7 @@ export const PLACES = [
   { id: 'whole', levels: { stack: { from: ['gpu', 'busy'], leads: ['package/stack', 'mind/stack', 'atom/stack'] } } },
   { id: 'mind', layer: 0, asks: ['emergence', 'trust', 'nature'], levels: { stack: { from: ['busy'], leads: ['package/stack', 'machine/stack'] } } },
   { id: 'machine', layer: 1, asks: ['efficiency', 'whole', 'moore'], levels: { stack: { from: ['server'], leads: ['package/stack', 'chip/real+heat'] } } },
-  { id: 'package', layer: 2, asks: ['geometry', 'moore', 'efficiency'], levels: { stack: { from: ['gpu', 'busy', 'growth'], leads: ['blocks/stack', 'chip/stack', 'mind/stack'] } } },
+  { id: 'package', layer: 2, asks: ['geometry', 'moore', 'efficiency'], levels: { stack: { from: ['gpu', 'busy', 'growth'], leads: ['package/stack~adds', 'chip/stack', 'mind/stack'] } } },
   { id: 'chip', layer: 3, zoom: 0.12, until: 0.2, asks: ['whole', 'perfect', 'trust', 'geometry'], levels: { stack: { from: ['gpu', 'busy'], leads: ['blocks/stack', 'chip/real'] }, real: { from: ['sky'], leads: ['package/stack', 'blocks/real', 'chip/real+heat'] } }, follow: { heat: { real: { from: ['energy', 'sky'], leads: ['blocks/real+heat', 'switch/real+heat'] } } } },
   { id: 'blocks', layer: 4, zoom: 0.25, until: 0.34, asks: ['fluid', 'efficiency', 'geometry'], levels: { stack: { from: ['energy'], leads: ['gate/stack', 'blocks/real+heat'] }, real: { from: ['energy'], leads: ['blocks/stack', 'wiring/real'] } },
     follow: { heat: { real: { from: ['energy'], leads: ['wiring/real+heat', 'package/stack'] } } } },
@@ -58,6 +60,28 @@ export const PLACES = [
 /* the eight layers, from the top; and the ones that lie on the way down at Real, in the order it meets them */
 export const LAYERS = PLACES.filter(p => p.layer !== undefined), DIVE = PLACES.filter(p => p.zoom !== undefined);
 
+/* The machines. answers: the trouble of today's machine it is an answer to; troubles: what can hold a machine up, as its
+   engine says it (engines/wait.js), and the layer where that lies; changes: the layers it exchanges, drawn in
+   places/stack/<id>.js, all others being today's; says: the whole of it and every layer, changed or not, with from and
+   leads as above. Its words are in one file, words/en/<id>.js. To add a machine: a line here, its words, its plates, and
+   its figures in the engine. Nothing else in the lab changes. */
+export const MACHINES = [
+  { id: 'today', troubles: { road: 'package', sums: 'chip' }, changes: [] },
+  {
+    id: 'adds', answers: 'road', troubles: { road: 'package', slow: 'switch' }, changes: ['package', 'chip', 'blocks', 'switch'], says: {
+      whole: { from: ['aim', 'busy'], leads: ['package/stack~adds', 'switch/stack~adds', 'whole/stack'] },
+      mind: { from: ['busy'], leads: ['package/stack~adds', 'mind/stack'] },
+      machine: { from: ['aim'], leads: ['package/stack~adds', 'machine/stack'] },
+      package: { from: ['aim', 'samsung'], leads: ['chip/stack~adds', 'package/stack'] },
+      chip: { from: ['aim'], leads: ['blocks/stack~adds', 'chip/stack'] },
+      blocks: { from: ['aim', 'energy'], leads: ['switch/stack~adds', 'blocks/stack'] },
+      gate: { from: ['recipe'], leads: ['switch/stack~adds', 'gate/larger'] },
+      switch: { from: ['recipe'], leads: ['atom/stack~adds', 'switch/stack', 'whole/stack~adds'] },
+      atom: { from: ['recipe'], leads: ['switch/stack~adds', 'mind/stack~adds'] }
+    }
+  }
+];
+
 /* The big questions. Each opens on a picture of its own that is moved by hand (questions/<id>.js), and is never
    answered. when: what a visitor may be doing that brings it up, following the heat or having broken chips; meets: the
    questions it runs into. More are added as they are good enough to show, and no page ever lists them all. */
@@ -78,18 +102,20 @@ export const asksOf = place => PLACES.find(p => p.id === place).asks ?? [];
 export const placesOf = q => PLACES.filter(p => p.asks?.includes(q)).map(p => p.id);
 
 /* where an address is, on every dial of the world at once (kit/app.js): up, 1 on the stack and 0 inside a place; open, 0
-   the whole pile and 1 one plate; deep, which layer; zoom and level, where inside. Wires count with the layer over them */
-function where(p, l) {
+   the whole pile and 1 one plate; deep, which layer; zoom and level, where inside; made, which machine. Wires count with the layer over them */
+function where(p, l, m = 0) {
   const over = DIVE.findLast(d => d.layer !== undefined && d.zoom <= (p.zoom ?? -1));
-  return { up: l === STACK ? 1 : 0, open: p.id === 'whole' ? 0 : 1, deep: p.layer ?? over?.layer ?? 0, zoom: p.zoom ?? null, level: Math.max(0, LEVEL_IDS.indexOf(l)) };
+  return { up: l === STACK ? 1 : 0, open: p.id === 'whole' ? 0 : 1, deep: p.layer ?? over?.layer ?? 0, zoom: p.zoom ?? null, level: Math.max(0, LEVEL_IDS.indexOf(l)), made: m };
 }
-/* every address, from the outside in: { address, place, level, follow, at, from, leads } */
-const said = (p, l, follow, own) => ({ address: `${p.id}/${l}${follow ? `+${follow}` : ''}`, place: p.id, level: l, follow, at: where(p, l), ...own });
+/* every address, from the outside in: { address, place, level, follow, machine, at, from, leads } */
+const said = (p, l, follow, own, m = 0) => ({ address: `${p.id}/${l}${follow ? `+${follow}` : ''}${m ? `~${MACHINES[m].id}` : ''}`, place: p.id, level: l, follow, machine: MACHINES[m].id, at: where(p, l, m), ...own });
 const ALL_LEVELS = [STACK, ...LEVEL_IDS];
 export const ADDRESSES = PLACES.flatMap(p => ALL_LEVELS.filter(l => p.levels[l]).map(l => said(p, l, null, p.levels[l])));
 /* and every one that has its own words while something is followed */
 export const FOLLOWED = DIVE.flatMap(p => FOLLOWS.flatMap(f => LEVEL_IDS.filter(l => p.follow?.[f]?.[l]).map(l => said(p, l, f, p.follow[f][l]))));
-export const FINDINGS = [...ADDRESSES, ...FOLLOWED];
+/* and every one of a machine other than today's: the whole of it, then its layers from the top */
+export const MADE = MACHINES.flatMap((x, m) => (m ? PLACES.filter(p => x.says[p.id]).map(p => said(p, STACK, null, x.says[p.id], m)) : []));
+export const FINDINGS = [...ADDRESSES, ...FOLLOWED, ...MADE];
 const byAddress = new Map(FINDINGS.map(a => [a.address, a]));
 export const has = address => byAddress.has(address);
 export function find(address) { const a = byAddress.get(address); if (!a) throw new RangeError(`nothing stands at "${address}" (lab/atlas.js)`); return a; }
@@ -100,8 +126,10 @@ export function standing(zoom, level = 0, follow = null) {
   const p = placeAt(zoom), l = LEVEL_IDS[Math.round(level)] in p.levels ? LEVEL_IDS[Math.round(level)] : 'real';
   return follow && p.follow?.[follow] ? find(`${p.id}/${p.follow[follow][l] ? l : 'real'}+${follow}`) : find(`${p.id}/${l}`);
 }
-/* and what stands on the stack: a plate, or the whole of it */
-export const onStack = (open, deep) => find(open < 0.5 ? HOME : `${LAYERS[Math.max(0, Math.min(LAYERS.length - 1, Math.round(deep)))].id}/${STACK}`);
+/* and what stands on the stack of a machine: a plate, or the whole of it */
+export const onStack = (open, deep, made = 0) => find(of(open < 0.5 ? HOME : `${LAYERS[Math.max(0, Math.min(LAYERS.length - 1, Math.round(deep)))].id}/${STACK}`, made));
+/* an address on the stack, for a machine by its number */
+export const of = (address, made) => (made ? `${address}~${MACHINES[made].id}` : address);
 /* the same way of looking, at another layer, if that is built; else how it looks on the stack */
 export const alike = (layer, level) => find(has(`${LAYERS[layer].id}/${level}`) ? `${LAYERS[layer].id}/${level}` : `${LAYERS[layer].id}/${STACK}`);
 
