@@ -113,16 +113,16 @@ export function createStage(host) {
 
   /* the camera looks at `center` from far enough for `span` to fill the picture; tilt above the floor, turn around
      it. The light, its shadow, the haze and the lens all follow the same span, so the stage works at any size.
-     `shade`: how far from the middle shadows are cast, in spans; `aside`: how far right of the page's middle the
-     picture stands, as a share of its width. */
-  function setCamera({ span, center, tilt, turn, shade = 0.9, aside = 0 }) {
+     `shade`: how far from the middle shadows are cast, in spans; `aside`: how far right of the page's middle and
+     below it the picture stands, as shares of the page. */
+  function setCamera({ span, center, tilt, turn, shade = 0.9, aside = [0, 0] }) {
     const aspect = camera.aspect, fit = span / (2 * Math.tan((FOV * Math.PI) / 360));
     const d = fit * 1.12 * Math.max(1, 1.45 / aspect);
     camera.position.set(center[0] + d * Math.cos(tilt) * Math.sin(turn), center[1] + d * Math.sin(tilt), center[2] + d * Math.cos(tilt) * Math.cos(turn));
     camera.lookAt(center[0], center[1], center[2]);
     camera.near = d * 0.08;
     camera.far = d * 12;
-    if (aside > 0.0005) camera.setViewOffset(host.clientWidth, host.clientHeight, -aside * host.clientWidth, 0, host.clientWidth, host.clientHeight); else camera.clearViewOffset();
+    if (aside[0] || aside[1]) camera.setViewOffset(host.clientWidth, host.clientHeight, -aside[0] * host.clientWidth, -aside[1] * host.clientHeight, host.clientWidth, host.clientHeight); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
 
     key.position.set(center[0] - span * 0.55, center[1] + span * 1.5, center[2] + span * 1.05);

@@ -11,6 +11,7 @@ import flip, { V_START } from '../engines/flip.js';
 import { figure } from '../engines/data/facts.js';
 import { word } from '../words/index.js';
 import { SIZE, BENT } from '../places/switch/size.js';
+import { machineWords, START, JOB_IDS } from './machine.js';
 
 const nm = (k, id = 'ibm-2nm-nanosheet') => `${figure(id, k).value} nm`;
 const sig2 = x => { const p = 10 ** (Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p; };
@@ -60,6 +61,7 @@ export const needOf = v => runEngine(flip, { supply: v }).values.heat;
 /* state: { supply, copies, years, far, batch, alive, heat, passes, reads, least, most: the lowest voltages of the
    luckiest and the unluckiest chip } */
 export const valuesAt = s => ({
+  ...machineWords(s.machine ?? START, s.job ?? JOB_IDS[0]),
   ...(kept ??= fixed()), ...Object.fromEntries(Object.entries(jobAt(s.far ?? 1)).map(([k, v]) => [k, share(v)])),
   batch: String(s.batch ?? 1), least: s.least ? `${Math.round(needOf(s.least))}%` : '', most: s.most ? `${Math.round(needOf(s.most))}%` : '', alive: String(s.alive), heat: `${s.heat.toFixed(0)}%`,
   reads: s.reads === 'neither' ? say('neither') : word('lab.numbers.bit', { bit: s.reads }),

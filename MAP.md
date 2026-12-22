@@ -2,20 +2,20 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**8 places, 14 of 32 addresses built**, 5,940 words, one language, 8 sourced facts, 11 big questions, each with a picture of its own.
+**8 places, 15 of 32 addresses built**, 6,680 words, one language, 13 sourced facts, 11 big questions, each with a picture of its own.
 
 | Place | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | :-: | :-: | :-: | :-: | :-: |
 | 240 chips | ● | ○ | ○ | ○ | ● |
 | One chip | ● | ○ | ○ | ○ | ● |
-| Blocks | ● | ○ | ○ | ○ | ● |
+| Blocks | ● | ○ | ○ | ● | ● |
 | Top wires | ● | ○ | ○ | ○ | ● |
 | Wiring | ● | ○ | ○ | ○ | ● |
 | Lowest wires | ● | ○ | ○ | ○ | ● |
 | Gate | ● | ● | ● | ● | ● |
 | Switch | ● | ● | ● | ● | ● |
 
-Heat can be followed through every place marked in the last column: 9 findings more.
+Heat can be followed through every place marked in the last column: 10 findings more.
 
 ## What we guess
 
@@ -24,6 +24,7 @@ Heat can be followed through every place marked in the last column: 9 findings m
 | `chips/real` | How the chips are laid out. |
 | `chip/real` | The size of the chip and of its bumps: IBM says only "the size of a fingernail". |
 | `blocks/real` | The whole floor plan: IBM publishes none. |
+| `blocks/idea` | The three jobs, how the moves join, and that nobody has built this whole machine. Each move alone has been built or simulated. |
 | `topwires/real` | The widths up here. The blue light is ours too. |
 | `wiring/real` | Every layer above the five lowest. The blue light is ours too. |
 | `lowwires/real` | Which wire goes where. |
@@ -38,6 +39,7 @@ Heat can be followed through every place marked in the last column: 9 findings m
 | `chips/real+heat` | How the chips are laid out. |
 | `chip/real+heat` | The floor plan, and so where each hot spot lies. |
 | `blocks/real+heat` | The job and the floor plan. The trips outside are drawn at the chip's edge. |
+| `blocks/idea+heat` | The three jobs, how the moves join, and that heat follows energy at one fixed speed. |
 | `topwires/real+heat` | Where each wire runs, and that all of them are equally busy. |
 | `wiring/real+heat` | Where each wire runs, and that all of them are equally busy. |
 | `lowwires/real+heat` | Which wire goes where, and that all of them are equally busy. |

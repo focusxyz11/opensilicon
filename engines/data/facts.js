@@ -114,6 +114,61 @@ export const FACTS = [
     url: 'https://doi.org/10.1007/BF01197577',
     verified: '2026-11-29',
     figures: {}
+  },
+  {
+    id: 'memory-that-adds',
+    topic: 'new machines',
+    value: '62% less energy and nearly 2.5 times the speed, on one job',
+    detail: "Samsung's HBM-PIM, high-bandwidth memory with small processors beside its banks, tested in a partner's accelerator on a speech-recognition network; as IEEE Spectrum reported it. One job, not a general measure.",
+    kind: 'reported',
+    source: 'IEEE Spectrum (Samsung)',
+    url: 'https://spectrum.ieee.org/processing-in-dram-accelerates-ai',
+    verified: '2026-12-22',
+    figures: { saved: { value: 62, unit: '%' }, faster: { value: 2.5, unit: 'times' }, year: { value: 2021, unit: '' } }
+  },
+  {
+    id: 'sums-by-current',
+    topic: 'new machines',
+    value: '92.81% of small pictures named right on the chip, against 93.67% in exact software; 2.48 trillion operations a second for each watt',
+    detail: "IBM's HERMES chip: 64 cores of phase-change memory at 14 nm whose stored numbers add as currents. The efficiency is its more precise way of reading; the quicker way reaches 9.76.",
+    kind: 'reported',
+    source: 'Le Gallo et al., Nature Electronics 6 (2023)',
+    url: 'https://arxiv.org/abs/2212.02872',
+    verified: '2026-12-22',
+    figures: { right: { value: 92.81, unit: '%' }, exact: { value: 93.67, unit: '%' }, perWatt: { value: 2.48, unit: 'TOPS/W' }, year: { value: 2023, unit: '' } }
+  },
+  {
+    id: 'memory-beside',
+    topic: 'new machines',
+    value: 'About 7 pJ to move a bit from memory beside the chip, about 25 from memory on the board',
+    detail: 'High-bandwidth memory against DDR, after Salami et al., ETH Zurich, 2021. Newer generations claim tens of percent less.',
+    kind: 'estimate',
+    source: 'Wevolver (Salami et al.)',
+    url: 'https://www.wevolver.com/article/high-bandwidth-memory',
+    verified: '2026-11-27',
+    figures: { beside: { value: 7, unit: 'pJ/bit' }, board: { value: 25, unit: 'pJ/bit' } }
+  },
+  {
+    id: 'memory-on-top',
+    topic: 'new machines',
+    value: '141.7 °C with the memory on top of the chip, just under 70 °C with it beside',
+    detail: "imec's simulation of high-bandwidth memory stacked straight on a graphics chip, shown at IEDM 2025: about four times the bandwidth. Seven remedies, among them halving the clock and cooling both sides, brought it back to 70.8 °C.",
+    kind: 'projection',
+    source: 'IEEE Spectrum (imec)',
+    url: 'https://spectrum.ieee.org/hbm-on-gpu-imec-iedm',
+    verified: '2026-11-30',
+    figures: { onTop: { value: 141.7, unit: '°C' }, beside: { value: 69.1, unit: '°C', kind: 'estimate', note: 'the report says just under 70' }, year: { value: 2025, unit: '' } }
+  },
+  {
+    id: 'only-what-changes',
+    topic: 'new machines',
+    value: 'A million neurons watching video on 63 mW',
+    detail: "IBM's TrueNorth: 4,096 cores that work only when a spike arrives, on 400 by 240 pixel video at 30 frames a second.",
+    kind: 'reported',
+    source: 'Merolla et al., Science 345 (2014)',
+    url: 'https://doi.org/10.1126/science.1254642',
+    verified: '2026-12-22',
+    figures: { power: { value: 63, unit: 'mW' }, year: { value: 2014, unit: '' } }
   }
 ];
 

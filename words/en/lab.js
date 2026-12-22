@@ -5,6 +5,7 @@ export default {
     ibm: "Sizes: IBM's 2 nm test chip, as Semiconductor Digest reported them.",
     intel: "Wiring: Intel 4's; its five lowest pitches are published.",
     energy: 'Energies: a 45 nm chip, Table I of Pedram et al.',
+    machines: 'Each move: a machine that was built, or simulated, listed at the end of the page.',
     wire: 'Wires and gates: typical figures, from a University of Texas course.'
   },
   facts: {
@@ -15,7 +16,12 @@ export default {
     'transistor-trend': 'Fifty years of chips, one by one',
     'votes-1956': 'How unreliable parts can make a reliable whole',
     'rule-110': 'That one small rule can compute anything a computer can',
-    'way-across': 'That a way across appears at half of the links'
+    'way-across': 'That a way across appears at half of the links',
+    'memory-that-adds': 'What a memory that adds has saved',
+    'sums-by-current': 'How exact sums by currents are, and what they cost',
+    'memory-beside': 'What it costs to move a bit from memory beside a chip, and from the board',
+    'memory-on-top': 'How hot a chip gets under its memory',
+    'only-what-changes': 'What a chip spends that works only when something happens'
   },
   levels: {
     real: { name: 'Real', question: 'What is it, really?' },
