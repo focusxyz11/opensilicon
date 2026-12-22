@@ -11,15 +11,17 @@ The direction is the core document and the board linked from README.md, and noth
 
 | What | Where |
 | --- | --- |
-| Every place, level, and what can be followed through them | `lab/atlas.js` |
+| Every place, level, big question, and what can be followed | `lab/atlas.js` |
 | Every visible word | `words/<language>/<place>.js` |
 | Every number | `engines/`, and sourced facts in `engines/data/facts.js` |
-| How a place is drawn | `places/<place>/` |
+| How a place is drawn, and a question's picture | `places/<place>/`, `questions/<id>.js` |
 | How a level looks, and all shared parts | `kit/` |
 
 Everything has an address, `place/level`, such as `gate/idea`. Start from it: read this page, the atlas, that place's words and its folder. Nothing more is needed.
 
 - **No way is laid out.** A visitor goes anywhere; their page is made of where they went. Never add a tour, a progress bar or a count of what is left.
+- **No question owns a place.** A few wait in each picture, each with a picture and a challenge of its own. Never answer one, never list them all.
+- **Words never live in a corner:** a caption under the picture, a page whose words change sides, a question in the middle.
 - **What can be followed is followed everywhere** (`gate/real+heat`), in one look: the world goes quiet, and the colour is as strong as an engine says.
 - **Zoom never changes the kind of picture;** only the level dial does.
 - **The level is always named, and a guess is always marked** (`guess` in the words, shown with ≈).

@@ -1,4 +1,5 @@
-/* The way to every visible word. Words live in words/<language>/, one file a place and one for what all places share,
+/* The way to every visible word. Words live in words/<language>/, one file a place, one for the big
+   questions and one for what all places share,
    strings only; nothing visible is written anywhere else (tests/system.test.js). English is complete. Another language
    may be partial: what it lacks shows in English, so a place can be translated on its own.
 
@@ -13,9 +14,10 @@ import wiring from './en/wiring.js';
 import lowwires from './en/lowwires.js';
 import gate from './en/gate.js';
 import switch_ from './en/switch.js';
+import questions from './en/questions.js';
 import { find } from '../lab/atlas.js';
 
-export const ENGLISH = { lab, chips, chip, blocks, topwires, wiring, lowwires, gate, switch: switch_ };
+export const ENGLISH = { lab, questions, chips, chip, blocks, topwires, wiring, lowwires, gate, switch: switch_ };
 export const LANGUAGES = ['en'];
 
 let now = ENGLISH, language = 'en';

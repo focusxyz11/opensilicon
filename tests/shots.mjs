@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { serve } from './serve.mjs';
 import { LEVEL_IDS } from '../kit/levels.js';
-import { ADDRESSES } from '../lab/atlas.js';
+import { ADDRESSES, QUESTIONS } from '../lab/atlas.js';
 
 const out = resolve(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'shots');
 const phone = process.argv.includes('--phone');
@@ -33,7 +33,7 @@ const settle = async frames => {
 const shot = async name => {
   const on = await page.evaluate(() => {
     const seen = e => { for (let p = e; p && p !== document.body; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < 0.05) return false; } return true; };
-    const kept = [...document.querySelectorAll('.dial, .control, .clock')].filter(seen).map(e => e.getBoundingClientRect());
+    const kept = [...document.querySelectorAll('.levels, .zoom, .control, .caption h1, .caption .lead, .sign.on')].filter(seen).map(e => e.getBoundingClientRect());
     return [...document.querySelectorAll('.label')].filter(seen).filter(e => { const l = e.getBoundingClientRect(); return kept.some(r => l.left < r.right && l.right > r.left && l.top < r.bottom && l.bottom > r.top); }).map(e => e.textContent);
   });
   if (on.length) errors.push(`${name}: names lie on the controls: ${on.join(', ')}`);
@@ -69,6 +69,19 @@ for (const id of ['chips/real', 'blocks/real', 'wiring/real', 'gate/larger', 'sw
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
 await page.evaluate(() => { window.__lab.words.setOpen(false); window.__lab.dials.jump('read', 0); });
+/* every big question, open: its picture, its challenge */
+for (const q of QUESTIONS.map(q => q.id)) {
+  const name = `ask-${q}`;
+  if (only && !only.includes(name) && !only.includes('ask')) continue;
+  await page.evaluate(q => window.__lab.question.show(q, [0.3, 0.3]), q);
+  await page.waitForFunction(q => document.querySelector('.ask-reads b') && window.__lab.question.now() === q && !document.querySelector('.ask-inside.away'), q, { timeout: WAIT });
+  await page.waitForTimeout(900);
+  const over = await page.evaluate(() => { const r = document.querySelector('.ask-page'); return r.scrollWidth - r.clientWidth; });
+  if (over > 0) errors.push(`${name}: ${over} px too wide`);
+  await shot(name);
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
+await page.evaluate(() => window.__lab.question.show(null));
 /* heat followed through every place, and at the levels that show it moving */
 for (const [name, z, level, t] of [['heat-chips', 0], ['heat-chip', 0.12], ['heat-blocks', 0.25], ['heat-topwires', 0.41], ['heat-wiring', 0.58], ['heat-lowwires', 0.74], ['heat-gate', 0.86], ['heat-gate-larger', 0.86, 2, 0.1], ['heat-switch', 1], ['heat-switch-larger', 1, 2, 0.1], ['heat-switch-idea', 1, 3, 0.4]]) {
   if (only && !only.includes(name) && !only.includes('heat')) continue;

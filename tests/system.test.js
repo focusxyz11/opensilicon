@@ -6,12 +6,13 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PLACES, ADDRESSES, FOLLOWED, FINDINGS, FOLLOWS, find, standing } from '../lab/atlas.js';
+import { PLACES, ADDRESSES, FOLLOWED, FINDINGS, FOLLOWS, QUESTIONS, placesOf, find, standing } from '../lab/atlas.js';
 import { startOf, elsewhere } from '../kit/visit.js';
 import { map } from '../lab/map.mjs';
 import { valuesAt, PULL } from '../lab/numbers.js';
 import { ENGLISH, LANGUAGES, everyString, speak, word, wordsAt, labelsOf, part } from '../words/index.js';
 import { FACTS } from '../engines/data/facts.js';
+import { runEngine } from '../engines/contract.js';
 import { index, search } from '../kit/find.js';
 import { LEVEL_IDS } from '../kit/levels.js';
 
@@ -27,7 +28,6 @@ test('every address is whole: it stands somewhere, says everything, asks and lea
     assert.equal(standing(...a.at, a.follow), a, at);
     for (const k of ['name', 'lead', 'keeps', 'guess']) assert.ok(typeof w[k] === 'string' && w[k], `${at} has no ${k}`);
     assert.ok(w.body.length && w.lead.length < 130, at);
-    assert.match(word(`lab.questions.${a.q}`), /\?$/, at);
     assert.equal(w.asks.length, a.leads.length, `${at}: one place to lead to for each question`);
     assert.ok(a.leads.length, `${at} is a dead end`);
     a.leads.forEach((to, i) => { assert.notEqual(find(to), a); assert.match(w.asks[i], /\?$/); });
@@ -38,7 +38,7 @@ test('every address is whole: it stands somewhere, says everything, asks and lea
   for (const p of PLACES) { assert.ok(p.levels.real, `${p.id}: every visit starts at Real`); assert.deepEqual(Object.keys(ENGLISH[p.id].levels).sort(), Object.keys(p.levels).sort(), `${p.id}: words and atlas list the same levels`); }
   /* what can be followed can be followed everywhere, and at every level there is something to say */
   for (const f of FOLLOWS) for (const p of PLACES) { assert.ok(p.follow?.[f]?.real, `${f} is lost at ${p.id}`); for (const a of ADDRESSES.filter(a => a.place === p.id)) assert.equal(standing(...a.at, f).follow, f); assert.deepEqual(Object.keys(ENGLISH[p.id].follow[f]).sort(), Object.keys(p.follow[f]).sort(), `${p.id}: words and atlas follow ${f} at the same levels`); }
-  assert.deepEqual(Object.keys(ENGLISH).sort(), ['lab', ...PLACES.map(p => p.id)].sort(), 'one file of words a place');
+  assert.deepEqual(Object.keys(ENGLISH).sort(), ['lab', 'questions', ...PLACES.map(p => p.id)].sort(), 'one file of words a place');
 });
 
 test('no number is typed into a sentence, and every brace can be filled', () => {
@@ -88,6 +88,31 @@ test('there is no way laid out: from anywhere everything can be reached, and no 
   assert.equal(new Set(elsewhere([], [], 3, roll).map(a => find(a).place)).size, 3);
 });
 
+test('no question owns a place: several wait in each, most are met in several, and none is ever answered', async () => {
+  const ids = QUESTIONS.map(q => q.id);
+  assert.deepEqual(Object.keys(ENGLISH.questions).sort(), [...ids].sort(), 'words and atlas list the same questions');
+  assert.deepEqual(ALL.filter(f => f.startsWith('questions/')).sort(), ids.map(i => `questions/${i}.js`).sort(), 'one picture a question');
+  for (const p of PLACES) {
+    const at = Object.entries(p.asks);
+    assert.ok(at.length >= 2 && at.length <= 4, `${p.id}: a few questions, never one and never a wall of them`);
+    for (const [q, [x, y]] of at) { assert.ok(ids.includes(q), q); assert.ok(Math.abs(x) <= 0.42 && y >= -0.12 && y <= 0.38, `${p.id}: ${q} lies on the caption or off the page`); }
+    for (const [a, [x, y]] of at) for (const [b, [u, v]] of at) assert.ok(a === b || Math.hypot(x - u, y - v) > 0.12, `${p.id}: ${a} and ${b} lie on each other`);
+  }
+  assert.ok(ids.filter(q => placesOf(q).length > 1).length >= ids.length * 0.6);
+  for (const q of QUESTIONS) {
+    assert.ok(placesOf(q.id).length, `${q.id} is felt nowhere`);
+    for (const m of q.meets) assert.ok(ids.includes(m) && m !== q.id);
+    const say = k => word(`questions.${q.id}.${k}`), card = (await import(`../questions/${q.id}.js`)).default;
+    assert.match(say('ask'), /\?$/); assert.match(say('open'), /\?$/);
+    /* its challenge can be met, is not met at the start, and is judged by an engine or by nobody */
+    const judge = i => (card.engine ? runEngine(card.engine, i) : card.run(i)), first = judge(card.input(...card.start)), grid = [...Array(41).keys()].map(k => k / 40);
+    assert.ok(!first.passes, `${q.id} is won before it is touched`);
+    const won = (card.two ? grid.flatMap(u => grid.map(v => [u, v])) : grid.map(u => [u, 0.5])).filter(([u, v]) => judge(card.input(u, v)).passes);
+    assert.ok(won.length, `${q.id} cannot be met`);
+    for (const [u, v] of [card.start, won[0]]) { const i = card.input(...[u, v].concat(0.5).slice(0, 2)), r = card.read(judge(i), (k, f) => word(`questions.${q.id}.${k}`, f), i); assert.ok(r.reads.length && typeof r.said === 'string', q.id); for (const [n, k] of r.reads) { assert.ok(n); say(`reads.${k}`); } }
+  }
+});
+
 test('search finds a place by its name, by a part, and by a word in its text', () => {
   const list = index(), top = t => search(list, t)[0]?.address;
   assert.equal(top('city of blocks'), 'blocks/real');
@@ -95,7 +120,7 @@ test('search finds a place by its name, by a part, and by a word in its text', (
   assert.equal(top('distance is heat'), 'wiring/real+heat');
   assert.match(top('oxide') ?? top('insulating skin'), /^switch\//);
   assert.match(top('red blood cell'), /^wiring\//);
-  assert.ok(search(list, "moore's law").some(f => f.address === 'switch/idea'));
+  assert.ok(search(list, "moore's law").some(f => f.ask === 'moore'));
   assert.deepEqual(search(list, 'zebra'), []);
   assert.deepEqual(search(list, '  '), []);
 });
