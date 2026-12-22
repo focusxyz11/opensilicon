@@ -3,6 +3,8 @@
 export default {
   rail: 'Machine',
   line: 'many packages, power and cooling',
+  takes: { much: '{wordSums}', of: 'small sums, for that one word' },
+  down: 'What lies under one of its eight coolers',
   levels: {
     stack: {
       name: 'Eight packages, one machine',

@@ -1,6 +1,5 @@
-/* The frame round the picture: which machine, at the foot's left, each with how fast it writes, so that they race; how it
-   is drawn, in the middle, from the stack to the idea; and the one control, which on
-   the stack is how much the machine is given to do and inside it the voltage, with the engine's number and verdict. Names on the picture, what is pointed at, and scale bars are placed here too,
+/* The frame round the picture: how it is drawn, at the foot, from the stack to the idea; and the one control, which on
+   the stack is how much the machines are given to do, with how fast each of them does it right under it, and inside it the voltage, with the engine's number and verdict. Names on the picture, what is pointed at, and scale bars are placed here too,
    as HTML over the world, so words are never drawn into the scene. The question and the claims are in kit/words.js. */
 
 import { LEVELS } from './levels.js';
@@ -61,15 +60,15 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
   number.append(' · ', alive);
   control.append(says, head, slider, number);
   /* and on the stack: how many answers the machine is given to write at once */
-  const give = el('section', 'control give'), giveHead = el('label', 'control-head'), giveN = el('output', 'volts'), giveSays = el('p', 'number'), giveSlider = el('input'), A = PULL.answers, most = Math.log2(A.max);
+  const give = el('section', 'control give'), giveHead = el('label', 'control-head'), giveN = el('output', 'volts'), giveSlider = el('input'), A = PULL.answers, top = Math.log2(A.max);
   giveHead.append(el('span', 'control-name', word('lab.frame.atOnce')), giveN);
   Object.assign(giveSlider, { type: 'range', min: 0, max: 1, step: 0.01, value: 0 });
   giveSlider.setAttribute('aria-label', word('lab.frame.atOnce'));
-  giveSlider.addEventListener('input', () => onAnswers(Math.round(2 ** (Number(giveSlider.value) * most))));
-  give.append(giveHead, giveSlider, giveSays);
+  giveSlider.addEventListener('input', () => onAnswers(Math.round(2 ** (Number(giveSlider.value) * top))));
+  give.append(giveHead, giveSlider);
 
   /* the machines: the name of each, how many words a second it writes, and a line as long as that is beside the fastest */
-  const race = el('section', 'race'), runs = MACHINES.map((m, i) => {
+  const race = el('div', 'race'), runs = MACHINES.map((m, i) => {
     const b = el('button', 'run'), n = el('output', 'volts'), line = el('i');
     b.type = 'button';
     b.append(el('b', '', word(m.id === 'today' ? 'whole.machine' : `${m.id}.rail`)), n, line);
@@ -79,10 +78,12 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
   race.setAttribute('aria-label', word('lab.frame.machines'));
   race.append(el('p', 'number', word('lab.frame.race')), ...runs.map(r => r.b));
 
+  give.append(race);
+
   const foot = el('footer', 'foot');
   const controls = el('div', 'controls');
   controls.append(control, give);
-  foot.append(race, dial, controls);
+  foot.append(dial, controls);
   const names = el('div', 'names');
   /* what the pointer is on: its name and one line, beside it */
   const tip = el('div', 'tip'), tipName = el('b'), tipLine = el('span');
@@ -96,9 +97,9 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
   host.append(names, big, tip, scale, foot);
   /* where the controls and the status line stand: no name may lie on them. Measured again only when one changes size. */
   let taken = [], lines = [];
-  const measure = () => { taken = [levels, race, controls, big, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
+  const measure = () => { taken = [levels, controls, big, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
   const seen = new ResizeObserver(measure);
-  [host, levels, race, controls, big].forEach(e => seen.observe(e));
+  [host, levels, controls, big].forEach(e => seen.observe(e));
   const onControls = l => {
     const w = l.text.length * 6.4 + 12, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2, y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -42);
     return taken.some(r => r.e.style.opacity !== '0' && x < r.x1 && x + w > r.x0 && y < r.y1 && y + 20 > r.y0);
@@ -119,8 +120,13 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
       control.style.display = up > 0.5 ? 'none' : '';
       give.style.display = up > 0.5 ? '' : 'none';
     },
-    /* all: words a second of each machine; which: the one in view; show: 0 to 1 */
-    setMachines(all, which, show) {
+    /* answers: how many are asked for at once; all: words a second of each machine at that; which: the one in view. left:
+       where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
+    setGive(answers, all, which, left, gathered) {
+      giveN.textContent = answers.toLocaleString('en-US');
+      const v = Math.log2(answers) / top;
+      if (Math.abs(Number(giveSlider.value) - v) > 0.006) giveSlider.value = v;
+      controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
       const most = Math.max(...all);
       runs.forEach((r, i) => {
         const t = aSecond(all[i]);
@@ -128,15 +134,6 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
         r.line.style.scale = `${Math.max(0.012, all[i] / most).toFixed(4)} 1`;
         r.b.setAttribute('aria-pressed', i === which ? 'true' : 'false');
       });
-      race.style.opacity = show.toFixed(3);
-      race.style.visibility = show > 0.02 ? 'visible' : 'hidden';
-    },
-    /* how much of the machine works while it writes this many answers at once, in words */
-    setGive(answers, said) {
-      giveN.textContent = answers.toLocaleString('en-US');
-      if (giveSays.textContent !== said) giveSays.textContent = said;
-      const v = Math.log2(answers) / most;
-      if (Math.abs(Number(giveSlider.value) - v) > 0.006) giveSlider.value = v;
     },
     /* id: the question that stands here now, or null; w: how much it is there. Another one comes in once the last has gone */
     setQuestion(id, w) {

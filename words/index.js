@@ -55,3 +55,6 @@ export const part = (place, key, fill = {}, machine = 'today') => { const at = o
 /* the names a place puts on the picture, and what a layer is in a line */
 export const labelsOf = (place, machine = 'today') => ({ ...now[place].labels, ...now[machine]?.labels?.[place] });
 export const lineOf = (place, machine = 'today') => word(own(machine, `lines.${place}`) ?? `${place}.line`);
+/* what one word takes at a layer: how much, and of what; and what its way down leads to */
+export const takesOf = (place, machine = 'today', fill = {}) => { const at = own(machine, `takes.${place}`) ?? `${place}.takes`; return { much: word(`${at}.much`, fill), of: word(`${at}.of`, fill) }; };
+export const downOf = (place, machine = 'today') => word(own(machine, `down.${place}`) ?? `${place}.down`);

@@ -12,7 +12,7 @@
    world and can be pulled; a word tied to a name lights it. */
 
 import { find, asksOf, FINDINGS, MACHINES, MADE, PLACES, HOME, STACK } from '../lab/atlas.js';
-import { lineOf, word, wordsAt } from '../words/index.js';
+import { lineOf, takesOf, word, wordsAt } from '../words/index.js';
 import { PULL, pulled } from '../lab/numbers.js';
 import { FACTS } from '../engines/data/facts.js';
 
@@ -57,8 +57,8 @@ export const whereabouts = a => [word(`${a.place}.rail`), ...standingOf(a)].join
 const standingOf = a => [word(`lab.levels.${a.level}.name`), ...(a.follow ? [word(`lab.follow.${a.follow}.now`)] : []), ...(a.machine !== 'today' ? [word(`${a.machine}.rail`)] : [])];
 
 /* onPull(k, value): a number was pulled. onGo(address): go there, while looking. onRead(on). onName(name): light a name.
-   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is. onMachine(i): the same layer in another machine. onAsk(id, at): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
-export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAsk, onTrouble, onMachine, visit, onKeep }) {
+   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is. onMachine(i): the same layer in another machine. onStep(by): one layer up or down. onAsk(id, at): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
+export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAsk, onTrouble, onMachine, onStep, visit, onKeep }) {
   const button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
   /* the caption: what may be trusted opens above it */
   const top = el('header', 'caption'), level = el('p', 'level-line'), levelAt = el('b', 'at-layer'), levelName = el('b'), levelQ = el('span'), trust = button('trust', '', () => { const on = keeps.classList.toggle('on'); trust.setAttribute('aria-expanded', on); }), keeps = el('p', 'keeps');
@@ -67,16 +67,22 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
   level.append(levelAt, levelName, levelQ, trust);
   const now = el('div', 'now'), name = el('h1'), lead = el('p', 'lead'), acts = el('div', 'acts');
   const read = button('read-on', word('lab.page.read'), () => setOpen(true)), follow = button('follow', '', () => onFollow());
-  /* where today's machine is held up, and a way there: the one thing that leads anywhere */
-  const trouble = el('p', 'trouble'), troubleAt = el('b'), troubleWhy = el('span'), there = button('there', '', () => onTrouble());
+  /* where the machine is held up, and a way there */
+  const trouble = el('p', 'trouble'), troubleAt = el('b'), troubleWhy = el('span'), there = button('there big-go', '', () => onTrouble());
   /* and beside it another machine: the one that is an answer to it, asked as a question */
   const other = button('other', '', () => onMachine(Number(other.dataset.to)));
   trouble.append(troubleAt, ' ', troubleWhy);
-  acts.append(there, other, read, follow);
+  /* on a plate: one layer up, and one down */
+  const up = button('step up', '', () => onStep(-1)), down = button('step down', '', () => onStep(1));
+  acts.append(there, up, down, other, read, follow);
+  /* what is told between two layers: what the one is in the other. And on a narrow page, what the layer that moves does */
+  const link = el('p', 'link'), telling = el('p', 'telling'), tellMuch = el('b'), tellOf = el('span');
+  link.setAttribute('aria-hidden', 'true');
+  telling.append(tellMuch, ' ', tellOf);
   now.append(name, lead);
   const clock = el('p', 'clock'), clockDot = el('i'), clockWords = el('span');
   clock.append(clockDot, clockWords);
-  top.append(clock, keeps, level, now, trouble, acts);
+  top.append(clock, keeps, level, now, telling, trouble, acts);
 
   /* the page: a head with what is in it, a chapter for each place, and the sources */
   const page = el('article', 'page'), route = [...PLACES.flatMap(p => FINDINGS.filter(f => f.place === p.id && f.machine === 'today')), ...MADE].map(f => f.address), sections = new Map(), told = new Set();
@@ -98,6 +104,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
       const h = el('header', 'chapter'), part = a.machine !== 'today' && a.place === 'whole';
       if (part) h.append(el('p', '', word('lab.page.another')));
       h.append(el('h2', '', part ? word(`${a.machine}.rail`) : word(`${a.place}.rail`)), el('p', '', part ? word(`${a.machine}.line`) : lineOf(a.place, a.machine)));
+      /* and what one word takes here: read from chapter to chapter, the thread that joins them */
+      if (a.level === STACK && a.place !== 'whole') { const t = takesOf(a.place, a.machine), p = el('p', 'takes'), b = el('b'); b.append(phrase(t.much)); p.append(b, ' ', phrase(t.of)); h.append(p); }
       s.append(h);
     }
     s.append(el('p', 'page-where', standingOf(a).join(' · ')));
@@ -150,7 +158,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
   size.setAttribute('aria-label', word('lab.page.size'));
   tools.append(close, contents, size);
   const sized = () => { const at = shown && sections.get(shown.address), off = at ? at.offsetTop - page.scrollTop : 0; page.style.setProperty('--reading', `${SIZES[visit.size] ?? SIZES[0]}px`); if (open && at) page.scrollTop = at.offsetTop - off; };
-  host.append(top, page, tools);
+  host.append(top, link, page, tools);
 
   let open = false, shown = null, values = {}, state = {}, still = false;
   page.inert = tools.inert = true;
@@ -257,15 +265,22 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
       if (trouble.dataset.is === key) return;
       trouble.dataset.is = key;
       trouble.hidden = !t || !(t.whole || t.here);
-      there.hidden = !t || t.here;
+      there.hidden = !t || !t.whole;
       other.hidden = !t || t.other === null || !(t.whole || t.here);
       if (!t) return;
       if (!other.hidden) { other.dataset.to = t.other; other.textContent = t.asks; }
       troubleAt.textContent = t.here ? word('lab.frame.troubleHere') : word('lab.frame.trouble', { layer: t.layer });
       troubleWhy.textContent = t.why;
-      there.textContent = word(t.whole ? 'lab.frame.goThere' : 'lab.frame.trouble', { layer: t.layer }).replace(/\.$/, '');
-      there.classList.toggle('big-go', t.whole);
+      there.textContent = word('lab.frame.goThere', { layer: t.layer });
     },
+    /* the layers over and under this one, by name, or null */
+    steps(over, under) { for (const [b, t] of [[up, over], [down, under]]) { b.hidden = !t; if (t && b.textContent !== t) b.textContent = t; } },
+    /* on the way between two layers: what the lower one is in the upper one, and how much it shows */
+    linked(text, w) { if (text && link.textContent !== text) link.textContent = text; link.style.opacity = w.toFixed(3); link.style.visibility = w > 0.01 ? 'visible' : 'hidden'; },
+    /* what the layer that moves just now takes, for a page too narrow for the column: { layer, much, of } or null */
+    tell(t) { telling.hidden = !t; const key = t ? t.layer + t.much : ''; if (!t || telling.dataset.is === key) return; telling.dataset.is = key; tellMuch.textContent = t.much; tellOf.textContent = t.of; },
+    /* where the caption's middle stands, from the page's left */
+    stand(x) { const v = `${x.toFixed(1)}px`; if (top.style.left !== v) top.style.left = v; },
     /* a name on the picture is lit: so are the words tied to it */
     lit(n) { page.querySelectorAll('.ref').forEach(r => r.classList.toggle('lit', !!n && r.dataset.ref === n)); },
     clock(show, on, words) { clock.style.opacity = String(show); clockDot.className = on ? 'on' : ''; if (clockWords.textContent !== words) clockWords.textContent = words; }

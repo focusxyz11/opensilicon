@@ -3,6 +3,8 @@
 export default {
   rail: 'Package',
   line: 'a chip and its memory, side by side',
+  takes: { much: '{wordNumbers}', of: 'numbers, and every one has to cross the road' },
+  down: 'The large chip in its middle',
   levels: {
     stack: {
       name: 'The road between',

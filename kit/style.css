@@ -21,7 +21,7 @@ canvas.world { position: absolute; inset: 0; width: 100%; height: 100%; display:
 #frame a, #frame button, #frame input, #frame .n, #frame .ref { pointer-events: auto; }
 
 /* the caption stands under the picture, in the middle, as a film's does; the sky gathers a little behind it */
-.caption { position: absolute; left: 50%; bottom: 104px; width: min(760px, calc(100% - 44px)); translate: -50% 0; text-align: center; opacity: calc(var(--said, 1) - 1.8 * var(--read, 0)); }
+.caption { position: absolute; left: 50%; bottom: 104px; width: min(760px, max(420px, 100vw - 720px)); translate: -50% 0; text-align: center; opacity: calc(var(--said, 1) - 1.8 * var(--read, 0)); }
 body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 .caption::before { content: ''; position: absolute; z-index: -1; inset: -56px -120px -120px; background: radial-gradient(closest-side, color-mix(in srgb, var(--sky) 94%, transparent) 42%, transparent); }
 .caption h1 { margin: 0; font: 400 46px/1.06 'Instrument Serif', Georgia, serif; letter-spacing: -0.005em; text-wrap: balance; }
@@ -40,8 +40,8 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 .follow:hover { text-decoration: underline; text-underline-offset: 3px; }
 .level-line.new span { color: var(--accent-ink); font-weight: 600; }
 .level-line.followed span { color: var(--heat); font-weight: 600; }
-.read-on, .other, .look, .to-contents { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
-.read-on:hover, .other:hover, .look:hover, .to-contents:hover { text-decoration: underline; text-underline-offset: 3px; }
+.read-on, .step, .other, .look, .to-contents { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
+.read-on:hover, .step:hover, .other:hover, .look:hover, .to-contents:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .clock { width: fit-content; margin: 0 auto 8px; font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
 .clock i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--accent); transition: background 0.1s; }
@@ -83,6 +83,9 @@ body.reading .page > .crossing { pointer-events: none; }
 .chapter { margin: 0 0 2em; }
 .chapter h2 { margin: 0; font: 400 3.5em/1 'Instrument Serif', Georgia, serif; }
 .chapter p { margin: 0.35em 0 0; color: var(--quiet); }
+.page .chapter .takes { margin-top: 1.1em; padding-top: 0.9em; border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); color: var(--print); }
+.chapter .takes b, .chapter .takes .o { font: 400 1.75em/1.1 'Instrument Serif', Georgia, serif; }
+.chapter .takes b .o { font-size: 1em; }
 .claim h3 { margin: 0 0 0.35em; font: 400 2.15em/1.1 'Instrument Serif', Georgia, serif; text-wrap: balance; }
 .claim .page-lead { font-size: 1.06em; line-height: 1.55; font-weight: 500; }
 .claim .turn { margin-top: 1.5em; }
@@ -105,23 +108,28 @@ body.reading .page-tools { visibility: visible; }
 #frame .page * { pointer-events: auto; }
 #frame .page .crossing { pointer-events: none; }
 body:not(.reading) #frame .page * { pointer-events: none; }
-.read-on:focus-visible, .other:focus-visible, .look:focus-visible, .to-contents:focus-visible, .follow:focus-visible, .text-size:focus-visible, .page button:focus-visible, .find > button:focus-visible, .n:focus-visible, .ref:focus-visible, .best:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.read-on:focus-visible, .step:focus-visible, .other:focus-visible, .look:focus-visible, .to-contents:focus-visible, .follow:focus-visible, .text-size:focus-visible, .page button:focus-visible, .find > button:focus-visible, .n:focus-visible, .ref:focus-visible, .best:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* where today's machine is held up, and a way there */
 .trouble { margin: 7px auto 0; max-width: 80ch; font-size: 15.5px; text-wrap: balance; }
-.trouble[hidden], .there[hidden], .follow[hidden], .other[hidden] { display: none; }
+.trouble[hidden], .there[hidden], .follow[hidden], .other[hidden], .step[hidden] { display: none; }
 .trouble b { font-weight: 600; color: var(--heat); }
 .there { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--heat); cursor: pointer; border-radius: 4px; }
 .there:hover { text-decoration: underline; text-underline-offset: 3px; }
 .there.big-go { padding: 9px 18px 10px; border-radius: 8px; background: var(--ink); color: var(--paper); }
 .there.big-go:hover { background: var(--accent-ink); text-decoration: none; }
-/* at the whole stack the words stand at the foot, for nothing else is there */
-body.whole:not(.reading) .caption { bottom: 26px; }
-body.whole .caption .level-line, body.whole .caption .lead { display: none; }
+/* at the whole stack the words stand at the foot, under the pile */
+body.whole:not(.reading) .caption { bottom: 24px; width: min(38vw, 600px); }
+body.whole .caption .level-line { display: none; }
+body.whole .caption .lead { font-size: 15.5px; }
+/* while a machine is changed the reasons are told beside the plates, one by one; what comes of it, only then */
+.trouble, .acts { transition: opacity 0.5s; }
+body.changing .trouble, body.changing .acts { opacity: 0; pointer-events: none; }
+.telling { display: none; }
 body.whole .caption::before { display: none; }
-body.whole .caption h1 { font-size: 40px; }
-body.whole .trouble { max-width: 48ch; }
-body.whole .acts { margin-top: 10px; align-items: center; }
+body.whole .caption h1 { font-size: 38px; }
+body.whole .trouble { max-width: 56ch; margin-top: 4px; font-size: 14.5px; }
+body.whole .acts { margin-top: 10px; align-items: center; gap: 18px; white-space: nowrap; }
 
 /* on the stack the ground is one even sheet, as the page is: nothing gathers behind the words */
 body.stack #world::before, body.stack #world::after, body.stack .caption::before, body.stack .big-ask::before { display: none; }
@@ -137,7 +145,6 @@ body.stack .label.token { font-size: 15px; padding: 0; }
 .spine-name.hot i { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 38%, transparent), 0 3.5px 0 0 #ea6a2c; }
 /* in another machine: what it has changed */
 .spine-name.new b { color: var(--accent-ink); }
-.spine-line.new { color: var(--accent-ink); }
 .spine-name.hot b { color: var(--heat); }
 .spine-name b { font-weight: 400; }
 /* inside a place the names lie on a picture, so each has a piece of paper under it, as every other name on a picture has */
@@ -145,14 +152,32 @@ body:not(.stack) .spine-name b, body:not(.stack) .spine-across, body:not(.stack)
 body:not(.stack) .spine-name { gap: 7px; }
 .spine-name:hover b, .spine-name.over b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .spine-name[aria-current="true"] i { background: var(--ink); }
-.spine-line { font-size: 14px; line-height: 1.32; color: var(--quiet); width: max-content; }
-.spine-line.hot { color: var(--heat); }
+.spine-name, .spine-take { transition: opacity 0.6s; }
+/* the column: how much, and of what. The layer that moves stands out; the others wait, and can still be read */
+.spine-take { width: max-content; max-width: 25em; font: 400 clamp(12.5px, 1.65vh, 16px)/1.3 Inter, system-ui, sans-serif; }
+.spine-take b { display: block; font: 400 clamp(21px, 3.3vh, 34px)/1.05 'Instrument Serif', Georgia, serif; transition: color 0.6s; }
+.spine-take span { color: var(--quiet); transition: color 0.6s; }
+.spine-take.rests b { color: color-mix(in srgb, var(--ink) 70%, var(--paper)); }
+.spine-take:not(.rests) span { color: var(--ink); }
+.spine-take.new b, .spine-take.new span { color: var(--accent-ink); }
+.spine-take.hot b, .spine-take.hot span { color: var(--heat); }
+.spine-take.new.rests b, .spine-take.new.rests span, .spine-take.hot.rests b, .spine-take.hot.rests span { opacity: 0.72; }
+.spine-take b, .spine-take span { transition: opacity 0.32s, color 0.6s; }
+.spine-take.away b, .spine-take.away span { opacity: 0 !important; }
+.spine-take:hover b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.spine-held { font: 500 12.5px Inter, system-ui, sans-serif !important; color: var(--heat) !important; padding: 8px 0 !important; }
+.spine-held:hover { text-decoration: underline; text-underline-offset: 3px; }
 .spine-mark { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--ink); }
 .spine-across { font-size: 12px; color: var(--quiet); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .spine-home { font: 600 13px Inter, system-ui, sans-serif !important; color: var(--accent-ink) !important; padding: 8px 0 !important; }
 .spine-home:hover { text-decoration: underline; text-underline-offset: 3px; }
 .spine button:focus-visible, .there:focus-visible, .big-ask:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 body.asking .spine { visibility: hidden; }
+
+/* one layer up, one down; and on the way between them, what the one is in the other */
+.step.up::before { content: '↑ '; }
+.step.down::before { content: '↓ '; }
+.link { position: absolute; left: 50%; bottom: 190px; width: min(760px, calc(100% - 44px)); margin: 0; translate: -50% 0; text-align: center; font: 400 36px/1.15 'Instrument Serif', Georgia, serif; text-wrap: balance; pointer-events: none; }
 
 /* find: a line to type in, at the top right; a result is a place, and choosing it goes there */
 .find { position: absolute; right: 30px; top: 20px; width: 320px; text-align: right; }
@@ -176,12 +201,14 @@ body.asking .spine { visibility: hidden; }
 
 /* one line of controls at the foot: how it is shown, how far in, and what can be broken */
 .foot, .scale { z-index: 1; }
+/* while the picture is on its way the controls step aside with the words */
+.foot { opacity: var(--said, 1); }
 .foot { position: absolute; left: 36px; right: 36px; bottom: 18px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 560px) minmax(0, 1fr); align-items: end; gap: 44px; }
 .dial { display: contents; }
 .levels { grid-column: 2; padding-bottom: 14px; }
 /* the machines, side by side: a name, how fast it writes, and a line as long as that is beside the fastest */
-.race { grid-column: 1; justify-self: start; width: min(100%, 290px); transition: opacity 0.25s; }
-.race .number { margin: 0 0 5px; }
+.race { margin-top: 10px; }
+.race .number { margin: 0 0 3px; }
 .run { appearance: none; display: grid; grid-template-columns: 1fr auto; width: 100%; border: 0; background: none; padding: 4px 0 5px; font: inherit; font-size: 13px; color: var(--quiet); text-align: left; cursor: pointer; border-radius: 4px; }
 .run b { font-weight: 400; }
 .run i { grid-column: 1 / -1; height: 3px; margin-top: 5px; border-radius: 1.5px; background: color-mix(in srgb, var(--ink) 30%, transparent); transform-origin: 0 50%; transition: scale 0.18s ease-out, background 0.2s; }
@@ -189,15 +216,14 @@ body.asking .spine { visibility: hidden; }
 .run[aria-pressed="true"] i { background: var(--accent); }
 .run:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .run:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.levels { grid-row: 1; }
-.controls { grid-column: 3; justify-self: end; width: min(100%, 290px); }
+.controls { grid-column: 3; justify-self: end; width: min(100%, 300px); }
 .levels .stop { white-space: nowrap; }
 .scale { position: absolute; left: 50%; bottom: 84px; translate: -50% 0; display: flex; align-items: center; gap: 9px; margin: 0; font-size: 12px; font-weight: 500; }
 .scale i { flex: 0 0 90px; height: 8px; border-radius: 2px; }
 /* while reading, scrolling is travelling and each finding says where it is, so the dials step aside; what can be set
    is set in the words */
 .levels, .scale, .control { transition: opacity 0.25s, visibility 0s; }
-body.reading .levels, body.reading .race, body.reading .scale, body.reading .control { opacity: 0 !important; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; }
+body.reading .levels, body.reading .scale, body.reading .control { opacity: 0 !important; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; }
 #frame .stop:disabled { color: color-mix(in srgb, var(--ink) 34%, transparent); font-weight: 400; cursor: default; }
 .track { position: relative; height: 2px; margin: 0 10%; background: color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 1px; }
 .knob { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sky) 80%, transparent); }
@@ -301,7 +327,7 @@ body.asking .find { visibility: hidden; }
 /* a narrow screen keeps the same frame, simpler: the picture, the caption, the dials, the control */
 @media (max-width: 900px) {
   .find { right: 20px; top: 14px; width: 220px; }
-  .caption { bottom: 196px; }
+  .caption { bottom: 196px; width: calc(100% - 40px); }
   .caption::before { inset: -40px -40px -190px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--sky) 94%, transparent) 40px); }
   .caption h1 { font-size: 32px; }
   .lead { font-size: 15px; margin-top: 3px; }
@@ -310,16 +336,21 @@ body.asking .find { visibility: hidden; }
   .acts button { font-size: 12.5px !important; white-space: nowrap; }
   .big-ask { top: 50px; width: calc(100% - 30px); padding: 4px 6px; font-size: 23px; } .big-ask.long { font-size: 18px; width: calc(100% - 30px); }
   .foot { left: 20px; right: 20px; bottom: 10px; grid-template-columns: 1fr; gap: 8px; }
-  .levels, .race, .controls { grid-area: auto / 1; width: 100%; padding: 0; }
+  .levels, .controls { grid-area: auto / 1; width: 100%; padding: 0; }
   /* the machines side by side, in one slim row under the words */
-  .race { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
-  .race .number { display: none; grid-column: 1 / -1; }
+  .race { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; margin-top: 2px; }
+  .race .number { display: none; }
   .run { font-size: 12.5px; padding: 2px 0 3px; }
-  body:not(.stack) .race, body.whole .levels { display: none; }
-  body.whole .race .number { display: block; }
-  body.stack .caption { bottom: 226px; }
-  body.whole:not(.reading) .caption { bottom: 156px; }
-  body.whole .acts { flex-wrap: wrap; gap: 0 18px; margin-top: 6px; }
+  body.whole .levels { display: none; }
+  body.stack .caption { bottom: 176px; }
+  body.whole:not(.reading) .caption { bottom: 104px; width: calc(100% - 40px); }
+  /* the story, told in the caption by the layer that moves */
+  body.whole .caption .lead { display: none; }
+  body.whole .telling:not([hidden]) { display: block; min-height: 2.7em; margin: 2px auto 0; font-size: 14.5px; text-wrap: balance; }
+  .telling b { font: 400 21px/1 'Instrument Serif', Georgia, serif; }
+  .link { bottom: 260px; font-size: 27px; }
+  body.stack .acts { flex-wrap: wrap; gap: 0 18px; }
+  body.whole .acts { margin-top: 6px; }
   body.whole .caption h1 { font-size: 30px; }
   .trouble { font-size: 13.5px; margin-top: 4px; }
   .spine-name { font-size: 20px; gap: 9px; }
@@ -328,7 +359,6 @@ body.asking .find { visibility: hidden; }
   .spine-across { display: none; }
   .at-layer { display: inline; }
   body.stack .label.token { font-size: 10px; }
-  .spine-line { font-size: 12px; }
   .stop { font-size: 12px; }
   .control { width: 100%; }
   .control .says { display: none !important; }

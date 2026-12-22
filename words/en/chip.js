@@ -3,6 +3,8 @@
 export default {
   rail: 'Chip',
   line: 'many blocks on one piece of silicon',
+  takes: { much: '{busy}', of: 'of its calculators have a number to work on' },
+  down: 'One of its thousands of blocks',
   levels: {
     stack: {
       name: 'A city that waits',

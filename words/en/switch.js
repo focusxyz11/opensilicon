@@ -3,6 +3,8 @@
 export default {
   rail: 'Switch',
   line: 'a transistor, on or off',
+  takes: { much: 'four switches', of: 'in every one of those gates' },
+  down: 'A corner of one of its sheets',
   levels: {
     stack: {
       name: 'On, or off',
