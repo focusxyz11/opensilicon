@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 22 addresses built**, 2 machines, 9,501 words, one language, 20 sourced facts, 11 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 22 addresses built**, 2 machines, 10,066 words, one language, 20 sourced facts, 14 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -89,3 +89,6 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 - **If almost anything in nature can compute, what if anything remains beyond computation?** `#ask-nature`, in Mind, Switch, Atom
 - **Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?** `#ask-emergence`, in Mind, Wiring, Lowest wires, Gate
 - **What will be the next Moore's law?** `#ask-moore`, in Machine, Package, Top wires, Switch
+- **Why does more computing keep beating cleverer ideas of human design, and will it always?** `#ask-compute`, in Machine, Lowest wires
+- **How do the timescales of computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?** `#ask-time`, in Package, Block
+- **Can a machine build a machine more complex than itself?** `#ask-build`, in Wiring, Atom
