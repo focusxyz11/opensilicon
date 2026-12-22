@@ -25,7 +25,7 @@ export const FOLLOWS = ['heat'];
 export const STACK = 'stack', HOME = 'whole/stack';
 
 export const PLACES = [
-  { id: 'whole', levels: { stack: { from: ['gpu', 'busy'], leads: ['package/stack', 'mind/stack', 'atom/stack'] } } },
+  { id: 'whole', levels: { stack: { from: ['gpu', 'busy', 'word'], leads: ['package/stack', 'mind/stack', 'atom/stack'] } } },
   { id: 'mind', layer: 0, asks: ['emergence', 'trust', 'nature'], levels: { stack: { from: ['busy'], leads: ['package/stack', 'machine/stack'] } } },
   { id: 'machine', layer: 1, asks: ['efficiency', 'whole', 'moore'], levels: { stack: { from: ['server'], leads: ['package/stack', 'chip/real+heat'] } } },
   { id: 'package', layer: 2, asks: ['geometry', 'moore', 'efficiency'], levels: { stack: { from: ['gpu', 'busy', 'growth'], leads: ['package/stack~adds', 'chip/stack', 'mind/stack'] } } },
@@ -37,7 +37,7 @@ export const PLACES = [
   { id: 'lowwires', zoom: 0.74, until: 0.848, asks: ['emergence', 'perfect'], levels: { real: { from: ['intel'], leads: ['gate/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['gate/real+heat'] } } } },
   {
     id: 'gate', layer: 5, zoom: 0.86, until: 0.93, asks: ['digital', 'physics', 'emergence'], levels: {
-      stack: { from: [], leads: ['switch/stack', 'gate/larger'] },
+      stack: { from: ['word'], leads: ['switch/stack', 'gate/larger'] },
       real: { from: ['ibm'], leads: ['gate/larger'] },
       cutaway: { from: ['ibm'], leads: ['gate/larger'] },
       larger: { from: ['sky'], leads: ['gate/idea'] },

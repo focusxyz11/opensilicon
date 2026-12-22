@@ -20,9 +20,9 @@ An open lab where you take today's computer apart and invent the next one, in on
 
 **What is built:** [the map](MAP.md), which the lab writes itself.
 
-- **One stack.** Mind, Machine, Package, Chip, Block, Gate, Switch, Atom: home, map and guide. Go into a layer and the next one is really inside it; its door leads down.
+- **One stack.** Mind, Machine, Package, Chip, Block, Gate, Switch, Atom: home, map and guide. One word is followed down through all of them, and a frame shows which small piece of a layer the next one is.
 - **Find the problem.** The lab says which layer holds today's machine up, and why. Ask it for more answers at once and the problem moves.
-- **Change the machine.** "What if the memory could add?" Four layers slide out and four others come in; what changed is blue, and the problem is somewhere else. Both machines race at the same work, by one law, and neither always wins.
+- **Change the machine.** "What if the memory could add?" One layer changes, and that forces the next to: only answers, so 16 banks, so no road, but 3 times slower. The problem has moved. Both machines race at the same work, by one law, and neither always wins.
 - **Go in.** At Chip, Block, Gate and Switch the dial goes from the plate to the real thing, and on to the idea. Point at anything and it says what it is; lower the voltage and chips go dark.
 - **Follow the heat.** Take it through every place: the world goes quiet, and heat shows where the engines say it is made.
 - **Meet a question.** One big question stands over each picture, another each time you come, and what you are doing can bring one up. It opens on a picture you move by hand, with a challenge an engine judges, and never an answer.

@@ -3,6 +3,8 @@
 export default {
   rail: 'Block',
   line: 'adders here, memory there, a road between',
+  takes: { much: 'one sum', of: 'two numbers come in, one goes out' },
+  down: 'A few gates out of its adder',
   levels: {
     stack: {
       name: 'One sum',

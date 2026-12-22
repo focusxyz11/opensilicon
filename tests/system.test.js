@@ -10,12 +10,12 @@ import { PLACES, LAYERS, DIVE, ADDRESSES, FOLLOWED, FINDINGS, FOLLOWS, MACHINES,
 import { elsewhere } from '../kit/visit.js';
 import { map } from '../lab/map.mjs';
 import { valuesAt, aSecond, PULL, waitAt } from '../lab/numbers.js';
-import { ENGLISH, LANGUAGES, everyString, speak, word, wordsAt, labelsOf, part } from '../words/index.js';
+import { ENGLISH, LANGUAGES, everyString, speak, word, wordsAt, labelsOf, part, takesOf, downOf } from '../words/index.js';
 import { FACTS } from '../engines/data/facts.js';
 import { runEngine } from '../engines/contract.js';
 import { index, search } from '../kit/find.js';
 import { live, NEEDS, KINDS, SIDE } from '../engines/ground.js';
-import { createStack, COUNT } from '../places/stack/index.js';
+import { createStack, between, COUNT } from '../places/stack/index.js';
 import { createBoxes } from '../kit/boxes.js';
 import * as THREE from '../kit/vendor/three.min.js';
 import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
@@ -75,15 +75,24 @@ test('the plates are really nested: each has a door to the next, and every part 
     if (!last) { const { at, scale } = stack.doorOf(i); assert.ok(scale > 0.02 && scale < 0.6 && Math.abs(at[0]) < 50 && Math.abs(at[2]) < 22, `${id}: its door lies on the plate, and what is behind it is smaller`); }
     for (const s of p.spots) { const said = part(id, s.id, V, machine); assert.ok(said.name && said.line && !/[{}]/.test(said.line), `${machine} ${id}: the part ${s.id} says nothing`); if (s.name) assert.ok(s.name in labelsOf(id, machine), `${machine} ${id}: ${s.name} has no name`); }
     p.update(1, { dt: 0.016, still: false, busy: 0.4, made: 1, which: m });
+    /* and what joins it to the next: what one word takes here, and what of it the next layer is */
+    const t = takesOf(id, machine, V); assert.ok(t.much && t.much.length < 24 && t.of && !/[{}]/.test(t.much + t.of), `${machine} ${id}: what one word takes here`);
+    if (!last) assert.ok(downOf(id, machine).length < 44, `${machine} ${id}: what the next layer is in it`);
   }));
   /* the problem is one line under one plate */
   stack.sets.forEach((set, m) => {
-    for (let k = 0; k < 200; k++) stack.update(k / 60, { dt: 1 / 60, still: false, busy: 0.1, which: m, problems: [2, 6] });
+    const of = LAYERS.map(() => m), step = { still: false, busy: 0.1, made: 1, of: [of], troubles: [2, 6] };
+    for (let k = 0; k < 300; k++) stack.tick(1 / 60, { ...step, pace: LAYERS.map((_, i) => (i === 3 ? 1 : 0)), linked: { i: 3, show: 1, grow: 1 } });
+    stack.show({ of });
+    /* one layer moves at a time, and one link shows at a time: the frame round its door has become the edge of the next */
+    assert.deepEqual(stack.links.map(l => l.mesh.visible), stack.links.map((_, i) => i === 3));
     assert.deepEqual(set.map(p => (p.warm > 0.5 ? 1 : 0)), LAYERS.map((_, i) => (i === [2, 6][m] ? 1 : 0)));
   });
-  /* while machines change, what changes is on its way, and what does not stands still */
-  stack.show({ made: 0.5 });
-  LAYERS.forEach((l, i) => { const [a, b] = stack.sets.map(s => s[i]); if (a === b) assert.equal(a.g.position.x, 0); else assert.ok((!a.g.visible || a.g.position.x < 0) && (!b.g.visible || b.g.position.x > 0), l.id); });
+  assert.ok(stack.timeOf(3) > 4 && stack.timeOf(0) < 0.1, 'the others wait');
+  /* machines change one layer at a time, each plate where it lies, and nothing else moves */
+  assert.deepEqual(between(0, 1).map(i => LAYERS[i].id), MACHINES[1].changes);
+  stack.show({ of: LAYERS.map((_, i) => (i <= 2 ? 1 : 0)) });
+  LAYERS.forEach((l, i) => { const [a, b] = stack.sets.map(s => s[i]), seen = i <= 2 ? b : a; assert.ok(seen.g.visible && seen.g.position.x === 0, l.id); if (a !== b) assert.equal((i <= 2 ? a : b).g.visible, false); });
 });
 
 test('the problem is where an engine says it is, and moves when the work changes', () => {

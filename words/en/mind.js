@@ -3,6 +3,8 @@
 export default {
   rail: 'Mind',
   line: 'the AI it runs',
+  takes: { much: 'one word', of: 'and this is what it takes, all the way down' },
+  down: 'The machine that does its sums',
   levels: {
     stack: {
       name: 'The next word',

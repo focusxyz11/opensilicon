@@ -1,14 +1,16 @@
-/* The stack: today's computer pulled apart, eight plates, each made of the one below it. It is the lab's home, its map
-   and its guide. Seen whole, it is a pile. Go to a plate and the others make room; go on down, and the part of it that is
-   the next layer opens, for the plates also lie inside one another: whatever stands at a plate's door is the whole of
-   the plate below, small (nested). Every plate is drawn at a scale of its own, and the frame says so.
+/* The stack: a computer pulled apart, eight plates. It is the lab's home, its map and its guide. Every plate is what one
+   small piece of the plate above looks like when it is opened, and the pile shows it: a frame round that piece, its door,
+   grows until it is the edge of the plate below (links). Go to a plate and the others make room; go on down, and the
+   door opens, for the plates also lie inside one another. Every plate is drawn at a scale of its own.
 
-   Another machine is the same pile with some of its plates exchanged: they are drawn out at one side while its own come in
-   from the other, and whatever does not move has not changed (swap).
+   Another machine is the same pile with some of its plates exchanged, each where it lies. Which plate lies at a layer is
+   told layer by layer (which), so that a change can go down the stack one plate at a time.
+
+   Every layer has a clock of its own, so that one of them can move while the others wait (tick).
    The plates: places/stack/upper.js and places/stack/lower.js, and one file for each machine other than today's; what they
    are made of: places/stack/parts.js. */
 
-import { WIDE, X, Z, createBuilder, mix, smooth } from './parts.js';
+import { WIDE, DEEP, X, Z, createBuilder, mix, smooth } from './parts.js';
 import { mind, machine, pack, chip } from './upper.js';
 import { block, gate, switch_, atom } from './lower.js';
 import adds from './adds.js';
@@ -21,9 +23,11 @@ export const COUNT = BUILD.length, PITCH = 18.5, THICK = 2;
 export const heightOf = i => (COUNT - 1 - i) * PITCH;
 /* how the pile is looked at, and each plate when it stands alone: tilt, turn, and the middle of it. wide, high: how much
    room it takes, so that the page can fit it in whatever room it has (kit/app.js) */
-export const PILE = { tilt: 0.36, turn: 0.4, wide: 121, high: 172, center: [0, (heightOf(0) + 5) / 2, 0] };
+export const PILE = { tilt: 0.36, turn: 0.4, wide: 118, high: 172, center: [0, (heightOf(0) + 5) / 2, 0] };
 const VIEWS = [[0.42, 0.3, 5.5, 53], [0.62, 0.42, 1.5, 60], [0.6, 0.4, 1.5, 58], [0.86, 0.36, -0.5, 70], [0.66, 0.38, 0.5, 59], [0.7, 0.4, 1, 66], [0.42, 0.42, 4, 53], [0.42, 0.32, 5, 50]].map(([tilt, turn, y, high]) => ({ tilt, turn, wide: 118, high, center: [0, y, 0] }));
 export const viewOf = i => VIEWS[i];
+/* the layers where two machines have other plates, from the top */
+export const between = (a, b) => LAYERS.map((p, i) => i).filter(i => MACHINES[a].changes.includes(LAYERS[i].id) !== MACHINES[b].changes.includes(LAYERS[i].id) || (a !== b && a && b && MACHINES[a].changes.includes(LAYERS[i].id)));
 
 export function createStack(stage, kit) {
   const { THREE, scene } = stage, group = new THREE.Group();
@@ -42,59 +46,82 @@ export function createStack(stage, kit) {
     return { g, hot, warm: 0, ...build(stage, g, createBuilder(stage, kit, g)) };
   };
   /* sets[m][i]: the plate machine m has at layer i, today's where it has none of its own; warm: how much a plate is
-     the problem's. layers: how far whatever lies at a layer is drawn toward the visitor */
-  const today = BUILD.map(make), sets = MACHINES.map((x, m) => today.map((p, i) => (m && x.changes.includes(LAYERS[i].id) ? make(OTHER[x.id][LAYERS[i].id]) : p))), layers = BUILD.map(() => ({ out: 0 }));
-  /* the four threads that hold the pile together, as in a drawing of a thing taken apart */
-  const lineAt = new Float32Array(4 * 6), lines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(lineAt, 3)), new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.25 }));
-  [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], k) => lineAt.set([a * (X + 1), 0, b * (Z + 1), a * (X + 1), 1, b * (Z + 1)], k * 6));
-  lines.frustumCulled = false;
-  group.add(lines);
+     the problem's. layers: how far whatever lies at a layer is drawn toward the visitor, and its clock */
+  const today = BUILD.map(make), sets = MACHINES.map((x, m) => today.map((p, i) => (m && x.changes.includes(LAYERS[i].id) ? make(OTHER[x.id][LAYERS[i].id]) : p))), layers = BUILD.map(() => ({ out: 0, t: 0, pace: 0 }));
 
-  let over = null, apartNow = 1, now = 0;
-  const yOf = i => heightOf(i) * apartNow, corner = (i, sx, sz) => [sx * (X + 3), yOf(i) - THICK / 2, sz * (Z + 3) + layers[i].out * 5], plate = i => sets[now][i], ease = x => x * x * (3 - 2 * x);
-  /* how far aside a machine's plate stands while machines change: made runs from one's number to the other's, the upper
-     layers go first; 0 where it lies in the pile, and null when it is not there at all */
-  const aside = (m, i, made, far, alone) => {
-    const a = Math.floor(made), b = Math.min(sets.length - 1, a + 1), f = made - a;
-    if (sets[a][i] === sets[b][i]) return m === a ? 0 : null;
-    const turns = MACHINES[b].changes.length ? BUILD.map((_, k) => k).filter(k => sets[a][k] !== sets[b][k]) : [], late = turns.length > 1 && !alone ? (turns.indexOf(i) / (turns.length - 1)) * 0.36 : 0, u = ease(Math.max(0, Math.min(1, (f - late) / (alone ? 1 : 0.64))));
-    return m === a ? (u < 1 ? -far * u : null) : m === b ? (u > 0 ? far * (1 - u) : null) : null;
-  };
+  /* the links: a frame round the door of a plate, that grows on its way down until it is the edge of the plate below, and
+     four rays that hold it to the door. Drawn over everything, one at a time. And the threads that make it one pile */
+  const links = BUILD.slice(1).map(() => {
+    const mesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 6), new THREE.MeshBasicMaterial({ color: INK, transparent: true, opacity: 0, depthTest: false, depthWrite: false }), 12);
+    mesh.frustumCulled = false;
+    mesh.renderOrder = 9;
+    mesh.visible = false;
+    group.add(mesh);
+    return { mesh, show: 0, grow: 0 };
+  });
+  const m4 = new THREE.Matrix4(), turn = new THREE.Quaternion(), upright = new THREE.Vector3(0, 1, 0), way = new THREE.Vector3(), mid = new THREE.Vector3(), size = new THREE.Vector3();
+  const rod = (mesh, k, p, q, thick) => { way.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]); const long = way.length() || 1e-3; turn.setFromUnitVectors(upright, way.divideScalar(long)); mesh.setMatrixAt(k, m4.compose(mid.set((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2), turn, size.set(thick, long + thick, thick))); };
+  const lineAt = new Float32Array(4 * 6), threads = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(lineAt, 3)), new THREE.LineBasicMaterial({ color: INK, transparent: true, opacity: 0.25 }));
+  [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b], k) => lineAt.set([a * (X + 1), 0, b * (Z + 1), a * (X + 1), 1, b * (Z + 1)], k * 6));
+  threads.frustumCulled = false;
+  group.add(threads);
+
+  let over = null, apartNow = 1, which = BUILD.map(() => 0);
+  const yOf = i => heightOf(i) * apartNow, corner = (i, sx, sz) => [sx * (X + 3), yOf(i) - THICK / 2, sz * (Z + 3) + layers[i].out * 5], plate = i => sets[which[i]][i];
   const near = ([x, y, z, r], o, d) => { const c = [x - o[0], y - o[1], z - o[2]], t = c[0] * d[0] + c[1] * d[1] + c[2] * d[2], q = c[0] ** 2 + c[1] ** 2 + c[2] ** 2 - t * t; return q < r * r ? t : null; };
 
   return {
-    group, sets, layers, yOf,
+    group, sets, layers, links, yOf,
     /* where a plate's door is, and how much smaller the plate behind it is */
     doorOf: i => ({ at: plate(i).door.at, scale: plate(i).door.wide / WIDE }),
     /* what is seen: open 0, the pile, to 1, the plate `at` alone; only: this plate and nothing else. apart: how far the
-       pile is pulled apart. made: which machine, and between two of them while the plates change; far: how far aside a
-       plate has to go to be out of the picture */
-    show({ open = 0, at = 0, apart = 1, only = null, made = 0, far = 200 }) {
+       pile is pulled apart. of: for each layer, which machine's plate lies there */
+    show({ open = 0, at = 0, apart = 1, only = null, of = which }) {
       apartNow = mix(0.3, 1, apart);
-      now = Math.round(made);
+      which = of;
       sets.forEach((set, m) => set.forEach((p, i) => {
         if (m && p === sets[0][i]) return;
-        const seen = only === null ? open < 0.995 || i === at : i === only, x = seen ? p === sets[Math.ceil(made)][i] && p === sets[Math.floor(made)][i] ? 0 : aside(m, i, made, far, open > 0.9) : null;
-        p.g.visible = x !== null;
-        if (x === null) return;
-        p.g.position.set(x, yOf(i) + (only !== null || i === at ? 0 : (i < at ? 130 : -130) * open * open), layers[i].out * 5 * (1 - open));
+        p.g.visible = p === plate(i) && (only === null ? open < 0.995 || i === at : i === only);
+        if (!p.g.visible) return;
+        p.g.position.set(0, yOf(i) + (only !== null || i === at ? 0 : (i < at ? 130 : -130) * open * open), layers[i].out * 5 * (1 - open));
         p.hot.visible = p.warm > 0.01;
         p.hot.material.opacity = p.warm;
       }));
-      lines.visible = only === null && open < 0.5 && apart > 0.05;
-      lines.scale.y = Math.max(0.01, heightOf(0) * apartNow);
-      lines.material.opacity = 0.24 * (1 - Math.min(1, open * 2)) * smooth(0.1, 0.9, apart);
+      threads.visible = only === null && open < 0.5 && apart > 0.05;
+      threads.scale.y = Math.max(0.01, heightOf(0) * apartNow);
+      threads.material.opacity = 0.24 * (1 - Math.min(1, open * 2)) * smooth(0.1, 0.9, apart);
+      const alone = only ?? (open > 0.6 ? at : null);   // on an open plate its door is framed, and the frame is what opens
+      links.forEach((l, i) => {
+        const show = alone === null ? l.show * smooth(0.4, 0, open) : alone === i ? (only === null ? smooth(0.7, 1, open) : 1) : 0, grow = alone === null ? l.grow : 0;
+        l.mesh.visible = show > 0.01 && plate(i).g.visible;
+        if (!l.mesh.visible) return;
+        const { at: [x, y, z], wide } = plate(i).door, a = plate(i).g.position, b = plate(i + 1).g.position, w = wide / 2, d = w * DEEP / WIDE, corners = [[-1, 1], [1, 1], [1, -1], [-1, -1]], thick = alone === null ? 0.32 : wide * 0.006 + 0.08;
+        const from = corners.map(([sx, sz]) => [a.x + x + sx * w, a.y + y + 0.2, a.z + z + sz * d]), to = corners.map(([sx, sz], k) => { const e = [b.x + sx * (X + 3), b.y + 0.1, b.z + sz * (Z + 3)]; return from[k].map((v, n) => mix(v, e[n], grow)); });
+        for (let k = 0; k < 4; k++) { rod(l.mesh, k, from[k], from[(k + 1) % 4], thick); rod(l.mesh, 4 + k, to[k], to[(k + 1) % 4], grow > 0.01 ? thick * 1.25 : 0); rod(l.mesh, 8 + k, from[k], to[k], grow > 0.01 ? thick * 0.42 : 0); }
+        l.mesh.instanceMatrix.needsUpdate = true;
+        l.mesh.material.opacity = show * 0.86;
+      });
     },
     /* the two corners of a plate its names stand beside */
     cornersOf: i => [corner(i, -1, 1), corner(i, 1, -1)],
     point(i) { over = i; },
-    /* t: seconds; busy: the share of the sums that are done on today's machine, made: and on the other, 0 to 1; which: the
-       machine that is in view, so that a plate both have can tell; problems: the layer where it is, in each machine */
-    update(t, { dt, still, busy, made = 1, which = 0, problems }) {
-      layers.forEach((l, i) => { l.out += ((over === i ? 1 : 0) - l.out) * (still ? 1 : 1 - Math.exp(-dt / 0.11)); });
-      sets.forEach((set, m) => set.forEach((p, i) => { const both = p === sets[0][i]; if (m && both) return; p.warm += ((problems[both && set[i] === sets[which][i] ? which : m] === i ? 1 : 0) - p.warm) * (still ? 1 : 1 - Math.exp(-dt / 0.35)); }));
-      new Set(sets.flat()).forEach(p => { if (p.g.visible) p.update(t, { dt, still, busy, made, which }); });
+    /* one step in time. pace: for each layer how fast its clock goes, 0 to 1; linked: { i, show, grow }, the link that
+       shows, how much, and how far its frame has grown, or null; busy and made: the share of the sums that are done, on today's machine and on the
+       other; of: every list of plates that will be shown now; troubles: in each machine, the layer that holds it up */
+    tick(dt, { still, pace, linked, busy, made, of, troubles }) {
+      const soft = k => (still ? 1 : 1 - Math.exp(-dt / k));
+      layers.forEach((l, i) => { l.out += ((over === i ? 1 : 0) - l.out) * soft(0.2); l.pace += (pace[i] - l.pace) * soft(0.4); if (!still) l.t += dt * l.pace; });
+      links.forEach((l, i) => { const on = linked?.i === i; l.show += ((on ? linked.show : 0) - l.show) * soft(0.22); if (on) l.grow = linked.grow; });
+      const done = new Set();
+      for (const list of of) list.forEach((m, i) => {
+        const p = sets[m][i];
+        if (done.has(p)) return;
+        done.add(p);
+        p.warm += ((troubles[m] === i ? 1 : 0) - p.warm) * soft(0.5);
+        p.update(layers[i].t, { dt: dt * layers[i].pace, still, busy, made, which: m });
+      });
     },
+    timeOf: i => layers[i].t,
     /* what lies under the pointer: a plate of the pile, or a part of the one plate that is open: { plate } or { spot, at } */
     pick(o, d, open, at) {
       if (open < 0.5) {

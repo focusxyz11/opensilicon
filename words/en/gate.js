@@ -3,6 +3,8 @@
 export default {
   rail: 'Gate',
   line: 'a few switches that decide',
+  takes: { much: '{addGates} gates', of: 'to add two numbers once' },
+  down: 'One of its four switches',
   levels: {
     stack: {
       name: 'On, unless both',

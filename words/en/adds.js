@@ -1,17 +1,29 @@
 /* The words of one machine, in English: memory that adds. `says` holds what the whole of it and each layer says, as a
-   place's levels do; lines, labels and parts only what is other than today's (words/en/<place>.js). Strings only. */
+   place's levels do; lines, takes, down, labels and parts only what is other than today's (words/en/<place>.js). `takes`,
+   read from the top, is one chain of reasons: what each change forces on the next. Strings only. */
 export default {
   rail: 'Memory that adds',
   line: 'small adders inside the memory, so the numbers stay where they are',
   whatIf: 'What if the memory could add?',
   slow: 'Every adder is at work, and a memory factory makes slow switches.',
   road: 'The numbers cannot leave the memory fast enough.',
-  working: '{busyAdds} adders at work',
   lines: {
     package: 'memory with adders in it, and a quiet road',
     chip: 'a memory chip, an adder in every bank',
     blocks: 'the adders right under the memory',
     switch: 'a slower switch, from a memory factory'
+  },
+  takes: {
+    package: { much: 'only answers', of: 'cross the road, for the sums are done in the memory' },
+    chip: { much: 'so {banks} banks', of: 'of memory get adders of their own' },
+    blocks: { much: 'so no road', of: '{abreast} numbers fall straight in, and one comes out' },
+    switch: { much: 'but {slower} times slower', of: 'for a memory factory makes switches that keep, not hurry' }
+  },
+  down: {
+    package: 'One of its memory chips',
+    chip: 'One of its sixteen banks',
+    blocks: 'A few gates out of one of its adders',
+    switch: 'A corner of its silicon'
   },
   says: {
     whole: {

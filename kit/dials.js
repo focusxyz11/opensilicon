@@ -8,10 +8,12 @@ import { MACHINES } from '../lab/atlas.js';
 
 export const DIALS = {
   apart: { min: 0, max: 1, value: 1, tau: 0.6 },                    // the pile: 0 shut, 1 pulled apart
-  up: { min: 0, max: 1, value: 1, tau: 0.2, speed: 1 },             // 1: on the stack, 0: inside one of its layers
-  open: { min: 0, max: 1, value: 0, tau: 0.26, speed: 1.3 },        // on the stack: 0 the whole pile, 1 one plate alone
-  deep: { min: 0, max: 7, value: 0, tau: 0.3, speed: 0.95, far: 0.7 },   // which plate; the further to go, the faster (far)
-  made: { min: 0, max: MACHINES.length - 1, value: 0, tau: 0.3, speed: 0.85 },   // which machine, by its number; between two of them their plates change places
+  /* a way that is gone, not a value that settles: it starts gently, keeps its pace and stops gently. speed: a second at
+     most; gain: how quickly it gets there and back to rest */
+  up: { min: 0, max: 1, value: 1, speed: 0.55, gain: 0.9 },         // 1: on the stack, 0: inside one of its layers
+  open: { min: 0, max: 1, value: 0, speed: 0.62, gain: 0.9 },       // on the stack: 0 the whole pile, 1 one plate alone
+  deep: { min: 0, max: 7, value: 0, speed: 0.46, gain: 0.7 },       // which plate: a little over two seconds from one to the next
+  made: { min: 0, max: MACHINES.length - 1, value: 0, speed: 0.5, gain: 0.8 },   // which machine, by its number; between two of them their plates change, one after another
   zoom: { min: 0.12, max: 1, value: 0.12, tau: 0.5, speed: 0.09 },  // inside, 0.12: the chip, 1: the switch; never faster than `speed` a second, so the way down is a journey, not a cut
   level: { min: 0, max: LEVELS.length - 1, value: 0, tau: 0.55 },   // 0: Real, to the last level
   turn: { min: -0.7, max: 0.7, value: 0, tau: 0.18 },               // the visitor's turn of the picture, radians
@@ -25,7 +27,7 @@ const SNAP = 1e-4;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 export function createDials(spec = DIALS) {
-  const d = Object.fromEntries(Object.entries(spec).map(([k, s]) => [k, { ...s, target: s.value }]));
+  const d = Object.fromEntries(Object.entries(spec).map(([k, s]) => [k, { ...s, target: s.value, going: 0 }]));
   const get = k => {
     if (!d[k]) throw new RangeError(`unknown dial "${k}"`);
     return d[k];
@@ -38,16 +40,29 @@ export function createDials(spec = DIALS) {
     set(k, target) { const s = get(k); s.target = clamp(target, s.min, s.max); },
     nudge(k, by) { const s = get(k); s.target = clamp(s.target + by, s.min, s.max); },
     /* move a dial at once, value and target (tests, reduced motion) */
-    jump(k, v) { const s = get(k); s.value = s.target = clamp(v, s.min, s.max); },
+    jump(k, v) { const s = get(k); s.value = s.target = clamp(v, s.min, s.max); s.going = 0; },
+    /* how fast a way is gone from now on */
+    pace(k, speed) { get(k).speed = speed; },
     /* move every dial one frame, a journey's top speed raised by `hurry`; with `still` (reduced motion) every dial lands at once */
     tick(dt, { still = false, hurry = 1 } = {}) {
       let moved = false;
       for (const s of Object.values(d)) {
         if (s.value === s.target) continue;
-        let step = (s.target - s.value) * (1 - Math.exp(-Math.max(0, dt) / s.tau));
-        if (s.speed) { const v = s.speed * hurry * dt * (1 + (s.far ?? 0) * Math.max(0, Math.abs(s.target - s.value) - 1)); step = clamp(step, -v, v); }
+        const left = s.target - s.value;
+        let step;
+        if (s.gain) {
+          /* as fast as it may go and still stop in the way that is left */
+          const gain = s.gain * hurry, want = Math.sign(left) * Math.min(s.speed * hurry, Math.sqrt(2 * gain * Math.abs(left)));
+          const most = (Math.sign(want) === Math.sign(s.going) && Math.abs(want) < Math.abs(s.going) ? 2 : 1) * gain * dt;   // it brakes a little harder than it starts, so it never runs past
+          s.going += clamp(want - s.going, -most, most);
+          step = s.going * dt;
+          if (Math.sign(step) === Math.sign(left) && Math.abs(step) >= Math.abs(left)) step = left;
+        } else {
+          step = left * (1 - Math.exp(-Math.max(0, dt) / s.tau));
+          if (s.speed) step = clamp(step, -s.speed * hurry * dt, s.speed * hurry * dt);
+        }
         s.value = still ? s.target : s.value + step;
-        if (Math.abs(s.target - s.value) < SNAP) s.value = s.target;
+        if (Math.abs(s.target - s.value) < (s.gain ? 1e-3 : SNAP)) { s.value = s.target; s.going = 0; }
         moved = true;
       }
       return moved;

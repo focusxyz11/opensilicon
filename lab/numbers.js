@@ -12,6 +12,7 @@ import { figure } from '../engines/data/facts.js';
 import { word } from '../words/index.js';
 import { SIZE, BENT } from '../places/switch/size.js';
 import wait from '../engines/wait.js';
+import oneWord from '../engines/word.js';
 
 const nm = (k, id = 'ibm-2nm-nanosheet') => `${figure(id, k).value} nm`;
 const sig2 = x => { const p = 10 ** (Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p; };
@@ -39,6 +40,8 @@ export const pulled = (k, v, by) => {
 
 /* a share, never shown as none when there is some */
 const share = x => (x > 0 && x < 1 ? say('small') : `${Math.round(x)}%`);
+/* what one word takes (engines/word.js) */
+const wordNumbers = () => { const w = runEngine(oneWord).values; return { wordSums: say('billions', Math.round(w.sums / 1e9)), wordNumbers: say('billions', Math.round(w.numbers / 1e9)), addGates: String(w.gates) }; };
 /* memory that adds, in numbers: how many times today's words for one answer, how many banks and how much wider the way
    inside, how many numbers fall at once into one bank's adders, and what its switches are like */
 const addsNumbers = () => {
@@ -55,7 +58,7 @@ const fixed = () => {
     floorHot: `${runEngine(swing, { temperature: HOT + 273.15 }).values.swing.toFixed(1)} mV`, hotAt: `${HOT} °C`, hotter: say('times', Math.round(hot.off / s.off)),
     start: volts(V_START), gates: String(sig2(runEngine(wire).values.gates)),
     transistors: say('billions', figure('nvidia-h100', 'transistors').value), die: `${figure('nvidia-h100', 'die').value} mm²`, boxPower: `${figure('nvidia-dgx-h100', 'power').value} kW`, sumsGrew: String(figure('sums-and-road', 'sums').value), roadGrew: String(figure('sums-and-road', 'road').value), cells: String(Math.round(SIZE.sheetThick / figure('silicon-crystal', 'cell').value)),
-    ...addsNumbers(),
+    ...addsNumbers(), ...wordNumbers(),
     sram: String(sig2(f.onChip)), dram: sig2(f.outside).toLocaleString('en-US'),
     skin: (BENT.oxide / SIZE.oxide).toFixed(1), sheets: (BENT.sheetThick / SIZE.sheetThick).toFixed(1)
   };
