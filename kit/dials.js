@@ -6,7 +6,11 @@
 import { LEVELS } from './levels.js';
 
 export const DIALS = {
-  zoom: { min: 0, max: 1, value: 0, tau: 0.5, speed: 0.09 },        // 0: the whole chip, 1: the switch; never faster than `speed` a second, so the way down is a journey, not a cut
+  apart: { min: 0, max: 1, value: 1, tau: 0.6 },                    // the pile: 0 shut, 1 pulled apart
+  up: { min: 0, max: 1, value: 1, tau: 0.2, speed: 1 },             // 1: on the stack, 0: inside one of its layers
+  open: { min: 0, max: 1, value: 0, tau: 0.26, speed: 1.3 },        // on the stack: 0 the whole pile, 1 one plate alone
+  deep: { min: 0, max: 7, value: 0, tau: 0.3, speed: 0.95, far: 0.7 },   // which plate; the further to go, the faster (far)
+  zoom: { min: 0.12, max: 1, value: 0.12, tau: 0.5, speed: 0.09 },  // inside, 0.12: the chip, 1: the switch; never faster than `speed` a second, so the way down is a journey, not a cut
   level: { min: 0, max: LEVELS.length - 1, value: 0, tau: 0.55 },   // 0: Real, to the last level
   turn: { min: -0.7, max: 0.7, value: 0, tau: 0.18 },               // the visitor's turn of the picture, radians
   tilt: { min: -0.12, max: 0.45, value: 0, tau: 0.18 },             // and its tilt
@@ -39,7 +43,7 @@ export function createDials(spec = DIALS) {
       for (const s of Object.values(d)) {
         if (s.value === s.target) continue;
         let step = (s.target - s.value) * (1 - Math.exp(-Math.max(0, dt) / s.tau));
-        if (s.speed) step = clamp(step, -s.speed * hurry * dt, s.speed * hurry * dt);
+        if (s.speed) { const v = s.speed * hurry * dt * (1 + (s.far ?? 0) * Math.max(0, Math.abs(s.target - s.value) - 1)); step = clamp(step, -v, v); }
         s.value = still ? s.target : s.value + step;
         if (Math.abs(s.target - s.value) < SNAP) s.value = s.target;
         moved = true;

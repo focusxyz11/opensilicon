@@ -116,6 +116,55 @@ export const FACTS = [
     figures: {}
   },
   {
+    id: 'nvidia-h100',
+    topic: 'machine',
+    value: '80 billion transistors on 814 mm²; 1,000 trillion 16-bit operations a second; 80 GB of memory in five stacks, read at 3,000 GB a second; 700 W',
+    detail: "NVIDIA's H100 (SXM5), from its makers' own description of the Hopper architecture. The table was marked preliminary; the part that was sold comes within a tenth or so of it.",
+    kind: 'claim',
+    source: 'NVIDIA, Hopper Architecture In-Depth',
+    published: '2022-03-22',
+    url: 'https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/',
+    verified: '2026-12-22',
+    figures: {
+      transistors: { value: 80, unit: 'billion' }, die: { value: 814, unit: 'mm²' }, sums: { value: 1000, unit: 'trillion a second' },
+      holds: { value: 80, unit: 'GB' }, stacks: { value: 5, unit: 'stacks' }, road: { value: 3000, unit: 'GB/s' }, power: { value: 700, unit: 'W' }
+    }
+  },
+  {
+    id: 'nvidia-dgx-h100',
+    topic: 'machine',
+    value: 'Eight packages in one machine that draws up to 10.2 kW and weighs 130 kg',
+    detail: "NVIDIA's DGX H100: eight H100 packages joined through four switches, cooled by air.",
+    kind: 'claim',
+    source: 'NVIDIA, DGX SuperPOD data center design',
+    url: 'https://docs.nvidia.com/dgx-superpod/design-guides/dgx-superpod-data-center-design-h100/latest/planning.html',
+    verified: '2026-12-22',
+    figures: { packages: { value: 8, unit: 'packages' }, power: { value: 10.2, unit: 'kW' }, weight: { value: 130.45, unit: 'kg' } }
+  },
+  {
+    id: 'sums-and-road',
+    topic: 'machine',
+    value: 'From 2012 to 2022 the sums a graphics chip can do grew 80 times, the speed of its memory 17 times',
+    detail: 'Xiaoyu Ma and David Patterson, Challenges and Research Directions for Large Language Model Inference Hardware: the main trouble in writing answers is memory and the ways between chips, not sums. The 80 is for 64-bit sums on NVIDIA chips.',
+    kind: 'reported',
+    source: 'Ma and Patterson, IEEE Computer (2026)',
+    published: '2026-01-08',
+    url: 'https://arxiv.org/abs/2601.05047',
+    verified: '2026-12-22',
+    figures: { sums: { value: 80, unit: 'times' }, road: { value: 17, unit: 'times' } }
+  },
+  {
+    id: 'silicon-crystal',
+    topic: 'atoms',
+    value: 'One cell of a silicon crystal is 0.543 nm wide',
+    detail: 'The lattice parameter of silicon, 5.431020511(89) × 10⁻¹⁰ m in vacuum at 22.5 °C; CODATA 2018.',
+    kind: 'reported',
+    source: 'NIST, Fundamental Physical Constants',
+    url: 'https://www.physics.nist.gov/cuu/pdf/xray_2018.pdf',
+    verified: '2026-12-22',
+    figures: { cell: { value: 0.5431, unit: 'nm' } }
+  },
+  {
     id: 'memory-that-adds',
     topic: 'new machines',
     value: '62% less energy and nearly 2.5 times the speed, on one job',

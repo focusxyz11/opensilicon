@@ -1,23 +1,39 @@
 /* The words of one place, in English. Strings only: numbers in braces are filled in by words/index.js, [[word|label]]
    ties a word to a name on the picture. Where it stands and where it leads: lab/atlas.js. */
 export default {
-  rail: 'One chip',
+  rail: 'Chip',
+  line: 'many blocks on one piece of silicon',
   levels: {
-    real: {
-      name: 'One chip',
-      lead: 'Face up, as it was made. Everything it will ever know comes in through these bumps.',
+    stack: {
+      name: 'A city that waits',
+      lead: 'Grey calculates, when it gets numbers. Cream remembers, a little. Most of it waits.',
       body: [
-        'In its package the chip lies face down on its bumps. Through them come its data and its power, and nothing else.',
-        'One bump is lit. It brings the supply, the {supply} you set, and one blue wire carries it from here to a single gate. Follow it down.',
-        'Nobody checks the switches one by one. The whole is trusted because every part has room to spare, and room costs heat.'
+        "One of today's largest chips holds {transistors} switches on {die}. There is room on it for thousands of [[calculators|logic]], and beside them for only a little [[memory]]. So most numbers come in over [[the edge|io]].",
+        'What looks like one thing is a few kinds of block, copied and put side by side. Without that nobody could design it at all.'
       ],
-      turn: 'Lower the voltage, then go back up to the 240. Is yours still alive?',
       asks: [
-        'What if parts were allowed to fail, and others noticed?',
-        'What is under the lid?'
+        'What does one block do?',
+        'What does a real one look like?'
       ],
-      keeps: 'True size: the bare chip, face up.',
-      guess: 'The size of the chip and of its bumps: IBM says only "the size of a fingernail".'
+      keeps: 'The kinds of block a chip has, and how few of them work at once.',
+      guess: 'The floor plan. It is a strip of the one we drew for the chip at Real.'
+    },
+    real: {
+      name: 'One chip, and its neighbours',
+      lead: 'Face up, as it was made. Lower the voltage and see which of them live.',
+      body: [
+        'In its package the chip lies face down on its bumps. Through them come its data and its power, and nothing else. One bump is lit: it brings the supply, the {supply} you set, and one blue wire carries it from here to a single gate. Follow it down.',
+        'All these chips were made from the same drawing, and no two came out the same. A switch is so small that a few atoms more or less change the voltage it turns on at. A chip works only if its worst switch works: with {copies} switches each, at {supply}, {alive} of 240 still work after {years}.',
+        'Pull the number of switches down and the unlucky ones get rare. Push it up, and on every chip somebody is unlucky. The drawing never changed.'
+      ],
+      turn: 'Find the coolest chip you can: the lowest voltage at which 99 of 100 still last ten years. You are at {heat} of the heat.',
+      asks: [
+        'What does it lie on?',
+        'What is under the lid?',
+        'Where does the heat come from?'
+      ],
+      keeps: 'True size: bare chips, face up.',
+      guess: 'How they are laid out, and the size of a chip and of its bumps: IBM says only "the size of a fingernail".'
     }
   },
   follow: {
@@ -27,7 +43,8 @@ export default {
         lead: 'The coat turns to glass, so the heat inside shows. It is never spread evenly.',
         body: [
           'Power comes in through the bumps, does its work, and nearly all of it ends as heat. No wire carries that away. It has to soak through the silicon to the back of the chip, where a cooler waits.',
-          'So one busy spot can hold back a whole chip. Everything round it may be cool, and still have to wait.'
+          'So one busy spot can hold back a whole chip. Everything round it may be cool, and still have to wait.',
+          'And no two chips need the same. The luckiest of these 240 could run on {least} of the heat a flip leaves at {start}, the unluckiest needs {most}. Give them all one voltage and it has to suit the weakest. They are batch {batch}, drawn for this visit; come back and you get others.'
         ],
         turn: 'Go in, and find out what the hot spots have in common.',
         asks: [
@@ -40,6 +57,18 @@ export default {
     }
   },
   labels: {
-    size: 'about {side} mm'
+    size: 'about {side} mm',
+    logic: 'calculators',
+    memory: 'memory',
+    io: 'the edge'
+  },
+  parts: {
+    chip: { name: 'Chip {n}', line: 'Works down to {volts}. Click to go in.' },
+    needs: { name: 'Chip {n}', line: 'Lives down to {volts}. There a flip leaves {need} of the heat it leaves at {start}. Click to go in.' },
+    dead: { name: 'Chip {n}', line: 'Fails even at the highest voltage. Click to go in.' },
+    logic: { name: 'calculators', line: 'Blue while they work. {busy} are at work now.' },
+    memory: { name: 'memory', line: 'Close by, quick, and small.' },
+    io: { name: 'the edge', line: 'Where numbers come in, and answers go out.' },
+    blocks: { name: 'a block', line: 'One of many. Click to go in.' }
   }
 };

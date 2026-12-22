@@ -20,8 +20,8 @@ export const HEATS = ['#ecc09a', '#ea6a2c', '#a81e0a'];
 
 export const INK = '#1f232b', PAPER = '#f5f2eb', ACCENT = '#3b74e6';
 
-/* the matter a machine is made of, wherever one is drawn as an idea, and what moves in it and costs energy */
-export const MATTER = { remembers: '#d9c398', adds: ACCENT, light: '#f4bf1c', news: '#3d9b78' }, MOVES = FLOWS.heat;
+/* the parts of a machine by what they do, wherever it is drawn as a whole: what remembers. What works is the accent, and what is on its way is FLOWS.heat */
+export const MATTER = { remembers: '#dcc590' };
 
 const matte = color => ({ color, rough: 0.92, metal: 0 });
 const PLAIN = {
@@ -55,20 +55,24 @@ export const STYLES = {
   idea: { sky: PAPER, edge: '#ebe7de', key: 1.9, fill: 1.25, rim: 0, env: 0.3, shadow: 0, glow: 0.4, line: 1, fog: 0, dof: 0, haze: 0, grain: 0, exposure: 1, materials: paper }
 };
 
+/* The stack is not a level: every plate stands at a scale of its own. It is drawn in Cutaway's plain colours, on the
+   paper the reading page is made of, in a softer light. */
+export const ON_STACK = { ...STYLES.cutaway, sky: PAPER, edge: '#ebe7de', key: 1.8, fill: 0.92, rim: 0.25, env: 0.32, shadow: 0.4, line: 0, fog: 0, dof: 0.1, haze: 0, exposure: 0.98 };
+
 export const hexToRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 export const rgbToHex = c => '#' + c.map(v => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('');
 
 const NUMS = ['key', 'fill', 'rim', 'env', 'shadow', 'glow', 'line', 'fog', 'dof', 'haze', 'grain', 'exposure'];
 
 /* the look at a mix of levels: colours as [r, g, b] in sRGB, 0 to 1 */
-export function styleAt(weights) {
+export const styleAt = weights => blend(LEVEL_IDS.map(id => [STYLES[id], weights[id] ?? 0]));
+export const stackStyle = () => blend([[ON_STACK, 1]]);
+function blend(list) {
   const out = { sky: [0, 0, 0], edge: [0, 0, 0], materials: {} };
   for (const n of NUMS) out[n] = 0;
   for (const m of MATERIALS) out.materials[m] = { color: [0, 0, 0], side: [0, 0, 0], rough: 0, metal: 0 };
-  for (const id of LEVEL_IDS) {
-    const w = weights[id] ?? 0;
+  for (const [s, w] of list) {
     if (!(w > 0)) continue;
-    const s = STYLES[id];
     for (const n of NUMS) out[n] += w * s[n];
     for (const k of ['sky', 'edge']) hexToRgb(s[k]).forEach((v, i) => { out[k][i] += w * v; });
     for (const m of MATERIALS) {

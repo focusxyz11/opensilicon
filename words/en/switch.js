@@ -2,7 +2,22 @@
    ties a word to a name on the picture. Where it stands and where it leads: lab/atlas.js. */
 export default {
   rail: 'Switch',
+  line: 'a transistor, on or off',
   levels: {
+    stack: {
+      name: 'On, or off',
+      lead: 'The blue gate pulls and electrons cross. It lets go, and they stop.',
+      body: [
+        'Three thin [[sheets]] run from [[one end|from]] to [[the other|to]], with the [[gate]] wrapped round them. Its voltage alone decides whether anything gets through.',
+        'Everything a computer does comes down to this, done very often, and never to anything more.'
+      ],
+      asks: [
+        'What are the sheets made of?',
+        'How does it work?'
+      ],
+      keeps: 'Which part is where, and what each of them does.',
+      guess: 'The heights: the whole switch is pressed flat to fit its plate. The front of the gate is cut away.'
+    },
     real: {
       name: 'One switch',
       lead: 'A gate every {pitch}, each wrapped around three sheets of silicon. Point at a part to ask it.',
@@ -107,7 +122,10 @@ export default {
     oxide: 'oxide',
     heat: 'heat',
     pitch: '{size} nm, gate to gate',
-    length: '{size} nm gate'
+    length: '{size} nm gate',
+    sheets: 'sheets',
+    from: 'one end',
+    to: 'the other'
   },
   parts: {
     gate: { name: 'gate', line: 'The push here opens or shuts the switch. Click it.' },
@@ -120,6 +138,10 @@ export default {
     contact: { name: 'contact', line: 'A plug that joins the switch to the wires above.' },
     copper: { name: 'copper wire', line: 'The lowest wires, {m0} from one to the next.' },
     silicon: { name: 'silicon', line: 'The ground everything stands on.' },
+    pull: { name: 'the gate', line: 'Blue while it pulls. Then the sheets let electrons through.' },
+    from: { name: 'one end', line: 'Electrons wait here.' },
+    to: { name: 'the other end', line: 'And here they arrive.' },
+    atoms: { name: 'a sheet', line: 'Silicon, only {thick} thick. Click to go in.' },
     hill: { name: 'the gate', line: 'Click to press the hill down, or let it go.' }
   }
 };

@@ -2,6 +2,7 @@
    ties a word to a name on the picture. Where it stands and where it leads: lab/atlas.js. */
 export default {
   rail: 'Lowest wires',
+  line: 'the finest wires, down to the gates',
   levels: {
     real: {
       name: 'Down through the layers',

@@ -93,6 +93,14 @@ export function createStage(host) {
   pane.frustumCulled = false;
   lensScene.add(pane);
 
+  /* a picture held for a moment, to be laid over the next: how one view passes into another that stands in the same
+     place. Both keep moving, so it is never a cut and never a still */
+  const held = new THREE.WebGLRenderTarget(2, 2, { type: wide ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: false });
+  const over = new THREE.ShaderMaterial({ uniforms: { tHeld: { value: held.texture }, uShow: { value: 0 } }, vertexShader: LENS_VERTEX, fragmentShader: 'uniform sampler2D tHeld; uniform float uShow; varying vec2 vUv;\nvoid main() { gl_FragColor = vec4(texture2D(tHeld, vUv).rgb, uShow);\n#include <colorspace_fragment>\n}', transparent: true, depthTest: false, depthWrite: false });
+  const overScene = new THREE.Scene(), overPane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), over);
+  overPane.frustumCulled = false;
+  overScene.add(overPane);
+
   let style = null, height = 1;
 
   function setStyle(s) {
@@ -148,6 +156,7 @@ export function createStage(host) {
     height = h;
     renderer.setSize(w, h, false);
     target.setSize(Math.round(w * ratio), Math.round(h * ratio));
+    held.setSize(Math.round(w * ratio), Math.round(h * ratio));
     lens.uniforms.uTexel.value.set(1 / (w * ratio), 1 / (h * ratio));
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -162,11 +171,15 @@ export function createStage(host) {
     return [((v.x + 1) / 2) * host.clientWidth, ((1 - v.y) / 2) * host.clientHeight];
   }
 
-  function render() {
+  /* draw what stands on the stage. hold: keep the picture instead of showing it; under: how much of the picture that
+     was kept still shows over this one, 0 to 1 */
+  function render({ hold = false, under = 0 } = {}) {
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
-    renderer.setRenderTarget(null);
+    renderer.setRenderTarget(hold ? held : null);
     renderer.render(lensScene, lensCamera);
+    renderer.setRenderTarget(null);
+    if (under > 0) { over.uniforms.uShow.value = under; renderer.autoClear = false; renderer.render(overScene, lensCamera); renderer.autoClear = true; }
   }
 
   return { THREE, RoundedBoxGeometry, renderer, scene, camera, canvas, soft, setStyle, setCamera, resize, project, render };

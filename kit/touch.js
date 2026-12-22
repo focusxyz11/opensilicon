@@ -26,8 +26,7 @@ export function first(o, d, list, up = 0) {
 export function onLevel(o, d, y) { const t = (y - o[1]) / d[1]; return t > 0 && Number.isFinite(t) ? [o[0] + d[0] * t, y, o[2] + d[2] * t] : null; }
 export const along = (o, d, t) => o.map((v, k) => v + d[k] * t);
 
-const MOST = 24;
-export function createTouch(stage, kit) {
+export function createTouch(stage, kit, MOST = 24) {
   const { THREE } = stage, ray = new THREE.Raycaster(), at = new THREE.Vector2(), accent = new THREE.Color(ACCENT);
   const look = kit.copy('copper');
   look.transparent = true;

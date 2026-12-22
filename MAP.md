@@ -2,44 +2,55 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**8 places, 15 of 32 addresses built**, 6,946 words, one language, 14 sourced facts, 11 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 22 addresses built**, 7,632 words, one language, 18 sourced facts, 11 big questions, each with a picture of its own.
 
-| Place | Real | Cutaway | Larger than life | Idea | Heat |
-| --- | :-: | :-: | :-: | :-: | :-: |
-| 240 chips | ● | ○ | ○ | ○ | ● |
-| One chip | ● | ○ | ○ | ○ | ● |
-| Blocks | ● | ○ | ○ | ● | ● |
-| Top wires | ● | ○ | ○ | ○ | ● |
-| Wiring | ● | ○ | ○ | ○ | ● |
-| Lowest wires | ● | ○ | ○ | ○ | ● |
-| Gate | ● | ● | ● | ● | ● |
-| Switch | ● | ● | ● | ● | ● |
+| Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
+| --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
+| The stack | all eight layers, pulled apart | ● | ○ | ○ | ○ | ○ | ○ |
+| **Mind** | the AI it runs | ● | ○ | ○ | ○ | ○ | ○ |
+| **Machine** | many packages, power and cooling | ● | ○ | ○ | ○ | ○ | ○ |
+| **Package** | a chip and its memory, side by side | ● | ○ | ○ | ○ | ○ | ○ |
+| **Chip** | many blocks on one piece of silicon | ● | ● | ○ | ○ | ○ | ● |
+| **Block** | adders here, memory there, a road between | ● | ● | ○ | ○ | ○ | ● |
+| Top wires | thick wires that carry the power in | ○ | ● | ○ | ○ | ○ | ● |
+| Wiring | fifteen layers of wire, one on another | ○ | ● | ○ | ○ | ○ | ● |
+| Lowest wires | the finest wires, down to the gates | ○ | ● | ○ | ○ | ○ | ● |
+| **Gate** | a few switches that decide | ● | ● | ● | ● | ● | ● |
+| **Switch** | a transistor, on or off | ● | ● | ● | ● | ● | ● |
+| **Atom** | silicon, carrying a current | ● | ○ | ○ | ○ | ○ | ○ |
 
-Heat can be followed through every place marked in the last column: 10 findings more.
+A layer is in bold; the others are the whole, and the wires between Block and Gate.
+
+Heat can be followed through every place marked in the last column: 8 findings more.
 
 ## What we guess
 
 | Address | Our guess |
 | --- | --- |
-| `chips/real` | How the chips are laid out. |
-| `chip/real` | The size of the chip and of its bumps: IBM says only "the size of a fingernail". |
+| `whole/stack` | That there are eight, and where one ends and the next begins. Every plate is drawn at a scale of its own. |
+| `mind/stack` | The words, and how much each of them is looked at. A real one has many more layers. |
+| `machine/stack` | Where things lie. In the real one some of them stand one above the other. |
+| `package/stack` | That every number crosses once a word. We leave out that each answer needs memory of its own, which runs out first. |
+| `chip/stack` | The floor plan. It is a strip of the one we drew for the chip at Real. |
+| `chip/real` | How they are laid out, and the size of a chip and of its bumps: IBM says only "the size of a fingernail". |
+| `blocks/stack` | How it is laid out. Time is slowed down very far. |
 | `blocks/real` | The whole floor plan: IBM publishes none. |
-| `blocks/idea` | The three needs, and how much light, looking and warmth cost. Adding, fetching and stacking are measured. Nobody has built what you make here. |
 | `topwires/real` | The widths up here. The blue light is ours too. |
 | `wiring/real` | Every layer above the five lowest. The blue light is ours too. |
 | `lowwires/real` | Which wire goes where. |
+| `gate/stack` | The wiring. At the other levels you find a simpler gate, with one wire in. |
 | `gate/real` | The gate's own wiring: IBM's cells are not published. |
 | `gate/cutaway` | The gate's own wiring. |
 | `gate/larger` | How many electrons: a few dozen stand for the real number. |
 | `gate/idea` | The shape of the hills. |
+| `switch/stack` | The heights: the whole switch is pressed flat to fit its plate. The front of the gate is cut away. |
 | `switch/real` | How far the parts go on out of sight. |
 | `switch/cutaway` | The skin around each sheet: it has no published figure. |
 | `switch/larger` | How many electrons: a few dozen stand for billions. |
 | `switch/idea` | The shape of the hill. The step it comes down by is an exact law, ln 10 × kT/q at 27 °C. |
-| `chips/real+heat` | How the chips are laid out. |
+| `atom/stack` | How many guests there are: in a real crystal they are far rarer. And an electron is not a ball. |
 | `chip/real+heat` | The floor plan, and so where each hot spot lies. |
 | `blocks/real+heat` | The job and the floor plan. The trips outside are drawn at the chip's edge. |
-| `blocks/idea+heat` | How far warmth reaches, and how much more it stays under a stack. |
 | `topwires/real+heat` | Where each wire runs, and that all of them are equally busy. |
 | `wiring/real+heat` | Where each wire runs, and that all of them are equally busy. |
 | `lowwires/real+heat` | Which wire goes where, and that all of them are equally busy. |
@@ -49,14 +60,14 @@ Heat can be followed through every place marked in the last column: 10 findings 
 
 ## Where each big question waits
 
-- **Why does a perfect design fail in the real world?** `#ask-perfect`, in 240 chips, Lowest wires
-- **Where does the digital world end and the physical begin?** `#ask-digital`, in Gate, Switch
-- **How can a whole be more reliable than its parts?** `#ask-whole`, in One chip
-- **Fight physics to keep logic exact, or let physical law compute?** `#ask-physics`, in Gate, Switch
-- **Is the ceiling of intelligence fundamentally a geometry problem: packing parts close to communicate, while spreading them apart to stay cool?** `#ask-geometry`, in One chip, Blocks, Top wires, Wiring
-- **Where should the line fall between fixed structure and fluid adaptation?** `#ask-fluid`, in Blocks
-- **Why does efficiency fuel consumption?** `#ask-efficiency`, in One chip, Blocks
-- **What can trust rest on when a system is too complex to inspect or test?** `#ask-trust`, in 240 chips, Wiring
-- **If almost anything in nature can compute, what if anything remains beyond computation?** `#ask-nature`, in Switch
-- **Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?** `#ask-emergence`, in Wiring, Lowest wires, Gate
-- **What will be the next Moore's law?** `#ask-moore`, in 240 chips, Top wires, Switch
+- **Why does a perfect design fail in the real world?** `#ask-perfect`, in Chip, Lowest wires
+- **Where does the digital world end and the physical begin?** `#ask-digital`, in Gate, Switch, Atom
+- **How can a whole be more reliable than its parts?** `#ask-whole`, in Machine, Chip
+- **Fight physics to keep logic exact, or let physical law compute?** `#ask-physics`, in Gate, Switch, Atom
+- **Is the ceiling of intelligence fundamentally a geometry problem: packing parts close to communicate, while spreading them apart to stay cool?** `#ask-geometry`, in Package, Chip, Block, Top wires, Wiring
+- **Where should the line fall between fixed structure and fluid adaptation?** `#ask-fluid`, in Block
+- **Why does efficiency fuel consumption?** `#ask-efficiency`, in Machine, Package, Block
+- **What can trust rest on when a system is too complex to inspect or test?** `#ask-trust`, in Mind, Chip, Wiring
+- **If almost anything in nature can compute, what if anything remains beyond computation?** `#ask-nature`, in Mind, Switch, Atom
+- **Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?** `#ask-emergence`, in Mind, Wiring, Lowest wires, Gate
+- **What will be the next Moore's law?** `#ask-moore`, in Machine, Package, Top wires, Switch

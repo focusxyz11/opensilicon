@@ -2,7 +2,22 @@
    ties a word to a name on the picture. Where it stands and where it leads: lab/atlas.js. */
 export default {
   rail: 'Gate',
+  line: 'a few switches that decide',
   levels: {
+    stack: {
+      name: 'On, unless both',
+      lead: 'Two wires come in and one goes out. It is off only while both of the others are on.',
+      body: [
+        '[[Two wires|inputs]] come in, [[one|out]] goes out. This gate is called a NAND, and it is the only kind you need: adders, memory, everything above can be made of this one thing, copied often enough.',
+        'It has no idea what is being decided.'
+      ],
+      asks: [
+        'What is the smallest thing that can decide?',
+        'What moves inside a gate?'
+      ],
+      keeps: 'Which wires meet, and what comes out.',
+      guess: 'The wiring. At the other levels you find a simpler gate, with one wire in.'
+    },
     real: {
       name: 'The smallest gate',
       lead: 'Two switches, one input: a 1 goes in, a 0 comes out. Click the input to flip it.',
@@ -94,7 +109,9 @@ export default {
     ground0: 'ground: reads 0',
     supply1: 'supply: reads 1',
     wireReads: 'output wire: reads {bit}',
-    cell: '{size} nm, the cell'
+    cell: '{size} nm, the cell',
+    inputs: 'two wires in',
+    out: 'one wire out'
   },
   parts: {
     input: { name: 'input', line: 'Click to flip it.' },
@@ -103,6 +120,10 @@ export default {
     supplyRail: { name: 'supply rail', line: 'Your {supply}, at the end of its way down.' },
     n: { name: 'n switch', line: 'Opens when the input is 1. Click to flip.' },
     p: { name: 'p switch', line: 'Opens when the input is 0. Click to flip.' },
+    inputs: { name: 'two wires in', line: 'Orange while they are on.' },
+    out: { name: 'one wire out', line: 'Off only while both of the others are on.' },
+    rails: { name: 'power', line: 'One rail to be joined to for on, one for off.' },
+    switch: { name: 'a switch', line: 'Where a strip crosses. Click to go in.' },
     beam: { name: 'the input', line: 'Click to tip it the other way.' }
   }
 };

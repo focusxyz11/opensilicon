@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { wiring, profileAt, view } from '../places/gate/index.js';
 import { createCharge, reads, FULL, EMPTY, GROUND, NS, NX, OUT } from '../places/gate/charge.js';
 import { layout, isP } from '../places/switch/layout.js';
-import { PLACES } from '../lab/atlas.js';
+import { PLACES, STACK } from '../lab/atlas.js';
 import { wordsAt } from '../words/index.js';
 import { LEVEL_IDS } from '../kit/levels.js';
 import { MATERIALS } from '../kit/styles.js';
@@ -20,7 +20,7 @@ test('the gate is an n switch and a p switch, and has every level', () => {
   const { parts } = layout(0);
   assert.ok(parts.doped.length > 0 && parts.sige.length > 0, 'both kinds of source and drain are on the ground');
   assert.deepEqual(Object.keys(view.frames), LEVEL_IDS);
-  assert.deepEqual(Object.keys(PLACES.find(p => p.id === 'gate').levels), LEVEL_IDS);
+  assert.deepEqual(Object.keys(PLACES.find(p => p.id === 'gate').levels), [STACK, ...LEVEL_IDS]);
   assert.match(wordsAt('gate/real').guess, /wiring/, 'the frame says the cell wiring is our guess');
 });
 
