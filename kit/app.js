@@ -186,7 +186,7 @@ dials.jump('heat', follow ? 1 : 0);
 /* it is pulled apart before your eyes, once */
 if (!aim.open && aim.up && !still && !firstAsk) { dials.jump('apart', 0); setTimeout(() => dials.set('apart', 1), 450); }
 if (firstAsk) question.show(firstAsk);
-addEventListener('hashchange', () => { if (askedFor()) question.show(askedFor()); else if (byName()) go(byName().address); });
+addEventListener('hashchange', () => { if (askedFor()) question.show(askedFor()); else if (byName()) { question.show(null); go(byName().address); } });
 
 /* input: the wheel and the arrow keys go from layer to layer, as the thing is drawn now; a drag turns the picture */
 let idle = 0, rest = 0, spare = 0, quiet = 0;   // when the wheel last moved; the layer it last settled on; what it has turned with nowhere to go; until when it is not heard
@@ -359,15 +359,15 @@ for (const e of ['pointerdown', 'wheel', 'keydown']) addEventListener(e, () => {
 /* the story of one word, told by the pile while nobody touches it: it stays with one layer at a time, then the frame round
    its door grows into the next. At the atoms it ends, everything stands out for a moment, and it begins again. Pointing at
    a layer keeps it there, and shows the piece of the layer above that it is */
-const STAY = 3, GO = 1.7, ALL = 5;   // seconds at a layer, on the way to the next, and with all of them at the end
+const STAY = 3, GO = 1.7, ALL = 3;   // seconds at a layer, on the way to the next, and with all of them at the end
 let story = { at: 0, t: 0 };
 function tellStory(dt, { telling, held }) {
-  const pace = Array(COUNT).fill(0.08), last = COUNT - 1;
+  const pace = Array(COUNT).fill(0), last = COUNT - 1;
   if (!telling) return { active: null, linked: null, pace };
   if (held !== null) story = { at: held, t: 0 }; else story.t += dt;
   if (story.at < last ? story.t > STAY + GO : story.at === last ? story.t > STAY : story.t > ALL) story = { at: story.at > last ? 0 : story.at + 1, t: 0 };
   const active = story.at <= last ? story.at : null, going = story.t - STAY;
-  if (active === null) pace.fill(0.25); else pace[active] = 1;
+  if (active !== null) pace[active] = 1;
   /* on its way down; or, just arrived or pointed at, what this layer is a piece of */
   const linked = active === null ? null : active < last && going > 0 ? { i: active, show: 1, grow: smooth(0, 1, going / (GO - 0.2)) } : active > 0 && (held !== null || story.t < 0.7) ? { i: active - 1, show: 1, grow: 1 } : null;
   return { active, linked, pace };
@@ -375,11 +375,13 @@ function tellStory(dt, { telling, held }) {
 
 /* the page's room for the picture: under the question and over the caption, clear of the names; while reading, its plate.
    At the whole stack the pile stands left of the middle, for the story has its column beside it */
-let floor = 0;
+let floor = 0, lowest_ = 0, foundAt = '';   // floor: where the picture ends. At one address it only ever gives way: were it to follow every line that comes and goes, the picture would move under the hand that changed them
 const small = () => size[0] <= 900, midOf = open => (small() ? size[0] / 2 : mix(size[0] * 0.385, size[0] / 2, open));
 function roomFor(open, read, cut) {
   const [W, H] = size, foot = caption.getBoundingClientRect().top;
-  floor = floor ? floor + (foot - floor) * 0.12 : foot;
+  const place = `${here().address.replace(/~.*/, '')}|${W}|${H}`;
+  lowest_ = place === foundAt ? Math.min(lowest_, foot) : foot; foundAt = place;
+  floor = floor ? floor + (lowest_ - floor) * 0.12 : lowest_;
   const pile = small() ? [84, 44, W - 8, floor - 8] : [midOf(0) - W * 0.24, 14, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40, 128, W - 6, floor - 10] : [205, 128, W - 205, floor - 14];
   const look = pile.map((v, i) => mix(v, plate[i], open));
   if (!cut) return look;
@@ -478,6 +480,7 @@ function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   const span = zoom < ZG ? spanAt(zoom) * (f.span / VIEW.gate) ** near : f.span;
   /* from far off the lens is stopped down, and grain too fine to see is left out */
   style.dof *= mix(0.35, 1, smooth(ZG - 0.06, ZG, zoom));
+  style.fog *= mix(1, 2.4, smooth(2.02, 2.35, level) * smooth(2.98, 2.7, level) * near);   // on the way to the idea the neighbours step back, and what stays the same stands clear
   style.fog *= mix(0.6, 1.15, smooth(0.1, 0.2, zoom)) * mix(1, 0.7, smooth(0.52, 0.57, zoom) * smooth(0.68, 0.6, zoom));   // the piece of wiring stands clear, so it needs no haze to calm it
   const pose = poseAt(zoom);
   stage.setStyle(style);
@@ -500,16 +503,18 @@ function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   const on = ons[0], want = atGate ? wants[0] * wants[1] : wants[0];   // what changes with it: at the gate, whether the output wire is filled
   const supply = dials.value('supply'), push = pushOf(supply), hill = hillAt(on, push), height = stage.camera.position.y - center[1];
   const top = smooth(0.4, 0.95, level), bend = smooth(1.05, 1.95, level);
-  chip.update({ span, height, style, pixels: H, power: clamp((supply - DIALS.supply.min) / (DIALS.supply.max - DIALS.supply.min), 0, 1), fates: answer.fates, ours, heat, job, need: heat > 0 ? lowestOf() : null, dt, still, leave: Math.max(smooth(0.3, 0.8, smooth(ZG, 1, zoom)), smooth(0.1, 0.5, level)) });
+  const power = clamp((supply - DIALS.supply.min) / (DIALS.supply.max - DIALS.supply.min), 0, 1);
+  chip.update({ span, height, style, pixels: H, power, fates: answer.fates, ours, heat, job, need: heat > 0 ? lowestOf() : null, dt, still, leave: Math.max(smooth(0.3, 0.8, smooth(ZG, 1, zoom)), smooth(0.1, 0.5, level)) });
   /* the heat of a flip, where it is made: it flares at the switch that carries the current, and fades */
   if (want !== flared) { flared = want; flare = 1; }
   flare *= Math.exp(-dt / 0.55);
   const each = (supply / DIALS.supply.max) ** 2, step = v => Math.round(v * 20) / 20, moves = level > 1.3, X = SIZE.gatePitch / 2;
   const spots = heat > 0 ? { others: moves ? 0 : step(0.8 * each), at: [[-X, 0, 0], ...(atGate ? [[-X, SIZE.rowPitch, 0], [X * 3, SIZE.rowPitch, 0], [X, 0, step(each * (moves ? (want ? flare : 0) : 0.6))], [X * 3, 0, step(each * (moves ? (want ? flare : 0) : 1))], [X, SIZE.rowPitch, step(each * (moves ? (want ? 0 : flare) : 1))]] : [[X, 0, step(each * (moves ? 0.25 + 0.75 * flare : 1))]])] } : null;
   /* the gate stands on the switch's ground: while it is in view the ground takes the gate's cut and keeps the switch's own marks off */
+  const fed = { fed: smooth(0.3, 0.75, toSwitch) * (1 - smooth(0, 0.3, toAtom)), power };
   place.update(atGate
-    ? { level: 0, top, bend, melt: Math.max(0, level - 2), own: 0, weights, style, hill, on: 1, flow: 0, heat: 0, dt, camera: stage.camera, near: chip.near(), spots, rests: gate.rests(ons) }
-    : { spots, level, weights, style, hill, on, flow: on * push, heat: each, dt, camera: stage.camera, near: chip.near(), open: opened, bare: BARE * bared });
+    ? { ...fed, level: 0, top, bend, melt: Math.max(0, level - 2), own: 0, weights, style, hill, on: 1, flow: 0, heat: 0, dt, camera: stage.camera, near: chip.near(), spots, rests: gate.rests(ons) }
+    : { ...fed, spots, level, weights, style, hill, on, flow: on * push, heat: each, dt, camera: stage.camera, near: chip.near(), open: opened, bare: BARE * bared });
   atom.update({ show: bared, near: smooth(11, 3.6, span), style, heat, dt, still });
   gate.update({ level: atGate ? level : 0, style, on: ons, want: wants, push, supply, dt, camera: stage.camera, shown: chip.near() * (1 - smooth(0.3, 0.8, toSwitch) > 0 ? 1 : 0), lift: toSwitch, height });
   /* a real edge is a little round; a plain section is drawn crisp */
@@ -532,7 +537,7 @@ function answerTo(which, limit) {
   const to = which ? 0 : MACHINES.findIndex(m => m.answers === limit);
   return to < 0 ? { other: null } : { other: to, asks: to ? word(`${MACHINES[to].id}.whatIf`) : word('lab.frame.back') };
 }
-let askedAt = '', asksNow = null;   // the question over the picture, and where and why it came
+let askedAt = '', asksNow = null, fetched = null;   // the question over the picture, and where and why it came
 let beat = 0, stay = 0, standingAt = '', plate = null, plateTo = null;   // plate: where the picture stands while reading (plateAt)
 let last = performance.now(), hash = '';
 function tick(now) {
@@ -544,7 +549,7 @@ function tick(now) {
   if (!idle && Number.isInteger(aim.deep)) rest = aim.deep;
   if (idle && now - idle > 260 && !drag) {
     if (aim.up) { const moved = aim.deep - rest; aim.deep = Math.abs(moved) > 0.12 ? (moved > 0 ? Math.max(rest + 1, Math.round(aim.deep)) : Math.min(rest - 1, Math.round(aim.deep))) : rest; idle = 0; }
-    else if (now - idle > 500) { for (const z of WAYS) if (Math.abs(aim.zoom - z) < 0.03) aim.zoom = z; idle = 0; }
+    else if (now - idle > 500) { for (const z of WAYS) if (Math.abs(aim.zoom - z) < 0.03) aim.zoom = z; if (aim.zoom > 1) aim.zoom = aim.zoom > (1 + END) / 2 ? END : 1; idle = 0;   /* between a switch and its atoms there is nowhere to stand */ }
   }
   steer();
   dials.set('heat', follow && !aim.up ? 1 : 0);
@@ -580,7 +585,7 @@ function tick(now) {
   frame.setLevel(up, level, which ? [STACK] : [STACK, ...Object.keys((up > 0.5 ? here_ : placeAt(zoom)).levels)], (up < 1 ? 1 : smooth(0.4, 1, open)) * (1 - Math.min(1, read * 2)));
   /* the spine: which layer, between two of them too; inside, the wires lie between Block and Gate */
   const k = Math.max(0, layerOf(zoom)), next = LAYERS[k + 1]?.zoom, wires = up <= 0.5 && here_.layer === undefined;
-  const did = changed(), gathered = up < 1 ? 1 : smooth(0, 1, open), of_ = A?.of ?? Array(COUNT).fill(0), ends = A?.ends ?? null, column = ends && !small() ? Math.max(...ends.map(e => e[1][0])) + 54 : null, stuck = of_.findIndex((m, i) => trouble(m) === i && (V('made') === aim.made ? m === which : true));
+  const did = changed(), gathered = up < 1 ? 1 : smooth(0, 1, open), of_ = A?.of ?? Array(COUNT).fill(0), ends = A?.ends ?? null, column = ends && !small() ? Math.max(...LAYERS.map((_, i) => stage.project(...stack.edgeOf(i))?.[0] ?? 0)) + 54 : null, stuck = of_.findIndex((m, i) => trouble(m) === i && (V('made') === aim.made ? m === which : true));
   spine.update({ gathered, ends, column: column !== null && W - column > 250 ? column : null, at: up > 0.5 ? deep : next === undefined ? k : k + clamp((zoom - LAYERS[k].zoom) / (next - LAYERS[k].zoom), 0, 1), problem: stuck, there: up > 0.5 && !whole && here_.layer === stuck, show: (1 - Math.min(1, read * 3)) * smooth(0.55, 1, V('apart')), width: up > 0.5 ? '' : wide(B.span), wires, named: open < 0.5 ? named ?? overPlate : null, active: A?.active ?? null, takes: LAYERS.map((p, i) => ({ ...takesNow(p.id, of_[i]), new: MACHINES[of_[i]].changes.includes(p.id) || (!of_[i] && did === p.id) })) });
   const own = up > 0.5 ? (which ? null : SLIDERS[LAYERS[whole ? -1 : here_.layer]?.id]) : 'supply', what = own ?? 'answers';
   frame.setControl({ what, v: set[what], changed: did && word(did === 'package' ? 'lab.frame.withRoad' : 'lab.frame.withVolts', { supply: volts(set.supply), road: roadOf(set.road) }), runs: { today: untouched, changed: did ? waits[0] : null, ...Object.fromEntries(MACHINES.slice(1).map((m, i) => [m.id, did || up <= 0.5 ? null : waits[i + 1]])) }, which: which ? MACHINES[which].id : did ? 'changed' : 'today', left: column, gathered });
@@ -594,6 +599,7 @@ function tick(now) {
   /* one big question stands over the picture where the visitor stands still; what they are doing may bring up another */
   const doing = up > 0.5 ? 'looking' : follow ?? (answer.passes ? 'looking' : 'broken'), stands = !whole && (up > 0.5 ? settled : Math.abs(zoom - here_.zoom) < 0.012);
   if (stands && askedAt !== `${c.place} ${doing}`) { askedAt = `${c.place} ${doing}`; asksNow = askAt(c.place, doing, visit.heard); visit.heard = [...visit.heard.filter(q => q !== asksNow), asksNow]; save(visit); }
+  if (asksNow !== fetched) { fetched = asksNow; question.ready(asksNow); }
   frame.setQuestion(whole ? null : asksNow, stands && !question.now() ? 1 - Math.min(1, read * 2) : 0);
   document.body.style.setProperty('--read', read.toFixed(3));
   /* while the picture is on its way between plates the words step aside, and stand again where it stops */

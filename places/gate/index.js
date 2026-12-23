@@ -121,11 +121,11 @@ export function createGate(stage, kit, marks) {
     wires.visible = fade > 0 && top < 1;
     wires.position.y = smooth(0, 1, lift) * state.height * 0.42;
     for (const name of Object.keys(looks)) { looks[name].opacity = fade; meshes[name].userData.shade.value = 1 - smooth(0.04, 0.5, lift); }
-    const drawn = smooth(0.75, 1, level) * (1 - smooth(0, 0.4, melt)), flat = b => [b[0], b[1], cutY + 0.2, cutY + 0.6, b[2], b[3]], show = smooth(1.35, 1.9, level);
+    const drawn = smooth(0.75, 1, level) * (1 - smooth(0, 0.4, melt)), held = smooth(0.75, 1, level) * (1 - smooth(0.4, 0.75, melt)), flat = b => [b[0], b[1], cutY + 0.2, cutY + 0.6, b[2], b[3]], show = smooth(1.35, 1.9, level);
     INKS.forEach((b, i) => ink.put(i, flat(b)));
     ink.done(drawn * style.line * 1.6);
-    /* an input is ink too, and blue while it is on: it pushes */
-    INPUTS.forEach((l, k) => { l.forEach((b, i) => inputs[k].put(i, flat(b))); inputs[k].mesh.material.color.copy(dark).lerp(blue, show * on[k]); inputs[k].done(drawn * style.line * (1.6 + 0.4 * show * on[k])); });
+    /* an input is ink too, and blue while it is on: it pushes. On the way to the idea both stay, and turn blue, until the beams they become are there */
+    INPUTS.forEach((l, k) => { l.forEach((b, i) => inputs[k].put(i, flat(b))); const lit = Math.max(show * on[k], smooth(0, 0.3, melt)); inputs[k].mesh.material.color.copy(dark).lerp(blue, lit); inputs[k].done(held * Math.max(style.line * (1.6 + 0.4 * lit), 0.6 * smooth(0, 0.3, melt))); });
 
     /* the charge: the same electrons in the cut view and on the hills */
     dots.show(show > 0.01);
@@ -159,8 +159,8 @@ export function createGate(stage, kit, marks) {
       dots.done(smooth(0.2, 0.9, melt), style.glow * (1 - 0.5 * k));
 
       /* the idea: the paper in two lanes, and each input as a beam that presses one hill down as it lets the other up */
-      const grow = smooth(0.45, 0.95, melt);
-      papers.forEach((q, i) => q.set(x => profileAt(x, hillsNow[i]), HIGH - DROP - 12, grow));
+      const grow = smooth(0.35, 0.8, melt), sheet = smooth(0.45, 0.95, melt);
+      papers.forEach((q, i) => q.set(x => profileAt(x, hillsNow[i]), HIGH - DROP - 12, sheet));
       beams.forEach(({ bar, feet }, i) => {
         bar.visible = grow > 0.01;
         const at = [[H1, H2][i], H3].map(x => [x, profileAt(x, hillsNow[i])]), z = ON[i], tops = at.map(([, y]) => y + 5 + LONG[i]);

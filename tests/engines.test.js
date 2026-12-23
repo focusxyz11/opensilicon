@@ -4,6 +4,7 @@
 import wait, { ROAD, FITS } from '../engines/wait.js';
 import { V_TOP } from '../engines/clock.js';
 import { figure } from '../engines/data/facts.js';
+import { ORDER } from '../engines/data/rule-order.js';
 import ruleEngine from '../engines/rule.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -150,4 +151,11 @@ test('changing one layer: a wider road helps until something else takes longest,
   /* memory that adds: faster than one that was built, slower than its road alone would make it */
   const adds = at({ machine: 1 }).values.words / base.words;
   assert.ok(adds > figure('memory-that-adds', 'faster').value && adds < 8, `${adds}`);
+});
+
+test('the 256 rules lie so that neighbours look alike, and a hand that goes across them sees no flicker', () => {
+  assert.deepEqual([...ORDER].sort((a, b) => a - b), [...Array(256).keys()], 'every rule once');
+  const seen = ORDER.map(() => null), look = r => (seen[r] ??= (() => { const { picture, fresh } = runEngine(ruleEngine, { rule: r }), v = new Float32Array(16 * 7); for (let j = 0; j < 42; j++) for (let k = 0; k < 128; k++) if (picture[j][k]) v[Math.floor(j / 6) * 16 + (k >> 3)] += (0.12 + 0.68 * fresh[j][k]) / 48; return v; })());
+  const jump = (a, b) => look(a).reduce((s, v, i) => s + Math.abs(v - look(b)[i]), 0) / 112, mean = list => list.slice(1).reduce((s, r, i) => s + jump(list[i], r), 0) / 255;
+  assert.ok(mean(ORDER) < 0.4 * mean([...Array(256).keys()]), 'far calmer than in the order of their numbers');
 });

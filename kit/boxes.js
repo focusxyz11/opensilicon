@@ -9,7 +9,7 @@
    And any box may rest, 0 to 1 (rest): where a level shows what things are made of or how they work, what is not meant
    just now goes pale, so that one thing at a time has colour. */
 
-import { MATERIALS, HEATS, hexToRgb } from './styles.js';
+import { MATERIALS, HEATS, ACCENT, hexToRgb } from './styles.js';
 
 /* many small equal things tire the eye: the fewer pixels lie between two of them, the more their flanks take the colour
    of their tops, and what is too fine to be seen one by one becomes one quiet surface */
@@ -17,6 +17,15 @@ export function calm(look, px, pale) {
   const t = Math.min(1, Math.max(0, (34 - px) / 27)), fine = t * t * (3 - 2 * t);
   look.userData.side.lerp(look.color, 0.8 * fine);
   for (const c of [look.color, look.userData.side]) c.lerp(pale, 0.28 * fine);
+}
+
+/* what carries the supply is blue and shines a little, the more the higher the voltage (power, 0 to 1); grey without one */
+export function lamps(THREE, kit) {
+  const accent = new THREE.Color(ACCENT), out = new THREE.Color('#8b8f98');
+  return {
+    litLook() { const m = kit.copy('copper'); m.transparent = true; m.emissive = accent.clone(); return m; },
+    light(m, power) { m.color.copy(out).lerp(accent, power).multiplyScalar(0.8 - 0.3 * power); m.userData.side.copy(m.color); m.emissive.copy(accent); m.emissiveIntensity = 0.28 * power; m.metalness = 0; m.roughness = 0.5; }
+  };
 }
 
 /* the heat's colours as the shader wants them: linear light */

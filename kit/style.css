@@ -121,6 +121,7 @@ body:not(.reading) #frame .page * { pointer-events: none; }
 /* at the whole stack the words stand at the foot, under the pile */
 body.whole:not(.reading) .caption { bottom: 24px; width: min(38vw, 600px); }
 body.whole .caption .level-line { display: none; }
+body.whole:not(.reading) .trouble { min-height: 2.9em; align-content: center; }   /* one line or two, the picture over it does not move */
 body.whole .caption .lead { font-size: 15.5px; }
 /* while a machine is changed the reasons are told beside the plates, one by one; what comes of it, only then */
 .trouble, .acts { transition: opacity 0.5s; }
@@ -301,8 +302,8 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .ask-page button:focus-visible, .ask-picture:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* a big question, met: it opens out of its mark over the same sky, and everything on it stands in the middle */
-.ask-page { position: absolute; inset: 0; z-index: 5; overflow-y: auto; overscroll-behavior: contain; background: var(--paper); clip-path: circle(0 at var(--x, 50%) var(--y, 40%)); visibility: hidden; transition: clip-path 0.5s cubic-bezier(0.5, 0, 0.3, 1), visibility 0s 0.5s; text-align: center; font-size: 17px; line-height: 1.55; }
-.ask-page.on { clip-path: circle(150% at var(--x, 50%) var(--y, 40%)); visibility: visible; transition: clip-path 0.7s cubic-bezier(0.5, 0, 0.2, 1), visibility 0s; }
+.ask-page { position: absolute; inset: 0; z-index: 5; overflow-y: auto; overscroll-behavior: contain; background: var(--paper); clip-path: circle(0 at var(--x, 50%) var(--y, 40%)); visibility: hidden; transition: clip-path 0.85s cubic-bezier(0.35, 0, 0.35, 1), visibility 0s 0.85s; text-align: center; font-size: 17px; line-height: 1.55; }
+.ask-page.on { clip-path: circle(150% at var(--x, 50%) var(--y, 40%)); visibility: visible; transition: clip-path 0.95s cubic-bezier(0.35, 0, 0.3, 1), visibility 0s; }
 .ask-page:focus { outline: none; }
 #frame .ask-page.on { pointer-events: auto; }
 .ask-inside { padding: 6vh 0 14vh; transition: opacity 0.18s; }
