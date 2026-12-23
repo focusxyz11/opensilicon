@@ -13,7 +13,7 @@ An open lab where you take today's computer apart and invent the next one, in on
 
 ![The switch at four levels of visualization: Real, Cutaway, Larger than life, Idea](.github/assets/switch-levels.webp)
 
-![The way down: one chip among its neighbours, its cores, the top wires, one piece of the wiring cut open with the supply lit through it, the lowest wires, one gate](.github/assets/zoom-down.webp)
+![The way down: one chip among its neighbours, its cores, one piece of the wiring cut open with the supply lit through it, one gate, one switch cut open, the atoms at the edge of its sheet](.github/assets/zoom-down.webp)
 
 ![Reading: one even sheet, the picture a plate beside the words](.github/assets/reading.webp)
 
