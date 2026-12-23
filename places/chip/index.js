@@ -348,7 +348,7 @@ export function createChip(stage, kit) {
       { ...name('blocks', 'memory'), at: SPOTS.memory, w, on: true },
       { ...name('blocks', 'logic'), at: SPOTS.logic, w, on: true },
       { ...name('wiring', 'thick'), at: [-s * 0.55, hi, -s * 0.5], w: piece * (1 - followed) },
-      { ...name('wiring', 'thin'), at: [-halfOf(3) * 0.75, yOf(3, apartNow), halfOf(3)], w: piece, left: true },
+      { ...name('wiring', 'thin'), at: [halfOf(3), yOf(3, apartNow), -halfOf(3) * 0.75], w: piece },
       { ...name('wiring', 'supply'), at: [path[12].to[0], yOf(12, apartNow) + LAYERS[12].tall, path[12].to[1]], w: piece }
     ];
   }

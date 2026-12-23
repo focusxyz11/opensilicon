@@ -571,7 +571,7 @@ function tick(now) {
   /* what one word takes here: at the whole stack the column says it, and where there is no room for one, for the layer that
      moves; go to a layer or into it, and its line comes along */
   const teller = !whole ? here_.layer ?? null : small() ? A?.active ?? null : null;
-  words.tell(teller !== null ? { layer: LAYERS[teller].id, own: whole || (up > 0.5 && of_[teller] > 0), ...takesOf(LAYERS[teller].id, MACHINES[up > 0.5 ? of_[teller] : 0].id, numbers) } : null);
+  words.tell(teller || (whole && teller === 0) ? { layer: LAYERS[teller].id, own: whole || (up > 0.5 && of_[teller] > 0), ...takesOf(LAYERS[teller].id, MACHINES[up > 0.5 ? of_[teller] : 0].id, numbers) } : null);
   words.linked(A?.link?.text ?? '', (A?.link?.w ?? 0) * (1 - Math.min(1, read * 3)));
   words.steps(...(up > 0.5 && !whole ? [here_.layer > 0 ? word('lab.frame.up', { layer: word(`${LAYERS[here_.layer - 1].id}.rail`) }) : null, here_.layer < COUNT - 1 ? word('lab.frame.down', { layer: word(`${LAYERS[here_.layer + 1].id}.rail`) }) : null] : [null, null]));
   words.stand(midOf(gathered));

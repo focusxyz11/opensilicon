@@ -344,6 +344,9 @@ body.asking .find { visibility: hidden; }
 
 /* a narrow screen keeps the same frame, simpler: the picture, the caption, the dials, the control */
 /* a window of middling width, as beside a chat: the control keeps the width its table needs, and the dial and the words make room */
+@media (max-width: 900px), (max-height: 860px) {
+  .ask-more { font-size: 0; padding: 4px 0 12px; background: none; }   /* the page is cut by the screen's edge: that says enough, and the challenge stays free */
+}
 @media (min-width: 901px) and (max-width: 1240px) {
   .foot { left: 28px; right: 28px; gap: 26px; grid-template-columns: minmax(0, 1fr) 264px; }
   .levels { grid-column: 1; justify-self: end; width: min(100%, 440px); }
@@ -404,7 +407,6 @@ body.asking .find { visibility: hidden; }
   .ask-why { text-align: left; }
   .ask-inside .ask-picture { height: 37vh; }
   .ask-dare { margin-top: 12px; }
-  .ask-more { font-size: 0; padding: 4px 0 12px; background: none; }   /* the page is cut by the screen's edge: that says enough, and the challenge stays free */
   .ask-picture.two { touch-action: none; }
   .ask-reads { gap: 20px; } .ask-reads b { font-size: 26px; } .ask-reads p { font-size: 13px; }
   .ask-inside .ask-why { grid-template-columns: 1fr; gap: 26px; }
