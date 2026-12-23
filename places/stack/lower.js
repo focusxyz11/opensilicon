@@ -4,7 +4,8 @@
 import { chance, mix, smooth, wayOf, createBalls } from './parts.js';
 
 /* Block: numbers rest at the left and are added at the right. One row is opened, its numbers take the road, the carry
-   runs from one adder to the next, and the sum goes back */
+   runs from one step of the adder to the next, from the smallest digit at the right as it does inside (places/blocks/adder.js),
+   and the sum goes back */
 export function block(stage, group, b) {
   b.add('board', -48, 48, 0, 0.7, -20.5, 20.5);
   const y = 0.7, NX = 12, NZ = 8, cells = [], cx = i => -44 + i * 3.35, cz = k => -14.5 + k * 3.5;
@@ -20,13 +21,13 @@ export function block(stage, group, b) {
   b.add('copper', -44, 46, y, y + 0.2, 15.4, 16);
   b.add('copper', -44, 46, y, y + 0.2, 17, 17.6);
   b.done();
-  const n = 8, go = createBalls(stage, group, n * 2, 'moves'), back = wayOf([[sx(S - 1) + 1.6, y + 0.6, 12.8], [sx(S - 1) + 1.6, y + 0.6, 15.7], [-30, y + 0.6, 15.7], [-30, y + 0.6, 12]]);
+  const n = 8, go = createBalls(stage, group, n * 2, 'moves'), back = wayOf([[sx(0) + 1.6, y + 0.6, 12.8], [sx(0) + 1.6, y + 0.6, 15.7], [-30, y + 0.6, 15.7], [-30, y + 0.6, 12]]);
   return {
     update(t) {
       const u = (t / 3.2) % 1, row = Math.floor(t / 3.2) % NZ, read = smooth(0, 0.07, u) * (1 - smooth(0.2, 0.3, u));
       cells.forEach((c, i) => b.tint(c, 'memory', 'moves', Math.floor(i / NX) === row ? read * 0.85 : 0));
       for (let i = 0; i < n; i++) { const p = smooth(0.12, 0.4, u - i * 0.006); go.put(i, mix(-3, 14, p), y + 0.75, cz(i) + 1.3, p > 0 && p < 1 ? 0.52 : 0); }
-      slices.forEach((s, i) => { const on = smooth(0.4 + i * 0.03, 0.44 + i * 0.03, u) * (1 - smooth(0.78, 0.9, u)); s.slice(0, 3).forEach(q => b.tint(q, 'wait', 'work', on)); });
+      slices.forEach((s, i) => { const k = S - 1 - i, on = smooth(0.4 + k * 0.03, 0.44 + k * 0.03, u) * (1 - smooth(0.78, 0.9, u)); s.slice(0, 3).forEach(q => b.tint(q, 'wait', 'work', on)); });
       for (let i = 0; i < n; i++) { const p = (u - 0.7 - i * 0.012) / 0.24, q = back.at(p); go.put(n + i, q[0], q[1], q[2], p > 0 && p < 1 ? 0.52 : 0); }
       go.send();
       b.send();

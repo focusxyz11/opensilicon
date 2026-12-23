@@ -8,9 +8,10 @@ export const WIDE = 100, DEEP = 44, X = WIDE / 2, Z = DEEP / 2;
 const plain = Object.fromEntries(Object.entries(STYLES.cutaway.materials).map(([k, m]) => [k, m.color]));
 export const TONES = { ...plain, memory: MATTER.remembers, work: ACCENT, wait: '#c9c6be', board: '#e6e2d8', dark: '#98948a', moves: FLOWS.heat, electron: FLOWS.electron };
 
-/* one plate's boxes. add(tone, x0, x1, y0, y1, z0, z1) puts one down and gives its number; set and tint change it later */
-export function createBuilder(stage, kit, group) {
-  const { THREE } = stage, list = [], colour = new THREE.Color(), tones = Object.fromEntries(Object.entries(TONES).map(([k, c]) => [k, new THREE.Color(c)]));
+/* one plate's boxes. add(tone, x0, x1, y0, y1, z0, z1) puts one down and gives its number; set and tint change it later.
+   more: tones of a place's own, beside those */
+export function createBuilder(stage, kit, group, more = {}) {
+  const { THREE } = stage, list = [], colour = new THREE.Color(), tones = Object.fromEntries(Object.entries({ ...TONES, ...more }).map(([k, c]) => [k, new THREE.Color(c)]));
   let mesh = null, moved = false, tinted = false;
   const now = [];
   return {

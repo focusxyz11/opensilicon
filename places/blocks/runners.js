@@ -2,8 +2,8 @@
    chip and from its edge to the logic in the middle of the view, a corner and two runs each, as a wire would go. How
    many come from the edge follows what the visitor pulled; how many there are of all is drawn. */
 
-import { BLOCKS } from './blocks.js';
-import { DIE } from './size.js';
+import { BLOCKS } from '../chip/blocks.js';
+import { DIE } from '../chip/size.js';
 
 const NEAR = 14, FAR = 12, half = DIE.side / 2;
 export function createRunners(group, kit, y) {

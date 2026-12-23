@@ -33,6 +33,7 @@ import { spanAt, VIEW, PACE, TRAY, STOPS as WAY, trayAt } from '../places/chip/s
 import { createMarks } from './marks.js';
 import { SIZE } from '../places/switch/size.js';
 import { createGate, view as gateView } from '../places/gate/index.js';
+import { createAdder, view as adderView } from '../places/blocks/adder.js';
 import { hillAt, pushAt } from '../places/switch/electrons.js';
 import { createAtom, view as atomView, BARE } from '../places/atom/index.js';
 import { runEngine } from '../engines/contract.js';
@@ -60,7 +61,7 @@ const dials = createDials(), kit = createBoxes(stage);
 const room = new stage.THREE.Group(), inside = { ...stage, scene: room };
 stage.scene.add(room);
 const stack = createStack(stage, kit), paper = stackStyle();
-const place = createSwitch(inside, kit), chip = createChip(inside, kit), gate = createGate(inside, kit, createMarks(inside)), atom = createAtom(inside, kit);
+const place = createSwitch(inside, kit), chip = createChip(inside, kit), adder = createAdder(inside, kit), gate = createGate(inside, kit, createMarks(inside)), atom = createAtom(inside, kit);
 const ZG = PACE.gate;   // where the gate stands on the zoom dial; the switch is at 1
 const WAYS = DIVE.map(p => p.zoom), TOP = WAYS[0], END = WAYS.at(-1);   // the places to stop on the way down
 
@@ -255,7 +256,8 @@ function look() {
       if (hit?.plate !== undefined) { overPlate = hit.plate; under = { act: { layer: hit.plate } }; }
       else if (hit) { const s = hit.spot, y = stack.yOf(deep); under = { ...part(LAYERS[deep].id, s.id, v, MACHINES[made].id), id: s.name, plate: true, boxes: (s.boxes ?? []).map(b => [b[0], b[1], b[2] + y, b[3] + y, b[4], b[5]]), proud: 0.12, act: s.door ? { layer: deep + 1 } : null }; }
     } else if (up === 0) {
-      if (zoom < ZG - 0.03) under = chip.pick(o, d, spanAt(zoom), { ...v, lowest: zoom < WAY.blocks ? lowestOf() : [] });
+      if (level > 1.95 && adding(zoom)) under = adder.pick(o, d, v);
+      else if (zoom < ZG - 0.03) under = chip.pick(o, d, spanAt(zoom), { ...v, lowest: zoom < WAY.blocks ? lowestOf() : [] });
       else if (zoom < (ZG + 1) / 2) under = gate.pick(o, d, v);
       else if (zoom < 1.03) under = place.pick(o, d, level, v);
       else under = zoom > END - 0.03 ? atom.pick(o, d, v) : null;
@@ -271,6 +273,8 @@ function look() {
 function act(a) {
   if (!a) return;
   if ('layer' in a) go(onIt(a.layer));
+  else if ('digit' in a) adder.flip(...a.digit);
+  else if ('go' in a) go(a.go);
   else if ('into' in a) { ours = a.into; go('chip/real'); }
   else if (a.to) { if (words.isOpen()) words.go('lowwires/real'); else aim.zoom = zoomFor(a.to); }
   else if ('flip' in a) {
@@ -454,6 +458,7 @@ function drawStack(dt, { up, read, cut, under: u = 0, hold = false }) {
 }
 
 /* inside: the chip, its wires, the gate and the switch, at the mix of levels the dial is at. into: 0 at the stack, 1 inside */
+const adding = zoom => Math.abs(zoom - WAY.blocks) < 0.004;   // at the Block, where one adder comes out of the city
 let wantNow = [0, 0], flared = 0, flare = 0, ons = [0, 0], clock = 0, held = false;
 /* what the inputs do by themselves: the switch's own goes on and off; the gate's two go through all four ways to be, one
    changing at a time */
@@ -482,10 +487,11 @@ function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   style.dof *= mix(0.35, 1, smooth(ZG - 0.06, ZG, zoom));
   style.fog *= mix(1, 2.4, smooth(2.02, 2.35, level) * smooth(2.98, 2.7, level) * near);   // on the way to the idea the neighbours step back, and what stays the same stands clear
   style.fog *= mix(0.6, 1.15, smooth(0.1, 0.2, zoom)) * mix(1, 0.7, smooth(0.52, 0.57, zoom) * smooth(0.68, 0.6, zoom));   // the piece of wiring stands clear, so it needs no haze to calm it
-  const pose = poseAt(zoom);
+  const pose = poseAt(zoom), one = adding(zoom) ? level : 0, came = smooth(0.2, 1.7, one), plate_ = adderView(size[0] / size[1]);
+  style.fog *= mix(1, 0.25, came);
   stage.setStyle(style);
   kit.applyStyle(style, smooth(2500, 500, span) * smooth(8, 90, span));
-  const center = [f.center[0] * near, mix(focusAt(span), f.center[1], near), f.center[2] * near];
+  const center = [f.center[0] * near, mix(focusAt(span), f.center[1], near), f.center[2] * near].map((v, i) => mix(v, plate_.center[i], came)), seen = Math.exp(mix(Math.log(span), Math.log(plate_.span), came));
   /* the question stands above the picture, so the picture leaves it room, most of all where it is tall */
   const above = (1 - read) * mix(0.05, 0.17, smooth(0.5, 0.56, zoom) * smooth(0.68, 0.62, zoom));
   const [W, H] = size, own_ = [0, 0, W, H], c = cut ? own_.map((v, i) => mix(v, cut[i], read)) : own_;
@@ -493,7 +499,7 @@ function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   /* seen from above, moving the aim down moves nothing on the page; where the page is tall and its foot full of words the picture is moved itself */
   const lifted = 0.42 * (1 - Math.cos(f.tilt * near)) * smooth(1, 1.7, H / W) * (1 - read) * wideOf() / H;
   /* coming in from the stack, the view settles from a little further off. The caption takes the foot of the page, so the picture sits a little above the middle */
-  stage.setCamera({ span: span * (1 + above) * mix(1, fit, read) * (1 + 0.5 * (1 - smooth(0, 1, into))), aside: [(c[0] + c[2]) / 2 / W - 0.5, (c[1] + c[3]) / 2 / H - 0.5 + 0.3 * above - lifted], center: [center[0], center[1] - span * 0.085 * Math.max(1, 1.6 * H / W) * (1 - read), center[2]], tilt: clamp(mix(pose.tilt, f.tilt, near) + dials.value('tilt'), 0.12, 1.45), shade: mix(1.5, 0.9, near), turn: mix(pose.turn, f.turn, near) + dials.value('turn') });
+  stage.setCamera({ span: seen * (1 + above) * mix(1, fit, read) * (1 + 0.5 * (1 - smooth(0, 1, into))), aside: [(c[0] + c[2]) / 2 / W - 0.5, (c[1] + c[3]) / 2 / H - 0.5 + 0.3 * above - lifted - plate_.lift * came * (1 - read)], center: [center[0], center[1] - seen * 0.085 * Math.max(1, 1.6 * H / W) * (1 - read), center[2]], tilt: clamp(mix(mix(pose.tilt, f.tilt, near), plate_.tilt, came) + dials.value('tilt'), 0.12, 1.45), shade: mix(1.5, 0.9, near), turn: mix(mix(pose.turn, f.turn, near), plate_.turn, came) + dials.value('turn') });
 
   /* the inputs flip by themselves where the level shows time slowed; elsewhere nothing visibly moves. A click takes them over */
   if (!held) clock += dt;
@@ -504,7 +510,8 @@ function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   const supply = dials.value('supply'), push = pushOf(supply), hill = hillAt(on, push), height = stage.camera.position.y - center[1];
   const top = smooth(0.4, 0.95, level), bend = smooth(1.05, 1.95, level);
   const power = clamp((supply - DIALS.supply.min) / (DIALS.supply.max - DIALS.supply.min), 0, 1);
-  chip.update({ span, height, style, pixels: H, power, fates: answer.fates, ours, heat, job, need: heat > 0 ? lowestOf() : null, dt, still, leave: Math.max(smooth(0.3, 0.8, smooth(ZG, 1, zoom)), smooth(0.1, 0.5, level)) });
+  chip.update({ span, height, style, pixels: H, power, fates: answer.fates, ours, heat, job, need: heat > 0 ? lowestOf() : null, dt, still, leave: Math.max(smooth(0.3, 0.8, smooth(ZG, 1, zoom)), smooth(0.1, 0.5, one ? 0 : level)), rest: smooth(0.2, 1.3, one) });
+  adder.update({ level: one, pace: waits[0].pace, dt, still, held, wide: 6.4e5 * wideOf() / seen, deep: plate_.deep, heat });
   /* the heat of a flip, where it is made: it flares at the switch that carries the current, and fades */
   if (want !== flared) { flared = want; flare = 1; }
   flare *= Math.exp(-dt / 0.55);
@@ -521,14 +528,15 @@ function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   kit.bevel.value = Math.max(Math.min(mix(0.45, 0.1, smooth(0.1, 0.9, level)), span * 0.012), span * 0.0012);
   const out = gate.output();
   words.clock(into < 1 ? 0 : clamp((level - 1.4) / 0.5, 0, 1), want === 1, atGate ? word('lab.frame.input', { a: wants[0], b: wants[1], reads: out.reads === 'neither' ? word('lab.numbers.neither') : out.reads }) : word(want ? 'lab.frame.gateOn' : 'lab.frame.gateOff'));
+  if (one > 1) { const t = adder.telling(); words.clock(into < 1 ? 0 : clamp((level - 1.6) / 0.4, 0, 1), t.on, t.text); }
   touch.tick(dt);
 
   /* a name belongs to its level: between two levels neither level's names are in the way */
   const clear = v => smooth(0.5, 1, v) * smooth(0.6, 1, into), pin = l => ({ ...l, w: clear(l.w), px: stage.project(...l.at) }), rule = b => ({ ...b, w: clear(b.w), a: stage.project(...b.from), b: stage.project(...b.to) });
   const sw = smooth(0.97, 1, zoom) * smooth(1.03, 1.005, zoom), aw = smooth(END - 0.02, END, zoom), gw = smooth(ZG - 0.02, ZG, zoom) * (1 - smooth(ZG + 0.005, ZG + 0.03, zoom));
-  const labels = [...place.labels(weights).map(l => ({ ...l, w: l.w * sw })), ...gate.labels(weights).map(l => ({ ...l, w: l.w * gw })), ...atom.labels().map(l => ({ ...l, w: aw })), ...chip.labels(span)].map(pin), bars = [...place.bars(weights).map(b => ({ ...b, w: b.w * sw })), ...gate.bars(weights).map(b => ({ ...b, w: b.w * gw })), ...atom.bars().map(b => ({ ...b, w: aw })), ...chip.bars(span)].map(rule);
+  const labels = [...place.labels(weights).map(l => ({ ...l, w: l.w * sw })), ...gate.labels(weights).map(l => ({ ...l, w: l.w * gw })), ...atom.labels().map(l => ({ ...l, w: aw })), ...chip.labels(span).map(l => ({ ...l, w: l.w * (1 - came) })), ...(one ? adder.labels().map(l => ({ ...l, w: smooth(1.7, 2, one) })) : [])].map(pin).map(l => (l.beside && l.px ? { ...l, px: [l.px[0] + l.text.length * 3.5 + 14, l.px[1]] } : l)), bars = [...place.bars(weights).map(b => ({ ...b, w: b.w * sw })), ...gate.bars(weights).map(b => ({ ...b, w: b.w * gw })), ...atom.bars().map(b => ({ ...b, w: aw })), ...chip.bars(span)].map(rule);
   stage.render({ under: u });
-  return { labels, bars, span };
+  return { labels, bars, span: one > 1 ? null : span };
 }
 
 /* what stands beside the problem: at today's, the machine that is an answer to it, if one is built; at another, the way back */
@@ -586,7 +594,7 @@ function tick(now) {
   /* the spine: which layer, between two of them too; inside, the wires lie between Block and Gate */
   const k = Math.max(0, layerOf(zoom)), next = LAYERS[k + 1]?.zoom, wires = up <= 0.5 && here_.layer === undefined;
   const did = changed(), gathered = up < 1 ? 1 : smooth(0, 1, open), of_ = A?.of ?? Array(COUNT).fill(0), ends = A?.ends ?? null, column = ends && !small() ? Math.max(...LAYERS.map((_, i) => stage.project(...stack.edgeOf(i))?.[0] ?? 0)) + 54 : null, stuck = of_.findIndex((m, i) => trouble(m) === i && (V('made') === aim.made ? m === which : true));
-  spine.update({ gathered, ends, column: column !== null && W - column > 250 ? column : null, at: up > 0.5 ? deep : next === undefined ? k : k + clamp((zoom - LAYERS[k].zoom) / (next - LAYERS[k].zoom), 0, 1), problem: stuck, there: up > 0.5 && !whole && here_.layer === stuck, show: (1 - Math.min(1, read * 3)) * smooth(0.55, 1, V('apart')), width: up > 0.5 ? '' : wide(B.span), wires, named: open < 0.5 ? named ?? overPlate : null, active: A?.active ?? null, takes: LAYERS.map((p, i) => ({ ...takesNow(p.id, of_[i]), new: MACHINES[of_[i]].changes.includes(p.id) || (!of_[i] && did === p.id) })) });
+  spine.update({ gathered, ends, column: column !== null && W - column > 250 ? column : null, at: up > 0.5 ? deep : next === undefined ? k : k + clamp((zoom - LAYERS[k].zoom) / (next - LAYERS[k].zoom), 0, 1), problem: stuck, there: up > 0.5 && !whole && here_.layer === stuck, show: (1 - Math.min(1, read * 3)) * smooth(0.55, 1, V('apart')), width: up > 0.5 || !B.span ? '' : wide(B.span), wires, named: open < 0.5 ? named ?? overPlate : null, active: A?.active ?? null, takes: LAYERS.map((p, i) => ({ ...takesNow(p.id, of_[i]), new: MACHINES[of_[i]].changes.includes(p.id) || (!of_[i] && did === p.id) })) });
   const own = up > 0.5 ? (which ? null : SLIDERS[LAYERS[whole ? -1 : here_.layer]?.id]) : 'supply', what = own ?? 'answers';
   frame.setControl({ what, v: set[what], changed: did && word(did === 'package' ? 'lab.frame.withRoad' : 'lab.frame.withVolts', { supply: volts(set.supply), road: roadOf(set.road) }), runs: { today: untouched, changed: did ? waits[0] : null, ...Object.fromEntries(MACHINES.slice(1).map((m, i) => [m.id, did || up <= 0.5 ? null : waits[i + 1]])) }, which: which ? MACHINES[which].id : did ? 'changed' : 'today', left: column, gathered });
   /* what one word takes here: at the whole stack the column says it, and where there is no room for one, for the layer that
@@ -618,7 +626,7 @@ function tick(now) {
 
 { const f = fatesAt; for (let v = Math.round(DIALS.supply.min * 100); v <= Math.round(DIALS.supply.max * 100); v++) { const i = f(v / 100).fates.indexOf(0); if (i >= 0) { ours = i; break; } } }
 ask();
-window.__lab = { ready: true, gateAt: ZG, words, question, batch, look: (x, y) => { pointer = x === null ? null : [x, y]; look(); return under && { name: under.name, line: under.line, act: under.act ?? null }; }, click: () => act(under?.act), frames: 0, dials, stage, place, chip, gate, stack, set, go, aim, project: (...p) => stage.project(...p), pull,
+window.__lab = { ready: true, gateAt: ZG, words, question, batch, adder, look: (x, y) => { pointer = x === null ? null : [x, y]; look(); return under && { name: under.name, line: under.line, act: under.act ?? null }; }, click: () => act(under?.act), frames: 0, dials, stage, place, chip, gate, stack, set, go, aim, project: (...p) => stage.project(...p), pull,
   /* for the look check: be at an address at once, or at a zoom and a level inside */
   be(address) { travel(address); dials.jump('apart', 1); for (const k of ['up', 'open', 'deep', 'made', 'zoom', 'level']) dials.jump(k, aim[k]); dials.jump('heat', follow ? 1 : 0); },
   at(zoom, level = 0, what = null) { follow = what; dials.jump('heat', what ? 1 : 0); Object.assign(aim, { up: 0, open: 1, deep: Math.max(0, layerOf(zoom)), zoom, level, made: 0 }); for (const k of ['up', 'open', 'deep', 'made', 'zoom', 'level']) dials.jump(k, aim[k]); },

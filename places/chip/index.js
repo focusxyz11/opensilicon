@@ -9,12 +9,12 @@ import { DIE, BUMP, COAT, LAYERS, STACK_TOP, LIFTS, VIEW, TRAY, PIECE, STOPS, tr
 import { BLOCKS, CLUSTERS, hash, wiresOn, cutOpen, supplyPath, BUMP_AT } from './blocks.js';
 import { ACCENT } from '../../kit/styles.js';
 import { calm, lamps } from '../../kit/boxes.js';
-import { first, onLevel, along } from '../../kit/touch.js';
+import { first, onLevel } from '../../kit/touch.js';
 import { part, word } from '../../words/index.js';
 import { BARED } from '../switch/layout.js';
 import { SIZE } from '../switch/size.js';
 import { volts, needOf } from '../../lab/numbers.js';
-import { createRunners } from './runners.js';
+import { createRunners } from '../blocks/runners.js';
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
@@ -196,7 +196,7 @@ export function createChip(stage, kit) {
   /* state: { span: the width of the view in nm, height: the camera's height above what it looks at, style, pixels:
      the picture's height in pixels, power: how high the supply is set, 0 to 1, fates: each chip's (0 alive, 1 worn
      out, 2 dead), dt, still, leave: 0 to 1 as the gate's wiring is left behind } */
-  function update({ span, height, style, pixels, power, fates, dt, still, leave = 0, ours: at = 0, heat = 0, need = null, job }) {
+  function update({ span, height, style, pixels, power, fates, dt, still, leave = 0, rest = 0, ours: at = 0, heat = 0, need = null, job }) {
     if (at !== chosen) { chosen = at; needNow = null; lifeNow.fill(-1); }
     followed = heat;
     const done = liftNow = liftsAt(span), apart = apartNow = apartAt(span), sunk = sunkAt(span);
@@ -268,9 +268,9 @@ export function createChip(stage, kit) {
     coatLook.color.setRGB(...blend(mean, k.color, show), THREE.SRGBColorSpace).multiplyScalar(ours);
     bumpLook.roughness = c.rough;
     bumpLook.metalness = c.metal;
-    entry.visible = span > 1.5e5 && tray < 1;
+    entry.visible = span > 1.5e5 && tray < 1 && rest < 1;
     light(inLook, power);
-    inLook.opacity = smooth(1.5e5, 2.6e5, span);
+    inLook.opacity = smooth(1.5e5, 2.6e5, span) * (1 - rest);
 
     /* the wiring. From far off a layer is left to the tiles and the plate; it comes in as its wires can be seen */
     wiring.forEach((w, i) => {
@@ -335,6 +335,8 @@ export function createChip(stage, kit) {
       look.metalness *= 0.5;
       look.opacity = 1 - sunk;
     }
+    /* while one adder is looked at, the city it came from is a pale ground under it */
+    if (rest > 0) for (const m of [plateLook, ...Object.values(tileLooks)]) { m.color.lerp(tone.setRGB(...style.sky, THREE.SRGBColorSpace).multiplyScalar(0.72), rest); m.userData.side.copy(m.color); m.metalness *= 1 - rest; if (m !== plateLook) m.opacity *= 1 - 0.93 * smooth(0, 0.8, rest); }
   }
 
   /* names and a scale bar at the sizes where they can be read */
