@@ -133,6 +133,7 @@ export function createStage(host) {
     camera.far = d * 12;
     if (aside[0] || aside[1]) camera.setViewOffset(host.clientWidth, host.clientHeight, -aside[0] * host.clientWidth, -aside[1] * host.clientHeight, host.clientWidth, host.clientHeight); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();   // names are placed on the page before the next picture is drawn
 
     key.position.set(center[0] - span * 0.55, center[1] + span * 1.5, center[2] + span * 1.05);
     key.target.position.set(center[0], center[1], center[2]);

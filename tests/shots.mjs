@@ -112,6 +112,7 @@ for (const [name, level, ticks, supply] of [['adder-coming', 1.3, 60, 1.8], ['ad
   if (only && !only.includes(name) && !only.includes('adder')) continue;
   await page.evaluate(([l, t, s]) => { window.__lab.at(0.25, l); window.__lab.pull('supply', Math.min(1.05, s)); window.__lab.dials.jump('supply', s); window.__lab.clockAt(0, true); window.__lab.adder.show(1023, 1, t); if (l < 2) { const d = window.__lab.dials; d.was = [d.set, d.jump, d.tick]; d.set = d.jump = d.tick = () => {}; } }, [level, ticks, supply]);
   await settle(level < 2 ? 5 : 16);
+  if (level === 2 && !phone) { const names = await page.evaluate(() => [...document.querySelectorAll('.label')].filter(e => +e.style.opacity > 0.5).map(e => e.textContent)); if (names.length < 4) errors.push(`${name}: its names are missing, there are only: ${names.join(', ')}`); }
   await shot(name);
   await page.evaluate(() => { const d = window.__lab.dials; if (d.was && d.set !== d.was[0]) [d.set, d.jump, d.tick] = d.was; window.__lab.pull('supply', 1.05); window.__lab.clockAt(0); });
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);

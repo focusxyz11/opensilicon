@@ -507,7 +507,7 @@ function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   wantNow = wants;
   ons = ons.map((v, i) => v + (wants[i] - v) * (still ? 1 : 1 - Math.exp(-dt / 0.09)));
   /* one adder takes the room the words leave it, with its names at its right */
-  const roomOf = () => { const foot = roomFor(1, 0, null)[3], page = small() ? [36, 142, W - 18, foot] : [255, 172, W - 170, foot]; return cut ? page.map((v, i) => mix(v, cut[i] + [18, 20, small() ? -18 : -150, -20][i], read)) : page; };
+  const roomOf = () => { const foot = roomFor(1, 0, null)[3], page = small() ? [36, 142, W - 18, foot] : [255, 172, W - 170, foot]; return cut ? page.map((v, i) => mix(v, cut[i] + (cut[2] - cut[0]) * [0.03, 0.03, small() ? -0.045 : -0.235, -0.03][i], read)) : page; };
   const sum = one ? adderView(roomOf(), { most: W * (small() ? 1 : 0.635), least: W * 0.45 * (1 - read), middle: W / 2, unit: wideOf() }) : null;
   if (sum) { const eye = stage.seen(), to = (v, w) => v.map((x, i) => mix(x, w[i], came)); stage.setCamera({ ...eye, span: Math.exp(mix(Math.log(eye.span), Math.log(sum.span), came)), aside: to(eye.aside, [sum.at[0] / W - 0.5, sum.at[1] / H - 0.5]), center: to(eye.center, sum.center), tilt: mix(eye.tilt, clamp(sum.tilt + dials.value('tilt'), 0.12, 1.45), came), turn: mix(eye.turn, sum.turn + dials.value('turn'), came) }); }
   const on = ons[0], want = atGate ? wants[0] * wants[1] : wants[0];   // what changes with it: at the gate, whether the output wire is filled
