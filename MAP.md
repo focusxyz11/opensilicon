@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 23 addresses built**, 2 machines, 11,533 words, one language, 23 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 23 addresses built**, 2 machines, 11,577 words, one language, 23 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -36,7 +36,7 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 
 | Address | Our guess |
 | --- | --- |
-| `whole/stack` | That there are eight, and where one ends and the next begins. Every plate is drawn at a scale of its own. |
+| `whole/stack` | That there are eight, and where one ends and the next begins. Every plate is drawn at a scale of its own. And every speed is the most that the parts allow: a real machine reaches less. |
 | `mind/stack` | The words, and how much each of them is looked at. A real one has many more layers. |
 | `machine/stack` | Where things lie. In the real one some of them stand one above the other. |
 | `package/stack` | That every number crosses once a word. We leave out that each answer needs memory of its own, which runs out first. |
@@ -68,7 +68,7 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 | `switch/real+heat` | Which of these switches are busy just now. |
 | `switch/idea+heat` | The shape of the hill. The step for each ten times is an exact law, ln 10 × kT/q. |
 | `atom/real+heat` | The shaking: real atoms shake far less, and far faster. And how much warmer it is on one side. |
-| `whole/stack~adds` | The size of it: one maker's sample, copied until it holds as much as today's, and the energy as another maker measured it. What a machine takes only to stay awake is left out. A real machine keeps the big chip too, and hands it the sums when many answers are wanted. |
+| `whole/stack~adds` | The size of it: one maker's sample, copied until it holds as much as today's, and the energy as it was simulated, not measured. Every speed is the most that the parts allow: real machines reach less. A real machine keeps the big chip too, and hands it the sums when many answers are wanted. |
 | `mind/stack~adds` | That all of its sums can move into the memory. Looking back uses numbers that are new for every word, and those are harder to keep there. |
 | `machine/stack~adds` | That it fits in the same box. The samples that exist sit on cards of their own. |
 | `package/stack~adds` | How much the big chip still does. We draw it nearly at rest. |

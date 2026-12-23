@@ -20,7 +20,7 @@ export default {
         'How can atoms do that?'
       ],
       keeps: 'The order. Every layer is made of the one below it.',
-      guess: 'That there are eight, and where one ends and the next begins. Every plate is drawn at a scale of its own.'
+      guess: 'That there are eight, and where one ends and the next begins. Every plate is drawn at a scale of its own. And every speed is the most that the parts allow: a real machine reaches less.'
     }
   }
 };
