@@ -19,7 +19,7 @@ export const DIALS = {
   level: { min: 0, max: LEVELS.length - 1, value: 0, speed: 0.55, gain: 0.7 },   // 0: Real, to the last level; a way that is gone, too: between two of them one thing turns into another
   turn: { min: -0.7, max: 0.7, value: 0, tau: 0.18 },               // the visitor's turn of the picture, radians
   tilt: { min: -0.12, max: 0.45, value: 0, tau: 0.18 },             // and its tilt
-  ask: { min: 0, max: 1, value: 0, speed: 1, gain: 2 },             // 1: a big question is open, and the layer it came from has drawn back to the foot of its page
+  ask: { min: 0, max: 1, value: 0, speed: 0.8, gain: 1.5 },          // 1: a big question is open, and the layer it came from has drawn back to the foot of its page
   read: { min: 0, max: 1, value: 0, tau: 0.22 },                    // 0: looking, 1: reading, the picture eased aside
   heat: { min: 0, max: 1, value: 0, tau: 0.35 },                    // how far the world has gone quiet round the heat that is followed
   supply: { min: V_LOW, max: V_TOP, value: V_TOP, tau: 0.12 }       // V: of its switches

@@ -575,7 +575,7 @@ function tick(now) {
      is not drawn again until something moves: the hand on the question's picture has the machine to itself */
   const both = up > 0 && up < 1, aside = { read, ask: gone, cut, plate, sight };
   rested = ask === 1 && dials.settled() ? rested + 1 : 0;
-  if (rested < 40) drawnAs = [up > 0 ? drawStack(dt, { up, aside, hold: both }) : null, up < 1 ? drawInside(dt, now, { into: 1 - up, aside, under: both ? 1 - smooth(0.2, 0.75, 1 - up) : 0 }) : null];
+  if (rested < 24) drawnAs = [up > 0 ? drawStack(dt, { up, aside, hold: both }) : null, up < 1 ? drawInside(dt, now, { into: 1 - up, aside, under: both ? 1 - smooth(0.2, 0.75, 1 - up) : 0 }) : null];
   const [A, B] = drawnAs;
   if (!B) words.clock(0, false, '');
   tell();

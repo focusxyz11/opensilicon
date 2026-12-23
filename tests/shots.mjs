@@ -90,15 +90,17 @@ await page.evaluate(() => { window.__lab.words.setOpen(false); window.__lab.dial
 for (const q of QUESTIONS.map(q => q.id)) {
   const name = `ask-${q}`;
   if (only && !only.includes(name) && !only.includes('ask')) continue;
-  await page.evaluate(q => window.__lab.question.show(q, [0.3, 0.3]), q);
+  await page.evaluate(q => window.__lab.question.show(q), q);
   await page.waitForFunction(q => document.querySelector('.ask-reads b') && window.__lab.question.now() === q && !document.querySelector('.ask-inside.away'), q, { timeout: WAIT });
+  await page.evaluate(() => window.__lab.dials.jump('ask', 1));
+  await settle(12);
   await page.waitForTimeout(900);
   const over = await page.evaluate(() => { const r = document.querySelector('.ask-page'); return r.scrollWidth - r.clientWidth; });
   if (over > 0) errors.push(`${name}: ${over} px too wide`);
   await shot(name);
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
-await page.evaluate(() => window.__lab.question.show(null));
+await page.evaluate(() => { window.__lab.question.show(null); window.__lab.dials.jump('ask', 0); });
 /* heat followed through every place, and at the levels that show it moving */
 for (const [name, z, level, t] of [['heat-chip', 0.12], ['heat-blocks', 0.25], ['heat-topwires', 0.41], ['heat-wiring', 0.58], ['heat-lowwires', 0.74], ['heat-gate', 0.86], ['heat-gate-larger', 0.86, 2, 0.1], ['heat-switch', 1], ['heat-atom', 1.3], ['heat-switch-larger', 1, 2, 0.1], ['heat-switch-idea', 1, 3, 0.4]]) {
   if (only && !only.includes(name) && !only.includes('heat')) continue;
