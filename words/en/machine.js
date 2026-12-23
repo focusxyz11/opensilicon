@@ -3,12 +3,12 @@
 export default {
   rail: 'Machine',
   line: 'many packages, power and cooling',
-  takes: { much: '{wordSums}', of: 'small sums, for that one word' },
+  takes: { much: '{wordSums}', of: 'small sums' },
   down: 'What lies under one of its eight coolers',
   levels: {
     stack: {
       name: 'Eight packages, one machine',
-      lead: 'Most of what you see feeds it, cools it, or joins it up.',
+      lead: 'Most of it is there to feed, cool and connect.',
       body: [
         'Under every [[cooler]] lies a package like the one left open. Together they draw up to {boxPower}, and nearly all of it ends as heat that has to be carried out of the room.',
         'They are joined through [[four switches|between]], so any one of them can ask any other for its numbers. That takes longer than asking its own memory. A mind too big for one package pays for every trip.'

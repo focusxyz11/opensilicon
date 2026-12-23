@@ -103,7 +103,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
   const measure = () => { taken = [levels, controls, big, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
   const seen = new ResizeObserver(measure);
   [host, levels, controls, big].forEach(e => seen.observe(e));
-  const boxOf = l => { const w = l.text.length * 6.4 + 12, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2, y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -42); return { x0: x, x1: x + w, y0: y, y1: y + 20 }; };
+  const boxOf = l => { const w = l.text.length * 7.1 + 14, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2, y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -42); return { x0: x, x1: x + w, y0: y, y1: y + 20 }; };
   const meet = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
   const onControls = l => { const b = boxOf(l); return taken.some(r => r.e.style.opacity !== '0' && meet(b, r)); };
 
@@ -115,7 +115,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
        here, the stack among them. One that does not is left hollow and cannot be chosen. show: 0 at the whole stack */
     setLevel(up, level, built, show) {
       const at = (1 - up) * (1 + level), now = Math.round(at);
-      stops.forEach((b, k) => { const has = built.includes(STOPS[k].id); if (b.disabled === has) { b.disabled = !has; b.title = has ? '' : word('lab.frame.notYet'); } b.setAttribute('aria-current', k === now ? 'true' : 'false'); });
+      stops.forEach((b, k) => { const has = built.includes(STOPS[k].id); if (b.disabled === has) { const name = word(`lab.levels.${STOPS[k].id}.name`); b.disabled = !has; b.textContent = has ? name : ''; b.title = has ? '' : word('lab.frame.notYet', { level: name }); b.setAttribute('aria-label', has ? name : b.title); } b.setAttribute('aria-current', k === now ? 'true' : 'false'); });
       knob.style.left = `${(at / (STOPS.length - 1)) * 100}%`;
       levels.style.opacity = show.toFixed(3);
       levels.style.visibility = show > 0.02 ? 'visible' : 'hidden';
@@ -125,6 +125,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
     /* answers: how many are asked for at once; all: words a second of each machine at that; took: J for each word; which: the one in view. left:
        where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
     setGive(answers, all, took, which, left, gathered) {
+      give.classList.toggle('used', answers > 1);
       giveN.textContent = answers.toLocaleString('en-US');
       const v = Math.log2(answers) / top;
       if (Math.abs(Number(giveSlider.value) - v) > 0.006) giveSlider.value = v;

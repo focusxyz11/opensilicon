@@ -3,12 +3,12 @@
 export default {
   rail: 'Block',
   line: 'adders here, memory there, a road between',
-  takes: { much: 'one sum', of: 'after another: two numbers come in, one goes out' },
+  takes: { much: 'one sum', of: 'two numbers in, one out' },
   down: 'A few gates out of its adder',
   levels: {
     stack: {
       name: 'One sum',
-      lead: 'Two numbers are fetched, added and put back. The adding is the cheap part.',
+      lead: 'Fetch two numbers, add them, put one back. Adding is the cheap part.',
       body: [
         'One row of [[memory]] opens and its numbers take [[the road|road]]. In [[the adder|adder]] a carry runs from one end to the other, as it does on paper. Then the sum goes back.',
         'Fetching a number from memory on the chip costs about as much as {sram} adds. So most of what this block spends, it spends on the way.'
@@ -23,7 +23,7 @@ export default {
     },
     real: {
       name: 'A city of blocks',
-      lead: 'Every core is the same: a strip of memory, and four parts that calculate. Point at one to see what a number from it costs.',
+      lead: 'Every core is the same: some memory, and four parts that calculate.',
       body: [
         '[[Logic|logic]] does the work: it adds, compares, decides. Its shape is fixed on the day the chip is made. [[Memory|memory]] holds what may still change, and the program is part of that: what the machine does tomorrow is only numbers.',
         'But every number has to travel. Fetching one from memory on the chip costs about as much as {sram} adds. From memory outside the chip, about {dram}.',
@@ -42,7 +42,7 @@ export default {
     heat: {
       real: {
         name: 'Where the energy goes',
-        lead: 'Watch numbers travel to be added. Of every 100, {far} come from outside the chip: pull that number.',
+        lead: 'Of every 100 numbers added, {far} come from outside. Pull that number.',
         body: [
           'The job here is as plain as can be: fetch a number, add it, and again. With {far} in every 100 fetched from outside, the adding makes {adds} of the heat. Fetching from [[memory]] on the chip makes {near}, and the trips outside make {away}.',
           'So this machine is mostly a machine for moving numbers. It comes from keeping memory and [[logic]] apart, which is simpler to build and simpler to think about.',

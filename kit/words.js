@@ -204,7 +204,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
     root.querySelectorAll('.o').forEach(o => { const t = String(values[o.dataset.v] ?? ''); if (o.textContent !== t) o.textContent = t; });
     root.querySelectorAll('.n').forEach(n => { const v = state[n.dataset.k], t = PULL[n.dataset.k].show(v); if (n.textContent !== t) { n.textContent = t; n.setAttribute('aria-valuenow', v); n.setAttribute('aria-valuetext', t); } });
   }
-  let swap = 0;
+  let swap = 0, justNow = 0;
   return {
     isOpen: () => open,
     setOpen,
@@ -236,6 +236,10 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
     show(c, at) {
       const id = `${at}${c.machine}${c.follow ? word(`lab.follow.${c.follow}.now`) : ''}`;
       if (levelName.dataset.is !== id) {
+        /* the level says its name and what it answers when it changes, and then leaves the dial to say it */
+        level.classList.toggle('just', !!levelName.dataset.is);
+        clearTimeout(justNow);
+        justNow = setTimeout(() => level.classList.remove('just'), 5000);
         levelName.dataset.is = id;
         levelName.textContent = word(`lab.levels.${at}.name`);
         levelQ.textContent = c.follow ? word(`lab.follow.${c.follow}.now`) : c.machine !== 'today' ? word(`${c.machine}.rail`) : word(`lab.levels.${at}.question`);
@@ -279,7 +283,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
     /* on the way between two layers: what the lower one is in the upper one, and how much it shows */
     linked(text, w) { if (text && link.textContent !== text) link.textContent = text; link.style.opacity = w.toFixed(3); link.style.visibility = w > 0.01 ? 'visible' : 'hidden'; },
     /* what one word takes at a layer: { layer, much, of, own: whether another machine says it, as one of its reasons } or null */
-    tell(t) { telling.hidden = !t; const key = t ? t.layer + t.much + t.of : ''; if (!t || telling.dataset.is === key) return; telling.dataset.is = key; tellWord.hidden = !!t.own; tellMuch.textContent = t.much; tellOf.textContent = t.of; },
+    tell(t) { telling.hidden = !t; const key = t ? `${t.layer}${t.much}${t.of}${!!t.own}` : ''; if (!t || telling.dataset.is === key) return; telling.dataset.is = key; tellWord.hidden = !!t.own; tellMuch.textContent = t.much; tellOf.textContent = t.of; },
     /* where the caption's middle stands, from the page's left */
     stand(x) { const v = `${x.toFixed(1)}px`; if (top.style.left !== v) top.style.left = v; },
     /* a name on the picture is lit: so are the words tied to it */

@@ -9,6 +9,7 @@
 import { DIE, BUMP, COAT, LAYERS, STACK_TOP, LIFTS, VIEW, TRAY, PIECE, STOPS, trayAt, halfOf } from './size.js';
 import { BLOCKS, CLUSTERS, hash, wiresOn, cutOpen, supplyPath, BUMP_AT } from './blocks.js';
 import { ACCENT } from '../../kit/styles.js';
+import { calm } from '../../kit/boxes.js';
 import { first, onLevel, along } from '../../kit/touch.js';
 import { part, word } from '../../words/index.js';
 import { BARED } from '../switch/layout.js';
@@ -289,6 +290,7 @@ export function createChip(stage, kit) {
       w.look.color.lerp(shade, 0.62 * deep);
       w.look.userData.side.lerp(shade, 0.35 + 0.3 * deep);
       w.look.metalness *= 1 - 0.6 * deep;
+      if (w.inPiece) calm(w.look, L.pitch * perNm, pale);
       /* a layer pointed at stands out: the others go pale */
       w.quiet = (w.quiet ?? 0) + ((hot !== null && hot !== i ? 1 : 0) - (w.quiet ?? 0)) * (1 - Math.exp(-dt / 0.12));
       if (w.inPiece && w.quiet > 0.005) { w.look.color.lerp(pale, 0.7 * w.quiet); w.look.userData.side.lerp(pale, 0.6 * w.quiet); }

@@ -11,6 +11,14 @@
 
 import { MATERIALS, HEATS, hexToRgb } from './styles.js';
 
+/* many small equal things tire the eye: the fewer pixels lie between two of them, the more their flanks take the colour
+   of their tops, and what is too fine to be seen one by one becomes one quiet surface */
+export function calm(look, px, pale) {
+  const t = Math.min(1, Math.max(0, (34 - px) / 27)), fine = t * t * (3 - 2 * t);
+  look.userData.side.lerp(look.color, 0.8 * fine);
+  for (const c of [look.color, look.userData.side]) c.lerp(pale, 0.28 * fine);
+}
+
 /* the heat's colours as the shader wants them: linear light */
 const linear = hex => `vec3(${hexToRgb(hex).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).toFixed(4)).join(', ')})`;
 

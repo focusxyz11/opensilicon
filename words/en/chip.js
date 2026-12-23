@@ -3,12 +3,12 @@
 export default {
   rail: 'Chip',
   line: 'many blocks on one piece of silicon',
-  takes: { much: '{busy}', of: 'of its calculators have a number to work on' },
+  takes: { much: '{busy}', of: 'of its calculators at work' },
   down: 'One of its thousands of blocks',
   levels: {
     stack: {
       name: 'A city that waits',
-      lead: 'Grey calculates, when it gets numbers. Cream remembers, a little. Most of it waits.',
+      lead: 'Grey calculates. Cream remembers, a little. Most of it waits.',
       body: [
         "One of today's largest chips holds {transistors} switches on {die}. They make {cores} cores, in {clusters} clusters, and each core is full of [[calculators|logic]]. Beside them there is room for only a little [[memory]]. So most numbers come in over [[the edge|io]].",
         'What looks like one thing is a few kinds of block, copied and put side by side. Without that nobody could design it at all.'
@@ -22,7 +22,7 @@ export default {
     },
     real: {
       name: 'One chip, and its neighbours',
-      lead: 'The same chip at true size, face up, as it was made. Lower the voltage and see which of them live.',
+      lead: 'The same chip, face up, at true size. Lower the voltage: which live?',
       body: [
         'It is one of the largest chips there are: {die}, with {transistors} switches. You can see its {clusters} clusters, and the cores in them. About one in twelve of its cores is switched off when it is sold, so that a chip with a fault in it can still be used.',
         'In its package it lies face down on its bumps. Through them come its data and its power, and nothing else. One bump is lit: it brings the supply, the {supply} you set, and one blue wire carries it from here to a single gate. Follow it down.',
@@ -43,7 +43,7 @@ export default {
     heat: {
       real: {
         name: 'Heat has no way out but through',
-        lead: 'The coat turns to glass, so the heat inside shows. It is never spread evenly.',
+        lead: 'The coat turns to glass. Heat is never spread evenly.',
         body: [
           'Power comes in through the bumps, does its work, and nearly all of it ends as heat. No wire carries that away. It has to soak through the silicon to the back of the chip, where a cooler waits.',
           'So one busy spot can hold back a whole chip. Everything round it may be cool, and still have to wait.',

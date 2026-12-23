@@ -243,3 +243,13 @@ test('there is little to read, and it stays little', () => {
   /* a file or a page named in a comment is really there */
   for (const f of ALL.filter(f => /\.(js|mjs|css)$/.test(f))) for (const [, named] of read(f).matchAll(/\b((?:docs|kit|places|engines|words|lab|tests)\/[\w./-]+\.(?:js|mjs|md|css))\b/g)) assert.ok(existsSync(join(ROOT, named)) || /Old repo|before-zero|old lab|focusxyz11/i.test(read(f)), `${f} names ${named}, which is not there`);
 });
+
+test('a caption is one claim: the picture carries the rest, and the page tells it', () => {
+  const words = t => t.trim().split(/\s+/).length;
+  for (const a of [...ADDRESSES, ...MADE]) {
+    const { name, lead } = wordsAt(a.address);
+    assert.ok(words(lead) <= 14, `${a.address}: its line has ${words(lead)} words`);
+    assert.ok(words(name) <= 7, `${a.address}: its name has ${words(name)} words`);
+  }
+  for (const m of MACHINES) for (const p of LAYERS) { const t = takesOf(p.id, m.id); assert.ok(words(`${t.much} ${t.of}`) <= 10, `${m.id}, ${p.id}: what one word takes there`); }
+});

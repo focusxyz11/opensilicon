@@ -5,8 +5,8 @@ export default {
   rail: 'Memory that adds',
   line: 'small adders inside the memory, so the numbers stay where they are',
   whatIf: 'What if the memory could add?',
-  slow: 'Every adder is at work, and a memory factory makes slow switches.',
-  road: 'The numbers cannot leave the memory fast enough.',
+  slow: 'Every adder is busy, and its switches are slow.',
+  road: 'Numbers leave the memory too slowly.',
   lines: {
     package: 'memory with adders in it, and a quiet road',
     chip: 'a memory chip, an adder in every bank',
@@ -14,10 +14,10 @@ export default {
     switch: 'a slower switch, from a memory factory'
   },
   takes: {
-    package: { much: 'only answers', of: 'cross the road, for the sums are done in the memory' },
-    chip: { much: 'so {banks} banks', of: 'of memory get adders of their own' },
-    blocks: { much: 'so no road', of: '{abreast} numbers fall straight in, and one comes out' },
-    switch: { much: 'but {slower} times slower', of: 'for a memory factory makes switches that keep, not hurry' }
+    package: { much: 'only answers', of: 'cross the road' },
+    chip: { much: 'so {banks} banks', of: 'get adders of their own' },
+    blocks: { much: 'so no road', of: '{abreast} numbers fall straight in' },
+    switch: { much: 'but {slower} times slower', of: 'for it is made to keep' }
   },
   down: {
     package: 'One of its memory chips',
@@ -28,7 +28,7 @@ export default {
   says: {
     whole: {
       name: 'Memory that adds',
-      lead: 'The numbers stay where they are, and the adders go to them. Four layers change, four never notice.',
+      lead: 'The adders go to the numbers. Four layers change, four never notice.',
       body: [
         "Today's machine waits because every number has to cross one road. So turn it round: leave the numbers in the memory, and put small adders in there with them. Only questions and answers still use the road.",
         'On paper this writes about {timesAdds} words for every one of today\'s, for one answer at a time. One that was built came nowhere near that: nearly {pimFaster} times, on one job. And it has nothing in reserve. With {answers} at once it writes {allAdds} words a second, all together, and today\'s machine {allToday}.',
@@ -46,7 +46,7 @@ export default {
     },
     mind: {
       name: 'The same mind',
-      lead: 'Nothing changes here. It does not know where its sums are done, only that the words come sooner.',
+      lead: 'Nothing changes here, only that the words come sooner.',
       body: [
         'The same [[layers of sums|layers]], the same [[looking back|looks]]. That is what a stack is good for: change the middle, and the top need not know.',
         'It works because this mind does one kind of sum again and again, on numbers that hardly ever change. A mind that did something else at every step would gain nothing from it.'
@@ -60,7 +60,7 @@ export default {
     },
     machine: {
       name: 'The same box',
-      lead: 'Other packages, in the same machine. From here you would have to look twice.',
+      lead: 'Other packages, in the same machine.',
       body: [
         'Boards, [[power|supply]], [[coolers|cooler]]: all as before. Only what lies under the coolers is another thing.',
         'Yet the heat has moved. The memory used to rest beside the chip and is now at work itself, and memory does not like to be warm: the warmer it is, the sooner it forgets.'
@@ -74,7 +74,7 @@ export default {
     },
     package: {
       name: 'The road is quiet',
-      lead: 'The sums are done inside the memory. A question goes in, an answer comes out.',
+      lead: 'The sums are done inside the memory. Only answers cross.',
       body: [
         'Blue is at work, and now that is [[the memory|memory]]. Every one of its chips has {banks} small adders, one beside each bank. Together they read {inside} times as much as could ever leave by [[the road|road]].',
         '[[The big chip|rest]] hands out the work, collects the answers, and does what is left. For this kind of sum it is far too large.',
@@ -90,7 +90,7 @@ export default {
     },
     chip: {
       name: 'A memory chip with hands',
-      lead: 'Sixteen banks of memory, and at the foot of every one a row of adders. All of them work at once.',
+      lead: 'Sixteen banks of memory, each with a row of adders at its foot.',
       body: [
         'Seen from outside, a memory chip opens one drawer at a time: that is all its few [[ways out|io]] can carry. Inside, all of its [[banks|banks]] can be open together.',
         'So give each bank [[adders|hands]] of its own. They cost room: every bit of silicon that adds is silicon that does not remember.'
@@ -104,7 +104,7 @@ export default {
     },
     blocks: {
       name: 'No road at all',
-      lead: 'A row opens and falls straight into the adders below it. One answer is all that leaves.',
+      lead: 'A row falls straight into the adders. One answer leaves.',
       body: [
         'A whole row of [[the bank|memory]] opens at once, as it always did. Before, nearly all of it was closed again unused, because only a sip of it fits on the road. Now every number falls into [[an adder|adders]] a hair away.',
         'They are added two by two, and those two by two, until [[one number|answer]] is left. That one goes out in place of the {abreast} that came in.',
@@ -120,7 +120,7 @@ export default {
     },
     gate: {
       name: 'The same gate',
-      lead: 'Still on, unless both. It only takes longer to make up its mind.',
+      lead: 'Still on, unless both. It only takes longer.',
       body: [
         'Nothing changes in what a gate does. The same [[two wires|inputs]], the same [[one|out]].',
         'But a memory factory lays only {wires} layers of wire over its switches, and today\'s chips have more than a dozen. Fewer ways to join gates means that fewer of them fit.'
@@ -134,7 +134,7 @@ export default {
     },
     switch: {
       name: 'Made to keep, not to hurry',
-      lead: 'A memory factory makes switches that hardly leak. That is why they are slow, and here the machine is held up.',
+      lead: 'A switch that hardly leaks is a slow one.',
       body: [
         'Memory keeps a number as a handful of electrons. If they leaked away, it would be forgotten. So its factory gives every switch [[a thick skin|skin]] and a long way from [[one end|from]] to [[the other|to]]. That keeps electrons in. It also makes the [[gate]] weak and the switch slow: about {slower} times slower than one made for adding, and up to {roomier} times as large.',
         'The adders have to be made of these, in the same factory, on the same piece of silicon. So they are few and slow, and with more answers to write there is nothing more to get out of them.',
@@ -151,7 +151,7 @@ export default {
     },
     atom: {
       name: 'The same silicon',
-      lead: 'The atoms are the same. Only the recipe is another one.',
+      lead: 'The same atoms, by another recipe.',
       body: [
         'Both factories begin with the same [[silicon]] and the same kind of [[guest|other]]. How many guests, how thick a skin, how long a way: nothing else sets a switch that hurries apart from one that keeps.',
         'A factory is built round one recipe. That, and no law of nature, is why memory and sums have lived apart for so long.'

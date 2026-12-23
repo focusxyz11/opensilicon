@@ -22,7 +22,7 @@ An open lab where you take today's computer apart and invent the next one, in on
 **What is built:** [the map](MAP.md), which the lab writes itself.
 
 - **One stack.** Mind, Machine, Package, Chip, Block, Gate, Switch, Atom: home, map and guide. One word is followed down through all of them, and a frame shows which small piece of a layer the next one is.
-- **Find the problem.** The lab says which layer holds today's machine up, and why. Ask it for more answers at once and the problem moves.
+- **Find the problem.** The lab says which layer holds today's machine up, and why. Ask it for more answers and the problem moves.
 - **Change the machine.** "What if the memory could add?" One layer changes, and that forces the next to: only answers, so 16 banks, so no road, but 3 times slower. The problem has moved. Both race at the same work, by one law, judged by how fast they write and by what a word takes in energy. Neither always wins, and the faster one is not always the one that takes less.
 - **Go in.** At Chip, Block, Gate, Switch and Atom the dial goes from the plate to the real thing, and on to the idea. It is the same chip and the same gate, and the story of one word goes along. Point at anything and it says what it is; lower the voltage and chips go dark.
 - **Follow the heat.** Take it through every place: the world goes quiet, and heat shows where the engines say it is made.
