@@ -1,0 +1,75 @@
+/* Only what the fab has and the lab has not; everything else is kit/style.css. */
+.fab .caption { bottom: 122px; width: min(760px, 100vw - 60px); }
+body.fab.piling .caption { width: min(720px, max(380px, 100vw - 620px)); }
+body.fab.stack .level-line > span { display: inline !important; }
+.fab .caption .level-line { display: flex; justify-content: center; gap: 8px; align-items: baseline; }
+body.fab.piling .caption { bottom: 34px; }
+.fab .lead { min-height: 1.45em; }
+.fab .acts { gap: 28px; min-height: 34px; align-items: center; }
+.fab .acts button { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
+.fab .acts button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.fab .acts button.big { padding: 9px 18px 10px; border-radius: 8px; background: var(--ink); color: var(--paper); }
+.fab .acts button.big:hover { background: var(--accent-ink); text-decoration: none; }
+.fab .acts button:focus-visible, .floor:focus-visible, .tray button:focus-visible, .home:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fab .acts [hidden] { display: none; }
+.home { position: absolute; left: 36px; top: 22px; font-size: 14px; color: var(--quiet); }
+.home a { color: var(--ink); font-weight: 600; text-decoration: none; }
+.home a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.home b { font-weight: 600; color: var(--ink); }
+
+/* time: one line, from bare silicon to a finished chip, with a mark where each step begins */
+.time { position: absolute; left: 50%; bottom: 26px; translate: -50% 0; width: min(760px, 100% - 72px); z-index: 1; transition: opacity 0.3s; }
+#frame .time, #frame .time * { pointer-events: auto; }
+.time .marks { position: relative; height: 7px; margin: 0 7px -15px; pointer-events: none; }
+.time .marks i { position: absolute; bottom: -3.5px; width: 1px; height: 7px; background: color-mix(in srgb, var(--ink) 34%, transparent); }
+.time .marks i.first { height: 13px; bottom: -6.5px; background: var(--ink); }
+.time input { display: block; }
+.time input::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -8px; }
+.time input::-moz-range-thumb { width: 18px; height: 18px; }
+.time p { display: flex; justify-content: space-between; margin: 2px 0 0; font-size: 13px; color: var(--quiet); }
+
+/* what it can stand: a line that gets shorter as the chip grows, and where this step is on it */
+.stand { position: absolute; right: 36px; bottom: 30px; width: 250px; font-size: 13px; z-index: 1; }
+.stand p { display: flex; justify-content: space-between; align-items: baseline; margin: 0; }
+.stand b { font-weight: 600; }
+.stand .much { position: relative; height: 5px; margin: 8px 0 9px; border-radius: 2.5px; background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.stand .much i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2.5px; background: #ea6a2c; transition: width 0.5s; }
+.stand .much u { position: absolute; top: -4px; width: 3px; height: 13px; margin-left: -1.5px; background: var(--ink); transition: left 0.3s, opacity 0.2s; }
+.stand .takes { color: var(--quiet); transition: opacity 0.2s; }
+
+/* the floors: their names beside them, and what there is to build with */
+.floor { appearance: none; position: absolute; left: 0; top: 0; border: 0; background: none; padding: 2px 4px; text-align: left; white-space: nowrap; font: 400 23px/1.05 'Instrument Serif', Georgia, serif; color: var(--ink); cursor: grab; border-radius: 4px; transition: opacity 0.3s, color 0.3s; }
+.floor small { display: block; margin-top: 2px; font: 400 13px/1.3 Inter, system-ui, sans-serif; color: var(--quiet); }
+.floor.ruined, .floor.ruined small { color: var(--heat); }
+.floor.short small { display: none; }
+.floor.held { color: var(--accent-ink); }
+.tray { position: absolute; left: 36px; top: 50%; translate: 0 -58%; width: 230px; transition: opacity 0.3s; }
+.tray h2 { margin: 0; font: 600 14px Inter, system-ui, sans-serif; }
+.tray > p { margin: 1px 0 12px; font-size: 13px; color: var(--quiet); }
+.tray button { appearance: none; display: block; width: 100%; border: 0; background: none; padding: 7px 0 8px; text-align: left; font: 400 23px/1.05 'Instrument Serif', Georgia, serif; color: var(--ink); cursor: grab; border-radius: 4px; touch-action: none; }
+.tray button small { display: block; margin-top: 2px; font: 400 13px/1.3 Inter, system-ui, sans-serif; color: var(--quiet); }
+.tray button:hover { color: var(--accent-ink); }
+#frame .tray * { pointer-events: auto; }
+.dare { position: absolute; left: 50%; top: 26px; translate: -50% 0; margin: 0; width: min(640px, 100% - 520px); text-align: center; font: 400 28px/1.12 'Instrument Serif', Georgia, serif; text-wrap: balance; transition: opacity 0.4s; }
+.madeso { margin: 6px auto 0; max-width: 74ch; min-height: 1.45em; font-size: 15px; color: var(--quiet); text-wrap: balance; }
+.fab .off { opacity: 0 !important; visibility: hidden; pointer-events: none !important; }
+
+@media (max-width: 1080px) { .stand { width: 190px; } .time { width: calc(100% - 500px); } .dare { width: min(520px, 100% - 60px); top: 54px; } }
+@media (max-height: 760px) { .fab .caption { bottom: 96px; } .fab .caption h1 { font-size: 34px; } .fab .lead { font-size: 15.5px; } .dare { font-size: 23px; top: 18px; } .tray button { font-size: 20px; padding: 4px 0 5px; } .tray > p { margin-bottom: 6px; } body.fab.piling .caption { bottom: 16px; } }
+@media (max-width: 760px) {
+  .home { left: 20px; top: 14px; }
+  .fab .caption { bottom: 150px; width: calc(100% - 32px); }
+  .fab .caption h1 { font-size: 31px; }
+  .fab .lead { font-size: 15.5px; min-height: 2.9em; }
+  .fab .acts { gap: 20px; }
+  .time { bottom: 74px; width: calc(100% - 40px); }
+  .stand { left: 20px; right: 20px; width: auto; bottom: 16px; }
+  .stand .much { margin: 5px 0 6px; }
+  .tray { left: 20px; right: 20px; top: auto; bottom: 74px; translate: none; width: auto; display: flex; flex-wrap: wrap; gap: 0 18px; }
+  .tray h2, .tray > p, .tray button small { display: none; }
+  .tray button { width: auto; font-size: 19px; padding: 7px 0; }
+  body.fab.piling .caption { bottom: 158px; }
+  .dare { top: 52px; font-size: 21px; width: calc(100% - 40px); }
+  .floor { font-size: 17px; }
+  .floor small { font-size: 13px; white-space: normal; max-width: 126px; }
+}
