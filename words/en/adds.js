@@ -31,7 +31,7 @@ export default {
       lead: 'The numbers stay where they are, and the adders go to them. Four layers change, four never notice.',
       body: [
         "Today's machine waits because every number has to cross one road. So turn it round: leave the numbers in the memory, and put small adders in there with them. Only questions and answers still use the road.",
-        'On paper this writes about {timesAdds} words for every one of today\'s, for one answer at a time. The ones that were built came nowhere near it: on one job nearly {pimFaster} times. And it has nothing in reserve. With {answers} at once it writes {allAdds} words a second, all together, and today\'s machine {allToday}.',
+        'On paper this writes about {timesAdds} words for every one of today\'s, for one answer at a time. One that was built came nowhere near that: nearly {pimFaster} times, on one job. And it has nothing in reserve. With {answers} at once it writes {allAdds} words a second, all together, and today\'s machine {allToday}.',
         'It is the same with energy. A word takes {takesAdds} here and {takesToday} there. A short way costs less than a long one, and a word that is soon done keeps the machine awake for less long. But what today\'s machine has brought over its road once serves all its answers. Here every answer reads everything again.',
         'So neither is the better machine. It depends on what you ask of it, and also on what you count: for a while the faster one is the one that takes more.'
       ],
