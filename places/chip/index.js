@@ -46,8 +46,8 @@ export function focusAt(span) {
   return mix(at, mix(FLOOR, topOf(LIFTS[3], apart), 0.42), whole);
 }
 
-/* where the camera stands on the way down: [zoom, tilt, turn]. It looks across the chips, down into the blocks, and
-   nearly level at the piece: a new side of the thing at each stop, and never straight down for long */
+/* where the camera stands on the way down: [zoom, tilt, turn]. A new side of the thing at each stop, and never straight
+   down for long */
 const POSES = [[0, 0.5, 0.42], [STOPS.chip, 0.52, 0.5], [STOPS.blocks, 0.92, 0.36], [0.36, 1.02, 0.12], [0.45, 0.82, -0.12], [0.51, 0.62, 0.1], [STOPS.wiring, 0.36, 0.62], [0.64, 0.46, 0.7], [0.77, 0.74, 0.5], [STOPS.gate, 0.7, 0.34]];
 export function poseAt(zoom) {
   let i = 0;
