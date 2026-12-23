@@ -212,7 +212,7 @@ body.asking .spine { visibility: hidden; }
 /* the machines, side by side: a name, how fast it writes, and a line as long as that is beside the fastest */
 /* a small table: the machines, and two things each is judged by, with a line under each number; more words is good, more joules is not */
 .race { margin-top: 10px; }
-.race-heads, .run { display: grid; grid-template-columns: minmax(0, 1fr) 84px 72px; column-gap: 12px; }
+.race-heads, .run { display: grid; grid-template-columns: minmax(0, 1fr) 90px 72px; column-gap: 12px; }
 .race-heads { margin: 0 0 1px; font-size: 11.5px; color: var(--quiet); text-align: right; white-space: nowrap; }
 .race-heads span:first-child { grid-column: 2; }
 .run { appearance: none; width: 100%; border: 0; background: none; padding: 4px 0 5px; font: inherit; font-size: 13px; color: var(--quiet); text-align: left; cursor: pointer; border-radius: 4px; }
