@@ -222,15 +222,37 @@ export const FACTS = [
     figures: { right: { value: 92.81, unit: '%' }, exact: { value: 93.67, unit: '%' }, perWatt: { value: 2.48, unit: 'TOPS/W' }, year: { value: 2023, unit: '' } }
   },
   {
-    id: 'memory-beside',
-    topic: 'new machines',
-    value: 'About 7 pJ to move a bit from memory beside the chip, about 25 from memory on the board',
-    detail: 'High-bandwidth memory against DDR, after Salami et al., ETH Zurich, 2021. Newer generations claim tens of percent less.',
-    kind: 'estimate',
-    source: 'Wevolver (Salami et al.)',
-    url: 'https://www.wevolver.com/article/high-bandwidth-memory',
-    verified: '2026-11-27',
-    figures: { beside: { value: 7, unit: 'pJ/bit' }, board: { value: 25, unit: 'pJ/bit' } }
+    id: 'memory-reading',
+    topic: 'energy',
+    value: '3.92 pJ for each bit read from memory beside the chip',
+    detail: "O'Connor and others of NVIDIA, Fine-Grained DRAM, section 2.1: high-bandwidth memory of the second generation, its checks for errors included. A later paper gives 3.44 for a newer one (arXiv 2602.18568). Most of it is spent on the way: across the memory chip and out of it.",
+    kind: 'reported',
+    source: "O'Connor et al., MICRO (2017)",
+    url: 'https://www.cs.utexas.edu/users/skeckler/pubs/MICRO_2017_Fine_Grained_DRAM.pdf',
+    verified: '2026-12-23',
+    figures: { perBit: { value: 3.92, unit: 'pJ/bit' } }
+  },
+  {
+    id: 'sums-measured',
+    topic: 'energy',
+    value: 'About 1 pJ for each 16-bit sum, with every calculator of an H100 at work',
+    detail: "Adiletta and others, Harvard, RPU: A Reasoning Processing Unit, section II and figure 3: the power of an H100, measured while it did large sums it had all the numbers for. With few answers at once they found 10 to 1000 times as much, for then the numbers have to be fetched for each.",
+    kind: 'reported',
+    source: 'Adiletta et al., arXiv (2026)',
+    url: 'https://www.arxiv.org/pdf/2602.18568',
+    verified: '2026-12-23',
+    figures: { perSum: { value: 1, unit: 'pJ' } }
+  },
+  {
+    id: 'reading-inside',
+    topic: 'energy',
+    value: '3.5 times less energy for each bit, when the numbers are added inside the memory',
+    detail: "Samsung's HBM-PIM, made and measured: high-bandwidth memory of the second generation with small calculators beside its banks, against the same memory without. The slides show the calculators' own power in the comparison, and do not say in words whether it is counted in the 3.5.",
+    kind: 'claim',
+    source: 'Samsung, Hot Chips 33 (2021)',
+    url: 'https://www.hc33.hotchips.org/assets/program/conference/day1/20210813_HC33_Aquabolt-XL_PIM_Jin_Kim_slide.pdf',
+    verified: '2026-12-23',
+    figures: { less: { value: 3.5, unit: 'times' } }
   },
   {
     id: 'memory-on-top',

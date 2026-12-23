@@ -32,16 +32,17 @@ export default {
       body: [
         "Today's machine waits because every number has to cross one road. So turn it round: leave the numbers in the memory, and put small adders in there with them. Only questions and answers still use the road.",
         'For one answer at a time this writes about {timesAdds} words for every one of today\'s. But it has nothing in reserve. With {answers} at once it writes {allAdds} words a second, all together, and today\'s machine {allToday}.',
-        'So neither is the better machine. It depends on what you ask of it, and there is a place where they meet.'
+        'It is the same with energy. A word takes {takesAdds} here and {takesToday} there. A short way costs less than a long one, but what today\'s machine has brought over its road once serves all its answers. Here every answer reads everything again.',
+        'So neither is the better machine. It depends on what you ask of it, and also on what you count: for a while the faster one is the one that takes more.'
       ],
-      turn: 'Pull {answers} up until both write the same. How many is that?',
+      turn: 'Pull {answers} up until both take the same energy. Then on, until both write as fast. How far apart are the two?',
       asks: [
         'What moved into the memory?',
         'Why can it not simply add faster?',
         'What was the matter with the old one?'
       ],
       keeps: 'Which layers change, and which do not.',
-      guess: 'The size of it: one maker\'s sample, copied until it holds as much as today\'s. A real machine keeps the big chip too, and hands it the sums when many answers are wanted.'
+      guess: 'The size of it: one maker\'s sample, copied until it holds as much as today\'s, and the energy as another maker measured it. What a machine takes only to stay awake is left out. A real machine keeps the big chip too, and hands it the sums when many answers are wanted.'
     },
     mind: {
       name: 'The same mind',

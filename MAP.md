@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 22 addresses built**, 2 machines, 10,403 words, one language, 21 sourced facts, 14 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 22 addresses built**, 2 machines, 10,540 words, one language, 23 sourced facts, 14 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -66,7 +66,7 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 | `gate/real+heat` | The gate's own wiring: IBM's cells are not published. |
 | `switch/real+heat` | Which of these switches are busy just now. |
 | `switch/idea+heat` | The shape of the hill. The step for each ten times is an exact law, ln 10 × kT/q. |
-| `whole/stack~adds` | The size of it: one maker's sample, copied until it holds as much as today's. A real machine keeps the big chip too, and hands it the sums when many answers are wanted. |
+| `whole/stack~adds` | The size of it: one maker's sample, copied until it holds as much as today's, and the energy as another maker measured it. What a machine takes only to stay awake is left out. A real machine keeps the big chip too, and hands it the sums when many answers are wanted. |
 | `mind/stack~adds` | That all of its sums can move into the memory. Looking back uses numbers that are new for every word, and those are harder to keep there. |
 | `machine/stack~adds` | That it fits in the same box. The samples that exist sit on cards of their own. |
 | `package/stack~adds` | How much the big chip still does. We draw it nearly at rest. |

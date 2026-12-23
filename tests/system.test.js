@@ -97,6 +97,7 @@ test('the plates are really nested: each has a door to the next, and every part 
 test('the problem is where an engine says it is, and moves when the work changes', () => {
   assert.equal(waitAt(1).limit, 'road');
   assert.equal(waitAt(1024).limit, 'sums');
+  { let last = Infinity; for (const n of [1, 4, 16, 64, 256, 1024]) { const e = waitAt(n).energy; assert.ok(e > 0 && e < last, 'answers that share a reading take less each'); last = e; } }
   let last = 0; for (const n of [1, 4, 16, 64, 256, 1024]) { const b = waitAt(n).busy; assert.ok(b >= last && b <= 100); last = b; }
   for (const k of ['road', 'sums']) assert.ok(word(`lab.frame.${k}`));
 });
@@ -117,6 +118,10 @@ test('another machine answers a problem, goes through all eight layers, and is j
     /* it is better at something and worse at something: no machine wins at everything */
     const better = all.filter(n => waitAt(n, m).all > waitAt(n).all);
     assert.ok(better.length && better.length < all.length, `${x.id} is always the better one, or never`);
+    /* it is judged by more than speed: energy too has two sides, and the two do not always agree */
+    const cheaper = all.filter(n => waitAt(n, m).energy < waitAt(n).energy);
+    assert.ok(cheaper.length && cheaper.length < all.length, `${x.id} always takes less energy, or never`);
+    assert.ok(all.some(n => better.includes(n) !== cheaper.includes(n)), 'the faster one is not always the one that takes less');
   });
   assert.equal(aSecond(waitAt(27).all), aSecond(waitAt(27, 1).all), 'where today catches up with memory that adds, as the page shows it');
   assert.equal(new Set(all.filter(n => n >= 334).map(n => aSecond(waitAt(n).all))).size, 1, 'one speed is shown one way');
