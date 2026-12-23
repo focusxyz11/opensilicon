@@ -21,7 +21,7 @@ canvas.world { position: absolute; inset: 0; width: 100%; height: 100%; display:
 #frame a, #frame button, #frame input, #frame .n, #frame .ref { pointer-events: auto; }
 
 /* the caption stands under the picture, in the middle, as a film's does; the sky gathers a little behind it */
-.caption { position: absolute; left: 50%; bottom: 104px; width: min(760px, max(420px, 100vw - 720px)); translate: -50% 0; text-align: center; opacity: calc(var(--said, 1) - 1.8 * var(--read, 0) - 3 * var(--ask, 0)); }
+.caption { position: absolute; left: 50%; bottom: 104px; width: min(760px, max(420px, 100vw - 720px)); translate: -50% 0; text-align: center; opacity: calc(var(--said, 1) - 1.8 * var(--read, 0) - 4.5 * var(--ask, 0)); }
 body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 .caption::before { content: ''; position: absolute; z-index: -1; inset: -56px -120px -120px; background: radial-gradient(closest-side, color-mix(in srgb, var(--sky) 94%, transparent) 42%, transparent); }
 .caption h1 { margin: 0; font: 400 46px/1.06 'Instrument Serif', Georgia, serif; letter-spacing: -0.005em; text-wrap: balance; }
@@ -50,7 +50,7 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 /* reading: the visitor's own page. One even sheet, made for staying with: nothing lies behind the words, nothing glows
    and nothing fades, and the picture is a plate beside them with a clean edge (plateAt, kit/words.js). Everything is
    sized from --reading, which the reader sets (Aa) */
-.page { position: absolute; inset: 0; padding: 18vh 0 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 3 * var(--ask, 0)), 1); visibility: hidden; transition: visibility 0s 0.4s; pointer-events: none; font-size: var(--reading, 18px); line-height: 1.68; color: var(--print); user-select: text; }
+.page { position: absolute; inset: 0; padding: 18vh 0 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; transition: visibility 0s 0.4s; pointer-events: none; font-size: var(--reading, 18px); line-height: 1.68; color: var(--print); user-select: text; }
 .page:focus { outline: none; }
 body.reading .page { visibility: visible; transition: none; }
 body.reading .page > * { pointer-events: auto; }
@@ -97,7 +97,7 @@ body.reading .page > .crossing { pointer-events: none; }
 .page-end summary { cursor: pointer; margin-bottom: 0.6em; }
 .page-end a { color: inherit; }
 /* the way back and the size of the words, on the same sheet: the words go under it, they do not fade */
-.page-tools { position: absolute; left: 0; right: 14px; top: 0; height: 62px; padding: 0 30px 0 max(56px, calc(50% - 640px)); background: var(--sheet); display: flex; gap: 26px; align-items: center; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 3 * var(--ask, 0)), 1); visibility: hidden; }
+.page-tools { position: absolute; left: 0; right: 14px; top: 0; height: 62px; padding: 0 30px 0 max(56px, calc(50% - 640px)); background: var(--sheet); display: flex; gap: 26px; align-items: center; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; }
 body.reading .page-tools { visibility: visible; }
 .text-size { appearance: none; border: 0; background: none; padding: 6px 4px; font: 600 16px Inter, system-ui, sans-serif; color: var(--ink); cursor: pointer; border-radius: 4px; }
 .n { color: var(--accent-ink); border-bottom: 1.5px dashed var(--accent); cursor: ew-resize; font-weight: 600; font-variant-numeric: tabular-nums; user-select: none; touch-action: none; white-space: nowrap; }
@@ -178,7 +178,7 @@ body:not(.stack) .spine-name { gap: 7px; }
 .spine-home:hover { text-decoration: underline; text-underline-offset: 3px; }
 .spine button:focus-visible, .there:focus-visible, .big-ask:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 /* a question is open: only its own page is there, and the picture small at its foot */
-.names, .find { opacity: calc(1 - 3 * var(--ask, 0)); }
+.names, .find { opacity: calc(1 - 4.5 * var(--ask, 0)); }
 body.asking .big-ask, body.asked .names, body.asked .find, body.asked .foot, body.asked .foot *, body.asked .scale, body.asked .caption, body.asked .page, body.asked .page-tools, body.asked .spine { visibility: hidden !important; }
 
 /* one layer up, one down; and on the way between them, what the one is in the other */
@@ -209,7 +209,7 @@ body.asking .big-ask, body.asked .names, body.asked .find, body.asked .foot, bod
 /* one line of controls at the foot: how it is shown, how far in, and what can be broken */
 .foot, .scale { z-index: 1; }
 /* while the picture is on its way the controls step aside with the words */
-.foot { opacity: calc(var(--said, 1) - 3 * var(--ask, 0)); }
+.foot { opacity: calc(var(--said, 1) - 4.5 * var(--ask, 0)); }
 .foot { position: absolute; left: 36px; right: 36px; bottom: 18px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 560px) minmax(0, 1fr); align-items: end; gap: 44px; }
 .dial { display: contents; }
 .levels { grid-column: 2; padding-bottom: 14px; }
