@@ -334,6 +334,15 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 body.asking .find { visibility: hidden; }
 
 /* a narrow screen keeps the same frame, simpler: the picture, the caption, the dials, the control */
+/* a window of middling width, as beside a chat: the control keeps the width its table needs, and the dial and the words make room */
+@media (min-width: 901px) and (max-width: 1240px) {
+  .foot { left: 28px; right: 28px; gap: 26px; grid-template-columns: minmax(0, 1fr) 264px; }
+  .levels { grid-column: 1; justify-self: end; width: min(100%, 440px); }
+  .controls { grid-column: 2; width: 100%; }
+  .caption { width: min(480px, 100vw - 608px); }
+  body.whole .acts { flex-wrap: wrap; gap: 4px 18px; }
+}
+
 @media (max-width: 900px) {
   .find { right: 20px; top: 14px; width: 220px; }
   .caption { bottom: 196px; width: calc(100% - 40px); }
