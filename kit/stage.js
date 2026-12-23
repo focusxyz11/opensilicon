@@ -101,7 +101,7 @@ export function createStage(host) {
   overPane.frustumCulled = false;
   overScene.add(overPane);
 
-  let style = null, height = 1;
+  let style = null, height = 1, last = null;   // last: how the camera was set last
 
   function setStyle(s) {
     style = s;
@@ -124,6 +124,7 @@ export function createStage(host) {
      `shade`: how far from the middle shadows are cast, in spans; `aside`: how far right of the page's middle and
      below it the picture stands, as shares of the page. */
   function setCamera({ span, center, tilt, turn, shade = 0.9, aside = [0, 0] }) {
+    last = { span, center, tilt, turn, shade, aside };
     const aspect = camera.aspect, fit = span / (2 * Math.tan((FOV * Math.PI) / 360));
     const d = fit * 1.12 * Math.max(1, 1.45 / aspect);
     camera.position.set(center[0] + d * Math.cos(tilt) * Math.sin(turn), center[1] + d * Math.sin(tilt), center[2] + d * Math.cos(tilt) * Math.cos(turn));
@@ -182,5 +183,5 @@ export function createStage(host) {
     if (under > 0) { over.uniforms.uShow.value = under; renderer.autoClear = false; renderer.render(overScene, lensCamera); renderer.autoClear = true; }
   }
 
-  return { THREE, RoundedBoxGeometry, renderer, scene, camera, canvas, soft, setStyle, setCamera, resize, project, render };
+  return { THREE, RoundedBoxGeometry, renderer, scene, camera, canvas, soft, setStyle, setCamera, seen: () => last, resize, project, render };
 }

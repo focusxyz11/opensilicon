@@ -305,8 +305,8 @@ function frameAt(frames, weights) {
   return { span: Math.exp(log), center, tilt, turn };
 }
 
-/* the width of the picture, in words */
-const wide = nm => { const [v, u] = nm >= 1e6 ? [nm / 1e6, 'mm'] : nm >= 1e3 ? [nm / 1e3, 'µm'] : [nm, 'nm']; return word('lab.frame.across', { size: `${v >= 100 ? Math.round(v / 10) * 10 : v >= 10 ? Math.round(v) : v.toFixed(1)} ${u}` }); };
+/* the width of the picture, in words; nothing where a thing is drawn far larger than it is */
+const wide = nm => { if (!nm) return ''; const [v, u] = nm >= 1e6 ? [nm / 1e6, 'mm'] : nm >= 1e3 ? [nm / 1e3, 'µm'] : [nm, 'nm']; return word('lab.frame.across', { size: `${v >= 100 ? Math.round(v / 10) * 10 : v >= 10 ? Math.round(v) : v.toFixed(1)} ${u}` }); };
 const wideOf = () => Math.min(size[1] / 1.12, size[0] / 1.624);   // how many pixels a span is (kit/stage.js, setCamera)
 
 /* the dials go where the visitor wants to be, each thing in its order: up onto the stack before going along it; to the
@@ -498,13 +498,12 @@ function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   const fit = Math.max(0.5, wideOf() / Math.min(c[2] - c[0], (c[3] - c[1]) / 0.7));
   /* seen from above, moving the aim down moves nothing on the page; where the page is tall and its foot full of words the picture is moved itself */
   const lifted = 0.42 * (1 - Math.cos(f.tilt * near)) * smooth(1, 1.7, H / W) * (1 - read) * wideOf() / H;
-  /* one adder takes the room the words leave it, with its names at its right; every other view is as wide as its zoom says */
-  const roomOf = () => { const foot = roomFor(1, 0, null)[3], page = small() ? [36, 142, W - 18, foot] : [255, 172, W - 170, foot]; return cut ? page.map((v, i) => mix(v, c[i] + [18, 20, small() ? -18 : -150, -20][i], read)) : page; };
-  const sum = one ? adderView(roomOf(), { most: W * (small() ? 1 : 0.635), least: W * 0.45 * (1 - read), middle: W / 2, unit: wideOf() }) : null;
-  const eye = { span: span * (1 + above) * mix(1, fit, read) * (1 + 0.5 * (1 - smooth(0, 1, into))), aside: [(c[0] + c[2]) / 2 / W - 0.5, (c[1] + c[3]) / 2 / H - 0.5 + 0.3 * above - lifted], center: [center[0], center[1] - span * 0.085 * Math.max(1, 1.6 * H / W) * (1 - read), center[2]], tilt: mix(pose.tilt, f.tilt, near), turn: mix(pose.turn, f.turn, near) };
-  if (sum) { const to = (v, w) => v.map((x, i) => mix(x, w[i], came)); Object.assign(eye, { span: Math.exp(mix(Math.log(eye.span), Math.log(sum.span), came)), aside: to(eye.aside, [sum.at[0] / W - 0.5, sum.at[1] / H - 0.5]), center: to(eye.center, sum.center), tilt: mix(eye.tilt, sum.tilt, came), turn: mix(eye.turn, sum.turn, came) }); }
   /* coming in from the stack, the view settles from a little further off. The caption takes the foot of the page, so the picture sits a little above the middle */
-  stage.setCamera({ ...eye, tilt: clamp(eye.tilt + dials.value('tilt'), 0.12, 1.45), shade: mix(1.5, 0.9, near), turn: eye.turn + dials.value('turn') });
+  stage.setCamera({ span: span * (1 + above) * mix(1, fit, read) * (1 + 0.5 * (1 - smooth(0, 1, into))), aside: [(c[0] + c[2]) / 2 / W - 0.5, (c[1] + c[3]) / 2 / H - 0.5 + 0.3 * above - lifted], center: [center[0], center[1] - span * 0.085 * Math.max(1, 1.6 * H / W) * (1 - read), center[2]], tilt: clamp(mix(pose.tilt, f.tilt, near) + dials.value('tilt'), 0.12, 1.45), shade: mix(1.5, 0.9, near), turn: mix(pose.turn, f.turn, near) + dials.value('turn') });
+  /* but one adder takes the room the words leave it, with its names at its right */
+  const roomOf = () => { const foot = roomFor(1, 0, null)[3], page = small() ? [36, 142, W - 18, foot] : [255, 172, W - 170, foot]; return cut ? page.map((v, i) => mix(v, cut[i] + [18, 20, small() ? -18 : -150, -20][i], read)) : page; };
+  const sum = one ? adderView(roomOf(), { most: W * (small() ? 1 : 0.635), least: W * 0.45 * (1 - read), middle: W / 2, unit: wideOf() }) : null;
+  if (sum) { const eye = stage.seen(), to = (v, w) => v.map((x, i) => mix(x, w[i], came)); stage.setCamera({ ...eye, span: Math.exp(mix(Math.log(eye.span), Math.log(sum.span), came)), aside: to(eye.aside, [sum.at[0] / W - 0.5, sum.at[1] / H - 0.5]), center: to(eye.center, sum.center), tilt: mix(eye.tilt, clamp(sum.tilt + dials.value('tilt'), 0.12, 1.45), came), turn: mix(eye.turn, sum.turn + dials.value('turn'), came) }); }
 
   /* the inputs flip by themselves where the level shows time slowed; elsewhere nothing visibly moves. A click takes them over */
   if (!held) clock += dt;
@@ -599,7 +598,7 @@ function tick(now) {
   /* the spine: which layer, between two of them too; inside, the wires lie between Block and Gate */
   const k = Math.max(0, layerOf(zoom)), next = LAYERS[k + 1]?.zoom, wires = up <= 0.5 && here_.layer === undefined;
   const did = changed(), gathered = up < 1 ? 1 : smooth(0, 1, open), of_ = A?.of ?? Array(COUNT).fill(0), ends = A?.ends ?? null, column = ends && !small() ? Math.max(...LAYERS.map((_, i) => stage.project(...stack.edgeOf(i))?.[0] ?? 0)) + 54 : null, stuck = of_.findIndex((m, i) => trouble(m) === i && (V('made') === aim.made ? m === which : true));
-  spine.update({ gathered, ends, column: column !== null && W - column > 250 ? column : null, at: up > 0.5 ? deep : next === undefined ? k : k + clamp((zoom - LAYERS[k].zoom) / (next - LAYERS[k].zoom), 0, 1), problem: stuck, there: up > 0.5 && !whole && here_.layer === stuck, show: (1 - Math.min(1, read * 3)) * smooth(0.55, 1, V('apart')), width: up > 0.5 || !B.span ? '' : wide(B.span), wires, named: open < 0.5 ? named ?? overPlate : null, active: A?.active ?? null, takes: LAYERS.map((p, i) => ({ ...takesNow(p.id, of_[i]), new: MACHINES[of_[i]].changes.includes(p.id) || (!of_[i] && did === p.id) })) });
+  spine.update({ gathered, ends, column: column !== null && W - column > 250 ? column : null, at: up > 0.5 ? deep : next === undefined ? k : k + clamp((zoom - LAYERS[k].zoom) / (next - LAYERS[k].zoom), 0, 1), problem: stuck, there: up > 0.5 && !whole && here_.layer === stuck, show: (1 - Math.min(1, read * 3)) * smooth(0.55, 1, V('apart')), width: up > 0.5 ? '' : wide(B.span), wires, named: open < 0.5 ? named ?? overPlate : null, active: A?.active ?? null, takes: LAYERS.map((p, i) => ({ ...takesNow(p.id, of_[i]), new: MACHINES[of_[i]].changes.includes(p.id) || (!of_[i] && did === p.id) })) });
   const own = up > 0.5 ? (which ? null : SLIDERS[LAYERS[whole ? -1 : here_.layer]?.id]) : 'supply', what = own ?? 'answers';
   frame.setControl({ what, v: set[what], changed: did && word(did === 'package' ? 'lab.frame.withRoad' : 'lab.frame.withVolts', { supply: volts(set.supply), road: roadOf(set.road) }), runs: { today: untouched, changed: did ? waits[0] : null, ...Object.fromEntries(MACHINES.slice(1).map((m, i) => [m.id, did || up <= 0.5 ? null : waits[i + 1]])) }, which: which ? MACHINES[which].id : did ? 'changed' : 'today', left: column, gathered });
   /* what one word takes here: at the whole stack the column says it, and where there is no room for one, for the layer that

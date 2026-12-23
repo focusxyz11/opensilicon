@@ -102,7 +102,7 @@ export function createAdder(stage, kit) {
       }
     }
     const ease = still || held ? 1 : 1 - Math.exp(-dt / 0.13), gate = says(), calm = 1 - 0.6 * heat;   // while heat is followed nothing else has much colour
-    small = wide < 480;
+    small = wide < 420;
     keys.forEach((l, r) => l.forEach((k, i) => {
       const want = r < 2 ? bit(set[r], i) : i < DIGITS ? gate[i * NANDS + SUM] : gate[(DIGITS - 1) * NANDS + CARRY], v = high[r][i] += (want - high[r][i]) * ease;
       b.set(k, key(xOf(i), r < 2 ? ROWS[r] : OUT, v)); b.tint(k, 'zero', 'work', v * calm);
