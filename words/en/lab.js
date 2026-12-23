@@ -88,7 +88,7 @@ export default {
     sums: 'The calculators have the most to do.',
     rest: 'All the other work of the chip takes longest now.',
     dim: 'The switches are too slow now.',
-    dies: 'On too many chips the worst one no longer works.',
+    dies: 'On too many chips the worst switch fails.',
     goThere: 'Go to the {layer}',
     asItWas: 'Put it back as it was',
     withRoad: 'With this road',

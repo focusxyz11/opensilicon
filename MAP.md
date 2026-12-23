@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 23 addresses built**, 2 machines, 11,572 words, one language, 31 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 23 addresses built**, 2 machines, 11,570 words, one language, 31 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -27,7 +27,7 @@ Heat can be followed through every place marked in the last column: 9 findings m
 
 | Machine | Its problem | Layers it changes |
 | --- | --- | --- |
-| Today's machine | Package: Numbers arrive too slowly.<br>Package: Its memory is full: no more answers fit.<br>Chip: The calculators have the most to do.<br>Chip: All the other work of the chip takes longest now.<br>Switch: The switches are too slow now.<br>Switch: On too many chips the worst one no longer works. | ○ |
+| Today's machine | Package: Numbers arrive too slowly.<br>Package: Its memory is full: no more answers fit.<br>Chip: The calculators have the most to do.<br>Chip: All the other work of the chip takes longest now.<br>Switch: The switches are too slow now.<br>Switch: On too many chips the worst switch fails. | ○ |
 | Memory that adds | Package: The big chip's own work takes longest now.<br>Switch: Every adder is busy, and its switches are slow. | Package, Chip, Block, Switch |
 
 Each goes through every layer: 9 findings more, at `place/stack~machine`.
