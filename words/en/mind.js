@@ -3,12 +3,12 @@
 export default {
   rail: 'Mind',
   line: 'the AI it runs',
-  takes: { much: 'one word', of: 'and this is what it takes, all the way down' },
+  takes: { much: 'one word', of: 'and what it takes' },
   down: 'The machine that does its sums',
   levels: {
     stack: {
       name: 'The next word',
-      lead: 'It writes one word at a time, and for each one it looks back at every word before.',
+      lead: 'It writes one word at a time, looking back at every other.',
       body: [
         'Every word so far has gone up through the same [[layers of sums|layers]]. Now the last one goes up, and on its way it [[looks back|looks]] at the others, at some much more than at others. Out comes [[the next word|next]]. Then it all begins again.',
         'What it has learned is in the numbers it multiplies by. Each word needs all of them, read from memory once. That is why a mind can be held up by a road.',

@@ -3,12 +3,12 @@
 export default {
   rail: 'Switch',
   line: 'a transistor, on or off',
-  takes: { much: 'four switches', of: 'in every one of those gates' },
+  takes: { much: 'four switches', of: 'in every gate' },
   down: 'A corner of one of its sheets',
   levels: {
     stack: {
       name: 'On, or off',
-      lead: 'The blue gate pulls and electrons cross. It lets go, and they stop.',
+      lead: 'The gate pulls, and electrons cross. It lets go, and they stop.',
       body: [
         'Three thin [[sheets]] run from [[one end|from]] to [[the other|to]], with the [[gate]] wrapped round them. Its voltage alone decides whether anything gets through.',
         'Everything a computer does comes down to this, done very often, and never to anything more.'
@@ -22,7 +22,7 @@ export default {
     },
     real: {
       name: 'One switch',
-      lead: "One of IBM's, for those of the chip above are not published: a gate every {pitch}, wrapped round three sheets of silicon.",
+      lead: "One of IBM's: a gate every {pitch}, wrapped round three sheets of silicon.",
       body: [
         'This is not a switch of the chip above. Nobody has published one of those in such detail, so here stands the one IBM built for its 2 nm test chip: a newer kind, and the same idea. The [[gate]] reaches only {glen} along the current.',
         "A switch should be on or off. A real one is never quite off: the one we can measure freely, SkyWater's, passes {on} for each micrometre of its width when on, and still leaks {off} when off."
@@ -35,7 +35,7 @@ export default {
     },
     cutaway: {
       name: 'What it is made of',
-      lead: 'Three sheets of silicon, each {thick} thick, held by the gate on every side.',
+      lead: 'Three sheets of silicon, {thick} thick, held by the gate all round.',
       body: [
         'Between the [[gate]] and each [[sheet|nanosheet]] lies an insulating skin a few atoms thick. At true size you can hardly see it, and it is the whole wall between on and off.',
         'The [[source]] and the [[drain]] are silicon with other atoms mixed in, so they always have charge to give.'
@@ -48,7 +48,7 @@ export default {
     },
     larger: {
       name: 'How it works',
-      lead: 'Click to open or shut the gate. Electrons cross from source to drain while it is open.',
+      lead: 'Click to open the gate, and electrons cross from source to drain.',
       body: [
         'Open, it carries {ratio} the current it leaks when shut. That gap is what makes it a switch.',
         'The orange glow is [[heat]]. Each flip leaves a little behind, and it falls with the square of the voltage: at {supply}, {heat} of what it was at the start.',
@@ -83,7 +83,7 @@ export default {
     heat: {
       real: {
         name: 'Heat makes more heat',
-        lead: 'A switch that is shut still leaks a little. The hotter it is, the more it leaks.',
+        lead: 'Shut, it still leaks a little. The hotter it is, the more.',
         body: [
           "The one we can measure freely, SkyWater's, leaks {off} for each micrometre of its width when shut at room temperature. At {hotAt} it leaks {hotter} as much.",
           'So heat feeds itself. A hot spot leaks more, and the leaking makes it hotter. A chip has to be cooled well enough to win that race, or be told to slow down.'
@@ -97,7 +97,7 @@ export default {
       },
       idea: {
         name: 'Heat is what jumps the hill',
-        lead: 'Electrons share out heat, and the lucky few with the most go over the top.',
+        lead: 'Electrons share out heat, and the lucky few go over the top.',
         body: [
           'The warmer it is, the more of them have enough. At room temperature, making the hill {floor} higher keeps out nine of every ten that would have crossed. At {hotAt} it takes {floorHot} to do the same.',
           'So a switch that is a hill will always leak, and always leak more as it warms. To do better you can cool it, or find a switch that does not ask heat for permission.'

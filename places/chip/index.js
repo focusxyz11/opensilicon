@@ -9,6 +9,7 @@
 import { DIE, BUMP, COAT, LAYERS, STACK_TOP, LIFTS, VIEW, TRAY, PIECE, STOPS, trayAt, halfOf } from './size.js';
 import { BLOCKS, CLUSTERS, hash, wiresOn, cutOpen, supplyPath, BUMP_AT } from './blocks.js';
 import { ACCENT } from '../../kit/styles.js';
+import { calm } from '../../kit/boxes.js';
 import { first, onLevel, along } from '../../kit/touch.js';
 import { part, word } from '../../words/index.js';
 import { BARED } from '../switch/layout.js';
@@ -289,6 +290,7 @@ export function createChip(stage, kit) {
       w.look.color.lerp(shade, 0.62 * deep);
       w.look.userData.side.lerp(shade, 0.35 + 0.3 * deep);
       w.look.metalness *= 1 - 0.6 * deep;
+      if (w.inPiece) calm(w.look, L.pitch * perNm, pale);
       /* a layer pointed at stands out: the others go pale */
       w.quiet = (w.quiet ?? 0) + ((hot !== null && hot !== i ? 1 : 0) - (w.quiet ?? 0)) * (1 - Math.exp(-dt / 0.12));
       if (w.inPiece && w.quiet > 0.005) { w.look.color.lerp(pale, 0.7 * w.quiet); w.look.userData.side.lerp(pale, 0.6 * w.quiet); }
@@ -346,13 +348,13 @@ export function createChip(stage, kit) {
       { ...name('blocks', 'memory'), at: SPOTS.memory, w, on: true },
       { ...name('blocks', 'logic'), at: SPOTS.logic, w, on: true },
       { ...name('wiring', 'thick'), at: [-s * 0.55, hi, -s * 0.5], w: piece * (1 - followed) },
-      { ...name('wiring', 'thin'), at: [-halfOf(3) * 0.75, yOf(3, apartNow), halfOf(3)], w: piece, left: true },
+      { ...name('wiring', 'thin'), at: [halfOf(3), yOf(3, apartNow), -halfOf(3) * 0.75], w: piece },
       { ...name('wiring', 'supply'), at: [path[12].to[0], yOf(12, apartNow) + LAYERS[12].tall, path[12].to[1]], w: piece }
     ];
   }
   function bars(span) {
     const y = STACK_TOP + COAT, w = inView(span, 1.05e8, 6.8e7, 4.8e7, 3.8e7);
-    return [{ from: [-half, y, half], to: [half, y, half], text: word('chip.labels.size', { side: Math.round(DIE.side / 1e6) }), w }];
+    return [{ from: [-half, y, -half], to: [-half, y, half], text: word('chip.labels.size', { side: Math.round(DIE.side / 1e6) }), w }];
   }
 
   /* what lies under the pointer, on the way down: { name, line, boxes to light, act }. act says what a click does:

@@ -6,6 +6,23 @@ import { mulberry } from './copies.js';
 
 const LIMIT = 3000, kept = new Map();
 export const CELLS = 201, SHOWN = 90;
+
+/* How new every cell still is, 0 to 1: how many of the cells round it, eight rows back and one to each side, no short
+   repeat explains; 1 from a quarter of them on. A repeat is the same cells 1 to 9 rows earlier, in place or moved by up to two cells. */
+const BACK = 8, LONGEST = 9;
+function freshOf(rows) {
+  const fresh = rows.map(() => new Float32Array(CELLS).fill(1)), run = new Uint8Array(CELLS), off = rows.map(() => new Uint8Array(CELLS));
+  for (let p = 1; p <= LONGEST; p++) for (let s = -2; s <= 2; s++) {
+    run.fill(0);
+    for (let j = p; j < rows.length; j++) {
+      const now = rows[j], was = rows[j - p], tall = Math.min(BACK, j - p + 1);
+      for (let i = 0; i < CELLS; i++) { off[j][i] = now[i] ^ was[(i + s + CELLS) % CELLS]; run[i] += off[j][i] - (j - p >= BACK ? off[j - BACK][i] : 0); }
+      for (let i = 0; i < CELLS; i++) fresh[j][i] = Math.min(fresh[j][i], Math.max(1 - tall / BACK, 4 * (run[(i + CELLS - 1) % CELLS] + run[i] + run[(i + 1) % CELLS]) / (3 * tall)));
+    }
+  }
+  return fresh;
+}
+
 export default {
   id: 'rule',
   about: 'What one rule of eight bits makes of a row of cells: how soon a row comes back, if it does',
@@ -26,9 +43,9 @@ export default {
         if (!period) { const k = key(row), was = seen.get(k); if (was !== undefined) period = drawn - was; else seen.set(k, drawn); }
       }
       if (kept.size > 40) kept.clear();
-      kept.set(n, { period, drawn, rows });
+      kept.set(n, { period, drawn, rows, fresh: freshOf(rows) });
     }
-    const { period, drawn, rows } = kept.get(n);
-    return { values: { period, rows: drawn }, verdict: period ? `It repeats every ${period} rows.` : `${drawn} rows, and nothing has come back.`, tradeoffs: ['To learn what some rules do, there may be no shorter way than to run them.'], passes: !period, picture: rows, number: n };
+    const { period, drawn, rows, fresh } = kept.get(n);
+    return { values: { period, rows: drawn }, verdict: period ? `It repeats every ${period} rows.` : `${drawn} rows, and nothing has come back.`, tradeoffs: ['To learn what some rules do, there may be no shorter way than to run them.'], passes: !period, picture: rows, fresh, number: n };
   }
 };

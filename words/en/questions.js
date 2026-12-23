@@ -127,7 +127,7 @@ export default {
   nature: {
     ask: 'If almost anything in nature can compute, what if anything remains beyond computation?',
     stands: 'Dominoes, water and light can all compute. So what can computing not do?',
-    drag: 'Drag across: 256 rules, each only eight bits long.',
+    drag: 'Drag across 256 rules. Repeats turn pale.',
     dare: 'Find a rule that never settles down.',
     won: 'Rule {score}: three thousand rows, and nothing has come back. Will it ever? There may be no way to know but to wait.',
     lost: 'This one settles down.',

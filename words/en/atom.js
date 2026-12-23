@@ -3,11 +3,11 @@
 export default {
   rail: 'Atom',
   line: 'silicon, carrying a current',
-  takes: { much: 'thousands', of: 'of electrons, to turn one switch on' },
+  takes: { much: 'thousands', of: 'of electrons, to turn it on' },
   levels: {
     stack: {
       name: 'One guest in the silicon',
-      lead: 'Every atom holds on to four others. One is of another kind, and it sets an electron free.',
+      lead: 'Every atom holds four others. One guest sets an electron free.',
       body: [
         'Pure [[silicon]] hardly carries a current: its electrons are busy holding the atoms together. Put in [[a guest|other]] with one electron too many, and that one wanders off. Out of stuff that neither carries nor blocks, you can now make both.',
         'The sheet that carries the current in the switch above is only about {cells} cells of this crystal thick. A few atoms more or less, and that switch turns on at another voltage.',
@@ -23,7 +23,7 @@ export default {
     },
     real: {
       name: 'The edge of a sheet',
-      lead: 'The sheet in the switch is only {cells} of these cells thick. Every atom stands where the crystal puts it.',
+      lead: 'The sheet in the switch is only {cells} of these cells thick.',
       body: [
         'This is the middle sheet of the switch above, cut open, at its upper edge. Over it lies [[the skin|skin]] that keeps the electrons in. Under it stands [[silicon]], row behind row, and the current runs through between.',
         'So little is there that one atom counts. [[A guest|other]] that strayed in, a bump along the edge, and this switch turns on at another voltage than the one beside it. That is why no two chips made from one drawing are the same.',
@@ -42,7 +42,7 @@ export default {
     heat: {
       real: {
         name: 'Heat is only trembling',
-        lead: 'Nothing flows, nothing burns. Heat is atoms that shake where they stand, and shake their neighbours.',
+        lead: 'Nothing flows, nothing burns. Atoms shake, and shake their neighbours.',
         body: [
           'An electron that is pushed along bumps into the crystal and leaves it shaking a little more. That is all that becomes of the energy a machine is given.',
           'The shaking is passed on from atom to atom, out through the whole chip, until something cooler takes it. No one can collect it again and send it back in step.',

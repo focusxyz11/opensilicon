@@ -52,9 +52,9 @@ export function createSpine(host, { onGo, onHome, onOver }) {
     /* gathered: 0 beside the plates, 1 at the left; ends: for each plate, where its left and its right corner lie on the
        page; column: where the column begins, from the left, or null where there is no room for it; at: which layer, between
        two of them too; problem: the layer it is at, or -1; show: 0 to 1; width: how wide the picture is, in words, inside a
-       layer; wires: standing between two layers; named: what is being pointed at; active: the layer that moves just now,
+       layer; there: the layer in view is the one it is at, and its caption says so; wires: standing between two layers; named: what is being pointed at; active: the layer that moves just now,
        or null when none is singled out; takes: for each layer { much, of, new } */
-    update({ gathered, ends, column, at, problem, show, width, wires, named, active, takes }) {
+    update({ gathered, ends, column, at, problem, there, show, width, wires, named, active, takes }) {
       const W = host.clientWidth, H = host.clientHeight, small = W <= 900, row = small ? 34 : ROW, left = small ? 12 : LEFT, top = (small ? H * 0.38 : H * 0.47) - 3.5 * row, k = mix(1, small ? 0.62 : 0.8, gathered), here = Math.round(at), out = Math.max(0, gathered * 8 - 7);   // what stands beside the names comes once they have arrived
       root.style.opacity = show.toFixed(3);
       root.inert = show < 0.5;
@@ -75,7 +75,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
       home.style.transform = `translate(${small ? 20 : left}px, ${(small ? 25 : top - row * 1.15).toFixed(1)}px) translateY(-50%)`;
       const beside = i => left + 12 + k * names[i].wide;
       if (problem >= 0) heldAt = problem;
-      held.style.visibility = problem >= 0 && out > 0.02 && !small ? 'visible' : 'hidden';
+      held.style.visibility = problem >= 0 && !there && out > 0.02 && !small ? 'visible' : 'hidden';
       held.style.transform = `translate(${beside(heldAt).toFixed(0)}px, ${(top + heldAt * row).toFixed(1)}px) translateY(-50%)`;
       const said = wires ? `${word('lab.frame.wires')} · ${width}` : width;
       if (across.textContent !== said) across.textContent = said;

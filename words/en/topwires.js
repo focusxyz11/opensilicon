@@ -6,7 +6,7 @@ export default {
   levels: {
     real: {
       name: 'The top wires',
-      lead: 'The view is now about as wide as a human hair. The widest wires bring power.',
+      lead: 'A view as wide as a human hair. The widest wires bring power.',
       body: [
         'A wire is like a pipe: a thin one resists. So the supply comes in on the widest wires there are, and narrows only near the end of its way.',
         'The thinner ones come in bundles and pieces, because each has somewhere to go.'
@@ -23,7 +23,7 @@ export default {
     heat: {
       real: {
         name: 'Which wires get warm',
-        lead: 'Long signal wires glow. The wide ones that bring the power stay pale.',
+        lead: 'Long signal wires glow. The wide power wires stay pale.',
         body: [
           'A signal wire is filled and emptied every time its bit changes, and that ends as heat. The wide wires hold the supply, which hardly moves, so there is little to fill.',
           'They lose a little in another way: a current rubs against the metal it runs through. That is why they are made so thick.'

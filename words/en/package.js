@@ -3,12 +3,12 @@
 export default {
   rail: 'Package',
   line: 'a chip and its memory, side by side',
-  takes: { much: '{wordNumbers}', of: 'numbers, and every one has to cross the road' },
+  takes: { much: '{wordNumbers}', of: 'numbers cross the road' },
   down: 'The large chip in its middle',
   levels: {
     stack: {
       name: 'The road between',
-      lead: 'One chip, its memory on both sides, and a road between that everything has to cross.',
+      lead: 'One chip, its memory beside it, and one road between.',
       body: [
         'While it writes for one reader, a byte that arrives is used for about one sum. To keep every calculator at work it would take about {could}. So with {answers} at once, {busy} are at work. Blue ones work, grey ones wait.',
         'The way out that is used today: write many answers at once, so that whatever crosses [[the road|road]] is used many times. Each answer still comes no faster than about {words} words a second, for that is how often the whole [[memory]] can be read.',

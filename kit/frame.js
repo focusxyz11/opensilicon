@@ -103,7 +103,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
   const measure = () => { taken = [levels, controls, big, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
   const seen = new ResizeObserver(measure);
   [host, levels, controls, big].forEach(e => seen.observe(e));
-  const boxOf = l => { const w = l.text.length * 6.4 + 12, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2, y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -42); return { x0: x, x1: x + w, y0: y, y1: y + 20 }; };
+  const boxOf = l => { const w = l.text.length * 7.1 + 14, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2, y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -42); return { x0: x, x1: x + w, y0: y, y1: y + 20 }; };
   const meet = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
   const onControls = l => { const b = boxOf(l); return taken.some(r => r.e.style.opacity !== '0' && meet(b, r)); };
 
@@ -115,7 +115,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
        here, the stack among them. One that does not is left hollow and cannot be chosen. show: 0 at the whole stack */
     setLevel(up, level, built, show) {
       const at = (1 - up) * (1 + level), now = Math.round(at);
-      stops.forEach((b, k) => { const has = built.includes(STOPS[k].id); if (b.disabled === has) { b.disabled = !has; b.title = has ? '' : word('lab.frame.notYet'); } b.setAttribute('aria-current', k === now ? 'true' : 'false'); });
+      stops.forEach((b, k) => { const has = built.includes(STOPS[k].id); if (b.disabled === has) { const name = word(`lab.levels.${STOPS[k].id}.name`); b.disabled = !has; b.textContent = has ? name : ''; b.title = has ? '' : word('lab.frame.notYet', { level: name }); b.setAttribute('aria-label', has ? name : b.title); } b.setAttribute('aria-current', k === now ? 'true' : 'false'); });
       knob.style.left = `${(at / (STOPS.length - 1)) * 100}%`;
       levels.style.opacity = show.toFixed(3);
       levels.style.visibility = show > 0.02 ? 'visible' : 'hidden';
@@ -125,6 +125,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
     /* answers: how many are asked for at once; all: words a second of each machine at that; took: J for each word; which: the one in view. left:
        where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
     setGive(answers, all, took, which, left, gathered) {
+      give.classList.toggle('used', answers > 1);
       giveN.textContent = answers.toLocaleString('en-US');
       const v = Math.log2(answers) / top;
       if (Math.abs(Number(giveSlider.value) - v) > 0.006) giveSlider.value = v;
@@ -182,7 +183,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
       while (labelEls.length < list.length) { const e = el('span', 'label'); names.append(e); labelEls.push(e); }
       for (let i = list.length; i < labelEls.length; i++) { labelEls[i].style.opacity = '0'; labelEls[i].style.pointerEvents = 'none'; delete labelEls[i].dataset.lit; }
       list.forEach((l, i) => {
-        const e = labelEls[i], edge = host.clientWidth <= 900 ? 46 : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || !onControls(l)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
+        const e = labelEls[i], edge = host.clientWidth <= 900 ? 46 : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || (!onControls(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
         e.style.pointerEvents = show ? '' : 'none';   // a name that is gone is not in the way of the one that is there
         if (one && show) e.dataset.lit = l.id === lit ? 'on' : 'off'; else delete e.dataset.lit;
@@ -209,7 +210,12 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
         line.style.width = `${len.toFixed(1)}px`;
         line.style.transform = `rotate(${Math.atan2(dy, dx).toFixed(4)}rad)`;
         if (t.textContent !== b.text) t.textContent = b.text;
-        t.style.transform = `translate(${(dx / 2).toFixed(1)}px, ${(Math.max(0, dy) + 10).toFixed(1)}px) translateX(-50%)`;
+        /* its size stands right beside the middle of the bar: under a level one, else on the side away from the picture's middle */
+        let nx = -dy / (len || 1), ny = dx / (len || 1);
+        if (Math.abs(dx) > 2 * Math.abs(dy) ? ny < 0 : nx * (b.a[0] + dx / 2 - innerWidth / 2) < 0) { nx = -nx; ny = -ny; }
+        const room = 7.1 * b.text.length + 24, edge = b.a[0] + dx / 2 + nx * (10 + room);
+        if (edge < 44 || edge > innerWidth) { nx = 0; ny = Math.max(dy, -dy) / 20 + 1; }   // no room at its side: under its end
+        t.style.transform = `translate(${(dx / 2 + nx * 10).toFixed(1)}px, ${(dy / 2 + ny * 10).toFixed(1)}px) translate(${(50 * nx - 50).toFixed(1)}%, ${(50 * Math.min(1, ny) - 50).toFixed(1)}%)`;
       });
     },
     slider, giveSlider

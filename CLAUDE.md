@@ -33,4 +33,4 @@ Everything has an address: `gate/idea`, `gate/real+heat`, or `gate/stack~adds` i
 - **A new rule is a new test,** in `tests/system.test.js`; else the owner judges it.
 - **Replace, never add beside.**
 
-Check with `npm test`, then look: `npm run shots`. The old lab (focusxyz11/open-silicon-lab) is frozen.
+Check with `npm test` and `npm run check`, then look: `npm run shots`. The old lab is frozen.

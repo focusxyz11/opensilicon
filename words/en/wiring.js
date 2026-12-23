@@ -6,7 +6,7 @@ export default {
   levels: {
     real: {
       name: 'One piece of the wiring',
-      lead: 'Fifteen layers in the width of a red blood cell, cut open. Point at a layer; click to go to it.',
+      lead: 'Fifteen layers of wire, in the width of a red blood cell.',
       body: [
         'Each layer runs across the one below it, like streets and avenues, so any two places can be joined with a few turns.',
         'Parts that talk want to sit close, because every step of wire costs time and energy. Parts that work get hot, and want to sit apart. All of it has to fit in the same small block.',
@@ -25,7 +25,7 @@ export default {
     heat: {
       real: {
         name: 'Distance is heat',
-        lead: 'The longer the wire, the deeper its colour. All of it has to be filled and emptied.',
+        lead: 'The longer the wire, the deeper its colour.',
         body: [
           'A wire is a thing to fill. Each time a signal changes, charge has to come or go along its whole length, and the energy that took ends as heat.',
           'A millimetre of ordinary wire takes about as much charge as the gates of {gates} switches, each a micrometre wide. Doing something is cheap. Telling somebody far away is not.',

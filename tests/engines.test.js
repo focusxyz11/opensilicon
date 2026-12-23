@@ -1,6 +1,7 @@
 /* The engines against the figures of the old lab they were ported from (by way of the second start's tests), and
    the engine contract every number in the frame goes through. */
 
+import ruleEngine from '../engines/rule.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
@@ -107,4 +108,11 @@ test('many options and few looks: more people see more until they have too much 
   assert.ok(top > 20 && top < 40 && most[0] === 60 && most[59] < most[top]);
   assert.ok(!judge(looking, { made: 5000, people: 1 }).passes && judge(looking, { made: 1500, people: 30 }).passes);
   near(judge(looking, { made: 120, people: 1 }).values.found, 0.5, 1e-9, 'half of them seen');
+});
+
+test('a rule that settles down falls quiet in its picture, and one that never does stays in ink', () => {
+  const left = rule => { const { fresh } = runEngine(ruleEngine, { rule }), rows = [...fresh.slice(30, 40)]; return rows.reduce((s, r) => s + r.reduce((a, v) => a + v, 0) / r.length, 0) / rows.length; };
+  for (const rule of [0, 4, 73, 108, 170, 184]) assert.ok(left(rule) < 0.1, `rule ${rule} still has ${left(rule).toFixed(2)} of its ink`);
+  for (const rule of [30, 90]) assert.ok(left(rule) > 0.6, `rule ${rule} has only ${left(rule).toFixed(2)}`);
+  assert.ok(left(110) > 0.25 && left(110) < 0.75, 'rule 110 is both: a few things that move over a ground that repeats');
 });
