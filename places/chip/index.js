@@ -354,7 +354,7 @@ export function createChip(stage, kit) {
   }
   function bars(span) {
     const y = STACK_TOP + COAT, w = inView(span, 1.05e8, 6.8e7, 4.8e7, 3.8e7);
-    return [{ from: [-half, y, half], to: [half, y, half], text: word('chip.labels.size', { side: Math.round(DIE.side / 1e6) }), w }];
+    return [{ from: [-half, y, -half], to: [-half, y, half], text: word('chip.labels.size', { side: Math.round(DIE.side / 1e6) }), w }];
   }
 
   /* what lies under the pointer, on the way down: { name, line, boxes to light, act }. act says what a click does:

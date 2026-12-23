@@ -22,7 +22,7 @@ export default {
     },
     real: {
       name: 'Four switches, joined',
-      lead: 'The same gate, at true size. A 0 only while both inputs are 1.',
+      lead: 'At true size. It gives 0 only while both inputs are 1.',
       body: [
         'Two switches stand one after the other between the [[output|out]] and the [[ground rail|groundRail]]. Only if both are open is the wire joined to the ground. The other two stand side by side toward the [[supply rail|supplyRail]], and each of them alone is enough to join it there.',
         'One after the other means both. Side by side means either. That is all the thinking a gate does, and it is done by where things lie.',

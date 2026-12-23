@@ -210,7 +210,12 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
         line.style.width = `${len.toFixed(1)}px`;
         line.style.transform = `rotate(${Math.atan2(dy, dx).toFixed(4)}rad)`;
         if (t.textContent !== b.text) t.textContent = b.text;
-        t.style.transform = `translate(${(dx / 2).toFixed(1)}px, ${(Math.max(0, dy) + 10).toFixed(1)}px) translateX(-50%)`;
+        /* its size stands right beside the middle of the bar: under a level one, else on the side away from the picture's middle */
+        let nx = -dy / (len || 1), ny = dx / (len || 1);
+        if (Math.abs(dx) > 2 * Math.abs(dy) ? ny < 0 : nx * (b.a[0] + dx / 2 - innerWidth / 2) < 0) { nx = -nx; ny = -ny; }
+        const room = 7.1 * b.text.length + 24, edge = b.a[0] + dx / 2 + nx * (10 + room);
+        if (edge < 44 || edge > innerWidth) { nx = 0; ny = Math.max(dy, -dy) / 20 + 1; }   // no room at its side: under its end
+        t.style.transform = `translate(${(dx / 2 + nx * 10).toFixed(1)}px, ${(dy / 2 + ny * 10).toFixed(1)}px) translate(${(50 * nx - 50).toFixed(1)}%, ${(50 * Math.min(1, ny) - 50).toFixed(1)}%)`;
       });
     },
     slider, giveSlider

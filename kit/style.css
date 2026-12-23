@@ -291,7 +291,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .bar i::before, .bar i::after { content: ''; position: absolute; top: -4px; width: 1.5px; height: 9.5px; background: var(--ink); }
 .bar i::before { left: 0; }
 .bar i::after { right: 0; }
-.bar span { position: absolute; left: 0; top: 0; font-size: 13px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 0 3px var(--sky), 0 0 6px var(--sky); }
+.bar span { position: absolute; left: 0; top: 0; font-size: 13px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; padding: 1px 6px 2px; border-radius: 4px; background: color-mix(in srgb, var(--paper) 88%, transparent); }
 
 /* the big question that stands over the picture, as itself */
 .big-ask { appearance: none; position: absolute; left: 50%; top: 62px; translate: -50% 0; width: min(700px, calc(100% - 80px)); padding: 6px 20px 8px; border: 0; border-radius: 8px; background: none; font: 400 30px/1.12 'Instrument Serif', Georgia, serif; color: var(--ink); text-align: center; text-wrap: balance; cursor: pointer; opacity: 0; visibility: hidden; }
