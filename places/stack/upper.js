@@ -118,13 +118,23 @@ export function pack(stage, group, b, adds = false) {
       const y0 = y + 0.9 + f * 0.82, y1 = y0 + 0.6;
       for (const q of [0, 1]) { const z0 = cz - 4.4 + q * 4.4; b.add('memory', x0 + 0.3, x1 - 0.3, y0, y1, z0 + 1.45, z0 + 4.35); for (let c = 0; c < (f === 7 ? 8 : 1); c++) { const w = (x1 - x0 - 0.6) / (f === 7 ? 8 : 1); hands.push(b.add('work', x0 + 0.3 + c * w, x0 + 0.3 + (c + 1) * w - (f === 7 ? 0.25 : 0), y0, y1 + (f === 7 ? 0.25 : 0), z0, z0 + 1.4)); } }
     }
-    for (let r = -3; r <= 3; r++) { const z = cz + r * 1.1; b.add('copper', s < 0 ? -26.4 : 16.3, s < 0 ? -16.3 : 26.4, y, y + 0.16, z - 0.16, z + 0.16); roads.push({ s, z }); }
+    for (let r = -3; r <= 3; r++) { const z = cz + r * 1.1; roads.push({ s, z, n: b.add('copper', s < 0 ? -26.4 : 16.3, s < 0 ? -16.3 : 26.4, y, y + 0.16, z - 0.16, z + 0.16) }); }
   }
   b.done();
-  const n = adds ? 9 : 126, run = createBalls(stage, group, n, 'moves');
+  /* the road grows wider under the visitor's hand: its lanes broaden until they close up, and more numbers cross at once. A
+     number keeps its pace, so nothing hurries */
+  const n = adds ? 9 : 504, run = createBalls(stage, group, n, 'moves'), lanes = roads.map(r => b.box(r.n));
+  let wide = 1;
   return {
-    update(t, { busy, made = 1 }) {
-      for (let i = 0; i < n; i++) { const r = roads[(adds ? i * 5 : i) % roads.length], u = adds && i % 2 ? 1 - (t * 0.3 + chance(i, 1)) % 1 : (t * (adds ? 0.3 : 0.55) + chance(i, 1)) % 1, x = r.s * mix(26.2, 16.4, u); run.put(i, x, y + 0.5, r.z, 0.36); }
+    update(t, { busy, made = 1, road = 1, dt = 0, still }) {
+      if (!adds && Math.abs(road - wide) > 1e-3) {
+        wide += (road - wide) * (still ? 1 : 1 - Math.exp(-dt / 0.16));
+        if (Math.abs(road - wide) <= 1e-3) wide = road;
+        const half = 0.55 * (1 - Math.exp(-0.344 * wide));
+        roads.forEach((r, i) => { const k = lanes[i]; b.set(r.n, [k[0], k[1], k[2], y + 0.16 + 0.05 * Math.log2(Math.max(1, wide)), r.z - half, r.z + half]); });
+      }
+      const seen = adds ? n : Math.min(n, 126 * wide ** 0.62);
+      for (let i = 0; i < n; i++) { const r = roads[(adds ? i * 5 : i) % roads.length], u = adds && i % 2 ? 1 - (t * 0.3 + chance(i, 1)) % 1 : (t * (adds ? 0.3 : 0.55) + chance(i, 1)) % 1, x = r.s * mix(26.2, 16.4, u); run.put(i, x, y + 0.5, r.z + (i >= 126 ? (chance(i, 3) - 0.5) * 0.8 : 0), 0.36 * Math.max(0, Math.min(1, seen - i))); }
       run.send();
       /* which adders work just now: as many as the engine says, never the same ones for long */
       cells.forEach((c, i) => b.tint(c, 'wait', 'work', works(i, t, adds ? 0.02 : busy)));

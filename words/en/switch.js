@@ -4,6 +4,7 @@ export default {
   rail: 'Switch',
   line: 'a transistor, on or off',
   takes: { much: 'four switches', of: 'in every gate' },
+  changed: { much: 'four switches', of: 'in every gate, at {supply}' },
   down: 'A corner of one of its sheets',
   levels: {
     stack: {
@@ -11,14 +12,16 @@ export default {
       lead: 'The gate pulls, and electrons cross. It lets go, and they stop.',
       body: [
         'Three thin [[sheets]] run from [[one end|from]] to [[the other|to]], with the [[gate]] wrapped round them. Its voltage alone decides whether anything gets through.',
-        'Everything a computer does comes down to this, done very often, and never to anything more.'
+        'That voltage can be lowered: it is at {supply}. Every flip then costs less, {heat} of what it did at {start}. But the gate pulls more weakly, so the whole chip takes longer. As long as it waits for the road anyway, that hardly shows.',
+        'Go too low, and two things go wrong. A slow machine is awake for longer, and that costs more than the flips save. And no two switches are quite alike, so on some chips the worst one stops working.'
       ],
+      turn: 'At which voltage does a word cost the least? And how many chips still work there?',
       asks: [
         'What are the sheets made of?',
         'How does it work?'
       ],
       keeps: 'Which part is where, and what each of them does.',
-      guess: 'The heights: the whole switch is pressed flat to fit its plate. The front of the gate is cut away.'
+      guess: 'The heights: the whole switch is pressed flat to fit its plate. And which chips stop working when: that is known from an older transistor only, and carried over.'
     },
     real: {
       name: 'One switch',

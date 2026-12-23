@@ -264,14 +264,14 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
     },
     /* the numbers, at the world's state */
     values(v, s) { values = v; state = s; fill(lead); fill(page); },
-    /* the problem: { here: whether it is at the layer in view, layer: its name, why, whole: the whole stack is in view; other: the number of the machine that is an answer to it, or null, and asks: how it is offered }, or null */
+    /* the problem: { here: whether it is at the layer in view, layer: its name, why, whole: the whole stack is in view; other: the number of the machine that is an answer to it, or null, and asks: how it is offered; changed: whether the layer in view was changed by hand }, or null */
     trouble(t) {
-      const key = t ? `${t.here}${t.layer}${t.why}${t.whole}${t.asks}` : '';
+      const key = t ? `${t.here}${t.layer}${t.why}${t.whole}${t.changed}${t.asks}` : '';
       if (trouble.dataset.is === key) return;
       trouble.dataset.is = key;
-      trouble.hidden = !t || !(t.whole || t.here);
+      trouble.hidden = !t || !(t.whole || t.here || t.changed);
       there.hidden = !t || !t.whole;
-      other.hidden = !t || t.other === null || !(t.whole || t.here);
+      other.hidden = !t || t.other === null || !(t.whole || t.here || t.changed);
       if (!t) return;
       if (!other.hidden) { other.dataset.to = t.other; other.textContent = t.asks; }
       troubleAt.textContent = t.here ? word('lab.frame.troubleHere') : word('lab.frame.trouble', { layer: t.layer });

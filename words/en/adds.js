@@ -6,7 +6,7 @@ export default {
   line: 'small adders inside the memory, so the numbers stay where they are',
   whatIf: 'What if the memory could add?',
   slow: 'Every adder is busy, and its switches are slow.',
-  road: 'Numbers leave the memory too slowly.',
+  rest: "The big chip's own work takes longest now.",
   lines: {
     package: 'memory with adders in it, and a quiet road',
     chip: 'a memory chip, an adder in every bank',
@@ -31,7 +31,7 @@ export default {
       lead: 'The adders go to the numbers. Four layers change, four never notice.',
       body: [
         "Today's machine waits because every number has to cross one road. So turn it round: leave the numbers in the memory, and put small adders in there with them. Only questions and answers still use the road.",
-        'On paper this writes about {timesAdds} words for every one of today\'s, for one answer at a time. One that was built came nowhere near that: nearly {pimFaster} times, on one job. And it has nothing in reserve. With {answers} at once it writes {allAdds} words a second, all together, and today\'s machine {allToday}.',
+        'By our sum this writes about {timesAdds} words for every one of today\'s, for one answer at a time. One that was built reached nearly {pimFaster} times, on one job. The way inside is far wider than that, but the big chip still has all its other work to do. And there is nothing in reserve: with {answers} at once it writes {allAdds} words a second, all together, and today\'s machine {allToday}.',
         'It is the same with energy. A word takes {takesAdds} here and {takesToday} there. A short way costs less than a long one, and a word that is soon done keeps the machine awake for less long. But what today\'s machine has brought over its road once serves all its answers. Here every answer reads everything again.',
         'So neither is the better machine. It depends on what you ask of it, and also on what you count: for a while the faster one is the one that takes more.'
       ],
@@ -42,7 +42,7 @@ export default {
         'What was the matter with the old one?'
       ],
       keeps: 'Which layers change, and which do not.',
-      guess: 'The size of it: one maker\'s sample, copied until it holds as much as today\'s, and the energy as it was simulated, not measured. Every speed is the most that the parts allow: real machines reach less. A real machine keeps the big chip too, and hands it the sums when many answers are wanted.'
+      guess: 'The size of it: one maker\'s sample, copied until it holds as much as today\'s. How fast it reads inside and the energy were simulated, not measured. And the big chip\'s other work: we take it to be the same as today\'s.'
     },
     mind: {
       name: 'The same mind',
@@ -77,7 +77,7 @@ export default {
       lead: 'The sums are done inside the memory. Only answers cross.',
       body: [
         'Blue is at work, and now that is [[the memory|memory]]. Every one of its chips has {banks} small adders, one beside each bank. Together they read {inside} times as much as could ever leave by [[the road|road]].',
-        '[[The big chip|rest]] hands out the work, collects the answers, and does what is left. For this kind of sum it is far too large.',
+        '[[The big chip|rest]] hands out the work, collects the answers, and does what is left. For the sums it is no longer needed. But with one answer at a time, what is left is what takes longest.',
         'This has been built. In {pimYear} a maker put adders into the memory of an ordinary package: on one job it ran nearly {pimFaster} times as fast, for {pimSaved} less energy.'
       ],
       turn: 'Go back to today\'s machine and compare: which part is blue, and which is grey?',
@@ -86,7 +86,7 @@ export default {
         'What did the road look like before?'
       ],
       keeps: 'What crosses the road, and what no longer has to.',
-      guess: 'How much the big chip still does. We draw it nearly at rest.'
+      guess: 'How much of its other work the big chip still has to do. We take it to be the same as today\'s.'
     },
     chip: {
       name: 'A memory chip with hands',
@@ -165,7 +165,7 @@ export default {
     }
   },
   labels: {
-    package: { memory: 'memory at work', road: 'a quiet road', rest: 'the big chip, resting' },
+    package: { memory: 'memory at work', road: 'a quiet road', rest: 'the big chip' },
     chip: { hands: 'its adders', io: 'the way out', banks: 'one bank' },
     blocks: { memory: 'one bank of memory', adders: 'its adders', answer: 'one answer' },
     switch: { gate: 'gate', skin: 'a thick skin', from: 'one end', to: 'the other' }

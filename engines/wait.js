@@ -1,44 +1,60 @@
-/* How much of a machine waits, how fast it writes, and what a word costs. A mind writes a word by reading everything it
-   has learned once, and doing two small sums, a multiply and an add, with each number it reads; so every byte that
-   arrives is used for one sum an answer. Write many answers at once and each number that arrives is used as many times.
+/* How long a machine takes for a word, what of that it waits for, and what the word costs in energy. A mind writes a word
+   by reading all it has learned once, and doing two small sums with each number it reads. Every answer it is writing also
+   has to be read back, as far as it has come. And there is the rest: everything a chip does between those sums.
 
-   One law judges every machine: it can go no faster than its road brings numbers, and no faster than its adders add; and
-   a word takes the energy of what is read for it and of its sums. What differs is the figures (MACHINES, in the order of
-   lab/atlas.js). Today's chip could do hundreds of sums in the time a byte takes to arrive, so the road is its trouble
-   until many answers share it. In memory that adds, the road is the short way from a bank to its own adder: sixteen times
-   as wide, and there is one for every bank. But the adders are only as quick as that road; they have nothing to spare for
-   a second answer, and what they are made of is why (`slow`).
+   One law judges every machine: a word takes the time of all four, one after the other,
+     the mind over the road + the answers over the road + the sums + the rest,
+   and the longest of them is what holds the machine up. Read once, the mind serves every answer that is being written; the
+   others grow with each of them. It is plain, and it is close: for real minds of 24 GB and more on a real H100 and H200 it
+   comes within a tenth or so (tests/engines.test.js).
 
-   With the energy it is the same. A long way costs more than a short one, and a machine that is on takes power for as
-   long as the word takes, busy or not. Today's machine can share both: what is read once serves every answer. In the
-   memory each answer reads everything again.
+   What a visitor can change in today's machine: how wide its road is, and the voltage of its switches. A lower voltage
+   makes the sums and the rest slower (engines/clock.js) and cheaper; the memory has a clock of its own and does not notice.
 
-   A roofline, the plainest there is. Left out: each answer also needs memory of its own, and everything that keeps a chip
-   from its best: a real one writes slower than this. The new machine is one maker's sample, copied until it holds as much
-   as today's; what it takes to add inside was simulated. It keeps the big chip, so it takes as much to stay awake. */
+   In memory that adds, the mind is never brought: it is read inside, and again for every answer, by adders that are only
+   as quick as that. The rest stays with the big chip. So a way inside forty times as wide does not make a machine forty
+   times as fast.
+
+   With the energy it is the same. A long way costs more than a short one, and a machine that is on takes power for as long
+   as the word takes, busy or not. */
 
 import { figure } from './data/facts.js';
+import { runEngine } from './contract.js';
+import clock, { V_TOP, V_LOW } from './clock.js';
 
-const F = (id, k) => figure(id, k).value, AWAKE = F('word-measured', 'awake'), INSIDE = F('adding-inside', 'perBit') / (F('adding-inside', 'share') / 100) * 8e-12;   // W; J for a byte read and used inside the memory
-const H = k => figure('nvidia-h100', k).value, A = k => figure('memory-with-adders', k).value, BYTES = 2;   // a number kept in 16 bits
-/* bytes and sums a second, and what holds it when its sums are all done; J for a byte read and for a sum, and whether all
-   the answers share one reading */
-export const MACHINES = [
-  { road: H('road') * 1e9, sums: H('sums') * 1e12, full: 'sums', read: F('word-measured', 'read') * 1e-9, sum: F('sums-measured', 'perSum') * 1e-12, shares: true },
-  { road: A('inside') * 1e9 * (H('holds') / A('holds')), sums: A('sums') * 1e9 * (H('holds') / A('holds')), full: 'slow', read: INSIDE, sum: 0, shares: false }   // its sums are in what the reading takes
-];
+const F = (id, k) => figure(id, k).value, M = k => F('h100-measured', k), A = k => F('memory-with-adders', k);
+const MIND = F('one-mind', 'size'), SAID = F('answer-in-memory', 'word') * F('answer-in-memory', 'words') / 1e6;   // GB: what the mind has learned, and one answer
+export const NUMBERS = MIND * 1e9 / 2, ROAD = M('road') / 1000;   // numbers of 16 bits; TB a second, of today's machine
+/* how many answers find room beside the mind */
+export const FITS = Math.floor((M('holds') * F('answer-in-memory', 'usable') / 100 - MIND) / SAID);
+const REST = F('one-mind', 'rest') / 1000, AWAKE = F('word-measured', 'awake'), SUMS = 2 * NUMBERS;   // s; W; sums for one word
+const PER_SUM = F('sums-measured', 'perSum') * 1e-12, READ = F('word-measured', 'read'), KEPT = M('memoryPower') / M('road');   // J; J/GB: what a byte takes all the way in, and the memory's own part of it
+/* reading and adding inside: how fast a memory as large as today's does it, in GB a second, and what a GB takes, in J */
+const INSIDE = A('inside') * (M('holds') / A('holds')) * F('adds-simulated', 'reached') / 100, TAKES = F('adding-inside', 'perBit') / (F('adding-inside', 'share') / 100) * 8 / 1000;
 
 export default {
   id: 'wait',
-  about: 'The share of its sums a machine gets to do while it writes, how fast it writes, what a word costs in energy, and what holds it up',
-  source: "The makers' figures for NVIDIA's H100 and SK hynix's GDDR6-AiM (facts.js); energies measured on a GH200 and an H100, and simulated for such a memory; the roofline of Williams, Waterman and Patterson",
-  inputs: { answers: { unit: 'answers at once', range: [1, 1024], default: 1 }, machine: { unit: 'which machine, counted as in lab/atlas.js', range: [0, 1], default: 0 } },
-  outputs: {
-    could: { unit: 'sums a byte', kind: 'modeled' }, busy: { unit: '%', kind: 'modeled' }, words: { unit: 'words a second for each answer, at most', kind: 'modeled' }, all: { unit: 'words a second for all of them', kind: 'modeled' }, energy: { unit: 'J for a word', kind: 'modeled' }
+  about: 'How long a machine takes for a word and what it waits for, how fast it writes, and what a word costs in energy',
+  source: "Measured on NVIDIA's H100 (Ma and others, 2026); SK hynix's GDDR6-AiM, and machines simulated around it (facts.js); the law is ours, a sum of four times",
+  inputs: {
+    answers: { unit: 'answers at once', range: [1, FITS], default: 1 }, machine: { unit: 'which machine, counted as in lab/atlas.js', range: [0, 1], default: 0 },
+    road: { unit: 'TB a second', range: [1, 22], default: ROAD }, supply: { unit: 'V', range: [V_LOW, V_TOP], default: V_TOP }
   },
-  run({ answers, machine }) {
-    const m = MACHINES[machine], could = m.sums / m.road, does = (2 / BYTES) * answers, busy = Math.min(1, does / could), words = (m.road / (H('holds') * 1e9)) * Math.min(1, could / does), road = does < could, bytes = H('holds') * 1e9;
-    const energy = (m.read * bytes) / (m.shares ? answers : 1) + m.sum * bytes * (2 / BYTES) + AWAKE / (words * answers);
-    return { values: { could, busy: busy * 100, words, all: words * answers, energy }, limit: road ? 'road' : m.full, verdict: road ? 'The road from memory holds it up.' : 'The sums hold it up.', tradeoffs: ['More answers at once keep the sums busy and share what is read, and need more memory.'] };
+  outputs: {
+    ms: { unit: 'ms for a word', kind: 'modeled' }, waits: { unit: '% of the time', kind: 'modeled' }, busy: { unit: '% of its sums', kind: 'modeled' }, words: { unit: 'words a second for each answer', kind: 'modeled' }, all: { unit: 'words a second for all of them', kind: 'modeled' },
+    energy: { unit: 'J for a word', kind: 'modeled' }, pace: { unit: 'of its fastest', kind: 'modeled' }
+  },
+  run({ answers: n, machine, road, supply }) {
+    const { pace } = runEngine(clock, { supply }).values, cheap = (supply / V_TOP) ** 2, wide = road * 1000, sum = n * SUMS / (M('sums') * 1e12);
+    const part = machine
+      ? { road: n * SAID / wide, slow: n * MIND / INSIDE, rest: REST / pace }
+      : { road: (MIND + n * SAID) / wide, sums: sum / pace, rest: REST / pace };
+    const time = Object.values(part).reduce((a, b) => a + b, 0), most = Object.keys(part).reduce((a, b) => (part[b] > part[a] ? b : a));
+    /* switches made slow hold it up when, at their fastest, something else would */
+    const own = !machine && pace < 1 && most !== 'road' && part.road >= Math.max(sum, REST);
+    const limit = own ? 'dim' : most === 'road' && n >= FITS ? 'full' : most;
+    const all = n / time, far = (KEPT + (READ - KEPT) * cheap) * ((machine ? 0 : MIND / n) + SAID);
+    const energy = far + (machine ? TAKES * MIND : PER_SUM * SUMS * cheap) + AWAKE / all;
+    return { values: { ms: time * 1000, waits: part.road / time * 100, busy: (machine ? part.slow : sum) / time * 100, words: 1 / time, all, energy, pace }, limit, verdict: `It waits longest for: ${limit}.`, tradeoffs: ['More answers at once share what is read, and need more memory.'] };
   }
 };

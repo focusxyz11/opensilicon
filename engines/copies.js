@@ -13,7 +13,12 @@
 import D from './data/sky130.js';
 import { figure } from './data/facts.js';
 import { keyOf } from './sky130.js';
+import { V_TOP, V_LOW } from './clock.js';
 
+/* The transistor whose spread is known is an old one, made for 1.8 V; the lab's voltages are a new chip's. Each is taken as
+   the same share of its own highest: a guess, for no maker says how many of its chips die at a low voltage. */
+const NOMINAL = 1.8;
+export const asOld = v => v * NOMINAL / V_TOP;
 export const CHIPS = 240;
 export const GOAL = { copies: figure('nvidia-h100', 'transistors').value * 1e9, years: 10, alive: 0.99 };
 const DECADES = 4, WEAR_EXP = 0.2;
@@ -41,8 +46,8 @@ function between(Tc, f) {
   return v[1] + (Tc - T[1]) / (T[2] - T[1]) * (v[2] - v[1]);
 }
 
-function ensemble({ supply, copies, years, width, length, temperature, wear, batch }) {
-  const W = nearest(D.W, width), L = nearest(D.L, length), run = (c, t) => D.runs[keyOf(c, t, W, L)];
+function ensemble({ supply: given, copies, years, width, length, temperature, wear, batch }) {
+  const supply = asOld(given), W = nearest(D.W, width), L = nearest(D.L, length), run = (c, t) => D.runs[keyOf(c, t, W, L)];
   const vt = between(temperature, t => run('tt', t).vt), ss = between(temperature, t => run('tt', t).ss) / 1000;
   const g = between(temperature, t => (run('ss', t).vt - run('ff', t).vt) / 6);
   const sigma = AVT / Math.sqrt(W * L) / 1000;   // V, copy to copy within one chip
@@ -60,7 +65,7 @@ function ensemble({ supply, copies, years, width, length, temperature, wear, bat
     fates.push(fate);
     if (fate === 2) dead++; else if (fate === 1) worn++;
   }
-  return { fates, dead: dead / CHIPS, worn: worn / CHIPS, alive: 1 - (dead + worn) / CHIPS, sigma, limit };
+  return { fates, dead: dead / CHIPS, worn: worn / CHIPS, alive: 1 - (dead + worn) / CHIPS, sigma, limit: limit / asOld(1) };
 }
 
 export default {
@@ -68,7 +73,7 @@ export default {
   about: "A chip's worth of copies, each a little different, over years: the worst decides whether the chip lives",
   source: "before-zero places/switch/engines/copies.js; spreads from engines/data/sky130.js (Pelgrom's rule)",
   inputs: {
-    supply: { unit: 'V', range: [0.8, 1.8], default: 1.1 },
+    supply: { unit: 'V', range: [V_LOW, V_TOP], default: V_TOP },
     copies: { unit: 'copies', range: [1e3, 1e11], default: GOAL.copies },
     years: { unit: 'years', range: [1, 20], default: GOAL.years },
     width: { unit: 'µm', range: [D.W[0], D.W.at(-1)], default: 1 },

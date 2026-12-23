@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 23 addresses built**, 2 machines, 11,276 words, one language, 23 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 23 addresses built**, 2 machines, 11,570 words, one language, 31 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -27,8 +27,8 @@ Heat can be followed through every place marked in the last column: 9 findings m
 
 | Machine | Its problem | Layers it changes |
 | --- | --- | --- |
-| Today's machine | Package: Numbers arrive too slowly.<br>Chip: Every calculator is busy. | ○ |
-| Memory that adds | Package: Numbers leave the memory too slowly.<br>Switch: Every adder is busy, and its switches are slow. | Package, Chip, Block, Switch |
+| Today's machine | Package: Numbers arrive too slowly.<br>Package: Its memory is full: no more answers fit.<br>Chip: The calculators have the most to do.<br>Chip: All the other work of the chip takes longest now.<br>Switch: The switches are too slow now.<br>Switch: On too many chips the worst switch fails. | ○ |
+| Memory that adds | Package: The big chip's own work takes longest now.<br>Switch: Every adder is busy, and its switches are slow. | Package, Chip, Block, Switch |
 
 Each goes through every layer: 9 findings more, at `place/stack~machine`.
 
@@ -36,10 +36,10 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 
 | Address | Our guess |
 | --- | --- |
-| `whole/stack` | That there are eight, and where one ends and the next begins. Every plate is drawn at a scale of its own. And every speed is the most that the parts allow: a real machine reaches less. |
+| `whole/stack` | That there are eight, and where one ends and the next begins. Every plate is drawn at a scale of its own. |
 | `mind/stack` | The words, and how much each of them is looked at. A real one has many more layers. |
 | `machine/stack` | Where things lie. In the real one some of them stand one above the other. |
-| `package/stack` | That every number crosses once a word. We leave out that each answer needs memory of its own, which runs out first. |
+| `package/stack` | How long an answer is, and that all the other work of the chip takes as long however wide the road. Today's speeds come close to measured ones. Nobody has measured the widest roads like this. |
 | `chip/stack` | Where each thing lies, for no floor plan is published. The plate is a strip of the one you find inside. |
 | `chip/real` | Where each part lies, and that the chip is square. Its bumps are drawn far too large and too few. |
 | `blocks/stack` | How it is laid out. Time is slowed down very far. |
@@ -52,7 +52,7 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 | `gate/cutaway` | The gate's own wiring. |
 | `gate/larger` | How many electrons: a few dozen stand for the real number. |
 | `gate/idea` | The shape of the hills. |
-| `switch/stack` | The heights: the whole switch is pressed flat to fit its plate. The front of the gate is cut away. |
+| `switch/stack` | The heights: the whole switch is pressed flat to fit its plate. And which chips stop working when: that is known from an older transistor only, and carried over. |
 | `switch/real` | How far the parts go on out of sight. |
 | `switch/cutaway` | The skin around each sheet: it has no published figure. |
 | `switch/larger` | How many electrons: a few dozen stand for billions. |
@@ -68,10 +68,10 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 | `switch/real+heat` | Which of these switches are busy just now. |
 | `switch/idea+heat` | The shape of the hill. The step for each ten times is an exact law, ln 10 × kT/q. |
 | `atom/real+heat` | The shaking: real atoms shake far less, and far faster. And how much warmer it is on one side. |
-| `whole/stack~adds` | The size of it: one maker's sample, copied until it holds as much as today's, and the energy as it was simulated, not measured. Every speed is the most that the parts allow: real machines reach less. A real machine keeps the big chip too, and hands it the sums when many answers are wanted. |
+| `whole/stack~adds` | The size of it: one maker's sample, copied until it holds as much as today's. How fast it reads inside and the energy were simulated, not measured. And the big chip's other work: we take it to be the same as today's. |
 | `mind/stack~adds` | That all of its sums can move into the memory. Looking back uses numbers that are new for every word, and those are harder to keep there. |
 | `machine/stack~adds` | That it fits in the same box. The samples that exist sit on cards of their own. |
-| `package/stack~adds` | How much the big chip still does. We draw it nearly at rest. |
+| `package/stack~adds` | How much of its other work the big chip still has to do. We take it to be the same as today's. |
 | `chip/stack~adds` | The floor plan, and how much room the adders take. |
 | `blocks/stack~adds` | How it is laid out, and the time: slowed down very far. |
 | `gate/stack~adds` | How much slower we draw it. |

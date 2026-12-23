@@ -9,8 +9,8 @@ import fetch from '../engines/fetch.js';
 import { meets, first, onLevel } from '../kit/touch.js';
 
 test('a pulled number stays in its range and moves the way it is pulled', () => {
-  assert.equal(pulled('supply', 1.8, 1), 1.8);
-  assert.equal(pulled('supply', 1.8, -10), 1.7);
+  assert.equal(pulled('supply', 1.05, 1), 1.05);
+  assert.equal(pulled('supply', 1.05, -10), 0.95);
   assert.equal(pulled('years', 10, 1), 11);
   assert.ok(pulled('copies', 1e9, -10) < 1.01e8 && pulled('copies', 1e3, -5) === 1e3);
   assert.equal(count(1e9), 'a billion');

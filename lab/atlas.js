@@ -46,7 +46,7 @@ export const PLACES = [
   },
   {
     id: 'switch', layer: 6, zoom: 1, until: 1.17, asks: ['physics', 'digital', 'nature', 'moore'], levels: {
-      stack: { from: ['ibm'], leads: ['atom/stack', 'switch/larger'] },
+      stack: { from: ['ibm', 'volts', 'busy', 'sky'], leads: ['atom/stack', 'switch/larger'] },
       real: { from: ['sky', 'ibm'], leads: ['switch/cutaway'] },
       cutaway: { from: ['sky', 'ibm'], leads: ['switch/larger'] },
       larger: { from: ['sky'], leads: ['chip/real', 'switch/idea'] },
@@ -64,11 +64,13 @@ export const LAYERS = PLACES.filter(p => p.layer !== undefined), DIVE = PLACES.f
    engine says it (engines/wait.js), and the layer where that lies; changes: the layers it exchanges, drawn in
    places/stack/<id>.js, all others being today's; says: the whole of it and every layer, changed or not, with from and
    leads as above. Its words are in one file, words/en/<id>.js. To add a machine: a line here, its words, its plates, and
-   its figures in the engine. Nothing else in the lab changes. */
+   its figures in the engine. */
+/* what a hand can change in today's machine, one layer at a time */
+export const SLIDERS = { package: 'road', switch: 'supply' };
 export const MACHINES = [
-  { id: 'today', troubles: { road: 'package', sums: 'chip' }, changes: [] },
+  { id: 'today', troubles: { road: 'package', full: 'package', sums: 'chip', rest: 'chip', dim: 'switch', dies: 'switch' }, changes: [] },
   {
-    id: 'adds', answers: 'road', troubles: { road: 'package', slow: 'switch' }, changes: ['package', 'chip', 'blocks', 'switch'], says: {
+    id: 'adds', answers: 'road', troubles: { rest: 'package', slow: 'switch' }, changes: ['package', 'chip', 'blocks', 'switch'], says: {
       whole: { from: ['aim', 'samsung', 'busy', 'takes'], leads: ['package/stack~adds', 'switch/stack~adds', 'whole/stack'] },
       mind: { from: ['busy'], leads: ['package/stack~adds', 'mind/stack'] },
       machine: { from: ['aim'], leads: ['package/stack~adds', 'machine/stack'] },

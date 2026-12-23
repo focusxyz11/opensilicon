@@ -5,6 +5,7 @@
 
 import { LEVELS } from './levels.js';
 import { DIVE, MACHINES } from '../lab/atlas.js';
+import { V_TOP, V_LOW } from '../engines/clock.js';
 
 export const DIALS = {
   apart: { min: 0, max: 1, value: 1, tau: 0.6 },                    // the pile: 0 shut, 1 pulled apart
@@ -20,7 +21,7 @@ export const DIALS = {
   tilt: { min: -0.12, max: 0.45, value: 0, tau: 0.18 },             // and its tilt
   read: { min: 0, max: 1, value: 0, tau: 0.22 },                    // 0: looking, 1: reading, the picture eased aside
   heat: { min: 0, max: 1, value: 0, tau: 0.35 },                    // how far the world has gone quiet round the heat that is followed
-  supply: { min: 0.8, max: 1.8, value: 1.8, tau: 0.12 }             // V: the one control
+  supply: { min: V_LOW, max: V_TOP, value: V_TOP, tau: 0.12 }       // V: of its switches
 };
 
 const SNAP = 1e-4;

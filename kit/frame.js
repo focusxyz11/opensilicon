@@ -1,17 +1,17 @@
-/* The frame round the picture: how it is drawn, at the foot, from the stack to the idea; and the one control, which on
-   the stack is how much the machines are given to do, with how fast each of them does it right under it, and inside it the voltage, with the engine's number and verdict. Names on the picture, what is pointed at, and scale bars are placed here too,
+/* The frame round the picture: how it is drawn, at the foot, from the stack to the idea; and the one control,
+   with how the machines do right under it. Names on the picture, what is pointed at, and scale bars are placed here too,
    as HTML over the world, so words are never drawn into the scene. The question and the claims are in kit/words.js. */
 
 import { LEVELS } from './levels.js';
 import { HEATS } from './styles.js';
 import { word } from '../words/index.js';
 import { MACHINES } from '../lab/atlas.js';
-import { PULL, aSecond, count, joules } from '../lab/numbers.js';
-import { GOAL } from '../engines/copies.js';
+import { PULL, aSecond, joules } from '../lab/numbers.js';
+import { ROAD } from '../engines/wait.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onBest, onAsk, supply }) {
+export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnswers, onAsk }) {
   host.innerHTML = '';
   /* the dial: how a layer looks on the stack, then the four levels, and a knob that sits wherever it is, between stops too */
   const dial = el('nav', 'dial');
@@ -35,57 +35,39 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
   bar.style.background = `linear-gradient(to right, #cbc6bb, ${HEATS.join(', ')})`;
   scale.append(el('span', '', word('lab.follow.heat.least')), bar, el('span', '', word('lab.follow.heat.most')));
 
-  /* the one control */
-  const control = el('section', 'control');
-  const head = el('label', 'control-head');
-  const headName = el('span', 'control-name', word('lab.frame.breakIt'));
-  const volts = el('output', 'volts');
-  head.append(headName, volts);
-  const slider = el('input');
-  Object.assign(slider, { type: 'range', min: supply.min, max: supply.max, step: 0.01, value: supply.value });
-  slider.setAttribute('aria-label', word('lab.frame.supply'));
-  slider.addEventListener('input', () => onSupply(Number(slider.value)));
-  const number = el('p', 'number');
-  const numberValue = el('b'), numberName = el('span', '', word('lab.frame.heat'));
-  number.append(numberValue, ' ', numberName);
-  const alive = el('span', 'alive');
-  const verdict = el('p', 'verdict');
-  /* the coolest setting found so far that the engine passes: a score to beat, and a way back to it */
-  const best = el('button', 'best');
-  best.type = 'button';
-  best.hidden = true;
-  best.addEventListener('click', () => onBest());
-  /* the engine's words open above the control while it is used, or once something has given way */
-  const says = el('div', 'says');
-  says.append(verdict, best);
-  number.append(' · ', alive);
-  control.append(says, head, slider, number);
-  /* and on the stack: how many answers the machine is given to write at once */
-  const give = el('section', 'control give'), giveHead = el('label', 'control-head'), giveN = el('output', 'volts'), giveSlider = el('input'), A = PULL.answers, top = Math.log2(A.max);
-  giveHead.append(el('span', 'control-name', word('lab.frame.atOnce')), giveN);
-  Object.assign(giveSlider, { type: 'range', min: 0, max: 1, step: 0.01, value: 0 });
-  giveSlider.setAttribute('aria-label', word('lab.frame.atOnce'));
-  giveSlider.addEventListener('input', () => onAnswers(Math.round(2 ** (Number(giveSlider.value) * top))));
-  give.append(giveHead, giveSlider);
+  /* the one control. On the whole stack it is how much the machine is asked for; at a layer that can be changed by hand it
+     is that change (lab/atlas.js, SLIDERS), on its plate and at every level inside it. Under it the machines race */
+  const control = el('section', 'control'), top = Math.log2(PULL.answers.max), wideTop = Math.log(PULL.road.max / PULL.road.min);
+  const KINDS = {
+    answers: { name: 'atOnce', set: v => onAnswers(Math.round(2 ** (v * top))), at: v => Math.log2(v) / top, show: v => v.toLocaleString('en-US') },
+    road: { name: 'widen', set: v => { const w = PULL.road.min * Math.exp(v * wideTop); onRoad(Math.abs(Math.log(w / ROAD)) < 0.05 ? ROAD : w); }, at: v => Math.log(v / PULL.road.min) / wideTop, show: PULL.road.show },
+    supply: { name: 'lower', set: v => onSupply(Math.round((PULL.supply.min + v * (PULL.supply.max - PULL.supply.min)) * 100) / 100), at: v => (v - PULL.supply.min) / (PULL.supply.max - PULL.supply.min), show: PULL.supply.show }
+  };
+  let kind = 'answers';
+  const head = el('label', 'control-head'), headName = el('span', 'control-name'), value = el('output', 'volts'), slider = el('input');
+  head.append(headName, value);
+  Object.assign(slider, { type: 'range', min: 0, max: 1, step: 0.005, value: 0 });
+  slider.addEventListener('input', () => KINDS[kind].set(Number(slider.value)));
 
-  /* the machines: the name of each, how many words a second it writes and what each word takes, and under both a line as long
-     as that is beside the most */
-  const race = el('div', 'race'), runs = MACHINES.map((m, i) => {
-    const b = el('button', 'run'), [n, e] = [el('output', 'volts'), el('output', 'volts')], line = el('i'), took = el('i', 'took');
+  /* the race: today's machine, the same with what was changed in it, and every other; how many words a second each writes and
+     what each word takes, and under both a line as long as that is beside the most */
+  const race = el('div', 'race'), RUNS = [{ id: 'today', name: word('whole.machine') }, { id: 'changed', name: '' }, ...MACHINES.slice(1).map(m => ({ id: m.id, name: word(`${m.id}.rail`) }))], runs = RUNS.map(m => {
+    const b = el('button', `run ${m.id}`), name = el('b', '', m.name), [n, e] = [el('output', 'volts'), el('output', 'volts')], line = el('i'), took = el('i', 'took');
     b.type = 'button';
-    b.append(el('b', '', word(m.id === 'today' ? 'whole.machine' : `${m.id}.rail`)), n, e, line, took);
-    b.addEventListener('click', () => onMachine(i));
-    return { b, n, e, line, took };
+    b.append(name, n, e, line, took);
+    b.addEventListener('click', () => { if (m.id === 'changed') return; onMachine(MACHINES.findIndex(k => k.id === m.id)); });
+    return { id: m.id, b, name, n, e, line, took };
   });
   race.setAttribute('aria-label', word('lab.frame.machines'));
   const heads = el('p', 'race-heads'); heads.append(el('span', '', word('lab.frame.race')), el('span', '', word('lab.frame.took')));
   race.append(heads, ...runs.map(r => r.b));
-
-  give.append(race);
+  /* and at a lower voltage: how many chips still work */
+  const alive = el('p', 'alive');
+  control.append(head, slider, race, alive);
 
   const foot = el('footer', 'foot');
   const controls = el('div', 'controls');
-  controls.append(control, give);
+  controls.append(control);
   foot.append(dial, controls);
   const names = el('div', 'names');
   /* what the pointer is on: its name and one line, beside it */
@@ -119,27 +101,35 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
       knob.style.left = `${(at / (STOPS.length - 1)) * 100}%`;
       levels.style.opacity = show.toFixed(3);
       levels.style.visibility = show > 0.02 ? 'visible' : 'hidden';
-      control.style.display = up > 0.5 ? 'none' : '';
-      give.style.display = up > 0.5 ? '' : 'none';
     },
-    /* answers: how many are asked for at once; all: words a second of each machine at that; took: J for each word; which: the one in view. left:
-       where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
-    setGive(answers, all, took, which, left, gathered) {
-      give.classList.toggle('used', answers > 1);
-      giveN.textContent = answers.toLocaleString('en-US');
-      const v = Math.log2(answers) / top;
-      if (Math.abs(Number(giveSlider.value) - v) > 0.006) giveSlider.value = v;
+    /* what: which of the three it is here, and v, what that is set to; changed: what the visitor changed in today's machine, by
+       its name in the race, or null; runs: { today, changed, … }, each { all, energy } or null; which: the one in view;
+       left: where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
+    setControl({ what, v, changed, runs: does, which, left, gathered }) {
+      if (what !== kind || !headName.textContent) { kind = what; headName.textContent = word(`lab.frame.${KINDS[what].name}`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
+      const k = KINDS[what], to = k.at(v), said = k.show(v);
+      if (value.textContent !== said) { value.textContent = said; slider.setAttribute('aria-valuetext', said); }
+      if (Math.abs(Number(slider.value) - to) > 0.012 || (document.activeElement !== slider && Math.abs(Number(slider.value) - to) > 0.002)) slider.value = to;
+      control.classList.toggle('used', !!changed || (what === 'answers' && v > 1));
+      control.classList.toggle('has-change', !!changed);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
-      const most = Math.max(...all), dear = Math.max(...took);
-      runs.forEach((r, i) => {
-        const t = aSecond(all[i]);
-        if (r.n.textContent !== t) r.n.textContent = t;
-        const j = joules(took[i]);
-        if (r.e.textContent !== j) r.e.textContent = j;
-        r.took.style.scale = `${Math.max(0.03, took[i] / dear).toFixed(4)} 1`;
-        r.line.style.scale = `${Math.max(0.03, all[i] / most).toFixed(4)} 1`;
-        r.b.setAttribute('aria-pressed', i === which ? 'true' : 'false');
-      });
+      const seen = runs.filter(r => does[r.id]), most = Math.max(...seen.map(r => does[r.id].all)), dear = Math.max(...seen.map(r => does[r.id].energy));
+      for (const r of runs) {
+        const d = does[r.id];
+        r.b.hidden = !d;
+        if (!d) continue;
+        if (r.id === 'changed' && r.name.textContent !== changed) r.name.textContent = changed;
+        for (const [e, t] of [[r.n, aSecond(d.all)], [r.e, joules(d.energy)]]) if (e.textContent !== t) e.textContent = t;
+        r.took.style.scale = `${Math.max(0.03, d.energy / dear).toFixed(4)} 1`;
+        r.line.style.scale = `${Math.max(0.03, d.all / most).toFixed(4)} 1`;
+        r.b.setAttribute('aria-pressed', r.id === which ? 'true' : 'false');
+      }
+    },
+    /* how many of the chips still work, at the voltage that is set */
+    setAlive({ living, all, years, passes }) {
+      const t = word('lab.frame.alive', { alive: living, all, years });
+      if (alive.textContent !== t) alive.textContent = t;
+      alive.classList.toggle('few', !passes);
     },
     /* id: the question that stands here now, or null; w: how much it is there. Another one comes in once the last has gone */
     setQuestion(id, w) {
@@ -151,17 +141,6 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
       big.style.visibility = v > 0.01 ? 'visible' : 'hidden';
     },
     setFollow(f) { scale.style.opacity = f.toFixed(2); },
-    /* the engine's answer at the supply the control is set to */
-    setEngine({ supply: v, heat, fates, aliveCount, passes, years, best: b }) {
-      volts.textContent = `${v.toFixed(2)} V`;
-      numberValue.textContent = `${heat.toFixed(0)}%`;
-      alive.textContent = word('lab.frame.alive', { alive: aliveCount, all: fates.length, years });
-      control.classList.toggle('used', v < supply.max - 0.001);
-      verdict.textContent = word(passes ? 'lab.frame.holds' : 'lab.frame.fails', { supply: `${v.toFixed(2)} V`, switches: count(GOAL.copies) });
-      if (Number(slider.value) !== v) slider.value = v;
-      best.hidden = !b;
-      if (b) best.textContent = word('lab.frame.best', { heat: `${b.heat.toFixed(0)}%`, supply: `${b.supply.toFixed(2)} V` });
-    },
     /* t: { name, line, px, lift: how much higher it stands, so it covers nothing a hand is working on }, or null */
     setTip(t) {
       tip.classList.toggle('on', !!t?.name);
@@ -218,6 +197,6 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
         t.style.transform = `translate(${(dx / 2 + nx * 10).toFixed(1)}px, ${(dy / 2 + ny * 10).toFixed(1)}px) translate(${(50 * nx - 50).toFixed(1)}%, ${(50 * Math.min(1, ny) - 50).toFixed(1)}%)`;
       });
     },
-    slider, giveSlider
+    slider
   };
 }

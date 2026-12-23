@@ -4,24 +4,25 @@ export default {
   rail: 'Package',
   line: 'a chip and its memory, side by side',
   takes: { much: '{wordNumbers}', of: 'numbers cross the road' },
+  changed: { much: '{wordNumbers}', of: 'numbers cross a road of {road}' },
   down: 'The large chip in its middle',
   levels: {
     stack: {
       name: 'The road between',
       lead: 'One chip, its memory beside it, and one road between.',
       body: [
-        'While it writes for one reader, a byte that arrives is used for about one sum. To keep every calculator at work it would take about {could}. So with {answers} at once, {busy} are at work. Blue ones work, grey ones wait.',
-        'The way out that is used today: write many answers at once, so that whatever crosses [[the road|road]] is used many times. Each answer still comes no faster than about {words} words a second, for that is how often the whole [[memory]] can be read.',
-        'In ten years, the sums such a chip can do grew {sumsGrew} times. The road grew {roadGrew} times.'
+        'For every word, all that the mind has learned has to cross [[the road|road]] once. Out of every hundred moments a word takes, that is {wait}. The sums themselves are soon done: {busy} of the calculators are at work. Blue ones work, grey ones wait.',
+        'One way out is used every day. Write many answers at once, and what crosses serves them all: with {answers} at once, all of them together get {allNow} words a second. But every answer has to be kept in the [[memory]] too, beside the mind, and after {fits} there is no room left.',
+        'The other way out is a wider road. This one carries {road}. Widen it, and see how far that helps: a chip has more to do for a word than to read. In ten years the sums such a chip can do grew {sumsGrew} times, and the road {roadGrew} times.'
       ],
-      turn: 'Pull {answers} up. When does the last calculator start to work?',
+      turn: 'Widen the road until the problem is somewhere else. How much faster is the machine by then?',
       asks: [
         'Why not add the numbers where they lie?',
         'What does the chip do with them?',
         'Why does one word need so many numbers?'
       ],
       keeps: 'What has to cross, and how much of the chip waits for it.',
-      guess: 'That every number crosses once a word. We leave out that each answer needs memory of its own, which runs out first.'
+      guess: 'How long an answer is, and that all the other work of the chip takes as long however wide the road. Today\'s speeds come close to measured ones. Nobody has measured the widest roads like this.'
     }
   },
   labels: { memory: 'memory', road: 'the road' },

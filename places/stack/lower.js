@@ -102,17 +102,20 @@ export function switch_(stage, group, b) {
   for (let f = 0; f < 3; f++) { const [a, c] = sheet(f); b.add('sheet', -12.6, 12.6, a, c, back, front - 1.5); b.add('oxide', -7.4, 7.4, c, c + 0.35, cut, front - 4); b.add('oxide', -7.4, 7.4, a - 0.35, a, cut, front - 4); }
   b.done();
   const n = 54, e = createBalls(stage, group, n, 'electron', 0.4);
-  let on = 1;
+  let on = 1, turn = 0;
   return {
-    update(t, { dt = 0, still }) {
-      const want = (t / 2.6) % 1 < 0.7 ? 1 : 0;
+    /* push: how hard the gate pulls at the voltage that is set, 0 to 1; clock: how fast it can go, against its fastest */
+    update(t, { dt = 0, still, push = 1, clock = 1 }) {
+      turn += dt / (2.6 * (1 + 1.3 * (1 - clock)));
+      const want = turn % 1 < 0.7 ? 1 : 0;
       on += (want - on) * (still ? 1 : 1 - Math.exp(-dt / 0.1));
-      gates.forEach(q => b.tint(q, 'wait', 'work', on));
+      gates.forEach(q => b.tint(q, 'wait', 'work', on * (0.3 + 0.7 * push)));
       b.send();
+      const crossing = 30 * Math.max(0.1, push);
       /* those waiting in the source, and those crossing, more of them the more the gate is on */
       for (let i = 0; i < n; i++) {
         const f = i % 3, z = mix(cut + 1.5, front - 2.5, chance(i, 2)), m = sheet(f)[1] + 0.75, u = (t * 0.42 + chance(i, 4)) % 1, x = mix(-19, 19, u), across = i < 30, r = 0.72;
-        if (across) { const held = x > -13 && on < 0.5; e.put(i, held ? -13.4 - 5 * chance(i, 6) : x, m, z, Math.abs(x) > 12.4 && !held ? 0 : held ? 0 : r * smooth(0.1, 0.5, on)); }
+        if (across) { const held = x > -13 && on < 0.5; e.put(i, held ? -13.4 - 5 * chance(i, 6) : x, m, z, Math.abs(x) > 12.4 && !held ? 0 : held ? 0 : r * smooth(0.1, 0.5, on) * Math.max(0, Math.min(1, crossing - i))); }
         else { const s = i % 2 ? 1 : -1; e.put(i, s * mix(15, 35, chance(i, 8)) + Math.sin(t * 2 + i) * 0.5, y + 10.3, mix(back + 1, front - 1, chance(i, 9)) * 0.98, Math.abs(mix(15, 35, chance(i, 8)) - 24.7) < 6 ? 0 : 0.6); }
       }
       e.send();
