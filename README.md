@@ -13,7 +13,7 @@ An open lab where you take today's computer apart and invent the next one, in on
 
 ![The switch at four levels of visualization: Real, Cutaway, Larger than life, Idea](.github/assets/switch-levels.webp)
 
-![The way down: one chip among its neighbours, its cores, the top wires, one piece of the wiring cut open with the supply lit through it, the lowest wires, one gate](.github/assets/zoom-down.webp)
+![The way down: one chip among its neighbours, its cores, one piece of the wiring cut open with the supply lit through it, one gate, one switch cut open, the atoms at the edge of its sheet](.github/assets/zoom-down.webp)
 
 ![Reading: one even sheet, the picture a plate beside the words](.github/assets/reading.webp)
 
@@ -24,9 +24,9 @@ An open lab where you take today's computer apart and invent the next one, in on
 - **One stack.** Mind, Machine, Package, Chip, Block, Gate, Switch, Atom: home, map and guide. One word is followed down through all of them, and a frame shows which small piece of a layer the next one is.
 - **Find the problem.** The lab says which layer holds today's machine up, and why. Ask it for more answers at once and the problem moves.
 - **Change the machine.** "What if the memory could add?" One layer changes, and that forces the next to: only answers, so 16 banks, so no road, but 3 times slower. The problem has moved. Both race at the same work, by one law, judged by how fast they write and by what a word takes in energy. Neither always wins, and the faster one is not always the one that takes less.
-- **Go in.** At Chip, Block, Gate and Switch the dial goes from the plate to the real thing, and on to the idea. It is the same chip and the same gate, and the story of one word goes along. Point at anything and it says what it is; lower the voltage and chips go dark.
+- **Go in.** At Chip, Block, Gate, Switch and Atom the dial goes from the plate to the real thing, and on to the idea. It is the same chip and the same gate, and the story of one word goes along. Point at anything and it says what it is; lower the voltage and chips go dark.
 - **Follow the heat.** Take it through every place: the world goes quiet, and heat shows where the engines say it is made.
-- **Meet a question.** One big question stands over each picture, another each time you come, and what you are doing can bring one up. It opens on a picture you move by hand, with a challenge an engine judges, and never an answer.
+- **Meet a question.** One of seventeen big questions stands over each picture, another each time you come, and what you are doing can bring one up. It opens on a picture you move by hand, with a challenge an engine judges, and never an answer.
 - **Read it.** "Read on" opens the whole stack as one document, a chapter for each layer, at the place you are. One even sheet, the picture a plate beside the words; scrolling it is travelling.
 - **Come back.** Every place has an address to hand on, such as `#gate-idea`. Each visit has another batch of 240 chips; `?batch=7` brings one back.
 - **Find it.** Press `/` and type; or choose "Somewhere else" and see.

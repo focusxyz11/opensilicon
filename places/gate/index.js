@@ -180,7 +180,7 @@ export function createGate(stage, kit, marks) {
     return [
       { ...name('inputs'), at: [-66, up, (Z_A + Z_B) / 2], w: w.real },
       { ...name('out'), at: [120, up, Z_OUT], w: w.real },
-      { ...name('groundRail'), at: [-96, up, Z_GND], w: w.real },
+      { ...name('groundRail'), at: [118, up, Z_GND], w: w.real },
       { ...name('supplyRail'), at: [128, up, Z_SUP], w: w.real, down: true },
       { ...name('inputs'), at: [-66, cut, (Z_A + Z_B) / 2], w: w.cutaway, on: true },
       { ...name('out'), at: [104, cut, Z_OUT], w: w.cutaway, on: true },

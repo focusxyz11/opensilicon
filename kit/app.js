@@ -34,6 +34,7 @@ import { createMarks } from './marks.js';
 import { SIZE } from '../places/switch/size.js';
 import { createGate, view as gateView } from '../places/gate/index.js';
 import { hillAt, pushAt } from '../places/switch/electrons.js';
+import { createAtom, view as atomView, BARE } from '../places/atom/index.js';
 import { runEngine } from '../engines/contract.js';
 import flip from '../engines/flip.js';
 import copies, { GOAL } from '../engines/copies.js';
@@ -58,9 +59,9 @@ const dials = createDials(), kit = createBoxes(stage);
 const room = new stage.THREE.Group(), inside = { ...stage, scene: room };
 stage.scene.add(room);
 const stack = createStack(stage, kit), paper = stackStyle();
-const place = createSwitch(inside, kit), chip = createChip(inside, kit), gate = createGate(inside, kit, createMarks(inside));
+const place = createSwitch(inside, kit), chip = createChip(inside, kit), gate = createGate(inside, kit, createMarks(inside)), atom = createAtom(inside, kit);
 const ZG = PACE.gate;   // where the gate stands on the zoom dial; the switch is at 1
-const WAYS = DIVE.map(p => p.zoom), TOP = DIVE[0].zoom;   // the places to stop on the way down
+const WAYS = DIVE.map(p => p.zoom), TOP = WAYS[0], END = WAYS.at(-1);   // the places to stop on the way down
 
 /* what the visitor sets, in the picture or in the words: how many answers the machine writes at once; the supply, how
    many switches a chip holds, how long it is used. The engines answer from it: how much of the machine waits and where
@@ -192,8 +193,8 @@ addEventListener('wheel', e => {
     aim.deep = clamp(clamp(aim.deep + e.deltaY * 0.0019, near - 1, near + 1), 0, LAYERS.length - 1);   // however hard it is turned, one plate at a time
     idle = now;
   } else if (aim.level > 0) { if (step(140)) layer(aimed() + by); }
-  else if ((by > 0 && aim.zoom === 1) || (by < 0 && aim.zoom <= TOP)) { if (step(200)) layer(aimed() + by); }
-  else { aim.zoom = clamp(aim.zoom + e.deltaY * 0.0005, TOP, 1); idle = now; }
+  else if ((by > 0 && aim.zoom >= END) || (by < 0 && aim.zoom <= TOP)) { if (step(200)) layer(aimed() + by); }
+  else { aim.zoom = clamp(aim.zoom + e.deltaY * 0.0005, TOP, END); idle = now; }
 }, { passive: false });
 addEventListener('keydown', e => {
   if (question.now()) { if (e.key === 'Escape') question.show(null); return; }
@@ -242,7 +243,8 @@ function look() {
     } else if (up === 0) {
       if (zoom < ZG - 0.03) under = chip.pick(o, d, spanAt(zoom), { ...v, lowest: zoom < WAY.blocks ? lowestOf() : [] });
       else if (zoom < (ZG + 1) / 2) under = gate.pick(o, d, v);
-      else under = place.pick(o, d, level, v);
+      else if (zoom < 1.03) under = place.pick(o, d, level, v);
+      else under = zoom > END - 0.03 ? atom.pick(o, d, v) : null;
     }
   }
   const on = under?.plate;
@@ -452,6 +454,12 @@ function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   const camAt = level < 1 ? smooth(0, 0.65, level) : level < 2 ? level : 2 + smooth(0, 0.55, level - 2);
   const fG = frameAt(gateView.frames, weightsAt(camAt)), fS = frameAt(view.frames, weights);
   const f = { span: Math.exp(mix(Math.log(fG.span), Math.log(fS.span), toSwitch)), tilt: mix(fG.tilt, fS.tilt, toSwitch), turn: mix(fG.turn, fS.turn, toSwitch), center: fG.center.map((c, i) => mix(c, fS.center[i], toSwitch)) };
+  /* from the switch on to the atoms: its front is cut away first, and the view goes in at the edge of its middle sheet */
+  const toAtom = clamp((zoom - 1) / (END - 1), 0, 1), opened = smooth(0.02, 0.4, toAtom), bared = smooth(0.42, 0.68, toAtom);
+  if (toAtom > 0) {
+    const narrow = Math.exp(mix(Math.log(f.span), Math.log(atomView.span), smooth(0, 1, toAtom) * 0.4 + toAtom * 0.6)), g = (f.span - narrow) / (f.span - atomView.span), turned = smooth(0, 0.8, toAtom);
+    Object.assign(f, { span: narrow, center: f.center.map((c, i) => mix(c, atomView.center[i] - (i === 1 ? 0.62 * smooth(1, 1.7, size[1] / size[0]) : 0), g)), tilt: mix(f.tilt, atomView.tilt, turned), turn: mix(f.turn, atomView.turn, turned) });
+  }
   /* the zoom sets the width of the picture down to the gate; from there the places' own frames do */
   const span = zoom < ZG ? spanAt(zoom) * (f.span / VIEW.gate) ** near : f.span;
   /* from far off the lens is stopped down, and grain too fine to see is left out */
@@ -459,7 +467,7 @@ function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   style.fog *= mix(0.6, 1.15, smooth(0.1, 0.2, zoom)) * mix(1, 0.7, smooth(0.52, 0.57, zoom) * smooth(0.68, 0.6, zoom));   // the piece of wiring stands clear, so it needs no haze to calm it
   const pose = poseAt(zoom);
   stage.setStyle(style);
-  kit.applyStyle(style, smooth(2500, 500, span));
+  kit.applyStyle(style, smooth(2500, 500, span) * smooth(8, 90, span));
   const center = [f.center[0] * near, mix(focusAt(span), f.center[1], near), f.center[2] * near];
   /* the question stands above the picture, so the picture leaves it room, most of all where it is tall */
   const above = (1 - read) * mix(0.05, 0.17, smooth(0.5, 0.56, zoom) * smooth(0.68, 0.62, zoom));
@@ -487,18 +495,19 @@ function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   /* the gate stands on the switch's ground: while it is in view the ground takes the gate's cut and keeps the switch's own marks off */
   place.update(atGate
     ? { level: 0, top, bend, melt: Math.max(0, level - 2), own: 0, weights, style, hill, on: 1, flow: 0, heat: 0, dt, camera: stage.camera, near: chip.near(), spots, rests: gate.rests(ons) }
-    : { spots, level, weights, style, hill, on, flow: on * push, heat: each, dt, camera: stage.camera, near: chip.near() });
+    : { spots, level, weights, style, hill, on, flow: on * push, heat: each, dt, camera: stage.camera, near: chip.near(), open: opened, bare: BARE * bared });
+  atom.update({ show: bared, near: smooth(11, 3.6, span), style, heat, dt, still });
   gate.update({ level: atGate ? level : 0, style, on: ons, want: wants, push, supply, dt, camera: stage.camera, shown: chip.near() * (1 - smooth(0.3, 0.8, toSwitch) > 0 ? 1 : 0), lift: toSwitch, height });
   /* a real edge is a little round; a plain section is drawn crisp */
-  kit.bevel.value = Math.max(mix(0.45, 0.1, smooth(0.1, 0.9, level)), span * 0.0012);
+  kit.bevel.value = Math.max(Math.min(mix(0.45, 0.1, smooth(0.1, 0.9, level)), span * 0.012), span * 0.0012);
   const out = gate.output();
   words.clock(into < 1 ? 0 : clamp((level - 1.4) / 0.5, 0, 1), want === 1, atGate ? word('lab.frame.input', { a: wants[0], b: wants[1], reads: out.reads === 'neither' ? word('lab.numbers.neither') : out.reads }) : word(want ? 'lab.frame.gateOn' : 'lab.frame.gateOff'));
   touch.tick(dt);
 
   /* a name belongs to its level: between two levels neither level's names are in the way */
   const clear = v => smooth(0.5, 1, v) * smooth(0.6, 1, into), pin = l => ({ ...l, w: clear(l.w), px: stage.project(...l.at) }), rule = b => ({ ...b, w: clear(b.w), a: stage.project(...b.from), b: stage.project(...b.to) });
-  const sw = smooth(0.97, 1, zoom), gw = smooth(ZG - 0.02, ZG, zoom) * (1 - smooth(ZG + 0.005, ZG + 0.03, zoom));
-  const labels = [...place.labels(weights).map(l => ({ ...l, w: l.w * sw })), ...gate.labels(weights).map(l => ({ ...l, w: l.w * gw })), ...chip.labels(span)].map(pin), bars = [...place.bars(weights).map(b => ({ ...b, w: b.w * sw })), ...gate.bars(weights).map(b => ({ ...b, w: b.w * gw })), ...chip.bars(span)].map(rule);
+  const sw = smooth(0.97, 1, zoom) * smooth(1.03, 1.005, zoom), aw = smooth(END - 0.02, END, zoom), gw = smooth(ZG - 0.02, ZG, zoom) * (1 - smooth(ZG + 0.005, ZG + 0.03, zoom));
+  const labels = [...place.labels(weights).map(l => ({ ...l, w: l.w * sw })), ...gate.labels(weights).map(l => ({ ...l, w: l.w * gw })), ...atom.labels().map(l => ({ ...l, w: aw })), ...chip.labels(span)].map(pin), bars = [...place.bars(weights).map(b => ({ ...b, w: b.w * sw })), ...gate.bars(weights).map(b => ({ ...b, w: b.w * gw })), ...atom.bars().map(b => ({ ...b, w: aw })), ...chip.bars(span)].map(rule);
   stage.render({ under: u });
   return { labels, bars, span };
 }

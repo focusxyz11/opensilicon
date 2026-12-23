@@ -17,7 +17,7 @@ export default {
       g.line([[x0 + n * row + 4, y], [xw - 4, y]], P.faint); if (n > 1) g.dot(xv, y, 4, P.quiet);
       g.box(xw, y - row * 0.4, row * 0.8, row * 0.8, wrong ? P.hot : P.ink);
     }
-    lab(x0 + n * row / 2, B.y - 2, say('labels.parts'), 'c'); if (n > 1) lab(xw + row * 0.4, B.y - 2, say('labels.vote'), 'c', true);
+    if (wide) lab(x0 + n * row / 2, B.y - 2, say('labels.parts'), 'c'); else lab(xw - 34, B.y - 2, say('labels.parts'), 'r'); if (n > 1) lab(xw + row * 0.4, B.y - 2, say('labels.vote'), 'c', true);
     const R = 12, mx = wide ? B.x + lw + 110 : B.x + 84, my = wide ? B.y + 26 : B.y + lh + 34, mw = B.x + B.w - mx, mh = B.y + B.h - my - 26, cw = mw / 5, ch = mh / R;
     N.forEach((k, a) => { for (let b = 0; b < R; b++) { const p = worst(1 - b / (R - 1)), gain = Math.log10(wrongOf(p, k) / p), same = Math.abs(gain) < 0.01; g.box(mx + a * cw + 1.5, my + b * ch + 1.5, cw - 3, ch - 3, same ? P.quiet : gain > 0 ? P.hot : P.accent, same ? 0.13 : gain > 0 ? Math.min(0.85, 0.28 + gain * 2.5) : Math.min(0.8, 0.12 - gain * 0.2)); } lab(mx + (a + 0.5) * cw, my + mh + 6, whole(k), 'c', k === n); });
     g.frame(mx + Math.round(u * 4) * cw, my + (1 - v) * (R - 1) * ch, cw, ch, P.ink, 2.5);

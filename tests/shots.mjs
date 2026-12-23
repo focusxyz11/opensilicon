@@ -59,7 +59,7 @@ for (const [name, v] of [['opening', { up: 1, open: 0.45, deep: 2 }], ['down', {
   console.log(`${errors.length ? 'not ok' : 'ok'} way-${name}`);
 }
 /* the way down at Real, at stops along the zoom */
-for (const z of [0.12, 0.17, 0.25, 0.32, 0.37, 0.41, 0.46, 0.5, 0.54, 0.58, 0.64, 0.7, 0.76, 0.8, 0.83, 0.9]) {
+for (const z of [0.12, 0.17, 0.25, 0.32, 0.37, 0.41, 0.46, 0.5, 0.54, 0.58, 0.64, 0.7, 0.76, 0.8, 0.83, 0.9, 1.06, 1.12, 1.18, 1.3]) {
   const name = `zoom-${String(Math.round(z * 100)).padStart(3, '0')}`;
   if (only && !only.includes(name) && !only.includes('zoom')) continue;
   await page.evaluate(v => { window.__lab.at(v, 0); window.__lab.dials.jump('supply', 1.8); }, z);
@@ -100,7 +100,7 @@ for (const q of QUESTIONS.map(q => q.id)) {
 }
 await page.evaluate(() => window.__lab.question.show(null));
 /* heat followed through every place, and at the levels that show it moving */
-for (const [name, z, level, t] of [['heat-chip', 0.12], ['heat-blocks', 0.25], ['heat-topwires', 0.41], ['heat-wiring', 0.58], ['heat-lowwires', 0.74], ['heat-gate', 0.86], ['heat-gate-larger', 0.86, 2, 0.1], ['heat-switch', 1], ['heat-switch-larger', 1, 2, 0.1], ['heat-switch-idea', 1, 3, 0.4]]) {
+for (const [name, z, level, t] of [['heat-chip', 0.12], ['heat-blocks', 0.25], ['heat-topwires', 0.41], ['heat-wiring', 0.58], ['heat-lowwires', 0.74], ['heat-gate', 0.86], ['heat-gate-larger', 0.86, 2, 0.1], ['heat-switch', 1], ['heat-atom', 1.3], ['heat-switch-larger', 1, 2, 0.1], ['heat-switch-idea', 1, 3, 0.4]]) {
   if (only && !only.includes(name) && !only.includes('heat')) continue;
   await page.evaluate(([v, l, at]) => { window.__lab.dials.jump('supply', 1.8); window.__lab.clockAt(at ?? 0, false); window.__lab.at(v, l ?? 0, 'heat'); }, [z, level, t]);
   await settle(8);

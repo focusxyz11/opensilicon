@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 22 addresses built**, 2 machines, 10,583 words, one language, 23 sourced facts, 14 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 23 addresses built**, 2 machines, 11,576 words, one language, 23 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -17,11 +17,11 @@ Written by `npm run map` from the atlas and the words. Never edit it by hand.
 | Lowest wires | the finest wires, down to the gates | ○ | ● | ○ | ○ | ○ | ● |
 | **Gate** | a few switches that decide | ● | ● | ● | ● | ● | ● |
 | **Switch** | a transistor, on or off | ● | ● | ● | ● | ● | ● |
-| **Atom** | silicon, carrying a current | ● | ○ | ○ | ○ | ○ | ○ |
+| **Atom** | silicon, carrying a current | ● | ● | ○ | ○ | ○ | ● |
 
 A layer is in bold; the others are the whole, and the wires between Block and Gate.
 
-Heat can be followed through every place marked in the last column: 8 findings more.
+Heat can be followed through every place marked in the last column: 9 findings more.
 
 ## The machines
 
@@ -58,6 +58,7 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 | `switch/larger` | How many electrons: a few dozen stand for billions. |
 | `switch/idea` | The shape of the hill. The step it comes down by is an exact law, ln 10 × kT/q at 27 °C. |
 | `atom/stack` | How many guests there are: in a real crystal they are far rarer. And an electron is not a ball. |
+| `atom/real` | Which way the crystal is turned, how even its edge is, and where the guest sits. |
 | `chip/real+heat` | The floor plan, and so where each hot spot lies. |
 | `blocks/real+heat` | The job and the floor plan. The trips outside are drawn at the chip's edge. |
 | `topwires/real+heat` | Where each wire runs, and that all of them are equally busy. |
@@ -66,6 +67,7 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 | `gate/real+heat` | The gate's own wiring: IBM's cells are not published. |
 | `switch/real+heat` | Which of these switches are busy just now. |
 | `switch/idea+heat` | The shape of the hill. The step for each ten times is an exact law, ln 10 × kT/q. |
+| `atom/real+heat` | The shaking: real atoms shake far less, and far faster. And how much warmer it is on one side. |
 | `whole/stack~adds` | The size of it: one maker's sample, copied until it holds as much as today's, and the energy as it was simulated, not measured. Every speed is the most that the parts allow: real machines reach less. A real machine keeps the big chip too, and hands it the sums when many answers are wanted. |
 | `mind/stack~adds` | That all of its sums can move into the memory. Looking back uses numbers that are new for every word, and those are harder to keep there. |
 | `machine/stack~adds` | That it fits in the same box. The samples that exist sit on cards of their own. |
@@ -86,9 +88,12 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 - **Where should the line fall between fixed structure and fluid adaptation?** `#ask-fluid`, in Block
 - **Why does efficiency fuel consumption?** `#ask-efficiency`, in Machine, Package, Block
 - **What can trust rest on when a system is too complex to inspect or test?** `#ask-trust`, in Mind, Chip, Wiring
-- **If almost anything in nature can compute, what if anything remains beyond computation?** `#ask-nature`, in Mind, Switch, Atom
+- **If almost anything in nature can compute, what if anything remains beyond computation?** `#ask-nature`, in Switch, Atom
 - **Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?** `#ask-emergence`, in Mind, Wiring, Lowest wires, Gate
-- **What will be the next Moore's law?** `#ask-moore`, in Machine, Package, Top wires, Switch
+- **What will be the next Moore's law?** `#ask-moore`, in Package, Top wires, Switch
 - **Why does more computing keep beating cleverer ideas of human design, and will it always?** `#ask-compute`, in Machine, Lowest wires
 - **How do the timescales of computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?** `#ask-time`, in Package, Block
 - **Can a machine build a machine more complex than itself?** `#ask-build`, in Wiring, Atom
+- **To think efficiently as a brain, must a machine give up the power to copy its mind?** `#ask-copy`, in Mind, Gate
+- **How much of intelligence comes from computation inside, and how much from the body, its materials, its senses and its interaction with the world?** `#ask-body`, in Machine, Lowest wires
+- **When AI makes generating options free and tools spread to everyone, what can only humans bring, alone and together?** `#ask-humans`, in Mind, Top wires

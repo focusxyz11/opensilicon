@@ -42,7 +42,7 @@ export const STYLES = {
       silicon: { color: '#40444c', rough: 0.36, metal: 0.5 },
       gate: { color: '#2b2e34', rough: 0.62, metal: 0.45 },
       sheet: { color: '#4b5059', rough: 0.34, metal: 0.5 },
-      oxide: { color: '#b9c3c8', rough: 0.2, metal: 0 },
+      oxide: { color: '#8b979f', rough: 0.55, metal: 0 },
       doped: { color: '#5d616a', rough: 0.55, metal: 0.35 },
       spacer: { color: '#74766f', rough: 0.62, metal: 0 },
       contact: { color: '#868a91', rough: 0.32, metal: 1 },
@@ -66,7 +66,11 @@ export const rgbToHex = c => '#' + c.map(v => Math.round(Math.max(0, Math.min(1,
 const NUMS = ['key', 'fill', 'rim', 'env', 'shadow', 'glow', 'line', 'fog', 'dof', 'haze', 'grain', 'exposure', 'rest'];
 
 /* the look at a mix of levels: colours as [r, g, b] in sRGB, 0 to 1 */
-export const styleAt = weights => blend(LEVEL_IDS.map(id => [STYLES[id], weights[id] ?? 0]));
+export const styleAt = weights => {
+  const out = blend(LEVEL_IDS.map(id => [STYLES[id], weights[id] ?? 0]));
+  out.exposure -= 0.4 * (weights.larger ?? 0) * (weights.idea ?? 0);   // on the way to paper what still stands is nearly white: the light waits, so that it never glares
+  return out;
+};
 export const stackStyle = () => blend([[ON_STACK, 1]]);
 function blend(list) {
   const out = { sky: [0, 0, 0], edge: [0, 0, 0], materials: {} };

@@ -4,7 +4,7 @@
    after Machine Skill's lab kit. Ported from the second start's kit/dials.js. Pure: tested in node. */
 
 import { LEVELS } from './levels.js';
-import { MACHINES } from '../lab/atlas.js';
+import { DIVE, MACHINES } from '../lab/atlas.js';
 
 export const DIALS = {
   apart: { min: 0, max: 1, value: 1, tau: 0.6 },                    // the pile: 0 shut, 1 pulled apart
@@ -14,7 +14,7 @@ export const DIALS = {
   open: { min: 0, max: 1, value: 0, speed: 0.62, gain: 0.9 },       // on the stack: 0 the whole pile, 1 one plate alone
   deep: { min: 0, max: 7, value: 0, speed: 0.46, gain: 0.7 },       // which plate: a little over two seconds from one to the next
   made: { min: 0, max: MACHINES.length - 1, value: 0, speed: 0.5, gain: 0.8 },   // which machine, by its number; between two of them their plates change, one after another
-  zoom: { min: 0.12, max: 1, value: 0.12, tau: 0.5, speed: 0.09 },  // inside, 0.12: the chip, 1: the switch; never faster than `speed` a second, so the way down is a journey, not a cut
+  zoom: { min: DIVE[0].zoom, max: DIVE.at(-1).zoom, value: DIVE[0].zoom, tau: 0.5, speed: 0.09 },  // inside, from the chip down to the atoms, 1: the switch; never faster than `speed` a second, so the way down is a journey, not a cut
   level: { min: 0, max: LEVELS.length - 1, value: 0, tau: 0.55 },   // 0: Real, to the last level
   turn: { min: -0.7, max: 0.7, value: 0, tau: 0.18 },               // the visitor's turn of the picture, radians
   tilt: { min: -0.12, max: 0.45, value: 0, tau: 0.18 },             // and its tilt

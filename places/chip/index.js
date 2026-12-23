@@ -136,8 +136,7 @@ export function createChip(stage, kit) {
     kit.sent(m);
     tileMeshes[kind] = m;
   }
-  /* the heat of the plain job, by kind of block (lab/numbers.js, jobAt): each share against all of it, bent a little so
-     that a small one can still be told from none */
+  /* the heat of the plain job, by kind of block (lab/numbers.js, jobAt): bent a little, so a small share still shows */
   let jobKey = '';
   function warmTiles(job) {
     const key = JSON.stringify(job);
@@ -213,9 +212,8 @@ export function createChip(stage, kit) {
     live.setRGB(...mean, THREE.SRGBColorSpace);
     dull.setRGB(...k.color.map(v => v * 1.15), THREE.SRGBColorSpace);
     dark.set('#17181b');
-    /* what they are made of has another colour while heat is followed: then all are coloured again */
     const made = mean.map(v => v.toFixed(2)).join();
-    if (made !== madeOf) { madeOf = made; lifeNow.fill(-1); }
+    if (made !== madeOf) { madeOf = made; lifeNow.fill(-1); }   // their colour goes with the style's
     bodies.visible = tops.visible = plans.visible = tray > 0;
     let changed = false;
     for (let i = 0; i < CHIPS; i++) {
@@ -260,7 +258,7 @@ export function createChip(stage, kit) {
     coat.userData.shade.value = shadeOf(done[0]);
     bumps.castShadow = false;
     coat.userData.shade.value *= 1 - glass;
-    const large = smooth(3, 7, BUMP.across * perNm);   // from far off a bump is a pixel or two, and a field of them only shimmers: they come in as they can be told apart
+    const large = smooth(3, 7, BUMP.across * perNm);   // a field of bumps a pixel wide only shimmers
     bumpLook.opacity *= large;
     bumps.visible = large > 0.01;
     /* from far off a bump is a few pixels: bumps and coat are drawn nearer their mixed colour, so the grid does not
