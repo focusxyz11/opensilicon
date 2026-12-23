@@ -69,7 +69,7 @@ export const MACHINES = [
   { id: 'today', troubles: { road: 'package', sums: 'chip' }, changes: [] },
   {
     id: 'adds', answers: 'road', troubles: { road: 'package', slow: 'switch' }, changes: ['package', 'chip', 'blocks', 'switch'], says: {
-      whole: { from: ['aim', 'busy', 'takes'], leads: ['package/stack~adds', 'switch/stack~adds', 'whole/stack'] },
+      whole: { from: ['aim', 'samsung', 'busy', 'takes'], leads: ['package/stack~adds', 'switch/stack~adds', 'whole/stack'] },
       mind: { from: ['busy'], leads: ['package/stack~adds', 'mind/stack'] },
       machine: { from: ['aim'], leads: ['package/stack~adds', 'machine/stack'] },
       package: { from: ['aim', 'samsung'], leads: ['chip/stack~adds', 'package/stack'] },
