@@ -47,9 +47,8 @@ export const PIECE = { top: 15, half: 2600, step: 130 };
 export const halfOf = i => PIECE.half + (PIECE.top - i) * PIECE.step;
 
 /* The way down, as the width of the view. Each thing over the switches is lifted off while the view narrows from
-   `from` to `to`, the uppermost first: the top coat and its bumps, the two thick layers of wiring, then the layers of
-   the piece one after another, then the front of the lowest layer; its back is left on. Between them there is time
-   to look: the blocks under the coat, and the piece standing on its own. */
+   `from` to `to`, the uppermost first; of the lowest layer only the front, its back is left on. Between them there is
+   time to look: at the blocks under the coat, and at the piece standing on its own. */
 export const VIEW = { tray: 5.4e8, chip: 5.6e7, blocks: 1.05e7, wiring: 8.6e3, gate: 430, switch: 300 };
 export const LIFTS = (() => {
   const out = [{ what: 'coat', from: 4.4e7, to: 1.8e7 }, { what: 'M17', layer: 17, from: 1.15e5, to: 3.4e4 }, { what: 'M16', layer: 16, from: 3.2e4, to: 1.15e4 }];

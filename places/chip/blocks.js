@@ -1,8 +1,7 @@
 /* What the chip is laid out as, seen from above, and the wires over it. How many clusters and cores it has, and how many
-   places for memory, are NVIDIA's own figures; where they lie is drawn, for no floor plan is published, and always the
-   same way. The stack's plate of the chip is a strip of this very plan (places/stack/upper.js). What is true to any real
-   chip is the kind of thing it shows: logic beside memory at every size, ways out along the edge; and wiring that is broken into pieces, runs in bundles, and leaves gaps, with wide power wires at a steady step.
-   Pure: tested in node. */
+   places for memory, are NVIDIA's own figures; where they lie is drawn, always the same way, for no floor plan is
+   published. The stack's plate of the chip is a strip of this very plan (places/stack/upper.js). The wiring is broken
+   into pieces, runs in bundles and leaves gaps, with wide power wires at a steady step. Pure: tested in node. */
 
 import { DIE, LAYERS } from './size.js';
 import { figure } from '../../engines/data/facts.js';
