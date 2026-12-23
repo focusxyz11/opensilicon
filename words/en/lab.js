@@ -59,6 +59,7 @@ export default {
     larger: { name: 'Larger than life', question: 'How does it work?' },
     idea: { name: 'Idea', question: 'Why must it be so?' }
   },
+  ways: { about: 'Two ways to read the layers', works: 'As it works', made: 'As it is made' },
   follow: {
     heat: { start: 'Follow the heat', stop: 'Let the heat go', now: 'following the heat', least: 'little heat', most: 'the most' }
   },

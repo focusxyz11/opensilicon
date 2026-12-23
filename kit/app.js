@@ -17,6 +17,7 @@ import { createFrame } from './frame.js';
 import { createSpine } from './spine.js';
 import { createWords, plateAt } from './words.js';
 import { createFind } from './find.js';
+import { createWays } from './ways.js';
 import { createQuestion } from './question.js';
 import { createTouch } from './touch.js';
 import { PLACES, LAYERS, DIVE, FINDINGS, MACHINES, QUESTIONS, HOME, STACK, alike, askAt, find, has, of, onStack, placeAt, standing, SLIDERS } from '../lab/atlas.js';
@@ -171,6 +172,7 @@ const caption = host.querySelector('.caption');
 frame.keepOff([caption]);
 const here = () => (aim.up ? onStack(aim.open, aim.deep) : standing(aim.zoom, aim.level, follow));
 createFind(host, { onGo: go, onAsk: id => question.show(id, [0.9, 0.04]), onElsewhere: () => words.go(elsewhere(visit.met, [here().address])[0]) });
+const ways = createWays(host, 'works');
 host.addEventListener('pointerover', e => { const l = e.target.closest?.('.label'); if (l) { frame.light(l.dataset.id); words.lit(l.dataset.id); } });
 host.addEventListener('pointerout', e => { if (e.target.closest?.('.label')) { frame.light(null); words.lit(null); } });
 host.addEventListener('click', e => { if (e.target.closest?.('.label.door')) layer(aimed() + 1); });
@@ -572,6 +574,7 @@ function tick(now) {
   words.show(c, up > 0.5 ? STACK : LEVEL_IDS[Math.round(level)]);
   const whole = c.place === 'whole', problem = trouble(which), limit = waits[which].limit;
   document.body.classList.toggle('whole', whole);
+  ways.at(LAYERS[aimed()]?.id ?? null);
   document.body.classList.toggle('stack', up > 0.5);
   document.body.classList.toggle('changing', up > 0.5 && V('made') !== aim.made);
   /* where the machine is held up is said at that layer, on its plate and inside it */

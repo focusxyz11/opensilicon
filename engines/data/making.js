@@ -44,6 +44,27 @@ export const MAKING = [
     figures: { least: { value: 600, unit: '°C' }, most: { value: 700, unit: '°C' }, year: { value: 2010, unit: '' }, held: { value: 32, unit: 'MB' } }
   },
   {
+    id: 'melted-silicon',
+    value: 'Silicon melts at about 1,412 °C; a seed crystal is dipped in and slowly pulled up, and one crystal forms under it',
+    detail: 'By a maker of the machines that do it. Melting at 1,412 °C is given by the Ioffe Institute too.',
+    kind: 'reported', source: 'PVA TePla', url: 'https://www.pvatepla.com/products-technologies/crystal-growth/czochralski-process/', verified: '2026-12-23',
+    figures: { melts: { value: 1412, unit: '°C' } }
+  },
+  {
+    id: 'layers-in-all',
+    value: 'About 100 layers at 5 nm, each about a day to a day and a half',
+    detail: 'An estimate for makers of electronics; the kind of factory today\'s chip in the lab comes from.',
+    kind: 'estimate', source: 'ECIA, Understanding Lead Times', url: 'https://ecianow.org/assets/docs/Stats/LeadTimes/Understanding%20Lead%20Times.pdf', verified: '2026-12-08',
+    figures: { layers: { value: 100, unit: 'layers' } }
+  },
+  {
+    id: 'seven-pieces',
+    value: "The H100 is seven pieces of silicon on a sheet of silicon: the chip, made by TSMC, and six stacks of memory from makers of memory",
+    detail: 'On the common kind one of the six is a blank that only holds the place.',
+    kind: 'reported', source: 'SemiAnalysis (July 2023)', url: 'https://newsletter.semianalysis.com/p/ai-capacity-constraints-cowos-and', verified: '2026-12-23',
+    figures: { pieces: { value: 7, unit: 'pieces' } }
+  },
+  {
     id: 'steps-in-all',
     value: 'A thousand steps or more, over months',
     detail: 'For an advanced chip.',

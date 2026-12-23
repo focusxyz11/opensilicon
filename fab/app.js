@@ -1,17 +1,28 @@
-/* The fab: one spot of a chip, and the hand on its time. A track of its own beside the lab, on its own page, made of the lab's
-   own stage, matter, sizes and rules, so that it can join it: inside a switch, time is turned back.
+/* The fab: the lab's own eight layers, read the other way, from the ground up: how each is made. It is a page of its own, made of
+   the lab's stage, stack, spine, matter, sizes and rules, and the two names at the top left change between the two ways of reading
+   (kit/ways.js).
 
-   Two things stand on the stage, one after the other: the spot while it is made (places/fab/spot.js, moved by one dial, t), and
-   the same chip as floors in an order the visitor sets (places/fab/pile.js). What an order leads to is judged by engines/pile.js. */
+   Where: the whole stack, which time builds from the ground up (dial `built`), or inside one of its layers (dial `into`: 0 the
+   stack, 1 one plate alone, 2 inside). What a layer looks like while it is made: in the Switch one spot is made while you watch
+   (places/fab/spot.js, dial `t`); the Gate and the Block go on in the same spot, where their wires begin; the Atom has the crystal
+   (places/fab/crystal.js) and the Chip the wafer (places/fab/wafer.js), on the same dial; in the Package the chip lies apart as floors, to be put in another order (places/fab/pile.js),
+   which engines/pile.js judges. From the finished spot a way leads to the floors too (dial `pile`). */
 
 import { createStage } from '../kit/stage.js';
 import { createBoxes } from '../kit/boxes.js';
 import { createDials } from '../kit/dials.js';
 import { createTouch } from '../kit/touch.js';
+import { createSpine } from '../kit/spine.js';
+import { createWays } from '../kit/ways.js';
+import { createStack, PILE, viewOf } from '../places/stack/index.js';
+import { LAYERS } from '../lab/atlas.js';
+import { word } from '../words/index.js';
 import { createSpot, HALF, BACK } from '../places/fab/spot.js';
 import { UNDER } from '../places/fab/grow.js';
 import { createPile, heights, tallOf, flatAt } from '../places/fab/pile.js';
 import { STYLE } from '../places/fab/look.js';
+import { createCrystal } from '../places/fab/crystal.js';
+import { createWafer, DICE } from '../places/fab/wafer.js';
 import { STEPS, BEGINS, GROWN, stepAt, standsAt } from '../engines/steps.js';
 import { FLOORS, KINDS, MOST, judgeOrder } from '../engines/pile.js';
 import { MAKING, making as figure } from '../engines/data/making.js';
@@ -21,7 +32,8 @@ import W from '../words/en/fab.js';
 /* every number a sentence names, from the facts */
 const C = (id, k) => `${figure(id, k).toLocaleString('en-US')}\u00a0°C`, FILL = {
   hot: C('hot-switches', 'hot'), cold: C('hot-switches', 'cold'), done: C('switches-stand', 'most'), safe: C('one-chip-many-floors', 'most'), pitsFrom: figure('memory-in-pits', 'least'), pitsTo: C('memory-in-pits', 'most'), growFrom: figure('grown-crystal', 'least'), growTo: C('grown-crystal', 'most'),
-  pitsYear: figure('memory-in-pits', 'year'), floorsYear: figure('one-chip-many-floors', 'year'), held: `${figure('memory-in-pits', 'held')} MB`, small: figure('one-chip-many-floors', 'small'), large: `${figure('one-chip-many-floors', 'large')} nm`, thick: `${SIZE.sheetThick} nm`
+  pitsYear: figure('memory-in-pits', 'year'), floorsYear: figure('one-chip-many-floors', 'year'), held: `${figure('memory-in-pits', 'held')} MB`, small: figure('one-chip-many-floors', 'small'), large: `${figure('one-chip-many-floors', 'large')} nm`, thick: `${SIZE.sheetThick} nm`,
+  melts: C('melted-silicon', 'melts'), drawings: figure('layers-in-all', 'layers'), pieces: figure('seven-pieces', 'pieces'), dice: DICE.length
 };
 const say = (path, fill = {}) => { const s = path.split('.').reduce((o, k) => o?.[k], W); if (typeof s !== 'string') throw new RangeError(`no word at "${path}" (words/en/fab.js)`); return s.replace(/\{(\w+)\}/g, (all, k) => fill[k] ?? FILL[k] ?? all); };
 const el = (tag, cls = '', text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -29,13 +41,17 @@ const button = (cls, text, on) => { const b = el('button', cls, text); b.type = 
 const mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const deg = n => say('degrees', { n: n.toLocaleString('en-US') }), standOf = n => (n < figure('switches-stand', 'most') ? say('about', { n: figure('hot-switches', 'cold') }) : deg(n)), heatOf = n => (n >= figure('hot-switches', 'hot') ? say('hotter', { n: n.toLocaleString('en-US') }) : deg(n));
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const LAST = STEPS.length - 1, FINISHED = BEGINS[LAST];
+const LAST = STEPS.length - 1, ALL = LAYERS.length, INSIDE = { atom: 'crystal', switch: 'spot', gate: 'spot', blocks: 'spot', chip: 'wafer', package: 'floors' }, layerOf = id => LAYERS.findIndex(p => p.id === id);
 
 const world = document.getElementById('world'), frame = document.getElementById('frame');
 const stage = createStage(world), kit = createBoxes(stage), touch = createTouch(stage, kit, 4);
-const spot = createSpot(stage, kit), pile = createPile(stage, kit);
+const stack = createStack(stage, kit), spot = createSpot(stage, kit), pile = createPile(stage, kit), scenes = { crystal: createCrystal(stage), wafer: createWafer(stage, kit) };
+/* the steps of what stands inside: the spot's, or those of the crystal or the wafer */
+const wayNow = () => scenes[room_]?.way ?? { ids: STEPS.map(s => s.id), begins: BEGINS, at: stepAt };
 pile.group.position.y = UNDER;
 const dials = createDials({
+  built: { min: 0, max: ALL, value: ALL, tau: 0.12, speed: 9 },
+  into: { min: 0, max: 2, value: 0, speed: 0.95, gain: 1.4 },
   t: { min: 0, max: 1, value: 1, tau: 0.09, speed: 9 },
   pile: { min: 0, max: 1, value: 0, speed: 0.6, gain: 0.9 },
   making: { min: 0, max: MOST, value: 2, speed: 0.62, gain: 3 },
@@ -43,24 +59,25 @@ const dials = createDials({
 });
 
 /* the frame's words */
-const home = el('p', 'home'), back = el('a', '', say('lab'));
-back.href = '../';
-home.append(back, ' / ', el('b', '', say('title')));
 const caption = el('header', 'caption'), level = el('p', 'level-line'), where = el('span'), keeps = el('p', 'keeps'), title = el('h1'), lead = el('p', 'lead'), so = el('p', 'madeso'), acts = el('p', 'acts');
 const trust = button('trust', say('partly'), () => trust.setAttribute('aria-expanded', keeps.classList.toggle('on')));
 trust.setAttribute('aria-expanded', 'false');
 level.append(where, trust);
 title.setAttribute('aria-live', 'polite');
-const act = { back: button('', say('back'), () => go(-1)), next: button('', say('next'), () => go(1)), what: button('big', say('whatIf'), () => open(true)), turn: button('big', say('opening.act'), turnBack), again: button('', say('again'), () => remake(0)), spot: button('', say('toSpot'), () => open(false)) };
-acts.append(act.turn, act.back, act.next, act.what, act.again, act.spot);
+const act = { play: button('big', say('play'), play), stay: button('', say('stay'), stay), onward: button('big', '', () => pick(sel - 1)), build: button('big', say('whole.act'), build), door: button('big', '', () => enter(sel)), down: button('', '', () => pick(sel + 1)), up: button('', '', () => pick(sel - 1)), back: button('', say('back'), () => go(-1)), next: button('', say('next'), () => go(1)), what: button('big', say('whatIf'), () => open(true)), turn: button('big', say('opening.act'), turnBack), again: button('', say('again'), () => remake(0)), spot: button('', say('toSpot'), () => open(false)) };
+act.up.className = 'step up'; act.down.className = 'step down';
+acts.append(act.play, act.stay, act.build, act.door, act.down, act.up, act.turn, act.back, act.next, act.what, act.again, act.spot, act.onward);
 caption.append(keeps, level, title, lead, so, acts);
 
 const time = el('section', 'time'), marks = el('div', 'marks'), slider = el('input'), ends = el('p');
-STEPS.forEach((s, i) => { const m = el('i', s.layer === undefined || s.kind === 'cover' ? 'first' : ''); m.style.left = `${BEGINS[i] * 100}%`; marks.append(m); });
+let marked = null;
+function mark() { if (marked === room_) return; marked = room_; const w = wayNow(); marks.replaceChildren(...w.begins.map((b, i) => { const m = el('i', scenes[room_] || STEPS[i].layer === undefined || STEPS[i].kind === 'cover' ? 'first' : ''); m.style.left = `${b * 100}%`; return m; })); }
+const rungs = el('div', 'marks');
+for (let n = 0; n <= ALL; n++) { const m = el('i', 'first'); m.style.left = `${n / ALL * 100}%`; rungs.append(m); }
 Object.assign(slider, { type: 'range', min: 0, max: 1, step: 0.001, value: 1 });
-slider.setAttribute('aria-label', say('way'));
-ends.append(el('span', '', say('first')), el('span', '', say('drag')), el('span', '', say('last')));
-time.append(marks, slider, ends);
+const from = el('span'), to = el('span');
+ends.append(from, el('span', '', say('drag')), to);
+time.append(rungs, marks, slider, ends);
 
 const stand = el('section', 'stand'), can = el('b'), bar = el('div', 'much'), line = el('i'), tick = el('u'), takes = el('p', 'takes'), took = el('span');
 { const p = el('p'); p.append(el('span', '', say('can')), can); bar.append(line, tick); takes.append(el('span', '', say('takes')), took); stand.append(p, bar, takes); }
@@ -70,7 +87,9 @@ tip.append(tipName, tipLine);
 const tray = el('nav', 'tray'), dare = el('p', 'dare', say('pile.dare'));
 tray.append(el('h2', '', say('floors.tray')), el('p', '', say('floors.how')));
 for (const k of KINDS) { const b = el('button', '', say(`floors.${k}.name`)); b.type = 'button'; b.append(el('small', '', say(`floors.${k}.line`))); b.dataset.kind = k; tray.append(b); }
-frame.append(home, dare, names, caption, tray, stand, time, tip);
+frame.append(dare, names, caption, tray, stand, time, tip);
+let over = null;   // the layer whose name is pointed at
+const spine = createSpine(frame, { onGo: i => pick(i), onHome: () => pick(null), onOver: i => { over = i; } }), ways_ = createWays(frame, 'made');
 
 /* what is being made: names for the one or two things that are new, on the picture */
 const G = SIZE.gatePitch, MARKS = {
@@ -82,17 +101,51 @@ names.append(...labels);
 
 /* state */
 const ways = new Set();   // the ways that worked, on this visit
-let running = false, opening = true, wants = false, hand = null, order = [], hover = null, W0 = 1, H0 = 1, frames = 0, saidKey = '', lastHash = '';
+/* sel: the layer in view, or null for all of them; room_: what stands inside, once something does: 'spot' or 'floors' */
+let sel = null, room_ = null, builds = false, running = false, opening = true, wants = false, hand = null, order = [], hover = null, W0 = 1, H0 = 1, frames = 0, saidKey = '', lastHash = '';
 const floorNames = new Map(), inside = () => pile.floors().filter(f => !f.away), kindsNow = () => inside().map(f => f.kind);
 
-function toStep(i, secs = 1.5) { running = false; const to = i >= LAST ? 1 : BEGINS[i] + (BEGINS[i + 1] - BEGINS[i]) * 0.999; opening = false; dials.pace('t', Math.max(0.004, Math.abs(to - dials.value('t')) / secs)); dials.set('t', to); }
-function go(by) { const { i } = stepAt(dials.target('t')); toStep(Math.max(0, Math.min(LAST, i + by))); }
+/* the stack: time stands where a layer has just been made */
+function pick(i) {
+  if (i !== null && (i < 0 || i >= ALL)) return;
+  builds = false; sel = i; dials.set('into', 0);
+  const to = i === null ? ALL : ALL - i;
+  dials.pace('built', Math.max(1.2, Math.abs(to - dials.value('built')) / 1.6));
+  dials.set('built', to);
+}
+/* from the ground to the last layer, each long enough to be read; it can be stopped at any moment by touching anything */
+function build() { sel = null; builds = true; dials.jump('built', 0); dials.pace('built', 1 / 3.2); dials.set('built', ALL); }
+const halt = () => { if (!builds) return; builds = false; pick(Math.min(ALL - 1, Math.max(0, ALL - Math.ceil(dials.value('built') - 0.3)))); };
+function enter(i, now = false) {
+  room_ = INSIDE[LAYERS[i].id];
+  if (!room_) return;
+  sel = i; builds = false;
+  if (dials.value('into') < 2 || now) {
+    /* the Switch is entered as it stands finished, and time is turned back; the others where their making begins */
+    const id = LAYERS[i].id, from_ = id === 'switch' || room_ === 'floors' ? 1 : id === 'gate' || id === 'blocks' ? BEGINS[STEPS.findIndex(s => s.layer === (id === 'gate' ? 0 : 1))] + 0.0005 : 0;
+    opening = id === 'switch'; running = false; dials.jump('t', from_); dials.jump('built', ALL - i); wants = room_ === 'floors'; dials.jump('pile', wants ? 1 : 0); camSpan = null;
+    if (wants && !pile.floors().length) start();
+  }
+  if (now) dials.jump('into', 2); else dials.set('into', 2);
+}
+/* the whole making by itself, slowly; anything that is touched stops it */
+function play() { opening = false; running = true; dials.pace('t', 1 / 30); dials.set('t', 1); }
+function stay() { if (running) { running = false; dials.jump('t', dials.value('t')); } }
+function toStep(i, secs = scenes[room_] ? 3.2 : 1.5) { running = false; const { ids, begins } = wayNow(), to = i >= ids.length - 1 ? 1 : begins[i] + (begins[i + 1] - begins[i]) * 0.999; opening = false; dials.pace('t', Math.max(0.004, Math.abs(to - dials.value('t')) / secs)); dials.set('t', to); }
+function go(by) { const w = wayNow(), t = dials.target('t'), { i, p } = w.at(t); /* a step that has only begun is finished first */ toStep(Math.max(0, Math.min(w.ids.length - 1, i + (by > 0 && p < 0.9 ? 0 : by)))); }
 function turnBack() { toStep(0, 9); running = true; }
-slider.addEventListener('input', () => { opening = running = false; dials.pace('t', 9); dials.set('t', Number(slider.value)); });
+/* let go between two layers, time goes on to the nearer one */
+slider.addEventListener('change', () => { if (dials.target('into') === 0 && !builds) { const n = Math.max(1, Math.round(dials.target('built'))); sel = n === ALL && sel === null ? null : ALL - n; dials.pace('built', 1.6); dials.set('built', n); } });
+slider.addEventListener('input', () => {
+  if (dials.target('into') === 0) { builds = false; const v = Number(slider.value) * ALL; dials.pace('built', 9); dials.set('built', v); sel = Math.min(ALL - 1, Math.max(0, ALL - Math.ceil(v - 0.02))); return; }
+  opening = running = false; dials.pace('t', 9); dials.set('t', Number(slider.value)); });
 /* the one way between the spot and the floors is through the finished chip */
 function open(on) {
+  room_ = on ? 'floors' : 'spot';
   wants = on;
-  if (on) { if (dials.value('t') < 1) toStep(LAST, 1.6); opening = false; }
+  sel = layerOf(on ? 'package' : 'switch');
+  if (on) { if (dials.value('t') < 1) toStep(LAST, 1.6); }
+  opening = false;
 }
 function start(kinds = ['switches', 'wires']) { pile.set(kinds.map(pile.make)); dials.jump('making', kinds.length); }
 function remake(from) { const n = inside().length; dials.jump('making', Math.min(from, dials.value('making'))); dials.set('making', n); }
@@ -136,20 +189,33 @@ const rayAt = e => { const r = touch.ray(e.clientX, e.clientY, W0, H0); return r
 const floorAt = e => { const { o, d } = rayAt(e); return pile.pick([o[0], o[1] - UNDER, o[2]], d); };
 world.addEventListener('pointerdown', e => {
   if (e.button) return;
+  if (builds) halt();
+  if (scenes[room_]) stay();
   const f = pile.group.visible && dials.value('pile') > 0.95 ? floorAt(e)?.f : null;
   world.setPointerCapture(e.pointerId);
-  if (f) take(f, e); else turning = { x: e.clientX, y: e.clientY, turn: dials.target('turn'), tilt: dials.target('tilt') };
+  if (f) take(f, e); else turning = { far: 0, x: e.clientX, y: e.clientY, turn: dials.target('turn'), tilt: dials.target('tilt') };
 });
 addEventListener('pointermove', e => {
   pointer = e.pointerType === 'touch' ? null : e;
   if (hand?.waits) { if (Math.hypot(e.clientX - hand.x, e.clientY - hand.y) > 8) { if (inside().length >= MOST) { hand = null; return; } tray.dataset.dragged = '1'; take(kindAt(hand.waits), e, true); } return; }
   if (hand) { drag(e); return; }
-  if (turning) { dials.set('turn', turning.turn - (e.clientX - turning.x) * 0.005); dials.set('tilt', turning.tilt + (e.clientY - turning.y) * 0.004); }
+  if (turning) { turning.far = Math.max(turning.far, Math.hypot(e.clientX - turning.x, e.clientY - turning.y)); if (turning.far > 5) dials.set('turn', turning.turn - (e.clientX - turning.x) * 0.005); if (turning.far > 5) dials.set('tilt', turning.tilt + (e.clientY - turning.y) * 0.004); }
 });
-const up = () => { if (hand?.waits) hand = null; if (hand) letGo(); turning = null; setTimeout(() => { delete tray.dataset.dragged; }, 0); };
+const plateAt = e => { if (!e || dials.value('into') > 0) return null; const { o, d } = rayAt(e), i = stack.pick(o, d, 0, 0)?.plate; return i !== undefined && ALL - i <= dials.value('built') + 0.01 ? i : null; };
+const up = e => { if (turning && turning.far <= 5 && e.type === 'pointerup') { const i = plateAt(e); if (i !== null) pick(i); } if (hand?.waits) hand = null; if (hand) letGo(); turning = null; setTimeout(() => { delete tray.dataset.dragged; }, 0); };
 addEventListener('pointerup', up);
 addEventListener('pointercancel', up);
 addEventListener('keydown', e => {
+  if (dials.target('into') === 0) {
+    const by = { ArrowUp: -1, ArrowRight: -1, ArrowDown: 1, ArrowLeft: 1 }[e.key];
+    if (e.key === 'Escape') { builds = false; pick(null); }
+    if (!by) return;
+    e.preventDefault();
+    if (sel === null && !builds) { pick(by < 0 ? ALL - 1 : 0); return; }
+    halt(); pick(Math.max(0, Math.min(ALL - 1, (sel ?? 0) + by)));
+    return;
+  }
+  if (e.key === 'Escape' && !(dials.target('pile') > 0 && room_ === 'spot')) { pick(sel); return; }
   if (e.target === slider && ['ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); return; }
   if (dials.target('pile') > 0) { if (e.key === 'Escape') open(false); return; }
   if (!e.target.closest?.('input, .floor, .tray') && ['ArrowLeft', 'ArrowRight'].includes(e.key)) go(e.key === 'ArrowRight' ? 1 : -1);
@@ -171,7 +237,35 @@ function nameOf(f) {
 const put = (e, k, v) => { if (e[k] !== v) e[k] = v; };
 const off = (e, v) => e.classList.toggle('off', v);
 
-/* the words under the picture */
+/* the same at the stack: all of it, or the layer that has just been made */
+function tellStack(i) {
+  const id = LAYERS[i]?.id, at = id ? `layers.${id}` : 'whole', key = `stack|${at}|${builds}`;
+  if (key === saidKey) return;
+  saidKey = key;
+  put(title, 'textContent', say(`${at}.name`)); put(lead, 'textContent', say(`${at}.lead`)); put(so, 'textContent', ''); so.style.display = 'none';
+  put(where, 'textContent', id ? say('whole.at', { n: ALL - i, all: ALL }) : '');
+  put(keeps, 'textContent', `${say('keeps.whole')} ${say('guess', { what: say('guesses.whole') })} ${MAKING.map(f => f.id).filter(x => /melted|layers|pieces|hot/.test(x)).map(x => say(`sources.${x}`)).join(' ')}`);
+  for (const b of Object.values(act)) b.hidden = true;
+  if (builds) return;
+  act.build.hidden = !!id; if (!id) return;
+  act.door.hidden = !INSIDE[id]; if (INSIDE[id]) put(act.door, 'textContent', say(`doors.${id}`));
+  act.up.hidden = !i; act.down.hidden = i === ALL - 1;
+  if (i) put(act.up, 'textContent', word(`${LAYERS[i - 1].id}.rail`));
+  if (i < ALL - 1) put(act.down, 'textContent', word(`${LAYERS[i + 1].id}.rail`));
+}
+/* and at the crystal or the wafer */
+function tellScene(i, p, ids) {
+  const at = `${room_}.steps.${ids[i]}`, k = room_ === 'wafer' ? scenes.wafer.round(i, p, FILL.drawings) : 0, key = `${at}|${k}|${running}`, end = i === ids.length - 1;
+  if (key === saidKey) return;
+  saidKey = key;
+  put(title, 'textContent', say(`${at}.name`, { k })); put(lead, 'textContent', say(`${at}.lead`)); so.style.display = 'none';
+  put(where, 'textContent', say('step', { n: i + 1, all: ids.length }));
+  put(keeps, 'textContent', `${say(`${room_}.keeps`)} ${say('guess', { what: say(`${room_}.guess`) })} ${(room_ === 'crystal' ? ['melted-silicon'] : ['layers-in-all']).map(x => say(`sources.${x}`)).join(' ')}`);
+  for (const b of Object.values(act)) b.hidden = true;
+  act.back.hidden = !i || running; act.next.hidden = end || running; act.play.hidden = end || running; act.stay.hidden = !running; act.onward.hidden = !end;
+  if (end) put(act.onward, 'textContent', say('onward', { layer: word(`${LAYERS[sel - 1].id}.rail`) }));
+}
+/* the words under the picture, inside */
 function tell(i, p, piling, making, n) {
   const fresh = opening && !piling;
   let name, text, note = '', at = '';
@@ -198,6 +292,7 @@ function tell(i, p, piling, making, n) {
   put(title, 'textContent', name); put(lead, 'textContent', text); put(so, 'textContent', note); put(where, 'textContent', at);
   so.style.display = piling || i === LAST && !fresh && !running ? '' : 'none';
   put(keeps, 'textContent', `${say(`keeps.${piling ? 'pile' : 'spot'}`)} ${say('guess', { what: say(`guesses.${piling ? 'pile' : 'spot'}`) })} ${[...MAKING.map(f => f.id).filter(id => (piling ? /hot|stand|floors|pits/ : /order|crystal|hot|stand|steps/).test(id)), ...(piling ? [] : ['sizes'])].map(id => say(`sources.${id}`)).join(' ')}`);
+  act.build.hidden = act.door.hidden = act.up.hidden = act.down.hidden = act.onward.hidden = act.play.hidden = act.stay.hidden = true;
   act.turn.hidden = !fresh; act.back.hidden = piling || fresh || running || !i; act.next.hidden = piling || fresh || running || i === LAST;
   act.what.hidden = piling || i !== LAST || fresh || running; act.spot.hidden = !piling; act.again.hidden = !piling || !n;
 }
@@ -211,6 +306,8 @@ function heat(stands, now) {
 }
 function hint(e) {
   let what = null, box = null;
+  if (scenes[room_] && dials.value('into') > 0) { touch.light(null); tip.classList.remove('on'); world.classList.remove('can'); overPlate = null; return; }
+  if (dials.value('into') < 2) { touch.light(null); tip.classList.remove('on'); overPlate = e && !turning && e.target.closest?.('#world') ? plateAt(e) : null; world.classList.toggle('can', overPlate !== null); return; }
   if (e && !turning && !hand && e.target.closest?.('#world')) {
     if (pile.group.visible) { const f = dials.value('pile') > 0.95 ? floorAt(e)?.f : null; if (f) what = { name: say(`floors.${f.kind}.name`), line: say(`floors.${f.kind}.tells`) }; } else { const { o, d } = rayAt(e), hit = spot.pick(o, d, smooth(0.1, 0.8, stepAt(dials.value('t')).i === LAST ? stepAt(dials.value('t')).p : 0)); if (hit && W.matter[hit.matter]) { what = { name: say(`matter.${hit.matter}.name`), line: say(`matter.${hit.matter}.line`) }; box = hit.box; } }
   }
@@ -222,11 +319,87 @@ function hint(e) {
   tip.style.translate = `${Math.min(W0 - 290, e.clientX + 18)}px ${Math.max(10, e.clientY - 64)}px`;
 }
 
-let before = performance.now(), camY = 60, camSpan = 360;
+/* the page's room for the pile is the lab's own (kit/app.js): left of the middle, for the column stands beside it */
+const small = () => W0 <= 900, midOf = () => (small() ? W0 / 2 : W0 * 0.385), pxOf = () => Math.min(H0 / 1.12, W0 / 1.624);
+const fitted = (f, r) => ({ ...f, span: pxOf() / Math.min((r[2] - r[0]) / f.wide, (r[3] - r[1]) / f.high) });
+const tagOf = [...spine.root.querySelectorAll('.spine-name')], takeOf = [...spine.root.querySelectorAll('.spine-take')], TAKES = LAYERS.map(l => ({ much: say(`layers.${l.id}.much`), of: say(`layers.${l.id}.of`), new: false }));
+let before = performance.now(), camY = 60, camSpan = 360, overPlate = null;
+/* the stack, built as far as time has come. into: 0, all of it; to 1, the plate that is gone into, alone. Returns where the names stand */
+function drawStack(dt, { into, cur, hold }) {
+  stack.group.visible = true; spot.group.visible = pile.group.visible = scenes.crystal.group.visible = scenes.wafer.group.visible = false;
+  const e = smooth(0, 1, Math.min(1, into)), i = sel ?? 0, built = dials.value('built'), foot = room.stack;
+  kit.applyStyle(STYLE, 0); stage.setStyle(STYLE);
+  kit.heat.value = 0; kit.bevel.value = 0.22;
+  stack.point(into > 0 ? null : over ?? overPlate ?? cur);
+  stack.tick(dt, { still: still(), pace: LAYERS.map((_, k) => (k === cur ? 0.7 : 0)), linked: null, busy: 0.01, made: 0.01, of: [LAYERS.map(() => 0)], troubles: [-1, -1] });
+  stack.show({ open: e, at: i, apart: 1, of: LAYERS.map(() => 0) });
+  stack.sets[0].forEach((q, k) => { const g = smooth(ALL - 1 - k, ALL - 1 - k + 0.75, built); q.g.scale.y = Math.max(0.001, g); if (g < 0.01) q.g.visible = false; });
+  const pileRoom = small() ? [84, 44, W0 - 8, foot] : [midOf() - W0 * 0.24, 14, midOf() + W0 * 0.24, foot], plateRoom = small() ? [40, 90, W0 - 6, foot] : [205, 90, W0 - 205, foot], q = pileRoom.map((v, k) => mix(v, plateRoom[k], e));
+  const A = fitted(PILE, q), V = viewOf(i), B = fitted({ ...V, center: [V.center[0], V.center[1] + stack.yOf(i), V.center[2]] }, q);
+  stage.setCamera({ span: Math.exp(mix(Math.log(A.span), Math.log(B.span), e)), center: A.center.map((c, k) => mix(c, B.center[k], e)), tilt: Math.max(0.12, mix(A.tilt, B.tilt, e) + dials.value('tilt')), turn: mix(A.turn, B.turn, e) + dials.value('turn'), shade: 0.8, aside: [(q[0] + q[2]) / 2 / W0 - 0.5, (q[1] + q[3]) / 2 / H0 - 0.5] });
+  const ends = LAYERS.map((_, k) => stack.cornersOf(k).map(c => stage.project(...c) ?? [0, 0])), column = small() ? null : Math.max(...LAYERS.map((_, k) => stage.project(...stack.edgeOf(k))?.[0] ?? 0)) + 54;
+  stage.render({ hold });
+  return { ends, column: column !== null && W0 - column > 250 ? column : null };
+}
 function draw(nowMs) {
   const dt = Math.min(0.05, (nowMs - before) / 1000);
   before = nowMs;
   dials.tick(dt, { still: still() });
+  const into = dials.value('into'), built = dials.value('built'), cur = builds ? Math.min(ALL - 1, ALL - Math.max(1, Math.ceil(built - 0.02))) : sel;
+  if (builds && built >= ALL) builds = false;
+  const whole = into < 1, seen = into <= 1 ? 1 - smooth(0, 0.5, into) : smooth(1.5, 2, into);
+  document.body.classList.toggle('whole', whole);
+  frame.style.setProperty('--said', seen.toFixed(3));
+  frame.style.setProperty('--col', `${small() ? 20 : W0 * 0.589}px`);
+  caption.style.left = whole ? `${midOf()}px` : '';
+  let A = null;
+  if (into < 2) A = drawStack(dt, { into, cur, hold: into > 1 });
+  for (const [k, sc] of Object.entries(scenes)) if (into <= 1 || room_ !== k) sc.group.visible = false;
+  if (into > 1) (scenes[room_] ? drawScene(dt, 1 - smooth(0, 1, into - 1)) : drawInside(dt, nowMs, 1 - smooth(0, 1, into - 1)));
+  mark();
+  if (whole) {
+    tellStack(cur);
+    put(slider, 'value', String((builds ? built : dials.target('built')) / ALL));
+    put(from, 'textContent', say('whole.first')); put(to, 'textContent', say('whole.last')); slider.setAttribute('aria-label', say('whole.way'));
+    document.body.classList.remove('piling');
+    for (const l of labels) l.style.opacity = 0;
+    for (const [f, b] of floorNames) { b.remove(); floorNames.delete(f); }
+  } else { const w = scenes[room_] ? `${room_}.` : ''; put(from, 'textContent', say(`${w}first`)); put(to, 'textContent', say(`${w}last`)); slider.setAttribute('aria-label', say(`${w}way`)); }
+  marks.hidden = whole; rungs.hidden = !whole;
+  off(stand, whole || !!scenes[room_]);
+  if (whole) { off(time, false); off(tray, true); off(dare, true); }
+  /* the layers by name, the lab's own spine: beside their plates, or gathered at the left with a mark that says which is being made */
+  const { i, p } = stepAt(dials.value('t')), first = STEPS.findIndex(s => s.layer === 0), rung = n => ALL - 3 - Math.min(1, STEPS[n].layer ?? -1), made = i < first - 1 ? ALL - 1 - Math.min(1, (i + p) / (first - 1)) : mix(rung(i), rung(Math.min(LAST, i + 1)), smooth(0.7, 1, p));
+  spine.update({ gathered: smooth(0, 1, Math.min(1, into)), ends: A?.ends ?? null, column: A?.column ?? null, at: into < 2 || opening || scenes[room_] || dials.value('pile') > 0.5 ? sel ?? 0 : made, problem: -1, there: false, show: 1, width: '', wires: false, named: over ?? overPlate, active: cur, takes: TAKES });
+  LAYERS.forEach((_, k) => { const waits = whole && built < ALL - k - 0.4; tagOf[k].classList.toggle('waits', waits); takeOf[k].classList.toggle('waits', waits); });
+  ways_.at(cur === null ? null : LAYERS[into === 2 && room_ === 'spot' && !opening && !wants ? Math.round(made) : cur].id);
+  hint(pointer);
+  if (dials.settled() && !hand && !builds) {
+    const s = STEPS[i], hash = into === 0 ? (sel === null ? '' : `#layer-${LAYERS[sel].id}`) : scenes[room_] ? `#${room_}-${wayNow().ids[wayNow().at(dials.value('t')).i]}` : dials.value('pile') > 0 ? `#order-${kindsNow().join('-')}` : opening ? '#made' : `#${s.id}${s.layer === undefined ? '' : `-${s.layer + 1}`}`;
+    if (hash !== lastHash) { lastHash = hash; history.replaceState(null, '', hash || location.pathname + location.search); }
+  }
+  frames++;
+}
+/* the crystal or the wafer: the picture says how much room it takes */
+function drawScene(dt, under) {
+  const sc = scenes[room_], w = sc.way.at(dials.value('t'));
+  stack.group.visible = spot.group.visible = pile.group.visible = false; sc.group.visible = true;
+  kit.applyStyle(STYLE, 0); stage.setStyle({ ...STYLE, shadow: 0.34 });
+  kit.bevel.value = 0.3; kit.heat.value = 0;
+  const f = sc.update(w), tilt = f.tilt + dials.value('tilt'), wide = W0 / H0, by = 1.12 * Math.max(1, 1.45 / wide), across = small() ? W0 * 0.9 : W0 - 420;
+  const span = 1.12 * Math.max((f.high * Math.cos(f.tilt) + f.deep * Math.sin(f.tilt)) * H0 / (by * Math.max(120, room.spot - room.top)), f.broad * H0 / (by * across));
+  stage.setCamera({ span: span * (1 + 0.35 * smooth(0, 1, under)), center: [0, f.mid, 0], tilt: Math.max(0.05, tilt), turn: f.turn + dials.value('turn'), shade: 0.9, aside: [0, (room.top + room.spot) / 2 / H0 - 0.5] });
+  if (running && dials.value('t') === dials.target('t')) running = false;
+  tellScene(w.i, w.p, sc.way.ids);
+  put(slider, 'value', String(dials.target('t')));
+  off(stand, true); off(time, false); off(tray, true); off(dare, true); document.body.classList.remove('piling');
+  for (const l of labels) l.style.opacity = 0;
+  for (const [f, b] of floorNames) { b.remove(); floorNames.delete(f); }
+  stage.render({ under });
+}
+/* inside a layer. under: how much of the plate still shows over it, on the way in and out */
+function drawInside(dt, nowMs, under) {
+  stack.group.visible = false;
   const t = dials.value('t'), { i, p } = stepAt(t), clear = i === LAST ? smooth(0.1, 0.8, p) : 0;
   if (wants && t >= 1 && dials.target('pile') === 0) { if (!pile.floors().length) start(); dials.set('pile', 1); }
   if (!wants && dials.target('pile') === 1) dials.set('pile', 0);
@@ -237,6 +410,7 @@ function draw(nowMs) {
   kit.applyStyle(STYLE, 0);
   stage.setStyle({ ...STYLE, shadow: 0.34 });
   const now = spot.update({ i, p, clear, quiet: running });
+  kit.bevel.value = 0.4;
   kit.heat.value = piling ? 1 : now.hot;
   kit.beat.value = nowMs / 1000;
   const apart = smooth(0, 1, pl), wide = W0 / H0;
@@ -249,8 +423,9 @@ function draw(nowMs) {
   /* how much of the page's height the picture would take, at a span of 1 */
   const tall = high * Math.cos(tilt) + 1.16 * (2 * HALF * Math.sin(turn) + -BACK * Math.cos(turn)) * Math.sin(tilt), broad = 1.16 * (2 * HALF * Math.cos(turn) - BACK * Math.sin(turn));
   const by = 1.12 * Math.max(1, 1.45 / wide), toSpan = Math.max(tall * H0 / (by * Math.max(120, free - from)), (broad + (piling ? (narrow ? 130 : 240) * apart : 60)) * H0 / (by * W0 * (narrow ? 0.94 : 0.62))) * 1.04, soft = piling && !still() ? 1 - Math.exp(-dt / 0.35) : 1;
+  if (camSpan === null) { camY = mid; camSpan = toSpan; }
   if (!hand) { camY += (mid - camY) * soft; camSpan += (toSpan - camSpan) * soft; }
-  stage.setCamera({ span: camSpan, center: [0, camY, BACK / 2], tilt: tilt + dials.value('tilt'), turn: turn + dials.value('turn'), shade: 1, aside: [narrow ? -0.12 * apart : 0, ((from + free) / 2) / H0 - 0.5] });
+  stage.setCamera({ span: camSpan * (1 + 0.35 * smooth(0, 1, under)), center: [0, camY, BACK / 2], tilt: tilt + dials.value('tilt'), turn: turn + dials.value('turn'), shade: 1, aside: [narrow ? -0.12 * apart : (W0 < 1300 ? -0.07 : -0.03) * apart, ((from + free) / 2) / H0 - 0.5] });
   touch.tick(dt);
 
   tell(i, p, piling, making, n);
@@ -275,25 +450,23 @@ function draw(nowMs) {
     /* names that would lie on each other make room, up and down alike */
     list.sort((a, b) => a.y - b.y);
     for (let n = 0; n < 12; n++) for (let k = 1; k < list.length; k++) { const over = gap - (list[k].y - list[k - 1].y); if (over > 0) { list[k].y += over / 2; list[k - 1].y -= over / 2; } }
-    for (const { b, x, y } of list) { b.style.left = `${Math.min(x, W0 - (narrow ? 136 : 190))}px`; b.style.top = `${y}px`; }
+    for (const { b, x, y } of list) { b.style.left = `${Math.min(x, W0 - (narrow ? 136 : small() ? 190 : 400))}px`; b.style.top = `${y}px`; }
   }
-  hint(pointer);
-
-  const hash = piling ? `#order-${kindsNow().join('-')}` : opening ? '' : `#${s.id}${s.layer === undefined ? '' : `-${s.layer + 1}`}`;
-  if (hash !== lastHash && dials.settled() && !hand) { lastHash = hash; history.replaceState(null, '', hash || location.pathname + location.search); }
-  stage.render();
-  frames++;
+  stage.render({ under });
 }
-/* an address: a step, or an order of floors */
+/* an address: a layer, a step inside the Switch, or an order of floors */
 function be(hash) {
-  const h = hash.replace('#', '');
-  if (h.startsWith('order-')) { const kinds = h.slice(6).split('-').filter(k => KINDS.includes(k)).slice(0, MOST); opening = false; wants = true; dials.jump('t', 1); start(kinds); dials.jump('pile', 1); camSpan = 700; return; }
-  const i = STEPS.findIndex(s => h === s.id + (s.layer === undefined ? '' : `-${s.layer + 1}`));
-  if (i >= 0) { opening = false; wants = false; dials.jump('pile', 0); dials.jump('t', i === LAST ? 1 : BEGINS[i] + (BEGINS[i + 1] - BEGINS[i]) * 0.999); }
+  const h = hash.replace('#', ''), i = STEPS.findIndex(s => h === s.id + (s.layer === undefined ? '' : `-${s.layer + 1}`)), l = h.startsWith('layer-') ? layerOf(h.slice(6)) : -1;
+  if (h.startsWith('order-')) { const kinds = h.slice(6).split('-').filter(k => KINDS.includes(k)).slice(0, MOST); start(kinds); enter(layerOf('package'), true); opening = false; return; }
+  for (const [k, id] of [['crystal', 'atom'], ['wafer', 'chip']]) if (h.startsWith(`${k}-`)) { enter(layerOf(id), true); const { ids, begins } = wayNow(), n = ids.indexOf(h.slice(k.length + 1)); if (n >= 0) dials.jump('t', n === ids.length - 1 ? 1 : begins[n] + (begins[n + 1] - begins[n]) * 0.999); return; }
+  if (h === 'made' || i >= 0) { enter(layerOf('switch'), true); if (i >= 0) { opening = false; dials.jump('t', i === LAST ? 1 : BEGINS[i] + (BEGINS[i + 1] - BEGINS[i]) * 0.999); } return; }
+  if (h.startsWith('make-')) { const m = layerOf(h.slice(5)); if (m >= 0 && INSIDE[h.slice(5)]) { enter(m, true); return; } if (m >= 0) { be(`#layer-${h.slice(5)}`); return; } }
+  pick(l >= 0 ? l : null);
+  dials.jump('into', 0); dials.jump('built', l >= 0 ? ALL - l : ALL);
 }
 /* the room between what stands at the top and the words under the picture, in pixels: measured with the longest words that can stand
    there, so that the picture never moves because a sentence is longer */
-const room = { top: 40, dare: 90, spot: 500, done: 480, pile: 560 };
+const room = { stack: 690, top: 40, dare: 90, spot: 500, done: 480, pile: 560 };
 function measure() {
   const twin = caption.cloneNode(true), dareTwin = dare.cloneNode(true), [k, , h, l, note] = twin.children, body = document.body.classList, was = body.contains('piling');
   twin.style.visibility = dareTwin.style.visibility = 'hidden';
@@ -301,12 +474,15 @@ function measure() {
   frame.append(twin, dareTwin);
   const rise = (texts, about) => { let y = H0; note.style.display = about.length ? '' : 'none'; for (const [a, b] of texts) for (const c of about.length ? about : ['']) { h.textContent = a; l.textContent = b; note.textContent = c; y = Math.min(y, twin.getBoundingClientRect().top); } return y - 6; };
   const filled = t => t.replace(/\{(\w+)\}/g, (all, k) => FILL[k] ?? '00'), of = o => Object.values(o).filter(x => x.name).map(x => [x.name, x.lead]);
-  body.remove('piling');
-  room.spot = rise([...of(W.steps), ...of(W.loops)], []); room.done = rise([[W.steps.done.name, W.steps.done.lead]], [W.all]);
+  const stood = body.contains('whole');
+  body.remove('piling'); body.add('whole'); twin.style.left = `${midOf()}px`;
+  room.stack = rise([[W.whole.name, W.whole.lead], ...of(W.layers)].map(t => t.map(filled)), []) - 4;
+  body.remove('whole'); twin.style.left = '';
+  room.spot = rise([...of(W.steps), ...of(W.loops), ...of(W.crystal.steps), ...of(W.wafer.steps)].map(t => t.map(filled)), []); room.done = rise([[W.steps.done.name, W.steps.done.lead]], [W.all]);
   body.add('piling');
   room.pile = Math.min(rise([[W.pile.works.name, W.pile.works.lead]], Object.values(W.made).map(filled)), rise(of(W.pile), ['']));
   room.dare = 0; for (const t of [W.pile.dare, W.pile.more, W.pile.moreToo, W.pile.again]) { dareTwin.textContent = t; room.dare = Math.max(room.dare, dareTwin.getBoundingClientRect().bottom + 10); }
-  body.toggle('piling', was);
+  body.toggle('piling', was); body.toggle('whole', stood);
   twin.remove(); dareTwin.remove();
 }
 const size = () => { [W0, H0] = stage.resize(); measure(); };
@@ -317,4 +493,4 @@ be(location.hash);
 addEventListener('hashchange', () => { if (location.hash !== lastHash) be(location.hash); });
 const loop = ms => { draw(ms); requestAnimationFrame(loop); };
 requestAnimationFrame(loop);
-window.__fab = { ready: true, dials, be, go, open, add, get frames() { return frames; }, at: (i, p) => { opening = false; wants = false; dials.jump('pile', 0); dials.jump('t', Math.min(1, BEGINS[i] + ((BEGINS[i + 1] ?? 1) - BEGINS[i]) * p)); }, pile, STEPS };
+window.__fab = { ready: true, dials, be, go, open, add, get frames() { return frames; }, pick, build, enter, scene: (id, t) => { enter(layerOf(id), true); dials.jump('t', t); }, at: (i, p) => { enter(layerOf('switch'), true); opening = false; dials.jump('t', Math.min(1, BEGINS[i] + ((BEGINS[i + 1] ?? 1) - BEGINS[i]) * p)); }, pile, STEPS };

@@ -10,6 +10,10 @@ import { runEngine, judge } from '../engines/contract.js';
 import { MAKING } from '../engines/data/making.js';
 import { build, COUNT, MATTER, HALF, BACK, less } from '../places/fab/grow.js';
 import { layout, cutBox } from '../places/switch/layout.js';
+import { WAY as crystal } from '../places/fab/crystal.js';
+import { WAY as wafer, DICE, BAD } from '../places/fab/wafer.js';
+import { DIE } from '../places/chip/size.js';
+import { LAYERS as STACK } from '../lab/atlas.js';
 import W from '../words/en/fab.js';
 
 const solid = MATTER.filter(m => m !== 'light' && m !== 'mask');
@@ -78,4 +82,18 @@ test('every step, matter and floor has its words, no number is typed into them, 
 test('a rectangle with holes keeps its size', () => {
   const area = r => (r[1] - r[0]) * (r[3] - r[2]), out = less([0, 100, 0, 50], [[10, 20, 10, 20], [90, 130, -5, 60]]);
   assert.equal(out.reduce((n, r) => n + area(r), 0), 5000 - 100 - 500);
+});
+
+test('every layer of the lab is made too: words for each, and a way between the two that stays at the same layer', () => {
+  for (const { id } of STACK) assert.ok(W.layers[id]?.lead && W.layers[id].much && W.layers[id].of, id);
+  for (const id of Object.keys(W.doors)) assert.ok(STACK.some(l => l.id === id), id);
+  for (const p of ['../kit/app.js', '../fab/app.js']) assert.match(readFileSync(new URL(p, import.meta.url), 'utf8'), /createWays\(/);
+  for (const [w, way] of [['crystal', crystal], ['wafer', wafer]]) { assert.deepEqual(Object.keys(W[w].steps), way.ids); way.begins.forEach((t, i) => assert.equal(way.at(t + 1e-9).i, i)); assert.equal(way.at(1).p, 1); }
+});
+
+test('the chips on a wafer are whole, apart from each other, and as large as the lab says', () => {
+  const side = DIE.side / 1e6;
+  for (const d of DICE) assert.ok(Math.hypot(Math.abs(d.x) + side / 2, Math.abs(d.z) + side / 2) <= 150);
+  DICE.forEach((a, i) => DICE.slice(i + 1).forEach(b => assert.ok(Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z)) > side)));
+  assert.ok(DICE.length > 55 && DICE.length < 70 && BAD.filter(Boolean).length < DICE.length / 4);
 });
