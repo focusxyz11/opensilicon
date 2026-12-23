@@ -21,7 +21,7 @@ The direction is the core document and the board linked from README.md. What is 
 Everything has an address: `gate/idea`, `gate/real+heat`, or `gate/stack~adds` in another machine. Read this page, the atlas, its words and its folder; no more.
 
 - **The stack is the home, the map and the guide.** Every layer has one shape: a line, a plate with named parts, one way down, questions, a chapter. Only a drawing, a machine or a question may be added.
-- **One word joins the layers:** each says what it `takes` and what the next one is in it (`down`). In another machine they are a chain of reasons.
+- **One word joins the layers,** on the stack and inside: each says what it `takes` and what the next one is in it (`down`). In another machine they are a chain of reasons.
 - **Nothing hurries.** One layer moves at a time; a far one is reached over the whole; a change goes layer by layer.
 - **Up and down is where; the dial is how it is drawn.** The one guide is the problem: it moves when the work changes.
 - **No way is laid out:** no tour, no progress bar.
