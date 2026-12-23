@@ -28,7 +28,7 @@ const GATES = [[0, -1.05], [-0.24, -0.6], [0.24, -0.6], [0, -0.13], [0.22, LANE]
 export function view(aspect) {
   const tall = aspect < 0.9;
   const deep = tall ? 1.7 : 1.12;
-  return { page: tall ? 1.12 : 1.42, aside: tall ? 0 : 0.047, span: tall ? 8.5e6 : 1.1e7 + 1e6 * smooth(1.6, 1.38, aspect), lift: tall ? 0.15 : 0.05, center: [((LEFT + RIGHT) / 2 - (tall ? 0.3 : 0)) * K, FLOAT, -0.35 * K * deep], tilt: 1.12, turn: 0, deep };
+  return { page: tall ? 1.12 : 1.55, aside: tall ? 0 : 0.047, span: tall ? 8.5e6 : 1.1e7 + 1e6 * smooth(1.6, 1.38, aspect), lift: tall ? 0.15 : 0.05, center: [((LEFT + RIGHT) / 2 - (tall ? 0.3 : 0)) * K, FLOAT, -0.35 * K * deep], tilt: 1.12, turn: 0, deep };
 }
 
 export function createAdder(stage, kit) {
