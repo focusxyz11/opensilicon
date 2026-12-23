@@ -1,11 +1,9 @@
 /* The chip the switch sits in, and the way down to it. At the start it is one of the 240 chips the copies engine
-   follows, each showing its own fate. Then the whole die on the set, face up as it was made. As the view narrows,
-   what lies over the switches is lifted off, one thing at a time (the core's "pull apart"): the top coat with its
-   bumps, which bares the chip's blocks; the two thick layers of wiring; then the rest of the wiring round one piece
-   sinks away, and the piece stands on its own, its fifteen layers drawn apart, to be looked at from the side and gone
-   down through. One wire is lit from top to bottom: the supply, the one thing the visitor sets, brighter the higher
-   the voltage. No two places on the way are the same picture; the eye always has an edge, a thing to follow and a
-   place to rest (tests/chip.test.js keeps the long run of like views from coming back).
+   follows, each showing its own fate. Then the whole die, face up. As the view narrows, what lies over the
+   switches is lifted off, one thing at a time: the top coat with its bumps, which bares the blocks; the two thick layers
+   of wiring; then the rest of the wiring sinks away round one piece, whose fifteen layers are drawn apart, to be gone
+   down through. One wire is lit from top to bottom: the supply, brighter the higher the voltage. No two places on the
+   way are the same picture: there is always an edge, a thing to follow and a place to rest (tests/chip.test.js).
    Sizes: size.js. The floor plan, the pieces of wire and the supply's way: blocks.js. */
 
 import { DIE, BUMP, COAT, LAYERS, STACK_TOP, LIFTS, VIEW, TRAY, PIECE, STOPS, trayAt, halfOf } from './size.js';
@@ -48,8 +46,8 @@ export function focusAt(span) {
   return mix(at, mix(FLOOR, topOf(LIFTS[3], apart), 0.42), whole);
 }
 
-/* where the camera stands on the way down: [zoom, tilt, turn]. It looks across the chips, down into the blocks, and
-   nearly level at the piece: a new side of the thing at each stop, and never straight down for long */
+/* where the camera stands on the way down: [zoom, tilt, turn]. A new side of the thing at each stop, and never straight
+   down for long */
 const POSES = [[0, 0.5, 0.42], [STOPS.chip, 0.52, 0.5], [STOPS.blocks, 0.92, 0.36], [0.36, 1.02, 0.12], [0.45, 0.82, -0.12], [0.51, 0.62, 0.1], [STOPS.wiring, 0.36, 0.62], [0.64, 0.46, 0.7], [0.77, 0.74, 0.5], [STOPS.gate, 0.7, 0.34]];
 export function poseAt(zoom) {
   let i = 0;
@@ -138,15 +136,15 @@ export function createChip(stage, kit) {
     kit.sent(m);
     tileMeshes[kind] = m;
   }
-  /* the heat of the plain job, by kind of block (lab/numbers.js, jobAt): each share against all of it, its root taken so
-     a small one can still be told from none */
+  /* the heat of the plain job, by kind of block (lab/numbers.js, jobAt): each share against all of it, bent a little so
+     that a small one can still be told from none */
   let jobKey = '';
   function warmTiles(job) {
     const key = JSON.stringify(job);
     if (key === jobKey) return;
     jobKey = key;
     const v = { logic: job.adds, memory: job.near, io: job.away, other: 0 };
-    for (const [kind, m] of Object.entries(tileMeshes)) { const h = Math.sqrt(v[kind] / 100); kit.warm(m, () => h); }
+    for (const [kind, m] of Object.entries(tileMeshes)) { const h = (v[kind] / 100) ** 0.75; kit.warm(m, () => h); }
   }
 
   /* the wiring, a mesh a layer: its wires, and on it the supply's own wire with the via down to the next */
@@ -193,8 +191,8 @@ export function createChip(stage, kit) {
   }
 
   const pale = new THREE.Color('#cfcac0'), shade = new THREE.Color('#7d756c'), ground = new THREE.Color('#77716a');
-  let needNow = null, amongNow = -1, followed = 0;
-  let chosen = -1, hot = null, near = 0, focus = 0, apartNow = 0, liftNow = liftsAt(VIEW.tray);
+  let needNow = null, amongNow = -1, followed = 0, madeOf = '';
+  let chosen = -1, hot = null, near = 0, apartNow = 0, liftNow = liftsAt(VIEW.tray);
 
   /* state: { span: the width of the view in nm, height: the camera's height above what it looks at, style, pixels:
      the picture's height in pixels, power: how high the supply is set, 0 to 1, fates: each chip's (0 alive, 1 worn
@@ -215,6 +213,9 @@ export function createChip(stage, kit) {
     live.setRGB(...mean, THREE.SRGBColorSpace);
     dull.setRGB(...k.color.map(v => v * 1.15), THREE.SRGBColorSpace);
     dark.set('#17181b');
+    /* what they are made of has another colour while heat is followed: then all are coloured again */
+    const made = mean.map(v => v.toFixed(2)).join();
+    if (made !== madeOf) { madeOf = made; lifeNow.fill(-1); }
     bodies.visible = tops.visible = plans.visible = tray > 0;
     let changed = false;
     for (let i = 0; i < CHIPS; i++) {
@@ -332,8 +333,6 @@ export function createChip(stage, kit) {
       look.metalness *= 0.5;
       look.opacity = 1 - sunk;
     }
-
-    focus = focusAt(span);
   }
 
   /* names and a scale bar at the sizes where they can be read */
@@ -401,5 +400,5 @@ export function createChip(stage, kit) {
     return i === 0 ? [[-2200, 2200, 0, L.tall, p.from[1] - h, p.from[1] + h]] : [[Math.min(p.from[0], p.to[0]) - h, Math.max(p.from[0], p.to[0]) + h, 0, L.tall, Math.min(p.from[1], p.to[1]) - h, Math.max(p.from[1], p.to[1]) + h]];
   }
 
-  return { group, update, labels, bars, pick, heat: i => { hot = i; }, near: () => near, focus: () => focus };
+  return { group, update, labels, bars, pick, heat: i => { hot = i; }, near: () => near };
 }
