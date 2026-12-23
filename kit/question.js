@@ -71,7 +71,7 @@ export function createQuestion(host, { onPlace, onOpen, visit, onKeep, still }) 
     canvas.setAttribute('aria-valuenow', Math.round(u * 100));
   }
   const step = k => { const n = card.steps; return n ? Math.round(k * n) / n : k; };
-  const to = e => { const b = canvas.getBoundingClientRect(), side = b.width > 700 ? Math.max(40, (b.width - 1060) / 2) : 22; u = step(clamp((e.clientX - b.left - side) / (b.width - 2 * side))); if (card.two) v = clamp(1 - (e.clientY - b.top - 30) / (b.height - 60)); draw(); };
+  const to = e => { if (!card) return; const b = canvas.getBoundingClientRect(), side = b.width > 700 ? Math.max(40, (b.width - 1060) / 2) : 22; u = step(clamp((e.clientX - b.left - side) / (b.width - 2 * side))); if (card.two) v = clamp(1 - (e.clientY - b.top - 30) / (b.height - 60)); draw(); };
 
   async function build(id) {
     const mod = (await import(`../questions/${id}.js`)).default;
@@ -90,7 +90,7 @@ export function createQuestion(host, { onPlace, onOpen, visit, onKeep, still }) 
     for (const k of ['pointerup', 'pointercancel']) canvas.addEventListener(k, () => { drag = false; });
     canvas.addEventListener('keydown', e => {
       const x = { ArrowRight: 1, ArrowLeft: -1 }[e.key], y = { ArrowUp: 1, ArrowDown: -1 }[e.key];
-      if (!x && !(y && card.two)) return;
+      if (!card || (!x && !(y && card.two))) return;
       e.preventDefault(); e.stopPropagation();
       if (x) u = clamp(u + x / (card.steps ?? 50)); if (y && card.two) v = clamp(v + y / 25);
       drag = true; draw(); drag = false;
@@ -114,6 +114,7 @@ export function createQuestion(host, { onPlace, onOpen, visit, onKeep, still }) 
     if (id === now) return;
     const was = now;
     now = id;
+    card = null;   // the old picture is not moved while the next one is on its way
     clearTimeout(turn);
     if (id) {
       root.style.setProperty('--x', `${from[0] * 100}%`); root.style.setProperty('--y', `${from[1] * 100}%`);
@@ -122,7 +123,7 @@ export function createQuestion(host, { onPlace, onOpen, visit, onKeep, still }) 
       root.classList.add('on');
       root.inert = false;
       root.focus({ preventScroll: true });
-    } else { root.classList.remove('on'); root.inert = true; card = null; turn = setTimeout(() => inside.replaceChildren(), 600); }
+    } else { root.classList.remove('on'); root.inert = true; turn = setTimeout(() => inside.replaceChildren(), 600); }
     document.body.classList.toggle('asking', !!id);
     onOpen(id);
   }

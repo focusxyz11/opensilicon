@@ -168,5 +168,50 @@ export default {
     beyond: 'A shared belief that things get better on schedule is rare, and powerful.',
     open: 'What is being doubled next, and who decides what counts?',
     guess: 'Everything past 2021: that part is yours.'
+  },
+  compute: {
+    ask: 'Why does more computing keep beating cleverer ideas of human design, and will it always?',
+    stands: 'An idea knows where to look. Blind trying knows nothing, and is cheap.',
+    drag: 'Drag across for more tries, up for more pins.',
+    dare: 'Let blind trying beat the idea, on as many pins as you can.',
+    won: '{score} pins joined with less wire, and nobody told it to look for what is near.',
+    lost: 'The idea is still ahead.',
+    reads: { tries: 'blind tries', pins: 'pins to join', wire: "as long as the idea's wire" },
+    labels: { idea: 'an idea: go to the nearest pin', blind: 'blind trying: change it, keep what is shorter', straight: 'both wires, pulled straight' },
+    chip: 'Almost nobody draws the wires of a large chip by hand now. Programs try, measure and try again.',
+    ai: 'In 1997 a machine that searched beat the world chess champion. Go, speech and sight went the same way. Rich Sutton called it the bitter lesson.',
+    beyond: 'Evolution has no ideas, only time and copies. People have ideas, and little time.',
+    open: 'All it knew was that shorter is better. Who told it that?',
+    guess: 'The pins. Both wires are really worked out; but one idea stands here for every clever one, and one way of trying for all of computing.'
+  },
+  time: {
+    ask: 'How do the timescales of computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?',
+    stands: 'What you have learned fits the world that taught you. That world has moved.',
+    drag: 'Drag across for a longer memory, up for a faster world.',
+    dare: 'How fast can the world turn while it keeps to the road nineteen steps in twenty?',
+    won: 'Still on the road at {score} the pace. What did it have to forget?',
+    lost: 'It has lost the road too often.',
+    reads: { lost: 'of the way off the road', memory: 'sightings remembered', pace: "the world's pace" },
+    labels: { road: 'the world, a road that turns', remembers: 'what it still remembers' },
+    chip: 'Adding two numbers is quick, fetching them is slow, and drawing a new chip takes years. One machine lives with all three.',
+    ai: 'Most models learn once, then answer for months, in a world that goes on without them.',
+    beyond: 'A reflex, a habit, a language, a species: living things remember at many speeds at once.',
+    open: 'Could one mind keep a quick memory and a slow one, and know which to believe?',
+    guess: 'The road, how far off each sighting is, and that there is only one memory.'
+  },
+  build: {
+    ask: 'Can a machine build a machine more complex than itself?',
+    stands: 'A factory makes things simpler than itself. What does a seed do?',
+    drag: 'Drag across to spend more of each life on checking, up for clumsier hands.',
+    dare: 'Make the eighth machine ten times as large as the first, with the clumsiest hands you can.',
+    won: 'Wrong {score} of the time, and still each machine outgrows the one that built it.',
+    lost: 'Too small, or too broken to build.',
+    reads: { grew: 'as many parts as the first', slip: 'of parts set wrong', checking: 'of a life spent checking' },
+    labels: { first: 'the first', last: 'the eighth', broken: 'too broken to build' },
+    chip: 'Chips are drawn by programs that run on chips, and made by machines that are full of chips.',
+    ai: 'AI now writes code, and some of that code goes into the next AI.',
+    beyond: 'John von Neumann lectured on this in 1949, looking for the threshold a machine must cross. He died before his book was finished.',
+    open: 'Where does the plan for something new come from?',
+    guess: 'All of the rules, and that a machine is as complex as the number of its parts.'
   }
 };

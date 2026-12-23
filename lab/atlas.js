@@ -27,14 +27,14 @@ export const STACK = 'stack', HOME = 'whole/stack';
 export const PLACES = [
   { id: 'whole', levels: { stack: { from: ['gpu', 'busy', 'word'], leads: ['package/stack', 'mind/stack', 'atom/stack'] } } },
   { id: 'mind', layer: 0, asks: ['emergence', 'trust', 'nature'], levels: { stack: { from: ['busy'], leads: ['package/stack', 'machine/stack'] } } },
-  { id: 'machine', layer: 1, asks: ['efficiency', 'whole', 'moore'], levels: { stack: { from: ['server'], leads: ['package/stack', 'chip/real+heat'] } } },
-  { id: 'package', layer: 2, asks: ['geometry', 'moore', 'efficiency'], levels: { stack: { from: ['gpu', 'busy', 'growth'], leads: ['package/stack~adds', 'chip/stack', 'mind/stack'] } } },
+  { id: 'machine', layer: 1, asks: ['efficiency', 'whole', 'moore', 'compute'], levels: { stack: { from: ['server'], leads: ['package/stack', 'chip/real+heat'] } } },
+  { id: 'package', layer: 2, asks: ['geometry', 'moore', 'efficiency', 'time'], levels: { stack: { from: ['gpu', 'busy', 'growth'], leads: ['package/stack~adds', 'chip/stack', 'mind/stack'] } } },
   { id: 'chip', layer: 3, zoom: 0.12, until: 0.2, asks: ['whole', 'perfect', 'trust', 'geometry'], levels: { stack: { from: ['gpu', 'busy'], leads: ['blocks/stack', 'chip/real'] }, real: { from: ['sky'], leads: ['package/stack', 'blocks/real', 'chip/real+heat'] } }, follow: { heat: { real: { from: ['energy', 'sky'], leads: ['blocks/real+heat', 'switch/real+heat'] } } } },
-  { id: 'blocks', layer: 4, zoom: 0.25, until: 0.34, asks: ['fluid', 'efficiency', 'geometry'], levels: { stack: { from: ['energy'], leads: ['gate/stack', 'blocks/real+heat'] }, real: { from: ['energy'], leads: ['blocks/stack', 'wiring/real'] } },
+  { id: 'blocks', layer: 4, zoom: 0.25, until: 0.34, asks: ['fluid', 'efficiency', 'geometry', 'time'], levels: { stack: { from: ['energy'], leads: ['gate/stack', 'blocks/real+heat'] }, real: { from: ['energy'], leads: ['blocks/stack', 'wiring/real'] } },
     follow: { heat: { real: { from: ['energy'], leads: ['wiring/real+heat', 'package/stack'] } } } },
   { id: 'topwires', zoom: 0.41, until: 0.5, asks: ['geometry', 'moore'], levels: { real: { from: ['intel'], leads: ['lowwires/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['wiring/real+heat'] } } } },
-  { id: 'wiring', zoom: 0.58, until: 0.66, asks: ['geometry', 'emergence', 'trust'], levels: { real: { from: ['intel'], leads: ['blocks/real', 'lowwires/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['chip/real+heat', 'gate/real+heat'] } } } },
-  { id: 'lowwires', zoom: 0.74, until: 0.848, asks: ['emergence', 'perfect'], levels: { real: { from: ['intel'], leads: ['gate/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['gate/real+heat'] } } } },
+  { id: 'wiring', zoom: 0.58, until: 0.66, asks: ['geometry', 'emergence', 'trust', 'build'], levels: { real: { from: ['intel'], leads: ['blocks/real', 'lowwires/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['chip/real+heat', 'gate/real+heat'] } } } },
+  { id: 'lowwires', zoom: 0.74, until: 0.848, asks: ['emergence', 'perfect', 'compute'], levels: { real: { from: ['intel'], leads: ['gate/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['gate/real+heat'] } } } },
   {
     id: 'gate', layer: 5, zoom: 0.86, until: 0.93, asks: ['digital', 'physics', 'emergence'], levels: {
       stack: { from: ['word'], leads: ['switch/stack', 'gate/larger'] },
@@ -55,7 +55,7 @@ export const PLACES = [
     },
     follow: { heat: { real: { from: ['sky'], leads: ['switch/idea+heat', 'chip/real+heat'] }, idea: { from: [], leads: ['switch/idea', 'chip/real+heat'] } } }
   },
-  { id: 'atom', layer: 7, asks: ['nature', 'physics', 'digital'], levels: { stack: { from: ['crystal'], leads: ['switch/stack', 'mind/stack'] } } }
+  { id: 'atom', layer: 7, asks: ['nature', 'physics', 'digital', 'build'], levels: { stack: { from: ['crystal'], leads: ['switch/stack', 'mind/stack'] } } }
 ];
 /* the eight layers, from the top; and the ones that lie on the way down at Real, in the order it meets them */
 export const LAYERS = PLACES.filter(p => p.layer !== undefined), DIVE = PLACES.filter(p => p.zoom !== undefined);
@@ -87,16 +87,19 @@ export const MACHINES = [
    questions it runs into. More are added as they are good enough to show, and no page ever lists them all. */
 export const QUESTIONS = [
   { id: 'perfect', when: 'broken', meets: ['whole', 'trust', 'moore'] },
-  { id: 'digital', meets: ['physics', 'fluid'] },
+  { id: 'digital', meets: ['physics', 'fluid', 'time'] },
   { id: 'whole', when: 'broken', meets: ['perfect', 'trust', 'emergence'] },
   { id: 'physics', meets: ['digital', 'nature', 'moore'] },
   { id: 'geometry', when: 'heat', meets: ['efficiency', 'fluid', 'perfect'] },
   { id: 'fluid', meets: ['geometry', 'efficiency', 'digital'] },
   { id: 'efficiency', when: 'heat', meets: ['geometry', 'moore'] },
-  { id: 'trust', meets: ['whole', 'nature'] },
+  { id: 'trust', meets: ['whole', 'nature', 'build'] },
   { id: 'nature', meets: ['physics', 'emergence'] },
-  { id: 'emergence', meets: ['whole', 'nature'] },
-  { id: 'moore', meets: ['efficiency', 'physics'] }
+  { id: 'emergence', meets: ['whole', 'nature', 'build'] },
+  { id: 'moore', meets: ['efficiency', 'physics', 'compute'] },
+  { id: 'compute', meets: ['moore', 'efficiency', 'build'] },
+  { id: 'time', meets: ['fluid', 'digital', 'perfect'] },
+  { id: 'build', meets: ['trust', 'emergence', 'compute'] }
 ];
 export const asksOf = place => PLACES.find(p => p.id === place).asks ?? [];
 export const placesOf = q => PLACES.filter(p => p.asks?.includes(q)).map(p => p.id);

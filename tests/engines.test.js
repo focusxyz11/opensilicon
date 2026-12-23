@@ -9,6 +9,9 @@ import swing from '../engines/swing.js';
 import sky130 from '../engines/sky130.js';
 import copies, { wearShift } from '../engines/copies.js';
 import flip from '../engines/flip.js';
+import tries, { STEPS } from '../engines/tries.js';
+import road from '../engines/road.js';
+import line from '../engines/line.js';
 
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a}, expected ${b}`);
 
@@ -52,4 +55,26 @@ test('breaking it: the heat falls well before the chips die, and the verdict com
   const lowestThatHolds = [1.8, 1.7, 1.6, 1.5, 1.4, 1.3, 1.2, 1.15, 1.1].filter(v => runEngine(copies, { supply: v }).passes).at(-1);
   assert.equal(lowestThatHolds, 1.15);
   assert.ok(runEngine(flip, { supply: lowestThatHolds }).values.heat < 45, 'under half the heat is free; after that, chips die');
+});
+
+test('trying against an idea: every wire joins every pin once, trying only ever shortens it, and more pins need more tries', () => {
+  const first = pins => [...Array(STEPS + 1).keys()].find(step => judge(tries, { step, pins }).passes) ?? Infinity;
+  for (const pins of [10, 60, 200]) { let last = Infinity; for (let step = 0; step <= STEPS; step++) { const r = runEngine(tries, { step, pins }); for (const o of [r.idea, r.found]) assert.equal(new Set(o).size, pins); assert.ok(r.values.wire <= last + 1e-9); last = r.values.wire; } }
+  assert.ok(first(10) < first(40) && first(40) < first(100) && first(100) < Infinity, 'beaten sooner on fewer pins');
+  assert.equal(first(200), Infinity, 'and there are more pins than the dial has tries for');
+});
+
+test('a memory can be too short and too long, and a world can turn too fast for any', () => {
+  const lost = (memory, pace) => judge(road, { memory, pace }).values.lost;
+  assert.ok(lost(8, 1) < 0.05 && lost(1, 1) > 0.3 && lost(45, 1) > 0.3);
+  for (let m = 1; m <= 60; m++) assert.ok(lost(m, 4) > 0.05, `${m}`);
+});
+
+test('a line of machines dwindles when it only checks, breaks when it never does, and can grow in between', () => {
+  const at = (checking, slip) => judge(line, { checking, slip }), sizes = r => r.made.map(m => m.parts);
+  const dwindles = at(0.6, 0.05), breaks = at(0, 0.05), grows = at(0.25, 0.05);
+  assert.ok(sizes(dwindles).at(-1) < sizes(dwindles)[0] && dwindles.made.every(m => m.works) && !dwindles.passes);
+  assert.ok(!breaks.made.at(-1).works && breaks.made.length + breaks.never.length === 8 && !breaks.passes);
+  assert.ok(grows.passes && sizes(grows).every((n, i, a) => !i || n > a[i - 1]));
+  assert.ok(at(0, 0.01).passes, 'careful hands need no checking: there is more than one way');
 });
