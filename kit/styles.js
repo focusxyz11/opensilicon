@@ -66,7 +66,11 @@ export const rgbToHex = c => '#' + c.map(v => Math.round(Math.max(0, Math.min(1,
 const NUMS = ['key', 'fill', 'rim', 'env', 'shadow', 'glow', 'line', 'fog', 'dof', 'haze', 'grain', 'exposure', 'rest'];
 
 /* the look at a mix of levels: colours as [r, g, b] in sRGB, 0 to 1 */
-export const styleAt = weights => blend(LEVEL_IDS.map(id => [STYLES[id], weights[id] ?? 0]));
+export const styleAt = weights => {
+  const out = blend(LEVEL_IDS.map(id => [STYLES[id], weights[id] ?? 0]));
+  out.exposure -= 0.4 * (weights.larger ?? 0) * (weights.idea ?? 0);   // on the way to paper what still stands is nearly white: the light waits, so that it never glares
+  return out;
+};
 export const stackStyle = () => blend([[ON_STACK, 1]]);
 function blend(list) {
   const out = { sky: [0, 0, 0], edge: [0, 0, 0], materials: {} };
