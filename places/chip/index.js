@@ -136,15 +136,14 @@ export function createChip(stage, kit) {
     kit.sent(m);
     tileMeshes[kind] = m;
   }
-  /* the heat of the plain job, by kind of block (lab/numbers.js, jobAt): each share against all of it, its root taken so
-     a small one can still be told from none */
+  /* the heat of the plain job, by kind of block (lab/numbers.js, jobAt): bent a little, so a small share still shows */
   let jobKey = '';
   function warmTiles(job) {
     const key = JSON.stringify(job);
     if (key === jobKey) return;
     jobKey = key;
     const v = { logic: job.adds, memory: job.near, io: job.away, other: 0 };
-    for (const [kind, m] of Object.entries(tileMeshes)) { const h = Math.sqrt(v[kind] / 100); kit.warm(m, () => h); }
+    for (const [kind, m] of Object.entries(tileMeshes)) { const h = (v[kind] / 100) ** 0.75; kit.warm(m, () => h); }
   }
 
   /* the wiring, a mesh a layer: its wires, and on it the supply's own wire with the via down to the next */
@@ -191,7 +190,7 @@ export function createChip(stage, kit) {
   }
 
   const pale = new THREE.Color('#cfcac0'), shade = new THREE.Color('#7d756c'), ground = new THREE.Color('#77716a');
-  let needNow = null, amongNow = -1, followed = 0;
+  let needNow = null, amongNow = -1, followed = 0, madeOf = '';
   let chosen = -1, hot = null, near = 0, apartNow = 0, liftNow = liftsAt(VIEW.tray);
 
   /* state: { span: the width of the view in nm, height: the camera's height above what it looks at, style, pixels:
@@ -213,6 +212,8 @@ export function createChip(stage, kit) {
     live.setRGB(...mean, THREE.SRGBColorSpace);
     dull.setRGB(...k.color.map(v => v * 1.15), THREE.SRGBColorSpace);
     dark.set('#17181b');
+    const made = mean.map(v => v.toFixed(2)).join();
+    if (made !== madeOf) { madeOf = made; lifeNow.fill(-1); }   // their colour goes with the style's
     bodies.visible = tops.visible = plans.visible = tray > 0;
     let changed = false;
     for (let i = 0; i < CHIPS; i++) {
@@ -257,7 +258,7 @@ export function createChip(stage, kit) {
     coat.userData.shade.value = shadeOf(done[0]);
     bumps.castShadow = false;
     coat.userData.shade.value *= 1 - glass;
-    const large = smooth(3, 7, BUMP.across * perNm);   // from far off a bump is a pixel or two, and a field of them only shimmers: they come in as they can be told apart
+    const large = smooth(3, 7, BUMP.across * perNm);   // a field of bumps a pixel wide only shimmers
     bumpLook.opacity *= large;
     bumps.visible = large > 0.01;
     /* from far off a bump is a few pixels: bumps and coat are drawn nearer their mixed colour, so the grid does not
