@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { serve } from './serve.mjs';
 import { LEVEL_IDS } from '../kit/levels.js';
-import { ADDRESSES, MADE, QUESTIONS } from '../lab/atlas.js';
+import { ADDRESSES, MADE, PLACES, QUESTIONS } from '../lab/atlas.js';
 
 const out = resolve(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'shots');
 const phone = process.argv.includes('--phone');
@@ -147,6 +147,8 @@ if (!only || only.includes('words')) {
   for (const a of [...ADDRESSES, ...MADE]) {
     await page.evaluate(a => { window.__lab.be(a.address); if (a.at.level > 1) window.__lab.clockAt(0.6, true); }, a);
     await settle(3);
+    /* the story goes along: at every layer, and at every level of it, what one word takes stands under the picture */
+    if (a.at.up ? a.at.open : PLACES.find(p => p.id === a.place).layer !== undefined) { const told = await page.evaluate(() => { const t = document.querySelector('.telling'); return t && !t.hidden ? t.textContent : ''; }); if (told.length < 12) errors.push(`${a.address}: the story of one word is lost`); }
     for (const [x, y] of [[600, 330], [760, 430], [860, 520], [520, 480]]) {
       await page.evaluate(([px, py]) => window.__lab.look(px, py), [x, y]);
       const found = await page.evaluate(() => { const out = [], walk = document.createTreeWalker(document.getElementById('frame'), NodeFilter.SHOW_TEXT); while (walk.nextNode()) { const n = walk.currentNode, t = n.textContent.trim(); if (/\p{L}{3}/u.test(t) && !n.parentElement.closest('[data-cited]') && !/[⟦⟧]/.test((n.parentElement.closest('.claim p, .lead') ?? n).textContent)) out.push(t); } return out; });
