@@ -23,12 +23,15 @@ const LEFT = xOf(DIGITS) - 0.5, RIGHT = xOf(0) + 0.5, ROWS = [-3.05, -2.05], STE
    comes in at the right and goes out at the left */
 const GATES = [[0, -1.05], [-0.24, -0.6], [0.24, -0.6], [0, -0.13], [0.22, LANE], [-0.24, 0.92], [0.24, 0.92], [0, 1.34], [-0.25, LANE]];
 
-/* where the camera stands. A narrow page comes nearer, and there the rows stand further apart, for a
-   finger. page and aside: how much further off it stands while reading, and how far to the left, so that its names have room */
-export function view(aspect) {
-  const tall = aspect < 0.9;
-  const deep = tall ? 1.7 : 1.12;
-  return { page: tall ? 1.12 : 1.55, aside: tall ? 0 : 0.047, span: tall ? 8.5e6 : 1.1e7 + 1e6 * smooth(1.6, 1.38, aspect), lift: tall ? 0.15 : 0.05, center: [((LEFT + RIGHT) / 2 - (tall ? 0.3 : 0)) * K, FLOAT, -0.35 * K * deep], tilt: 1.12, turn: 0, deep };
+/* where it stands on the page, so that all of it is seen: in the room [x0, y0, x1, y1] that the words leave it, near
+   `middle`, `most` wide and at least `least`. The narrower it is, the further apart its rows may stand, for a finger. Gives the camera (span and
+   center, tilt and turn), the middle of the picture on the page (at), and deep, how far apart the rows stand.
+   unit: how many pixels a span is (kit/app.js) */
+const FLAT = 0.304, BROAD = (RIGHT - LEFT + 0.7) * K * 1.075;   // how tall it is against its width, seen from here; and how broad, its front edge being the nearest
+export function view([x0, y0, x1, y1], { most, least, middle, unit }) {
+  const high = Math.max(1, y1 - y0), wide = Math.max(least, Math.min(x1 - x0, most, high / (FLAT * 0.85))), deep = Math.max(0.85, Math.min(1.7 - 0.58 * smooth(340, 700, wide), high / (wide * FLAT)));
+  const side = wide > x1 - x0 ? (x0 + x1) / 2 : Math.max(x0 + wide / 2, Math.min(x1 - wide / 2, middle));
+  return { span: BROAD * unit / wide, center: [(LEFT + RIGHT) / 2 * K, FLOAT, -0.375 * K * deep], tilt: 1.12, turn: 0, wide, deep, at: [side, (y0 + y1) / 2] };
 }
 
 export function createAdder(stage, kit) {
@@ -78,7 +81,7 @@ export function createAdder(stage, kit) {
   }
 
   /* state: { level: 0 at Real to 2 here; pace: how fast its gates go, against their fastest (engines/clock.js); dt; still;
-     held: the clock is held; wide: how many pixels an nm of the city has; deep: how far apart the rows stand; heat: 0 to 1; each: the heat of one
+     held: the clock is held; wide: how many pixels it is wide; deep: how far apart the rows stand; heat: 0 to 1; each: the heat of one
      change at this voltage, against the most } */
   function update({ level, pace: speed, dt, still, held, wide, deep: d, heat, each = 1 }) {
     const grown = smooth(0.55, 1.75, level);
@@ -99,7 +102,7 @@ export function createAdder(stage, kit) {
       }
     }
     const ease = still || held ? 1 : 1 - Math.exp(-dt / 0.13), gate = says(), calm = 1 - 0.6 * heat;   // while heat is followed nothing else has much colour
-    small = wide * K < 34;
+    small = wide < 480;
     keys.forEach((l, r) => l.forEach((k, i) => {
       const want = r < 2 ? bit(set[r], i) : i < DIGITS ? gate[i * NANDS + SUM] : gate[(DIGITS - 1) * NANDS + CARRY], v = high[r][i] += (want - high[r][i]) * ease;
       b.set(k, key(xOf(i), r < 2 ? ROWS[r] : OUT, v)); b.tint(k, 'zero', 'work', v * calm);
@@ -134,7 +137,7 @@ export function createAdder(stage, kit) {
       { ...name('one', { n: figure(set[0]) }), at: placed(end, 0.2, ROWS[0]), on: true, beside: true },
       { ...name('other', { n: figure(set[1]) }), at: placed(end, 0.2, ROWS[1]), on: true, beside: true },
       { ...name('answer', { n: figure(reads(gate)) }), at: placed(end, 0.2, OUT), on: true, beside: true },
-      ...(made === undefined ? [] : [{ ...name('carry'), at: placed(xOf(made) - 0.5, 0.5, LANE) }])
+      ...(made === undefined || small ? [] : [{ ...name('carry'), at: placed(xOf(made) - 0.5, 0.5, LANE) }])
     ];
   }
   /* what lies under the pointer. A digit is flipped by a click, and a step is the way on to its gates */

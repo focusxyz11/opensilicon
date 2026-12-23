@@ -487,19 +487,24 @@ function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   style.dof *= mix(0.35, 1, smooth(ZG - 0.06, ZG, zoom));
   style.fog *= mix(1, 2.4, smooth(2.02, 2.35, level) * smooth(2.98, 2.7, level) * near);   // on the way to the idea the neighbours step back, and what stays the same stands clear
   style.fog *= mix(0.6, 1.15, smooth(0.1, 0.2, zoom)) * mix(1, 0.7, smooth(0.52, 0.57, zoom) * smooth(0.68, 0.6, zoom));   // the piece of wiring stands clear, so it needs no haze to calm it
-  const pose = poseAt(zoom), one = adding(zoom) ? level : 0, came = smooth(0.2, 1.7, one), plate_ = adderView(size[0] / size[1]);
+  const pose = poseAt(zoom), one = adding(zoom) ? level : 0, came = smooth(0.2, 1.7, one);
   style.fog *= mix(1, 0.25, came);
   stage.setStyle(style);
   kit.applyStyle(style, smooth(2500, 500, span) * smooth(8, 90, span));
-  const center = [f.center[0] * near, mix(focusAt(span), f.center[1], near), f.center[2] * near].map((v, i) => mix(v, plate_.center[i], came)), seen = Math.exp(mix(Math.log(span), Math.log(plate_.span), came));
+  const center = [f.center[0] * near, mix(focusAt(span), f.center[1], near), f.center[2] * near];
   /* the question stands above the picture, so the picture leaves it room, most of all where it is tall */
   const above = (1 - read) * mix(0.05, 0.17, smooth(0.5, 0.56, zoom) * smooth(0.68, 0.62, zoom));
   const [W, H] = size, own_ = [0, 0, W, H], c = cut ? own_.map((v, i) => mix(v, cut[i], read)) : own_;
   const fit = Math.max(0.5, wideOf() / Math.min(c[2] - c[0], (c[3] - c[1]) / 0.7));
   /* seen from above, moving the aim down moves nothing on the page; where the page is tall and its foot full of words the picture is moved itself */
   const lifted = 0.42 * (1 - Math.cos(f.tilt * near)) * smooth(1, 1.7, H / W) * (1 - read) * wideOf() / H;
+  /* one adder takes the room the words leave it, with its names at its right; every other view is as wide as its zoom says */
+  const roomOf = () => { const foot = roomFor(1, 0, null)[3], page = small() ? [36, 142, W - 18, foot] : [255, 172, W - 170, foot]; return cut ? page.map((v, i) => mix(v, c[i] + [18, 20, small() ? -18 : -150, -20][i], read)) : page; };
+  const sum = one ? adderView(roomOf(), { most: W * (small() ? 1 : 0.635), least: W * 0.45 * (1 - read), middle: W / 2, unit: wideOf() }) : null;
+  const eye = { span: span * (1 + above) * mix(1, fit, read) * (1 + 0.5 * (1 - smooth(0, 1, into))), aside: [(c[0] + c[2]) / 2 / W - 0.5, (c[1] + c[3]) / 2 / H - 0.5 + 0.3 * above - lifted], center: [center[0], center[1] - span * 0.085 * Math.max(1, 1.6 * H / W) * (1 - read), center[2]], tilt: mix(pose.tilt, f.tilt, near), turn: mix(pose.turn, f.turn, near) };
+  if (sum) { const to = (v, w) => v.map((x, i) => mix(x, w[i], came)); Object.assign(eye, { span: Math.exp(mix(Math.log(eye.span), Math.log(sum.span), came)), aside: to(eye.aside, [sum.at[0] / W - 0.5, sum.at[1] / H - 0.5]), center: to(eye.center, sum.center), tilt: mix(eye.tilt, sum.tilt, came), turn: mix(eye.turn, sum.turn, came) }); }
   /* coming in from the stack, the view settles from a little further off. The caption takes the foot of the page, so the picture sits a little above the middle */
-  stage.setCamera({ span: seen * (1 + above) * mix(1, plate_.page, read * came) * mix(1, fit, read) * (1 + 0.5 * (1 - smooth(0, 1, into))), aside: [(c[0] + c[2]) / 2 / W - 0.5 - plate_.aside * came * read, (c[1] + c[3]) / 2 / H - 0.5 + 0.3 * above - lifted - plate_.lift * came * (1 - read)], center: [center[0], center[1] - seen * 0.085 * Math.max(1, 1.6 * H / W) * (1 - read), center[2]], tilt: clamp(mix(mix(pose.tilt, f.tilt, near), plate_.tilt, came) + dials.value('tilt'), 0.12, 1.45), shade: mix(1.5, 0.9, near), turn: mix(mix(pose.turn, f.turn, near), plate_.turn, came) + dials.value('turn') });
+  stage.setCamera({ ...eye, tilt: clamp(eye.tilt + dials.value('tilt'), 0.12, 1.45), shade: mix(1.5, 0.9, near), turn: eye.turn + dials.value('turn') });
 
   /* the inputs flip by themselves where the level shows time slowed; elsewhere nothing visibly moves. A click takes them over */
   if (!held) clock += dt;
@@ -511,7 +516,7 @@ function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   const top = smooth(0.4, 0.95, level), bend = smooth(1.05, 1.95, level);
   const power = clamp((supply - DIALS.supply.min) / (DIALS.supply.max - DIALS.supply.min), 0, 1);
   chip.update({ span, height, style, pixels: H, power, fates: answer.fates, ours, heat, job, need: heat > 0 ? lowestOf() : null, dt, still, leave: Math.max(smooth(0.3, 0.8, smooth(ZG, 1, zoom)), smooth(0.1, 0.5, one ? 0 : level)), rest: smooth(0.2, 1.3, one) });
-  adder.update({ level: one, pace: waits[0].pace, dt, still, held, wide: wideOf() / seen, deep: plate_.deep, heat, each: (dials.value('supply') / DIALS.supply.max) ** 2 });
+  adder.update({ level: one, pace: waits[0].pace, dt, still, held, wide: sum?.wide ?? 0, deep: sum?.deep ?? 1, heat, each: (dials.value('supply') / DIALS.supply.max) ** 2 });
   /* the heat of a flip, where it is made: it flares at the switch that carries the current, and fades */
   if (want !== flared) { flared = want; flare = 1; }
   flare *= Math.exp(-dt / 0.55);

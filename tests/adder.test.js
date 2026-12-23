@@ -43,7 +43,7 @@ test('at a lower voltage it takes as much longer as the one clock says', () => {
 });
 
 const make = () => { const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }; return createAdder(stage, createBoxes(stage)); };
-const STEP = { level: 2, pace: 1, dt: 1 / 60, still: false, held: false, wide: 1e-4, deep: 1, heat: 0 };
+const STEP = { level: 2, pace: 1, dt: 1 / 60, still: false, held: false, wide: 900, deep: 1, heat: 0 };
 const said = a => a.telling().text, numbers = a => a.labels().map(l => l.text).join(' ');
 
 test('by itself it does one sum after another, and once a hand has set a digit nothing in it moves by itself', () => {
@@ -69,7 +69,11 @@ test('a slower clock slows the carry in the picture just as much; and with less 
   const a = make(); a.update({ ...STEP, still: true }); a.update({ ...STEP, still: true }); assert.ok(a.telling().on);
 });
 
-test('it stands at the Block, on a wide page and on a narrow one', () => {
+test('it stands at the Block, and on every page all of it stands clear of the words', () => {
   assert.equal(find('blocks/larger').at.zoom, find('blocks/real').at.zoom, 'it comes out of the city, where that is looked at');
-  assert.ok(view(0.46).span < view(1.6).span && view(0.46).deep > view(1.6).deep, 'nearer, and with more room for a finger');
+  for (const [W, room] of [[1440, [255, 172, 1270, 595]], [1280, [255, 172, 1110, 410]], [1100, [255, 172, 930, 470]], [390, [36, 142, 372, 410]]]) {
+    const v = view(room, { most: W * (W < 900 ? 1 : 0.635), least: 0, middle: W / 2, unit: 800 }), high = v.wide * v.deep * 0.304;
+    assert.ok(v.at[0] - v.wide / 2 >= room[0] - 1 && v.at[0] + v.wide / 2 <= room[2] + 1 && high <= room[3] - room[1] + 1, `${W}: ${v.wide.toFixed(0)} by ${high.toFixed(0)}`);
+    assert.ok(v.wide > 0.5 * W, `${W}: only ${v.wide.toFixed(0)} wide`);
+  }
 });
