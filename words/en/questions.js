@@ -213,5 +213,50 @@ export default {
     beyond: 'John von Neumann lectured on this in 1949, looking for the threshold a machine must cross. He died before his book was finished.',
     open: 'Where does the plan for something new come from?',
     guess: 'All of the rules, and that a machine is as complex as the number of its parts.'
+  },
+  copy: {
+    ask: 'To think efficiently as a brain, must a machine give up the power to copy its mind?',
+    stands: 'What a brain has learned fits that one brain.',
+    drag: 'Drag across for looser and cheaper bodies, up to let the copies practise.',
+    dare: 'Make five copies that still write the name, on as little energy as you can.',
+    won: 'They write it, on {score} of the energy. How many lessons did each of them need?',
+    lost: 'They have learned everything, and cannot write it.',
+    reads: { off: 'off the name', energy: "of an exact body's energy", lessons: 'lessons for each copy' },
+    labels: { first: 'the one that learned it', copies: 'five copies, each in its own body' },
+    chip: 'We make a billion switches act alike, so that a program runs the same on every one. Acting alike is paid for in size, voltage and heat.',
+    ai: 'Today one mind is trained once and copied a million times. Geoffrey Hinton has asked what happens if a machine is let to use its own body as it is: it could take far less, and what it knows would die with it.',
+    beyond: 'Nobody can hand on how to ride a bicycle. We have schools instead.',
+    open: 'If a mind cannot be copied, what would it take to teach it?',
+    guess: 'How bodies differ, and how fast a copy learns. That a part which may differ twice as much can be a quarter as large is a rule for real switches.'
+  },
+  body: {
+    ask: 'How much of intelligence comes from computation inside, and how much from the body, its materials, its senses and its interaction with the world?',
+    stands: 'Pick up a stone. Did you work out where each finger goes?',
+    drag: 'Drag across for softer fingers, up to know the stone better.',
+    dare: 'Lift the stone, and know as little about it as you can.',
+    won: 'It holds, after {score} looks. Where was the rest of what it needed to know?',
+    lost: 'It slips, or it is crushed.',
+    reads: { hold: 'of 24 fingers hold', press: 'of the grip it takes', looks: 'looks at the stone' },
+    labels: { knows: 'what the hand knows', stone: 'the stone' },
+    chip: 'A chip is all inside. Most of its energy goes into bringing the world to it, as numbers.',
+    ai: 'A model can say how to tie a knot. A robot hand still finds it hard.',
+    beyond: 'In 2010 a bag of ground coffee, with the air sucked out, picked up a raw egg and a steel spring. It had no senses, and did not know what either was.',
+    open: 'If a soft hand needs less thought, did the thought go away, or did it move into the hand?',
+    guess: 'The stone, the fingers and their limits. A look here is one more bump known, which is not how an eye looks.'
+  },
+  humans: {
+    ask: 'When AI makes generating options free and tools spread to everyone, what can only humans bring, alone and together?',
+    stands: 'One of these is the best there is. It cost nothing to make.',
+    drag: 'Drag across to have more made, up for more people to look.',
+    dare: 'Have as many made as you can, and still be likely to see the best one.',
+    won: 'Out of {score}, somebody has probably seen it. Did they know it when they saw it?',
+    lost: 'It is there. Probably nobody has seen it.',
+    reads: { made: 'made', people: 'people looking', seen: 'looked at', found: 'the chance that the best was seen' },
+    labels: { shelf: 'dark: somebody looked at it', best: 'the best one', met: 'it was probably seen', unseen: 'probably nobody saw it' },
+    chip: 'Programs can lay out a chip in a thousand ways in a night. Somebody still says what it is for.',
+    ai: 'Pictures, plans and programs by the thousand, each of them finished, none of them asked for.',
+    beyond: 'In 1971 Herbert Simon wrote that a wealth of information creates a poverty of attention.',
+    open: 'The best one: by whose eye?',
+    guess: 'That a person has sixty looks, and that to listen to another takes as long as one. And that there is one best vase, which everybody would agree on.'
   }
 };

@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 23 addresses built**, 2 machines, 10,901 words, one language, 23 sourced facts, 14 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 23 addresses built**, 2 machines, 11,533 words, one language, 23 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -88,9 +88,12 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 - **Where should the line fall between fixed structure and fluid adaptation?** `#ask-fluid`, in Block
 - **Why does efficiency fuel consumption?** `#ask-efficiency`, in Machine, Package, Block
 - **What can trust rest on when a system is too complex to inspect or test?** `#ask-trust`, in Mind, Chip, Wiring
-- **If almost anything in nature can compute, what if anything remains beyond computation?** `#ask-nature`, in Mind, Switch, Atom
+- **If almost anything in nature can compute, what if anything remains beyond computation?** `#ask-nature`, in Switch, Atom
 - **Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?** `#ask-emergence`, in Mind, Wiring, Lowest wires, Gate
-- **What will be the next Moore's law?** `#ask-moore`, in Machine, Package, Top wires, Switch
+- **What will be the next Moore's law?** `#ask-moore`, in Package, Top wires, Switch
 - **Why does more computing keep beating cleverer ideas of human design, and will it always?** `#ask-compute`, in Machine, Lowest wires
 - **How do the timescales of computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?** `#ask-time`, in Package, Block
 - **Can a machine build a machine more complex than itself?** `#ask-build`, in Wiring, Atom
+- **To think efficiently as a brain, must a machine give up the power to copy its mind?** `#ask-copy`, in Mind, Gate
+- **How much of intelligence comes from computation inside, and how much from the body, its materials, its senses and its interaction with the world?** `#ask-body`, in Machine, Lowest wires
+- **When AI makes generating options free and tools spread to everyone, what can only humans bring, alone and together?** `#ask-humans`, in Mind, Top wires

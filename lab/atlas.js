@@ -4,16 +4,15 @@
    The computer is a stack of layers, each made of the one below it, from Mind down to Atom (LAYERS). A place is one of
    them, or the whole stack, or a stop on the way between two of them.
 
-   A place: id; layer, which of the eight it is, counted from the top (the whole stack and the wires have none); zoom,
-   where it stands on the way down at Real, and until, where the next one takes over; levels, the ones that are built,
-   each with from, where its numbers come from (named in words/en/lab.js), and leads, the addresses its smaller questions
-   lead to, in the order its words ask them. `stack` is every layer's first level: how it looks on the stack. The other
-   four are kit/levels.js.
-   At Real a place may also be followed through: `follow` lists what (FOLLOWS) and at which levels it has its own words
-   there; at the others it says what it says at Real. What stands with something followed is `place/level+heat`.
-   asks: the big questions that can be met at a place. One at a time stands over its picture, in words, and another the
-   next time; one that is touched by what the visitor is doing comes first (`when`, below). No question owns a place.
-   What a place says is in words/en/<id>.js; how it is drawn, in places/. There is no route: a visitor goes anywhere.
+   A place: id; layer, which of the eight it is, from the top (the whole stack and the wires have none); zoom, where it
+   stands on the way down at Real, and until, where the next one takes over; levels, the ones that are built, each with
+   from, where its numbers come from (named in words/en/lab.js), and leads, the addresses its smaller questions lead to,
+   in the order its words ask them. `stack` is how a layer looks on the stack; the other four are kit/levels.js.
+   At Real a place may also be followed through: `follow` lists what (FOLLOWS), and the levels where it has its own words
+   there; at the others it says what it says at Real. That is `place/level+heat`.
+   asks: the big questions that can be met at a place, one at a time, in words, another the next time; one that is
+   touched by what the visitor is doing comes first (`when`, below). No question owns a place, and there is no route.
+   What a place says is in words/en/<id>.js; how it is drawn, in places/.
 
    And there is more than one machine (MACHINES). Today's computer is the first. Every other is an answer to one of its
    problems, carried through the same eight layers: `place/stack~machine`. */
@@ -26,17 +25,17 @@ export const STACK = 'stack', HOME = 'whole/stack';
 
 export const PLACES = [
   { id: 'whole', levels: { stack: { from: ['gpu', 'busy', 'takes', 'word'], leads: ['package/stack', 'mind/stack', 'atom/stack'] } } },
-  { id: 'mind', layer: 0, asks: ['emergence', 'trust', 'nature'], levels: { stack: { from: ['busy'], leads: ['package/stack', 'machine/stack'] } } },
-  { id: 'machine', layer: 1, asks: ['efficiency', 'whole', 'moore', 'compute'], levels: { stack: { from: ['server'], leads: ['package/stack', 'chip/real+heat'] } } },
+  { id: 'mind', layer: 0, asks: ['emergence', 'trust', 'copy', 'humans'], levels: { stack: { from: ['busy'], leads: ['package/stack', 'machine/stack'] } } },
+  { id: 'machine', layer: 1, asks: ['efficiency', 'whole', 'body', 'compute'], levels: { stack: { from: ['server'], leads: ['package/stack', 'chip/real+heat'] } } },
   { id: 'package', layer: 2, asks: ['geometry', 'moore', 'efficiency', 'time'], levels: { stack: { from: ['gpu', 'busy', 'growth'], leads: ['package/stack~adds', 'chip/stack', 'mind/stack'] } } },
   { id: 'chip', layer: 3, zoom: 0.12, until: 0.2, asks: ['whole', 'perfect', 'trust', 'geometry'], levels: { stack: { from: ['gpu', 'plan', 'busy'], leads: ['blocks/stack', 'chip/real'] }, real: { from: ['gpu', 'plan', 'sky'], leads: ['package/stack', 'blocks/real', 'chip/real+heat'] } }, follow: { heat: { real: { from: ['energy', 'sky'], leads: ['blocks/real+heat', 'switch/real+heat'] } } } },
   { id: 'blocks', layer: 4, zoom: 0.25, until: 0.34, asks: ['fluid', 'efficiency', 'geometry', 'time'], levels: { stack: { from: ['energy'], leads: ['gate/stack', 'blocks/real+heat'] }, real: { from: ['plan', 'energy'], leads: ['blocks/stack', 'wiring/real'] } },
     follow: { heat: { real: { from: ['energy'], leads: ['wiring/real+heat', 'package/stack'] } } } },
-  { id: 'topwires', zoom: 0.41, until: 0.5, asks: ['geometry', 'moore'], levels: { real: { from: ['intel'], leads: ['lowwires/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['wiring/real+heat'] } } } },
+  { id: 'topwires', zoom: 0.41, until: 0.5, asks: ['geometry', 'moore', 'humans'], levels: { real: { from: ['intel'], leads: ['lowwires/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['wiring/real+heat'] } } } },
   { id: 'wiring', zoom: 0.58, until: 0.66, asks: ['geometry', 'emergence', 'trust', 'build'], levels: { real: { from: ['intel'], leads: ['blocks/real', 'lowwires/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['chip/real+heat', 'gate/real+heat'] } } } },
-  { id: 'lowwires', zoom: 0.74, until: 0.848, asks: ['emergence', 'perfect', 'compute'], levels: { real: { from: ['intel'], leads: ['gate/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['gate/real+heat'] } } } },
+  { id: 'lowwires', zoom: 0.74, until: 0.848, asks: ['emergence', 'perfect', 'compute', 'body'], levels: { real: { from: ['intel'], leads: ['gate/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['gate/real+heat'] } } } },
   {
-    id: 'gate', layer: 5, zoom: 0.86, until: 0.93, asks: ['digital', 'physics', 'emergence'], levels: {
+    id: 'gate', layer: 5, zoom: 0.86, until: 0.93, asks: ['digital', 'physics', 'emergence', 'copy'], levels: {
       stack: { from: ['word'], leads: ['switch/stack', 'gate/larger'] },
       real: { from: ['ibm'], leads: ['gate/larger'] },
       cutaway: { from: ['ibm'], leads: ['gate/larger'] },
@@ -100,7 +99,10 @@ export const QUESTIONS = [
   { id: 'moore', meets: ['efficiency', 'physics', 'compute'] },
   { id: 'compute', meets: ['moore', 'efficiency', 'build'] },
   { id: 'time', meets: ['fluid', 'digital', 'perfect'] },
-  { id: 'build', meets: ['trust', 'emergence', 'compute'] }
+  { id: 'build', meets: ['trust', 'emergence', 'compute'] },
+  { id: 'copy', meets: ['physics', 'efficiency', 'fluid'] },
+  { id: 'body', meets: ['nature', 'fluid', 'emergence'] },
+  { id: 'humans', meets: ['compute', 'trust', 'build'] }
 ];
 export const asksOf = place => PLACES.find(p => p.id === place).asks ?? [];
 export const placesOf = q => PLACES.filter(p => p.asks?.includes(q)).map(p => p.id);
