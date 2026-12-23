@@ -499,7 +499,7 @@ function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   /* seen from above, moving the aim down moves nothing on the page; where the page is tall and its foot full of words the picture is moved itself */
   const lifted = 0.42 * (1 - Math.cos(f.tilt * near)) * smooth(1, 1.7, H / W) * (1 - read) * wideOf() / H;
   /* coming in from the stack, the view settles from a little further off. The caption takes the foot of the page, so the picture sits a little above the middle */
-  stage.setCamera({ span: seen * (1 + above) * mix(1, fit, read) * (1 + 0.5 * (1 - smooth(0, 1, into))), aside: [(c[0] + c[2]) / 2 / W - 0.5, (c[1] + c[3]) / 2 / H - 0.5 + 0.3 * above - lifted - plate_.lift * came * (1 - read)], center: [center[0], center[1] - seen * 0.085 * Math.max(1, 1.6 * H / W) * (1 - read), center[2]], tilt: clamp(mix(mix(pose.tilt, f.tilt, near), plate_.tilt, came) + dials.value('tilt'), 0.12, 1.45), shade: mix(1.5, 0.9, near), turn: mix(mix(pose.turn, f.turn, near), plate_.turn, came) + dials.value('turn') });
+  stage.setCamera({ span: seen * (1 + above) * mix(1, plate_.page, read * came) * mix(1, fit, read) * (1 + 0.5 * (1 - smooth(0, 1, into))), aside: [(c[0] + c[2]) / 2 / W - 0.5 - plate_.aside * came * read, (c[1] + c[3]) / 2 / H - 0.5 + 0.3 * above - lifted - plate_.lift * came * (1 - read)], center: [center[0], center[1] - seen * 0.085 * Math.max(1, 1.6 * H / W) * (1 - read), center[2]], tilt: clamp(mix(mix(pose.tilt, f.tilt, near), plate_.tilt, came) + dials.value('tilt'), 0.12, 1.45), shade: mix(1.5, 0.9, near), turn: mix(mix(pose.turn, f.turn, near), plate_.turn, came) + dials.value('turn') });
 
   /* the inputs flip by themselves where the level shows time slowed; elsewhere nothing visibly moves. A click takes them over */
   if (!held) clock += dt;
@@ -511,7 +511,7 @@ function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   const top = smooth(0.4, 0.95, level), bend = smooth(1.05, 1.95, level);
   const power = clamp((supply - DIALS.supply.min) / (DIALS.supply.max - DIALS.supply.min), 0, 1);
   chip.update({ span, height, style, pixels: H, power, fates: answer.fates, ours, heat, job, need: heat > 0 ? lowestOf() : null, dt, still, leave: Math.max(smooth(0.3, 0.8, smooth(ZG, 1, zoom)), smooth(0.1, 0.5, one ? 0 : level)), rest: smooth(0.2, 1.3, one) });
-  adder.update({ level: one, pace: waits[0].pace, dt, still, held, wide: 6.4e5 * wideOf() / seen, deep: plate_.deep, heat });
+  adder.update({ level: one, pace: waits[0].pace, dt, still, held, wide: wideOf() / seen, deep: plate_.deep, heat, each: (dials.value('supply') / DIALS.supply.max) ** 2 });
   /* the heat of a flip, where it is made: it flares at the switch that carries the current, and fades */
   if (want !== flared) { flared = want; flare = 1; }
   flare *= Math.exp(-dt / 0.55);

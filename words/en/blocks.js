@@ -71,6 +71,18 @@ export default {
         ],
         keeps: 'The heat each kind of block makes in this job. The deeper, the more; each runner stands for numbers on their way.',
         guess: "The job and the floor plan. The trips outside are drawn at the chip's edge."
+      },
+      larger: {
+        name: 'Heat from changing',
+        lead: 'Every gate that changed left some heat, on the way to the answer too.',
+        body: [
+          'A gate that stays as it is costs next to nothing. Each time it changes, its wire is filled or emptied, and that is heat: the deeper, the more often it changed in this sum.',
+          'Many change more than once, for until the carry has come by the answer is wrong, and a wrong one costs as much as a right one.'
+        ],
+        turn: 'Flip one digit. How many gates changed for it?',
+        asks: ['What happens in one gate?', 'And in the rest of the block?'],
+        keeps: 'How often each gate changed.',
+        guess: 'How the gates lie, and that every change costs the same.'
       }
     }
   },

@@ -11,7 +11,7 @@ import { DIGITS, NANDS, SUM, CARRY, follow, reads, furthest } from '../../engine
 import { part, word } from '../../words/index.js';
 
 const K = 6.4e5, FLOAT = 5e5;        // drawn: nm of the city for the width of a digit, and how high over the city it lies
-const PALE = { bed: '#c5c1b8', step: '#cdc9c0', gate: '#d8d4ca', zero: '#dfdbd2', ink: '#8f8d88' };   // what stands still, the quieter the less it does
+const PALE = { bed: '#c5c1b8', step: '#cdc9c0', gate: '#d3cfc5', zero: '#d5d0c6', ink: '#8f8d88' };   // what stands still, the quieter the less it does
 const TICK = 0.15;                   // drawn: seconds a gate takes, at the highest voltage
 export const WAYS = [[1023, 1], [21845, 10922], [1969, 57]];   // sums it does by itself until a hand sets one: a long carry, none, a few short ones
 const FIRST = 2.2, HOLD = 5;         // seconds until the second number comes in, and that the answer is left standing
@@ -23,11 +23,12 @@ const LEFT = xOf(DIGITS) - 0.5, RIGHT = xOf(0) + 0.5, ROWS = [-3.05, -2.05], STE
    comes in at the right and goes out at the left */
 const GATES = [[0, -1.05], [-0.24, -0.6], [0.24, -0.6], [0, -0.13], [0.22, LANE], [-0.24, 0.92], [0.24, 0.92], [0, 1.34], [-0.25, LANE]];
 
-/* where the camera stands. A narrow page comes nearer, and there the rows stand further apart, for a finger */
+/* where the camera stands. A narrow page comes nearer, and there the rows stand further apart, for a
+   finger. page and aside: how much further off it stands while reading, and how far to the left, so that its names have room */
 export function view(aspect) {
   const tall = aspect < 0.9;
   const deep = tall ? 1.7 : 1.12;
-  return { span: tall ? 8.5e6 : 1.1e7, lift: tall ? 0.15 : 0.05, center: [((LEFT + RIGHT) / 2 - (tall ? 0.3 : 0)) * K, FLOAT, -0.35 * K * deep], tilt: 1.12, turn: 0, deep };
+  return { page: tall ? 1.12 : 1.42, aside: tall ? 0 : 0.047, span: tall ? 8.5e6 : 1.1e7 + 1e6 * smooth(1.6, 1.38, aspect), lift: tall ? 0.15 : 0.05, center: [((LEFT + RIGHT) / 2 - (tall ? 0.3 : 0)) * K, FLOAT, -0.35 * K * deep], tilt: 1.12, turn: 0, deep };
 }
 
 export function createAdder(stage, kit) {
@@ -77,8 +78,9 @@ export function createAdder(stage, kit) {
   }
 
   /* state: { level: 0 at Real to 2 here; pace: how fast its gates go, against their fastest (engines/clock.js); dt; still;
-     held: the clock is held; wide: how many pixels a digit has; deep: how far apart the rows stand; heat: 0 to 1 } */
-  function update({ level, pace: speed, dt, still, held, wide, deep: d, heat }) {
+     held: the clock is held; wide: how many pixels an nm of the city has; deep: how far apart the rows stand; heat: 0 to 1; each: the heat of one
+     change at this voltage, against the most } */
+  function update({ level, pace: speed, dt, still, held, wide, deep: d, heat, each = 1 }) {
     const grown = smooth(0.55, 1.75, level);
     group.visible = grown > 0;
     if (!group.visible) { if (!mine) stage_ = -1; return; }
@@ -96,21 +98,21 @@ export function createAdder(stage, kit) {
         else if (done() && now - from > all.length + 2 && Math.abs(asked - pace) > 0.02 * pace) put(...set, true);
       }
     }
-    const ease = still || held ? 1 : 1 - Math.exp(-dt / 0.13), gate = says();
-    small = wide < 34;
+    const ease = still || held ? 1 : 1 - Math.exp(-dt / 0.13), gate = says(), calm = 1 - 0.6 * heat;   // while heat is followed nothing else has much colour
+    small = wide * K < 34;
     keys.forEach((l, r) => l.forEach((k, i) => {
       const want = r < 2 ? bit(set[r], i) : i < DIGITS ? gate[i * NANDS + SUM] : gate[(DIGITS - 1) * NANDS + CARRY], v = high[r][i] += (want - high[r][i]) * ease;
-      b.set(k, key(xOf(i), r < 2 ? ROWS[r] : OUT, v)); b.tint(k, 'zero', 'work', v);
-      if (i < DIGITS) b.tint(wires[i][r], 'ink', 'work', v); else b.tint(last, 'ink', 'moves', v);
+      b.set(k, key(xOf(i), r < 2 ? ROWS[r] : OUT, v)); b.tint(k, 'zero', 'work', v * calm);
+      if (i < DIGITS) b.tint(wires[i][r], small ? 'bed' : 'ink', 'work', v * calm); else b.tint(last, 'ink', 'moves', v);
     }));
     gates.forEach((g, k) => { const t = now - when[k], lit = t < 0 ? 0 : Math.min(1, t * 3) * Math.exp(-t / 2.4); b.tint(g, small ? 'step' : 'gate', 'work', small ? lit * 0.5 : lit); });
-    kit.warm(mesh, heat > 0 ? i => (i >= gates[0] && warmOf.has(i) ? Math.min(1, flips[warmOf.get(i)] / 3) : 0) : () => 0);
+    kit.warm(mesh, heat > 0 ? i => (i >= gates[0] && warmOf.has(i) ? Math.min(1, flips[warmOf.get(i)] / 2.5) * (0.25 + 0.75 * each) * (flips[warmOf.get(i)] ? 1 : 0) : 0) : () => 0);
     /* the carry of each step runs on into the next, and through it if that one hands it on */
     runs.forEach((r, i) => {
       const k = i * NANDS + CARRY, on = gate[k], x0 = xOf(i) + GATES[CARRY][0], whole = i === DIGITS - 1 ? xOf(DIGITS) : xOf(i + 1) + GATES[CARRY][0], here = i < DIGITS - 1 && bit(set[0], i + 1) + bit(set[1], i + 1) !== 1 ? xOf(i + 1) + GATES[4][0] : whole;
       const gone = Math.max(0, now - when[k]) / 2 * (x0 - whole), to = Math.max(here, x0 - gone), start = on ? x0 : to, end = on ? to : here, moving = on && to > here + 1e-3;
       b.set(r, start - end > 0.02 ? at(end - 0.06, start + 0.06, y + 0.18, y + 0.36, LANE - 0.1, LANE + 0.1) : null);
-      heads.put(i, ...at(end, y + 0.34, LANE * deep), moving ? 0.21 * K : 0);
+      heads.put(i, ...at(end, y + 0.34, LANE * deep), moving ? 0.21 * K * (1 - heat) : 0); b.tint(r, 'moves', 'ink', heat);
     });
     heads.mesh.scale.z = 1 / deep;   // round, however far apart the rows stand
     heads.send();

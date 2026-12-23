@@ -43,7 +43,7 @@ test('at a lower voltage it takes as much longer as the one clock says', () => {
 });
 
 const make = () => { const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }; return createAdder(stage, createBoxes(stage)); };
-const STEP = { level: 2, pace: 1, dt: 1 / 60, still: false, held: false, wide: 50, deep: 1, heat: 0 };
+const STEP = { level: 2, pace: 1, dt: 1 / 60, still: false, held: false, wide: 1e-4, deep: 1, heat: 0 };
 const said = a => a.telling().text, numbers = a => a.labels().map(l => l.text).join(' ');
 
 test('by itself it does one sum after another, and once a hand has set a digit nothing in it moves by itself', () => {

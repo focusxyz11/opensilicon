@@ -107,6 +107,15 @@ for (const [name, z, level, t] of [['heat-chip', 0.12], ['heat-blocks', 0.25], [
   await shot(name);
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
+/* one adder coming out of the city, on its way, done, and at the lowest voltage */
+for (const [name, level, ticks, supply] of [['adder-coming', 1.3, 60, 1.8], ['adder', 2, 13, 1.8], ['adder-done', 2, 60, 1.8], ['adder-low', 2, 13, 0.5]]) {
+  if (only && !only.includes(name) && !only.includes('adder')) continue;
+  await page.evaluate(([l, t, s]) => { window.__lab.at(0.25, l); window.__lab.pull('supply', Math.min(1.05, s)); window.__lab.dials.jump('supply', s); window.__lab.clockAt(0, true); window.__lab.adder.show(1023, 1, t); if (l < 2) { const d = window.__lab.dials; d.was = [d.set, d.jump, d.tick]; d.set = d.jump = d.tick = () => {}; } }, [level, ticks, supply]);
+  await settle(level < 2 ? 5 : 16);
+  await shot(name);
+  await page.evaluate(() => { const d = window.__lab.dials; if (d.was && d.set !== d.was[0]) [d.set, d.jump, d.tick] = d.was; window.__lab.pull('supply', 1.05); window.__lab.clockAt(0); });
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
 /* the gate at each level, and between them */
 for (const [name, level, t] of [['gate', 0], ['gate-cutaway', 1], ['gate-larger', 2, 0.6], ['gate-larger-off', 2, 1.6], ['gate-idea', 3, 0.7], ['gate-idea-off', 3, 1.7], ['gate-between-0', 0.5], ['gate-between-2', 2.5, 0.7]]) {
   if (only && !only.includes(name) && !only.includes('gate')) continue;
