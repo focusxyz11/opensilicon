@@ -48,10 +48,10 @@ export function createQuestion(host, { onPlace, onOpen, visit, onKeep, still }) 
   root.append(close, more);
   host.append(root);
   visit.best ??= {};
-  let now = null, card = null, u = 0, v = 0, from = [0.5, 0.4], canvas, reads, verdict, best, drag = false, turn = 0;
+  let now = null, card = null, u = 0, v = 0, from = [0.5, 0.4], canvas, reads, verdict, best, drag = false, turn = 0, again = 0;
 
   const input = () => card.input(u, v), run = i => (card.engine ? runEngine(card.engine, i) : card.run(i));
-  function draw() {
+  function draw(only = false) {
     if (!card || !canvas) return;
     const W = canvas.clientWidth, H = canvas.clientHeight, d = Math.min(2, devicePixelRatio || 1);
     if (!W || !H) return;
@@ -59,7 +59,9 @@ export function createQuestion(host, { onPlace, onOpen, visit, onKeep, still }) 
     const c = canvas.getContext('2d'), i = input(), o = run(i), side = W > 700 ? Math.max(40, (W - 1060) / 2) : 22, say = (k, fill) => word(`questions.${now}.${k}`, fill);
     c.setTransform(d, 0, 0, d, 0, 0);
     c.clearRect(0, 0, W, H);
-    card.draw(pen(c, W, H, { x: side, y: 30, w: W - 2 * side, h: H - 52 }), o, say, i, u, v);
+    /* a picture that is still on its way to what the hand asks for says so, and is drawn again */
+    if (card.draw(pen(c, W, H, { x: side, y: 30, w: W - 2 * side, h: H - 52 }), o, say, i, u, v) === true) { cancelAnimationFrame(again); again = requestAnimationFrame(() => draw(true)); }
+    if (only) return;
     const r = card.read(o, say, i);
     reads.replaceChildren(...r.reads.map(([n, k, bad, fill]) => { const e = el('p', bad ? 'bad' : ''); e.append(el('b', '', n), el('span', '', say(`reads.${k}`, fill))); return e; }));
     verdict.textContent = o.passes ? say('won', { score: r.said }) : say('lost');
@@ -119,15 +121,17 @@ export function createQuestion(host, { onPlace, onOpen, visit, onKeep, still }) 
     if (id) {
       root.style.setProperty('--x', `${from[0] * 100}%`); root.style.setProperty('--y', `${from[1] * 100}%`);
       visit.asked = [...(visit.asked ?? []).filter(q => q !== id), id]; onKeep();
-      if (was && !still) { inside.classList.add('away'); turn = setTimeout(() => { build(id).then(() => inside.classList.remove('away')); }, 180); } else { inside.classList.remove('away'); build(id); }
-      root.classList.add('on');
+      if (was && !still) { inside.classList.add('away'); turn = setTimeout(() => { build(id).then(() => inside.classList.remove('away')); }, 180); } else { inside.classList.remove('away'); build(id).then(() => { if (now === id) root.classList.add('on'); }); }
+      if (was) root.classList.add('on');
       root.inert = false;
       root.focus({ preventScroll: true });
-    } else { root.classList.remove('on'); root.inert = true; turn = setTimeout(() => inside.replaceChildren(), 600); }
+    } else { root.classList.remove('on'); root.inert = true; turn = setTimeout(() => inside.replaceChildren(), 950); }
     document.body.classList.toggle('asking', !!id);
     onOpen(id);
   }
-  addEventListener('resize', draw);
-  document.fonts?.ready.then(draw);
-  return { show, now: () => now, root, set: (x, y) => { u = step(x); if (y !== undefined) v = y; drag = true; draw(); drag = false; } };
+  addEventListener('resize', () => draw());
+  document.fonts?.ready.then(() => draw());
+  /* a question that stands over the picture is fetched while it stands there, so that it opens at once */
+  const ready = id => { if (id) import(`../questions/${id}.js`); };
+  return { show, ready, now: () => now, root, set: (x, y) => { u = step(x); if (y !== undefined) v = y; drag = true; draw(); drag = false; } };
 }

@@ -10,6 +10,7 @@
    The place names materials, never colours: the look comes from the level's style (kit/styles.js). Geometry comes
    from layout.js, the electrons from electrons.js; both are pure. This file only draws. */
 
+import { lamps } from '../../kit/boxes.js';
 import { layout, cutBox, sizesAt, DEPTH, BARED, lidBox } from './layout.js';
 import { SIZE } from './size.js';
 import { createElectrons, hillAt, HILL_OFF, SOURCE, CROSS, DRAIN, LEAVE } from './electrons.js';
@@ -53,6 +54,11 @@ export function createSwitch(stage, kit) {
     meshes[name] = kit.mesh(group, first.parts[name].length, kit.materials[name], true);
     if (first.far[name].length) farMeshes[name] = kit.mesh(group, first.far[name].length, kit.materials[name], false);
   }
+
+  /* where the supply comes in: the two contacts of the row in front that its rail stands on (places/gate). They stay blue
+     when the rail has gone, so that whoever followed it down sees where it went */
+  const { litLook, light } = lamps(THREE, kit), fedLook = litLook(), fed = kit.mesh(group, 2, fedLook, false);
+  { const s = sizesAt(0); [-1, 1].forEach((k, i) => { const x = k * s.gatePitch / 2; kit.set(fed, i, [x - 7.6, x + 7.6, s.rise - 0.5, s.rise + s.contact + 0.7, s.rowPitch - SIZE.plug - 0.6, s.rowPitch + SIZE.plug + 0.6]); }); kit.sent(fed); }
 
   /* the electrons: a shaded ball, an ink rim for Idea, a soft glow for Larger than life */
   const bentSizes = sizesAt(1);
@@ -175,6 +181,9 @@ export function createSwitch(stage, kit) {
     const { level, style } = state;
     /* another place standing on the same ground (the gate) may ask for its own bend, its own sinking and its own cut,
        a level one from above (top: 0 none, 1 down to the middle sheet), and for the switch's own marks to stay off */
+    const blue = (state.fed ?? 0) * smooth(0.4, 0.1, level);
+    fed.visible = blue > 0.01;
+    if (fed.visible) { light(fedLook, state.power); fedLook.opacity = blue; }
     const bend = state.bend ?? smooth(1.05, 1.95, level), melt = state.melt ?? Math.max(0, level - 2), top = state.top ?? 0, own = state.own ?? 1;
     const cut = level >= 1 ? 0 : DEPTH * (1 - Math.max(smooth(0.08, 0.92, level), state.open ?? 0)), bare = state.bare ?? 0;
     /* toward Idea the chip shape goes: every part, turning paper-white, sinks into the floor the hill stands on */
@@ -324,7 +333,7 @@ export function createSwitch(stage, kit) {
     return [
       { ...name('gate'), at: [-pitch, t.gateTop, gap], w: w.real },
       { ...name('copper'), at: [pitch * 1.5, up, BARED - 7.5], w: w.real },
-      { ...name('contact'), at: [pitch * 0.5, t.rise + t.contact * 0.5, SIZE.rowPitch + SIZE.plug], w: w.real, left: true },
+      { ...name('fed'), at: [-pitch * 0.5, t.rise + t.contact * 0.5, SIZE.rowPitch + SIZE.plug], w: w.real, left: true },
       { ...name('gate'), at: [0, t.gateTop, 0], w: w.cutaway },
       { ...name('source'), at: [-pitch / 2, t.rise * 0.22, 0], w: w.cutaway, on: true },
       { ...name('drain'), at: [pitch / 2, t.rise * 0.22, 0], w: w.cutaway, on: true },
@@ -341,7 +350,7 @@ export function createSwitch(stage, kit) {
   function bars(w) {
     const t = sizesAt(0);
     return [
-      { from: [0, t.gateTop, SIZE.rowPitch / 2], to: [SIZE.gatePitch, t.gateTop, SIZE.rowPitch / 2], text: word('switch.labels.pitch', { size: SIZE.gatePitch }), w: w.real },
+      { from: [SIZE.gatePitch, t.gateTop, SIZE.rowPitch / 2], to: [2 * SIZE.gatePitch, t.gateTop, SIZE.rowPitch / 2], text: word('switch.labels.pitch', { size: SIZE.gatePitch }), w: w.real },
       { from: [-SIZE.gateLength / 2, -7, 0], to: [SIZE.gateLength / 2, -7, 0], text: word('switch.labels.length', { size: SIZE.gateLength }), w: w.cutaway }
     ];
   }

@@ -3,13 +3,12 @@
    switches is lifted off, one thing at a time: the top coat with its bumps, which bares the blocks; the two thick layers
    of wiring; then the rest of the wiring sinks away round one piece, whose fifteen layers are drawn apart, to be gone
    down through. One wire is lit from top to bottom: the supply, brighter the higher the voltage. No two places on the
-   way are the same picture: there is always an edge, a thing to follow and a place to rest (tests/chip.test.js).
-   Sizes: size.js. The floor plan, the pieces of wire and the supply's way: blocks.js. */
+   way are the same picture (tests/chip.test.js). Sizes: size.js. The floor plan and the supply's way: blocks.js. */
 
 import { DIE, BUMP, COAT, LAYERS, STACK_TOP, LIFTS, VIEW, TRAY, PIECE, STOPS, trayAt, halfOf } from './size.js';
 import { BLOCKS, CLUSTERS, hash, wiresOn, cutOpen, supplyPath, BUMP_AT } from './blocks.js';
 import { ACCENT } from '../../kit/styles.js';
-import { calm } from '../../kit/boxes.js';
+import { calm, lamps } from '../../kit/boxes.js';
 import { first, onLevel, along } from '../../kit/touch.js';
 import { part, word } from '../../words/index.js';
 import { BARED } from '../switch/layout.js';
@@ -110,10 +109,8 @@ export function createChip(stage, kit) {
   top.add(bumps);
 
   /* the lit wire's look: one colour, whatever the layer */
-  const accent = new THREE.Color(ACCENT), out = new THREE.Color('#8b8f98');
-  const litLook = () => { const m = kit.copy('copper'); m.transparent = true; m.emissive = new THREE.Color(ACCENT); return m; };
-  const light = (m, power) => { m.color.copy(out).lerp(accent, power).multiplyScalar(mix(0.8, 0.5, power)); m.userData.side.copy(m.color); m.emissive.copy(accent); m.emissiveIntensity = 0.28 * power; m.metalness = 0; m.roughness = 0.5; };
-  const inLook = new THREE.MeshStandardMaterial({ transparent: true, emissive: accent.clone() });
+  const { litLook, light } = lamps(THREE, kit);
+  const inLook = new THREE.MeshStandardMaterial({ transparent: true, emissive: new THREE.Color(ACCENT) });
   inLook.userData.side = new THREE.Color();
   const entry = new THREE.Mesh(bumpShape, inLook);
   entry.scale.set(BUMP.across, BUMP.tall, BUMP.across);
@@ -153,8 +150,10 @@ export function createChip(stage, kit) {
     const g = new THREE.Group(), look = kit.copy('copper'), lit = litLook(), inPiece = i > 0 && i <= PIECE.top;
     look.transparent = true;
     group.add(g);
-    const wires = kit.mesh(g, inPiece ? 2200 : MOST, look, inPiece), run = kit.mesh(g, 2, lit, false);
-    const w = { g, look, lit, wires, run, key: '', inPiece, room: wires.count };
+    const wires = kit.mesh(g, inPiece ? 2200 : MOST, look, inPiece), run = kit.mesh(g, 2, lit, false), dim = litLook(), under = kit.mesh(g, 2, dim, false);
+    /* the supply once more, faint, over all that crosses it */
+    dim.depthTest = dim.depthWrite = false; under.renderOrder = 5;
+    const w = { g, look, lit, wires, run, dim, under, key: '', inPiece, room: wires.count };
     if (inPiece) lay(w, i, halfOf(i));
     return w;
   });
@@ -296,16 +295,19 @@ export function createChip(stage, kit) {
       if (w.inPiece && w.quiet > 0.005) { w.look.color.lerp(pale, 0.7 * w.quiet); w.look.userData.side.lerp(pale, 0.6 * w.quiet); }
       if (w.inPiece) w.wires.userData.shade.value = shadeOf(l) * smooth(1500, 2500, span);
       /* the supply: along this layer, then down to the next */
+      const put = (k, b) => { kit.set(w.run, k, b); kit.set(w.under, k, b); };
       const p = path[i], h = L.wide * (w.inPiece ? 0.72 : 0.5), [x0, z0] = p.from, [x1, z1] = p.to;
-      if (i === 0) { kit.set(w.run, 0, [-2200, 2200, -1, L.tall + 1.5, z0 - h - 1.5, z0 + h + 1.5]); kit.set(w.run, 1, null); }
+      if (i === 0) { put(0, [-2200, 2200, -1, L.tall + 1.5, z0 - h - 1.5, z0 + h + 1.5]); put(1, null); }
       else {
         const v = LAYERS[i - 1].wide * 0.45, down = yOf(i - 1, apart) + LAYERS[i - 1].tall - y;
-        kit.set(w.run, 0, [Math.min(x0, x1) - h, Math.max(x0, x1) + h, -L.tall * 0.02, L.tall * 1.02, Math.min(z0, z1) - h, Math.max(z0, z1) + h]);
-        kit.set(w.run, 1, [x1 - v, x1 + v, down, 0, z1 - v, z1 + v]);
+        put(0, [Math.min(x0, x1) - h, Math.max(x0, x1) + h, -L.tall * 0.02, L.tall * 1.02, Math.min(z0, z1) - h, Math.max(z0, z1) + h]);
+        put(1, [x1 - v, x1 + v, down, 0, z1 - v, z1 + v]);
       }
-      kit.sent(w.run);
-      light(w.lit, power);
+      kit.sent(w.run); kit.sent(w.under);
+      light(w.lit, power); light(w.dim, power);
       w.lit.opacity = lit;
+      w.dim.opacity = 0.34 * (i === 0 ? smooth(4200, 2600, span) * (1 - leave) : lit) * smooth(150, 700, span) * smooth(2.6e4, 1.6e4, span);
+      w.under.visible = w.dim.opacity > 0.01;
     });
 
     /* under what is drawn as wires, the rest of the wiring is one plate with the blocks on it. It sinks round the
@@ -326,7 +328,7 @@ export function createChip(stage, kit) {
     runners.update({ show: heat * smooth(3.8e7, 2.1e7, span) * smooth(2.4e5, 6e5, span) * (1 - sunk), span, dt: still ? 0 : dt, job });
     tiles.position.y = y - (LAYERS[16].y - 2 - 1200);
     const TONE = { logic: 0.5, memory: 0.8, io: 1.6, other: 1.25 };
-    for (const [kind, look] of Object.entries(tileLooks)) { 
+    for (const [kind, look] of Object.entries(tileLooks)) {
       look.color.multiplyScalar(TONE[kind]);
       if (kind === 'logic') look.color.lerp(shade, 0.3);
       look.color.multiplyScalar(ours);

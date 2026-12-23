@@ -67,7 +67,7 @@ export function createStack(stage, kit) {
   group.add(threads);
 
   let over = null, apartNow = 1, which = BUILD.map(() => 0);
-  const yOf = i => heightOf(i) * apartNow, corner = (i, sx, sz) => [sx * (X + 3), yOf(i) - THICK / 2, sz * (Z + 3) + layers[i].out * 5], plate = i => sets[which[i]][i];
+  const yOf = i => heightOf(i) * apartNow, corner = (i, sx, sz, out = layers[i].out) => [sx * (X + 3), yOf(i) - THICK / 2, sz * (Z + 3) + out * 5], plate = i => sets[which[i]][i];
   const near = ([x, y, z, r], o, d) => { const c = [x - o[0], y - o[1], z - o[2]], t = c[0] * d[0] + c[1] * d[1] + c[2] * d[2], q = c[0] ** 2 + c[1] ** 2 + c[2] ** 2 - t * t; return q < r * r ? t : null; };
 
   return {
@@ -95,7 +95,7 @@ export function createStack(stage, kit) {
         const show = alone === null ? l.show * smooth(0.4, 0, open) : alone === i ? (only === null ? smooth(0.7, 1, open) : 1) : 0, grow = alone === null ? l.grow : 0;
         l.mesh.visible = show > 0.01 && plate(i).g.visible;
         if (!l.mesh.visible) return;
-        const { at: [x, y, z], wide } = plate(i).door, a = plate(i).g.position, b = plate(i + 1).g.position, w = wide / 2, d = w * DEEP / WIDE, corners = [[-1, 1], [1, 1], [1, -1], [-1, -1]], thick = alone === null ? 0.32 : wide * 0.006 + 0.08;
+        const { at: [x, y, z], wide } = plate(i).door, a = plate(i).g.position, b = plate(i + 1).g.position, w = wide / 2, d = w * DEEP / WIDE, corners = [[-1, 1], [1, 1], [1, -1], [-1, -1]], thick = alone === null ? 0.32 : Math.max(0.3, wide * 0.006 + 0.08);   // a small door among many small things needs a frame as strong as a large one
         const from = corners.map(([sx, sz]) => [a.x + x + sx * w, a.y + y + 0.2, a.z + z + sz * d]), to = corners.map(([sx, sz], k) => { const e = [b.x + sx * (X + 3), b.y + 0.1, b.z + sz * (Z + 3)]; return from[k].map((v, n) => mix(v, e[n], grow)); });
         for (let k = 0; k < 4; k++) { rod(l.mesh, k, from[k], from[(k + 1) % 4], thick); rod(l.mesh, 4 + k, to[k], to[(k + 1) % 4], grow > 0.01 ? thick * 1.25 : 0); rod(l.mesh, 8 + k, from[k], to[k], grow > 0.01 ? thick * 0.42 : 0); }
         l.mesh.instanceMatrix.needsUpdate = true;
@@ -104,6 +104,7 @@ export function createStack(stage, kit) {
     },
     /* the two corners of a plate its names stand beside */
     cornersOf: i => [corner(i, -1, 1), corner(i, 1, -1)],
+    edgeOf: i => corner(i, 1, -1, 0),   // where its right corner is while it rests
     point(i) { over = i; },
     /* one step in time. pace: for each layer how fast its clock goes, 0 to 1; linked: { i, show, grow }, the link that
        shows, how much, and how far its frame has grown, or null; busy and made: the share of the sums that are done, on today's machine and on the

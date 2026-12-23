@@ -119,6 +119,7 @@ export default {
     gate: 'gate',
     copper: 'copper wire',
     contact: 'contact',
+    fed: 'the supply comes in here',
     source: 'source',
     drain: 'drain',
     nanosheet: 'nanosheet',
