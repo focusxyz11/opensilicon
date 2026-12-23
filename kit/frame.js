@@ -6,7 +6,7 @@ import { LEVELS } from './levels.js';
 import { HEATS } from './styles.js';
 import { word } from '../words/index.js';
 import { MACHINES } from '../lab/atlas.js';
-import { PULL, aSecond, count } from '../lab/numbers.js';
+import { PULL, aSecond, count, joules } from '../lab/numbers.js';
 import { GOAL } from '../engines/copies.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -68,16 +68,18 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
   giveSlider.addEventListener('input', () => onAnswers(Math.round(2 ** (Number(giveSlider.value) * top))));
   give.append(giveHead, giveSlider);
 
-  /* the machines: the name of each, how many words a second it writes, and a line as long as that is beside the fastest */
+  /* the machines: the name of each, how many words a second it writes and what each word takes, and under both a line as long
+     as that is beside the most */
   const race = el('div', 'race'), runs = MACHINES.map((m, i) => {
-    const b = el('button', 'run'), n = el('output', 'volts'), line = el('i');
+    const b = el('button', 'run'), [n, e] = [el('output', 'volts'), el('output', 'volts')], line = el('i'), took = el('i', 'took');
     b.type = 'button';
-    b.append(el('b', '', word(m.id === 'today' ? 'whole.machine' : `${m.id}.rail`)), n, line);
+    b.append(el('b', '', word(m.id === 'today' ? 'whole.machine' : `${m.id}.rail`)), n, e, line, took);
     b.addEventListener('click', () => onMachine(i));
-    return { b, n, line };
+    return { b, n, e, line, took };
   });
   race.setAttribute('aria-label', word('lab.frame.machines'));
-  race.append(el('p', 'number', word('lab.frame.race')), ...runs.map(r => r.b));
+  const heads = el('p', 'race-heads'); heads.append(el('span', '', word('lab.frame.race')), el('span', '', word('lab.frame.took')));
+  race.append(heads, ...runs.map(r => r.b));
 
   give.append(race);
 
@@ -121,18 +123,21 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
       control.style.display = up > 0.5 ? 'none' : '';
       give.style.display = up > 0.5 ? '' : 'none';
     },
-    /* answers: how many are asked for at once; all: words a second of each machine at that; which: the one in view. left:
+    /* answers: how many are asked for at once; all: words a second of each machine at that; took: J for each word; which: the one in view. left:
        where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
-    setGive(answers, all, which, left, gathered) {
+    setGive(answers, all, took, which, left, gathered) {
       giveN.textContent = answers.toLocaleString('en-US');
       const v = Math.log2(answers) / top;
       if (Math.abs(Number(giveSlider.value) - v) > 0.006) giveSlider.value = v;
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
-      const most = Math.max(...all);
+      const most = Math.max(...all), dear = Math.max(...took);
       runs.forEach((r, i) => {
         const t = aSecond(all[i]);
         if (r.n.textContent !== t) r.n.textContent = t;
-        r.line.style.scale = `${Math.max(0.012, all[i] / most).toFixed(4)} 1`;
+        const j = joules(took[i]);
+        if (r.e.textContent !== j) r.e.textContent = j;
+        r.took.style.scale = `${Math.max(0.03, took[i] / dear).toFixed(4)} 1`;
+        r.line.style.scale = `${Math.max(0.03, all[i] / most).toFixed(4)} 1`;
         r.b.setAttribute('aria-pressed', i === which ? 'true' : 'false');
       });
     },

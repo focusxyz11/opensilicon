@@ -20,7 +20,7 @@ test('a pulled number stays in its range and moves the way it is pulled', () => 
 test('fetching a number costs far more than adding it, and more the further away it is', () => {
   assert.deepEqual(checkEngine(fetch, 'fetch'), []);
   const { onChip, outside } = runEngine(fetch).values;
-  assert.ok(onChip > 40 && onChip < 50 && outside > 3500 && outside < 3600);
+  assert.ok(onChip > 11 && onChip < 13 && outside > 380 && outside < 400);
 });
 
 test('pointing: a ray finds the nearest box, and the place it crosses a level', () => {

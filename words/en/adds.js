@@ -31,17 +31,18 @@ export default {
       lead: 'The numbers stay where they are, and the adders go to them. Four layers change, four never notice.',
       body: [
         "Today's machine waits because every number has to cross one road. So turn it round: leave the numbers in the memory, and put small adders in there with them. Only questions and answers still use the road.",
-        'For one answer at a time this writes about {timesAdds} words for every one of today\'s. But it has nothing in reserve. With {answers} at once it writes {allAdds} words a second, all together, and today\'s machine {allToday}.',
-        'So neither is the better machine. It depends on what you ask of it, and there is a place where they meet.'
+        'On paper this writes about {timesAdds} words for every one of today\'s, for one answer at a time. One that was built came nowhere near that: nearly {pimFaster} times, on one job. And it has nothing in reserve. With {answers} at once it writes {allAdds} words a second, all together, and today\'s machine {allToday}.',
+        'It is the same with energy. A word takes {takesAdds} here and {takesToday} there. A short way costs less than a long one, and a word that is soon done keeps the machine awake for less long. But what today\'s machine has brought over its road once serves all its answers. Here every answer reads everything again.',
+        'So neither is the better machine. It depends on what you ask of it, and also on what you count: for a while the faster one is the one that takes more.'
       ],
-      turn: 'Pull {answers} up until both write the same. How many is that?',
+      turn: 'Pull {answers} up until both take the same energy. Then on, until both write as fast. How far apart are the two?',
       asks: [
         'What moved into the memory?',
         'Why can it not simply add faster?',
         'What was the matter with the old one?'
       ],
       keeps: 'Which layers change, and which do not.',
-      guess: 'The size of it: one maker\'s sample, copied until it holds as much as today\'s. A real machine keeps the big chip too, and hands it the sums when many answers are wanted.'
+      guess: 'The size of it: one maker\'s sample, copied until it holds as much as today\'s, and the energy as it was simulated, not measured. Every speed is the most that the parts allow: real machines reach less. A real machine keeps the big chip too, and hands it the sums when many answers are wanted.'
     },
     mind: {
       name: 'The same mind',

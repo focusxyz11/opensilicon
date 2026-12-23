@@ -25,7 +25,7 @@ export const FOLLOWS = ['heat'];
 export const STACK = 'stack', HOME = 'whole/stack';
 
 export const PLACES = [
-  { id: 'whole', levels: { stack: { from: ['gpu', 'busy', 'word'], leads: ['package/stack', 'mind/stack', 'atom/stack'] } } },
+  { id: 'whole', levels: { stack: { from: ['gpu', 'busy', 'takes', 'word'], leads: ['package/stack', 'mind/stack', 'atom/stack'] } } },
   { id: 'mind', layer: 0, asks: ['emergence', 'trust', 'nature'], levels: { stack: { from: ['busy'], leads: ['package/stack', 'machine/stack'] } } },
   { id: 'machine', layer: 1, asks: ['efficiency', 'whole', 'moore', 'compute'], levels: { stack: { from: ['server'], leads: ['package/stack', 'chip/real+heat'] } } },
   { id: 'package', layer: 2, asks: ['geometry', 'moore', 'efficiency', 'time'], levels: { stack: { from: ['gpu', 'busy', 'growth'], leads: ['package/stack~adds', 'chip/stack', 'mind/stack'] } } },
@@ -69,7 +69,7 @@ export const MACHINES = [
   { id: 'today', troubles: { road: 'package', sums: 'chip' }, changes: [] },
   {
     id: 'adds', answers: 'road', troubles: { road: 'package', slow: 'switch' }, changes: ['package', 'chip', 'blocks', 'switch'], says: {
-      whole: { from: ['aim', 'busy'], leads: ['package/stack~adds', 'switch/stack~adds', 'whole/stack'] },
+      whole: { from: ['aim', 'samsung', 'busy', 'takes'], leads: ['package/stack~adds', 'switch/stack~adds', 'whole/stack'] },
       mind: { from: ['busy'], leads: ['package/stack~adds', 'mind/stack'] },
       machine: { from: ['aim'], leads: ['package/stack~adds', 'machine/stack'] },
       package: { from: ['aim', 'samsung'], leads: ['chip/stack~adds', 'package/stack'] },

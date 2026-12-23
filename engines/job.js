@@ -9,7 +9,7 @@ const pJ = k => figure('energy-moving-data', k).value;
 export default {
   id: 'job',
   about: 'Of the energy of fetching numbers and adding them, the share spent adding, on memory on the chip, and on memory outside it',
-  source: 'Table I of arXiv:1602.04183 (45 nm); the job itself is ours',
+  source: 'Table 2 of Jouppi et al., ISCA 2021 (7 nm); the job itself is ours',
   inputs: { far: { unit: 'of 100 numbers from outside', range: [0, 100], default: 1 } },
   outputs: { adds: { unit: '% of the energy', kind: 'modeled' }, near: { unit: '% of the energy', kind: 'modeled' }, away: { unit: '% of the energy', kind: 'modeled' } },
   run({ far }) {

@@ -9,7 +9,7 @@ const pJ = k => figure('energy-moving-data', k).value;
 export default {
   id: 'fetch',
   about: 'The energy of fetching one 16-bit number, counted in 16-bit adds',
-  source: 'Table I of arXiv:1602.04183 (45 nm)',
+  source: 'Table 2 of Jouppi et al., ISCA 2021 (7 nm)',
   inputs: { numbers: { unit: 'numbers fetched', range: [1, 1000], default: 1 } },
   outputs: { onChip: { unit: 'adds', kind: 'measured' }, outside: { unit: 'adds', kind: 'measured' } },
   run({ numbers }) {

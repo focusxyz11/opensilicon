@@ -210,13 +210,19 @@ body.asking .spine { visibility: hidden; }
 .dial { display: contents; }
 .levels { grid-column: 2; padding-bottom: 14px; }
 /* the machines, side by side: a name, how fast it writes, and a line as long as that is beside the fastest */
+/* a small table: the machines, and two things each is judged by, with a line under each number; more words is good, more joules is not */
 .race { margin-top: 10px; }
-.race .number { margin: 0 0 3px; }
-.run { appearance: none; display: grid; grid-template-columns: 1fr auto; width: 100%; border: 0; background: none; padding: 4px 0 5px; font: inherit; font-size: 13px; color: var(--quiet); text-align: left; cursor: pointer; border-radius: 4px; }
-.run b { font-weight: 400; }
-.run i { grid-column: 1 / -1; height: 3px; margin-top: 5px; border-radius: 1.5px; background: color-mix(in srgb, var(--ink) 30%, transparent); transform-origin: 0 50%; transition: scale 0.18s ease-out, background 0.2s; }
+.race-heads, .run { display: grid; grid-template-columns: minmax(0, 1fr) 82px 72px; column-gap: 10px; }
+.race-heads { margin: 0 0 1px; font-size: 11px; color: var(--quiet); text-align: right; white-space: nowrap; }
+.race-heads span:first-child { grid-column: 2; }
+.run { appearance: none; width: 100%; border: 0; background: none; padding: 4px 0 5px; font: inherit; font-size: 13px; color: var(--quiet); text-align: left; cursor: pointer; border-radius: 4px; }
+.run b { font-weight: 400; white-space: nowrap; }
+.run output { text-align: right; }
+.run i { grid-column: 2; height: 3px; margin-top: 4px; border-radius: 1.5px; background: color-mix(in srgb, var(--ink) 30%, transparent); transform-origin: 100% 50%; transition: scale 0.18s ease-out, background 0.2s; }
+.run i.took { grid-column: 3; }
 .run[aria-pressed="true"], .run[aria-pressed="true"] b { color: var(--ink); font-weight: 600; }
 .run[aria-pressed="true"] i { background: var(--accent); }
+.run[aria-pressed="true"] i.took { background: var(--heat); }
 .run:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .run:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .controls { grid-column: 3; justify-self: end; width: min(100%, 300px); }
@@ -340,13 +346,12 @@ body.asking .find { visibility: hidden; }
   .big-ask { top: 50px; width: calc(100% - 30px); padding: 4px 6px; font-size: 23px; } .big-ask.long { font-size: 18px; width: calc(100% - 30px); }
   .foot { left: 20px; right: 20px; bottom: 10px; grid-template-columns: 1fr; gap: 8px; }
   .levels, .controls { grid-area: auto / 1; width: 100%; padding: 0; }
-  /* the machines side by side, in one slim row under the words */
-  .race { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; margin-top: 2px; }
-  .race .number { display: none; }
-  .run { font-size: 12.5px; padding: 2px 0 3px; }
+  .race { margin-top: 2px; }
+  .run { font-size: 12.5px; padding: 1px 0 2px; }
+  .run i { margin-top: 2px; }
   body.whole .levels { display: none; }
-  body.stack .caption { bottom: 176px; }
-  body.whole:not(.reading) .caption { bottom: 104px; width: calc(100% - 40px); }
+  body.stack .caption { bottom: 206px; }
+  body.whole:not(.reading) .caption { bottom: 138px; width: calc(100% - 40px); }
   /* the story, told in the caption by the layer that moves */
   body.whole .caption .lead { display: none; }
   body.whole .telling:not([hidden]) { min-height: 2.7em; margin: 2px auto 0; font-size: 14.5px; text-wrap: balance; }

@@ -47,17 +47,17 @@ export const FACTS = [
   {
     id: 'energy-moving-data',
     topic: 'energy',
-    value: 'A 16-bit add costs 0.18 pJ; reading 16 bits from memory on the chip 8 to 11 pJ, from memory outside it 640 pJ',
-    detail: 'Table I of Pedram, Richardson, Galal, Kvatinsky and Horowitz, Dark Memory and Accelerator-Rich System Optimization in the Dark Silicon Era. For a 45 nm chip; newer chips have other figures, and no table as plain as this one is published for them. The lab uses the lowest figure for memory on the chip, so it never makes the gap look larger than it is.',
+    value: 'A 16-bit add costs 0.16 pJ; reading 16 bits from a small memory on the chip about 1.9 pJ, from memory beside it at least 63 pJ',
+    detail: "Table 2 of Jouppi and others, Ten Lessons From Three Generations Shaped Google's TPUv4i, for chips made at 7 nm: an IEEE 16-bit add 0.160 pJ; 64 bits from 8 KB on the chip 7.5 pJ, from 1 MB 14 pJ; 64 bits from high-bandwidth memory 250 to 450 pJ, and that counts the way in and out alone. A quarter of each is taken for 16 bits, and always the lowest figure, so the gap is never made to look larger than it is.",
     kind: 'reported',
-    source: 'arXiv (Pedram et al.)',
-    published: '2016-02-12',
-    url: 'https://arxiv.org/pdf/1602.04183',
-    verified: '2026-11-13',
+    source: 'Jouppi et al., ISCA (2021)',
+    published: '2021-06-14',
+    url: 'https://www.cs.cmu.edu/~18742/papers/Jouppi2021.pdf',
+    verified: '2026-12-23',
     figures: {
-      add: { value: 0.18, unit: 'pJ' },
-      onChip: { value: 8, unit: 'pJ', note: '8 to 11: the lowest is used' },
-      outside: { value: 640, unit: 'pJ' }
+      add: { value: 0.16, unit: 'pJ' },
+      onChip: { value: 1.875, unit: 'pJ', note: 'a quarter of 7.5, the figure for 8 KB; from 1 MB it is 3.5' },
+      outside: { value: 62.5, unit: 'pJ', note: 'a quarter of 250, the lowest of 250 to 450' }
     }
   },
   {
@@ -222,15 +222,39 @@ export const FACTS = [
     figures: { right: { value: 92.81, unit: '%' }, exact: { value: 93.67, unit: '%' }, perWatt: { value: 2.48, unit: 'TOPS/W' }, year: { value: 2023, unit: '' } }
   },
   {
-    id: 'memory-beside',
-    topic: 'new machines',
-    value: 'About 7 pJ to move a bit from memory beside the chip, about 25 from memory on the board',
-    detail: 'High-bandwidth memory against DDR, after Salami et al., ETH Zurich, 2021. Newer generations claim tens of percent less.',
-    kind: 'estimate',
-    source: 'Wevolver (Salami et al.)',
-    url: 'https://www.wevolver.com/article/high-bandwidth-memory',
-    verified: '2026-11-27',
-    figures: { beside: { value: 7, unit: 'pJ/bit' }, board: { value: 25, unit: 'pJ/bit' } }
+    id: 'word-measured',
+    topic: 'energy',
+    value: 'About 0.119 J for each GB read from its memory, and 139 W for as long as it takes',
+    detail: "Niu and others, The Token-Energy Law of LLM Decode, equation 11: the power of a whole NVIDIA GH200, whose chip is of the H100's kind, measured while three models wrote, and a line put through hundreds of runs; it foretold new runs within 4%. The two figures are what fits, not two meters. As a check, a mind of 62 GB on an H100 took 12.7 J a word (arXiv 2610.40287, table 3), and these two give 12.",
+    kind: 'reported',
+    source: 'Niu et al., arXiv (2026)',
+    published: '2026-10-20',
+    url: 'https://arxiv.org/abs/2610.28576',
+    verified: '2026-12-23',
+    figures: { read: { value: 0.119, unit: 'J/GB' }, awake: { value: 139, unit: 'W' } }
+  },
+  {
+    id: 'sums-measured',
+    topic: 'energy',
+    value: 'About 1 pJ for each 16-bit sum, with every calculator of an H100 at work',
+    detail: "Adiletta and others, Harvard, RPU: A Reasoning Processing Unit, section II and figure 3: the power of an H100, measured while it did large sums it had all the numbers for.",
+    kind: 'reported',
+    source: 'Adiletta et al., arXiv (2026)',
+    url: 'https://www.arxiv.org/pdf/2602.18568',
+    verified: '2026-12-23',
+    figures: { perSum: { value: 1, unit: 'pJ' } }
+  },
+  {
+    id: 'adding-inside',
+    topic: 'energy',
+    value: '0.6 pJ for each bit that is read and used inside such a memory, and that is 54.5% of what it takes',
+    detail: "Gu and others, PIM Is All You Need, section 7.2: a machine made only of SK hynix's kind of memory, simulated, not built. The rest goes into opening rows and moving results. Samsung measured much the same on a memory of its own: 3.5 times less for each bit than ordinary memory takes to read it (Hot Chips 2021).",
+    kind: 'projection',
+    source: 'Gu et al., ASPLOS (2025)',
+    published: '2025-03-30',
+    url: 'https://arxiv.org/abs/2502.07578',
+    verified: '2026-12-23',
+    figures: { perBit: { value: 0.6, unit: 'pJ/bit' }, share: { value: 54.5, unit: '%' } }
   },
   {
     id: 'memory-on-top',

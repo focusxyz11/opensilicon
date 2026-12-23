@@ -70,9 +70,11 @@ let kept = null;
    holds it up, … }. machine: which one, counted as in lab/atlas.js */
 export const waitAt = (answers, machine = 0) => { const r = runEngine(wait, { answers, machine }); return { ...r.values, limit: r.limit }; };
 export const aSecond = v => sig2(v * (1 + 1e-9)).toLocaleString('en-US');   // a hair up, so that the same speed is never rounded two ways
+/* joules, short enough for a race */
+export const joules = v => (v >= 9.95 ? String(Math.round(v)) : v >= 0.995 ? v.toFixed(1) : v.toPrecision(2));
 const waitWords = answers => {
   const w = waitAt(answers), n = waitAt(answers, 1), hundred = b => b > 99.5 ? say('all') : say('ofHundred', b < 1 ? say('lessThanOne') : Math.min(100, Math.round(b < 10 ? Math.max(1, sig2(b)) : b)));
-  return { busy: hundred(w.busy), could: String(sig2(w.could)), words: String(sig2(w.words)), busyAdds: hundred(n.busy), allToday: aSecond(w.all), allAdds: aSecond(n.all) };
+  return { busy: hundred(w.busy), could: String(sig2(w.could)), words: String(sig2(w.words)), busyAdds: hundred(n.busy), allToday: aSecond(w.all), allAdds: aSecond(n.all), takesToday: word('lab.numbers.joules', { n: joules(w.energy) }), takesAdds: word('lab.numbers.joules', { n: joules(n.energy) }) };
 };
 
 /* where the energy of the plain job goes, in percent: { adds, near, away } */
