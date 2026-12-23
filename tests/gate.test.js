@@ -66,10 +66,10 @@ test('the output wire settles at full supply and not at a weak one', () => {
 });
 
 test('the idea: the output level lies between the rails, and a lower supply brings the rails together', () => {
-  const at = (x, o) => profileAt(x, { supply: 1.8, level: 0.5, h1: 0, h2: 0, h3: 0, ...o });
+  const at = (x, o) => profileAt(x, { supply: 1.05, level: 0.5, h1: 0, h2: 0, h3: 0, ...o });
   assert.ok(at(-60) > at(7) && at(7) > at(60));
   assert.ok(Math.abs(at(7, { level: 1 }) - at(-60)) < 0.01, 'full, the wire is level with the ground side');
   assert.ok(Math.abs(at(7, { level: 0 }) - at(60)) < 0.01, 'emptied, it is level with the supply side');
-  assert.ok(at(-60) - at(60, { supply: 0.9 }) < at(-60) - at(60), 'at half the supply the two sides are half as far apart');
+  assert.ok(at(-60) - at(60, { supply: 0.525 }) < at(-60) - at(60), 'at half the supply the two sides are half as far apart');
   for (const [k, x] of [['h1', -38], ['h2', -13], ['h3', 27]]) assert.ok(at(x, { [k]: 6 }) > at(-60), 'a raised hill stands above both sides');
 });

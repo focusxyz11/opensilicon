@@ -1,6 +1,9 @@
 /* The engines against the figures of the old lab they were ported from (by way of the second start's tests), and
    the engine contract every number in the frame goes through. */
 
+import wait, { ROAD, FITS } from '../engines/wait.js';
+import { V_TOP } from '../engines/clock.js';
+import { figure } from '../engines/data/facts.js';
 import ruleEngine from '../engines/rule.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -40,25 +43,25 @@ test("the real tool: ngspice on SkyWater's models, looked up; it snaps to the ru
   for (let c = 0; c < 5; c++) for (const temperature of [-40, 27, 125]) { const x = runEngine(sky130, { corner: c, temperature }); assert.ok(x.values.swing >= x.floor, 'never steeper than the floor'); }
 });
 
-test('copies: at 1.1 V 85 of 100 chips of a billion switches live ten years, and 73 of the chip on the stack; all of them at 1.8 V, none at 0.9 V', () => {
-  const r = judge(copies, { copies: 1e9 });
-  near(r.values.alive, 85, 1e-9, 'alive'); near(r.values.spread, 16.2, 0.05, 'spread'); near(r.values.limit, 0.7516, 1e-9, 'limit');
+test('copies: at 1.1 of the old transistor\'s 1.8 V 85 of 100 chips of a billion switches live ten years, and 73 of the chip on the stack; all of them at its highest, none at half of it', () => {
+  const r = judge(copies, { copies: 1e9, supply: 1.1 * V_TOP / 1.8 });
+  near(r.values.alive, 85, 1e-9, 'alive'); near(r.values.spread, 16.2, 0.05, 'spread'); near(r.values.limit, 0.7516 * V_TOP / 1.8, 1e-9, 'limit');
   assert.equal(r.fates.length, 240); assert.equal(r.passes, false);
-  near(judge(copies, {}).values.alive, 72.9, 0.05, 'as many switches as the chip on the stack has');
-  assert.equal(judge(copies, { supply: 1.8 }).passes, true);
-  assert.equal(runEngine(copies, { supply: 0.9 }).values.alive, 0);
+  near(judge(copies, { supply: 1.1 * V_TOP / 1.8 }).values.alive, 72.9, 0.05, 'as many switches as the chip on the stack has');
+  assert.equal(judge(copies, { supply: V_TOP }).passes, true);
+  assert.equal(runEngine(copies, { supply: V_TOP / 2 }).values.alive, 0);
   assert.equal(wearShift(10), 30, 'the wear the judge uses: its full guess at ten years');
 });
 
 test('the heat of a flip goes as the square of the voltage, said against the start', () => {
   near(runEngine(flip).values.heat, 100, 1e-9, 'at the start');
-  near(runEngine(flip, { supply: 0.9 }).values.heat, 25, 1e-9, 'half the voltage, a quarter of the heat');
-  assert.ok(runEngine(flip, { supply: 1.2 }).tradeoffs.length, 'it names what a lower voltage costs');
+  near(runEngine(flip, { supply: V_TOP / 2 }).values.heat, 25, 1e-9, 'half the voltage, a quarter of the heat');
+  assert.ok(runEngine(flip, { supply: 0.7 }).tradeoffs.length, 'it names what a lower voltage costs');
 });
 
 test('breaking it: the heat falls well before the chips die, and the verdict comes from the engine', () => {
-  const lowestThatHolds = [1.8, 1.7, 1.6, 1.5, 1.4, 1.3, 1.2, 1.15, 1.1].filter(v => runEngine(copies, { supply: v }).passes).at(-1);
-  assert.equal(lowestThatHolds, 1.15);
+  const lowestThatHolds = [1.05, 1, 0.95, 0.9, 0.85, 0.8, 0.75, 0.7, 0.67, 0.65].filter(v => runEngine(copies, { supply: v }).passes).at(-1);
+  assert.equal(lowestThatHolds, 0.67);
   assert.ok(runEngine(flip, { supply: lowestThatHolds }).values.heat < 45, 'under half the heat is free; after that, chips die');
 });
 
@@ -115,4 +118,36 @@ test('a rule that settles down falls quiet in its picture, and one that never do
   for (const rule of [0, 4, 73, 108, 170, 184]) assert.ok(left(rule) < 0.1, `rule ${rule} still has ${left(rule).toFixed(2)} of its ink`);
   for (const rule of [30, 90]) assert.ok(left(rule) > 0.6, `rule ${rule} has only ${left(rule).toFixed(2)}`);
   assert.ok(left(110) > 0.25 && left(110) < 0.75, 'rule 110 is both: a few things that move over a ground that repeats');
+});
+
+test('the time of a word comes close to what was measured on real machines', () => {
+  const at = o => runEngine(wait, o), F = (id, k) => figure(id, k).value;
+  near(at({ answers: 1 }).values.ms, F('one-mind', 'word'), 0.1 * F('one-mind', 'word'), 'one answer on a real H100');
+  near(at({ answers: 32 }).values.ms, F('one-mind', 'word32'), 0.1 * F('one-mind', 'word32'), 'thirty-two');
+  near(at({}).values.energy, F('one-mind', 'energy'), 0.1 * F('one-mind', 'energy'), 'its energy');
+  /* other minds on the same card, and one on the next: [GB, KB for a word that is kept, TB a second, answers, ms measured] (the same study, table 4) */
+  for (const [size, kept, road, n, ms] of [[29.5, 160, 2.28, 1, 15.4], [29.5, 160, 2.28, 32, 16.9], [24, 128, 2.28, 1, 13.9], [24, 128, 2.28, 32, 16.0], [54, 128, 4.44, 1, 15.1]]) {
+    const law = F('one-mind', 'rest') + (size + n * kept * 0.26 / 1e3) / road + n * size / F('h100-measured', 'sums');   // answers of 260 words, as in the study
+    assert.ok(Math.abs(law / ms - 1) < 0.15, `${size} GB, ${n} at once: ${law.toFixed(1)} against ${ms}`);
+  }
+  assert.ok(FITS > 90 && FITS < 100, 'about 32 answers of 3,000 words, or three times as many of 1,000');
+});
+
+test('changing one layer: a wider road helps until something else takes longest, and a lower voltage costs little until it costs a lot', () => {
+  const at = o => runEngine(wait, o), base = at({}).values;
+  /* eleven times the road made a real machine a little over four times as fast */
+  const wide = at({ road: 22 }), gain = wide.values.words / base.words;
+  assert.ok(gain > 3.5 && gain < 5.5, `${gain}`);
+  assert.equal(at({ road: ROAD * 2 }).limit, 'road'); assert.equal(wide.limit, 'rest', 'and then the road is not the trouble any more');
+  let last = 0; for (let r = 1; r <= 22; r += 0.5) { const w = at({ road: r }).values.words; assert.ok(w > last); last = w; }
+  /* at three quarters of its clock a real machine lost 3 to 7% of its words and saved 4 to 11% */
+  const held = at({ supply: 0.89 }).values;
+  assert.ok(held.pace > 0.72 && held.pace < 0.78);
+  assert.ok(1 - held.words / base.words > 0.03 && 1 - held.words / base.words < 0.07); assert.ok(1 - held.energy / base.energy > 0.04 && 1 - held.energy / base.energy < 0.11);
+  const cost = Array.from({ length: 59 }, (_, i) => at({ supply: Math.round(47 + i) / 100 }).values.energy), low = cost.indexOf(Math.min(...cost));
+  assert.ok(low > 10 && low < 40, 'the cheapest voltage lies in between, neither the highest nor the lowest');
+  assert.equal(at({ supply: 0.48 }).limit, 'dim');
+  /* memory that adds: faster than one that was built, slower than its road alone would make it */
+  const adds = at({ machine: 1 }).values.words / base.words;
+  assert.ok(adds > figure('memory-that-adds', 'faster').value && adds < 8, `${adds}`);
 });

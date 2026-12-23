@@ -222,6 +222,98 @@ export const FACTS = [
     figures: { right: { value: 92.81, unit: '%' }, exact: { value: 93.67, unit: '%' }, perWatt: { value: 2.48, unit: 'TOPS/W' }, year: { value: 2023, unit: '' } }
   },
   {
+    id: 'h100-measured',
+    topic: 'machine',
+    value: "What an H100 really does: 2.28 TB read a second, 719 trillion 16-bit operations a second, with 94 GB of memory",
+    detail: "Ma and others, Only Accepted Tokens Count, section 3: rates measured on an NVIDIA H100 SXM5 with 94 GB; on an H200, 4.44 TB a second and 722 trillion. The memory's own power, 115 W while it is read as fast as it can be, is from Ujeniya and others (arXiv 2604.11391, figure 8), on the same kind of card in the same house. The maker's peak figures are higher.",
+    kind: 'reported',
+    source: 'Ma et al., arXiv (2026)',
+    published: '2026-10-29',
+    url: 'https://arxiv.org/abs/2610.40287',
+    verified: '2026-12-23',
+    figures: { road: { value: 2280, unit: 'GB/s' }, sums: { value: 719, unit: 'trillion a second' }, holds: { value: 94, unit: 'GB' }, memoryPower: { value: 115, unit: 'W' }, roadNext: { value: 4440, unit: 'GB/s', note: 'the H200' } }
+  },
+  {
+    id: 'one-mind',
+    topic: 'machine',
+    value: 'A mind of 31 billion numbers, 62 GB: 33.2 ms for a word, 38.3 ms with 32 answers at once',
+    detail: "The same study, tables 3 and 4: gemma-4-31B, on that H100. Reading 62 GB at the measured rate takes 27 ms of it. What is left over, everything else the chip does for a word, was 2 to 6 ms for the plain minds in the table; 4 is taken. A word took 12.65 J.",
+    kind: 'reported',
+    source: 'Ma et al., arXiv (2026)',
+    published: '2026-10-29',
+    url: 'https://arxiv.org/abs/2610.40287',
+    verified: '2026-12-23',
+    figures: { size: { value: 62, unit: 'GB' }, rest: { value: 4, unit: 'ms', note: 'the middle of what is left over, 2 to 6' }, word: { value: 33.2, unit: 'ms' }, word32: { value: 38.3, unit: 'ms' }, energy: { value: 12.65, unit: 'J' } }
+  },
+  {
+    id: 'answer-in-memory',
+    topic: 'machine',
+    value: 'Each word of an answer needs 256 KB for as long as the answer goes on',
+    detail: "Siavashi and others, Dissecting GPU Utilization for LLM Inference on Nvidia Hopper, section 5.10: a mind of 62 GB on an H100 with 94 GB, of which 92% may be used. 32 answers find room only while each is under about 3,000 words. The lab takes answers of 1,000 words.",
+    kind: 'reported',
+    source: 'Siavashi et al., arXiv (2026)',
+    url: 'https://arxiv.org/abs/2609.12923',
+    verified: '2026-12-23',
+    figures: { word: { value: 256, unit: 'KB' }, usable: { value: 92, unit: '%' }, words: { value: 1000, unit: 'words', note: "the lab's own choice" } }
+  },
+  {
+    id: 'wider-roads',
+    topic: 'machine',
+    value: 'A road 11 times as wide made the same mind 4.3 times as fast',
+    detail: "Table 9 of a study of one mind of 8 billion numbers on four of NVIDIA's cards: 300 GB a second and 69.9 ms a word, 864 and 26.5, 2,039 and 19.3, 3,350 and 16.1. The newest roads, 8 TB a second for Blackwell and 22 for Rubin, are the maker's own figures.",
+    kind: 'reported',
+    source: 'arXiv 2605.30571 (2026)',
+    url: 'https://arxiv.org/abs/2605.30571',
+    verified: '2026-12-23',
+    figures: { wider: { value: 11, unit: 'times' }, faster: { value: 4.3, unit: 'times' }, blackwell: { value: 8, unit: 'TB/s' }, rubin: { value: 22, unit: 'TB/s' } }
+  },
+  {
+    id: 'adds-simulated',
+    topic: 'new machines',
+    value: 'Eight chips with such a memory, simulated: 5.3 times as fast as one ordinary machine',
+    detail: "Seo and others, IANUS, sections 7.1 and figure 17: a mind of 30 billion numbers, one answer at a time, against NVIDIA's A100, measured. Of the 4 TB a second its memory can read inside, about 2.4 are reached. Simulated, with a small prototype built.",
+    kind: 'projection',
+    source: 'Seo et al., ASPLOS (2024)',
+    published: '2024-04-27',
+    url: 'https://arxiv.org/abs/2410.15008',
+    verified: '2026-12-23',
+    figures: { faster: { value: 5.3, unit: 'times' }, reached: { value: 59, unit: '%', note: '2.4 of 4.096 TB a second' } }
+  },
+  {
+    id: 'voltage-and-clock',
+    topic: 'energy',
+    value: 'One chip, from 152 MHz at 0.46 V to 1,760 MHz at 1.05 V',
+    detail: "NVIDIA's own test chip at 5 nm, a calculator for AI, measured. It gives the two ends; that the slowest goes with the lowest voltage is how such a range is read.",
+    kind: 'reported',
+    source: 'Keller et al., NVIDIA (2022)',
+    url: 'https://d1qx31qr3h6wln.cloudfront.net/publications/C02-1.PDF',
+    verified: '2026-12-23',
+    figures: { low: { value: 0.46, unit: 'V' }, top: { value: 1.05, unit: 'V' }, slowest: { value: 152, unit: 'MHz' }, fastest: { value: 1760, unit: 'MHz' } }
+  },
+  {
+    id: 'one-chip-ten-voltages',
+    topic: 'energy',
+    value: 'A whole processor at ten voltages, from 0.38 to 1.1 V: 10 to 741 MHz',
+    detail: "Intel's processor for low voltages, 32 nm, at 20 °C, measured: 10, 15, 34, 66, 110, 142, 277, 408, 516 and 741 MHz at 0.38, 0.40, 0.45, 0.50, 0.55, 0.60, 0.70, 0.80, 0.90 and 1.10 V. Read from the text of a chart.",
+    kind: 'reported',
+    source: 'Ruhl, Intel, Hot Chips 24 (2012)',
+    url: 'https://old.hotchips.org/wp-content/uploads/hc_archives/hc24/HC24-6-Tech-Scalability/HC24.29.625-IA-23-Wide-Ruhl-Intel_2012_NTV_iA.pdf',
+    verified: '2026-12-23',
+    figures: { most: { value: 741, unit: 'MHz' } }
+  },
+  {
+    id: 'slower-on-purpose',
+    topic: 'energy',
+    value: 'Held at three quarters of its clock, a machine lost 3 to 7% of its words and saved 4 to 11% of its energy',
+    detail: "The same study as the H100's, section 5: an H200 held at 1,500 of its 1,980 MHz while it wrote, with a mind of 8 billion numbers.",
+    kind: 'reported',
+    source: 'Ma et al., arXiv (2026)',
+    published: '2026-10-29',
+    url: 'https://arxiv.org/abs/2610.40287',
+    verified: '2026-12-23',
+    figures: { slower: { value: 7, unit: '%' }, saved: { value: 11, unit: '%' } }
+  },
+  {
     id: 'word-measured',
     topic: 'energy',
     value: 'About 0.119 J for each GB read from its memory, and 139 W for as long as it takes',

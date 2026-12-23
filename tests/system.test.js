@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PLACES, LAYERS, DIVE, ADDRESSES, FOLLOWED, FINDINGS, FOLLOWS, MACHINES, MADE, QUESTIONS, HOME, STACK, alike, askAt, asksOf, onStack, placesOf, find, standing } from '../lab/atlas.js';
+import { PLACES, LAYERS, DIVE, ADDRESSES, FOLLOWED, FINDINGS, FOLLOWS, MACHINES, SLIDERS, MADE, QUESTIONS, HOME, STACK, alike, askAt, asksOf, onStack, placesOf, find, standing } from '../lab/atlas.js';
 import { elsewhere } from '../kit/visit.js';
 import { map } from '../lab/map.mjs';
 import { valuesAt, aSecond, PULL, waitAt } from '../lab/numbers.js';
@@ -25,7 +25,7 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const files = (dir = ROOT) => readdirSync(dir).filter(n => !['.git', 'node_modules', 'vendor', 'shots'].includes(n)).flatMap(n => { const p = join(dir, n); return statSync(p).isDirectory() ? files(p) : [relative(ROOT, p)]; });
 const read = p => readFileSync(join(ROOT, p), 'utf8');
 const ALL = files(), KB = list => list.reduce((n, p) => n + statSync(join(ROOT, p)).size, 0) / 1024;
-const V = valuesAt({ supply: 1.2, alive: 200, heat: 44, passes: true, reads: '0', least: 1.02, most: 1.15 });
+const V = valuesAt({ supply: 0.8, alive: 200, heat: 44, passes: true, reads: '0', least: 0.6, most: 0.67 });
 
 test('every address is whole: it stands somewhere, says everything, asks and leads on', () => {
   for (const a of FINDINGS) {
@@ -96,14 +96,17 @@ test('the plates are really nested: each has a door to the next, and every part 
 
 test('the problem is where an engine says it is, and moves when the work changes', () => {
   assert.equal(waitAt(1).limit, 'road');
-  assert.equal(waitAt(1024).limit, 'sums');
-  { let last = Infinity; for (const n of [1, 4, 16, 64, 256, 1024]) { const e = waitAt(n).energy; assert.ok(e > 0 && e < last, 'answers that share a reading take less each'); last = e; } }
-  let last = 0; for (const n of [1, 4, 16, 64, 256, 1024]) { const b = waitAt(n).busy; assert.ok(b >= last && b <= 100); last = b; }
+  assert.equal(waitAt(PULL.answers.max).limit, 'full', 'when no more answers fit, the memory is the trouble');
+  /* and it moves when a layer is changed: to the chip when the road is wide, to the switch when its voltage is low */
+  for (const [k, by, id] of [['road', { road: PULL.road.max }, 'chip'], ['supply', { supply: PULL.supply.min }, 'switch']]) { assert.equal(MACHINES[0].troubles[waitAt(1, 0, by).limit], id); assert.ok(Object.values(SLIDERS).includes(k)); }
+  for (const id of Object.keys(SLIDERS)) { assert.ok(LAYERS.some(p => p.id === id)); assert.ok(takesOf(id, 'today', V, 'changed').of); }
+  { let last = Infinity; for (const n of [1, 4, 16, 64, 95]) { const e = waitAt(n).energy; assert.ok(e > 0 && e < last, 'answers that share a reading take less each'); last = e; } }
+  let last = 0; for (const n of [1, 4, 16, 64, 95]) { const b = waitAt(n).busy; assert.ok(b >= last && b <= 100); last = b; }
   for (const k of ['road', 'sums']) assert.ok(word(`lab.frame.${k}`));
 });
 
 test('another machine answers a problem, goes through all eight layers, and is judged by the same law', () => {
-  const all = [...Array(1024).keys()].map(n => n + 1);
+  const all = [...Array(PULL.answers.max).keys()].map(n => n + 1);
   MACHINES.forEach((x, m) => {
     /* whatever its engine says holds it up lies at a layer, and is said in words */
     for (const n of all) assert.ok(waitAt(n, m).limit in x.troubles, `${x.id}: ${waitAt(n, m).limit}`);
@@ -124,7 +127,6 @@ test('another machine answers a problem, goes through all eight layers, and is j
     assert.ok(all.some(n => better.includes(n) !== cheaper.includes(n)), 'the faster one is not always the one that takes less');
   });
   assert.equal(aSecond(waitAt(27).all), aSecond(waitAt(27, 1).all), 'where today catches up with memory that adds, as the page shows it');
-  assert.equal(new Set(all.filter(n => n >= 334).map(n => aSecond(waitAt(n).all))).size, 1, 'one speed is shown one way');
   assert.ok(waitAt(26).all < waitAt(26, 1).all && waitAt(28).all > waitAt(28, 1).all);
 });
 

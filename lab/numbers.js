@@ -11,7 +11,8 @@ import flip, { V_START } from '../engines/flip.js';
 import { figure } from '../engines/data/facts.js';
 import { word } from '../words/index.js';
 import { SIZE, BENT } from '../places/switch/size.js';
-import wait from '../engines/wait.js';
+import wait, { FITS, ROAD } from '../engines/wait.js';
+import { V_TOP, V_LOW } from '../engines/clock.js';
 import oneWord from '../engines/word.js';
 import { GOAL } from '../engines/copies.js';
 
@@ -21,22 +22,25 @@ const sup = n => String(n).replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c])
 
 const say = (k, n) => word(`lab.numbers.${k}`, { n });
 export const volts = v => `${v.toFixed(2)} V`;
+/* a road, in TB a second */
+export const wide = v => say('perSecond', v < 9.95 ? v.toFixed(1) : String(Math.round(v)));
 export const count = n => n >= 1.05e10 ? say('billions', sig2(n / 1e9)) : n >= 9.5e9 ? say('tenBillion') : n >= 9.5e8 ? (n < 1.05e9 ? say('billion') : say('billions', (n / 1e9).toFixed(1))) : n >= 1e6 ? say('millions', sig2(n / 1e6).toLocaleString('en-US')) : sig2(n).toLocaleString('en-US');
 export const span = y => (y === 1 ? say('year') : say('years', y));
 
 /* the numbers a reader can pull: least, most, steps from end to end, whether the steps multiply, its name in words */
 export const PULL = {
-  supply: { min: 0.8, max: 1.8, steps: 100, name: 'voltage', show: volts },
+  supply: { min: V_LOW, max: V_TOP, steps: 58, name: 'voltage', show: volts },
+  road: { min: 1, max: 22, steps: 60, log: true, name: 'roadWide', show: wide },
   copies: { min: 1e3, max: 1e11, steps: 80, log: true, name: 'copies', show: count },
   years: { min: 1, max: 20, steps: 19, name: 'yearsOfUse', show: span },
   far: { min: 0, max: 20, steps: 20, name: 'fromOutside', show: String },
-  answers: { min: 1, max: 1024, steps: 40, log: true, name: 'atOnce', show: n => (n === 1 ? say('oneAnswer') : say('answers', n.toLocaleString('en-US'))) }
+  answers: { min: 1, max: FITS, steps: 40, log: true, name: 'atOnce', show: n => (n === 1 ? say('oneAnswer') : say('answers', n.toLocaleString('en-US'))) }
 };
 export const pulled = (k, v, by) => {
   const p = PULL[k], f = p.log ? Math.log10 : x => x, g = p.log ? x => 10 ** x : x => x;
   const t = Math.max(0, Math.min(p.steps, Math.round(((f(v) - f(p.min)) / (f(p.max) - f(p.min))) * p.steps) + by));
   const out = g(f(p.min) + (t / p.steps) * (f(p.max) - f(p.min)));
-  return k === 'years' || k === 'far' || k === 'answers' ? Math.round(out) : k === 'supply' ? Math.round(out * 100) / 100 : out;
+  return k === 'years' || k === 'far' || k === 'answers' ? Math.round(out) : k === 'supply' ? Math.round(out * 100) / 100 : k === 'road' && Math.abs(Math.log(out / ROAD)) < 0.026 ? ROAD : out;
 };
 
 /* a share, never shown as none when there is some */
@@ -67,14 +71,14 @@ const fixed = () => {
 let kept = null;
 
 /* how much of a machine waits and how fast it writes (engines/wait.js): { busy: %, all: words a second, limit: what
-   holds it up, … }. machine: which one, counted as in lab/atlas.js */
-export const waitAt = (answers, machine = 0) => { const r = runEngine(wait, { answers, machine }); return { ...r.values, limit: r.limit }; };
+   holds it up, … }. machine: which one, counted as in lab/atlas.js; change: what the visitor changed in today's, { road } or { supply } */
+export const waitAt = (answers, machine = 0, change = {}) => { const r = runEngine(wait, { answers, machine, ...change }); return { ...r.values, limit: r.limit }; };
 export const aSecond = v => sig2(v * (1 + 1e-9)).toLocaleString('en-US');   // a hair up, so that the same speed is never rounded two ways
 /* joules, short enough for a race */
-export const joules = v => (v >= 9.95 ? String(Math.round(v)) : v >= 0.995 ? v.toFixed(1) : v.toPrecision(2));
-const waitWords = answers => {
-  const w = waitAt(answers), n = waitAt(answers, 1), hundred = b => b > 99.5 ? say('all') : say('ofHundred', b < 1 ? say('lessThanOne') : Math.min(100, Math.round(b < 10 ? Math.max(1, sig2(b)) : b)));
-  return { busy: hundred(w.busy), could: String(sig2(w.could)), words: String(sig2(w.words)), busyAdds: hundred(n.busy), allToday: aSecond(w.all), allAdds: aSecond(n.all), takesToday: word('lab.numbers.joules', { n: joules(w.energy) }), takesAdds: word('lab.numbers.joules', { n: joules(n.energy) }) };
+export const joules = v => (v >= 99.5 ? String(Math.round(v)) : v >= 0.995 ? v.toFixed(1) : v.toPrecision(2));
+const waitWords = (answers, change) => {
+  const w = waitAt(answers, 0, change), n = waitAt(answers, 1), hundred = b => b > 99.5 ? say('all') : say('ofHundred', b < 1 ? say('lessThanOne') : Math.min(100, Math.round(b < 10 ? Math.max(1, sig2(b)) : b)));
+  return { busy: hundred(w.busy), could: String(sig2(figure('h100-measured', 'sums').value * 1e3 / figure('h100-measured', 'road').value)), fits: String(FITS), wait: `${Math.round(w.waits)}`, words: String(sig2(w.words)), busyAdds: hundred(n.busy), allNow: aSecond(w.all), allToday: aSecond(waitAt(answers).all), allAdds: aSecond(n.all), takesToday: word('lab.numbers.joules', { n: joules(w.energy) }), takesAdds: word('lab.numbers.joules', { n: joules(n.energy) }) };
 };
 
 /* where the energy of the plain job goes, in percent: { adds, near, away } */
@@ -85,7 +89,7 @@ export const needOf = v => runEngine(flip, { supply: v }).values.heat;
 /* state: { supply, copies, years, far, batch, alive, heat, passes, reads, least, most: the lowest voltages of the
    luckiest and the unluckiest chip } */
 export const valuesAt = s => ({
-  ...waitWords(s.answers ?? 1),
+  ...waitWords(s.answers ?? 1, s.change),
   ...(kept ??= fixed()), ...Object.fromEntries(Object.entries(jobAt(s.far ?? 1)).map(([k, v]) => [k, share(v)])),
   batch: String(s.batch ?? 1), least: s.least ? `${Math.round(needOf(s.least))}%` : '', most: s.most ? `${Math.round(needOf(s.most))}%` : '', alive: String(s.alive), heat: `${s.heat.toFixed(0)}%`,
   reads: s.reads === 'neither' ? say('neither') : word('lab.numbers.bit', { bit: s.reads }),

@@ -4,14 +4,16 @@
    capacitance is the same on both sides of the ratio, so it cancels, and no figure has to be assumed for it.
    Textbook dynamic power (Rabaey, Chandrakasan and Nikolić, Digital Integrated Circuits, 2nd ed., 2003, ch. 5). */
 
-export const V_START = 1.8;   // V: the nominal supply of SkyWater's 130 nm transistor (engines/sky130.js)
+import { V_TOP, V_LOW } from './clock.js';
+
+export const V_START = V_TOP;
 
 export default {
   id: 'flip',
   about: 'The heat one flip of a switch leaves behind, against where you began: it goes as the square of the voltage',
   source: 'E = C · V² (Rabaey, Chandrakasan and Nikolić, Digital Integrated Circuits, 2nd ed., 2003, ch. 5)',
   inputs: {
-    supply: { unit: 'V', range: [0.8, 1.8], default: V_START }
+    supply: { unit: 'V', range: [V_LOW, V_TOP], default: V_START }
   },
   outputs: {
     heat: { unit: '% of the start', kind: 'modeled' }

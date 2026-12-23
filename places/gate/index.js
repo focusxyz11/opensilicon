@@ -9,6 +9,7 @@
      Idea              two hills one after the other, two hills side by side, and the level between them, which is the bit
    IBM's cell layouts are not published: the cell's wiring is drawn, on the lowest wiring layer's tracks. */
 
+import { V_TOP } from '../../engines/clock.js';
 import { sizesAt, lidBox, BARED } from '../switch/layout.js';
 import { lidHeight } from '../switch/index.js';
 import { SIZE } from '../switch/size.js';
@@ -67,7 +68,7 @@ export function wiring() {
 /* Idea: the height at x. left: the ground side; right: the supply side; between them the output wire, at `level` between
    the two, and before it the piece between the two n switches, at `middle`; hills of h1, h2 and h3 kT */
 export function profileAt(x, { supply, level, middle = level, h1, h2, h3 }) {
-  const low = HIGH - DROP * supply / 1.8, out = mix(low, HIGH, level), mid = mix(low, HIGH, middle), bump = c => Math.exp(-(((x - c) / 7) ** 2));
+  const low = HIGH - DROP * supply / V_TOP, out = mix(low, HIGH, level), mid = mix(low, HIGH, middle), bump = c => Math.exp(-(((x - c) / 7) ** 2));
   return HIGH + (mid - HIGH) * smooth(H1 - 5, H1 + 5, x) + (out - mid) * smooth(H2 - 5, H2 + 5, x) + (low - out) * smooth(H3 - 5, H3 + 5, x) + KT * (h1 * bump(H1) + h2 * bump(H2) + h3 * bump(H3));
 }
 
@@ -175,7 +176,7 @@ export function createGate(stage, kit, marks) {
   }
 
   function labels(w) {
-    const t = sizesAt(0), up = t.rise + t.contact + t.wire, cut = lidHeight(t, 1), plain = { supply: 1.8, level: soft, middle: half, h1: 0, h2: 0, h3: 0 };
+    const t = sizesAt(0), up = t.rise + t.contact + t.wire, cut = lidHeight(t, 1), plain = { supply: V_TOP, level: soft, middle: half, h1: 0, h2: 0, h3: 0 };
     const name = (id, fill) => ({ id, text: word(`gate.labels.${id}`, fill) }), foot = (i, j) => (hillsNow[i].h1 === undefined ? HIGH : profileAt(j ? H3 : [H1, H2][i], hillsNow[i])) + 5;
     return [
       { ...name('inputs'), at: [-66, up, (Z_A + Z_B) / 2], w: w.real },

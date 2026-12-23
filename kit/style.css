@@ -214,7 +214,7 @@ body.asking .spine { visibility: hidden; }
 /* a small table: the machines, and two things each is judged by, with a line under each number; more words is good, more joules is not */
 .race { margin-top: 10px; display: flex; flex-direction: column; }
 body.stack:not(.whole) .race-heads { order: -2; }
-body.stack:not(.whole) .run[aria-pressed="true"] { order: -1; }   /* on its own plate a machine comes first */
+body.stack:not(.whole) .control:not(.has-change) .run[aria-pressed="true"] { order: -1; }   /* on its own plate a machine comes first */
 .race-heads, .run { display: grid; grid-template-columns: minmax(0, 1fr) 94px 86px; column-gap: 16px; }
 .race-heads { margin: 0 0 1px; font-size: 13px; color: var(--quiet); text-align: right; white-space: nowrap; }
 .race-heads span:first-child { grid-column: 2; }
@@ -225,10 +225,16 @@ body.stack:not(.whole) .run[aria-pressed="true"] { order: -1; }   /* on its own 
 .run i.took { grid-column: 3; }
 .run[aria-pressed="true"], .run[aria-pressed="true"] b { color: var(--ink); font-weight: 600; }
 .run[aria-pressed="true"] i { background: var(--accent); }
+.run.changed { cursor: default; }
+.run.changed:hover b { text-decoration: none; }
+.alive { margin: 5px 0 0; font-size: 13px; color: var(--quiet); transition: opacity 0.25s, color 0.2s; }
+.alive.few { color: var(--heat); }
+.control:not([data-what="supply"]) .alive { display: none; }
+.run[hidden] { display: none; }
 .run[aria-pressed="true"] i.took { background: var(--heat); }
-.race-heads, .run, .number { transition: opacity 0.25s; }
+.race, .race-heads, .run { transition: opacity 0.25s; }
 /* on a plate only the machine in view stands under the slider, and inside nothing does, until the control is touched: then what it does is said, and the other machine is there to compare */
-body.stack:not(.whole) .give:not(.used, :hover, :focus-within) .run[aria-pressed="false"], .control:not(.give, .used, :hover, :focus-within) .number { opacity: 0; }
+body.stack:not(.whole) .control:not(.used, :hover, :focus-within) .run[aria-pressed="false"], .control:not(.used, :hover, :focus-within) .alive, body:not(.stack) .control:not(.used, :hover, :focus-within) .race { opacity: 0; }
 .run:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .run:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .controls { grid-column: 3; justify-self: end; width: min(100%, 344px); }
@@ -253,8 +259,6 @@ body.reading .levels, body.reading .scale, body.reading .control { opacity: 0 !i
 
 .control { position: relative; width: 100%; }
 #frame .control { pointer-events: auto; }   /* all of it answers the pointer, the gaps too */
-.says { display: none; margin-bottom: 8px; }
-.control:hover .says, .control:focus-within .says, .control.used .says { display: block; }
 .control-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
 .control-name { font-weight: 600; }
 .volts { font-variant-numeric: tabular-nums; }
@@ -263,11 +267,6 @@ input[type=range]::-webkit-slider-runnable-track { height: 2px; background: colo
 input[type=range]::-moz-range-track { height: 2px; background: color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 1px; }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px; border-radius: 50%; background: var(--accent); border: 0; }
 input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 0; }
-.number { margin: 2px 0 4px; font-size: 13px; color: var(--quiet); white-space: nowrap; }
-.number b { font: 600 13px/1.3 Inter, system-ui, sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; margin-right: 2px; }
-.alive { font-weight: 600; color: var(--ink); }
-.verdict { margin: 0 0 6px; font-size: 13px; }
-.best { appearance: none; border: 0; background: none; padding: 2px 0; font: 600 13px Inter, system-ui, sans-serif; color: var(--accent); cursor: pointer; }
 
 .names { position: absolute; inset: 0; overflow: hidden; }
 .label { position: absolute; left: 0; top: 0; padding: 1px 6px 2px; border-radius: 4px; font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--ink); background: color-mix(in srgb, var(--paper) 88%, transparent); transition: opacity 0.12s; }
@@ -374,6 +373,8 @@ body.asking .find { visibility: hidden; }
   .run i { margin-top: 2px; }
   body.whole .levels { display: none; }
   body.stack .caption { bottom: 206px; }
+  .telling:has(+ .trouble:not([hidden])) { display: none; }   /* where the problem is told, that is enough to read */
+  body:has(.control[data-what="supply"]) .caption { bottom: 232px; }   /* its foot is a line higher: how many chips still work */
   body.whole:not(.reading) .caption { bottom: 138px; width: calc(100% - 40px); }
   /* the story, told in the caption by the layer that moves */
   body.whole .caption .lead { display: none; }
@@ -393,7 +394,6 @@ body.asking .find { visibility: hidden; }
   body.stack .label.token { font-size: 10px; }
   .stop { font-size: 13px; letter-spacing: -0.025em; padding-inline: 0; }
   .control { width: 100%; }
-  .control .says { display: none !important; }
   /* reading on a narrow screen: the picture keeps the top of the page, the words the rest */
   .page { top: calc(36% + 44px); padding-top: 5vh; }
   .page > [data-side] { width: auto; margin-left: 22px; margin-right: 22px; }

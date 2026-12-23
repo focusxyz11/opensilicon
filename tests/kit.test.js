@@ -20,7 +20,7 @@ test('a dial eases toward its target and never jumps past it', () => {
   for (let i = 0; i < 600; i++) { d.tick(1 / 60); assert.ok(d.value('level') >= before && d.value('level') <= 2); before = d.value('level'); }
   assert.equal(d.value('level'), 2); assert.ok(d.settled());
   d.set('level', 99); assert.equal(d.target('level'), LEVELS.length - 1, 'a target stays in range');
-  d.set('supply', 1.05); d.tick(1, { still: true }); assert.equal(d.value('supply'), 1.05, 'reduced motion lands at once');
+  d.set('supply', 0.7); d.tick(1, { still: true }); assert.equal(d.value('supply'), 0.7, 'reduced motion lands at once');
   assert.throws(() => d.set('nothing', 1), RangeError);
 });
 
