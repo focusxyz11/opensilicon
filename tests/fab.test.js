@@ -1,0 +1,81 @@
+/* The fab's own rules, while it is a track of its own: what is made here is the lab's own switch, nothing overlaps while it is
+   made, one law judges every order of floors, and every word and number has one home. */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { STEPS, LAYERS, BEGINS, stepAt, standsAt, DONE, WIRE } from '../engines/steps.js';
+import pile, { FLOORS, KINDS, MOST, codeOf, orderOf, judgeOrder } from '../engines/pile.js';
+import { runEngine, judge } from '../engines/contract.js';
+import { MAKING } from '../engines/data/making.js';
+import { build, COUNT, MATTER, HALF, BACK, less } from '../places/fab/grow.js';
+import { layout, cutBox } from '../places/switch/layout.js';
+import W from '../words/en/fab.js';
+
+const solid = MATTER.filter(m => m !== 'light' && m !== 'mask');
+const both = (a, b, k) => Math.max(0, Math.min(a[k + 1], b[k + 1]) - Math.max(a[k], b[k]));
+
+test('nothing overlaps and nothing sticks out, at any moment of the making', () => {
+  STEPS.forEach((s, i) => {
+    for (const p of [0, 0.3, 0.6, 0.9, 1]) {
+      const { boxes } = build(i, p), all = solid.flatMap(m => boxes[m].map(b => [m, b]));
+      for (const m of MATTER) assert.ok(boxes[m].length <= COUNT[m], `${s.id}: more ${m} than there is room for`);
+      for (const [m, b] of all) assert.ok(b[0] >= -HALF && b[1] <= HALF && b[4] >= BACK && b[5] <= 0 && b[3] > b[2], `${s.id}: ${m}`);
+      for (let a = 0; a < all.length; a++) for (let c = a + 1; c < all.length; c++) assert.ok(both(all[a][1], all[c][1], 0) * both(all[a][1], all[c][1], 2) * both(all[a][1], all[c][1], 4) < 1, `${s.id} at ${p}: ${all[a][0]} lies in ${all[c][0]}`);
+    }
+  });
+});
+
+test('a step ends where the next begins, so time can be dragged either way', () => {
+  const volume = b => (b[1] - b[0]) * (b[3] - b[2]) * (b[5] - b[4]);
+  for (let i = 0; i < STEPS.length - 1; i++) { const [a, b] = [build(i, 1).boxes, build(i + 1, 0).boxes]; for (const m of solid.filter(m => m !== 'resist' && m !== 'lit')) { const [x, y] = [a, b].map(s => s[m].reduce((n, q) => n + volume(q), 0)); assert.ok(Math.abs(x - y) < 1500, `${STEPS[i].id} to ${STEPS[i + 1].id}: ${m} jumps by ${Math.round(x - y)}`); } }
+  BEGINS.forEach((t, i) => assert.equal(stepAt(t + 1e-9).i, i));
+});
+
+test("what is made is the lab's own switch, cut through its middle", () => {
+  const { parts } = layout(0), { boxes } = build(STEPS.length - 1, 1), inside = b => b && b[0] >= -HALF - 0.01 && b[1] <= HALF + 0.01 && b[4] >= BACK && b[5] - b[4] > 0.01;
+  /* how much of each matter lies in the spot, in the lab and here */
+  const much = list => list.reduce((n, b) => n + both(b, [-HALF, HALF], 0) * (b[3] - b[2]) * Math.max(0, Math.min(b[5], 0) - Math.max(b[4], BACK)), 0);
+  for (const m of ['gate', 'sheet', 'oxide', 'doped', 'contact']) {
+    const there = [...parts[m], ...(m === 'doped' || m === 'contact' ? layout(0).far[m] : [])].map(b => cutBox(b, 0)).filter(Boolean).filter(b => m !== 'contact' || inside([Math.max(b[0], -HALF), Math.min(b[1], HALF), b[2], b[3], Math.max(BACK, b[4]), b[5]]));
+    /* the lab draws three rows of sheets round the middle; two and a half lie in the spot, the one behind only outside */
+    const near = l => l.filter(b => b[4] >= -101), a = much(near(there)), c = much(near(boxes[m]));
+    assert.ok(Math.abs(a - c) < Math.max(20, a * 0.02), `${m}: ${Math.round(c)} here, ${Math.round(a)} in the lab`);
+  }
+});
+
+test('a chip is made from the hottest step to the coolest: no step is hotter than what is there can stand', () => {
+  STEPS.forEach((s, i) => assert.ok((s.heat ?? 0) <= standsAt(i), s.id));
+  assert.equal(standsAt(STEPS.findIndex(s => s.id === 'wire-cover')), DONE);
+  assert.equal(standsAt(STEPS.length - 1), WIRE);
+  assert.equal(STEPS.filter(s => s.kind === 'polish').length, LAYERS);
+});
+
+test('one law judges every order of floors; more than one way wins, and none is won before it is touched', () => {
+  const says = (...o) => judgeOrder(o).why;
+  assert.equal(says('switches', 'wires'), 'noMemory');
+  assert.equal(says('switches', 'wires', 'pits'), 'ruined', 'memory made hot ruins the wires under it');
+  assert.equal(says('switches', 'wires', 'switches'), 'ruined');
+  assert.equal(says('film', 'switches', 'wires'), 'ruined', 'and a film that comes too early is ruined by the switches');
+  for (const o of [['pits', 'switches', 'wires'], ['switches', 'wires', 'film'], ['switches', 'wires', 'film', 'cold', 'wires'], ['cold', 'film', 'wires']]) { assert.equal(judgeOrder(o).why, 'works', o.join(' ')); assert.ok(judge(pile, { order: codeOf(o) }).passes); assert.deepEqual(orderOf(codeOf(o)), o); }
+  assert.ok(!runEngine(pile).passes);
+  /* the law itself, over every order of up to four floors */
+  const all = n => (n ? all(n - 1).flatMap(o => KINDS.map(k => [...o, k])) : [[]]);
+  for (const o of [1, 2, 3, 4].flatMap(all)) { const r = judgeOrder(o); assert.equal(r.whole, o.every((k, i) => o.slice(i + 1).every(j => FLOORS[j].made <= FLOORS[k].stands)), o.join(' ')); assert.ok(W.pile[r.why] && (!r.made || r.made === 'today' || W.made[r.made])); }
+  assert.ok(codeOf(Array(MOST).fill(KINDS.at(-1))) <= pile.inputs.order.range[1]);
+});
+
+test('every step, matter and floor has its words, no number is typed into them, and every fact has a source', () => {
+  for (const s of STEPS) assert.ok((s.layer === undefined ? W.steps[s.id] : W.loops[s.kind])?.lead, s.id);
+  for (const m of MATTER.filter(m => m !== 'light')) assert.ok(W.matter[m]?.line, m);
+  for (const k of KINDS) assert.ok(W.floors[k]?.tells, k);
+  const app = readFileSync(new URL('../fab/app.js', import.meta.url), 'utf8'), known = new Set([...app.matchAll(/(\w+)(?=: |,| \}|\})/g)].map(m => m[1]));
+  const walk = (o, at = '') => { for (const [k, v] of Object.entries(o)) { if (typeof v === 'object') { walk(v, `${at}${k}.`); continue; } assert.doesNotMatch(v.replace('2 nm test chip', '').replace("Intel 4's", '').replace('2022', ''), /\d/, `${at}${k} types a number`); for (const [, b] of v.matchAll(/\{(\w+)\}/g)) assert.ok(known.has(b), `${at}${k}: {${b}}`); if (/\.lead$/.test(at + k)) assert.ok(v.split(/\s+/).length <= 18, `${at}${k} is long`); } };
+  walk(W);
+  for (const f of MAKING) { assert.ok(W.sources[f.id], f.id); assert.match(f.url, /^https:/); assert.ok(f.source && f.verified && f.kind); }
+});
+
+test('a rectangle with holes keeps its size', () => {
+  const area = r => (r[1] - r[0]) * (r[3] - r[2]), out = less([0, 100, 0, 50], [[10, 20, 10, 20], [90, 130, -5, 60]]);
+  assert.equal(out.reduce((n, r) => n + area(r), 0), 5000 - 100 - 500);
+});
