@@ -41,21 +41,29 @@ export function block(stage, group, b) {
   };
 }
 
-/* Gate: two strips over two rows of switches. The output wire is up unless both inputs are: a NAND. Everything beside it
-   is the next gates, waiting */
+/* Gate: two strips over two rows of switches. The output wire is up unless both inputs are: a NAND, wired as the one that is
+   gone into (places/gate): at the back two switches one after the other toward the ground, in front two side by side
+   toward the supply. Everything beside it is the next gates, waiting */
 export const OF = t => { const k = Math.floor(t / 1.5) % 4, a = k === 1 || k === 2 ? 1 : 0, c = k >= 2 ? 1 : 0; return { a, c, out: a && c ? 0 : 1 }; };
 export function gate(stage, group, b) {
   const step = 12.4, gx = i => (i - 3.5) * step, rows = [-8.4, 8.4], strips = [], mine = [3, 4], y = 0.8;
   b.add('silicon', -49, 49, 0, y, -21, 21);
   for (const [r, z] of rows.entries()) {
-    for (let i = 0; i <= 8; i++) { const x0 = Math.max(-49, gx(i - 1) + 3.1), x1 = Math.min(49, gx(i) - 3.1), here = i >= 3 && i <= 5; b.add(here ? (r ? 'doped' : 'sige') : 'board', x0, x1, y, y + 3.8, z - 4.6, z + 4.6); if (here) b.add('contact', (x0 + x1) / 2 - 1.5, (x0 + x1) / 2 + 1.5, y + 3.8, y + 5.6, z - 2.6, z + 2.6); }
+    for (let i = 0; i <= 8; i++) { const x0 = Math.max(-49, gx(i - 1) + 3.1), x1 = Math.min(49, gx(i) - 3.1), here = i >= 3 && i <= 5; b.add(here ? (r ? 'sige' : 'doped') : 'board', x0, x1, y, y + 3.8, z - 4.6, z + 4.6); }
     for (let i = 0; i < 8; i++) for (let f = 0; f < 3; f++) b.add('sheet', gx(i) - 3.2, gx(i) + 3.2, y + 0.5 + f * 1.15, y + 1.05 + f * 1.15, z - 4.5, z + 4.5);
   }
-  for (let i = 0; i < 8; i++) { const on = mine.includes(i), s = b.add(on ? 'work' : 'wait', gx(i) - 2.1, gx(i) + 2.1, y, y + 4.9, -17, 17); if (on) strips.push(s); }
-  b.add('copper', -49, 49, y + 5.8, y + 6.8, -20.6, -18.4);
-  b.add('copper', -49, 49, y + 5.8, y + 6.8, 18.4, 20.6);
-  const x0 = gx(3), x1 = gx(4), wires = [b.add('wait', x0 - 0.9, x0 + 0.9, y + 5.8, y + 6.8, -1.2, 26), b.add('wait', x1 - 0.9, x1 + 0.9, y + 5.8, y + 6.8, 1.6, 26)], out = [b.add('wait', x1 + 5.4, x1 + 7, y + 5.8, y + 6.8, -9, 9.2), b.add('wait', x1 + 5.4, 36, y + 5.8, y + 6.8, -0.8, 0.8)];
-  for (const x of [x0, x1]) b.add('contact', x - 1, x + 1, y + 4.9, y + 5.8, x === x0 ? -1 : 1.8, x === x0 ? 1.4 : 4);
+  for (let i = 0; i < 8; i++) { const on = mine.includes(i), s = b.add(on ? 'work' : 'wait', gx(i) - 2.1, gx(i) + 2.1, y, y + 4.9, on ? -14 : -17, on ? 14 : 17); if (on) strips.push(s); }
+  const low = y + 5.8, up = y + 6.8, [xl, xm, xr] = [3, 4, 5].map(i => gx(i) - step / 2), [x0, x1] = mine.map(gx), za = 1.9, zc = -2.4, w = 0.8;
+  b.add('copper', -49, 49, low, up, -20.6, -18.4);
+  b.add('copper', -49, 49, low, up, 18.4, 20.6);
+  /* to the rails: the first of the two in a row, and both of the two side by side */
+  const plug = (x, z) => b.add('contact', x - 1.3, x + 1.3, y + 3.8, low, z - 1.3, z + 1.3), rail = (x, a, c) => b.add('copper', x - w, x + w, low, up, a, c);
+  plug(xl, rows[0]); rail(xl, -18.4, rows[0] + 1.3);
+  for (const x of [xl, xr]) { plug(x, rows[1]); rail(x, rows[1] - 1.3, 18.4); }
+  /* two inputs from the left, each down to its strip; the output from the other two ends, to the right */
+  const wires = [[x0, za], [x1, zc]].map(([x, z]) => { b.add('contact', x - 1, x + 1, y + 4.9, low, z - w, z + w); return b.add('wait', -41, x + 1.1, low, up, z - w, z + w); });
+  plug(xm, rows[1]); plug(xr, rows[0]);
+  const out = [b.add('wait', xm - w, xm + w, low, up, za + w, rows[1] + 1.3), b.add('wait', xr - w, xr + w, low, up, rows[0] - 1.3, za - w), b.add('wait', xm - w, 41, low, up, za - w, za + w)];
   b.done();
   let was = [0, 0, 1], clock = 0;
   return {
@@ -68,12 +76,12 @@ export function gate(stage, group, b) {
       b.send();
     },
     spots: [
-      { id: 'inputs', name: 'inputs', boxes: [[x0 - 0.9, x0 + 0.9, y + 5.8, y + 6.8, 10, 26], [x1 - 0.9, x1 + 0.9, y + 5.8, y + 6.8, 10, 26]], at: [(x0 + x1) / 2, y + 6, 25] },
-      { id: 'out', name: 'out', boxes: [[x1 + 5.4, 36, y + 5.8, y + 6.8, -0.8, 0.8]], at: [34, y + 6.8, 0] },
-      { id: 'rails', boxes: [[-49, 49, y + 5.8, y + 6.8, -20.6, -18.4], [-49, 49, y + 5.8, y + 6.8, 18.4, 20.6]], at: [-36, y + 6.8, 19.5] },
-      { id: 'switch', boxes: [[x0 - 5, x0 + 5, y, y + 5, rows[1] - 4.8, rows[1] + 4.8]], at: [x0 - 2, y + 4.9, rows[1] + 4], door: true }
+      { id: 'inputs', name: 'inputs', boxes: [[-41, x0 + 1, low, up, za - w, za + w], [-41, x1 + 1, low, up, zc - w, zc + w]], at: [-36, up, (za + zc) / 2] },
+      { id: 'out', name: 'out', boxes: [[xm - w, 41, low, up, za - w, za + w]], at: [36, up, za] },
+      { id: 'rails', boxes: [[-49, 49, low, up, -20.6, -18.4], [-49, 49, low, up, 18.4, 20.6]], at: [-36, up, 19.5] },
+      { id: 'switch', boxes: [[x0 - 5, x0 + 5, y, y + 5, rows[0] - 4.8, rows[0] + 4.8]], at: [x0, y + 4.9, rows[0] - 2], door: true }
     ],
-    door: { at: [x0, y + 3, rows[1]], wide: 10 }
+    door: { at: [x0, y + 3, rows[0]], wide: 10 }
   };
 }
 

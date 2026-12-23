@@ -5,14 +5,16 @@
    material; how it looks comes from the level's style (kit/styles.js), applied here once for every place. A style
    may give a material's flanks their own colour (`side`), as for a copper wire in its liner.
    Any box may carry heat, 0 to 1 (warm). While heat is followed it shows in the heat's own colours, pale to deep, the
-   same in every place and at every level. */
+   same in every place and at every level.
+   And any box may rest, 0 to 1 (rest): where a level shows what things are made of or how they work, what is not meant
+   just now goes pale, so that one thing at a time has colour. */
 
 import { MATERIALS, HEATS, hexToRgb } from './styles.js';
 
 /* the heat's colours as the shader wants them: linear light */
 const linear = hex => `vec3(${hexToRgb(hex).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).toFixed(4)).join(', ')})`;
 
-const NOISE = `uniform float uGrain; uniform vec3 uSide; varying vec3 vAt; varying float vUp; varying float vHeat; varying float vOwn; uniform float uHeat; uniform float uBeat;
+const NOISE = `uniform float uGrain; uniform vec3 uSide; varying vec3 vAt; varying float vUp; varying float vHeat; varying float vOwn; varying float vRest; uniform float uRest; uniform vec3 uPale; uniform float uHeat; uniform float uBeat;
 vec3 heatTone(float h) { return h < 0.55 ? mix(${linear(HEATS[0])}, ${linear(HEATS[1])}, h / 0.55) : mix(${linear(HEATS[1])}, ${linear(HEATS[2])}, (h - 0.55) / 0.45); }
 float h31(vec3 p) { p = fract(p * 0.1031); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }
 float vnoise(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -28,11 +30,11 @@ export function createBoxes(stage) {
     for (let i = 0; i < p.count; i++) for (let k = 0; k < 3; k++) core[i * 3 + k] = (p.array[i * 3 + k] - n.array[i * 3 + k] * 0.25) / 0.25;
     round.setAttribute('aCore', new THREE.BufferAttribute(core, 3));
   }
-  const bevel = { value: 0.4 }, grain = { value: 1 }, heat = { value: 0 }, beat = { value: 0 };
+  const bevel = { value: 0.4 }, grain = { value: 1 }, heat = { value: 0 }, resting = { value: 0 }, pale = { value: new THREE.Color() }, beat = { value: 0 };
   const shape = shader => {
     shader.uniforms.uBevel = bevel;
-    shader.vertexShader = 'attribute vec3 aCore;\nattribute vec3 iHalf;\nattribute vec3 iAt;\nattribute float iHeat;\nuniform float uBevel;\nvarying vec3 vAt;\nvarying float vUp;\nvarying float vHeat;\nvarying float vOwn;\n' + shader.vertexShader
-      .replace('#include <begin_vertex>', 'float rr = min(uBevel, 0.45 * min(iHalf.x, min(iHalf.y, iHalf.z)));\nvec3 transformed = aCore * (iHalf - rr) + normal * rr + iAt;\nvAt = transformed;\nvUp = normal.y;\nvHeat = iHeat;\nvOwn = fract(sin(dot(iAt.xz, vec2(0.0129898, 0.078233))) * 43758.5453);');
+    shader.vertexShader = 'attribute vec3 aCore;\nattribute vec3 iHalf;\nattribute vec3 iAt;\nattribute float iHeat;\nattribute float iRest;\nuniform float uBevel;\nvarying vec3 vAt;\nvarying float vUp;\nvarying float vHeat;\nvarying float vOwn;\nvarying float vRest;\n' + shader.vertexShader
+      .replace('#include <begin_vertex>', 'float rr = min(uBevel, 0.45 * min(iHalf.x, min(iHalf.y, iHalf.z)));\nvec3 transformed = aCore * (iHalf - rr) + normal * rr + iAt;\nvAt = transformed;\nvUp = normal.y;\nvHeat = iHeat;\nvRest = iRest;\nvOwn = fract(sin(dot(iAt.xz, vec2(0.0129898, 0.078233))) * 43758.5453);');
   };
   const surface = side => shader => {
     shape(shader);
@@ -40,9 +42,11 @@ export function createBoxes(stage) {
     shader.uniforms.uSide = { value: side };
     shader.uniforms.uHeat = heat;
     shader.uniforms.uBeat = beat;
+    shader.uniforms.uRest = resting;
+    shader.uniforms.uPale = pale;
     shader.fragmentShader = NOISE + shader.fragmentShader
-      .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 flank = uSide;\n#ifdef USE_COLOR\nflank *= vColor.rgb;\n#endif\ndiffuseColor.rgb = mix(flank, diffuseColor.rgb, smoothstep(0.3, 0.7, abs(vUp)));\nfloat grainAt = vnoise(vAt * 0.8) * 0.5 + vnoise(vAt * 2.6) * 0.5;\ndiffuseColor.rgb *= 1.0 + uGrain * 0.17 * (grainAt - 0.5);\nfloat hot = uHeat * smoothstep(0.0, 0.34, vHeat);\ndiffuseColor.rgb = mix(diffuseColor.rgb, heatTone(vHeat) * (0.82 + 0.18 * abs(vUp)), 0.94 * hot);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += heatTone(vHeat) * hot * vHeat * (0.3 + 0.1 * sin(uBeat * 2.2 + vOwn * 6.283));')
+      .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 flank = uSide;\n#ifdef USE_COLOR\nflank *= vColor.rgb;\n#endif\ndiffuseColor.rgb = mix(flank, diffuseColor.rgb, smoothstep(0.3, 0.7, abs(vUp)));\nfloat grainAt = vnoise(vAt * 0.8) * 0.5 + vnoise(vAt * 2.6) * 0.5;\ndiffuseColor.rgb *= 1.0 + uGrain * 0.17 * (grainAt - 0.5);\nfloat still = uRest * vRest;\ndiffuseColor.rgb = mix(diffuseColor.rgb, uPale * (0.7 + 0.2 * dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), 0.92 * still);\nfloat hot = uHeat * smoothstep(0.0, 0.34, vHeat);\ndiffuseColor.rgb = mix(diffuseColor.rgb, heatTone(vHeat) * (0.82 + 0.18 * abs(vUp)), 0.94 * hot);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance *= 1.0 - still;\ntotalEmissiveRadiance += heatTone(vHeat) * hot * vHeat * (0.3 + 0.1 * sin(uBeat * 2.2 + vOwn * 6.283));')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor * (1.0 + uGrain * 0.8 * (grainAt - 0.5)), 0.05, 1.0);');
   };
   /* a material of the kit's kind: the shared one for a name, or a copy a place may fade on its own */
@@ -56,6 +60,7 @@ export function createBoxes(stage) {
     g.setAttribute('iHalf', new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3));
     g.setAttribute('iAt', new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3));
     g.setAttribute('iHeat', new THREE.InstancedBufferAttribute(new Float32Array(count), 1));
+    g.setAttribute('iRest', new THREE.InstancedBufferAttribute(new Float32Array(count), 1));
     const m = new THREE.InstancedMesh(g, material, count);
     if (shadow) {
       /* its shadow can thin out as the boxes fade (shade: 1 full, 0 none): the light sees only some of its dots */
@@ -87,14 +92,19 @@ export function createBoxes(stage) {
   /* how hot each box of a mesh is, 0 to 1: f(i) */
   function warm(m, f) { const h = m.geometry.attributes.iHeat; for (let i = 0; i < h.array.length; i++) h.array[i] = f(i); h.needsUpdate = true; }
 
+  /* and how much each rests, 0 to 1: f(i) */
+  function rest(m, f) { const h = m.geometry.attributes.iRest; for (let i = 0; i < h.array.length; i++) h.array[i] = f(i); h.needsUpdate = true; }
+
   const paint = (m, s) => { m.color.setRGB(s.color[0], s.color[1], s.color[2], THREE.SRGBColorSpace); m.userData.side.setRGB(s.side[0], s.side[1], s.side[2], THREE.SRGBColorSpace); m.roughness = s.rough; m.metalness = s.metal; };
   /* the look of every material at the current mix of levels; `fine`: 1 close up, 0 where grain would only shimmer */
   function applyStyle(style, fine = 1) {
     for (const name of MATERIALS) paint(materials[name], style.materials[name]);
     for (const c of copies) paint(c.material, style.materials[c.name]);
     grain.value = style.grain * fine;
+    resting.value = style.rest;
+    pale.value.setRGB(style.sky[0], style.sky[1], style.sky[2], THREE.SRGBColorSpace);
   }
   function copy(name) { const material = make(); copies.push({ name, material }); return material; }
 
-  return { materials, mesh, set, sent, warm, applyStyle, copy, bevel, heat, beat };
+  return { materials, mesh, set, sent, warm, rest, applyStyle, copy, bevel, heat, beat };
 }

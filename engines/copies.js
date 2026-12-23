@@ -1,19 +1,21 @@
-/* The switch, many times over: a chip's worth of copies, each a little different, over years; the worst decides. 240
+/* The switch, many times over: a chip's worth of copies, each a little different, over years; the worst decides. How many
+   is a chip's worth is the figure of the chip on the stack. 240
    seeded chips; each chip's worst copy is drawn exactly from P(max ≤ x) = Φ(x)^N. The spread between neighbours comes
    from ngspice's 300 mismatch copies of SkyWater's transistor (data/sky130.js, Pelgrom's rule: A_Vt / √(W·L)); chip to
    chip, the slow and fast corners are taken as three spreads out each side (an assumption). A copy works while four
    tenfolds fit between its threshold and the supply. Wear: the threshold creeps up as years to the power 0.2 (the
    usual shape); its size, 30 mV in ten years, is a guess and is said to be one.
 
-   The judge: a chip of a billion copies, alive in 99 of 100 after ten years. The terms are fixed, so only the
+   The judge: a chip of that many copies, alive in 99 of 100 after ten years. The terms are fixed, so only the
    voltage, the size and the temperature move the verdict; the copies and years you set are for looking.
    Old repo: src/engines/levelmodel.js ensemble (#/level/transistor/ensemble). */
 
 import D from './data/sky130.js';
+import { figure } from './data/facts.js';
 import { keyOf } from './sky130.js';
 
 export const CHIPS = 240;
-export const GOAL = { copies: 1e9, years: 10, alive: 0.99 };
+export const GOAL = { copies: figure('nvidia-h100', 'transistors').value * 1e9, years: 10, alive: 0.99 };
 const DECADES = 4, WEAR_EXP = 0.2;
 /* the wear model on its own, for pictures of a switch growing old: how far the threshold has crept after some years,
    in mV, for a creep of `wear` mV in ten years (its size a guess, its shape the usual one) */
@@ -67,7 +69,7 @@ export default {
   source: "before-zero places/switch/engines/copies.js; spreads from engines/data/sky130.js (Pelgrom's rule)",
   inputs: {
     supply: { unit: 'V', range: [0.8, 1.8], default: 1.1 },
-    copies: { unit: 'copies', range: [1e3, 1e10], default: GOAL.copies },
+    copies: { unit: 'copies', range: [1e3, 1e11], default: GOAL.copies },
     years: { unit: 'years', range: [1, 20], default: GOAL.years },
     width: { unit: 'µm', range: [D.W[0], D.W.at(-1)], default: 1 },
     length: { unit: 'µm', range: [D.L[0], D.L.at(-1)], default: 0.15 },
@@ -87,8 +89,8 @@ export default {
     const passes = ensemble({ ...input, copies: GOAL.copies, years: GOAL.years }).alive >= GOAL.alive;
     return {
       values: { alive: r.alive * 100, dead: r.dead * 100, worn: r.worn * 100, spread: r.sigma * 1000, limit: r.limit },
-      verdict: passes ? `It holds at ${input.supply.toFixed(2)} V: 99 of 100 chips of a billion live ten years.`
-        : `Not at ${input.supply.toFixed(2)} V: too many chips of a billion die within ten years.`,
+      verdict: passes ? `It holds at ${input.supply.toFixed(2)} V: 99 of 100 chips live ten years.`
+        : `Not at ${input.supply.toFixed(2)} V: too many chips die within ten years.`,
       tradeoffs: ['A lower voltage saves energy on every switch, and leaves the worst copy less room.'],
       /* for the picture: each chip's fate (0 alive, 1 worn out, 2 dead from the start) and the fixed-terms verdict */
       passes, fates: r.fates

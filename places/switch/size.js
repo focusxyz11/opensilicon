@@ -21,6 +21,7 @@ export const SIZE = {
   rise: 50,                         // drawn: the top of the source and drain, a little above the top sheet
   rowPitch: 80,                     // drawn: from one stack of sheets to the next along a gate
   contact: 22,                      // drawn: how far a contact stands above the source and drain, to a little over the gate
+  plug: 9,                          // drawn: from a contact's middle to its end, along a gate
   wire: 27,                         // drawn: the height of the first copper wire, nine tenths of its pitch
   wirePitch: figure('intel-4-wiring', 'm0Pitch').value   // the lowest wiring layer's pitch, from another chip (see the fact)
 };

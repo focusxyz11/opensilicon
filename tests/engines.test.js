@@ -36,10 +36,11 @@ test("the real tool: ngspice on SkyWater's models, looked up; it snaps to the ru
   for (let c = 0; c < 5; c++) for (const temperature of [-40, 27, 125]) { const x = runEngine(sky130, { corner: c, temperature }); assert.ok(x.values.swing >= x.floor, 'never steeper than the floor'); }
 });
 
-test('copies: 85 of 100 chips of a billion live ten years at 1.1 V, all of them at 1.8 V, none at 0.9 V', () => {
-  const r = judge(copies, {});
+test('copies: at 1.1 V 85 of 100 chips of a billion switches live ten years, and 73 of the chip on the stack; all of them at 1.8 V, none at 0.9 V', () => {
+  const r = judge(copies, { copies: 1e9 });
   near(r.values.alive, 85, 1e-9, 'alive'); near(r.values.spread, 16.2, 0.05, 'spread'); near(r.values.limit, 0.7516, 1e-9, 'limit');
   assert.equal(r.fates.length, 240); assert.equal(r.passes, false);
+  near(judge(copies, {}).values.alive, 72.9, 0.05, 'as many switches as the chip on the stack has');
   assert.equal(judge(copies, { supply: 1.8 }).passes, true);
   assert.equal(runEngine(copies, { supply: 0.9 }).values.alive, 0);
   assert.equal(wearShift(10), 30, 'the wear the judge uses: its full guess at ten years');

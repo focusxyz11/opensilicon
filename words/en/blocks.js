@@ -3,7 +3,7 @@
 export default {
   rail: 'Block',
   line: 'adders here, memory there, a road between',
-  takes: { much: 'one sum', of: 'two numbers come in, one goes out' },
+  takes: { much: 'one sum', of: 'after another: two numbers come in, one goes out' },
   down: 'A few gates out of its adder',
   levels: {
     stack: {
@@ -23,7 +23,7 @@ export default {
     },
     real: {
       name: 'A city of blocks',
-      lead: 'Logic beside memory, at every size. Point at a block to see what fetching a number from it costs.',
+      lead: 'Every core is the same: a strip of memory, and four parts that calculate. Point at one to see what a number from it costs.',
       body: [
         '[[Logic|logic]] does the work: it adds, compares, decides. Its shape is fixed on the day the chip is made. [[Memory|memory]] holds what may still change, and the program is part of that: what the machine does tomorrow is only numbers.',
         'But every number has to travel. Fetching one from memory on the chip costs about as much as {sram} adds. From memory outside the chip, about {dram}.',
@@ -34,8 +34,8 @@ export default {
         'What does one block do?',
         'Why not put everything close together?'
       ],
-      keeps: 'The kind of thing a chip shows from above.',
-      guess: 'The whole floor plan: IBM publishes none.'
+      keeps: 'How many cores there are, and what each has in it.',
+      guess: 'Where each part lies: no floor plan is published.'
     }
   },
   follow: {

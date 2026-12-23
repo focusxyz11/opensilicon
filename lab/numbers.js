@@ -13,6 +13,7 @@ import { word } from '../words/index.js';
 import { SIZE, BENT } from '../places/switch/size.js';
 import wait from '../engines/wait.js';
 import oneWord from '../engines/word.js';
+import { GOAL } from '../engines/copies.js';
 
 const nm = (k, id = 'ibm-2nm-nanosheet') => `${figure(id, k).value} nm`;
 const sig2 = x => { const p = 10 ** (Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p; };
@@ -20,13 +21,13 @@ const sup = n => String(n).replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c])
 
 const say = (k, n) => word(`lab.numbers.${k}`, { n });
 export const volts = v => `${v.toFixed(2)} V`;
-export const count = n => n >= 9.5e9 ? say('tenBillion') : n >= 9.5e8 ? (n < 1.05e9 ? say('billion') : say('billions', (n / 1e9).toFixed(1))) : n >= 1e6 ? say('millions', sig2(n / 1e6).toLocaleString('en-US')) : sig2(n).toLocaleString('en-US');
+export const count = n => n >= 1.05e10 ? say('billions', sig2(n / 1e9)) : n >= 9.5e9 ? say('tenBillion') : n >= 9.5e8 ? (n < 1.05e9 ? say('billion') : say('billions', (n / 1e9).toFixed(1))) : n >= 1e6 ? say('millions', sig2(n / 1e6).toLocaleString('en-US')) : sig2(n).toLocaleString('en-US');
 export const span = y => (y === 1 ? say('year') : say('years', y));
 
 /* the numbers a reader can pull: least, most, steps from end to end, whether the steps multiply, its name in words */
 export const PULL = {
   supply: { min: 0.8, max: 1.8, steps: 100, name: 'voltage', show: volts },
-  copies: { min: 1e3, max: 1e10, steps: 70, log: true, name: 'copies', show: count },
+  copies: { min: 1e3, max: 1e11, steps: 80, log: true, name: 'copies', show: count },
   years: { min: 1, max: 20, steps: 19, name: 'yearsOfUse', show: span },
   far: { min: 0, max: 20, steps: 20, name: 'fromOutside', show: String },
   answers: { min: 1, max: 1024, steps: 40, log: true, name: 'atOnce', show: n => (n === 1 ? say('oneAnswer') : say('answers', n.toLocaleString('en-US'))) }
@@ -57,7 +58,7 @@ const fixed = () => {
     floor: `${runEngine(swing, { temperature: 300.15 }).values.swing.toFixed(1)} mV`,
     floorHot: `${runEngine(swing, { temperature: HOT + 273.15 }).values.swing.toFixed(1)} mV`, hotAt: `${HOT} °C`, hotter: say('times', Math.round(hot.off / s.off)),
     start: volts(V_START), gates: String(sig2(runEngine(wire).values.gates)),
-    transistors: say('billions', figure('nvidia-h100', 'transistors').value), die: `${figure('nvidia-h100', 'die').value} mm²`, boxPower: `${figure('nvidia-dgx-h100', 'power').value} kW`, sumsGrew: String(figure('sums-and-road', 'sums').value), roadGrew: String(figure('sums-and-road', 'road').value), cells: String(Math.round(SIZE.sheetThick / figure('silicon-crystal', 'cell').value)),
+    transistors: say('billions', figure('nvidia-h100', 'transistors').value), die: `${figure('nvidia-h100', 'die').value} mm²`, clusters: String(figure('nvidia-gh100-plan', 'clusters').value), cores: String(figure('nvidia-gh100-plan', 'cores').value), boxPower: `${figure('nvidia-dgx-h100', 'power').value} kW`, sumsGrew: String(figure('sums-and-road', 'sums').value), roadGrew: String(figure('sums-and-road', 'road').value), cells: String(Math.round(SIZE.sheetThick / figure('silicon-crystal', 'cell').value)),
     ...addsNumbers(), ...wordNumbers(),
     sram: String(sig2(f.onChip)), dram: sig2(f.outside).toLocaleString('en-US'),
     skin: (BENT.oxide / SIZE.oxide).toFixed(1), sheets: (BENT.sheetThick / SIZE.sheetThick).toFixed(1)
@@ -86,5 +87,5 @@ export const valuesAt = s => ({
   ...(kept ??= fixed()), ...Object.fromEntries(Object.entries(jobAt(s.far ?? 1)).map(([k, v]) => [k, share(v)])),
   batch: String(s.batch ?? 1), least: s.least ? `${Math.round(needOf(s.least))}%` : '', most: s.most ? `${Math.round(needOf(s.most))}%` : '', alive: String(s.alive), heat: `${s.heat.toFixed(0)}%`,
   reads: s.reads === 'neither' ? say('neither') : word('lab.numbers.bit', { bit: s.reads }),
-  room: word(s.passes ? 'lab.numbers.room' : 'lab.numbers.noRoom', { supply: volts(s.supply) })
+  room: word(s.passes ? 'lab.numbers.room' : 'lab.numbers.noRoom', { supply: volts(s.supply), switches: count(GOAL.copies) })
 });

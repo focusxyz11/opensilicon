@@ -125,7 +125,10 @@ body.whole .caption .lead { font-size: 15.5px; }
 /* while a machine is changed the reasons are told beside the plates, one by one; what comes of it, only then */
 .trouble, .acts { transition: opacity 0.5s; }
 body.changing .trouble, body.changing .acts { opacity: 0; pointer-events: none; }
-.telling { display: none; }
+.telling { margin: 6px auto 0; font-size: 15.5px; color: var(--quiet); text-wrap: balance; }
+.telling b { font-weight: 600; color: var(--ink); }
+.telling[hidden], .telling [hidden] { display: none; }
+body.stack .level-line:not(.new) span { display: none; }   /* what it is a part of, the line under it tells */
 body.whole .caption::before { display: none; }
 body.whole .caption h1 { font-size: 38px; }
 body.whole .trouble { max-width: 56ch; margin-top: 4px; font-size: 14.5px; }
@@ -148,7 +151,7 @@ body.stack .label.token { font-size: 15px; padding: 0; }
 .spine-name.hot b { color: var(--heat); }
 .spine-name b { font-weight: 400; }
 /* inside a place the names lie on a picture, so each has a piece of paper under it, as every other name on a picture has */
-body:not(.stack) .spine-name b, body:not(.stack) .spine-across, body:not(.stack) .spine-home { padding: 3px 7px 4px !important; border-radius: 4px; background: color-mix(in srgb, var(--paper) 84%, transparent); }
+body:not(.stack) .spine-name b, body:not(.stack) .spine-across, body:not(.stack) .spine-held, body:not(.stack) .spine-home { padding: 3px 7px 4px !important; border-radius: 4px; background: color-mix(in srgb, var(--paper) 84%, transparent); }
 body:not(.stack) .spine-name { gap: 7px; }
 .spine-name:hover b, .spine-name.over b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .spine-name[aria-current="true"] i { background: var(--ink); }
@@ -346,8 +349,9 @@ body.asking .find { visibility: hidden; }
   body.whole:not(.reading) .caption { bottom: 104px; width: calc(100% - 40px); }
   /* the story, told in the caption by the layer that moves */
   body.whole .caption .lead { display: none; }
-  body.whole .telling:not([hidden]) { display: block; min-height: 2.7em; margin: 2px auto 0; font-size: 14.5px; text-wrap: balance; }
-  .telling b { font: 400 21px/1 'Instrument Serif', Georgia, serif; }
+  body.whole .telling:not([hidden]) { min-height: 2.7em; margin: 2px auto 0; font-size: 14.5px; text-wrap: balance; }
+  .telling { font-size: 13px; margin-top: 4px; }
+  body.whole .telling b { font: 400 21px/1 'Instrument Serif', Georgia, serif; }
   .link { bottom: 260px; font-size: 27px; }
   body.stack .acts { flex-wrap: wrap; gap: 0 18px; }
   body.whole .acts { margin-top: 6px; }

@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 22 addresses built**, 2 machines, 10,066 words, one language, 20 sourced facts, 14 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 22 addresses built**, 2 machines, 10,403 words, one language, 21 sourced facts, 14 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -40,14 +40,14 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 | `mind/stack` | The words, and how much each of them is looked at. A real one has many more layers. |
 | `machine/stack` | Where things lie. In the real one some of them stand one above the other. |
 | `package/stack` | That every number crosses once a word. We leave out that each answer needs memory of its own, which runs out first. |
-| `chip/stack` | The floor plan. It is a strip of the one we drew for the chip at Real. |
-| `chip/real` | How they are laid out, and the size of a chip and of its bumps: IBM says only "the size of a fingernail". |
+| `chip/stack` | Where each thing lies, for no floor plan is published. The plate is a strip of the one you find inside. |
+| `chip/real` | Where each part lies, and that the chip is square. Its bumps are drawn far too large and too few. |
 | `blocks/stack` | How it is laid out. Time is slowed down very far. |
-| `blocks/real` | The whole floor plan: IBM publishes none. |
+| `blocks/real` | Where each part lies: no floor plan is published. |
 | `topwires/real` | The widths up here. The blue light is ours too. |
 | `wiring/real` | Every layer above the five lowest. The blue light is ours too. |
 | `lowwires/real` | Which wire goes where. |
-| `gate/stack` | The wiring. At the other levels you find a simpler gate, with one wire in. |
+| `gate/stack` | Which wire runs where, and what the neighbours are. |
 | `gate/real` | The gate's own wiring: IBM's cells are not published. |
 | `gate/cutaway` | The gate's own wiring. |
 | `gate/larger` | How many electrons: a few dozen stand for the real number. |

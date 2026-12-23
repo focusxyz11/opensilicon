@@ -131,6 +131,17 @@ export const FACTS = [
     }
   },
   {
+    id: 'nvidia-gh100-plan',
+    topic: 'machine',
+    value: 'Eight clusters of eighteen cores each on the full die, 60 MB of memory they share, and places for six stacks of memory beside it',
+    detail: "NVIDIA's H100 Tensor Core GPU Architecture, version 1.02, page 18: 8 GPCs, 72 TPCs, 144 SMs, 60 MB of L2 cache, 6 stacks. In the part that is sold 132 of the cores, 50 MB and five of the stacks are switched on: the rest is there so that a chip with a fault in it can still be used. Where on the die each thing lies is not published.",
+    kind: 'claim',
+    source: 'NVIDIA, H100 architecture whitepaper',
+    url: 'https://www.ece.lsu.edu/koppel/gp/refs/gtc22-whitepaper-hopper.pdf',
+    verified: '2026-12-23',
+    figures: { clusters: { value: 8, unit: 'clusters' }, cores: { value: 144, unit: 'cores' }, sold: { value: 132, unit: 'cores' }, shared: { value: 60, unit: 'MB' }, places: { value: 6, unit: 'stacks' } }
+  },
+  {
     id: 'nvidia-dgx-h100',
     topic: 'machine',
     value: 'Eight packages in one machine that draws up to 10.2 kW and weighs 130 kg',

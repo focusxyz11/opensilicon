@@ -75,13 +75,14 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
   /* on a plate: one layer up, and one down */
   const up = button('step up', '', () => onStep(-1)), down = button('step down', '', () => onStep(1));
   acts.append(there, up, down, other, read, follow);
-  /* what is told between two layers: what the one is in the other. And on a narrow page, what the layer that moves does */
-  const link = el('p', 'link'), telling = el('p', 'telling'), tellMuch = el('b'), tellOf = el('span');
+  /* what is told between two layers: what the one is in the other. And what one word takes at the layer in view, on its plate and inside it */
+  const link = el('p', 'link'), telling = el('p', 'telling'), tellMuch = el('b'), tellOf = el('span'), tellWord = el('span', 'of-word', word('lab.frame.oneWord'));
   link.setAttribute('aria-hidden', 'true');
-  telling.append(tellMuch, ' ', tellOf);
+  telling.append(tellWord, ' ', tellMuch, ' ', tellOf);
   now.append(name, lead);
   const clock = el('p', 'clock'), clockDot = el('i'), clockWords = el('span');
   clock.append(clockDot, clockWords);
+  telling.hidden = true;
   top.append(clock, keeps, level, now, telling, trouble, acts);
 
   /* the page: a head with what is in it, a chapter for each place, and the sources */
@@ -277,8 +278,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
     steps(over, under) { for (const [b, t] of [[up, over], [down, under]]) { b.hidden = !t; if (t && b.textContent !== t) b.textContent = t; } },
     /* on the way between two layers: what the lower one is in the upper one, and how much it shows */
     linked(text, w) { if (text && link.textContent !== text) link.textContent = text; link.style.opacity = w.toFixed(3); link.style.visibility = w > 0.01 ? 'visible' : 'hidden'; },
-    /* what the layer that moves just now takes, for a page too narrow for the column: { layer, much, of } or null */
-    tell(t) { telling.hidden = !t; const key = t ? t.layer + t.much : ''; if (!t || telling.dataset.is === key) return; telling.dataset.is = key; tellMuch.textContent = t.much; tellOf.textContent = t.of; },
+    /* what one word takes at a layer: { layer, much, of, own: whether another machine says it, as one of its reasons } or null */
+    tell(t) { telling.hidden = !t; const key = t ? t.layer + t.much + t.of : ''; if (!t || telling.dataset.is === key) return; telling.dataset.is = key; tellWord.hidden = !!t.own; tellMuch.textContent = t.much; tellOf.textContent = t.of; },
     /* where the caption's middle stands, from the page's left */
     stand(x) { const v = `${x.toFixed(1)}px`; if (top.style.left !== v) top.style.left = v; },
     /* a name on the picture is lit: so are the words tied to it */

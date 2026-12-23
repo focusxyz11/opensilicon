@@ -153,6 +153,19 @@ export function createSwitch(stage, kit) {
     });
   }
 
+  /* what is not meant just now rests (kit/boxes.js): of the field all of it; of the switches drawn in full, all but the
+     one in the middle, or what another place on this ground says. rests: { key, of(material, x, z) → 0 to 1 } */
+  let restKey = '';
+  const own_ = { key: 'switch', of: (name, x, z) => (Math.abs(x) < SIZE.gatePitch * 0.7 && z > -SIZE.rowPitch * 0.6 && z < SIZE.rowPitch * 0.4 ? 0 : 1) };
+  for (const name of Object.keys(farMeshes)) kit.rest(farMeshes[name], () => 1);
+  function resting(rests, bend) {
+    const key = `${rests.key}|${bend.toFixed(2)}`;
+    if (key === restKey) return;
+    restKey = key;
+    const { parts } = layout(bend);
+    for (const name of NAMES) kit.rest(meshes[name], i => { const b = parts[name][i]; return b && name !== 'silicon' ? rests.of(name, (b[0] + b[1]) / 2, (b[4] + b[5]) / 2) : 0; });
+  }
+
   let lastKey = '';
   const col = new THREE.Color();
 
@@ -168,6 +181,7 @@ export function createSwitch(stage, kit) {
     const sink = Math.min(1, melt / 0.8);
 
     if (state.spots) warmth(state.spots, bend);
+    resting(state.rests ?? own_, bend);
 
     /* the boxes: only when the bend, the cut or the sinking moved */
     const key = bend.toFixed(4) + '|' + cut.toFixed(3) + '|' + sink.toFixed(4) + '|' + top.toFixed(4);
@@ -308,12 +322,12 @@ export function createSwitch(stage, kit) {
     return [
       { ...name('gate'), at: [-pitch, t.gateTop, gap], w: w.real },
       { ...name('copper'), at: [pitch * 1.5, up, BARED - 7.5], w: w.real },
-      { ...name('contact'), at: [pitch * 0.5, t.rise + t.contact * 0.5, SIZE.rowPitch + 12], w: w.real, left: true },
+      { ...name('contact'), at: [pitch * 0.5, t.rise + t.contact * 0.5, SIZE.rowPitch + SIZE.plug], w: w.real, left: true },
       { ...name('gate'), at: [0, t.gateTop, 0], w: w.cutaway },
-      { ...name('source'), at: [-pitch / 2, t.rise * 0.5, 0], w: w.cutaway, on: true },
-      { ...name('drain'), at: [pitch / 2, t.rise * 0.5, 0], w: w.cutaway, on: true },
-      { ...name('nanosheet'), at: [-pitch - 8.5, t.sheetY[1] + t.sheetThick / 2, 0], w: w.cutaway, on: true, left: true },
-      { ...name('contact'), at: [-pitch * 1.5, t.rise + t.contact * 0.5, 0], w: w.cutaway, on: true },
+      { ...name('source'), at: [-pitch / 2, t.rise * 0.22, 0], w: w.cutaway, on: true },
+      { ...name('drain'), at: [pitch / 2, t.rise * 0.22, 0], w: w.cutaway, on: true },
+      { ...name('nanosheet'), at: [-8.5, t.sheetY[2] + t.sheetThick / 2, 0], w: w.cutaway, on: true, left: true },
+      { ...name('contact'), at: [pitch * 0.5, t.rise + t.contact * 0.5, 0], w: w.cutaway, on: true },
       { ...name('silicon'), at: [pitch * 1.6, -16, 0], w: w.cutaway, on: true },
       { ...name('electrons'), at: [-pitch / 2, b.rise, 0], w: w.larger },
       { ...name('oxide'), at: [0, b.sheetY[2] + b.sheetThick + b.oxide / 2, 0], w: w.larger, tiny: true },
@@ -341,7 +355,7 @@ export function createSwitch(stage, kit) {
     })();
   };
   function pick(o, d, level, v) {
-    const flip = { flip: true };
+    const flip = { flip: 0 };
     if (level > 2.5) return firstHit(o, d, [[-46, 46, 8, 66, -SLAB, 2]]) ? { ...part('switch', 'hill', v), boxes: [], act: flip } : null;
     const list = listAt(level), hit = firstHit(o, d, list);
     if (!hit) return null;

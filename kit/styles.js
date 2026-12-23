@@ -5,6 +5,7 @@
 
    Real: true materials under studio light. Cutaway: one plain matte colour per material. Larger than life:
    what stands still goes pale, and only what moves or pushes has colour. Idea: paper-white solids, ink lines, one accent.
+   At the two levels between, only what the place is about has colour: its neighbours rest (kit/boxes.js, rest).
    What flows keeps its colour at every level, so an electron looks the same wherever it appears. Pure: tested in node. */
 
 import { LEVEL_IDS } from './levels.js';
@@ -36,7 +37,7 @@ const paper = Object.fromEntries(MATERIALS.map(m => [m, matte(PAPER)]));
 
 export const STYLES = {
   real: {
-    sky: '#d3d0c9', edge: '#b9b5ac', key: 2.6, fill: 0.6, rim: 1.3, env: 1.15, shadow: 0.5, glow: 0, line: 0, fog: 0.8, dof: 0.9, haze: 1, grain: 1, exposure: 1,
+    sky: '#d3d0c9', edge: '#b9b5ac', key: 2.6, fill: 0.6, rim: 1.3, env: 1.15, shadow: 0.5, glow: 0, line: 0, fog: 0.8, dof: 0.9, haze: 1, grain: 1, exposure: 1, rest: 0,
     materials: {
       silicon: { color: '#40444c', rough: 0.36, metal: 0.5 },
       gate: { color: '#2b2e34', rough: 0.62, metal: 0.45 },
@@ -50,9 +51,9 @@ export const STYLES = {
       sige: { color: '#6d6a62', rough: 0.5, metal: 0.25 }   // silicon-germanium, the p switch's source and drain
     }
   },
-  cutaway: { sky: '#ece9e2', edge: '#d9d5cc', key: 2.3, fill: 0.95, rim: 0.4, env: 0.55, shadow: 0.3, glow: 0, line: 0.5, fog: 0.85, dof: 0.3, haze: 1, grain: 0, exposure: 0.84, materials: PLAIN },
-  larger: { sky: '#e9e7e2', edge: '#d3d0c9', key: 2.1, fill: 1.0, rim: 0.3, env: 0.5, shadow: 0.26, glow: 1, line: 0.5, fog: 1, dof: 0.4, haze: 1, grain: 0, exposure: 0.84, materials: GHOST },
-  idea: { sky: PAPER, edge: '#ebe7de', key: 1.9, fill: 1.25, rim: 0, env: 0.3, shadow: 0, glow: 0.4, line: 1, fog: 0, dof: 0, haze: 0, grain: 0, exposure: 1, materials: paper }
+  cutaway: { sky: '#ece9e2', edge: '#d9d5cc', key: 2.3, fill: 0.95, rim: 0.4, env: 0.55, shadow: 0.3, glow: 0, line: 0.5, fog: 0.85, dof: 0.3, haze: 1, grain: 0, exposure: 0.84, rest: 1, materials: PLAIN },
+  larger: { sky: '#e9e7e2', edge: '#d3d0c9', key: 2.1, fill: 1.0, rim: 0.3, env: 0.5, shadow: 0.26, glow: 1, line: 0.5, fog: 1, dof: 0.4, haze: 1, grain: 0, exposure: 0.84, rest: 1, materials: GHOST },
+  idea: { sky: PAPER, edge: '#ebe7de', key: 1.9, fill: 1.25, rim: 0, env: 0.3, shadow: 0, glow: 0.4, line: 1, fog: 0, dof: 0, haze: 0, grain: 0, exposure: 1, rest: 1, materials: paper }
 };
 
 /* The stack is not a level: every plate stands at a scale of its own. It is drawn in Cutaway's plain colours, on the
@@ -62,7 +63,7 @@ export const ON_STACK = { ...STYLES.cutaway, sky: PAPER, edge: '#ebe7de', key: 1
 export const hexToRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 export const rgbToHex = c => '#' + c.map(v => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('');
 
-const NUMS = ['key', 'fill', 'rim', 'env', 'shadow', 'glow', 'line', 'fog', 'dof', 'haze', 'grain', 'exposure'];
+const NUMS = ['key', 'fill', 'rim', 'env', 'shadow', 'glow', 'line', 'fog', 'dof', 'haze', 'grain', 'exposure', 'rest'];
 
 /* the look at a mix of levels: colours as [r, g, b] in sRGB, 0 to 1 */
 export const styleAt = weights => blend(LEVEL_IDS.map(id => [STYLES[id], weights[id] ?? 0]));
