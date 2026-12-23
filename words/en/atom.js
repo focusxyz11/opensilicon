@@ -23,7 +23,7 @@ export default {
     },
     real: {
       name: 'The edge of a sheet',
-      lead: 'The sheet in the switch is only {cells} cells of this thick. Every atom stands where the crystal puts it.',
+      lead: 'The sheet in the switch is only {cells} of these cells thick. Every atom stands where the crystal puts it.',
       body: [
         'This is the middle sheet of the switch above, cut open, at its upper edge. Over it lies [[the skin|skin]] that keeps the electrons in. Under it stands [[silicon]], row behind row, and the current runs through between.',
         'So little is there that one atom counts. [[A guest|other]] that strayed in, a bump along the edge, and this switch turns on at another voltage than the one beside it. That is why no two chips made from one drawing are the same.',
