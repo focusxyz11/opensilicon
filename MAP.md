@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 22 addresses built**, 2 machines, 10,540 words, one language, 23 sourced facts, 14 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 23 addresses built**, 2 machines, 10,901 words, one language, 23 sourced facts, 14 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -17,11 +17,11 @@ Written by `npm run map` from the atlas and the words. Never edit it by hand.
 | Lowest wires | the finest wires, down to the gates | ○ | ● | ○ | ○ | ○ | ● |
 | **Gate** | a few switches that decide | ● | ● | ● | ● | ● | ● |
 | **Switch** | a transistor, on or off | ● | ● | ● | ● | ● | ● |
-| **Atom** | silicon, carrying a current | ● | ○ | ○ | ○ | ○ | ○ |
+| **Atom** | silicon, carrying a current | ● | ● | ○ | ○ | ○ | ● |
 
 A layer is in bold; the others are the whole, and the wires between Block and Gate.
 
-Heat can be followed through every place marked in the last column: 8 findings more.
+Heat can be followed through every place marked in the last column: 9 findings more.
 
 ## The machines
 
@@ -58,6 +58,7 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 | `switch/larger` | How many electrons: a few dozen stand for billions. |
 | `switch/idea` | The shape of the hill. The step it comes down by is an exact law, ln 10 × kT/q at 27 °C. |
 | `atom/stack` | How many guests there are: in a real crystal they are far rarer. And an electron is not a ball. |
+| `atom/real` | Which way the crystal is turned, how even its edge is, and where the guest sits. |
 | `chip/real+heat` | The floor plan, and so where each hot spot lies. |
 | `blocks/real+heat` | The job and the floor plan. The trips outside are drawn at the chip's edge. |
 | `topwires/real+heat` | Where each wire runs, and that all of them are equally busy. |
@@ -66,6 +67,7 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 | `gate/real+heat` | The gate's own wiring: IBM's cells are not published. |
 | `switch/real+heat` | Which of these switches are busy just now. |
 | `switch/idea+heat` | The shape of the hill. The step for each ten times is an exact law, ln 10 × kT/q. |
+| `atom/real+heat` | The shaking: real atoms shake far less, and far faster. And how much warmer it is on one side. |
 | `whole/stack~adds` | The size of it: one maker's sample, copied until it holds as much as today's, and the energy as another maker measured it. What a machine takes only to stay awake is left out. A real machine keeps the big chip too, and hands it the sums when many answers are wanted. |
 | `mind/stack~adds` | That all of its sums can move into the memory. Looking back uses numbers that are new for every word, and those are harder to keep there. |
 | `machine/stack~adds` | That it fits in the same box. The samples that exist sit on cards of their own. |

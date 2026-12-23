@@ -42,7 +42,7 @@ export const STYLES = {
       silicon: { color: '#40444c', rough: 0.36, metal: 0.5 },
       gate: { color: '#2b2e34', rough: 0.62, metal: 0.45 },
       sheet: { color: '#4b5059', rough: 0.34, metal: 0.5 },
-      oxide: { color: '#b9c3c8', rough: 0.2, metal: 0 },
+      oxide: { color: '#8b979f', rough: 0.55, metal: 0 },
       doped: { color: '#5d616a', rough: 0.55, metal: 0.35 },
       spacer: { color: '#74766f', rough: 0.62, metal: 0 },
       contact: { color: '#868a91', rough: 0.32, metal: 1 },

@@ -46,7 +46,7 @@ export const PLACES = [
     follow: { heat: { real: { from: [], leads: ['gate/idea', 'switch/real+heat'] } } }
   },
   {
-    id: 'switch', layer: 6, zoom: 1, until: 1, asks: ['physics', 'digital', 'nature', 'moore'], levels: {
+    id: 'switch', layer: 6, zoom: 1, until: 1.17, asks: ['physics', 'digital', 'nature', 'moore'], levels: {
       stack: { from: ['ibm'], leads: ['atom/stack', 'switch/larger'] },
       real: { from: ['sky', 'ibm'], leads: ['switch/cutaway'] },
       cutaway: { from: ['sky', 'ibm'], leads: ['switch/larger'] },
@@ -55,7 +55,8 @@ export const PLACES = [
     },
     follow: { heat: { real: { from: ['sky'], leads: ['switch/idea+heat', 'chip/real+heat'] }, idea: { from: [], leads: ['switch/idea', 'chip/real+heat'] } } }
   },
-  { id: 'atom', layer: 7, asks: ['nature', 'physics', 'digital', 'build'], levels: { stack: { from: ['crystal'], leads: ['switch/stack', 'mind/stack'] } } }
+  { id: 'atom', layer: 7, zoom: 1.3, until: 1.3, asks: ['nature', 'physics', 'digital', 'build'], levels: { stack: { from: ['crystal'], leads: ['switch/stack', 'atom/real', 'mind/stack'] }, real: { from: ['crystal', 'ibm'], leads: ['chip/real', 'switch/cutaway'] } },
+    follow: { heat: { real: { from: [], leads: ['switch/idea+heat', 'chip/real+heat'] } } } }
 ];
 /* the eight layers, from the top; and the ones that lie on the way down at Real, in the order it meets them */
 export const LAYERS = PLACES.filter(p => p.layer !== undefined), DIVE = PLACES.filter(p => p.zoom !== undefined);

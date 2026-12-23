@@ -1,11 +1,9 @@
 /* The chip the switch sits in, and the way down to it. At the start it is one of the 240 chips the copies engine
-   follows, each showing its own fate. Then the whole die on the set, face up as it was made. As the view narrows,
-   what lies over the switches is lifted off, one thing at a time (the core's "pull apart"): the top coat with its
-   bumps, which bares the chip's blocks; the two thick layers of wiring; then the rest of the wiring round one piece
-   sinks away, and the piece stands on its own, its fifteen layers drawn apart, to be looked at from the side and gone
-   down through. One wire is lit from top to bottom: the supply, the one thing the visitor sets, brighter the higher
-   the voltage. No two places on the way are the same picture; the eye always has an edge, a thing to follow and a
-   place to rest (tests/chip.test.js keeps the long run of like views from coming back).
+   follows, each showing its own fate. Then the whole die, face up. As the view narrows, what lies over the
+   switches is lifted off, one thing at a time: the top coat with its bumps, which bares the blocks; the two thick layers
+   of wiring; then the rest of the wiring sinks away round one piece, whose fifteen layers are drawn apart, to be gone
+   down through. One wire is lit from top to bottom: the supply, brighter the higher the voltage. No two places on the
+   way are the same picture: there is always an edge, a thing to follow and a place to rest (tests/chip.test.js).
    Sizes: size.js. The floor plan, the pieces of wire and the supply's way: blocks.js. */
 
 import { DIE, BUMP, COAT, LAYERS, STACK_TOP, LIFTS, VIEW, TRAY, PIECE, STOPS, trayAt, halfOf } from './size.js';
@@ -194,7 +192,7 @@ export function createChip(stage, kit) {
 
   const pale = new THREE.Color('#cfcac0'), shade = new THREE.Color('#7d756c'), ground = new THREE.Color('#77716a');
   let needNow = null, amongNow = -1, followed = 0;
-  let chosen = -1, hot = null, near = 0, focus = 0, apartNow = 0, liftNow = liftsAt(VIEW.tray);
+  let chosen = -1, hot = null, near = 0, apartNow = 0, liftNow = liftsAt(VIEW.tray);
 
   /* state: { span: the width of the view in nm, height: the camera's height above what it looks at, style, pixels:
      the picture's height in pixels, power: how high the supply is set, 0 to 1, fates: each chip's (0 alive, 1 worn
@@ -332,8 +330,6 @@ export function createChip(stage, kit) {
       look.metalness *= 0.5;
       look.opacity = 1 - sunk;
     }
-
-    focus = focusAt(span);
   }
 
   /* names and a scale bar at the sizes where they can be read */
@@ -401,5 +397,5 @@ export function createChip(stage, kit) {
     return i === 0 ? [[-2200, 2200, 0, L.tall, p.from[1] - h, p.from[1] + h]] : [[Math.min(p.from[0], p.to[0]) - h, Math.max(p.from[0], p.to[0]) + h, 0, L.tall, Math.min(p.from[1], p.to[1]) - h, Math.max(p.from[1], p.to[1]) + h]];
   }
 
-  return { group, update, labels, bars, pick, heat: i => { hot = i; }, near: () => near, focus: () => focus };
+  return { group, update, labels, bars, pick, heat: i => { hot = i; }, near: () => near };
 }

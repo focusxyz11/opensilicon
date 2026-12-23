@@ -15,14 +15,51 @@ export default {
       ],
       asks: [
         'How do you make a switch of it?',
+        'How many of them are there, really?',
         'What is up there that is not down here?'
       ],
       keeps: 'How the atoms are joined: each one to four others.',
       guess: 'How many guests there are: in a real crystal they are far rarer. And an electron is not a ball.'
+    },
+    real: {
+      name: 'The edge of a sheet',
+      lead: 'The sheet in the switch is only {cells} cells of this thick. Every atom stands where the crystal puts it.',
+      body: [
+        'This is the middle sheet of the switch above, cut open, at its upper edge. Over it lies [[the skin|skin]] that keeps the electrons in. Under it stands [[silicon]], row behind row, and the current runs through between.',
+        'So little is there that one atom counts. [[A guest|other]] that strayed in, a bump along the edge, and this switch turns on at another voltage than the one beside it. That is why no two chips made from one drawing are the same.',
+        'An atom has no edge. Each is drawn as a ball that reaches halfway to its neighbours.'
+      ],
+      turn: 'Find the guest. How would you know, from up there, that it is here?',
+      asks: [
+        'What does one odd switch do to a chip?',
+        'What is this a piece of?'
+      ],
+      keeps: 'True size and true order: silicon as it stands in a crystal, {cell} from one cell to the next.',
+      guess: 'Which way the crystal is turned, how even its edge is, and where the guest sits.'
     }
   },
-  labels: { silicon: 'silicon', other: 'a guest' },
+  follow: {
+    heat: {
+      real: {
+        name: 'Heat is only trembling',
+        lead: 'Nothing flows, nothing burns. Heat is atoms that shake where they stand, and shake their neighbours.',
+        body: [
+          'An electron that is pushed along bumps into the crystal and leaves it shaking a little more. That is all that becomes of the energy a machine is given.',
+          'The shaking is passed on from atom to atom, out through the whole chip, until something cooler takes it. No one can collect it again and send it back in step.',
+          'And it is never still down here. The same trembling lifts a few electrons over the hill that should hold them, in every switch that is off.'
+        ],
+        asks: [
+          'How does trembling open a switch?',
+          'And how does all of it get out?'
+        ],
+        keeps: 'Every atom in its place, and true size.',
+        guess: 'The shaking: real atoms shake far less, and far faster. And how much warmer it is on one side.'
+      }
+    }
+  },
+  labels: { silicon: 'silicon', other: 'a guest', skin: 'the skin', cell: '{size} nm, one cell' },
   parts: {
+    skin: { name: 'the skin', line: 'Glass. The gate pulls through it, and nothing should pass.' },
     silicon: { name: 'silicon', line: 'Four hands, and all four of them held.' },
     other: { name: 'a guest', line: 'An atom with five. One of its electrons is free to go.' }
   }

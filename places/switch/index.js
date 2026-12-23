@@ -176,7 +176,7 @@ export function createSwitch(stage, kit) {
     /* another place standing on the same ground (the gate) may ask for its own bend, its own sinking and its own cut,
        a level one from above (top: 0 none, 1 down to the middle sheet), and for the switch's own marks to stay off */
     const bend = state.bend ?? smooth(1.05, 1.95, level), melt = state.melt ?? Math.max(0, level - 2), top = state.top ?? 0, own = state.own ?? 1;
-    const cut = level >= 1 ? 0 : DEPTH * (1 - smooth(0.08, 0.92, level));
+    const cut = level >= 1 ? 0 : DEPTH * (1 - Math.max(smooth(0.08, 0.92, level), state.open ?? 0)), bare = state.bare ?? 0;
     /* toward Idea the chip shape goes: every part, turning paper-white, sinks into the floor the hill stands on */
     const sink = Math.min(1, melt / 0.8);
 
@@ -184,7 +184,7 @@ export function createSwitch(stage, kit) {
     resting(state.rests ?? own_, bend);
 
     /* the boxes: only when the bend, the cut or the sinking moved */
-    const key = bend.toFixed(4) + '|' + cut.toFixed(3) + '|' + sink.toFixed(4) + '|' + top.toFixed(4);
+    const key = bend.toFixed(4) + '|' + cut.toFixed(3) + '|' + sink.toFixed(4) + '|' + top.toFixed(4) + '|' + bare.toFixed(3);
     if (key !== lastKey) {
       lastKey = key;
       const { parts, far } = layout(bend);
@@ -200,10 +200,12 @@ export function createSwitch(stage, kit) {
         const to = base(wide(mid)) - 1, y1 = mix(b[3], b[2], fold);
         return [b[0], b[1], mix(b[2], Math.min(b[2], to), go), mix(y1, Math.min(y1, to), go), b[4], b[5]];
       };
+      /* on the way to the atoms the solid of the middle sheet draws back from the cut, and they stand in its place (places/atom) */
+      const back = b => (b && bare > 0 && b[2] === s0.sheetY[1] && b[5] === 0 && Math.abs(b[0] + b[1]) < 1 ? [...b.slice(0, 5), -bare] : b);
       for (const [set, from] of [[meshes, parts], [farMeshes, far]]) {
         for (const name of Object.keys(set)) {
           const mesh = set[name];
-          from[name].forEach((b, i) => kit.set(mesh, i, down(lid(cut >= DEPTH ? b : cutBox(b, cut)))));
+          from[name].forEach((b, i) => kit.set(mesh, i, down(lid(back(cut >= DEPTH ? b : cutBox(b, cut))))));
           kit.sent(mesh);
         }
       }
