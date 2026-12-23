@@ -1,11 +1,12 @@
-/* The gate: the smallest one, a NOT. It is two of the switches on the ground the switch's place draws, an n switch
-   and a p switch under one gate strip, joined by a little wiring: one input, one output wire, a ground rail and a
-   supply rail. This place adds only what makes them a gate: that wiring, the charge on the output wire, and the
-   idea. The levels look as they do everywhere (kit/styles.js, kit/marks.js):
+/* The gate: a NAND, the one that stands on the stack, and enough to make everything above. It is four of the switches on
+   the ground the switch's place draws, under two gate strips: two n switches one after the other toward the ground rail,
+   two p switches side by side toward the supply rail, joined by a little wiring: two inputs, one output wire. This
+   place adds only what makes them a gate: that wiring, the charge on the output wire, and the idea. The levels look as
+   they do everywhere (kit/styles.js, kit/marks.js):
      Real              the cell among its neighbours, its wiring on
-     Cutaway           cut level through the middle sheets and seen from above, plain colours
+     Cutaway           cut level through the middle sheets and seen from above, plain colours; the neighbours rest
      Larger than life  the same view with sizes bent, electrons filling and leaving the output wire
-     Idea              two hills that one input moves opposite ways, and the level between them, which is the bit
+     Idea              two hills one after the other, two hills side by side, and the level between them, which is the bit
    IBM's cell layouts are not published: the cell's wiring is drawn, on the lowest wiring layer's tracks. */
 
 import { sizesAt, lidBox, BARED } from '../switch/layout.js';
@@ -13,52 +14,61 @@ import { lidHeight } from '../switch/index.js';
 import { SIZE } from '../switch/size.js';
 import { HILL_OFF, HILL_ON } from '../switch/electrons.js';
 import { first, onLevel } from '../../kit/touch.js';
+import { ACCENT } from '../../kit/styles.js';
 import { part, word } from '../../words/index.js';
-import { createCharge, reads, NS, NX, OUT, PX, PS, AWAY } from './charge.js';
+import { createCharge, reads, NS, N1, MID, N2, OUT, PX, PS } from './charge.js';
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
-const R = 1.5, KT = 2.5, SLAB = 20;        // an electron's drawn size and the paper's depth as at the switch; a kT of height is drawn lower here, to leave room for two hills
-const ROW = SIZE.rowPitch;                 // the p switch is one row in front of the n switch
-const X_S = -SIZE.gatePitch / 2, X_D = SIZE.gatePitch / 2;   // the middles of the sources and of the drains
+const R = 1.5, KT = 2.5, LANE = 14;        // an electron's drawn size as at the switch; a kT of height is drawn lower here, to leave room for the hills; the depth of each of the paper's two lanes
+const ROW = SIZE.rowPitch;                 // the p switches are one row in front of the n switches
+/* along the current: the two strips, and what lies left of them, between them and right of them */
+const STRIPS = [0, SIZE.gatePitch], X_L = -SIZE.gatePitch / 2, X_M = SIZE.gatePitch / 2, X_R = SIZE.gatePitch * 1.5;
 const track = k => BARED - SIZE.wirePitch * 0.25 + k * SIZE.wirePitch;   // the lowest wiring layer's tracks (places/chip keeps the same step)
-const Z_GND = track(4), Z_IN = track(6), Z_OUT = track(7), Z_SUP = track(9);
+const Z_GND = track(4), Z_B = track(6), Z_A = track(7), Z_OUT = Z_A, Z_SUP = track(9);   // the first input and the output share a track, end to end
 const HIGH = 32, DROP = 14;                // Idea: the ground side's height, and how far below it the supply side lies at the highest supply
-const A = -20, B = 20;                     // Idea: where the two hills stand
+const H1 = -38, H2 = -13, H3 = 27;         // Idea: where the hills stand: two one after the other, then two side by side
+const ON = [-LANE / 2, -LANE * 1.5];       // Idea: the middle of each lane, front and back: the first input's, the other's
 
 export const view = {
   frames: {
-    real: { span: 430, center: [0, 40, ROW / 2], tilt: 0.7, turn: 0.34 },
-    cutaway: { span: 260, center: [0, 27, ROW * 0.7], tilt: 1.3, turn: 0 },
-    larger: { span: 190, center: [0, 27, ROW * 0.7], tilt: 1.3, turn: 0 },
-    idea: { span: 150, center: [0, 24, -6], tilt: 0.27, turn: 0.2 }
+    real: { span: 430, center: [X_M, 40, ROW / 2], tilt: 0.7, turn: 0.34 },
+    cutaway: { span: 236, center: [X_M, 27, ROW * 0.66], tilt: 1.3, turn: 0 },
+    larger: { span: 206, center: [X_M, 27, ROW * 0.66], tilt: 1.3, turn: 0 },
+    idea: { span: 158, center: [0, 35, -10], tilt: 0.34, turn: 0.2 }
   }
 };
+/* what of the ground belongs to the gate: a part at x along the current and z along the strips */
+const isOurs = (x, z) => x > X_L - 12 && x < X_R + 12 && z > -36 && z < ROW + 22;
 
 /* the cell's wiring at true size: boxes by material */
 export function wiring() {
-  const s = sizesAt(0), y0 = s.rise, y1 = s.rise + s.contact, y2 = y1 + s.wire, w = SIZE.wirePitch / 4 - 0.3;
+  const s = sizesAt(0), y0 = s.rise, y1 = s.rise + s.contact, y2 = y1 + s.wire, w = SIZE.wirePitch / 4 - 0.3, over = [y1 + 0.3, y2 - 0.3];
   return {
     contact: [
-      [X_D - 7, X_D + 7, y0, y1, 12, ROW - 12],              // the output: the two drains joined
-      [X_S - 7, X_S + 7, y0, y1, Z_GND - w, -12],            // the n source out to the ground rail
-      [X_S - 7, X_S + 7, y0, y1, ROW + 12, Z_SUP + w],       // the p source out to the supply rail
-      [-5, 5, s.gateTop, y1, Z_IN - 6, Z_IN + 6]             // the input's contact on the gate
+      [X_M - 7, X_M + 7, y0, y1, Z_OUT - w, ROW - SIZE.plug],          // the output: the p switches' shared end, up to the wire
+      [X_R - 7, X_R + 7, y0, y1, SIZE.plug, Z_OUT - w + 6],            // and the last n switch's
+      [X_L - 7, X_L + 7, y0, y1, Z_GND - w, -SIZE.plug],               // the first n switch out to the ground rail
+      [X_L - 7, X_L + 7, y0, y1, ROW + SIZE.plug, Z_SUP + w],          // both p switches out to the supply rail
+      [X_R - 7, X_R + 7, y0, y1, ROW + SIZE.plug, Z_SUP + w],
+      [STRIPS[0] - 5, STRIPS[0] + 5, s.gateTop, y1, Z_A - 6, Z_A + 6], // each input's contact on its strip
+      [STRIPS[1] - 5, STRIPS[1] + 5, s.gateTop, y1, Z_B - 6, Z_B + 6]
     ],
     copper: [
-      [-2200, 2200, y1 + 0.3, y2 - 0.3, Z_GND - w, Z_GND + w],   // the ground rail
-      [-2200, 2200, y1 + 0.3, y2 - 0.3, Z_SUP - w, Z_SUP + w],   // the supply rail
-      [-70, 6, y1 + 0.3, y2 - 0.3, Z_IN - w, Z_IN + w],          // the input, from the left
-      [X_D - 7, 92, y1 + 0.3, y2 - 0.3, Z_OUT - w, Z_OUT + w]    // the output, to the right
+      [-2200, 2200, ...over, Z_GND - w, Z_GND + w],                    // the ground rail
+      [-2200, 2200, ...over, Z_SUP - w, Z_SUP + w],                    // the supply rail
+      [-96, STRIPS[0] + 6, ...over, Z_A - w, Z_A + w],                 // two inputs, from the left
+      [-96, STRIPS[1] + 6, ...over, Z_B - w, Z_B + w],
+      [X_M - 7, 150, ...over, Z_OUT - w, Z_OUT + w]                    // the output, to the right
     ]
   };
 }
 
-/* Idea: the height at x. left: the ground side; right: the supply side; middle: the output wire, at `level` between
-   them; hills of hA and hB kT */
-export function profileAt(x, { supply, level, hA, hB }) {
-  const low = HIGH - DROP * supply / 1.8, mid = mix(low, HIGH, level), bump = c => Math.exp(-(((x - c) / 8) ** 2));
-  return HIGH + (mid - HIGH) * smooth(A - 5, A + 5, x) + (low - mid) * smooth(B - 5, B + 5, x) + KT * (hA * bump(A) + hB * bump(B));
+/* Idea: the height at x. left: the ground side; right: the supply side; between them the output wire, at `level` between
+   the two, and before it the piece between the two n switches, at `middle`; hills of h1, h2 and h3 kT */
+export function profileAt(x, { supply, level, middle = level, h1, h2, h3 }) {
+  const low = HIGH - DROP * supply / 1.8, out = mix(low, HIGH, level), mid = mix(low, HIGH, middle), bump = c => Math.exp(-(((x - c) / 7) ** 2));
+  return HIGH + (mid - HIGH) * smooth(H1 - 5, H1 + 5, x) + (out - mid) * smooth(H2 - 5, H2 + 5, x) + (low - out) * smooth(H3 - 5, H3 + 5, x) + KT * (h1 * bump(H1) + h2 * bump(H2) + h3 * bump(H3));
 }
 
 export function createGate(stage, kit, marks) {
@@ -71,27 +81,30 @@ export function createGate(stage, kit, marks) {
   group.add(wires);
   const parts = wiring(), looks = { contact: kit.copy('contact'), copper: kit.copy('copper') }, meshes = {};
   for (const name of Object.keys(parts)) { looks[name].transparent = true; meshes[name] = kit.mesh(wires, parts[name].length, looks[name], true); }
-  /* the same wiring as ink, for where the cut has taken it away */
+  /* the same wiring as ink, for where the cut has taken it away: lines, and a dot where one joins a part. [x0, x1, z0, z1] */
+  const T = 0.8, ACROSS = (z, a, b) => [a, b, z - T, z + T], ALONG = (x, a, b) => [x - T, x + T, a, b], DOT = (x, z) => [x - 2.6, x + 2.6, z - 2.6, z + 2.6];
   const INKS = [
-    [X_D - 0.8, X_D + 0.8, 0, 20, ROW - 20],                                    // the two drains joined (z from, z to)
-    [X_S - 0.8, X_S + 0.8, Z_GND, -20], [-70, 70, Z_GND - 0.8, Z_GND + 0.8],    // to the ground rail, and the rail
-    [X_S - 0.8, X_S + 0.8, ROW + 20, Z_SUP], [-70, 70, Z_SUP - 0.8, Z_SUP + 0.8],
-    [-70, 0, Z_IN - 0.8, Z_IN + 0.8], [X_D, 92, Z_OUT - 0.8, Z_OUT + 0.8]
-  ].map(b => (b.length === 5 ? [b[0], b[1], b[3], b[4]] : b));
-  const ink = marks.strokes(group, INKS.length);
+    ACROSS(Z_GND, -80, 124), ALONG(X_L, Z_GND, 0), DOT(X_L, 0),
+    ACROSS(Z_SUP, -80, 124), ALONG(X_L, ROW, Z_SUP), DOT(X_L, ROW), ALONG(X_R, ROW, Z_SUP), DOT(X_R, ROW),
+    ACROSS(Z_OUT, X_M, 124), ALONG(X_M, Z_OUT, ROW), DOT(X_M, ROW), ALONG(X_R, 0, Z_OUT), DOT(X_R, 0)
+  ];
+  const INPUTS = [[ACROSS(Z_A, -80, STRIPS[0]), DOT(STRIPS[0], Z_A)], [ACROSS(Z_B, -80, STRIPS[1]), DOT(STRIPS[1], Z_B)]];
+  const ink = marks.strokes(group, INKS.length), inputs = INPUTS.map(l => marks.strokes(group, l.length)), dark = new THREE.Color(), blue = new THREE.Color(ACCENT);
+  dark.copy(ink.mesh.material.color);
 
   const sim = createCharge({});
   const dots = marks.electrons(group, sim.list.length);
-  const paper = marks.profile(group, Array.from({ length: 121 }, (_, i) => -75 + i * 1.25), SLAB);
-  const beam = marks.block(group), post = marks.strokes(group, 1);
+  const xs = Array.from({ length: 129 }, (_, i) => -80 + i * 1.25), papers = [marks.profile(group, xs, LANE, 0), marks.profile(group, xs, LANE, -LANE, 4)];
+  /* the inputs at Idea: a beam each, with a foot on one of the first two hills and a foot on its own of the last two */
+  const beams = [0, 1].map(() => ({ bar: marks.block(group), feet: [marks.block(group), marks.block(group)] })), stems = marks.strokes(group, 4), LONG = [15, 25];
 
-  let lastLid = -1, level = 0, soft = 0;
+  let lastLid = -1, level = 0, soft = 0, half = 0, hillsNow = [{}, {}];
 
-  /* state: { level, style, on: the input (0 to 1, eased), want: the input now (0 or 1), push, supply, dt, camera,
-     shown: 1 while the gate is the place in view, lift: how far its wiring has lifted on the way to the switch,
+  /* state: { level, style, on: the two inputs (each 0 to 1, eased), want: the two inputs now (0 or 1), push, supply, dt,
+     camera, shown: 1 while the gate is the place in view, lift: how far its wiring has lifted on the way to the switch,
      height: the camera's, above what it looks at } */
   function update(state) {
-    const { style } = state;
+    const { style, on } = state;
     level = state.level;
     const top = smooth(0.4, 0.95, level), bend = smooth(1.05, 1.95, level), melt = Math.max(0, level - 2);
     const s = sizesAt(bend), lidAt = lidHeight(s, top), cutY = lidHeight(s, 1);
@@ -107,104 +120,117 @@ export function createGate(stage, kit, marks) {
     wires.visible = fade > 0 && top < 1;
     wires.position.y = smooth(0, 1, lift) * state.height * 0.42;
     for (const name of Object.keys(looks)) { looks[name].opacity = fade; meshes[name].userData.shade.value = 1 - smooth(0.04, 0.5, lift); }
-    const drawn = smooth(0.75, 1, level) * (1 - smooth(0, 0.4, melt));
-    INKS.forEach((b, i) => ink.put(i, [b[0], b[1], cutY + 0.2, cutY + 0.6, b[2], b[3]]));
+    const drawn = smooth(0.75, 1, level) * (1 - smooth(0, 0.4, melt)), flat = b => [b[0], b[1], cutY + 0.2, cutY + 0.6, b[2], b[3]], show = smooth(1.35, 1.9, level);
+    INKS.forEach((b, i) => ink.put(i, flat(b)));
     ink.done(drawn * style.line * 1.6);
+    /* an input is ink too, and blue while it is on: it pushes */
+    INPUTS.forEach((l, k) => { l.forEach((b, i) => inputs[k].put(i, flat(b))); inputs[k].mesh.material.color.copy(dark).lerp(blue, show * on[k]); inputs[k].done(drawn * style.line * (1.6 + 0.4 * show * on[k])); });
 
     /* the charge: the same electrons in the cut view and on the hills */
-    const show = smooth(1.35, 1.9, level);
     dots.show(show > 0.01);
     if (show > 0.01) {
       sim.step(state.dt, state.want, state.push);
       soft += (sim.level() - soft) * Math.min(1, state.dt * 6);
-      const k = smooth(0.1, 0.9, melt), b = sizesAt(1), reach = b.reach, side = b.side - 3;
-      const hills = { supply: state.supply, level: soft, hA: mix(HILL_OFF, HILL_ON, state.on * state.push), hB: mix(HILL_OFF, HILL_ON, (1 - state.on) * state.push) };
-      const on = x => profileAt(x, hills) + R + 0.5;
-      const boxX = (mid, u) => mid + (u - 0.5) * (SIZE.gatePitch - 2 * reach - 4), laneZ = l => (l - 1) * 12;
+      half += (sim.middle() - half) * Math.min(1, state.dt * 6);
+      const k = smooth(0.1, 0.9, melt), b = sizesAt(1), reach = b.reach, side = b.side - 3, n = i => mix(HILL_OFF, HILL_ON, on[i] * state.push), p = i => mix(HILL_OFF, HILL_ON, (1 - on[i]) * state.push);
+      hillsNow = [0, 1].map(i => ({ supply: state.supply, level: soft, middle: half, h1: n(0), h2: n(1), h3: p(i) }));
+      const boxX = (mid, u) => mid + (u - 0.5) * (SIZE.gatePitch - 2 * reach - 4), laneZ = l => (l - 1) * 12, across = (c, way, t) => c + way * mix(-reach, reach, t);
       dots.facing(state.camera);
-      sim.list.forEach((p, i) => {
-        let x = 0, z = 0, xI = 0, size = 1;
-        if (p.state === NS) { x = boxX(X_S, p.u); z = (p.v - 0.5) * 2 * side; xI = mix(-66, -32, p.u); size = p.phase; }
-        else if (p.state === NX) { x = mix(-reach, reach, p.phase); z = laneZ(p.lane); xI = mix(-32, -9, p.phase); }
-        else if (p.state === OUT) {
-          const zs = [(p.v - 0.5) * 2 * side, ROW + (p.v - 0.5) * 2 * side], h = smooth(0, 1, p.hop);
-          x = mix(boxX(X_D, p.u), X_D, p.hop < 1 ? Math.sin(Math.PI * h) : 0);   // along the wire that joins the two drains
-          z = p.hop < 1 ? mix(zs[1 - p.side], zs[p.side], h) : zs[p.side];
-          xI = mix(-8, 8, p.side ? 0.5 + p.u / 2 : p.u / 2);
-        } else if (p.state === PX) { x = mix(reach, -reach, p.phase); z = ROW + laneZ(p.lane); xI = mix(9, 32, p.phase); }
-        else if (p.state === PS) { x = mix(-reach - 2, X_S, p.phase); z = ROW + laneZ(p.lane) * (1 - p.phase); xI = mix(32, 66, p.phase); size = 1 - p.phase ** 3; }
+      sim.list.forEach((q, i) => {
+        let x = 0, z = 0, xI = 0, size = 1, zI = mix(-3.5, -2 * LANE + 4, q.v);
+        const c = STRIPS[q.by];
+        if (q.state === NS) { x = boxX(X_L, q.u); z = (q.v - 0.5) * 2 * side; xI = mix(-74, -48, q.u); size = q.phase; }
+        else if (q.state === N1) { x = across(STRIPS[0], 1, q.phase); z = laneZ(q.lane); xI = mix(-48, -29, q.phase); }
+        else if (q.state === MID) { x = boxX(X_M, q.u); z = (q.v - 0.5) * 2 * side; xI = mix(-29, -22, q.u); }
+        else if (q.state === N2) { x = across(STRIPS[1], 1, q.phase); z = laneZ(q.lane); xI = mix(-22, -3, q.phase); }
+        else if (q.state === OUT) {
+          /* along the wire that joins the two ends: up from the one, across, and down to the other */
+          const at = [[boxX(X_R, q.u), (q.v - 0.5) * 2 * side], [boxX(X_M, q.u), ROW + (q.v - 0.5) * 2 * side]], h = q.hop;
+          const way = q.side ? [at[0], [X_R, 20], [X_R, Z_OUT], [X_M, Z_OUT], at[1]] : [at[1], [X_M, Z_OUT], [X_R, Z_OUT], [X_R, 20], at[0]], g = Math.min(3.999, h * 4), j = Math.floor(g);
+          [x, z] = h < 1 ? way[j].map((v, m) => mix(v, way[j + 1][m], g - j)) : at[q.side];
+          xI = mix(-3, 17, q.side ? 0.5 + q.u / 2 : q.u / 2);
+        } else if (q.state === PX) { x = across(c, q.by ? 1 : -1, q.phase); z = ROW + laneZ(q.lane); xI = mix(17, 37, q.phase); zI = ON[q.by]; }
+        else if (q.state === PS) { x = mix(across(c, q.by ? 1 : -1, 1), q.by ? X_R : X_L, q.phase); z = ROW + laneZ(q.lane) * (1 - q.phase); xI = mix(37, 72, q.phase); zI = ON[q.by]; size = 1 - q.phase ** 3; }
         else size = 0;
-        const yI = on(xI) + (p.state === NS || p.state === OUT ? p.e * KT * 0.45 : 0);
-        dots.put(i, mix(x, xI, k), mix(cutY + R + 0.3, yI, k), mix(z, -3.2, k), R * size * show);
+        const yI = profileAt(xI, hillsNow[zI > -LANE ? 0 : 1]) + R + 0.5 + (q.state === NS || q.state === OUT || q.state === MID ? q.e * KT * 0.4 : 0);
+        dots.put(i, mix(x, xI, k), mix(cutY + R + 0.3, yI, k), mix(z, zI, k), R * size * show);
       });
       dots.done(smooth(0.2, 0.9, melt), style.glow * (1 - 0.5 * k));
 
-      /* the idea: the paper, and the input as one beam that presses one hill down as it lets the other up */
+      /* the idea: the paper in two lanes, and each input as a beam that presses one hill down as it lets the other up */
       const grow = smooth(0.45, 0.95, melt);
-      paper.set(x => profileAt(x, hills), HIGH - DROP - 12, grow);
-      beam.visible = grow > 0.01;
-      if (beam.visible) {
-        const ya = profileAt(A, hills) + 2.2, yb = profileAt(B, hills) + 2.2;
-        beam.position.set(0, (ya + yb) / 2, -SLAB + 6);
-        beam.rotation.z = Math.atan2(yb - ya, B - A);
-        beam.scale.set(Math.hypot(B - A, yb - ya) + 10, 2.4, 10);
-        beam.material.opacity = grow;
-        /* it rocks on a post that stands on the output's own level */
-        post.put(0, [-0.5, 0.5, profileAt(0, hills), (ya + yb) / 2 - 1.2, -SLAB + 5.5, -SLAB + 6.5]);
-      }
-      post.done(grow);
-    } else { paper.set(() => 0, 0, 0); beam.visible = false; post.done(0); }
+      papers.forEach((q, i) => q.set(x => profileAt(x, hillsNow[i]), HIGH - DROP - 12, grow));
+      beams.forEach(({ bar, feet }, i) => {
+        bar.visible = grow > 0.01;
+        const at = [[H1, H2][i], H3].map(x => [x, profileAt(x, hillsNow[i])]), z = ON[i], tops = at.map(([, y]) => y + 5 + LONG[i]);
+        feet.forEach((f, j) => { f.visible = bar.visible; f.position.set(at[j][0], at[j][1] + 2.9, z); f.scale.set(9, 5, 9); f.material.opacity = grow; });
+        bar.position.set((at[0][0] + H3) / 2, (tops[0] + tops[1]) / 2, z);
+        bar.rotation.z = Math.atan2(tops[1] - tops[0], H3 - at[0][0]);
+        bar.scale.set(Math.hypot(H3 - at[0][0], tops[1] - tops[0]) + 6, 2.2, 5);
+        bar.material.opacity = grow;
+        at.forEach(([x, y], j) => stems.put(i * 2 + j, [x - 0.45, x + 0.45, y + 5, tops[j], z - 0.45, z + 0.45]));
+      });
+      stems.done(grow);
+    } else { papers.forEach(q => q.set(() => 0, 0, 0)); beams.forEach(({ bar, feet }) => [bar, ...feet].forEach(m => { m.visible = false; })); stems.done(0); }
   }
 
   function labels(w) {
-    const t = sizesAt(0), up = t.rise + t.contact + t.wire, cut = lidHeight(t, 1);
-    const hills = { supply: 1.8, level: soft, hA: 0, hB: 0 };
-    const name = (id, fill) => ({ id, text: word(`gate.labels.${id}`, fill) });
+    const t = sizesAt(0), up = t.rise + t.contact + t.wire, cut = lidHeight(t, 1), plain = { supply: 1.8, level: soft, middle: half, h1: 0, h2: 0, h3: 0 };
+    const name = (id, fill) => ({ id, text: word(`gate.labels.${id}`, fill) }), foot = (i, j) => (hillsNow[i].h1 === undefined ? HIGH : profileAt(j ? H3 : [H1, H2][i], hillsNow[i])) + 5;
     return [
-      { ...name('input'), at: [-56, up, Z_IN], w: w.real },
-      { ...name('output'), at: [78, up, Z_OUT], w: w.real },
-      { ...name('groundRail'), at: [-110, up, Z_GND], w: w.real },
-      { ...name('supplyRail'), at: [110, up, Z_SUP], w: w.real, down: true },
-      { ...name('strip'), at: [0, cut, ROW / 2], w: w.cutaway, on: true },
-      { ...name('n'), at: [-56, cut, 0], w: w.cutaway, on: true },
-      { ...name('p'), at: [-56, cut, ROW], w: w.cutaway, on: true },
-      { ...name('silicon'), at: [X_D, cut, 0], w: w.cutaway, on: true, tiny: true },
-      { ...name('sige'), at: [X_D + 44, cut, ROW], w: w.cutaway, on: true, tiny: true },
-      { ...name('ground'), at: [52, cut, Z_GND], w: w.larger },
-      { ...name('supply'), at: [52, cut, Z_SUP], w: w.larger, down: true },
-      { ...name('input'), at: [-52, cut, Z_IN], w: w.larger, on: true },
-      { ...name('wire'), at: [64, cut, Z_OUT], w: w.larger, on: true },
-      { ...name('ground0'), at: [-52, profileAt(-52, hills) + 9, -3], w: w.idea },
-      { ...name('wireReads', { bit: reads(soft) === 'neither' ? word('lab.numbers.neither') : reads(soft) }), at: [0, profileAt(0, hills) - 7, 0], w: w.idea, down: true },
-      { ...name('supply1'), at: [52, profileAt(52, hills) + 9, -3], w: w.idea },
-      { ...name('input'), at: [0, profileAt(0, hills) + KT * HILL_OFF + 8, -14], w: w.idea }
+      { ...name('inputs'), at: [-66, up, (Z_A + Z_B) / 2], w: w.real },
+      { ...name('out'), at: [120, up, Z_OUT], w: w.real },
+      { ...name('groundRail'), at: [-96, up, Z_GND], w: w.real },
+      { ...name('supplyRail'), at: [128, up, Z_SUP], w: w.real, down: true },
+      { ...name('inputs'), at: [-66, cut, (Z_A + Z_B) / 2], w: w.cutaway, on: true },
+      { ...name('out'), at: [104, cut, Z_OUT], w: w.cutaway, on: true },
+      { ...name('n'), at: [X_M, cut, 0], w: w.cutaway, on: true },
+      { ...name('p'), at: [X_M, cut, ROW + 6], w: w.cutaway, on: true },
+      { ...name('ground'), at: [100, cut, Z_GND], w: w.larger },
+      { ...name('supply'), at: [100, cut, Z_SUP], w: w.larger, down: true },
+      { ...name('inputs'), at: [-62, cut, (Z_A + Z_B) / 2], w: w.larger, on: true },
+      { ...name('wire'), at: [100, cut, Z_OUT], w: w.larger, on: true },
+      { ...name('ground0'), at: [-68, profileAt(-68, plain) + 9, -LANE], w: w.idea },
+      { ...name('wireReads', { bit: reads(soft) === 'neither' ? word('lab.numbers.neither') : reads(soft) }), at: [7, profileAt(7, plain) - 7, 0], w: w.idea, down: true },
+      { ...name('supply1'), at: [62, profileAt(62, plain) + 9, -LANE], w: w.idea },
+      { ...name('one'), at: [H1, foot(0, 0) + LONG[0] + 3, ON[0]], w: w.idea },
+      { ...name('other'), at: [H3 + 13, foot(1, 1) + LONG[1], ON[1]], w: w.idea, on: true }
     ];
   }
   function bars(w) {
     const t = sizesAt(0);
-    return [{ from: [-SIZE.gatePitch, t.gateTop, ROW + 44], to: [-SIZE.gatePitch, t.gateTop, -36], text: word('gate.labels.cell', { size: 2 * ROW }), w: w.real }];
+    return [{ from: [-SIZE.gatePitch * 3, t.gateTop, ROW + 44], to: [-SIZE.gatePitch * 3, t.gateTop, -36], text: word('gate.labels.cell', { size: 2 * ROW }), w: w.real }];
   }
   /* what the output wire reads now, and how full it is */
   const output = () => ({ reads: reads(soft), full: soft });
 
-  /* what lies under the pointer; every part of it that does something flips the input */
+  /* what lies under the pointer; every part of it that does something flips one of the inputs */
   function pick(o, d, v) {
-    const flip = { flip: true };
+    const flip = i => ({ flip: i });
     if (level < 0.5) {
       const hit = first(o, d, parts.copper);
-      if (hit) return { ...part('gate', ['groundRail', 'supplyRail', 'input', 'output'][hit.i], v), boxes: hit.i === 1 ? [] : [parts.copper[hit.i]], proud: 0.8, act: hit.i === 2 ? flip : null };
+      if (hit) return { ...part('gate', ['groundRail', 'supplyRail', 'input', 'input', 'output'][hit.i], v), boxes: hit.i === 1 ? [] : [parts.copper[hit.i]], proud: 0.8, act: hit.i === 2 || hit.i === 3 ? flip(hit.i - 2) : null };
       return null;
     }
-    if (level > 2.5) return first(o, d, [[A - 24, B + 24, 12, 74, -SLAB, 2]]) ? { ...part('gate', 'beam', v), boxes: [], act: flip } : null;
+    if (level > 2.5) {
+      const hit = first(o, d, [[H1 - 6, H2 - 7, 12, 60, -2 * LANE, 1], [H2 - 7, 8, 12, 74, -2 * LANE, 1], [8, H3 + 12, 12, 78, -LANE, 1], [8, H3 + 12, 12, 78, -2 * LANE, -LANE]]);
+      return hit ? { ...part('gate', 'beam', v), boxes: [], act: flip(hit.i % 2) } : null;
+    }
     const s = sizesAt(level > 1.5 ? 1 : 0), y = lidHeight(s, 1), p = onLevel(o, d, y);
-    if (!p || Math.abs(p[0]) > SIZE.gatePitch * 1.4) return null;
-    const mark = (x0, x1, z0, z1) => [[x0, x1, y + 0.1, y + 0.7, z0, z1]], [x, , z] = p;
-    if (Math.abs(x) < SIZE.gateLength * 0.7 && z > -30 && z < ROW + 30) return { ...part('gate', 'input', v), boxes: mark(-s.half, s.half, -s.side, ROW + s.side), act: flip };
-    if (Math.abs(z) < s.side + 6) return { ...part('gate', 'n', v), boxes: mark(-SIZE.gatePitch, SIZE.gatePitch, -s.side, s.side), act: flip };
-    if (Math.abs(z - ROW) < s.side + 6) return { ...part('gate', 'p', v), boxes: mark(-SIZE.gatePitch, SIZE.gatePitch, ROW - s.side, ROW + s.side), act: flip };
-    if (Math.abs(z - Z_OUT) < 7 && x > 0) return { ...part('gate', 'output', v), boxes: [] };
+    if (!p || p[0] < -90 || p[0] > 130) return null;
+    const mark = (x0, x1, z0, z1) => [[x0, x1, y + 0.1, y + 0.7, z0, z1]], [x, , z] = p, near = x < X_M ? 0 : 1;
+    const strip = STRIPS.findIndex((c, i) => (Math.abs(x - c) < SIZE.gateLength * 0.8 && z > -30 && z < ROW + 30) || (x < c && Math.abs(z - [Z_A, Z_B][i]) < 6));
+    if (strip >= 0) return { ...part('gate', 'input', v), boxes: mark(STRIPS[strip] - s.half, STRIPS[strip] + s.half, -s.side, ROW + s.side), act: flip(strip) };
+    if (Math.abs(z - Z_OUT) < 7 && x > X_M) return { ...part('gate', 'output', v), boxes: [] };
+    if (x < X_L - 14 || x > X_R + 14) return null;
+    if (Math.abs(z) < s.side + 6) return { ...part('gate', 'n', v), boxes: mark(X_L - 11, X_R + 11, -s.side, s.side), act: flip(near) };
+    if (Math.abs(z - ROW) < s.side + 6) return { ...part('gate', 'p', v), boxes: mark(X_L - 11, X_R + 11, ROW - s.side, ROW + s.side), act: flip(near) };
     return null;
   }
 
-  return { group, update, labels, bars, output, pick };
+  /* what rests on the ground while the gate is looked at (places/switch): all but its own parts, and where time shows, a
+     strip that is off */
+  const rests = on => { const dim = on.map(v => (level > 1 ? Math.round(12 * smooth(1.3, 1.9, level) * (1 - v)) / 12 * 0.72 : 0)); return { key: `gate${dim}`, of: (name, x, z) => (!isOurs(x, z) ? 1 : name === 'gate' ? dim[Math.abs(x) < 6 ? 0 : 1] : 0) }; };
+
+  return { group, update, labels, bars, output, pick, rests };
 }

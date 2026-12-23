@@ -18,42 +18,44 @@ export default {
         'What moves inside a gate?'
       ],
       keeps: 'Which wires meet, and what comes out.',
-      guess: 'The wiring. At the other levels you find a simpler gate, with one wire in.'
+      guess: 'Which wire runs where, and what the neighbours are.'
     },
     real: {
-      name: 'The smallest gate',
-      lead: 'Two switches, one input: a 1 goes in, a 0 comes out. Click the input to flip it.',
+      name: 'Four switches, joined',
+      lead: 'The same gate at true size: two wires in, one out. It gives a 0 only while both inputs are 1.',
       body: [
-        'It is called a NOT. With the [[input]] at 1, one switch joins the [[output]] to the [[ground rail|groundRail]]. With the input at 0, the other joins it to the [[supply rail|supplyRail]].',
+        'Two switches stand one after the other between the [[output|out]] and the [[ground rail|groundRail]]. Only if both are open is the wire joined to the ground. The other two stand side by side toward the [[supply rail|supplyRail]], and each of them alone is enough to join it there.',
+        'One after the other means both. Side by side means either. That is all the thinking a gate does, and it is done by where things lie.',
         'Look for the 1 in here and you will not find it. There is a wire that is full of electrons or emptied of them, and an agreement about what to call that.'
       ],
       asks: [
         'What does the wire say while it is half full?'
       ],
-      keeps: 'Two switches at true size, wired as a NOT.',
+      keeps: "True size, wired as on the stack. The switches are IBM's: nobody has published the ones in the chip above in this detail.",
       guess: "The gate's own wiring: IBM's cells are not published."
     },
     cutaway: {
       name: 'The gate, cut level',
-      lead: 'One blue strip crosses both switches, so one voltage moves them opposite ways.',
+      lead: 'Each blue strip crosses two switches, so one voltage opens the one and shuts the other.',
       body: [
-        'The two switches are made of slightly different stuff: [[silicon]] with extra electrons at the ends of one, [[silicon-germanium|sige]] short of them at the ends of the other. That is why the same push opens one and shuts the other.',
+        'The switches come in two kinds, made of slightly different stuff. [[The upper two|n]] end in silicon with electrons to spare. [[The lower two|p]] end in silicon mixed with germanium that is short of them. That is why the same push opens one kind and shuts the other.',
         'Nothing here moves. This level shows what it is made of, and gives up time to do it.'
       ],
       asks: [
         'What makes it move?'
       ],
-      keeps: 'True size, cut level and seen from above. One plain colour for each material; wires above the cut are ink lines.',
+      keeps: 'True size, cut level and seen from above. One plain colour for each material; wires above the cut are ink lines, with a dot where they join. The neighbours are left pale.',
       guess: "The gate's own wiring."
     },
     larger: {
       name: 'The gate at work',
-      lead: 'Click anywhere on it to flip the input, and watch electrons fill the output wire or leave it.',
+      lead: 'Click a strip to flip it. Electrons fill the output wire only while both are on.',
       body: [
         'The [[output wire|wire]] reads {reads}. While it fills or empties it reads neither. A clock tells the rest of the chip when to look, so nobody sees the in-between.',
+        'It fills through two switches in a row, so it fills slowly. It empties through either of the other two. A chip has to wait for the slower way.',
         'Lower the voltage from {supply}: the push weakens, and the wire takes longer to make up its mind. Look too early and you read a wrong answer.'
       ],
-      turn: 'Lower the voltage, then flip the input quickly. Can you catch it on neither?',
+      turn: 'Turn both on, then one of them off again. Lower the voltage: can you catch the wire on neither?',
       asks: [
         'What if we used the in-between, and did not hide it?'
       ],
@@ -61,12 +63,13 @@ export default {
       guess: 'How many electrons: a few dozen stand for the real number.'
     },
     idea: {
-      name: 'The bit is a level',
-      lead: 'One input, two hills: as one goes down, the other comes up. The middle follows the lower one.',
+      name: 'Both, or either',
+      lead: 'Two hills in a row: both must come down. Two side by side: one is enough.',
       body: [
-        'The level in the middle is the bit. Push the input a little and the middle hardly moves; push it past halfway and it runs to the other side.',
-        'That is how something exact is made from something that wobbles: at every gate, small errors are pulled back and forgotten. It is also why each step throws energy away.'
+        'Each input is a beam. It presses one hill down on the left and lets its other hill rise on the right. The level in the middle is the bit: level with the left it reads 0, with the right it reads 1.',
+        'Push an input a little and the middle hardly moves; push it past halfway and it runs to the other side. That is how something exact is made from something that wobbles: at every gate, small errors are pulled back and forgotten. It is also why each step throws energy away.'
       ],
+      turn: 'Click a beam to tip it. In how many of the four ways does the middle stay up?',
       asks: [
         'What does it cost to forget?',
         'Must a machine be exact?'
@@ -79,9 +82,9 @@ export default {
     heat: {
       real: {
         name: 'Fill it, then throw it away',
-        lead: 'Every flip fills the output wire or empties it. Click to flip, and see which switch glows.',
+        lead: 'Every flip fills the output wire or empties it. Click an input, and see which switches glow.',
         body: [
-          'To write a 1, one switch fills the wire from the supply, and half the energy is lost on the way in. To write a 0, the other lets it all run out to the ground, and the other half is gone. Nothing is kept for the next flip.',
+          'To write a 1, a switch fills the wire from the supply, and half the energy is lost on the way in. To write a 0, two others let it all run out to the ground, and the other half is gone. Nothing is kept for the next flip.',
           'At {supply}, a flip leaves {heat} of the heat it left at {start}.',
           'Must it be thrown away? A wire could be emptied gently and its charge used again. Small machines have been built that do it. They pay in speed and in extra parts.'
         ],
@@ -90,42 +93,39 @@ export default {
           'What does it cost to forget?',
           'And what if nothing flips at all?'
         ],
-        keeps: 'Which switch the current runs through, and so where the heat is made.',
+        keeps: 'Which switches the current runs through, and so where the heat is made.',
         guess: "The gate's own wiring: IBM's cells are not published."
       }
     }
   },
   labels: {
-    input: 'input',
-    output: 'output',
     groundRail: 'ground rail',
     supplyRail: 'supply rail',
-    strip: 'one gate strip',
-    n: 'n switch',
-    p: 'p switch',
-    silicon: 'silicon',
-    sige: 'silicon-germanium',
+    n: 'one after the other',
+    p: 'side by side',
     ground: 'ground',
     supply: 'supply',
     wire: 'output wire',
     ground0: 'ground: reads 0',
     supply1: 'supply: reads 1',
     wireReads: 'output wire: reads {bit}',
+    one: 'one input',
+    other: 'the other',
     cell: '{size} nm, the cell',
     inputs: 'two wires in',
     out: 'one wire out'
   },
   parts: {
-    input: { name: 'input', line: 'Click to flip it.' },
+    input: { name: 'an input', line: 'Click to flip it.' },
     output: { name: 'output', line: 'It reads {reads}.' },
     groundRail: { name: 'ground rail', line: 'Joined to the output, it makes a 0.' },
     supplyRail: { name: 'supply rail', line: 'Your {supply}, at the end of its way down.' },
-    n: { name: 'n switch', line: 'Opens when the input is 1. Click to flip.' },
-    p: { name: 'p switch', line: 'Opens when the input is 0. Click to flip.' },
+    n: { name: 'one after the other', line: 'Each opens when its input is 1. Both must be open. Click to flip.' },
+    p: { name: 'side by side', line: 'Each opens when its input is 0. One is enough. Click to flip.' },
     inputs: { name: 'two wires in', line: 'Orange while they are on.' },
     out: { name: 'one wire out', line: 'Off only while both of the others are on.' },
     rails: { name: 'power', line: 'One rail to be joined to for on, one for off.' },
     switch: { name: 'a switch', line: 'Where a strip crosses. Click to go in.' },
-    beam: { name: 'the input', line: 'Click to tip it the other way.' }
+    beam: { name: 'an input', line: 'Click to tip it the other way.' }
   }
 };

@@ -9,7 +9,7 @@
    Sizes: size.js. The floor plan, the pieces of wire and the supply's way: blocks.js. */
 
 import { DIE, BUMP, COAT, LAYERS, STACK_TOP, LIFTS, VIEW, TRAY, PIECE, STOPS, trayAt, halfOf } from './size.js';
-import { BLOCKS, hash, wiresOn, cutOpen, supplyPath, BUMP_AT } from './blocks.js';
+import { BLOCKS, CLUSTERS, hash, wiresOn, cutOpen, supplyPath, BUMP_AT } from './blocks.js';
 import { ACCENT } from '../../kit/styles.js';
 import { first, onLevel, along } from '../../kit/touch.js';
 import { part, word } from '../../words/index.js';
@@ -80,9 +80,10 @@ export function createChip(stage, kit) {
 
   /* the other 239 chips. A chip that fails goes dark and settles back into the set; one that wears out goes dull */
   const CHIPS = TRAY.across * TRAY.deep, others = kit.copy('silicon'), faces = kit.copy('coat');
-  const bodies = kit.mesh(group, CHIPS, others), tops = kit.mesh(group, CHIPS, faces);
+  const bodies = kit.mesh(group, CHIPS, others), tops = kit.mesh(group, CHIPS, faces), plans = kit.mesh(group, CHIPS * CLUSTERS.length, faces, false);   // and on each the clusters it is made of
   const life = new Float32Array(CHIPS).fill(1), lifeNow = new Float32Array(CHIPS).fill(-1), tone = new THREE.Color(), live = new THREE.Color(), dull = new THREE.Color(), dark = new THREE.Color();
   for (let i = 0; i < CHIPS; i++) tops.setColorAt(i, tone.set('#ffffff'));
+  for (let i = 0; i < CHIPS * CLUSTERS.length; i++) plans.setColorAt(i, tone);
 
   /* the top coat and its bumps lift as one; one bump, where the supply comes in, is lit and stays */
   const top = new THREE.Group();
@@ -209,12 +210,12 @@ export function createChip(stage, kit) {
     if (!group.visible) return;
 
     /* all the chips, each with its fate */
-    const tray = smooth(1.6e7, 2.6e7, span), c = style.materials.copper, k = style.materials.coat;
+    const tray = smooth(3.8e7, 6.2e7, span), c = style.materials.copper, k = style.materials.coat;
     const blend = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), mean = blend(k.color, c.color, 0.3);
     live.setRGB(...mean, THREE.SRGBColorSpace);
     dull.setRGB(...k.color.map(v => v * 1.15), THREE.SRGBColorSpace);
     dark.set('#17181b');
-    bodies.visible = tops.visible = tray > 0;
+    bodies.visible = tops.visible = plans.visible = tray > 0;
     let changed = false;
     for (let i = 0; i < CHIPS; i++) {
       const want = fates[i] === 0 ? 1 : fates[i] === 1 ? 0.5 : 0;
@@ -226,21 +227,24 @@ export function createChip(stage, kit) {
       kit.set(bodies, i, mine ? null : [x - half, x + half, -DIE.thick, -drop, z - half, z + half]);
       kit.set(tops, i, mine ? null : [x - half * 0.97, x + half * 0.97, -drop, -drop + BUMP.tall, z - half * 0.97, z + half * 0.97]);
       tops.setColorAt(i, life[i] > 0.5 ? tone.copy(dull).lerp(live, life[i] * 2 - 1) : tone.copy(dark).lerp(dull, life[i] * 2));
+      tone.multiplyScalar(1.22);
+      CLUSTERS.forEach((q, k) => { const n = i * CLUSTERS.length + k, y = -drop + BUMP.tall; kit.set(plans, n, mine ? null : [x + q[0], x + q[1], y, y + 6e3, z + q[2], z + q[3]]); plans.setColorAt(n, tone); });
     }
     faces.color.set('#ffffff');
     faces.roughness = c.rough;
     faces.metalness = c.metal * 0.6;
     /* followed: what each chip needs, from the least of the 240 to the most */
-    const among = Math.round(10 * smooth(2.6e7, 4.6e7, span)) / 10;   // by one chip the others say nothing: its own heat is what is looked at
+    const among = Math.round(10 * smooth(6.2e7, 1.1e8, span)) / 10;   // by one chip the others say nothing: its own heat is what is looked at
     if (heat > 0 && need && (need !== needNow || among !== amongNow)) {
       needNow = need;
       amongNow = among;
       const live = need.filter(v => v > 0).map(needOf), lo = Math.min(...live), hi = Math.max(...live);
       const v = i => (need[i] > 0 ? among * (0.1 + 0.9 * (needOf(need[i]) - lo) / (hi - lo || 1)) : 0);
       kit.warm(tops, v);
+      kit.warm(plans, i => v(Math.floor(i / CLUSTERS.length)));
       kit.warm(coat, () => v(chosen));
     }
-    if (changed) { kit.sent(bodies); kit.sent(tops); tops.instanceColor.needsUpdate = true; }
+    if (changed) { for (const m of [bodies, tops, plans]) kit.sent(m); tops.instanceColor.needsUpdate = plans.instanceColor.needsUpdate = true; }
     const ours = 0.35 + 0.65 * life[chosen];
 
     floor.visible = span > 4e5;
@@ -248,14 +252,16 @@ export function createChip(stage, kit) {
     body.visible = span > 3e3;
     top.visible = done[0] < 1;
     top.position.y = rise(done[0]);
-    /* followed: by one chip the coat turns to glass, and the blocks' heat shows through it */
-    const glass = heat * smooth(4.6e7, 2.6e7, span);
+    /* by one chip the coat lets the plan under it through, as a real one does; followed, it turns to glass, and the blocks' heat shows */
+    const glass = mix(0.62, 1, heat) * smooth(1.6e8, 7.5e7, span);
     coatLook.opacity = fade(done[0]) * (1 - 0.9 * glass);
     bumpLook.opacity = fade(done[0]) * (1 - 0.8 * glass);
     coat.userData.shade.value = shadeOf(done[0]);
-    bumps.castShadow = done[0] < 0.02 && glass < 0.5;
+    bumps.castShadow = false;
     coat.userData.shade.value *= 1 - glass;
-    bumps.visible = BUMP.across * perNm > 0.6;
+    const large = smooth(3, 7, BUMP.across * perNm);   // from far off a bump is a pixel or two, and a field of them only shimmers: they come in as they can be told apart
+    bumpLook.opacity *= large;
+    bumps.visible = large > 0.01;
     /* from far off a bump is a few pixels: bumps and coat are drawn nearer their mixed colour, so the grid does not
        shimmer, and come apart a little as they grow */
     const show = 0.4 * smooth(5, 14, BUMP.across * perNm);
@@ -316,7 +322,7 @@ export function createChip(stage, kit) {
     }
     tiles.visible = sunk < 1 && (done[0] > 0 || glass > 0.01);
     if (heat > 0 && job) warmTiles(job);
-    runners.update({ show: heat * smooth(1.6e7, 9e6, span) * smooth(2.4e5, 6e5, span) * (1 - sunk), span, dt: still ? 0 : dt, job });
+    runners.update({ show: heat * smooth(3.8e7, 2.1e7, span) * smooth(2.4e5, 6e5, span) * (1 - sunk), span, dt: still ? 0 : dt, job });
     tiles.position.y = y - (LAYERS[16].y - 2 - 1200);
     const TONE = { logic: 0.5, memory: 0.8, io: 1.6, other: 1.25 };
     for (const [kind, look] of Object.entries(tileLooks)) { 
@@ -333,10 +339,10 @@ export function createChip(stage, kit) {
   /* names and a scale bar at the sizes where they can be read */
   const inView = (span, a, b, c, d) => smooth(a, b, span) * smooth(d, c, span);   // in from a to b as the view narrows, out from c to d
   /* the block of a kind that a name is put on: a fair-sized one, to one side of the middle */
-  const spot = (kind, x, z) => { const b = BLOCKS.filter(b => b[4] === kind && b[5] <= 1 && b[1] - b[0] > 3.5e5).sort((a, b) => Math.hypot((a[0] + a[1]) / 2 - x, (a[2] + a[3]) / 2 - z) - Math.hypot((b[0] + b[1]) / 2 - x, (b[2] + b[3]) / 2 - z))[0]; return [(b[0] + b[1]) / 2, blockTop, (b[2] + b[3]) / 2]; };
-  const SPOTS = { memory: spot('memory', -1.5e6, 0.6e6), logic: spot('logic', 2e6, -0.6e6) };
+  const spot = (kind, x, z) => { const b = BLOCKS.filter(b => b[4] === kind && b[5] === 2 && b[1] - b[0] > 2e5).sort((a, b) => Math.hypot((a[0] + a[1]) / 2 - x, (a[2] + a[3]) / 2 - z) - Math.hypot((b[0] + b[1]) / 2 - x, (b[2] + b[3]) / 2 - z))[0]; return [(b[0] + b[1]) / 2, blockTop, (b[2] + b[3]) / 2]; };
+  const SPOTS = { memory: spot('memory', -2.6e6, 1.4e6), logic: spot('logic', 3e6, -0.2e6) };
   function labels(span) {
-    const w = inView(span, 8.6e6, 7.2e6, 3.4e6, 2.2e6), hi = topOf({ layer: PIECE.top }, apartNow), s = halfOf(PIECE.top), piece = inView(span, 1e4, 8.9e3, 6900, 5600);
+    const w = inView(span, 1.5e7, 1.25e7, 5e6, 3.4e6), hi = topOf({ layer: PIECE.top }, apartNow), s = halfOf(PIECE.top), piece = inView(span, 1e4, 8.9e3, 6900, 5600);
     const name = (place, id) => ({ id, text: word(`${place}.labels.${id}`) });
     return [
       { ...name('blocks', 'bump'), at: [BUMP_AT[0], STACK_TOP + COAT + BUMP.tall, BUMP_AT[1]], w: Math.max(w, inView(span, 1.1e6, 8e5, 3.4e5, 2.4e5)) },
@@ -348,14 +354,14 @@ export function createChip(stage, kit) {
     ];
   }
   function bars(span) {
-    const y = STACK_TOP + COAT, w = inView(span, 4.5e7, 2.9e7, 2e7, 1.6e7);
-    return [{ from: [-half, y, half], to: [half, y, half], text: word('chip.labels.size', { side: DIE.side / 1e6 }), w }];
+    const y = STACK_TOP + COAT, w = inView(span, 1.05e8, 6.8e7, 4.8e7, 3.8e7);
+    return [{ from: [-half, y, half], to: [half, y, half], text: word('chip.labels.size', { side: Math.round(DIE.side / 1e6) }), w }];
   }
 
   /* what lies under the pointer, on the way down: { name, line, boxes to light, act }. act says what a click does:
      { into: a chip } or { to: a width of view } */
   function pick(o, d, span, v) {
-    if (span > 1.6e7) {
+    if (span > 3.8e7) {
       const p = onLevel(o, d, 0);
       if (!p) return null;
       const [ox, oz] = trayAt(chosen), i = Math.round((p[0] + ox) / TRAY.pitch) + 10, j = Math.round((p[2] + oz) / TRAY.pitch) + 6, k = j * TRAY.across + i;

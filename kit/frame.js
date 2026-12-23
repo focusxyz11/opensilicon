@@ -6,7 +6,8 @@ import { LEVELS } from './levels.js';
 import { HEATS } from './styles.js';
 import { word } from '../words/index.js';
 import { MACHINES } from '../lab/atlas.js';
-import { PULL, aSecond } from '../lab/numbers.js';
+import { PULL, aSecond, count } from '../lab/numbers.js';
+import { GOAL } from '../engines/copies.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -151,7 +152,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onAnswers, onB
       numberValue.textContent = `${heat.toFixed(0)}%`;
       alive.textContent = word('lab.frame.alive', { alive: aliveCount, all: fates.length, years });
       control.classList.toggle('used', v < supply.max - 0.001);
-      verdict.textContent = word(passes ? 'lab.frame.holds' : 'lab.frame.fails', { supply: `${v.toFixed(2)} V` });
+      verdict.textContent = word(passes ? 'lab.frame.holds' : 'lab.frame.fails', { supply: `${v.toFixed(2)} V`, switches: count(GOAL.copies) });
       if (Number(slider.value) !== v) slider.value = v;
       best.hidden = !b;
       if (b) best.textContent = word('lab.frame.best', { heat: `${b.heat.toFixed(0)}%`, supply: `${b.supply.toFixed(2)} V` });

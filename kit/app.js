@@ -257,10 +257,11 @@ function act(a) {
   if ('layer' in a) go(onIt(a.layer));
   else if ('into' in a) { ours = a.into; go('chip/real'); }
   else if (a.to) { if (words.isOpen()) words.go('lowwires/real'); else aim.zoom = zoomFor(a.to); }
-  else if (a.flip) {
+  else if ('flip' in a) {
     /* flipping shows at the level where things move: from a still one, go there first */
     const moving = dials.value('level') > 1.3;
-    hand = moving ? 1 - (hand ?? wantNow) : 1;
+    const now = hand ?? wantNow;
+    hand = moving ? now.map((v, i) => (i === a.flip ? 1 - v : v)) : now.map((_, i) => (i === a.flip ? 1 : 0));
     if (!moving) go(`${placeAt(aim.zoom).id}/larger`);
   }
 }
@@ -435,7 +436,10 @@ function drawStack(dt, { up, read, cut, under: u = 0, hold = false }) {
 }
 
 /* inside: the chip, its wires, the gate and the switch, at the mix of levels the dial is at. into: 0 at the stack, 1 inside */
-let wantNow = 0, flared = 0, flare = 0, on = 0, clock = 0, held = false;
+let wantNow = [0, 0], flared = 0, flare = 0, ons = [0, 0], clock = 0, held = false;
+/* what the inputs do by themselves: the switch's own goes on and off; the gate's two go through all four ways to be, one
+   changing at a time */
+const TURNS = [[1, 1], [0, 1], [0, 0], [1, 0]], EACH_WAY = 1.5;   // seconds for each way
 function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   stack.group.visible = false; room.visible = true;
   const zoom = dials.value('zoom'), level = dials.value('level'), weights = weightsAt(level), heat = dials.value('heat'), style = quieted(styleAt(weights), heat);
@@ -461,14 +465,17 @@ function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   const above = (1 - read) * mix(0.05, 0.17, smooth(0.5, 0.56, zoom) * smooth(0.68, 0.62, zoom));
   const [W, H] = size, own_ = [0, 0, W, H], c = cut ? own_.map((v, i) => mix(v, cut[i], read)) : own_;
   const fit = Math.max(0.5, wideOf() / Math.min(c[2] - c[0], (c[3] - c[1]) / 0.7));
+  /* seen from above, moving the aim down moves nothing on the page; where the page is tall and its foot full of words the picture is moved itself */
+  const lifted = 0.42 * (1 - Math.cos(f.tilt * near)) * smooth(1, 1.7, H / W) * (1 - read) * wideOf() / H;
   /* coming in from the stack, the view settles from a little further off. The caption takes the foot of the page, so the picture sits a little above the middle */
-  stage.setCamera({ span: span * (1 + above) * mix(1, fit, read) * (1 + 0.5 * (1 - smooth(0, 1, into))), aside: [(c[0] + c[2]) / 2 / W - 0.5, (c[1] + c[3]) / 2 / H - 0.5 + 0.3 * above], center: [center[0], center[1] - span * 0.085 * Math.max(1, 1.6 * H / W) * (1 - read), center[2]], tilt: clamp(mix(pose.tilt, f.tilt, near) + dials.value('tilt'), 0.12, 1.45), shade: mix(1.5, 0.9, near), turn: mix(pose.turn, f.turn, near) + dials.value('turn') });
+  stage.setCamera({ span: span * (1 + above) * mix(1, fit, read) * (1 + 0.5 * (1 - smooth(0, 1, into))), aside: [(c[0] + c[2]) / 2 / W - 0.5, (c[1] + c[3]) / 2 / H - 0.5 + 0.3 * above - lifted], center: [center[0], center[1] - span * 0.085 * Math.max(1, 1.6 * H / W) * (1 - read), center[2]], tilt: clamp(mix(pose.tilt, f.tilt, near) + dials.value('tilt'), 0.12, 1.45), shade: mix(1.5, 0.9, near), turn: mix(pose.turn, f.turn, near) + dials.value('turn') });
 
-  /* the input flips once a second where the level shows time slowed; elsewhere nothing visibly moves. A click takes it over */
+  /* the inputs flip by themselves where the level shows time slowed; elsewhere nothing visibly moves. A click takes them over */
   if (!held) clock += dt;
-  const want = level > 1.3 ? hand ?? (clock % 2 < 1 ? 1 : 0) : 0;
-  wantNow = want;
-  on += (want - on) * (still ? 1 : 1 - Math.exp(-dt / 0.09));
+  const wants = level > 1.3 ? hand ?? (atGate ? TURNS[Math.floor(clock / EACH_WAY) % 4] : [clock % 2 < 1 ? 1 : 0, 0]) : [0, 0];
+  wantNow = wants;
+  ons = ons.map((v, i) => v + (wants[i] - v) * (still ? 1 : 1 - Math.exp(-dt / 0.09)));
+  const on = ons[0], want = atGate ? wants[0] * wants[1] : wants[0];   // what changes with it: at the gate, whether the output wire is filled
   const supply = dials.value('supply'), push = pushAt(supply, threshold), hill = hillAt(on, push), height = stage.camera.position.y - center[1];
   const top = smooth(0.4, 0.95, level), bend = smooth(1.05, 1.95, level);
   chip.update({ span, height, style, pixels: H, power: clamp((supply - DIALS.supply.min) / (DIALS.supply.max - DIALS.supply.min), 0, 1), fates: answer.fates, ours, heat, job, need: heat > 0 ? lowestOf() : null, dt, still, leave: Math.max(smooth(0.3, 0.8, smooth(ZG, 1, zoom)), smooth(0.1, 0.5, level)) });
@@ -476,16 +483,16 @@ function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   if (want !== flared) { flared = want; flare = 1; }
   flare *= Math.exp(-dt / 0.55);
   const each = (supply / 1.8) ** 2, step = v => Math.round(v * 20) / 20, moves = level > 1.3, X = SIZE.gatePitch / 2;
-  const spots = heat > 0 ? { others: moves ? 0 : step(0.8 * each), at: [[-X, 0, 0], ...(atGate ? [[-X, SIZE.rowPitch, 0], [X, 0, step(each * (moves ? (want ? flare : 0) : 1))], [X, SIZE.rowPitch, step(each * (moves ? (want ? 0 : flare) : 1))]] : [[X, 0, step(each * (moves ? 0.25 + 0.75 * flare : 1))]])] } : null;
+  const spots = heat > 0 ? { others: moves ? 0 : step(0.8 * each), at: [[-X, 0, 0], ...(atGate ? [[-X, SIZE.rowPitch, 0], [X * 3, SIZE.rowPitch, 0], [X, 0, step(each * (moves ? (want ? flare : 0) : 0.6))], [X * 3, 0, step(each * (moves ? (want ? flare : 0) : 1))], [X, SIZE.rowPitch, step(each * (moves ? (want ? 0 : flare) : 1))]] : [[X, 0, step(each * (moves ? 0.25 + 0.75 * flare : 1))]])] } : null;
   /* the gate stands on the switch's ground: while it is in view the ground takes the gate's cut and keeps the switch's own marks off */
   place.update(atGate
-    ? { level: 0, top, bend, melt: Math.max(0, level - 2), own: 0, weights, style, hill, on, flow: 0, heat: 0, dt, camera: stage.camera, near: chip.near(), spots }
+    ? { level: 0, top, bend, melt: Math.max(0, level - 2), own: 0, weights, style, hill, on: 1, flow: 0, heat: 0, dt, camera: stage.camera, near: chip.near(), spots, rests: gate.rests(ons) }
     : { spots, level, weights, style, hill, on, flow: on * push, heat: each, dt, camera: stage.camera, near: chip.near() });
-  gate.update({ level: atGate ? level : 0, style, on, want, push, supply, dt, camera: stage.camera, shown: chip.near() * (1 - smooth(0.3, 0.8, toSwitch) > 0 ? 1 : 0), lift: toSwitch, height });
+  gate.update({ level: atGate ? level : 0, style, on: ons, want: wants, push, supply, dt, camera: stage.camera, shown: chip.near() * (1 - smooth(0.3, 0.8, toSwitch) > 0 ? 1 : 0), lift: toSwitch, height });
   /* a real edge is a little round; a plain section is drawn crisp */
   kit.bevel.value = Math.max(mix(0.45, 0.1, smooth(0.1, 0.9, level)), span * 0.0012);
   const out = gate.output();
-  words.clock(into < 1 ? 0 : clamp((level - 1.4) / 0.5, 0, 1), want === 1, atGate ? word('lab.frame.input', { input: want, reads: out.reads === 'neither' ? word('lab.numbers.neither') : out.reads }) : word(want ? 'lab.frame.gateOn' : 'lab.frame.gateOff'));
+  words.clock(into < 1 ? 0 : clamp((level - 1.4) / 0.5, 0, 1), want === 1, atGate ? word('lab.frame.input', { a: wants[0], b: wants[1], reads: out.reads === 'neither' ? word('lab.numbers.neither') : out.reads }) : word(want ? 'lab.frame.gateOn' : 'lab.frame.gateOff'));
   touch.tick(dt);
 
   /* a name belongs to its level: between two levels neither level's names are in the way */
@@ -538,7 +545,8 @@ function tick(now) {
   document.body.classList.toggle('whole', whole);
   document.body.classList.toggle('stack', up > 0.5);
   document.body.classList.toggle('changing', up > 0.5 && V('made') !== aim.made);
-  words.trouble(up > 0.5 ? { here: !whole && c.at.deep === problem, layer: word(`${LAYERS[problem].id}.rail`), why: word(`${which ? MACHINES[which].id : 'lab.frame'}.${limit}`), whole, ...answerTo(which, limit) } : null);
+  /* where the machine is held up is said at that layer, on its plate and inside it */
+  words.trouble(up > 0.5 || here_.layer === problem ? { here: !whole && here_.layer === problem, layer: word(`${LAYERS[problem].id}.rail`), why: word(`${which ? MACHINES[which].id : 'lab.frame'}.${limit}`), whole, ...answerTo(which, limit) } : null);
 
   /* stay at a place a little, and the browser keeps that you have been there */
   const settled = up > 0.5 ? up === 1 && (open === 0 || open === 1) && Number.isInteger(deep) && V('made') === aim.made : up === 0 && zoom === aim.zoom && Number.isInteger(level);
@@ -549,10 +557,12 @@ function tick(now) {
   /* the spine: which layer, between two of them too; inside, the wires lie between Block and Gate */
   const k = Math.max(0, layerOf(zoom)), next = LAYERS[k + 1]?.zoom, wires = up <= 0.5 && here_.layer === undefined;
   const gathered = up < 1 ? 1 : smooth(0, 1, open), of_ = A?.of ?? Array(COUNT).fill(0), ends = A?.ends ?? null, column = ends && !small() ? Math.max(...ends.map(e => e[1][0])) + 54 : null, stuck = of_.findIndex((m, i) => trouble(m) === i && (V('made') === aim.made ? m === which : true));
-  spine.update({ gathered, ends, column: column !== null && W - column > 250 ? column : null, at: up > 0.5 ? deep : next === undefined ? k : k + clamp((zoom - LAYERS[k].zoom) / (next - LAYERS[k].zoom), 0, 1), problem: up > 0.5 ? stuck : -1, show: (1 - Math.min(1, read * 3)) * smooth(0.55, 1, V('apart')), width: up > 0.5 ? '' : wide(B.span), wires, named: open < 0.5 ? named ?? overPlate : null, active: A?.active ?? null, takes: LAYERS.map((p, i) => ({ ...takesOf(p.id, MACHINES[of_[i]].id, numbers), new: MACHINES[of_[i]].changes.includes(p.id) })) });
+  spine.update({ gathered, ends, column: column !== null && W - column > 250 ? column : null, at: up > 0.5 ? deep : next === undefined ? k : k + clamp((zoom - LAYERS[k].zoom) / (next - LAYERS[k].zoom), 0, 1), problem: stuck, show: (1 - Math.min(1, read * 3)) * smooth(0.55, 1, V('apart')), width: up > 0.5 ? '' : wide(B.span), wires, named: open < 0.5 ? named ?? overPlate : null, active: A?.active ?? null, takes: LAYERS.map((p, i) => ({ ...takesOf(p.id, MACHINES[of_[i]].id, numbers), new: MACHINES[of_[i]].changes.includes(p.id) })) });
   frame.setGive(set.answers, waits.map(w => w.all), which, column, gathered);
-  const teller = whole && small() && A?.active != null ? LAYERS[A.active].id : null;
-  words.tell(teller ? { layer: teller, ...takesOf(teller, MACHINES[of_[A.active]].id, numbers) } : null);
+  /* what one word takes here: at the whole stack the column says it, and where there is no room for one, for the layer that
+     moves; go to a layer or into it, and its line comes along */
+  const teller = !whole ? here_.layer ?? null : small() ? A?.active ?? null : null;
+  words.tell(teller !== null ? { layer: LAYERS[teller].id, own: whole || (up > 0.5 && of_[teller] > 0), ...takesOf(LAYERS[teller].id, MACHINES[up > 0.5 ? of_[teller] : 0].id, numbers) } : null);
   words.linked(A?.link?.text ?? '', (A?.link?.w ?? 0) * (1 - Math.min(1, read * 3)));
   words.steps(...(up > 0.5 && !whole ? [here_.layer > 0 ? word('lab.frame.up', { layer: word(`${LAYERS[here_.layer - 1].id}.rail`) }) : null, here_.layer < COUNT - 1 ? word('lab.frame.down', { layer: word(`${LAYERS[here_.layer + 1].id}.rail`) }) : null] : [null, null]));
   words.stand(midOf(gathered));

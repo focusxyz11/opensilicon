@@ -104,9 +104,10 @@ export function machine(stage, group, b) {
 export function pack(stage, group, b, adds = false) {
   b.add('board', -46, 46, 0, 1.2, -20, 20);
   b.add('silicon', -43, 43, 1.2, 1.9, -17.8, 17.8);
-  const y = 1.9, cells = [], NX = 20, NZ = 14, die = [-15.5, 15.5, -14.5, 14.5];
+  const y = 1.9, cells = [], ACROSS = 12, DOWN = 12, die = [-15.5, 15.5, -14.5, 14.5];   // as many cores as the chip has, in its clusters (places/chip/blocks.js)
   b.add('dark', die[0] - 0.8, die[1] + 0.8, y, y + 1.6, die[2] - 0.8, die[3] + 0.8);
-  for (let i = 0; i < NX; i++) for (let k = 0; k < NZ; k++) { const w = (die[1] - die[0]) / NX, d = (die[3] - die[2]) / NZ, x0 = die[0] + i * w, z0 = die[2] + k * d; cells.push(b.add('wait', x0 + 0.14, x0 + w - 0.14, y + 1.6, y + 2.3, z0 + 0.18, z0 + d - 0.18)); }
+  { const lane = 0.7, w = (die[1] - die[0] - lane) / ACROSS, d = (die[3] - die[2] - 3 * lane) / DOWN;
+    for (let i = 0; i < ACROSS; i++) for (let k = 0; k < DOWN; k++) { const x0 = die[0] + i * w + (i > 5 ? lane : 0), z0 = die[2] + k * d + Math.floor(k / 3) * lane; cells.push(b.add('wait', x0 + 0.16, x0 + w - 0.16, y + 1.6, y + 2.3, z0 + 0.16, z0 + d - 0.16)); } }
   const roads = [], sides = [-1, 1], hands = [], high = 0.9 + 7 * 0.82 + 0.6;
   for (const s of sides) for (let k = -1; k <= 1; k++) {
     const cz = k * 11.4, x0 = s < 0 ? -41.6 : 26.4, x1 = x0 + 15.2;

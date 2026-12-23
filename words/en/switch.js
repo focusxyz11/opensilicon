@@ -22,9 +22,9 @@ export default {
     },
     real: {
       name: 'One switch',
-      lead: 'A gate every {pitch}, each wrapped around three sheets of silicon. Point at a part to ask it.',
+      lead: "One of IBM's, for those of the chip above are not published: a gate every {pitch}, wrapped round three sheets of silicon.",
       body: [
-        'This is a transistor as IBM built it for its 2 nm test chip. The [[gate]] reaches only {glen} along the current.',
+        'This is not a switch of the chip above. Nobody has published one of those in such detail, so here stands the one IBM built for its 2 nm test chip: a newer kind, and the same idea. The [[gate]] reaches only {glen} along the current.',
         "A switch should be on or off. A real one is never quite off: the one we can measure freely, SkyWater's, passes {on} for each micrometre of its width when on, and still leaks {off} when off."
       ],
       asks: [

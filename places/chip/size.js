@@ -1,19 +1,21 @@
-/* The chip around the switch, at true size, in nanometres: the die, the bumps that join it to its package, its
-   blocks (blocks.js), and the wiring between them and the switches. Little of this is published for IBM's 2 nm test chip, so each size says
-   where it comes from: a sourced fact, a rule of a sourced fact, or drawn to fit. The frame says on screen that the
-   wiring is another chip's. Pure: tested in node. */
+/* The chip on the stack, at true size, in nanometres: the die, the bumps that join it to its package, its blocks
+   (blocks.js), and the wiring between them and the switches. The die is NVIDIA's H100, the one on the stack. Nobody
+   publishes its wires and switches in such detail, so the wiring is Intel's and the switches are IBM's, and the frame
+   says so on screen. Each size says where it comes from: a sourced fact, a rule of a sourced fact, or drawn to fit.
+   Pure: tested in node. */
 
 import { figure } from '../../engines/data/facts.js';
 import { SIZE } from '../switch/size.js';
 import { PLACES } from '../../lab/atlas.js';
+import { through } from '../../kit/curve.js';
 
 const W = 'intel-4-wiring';
 
 export const DIE = {
-  side: 12e6,       // drawn: IBM says only "a chip the size of a fingernail"
-  thick: 775e3      // the standard thickness of a 300 mm wafer, which this chip was made on (SEMI M1)
+  side: Math.sqrt(figure('nvidia-h100', 'die').value) * 1e6,   // its area is sourced; that it is square is drawn
+  thick: 775e3      // the standard thickness of a 300 mm wafer (SEMI M1)
 };
-export const BUMP = { pitch: 150e3, across: 80e3, tall: 55e3 };   // drawn: typical of the bumps that join a die to its package
+export const BUMP = { pitch: 360e3, across: 110e3, tall: 70e3 };   // drawn: larger and far fewer than the real ones, to be seen
 export const COAT = 8e3;                                          // drawn: the die's top coat, under the bumps
 
 /* The wiring, from the lowest layer up. `along`: the way its wires run, x across the gates or z along them; layers
@@ -36,7 +38,7 @@ export const STACK_TOP = LAYERS.at(-1).y + LAYERS.at(-1).tall;   // the top of t
 
 /* The chips around it: the 240 the copies engine follows, laid out on the set as they come off a wafer. The spacing
    is drawn. The one gone into is brought to the origin. */
-export const TRAY = { across: 20, deep: 12, pitch: 17e6 };
+export const TRAY = { across: 20, deep: 12, pitch: 40e6 };
 export const trayAt = i => [(i % TRAY.across - 10) * TRAY.pitch, (Math.floor(i / TRAY.across) - 6) * TRAY.pitch];
 
 /* The one piece of wiring that is looked at from the side: layers M15 down to M1, each cut out a little wider than
@@ -48,9 +50,9 @@ export const halfOf = i => PIECE.half + (PIECE.top - i) * PIECE.step;
    `from` to `to`, the uppermost first: the top coat and its bumps, the two thick layers of wiring, then the layers of
    the piece one after another, then the front of the lowest layer; its back is left on. Between them there is time
    to look: the blocks under the coat, and the piece standing on its own. */
-export const VIEW = { tray: 2.3e8, chip: 2.4e7, blocks: 6.4e6, wiring: 8.6e3, gate: 430, switch: 300 };
+export const VIEW = { tray: 5.4e8, chip: 5.6e7, blocks: 1.05e7, wiring: 8.6e3, gate: 430, switch: 300 };
 export const LIFTS = (() => {
-  const out = [{ what: 'coat', from: 1.9e7, to: 9e6 }, { what: 'M17', layer: 17, from: 1.15e5, to: 3.4e4 }, { what: 'M16', layer: 16, from: 3.2e4, to: 1.15e4 }];
+  const out = [{ what: 'coat', from: 4.4e7, to: 1.8e7 }, { what: 'M17', layer: 17, from: 1.15e5, to: 3.4e4 }, { what: 'M16', layer: 16, from: 3.2e4, to: 1.15e4 }];
   const from = 7000, to = 1250, n = PIECE.top;
   for (let k = 0; k < n; k++) out.push({ what: `M${n - k}`, layer: n - k, from: from * (to / from) ** (k / n), to: from * (to / from) ** ((k + 1) / n) });
   out.push({ what: 'M0', layer: 0, from: to, to: 700 });
@@ -62,24 +64,6 @@ export const LIFTS = (() => {
 const zoomOf = id => PLACES.find(p => p.id === id).zoom;
 export const STOPS = { tray: 0, chip: zoomOf('chip'), blocks: zoomOf('blocks'), wiring: zoomOf('wiring'), gate: zoomOf('gate') };
 export const PACE = { gate: STOPS.gate };
-const MARKS = (() => {
-  const at = [[0, VIEW.tray], [STOPS.chip, VIEW.chip], [0.19, 9e6], [STOPS.blocks, VIEW.blocks], [0.36, 1.5e5], [0.43, 3.6e4], [0.51, 1.15e4], [STOPS.wiring, VIEW.wiring], [0.63, 7000], [0.77, 1250], [0.82, 640], [STOPS.gate, VIEW.gate]];
-  return { z: at.map(a => a[0]), y: at.map(a => Math.log(a[1])) };
-})();
-/* a curve through the marks that never turns back (Fritsch and Carlson's slopes) */
-const SLOPES = (() => {
-  const { z, y } = MARKS, n = z.length, d = [], m = new Array(n);
-  for (let i = 0; i < n - 1; i++) d.push((y[i + 1] - y[i]) / (z[i + 1] - z[i]));
-  m[0] = d[0];
-  m[n - 1] = d[n - 2];
-  for (let i = 1; i < n - 1; i++) m[i] = d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]);
-  return m;
-})();
 /* the width of the view, in nm, at a place on the zoom dial, down to the gate */
-export function spanAt(zoom) {
-  const { z, y } = MARKS, v = Math.max(0, Math.min(PACE.gate, zoom));
-  let i = 0;
-  while (i < z.length - 2 && v > z[i + 1]) i++;
-  const h = z[i + 1] - z[i], t = (v - z[i]) / h, t2 = t * t, t3 = t2 * t;
-  return Math.exp((2 * t3 - 3 * t2 + 1) * y[i] + (t3 - 2 * t2 + t) * h * SLOPES[i] + (-2 * t3 + 3 * t2) * y[i + 1] + (t3 - t2) * h * SLOPES[i + 1]);
-}
+const wide = through([[0, VIEW.tray], [STOPS.chip, VIEW.chip], [0.19, 1.8e7], [STOPS.blocks, VIEW.blocks], [0.36, 1.5e5], [0.43, 3.6e4], [0.51, 1.15e4], [STOPS.wiring, VIEW.wiring], [0.63, 7000], [0.77, 1250], [0.82, 640], [STOPS.gate, VIEW.gate]].map(([z, nm]) => [z, Math.log(nm)]));
+export const spanAt = zoom => Math.exp(wide(Math.max(0, Math.min(PACE.gate, zoom))));

@@ -48,14 +48,15 @@ export function createMarks(stage) {
     };
   }
 
-  /* the paper profile of Idea over the places xs, `depth` deep, its front at z = 0, with an ink line along its top */
-  function profile(group, xs, depth = 20) {
+  /* the paper profile of Idea over the places xs, `depth` deep, its front at z = `front`, with an ink line along its top
+     from x = `from` on */
+  function profile(group, xs, depth = 20, front = 0, from = -Infinity) {
     const geo = new THREE.BufferGeometry(), at = new Float32Array(xs.length * 12), idx = [], lineIdx = [];
     geo.setAttribute('position', new THREE.BufferAttribute(at, 3));
     for (let i = 0; i < xs.length - 1; i++) {
       const a = i * 4, b = a + 4;
       idx.push(a, a + 1, b + 1, a, b + 1, b, a + 2, a + 3, b + 3, a + 2, b + 3, b + 2);
-      lineIdx.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2);
+      if (xs[i] >= from) lineIdx.push(i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2);
     }
     geo.setIndex(idx);
     const slab = new THREE.Mesh(geo, new THREE.MeshToonMaterial({ color: PAPER, gradientMap: tones, transparent: true }));
@@ -63,7 +64,7 @@ export function createMarks(stage) {
     lineGeo.setAttribute('position', new THREE.BufferAttribute(lp, 3));
     lineGeo.setIndex(lineIdx);
     const line = new THREE.Mesh(lineGeo, new THREE.MeshBasicMaterial({ color: INK, transparent: true, side: THREE.DoubleSide }));
-    for (const m of [slab, line]) { m.frustumCulled = false; m.visible = false; group.add(m); }
+    for (const m of [slab, line]) { m.frustumCulled = false; m.visible = false; m.position.z = front; group.add(m); }
     return {
       /* f(x): the height at x; bottom: where the slab's front ends; show: 0 to 1 */
       set(f, bottom, show) {

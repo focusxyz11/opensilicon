@@ -10,7 +10,7 @@ export default {
       name: 'A city that waits',
       lead: 'Grey calculates, when it gets numbers. Cream remembers, a little. Most of it waits.',
       body: [
-        "One of today's largest chips holds {transistors} switches on {die}. There is room on it for thousands of [[calculators|logic]], and beside them for only a little [[memory]]. So most numbers come in over [[the edge|io]].",
+        "One of today's largest chips holds {transistors} switches on {die}. They make {cores} cores, in {clusters} clusters, and each core is full of [[calculators|logic]]. Beside them there is room for only a little [[memory]]. So most numbers come in over [[the edge|io]].",
         'What looks like one thing is a few kinds of block, copied and put side by side. Without that nobody could design it at all.'
       ],
       asks: [
@@ -18,13 +18,14 @@ export default {
         'What does a real one look like?'
       ],
       keeps: 'The kinds of block a chip has, and how few of them work at once.',
-      guess: 'The floor plan. It is a strip of the one we drew for the chip at Real.'
+      guess: 'Where each thing lies, for no floor plan is published. The plate is a strip of the one you find inside.'
     },
     real: {
       name: 'One chip, and its neighbours',
-      lead: 'Face up, as it was made. Lower the voltage and see which of them live.',
+      lead: 'The same chip at true size, face up, as it was made. Lower the voltage and see which of them live.',
       body: [
-        'In its package the chip lies face down on its bumps. Through them come its data and its power, and nothing else. One bump is lit: it brings the supply, the {supply} you set, and one blue wire carries it from here to a single gate. Follow it down.',
+        'It is one of the largest chips there are: {die}, with {transistors} switches. You can see its {clusters} clusters, and the cores in them. About one in twelve of its cores is switched off when it is sold, so that a chip with a fault in it can still be used.',
+        'In its package it lies face down on its bumps. Through them come its data and its power, and nothing else. One bump is lit: it brings the supply, the {supply} you set, and one blue wire carries it from here to a single gate. Follow it down.',
         'All these chips were made from the same drawing, and no two came out the same. A switch is so small that a few atoms more or less change the voltage it turns on at. A chip works only if its worst switch works: with {copies} switches each, at {supply}, {alive} of 240 still work after {years}.',
         'Pull the number of switches down and the unlucky ones get rare. Push it up, and on every chip somebody is unlucky. The drawing never changed.'
       ],
@@ -34,8 +35,8 @@ export default {
         'What is under the lid?',
         'Where does the heat come from?'
       ],
-      keeps: 'True size: bare chips, face up.',
-      guess: 'How they are laid out, and the size of a chip and of its bumps: IBM says only "the size of a fingernail".'
+      keeps: "True size, and as many clusters and cores as its makers say. How a switch fails is measured on SkyWater's: this chip's are not published.",
+      guess: 'Where each part lies, and that the chip is square. Its bumps are drawn far too large and too few.'
     }
   },
   follow: {

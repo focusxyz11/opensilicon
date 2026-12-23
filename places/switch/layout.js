@@ -97,7 +97,7 @@ export function layout(bend = 0) {
     for (let r = -FAR_ROWS; r <= FAR_ROWS; r++) {
       const c = r * s.rowPitch, to = near && ROWS.includes(r) ? parts : far;
       to[isP(r) ? 'sige' : 'doped'].push([x0, x1, 0, s.rise, c - s.side, c + s.side]);
-      to.contact.push([mid - 7, mid + 7, s.rise, s.rise + s.contact, c - 12, c + 12]);
+      to.contact.push([mid - 7, mid + 7, s.rise, s.rise + s.contact, c - s.plug, c + s.plug]);
     }
   }
   /* the first copper wires, the lowest layer of the wiring: they run across the gates, and those in front of BARED

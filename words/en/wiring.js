@@ -17,7 +17,7 @@ export default {
         'What if chips were stacked, so wires went up and not out?',
         'How thin can a wire get?'
       ],
-      keeps: 'Every layer at true size, cut out and drawn apart.',
+      keeps: 'Every layer at true size, cut out and drawn apart. The wiring is Intel 4\'s: that of the chip above is not published.',
       guess: 'Every layer above the five lowest. The blue light is ours too.'
     }
   },

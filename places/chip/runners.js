@@ -14,7 +14,7 @@ export function createRunners(group, kit, y) {
   kit.warm(mesh, i => (i < NEAR * 2 ? 0.62 : 1));
   const mid = b => [(b[0] + b[1]) / 2, (b[2] + b[3]) / 2], far = b => Math.hypot(...mid(b));
   const from = [
-    ...BLOCKS.filter(b => b[4] === 'memory' && far(b) > 4e5 && far(b) < 4.6e6).sort((a, b) => far(a) - far(b)).filter((_, i, l) => i % Math.max(1, Math.floor(l.length / NEAR)) === 0).slice(0, NEAR).map(mid),
+    ...BLOCKS.filter(b => b[4] === 'memory' && b[5] === 2 && far(b) > 9e5 && far(b) < 9e6).sort((a, b) => far(a) - far(b)).filter((_, i, l) => i % Math.max(1, Math.floor(l.length / NEAR)) === 0).slice(0, NEAR).map(mid),
     ...BLOCKS.filter(b => b[4] === 'io').filter((_, i) => i % 2 === 0).slice(0, FAR).map(b => [Math.sign(b[0]) * half, mid(b)[1]])
   ];
   let clock = 0;
