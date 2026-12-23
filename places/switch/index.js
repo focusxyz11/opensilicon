@@ -31,7 +31,7 @@ export const view = {
     real: { span: 300, center: [0, 36, 0], tilt: 0.34, turn: 0.56 },
     cutaway: { span: 215, center: [0, 44, 0], tilt: 0.14, turn: 0.26 },
     larger: { span: 112, center: [0, 36, 0], tilt: 0.08, turn: 0.1 },
-    idea: { span: 100, center: [0, 30, -6], tilt: 0.27, turn: 0.22 }
+    idea: { span: 114, center: [0, 30, -6], tilt: 0.27, turn: 0.22 }
   }
 };
 

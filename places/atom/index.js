@@ -29,7 +29,7 @@ export function crystal() {
 
 export function createAtom(stage, kit) {
   const { THREE, scene } = stage, atoms = crystal(), far = p => Math.hypot(p[0] - 0.5, p[1] - (EDGE - 0.62), p[2] * 3), guest = atoms.reduce((m, p, i) => (far(p) < far(atoms[m]) ? i : m), 0);
-  const look = new THREE.MeshStandardMaterial({ roughness: 0.72, metalness: 0.08 }), balls = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 20, 14), look, atoms.length), m4 = new THREE.Matrix4(), c = new THREE.Color(), warm = new THREE.Color(FLOWS.heat), mixed = new THREE.Color();
+  const look = new THREE.MeshStandardMaterial({ roughness: 0.72, metalness: 0.08 }), balls = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 20, 14), look, atoms.length), m4 = new THREE.Matrix4(), c = new THREE.Color(), warm = new THREE.Color(FLOWS.heat), mixed = new THREE.Color(), solid = new THREE.Color();
   balls.frustumCulled = false;
   balls.castShadow = balls.receiveShadow = true;
   balls.visible = false;
@@ -39,14 +39,15 @@ export function createAtom(stage, kit) {
   let clock = 0, key = '';
 
   return {
-    /* state: { show: the atoms are bared, 0 to 1, style, heat: 0 to 1, dt, still } */
-    update({ show, style, heat, dt, still }) {
+    /* state: { show: the atoms are bared, 0 to 1, near: from far off they are as dark as the solid they are, close by the light
+       falls on each, 0 to 1, style, heat: 0 to 1, dt, still } */
+    update({ show, near, style, heat, dt, still }) {
       balls.visible = show > 0;
       if (!balls.visible) return;
       if (!still) clock += dt;
       /* they stand still. Only while heat is followed they tremble, for that is what heat is: far slower than the real
          ones, and further */
-      const shake = heat * 0.02, now = `${show.toFixed(3)}${heat.toFixed(2)}`;
+      const shake = heat * 0.02, now = `${show.toFixed(3)}${heat.toFixed(2)}${near.toFixed(2)}`;
       if (shake > 0 || now !== key) atoms.forEach((p, i) => {
         const back = -p[2] < BARE * show + R ? 1 : 0, w = 2.6 + 2.2 * chance(i), at = k => (shake ? shake * (0.4 + 0.6 * warmth(p)) * Math.sin(clock * w + 6.28 * chance(i + k * 977)) : 0);
         m4.makeScale(R * back, R * back, R * back).setPosition(p[0] + at(1), p[1] + at(2), p[2] + at(3) - sunk(p));
@@ -55,12 +56,14 @@ export function createAtom(stage, kit) {
       if (shake > 0 || now !== key) balls.instanceMatrix.needsUpdate = true;
       if (now !== key) {
         key = now;
+        rgb(solid, style.materials.sheet.color).multiplyScalar(0.62);
         /* the deeper in, the darker: light falls in from the front */
         atoms.forEach((p, i) => {
           const deep = Math.min(1, (sunk(p) - p[2]) / BARE), h = warmth(p);
           if (i === guest) c.copy(warm); else rgb(c, style.materials.silicon.color).lerp(new THREE.Color('#aeb6c2'), 0.62 * (1 - heat * 0.5));
           if (i !== guest) c.lerp(mixed.copy(tones[0]).lerp(tones[1], h), heat * (0.4 + 0.55 * h));
-          balls.setColorAt(i, c.multiplyScalar(1 - 0.76 * deep));
+          c.multiplyScalar(1 - 0.76 * deep);
+          balls.setColorAt(i, c.lerp(solid, 1 - near));
         });
         balls.instanceColor.needsUpdate = true;
               }

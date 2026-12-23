@@ -496,7 +496,7 @@ function drawInside(dt, now, { into, read, cut, under: u = 0 }) {
   place.update(atGate
     ? { level: 0, top, bend, melt: Math.max(0, level - 2), own: 0, weights, style, hill, on: 1, flow: 0, heat: 0, dt, camera: stage.camera, near: chip.near(), spots, rests: gate.rests(ons) }
     : { spots, level, weights, style, hill, on, flow: on * push, heat: each, dt, camera: stage.camera, near: chip.near(), open: opened, bare: BARE * bared });
-  atom.update({ show: bared, style, heat, dt, still });
+  atom.update({ show: bared, near: smooth(11, 3.6, span), style, heat, dt, still });
   gate.update({ level: atGate ? level : 0, style, on: ons, want: wants, push, supply, dt, camera: stage.camera, shown: chip.near() * (1 - smooth(0.3, 0.8, toSwitch) > 0 ? 1 : 0), lift: toSwitch, height });
   /* a real edge is a little round; a plain section is drawn crisp */
   kit.bevel.value = Math.max(Math.min(mix(0.45, 0.1, smooth(0.1, 0.9, level)), span * 0.012), span * 0.0012);
