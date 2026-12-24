@@ -67,17 +67,17 @@ export default {
   geometry: {
     ask: 'Is the ceiling of intelligence fundamentally a geometry problem: packing parts close to communicate, while spreading them apart to stay cool?',
     stands: 'To think together, parts must be close. To stay cool, they must be apart.',
-    drag: 'Drag across to spread the parts, up to add more.',
-    dare: 'How many parts can you fit if trips and heat may each grow by a tenth at most?',
-    won: '{score} parts. A flat sheet will not give you many more. What other shape would you try?',
+    drag: 'Pull it wide, lift it into layers, push coolant through.',
+    dare: 'Twice the parts, with trips and heat up a tenth at most.',
+    won: '{score}. What does each of those cost to build?',
     lost: 'Too far, or too hot.',
-    reads: { parts: 'parts', trip: 'as long a trip', heat: 'as hot in the middle' },
-    labels: {},
+    reads: { trip: 'as long a trip', heat: 'as hot at worst', room: 'as much room' },
+    labels: { coolant: 'coolant', trip: 'trips between parts', busy: 'some work harder', took: 'Layers: {sheets}, channels: {channels}, room: {room}' },
     chip: 'Moving a number across a chip costs far more than computing with it. So memory and logic are packed closer, and packed parts trap heat.',
     ai: 'AI machines are held back less by their switches than by moving data and removing heat. Whole buildings are laid out around both.',
     beyond: 'A brain is a folded sheet with its wiring inside. A city is pulled the same two ways.',
     open: 'Is there a shape that escapes the trade, or does every shape only move it?',
-    guess: 'The whole sheet: a model of the trade, not of a chip.'
+    guess: 'The whole sheet: a model of the trade, not of a chip. The heat is worked out, but how far it spreads and how cold a channel is are ours.'
   },
   fluid: {
     ask: 'Where should the line fall between fixed structure and fluid adaptation?',
@@ -97,17 +97,17 @@ export default {
   efficiency: {
     ask: 'Why does efficiency fuel consumption?',
     stands: 'Every answer takes less energy each year. All of them together take more.',
-    drag: 'Drag across for cheaper answers, up for a hungrier world.',
+    drag: 'Slide along the line, bend its end, tighten the ring.',
     dare: 'Make an answer four times cheaper, and use less energy in all.',
-    won: 'Down to {score} of the energy. But you did it by making the world ask for less. Whose hand is on that dial?',
+    won: '{score} Whose hand is on that?',
     lost: 'Four times cheaper, please, and less in all.',
-    reads: { each: 'energy for one answer', asked: 'as many answers', total: 'the energy in all' },
-    labels: { today: 'all of today\'s energy', more: 'more than today', less: 'less than today', cheaper: 'answers get cheaper' },
+    reads: { each: 'energy for each', asked: 'as many answers', total: 'energy in all' },
+    labels: { today: 'dashed: all of today\'s energy', more: 'more than today', less: 'less than today', cheaper: 'answers get cheaper', away: 'turned away', price: 'the price of an answer', gaveNone: '{energy} of the energy, because the world asks for less.', gaveAway: '{energy} of the energy, and {away} of those who ask are turned away.', gavePrice: '{energy} of the energy, at {price} of the old price.', both: '{energy} of the energy, at {price} of the old price, with {away} turned away.' },
     chip: 'A better chip makes each task cheaper, so people find more tasks. So far the growth has won.',
     ai: 'AI data centres are planned around the power they can get. Do better chips shrink that need, or feed it?',
     beyond: 'Jevons saw it with coal and steam engines in 1865. It comes back with roads and with light.',
     open: 'Is there anything people stop wanting more of once it is nearly free?',
-    guess: 'The appetite. Nobody knows the real one.'
+    guess: 'The appetite, and that it is the same at every price. Nobody knows the real one.'
   },
   trust: {
     ask: 'What can trust rest on when a system is too complex to inspect or test?',

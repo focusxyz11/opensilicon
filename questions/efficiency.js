@@ -1,20 +1,58 @@
-/* Every dot an answer, as large as the energy it takes, against the ring of all that is spent today; and where it goes. */
-import engine, { totalOf } from '../engines/rebound.js';
+/* Every dot an answer, as large as the energy it takes, against the ring of all that is spent today; and where it goes. The
+   hand holds how cheap an answer gets, how the world's appetite bends the line, and a ring round all that may be spent: who
+   comes after that is turned away. From the second time on it holds the price as well. */
+import engine, { MOST, wantOf } from '../engines/rebound.js';
+import { hands } from '../lab/hands.js';
 import { pct, times } from '../kit/say.js';
 
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), CHEAPEST = 6.8, LEAST = 0.4, HUNGRIEST = 1.5, DOTS = 40, HIGH = Math.log(3.4);
+const H = hands('efficiency', { cheaper: 2, appetite: 1, passed: 1, limit: 2.4 }, (u, v, s) => { s.cheaper = 8 ** (u * 0.92); s.appetite = LEAST + (HUNGRIEST - LEAST) * v; });
 export default {
-  engine, start: [0.34, 0.45], two: true, better: 'low',
-  input: (u, v) => ({ cheaper: 8 ** u, appetite: 0.5 + 1.25 * v }),
-  read: (o, say, i) => ({ reads: [[pct(1 / i.cheaper, 0), 'each'], [times(o.values.asked), 'asked'], [times(o.values.total), 'total', o.values.total > 1.01]], score: o.values.total, said: pct(o.values.total, 0) }),
-  draw(g, o, say, i) {
-    const { P, B, lab } = g, wide = B.w > 560, lw = wide ? B.w * 0.46 : B.w, lh = wide ? B.h : B.h * 0.56, R = Math.min(lw, lh) * 0.24, cx = B.x + lw / 2, cy = B.y + lh / 2, n = Math.min(1700, Math.round(40 * o.values.asked)), s = R / Math.sqrt(40) * Math.sqrt(1 / i.cheaper);
-    for (let k = 0; k < n; k++) { const q = s * Math.sqrt(k + 0.5), a = k * 2.399963; g.dot(cx + q * Math.cos(a), cy + q * Math.sin(a), Math.max(0.9, s * 0.47), q > R ? P.hot : P.ink, 0.8); }
-    g.ring(cx, cy, R, P.ink, 1.6, 1, [6, 5]);
-    lab(cx, cy - Math.max(R, s * Math.sqrt(n)) - 28, say('labels.today'), 'c');
-    const px = wide ? B.x + lw + 50 : B.x, py = wide ? B.y + 10 : B.y + lh + 20, w = B.x + B.w - px, h = B.y + B.h - py - 24, X = k => px + w * Math.log(k) / Math.log(8), Y = t => Math.max(py, Math.min(py + h, py + h * (0.5 - Math.log(t) / Math.log(64)))), up = o.values.total > 1.01;
-    g.box(px, py, w, h / 2, P.hot, 0.07); g.box(px, py + h / 2, w, h / 2, P.accent, 0.08); g.line([[px, py + h / 2], [px + w, py + h / 2]], P.quiet, 1, [6, 5]);
-    g.line(Array.from({ length: 41 }, (_, k) => { const m = 8 ** (k / 40); return [X(m), Y(totalOf(1 / m, i.appetite))]; }), up ? P.hot : P.ink, 2.6);
-    g.knob(X(i.cheaper), Y(o.values.total));
-    lab(px + 12, py + 10, say('labels.more')); lab(px + 12, py + h - 26, say('labels.less')); lab(px + w, py + h + 8, say('labels.cheaper'), 'r');
-  }
+  engine, two: true, better: null,
+  get start() { H.begin(); return [0.36, H.s.turn % 3 === 2 ? 0.95 : 0.66]; },
+  input: (u, v) => { const s = H.state(u, v); return { cheaper: s.cheaper, appetite: s.appetite, passed: s.passed, limit: Math.min(MOST, s.limit) }; },
+  read: (o, say, i) => {
+    const away = o.values.away > 0.004, dear = o.values.price > 1 / i.cheaper + 0.01;
+    return { reads: [[pct(1 / i.cheaper, 0), 'each'], [times(o.values.given), 'asked'], [times(o.values.total), 'total', o.values.total > 1.01]], score: null, said: say(`labels.${away && dear ? 'both' : away ? 'gaveAway' : dear ? 'gavePrice' : 'gaveNone'}`, { energy: pct(o.values.total, 0), away: pct(o.values.away, 0), price: pct(o.values.price, 0) }) };
+  },
+  draw: H.draw((g, o, say, i, h) => {
+    const { P, B, lab } = g, wide = B.w > 560, priced = h.turn > 0, below = priced ? 58 : 0, lw = wide ? B.w * 0.46 : B.w, all = wide ? B.h : B.h * 0.62, lh = all - below, R = Math.min(lw, lh - 22) * 0.3, cx = B.x + lw / 2, cy = B.y + 22 + (lh - 22) / 2;
+    /* the answers, from the middle outward: those within today's ring, those beyond it, and those turned away */
+    const n = Math.round(DOTS * o.values.asked), s = R / Math.sqrt(DOTS * i.cheaper), ring = R * Math.sqrt(i.limit);
+    for (let k = 0; k < n; k++) {
+      const q = s * Math.sqrt(k + 0.5), a = k * 2.399963, x = cx + q * Math.cos(a), y = cy + q * Math.sin(a), r = Math.max(0.9, s * 0.47);
+      if (k >= DOTS * o.values.given) g.ring(x, y, r * 0.86, P.quiet, 1, 0.55); else g.dot(x, y, r, q > R ? P.hot : P.ink, q > R ? 0.72 : 0.66);
+    }
+    g.ring(cx, cy, R, P.ink, 1.6, 0.9, [6, 5]);
+    g.ring(cx, cy, ring, P.accent, h.over === 'limit' ? 3 : 2);
+    const a = wide ? -0.62 : 0.4, grip = [cx + ring * Math.cos(a), cy + ring * Math.sin(a)], dist = p => Math.hypot(p[0] - cx, p[1] - cy);
+    h.hold('limit', { at: grip, near: p => Math.abs(dist(p) - ring) < 13 || Math.hypot(p[0] - grip[0], p[1] - grip[1]) < 24, by: [R / 25, R / 25], to: (p, st) => { st.limit = clamp((dist(p) / R) ** 2, 0.3, 2.7); } });
+    g.knob(...grip);
+    h.way(cx, B.y - 8, say('labels.today'), 'machine/real.supply', 'c');
+    if (o.values.away > 0.004 && wide) lab(cx, cy + Math.max(ring, s * Math.sqrt(n)) + 10, say('labels.away'), 'c');
+
+    /* what one answer costs those who ask: the energy in it, and what is kept of the saving */
+    if (priced) {
+      const w = Math.min(lw - 20, 300), x = cx - w / 2, y = B.y + all - 26, cost = 1 / i.cheaper, X = x + w * o.values.price;
+      g.box(x, y, w, 12, P.ink, 0.08); g.box(x, y, w * o.values.price, 12, P.warm, 0.75); g.box(x, y, w * cost, 12, P.ink, 0.75);
+      lab(x + w, y - 22, say('labels.price'), 'r');
+      h.hold('price', { at: [X, y + 6], by: [w / 50, 0], to: ([px], st) => { st.passed = clamp((1 - (px - x) / w) / Math.max(0.02, 1 - cost), 0, 1); } });
+      g.knob(X, y + 6);
+    }
+
+    /* where the whole of it goes, as an answer gets cheaper */
+    const px = wide ? B.x + lw + 50 : B.x, py = wide ? B.y + 10 : B.y + all + 16, w = B.x + B.w - px - 22, high = B.y + B.h - py - 26, X = k => px + w * Math.log(k) / Math.log(8), Y = t => clamp(py + high * (0.5 - Math.log(t) / (2 * HIGH)), py, py + high), up = o.values.total > 1.01;
+    const along = f => Array.from({ length: 61 }, (_, k) => { const m = 8 ** (k / 60); return [X(m), Y(f(wantOf(1 / m, i.appetite, i.passed)))]; });
+    g.box(px, py, w, high / 2, P.hot, 0.07); g.box(px, py + high / 2, w, high / 2, P.accent, 0.08); g.line([[px, py + high / 2], [px + w, py + high / 2]], P.quiet, 1, [6, 5]);
+    g.line(along(t => t), up ? P.hot : P.ink, 2, [3, 5], 0.6);
+    g.line(along(t => Math.min(t, i.limit)), up ? P.hot : P.ink, 2.8);
+    if (wide) { lab(px + 12, py + 10, say('labels.more')); lab(px + 12, py + high - 24, say('labels.less')); }
+    h.way(px + w, py + high + 7, say('labels.cheaper'), 'switch/stack.pull', 'r');
+    const end = [X(8), Y(wantOf(1 / 8, i.appetite, i.passed))], least = 1 - i.passed * 7 / 8;
+    h.hold('appetite', { at: end, by: [0, high / 40], to: ([, y], st) => { if (least > 0.97) return; const t = Math.exp((0.5 - (y - py) / high) * 2 * HIGH); st.appetite = clamp(Math.log(t * 8) / -Math.log(least), LEAST, HUNGRIEST); } });
+    g.knob(...end);
+    const dot = [X(i.cheaper), Y(o.values.total)];
+    h.hold('cheaper', { at: dot, by: [w / 50, 0], to: ([x], st) => { st.cheaper = clamp(8 ** ((x - px) / w), 1, CHEAPEST); } });
+    g.knob(...dot);
+  })
 };
