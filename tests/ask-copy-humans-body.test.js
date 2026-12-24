@@ -8,7 +8,7 @@ import { runEngine } from '../engines/contract.js';
 import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
 import grip, { KINDS, SQUEEZE, asInput as shape, outlineOf } from '../engines/grip.js';
-import looking, { ASKED, CROWD, NAMES, WIDEST, fits } from '../engines/looking.js';
+import looking, { ASKED, CROWD, MIDDLE, NAMES, WIDEST, fits, vaseAt, yoursFor } from '../engines/looking.js';
 import scribe, { COPIES, FIRST, LESSONS, armsOf, asInput, lineOf } from '../engines/scribe.js';
 
 test('every way out of these pictures leads to a thing that is there', () => {
@@ -53,24 +53,27 @@ test('when each learns from the one before it, what one got wrong the next learn
   assert.ok(teach(0.2, [LESSONS, 40, 40, 40, 40], { row: 1 }).values.off < teach(0.2, [10, 40, 40, 40, 40], { row: 1 }).values.off, 'who comes first counts for all');
 });
 
-const look = i => runEngine(looking, { made: ASKED, halo: WIDEST, ...i }), OTHERS = [{}, { foot2: 0.31, belly2: 0.33, high2: 0.54, neck2: 0.1 }];
+const look = i => runEngine(looking, { made: ASKED, halo: 0.13, ...i }), OTHERS = [{ foot: 0.29, belly: 0.29, high: 0.36, neck: 0.2 }, { foot: 0.31, belly: 0.33, high: 0.54, neck: 0.1 }];
 
-test('yours among many: said a little and looked at by many, said well with a few to look, or alone and long; and nothing alone', () => {
-  for (let k = 0; k <= 40; k++) { assert.ok(!look({ people: 1 + Math.round((CROWD - 1) * k / 40) }).passes, 'only more people'); assert.ok(!look({ halo: 0.02 + (WIDEST - 0.02) * k / 40 }).passes, 'only a clearer wish'); }
-  const many = look({ halo: 0.1, people: 12 }), few = look({ halo: 0.056, people: 4 }), alone = look({ halo: 0.056, own: 110 });
-  assert.ok(many.passes && few.passes && alone.passes && many.values.unseen < few.values.unseen);
-  assert.ok(look({ halo: 0.03, people: 12 }).values.found < 0.3, 'who says too much rules out what they did not think of');
-  assert.ok(!look({ made: 100, people: 12, halo: 0.1 }).passes, 'among few it is not asked');
+test('the one among many: a stricter wish and people, a wish bent to it, or found by one hand; never by one thing alone', () => {
+  for (let p = 1; p <= CROWD; p++) assert.ok(!look({ people: p }).passes, 'only more people');
+  for (let k = 0; k <= 40; k++) assert.ok(!look({ halo: 0.02 + (WIDEST - 0.02) * k / 40 }).passes, 'only a stricter wish');
+  const many = look({ halo: 0.1, people: 15 }), few = look({ halo: 0.07, people: 5 }), shut = look({ halo: 0.05, people: 15 });
+  assert.ok(many.passes && few.passes && many.values.unseen < few.values.unseen && !shut.passes && !shut.inside, 'too strict, and it is ruled out');
+  const v = vaseAt(yoursFor()), bent = look({ ...Object.fromEntries(NAMES.map(k => [k, v[k]])), halo: 0.03, people: 2 });
+  assert.ok(bent.passes && bent.values.left < 40, 'who can say it needs hardly anybody');
+  assert.ok(look({ own: 1, met: 1 }).passes && !look({ made: 100, own: 1, met: 1 }).passes && !look({ halo: 0.05, own: 1, met: 1 }).passes);
+  for (const i of [{ halo: 0.1, people: 9, own: 20 }, { people: 3 }]) { const { left, seen, unseen, found } = look(i).values; assert.ok(Math.abs(found - seen / left) < 1e-12 && seen + unseen === ASKED, 'the numbers add up'); }
 });
 
-test('two who wish: a wide wish and many people, or one that gives way to the other', () => {
-  for (const other of OTHERS) {
-    const two = i => look({ two: 1, ...other, ...i }), near = Object.fromEntries(NAMES.map(k => [k, 0.2 * looking.inputs[k].default + 0.8 * (other[`${k}2`] ?? looking.inputs[`${k}2`].default)]));
-    assert.ok(!two({}).passes && !two({ people: 31 }).passes && !two({ halo: 0.056, people: 12 }).passes, 'neither looking nor saying is enough while they are apart');
-    assert.ok(two({ halo: 0.12, people: 14 }).passes && two({ ...near, halo: 0.065, people: 5 }).passes);
+test('two who wish: the one fits both from the start, and is ruled out when both are too strict', () => {
+  for (const o of OTHERS) {
+    const two = i => look({ two: 1, yours: yoursFor(o), ...Object.fromEntries(NAMES.map(k => [`${k}2`, o[k]])), ...i });
+    assert.ok(two({}).inside && !two({}).passes && two({ halo: 0.115, people: 7 }).passes && two({ people: 12 }).passes && !two({ halo: 0.05, people: 12 }).inside);
   }
   const i = { ...Object.fromEntries(Object.entries(looking.inputs).map(([k, x]) => [k, x.default])), made: 500, halo: 0.12, two: 1 }, o = runEngine(looking, i);
   assert.equal(o.fits.reduce((a, b) => a + b, 0), o.values.left); o.fits.forEach((f, n) => assert.equal(!!f, fits(n, i)));
+  assert.ok(NAMES.every(k => MIDDLE[k] === looking.inputs[k].default));
 });
 
 const START = { soft: 0.045, squeeze: 0.12, knows: 0 }, hand = (kind, i, points = outlineOf(kind)) => runEngine(grip, { ...START, kind, ...shape(points), ...i });
