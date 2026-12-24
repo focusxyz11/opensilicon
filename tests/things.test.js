@@ -84,7 +84,7 @@ test('what a thing leads to is there', () => {
   for (const [k, l] of Object.entries(LINKS)) {
     assert.ok(keys.has(k), `${k} is no thing`);
     for (const to of l.also ?? []) { const { address, id } = splitThing(to); assert.ok(has(address) && thingsAt(address).includes(id), `${k} leads to ${to}, which is not there`); }
-    if (l.tries) assert.ok(['answers', 'road', 'supply', 'daring', 'high', 'carries'].includes(l.tries), k);
+    if (l.tries) assert.ok(['answers', 'road', 'supply', 'daring', 'high', 'carries', 'bits'].includes(l.tries), k);
     if (l.asks) assert.ok(QUESTIONS.some(q => q.id === l.asks), k);
   }
   for (const a of ALL) for (const id of thingsAt(a.address)) {

@@ -11,23 +11,24 @@ export default {
       name: 'The next word',
       lead: 'It writes one word at a time, looking back at every other.',
       body: [
-        'Every word so far has gone up through the same [[layers of sums|layers]]. Now the last one goes up, and on its way it [[looks back|looks]] at the others, at some much more than at others. Out comes [[the next word|next]]. Then it all begins again.',
-        'What it has learned is in the numbers it multiplies by. Each word needs all of them, read from memory once. That is why a mind can be held up by a road.',
-        'No layer under this one knows what a word is.'
+        'Every word so far went up through the same [[layers of sums|layers]]. Now the last one goes up, and [[looks back|looks]] at the others. Out comes [[the next word|next]], and it all begins again.',
+        'All it has learned is {mindSize} of numbers, and for each word all of it has to come over one road. Coarser numbers are less to bring. The sums stay as many.',
+        'And out of a hundred words, {others} are others than it would have said: not always worse ones. No layer under this one knows what a word is.'
       ],
+      turn: 'Make it coarser, step by step. When would you say that it is another mind?',
       asks: [
         'How does it choose the word?',
         'What has to be read for one word?',
         'What does it run on?'
       ],
-      keeps: 'What happens, and in what order. Nothing here has a size.',
-      guess: 'The words, and how much each of them is looked at. A real one has many more layers.'
+      keeps: 'What happens, in what order, and by how much the layers get thinner. Nothing else here has a size.',
+      guess: 'The words, how much each of them is looked at, and that this mind goes wrong as often as the one that was measured. A real one has many more layers.'
     },
     larger: {
       name: 'One word being chosen',
       lead: 'Click a word to change it, or its line to cover it.',
       body: [
-        'This is a whole mind, only a very small one: {tinyNumbers} numbers, and it knows {tinyWords} words. It read sentences we made for it until it could go on with them by itself. Nothing on this picture is drawn by hand; every width is worked out while you look.',
+        'This is a whole mind, only a very small one: {tinyNumbers} numbers of {bits}, and it knows {tinyWords} words. It read sentences we made for it until it could go on with them by itself. Nothing on this picture is drawn by hand; every width is worked out while you look.',
         'The last word looks back at [[the others|looks]], each as much as the two fit together, and mixes what it finds. Out of that comes not one word but a chance for each it knows: [[all it could say|chances]], side by side, the likelier the wider.',
         'Then a word is drawn. A ball falls on the strip, anywhere, and where it lands is [[what it says|next]]. That is all the luck there is in it. More daring, and the pieces grow more alike; with no daring at all, the widest one takes the whole strip. Or choose for it: click a piece.',
         'A real one works like this too. The one this lab follows has {realNumbers} numbers and looks back {realLooks} times for each word, in ways nobody chose.'
@@ -47,6 +48,7 @@ export default {
   knows: { the: 'the', hungry: 'hungry', tired: 'tired', cold: 'cold', dog: 'dog', cat: 'cat', child: 'child', runs: 'runs', walks: 'walks', home: 'home', away: 'away', and: 'and', eats: 'eats', sleeps: 'sleeps', finds: 'finds', bone: 'bone', fish: 'fish', bread: 'bread', fire: 'fire', stop: '.' },
   telling: {
     waits: 'Likeliest: {likely}, {chance} in 100',
+    coarse: 'With numbers of {bits}, likeliest: {likely}, {chance} in 100',
     said: 'It said {word}, which had a chance of {chance} in 100',
     chose: 'You chose {word}. Its own chance: {chance} in 100',
     without: 'Without {gone}, likeliest: {likely}, {chance} in 100',
@@ -55,7 +57,7 @@ export default {
   /* the name of what the pointer is on, where it can say more than its part does */
   tips: { look: '{word} gets {n} in 100 of its look', covered: '{word}, covered up', piece: '{word}: {n} in 100' },
   quoted: '“{word}”', stop: 'the full stop',
-  labels: { layers: 'layers of sums', looks: 'looks back', next: 'next word', words: 'what was said', chances: 'all it could say', drop: 'let it choose' },
+  labels: { layers: 'layers of sums', looks: 'looks back', next: 'next word', words: 'what was said', chances: 'all it could say', drop: 'let it choose', finer: 'with finer numbers: {word}' },
   parts: {
     words: { name: 'the words so far', line: 'Yours, and the ones it has written.' },
     layers: { name: 'layers of sums', line: 'Every word goes up through all of them.' },
