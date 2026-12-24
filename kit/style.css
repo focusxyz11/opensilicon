@@ -50,7 +50,7 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 /* reading: the visitor's own page. One even sheet, made for staying with: nothing lies behind the words, nothing glows
    and nothing fades, and the picture is a plate beside them with a clean edge (plateAt, kit/words.js). Everything is
    sized from --reading, which the reader sets (Aa) */
-.page { position: absolute; inset: 0; padding: 18vh 0 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; transition: visibility 0s 0.4s; pointer-events: none; font-size: var(--reading, 18px); line-height: 1.68; color: var(--print); user-select: text; }
+.page { position: absolute; inset: 0; padding: 18vh 0 0; overflow-y: auto; overflow-anchor: none; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; transition: visibility 0s 0.4s; pointer-events: none; font-size: var(--reading, 18px); line-height: 1.68; color: var(--print); user-select: text; }
 .page:focus { outline: none; }
 body.reading .page { visibility: visible; transition: none; }
 body.reading .page > * { pointer-events: auto; }
@@ -89,6 +89,15 @@ body.reading .page > .crossing { pointer-events: none; }
 .claim h3 { margin: 0 0 0.35em; font: 400 2.15em/1.1 'Instrument Serif', Georgia, serif; text-wrap: balance; }
 .claim .page-lead { font-size: 1.06em; line-height: 1.55; font-weight: 500; }
 .claim .turn { margin-top: 1.5em; }
+/* the story of a thing, opened under the sentence that names it: the same sheet, a little further in */
+.page-thing { overflow: hidden; }
+.page-thing > div { margin: 0.1em 0 1.5em; padding-left: 1.3em; border-left: 1px solid color-mix(in srgb, var(--ink) 40%, transparent); }
+.page-thing h4 { margin: 0 0 0.25em; font: 400 1.6em/1.1 'Instrument Serif', Georgia, serif; }
+.page-thing h4::first-letter { text-transform: uppercase; }
+.page .page-thing p { margin: 0 0 0.5em; }
+.page .page-thing p > b:first-child { font-weight: 600; }
+.page .page-thing .guessed, .page .page-also { font-size: 0.85em; color: var(--quiet); }
+.page .page-ways { display: flex; flex-wrap: wrap; gap: 0 1.4em; font-size: 0.88em; }
 .asks { margin: 1.5em 0 1.3em; }
 .asks p { margin: 0 0 0.2em; font-size: 0.8em; color: var(--quiet); }
 .page .asks button { font-weight: 500; }
@@ -103,7 +112,8 @@ body.reading .page-tools { visibility: visible; }
 .n { color: var(--accent-ink); border-bottom: 1.5px dashed var(--accent); cursor: ew-resize; font-weight: 600; font-variant-numeric: tabular-nums; user-select: none; touch-action: none; white-space: nowrap; }
 .n:hover, .n:focus-visible { background: color-mix(in srgb, var(--accent) 13%, transparent); }
 .o { font-weight: 600; font-variant-numeric: tabular-nums; }
-.ref { border-bottom: 1px solid color-mix(in srgb, var(--ink) 28%, transparent); cursor: default; }
+.ref { border-bottom: 1px solid color-mix(in srgb, var(--ink) 34%, transparent); cursor: pointer; }
+.ref.open { border-bottom-color: var(--ink); }
 .ref:hover, .ref.lit { background: color-mix(in srgb, var(--accent) 16%, transparent); }
 #frame .page * { pointer-events: auto; }
 #frame .page .crossing { pointer-events: none; }
@@ -223,7 +233,7 @@ body.tries .closer { bottom: 200px; } body.tries:has(.control[data-what="supply"
 .closer p > b:first-child { font-weight: 600; }
 .closer .guessed { font-size: 13.5px; color: var(--quiet); }
 .closer .try { margin-top: 14px; font-weight: 600; color: var(--accent-ink); }
-.closer .ref { cursor: pointer; }
+
 .closer button { appearance: none; display: block; border: 0; background: none; padding: 5px 0; font: 600 15px/1.35 Inter, system-ui, sans-serif; color: var(--accent-ink); text-align: left; cursor: pointer; border-radius: 4px; }
 .closer button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .closer button.do { padding: 9px 18px 10px; margin: 12px 0 4px; border-radius: 8px; background: var(--ink); color: var(--paper); }

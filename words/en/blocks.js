@@ -41,7 +41,7 @@ export default {
       name: 'The adder at work',
       lead: 'Click a digit. The carry runs from step to step; the answer waits.',
       body: [
-        'One number stands over [[the other|other]], as on paper, and [[the answer|answer]] comes out under them. There are only two digits, 0 and 1 (the blue ones), so one and one is already too much for its place, and [[a one is carried|carry]] to the next.',
+        'One number stands over [[the other|digit]], as on paper, and [[the answer|answer]] comes out under them. There are only two digits, 0 and 1 (the blue ones), so one and one is already too much for its place, and [[a one is carried|carry]] to the next.',
         'Each of the {addSteps} digits has a step of its own, and a step is {stepGates} gates. That is all the {addGates}. Not one of them knows what a number is. Each looks at two wires, answers, and the next one looks at that.',
         'Until the carry has come by, the answer is wrong, and it looks like any other number. So the chip has a clock, and nobody may look before it ticks. At {supply} every gate takes {slowness}, and the clock has to wait for the longest way there is.'
       ],

@@ -176,7 +176,12 @@ const words = createWords(host, {
   onAsk: id => { trail.step(); question.show(id); },
   onFollow: () => { follow = follow ? null : 'heat'; },
   onRead: on => { dials.set('read', on ? 1 : 0); if (!on && !aim.up) { const a = standing(aim.zoom, aim.level).at; aim.zoom = a.zoom; aim.level = a.level; } else if (!on) aim.deep = Math.round(aim.deep); },
-  onName: n => frame.light(n)
+  onThing: to => {
+    const { address, id } = splitThing(to);
+    if (address !== here().address) go(to);
+    else { trail.step(); if (close?.id === id) letGo(); else if (!closeTo(id)) wanted = { address, id }; }
+  },
+  onName: id => { overName = id ? { id, px: null } : null; frame.light(id); look(); }
 });
 words.still = still;
 let after = null;   // where to go once a question has closed: first back to the picture, then on from there
@@ -200,6 +205,8 @@ const closer = createCloser(host, {
   onBack: () => trail.back()
 });
 const letGo = () => { close = null; };
+/* whether a name stands at this very piece, and not at another of its kind */
+const beside = (at, b) => [0, 1, 2].every(k => { const room = Math.max(b[1] - b[0], b[3] - b[2], b[5] - b[4]) * 0.6; return at[k] > b[k * 2] - room && at[k] < b[k * 2 + 1] + room; });
 /* what lies in the picture, while it stands still (kit/things.js) */
 function spotsNow() {
   const up = V('up'), open = V('open'), deep = V('deep'), zoom = V('zoom'), level = V('level');
@@ -226,9 +233,11 @@ function closeTo(id, hit = null) {
   if (!spot || !thingsAt(at.address).includes(spot.id)) return false;   // on the way from one place to the next, what is in view may be the other's
   let m = matter(spot), aimAt = hit?.at ?? spot.at;
   /* a piece that was pointed at, as large as it is lit; what is lit may be only its lid, so it keeps the height of the thing */
-  if (hit?.boxes?.length && !at.at.up && at.place !== 'gate') { const b = hit.boxes[0], own = m.boxes.length === 1 && ['chip', 'blocks'].includes(at.place) ? m.boxes[0] : null; m = { boxes: [own ? [b[0], b[1], Math.min(b[2], own[2]), Math.max(b[3], own[3]), b[4], b[5]] : b], rounds: [] }; }
+  if (hit?.whole) m = { boxes: hit.whole, rounds: [] };   // one wire was pointed at, and what stands forward is its layer
+  else if (hit?.boxes?.length && !at.at.up && at.place !== 'gate') { const b = hit.boxes[0], own = m.boxes.length === 1 && ['chip', 'blocks'].includes(at.place) ? m.boxes[0] : null; m = { boxes: [own ? [b[0], b[1], Math.min(b[2], own[2]), Math.max(b[3], own[3]), b[4], b[5]] : b], rounds: [] }; }
+  else if (hit?.at && spot.r) m = { boxes: [], rounds: [[...hit.at, spot.r]] };
   const key = hit?.key ?? spot.id;
-  close = forward = { address: at.address, id: spot.id, key: Object.keys(storyOf(at.place, key, at.machine)).length || key === spot.id ? key : spot.id, act: hit?.act ?? spot.act ?? null, fill: Object.fromEntries(Object.entries({ ...spot.fill, ...hit?.fill }).filter(([k, v]) => numbers[k] !== v)), asks: askedAt.startsWith(`${at.place} `) ? asksNow : asksOf(at.place)[0], met: visit.met, ...m, piece: pieceOf(m.boxes, m.rounds, aimAt, spot.whole), live: !hit?.boxes?.length && (at.level === 'idea' || at.address === 'blocks/larger'), now: hit?.now ?? spot.now, touches: touches(storyOf(at.place, spot.id, at.machine)) };
+  close = forward = { address: at.address, id: spot.id, key: Object.keys(storyOf(at.place, key, at.machine)).length || key === spot.id ? key : spot.id, act: hit?.act ?? spot.act ?? null, fill: Object.fromEntries(Object.entries({ ...spot.fill, ...hit?.fill }).filter(([k, v]) => numbers[k] !== v)), asks: askedAt.startsWith(`${at.place} `) ? asksNow : asksOf(at.place)[0], met: visit.met, ...m, piece: pieceOf(m.boxes, m.rounds, aimAt, spot.entire), live: !hit?.boxes?.length && (at.level === 'idea' || at.address === 'blocks/larger'), now: hit?.now ?? spot.now, touches: touches(storyOf(at.place, spot.id, at.machine)) };
   closer.show(close);
   return true;
 }
@@ -245,7 +254,7 @@ let leaned = null, shownThing = null, clearNow = 0;   // where the view leans to
 function lean(dt, cut) {
   const near = V('near');
   if (!forward || near === 0) { if (!close) forward = null; leaned = null; shownThing = null; clearNow = 0; stage.forward([], [], 0); return; }
-  if (forward.live && close) { const s = byKey(spotsNow(), forward.id); if (s) { Object.assign(forward, matter(s)); forward.piece = pieceOf(forward.boxes, forward.rounds, s.at, s.whole); } }
+  if (forward.live && close) { const s = byKey(spotsNow(), forward.id); if (s) { Object.assign(forward, matter(s)); forward.piece = pieceOf(forward.boxes, forward.rounds, s.at, s.entire); } }
   if (forward.now && close) { forward.boxes = forward.now(); forward.piece = pieceOf(forward.boxes, [], forward.piece.at); }
   const eye = stage.seen(), to = leanTo(eye, forward.piece, besideStory(cut), ...size, wideOf()), k = still ? 1 : 1 - Math.exp(-dt / 0.3);
   if (leaned?.address !== forward.address) { leaned = null; shownThing = null; clearNow = 0; }
@@ -258,8 +267,8 @@ function lean(dt, cut) {
 
 let overName = null;   // the thing whose name is pointed at
 const nameUnder = e => e.target.closest?.('.label');
-host.addEventListener('pointerover', e => { const l = nameUnder(e); if (l && e.pointerType !== 'touch' && (e.clientX || e.clientY)) { frame.light(l.dataset.id); words.lit(l.dataset.id); overName = l.dataset.thing ? { id: l.dataset.thing, px: [e.clientX, e.clientY] } : null; look(); } });
-host.addEventListener('pointerout', e => { if (nameUnder(e)) { frame.light(null); words.lit(null); overName = null; look(); } });
+host.addEventListener('pointerover', e => { const l = nameUnder(e); if (l && e.pointerType !== 'touch' && (e.clientX || e.clientY)) { frame.light(l.dataset.id); overName = l.dataset.thing ? { id: l.dataset.thing, px: [e.clientX, e.clientY] } : null; look(); } });
+host.addEventListener('pointerout', e => { if (nameUnder(e)) { frame.light(null); overName = null; look(); } });
 let doing_ = [];   // the names on the picture that do something themselves
 host.addEventListener('click', e => { const l = nameUnder(e); if (l?.matches('.door')) layer(aimed() + 1); else if (l?.matches('.does')) doing_.find(d => d.text === l.textContent)?.do(); else if (l?.dataset.thing) { trail.step(); closeTo(l.dataset.thing); } });
 host.addEventListener('keydown', e => { const l = nameUnder(e); if (e.key !== 'Enter') return; if (l?.matches('.does')) doing_.find(d => d.text === l.textContent)?.do(); else if (l?.dataset.thing) { trail.step(); closeTo(l.dataset.thing); } });
@@ -298,7 +307,7 @@ addEventListener('wheel', e => {
   if (question.now()) { if (!question.root.contains(e.target)) question.root.scrollTop += e.deltaY; return; }
   if (e.target === frame.slider) return;
   /* while reading there is one thing to scroll, wherever the pointer is: the page, and the world goes with it */
-  if (words.isOpen()) { if (!words.page.contains(e.target)) words.page.scrollTop += e.deltaY; return; }
+  if (words.isOpen()) { if (!words.page.contains(e.target)) { e.preventDefault(); words.page.scrollTop += e.deltaY; } return; }
   if (closer.root.contains(e.target) && closer.root.scrollHeight > closer.root.clientHeight + 2) return;   // a long story is scrolled
   e.preventDefault();
   const now = performance.now(), by = Math.sign(e.deltaY), step = limit => { spare = Math.sign(spare) === by ? spare + e.deltaY : e.deltaY; if (Math.abs(spare) < limit) return false; spare = 0; quiet = now + 420; return true; };
@@ -392,7 +401,9 @@ function look() {
   touch.light(on ? null : under?.boxes, under?.proud ?? 0);
   feel.light(on ? under.boxes : null, under?.proud ?? 0);
   chip.heat(under?.layer ?? null);
-  frame.setTip(under?.name && (overName || pointer) && !(close && spotOf(under.key) === close.id) ? { ...under, px: overName?.px ?? pointer, hint: !under.key || close ? '' : !answers(under.act) ? word('lab.closer.hint') : hasName(under.key) ? word('lab.closer.hintName') : '' } : null);
+  words.lit(under?.key ? spotOf(under.key) ?? null : null);   // and the words that are tied to it
+  if (under) under.thing = spotOf(under.key);
+  frame.setTip(under?.name && (overName ? overName.px : pointer) && !(close && spotOf(under.key) === close.id) ? { ...under, px: overName?.px ?? pointer, hint: !under.key || close ? '' : !answers(under.act) ? word('lab.closer.hint') : hasName(under.key) ? word('lab.closer.hintName') : '' } : null);
   world.classList.toggle('can', !!(under?.act || under?.key));
 }
 function act(a) {
@@ -716,9 +727,10 @@ function tick(now) {
     else if (now - idle > 500) { for (const z of WAYS) if (Math.abs(aim.zoom - z) < 0.03) aim.zoom = z; if (aim.zoom < WAY.chip && !WAYS.includes(aim.zoom)) aim.zoom = onward > 0 ? WAYS.find(z => z > aim.zoom) : WAYS.findLast(z => z < aim.zoom); if (aim.zoom > 1) aim.zoom = onward > 0 ? END : 1; idle = 0;   /* between a switch and its atoms, and over the chip, there is nowhere to stand: it goes on the way the hand went, and never slips back */ }
   }
   /* the thing that is wanted, once the place it is in stands still; and one that is left behind steps back */
-  if (close && here().address !== close.address) letGo();
+  if (close && (here().address !== close.address || (words.isOpen() && words.passed()))) letGo();
   if (wanted && !question.now() && here().address === wanted.address && stoodAt === wanted.address) { closeTo(wanted.id); wanted = null; }
   if (!close) closer.show(null);
+  words.tellThing(words.isOpen() ? close : null);
   dials.set('near', close && !question.now() ? 1 : 0);
   steer();
   dials.set('heat', follow && !aim.up ? 1 : 0);
@@ -803,7 +815,7 @@ function tick(now) {
       continue;
     }
     l.thing = thingNamed(l.id);
-    if (near > 0 && forward && !((l.thing === forward.id || forward.touches.includes(l.thing)) && l.px && l.px[0] < besideStory(plate)[2])) l.w *= 1 - near;
+    if (near > 0 && forward && !((l.thing === forward.id ? !(l.on && forward.rounds.length) && beside(l.at, forward.piece.box) : forward.touches.includes(l.thing)) && l.px && l.px[0] < besideStory(plate)[2])) l.w *= 1 - near;
   }
   doing_ = labels.filter(l => l.is === 'does');
   frame.setLabels(labels, plate && cut);

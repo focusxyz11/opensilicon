@@ -22,11 +22,13 @@ export function index() {
     return { address: a.address, name: w.name, where: whereabouts(a), fields: [[6, `${w.name} ${word(`${a.place}.rail`)}`], [4, shared.join(' ')], [3, `${w.asks.join(' ')} ${level}`], [1, [w.lead, ...w.body, w.turn ?? ''].join(' ')]].map(([n, t]) => [n, plain(t)]) };
   }).concat(things(), QUESTIONS.map(({ id }) => { const w = k => word(`questions.${id}.${k}`); return { ask: id, name: w('ask'), where: '', fields: [[5, w('ask')], [2, w('stands')], [1, ['chip', 'ai', 'beyond', 'open', 'dare'].map(w).join(' ')]].map(([n, t]) => [n, plain(t)]) }; }));
 }
+/* what was typed is the whole name of it, but for a short word before it (a, the) */
+const calls = (name, asked) => { const n = plain(name).split(/\s+/); return n.length - asked.length <= 1 && (n.length === asked.length || n[0].length <= 3) && n.slice(-asked.length).join(' ') === asked.join(' '); };
 /* the addresses that hold every word typed, best first */
 export function search(list, typed, most = 6) {
   const asked = plain(typed).split(/\s+/).filter(Boolean);
   if (!asked.length) return [];
-  return list.map((e, i) => ({ ...e, i, score: asked.reduce((s, w) => { const best = Math.max(0, ...e.fields.map(([n, t]) => (t.split(/[^\p{L}\p{N}]+/u).some(x => x === w) ? n + 1 : t.includes(w) ? n : 0))); return best && s !== null ? s + best : null; }, 0) }))
+  return list.map((e, i) => ({ ...e, i, score: asked.reduce((s, w) => { const best = Math.max(0, ...e.fields.map(([n, t]) => (t.split(/[^\p{L}\p{N}]+/u).some(x => x === w) ? n + 1 : t.includes(w) ? n : 0))); return best && s !== null ? s + best : null; }, 0) })).map(e => (e.score !== null && calls(e.name, asked) ? { ...e, score: e.score + 4 } : e))
     .filter(e => e.score !== null).sort((a, b) => b.score - a.score || a.i - b.i).slice(0, most);
 }
 

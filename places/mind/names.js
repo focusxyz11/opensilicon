@@ -61,7 +61,7 @@ export function createNames(now, { stage, tiles, looks, middle, piece, turn, cov
   function spots() {
     const { row, lay } = now();
     if (!lay) return [];
-    const ends = [0, LAST].map(i => footOf(lay, i)), mid = boxes => [0, 1, 2].map(k => (Math.min(...boxes.map(b => b[k * 2])) + Math.max(...boxes.map(b => b[k * 2 + 1]))) / 2), of = (key, boxes) => ({ id: key, name: key, boxes, at: mid(boxes), whole: true });
+    const ends = [0, LAST].map(i => footOf(lay, i)), mid = boxes => [0, 1, 2].map(k => (Math.min(...boxes.map(b => b[k * 2])) + Math.max(...boxes.map(b => b[k * 2 + 1]))) / 2), of = (key, boxes) => ({ id: key, name: key, boxes, at: mid(boxes), entire: true });
     return [of('words', row.map((_, i) => tileBox(i))), of('looks', [[ends[0][0], Math.max(ends[1][0], footOf(lay, 4)[0]), TOP, lay.high, ends[0][2] - 1, ends[1][2] + 1]]), { ...of('chances', [stripBox(), standBox()]), as: ['ball'] }, of('next', [tileBox(BACK)])];
   }
   return { telling, labels, pick, spots };

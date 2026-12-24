@@ -149,6 +149,7 @@ export default {
     contents: 'Contents',
     read: 'Read on',
     look: 'Back to the picture',
+    also: 'Also in the picture:',
     turn: 'Your turn.',
     asks: 'Go on from here',
     size: 'Text size',
