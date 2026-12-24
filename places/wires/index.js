@@ -148,11 +148,9 @@ export function createWires(stage, group, kit, half) {
     const hi = topOf({ layer: PIECE.top }, apartNow), s = halfOf(PIECE.top), piece = inView(span, 1e4, 8.9e3, 6900, 5600), name = id => ({ id, text: word(`wiring.labels.${id}`) });
     /* above the piece and under it the lit wire alone has a name */
     if (piece < 0.01 && (span > 3e4 || span < 3e3)) { const far = span * 0.24, lit = supplyBoxes(span).filter(b => b[1] > -far && b[0] < far && b[5] > -far && b[4] < far).sort((a, b) => b[3] - a[3])[0]; return lit ? [{ ...name('supply'), at: [clampTo((lit[0] + lit[1]) / 2, far), lit[3], clampTo((lit[4] + lit[5]) / 2, far)], w: inView(span, 9e4, 6.5e4, 4.2e4, 3.6e4) + inView(span, 2.6e3, 2.2e3, 1.6e3, 1.3e3) }] : []; }
-    /* on a tall page the piece is small, and has one name */
-    if (stage.camera?.aspect < 0.8) return [{ ...name('supply'), at: [path[12].to[0], litY(12, apartNow) + LAYERS[12].tall, path[12].to[1]], w: piece }];
     return [
       { ...name('thick'), at: [-s * 0.45, hi, s * 0.2], w: piece * (1 - followed) },
-      { ...name('thin'), at: [-halfOf(3), yOf(3, apartNow), halfOf(3) * 0.75], w: piece },
+      { ...name('thin'), at: [-halfOf(3), yOf(3, apartNow), halfOf(3) * 0.75], w: stage.camera?.aspect < 0.8 ? 0 : piece },
       { ...name('supply'), at: [path[12].to[0], yOf(12, apartNow) + LAYERS[12].tall, path[12].to[1]], w: piece }
     ];
   }
