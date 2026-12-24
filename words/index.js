@@ -47,7 +47,7 @@ export function word(path, fill) {
   return fill ? s.replace(/\{(\w+)\}/g, (all, k) => (k in fill ? fill[k] : all)) : s;
 }
 /* everything an address says: name, lead, body, turn, asks, keeps, guess, and its sources in words */
-export function wordsAt(address) { const a = find(address), w = now[a.place]; return { ...(a.machine !== 'today' ? now[a.machine].says[a.place] : (a.follow ? w.follow[a.follow] : w.levels)[a.level]), sources: a.from.map(k => now.lab.sources[k]) }; }
+export function wordsAt(address) { const a = find(address), w = now[a.place]; return { ...(a.machine !== 'today' ? (a.level === 'stack' ? now[a.machine].says[a.place] : now[a.machine].inside[a.place][a.level]) : (a.follow ? w.follow[a.follow] : w.levels)[a.level]), sources: a.from.map(k => now.lab.sources[k]) }; }
 /* the path to a machine's own words for something, or null where it has none and today's are said */
 const own = (machine, path) => (path.split('.').reduce((o, k) => o?.[k], now[machine]) === undefined ? null : `${machine}.${path}`);
 /* what a part of a place says when it is pointed at */

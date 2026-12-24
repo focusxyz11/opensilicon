@@ -164,6 +164,19 @@ export default {
       guess: 'That there are only two recipes. There are many, and some are being mixed.'
     }
   },
+  /* and what is built inside it, by its level */
+  inside: {
+    blocks: {
+      larger: {
+        name: 'One row, used up',
+        lead: 'A whole row opens. Its numbers fall in, {abreast} at a time.',
+        body: ['One row of [[the bank|memory]].'],
+        asks: ['Where does this lie on the chip?', 'Why is it not faster?', 'What does one adder do?'],
+        keeps: 'What happens, and in what order.',
+        guess: 'How it is laid out.'
+      }
+    }
+  },
   labels: {
     package: { memory: 'memory at work', road: 'a quiet road', rest: 'the big chip' },
     chip: { hands: 'its adders', io: 'the way out', banks: 'one bank' },

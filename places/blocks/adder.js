@@ -28,13 +28,13 @@ const GATES = [[0, -1.05], [-0.24, -0.6], [0.24, -0.6], [0, -0.13], [0.22, LANE]
    center, tilt and turn), the middle of the picture on the page (at), and deep, how far apart the rows stand.
    unit: how many pixels a span is (kit/app.js) */
 const FLAT = 0.304, BROAD = (RIGHT - LEFT + 0.7) * K * 1.075;   // how tall it is against its width, seen from here; and how broad, its front edge being the nearest
-export function view([x0, y0, x1, y1], { most, least, middle, unit }) {
+function viewOne([x0, y0, x1, y1], { most, least, middle, unit }) {
   const high = Math.max(1, y1 - y0), wide = Math.max(least, Math.min(x1 - x0, most, high / (FLAT * 0.85))), deep = Math.max(0.85, Math.min(1.7 - 0.58 * smooth(340, 700, wide), high / (wide * FLAT)));
   const side = wide > x1 - x0 ? (x0 + x1) / 2 : Math.max(x0 + wide / 2, Math.min(x1 - wide / 2, middle));
   return { span: BROAD * unit / wide, center: [(LEFT + RIGHT) / 2 * K, FLOAT, -0.375 * K * deep], tilt: 1.12, turn: 0, wide, deep, at: [side, (y0 + y1) / 2] };
 }
 
-export function createAdder(stage, kit) {
+function createOne(stage, kit) {
   const { THREE, scene } = stage, group = new THREE.Group(), b = createBuilder(stage, kit, group, PALE), at = (...box) => box.map(v => v * K);
   scene.add(group);
   group.visible = false;
@@ -161,3 +161,16 @@ export function createAdder(stage, kit) {
 }
 /* how much larger than its own size it is drawn: what so many switches take on the chip, against this */
 export const drawnTimes = (perSwitch, switches) => (RIGHT - LEFT) * K / Math.sqrt(perSwitch * switches);
+
+/* What stands at the Block, one at a time, for the page (kit/app.js): the one adder at Larger than life; at Idea what a
+   block is about, which it turns into (places/blocks/waiting.js). made: in which machine, by its number */
+let level_ = 2;
+export const view = (room, how) => viewOne(room, how);
+export function createAdder(stage, kit) {
+  const one = createOne(stage, kit), now = () => one;
+  return {
+    get group() { return now().group; },
+    update(state) { level_ = state.level; one.update(state); },
+    telling: () => now().telling(), labels: () => now().labels(), pick: (o, d, v) => now().pick(o, d, v), flip: (...what) => now().flip(...what), show: (...what) => one.show(...what)
+  };
+}
