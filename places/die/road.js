@@ -1,7 +1,6 @@
-/* The roads of the chip, for a number that travels over it: the same plan as at Real (places/chip/blocks.js), with the
-   lanes between its clusters drawn far wider, and the shortest way along them from any place to any other. Where the
-   lanes run is drawn, for no floor plan is published. A length is always measured on the plan, never on what is drawn.
-   In mm, from the middle of the chip. Pure: tested in node. */
+/* The roads of the chip, for a number that travels: the plan of Real (places/chip/blocks.js) with the lanes between its
+   clusters drawn far wider, and the shortest way along them. Where they run is drawn, for no floor plan is published. A
+   length is measured on the plan, never on what is drawn. In mm, from the middle of the chip. Pure: tested in node. */
 
 import { BLOCKS, CLUSTERS } from '../chip/blocks.js';
 import { DIE } from '../chip/size.js';
@@ -9,11 +8,11 @@ import { DIE } from '../chip/size.js';
 const mm = b => b.slice(0, 4).map(v => v / 1e6), edges = k => [...new Set(CLUSTERS.flatMap(b => mm(b).slice(k, k + 2)).map(v => +v.toFixed(3)))].sort((a, b) => a - b);
 export const SIDE = DIE.side / 1e6, LANE = 3.2;   // LANE: how wide a lane is drawn
 const X = edges(0), Z = edges(2), OUT = SIDE / 2, H = LANE / 2;   // where the clusters begin and end
-/* where the lanes lie as they are drawn: three along the chip and four across it. Behind the last clusters there is none */
+/* where the lanes are drawn: three along the chip and four across it */
 const DEEP = (OUT - 1.6 - LANE + OUT - 0.3 - 3 * LANE) / 4;   // how deep a cluster is drawn
 const row = j => -OUT + 0.3 + j * (DEEP + LANE);
 export const ALONG = [-10.6, 0, 10.6], ACROSS = [0, 1, 2, 3].map(j => row(j) + DEEP + H);
-/* the plan on the left and the drawing on the right: in between, everything keeps its order and its share */
+/* the plan on the left, the drawing on the right: in between, everything keeps its share */
 const FOLD = {
   x: [[-OUT, -OUT], [-OUT + 1.75, ALONG[0] - H - 1], [X[0] - 0.17, ALONG[0] - H], [X[0], ALONG[0] + H], [X[1], -H], [X[2], H], [X[3], ALONG[2] - H], [X[3] + 0.17, ALONG[2] + H], [OUT - 1.75, ALONG[2] + H + 1], [OUT, OUT]],
   z: [[-OUT, -OUT], ...[0, 1, 2, 3].flatMap(j => [[Z[2 * j], row(j)], [Z[2 * j + 1], row(j) + DEEP]]), [Z[7] + 0.12, ACROSS[3] + H], [OUT, OUT]]
@@ -36,8 +35,7 @@ export const PLACES = BLOCKS.flatMap(b => {
   return { ...p, at, exits, cluster: p.core ? j * 2 + (at[0] > 0 ? 1 : 0) : -1 };
 });
 
-/* the way from one place to another, as the corners it turns at; the fewer corners, the better, where it is as long. A
-   place on the way itself is { at, exits } too */
+/* the way from one place to another, as the corners it turns at: the shortest, and of those the one with fewest */
 export function wayTo(from, to) {
   const [a, b] = [from.at, to.at], near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-6, tidy = list => list.filter((p, i) => !i || i === list.length - 1 || !(near(p, list[i - 1]) || near(p, list.at(-1)))).filter((p, i, l) => !i || i === l.length - 1 || !((l[i - 1][0] === p[0] && p[0] === l[i + 1][0]) || (l[i - 1][1] === p[1] && p[1] === l[i + 1][1])));
   if (from.cluster >= 0 && from.cluster === to.cluster) return tidy([a, [b[0], a[1]], b]);   // among neighbours the wires go straight over the cores

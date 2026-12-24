@@ -1,12 +1,11 @@
-/* What it takes to send one number of 16 bits over a chip: how long, and how much energy. A wire on a chip is a thing to
-   fill, so both grow with its length, and hardly with what the number is needed for. Time is counted in ticks of the
-   chip's clock, and as the number is taken over at every tick, it comes on by one stretch a tick, and a tick that is begun
-   counts. Energy is counted in adds, each at the highest voltage: the same adds as in engines/fetch.js, which counts what it
-   takes to read a number out of a memory; here is only the way.
+/* What it takes to send one number of 16 bits over a chip: how long, and how much energy. A wire is a thing to fill, so both
+   grow with its length. Time is counted in ticks of the clock: at each one the number is taken over, so a tick that is
+   begun counts. Energy is counted in adds, each at the highest voltage, as in engines/fetch.js, which counts what it takes
+   to read a number out of a memory; here is only the way.
 
-   At a lower voltage the energy falls with its square, for the way and for the add alike. The clock slows down, and we take
-   the wire to slow down as much, because it is switches that push the number on: so a trip takes as many ticks as before,
-   and every tick is longer (engines/clock.js). That it is just as much is a guess. */
+   At a lower voltage the energy falls with its square, for the way and the add alike. We take the wire to slow down as
+   much as the clock (engines/clock.js), for it is switches that push the number on: as many ticks as before, and every tick
+   longer. That it is just as much is a guess. */
 
 import { figure } from './data/facts.js';
 import { runEngine } from './contract.js';
@@ -14,7 +13,7 @@ import clock, { V_TOP, V_LOW } from './clock.js';
 
 const D = k => figure('moving-on-chip', k).value, H = k => figure('shared-memory-measured', k).value;
 export const BITS = 16;
-export const TICK = 1e6 / H('clock');                     // ps, at the highest voltage
+const TICK = 1e6 / H('clock');                     // ps, at the highest voltage
 export const STRETCH = TICK / D('time');                  // mm a number gets on in a tick
 export const LIGHT = 299792458;                          // m/s: the speed of light, by definition of the metre
 const PER_MM = D('energy') / D('bits') * BITS / figure('energy-moving-data', 'add').value;   // adds

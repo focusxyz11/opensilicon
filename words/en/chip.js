@@ -133,7 +133,11 @@ export default {
     add: '1 add',
     adds: '{n} adds',
     none: 'Nothing spent yet',
-    sofar: 'Energy so far: {way} adds for the way, {adding} for adding'
+    sofar: 'Energy so far: {way} adds for the way, {adding} for adding',
+    go: '{mm} mm from the number: {ticks}, and as much energy as {adds}. Click, and it goes there.',
+    off: 'Click, and the number turns off at the next station.',
+    here: 'The number is here.',
+    again: 'The number is here. Click to add it once more: no way, one add.'
   },
   parts: {
     chip: { name: 'Chip {n}', line: 'Works down to {volts}.' },
@@ -152,15 +156,6 @@ export default {
     blocks: { name: 'a block', line: 'One of many. Adders here, memory there.' },
     number: { name: 'the number', line: '{tripBits} bits, each on a wire of its own.' },
     station: { name: 'a station', line: 'Takes the number over at every tick, and pushes it on.' },
-    shared: { name: 'memory they share', line: 'Any core can ask it for a number.' },
-    toLogic: { name: 'a calculator', line: '{mm} mm from the number: {ticks}, and as much energy as {adds}. Click, and it goes there to be added.' },
-    toMemory: { name: 'memory', line: '{mm} mm from the number: {ticks}, and as much energy as {adds}. Click, and it goes there to be kept.' },
-    toIo: { name: 'the edge', line: '{mm} mm from the number: {ticks}, and as much energy as {adds}. Click to send it out.' },
-    laterLogic: { name: 'a calculator', line: 'Click, and the number turns off at the next station.' },
-    laterMemory: { name: 'memory', line: 'Click, and the number turns off at the next station.' },
-    laterIo: { name: 'the edge', line: 'Click, and the number turns off at the next station.' },
-    hereLogic: { name: 'a calculator', line: 'The number is here. Click to add it once more: no way, one add.' },
-    hereMemory: { name: 'memory', line: 'The number is kept here.' },
-    hereIo: { name: 'the edge', line: 'The number waits here. Beyond lies the memory outside.' }
+    shared: { name: 'memory they share', line: 'Any core can ask it for a number.' }
   }
 };
