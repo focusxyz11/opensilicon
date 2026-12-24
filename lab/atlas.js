@@ -6,13 +6,12 @@
 
    A place: id; layer, which of the eight it is, from the top (the whole stack and the wires have none); zoom, where it
    stands on the way down at Real, and until, where the next one takes over; levels, the ones that are built, each with
-   from, where its numbers come from (named in words/en/lab.js), pull, what the one control changes there where it is not the voltage, and leads, the addresses its smaller questions lead to,
-   in the order its words ask them. `stack` is how a layer looks on the stack; the other four are kit/levels.js.
+   from, where its numbers come from (named in words/en/lab.js), leads, the addresses its smaller questions lead to, in
+   the order its words ask them, and pull, what the one control changes there if it is not the voltage. `stack` is how a layer looks on the stack; the other four are kit/levels.js.
    At Real a place may also be followed through: `follow` lists what (FOLLOWS), and the levels where it has its own words
    there; at the others it says what it says at Real. That is `place/level+heat`.
    asks: the big questions that can be met at a place, one at a time, in words, another the next time; one that is
-   touched by what the visitor is doing comes first (`when`, below). No question owns a place, and there is no route.
-   What a place says is in words/en/<id>.js; how it is drawn, in places/.
+   touched by what the visitor is doing comes first (`when`, below).
 
    And there is more than one machine (MACHINES). Today's computer is the first. Every other is an answer to one of its
    problems, carried through the same eight layers: `place/stack~machine`. */
@@ -57,15 +56,14 @@ export const PLACES = [
   { id: 'atom', layer: 7, zoom: 1.3, until: 1.3, asks: ['nature', 'physics', 'digital', 'build'], levels: { stack: { from: ['crystal'], leads: ['switch/stack', 'atom/real', 'mind/stack'] }, real: { from: ['crystal', 'ibm'], leads: ['chip/real', 'switch/cutaway'] } },
     follow: { heat: { real: { from: [], leads: ['switch/idea+heat', 'chip/real+heat'] } } } }
 ];
-/* the eight layers, from the top; the places that can be gone into; and those of them that lie on the way down at Real, in
-   the order it meets them. The Mind has no Real, for it has no size: it is gone into from its plate, and left the same way */
+/* the layers, from the top; the places that can be gone into; and those on the way down at Real, in its order. The Mind has
+   no size and so no Real: the way into it is its plate */
 export const LAYERS = PLACES.filter(p => p.layer !== undefined), INSIDE = PLACES.filter(p => p.zoom !== undefined), DIVE = INSIDE.filter(p => p.levels.real);
 
 /* The machines. answers: the trouble of today's machine it is an answer to; troubles: what can hold a machine up, as its
    engine says it (engines/wait.js), and the layer where that lies; changes: the layers it exchanges, drawn in
    places/stack/<id>.js, all others being today's; says: the whole of it and every layer, changed or not, with from and
-   leads as above. Its words are in one file, words/en/<id>.js. To add a machine: a line here, its words, its plates, and
-   its figures in the engine. */
+   leads as above. Its words are in one file, words/en/<id>.js. */
 /* what a hand can change in today's machine, one layer at a time */
 export const SLIDERS = { package: 'road', switch: 'supply' };
 export const MACHINES = [

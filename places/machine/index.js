@@ -94,7 +94,7 @@ export function createMachine(stage, kit) {
       const sunk = goes ? Math.max(smooth(WAY.to, WAY.to + 0.05, zoom), smooth(0, 0.48, state.level)) : 0;
       group.visible = zoom >= WAY.seen && sunk < 1 && (goes || (zoom < WAY.to + 1e-6 && state.level < 0.5));
       body.position.y = -420 * MM * sunk;
-      zoomNow = zoom; narrow = state.small;
+      zoomNow = zoom; narrow = state.small || state.away > 0.5;
       if (!group.visible) { up = -1; lean = 0; lift.fill(0); return null; }
       lasts = values.lasts; long = values.boxLong;
       if (zoom > WAY.own) up = -1;
