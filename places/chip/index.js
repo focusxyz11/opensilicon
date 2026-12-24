@@ -56,8 +56,8 @@ export function poseAt(zoom) {
 }
 
 /* the Chip at Cutaway begins with this very chip (places/die/cut.js): plain, 0 to 1, how far its coat has closed over the plan
-   and its bumps are gone; front, where it ends toward the eye, once that half is being cut away */
-export const cut = { plain: 0, front: DIE.side / 2 };
+   and its bumps are gone; alone, how far its neighbours are; front, where it ends toward the eye, once that half is being cut away */
+export const cut = { plain: 0, alone: 0, front: DIE.side / 2 };
 
 export function createChip(stage, kit) {
   const { THREE, scene } = stage;
@@ -81,6 +81,7 @@ export function createChip(stage, kit) {
 
   /* the other 239 chips. A chip that fails goes dark and settles back into the set; one that wears out goes dull */
   const CHIPS = TRAY.across * TRAY.deep, others = kit.copy('silicon'), faces = kit.copy('coat');
+  others.transparent = faces.transparent = true;
   const bodies = kit.mesh(group, CHIPS, others), tops = kit.mesh(group, CHIPS, faces), plans = kit.mesh(group, CHIPS * CLUSTERS.length, faces, false);   // and on each the clusters it is made of
   const life = new Float32Array(CHIPS).fill(1), lifeNow = new Float32Array(CHIPS).fill(-1), tone = new THREE.Color(), live = new THREE.Color(), dull = new THREE.Color(), dark = new THREE.Color();
   for (let i = 0; i < CHIPS; i++) tops.setColorAt(i, tone.set('#ffffff'));
@@ -194,7 +195,8 @@ export function createChip(stage, kit) {
     dark.set('#17181b');
     const made = mean.map(v => v.toFixed(2)).join();
     if (made !== madeOf) { madeOf = made; lifeNow.fill(-1); }   // their colour goes with the style's
-    bodies.visible = tops.visible = plans.visible = tray > 0;
+    others.opacity = faces.opacity = 1 - cut.alone;
+    bodies.visible = tops.visible = plans.visible = tray > 0 && cut.alone < 1;
     let changed = false;
     for (let i = 0; i < CHIPS; i++) {
       const want = fates[i] === 0 ? 1 : fates[i] === 1 ? 0.5 : 0;
@@ -246,7 +248,7 @@ export function createChip(stage, kit) {
        shimmer, and come apart a little as they grow */
     const show = 0.4 * smooth(5, 14, BUMP.across * perNm);
     bumpLook.color.setRGB(...blend(mean, c.color, show), THREE.SRGBColorSpace).multiplyScalar(ours);
-    coatLook.color.setRGB(...blend(mean, k.color, show), THREE.SRGBColorSpace).multiplyScalar(ours);
+    coatLook.color.setRGB(...blend(mean, k.color, mix(show, 1, cut.alone)), THREE.SRGBColorSpace).multiplyScalar(mix(ours, 1, cut.alone));
     bumpLook.roughness = c.rough;
     bumpLook.metalness = c.metal;
     entry.visible = span > 1.5e5 && tray < 1 && rest < 1;
@@ -327,7 +329,7 @@ export function createChip(stage, kit) {
   }
   function bars(span) {
     const y = STACK_TOP + COAT, w = inView(span, 1.05e8, 6.8e7, 4.8e7, 3.8e7);
-    return [{ from: [-half, y, -half], to: [-half, y, half], text: word('chip.labels.size', { side: Math.round(DIE.side / 1e6) }), w }];
+    return [{ from: [-half, y, -half], to: [-half, y, half], text: word('chip.labels.size', { side: Math.round(DIE.side / 1e6) }), w: w * (1 - cut.plain) }];
   }
 
   /* what lies under the pointer, on the way down: { name, line, boxes to light, act }. act says what a click does:

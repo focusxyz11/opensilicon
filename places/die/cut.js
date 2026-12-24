@@ -70,9 +70,9 @@ export function createCut(stage, kit) {
 
   let q = 0, hand = false, waited = 0, opened = false, level = 0, key = '', floors = floorsAt(0), pNow = 0, eye = null, small = false, to = null, perPixel = 1, roomFree = null;
 
-  /* the boxes for a pull p, `px` pixels a nm: a wire is drawn once it is wide enough to be seen as one, and the pattern
-     grows out of the middle; until then its layer is one plain sheet of copper */
-  function lay(p, px) {
+  /* the boxes for a pull p: a layer's wires come out as it nears its full size, and the pattern grows out of the middle;
+     until then it is one plain sheet of copper */
+  function lay(p) {
     floors = floorsAt(p);
     const top = floors.at(-1), out = 1.4e3;   // how far copper stands out of the cut
     let n = 0;
@@ -80,9 +80,9 @@ export function createCut(stage, kit) {
     SKIN.forEach((s, k) => {
       const m = timesAt(s, p), y = floors[k], y1 = floors[k + 1];
       if (!k) { glass.setColorAt(0, plain.set('#dcd7cd')); put(glass, 0, [-half, half, 0, top, -PIECE.deep, 0]); return; }
-      const L = LAYERS[s.i], P = L.pitch * m, seen = smooth(2.2, 5, P * px), tall = L.tall * m, h = L.wide * m / 2, me = wayDown[s.i];
+      const L = LAYERS[s.i], P = L.pitch * m, seen = smooth(0.3, 0.8, m / s.most), tall = L.tall * m, h = L.wide * m / 2, me = wayDown[s.i];
       /* the glass is one block, and every second layer of it a little greyer: that is how they are told apart */
-      if (k % 2 || seen < 0.999) { glass.setColorAt(k, plain.set(k % 2 ? '#cbc5b8' : '#dcd7cd').lerp(copperOnWhite, 1 - seen)); put(glass, k, [-half - 400, half + 400, y, y1, -PIECE.deep - 400, 400]); } else put(glass, k, null);
+      if (k % 2 || seen < 0.999) { glass.setColorAt(k, plain.set(k % 2 ? '#cbc5b8' : '#dcd7cd').lerp(copperOnWhite, 1 - seen)); const o = k % 2 ? 700 : 250, more = k % 2 || k === 1 ? 0 : 3e3 * (1 - seen); put(glass, k, [-half - o, half + o, y - more, Math.min(top, y1 + more), -PIECE.deep - o, o]); } else put(glass, k, null);
       if (seen < 0.02) return;
       const w = h * seen, clearOf = (a, b) => b < Math.min(me.from, me.to) - P * 0.8 || a > Math.max(me.from, me.to) + P * 0.8;
       const bar = (a, b, track) => { if (n < 3200 && b - a > P * 0.2 && b > -half && a < half) for (const [c, d] of track === 'front' ? around(Math.max(-half, a), Math.min(half, b)) : [[a, b]]) if (d - c > P * 0.3) put(copper, n++, track === 'front' ? [c, d, y, y + tall * seen, -4e3, out] : [half - 4e3, half + out, y, y + tall * seen, c, d]); };
@@ -100,7 +100,7 @@ export function createCut(stage, kit) {
     for (let i = n; i < laid; i++) put(copper, i, null);
     laid = n;
     /* the switches, cut along the way their current goes: gate, sheets, ends and what touches them, in their true shapes */
-    const m = timesAt(SKIN[0], p), G = SIZE.gatePitch * m, seen = smooth(4, 10, G * px), count = { gate: 0, sheet: 0, ends: 0, contact: 0 }, add = (k, ...b) => { if (count[k] < 900) put(row[k], count[k]++, b); };
+    const m = timesAt(SKIN[0], p), G = SIZE.gatePitch * m, seen = smooth(0.15, 0.6, m / SKIN[0].most), count = { gate: 0, sheet: 0, ends: 0, contact: 0 }, add = (k, ...b) => { if (count[k] < 900) put(row[k], count[k]++, b); };
     const g = SIZE.gateLength / 2 * m, r = g + SIZE.innerSpacer * m, high = SIZE.sheets * (SIZE.sheetThick + SIZE.sheetGap) * m, gateTop = high + 14 * m;
     if (seen > 0.02) for (let t = -Math.ceil(half / G); t <= Math.ceil(half / G); t++) {
       const x = (t + 0.5) * G;
@@ -132,6 +132,7 @@ export function createCut(stage, kit) {
     const L = s.level, here = Math.abs(s.zoom - HERE) < 0.004;
     /* the chip that stands at Real is cut in two on the way, before the view goes down */
     cut.plain = here ? smooth(0, 0.2, L) : 0;
+    cut.alone = here ? smooth(0.16, 0.46, L) : 0;
     cut.front = here ? mix(side, 0, smooth(0.16, 0.5, L)) : side;
     group.visible = here && L >= 0.5 && L < 1.75;
     if (!group.visible) { if (L < 0.4) { waited = 0; if (!hand) { q = 0; opened = false; } } level = L; return here && L > 0 && L < 0.5 ? look(L, s) : null; }
@@ -141,10 +142,10 @@ export function createCut(stage, kit) {
     if (to !== null) { q += (to - q) * (s.still ? 1 : 1 - Math.exp(-s.dt / 0.4)); if (Math.abs(to - q) < 0.002) { q = to; to = null; } }
     const shown = q * smooth(0.72, 0.98, L) * smooth(1.28, 1.02, L), p = pNow = pullAt(shown), v = look(L, s);
     perPixel = v.span / s.unit;
-    const px = s.unit / v.span, c = s.style.materials;
+    const c = s.style.materials;
     copperOnWhite.setRGB(...c.copper.color.map((k, i) => Math.min(1, k * 0.94 / Math.max(0.2, c.oxide.color[i]))), THREE.SRGBColorSpace);
-    const now = `${p.toFixed(4)}|${px.toPrecision(2)}|${c.copper.color[0].toFixed(2)}`;
-    if (now !== key) { key = now; lay(p, px); }
+    const now = `${p.toFixed(4)}|${c.copper.color[0].toFixed(2)}`;
+    if (now !== key) { key = now; lay(p); }
     /* the die it is cut out of: its front is gone, what is left steps back */
     const back = smooth(0.94, 0.62, L) + smooth(1.12, 1.4, L), away = smooth(1.45, 1.72, L), front = mix(0, side, smooth(1.35, 1.6, L));
     rest.visible = restCoat.visible = back > 0.01;
@@ -176,11 +177,12 @@ export function createCut(stage, kit) {
   function look(L, s) {
     if (s.away < 0.01 || !roomFree) roomFree = s.room;
     const [x0, y0, x1, y1] = roomFree, tilt = 0.24, turn = 0.5, open = smooth(0, 1, q), high = DIE.thick + mix(0.62, 1, open) * APART + COAT + BUMPS.tall;
-    const tall = high * Math.cos(tilt) + PIECE.deep * Math.sin(tilt) * 1.3, wide = PIECE.wide * Math.cos(turn) + PIECE.deep * Math.sin(turn), span = s.unit * Math.max(tall / Math.max(120, (y1 - y0) * 1.04), wide / Math.max(120, (x1 - x0) * (s.small ? 0.62 : 0.6)));
-    const [W, H] = s.size, up = ((y0 + y1) / 2 - H / 2) * span / s.unit + span * 0.085 * Math.max(1, 1.6 * H / W) * -1 + span * 0.015 * H / s.unit;
+    const tall = high * Math.cos(tilt) + PIECE.deep * Math.sin(tilt) * 1.3, wide = PIECE.wide * Math.cos(turn) + PIECE.deep * Math.sin(turn), span = s.unit * Math.max(tall / Math.max(210, (y1 - y0) * 0.97), wide / Math.max(120, (x1 - x0) * (s.small ? 0.62 : 0.6)));
+    /* what the page does with every view (kit/app.js) is taken back, so that the middle of the piece stands in the middle of its room */
+    const [W, H] = s.size, up = (1 - s.away) * span * (0.085 * Math.max(1, 1.6 * H / W) + ((y0 + y1) / 2 - 0.515 * H) * 1.05 / s.unit / Math.cos(tilt));
     /* first the cut is made and the view waits; then down to it in one move */
     const by = L <= LEVEL ? smooth(0.3, 1, L) : 1 - smooth(1.25, 1.75, L);
-    return { by, span, tilt, turn, center: [0, -DIE.thick + high / 2 + up + span * 0.17 * Math.max(1, 1.6 * H / W) * 0.5 + 0, -PIECE.deep / 2], alone: L >= 0.5 && L < 1.75 };
+    return { by, span, tilt, turn, center: [0, -DIE.thick + high / 2 + up, -PIECE.deep / 2], alone: L >= 0.5 && L < 1.75 };
   }
 
   const zoneOf = (o, d) => {
@@ -188,7 +190,7 @@ export function createCut(stage, kit) {
     const top = floors.at(-1) + COAT + BUMPS.tall, near = 16 * perPixel, t = meets(o, d, [-half, half, -DIE.thick, top + near, -PIECE.deep, 0]);
     if (t === null) return null;
     const y = o[1] + d[1] * t;
-    if (floors.at(-1) < 6 * near ? y > -near * 1.2 : false) return pNow < 0.5 ? { id: 'skin', y } : null;
+    if (q < 0.1 && y > -near) return { id: 'skin', y };   // shut, it is thinner than a finger: a little beside it counts
     if (y < 0) return { id: 'silicon', y };
     if (y > floors.at(-1)) return { id: y > floors.at(-1) + COAT ? 'bumps' : 'coat', y };
     const k = Math.max(0, floors.findLastIndex(f => f <= y));
@@ -221,12 +223,12 @@ export function createCut(stage, kit) {
     return [
       { id: 'skin', text: word('chip.labels.skin', { high: (highAt(0) / 1e6).toFixed(3) }), at: [0, STACK_TOP + COAT + BUMPS.tall, -PIECE.deep / 2], w: w * shut },
       { ...name('switches', { times: times(SKIN[0]) }), at: at(mid(0)), w: w * open },
-      { ...name('fine', { times: times(SKIN[1]) }), at: at(mid(9)), w: w * open * smooth(24, 34, (mid(9) - mid(0)) / perPixel) },
+      { ...name('fine', { times: times(SKIN[9]) }), at: at(mid(9)), w: w * open * smooth(24, 34, (mid(9) - mid(0)) / perPixel) },
       { ...name('thickest', { times: times(SKIN.at(-1)) }), at: at(mid(SKIN.length - 1)), w: w * open * smooth(48, 66, (mid(SKIN.length - 1) - mid(0)) / perPixel) },
       { ...name('silicon'), at: at(-DIE.thick / 2), w }
     ];
   }
   const bars = () => (group.visible ? [{ from: [-half, 0, 0], to: [-half, -DIE.thick, 0], text: word('chip.labels.thick', { thick: (DIE.thick / 1e6).toFixed(2) }), w: smooth(0.9, 1, level) * smooth(1.1, 1.02, level) }] : []);
 
-  return { update, holds: (zoom, l) => Math.abs(zoom - HERE) < 0.004 && l > 0.95 && l < 1.05, pick, grab, labels, bars, group, pull(v) { hand = opened = true; q = v; to = null; } };
+  return { update, holds: (zoom, l) => Math.abs(zoom - HERE) < 0.004 && l > 0.95 && l < 1.05, pick, grab, labels, bars, group, pull(v) { hand = opened = true; q = v; to = null; }, pulled: () => q };
 }

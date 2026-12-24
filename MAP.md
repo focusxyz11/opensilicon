@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 24 addresses built**, 2 machines, 12,055 words, one language, 31 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 25 addresses built**, 2 machines, 12,445 words, one language, 31 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -10,7 +10,7 @@ Written by `npm run map` from the atlas and the words. Never edit it by hand.
 | **Mind** | the AI it runs | ● | ○ | ○ | ○ | ○ | ○ |
 | **Machine** | many packages, power and cooling | ● | ○ | ○ | ○ | ○ | ○ |
 | **Package** | a chip and its memory, side by side | ● | ○ | ○ | ○ | ○ | ○ |
-| **Chip** | many blocks on one piece of silicon | ● | ● | ○ | ○ | ○ | ● |
+| **Chip** | many blocks on one piece of silicon | ● | ● | ● | ○ | ○ | ● |
 | **Block** | adders here, memory there, a road between | ● | ● | ○ | ● | ○ | ● |
 | Top wires | thick wires that carry the power in | ○ | ● | ○ | ○ | ○ | ● |
 | Wiring | fifteen layers of wire, one on another | ○ | ● | ○ | ○ | ○ | ● |
@@ -42,6 +42,7 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 | `package/stack` | How long an answer is, and that all the other work of the chip takes as long however wide the road. Today's speeds come close to measured ones. Nobody has measured the widest roads like this. |
 | `chip/stack` | Where each thing lies, for no floor plan is published. The plate is a strip of the one you find inside. |
 | `chip/real` | Where each part lies, and that the chip is square. Its bumps are drawn far too large and too few. |
+| `chip/cutaway` | How thick this chip was left, how its bumps lie, and every layer of wire above the five lowest. What lies between the wires is drawn as plain glass. |
 | `blocks/stack` | How it is laid out. Time is slowed down very far. |
 | `blocks/real` | Where each part lies: no floor plan is published. |
 | `blocks/larger` | How the gates lie, and that every gate takes equally long. Real adders are larger, and work out several carries at once. |
