@@ -23,8 +23,10 @@ import oneWord from '../engines/word.js';
 import bank, { BITES, OPEN, CLOSE } from '../engines/bank.js';
 import mind from '../engines/next.js';
 import { lapOf, TODAY as LINE } from '../engines/lap.js';
-import cooling, { WARM } from '../engines/cooling.js';
+import cost from '../engines/cost.js';
+import cooling, { WARM, PACKAGES } from '../engines/cooling.js';
 import { GOAL } from '../engines/copies.js';
+import { MEASURES, judged } from './measures.js';
 import trip, { BITS, STRETCH, LIGHT } from '../engines/trip.js';
 import pack, { SIDE, EACH, GAP, STACKS } from '../engines/pack.js';
 
@@ -66,7 +68,7 @@ const boxNumbers = () => {
     realNumbers: say('billions', Math.round(runEngine(oneWord).values.numbers / 1e9)), realLayers: String(g('layers')), realLooks: much(g('layers') * g('looks')), realPieces: much(g('pieces')), realBack: much(g('back'))
   };
 };
-const drawn = (answers, change) => { const w = waitAt(answers, 0, change), each = Math.min(cooling.inputs.each.range[1], w.all * w.energy), c = runEngine(cooling, { each }).values; return { eachPower: watts(each), allPower: watts(c.all * 1000), chipShare: `${Math.round(c.chips)}%`, airWarmer: `${Math.round(c.warmer)} °C`, lasts: say('ofSecond', c.lasts.toFixed(2)), carried: watts(each) }; };
+const drawn = (answers, change) => { const w = waitAt(answers, 0, change), each = Math.min(cooling.inputs.each.range[1], w.all * w.energy), c = runEngine(cooling, { each }).values; return { eachPower: watts(each), allPower: watts(c.all * 1000), wallTakes: say('joules', joules(c.all * 1000 / (PACKAGES * w.all))), packTakes: say('joules', joules(each / w.all)), chipShare: `${Math.round(c.chips)}%`, airWarmer: `${Math.round(c.warmer)} °C`, lasts: say('ofSecond', c.lasts.toFixed(2)), carried: watts(each) }; };
 
 /* a share, never shown as none when there is some */
 const share = x => (x > 0 && x < 1 ? say('small') : `${Math.round(x)}%`);
@@ -138,13 +140,20 @@ let kept = null;
 /* how much of a machine waits and how fast it writes (engines/wait.js): { busy: %, all: words a second, limit: what
    holds it up, … }. machine: which one, counted as in lab/atlas.js; change: what the visitor changed in today's, { road } or { supply } */
 /* the third machine is as the visitor made it (kit/visit.js) */
-export const waitAt = (answers, machine = 0, change = {}) => { const r = runEngine(wait, { answers, machine, ...(machine === 2 ? visitorsOwn() : {}), ...change }); return { ...r.values, limit: r.limit }; };
+export const waitAt = (answers, machine = 0, change = {}) => { const r = runEngine(wait, { answers, machine, ...(machine === 2 ? visitorsOwn() : {}), ...change }); return { ...r.values, limit: r.limit, machine, answers }; };
 export const aSecond = v => sig2(v * (1 + 1e-9)).toLocaleString('en-US');   // a hair up, so that the same speed is never rounded two ways
 /* joules, short enough for a race */
 export const joules = v => (v >= 99.5 ? String(Math.round(v)) : v >= 0.995 ? v.toFixed(1) : v.toPrecision(2));
 const waitWords = (answers, change) => {
   const w = waitAt(answers, 0, change), n = waitAt(answers, 1), hundred = b => b > 99.5 ? say('all') : say('ofHundred', b < 1 ? say('lessThanOne') : Math.min(100, Math.round(b < 10 ? Math.max(1, sig2(b)) : b)));
   return { busy: hundred(w.busy), could: String(sig2(figure('h100-measured', 'sums').value * 1e3 / figure('h100-measured', 'road').value)), fits: String(FITS), wait: `${Math.round(w.waits)}`, words: String(sig2(w.words)), busyAdds: hundred(n.busy), allNow: aSecond(w.all), allToday: aSecond(waitAt(answers).all), allAdds: aSecond(n.all), eachToday: aSecond(waitAt(answers).words), eachAdds: aSecond(n.words), eachBeneath: aSecond(waitAt(answers, 2).words), takesToday: word('lab.numbers.joules', { n: joules(w.energy) }), takesAdds: word('lab.numbers.joules', { n: joules(n.energy) }) };
+};
+
+/* and by what else it can be judged (lab/measures.js): what a million words cost, how much of that is its power, and how long
+   until a number is wrong unnoticed */
+const judgedAs = answers => {
+  const by = (id, m) => judged(MEASURES.find(x => x.id === id), waitAt(answers, m)).said.replace('≈ ', ''), w = waitAt(answers);
+  return { costToday: by('cost', 0), costAdds: by('cost', 1), costPower: `${Math.round(runEngine(cost, { all: w.all, each: w.all * w.energy }).values.power)}%`, slipsToday: by('slips', 0), slipsAdds: by('slips', 1) };
 };
 
 /* where the energy of the plain job goes, in percent: { adds, near, away } */
@@ -159,8 +168,9 @@ const slowness = supply => { const n = runEngine(adder, { supply: Math.max(V_LOW
 export const valuesAt = s => ({
   lightFar: `${Math.round(runEngine(trip, { far: STRETCH, supply: Math.max(V_LOW, Math.min(V_TOP, s.supply)) }).values.ns * LIGHT / 1e7)} cm`,
   slowness: slowness(s.supply), toOpen: count(runEngine(oneWord, { supply: 1 }).values.electrons * s.supply),
-  ...waitWords(s.answers ?? 1, s.change), ...drawn(s.answers ?? 1, s.change), ...packNumbers(s.change),
+  ...waitWords(s.answers ?? 1, s.change), ...drawn(s.answers ?? 1, s.change), ...judgedAs(s.answers ?? 1), ...packNumbers(s.change),
   ...(kept ??= fixed()), ...Object.fromEntries(Object.entries(jobAt(s.far ?? 1)).map(([k, v]) => [k, share(v)])),
+  ...(s.alive === 0 ? { allNow: '0', words: '0' } : {}),   // where no chip works any more, nothing is written
   batch: String(s.batch ?? 1), least: s.least ? `${Math.round(needOf(s.least))}%` : '', most: s.most ? `${Math.round(needOf(s.most))}%` : '', alive: String(s.alive), heat: `${s.heat.toFixed(0)}%`,
   reads: s.reads === 'neither' ? say('neither') : word('lab.numbers.bit', { bit: s.reads }),
   room: word(s.passes ? 'lab.numbers.room' : 'lab.numbers.noRoom', { supply: volts(s.supply), switches: count(GOAL.copies) })
