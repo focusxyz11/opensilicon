@@ -55,6 +55,7 @@ export default {
     store: 'number kept: {keepLeft}',
     storeShort: 'kept: {keepLeft}',
     wire: 'its wire: {keepFull}',
+    wireShort: 'wire: {keepFull}',
     fast: 'fast one’s wire: 100%',
     fastShort: 'fast: 100%',
     skin: 'skin: {skinNow}',

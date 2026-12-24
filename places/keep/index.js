@@ -55,7 +55,7 @@ export function createKeep(stage, kit) {
   b.done();
 
   const to = { skin: SKIN, way: WAY }, now = { ...to };
-  let high = TALL[1], phone = false, w = 0, drawn = '', known = '', out = null;
+  let high = TALL[1], phone = false, tight = false, close = null, w = 0, drawn = '', known = '', out = null;
   const whole = x => [x - VESSEL.half, x + VESSEL.half, VESSEL.low, high, -DEEP + 8, 0];
   let stands = true;
   const law = () => { const k = `${to.skin}|${to.way}`; if (k !== known) { known = k; const r = runEngine(keep, to); out = r.values; stands = r.passes; } return out; };
@@ -74,8 +74,9 @@ export function createKeep(stage, kit) {
     b.send();
   }
 
-  function update({ zoom, level, made = 0, dt, still, size = [1440, 900], unit = 800, room = [0, 0, ...size], small = false, wider = 1, into = 1, away = 0 }) {
+  function update({ zoom, level, made = 0, dt, still, size = [1440, 900], unit = 800, room = [0, 0, ...size], small = false, wider = 1, into = 1, away = 0, close: at = null }) {
     group.visible = made === MADE && Math.abs(zoom - HERE) < 0.004 && level > 0.5 && level < 1.5;
+    close = at;
     w = group.visible && into > 0.6 ? 1 : 0;
     if (!group.visible) { if (to.skin !== SKIN || to.way !== WAY) again(); return null; }
     const k = still ? 1 : 1 - Math.exp(-dt / 0.09), v = law(), near = (a, c, e) => (Math.abs(c - a) < e ? c : a + (c - a) * k);
@@ -85,7 +86,7 @@ export function createKeep(stage, kit) {
     draw();
     const pad = small ? [6, 42, -24, -40] : [30, 48, -30, -22], left = SLOW - ENDS - 8, right = FAST + 39, points = [left, right].flatMap(x => [[x, GROUND, 0], [x, high, 0], [x, GROUND, -DEEP]]);
     const f = fit(points, [(left + right) / 2, 62, -DEEP / 2], 0.13, small ? 0.1 : 0.17, [x0 + pad[0], y0 + pad[1], x1 + pad[2], y1 + pad[3]], { size, unit });
-    phone = small;
+    phone = small; tight = f.px < 1.7;
     return { by: 1, span: f.span / wider, center: f.center, tilt: f.tilt, turn: f.turn, aside: f.aside, alone: 1, turns: 0.6 };
   }
 
@@ -115,11 +116,11 @@ export function createKeep(stage, kit) {
   const said = () => keepNumbers(to.skin, to.way);
   function labels() {
     if (!w) return [];
-    const s = said(), names = labelsOf('switch', 'adds'), l = (id, text, at, more) => ({ id, text, at, w, ...more }), fill = (k, f) => word(`adds.keep.${k}`, f);
+    const s = said(), names = labelsOf('switch', 'adds'), l = (id, text, at, more) => ({ id, text, at, w, ...more }), fill = (k, f) => word(`adds.keep.${k}`, f), out = tight ? 10 : 0;
     return [
-      l('store', fill(phone ? 'storeShort' : 'store', s), [STORE, high, 0]), l('wire', fill('wire', s), [WIRE, high, 0]), l('fast', fill(phone ? 'fastShort' : 'fast'), [OTHER, high, 0]),
-      l('pull', names.gate, [SLOW, now.skin + GATE, 0]), l('skin', fill('skin', s), [SLOW, now.skin / 2, 0]),
-      l('from', names.from, [SLOW - FOOT, -SUNK, 0], { down: true }), l('to', names.to, [SLOW + FOOT, -SUNK, 0], { down: true })
+      l('store', fill(phone ? 'storeShort' : 'store', s), [STORE, high, 0]), l('wire', fill(phone ? 'wireShort' : 'wire', s), [WIRE, high, 0]), l('fast', fill(tight ? 'fastShort' : 'fast'), [OTHER, high, 0]),
+      l('pull', names.gate, [SLOW, now.skin + GATE, 0]), l('skin', fill('skin', s), [SLOW, now.skin / 2, 0], tight && !close ? { is: 'does', do: acts.skin.do } : {}),   // on a small page it covers the gate, so a click on it does what the gate does
+      l('from', names.from, [SLOW - FOOT - out, -SUNK, 0], { down: true }), l('to', names.to, [SLOW + FOOT + out, -SUNK, 0], { down: true })
     ];
   }
   const bars = () => (w ? [{ from: [SLOW - now.way / 2, -SUNK - 5, 0], to: [SLOW + now.way / 2, -SUNK - 5, 0], text: said().wayNow, w }, { from: [FAST - SIZE.gateLength / 2, -SUNK - 5, 0], to: [FAST + SIZE.gateLength / 2, -SUNK - 5, 0], text: `${SIZE.gateLength} nm`, w }] : []);
