@@ -19,7 +19,7 @@ import { part, word } from '../../words/index.js';
 
 const HERE = PLACES.find(p => p.id === 'chip').zoom, LEVEL = 1;
 export const PIECE = { wide: 1.5e6, deep: 0.5e6 };             // drawn: how much is cut out, in nm
-const BUMPS = { x: 55e3, z: 48e3, across: 25e3, tall: 20e3 };  // drawn: as close as in a published package of this kind; their size, and that this chip's lie so, is our guess
+const BUMPS = { x: 55e3, z: 48e3, across: 25e3, tall: 20e3 };  // a guess: as close as a published design of this kind has them, and half as wide
 const half = PIECE.wide / 2, side = DIE.side / 2, SWITCH = SIZE.rise + SIZE.contact;   // from the silicon to the lowest wire
 
 /* the layers over the silicon, from the bottom: the switches, then the wires. true_: how high it really is; most: how many
