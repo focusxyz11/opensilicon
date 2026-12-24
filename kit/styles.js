@@ -58,7 +58,7 @@ export const STYLES = {
 
 /* The stack is not a level: every plate stands at a scale of its own. It is drawn in Cutaway's plain colours, on the
    paper the reading page is made of, in a softer light. */
-export const ON_STACK = { ...STYLES.cutaway, sky: PAPER, edge: '#ebe7de', key: 1.8, fill: 0.92, rim: 0.25, env: 0.32, shadow: 0.4, line: 0, fog: 0, dof: 0.1, haze: 0, exposure: 0.98 };
+export const ON_STACK = { ...STYLES.cutaway, sky: '#f7f4ed', edge: '#ebe7de', key: 1.8, fill: 0.92, rim: 0.25, env: 0.32, shadow: 0.4, line: 0, fog: 0, dof: 0.1, haze: 0, exposure: 0.98 };
 
 export const hexToRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 export const rgbToHex = c => '#' + c.map(v => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0')).join('');

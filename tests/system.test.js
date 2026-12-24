@@ -19,6 +19,8 @@ import { createBoxes } from '../kit/boxes.js';
 import * as THREE from '../kit/vendor/three.min.js';
 import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
 import { plateAt } from '../kit/words.js';
+import { sightAt } from '../kit/question.js';
+import { createDials } from '../kit/dials.js';
 import { LEVEL_IDS } from '../kit/levels.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -201,6 +203,22 @@ test('no question owns a place: several wait in each, most are met in several, a
   }
 });
 
+test('a question keeps its place: it opens out of the picture, the layer stays in sight, and is the way back', () => {
+  /* the layer lies at the foot, in the middle, whole, and leaves the question most of the page */
+  for (const [W, H] of [[390, 844], [360, 640], [1100, 800], [1280, 620], [1440, 900], [2560, 1440]]) {
+    const [x0, y0, x1, y1] = sightAt(W, H);
+    assert.ok(Math.abs(x0 + x1 - W) < 1e-6 && y1 < H && y0 > H * 0.8 && y1 - y0 >= 56, `${W} by ${H}`);
+    assert.ok((W - (x1 - x0)) / 2 > 110, `${W}: room for the way back beside it`);
+  }
+  assert.match(word('lab.question.close'), /\{layer\}/, 'the way back says where it goes');
+  /* the title is the words over the picture, grown: both break into the same lines, so the widths go with the sizes */
+  const css = read('kit/style.css'), of = (rule, k) => Number(css.match(new RegExp(`\\n${rule} \\{[^}]*?${k}`))[1]);
+  assert.equal(of('\\.ask-inside h1', 'width: min\\(([\\d.]+)em'), (of('\\.big-ask', 'width: min\\((\\d+)px') - 40) / of('\\.big-ask', 'font: 400 (\\d+)px'));
+  assert.ok(Math.abs(of('\\.ask-inside h1\\.long', 'width: min\\(([\\d.]+)em') - (of('\\.big-ask\\.long', 'width: min\\((\\d+)px') - 40) / of('\\.big-ask\\.long', 'font-size: (\\d+)px')) < 0.05);
+  /* and it is a way that is gone, in and out, never a cut */
+  for (const [a, b] of [[0, 1], [1, 0]]) { const d = createDials(); d.jump('ask', a); d.set('ask', b); let t = 0; while (d.value('ask') !== b) { const was = d.value('ask'); d.tick(1 / 60); t += 1 / 60; assert.ok((d.value('ask') - was) * (b - a) >= 0 && Math.abs(d.value('ask') - was) < 0.02 && t < 3); } assert.ok(t > 1.3 && t < 2.2, `${t.toFixed(1)} s`); }
+});
+
 test('the page is one even sheet: nothing glows, fades or lies behind the words, and the picture never touches them', () => {
   const css = read('kit/style.css'), from = css.indexOf('/* reading: '), page = css.slice(from, css.indexOf('/* where today', from));
   assert.ok(from > 0);
@@ -240,6 +258,8 @@ test('there is little to read, and it stays little', () => {
     const need = ['CLAUDE.md', 'lab/atlas.js', `words/en/${p.id}.js`, ...ALL.filter(f => f.startsWith(`places/${folder[p.id] ?? p.id}/`) && !MACHINES.some(m => f.endsWith(`/${m.id}.js`)))];
     assert.ok(KB(need) < 60, `${p.id} takes ${KB(need).toFixed(0)} KB to read before a change; split it`);
   }
+  /* the Block's city is drawn on the chip, and what is its own lies in its own folder: that is no more to read either */
+  assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/blocks.js', 'engines/adder.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/blocks/'))]) < 60, 'the Block, by itself');
   /* and on one machine: the same, with its own words, its own plates and what plates are made of */
   for (const m of MACHINES.slice(1)) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'engines/wait.js', `words/en/${m.id}.js`, `places/stack/${m.id}.js`, 'places/stack/index.js', 'places/stack/parts.js']) < 65, m.id);
   /* a file or a page named in a comment is really there */

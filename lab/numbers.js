@@ -13,6 +13,8 @@ import { word } from '../words/index.js';
 import { SIZE, BENT } from '../places/switch/size.js';
 import wait, { FITS, ROAD } from '../engines/wait.js';
 import { V_TOP, V_LOW } from '../engines/clock.js';
+import adder, { DIGITS, NANDS } from '../engines/adder.js';
+import { drawnTimes } from '../places/blocks/adder.js';
 import oneWord from '../engines/word.js';
 import { GOAL } from '../engines/copies.js';
 
@@ -46,7 +48,7 @@ export const pulled = (k, v, by) => {
 /* a share, never shown as none when there is some */
 const share = x => (x > 0 && x < 1 ? say('small') : `${Math.round(x)}%`);
 /* what one word takes (engines/word.js) */
-const wordNumbers = () => { const w = runEngine(oneWord).values; return { wordSums: say('billions', Math.round(w.sums / 1e9)), wordNumbers: say('billions', Math.round(w.numbers / 1e9)), addGates: String(w.gates) }; };
+const wordNumbers = () => { const w = runEngine(oneWord).values; return { wordSums: say('billions', Math.round(w.sums / 1e9)), wordNumbers: say('billions', Math.round(w.numbers / 1e9)), addGates: String(w.gates), addSteps: String(DIGITS), stepGates: String(NANDS), addLarge: sig2(drawnTimes(figure('nvidia-h100', 'die').value * 1e12 / (figure('nvidia-h100', 'transistors').value * 1e9), w.gates * w.switches)).toLocaleString('en-US') }; };
 /* memory that adds, in numbers: how many times today's words for one answer, how many banks and how much wider the way
    inside, how many numbers fall at once into one bank's adders, and what its switches are like */
 const addsNumbers = () => {
@@ -88,7 +90,10 @@ export const needOf = v => runEngine(flip, { supply: v }).values.heat;
 
 /* state: { supply, copies, years, far, batch, alive, heat, passes, reads, least, most: the lowest voltages of the
    luckiest and the unluckiest chip } */
+/* how long a gate takes at a voltage, in words, against its fastest */
+const slowness = supply => { const n = runEngine(adder, { supply: Math.max(V_LOW, Math.min(V_TOP, supply)) }).values.longer; return n < 1.05 ? say('asFast') : say('timesLong', n < 10 ? n.toFixed(1) : String(Math.round(n))); };
 export const valuesAt = s => ({
+  slowness: slowness(s.supply),
   ...waitWords(s.answers ?? 1, s.change),
   ...(kept ??= fixed()), ...Object.fromEntries(Object.entries(jobAt(s.far ?? 1)).map(([k, v]) => [k, share(v)])),
   batch: String(s.batch ?? 1), least: s.least ? `${Math.round(needOf(s.least))}%` : '', most: s.most ? `${Math.round(needOf(s.most))}%` : '', alive: String(s.alive), heat: `${s.heat.toFixed(0)}%`,
