@@ -16,8 +16,8 @@ import swing from '../engines/swing.js';
 import sky130 from '../engines/sky130.js';
 import copies, { wearShift } from '../engines/copies.js';
 import scribe from '../engines/scribe.js';
-import grip, { FINGERS, edgeAt } from '../engines/grip.js';
-import looking, { seenBy } from '../engines/looking.js';
+import grip, { FINGERS, edgeAt, outlineOf } from '../engines/grip.js';
+import looking, { CROWD, LOOKS, seenBy } from '../engines/looking.js';
 import flip from '../engines/flip.js';
 import tries, { MOST, asInput, spread } from '../engines/tries.js';
 import road from '../engines/road.js';
@@ -93,8 +93,8 @@ test('a line of machines dwindles with hands too steady, breaks when it grows as
 });
 
 test('a copied mind: in exact bodies it writes at once, in loose ones only after practice, and loose ones take less', () => {
-  const at = (loose, lessons) => judge(scribe, { loose, lessons });
-  assert.ok(at(0.01, 0).passes && !at(0.2, 0).passes && at(0.2, 30).passes);
+  const at = (loose, n) => judge(scribe, { loose, one: n, two: n, three: n, four: n, five: n });
+  assert.ok(at(0.01, 0).values.write === 5 && !at(0.2, 0).passes && at(0.2, 30).passes);
   assert.ok(at(0.2, 30).values.off < at(0.2, 10).values.off && at(0.2, 10).values.off < at(0.2, 0).values.off, 'practice helps');
   assert.ok(at(0.2, 30).values.energy < at(0.01, 0).values.energy / 100, 'looser is cheaper, lessons and all');
   assert.ok(!at(0.6, 60).passes, 'and there is an end to it');
@@ -102,20 +102,20 @@ test('a copied mind: in exact bodies it writes at once, in loose ones only after
 });
 
 test('a hand and a stone: stiff fingers must know it, softer ones forgive, and the softest lift nothing', () => {
-  const at = (soft, looks) => judge(grip, { soft, looks });
-  assert.ok(!at(0.03, 3).passes && at(0.03, 8).passes, 'a stiff hand has to know the stone');
-  assert.ok(at(0.05, 2).passes, 'a softer one does with less');
-  assert.ok(!at(0.2, 12).passes && at(0.2, 12).values.press < 1, 'and a very soft one cannot lift it, however well it knows it');
-  for (const f of at(0.05, 2).fingers) assert.ok(f.press >= 0 && Math.abs(f.stone - edgeAt(f.a)) < 1e-9);
-  assert.equal(at(0.05, 2).fingers.length, FINGERS);
+  const at = (soft, knows, squeeze = 0.16) => judge(grip, { soft, knows, squeeze });
+  assert.ok(!at(0.05, 0).held && at(0.05, 0.6).held && !at(0.05, 0.6).passes, 'a stiff hand has to know the stone, and more than it is asked to');
+  assert.ok(at(0.09, 0, 0.4).passes && !at(0.05, 0, 0.4).held, 'a softer one that closes harder does with nothing');
+  assert.ok(!at(0.2, 1).held && at(0.2, 1).values.press < 1, 'and a very soft one cannot lift it, however well it knows it');
+  for (const f of at(0.05, 0.2).fingers) assert.ok(f.press >= 0 && Math.abs(f.edge - edgeAt(outlineOf(0), f.a)) < 1e-9);
+  assert.equal(at(0.05, 0.2).fingers.length, FINGERS);
 });
 
 test('many options and few looks: more people see more until they have too much to tell each other', () => {
-  const most = [...Array(60).keys()].map(k => seenBy(k + 1));
+  const most = [...Array(CROWD).keys()].map(k => seenBy(k + 1));   // the first of them is the visitor, whose looks are really had
   const top = most.indexOf(Math.max(...most));
-  assert.ok(top > 20 && top < 40 && most[0] === 60 && most[59] < most[top]);
-  assert.ok(!judge(looking, { made: 5000, people: 1 }).passes && judge(looking, { made: 1500, people: 30 }).passes);
-  near(judge(looking, { made: 120, people: 1 }).values.found, 0.5, 1e-9, 'half of them seen');
+  assert.ok(top > 20 && top < 39 && most[0] === 0 && most[1] === LOOKS - 1 && most.at(-1) < most[top]);
+  assert.ok(!judge(looking, { made: 3000, people: 31 }).passes && judge(looking, { made: 3000, people: 31, halo: 0.1 }).passes);
+  near(judge(looking, { made: 118, people: 2 }).values.found, 0.5, 1e-3, 'half of them seen');
 });
 
 test('a rule that settles down falls quiet in its picture, and one that never does stays in ink', () => {

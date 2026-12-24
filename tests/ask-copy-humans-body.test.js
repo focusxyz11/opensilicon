@@ -1,0 +1,87 @@
+/* What the pictures of three questions rest on (engines/scribe.js, looking.js, grip.js): each can be met in more than one
+   way on every visit, never by the first thing that is pulled as far as it goes, and what a way saves is paid elsewhere. */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runEngine } from '../engines/contract.js';
+import { find, has } from '../lab/atlas.js';
+import { thingsAt } from '../lab/things.js';
+import grip, { KINDS, SQUEEZE, asInput as shape, outlineOf } from '../engines/grip.js';
+import looking, { ASKED, CROWD, NAMES, WIDEST, fits } from '../engines/looking.js';
+import scribe, { COPIES, FIRST, LESSONS, armsOf, asInput, lineOf } from '../engines/scribe.js';
+
+test('every way out of these pictures leads to a thing that is there', () => {
+  for (const q of ['copy', 'humans', 'body']) {
+    const ways = [...readFileSync(new URL(`../questions/${q}.js`, import.meta.url), 'utf8').matchAll(/h\.way\(.*?'([\w-]+\/[\w~]+)(?:\.(\w+))?'/g)];
+    assert.ok(ways.length, `${q}: no way out of its picture`);
+    for (const [, at, thing] of ways) { assert.ok(has(at), `${q}: ${at}`); if (thing) assert.ok(thingsAt(find(at).address).includes(thing), `${q}: ${at}.${thing}`); }
+  }
+});
+
+const teach = (loose, l, more = {}) => { const [one, two, three, four, five] = [l].flat().length === 1 ? Array(COPIES).fill(l) : l; return runEngine(scribe, { loose, one, two, three, four, five, ...more }); };
+
+test('a drawing comes apart into turning arms and is the same line again, a ring or not', () => {
+  const ring = Array.from({ length: 50 }, (_, k) => [0.3 + Math.cos(k / 50 * 2 * Math.PI), 0.6 * Math.sin(k / 50 * 2 * Math.PI)]), wave = Array.from({ length: 50 }, (_, k) => [-1 + k / 25, 0.4 * Math.sin(k / 6)]);
+  for (const [p, is] of [[ring, true], [wave, false]]) {
+    const a = armsOf(p), line = lineOf(a.arms, a.ring).map(q => q.map((x, j) => x + a.middle[j]));
+    assert.equal(a.ring, is);
+    for (const q of line) assert.ok(Math.min(...p.map(r => Math.hypot(r[0] - q[0], r[1] - q[1]))) < 0.09, `${q} lies off the drawing`);
+  }
+});
+
+test('five copies: exact bodies write at once and take too much; tighter ones with few lessons or looser ones with many do it, and nothing alone', () => {
+  assert.ok(teach(0.01, 0).values.write === COPIES && !teach(0.01, 0).passes);
+  for (let k = 0; k <= 40; k++) { assert.ok(!teach(0.01 * 60 ** (k / 40), 0).passes, 'no lessons'); assert.ok(!teach(0.5, Math.round(LESSONS * k / 40)).passes, 'as loose as at first'); }
+  const few = teach(0.1, 10), many = teach(0.35, 30);
+  assert.ok(few.passes && many.passes && many.values.energy < few.values.energy / 5 && many.values.lessons === 3 * few.values.lessons);
+  assert.ok(teach(0.1, [5, 10, 5, 10, 5]).passes, 'only those that need them');
+});
+
+test('a line drawn by anybody can be met too, and is not met at the start', () => {
+  for (const f of [t => [Math.cos(6 * t) * 0.4 + t - 0.5, Math.sin(6 * t) * 0.5], t => [2 * t - 1, 0.3 * t * t], t => [Math.cos(2 * Math.PI * t), Math.sin(2 * Math.PI * t)]]) {
+    const { arms } = armsOf(Array.from({ length: 60 }, (_, k) => f(k / 59))), more = asInput(arms);
+    assert.ok(!teach(0.5, 0, more).passes && teach(0.2, 40, more).passes);
+  }
+  assert.equal(FIRST.ring, true);
+});
+
+test('when each learns from the one before it, what one got wrong the next learns too', () => {
+  const row = teach(0.3, 40, { row: 1 }), first = teach(0.3, 40);
+  assert.ok(row.copies[0].off === first.copies[0].off && row.copies[4].off > 2 * first.copies[4].off);
+  assert.ok(!teach(0.35, 30, { row: 1 }).passes && teach(0.1, 20, { row: 1 }).passes && teach(0.2, LESSONS, { row: 1 }).passes);
+  assert.ok(teach(0.2, [LESSONS, 40, 40, 40, 40], { row: 1 }).values.off < teach(0.2, [10, 40, 40, 40, 40], { row: 1 }).values.off, 'who comes first counts for all');
+});
+
+const look = i => runEngine(looking, { made: ASKED, halo: WIDEST, ...i }), OTHERS = [{}, { foot2: 0.31, belly2: 0.33, high2: 0.54, neck2: 0.1 }];
+
+test('yours among many: said a little and looked at by many, said well with a few to look, or alone and long; and nothing alone', () => {
+  for (let k = 0; k <= 40; k++) { assert.ok(!look({ people: 1 + Math.round((CROWD - 1) * k / 40) }).passes, 'only more people'); assert.ok(!look({ halo: 0.02 + (WIDEST - 0.02) * k / 40 }).passes, 'only a clearer wish'); }
+  const many = look({ halo: 0.1, people: 12 }), few = look({ halo: 0.056, people: 4 }), alone = look({ halo: 0.056, own: 110 });
+  assert.ok(many.passes && few.passes && alone.passes && many.values.unseen < few.values.unseen);
+  assert.ok(look({ halo: 0.03, people: 12 }).values.found < 0.3, 'who says too much rules out what they did not think of');
+  assert.ok(!look({ made: 100, people: 12, halo: 0.1 }).passes, 'among few it is not asked');
+});
+
+test('two who wish: a wide wish and many people, or one that gives way to the other', () => {
+  for (const other of OTHERS) {
+    const two = i => look({ two: 1, ...other, ...i }), near = Object.fromEntries(NAMES.map(k => [k, 0.2 * looking.inputs[k].default + 0.8 * (other[`${k}2`] ?? looking.inputs[`${k}2`].default)]));
+    assert.ok(!two({}).passes && !two({ people: 31 }).passes && !two({ halo: 0.056, people: 12 }).passes, 'neither looking nor saying is enough while they are apart');
+    assert.ok(two({ halo: 0.12, people: 14 }).passes && two({ ...near, halo: 0.065, people: 5 }).passes);
+  }
+  const i = { ...Object.fromEntries(Object.entries(looking.inputs).map(([k, x]) => [k, x.default])), made: 500, halo: 0.12, two: 1 }, o = runEngine(looking, i);
+  assert.equal(o.fits.reduce((a, b) => a + b, 0), o.values.left); o.fits.forEach((f, n) => assert.equal(!!f, fits(n, i)));
+});
+
+const START = { soft: 0.045, squeeze: 0.12, knows: 0 }, hand = (kind, i, points = outlineOf(kind)) => runEngine(grip, { ...START, kind, ...shape(points), ...i });
+
+test('a hand that knows little: by softness and force, by a third of the shape, or by a kinder thing; and by nothing alone', () => {
+  const ways = [{ blind: { soft: 0.09, squeeze: 0.4 }, third: { soft: 0.05, squeeze: 0.2 }, kind: { soft: 0.05, squeeze: 0.2 } }, { blind: { soft: 0.2, squeeze: 0.4 }, third: { soft: 0.12, squeeze: 0.22 }, kind: { soft: 0.12, squeeze: 0.25 } }, { blind: { soft: 0.09, squeeze: 0.4 }, third: { soft: 0.05, squeeze: 0.2 }, kind: { soft: 0.05, squeeze: 0.2 } }];
+  KINDS.forEach((k, kind) => {
+    assert.ok(!hand(kind, {}).held, k.id);
+    for (let j = 0; j <= 40; j++) { assert.ok(!hand(kind, { soft: 0.02 * 20 ** (j / 40) }).passes, `${k.id}, only softer`); assert.ok(!hand(kind, { squeeze: Math.min(SQUEEZE[1], SQUEEZE[0] + (SQUEEZE[1] - SQUEEZE[0]) * j / 40) }).passes, `${k.id}, only harder`); assert.ok(!hand(kind, { knows: j / 40 }).passes, `${k.id}, only better known`); }
+    const { blind, third, kind: kinder } = ways[kind], round = outlineOf(kind).map(r => 1 + (r - 1) * 0.4);
+    assert.ok(hand(kind, blind).passes, `${k.id}, blind`); assert.ok(!hand(kind, third).passes && hand(kind, { ...third, knows: 1 / 3 }).passes, `${k.id}, a third`); assert.ok(!hand(kind, kinder).passes && hand(kind, kinder, round).passes, `${k.id}, rounder`);
+  });
+  assert.ok(hand(1, { soft: 0.09, squeeze: 0.4 }).crushed && !hand(0, { soft: 0.09, squeeze: 0.4 }).crushed, 'what lifts a stone crushes a fruit');
+});
