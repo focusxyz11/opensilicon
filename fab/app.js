@@ -75,9 +75,9 @@ const trust = button('trust', say('partly'), () => trust.setAttribute('aria-expa
 trust.setAttribute('aria-expanded', 'false');
 level.append(where, trust);
 title.setAttribute('aria-live', 'polite');
-const act = { doer: button('', say('line.back'), () => be(`#line-${doerOf(STEPS[stepAt(dials.value('t')).i])}`)), redesign: button('', say('line.door'), () => enterLine()), reset: button('', say('line.reset'), () => redo.reset()), leave: button('', say('line.leave'), () => redo.leave()), spotOf: button('big', say('line.spot'), () => back(`#wire-${redo.kindAt()}-1`)), works: button('big', say('works'), () => { location.href = ways_.root.querySelector('a').href; }), play: button('big', say('play'), play), stay: button('', say('stay'), stay), onward: button('big', '', () => pick(sel - 1)), build: button('big', say('whole.act'), build), door: button('big', '', () => enter(sel)), down: button('', '', () => pick(sel + 1)), up: button('', '', () => pick(sel - 1)), back: button('', say('back'), () => go(-1)), next: button('', say('next'), () => go(1)), what: button('', say('whatIf'), () => (room_ === 'join' ? be('#order-switches-wires') : open(true))), turn: button('big', say('opening.act'), turnBack), again: button('', say('again'), () => remake(0)), spot: button('', say('toSpot'), () => open(false)) };
+const act = { doer: button('', say('line.back'), () => be(`#line-${doerOf(STEPS[stepAt(dials.value('t')).i])}`)), redesign: button('', say('line.door'), () => enterLine()), reset: button('', say('line.reset'), () => redo.reset()), leave: button('', say('line.leave'), () => redo.leave()), spotOf: button('big', say('line.spot'), () => back(`#wire-${redo.kindAt()}-1`)), works: button('big', say('works'), () => { location.href = ways_.root.querySelector('a').href; }), play: button('big', say('play'), play), stay: button('', say('stay'), stay), onward: button('big', '', () => pick(sel - 1)), build: button('big', say('whole.act'), build), door: button('big', '', () => enter(sel)), down: button('', '', () => pick(sel + 1)), up: button('', '', () => pick(sel - 1)), back: button('', say('back'), () => go(-1)), next: button('', say('next'), () => go(1)), what: button('', say('whatIf'), () => (room_ === 'join' ? be('#order-switches-wires') : open(true))), turn: button('big', say('opening.act'), turnBack), again: button('', say('again'), () => remake(0)), spot: button('', say('toSpot'), () => open(false)), make: button('big', say('line.make'), () => { redo.films(); be('#line'); }) };
 act.up.className = 'step up'; act.down.className = 'step down';
-acts.append(act.play, act.stay, act.build, act.door, act.down, act.up, act.turn, act.back, act.next, act.what, act.again, act.spot, act.onward, act.works, act.redesign, act.reset, act.spotOf, act.leave, act.doer);
+acts.append(act.make, act.play, act.stay, act.build, act.door, act.down, act.up, act.turn, act.back, act.next, act.what, act.again, act.spot, act.onward, act.works, act.redesign, act.reset, act.spotOf, act.leave, act.doer);
 /* another kind of machine in the place of the one that is gone into */
 const swap = el('span', 'swap'), swaps = Object.keys(W.line.kinds).map(k => { const b = button('', say(`line.kinds.${k}.name`), () => redo.exchange(k)); b.dataset.kind = k; return b; });
 swap.append(el('span', '', say('line.exchange')), ...swaps); swap.hidden = true; acts.append(swap);
@@ -105,7 +105,7 @@ frame.append(dare, names, caption, tray, stand, time, tip);
 let over = null;   // the layer whose name is pointed at
 const spine = createSpine(frame, { onGo: i => pick(i), onHome: () => pick(null), onOver: i => { over = i; } }), ways_ = createWays(frame, 'made');
 
-const redo = createRedesign({ stage, kit, frame, names, say, still: () => still(), inside: id => back(id === 'crystal' ? '#crystal-melt' : '#box-board') });
+const redo = createRedesign({ stage, kit, frame, names, say, still: () => still(), inside: id => (id === 'chip' ? be('#order-switches-wires-film') : back(id === 'crystal' ? '#crystal-melt' : '#box-board')) });
 const beside = createBeside({ stage, redo, names, say, still: () => still() });
 
 /* what is being made: names for the one or two things that are new, on the picture */
@@ -323,6 +323,7 @@ function tell(i, p, piling, making, n) {
   put(title, 'textContent', name); put(lead, 'textContent', text); put(so, 'textContent', note); put(where, 'textContent', at);
   so.style.display = piling || i === LAST && !fresh && !running ? '' : 'none';
   put(keeps, 'textContent', `${say(`keeps.${piling ? 'pile' : 'spot'}`)} ${say('guess', { what: say(`guesses.${piling ? 'pile' : 'spot'}`) })} ${[...MAKING.map(f => f.id).filter(id => (piling ? /hot|stand|floors|pits/ : /order|crystal|hot|stand|steps/).test(id)), ...(piling ? [] : ['sizes'])].map(id => say(`sources.${id}`)).join(' ')}`);
+  act.make.hidden = !(piling && !running && making >= n - 0.02 && !hand?.moved && kindsNow().includes('film') && judgeOrder(kindsNow()).why === 'works');
   act.build.hidden = act.door.hidden = act.up.hidden = act.down.hidden = act.onward.hidden = act.play.hidden = act.stay.hidden = act.works.hidden = act.redesign.hidden = act.reset.hidden = act.leave.hidden = act.spotOf.hidden = swap.hidden = true;
   act.doer.hidden = piling || fresh || running || couple() || doerOf(STEPS[i]) === null;
   act.turn.hidden = !fresh; act.back.hidden = piling || fresh || running || !i; act.next.hidden = piling || fresh || running || i === LAST;
@@ -441,7 +442,7 @@ function drawLine(dt, under) {
   const s = redo.judge();
   put(dare, 'textContent', s.dare); off(dare, !!s.kind);
   put(title, 'textContent', s.name); put(lead, 'textContent', s.lead); put(so, 'textContent', s.note); so.style.display = ''; put(where, 'textContent', '');
-  if (saidKey !== 'line') { saidKey = 'line'; for (const b of Object.values(act)) b.hidden = true; put(keeps, 'textContent', `${say('line.keeps')} ${say('guess', { what: say('line.guess') })} ${['layers-in-all', 'small-boxes', 'one-at-a-time', 'laps-to-learn', 'half-the-time', 'one-roof'].map(x => say(`sources.${x}`)).join(' ')}`); }
+  if (saidKey !== 'line') { saidKey = 'line'; for (const b of Object.values(act)) b.hidden = true; put(keeps, 'textContent', `${say('line.keeps')} ${say('guess', { what: say('line.guess') })} ${['layers-in-all', 'small-boxes', 'one-at-a-time', 'laps-to-learn', 'half-the-time', 'one-roof', 'film-masks', 'film-holds', 'road-on-top'].map(x => say(`sources.${x}`)).join(' ')}`); }
   act.reset.hidden = !s.changed || !!s.kind; act.leave.hidden = act.spotOf.hidden = swap.hidden = !s.kind;
   for (const b of swaps) b.setAttribute('aria-pressed', String(b.dataset.kind === s.kind));
   document.body.classList.toggle('lining', !s.kind); document.body.classList.toggle('close', !!s.kind); document.body.style.setProperty('--near', smooth(0, 1, redo.near()).toFixed(3));

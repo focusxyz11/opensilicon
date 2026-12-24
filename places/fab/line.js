@@ -9,7 +9,7 @@
 import { DRAW, HALF, TOP } from './machines.js';
 import { lookOf, OWN } from './look.js';
 import { TONES } from '../stack/parts.js';
-import { lapOf, linksOf, BOX, TODAY, LAYERS, NAMES, ROW, PLACES, trackAt } from '../../engines/lap.js';
+import { lapOf, linksOf, holdsOf, FILMS, BOX, TODAY, LAYERS, NAMES, ROW, PLACES, trackAt } from '../../engines/lap.js';
 import { INK } from '../../kit/styles.js';
 import { first } from '../../kit/touch.js';
 
@@ -68,7 +68,7 @@ export function createLine(stage, kit) {
     });
   }
   const onBelt = (q, u) => { const a = standAt(q.was), b = standAt(q.slot); return { x: mix(a.x, b.x, u), y: 1.4, z: a.z + a.to * 6.6 }; };
-  const heldAt = {};
+  const heldAt = {}; let quietNow = 0;
   const person = (x, z) => { pen.round('suit', x, z, 0.46, 0, 1.35); pen.round('suit', x, z, 0.36, 1.35, 1.6); pen.round('face', x, z, 0.24, 1.6, 1.85); };
   /* what stands in the houses; t: the clock */
   const HOUSES = {
@@ -113,6 +113,15 @@ export function createLine(stage, kit) {
       person(-10, -10); person(12, -0.4);
     }
   };
+  const YARD = [-houseAt(1) + 26, BELOW - 1, FRONT + 36];
+  /* one chip, far larger than it is, before the factory: on it as many films of memory as are made here, beside it as many stacks from
+     elsewhere as it still needs */
+  function chip(films, share) {
+    at(...YARD); pen.fade = quietNow;
+    pen.box('grey', -13, 13, -1, 0, -9.5, 9.5); pen.box('wafer', -11.6, 11.6, 0, 0.5, -8, 8); pen.box('dark', -5, 5, 0.5, 1.7, -6, 6); pen.box('copper', -5, 5, 1.7, 2.2, -6, 6);
+    const need = 6 * (1 - share); for (let i = 0; i < 6; i++) { const k = smooth(0, 1, need - i), x = i % 2 ? 8.4 : -8.4, z = (Math.floor(i / 2) - 1) * 5; pen.box('cream', x - 1.9, x + 1.9, 0.5, 0.5 + 3 * k, z - 2, z + 2, k > 0.01 ? 1 : 0); }
+    for (let i = 0; i < films; i++) { const k = Math.min(1, films - i), y = 2.2 + i * 0.36; pen.box(i % 5 === 4 ? 'copper' : 'cream', -5, 5, y, y + 0.27 * k, -6, 6); }
+  }
   function follow(l, state, day, xM, xP) {
     const { masks, line, pack } = l.parts, back = -FAB[1] - 7, half = r => r / 2;
     let t = day % l.days;
@@ -238,13 +247,14 @@ export function createLine(stage, kit) {
       for (const [n, [x, z]] of [[-28, -15.8], [-6, -14], [20, -15.6], [-20, 14.4], [9, 15.6], [31, 14.2]].entries()) { const px = x + Math.sin(t * 0.16 + n * 2) * 5; pen.round('suit', px, z, 0.46, 0, 1.35); pen.round('suit', px, z, 0.36, 1.35, 1.6); pen.round('face', px, z, 0.24, 1.6, 1.85); }
 
       house('masks', xM, BACK); house('pack', xP, BACK); house('crystal', -xFar, FRONT); house('hall', xFar, FRONT);
+      if (!guide) { quietNow = quiet; chip(state.films, holdsOf(state.films) / holdsOf(FILMS)); }
       /* the followed one: a mask, then wafers in their box, then a package */
       at(0, 0, 0); pen.fade = 0;
       if (me) { const s = me.mask ? 1.9 : 1.15, h = me.mask ? 0.5 : me.packed ? 0.9 : Math.max(1.1, tall + 0.3), soft = still ? 1 : 1 - Math.exp(-dt / 0.09); for (const k of ['x', 'y', 'z']) heldAt[k] = heldAt[k] === undefined || Math.abs(heldAt[k] - me[k]) > 40 ? me[k] : mix(heldAt[k], me[k], soft); if (!(opened !== null && near > 0.5)) { pen.box('warm', heldAt.x - s, heldAt.x + s, heldAt.y, heldAt.y + h, heldAt.z - s, heldAt.z + s); if (me.rides) pen.box('dark', heldAt.x - 0.9, heldAt.x + 0.9, heldAt.y + h, HIGH, heldAt.z - 0.5, heldAt.z + 0.5); } }
 
       last();
       const spots = Object.fromEntries(NAMES.map(k => { const list = state.floor.map((f, i) => (f === k ? standAt(i) : null)).filter(Boolean); if (!list.length) return [k, null]; const row = list.filter(p => p.z === list[0].z); return [k, [row.reduce((a, p) => a + p.x, 0) / row.length, 5.6, row[0].z]]; }));
-      return { l, me, broad: 2 * (houseAt(1) + HOUSE[0]) + 8, high: 24, mid: 0, deep: 2 * FAB[1] + 8, tilt: 0.7, turn: 0.17, at: { masks: [xM - 5, 7, BACK - 6], pack: [xP, 9, BACK - 10], crystal: [-xFar, -4, FRONT + HOUSE[1]], hall: [xFar, -4, FRONT + HOUSE[1]] }, spots,
+      return { l, me, broad: 2 * (houseAt(1) + HOUSE[0]) + 8, high: 24, mid: 0, deep: 2 * FAB[1] + 8, tilt: 0.7, turn: 0.17, at: { masks: [xM - 5, 7, BACK - 6], pack: [xP, 9, BACK - 10], crystal: [-xFar, -4, FRONT + HOUSE[1]], hall: [xFar, -4, FRONT + HOUSE[1]], chip: [YARD[0], YARD[1] - 1, YARD[2] + 10] }, spots,
         view: guide?.house ? { x: { crystal: -xFar, hall: xFar, pack: xP, masks: xM }[guide.house], z: { crystal: FRONT, hall: FRONT }[guide.house] ?? BACK, broad: 31, deep: 28, high: 13, mid: 3 } : part(guide) };
     }
   };
