@@ -13,7 +13,7 @@ import sums, { COMMON, STREAMS, asInput } from '../engines/sums.js';
 import exhaust, { ASKED, MACHINES, faultOf } from '../engines/exhaust.js';
 import rule, { CELLS, SHOWN } from '../engines/rule.js';
 import nature from '../questions/nature.js';
-import sheet, { cutsOf } from '../engines/sheet.js';
+import sheet from '../engines/sheet.js';
 import rebound from '../engines/rebound.js';
 import foresee, { LAST } from '../engines/foresee.js';
 import moore from '../questions/moore.js';
@@ -94,15 +94,16 @@ test('a sheet of parts: a flat one is not enough however wide, and layers with c
   for (const uneven of [0, 1]) {
     for (let spacing = 0.6; spacing <= 1.12; spacing += 0.04) no(sheet, { spacing, uneven });
     no(sheet, { spacing: 0.8, sheets: 3, uneven });
-    ok(sheet, { spacing: 0.75, sheets: 2, one: -6, two: 0, three: 6, uneven });
-    ok(sheet, { spacing: 0.85, sheets: 3, one: -4, two: 4, uneven });
+    ok(sheet, { spacing: 0.8, sheets: 2, one: -0.5, two: 0, three: 0.5, oneIn: 1, twoIn: 1, threeIn: 1, uneven });
+    ok(sheet, { spacing: 0.85, sheets: 3, one: uneven ? -0.35 : -0.45, two: uneven ? 0.35 : 0.4, oneIn: 1, twoIn: 1, uneven });
   }
-  /* wider is cooler and farther; a channel cools, and is in the way; one that lies beside the sheet does nothing */
-  const v = i => run(sheet, i).values, a = v({ spacing: 0.7 }), b = v({ spacing: 1 }), c = v({ spacing: 0.7, one: 0 }), d = v({ spacing: 0.7, one: 20 });
+  /* wider is cooler and farther; a channel cools, and is in the way; one that waits beside the sheet does nothing */
+  const v = i => run(sheet, i).values, a = v({ spacing: 0.7 }), b = v({ spacing: 1 }), c = v({ spacing: 0.7, oneIn: 1 }), d = v({ spacing: 0.7, one: 0.4 });
   assert.ok(b.trip > a.trip && b.heat < a.heat && c.trip > a.trip && c.heat < a.heat);
   assert.deepEqual(d, a);
+  /* more coolant never makes it hotter, wherever it comes in and however far */
+  for (const sheets of [1, 2, 3]) for (const two of [-0.7, -0.2, 0.05, 0.4, 0.8]) { let was = Infinity; for (const twoIn of [0, 0.25, 0.5, 0.75, 1]) { const { heat } = v({ sheets, spacing: 0.9, oneIn: 1, two, twoIn }); assert.ok(heat <= was + 1e-6, `${sheets} sheets, ${two}, ${twoIn}: ${heat} after ${was}`); was = heat; } }
   assert.ok(Math.abs(v({ spacing: Math.SQRT1_2 }).heat - 2) < 0.02, 'a flat, even sheet is as hot as its parts are close');
-  assert.equal(cutsOf(10, [-3, 3, 30]).length, 2);
 });
 
 test('cheaper answers: less energy in all by a smaller appetite, a limit or a price that is kept, and never by cheapness alone', () => {
