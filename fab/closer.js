@@ -20,26 +20,35 @@ export function tied(text) {
 }
 export const plain = text => text.replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, '$1');
 
-/* onThing(id): another thing of this room */
-export function createCloser(host, { say, still, onThing }) {
+/* the story of a thing as nodes, for the panel beside the picture and for the page that is read (fab/page.js). live: what is said again whenever it changes.
+   t: { key, id, name, story, now(), there(), acts: [{ says(), on, pressed() }], from: who says so, ways: [{ name, small, on }], whole, onWhole } */
+export function tellStory(t, say, head) {
+  const live = [], nodes = [el(head, '', t.name)], button = (cls, text, on) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', on); return b; };
+  const line = (cls, head, text) => { const p = el('p', cls), body = el('span'); if (head) p.append(el('b', '', head), ' '); p.append(body); let was = null; const tell = () => { const s = text(); if (s === was) return; was = s; body.replaceChildren(tied(s)); p.hidden = !s; }; tell(); live.push(tell); return p; };
+  nodes.push(line('is', '', () => t.story.is));
+  if (t.acts.length) { const row = el('p', 'does'); for (const a of t.acts) { const b = button(a.pressed ? 'swap-to' : 'do', a.says(), a.on); live.push(() => { const s = a.says(); if (b.textContent !== s) b.textContent = s; if (a.pressed) b.setAttribute('aria-pressed', String(a.pressed())); }); row.append(b); } if (t.acts[0].pressed) row.prepend(el('span', '', say('line.exchange'))); nodes.push(row); }
+  nodes.push(line('', word('lab.closer.now'), () => (t.there() ? t.now() : say('closer.absent'))));
+  if (t.story.without) nodes.push(line('', word('lab.closer.without'), () => t.story.without));
+  if (t.story.guess) nodes.push(el('p', 'guessed', word('lab.frame.guess', { what: t.story.guess })));
+  if (t.from) { const p = el('p', 'guessed'), a = el('a', 'source', say('closer.source', { who: t.from.source })); Object.assign(a, { href: t.from.url, target: '_blank', rel: 'noopener', title: t.from.value }); p.append(a); nodes.push(p); }
+  const ways = el('div', 'ways-on');
+  ways.append(el('p', '', say('closer.ways')));
+  for (const w of t.ways) { const b = button('also', w.name, w.on); b.append(el('small', '', w.small)); ways.append(b); }
+  nodes.push(ways);
+  for (const f of live) f();
+  return { nodes, live };
+}
+
+/* onThing(id): another thing of this room; onRead(): to where the page tells of it */
+export function createCloser(host, { say, still, onThing, onRead }) {
   const root = el('section', 'closer'), inside = el('div', 'closer-inside'), button = (cls, text, on) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', on); return b; };
   root.append(inside); root.inert = true; root.setAttribute('aria-live', 'polite'); host.append(root);
   let now = null, swap = 0, live = [], taking = false, leaned = null, clear = 0, boxesShown = [];
-  /* t: { key, name, story, now(), there(), acts: [{ says(), on, pressed() }], from: who says so, ways: [{ name, small, on }], whole, onWhole } */
   function build(t) {
-    live = [];
-    const line = (cls, head, text) => { const p = el('p', cls), body = el('span'); if (head) p.append(el('b', '', head), ' '); p.append(body); let was = null; const tell = () => { const s = text(); if (s === was) return; was = s; body.replaceChildren(tied(s)); p.hidden = !s; }; tell(); live.push(tell); return p; };
-    inside.replaceChildren(el('h2', '', t.name), line('is', '', () => t.story.is));
-    if (t.acts.length) { const row = el('p', 'does'); for (const a of t.acts) { const b = button(a.pressed ? 'swap-to' : 'do', a.says(), a.on); live.push(() => { const s = a.says(); if (b.textContent !== s) b.textContent = s; if (a.pressed) b.setAttribute('aria-pressed', String(a.pressed())); }); row.append(b); } if (t.acts[0].pressed) row.prepend(el('span', '', say('line.exchange'))); inside.append(row); }
-    inside.append(line('', word('lab.closer.now'), () => (t.there() ? t.now() : say('closer.absent'))));
-    if (t.story.without) inside.append(line('', word('lab.closer.without'), () => t.story.without));
-    if (t.story.guess) inside.append(el('p', 'guessed', word('lab.frame.guess', { what: t.story.guess })));
-    if (t.from) { const p = el('p', 'guessed'), a = el('a', 'source', say('closer.source', { who: t.from.source })); Object.assign(a, { href: t.from.url, target: '_blank', rel: 'noopener', title: t.from.value }); p.append(a); inside.append(p); }
-    const ways = el('div', 'ways-on'), foot = el('div', 'closer-foot');
-    ways.append(el('p', '', say('closer.ways')));
-    for (const w of t.ways) { const b = button('also', w.name, w.on); b.append(el('small', '', w.small)); ways.append(b); }
-    foot.append(button('closer-whole', t.whole, t.onWhole));
-    inside.append(ways, foot);
+    const told = tellStory(t, say, 'h2'), foot = el('div', 'closer-foot');
+    live = told.live;
+    foot.append(button('', say('page.here'), onRead), button('closer-whole', t.whole, t.onWhole));
+    inside.replaceChildren(...told.nodes, foot);
     root.scrollTop = 0;
     for (const f of live) f();
   }
