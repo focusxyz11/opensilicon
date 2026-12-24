@@ -11,13 +11,14 @@ import { whole } from '../kit/say.js';
 const LATE = 0.3, SOON = 0.12, shown = new Float32Array(CELLS * SHOWN), marked = new Float32Array(CELLS * SHOWN), met = new Map();   // s
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 let last = 0, foot = SHOWN - 1;
+const changed = rows => rows.slice(0, foot + 1).reduce((n, r) => n + r.reduce((a, b) => a + b, 0), 0);
 
 const H = hands('nature', { rule: 73, row: 9, cell: 100 }, (u, v, s) => { s.rule = ORDER[Math.round(255 * u)]; });
 export default {
   engine, two: true, better: null,
-  get start() { H.begin(); return [ORDER.indexOf(H.s.turn % 2 ? 94 : 73) / 255]; },
+  get start() { const kept = H.begin(); return kept ?? [ORDER.indexOf(H.s.turn % 2 ? 94 : 73) / 255]; },
   input: (u, v) => { const s = H.state(u, v); return { rule: s.rule, row: s.row, cell: s.cell, one: s.turn % 2 }; },
-  read: (o, say, i) => ({ reads: [[whole(i.rule), 'rule'], [o.passes ? say('labels.never') : o.values.period === 1 ? say('labels.still') : say('labels.repeats', { n: whole(o.values.period) }), 'does'], [whole(o.apart[Math.max(foot, i.row)].reduce((a, b) => a + b, 0)), 'apart']], score: i.rule, said: whole(i.rule) }),
+  read: (o, say, i) => ({ reads: [[whole(i.rule), 'rule'], o.passes ? [whole(o.values.rows), 'never'] : o.values.period === 1 ? ['1', 'still'] : [whole(o.values.period), 'repeats'], [whole(changed(o.apart)), changed(o.apart) === 1 ? 'one' : 'apart']], score: i.rule, said: whole(i.rule) }),
   draw: H.draw((g, o, say, i, h) => {
     const { P, B } = g, top = B.y + 44, low = B.y + B.h - 2, s = Math.max(B.w / CELLS, Math.min(6, B.w / 60)), cols = Math.min(CELLS, Math.floor(B.w / s)), rows = Math.min(SHOWN, Math.floor((low - 24 - top) / s)), skip = (CELLS - cols) >> 1, x0 = B.x + (B.w - cols * s) / 2;
     foot = rows - 1;
@@ -44,7 +45,7 @@ export default {
     g.line([[B.x, low], [B.x + B.w, low]], P.faint, 1.5);
     for (const [r, never] of met) g.line([[X(ORDER.indexOf(r)), low], [X(ORDER.indexOf(r)), low - (never ? 13 : 6)]], never ? P.accent : P.quiet, 2);
     h.hold('rule', { at: [X(at), low], on: [B.x - 14, low - 18, B.w + 28, 40], by: [B.w / 255, 0], to: ([x], st) => { st.rule = ORDER[clamp(Math.round((x - B.x) / B.w * 255), 0, 255)]; } });
-    g.knob(X(h.ease('at', at, 0.07)), low);
+    g.knob(X(h.ease('at', at, h.held === 'rule' ? 0.03 : 0.35)), low);
     /* the whole rule: eight neighbourhoods, and what each becomes; a hand turns that over */
     const w = Math.min(66, B.w / 8), q = Math.min(11, (w - 8) / 3), x = B.x + (B.w - 8 * w) / 2;
     for (let m = 7; m >= 0; m--) {

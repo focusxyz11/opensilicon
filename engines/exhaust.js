@@ -4,7 +4,7 @@
    the fault that may be hidden is ours. Old repo: src/engines/floor.js exhaust. */
 
 const DAY = 86400, EACH = 1e9;
-export const ASKED = 32, MOST = 64, LEAST = 8, MACHINES = 1e6, CUTS = 3;
+export const ASKED = 64, MOST = 64, LEAST = 8, MACHINES = 1e6, CUTS = 3;
 const CORNERS = [[21, 9], [6, 25], [27, 18], [12, 4]];   // where a fault of the first kind lies, in thirty-seconds of the square
 
 /* the fault that is hidden on a visit: one that shows for a few of the numbers, only by their first five bits; one that shows

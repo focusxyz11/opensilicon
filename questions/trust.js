@@ -11,13 +11,15 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), FINE = 144;
 const rubbed = new Uint8Array(FINE * FINE);
 let of = '', none = true, pull = null, grab = null, pressed = null;   // pull, grab: how it lay when the hand took it
 
-const H = hands('trust', { bits: 26, machines: 1, cuts: [], x: 0.14, y: 0.14 }, (u, v, s) => { s.bits = Math.round(LEAST + (MOST - LEAST) * u); s.cuts = []; s.machines = Math.round(MACHINES ** v); });
-const gave = (o, i, say) => { const by = i.machines < 1.5 ? say('labels.gaveOne') : say('labels.gave', { n: big(i.machines) }); return o.values.joins ? say('labels.cut', { by, n: whole(o.values.joins + 1) }) : by; };
+const H = hands('trust', { bits: 26, machines: 1, cuts: [], x: 0.14, y: 0.14 }, (u, v, s) => { s.bits = Math.round(LEAST + (MOST - LEAST) * u); s.machines = 1; s.cuts = Array.from({ length: Math.round(CUTS * v) }, (_, k, n = Math.round(CUTS * v) + 1) => Math.round(s.bits * (k + 1) / n)); });
+const gave = (o, i, say) => { const by = i.machines < 1.5 ? say('labels.gaveOne') : say('labels.gave', { n: big(i.machines) }); return o.values.joins ? say('labels.cut', { by, n: whole(o.values.joins) }) : say('labels.uncut', { by }); };
+/* each visit begins elsewhere: at a small patch, on the trace of a fault, or with all of it tried */
+const BEGINS = [{ bits: 26, x: 0.14, y: 0.14 }, { bits: 25, x: 0.2, y: 0.52 }, { bits: 22, x: 0, y: 0 }], YEAR = 3.15576e7;
 export default {
   engine, two: true, better: null,
-  get start() { return H.begin([18 / 56, 0]); },
+  get start() { const kept = H.begin(); if (kept) return kept; const { bits, x, y } = BEGINS[H.s.turn % 3]; Object.assign(H.s, { x, y }); return [(bits - LEAST) / (MOST - LEAST), 0]; },
   input: (u, v) => { const s = H.state(u, v), [first = 0, second = 0, third = 0] = s.cuts; return { bits: s.bits, machines: s.machines, first, second, third }; },
-  read: (o, say, i) => ({ reads: [[howLong(o.values.seconds), 'all', o.values.day < 1], [big(i.machines), 'machines'], [whole(o.values.joins), 'joins']], score: null, said: gave(o, i, say) }),
+  read: (o, say, i) => ({ reads: [o.values.seconds > 2 * YEAR ? [big(o.values.seconds / YEAR), 'years', true] : [howLong(o.values.seconds), 'all', o.values.day < 1], [big(i.machines), i.machines < 1.5 ? 'machine' : 'machines'], [whole(o.values.joins), o.values.joins === 1 ? 'join' : 'joins']], score: null, said: gave(o, i, say) }),
   draw: H.draw((g, o, say, i, h) => {
     const { P, B, lab, c } = g, n = o.pieces.length, fault = faultOf(h.turn), key = `${h.turn}|${i.bits}|${h.s.cuts}`;
     if (key !== of) { rubbed.fill(0); of = key; none = true; }
@@ -62,20 +64,21 @@ export default {
       at: mid, on: [left, sy, S, S], near: p => { pressed = p; return p[0] >= left && p[0] <= left + S && p[1] >= sy && p[1] <= sy + S; }, jumps: true, by: [S / 20, S / 20],
       to: ([x, y], st) => { grab ??= pressed?.[0] === x && pressed[1] === y && Math.abs(x - mid[0]) < near && Math.abs(y - mid[1]) < near ? [mid[0] - x, mid[1] - y] : [0, 0]; const most = 1 - side / S; st.x = clamp((x + grab[0] - side / 2 - left) / S, 0, most); st.y = clamp((sy + S - y - grab[1] - side / 2) / S, 0, most); }
     });
+    /* its corner: pulled to the corner of the square, or past an edge of it, the patch is all of the square */
     if (!patch.full || i.machines > 1) {
-      const off = clamp(14 - side, 0, 14), out = [px + Math.max(3, side) + off, Math.max(sy, py - off)];
-      h.hold('machines', { at: out, by: [Math.max(2, S / 60), Math.max(2, S / 60)], to: ([x, y], st) => { pull ??= { x: out[0], y: out[1], side }; const a = x - pull.x, b = pull.y - y, to = clamp(pull.side + (Math.abs(a) > Math.abs(b) ? a : b), 0, S); if (to === side) return; st.machines = clamp(to >= S - 1 ? Math.ceil(o.values.cases / o.perDay) : Math.round((to / S) ** 2 * patch.p.cases / o.perDay), 1, MACHINES); } });
+      const off = clamp(14 - side, 0, 14), out = [Math.min(left + S - 8, px + Math.max(3, side) + off), Math.max(sy + 8, py - off)], rest = o.pieces.reduce((s, p) => s + (p !== patch.p && p.share >= 1 ? p.cases : 0), 0);
+      h.hold('machines', { at: out, by: [Math.max(2, S / 60), Math.max(2, S / 60)], to: ([x, y], st) => { pull ??= { x: out[0], y: out[1], side }; const a = x - pull.x, b = pull.y - y, grow = Math.max(a / Math.max(24, left + S - 8 - pull.x), b / Math.max(24, pull.y - sy - 8)), to = clamp(pull.side + (grow > 0 ? grow * (S - pull.side) : Math.min(a, b)), 0, S); if (Math.abs(a) + Math.abs(b) < 1) return; st.machines = clamp(to >= S - 3 ? Math.ceil(o.values.cases / o.perDay) : Math.round(((to / S) ** 2 * patch.p.cases + rest) / o.perDay), 1, MACHINES); } });
       g.knob(...out);
     }
     h.hold('bits', { at: [end, ry + tall / 2], by: [cell, 0], to: ([x], st) => { st.bits = clamp(Math.round((x - rx) / cell), LEAST, MOST); st.cuts = st.cuts.filter(k => k < st.bits); } });
     g.handle([[end + 1, ry - 7], [end + 1, ry + tall + 7]]);
     /* the names */
-    lab(rx, ry + tall + 12, say('labels.bits', { n: whole(i.bits) }), 'l', true, i.bits < ASKED ? null : P.accent);
-    if (n > 1) h.way(rx + long, ry + tall + 12, say('labels.join'), 'blocks/larger.carry', 'r');
+    lab(rx, ry + tall + 16, say('labels.bits', { n: whole(i.bits) }), 'l', true, i.bits < ASKED ? null : P.accent);
+    if (n > 1) h.way(clamp(rx + o.pieces[1].from * cell, rx + 160, rx + long - 100), ry + tall + 16, say('labels.join'), 'blocks/larger.carry', 'c');
     h.way(B.x + B.w / 2, B.y - 26, say('labels.all'), 'blocks/larger.digit', 'c');
-    /* beside the square where there is room, else over the thing itself */
-    const tag = (text, x, y, tone, to, foot = y) => { if (B.w > 560) lab(to < 0 ? -to - 16 : to + 30, clamp(y - 8, sy, sy + S - 16), text, to < 0 ? 'r' : 'l', true, tone); else lab(clamp(x, B.x + 56, B.x + B.w - 56), y - 40 < sy ? foot + 10 : y - 38, text, 'c', true, tone); };
-    if (wrongAt) tag(say('labels.wrong'), ...wrongAt, P.hot, n > 1 ? -h.ease('x0', B.x + (B.w - all) / 2, 0.12) : left + S);
-    else if (!patch.full && n === 1) tag(say('labels.tried'), px + side / 2, py + side / 2 - (B.w > 560 ? 0 : side / 2), P.accent, left + S, py + side);
+    /* over the thing itself, or under it, where the patch is not in the way and there is room */
+    const tag = (text, x, up, foot, tone, under) => { const over = up - 22 >= sy, below = foot + 20 <= sy + S; lab(clamp(x, B.x + 56, B.x + B.w - 56), (under && below) || !over ? (below ? foot + 6 : (up + foot) / 2 - 8) : up - 22, text, 'c', true, tone); };
+    if (wrongAt) tag(say('labels.wrong'), wrongAt[0], wrongAt[1] - 4, wrongAt[1] + S * fault.wide + 2, P.hot, !patch.full && mid[1] < wrongAt[1] + 10);
+    else if (!patch.full && n === 1) { const r = Math.max(side / 2, 18); tag(say('labels.tried'), mid[0], mid[1] - r - 4, mid[1] + r, P.accent, false); }
   })
 };
