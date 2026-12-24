@@ -140,6 +140,8 @@ export function createStack(stage, kit) {
     },
     /* the names on an open plate: { id, name or door, at } in the world */
     names: i => plate(i).spots.filter(s => (s.name || s.door) && s.at).map(s => ({ ...s, at: [s.at[0], s.at[1] + yOf(i), s.at[2]] })),
+    /* and all its things, where they lie (kit/things.js) */
+    spots: i => plate(i).spots.map(s => ({ ...s, at: [s.at[0], s.at[1] + yOf(i), s.at[2]], boxes: s.boxes?.map(b => [b[0], b[1], b[2] + yOf(i), b[3] + yOf(i), b[4], b[5]]), balls: s.balls?.map(([x, y, z, r]) => [x, y + yOf(i), z, r]) })),
     wordsOn: i => (plate(i).words ?? []).map(w => [w[0], w[1] + yOf(i), w[2]])
   };
 }

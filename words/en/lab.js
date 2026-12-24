@@ -104,6 +104,17 @@ export default {
     gateOff: 'Gate off',
     input: 'Inputs {a} and {b} · the output wire reads {reads}'
   },
+  closer: {
+    size: 'How large:',
+    now: 'Just now:',
+    without: 'Without it:',
+    flip: 'Flip it',
+    into: 'Into the {layer}',
+    there: 'Go there',
+    read: 'Read about it',
+    back: 'Back to the {layer}',
+    hint: 'Click to look closer'
+  },
   page: {
     title: 'The whole stack, in words',
     about: 'From the AI down to the atom, a chapter for each layer. Then down once more, through another machine. The picture goes where you read.',

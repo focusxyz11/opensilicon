@@ -3,17 +3,24 @@
    whoever is not looking for anything: somewhere else. */
 
 import { FINDINGS, QUESTIONS } from '../lab/atlas.js';
+import { linkKey, thingsAt } from '../lab/things.js';
 import { whereabouts } from './words.js';
-import { word, wordsAt, labelsOf } from '../words/index.js';
+import { part, storyOf, word, wordsAt, labelsOf } from '../words/index.js';
 
 const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\[\[([^\]|]+)[^\]]*\]\]/g, '$1');
 
+/* every thing once, at the first address inside its place, else on the stack. Numbers have no place in a search */
+function things() {
+  const found = new Map();
+  for (const a of FINDINGS.filter(a => !a.follow)) for (const id of thingsAt(a.address)) { const k = linkKey(a.address, id); if (!found.has(k) || (found.get(k).a.at.up && !a.at.up)) found.set(k, { a, id }); }
+  return [...found.values()].map(({ a, id }) => { const bare = s => s.replace(/\{\w+\}/g, '…'), { name, line } = part(a.place, id, {}, a.machine), story = Object.values(storyOf(a.place, id, a.machine)).join(' '); return { address: `${a.address}.${id}`, name: bare(name), where: whereabouts(a), fields: [[5, bare(name)], [2, word(`${a.place}.rail`)], [1, bare(`${line} ${story}`)]].map(([n, t]) => [n, plain(t)]) }; });
+}
 /* every address with what it says, weighed: its name counts most, then names on the picture, then sentences */
 export function index() {
   return FINDINGS.map(a => {
     const w = wordsAt(a.address), level = word(`lab.levels.${a.level}.name`), shared = Object.values(labelsOf(a.place, a.machine)).filter(l => w.body.concat(w.lead).some(t => t.includes(l)));
     return { address: a.address, name: w.name, where: whereabouts(a), fields: [[6, `${w.name} ${word(`${a.place}.rail`)}`], [4, shared.join(' ')], [3, `${w.asks.join(' ')} ${level}`], [1, [w.lead, ...w.body, w.turn ?? ''].join(' ')]].map(([n, t]) => [n, plain(t)]) };
-  }).concat(QUESTIONS.map(({ id }) => { const w = k => word(`questions.${id}.${k}`); return { ask: id, name: w('ask'), where: '', fields: [[5, w('ask')], [2, w('stands')], [1, ['chip', 'ai', 'beyond', 'open', 'dare'].map(w).join(' ')]].map(([n, t]) => [n, plain(t)]) }; }));
+  }).concat(things(), QUESTIONS.map(({ id }) => { const w = k => word(`questions.${id}.${k}`); return { ask: id, name: w('ask'), where: '', fields: [[5, w('ask')], [2, w('stands')], [1, ['chip', 'ai', 'beyond', 'open', 'dare'].map(w).join(' ')]].map(([n, t]) => [n, plain(t)]) }; }));
 }
 /* the addresses that hold every word typed, best first */
 export function search(list, typed, most = 6) {

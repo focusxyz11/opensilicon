@@ -15,6 +15,7 @@ const LENS_VERTEX = 'varying vec2 vUv;\nvoid main() { vUv = uv; gl_Position = ve
 const LENS_FRAGMENT = `
 uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uTexel;
 uniform float uNear; uniform float uFar; uniform float uFocus; uniform float uAperture; uniform float uMax; uniform float uExposure;
+uniform sampler2D tThing; uniform float uBack; uniform vec3 uSky;
 varying vec2 vUv;
 float viewZ(vec2 uv) { float d = texture2D(tDepth, uv).x; return (2.0 * uNear * uFar) / (uFar + uNear - (d * 2.0 - 1.0) * (uFar - uNear)); }
 /* how wide a point at depth z is smeared, in pixels */
@@ -35,11 +36,35 @@ void main() {
     col /= w;
   }
   col *= uExposure;
+  /* one thing stands forward: all the rest steps back into the sky, and loses most of its colour */
+  if (uBack > 0.001) {
+    vec2 e = uTexel * 0.75;
+    float mine = (texture2D(tThing, vUv + e).r + texture2D(tThing, vUv - e).r + texture2D(tThing, vUv + vec2(e.x, -e.y)).r + texture2D(tThing, vUv + vec2(-e.x, e.y)).r) * 0.25;
+    float grey = dot(col, vec3(0.3, 0.59, 0.11));
+    col = mix(col, mix(mix(col, vec3(grey), 0.6), uSky, 0.74), uBack * (1.0 - mine));
+  }
   /* colours stay as the style wrote them; only what is brighter than paper is eased down */
   col = mix(col, 0.97 + 0.03 * (1.0 - exp(-(col - 0.97) / 0.03)), step(0.97, col));
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }`;
+
+/* where one thing is, on the page: its boxes are drawn from behind, and what the picture shows at a pixel is asked whether
+   it lies inside that box. So nothing has to be drawn twice, whatever a place is made of. A round one fades to its edge */
+const THING_VERTEX = 'attribute float aRound; varying vec3 vMid; varying vec3 vHalf; varying float vRound;\nvoid main() { vMid = instanceMatrix[3].xyz; vHalf = vec3(instanceMatrix[0][0], instanceMatrix[1][1], instanceMatrix[2][2]) * 0.5; vRound = aRound; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.0); }';
+const THING_FRAGMENT = `
+uniform sampler2D tDepth; uniform vec2 uTexel; uniform mat4 uBackTo; uniform mat4 uWorld;
+varying vec3 vMid; varying vec3 vHalf; varying float vRound;
+void main() {
+  vec2 uv = gl_FragCoord.xy * uTexel;
+  vec4 v = uBackTo * vec4(vec3(uv, texture2D(tDepth, uv).x) * 2.0 - 1.0, 1.0);
+  vec3 q = (uWorld * vec4(v.xyz / v.w, 1.0)).xyz - vMid;
+  vec3 a = abs(q) / vHalf;
+  float k = vRound > 0.5 ? 1.0 - smoothstep(0.55, 1.0, length(a)) : step(max(a.x, max(a.y, a.z)), 1.0);
+  if (k < 0.004) discard;
+  gl_FragColor = vec4(k, k, k, 1.0);
+}`;
+const MOST_BOXES = 128;
 
 export function createStage(host) {
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
@@ -84,7 +109,8 @@ export function createStage(host) {
     defines: { TAPS: soft ? 14 : 44 },
     uniforms: {
       tColor: { value: target.texture }, tDepth: { value: target.depthTexture }, uTexel: { value: new THREE.Vector2() },
-      uNear: { value: 1 }, uFar: { value: 2 }, uFocus: { value: 1 }, uAperture: { value: 0 }, uMax: { value: 1 }, uExposure: { value: 1 }
+      uNear: { value: 1 }, uFar: { value: 2 }, uFocus: { value: 1 }, uAperture: { value: 0 }, uMax: { value: 1 }, uExposure: { value: 1 },
+      tThing: { value: null }, uBack: { value: 0 }, uSky: { value: new THREE.Color() }
     },
     vertexShader: LENS_VERTEX, fragmentShader: LENS_FRAGMENT, depthTest: false, depthWrite: false
   });
@@ -106,6 +132,24 @@ export function createStage(host) {
   const overScene = new THREE.Scene(), overPane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), over);
   overPane.frustumCulled = false;
   overScene.add(overPane);
+
+  /* the one thing that stands forward (THING_FRAGMENT): the boxes it is made of, and how far the rest has stepped back */
+  const thing = new THREE.WebGLRenderTarget(2, 2, { depthBuffer: false }), thingScene = new THREE.Scene(), cube = new THREE.BoxGeometry(1, 1, 1), round = new THREE.InstancedBufferAttribute(new Float32Array(MOST_BOXES), 1), place = new THREE.Matrix4(), black = new THREE.Color(0);
+  cube.setAttribute('aRound', round);
+  const shape = new THREE.InstancedMesh(cube, new THREE.ShaderMaterial({ uniforms: { tDepth: { value: target.depthTexture }, uTexel: lens.uniforms.uTexel, uBackTo: { value: camera.projectionMatrixInverse }, uWorld: { value: camera.matrixWorld } }, vertexShader: THING_VERTEX, fragmentShader: THING_FRAGMENT, side: THREE.BackSide, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendEquation: THREE.MaxEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor }), MOST_BOXES);
+  shape.frustumCulled = false;
+  thingScene.add(shape);
+  lens.uniforms.tThing.value = thing.texture;
+  /* boxes: [x0, x1, y0, y1, z0, z1] each; rounds: [x, y, z, r]; back: 0 all as it is, 1 only these */
+  function forward(boxes, rounds, back) {
+    lens.uniforms.uBack.value = back;
+    if (!(back > 0.001)) return;
+    let n = 0;
+    for (const b of boxes) if (n < MOST_BOXES) { const pad = Math.max(b[1] - b[0], b[3] - b[2], b[5] - b[4]) * 0.02; round.array[n] = 0; shape.setMatrixAt(n++, place.makeScale(b[1] - b[0] + 2 * pad, b[3] - b[2] + 2 * pad, b[5] - b[4] + 2 * pad).setPosition((b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2)); }
+    for (const [x, y, z, r] of rounds) if (n < MOST_BOXES) { round.array[n] = 1; shape.setMatrixAt(n++, place.makeScale(2 * r, 2 * r, 2 * r).setPosition(x, y, z)); }
+    shape.count = n;
+    shape.instanceMatrix.needsUpdate = round.needsUpdate = true;
+  }
 
   let style = null, height = 1, last = null;   // last: how the camera was set last
 
@@ -166,6 +210,7 @@ export function createStage(host) {
     target.setSize(Math.round(w * ratio), Math.round(h * ratio));
     held.setSize(Math.round(w * ratio), Math.round(h * ratio));
     side.setSize(Math.round(w * ratio), Math.round(h * ratio));
+    thing.setSize(Math.round(w * ratio), Math.round(h * ratio));
     lens.uniforms.uTexel.value.set(1 / (w * ratio), 1 / (h * ratio));
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -186,6 +231,7 @@ export function createStage(host) {
   function render({ hold = false, under = 0, keep = false, beside = 0, top = 1.1, foot = -0.1 } = {}) {
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
+    if (lens.uniforms.uBack.value > 0.001) { lens.uniforms.uSky.value.copy(scene.background); renderer.getClearColor(black); const a = renderer.getClearAlpha(); renderer.setRenderTarget(thing); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(thingScene, camera); renderer.setClearColor(black, a); }
     renderer.setRenderTarget(keep ? side : hold ? held : null);
     renderer.render(lensScene, lensCamera);
     renderer.setRenderTarget(null);
@@ -193,5 +239,5 @@ export function createStage(host) {
     if (under > 0) { over.uniforms.uShow.value = under; renderer.autoClear = false; renderer.render(overScene, lensCamera); renderer.autoClear = true; }
   }
 
-  return { THREE, RoundedBoxGeometry, renderer, scene, camera, canvas, soft, setStyle, setCamera, seen: () => last, resize, project, render };
+  return { THREE, RoundedBoxGeometry, renderer, scene, camera, canvas, soft, setStyle, setCamera, seen: () => last, resize, project, render, forward };
 }
