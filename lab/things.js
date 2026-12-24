@@ -59,7 +59,7 @@ export const LINKS = {
   'machine.cooler': { tries: 'answers', asks: 'geometry' },
   'machine.fans': { tries: 'answers' },
   'machine.supply': { also: ['topwires/real.power'], asks: 'efficiency' },
-  'machine.between': { also: ['package/stack.road', 'chip/stack.io'] },
+  'machine.between': { tries: 'share', also: ['package/stack.road', 'chip/stack.io'] },
   'machine.package': { also: ['package/stack.chip'] },
   'machine.board': { also: ['wiring/real.published'] },
   'machine.computer': { also: ['mind/stack.words'], asks: 'body' },

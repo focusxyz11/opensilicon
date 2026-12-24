@@ -52,51 +52,8 @@ export function mind(stage, group, b) {
   };
 }
 
-/* Machine: eight packages under their coolers on one board, joined through four switches, with six supplies. One
-   cooler is off, so the package under it shows */
-export function machine(stage, group, b) {
-  b.add('board', -47, 47, 0, 0.8, -20, 20);
-  const xs = [-25, -10, 5, 20], zs = [-9.6, 9.6], open = 5, lanes = [], hands = [], half = 6.2;
-  let core = 0;
-  for (let i = 0; i < 8; i++) {
-    const cx = xs[i % 4], cz = zs[Math.floor(i / 4)];
-    b.add('dark', cx - half, cx + half, 0.8, 1.7, cz - half, cz + half);
-    if (i === open) {
-      b.add('silicon', cx - 5.4, cx + 5.4, 1.7, 2.1, cz - 4.6, cz + 4.6);
-      core = b.add('work', cx - 1.9, cx + 1.9, 2.1, 2.9, cz - 3.2, cz + 3.2);
-      for (const s of [-1, 1]) for (let k = -1; k <= 1; k++) { const no = s > 0 && k < 0; b.add(no ? 'contact' : 'memory', cx + s * 3.8 - 1.3, cx + s * 3.8 + 1.3, 2.1, 3.5, cz + k * 2.7 - 1.1, cz + k * 2.7 + 1.1); if (!no) hands.push(b.add('memory', cx + s * 3.8 - 1.32, cx + s * 3.8 + 1.32, 2.6, 3.52, cz + k * 2.7 + 0.2, cz + k * 2.7 + 1.12)); }
-    } else {
-      b.add('contact', cx - 5.6, cx + 5.6, 1.7, 2.5, cz - 5.6, cz + 5.6);
-      for (let f = 0; f < 10; f++) b.add('spacer', cx - 5.4 + f * 1.15, cx - 5 + f * 1.15 + 0.12, 2.5, 8.6, cz - 5.4, cz + 5.4);
-    }
-    lanes.push(wayOf([[cx, 1.2, cz - Math.sign(cz) * half], [cx, 1.2, 0], [31, 1.2, 0]]));
-  }
-  for (const cx of xs) b.add('copper', cx - 0.5, cx + 0.5, 0.8, 1, -3.4, 3.4);
-  b.add('copper', -25.5, 31, 0.8, 1, -1.1, 1.1);
-  for (let k = 0; k < 4; k++) { const z = -13.5 + k * 9; b.add('contact', 30, 37, 0.8, 1.6, z - 3.4, z + 3.4); for (let f = 0; f < 6; f++) b.add('spacer', 30.4 + f * 1.15, 30.9 + f * 1.15, 1.6, 4.8, z - 3.1, z + 3.1); }
-  for (let k = 0; k < 6; k++) { const z = -16.6 + k * 6.64; b.add('dark', -45.5, -35, 0.8, 6.2, z - 2.8, z + 2.8); b.add('contact', -34.9, -34.2, 1.6, 5.4, z - 2, z + 2); }
-  for (let k = 0; k < 4; k++) { const z = -12 + k * 8; b.add('contact', 41, 46.4, 0.8, 3.2, z - 2.4, z + 2.4); b.add('board', 46.4, 46.8, 1.3, 2.7, z - 1.8, z + 1.8); }
-  b.done();
-  const n = 40, run = createBalls(stage, group, n, 'moves');
-  const cx = xs[open % 4], cz = zs[1];
-  return {
-    update(t, { which = 0 }) {
-      /* in the open package: the chip works, or the memory does */
-      b.tint(core, which ? 'wait' : 'work');
-      hands.forEach(h => b.tint(h, which ? 'work' : 'memory'));
-      b.send();
-      for (let i = 0; i < n; i++) { const a = lanes[i % 8], u = (t * 9 / a.long + chance(i, 3)) % 1, p = a.at(i % 3 ? u : 1 - u); run.put(i, p[0], p[1] + 0.35, p[2] + (chance(i, 5) - 0.5) * 1.4, 0.42); }
-      run.send();
-    },
-    spots: [
-      { id: 'cooler', name: 'cooler', boxes: xs.flatMap((x, i) => [[x - 5.6, x + 5.6, 1.7, 8.6, -15.2, -4], ...(i === 1 ? [] : [[x - 5.6, x + 5.6, 1.7, 8.6, 4, 15.2]])]), at: [xs[3], 8.6, 12] },
-      { id: 'supply', name: 'supply', boxes: [[-45.5, -34.2, 0.8, 6.2, -19.4, 19.4]], at: [-40, 6.2, 14] },
-      { id: 'between', name: 'between', boxes: [[30, 37.4, 0.8, 4.8, -17, 17]], at: [34, 4.8, 11] },
-      { id: 'package', boxes: [[cx - half, cx + half, 0.8, 3.6, cz - half, cz + half]], at: [cx, 3.5, cz + 5], door: true }
-    ],
-    door: { at: [cx, 1.7, cz], wide: 11.4 }
-  };
-}
+/* Machine: its plate lies with what it shows, packages that share their work */
+export { machine } from '../share/plate.js';
 
 /* Package: one large chip between its stacks of memory, on one piece of silicon. Between them lies the road every number
    takes. The chip's adders are grey while they wait and blue while they work. adds: the memory has adders of its own
