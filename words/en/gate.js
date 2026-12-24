@@ -36,7 +36,7 @@ export default {
     },
     cutaway: {
       name: 'The gate, cut level',
-      lead: 'One voltage on a blue strip opens one switch and shuts the other.',
+      lead: 'One voltage on a blue strip opens one switch, shuts the other.',
       body: [
         'The switches come in two kinds, made of slightly different stuff. [[The upper two|n]] end in silicon with electrons to spare. [[The lower two|p]] end in silicon mixed with germanium that is short of them. That is why the same push opens one kind and shuts the other.',
         'Nothing here moves. This level shows what it is made of, and gives up time to do it.'
@@ -64,7 +64,7 @@ export default {
     },
     idea: {
       name: 'Both, or either',
-      lead: 'Two hills in a row: both must come down. Side by side: one.',
+      lead: 'Hills in a row: both must fall. Side by side: one.',
       body: [
         'Each input is a beam. It presses one hill down on the left and lets its other hill rise on the right. The level in the middle is the bit: level with the left it reads 0, with the right it reads 1.',
         'Push an input a little and the middle hardly moves; push it past halfway and it runs to the other side. That is how something exact is made from something that wobbles: at every gate, small errors are pulled back and forgotten. It is also why each step throws energy away.'
@@ -82,7 +82,7 @@ export default {
     heat: {
       real: {
         name: 'Fill it, then throw it away',
-        lead: 'Every flip fills the output wire, or empties it. Click an input.',
+        lead: 'Flips fill and empty the output wire. Click an input.',
         body: [
           'To write a 1, a switch fills the wire from the supply, and half the energy is lost on the way in. To write a 0, two others let it all run out to the ground, and the other half is gone. Nothing is kept for the next flip.',
           'At {supply}, a flip leaves {heat} of the heat it left at {start}.',

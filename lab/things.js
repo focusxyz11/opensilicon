@@ -37,7 +37,10 @@ export const THINGS = {
   'chip/stack~adds': 'banks hands io bank',
   'blocks/stack~adds': 'memory store adders total answer gate',
   'blocks/larger~adds': 'memory row store times adder total time',
-  'switch/stack~adds': 'pull skin from to atoms'
+  'switch/stack~adds': 'pull skin from to atoms',
+  'package/stack~beneath': 'memory lowest road rest piece',
+  'chip/stack~beneath': 'banks ways adders bank',
+  'blocks/stack~beneath': 'ways controls adders answer gate'
 };
 /* What a thing leads to, by its place and key, only where there is something to say. tries: what can be done to it, one of
    the sliders (kit/frame.js); asks: the big question it raises, if it is another than the one that stands at its place;
@@ -135,7 +138,14 @@ export const LINKS = {
   'adds.blocks.gate': { also: ['gate/larger.output'] },
   'adds.blocks.adders': { also: ['blocks/larger~adds.adder', 'blocks/larger.step'] },
   'adds.switch.skin': { also: ['switch/larger.oxide', 'atom/real.skin'] },
-  'adds.switch.pull': { also: ['switch/stack.pull'] }
+  'adds.switch.pull': { also: ['switch/stack.pull'] },
+  'beneath.package.memory': { also: ['package/stack~adds.memory', 'chip/stack~beneath.bank'] },
+  'beneath.package.lowest': { tries: 'high', also: ['machine/stack.cooler'], asks: 'geometry' },
+  'beneath.chip.banks': { also: ['chip/stack~adds.banks'] },
+  'beneath.chip.adders': { also: ['chip/stack~adds.hands', 'blocks/stack~beneath.adders'] },
+  'beneath.blocks.ways': { asks: 'geometry', also: ['blocks/stack.road'] },
+  'beneath.blocks.adders': { also: ['blocks/stack~adds.adders'] },
+  'beneath.blocks.controls': { asks: 'efficiency', also: ['chip/stack~beneath.ways'] }
 };
 
 import { ADDRESSES, FINDINGS, find } from './atlas.js';

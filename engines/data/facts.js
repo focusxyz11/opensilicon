@@ -220,7 +220,53 @@ export const FACTS = [
     source: 'Cooling Matters, arXiv (2025)',
     url: 'https://arxiv.org/abs/2507.16781',
     verified: '2026-12-24',
-    figures: { coolest: { value: 54, unit: '°C' }, hottest: { value: 72, unit: '°C' } }
+    figures: { coolest: { value: 54, unit: '°C' }, hottest: { value: 72, unit: '°C' }, room: { value: 21.5, unit: '°C' } }
+  },
+  {
+    id: 'warm-memory',
+    topic: 'heat',
+    value: 'From 85 °C on memory is read and written back twice as often, from 95 °C on four times',
+    detail: 'About the stacked memory beside its own chips (HBM2): the more often, the less time is left for reading. The lab lets no memory work above 95 °C.',
+    kind: 'reported',
+    source: 'Intel, support article 000076386',
+    url: 'https://www.intel.com/content/www/us/en/support/programmable/articles/000076386.html',
+    verified: '2026-12-24',
+    figures: { often: { value: 85, unit: '°C' }, most: { value: 95, unit: '°C' } }
+  },
+  {
+    id: 'refresh-share',
+    topic: 'heat',
+    value: 'Keeping what it remembers can take memory 5 to 10% of the time it could read in',
+    detail: "Said of the stacked memory of 2014, in a talk by Mike O'Connor at The Memory Forum. The lab takes the middle, for memory that is cool.",
+    kind: 'reported',
+    source: 'The Memory Forum (2014)',
+    url: 'https://www-old.cs.utah.edu/thememoryforum/mike.pdf',
+    verified: '2026-12-24',
+    figures: { least: { value: 5, unit: '% of the time' }, most: { value: 10, unit: '% of the time' } }
+  },
+  {
+    id: 'heat-through-chips',
+    topic: 'heat',
+    value: 'Heat passes silicon fifty times as easily as the joint between two chips',
+    detail: 'As taken in VOXEL, a simulator of memory on top of a chip that calculates (table 2). Joints 10 µm thick, 2 W/(m·K); silicon 100 W/(m·K). A logic chip there is 50 µm thick, and the lab takes that for both chips of a piece.',
+    kind: 'simulated',
+    source: 'Liu and others, arXiv (2026)',
+    url: 'https://arxiv.org/abs/2604.26821',
+    published: '2026-09-12',
+    verified: '2026-12-24',
+    figures: { joint: { value: 10, unit: 'µm' }, through: { value: 2, unit: 'W/(m·K)' }, chip: { value: 50, unit: 'µm' }, silicon: { value: 100, unit: 'W/(m·K)' }, bears: { value: 0.7, unit: 'W on a mm², and still under 85 °C' } }
+  },
+  {
+    id: 'heat-under-memory',
+    topic: 'heat',
+    value: 'Four layers of memory on a chip that calculates: 326 W on 800 mm² bring it to 85 °C',
+    detail: 'ATLAS, a simulator checked against a real chip with memory on top of it (section 4.3 and table 4), cooled by a liquid. It counts the warmest spots, where the lab takes the average.',
+    kind: 'simulated',
+    source: 'Li and others, arXiv (2026)',
+    url: 'https://arxiv.org/abs/2604.08044',
+    published: '2026-04-09',
+    verified: '2026-12-24',
+    figures: { heat: { value: 325.77, unit: 'W' }, area: { value: 800, unit: 'mm²' } }
   },
   {
     id: 'gemma-4-31b',
@@ -452,6 +498,62 @@ export const FACTS = [
     figures: { perSum: { value: 1, unit: 'pJ' } }
   },
   {
+    id: 'box-price',
+    topic: 'cost',
+    value: 'About $250,000 for a machine with eight H100, $30,000 for one H100',
+    detail: 'What a university would have to pay: prices asked for in September 2024, for a plain machine with eight cards and not for the maker\'s own. An analyst put such a server at about $190,000 in August 2025, without its network and storage. No maker prints a price.',
+    kind: 'reported', source: 'Khandelwal et al., Brown University, COLM (2025)', url: 'https://arxiv.org/abs/2410.23261', verified: '2026-12-24',
+    figures: { box: { value: 250000, unit: '$' }, one: { value: 30000, unit: '$' } }
+  },
+  {
+    id: 'years-of-use',
+    topic: 'cost',
+    value: 'Servers are written off over six years',
+    detail: 'Alphabet, annual report for 2025, note 1: "We depreciate servers and network equipment generally over a period of six years." A rule for the books, not a measured life.',
+    kind: 'reported', source: 'Alphabet, annual report (2025)', url: 'https://s206.q4cdn.com/479360582/files/doc_financials/2025/q4/GOOG-10-K-2025.pdf', verified: '2026-12-24',
+    figures: { years: { value: 6, unit: 'years' } }
+  },
+  {
+    id: 'price-of-power',
+    topic: 'cost',
+    value: '9.52 cents for a kilowatt-hour, what industry paid in the USA in September 2026',
+    detail: 'The average of the whole country; shops and offices paid 14.27. What a data centre has agreed on with its supplier is not in it.',
+    kind: 'reported', source: 'U.S. Energy Information Administration', url: 'https://www.eia.gov/electricity/monthly/update/end-use.php', verified: '2026-12-24',
+    figures: { kwh: { value: 0.0952, unit: '$/kWh' } }
+  },
+  {
+    id: 'power-for-power',
+    topic: 'cost',
+    value: 'For every watt a machine takes, its house takes 1.54',
+    detail: 'The average of 681 data centres that answered a survey in 2025, weighted. The newest and largest are better.',
+    kind: 'reported', source: 'Uptime Institute (2025)', url: 'https://datacenter.uptimeinstitute.com/rs/711-RIA-145/images/2025.Annual.Survey.Report.pdf', verified: '2026-12-24',
+    figures: { each: { value: 1.54, unit: 'W for a W' } }
+  },
+  {
+    id: 'price-of-adding',
+    topic: 'cost',
+    value: '512 GB of memory that adds, taken at $11,873: ten times what ordinary memory costs',
+    detail: 'Gu and others, PIM Is All You Need, section 6 and table 6. Their own estimate, for a machine that was simulated. Nobody has published what such memory is sold for.',
+    kind: 'estimate', source: 'Gu et al., ASPLOS (2025)', published: '2025-03-30', url: 'https://arxiv.org/abs/2502.07578', verified: '2026-12-24',
+    figures: { modules: { value: 11873, unit: '$' }, holds: { value: 512, unit: 'GB' } }
+  },
+  {
+    id: 'bits-that-flip',
+    topic: 'errors',
+    value: 'Taken at 12.51 flips in a billion hours for each billion bits; with the usual check, 216 a billion hours still go unnoticed in an A100',
+    detail: 'Sullivan and others of NVIDIA, Characterizing and Mitigating Soft Errors in GPU DRAM, sections 7.3 and 7.4. How flips lie was measured in a beam of neutrons; how often they come is borrowed from an older memory in the Titan supercomputer. 40 GB is what the A100 of that time held.',
+    kind: 'estimate', source: 'Sullivan et al., MICRO (2021)', published: '2021-10-18', url: 'https://d1qx31qr3h6wln.cloudfront.net/publications/MICRO_2021_HBM2_Soft_Errors_0.pdf', verified: '2026-12-24',
+    figures: { rate: { value: 12.51, unit: 'in 10⁹ hours for 10⁹ bits' }, silent: { value: 216, unit: 'in 10⁹ hours' }, holds: { value: 40, unit: 'GB' } }
+  },
+  {
+    id: 'check-switched-off',
+    topic: 'errors',
+    value: "In Samsung's first memory with processors the check was switched off",
+    detail: '"For Aquabolt-XL, we disabled system ECC because the HBM device cannot generate system-specific ECC code for PIM-generated data." For the next one the maker expected a check inside the memory. SK hynix does not say how its own handles it.',
+    kind: 'claim', source: 'Samsung, Hot Chips 33 (2021)', url: 'https://hc33.hotchips.org/assets/program/conference/day1/20210813_HC33_Aquabolt-XL_PIM_Jin_Kim_slide.pdf', verified: '2026-12-24',
+    figures: {}
+  },
+  {
     id: 'one-row',
     topic: 'new machines',
     value: 'A row of 1,024 numbers takes 36 ns to open and 30 ns to close; in between, 16 numbers are used every ns',
@@ -608,6 +710,30 @@ export const FACTS = [
     url: 'https://ewh.ieee.org/soc/cpmt/presentations/cpmt1104b.pdf',
     verified: '2026-12-24',
     figures: { pitch: { value: 210, unit: 'µm' }, through: { value: 10, unit: 'µm', note: 'more than this' } }
+  },
+  {
+    id: 'adders-in-memory',
+    topic: 'new machines',
+    value: 'One sum for every byte read; the switches of a memory chip are 3 times slower and fit 10 times less closely, and a quarter of it at most is given to adders',
+    detail: 'Of the memories with adders that one can buy, in a study that compares them with adders on a chip beneath (table 2 and section 3.2). A quarter is what SK hynix suggests, so that the memory does not lose too much room.',
+    kind: 'peer', published: '2025-06-21', source: 'Li and others, ISCA (2025)', url: 'https://doi.org/10.1145/3695053.3731008', verified: '2026-12-24',
+    figures: { slower: { value: 3, unit: 'times' }, looser: { value: 10, unit: 'times' }, room: { value: 25, unit: '% of a memory chip' } }
+  },
+  {
+    id: 'doors-or-adders',
+    topic: 'new machines',
+    value: 'Under a bank of 256 MB there are 6.76 mm². With 128 ways up, their controls take 4.6% of it; with 1,024 they take 40.2%, and less is left for adders',
+    detail: 'The same study: the controls from a chip its authors had made at 40 nm, the adders from a design for it. Each way carries 0.4 billion bits a second. Reading a bit takes 0.88 pJ in all, as measured on a chip. Most sums a second under one bank, as its table 6 allows: 256, 205, 154 and 102 billion with 128, 256, 512 and 1,024 ways.',
+    kind: 'simulated', published: '2025-06-21', source: 'Li and others, ISCA (2025)', url: 'https://doi.org/10.1145/3695053.3731008', verified: '2026-12-24',
+    figures: { bank: { value: 0.25, unit: 'GB' }, banks: { value: 16, unit: 'banks a piece' }, room: { value: 6.76, unit: 'mm²' }, rate: { value: 0.4, unit: 'Gb/s' }, energy: { value: 0.88, unit: 'pJ a bit' }, least: { value: 128, unit: 'ways' }, most: { value: 1024, unit: 'ways' } }
+  },
+  {
+    id: 'whole-or-tried',
+    topic: 'new machines',
+    value: 'Two whole wafers joined at once are quick and exact, but good pieces may meet bad ones; single pieces can be tried first',
+    detail: 'From a model of what goes wrong when copper is joined to copper. It takes one particle on every 10 cm², and one the size of a thousandth of a millimeter can leave a gap hundreds of times as wide.',
+    kind: 'peer', published: '2025-10-20', source: 'Chen and Gupta, arXiv (2025)', url: 'https://arxiv.org/abs/2511.05506', verified: '2026-12-24',
+    figures: { particles: { value: 0.1, unit: 'on a cm²' } }
   }
 ];
 

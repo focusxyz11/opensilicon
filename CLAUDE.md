@@ -14,7 +14,7 @@ Direction: the core document and the board in README.md. Built: MAP.md, by the l
 | Every visible word | `words/<language>/`, things in its `stories/` |
 | What can be looked at closely | `lab/things.js` |
 | Every number | `engines/`, sourced facts in `engines/data/facts.js` |
-| Another machine | `lab/atlas.js`, `words/en/<id>.js`, `places/stack/<id>.js`, `engines/wait.js` |
+| A machine | `lab/machines.js`, `words/en/<id>.js`, `places/stack/<id>.js`, `engines/wait.js` |
 | The plates; a place inside; a question | `places/stack/`, `places/<place>/`, `questions/<id>.js` |
 | How a level looks, and all shared parts | `kit/` |
 

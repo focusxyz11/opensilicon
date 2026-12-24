@@ -13,11 +13,12 @@ import { WIDE, DEEP, X, Z, createBuilder, mix, smooth } from './parts.js';
 import { mind, machine, pack, chip } from './upper.js';
 import { block, gate, switch_, atom } from './lower.js';
 import adds from './adds.js';
+import beneath from './beneath.js';
 import { LAYERS, MACHINES } from '../../lab/atlas.js';
 import { INK, HEATS } from '../../kit/styles.js';
 import { first, meets } from '../../kit/touch.js';
 
-const BUILD = [mind, machine, pack, chip, block, gate, switch_, atom], OTHER = { adds };
+const BUILD = [mind, machine, pack, chip, block, gate, switch_, atom], OTHER = { adds, beneath };
 export const COUNT = BUILD.length, PITCH = 18.5, THICK = 2;
 export const heightOf = i => (COUNT - 1 - i) * PITCH;
 /* how the pile is looked at, and each plate when it stands alone: tilt, turn, and the middle of it. wide, high: how much
@@ -106,9 +107,9 @@ export function createStack(stage, kit) {
     edgeOf: i => corner(i, 1, -1, 0),   // where its right corner is while it rests
     point(i) { over = i; },
     /* one step in time. pace: for each layer how fast its clock goes, 0 to 1; linked: { i, show, grow }, the link that
-       shows, how much, and how far its frame has grown, or null; busy and made: the share of the sums that are done, on today's machine and on the
-       other; of: every list of plates that will be shown now; troubles: in each machine, the layer that holds it up */
-    tick(dt, { still, pace, linked, busy, made, road = 1, push = 1, clock = 1, of, troubles }) {
+       shows, how much, and how far its frame has grown, or null; of: every list of plates that will be shown now; troubles: in
+       each machine, the layer that holds it up; work: what the engines say of the machines, for the plates */
+    tick(dt, { still, pace, linked, of, troubles, ...work }) {
       const soft = k => (still ? 1 : 1 - Math.exp(-dt / k));
       layers.forEach((l, i) => { l.out += ((over === i ? 1 : 0) - l.out) * soft(0.2); l.pace += (pace[i] - l.pace) * soft(0.4); if (!still) l.t += dt * l.pace; });
       links.forEach((l, i) => { const on = linked?.i === i; l.show += ((on ? linked.show : 0) - l.show) * soft(0.22); if (on) l.grow = linked.grow; });
@@ -118,7 +119,7 @@ export function createStack(stage, kit) {
         if (done.has(p)) return;
         done.add(p);
         p.warm += ((troubles[m] === i ? 1 : 0) - p.warm) * soft(0.5);
-        p.update(layers[i].t, { dt: dt * layers[i].pace, still, busy, made, road, push, clock, which: m });
+        p.update(layers[i].t, { road: 1, push: 1, clock: 1, ...work, dt: dt * layers[i].pace, still, which: m });
       });
     },
     timeOf: i => layers[i].t,

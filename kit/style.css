@@ -30,7 +30,6 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 .now.away { opacity: 0; }
 .level-line { margin: 0 0 3px; font-size: 13.5px; color: var(--quiet); }
 .level-line b { font-weight: 600; color: var(--ink); margin-right: 8px; }
-.at-layer { display: none; }
 .trust { appearance: none; border: 0; background: none; margin-left: 10px; padding: 4px 2px; font: inherit; color: var(--quiet); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; border-radius: 4px; }
 .keeps { display: none; width: fit-content; margin: 0 auto 10px; max-width: 62ch; padding: 9px 14px 10px; border-radius: 8px; background: color-mix(in srgb, var(--paper) 96%, transparent); font-size: 13.5px; line-height: 1.45; text-wrap: balance; }
 .keeps.on { display: block; }
@@ -41,7 +40,7 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 .level-line.new span { color: var(--accent-ink); font-weight: 600; }
 .level-line.followed span { color: var(--heat); font-weight: 600; }
 .read-on, .step, .other, .look, .to-contents { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
-.read-on:hover, .step:hover, .other:hover, .look:hover, .to-contents:hover { text-decoration: underline; text-underline-offset: 3px; }
+.read-on:hover, .other:hover, .look:hover, .to-contents:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .clock { width: fit-content; margin: 0 auto 8px; font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
 .clock i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--accent); transition: background 0.1s; }
@@ -50,7 +49,7 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 /* reading: the visitor's own page. One even sheet, made for staying with: nothing lies behind the words, nothing glows
    and nothing fades, and the picture is a plate beside them with a clean edge (plateAt, kit/words.js). Everything is
    sized from --reading, which the reader sets (Aa) */
-.page { position: absolute; inset: 0; padding: 18vh 0 0; overflow-y: auto; overflow-anchor: none; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; transition: visibility 0s 0.4s; pointer-events: none; font-size: var(--reading, 18px); line-height: 1.68; color: var(--print); user-select: text; }
+.page { position: absolute; inset: 0; padding: 18vh 0 0; overflow-y: auto; overflow-anchor: none; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; transition: visibility 0s 0.4s; pointer-events: none; font-size: var(--reading, 18px); line-height: 1.68; color: var(--print); user-select: text; -webkit-user-select: text; }
 .page:focus { outline: none; }
 body.reading .page { visibility: visible; transition: none; }
 body.reading .page > * { pointer-events: auto; }
@@ -140,8 +139,7 @@ body.changing .trouble, body.changing .acts { opacity: 0; pointer-events: none; 
 .telling { margin: 6px auto 0; font-size: 15.5px; color: var(--quiet); text-wrap: balance; }
 .telling b { font-weight: 600; color: var(--ink); }
 .telling[hidden], .telling [hidden] { display: none; }
-.level-line b:not(.at-layer), .level-line span { transition: opacity 0.6s; }
-.level-line:not(.just, .followed) > b:not(.at-layer), .level-line:not(.just, .new, .followed) > span, body.stack .level-line > b:not(.at-layer), body.stack .level-line:not(.new) > span { display: none; }   /* the dial says it; where it changes, the caption says it once */
+body:not(.fab) .level-line > b, .stands { display: none; }   /* the dial says it, and the list of layers */
 body.whole .caption::before { display: none; }
 body.whole .caption h1 { font-size: 38px; }
 body.whole .trouble { max-width: 56ch; margin-top: 4px; font-size: 14.5px; }
@@ -179,6 +177,8 @@ body:is(.near, :not(.stack)) .spine-name { gap: 7px; }
 .spine-take.hot b, .spine-take.hot span { color: var(--heat); }
 .spine-take.new.rests b, .spine-take.new.rests span, .spine-take.hot.rests b, .spine-take.hot.rests span { opacity: 0.72; }
 .spine-take b, .spine-take span { transition: opacity 0.32s, color 0.6s; }
+/* one line of the column is told in full, that of the layer that moves or is pointed at; the others say how much */
+body:not(.fab) .spine-take:not(.tells) span { opacity: 0 !important; }
 .spine-take.away b, .spine-take.away span { opacity: 0 !important; }
 .spine-take:hover b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .spine-held { font: 500 13px Inter, system-ui, sans-serif !important; color: var(--heat) !important; padding: 8px 0 !important; }
@@ -193,9 +193,8 @@ body:is(.near, :not(.stack)) .spine-name { gap: 7px; }
 .names, .find { opacity: calc(1 - 4.5 * var(--ask, 0)); }
 body.asking .big-ask, body.asked .names, body.asked .find, body.asked .foot, body.asked .foot *, body.asked .scale, body.asked .caption, body.asked .closer, body.asked .page, body.asked .page-tools, body.asked .spine { visibility: hidden !important; }
 
-/* one layer up, one down; and on the way between them, what the one is in the other */
-.step.up::before { content: '↑ '; }
-.step.down::before { content: '↓ '; }
+/* the layer over this one, and the one under it, in the list; and on the way between them, what the one is in the other */
+body:not(.fab) .spine-name.up b::after, .step.up::after { content: ' ↑'; } body:not(.fab) .spine-name.down b::after, .step.down::after { content: ' ↓'; }
 .link { position: absolute; left: 50%; bottom: 190px; width: min(760px, calc(100% - 44px)); margin: 0; translate: -50% 0; text-align: center; font: 400 36px/1.15 'Instrument Serif', Georgia, serif; text-wrap: balance; pointer-events: none; }
 
 /* find: a line to type in, at the top right; a result is a place, and choosing it goes there */
@@ -296,8 +295,8 @@ body.stack:not(.whole) .control:not(.has-change) .run[aria-pressed="true"] { ord
 .run[hidden] { display: none; }
 .run[aria-pressed="true"] i.took { background: var(--heat); }
 .race, .race-heads, .run { transition: opacity 0.25s; }
-/* on a plate only the machine in view stands under the slider, and inside nothing does, until the control is touched: then what it does is said, and the other machine is there to compare */
-body.stack:not(.whole) .control:not(.used, :hover, :focus-within) .run[aria-pressed="false"], .control:not(.used, :hover, :focus-within) .alive, body:not(.stack) .control:not(.used, :hover, :focus-within) .race { opacity: 0; }
+/* at a layer nothing stands under the slider until it is touched: then what it does is said, and the other machines are there to compare */
+.control:not(.used, :hover, :focus-within) .alive, body:not(.whole) .control:not(.used, :hover, :focus-within) .race { opacity: 0; }
 .run:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .run:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .controls { grid-column: 3; justify-self: end; width: min(100%, 344px); }
@@ -308,9 +307,11 @@ body.stack:not(.whole) .control:not(.used, :hover, :focus-within) .run[aria-pres
    is set in the words */
 .levels, .scale, .control { transition: opacity 0.25s, visibility 0s; }
 body.reading .levels, body.reading .scale, body.reading .control { opacity: 0 !important; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; }
-/* a level that is not built yet here keeps its name at its place, pale */
-#frame .stop:disabled { color: color-mix(in srgb, var(--ink) 34%, transparent); cursor: default; }
-.track { position: relative; height: 2px; margin: 0 10%; background: color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 1px; }
+/* each way of looking keeps its own place; one that is not built is not there, and the line ends at the last */
+#frame .stop:disabled { visibility: hidden; }
+.track { position: relative; height: 2px; margin: 0 10%; border-radius: 1px; } .track::before { content: ''; position: absolute; inset: 0 calc(100% - var(--built, 100%)) 0 0; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+/* what it answers, while it is pointed at */
+@media (hover: hover) { .stop { position: relative; } .stop:hover::after, .stop:focus-visible::after { content: attr(data-asks); position: absolute; left: 50%; bottom: calc(100% + 15px); translate: -50% 0; padding: 2px 8px 3px; border-radius: 4px; background: var(--paper); color: var(--ink); font-weight: 400; white-space: nowrap; } }
 .knob { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sky) 80%, transparent); }
 .track, .stops { transition: opacity 0.2s; }
 .stops { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 7px; }
@@ -321,6 +322,9 @@ body.reading .levels, body.reading .scale, body.reading .control { opacity: 0 !i
 
 .control { position: relative; width: 100%; }
 #frame .control { pointer-events: auto; }   /* all of it answers the pointer, the gaps too */
+/* what is touched stays where it is: under the slider there is room for as many lines as can come, and beside the dial a click goes nowhere */
+body.stack:not(.whole) .race { min-height: 136px; } body:not(.stack) .race { min-height: 100px; }
+#frame .levels { pointer-events: auto; } #frame, #world { user-select: none; -webkit-user-select: none; } .closer { user-select: text; -webkit-user-select: text; }
 .control-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
 .control-name { font-weight: 600; }
 .volts { font-variant-numeric: tabular-nums; }
@@ -447,26 +451,26 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .caption::before { inset: -40px -40px -240px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--sky) 94%, transparent) 40px); }
   .caption h1 { font-size: 32px; }
   .lead { font-size: 15px; margin-top: 3px; }
-  .scale, .level-line:not(.followed, .new) span { display: none; }
+  .scale { display: none; }
   .acts { gap: 12px; }
   .acts button { font-size: 13px !important; white-space: nowrap; }
   .big-ask { top: 50px; width: calc(100% - 30px); padding: 4px 6px; font-size: 23px; } .big-ask.long { font-size: 16.5px; line-height: 1.14; width: calc(100% - 24px); }
   /* a thing keeps the top of the page, its story the rest */
   .closer { left: 20px; right: 20px; top: 45%; bottom: 14px; width: auto; font-size: 15.5px; line-height: 1.45; } .closer-inside { margin: 0; }
-  body.tries .closer, body.tries:not(.stack) .closer { bottom: 142px; }
+  body.tries .closer { bottom: 174px; } body.tries:not(.stack) .closer { bottom: 142px; }
   .closer h2 { font-size: 32px; margin-bottom: 5px; } .closer .is { font-size: 16.5px; margin-bottom: 9px; } .closer p { margin-bottom: 6px; }
   #world .veil { background: linear-gradient(to top, var(--sky) 54%, transparent 62%); }
   body.near .spine { visibility: hidden; }
   .foot { left: 20px; right: 20px; bottom: 10px; grid-template-columns: 1fr; gap: 8px; }
   .levels, .controls { grid-area: auto / 1; width: 100%; padding: 0; }
-  .race { margin-top: 2px; }
+  .race { margin-top: 2px; } body.stack:not(.whole) .race { min-height: 102px; } body:not(.stack) .race { min-height: 75px; }
   .run { font-size: 13px; padding: 1px 0 2px; }
   .run i { margin-top: 2px; }
   body.whole .levels { display: none; }
-  body.stack .caption { bottom: 206px; }
+  body:is(.stack, :has(.level-line.new)) .caption { bottom: 233px; }
   .telling:has(+ .trouble:not([hidden])) { display: none; }   /* where the problem is told, that is enough to read */
-  body:has(.control[data-what="supply"]) .caption { bottom: 232px; }   /* its foot is a line higher: how many chips still work */
-  body.whole:not(.reading) .caption { bottom: 138px; width: calc(100% - 40px); }
+  body:has(.control[data-what="supply"]) .caption { bottom: 259px; }   /* its foot is a line higher: how many chips still work */
+  body.whole:not(.reading) .caption { bottom: 165px; width: calc(100% - 16px); }
   /* the story, told in the caption by the layer that moves */
   body.whole .caption .lead { display: none; }
   body.whole .telling:not([hidden]) { min-height: 2.7em; margin: 2px auto 0; font-size: 14.5px; text-wrap: balance; }
@@ -474,16 +478,17 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   body.whole .telling b { font: 400 21px/1 'Instrument Serif', Georgia, serif; }
   .link { bottom: 260px; font-size: 27px; }
   body.stack .acts { flex-wrap: wrap; gap: 0 18px; }
-  body.whole .acts { margin-top: 6px; }
+  body.whole .acts { margin-top: 6px; gap: 0 14px; } .there.big-go { padding: 8px 12px 9px; }
   body.whole .caption h1 { font-size: 30px; }
   .trouble { font-size: 13.5px; margin-top: 4px; }
   .spine-name { font-size: 20px; gap: 9px; }
   .spine-name i { width: 26px; height: 10px; }
-  .spine-name b { opacity: calc(1 - 1.6 * var(--g, 0)); }
-  /* beside the picture only the small plates are left of the names, and only they are touched: the picture is right beside them */
-  body:not(.whole) .spine-name { pointer-events: none !important; } body:not(.whole) .spine-name i { position: relative; pointer-events: auto; } body:not(.whole) .spine-name i::after { content: ""; position: absolute; inset: -20px -14px; }
+  /* beside the picture stand the small plates alone; under a finger their names come out */
+  .spine-name b { transition: opacity 0.2s; } .spine:not(.listing) .spine-name b { opacity: calc(1 - 1.6 * var(--g, 0)); }
+  body:not(.whole) .spine-name b { padding: 2px 6px 3px !important; border-radius: 4px; background: color-mix(in srgb, var(--paper) 88%, transparent); } .spine.listing { z-index: 3; } .listing .over b { background: var(--ink) !important; color: var(--paper) !important; }
+  body:not(.whole, .fab) .stands { display: inline-flex; justify-content: center; gap: 14px; align-items: baseline; margin-right: 8px; } .level-line:is(.new, .followed) .stands { display: flex !important; margin: 0; } .stands .step { padding: 6px 0; font-size: 13px; } .stands b { margin: 0; }
+  body:not(.whole) .spine-name { pointer-events: none !important; touch-action: none; } body:not(.whole) .spine-name i { position: relative; pointer-events: auto; } body:not(.whole) .spine-name i::after { content: ""; position: absolute; inset: -20px -14px; }
   .spine-across { display: none; }
-  .at-layer { display: inline; }
   body.stack .label.token { font-size: 10px; }
   .stop { font-size: 13px; letter-spacing: -0.025em; padding-inline: 0; }
   .control { width: 100%; }

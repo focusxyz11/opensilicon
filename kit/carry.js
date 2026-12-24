@@ -1,7 +1,7 @@
 /* The same thing elsewhere: it is taken along in sight. What stands forward is cut out of the picture where it stands, as
    large as it is, and stays there while the world steps back and travels behind it. In the other picture the view goes to
    where that thing lies under the one that is held; the one melts into the other, and only then the view leans on. Whoever
-   touches anything on the way lets go of it, gently. The sums are pure; the shape comes from kit/stage.js (cut). */
+   touches anything on the way lets go of it, gently, and stays where they have got to. The sums are pure; the shape comes from kit/stage.js (cut). */
 
 const clamp01 = v => Math.max(0, Math.min(1, v)), smooth = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 
@@ -16,14 +16,15 @@ export const kept = (x, y, W, H, to) => smooth(0, 46, Math.min(x, y, W - x, H - 
 /* how the held one and the one in the picture share what is seen: t, how far the one has melted into the other. Together they are never less than one */
 export const melt = t => ({ held: 1 - smooth(0.35, 1, t), out: smooth(0, 0.5, t) });
 
-const IN = 0.16, MELT = 0.75, LEAVE = 0.45, QUIET = 0.82;   // seconds: laid over the picture, melted into the next, let go of; and how far the world steps back meanwhile
+const IN = 0.16, MELT = 1, LEAVE = 0.45, QUIET = 0.82;   // seconds: laid over the picture, melted into the next, let go of; and how far the world steps back meanwhile
 
-export function createCarry(world, stage) {
+/* onLeft(): somebody touched something before the way was gone */
+export function createCarry(world, stage, onLeft) {
   let now = null, calm = 0, leaving = [];
   const mark = on => { document.body.classList.toggle('carried', on); if (on) document.body.classList.add('carrying'); };
   /* back into the picture, wherever that is by now */
   function drop() { if (!now) return; leaving.push({ e: now.e, w: Number(now.e.style.opacity) }); now = null; mark(false); }
-  for (const e of ['pointerdown', 'wheel', 'keydown', 'resize']) addEventListener(e, drop, { passive: true, capture: true });
+  for (const e of ['pointerdown', 'wheel', 'keydown', 'resize']) addEventListener(e, () => { const left = now && !now.landing && e !== 'resize'; drop(); if (left) onLeft(); }, { passive: true, capture: true });
   return {
     drop,
     /* take a thing along: { boxes, rounds, piece }; place: where it stands, { x, y, size }; to: where its story begins */
