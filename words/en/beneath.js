@@ -64,7 +64,7 @@ export default {
     },
     package: {
       name: 'Two chips that became one',
-      lead: 'Under every piece of memory lies the chip that adds.',
+      lead: 'Under each memory lies a chip that adds.',
       body: [
         'Cream remembers, blue adds. There are {piecesBeneath} [[pieces|memory]], and each is two chips from two factories: one that knows how to keep, one that knows how to hurry. They were joined face to face, copper on copper, so close that no hand could ever take them apart.',
         'The [[road]] is quiet again. Only questions and answers cross it, and [[the big chip|rest]] does what is left.',
