@@ -1,12 +1,12 @@
-/* The atlas: the one register of the lab. Everything it shows has an address, `place/level`, listed only here (the things
+/* The atlas: the one register of the lab. All it shows has an address, `place/level`, listed only here (the things
    in each picture: lab/things.js).
 
    A place is a layer of the stack, each made of the one below it (LAYERS), the whole, or a stop between two:
    id; layer, which of the eight, from the top (the whole and the wires have none); zoom, where it stands on the way down
    at Real, and until, where the next one takes over; levels, `stack` and those of kit/levels.js that are built, each with
-   from, where its numbers come from (named in words/en/lab.js), leads, the addresses its smaller questions lead to, in the
-   order its words ask them, pull, what the one control changes there if it is not the voltage, and cold, where no heat is drawn.
-   follow: what can be followed there (FOLLOWS), and the levels with words of their own for it, `place/level+heat`; the
+   from, where its numbers come from (words/en/lab.js), leads, the addresses its smaller questions lead to, in the
+   order its words ask them, pull, what the control changes there if not the voltage, and cold, where no heat is drawn.
+   follow: what can be followed there (FOLLOWS), and the levels with words of their own, `place/level+heat`; the
    others say what Real says.
    asks: the big questions met there, one at a time; one that fits what the visitor is doing comes first (`when`).
 
@@ -26,7 +26,7 @@ export const PLACES = [
   { id: 'machine', layer: 1, zoom: -0.14, until: -0.05, asks: ['efficiency', 'whole', 'body', 'compute'], levels: { stack: { from: ['server'], leads: ['machine/real', 'package/stack', 'chip/real+heat'] }, real: { from: ['server', 'air'], leads: ['package/real', 'machine/real+heat'], pull: 'answers' } }, follow: { heat: { real: { from: ['air', 'takes'], leads: ['chip/real+heat', 'machine/real', 'mind/larger'] } } } },
   { id: 'package', layer: 2, zoom: 0, until: 0.07, asks: ['geometry', 'moore', 'efficiency', 'time'], levels: { stack: { from: ['gpu', 'busy', 'growth'], leads: ['package/stack~adds', 'chip/stack', 'mind/stack'] }, real: { from: ['gpu', 'stacks', 'under', 'edge'], leads: ['package/cutaway', 'chip/real', 'package/stack'] }, cutaway: { from: ['stacks', 'apart', 'under', 'edge', 'bumps'], leads: ['package/stack~adds', 'chip/real'] } },
     follow: { heat: { real: { from: ['energy'], leads: ['chip/real+heat', 'package/stack'] } } } },
-  { id: 'chip', layer: 3, zoom: 0.12, until: 0.2, asks: ['whole', 'perfect', 'trust', 'geometry'], levels: { stack: { from: ['gpu', 'plan', 'busy'], leads: ['blocks/stack', 'chip/real'] }, real: { from: ['gpu', 'plan', 'sky'], leads: ['package/stack', 'blocks/real', 'chip/real+heat'] }, cutaway: { from: ['gpu', 'intel', 'ibm', 'under'], leads: ['wiring/real', 'switch/cutaway', 'package/cutaway'] }, larger: { from: ['way', 'asked', 'plan'], leads: ['blocks/larger', 'package/stack', 'wiring/real+heat'] }, idea: { from: ['named', 'volts', 'energy'], leads: ['machine/real+heat', 'switch/idea', 'chip/larger'], pull: 'carries', cold: true } }, follow: { heat: { real: { from: ['energy', 'sky'], leads: ['blocks/real+heat', 'switch/real+heat', 'chip/idea'] }, larger: { from: ['way'], leads: ['wiring/real+heat', 'blocks/real+heat'] } } } },
+  { id: 'chip', layer: 3, zoom: 0.12, until: 0.2, asks: ['whole', 'perfect', 'trust', 'geometry'], levels: { stack: { from: ['gpu', 'plan', 'busy'], leads: ['blocks/stack', 'chip/real'] }, real: { from: ['gpu', 'plan', 'sky'], leads: ['package/stack', 'blocks/real', 'chip/real+heat'] }, cutaway: { from: ['gpu', 'intel', 'ibm', 'under'], leads: ['wiring/real', 'switch/cutaway', 'package/cutaway'] }, larger: { from: ['way', 'asked', 'plan'], leads: ['blocks/larger', 'package/stack', 'wiring/real+heat'] }, idea: { from: ['named', 'volts'], leads: ['machine/real+heat', 'switch/idea', 'chip/larger'], pull: 'carries', cold: true } }, follow: { heat: { real: { from: ['energy', 'sky'], leads: ['blocks/real+heat', 'switch/real+heat', 'chip/idea'] }, larger: { from: ['way'], leads: ['wiring/real+heat', 'blocks/real+heat'] } } } },
   { id: 'blocks', layer: 4, zoom: 0.25, until: 0.34, asks: ['fluid', 'efficiency', 'geometry', 'time'], levels: { stack: { from: ['energy'], leads: ['blocks/larger', 'blocks/real+heat'] }, real: { from: ['plan', 'energy'], leads: ['blocks/larger', 'wiring/real'] }, larger: { from: ['word', 'volts'], leads: ['gate/larger', 'blocks/idea'] }, idea: { from: [], leads: ['package/stack'], cold: true } },
     follow: { heat: { real: { from: ['energy'], leads: ['wiring/real+heat', 'package/stack'] }, larger: { from: ['word'], leads: ['gate/real+heat', 'blocks/real+heat'] } } } },
   { id: 'topwires', zoom: 0.41, until: 0.5, asks: ['geometry', 'moore', 'humans'], levels: { real: { from: ['intel'], leads: ['lowwires/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['wiring/real+heat'] } } } },
@@ -52,11 +52,11 @@ export const PLACES = [
     },
     follow: { heat: { real: { from: ['sky'], leads: ['switch/idea+heat', 'chip/real+heat'] }, idea: { from: [], leads: ['switch/idea', 'chip/real+heat'] } } }
   },
-  { id: 'atom', layer: 7, zoom: 1.3, until: 1.3, asks: ['nature', 'physics', 'digital', 'build'], levels: { stack: { from: ['crystal'], leads: ['switch/stack', 'atom/real', 'mind/stack'] }, real: { from: ['crystal', 'ibm'], leads: ['chip/real', 'switch/cutaway'] } },
+  { id: 'atom', layer: 7, zoom: 1.3, until: 1.3, asks: ['nature', 'physics', 'digital', 'build'], levels: { stack: { from: ['crystal'], leads: ['switch/stack', 'atom/real', 'mind/stack'] }, real: { from: ['crystal', 'ibm'], leads: ['chip/real', 'switch/cutaway'] }, larger: { from: ['free', 'letgo'], leads: ['atom/idea', 'machine/real', 'switch/cutaway'], cold: true }, idea: { from: ['free', 'steps'], leads: ['atom/larger', 'switch/idea'], cold: true } },
     follow: { heat: { real: { from: [], leads: ['switch/idea+heat', 'chip/real+heat'] } } } }
 ];
-/* the layers, from the top; the places that can be gone into; and those on the way down at Real, in its order. The Mind has
-   no size and so no Real: the way into it is its plate */
+/* the layers, from the top; the places that can be gone into; and those on the way down at Real. The Mind has no size and so
+   no Real */
 export const LAYERS = PLACES.filter(p => p.layer !== undefined), INSIDE = PLACES.filter(p => p.zoom !== undefined), DIVE = INSIDE.filter(p => p.levels.real);
 
 /* what a hand can change in today's machine; what in another, and all else about machines, is in lab/machines.js */
@@ -104,7 +104,7 @@ const byAddress = new Map(FINDINGS.map(a => [a.address, a]));
 export const has = address => byAddress.has(address);
 export function find(address) { const a = byAddress.get(address); if (!a) throw new RangeError(`nothing stands at "${address}" (lab/atlas.js)`); return a; }
 
-/* what stands at a zoom and a level inside, and what it says while `follow` is followed */
+/* what stands at a zoom and a level inside, and what it says while `follow` is */
 export const placeAt = zoom => INSIDE.find(p => zoom < p.until) ?? DIVE.at(-1);
 export function standing(zoom, level = 0, follow = null, made = 0) {
   const p = placeAt(zoom), at = LEVEL_IDS[Math.round(level)], l = at in p.levels ? at : LEVEL_IDS.find(l => l in p.levels), own = of(`${p.id}/${at}`, made);
@@ -113,7 +113,6 @@ export function standing(zoom, level = 0, follow = null, made = 0) {
 }
 /* and what stands on the stack of a machine */
 export const onStack = (open, deep, made = 0) => find(of(open < 0.5 ? HOME : `${LAYERS[Math.max(0, Math.min(LAYERS.length - 1, Math.round(deep)))].id}/${STACK}`, made));
-/* an address in a machine, by its number */
 export const of = (address, made) => (made ? `${address}~${MACHINES[made].id}` : address);
 /* the same way of looking, at another layer, if that is built; else its plate */
 export const alike = (layer, level) => find(has(`${LAYERS[layer].id}/${level}`) ? `${LAYERS[layer].id}/${level}` : `${LAYERS[layer].id}/${STACK}`);

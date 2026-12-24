@@ -292,6 +292,8 @@ test('there is little to read, and it stays little', () => {
   assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/blocks.js', 'engines/waiting.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/queue/'))]) < 60, 'and what it is about');
   /* so do the Chip's own three ways of being drawn, each a work by itself */
   for (const own of [['places/die/cut.js'], ['places/die/road.js', 'places/die/trip.js', 'engines/trip.js'], ['places/dark/index.js', 'engines/dark.js', 'words/en/chip-idea.js']]) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/chip.js', 'places/stack/parts.js', ...own]) < 60, `the Chip, ${own[0]}`);
+  /* and the Atom's, of which the free electrons and their step lie in a folder of their own */
+  for (const own of ['freed', 'step']) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/atom.js', 'places/stack/parts.js', 'places/free/index.js', 'places/free/lattice.js', `places/free/${own}.js`]) < 60, `the Atom, ${own}`);
   /* and on one machine: the same, with its own words, its own plates and what plates are made of */
   for (const m of MACHINES.slice(1)) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'lab/machines.js', 'engines/wait.js', `words/en/${m.id}.js`, `places/stack/${m.id}.js`, 'places/stack/index.js', 'places/stack/parts.js']) < 65, m.id);
   /* a file or a page named in a comment is really there */
