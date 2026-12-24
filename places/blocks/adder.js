@@ -9,7 +9,7 @@
 import { createBuilder, createBalls, middle, mix, smooth } from '../stack/parts.js';
 import { DIGITS, NANDS, SUM, CARRY, follow, reads, furthest } from '../../engines/adder.js';
 import { part, word } from '../../words/index.js';
-import { createWaiting, round, FLAT, BROAD } from './waiting.js';
+import { createWaiting, round, FLAT, BROAD } from '../queue/index.js';
 
 const K = 6.4e5, FLOAT = 5e5;        // drawn: nm of the city for the width of a digit, and how high over the city it lies
 const PALE = { bed: '#c5c1b8', step: '#cdc9c0', gate: '#d3cfc5', zero: '#d5d0c6', ink: '#8f8d88' };   // what stands still, the quieter the less it does
@@ -173,7 +173,7 @@ function createOne(stage, kit) {
 /* how much larger than its own size it is drawn: what so many switches take on the chip, against this */
 export const drawnTimes = (perSwitch, switches) => (RIGHT - LEFT) * K / Math.sqrt(perSwitch * switches);
 
-/* The door to both pictures: this adder, and at Idea what it is one of (waiting.js), which has lain round it all along. The
+/* The door to both pictures: this adder, and at Idea what it is one of (places/queue), which has lain round it all along. The
    view draws back, and its board closes into a plain block. kit/app.js asks for the view before it draws, so the level is kept here */
 const BED = [(LEFT + RIGHT) / 2, -0.375, RIGHT - LEFT + 0.7, 6.75];   // its board: middle x and z, width, depth
 let stood = 0, far = { deep: 1 };
@@ -195,7 +195,7 @@ export function createAdder(stage, kit) {
       one.group.visible &&= t < 0.55;
       all.update({ ...s, t, near: s.deep, deep: far.deep });
     },
-    telling: () => here().telling(), labels: () => (rests() ? here().labels() : []), pick: (...a) => (rests() ? here().pick(...a) : null),
+    telling: () => here().telling(), labels: () => (rests() ? here().labels() : []), spots: () => (rests() ? here().spots() : []), pick: (...a) => (rests() ? here().pick(...a) : null),
     flip: (what, i) => (typeof what === 'string' ? all : one).flip(what, i)
   };
 }
