@@ -10,12 +10,18 @@ body.fab.piling .caption { bottom: 34px; }
 .fab .acts button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .fab .acts button.big { padding: 9px 18px 10px; border-radius: 8px; background: var(--ink); color: var(--paper); }
 .fab .acts button.big:hover { background: var(--accent-ink); text-decoration: none; }
-.fab .acts button:focus-visible, .floor:focus-visible, .tray button:focus-visible, .home:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.fab .acts button:focus-visible, .floor:focus-visible, .tray button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .fab .acts [hidden] { display: none; }
-.home { position: absolute; left: 36px; top: 22px; font-size: 14px; color: var(--quiet); }
-.home a { color: var(--ink); font-weight: 600; text-decoration: none; }
-.home a:hover { text-decoration: underline; text-underline-offset: 3px; }
-.home b { font-weight: 600; color: var(--ink); }
+
+/* at the whole stack everything stands where it stands in the lab; time takes the place of the lab's one control */
+body.fab.whole .caption { width: min(38vw, 600px); bottom: 24px; }
+body.fab.whole .caption .level-line { display: flex; }
+body.fab.whole .lead { font-size: 15.5px; min-height: 2.9em; }
+.fab .caption, .fab .stand, .fab .tray, .fab .time, .fab .dare { opacity: var(--said, 1); }
+body.fab.whole .time { left: var(--col); translate: none; width: 344px; bottom: 58px; }
+.time .marks[hidden] { display: none; }
+.spine-name.waits b, .spine-take.waits b, .spine-take.waits span { color: color-mix(in srgb, var(--ink) 38%, var(--paper)) !important; }
+.fab .acts .step.up { order: 1; }
 
 /* time: one line, from bare silicon to a finished chip, with a mark where each step begins */
 .time { position: absolute; left: 50%; bottom: 26px; translate: -50% 0; width: min(760px, 100% - 72px); z-index: 1; transition: opacity 0.3s; }
@@ -43,7 +49,7 @@ body.fab.piling .caption { bottom: 34px; }
 .floor.ruined, .floor.ruined small { color: var(--heat); }
 .floor.short small { display: none; }
 .floor.held { color: var(--accent-ink); }
-.tray { position: absolute; left: 36px; top: 50%; translate: 0 -58%; width: 230px; transition: opacity 0.3s; }
+.tray { position: absolute; right: 36px; top: 50%; translate: 0 -58%; width: 210px; transition: opacity 0.3s; }
 .tray h2 { margin: 0; font: 600 14px Inter, system-ui, sans-serif; }
 .tray > p { margin: 1px 0 12px; font-size: 13px; color: var(--quiet); }
 .tray button { appearance: none; display: block; width: 100%; border: 0; background: none; padding: 7px 0 8px; text-align: left; font: 400 23px/1.05 'Instrument Serif', Georgia, serif; color: var(--ink); cursor: grab; border-radius: 4px; touch-action: none; }
@@ -54,10 +60,10 @@ body.fab.piling .caption { bottom: 34px; }
 .madeso { margin: 6px auto 0; max-width: 74ch; min-height: 1.45em; font-size: 15px; color: var(--quiet); text-wrap: balance; }
 .fab .off { opacity: 0 !important; visibility: hidden; pointer-events: none !important; }
 
-@media (max-width: 1080px) { .stand { width: 190px; } .time { width: calc(100% - 500px); } .dare { width: min(520px, 100% - 60px); top: 54px; } }
+@media (max-width: 1290px) { .stand { width: 190px; } .time { width: calc(100% - 500px); } .dare { width: min(520px, 100% - 60px); top: 54px; } }
 @media (max-height: 760px) { .fab .caption { bottom: 96px; } .fab .caption h1 { font-size: 34px; } .fab .lead { font-size: 15.5px; } .dare { font-size: 23px; top: 18px; } .tray button { font-size: 20px; padding: 4px 0 5px; } .tray > p { margin-bottom: 6px; } body.fab.piling .caption { bottom: 16px; } }
 @media (max-width: 760px) {
-  .home { left: 20px; top: 14px; }
+  .fab .spine-home { left: auto !important; right: 20px; top: 14px !important; transform: none !important; }
   .fab .caption { bottom: 150px; width: calc(100% - 32px); }
   .fab .caption h1 { font-size: 31px; }
   .fab .lead { font-size: 15.5px; min-height: 2.9em; }
@@ -65,6 +71,9 @@ body.fab.piling .caption { bottom: 34px; }
   .time { bottom: 74px; width: calc(100% - 40px); }
   .stand { left: 20px; right: 20px; width: auto; bottom: 16px; }
   .stand .much { margin: 5px 0 6px; }
+  body.fab.whole .caption { width: calc(100% - 40px); bottom: 104px; }
+  body.fab.whole .caption .lead { display: block; font-size: 15px; }
+  body.fab.whole .time { left: 20px; width: calc(100% - 40px); bottom: 24px; }
   .tray { left: 20px; right: 20px; top: auto; bottom: 74px; translate: none; width: auto; display: flex; flex-wrap: wrap; gap: 0 18px; }
   .tray h2, .tray > p, .tray button small { display: none; }
   .tray button { width: auto; font-size: 19px; padding: 7px 0; }

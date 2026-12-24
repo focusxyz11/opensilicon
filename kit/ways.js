@@ -1,0 +1,27 @@
+/* Two ways to read the same eight layers: down, as they work, which is the lab; and up, as they are made, which is the fab
+   (fab/index.html). The two names stand at the same place on both pages, and each leads to the layer that is in view: from a layer as it
+   works straight to that same layer being made, and back. */
+
+import { word } from '../words/index.js';
+
+const PAGES = { works: new URL('../', import.meta.url).href, made: new URL('../fab/', import.meta.url).href };
+
+export function createWays(host, now) {
+  const root = document.createElement('nav'), links = {};
+  root.className = 'ways';
+  root.setAttribute('aria-label', word('lab.ways.about'));
+  for (const w of Object.keys(PAGES)) {
+    const a = links[w] = document.createElement('a');
+    a.textContent = word(`lab.ways.${w}`);
+    a.href = PAGES[w];
+    if (w === now) a.setAttribute('aria-current', 'page');
+    root.append(a);
+  }
+  host.append(root);
+  let said = null;
+  return {
+    root,
+    /* the layer in view, by its name, or null for the whole stack */
+    at(id) { if (said === id) return; said = id; links.works.href = PAGES.works + (id ? `#${id}-stack` : ''); links.made.href = PAGES.made + (id ? `#make-${id}` : ''); }
+  };
+}

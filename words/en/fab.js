@@ -2,8 +2,53 @@
    of its own (fab/index.html), until it joins the lab; then words/index.js takes this file in. */
 export default {
   title: 'The fab',
-  lab: 'The lab',
-  about: 'Watch one spot of a chip being made, and change the order it is made in.',
+  about: 'The same eight layers, from the ground up: how a computer is made.',
+  whole: {
+    name: 'How it is made',
+    lead: 'The same eight layers, read from the ground up.',
+    act: 'Build it from the ground up',
+    way: 'From the ground to a finished machine',
+    first: 'The ground', last: 'The mind',
+    at: 'Layer {n} of {all}, from the ground'
+  },
+  /* each layer as it is made: how much, and of what, in the column; and the same told in the caption */
+  layers: {
+    mind: { much: 'nothing is built', of: 'it is taught', name: 'A mind is not built', lead: 'It is numbers, learned by reading. They are written into the memory below.' },
+    machine: { much: 'one box', of: 'with power and cooling', name: 'Put together', lead: 'Packages, wires, power and cooling go into one box. Here the making ends.' },
+    package: { much: '{pieces} pieces', of: 'from different factories', name: 'Made apart, then joined', lead: 'The chip and its stacks of memory come from different factories. They meet only here.' },
+    chip: { much: 'about {drawings} drawings', of: 'one on another, over months', name: 'The whole chip at once', lead: 'Every block is made at the same time, layer by layer, with many chips side by side.' },
+    blocks: { much: 'more wires', of: 'layer over layer', name: 'Blocks are wiring too', lead: 'More layers of wire join the gates. Each is made just like the one before.' },
+    gate: { much: 'the first wires', of: 'join a few switches', name: 'A gate is only wiring', lead: 'No new switch is made here. The lowest wires decide what the switches under them do.' },
+    switch: { much: '{hot} and more', of: 'its hottest moment', name: 'Billions at once', lead: 'Cover, print, carve, fill. All the really hot steps are here.' },
+    atom: { much: 'one crystal', of: 'pulled out of melted silicon', name: 'It starts with one crystal', lead: 'A seed dips into melted silicon and is slowly pulled up. The atoms line up under it.' }
+  },
+  doors: { atom: 'Watch the crystal grow', switch: 'Watch a switch being made', gate: 'Watch the first wires go on', blocks: 'Watch more wires go on', chip: 'Watch a wafer being printed', package: 'What if memory stood on top?' },
+  crystal: {
+    way: 'From melted silicon to a wafer', first: 'Lumps of silicon', last: 'A wafer',
+    keeps: 'The order, and how wide it is.',
+    guess: 'How long the crystal is, how many slices it gives, and what the oven looks like. A real one is turned as it is pulled, then ground round and polished.',
+    steps: {
+      melt: { name: 'Melted', lead: 'Very clean silicon, in lumps, is melted at {melts}.' },
+      dip: { name: 'A seed touches it', lead: 'One small perfect crystal, just into the surface.' },
+      pull: { name: 'Pulled up, slowly', lead: 'What it touches turns solid, and every atom lines up with the seed.' },
+      saw: { name: 'Sawn into slices', lead: 'One crystal, now many thin round slices: wafers.' },
+      wafer: { name: 'One wafer', lead: 'Polished until it is a mirror. Every chip begins on one of these.' }
+    }
+  },
+  wafer: {
+    way: 'From a bare wafer to one chip', first: 'A bare wafer', last: 'One chip',
+    keeps: 'The size of the wafer, and how many chips this large fit on it, by our own count.',
+    guess: 'Which chips fail, and how many. Everything is drawn thicker than it is, and the light really passes a mask four times as large.',
+    steps: {
+      blank: { name: 'A bare wafer', lead: 'A little larger than a dinner plate. {dice} chips like the one in the lab fit on it.' },
+      print: { name: 'One chip after another', lead: 'The light draws the same drawing on every chip, one by one.' },
+      again: { name: 'And again, layer {k}', lead: 'Cover, print, carve, fill, polish, about {drawings} times.' },
+      try: { name: 'Each one is tried', lead: 'Some do not work. A speck of dust is enough.' },
+      cut: { name: 'Cut apart', lead: 'Only now is a chip a thing of its own.' },
+      pick: { name: 'One chip', lead: 'It has taken months, and it still cannot remember much. It goes to the package.' }
+    }
+  },
+  next: 'Next step',
   way: 'From bare silicon to a finished chip',
   first: 'Bare silicon',
   last: 'Finished chip',
@@ -11,10 +56,11 @@ export default {
   step: 'Step {n} of {all}',
   kinds: { start: 'nothing yet', cover: 'cover', print: 'print', carve: 'carve', fill: 'fill', polish: 'polish', heat: 'heat', end: 'done' },
   opening: { name: 'How did this get here?', lead: 'One spot of a finished chip: switches at the bottom, wires on top.', act: 'Turn back time', running: 'Time runs back', back: 'Layer after layer comes off, down to the bare crystal.' },
-  next: 'Next step',
   back: 'Step back',
   whatIf: 'What if memory stood right on top?',
+  play: 'Let time run', stay: 'Stop here',
   toSpot: 'Back to one spot',
+  onward: 'Next: {layer}',
   again: 'Make it again',
   partly: '≈ partly our guess',
   guess: '≈ Our guess. {what}',
@@ -107,10 +153,12 @@ export default {
     none: 'We know of nobody who has made it in this order.'
   },
   keeps: {
+    whole: 'What comes first and what comes after.',
     spot: 'The order of the steps and the sizes: the switch is the one in the lab, cut through its middle.',
     pile: 'The heat each floor needs, and the heat it can stand.'
   },
   guesses: {
+    whole: 'That each layer is made after the one under it is finished. Up to the chip that is so. The memory is made at the same time, elsewhere, and a mind is taught on other machines.',
     spot: 'How each step looks while it happens. The mask is really far away and four times as large, light bounces off it, and washing, measuring and a great many steps are left out.',
     pile: 'What a floor looks like, and what heat does to it. The floors are not to scale, and joining a new crystal on top is left out. Memory in pits really lies in the same crystal as the switches.'
   },
@@ -121,6 +169,9 @@ export default {
     'switches-stand': 'What finished switches stand: CEA-Leti.',
     'one-chip-many-floors': 'Many floors on one chip: Carnegie Mellon University.',
     'memory-in-pits': 'Memory in pits: two US patents, and Barth and others, {pitsYear}.',
+    'melted-silicon': 'Melted silicon: PVA TePla, who make the machines.',
+    'layers-in-all': 'About {drawings} layers: ECIA.',
+    'seven-pieces': 'The {pieces} pieces: SemiAnalysis.',
     'steps-in-all': 'A thousand steps: Semiconductor Engineering.',
     sizes: "Sizes: IBM's 2 nm test chip, and Intel 4's wiring."
   }
