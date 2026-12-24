@@ -20,6 +20,7 @@ import { WAY as mind, readAt } from '../places/fab/mind.js';
 import { TEXT, WORDS, LAST, BEST, rightAt, saysFrom } from '../engines/learn.js';
 import lap, { lapOf, linksOf, fasterBy, holdsOf, layersOf, FILMS, goodAfter, yearsToGood, codeOf as floorCode, floorOf, NAMES, TODAY } from '../engines/lap.js';
 import { making } from '../engines/data/making.js';
+import { waitAt } from '../lab/numbers.js';
 import { DIE } from '../places/chip/size.js';
 import { LAYERS as STACK } from '../lab/atlas.js';
 import W from '../words/en/fab.js';
@@ -244,7 +245,7 @@ test('memory that adds is another machine when it is made another way, and no wa
   assert.equal(says(2, START.answers, line), 'dear');
   const m = o => madeAs({ ...START, where: 2, line: 119, houses: 57, ...o });
   assert.ok(m({ tried: 1 }).good > m({ tried: 0 }).good && m({ tried: 1 }).machines > m({ tried: 0 }).machines && m({ line: 40 }).days < m({}).days);
-  /* and joined it is ruled by the law of every machine: with today's road and today's sums it would be today's */
-  assert.ok(Object.values(m({}).parts).every(v => v > 0));
+  /* and it is the machine that the lab knows by the same law */
+  assert.equal(m({ answers: 8 }).words, waitAt(8, 2).words);
   for (const [way, own] of [[adds, W.adds.steps], [ALONE, W.adds.alone]]) for (const s of way.ids.filter(s => s !== 'works')) assert.ok(own[s].lead, s);
 });

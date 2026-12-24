@@ -725,10 +725,10 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   return { labels, bars, span: one > 1 || bent ? null : across };
 }
 
-/* what stands beside the problem: at today's, the machine that is an answer to it, if one is built (on the stack, where machines are met); at another the way back, at every layer of it */
+/* what stands beside the problem: the machine that is an answer to it, if one is built after this one; else, at another than today's, the way back */
 function answerTo(which, limit) {
   if (!which && changed()) return { other: 0, asks: word('lab.frame.asItWas') };
-  const to = which ? 0 : MACHINES.findIndex(m => m.answers === limit);
+  const next = MACHINES.findIndex((m, i) => i > which && m.answers === limit), to = next < 0 && which ? 0 : next;
   return to < 0 ? { other: null } : { other: to, asks: to ? word(`${MACHINES[to].id}.whatIf`) : word('lab.frame.back') };
 }
 let askedAt = '', asksNow = null, fetched = null;   // the question over the picture, and where and why it came

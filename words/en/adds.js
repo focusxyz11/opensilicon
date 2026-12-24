@@ -144,7 +144,8 @@ export default {
       asks: [
         'Is it other silicon?',
         'What does a fast switch look like?',
-        'When is this machine the better one?'
+        'When is this machine the better one?',
+        'What if the adders moved out?'
       ],
       keeps: 'What is thicker, what is longer, and that both make it slower.',
       guess: 'How thick and how long. Every factory keeps its recipe to itself.'

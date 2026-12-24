@@ -588,10 +588,10 @@ function draw(nowMs) {
   const { i, p } = stepAt(dials.value('t')), lineAt = room_ === 'line' && into > 1 ? followed : 0, first = STEPS.findIndex(s => s.layer === 0), rung = n => ALL - 3 - Math.min(1, STEPS[n].layer ?? -1), made = i < first - 1 ? ALL - 1 - Math.min(1, (i + p) / (first - 1)) : mix(rung(i), rung(Math.min(LAST, i + 1)), smooth(0.7, 1, p));
   spine.update({ gathered: smooth(0, 1, Math.min(1, into)), ends: A?.ends ?? null, column: A?.column ?? null, at: into < 2 || opening || scenes[room_] || room_ === 'line' || dials.value('pile') > 0.5 ? sel ?? lineAt : made, problem: -1, there: false, show: 1, width: '', wires: false, named: over ?? overPlate, active: cur, takes: TAKES });
   LAYERS.forEach((_, k) => { const waits = whole && built < ALL - k - 0.4; tagOf[k].classList.toggle('waits', waits); takeOf[k].classList.toggle('waits', waits); });
-  ways_.at(cur === null ? null : LAYERS[into === 2 && room_ === 'spot' && !opening && !wants ? Math.round(made) : cur].id, room_ === 'adds' && into > 1 ? 'adds' : null);
+  ways_.at(cur === null ? null : LAYERS[into === 2 && room_ === 'spot' && !opening && !wants ? Math.round(made) : cur].id, room_ === 'adds' && into > 1 ? making_.machine() : null);
   hint(pointer);
   if (dials.settled() && !hand && !builds) {
-    const s = STEPS[i]; let hash = into === 0 ? (sel === null ? '' : `#layer-${LAYERS[sel].id}`) : room_ === 'line' ? `#line${openNow() ? `-${openNow()}` : ''}` : scenes[room_] ? `#${room_}-${wayNow().ids[wayNow().at(dials.value('t')).i]}` : dials.value('pile') > 0 ? `#order-${kindsNow().join('-')}` : opening ? '#made' : `#${s.id}${s.layer === undefined ? '' : `-${s.layer + 1}`}`;
+    const s = STEPS[i]; let hash = into === 0 ? (sel === null ? '' : `#layer-${LAYERS[sel].id}`) : room_ === 'line' ? `#line${openNow() ? `-${openNow()}` : ''}` : scenes[room_] ? `#${room_ === 'adds' ? making_.machine() : room_}-${wayNow().ids[wayNow().at(dials.value('t')).i]}` : dials.value('pile') > 0 ? `#order-${kindsNow().join('-')}` : opening ? '#made' : `#${s.id}${s.layer === undefined ? '' : `-${s.layer + 1}`}`;
     if (openNow() && room_ !== 'line') hash += `.${openNow()}`;
     if (page.isOpen()) { const p = page.place(); hash = `#read${p ? `-${p.chapter}${p.part ? `-${p.part}` : ''}` : ''}`; }
     if (hash !== lastHash) { lastHash = hash; history.replaceState(null, '', hash || location.pathname + location.search); }
@@ -770,7 +770,7 @@ function be(address) {
 function reach(hash) {
   const h = hash.replace('#', ''), i = STEPS.findIndex(s => h === s.id + (s.layer === undefined ? '' : `-${s.layer + 1}`)), l = h.startsWith('layer-') ? layerOf(h.slice(6)) : -1;
   if (h.startsWith('order-')) { const kinds = h.slice(6).split('-').filter(k => KINDS.includes(k)).slice(0, MOST); start(kinds); enter(layerOf('package'), true, 'floors'); opening = false; return; }
-  for (const [k, id] of [['crystal', 'atom'], ['wafer', 'chip'], ['join', 'package'], ['adds', 'package'], ['box', 'machine'], ['mind', 'mind']]) if (h.startsWith(`${k}-`)) { enter(layerOf(id), true, k); const { ids, begins } = wayNow(), n = ids.indexOf(h.slice(k.length + 1)); if (n >= 0) dials.jump('t', n === ids.length - 1 ? 1 : begins[n] + (begins[n + 1] - begins[n]) * 0.999); return; }
+  for (const [k, id] of [['crystal', 'atom'], ['wafer', 'chip'], ['join', 'package'], ['adds', 'package'], ['beneath', 'package'], ['box', 'machine'], ['mind', 'mind']]) if (h.startsWith(`${k}-`)) { if (k === 'adds' || k === 'beneath') making_.as(k); enter(layerOf(id), true, k === 'beneath' ? 'adds' : k); const { ids, begins } = wayNow(), n = ids.indexOf(h.slice(k.length + 1)); if (n >= 0) dials.jump('t', n === ids.length - 1 ? 1 : begins[n] + (begins[n + 1] - begins[n]) * 0.999); return; }
   if (h === 'line' || h.startsWith('line-')) { enterLine(true); if (THINGS.line[h.slice(5)]) redo.at(h.slice(5)); return; }
   if (h === 'made' || i >= 0) { enter(layerOf('switch'), true); if (i >= 0) { opening = false; dials.jump('t', i === LAST ? 1 : BEGINS[i] + (BEGINS[i + 1] - BEGINS[i]) * 0.999); } return; }
   if (h.startsWith('make-')) { const m = layerOf(h.slice(5)); if (m >= 0 && INSIDE[h.slice(5)]) { enter(m, true); return; } if (m >= 0) { reach(`#layer-${h.slice(5)}`); return; } }

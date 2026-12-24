@@ -12,22 +12,14 @@
 
    So a machine is judged twice: by the words it writes, and by the words that one wafer of the finest line writes in the end. */
 
-import { figure } from './data/facts.js';
 import { making } from './data/making.js';
 import { runEngine } from './contract.js';
-import wait, { WORD, FITS } from './wait.js';
+import { FEWEST, MOST, PIECE, PIECES, BIG } from './data/beneath.js';
+import wait, { FITS } from './wait.js';
 import { lapOf, goodAfter, TODAY as LINE, GOAL, YEAR, LAYERS } from './lap.js';
 
-const F = (id, k) => figure(id, k).value, D = k => making('doors-or-adders', k);
-export const FEWEST = D('least'), MOST = D('most'), WHERE = ['memory', 'old', 'own'];
-/* the machine is as many pieces as hold what today's holds; a piece is sixteen banks */
-const HOLDS = F('h100-measured', 'holds'), BANKS = HOLDS / D('bank'), BIG = F('nvidia-h100', 'die');   // GB; mm²
-export const PIECE = D('banks') * D('room'), PIECES = Math.round(BANKS / D('banks'));                  // mm²; pieces in a machine
-/* under one bank: how much of the room the controls take, and the most sums a second beside them, by the ways (doors) down */
-const WAYS = [128, 256, 512, 1024], CONTROL = [0.046, 0.107, 0.197, 0.402], SUMS = [256, 204.8, 153.6, 102.4];
-const between = (list, ways) => { const u = Math.max(0, Math.min(2.999999, Math.log2(ways / WAYS[0]))), i = Math.floor(u), t = (ways - WAYS[i]) / (WAYS[i + 1] - WAYS[i]); return list[i] + (list[i + 1] - list[i]) * t; };
-export const controls = ways => between(CONTROL, ways);
-const FINE = F('h100-measured', 'sums') * 1e12 / BIG;      // sums a second on a mm² of the finest line: today's big chip with all that is on it
+export { FEWEST, MOST, PIECE, PIECES, controls } from './data/beneath.js';
+export const WHERE = ['memory', 'old', 'own'];
 const OLD = making('layers-before', 'layers'), KEEPS = 55; // layers of an old line; and of a memory line, a guess
 const DAY = lapOf(LINE).parts.line.days / LAYERS, JOIN = 6;   // days a layer, as in today's line; days to join, thin and cut, a guess
 const WAFER = 60 * BIG;                                    // mm² of a wafer that become chips: about sixty big ones
@@ -41,14 +33,12 @@ const today = answers => runEngine(wait, { answers }).values.words;
    pieces are tried before they are joined; line, houses: days a new chip takes through the visitor's line, and in the houses beside it */
 export function madeAs({ where, ways, answers, tried, line, houses }) {
   const good = goodAfter(GOAL.years * YEAR / (line + houses)), small = good ** (PIECE / BIG);   // a small piece meets fewer faults than a large one
-  const read = BANKS * ways * D('rate') / 8, room = BANKS * D('room') * (1 - controls(ways)), sums = where === 2 ? room * FINE : BANKS * between(SUMS, ways) * 1e9;
-  const parts = where ? { road: (WORD.mind + answers * WORD.said) / read, sums: answers * WORD.sums / sums, rest: WORD.rest } : null;
-  const words = parts ? 1 / Object.values(parts).reduce((a, b) => a + b, 0) : runEngine(wait, { answers, machine: 1 }).values.words;
+  const words = runEngine(wait, where ? { answers, machine: 2, ways, own: where === 2 ? 1 : 0 } : { answers, machine: 1 }).values.words;
   /* what it takes of the finest line, faulty ones counted: the big chip, and the pieces beneath the memory */
   const pairs = JOINED * (tried ? 1 : STORED), below = where === 2 ? PIECES * PIECE / (small * pairs) : 0, silicon = BIG / good + below, machines = WAFER / silicon;
   const days = where === 0 ? KEEPS * DAY + houses : (where === 1 ? OLD * DAY : line) + JOIN + houses;
   const was = today(answers), wafers = WAFER / (BIG / good);
-  return { words, all: words * answers, parts, silicon, machines, perWafer: machines * words * answers, days, good: where ? 100 * pairs * (tried ? 1 : where === 2 ? small : STORED) : 100 * STORED, today: { words: was, machines: wafers, perWafer: wafers * was * answers }, inMemory: runEngine(wait, { answers, machine: 1 }).values.words };
+  return { words, all: words * answers, silicon, machines, perWafer: machines * words * answers, days, good: where ? 100 * pairs * (tried ? 1 : where === 2 ? small : STORED) : 100 * STORED, today: { words: was, machines: wafers, perWafer: wafers * was * answers }, inMemory: runEngine(wait, { answers, machine: 1 }).values.words };
 }
 
 export default {

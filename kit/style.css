@@ -459,10 +459,10 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .run { font-size: 13px; padding: 1px 0 2px; }
   .run i { margin-top: 2px; }
   body.whole .levels { display: none; }
-  body.stack .caption { bottom: 206px; }
+  body.stack .caption { bottom: 233px; }
   .telling:has(+ .trouble:not([hidden])) { display: none; }   /* where the problem is told, that is enough to read */
-  body:has(.control[data-what="supply"]) .caption { bottom: 232px; }   /* its foot is a line higher: how many chips still work */
-  body.whole:not(.reading) .caption { bottom: 138px; width: calc(100% - 40px); }
+  body:has(.control[data-what="supply"]) .caption { bottom: 259px; }   /* its foot is a line higher: how many chips still work */
+  body.whole:not(.reading) .caption { bottom: 165px; width: calc(100% - 40px); }
   /* the story, told in the caption by the layer that moves */
   body.whole .caption .lead { display: none; }
   body.whole .telling:not([hidden]) { min-height: 2.7em; margin: 2px auto 0; font-size: 14.5px; text-wrap: balance; }
