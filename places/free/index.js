@@ -141,14 +141,6 @@ export function createInside(stage, kit) {
     if (isIdea() && overRoad(r)) { const off = onPlane(r, 2, step.size.HALF)[1] - step.height(); return m => step.lift((onPlane(here(m), 2, step.size.HALF)[1] - off) / step.tall()); }
     return null;
   }
-  /* and by keyboard: on the name of the one or the other the arrows move it, as they do a slider. Its name comes first of all, so that it stays
-     the same one while others come and go */
-  globalThis.addEventListener?.('keydown', e => {
-    const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key], on = group.visible && w === 1 && by && e.target.closest?.('.label')?.dataset.thing;
-    if (on !== 'warmth' && on !== 'road') return;
-    e.preventDefault(); e.stopPropagation();
-    if (on === 'warmth') warmer(by * 25); else step.set(step.gap() + by * 0.2);
-  }, { capture: true });
   const place = {
     group, update, telling, labels, spots, pick, grab, bars: () => [], holds: (zoom, l) => Math.abs(zoom - END) < 1e-3 && l > 1.5,
     values: () => { const [n, h] = freed.running(); return { freeNow: String(n), holesNow: String(h), warmNow: celsiusOf(celsius), oneIn: long(runEngine(gapLaw, { gap: gapAt(celsius), celsius }).values.atoms), pieceNow: wideSay(law().wide) }; },
