@@ -253,6 +253,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     page,
     set still(v) { still = v; },
     /* what this view keeps true, and what in it is our guess */
+    shutNote() { const on = keeps.classList.contains('on'); if (on) trust.click(); return on; },   // true if there was one to shut
     keeps(text) { if (keeps.textContent !== text) keeps.textContent = text; },
     /* on to the next finding, or back, while reading */
     step(by) { const i = route.indexOf(shown.address); to(route[clamp(i + by, 0, route.length - 1)]); },

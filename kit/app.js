@@ -360,23 +360,46 @@ addEventListener('keydown', e => {
   if (question.now()) { if (e.key === 'Escape') question.show(null); return; }
   /* a slider keeps the keys that move it, left and right; all others go on working */
   if (e.target.matches?.('input') && !(e.target === frame.slider && !/^Arrow(Left|Right)$/.test(e.key))) return;
+  if (e.key === 'Escape' && !words.isOpen() && words.shutNote()) return;   // the note over the caption goes first, and nothing else
   if (e.key === 'Escape' && close) { letGo(); return; }
   if (e.key === 'Escape') { if (words.isOpen()) words.setOpen(false); else go(onIt(aim.up ? -1 : aimed())); return; }
   const down = { ArrowDown: 1, ArrowUp: -1 }[e.key], side = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
   if (!down && !side) return;
   e.preventDefault();
   if (words.isOpen()) { words.step(down ?? side); return; }
+  if (nudge(side ?? 0, down ?? 0)) return;
   if (down) { if (down > 0 || aimed() >= 0) layer(aimed() + down); return; }
   /* sideways: another way of drawing the same layer */
   if (aimed() < 0) return;
   const p = aim.up ? LAYERS[aimed()] : placeAt(aim.zoom), all = builtAt(p, aim.made), to = all[all.indexOf(drawn()) + side];
   if (to) go(to === STACK ? onIt(aimed()) : of(`${p.id}/${to}`, aim.made));
 });
+/* what stands forward and can be dragged in the picture is moved by the arrow keys too, as a hand would move it: a step for every press */
+let grip = null;   // { of: the thing, at: where on the page the hand would be, held: what its place does with it }
+function nudge(right, down) {
+  if (!close || V('up') !== 0 || V('near') < 0.5) return false;
+  if (grip?.of !== close) {
+    grip = null;
+    const mine = own.find(p => p.holds(V('zoom'), V('level'))), box = byKey(spotsNow(), close.id)?.boxes?.[0];
+    if (!mine?.grab || !box) return false;
+    const ends = [0, 1, 2, 3, 4, 5, 6, 7].map(k => stage.project(box[k & 1], box[2 + (k >> 1 & 1)], box[4 + (k >> 2)])).filter(Boolean), span = i => [Math.min(...ends.map(q => q[i])), Math.max(...ends.map(q => q[i]))], [x, y] = [span(0), span(1)];
+    /* somewhere on it, the middle first: its box may be larger than it is */
+    for (const [u, v] of [0.5, 0.35, 0.65, 0.2, 0.8, 0.06, 0.94].flatMap(a => [0.5, 0.3, 0.7, 0.1, 0.9].map(b => [a, b]))) {
+      const at = [mix(...x, u), mix(...y, v)], ray = touch.ray(at[0], at[1], ...size), key = mine.pick(ray.o, ray.d, numbers)?.key, held = spotOf(key) === close.id && mine.grab(ray);
+      if (held) { grip = { of: close, at, x, y, held }; break; }
+    }
+    if (!grip) return false;
+  }
+  const by = 14, to = (v, [a, b]) => clamp(v, a - by, b + by);
+  grip.at = [to(grip.at[0] + right * by, grip.x), to(grip.at[1] + down * by, grip.y)];
+  grip.held({ ...touch.ray(grip.at[0], grip.at[1], ...size), dx: right * by, dy: down * by });
+  return true;
+}
 /* a drag turns the picture; a click, which is a press that did not move, does what the thing under it does */
 let drag = null, pointer = null, under = null, hand = null;
 const touch = createTouch(inside, kit), feel = createTouch({ ...stage, scene: stack.group }, kit, 90);   // inside a layer, and on a plate
 const at = e => { const b = world.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }, rayAt = () => touch.ray(pointer[0], pointer[1], size[0], size[1]);
-world.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, far: 0 }; pointer = at(e); look(); drag.held = V('up') === 0 && V('read') < 0.5 ? own.find(p => p.holds(V('zoom'), V('level')))?.grab?.(rayAt()) : null; world.setPointerCapture(e.pointerId); });
+world.addEventListener('pointerdown', e => { grip = null; drag = { x: e.clientX, y: e.clientY, far: 0 }; pointer = at(e); look(); drag.held = V('up') === 0 && V('read') < 0.5 ? own.find(p => p.holds(V('zoom'), V('level')))?.grab?.(rayAt()) : null; world.setPointerCapture(e.pointerId); });
 world.addEventListener('pointermove', e => {
   if (!e.clientX && !e.clientY) return;   // a page that has just opened says so before any hand has moved
   pointer = at(e);
