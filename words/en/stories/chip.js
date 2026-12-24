@@ -84,6 +84,31 @@ export default {
     without: 'However many [[calculators|logic]] there are, they would have nothing to add.',
     try: 'Lower the voltage and send it off. What gets slower, what gets cheaper, and what stays?'
   },
+  cluster: {
+    is: 'One of the {clusters} clusters of this chip, with thousands of [[calculators|logic]] in it. Its height is its speed.',
+    size: 'A real one is a few millimetres wide, and flat.',
+    now: 'It gives off a little for being on, and much more for being fast.',
+    without: '[[The cooler|cooler]] would have room for the others.',
+    try: 'Take a smaller cooler. How many can still be on?'
+  },
+  work: {
+    is: 'Everything the chip has been given to do, from left to right. Left of the line one step waits for the last, so only one [[block|cluster]] can do it. Right of it, all of them can take a part.',
+    now: 'Blue is done.',
+    without: 'The chip would be warm for nothing.',
+    guess: 'How much of a job has to wait. It is different for each, so the line is yours to move.'
+  },
+  cooler: {
+    is: 'A tray for heat. Every [[block|cluster]] puts in what it gives off, and where the tray ends nothing more is carried away.',
+    size: 'In a data center it is a tower of metal in a storm of air. In a phone it is little more than the case.',
+    without: 'A chip like this at full work would be too hot in {lasts}.',
+    try: 'Make it as small as it gets, and see which [[blocks|cluster]] are worth their heat.'
+  },
+  best: {
+    is: 'It does the same [[work]] with the same [[cooler]], and always chooses its [[blocks|cluster]] as well as they can be chosen.',
+    now: 'It does not say how it does it.',
+    without: 'You would never know if there is more to be had.',
+    guess: 'It was found by trying many ways, not by proof. There may be one that is a hair better.'
+  },
   station: {
     is: 'A small store that catches the [[number]] as the clock ticks, and switches strong enough to push it on.',
     now: 'At {supply} the tick it waits for takes {slowness}.',

@@ -128,7 +128,7 @@ export function createTrip(stage, kit) {
 
   /* state: places/own.js */
   function update({ zoom, level, style, dt, still, held, room, unit, wait, set, heat, small: narrow, size, wider = 1, close: near }) {
-    const by = Math.abs(zoom - HERE) < 0.004 ? smooth(1.25, 1.9, level) : 0;
+    const by = Math.abs(zoom - HERE) < 0.004 && level < 2.5 ? smooth(1.25, 1.9, level) : 0;
     shown = by; small = narrow; supply = set.supply ?? V_TOP; lay = rowsOf(small); close = near ?? null;
     group.visible = by > 0;
     if (!by) return null;
@@ -209,7 +209,7 @@ export function createTrip(stage, kit) {
   }
 
   /* it speaks as soon as it is seen, and answers once it stands */
-  const holds = (zoom, level) => Math.abs(zoom - HERE) < 0.004 && level > 1.35;
+  const holds = (zoom, level) => Math.abs(zoom - HERE) < 0.004 && level > 1.35 && level <= 2.4;
   /* what lies under the pointer, the way there from where the number is, and what that would take */
   function pick(o, d, v) {
     const p = shown < 1 ? null : onLevel(o, d, UP + TOP * N);

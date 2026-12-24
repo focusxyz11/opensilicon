@@ -49,6 +49,7 @@ import { runEngine } from '../engines/contract.js';
 import flip from '../engines/flip.js';
 import copies, { GOAL, asOld } from '../engines/copies.js';
 import { ROAD } from '../engines/wait.js';
+import { LIMIT } from '../engines/dark.js';
 import sky130 from '../engines/sky130.js';
 
 /* the language first: every word after this line is in it */
@@ -80,7 +81,7 @@ const WAYS = DIVE.map(p => p.zoom), TOP = WAYS[0], END = WAYS.at(-1), DEEPER = I
 /* what the visitor sets, in the picture or in the words: how many answers the machine writes at once; the supply, how
    many switches a chip holds, how long it is used. The engines answer from it: how much of the machine waits and where
    that comes from, the heat of a flip, and which chips still work */
-const set = { answers: 1, road: ROAD, supply: DIALS.supply.value, copies: GOAL.copies, years: GOAL.years, far: 1, daring: 1, high: PULL.high.min };
+const set = { answers: 1, road: ROAD, supply: DIALS.supply.value, copies: GOAL.copies, years: GOAL.years, far: 1, daring: 1, high: PULL.high.min, carries: LIMIT };
 /* one layer of today's machine is changed at a time: its road, or the voltage of its switches */
 const changed = () => (set.road !== ROAD ? 'package' : set.supply !== DIALS.supply.max ? 'switch' : null);
 const waitsAt = answers => MACHINES.map((_, m) => waitAt(answers, m, m === 2 ? { high: set.high } : m ? {} : { road: set.road, supply: set.supply }));
@@ -112,7 +113,7 @@ function lowestOf() {
 }
 let told = '', numbers = {}, job = jobAt(set.far), follow = null;   // follow: what is taken along through every place, or null
 function tell() {
-  const reads = gate.output().reads, mine = V('up') > 0 ? null : own.find(p => p.holds(V('zoom'), V('level')))?.values?.(), key = `${JSON.stringify(mine ?? 0)}|${set.answers}|${set.road}|${reads}|${set.supply}|${set.copies}|${set.years}|${set.far}|${set.daring}|${set.high}|${follow}`;
+  const reads = gate.output().reads, mine = V('up') > 0 ? null : own.find(p => p.holds(V('zoom'), V('level')))?.values?.(), key = `${JSON.stringify(mine ?? 0)}|${set.answers}|${set.road}|${reads}|${set.supply}|${set.copies}|${set.years}|${set.far}|${set.daring}|${set.high}|${set.carries}|${follow}`;
   if (key === told) return;
   told = key;
   const needs = lowestOf().filter(v => v > 0);
@@ -164,6 +165,7 @@ const frame = createFrame(host, {
   onRoad: v => pull('road', v),
   onAnswers: v => pull('answers', v),
   onDaring: v => pull('daring', v),
+  onCarries: v => pull('carries', v),
   onHigh: v => pull('high', v),
   onAsk: (id, e) => { trail.step(); question.show(id, e); }
 });
@@ -836,7 +838,7 @@ function tick(now) {
      moves; go to a layer or into it, and its line comes along */
   const teller = !whole ? here_.layer ?? null : small() ? A?.active ?? null : null;
   const told_ = !which && up <= 0.5 && (follow || here_.layer === problem || changed() === c.place);   // inside, where the problem or the heat is told, that is enough to read
-  words.tell(!told_ && (teller || (whole && teller === 0)) ? { layer: LAYERS[teller].id, ...takesNow(LAYERS[teller].id, of_[teller]) } : null);
+  words.tell(!told_ && !(up < 0.5 && here_.levels[c.level]?.pull === 'carries') && (teller || (whole && teller === 0)) ? { layer: LAYERS[teller].id, ...takesNow(LAYERS[teller].id, of_[teller]) } : null);
   words.linked(A?.link?.text ?? '', (A?.link?.w ?? 0) * (1 - Math.min(1, read * 3)));
   words.stand(midOf(gathered));
   document.body.style.setProperty('--beside', column === null ? '600px' : `${Math.round(2 * (column - midOf(0)) - 24)}px`);   // at the whole stack the words end before the column begins
