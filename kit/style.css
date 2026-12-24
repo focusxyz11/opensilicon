@@ -123,7 +123,7 @@ body:not(.reading) #frame .page * { pointer-events: none; }
 /* where today's machine is held up, and a way there. What holds it up can be thought away: then nothing here is real, and says so */
 .why { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; border-radius: 3px; text-decoration: underline dotted color-mix(in srgb, var(--ink) 45%, transparent); text-underline-offset: 4px; position: relative; }
 .why:hover { color: var(--accent-ink); } .why:disabled { cursor: default; text-decoration: none; color: inherit; } .why:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-@media (hover: hover) { .why:not(:disabled):is(:hover, :focus-visible)::after { content: attr(data-asks); position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; padding: 2px 8px 3px; border-radius: 4px; background: var(--ink); color: var(--paper); font-size: 13px; white-space: nowrap; } }
+@media (hover: hover) { .why:not(:disabled, .said):is(:hover, :focus-visible)::after { content: attr(data-asks); position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; padding: 2px 8px 3px; border-radius: 4px; background: var(--ink); color: var(--paper); font-size: 13px; white-space: nowrap; } }
 .kind { color: var(--quiet); } .unreal .run i { background: repeating-linear-gradient(to right, var(--quiet) 0 5px, transparent 5px 9px) !important; } .unreal .dare { color: var(--heat-ink, var(--heat)); }
 .trouble.rests { min-height: 1.35em; } .trouble.rests[hidden] { display: block; visibility: hidden; }   /* its room is kept, so that nothing moves when it comes */
 .trouble { margin: 7px auto 0; max-width: 80ch; font-size: 15.5px; text-wrap: balance; }

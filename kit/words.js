@@ -75,7 +75,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   const now = el('div', 'now'), name = el('h1'), lead = el('p', 'lead'), acts = el('div', 'acts');
   const read = button('read-on', word('lab.page.read'), () => { onLeave(); setOpen(true); }), follow = button('follow', '', () => onFollow());
   /* where the machine is held up, and a way there */
-  const trouble = el('p', 'trouble'), troubleAt = el('b'), troubleWhy = button('why', '', () => onWithout()), notReal = el('span', 'not-real'), kind = el('span', 'kind'), there = button('there big-go', word('lab.closer.there'), () => onTrouble());
+  const trouble = el('p', 'trouble'), troubleAt = el('b'), troubleWhy = button('why', '', () => { troubleWhy.classList.add('said'); onWithout(); }), notReal = el('span', 'not-real'), kind = el('span', 'kind'), there = button('there big-go', word('lab.closer.there'), () => onTrouble());
   /* and beside it another machine: the one that is an answer to it, asked as a question */
   const other = button('other', '', () => onMachine(Number(other.dataset.to)));
   /* the machine the visitor made, as it is asked for now; and a link that brings it to somebody else */
@@ -85,6 +85,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   made.hidden = true; share.setAttribute('aria-live', 'polite'); made.append(madeIs, ' ', came, ' ', share);
   for (const [e, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) other.addEventListener(e, () => onEye(on ? Number(other.dataset.to) : null));
   troubleWhy.dataset.asks = word('lab.without.ask');
+  troubleWhy.addEventListener('pointerleave', () => troubleWhy.classList.remove('said'));   // once clicked, the question is out of the way of its answer
   trouble.append(troubleAt, ' ', notReal, ' ', troubleWhy, ' ', kind);
   acts.append(there, other, read, follow);
   /* what is told between two layers: what the one is in the other. And what one word takes at the layer in view, on its plate and inside it */
