@@ -43,7 +43,7 @@ const shot = async name => {
 
 const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
 /* the whole stack, every plate of it, and halfway: opening, going down through a door, and going into the real thing */
-for (const [name, to] of [...ADDRESSES.filter(a => a.level === 'stack').map(a => [a.place, a.address]), ...MADE.map(a => [`${a.machine}-${a.place}`, a.address]), ['many', 'whole/stack']]) {
+for (const [name, to] of [...ADDRESSES.filter(a => a.level === 'stack').map(a => [a.place, a.address]), ...MADE.filter(a => a.level === 'stack').map(a => [`${a.machine}-${a.place}`, a.address]), ['many', 'whole/stack']]) {
   if (only && !only.includes(`stack-${name}`) && !only.includes('stack')) continue;
   await page.evaluate(([a, n]) => { window.__lab.pull('answers', n); window.__lab.be(a); }, [to, name === 'many' ? FITS : 1]);
   await settle(12);
