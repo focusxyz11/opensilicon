@@ -89,7 +89,9 @@ for (const [W, H] of SIZES) {
     await page.goto('about:blank');
     await page.goto(`${home}?batch=1#ask-${q}`);
     await page.waitForFunction(i => window.__lab?.ready && window.__lab.question.now() === i && document.querySelector('.ask-reads b') && !document.querySelector('.ask-inside.away'), q, { timeout: WAIT });
-    await page.waitForTimeout(1500);
+    const from = await page.evaluate(() => window.__lab.frames);   // it opens frame by frame, and a slow machine draws few in a second
+    await page.waitForFunction(n => window.__lab.frames >= n && window.__lab.dials.value('ask') === 1, from + 12, { timeout: WAIT });
+    await page.waitForTimeout(900);
     await measure(`ask-${q}`, '.ask-page');
   }
   await page.close();
