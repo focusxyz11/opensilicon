@@ -54,7 +54,7 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
     ways.append(el('p', '', word('lab.page.asks')));
     if (into) ways.append(button('into', word('lab.closer.into', { layer: word(`${into}.rail`) }), () => onAct(t.act)));
     else if (t.act && 'to' in t.act) ways.append(button('into', word('lab.closer.there'), () => onAct(t.act)));
-    for (const to of elsewhereOf(t.address, t.id, t.met, story.try ? 1 : 2)) { const { address, id } = splitThing(to), b = find(address), other = part(b.place, id, values, b.machine), plain = !other.name.includes('{'), k = button('also', plain ? other.name : word(`${b.place}.rail`), () => onThing(to)); k.append(el('small', '', b.machine !== 'today' ? word(`${b.machine}.rail`) : [...(b.place === a.place || !plain ? [] : [word(`${b.place}.rail`)]), word(`lab.levels.${b.level}.name`)].join(' · '))); ways.append(k); }
+    for (const to of elsewhereOf(t.address, t.id, t.met, story.try ? 1 : 2)) { const { address, id } = splitThing(to), b = find(address), other = part(b.place, id, values, b.machine), plain = !other.name.includes('{'), k = button('also', plain ? other.name : word(`${b.place}.rail`), () => onThing(to)); k.append(el('small', '', b.machine !== 'today' ? word(`${b.machine}.rail`) : [...(a.machine === 'today' ? [] : [word('whole.machine')]), ...(b.place === a.place || !plain ? [] : [word(`${b.place}.rail`)]), word(`lab.levels.${b.level}.name`)].join(' · '))); ways.append(k); }
     const q = links.asks ?? t.asks;
     if (q) ways.append(button('asks-big', word(`questions.${q}.ask`), () => onAsk(q)));
     const foot = el('div', 'closer-foot');

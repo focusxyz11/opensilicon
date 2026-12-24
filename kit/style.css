@@ -443,7 +443,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .caption::before { inset: -40px -40px -240px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--sky) 94%, transparent) 40px); }
   .caption h1 { font-size: 32px; }
   .lead { font-size: 15px; margin-top: 3px; }
-  .scale, .level-line:not(.followed) span { display: none; }
+  .scale, .level-line:not(.followed, .new) span { display: none; }
   .acts { gap: 12px; }
   .acts button { font-size: 13px !important; white-space: nowrap; }
   .big-ask { top: 50px; width: calc(100% - 30px); padding: 4px 6px; font-size: 23px; } .big-ask.long { font-size: 16.5px; line-height: 1.14; width: calc(100% - 24px); }

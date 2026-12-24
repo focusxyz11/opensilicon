@@ -39,45 +39,62 @@ function chip(stage, group, b) {
   };
 }
 
-/* Block: one bank and the adders under it. A row opens, all of it, and its numbers fall a hair's breadth into sixteen
-   small adders; two by two they become one, and that one leaves */
+/* Block: one bank and the adders under it. A row opens and stays open until it is used up. Bite after bite falls into
+   sixteen small multipliers, each with a second number from the store that all banks share; two by two they become one,
+   and that goes onto the running total beside them. Only when the row is used up does a number leave. Inside:
+   places/adds/bank.js, where its times are right */
 function blocks(stage, group, b) {
   const y = 0.7, NX = 32, NZ = 5, pitch = 94 / NX, cells = [], N = 16;
   b.add('board', -48, 48, 0, y, -20.5, 20.5);
-  for (let k = 0; k < NZ; k++) for (let i = 0; i < NX; i++) cells.push(b.add('memory', -47 + i * pitch, -47 + i * pitch + pitch - 0.55, y, y + 1.4, -19.6 + k * 3.2, -19.6 + k * 3.2 + 2.6));
-  b.add('spacer', -47, 47, y, y + 1.9, -3.3, -1.9);
-  /* the adders, in five rows: 16, 8, 4, 2, 1 */
-  const rows = [], z = r => 0.2 + r * 4.1, cx = (r, i) => -47 + 94 * (i + 0.5) / (N >> r);
+  for (let k = 0; k < NZ; k++) for (let i = 0; i < NX; i++) cells.push(b.add('memory', -47 + i * pitch, -47 + i * pitch + pitch - 0.55, y, y + 1.4, -19.6 + k * 2.9, -19.6 + k * 2.9 + 2.35));
+  /* sixteen that multiply, then the adders, in four rows: 8, 4, 2, 1; and beside the last, the total */
+  const rows = [], z = r => 0.7 + r * 4, cx = (r, i) => -47 + 94 * (i + 0.5) / (N >> r), store = [-4.4, -2.2], sum = [9.5, 21.5, y, y + 1.8, z(4) - 0.3, z(4) + 2.7];
+  b.add('spacer', -48, 48, y, y + 0.7, ...store);
+  for (let i = 0; i < N; i++) b.add('memory', cx(0, i) - 1.5, cx(0, i) + 1.5, y + 0.7, y + 1.5, store[0] + 0.4, store[1] - 0.4);
   for (let r = 0; r <= 4; r++) {
-    const n = N >> r, half = r === 0 ? 2.1 : 2.5;
-    rows.push(Array.from({ length: n }, (_, i) => b.add('wait', cx(r, i) - half, cx(r, i) + half, y, y + (r === 0 ? 3.2 : 2.6), z(r), z(r) + 2.4)));
-    if (r < 4) for (let i = 0; i < n; i += 2) b.add('copper', cx(r, i) - 0.2, cx(r, i + 1) + 0.2, y, y + 0.22, z(r) + 3.1, z(r) + 3.4);
+    const n = N >> r, half = r === 0 ? 1.7 : 2.5;
+    rows.push(Array.from({ length: n }, (_, i) => b.add('wait', cx(r, i) - half, cx(r, i) + half, y, y + 2.6, z(r), z(r) + 2.4)));
+    if (r < 4) for (let i = 0; i < n; i += 2) b.add('copper', cx(r, i) - 0.2, cx(r, i + 1) + 0.2, y, y + 0.22, z(r) + 3.05, z(r) + 3.35);
   }
-  b.add('copper', 2.5, 48, y, y + 0.22, z(4) + 1, z(4) + 1.4);
+  b.add('copper', 2.5, sum[0], y, y + 0.22, z(4) + 1, z(4) + 1.4);
+  b.add('copper', sum[1], 48, y, y + 0.22, z(4) + 1, z(4) + 1.4);
+  const total = b.add('wait', ...sum);
   b.done();
-  const run = createBalls(stage, group, 31, 'moves'), ways = [];
-  for (let r = 0; r < 4; r++) for (let i = 0; i < N >> (r + 1); i++) for (const s of [0, 1]) { const from = cx(r, i * 2 + s), to = cx(r + 1, i); ways.push({ r, w: wayOf([[from, y + 0.7, z(r) + 2.6], [from, y + 0.7, z(r) + 3.25], [to, y + 0.7, z(r) + 3.25], [to, y + 0.7, z(r) + 4.1]]) }); }
-  const out = wayOf([[2.6, y + 0.8, z(4) + 1.2], [47.5, y + 0.8, z(4) + 1.2]]);
+  const BITES = 6, EACH = 1.5, OPEN = 1.4, WAVES = 3, LEG = 0.5, start = r => (r ? 0.75 + (r - 1) * (LEG + 0.12) : 0), lands = start(5) + 0.1, all = OPEN + BITES * EACH, T = OPEN + (BITES - 1) * EACH + lands + 2.6;
+  const run = createBalls(stage, group, 31 * WAVES + 1, 'moves'), ways = [];
+  for (let r = 0; r < 4; r++) for (let i = 0; i < N >> r; i++) { const from = cx(r, i), to = cx(r + 1, i >> 1); ways.push({ r, w: wayOf([[from, y + 0.7, z(r) + 2.6], [from, y + 0.7, z(r) + 3.2], [to, y + 0.7, z(r) + 3.2], [to, y + 0.7, z(r) + 4]]) }); }
+  const onto = wayOf([[2.6, y + 0.8, z(4) + 1.2], [sum[0] + 1, y + 0.8, z(4) + 1.2]]), out = wayOf([[sum[1] - 1, y + 1, z(4) + 1.2], [47, y + 1, z(4) + 1.2]]), swell = u => smooth(0, 0.12, u) * smooth(1, 0.9, u);
   return {
     update(t) {
-      const u = (t / 4) % 1, row = Math.floor(t / 4) % NZ, read = smooth(0, 0.06, u) * (1 - smooth(0.18, 0.28, u));
-      cells.forEach((c, i) => b.tint(c, 'memory', 'moves', Math.floor(i / NX) === row ? read * 0.85 : 0));
-      /* one set of balls does it all: sixteen fall, and in each row half as many go on; the last of them leaves */
-      const at = r => 0.24 + r * 0.115;
-      for (let i = 0; i < 31; i++) run.put(i, 0, 0, 0, 0);
-      const fall = (u - 0.1) / 0.13;
-      if (fall > 0 && fall < 1) for (let i = 0; i < N; i++) run.put(i, cx(0, i), y + 1.2, mix(-6, 0.4, smooth(0, 1, fall)), 0.62);
-      ways.forEach(({ r, w }, i) => { const p = (u - at(r) - 0.05) / 0.065; if (p > 0 && p < 1) { const q = w.at(p); run.put(i, ...q, 0.62); } });
-      const gone = (u - at(4) - 0.06) / 0.2, q = out.at(gone);
-      if (gone > 0 && gone < 1) run.put(30, ...q, 0.85);
+      /* the row: open for all of its bites, and less of it with each */
+      const u = t % T, row = Math.floor(t / T) % NZ, zr = -19.6 + row * 2.9 + 1.2, open = smooth(0, OPEN, u) * (1 - 0.9 * Math.max(0, Math.min(1, (u - OPEN) / (all - OPEN)))) * (1 - smooth(all - 0.4, all + 0.3, u));
+      cells.forEach((c, i) => b.tint(c, 'memory', 'moves', Math.floor(i / NX) === row ? open * 0.85 : 0));
+      const on = [0, 0, 0, 0, 0];
+      let n = 0, full = 0;
+      for (let k = 0; k < BITES; k++) {
+        const at = u - OPEN - k * EACH;
+        if (at > 0) full += smooth(lands - 0.1, lands + 0.2, at);
+        if (at <= 0 || at >= lands) continue;
+        for (let r = 0; r <= 4; r++) on[r] = Math.max(on[r], smooth(start(r + 1) - 0.25, start(r + 1) - 0.1, at) * (1 - smooth(start(r + 1) + 0.1, start(r + 1) + 0.7, at)));
+        const fall = at / 0.65;
+        if (fall < 1) for (let i = 0; i < N; i++) run.put(n++, cx(0, i), y + 1.9 + Math.sin(Math.PI * fall), mix(zr, z(0) + 0.4, smooth(0, 1, fall)), 0.55 * swell(fall));
+        for (const { r, w } of ways) { const p = (at - start(r + 1)) / LEG; if (p > 0 && p < 1) run.put(n++, ...w.at(p), (0.55 + 0.1 * r) * swell(p)); }
+        const p = (at - start(5) + 0.4) / 0.5; if (p > 0 && p < 1) run.put(n++, ...onto.at(p), 0.95 * swell(p));
+      }
+      const gone = (u - (T - 2.4)) / 2.2;
+      if (gone > 0 && gone < 1) run.put(n++, ...out.at(gone), 1.35 * swell(gone));
+      while (n < 31 * WAVES + 1) run.put(n++, 0, 0, 0, 0);
       run.send();
-      rows.forEach((l, r) => { const on = smooth(at(r) - 0.02, at(r) + 0.01, u) * (1 - smooth(at(r) + 0.09, at(r) + 0.16, u)); l.forEach(c => b.tint(c, 'wait', 'work', on)); });
+      rows.forEach((l, r) => l.forEach(c => b.tint(c, 'wait', 'work', on[r])));
+      b.tint(total, 'wait', 'work', full / BITES * (1 - smooth(0, 0.3, gone)));
       b.send();
     },
     spots: [
-      { id: 'memory', name: 'memory', boxes: [[-47, 47, y, y + 1.5, -19.6, -4]], at: [-30, y + 1.4, -10] },
-      { id: 'adders', name: 'adders', boxes: [[-47, 47, y, y + 3.2, z(0), z(0) + 2.4], ...[1, 2, 3, 4].map(r => [cx(r, 0) - 2.5, cx(r, (N >> r) - 1) + 2.5, y, y + 2.6, z(r), z(r) + 2.4])], at: [cx(1, 6), y + 2.6, z(1) + 1] },
-      { id: 'answer', name: 'answer', boxes: [[2.6, 48, y, y + 1.4, z(4) + 0.4, z(4) + 2]], at: [38, y + 0.6, z(4) + 1.4], down: true },
+      { id: 'memory', name: 'memory', boxes: [[-47, 47, y, y + 1.5, -19.6, -5.6]], at: [-30, y + 1.4, -12] },
+      { id: 'store', name: 'store', boxes: [[-48, 48, y, y + 1.5, ...store]], at: [40, y + 1.4, -3.3] },
+      { id: 'adders', name: 'adders', boxes: rows.map((l, r) => [cx(r, 0) - 2.5, cx(r, l.length - 1) + 2.5, y, y + 2.6, z(r), z(r) + 2.4]), at: [cx(1, 1), y + 2.6, z(1) + 1] },
+      { id: 'total', name: 'total', boxes: [sum], at: [14, y + 1.8, z(4) + 1.6], down: true },
+      { id: 'answer', name: 'answer', boxes: [[sum[1], 48, y, y + 1.4, z(4) + 0.4, z(4) + 2]], at: [38, y + 0.6, z(4) + 1.4], down: true },
       { id: 'gate', boxes: [[cx(2, 1) - 2.5, cx(2, 1) + 2.5, y, y + 2.6, z(2), z(2) + 2.4]], at: [cx(2, 1), y + 2.6, z(2) + 1.4], door: true }
     ],
     door: { at: [cx(2, 1), y + 2.6, z(2) + 1.2], wide: 5 }

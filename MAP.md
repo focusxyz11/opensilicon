@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 29 addresses built**, 2 machines, 19,020 words, one language, 48 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 29 addresses built**, 2 machines, 20,017 words, one language, 49 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -30,7 +30,7 @@ Heat can be followed through every place marked in the last column: 12 findings 
 | Today's machine | Package: Numbers arrive too slowly.<br>Package: Its memory is full: no more answers fit.<br>Chip: The calculators have the most to do.<br>Chip: All the other work of the chip takes longest now.<br>Switch: The switches are too slow now.<br>Switch: On too many chips the worst switch fails. | ○ |
 | Memory that adds | Package: The big chip's own work takes longest now.<br>Switch: Every adder is busy, and its switches are slow. | Package, Chip, Block, Switch |
 
-Each goes through every layer: 9 findings more, at `place/stack~machine`.
+Each goes through every layer: 10 findings more, at `place/stack~machine`.
 
 ## What we guess
 
@@ -82,7 +82,8 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 | `machine/stack~adds` | That it fits in the same box. The samples that exist sit on cards of their own. |
 | `package/stack~adds` | How much of its other work the big chip still has to do. We take it to be the same as today's. |
 | `chip/stack~adds` | The floor plan, and how much room the adders take. |
-| `blocks/stack~adds` | How it is laid out, and the time: slowed down very far. |
+| `blocks/stack~adds` | How it is laid out, how few bites are drawn for a row, and the time: slowed down very far. |
+| `blocks/larger~adds` | How it is laid out. The times were simulated, not measured. The first bite is slowed down more than the rest, later ones go down four as one, and the numbers are small and whole; real ones have a point in them. |
 | `gate/stack~adds` | How much slower we draw it. |
 | `switch/stack~adds` | How thick and how long. Every factory keeps its recipe to itself. |
 | `atom/stack~adds` | That there are only two recipes. There are many, and some are being mixed. |
