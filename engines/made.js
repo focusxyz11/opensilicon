@@ -38,7 +38,7 @@ export function madeAs({ where, ways, answers, tried, line, houses }) {
   const pairs = JOINED * (tried ? 1 : STORED), below = where === 2 ? PIECES * PIECE / (small * pairs) : 0, silicon = BIG / good + below, machines = WAFER / silicon;
   const days = where === 0 ? KEEPS * DAY + houses : (where === 1 ? OLD * DAY : line) + JOIN + houses;
   const was = today(answers), wafers = WAFER / (BIG / good);
-  return { words, all: words * answers, silicon, machines, perWafer: machines * words * answers, days, good: where ? 100 * pairs * (tried ? 1 : where === 2 ? small : STORED) : 100 * STORED, today: { words: was, machines: wafers, perWafer: wafers * was * answers }, inMemory: runEngine(wait, { answers, machine: 1 }).values.words };
+  return { words, all: words * answers, silicon, machines, perWafer: machines * words * answers, days, good: where ? 100 * pairs * (tried ? 1 : where === 2 ? small : STORED) : 100 * STORED, today: { silicon: BIG / good, words: was, machines: wafers, perWafer: wafers * was * answers }, inMemory: runEngine(wait, { answers, machine: 1 }).values.words };
 }
 
 export default {

@@ -11,6 +11,7 @@ import flip, { V_START } from '../engines/flip.js';
 import { figure } from '../engines/data/facts.js';
 import { word } from '../words/index.js';
 import { controls, MOST, PIECES } from '../engines/data/beneath.js';
+import { LOWEST, HIGHEST, OFTEN, MOST_WARM } from '../engines/warm.js';
 import { madeAs, START } from '../engines/made.js';
 import { visitorsOwn } from '../kit/visit.js';
 import { SIZE, BENT } from '../places/switch/size.js';
@@ -49,13 +50,14 @@ export const PULL = {
   years: { min: 1, max: 20, steps: 19, name: 'yearsOfUse', show: span },
   far: { min: 0, max: 20, steps: 20, name: 'fromOutside', show: String },
   daring: { min: 0, max: 3, steps: 30, name: 'daring', show: v => (v < 0.05 ? say('notAtAll') : Math.abs(v - 1) < 0.05 ? say('asLearned') : say('timesOf', v.toFixed(1))) },
+  high: { min: LOWEST, max: HIGHEST, steps: HIGHEST - LOWEST, name: 'pilesHigh', show: n => say('piled', n) },
   answers: { min: 1, max: FITS, steps: 40, log: true, name: 'atOnce', show: n => (n === 1 ? say('oneAnswer') : say('answers', n.toLocaleString('en-US'))) }
 };
 export const pulled = (k, v, by) => {
   const p = PULL[k], f = p.log ? Math.log10 : x => x, g = p.log ? x => 10 ** x : x => x;
   const t = Math.max(0, Math.min(p.steps, Math.round(((f(v) - f(p.min)) / (f(p.max) - f(p.min))) * p.steps) + by));
   const out = g(f(p.min) + (t / p.steps) * (f(p.max) - f(p.min)));
-  return k === 'years' || k === 'far' || k === 'answers' ? Math.round(out) : k === 'daring' ? Math.round(out * 10) / 10 : k === 'supply' ? Math.round(out * 100) / 100 : k === 'road' && Math.abs(Math.log(out / ROAD)) < 0.026 ? ROAD : out;
+  return k === 'years' || k === 'far' || k === 'answers' || k === 'high' ? Math.round(out) : k === 'daring' ? Math.round(out * 10) / 10 : k === 'supply' ? Math.round(out * 100) / 100 : k === 'road' && Math.abs(Math.log(out / ROAD)) < 0.026 ? ROAD : out;
 };
 
 /* the machine at true size, and what its packages draw at the work they are given; the mind the lab follows, and the small one */
@@ -80,12 +82,15 @@ const tinyMind = () => { const t = runEngine(mind).values; return { tinyNumbers:
    inside, how many numbers fall at once into one bank's adders, and what its switches are like */
 const addsNumbers = () => {
   const f = k => figure('memory-with-adders', k).value, r = k => String(figure('memory-recipe', k).value), p = k => String(figure('memory-that-adds', k).value);
-  return { timesAdds: String(Math.round(waitAt(1, 1).words / waitAt(1).words)), banks: String(f('banks')), inside: String(f('inside') / f('outside')), abreast: String(Math.round(f('inside') / f('banks') / f('clock') / 2)), slower: r('slower'), roomier: r('room'), wires: r('wires'), pimYear: p('year'), pimFaster: p('faster'), pimSaved: `${p('saved')}%`, ...rowNumbers(), ...beneathNumbers() };
+  return { timesAdds: String(Math.round(waitAt(1, 1).words / waitAt(1).words)), banks: String(f('banks')), inside: String(f('inside') / f('outside')), abreast: String(Math.round(f('inside') / f('banks') / f('clock') / 2)), slower: r('slower'), roomier: r('room'), wires: r('wires'), pimYear: p('year'), pimFaster: p('faster'), pimSaved: `${p('saved')}%`, ...rowNumbers() };
 };
-/* and with its adders beneath, as the visitor made it: ways, pieces, the room the controls take, and how many machines a wafer gives in today's line */
-const beneathNumbers = () => {
-  const { ways = MOST, own = 1 } = visitorsOwn(), today = lapOf(LINE), m = madeAs({ ...START, where: own ? 2 : 1, ways, line: today.parts.line.days, houses: today.days - today.parts.line.days });
-  return { waysBeneath: ways.toLocaleString('en-US'), waysDrawn: String(Math.round(ways / 24)), piecesBeneath: String(PIECES), controlsBeneath: `${Math.round(100 * controls(ways))}%`, wafersBeneath: String(Math.round(m.machines)), wafersToday: String(Math.round(m.today.machines)) };
+/* and with its adders beneath, as the visitor made it: ways, pieces, the room the controls take, how many machines a wafer gives in
+   today's line, and how warm the piles get */
+const degrees = t => `${Math.round(t)} °C`;
+const beneathNumbers = (answers, high = LOWEST) => {
+  const { ways = MOST, own = 1 } = visitorsOwn(), today = lapOf(LINE), more = high / LOWEST, m = madeAs({ ...START, where: own ? 2 : 1, ways, line: today.parts.line.days, houses: today.days - today.parts.line.days }), now = waitAt(answers, 2, { high }), below = m.silicon - m.today.silicon;
+  return { waysBeneath: ways.toLocaleString('en-US'), waysDrawn: String(Math.round(ways / 24)), piecesBeneath: String(PIECES * more), controlsBeneath: `${Math.round(100 * controls(ways))}%`, wafersBeneath: String(Math.round(m.machines * m.silicon / (m.today.silicon + below * more))), wafersToday: String(Math.round(m.today.machines)), eachBeneath: aSecond(now.words), timesArea: (below * more / m.today.silicon).toFixed(1).replace(/\.0$/, ''),
+    hottest: degrees(now.hottest), warmOften: degrees(OFTEN), warmMost: degrees(MOST_WARM) };
 };
 /* one row of it (engines/bank.js), all of it used, and as little as can be */
 const rowNumbers = () => { const all = runEngine(bank).values, sip = runEngine(bank, { bites: 1 }).values; return { rowHolds: all.used.toLocaleString('en-US'), rowNs: `${all.ns} ns`, rowBites: String(BITES), rowOpen: `${OPEN} ns`, rowClose: `${CLOSE} ns`, rowShare: `${Math.round(all.works)}%`, sipNs: `${sip.ns} ns`, sipDearer: String(sig2(all.each / sip.each)) }; };
@@ -146,7 +151,7 @@ export const aSecond = v => sig2(v * (1 + 1e-9)).toLocaleString('en-US');   // a
 export const joules = v => (v >= 99.5 ? String(Math.round(v)) : v >= 0.995 ? v.toFixed(1) : v.toPrecision(2));
 const waitWords = (answers, change) => {
   const w = waitAt(answers, 0, change), n = waitAt(answers, 1), hundred = b => b > 99.5 ? say('all') : say('ofHundred', b < 1 ? say('lessThanOne') : Math.min(100, Math.round(b < 10 ? Math.max(1, sig2(b)) : b)));
-  return { busy: hundred(w.busy), could: String(sig2(figure('h100-measured', 'sums').value * 1e3 / figure('h100-measured', 'road').value)), fits: String(FITS), wait: `${Math.round(w.waits)}`, words: String(sig2(w.words)), busyAdds: hundred(n.busy), allNow: aSecond(w.all), allToday: aSecond(waitAt(answers).all), allAdds: aSecond(n.all), eachToday: aSecond(waitAt(answers).words), eachAdds: aSecond(n.words), eachBeneath: aSecond(waitAt(answers, 2).words), takesToday: word('lab.numbers.joules', { n: joules(w.energy) }), takesAdds: word('lab.numbers.joules', { n: joules(n.energy) }) };
+  return { busy: hundred(w.busy), could: String(sig2(figure('h100-measured', 'sums').value * 1e3 / figure('h100-measured', 'road').value)), fits: String(FITS), wait: `${Math.round(w.waits)}`, words: String(sig2(w.words)), busyAdds: hundred(n.busy), allNow: aSecond(w.all), allToday: aSecond(waitAt(answers).all), allAdds: aSecond(n.all), eachToday: aSecond(waitAt(answers).words), eachAdds: aSecond(n.words), takesToday: word('lab.numbers.joules', { n: joules(w.energy) }), takesAdds: word('lab.numbers.joules', { n: joules(n.energy) }) };
 };
 
 /* and by what else it can be judged (lab/measures.js): what a million words cost, how much of that is its power, and how long
@@ -168,7 +173,7 @@ const slowness = supply => { const n = runEngine(adder, { supply: Math.max(V_LOW
 export const valuesAt = s => ({
   lightFar: `${Math.round(runEngine(trip, { far: STRETCH, supply: Math.max(V_LOW, Math.min(V_TOP, s.supply)) }).values.ns * LIGHT / 1e7)} cm`,
   slowness: slowness(s.supply), toOpen: count(runEngine(oneWord, { supply: 1 }).values.electrons * s.supply),
-  ...waitWords(s.answers ?? 1, s.change), ...drawn(s.answers ?? 1, s.change), ...judgedAs(s.answers ?? 1), ...packNumbers(s.change),
+  ...waitWords(s.answers ?? 1, s.change), ...beneathNumbers(s.answers ?? 1, s.high), ...drawn(s.answers ?? 1, s.change), ...judgedAs(s.answers ?? 1), ...packNumbers(s.change),
   ...(kept ??= fixed()), ...Object.fromEntries(Object.entries(jobAt(s.far ?? 1)).map(([k, v]) => [k, share(v)])),
   ...(s.alive === 0 ? { allNow: '0', words: '0' } : {}),   // where no chip works any more, nothing is written
   batch: String(s.batch ?? 1), least: s.least ? `${Math.round(needOf(s.least))}%` : '', most: s.most ? `${Math.round(needOf(s.most))}%` : '', alive: String(s.alive), heat: `${s.heat.toFixed(0)}%`,

@@ -220,7 +220,53 @@ export const FACTS = [
     source: 'Cooling Matters, arXiv (2025)',
     url: 'https://arxiv.org/abs/2507.16781',
     verified: '2026-12-24',
-    figures: { coolest: { value: 54, unit: '°C' }, hottest: { value: 72, unit: '°C' } }
+    figures: { coolest: { value: 54, unit: '°C' }, hottest: { value: 72, unit: '°C' }, room: { value: 21.5, unit: '°C' } }
+  },
+  {
+    id: 'warm-memory',
+    topic: 'heat',
+    value: 'From 85 °C on memory is read and written back twice as often, from 95 °C on four times',
+    detail: 'About the stacked memory beside its own chips (HBM2): the more often, the less time is left for reading. The lab lets no memory work above 95 °C.',
+    kind: 'reported',
+    source: 'Intel, support article 000076386',
+    url: 'https://www.intel.com/content/www/us/en/support/programmable/articles/000076386.html',
+    verified: '2026-12-24',
+    figures: { often: { value: 85, unit: '°C' }, most: { value: 95, unit: '°C' } }
+  },
+  {
+    id: 'refresh-share',
+    topic: 'heat',
+    value: 'Keeping what it remembers can take memory 5 to 10% of the time it could read in',
+    detail: "Said of the stacked memory of 2014, in a talk by Mike O'Connor at The Memory Forum. The lab takes the middle, for memory that is cool.",
+    kind: 'reported',
+    source: 'The Memory Forum (2014)',
+    url: 'https://www-old.cs.utah.edu/thememoryforum/mike.pdf',
+    verified: '2026-12-24',
+    figures: { least: { value: 5, unit: '% of the time' }, most: { value: 10, unit: '% of the time' } }
+  },
+  {
+    id: 'heat-through-chips',
+    topic: 'heat',
+    value: 'Heat passes silicon fifty times as easily as the joint between two chips',
+    detail: 'As taken in VOXEL, a simulator of memory on top of a chip that calculates (table 2). Joints 10 µm thick, 2 W/(m·K); silicon 100 W/(m·K). A logic chip there is 50 µm thick, and the lab takes that for both chips of a piece.',
+    kind: 'simulated',
+    source: 'Liu and others, arXiv (2026)',
+    url: 'https://arxiv.org/abs/2604.26821',
+    published: '2026-09-12',
+    verified: '2026-12-24',
+    figures: { joint: { value: 10, unit: 'µm' }, through: { value: 2, unit: 'W/(m·K)' }, chip: { value: 50, unit: 'µm' }, silicon: { value: 100, unit: 'W/(m·K)' }, bears: { value: 0.7, unit: 'W on a mm², and still under 85 °C' } }
+  },
+  {
+    id: 'heat-under-memory',
+    topic: 'heat',
+    value: 'Four layers of memory on a chip that calculates: 326 W on 800 mm² bring it to 85 °C',
+    detail: 'ATLAS, a simulator checked against a real chip with memory on top of it (section 4.3 and table 4), cooled by a liquid. It counts the warmest spots, where the lab takes the average.',
+    kind: 'simulated',
+    source: 'Li and others, arXiv (2026)',
+    url: 'https://arxiv.org/abs/2604.08044',
+    published: '2026-04-09',
+    verified: '2026-12-24',
+    figures: { heat: { value: 325.77, unit: 'W' }, area: { value: 800, unit: 'mm²' } }
   },
   {
     id: 'gemma-4-31b',
