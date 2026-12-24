@@ -83,7 +83,7 @@ export function createKeep(stage, kit) {
     const [x0, y0, right_, y1] = room, x1 = right_ + (small ? 0 : 130 * away);   // beside the page the room keeps a place for names at the right, and here none stands there
     high = small ? TALL[1] : mix(...TALL, smooth(250, 340, y1 - y0));
     draw();
-    const pad = small ? [6, 42, -24, -34] : [30, 48, -30, -22], left = SLOW - ENDS - 8, right = FAST + 39, points = [left, right].flatMap(x => [[x, GROUND, 0], [x, high, 0], [x, GROUND, -DEEP]]);
+    const pad = small ? [6, 42, -24, -40] : [30, 48, -30, -22], left = SLOW - ENDS - 8, right = FAST + 39, points = [left, right].flatMap(x => [[x, GROUND, 0], [x, high, 0], [x, GROUND, -DEEP]]);
     const f = fit(points, [(left + right) / 2, 62, -DEEP / 2], 0.13, small ? 0.1 : 0.17, [x0 + pad[0], y0 + pad[1], x1 + pad[2], y1 + pad[3]], { size, unit });
     phone = small;
     return { by: 1, span: f.span / wider, center: f.center, tilt: f.tilt, turn: f.turn, aside: f.aside, alone: 1, turns: 0.6 };
@@ -101,6 +101,7 @@ export function createKeep(stage, kit) {
 
   function pick(o, d, v) {
     const hit = under(o, d);
+    if (hit?.over === 'walls') hit.id = 'pull';   // whoever clicks beside a narrow gate means the gate
     if (!hit?.id) return null;
     return { ...part('switch', hit.id, v, 'adds'), boxes: hit.id === 'fast' ? [] : boxesOf(hit.id), proud: 0.4, whole: near_(hit.id), ...(hit.id === 'pull' ? { act: { do: acts.skin.do } } : ACT[hit.id] ? { act: ACT[hit.id] } : {}) };   // the gate answers a click at once
   }
@@ -116,7 +117,7 @@ export function createKeep(stage, kit) {
     if (!w) return [];
     const s = said(), names = labelsOf('switch', 'adds'), l = (id, text, at, more) => ({ id, text, at, w, ...more }), fill = (k, f) => word(`adds.keep.${k}`, f);
     return [
-      l('store', fill('store', s), [STORE, high, 0]), l('wire', fill('wire', s), [WIRE, high, 0]), l('fast', fill(phone ? 'fastShort' : 'fast'), [OTHER, high, 0]),
+      l('store', fill(phone ? 'storeShort' : 'store', s), [STORE, high, 0]), l('wire', fill('wire', s), [WIRE, high, 0]), l('fast', fill(phone ? 'fastShort' : 'fast'), [OTHER, high, 0]),
       l('pull', names.gate, [SLOW, now.skin + GATE, 0]), l('skin', fill('skin', s), [SLOW, now.skin / 2, 0]),
       l('from', names.from, [SLOW - FOOT, -SUNK, 0], { down: true }), l('to', names.to, [SLOW + FOOT, -SUNK, 0], { down: true })
     ];

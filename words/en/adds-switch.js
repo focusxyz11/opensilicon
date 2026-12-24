@@ -53,6 +53,7 @@ export default {
   /* cut open: what the names say, what happens, and what a click does */
   keep: {
     store: 'number kept: {keepLeft}',
+    storeShort: 'kept: {keepLeft}',
     wire: 'its wire: {keepFull}',
     fast: 'fast one’s wire: 100%',
     fastShort: 'fast: 100%',
