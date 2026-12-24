@@ -17,12 +17,18 @@ export default {
     gemma: "How large a real one is: Google DeepMind's Gemma 4, 31 billion numbers.",
     crystal: "The crystal: silicon's measure, NIST.",
     aim: "The memory that adds: SK hynix's GDDR6-AiM, a sample, by its makers' own figures.",
+    row: 'How long a row takes: simulated, by a team with some of its makers in it.',
     samsung: "The one job: Samsung's memory with processors, as IEEE Spectrum reported it.",
     recipe: 'The memory factory: what UPMEM met when it put processors into memory chips.',
     wire: 'Wires and gates: typical figures, from a University of Texas course.',
     word: 'What one word takes: our own count, for the plainest adder there is.',
     way: "The way over a chip, in time and energy: William Dally of NVIDIA, 2022.",
-    asked: "How long a real one takes: measured on an H800, the H100's sister."
+    asked: "How long a real one takes: measured on an H800, the H100's sister.",
+    apart: "The package and what a stack is made of: NVIDIA's A100, an older one, taken apart by System Plus Consulting.",
+    stacks: "How large and how thin the memory is: DreamRAM, from Harvard, and Vik's Newsletter.",
+    under: 'The silicon under both and its wires: SemiAnalysis and TechSearch International.',
+    edge: 'What the wires take of the edge: our own sum, from a design Alphawave Semi simulated.',
+    bumps: 'The large bumps: Xilinx, 2011, for another package.'
   },
   facts: {
     'ibm-2nm-nanosheet': "IBM's 2 nm nanosheet transistor, in cross-section",
@@ -63,11 +69,19 @@ export default {
     'slower-on-purpose': 'What a machine lost and saved when it was held back',
     'word-measured': 'What such a machine takes to read its memory, and to stay awake',
     'sums-measured': 'What a sum costs on a chip that has all its numbers',
+    'one-row': 'How long it takes to open a row of such a memory, use it and close it',
     'adding-inside': 'What it costs to add inside a memory',
     'memory-on-top': 'How hot a chip gets under its memory',
     'only-what-changes': 'What a chip spends that works only when something happens',
     'moving-on-chip': 'What it takes to move a number over a chip, in time and energy',
-    'shared-memory-measured': 'How long a core waits for the memory all cores share'
+    'shared-memory-measured': 'How long a core waits for the memory all cores share',
+    'a100-package': 'How large a package is, and what a stack of memory is made of',
+    'hbm3-area': 'How much room a stack of memory takes',
+    'memory-thin': 'How thin a memory chip is, and how high a stack may be',
+    'silicon-under-both': 'What lies under the chip and its memory, and how many wires it has',
+    'fine-wires': 'How fine those wires are',
+    'road-at-the-edge': 'How many of them leave through a bit of edge',
+    'large-bumps': 'How far apart the large bumps underneath are'
   },
   levels: {
     stack: { name: 'On the stack', question: 'What is it a part of?' },
@@ -129,8 +143,10 @@ export default {
     into: 'Into the {layer}',
     there: 'Go there',
     read: 'Read about it',
+    whole: 'The whole {layer}',
     back: 'Back to the {layer}',
-    hint: 'Click to look closer'
+    hint: 'Click to look closer',
+    hintName: 'Click its name to look closer'
   },
   page: {
     title: 'The whole stack, in words',
@@ -139,6 +155,7 @@ export default {
     contents: 'Contents',
     read: 'Read on',
     look: 'Back to the picture',
+    also: 'Also in the picture:',
     turn: 'Your turn.',
     asks: 'Go on from here',
     size: 'Text size',
@@ -172,6 +189,9 @@ export default {
     lessThanOne: 'less than 1',
     atOnce: 'Answers written at once',
     oneIn: '1 in {n}',
+    notAtAll: 'not at all',
+    asLearned: 'as it learned',
+    timesOf: '{n} times',
     moment: 'a moment',
     ofSecond: '{n} of a second',
     litres: '{n} litres',

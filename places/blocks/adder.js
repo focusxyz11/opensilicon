@@ -4,11 +4,14 @@
    the carry. Every digit can be set by hand.
    Nothing here is played: the gates' answers are worked out tick by tick (engines/adder.js), and the picture shows the
    tick it has come to. Blue is a digit that is 1, and for a moment a gate that has just changed its mind; orange is the
-   carry, on its way. The parts are those of the plates (places/stack/parts.js), in the colours of this level. */
+   carry, on its way. */
 
 import { createBuilder, createBalls, middle, mix, smooth } from '../stack/parts.js';
 import { DIGITS, NANDS, SUM, CARRY, follow, reads, furthest } from '../../engines/adder.js';
 import { part, word } from '../../words/index.js';
+import { find } from '../../lab/atlas.js';
+import { createWaiting, round, FLAT, BROAD } from '../queue/index.js';
+import { createBank, view as viewBank } from '../adds/bank.js';
 
 const K = 6.4e5, FLOAT = 5e5;        // drawn: nm of the city for the width of a digit, and how high over the city it lies
 const PALE = { bed: '#c5c1b8', step: '#cdc9c0', gate: '#d3cfc5', zero: '#d5d0c6', ink: '#8f8d88' };   // what stands still, the quieter the less it does
@@ -23,18 +26,16 @@ const LEFT = xOf(DIGITS) - 0.5, RIGHT = xOf(0) + 0.5, ROWS = [-3.05, -2.05], STE
    comes in at the right and goes out at the left */
 const GATES = [[0, -1.05], [-0.24, -0.6], [0.24, -0.6], [0, -0.13], [0.22, LANE], [-0.24, 0.92], [0.24, 0.92], [0, 1.34], [-0.25, LANE]];
 
-/* where it stands on the page, so that all of it is seen: in the room [x0, y0, x1, y1] that the words leave it, near
-   `middle`, `most` wide and at least `least`. The narrower it is, the further apart its rows may stand, for a finger. Gives the camera (span and
-   center, tilt and turn), the middle of the picture on the page (at), and deep, how far apart the rows stand.
-   unit: how many pixels a span is (kit/app.js) */
-const FLAT = 0.304, BROAD = (RIGHT - LEFT + 0.7) * K * 1.075;   // how tall it is against its width, seen from here; and how broad, its front edge being the nearest
-export function view([x0, y0, x1, y1], { most, least, middle, unit }) {
-  const high = Math.max(1, y1 - y0), wide = Math.max(least, Math.min(x1 - x0, most, high / (FLAT * 0.85))), deep = Math.max(0.85, Math.min(1.7 - 0.58 * smooth(340, 700, wide), high / (wide * FLAT)));
-  const side = wide > x1 - x0 ? (x0 + x1) / 2 : Math.max(x0 + wide / 2, Math.min(x1 - wide / 2, middle));
-  return { span: BROAD * unit / wide, center: [(LEFT + RIGHT) / 2 * K, FLOAT, -0.375 * K * deep], tilt: 1.12, turn: 0, wide, deep, at: [side, (y0 + y1) / 2] };
+/* where a picture stands on the page, so that all of it is seen: in the room [x0, y0, x1, y1] that the words leave it, near
+   `middle`, `most` wide and at least `least`. The narrower it is, the further apart its rows may stand, for a finger. Gives
+   the camera's span, the middle of the picture on the page (at), and deep, how far apart the rows stand.
+   unit: how many pixels a span is (kit/app.js); flat: how tall it is against its width, as it is seen; broad: how broad */
+function lay([x0, y0, x1, y1], { most, least, middle, unit }, flat, broad) {
+  const high = Math.max(1, y1 - y0), wide = Math.max(least, Math.min(x1 - x0, most, high / (flat * 0.85))), deep = Math.max(0.85, Math.min(1.7 - 0.58 * smooth(340, 700, wide), high / (wide * flat)));
+  return { span: broad * unit / wide, wide, deep, at: [wide > x1 - x0 ? (x0 + x1) / 2 : Math.max(x0 + wide / 2, Math.min(x1 - wide / 2, middle)), (y0 + y1) / 2] };
 }
 
-export function createAdder(stage, kit) {
+function createOne(stage, kit) {
   const { THREE, scene } = stage, group = new THREE.Group(), b = createBuilder(stage, kit, group, PALE), at = (...box) => box.map(v => v * K);
   scene.add(group);
   group.visible = false;
@@ -83,14 +84,14 @@ export function createAdder(stage, kit) {
   /* state: { level: 0 at Real to 2 here; pace: how fast its gates go, against their fastest (engines/clock.js); dt; still;
      held: the clock is held; wide: how many pixels it is wide; deep: how far apart the rows stand; heat: 0 to 1; each: the heat of one
      change at this voltage, against the most } */
-  function update({ level, pace: speed, dt, still, held, wide, deep: d, heat, each = 1 }) {
+  function update({ level, pace: speed, dt, still, held, wide, deep: d, heat, each = 1, lies }) {
     const grown = smooth(0.55, 1.75, level);
     group.visible = grown > 0;
     if (!group.visible) { if (!mine) stage_ = -1; return; }
     /* it comes up out of the middle of the city, where the way down goes through, and grows */
     scale = mix(0.03, 1, grown ** 1.5); deep = mix(1, d, grown);
-    group.scale.set(scale, scale, scale * deep);
-    group.position.set(0, FLOAT * smooth(0.5, 1.4, level), 0);
+    group.scale.set(scale, scale, scale * (lies || deep));
+    group.position.set(0, FLOAT * smooth(0.5, 1.4, level), BED[1] * (deep - (lies || deep)) * K);
     pace = speed;
     if (!held && level > 1.95) {
       if (still) { if (!mine && stage_ < 0) { stage_ = 2; put(...WAYS[0]); } now += 1e3; run(); }
@@ -173,3 +174,39 @@ export function createAdder(stage, kit) {
 }
 /* how much larger than its own size it is drawn: what so many switches take on the chip, against this */
 export const drawnTimes = (perSwitch, switches) => (RIGHT - LEFT) * K / Math.sqrt(perSwitch * switches);
+
+/* The door to what stands at the Block: this adder, and at Idea what it is one of (places/queue), which has lain round it all
+   along: the view draws back, and its board closes into a plain block. In memory that adds it is a whole bank of them
+   (places/adds/bank.js), made when it is first seen. kit/app.js asks for the view before it draws, so the level is kept here.
+   made: in which machine, by its number */
+const BED = [(LEFT + RIGHT) / 2, -0.375, RIGHT - LEFT + 0.7, 6.75];   // its board: middle x and z, width, depth
+let stood = 0, far = { deep: 1 }, idea = null;
+const back = () => smooth(2.03, 2.97, stood), to = (x, y, v) => x.map((p, i) => mix(p, y[i], v));
+export function view(room, how) {
+  if (how.made) return viewBank(room, how);
+  const a = lay(room, how, 0.304, BED[2] * K * 1.075), t = back();
+  far = lay([room[0], room[1] + 26, ...room.slice(2)], how, FLAT, BROAD * round(BED).n * K);   // its names stand over it
+  const { n, x, z } = round(BED, a.deep, far.deep), span = Math.exp(mix(Math.log(a.span), Math.log(far.span), t));
+  return { ...a, span, center: to([BED[0] * K, FLOAT, BED[1] * K * a.deep], [(x - 0.7 * n) * K, FLOAT, z * K], (span - a.span) / (far.span - a.span)), tilt: mix(1.12, 0.98, t), turn: 0, at: to(a.at, far.at, t) };
+}
+export function createAdder(stage, kit) {
+  const one = createOne(stage, kit), all = idea = createWaiting(stage, kit, BED, K, FLOAT), here = () => (made ? bank : stood > 2.5 ? all : one), near = () => (made ? bank : stood < 2.03 ? one : null);
+  let bank = null, made = false;
+  return {
+    show: one.show,
+    update(s) {
+      made = !!s.made && (!!bank || s.level > 0);
+      if (made) bank ??= createBank(stage, kit);
+      bank?.update(made ? s : { ...s, level: 0 });
+      stood = made ? 0 : s.level;
+      const t = back();
+      one.update({ ...s, level: stood, held: s.held || t > 0, lies: t && mix(s.deep, round(BED, 1, far.deep).fits, t) });
+      one.group.visible &&= t < 0.55;
+      all.update({ ...s, t, near: s.deep, deep: far.deep });
+    },
+    telling: () => here().telling(), labels: () => near()?.labels() ?? [], spots: () => (made ? bank : one).spots(), pick: (...a) => near()?.pick(...a) ?? null,
+    flip: (what, i) => (made ? bank : typeof what === 'string' ? all : one).flip(what, i), now: () => here()
+  };
+}
+/* at Idea its things and names are asked for as those of a place that stands by itself (places/own.js), but it is drawn from here */
+export const createIdea = stage => ({ group: new stage.THREE.Group(), update: () => null, holds: (zoom, level) => level > 2.97 && find('blocks/idea').at.zoom === zoom, pick: (...a) => idea.pick(...a), spots: () => idea.spots(), labels: () => (stood > 2.97 ? idea.labels() : []), bars: () => [] });

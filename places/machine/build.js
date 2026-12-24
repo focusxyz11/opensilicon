@@ -20,7 +20,7 @@ export function coolerOf(b, { fins = 11, foot = 10, look = 'fin', cover = 'cover
 export function packageOf(x, z) {
   const { side, under, frame, chip, thick, stack } = PACKAGE, h = side / 2, at = (a, b, y0, y1, c, d) => [x + a, x + b, y0, y1, z + c, z + d], out = [['substrate', at(-h, h, under, -thick - 0.5, -h, h), 1, 0.7]];
   const [w, l] = [chip[0] / 2, chip[1] / 2], s = w + 0.5;
-  out.push(['silicon', at(-s - stack - 1, s + stack + 1, -thick - 0.5, -thick, -l - 3.5, l + 3.5), 0.62, 0.8], ['die', at(-w, w, -thick, 0, -l, l), 1, 1]);
+  out.push(['silicon', at(-s - stack - 1, s + stack + 1, -thick - 0.5, -thick, -l - 3.5, l + 3.5), 0.62, 0.8], ['die', at(-w, w, -thick, 0, -l, l), 1, 1.55]);
   for (const k of [-1, 1]) for (let i = -1; i <= 1; i++) { const c = k * (s + stack / 2), d = i * (stack + 0.6); out.push(['silicon', at(c - stack / 2, c + stack / 2, -thick, -0.05, d - stack / 2, d + stack / 2), 0.86, 0.55]); }
   for (const k of [-1, 1]) out.push(['metal', at(-h, h, -thick - 0.5, -0.1, Math.min(k * h, k * (h - frame)), Math.max(k * h, k * (h - frame))), 1, 0.4], ['metal', at(Math.min(k * h, k * (h - frame)), Math.max(k * h, k * (h - frame)), -thick - 0.5, -0.1, -h + frame, h - frame), 1, 0.4]);
   return out;

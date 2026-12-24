@@ -2,16 +2,16 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 28 addresses built**, 2 machines, 18,255 words, one language, 43 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 31 addresses built**, 2 machines, 22,477 words, one language, 51 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
 | The stack | all eight layers, pulled apart | ● | ○ | ○ | ○ | ○ | ○ |
 | **Mind** | the AI it runs | ● | ○ | ○ | ● | ○ | ○ |
 | **Machine** | many packages, power and cooling | ● | ● | ○ | ○ | ○ | ● |
-| **Package** | a chip and its memory, side by side | ● | ○ | ○ | ○ | ○ | ○ |
+| **Package** | a chip and its memory, side by side | ● | ● | ● | ○ | ○ | ● |
 | **Chip** | many blocks on one piece of silicon | ● | ● | ● | ● | ○ | ● |
-| **Block** | adders here, memory there, a road between | ● | ● | ○ | ● | ○ | ● |
+| **Block** | adders here, memory there, a road between | ● | ● | ○ | ● | ● | ● |
 | Top wires | thick wires that carry the power in | ○ | ● | ○ | ○ | ○ | ● |
 | Wiring | fifteen layers of wire, one on another | ○ | ● | ○ | ○ | ○ | ● |
 | Lowest wires | the finest wires, down to the gates | ○ | ● | ○ | ○ | ○ | ● |
@@ -21,7 +21,7 @@ Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
 A layer is in bold; the others are the whole, and the wires between Block and Gate.
 
-Heat can be followed through every place marked in the last column: 12 findings more.
+Heat can be followed through every place marked in the last column: 13 findings more.
 
 ## The machines
 
@@ -30,7 +30,7 @@ Heat can be followed through every place marked in the last column: 12 findings 
 | Today's machine | Package: Numbers arrive too slowly.<br>Package: Its memory is full: no more answers fit.<br>Chip: The calculators have the most to do.<br>Chip: All the other work of the chip takes longest now.<br>Switch: The switches are too slow now.<br>Switch: On too many chips the worst switch fails. | ○ |
 | Memory that adds | Package: The big chip's own work takes longest now.<br>Switch: Every adder is busy, and its switches are slow. | Package, Chip, Block, Switch |
 
-Each goes through every layer: 9 findings more, at `place/stack~machine`.
+Each goes through every layer: 10 findings more, at `place/stack~machine`.
 
 ## What we guess
 
@@ -42,13 +42,16 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 | `machine/stack` | Where things lie. In the real one some of them stand one above the other. |
 | `machine/real` | Where each part stands, how large one package’s own board is, and how its coolers are cut. No plan of it is published. |
 | `package/stack` | How long an answer is, and that all the other work of the chip takes as long however wide the road. Today's speeds come close to measured ones. Nobody has measured the widest roads like this. |
+| `package/real` | The gap, the shape of the chip, how large the silicon under both is, and the frame. The board is an older package's, and which place is the blank one is not published. That a wire keeps its pace when the road gets wider is ours too. |
+| `package/cutaway` | Where the wires through the memory stand and how thick they are, how large the bumps are, and the layers of the board. The stack is put together like an older one, and the large bumps are another maker's. |
 | `chip/stack` | Where each thing lies, for no floor plan is published. The plate is a strip of the one you find inside. |
 | `chip/real` | Where each part lies, and that the chip is square. Its bumps are drawn far too large and too few. |
 | `chip/cutaway` | How thick this chip was left, how its bumps lie, and every layer of wire above the five lowest. What lies between the wires is drawn as plain glass. |
 | `chip/larger` | The floor plan, where the lanes run and where the stations stand. And that a wire slows down with the voltage as much as the clock does. |
 | `blocks/stack` | How it is laid out. Time is slowed down very far. |
 | `blocks/real` | Where each part lies: no floor plan is published. |
-| `blocks/larger` | How the gates lie, and that every gate takes equally long. Real adders are larger, and work out several carries at once. |
+| `blocks/larger` | How the gates lie, and that every gate takes equally long. Real ones work out several carries at once. |
+| `blocks/idea` | The gusts, the size of the room, one beat for a sum. |
 | `topwires/real` | The widths up here, and where the wires run: only a few are drawn. The blue light is ours too. |
 | `wiring/real` | Every layer above the five lowest, and where the wires run: only a few of each layer are drawn. The blue light is ours too. |
 | `lowwires/real` | Which wire goes where. Only a few of them are drawn, so that the lit one can be followed. |
@@ -64,7 +67,8 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 | `switch/idea` | The shape of the hill. The step it comes down by is an exact law, ln 10 × kT/q at 27 °C. |
 | `atom/stack` | How many guests there are: in a real crystal they are far rarer. And an electron is not a ball. |
 | `atom/real` | Which way the crystal is turned, how even its edge is, and where the guest sits. |
-| `machine/real+heat` | How the rest of the box shares what the packages leave, and that it draws the same whatever they do. |
+| `machine/real+heat` | How the rest of the box shares what the packages leave, and that it draws the same whatever they do. The package that lies bare is drawn as hot as the others. |
+| `package/real+heat` | How much hotter: no map of its heat is published. The more, the deeper. |
 | `chip/real+heat` | The floor plan, and so where each hot spot lies. |
 | `chip/larger+heat` | The floor plan and the lanes. And the warmth: here it stays for good, in a real chip it is gone at once. |
 | `blocks/real+heat` | The job and the floor plan. The trips outside are drawn at the chip's edge. |
@@ -81,7 +85,8 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 | `machine/stack~adds` | That it fits in the same box. The samples that exist sit on cards of their own. |
 | `package/stack~adds` | How much of its other work the big chip still has to do. We take it to be the same as today's. |
 | `chip/stack~adds` | The floor plan, and how much room the adders take. |
-| `blocks/stack~adds` | How it is laid out, and the time: slowed down very far. |
+| `blocks/stack~adds` | How it is laid out, how few bites are drawn for a row, and the time: slowed down very far. |
+| `blocks/larger~adds` | How it is laid out. The times were simulated, not measured. The first bite is slowed down more than the rest, later ones go down four as one, and the numbers are small and whole; real ones have a point in them. |
 | `gate/stack~adds` | How much slower we draw it. |
 | `switch/stack~adds` | How thick and how long. Every factory keeps its recipe to itself. |
 | `atom/stack~adds` | That there are only two recipes. There are many, and some are being mixed. |

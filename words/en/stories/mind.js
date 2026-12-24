@@ -29,7 +29,7 @@ export default {
     is: 'What comes out of a mind is never a word. It is a chance for every word it knows, and [[one of them|next]] is drawn.',
     size: 'Here {tinyWords} pieces. A real one has {realPieces}, nearly all of them too thin to see.',
     without: 'It could always take the widest. That is safe, and soon it says the same thing again and again.',
-    try: 'Make it more daring, and watch the thin pieces grow. Then let the ball fall a few times.'
+    try: 'Make it more daring, and watch the thin pieces grow. Then click the ball a few times.'
   },
   next: {
     is: 'Once it is said it is a word like [[all the others|words]]. It is never taken back, and everything after has to go on from it.',

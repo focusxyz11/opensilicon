@@ -6,8 +6,9 @@ export default {
   levels: {
     real: {
       name: 'The top wires',
-      lead: 'A view as wide as a human hair. The widest wires bring power.',
+      lead: 'The thickest wires on the chip. The widest of each layer bring power.',
       body: [
+        'The picture stands still where it shows about the width of a human hair.',
         'A wire is like a pipe: a thin one resists. So the supply comes in on the widest wires there are, and narrows only near the end of its way.',
         'The thinner ones come in pieces, because each has somewhere to go.'
       ],

@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pulled, count } from '../lab/numbers.js';
+import { opening, part } from '../words/index.js';
 import { runEngine, checkEngine } from '../engines/contract.js';
 import fetch from '../engines/fetch.js';
 import { meets, first, onLevel } from '../kit/touch.js';
@@ -31,4 +32,10 @@ test('pointing: a ray finds the nearest box, and the place it crosses a level', 
   assert.equal(first([0, 1, 10], [0, 0, -1], [far, null, near]).i, 2);
   assert.deepEqual(onLevel([0, 10, 0], [0, -1, 0], 2), [0, 2, 0]);
   assert.equal(onLevel([0, 10, 0], [0, 1, 0], 2), null);
+});
+
+test('a number that is said in words begins a sentence with a large letter', () => {
+  assert.equal(opening('They wait. ', 'less than 1 in 100'), 'Less than 1 in 100');
+  assert.equal(opening('With ', 'less than 1 in 100'), 'less than 1 in 100');
+  assert.match(part('chip', 'logic', { busy: 'less than 1 in 100' }).line, /(\. Less|[^.] less) than/);
 });

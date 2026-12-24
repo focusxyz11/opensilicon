@@ -17,11 +17,12 @@ import { lamps } from '../../kit/boxes.js';
 import { meets } from '../../kit/touch.js';
 import { DIALS } from '../../kit/dials.js';
 import { PLACES } from '../../lab/atlas.js';
+import { figure } from '../../engines/data/facts.js';
 import { part, word } from '../../words/index.js';
 
 const HERE = PLACES.find(p => p.id === 'chip').zoom, LEVEL = 1, GONE = 1.5, TAKEN = 1.95;   // GONE: from there on only the next picture is drawn (trip.js), and from TAKEN on it is looked at as it says itself
 export const PIECE = { wide: 1.5e6, deep: 0.5e6 };             // drawn: how much is cut out, in nm
-const BUMPS = { x: 55e3, z: 48e3, across: 25e3, tall: 20e3 };  // a guess: as close as a published design of this kind has them, and half as wide
+const NEAR = figure('fine-wires', 'pitch').value * 1e3, BUMPS = { x: NEAR, z: NEAR, across: 25e3, tall: 20e3 };  // as close as the small bumps under the memory of such a package; a guess: that this chip's are the same, and their size
 const half = PIECE.wide / 2, side = DIE.side / 2, SWITCH = SIZE.rise + SIZE.contact;   // from the silicon to the lowest wire
 
 /* the layers over the silicon, from the bottom: the switches, then the wires. true_: how high it really is; most: how many

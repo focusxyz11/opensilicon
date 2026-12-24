@@ -39,9 +39,11 @@ void main() {
   /* one thing stands forward: all the rest steps back into the sky, and loses most of its colour */
   if (uBack > 0.001) {
     vec2 e = uTexel * 0.75;
-    float mine = (texture2D(tThing, vUv + e).r + texture2D(tThing, vUv - e).r + texture2D(tThing, vUv + vec2(e.x, -e.y)).r + texture2D(tThing, vUv + vec2(-e.x, e.y)).r) * 0.25;
-    float grey = dot(col, vec3(0.3, 0.59, 0.11));
-    col = mix(col, mix(mix(col, vec3(grey), 0.6), uSky, 0.74), uBack * (1.0 - mine));
+    vec2 m = (texture2D(tThing, vUv + e).rg + texture2D(tThing, vUv - e).rg + texture2D(tThing, vUv + vec2(e.x, -e.y)).rg + texture2D(tThing, vUv + vec2(-e.x, e.y)).rg) * 0.25;
+    float grey = dot(col, vec3(0.3, 0.59, 0.11)), edge = 4.0 * m.g * (1.0 - m.g);
+    vec3 full = max(vec3(0.0), mix(vec3(grey), col, 1.3)) * 0.96;   // what is pale by its level is given a little more of its own colour, and an ink line round it
+    col = mix(col, mix(mix(mix(col, vec3(grey), 0.6), uSky, 0.74), full, m.r), uBack);
+    col = mix(col, vec3(0.013, 0.017, 0.024), uBack * edge * 0.6);
   }
   /* colours stay as the style wrote them; only what is brighter than paper is eased down */
   col = mix(col, 0.97 + 0.03 * (1.0 - exp(-(col - 0.97) / 0.03)), step(0.97, col));
@@ -62,9 +64,9 @@ void main() {
   vec3 a = abs(q) / vHalf;
   float k = vRound > 0.5 ? 1.0 - smoothstep(0.55, 1.0, length(a)) : step(max(a.x, max(a.y, a.z)), 1.0);
   if (k < 0.004) discard;
-  gl_FragColor = vec4(k, k, k, 1.0);
+  gl_FragColor = vec4(k, vRound > 0.5 ? 0.0 : 1.0, 0.0, 1.0);
 }`;
-const MOST_BOXES = 128;
+const MOST_BOXES = 1024;   // a plate can have hundreds of one kind
 
 export function createStage(host) {
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
@@ -145,7 +147,7 @@ export function createStage(host) {
     lens.uniforms.uBack.value = back;
     if (!(back > 0.001)) return;
     let n = 0;
-    for (const b of boxes) if (n < MOST_BOXES) { const pad = Math.max(b[1] - b[0], b[3] - b[2], b[5] - b[4]) * 0.02; round.array[n] = 0; shape.setMatrixAt(n++, place.makeScale(b[1] - b[0] + 2 * pad, b[3] - b[2] + 2 * pad, b[5] - b[4] + 2 * pad).setPosition((b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2)); }
+    for (const b of boxes) if (n < MOST_BOXES) { const pad = Math.max(b[1] - b[0], b[3] - b[2], b[5] - b[4]) * 0.008; round.array[n] = 0; shape.setMatrixAt(n++, place.makeScale(b[1] - b[0] + 2 * pad, b[3] - b[2] + 2 * pad, b[5] - b[4] + 2 * pad).setPosition((b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2)); }
     for (const [x, y, z, r] of rounds) if (n < MOST_BOXES) { round.array[n] = 1; shape.setMatrixAt(n++, place.makeScale(2 * r, 2 * r, 2 * r).setPosition(x, y, z)); }
     shape.count = n;
     shape.instanceMatrix.needsUpdate = round.needsUpdate = true;

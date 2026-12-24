@@ -60,7 +60,7 @@ export default {
       name: 'One number on its way',
       lead: 'Click any place, and the number goes there. Adding is the cheap part.',
       body: [
-        'A number in this machine is {tripBits} bits, and each has a wire of its own. Switches at the start push charge into the wires, and on a long way they have to push again and again. In one tick of the clock it gets {stretch} far, and there [[a station|trip]] takes it over.',
+        'A number in this machine is {tripBits} bits, and each has a wire of its own. Switches at the start push charge into the wires, and on a long way they have to push again and again. In one tick of the clock it gets {stretch} far, and there [[a station|station]] takes it over.',
         'What a wire takes goes with its length, however little is done at its end. A millimetre costs as much energy as {perMm} adds. So from one side of the chip to the other a number costs more than {acrossAdds}, and one add is all that is waiting for it there.',
         'A real one waits longer still. A core that asks [[the memory they share|shared]] for a number was measured: it has it after {askedNear} ticks if it lies in the near half, after {askedFar} if in the far one. The wire takes only a small part of that. The rest is crossings and queues.',
         'Lower the voltage, and all of it gets cheaper and slower together: the way, and the add at its end. Between the two, nothing changes.'

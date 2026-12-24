@@ -8,6 +8,8 @@ export const THINGS = {
   'machine/stack': 'cooler supply between package',
   'machine/real': 'cooler supply between package fans board computer',
   'package/stack': 'memory road chip',
+  'package/real': 'chip memory road blank silicon board frame charge',
+  'package/cutaway': 'memory chip skin road silicon through power smallBumps largeBumps board',
   'chip/stack': 'logic memory io blocks',
   'chip/real': 'chip',
   'chip/cutaway': 'skin silicon switches layer coat bumps',
@@ -15,6 +17,7 @@ export const THINGS = {
   'blocks/stack': 'memory road adder gate',
   'blocks/real': 'logic memory io other bump',
   'blocks/larger': 'digit answer carry step',
+  'blocks/idea': 'lanes room adders out',
   'topwires/real': 'power signal',
   'wiring/real': 'supply published guessed',
   'lowwires/real': 'supply published',
@@ -32,7 +35,8 @@ export const THINGS = {
   'atom/real': 'skin silicon other',
   'package/stack~adds': 'memory road rest die',
   'chip/stack~adds': 'banks hands io bank',
-  'blocks/stack~adds': 'memory adders answer gate',
+  'blocks/stack~adds': 'memory store adders total answer gate',
+  'blocks/larger~adds': 'memory row store times adder total time',
   'switch/stack~adds': 'pull skin from to atoms'
 };
 /* What a thing leads to, by its place and key, only where there is something to say. tries: what can be done to it, one of
@@ -55,6 +59,10 @@ export const LINKS = {
   'machine.computer': { also: ['mind/stack.words'], asks: 'body' },
   'package.road': { tries: 'road', asks: 'geometry' },
   'package.memory': { tries: 'answers' },
+  'package.chip': { also: ['chip/stack.logic'] },
+  'package.skin': { also: ['wiring/real.published', 'blocks/stack.adder'], asks: 'moore' },
+  'package.power': { also: ['blocks/real.bump', 'topwires/real.power'] },
+  'package.largeBumps': { also: ['blocks/real.bump'] },
   'switch.pull': { tries: 'supply', also: ['switch/larger.gate', 'gate/larger.input'] },
   'switch.gate': { tries: 'supply', asks: 'physics', also: ['gate/larger.input'] },
   'switch.hill': { tries: 'supply', asks: 'physics', also: ['switch/larger.gate'] },
@@ -80,8 +88,17 @@ export const LINKS = {
   'atom.skin': { also: ['switch/larger.oxide'], asks: 'physics' },
   'atom.silicon': { also: ['switch/larger.sheet'], asks: 'nature' },
   'atom.other': { also: ['switch/larger.electrons'], asks: 'nature' },
-  'blocks.adder': { also: ['blocks/larger.step'] },
-  'blocks.step': { also: ['blocks/stack.adder'] },
+  'blocks.adder': { also: ['blocks/larger.step', 'blocks/idea.adders'] },
+  'blocks.step': { also: ['blocks/stack.adder', 'blocks/idea.adders'] },
+  'blocks.road': { asks: 'geometry', also: ['blocks/stack~adds.adders', 'package/stack.road'] },
+  'blocks.memory': { also: ['blocks/idea.room', 'chip/stack.memory'] },
+  'blocks.logic': { also: ['chip/stack.logic', 'blocks/larger.step'] },
+  'blocks.gate': { also: ['gate/larger.output'] },
+  'blocks.carry': { asks: 'time' },
+  'blocks.lanes': { asks: 'geometry', also: ['package/stack.road', 'blocks/stack.road'] },
+  'blocks.room': { also: ['blocks/stack.memory', 'blocks/real.memory'] },
+  'blocks.adders': { tries: 'supply', asks: 'efficiency', also: ['blocks/larger.step', 'chip/stack.logic'] },
+  'blocks.out': { also: ['blocks/larger.answer'] },
   'blocks.bump': { also: ['topwires/real.power', 'wiring/real.supply', 'gate/real.supplyRail'] },
   'chip.skin': { also: ['wiring/real.supply', 'lowwires/real.published'], asks: 'geometry' },
   'chip.silicon': { also: ['atom/real.silicon', 'switch/cutaway.silicon'] },
@@ -107,12 +124,21 @@ export const LINKS = {
   'wiring.guessed': { also: ['topwires/real.signal', 'lowwires/real.published'] },
   'adds.package.memory': { also: ['package/stack.memory', 'chip/stack~adds.bank'] },
   'adds.package.road': { also: ['package/stack.road'] },
-  'adds.blocks.adders': { also: ['blocks/larger.step', 'blocks/stack.adder'] },
+  'adds.blocks.adder': { also: ['blocks/larger.step', 'blocks/idea.adders'] },
+  'adds.blocks.memory': { also: ['blocks/stack.memory', 'chip/stack~adds.banks'] },
+  'adds.blocks.row': { asks: 'efficiency', also: ['chip/stack~adds.banks'] },
+  'adds.blocks.store': { also: ['blocks/idea.room'] },
+  'adds.blocks.times': { also: ['chip/stack.logic'] },
+  'adds.blocks.total': { also: ['blocks/larger.answer'] },
+  'adds.blocks.time': { asks: 'time', also: ['blocks/idea.adders'] },
+  'adds.blocks.answer': { also: ['package/stack~adds.road'] },
+  'adds.blocks.gate': { also: ['gate/larger.output'] },
+  'adds.blocks.adders': { also: ['blocks/larger~adds.adder', 'blocks/larger.step'] },
   'adds.switch.skin': { also: ['switch/larger.oxide', 'atom/real.skin'] },
   'adds.switch.pull': { also: ['switch/stack.pull'] }
 };
 
-import { ADDRESSES, find } from './atlas.js';
+import { ADDRESSES, FINDINGS, find } from './atlas.js';
 
 /* an address and the thing in it: `gate/larger.input` is { address, id } */
 export const splitThing = to => { const [address, id = null] = to.split('.'); return { address, id }; };
@@ -128,4 +154,10 @@ export const linksOf = (address, id) => LINKS[linkKey(address, id)] ?? {};
 export function alsoAt(address, id) {
   const a = find(address), same = a.machine === 'today' ? ADDRESSES.filter(b => b.place === a.place && b.level !== a.level && thingsAt(b.address).includes(id)).map(b => `${b.address}.${id}`) : [];
   return [...new Set([...same, ...(linksOf(address, id).also ?? [])])].filter(to => to !== `${a.place}/${a.level}.${id}`);
+}
+/* where a thing that is named at an address lies: there, else in another picture of the same place, the nearest way of drawing it first; or null */
+export function whereIs(id, a) {
+  if (thingsAt(a.address).includes(id)) return `${a.address}.${id}`;
+  const all = FINDINGS.filter(b => b.place === a.place && !b.follow), i = all.findIndex(b => b.level === a.level && b.machine === a.machine), near = all.map((b, k) => ({ b, k: Math.abs(k - i) + (b.machine === a.machine ? 0 : 100) })).sort((x, y) => x.k - y.k).find(({ b }) => thingsAt(b.address).includes(id));
+  return near ? `${near.b.address}.${id}` : null;
 }

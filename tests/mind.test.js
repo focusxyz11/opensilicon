@@ -83,19 +83,21 @@ const make = () => { const stage = { THREE, RoundedBoxGeometry, scene: new THREE
 const STEP = { zoom: -0.3, level: 2, dt: 1 / 30, still: false, held: false, into: 1, size: [1440, 900], unit: 803, room: [255, 172, 1270, 595], small: false, set: { daring: 1 } };
 const run = (m, seconds, more = {}) => { for (let t = 0; t < seconds; t += STEP.dt) m.update({ ...STEP, ...more }); }, said = m => m.now().row.join(' ');
 
-test('left alone it writes on; a hand stops it, and then only the ball writes', () => {
+test('left alone it writes on; a hand stops it, and then only the strip and the ball write', () => {
   const m = make(); m.update(STEP);
-  const first = said(m); run(m, 25); assert.notEqual(said(m), first);
+  const first = said(m); run(m, 7); assert.equal(said(m), first, 'first there is time to read'); run(m, 25); assert.notEqual(said(m), first);
   m.show(FIRST); const before = said(m); run(m, 30); assert.equal(said(m), before, 'nothing moves by itself');
   m.draw(); run(m, 1.8); m.draw(); m.draw(); run(m, 9); assert.equal(said(m).split(' ').slice(0, 6).join(' '), before.split(' ').slice(2).join(' '), 'two clicks, two words'); m.show(FIRST);
   m.turn(3); run(m, 1); assert.equal(m.now().row[3], 'tired'); assert.equal(WORDS[widest(m.now().chances)], 'sleeps');
   m.turn(3); m.turn(3); assert.equal(m.now().row[3], 'hungry', 'and round to what it was');
   m.cover(3); assert.ok(m.now().covered[3] && m.now().looks[3] === 0); m.cover(3); assert.ok(!m.now().covered[3] && m.now().looks[3] > 0.6);
   m.draw(); run(m, 8); assert.equal(said(m).split(' ').slice(0, 7).join(' '), before.split(' ').slice(1).join(' '), 'one word, and the row has moved up'); const one = said(m); run(m, 20); assert.equal(said(m), one);
+  /* a word can be chosen for it: a click on its piece, however thin that is */
+  const c = make(); c.update(STEP); c.show(FIRST); c.say(W('sleeps')); run(c, 9); assert.equal(c.now().row.at(-1), 'sleeps'); c.say(W('fish')); run(c, 9); assert.equal(c.now().row.at(-1), 'fish');
   /* the slider is a hand too */
   const n = make(); n.update(STEP); const was = said(n); run(n, 20, { set: { daring: 2 } }); assert.equal(said(n), was);
   /* gone from and come back to, it begins again */
-  n.update({ ...STEP, zoom: 0.5 }); n.update(STEP); assert.ok(!n.now().mine); run(n, 9); assert.notEqual(said(n), was);
+  n.update({ ...STEP, zoom: 0.5 }); n.update(STEP); assert.ok(!n.now().mine); run(n, 14); assert.notEqual(said(n), was);
 });
 
 test('a hand that comes while a word is on its way loses nothing, and means the word it touched', () => {

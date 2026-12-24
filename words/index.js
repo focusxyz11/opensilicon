@@ -55,14 +55,16 @@ export async function speak(code) {
 }
 export const speaking = () => (language === 'test' ? 'en' : language);
 
+/* a number said in words (less than 1 in 100) begins a sentence with a large letter */
+export const opening = (before, said) => (/[.?!]\s+$/.test(before) && typeof said === 'string' ? said.charAt(0).toUpperCase() + said.slice(1) : said);
 /* a word by its path, its braces filled: word('gate.labels.input'), word('lab.frame.best', { heat, supply }) */
 export function word(path, fill) {
   const s = path.split('.').reduce((o, k) => o?.[k], now);
   if (typeof s !== 'string') throw new RangeError(`no word at "${path}" (words/en/)`);
-  return fill ? s.replace(/\{(\w+)\}/g, (all, k) => (k in fill ? fill[k] : all)) : s;
+  return fill ? s.replace(/\{(\w+)\}/g, (all, k, at) => (k in fill ? opening(s.slice(0, at), fill[k]) : all)) : s;
 }
 /* everything an address says: name, lead, body, turn, asks, keeps, guess, and its sources in words */
-export function wordsAt(address) { const a = find(address), w = now[a.place]; return { ...(a.machine !== 'today' ? now[a.machine].says[a.place] : (a.follow ? w.follow[a.follow] : w.levels)[a.level]), sources: a.from.map(k => now.lab.sources[k]) }; }
+export function wordsAt(address) { const a = find(address), w = now[a.place]; return { ...(a.machine !== 'today' ? (a.level === 'stack' ? now[a.machine].says[a.place] : now[a.machine].inside[a.place][a.level]) : (a.follow ? w.follow[a.follow] : w.levels)[a.level]), sources: a.from.map(k => now.lab.sources[k]) }; }
 /* the path to a machine's own words for something, or null where it has none and today's are said */
 const own = (machine, path) => (path.split('.').reduce((o, k) => o?.[k], now[machine]) === undefined ? null : `${machine}.${path}`);
 /* what a part of a place says when it is pointed at, with its key, so that it can be looked at closely; and its story,

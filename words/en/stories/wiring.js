@@ -10,15 +10,15 @@
 export default {
   supply: {
     is: 'One of many ways down for the current, from a bump on top of the chip to a single gate. On every layer it turns a corner and drops to the next, down to [[the finest wires|published]].',
-    now: 'It is held at {supply}. A flip at its end now leaves {heat} of the most heat it can.',
+    now: 'It is held at {supply}. A flip at its end leaves {heat} of the heat it left at {start}.',
     without: 'The gate at the bottom could never make a 1.',
-    try: 'Lower the voltage. What gets weaker with the light?',
+    try: 'Lower the voltage and watch it. What else gets weaker?',
     guess: 'Where it turns.'
   },
   published: {
-    is: 'One of the five lowest layers. All its wires run one way, and those of the next layer run across them. Glass lies in between, left out here.',
+    is: 'One of the five lowest layers. All its wires run one way, and those of the next run across. Glass lies in between, left out here.',
     size: 'The lowest stand {m0} from one to the next. Your fingernail grows that far in about {nailWire}.',
-    now: 'A signal from [[a wider layer|guessed]] ends here, at a gate. Electrons keep hitting the walls of a wire this thin.',
+    now: 'A signal from a wider layer ends here, beside [[the supply|supply]]. Electrons keep hitting the walls of a wire this thin.',
     without: 'Every gate would be there, finished, and alone.',
     guess: 'Which wire goes where.'
   },

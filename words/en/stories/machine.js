@@ -9,11 +9,11 @@
    [[words|key]] ties words to another thing of this place, and leads there. Under 80 words in all. */
 export default {
   cooler: {
-    is: 'Metal fins on a plate that spreads the heat. To the air it makes [[one stamp of silicon|package]] many times larger than it is.',
+    is: 'Metal fins on a plate. [[The chip|package]] is no larger than a stamp; the fins give the air a surface many times that.',
     size: 'With the board under it, {boardHigh} tall.',
-    now: 'It carries off {eachPower}. The chip stays at some {atWork}.',
+    now: 'One package draws {eachPower}. With its cooler on, the chip stays at some {atWork}.',
     without: 'Alone, the silicon would be too hot after {lasts}, and slow itself down.',
-    try: 'Ask for more answers. A waiting chip is nearly as warm.',
+    try: 'Take it off. Then ask for more answers: how much sooner is it too hot?',
     guess: 'How the fins are cut.'
   },
   supply: {
@@ -28,8 +28,8 @@ export default {
   },
   package: {
     is: 'Where the work is done: one large chip and its memory, on a small board of their own. It lies bare here because [[its cooler|cooler]] is taken off.',
-    now: 'It draws {eachPower}, and writes {allNow} words a second.',
-    without: 'A mind that was spread over all eight would miss a part of itself, and could not say a word.'
+    now: 'It draws {eachPower}, and writes {allNow} words a second by itself.',
+    without: 'A mind that needs all eight could not say another word.'
   },
   fans: {
     is: 'Twelve pairs, one fan behind the other. All their air goes through [[the coolers|cooler]].',

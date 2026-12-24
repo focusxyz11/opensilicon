@@ -11,7 +11,7 @@ export default {
       name: 'On, or off',
       lead: 'The gate pulls, and electrons cross. It lets go, and they stop.',
       body: [
-        'Three thin [[sheets]] run from [[one end|from]] to [[the other|to]], with the [[gate]] wrapped round them. Its voltage alone decides whether anything gets through.',
+        'Three thin [[sheets|atoms]] run from [[one end|from]] to [[the other|to]], with the [[gate|pull]] wrapped round them. Its voltage alone decides whether anything gets through.',
         'That voltage can be lowered: it is at {supply}. Every flip then costs less, {heat} of what it did at {start}. But the gate pulls more weakly, so the whole chip takes longer. As long as it waits for the road anyway, that hardly shows.',
         'Go too low, and two things go wrong. A slow machine is awake for longer, and that costs more than the flips save. And no two switches are quite alike, so on some chips the worst one stops working.'
       ],
@@ -40,7 +40,7 @@ export default {
       name: 'What it is made of',
       lead: 'Three sheets of silicon, {thick} thick, held by the gate all round.',
       body: [
-        'Between the [[gate]] and each [[sheet|nanosheet]] lies an insulating skin a few atoms thick. At true size you can hardly see it, and it is the whole wall between on and off.',
+        'Between the [[gate]] and each [[sheet|sheet]] lies an insulating skin a few atoms thick. At true size you can hardly see it, and it is the whole wall between on and off.',
         'The [[source]] and the [[drain]] are silicon with other atoms mixed in, so they always have charge to give.'
       ],
       asks: [
@@ -51,7 +51,7 @@ export default {
     },
     larger: {
       name: 'How it works',
-      lead: 'Click to open the gate, and electrons cross from source to drain.',
+      lead: 'Click the gate to open it, and electrons cross from source to drain.',
       body: [
         'Open, it carries {ratio} the current it leaks when shut. That gap is what makes it a switch.',
         'The orange glow is [[heat]]. Each flip leaves a little behind, and it falls with the square of the voltage: at {supply}, {heat} of what it was at the start.',

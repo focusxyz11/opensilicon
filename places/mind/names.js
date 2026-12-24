@@ -7,12 +7,12 @@ import { first, onLevel } from '../../kit/touch.js';
 import { part, word } from '../../words/index.js';
 import { STEP, TILE, TOP, FOOT, DEEP, footOf, nearTo, thick } from './table.js';
 
-export function createNames(now, { stage, tiles, looks, middle, piece, turn, cover, throws }) {
-  const is = w => word(`mind.knows.${WORDS[w]}`), ofHundred = c => (c > 0 && c < 0.005 ? word('lab.numbers.lessThanOne') : String(Math.round(c * 100)));
+export function createNames(now, { stage, tiles, looks, middle, piece, turn, cover, throws, say }) {
+  const is = w => word(`mind.knows.${WORDS[w]}`), told = w => (WORDS[w] === 'stop' ? word('mind.stop') : word('mind.quoted', { word: is(w) })), ofHundred = c => (c > 0 && c < 0.005 ? word('lab.numbers.lessThanOne') : String(Math.round(c * 100)));
   function telling() {
     const { row, mind, chances, said } = now();
-    if (said) return { on: true, text: word('mind.telling.said', { word: is(said.word), chance: ofHundred(said.how) }) };
-    const most = mind.looks.indexOf(Math.max(...mind.looks)), likely = chances.indexOf(Math.max(...chances)), fill = { most: is(row[most]), last: is(row[LAST]), likely: is(likely), chance: ofHundred(chances[likely]) };
+    if (said) return { on: true, text: word(`mind.telling.${said.mine ? 'chose' : 'said'}`, { word: told(said.word), chance: ofHundred(said.how) }) };
+    const most = mind.looks.indexOf(Math.max(...mind.looks)), likely = chances.indexOf(Math.max(...chances)), fill = { most: told(row[most]), last: told(row[LAST]), likely: told(likely), chance: ofHundred(chances[likely]) };
     return { on: false, text: word(`mind.telling.${mind.looks[most] > 0 ? 'waits' : 'blind'}`, fill) };
   }
 
@@ -42,17 +42,18 @@ export function createNames(now, { stage, tiles, looks, middle, piece, turn, cov
   function find(o, d, v) {
     const { row, covered, mind, chances, seen, lay, small, px } = now();
     const n = Math.hypot(...d), dir = d.map(x => x / n), hit = first(o, dir, row.map((_, i) => tileBox(i, 0.4)));
-    if (hit) return { ...named('words', v), boxes: [tileBox(hit.i)], proud: 0.2, act: { do: () => turn(hit.i) } };
-    const look = i => ({ ...named('looks', v, covered[i] ? 'covered' : 'look', { word: is(row[i]), n: ofHundred(mind.looks[i]) }), boxes: [tileBox(i)], proud: 0.2, act: { do: () => cover(i) } });
-    const g = onLevel(o, dir, TOP), near = looks.ways().map((w, i) => [covered[i] ? Infinity : nearTo(w, o, dir) - thick(mind.looks[i]), i]).sort((a, b) => a[0] - b[0])[0];
+    /* once a hand has touched it, it is known what a click does, and nothing lies over the row any more */
+    if (hit) return { ...named('words', v), ...(now().mine ? { name: '' } : {}), boxes: [tileBox(hit.i)], proud: 0.2, act: { do: () => turn(hit.i) } };
+    const look = i => ({ ...named('looks', v, covered[i] ? 'covered' : 'look', { word: told(row[i]), n: ofHundred(mind.looks[i]) }), boxes: [tileBox(i)], proud: 0.2, act: { do: () => cover(i) } });
+    const g = onLevel(o, dir, TOP), near = looks.ways().map((w, i) => [nearTo(w, o, dir) - (covered[i] ? 1.2 : thick(mind.looks[i])), i]).sort((a, b) => a[0] - b[0])[0];
     /* on a phone all looks run through one lane, and a finger means the end that is nearest to it */
     if (small && g && g[2] > lay.at(0)[1] && g[2] < lay.at(LAST)[1]) { const [far, i] = [...Array(BACK).keys()].map(i => { const f = footOf(lay, i); return [Math.hypot(g[0] - f[0], g[2] - f[2]), i]; }).sort((a, b) => a[0] - b[0])[0]; return i < LAST && far < 8 ? look(i) : null; }
     if (near[0] < 5 / px) return look(near[1]);
     const behind = g && [...Array(LAST).keys()].find(i => { const [x, z] = lay.at(i); return Math.abs(g[0] - x) < STEP / 2 && g[2] < z - TILE[2] / 2 && g[2] > z - FOOT - 3.2; });
     if (behind >= 0) return look(behind);
     if (near[0] < 12 / px) return look(near[1]);
-    if (first(o, dir, [standBox()])) return { ...named('chances', v, 'ball'), boxes: [standBox()], proud: 0.2, act: { do: throws } };
-    if (first(o, dir, [stripBox()])) { const w = landsOn(seen.chances, Math.max(0, Math.min(0.999999, (onLevel(o, dir, TOP + DEEP)[0] - lay.strip[0]) / (lay.strip[1] - lay.strip[0])))), box = piece(w); return { ...named('chances', v, 'piece', { word: is(w), n: ofHundred(chances[w]) }), boxes: box ? [box] : [], proud: 0.15, act: { do: throws } }; }
+    if (first(o, dir, [standBox()])) { const b = standBox(); return { ...named('ball', v), boxes: [[b[0], b[1], b[2], b[2] + 0.5, b[4], b[5]]], proud: 0.1, act: { do: throws } }; }
+    if (first(o, dir, [stripBox()])) { const w = landsOn(seen.chances, Math.max(0, Math.min(0.999999, (onLevel(o, dir, TOP + DEEP)[0] - lay.strip[0]) / (lay.strip[1] - lay.strip[0])))), box = piece(w); return { ...named('chances', v, 'piece', { word: told(w), n: ofHundred(chances[w]) }), boxes: box ? [box] : [], proud: 0.15, act: { do: () => say(w) } }; }
     if (first(o, dir, [tileBox(BACK)])) return { ...named('next', v), boxes: [tileBox(BACK)], proud: 0.05, act: null };
     return null;
   }
@@ -60,8 +61,8 @@ export function createNames(now, { stage, tiles, looks, middle, piece, turn, cov
   function spots() {
     const { row, lay } = now();
     if (!lay) return [];
-    const ends = [0, LAST].map(i => footOf(lay, i)), mid = boxes => [0, 1, 2].map(k => (Math.min(...boxes.map(b => b[k * 2])) + Math.max(...boxes.map(b => b[k * 2 + 1]))) / 2), of = (key, boxes) => ({ id: key, name: key, boxes, at: mid(boxes) });
-    return [of('words', row.map((_, i) => tileBox(i))), of('looks', [[ends[0][0], Math.max(ends[1][0], footOf(lay, 4)[0]), TOP, lay.high, ends[0][2] - 1, ends[1][2] + 1]]), of('chances', [stripBox(), standBox()]), of('next', [tileBox(BACK)])];
+    const ends = [0, LAST].map(i => footOf(lay, i)), mid = boxes => [0, 1, 2].map(k => (Math.min(...boxes.map(b => b[k * 2])) + Math.max(...boxes.map(b => b[k * 2 + 1]))) / 2), of = (key, boxes) => ({ id: key, name: key, boxes, at: mid(boxes), entire: true });
+    return [of('words', row.map((_, i) => tileBox(i))), of('looks', [[ends[0][0], Math.max(ends[1][0], footOf(lay, 4)[0]), TOP, lay.high, ends[0][2] - 1, ends[1][2] + 1]]), { ...of('chances', [stripBox(), standBox()]), as: ['ball'] }, of('next', [tileBox(BACK)])];
   }
   return { telling, labels, pick, spots };
 }
