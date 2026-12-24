@@ -34,6 +34,8 @@ import { createMind } from './mind/index.js';
 import { createIdea } from './blocks/adder.js';
 import { createCut } from './die/cut.js';
 import { createTrip } from './die/trip.js';
+import { createFold } from './fold/index.js';
+import { createHand } from './gate/hand.js';
 
 export const OWN = [
   createPackage,
@@ -41,5 +43,7 @@ export const OWN = [
   createMind,
   createIdea,
   createCut,
-  createTrip
+  createTrip,
+  createFold,
+  createHand
 ];

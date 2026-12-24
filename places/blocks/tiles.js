@@ -12,6 +12,7 @@ import { middle, mix, smooth } from '../stack/parts.js';
 
 const KIND = { logic: 'copper', memory: 'contact', io: 'coat', other: 'doped' }, TONE = { logic: 0.5, memory: 0.8, io: 1.6, other: 1.25 };
 
+const PARTS = BLOCKS.filter(b => b[5] === 2);   // what the cores are made of
 /* top: the height of the thick wires over the blocks */
 export function createTiles(stage, on, kit, top) {
   const { THREE } = stage, group = new THREE.Group(), looks = {}, meshes = {}, tone = new THREE.Color(), shade = new THREE.Color('#7d756c');
@@ -50,8 +51,10 @@ export function createTiles(stage, on, kit, top) {
     pick(o, d, span, v) {
       const y = group.position.y + top - 800, p = onLevel(o, d, y), half = DIE.side / 2;
       if (!p || Math.max(Math.abs(p[0]), Math.abs(p[2])) > half) return null;
-      const b = BLOCKS.filter(b => p[0] > b[0] && p[0] < b[1] && p[2] > b[2] && p[2] < b[3]).sort((a, b) => b[5] - a[5])[0];
+      let b = BLOCKS.filter(b => p[0] > b[0] && p[0] < b[1] && p[2] > b[2] && p[2] < b[3]).sort((a, b) => b[5] - a[5])[0];
       if (!b) return null;
+      /* in a lane inside a core nothing lies: what is meant is the part beside it, not the whole core with its memory */
+      if (b[4] === 'logic' && b[5] < 2) { const away = q => Math.max(q[0] - p[0], p[0] - q[1], 0) + Math.max(q[2] - p[2], p[2] - q[3], 0); b = PARTS.reduce((a, q) => (away(q) < away(a) ? q : a)); }
       /* a number fetched from there: its way to the logic under the middle of the view, a corner and two runs */
       const cx = (b[0] + b[1]) / 2, cz = (b[2] + b[3]) / 2, w = span * 0.0022, h = span * 0.002, up = y + h, far = b[4] === 'io', fetched = far || b[4] === 'memory', edge = far ? Math.sign(cx) * half : cx;
       const way = fetched ? [[Math.min(0, edge), Math.max(0, edge), up, up + h, cz - w, cz + w], [-w, w, up, up + h, Math.min(0, cz) - w, Math.max(0, cz) + w]] : [];

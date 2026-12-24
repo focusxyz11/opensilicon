@@ -6,7 +6,8 @@ import { LEVELS } from './levels.js';
 import { HEATS } from './styles.js';
 import { word } from '../words/index.js';
 import { MACHINES } from '../lab/atlas.js';
-import { PULL, aSecond, joules } from '../lab/numbers.js';
+import { PULL } from '../lab/numbers.js';
+import { MEASURES, FIRST, judged } from '../lab/measures.js';
 import { ROAD } from '../engines/wait.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -40,29 +41,39 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
      is that change (lab/atlas.js, SLIDERS), on its plate and at every level inside it. Under it the machines race */
   const control = el('section', 'control'), top = Math.log2(PULL.answers.max), wideTop = Math.log(PULL.road.max / PULL.road.min);
   const KINDS = {
-    answers: { name: 'atOnce', set: v => onAnswers(Math.round(2 ** (v * top))), at: v => Math.log2(v) / top, show: v => v.toLocaleString('en-US') },
-    road: { name: 'widen', set: v => { const w = Math.min(PULL.road.max, PULL.road.min * Math.exp(v * wideTop)); onRoad(Math.abs(Math.log(w / ROAD)) < 0.05 ? ROAD : w); }, at: v => Math.log(v / PULL.road.min) / wideTop, show: PULL.road.show },
-    daring: { name: 'daring', set: v => onDaring(Math.round(v * PULL.daring.max * 10) / 10), at: v => v / PULL.daring.max, show: PULL.daring.show },
-    high: { name: 'higher', set: v => onHigh(Math.round(PULL.high.min + v * (PULL.high.max - PULL.high.min))), at: v => (v - PULL.high.min) / (PULL.high.max - PULL.high.min), show: PULL.high.show },
-    supply: { name: 'lower', set: v => onSupply(Math.round((PULL.supply.min + v * (PULL.supply.max - PULL.supply.min)) * 100) / 100), at: v => (v - PULL.supply.min) / (PULL.supply.max - PULL.supply.min), show: PULL.supply.show }
+    answers: { name: 'atOnce', of: v => Math.round(2 ** (v * top)), set: onAnswers, at: v => Math.log2(v) / top, show: v => v.toLocaleString('en-US') },
+    road: { name: 'widen', of: v => { const w = Math.min(PULL.road.max, PULL.road.min * Math.exp(v * wideTop)); return Math.abs(Math.log(w / ROAD)) < 0.05 ? ROAD : w; }, set: onRoad, at: v => Math.log(v / PULL.road.min) / wideTop, show: PULL.road.show },
+    daring: { name: 'daring', of: v => Math.round(v * PULL.daring.max * 10) / 10, set: onDaring, at: v => v / PULL.daring.max, show: PULL.daring.show },
+    high: { name: 'higher', of: v => Math.round(PULL.high.min + v * (PULL.high.max - PULL.high.min)), set: onHigh, at: v => (v - PULL.high.min) / (PULL.high.max - PULL.high.min), show: PULL.high.show },
+    supply: { name: 'lower', of: v => Math.round((PULL.supply.min + v * (PULL.supply.max - PULL.supply.min)) * 100) / 100, set: onSupply, at: v => (v - PULL.supply.min) / (PULL.supply.max - PULL.supply.min), show: PULL.supply.show }
   };
   let kind = 'answers';
   const head = el('label', 'control-head'), headName = el('span', 'control-name'), value = el('output', 'volts'), slider = el('input');
   head.append(headName, value);
   Object.assign(slider, { type: 'range', min: 0, max: 1, step: 0.005, value: 0 });
-  slider.addEventListener('input', () => KINDS[kind].set(Number(slider.value)));
+  let held = false;
+  slider.addEventListener('pointerdown', () => { held = true; });
+  for (const up of ['pointerup', 'pointercancel']) addEventListener(up, () => { held = false; });
+  slider.addEventListener('input', () => KINDS[kind].set(KINDS[kind].of(Number(slider.value))));
 
-  /* the race: today's machine, the same with what was changed in it, and every other; how many words a second each writes and
-     what each word takes, and under both a line as long as that is beside the most */
+  /* the race: today's machine, the same with what was changed in it, and every other, by one measure at a time (lab/measures.js),
+     with a line as long as that is beside the most. The measure's name stands over the numbers; click it, and they are judged
+     by the next. What it means is said beside it while it is pointed at */
   const race = el('div', 'race'), RUNS = [{ id: 'today', name: word('whole.machine') }, { id: 'changed', name: '' }, ...MACHINES.slice(1).map(m => ({ id: m.id, name: word(`${m.id}.rail`) }))], runs = RUNS.map(m => {
-    const b = el('button', `run ${m.id}`), name = el('b', '', m.name), [n, e] = [el('output', 'volts'), el('output', 'volts')], line = el('i'), took = el('i', 'took');
+    const b = el('button', `run ${m.id}`), name = el('b', '', m.name), n = el('output', 'volts'), line = el('i');
     b.type = 'button';
-    b.append(name, n, e, line, took);
+    b.append(name, n, line);
     b.addEventListener('click', () => { if (m.id === 'changed') return; onMachine(MACHINES.findIndex(k => k.id === m.id)); });
-    return { id: m.id, b, name, n, e, line, took };
+    return { id: m.id, b, name, n, line };
   });
   race.setAttribute('aria-label', word('lab.frame.machines'));
-  const heads = el('p', 'race-heads'); heads.append(el('span', '', word('lab.frame.race')), el('span', '', word('lab.frame.took')));
+  const heads = el('p', 'race-heads'), by = el('button', 'judge'); let chose = null, asks = false;   // the measure the visitor turned to, and whether its name is pointed at
+  const measure_ = () => MEASURES.find(m => m.id === (chose ?? FIRST[kind])) ?? MEASURES[0];
+  by.type = 'button';
+  by.addEventListener('click', () => { chose = MEASURES[(MEASURES.indexOf(measure_()) + 1) % MEASURES.length].id; });
+  for (const [on, v] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) by.addEventListener(on, e => { if (v || e.pointerType !== 'touch') asks = v; });
+  addEventListener('pointerdown', e => { if (e.target !== by) asks = false; });   // a finger does not leave: what it asked for stands until the next touch
+  heads.append(el('span', '', word('lab.frame.judged')), by);
   race.append(heads, ...runs.map(r => r.b));
   /* and at a lower voltage: how many chips still work */
   const alive = el('p', 'alive');
@@ -85,17 +96,17 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
   host.append(names, big, tip, scale, foot);
   /* where the controls and the status line stand: no name may lie on them. Measured again only when one changes size. */
   let taken = [], lines = [];
-  const measure = () => { taken = [levels, controls, big, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
+  const measure = () => { crowded.rests = 0; document.body.style.setProperty('--controls', `${Math.round(host.clientHeight - control.getBoundingClientRect().top)}px`); taken = [levels, controls, big, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
   const seen = new ResizeObserver(measure);
   [host, levels, controls, big].forEach(e => seen.observe(e));
-  const boxOf = l => { const w = l.text.length * 7.1 + 14, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2, y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -42); return { x0: x, x1: x + w, y0: y, y1: y + 20 }; };
+  const boxOf = l => { const w = l.text.length * 7.1 + 14, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2 + (l.dx ?? 0), y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -42); return { x0: x, x1: x + w, y0: y, y1: y + 20 }; };
   const meet = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
   const onControls = l => { const b = boxOf(l); return taken.some(r => r.e.style.opacity !== '0' && meet(b, r)); };
 
   const labelEls = [], barEls = [];
   let lit = null;   // the name being pointed at, in the words or on the picture
   /* on a small page two names may come to lie on each other: the later one is left out, and stays out while the picture has these names, so that none of them comes and goes */
-  const crowded = { of: '', out: new Set() };
+  const crowded = { of: '', at: '', rests: 0, out: new Set(), put: new Map() };
 
   return {
     /* up: 1 on the stack, 0 inside a layer; level: which of the four, between two of them too; built: the ones that exist
@@ -113,22 +124,24 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
        its name in the race, or null; runs: { today, changed, … }, each { all, energy } or null; which: the one in view;
        left: where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
     setControl({ what, v, beside, changed, runs: does, which, left, gathered }) {
-      if (what !== kind || !headName.textContent) { kind = what; headName.textContent = word(`lab.frame.${KINDS[what].name}`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
+      if (what !== kind || !headName.textContent) { kind = what; slider.value = KINDS[what].at(v); headName.textContent = word(`lab.frame.${KINDS[what].name}`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
       const k = KINDS[what], to = k.at(v), said = k.show(v);
       if (value.textContent !== said) { value.textContent = said; slider.setAttribute('aria-valuetext', said); }
-      if (Math.abs(Number(slider.value) - to) > 0.012 || (document.activeElement !== slider && Math.abs(Number(slider.value) - to) > 0.002)) slider.value = to;
+      if (k.of(Number(slider.value)) !== v || (!held && document.activeElement !== slider && Math.abs(Number(slider.value) - to) > 0.002)) slider.value = to;   // where the hand has put it, it stays, for as long as that says the same
       control.classList.toggle('used', !!changed || (what === 'answers' && v > 1) || what === 'daring');
       control.classList.toggle('has-change', !!changed);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
-      const seen = runs.filter(r => does[r.id]), most = Math.max(...beside.map(d => d.all)), dear = 1.5 * Math.max(...beside.map(d => d.energy));   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to a word's energy has room over that
+      const m = measure_(), named = word(`lab.measures.${m.id}.name`), most = (m.less ? 1.5 : 1) * Math.max(...beside.map(d => judged(m, d).v));   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that
+      if (by.textContent !== named) by.textContent = named;
+      race.classList.toggle('less', !!m.less);
       for (const r of runs) {
         const d = does[r.id];
         r.b.hidden = !d;
         if (!d) continue;
         if (r.id === 'changed' && r.name.textContent !== changed) r.name.textContent = changed;
-        for (const [e, t] of [[r.n, aSecond(d.all)], [r.e, joules(d.energy)]]) if (e.textContent !== t) e.textContent = t;
-        r.took.style.scale = `${Math.min(1, Math.max(0.03, d.energy / dear)).toFixed(4)} 1`;
-        r.line.style.scale = `${Math.min(1, Math.max(0.03, d.all / most)).toFixed(4)} 1`;
+        const { v, said } = judged(m, d), t = said ?? word('lab.frame.none');
+        if (r.n.textContent !== t) r.n.textContent = t;
+        r.line.style.scale = `${said ? Math.min(1, Math.max(0.03, v / most)).toFixed(4) : 0} 1`;
         r.b.setAttribute('aria-pressed', r.id === which ? 'true' : 'false');
       }
     },
@@ -150,9 +163,10 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
     setFollow(f) { scale.style.opacity = f.toFixed(2); },
     /* t: { name, line, px, lift: how much higher it stands, so it covers nothing a hand is working on }, or null */
     setTip(t) {
-      tip.classList.toggle('on', !!t?.name);
-      if (!t?.name) return;
-      if (tipName.textContent !== t.name) tipName.textContent = t.name;
+      if (asks) { const r = control.getBoundingClientRect(), w = `lab.measures.${measure_().id}`, small = host.clientWidth <= 900; t = { line: word(`${w}.line`), hint: small ? '' : word('lab.frame.another'), px: [r.left - (small ? 0 : 28), small ? document.querySelector('.caption').getBoundingClientRect().top : r.top] }; }   // over the control, for the slider and its number stay in sight; on a phone over the words
+      tip.classList.toggle('on', !!(t?.name || t?.line));
+      if (!t?.name && !t?.line) return;
+      if (tipName.textContent !== (t.name ?? '')) tipName.textContent = t.name ?? '';
       if (tipLine.textContent !== t.line) tipLine.textContent = t.line;
       if (tipHint.textContent !== (t.hint ?? '')) tipHint.textContent = t.hint ?? '';
       const w = tip.offsetWidth, h = tip.offsetHeight, x = t.px[0] + 18 + w > host.clientWidth - 12 ? t.px[0] - w - 18 : t.px[0] + 18, over = Math.max(10, Math.min(host.clientHeight - h - 10, t.px[1] - h - 8 - (t.lift ?? 0)));
@@ -173,10 +187,20 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
       while (labelEls.length < list.length) { const e = el('span', 'label'); e.setAttribute('role', 'button'); names.append(e); labelEls.push(e); }
       for (let i = list.length; i < labelEls.length; i++) { labelEls[i].style.opacity = '0'; labelEls[i].style.pointerEvents = 'none'; labelEls[i].tabIndex = -1; delete labelEls[i].dataset.lit; }
       const small = host.clientWidth <= 900, stood = [], names_ = small ? list.filter(l => l.w > 0.04 && l.is !== 'token').map(l => l.id).join() : '';
-      if (names_ !== crowded.of) { crowded.of = names_; crowded.out.clear(); }
-      if (small) for (const l of list) { if (!l.px || l.w < 0.9 || l.is === 'token' || crowded.out.has(l.id)) continue; const b = boxOf(l); if (stood.some(o => meet(b, o))) crowded.out.add(l.id); else stood.push(b); }
+      if (names_ !== crowded.of) { crowded.of = names_; crowded.rests = 0; crowded.out.clear(); crowded.put.clear(); }
+      /* and once more when the picture has come to rest there: on the way to it they lay elsewhere */
+      if (small && crowded.rests < 4) { const at = list.map(l => l.px && l.px.map(Math.round)).join(); crowded.rests = at === crowded.at ? crowded.rests + 1 : 0; crowded.at = at; if (crowded.rests === 4) { crowded.out.clear(); crowded.put.clear(); } }
+      /* there a name that would run over the edge moves in, as far as its line still stands under it; and one that would lie on another tries the
+         other side of its thing, and a step aside, before it is left out */
+      if (small) for (const l of list) {
+        if (!l.px || l.w < 0.9 || l.is === 'token' || l.left || crowded.out.has(l.id)) continue;
+        const half = l.text.length * 3.55 + 7, most = l.on || l.is ? 0 : half - 14, home = !!l.down, at = ({ over, by }) => { l.down = home !== over; const x = l.px[0] + by * most; l.dx = most && Math.max(-most, Math.min(most, by * most + Math.max(x0 + 6 + half - x, 0) + Math.min(x1 - 6 - half - x, 0))); return boxOf(l); };
+        const free = b => b.y0 > y0 + 40 && !stood.some(o => meet(b, o)) && !(way && l !== door && meet(b, way)) && !onControls(l) && !onOthers(l);
+        if (!crowded.put.has(l.id)) { const to = most ? [0, 1, -1].flatMap(by => [false, true].map(over => ({ over, by }))).sort((a, b) => Math.abs(a.by) + a.over * 0.5 - Math.abs(b.by) - b.over * 0.5).find(o => free(at(o))) : (b => (stood.some(o => meet(b, o)) ? null : { over: false, by: 0 }))(boxOf(l)); if (to) crowded.put.set(l.id, to); else { crowded.out.add(l.id); l.down = home; l.dx = 0; continue; } }
+        stood.push(at(crowded.put.get(l.id)));
+      }
       list.forEach((l, i) => {
-        const e = labelEls[i], edge = l.is === 'token' ? l.text.length * 4 + 4 : host.clientWidth <= 900 ? 46 : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && !crowded.out.has(l.id) && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || (!onControls(l) && !onOthers(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
+        const e = labelEls[i], edge = l.is === 'token' ? l.text.length * 4 + 4 : host.clientWidth <= 900 ? (l.dx ? 16 : 46) : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && !crowded.out.has(l.id) && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || (!onControls(l) && !onOthers(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
         e.style.pointerEvents = show ? '' : 'none'; e.tabIndex = show && (l.thing || l.is === 'does') ? 0 : -1;   // a name that is gone is not in the way of the one that is there
         if (one && show) e.dataset.lit = isLit(l) ? 'on' : 'off'; else delete e.dataset.lit;
@@ -186,6 +210,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
         if (l.thing) e.dataset.thing = l.thing; else delete e.dataset.thing;
         e.className = 'label' + (l.left ? ' left' : l.on ? ' on' : l.down ? ' down' : ' up') + (l.tiny ? ' tiny' : '') + (l.is ? ` ${l.is}` : '') + (l.fresh ? ' fresh' : '');
         e.style.transform = `translate(${l.px[0].toFixed(1)}px, ${l.px[1].toFixed(1)}px)`;
+        e.style.setProperty('--dx', `${(l.dx ?? 0).toFixed(1)}px`);
       });
     },
     /* the things whose names can be read on the picture just now */

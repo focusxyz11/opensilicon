@@ -96,7 +96,7 @@ function ask() {
   answer = { ...set, heat, fates: c.fates, alive: c.fates.filter(f => f === 0).length, passes: c.passes };
   waits = waitsAt(set.answers); untouched = waitAt(set.answers);
   /* a machine whose chips die is held up by that, however fast the ones that are left */
-  if (changed() === 'switch' && !c.passes) waits[0] = { ...waits[0], limit: 'dies' };
+  if (changed() === 'switch' && !c.passes) waits[0] = { ...waits[0], limit: 'dies', none: !answer.alive };
   frame.setAlive({ living: answer.alive, all: c.fates.length, years: yearsOf(set.years), passes: c.passes });
   tell();
 }
@@ -158,7 +158,7 @@ const trouble = made => PLACES.find(p => p.id === MACHINES[made].troubles[waits[
 
 const host = document.getElementById('frame');
 const frame = createFrame(host, {
-  onLevel: l => { const at = aim.up ? LAYERS[Math.max(0, aimed())].id : placeAt(aim.zoom).id; go(l === STACK ? onIt(aimed()) : of(`${at}/${l}`, aim.made)); },
+  onLevel: l => { const at = aim.up ? LAYERS[Math.max(0, aimed())].id : placeAt(aim.zoom).id, to = l === STACK ? onIt(aimed()) : of(`${at}/${l}`, aim.made); if (has(to)) go(to); },   // while the view is still on its way the dial may show the ways of the place before
   onMachine: made => { if (changed()) asItWas(); if (made || aim.made) go(onIt(aimed(), made)); },
   onSupply: v => pull('supply', v),
   onRoad: v => pull('road', v),
@@ -176,6 +176,7 @@ const words = createWords(host, {
   visit,
   onKeep: () => save(visit),
   onStep: layer,
+  onLeave: () => trail.step(),
   onGo: go,
   onAsk: id => { trail.step(); question.show(id); },
   onFollow: () => { trail.step(); follow = follow ? null : 'heat'; },
