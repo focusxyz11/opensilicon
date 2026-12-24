@@ -6,17 +6,18 @@ export default {
   levels: {
     real: {
       name: 'The top wires',
-      lead: 'A view as wide as a human hair. The widest wires bring power.',
+      lead: 'The thickest wires on the chip. The widest of each layer bring power.',
       body: [
+        'The picture stands still where it shows about the width of a human hair.',
         'A wire is like a pipe: a thin one resists. So the supply comes in on the widest wires there are, and narrows only near the end of its way.',
-        'The thinner ones come in bundles and pieces, because each has somewhere to go.'
+        'The thinner ones come in pieces, because each has somewhere to go.'
       ],
       turn: 'Point at a wire to see how wide it is.',
       asks: [
         'Could power come in from the other side, out of the way?'
       ],
       keeps: 'The kind of wires a chip has at the top.',
-      guess: 'The widths up here. The blue light is ours too.'
+      guess: 'The widths up here, and where the wires run: only a few are drawn. The blue light is ours too.'
     }
   },
   follow: {
