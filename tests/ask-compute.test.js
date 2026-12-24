@@ -3,7 +3,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { runEngine } from '../engines/contract.js';
+import { find, has } from '../lab/atlas.js';
+import { thingsAt } from '../lab/things.js';
 import tries, { GOAL, MOST, PAID, SLIM, WIDE, asInput, rows, spread } from '../engines/tries.js';
 
 const run = (P, i = {}) => runEngine(tries, { tries: PAID, ...i, ...asInput(P) });
@@ -36,4 +39,10 @@ test('pulling the wire asks for as many tries as it takes, and no wire is shorte
   const [P, i] = SHEETS[0], o = run(P, i);
   for (const short of [2, 1.5, 1.2, 1, 0.9]) { const t = o.triesFor(short); assert.ok(run(P, { ...i, tries: t }).values.wire <= short && (t === 1 || run(P, { ...i, tries: t - 1 }).values.wire > short)); }
   assert.equal(run(P, { ...i, tries: o.triesFor(0) }).values.wire, run(P, { ...i, tries: MOST }).values.wire);
+});
+
+test('the ways out of its picture lead to what is there', () => {
+  const ways = [...readFileSync(new URL('../questions/compute.js', import.meta.url), 'utf8').matchAll(/h\.way\(.*?'([\w-]+\/[\w~]+)(?:\.(\w+))?'/g)];
+  assert.equal(ways.length, 2);
+  for (const [, at, thing] of ways) assert.ok(has(at) && (!thing || thingsAt(find(at).address).includes(thing)), `${at}.${thing}`);
 });

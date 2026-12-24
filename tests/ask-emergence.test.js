@@ -3,7 +3,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { runEngine } from '../engines/contract.js';
+import { find, has } from '../lab/atlas.js';
+import { thingsAt } from '../lab/things.js';
 import across, { FAR, LEAST, LONG, MOST, NEAR, SHORT, asInput, scattered } from '../engines/across.js';
 
 const run = i => runEngine(across, i), WIDE = [[113, 1], [9, 2], [126, 1], [10, 2]], NARROW = [[4, 1], [150, 2], [179, 1], [94, 2]];   // the fields of the picture (questions/emergence.js)
@@ -41,4 +44,10 @@ test('a part it hangs on is one whose loss puts the far shore out, and no other 
   /* put where it can only touch the left shore, it is as good as gone from the middle */
   for (const k of o.weak) if (o.at[k][0] > 1) assert.ok(!away(k).arrives, `${k}`);
   assert.deepEqual(scattered(LONG, 9).slice(0, 50), o.at, 'more parts never move those that are there');
+});
+
+test('the ways out of its picture lead to what is there', () => {
+  const ways = [...readFileSync(new URL('../questions/emergence.js', import.meta.url), 'utf8').matchAll(/h\.way\(.*?'([\w-]+\/[\w~]+)(?:\.(\w+))?'/g)];
+  assert.equal(ways.length, 2);
+  for (const [, at, thing] of ways) assert.ok(has(at) && (!thing || thingsAt(find(at).address).includes(thing)), `${at}.${thing}`);
 });
