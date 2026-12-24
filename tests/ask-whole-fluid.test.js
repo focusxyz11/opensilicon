@@ -3,6 +3,9 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { find, has } from '../lab/atlas.js';
+import { thingsAt } from '../lab/things.js';
 import { runEngine } from '../engines/contract.js';
 import fluid, { asInput as built, BUILD, GAIN, idleOf, WORLDS, YEARS } from '../engines/fluid.js';
 import vote, { asInput, atLeast, FAILS, TRIES, tryOf } from '../engines/vote.js';
@@ -49,4 +52,12 @@ test('what stands idle is work turned away, and every part of the energy is ther
   const { away, energy } = lasts(1, evenly(3), 0.7).values;
   assert.ok(Math.abs(energy - (0.3 + (0.7 - away) / GAIN + 3 * BUILD * 0.7 / YEARS)) < 1e-9);
   assert.ok(lasts(0, evenly(6), 0.7).values.away < lasts(0, evenly(2), 0.7).values.away);
+});
+
+test('every way out of the two pictures leads to a thing that is there', () => {
+  for (const q of ['whole', 'fluid']) {
+    const ways = [...readFileSync(new URL(`../questions/${q}.js`, import.meta.url), 'utf8').matchAll(/h\.way\([^;]*?'([\w-]+\/[\w~]+)\.(\w+)'/g)];
+    assert.equal(ways.length, q === 'whole' ? 3 : 2);
+    for (const [, at, thing] of ways) assert.ok(has(at) && thingsAt(find(at).address).includes(thing), `${q}: ${at}.${thing}`);
+  }
 });
