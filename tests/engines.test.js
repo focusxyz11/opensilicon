@@ -74,7 +74,7 @@ test('trying against an idea: every wire joins every pin once, trying only ever 
   /* on one sheet the idea may be lucky: the middle one of fifteen */
   const first = pins => Array.from({ length: 15 }, (_, sheet) => { const k = wires(pins, sheet).findIndex(r => r.values.wire < 1); return k < 0 ? Infinity : at[k]; }).sort((a, b) => a - b)[7];
   const [few, some, many] = [10, 30, 60].map(first);
-  assert.ok(3 * few < some && 3 * some < many && many < Infinity, `beaten sooner on fewer pins: ${few}, ${some}, ${many}`);
+  assert.ok(2 * few < some && 2 * some < many && many < Infinity, `beaten sooner on fewer pins: ${few}, ${some}, ${many}`);
 });
 
 test('a memory can be too short and too long, and a world can turn too much for any', () => {

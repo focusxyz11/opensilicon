@@ -1,26 +1,31 @@
 /* Two shores, and parts scattered on the water between them. Light goes from the left shore over every part that touches a
    lit one; whether it gets to the other side is a matter of all of them. The hand pulls the reach they all have, lets more
-   of them in, and puts any one somewhere else. Red are those the crossing hangs on. Every second time a part needs two. */
-import engine, { FAR, LEAST, LONG, NEAR, SHORT, asInput, scattered } from '../engines/across.js';
+   of them in, and puts any one somewhere else; links are what it costs. Red are the parts whose loss would put the far
+   shore out. Every second time the strait is narrower, and a part needs two lit ones: each fills half of the ring round it. */
+import engine, { EACH, LEAST, LONG, NEAR, SHORT, asInput, scattered } from '../engines/across.js';
 import { hands } from '../kit/hands.js';
 import { whole } from '../kit/say.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t;
-const page = typeof window !== 'undefined', narrow = () => page && innerWidth < 720, most = () => (narrow() ? 40 : 100), still = page && matchMedia('(prefers-reduced-motion: reduce)').matches;
-/* the fields: in each the light can be brought across, and by no single pull */
-const FIELDS = { wide: [113, 9, 126, 10], narrow: [4, 150, 179, 94] }, fieldOf = turn => FIELDS[narrow() ? 'narrow' : 'wide'][turn % 4], acrossOf = () => (narrow() ? SHORT : LONG);
-const H = hands('emergence', { reach: 0.095, parts: 50, moved: {} }, (u, v, s) => { s.reach = mix(NEAR, FAR, u); s.parts = Math.round(mix(LEAST, most(), v)); });
-const DARK = [220, 216, 205], LIT = [242, 208, 153], tone = t => `rgb(${DARK.map((d, k) => Math.round(mix(d, LIT[k], t)))})`;
-/* where every part is drawn just now and how bright it is, and the far shore: light goes on from one to the next */
-let shown = [], far = 0, was = 0, tick = 0;
+const page = typeof window !== 'undefined', narrow = () => page && innerWidth < 720, still = page && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* the visits: [how far the shores lie apart, the fields, how many parts at first and at most, their reach at first and at
+   most]. In each field the light can be brought across, and by no single pull */
+const VISITS = { wide: [[LONG, [542, 761], 50, 80, 0.095, 0.2], [1.8, [843, 36], 24, 48, 0.12, 0.25]], narrow: [[SHORT, [239, 133], 20, 40, 0.085, 0.2], [SHORT, [490, 420], 14, 28, 0.12, 0.28]] };
+const visit = turn => { const [across, fields, few, most, near, far] = VISITS[narrow() ? 'narrow' : 'wide'][turn % 2]; return { across, field: fields[(turn >> 1) % 2], few, most, near, far }; };
+const H = hands('emergence', { reach: 0.095, parts: 50, moved: {} }, (u, v, s) => { const { most, far } = visit(s.turn); s.reach = mix(NEAR, far, u); s.parts = Math.round(mix(LEAST, most, v)); });
+const DARK = [220, 216, 205], LIT = [242, 208, 153], BRIGHT = '253, 238, 212', tone = t => `rgb(${DARK.map((d, k) => Math.round(mix(d, LIT[k], t)))})`;
+/* where every part is drawn just now and how bright it is, and the far shore: light goes on from one to the next; and once
+   it holds, one slow wave of light goes over all of it */
+let shown = [], far = 0, was = 0, tick = 0, wave = -1;
+const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
 
 export default {
   engine, two: true, better: null,
-  get start() { const kept = H.begin(); if (kept) return kept; H.s.moved = {}; shown = []; far = 0; return [((narrow() ? 0.085 : 0.095) - NEAR) / (FAR - NEAR), (most() / 2 - LEAST) / (most() - LEAST)]; },
-  input: (u, v) => { const s = H.state(u, v); return { parts: s.parts, reach: s.reach, across: acrossOf(), need: 1 + s.turn % 2, field: fieldOf(s.turn), ...asInput(s.moved) }; },
-  read: (o, say, i) => ({ reads: [[whole(o.values.lit), 'lit', false, { n: whole(i.parts) }], [whole(o.values.links), 'links'], o.arrives ? [whole(o.values.weak), o.values.weak === 1 ? 'one' : 'weak', o.values.weak > 0] : ['0', 'over', true]], score: null, said: say(o.values.moved ? 'labels.byHand' : 'labels.byChance', { parts: whole(i.parts), links: whole(o.values.links), n: whole(o.values.moved) }) }),
+  get start() { const kept = H.begin(); if (kept) return kept; H.s.moved = {}; shown = []; far = 0; wave = -1; const w = visit(H.s.turn); return [(w.near - NEAR) / (w.far - NEAR), (w.few - LEAST) / (w.most - LEAST)]; },
+  input: (u, v) => { const s = H.state(u, v), { across, field } = visit(s.turn); return { parts: s.parts, reach: s.reach, across, need: 1 + s.turn % 2, field, ...asInput(s.moved) }; },
+  read: (o, say, i) => ({ reads: [[whole(o.values.lit), 'lit', false, { n: whole(i.parts) }], [o.values.each.toFixed(1), 'links', o.values.each > EACH], o.arrives ? [whole(o.values.weak), o.values.weak === 1 ? 'one' : 'weak', o.values.weak > 0] : ['0', 'over', true]], score: null, said: say(o.values.moved ? 'labels.byHand' : 'labels.byChance', { parts: whole(i.parts), n: whole(o.values.moved) }) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { c, P, B, W, lab } = g, wide = B.w > 560, all = most(), n = o.at.length, x0 = wide ? Math.max(56, B.x - 60) : B.x, w = W - 2 * x0, S = w / i.across, foot = 34, top = wide ? B.y : B.y + 4, tall = B.y + B.h - foot - top, tilt = Math.min(1, tall / S), y0 = top + (tall - S * tilt) / 2, X = x => x0 + x * S, Y = y => y0 + y * S * tilt;
+    const { c, P, B, W, lab } = g, wide = B.w > 560, { most: all, far: FAR } = visit(h.turn), n = o.at.length, foot = 34, top = wide ? B.y : B.y + 4, tall = B.y + B.h - foot - top, side = wide ? Math.max(56, B.x - 60) : B.x, S = Math.min((W - 2 * side) / i.across, i.across < LONG && wide ? tall / 0.6 : W), x0 = (W - S * i.across) / 2, tilt = Math.min(1, tall / S), y0 = top + (tall - S * tilt) / 2, X = x => x0 + x * S, Y = y => y0 + y * S * tilt;
     const now = performance.now(), dt = clamp((now - was) / 1000, 0.001, 0.05); was = now;
     const ry = B.y + B.h - 6, pitch = Math.min(10, B.w / all), rx = B.x + (B.w - pitch * all) / 2, row = k => [rx + (k + 0.5) * pitch, ry], by = scattered(i.across, i.field);
 
@@ -35,25 +40,29 @@ export default {
       s.x = mine ? to[0] : mix(s.x, to[0], go); s.y = mine ? to[1] : mix(s.y, to[1], go); s.in = mix(s.in, to[2], go);
       const lit = k < n && o.step[k] >= 0, due = lit && (o.step[k] === 0 || beside[k].some(j => shown[j].glow > 0.4 && o.step[j] < o.step[k])), want = lit ? (due || s.glow > 0.4 ? 1 : s.glow) : k < n && o.seen[k] ? 0.4 * Math.min(1, s.glow + 0.4) : 0;
       s.glow = still ? (lit ? 1 : want) : mix(s.glow, want, 1 - Math.exp(-dt / (lit ? 0.09 : 0.2)));
-      if (Math.abs(s.x - to[0]) + Math.abs(s.y - to[1]) > 0.3 || Math.abs(s.in - to[2]) > 0.01 || (lit && s.glow < 0.99) || Math.abs(s.glow - want) > 0.01) moving = true;
+      if (Math.abs(s.x - to[0]) + Math.abs(s.y - to[1]) > 0.3 || Math.abs(s.in - to[2]) > 0.01 || (lit && s.glow < 0.98) || Math.abs(s.glow - want) > 0.01) moving = true;
     }
     const over = o.arrives && o.at.some((p, k) => p[0] >= i.across - i.reach && shown[k].glow > 0.7);
     far = still ? +o.arrives : mix(far, over ? 1 : 0, 1 - Math.exp(-dt / 0.3)); if (Math.abs(far - (o.arrives ? 1 : 0)) > 0.01) moving = true;
+    if (!o.passes) wave = -1; else if (wave < 0) wave = still ? 1 : 0; if (o.passes && wave < 1 && far > 0.6) wave = Math.min(1, wave + dt / 2.2); if (o.passes && wave < 1) moving = true;
     if (moving) h.ease('again', ++tick);
 
     /* the shores, and the land the parts make between them */
-    const shore = (a, b, t) => { const G = c.createLinearGradient(a, 0, b, 0); G.addColorStop(0, `${tone(t).slice(0, -1)}, 0)`.replace('rgb', 'rgba')); G.addColorStop(wide ? 0.55 : 0.1, tone(t)); G.addColorStop(1, tone(t)); c.fillStyle = G; c.fillRect(Math.min(a, b), high, Math.abs(b - a), low - high); }, high = top - 8, low = top + tall + 8;
+    const shore = (a, b, t) => { const G = c.createLinearGradient(a, 0, b, 0); G.addColorStop(0, `${tone(t).slice(0, -1)}, 0)`.replace('rgb', 'rgba')); G.addColorStop(wide ? 1 - 85 / Math.max(86, Math.abs(b - a)) : 0.1, tone(t)); G.addColorStop(1, tone(t)); c.fillStyle = G; c.fillRect(Math.min(a, b), high, Math.abs(b - a), low - high); }, high = top - 8, low = top + tall + 8;
     c.save(); c.beginPath(); c.rect(0, high, W, low - high); c.clip();
     shore(wide ? -70 : -80, X(0), 1); shore(W + (wide ? 70 : 80), X(i.across), far);
     const R = i.reach * S, order = [...Array(all).keys()].sort((a, b) => shown[a].glow - shown[b].glow);
-    for (const k of order) { const s = shown[k]; if (s.in < 0.02) continue; c.fillStyle = tone(s.glow); c.beginPath(); c.ellipse(s.x, s.y, R * s.in, R * tilt * s.in, 0, 0, 7); c.fill(); }
+    for (const k of order) { const s = shown[k]; if (s.in < 0.02) continue; const half = i.need > 1 && k < n && o.step[k] < 0 && o.seen[k] === 1; c.fillStyle = tone(half ? 0 : s.glow); c.beginPath(); c.ellipse(s.x, s.y, R * s.in, R * tilt * s.in, 0, 0, 7); c.fill(); if (half) { c.fillStyle = tone(Math.min(1, s.glow * 2.5)); c.beginPath(); c.ellipse(s.x, s.y, R, R * tilt, 0, Math.PI / 2, Math.PI * 1.5); c.fill(); } }
+    if (o.passes && wave > 0 && wave < 1) { const x = mix(-0.25, 1.25, wave) * W, G = c.createLinearGradient(x - W / 5, 0, x + W / 5, 0); [[0, 0], [0.3, 0.25], [0.5, 0.8], [0.7, 0.25], [1, 0]].forEach(([q, a]) => G.addColorStop(q, `rgba(${BRIGHT}, ${a})`)); c.globalCompositeOperation = 'lighten'; c.fillStyle = G; c.fillRect(x - W / 5, high, W / 2.5, low - high); c.globalCompositeOperation = 'source-over'; }
     const calm = clamp(2.6 * n / Math.max(1, o.pairs.length), 0.2, 1);   // the more links, the fainter each
     for (const [a, b] of o.pairs) { const lit = Math.min(shown[a].glow, shown[b].glow); g.line([[shown[a].x, shown[a].y], [shown[b].x, shown[b].y]], P.ink, 1.2, null, (0.12 + 0.4 * lit) * calm); }
     c.restore();
+    if (i.need > 1) for (let k = 0; k < n; k++) if (o.step[k] < 0) for (const j of [0, 1]) { const full = j < o.seen[k]; c.strokeStyle = full ? '#c07f2c' : P.quiet; c.globalAlpha = full ? 1 : 0.55; c.lineWidth = full ? 3.5 : 1.3; c.beginPath(); c.arc(shown[k].x, shown[k].y, 9, Math.PI * (0.6 - j), Math.PI * (1.4 - j)); c.stroke(); c.globalAlpha = 1; }
     for (let k = 0; k < all; k++) { const s = shown[k], weak = o.weak.includes(k) && s.glow > 0.8, on = h.over === `part${k}`; if (weak) g.dot(s.x, s.y, 5.5, P.hot); else g.dot(s.x, s.y, on ? 5 : k < n ? 2.8 : 2, on ? P.accent : P.ink, on ? 1 : k < n ? 0.4 + 0.5 * s.glow : 0.55); if (on) { c.strokeStyle = P.accent; c.lineWidth = 1.5; c.beginPath(); c.ellipse(s.x, s.y, R, R * tilt, 0, 0, 7); c.stroke(); } }
 
     /* what the hand finds: the reach of one, which is the reach of all; those that wait; and every part */
     const off = p => Math.hypot(p[0] - i.across / 2, 2 * (p[1] - 0.5)), mid = by.slice(0, LEAST).reduce((a, p, k) => (off(p) < off(by[a]) ? k : a), 0), m = shown[mid], knob = [m.x + R, m.y], gate = rx + n * pitch;
+    if (h.over === 'reach') { c.save(); c.strokeStyle = P.accent; c.globalAlpha = 0.55; c.lineWidth = 1.3; c.setLineDash([3, 5]); c.beginPath(); c.ellipse(m.x, m.y, FAR * S, FAR * S * tilt, 0, 0, 7); c.stroke(); c.restore(); }   // as far as they can reach
     c.strokeStyle = P.accent; c.lineWidth = 2; c.beginPath(); c.ellipse(m.x, m.y, R, R * tilt, 0, 0, 7); c.stroke();
     for (let k = 0; k < n; k++) g.dot(...row(k), 1.5, P.faint, 0.8);
     h.hold('parts', { at: [gate, ry], on: [gate - 24, ry - 20, B.x + B.w - gate + 24, 40], by: [pitch, 0], to: ([x], s) => { s.parts = clamp(Math.round((x - rx) / pitch), LEAST, all); } });
@@ -61,7 +70,7 @@ export default {
     const to = p => { if (Math.hypot(p[0] - knob[0], p[1] - knob[1]) < 18) return -1; let a = -1, d = Math.max(20, R); for (let k = 0; k < n; k++) { const q = Math.hypot(p[0] - shown[k].x, (p[1] - shown[k].y) / (R > 20 ? tilt : 1)); if (q < d) { d = q; a = k; } } return a; };
     for (let k = 0; k < n; k++) h.hold(`part${k}`, { at: [shown[k].x, shown[k].y], near: p => to(p) === k, by: [S / 40, S * tilt / 40], to: ([x, y], s) => { s.moved = { ...s.moved, [k]: [clamp((x - x0) / S, 0, i.across), clamp((y - y0) / S / tilt, 0, 1)] }; } });
     g.knob(gate, ry); g.knob(...knob);
-    if (i.need > 1) { const k = o.at.findIndex((p, k) => o.step[k] < 0 && o.seen[k] === 1 && !h.held); if (k >= 0) lab(clamp(shown[k].x, B.x + 40, B.x + B.w - 40), shown[k].y + 8, say('labels.two'), 'c', true); }
+    if (page) saying(say(!o.arrives ? (i.need > 1 ? 'labels.two' : 'lost') : o.weak.length ? 'labels.breaks' : 'labels.dear'));
     h.way(B.x, high - 24, say('labels.gates'), 'blocks/stack.adder');
     h.way(B.x + B.w, high - 24, say('labels.sums'), 'mind/stack.next', 'r');
   })
