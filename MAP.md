@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 31 addresses built**, 3 machines, 24,541 words, one language, 54 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 33 addresses built**, 3 machines, 25,698 words, one language, 58 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -17,7 +17,7 @@ Written by `npm run map` from the atlas and the words. Never edit it by hand.
 | Lowest wires | the finest wires, down to the gates | ○ | ● | ○ | ○ | ○ | ● |
 | **Gate** | a few switches that decide | ● | ● | ● | ● | ● | ● |
 | **Switch** | a transistor, on or off | ● | ● | ● | ● | ● | ● |
-| **Atom** | silicon, carrying a current | ● | ● | ○ | ○ | ○ | ● |
+| **Atom** | silicon, carrying a current | ● | ● | ○ | ● | ● | ● |
 
 A layer is in bold; the others are the whole, and the wires between Block and Gate.
 
@@ -68,6 +68,8 @@ Each goes through every layer: 19 findings more, at `place/stack~machine`.
 | `switch/idea` | The shape of the hill. The step it comes down by is an exact law, ln 10 × kT/q at 27 °C. |
 | `atom/stack` | How many guests there are: in a real crystal they are far rarer. And an electron is not a ball. |
 | `atom/real` | Which way the crystal is turned, how even its edge is, and where the guest sits. |
+| `atom/larger` | That they are all gathered here: the sheet has 120,000 atoms. How an electron wanders, and how large it is: it is not a ball. |
+| `atom/idea` | How far the two floors overlap in a metal, and that there are as many places up there in every solid as in silicon. Real diamonds and glasses hold more free electrons, for they are never pure. |
 | `machine/real+heat` | How the rest of the box shares what the packages leave, and that it draws the same whatever they do. The package that lies bare is drawn as hot as the others. |
 | `package/real+heat` | How much hotter: no map of its heat is published. The more, the deeper. |
 | `chip/real+heat` | The floor plan, and so where each hot spot lies. |

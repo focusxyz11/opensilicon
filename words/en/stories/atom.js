@@ -27,5 +27,41 @@ export default {
     now: 'The fifth electron has wandered off, and carries current wherever it goes.',
     without: 'By itself, silicon hardly carries a current.',
     guess: 'Which kind it is, and where it sits.'
+  },
+  three: {
+    is: 'An atom with only three electrons to join with, boron perhaps. One of its four bonds is short of an electron, and that is [[a hole|hole]].',
+    without: 'Chips would have only one kind of switch, and every gate would waste current while it waits.',
+    guess: 'Where it sits.'
+  },
+  electron: {
+    is: 'One that no bond needs: left over by [[a guest|other]], or shaken loose by [[heat|warmth]].',
+    now: '{freeNow} in this sheet, and what each of them does is carry current.',
+    try: 'Lower the voltage. It still wanders, but hardly gets anywhere.',
+    without: 'No current, however hard it is pushed.'
+  },
+  hole: {
+    is: 'A bond with one electron where two should be. When a neighbour falls in, the hole has moved over. Seen from far off it is a thing of its own, and runs the other way.',
+    now: '{holesNow} in this sheet. A guest with three makes one, and so does [[heat|warmth]].',
+    without: 'There would be no second kind of switch.'
+  },
+  warmth: {
+    is: 'The trembling of all atoms together. Now and then it is enough to throw [[an electron|electron]] out of its place.',
+    now: '{warmNow}. One electron for {oneIn} atoms comes free by it.',
+    without: 'Even guests would keep their electrons, and nothing would run.'
+  },
+  held: {
+    is: 'The electrons between the atoms, two for each bond. All seats are taken, so none can move on: a full row carries nothing.',
+    now: 'They tremble at {warmNow}. One that is thrown over [[the step|gap]] leaves its seat empty, and that is a hole.',
+    without: 'Nothing would hold the atoms together.'
+  },
+  road: {
+    is: 'All the ways an electron can move through the solid, once it is over [[the step|gap]]. There are plenty, and mostly nobody is on them.',
+    now: 'One free electron in a piece {pieceNow} wide.',
+    without: 'No solid would carry a current.'
+  },
+  gap: {
+    is: 'Between [[held|held]] and [[free|road]] there is nothing: an electron has to make it in one go, or stay. It comes from how the atoms lie, so every solid has its own.',
+    now: 'As it stands, one makes it in a piece {pieceNow} wide.',
+    without: 'It would be a metal. A metal cannot be turned off.'
   }
 };

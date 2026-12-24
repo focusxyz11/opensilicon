@@ -280,6 +280,58 @@ export const FACTS = [
     figures: { cell: { value: 0.5431, unit: 'nm' } }
   },
   {
+    id: 'silicon-gap',
+    topic: 'atoms',
+    value: 'An electron needs 1.12 eV to come free in silicon at 300 K, and heat alone frees 10¹⁰ in a cubic centimetre',
+    detail: 'The energy gap of silicon, 1.12 eV at 300 K, and its fall with temperature, 1.17 − 4.73×10⁻⁴ T²/(T + 636) eV; the effective densities of states of its conduction and valence band at 300 K, 3.2×10¹⁹ and 1.8×10¹⁹ cm⁻³; the intrinsic carrier concentration, 10¹⁰ cm⁻³ (9.65×10⁹ after a later reading of the measurement, Altermatt and others 2003).',
+    kind: 'reported',
+    source: 'Ioffe Institute, NSM Archive: silicon',
+    url: 'https://www.ioffe.ru/SVA/NSM/Semicond/Si/bandstr.html',
+    verified: '2026-12-24',
+    figures: {
+      gap: { value: 1.12, unit: 'eV' }, cold: { value: 1.17, unit: 'eV' }, bend: { value: 4.73e-4, unit: 'eV/K' }, knee: { value: 636, unit: 'K' },
+      upper: { value: 3.2e19, unit: 'cm⁻³' }, lower: { value: 1.8e19, unit: 'cm⁻³' }, free: { value: 1e10, unit: 'cm⁻³' }
+    }
+  },
+  {
+    id: 'diamond-gap',
+    topic: 'atoms',
+    value: 'In diamond the same step is 5.5 eV, and about 10⁻²⁷ electrons are free in a cubic centimetre',
+    detail: 'The energy gap of diamond, 5.46 to 5.6 eV at 300 K, and its intrinsic carrier concentration, about 10⁻²⁷ cm⁻³: one in a piece about as large as the Earth. Real diamonds hold far more, from their impurities.',
+    kind: 'reported',
+    source: 'Ioffe Institute, NSM Archive: diamond',
+    url: 'https://ioffe.ru/SVA/NSM/Semicond/Diamond/bandstr.html',
+    verified: '2026-12-24',
+    figures: { gap: { value: 5.5, unit: 'eV' }, free: { value: 1e-27, unit: 'cm⁻³' } }
+  },
+  {
+    id: 'glass-gap',
+    topic: 'atoms',
+    value: 'In silicon dioxide, the glass on a chip, the step is 8.9 eV',
+    detail: 'The experimental band gap of silicon dioxide that calculations of its border with silicon are held against: Alkauskas, Broqvist, Devynck and Pasquarello, 2008, Table I. A sister paper of theirs takes it from Himpsel and others, Physical Review B 38, 6084 (1988).',
+    kind: 'reported',
+    source: 'Alkauskas and others, Physical Review Letters',
+    published: '2008',
+    url: 'https://arxiv.org/pdf/0809.3119',
+    verified: '2026-12-24',
+    figures: { gap: { value: 8.9, unit: 'eV' } }
+  },
+  {
+    id: 'guests-let-go',
+    topic: 'atoms',
+    value: 'Up to a quarter of the phosphorus atoms in silicon keep their electron at room temperature; where they stand closer, hardly any does',
+    detail: 'How strongly a guest holds its electron, by how many there are: E = E₀ / (1 + (N/N₀)ᶜ), and a share 1 / (1 + (N/N₁)ᵈ) of them that can hold one at all. Phosphorus: 45.5 meV, 2.2×10¹⁸ cm⁻³, 2; 6×10¹⁸ cm⁻³, 2.3. Boron: 44.39 meV, 1.3×10¹⁸ cm⁻³, 1.4; 4.5×10¹⁸ cm⁻³, 2.4 (Table I). Fitted to measurements.',
+    kind: 'reported',
+    source: 'Schenk, Altermatt and Schmithüsen, SISPAD 2006',
+    published: '2006',
+    url: 'https://in4.iue.tuwien.ac.at/pdfs/sispad2006/pdfs/04061579.pdf',
+    verified: '2026-12-24',
+    figures: {
+      five: { value: 0.0455, unit: 'eV' }, fiveMany: { value: 2.2e18, unit: 'cm⁻³' }, fiveFalls: { value: 2, unit: 'exponent' }, fiveNear: { value: 6e18, unit: 'cm⁻³' }, fiveGone: { value: 2.3, unit: 'exponent' },
+      three: { value: 0.04439, unit: 'eV' }, threeMany: { value: 1.3e18, unit: 'cm⁻³' }, threeFalls: { value: 1.4, unit: 'exponent' }, threeNear: { value: 4.5e18, unit: 'cm⁻³' }, threeGone: { value: 2.4, unit: 'exponent' }
+    }
+  },
+  {
     id: 'nail-growth',
     topic: 'everyday',
     value: 'A fingernail grows 3.47 mm in a month',

@@ -3,7 +3,7 @@
 export default {
   rail: 'Atom',
   line: 'silicon, carrying a current',
-  takes: { much: 'thousands', of: 'of electrons, to turn it on' },
+  takes: { much: 'thousands', of: 'of electrons' },
   levels: {
     stack: {
       name: 'One guest in the silicon',
@@ -36,6 +36,41 @@ export default {
       ],
       keeps: 'True size and true order: silicon as it stands in a crystal, {cell} from one cell to the next.',
       guess: 'Which way the crystal is turned, how even its edge is, and where the guest sits.'
+    },
+    larger: {
+      name: 'What is free to move',
+      lead: 'Click an atom to make it a guest. Drag the heat.',
+      body: [
+        'Pure [[silicon]] has nothing to carry a current with, for every electron is busy between two atoms. [[A guest|other]] changes that. One with five electrons needs only four of them here, and lets [[the fifth|electron]] go. [[One with three|three]] is an electron short, and leaves [[a hole|hole]].',
+        'A hole is a place, and still it travels. An electron from the next bond falls in, and now the hole is there. So a chip has two ways to carry a current: with electrons one way, or with holes the other. Its switches come in two kinds, one for each.',
+        '[[Heat|warmth]] needs no guest. Now and then it shakes an electron out of its bond, and that makes both at once, an electron and a hole. At {warmRoom} that is one electron for {oneIn} atoms, next to nothing. At {warmHot} it is {hotPairs} in the one sheet under a gate, more than any guest you put in. Then nobody decides any more what this crystal is, and a switch made of it stays on.',
+        'Cold is no way out. At {warmCold} most guests hold on to what they brought.'
+      ],
+      turn: 'Make a crystal in which only holes move. Then one with guests in it, and nothing free at all.',
+      asks: [
+        'Why is it silicon, and not a metal or glass?',
+        'What keeps a whole machine cool enough?',
+        'Where do the guests sit in a switch?'
+      ],
+      keeps: 'How the atoms are joined, and how many electrons and holes are free: worked out for one whole sheet of the switch.',
+      guess: 'That they are all gathered here: the sheet has {sheetAtoms} atoms. How an electron wanders, and how large it is: it is not a ball.'
+    },
+    idea: {
+      name: 'The step to being free',
+      lead: 'Drag the floor: glass, silicon, metal.',
+      body: [
+        'In every solid an electron can be in one of two ways: [[held|held]], where it joins atoms, or free, on [[a floor|road]] over them where it can run. Between the two is [[a step|gap]], and nothing in between. How high it is decides what the stuff can do.',
+        'In a metal there is none, and the electrons run whether you want it or not. In glass it is so high that you would have to look through a piece {pieceGlass} wide to find one electron up there. That is why the skin round a gate is made of glass, and the wires of metal.',
+        'Silicon is neither. Its step is too high for [[heat|warmth]] at {warmRoom} and low enough for a guest, or for the pull of a gate. It does not carry a current, but it can be made to, and unmade again. That is all a switch needs.',
+        'The electrons here tremble as the law says, and none is thrown up for show. When the floor is empty, it really is that rare.'
+      ],
+      turn: 'Find a step that is empty when it is cold, and busy when it is hot. What could you build with it?',
+      asks: [
+        'How else can an electron come free?',
+        'How does a gate lift one over the hill?'
+      ],
+      keeps: 'All heights are to one scale, and each throw is drawn by the law of heat.',
+      guess: 'How far the two floors overlap in a metal, and that there are as many places up there in every solid as in silicon. Real diamonds and glasses hold more free electrons, for they are never pure.'
     }
   },
   follow: {
@@ -57,12 +92,29 @@ export default {
       }
     }
   },
-  labels: { silicon: 'silicon', other: 'a guest', skin: 'the skin', cell: '{size} nm, one cell' },
+  labels: { silicon: 'silicon', other: 'a guest', skin: 'the skin', cell: '{size} nm, one cell', three: 'with three', electron: 'a free electron', hole: 'a hole', held: 'held', road: 'free' },
+  solids: { metal: 'metal', silicon: 'silicon', diamond: 'diamond', glass: 'glass' },
+  warm: '{n} °C',
+  sizes: { nm: '{n} nm', um: '{n} µm', mm: '{n} mm', m: '{n} m', km: '{n} km', ly: '{n} light years' },
+  telling: {
+    pure: 'Heat alone frees one electron for {atoms} atoms', cold: 'Too cold: the guests keep what they brought', even: 'The guests cancel each other: nothing is free',
+    free: '{what} free to move', both: '{electrons} and {holes} free to move',
+    electronOne: '{n} electron', electronMany: '{n} electrons', holeOne: '{n} hole', holeMany: '{n} holes',
+    metal: 'No step at all: they run, hot or cold', some: '{n} of 100 electrons are free', rare: 'One is free in a piece {wide} wide'
+  },
+  does: { guest: 'Make it a guest', three: 'Give it three instead', five: 'Give it five instead', warmer: '100 degrees warmer', cooler: 'Cool it down', lower: 'Halve the step', lift: 'Lift it again' },
   /* name and line: pointed at. is, size, now, without, try, guess: its story, when it is looked at closely. A tie in a
      story names another part */
   parts: {
     skin: { name: 'the skin', line: 'Glass. The gate pulls through it, and nothing should pass.' },
     silicon: { name: 'silicon', line: 'Four hands, and all four of them held.' },
-    other: { name: 'a guest', line: 'An atom with five. One of its electrons is free to go.' }
+    other: { name: 'a guest', line: 'An atom with five. One of its electrons is free to go.' },
+    three: { name: 'a guest with three', line: 'One electron short: a neighbour has to lend one.' },
+    electron: { name: 'a free electron', line: 'It belongs to no atom, and the voltage pushes it along.' },
+    hole: { name: 'a hole', line: 'An electron is missing here. The next one falls in.' },
+    warmth: { name: 'heat', line: 'Drag it, from very cold to glowing.' },
+    held: { name: 'held electrons', line: 'Each has its seat between two atoms.' },
+    road: { name: 'free', line: 'Here an electron can run. Drag it up or down.' },
+    gap: { name: 'the step', line: 'What an electron needs to come free, all at once.' }
   }
 };
