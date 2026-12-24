@@ -24,12 +24,13 @@ export default {
   input: (u, v) => { const s = H.state(u, v); return { slip: s.slip, copied: s.turn % 2, ...s.grow, ...s.mended, ...s.read }; },
   read: (o, say, i) => ({ reads: [[whole(o.values.works), 'works', o.values.works < LINE], [times(o.values.grew), 'grew', o.values.grew < GOAL, { n: whole(o.values.works) }], [whole(i.slip * 100), 'slip']], score: null, said: say('labels.gave', { checking: pct(o.values.checking, 0), n: whole(o.values.wrong) }) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { P, B, lab, c } = g, wide = B.w > 560, gap = wide ? 26 : 8, sheet = wide ? 30 : 20, foot = i.copied ? sheet + 38 : 38, over = wide ? 0 : 74;
-    const s = Math.min((B.w - 5 * gap - 8) / SLOTS.reduce((x, y) => x + y), (B.h - foot - over) / SLOTS[LINE - 1]), long = SLOTS.reduce((p, q) => p + q * s + gap, -gap), y = B.y + (B.h + over + SLOTS[LINE - 1] * s - foot) / 2;
-    const at = SLOTS.map((_, k) => [B.x + (B.w - long) / 2 + SLOTS.slice(0, k).reduce((p, q) => p + q * s + gap, 0), y]), rough = clamp(Math.log(i.slip / STEADY) / Math.log(CLUMSY / STEADY), 0, 1), calm = h.ease('calm', o.passes ? 1 : 0, 0.3);
-    g.line([[at[0][0] - 4, y + 1], [at[0][0] + long + 4, y + 1]], P.faint); g.line([[at[0][0] - 4, y + 1], [at[0][0] + long + 4, y + 1]], P.ink, 1.6, null, calm);
+    const { P, B, lab, c } = g, wide = B.w > 560, gap = wide ? 26 : 14, sheet = wide ? 30 : 20, foot = !i.copied ? 38 : wide ? sheet + 38 : 45, rows = wide ? [[0, LINE]] : [[0, 3], [3, LINE]];   // on a phone two rows of three
+    const room = ([a, b]) => SLOTS.slice(a, b).reduce((p, q) => p + q), high = rows.reduce((p, [, b]) => p + SLOTS[b - 1], 0), s = Math.min(...rows.map(w => (B.w - (w[1] - w[0] - 1) * gap - 8) / room(w)), (B.h - foot * rows.length - (wide ? 0 : 8)) / high), longest = Math.max(...rows.map(w => room(w) * s + (w[1] - w[0] - 1) * gap)), left = B.x + (B.w - longest) / 2, at = [];
+    let ground = B.y + (B.h + (wide ? 0 : 8) - high * s - foot * rows.length) / 2; for (const [a, b] of rows) { ground += SLOTS[b - 1] * s; let x = left; for (let k = a; k < b; k++) { at.push([x, ground]); x += SLOTS[k] * s + gap; } ground += foot; }
+    const rough = clamp(Math.log(i.slip / STEADY) / Math.log(CLUMSY / STEADY), 0, 1), calm = h.ease('calm', o.passes ? 1 : 0, 0.3);
+    for (const [a] of rows) { const l = [[left - 4, at[a][1] + 1], [left + longest + 4, at[a][1] + 1]]; g.line(l, P.faint); g.line(l, P.ink, 1.6, null, calm); }
     o.made.forEach((m, k) => {
-      const [x] = at[k], n = k + 1, mine = h.held === of(n, 'corner'), full = Math.sqrt(m.parts), side = mine ? h.ease(`d${n}`, full, 1e-4) : h.ease(`d${n}`, full, 0.1 + 0.03 * k), there = h.ease(`a${n}`, m.never ? 0 : 1, 0.1 + 0.03 * k), d = side * s;
+      const [x, y] = at[k], n = k + 1, mine = h.held === of(n, 'corner'), full = Math.sqrt(m.parts), side = mine ? h.ease(`d${n}`, full, 1e-4) : h.ease(`d${n}`, full, 0.1 + 0.03 * k), there = h.ease(`a${n}`, m.never ? 0 : 1, 0.1 + 0.03 * k), d = side * s;
       if (there < 1) g.line([[x, y], [x, y - d], [x + d, y - d], [x + d, y]], P.quiet, 1, [4, 5], 0.7 * (1 - there));
       const inside = PLAN.map(([a, b, w, t], id) => [a, b, Math.min(w, side - a), Math.min(t, side - b), id, w * t]).filter(e => e[2] > 0.1 && e[3] > 0.1), counts = inside.filter(e => e[2] * e[3] > e[5] / 2);
       const bad = new Map();
@@ -44,9 +45,15 @@ export default {
       }
       const ly = y + foot - 18, right = B.x + B.w - 62;
       if (h.over === of(n, 'mend')) g.frame(x - 3, y - d - 3, d + 6, d + 4, P.accent, 1.6);
-      if (m.works === false) lab(Math.min(right, Math.max(at[0][0] + 184, x + d / 2)), ly, say('labels.broken'), 'c', true, P.hot);
-      else if (n === LINE) lab(x + d / 2, ly, say('labels.last'), 'c', !m.never, m.never ? P.quiet : null);
-      else if (n > (wide ? 2 : 3) && (wide || !m.never) && o.made[k - 1].works !== false) lab(x + d / 2, ly, whole(n), 'c', false, m.never ? P.quiet : null);
+      const beside = !wide && !!i.copied, name = n === LINE ? say('labels.last') : whole(n), strong = n === LINE && !m.never, tone = m.never ? P.quiet : null;   // beside: on a phone the name stands next to the sheet
+      if (m.works === false) {
+        const text = say('labels.broken'), words = text.split(' '), half = Math.ceil(words.length / 2);
+        if (!wide && k < 3) lab(at[2][0] + SLOTS[2] * s + 10, y - 17, text, 'l', true, P.hot);
+        else if (beside) [words.slice(0, half), words.slice(half)].forEach((w, j) => lab(x + sheet + 7, y + 12 + 15 * j, w.join(' '), 'l', true, P.hot));
+        else lab(clamp(x + d / 2, at[0][0] + (wide ? 184 : 58), right), ly, text, 'c', true, P.hot);
+      } else if (n === 1 || !(n === LINE || o.made[k - 1].works !== false) || (!wide && k < 3 && m.never)) { /* no room, or nothing to say */ }
+      else if (beside) lab(x + (m.never ? 0 : sheet + 7), y + 19, name, 'l', strong, tone);
+      else if (n > 2) lab(wide || k > 2 ? x + d / 2 : x + d, ly, name, wide || k > 2 ? 'c' : 'r', strong, tone);
       /* its life, as long as it is large: building the next, reading the plan, and what is left, for checking */
       if (m.builds !== undefined) {
         const held = h.over === of(n + 1, 'corner'), high = held ? 9 : 6, b = h.ease(`b${n}`, m.builds, held && h.held ? 1e-4 : 0.12) * d, r = m.reads * d;
@@ -58,7 +65,7 @@ export default {
         g.box(x, py, sheet, sheet, '#fffdf8'); if (checked) g.box(x, py, sheet, sheet, P.accent, 0.16);
         for (const [a, b, w, t, id] of inside) { const how = bad.get(id) === 'plan'; if (how) g.box(x + a * z, py + sheet - (b + t) * z, Math.max(4, w * z), Math.max(4, t * z), P.hot); else if (z > 2.4) g.frame(x + a * z, py + sheet - (b + t) * z, w * z, t * z, P.ink, 0.5, 0.35); }
         g.frame(x - 1, py - 1, sheet + 2, sheet + 2, k ? P.accent : P.ink, checked || on ? 2.6 : 1.3);
-        if (k) { g.line([[at[k - 1][0] + sheet + 5, py + sheet / 2], [x - 5, py + sheet / 2]], P.quiet, 1, [2, 4]); h.hold(of(n, 'plan'), { at: [x + sheet / 2, py + sheet / 2], on: [x - 5, y + 12, Math.max(sheet, d) + 10, sheet + 12], press: st => { st.read = { ...st.read, [`read${n}`]: checked ? 0 : 1 }; } }); }
+        if (k && at[k - 1][1] === y) g.line([[at[k - 1][0] + sheet + (beside && k > 1 ? 20 : 5), py + sheet / 2], [x - 5, py + sheet / 2]], P.quiet, 1, [2, 4]); if (k) { h.hold(of(n, 'plan'), { at: [x + sheet / 2, py + sheet / 2], on: [x - 5, y + 12, Math.max(sheet, d) + 10, sheet + 12], press: st => { st.read = { ...st.read, [`read${n}`]: checked ? 0 : 1 }; } }); }
       }
       if (!k || m.never) return;
       h.hold(of(n, 'mend'), { at: [x + d / 2, y - d / 2], on: [x, y - d, d, d], press: st => { st.mended = { ...st.mended, [`mended${n}`]: 1 - (st.mended[`mended${n}`] ?? 0) }; } });
@@ -66,7 +73,7 @@ export default {
     /* the corners, over all of them; and the line where the life of the maker is over */
     o.made.forEach((m, k) => {
       if (!k || m.never) return;
-      const [x] = at[k], n = k + 1, d = Math.sqrt(m.parts) * s, by = o.made[k - 1].parts, knob = [x + d, y - d], e = Math.sqrt(m.most) * s, life = m.most < MOST, full = life && m.parts > m.most - 0.05;   // past the most there is only no more room on the page
+      const [x, y] = at[k], n = k + 1, d = Math.sqrt(m.parts) * s, by = o.made[k - 1].parts, knob = [x + d, y - d], e = Math.sqrt(m.most) * s, life = m.most < MOST, full = life && m.parts > m.most - 0.05;   // past the most there is only no more room on the page
       const over = h.hold(of(n, 'corner'), { at: knob, on: [knob[0] - 14, knob[1] - 26, 40, 40], by: [s / 3, s / 3], to: ([px, py], st) => { const to = ((px - x) + (y - py)) / 2 / s; st.grow = { ...st.grow, [`grow${n}`]: Math.max(LEAST, clamp(Math.max(0, to) ** 2, FEWEST, m.most) / by) }; } });
       if (life) g.line([[x, y - e], [x + e, y - e], [x + e, y]], P.accent, over ? 1.6 : 1, over && full ? null : [3, 5], over ? 1 : 0.5 * (1 - calm));
       if (over && full) { g.line([[x + e - 16, y - e - 4], [x + e + 4, y - e - 4], [x + e + 4, y - e + 16]], P.accent, 3); }
@@ -74,15 +81,15 @@ export default {
       g.knob(...knob);
     });
     /* the hands: so many of the tries end outside their place */
-    const [fx, fy] = at[0], q = wide ? 16 : 12, far = wide ? 84 : 58, hx = fx + q + 3, hy = wide ? Math.max(B.y + 34, fy - Math.sqrt(FIRST) * s - 58) : y - SLOTS[LINE - 1] * s - 30, wrong = i.slip * TRIES - 0.5, w0 = Math.max(0, Math.floor(wrong)), reach = q / mix(TRIED[w0][2], TRIED[w0 + 1][2], wrong - w0), px = hx + q + 22 + rough * far;
+    const [x0, fy] = at[0], fx = wide ? x0 : left + longest - 112, q = wide ? 16 : 12, far = wide ? 84 : 58, hx = fx + q + 3, hy = wide ? Math.max(B.y + 34, fy - Math.sqrt(FIRST) * s - 58) : B.y + 24, wrong = i.slip * TRIES - 0.5, w0 = Math.max(0, Math.floor(wrong)), reach = q / mix(TRIED[w0][2], TRIED[w0 + 1][2], wrong - w0), px = hx + q + 22 + rough * far;
     g.frame(hx - q, hy - q, 2 * q, 2 * q, P.ink, 1.5);
     for (const [a, b, d] of TRIED) g.dot(hx + a * reach, hy + b * reach, wide ? 2 : 1.6, d * reach > q ? P.hot : P.ink, d * reach > q ? 1 : 0.5);
     const on = h.hold('hands', { at: [px, hy], on: [px - 24, hy - 22, 48, 44], by: [far / 24, 0], to: ([x], st) => { st.slip = clamp(STEADY * (CLUMSY / STEADY) ** ((x - hx - q - 22) / far), STEADY, CLUMSY); } });
     g.line([[hx + q + 2, hy], [px - q, hy]], P.accent, 1.2, [2, 4]);
     c.save(); c.translate(px, hy); c.rotate(0.6 * rough); g.box(-q, -q, 2 * q, 2 * q, P.accent, on ? 1 : 0.92); c.restore();
     h.way(fx, hy - q - 25, say('labels.wrong'), 'atom/stack.other');
-    if (i.copied) { h.way(fx, y + foot - 18, say('labels.plan'), 'chip/stack.blocks'); saying('.ask-drag', say('labels.pull')); }
-    else { lab(fx, y + foot - 18, say('labels.building'), 'l', true); const w = (c.font = '600 13.5px Inter, system-ui, sans-serif', c.measureText(say('labels.building')).width); lab(fx + w + 7, y + foot - 18, say('labels.checking'), 'l', false, P.quiet); }
+    if (i.copied) { h.way(wide ? x0 : fx, fy + (wide ? foot - 18 : 19), say('labels.plan'), 'chip/stack.blocks'); saying('.ask-drag', say('labels.pull')); }
+    else { lab(x0, fy + foot - 18, say('labels.building'), 'l', true); const w = (c.font = '600 13.5px Inter, system-ui, sans-serif', c.measureText(say('labels.building')).width); lab(x0 + w + 7, fy + foot - 18, say('labels.checking'), 'l', false, P.quiet); }
     const v = o.values, broken = o.made.findIndex(m => m.works === false) + 1, careful = o.made[1].most / FIRST < GOAL ** (1 / (LINE - 1));
     if (!o.passes) saying('.ask-verdict', broken ? say(broken === LINE ? 'labels.lastWrong' : 'labels.wrongs', { n: broken }) : v.grew < GOAL ? say(careful ? 'labels.careful' : 'labels.small') : say('labels.helped', { n: whole(v.mended) }));
   })
