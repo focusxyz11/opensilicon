@@ -1,7 +1,7 @@
 /* The atlas: the one register of the lab. Everything it shows has an address, `place/level`, and is listed here and
-   nowhere else (and the things in each picture in lab/things.js). The page, the spine, the level dial, search, the tests and MAP.md all read it.
+   nowhere else (the things in each picture: lab/things.js). The page, the spine, the dial, search, the tests and MAP.md read it.
 
-   The computer is a stack of layers, each made of the one below it, from Mind down to Atom (LAYERS). A place is one of
+   The computer is a stack of layers, each made of the one below it (LAYERS). A place is one of
    them, or the whole stack, or a stop on the way between two of them.
 
    A place: id; layer, which of the eight it is, from the top (the whole stack and the wires have none); zoom, where it
