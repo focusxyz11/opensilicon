@@ -7,10 +7,11 @@ import { readFileSync } from 'node:fs';
 import { runEngine } from '../engines/contract.js';
 import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
+import looking, { ASKED, CROWD, NAMES, WIDEST, fits } from '../engines/looking.js';
 import scribe, { COPIES, FIRST, LESSONS, armsOf, asInput, lineOf } from '../engines/scribe.js';
 
 test('every way out of these pictures leads to a thing that is there', () => {
-  for (const q of ['copy']) {
+  for (const q of ['copy', 'humans']) {
     const ways = [...readFileSync(new URL(`../questions/${q}.js`, import.meta.url), 'utf8').matchAll(/h\.way\(.*?'([\w-]+\/[\w~]+)(?:\.(\w+))?'/g)];
     assert.ok(ways.length, `${q}: no way out of its picture`);
     for (const [, at, thing] of ways) { assert.ok(has(at), `${q}: ${at}`); if (thing) assert.ok(thingsAt(find(at).address).includes(thing), `${q}: ${at}.${thing}`); }
@@ -49,4 +50,24 @@ test('when each learns from the one before it, what one got wrong the next learn
   assert.ok(row.copies[0].off === first.copies[0].off && row.copies[4].off > 2 * first.copies[4].off);
   assert.ok(!teach(0.35, 30, { row: 1 }).passes && teach(0.1, 20, { row: 1 }).passes && teach(0.2, LESSONS, { row: 1 }).passes);
   assert.ok(teach(0.2, [LESSONS, 40, 40, 40, 40], { row: 1 }).values.off < teach(0.2, [10, 40, 40, 40, 40], { row: 1 }).values.off, 'who comes first counts for all');
+});
+
+const look = i => runEngine(looking, { made: ASKED, halo: WIDEST, ...i }), OTHERS = [{}, { foot2: 0.31, belly2: 0.33, high2: 0.54, neck2: 0.1 }];
+
+test('yours among many: said a little and looked at by many, said well with a few to look, or alone and long; and nothing alone', () => {
+  for (let k = 0; k <= 40; k++) { assert.ok(!look({ people: 1 + Math.round((CROWD - 1) * k / 40) }).passes, 'only more people'); assert.ok(!look({ halo: 0.02 + (WIDEST - 0.02) * k / 40 }).passes, 'only a clearer wish'); }
+  const many = look({ halo: 0.1, people: 12 }), few = look({ halo: 0.056, people: 4 }), alone = look({ halo: 0.056, own: 110 });
+  assert.ok(many.passes && few.passes && alone.passes && many.values.unseen < few.values.unseen);
+  assert.ok(look({ halo: 0.03, people: 12 }).values.found < 0.3, 'who says too much rules out what they did not think of');
+  assert.ok(!look({ made: 100, people: 12, halo: 0.1 }).passes, 'among few it is not asked');
+});
+
+test('two who wish: a wide wish and many people, or one that gives way to the other', () => {
+  for (const other of OTHERS) {
+    const two = i => look({ two: 1, ...other, ...i }), near = Object.fromEntries(NAMES.map(k => [k, 0.2 * looking.inputs[k].default + 0.8 * (other[`${k}2`] ?? looking.inputs[`${k}2`].default)]));
+    assert.ok(!two({}).passes && !two({ people: 31 }).passes && !two({ halo: 0.056, people: 12 }).passes, 'neither looking nor saying is enough while they are apart');
+    assert.ok(two({ halo: 0.12, people: 14 }).passes && two({ ...near, halo: 0.065, people: 5 }).passes);
+  }
+  const i = { ...Object.fromEntries(Object.entries(looking.inputs).map(([k, x]) => [k, x.default])), made: 500, halo: 0.12, two: 1 }, o = runEngine(looking, i);
+  assert.equal(o.fits.reduce((a, b) => a + b, 0), o.values.left); o.fits.forEach((f, n) => assert.equal(!!f, fits(n, i)));
 });

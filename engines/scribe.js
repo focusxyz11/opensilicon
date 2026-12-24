@@ -35,8 +35,8 @@ export function armsOf(points) {
 }
 /* where every joint of the chain is when it has come so far along the line, 0 to 1, and the line it draws */
 const way = (t, ring) => (ring ? 2 : 1) * Math.PI * t;
-export const tipAt = (arms, t, ring) => arms.reduce((p, a, k) => { const w = TURNS[k] * way(t, ring), [x, y] = times(a, [Math.cos(w), Math.sin(w)]); return [p[0] + x, p[1] + y]; }, [0, 0]);
-export const lineOf = (arms, ring, n = 160) => Array.from({ length: n + 1 }, (_, i) => tipAt(arms, i / n, ring));
+const FINE = 160, TABLE = [false, true].map(ring => Array.from({ length: FINE + 1 }, (_, i) => TURNS.flatMap(q => { const w = q * way(i / FINE, ring); return [Math.cos(w), Math.sin(w)]; })));   // how far each arm has turned at every step
+export const lineOf = (arms, ring) => TABLE[+ring].map(turn => { let x = 0, y = 0; for (let k = 0; k < arms.length; k++) { const [a, b] = arms[k], u = turn[2 * k], v = turn[2 * k + 1]; x += a * u - b * v; y += a * v + b * u; } return [x, y]; });
 export function chainAt(arms, t, ring, most = 6) { const order = arms.map((a, k) => [Math.hypot(...a), k]).sort((a, b) => b[0] - a[0]).map(e => e[1]), at = [[0, 0]]; for (const k of order) { const w = TURNS[k] * way(t, ring), [x, y] = times(arms[k], [Math.cos(w), Math.sin(w)]), p = at.at(-1); at.push([p[0] + x, p[1] + y]); } return [...at.slice(0, most), at.at(-1)]; }
 
 const ARM = k => [`x${k}`, `y${k}`], WHO = ['one', 'two', 'three', 'four', 'five'];

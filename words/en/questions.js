@@ -246,17 +246,17 @@ export default {
   },
   humans: {
     ask: 'When AI makes generating options free and tools spread to everyone, what can only humans bring, alone and together?',
-    stands: 'One of these is the best there is. It cost nothing to make.',
-    drag: 'Drag across to have more made, up for more people to look.',
-    dare: 'Have as many made as you can, and still be likely to see the best one.',
-    won: 'Out of {score}, somebody has probably seen it. Did they know it when they saw it?',
-    lost: 'It is there. Probably nobody has seen it.',
-    reads: { made: 'made', people: 'people looking', seen: 'looked at', found: 'the chance that the best was seen' },
-    labels: { shelf: 'dark: somebody looked at it', best: 'the best one', met: 'it was probably seen', unseen: 'probably nobody saw it' },
+    stands: 'One of these is the one you would choose. It cost nothing to make.',
+    drag: 'Pull the edge, or the row of people. Rub to look. Bend the large vase to your wish.',
+    dare: 'Have 3,000 made, and make it likely that somebody sees yours.',
+    won: '{score} Was yours among the seen?',
+    lost: 'Not yet. It may stand there, and nobody has seen it.',
+    reads: { made: 'made', left: 'fit the wish', seen: 'seen', found: 'chance that yours was seen' },
+    labels: { shelf: 'all it could make', wish: 'what you want', both: 'what you want, and what another wants', alone: 'You looked alone. {n} were never seen.', gave: '{people} people looked. {n} were never seen.' },
     chip: 'Programs can lay out a chip in a thousand ways in a night. Somebody still says what it is for.',
     ai: 'Pictures, plans and programs by the thousand, each of them finished, none of them asked for.',
     beyond: 'In 1971 Herbert Simon wrote that a wealth of information creates a poverty of attention.',
     open: 'The best one: by whose eye?',
-    guess: 'That a person has sixty looks, and that to listen to another takes as long as one. And that there is one best vase, which everybody would agree on.'
+    guess: 'That a person has sixty looks, that to listen to another takes as long as one, and how much of a wish goes unsaid.'
   }
 };

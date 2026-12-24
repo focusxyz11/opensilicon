@@ -17,7 +17,7 @@ import sky130 from '../engines/sky130.js';
 import copies, { wearShift } from '../engines/copies.js';
 import scribe from '../engines/scribe.js';
 import grip, { FINGERS, edgeAt } from '../engines/grip.js';
-import looking, { seenBy } from '../engines/looking.js';
+import looking, { CROWD, LOOKS, seenBy } from '../engines/looking.js';
 import flip from '../engines/flip.js';
 import tries, { STEPS } from '../engines/tries.js';
 import road from '../engines/road.js';
@@ -109,11 +109,11 @@ test('a hand and a stone: stiff fingers must know it, softer ones forgive, and t
 });
 
 test('many options and few looks: more people see more until they have too much to tell each other', () => {
-  const most = [...Array(60).keys()].map(k => seenBy(k + 1));
+  const most = [...Array(CROWD).keys()].map(k => seenBy(k + 1));   // the first of them is the visitor, whose looks are really had
   const top = most.indexOf(Math.max(...most));
-  assert.ok(top > 20 && top < 40 && most[0] === 60 && most[59] < most[top]);
-  assert.ok(!judge(looking, { made: 5000, people: 1 }).passes && judge(looking, { made: 1500, people: 30 }).passes);
-  near(judge(looking, { made: 120, people: 1 }).values.found, 0.5, 1e-9, 'half of them seen');
+  assert.ok(top > 20 && top < 39 && most[0] === 0 && most[1] === LOOKS - 1 && most.at(-1) < most[top]);
+  assert.ok(!judge(looking, { made: 3000, people: 31 }).passes && judge(looking, { made: 3000, people: 31, halo: 0.1 }).passes);
+  near(judge(looking, { made: 118, people: 2 }).values.found, 0.5, 1e-3, 'half of them seen');
 });
 
 test('a rule that settles down falls quiet in its picture, and one that never does stays in ink', () => {
