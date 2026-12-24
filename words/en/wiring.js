@@ -17,8 +17,8 @@ export default {
         'What if chips were stacked, so wires went up and not out?',
         'How thin can a wire get?'
       ],
-      keeps: 'Every layer at true size, cut out and drawn apart. The wiring is Intel 4\'s: that of the chip above is not published.',
-      guess: 'Every layer above the five lowest. The blue light is ours too.'
+      keeps: 'Every layer at true size, cut out and drawn apart. A chip like this has eighteen: the two thickest lie above this piece, the finest below it. The wiring is Intel 4\'s: that of the chip above is not published.',
+      guess: 'Every layer above the five lowest, and where the wires run: only a few of each layer are drawn. The blue light is ours too.'
     }
   },
   follow: {
@@ -37,7 +37,7 @@ export default {
           'What is at the end of every wire?'
         ],
         keeps: 'Every layer at true size, drawn apart. Colour goes with the length of each wire.',
-        guess: 'Where each wire runs, and that all of them are equally busy.'
+        guess: 'Where each wire runs, for only a few are drawn, and that all of them are equally busy.'
       }
     }
   },

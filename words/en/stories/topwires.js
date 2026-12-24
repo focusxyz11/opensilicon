@@ -8,4 +8,16 @@
      guess    what of this is our guess
    [[words|key]] ties words to another thing of this place, and leads there. Under 80 words in all. */
 export default {
+  power: {
+    is: 'A wire of copper, made wide on purpose. A thin one resists, and some of the voltage would be lost on the way.',
+    now: 'It is held at {supply} and hardly moves, while every [[signal wire|signal]] beside it goes up and down. On a real chip every second one is held at none: charge has to get out again too.',
+    without: 'Billions of switches would wait below, and not one of them could fill a wire.',
+    guess: 'How wide it is.'
+  },
+  signal: {
+    is: 'A wire of copper that carries one bit at a time, from one block to another. No electron makes the whole trip: they all shift a little, like water in a hose that is already full.',
+    size: 'A millimetre of it takes as much charge as the gates of {gates} switches, each a micrometre wide.',
+    now: 'At {supply} it counts as 1, emptied as 0, beside a [[wide wire|power]] that hardly moves.',
+    without: 'No other block would ever hear from this one.'
+  }
 };
