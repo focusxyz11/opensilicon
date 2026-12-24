@@ -1,5 +1,5 @@
 {
- "on": "2026-12-24T02:14:19.419Z",
+ "on": "2026-12-24T02:25:38.557Z",
  "rows": [
   {
    "id": "whole/stack",
@@ -274,135 +274,135 @@
   },
   {
    "id": "ask-perfect",
-   "words": 0,
-   "busy": 5.6,
+   "words": 83,
+   "busy": 4.7,
    "small": [],
    "touch": [],
    "off": []
   },
   {
    "id": "ask-digital",
-   "words": 0,
-   "busy": 4.2,
-   "small": [],
-   "touch": [],
-   "off": []
-  },
-  {
-   "id": "ask-whole",
-   "words": 0,
-   "busy": 4,
-   "small": [],
-   "touch": [],
-   "off": []
-  },
-  {
-   "id": "ask-physics",
-   "words": 0,
-   "busy": 3.8,
-   "small": [],
-   "touch": [],
-   "off": []
-  },
-  {
-   "id": "ask-geometry",
-   "words": 21,
-   "busy": 3,
-   "small": [],
-   "touch": [],
-   "off": []
-  },
-  {
-   "id": "ask-fluid",
-   "words": 0,
-   "busy": 4.9,
-   "small": [],
-   "touch": [],
-   "off": []
-  },
-  {
-   "id": "ask-efficiency",
-   "words": 0,
-   "busy": 2.9,
-   "small": [],
-   "touch": [],
-   "off": []
-  },
-  {
-   "id": "ask-trust",
-   "words": 0,
+   "words": 89,
    "busy": 2.8,
    "small": [],
    "touch": [],
    "off": []
   },
   {
-   "id": "ask-nature",
-   "words": 13,
-   "busy": 8.9,
-   "small": [],
-   "touch": [],
-   "off": []
-  },
-  {
-   "id": "ask-emergence",
-   "words": 0,
-   "busy": 5.9,
-   "small": [],
-   "touch": [],
-   "off": []
-  },
-  {
-   "id": "ask-moore",
-   "words": 0,
-   "busy": 3.6,
-   "small": [],
-   "touch": [],
-   "off": []
-  },
-  {
-   "id": "ask-compute",
-   "words": 0,
-   "busy": 8.1,
-   "small": [],
-   "touch": [],
-   "off": []
-  },
-  {
-   "id": "ask-time",
-   "words": 0,
-   "busy": 4,
-   "small": [],
-   "touch": [],
-   "off": []
-  },
-  {
-   "id": "ask-build",
-   "words": 10,
-   "busy": 1.2,
-   "small": [],
-   "touch": [],
-   "off": []
-  },
-  {
-   "id": "ask-copy",
-   "words": 0,
-   "busy": 4.4,
-   "small": [],
-   "touch": [],
-   "off": []
-  },
-  {
-   "id": "ask-body",
-   "words": 24,
+   "id": "ask-whole",
+   "words": 85,
    "busy": 3.2,
    "small": [],
    "touch": [],
    "off": []
   },
   {
+   "id": "ask-physics",
+   "words": 89,
+   "busy": 2.1,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-geometry",
+   "words": 100,
+   "busy": 2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-fluid",
+   "words": 98,
+   "busy": 2.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-efficiency",
+   "words": 81,
+   "busy": 1.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-trust",
+   "words": 90,
+   "busy": 0.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-nature",
+   "words": 74,
+   "busy": 7.6,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-emergence",
+   "words": 98,
+   "busy": 3.5,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-moore",
+   "words": 89,
+   "busy": 2.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-compute",
+   "words": 88,
+   "busy": 6.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-time",
+   "words": 102,
+   "busy": 1.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-build",
+   "words": 97,
+   "busy": 1.8,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-copy",
+   "words": 96,
+   "busy": 2.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-body",
+   "words": 100,
+   "busy": 2.1,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
    "id": "ask-humans",
-   "words": 0,
+   "words": 103,
    "busy": 5.3,
    "small": [],
    "touch": [],
