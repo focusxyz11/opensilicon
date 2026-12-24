@@ -9,7 +9,7 @@ import { thingsAt } from '../lab/things.js';
 import line, { FIRST, GOAL, MOST, evenly } from '../engines/line.js';
 import road, { HALF, LONG, SPAN, TEAR, roadOf, spread } from '../engines/road.js';
 
-const run = (e, i) => runEngine(e, i), sizes = (...n) => Object.fromEntries(n.map((x, k) => [`size${k + 2}`, x]));
+const run = (e, i) => runEngine(e, i), grows = (...n) => Object.fromEntries(n.map((x, k) => [`grow${k + 2}`, x]));
 
 test('every way out of these pictures leads to a thing that is there', () => {
   for (const q of ['build', 'time']) {
@@ -19,19 +19,26 @@ test('every way out of these pictures leads to a thing that is there', () => {
   }
 });
 
-test('a line of machines: ten times as large by a steady line, by a bold beginning or by a bold end, and by a hand from outside', () => {
-  const steady = run(line, { slip: 0.06, ...evenly(1.65) }), early = run(line, { slip: 0.04, ...sizes(16, 30, 46, 64, 82) }), late = run(line, { slip: 0.035, ...sizes(12, 18, 29, 48, 82) });
+test('a line of machines: ten times as large by a steady line, by a bold beginning or by a bold end, and never by one pull or one click', () => {
+  const steady = run(line, { slip: 0.06, ...evenly(1.65) }), early = run(line, { slip: 0.04, ...grows(2, 1.88, 1.53, 1.4, 1.3) }), late = run(line, { slip: 0.035, ...grows(1.5, 1.5, 1.61, 1.66, 1.71) });
   for (const [n, o] of Object.entries({ steady, early, late })) assert.ok(o.passes, `${n}: ${o.verdict}`);
   assert.ok(late.values.checking < early.values.checking && late.values.wrong > early.values.wrong, 'and what one saves in checking it has in wrong parts');
-  const start = { slip: 0.06, ...evenly(2) }, helped = run(line, { ...start, mended4: 1 });
-  assert.ok(!run(line, start).passes && run(line, start).values.works === 3 && helped.values.works > 3 && helped.values.mended > 0);
-  /* no pull at the hands alone does it from there */
-  for (let k = 0; k <= 60; k++) assert.ok(!run(line, { ...start, slip: 0.01 * 25 ** (k / 60) }).passes, `${k}`);
+  for (const start of [{ slip: 0.07, ...evenly(2) }, { slip: 0.06, copied: 1, ...evenly(1.65) }]) {
+    assert.ok(!run(line, start).passes);
+    for (let k = 0; k <= 60; k++) assert.ok(!run(line, { ...start, slip: 0.01 * 25 ** (k / 60) }).passes, `hands ${k}`);
+    for (let n = 2; n <= 6; n++) { for (let r = 0.4; r <= 3; r += 0.05) assert.ok(!run(line, { ...start, [`grow${n}`]: r }).passes, `${n}: ${r}`); for (const click of ['mended', 'read']) assert.ok(!run(line, { ...start, [click + n]: 1 }).passes, click + n); }
+  }
+  /* one that is mended goes on building, and the line did not do it; and mending changes no size */
+  const start = { slip: 0.07, ...evenly(2) }, helped = run(line, { ...start, mended3: 1 });
+  assert.ok(helped.values.works > run(line, start).values.works && helped.values.mended > 0 && !run(line, { slip: 0.06, ...evenly(1.65), mended3: 1 }).passes);
+  assert.equal(helped.made[2].parts, run(line, start).made[2].parts);
 });
 
-test('a larger child is a less checked one, and no machine is asked for more than a life can build', () => {
-  let last = -1; for (let n = 8; n <= 18; n++) { const m = run(line, { slip: 0.05, size2: n }).made[1]; assert.ok(m.parts <= m.most + 1e-9 && m.was >= last); last = m.was; }
-  for (const slip of [0.02, 0.05, 0.2]) for (const m of run(line, { slip, ...evenly(3) }).made) assert.ok(m.parts <= MOST);
+test('a larger child is a less checked one; a life is spent once, and nobody builds past its end; all keep their size against their maker', () => {
+  let last = -1; for (let r = 1; r <= 2.4; r += 0.1) { const [by, m] = run(line, { slip: 0.05, grow2: r }).made; assert.ok(m.parts <= m.most + 1e-9 && m.was >= last - 1e-12 && by.builds <= 1 + 1e-9); last = m.was; }
+  for (const slip of [0.01, 0.02, 0.05, 0.2]) for (const g of [1, 1.6, 3]) for (const copied of [0, 1]) { const o = run(line, { slip, copied, read2: 1, read3: 1, ...evenly(g) }); assert.ok(o.values.checking >= 0); for (const m of o.made) { assert.ok(m.parts <= MOST); if (m.builds) assert.ok(m.builds + m.reads <= 1 + 1e-9); } }
+  const a = run(line, { slip: 0.05, ...evenly(1.4) }).made, b = run(line, { slip: 0.05, ...evenly(1.4), grow2: 1.6 }).made;
+  for (let k = 2; k < 6; k++) assert.ok(b[k].parts > a[k].parts && Math.abs(b[k].parts / b[k - 1].parts - 1.4) < 1e-9);
   assert.equal(FIRST * GOAL, 80);
 });
 
@@ -42,6 +49,7 @@ test('where the plan is copied, what is wrong in it stays, whoever checks the pa
   const mended = run(line, { ...i, mended3: 1 }); assert.equal(mended.made[2].wrong, 0); assert.equal(mended.made[3].plan, o.made[3].plan);
   const read = run(line, { ...i, read3: 1 }); assert.equal(read.made[2].plan, 0); assert.ok(read.made[3].plan < o.made[3].plan);
   for (const way of [{ read3: 1, read5: 1 }, { read2: 1, read3: 1, read4: 1, read5: 1 }]) assert.ok(run(line, { ...i, ...way }).passes, JSON.stringify(way));
+  assert.ok(run(line, { slip: 0.06, copied: 1, ...evenly(1.65), read3: 1, read5: 1 }).passes);
 });
 
 /* the three worlds the question opens with, as they lie on a tall page (high: 1.4) and a low one (1) */
