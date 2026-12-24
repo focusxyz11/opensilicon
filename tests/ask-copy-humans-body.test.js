@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { runEngine } from '../engines/contract.js';
 import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
-import grip, { KINDS, SQUEEZE, asInput as shape, outlineOf } from '../engines/grip.js';
+import grip, { FROM, KINDS, SQUEEZE, asInput as shape, feltAt, outlineOf } from '../engines/grip.js';
 import looking, { ASKED, CROWD, MIDDLE, NAMES, WIDEST, fits, vaseAt, yoursFor } from '../engines/looking.js';
 import scribe, { COPIES, FIRST, LESSONS, armsOf, asInput, lineOf } from '../engines/scribe.js';
 
@@ -78,13 +78,14 @@ test('two who wish: the one fits both from the start, and is ruled out when both
 
 const START = { soft: 0.045, squeeze: 0.12, knows: 0 }, hand = (kind, i, points = outlineOf(kind)) => runEngine(grip, { ...START, kind, ...shape(points), ...i });
 
-test('a hand that knows little: by softness and force, by a third of the shape, or by a kinder thing; and by nothing alone', () => {
-  const ways = [{ blind: { soft: 0.09, squeeze: 0.4 }, third: { soft: 0.05, squeeze: 0.2 }, kind: { soft: 0.05, squeeze: 0.2 } }, { blind: { soft: 0.2, squeeze: 0.4 }, third: { soft: 0.12, squeeze: 0.22 }, kind: { soft: 0.12, squeeze: 0.25 } }, { blind: { soft: 0.09, squeeze: 0.4 }, third: { soft: 0.05, squeeze: 0.2 }, kind: { soft: 0.05, squeeze: 0.2 } }];
+test('a hand that knows little: by softness and force, by a third of the edge, or by a kinder thing; and by nothing alone', () => {
+  const ways = [{ blind: { soft: 0.1, squeeze: 0.4 }, third: { soft: 0.06, squeeze: 0.25 }, kind: { soft: 0.045, squeeze: 0.2 } }, { blind: { soft: 0.2, squeeze: 0.42 }, third: { soft: 0.1, squeeze: 0.3 }, kind: { soft: 0.1, squeeze: 0.25 } }, { blind: { soft: 0.1, squeeze: 0.46 }, third: { soft: 0.06, squeeze: 0.3 }, kind: { soft: 0.045, squeeze: 0.25 } }];
   KINDS.forEach((k, kind) => {
     assert.ok(!hand(kind, {}).held, k.id);
-    for (let j = 0; j <= 40; j++) { assert.ok(!hand(kind, { soft: 0.02 * 20 ** (j / 40) }).passes, `${k.id}, only softer`); assert.ok(!hand(kind, { squeeze: Math.min(SQUEEZE[1], SQUEEZE[0] + (SQUEEZE[1] - SQUEEZE[0]) * j / 40) }).passes, `${k.id}, only harder`); assert.ok(!hand(kind, { knows: j / 40 }).passes, `${k.id}, only better known`); }
+    for (let j = 0; j <= 40; j++) { assert.ok(!hand(kind, { soft: 0.025 * 9.99 ** (j / 40) }).passes, `${k.id}, only softer`); assert.ok(!hand(kind, { squeeze: Math.min(SQUEEZE[1], SQUEEZE[0] + (SQUEEZE[1] - SQUEEZE[0]) * j / 40) }).passes, `${k.id}, only harder`); assert.ok(!hand(kind, { knows: j / 40 }).passes, `${k.id}, only better known`); }
     const { blind, third, kind: kinder } = ways[kind], round = outlineOf(kind).map(r => 1 + (r - 1) * 0.4);
     assert.ok(hand(kind, blind).passes, `${k.id}, blind`); assert.ok(!hand(kind, third).passes && hand(kind, { ...third, knows: 1 / 3 }).passes, `${k.id}, a third`); assert.ok(!hand(kind, kinder).passes && hand(kind, kinder, round).passes, `${k.id}, rounder`);
   });
-  assert.ok(hand(1, { soft: 0.09, squeeze: 0.4 }).crushed && !hand(0, { soft: 0.09, squeeze: 0.4 }).crushed, 'what lifts a stone crushes a fruit');
+  assert.ok(hand(1, { soft: 0.1, squeeze: 0.4 }).crushed && !hand(0, { soft: 0.1, squeeze: 0.4 }).crushed, 'what lifts a stone crushes a fruit');
+  assert.ok(feltAt(FROM + 1, 1 / 3) === 1 && feltAt(FROM + 3, 1 / 3) === 0 && feltAt(FROM - 0.1, 1) === 1 && feltAt(FROM + 0.1, 0) === 0, 'it knows what it has felt, and nothing else');
 });
