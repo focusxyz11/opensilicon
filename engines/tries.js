@@ -1,12 +1,14 @@
 /* One wire that must touch every pin on a sheet, found two ways. By an idea: from the leftmost pin, always to the nearest
    that is left. By blind trying: begin with the pins in any order, turn a piece of it round, and keep that if the whole
-   wire got shorter; it knows nothing else. Both are run, on the same pins, and the dice are always the same ones. Turning a
-   piece round is the oldest trick for this task (2-opt, Croes 1958), here with nothing to say which piece. A pin that is
-   just being moved is loose: both wires keep the way they were laid and stretch after it, until it is let go. */
+   wire got shorter; it knows nothing else (2-opt, Croes 1958, here with nothing to say which piece). It is tried fifteen
+   times, always with the same dice, and the one in the middle is the one that is shown: what is seen is what trying does,
+   and not one lucky throw. A pin that is just being moved is loose: the idea answers at once, while the wire that was found
+   keeps its way and stretches after it, until it is let go;
+   only how long the wire would be after the tries that are paid for is known at once. */
 
 import { mulberry } from './copies.js';
 
-export const PAID = 1000, MOST = 20000, MANY = 60, WIDE = 4.6, SLIM = 1.5, GOAL = 0.9;   // the tries that are paid for, and the most there are; the most pins; how wide the sheet is for its height, and on a small page; how short the wire should be against the idea's
+export const PAID = 1000, MOST = 20000, MANY = 60, RUNS = 15, WIDE = 4.6, SLIM = 1.5, GOAL = 0.9;   // the tries that are paid for, and the most there are; the most pins; how wide the sheet is for its height, and on a small page; how short the wire should be against the idea's
 const kept = new Map(), far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
 const long = (P, o) => { let s = 0; for (let i = 1; i < o.length; i++) s += far(P[o[i - 1]], P[o[i]]); return s; };
 
@@ -27,18 +29,27 @@ function nearest(P, on) {
   while (left.size) { let to = -1, d = Infinity; for (const j of left) { const q = far(P[o.at(-1)], P[j]); if (q < d - 1e-9) { d = q; to = j; } } o.push(to); left.delete(to); }
   return o;
 }
-/* every wire it kept, one after the other, with the try that found it */
-function blind(P, first) {
-  const n = first.length, r = mulberry(77 + n), o = [...first], out = [{ t: 1, o: [...o] }];
-  for (let t = 1; t <= MOST; t++) {
+/* one run of blind trying; each: told of every wire it keeps, and of the try that found it */
+function blind(P, first, seed, most, each) {
+  const n = first.length, r = mulberry(seed), o = [...first];
+  let l = long(P, o);
+  for (let t = 1; t <= most; t++) {
     let i = Math.floor(r() * n), j = Math.floor(r() * n), d = 0;
     if (i > j) [i, j] = [j, i];
     if (i > 0) d += far(P[o[i - 1]], P[o[j]]) - far(P[o[i - 1]], P[o[i]]);
     if (j < n - 1) d += far(P[o[i]], P[o[j + 1]]) - far(P[o[j]], P[o[j + 1]]);
-    if (d < -1e-9) { for (let a = i, b = j; a < b; a++, b--) [o[a], o[b]] = [o[b], o[a]]; out.push({ t, o: [...o] }); }
+    if (d < -1e-9) { for (let a = i, b = j; a < b; a++, b--) [o[a], o[b]] = [o[b], o[a]]; l += d; each?.(t, o); }
   }
-  return out;
+  return l;
 }
+/* both wires on these pins; the run in the middle after the tries that are paid for, and how long its wire is then */
+const quick = new Map(), keep = (m, most, k, f) => { if (!m.has(k)) { if (m.size > most) m.clear(); m.set(k, f()); } return m.get(k); };
+const both = (P, wide, after) => keep(quick, 200, `${after}|${wide}|${P}`, () => {
+  const on = [...P.keys()].filter(k => P[k][0] >= 0 && P[k][0] <= wide && P[k][1] >= 0 && P[k][1] <= 1), idea = on.length ? nearest(P, on) : [], first = after ? idea : on;
+  const [paid, seed] = on.length < 2 ? [0, 0] : Array.from({ length: RUNS }, (_, k) => [blind(P, first, 77 + k, PAID), 77 + k]).sort((a, b) => a[0] - b[0])[RUNS >> 1];
+  return { on, idea, first, paid, seed };
+});
+const laying = (P, wide, after) => keep(kept, 40, `${after}|${wide}|${P}`, () => { const { first, seed } = both(P, wide, after), out = [{ t: 1, o: [...first] }]; if (first.length > 1) blind(P, first, seed, MOST, (t, o) => out.push({ t, o: [...o] })); return out; });
 const place = Array.from({ length: MANY }, (_, k) => [`x${k}`, `y${k}`]), first = spread(40);
 /* pins as numbers for the engine; one that is not there, or lies beside the sheet, is not joined */
 export const asInput = P => Object.fromEntries(place.flatMap(([x, y], k) => [[x, P[k]?.[0] ?? -1], [y, P[k]?.[1] ?? -1]]));
@@ -54,15 +65,15 @@ export default {
   },
   outputs: { tries: { unit: 'tries', kind: 'modeled' }, wire: { unit: "times the idea's wire", kind: 'modeled' }, pins: { unit: 'pins joined', kind: 'modeled' } },
   run(input) {
-    const { tries, wide, after, loose } = input, at = place.map(([x, y]) => [input[x], input[y]]), laid = at.map((p, k) => (k === loose ? [input.wasX, input.wasY] : p)), key = `${after}|${wide}|${laid}`;
-    if (!kept.has(key)) { if (kept.size > 40) kept.clear(); const on = [...laid.keys()].filter(k => laid[k][0] >= 0 && laid[k][0] <= wide && laid[k][1] >= 0 && laid[k][1] <= 1), idea = on.length ? nearest(laid, on) : []; kept.set(key, { on, idea, found: on.length > 1 ? blind(laid, after ? idea : on) : [{ t: 1, o: idea }] }); }
-    const { on, idea, found } = kept.get(key), one = Math.max(1e-6, long(at, idea)), upTo = t => { let a = 0, b = found.length - 1; while (a < b) { const m = (a + b + 1) >> 1; if (found[m].t <= t) a = m; else b = m - 1; } return found[a]; }, now = upTo(tries), wire = long(at, now.o) / one;
+    const { tries, wide, after, loose } = input, at = place.map(([x, y]) => [input[x], input[y]]), laid = at.map((p, k) => (k === loose ? [input.wasX, input.wasY] : p));
+    const { on, idea, paid } = both(at, wide, after), found = laying(laid, wide, after), one = Math.max(1e-6, long(at, idea)), lengths = found.map(f => long(at, f.o)), now = found.findLastIndex(f => f.t <= tries), length = tries === PAID ? paid : lengths[now], wire = length / one, shown = x => Math.round(x * 100) / 100;
     return {
-      values: { tries: Math.round(tries), wire, pins: on.length }, passes: on.length > 2 && wire <= GOAL && tries <= PAID,
+      values: { tries: Math.round(tries), wire, pins: on.length }, passes: on.length > 2 && (loose < 0 || tries === PAID) && shown(wire) <= GOAL && tries <= PAID,
       verdict: wire < 1 ? 'Blind trying found the shorter wire.' : 'The idea has the shorter wire.', tradeoffs: ['Every try has to be paid for, and more pins need many more of them.'],
-      at, on, idea, found: now.o, paid: long(at, upTo(PAID).o) / one,
+      /* and how long they are, in heights of the sheet: the wires, what is found in the tries that are paid for, and the shortest */
+      at, on, idea, found: found[now].o, long: { idea: long(at, idea), found: length, paid, least: Math.min(...lengths) },
       /* the fewest tries that make the wire this short, or as short as it gets */
-      triesFor: short => { let best = found[0], l = Infinity; for (const f of found) { const w = long(at, f.o) / one; if (w < l - 1e-9) { l = w; best = f; } if (w <= short) return f.t; } return best.t; }
+      triesFor: short => { const k = lengths.findIndex(l => l <= short + 1e-9); return found[k < 0 ? lengths.indexOf(Math.min(...lengths)) : k].t; }
     };
   }
 };
