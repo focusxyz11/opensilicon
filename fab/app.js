@@ -17,7 +17,7 @@ import { createBoxes } from '../kit/boxes.js';
 import { createDials } from '../kit/dials.js';
 import { createTouch, first } from '../kit/touch.js';
 import { createSpine } from '../kit/spine.js';
-import { createWays } from '../kit/ways.js';
+import { createWays, hashOf } from '../kit/ways.js';
 import { createStack, PILE, viewOf } from '../places/stack/index.js';
 import { LAYERS } from '../lab/atlas.js';
 import { word } from '../words/index.js';
@@ -114,7 +114,7 @@ const spine = createSpine(frame, { onGo: i => pick(i), onHome: () => pick(null),
 const redo = createRedesign({ stage, kit, frame, names, say, still: () => still() });
 const beside = createBeside({ stage, redo, names, say, still: () => still() });
 const closer = createCloser(frame, { say, still: () => still(), onThing: id => look(id) });
-const toLab = at => { const url = ways_.root.querySelector('a').href; location.href = at ? `${url.split('#')[0]}#${at}` : url; };
+const toLab = at => { const url = ways_.root.querySelector('a').href; location.href = at ? url.split('#')[0] + hashOf(at) : url; };
 
 /* what is being made: names for the one or two things that are new, on the picture */
 const G = SIZE.gatePitch, MARKS = {

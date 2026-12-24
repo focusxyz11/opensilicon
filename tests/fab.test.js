@@ -22,7 +22,7 @@ import { DIE } from '../places/chip/size.js';
 import { LAYERS as STACK } from '../lab/atlas.js';
 import W from '../words/en/fab.js';
 import TOLD from '../words/en/stories/fab.js';
-import { THINGS as MADE, partsOf } from '../fab/things.js';
+import { THINGS as MADE, madeAt, partsOf } from '../fab/things.js';
 import { THINGS } from '../lab/things.js';
 import { plain } from '../fab/closer.js';
 
@@ -111,6 +111,10 @@ test('what is made can be looked at closely: a short story for every thing, and 
       }
     }
   }
+  /* the lab and the factory lead to each other: a thing of the lab has one place where it is made, and both are there */
+  const same = Object.values(MADE).flatMap(o => Object.values(o).flatMap(s => (s.lab ?? '').split(' ').filter(Boolean)));
+  assert.equal(new Set(same).size, same.length);
+  for (const k of same) { const [place, id] = k.split('.'), p = partsOf(madeAt(place, id)); assert.ok(Object.entries(THINGS).some(([a, l]) => a.startsWith(`${place}/`) && l.split(' ').includes(id)), k); assert.ok(isStep(p.room, p.step) && MADE[p.room][p.id], `${k}: ${madeAt(place, id)}`); }
   /* and every thing that a sentence under the picture names is there */
   for (const [room, own] of [['crystal', W.crystal.steps], ['wafer', W.wafer.steps], ['box', W.box.steps], ['join', W.join.steps], ['mind', W.mind.steps], ['spot', { ...W.steps, ...W.loops }]]) for (const [k, s] of Object.entries(own)) for (const to of tiesIn(s.lead)) assert.ok(MADE[room][to], `${room}.${k} leads to ${to}`);
 });

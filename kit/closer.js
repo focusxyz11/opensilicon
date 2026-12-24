@@ -1,13 +1,15 @@
 /* A thing, looked at closely. The picture brings it forward and lets all the rest step back (kit/stage.js, forward; the
    view leans toward it in kit/app.js), and beside it stands its story: what it is, how large, what it does just now, what
    would be without it; one thing to try on it, with the slider that stands under it; and the ways on, always several and
-   never a next one: into it, to the same thing met elsewhere, to a question it raises, to its page. What it touches is
+   never a next one: into it, to where it is made, to the same thing met elsewhere, to a question it raises, to its page. What it touches is
    named in the story itself, and those words lead there. The words of a thing have one home (words/<language>/stories). */
 
 import { find, LAYERS } from '../lab/atlas.js';
 import { alsoAt, linksOf, splitThing } from '../lab/things.js';
 import { part, storyOf, word } from '../words/index.js';
 import { phrase, fillIn } from './words.js';
+import { madeAt } from '../fab/things.js';
+import { toMade } from './ways.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const TIE = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
@@ -29,6 +31,9 @@ export function tellThing(story, line) {
   if (story.guess) say('guessed', word('lab.frame.guess', { what: story.guess }));
   return out;
 }
+
+/* the way from a thing at work to the same thing being made, or null: a link, for that is the other page (kit/ways.js) */
+export function madeLink(place, key, machine) { const at = machine === 'today' ? madeAt(place, key) : null; if (!at) return null; const a = el('a', 'made', word('lab.closer.made')); a.href = toMade(at); return a; }
 
 /* onThing(to): to another thing, by its address, or by its key alone when it is in this picture; onAct(act): what a click on
    it does; onAsk(id): a big question; onRead(): its page; onWhole(): the place it is in, whole again; onBack(): where the visitor was, if that was
@@ -54,7 +59,9 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
     ways.append(el('p', '', word('lab.page.asks')));
     if (into) ways.append(button('into', word('lab.closer.into', { layer: word(`${into}.rail`) }), () => onAct(t.act)));
     else if (t.act && 'to' in t.act) ways.append(button('into', word('lab.closer.there'), () => onAct(t.act)));
-    for (const to of elsewhereOf(t.address, t.id, t.met, story.try ? 1 : 2)) { const { address, id } = splitThing(to), b = find(address), other = part(b.place, id, values, b.machine), plain = !other.name.includes('{'), k = button('also', plain ? other.name : word(`${b.place}.rail`), () => onThing(to)); k.append(el('small', '', b.machine !== 'today' ? word(`${b.machine}.rail`) : [...(a.machine === 'today' ? [] : [word('whole.machine')]), ...(b.place === a.place || !plain ? [] : [word(`${b.place}.rail`)]), word(`lab.levels.${b.level}.name`)].join(' · '))); ways.append(k); }
+    const made = madeLink(a.place, t.id, a.machine);
+    if (made) ways.append(made);
+    for (const to of elsewhereOf(t.address, t.id, t.met, story.try || made ? 1 : 2)) { const { address, id } = splitThing(to), b = find(address), other = part(b.place, id, values, b.machine), plain = !other.name.includes('{'), k = button('also', plain ? other.name : word(`${b.place}.rail`), () => onThing(to)); k.append(el('small', '', b.machine !== 'today' ? word(`${b.machine}.rail`) : [...(a.machine === 'today' ? [] : [word('whole.machine')]), ...(b.place === a.place || !plain ? [] : [word(`${b.place}.rail`)]), word(`lab.levels.${b.level}.name`)].join(' · '))); ways.append(k); }
     const q = links.asks ?? t.asks;
     if (q) ways.append(button('asks-big', word(`questions.${q}.ask`), () => onAsk(q)));
     const foot = el('div', 'closer-foot');

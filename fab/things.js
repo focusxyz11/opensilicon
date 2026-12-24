@@ -1,6 +1,6 @@
 /* What can be looked at closely where things are made, by its room and its key: the step that brings it (`by`: time can be run
    through it once more; `when`: how far into that step it is seen best, if not at its end), and where else it is met (`ways`): an address of the lab, or one of this page. Its words are in
-   words/en/stories/fab.js, where it lies is said by its picture (places/fab/, things()), and what can be done to a thing of
+   words/en/stories/fab.js; `lab`: which things of the lab are the same thing at work, so that each leads to where it is made. Where it lies is said by its picture (places/fab/, things()), and what can be done to a thing of
    the factory by fab/line.js. Address: `#crystal-pull.seed`, `#rowsPrint.mask`, `#line-track`. */
 export const THINGS = {
   line: {
@@ -14,27 +14,30 @@ export const THINGS = {
   },
   crystal: {
     lumps: { by: 'melt', when: 0.1, ways: ['atom/real.silicon'] }, melt: { by: 'melt', ways: ['#line-crystal'] }, pot: { ways: ['#line-crystal'] }, heater: { ways: ['#line-crystal'] },
-    seed: { by: 'dip', ways: ['atom/real.silicon'] }, edge: { by: 'pull', ways: ['atom/real.silicon'] }, crystal: { by: 'pull', ways: ['atom/real.silicon', '#films.sheet'] }, wafer: { by: 'saw', ways: ['#wafer-blank', '#bare'] }
+    seed: { by: 'dip', ways: ['atom/real.silicon'] }, edge: { by: 'pull', ways: ['atom/real.silicon'] }, crystal: { lab: 'atom.silicon', by: 'pull', ways: ['atom/real.silicon', '#films.sheet'] }, wafer: { lab: 'chip.silicon', by: 'saw', ways: ['#wafer-blank', '#bare'] }
   },
   wafer: {
-    chip: { by: 'print', ways: ['chip/real.chip', '#join-chip.chip'] }, bad: { by: 'try', ways: ['#line-fans', '#line'] }, mask: { by: 'print', when: 0.6, ways: ['#line-masks', '#rowsPrint.mask'] }, light: { by: 'print', when: 0.6, ways: ['#line-print', '#rowsPrint.lit'] }, rim: { ways: ['#crystal-wafer.wafer'] }
+    chip: { lab: 'chip.chip', by: 'print', ways: ['chip/real.chip', '#join-chip.chip'] }, bad: { by: 'try', ways: ['#line-fans', '#line'] }, mask: { by: 'print', when: 0.6, ways: ['#line-masks', '#rowsPrint.mask'] }, light: { by: 'print', when: 0.6, ways: ['#line-print', '#rowsPrint.lit'] }, rim: { ways: ['#crystal-wafer.wafer'] }
   },
   box: {
-    board: { ways: ['machine/real.board'] }, package: { by: 'packages', ways: ['#join-chip', 'package/real'] }, cooler: { by: 'coolers', ways: ['machine/real.cooler'] }, between: { by: 'between', ways: ['machine/real.between'] },
-    supply: { by: 'power', ways: ['machine/real.supply'] }, port: { by: 'power', ways: ['#mind-many'] }, road: { ways: ['machine/real.between'] }
+    board: { lab: 'machine.board', ways: ['machine/real.board'] }, package: { lab: 'machine.package', by: 'packages', ways: ['#join-chip', 'package/real'] }, cooler: { lab: 'machine.cooler', by: 'coolers', ways: ['machine/real.cooler'] }, between: { lab: 'machine.between', by: 'between', ways: ['machine/real.between'] },
+    supply: { lab: 'machine.supply', by: 'power', ways: ['machine/real.supply'] }, port: { by: 'power', ways: ['#mind-many'] }, road: { ways: ['machine/real.between'] }
   },
   join: {
-    silicon: { by: 'sheet', ways: ['package/cutaway.silicon'] }, chip: { by: 'chip', ways: ['chip/real.chip', '#wafer-pick.chip'] }, memory: { by: 'memory', ways: ['package/cutaway.memory', '#order-switches-wires-film'] }, blank: { by: 'memory', ways: ['package/real.blank'] },
-    road: { by: 'sheet', ways: ['package/cutaway.road'] }, board: { by: 'board', ways: ['package/cutaway.board', '#box-packages'] }
+    silicon: { lab: 'package.silicon', by: 'sheet', ways: ['package/cutaway.silicon'] }, chip: { lab: 'package.chip package.smallBumps', by: 'chip', ways: ['chip/real.chip', '#wafer-pick.chip'] }, memory: { lab: 'package.memory package.through', by: 'memory', ways: ['package/cutaway.memory', '#order-switches-wires-film'] }, blank: { lab: 'package.blank', by: 'memory', ways: ['package/real.blank'] },
+    road: { lab: 'package.road', by: 'sheet', ways: ['package/cutaway.road'] }, board: { lab: 'package.board', by: 'board', ways: ['package/cutaway.board', '#box-packages'] }
   },
-  mind: { number: { by: 'read', ways: ['mind/larger.chances'] }, others: { by: 'many', ways: ['mind/larger.looks', '#line-hall'] } },
+  mind: { number: { lab: 'mind.chances', by: 'read', ways: ['mind/larger.chances'] }, others: { lab: 'mind.layers mind.looks', by: 'many', ways: ['mind/larger.looks', '#line-hall'] } },
   spot: {
-    silicon: { ways: ['switch/cutaway.silicon', '#crystal-pull.crystal'] }, sige: { by: 'films', ways: ['#free'] }, sheet: { by: 'films', ways: ['switch/cutaway.sheet'] }, standin: { by: 'standCover', ways: ['#pull'] },
-    spacer: { by: 'sides', ways: ['switch/cutaway.spacer'] }, doped: { by: 'endsGrow', ways: ['switch/cutaway.source'] }, glass: { by: 'glass', ways: ['#line-cover'] }, oxide: { by: 'wrap', ways: ['switch/cutaway.oxide'] },
-    gate: { by: 'wrap', ways: ['switch/cutaway.gate'] }, contact: { by: 'plugs', ways: ['switch/cutaway.contact'] }, copper: { by: 'wire-fill-1', ways: ['#line-fill', 'switch/cutaway.copper'] },
+    silicon: { lab: 'switch.silicon', ways: ['switch/cutaway.silicon', '#crystal-pull.crystal'] }, sige: { by: 'films', ways: ['#free'] }, sheet: { lab: 'switch.sheet switch.atoms', by: 'films', ways: ['switch/cutaway.sheet'] }, standin: { by: 'standCover', ways: ['#pull'] },
+    spacer: { lab: 'switch.spacer', by: 'sides', ways: ['switch/cutaway.spacer'] }, doped: { lab: 'switch.ends switch.source switch.drain switch.from switch.to atom.other', by: 'endsGrow', ways: ['switch/cutaway.source'] }, glass: { by: 'glass', ways: ['#line-cover'] }, oxide: { lab: 'switch.oxide atom.skin', by: 'wrap', ways: ['switch/cutaway.oxide'] },
+    gate: { lab: 'switch.gate switch.pull gate.switch gate.n gate.p chip.switches blocks.gate', by: 'wrap', ways: ['switch/cutaway.gate'] }, contact: { lab: 'switch.contact', by: 'plugs', ways: ['switch/cutaway.contact'] }, copper: { lab: 'switch.copper gate.out gate.rails gate.output gate.groundRail gate.supplyRail chip.layer topwires.power topwires.signal wiring.supply wiring.published wiring.guessed lowwires.supply lowwires.published', by: 'wire-fill-1', ways: ['#line-fill', 'switch/cutaway.copper'] },
     resist: { by: 'rowsPrint', ways: ['#line-print', '#rowsCarve'] }, lit: { by: 'rowsPrint', when: 0.72, ways: ['#wafer-print.light'] }, mask: { by: 'rowsPrint', when: 0.6, ways: ['#line-masks', '#wafer-print.mask'] }
   }
 };
+/* where a thing of the lab is made, by its place and key: an address of this page, or null */
+const MADE = Object.fromEntries(Object.entries(THINGS).flatMap(([room, all]) => Object.entries(all).flatMap(([id, { lab = '', by }]) => lab.split(' ').filter(Boolean).map(k => [k, `#${room === 'spot' ? '' : `${room}-`}${by ?? { spot: 'bare', box: 'on' }[room]}.${id}`]))));
+export const madeAt = (place, id) => MADE[`${place}.${id}`] ?? null;
 /* an address of this page in its parts: { room, step, id } */
 export function partsOf(to) {
   const [at, id = null] = to.replace('#', '').split('.'), m = at.match(/^(line|crystal|wafer|box|join|mind|order)(?:-(.+))?$/);

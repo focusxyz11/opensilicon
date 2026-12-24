@@ -142,6 +142,7 @@ export default {
     flip: 'Flip it',
     into: 'Into the {layer}',
     there: 'Go there',
+    made: 'How it is made',
     read: 'Read about it',
     whole: 'The whole {layer}',
     back: 'Back to the {layer}',
