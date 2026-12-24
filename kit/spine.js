@@ -81,7 +81,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
         n.b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateY(-50%) scale(${k.toFixed(3)})`;
         n.b.style.setProperty('--g', gathered.toFixed(3));
         n.b.setAttribute('aria-current', gathered > 0.5 && here === i && !wires ? 'true' : 'false');
-        for (const e of [n.b, n.take]) { e.classList.toggle('hot', i === problem); e.classList.toggle('over', eyes ? named.includes(i) : (list ? held_ : named) === i); e.classList.toggle('rests', gathered < 0.5 && active !== null && active !== i); }
+        for (const e of [n.b, n.take]) { e.classList.toggle('hot', i === problem && !(eyes && named.includes(i)));   /* what another machine does about it is no problem */ e.classList.toggle('over', eyes ? named.includes(i) : (list ? held_ : named) === i); e.classList.toggle('rests', gathered < 0.5 && active !== null && active !== i); }
         n.take.classList.toggle('tells', eyes ? named.includes(i) : told === i);
         n.take.style.opacity = seen.toFixed(3);
         n.take.style.visibility = seen > 0.02 ? 'visible' : 'hidden';

@@ -46,8 +46,8 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   let held = false, set = null;   // set: what it stands at
   slider.addEventListener('pointerdown', () => { held = true; });
   for (const up of ['pointerup', 'pointercancel']) addEventListener(up, () => { held = false; });
-  slider.addEventListener('input', () => onPull(kind, valueAt(kind, Number(slider.value))));
-  slider.addEventListener('keydown', e => { const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (by) { e.preventDefault(); onPull(kind, pulled(kind, set, by * (e.shiftKey ? 5 : 1))); } });   // by keyboard every press is one step that changes something
+  slider.addEventListener('input', () => { set = valueAt(kind, Number(slider.value)); onPull(kind, set); });
+  slider.addEventListener('keydown', e => { const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (by) { e.preventDefault(); set = pulled(kind, set, by * (e.shiftKey ? 5 : 1)); onPull(kind, set); } });   // by keyboard every press is one step that changes something
 
   /* the race: today's machine, the same with what was changed in it, and every other, by one measure at a time (lab/measures.js),
      with a line as long as that is beside the most. The measure's name stands over the numbers; click it, and they are judged
