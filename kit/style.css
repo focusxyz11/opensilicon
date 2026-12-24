@@ -39,8 +39,8 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 .follow:hover { text-decoration: underline; text-underline-offset: 3px; }
 .level-line.new span { color: var(--accent-ink); font-weight: 600; }
 .level-line.followed span { color: var(--heat); font-weight: 600; }
-.read-on, .step, .other, .look, .to-contents { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
-.read-on:hover, .other:hover, .look:hover, .to-contents:hover { text-decoration: underline; text-underline-offset: 3px; }
+.read-on, .step, .other, .look, .to-contents, .share { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
+.read-on:hover, .other:hover, .look:hover, .to-contents:hover, .share:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .clock { width: fit-content; margin: 0 auto 8px; border-radius: 2px; background: color-mix(in srgb, var(--paper) 88%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--paper) 88%, transparent); font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; }   /* on paper of its own: the picture may come down that far */
 .clock i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--accent); transition: background 0.1s; }
@@ -118,7 +118,7 @@ body.reading .page-tools { visibility: visible; }
 #frame .page * { pointer-events: auto; }
 #frame .page .crossing { pointer-events: none; }
 body:not(.reading) #frame .page * { pointer-events: none; }
-.read-on:focus-visible, .step:focus-visible, .other:focus-visible, .look:focus-visible, .to-contents:focus-visible, .follow:focus-visible, .text-size:focus-visible, .page button:focus-visible, .find > button:focus-visible, .n:focus-visible, .ref:focus-visible, .best:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.read-on:focus-visible, .share:focus-visible, .step:focus-visible, .other:focus-visible, .look:focus-visible, .to-contents:focus-visible, .follow:focus-visible, .text-size:focus-visible, .page button:focus-visible, .find > button:focus-visible, .n:focus-visible, .ref:focus-visible, .best:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* where today's machine is held up, and a way there */
 .trouble { margin: 7px auto 0; max-width: 80ch; font-size: 15.5px; text-wrap: balance; }
@@ -134,11 +134,14 @@ body.whole .caption .level-line { display: none; }
 body.whole:not(.reading) .trouble { min-height: 2.9em; align-content: center; }   /* one line or two, the picture over it does not move */
 body.whole .caption .lead { font-size: 15.5px; }
 /* while a machine is changed the reasons are told beside the plates, one by one; what comes of it, only then */
-.trouble, .acts { transition: opacity 0.5s; }
-body.changing .trouble, body.changing .acts { opacity: 0; pointer-events: none; }
+.trouble, .acts, .made-as { transition: opacity 0.5s; }
+body.changing .trouble, body.changing .acts, body.changing .made-as { opacity: 0; pointer-events: none; }
 .telling { margin: 6px auto 0; font-size: 15.5px; color: var(--quiet); text-wrap: balance; }
 .telling b { font-weight: 600; color: var(--ink); }
 .telling[hidden], .telling [hidden] { display: none; }
+.made-as { margin: 4px auto 0; font-size: 15.5px; line-height: 1.4; color: var(--quiet); text-wrap: balance; }
+.made-as .share { padding: 2px 0; margin-left: 8px; }
+.made-as[hidden], .made-as [hidden] { display: none; }
 body:not(.fab) .level-line > b, .stands { display: none; }   /* the dial says it, and the list of layers */
 body.whole .caption::before { display: none; }
 body.whole .caption h1 { font-size: 38px; }

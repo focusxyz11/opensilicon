@@ -138,6 +138,9 @@ test('another machine answers a problem, goes through all eight layers, and is j
     const w = ENGLISH[x.id];
     assert.ok(MACHINES.slice(0, m).some(before => x.answers in before.troubles), `${x.id} is an answer to a problem of a machine before it`);
     assert.match(w.whatIf, /\?$/, 'it is offered as a question');
+    /* and it fails in a new way: by something that held up no machine before it, brought about with what a visitor can move */
+    const pulls = [{}, ...Object.values(x.sliders ?? {}).map(k => ({ [k]: PULL[k].max }))], brings = Object.keys(x.troubles).filter(t => !MACHINES.slice(0, m).some(before => t in before.troubles));
+    assert.ok(brings.some(t => pulls.some(change => all.some(n => waitAt(n, m, change).limit === t))), `${x.id} is held up by nothing that did not hold up a machine before it`);
     assert.deepEqual(MADE.filter(a => a.machine === x.id && a.level === STACK).map(a => a.place), ['whole', ...LAYERS.map(p => p.id)], `${x.id} is carried through every layer`);
     assert.deepEqual(Object.keys(w.says).sort(), Object.keys(x.says).sort());
     assert.deepEqual(Object.keys(w.lines).sort(), [...x.changes].sort(), `${x.id}: a changed layer says what it is now, and no other does`);
