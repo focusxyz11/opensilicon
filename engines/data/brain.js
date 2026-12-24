@@ -37,6 +37,20 @@ export const BRAIN = [
     figures: { arms: { value: 4, unit: 'arms' }, charges: { value: 4, unit: 'charges an arm' } }
   },
   {
+    id: 'steep-and-unlike',
+    value: 'Steeper switches save much less when no two are alike: 7 times less energy than today\'s if all were the same, 4.5 times if they differ',
+    detail: 'Strangio and others, tunnel transistors against ordinary ones, a sum of 32 bits, all simulated. Each switch was given the same chance difference, 35 mV, in both kinds, and then the voltage of the steep ones could not go below about 200 mV. They are another kind of steep switch than the borrowed one here.',
+    kind: 'peer', source: 'Strangio et al., IEEE Trans. Electron Devices (2016)', url: 'https://air.uniud.it/bitstream/11390/1083950/1/Strangio_TED_2016_IRIS.pdf', verified: '2026-12-24',
+    figures: { least: { value: 200, unit: 'mV' }, alike: { value: 7.2, unit: 'times' }, unlike: { value: 4.5, unit: 'times' } }
+  },
+  {
+    id: 'joined-in-silicon',
+    value: 'Transistors with a layer whose charges turn together have been reported down to about 40 mV for ten times the current, where 60 is the limit of ordinary ones',
+    detail: 'Alam, Si and Ye, a review of transistors with negative capacitance. Whether the layer really acts as one, and how fast it can, was not settled for them.',
+    kind: 'peer', source: 'Alam, Si and Ye, Appl. Phys. Lett. (2019)', url: 'https://arxiv.org/pdf/1903.03884', verified: '2026-12-24',
+    figures: { best: { value: 40, unit: 'mV' }, limit: { value: 60, unit: 'mV' } }
+  },
+  {
     id: 'coat-of-water',
     value: 'A grain of sodium in water has 5.5 waters close round it',
     detail: 'Galib and others, measured with X-rays: 5.5, give or take 0.3. So most have five or six.',

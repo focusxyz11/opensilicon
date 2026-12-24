@@ -16,6 +16,19 @@ export default {
   from: 'From',
   far: { name: 'How far things have to travel', share: '{far}% of the way' },
   spends: '{n} on moving, for 1 on calculating',
+  borrow: {
+    put: 'Put this gate into the machine', back: 'Give it back', whole: 'What did it do to the whole?', pull: 'Pull it over the line', held: 'Let go of it over today\'s machine.',
+    machine: 'With a borrowed gate', chips: '{alive} of {chips} chips still work', supply: 'Voltage of its switches', volts: '{volts} V',
+    joules: 'joules a word', before: 'Today\'s machine', after: 'with a borrowed gate',
+    name: 'A borrowed gate', guess: 'That it is as quick as today\'s switch, and that two of them differ as much. Nobody has built one like it.',
+    keeps: 'What it saves is calculated by the law of the race. How low it may go is calculated as for today\'s switch: the push gets smaller, the difference between two switches does not.',
+    first: 'Its charges move as one now, so it needs far less push. Lower the voltage.',
+    saves: 'A word takes {joules} joules now, not {was}. But it comes no sooner: still {words} a second.',
+    dies: 'Too low. No two switches are quite alike, and now that decides. Which voltage is still safe?',
+    wholeName: 'One part from a brain', wholeLead: 'A word takes {joules} joules, not {was}, and comes no sooner. The problem never was at the Switch.', wholeDies: 'At {volts} volts too many chips fail. Go to the Switch and give it more.',
+    packageLead: 'Calculating is nearly free now, so moving is all that is left. A better switch does not shorten the way.',
+    much: 'a borrowed gate', of: 'at {volts} volts, not {top}'
+  },
   layers: {
     whole: {
       name: 'The same eight layers, in a brain',
@@ -73,7 +86,7 @@ export default {
       keeps: 'That a grain of sodium wears {waters} waters.', guess: 'Where each water is. There is also far too much salt here for so little water, so that you find some.'
     }
   },
-  labels: { words: 'the words so far', web: 'the web', heart: 'the great vessels', fibres: 'long fibres', region: 'a region', sheet: 'the sheet', cut: 'cut open', contact: 'a contact point', branch: 'a branch', body: 'it decides', listens: 'it listens', speaks: 'it speaks', arm: 'an arm', fat: 'fat', salt: 'sodium', coat: 'its coat' },
+  labels: { words: 'the words so far', web: 'the web', heart: 'the great vessels', fibres: 'long fibres', region: 'a region', sheet: 'the sheet', cut: 'cut open', contact: 'a contact point', branch: 'a branch', body: 'it decides', listens: 'it listens', speaks: 'it speaks', arm: 'an arm', fat: 'fat', joined: 'joined charges', salt: 'sodium', coat: 'its coat' },
   parts: {
     mind: {
       words: { name: 'The words so far', line: 'What has been heard. The next one is still missing.', story: 'The same tablets as in the machine. Each word that comes wakes some places of the web behind it, and what they do together brings up a next word.' },
@@ -104,6 +117,7 @@ export default {
     switch: {
       arm: { name: 'An arm', line: 'It carries {charges} charges, and feels the push.', story: 'The gate has four arms, and each carries {charges} charges. When the voltage changes all of them slide outward, and pull the middle open. Because they are joined, a small push is enough. That is what a transistor cannot do.' },
       middle: { name: 'The way through', line: 'Shut it is too narrow for salt, open it is not.', story: 'In a transistor nothing moves but electrons, and the push only changes how easily they pass. Here the switch itself changes its shape. That makes it far slower.' },
+      joined: { name: 'Joined charges', line: 'Seven that move as one, as in a nerve.', story: 'One charge alone feels little of the push, and the warmth shakes it about. Seven joined ones feel it seven times as much, and shake no more than one. Labs have made switches a little like this, and still argue about how they work.' },
       fat: { name: 'The skin of the cell', line: 'Two layers of fat that salt cannot cross.', story: 'It does what oxide does in a transistor: it keeps apart what must stay apart, so that a voltage can stand across it. It is only a few billionths of a metre thick, and mends itself.' }
     },
     atom: {

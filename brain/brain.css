@@ -33,13 +33,18 @@ body.brain.whole .caption { left: var(--mid); bottom: 24px; width: min(38vw, 600
 .spends[hidden] { display: none; }
 
 .brain .foot { bottom: 26px; }
-.brain .control input::-webkit-slider-thumb { background: #f0642f; width: 18px; height: 18px; margin-top: -8px; } .brain .control input::-moz-range-thumb { background: #f0642f; width: 18px; height: 18px; }
+.brain .control input::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -8px; } .brain .control input::-moz-range-thumb { width: 18px; height: 18px; }
+.brain .control[data-what="far"] input::-webkit-slider-thumb { background: #f0642f; } .brain .control[data-what="far"] input::-moz-range-thumb { background: #f0642f; }
+body.brain.stack .control .race { min-height: 0; opacity: 1; } body.brain .control .alive { opacity: 1; } .brain .race[hidden] { display: none; } .brain .run { cursor: default; pointer-events: none; }
+/* the gate in the hand, and the machine that waits for it */
+#world.grip { cursor: grab; } #world .held { z-index: 4; filter: drop-shadow(0 6px 10px rgb(31 35 43 / 0.3)); }
+body.carries .side.right strong { color: var(--accent-ink); }
 .brain .control[hidden] { display: none; }
 
 @media (max-width: 900px) {
   .brain .ways { gap: 12px; } #frame .brain .ways a { font-size: 13px; }
   body.brain.stack.stack .caption { left: 50%; bottom: 20px; width: calc(100% - 28px); }
-  body.brain.stack.stack.sliding .caption { bottom: 84px; }
+  body.brain.stack.stack.sliding .caption { bottom: 84px; } body.brain.stack.stack.borrowing .caption { bottom: 196px; }
   body.brain.whole.stack .caption .lead { display: block; } .brain .lead { min-height: 4.2em; }
   .brain .acts { gap: 0 18px; flex-wrap: wrap; } .brain .acts > .big { padding: 8px 13px 9px; }
   .brain .foot { bottom: 14px; } .brain .foot .controls { grid-area: auto; width: 100%; }

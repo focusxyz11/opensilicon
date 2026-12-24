@@ -18,10 +18,10 @@ export default {
   id: 'moving',
   about: 'How much energy goes into moving for each part that goes into calculating, in a brain and in today\'s machine',
   source: 'Levy and Calvert 2021 (engines/data/brain.js); the energy of a word, as engines/wait.js has it (facts.js)',
-  inputs: { far: { unit: 'of today\'s way', range: [0, 1], default: 1 } },
+  inputs: { far: { unit: 'of today\'s way', range: [0, 1], default: 1 }, cheap: { unit: 'of what the switches of the machine take today (engines/borrow.js)', range: [0, 1], default: 1 } },
   outputs: { brain: { unit: 'to 1', kind: 'modeled' }, machine: { unit: 'to 1', kind: 'modeled' } },
-  run({ far }) {
-    const brain = (THERE + (SEND - THERE) * far) / THINK, machine = (MIND + ANSWER) * (OWN + (READ - OWN) * far) / SUMS;
+  run({ far, cheap }) {
+    const brain = (THERE + (SEND - THERE) * far) / THINK, machine = (MIND + ANSWER) * (OWN + (READ - OWN) * far * cheap) / (SUMS * Math.max(cheap, 1e-3));
     return { values: { brain, machine }, verdict: `Moving takes ${brain.toFixed(0)} parts for one of calculating in the brain, and ${machine.toFixed(0)} in the machine.`, tradeoffs: ['A shorter way saves what is lost on the way, and nothing of what the memory itself takes.'] };
   }
 };
