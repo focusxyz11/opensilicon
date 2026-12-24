@@ -218,7 +218,7 @@ export function createTrip(stage, kit) {
     const x = p[0] / N, z = p[2] / N, off = ([x0, x1, z0, z1]) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1));
     if (Math.max(Math.abs(x), Math.abs(z)) > SIDE / 2 + 0.4) return null;
     const to = PLACES.reduce((a, b) => (off(b.now) < off(a.now) ? b : a));
-    if (off(to.now) > (small ? 1.6 : 0.5)) return null;
+    if (off(to.now) > 2.6) return null;   // between two places the nearer one is meant
     const q = to.now, top = highOf(to), what = to.kind === 'memory' && !to.core ? 'shared' : to.kind;
     const told = { ...(what === 'other' ? { ...part('blocks', 'other', v), key: undefined } : part('chip', what, v)), boxes: [nm(q[0] + 0.03, q[1] - 0.03, top, top + 0.03, q[2] + 0.03, q[3] - 0.03)], proud: 0.02 * N, act: null };
     if (what === 'other') return told;

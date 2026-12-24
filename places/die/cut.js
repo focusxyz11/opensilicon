@@ -72,7 +72,7 @@ export function createCut(stage, kit) {
   const paler = new THREE.Color(), grey = new THREE.Color('#cfd2d6'), plain = new THREE.Color(), copperOnWhite = new THREE.Color();
   for (let i = 0; i < SKIN.length; i++) glass.setColorAt(i, paler.set('#ffffff'));
 
-  let q = 0, hand = false, waited = 0, opened = false, level = 0, key = '', floors = floorsAt(0), pNow = 0, small = false, to = null;
+  let q = 0, hand = false, waited = 0, opened = false, level = 0, key = '', floors = floorsAt(0), pNow = 0, small = false, to = null, close = null;
 
   /* the boxes for a pull p: a layer's wires come out as it nears its full size, and the pattern grows out of the middle;
      until then it is one plain sheet of copper */
@@ -142,7 +142,7 @@ export function createCut(stage, kit) {
     cut.front = here ? mix(side, 0, smooth(0.16, 0.5, L)) : side;
     group.visible = here && L >= 0.5 && L < GONE;
     if (!group.visible) { if (L < 0.4) { waited = 0; if (!hand) { q = 0; opened = false; } } level = L; if (!here || L >= TAKEN) come = 0; const v = here && L < TAKEN && (L > 0 || come > 0.003) ? look(L, s) : null; level = L; if (!v) lastLevel = L; return v; }
-    level = L; if (small !== s.small) { small = s.small; key = ''; }
+    close = s.close ?? null; level = L; if (small !== s.small) { small = s.small; key = ''; }
     /* it stands true for a moment, and its skin lifts a little, once, by itself; the rest is the hand's */
     if (!hand && !opened && !s.held && Math.abs(L - LEVEL) < 0.02) { waited += s.dt; q = HINT * (s.still ? 1 : smooth(0, 1, (waited - 1.8) / 1.8)); opened = q >= HINT; }
     if (to !== null) { q += (to - q) * (s.still ? 1 : 1 - Math.exp(-s.dt / 0.4)); if (Math.abs(to - q) < 0.002) { q = to; to = null; } }
@@ -247,9 +247,10 @@ export function createCut(stage, kit) {
     return ({ dy }) => { hand = opened = true; to = null; q = Math.max(0, Math.min(1, q - dy * px() / Math.cos(0.24) / share / (APART - SHUT))); };
   }
 
+  /* while one thing is looked at closely its story stands where the names do */
   function labels() {
     if (!group.visible) return [];
-    const w = smooth(0.9, 1, level) * smooth(1.1, 1.02, level), shut = 1 - smooth(0.03, 0.12, pNow * q), open = smooth(0.06, 0.16, q), gap = (a, b) => smooth(23, 30, (mid(a) - mid(b)) / px()), top = SKIN.length - 1, name = (id, fill) => ({ id, text: word(`chip.labels.${small ? id + 'Short' : id}`, fill), on: true, beside: true });
+    const w = close ? 0 : smooth(0.9, 1, level) * smooth(1.1, 1.02, level), shut = 1 - smooth(0.03, 0.12, pNow * q), open = smooth(0.06, 0.16, q), gap = (a, b) => smooth(23, 30, (mid(a) - mid(b)) / px()), top = SKIN.length - 1, name = (id, fill) => ({ id, text: word(`chip.labels.${small ? id + 'Short' : id}`, fill), on: true, beside: true });
     const at = y => [half, y, -PIECE.deep], mid = k => (floors[k] + floors[k + 1]) / 2;
     return [
       { id: 'skin', text: word('chip.labels.skin', TRUE), at: [0, STACK_TOP + COAT + BUMPS.tall, -PIECE.deep / 2], w: w * shut },
