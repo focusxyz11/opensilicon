@@ -42,6 +42,7 @@ function pictureAt(a) {
   if (a.place === 'switch') { place.update({ level, weights, style, hill: 3, on: 0.5, flow: 0.5, heat: 0.5, dt: 0.02, camera: CAMERA, near: 1 }); return { spots: place.spots(level), labels: place.labels(weights) }; }
   if (a.place === 'atom') return { spots: atom.spots(), labels: atom.labels() };
   if (a.address === 'blocks/larger') { adder.show(1023, 1, 9); adder.update({ level, pace: 1, dt: 0.02, still: false, held: true, wide: 900, deep: 1.2, heat: 0 }); return { spots: adder.spots(), labels: adder.labels() }; }
+  if (a.address === 'blocks/idea') adder.update({ level, pace: 1, dt: 0.02, still: false, held: true, wide: 900, deep: 1.2, heat: 0 });
   const mine = own.find(p => p.holds(zoom, level));
   if (mine) { mine.update({ zoom, level, weights, style, heat: 0, dt: 0.02, still: true, held: false, into: 1, away: 0, small: false, size: [1440, 900], unit: 800, room: [255, 172, 1270, 590], set: { daring: 1, answers: 1 }, values: V, wait: waitAt(1) }); return { spots: mine.spots(V), labels: mine.labels() }; }
   const span = spanAt(zoom), fates = new Uint8Array(240);
