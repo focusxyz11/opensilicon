@@ -57,6 +57,7 @@ export function createFind(host, { onGo, onAsk, onElsewhere }) {
   input.addEventListener('input', look);
   input.addEventListener('blur', () => show(false));
   box.addEventListener('keydown', e => {
+    if (e.target !== input) return;   // on its button every key does what it does anywhere
     e.stopPropagation();
     if (e.key === 'Escape') { show(false); open.focus(); }
     else if (e.key === 'Enter' && !input.hidden && found.length) { e.preventDefault(); choose(found[at]); }
