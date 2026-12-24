@@ -47,7 +47,8 @@ export default {
   telling: {
     waits: 'It looks most at {most}. Likeliest: {likely}, {chance} in 100',
     said: 'It said {word}, which had a chance of {chance} in 100',
-    chose: 'You chose {word}. By itself it would have, {chance} times in 100',
+    chose: 'You chose {word}. Its own chance: {chance} in 100',
+    without: 'Without {gone}, likeliest: {likely}, {chance} in 100',
     blind: 'All it has is {last}. Likeliest: {likely}, {chance} in 100'
   },
   /* the name of what the pointer is on, where it can say more than its part does */

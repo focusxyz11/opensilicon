@@ -26,9 +26,9 @@ export default {
     guess: 'What each look of a real one is for. It is mostly not known.'
   },
   chances: {
-    is: 'What comes out of a mind is never a word. It is a chance for every word it knows, and [[one of them|next]] is drawn.',
+    is: 'What comes out of a mind is never a word. It is a chance for every word it knows. [[One of them|next]] is drawn, and joins [[the row|words]].',
     size: 'Here {tinyWords} pieces. A real one has {realPieces}, nearly all of them too thin to see.',
-    without: 'It could always take the widest. That is safe, and soon it says the same thing again and again.',
+    without: 'It could always take the widest. Safe, but soon it says the same again and again.',
     try: 'Make it more daring, and watch the thin pieces grow. Then click the ball a few times.'
   },
   next: {

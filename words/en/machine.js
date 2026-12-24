@@ -55,7 +55,8 @@ export default {
     }
   },
   does: { off: 'Take it off', on: 'Put it back' },
-  telling: 'Air in at the fans, out {airWarmer} warmer',
+  telling: 'Each package draws {eachPower}. Air out {airWarmer} warmer',
+  nothing: 'nothing, and its chip is too hot after {lasts}',
   labels: { cooler: 'cooler', between: 'four switches', supply: 'power', fans: 'fans', computer: 'an ordinary computer' },
   parts: {
     cooler: { name: 'a cooler', line: 'Thin metal fins. Air blown through them takes the heat away.' },

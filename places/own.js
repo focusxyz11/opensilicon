@@ -6,7 +6,8 @@
      update(state)   draws it, and says how it is looked at: null when it is not in view, else { by, span, center, tilt,
                      turn, aside, alone }. by: 0 to 1, how far its own camera holds, between the way's and its own;
                      alone: 1 when nothing else of the inside is drawn, and between 1 and 0 while it is laid over what comes
-                     next, seen from the same place; bent: it is not drawn at its own size, so none is said. A thing left out stays as
+                     next, seen from the same place; bent: it is not drawn at its own size, so none is said;
+                     turns: how much of a drag it is turned by, 1 if left out. A thing left out stays as
                      the way has it
      holds(zoom, level)   whether what is under the pointer is its to say
      pick(o, d, values)   { ...part(place, id, values), boxes, proud, act }, or null. act: what a click does, { go: an address }
@@ -17,6 +18,7 @@
      telling()       may be left out. What happens just now, in words, over the caption: { on, text }, or null
      labels()        [{ id, text, at, w }], and is: 'does' with do: a function, for a name that is itself something to click
      spots(values)   its things and where they lie (kit/things.js)
+     values()        may be left out. Numbers and words of its own that change, for the braces in its stories: { name: text }
      bars()          [{ from, to, text, w }]
    state: { zoom, level, weights, style, heat, dt, still, held, into, away, small, size, unit, room, wider, close, set, values,
    wait }.
