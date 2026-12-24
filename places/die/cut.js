@@ -7,7 +7,8 @@
    view goes down to the cut and the rest of the chip steps back. Sizes: places/chip/size.js. Pure parts: tested in node. */
 
 import { DIE, COAT, LAYERS, STACK_TOP } from '../chip/size.js';
-import { wiresOn, hash } from '../chip/blocks.js';
+import { hash } from '../chip/blocks.js';
+import { wiresOn } from '../wires/tracks.js';
 import { cut } from '../chip/index.js';
 import { SIZE } from '../switch/size.js';
 import { mix, smooth } from '../stack/parts.js';
