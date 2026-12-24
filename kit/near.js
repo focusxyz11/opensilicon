@@ -22,7 +22,7 @@ export function pieceOf(boxes, rounds, at, entire = false) {
 export function leanTo(eye, { box, at, entire }, room, W, H, unit) {
   const c = Math.cos(eye.turn), s = Math.abs(Math.sin(eye.turn)), reach = eye.span * 0.5, size = k => { const v = box[k * 2 + 1] - box[k * 2]; return v > eye.span * 1.1 && !entire ? reach : v; };   // what runs on out of the picture is not shown whole
   const [x, y, z] = [size(0), size(1), size(2)], wide = x * Math.abs(c) + z * s, high = (x * s + z * Math.abs(c)) * Math.sin(eye.tilt) + y * Math.cos(eye.tilt);
-  const span = clamp(unit / Math.min((room[2] - room[0]) * 0.8 / Math.max(wide, 1e-9), (room[3] - room[1]) * 0.6 / Math.max(high, 1e-9)), eye.span * 0.24, eye.span * (entire ? 3 : 1.35));
+  const span = clamp(unit / Math.min((room[2] - room[0]) * 0.66 / Math.max(wide, 1e-9), (room[3] - room[1]) * 0.48 / Math.max(high, 1e-9)), eye.span * 0.24, eye.span * (entire ? 3 : 1.35));
   /* along a thing that runs on out of the picture the view stays by the point that was meant */
   const center = [0, 1, 2].map(k => { const a = box[k * 2], b = box[k * 2 + 1], half = size(k) / 2; return clamp(at[k], a + half, b - half); });
   return { ...eye, span, center, aside: [(room[0] + room[2]) / 2 / W - 0.5, (room[1] + room[3]) / 2 / H - 0.5] };

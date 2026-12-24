@@ -62,7 +62,7 @@ const boxNumbers = () => {
     realNumbers: say('billions', Math.round(runEngine(oneWord).values.numbers / 1e9)), realLayers: String(g('layers')), realLooks: much(g('layers') * g('looks')), realPieces: much(g('pieces')), realBack: much(g('back'))
   };
 };
-const drawn = (answers, change) => { const w = waitAt(answers, 0, change), each = Math.min(cooling.inputs.each.range[1], w.all * w.energy), c = runEngine(cooling, { each }).values; return { eachPower: watts(each), allPower: watts(c.all * 1000), chipShare: `${Math.round(c.chips)}%`, airWarmer: `${Math.round(c.warmer)} °C`, lasts: say('ofSecond', c.lasts.toFixed(2)) }; };
+const drawn = (answers, change) => { const w = waitAt(answers, 0, change), each = Math.min(cooling.inputs.each.range[1], w.all * w.energy), c = runEngine(cooling, { each }).values; return { eachPower: watts(each), allPower: watts(c.all * 1000), chipShare: `${Math.round(c.chips)}%`, airWarmer: `${Math.round(c.warmer)} °C`, lasts: say('ofSecond', c.lasts.toFixed(2)), carried: watts(each) }; };
 
 /* a share, never shown as none when there is some */
 const share = x => (x > 0 && x < 1 ? say('small') : `${Math.round(x)}%`);

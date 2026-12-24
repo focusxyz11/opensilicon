@@ -122,6 +122,6 @@ test('it stands at the Mind, and on every page all of it stands clear of the wor
 test('every part can be pointed at and looked at from nearer, and has its words', () => {
   const m = make(); m.update(STEP);
   assert.deepEqual(m.spots().map(s => s.id), ['words', 'looks', 'chances', 'next']);
-  for (const s of m.spots()) { assert.ok(s.name in ENGLISH.mind.labels && s.id in ENGLISH.mind.parts); const b = s.id === 'looks' ? null : s.boxes[0], h = m.pick([b ? (b[0] + b[1]) / 2 : s.at[0], 200, s.at[2]], [0, -1, 0], {}); assert.ok(h?.name && h.line, s.id); }
+  for (const s of m.spots()) { assert.ok([s.name].flat().every(n => n in ENGLISH.mind.labels) && s.id in ENGLISH.mind.parts); const b = s.id === 'looks' ? null : s.boxes[0], h = m.pick([b ? (b[0] + b[1]) / 2 : s.at[0], 200, s.at[2]], [0, -1, 0], {}); assert.ok(h?.name && h.line, s.id); }
   for (const l of m.labels()) assert.ok(l.id in ENGLISH.mind.labels && l.text && l.at.every(Number.isFinite), l.id);
 });

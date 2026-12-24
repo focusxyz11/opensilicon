@@ -5,16 +5,16 @@
    followed each thing has the colour of what it draws (engines/cooling.js). */
 
 import { MM, MODULES, OPEN, OUTLINES, SWITCHES, SUPPLIES, STICKS, BOX, BACK, FRONT, NEAR, FAR, FLOOR, TOP, BOARD, SHELVES, HEART, LOOSE, SHARE, WAY, cooler, own, wayAt, poseIn, fitIn, cornersOf, between } from './size.js';
-import { build, coolerOf, packageOf } from './build.js';
+import { build, coolerOf } from './build.js';
 import { createRound } from './round.js';
 import { calm } from '../../kit/boxes.js';
 import { first } from '../../kit/touch.js';
 import { labelsOf, part, word } from '../../words/index.js';
 import { runEngine } from '../../engines/contract.js';
 import cooling, { MOST, REST } from '../../engines/cooling.js';
-import { has } from '../../lab/atlas.js';
 import { mix, smooth } from '../stack/parts.js';
 
+const NEXT = OPEN + 1;   // the cooler that is meant by its name: the one beside the bare package, on the side one sees in from
 const LIFT = [160, 215], SLOW = 0.8;   // drawn: how far a cooler is lifted, in mm, seen from the side and from above, and how many seconds that takes
 
 /* the machine's looks: a material of the kit's, and what it is drawn toward at Real: [colour, how far], how rough, how much a metal */
@@ -32,7 +32,6 @@ export function heatsAt(each) {
   return out;
 }
 
-const INTO = has('package/real') ? 'package/real' : 'package/stack';   // where the bare package leads
 
 export function createMachine(stage, kit) {
   const { THREE, scene } = stage, group = new THREE.Group(), body = new THREE.Group(), colour = new THREE.Color();
@@ -49,16 +48,10 @@ export function createMachine(stage, kit) {
       meshes.push({ m, hood, heats: mine.map(p => p.heat) });
     }
   }
-  const all = build(), hoods = MODULES.map(() => new THREE.Group()), named = l => l.map(([look, box, tone, h]) => ({ look, box, tone, heat: ['package', h] }));
+  const all = build(), hoods = MODULES.map(() => new THREE.Group());
   lay(body, all.filter(p => p.cooler === null));
   hoods.forEach((g, i) => { body.add(g); lay(g, all.filter(p => p.cooler === i), i); });
-  /* the bare package: another picture takes its place once one goes in */
-  const stand = new THREE.Group();
-  group.add(stand);
-  const goes = INTO !== 'package/stack';
-  stand.visible = !goes;   // where the Package can be gone into it stands there itself
-  lay(stand, named(packageOf(0, 0)));
-  /* and the cooler that lay on it, on its side on the ground. Where the chip touched it, it left its mark */
+  /* the bare package is a place of its own, and stands here itself (places/package/). The cooler that lay on it lies on its side on the ground. Where the chip touched it, it left its mark */
   const loose = new THREE.Group(), [lx, ly, lz] = LOOSE.size, c = coolerOf([-lx / 2, lx / 2, 0, ly, -lz / 2, lz / 2]).map(([look, b, tone]) => ({ look, tone, heat: null, box: [b[0], b[1], b[4], b[5], -b[3], -b[2]] }));
   c.push({ look: 'copper', tone: 0.92, heat: null, box: [-34, 34, -34, 34, 0, 1.2] }, { look: 'dull', tone: 1.1, heat: null, box: [-13, 13, -15.6, 15.6, 1.1, 1.5] });
   lay(loose, c);
@@ -70,7 +63,7 @@ export function createMachine(stage, kit) {
   body.add(rounds);
 
   /* which cooler is up, how far each is, 0 to 1, and how far one leans over the box to see under it */
-  let up = -1, lean = 0, airWarmer = '', warm = 0, long = '', zoomNow = -1, warmed = '', narrow = false;
+  let up = -1, lean = 0, live = {}, warm = 0, long = '', zoomNow = -1, warmed = '', narrow = false;
   const lift = hoods.map(() => 0), risen = i => mix(...LIFT, lean) * smooth(0, 1, lift[i]), raised = (b, i) => [b[0], b[1], b[2] + risen(i), b[3] + risen(i), b[4], b[5]];
   const toggle = i => { up = up === i ? -1 : i; };
   /* what can be done to a cooler, in words; and all the room it takes, where it stands and where it hangs, so that what it covered is seen too */
@@ -87,16 +80,16 @@ export function createMachine(stage, kit) {
   }
 
   return {
-    group, stand,
+    group,
     update(state) {
       const { zoom, style, heat, dt, still, values, wait, size, unit } = state;
       /* the package lies in it, also when that is gone into: the machine sinks away from round it as one goes on from there */
-      const sunk = goes ? Math.max(smooth(WAY.to, WAY.to + 0.05, zoom), smooth(0, 0.48, state.level)) : 0;
-      group.visible = zoom >= WAY.seen && sunk < 1 && (goes || (zoom < WAY.to + 1e-6 && state.level < 0.5));
+      const sunk = Math.max(smooth(WAY.to, WAY.to + 0.05, zoom), smooth(0, 0.48, state.level));
+      group.visible = zoom >= WAY.seen && sunk < 1;
       body.position.y = -420 * MM * sunk;
       zoomNow = zoom; narrow = state.small || state.away > 0.5;
       if (!group.visible) { up = -1; lean = 0; lift.fill(0); return null; }
-      airWarmer = values.airWarmer; warm = heat; long = values.boxLong;
+      live = values; warm = heat; long = values.boxLong;
       if (zoom > WAY.own || (state.close !== undefined && state.close !== 'cooler')) up = -1;   // it goes back on when one looks away from it
 
       hoods.forEach((g, i) => { const to = i === up ? 1 : 0, by = still ? 1 : dt / SLOW; lift[i] = lift[i] < to ? Math.min(to, lift[i] + by) : Math.max(to, lift[i] - by); g.position.y = risen(i) * MM; });
@@ -112,15 +105,20 @@ export function createMachine(stage, kit) {
       }
       calm(looks.fin, 9 * perMm, colour.set('#b4b7bc'));
       calm(looks.dull, 10 * perMm, colour.set('#74787f'));
+      /* once one has come to the package, what stands round it is only a hint of where it lies */
+      const hint = 0.8 * smooth(-0.035, 0, zoom);
+      if (hint > 0) { colour.setRGB(...style.sky, THREE.SRGBColorSpace).multiplyScalar(0.42); for (const m of Object.values(looks)) { m.color.lerp(colour, hint); m.userData.side.lerp(colour, hint); m.roughness = mix(m.roughness, 0.95, hint); m.metalness *= 1 - hint; } }
 
-      const each = Math.min(MOST, wait.all * wait.energy), key = `${each.toFixed(0)}|${lift.map(v => v.toFixed(1))}`;
+      const each = Math.min(MOST, wait.all * wait.energy), key = `${each.toFixed(0)}|${lift.map(v => v.toFixed(1))}|${hint.toFixed(2)}`;
       const h = heatsAt(each);
-      if (heat > 0 && key !== warmed) { warmed = key; for (const { m, heats, hood } of meshes) kit.warm(m, i => (heats[i] ? Math.min(1, h[heats[i][0]] * heats[i][1]) * (hood < 0 ? 1 : 1 - lift[hood]) : 0)); }   // one that is off has nothing to carry away
+      if (heat > 0 && key !== warmed) { warmed = key; for (const { m, heats, hood } of meshes) kit.warm(m, i => (heats[i] ? Math.min(1, h[heats[i][0]] * heats[i][1]) * (hood < 0 ? 1 : 1 - lift[hood]) * (1 - hint / 0.8) : 0)); }   // one that is off has nothing to carry away
       round.update(style, heat, h.air);
-      return past && goes ? null : { ...v, span: v.span * MM, center: v.center.map(x => x * MM), by: 1 - smooth(WAY.over, WAY.to, zoom), alone: true };
+      return past ? null : { ...v, span: v.span * MM, center: v.center.map(x => x * MM), by: 1 - smooth(WAY.over, WAY.to, zoom), alone: true, bent: zoom < WAY.from + 0.01 };   // how long it is stands on it, so how wide the picture is need not be said
     },
     holds: (zoom, level) => zoom >= WAY.seen && zoom < WAY.own && level < 0.5,
-    telling: () => (warm < 0.5 ? null : { on: true, text: word('machine.telling', { airWarmer }) }),
+    telling: () => (warm < 0.5 ? null : { on: true, text: word('machine.telling', live) }),
+    /* what a cooler does just now: nothing, while it is off */
+    values: () => (up < 0 ? {} : { carried: word('machine.nothing', live) }),
 
     /* the nearest of all outlines the ray meets; a cooler where it hangs */
     pick(o, d, v) {
@@ -136,13 +134,13 @@ export function createMachine(stage, kit) {
       const { key, i } = best, said = k => part('machine', k, v), lit = l => l.map(b => b.map(x => x * MM)), proud = 0.6 * MM;
       if (key === 'cooler') return { ...said('cooler'), boxes: lit([hung[i]]), proud, act: offOn(i), now: () => lit([both(i)]) };
       if (key === 'loose') return { ...said('cooler'), boxes: [], act: null };   // it lies turned, and what is lit never does
-      if (key === 'bare') return { ...said('package'), boxes: lit([own(MODULES[i])]), proud, act: { go: INTO } };
+      if (key === 'bare') return { ...said('package'), boxes: lit([own(MODULES[i])]), proud, act: { go: 'package/real' } };
       return { ...said(key), boxes: lit(OUTLINES[key]), proud, act: null };
     },
     labels() {
       const w = 1 - smooth(-0.135, -0.115, zoomNow), s = narrow ? 3 : 2, names = labelsOf('machine'), l = (id, at, more = {}) => ({ id, text: names[id], at: at.map(x => x * MM), w, ...more });
       return !group.visible ? [] : [
-        l('cooler', [MODULES[7].x - 30, TOP + 4, MODULES[7].z]),
+        l('cooler', [MODULES[NEXT].x, TOP + 4 + risen(NEXT), MODULES[NEXT].z]),
         l('between', [SWITCHES[s][0] + 90, SWITCHES[s][3], SWITCHES[s][4] + 40]),
         l('fans', [FRONT - 60, BOX[3], narrow ? NEAR - 110 : (FAR + NEAR) / 2 - 60]),
         l('supply', [SUPPLIES[0][0] + 100, SUPPLIES[0][2] + 20, NEAR], { down: true }),
@@ -153,7 +151,7 @@ export function createMachine(stage, kit) {
     /* the same parts for whoever wants to come closer: where each stands */
     spots(v) {
       const names = labelsOf('machine'), on = l => l.map(b => b.map(x => x * MM));
-      return Object.entries({ cooler: MODULES.flatMap((m, i) => (i === OPEN ? [] : [cooler(m)])), ...OUTLINES }).map(([id, l]) => { const b = on(id === 'package' ? l.slice(0, 1) : l), s = [0, 2, 4].map(k => (Math.min(...b.map(q => q[k])) + Math.max(...b.map(q => q[k + 1]))) / 2); return { id, name: id in names ? id : undefined, boxes: b, at: s, act: id === 'package' ? { go: INTO } : id === 'cooler' ? offOn(OPEN + 1) : null, now: id === 'cooler' ? () => on(MODULES.map((m, i) => (i === OPEN ? null : both(i))).filter(Boolean)) : undefined }; });
+      return Object.entries({ cooler: [cooler(MODULES[NEXT])], ...OUTLINES }).map(([id, l]) => { const b = on(id === 'package' ? l.slice(0, 1) : l), s = [0, 2, 4].map(k => (Math.min(...b.map(q => q[k])) + Math.max(...b.map(q => q[k + 1]))) / 2); return { id, name: id in names ? id : undefined, boxes: b, at: s, act: id === 'package' ? { go: 'package/real' } : id === 'cooler' ? offOn(NEXT) : null, now: id === 'cooler' ? () => on([both(NEXT)]) : undefined }; });
     }
   };
 }

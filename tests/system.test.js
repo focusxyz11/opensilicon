@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { PLACES, LAYERS, DIVE, ADDRESSES, FOLLOWED, FINDINGS, FOLLOWS, MACHINES, SLIDERS, MADE, QUESTIONS, HOME, STACK, alike, askAt, asksOf, onStack, placesOf, find, standing } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
 import { elsewhere } from '../kit/visit.js';
@@ -243,6 +244,12 @@ test('search finds a place by its name, by a part, and by a word in its text', (
   assert.ok(search(list, "moore's law").some(f => f.ask === 'moore'));
   assert.deepEqual(search(list, 'zebra'), []);
   assert.deepEqual(search(list, '  '), []);
+});
+
+test('every file can be read by the browser: nothing half joined is left in it', () => {
+  for (const f of ALL.filter(f => /\.(js|mjs|css|html)$/.test(f))) assert.doesNotMatch(read(f), /^(<{7} |={7}$|>{7} )/m, `${f}: two versions were joined and not settled`);
+  /* the two pages themselves are loaded by no test, for they need a screen */
+  for (const f of ['kit/app.js', 'fab/app.js']) { const r = spawnSync(process.execPath, ['--check', join(ROOT, f)], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); }
 });
 
 test('every fact the page cites has a name in words', () => FACTS.forEach(f => assert.ok(word(`lab.facts.${f.id}`), f.id)));

@@ -11,9 +11,9 @@ export default {
   cooler: {
     is: 'Metal fins on a plate. [[The chip|package]] is no larger than a stamp; the fins give the air a surface many times that.',
     size: 'With the board under it, {boardHigh} tall.',
-    now: 'One package draws {eachPower}. With its cooler on, the chip stays at some {atWork}.',
-    without: 'Alone, the silicon would be too hot after {lasts}, and slow itself down.',
-    try: 'Take it off. Then ask for more answers: how much sooner is it too hot?',
+    now: 'It carries off {carried}.',
+    without: 'The silicon alone goes from {atWork}, warm at work, to too hot in {lasts}.',
+    try: 'Take it off, and read what it does now. Do more answers change that?',
     guess: 'How the fins are cut.'
   },
   supply: {

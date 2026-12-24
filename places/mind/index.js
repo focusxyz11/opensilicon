@@ -123,7 +123,7 @@ export function createMind(stage, kit) {
     const [x0, y0, x1, y1] = room, more = small ? 0 : 110 * away * smooth(0.6, 0.4, y0 / size[1]);
     const v = view(lay, [x0, y0, x1 + more, y1], { size, unit, above: small ? 20 : 34, under: small ? 34 : 40, most: small ? 1e4 : size[0] * 0.7 });
     px = v.px; high = v.box[1];
-    return { by: 1, span: v.span / wider, center: v.center, tilt: v.tilt, turn: v.turn, aside: v.aside, alone: true, bent: true };
+    return { by: 1, span: v.span / wider, center: v.center, tilt: v.tilt, turn: v.turn, aside: v.aside, alone: true, bent: true, turns: 0.3 };
   }
 
   const { telling, labels, pick, spots } = createNames(() => ({ row, covered, mind, chances, seen, said, falls, step: id(), share: share(), reach, lay, small, px, high, mine, visible: group.visible }), { stage, tiles, looks, middle, piece, turn, cover, throws, say });

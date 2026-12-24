@@ -95,10 +95,10 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
 
   return {
     /* up: 1 on the stack, 0 inside a layer; level: which of the four, between two of them too; built: the ones that exist
-       here, the stack among them. One that does not is left hollow and cannot be chosen. show: 0 at the whole stack */
+       here, the stack among them. One that does not yet keeps its name, pale, and cannot be chosen. show: 0 at the whole stack */
     setLevel(up, level, built, show) {
       const at = (1 - up) * (1 + level), now = Math.round(at);
-      stops.forEach((b, k) => { const has = built.includes(STOPS[k].id); if (b.disabled === has) { const name = word(`lab.levels.${STOPS[k].id}.name`); b.disabled = !has; b.textContent = has ? name : ''; b.title = has ? '' : word('lab.frame.notYet', { level: name }); b.setAttribute('aria-label', has ? name : b.title); } b.setAttribute('aria-current', k === now ? 'true' : 'false'); });
+      stops.forEach((b, k) => { const has = built.includes(STOPS[k].id); if (b.disabled === has) { const name = word(`lab.levels.${STOPS[k].id}.name`); b.disabled = !has; b.title = has ? '' : word('lab.frame.notYet', { level: name }); b.setAttribute('aria-label', has ? name : b.title); } b.setAttribute('aria-current', k === now ? 'true' : 'false'); });
       knob.style.left = `${(at / (STOPS.length - 1)) * 100}%`;
       levels.style.opacity = show.toFixed(3);
       levels.style.visibility = show > 0.02 ? 'visible' : 'hidden';
@@ -106,7 +106,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
     /* what: which of the three it is here, and v, what that is set to; changed: what the visitor changed in today's machine, by
        its name in the race, or null; runs: { today, changed, … }, each { all, energy } or null; which: the one in view;
        left: where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
-    setControl({ what, v, changed, runs: does, which, left, gathered }) {
+    setControl({ what, v, beside, changed, runs: does, which, left, gathered }) {
       if (what !== kind || !headName.textContent) { kind = what; headName.textContent = word(`lab.frame.${KINDS[what].name}`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
       const k = KINDS[what], to = k.at(v), said = k.show(v);
       if (value.textContent !== said) { value.textContent = said; slider.setAttribute('aria-valuetext', said); }
@@ -114,15 +114,15 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
       control.classList.toggle('used', !!changed || (what === 'answers' && v > 1) || what === 'daring');
       control.classList.toggle('has-change', !!changed);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
-      const seen = runs.filter(r => does[r.id]), most = Math.max(...seen.map(r => does[r.id].all)), dear = Math.max(...seen.map(r => does[r.id].energy));
+      const seen = runs.filter(r => does[r.id]), most = Math.max(...beside.map(d => d.all)), dear = 1.5 * Math.max(...beside.map(d => d.energy));   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to a word's energy has room over that
       for (const r of runs) {
         const d = does[r.id];
         r.b.hidden = !d;
         if (!d) continue;
         if (r.id === 'changed' && r.name.textContent !== changed) r.name.textContent = changed;
         for (const [e, t] of [[r.n, aSecond(d.all)], [r.e, joules(d.energy)]]) if (e.textContent !== t) e.textContent = t;
-        r.took.style.scale = `${Math.max(0.03, d.energy / dear).toFixed(4)} 1`;
-        r.line.style.scale = `${Math.max(0.03, d.all / most).toFixed(4)} 1`;
+        r.took.style.scale = `${Math.min(1, Math.max(0.03, d.energy / dear)).toFixed(4)} 1`;
+        r.line.style.scale = `${Math.min(1, Math.max(0.03, d.all / most)).toFixed(4)} 1`;
         r.b.setAttribute('aria-pressed', r.id === which ? 'true' : 'false');
       }
     },
@@ -166,7 +166,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
       while (labelEls.length < list.length) { const e = el('span', 'label'); e.setAttribute('role', 'button'); names.append(e); labelEls.push(e); }
       for (let i = list.length; i < labelEls.length; i++) { labelEls[i].style.opacity = '0'; labelEls[i].style.pointerEvents = 'none'; labelEls[i].tabIndex = -1; delete labelEls[i].dataset.lit; }
       list.forEach((l, i) => {
-        const e = labelEls[i], edge = host.clientWidth <= 900 ? 46 : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || (!onControls(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
+        const e = labelEls[i], edge = l.is === 'token' ? l.text.length * 4 + 4 : host.clientWidth <= 900 ? 46 : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || (!onControls(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
         e.style.pointerEvents = show ? '' : 'none'; e.tabIndex = show && (l.thing || l.is === 'does') ? 0 : -1;   // a name that is gone is not in the way of the one that is there
         if (one && show) e.dataset.lit = isLit(l) ? 'on' : 'off'; else delete e.dataset.lit;
