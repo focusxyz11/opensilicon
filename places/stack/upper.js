@@ -98,60 +98,8 @@ export function machine(stage, group, b) {
   };
 }
 
-/* Package: one large chip between its stacks of memory, on one piece of silicon. Between them lies the road every number
-   takes. The chip's adders are grey while they wait and blue while they work. adds: the memory has adders of its own
-   (places/stack/adds.js): they work, the road is quiet and the chip rests */
-export function pack(stage, group, b, adds = false) {
-  b.add('board', -46, 46, 0, 1.2, -20, 20);
-  b.add('silicon', -43, 43, 1.2, 1.9, -17.8, 17.8);
-  const y = 1.9, cells = [], ACROSS = 12, DOWN = 12, die = [-15.5, 15.5, -14.5, 14.5];   // as many cores as the chip has, in its clusters (places/chip/blocks.js)
-  b.add('dark', die[0] - 0.8, die[1] + 0.8, y, y + 1.6, die[2] - 0.8, die[3] + 0.8);
-  { const lane = 0.7, w = (die[1] - die[0] - lane) / ACROSS, d = (die[3] - die[2] - 3 * lane) / DOWN;
-    for (let i = 0; i < ACROSS; i++) for (let k = 0; k < DOWN; k++) { const x0 = die[0] + i * w + (i > 5 ? lane : 0), z0 = die[2] + k * d + Math.floor(k / 3) * lane; cells.push(b.add('wait', x0 + 0.16, x0 + w - 0.16, y + 1.6, y + 2.3, z0 + 0.16, z0 + d - 0.16)); } }
-  const roads = [], sides = [-1, 1], hands = [], high = 0.9 + 7 * 0.82 + 0.6, far = s => (s < 0 || adds ? -16 : -4.5);
-  for (const s of sides) for (let k = -1; k <= 1; k++) {
-    const cz = k * 11.4, x0 = s < 0 ? -41.6 : 26.4, x1 = x0 + 15.2;
-    if (!adds && s > 0 && k < 0) { b.add('contact', x0 + 0.3, x1 - 0.3, y, y + high - 0.6, cz - 4.4, cz + 4.4); continue; }
-    b.add('contact', x0, x1, y, y + 0.7, cz - 4.7, cz + 4.7);
-    for (let f = 0; f < 8; f++) {
-      if (!adds) { b.add('memory', x0 + 0.3, x1 - 0.3, y + 0.9 + f * 0.82, y + 1.5 + f * 0.82, cz - 4.4, cz + 4.4); continue; }
-      /* each memory chip: two bands that remember, and behind each the one that adds */
-      const y0 = y + 0.9 + f * 0.82, y1 = y0 + 0.6;
-      for (const q of [0, 1]) { const z0 = cz - 4.4 + q * 4.4; b.add('memory', x0 + 0.3, x1 - 0.3, y0, y1, z0 + 1.45, z0 + 4.35); for (let c = 0; c < (f === 7 ? 8 : 1); c++) { const w = (x1 - x0 - 0.6) / (f === 7 ? 8 : 1); hands.push(b.add('work', x0 + 0.3 + c * w, x0 + 0.3 + (c + 1) * w - (f === 7 ? 0.25 : 0), y0, y1 + (f === 7 ? 0.25 : 0), z0, z0 + 1.4)); } }
-    }
-    for (let r = -3; r <= 3; r++) { const z = cz + r * 1.1; roads.push({ s, z, n: b.add('copper', s < 0 ? -26.4 : 16.3, s < 0 ? -16.3 : 26.4, y, y + 0.16, z - 0.16, z + 0.16) }); }
-  }
-  b.done();
-  /* the road grows wider under the visitor's hand: its lanes broaden until they close up, and more numbers cross at once. A
-     number keeps its pace, so nothing hurries */
-  const n = adds ? 9 : 504, run = createBalls(stage, group, n, 'moves'), lanes = roads.map(r => b.box(r.n));
-  let wide = 1;
-  return {
-    update(t, { busy, made = 1, road = 1, dt = 0, still }) {
-      if (!adds && Math.abs(road - wide) > 1e-3) {
-        wide += (road - wide) * (still ? 1 : 1 - Math.exp(-dt / 0.16));
-        if (Math.abs(road - wide) <= 1e-3) wide = road;
-        const half = 0.55 * (1 - Math.exp(-0.344 * wide));
-        roads.forEach((r, i) => { const k = lanes[i]; b.set(r.n, [k[0], k[1], k[2], y + 0.16 + 0.05 * Math.log2(Math.max(1, wide)), r.z - half, r.z + half]); });
-      }
-      const seen = adds ? n : Math.min(n, 126 * wide ** 0.62);
-      for (let i = 0; i < n; i++) { const r = roads[(adds ? i * 5 : i) % roads.length], u = adds && i % 2 ? 1 - (t * 0.3 + chance(i, 1)) % 1 : (t * (adds ? 0.3 : 0.55) + chance(i, 1)) % 1, x = r.s * mix(26.2, 16.4, u); run.put(i, x, y + 0.5, r.z + (i >= 126 ? (chance(i, 3) - 0.5) * 0.8 : 0), 0.36 * Math.max(0, Math.min(1, seen - i))); }
-      run.send();
-      /* which adders work just now: as many as the engine says, never the same ones for long */
-      cells.forEach((c, i) => b.tint(c, 'wait', 'work', works(i, t, adds ? 0.02 : busy)));
-      hands.forEach((c, i) => b.tint(c, 'wait', 'work', works(i, t, made)));
-      b.send();
-    },
-    spots: [
-      { id: 'memory', name: 'memory', boxes: sides.map(s => [s < 0 ? -41.6 : 26.4, s < 0 ? -26.4 : 41.6, y, y + 7.2, far(s), 16.1]), at: [-34, y + 7.2, 12] },
-      { id: 'road', name: 'road', boxes: sides.map(s => [s < 0 ? -26.4 : 16.3, s < 0 ? -16.3 : 26.4, y, y + 1.1, far(s), 15.6]), at: [21.4, y + 1, 11.4] },
-      ...(adds ? [] : [{ id: 'blank', boxes: [[26.7, 41.3, y, y + high - 0.6, -15.8, -7]], at: [34, y + high - 0.6, -11.4] }]),
-      { id: adds ? 'rest' : 'chip', name: adds ? 'rest' : undefined, boxes: [[die[0] - 0.8, die[1] + 0.8, y, y + 2.4, die[2] - 0.8, die[3] + 0.8]], at: [0, y + 2.4, 10], door: !adds },
-      ...(adds ? [{ id: 'die', boxes: [[26.6, 41.4, y + high - 0.8, y + high + 0.3, 6.8, 15.9]], at: [34, y + high, 13], door: true }] : [])
-    ],
-    door: adds ? { at: [34, y + high, 11.4], wide: 15.6 } : { at: [0, y + 2.3, 0], wide: 32 }
-  };
-}
+/* Package: its plate has a home of its own, for a hand can change it there */
+export { pack } from '../packed/plate.js';
 
 /* Chip: a strip across the same city of blocks that stands at Real (places/chip/blocks.js) */
 export function chip(stage, group, b) {

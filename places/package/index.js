@@ -1,11 +1,11 @@
 /* The package round the chip, as it is: one chip, memory in stacks beside it, and so close that there is hardly anything
    between them. The road runs underneath, in the silicon both of them stand on. It is one thing at both levels. At Real it
-   lies whole on the table; a stack can be taken off, and silicon lets the road shine through when it is asked for. At
+   lies whole on the table; a stack can be taken off, which changes the machine (`stacks` in lab/sliders.js), and silicon lets the road shine through when it is asked for. At
    Cutaway its front half is gone, and the view has gone to the seam, where all of it is in sight at true size: thin chips
    of memory on each other with wires straight through them, the road, the bumps, the board. On the way down the chip is
    taken out, turned face up, and lies where the chip's own place has it (places/chip). Sizes: size.js. */
 
-import { CHIP, NEAR, SMALL, LARGE, FLOOR, UNDER, BOARD, FOOT, STACK, TOP, FLOORS, PLACES, ROAD_LONG, SEAM } from './size.js';
+import { CHIP, NEAR, SMALL, LARGE, FLOOR, UNDER, BOARD, FOOT, STACK, TOP, FLOORS, PLACES, ORDER, missing, ROAD_LONG, SEAM } from './size.js';
 import { DIE, VIEW } from '../chip/size.js';
 import { focusAt, poseAt } from '../chip/index.js';
 import { BLOCKS, hash } from '../chip/blocks.js';
@@ -15,7 +15,7 @@ import { part, word } from '../../words/index.js';
 import { mix, smooth } from '../stack/parts.js';
 import { runEngine } from '../../engines/contract.js';
 import pack, { STACKS } from '../../engines/pack.js';
-import { wide as tbs } from '../../lab/numbers.js';
+import { PULL, wide as tbs } from '../../lab/numbers.js';
 import { ROAD } from '../../engines/wait.js';
 import { PLACES as ATLAS } from '../../lab/atlas.js';
 
@@ -116,12 +116,21 @@ export function createPackage(stage, kit) {
   const plan = new THREE.Group(), PAINT = { logic: 'copper', memory: 'contact', io: 'coat', other: 'doped' }, paints = {};
   turner.add(plan);
   for (const [kind, name] of Object.entries(PAINT)) { const list = BLOCKS.filter(b => b[4] === kind && b[5] === (kind === 'logic' ? 1 : 0) || (kind === 'memory' && b[4] === kind && b[5] === 2 && b[1] - b[0] > 2e5)), m = kit.mesh(plan, list.length, paints[kind] = kit.copy(name), false); list.forEach((b, i) => kit.set(m, i, [b[0], b[1], 0, 14 * UM, b[2], b[3]])); kit.sent(m); }
-  const faces = PLACES.map((p, i) => i).filter(i => !PLACES[i].blank);
+  const faces = PLACES.map((p, i) => i).filter(i => !PLACES[i].blank), BLANK = PLACES.findIndex(p => p.blank);
 
   /* what the hand has done: how far each stack is lifted off, 0 to 1, and from which chip up the one at the seam is pulled
      apart, and how far. A click takes it all the way; a hand that holds it, as far as it likes */
-  const off = PLACES.map(() => 0), lift = PLACES.map(() => 0), OFF = 0.12;
-  let asRoad = ROAD, split = null, wideOpen = 1, opened = 0, openAt = 0, glass = 0, asked = 0, edge = 0, layers = 2, level = 0, zoomNow = -1, lit = null, values = {}, key = '', little = false;   // little: a small page, which has room for fewer names
+  const off = PLACES.map(() => 0), lift = PLACES.map(() => 0), OFF = 0.12, here = i => off[i] <= OFF;
+  let asRoad = ROAD, split = null, wideOpen = 1, opened = 0, openAt = 0, glass = 0, asked = 0, edge = 0, layers = 2, level = 0, zoomNow = -1, lit = null, values = {}, key = '', little = false, told = STACKS;   // little: a small page, which has room for fewer names; told: how many stacks are in place, as the machine last heard it
+  /* a hand has taken a stack off or put one back: the machine hears of it, once. Or that was changed elsewhere: then the picture follows */
+  function agree({ set, pull }) {
+    const now = STACKS - gone();
+    if (now !== told) { told = now; ORDER.sort((a, b) => here(a) - here(b)); pull?.('stacks', now); }
+    if ((set.stacks ?? told) === told) return;
+    told = set.stacks;
+    const out = missing(told);
+    for (const i of ORDER) if (!out.includes(i)) off[i] = 0; else if (here(i)) off[i] = 1;
+  }
   const tone = new THREE.Color(), pale = new THREE.Color();
 
   /* how a box is cut and moved now, or null */
@@ -132,15 +141,16 @@ export function createPackage(stage, kit) {
 
   function update(s) {
     zoomNow = s.zoom; level = s.level; values = s.values; little = s.small;
-    if (s.zoom < HERE - 0.2) { group.visible = false; return null; }
+    agree(s);
+    if (s.zoom < HERE - 0.2) { lift.forEach((_, i) => { lift[i] = off[i]; }); group.visible = false; return null; }
     const way = wayAt(s.zoom), { t } = way;
     asRoad = s.set.road ?? ROAD;
     group.visible = s.zoom < LAST && way.alone > 0;
     /* its camera holds to the very end, and brings the chip to where the chip's own place has it */
-    if (s.zoom >= LAST) { off.fill(0); lift.fill(0); split = null; opened = 0; return null; }
+    if (s.zoom >= LAST) { off[BLANK] = 0; lift.forEach((_, i) => { lift[i] = off[i]; }); split = null; opened = 0; return null; }
     const ease = tau => (s.still ? 1 : 1 - Math.exp(-s.dt / tau)), cutaway = smooth(0, 1, s.level), fine = smooth(0.45, 0.85, s.level);
-    if (s.level > 0.5) off.fill(0); else split = null;
-    lift.forEach((v, i) => { lift[i] += (off[i] - v) * ease(0.22); if (Math.abs(off[i] - lift[i]) < 1e-4) lift[i] = off[i]; });
+    if (s.level > 0.5) off[BLANK] = 0; else split = null;
+    lift.forEach((v, i) => { const to = i === own && s.level > 0.5 ? 0 : off[i]; lift[i] += (to - v) * ease(0.22); if (Math.abs(to - lift[i]) < 1e-4) lift[i] = to; });   // the cut looks at a stack, so there the one at the seam stands in its place
     if (split) openAt = split;
     opened += ((split ? wideOpen : 0) - opened) * ease(0.2);
     /* the road's own hand: while it is being changed the silicon turns clear */
@@ -207,21 +217,23 @@ export function createPackage(stage, kit) {
   }
 
   const inside = () => zoomNow > HERE - 0.01 && zoomNow < HERE + 0.012, isCut = () => level > 0.5;
-  const gone = () => off.filter((v, i) => v > OFF && !PLACES[i].blank).length;
+  const gone = () => faces.filter(i => !here(i)).length;
   /* what the package holds with what the hand took out of it, in words (engines/pack.js) */
   function left() {
     const v = runEngine(pack, { road: asRoad, stacks: STACKS - gone(), chips: split ? split - 1 : STACK.chips }).values;
-    return { holds: `${v.holds} GB`, stays: word(`package.said.${v.fits ? 'fits' : 'lost'}`), stacks: String(STACKS - gone()), roadLeft: tbs(v.road) };
+    return { holds: `${v.holds} GB`, stays: word(`package.said.${v.fits ? 'fits' : 'lost'}`), stacks: PULL.stacks.show(STACKS - gone()), roadLeft: tbs(v.road) };
   }
 
   /* all of a stack as one box, where it is now */
   const whole = i => { const b = parts.filter(q => q.stack === i && q.now && !q.fine).map(q => q.now); return b.length ? b.reduce((a, c) => a.map((v, k) => (k % 2 ? Math.max(v, c[k]) : Math.min(v, c[k])))) : null; };
   /* what a click does to a thing, once it is looked at, and what that is called */
-  const takes = i => ({ says: () => word(`package.does.${off[i] > OFF ? 'back' : 'off'}`), do: () => { off[i] = off[i] > OFF ? 0 : 1; } });
+  const takes = i => ({ says: () => word(`package.does.${here(i) ? 'off' : 'back'}`), do: () => { off[i] = here(i) ? 1 : 0; } });
   const opens = f => ({ says: () => word(`package.does.${split ? 'close' : 'lift'}`), do: () => { split = split ? null : f; wideOpen = 1; } });
   const chipBox = () => [-W, W, -CHIP.thick + (isCut() ? CHIP.skin : 0), 0, -D, isCut() ? 0 : D];
   const slabs = () => lists.doped.filter(p => p.stack === own && p.now).map(p => face_(p.now));
-  const roads = () => faces.map(i => { const p = PLACES[i], x = p.s * (W + NEAR / 2); return [x - ROAD_LONG / 2, x + ROAD_LONG / 2, FLOOR, TOP + 80 * UM, p.z - edge * MM / 2, p.z + edge * MM / 2]; });   // and all that lies over it, which it shines through
+  /* where the road is pointed at and named: at the first of these whose stack is in place */
+  const roadBy = () => [5, 4, 2, 1, 0].find(i => lift[i] < 0.5) ?? 5;
+  const roads = (of = faces.filter(i => lift[i] < 0.5)) => (of.length ? of : faces).map(i => { const p = PLACES[i], x = p.s * (W + NEAR / 2); return [x - ROAD_LONG / 2, x + ROAD_LONG / 2, FLOOR, TOP + 80 * UM, p.z - edge * MM / 2, p.z + edge * MM / 2]; });   // and all that lies over it, which it shines through
   /* the nearest thing a ray meets: a part of the list, or the chip */
   function meet(o, d) {
     const list = parts.filter(p => p.now), hit = first(o, d, list.map(p => p.now)), on = first(o, d, [chipBox()]);
@@ -251,7 +263,7 @@ export function createPackage(stage, kit) {
       const name = (id, at, w, more = {}) => ({ id, text: word(`package.labels.${more.say ?? id}`, { ...values, ...(w && (out || split) ? left() : {}) }), at, w, ...more });
       return [
         name('memory', [PLACES[2].x, TOP + lift[2] * UP, PLACES[2].z], real), name('chip', [0, 0, D * 0.4], little ? 0 : real),
-        name('road', [W + NEAR / 2, TOP, PLACES[5].z], real * (1 - lift[5]), { say: layers > 2.5 ? 'deep' : 'road' }),
+        name('road', [PLACES[roadBy()].s * (W + NEAR / 2), TOP, PLACES[roadBy()].z], real * (out < STACKS ? Math.abs(1 - 2 * lift[5]) : 0), { say: layers > 2.5 ? 'deep' : 'road' }),
         name('blank', [PLACES[3].x, TOP + lift[3] * UP, PLACES[3].z], little ? 0 : real * (1 - lift[4])),
         name('left', [-W * 0.7, 0, D * 0.92], real * (out ? 1 : 0), { down: true }),
         name('memory', [SEAM - 0.5 * MM, FLOORS[6][1] + seen, 0], cut * (split ? 0 : 1), { on: true }),
@@ -270,7 +282,7 @@ export function createPackage(stage, kit) {
       const thing = (id, boxes, more) => ({ id, name: id, boxes, at: mid(boxes), ...more });
       if (!isCut()) return [
         thing('chip', [chipBox()], { act: { go: 'chip/real' } }), thing('memory', faces.map(whole), { as: ['memoryOff'], name: ['memory', 'left'], at: mid([whole(2)]), act: takes(2), now: () => faces.map(column) }),
-        thing('road', roads(), { at: mid([roads()[4]]) }), thing('blank', [whole(3)], { act: takes(3), now: () => [column(3)] }), ...['silicon', 'board', 'frame'].map(id => thing(id, all(id))), thing('charge', all('charge').slice(0, 40))
+        thing('road', roads(), { at: mid(roads([roadBy()])) }), thing('blank', [whole(3)], { act: takes(3), now: () => [column(3)] }), ...['silicon', 'board', 'frame'].map(id => thing(id, all(id))), thing('charge', all('charge').slice(0, 40))
       ];
       return [
         thing('memory', slabs(), { as: ['thin', 'topmost', 'cutOff', 'base'], name: ['memory', 'left'], act: opens(split ?? 6), now: slabs }), thing('chip', [face_(chipBox())], { at: [SEAM + 0.8 * MM, -CHIP.thick / 2, 0], act: { go: 'chip/real' } }), thing('skin', all('skin'), { at: [SEAM + 0.6 * MM, -CHIP.thick, 0] }),
@@ -290,7 +302,7 @@ export function createPackage(stage, kit) {
         if (!(p && (p.id === 'board' || p.id === 'charge')) && Math.abs(Math.abs(x) - W - NEAR / 2) < 1.1 * MM && faces.some(i => PLACES[i].s === Math.sign(x) && Math.abs(z - PLACES[i].z) < edge * MM / 2 && lift[i] < 0.02)) { lit = 'road'; return say('road', []); }
         if (hit.chip) return say('chip', [chipBox()], { go: 'chip/real' });
         const i = p.stack ?? p.feet;   // where a stack was, too: a click there puts it back
-        if (i !== undefined) return PLACES[i].blank ? say('blank', [whole(i)], takes(i)) : { ...say(off[i] > OFF ? 'memoryOff' : 'memory', [whole(i)], takes(i), 'memory'), now: () => [column(i)] };
+        if (i !== undefined) return PLACES[i].blank ? say('blank', [whole(i)], takes(i)) : { ...say(here(i) ? 'memory' : 'memoryOff', [whole(i)], takes(i), 'memory'), now: () => [column(i)] };
         return p.id === 'fill' ? null : say(p.id, p.id === 'charge' ? [] : parts.filter(q => q.id === p.id && q.now).map(q => q.now));
       }
       if (hit.chip) return say('chip', [face_(chipBox())], { go: 'chip/real' });

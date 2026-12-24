@@ -11,15 +11,15 @@ export default {
   memory: {
     is: 'Thin chips on each other, joined by wires that go straight through them. Their numbers reach [[the chip|chip]] over [[the road|road]].',
     size: '{stackSide} wide and {stackHigh} high, made of eight chips.',
-    now: '{stacks} stacks in place hold {holds}. The mind takes {mindSize}.',
-    without: 'The mind would have no place, and the chip nothing to add.',
-    try: 'Ask for more answers at once. Each needs room here too.',
-    guess: 'Eight chips a stack: so it was in an older package.'
+    now: 'With {stacks} it holds {holds}. The mind takes {mindSize}, and {fits} answers fit beside it.',
+    without: 'Its part of [[the road|road]] goes too. With too few the mind has no place.',
+    try: 'Ask for more answers. Each needs room here too.',
+    guess: 'Eight chips a stack, as in an older package.'
   },
   road: {
     is: 'Copper wires in [[the silicon under both|silicon]]. They go from below [[the memory|memory]] to below [[the chip|chip]].',
     size: 'Each is {lane} wide and at most {wayLong} long, {lanes} from every stack.',
-    now: 'It carries {road}, on {roadLayers} layers. They take {ofEdge} of the {stackSide} of edge each stack has.',
+    now: 'It carries {roadLeft}, on {roadLayers} layers. They take {ofEdge} of the {stackSide} of edge each stack has.',
     without: 'The chip would have nothing to add.',
     try: 'Widen it. What does it take of the edge?',
     guess: 'A wire keeps its pace, so a wider road needs more.'
@@ -27,12 +27,12 @@ export default {
   chip: {
     is: 'One piece of silicon that does all the sums. It lies on its face, with its back to the cooler, and is joined from below to [[the road|road]].',
     size: '{die}, about as large as one can be made in a single piece.',
-    now: '{busy} of its calculators are at work. The others wait for numbers.',
+    now: '{busy} of its calculators are at work. Those that rest wait for numbers.',
     without: '[[The memory|memory]] would hold a mind that never says a word.'
   },
   blank: {
-    is: 'A piece of silicon with nothing in it. There are six places for [[memory]], and five are used.',
-    without: 'There would be a hole beside [[the chip|chip]], and nothing to support the rest there.',
+    is: 'A piece of silicon with nothing in it. Of the six places beside [[the chip|chip]], five are for [[memory]].',
+    without: 'There would be a hole, and nothing to support the rest there.',
     guess: 'Which of the six places it is.'
   },
   silicon: {
