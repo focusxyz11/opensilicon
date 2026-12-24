@@ -64,7 +64,8 @@ export function createDials(spec = DIALS) {
           step = left * (1 - Math.exp(-Math.max(0, dt) / s.tau));
           if (s.speed) step = clamp(step, -s.speed * hurry * dt, s.speed * hurry * dt);
         }
-        s.value = still ? s.target : s.value + step;
+        s.value = still ? s.target : clamp(s.value + step, s.min, s.max);   // turned back at full speed it brakes, and never runs out over its end
+        if (s.gain && (s.value === s.min || s.value === s.max)) s.going = 0;
         if (Math.abs(s.target - s.value) < (s.gain ? 1e-3 : SNAP)) { s.value = s.target; s.going = 0; }
         moved = true;
       }
