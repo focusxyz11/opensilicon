@@ -11,6 +11,7 @@ import { DIGITS, NANDS, SUM, CARRY, follow, reads, furthest } from '../../engine
 import { part, word } from '../../words/index.js';
 import { find } from '../../lab/atlas.js';
 import { createWaiting, round, FLAT, BROAD } from '../queue/index.js';
+import { createBank, view as viewBank } from '../adds/bank.js';
 
 const K = 6.4e5, FLOAT = 5e5;        // drawn: nm of the city for the width of a digit, and how high over the city it lies
 const PALE = { bed: '#c5c1b8', step: '#cdc9c0', gate: '#d3cfc5', zero: '#d5d0c6', ink: '#8f8d88' };   // what stands still, the quieter the less it does
@@ -174,30 +175,37 @@ function createOne(stage, kit) {
 /* how much larger than its own size it is drawn: what so many switches take on the chip, against this */
 export const drawnTimes = (perSwitch, switches) => (RIGHT - LEFT) * K / Math.sqrt(perSwitch * switches);
 
-/* The door to both pictures: this adder, and at Idea what it is one of (places/queue), which has lain round it all along. The
-   view draws back, and its board closes into a plain block. kit/app.js asks for the view before it draws, so the level is kept here */
+/* The door to what stands at the Block: this adder, and at Idea what it is one of (places/queue), which has lain round it all
+   along: the view draws back, and its board closes into a plain block. In memory that adds it is a whole bank of them
+   (places/adds/bank.js), made when it is first seen. kit/app.js asks for the view before it draws, so the level is kept here.
+   made: in which machine, by its number */
 const BED = [(LEFT + RIGHT) / 2, -0.375, RIGHT - LEFT + 0.7, 6.75];   // its board: middle x and z, width, depth
 let stood = 0, far = { deep: 1 }, idea = null;
 const back = () => smooth(2.03, 2.97, stood), to = (x, y, v) => x.map((p, i) => mix(p, y[i], v));
 export function view(room, how) {
+  if (how.made) return viewBank(room, how);
   const a = lay(room, how, 0.304, BED[2] * K * 1.075), t = back();
   far = lay([room[0], room[1] + 26, ...room.slice(2)], how, FLAT, BROAD * round(BED).n * K);   // its names stand over it
   const { n, x, z } = round(BED, a.deep, far.deep), span = Math.exp(mix(Math.log(a.span), Math.log(far.span), t));
   return { ...a, span, center: to([BED[0] * K, FLOAT, BED[1] * K * a.deep], [(x - 0.7 * n) * K, FLOAT, z * K], (span - a.span) / (far.span - a.span)), tilt: mix(1.12, 0.98, t), turn: 0, at: to(a.at, far.at, t) };
 }
 export function createAdder(stage, kit) {
-  const one = createOne(stage, kit), all = idea = createWaiting(stage, kit, BED, K, FLOAT), here = () => (stood > 2.5 ? all : one);
+  const one = createOne(stage, kit), all = idea = createWaiting(stage, kit, BED, K, FLOAT), here = () => (made ? bank : stood > 2.5 ? all : one), near = () => (made ? bank : stood < 2.03 ? one : null);
+  let bank = null, made = false;
   return {
     show: one.show,
     update(s) {
-      stood = s.level;
+      made = !!s.made && (!!bank || s.level > 0);
+      if (made) bank ??= createBank(stage, kit);
+      bank?.update(made ? s : { ...s, level: 0 });
+      stood = made ? 0 : s.level;
       const t = back();
-      one.update({ ...s, held: s.held || t > 0, lies: t && mix(s.deep, round(BED, 1, far.deep).fits, t) });
+      one.update({ ...s, level: stood, held: s.held || t > 0, lies: t && mix(s.deep, round(BED, 1, far.deep).fits, t) });
       one.group.visible &&= t < 0.55;
       all.update({ ...s, t, near: s.deep, deep: far.deep });
     },
-    telling: () => here().telling(), labels: () => (stood < 2.03 ? one.labels() : []), spots: one.spots, pick: (...a) => (stood < 2.03 ? one.pick(...a) : null),
-    flip: (what, i) => (typeof what === 'string' ? all : one).flip(what, i)
+    telling: () => here().telling(), labels: () => near()?.labels() ?? [], spots: () => (made ? bank : one).spots(), pick: (...a) => near()?.pick(...a) ?? null,
+    flip: (what, i) => (made ? bank : typeof what === 'string' ? all : one).flip(what, i), now: () => here()
   };
 }
 /* at Idea its things and names are asked for as those of a place that stands by itself (places/own.js), but it is drawn from here */

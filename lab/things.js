@@ -33,7 +33,8 @@ export const THINGS = {
   'atom/real': 'skin silicon other',
   'package/stack~adds': 'memory road rest die',
   'chip/stack~adds': 'banks hands io bank',
-  'blocks/stack~adds': 'memory adders answer gate',
+  'blocks/stack~adds': 'memory store adders total answer gate',
+  'blocks/larger~adds': 'memory row store times adder total time',
   'switch/stack~adds': 'pull skin from to atoms'
 };
 /* What a thing leads to, by its place and key, only where there is something to say. tries: what can be done to it, one of
@@ -104,7 +105,16 @@ export const LINKS = {
   'wiring.supply': { also: ['topwires/real.power', 'gate/real.supplyRail'] },
   'adds.package.memory': { also: ['package/stack.memory', 'chip/stack~adds.bank'] },
   'adds.package.road': { also: ['package/stack.road'] },
-  'adds.blocks.adders': { also: ['blocks/larger.step', 'blocks/stack.adder'] },
+  'adds.blocks.adder': { also: ['blocks/larger.step', 'blocks/idea.adders'] },
+  'adds.blocks.memory': { also: ['blocks/stack.memory', 'chip/stack~adds.banks'] },
+  'adds.blocks.row': { asks: 'efficiency', also: ['chip/stack~adds.banks'] },
+  'adds.blocks.store': { also: ['blocks/idea.room'] },
+  'adds.blocks.times': { also: ['chip/stack.logic'] },
+  'adds.blocks.total': { also: ['blocks/larger.answer'] },
+  'adds.blocks.time': { asks: 'time', also: ['blocks/idea.adders'] },
+  'adds.blocks.answer': { also: ['package/stack~adds.road'] },
+  'adds.blocks.gate': { also: ['gate/larger.output'] },
+  'adds.blocks.adders': { also: ['blocks/larger~adds.adder', 'blocks/larger.step'] },
   'adds.switch.skin': { also: ['switch/larger.oxide', 'atom/real.skin'] },
   'adds.switch.pull': { also: ['switch/stack.pull'] }
 };
