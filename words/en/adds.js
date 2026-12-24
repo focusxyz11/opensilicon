@@ -186,7 +186,7 @@ export default {
   labels: {
     package: { memory: 'memory at work', road: 'a quiet road', rest: 'the big chip' },
     chip: { hands: 'its adders', io: 'the way out', banks: 'one bank' },
-    blocks: { memory: 'one bank of memory', adders: 'its adders', row: 'the open row', store: 'the shared store', total: 'the running total', answer: 'one number' },
+    blocks: { memory: 'memory', adders: 'its adders', row: 'the open row', store: 'the shared store', total: 'the total', answer: 'one number' },
     switch: { gate: 'gate', skin: 'a thick skin', from: 'one end', to: 'the other' }
   },
   parts: {
@@ -232,6 +232,6 @@ export default {
     one: 'one bite by hand · {n} of {all} numbers used',
     stopped: 'time stands still · {n} of {all} numbers used',
     sum: 'the total: {n}',
-    time: '{ns} ns for this row'
+    time: '{ns} ns'
   }
 };
