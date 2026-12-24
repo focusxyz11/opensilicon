@@ -5,7 +5,7 @@ export default {
   rail: 'Adders beneath',
   line: 'adders on a chip of their own, right under the memory',
   whatIf: 'What if the adders moved out?',
-  rest: "The big chip's own work takes longest now.",
+  rest: "The big chip's own work takes longest.",
   road: 'Even straight down, reading takes longest.',
   sums: 'There is too little room for adders.',
   full: 'The memory is full.',

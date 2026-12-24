@@ -540,8 +540,9 @@ let floor = 0, lowest_ = 0, foundAt = '';   // floor: where the picture ends. At
 const small = () => size[0] <= 900, midOf = open => (small() ? size[0] / 2 : mix(size[0] * 0.385, size[0] / 2, open));
 function roomFor(open, { read, ask, plate: cut, sight }) {
   const [W, H] = size, foot = caption.getBoundingClientRect().top;
-  const place = `${here().address.replace(/~.*/, '')}|${W}|${H}`;
-  lowest_ = place === foundAt ? Math.min(lowest_, foot) : foot; foundAt = place;
+  const place = foundAt && V('made') !== aim.made ? foundAt : `${here().address}|${W}|${H}`;
+  lowest_ = place === foundAt && stay > 0.5 ? Math.min(lowest_, foot) : foot;   // in the first moments the words of the place before may still stand there
+  foundAt = place;
   floor = floor ? floor + (lowest_ - floor) * 0.12 : lowest_;
   const pile = small() ? [84, 44, W - 8, floor - 8] : [midOf(0) - W * 0.24, 14, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40, 128, W - 6, floor - 10] : [205, 128, W - 205, floor - 14];
   const look = pile.map((v, i) => mix(v, plate[i], open));

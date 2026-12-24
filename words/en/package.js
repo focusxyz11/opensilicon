@@ -3,7 +3,7 @@
 export default {
   rail: 'Package',
   line: 'a chip and its memory, side by side',
-  takes: { much: '{wordNumbers}', of: 'numbers cross the road for one word' },
+  takes: { much: '{wordNumbers} numbers', of: 'cross the road for one word' },
   changed: { much: '{wordNumbers}', of: 'numbers cross a road of {road}' },
   down: 'The large chip in its middle',
   levels: {

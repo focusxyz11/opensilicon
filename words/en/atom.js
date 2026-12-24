@@ -3,7 +3,7 @@
 export default {
   rail: 'Atom',
   line: 'silicon, carrying a current',
-  takes: { much: 'thousands', of: 'of electrons, to turn it on' },
+  takes: { much: 'thousands of electrons', of: 'to turn it on' },
   levels: {
     stack: {
       name: 'One guest in the silicon',

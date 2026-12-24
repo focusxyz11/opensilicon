@@ -49,7 +49,7 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 /* reading: the visitor's own page. One even sheet, made for staying with: nothing lies behind the words, nothing glows
    and nothing fades, and the picture is a plate beside them with a clean edge (plateAt, kit/words.js). Everything is
    sized from --reading, which the reader sets (Aa) */
-.page { position: absolute; inset: 0; padding: 18vh 0 0; overflow-y: auto; overflow-anchor: none; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; transition: visibility 0s 0.4s; pointer-events: none; font-size: var(--reading, 18px); line-height: 1.68; color: var(--print); user-select: text; }
+.page { position: absolute; inset: 0; padding: 18vh 0 0; overflow-y: auto; overflow-anchor: none; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; transition: visibility 0s 0.4s; pointer-events: none; font-size: var(--reading, 18px); line-height: 1.68; color: var(--print); user-select: text; -webkit-user-select: text; }
 .page:focus { outline: none; }
 body.reading .page { visibility: visible; transition: none; }
 body.reading .page > * { pointer-events: auto; }
@@ -318,6 +318,9 @@ body.reading .levels, body.reading .scale, body.reading .control { opacity: 0 !i
 
 .control { position: relative; width: 100%; }
 #frame .control { pointer-events: auto; }   /* all of it answers the pointer, the gaps too */
+/* what is touched stays where it is: under the slider there is room for as many lines as can come, and beside the dial a click goes nowhere */
+body.stack:not(.whole) .race { min-height: 136px; } body:not(.stack) .race { min-height: 100px; }
+#frame .levels { pointer-events: auto; } #frame, #world { user-select: none; -webkit-user-select: none; } .closer { user-select: text; -webkit-user-select: text; }
 .control-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
 .control-name { font-weight: 600; }
 .volts { font-variant-numeric: tabular-nums; }
@@ -456,11 +459,11 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   body.near .spine { visibility: hidden; }
   .foot { left: 20px; right: 20px; bottom: 10px; grid-template-columns: 1fr; gap: 8px; }
   .levels, .controls { grid-area: auto / 1; width: 100%; padding: 0; }
-  .race { margin-top: 2px; }
+  .race { margin-top: 2px; } body.stack:not(.whole) .race { min-height: 102px; } body:not(.stack) .race { min-height: 75px; }
   .run { font-size: 13px; padding: 1px 0 2px; }
   .run i { margin-top: 2px; }
   body.whole .levels { display: none; }
-  body.stack .caption { bottom: 233px; }
+  body:is(.stack, :has(.level-line.new)) .caption { bottom: 233px; }
   .telling:has(+ .trouble:not([hidden])) { display: none; }   /* where the problem is told, that is enough to read */
   body:has(.control[data-what="supply"]) .caption { bottom: 259px; }   /* its foot is a line higher: how many chips still work */
   body.whole:not(.reading) .caption { bottom: 165px; width: calc(100% - 16px); }
@@ -479,7 +482,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   /* beside the picture stand the small plates alone; under a finger their names come out */
   .spine-name b { transition: opacity 0.2s; } .spine:not(.listing) .spine-name b { opacity: calc(1 - 1.6 * var(--g, 0)); }
   body:not(.whole) .spine-name b { padding: 2px 6px 3px !important; border-radius: 4px; background: color-mix(in srgb, var(--paper) 88%, transparent); } .spine.listing { z-index: 3; } .listing .over b { background: var(--ink) !important; color: var(--paper) !important; }
-  body:not(.whole, .fab) .stands { display: inline-flex; gap: 14px; align-items: baseline; margin-right: 8px; } .stands .step { padding: 6px 0; font-size: 13px; } .stands b { margin: 0; }
+  body:not(.whole, .fab) .stands { display: inline-flex; justify-content: center; gap: 14px; align-items: baseline; margin-right: 8px; } .level-line:is(.new, .followed) .stands { display: flex !important; margin: 0; } .stands .step { padding: 6px 0; font-size: 13px; } .stands b { margin: 0; }
   body:not(.whole) .spine-name { pointer-events: none !important; touch-action: none; } body:not(.whole) .spine-name i { position: relative; pointer-events: auto; } body:not(.whole) .spine-name i::after { content: ""; position: absolute; inset: -20px -14px; }
   .spine-across { display: none; }
   body.stack .label.token { font-size: 10px; }

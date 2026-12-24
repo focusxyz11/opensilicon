@@ -6,7 +6,7 @@ export default {
   line: 'small adders inside the memory, so the numbers stay where they are',
   whatIf: 'What if the memory could add?',
   slow: 'Every adder is busy, and its switches are slow.',
-  rest: "The big chip's own work takes longest now.",
+  rest: "The big chip's own work takes longest.",
   lines: {
     package: 'memory with adders in it, and a quiet road',
     chip: 'a memory chip, an adder in every bank',
@@ -28,7 +28,7 @@ export default {
   says: {
     whole: {
       name: 'Memory that adds',
-      lead: 'The adders go to the numbers. Four layers change, four never notice.',
+      lead: 'The adders go to the numbers. Only four layers change.',
       body: [
         "Today's machine waits because every number has to cross one road. So turn it round: leave the numbers in the memory, and put small adders in there with them. Only questions and answers still use the road.",
         'By our sum this writes about {timesAdds} words for every one of today\'s, for one answer at a time. One that was built reached nearly {pimFaster} times, on one job. The way inside is far wider than that, but the big chip still has all its other work to do. And there is nothing in reserve: with {answers} at once it writes {allAdds} words a second, all together, and today\'s machine {allToday}.',
