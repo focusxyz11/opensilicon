@@ -61,7 +61,7 @@ export default {
     if (last !== null && last !== yours && h.held === 'look') { const [x, y] = place(last), s = Math.max(size, wide ? 58 : 48); c.save(); c.strokeStyle = '#f5f2eb'; c.lineWidth = 4; c.fillStyle = P.ink; c.beginPath(); trace(c, outline(vaseAt(last)), x, Math.max(y0 + s, y), s); c.stroke(); c.fill(); c.restore(); }
     /* its edge, and how far it has to be pulled */
     if (n < ASKED) { const goal = xOf(ASKED); g.line([[goal, y0], [goal, y0 + sh]], P.accent, 1.2, [3, 6], 0.7); lab(goal, y0 - 20, whole(ASKED), 'c', false, P.accent); }
-    h.hold('edge', { at: [X, y0 + sh / 2], on: [X - 20, y0, 40, sh], by: [sw / 60, 0], to: ([x], s) => { const was = s.made; s.made = Math.abs(x - xOf(ASKED)) < 9 ? ASKED : madeAt(clamp((x - x0 - SW[0]) / (SW[1] - SW[0]), 0, 1)); if (s.made > was) looked.delete(yours); } });   // in a flood it goes under, also for who had seen it
+    h.hold('edge', { at: [X, y0 + sh / 2], on: [X - 20, y0, 40, sh], by: [sw / 60, 0], to: ([x], s) => { const was = s.made; s.made = Math.abs(x - xOf(ASKED)) < 16 ? ASKED : madeAt(clamp((x - x0 - SW[0]) / (SW[1] - SW[0]), 0, 1)); if (s.made > was) looked.delete(yours); } });   // in a flood it goes under, also for who had seen it
     g.handle([[X, y0], [X, y0 + sh]]);
     /* the people, each a head and shoulders, filled as far as there is time left to look */
     const pw = Math.min(17, (sw - 24) / CROWD), py = y0 + sh + 40, px = k => x0 + (k + 0.5) * pw + 2, time = clamp((LOOKS - (i.people - 2)) / LOOKS, 0, 1), one = (x, tone, a) => { c.save(); c.globalAlpha = a; c.fillStyle = tone; c.beginPath(); c.arc(x, py - pw * 1.25, pw * 0.3, 0, 7); c.roundRect(x - pw * 0.42, py - pw * 0.88, pw * 0.84, pw * 0.88, [pw * 0.4, pw * 0.4, 0, 0]); c.fill(); c.restore(); };
