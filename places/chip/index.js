@@ -9,7 +9,7 @@
 import { DIE, BUMP, COAT, LAYERS, STACK_TOP, LIFTS, VIEW, TRAY, STOPS, trayAt } from './size.js';
 import { BLOCKS, CLUSTERS } from './blocks.js';
 import { BUMP_AT } from '../wires/tracks.js';
-import { createWires, liftsAt, sunkAt, apartAt, topOf, FLOOR, riseOf, fadeOf as fade, shadeOf, inView } from '../wires/index.js';
+import { createWires, liftsAt, sunkAt, apartAt, topOf, BARE, SEEN, groundAt, riseOf, fadeOf as fade, shadeOf, inView } from '../wires/index.js';
 import { ACCENT } from '../../kit/styles.js';
 import { lamps } from '../../kit/boxes.js';
 import { onLevel } from '../../kit/touch.js';
@@ -27,7 +27,7 @@ export function focusAt(span) {
   if (i < 0) return SWITCH_TOP;
   const at = mix(topOf(LIFTS[i], apart), i + 1 < LIFTS.length ? topOf(LIFTS[i + 1], apart) : SWITCH_TOP, smooth(0, 1, done[i]));
   const whole = smooth(1.3e4, 8.8e3, span) * smooth(3800, 7200, span);
-  return mix(at, mix(FLOOR, topOf(LIFTS[3], apart), 0.42), whole);
+  return mix(at, mix(groundAt(span), topOf(LIFTS[3], apart), 0.42), whole);
 }
 
 /* where the camera stands on the way down: [zoom, tilt, turn]. A new side of the thing at each stop, and never straight
@@ -105,7 +105,7 @@ export function createChip(stage, kit) {
   /* the city of blocks on it (places/blocks/tiles.js) */
   const blockTop = LAYERS[16].y - 60, tiles = createTiles(stage, group, kit, blockTop);
 
-  const wires = createWires(stage, group, kit, half), ground = new THREE.Color('#77716a');
+  const wires = createWires(stage, group, kit, half), ground = new THREE.Color('#857d74');
   let needNow = null, amongNow = -1, followed = 0, madeOf = '';
   let chosen = -1, near = 0, liftNow = liftsAt(VIEW.tray);
 
@@ -117,7 +117,7 @@ export function createChip(stage, kit) {
     followed = heat;
     const done = liftNow = liftsAt(span), apart = apartAt(span), sunk = sunkAt(span);
     const perNm = pixels / (span * 1.12);
-    near = span < 2100 ? 1 : 0;   // the switches under the wiring show from here on: said first, whether or not anything of the chip is still drawn
+    near = span < SEEN ? 1 : 0;   // the gate's own wires show from here on, and the switches when the ground goes: said first, whether or not anything of the chip is still drawn
     group.visible = leave < 1;
     if (!group.visible) return;
 
@@ -191,13 +191,13 @@ export function createChip(stage, kit) {
 
     /* under what is drawn as wires, the rest of the wiring is one plate with the blocks on it. It sinks round the
        piece, and goes when the last layers of the piece do, which bares the switches */
-    const gone = 1 - smooth(1400, 2100, span), y = mix(LAYERS[16].y - 2 - 1200, FLOOR, sunk);
+    const gone = smooth(...BARE, span), y = mix(LAYERS[16].y - 2 - 1200, groundAt(span), sunk);
     plate.visible = gone < 1;
     if (plate.visible) {
       const reach = Math.min(half, span * 40) * (1 + 5 * rest);   // under one adder the ground runs on, so that no page is tall enough to see its edge
       kit.set(plate, 0, [-reach, reach, 0.5, y, -reach, reach]);
       kit.sent(plate);
-      plateLook.color.multiplyScalar(0.3).lerp(tone.set('#4a4643').lerp(ground, sunk), mix(0.6, 0.95, sunk));
+      plateLook.color.multiplyScalar(0.3).lerp(tone.set('#625c55').lerp(ground, sunk), mix(0.6, 0.95, sunk));
       plateLook.metalness *= 0.4;
       plateLook.roughness = 0.75;
       plateLook.opacity = 1 - gone;

@@ -13,7 +13,7 @@ import { SIZE } from '../switch/size.js';
 import { smooth } from '../stack/parts.js';
 
 const HELD = 0.2;              // drawn: the share of its turn a thing lies still before it lifts
-const MOST = 2600;             // the most pieces of wire drawn of one layer
+const MOST = 700;              // the most pieces of wire drawn of one layer
 const APART = 1.5;             // drawn: how far the piece's layers are drawn apart, against its true height
 const RAIL_Z = BARED - SIZE.wirePitch * 0.25 + 9 * SIZE.wirePitch;   // the gate's supply rail (places/gate)
 
@@ -21,6 +21,8 @@ const RAIL_Z = BARED - SIZE.wirePitch * 0.25 + 9 * SIZE.wirePitch;   // the gate
 export const liftsAt = span => LIFTS.map(l => Math.max(0, Math.min(1, (Math.log(l.from / span) / Math.log(l.from / l.to) - HELD) / (1 - HELD))));
 const LIFT_OF = LAYERS.map((_, i) => LIFTS.findIndex(l => l.layer === i));
 
+/* the ground under the wires: it goes down below the lowest of them once that is the last, and then it goes and bares the switches */
+export const BARE = [700, 470], SEEN = 1350, groundAt = span => FLOOR - (LAYERS[1].y - LAYERS[0].y) * smooth(1300, 950, span);
 /* how far the wiring round the piece has sunk, and how far the piece is drawn apart, 0 to 1 */
 export const sunkAt = span => smooth(2.1e4, 1.15e4, span);
 export const apartAt = span => smooth(1.25e4, 8.9e3, span) * smooth(900, 2600, span);
@@ -36,7 +38,7 @@ export const fadeOf = l => 1 - smooth(0.35, 0.95, l), shadeOf = l => 1 - smooth(
 export const inView = (span, a, b, c, d) => smooth(a, b, span) * smooth(d, c, span);
 
 export function createWires(stage, group, kit, half) {
-  const { THREE } = stage, { litLook, light } = lamps(THREE, kit), pale = new THREE.Color('#cfcac0'), shade = new THREE.Color('#7d756c');
+  const { THREE } = stage, { litLook, light } = lamps(THREE, kit), pale = new THREE.Color('#9b9288'), shade = new THREE.Color('#7d756c');
   let hot = null, apartNow = 0;
 
   /* a mesh a layer: its wires, and on it the supply's own wire with the via down to the next */
@@ -45,7 +47,7 @@ export function createWires(stage, group, kit, half) {
     const g = new THREE.Group(), look = kit.copy('copper'), lit = litLook(), inPiece = i > 0 && i <= PIECE.top;
     look.transparent = true;
     group.add(g);
-    const wires = kit.mesh(g, inPiece ? 2200 : MOST, look, inPiece), run = kit.mesh(g, 2, lit, false), dim = litLook(), under = kit.mesh(g, 2, dim, false);
+    const wires = kit.mesh(g, MOST, look, inPiece), run = kit.mesh(g, 2, lit, false), dim = litLook(), under = kit.mesh(g, 2, dim, false);
     /* the supply once more, faint, over all that crosses it */
     dim.depthTest = dim.depthWrite = false; under.renderOrder = 5;
     const w = { g, look, lit, wires, run, dim, under, key: '', inPiece, room: wires.count };
@@ -69,7 +71,7 @@ export function createWires(stage, group, kit, half) {
       if ((!w.inPiece && Math.abs(c - across) < L.pitch * (i === 0 ? 14 : 1.6)) || (i === 0 && c - L.wide / 2 < BARED + 1)) continue;
       for (const [a0, b0, wide] of wiresOn(i, t, reach)) {
         const left = w.inPiece ? cutOpen(a0, b0, c) : [a0, b0];
-        if (k >= room || !left || (i === 0 && wide > 1)) continue;   // the front of the lowest layer lifts without its long wires, which would cross the lit rail
+        if (k >= room || !left || left[1] - left[0] < L.pitch * 4 || (i === 0 && wide > 1)) continue;   // the front of the lowest layer lifts without its long wires, which would cross the lit rail
         const [a, b] = left;
         const h = (L.wide * wide) / 2;
         const box = L.along === 'x' ? [a, b, 0, L.tall, c - h, c + h] : [c - h, c + h, 0, L.tall, a, b];
@@ -87,10 +89,11 @@ export function createWires(stage, group, kit, half) {
   /* state: { span, height, dt, power, leave, as for the chip; done: how far each lift has gone; apart, sunk; perNm: pixels for a nm } */
   function update({ span, height, dt, power, leave, done, apart, sunk, perNm }) {
     apartNow = apart;
+    const left = LAYERS.reduce((n, _, i) => n + (i > 0 && i <= PIECE.top ? 1 - smooth(0.2, 0.9, done[LIFT_OF[i]]) : 0), 0);   // how many layers of the piece still lie there, the lifting one in part
     const rise = riseOf(height);
     /* From far off a layer is left to the tiles and the plate; it comes in as its wires can be seen */
     wiring.forEach((w, i) => {
-      const l = done[LIFT_OF[i]], L = LAYERS[i], shown = w.inPiece ? smooth(0.02, 0.2, sunk) : i === 0 ? smooth(2100, 1500, span) : smooth(3, 8, L.pitch * perNm);
+      const l = done[LIFT_OF[i]], L = LAYERS[i], shown = w.inPiece ? smooth(0.02, 0.2, sunk) : i === 0 ? smooth(1350, 1000, span) : smooth(9, 17, L.pitch * perNm);
       const o = fadeOf(l) * shown, lit = i === 0 ? (span < 1900 ? 1 - leave : 0) : (w.inPiece ? fadeOf(l) * smooth(0.02, 0.2, sunk) : fadeOf(l) * smooth(1.5, 4, L.pitch * perNm));
       w.g.visible = o > 0.004 || lit > 0.004;
       if (!w.g.visible) return;
@@ -100,11 +103,13 @@ export function createWires(stage, group, kit, half) {
       if (!w.inPiece) lay(w, i, Math.min(half * 0.95, 1.25 ** Math.ceil(Math.log(span * 2) / Math.log(1.25))));   // laid again only when the view has narrowed by a fifth
       if (i === 0) w.wires.position.y = rise(l);
       w.look.opacity = o;
-      /* the light thins on the way down through the wiring, and the lower the wire the greyer it reads */
-      const deep = w.inPiece ? 1 - i / PIECE.top : 0;
-      w.look.color.lerp(shade, 0.62 * deep);
-      w.look.userData.side.lerp(shade, 0.35 + 0.3 * deep);
-      w.look.metalness *= 1 - 0.6 * deep;
+      /* the uppermost layers have the colour of copper; the further one lies under them, the more it rests */
+      const deep = w.inPiece ? smooth(0, 6, left - i) : 0;
+      w.look.color.lerp(shade, w.inPiece ? 0.16 : 0.28);
+      w.look.userData.side.lerp(w.look.color, i ? 0.42 : 0.6);
+      w.look.color.lerp(pale, 0.8 * deep);
+      w.look.userData.side.lerp(pale, 0.7 * deep);
+      w.look.metalness *= 0.6 * (1 - 0.6 * deep);
       if (w.inPiece) calm(w.look, L.pitch * perNm, pale);
       /* a layer pointed at stands out: the others go pale */
       w.quiet = (w.quiet ?? 0) + ((hot !== null && hot !== i ? 1 : 0) - (w.quiet ?? 0)) * (1 - Math.exp(-dt / 0.12));
@@ -132,7 +137,7 @@ export function createWires(stage, group, kit, half) {
     const hi = topOf({ layer: PIECE.top }, apartNow), s = halfOf(PIECE.top), piece = inView(span, 1e4, 8.9e3, 6900, 5600), name = id => ({ id, text: word(`wiring.labels.${id}`) });
     return [
       { ...name('thick'), at: [-s * 0.55, hi, -s * 0.5], w: piece * (1 - followed) },
-      { ...name('thin'), at: [halfOf(3), yOf(3, apartNow), -halfOf(3) * 0.75], w: piece },
+      { ...name('thin'), at: [-halfOf(3), yOf(3, apartNow), halfOf(3) * 0.75], w: piece },
       { ...name('supply'), at: [path[12].to[0], yOf(12, apartNow) + LAYERS[12].tall, path[12].to[1]], w: piece }
     ];
   }

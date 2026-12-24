@@ -1,5 +1,5 @@
 /* Where each wire of the wiring lies, layer by layer, and the supply's own way down through all of them. The wiring is broken
-   into pieces, runs in bundles and leaves gaps, with wide power wires at a steady step: drawn, for no chip publishes it. The
+   into pieces, runs two and two and leaves gaps, with wide power wires at a steady step: drawn, for no chip publishes it. The
    sizes of the layers are in places/chip/size.js. Pure: tested in node. */
 
 import { LAYERS } from '../chip/size.js';
@@ -11,8 +11,8 @@ export function wiresOn(layer, track, reach) {
   const p = LAYERS[layer].pitch, sparse = layer >= 16, every = sparse ? 9 : 12;
   const spot = ((track % every) + every) % every;
   if (spot === 0) return [[-reach, reach, 1.5]];                  // a power wire, unbroken
-  if (spot === 1 || spot === every - 1) return [];                // and room beside it
-  const bundle = Math.floor(track / 3), step = p * (sparse ? 22 : 9 + 9 * hash(layer, bundle, 1)), full = sparse ? 0.4 : layer <= 2 ? 0.42 : 0.56;   // drawn: how much of a layer is wire
+  if (spot === every - 1 || spot % 3 === 1) return [];            // room beside it, and beside every two wires
+  const bundle = Math.floor((track + 1) / 3), step = p * (sparse ? 22 : 13 + 12 * hash(layer, bundle, 1)), full = sparse ? 0.36 : 0.44;   // drawn: how much of a layer is wire
   const out = [];
   for (let c = Math.floor(-reach / step) - 1; c * step < reach; c++) {
     if (hash(layer, bundle, c, 2) > full) continue;
@@ -24,7 +24,7 @@ export function wiresOn(layer, track, reach) {
 
 /* The piece is cut open on the side the camera comes from, down to this line: that corner of every layer is left out,
    so the supply's way down stands in the open. [from, to] of a wire at `c` across it, or null when nothing is left */
-export const OPEN = -70;
+export const OPEN = -130;
 export const cutOpen = (a, b, c) => (c < OPEN ? [a, b] : a >= OPEN ? null : [a, Math.min(b, OPEN)]);
 
 /* The supply's own way down: from a bump to the supply rail at the gate, along each layer in turn and down a via at

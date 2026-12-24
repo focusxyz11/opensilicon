@@ -6,7 +6,7 @@ export default {
   levels: {
     real: {
       name: 'One piece of the wiring',
-      lead: 'Fifteen layers of wire, in the width of a red blood cell.',
+      lead: 'Fifteen layers of wire, narrower than a red blood cell.',
       body: [
         'Each layer runs across the one below it, like streets and avenues, so any two places can be joined with a few turns.',
         'Parts that talk want to sit close, because every step of wire costs time and energy. Parts that work get hot, and want to sit apart. All of it has to fit in the same small block.',
@@ -18,7 +18,7 @@ export default {
         'How thin can a wire get?'
       ],
       keeps: 'Every layer at true size, cut out and drawn apart. The wiring is Intel 4\'s: that of the chip above is not published.',
-      guess: 'Every layer above the five lowest. The blue light is ours too.'
+      guess: 'Every layer above the five lowest, and where the wires run: only a few of each layer are drawn. The blue light is ours too.'
     }
   },
   follow: {
@@ -37,7 +37,7 @@ export default {
           'What is at the end of every wire?'
         ],
         keeps: 'Every layer at true size, drawn apart. Colour goes with the length of each wire.',
-        guess: 'Where each wire runs, and that all of them are equally busy.'
+        guess: 'Where each wire runs, for only a few are drawn, and that all of them are equally busy.'
       }
     }
   },
