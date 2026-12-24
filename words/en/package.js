@@ -80,7 +80,7 @@ export default {
   },
   labels: {
     memory: 'memory', road: 'the road', chip: 'the chip', blank: 'a blank', skin: 'all that calculates',
-    left: '{holds} left: {stays}', leftAll: 'Cut every stack here, and {holds} are left: {stays}', deep: 'the road, {roadLayers} layers deep'
+    left: '{holds} left: {stays}', leftAll: '{holds} left in five of these: {stays}', deep: 'the road, {roadLayers} layers deep'
   },
   said: { fits: 'the mind still has room', lost: 'too little for the mind' },
   does: { off: 'Take it off', back: 'Put it back', lift: 'Lift it, and all above it', close: 'Close the stack' },
@@ -97,6 +97,7 @@ export default {
     thin: { name: 'one chip of memory', line: '{ofStack}, and about {chipThin} thin. This is the way its numbers take.' },
     topmost: { name: 'the highest chip of memory', line: '{ofStack}, like the others. It is thicker: nothing has to go through it.' },
     cutOff: { name: 'cut off', line: 'No wire reaches these chips any more.' },
+    base: { name: 'the lowest chip of the stack', line: 'It remembers nothing. It passes on the numbers of those above.' },
     through: { name: 'wires through the memory', line: 'They run through every chip but the highest.' },
     power: { name: 'copper through the silicon', line: 'It leads from the large bumps up to the chip.' },
     smallBumps: { name: 'the small bumps', line: 'They join the chips to the silicon, thousands under each stack.' },

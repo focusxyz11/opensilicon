@@ -238,7 +238,11 @@ export function createPackage(stage, kit) {
     return ({ dy }) => { if (!split) { split = openAt = p.f; wideOpen = opened = 0; } wideOpen = opened = to(wideOpen, dy); };
   }
 
-  return {
+  /* what stands forward when a thing is looked at closely: all of it. For one stack that is its place too, so that the view
+     stays where it is when the stack goes up */
+  const column = i => { const b = whole(i); return [b[0], b[1], FLOOR, b[3], b[4], b[5]]; };
+
+  const place = {
     group, update, grab,
     holds: zoom => zoom < LAST - 0.004 && zoom > HERE - 0.05,
     labels() {
@@ -251,7 +255,7 @@ export function createPackage(stage, kit) {
         name('blank', [PLACES[3].x, TOP + lift[3] * UP, PLACES[3].z], little ? 0 : real * (1 - lift[4])),
         name('left', [-W * 0.7, 0, D * 0.92], real * (out ? 1 : 0), { down: true }),
         name('memory', [SEAM - 0.5 * MM, FLOORS[6][1] + seen, 0], cut * (split ? 0 : 1), { on: true }),
-        name('left', [SEAM - (little ? 0 : 0.44 * MM), FLOORS[openAt ? openAt - 1 : 8][1] + seen / 2, 0], cut * (split ? smooth(0.3, 0.8, opened) : 0), { on: true, say: little ? 'left' : 'leftAll' }),
+        name('left', [SEAM - (little ? 0 : 0.4 * MM), FLOORS[openAt ? openAt - 1 : 8][1] + seen / 2, 0], cut * (split ? smooth(0.3, 0.8, opened) : 0), { on: true, say: little ? 'left' : 'leftAll' }),
         name('chip', [SEAM + 0.7 * MM, -CHIP.thick * 0.42, 0], little ? 0 : cut, { on: true }), name('skin', [SEAM + (little ? 0.42 : 1.05) * MM, -CHIP.thick + CHIP.skin, 0], cut), name('road', [SEAM, FLOOR - 20 * UM, 0], cut, { down: true, say: layers > 2.5 ? 'deep' : 'road' })
       ];
     },
@@ -265,11 +269,11 @@ export function createPackage(stage, kit) {
       const all = (id, on = p => p.id === id) => parts.filter(p => on(p) && p.now).map(p => face_(p.now)), mid = l => [0, 2, 4].map(k => (Math.min(...l.map(b => b[k])) + Math.max(...l.map(b => b[k + 1]))) / 2);
       const thing = (id, boxes, more) => ({ id, name: id, boxes, at: mid(boxes), ...more });
       if (!isCut()) return [
-        thing('chip', [chipBox()], { act: { go: 'chip/real' } }), thing('memory', faces.map(whole), { as: ['memoryOff'], name: ['memory', 'left'], at: mid([whole(2)]), act: takes(2), now: () => faces.map(whole) }),
-        thing('road', roads(), { at: mid([roads()[4]]) }), thing('blank', [whole(3)], { act: takes(3), now: () => [whole(3)] }), ...['silicon', 'board', 'frame'].map(id => thing(id, all(id))), thing('charge', all('charge').slice(0, 40))
+        thing('chip', [chipBox()], { act: { go: 'chip/real' } }), thing('memory', faces.map(whole), { as: ['memoryOff'], name: ['memory', 'left'], at: mid([whole(2)]), act: takes(2), now: () => faces.map(column) }),
+        thing('road', roads(), { at: mid([roads()[4]]) }), thing('blank', [whole(3)], { act: takes(3), now: () => [column(3)] }), ...['silicon', 'board', 'frame'].map(id => thing(id, all(id))), thing('charge', all('charge').slice(0, 40))
       ];
       return [
-        thing('memory', slabs(), { as: ['thin', 'topmost', 'cutOff'], name: ['memory', 'left'], act: opens(split ?? 6), now: slabs }), thing('chip', [face_(chipBox())], { at: [SEAM + 0.8 * MM, -CHIP.thick / 2, 0], act: { go: 'chip/real' } }), thing('skin', all('skin'), { at: [SEAM + 0.6 * MM, -CHIP.thick, 0] }),
+        thing('memory', slabs(), { as: ['thin', 'topmost', 'cutOff', 'base'], name: ['memory', 'left'], act: opens(split ?? 6), now: slabs }), thing('chip', [face_(chipBox())], { at: [SEAM + 0.8 * MM, -CHIP.thick / 2, 0], act: { go: 'chip/real' } }), thing('skin', all('skin'), { at: [SEAM + 0.6 * MM, -CHIP.thick, 0] }),
         thing('road', all('road', p => p.id === 'road' && p.long), { at: [SEAM, FLOOR - 12 * UM, 0] }), thing('silicon', all('silicon'), { at: [SEAM, FLOOR - UNDER.thick / 2, 0] }),
         ...['through', 'power'].map(id => { return thing(id, parts.filter(p => p.id === id && p.now && Math.abs(p.now[0] - SEAM) < 0.75 * MM).map(p => face_(p.now)).slice(0, 40)); }), ...['smallBumps', 'largeBumps'].map(id => thing(id, all(id), { at: [SEAM, all(id)[0][2], 0] })), thing('board', all('board', p => p.id === 'board' && !p.fine), { at: [SEAM, BOARD.top - 0.2 * MM, 0] })
       ];
@@ -279,22 +283,24 @@ export function createPackage(stage, kit) {
       if (!inside() || (level > 0.05 && level < 0.95)) return null;
       const hit = meet(o, d), proud = isCut() ? 1.5 * UM : 40 * UM;
       if (!hit) return null;
-      const p = hit.p, more = { ...v, ...left() }, say = (key, boxes, act = null, id = key) => ({ ...part('package', key, more), id, boxes, proud, act });
+      const p = hit.p, more = { ...v, ...left() }, say = (key, boxes, act = null, id = key) => ({ ...part('package', key, more), id, boxes, proud, act, now: () => place.spots().find(s => s.id === id)?.boxes ?? boxes });
       if (!isCut()) {
         /* the road lies under all of it: it is pointed at where the two nearly touch */
         const [x, , z] = o.map((c, k) => c + d[k] * hit.t);
         if (!(p && (p.id === 'board' || p.id === 'charge')) && Math.abs(Math.abs(x) - W - NEAR / 2) < 1.1 * MM && faces.some(i => PLACES[i].s === Math.sign(x) && Math.abs(z - PLACES[i].z) < edge * MM / 2 && lift[i] < 0.02)) { lit = 'road'; return say('road', []); }
         if (hit.chip) return say('chip', [chipBox()], { go: 'chip/real' });
         const i = p.stack ?? p.feet;   // where a stack was, too: a click there puts it back
-        if (i !== undefined) return PLACES[i].blank ? say('blank', [whole(i)], takes(i)) : { ...say(off[i] > OFF ? 'memoryOff' : 'memory', [whole(i)], takes(i), 'memory'), now: () => [whole(i)] };
+        if (i !== undefined) return PLACES[i].blank ? say('blank', [whole(i)], takes(i)) : { ...say(off[i] > OFF ? 'memoryOff' : 'memory', [whole(i)], takes(i), 'memory'), now: () => [column(i)] };
         return p.id === 'fill' ? null : say(p.id, p.id === 'charge' ? [] : parts.filter(q => q.id === p.id && q.now).map(q => q.now));
       }
       if (hit.chip) return say('chip', [face_(chipBox())], { go: 'chip/real' });
-      if (p.stack === own && p.f && !p.fine) { const f = p.f, on = !split || f < split; return { ...say(on ? (f === STACK.chips ? 'topmost' : 'thin') : 'cutOff', on ? wayFrom(f) : [face_(p.now)], opens(f), 'memory'), now: () => [face_(p.now)] }; }
-      if (p.id === 'fill' || p.id === 'base') return null;
+      if (p.stack === own && p.f && !p.fine) { const f = p.f, on = !split || f < split; return say(on ? (f === STACK.chips ? 'topmost' : 'thin') : 'cutOff', on ? wayFrom(f) : [face_(p.now)], opens(f), 'memory'); }
+      if (p.id === 'fill') return null;
+      if (p.id === 'base') return say('base', [face_(p.now)], opens(split ?? 1), 'memory');
       return say(p.id, p.id === 'road' ? wires.find(w => w.parts.includes(p)).parts.map(q => q.now).filter(Boolean) : p.id === 'board' ? [] : [face_(p.now)]);
     }
   };
+  return place;
 
   /* only the face of the cut, near the seam, not all that lies behind it and out of sight */
   function face_(b) { return level > 0.5 && b ? [Math.max(b[0], SEAM - NEARBY), Math.min(b[1], SEAM + NEARBY), b[2], b[3], b[5] - 4 * UM, b[5] + 4 * UM] : b; }

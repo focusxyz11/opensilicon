@@ -209,11 +209,11 @@ body.reading .ways, body.asking .ways, body.asked .ways { opacity: 0; visibility
 
 /* one thing, looked at closely: it stands forward in the picture, and its story beside it, as large as any other words */
 body.near .caption, body.near .levels, body.near .big-ask, body.near:not(.tries):not(.reading) .control { visibility: hidden; }
-.closer { position: absolute; right: 48px; top: 84px; bottom: 40px; width: 430px; display: flex; opacity: 0; visibility: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; font-size: 16.5px; line-height: 1.5; -webkit-mask-image: linear-gradient(to top, transparent, #000 26px); mask-image: linear-gradient(to top, transparent, #000 26px); }
+.closer { position: absolute; right: 48px; top: 84px; bottom: 40px; width: 430px; display: flex; opacity: 0; visibility: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; font-size: 16.5px; line-height: 1.5; }
 body.tries .closer { bottom: 200px; } body.tries:has(.control[data-what="supply"]):not(.stack) .closer { bottom: 158px; }
 /* under the words the sky is even: what runs on under them has gone into it before it gets there */
 #world .veil { position: absolute; z-index: 3; inset: 0; pointer-events: none; opacity: calc(var(--near, 0) * (1 - var(--read, 0)) * (1 - var(--ask, 0))); background: linear-gradient(to left, var(--sky) 440px, transparent 660px); }
-.closer-inside { margin: auto 0; width: 100%; padding: 4px 4px 26px 0; transition: opacity 0.17s; }
+.closer-inside { margin: auto 0; width: 100%; padding: 4px 4px 0 0; transition: opacity 0.17s; }
 .closer-inside.away { opacity: 0; }
 #frame .closer-inside { pointer-events: auto; }
 .closer h2 { margin: 0 0 8px; font: 400 42px/1.05 'Instrument Serif', Georgia, serif; text-wrap: balance; }
@@ -234,7 +234,9 @@ body.tries .closer { bottom: 200px; } body.tries:has(.control[data-what="supply"
 .closer .into::after { content: ' ↓'; }
 .ways-on { margin-top: 16px; }
 .ways-on > p { margin: 0 0 2px; font-size: 13.5px; color: var(--quiet); }
-.closer-foot { display: flex; gap: 24px; margin-top: 8px; }
+/* the ways out of it stay in sight, however long the story is */
+.closer-foot { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 0 24px; padding: 6px 0 4px; background: var(--sky); }
+.closer button[hidden] { display: none; }
 .closer button:focus-visible, .closer .ref:focus-visible, .label:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .label[data-thing] { pointer-events: auto; cursor: pointer; }
 .label[data-thing]:hover { background: var(--accent); color: #fff; }

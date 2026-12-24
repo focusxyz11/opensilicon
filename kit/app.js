@@ -192,10 +192,11 @@ let close = null, wanted = null, forward = null;   // forward: the last one, unt
 const closer = createCloser(host, {
   still,
   onThing: to => { if (to.includes('.')) go(to); else { trail.step(); closeTo(to); } },
-  onAct: a => { if ('flip' in a || 'digit' in a) act(a); else act(a); },
+  onAct: a => act(a),
   onAsk: id => { trail.step(); question.show(id); },
   onRead: () => { trail.step(); words.setOpen(true); },
-  onBack: () => { if (trail.last()) trail.back(); else letGo(); }
+  onWhole: () => { trail.step(); letGo(); },
+  onBack: () => trail.back()
 });
 const letGo = () => { close = null; };
 /* what lies in the picture, while it stands still (kit/things.js) */
@@ -228,7 +229,6 @@ function closeTo(id, hit = null) {
   const key = hit?.key ?? spot.id;
   close = forward = { address: at.address, id: spot.id, key: Object.keys(storyOf(at.place, key, at.machine)).length || key === spot.id ? key : spot.id, act: hit?.act ?? spot.act ?? null, fill: { ...spot.fill, ...hit?.fill }, asks: askedAt.startsWith(`${at.place} `) ? asksNow : asksOf(at.place)[0], met: visit.met, ...m, piece: pieceOf(m.boxes, m.rounds, aimAt), live: !hit?.boxes?.length && (at.level === 'idea' || at.address === 'blocks/larger'), now: hit?.now ?? spot.now, touches: touches(storyOf(at.place, spot.id, at.machine)) };
   closer.show(close);
-  if ((visit.closer ?? 0) < 3) { visit.closer = (visit.closer ?? 0) + 1; save(visit); }
   return true;
 }
 /* the room beside its story, on the page; while reading, the picture's plate */
@@ -335,6 +335,7 @@ const touch = createTouch(inside, kit), feel = createTouch({ ...stage, scene: st
 const at = e => { const b = world.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }, rayAt = () => touch.ray(pointer[0], pointer[1], size[0], size[1]);
 world.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, far: 0 }; pointer = at(e); look(); drag.held = V('up') === 0 && V('read') < 0.5 ? own.find(p => p.holds(V('zoom'), V('level')))?.grab?.(rayAt()) : null; world.setPointerCapture(e.pointerId); });
 world.addEventListener('pointermove', e => {
+  if (!e.clientX && !e.clientY) return;   // a page that has just opened says so before any hand has moved
   pointer = at(e);
   if (!drag) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
@@ -360,6 +361,7 @@ function touchIt() {
   trail.step();
   closeTo(under.key, under);
 }
+const hasName = key => { const id = spotOf(key); thingNamed(''); return [...named_.get(here().address)?.values() ?? []].includes(id); };
 const spotOf = key => byKey(spotsNow(), key)?.id;
 let ours = 0, overPlate = null;   // ours: which of the 240 chips is gone into, first one that lives longest
 function look() {
@@ -389,7 +391,7 @@ function look() {
   touch.light(on ? null : under?.boxes, under?.proud ?? 0);
   feel.light(on ? under.boxes : null, under?.proud ?? 0);
   chip.heat(under?.layer ?? null);
-  frame.setTip(under?.name && (overName || pointer) ? { ...under, px: overName?.px ?? pointer, hint: (visit.closer ?? 0) < 3 && under.key && !answers(under.act) && !close ? word('lab.closer.hint') : '' } : null);
+  frame.setTip(under?.name && (overName || pointer) && !(close && spotOf(under.key) === close.id) ? { ...under, px: overName?.px ?? pointer, hint: !under.key || close ? '' : !answers(under.act) ? word('lab.closer.hint') : hasName(under.key) ? word('lab.closer.hintName') : '' } : null);
   world.classList.toggle('can', !!(under?.act || under?.key));
 }
 function act(a) {
@@ -733,7 +735,7 @@ function tick(now) {
   document.body.style.setProperty('--near', near.toFixed(3));
   document.body.classList.toggle('near', near > 0.45);
   document.body.classList.toggle('tries', !!tries);
-  closer.at(read > 0.02 ? 0 : near * (1 - Math.min(1, ask * 4)), word('lab.closer.back', { layer: word(`${find(trail.last()?.address ?? here().address).place}.rail`) }));
+  closer.at(read > 0.02 ? 0 : near * (1 - Math.min(1, ask * 4)), close && trail.last() && find(trail.last().address).place !== here().place ? word('lab.closer.back', { layer: word(`${find(trail.last().address).place}.rail`) }) : '');
   document.body.style.setProperty('--ask', ask.toFixed(3));
   document.body.classList.toggle('asking', ask > 0.4 || (ask > 0 && question.mine()));   // the words over the picture are the page's title now
   document.body.classList.toggle('asked', ask > 0.4);
@@ -794,7 +796,7 @@ function tick(now) {
   for (const l of labels) {
     if (l.is === 'door' || l.is === 'token' || l.is === 'does') { if (up > 0 || l.is !== 'token') l.w *= 1 - near; continue; }   // words that lie on a thing inside stay on it
     l.thing = thingNamed(l.id);
-    if (near > 0 && forward && !(forward.touches.includes(l.thing) && l.thing !== forward.id && l.px && l.px[0] < besideStory(plate)[2])) l.w *= 1 - near;
+    if (near > 0 && forward && !((l.thing === forward.id || forward.touches.includes(l.thing)) && l.px && l.px[0] < besideStory(plate)[2])) l.w *= 1 - near;
   }
   doing_ = labels.filter(l => l.is === 'does');
   frame.setLabels(labels, plate && cut);
