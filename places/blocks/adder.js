@@ -9,6 +9,7 @@
 import { createBuilder, createBalls, mix, smooth } from '../stack/parts.js';
 import { DIGITS, NANDS, SUM, CARRY, follow, reads, furthest } from '../../engines/adder.js';
 import { part, word } from '../../words/index.js';
+import { createBank, view as viewBank } from '../adds/bank.js';
 
 const K = 6.4e5, FLOAT = 5e5;        // drawn: nm of the city for the width of a digit, and how high over the city it lies
 const PALE = { bed: '#c5c1b8', step: '#cdc9c0', gate: '#d3cfc5', zero: '#d5d0c6', ink: '#8f8d88' };   // what stands still, the quieter the less it does
@@ -162,15 +163,15 @@ function createOne(stage, kit) {
 /* how much larger than its own size it is drawn: what so many switches take on the chip, against this */
 export const drawnTimes = (perSwitch, switches) => (RIGHT - LEFT) * K / Math.sqrt(perSwitch * switches);
 
-/* What stands at the Block, one at a time, for the page (kit/app.js): the one adder at Larger than life; at Idea what a
-   block is about, which it turns into (places/blocks/waiting.js). made: in which machine, by its number */
-let level_ = 2;
-export const view = (room, how) => viewOne(room, how);
+/* What stands at the Block, one at a time, for the page (kit/app.js): the one adder at Larger than life; and in memory
+   that adds a whole bank of them (places/adds/bank.js), made when it is first seen. made: in which machine, by its number */
+export const view = (room, how) => (how.made ? viewBank : viewOne)(room, how);
 export function createAdder(stage, kit) {
-  const one = createOne(stage, kit), now = () => one;
+  const one = createOne(stage, kit);
+  let bank = null, now = one;
   return {
-    get group() { return now().group; },
-    update(state) { level_ = state.level; one.update(state); },
-    telling: () => now().telling(), labels: () => now().labels(), pick: (o, d, v) => now().pick(o, d, v), flip: (...what) => now().flip(...what), show: (...what) => one.show(...what)
+    get group() { return now.group; },
+    update(state) { now = state.made && (bank || state.level > 0) ? bank ??= createBank(stage, kit) : one; one.update(now === one ? state : { ...state, level: 0 }); bank?.update(now === bank ? state : { ...state, level: 0 }); },
+    telling: () => now.telling(), labels: () => now.labels(), pick: (o, d, v) => now.pick(o, d, v), flip: (...what) => now.flip(...what), show: (...what) => one.show(...what), now: () => now
   };
 }

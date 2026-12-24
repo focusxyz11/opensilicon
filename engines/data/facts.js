@@ -337,6 +337,18 @@ export const FACTS = [
     figures: { perSum: { value: 1, unit: 'pJ' } }
   },
   {
+    id: 'one-row',
+    topic: 'new machines',
+    value: 'A row of 1,024 numbers takes 36 ns to open and 30 ns to close; in between, 16 numbers are used every ns',
+    detail: "Seo and others, IANUS, table 1 and section 4.1: SK hynix's GDDR6-AiM as they simulate it, some of its makers among the authors. Rows of 2 KB, numbers of 16 bits, one calculator a bank at 1 GHz, and a store of 2 KB that all the banks share. That 16 pairs are multiplied each ns is in the makers' own poster (Hot Chips 34, 2022); that it takes 15 adders to add 16 products, and one more for the running total, in He and others, Newton (MICRO 2020), an earlier design, where a row opens in 14 ns.",
+    kind: 'projection',
+    source: 'Seo et al., ASPLOS (2024)',
+    published: '2024-04-27',
+    url: 'https://arxiv.org/abs/2410.15008',
+    verified: '2026-12-24',
+    figures: { holds: { value: 1024, unit: 'numbers' }, abreast: { value: 16, unit: 'numbers' }, open: { value: 36, unit: 'ns' }, close: { value: 30, unit: 'ns' }, each: { value: 1, unit: 'ns' } }
+  },
+  {
     id: 'adding-inside',
     topic: 'energy',
     value: '0.6 pJ for each bit that is read and used inside such a memory, and that is 54.5% of what it takes',

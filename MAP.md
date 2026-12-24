@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 24 addresses built**, 2 machines, 12,104 words, one language, 31 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 24 addresses built**, 2 machines, 12,612 words, one language, 32 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -75,8 +75,8 @@ Each goes through every layer: 10 findings more, at `place/stack~machine`.
 | `machine/stack~adds` | That it fits in the same box. The samples that exist sit on cards of their own. |
 | `package/stack~adds` | How much of its other work the big chip still has to do. We take it to be the same as today's. |
 | `chip/stack~adds` | The floor plan, and how much room the adders take. |
-| `blocks/stack~adds` | How it is laid out, and the time: slowed down very far. |
-| `blocks/larger~adds` | How it is laid out. |
+| `blocks/stack~adds` | How it is laid out, how few bites are drawn for a row, and the time: slowed down very far. |
+| `blocks/larger~adds` | How it is laid out. The times were simulated, not measured. The first bite is slowed down more than the rest, later ones go down four as one, and the numbers are small and whole; real ones have a point in them. |
 | `gate/stack~adds` | How much slower we draw it. |
 | `switch/stack~adds` | How thick and how long. Every factory keeps its recipe to itself. |
 | `atom/stack~adds` | That there are only two recipes. There are many, and some are being mixed. |
