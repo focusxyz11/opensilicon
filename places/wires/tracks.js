@@ -12,7 +12,7 @@ export function wiresOn(layer, track, reach) {
   const spot = ((track % every) + every) % every;
   if (spot === 0) return [[-reach, reach, 1.5]];                  // a power wire, unbroken
   if (spot === every - 1 || spot % 3 === 1) return [];            // room beside it, and beside every two wires
-  const bundle = Math.floor((track + 1) / 3), step = p * (sparse ? 22 : 13 + 12 * hash(layer, bundle, 1)), full = sparse ? 0.36 : 0.44;   // drawn: how much of a layer is wire
+  const bundle = Math.floor((track + 1) / 3), step = p * (sparse ? 22 : 13 + 12 * hash(layer, bundle, 1)), full = sparse ? 0.36 : 0.37;   // drawn: how much of a layer is wire
   const out = [];
   for (let c = Math.floor(-reach / step) - 1; c * step < reach; c++) {
     if (hash(layer, bundle, c, 2) > full) continue;

@@ -22,7 +22,7 @@ export const liftsAt = span => LIFTS.map(l => Math.max(0, Math.min(1, (Math.log(
 const LIFT_OF = LAYERS.map((_, i) => LIFTS.findIndex(l => l.layer === i));
 
 /* the ground under the wires: it goes down below the lowest of them once that is the last, and then it goes and bares the switches */
-export const BARE = [700, 470], SEEN = 1350, groundAt = span => FLOOR - (LAYERS[1].y - LAYERS[0].y) * smooth(1300, 950, span);
+export const BARE = [700, 470], SEEN = 1350, groundAt = span => FLOOR - (LAYERS[1].y - LAYERS[0].y - 6) * smooth(1300, 950, span);
 /* how far the wiring round the piece has sunk, and how far the piece is drawn apart, 0 to 1 */
 export const sunkAt = span => smooth(2.1e4, 1.15e4, span);
 export const apartAt = span => smooth(1.25e4, 8.9e3, span) * smooth(900, 2600, span);
@@ -104,7 +104,7 @@ export function createWires(stage, group, kit, half) {
       if (i === 0) w.wires.position.y = rise(l);
       w.look.opacity = o;
       /* the uppermost layers have the colour of copper; the further one lies under them, the more it rests */
-      const deep = w.inPiece ? smooth(0, 6, left - i) : 0;
+      const deep = w.inPiece ? smooth(0.2, 3.6, left - i) : 0;
       w.look.color.lerp(shade, w.inPiece ? 0.16 : 0.28);
       w.look.userData.side.lerp(w.look.color, i ? 0.42 : 0.6);
       w.look.color.lerp(pale, 0.8 * deep);
@@ -136,7 +136,7 @@ export function createWires(stage, group, kit, half) {
   function labels(span, followed) {
     const hi = topOf({ layer: PIECE.top }, apartNow), s = halfOf(PIECE.top), piece = inView(span, 1e4, 8.9e3, 6900, 5600), name = id => ({ id, text: word(`wiring.labels.${id}`) });
     return [
-      { ...name('thick'), at: [-s * 0.55, hi, -s * 0.5], w: piece * (1 - followed) },
+      { ...name('thick'), at: [-s * 0.9, hi, -s * 0.05], w: piece * (1 - followed) },
       { ...name('thin'), at: [-halfOf(3), yOf(3, apartNow), halfOf(3) * 0.75], w: piece },
       { ...name('supply'), at: [path[12].to[0], yOf(12, apartNow) + LAYERS[12].tall, path[12].to[1]], w: piece }
     ];

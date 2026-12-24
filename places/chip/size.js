@@ -43,7 +43,7 @@ export const trayAt = i => [(i % TRAY.across - 10) * TRAY.pitch, (Math.floor(i /
 
 /* The one piece of wiring that is looked at from the side: layers M15 down to M1, each cut out a little smaller
    than the one over it, down to the few gates that the last one serves. Drawn: the cut, not the layers. */
-export const PIECE = { top: 15, half: 2600, least: 1050 };
+export const PIECE = { top: 15, half: 3500, least: 1050 };
 export const halfOf = i => PIECE.half * (PIECE.least / PIECE.half) ** ((PIECE.top - i) / (PIECE.top - 1));
 
 /* The way down, as the width of the view. Each thing over the switches is lifted off while the view narrows from
