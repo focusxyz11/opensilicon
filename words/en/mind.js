@@ -24,7 +24,7 @@ export default {
     },
     larger: {
       name: 'One word being chosen',
-      lead: 'Click a word to change it, or its line to cover it up.',
+      lead: 'Click a word to change it, or its line to cover it.',
       body: [
         'This is a whole mind, only a very small one: {tinyNumbers} numbers, and it knows {tinyWords} words. It read sentences we made for it until it could go on with them by itself. Nothing on this picture is drawn by hand; every width is worked out while you look.',
         'The last word looks back at [[the others|looks]], each as much as the two fit together, and mixes what it finds. Out of that comes not one word but a chance for each it knows: [[all it could say|chances]], side by side, the likelier the wider.',
@@ -45,7 +45,7 @@ export default {
   /* the words the small mind knows (engines/next.js), by their keys */
   knows: { the: 'the', hungry: 'hungry', tired: 'tired', cold: 'cold', dog: 'dog', cat: 'cat', child: 'child', runs: 'runs', walks: 'walks', home: 'home', away: 'away', and: 'and', eats: 'eats', sleeps: 'sleeps', finds: 'finds', bone: 'bone', fish: 'fish', bread: 'bread', fire: 'fire', stop: '.' },
   telling: {
-    waits: 'It looks most at {most}. Likeliest: {likely}, {chance} in 100',
+    waits: 'Likeliest: {likely}, {chance} in 100',
     said: 'It said {word}, which had a chance of {chance} in 100',
     chose: 'You chose {word}. Its own chance: {chance} in 100',
     without: 'Without {gone}, likeliest: {likely}, {chance} in 100',
@@ -54,7 +54,7 @@ export default {
   /* the name of what the pointer is on, where it can say more than its part does */
   tips: { look: '{word} gets {n} in 100 of its look', covered: '{word}, covered up', piece: '{word}: {n} in 100' },
   quoted: '“{word}”', stop: 'the full stop',
-  labels: { layers: 'layers of sums', looks: 'looks back', next: 'the next word', words: 'what was said', chances: 'all it could say', drop: 'let it choose' },
+  labels: { layers: 'layers of sums', looks: 'looks back', next: 'next word', words: 'what was said', chances: 'all it could say', drop: 'let it choose' },
   parts: {
     words: { name: 'the words so far', line: 'Yours, and the ones it has written.' },
     layers: { name: 'layers of sums', line: 'Every word goes up through all of them.' },

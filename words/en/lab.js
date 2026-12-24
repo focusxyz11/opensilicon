@@ -112,30 +112,25 @@ export default {
   },
   ways: { about: 'Two ways to read the layers', works: 'As it works', made: 'As it is made' },
   follow: {
-    heat: { start: 'Follow the heat', stop: 'Let the heat go', now: 'following the heat', least: 'little heat', most: 'the most' }
+    heat: { start: 'Follow the heat', stop: 'Let it go', now: 'following the heat', least: 'little', most: 'most' }
   },
   frame: {
     elsewhere: 'Somewhere else',
-    partly: '≈ partly our guess',
+    partly: '≈ partly guessed',
     guess: '≈ Our guess. {what}',
-    notYet: '{level}: not built yet here',
     levelDial: 'Level of visualization',
     world: "Today's computer, pulled apart into eight layers. Scroll or use the arrow keys to go from one to the next; click a layer to open it; drag to turn it.",
     spine: 'The eight layers',
-    whole: 'The whole stack',
-    wires: 'the wires between',
+    whole: 'The stack',
     noWebgl: 'This page draws in 3D and needs WebGL, which this browser has switched off or does not have.',
     across: '{size} in view',
     lower: 'Lower the voltage',
     widen: 'Widen the road',
     higher: 'Pile it higher',
     atOnce: 'Ask for more answers',
-    daring: 'Let it be more daring',
+    daring: 'Make it daring',
     trouble: 'The problem is at the {layer}.',
-    held: 'held up here',
-    oneWord: 'For one word:',
-    up: '{layer}',
-    down: '{layer}',
+    held: 'the problem',
     troubleHere: 'The problem is here.',
     road: 'Numbers arrive too slowly.',
     full: 'Its memory is full: no more answers fit.',
@@ -143,7 +138,6 @@ export default {
     rest: 'All the other work of the chip takes longest now.',
     dim: 'The switches are too slow now.',
     dies: 'On too many chips the worst switch fails.',
-    goThere: 'Go to the {layer}',
     asItWas: 'Put it back as it was',
     withRoad: 'With this road',
     withVolts: 'At {supply}',
@@ -155,7 +149,7 @@ export default {
     alive: '{alive} of {all} chips still work after {years}',
     gateOn: 'Gate on',
     gateOff: 'Gate off',
-    input: 'Inputs {a} and {b} · the output wire reads {reads}'
+    input: 'Inputs {a}, {b}: output {reads}'
   },
   /* what the machines may be judged by (lab/measures.js): its name over the numbers, and what it means */
   measures: {
@@ -193,7 +187,7 @@ export default {
     checked: 'checked {date}'
   },
   question: {
-    into: 'Go into it',
+    into: 'Go in',
     dare: 'Try this',
     why: 'Why it matters',
     best: 'Your best: {score}',
