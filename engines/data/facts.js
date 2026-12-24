@@ -176,6 +176,17 @@ export const FACTS = [
     figures: { cell: { value: 0.5431, unit: 'nm' } }
   },
   {
+    id: 'nail-growth',
+    topic: 'everyday',
+    value: 'A fingernail grows 3.47 mm in a month',
+    detail: 'The average of 22 healthy young adults in the United States; toenails grew 1.62 mm. Read from the abstract. Here only to give a feeling for how small a nanometre is.',
+    kind: 'reported',
+    source: 'Journal of the European Academy of Dermatology and Venereology (2010)',
+    url: 'https://pubmed.ncbi.nlm.nih.gov/19744178/',
+    verified: '2026-12-24',
+    figures: { month: { value: 3.47, unit: 'mm a month' } }
+  },
+  {
     id: 'memory-with-adders',
     topic: 'new machines',
     value: '16 banks of memory on a chip of 4 gigabits, each with its own calculator: 512 GB a second read inside, 32 GB a second out; 512 billion 16-bit sums a second, at 1 GHz',

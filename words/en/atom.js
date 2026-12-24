@@ -58,6 +58,8 @@ export default {
     }
   },
   labels: { silicon: 'silicon', other: 'a guest', skin: 'the skin', cell: '{size} nm, one cell' },
+  /* name and line: pointed at. is, size, now, without, try, guess: its story, when it is looked at closely. A tie in a
+     story names another part */
   parts: {
     skin: { name: 'the skin', line: 'Glass. The gate pulls through it, and nothing should pass.' },
     silicon: { name: 'silicon', line: 'Four hands, and all four of them held.' },

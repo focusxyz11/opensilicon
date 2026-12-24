@@ -63,7 +63,7 @@ const packNumbers = ({ road = ROAD } = {}) => {
     packSide: `${f('a100-package', 'side')} mm`, stackSide: `${SIDE} mm`, stackHigh: mm(f('memory-thin', 'stack')), chipThin: mm(f('memory-thin', 'chip')), under: mm(f('silicon-under-both', 'thick')), apart: mm(GAP),
     lanes: f('silicon-under-both', 'lanes').toLocaleString('en-US'), lane: `${f('fine-wires', 'line')} µm`, wayLong: `${f('road-at-the-edge', 'long')} mm`, ofEdge: `${v.edge < SIDE ? v.edge.toFixed(1) : SIDE} mm`, roadLayers: String(v.layers),
     holdsAll: `${v.holds} GB`, each: `${f('silicon-under-both', 'each')} GB`, ofStack: `${EACH} GB`, mindSize: `${f('one-mind', 'size')} GB`,
-    holds: `${v.holds} GB`, stacks: String(STACKS), stays: word('package.said.fits')   // with nothing taken out: its place says these again when something is
+    holds: `${v.holds} GB`, stacks: String(STACKS), roadLeft: wide(road), stays: word('package.said.fits')   // with nothing taken out: its place says these again when something is
   };
 };
 const HOT = 125;   // °C: the hottest run of the measured switch
@@ -76,9 +76,18 @@ const fixed = () => {
     floorHot: `${runEngine(swing, { temperature: HOT + 273.15 }).values.swing.toFixed(1)} mV`, hotAt: `${HOT} °C`, hotter: say('times', Math.round(hot.off / s.off)),
     start: volts(V_START), gates: String(sig2(runEngine(wire).values.gates)),
     transistors: say('billions', figure('nvidia-h100', 'transistors').value), die: `${figure('nvidia-h100', 'die').value} mm²`, clusters: String(figure('nvidia-gh100-plan', 'clusters').value), cores: String(figure('nvidia-gh100-plan', 'cores').value), boxPower: `${figure('nvidia-dgx-h100', 'power').value} kW`, sumsGrew: String(figure('sums-and-road', 'sums').value), roadGrew: String(figure('sums-and-road', 'road').value), cell: `${figure('silicon-crystal', 'cell').value.toFixed(2)} nm`, cells: String(Math.round(SIZE.sheetThick / figure('silicon-crystal', 'cell').value)),
-    ...addsNumbers(), ...wordNumbers(),
+    ...addsNumbers(), ...wordNumbers(), ...smallNumbers(),
     sram: String(sig2(f.onChip)), dram: sig2(f.outside).toLocaleString('en-US'),
     skin: (BENT.oxide / SIZE.oxide).toFixed(1), sheets: (BENT.sheetThick / SIZE.sheetThick).toFixed(1)
+  };
+};
+/* how small a switch is, against what a newcomer knows: how long a fingernail takes to grow as far, and how many atoms there are.
+   A sheet's atoms lie in layers a quarter of a cell apart, eight atoms to a cell, each a bond from the next */
+const smallNumbers = () => {
+  const cell = figure('silicon-crystal', 'cell').value, grows = figure('nail-growth', 'month').value * 1e6 / (365.25 / 12 * 86400), nail = nm => say('seconds', Math.round(nm / grows));
+  return {
+    nailGate: nail(SIZE.gateLength), nailPitch: nail(SIZE.gatePitch), nailWire: nail(SIZE.wirePitch), layers: String(Math.round(SIZE.sheetThick / (cell / 4))), flat: String(Math.round(SIZE.sheetWidth / SIZE.sheetThick)),
+    sheetAtoms: count(SIZE.gateLength * SIZE.sheetWidth * SIZE.sheetThick * 8 / cell ** 3), inLine: count(1e6 / (cell * Math.sqrt(3) / 4))
   };
 };
 let kept = null;
@@ -104,7 +113,7 @@ export const needOf = v => runEngine(flip, { supply: v }).values.heat;
 /* how long a gate takes at a voltage, in words, against its fastest */
 const slowness = supply => { const n = runEngine(adder, { supply: Math.max(V_LOW, Math.min(V_TOP, supply)) }).values.longer; return n < 1.05 ? say('asFast') : say('timesLong', n < 10 ? n.toFixed(1) : String(Math.round(n))); };
 export const valuesAt = s => ({
-  slowness: slowness(s.supply),
+  slowness: slowness(s.supply), toOpen: count(runEngine(oneWord, { supply: 1 }).values.electrons * s.supply),
   ...waitWords(s.answers ?? 1, s.change), ...packNumbers(s.change),
   ...(kept ??= fixed()), ...Object.fromEntries(Object.entries(jobAt(s.far ?? 1)).map(([k, v]) => [k, share(v)])),
   batch: String(s.batch ?? 1), least: s.least ? `${Math.round(needOf(s.least))}%` : '', most: s.most ? `${Math.round(needOf(s.most))}%` : '', alive: String(s.alive), heat: `${s.heat.toFixed(0)}%`,

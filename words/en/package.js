@@ -26,13 +26,13 @@ export default {
     },
     real: {
       name: 'Hardly anything between',
-      lead: 'Chip and memory almost touch. The road runs underneath. Take a stack off.',
+      lead: 'Chip and memory almost touch. The road runs underneath. Lift a stack off.',
       body: [
         'This is the thing itself, {packSide} wide. In the middle lies [[the chip|chip]], on its face. On both sides stands [[memory]]: five stacks, {each} in each. The sixth place holds [[a blank|blank]], a piece of plain silicon that is only there to support the rest.',
         'On the stack the road was long, so that you could see it. Here you have to look for it. [[The gap|road]] is about {apart}, and the wires cross it from below, inside a sheet of silicon {under} thin that both of them stand on.',
-        'Each stack has {lanes} wires of its own for numbers. With today\'s road they take {ofEdge} of the {stackSide} of edge that a stack turns to the chip. Widen the road, and they take more. When the edge is full, a second road has to go under the first: at {road} it takes {roadLayers} layers of wire.'
+        'Each stack has {lanes} wires of its own for numbers. With today\'s road they take {ofEdge} of the {stackSide} of edge that a stack turns to the chip. They lie in two layers, a pair. Widen the road, and they take more of the edge. When it is full, another pair has to go under the first: at {road} it takes {roadLayers} layers.'
       ],
-      turn: 'How many stacks can you take off before the mind no longer fits?',
+      turn: 'All that the mind has learned is {mindSize}, and it has to fit in here. How many stacks can you take off?',
       asks: [
         'What does it look like from the side?',
         'What is under the chip?',
@@ -43,7 +43,7 @@ export default {
     },
     cutaway: {
       name: 'Thin chips, one on another',
-      lead: 'The same package, cut through where memory and chip meet. Open the stack.',
+      lead: 'The same package, cut through where memory and chip meet. Lift a chip.',
       body: [
         'At the left stands [[memory]]. What looked like one block is eight chips, each about {chipThin} thin, on one that only passes numbers on. Wires go straight through all of them. A whole stack is {stackHigh} high.',
         'A number comes down one of those wires, through a bump, and into [[the road|road]]: wires {lane} wide, in {roadLayers} layers. After {wayLong} at the most it goes up into [[the chip|chip]].',
@@ -80,30 +80,27 @@ export default {
   },
   labels: {
     memory: 'memory', road: 'the road', chip: 'the chip', blank: 'a blank', skin: 'all that calculates',
-    left: '{holds} left: {stays}'
+    left: '{holds} left: {stays}', leftAll: 'Cut every stack here, and {holds} are left: {stays}', deep: 'the road, {roadLayers} layers deep'
   },
-  said: { fits: 'the mind still fits', lost: 'the mind of {mindSize} no longer fits' },
+  said: { fits: 'the mind still has room', lost: 'too little for the mind' },
+  does: { off: 'Take it off', back: 'Put it back', lift: 'Lift it, and all above it', close: 'Close the stack' },
   parts: {
     memory: { name: 'memory', line: 'Chips stacked on chips. All that the mind has learned lies here.' },
     road: { name: 'the road', line: 'Thousands of fine wires. Every number for every word comes this way.' },
-    chip: { name: 'the chip', line: '{busy} of its calculators are at work. Click to go in.' },
-    chipIn: { name: 'the chip', line: 'You see its back. It works on the other side. Click to turn it over.' },
-    stackOn: { name: 'a stack of memory', line: '{each}, and {lanes} wires to the chip. Click to take it off.' },
-    stackOff: { name: 'taken off', line: 'So thin are its chips. {stacks} stacks are left, with {holds}: {stays}. Click to put it back.' },
-    blank: { name: 'a blank', line: 'Plain silicon as high as the memory. It holds no numbers: it is there to support the rest. Click it.' },
+    chip: { name: 'the chip', line: 'It does the sums. {busy} of its calculators are at work.' },
+    memoryOff: { name: 'a stack of memory, off', line: '{stacks} are left, with {holds} and a road of {roadLeft}: {stays}.' },
+    blank: { name: 'a blank', line: 'Plain silicon, as high as the memory. It holds no numbers.' },
     silicon: { name: 'the silicon under both', line: 'Only {under} thick. It does no sums: it is there for the wires in it.' },
-    fill: { name: 'the filling', line: 'Poured in between, so that nothing moves.' },
-    board: { name: 'the board', line: '{packSide} wide. It brings in the power and leads to the rest of the machine.' },
-    frame: { name: 'the frame', line: 'It keeps the board flat when everything gets warm.' },
-    charge: { name: 'small stores of charge', line: 'When the chip suddenly starts to work, they give at once what the supply brings too late.' },
-    thin: { name: 'one chip of memory', line: '{ofStack}, and about {chipThin} thin. This is the way its numbers take. Click to lift it, and all above it.' },
-    chipOff: { name: 'cut off', line: 'No wire reaches these any more. Click to close the stack.' },
-    base: { name: 'wires through the memory', line: 'They run through every chip but the highest, down to one that passes the numbers on.' },
-    wire: { name: 'a wire of the road', line: '{lane} wide, one of {lanes} for each stack. They lie in {roadLayers} layers.' },
-    under: { name: 'power, straight through', line: 'Copper through the silicon, from the large bumps to the chip.' },
+    board: { name: 'the board', line: '{packSide} wide. It brings the power in, and leads to the rest of the machine.' },
+    frame: { name: 'the frame', line: 'It keeps the board flat.' },
+    charge: { name: 'small stores of charge', line: 'They help out when the chip suddenly needs more power.' },
+    thin: { name: 'one chip of memory', line: '{ofStack}, and about {chipThin} thin. This is the way its numbers take.' },
+    topmost: { name: 'the highest chip of memory', line: '{ofStack}, like the others. It is thicker: nothing has to go through it.' },
+    cutOff: { name: 'cut off', line: 'No wire reaches these chips any more.' },
+    through: { name: 'wires through the memory', line: 'They run through every chip but the highest.' },
+    power: { name: 'copper through the silicon', line: 'It leads from the large bumps up to the chip.' },
     smallBumps: { name: 'the small bumps', line: 'They join the chips to the silicon, thousands under each stack.' },
-    largeBumps: { name: 'the large bumps', line: 'They join the silicon to the board, and let the power in.' },
-    skin: { name: 'all that calculates', line: 'Every switch and every wire of the chip lies in this line. Click the chip to go in.' },
-    die: { name: 'the chip', line: 'Plain silicon, nearly all of it. It holds the thin line at its foot, and leads its heat up. Click to go in.' }
+    largeBumps: { name: 'the large bumps', line: 'They join the silicon to the board.' },
+    skin: { name: 'all that calculates', line: 'Every switch and every wire of the chip lies in this line.' }
   }
 };

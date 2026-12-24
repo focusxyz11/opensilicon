@@ -6,7 +6,7 @@
    tick it has come to. Blue is a digit that is 1, and for a moment a gate that has just changed its mind; orange is the
    carry, on its way. The parts are those of the plates (places/stack/parts.js), in the colours of this level. */
 
-import { createBuilder, createBalls, mix, smooth } from '../stack/parts.js';
+import { createBuilder, createBalls, middle, mix, smooth } from '../stack/parts.js';
 import { DIGITS, NANDS, SUM, CARRY, follow, reads, furthest } from '../../engines/adder.js';
 import { part, word } from '../../words/index.js';
 
@@ -140,21 +140,33 @@ export function createAdder(stage, kit) {
       ...(made === undefined || small ? [] : [{ ...name('carry'), at: placed(xOf(made) - 0.5, 0.5, LANE) }])
     ];
   }
+  const lit = (x0, x1, y0, y1, z0, z1) => { const p = placed(x0, y0, z0), q = placed(x1, y1, z1); return [p[0], q[0], p[1], q[1], p[2], q[2]]; };
+  const keyBox = (row, i) => lit(xOf(i) - HALF, xOf(i) + HALF, y, y + mix(0.1, 0.42, high[row][i]), (ROWS[row] ?? OUT) - 0.32, (ROWS[row] ?? OUT) + 0.32), stepBox = (i, tall) => lit(xOf(i) - 0.45, xOf(i) + 0.45, y, y + tall, ...STEP);
+  const digitOf = (row, i) => ({ digit: [row, i] }), onward = () => (small ? null : { go: 'gate/larger' });
   /* what lies under the pointer. A digit is flipped by a click, and a step is the way on to its gates */
   function pick(o, d, v) {
     const t = (group.position.y + 0.3 * K * scale - o[1]) / d[1], x = (o[0] + d[0] * t - group.position.x) / K / scale, z = (o[2] + d[2] * t - group.position.z) / K / scale / deep;
     const i = [...Array(DIGITS + 1).keys()].find(k => Math.abs(x - xOf(k)) < 0.5);
     if (i === undefined) return null;
-    const lit = (x0, x1, y0, y1, z0, z1) => { const p = placed(x0, y0, z0), q = placed(x1, y1, z1); return [[p[0], q[0], p[1], q[1], p[2], q[2]]]; }, whole = xOf(i), worth = figure(2 ** i);
+    const worth = figure(2 ** i);
     const row = ROWS.findIndex(r => Math.abs(z - r) < 0.5);
-    if (row >= 0) return i < DIGITS ? { ...part('blocks', 'digit', { ...v, n: worth }), boxes: lit(whole - HALF, whole + HALF, y, y + mix(0.1, 0.42, high[row][i]), ROWS[row] - 0.32, ROWS[row] + 0.32), proud: 0.02 * K, act: { digit: [row, i] } } : null;
+    if (row >= 0) return i < DIGITS ? { ...part('blocks', 'digit', { ...v, n: worth }), boxes: [keyBox(row, i)], proud: 0.02 * K, act: digitOf(row, i) } : null;
     if (Math.abs(z - OUT) < 0.5) return { ...part('blocks', 'answer', { ...v, n: worth }), boxes: [] };
     if (i === DIGITS || z < STEP[0] || z > STEP[1]) return null;
     if (Math.abs(z - LANE) < 0.2 && says()[i * NANDS + CARRY]) return { ...part('blocks', 'carry', v), boxes: [] };
-    return { ...part('blocks', 'step', v), boxes: lit(whole - 0.45, whole + 0.45, y, y + 0.02, ...STEP), proud: 0.02 * K, act: small ? null : { go: 'gate/larger' } };
+    return { ...part('blocks', 'step', v), boxes: [stepBox(i, 0.02)], proud: 0.02 * K, act: onward() };
   }
   return {
     group, update, telling, labels, pick, flip,
+    /* where its things lie (kit/things.js): a digit, its step, the row of the answer, and every carry there is just now */
+    spots() {
+      const i = DIGITS / 2, n = { n: figure(2 ** i) }, own = (id, boxes, at, more) => ({ id, boxes, at: at ?? middle(boxes), ...more }), gate = says();
+      const carries = runs.map(r => b.box(r)).filter(Boolean).map(c => lit(...c.map(v => v / K))), made = Math.max(0, [...Array(DIGITS).keys()].findIndex(k => gate[k * NANDS + CARRY]));
+      return [
+        own('digit', [keyBox(0, i)], null, { name: ['one', 'other'], act: digitOf(0, i), fill: n }), own('answer', keys[2].map((_, k) => keyBox(2, k)), middle([keyBox(2, i)]), { name: 'answer', fill: n }),
+        carries.length ? own('carry', carries, null, { name: 'carry' }) : { id: 'carry', name: 'carry', at: placed(xOf(made) - 0.5, 0.25, LANE), r: 0.5 * K * scale }, own('step', [stepBox(i, 0.2)], null, { act: onward() })
+      ];
+    },
     /* for the look check: these numbers, so many ticks after they were put in, the first number having been there before */
     show(a, c, ticks) { mine = true; put(0, 0); seen = all.length; put(a, 0, true); seen = all.length - 1; when.fill(-1e3); put(a, c); now = from + ticks; run(); }
   };

@@ -66,12 +66,12 @@ export default {
     io: 'the edge'
   },
   parts: {
-    chip: { name: 'Chip {n}', line: 'Works down to {volts}. Click to go in.' },
-    needs: { name: 'Chip {n}', line: 'Lives down to {volts}. There a flip leaves {need} of the heat it leaves at {start}. Click to go in.' },
-    dead: { name: 'Chip {n}', line: 'Fails even at the highest voltage. Click to go in.' },
+    chip: { name: 'Chip {n}', line: 'Works down to {volts}.' },
+    needs: { name: 'Chip {n}', line: 'Lives down to {volts}. There a flip leaves {need} of the heat it leaves at {start}.' },
+    dead: { name: 'Chip {n}', line: 'Fails even at the highest voltage.' },
     logic: { name: 'calculators', line: 'Blue while they work. {busy} are at work now.' },
     memory: { name: 'memory', line: 'Close by, quick, and small.' },
     io: { name: 'the edge', line: 'Where numbers come in, and answers go out.' },
-    blocks: { name: 'a block', line: 'One of many. Click to go in.' }
+    blocks: { name: 'a block', line: 'One of many. Adders here, memory there.' }
   }
 };

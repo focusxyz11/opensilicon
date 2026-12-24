@@ -44,18 +44,19 @@ test('a stack can be taken off and put back, and what is left is said', () => {
   const { place, at } = made(), p = PLACES[5];
   at(0);
   const on = place.pick(...down(p.x, p.z), V);
-  assert.match(on.line, /16 GB/);
+  assert.equal(on.key, 'memory');
   on.act.do(); at(0);
   const off = place.pick(...down(p.x, p.z), V);
   assert.ok(off.boxes[0][3] > on.boxes[0][3] + 1e6, 'it stands higher');
-  assert.match(off.line, /4 stacks.*64 GB/);
+  assert.match(off.line, /^4 are left, with 64 GB and a road of 1\.8/);
   place.pick(...down(PLACES[0].x, PLACES[0].z), V).act.do(); at(0);
-  assert.match(place.pick(...down(p.x, p.z), V).line, /48 GB.*no longer/);
+  assert.match(place.pick(...down(p.x, p.z), V).line, /48 GB.*too little/);
   off.act.do(); at(0);
   assert.equal(place.pick(...down(p.x, p.z), V).boxes[0][3], on.boxes[0][3]);
   assert.equal(place.pick(...down(0, 0), V).act.go, 'chip/real');
   /* and by the hand, as far as it goes; the chip itself is not taken: there a drag turns the picture */
   const [o, d] = down(PLACES[1].x, PLACES[1].z), hold = place.grab({ o, d });
+  assert.ok(hold);
   hold({ dy: -1e4 }); at(0);
   assert.ok(place.pick(o, d, V).boxes[0][3] > 1e6);
   assert.equal(place.grab({ o: [0, 1e8, 0], d: [0, -1, 0] }), null);
@@ -65,14 +66,14 @@ test('at the cut each thin chip is there, its way to the chip lights up, and the
   const { place, at } = made(), x = -CHIP.wide / 2 - NEAR - 0.1e6, mid = f => (FLOORS[f][0] + FLOORS[f][1]) / 2;
   at(0, 1);
   const seen = FLOORS.slice(1).map((_, i) => place.pick(...front(x, mid(i + 1)), V));
-  for (const s of seen) { assert.equal(s.id, 'thin'); assert.equal(s.boxes.length, 5, 'the chip, down, along, and up'); for (const b of s.boxes) assert.ok(b[0] < b[1] && b[2] < b[3]); }
+  for (const s of seen) { assert.match(s.key, /thin|topmost/); assert.equal(s.boxes.length, 5, 'the chip, down, along, and up'); for (const b of s.boxes) assert.ok(b[0] < b[1] && b[2] < b[3]); }
   assert.ok(seen.at(-1).boxes[1][3] > seen[0].boxes[1][3], 'the higher it lies, the longer the way');
   seen[6].act.do(); at(0, 1);
-  assert.match(place.labels().find(l => l.id === 'left' && l.w > 0).text, /60 GB.*no longer/);
-  assert.equal(place.pick(...front(x, mid(2)), V).id, 'thin');
+  assert.match(place.labels().find(l => l.id === 'left' && l.w > 0).text, /60 GB.*too little/);
+  assert.equal(place.pick(...front(x, mid(2)), V).key, 'thin');
   assert.equal(place.pick(...front(0, -CHIP.thick / 2), V).id, 'chip');
   /* the wider the road, the more layers of wire, down to the most the slider asks for */
-  const wires = road => { at(0, 1, { set: { road } }); at(0, 1, { set: { road } }); let n = 0; for (let y = FLOOR; y > FLOOR - UNDER.thick; y -= 1e3) if (place.pick(...front(-CHIP.wide / 2 - NEAR / 2, y), V)?.id === 'wire') n++; return n; };
+  const wires = road => { at(0, 1, { set: { road } }); at(0, 1, { set: { road } }); let n = 0; for (let y = FLOOR; y > FLOOR - UNDER.thick; y -= 1e3) if (place.pick(...front(-CHIP.wide / 2 - NEAR / 2, y), V)?.id === 'road') n++; return n; };
   const few = wires(ROAD), many = wires(22);
   assert.ok(few > 0 && many > 3 * few, `${few}, then ${many}`);
 });
