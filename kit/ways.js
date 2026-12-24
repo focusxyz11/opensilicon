@@ -11,6 +11,10 @@ export const hashOf = address => `#${address.replace(/^whole\//, '').replace(/[/
 /* one place where things are made (fab/things.js), from here */
 export const toMade = at => PAGES.made + at;
 
+/* where somebody was before going to another way of reading a layer: come back to that same layer, one stands there again */
+const WAS = 'open-silicon-was';
+const wasAt = id => { try { const w = JSON.parse(sessionStorage.getItem(WAS)); return w?.id === id ? w.hash : null; } catch { return null; } };
+
 export function createWays(host, now) {
   const root = document.createElement('nav'), links = {};
   root.className = 'ways';
@@ -23,10 +27,11 @@ export function createWays(host, now) {
     root.append(a);
   }
   host.append(root);
-  let said = null;
+  let said = null, layer = null;
+  if (now === 'works') for (const e of ['pageswap', 'pagehide']) addEventListener(e, () => { try { sessionStorage.setItem(WAS, JSON.stringify({ id: layer, hash: /^#(read|ask)/.test(location.hash) ? null : location.hash })); } catch { /* a browser that keeps nothing */ } });
   return {
     root,
     /* the layer in view, by its name, or null for the whole stack; and the machine, if it is not today's: that has one room where it is made, and only today's stands beside a brain */
-    at(id, machine = null) { const key = `${id}|${machine}`; if (said === key) return; said = key; const own = machine ? `-${machine}` : ''; links.works.href = PAGES.works + (id || own ? `#${id ? `${id}-` : ''}stack${own}` : ''); links.brain.href = PAGES.brain + (id ? `#${id}` : ''); links.brain.hidden = !!machine; links.made.href = PAGES.made + (own ? `#${machine}-works` : id ? `#make-${id}` : ''); }
+    at(id, machine = null) { const key = `${id}|${machine}`; if (said === key) return; said = key; layer = id; const own = machine ? `-${machine}` : ''; links.works.href = PAGES.works + ((now !== 'works' && !machine && id && wasAt(id)) || (id || own ? `#${id ? `${id}-` : ''}stack${own}` : '')); links.brain.href = PAGES.brain + (id ? `#${id}` : ''); links.brain.hidden = !!machine; links.made.href = PAGES.made + (own ? `#${machine}-works` : id ? `#make-${id}` : ''); }
   };
 }

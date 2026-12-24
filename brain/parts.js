@@ -39,6 +39,6 @@ export function numbersOf(part, now) {
 /* which sentence is said of it: at its own layer, and at the whole */
 export function saysOf(part, now, whole) {
   const j = judge(part, now), was = judge(null, now);
-  if (part === 'gate') return whole ? (j.passes ? 'whole' : 'wholeDies') : now.supply > V_TOP - 0.02 ? 'first' : j.passes ? 'saves' : 'dies';
+  if (part === 'gate') return now.supply > V_TOP - 0.02 ? (whole ? 'wholeFirst' : 'first') : whole ? (j.passes ? 'whole' : 'wholeDies') : j.passes ? 'saves' : 'dies';
   return j.all < was.all ? 'many' : now.answers > 1 ? 'more' : whole ? 'whole' : 'first';
 }

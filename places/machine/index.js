@@ -144,7 +144,7 @@ export function createMachine(stage, kit) {
         l('between', [SWITCHES[s][0] + 90, SWITCHES[s][3], SWITCHES[s][4] + 40]),
         l('fans', [FRONT - 60, BOX[3], narrow ? NEAR - 110 : (FAR + NEAR) / 2 - 60]),
         l('supply', [SUPPLIES[0][0] + 100, SUPPLIES[0][2] + 20, NEAR], { down: true }),
-        l('computer', [STICKS[7][1] - 20, STICKS[7][2] + 14, NEAR], { down: true })
+        l('computer', [STICKS[7][1] - 20, STICKS[7][2] + 14, NEAR])
       ];
     },
     bars: () => (group.visible && !narrow ? [{ from: [BACK * MM, FLOOR * MM, (NEAR + 26) * MM], to: [FRONT * MM, FLOOR * MM, (NEAR + 26) * MM], text: long, w: (1 - smooth(-0.135, -0.115, zoomNow)) * (1 - lean) }] : []),

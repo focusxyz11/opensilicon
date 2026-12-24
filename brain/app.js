@@ -236,10 +236,10 @@ function letGo(over_) {
 function draw(dt) {
   const open = V('open'), deep = V('deep'), low = Math.floor(deep), f = deep - low, e = smooth(0, 1, open), x = seamAt(), cut = x / W, base = caption.getBoundingClientRect().top;
   floor = floor ? floor + (base - floor) * (still() ? 1 : 1 - Math.exp(-dt / 0.14)) : base;
-  const top = small() ? 118 : 96, pile = small() ? [84, 104, W - 8, floor - 8] : [midOf(0) - W * 0.24, 48, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40, top + 20, W - 6, floor - 10] : [205, top, W - 205, floor - 14], r = pile.map((v, k) => mix(v, plate[k], e));
+  const top = small() ? 118 : 96, pile = small() ? [94, 104, W - 8, floor - 8] : [midOf(0) - W * 0.24, 48, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40, top + 20, W - 6, floor - 10] : [205, top, W - 205, floor - 14], r = pile.map((v, k) => mix(v, plate[k], e));
   kit.applyStyle(paper, 0); stage.setStyle(paper); kit.heat.value = 0; kit.bevel.value = 0.22;
   /* at the whole one layer moves at a time, and the column tells of it */
-  const cur = open < 0.5 ? over ?? Math.floor(t / 4.2) % COUNT : null, state = { still: still(), pace: LAYERS.map((_, k) => (open > 0.5 ? (k === low || k === low + Math.ceil(f) ? 1 : 0) : k === cur ? 0.7 : 0)), linked: null, of: [NONE], far: V('far'), fit: shown === 'gate' ? V('fit') : 0 }, fit = V('fit'), other = contacts() && fit > 0 ? stacks[2] : null, is = result();
+  const cur = open < 0.5 ? over ?? Math.floor(t / 4.2) % COUNT : null, state = { still: still(), pace: LAYERS.map((_, k) => (open > 0.5 ? (k === low || k === low + Math.ceil(f) ? 1 : 0) : k === cur ? 0.7 : 0)), linked: null, of: [NONE], far: V('far'), fit: shown === 'gate' ? V('fit') : 0, open: e }, fit = V('fit'), other = contacts() && fit > 0 ? stacks[2] : null, is = result();
   stacks.forEach((st, n) => { if (!st || (n === 2 && !other)) return; st.point(open === 0 ? over : null); st.tick(dt, { ...state, busy: n === 2 ? is.busy : BUSY, made: n === 2 ? is.busy : BUSY, clock: taken === 'gate' ? is.pace : 1, troubles: [n && taken ? is.problem : PROBLEM] }); });
   const sides = [stacks[0] && cut > 0 ? 0 : null, cut < 1 ? 1 : null].filter(s => s !== null);
   const last = s => (s ? { beside: sides.length > 1 ? cut : 0, seam: true } : { keep: true });

@@ -36,17 +36,18 @@ export const upper = data => {
     ], door: { at: [-20, 4, -4], wide: 12 } };
   }
 
-  /* Machine: one person, from scans, lying on the plate. Copper: the vessels that bring the power and take the heat away */
+  /* Machine: one person, from scans, lying on the plate. Copper: the vessels that bring the power and take the heat away. In the
+     pile it is half as large, whole, and stays under the plate above; on its own plate it is cut off at the edge */
   function machine(stage, group) {
-    const { THREE } = stage, s = 0.071, lay = (x, y, z) => [-(y - 1030) * s, 8.2 + (z - 20) * s, -x * s], P = data.person;
-    const ends = m => { const old = m.onBeforeCompile; m.onBeforeCompile = q => { old?.(q); if (!q.vertexShader.includes('vAt = position')) { q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;'); q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;'); } q.fragmentShader = q.fragmentShader.replace('#include <clipping_planes_fragment>', 'if (vAt.x > 47.0) discard;\n#include <clipping_planes_fragment>'); }; m.customProgramCacheKey = () => 'ends' + (old ? old.toString().length : 0); return m; };
-    put(THREE, group, solid(P.blood, lay), ends(plain(THREE, '#c4763f')));
-    const top = lamps(THREE, '#e6c3aa', 0.3); put(THREE, group, solid(P.top, lay), top.m); put(THREE, group, solid(P.low, lay), plain(THREE, '#d3ad92'));
+    const { THREE } = stage, all = new THREE.Group(), edge = { value: 47 }, s = 0.071, lay = (x, y, z) => [-(y - 1030) * s, 8.2 + (z - 20) * s, -x * s], P = data.person; group.add(all);
+    const ends = m => { const old = m.onBeforeCompile; m.onBeforeCompile = q => { old?.(q); q.uniforms.uEdge = edge; if (!q.vertexShader.includes('vAt = position')) { q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;'); q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;'); } q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uEdge;').replace('#include <clipping_planes_fragment>', 'if (vAt.x > uEdge) discard;\n#include <clipping_planes_fragment>'); }; m.customProgramCacheKey = () => 'ends' + (old ? old.toString().length : 0); return m; };
+    put(THREE, all, solid(P.blood, lay), ends(plain(THREE, '#c4763f')));
+    const top = lamps(THREE, '#e6c3aa', 0.3); put(THREE, all, solid(P.top, lay), top.m); put(THREE, all, solid(P.low, lay), plain(THREE, '#d3ad92'));
     /* the skin is only an edge, as breath on glass */
-    const skin = new THREE.ShaderMaterial({ uniforms: { uC: { value: new THREE.Color('#7d7568') } }, transparent: true, depthWrite: false, vertexShader: 'varying vec3 vN; varying vec3 vV; varying vec3 vAt; void main() { vAt = position; vec4 w = modelMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: 'uniform vec3 uC; varying vec3 vN; varying vec3 vV; varying vec3 vAt; void main() { if (vAt.x > 47.0) discard; float e = pow(1.0 - abs(dot(normalize(vN), vV)), 1.7); gl_FragColor = vec4(uC, 0.07 + e * 0.5); }' }), body = put(THREE, group, solid(P.skin, lay), skin, false); body.renderOrder = 4; body.castShadow = true;
+    const skin = new THREE.ShaderMaterial({ uniforms: { uEdge: edge, uC: { value: new THREE.Color('#7d7568') } }, transparent: true, depthWrite: false, vertexShader: 'varying vec3 vN; varying vec3 vV; varying vec3 vAt; void main() { vAt = position; vec4 w = modelMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
+      fragmentShader: 'uniform vec3 uC; uniform float uEdge; varying vec3 vN; varying vec3 vV; varying vec3 vAt; void main() { if (vAt.x > uEdge) discard; float e = pow(1.0 - abs(dot(normalize(vN), vV)), 1.7); gl_FragColor = vec4(uC, 0.07 + e * 0.5); }' }), body = put(THREE, all, solid(P.skin, lay), skin, false); body.renderOrder = 4; body.castShadow = true;
     const head = lay(0, 1590, 85);
-    return { update(t) { top.u.uT.value = t; }, spots: [
+    return { update(t, { open = 1 }) { top.u.uT.value = t; const k = mix(0.5, 1, open), dx = -16 * (1 - k); all.scale.setScalar(k); all.position.x = dx; edge.value = (47 - dx) / k; }, spots: [
       { id: 'heart', name: 'heart', boxes: [[-30, -2, 3, 17, -9, 9]], at: [-17, 15, 0] },
       { id: 'skin', boxes: [[-2, 47, 0.5, 17, -21, 21], [-30, -2, 0.5, 17, -21, -9], [-30, -2, 0.5, 17, 9, 21]], at: [20, 13, 0] },
       { id: 'down', boxes: [[head[0] - 9, head[0] + 9, 4, 21, head[2] - 6.5, head[2] + 6.5]], at: [head[0] + 2, 17.6, head[2]], door: true }
@@ -70,7 +71,8 @@ export const upper = data => {
     /* a smaller brain takes everything on it along, and stands more to the left, so that the line does not cut it */
     const LEFT = -17, shrink = k => { const dx = LEFT * (1 - k) / 0.58, to = (v, i) => v * k + (i === 0 ? dx : 0); first.spots.forEach((s, n) => { const now = spots[n]; now.at = s.at.map(to); if (s.boxes) now.boxes = s.boxes.map(b => b.map((v, i) => to(v, i >> 1))); if (s.balls) now.balls = s.balls.map(b => b.map((v, i) => to(v, i))); }); door.at = first.door.at.map(to); door.wide = first.door.wide * k; all.position.x = dx; };
     let near = 1, kept = 1;
-    return { spots, door, update(t, { far = 1, dt = 0, still }) { near += (far - near) * (still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / 0.25)); kinds.u.uT.value = t; const s = wide * mix(0.42, 1, near); all.scale.setScalar(s); all.position.y = 23 * s; if (Math.abs(near - kept) > 1e-3) { kept = near; shrink(s / wide); }
+    return { spots, door, update(t, { far = 1, dt = 0, still, open = 1 }) { near += (far - near) * (still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / 0.25)); kinds.u.uT.value = t; const s = wide * mix(0.42, 1, near), low = s * mix(0.66, 1, open); all.scale.setScalar(low); all.position.y = 23 * low;   // in the pile it stays under the plate above
+      if (Math.abs(near - kept) > 1e-3) { kept = near; shrink(s / wide); }
       ways.forEach((c, i) => { for (const e of [0, 1]) { const u = (t * 0.17 / mix(0.3, 1, near) + own[i] + e * 0.5) % 1; c.getPointAt(e ? 1 - u : u, v); run.put(i * 2 + e, v.x, v.y, v.z, 2.5 * smooth(0, 0.06, u) * smooth(1, 0.94, u)); } }); run.send(); } };
   }
 

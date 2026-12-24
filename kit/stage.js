@@ -124,7 +124,7 @@ export function createStage(host) {
   /* a picture held for a moment, to be laid over the next: how one view passes into another that stands in the same
      place. Both keep moving, so it is never a cut and never a still */
   const held = new THREE.WebGLRenderTarget(2, 2, { type: wide ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: false });
-  const over = new THREE.ShaderMaterial({ uniforms: { tHeld: { value: held.texture }, uShow: { value: 0 } }, vertexShader: LENS_VERTEX, fragmentShader: 'uniform sampler2D tHeld; uniform float uShow; varying vec2 vUv;\nvoid main() { gl_FragColor = vec4(texture2D(tHeld, vUv).rgb, uShow);\n#include <colorspace_fragment>\n}', transparent: true, depthTest: false, depthWrite: false });
+  const over = new THREE.ShaderMaterial({ uniforms: { tHeld: { value: held.texture }, uShow: { value: 0 }, uEdge: { value: 2 }, uSoft: { value: 0.1 } }, vertexShader: LENS_VERTEX, fragmentShader: 'uniform sampler2D tHeld; uniform float uShow, uEdge, uSoft; varying vec2 vUv;\nvoid main() { gl_FragColor = vec4(texture2D(tHeld, vUv).rgb, uShow * smoothstep(uEdge + uSoft, uEdge - uSoft, vUv.y));\n#include <colorspace_fragment>\n}', transparent: true, depthTest: false, depthWrite: false });
   /* and a picture that stands beside another, with no line between them: they share one sky. Its share of the page, from the left */
   const side = new THREE.WebGLRenderTarget(2, 2, { type: wide ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: false });
   const left = new THREE.ShaderMaterial({ uniforms: { tHeld: { value: side.texture }, uTo: { value: 0.5 }, uSoft: { value: 1 }, uFoot: { value: 0 }, uTop: { value: 1 } }, vertexShader: LENS_VERTEX, fragmentShader: 'uniform sampler2D tHeld; uniform float uTo, uSoft, uFoot, uTop; varying vec2 vUv;\nvoid main() { float other = smoothstep(uTo - 0.012 * uSoft, uTo + 0.05 * uSoft, vUv.x) * smoothstep(uFoot - 0.012, uFoot + 0.05, vUv.y) * (1.0 - smoothstep(uTop - 0.05, uTop + 0.012, vUv.y)); gl_FragColor = vec4(texture2D(tHeld, vUv).rgb, 1.0 - other);\n#include <colorspace_fragment>\n}', transparent: true, depthTest: false, depthWrite: false });
@@ -258,9 +258,10 @@ export function createStage(host) {
   /* draw what stands on the stage. hold: keep the picture instead of showing it; under: how much of the picture that
      was kept still shows over this one, 0 to 1. keep: this one will stand beside the next; beside: how much of the page,
      from the left, belongs to the one that was kept so; top and foot: between which heights the other one shows, from below;
+     edge: only below this height, from the foot of the page, the picture that was kept still shows, and it ends softly;
      seam: they meet in a sharp line, and what still shows of the picture before belongs to this one's side only */
-  function render({ hold = false, under = 0, keep = false, beside = 0, top = 1.1, foot = -0.1, seam = false } = {}) {
-    const to = keep ? side : hold ? held : null, before = () => { if (under > 0) { over.uniforms.uShow.value = under; renderer.autoClear = false; renderer.render(overScene, lensCamera); renderer.autoClear = true; } };
+  function render({ hold = false, under = 0, keep = false, beside = 0, top = 1.1, foot = -0.1, seam = false, edge = 2, soft: wide = 0.1 } = {}) {
+    const to = keep ? side : hold ? held : null, before = () => { if (under > 0) { over.uniforms.uShow.value = under; over.uniforms.uEdge.value = edge; over.uniforms.uSoft.value = wide; renderer.autoClear = false; renderer.render(overScene, lensCamera); renderer.autoClear = true; } };
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
     if (lens.uniforms.uBack.value > 0.001) { lens.uniforms.uSky.value.copy(scene.background); drawThing(); }

@@ -22,7 +22,7 @@ Everything has an address: `gate/idea`, `gate/idea.beam`, `gate/real+heat`, or `
 
 - **The stack is the home, the map and the guide.** Every layer has one shape: a line, a plate with named parts, one way down, questions, a chapter. Only a drawing, a machine or a question may be added.
 - **One word joins the layers, inside too:** each says what it `takes` and what the next one is in it (`down`). In another machine they are a chain of reasons.
-- **Nothing hurries.** One layer moves at a time; a far one is reached over the whole; a change goes layer by layer.
+- **Nothing hurries.** One layer moves at a time; a far one is reached over the whole; a change is one wave down.
 - **Up and down is where; the dial is how it is drawn.** The one guide is the problem: it moves when the work changes.
 - **No way is laid out:** no tour, no progress bar.
 - **No question owns a place.** One at a time stands over the picture, in words. Never answer one or list them all.
