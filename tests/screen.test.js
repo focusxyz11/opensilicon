@@ -1,18 +1,21 @@
 /* Show more, tell less (the owner, 24 December): no picture has more than a hundred words on it. Counted in a real browser, at
    every address, with the longest question that may stand there and the longest line the column may tell. What is drawn is
-   left out, so it is quick; where there is no browser it is skipped, and `npm run check` counts it. */
+   left out, so it is quick; where there is no browser it is skipped, and `npm run check` counts it.
 
-import { test } from 'node:test';
+   And a visit by mouse, for no other test ever runs the page: whatever can be gone into opens, leads back, and throws nothing. */
+
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serve } from './serve.mjs';
 import { open, texts } from './screen.mjs';
-import { ADDRESSES, FOLLOWED, MADE, asksOf, isLong, find } from '../lab/atlas.js';
+import { ADDRESSES, FOLLOWED, MADE, QUESTIONS, asksOf, isLong, find } from '../lab/atlas.js';
 import { word } from '../words/index.js';
 
 const MOST = 100, count = t => t.trim().split(/\s+/).filter(Boolean).length;
-const browser = await open().catch(() => null);
+const browser = await open().catch(() => null), skip = browser ? false : 'no browser here';
+after(() => browser?.close());
 
-test('no picture has more than a hundred words on it', { skip: browser ? false : 'no browser here' }, async () => {
+test('no picture has more than a hundred words on it', { skip }, async () => {
   const server = await serve(), page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), much = [];
   try {
     await page.goto(`${server.url}?batch=1#stack`);
@@ -27,6 +30,40 @@ test('no picture has more than a hundred words on it', { skip: browser ? false :
       const words = seen - (a.place === 'whole' ? count(own[1]) - Math.max(...lines.map(count)) : count(own[0]) - Math.max(0, ...asked));
       if (words > MOST) much.push(`${address}: ${words}`);
     }
-  } finally { await browser.close(); server.close(); }
+  } finally { await page.close(); server.close(); }
   assert.deepEqual(much, [], `more than ${MOST} words`);
+});
+
+test('a visit by mouse: a story, a question, the page, and Back from each, without one error', { skip }, async () => {
+  const server = await serve(), wrong = [];
+  try {
+    for (const [width, height] of [[1280, 720], [1440, 900], [390, 844]]) {
+      const page = await browser.newPage({ viewport: { width, height } }), at = () => page.evaluate(() => location.hash), until = (f, x) => page.waitForFunction(f, x, { timeout: 60000 }), size = `${width} by ${height}`;
+      page.on('pageerror', e => wrong.push(`${size}: ${e.message}`));
+      await page.goto(`${server.url}#package-stack`);
+      await until(() => window.__lab?.ready);
+      await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+      /* a thing that can be tried: its story ends over its slider */
+      await page.evaluate(() => window.__lab.go('package/stack.road'));
+      await until(() => +getComputedStyle(document.querySelector('.closer')).opacity === 1 && window.__lab.close());
+      const [story, control] = await page.evaluate(() => [document.querySelector('.closer').getBoundingClientRect().bottom, document.querySelector('.control').getBoundingClientRect().top]);
+      assert.ok(story <= control, `${size}: the story runs into its slider by ${Math.round(story - control)} px`);
+      await page.goBack();
+      await until(() => location.hash === '#package-stack' && !window.__lab.close() && +document.querySelector('.big-ask').style.opacity > 0.9);
+      /* a question, and back to where it was asked */
+      await page.click('.big-ask');
+      await until(() => location.hash.startsWith('#ask-') && window.__lab.dials.value('ask') === 1 && document.querySelector('.ask-reads b'));
+      await page.goBack();
+      await until(() => location.hash === '#package-stack' && window.__lab.dials.value('ask') === 0);
+      /* the page, and back */
+      await page.click('.read-on');
+      await until(() => window.__lab.words.isOpen() && window.__lab.dials.value('read') === 1);
+      await page.goBack();
+      await until(() => !window.__lab.words.isOpen());
+      assert.equal(await at(), '#package-stack', `${size}: Back from the page`);
+      if (width === 1440) for (const { id } of QUESTIONS) { await page.evaluate(q => window.__lab.question.show(q), id); await until(q => window.__lab.question.now() === q && document.querySelector('.ask-reads b') && !document.querySelector('.ask-inside.away'), id); }
+      await page.close();
+    }
+  } finally { server.close(); }
+  assert.deepEqual(wrong, []);
 });
