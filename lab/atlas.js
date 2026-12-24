@@ -18,7 +18,7 @@
 
 import { LEVEL_IDS } from '../kit/levels.js';
 
-/* what a visitor can take along through every place at Real */
+/* what a visitor can take along */
 export const FOLLOWS = ['heat'];
 export const STACK = 'stack', HOME = 'whole/stack';
 
