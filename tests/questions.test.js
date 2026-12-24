@@ -66,12 +66,13 @@ test('a sum left to matter: more currents, stronger ones or a calmer world; and 
   assert.equal(run(sums, asInput(Array(STREAMS).fill(0))).passes, false);
 });
 
-test('an adder can be tried whole, by a great many machines, or in pieces, whose joins are taken on trust', () => {
+test('a wide adder is tried in pieces, by many machines with one join left to trust, or by one machine with more', () => {
   const run = i => runEngine(exhaust, i);
-  assert.ok(!run({ bits: ASKED }).passes && !run({ bits: ASKED, machines: 200000 }).passes && !run({ bits: ASKED - 1, first: 16 }).passes);
-  const whole = run({ bits: ASKED, machines: 213504 }), cut = run({ bits: ASKED, first: 16 }), wide = run({ bits: 64, first: 16, second: 32, third: 48 });
-  assert.ok(whole.passes && whole.values.joins === 0 && cut.passes && cut.values.joins === 1 && wide.passes && wide.values.joins === 3);
-  assert.ok(!run({ bits: 64, machines: MACHINES }).passes, 'no number of machines here tries 64 bits whole');
+  const two = run({ bits: ASKED, first: 32, machines: MACHINES }), three = run({ bits: ASKED, first: 21, second: 42 }), four = run({ bits: ASKED, first: 16, second: 32, third: 48 });
+  assert.ok(two.passes && two.values.joins === 1 && three.passes && three.values.joins === 2 && four.passes && four.values.joins === 3);
+  assert.ok(!run({ bits: ASKED, machines: MACHINES }).passes, 'no number of machines here tries it whole');
+  assert.ok(!run({ bits: ASKED, first: 32 }).passes && !run({ bits: ASKED, first: 10, second: 20 }).passes && !run({ bits: ASKED - 1, first: 16, second: 32, third: 48 }).passes, 'a cut alone is not enough');
+  assert.ok(run({ bits: 32, machines: 213504 }).values.day === 1);
   /* one piece alone is every pair of numbers; cut in two, the first takes a carry in: twice as many for it */
   assert.equal(run({ bits: 26 }).values.cases, 2 ** 52); assert.equal(run({ bits: 26, first: 13 }).values.cases, 3 * 2 ** 26);
   for (const i of [{ bits: 26 }, { bits: 40, first: 9, machines: 30 }, { bits: 60, first: 20, second: 45 }]) { const o = run(i), done = o.pieces.reduce((s, p) => s + p.share * p.cases, 0); assert.ok(Math.abs(done / Math.min(o.values.cases, o.perDay * (i.machines ?? 1)) - 1) < 1e-9, 'a day is spent once'); }
