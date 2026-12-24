@@ -72,12 +72,12 @@ export default {
     won: '{score}. What does each of those cost to build?',
     lost: 'Not yet.',
     reads: { trip: 'as long a trip', heat: 'as hot at worst', room: 'as much room' },
-    labels: { coolant: 'coolant', trip: 'trips between parts', busy: 'some work harder', far: 'Cool enough. The trips are too long.', hot: 'Close enough. It is too hot.', farHot: 'Trips too long, and too hot.', took: 'Layers: {sheets}, channels: {channels}, room: {room}' },
+    labels: { coolant: 'coolant', trip: 'trips between parts', busy: 'some work harder', far: 'Cool enough. The trips are too long.', hot: 'Close enough. It is too hot.', farHot: 'Trips too long, and too hot.', took: 'Layers: {sheets}, streams: {streams}, room: {room}' },
     chip: 'Moving a number across a chip costs far more than computing with it. So memory and logic are packed closer, and packed parts trap heat.',
     ai: 'AI machines are held back less by their switches than by moving data and removing heat. Whole buildings are laid out around both.',
     beyond: 'A brain is a folded sheet with its wiring inside. A city is pulled the same two ways.',
     open: 'Is there a shape that escapes the trade, or does every shape only move it?',
-    guess: 'The whole sheet: a model of the trade, not of a chip. The heat is worked out, but how far it spreads and how cold a channel is are ours.'
+    guess: 'The whole sheet: a model of the trade, not of a chip. Its layers are drawn far apart, to be seen. The heat is worked out, but how far it spreads, how cold a stream is and how much room it takes are ours.'
   },
   fluid: {
     ask: 'Where should the line fall between fixed structure and fluid adaptation?',
