@@ -119,7 +119,7 @@ export function createBank(stage, kit) {
     if (mine) { begun = Math.min(use, begun + 1); mine = 0; }
     else begun = use < BITES ? use : BITES / 2;
     know(begun); eaten = begun; landed = begun;
-    if (mine === null && use === BITES) for (const t of [0.45, 1.2, 1.74, 2.28, 2.8]) { begun -= 1; send(1, 1); waves.at(-1).t = t; }
+    if (mine === null && use === BITES) { const on = [2.8, 2.28, 1.74, 1.2, 0.45]; landed = begun -= on.length; for (const t of on) { send(1, 1); waves.at(-1).t = t; } }
   }
 
   /* state: as the adder's (places/blocks/adder.js) */
@@ -144,10 +144,10 @@ export function createBank(stage, kit) {
     const line = Y + TALL * (1 - use / BITES);
     b.set(mark, use < BITES ? at(-HALF - 0.3, HALF + 0.3, line - 0.025, line + 0.025, WALL[1] + 0.02, WALL[1] + 0.08) : null);
     /* what works is blue, for as long as a number is in it */
-    const busy = [0, 1, 2, 3, 4].map(l => (waves.some(w => w.t > leaves(l) - (l ? REST + 0.08 : MAKE + 0.06) && w.t < leaves(l) + 0.12) ? 1 : 0)), onto = waves.some(w => w.t > LANDS - 0.1) ? 1 : 0;
+    const busy = [0, 1, 2, 3, 4].map(l => ((still && waves.length) || waves.some(w => w.t > leaves(l) - (l ? REST + 0.08 : MAKE + 0.06) && w.t < leaves(l) + 0.12) ? 1 : 0)), onto = waves.some(w => w.t > LANDS - 0.1) ? 1 : 0;
     const colour = 1 - 0.75 * heat;
     b.tint(floor, 'floor', 'air', heat);
-    for (const p of [...mult, ...tree]) { p.on += (busy[p.r] - p.on) * ease(busy[p.r] ? 0.1 : 0.8); b.tint(p.id, 'wait', 'work', p.on * colour); }
+    for (const p of [...mult, ...tree]) { p.on += (busy[p.r] - p.on) * ease(busy[p.r] ? 0.1 : 0.6); b.tint(p.id, 'wait', 'work', p.on * colour); }
     lines.forEach((l, j) => { const on = j < 4 ? (mult.concat(tree).find(p => p.r === j).on) : tree.at(-1).on; l.forEach(i => b.tint(i, 'ink', 'moves', 0.55 * on * (1 - heat))); });
     /* the total, in digits: what has been added so far, until it leaves */
     const reads = leaving > 0.25 ? 0 : total();
