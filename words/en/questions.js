@@ -37,17 +37,17 @@ export default {
   whole: {
     ask: 'How can a whole be more reliable than its parts?',
     stands: 'Nothing reliable is made of reliable parts.',
-    drag: 'Drag across for more copies, up for worse parts.',
-    dare: 'How bad can the parts be while their vote is wrong only once in a hundred?',
-    won: 'Parts wrong {score} of the time, and a whole you can lean on.',
-    lost: 'The vote is wrong too often.',
-    reads: { whole: 'the vote is wrong', part: 'one part is wrong', copies: 'copies paid for' },
-    labels: { parts: 'what each part says', vote: 'the vote', good: 'good parts', bad: 'bad parts', copies: 'copies that vote', helps: 'the vote helps', harms: 'the vote harms' },
+    drag: 'Pull the three blue dots. Click a part to break it. Slide along the tries.',
+    dare: 'Break a part for good. Keep the whole wrong less than once in a hundred.',
+    won: '{score}. And who counts the counters?',
+    lost: 'Not yet.',
+    reads: { whole: 'the whole is wrong', part: 'one part is wrong', price: 'plain parts, the price' },
+    labels: { better: 'better', more: 'more', tries: '{n} tries', wrong: 'the whole was wrong', eight: 'eight parts, no vote', carry: 'a carry is a vote of three', break: 'Good enough. Now break a part.', one: 'one supply', supplies: '{n} supplies', supply: 'six supplies, side by side', gave: 'It took {n} parts, for the price of {price} plain ones' },
     chip: 'Memory corrects its own flipped bits. A data centre keeps running while machines in it fail every day.',
     ai: 'A language model is a part that is sometimes wrong, and people now build wholes out of many of them.',
     beyond: 'Cells die and the body lives. People make mistakes, and together they can decide well, or badly.',
     open: 'What if all the parts are wrong in the same way?',
-    guess: 'That the parts fail one by one and never together, and how often the counting itself goes wrong.'
+    guess: 'What better parts and supplies cost, and how often a counter or a supply fails. And that nothing goes wrong where the counters are read.'
   },
   physics: {
     ask: 'Fight physics to keep logic exact, or let physical law compute?',
