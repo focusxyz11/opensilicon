@@ -41,7 +41,7 @@ export const LINKS = {
   'package.road': { tries: 'road', asks: 'geometry' },
   'package.memory': { tries: 'answers' },
   'package.chip': { also: ['chip/stack.logic'] },
-  'package.skin': { also: ['wiring/real.published', 'switch/stack.pull'], asks: 'moore' },
+  'package.skin': { also: ['wiring/real.published', 'blocks/stack.adder'], asks: 'moore' },
   'package.power': { also: ['blocks/real.bump', 'topwires/real.power'] },
   'package.largeBumps': { also: ['blocks/real.bump'] },
   'switch.pull': { tries: 'supply', also: ['switch/larger.gate', 'gate/larger.input'] },

@@ -22,6 +22,7 @@ import { PLACES as ATLAS } from '../../lab/atlas.js';
 const UM = 1e3, MM = 1e6, LAST = ATLAS.find(p => p.id === 'chip').zoom, HERE = ATLAS.find(p => p.id === 'package').zoom;
 const UP = 8 * MM, APART = 0.17 * MM;       // drawn: how far a stack is lifted off, and how far a stack is pulled apart at the cut
 const AROUND = 5 * MM;                     // drawn: how far to either side of the seam what is fine is drawn
+const NEARBY = 1.5 * MM;                   // drawn: how much of a thing that runs on out of sight is meant when it is looked at
 const LANES = 8;                           // drawn: the lanes a road is shown in
 const LINE = 4.4 * UM, STEP = 10 * UM;     // drawn: how thick a wire looks in the cut, four times the real one, and how far the layers lie apart
 
@@ -220,7 +221,7 @@ export function createPackage(stage, kit) {
   const opens = f => ({ says: () => word(`package.does.${split ? 'close' : 'lift'}`), do: () => { split = split ? null : f; wideOpen = 1; } });
   const chipBox = () => [-W, W, -CHIP.thick + (isCut() ? CHIP.skin : 0), 0, -D, isCut() ? 0 : D];
   const slabs = () => lists.doped.filter(p => p.stack === own && p.now).map(p => face_(p.now));
-  const roads = () => faces.map(i => { const p = PLACES[i], x = p.s * (W + NEAR / 2); return [x - ROAD_LONG / 2, x + ROAD_LONG / 2, FLOOR, FLOOR + 9 * UM, p.z - edge * MM / 2, p.z + edge * MM / 2]; });
+  const roads = () => faces.map(i => { const p = PLACES[i], x = p.s * (W + NEAR / 2); return [x - ROAD_LONG / 2, x + ROAD_LONG / 2, FLOOR, TOP + 80 * UM, p.z - edge * MM / 2, p.z + edge * MM / 2]; });   // and all that lies over it, which it shines through
   /* the nearest thing a ray meets: a part of the list, or the chip */
   function meet(o, d) {
     const list = parts.filter(p => p.now), hit = first(o, d, list.map(p => p.now)), on = first(o, d, [chipBox()]);
@@ -270,7 +271,7 @@ export function createPackage(stage, kit) {
       return [
         thing('memory', slabs(), { as: ['thin', 'topmost', 'cutOff'], name: ['memory', 'left'], act: opens(split ?? 6), now: slabs }), thing('chip', [face_(chipBox())], { at: [SEAM + 0.8 * MM, -CHIP.thick / 2, 0], act: { go: 'chip/real' } }), thing('skin', all('skin'), { at: [SEAM + 0.6 * MM, -CHIP.thick, 0] }),
         thing('road', all('road', p => p.id === 'road' && p.long), { at: [SEAM, FLOOR - 12 * UM, 0] }), thing('silicon', all('silicon'), { at: [SEAM, FLOOR - UNDER.thick / 2, 0] }),
-        ...['through', 'power'].map(id => { const l = all(id).filter(b => Math.abs(b[0] - SEAM) < 0.75 * MM).slice(0, 40); return thing(id, l); }), ...['smallBumps', 'largeBumps'].map(id => thing(id, all(id), { at: [SEAM, all(id)[0][2], 0] })), thing('board', all('board', p => p.id === 'board' && !p.fine), { at: [SEAM, BOARD.top - 0.2 * MM, 0] })
+        ...['through', 'power'].map(id => { return thing(id, parts.filter(p => p.id === id && p.now && Math.abs(p.now[0] - SEAM) < 0.75 * MM).map(p => face_(p.now)).slice(0, 40)); }), ...['smallBumps', 'largeBumps'].map(id => thing(id, all(id), { at: [SEAM, all(id)[0][2], 0] })), thing('board', all('board', p => p.id === 'board' && !p.fine), { at: [SEAM, BOARD.top - 0.2 * MM, 0] })
       ];
     },
     pick(o, d, v) {
@@ -295,8 +296,8 @@ export function createPackage(stage, kit) {
     }
   };
 
-  /* only the face of the cut lights up, not all that lies behind it */
-  function face_(b) { return level > 0.5 && b ? [b[0], b[1], b[2], b[3], b[5] - 4 * UM, b[5]] : b; }
+  /* only the face of the cut, near the seam, not all that lies behind it and out of sight */
+  function face_(b) { return level > 0.5 && b ? [Math.max(b[0], SEAM - NEARBY), Math.min(b[1], SEAM + NEARBY), b[2], b[3], b[5] - 4 * UM, b[5] + 4 * UM] : b; }
   /* the way a number takes from memory chip f into the big chip: down a wire through all that lies under it, along the road,
      and up */
   function wayFrom(f) {
