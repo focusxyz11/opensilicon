@@ -27,5 +27,6 @@
 
 import { createMachine } from './machine/index.js';
 import { createMind } from './mind/index.js';
+import { createCut } from './die/cut.js';
 
-export const OWN = [createMachine, createMind];
+export const OWN = [createMachine, createMind, createCut];

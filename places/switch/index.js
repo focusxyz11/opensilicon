@@ -1,11 +1,6 @@
-/* The switch on the stage, at every level of visualization, as one object that changes continuously with the level
-   dial (the core, "Levels of visualization").
-
-   Real             the transistor among its neighbours, true size, true materials.
-   Cutaway          a flat cut sweeps in to the middle of the sheets; every material turns one plain colour.
-   Larger than life the oxide and the sheets swell so they can be seen; electrons flow when the gate is on.
-   Idea             the chip shape goes: a hill the gate pushes down, and electrons that cross only while their
-                    energy is above it.
+/* The switch on the stage, at every level, as one object that changes with the level dial. At Real it stands among its
+   neighbours; at Cutaway a flat cut sweeps in to the middle of the sheets; at Larger than life the oxide and the sheets
+   swell, and electrons flow while the gate is on; at Idea its shape goes, and what is left is a hill the gate pushes down.
 
    The place names materials, never colours: the look comes from the level's style (kit/styles.js). Geometry comes
    from layout.js, the electrons from electrons.js; both are pure. This file only draws. */
