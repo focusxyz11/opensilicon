@@ -17,7 +17,7 @@ const trace = (c, half, x, y, s) => { half.forEach(([w, t], k) => c[k ? 'lineTo'
 const halves = new Map(), halfOf = n => { if (!halves.has(n)) halves.set(n, outline(vaseAt(n)).filter((_, k) => k % 3 === 0)); return halves.get(n); };
 /* where each stands: evenly spread however many there are, so that more of them come in between and none has to move */
 const spot = k => [(0.5 + k * 0.7548776662466927) % 1, (0.5 + k * 0.5698402909980532) % 1];
-let crowd = null, drawn = '';   // the crowd is drawn once, and again when something in it changes
+let crowd = null, drawn = '', inked = new Set();   // the crowd is drawn once, and again when something in it changes; and which of the looked at are dark in it
 /* what is missing, in the place of the line that says it is not there yet */
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
 
@@ -35,10 +35,10 @@ export default {
     const { P, B, lab, c } = g, wide = B.w > 560, n = i.made, tall = wide ? Math.min(B.h - 8, 330) : B.h * 0.5, sx = wide ? B.x + B.w - tall * 0.5 - 60 : B.x + B.w * 0.5, sy = B.y + B.h - 2 + (wide ? 0 : 14), sw = wide ? sx - tall * 0.5 - 90 - B.x : B.w - 8, sh = (wide ? B.h : B.h * 0.4 + 8) - 50, x0 = B.x, y0 = B.y + 4;
     /* the floor, as wide as it is pulled; one that fits grows a little into the room of those that fade */
     const SW = [Math.min(90, sw * 0.24), sw], xOf = m => x0 + mix(...SW, edgeOf(m)), X = xOf(n), W = X - x0, room = Math.sqrt(W * sh / n), left = Math.max(1, o.values.left), size0 = Math.min(room * 1.4, sh * 0.34), size = clamp(Math.sqrt(W * sh / left), size0, Math.max(size0, 34));
-    const place = k => { const [a, d] = spot(k), s = (o.fits[k] ? size : size0) * mix(0.8, 1.15, d); return [x0 + s * 0.42 + a * (W - s * 0.84 - 8), y0 + s + d * (sh - s), s, d]; }, share = o.others / Math.max(1, left - i.own), theirs = k => o.fits[k] && k !== yours && scatter(k) < share;
-    const key = [n, i.people, i.halo, i.two, ...NAMES.map(k => i[k]), g.W, g.H, looked.size].join(), D = Math.min(2, devicePixelRatio || 1);
+    const place = k => { const [a, d] = spot(k), s = (o.fits[k] ? size : size0) * mix(0.8, 1.15, d); return [x0 + s * 0.42 + a * (W - s * 0.84 - 8), y0 + s + d * (sh - s), s, d]; }, share = o.others / left, theirs = k => o.fits[k] && k !== yours && scatter(k) < share;
+    const key = [n, i.people, i.halo, i.two, ...NAMES.map(k => i[k]), g.W, g.H].join(), D = Math.min(2, devicePixelRatio || 1);
     if (key !== drawn || !crowd) {
-      drawn = key; crowd ??= document.createElement('canvas'); crowd.width = Math.ceil((sw + 40) * D); crowd.height = Math.ceil((sh + 60) * D);
+      drawn = key; inked = new Set(looked); crowd ??= document.createElement('canvas'); crowd.width = Math.ceil((sw + 40) * D); crowd.height = Math.ceil((sh + 60) * D);
       const q = crowd.getContext('2d'), rows = Array.from({ length: ROWS }, () => [[], [], [], []]); q.scale(D, D); q.translate(20 - x0, 50 - y0);
       q.fillStyle = '#edeae2'; q.fillRect(x0, y0, W, sh);
       for (let k = 0; k < n; k++) { if (k === yours) continue; const at = place(k); rows[Math.min(ROWS - 1, Math.floor(at[3] * ROWS))][looked.has(k) && o.fits[k] ? 3 : !o.fits[k] ? 0 : theirs(k) ? 2 : 1].push([k, ...at]); }
@@ -49,18 +49,19 @@ export default {
         else { q.beginPath(); for (const [k, x, y, s] of all) trace(q, halfOf(k), x, y, s); q.fill(); }
       }));
     }
+    if (looked.size > inked.size) { const q = crowd.getContext('2d'); q.fillStyle = P.ink; q.beginPath(); for (const k of looked) if (!inked.has(k)) { inked.add(k); if (k !== yours && k < n && o.fits[k]) { const [x, y, s] = place(k); trace(q, halfOf(k), x, y, s); } } q.fill(); }
     c.drawImage(crowd, x0 - 20, y0 - 50, crowd.width / D, crowd.height / D);
     /* the one: blue, and so nearly under in a flood that it takes an eye to find it; large once somebody has seen it */
     const [yx, yy, ys] = place(yours), seen = o.met || o.passes, lit = h.ease('lit', seen && o.inside ? 1 : 0, 0.3);
     c.save(); c.globalAlpha = o.inside ? Math.max(lit, clamp(1.25 - 0.32 * Math.log10(n / 10), 0.45, 1)) : 0.25; c.fillStyle = P.accent; c.beginPath(); { const s = mix(ys * 1.15, Math.max(ys * 1.15, wide ? 62 : 46), lit); trace(c, outline(vaseAt(yours)), yx, Math.max(yy, y0 + s), s); } if (lit > 0.02) { c.strokeStyle = '#f5f2eb'; c.lineWidth = 4 * lit; c.stroke(); } c.fill(); c.restore();
     /* looking: a hand passes over all that lies under it, and the nearest stands up */
-    const reach = Math.max(wide ? 9 : 8, size * 0.6), all = [x0, y0, W - 24, sh];
+    const reach = Math.max(wide ? 13 : 8, size * 0.6), all = [x0, y0, W - 24, sh];
     h.hold('look', { at: [last === null ? x0 + W * 0.45 : place(last)[0], last === null ? y0 + sh / 2 : place(last)[1] - size / 2], on: all, jumps: true, by: [reach, reach], to: ([x, y]) => { let near = 1e9; x = clamp(x, x0, X); y = clamp(y, y0, y0 + sh); for (let k = 0; k < n; k++) { if (!o.fits[k]) continue; const [a, b, s] = place(k), d = Math.hypot(a - x, b - s * 0.45 - y); if (d < reach) looked.add(k); if (d < near) { near = d; last = k; } } if (last !== null) looked.add(last); } });
     if (last !== null && (last >= n || !o.fits[last])) last = null;
     if (last !== null && last !== yours && h.held === 'look') { const [x, y] = place(last), s = Math.max(size, wide ? 58 : 48); c.save(); c.strokeStyle = '#f5f2eb'; c.lineWidth = 4; c.fillStyle = P.ink; c.beginPath(); trace(c, outline(vaseAt(last)), x, Math.max(y0 + s, y), s); c.stroke(); c.fill(); c.restore(); }
     /* its edge, and how far it has to be pulled */
     if (n < ASKED) { const goal = xOf(ASKED); g.line([[goal, y0], [goal, y0 + sh]], P.accent, 1.2, [3, 6], 0.7); lab(goal, y0 - 20, whole(ASKED), 'c', false, P.accent); }
-    h.hold('edge', { at: [X, y0 + sh / 2], on: [X - 20, y0, 40, sh], by: [sw / 60, 0], to: ([x], s) => { s.made = Math.abs(x - xOf(ASKED)) < 9 ? ASKED : madeAt(clamp((x - x0 - SW[0]) / (SW[1] - SW[0]), 0, 1)); } });
+    h.hold('edge', { at: [X, y0 + sh / 2], on: [X - 20, y0, 40, sh], by: [sw / 60, 0], to: ([x], s) => { const was = s.made; s.made = Math.abs(x - xOf(ASKED)) < 9 ? ASKED : madeAt(clamp((x - x0 - SW[0]) / (SW[1] - SW[0]), 0, 1)); if (s.made > was) looked.delete(yours); } });   // in a flood it goes under, also for who had seen it
     g.handle([[X, y0], [X, y0 + sh]]);
     /* the people, each a head and shoulders, filled as far as there is time left to look */
     const pw = Math.min(17, (sw - 24) / CROWD), py = y0 + sh + 40, px = k => x0 + (k + 0.5) * pw + 2, time = clamp((LOOKS - (i.people - 2)) / LOOKS, 0, 1), one = (x, tone, a) => { c.save(); c.globalAlpha = a; c.fillStyle = tone; c.beginPath(); c.arc(x, py - pw * 1.25, pw * 0.3, 0, 7); c.roundRect(x - pw * 0.42, py - pw * 0.88, pw * 0.84, pw * 0.88, [pw * 0.4, pw * 0.4, 0, 0]); c.fill(); c.restore(); };
