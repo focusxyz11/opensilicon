@@ -180,7 +180,9 @@ export function createWires(stage, group, kit, half) {
       const s = halfOf(i), t = LAYERS[i].tall, y = yOf(i, apartNow), boxes = [seen([-s, OPEN, 0, t, -s, s], y), seen([OPEN, s, 0, t, -s, OPEN], y)], d = Math.min(s, far) / 2;
       return { id, name, boxes, at: [-d, y + t, -d], act: past(i), fill: layerSays(i, LAYERS[i].wide), layer: i };
     };
-    const supply = LAYERS.flatMap((_, i) => (i > PIECE.top || !lie(i) || (!i && span > 1900) ? [] : supplyOn(i, apartNow).filter(Boolean).map(b => seen(b, yOf(i, apartNow))))), top = under(PIECE.top);
+    /* a layer that is just lifting is still seen, where it is; the rail comes out as the ground goes down */
+    const stands = i => lie(i) || (wiring[i].g.visible && wiring[i].lit.opacity > 0.3), at = i => (wiring[i].g.visible ? wiring[i].g.position.y : yOf(i, apartNow));
+    const supply = LAYERS.flatMap((_, i) => (i > PIECE.top || !stands(i) || (!i && span > 1100) ? [] : supplyOn(i, apartNow).filter(Boolean).map(b => seen(b, at(i))))), top = under(PIECE.top);
     return [box('supply', 'supply', supply), sheet('published', 'thin', under(3)), ...(LAYERS[top].sourced ? [] : [sheet('guessed', 'thick', top)])];
   }
 
