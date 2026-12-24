@@ -30,7 +30,7 @@ import cooling, { WARM, PACKAGES } from '../engines/cooling.js';
 import { GOAL } from '../engines/copies.js';
 import gap, { ROOM, HOT as GLOWS } from '../engines/gap.js';
 import guests from '../engines/guests.js';
-import keep, { SKIN, WAY, REFRESH } from '../engines/keep.js';
+import keep, { SKIN, WAY, REFRESH, RAISED, YEARS } from '../engines/keep.js';
 import { MEASURES, judged } from './measures.js';
 import trip, { BITS, STRETCH, LIGHT } from '../engines/trip.js';
 import pack, { SIDE, EACH, GAP, STACKS } from '../engines/pack.js';
@@ -133,8 +133,9 @@ const freeNumbers = () => {
 };
 /* a switch from a memory factory (engines/keep.js), as thick in the skin and as long in the way as the hand has made it: what its two vessels say */
 export const keepNumbers = (skin = SKIN, way = WAY) => {
-  const v = runEngine(keep, { skin, way }).values, part = x => `${x > 0 && x < 1 ? '<1' : Math.round(x)}%`, told = (k, n) => word(`adds.keep.${k}`, { n }), ms = t => (t >= 995 ? (s => told(s === '1' ? 'second' : 'seconds', s))((t / 1000).toFixed(t < 9500 ? 1 : 0).replace('.0', '')) : t < 1 ? told('short') : `${Number(t.toPrecision(2))} ms`);
-  return { keepLeft: part(v.left), keepFull: part(v.full), keepLonger: v.longer < 1.05 ? told('asQuick') : told('longer', v.longer.toFixed(1).replace(/\.0$/, '')), keepHalf: ms(v.half), skinNow: `${skin.toFixed(1)} nm`, wayNow: `${Math.round(way)} nm`, skinThen: `${SKIN} nm`, wayThen: `${WAY} nm`, skinThin: `${figure('memory-skins', 'thin').value} nm`, refresh: `${REFRESH} ms` };
+  const { values: v, passes } = runEngine(keep, { skin, way }), told = (k, n) => word(`adds.keep.${k}`, { n }), two_ = x => String(Number(x.toPrecision(2))), part = x => `${x > 0 && x < 1 ? '<1' : Math.round(x)}%`;
+  const time = ms => { const [k, by] = [['years', 3.156e10], ['days', 8.64e7], ['hours', 3.6e6], ['seconds', 1000]].find(([, by]) => ms >= by * 0.995) ?? ['ms', 1]; return ms < 1 ? told('short') : two_(ms / by) === '1' && k !== 'ms' ? told(`one.${k}`) : told(k, two_(ms / by)); };
+  return { keepLeft: part(v.left), keepFull: part(v.full), slower: v.longer.toFixed(1).replace(/\.0$/, ''), keepHalf: time(v.half), skinLasts: time(v.lasts * 3.156e10), skinHolds: passes ? told('holds', YEARS) : word('adds.keep.gives', { time: time(v.lasts * 3.156e10) }), raised: `${RAISED} V`, skinNow: `${skin.toFixed(1)} nm`, wayNow: `${Math.round(way)} nm`, skinThen: `${SKIN} nm`, wayThen: `${WAY} nm`, skinThin: `${figure('memory-skins', 'thin').value} nm`, refresh: `${REFRESH} ms` };
 };
 let kept = null;
 

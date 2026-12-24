@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runEngine, checkEngine } from '../engines/contract.js';
-import keep, { SKIN, WAY, SKINS, WAYS, feltAt, forgets } from '../engines/keep.js';
+import keep, { SKIN, WAY, SKINS, WAYS, RAISED, YEARS, feltAt, forgets, lastsAt } from '../engines/keep.js';
 import { figure } from '../engines/data/facts.js';
 import { slowAt, fast, TRIES } from '../places/keep/index.js';
 import { SIZE } from '../places/switch/size.js';
@@ -19,22 +19,30 @@ test('as it comes from its factory the slow switch is as slow as was reported, a
   assert.ok(Math.abs(v.left - 90) < 0.1 && v.over === 1, `${v.left}`);
 });
 
-test('a shorter way hurries and forgets; a thinner skin holds better too, until electrons go through it', () => {
+test('a shorter way hurries and forgets', () => {
   let last = at(SKIN, WAYS[1]);
   for (let w = WAYS[1] - 5; w >= WAYS[0]; w -= 5) { const v = at(SKIN, w); assert.ok(v.longer < last.longer && v.left <= last.left, `${w}`); last = v; }
   assert.equal(last.left, 0);
-  assert.ok(at(3, WAY).left > at(SKIN, WAY).left && at(3, WAY).longer < at(SKIN, WAY).longer);
-  assert.ok(at(2.2, WAY).skinLeak < 5 && at(1.8, WAY).left < 1, 'and between the thinnest skin memory has and the next it is over');
+  assert.ok(forgets(2) > forgets(6) && feltAt(2, 40) < feltAt(6, 40), 'under a thinner skin an end is forgotten sooner');
+});
+
+test('a thinner skin gains a little, and gives way: the raised voltage at a store is what the thick one is for', () => {
+  const f = (id, k) => figure(id, k).value, stands = skin => runEngine(keep, { skin }).passes;
+  assert.ok(Math.abs(lastsAt(f('glass-gives-way', 'needs')) - YEARS) < 1e-9 && RAISED === f('glass-gives-way', 'volts'), 'at the voltage that was studied it lasts as long as was asked');
+  assert.ok(stands(SKIN) && lastsAt(SKIN) > 1000 && stands(f('memory-skins', 'thick')) && !stands(f('memory-skins', 'thin')), 'the thick skin that memory has stands it, and the thin one does not');
+  /* ten times sooner for each MV/cm: from 5 to 6 MV/cm */
+  assert.ok(Math.abs(lastsAt(RAISED * 2) / lastsAt(RAISED * 10 / 6) - 10) < 1e-6);
+  assert.ok(at(3.5, WAY).left >= at(SKIN, WAY).left && at(3.5, WAY).left - at(SKIN, WAY).left < 10 && at(3.5, WAY).longer < at(SKIN, WAY).longer);
+  for (const s of [1.5, 2.2, 3, 3.3]) assert.equal(at(s, WAYS[1]).left, 0, `${s} nm gives way, however long the way`);
   /* the known rule: about ten times as much through the skin for each 0.2 nm less */
   const step = at(2.6, WAY).skinLeak / at(2.8, WAY).skinLeak; assert.ok(step > 8 && step < 20, step.toFixed(1));
-  assert.ok(forgets(2) > forgets(6) && feltAt(2, 40) < feltAt(6, 40), 'under a thinner skin an end is forgotten sooner');
 });
 
 test('nobody gets both vessels full, and there is more than one good way to be', () => {
   let best = 0;
   const good = [];
-  for (let s = SKINS[0]; s <= SKINS[1]; s += 0.1) for (let w = WAYS[0]; w <= WAYS[1]; w++) { const v = at(Math.min(SKINS[1], s), w), m = Math.min(v.full, v.left); best = Math.max(best, m); if (m > 58) good.push([s, w]); }
-  assert.ok(best > 60 && best < 85, best.toFixed(0));
+  for (let s = SKINS[0]; s <= SKINS[1]; s += 0.1) for (let w = WAYS[0]; w <= WAYS[1]; w++) { const v = at(Math.min(SKINS[1], s), w), m = Math.min(v.full, v.left); best = Math.max(best, m); if (m > 45) good.push([s, w]); }
+  assert.ok(best > 45 && best < 65, best.toFixed(0));
   assert.ok(good.length > 5);
 });
 
@@ -52,4 +60,6 @@ test('the two stand at one true scale, no part lies in another, and the ends sta
 test('its words are short at every way to be', () => {
   for (const s of TRIES.skin) for (const w of TRIES.way) for (const v of Object.values(keepNumbers(s, w))) assert.ok(v && v.length < 40 && !/NaN|undefined|[{}]/.test(v), v);
   assert.equal(keepNumbers().keepFull, '33%');
+  assert.equal(keepNumbers().slower, String(figure('memory-recipe', 'slower').value), 'and untouched the line under the title says what its layer says');
+  assert.match(keepNumbers(2.2).skinLasts, /hours$/);
 });
