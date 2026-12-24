@@ -77,7 +77,7 @@ export function createFreed(stage, group) {
     for (const x of electrons) {
       x.age += dt; x.h += (1 - x.h) * (1 - Math.exp(-dt / 0.35));
       if (x.to) { x.for += dt; const u = smooth(0, FUSE, x.for), b = net.bonds[x.to.b]; x.x = mix(x.from[0], b.x, u); x.z = mix(x.from[1], b.z, u); x.h = 1 - u; if (x.for >= FUSE) { holes.splice(holes.indexOf(x.to), 1); x.done = true; } continue; }
-      if (x.guest !== null) { const g = net.atoms[x.guest], a = clock * 1.1 + x.guest, r = 0.13, t = 1 - Math.exp(-dt / 0.4); x.x += (g.x + Math.cos(a) * r - x.x) * t; x.z += (g.z + Math.sin(a) * r * 0.9 - x.z) * t; continue; }
+      if (x.guest !== null) { const g = net.atoms[x.guest], a = clock * 1.1 + x.guest, r = 0.13, t = 1 - Math.exp(-dt / 0.4); x.x += (g.x + Math.cos(a) * r - x.x) * t; x.z += (g.z + 0.09 + Math.sin(a) * r * 0.35 - x.z) * t; continue; }
       if (roll() < dt * 1.5) { const a = roll() * 6.283; x.ax = Math.cos(a) * pace; x.az = Math.sin(a) * pace; }
       x.vx += ((x.ax ?? 0) + 0.36 * push - x.vx) * calm; x.vz += ((x.az ?? 0) - x.vz) * calm;
       x.x += x.vx * dt; x.z += x.vz * dt;
@@ -111,7 +111,7 @@ export function createFreed(stage, group) {
     const places = net.atoms.map((p, i) => { const d = off(i); return [p.x + d[0], p.y + d[1], p.z + d[2]]; });
     net.atoms.forEach((p, i) => {
       shown[i] += ((kind[i] ? 1 : 0) - shown[i]) * ease;
-      const r = BALL * (1 + 0.16 * shown[i] + 0.2 * (lift[i] += ((i === over ? 1 : 0) - lift[i]) * ease)) * here;
+      const r = BALL * (1 + 0.06 * shown[i] + 0.2 * (lift[i] += ((i === over ? 1 : 0) - lift[i]) * ease)) * here;
       balls.setMatrixAt(i, m4.makeScale(r, r, r).setPosition(...places[i])); balls.setColorAt(i, colour[i].lerp(kind[i] ? tone[KIND[kind[i]]] : tone.silicon, ease));
     });
     for (let i = net.atoms.length; i < balls.count; i++) balls.setMatrixAt(i, m4.makeScale(0, 0, 0));

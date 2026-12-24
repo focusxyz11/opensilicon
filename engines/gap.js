@@ -15,6 +15,9 @@ export const kT = celsius => BOLTZMANN * (celsius + ZERO);
 /* silicon's own gap gets smaller as it gets warmer */
 export const gapAt = celsius => { const T = celsius + ZERO; return own('cold') - own('bend') * T * T / (T + own('knee')); };
 
+/* and so, we take it, does every step there is, as far as it is one */
+export const sunk = (gap, celsius) => gap - (SILICON - gapAt(celsius)) * Math.max(0, Math.min(1, gap / SILICON));
+
 /* how many of a band's places are taken when the crowd's edge lies `e` (in kT) over its floor: the Fermi integral of 1/2 */
 const taken = new Map();
 export function fermi(e) {

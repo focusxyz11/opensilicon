@@ -8,7 +8,7 @@
 import { createMarks } from '../../kit/marks.js';
 import { FLOWS, INK } from '../../kit/styles.js';
 import { createBuilder, createBalls, mix, smooth } from '../stack/parts.js';
-import { SILICON, LOWEST, HIGHEST, kT, ROOM } from '../../engines/gap.js';
+import { SILICON, LOWEST, HIGHEST, kT, ROOM, sunk } from '../../engines/gap.js';
 import { figure } from '../../engines/data/facts.js';
 
 /* the solids by the step they have; a metal has none, for there the two floors overlap (how far is drawn) */
@@ -33,14 +33,14 @@ export function createStep(stage, kit, group) {
   let gap = SILICON, shown = SILICON, celsius = ROOM, seed = 11, tall = 0.115, clock = 0;
   const roll = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const all = Array.from({ length: N }, (_, i) => ({ i, up: false, since: 9, t: roll() * EVERY, high: 0, x: 0, z: 0, vx: 0, vz: 0, back: 1 }));
-  const share = () => 1 / (1 + Math.exp(Math.min(700, gap / 2 / kT(celsius))));
+  const now = () => sunk(gap, celsius), share = () => 1 / (1 + Math.exp(Math.min(700, now() / 2 / kT(celsius))));   // now: the step as high as it is at this heat
   const place = p => { p.x = mix(ROAD[0] + 0.15, ROAD[1] - 0.1, roll()); p.z = (roll() - 0.5) * 2 * (HALF - R); const a = roll() * 6.283; p.vx = Math.cos(a) * 0.34; p.vz = Math.sin(a) * 0.34; };
   /* as many up as the law says, at once */
   function calm() { const n = Math.round(share() * N); all.forEach((p, k) => { const up = (k * 7) % N < n; if (up !== p.up) { p.up = up; if (up) place(p); } p.since = 9; }); }
 
   function move(dt) {
     clock += dt;
-    const heat = 2 * kT(celsius), run = all.filter(p => p.up && p.since > OVER);
+    const heat = 2 * kT(celsius), high = now(), run = all.filter(p => p.up && p.since > OVER);
     /* two that meet push each other away */
     run.forEach((p, i) => { for (let k = i + 1; k < run.length; k++) { const q = run[k], x = p.x - q.x, z = p.z - q.z, d = Math.hypot(x, z) || 1e-3; if (d < 2.3 * R) { const by = (2.3 * R - d) / d * 0.5 * Math.min(1, dt * 12); p.x += x * by; p.z += z * by; q.x -= x * by; q.z -= z * by; } } });
     for (const p of all) {
@@ -53,10 +53,11 @@ export function createStep(stage, kit, group) {
       if (p.t > 0) continue;
       p.t = EVERY * (0.6 + 0.8 * roll());
       const thrown = -Math.log(1 - roll()) * heat;   // how high this one goes, in eV
-      if (!p.up) { p.high = thrown; p.since = 0; p.from = null; if (thrown > Math.max(0, gap)) { p.up = true; place(p); } }
-      else if (gap >= 0 || thrown > -gap) { p.up = false; p.high = 0; p.since = 0; p.from = [p.x, p.z]; }
+      if (!p.up) { p.high = thrown; p.since = 0; p.from = null; if (thrown > Math.max(0, high)) { p.up = true; place(p); } }
+      else if (high >= 0 || thrown > -high) { p.up = false; p.high = 0; p.since = 0; p.from = [p.x, p.z]; }
     }
   }
+  const step = v => { gap = Math.max(LOWEST, Math.min(HIGHEST, v)); };
   const box = (y0, y1, [x0, x1], half = HALF) => [x0, x1, y0, y1, -half, half];
   /* t: 0 with the electrons still in their bonds (from: where, [x, y, z] each), to 1 here */
   function update({ t, from, warm, dt, still, held: stop, small, camera, slow = 1 }) {
@@ -64,13 +65,13 @@ export function createStep(stage, kit, group) {
     tall = small ? 0.17 : 0.115;
     if (!own.visible) return;
     celsius = warm;
-    shown += (gap - shown) * (still ? 1 : 1 - Math.exp(-dt / 0.09));
+    shown += (now() - shown) * (still ? 1 : 1 - Math.exp(-dt / 0.09));
     if (still) calm(); else if (!stop && t === 1) move(dt * slow);
     const stand = smooth(0.35, 0.95, t), y = shown * tall, base = LOWEST * tall - 0.12;
     b.set(block, stand > 0 ? box(mix(-0.02, base, stand), 0, [SEATS[0] - 0.05, SEATS[1] + 0.05]) : null);
     b.set(slab, stand > 0 ? box(y - THICK, y, [ROAD[0], mix(ROAD[0] + 0.02, ROAD[1], stand)]) : null);
     b.set(edge, stand > 0.5 ? [ROAD[0], ROAD[1], y - THICK - 0.004, y + 0.004, HALF - 0.004, HALF + 0.022] : null);
-    grip.put(0, (ROAD[0] + ROAD[1]) / 2, y - THICK / 2, HALF + 0.03, stand > 0.5 ? 0.05 * smooth(0.5, 1, stand) : 0); grip.send();   // what a hand may take hold of ends in a ball, as the heat does
+    grip.put(0, (ROAD[0] + ROAD[1]) / 2, y - THICK / 2, HALF + 0.03, stand > 0.5 ? (small ? 0.08 : 0.05) * smooth(0.5, 1, stand) : 0); grip.send();   // what a hand may take hold of ends in a ball, as the heat does
     b.set(post, stand > 0.5 && y > 0.012 ? [-0.052, -0.018, 0, y, HALF - 0.09, HALF - 0.056] : null);
     marks.forEach((m, k) => { const at = Object.values(SOLIDS)[k] * tall; b.set(m, stand > 0.5 ? [POLE, POLE + 0.05, at - 0.005, at + 0.005, HALF, HALF + 0.01] : null); });
     b.set(pole, stand > 0.5 ? [POLE - 0.005, POLE + 0.005, SOLIDS.metal * tall, mix(0, SOLIDS.glass * tall, smooth(0.5, 1, stand)), HALF, HALF + 0.01] : null);
@@ -97,8 +98,10 @@ export function createStep(stage, kit, group) {
   }
   const slabBox = () => box(shown * tall - THICK, shown * tall + 0.02, ROAD, HALF + 0.03), seats = () => box(0, 0.2, SEATS);
   return {
-    update, share, gap: () => gap, tall: () => tall, seats, slabBox, all, height: () => shown * tall,
-    set(v) { gap = Math.max(LOWEST, Math.min(HIGHEST, v)); },
+    update, share, gap: () => gap, now, tall: () => tall, seats, slabBox, all, height: () => shown * tall,
+    /* the hand sets how high it stands now */
+    lift(v) { step(v + gap - now()); },
+    set: step,
     begin() { gap = shown = SILICON; seed = 11; all.forEach(p => { p.up = false; p.from = null; p.since = 9; }); },
     up: () => all.filter(p => p.up), marksAt: () => Object.entries(SOLIDS).map(([id, e]) => [id, [POLE + 0.05, e * tall, HALF]]),
     ruler: () => [POLE - 0.02, POLE + 0.07, (SOLIDS.metal - 0.15) * tall, (SOLIDS.glass + 0.15) * tall, HALF - 0.01, HALF + 0.02],

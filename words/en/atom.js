@@ -3,7 +3,7 @@
 export default {
   rail: 'Atom',
   line: 'silicon, carrying a current',
-  takes: { much: 'thousands of electrons', of: 'to turn it on' },
+  takes: { much: 'thousands of electrons', of: 'for one switch' },
   levels: {
     stack: {
       name: 'One guest in the silicon',
@@ -62,7 +62,7 @@ export default {
         'In every solid an electron can be in one of two ways: [[held|held]], where it joins atoms, or free, on [[a floor|road]] over them where it can run. Between the two is [[a step|gap]]. How high it is decides what the stuff can do.',
         'In a metal there is none, and the electrons run whether you want it or not. In glass it is so high that you would have to look through a piece {pieceGlass} wide to find one electron up there. That is why the skin round a gate is made of glass or something like it, and a wire of metal.',
         'Silicon is neither. Its step is too high for [[heat|warmth]] at {warmRoom} and low enough for a guest, or for the pull of a gate. It does not carry a current, but it can be made to, and unmade again. That is all a switch needs.',
-        'The electrons here tremble as the law says, and none is thrown up for show. When the floor is empty, it really is that rare.'
+        'The electrons here tremble as the law says, and none is thrown up for show. When the floor is empty, it really is that rare. The sentence under the picture says how rare.'
       ],
       turn: 'Find a step that is empty when it is cold, and busy when it is hot. What could you build with it?',
       asks: [
@@ -70,7 +70,7 @@ export default {
         'How does a gate lift one over the hill?'
       ],
       keeps: 'All heights are to one scale, and each throw is drawn by the law of heat.',
-      guess: 'How far the two floors overlap in a metal, and that there are as many places up there in every solid as in silicon. Real diamonds and glasses hold more free electrons, for they are never pure; and in silicon the step gets lower when it is hot.'
+      guess: 'How far the two floors overlap in a metal, and that there are as many places up there in every solid as in silicon. Here every seat has a place above it. A real solid has far fewer, so fewer run than you see. Real diamonds and glasses hold more free electrons, for they are never pure. And that heat lowers every step as it does silicon’s.'
     }
   },
   follow: {
@@ -98,9 +98,9 @@ export default {
   sizes: { nm: '{n} nm', um: '{n} µm', mm: '{n} mm', m: '{n} m', km: '{n} km', ly: '{n} light years', all: 'the whole universe' },
   telling: {
     pure: 'Heat alone frees one electron for {atoms} atoms', cold: 'Too cold: the guests keep what they brought', even: 'The guests cancel each other: nothing is free',
-    free: '{what} free in the whole sheet', both: '{electrons} and {holes} free in the whole sheet',
+    free: '{what} free in {atoms} atoms', both: '{electrons} and {holes} free in {atoms} atoms',
     electronOne: '{n} electron', electronMany: '{n} electrons', holeOne: '{n} hole', holeMany: '{n} holes',
-    metal: 'No step at all: they run, hot or cold', some: '{n} of 100 electrons are free', rare: 'One is free in a piece {wide} wide'
+    metal: 'No step at all: they run, hot or cold', rare: 'One is free in a piece {wide} wide'
   },
   does: { guest: 'Make it a guest', another: 'Put in another', warmer: '100 degrees warmer', cooler: 'Cool it down', lower: 'Halve the step', lift: 'Lift it again' },
   /* name and line: pointed at. is, size, now, without, try, guess: its story, when it is looked at closely. A tie in a

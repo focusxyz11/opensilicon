@@ -3,32 +3,21 @@
    take their seats (step.js). Along the foot of both lies the heat: a groove that is filled by hand.
    Joined to the lab by places/own.js, whose head says what each of these answers. */
 
-import { FOV } from '../../kit/stage.js';
 import { createBuilder, createBalls, mix, smooth } from '../stack/parts.js';
 import { runEngine } from '../../engines/contract.js';
-import gapLaw, { gapAt, COLD, HOT, ROOM } from '../../engines/gap.js';
+import { SHEET } from '../../engines/guests.js';
+import gapLaw, { ATOMS, gapAt, COLD, HOT, ROOM } from '../../engines/gap.js';
 import { V_TOP } from '../../engines/clock.js';
 import { part, word } from '../../words/index.js';
 import { find } from '../../lab/atlas.js';
-import { celsiusOf, long, wideSay } from '../../lab/numbers.js';
+import { celsiusOf, count, long, wideSay } from '../../lab/numbers.js';
 import { crystal, view as real } from '../atom/index.js';
+import { fit } from './view.js';
 import { createFreed, EXTENT } from './freed.js';
 import { createStep, SOLIDS } from './step.js';
 
 const TILTS = [0.98, 0.27], TURNS = [0, 0];
 const atHeat = u => Math.round(mix(COLD, HOT, Math.max(0, Math.min(1, u)))), heatAt = c => (c - COLD) / (HOT - COLD);
-
-/* the camera that sees all of these points in a room of the page: points about `center`, tilt and turn as in kit/stage.js */
-function fit(points, center, tilt, turn, [x0, y0, x1, y1], { size: [W, H], unit }) {
-  const f = H / (2 * Math.tan(FOV * Math.PI / 360)), n = [Math.sin(turn) * Math.cos(tilt), Math.sin(tilt), Math.cos(turn) * Math.cos(tilt)], right = [Math.cos(turn), 0, -Math.sin(turn)], up = [n[1] * right[2] - n[2] * right[1], n[2] * right[0] - n[0] * right[2], n[0] * right[1] - n[1] * right[0]], dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], ends = points.map(p => p.map((v, k) => v - center[k]));
-  let span = 3, box = null;
-  for (let k = 0; k < 10; k++) {
-    const far = f * span / unit, seen = ends.map(p => { const by = f / (far - dot(p, n)); return [dot(p, right) * by, -dot(p, up) * by]; }), of = j => seen.map(p => p[j]);
-    box = [Math.min(...of(0)), Math.min(...of(1)), Math.max(...of(0)), Math.max(...of(1))];
-    if (k < 9) span *= Math.max((box[2] - box[0]) / Math.max(1, x1 - x0), (box[3] - box[1]) / Math.max(1, y1 - y0));
-  }
-  return { span, center, tilt, turn, aside: [((x0 + x1) / 2 - (box[0] + box[2]) / 2) / W - 0.5, ((y0 + y1) / 2 - (box[1] + box[3]) / 2) / H - 0.5], px: unit / span };
-}
 
 export function createInside(stage, kit) {
   const { THREE } = stage, group = new THREE.Group(), END = find('atom/larger').at.zoom;
@@ -64,7 +53,7 @@ export function createInside(stage, kit) {
     b.set(groove, g > 0 ? [-half - 0.02, half + 0.02, at[0], at[0] + 0.006, at[1] - 0.026, at[1] + 0.026] : null);
     b.set(fill, g > 0 && x > -half + 0.01 ? [-half - 0.01, x, at[0], at[0] + 0.022, at[1] - 0.022, at[1] + 0.022] : null);
     b.send();
-    knob.put(0, x, at[0] + 0.05, at[1], 0.056 * g); knob.send();
+    knob.put(0, x, at[0] + 0.05, at[1], (small ? 0.075 : 0.056) * g); knob.send();
     /* the camera: of the crystal from above, of the step from the side */
     /* beside the page the room keeps a place for names at the right, and here hardly any stands there */
     const [x0, y0, right, y1] = room, x1 = right + (small ? 0 : mix(130, 60, t) * away * smooth(0.6, 0.4, y0 / size[1])), pad = small ? [4, 34, -4, -30] : [40, 14, -20, mix(-16, -26, t)], box = [x0 + pad[0], y0 + pad[1], x1 + pad[2], y1 + pad[3]], how = { size, unit };
@@ -77,7 +66,7 @@ export function createInside(stage, kit) {
   const world = p => p.map((v, k) => v + there[k]), wbox = q => q.map((v, k) => v + there[k >> 1]), here = ray => ({ o: ray.o.map((v, k) => v - there[k]), d: ray.d });
   const onPlane = ({ o, d }, k, v) => { const s = (v - o[k]) / d[k]; return o.map((p, j) => p + d[j] * s); };
   const isIdea = () => level > 2.5, heatBox = () => [-bar.half - 0.05, bar.half + 0.05, bar.y - 0.04, bar.y + 0.11, bar.z - 0.08, bar.z + 0.08];
-  const law = () => runEngine(gapLaw, { gap: isIdea() ? step.gap() : gapAt(celsius), celsius }).values;
+  const law = () => runEngine(gapLaw, { gap: isIdea() ? step.now() : gapAt(celsius), celsius }).values;
   const overHeat = r => { const p = onPlane(r, 1, bar.y + 0.03); return Math.abs(p[2] - bar.z) < (small ? 0.24 : 0.11) && Math.abs(p[0]) < bar.half + 0.12; };
   /* the floor, as it is seen from the front: where it is taken hold of */
   const overRoad = r => { const S = step.size, p = onPlane(r, 2, S.HALF), q = onPlane(r, 1, step.height()); return (p[0] > S.ROAD[0] - 0.04 && p[0] < S.ROAD[1] + 0.03 && Math.abs(p[1] - step.height()) < 0.09) || (q[0] > S.ROAD[0] && q[0] < S.ROAD[1] && Math.abs(q[2]) < S.HALF); };
@@ -85,10 +74,10 @@ export function createInside(stage, kit) {
 
   function telling() {
     const v = law();
-    if (isIdea()) return { on: v.share > 0.01, text: v.share > 0.5 ? word('atom.telling.metal') : v.share > 0.01 ? word('atom.telling.some', { n: Math.round(v.share * 100) }) : word('atom.telling.rare', { wide: wideSay(v.wide) }) };
+    if (isIdea()) return { on: v.share > 0.01, text: v.share > 0.5 ? word('atom.telling.metal') : word('atom.telling.rare', { wide: wideSay(v.wide) }) };
     const e = freed.told(), [n, h] = freed.running(), g = freed.count(1) + freed.count(2), many = (k, c) => word(`atom.telling.${k}${c === 1 ? 'One' : 'Many'}`, { n: c });
-    if (n && h) return { on: true, text: word('atom.telling.both', { electrons: many('electron', n), holes: many('hole', h) }) };
-    if (n || h) return { on: true, text: word('atom.telling.free', { what: n ? many('electron', n) : many('hole', h) }) };
+    if (n && h) return { on: true, text: word('atom.telling.both', { electrons: many('electron', n), holes: many('hole', h), atoms: count(SHEET * ATOMS) }) };
+    if (n || h) return { on: true, text: word('atom.telling.free', { what: n ? many('electron', n) : many('hole', h), atoms: count(SHEET * ATOMS) }) };
     return { on: false, text: !g ? word('atom.telling.pure', { atoms: long(v.atoms) }) : e.kept + e.open > 0.5 ? word('atom.telling.cold') : word('atom.telling.even') };
   }
   const nameHeat = () => ({ id: 'warmth', w, text: celsiusOf(celsius), at: world([bar.x, bar.y + 0.1, bar.z]) });
@@ -96,6 +85,8 @@ export function createInside(stage, kit) {
   const theGuest = () => { const k = freed.kinds(); if (k[chosen] !== 1) chosen = k.indexOf(1); return chosen; }, theThree = () => freed.kinds().indexOf(2);
   /* another of its kind, so near that it is seen from close by */
   const another = (i, kind) => { const p = freed.net().atoms[i], k = freed.near(p.x - 0.2, p.z + (p.z > 0 ? -0.33 : 0.33), j => freed.inner(j) && !freed.kinds()[j]); if (k >= 0) freed.turn(k, kind); };
+  /* a guest and those of its kind beside it: they are looked at together */
+  const like = (kind, i) => { const { atoms } = freed.net(), o = atoms[i]; return atoms.filter((p, k) => k === i || (freed.kinds()[k] === kind && Math.hypot(p.x - o.x, p.z - o.z) < 0.6)).map(p => wbox([p.x - 0.085, p.x + 0.085, p.y - 0.085, p.y + 0.085, p.z - 0.085, p.z + 0.085])); };
   const bondBox = () => { const n = freed.net(), q = n.bonds[n.bondsOf[freed.near(0.5, 0.3, freed.inner)][0]]; return [q.x - 0.1, q.x + 0.1, -0.06, 0.08, q.z - 0.1, q.z + 0.1]; };
   const plain = () => { if (quiet < 0 || quiet >= freed.kinds().length || (freed.kinds()[quiet] && close !== 'silicon')) quiet = freed.near(-0.75 * (small ? 0.6 : 1), 0.15, i => freed.inner(i) && !freed.kinds()[i]); return quiet; };
   function labels() {
@@ -121,7 +112,7 @@ export function createInside(stage, kit) {
     }
     const n = freed.net(), g = theGuest(), s = plain(), third = theThree(), spare = freed.near(-0.4, -0.3, freed.inner), e = () => freed.electrons().find(x => !x.to) ?? freed.electrons()[0], h = () => freed.holes().find(x => !x.taken) ?? freed.holes()[0], eBox = () => (e() ? freed.electronBox(e()) : bondBox()), hBox = () => (h() ? freed.holeBox(h()) : bondBox());
     const ball = (id, i, more) => ({ id, name: id, at: world([n.atoms[i].x, n.atoms[i].y, n.atoms[i].z]), r: id === 'silicon' ? 0.32 : 0.14, ...more });
-    return [ball('silicon', s, { act: { do: () => freed.turn(s, 1), says: () => word('atom.does.guest') } }), ball('other', g >= 0 ? g : s, { act: { do: () => another(g >= 0 ? g : s, 1), says: () => word('atom.does.another') } }), ball('three', third >= 0 ? third : spare, { act: { do: () => (third >= 0 ? another(third, 2) : freed.turn(spare, 2)), says: () => word('atom.does.another') } }), lies('electron', 'electron', eBox(), { now: () => [wbox(eBox())] }), lies('hole', 'hole', hBox(), { now: () => [wbox(hBox())] }), heatSpot()];
+    return [ball('silicon', s, { act: { do: () => freed.turn(s, 1), says: () => word('atom.does.guest') } }), ball('other', g >= 0 ? g : s, { now: () => like(1, g >= 0 ? g : s), act: { do: () => another(g >= 0 ? g : s, 1), says: () => word('atom.does.another') } }), ball('three', third >= 0 ? third : spare, { now: () => like(2, third >= 0 ? third : spare), act: { do: () => (third >= 0 ? another(third, 2) : freed.turn(spare, 2)), says: () => word('atom.does.another') } }), lies('electron', 'electron', eBox(), { now: () => [wbox(eBox())] }), lies('hole', 'hole', hBox(), { now: () => [wbox(hBox())] }), heatSpot()];
   }
   function pick(o, d, v) {
     if (!bar) return null;
@@ -147,7 +138,7 @@ export function createInside(stage, kit) {
     if (!bar || w < 1) return null;
     const r = here(ray);
     if (overHeat(r)) { const off = onPlane(r, 1, bar.y + 0.03)[0] - bar.x, by = Math.abs(off) < 0.12 ? off : 0; return m => { celsius = atHeat((onPlane(here(m), 1, bar.y + 0.03)[0] - by + bar.half) / (2 * bar.half)); }; }
-    if (isIdea() && overRoad(r)) { const off = onPlane(r, 2, step.size.HALF)[1] - step.height(); return m => step.set((onPlane(here(m), 2, step.size.HALF)[1] - off) / step.tall()); }
+    if (isIdea() && overRoad(r)) { const off = onPlane(r, 2, step.size.HALF)[1] - step.height(); return m => step.lift((onPlane(here(m), 2, step.size.HALF)[1] - off) / step.tall()); }
     return null;
   }
   const place = {
