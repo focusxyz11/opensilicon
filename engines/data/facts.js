@@ -495,6 +495,84 @@ export const FACTS = [
     url: 'https://doi.org/10.1126/science.1254642',
     verified: '2026-12-22',
     figures: { power: { value: 63, unit: 'mW' }, year: { value: 2014, unit: '' } }
+  },
+  {
+    id: 'a100-package',
+    topic: 'package',
+    value: 'One package 55 mm by 55 mm, on a board of 12 layers; each stack of memory is eight chips of 1 GB on one chip of logic',
+    detail: "NVIDIA's A100, taken apart: \"a single 55mm x 55mm 12-layer ball grid array (BGA) package\", with \"HBM2 stacks composed of eight 1GB memory dies and one logic die\". It is the A100, not the H100.",
+    kind: 'reported',
+    source: 'System Plus Consulting',
+    url: 'https://www.systemplus.fr/reverse-costing-reports/nvidia-a100-ampere-gpu/',
+    verified: '2026-12-24',
+    figures: { side: { value: 55, unit: 'mm' }, layers: { value: 12, unit: 'layers' }, chips: { value: 8, unit: 'memory chips a stack' }, logic: { value: 1, unit: 'chip of logic a stack' } }
+  },
+  {
+    id: 'hbm3-area',
+    topic: 'package',
+    value: 'A stack of HBM3 covers 121 mm², holds 16 GB and is read at up to 1,024 GB a second',
+    detail: 'DreamRAM, Harvard, table I: the published figures of an HBM3 from industry, with 1,024 data lines a stack. That it is a square, 11 mm on each side, is worked out from the area.',
+    kind: 'reported',
+    source: 'DreamRAM, arXiv 2512.12106',
+    url: 'https://arxiv.org/abs/2512.12106',
+    verified: '2026-12-24',
+    figures: { area: { value: 121, unit: 'mm²' }, holds: { value: 16, unit: 'GB' } }
+  },
+  {
+    id: 'memory-thin',
+    topic: 'package',
+    value: 'Each memory chip in a stack is 30 to 50 µm thick, and the whole stack at most 720 µm high',
+    detail: "Why is HBM so hard to manufacture: the topmost chip is often thicker. JEDEC, which sets the standard, limits the height to 720 µm for HBM3 and what came before it. The small bumps between the chips are 30 to 50 µm apart. The lab takes the upper end, 50 µm.",
+    kind: 'reported',
+    source: "Vik's Newsletter",
+    url: 'https://www.viksnewsletter.com/p/why-is-hbm-so-hard-to-manufacture',
+    verified: '2026-12-24',
+    figures: { chip: { value: 50, unit: 'µm', note: 'the upper end of 30 to 50' }, stack: { value: 720, unit: 'µm', note: 'the most the standard allows' } }
+  },
+  {
+    id: 'silicon-under-both',
+    topic: 'package',
+    value: 'The silicon under a chip and its memory is only 100 µm thick; 1,024 wires for data from each stack; an H100 has six stacks around it and uses five, of 16 GB each',
+    detail: 'AI Capacity Constraints - CoWoS and HBM Supply Chain: of the six stacks of an H100, "only 5 HBM are used and a dummy die". One exposure is at most 26 mm by 33 mm.',
+    kind: 'reported',
+    source: 'SemiAnalysis',
+    published: '2023-07-05',
+    url: 'https://newsletter.semianalysis.com/p/ai-capacity-constraints-cowos-and',
+    verified: '2026-12-24',
+    figures: { thick: { value: 100, unit: 'µm' }, lanes: { value: 1024, unit: 'wires a stack' }, most: { value: 26, unit: 'mm', note: 'the short side of one exposure; the long one is 33' }, stacks: { value: 5, unit: 'stacks' }, places: { value: 6, unit: 'stacks' }, each: { value: 16, unit: 'GB' } }
+  },
+  {
+    id: 'fine-wires',
+    topic: 'package',
+    value: 'Wires 1.1 µm wide with 1.6 µm between them, on a piece of silicon 34 mm by 43 mm; about 4,000 small bumps under each stack, 55 µm apart',
+    detail: "Vardaman's talk at KGD 2020, on a graphics chip of NVIDIA's with four stacks of memory: \"Silicon interposer is 34 mm x 43 mm with 1.1µm lines and 1.6µm space\"; \"HBM with wide bus (1,024 I/Os, ~4,000 bumps, 55µm micro bump pitch)\".",
+    kind: 'reported',
+    source: 'TechSearch International, KGD (2020)',
+    url: 'https://events.meptec.org/wp-content/uploads/kgd2020/KGD2020s3p1Vardaman.pdf',
+    verified: '2026-12-24',
+    figures: { line: { value: 1.1, unit: 'µm' }, space: { value: 1.6, unit: 'µm' }, bumps: { value: 4000, unit: 'bumps a stack' }, pitch: { value: 55, unit: 'µm' } }
+  },
+  {
+    id: 'road-at-the-edge',
+    topic: 'package',
+    value: '96 wires leave through 378 µm of edge, on two layers with one of ground between them, and the longest is about 5.1 mm',
+    detail: 'Innovative Interposer Solutions for HBM3/4, DesignCon 2025: "the 378μm shoreline width constraint for fanning out 96 I/O ports in HBM3"; "worst-case lengths at ~5.1 mm for HBM3". A design that was simulated.',
+    kind: 'projection',
+    source: 'Alphawave Semi, DesignCon (2025)',
+    url: 'https://www.signalintegrityjournal.com/ext/resources/PDFs/DC25_PAPER_Track05_InnovativeInterposerSolutionsforHBM_Ilamparidhi_V6.pdf',
+    verified: '2026-12-24',
+    figures: { ports: { value: 96, unit: 'wires' }, shore: { value: 378, unit: 'µm' }, layers: { value: 2, unit: 'layers' }, long: { value: 5.1, unit: 'mm' } }
+  },
+  {
+    id: 'large-bumps',
+    topic: 'package',
+    value: 'Large bumps 210 µm apart under the silicon, and ways straight through it more than 10 µm across, as far apart',
+    detail: 'Stacked Silicon Interconnect: C4 bumps at a pitch of 210 µm; vias through the silicon over 10 µm in diameter, at 210 µm too. Another package, not the H100\'s.',
+    kind: 'claim',
+    source: 'Xilinx (2011)',
+    url: 'https://ewh.ieee.org/soc/cpmt/presentations/cpmt1104b.pdf',
+    verified: '2026-12-24',
+    figures: { pitch: { value: 210, unit: 'µm' }, through: { value: 10, unit: 'µm', note: 'more than this' } }
   }
 ];
 

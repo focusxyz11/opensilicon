@@ -24,5 +24,10 @@
 
 import { createMachine } from './machine/index.js';
 import { createMind } from './mind/index.js';
+import { createPackage } from './package/index.js';
 
-export const OWN = [createMachine, createMind];
+export const OWN = [
+  createMind,
+  createMachine,
+  createPackage
+];
