@@ -251,9 +251,9 @@ export function createTrip(stage, kit) {
       tight ? { id: 'logic', on: true, at: [...front.slice(0, 2), front[2] + 1.4 * N] } : { id: 'logic', down: true, at: front },
       { id: 'shared', left: true, at: [strip[0], strip[3], ACROSS[2] * N] },
       tight ? { id: 'io', left: true, at: [side[0], side[3], ACROSS[0] * N] } : { id: 'io', at: [-6.6 * N, io[3], io[4]] }
-    ].filter(l => Math.hypot(l.at[0] / N - (l.left ? 4 : 0) - x, l.at[2] / N - z) > 4.5).map(l => ({ ...l, text: word(`chip.labels.${l.id}`), w: 0.85 }));
+    ].filter(l => Math.hypot(l.at[0] / N - (l.left ? 4 : 0) - x, l.at[2] / N - z) > (small ? 9 : 4.5)).map(l => ({ ...l, text: word(`chip.labels.${l.id}`), w: 0.85 }));
     /* what this trip takes, at the number itself */
-    return c && !small ? [{ id: 'trip', text: took(c), at: [x * N, UP + (ROAD + 1.9) * N, z * N], w: asked ? 0 : 1 }, ...names] : names;
+    return c && !small ? [{ id: 'trip', text: took(c), at: [x * N, UP + (ROAD + 1.9) * N, z * N], w: asked || (close && close !== 'number') ? 0 : 1 }, ...names] : names;
   }
   /* what all of it has taken so far; where there is no room for a name at the number, first what this trip takes */
   const telling = () => ({ on: !!going, text: small && going ? took(going.cost) : spent.way || going ? word('chip.trip.sofar', { way: adds(spent.way + (going ? runEngine(trip, { far: Math.min(going.cost.far, Math.floor(ticks) * STRETCH), supply }).values.energy : 0)), adding: adds(spent.adds) }) : word('chip.trip.none') });
