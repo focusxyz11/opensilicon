@@ -7,7 +7,7 @@
 
 import { createMarks } from '../../kit/marks.js';
 import { FLOWS, INK } from '../../kit/styles.js';
-import { createBuilder, mix, smooth } from '../stack/parts.js';
+import { createBuilder, createBalls, mix, smooth } from '../stack/parts.js';
 import { SILICON, LOWEST, HIGHEST, kT, ROOM } from '../../engines/gap.js';
 import { figure } from '../../engines/data/facts.js';
 
@@ -28,7 +28,7 @@ export function createStep(stage, kit, group) {
   const cups = flat(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), PALE.seat), rings = flat(new THREE.TorusGeometry(1, 0.17, 8, 32).rotateX(Math.PI / 2), FLOWS.electron);
   const held = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 22, 16), new THREE.MeshStandardMaterial({ color: new THREE.Color(FLOWS.electron).lerp(new THREE.Color('#ffffff'), 0.45), roughness: 0.6, metalness: 0 }), N), ink = new THREE.InstancedMesh(held.geometry, new THREE.MeshBasicMaterial({ color: new THREE.Color(INK).lerp(new THREE.Color('#ffffff'), 0.35), side: THREE.BackSide }), N);
   for (const m of [held, ink]) { m.frustumCulled = false; own.add(m); }
-  const cyan = createMarks(stage).electrons(own, N);
+  const grip = createBalls(stage, own, 1, 'work', 0.1), cyan = createMarks(stage).electrons(own, N);
 
   let gap = SILICON, shown = SILICON, celsius = ROOM, seed = 11, tall = 0.115, clock = 0;
   const roll = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -70,6 +70,7 @@ export function createStep(stage, kit, group) {
     b.set(block, stand > 0 ? box(mix(-0.02, base, stand), 0, [SEATS[0] - 0.05, SEATS[1] + 0.05]) : null);
     b.set(slab, stand > 0 ? box(y - THICK, y, [ROAD[0], mix(ROAD[0] + 0.02, ROAD[1], stand)]) : null);
     b.set(edge, stand > 0.5 ? [ROAD[0], ROAD[1], y - THICK - 0.004, y + 0.004, HALF - 0.004, HALF + 0.022] : null);
+    grip.put(0, (ROAD[0] + ROAD[1]) / 2, y - THICK / 2, HALF + 0.03, stand > 0.5 ? 0.05 * smooth(0.5, 1, stand) : 0); grip.send();   // what a hand may take hold of ends in a ball, as the heat does
     b.set(post, stand > 0.5 && y > 0.012 ? [-0.052, -0.018, 0, y, HALF - 0.09, HALF - 0.056] : null);
     marks.forEach((m, k) => { const at = Object.values(SOLIDS)[k] * tall; b.set(m, stand > 0.5 ? [POLE, POLE + 0.05, at - 0.005, at + 0.005, HALF, HALF + 0.01] : null); });
     b.set(pole, stand > 0.5 ? [POLE - 0.005, POLE + 0.005, SOLIDS.metal * tall, mix(0, SOLIDS.glass * tall, smooth(0.5, 1, stand)), HALF, HALF + 0.01] : null);
@@ -81,7 +82,7 @@ export function createStep(stage, kit, group) {
       let x = sx, z = sz, h = R * 0.72, big = R;
       if (fly < 1) { const f = from[Math.floor(i * from.length / N)] ?? [0, 0, 0], u = smooth(0.15 * (i % 7) / 7, 0.85 + 0.15 * (i % 7) / 7, fly); x = mix(f[0], sx, u); z = mix(f[2], sz, u); h = mix(f[1], h, u) + 0.22 * Math.sin(Math.PI * u); big = R * smooth(0, 0.25, t); }
       if (p.up && fly === 1) {
-        const top = Math.max(0, y, Math.min(p.high, HIGHEST) * tall) + 0.03, u = rise;
+        const top = Math.max(0, y, Math.min(p.high, HIGHEST + 0.5) * tall) + 0.03, u = rise;
         x = mix(sx, p.x, u); z = mix(sz, p.z, u); h = (u < 0.45 ? mix(0, top, Math.sin(u / 0.45 * Math.PI / 2)) : mix(top, y, 1 - Math.cos((u - 0.45) / 0.55 * Math.PI / 2))) + R;
       } else if (p.from && p.since < OVER && fly === 1) { x = mix(p.from[0], sx, rise); z = mix(p.from[1], sz, rise); h = mix(y, 0, rise * rise) + R * 0.8 + 0.06 * Math.sin(Math.PI * rise); }
       else if (fly === 1) { const u = Math.min(1, p.since / 0.42); h += p.high * tall * 4 * u * (1 - u); }

@@ -26,7 +26,7 @@ export function fermi(e) {
 /* free electrons in a nm³ */
 export const free = (gap, celsius) => PLACES * ((celsius + ZERO) / 300) ** 1.5 * fermi(-gap / 2 / kT(celsius));
 
-export const LOWEST = -2.6, HIGHEST = 9.4, COLD = -250, HOT = 1000, ROOM = 27, SILICON = gapAt(ROOM);   // eV and °C
+export const LOWEST = -2.4, HIGHEST = 8.9, COLD = -250, HOT = 1000, ROOM = 27, SILICON = gapAt(ROOM);   // eV and °C
 
 export default {
   id: 'gap',

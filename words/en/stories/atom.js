@@ -29,7 +29,7 @@ export default {
     guess: 'Which kind it is, and where it sits.'
   },
   three: {
-    is: 'An atom with only three electrons to join with, boron perhaps. One of its four bonds is short of an electron, and that is [[a hole|hole]].',
+    is: 'An atom with only three electrons to join with, boron perhaps. One of its bonds is short of an electron, and that is [[a hole|hole]].',
     without: 'Chips would have only one kind of switch, and every gate would waste current while it waits.',
     guess: 'Where it sits.'
   },

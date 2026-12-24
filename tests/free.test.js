@@ -24,7 +24,7 @@ test('heat frees as many electrons as were measured, in silicon and in diamond',
 
 test('the higher the step the rarer, the hotter the more; and only a metal does not care', () => {
   let last = 0;
-  for (let g = LOWEST; g <= HIGHEST; g += 0.2) { const v = law({ gap: g }); assert.ok(v.atoms >= last && v.atoms >= 1 && v.wide > 0); last = v.atoms; }
+  for (let g = LOWEST; g <= HIGHEST; g += 0.1) { const v = law({ gap: g }); assert.ok(v.atoms >= last && v.atoms >= 1 && v.wide > 0); last = v.atoms; }
   for (const g of [SOLIDS.silicon, SOLIDS.diamond, SOLIDS.glass]) assert.ok(law({ gap: g, celsius: HOT }).atoms < law({ gap: g }).atoms / 1e3);
   assert.ok(Math.abs(law({ gap: SOLIDS.metal, celsius: HOT }).atoms / law({ gap: SOLIDS.metal }).atoms - 1) < 0.1);
   assert.deepEqual([5e3, 6.7e15, 2.8e25].map(wideSay), ['5 µm', '6,700 km', '3 light years']);

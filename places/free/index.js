@@ -105,7 +105,7 @@ export function createInside(stage, kit) {
       return [{ id: 'held', w: w * smooth(0.95, 0.6, step.share()), text: word('atom.labels.held'), at: world([-0.87, 0.13, -S.HALF + 0.1]) }, { id: 'road', w, text: word('atom.labels.road'), at: world([0.95, y + 0.1, -S.HALF + 0.1]) }, nameHeat(),
         ...step.marksAt().map(([id, at]) => ({ id: `is-${id}`, is: 'does', beside: true, on: true, w, text: word(`atom.solids.${id}`), at: world(at), do: () => step.set(SOLIDS[id]) }))];
     }
-    const n = freed.net(), g = theGuest(), s = plain(), third = theThree(), e = freed.electrons().find(x => !x.to), h = freed.holes().find(x => !x.taken), top = i => world([n.atoms[i].x, n.atoms[i].y + 0.07, n.atoms[i].z]);
+    const n = freed.net(), g = theGuest(), s = plain(), third = theThree(), e = freed.electrons().find(x => !x.to && x.guest === null), h = freed.holes().find(x => !x.taken && x.guest === null), top = i => world([n.atoms[i].x, n.atoms[i].y + 0.07, n.atoms[i].z]);
     /* a name that moves gives way to the others: it is seen where it lies on none of them */
     const said = [n.atoms[third < 0 ? s : third], ...(g >= 0 ? [n.atoms[g]] : [])], clear = q => said.reduce((m, p) => m * smooth(0.75, 1.15, Math.max(Math.abs(p.x - q.x) / 0.42, Math.abs(p.z - q.z) / 0.2)), 1), hb = h && n.bonds[h.b], ew = e ? clear(e) * smooth(1.72, 1.5, Math.abs(e.x) + (small ? 0.94 : 0)) : 0;
     if (e && ew > 0.3) said.push(e);

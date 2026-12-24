@@ -98,7 +98,7 @@ export default {
   sizes: { nm: '{n} nm', um: '{n} µm', mm: '{n} mm', m: '{n} m', km: '{n} km', ly: '{n} light years', all: 'the whole universe' },
   telling: {
     pure: 'Heat alone frees one electron for {atoms} atoms', cold: 'Too cold: the guests keep what they brought', even: 'The guests cancel each other: nothing is free',
-    free: '{what} free to move', both: '{electrons} and {holes} free to move',
+    free: '{what} free in the whole sheet', both: '{electrons} and {holes} free in the whole sheet',
     electronOne: '{n} electron', electronMany: '{n} electrons', holeOne: '{n} hole', holeMany: '{n} holes',
     metal: 'No step at all: they run, hot or cold', some: '{n} of 100 electrons are free', rare: 'One is free in a piece {wide} wide'
   },

@@ -16,16 +16,16 @@ import { layer } from './lattice.js';
 
 export const EXTENT = { wide: [1.95, 0.72], narrow: [0.86, 0.5] };   // nm: how much of the layer is drawn, on a wide page and on a phone
 const BALL = 0.062, ROD = 0.021, FREE = 0.041, OVER = 0.15, MOST = 100, HOP = 0.42, FUSE = 0.75;   // nm: an atom, a bond, an electron and how high it runs; seconds a hole takes to the next bond, and an electron to a hole
-const KIND = [null, 'five', 'three'], FIRST = 0.06;
+const staying = x => Math.max(0, Math.round(x - 0.2)), KIND = [null, 'five', 'three'], FIRST = 0.06;
 
 export function createFreed(stage, group) {
   const { THREE } = stage, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), Y = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(), at = new THREE.Vector3(), size = new THREE.Vector3(), tint = new THREE.Color();
-  const tone = Object.fromEntries(Object.entries({ silicon: '#a9b0ba', five: FLOWS.heat, three: '#6f9c56', bond: '#aaa89f', gone: '#d2cfc6' }).map(([k, c]) => [k, new THREE.Color(c)]));
+  const tone = Object.fromEntries(Object.entries({ silicon: '#a9b0ba', five: FLOWS.heat, three: '#6f9c56', ring: '#1cbdf5', bond: '#aaa89f', gone: '#d2cfc6' }).map(([k, c]) => [k, new THREE.Color(c)]));
   const nets = Object.fromEntries(Object.entries(EXTENT).map(([k, [x, z]]) => [k, layer(x, z)])), many = k => Math.max(...Object.values(nets).map(n => n[k].length));
   const solid = (geo, n, rough = 0.8) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: rough, metalness: 0 }), n); m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.setColorAt(0, tint); group.add(m); return m; };
   const balls = solid(new THREE.SphereGeometry(1, 26, 18), many('atoms')), rods = solid(new THREE.CylinderGeometry(1, 1, 1, 12), many('bonds'));
-  const rings = solid(new THREE.TorusGeometry(1, 0.2, 10, 30).rotateX(Math.PI / 2), MOST, 0.5), cyan = createMarks(stage).electrons(group, MOST * 2);
-  rings.material.color.set(FLOWS.electron); rings.material.emissive.set(FLOWS.electron); rings.material.emissiveIntensity = 0.25; rings.castShadow = false; for (let i = 0; i < MOST; i++) rings.setColorAt(i, tint.set('#fff'));
+  const rings = solid(new THREE.TorusGeometry(1, 0.2, 10, 30).rotateX(Math.PI / 2), MOST * 2, 0.5), cyan = createMarks(stage).electrons(group, MOST * 2);
+  rings.castShadow = false;
 
   let net = nets.wide, kind = [], electrons = [], holes = [], celsius = ROOM, push = 1, clock = 0, wait = 0, churn = 0, law = null, seed = 7, X = 1, Z = 1;
   const roll = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -65,10 +65,10 @@ export function createFreed(stage, group) {
       else wait = 0.2;
     }
     /* the cold ones stay with a guest */
-    const keep = Math.min(Math.round(e.kept), loose.length), kept = loose.filter(x => x.guest !== null && kind[x.guest] === 1);
+    const keep = Math.min(staying(e.kept), loose.length), kept = loose.filter(x => x.guest !== null && kind[x.guest] === 1);
     for (const x of electrons) if (x.guest !== null && (x.to || !kept.includes(x) || kept.indexOf(x) >= keep)) x.guest = null;
     for (let k = kept.length; k < keep; k++) { const i = kind.findIndex((n, i) => n === 1 && !electrons.some(x => x.guest === i)), x = loose.filter(x => x.guest === null).sort((a, c) => (i < 0 ? 0 : Math.hypot(a.x - net.atoms[i].x, a.z - net.atoms[i].z) - Math.hypot(c.x - net.atoms[i].x, c.z - net.atoms[i].z)))[0]; if (i >= 0 && x) x.guest = i; }
-    const stay = Math.min(Math.round(e.open), left.length), stays = left.filter(h => h.guest !== null && kind[h.guest] === 2);
+    const stay = Math.min(staying(e.open), left.length), stays = left.filter(h => h.guest !== null && kind[h.guest] === 2);
     for (const h of holes) if (h.guest !== null && (h.taken || !stays.includes(h) || stays.indexOf(h) >= stay)) h.guest = null;
     for (let k = stays.length; k < stay; k++) { const i = kind.findIndex((n, i) => n === 2 && !holes.some(h => h.guest === i)), h = i < 0 ? null : left.filter(h => h.guest === null).sort((a, c) => far(a.b, net.atoms[i]) - far(c.b, net.atoms[i]))[0]; if (h) h.guest = i; }
   }
@@ -115,7 +115,7 @@ export function createFreed(stage, group) {
       balls.setMatrixAt(i, m4.makeScale(r, r, r).setPosition(...places[i])); balls.setColorAt(i, colour[i].lerp(kind[i] ? tone[KIND[kind[i]]] : tone.silicon, ease));
     });
     for (let i = net.atoms.length; i < balls.count; i++) balls.setMatrixAt(i, m4.makeScale(0, 0, 0));
-    const empty = new Map(); for (const h of holes) { empty.set(h.b, h.u); if (h.was !== h.b) empty.set(h.was, 1 - h.u); }
+    const empty = new Map(); for (const h of holes) { empty.set(h.b, smooth(0, 0.25, h.u)); if (h.was !== h.b) empty.set(h.was, 1 - smooth(0.75, 1, h.u)); }   // the next bond is empty as soon as its electron has left, and this one full only when it is there
     net.bonds.forEach((b, i) => {
       open[i] += ((empty.get(i) ?? 0) - open[i]) * ease;
       const p = places[b.a], k = places[b.b], thin = ROD * mix(1, 0.32, open[i]) * here; v.set(k[0] - p[0], k[1] - p[1], k[2] - p[2]); const long = v.length();
@@ -125,8 +125,9 @@ export function createFreed(stage, group) {
     let n = 0;
     cyan.facing(camera);
     for (let i = 0; i < MOST; i++) {
-      const h = holes[i], b = h && net.bonds[h.b], r = h ? 0.05 * here * (h.taken ? 1 : smooth(0, 1, h.u)) : 0;
-      rings.setMatrixAt(i, m4.makeScale(r, r, r).setPosition(b?.x ?? 0, 0.035, b?.z ?? 0));
+      const h = holes[i], b = h && net.bonds[h.b], o = h && net.bonds[h.was], pale = h?.guest !== null && h && net.bondsOf[h.guest].includes(h.b) ? 0.7 : 0;
+      /* a ring where one is missing, pale while a guest holds it */
+      for (const [k, q, r] of [[i, b, h ? 0.05 * here * (1 - 0.25 * pale) * smooth(0, 0.25, h.u) : 0], [i + MOST, o, h && h.u < 1 ? 0.05 * here * (1 - smooth(0.75, 1, h.u)) : 0]]) { rings.setMatrixAt(k, m4.makeScale(r, r, r).setPosition(q?.x ?? 0, 0.035, q?.z ?? 0)); rings.setColorAt(k, tint.copy(tone.ring).lerp(tone.gone, pale)); }
       if (h && h.u < 1) { const w = net.bonds[h.was], u = smooth(0, 1, h.u); cyan.put(n++, mix(b.x, w.x, u), 0.04 + 0.05 * Math.sin(Math.PI * u), mix(b.z, w.z, u), FREE * 0.62 * here); }
     }
     for (const x of electrons) cyan.put(n++, x.x, mix(0.03, OVER, x.h), x.z, FREE * here * smooth(X + 0.12, X - 0.04, Math.abs(x.x)));
@@ -138,7 +139,7 @@ export function createFreed(stage, group) {
   const boxed = (x, y, z, r) => [x - r, x + r, y - r, y + r, z - r, z + r];
   return {
     /* how many run, as it is drawn once all has come to rest */
-    running: () => { const e = told(), n = (a, b) => Math.round(a + b) - Math.round(b); return [n(e.electrons, e.kept), n(e.holes, e.open)]; },
+    running: () => { const e = told(), n = (a, b) => Math.round(a + b) - staying(b); return [n(e.electrons, e.kept), n(e.holes, e.open)]; },
     over: i => { over = i; since = 0; },   // the atom under the hand stands out a little
     update, begin, turn, net: () => net, kinds: () => kind, count, told, electrons: () => electrons, holes: () => holes,
     /* the atom, the electron or the hole a ray comes by first */
