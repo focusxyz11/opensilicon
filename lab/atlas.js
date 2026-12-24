@@ -1,11 +1,11 @@
-/* The atlas: the one register of the lab. All it shows has an address, `place/level`, listed only here (the things
-   in each picture: lab/things.js).
+/* The atlas: all the lab shows has an address, `place/level`, listed only here (the things in each picture:
+   lab/things.js).
 
    A place is a layer of the stack, each made of the one below it (LAYERS), the whole, or a stop between two:
    id; layer, which of the eight, from the top (whole and wires have none); zoom, where it stands on the way down
    at Real, and until, where the next one takes over; levels, `stack` and those of kit/levels.js that are built, each with
    from, where its numbers come from (words/en/lab.js), leads, the addresses its smaller questions lead to, in the
-   order its words ask them, pull, what the control changes there if not the voltage (`none`: there is no control), and cold, where no heat is drawn.
+   order its words ask them, pull, what the control changes if not the voltage, or `none`, and cold: no heat is drawn.
    follow: what can be followed there (FOLLOWS), and the levels with words of their own, `place/level+heat`; the
    others say what Real says.
    asks: the big questions met there, one at a time; one that fits what the visitor is doing comes first (`when`).

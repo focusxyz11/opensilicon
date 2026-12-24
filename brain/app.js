@@ -130,7 +130,7 @@ const tells = (side, k, id) => (side && id !== MINE ? part(LAYERS[k].id, id, NUM
 /* what is said under the picture; it changes with a short fade */
 let saidKey = '', fading = 0;
 /* the words at a layer; with the borrowed part in the machine some of them are others */
-const stateOf = (id, far, r) => (held ? 'held' : taken && id === 'switch' ? (V('supply') > V_TOP - 0.02 ? 'first' : r.passes ? 'saves' : 'dies') : taken && id === 'whole' ? (r.passes ? 'wholeLead' : 'wholeDies') : id !== 'package' ? 'lead' : far > 0.97 ? (taken && V('supply') < V_TOP / 2 ? 'packageLead' : 'now') : far < 0.04 ? 'none' : 'less');
+const stateOf = (id, far, r) => (held ? 'held' : taken && id === 'switch' ? (V('supply') > V_TOP - 0.02 ? 'first' : r.passes ? 'saves' : 'dies') : taken && id === 'whole' ? (V('supply') > V_TOP - 0.02 ? 'wholeFirst' : r.passes ? 'wholeLead' : 'wholeDies') : id !== 'package' ? 'lead' : far > 0.97 ? (taken && V('supply') < V_TOP / 2 ? 'packageLead' : 'now') : far < 0.04 ? 'none' : 'less');
 const leadOf = (id, state) => (SAID.borrow[state] ? say(`borrow.${state}`, tellsOf()) : say(`layers.${id}.${state}`));
 function tell() {
   const k = V('open') > 0.5 ? Math.round(V('deep')) : null, id = k === null ? 'whole' : LAYERS[k].id, thing = close && !leaving_ && k !== null ? close : null, far = V('far'), here = k === SWITCH, r = result(), story = thing && (!thing.side || thing.id === MINE);
@@ -216,7 +216,7 @@ function letGo(over_) {
 function draw(dt) {
   const open = V('open'), deep = V('deep'), low = Math.floor(deep), f = deep - low, e = smooth(0, 1, open), x = seamAt(), cut = x / W, base = caption.getBoundingClientRect().top;
   floor = floor ? floor + (base - floor) * (still() ? 1 : 1 - Math.exp(-dt / 0.14)) : base;
-  const top = small() ? 118 : 96, pile = small() ? [84, 104, W - 8, floor - 8] : [midOf(0) - W * 0.24, 48, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40, top + 20, W - 6, floor - 10] : [205, top, W - 205, floor - 14], r = pile.map((v, k) => mix(v, plate[k], e));
+  const top = small() ? 118 : 96, pile = small() ? [94, 104, W - 8, floor - 8] : [midOf(0) - W * 0.24, 48, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40, top + 20, W - 6, floor - 10] : [205, top, W - 205, floor - 14], r = pile.map((v, k) => mix(v, plate[k], e));
   kit.applyStyle(paper, 0); stage.setStyle(paper); kit.heat.value = 0; kit.bevel.value = 0.22;
   /* at the whole one layer moves at a time, and the column tells of it */
   const cur = open < 0.5 ? over ?? Math.floor(t / 4.2) % COUNT : null, state = { still: still(), pace: LAYERS.map((_, k) => (open > 0.5 ? (k === low || k === low + Math.ceil(f) ? 1 : 0) : k === cur ? 0.7 : 0)), linked: null, busy: BUSY, made: BUSY, of: [NONE], troubles: [PROBLEM], far: V('far'), fit: V('fit'), clock: taken ? result().values.pace : 1, open: e };
