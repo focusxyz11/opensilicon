@@ -8,11 +8,20 @@ import { runEngine } from '../engines/contract.js';
 import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
 import wafer, { WAFERS } from '../engines/wafer.js';
+import signal, { misread, NOISE } from '../engines/signal.js';
+import sums, { COMMON, STREAMS, asInput } from '../engines/sums.js';
+import exhaust, { ASKED, MACHINES, faultOf } from '../engines/exhaust.js';
+import rule, { CELLS, SHOWN } from '../engines/rule.js';
+import nature from '../questions/nature.js';
+import sheet, { cutsOf } from '../engines/sheet.js';
+import rebound from '../engines/rebound.js';
+import foresee, { LAST } from '../engines/foresee.js';
+import moore from '../questions/moore.js';
 
 const run = (e, i) => runEngine(e, i), ok = (e, i) => assert.ok(run(e, i).passes, `${e.id} ${JSON.stringify(i)}`), no = (e, i) => assert.ok(!run(e, i).passes, `${e.id} ${JSON.stringify(i)}`);
 
 test('every way out of a question\'s picture leads to a thing that is there', () => {
-  for (const q of ['perfect']) {
+  for (const q of ['perfect', 'digital', 'physics', 'trust', 'nature', 'geometry', 'efficiency', 'moore']) {
     const ways = [...readFileSync(new URL(`../questions/${q}.js`, import.meta.url), 'utf8').matchAll(/h\.way\(.*?'([\w-]+\/[\w~]+)(?:\.(\w+))?'/g)];
     assert.ok(ways.length, `${q}: no way out of its picture`);
     for (const [, at, thing] of ways) { assert.ok(has(at), `${q}: ${at}`); if (thing) assert.ok(thingsAt(find(at).address).includes(thing), `${q}: ${at}.${thing}`); }
@@ -22,4 +31,99 @@ test('every way out of a question\'s picture leads to a thing that is there', ()
 test('a wafer: more voltage, or fewer copies, and every wafer another', () => {
   for (let w = 0; w < WAFERS; w++) { no(wafer, { wafer: w }); no(wafer, { wafer: w, clock: 1.15 }); ok(wafer, { wafer: w, clock: 1.15, volts: 1.35 }); }
   ok(wafer, { clock: 1.15, volts: 1.1, cut: 0.7 });
+});
+
+const all = a => asInput(Array(STREAMS).fill(a)), some = (n, a) => asInput(Array.from({ length: STREAMS }, (_, k) => (k < n ? a : 0)));
+
+test('a clean bit: by voltage, by time or by a better line, and what one saves the other pays', () => {
+  const start = { swing: 0.77, line: 0.06, time: 1 };
+  no(signal, start); ok(signal, { ...start, swing: 0.92 }); ok(signal, { ...start, time: 1.5 }); no(signal, { ...start, line: 0 }); ok(signal, { swing: 0.77, line: 0, time: 1.12 });
+  /* a line in the middle and nobody beside it is the plain law; half the energy needs twice the time */
+  assert.ok(Math.abs(run(signal, { swing: 0.8 }).values.wrong - misread(NOISE / 0.8)) < 1e-12);
+  assert.ok(Math.abs(run(signal, { swing: 1, time: 1 }).values.wrong - run(signal, { swing: Math.SQRT1_2, time: 2 }).values.wrong) < 1e-9);
+});
+
+test('a neighbour wire moves the best line off the middle, and more voltage alone does not help against it', () => {
+  const start = { swing: 0.77, line: 0.06, time: 1, gap: 1.3 };
+  no(signal, start); ok(signal, { ...start, gap: 4, time: 1.3 }); ok(signal, { ...start, swing: 0.85, line: 0.13, time: 2 }); ok(signal, { ...start, swing: 1.2, line: 0.19 });
+  assert.ok(run(signal, { ...start, line: 0.12 }).values.wrong < run(signal, { ...start, line: 0 }).values.wrong);
+  assert.ok(run(signal, { swing: 1.5, gap: 1, time: 2 }).values.wrong > run(signal, { swing: 1.5, time: 2 }).values.wrong);
+});
+
+test('a sum left to matter: more currents, stronger ones or a calmer world; and one that only trickles brings more shaking than sum', () => {
+  no(sums, { noise: 0.15, ...some(5, 0.5) }); ok(sums, { noise: 0.15, ...some(6, 1) }); ok(sums, { noise: 0.15, ...all(0.8) }); ok(sums, { noise: 0.06, ...some(5, 0.5) });
+  const off = c => run(sums, { noise: 0.15, ...c }).values.matter;
+  assert.ok(Math.abs(off(some(4, 1)) / off(some(1, 1)) - 0.5) < 1e-9, 'four times the currents, half as far off');
+  assert.ok(off(asInput([1, 1, 1, 0.05, 0, 0, 0, 0, 0])) > off(some(3, 1)));
+  /* what they have in common does not cancel, however many there are */
+  const shared = n => run(sums, { noise: 0.09, common: COMMON, ...some(n, 1) }).values.matter;
+  assert.ok(shared(9) > 0.65 * shared(1)); ok(sums, { noise: 0.09, common: COMMON, ...all(1) }); ok(sums, { noise: 0.03, common: COMMON, ...some(5, 0.5) });
+  assert.equal(run(sums, asInput(Array(STREAMS).fill(0))).passes, false);
+});
+
+test('an adder can be tried whole, by a great many machines, or in pieces, whose joins are taken on trust', () => {
+  const run = i => runEngine(exhaust, i);
+  assert.ok(!run({ bits: ASKED }).passes && !run({ bits: ASKED, machines: 200000 }).passes && !run({ bits: ASKED - 1, first: 16 }).passes);
+  const whole = run({ bits: ASKED, machines: 213504 }), cut = run({ bits: ASKED, first: 16 }), wide = run({ bits: 64, first: 16, second: 32, third: 48 });
+  assert.ok(whole.passes && whole.values.joins === 0 && cut.passes && cut.values.joins === 1 && wide.passes && wide.values.joins === 3);
+  assert.ok(!run({ bits: 64, machines: MACHINES }).passes, 'no number of machines here tries 64 bits whole');
+  /* one piece alone is every pair of numbers; cut in two, the first takes a carry in: twice as many for it */
+  assert.equal(run({ bits: 26 }).values.cases, 2 ** 52); assert.equal(run({ bits: 26, first: 13 }).values.cases, 3 * 2 ** 26);
+  for (const i of [{ bits: 26 }, { bits: 40, first: 9, machines: 30 }, { bits: 60, first: 20, second: 45 }]) { const o = run(i), done = o.pieces.reduce((s, p) => s + p.share * p.cases, 0); assert.ok(Math.abs(done / Math.min(o.values.cases, o.perDay * (i.machines ?? 1)) - 1) < 1e-9, 'a day is spent once'); }
+  assert.deepEqual([0, 1, 2].map(t => faultOf(t).kind), ['block', 'carry', 'none']); assert.notDeepEqual(faultOf(0).at, faultOf(3).at);
+});
+
+test('a cell turned over makes two worlds: what differs is only below it, and grows by one cell a side at most', () => {
+  const at = { row: 12, cell: 80 };
+  for (const [r, one] of [[30, 0], [90, 1], [0, 0], [110, 0]]) {
+    const { apart, picture } = runEngine(rule, { rule: r, one, ...at });
+    apart.forEach((row, j) => row.forEach((d, i) => { if (d) assert.ok(j >= at.row && Math.abs(i - at.cell) <= j - at.row, `rule ${r}, row ${j}, cell ${i}`); }));
+    assert.equal(apart[at.row][at.cell], 1); assert.equal(picture[0].reduce((a, b) => a + b, 0) === 1, !!one);
+    if (r === 0) assert.equal(apart[at.row + 1].reduce((a, b) => a + b, 0), 0, 'under rule 0 it is gone at once');
+    if (r === 90) assert.ok(apart[at.row + 1].reduce((a, b) => a + b, 0) === 2);
+  }
+  assert.equal(runEngine(rule, { rule: 30 }).apart, null); assert.ok(CELLS > SHOWN);
+});
+
+test('both first rows have rules that settle and rules that do not, and neither begins with one that does not', () => {
+  for (const one of [0, 1]) { const never = [...Array(256).keys()].filter(r => runEngine(rule, { rule: r, one }).passes); assert.ok(never.length > 8 && never.length < 128, `${never.length}`); assert.ok(!never.includes(one ? 94 : 73)); assert.ok(never.some(r => !never.includes(r ^ 1))); }
+  assert.equal(nature.start.length, 1);
+});
+
+test('a sheet of parts: a flat one is not enough however wide, and layers with channels are, in more than one way', () => {
+  for (const uneven of [0, 1]) {
+    for (let spacing = 0.6; spacing <= 1.12; spacing += 0.04) no(sheet, { spacing, uneven });
+    no(sheet, { spacing: 0.8, sheets: 3, uneven });
+    ok(sheet, { spacing: 0.75, sheets: 2, one: -6, two: 0, three: 6, uneven });
+    ok(sheet, { spacing: 0.85, sheets: 3, one: -4, two: 4, uneven });
+  }
+  /* wider is cooler and farther; a channel cools, and is in the way; one that lies beside the sheet does nothing */
+  const v = i => run(sheet, i).values, a = v({ spacing: 0.7 }), b = v({ spacing: 1 }), c = v({ spacing: 0.7, one: 0 }), d = v({ spacing: 0.7, one: 20 });
+  assert.ok(b.trip > a.trip && b.heat < a.heat && c.trip > a.trip && c.heat < a.heat);
+  assert.deepEqual(d, a);
+  assert.ok(Math.abs(v({ spacing: Math.SQRT1_2 }).heat - 2) < 0.02, 'a flat, even sheet is as hot as its parts are close');
+  assert.equal(cutsOf(10, [-3, 3, 30]).length, 2);
+});
+
+test('cheaper answers: less energy in all by a smaller appetite, a limit or a price that is kept, and never by cheapness alone', () => {
+  for (const cheaper of [1, 2, 4, 8]) no(rebound, { cheaper, appetite: 1.1 });
+  ok(rebound, { cheaper: 4, appetite: 0.8 });
+  ok(rebound, { cheaper: 4, appetite: 1.4, limit: 0.9 });
+  ok(rebound, { cheaper: 4, appetite: 1.4, passed: 0.5 });
+  const v = run(rebound, { cheaper: 4, appetite: 1.4, limit: 0.9 }).values;
+  assert.ok(v.away > 0.3 && Math.abs(v.given * 0.25 - v.total) < 1e-9);
+  assert.equal(run(rebound, { cheaper: 4, passed: 0 }).values.price, 1);
+});
+
+test('a prophet: right for twenty years early or late, about the count and about the clock, and judged by no one past the last chip', () => {
+  const f = i => runEngine(foresee, i);
+  for (const i of [{ now: 1995, from: 1987 }, { now: 2003, from: 1987, which: 1 }]) assert.ok(!f(i).passes, 'met before it is touched');
+  const early = f({ now: 1981, from: 1971 }), late = f({ now: 1997, from: 1992 }), clock = f({ now: 1993, from: 1971, which: 1 });
+  for (const o of [early, late, clock]) assert.ok(o.passes, o.verdict);
+  assert.ok(early.values.seen < late.values.seen && early.values.held > late.values.held, 'who stands early sees far, from a few chips');
+  /* the clock's line breaks: whoever stood in 2004 with a long look back was wrong within a few years, and about the count was not */
+  assert.ok(f({ now: 2004, from: 1985, which: 1 }).values.held < 6 && f({ now: 2004, from: 1985 }).values.held > 16);
+  const yours = moore.run({ now: LAST, from: 2000, which: 0, bend: 0.5 });
+  assert.ok(yours.yours && !yours.passes && Math.abs(yours.to(LAST + 2) / yours.to(LAST) - 2) < 1e-9);
+  for (const to of ['chip/real.chip', 'chip/stack~adds.banks']) { const [at, id] = to.split('.'); assert.ok(has(at) && thingsAt(find(at).address).includes(id), to); }
 });

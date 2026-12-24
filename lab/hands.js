@@ -62,12 +62,14 @@ export function hands(id, first, dial) {
     canvas = c; links = [];
     let from = null;
     const go = p => { const q = [p[0] + from[0], p[1] + from[1]], t = things.find(t => t.name === held.name); t?.to?.([clamp(q[0], 0, c.clientWidth), clamp(q[1], 0, c.clientHeight)], s); };
+    /* the words under the picture may take a line more when something is met: the picture waits with that until the hand lets go */
+    const keep = yes => { const w = yes ? `${c.clientHeight}px` : ''; c.style.height = w; c.style.flex = yes ? 'none' : ''; };
     /* before kit's own hand: it goes on to draw, and to say what came of it */
     c.addEventListener('pointerdown', e => {
       const p = point(e), t = under(p);
       keyed = false;
       if (!t) { e.stopImmediatePropagation(); return; }
-      held = t; mine = true; on = things.indexOf(t); over = null;
+      held = t; mine = true; keep(true); on = things.indexOf(t); over = null;
       from = t.at && !t.jumps ? [t.at[0] - p[0], t.at[1] - p[1]] : [0, 0];
       if (t.press) t.press(s, p); else go(p);
       c.style.cursor = 'grabbing';
@@ -79,7 +81,7 @@ export function hands(id, first, dial) {
       c.style.cursor = t ? (t.press ? 'pointer' : 'grab') : 'default';
       if (name !== over) { over = name; again(); }
     }, true);
-    for (const k of ['pointerup', 'pointercancel']) c.addEventListener(k, () => { held = null; mine = false; c.style.cursor = 'grab'; again(); });
+    for (const k of ['pointerup', 'pointercancel']) c.addEventListener(k, () => { held = null; mine = false; keep(false); c.style.cursor = 'grab'; again(); });
     c.addEventListener('pointerleave', () => { if (over && !held) { over = null; again(); } });
     c.addEventListener('blur', again);
     c.addEventListener('keydown', e => {
