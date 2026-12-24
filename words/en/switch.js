@@ -38,7 +38,7 @@ export default {
     },
     cutaway: {
       name: 'What it is made of',
-      lead: 'Three sheets of silicon, {thick} thick, held all round.',
+      lead: 'Three sheets, {thick} thick, held all round.',
       body: [
         'Between the [[gate]] and each [[sheet|sheet]] lies [[a skin|oxide]] a few atoms thick that carries no current. At true size you can hardly see it, and it is the whole wall between on and off.',
         '[[One end|source]] and [[the other|drain]] are silicon with other atoms mixed in, so they always have charge to give.',
@@ -68,7 +68,7 @@ export default {
     },
     idea: {
       name: 'Why it must be so',
-      lead: 'Click the gate. Heat decides who gets over.',
+      lead: 'Click the gate. Heat decides who crosses.',
       body: [
         'Electrons share out heat unevenly, so a few always have enough to cross. At room temperature, every {floor} the hill comes down lets ten times more across. No switch that works this way can do better, however small it is made.',
         'That is why the voltage stopped falling, and with it the easy gains. For decades, smaller also meant cooler. Something else has to take its place.',
@@ -141,8 +141,8 @@ export default {
     long0: 'Make the way shorter',
     long1: 'Now longer',
     long2: 'As it was',
-    skinIs1: '{nm} nm: {n} times as many get through it',
-    skinIs2: '{nm} nm: {n} times as many get through it',
+    skinIs1: '{nm} nm: {n} times as many electrons get through',
+    skinIs2: '{nm} nm: {n} times as many electrons get through',
     longIs1: '{nm} nm: shut, it leaks {n} times as much',
     longIs2: '{nm} nm: shut, it leaks {n} times less'
   },

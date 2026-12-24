@@ -1,12 +1,13 @@
 /* What every plate of the stack is made of. A plate is 100 wide and 44 deep, its top at y = 0, and everything on it is a
    box of one plain colour, all in one mesh. The colours mean the same on every plate: cream remembers, blue is a part at
-   work, grey is one that waits or only carries, orange is numbers on their way, and cyan is electrons, as everywhere. */
+   work, grey is one that waits or only carries, orange is numbers on their way, cyan is electrons, as everywhere,
+   and deep red is what has got warm. */
 
-import { STYLES, FLOWS, MATTER, ACCENT } from '../../kit/styles.js';
+import { STYLES, FLOWS, MATTER, ACCENT, HEATS } from '../../kit/styles.js';
 
 export const WIDE = 100, DEEP = 44, X = WIDE / 2, Z = DEEP / 2;
 const plain = Object.fromEntries(Object.entries(STYLES.cutaway.materials).map(([k, m]) => [k, m.color]));
-export const TONES = { ...plain, memory: MATTER.remembers, work: ACCENT, wait: '#c9c6be', board: '#e6e2d8', dark: '#98948a', moves: FLOWS.heat, electron: FLOWS.electron };
+export const TONES = { ...plain, memory: MATTER.remembers, work: ACCENT, wait: '#c9c6be', board: '#e6e2d8', dark: '#98948a', moves: FLOWS.heat, electron: FLOWS.electron, warm: HEATS[2] };
 
 /* one plate's boxes. add(tone, x0, x1, y0, y1, z0, z1) puts one down and gives its number; set and tint change it later.
    more: tones of a place's own, beside those */

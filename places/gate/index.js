@@ -206,6 +206,8 @@ export function createGate(stage, kit, marks) {
   }
 
   const said = r => (r === 'neither' ? word('lab.numbers.neither') : r);
+  /* once something is taken away its name says what the output makes of that, close to it */
+  const cutOf = k => (out[k] ? { text: word(`gate.labels.${k === 'n' || k === 'p' ? 'oneOut' : 'wayOut'}`, { bit: said(reads(soft)) }), at: [k === 'n' || k === 'p' ? STRIPS[1] : X_L, lidHeight(sizesAt(0), 1), { n: 0, p: ROW, ground: Z_GND + 9, supply: Z_SUP - 9 }[k]], on: true } : {});
   function labels(w) {
     const t = sizesAt(0), up = t.rise + t.contact + t.wire, cut = lidHeight(t, 1), plain = { supply: V_TOP, level: soft, middle: half, h1: 0, h2: 0, h3: 0 };
     const name = (id, fill) => ({ id, text: word(`gate.labels.${id}`, fill) }), foot = (i, j) => feetOf(i)[j][1] + 5;
@@ -218,17 +220,17 @@ export function createGate(stage, kit, marks) {
       { ...name('out'), at: [104, cut, Z_OUT], w: w.cutaway, on: true },
       { ...name('n'), at: [X_M, cut, 0], w: w.cutaway, on: true },
       { ...name('p'), at: [X_M, cut, ROW + 6], w: w.cutaway, on: true },
-      { ...name('ground'), at: [100, cut, Z_GND], w: w.larger },
-      { ...name('supply'), at: [100, cut, Z_SUP], w: w.larger, down: true },
+      { ...name('ground'), at: [-60, cut, Z_GND], w: w.larger, ...cutOf('ground') },
+      { ...name('supply'), at: [-60, cut, Z_SUP], w: w.larger, on: true, ...cutOf('supply') },
       { ...name('inputs'), at: [-62, cut, (Z_A + Z_B) / 2], w: w.larger, on: true },
       { ...name('out'), at: [100, cut, Z_OUT], w: w.larger, on: true },
-      { ...name('n'), text: word(`gate.labels.${out.n ? 'oneOut' : 'n'}`), at: [out.n ? STRIPS[1] : X_M, cut, -22], w: w.larger, on: true },
-      { ...name('p'), text: word(`gate.labels.${out.p ? 'oneOut' : 'p'}`), at: [out.p ? STRIPS[1] : X_M, cut, ROW + 24], w: w.larger, on: true },
+      { ...name('n'), at: [X_M, cut, -12], w: w.larger, on: true, ...cutOf('n') },
+      { ...name('p'), at: [X_M, cut, ROW + 12], w: w.larger, on: true, ...cutOf('p') },
       { ...name('ground0'), at: [-68, profileAt(-68, plain) + 9, -LANE], w: w.idea },
       { ...name('wireReads'), at: [7, profileAt(7, plain) - 7, 0], w: w.idea, down: true },
       { ...name('supply1'), at: [62, profileAt(62, plain) + 9, -LANE], w: w.idea },
-      { ...name('one'), at: [H1, foot(0, 0) + LONG[0] + 3, ON[0]], w: w.idea, is: 'does', do: () => tip(0).do() },
-      { ...name('other'), at: [H3 + 13, foot(1, 1) + LONG[1], ON[1]], w: w.idea, on: true, is: 'does', do: () => tip(1).do() }
+      { ...name('one'), at: [H1, foot(0, 0) + LONG[0] + 3, ON[0]], w: w.idea },
+      { ...name('other'), at: [H3 + 13, foot(1, 1) + LONG[1], ON[1]], w: w.idea, on: true }
     ];
   }
   function bars(w) {
@@ -255,6 +257,7 @@ export function createGate(stage, kit, marks) {
     const mark = (x0, x1, z0, z1) => [[x0, x1, y + 0.1, y + 0.7, z0, z1]], [x, , z] = p, near = x < X_M ? 0 : 1;
     const strip = STRIPS.findIndex((c, i) => (Math.abs(x - c) < SIZE.gateLength * 0.8 && z > -30 && z < ROW + 30) || (x < c && Math.abs(z - [Z_A, Z_B][i]) < 6));
     if (strip >= 0) return { ...part('gate', 'input', v), boxes: mark(STRIPS[strip] - s.half, STRIPS[strip] + s.half, -s.side, ROW + s.side), act: flip(strip) };
+    if (level > 1.5) for (const [k, id, at] of [['ground', 'groundRail', Z_GND], ['supply', 'supplyRail', Z_SUP]]) if (Math.abs(z - at) < 8) return { ...part('gate', id, v), boxes: [], act: acts[k] };
     if (Math.abs(z - Z_OUT) < 7 && x > X_M) return { ...part('gate', 'output', v), boxes: [] };
     if (x < X_L - 14 || x > X_R + 14) return null;
     if (Math.abs(z) < s.side + 6) return { ...part('gate', 'n', v), boxes: mark(X_L - 11, X_R + 11, -s.side, s.side), act: flip(near) };

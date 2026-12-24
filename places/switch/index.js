@@ -29,7 +29,7 @@ export const view = {
     real: { span: 300, center: [0, 36, 0], tilt: 0.34, turn: 0.56 },
     cutaway: { span: 215, center: [0, 44, 0], tilt: 0.14, turn: 0.26 },
     larger: { span: 112, center: [0, 36, 0], tilt: 0.08, turn: 0.1 },
-    idea: { span: 114, center: [0, 30, -6], tilt: 0.27, turn: 0.22 }
+    idea: { span: 126, center: [0, 34, -6], tilt: 0.27, turn: 0.22 }
   }
 };
 
@@ -112,7 +112,9 @@ export function createSwitch(stage, kit) {
   }
 
   let lastKey = '', crest = hillY(0, HILL_OFF, 1);   // how high the hill stands now
-  POSE.switch = { group, y: x => base(x) + (crest - base(0)) * bump(x), whole: made.whole };
+  POSE.switch = { group, y: x => base(x) + (crest - base(0)) * bump(x), push: 1, whole() { made.whole(); tipped = null; was = 0; }, pick: (o, d, v) => pick(o, d, 3, v), spots: () => spots(3), telling: () => tipped !== null && { on: tipped === 1, text: word(tipped ? 'lab.frame.gateOn' : 'lab.frame.gateOff') } };
+  let tipped = null, lean = 0, was = 0;
+  const tip = { do() { tipped = 1 - tipped; } };
   const col = new THREE.Color();
 
   /* state: { level, weights, style, hill (kT, now), on (0 to 1), dt, camera, near: 0 while the zoom is too far out
@@ -120,7 +122,12 @@ export function createSwitch(stage, kit) {
   function update(state) {
     const { level, style } = state;
     made.step(state.dt, state.own !== 0 && level > 0.5);
-    const hill = made.hill(state.hill);
+    /* at Idea it answers to the hand alone (places/gate/hand.js): as one came, or, straight from elsewhere, shut */
+    if (level <= 2.5 || state.own === 0) tipped = null;
+    else if (tipped === null) { const came = was > 1.9; tipped = came && state.on > 0.5 ? 1 : 0; lean = came ? state.on : 0; }
+    was = level;
+    lean += ((tipped ?? lean) - lean) * (1 - Math.exp(-state.dt / 0.12));
+    const on = tipped === null ? state.on : lean, hill = made.hill(tipped === null ? state.hill : hillAt(lean, POSE.switch.push));
     geo.reach = sizes(1).reach; geo.span = SIZE.gatePitch - 2 * geo.reach;
     /* another place standing on the same ground (the gate) may ask for its own bend, its own sinking and its own cut,
        a level one from above (top: 0 none, 1 down to the middle sheet), and for the switch's own marks to stay off */
@@ -224,7 +231,7 @@ export function createSwitch(stage, kit) {
     }
 
     /* the heat of a flip: a glow that flares each time the gate flips and fades before the next */
-    if ((state.on > 0.5) !== wasOn) { wasOn = state.on > 0.5; pulse = 1; }
+    if ((on > 0.5) !== wasOn) { wasOn = on > 0.5; pulse = 1; }
     pulse *= Math.exp(-state.dt / 0.4);
     const hot = style.glow * show * state.heat * pulse;
     warm.visible = hot > 0.01;
@@ -267,7 +274,7 @@ export function createSwitch(stage, kit) {
   };
   function pick(o, d, level, v) {
     const flip = { flip: 0 };
-    if (level > 2.5) { const hit = firstHit(o, d, [pressing(), [-46, 46, 8, crest + 4, -SLAB, 2]]); return hit ? { ...part('switch', hit.i ? 'hill' : 'gate', v), boxes: [], act: flip } : null; }
+    if (level > 2.5) { const hit = firstHit(o, d, [pressing(), [-46, 46, 8, crest + 4, -SLAB, 2]]); return hit ? { ...part('switch', hit.i ? 'hill' : 'gate', v), boxes: [], act: tip } : null; }
     const list = listAt(level), hit = firstHit(o, d, list);
     if (!hit) return null;
     const b = list[hit.i], mid = (b[0] + b[1]) / 2, ours = Math.abs(mid) < SIZE.gatePitch && Math.abs((b[4] + Math.min(b[5], SIZE.sheetWidth / 2)) / 2) < SIZE.rowPitch / 2;
@@ -285,7 +292,8 @@ export function createSwitch(stage, kit) {
   function spots(level) {
     const s = sizes(level < 1.5 ? 0 : 1), P = SIZE.gatePitch / 2, Z = SIZE.rowPitch, list = listAt(level), flip = { flip: 0 };
     const box = (id, name, part, x0, x1, more, z = 0) => { const boxes = list.filter(b => part.includes(b.part)).map(b => within(b, [x0, x1, -60, 1e3, z - Z / 2, z + Z / 2])).filter(Boolean); return { id, name, boxes, at: middle(boxes), ...more }; };
-    if (level > 2.5) return [{ id: 'gate', name: 'gate', boxes: [pressing()], at: [0, crest + 8, -SLAB / 2], act: flip }, { id: 'hill', name: 'hill', at: [0, crest - 6, -SLAB / 2], r: 20, act: flip }, { id: 'electrons', at: [wide(-P), FLOOR_S + R + KT, -3.2], r: 20 }, { id: 'source', name: 'source', at: [-56, FLOOR_S, -SLAB / 2], r: 18 }, { id: 'drain', name: 'drain', at: [54, FLOOR_D, -SLAB / 2], r: 18 }];
+    const press = { ...tip, says: () => word('lab.closer.flip') };
+    if (level > 2.5) return [{ id: 'gate', name: 'gate', boxes: [pressing()], at: [0, crest + 8, -SLAB / 2], act: press }, { id: 'hill', name: 'hill', at: [0, crest - 6, -SLAB / 2], r: 20, act: press }, { id: 'electrons', at: [wide(-P), FLOOR_S + R + KT, -3.2], r: 20 }, { id: 'source', name: 'source', at: [-56, FLOOR_S, -SLAB / 2], r: 18 }, { id: 'drain', name: 'drain', at: [54, FLOOR_D, -SLAB / 2], r: 18 }];
     const gate = box('gate', 'gate', 'gate', -s.half, s.half, { act: flip }), spacer = box('spacer', null, 'spacer', -s.reach, s.reach);
     /* at Real the contacts the supply comes in by, a row in front; and of the first copper wires what the picture shows */
     const plug = box('contact', ['contact', 'fed'], 'contact', -P - 8, P + 8, null, level < 0.5 ? Z : 0), copper = box('copper', 'copper', 'copper', P - 150, P + 150, null, BARED - Z / 2);

@@ -40,7 +40,7 @@ export default {
   oxide: {
     is: 'A skin round each [[sheet]] that carries no current: glass, and in new switches another oxide over it, of the metal hafnium.',
     size: 'A few atoms thick.',
-    now: 'The pull of the [[gate]] goes through. Hardly an electron does.',
+    now: 'The pull of the [[gate]] goes through. Electrons should not.',
     without: 'Metal and silicon would touch, and the current would run off into the gate.',
     guess: 'How thick it is, and that all of it is glass.'
   },

@@ -48,8 +48,8 @@ export default {
       guess: "The gate's own wiring."
     },
     larger: {
-      name: 'The gate at work',
-      lead: 'Click a strip. Electrons fill the output wire only while both are on.',
+      name: 'At work',
+      lead: 'Click a strip. Both on, and electrons fill the output.',
       body: [
         'The [[output]] reads {reads}. While it fills or empties it reads neither. A clock tells the rest of the chip when to look, so nobody sees the in-between.',
         'It fills through [[two switches in a row|n]], so it fills slowly. It empties through either of [[the other two|p]]. A chip has to wait for the slower way.',
@@ -101,9 +101,10 @@ export default {
   labels: {
     groundRail: 'ground rail',
     supplyRail: 'supply rail',
-    n: 'one after the other',
+    n: 'in a row',
     p: 'side by side',
-    oneOut: 'one is out',
+    oneOut: 'one is out: the output reads {bit}',
+    wayOut: 'cut: the output reads {bit}',
     ground: 'ground rail',
     supply: 'supply rail',
     ground0: 'ground rail: 0',
@@ -130,7 +131,7 @@ export default {
     output: { name: 'output', line: 'It reads {reads}.' },
     groundRail: { name: 'ground rail', line: 'Joined to the output, it makes a 0.' },
     supplyRail: { name: 'supply rail', line: 'Your {supply}, at the end of its way down.' },
-    n: { name: 'one after the other', line: 'Each opens when its input is 1. Both must be open. Click to flip.' },
+    n: { name: 'in a row', line: 'Each opens when its input is 1. Both must be open. Click to flip.' },
     p: { name: 'side by side', line: 'Each opens when its input is 0. One is enough. Click to flip.' },
     inputs: { name: 'inputs', line: 'Two wires. Orange while they are on.' },
     out: { name: 'output', line: 'One wire. Off only while both inputs are on.' },
