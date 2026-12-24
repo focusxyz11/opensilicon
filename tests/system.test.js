@@ -253,7 +253,7 @@ test('there is little to read, and it stays little', () => {
   assert.deepEqual(docs, ['CLAUDE.md', 'MAP.md', 'README.md'], 'direction lives in the core page, what is built in MAP.md; a new document needs the owner');
   assert.ok(KB(['CLAUDE.md']) < 2.5 && KB(['README.md']) < 4, 'CLAUDE.md and README.md stay short');
   /* to work on one place: the rules, the atlas, its words and its own code */
-  const folder = { whole: 'stack', package: 'stack', chip: 'chip', blocks: 'chip', topwires: 'chip', wiring: 'chip', lowwires: 'chip', gate: 'gate', switch: 'switch' };
+  const folder = { whole: 'stack', chip: 'chip', blocks: 'chip', topwires: 'chip', wiring: 'chip', lowwires: 'chip', gate: 'gate', switch: 'switch' };
   for (const p of PLACES) {
     const need = ['CLAUDE.md', 'lab/atlas.js', `words/en/${p.id}.js`, ...ALL.filter(f => f.startsWith(`places/${folder[p.id] ?? p.id}/`) && !MACHINES.some(m => f.endsWith(`/${m.id}.js`)))];
     assert.ok(KB(need) < 60, `${p.id} takes ${KB(need).toFixed(0)} KB to read before a change; split it`);

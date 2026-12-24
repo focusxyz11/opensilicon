@@ -73,8 +73,20 @@ for (const [name, z, what] of [['machine', -0.14], ['machine-way', -0.07], ['mac
   if (only && !only.includes(name) && !only.includes('machine')) continue;
   await page.evaluate(([v, w]) => window.__lab.at(v, 0, w), [z, what ?? null]);
   await settle(6);
-  if (name === 'machine-lifted') { await page.evaluate(() => { window.__lab.look(...window.__lab.project(-169e6, 137e6, 20e6)); window.__lab.click(); window.__lab.look(null); }); await settle(30); }
+  if (name === 'machine-lifted') { await page.evaluate(() => window.__lab.be('machine/real.cooler')); await settle(20); await page.evaluate(() => document.querySelector('.closer .do').click()); await settle(30); }
   await shot(name);
+  if (name === 'machine-lifted') await page.evaluate(() => window.__lab.be('machine/real'));
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
+/* the package from inside: whole, cut open, with some of it taken away, and the way down to its chip */
+for (const [name, zoom, level, off] of [['package', 0, 0], ['package-off', 0, 0, [18.5e6, -55e3, 0]], ['package-between', 0, 0.55], ['package-cutaway', 0, 1], ['package-open', 0, 1, [-13.4e6, -0.4e6, 0]], ['package-turning', 0.05, 0], ['package-landing', 0.1, 0]]) {
+  if (only && !only.includes(name) && !only.includes('package')) continue;
+  await page.evaluate(([z, l]) => { const { dials: d } = window.__lab; window.__lab.at(z, l); d.was = [d.set, d.jump, d.tick]; d.set = d.jump = d.tick = () => {}; }, [zoom, level]);
+  await settle(4);
+  if (off) { await page.evaluate(p => { const l = window.__lab, [x, y] = l.project(...p); l.look(x, y); l.click(); l.look(null); }, off); await settle(40); }
+  await shot(name);
+  if (off) await page.evaluate(p => { const l = window.__lab, [x, y] = l.project(...p); l.look(x, y); l.click(); l.look(null); }, off);
+  await page.evaluate(() => { const d = window.__lab.dials; [d.set, d.jump, d.tick] = d.was; });
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
 /* the control at its lowest, where it shows in the world: the chips' fates, and the supply's own wire */

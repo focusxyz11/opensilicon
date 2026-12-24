@@ -20,7 +20,12 @@ export default {
     samsung: "The one job: Samsung's memory with processors, as IEEE Spectrum reported it.",
     recipe: 'The memory factory: what UPMEM met when it put processors into memory chips.',
     wire: 'Wires and gates: typical figures, from a University of Texas course.',
-    word: 'What one word takes: our own count, for the plainest adder there is.'
+    word: 'What one word takes: our own count, for the plainest adder there is.',
+    apart: "The package and what a stack is made of: NVIDIA's A100, an older one, taken apart by System Plus Consulting.",
+    stacks: "How large and how thin the memory is: DreamRAM, from Harvard, and Vik's Newsletter.",
+    under: 'The silicon under both and its wires: SemiAnalysis and TechSearch International.',
+    edge: 'What the wires take of the edge: our own sum, from a design Alphawave Semi simulated.',
+    bumps: 'The large bumps: Xilinx, 2011, for another package.'
   },
   facts: {
     'ibm-2nm-nanosheet': "IBM's 2 nm nanosheet transistor, in cross-section",
@@ -63,7 +68,14 @@ export default {
     'sums-measured': 'What a sum costs on a chip that has all its numbers',
     'adding-inside': 'What it costs to add inside a memory',
     'memory-on-top': 'How hot a chip gets under its memory',
-    'only-what-changes': 'What a chip spends that works only when something happens'
+    'only-what-changes': 'What a chip spends that works only when something happens',
+    'a100-package': 'How large a package is, and what a stack of memory is made of',
+    'hbm3-area': 'How much room a stack of memory takes',
+    'memory-thin': 'How thin a memory chip is, and how high a stack may be',
+    'silicon-under-both': 'What lies under the chip and its memory, and how many wires it has',
+    'fine-wires': 'How fine those wires are',
+    'road-at-the-edge': 'How many of them leave through a bit of edge',
+    'large-bumps': 'How far apart the large bumps underneath are'
   },
   levels: {
     stack: { name: 'On the stack', question: 'What is it a part of?' },
