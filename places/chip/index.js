@@ -291,7 +291,7 @@ export function createChip(stage, kit) {
     const gone = 1 - smooth(1400, 2100, span), y = mix(LAYERS[16].y - 2 - 1200, FLOOR, sunk);
     plate.visible = gone < 1;
     if (plate.visible) {
-      const reach = Math.min(half, span * 40);
+      const reach = Math.min(half, span * 40) * (1 + 5 * rest);   // under one adder the ground runs on, so that no page is tall enough to see its edge
       kit.set(plate, 0, [-reach, reach, 0.5, y, -reach, reach]);
       kit.sent(plate);
       plateLook.color.multiplyScalar(0.3).lerp(tone.set('#4a4643').lerp(ground, sunk), mix(0.6, 0.95, sunk));

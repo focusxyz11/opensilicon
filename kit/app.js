@@ -509,10 +509,10 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   wantNow = wants;
   ons = ons.map((v, i) => v + (wants[i] - v) * (still ? 1 : 1 - Math.exp(-dt / 0.09)));
   /* one adder takes the room the words leave it, with its names at its right */
-  const bay = small() ? [0.03, 0.03, -0.045, -0.03] : [0.03, 0.03, -0.235, -0.03], inset = [8, 8, -8, -8];
+  const inset = [8, 8, -8, -8];
   const roomOf = () => {
-    const foot = roomFor(1, { read: 0, ask: 0 })[3], page = small() ? [36, 142, W - 18, foot] : [255, 172, W - 170, foot], p = aside.plate;
-    const held = p ? page.map((v, i) => mix(v, p[i] + (p[2] - p[0]) * bay[i], read)) : page;
+    const foot = roomFor(1, { read: 0, ask: 0 })[3], page = small() ? [36, 142, W - 18, foot] : [255, 172, W - 170, foot], p = aside.plate, edge = p && (p[2] - p[0]) * 0.03, names = p && (small() ? edge * 1.5 : Math.max(edge * 8, 168));
+    const held = p ? page.map((v, i) => mix(v, p[i] + [edge, edge, -names, -edge][i], read)) : page;
     return sight ? held.map((v, i) => mix(v, sight[i] + inset[i], ask)) : held;
   };
   const sum = one ? adderView(roomOf(), { most: W * (small() ? 1 : 0.635), least: W * 0.45 * (1 - away), middle: W / 2, unit: wideOf() }) : null;

@@ -377,7 +377,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 @media (max-width: 900px) {
   .find { right: 20px; top: 14px; width: 220px; }
   .caption { bottom: 196px; width: calc(100% - 40px); }
-  .caption::before { inset: -40px -40px -190px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--sky) 94%, transparent) 40px); }
+  .caption::before { inset: -40px -40px -240px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--sky) 94%, transparent) 40px); }
   .caption h1 { font-size: 32px; }
   .lead { font-size: 15px; margin-top: 3px; }
   .scale, .level-line:not(.followed) span { display: none; }
