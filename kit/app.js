@@ -109,11 +109,11 @@ function lowestOf() {
 }
 let told = '', numbers = {}, job = jobAt(set.far), follow = null;   // follow: what is taken along through every place, or null
 function tell() {
-  const reads = gate.output().reads, key = `${set.answers}|${set.road}|${reads}|${set.supply}|${set.copies}|${set.years}|${set.far}|${set.daring}|${follow}`;
+  const reads = gate.output().reads, mine = V('up') > 0 ? null : own.find(p => p.holds(V('zoom'), V('level')))?.values?.(), key = `${JSON.stringify(mine ?? 0)}|${set.answers}|${set.road}|${reads}|${set.supply}|${set.copies}|${set.years}|${set.far}|${set.daring}|${follow}`;
   if (key === told) return;
   told = key;
   const needs = lowestOf().filter(v => v > 0);
-  numbers = { ...valuesAt({ ...answer, answers: set.answers, change: { road: set.road, supply: set.supply }, reads, batch, least: Math.min(...needs), most: Math.max(...needs) }), supply: volts(set.supply), road: roadOf(set.road), far: String(set.far), followed: follow };
+  numbers = { ...valuesAt({ ...answer, answers: set.answers, change: { road: set.road, supply: set.supply }, reads, batch, least: Math.min(...needs), most: Math.max(...needs) }), supply: volts(set.supply), road: roadOf(set.road), far: String(set.far), followed: follow, ...mine };
   job = jobAt(set.far);
   words.values(numbers, set);
   closer.values(numbers, set);
@@ -387,7 +387,7 @@ function look() {
   under = null; overPlate = null;
   const up = dials.value('up'), open = dials.value('open'), deep = dials.value('deep');
   if (overName) { const s = byKey(spotsNow(), overName.id), c = here(); if (s && thingsAt(c.address).includes(s.id)) under = { ...part(c.place, s.id, { ...numbers, ...s.fill }, c.machine), boxes: s.boxes ?? [], proud: up === 1 ? 0.12 : 0, plate: up === 1, act: s.act }; }
-  else if (pointer && !(drag && drag.far > 5)) {
+  else if (pointer && !(drag && drag.far > 5) && !['up', 'zoom', 'level'].some(k => dials.value(k) !== dials.target(k))) {   // on the way nothing has been pointed at
     const { o, d } = touch.ray(pointer[0], pointer[1], size[0], size[1]), zoom = dials.value('zoom'), level = dials.value('level'), v = numbers;
     const made = V('made');
     if (up === 1 && (open === 0 || open === 1) && Number.isInteger(deep) && Number.isInteger(made)) {
@@ -412,7 +412,7 @@ function look() {
   chip.heat(under?.layer ?? null);
   words.lit(under?.key ? spotOf(under.key) ?? null : null);   // and the words that are tied to it
   if (under) under.thing = spotOf(under.key);
-  frame.setTip(under?.name && (overName ? overName.px : pointer) && !(close && spotOf(under.key) === close.id) ? { ...under, px: overName?.px ?? pointer, hint: !under.key || close ? '' : !answers(under.act) ? word('lab.closer.hint') : hasName(under.key) ? word('lab.closer.hintName') : '' } : null);
+  frame.setTip(under?.name && (overName ? overName.px : pointer) && !(close && spotOf(under.key) === close.id) ? { ...under, px: overName?.px ?? pointer, hint: !under.key || close ? '' : !answers(under.act) ? word('lab.closer.hint') : under.thing === under.key && hasName(under.key) ? word('lab.closer.hintName') : '' } : null);
   world.classList.toggle('can', !!(under?.act || under?.key));
 }
 function act(a) {
@@ -675,7 +675,7 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
     if (!v) continue;
     const eye = stage.seen(), to = (a, b) => (b === undefined ? a : mix(a, b, v.by)), all = (a, b) => (b ? a.map((x, i) => mix(x, b[i], v.by)) : a), log = (a, b) => Math.exp(mix(Math.log(a), Math.log(b), v.by));
     across = log(across, v.span);
-    stage.setCamera({ ...eye, span: log(eye.span, v.span * (1 + above) * fit * (1 + 0.5 * (1 - smooth(0, 1, into)))), aside: all(eye.aside, v.aside), center: all(eye.center, v.center && [v.center[0], v.center[1] - (v.aside ? 0 : v.span * 0.085 * Math.max(1, 1.6 * H / W) * (1 - away)), v.center[2]]), tilt: to(eye.tilt, v.tilt === undefined ? undefined : clamp(v.tilt + dials.value('tilt'), 0.12, 1.45)), turn: to(eye.turn, v.turn === undefined ? undefined : v.turn + dials.value('turn')) });
+    stage.setCamera({ ...eye, span: log(eye.span, v.span * (1 + above) * fit * (1 + 0.5 * (1 - smooth(0, 1, into)))), aside: all(eye.aside, v.aside), center: all(eye.center, v.center && [v.center[0], v.center[1] - (v.aside ? 0 : v.span * 0.085 * Math.max(1, 1.6 * H / W) * (1 - away)), v.center[2]]), tilt: to(eye.tilt, v.tilt === undefined ? undefined : clamp(v.tilt + dials.value('tilt') * (v.turns ?? 1), 0.12, 1.45)), turn: to(eye.turn, v.turn === undefined ? undefined : v.turn + dials.value('turn') * (v.turns ?? 1)) });
     alone = Math.max(alone, Number(v.alone ?? 0)); bent ||= !!v.bent;
   }
   const on = ons[0], want = atGate ? wants[0] * wants[1] : wants[0];   // what changes with it: at the gate, whether the output wire is filled
