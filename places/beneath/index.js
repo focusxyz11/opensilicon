@@ -32,7 +32,7 @@ const size = n => 0.05 * Math.cbrt(n);
 
 const TILT = 0.88, AROUND = 0.463, UP = 0.066;   // how tall it is on the page against its width: what lies flat, and the bank that stands over it
 export function view([x0, y0, x1, foot], { most, least, middle, unit }) {
-  const y1 = foot - (x1 - x0 < 420 ? 24 : 16), high = Math.max(1, y1 - y0), wide = Math.max(least, Math.min(x1 - x0, most, high / 0.98 / (AROUND * 0.66 + UP))), deep = Math.max(0.66, Math.min(1.6, (high / wide - UP) / AROUND));
+  const y1 = foot - (x1 - x0 < 420 ? 24 : foot - y0 > 300 ? 16 : 0), high = Math.max(1, y1 - y0), wide = Math.max(least, Math.min(x1 - x0, most, high / 0.98 / (AROUND * 0.66 + UP))), deep = Math.max(0.66, Math.min(1.6, (high / wide - UP) / AROUND));
   const side = wide > x1 - x0 ? (x0 + x1) / 2 : Math.max(x0 + wide / 2, Math.min(x1 - wide / 2, middle));
   return { span: (RIGHT - LEFT) * 1.09 * K * unit / wide, center: [0, FLOAT + 0.35 * K, ((BACK - 0.62 + FRONT) / 2 * deep - 0.5) * K], tilt: TILT, turn: 0, wide, deep, at: [side, (y0 + y1) / 2] };
 }
