@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 34 addresses built**, 3 machines, 27,579 words, one language, 72 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 34 addresses built**, 3 machines, 28,380 words, one language, 75 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -31,7 +31,7 @@ Heat can be followed through every place marked in the last column: 13 findings 
 | Memory that adds | Package: The big chip's own work takes longest.<br>Switch: Every adder is busy, and its switches are slow. | Package, Chip, Block, Switch |
 | Adders beneath | Package: The big chip's own work takes longest.<br>Block: Even straight down, reading takes longest.<br>Block: There is too little room for adders.<br>Package: The memory is full.<br>Package: It is too warm to go any faster. | Package, Chip, Block |
 
-Each goes through every layer: 19 findings more, at `place/stack~machine`.
+Each goes through every layer: 20 findings more, at `place/stack~machine`.
 
 ## Beside a brain
 
@@ -108,6 +108,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 9 sourc
 | `blocks/larger~adds` | How it is laid out. The times were simulated, not measured. The first bite is slowed down more than the rest, later ones go down four as one, and the numbers are small and whole; real ones have a point in them. |
 | `gate/stack~adds` | How much slower we draw it. |
 | `switch/stack~adds` | How thick and how long. Every factory keeps its recipe to itself. |
+| `switch/cutaway~adds` | That the way is as long as its line is fine, how deep the ends are felt, how much of the load is wire, and that a tenth of the store is lost at the start. The vessels are drawn to be read: a real store is far taller, and a wire does not stand upright. |
 | `atom/stack~adds` | That there are only two recipes. There are many, and some are being mixed. |
 | `whole/stack~beneath` | That it can be as large as this. Machines like it have been made small, and studied as large ones by calculation. That your line fits as many adders on a square millimeter as today's big chip has. And how warm it gets, which is worked out simply: its package tells how. |
 | `mind/stack~beneath` | That all of its sums can move under the memory. |

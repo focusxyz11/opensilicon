@@ -822,6 +822,42 @@ export const FACTS = [
     url: 'https://iris.polito.it/retrieve/handle/11583/3001712/920671',
     verified: '2026-12-24',
     figures: { threshold: { value: 0.43, unit: 'V' }, off12: { value: 0.77, unit: 'nA/um' }, off20: { value: 0.43, unit: 'nA/um' } }
+  },
+  {
+    id: 'memory-keeps',
+    topic: 'new machines',
+    value: 'Memory is read and written back every 64 ms, and a store holds 24 fF at 1.35 V',
+    detail: 'Chang and others, Understanding Reduced-Voltage Operation in Modern DRAM Devices, 2017: 64 ms is as long as every cell of a chip is sure to keep its number, and twice as often over 85 °C (section 2.3). The size of the store is what they took for their own simulation, after a model of a 55 nm memory (appendix).',
+    kind: 'published',
+    source: 'Chang and others, arXiv (2017)',
+    published: '2017-05-29',
+    url: 'https://arxiv.org/abs/1705.10292',
+    verified: '2026-12-24',
+    figures: { every: { value: 64, unit: 'ms' }, store: { value: 24, unit: 'fF' }, volts: { value: 1.35, unit: 'V' } }
+  },
+  {
+    id: 'memory-skins',
+    topic: 'transistor',
+    value: 'Switches in memory chips with a skin of 6.0 nm, and others with one of 2.2 nm',
+    detail: 'Lee and others at the International Reliability Physics Symposium, 2019, on how switches of a memory chip wear while they are off: their summary names a thick skin of 6.0 nm and a thin one of 2.2 nm. Why the switch at a store has the thick one: it is opened with a higher voltage than ordinary switches, 3.75 V in one of 1994, where ordinary ones of its size had a skin a quarter thinner (Chatterjee and others, Symposium on VLSI Technology, 1994).',
+    kind: 'published',
+    source: 'Lee and others, IEEE International Reliability Physics Symposium (2019)',
+    published: '2019-01-01',
+    url: 'https://scispace.com/papers/comprehensive-study-for-off-state-hot-carrier-degrdation-of-o23qzg1mgx',
+    verified: '2026-12-24',
+    figures: { thick: { value: 6, unit: 'nm' }, thin: { value: 2.2, unit: 'nm' } }
+  },
+  {
+    id: 'adders-line',
+    topic: 'new machines',
+    value: 'The adders in one memory that adds were made as fine as about 50 nm',
+    detail: "Guo and others, PIMeval-Area, 2026, section on published setups: the designers of SK hynix's AiM told them that the logic beside its cells is of a node of about 50 nm. A node is a name for a line and no length on the chip; that a gate is as long as that is our guess.",
+    kind: 'reported',
+    source: 'Guo and others, arXiv (2026)',
+    published: '2026-12-18',
+    url: 'https://arxiv.org/abs/2612.29893',
+    verified: '2026-12-24',
+    figures: { node: { value: 50, unit: 'nm' } }
   }
 ];
 

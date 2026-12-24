@@ -30,6 +30,7 @@ import cooling, { WARM, PACKAGES } from '../engines/cooling.js';
 import { GOAL } from '../engines/copies.js';
 import gap, { ROOM, HOT as GLOWS } from '../engines/gap.js';
 import guests from '../engines/guests.js';
+import keep, { SKIN, WAY, REFRESH } from '../engines/keep.js';
 import { MEASURES, judged } from './measures.js';
 import trip, { BITS, STRETCH, LIGHT } from '../engines/trip.js';
 import pack, { SIDE, EACH, GAP, STACKS } from '../engines/pack.js';
@@ -123,7 +124,7 @@ const fixed = () => {
     floorHot: `${runEngine(swing, { temperature: HOT + 273.15 }).values.swing.toFixed(1)} mV`, hotAt: `${HOT} °C`, hotter: say('times', Math.round(hot.off / s.off)),
     start: volts(V_START), gates: String(sig2(runEngine(wire).values.gates)),
     transistors: say('billions', figure('nvidia-h100', 'transistors').value), die: `${figure('nvidia-h100', 'die').value} mm²`, clusters: String(figure('nvidia-gh100-plan', 'clusters').value), cores: String(figure('nvidia-gh100-plan', 'cores').value), boxPower: `${figure('nvidia-dgx-h100', 'power').value} kW`, sumsGrew: String(figure('sums-and-road', 'sums').value), roadGrew: String(figure('sums-and-road', 'road').value), cell: `${figure('silicon-crystal', 'cell').value.toFixed(2)} nm`, cells: String(Math.round(SIZE.sheetThick / figure('silicon-crystal', 'cell').value)),
-    ...addsNumbers(), ...wordNumbers(), ...tinyMind(), ...boxNumbers(), ...freeNumbers(), ...smallNumbers(), ...tripNumbers(),
+    ...addsNumbers(), ...keepNumbers(), ...wordNumbers(), ...tinyMind(), ...boxNumbers(), ...freeNumbers(), ...smallNumbers(), ...tripNumbers(),
     sram: String(sig2(f.onChip)), dram: sig2(f.outside).toLocaleString('en-US'),
     skin: (BENT.oxide / SIZE.oxide).toFixed(1), sheets: (BENT.sheetThick / SIZE.sheetThick).toFixed(1)
   };
@@ -153,6 +154,11 @@ export const celsiusOf = c => word('atom.warm', { n: c.toLocaleString('en-US').r
 const freeNumbers = () => {
   const g = i => runEngine(gap, i).values, f = i => runEngine(guests, i).values, hot = f({ five: 0, celsius: GLOWS }), piece = id => wideSay(g({ gap: figure(id, 'gap').value }).wide);
   return { freeNow: '1', holesNow: '0', warmNow: celsiusOf(ROOM), oneIn: long(g({}).atoms), pieceNow: wideSay(g({}).wide), pieceDiamond: piece('diamond-gap'), pieceGlass: piece('glass-gap'), warmRoom: celsiusOf(ROOM), warmHot: celsiusOf(GLOWS), warmCold: celsiusOf(-200), hotPairs: String(Math.round(hot.electrons)) };
+};
+/* a switch from a memory factory (engines/keep.js), as thick in the skin and as long in the way as the hand has made it: what its two vessels say */
+export const keepNumbers = (skin = SKIN, way = WAY) => {
+  const v = runEngine(keep, { skin, way }).values, part = x => `${x > 0 && x < 1 ? '<1' : Math.round(x)}%`, told = (k, n) => word(`adds.keep.${k}`, { n }), ms = t => (t >= 995 ? (s => told(s === '1' ? 'second' : 'seconds', s))((t / 1000).toFixed(t < 9500 ? 1 : 0).replace('.0', '')) : t < 1 ? told('short') : `${Number(t.toPrecision(2))} ms`);
+  return { keepLeft: part(v.left), keepFull: part(v.full), keepLonger: v.longer < 1.05 ? told('asQuick') : told('longer', v.longer.toFixed(1).replace(/\.0$/, '')), keepHalf: ms(v.half), skinNow: `${skin.toFixed(1)} nm`, wayNow: `${Math.round(way)} nm`, skinThen: `${SKIN} nm`, wayThen: `${WAY} nm`, skinThin: `${figure('memory-skins', 'thin').value} nm`, refresh: `${REFRESH} ms` };
 };
 let kept = null;
 

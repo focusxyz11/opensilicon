@@ -114,8 +114,8 @@ export default {
     },
     skin: {
       is: 'Glass between [[the gate|pull]] and [[the silicon|atoms]]. No current is meant to pass.',
-      now: 'Being thick, it lets next to nothing leak. That is what keeping a number asks for.',
-      without: 'With a thin one the switch would be quicker, and the memory would forget sooner.',
+      now: 'It is {skinNow} thick. After {refresh}, {keepLeft} of a number that was kept behind it is left.',
+      without: 'Metal would lie on silicon, and electrons would run straight off into the gate.',
       guess: 'How thick it is.'
     },
     from: {
@@ -132,6 +132,23 @@ export default {
       is: 'One flat piece of silicon. The current runs only along its top, right under [[the skin|skin]].',
       now: 'The way across is long, which keeps electrons in and makes the switch slow.',
       without: 'There would be nothing for [[the gate|pull]] to open or shut.'
+    },
+    store: {
+      is: 'Where a number is kept: a tiny store of charge at [[one end|from]]. Full means one, empty means nothing.',
+      now: 'It has been left alone for {refresh}. {keepLeft} is still there, the rest leaked away through the shut switch.',
+      without: 'There would be nothing to keep, and the factory could make its switches fast.',
+      guess: 'How much it loses at the start. We say a tenth.'
+    },
+    wire: {
+      is: 'The wire this switch has to fill, so that the next gate hears of it. The current comes out of [[the other end|to]].',
+      now: '[[The fast switch|fast]] has just filled its own. In the same time this one got to {keepFull}.',
+      without: 'It could open and shut, and nobody would hear of it.',
+      guess: 'That half of the load is the wire, and half the gate it leads to.'
+    },
+    fast: {
+      is: 'A switch from the finest line, cut open: three sheets of silicon, each with [[a gate|pull]] all the way round.',
+      now: 'Its wire is full. It would leak far too much to keep a number in [[a store|store]].',
+      without: 'You would not see how large and slow the other one is.'
     }
   }
 };
