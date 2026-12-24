@@ -162,7 +162,7 @@ function draw(dt) {
   const top = small() ? 118 : 96, pile = small() ? [84, 104, W - 8, floor - 8] : [midOf(0) - W * 0.24, 48, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40, top + 20, W - 6, floor - 10] : [205, top, W - 205, floor - 14], r = pile.map((v, k) => mix(v, plate[k], e));
   kit.applyStyle(paper, 0); stage.setStyle(paper); kit.heat.value = 0; kit.bevel.value = 0.22;
   /* at the whole one layer moves at a time, and the column tells of it */
-  const cur = open < 0.5 ? over ?? Math.floor(t / 4.2) % COUNT : null, state = { still: still(), pace: LAYERS.map((_, k) => (open > 0.5 ? (k === low || k === low + Math.ceil(f) ? 1 : 0) : k === cur ? 0.7 : 0)), linked: null, busy: BUSY, made: BUSY, of: [NONE], troubles: [PROBLEM], far: V('far') };
+  const cur = open < 0.5 ? over ?? Math.floor(t / 4.2) % COUNT : null, state = { still: still(), pace: LAYERS.map((_, k) => (open > 0.5 ? (k === low || k === low + Math.ceil(f) ? 1 : 0) : k === cur ? 0.7 : 0)), linked: null, busy: BUSY, made: BUSY, of: [NONE], troubles: [PROBLEM], far: V('far'), open: e };
   for (const st of stacks) if (st) { st.point(open === 0 ? over : null); st.tick(dt, state); }
   const sides = [stacks[0] && cut > 0 ? 0 : null, cut < 1 ? 1 : null].filter(s => s !== null);
   const last = s => (s ? { beside: sides.length > 1 ? cut : 0, seam: true } : { keep: true });

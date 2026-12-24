@@ -19,7 +19,7 @@ export default {
     on: 'At {speed}% of its speed. Push it up or down; a click turns it off.',
     off: 'Dark: no work and no heat. A click turns it on.',
     none: 'All dark. Nothing gets done.',
-    slows: '{asks} W is too much. All slow down: {near}% of the best.',
+    slows: '{asks} W: too much. All slow down: {near}% of the best.',
     more: '{heat} of {limit} W: {near}% of the best.',
     enough: '{heat} of {limit} W: {near}% of the best. Well chosen.'
   },

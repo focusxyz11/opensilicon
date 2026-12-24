@@ -136,12 +136,12 @@ export function createDark(stage, kit) {
       { id: 'work', text: word(`chip.labels.${both ? 'waits' : 'work'}`), at: placed(both ? y(share / 2) : x + 5, 0.6, WORK - 1.6), w: 1 },
       ...(both && share < 0.9 ? [{ id: 'work', text: word('chip.labels.shares'), at: placed(y((1 + share) / 2), 0.6, WORK - 1.6), w: 1 }] : []),
       { id: 'cooler', down: narrow, text: word('chip.labels.cooler'), at: placed(mix(-HALF, HALF, limit / LARGEST), narrow ? 0 : 1.3, HEAT + (narrow ? 1.3 : -0.9)), w: 1 },
-      ...(narrow ? [] : [{ id: 'best', text: word('chip.labels.best'), at: placed(HALF + 2.6, 0, WORK + 2.3), w: 1 }])
+      ...(narrow ? [] : [{ id: 'best', on: true, text: word('chip.labels.best'), at: placed(HALF + 2.4, 0, WORK + 2.3), w: 1 }])
     ];
   }
   /* what it asks for, what it gets done, and how near that is to the most this cooler allows. Never how to get there */
   function telling() {
-    const { values: v, passes } = reckon(), n = x => String(Math.round(x));
+    const { values: v, passes } = reckon(), n = x => Math.round(x).toLocaleString('en-US');
     const say = !v.done ? 'none' : v.asks > limit + 0.5 ? 'slows' : passes ? 'enough' : 'more';
     return { on: say === 'enough', text: word(`chip.dark.${say}`, { asks: n(v.asks), heat: n(v.heat), limit: n(limit), near: n(v.near) }) };
   }
