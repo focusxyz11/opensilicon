@@ -41,7 +41,7 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
   host.append(root);
   root.addEventListener('click', e => { const r = e.target.closest?.('.ref'); if (r) onThing(r.dataset.ref); });
   root.addEventListener('keydown', e => { const r = e.target.closest?.('.ref'); if (r && e.key === 'Enter') onThing(r.dataset.ref); });
-  let now = null, swap = 0, values = {}, state = {}, back = null;
+  let now = null, swap = 0, fresh = 0, values = {}, state = {}, back = null;
   function build(t) {
     const a = find(t.address), story = storyOf(a.place, t.key, a.machine), links = linksOf(t.address, t.id), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine);
     inside.replaceChildren(el('h2', '', said.name), tellThing(story, said.line));
@@ -62,6 +62,7 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
     inside.append(ways, foot);
     fillIn(inside, { ...values, ...t.fill }, state);
     root.scrollTop = 0;
+    fresh = 2;
   }
   return {
     root,
@@ -79,6 +80,9 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
     },
     values(v, s) { values = v; state = s; if (now) fillIn(inside, { ...v, ...now.fill }, s); },
     /* how far it is open, 0 to 1, and what the way back is called */
-    at(near, to) { const v = Math.max(0, near * 2.2 - 1.2).toFixed(3); if (root.style.opacity !== v) { root.style.opacity = v; root.style.visibility = v > 0 ? 'visible' : 'hidden'; } if (back && now && back.textContent !== to) { back.textContent = to; back.hidden = !to; } }
+    at(near, to) {
+      /* where the column is too short for all of it, the question is left out: it stands over the picture anyway */
+      if (now && fresh && near > 0.5 && !--fresh && host.clientWidth > 900 && root.scrollHeight > root.clientHeight + 2) inside.querySelector('.asks-big')?.remove();
+      const v = Math.max(0, near * 2.2 - 1.2).toFixed(3); if (root.style.opacity !== v) { root.style.opacity = v; root.style.visibility = v > 0 ? 'visible' : 'hidden'; } if (back && now && back.textContent !== to) { back.textContent = to; back.hidden = !to; } }
   };
 }

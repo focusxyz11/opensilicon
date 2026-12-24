@@ -57,3 +57,11 @@ test('a style between two levels is between their styles', () => {
   assert.equal(rgbToHex(styleAt(weightsAt(1)).materials.gate.color), STYLES.cutaway.materials.gate.color);
   assert.deepEqual(hexToRgb('#ff0000'), [1, 0, 0]);
 });
+
+test('a way that is turned back at full speed never runs out over its end', () => {
+  for (const dt of [1 / 60, 0.1]) for (let turn = 1; turn < 40; turn++) {
+    const d = createDials(); d.jump('deep', 6); d.set('deep', 7);
+    for (let i = 0; i < 400; i++) { if (i === turn) d.set('deep', 6); d.tick(dt); assert.ok(d.value('deep') >= 0 && d.value('deep') <= 7, `turned back after ${turn} steps: ${d.value('deep')}`); }
+    assert.equal(d.value('deep'), 6);
+  }
+});
