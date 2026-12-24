@@ -33,6 +33,7 @@ export default {
   under: {
     one: 'one answer',
     answers: '{n} answers',
+    drawn: '{n} of {all} answers drawn',
     here: 'quicker here',
     there: 'quicker there',
     even: 'both as quick',

@@ -4,9 +4,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MEASURES, FIRST, judged } from '../lab/measures.js';
+import { MEASURES, judged } from '../lab/measures.js';
 import { MACHINES } from '../lab/machines.js';
-import { SLIDERS } from '../lab/atlas.js';
+import { SLIDERS } from '../lab/sliders.js';
 import { waitAt, valuesAt } from '../lab/numbers.js';
 import { word } from '../words/index.js';
 import { runEngine, checkEngine } from '../engines/contract.js';
@@ -22,7 +22,7 @@ test('every measure has its words, and says a number for every machine at any nu
     MACHINES.forEach((_, k) => [1, 32, 95].forEach(n => { const { v, said } = judged(m, waitAt(n, k)); assert.ok(v > 0 && /\d/.test(said) && !/NaN|undefined/.test(said), `${m.id} ${k} ${n}: ${said}`); }));
     assert.deepEqual(judged(m, { ...waitAt(1), none: true }), { v: 0, said: null }, 'where no chip works, nothing is judged');
   }
-  for (const [pull, id] of Object.entries(FIRST)) assert.ok(Object.values(SLIDERS).includes(pull) && by(id));
+  for (const s of SLIDERS) if (s.judged) assert.ok(by(s.judged), s.id);
 });
 
 test('what a word costs: the machine far more than its power, less with more answers, and a lower voltage saves energy but not money', () => {

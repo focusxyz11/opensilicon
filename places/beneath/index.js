@@ -5,7 +5,7 @@
    (places/adds/bank.js), a piece longer with every row.
    Nothing is played: the times are engines/under.js's, and every sum is really worked out there. Orange is a number on its way,
    as large as it is; blue is a part at work, cream remembers, grey waits.
-   By hand: how many rows there are, and where the line lies between the controls and the adders. What a hand has set stays. */
+   By hand: how many rows there are, which is how many answers the whole lab is asked for; and where the line lies between the controls and the adders. What a hand has set stays. */
 
 import { createBuilder, createBalls, middle, mix, smooth } from '../stack/parts.js';
 import under, { ABREAST, WAVES, AGAIN, fallen, ownOf, pass } from '../../engines/under.js';
@@ -17,7 +17,7 @@ import { labelsOf, part, word } from '../../words/index.js';
 
 const K = 6.4e5, FLOAT = 5e5;          // drawn: as in places/adds/bank.js, its sister
 const MORE = { floor: '#c7c8c8', bed: '#d2cec5', place: '#c6c2b8', step: '#bebab1', ink: '#a3a099', post: '#b98d63', mark: '#4a4d57', dim: '#b9cbf3', rest: '#c3beb3' };
-export const STOPS = [256, 512, 1024], START = 2;   // the ways that can be set here; and how many rows there are before a hand has said so
+export const STOPS = [256, 512, 1024], START = 1;   // the ways that can be set here; and how many answers are asked for before anybody has said so
 export const RATE = 1;                 // drawn: ms in a second
 
 /* where things stand: x from the left, z from the back to the front. The room under the bank is eleven places deep, for the controls and
@@ -28,11 +28,11 @@ const lineOf = ways => BACK + DEEP * controls(ways), fits = ways => Math.min(SLO
 const FALL = 0.8, RUN = 0.32, SWEEP = 1.15, LEAVE = 1.7;   // drawn: s to fall, s for a place forward, s along a row, and for the answers to leave
 const size = n => 0.05 * Math.cbrt(n);
 
-const TILT = 0.88, AROUND = 0.5, UP = 0.01;
+const TILT = 0.88, AROUND = 0.463, UP = 0.066;   // how tall it is on the page against its width: what lies flat, and the bank that stands over it
 export function view([x0, y0, x1, y1], { most, least, middle, unit }) {
   const high = Math.max(1, y1 - y0), wide = Math.max(least, Math.min(x1 - x0, most, high / 0.98 / (AROUND * 0.66 + UP))), deep = Math.max(0.66, Math.min(1.6, (high / wide - UP) / AROUND));
   const side = wide > x1 - x0 ? (x0 + x1) / 2 : Math.max(x0 + wide / 2, Math.min(x1 - wide / 2, middle));
-  return { span: (RIGHT - LEFT) * 1.09 * K * unit / wide, center: [0, FLOAT + 0.35 * K, ((BACK - 1.5 + FRONT) / 2 * deep + 0.36) * K], tilt: TILT, turn: 0, wide, deep, at: [side, (y0 + y1) / 2] };
+  return { span: (RIGHT - LEFT) * 1.09 * K * unit / wide, center: [0, FLOAT + 0.35 * K, ((BACK - 0.62 + FRONT) / 2 * deep - 0.5) * K], tilt: TILT, turn: 0, wide, deep, at: [side, (y0 + y1) / 2] };
 }
 
 let now_ = null;   // the picture that is seen just now, for the hand (createGrip)
@@ -55,13 +55,13 @@ export function createUnder(stage, kit) {
   const balls = createBalls(stage, group, (WAVES + 1) * (ABREAST + SLOTS) + SLOTS, 'moves', 0.32);
 
   /* t: seconds since the bank began to be read; over: since both were done; sent: the round before this, whose numbers fall next */
-  let t = 0, q = [0, 0], done = 0, round = 0, share = controls(ways), presence = Array(LANES).fill(0).map((_, l) => (l < lanesOf(ways) ? 1 : 0)), scale = 0, deep = 1, small = false, fade = 1, stands = null, moving = false, seen = 0, long = 1, unit = 40, heard = null;
+  let t = 0, q = [0, 0], done = 0, round = 0, share = controls(ways), presence = Array(LANES).fill(0).map((_, l) => (l < lanesOf(ways) ? 1 : 0)), scale = 0, deep = 1, small = false, fade = 1, stands = null, moving = false, seen = 0, long = 1, unit = 40, tells = null;
   const count = () => Math.min(want, fits(ways)), cost = (n = count(), w = ways) => under.run({ ways: w, answers: n, own }).values;
   const laneOf = k => k % lanesOf(ways), laneZ = l => BACK + DEEP * share * (l + 0.5) / lanesOf(ways), launch = k => k * cost().here / RATE / WAVES;
   const meets = (k, j) => launch(k) + FALL + (zOf(j) - laneZ(laneOf(k))) * RUN, begins = () => Math.max(0, FALL + (zOf(0) - laneZ(0)) * RUN + SWEEP - cost().here / RATE / WAVES), waveOf = k => round * WAVES + k;
   /* what a hand has changed begins at once from the beginning, so that every row has had the same numbers */
   function anew() { t = 0; q = [0, 0]; done = 0; fade = 0; stands = null; rows.forEach(r => { r.total = 0; }); }
-  function setRows(n) { const to = Math.max(1, Math.min(fits(ways), n)); if (to === count()) return; want = to; anew(); }
+  function setRows(n) { const to = Math.max(1, Math.min(fits(ways), n)); if (to === count()) return; want = to; anew(); tells?.('answers', to); }
   function setWays(w) { if (w === ways) return; ways = w; anew(); }
   const touchRow = j => setRows(j === count() - 1 ? j : j + 1), other = () => setWays(STOPS[(STOPS.indexOf(ways) + STOPS.length - 1) % STOPS.length]);
   function step(dt) {
@@ -155,23 +155,26 @@ export function createUnder(stage, kit) {
   const say = (id, fill) => word(`beneath.under.${id}`, fill), ms = v => `${v.toFixed(1)} ms`;
   const fill = () => { const c = cost(); return { n: String(count()), underOnce: ms(c.here), underAll: ms(c.there), underRoom: c.room.toLocaleString('en-US'), waysBeneath: ways.toLocaleString('en-US'), controlsBeneath: `${Math.round(100 * controls(ways))}%` }; };
   function telling() {
-    const c = cost(), n = count(), ahead = moving && q[0] >= c.here && q[1] < c.there - 0.01;
+    const c = cost(), n = count(), ahead = moving && want <= n && q[0] >= c.here && q[1] < c.there - 0.01;
     if (ahead) return { on: true, text: say('ahead', { n: String(n), k: String(Math.floor(q[1] / AGAIN)) }) };
-    const which = Math.abs(c.here / c.there - 1) < 0.05 ? 'even' : c.here < c.there ? 'here' : 'there', both = small ? say('both', fill()) : say(which);
-    return { on: moving && !done, text: `${say(n > 1 ? 'answers' : 'one', { n: String(n) })}: ${both}` };
+    const some = want > n ? say('drawn', { n: String(n), all: want.toLocaleString('en-US') }) : say(n > 1 ? 'answers' : 'one', { n: String(n) }), which = Math.abs(c.here / c.there - 1) < 0.05 ? 'even' : c.here < c.there ? 'here' : 'there', both = small && want <= n ? say('both', fill()) : say(which);
+    return { on: moving && !done, text: `${some}: ${both}` };
   }
   const spare = () => (count() < fits(ways) ? count() : -1);
   function labels() {
     const c = cost(), names = labelsOf('blocks', 'beneath'), end = RIGHT + 0.35, edge = BACK + DEEP * share, l = (id, x, h, z, more) => ({ id, text: names[id], at: placed(x, h, z), on: true, beside: true, ...more }), n = count(), j = spare(), more = j < 0 ? [] : [{ id: 'place', text: say('more'), is: 'does', do: () => setRows(n + 1) }];
-    if (small) return [{ id: 'ways', text: names.ways, at: placed(0, POST + 0.5, BACK - 0.4) }, ...more.map(m => ({ ...m, at: placed(0, 0.1, zOf(j)), on: true }))];
+    const tall = 23 / (unit * deep * Math.sin(TILT));
+    /* the names of the two times each where its line ends; the lower one further on, where there is no room under the other */
+    const [here, there] = [[ 'here', c.here], ['there', c.there]].map(([id, v]) => ({ id, x: -7.45 + v * long, text: small ? names[id].split(':')[0] : names[id].replace(/\{(\w+)\}/, (_, k) => fill()[k]) }));
+    const px = t => (t.length * 7.1 + 18) / unit, fit = ({ x, text }) => x + px(text) < RIGHT + (small ? 0.6 : 9);
+    if (THERE - HERE < tall && there.x < here.x + px(here.text)) there.x = Math.max(there.x, here.x + px(here.text));
+    const times_ = [l('here', here.x, 0.1, HERE, { text: here.text }), l('there', there.x, 0.1, THERE, { text: there.text })].filter((_, i) => fit([here, there][i]));
+    if (small) return [{ id: 'ways', text: names.ways, at: placed(0, POST + 0.5, BACK - 0.4) }, ...more.map(m => ({ ...m, at: placed(0, 0.1, (zOf(j) + zOf(fits(ways) - 1)) / 2), on: true })), ...times_];
     /* the names at its right, from the back to the front, none closer to the last than a line of words is high */
-    const tall = 23 / (unit * deep * Math.sin(TILT)), right = [['ways', 0.9, BACK], ...(edge - BACK > 1.7 ? [['controls', 0.3, (BACK + edge) / 2 + 0.2]] : []), ['line', 0.3, edge], ...(j < 0 ? [] : [['place', 0.1, zOf(j)]]), ['row', 0.3, zOf(0)]];
+    const right = [['ways', 0.9, BACK], ...(edge - BACK > 1.7 ? [['controls', 0.3, (BACK + edge) / 2 + 0.2]] : []), ['line', 0.3, edge], ...(j < 0 ? [] : [['place', 0.1, zOf(j)]]), ['row', 0.3, zOf(0)]];
     let far = -99;
     const names_ = right.map(([id, h, z]) => { far = Math.max(z, far + tall); return l(id, id === 'line' ? end + 0.2 : end, h, far, id === 'place' ? more[0] : {}); });
-    /* and those of the two times each where its line ends; the lower one further on, where there is no room under the other */
-    const [here, there] = [[ 'here', c.here], ['there', c.there]].map(([id, v]) => ({ id, x: -7.45 + v * long, text: names[id].replace(/\{(\w+)\}/, (_, k) => fill()[k]) }));
-    if (THERE - HERE < tall && there.x < here.x + (here.text.length * 7.1 + 18) / unit) there.x = Math.max(there.x, here.x + (here.text.length * 7.1 + 18) / unit);
-    return [...names_, l('here', here.x, 0.1, HERE, { text: here.text }), l('there', there.x, 0.1, THERE, { text: there.text })];
+    return [...names_, ...times_];
   }
   /* its things, back to front, each a list of boxes; where they lie in the world (kit/things.js); and a name of the picture for each */
   function things() {
@@ -207,7 +210,7 @@ export function createUnder(stage, kit) {
   }
   const api = {
     group, update, telling, labels, spots, pick, grab, flip() {}, values: fill,
-    asked(n) { if (heard === null ? n > 1 : n !== heard) setRows(n); heard = n; },   // the page's own slider, how many answers are asked for: a row for each, as many as fit
+    asked(n, pull) { tells = pull; if (n === want) return; const was = count(); want = n; if (count() !== was) anew(); },   // so many answers are asked for: a row for each, as many as fit. pull: a hand here asks for them too
     set: ({ rows: n, ways: w }) => { if (w) setWays(w); if (n) setRows(n); },
     after(s) { for (let k = 0; k < s; k += 0.05) step(0.05); },   // for the look check: so many seconds on
     now: () => ({ t, q: [...q], done, round, rows: count(), ways, room: fits(ways), totals: rows.slice(0, count()).map(r => r.total) })
@@ -217,4 +220,4 @@ export function createUnder(stage, kit) {
 
 /* the hand on it: a place that stands by itself is asked what is taken hold of, and one that is drawn at the Block is not. So this level is joined
    once more, by a line in places/own.js that draws nothing (as places/gate/hand.js does) */
-export const createGrip = stage => ({ group: new stage.THREE.Group(), update({ set }) { now_?.asked(set.answers); return null; }, values: () => { const { n, ...more } = now_.values(); return more; }, holds: (zoom, level) => !!now_ && level > 1.95 && level < 2.05 && find('blocks/larger').at.zoom === zoom, pick: (...a) => now_.pick(...a), grab: ray => now_.grab(ray), spots: () => now_.spots(), labels: () => [], bars: () => [] });
+export const createGrip = stage => ({ group: new stage.THREE.Group(), update({ set, pull }) { now_?.asked(set.answers, pull); return null; }, values: () => { const { n, ...more } = now_.values(); return more; }, holds: (zoom, level) => !!now_ && level > 1.95 && level < 2.05 && find('blocks/larger').at.zoom === zoom, pick: (...a) => now_.pick(...a), grab: ray => now_.grab(ray), spots: () => now_.spots(), labels: () => [], bars: () => [] });

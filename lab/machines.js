@@ -1,6 +1,6 @@
 /* The machines, each carried through the same eight layers (lab/atlas.js). troubles: what its engine may say holds it up
    (engines/wait.js), and the layer where that lies; answers: which trouble of a machine before it this one takes away;
-   sliders: what a hand can change in it, and at which layer; changes: the layers where it is another thing, and lies on a plate of
+   changes: the layers where it is another thing, and lies on a plate of
    its own (places/stack/<id>.js); says: what each layer says, by its place, with its sources and where it leads; inside: what is
    built of it inside. Its words are in words/en/<id>.js. */
 
@@ -21,7 +21,7 @@ export const MACHINES = [
   },
   /* made in the fab (engines/made.js): the adders leave the memory for a chip of their own beneath it, and so their switches are fast again */
   {
-    id: 'beneath', answers: 'slow', troubles: { rest: 'package', road: 'blocks', sums: 'blocks', full: 'package', hot: 'package' }, changes: ['package', 'chip', 'blocks'], sliders: { package: 'high' }, inside: { blocks: { larger: { from: ['under', 'aim', 'row'], leads: ['blocks/larger~adds', 'package/stack~beneath', 'blocks/larger'] } } }, says: {
+    id: 'beneath', answers: 'slow', troubles: { rest: 'package', road: 'blocks', sums: 'blocks', full: 'package', hot: 'package' }, changes: ['package', 'chip', 'blocks'], inside: { blocks: { larger: { from: ['under', 'aim', 'row'], leads: ['blocks/larger~adds', 'package/stack~beneath', 'blocks/larger'] } } }, says: {
       whole: { from: ['takes', 'under'], leads: ['package/stack~beneath', 'chip/stack~beneath', 'whole/stack~adds'] },
       mind: { from: ['busy'], leads: ['package/stack~beneath', 'mind/stack'] },
       machine: { from: ['joined', 'pile'], leads: ['package/stack~beneath', 'machine/stack'] },

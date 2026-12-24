@@ -152,13 +152,16 @@ for (const [name, level, ticks, supply] of [['adder-coming', 1.3, 60, 1.8], ['ad
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
 /* what lies under one bank, with its adders beneath: with a few rows, one, as many as fit, and with the line pushed back */
-for (const [name, how, after] of [['under', { rows: 3 }, 5.5], ['under-one', { rows: 1 }, 2.4], ['under-full', { rows: 6 }, 7], ['under-back', { ways: 256, rows: 9 }, 12]]) {
+for (const [name, how, after] of [['under', { rows: 3 }, 5.5], ['under-one', { rows: 1 }, 2.4], ['under-full', { rows: 6 }, 7], ['under-back', { ways: 256, rows: 9 }, 12], ['under-more', { more: FITS }, 6]]) {
   if (only && !only.includes(name) && !only.includes('under')) continue;
   await page.evaluate(() => window.__lab.be('blocks/larger~beneath'));
   await settle(4);
-  await page.evaluate(([h, s]) => { const u = window.__lab.adder.now(); u.set({ ways: 1024 }); u.set(h); u.after(s); }, [how, after]);
+  await page.evaluate(([h]) => { const u = window.__lab.adder.now(); u.set({ ways: 1024 }); u.set(h); if (h.more) window.__lab.pull('answers', h.more); }, [how]);
+  await settle(4);
+  await page.evaluate(s => window.__lab.adder.now().after(s), after);
   await settle(14);
   await shot(name);
+  await page.evaluate(() => window.__lab.pull('answers', 1));
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
 /* one word being chosen: before it, on its way, at its most daring, and with the word that counts covered up */

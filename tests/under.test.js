@@ -69,8 +69,11 @@ test('rows are added and taken off, the line is dragged, and what no longer fits
   const [o, d] = down(0, -5.9 + 8.8 * controls(1024)); hold({ o, d });
   assert.equal(a.now().ways, 1024); assert.equal(a.now().rows, a.now().room); assert.ok(a.now().room < 9);
   a.set({ ways: 256 }); assert.equal(a.now().rows, 9);
-  /* the page's own slider asks for so many answers: a row for each, but what it says on arrival changes nothing */
-  a.asked(1); assert.equal(a.now().rows, 9); a.asked(5); assert.equal(a.now().rows, 5);
+  /* the page's own slider and the rows are one: so many answers are asked for, a row for each, and what has no room is said */
+  const b = make(), told = []; b.update(STEP); b.asked(1, (k, v) => told.push([k, v])); assert.equal(b.now().rows, 1);
+  b.set({ rows: 3 }); assert.deepEqual(told, [['answers', 3]], 'a hand that adds a row asks for an answer');
+  b.asked(3); b.asked(95); assert.equal(b.now().rows, b.now().room); assert.match(b.telling().text, new RegExp(`^${b.now().room} of 95 `));
+  b.set({ ways: 256 }); assert.equal(b.now().rows, 9); assert.equal(told.length, 1);
 });
 
 test('everything in it answers the pointer, and all of it stands clear of the words', () => {
