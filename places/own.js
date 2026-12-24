@@ -18,8 +18,9 @@
      labels()        [{ id, text, at, w }], and is: 'does' with do: a function, for a name that is itself something to click
      spots(values)   its things and where they lie (kit/things.js)
      bars()          [{ from, to, text, w }]
-   state: { zoom, level, weights, style, heat, dt, still, held, into, away, small, size, unit, room, set, values, wait }.
-   size: the page; unit: how many pixels a span is; room: the part of the page the words leave free; away: 0 to 1, how far
+   state: { zoom, level, weights, style, heat, dt, still, held, into, away, small, size, unit, room, wider, set, values, wait }.
+   size: the page; unit: how many pixels a span is; room: the part of the page the words leave free; wider: how much
+   wider than it says every view is made, so that the words have room, for a place that has measured that itself; away: 0 to 1, how far
    the picture has drawn back for the page or a question; wait: how the machine does (engines/wait.js). */
 
 import { createMachine } from './machine/index.js';
@@ -27,7 +28,7 @@ import { createMind } from './mind/index.js';
 import { createPackage } from './package/index.js';
 
 export const OWN = [
-  createMind,
+  createPackage,
   createMachine,
-  createPackage
+  createMind
 ];

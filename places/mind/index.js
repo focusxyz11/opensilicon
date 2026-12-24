@@ -8,7 +8,6 @@
 
 import { mix, smooth } from '../stack/parts.js';
 import { WORDS, BACK, LAST, FIRST, kindOf, thinks, chancesOf, landsOn } from '../../engines/next.js';
-import { spanAt } from '../chip/size.js';
 import { TILE, TOP, DEEP, footOf, view } from './table.js';
 import { createThings } from './things.js';
 import { createNames } from './names.js';
@@ -65,7 +64,7 @@ export function createMind(stage, kit) {
   const middle = w => { let a = 0; for (let k = 0; k < w; k++) a += seen.chances[k]; const [x0, x1] = lay.strip; return [x0 + a * (x1 - x0), x0 + (a + seen.chances[w]) * (x1 - x0)]; };
   const piece = w => { const [a, b] = middle(w), g = Math.min(GAP, (b - a) * 0.2) / 2; return b - a > 0.012 ? [a + g, b - g, TOP + 0.05, TOP + 0.05 + DEEP * Math.min(1, 0.35 + (b - a) * 0.4) * mix(0.02, 1, seen.up[w]), lay.strip[2], lay.strip[3]] : null; };
 
-  function update({ zoom, level, dt, still, held, into = 1, size = [1440, 900], unit = 800, room = [0, 0, ...size], small: phone = false, away = 0, set = {} }) {
+  function update({ zoom, level, dt, still, held, into = 1, size = [1440, 900], unit = 800, room = [0, 0, ...size], small: phone = false, away = 0, wider = 1, set = {} }) {
     group.visible = zoom < -0.22;
     if (!group.visible) { if (begun) { begin(); begun = false; } daring = set.daring ?? 1; return null; }
     if (!begun) { begun = true; daring = set.daring ?? 1; begin(); }
@@ -116,12 +115,12 @@ export function createMind(stage, kit) {
     ball.put(0, ...p, r); ball.send();
     tables.forEach(t => { t.own.visible = t === table; });
 
-    /* the table fills the room the words leave. kit/app.js draws back for the page by a factor of its own, which that room has in it already */
+    /* the table fills the room the words leave, which is measured already, so it is made no wider for them */
     /* beside the page the room keeps a place for names at the right, and here none stands there */
-    const [x0, y0, x1, y1] = room, wider = small ? 0 : 110 * away * smooth(0.6, 0.4, y0 / size[1]);
-    const v = view(lay, [x0, y0, x1 + wider, y1], { size, unit, above: small ? 20 : 34, under: small ? 34 : 40, most: small ? 1e4 : size[0] * 0.7 }), eye = stage.seen?.();
+    const [x0, y0, x1, y1] = room, more = small ? 0 : 110 * away * smooth(0.6, 0.4, y0 / size[1]);
+    const v = view(lay, [x0, y0, x1 + more, y1], { size, unit, above: small ? 20 : 34, under: small ? 34 : 40, most: small ? 1e4 : size[0] * 0.7 });
     px = v.px; high = v.box[1];
-    return { by: 1, span: v.span * (eye ? spanAt(zoom) * (1 + 0.5 * (1 - smooth(0, 1, into))) / eye.span : 1), center: v.center, tilt: v.tilt, turn: v.turn, aside: v.aside, alone: true, bent: true };
+    return { by: 1, span: v.span / wider, center: v.center, tilt: v.tilt, turn: v.turn, aside: v.aside, alone: true, bent: true };
   }
 
   const { telling, labels, pick, spots } = createNames(() => ({ row, covered, mind, chances, seen, said, falls, step: id(), share: share(), reach, lay, small, px, high, visible: group.visible }), { stage, tiles, looks, middle, piece, turn, cover, throws });

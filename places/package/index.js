@@ -128,6 +128,8 @@ export function createPackage(stage, kit) {
   };
 
   function update(s) {
+    if (s.zoom < HERE - 0.2) { group.visible = false; zoomNow = s.zoom; return null; }
+    floor.visible = s.zoom > HERE - 0.02;   // in the machine it stands on a board
     zoomNow = s.zoom; level = s.level; values = s.values; little = s.small;
     const way = wayAt(s.zoom), { t } = way;
     group.visible = s.zoom < LAST && way.alone > 0;
