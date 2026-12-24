@@ -156,7 +156,7 @@ test('memory made on the chip is near, and dear: a faster machine, a longer line
   assert.ok(Math.abs(goodAfter(yearsToGood(100, 10) * 365 / 100, 10) - 0.8) < 1e-9);
   /* a little is easy, much can be won with few wafers, all of it by nobody yet */
   const best = { floor: rows, masks: 0, pack: 0 };
-  assert.equal(says({ ...best, films: 5, start: 0.8 }).why, 'works'); assert.equal(says({ ...best, films: 26, start: 0.26, together: 4 }).why, 'works'); assert.equal(says({ films: 5 }).why, 'slow');
+  assert.equal(says({ ...best, films: 5, start: 0.7 }).why, 'works'); assert.equal(says({ ...best, films: 26, start: 0.26, together: 4 }).why, 'works'); assert.equal(says({ films: 5 }).why, 'slow');
   for (const start of [0.2, 0.3, 0.5]) for (const together of [1, 4, 8, 25]) assert.notEqual(says({ ...best, films: FILMS, start, together }).why, 'works');
 });
 
