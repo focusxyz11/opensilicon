@@ -18,6 +18,7 @@ import { first, onLevel } from '../../kit/touch.js';
 import { ACCENT } from '../../kit/styles.js';
 import { middle, within } from '../stack/parts.js';
 import { part, word } from '../../words/index.js';
+import { POSE } from '../fold/state.js';
 import { createCharge, reads, NS, N1, MID, N2, OUT, PX, PS } from './charge.js';
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -108,6 +109,7 @@ export function createGate(stage, kit, marks) {
   const feetOf = i => [[H1, H2][i], H3].map(x => [x, hillsNow[i].h1 === undefined ? HIGH : profileAt(x, hillsNow[i])]);
   const levelOf = x => profileAt(x, { supply: hillsNow[0].supply ?? V_TOP, level: soft, middle: half, h1: 0, h2: 0, h3: 0 });
 
+  POSE.gate = { group, hills: () => hillsNow };
   /* state: { level, style, on: the two inputs (each 0 to 1, eased), want: the two inputs now (0 or 1), push, supply, dt,
      camera, shown: 1 while the gate is the place in view, lift: how far its wiring has lifted on the way to the switch,
      height: the camera's, above what it looks at } */
