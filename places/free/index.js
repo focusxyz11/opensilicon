@@ -68,7 +68,7 @@ export function createInside(stage, kit) {
     /* the camera: of the crystal from above, of the step from the side */
     /* beside the page the room keeps a place for names at the right, and here hardly any stands there */
     const [x0, y0, right, y1] = room, x1 = right + (small ? 0 : mix(130, 60, t) * away * smooth(0.6, 0.4, y0 / size[1])), pad = small ? [4, 34, -4, -30] : [40, 14, -20, mix(-16, -26, t)], box = [x0 + pad[0], y0 + pad[1], x1 + pad[2], y1 + pad[3]], how = { size, unit };
-    const deep = ext[1] + 0.4, A = [-1, 1].flatMap(s => [[s * (ext[0] + 0.16), 0.02, -ext[1] - 0.1], [s * (ext[0] + 0.16), -0.28, deep]]), T = step.tall(), S = step.size, low = step.base(), B = [[S.SEATS[0], 0.1, -S.HALF], [S.ROAD[1] + (small ? 0.85 : 0.3), 9 * T, S.HALF], [S.SEATS[0], low, S.HALF + 0.4], [S.ROAD[1], low, S.HALF + 0.4], [S.ROAD[1], 9 * T, -S.HALF]];
+    const deep = ext[1] + 0.4, A = [-1, 1].flatMap(s => [[s * (ext[0] + 0.16), 0.02, -ext[1] - 0.1], [s * (ext[0] + 0.16), -0.28, deep]]), T = step.tall(), S = step.size, low = step.base(), B = [[S.SEATS[0], 0.1, -S.HALF], [S.ROAD[1] + (small ? 1.12 : 0.3), 9 * T, S.HALF], [S.SEATS[0], low, S.HALF + 0.4], [S.ROAD[1], low, S.HALF + 0.4], [S.ROAD[1], 9 * T, -S.HALF]];
     const a = fit(A, [0, 0, 0.12], TILTS[0], TURNS[0], box, how), c = fit(B, [0, 3 * T, 0], TILTS[1], TURNS[1], box, how), v = t === 0 ? a : t === 1 ? c : { span: Math.exp(mix(Math.log(a.span), Math.log(c.span), t)), center: a.center.map((p, k) => mix(p, c.center[k], t)), tilt: mix(a.tilt, c.tilt, t), turn: mix(a.turn, c.turn, t), aside: a.aside.map((p, k) => mix(p, c.aside[k], t)) };
     px = unit / v.span;
     return { by: smooth(0.1, 1.7, l), span: v.span / wider, center: v.center.map((p, k) => p + there[k]), tilt: v.tilt, turn: v.turn, aside: v.aside, alone: come, bent: true, turns: 0.35 };
@@ -95,7 +95,7 @@ export function createInside(stage, kit) {
   /* what has a name keeps it, as long as it is there */
   const theGuest = () => { const k = freed.kinds(); if (k[chosen] !== 1) chosen = k.indexOf(1); return chosen; }, theThree = () => freed.kinds().indexOf(2);
   /* another of its kind, so near that it is seen from close by */
-  const another = (i, kind) => { const p = freed.net().atoms[i], k = freed.near(p.x + (p.x > 0 ? -0.38 : 0.38), p.z, j => freed.inner(j) && !freed.kinds()[j]); if (k >= 0) freed.turn(k, kind); };
+  const another = (i, kind) => { const p = freed.net().atoms[i], k = freed.near(p.x - 0.2, p.z + (p.z > 0 ? -0.33 : 0.33), j => freed.inner(j) && !freed.kinds()[j]); if (k >= 0) freed.turn(k, kind); };
   const bondBox = () => { const n = freed.net(), q = n.bonds[n.bondsOf[freed.near(0.5, 0.3, freed.inner)][0]]; return [q.x - 0.1, q.x + 0.1, -0.06, 0.08, q.z - 0.1, q.z + 0.1]; };
   const plain = () => { if (quiet < 0 || quiet >= freed.kinds().length || (freed.kinds()[quiet] && close !== 'silicon')) quiet = freed.near(-0.75 * (small ? 0.6 : 1), 0.15, i => freed.inner(i) && !freed.kinds()[i]); return quiet; };
   function labels() {
