@@ -250,6 +250,10 @@ body.tries .closer { bottom: 200px; } body.tries:not(.stack) .closer { bottom: 1
 .closer button:focus-visible, .closer a:focus-visible, .closer .ref:focus-visible, .label:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .label[data-thing] { pointer-events: auto; cursor: pointer; }
 .label[data-thing]:hover { background: var(--accent); color: #fff; }
+/* carried to where it is met elsewhere, it is held over the picture, and on the way nothing else is said but which layer this is */
+#world .held { position: absolute; z-index: 3; pointer-events: none; }
+body.carrying :is(.caption, .names, .big-ask, .foot, .link, .spine-take) { transition: opacity 0.4s; }
+body.carried :is(.caption, .names, .big-ask, .foot, .link, .spine-take) { opacity: 0 !important; pointer-events: none; }
 
 /* what the pointer is on */
 #world.can { cursor: pointer; }
