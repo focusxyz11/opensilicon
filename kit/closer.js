@@ -11,15 +11,17 @@ import { phrase, fillIn } from './words.js';
 import { madeAt } from '../fab/things.js';
 import { toMade } from './ways.js';
 import { warm } from './flight.js';
+import { seenAt } from './visit.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const TIE = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
 
 /* the things a story names, by their keys: what it touches */
 export const touches = story => [...new Set(Object.values(story).flatMap(t => [...t.matchAll(TIE)].map(([, w, id]) => id ?? w)))];
-/* where else to meet it, the furthest from here first: another layer before another way of drawing this one; not met before met */
-export function elsewhereOf(address, id, met = [], most = 2) {
-  const a = find(address), far = to => { const b = find(splitThing(to).address); return (b.place !== a.place ? 2 : b.machine !== a.machine ? 1.5 : 0) + (met.includes(b.address) ? 0 : 1); };
+/* where else to meet it, the furthest from here first: another layer before another way of drawing this one, not met before met,
+   not looked at before looked at; and where the visitor has just come from last. visit: what the browser kept (kit/visit.js) */
+export function elsewhereOf(address, id, { met = [], seen = [] } = {}, most = 2) {
+  const a = find(address), just = seen.findLast(t => t !== `${address}.${id}`), far = to => { const b = find(splitThing(to).address); return (to === just ? -9 : 0) + (seenAt(seen, to) < 0 ? 0.5 : 0) + (b.place !== a.place ? 2 : b.machine !== a.machine ? 1.5 : 0) + (met.includes(b.address) ? 0 : 1); };
   const list = alsoAt(address, id).map((to, i) => ({ to, k: far(to) - i * 0.01, place: find(splitThing(to).address).place })).sort((x, y) => y.k - x.k), out = [];
   for (const x of list) if (out.length < most && !out.some(o => o.place === x.place)) out.push(x);
   return out.map(x => x.to);
@@ -62,7 +64,7 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
     else if (t.act && 'to' in t.act) ways.append(button('into', word('lab.closer.there'), () => onAct(t.act)));
     const made = madeLink(a.place, t.id, a.machine);
     if (made) ways.append(made);
-    for (const to of elsewhereOf(t.address, t.id, t.met, story.try || made ? 1 : 2)) { const { address, id } = splitThing(to), b = find(address), other = part(b.place, id, values, b.machine), plain = !other.name.includes('{'), k = button('also', plain ? other.name : word(`${b.place}.rail`), () => onThing(to)); k.append(el('small', '', b.machine !== 'today' ? word(`${b.machine}.rail`) : [...(a.machine === 'today' ? [] : [word('whole.machine')]), ...(b.place === a.place || !plain ? [] : [word(`${b.place}.rail`)]), word(`lab.levels.${b.level}.name`)].join(' · '))); ways.append(k); }
+    for (const to of elsewhereOf(t.address, t.id, t.visit, story.try || made ? 1 : 2)) { const { address, id } = splitThing(to), b = find(address), other = part(b.place, id, values, b.machine), plain = !other.name.includes('{'), k = button('also', plain ? other.name : word(`${b.place}.rail`), () => onThing(to)); k.append(el('small', '', b.machine !== 'today' ? word(`${b.machine}.rail`) : [...(a.machine === 'today' ? [] : [word('whole.machine')]), ...(b.place === a.place || !plain ? [] : [word(`${b.place}.rail`)]), word(`lab.levels.${b.level}.name`)].join(' · '))); ways.append(k); }
     const q = links.asks ?? t.asks;
     if (q) ways.append(button('asks-big', word(`questions.${q}.ask`), () => onAsk(q)));
     const foot = el('div', 'closer-foot');
@@ -75,7 +77,7 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
   }
   return {
     root,
-    /* the thing that stands forward: { address, id, key, fill, act, asks, met }, or null. Its words change with a short fade */
+    /* the thing that stands forward: { address, id, key, fill, act, asks, visit }, or null. Its words change with a short fade */
     show(t) {
       if (t === now) return;
       const was = now;
