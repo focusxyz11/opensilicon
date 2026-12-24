@@ -153,12 +153,12 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
     },
     /* lines of words, outside this frame, that no name may lie on either; `moves`: what shifts them */
     keepOff(els, moves = []) { lines = els; els.concat(moves).forEach(e => seen.observe(e)); },
-    /* light one name on the picture, by its id, and quiet the others; null: none */
+    /* light one name on the picture, by its id or its thing's, and quiet the others; null: none */
     light(n) { lit = n; },
     /* names on the picture: list of { text, px: [x, y] or null, w, on, down, tiny }. `within`: the picture's plate while
        reading, [x0, y0, x1, y1], which no name may leave */
     setLabels(list, within = null) {
-      const [x0, y0, x1, y1] = within ?? [0, 0, host.clientWidth, 1e4], one = lit && list.some(l => l.id === lit);   // the others are dim only while the lit one is in view
+      const [x0, y0, x1, y1] = within ?? [0, 0, host.clientWidth, 1e4], isLit = l => l.id === lit || l.thing === lit, one = lit && list.some(isLit);   // the others are dim only while the lit one is in view
       const door = list.find(l => l.is === 'door' && l.px && l.w > 0.04), way = door && (b => ({ x0: b.x0 - 8, x1: b.x1 + 8, y0: b.y0 - 2, y1: b.y1 + 2 }))(boxOf(door));   // the way down is never covered: a name in its place is left out
       while (labelEls.length < list.length) { const e = el('span', 'label'); e.setAttribute('role', 'button'); names.append(e); labelEls.push(e); }
       for (let i = list.length; i < labelEls.length; i++) { labelEls[i].style.opacity = '0'; labelEls[i].style.pointerEvents = 'none'; labelEls[i].tabIndex = -1; delete labelEls[i].dataset.lit; }
@@ -166,7 +166,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
         const e = labelEls[i], edge = host.clientWidth <= 900 ? 46 : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || (!onControls(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
         e.style.pointerEvents = show ? '' : 'none'; e.tabIndex = show && (l.thing || l.is === 'does') ? 0 : -1;   // a name that is gone is not in the way of the one that is there
-        if (one && show) e.dataset.lit = l.id === lit ? 'on' : 'off'; else delete e.dataset.lit;
+        if (one && show) e.dataset.lit = isLit(l) ? 'on' : 'off'; else delete e.dataset.lit;
         if (!show) return;
         if (e.textContent !== l.text) e.textContent = l.text;
         e.dataset.id = l.id;
