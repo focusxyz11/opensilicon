@@ -24,7 +24,7 @@ import { createCloser, touches } from './closer.js';
 import { pieceOf, leanTo, blend, createTrail } from './near.js';
 import { byKey, byName as spotNamed } from './things.js';
 import { ADDRESSES, PLACES, LAYERS, DIVE, FINDINGS, MACHINES, QUESTIONS, HOME, STACK, alike, askAt, asksOf, find, has, of, onStack, placeAt, placesOf, standing, SLIDERS } from '../lab/atlas.js';
-import { linksOf, splitThing, thingsAt } from '../lab/things.js';
+import { linksOf, splitThing, thingsAt, whereIs } from '../lab/things.js';
 import { load, save, elsewhere } from './visit.js';
 import { valuesAt, jobAt, waitAt, volts, wide as roadOf, span as yearsOf } from '../lab/numbers.js';
 import { downOf, labelsOf, part, speak, speaking, storyOf, takesOf, word, wordsAt } from '../words/index.js';
@@ -177,8 +177,7 @@ const words = createWords(host, {
   onRead: on => { dials.set('read', on ? 1 : 0); if (!on && !aim.up) { const a = standing(aim.zoom, aim.level).at; aim.zoom = a.zoom; aim.level = a.level; } else if (!on) aim.deep = Math.round(aim.deep); },
   onThing: to => {
     const { address, id } = splitThing(to);
-    if (address !== here().address) go(to);
-    else { trail.step(); if (close?.id === id) letGo(); else if (!closeTo(id)) wanted = { address, id }; }
+    if (close?.id === id && close.address === address) { trail.step(); letGo(); } else { const at = whereIs(id, find(address)); if (at) seek(at); }
   },
   onName: id => { overName = id ? { id, px: null } : null; frame.light(id); look(); }
 });
@@ -196,7 +195,7 @@ const ways = createWays(host, 'works');
 let close = null, wanted = null, forward = null;   // forward: the last one, until the view has let go of it
 const closer = createCloser(host, {
   still,
-  onThing: to => { if (to.includes('.')) go(to); else { trail.step(); closeTo(to); } },
+  onThing: to => { const at = to.includes('.') ? to : whereIs(to, here()); if (at) seek(at); },
   onAct: a => act(a),
   onAsk: id => { trail.step(); question.show(id); },
   onRead: () => { trail.step(); words.setOpen(true); },
@@ -204,6 +203,8 @@ const closer = createCloser(host, {
   onBack: () => trail.back()
 });
 const letGo = () => { close = null; };
+/* to a thing: in this picture at once, in another by going there */
+function seek(to) { const { address, id } = splitThing(to); if (address !== here().address) { go(to); return; } trail.step(); if (!closeTo(id)) wanted = { address, id }; }
 /* whether a name stands at this very piece, and not at another of its kind */
 const beside = (at, b) => [0, 1, 2].every(k => { const room = Math.max(b[1] - b[0], b[3] - b[2], b[5] - b[4]) * 0.6; return at[k] > b[k * 2] - room && at[k] < b[k * 2 + 1] + room; });
 /* what lies in the picture, while it stands still (kit/things.js) */
@@ -270,7 +271,7 @@ host.addEventListener('pointerover', e => { const l = nameUnder(e); if (l && e.p
 host.addEventListener('pointerout', e => { if (nameUnder(e)) { frame.light(null); overName = null; look(); } });
 let doing_ = [];   // the names on the picture that do something themselves
 host.addEventListener('click', e => { const l = nameUnder(e); if (l?.matches('.door')) layer(aimed() + 1); else if (l?.matches('.does')) doing_.find(d => d.text === l.textContent)?.do(); else if (l?.dataset.thing) { trail.step(); closeTo(l.dataset.thing); } });
-host.addEventListener('keydown', e => { const l = nameUnder(e); if (e.key !== 'Enter') return; if (l?.matches('.does')) doing_.find(d => d.text === l.textContent)?.do(); else if (l?.dataset.thing) { trail.step(); closeTo(l.dataset.thing); } });
+host.addEventListener('keydown', e => { const l = nameUnder(e); if (e.key !== 'Enter') return; if (l?.matches('.does')) doing_.find(d => d.text === l.textContent)?.do(); else if (l?.dataset.thing) { trail.step(); if (closeTo(l.dataset.thing)) closer.take(); } });   // whoever came by keyboard goes on by keyboard
 
 /* the web address: #stack is the whole stack; #gate-idea the place `gate` at the level `idea`; #blocks-real-heat has the heat followed; #chip-stack-adds is another machine's chip; #ask-geometry opens that question */
 const nameOf = a => `#${a.address.replace(/^whole\//, '').replace(/[/+~]/g, '-')}`;

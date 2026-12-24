@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { pieceOf, leanTo, blend } from '../kit/near.js';
 import { elsewhereOf, touches } from '../kit/closer.js';
 import { ADDRESSES, MADE, asksOf, find } from '../lab/atlas.js';
-import { alsoAt, linksOf, splitThing, thingsAt } from '../lab/things.js';
+import { alsoAt, linksOf, splitThing, thingsAt, whereIs } from '../lab/things.js';
 import { storyOf } from '../words/index.js';
 import { index, search } from '../kit/find.js';
 
@@ -43,4 +43,13 @@ test('a thing is found by its name, and has an address', () => {
   assert.ok(top('supply rail').some(a => a.endsWith('.supplyRail')));
   assert.equal(top('guest')[0], 'atom/real.other', 'what is typed is its very name');
   assert.ok(top('guest').some(a => a.startsWith('atom/') && a.endsWith('.other')));
+});
+
+test('a word in a story always leads somewhere: to its thing here, or in another picture of the same place', () => {
+  for (const a of [...ADDRESSES, ...MADE]) for (const id of thingsAt(a.address)) for (const to of touches(storyOf(a.place, id, a.machine))) {
+    const at = whereIs(to, a);
+    assert.ok(at, `${a.address}.${id} names ${to}, which is in no picture of the ${a.place}`);
+    if (thingsAt(a.address).includes(to)) assert.equal(at, `${a.address}.${to}`);
+  }
+  assert.equal(whereIs('silicon', find('package/stack')), 'package/real.silicon');
 });
