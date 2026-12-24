@@ -5,7 +5,9 @@
    voltage does not help against that. The noise is drawn far larger than a real wire's, so it can be seen, and how strongly a
    neighbour pulls is ours. Old repo: src/engines/lens.js wire. */
 
-export const NOISE = 0.13, PULL = 0.42;   // of today's swing: drawn; and how much of the swing a neighbour right beside it adds: ours
+/* NOISE, of today's swing: drawn. PULL, how much of the swing a neighbour right beside it adds: ours. MOST, the most energy and
+   the least pace a bit may take in the challenge, judged as they are said, in whole percents (ROUND) */
+export const NOISE = 0.13, PULL = 0.42, MOST = 0.75, ROUND = 0.005;
 export const erfc = x => { const t = 1 / (1 + 0.5 * Math.abs(x)), y = t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))))); return x >= 0 ? y : 2 - y; };
 /* the share read wrong when noise (as a share of the swing) carries a level over the line halfway */
 export const misread = noise => 0.5 * erfc(0.5 / (noise * Math.SQRT2));
@@ -22,6 +24,6 @@ export default {
     const noise = noiseAt(time), lift = liftOf(swing, gap), over = room => 0.5 * erfc(room / (noise * Math.SQRT2)), half = swing / 2;
     /* a 1 falls under the line, a 0 rises over it; with the neighbour low, and high */
     const wrong = [0, lift].reduce((s, l) => s + over(half + l - line) + over(half - l + line), 0) / 4;
-    return { values: { wrong, energy: swing * swing, pace: 1 / time }, verdict: `${(wrong * 100).toFixed(3)}% are read wrong.`, tradeoffs: ['A cleaner bit costs more energy, or more time.'], passes: wrong < 1e-3 };
+    return { values: { wrong, energy: swing * swing, pace: 1 / time }, verdict: `${(wrong * 100).toFixed(3)}% are read wrong.`, tradeoffs: ['A cleaner bit costs more energy, or more time.'], passes: wrong < 1e-3 && swing * swing < MOST + ROUND && 1 / time >= MOST - ROUND };
   }
 };
