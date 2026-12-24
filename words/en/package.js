@@ -28,7 +28,7 @@ export default {
       name: 'Hardly anything between',
       lead: 'Chip and memory almost touch. The road runs underneath. Take a stack off.',
       body: [
-        'This is the thing itself, {packSide} wide. In the middle lies [[the chip|chip]], on its face. On both sides stands [[memory]]: five stacks, {each} in each. The sixth place holds [[a blank|blank]], a piece of plain silicon, so that nothing tilts.',
+        'This is the thing itself, {packSide} wide. In the middle lies [[the chip|chip]], on its face. On both sides stands [[memory]]: five stacks, {each} in each. The sixth place holds [[a blank|blank]], a piece of plain silicon that is only there to support the rest.',
         'On the stack the road was long, so that you could see it. Here you have to look for it. [[The gap|road]] is about {apart}, and the wires cross it from below, inside a sheet of silicon {under} thin that both of them stand on.',
         'Each stack has {lanes} wires of its own for numbers. With today\'s road they take {ofEdge} of the {stackSide} of edge that a stack turns to the chip. Widen the road, and they take more. When the edge is full, a second road has to go under the first: at {road} it takes {roadLayers} layers of wire.'
       ],
@@ -66,7 +66,7 @@ export default {
         body: [
           'Most of the power that comes in goes to [[the chip|chip]], and all of it ends as heat. That is why the chip lies on its face: its back is free for a cooler. The heat goes up, the numbers go down.',
           'But [[memory]] keeps each bit as a little charge, and charge leaks away sooner when it is warm. So what is best for the numbers, to stand as close as can be, is worst for the heat.',
-          'Moving the numbers costs too. To bring one from here to the chip takes as much energy as {dram} adds, and most of that is spent before it reaches the road.'
+          'Moving the numbers costs too. To bring one from here to the chip takes as much energy as {dram} adds. So the road that waits for nothing is a warm one.'
         ],
         turn: 'Where would you put the memory: close, or cool?',
         asks: [
@@ -90,7 +90,7 @@ export default {
     chipIn: { name: 'the chip', line: 'You see its back. It works on the other side. Click to turn it over.' },
     stackOn: { name: 'a stack of memory', line: '{each}, and {lanes} wires to the chip. Click to take it off.' },
     stackOff: { name: 'taken off', line: 'So thin are its chips. {stacks} stacks are left, with {holds}: {stays}. Click to put it back.' },
-    blank: { name: 'a blank', line: 'Plain silicon as high as the memory. It holds nothing, and keeps all of it level. Click it.' },
+    blank: { name: 'a blank', line: 'Plain silicon as high as the memory. It holds no numbers: it is there to support the rest. Click it.' },
     silicon: { name: 'the silicon under both', line: 'Only {under} thick. It does no sums: it is there for the wires in it.' },
     fill: { name: 'the filling', line: 'Poured in between, so that nothing moves.' },
     board: { name: 'the board', line: '{packSide} wide. It brings in the power and leads to the rest of the machine.' },
