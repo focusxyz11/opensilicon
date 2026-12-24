@@ -1,50 +1,74 @@
 /* One lap of a factory: from a new set of masks, through the line, to a tested chip that says what to change. A factory learns
    once a lap, so what counts is how long a lap takes, and most of a lap is waiting.
 
-   The wait before a machine is the ordinary law of queues: it grows with u / (1 - u), where u is how full the machine is kept
-   (Kingman, 1961). A wafer waits for the others in its box too. Two numbers set the work of a layer, and one the length of a
-   queue; with them the line takes about 125 days for a hundred layers in boxes of 25, and about 45 one wafer at a time. What is
-   published is 120 and 50 (engines/data/making.js, one-at-a-time). */
+   The line is a floor of 20 machines of five kinds, and a wafer goes round all five for every layer. The wait before a kind is
+   the ordinary law of queues: it grows with u / (1 - u), where u is how busy that kind is (Kingman, 1961). So the busiest kind
+   has the longest wait, and it sets the pace of all: no more wafers come out than it can take. A wafer waits for the others in
+   its box too. With today's floor the line takes about 125 days for a hundred layers in boxes of 25. */
 
 import { making } from './data/making.js';
 
 export const BOX = 25, LAYERS = making('layers-in-all', 'layers'), YEAR = 365;
+/* the kinds in the order a wafer meets them. share: of the work of a layer; busy: today. Both are guesses, but for this: the
+   machines that print are the dearest by far, so a factory has no more of them than it must, and they are the busiest */
+export const KINDS = { cover: { share: 0.25, busy: 0.7 }, print: { share: 0.2, busy: 0.92 }, carve: { share: 0.2, busy: 0.84 }, fill: { share: 0.2, busy: 0.78 }, polish: { share: 0.15, busy: 0.8 } };
+export const NAMES = Object.keys(KINDS);
+/* the floor: four rows of five on two aisles, and one track over both, which boxes go round one way. A machine is named by its
+   place: 0 to 9 on the far aisle, from left to right, the back row first; 10 to 19 on the near one */
+export const ROW = 5, PLACES = 4 * ROW;
+export const FLOOR = [...Array(5).fill('cover'), ...Array(5).fill('carve'), ...Array(4).fill('print'), 'polish', ...Array(3).fill('fill'), ...Array(2).fill('polish')];
+const LONG = 0.4;   // of the track lies over each aisle; the rest joins them
+export const trackAt = i => { const near = i >= 2 * ROW, x = (i % ROW + 0.5) / ROW; return near ? 0.5 + LONG * (1 - x) : LONG * x; };
+
 const ALONE = making('one-at-a-time', 'hurried') / LAYERS;                                  // days of work a layer, for one wafer
 const FULL_BOX = making('small-boxes', 'layer') / making('small-boxes', 'times');           // and for a box of 25, with no queue
-const QUEUE = 0.314;   // guess: how strongly a line that varies as real ones do punishes being full; set so that an ordinary line takes a day and a quarter a layer
+const QUEUE = 0.29;    // guess: how strongly a line as uneven as real ones is punished for being busy; set so that today's line takes a day and a quarter a layer
 const HANDLED = 2;     // guess: taking a box to a machine and away costs as much of the machine as two wafers do
-const HOUSES = { masks: { work: 4, full: 0.9 }, pack: { work: 9.5, full: 0.9 } };           // guess: days of work there, and how full a house runs that works for everyone
+const ROUND = 0.5 / 24, LOAD = 0.1 / 24;                                                    // guess: days once round the track, and to hang a box and take it
+export const MOST = 0.98;                                                                   // no kind can be busier than this
+const HOUSES = { masks: { work: 4, busy: 0.89 }, pack: { work: 9.5, busy: 0.89 } };         // guess: days of work there, and how busy a house is that works for everyone
 const ROAD = 3;        // guess: days for a parcel from one house to the next, far away
 export const FIRST = making('laps-to-learn', 'first') / 100, GOOD = making('laps-to-learn', 'good') / 100;
 const LAPS = (making('laps-to-learn', 'good') - making('laps-to-learn', 'first')) / making('laps-to-learn', 'lap');
 /* the share of its faults that is left after each lap: what takes it from the first to the good in so many laps */
 export const KEEPS = (Math.log(GOOD) / Math.log(FIRST)) ** (1 / LAPS);
-export const TODAY = { full: 0.85, together: BOX, masks: 1, pack: 1 }, GOAL = { years: 2, wafers: 0.5 };
+export const TODAY = { start: 1, together: BOX, masks: 1, pack: 1, floor: FLOOR }, GOAL = { years: 2, wafers: 0.5 };
 
-const slow = u => 1 + QUEUE * u / (1 - u), pace = n => n / (n + HANDLED);
-/* a house beside the line is part of it, and as full as it is; far away it works for everyone, and there is a road each way */
-const house = (h, far, u) => ({ work: h.work, queue: h.work * (slow(u) + (slow(h.full) - slow(u)) * far - 1), box: 0, road: 2 * ROAD * far });
+const slow = u => 1 + QUEUE * u / (1 - u), pace = n => n / (n + HANDLED), countOf = floor => Object.fromEntries(NAMES.map(k => [k, floor.filter(f => f === k).length])), HAD = countOf(FLOOR);
+/* how far a box rides for one layer, in rounds of the track: from each kind to the nearest one of the next, ahead of it */
+const rides = floor => NAMES.reduce((n, k, i) => { const from = [], to = []; floor.forEach((f, p) => { if (f === k) from.push(trackAt(p)); if (f === NAMES[(i + 1) % NAMES.length]) to.push(trackAt(p)); }); return n + (from.length && to.length ? from.reduce((m, a) => m + Math.min(...to.map(b => (b - a + 1) % 1)), 0) / from.length : 1); }, 0);
 
-/* full: how full the line is kept; together: how many wafers travel in a box; masks, pack: how far those houses are, 0 beside the line to 1 far away */
-export function lapOf({ full, together, masks, pack }) {
-  const work = ALONE * LAYERS, box = (FULL_BOX - ALONE) * LAYERS * (together - 1) / (BOX - 1);
-  const parts = { masks: house(HOUSES.masks, masks, full), line: { work, box, queue: (work + box) * (slow(full) - 1), road: 0 }, pack: house(HOUSES.pack, pack, full) };
-  const sum = p => p.work + p.box + p.queue + p.road, all = k => Object.values(parts).reduce((n, p) => n + p[k], 0);
-  const days = Object.values(parts).reduce((n, p) => n + sum(p), 0), wafers = full * pace(together) / (TODAY.full * pace(TODAY.together));
-  return { parts: Object.fromEntries(Object.entries(parts).map(([k, p]) => [k, { ...p, days: sum(p) }])), days, work: all('work'), box: all('box'), queue: all('queue'), road: all('road'), wafers, waiting: parts.line.queue / LAYERS * wafers };
+/* start: the wafers that are begun, against today; together: how many travel in a box; masks, pack: how far those houses are,
+   0 beside the line to 1 far away; floor: which kind of machine stands at each place */
+export function lapOf({ start, together, masks, pack, floor }) {
+  const n = countOf(floor), handling = pace(BOX) / pace(together), each = k => KINDS[k].busy * HAD[k] / Math.max(1e-6, n[k]) * handling;
+  const missing = NAMES.filter(k => !n[k]), worst = NAMES.reduce((a, b) => (each(b) > each(a) ? b : a)), most = MOST / each(worst), wafers = Math.min(start, most);
+  const work = ALONE * LAYERS, box = (FULL_BOX - ALONE) * LAYERS * (together - 1) / (BOX - 1), busy = Object.fromEntries(NAMES.map(k => [k, each(k) * wafers]));
+  const waits = Object.fromEntries(NAMES.map(k => [k, KINDS[k].share * (work + box) * (slow(busy[k]) - 1)])), queue = Object.values(waits).reduce((a, b) => a + b, 0);
+  const mean = NAMES.reduce((a, k) => a + busy[k], 0) / NAMES.length, road = LAYERS * (rides(floor) * ROUND + NAMES.length * LOAD);
+  /* a house beside the line is part of it, and as busy as it is; far away it works for everyone, and there is a road each way */
+  const house = (h, far) => ({ work: h.work, queue: h.work * (slow(mean) + (slow(h.busy) - slow(mean)) * far - 1), box: 0, road: 2 * ROAD * far });
+  const parts = { masks: house(HOUSES.masks, masks), line: { work, box, queue, road }, pack: house(HOUSES.pack, pack) }, sum = p => p.work + p.box + p.queue + p.road, all = k => Object.values(parts).reduce((m, p) => m + p[k], 0);
+  return {
+    parts: Object.fromEntries(Object.entries(parts).map(([k, p]) => [k, { ...p, days: sum(p) }])), days: Object.values(parts).reduce((m, p) => m + sum(p), 0),
+    work: all('work'), box: all('box'), queue: all('queue'), road: all('road'), wafers: missing.length ? 0 : wafers, missing, held: start > most, worst, busy, waits, count: n
+  };
 }
 /* how many of a hundred chips are good after so many laps */
 export const goodAfter = laps => FIRST ** (KEEPS ** laps);
 export const yearsToGood = days => LAPS * days / YEAR;
+/* a floor as one number, a digit a place, so that the contract holds for it too */
+export const codeOf = floor => floor.reduce((n, k) => n * NAMES.length + NAMES.indexOf(k), 0);
+export const floorOf = code => { const out = []; for (let i = 0; i < PLACES; i++) { out.unshift(NAMES[code % NAMES.length]); code = Math.floor(code / NAMES.length); } return out; };
 
 export default {
   id: 'lap',
   about: 'How long a factory needs from a change to a tested chip, and how good its chips are after two years of such laps',
   source: 'the law of queues (Kingman, 1961), with the days a layer takes from Schmidt and others (2008) and Rapidus (2025), and the learning of each lap from the industry roadmap of 2003',
-  inputs: { full: { unit: 'share of the time a machine is kept busy', range: [0.4, 0.97], default: TODAY.full }, together: { unit: 'wafers in a box', range: [1, BOX], default: BOX }, masks: { unit: 'how far, 0 beside the line', range: [0, 1], default: 1 }, pack: { unit: 'how far, 0 beside the line', range: [0, 1], default: 1 } },
+  inputs: { start: { unit: 'wafers begun, times those of today', range: [0.2, 1.2], default: 1 }, together: { unit: 'wafers in a box', range: [1, BOX], default: BOX }, masks: { unit: 'how far, 0 beside the line', range: [0, 1], default: 1 }, pack: { unit: 'how far, 0 beside the line', range: [0, 1], default: 1 }, floor: { unit: 'machines, a digit each', range: [0, NAMES.length ** PLACES - 1], default: codeOf(FLOOR) } },
   outputs: { days: { unit: 'days a lap', kind: 'modeled' }, good: { unit: 'good chips in 100, after two years', kind: 'modeled' }, wafers: { unit: 'times the wafers of today', kind: 'modeled' } },
-  run(input) {
-    const l = lapOf(input), good = goodAfter(GOAL.years * YEAR / l.days), learned = good >= GOOD, enough = l.wafers >= GOAL.wafers;
-    return { values: { days: l.days, good: 100 * good, wafers: l.wafers }, passes: learned && enough, why: learned && enough ? 'works' : learned ? 'few' : 'slow', verdict: learned && enough ? 'It learns in time.' : learned ? 'It learns in time, and makes too little.' : 'It learns too slowly.', tradeoffs: ['A fuller line makes more wafers and learns more slowly.', 'Small boxes hurry, and each costs the machines more handling.'] };
+  run({ floor, ...input }) {
+    const l = lapOf({ ...input, floor: floorOf(floor) }), good = l.missing.length ? 0 : goodAfter(GOAL.years * YEAR / l.days), learned = good >= GOOD, enough = l.wafers >= GOAL.wafers;
+    return { values: { days: Math.min(1e5, l.days), good: 100 * good, wafers: l.wafers }, passes: learned && enough, why: l.missing.length ? 'missing' : learned && enough ? 'works' : learned ? 'few' : 'slow', verdict: l.missing.length ? 'A kind of machine is missing.' : learned && enough ? 'It learns in time.' : learned ? 'It learns in time, and makes too little.' : 'It learns too slowly.', tradeoffs: ['More wafers make the busiest machine busier, and every lap longer.', 'Small boxes hurry, and each costs the machines more handling.', 'A machine more of one kind is one fewer of another.'] };
   }
 };

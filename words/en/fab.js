@@ -13,23 +13,34 @@ export default {
   },
   /* the line itself, redesigned by the visitor. The engine says which of the three stands under the picture */
   line: {
-    door: 'What if you redesign the line?',
+    door: 'Go into the factory',
     name: 'One lap takes {days} days',
-    lead: 'A factory learns once a lap. Only {work} of these days are work. The rest is waiting.',
-    slow: 'After two years, {good} of a hundred chips are good. At this pace a good line takes {years} years.',
-    few: 'After two years, {good} of a hundred chips are good. But it makes only {share}% of the wafers of today.',
-    works: 'After two years, {good} of a hundred chips are good, with {share}% of the wafers of today.',
+    lead: 'Only {work} are work. The longest wait is before {longest}: {wait} days.',
+    missing: 'Without {missing} no wafer comes out.',
+    kind: 'Each of the {many} is busy {busy}% of the time. In one lap a wafer waits {here} days before them.',
+    longest: '{wait} days of waiting', machine: 'Busy {busy}% of the time. {here} days of waiting before them.', held: '{kind} can take no more. Whatever you add only waits.',
+    exchange: 'Make it', leave: 'Back to the factory', spot: 'See it at one spot of a chip',
+    kinds: {
+      cover: { name: 'Cover', does: 'Gas falls on a hot wafer and becomes a thin layer of glass, the same everywhere.' },
+      print: { name: 'Print', does: 'Light passes a mask and a lens, and draws one chip after another.' },
+      carve: { name: 'Carve', does: 'Charged atoms fall straight down, and dig wherever nothing covers the glass.' },
+      fill: { name: 'Fill', does: 'Face down in a bath, copper grows out of every trench.' },
+      polish: { name: 'Polish', does: 'Pressed on a turning pad until it is flat, and ready for the next layer.' }
+    },
+    slow: 'After two years {good} in a hundred are good. It needs {years} years.',
+    few: 'After two years {good} in a hundred are good, but with only {share}% of the wafers.',
+    works: 'After two years {good} in a hundred are good, with {share}% of the wafers.',
     dare: 'Can a new line go from {first} good chips in a hundred to {good} in two years, and still make half the wafers of today?',
     more: 'That is one way. Is there another?',
     moreToo: 'Another way. What does each one give up?',
-    full: 'How full the line is', together: 'Wafers in one box',
+    start: 'Wafers begun', together: 'Wafers in one box',
     wafers: '{share}% of the wafers of today', alone: '{share}% of the wafers. Rapidus promises this line in {promised} days, not {usual}.', aloneShort: 'Rapidus promises this: {promised} days, not {usual}.',
     parts: { work: 'work', box: 'waits for its box', queue: 'waits for a machine', road: 'on the road' },
-    houses: { masks: 'Masks', line: 'The line', pack: 'Package and test', back: 'What was learned goes back', packShort: 'Package' },
-    takes: '{days} days', waits: '{days} days. The boxes are waiting', far: '{days} days. Drag it closer',
-    reset: 'The line of today',
+    houses: { masks: 'Masks', pack: 'Package and test', packShort: 'Package' },
+    takes: '{days} days', far: '{days} days. Drag it closer',
+    reset: 'The factory of today',
     keeps: 'The law of queues, and how much is learned in each lap. The strip shows two years, every lap as long as it takes.',
-    guess: 'How long masks, packages and roads take, how uneven a line runs, and what handling a box costs. In the picture one box stands for many, and four rounds for a hundred.'
+    guess: 'How long masks, packages and roads take, how uneven a line runs, what handling a box costs, and how busy each kind is today. A real floor has hundreds of machines of many more kinds. One box stands for many, and two rounds for a hundred.'
   },
   /* each layer as it is made: how much, and of what, in the column; and the same told in the caption */
   layers: {

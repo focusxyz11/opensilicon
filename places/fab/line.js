@@ -1,85 +1,164 @@
-/* The line as it stands on the ground: the house that makes the masks, the line where wafers go round and round between five
-   kinds of machine, and the house that packs and tests. Everything seen comes from the engine (engines/lap.js): how many boxes
-   wait before each machine, how full a box is, how far the houses lie, and where the one wafer is that is followed. How large
-   things are, and that a round is shown for many, is drawn. */
+/* The factory, cut open: a floor of 20 machines of five kinds (places/fab/machines.js) on two aisles, the track under its
+   ceiling, on which boxes of wafers ride, the shelves beside it where they wait, what hums below the floor; and at its sides
+   the house that makes the masks and the house that packs and tests. Everything that can be counted comes from the engine
+   (engines/lap.js): how many boxes wait before each kind, how full a box is, how busy a machine is, how far the houses lie, and
+   where the one wafer is that is followed. How large things are, that one box stands for many, and that a few rounds are shown
+   for a hundred, is drawn. */
 
+import { DRAW, HALF, TOP } from './machines.js';
 import { lookOf, OWN } from './look.js';
 import { TONES } from '../stack/parts.js';
-import { lapOf, BOX, TODAY, LAYERS } from '../../engines/lap.js';
+import { lapOf, BOX, TODAY, LAYERS, NAMES, ROW, PLACES, trackAt } from '../../engines/lap.js';
 import { INK } from '../../kit/styles.js';
+import { first } from '../../kit/touch.js';
 
-const FAB = [36, 25], HOUSE = [12, 17], GAP = 3, AWAY = 25, RING = [25, 16], KINDS = 5, MOST = 60, ROUNDS = 4;
+const FAB = [47, 31], HOUSE = [12, 21], AWAY = 17, GAP = 3, AISLE = 15, SIDE = 43.5, HIGH = 9.2, BELOW = -8;   // drawn
+const ROUNDS = 2, COLS = 7, HOLDS = 42, BOXES = 2600, ROUND_ = 900;
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a + (b - a) * t;
 export const houseAt = far => FAB[0] + HOUSE[0] + mix(0, AWAY, far) + (far > 0 ? GAP * Math.min(1, far * 8) : 0), farOf = x => Math.max(0, Math.min(1, (x - FAB[0] - HOUSE[0] - GAP) / AWAY));
-const angle = k => (k / KINDS) * Math.PI * 2 - Math.PI / 2, on = a => [Math.cos(a) * RING[0], Math.sin(a) * RING[1]];
-/* before a machine: the places where boxes wait, the nearest first, a few beside each other and then one on another */
-const SPOTS = 10, queueSpot = (k, n) => { const col = Math.floor((n % SPOTS) / 2), row = n % 2, a = angle(k) - 0.36 - col * 0.145, [x, z] = on(a), out = row ? 1.115 : 0.965; return [x * out, z * out, Math.floor(n / SPOTS)]; };
+/* where a machine stands, and which way it looks; the track, from 0 to 1 round */
+export const standAt = i => { const r = Math.floor(i / ROW); return { x: (i % ROW - 2) * 17.6, z: [-23.6, -6.4, 6.4, 23.6][r], to: r % 2 ? -1 : 1, aisle: r < 2 ? -AISLE : AISLE }; };
+const onTrack = s => { s = ((s % 1) + 1) % 1; if (s < 0.4) return [mix(-SIDE, SIDE, s / 0.4), -AISLE]; if (s < 0.5) return [SIDE, mix(-AISLE, AISLE, (s - 0.4) / 0.1)]; if (s < 0.9) return [mix(SIDE, -SIDE, (s - 0.5) / 0.4), AISLE]; return [-SIDE, mix(AISLE, -AISLE, (s - 0.9) / 0.1)]; };
+const PAINT = { shell: '#fbfaf6', grey: TONES.wait, dark: TONES.dark, window: '#39404e', blue: TONES.work, wafer: '#aeb6c2', film: '#dcebf2', light: OWN.light, plasma: '#8f7ad6', copper: '#d98f58', pad: '#7d9184', mask: INK, warm: TONES.moves, box: '#c3bcad', floor: '#e6e2d7', yellow: '#f3dd98', road: '#dcd6c8', wall: '#dedacf', cream: TONES.memory, suit: '#ffffff', face: '#e8c9ae' };
 
 export function createLine(stage, kit) {
-  const { THREE, scene } = stage, group = new THREE.Group(), C = c => new THREE.Color(c);
+  const { THREE, scene } = stage, group = new THREE.Group(), tones = Object.fromEntries(Object.entries(PAINT).map(([k, c]) => [k, new THREE.Color(c)]));
   scene.add(group);
-  const N = KINDS * MOST, waits = kit.mesh(group, N, lookOf(kit, 'glass')), solid = kit.mesh(group, 90, lookOf(kit, 'glass')), tone = new THREE.Color();
-  const PAPER = C('#fbf9f4'), GREY = C(TONES.wait), DARK = C(TONES.dark), BLUE = C(TONES.work), ROAD = C('#d9d4c7'), WARM = C(TONES.moves), CREAM = C(TONES.memory), ROOF = C(INK), PLATE = C(OWN.mask);
-  for (let n = 0; n < N; n++) waits.setColorAt(n, GREY);
-  let k = 0;
-  const put = (c, ...b) => { solid.setColorAt(k, c); kit.set(solid, k++, b[1] > b[0] ? b : null); };
-  const ref = lapOf(TODAY).waiting;
+  const boxes = kit.mesh(group, BOXES, lookOf(kit, 'glass')), rounds = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 30), new THREE.MeshStandardMaterial({ roughness: 0.75, metalness: 0 }), ROUND_), m4 = new THREE.Matrix4();
+  rounds.castShadow = rounds.receiveShadow = true; rounds.frustumCulled = false; group.add(rounds);
+  boxes.setColorAt(0, tones.shell); rounds.setColorAt(0, tones.shell);
   group.visible = false;
-  let clock = 0;
-  const foot = far => mix(FAB[1] + 4, HOUSE[1] + 3, smooth(0, 0.12, far));   // a name stands before its house, or before the ground they share
-  const heldAt = {};
+  let nb = 0, nr = 0, usedB = 0, usedR = 0, clock = 0;
+  /* the pen: at a place, looking one way, as large as it has grown */
+  const pen = { x: 0, y: 0, z: 0, to: 1, k: 1, fade: 0 }, PALE = new THREE.Color('#f1eee6'), colour = new THREE.Color(), shade = tone => (pen.fade ? colour.copy(tones[tone]).lerp(PALE, pen.fade) : tones[tone]);
+  pen.box = (tone, x0, x1, y0, y1, z0, z1, s = 1) => {
+    if (s <= 0.01 || nb >= BOXES) return;
+    if (s < 1) { const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; x0 = mix(cx, x0, s); x1 = mix(cx, x1, s); z0 = mix(cz, z0, s); z1 = mix(cz, z1, s); y1 = mix(y0, y1, s); }
+    const { x, y, z, to, k } = pen;
+    boxes.setColorAt(nb, shade(tone)); kit.set(boxes, nb++, [x + to * (to > 0 ? x0 : x1) * k, x + to * (to > 0 ? x1 : x0) * k, y + y0 * k, y + y1 * k, z + to * (to > 0 ? z0 : z1) * k, z + to * (to > 0 ? z1 : z0) * k]);
+  };
+  pen.round = (tone, x, z, r, y0, y1) => { if (r <= 0.01 || y1 <= y0 || nr >= ROUND_) return; const k = pen.k; m4.makeScale(r * k, (y1 - y0) * k, r * k).setPosition(pen.x + pen.to * x * k, pen.y + (y0 + y1) / 2 * k, pen.z + pen.to * z * k); rounds.setMatrixAt(nr, m4); rounds.setColorAt(nr++, shade(tone)); };
+  const at = (x, y, z, to = 1, k = 1) => Object.assign(pen, { x, y, z, to, k });
 
-  /* where the followed wafer is, d days into its lap: what it is in, and its place */
-  function follow(l, d, xM, xP) {
-    const { masks, line, pack } = l.parts, half = r => r / 2;
-    let t = d % l.days;
-    if (t < masks.days) { const inside_ = masks.days - half(masks.road); if (t < half(masks.road)) return { x: mix(xP, xM, 0) - (xP - xM) * smooth(0, 1, t / half(masks.road)), z: -FAB[1] - 8, layer: 7, mask: true }; if (t < inside_) return { x: xM, z: 0, layer: 7, mask: true }; const u = (t - inside_) / half(masks.road); return { x: mix(xM + HOUSE[0], -FAB[0] + 3, u), z: 6, layer: 7, mask: true }; }
+  const ref = (l => l.waits.print * l.wafers / l.count.print)(lapOf(TODAY));
+  /* a machine that is exchanged sinks away, and the other grows in its place */
+  const stands = TODAY.floor.map(kind => ({ kind, k: 1 }));
+
+  /* the way of the followed wafer through the line: from machine to machine, always the next one of the right kind on the track */
+  function wayOf(floor) {
+    const stops = []; let s = 0, all = 0;
+    for (let n = 0; n < ROUNDS * NAMES.length; n++) { let best = null; floor.forEach((f, i) => { if (f !== NAMES[n % NAMES.length]) return; const d = (trackAt(i) - s + 1 + 1e-6) % 1; if (!best || d < best.d) best = { i, d }; }); if (!best) continue; stops.push({ from: s, long: best.d, at: best.i, start: all }); all += best.d; s = trackAt(best.i); }
+    return { stops, all: all || 1 };
+  }
+  const heldAt = {};
+  function follow(l, state, day, xM, xP) {
+    const { masks, line, pack } = l.parts, back = -FAB[1] - 7, half = r => r / 2;
+    let t = day % l.days;
+    if (t < masks.days) { const inside = masks.days - half(masks.road); if (t < half(masks.road)) return { x: mix(xP, xM, smooth(0, 1, t / half(masks.road))), y: 0.2, z: back, layer: 7, mask: true }; if (t < inside) return { x: xM, y: 2.6, z: 3, layer: 7, mask: true }; return { x: mix(xM + HOUSE[0], -FAB[0] + 2, (t - inside) / half(masks.road)), y: 0.2, z: AISLE, layer: 7, mask: true }; }
     t -= masks.days;
-    if (t < line.days) { const u = t / line.days, turns = u * ROUNDS * KINDS, i = Math.floor(turns), f = turns - i, a0 = angle(i % KINDS) + 0.02, a = a0 + smooth(0.12, 0.62, f) * (Math.PI * 2 / KINDS - 0.02), [x, z] = on(a); return { x, z, layer: 7 - 4 * u, round: 1 + Math.floor(u * LAYERS), machine: f > 0.62 || f < 0.12 ? (i + (f > 0.62 ? 1 : 0)) % KINDS : null }; }
+    if (t < line.days) {
+      const u = t / line.days, { stops } = wayOf(state.floor), n = Math.min(stops.length - 1, Math.floor(u * stops.length)), f = u * stops.length - n, q = stops[n], layer = 7 - 4 * u;
+      if (!q) return { x: 0, y: 0, z: 0, layer };
+      const RIDE = 0.4, p = standAt(q.at);
+      if (f < RIDE) { const [x, z] = onTrack(q.from + q.long * smooth(0, 1, f / RIDE)); return { x, y: HIGH - 2.5, z, layer, rides: true }; }
+      const drop = smooth(0.72, 0.82, f) * (1 - smooth(0.95, 1, f)), shelf = p.aisle + (p.z > p.aisle ? 1 : -1) * 2 * smooth(RIDE, RIDE + 0.06, f) * (1 - smooth(0.95, 1, f));
+      return { x: p.x, y: mix(HIGH - 2.5, 1.1, drop), z: mix(shelf, p.z + p.to * 5.3, drop), layer, at: q.at, inside: drop > 0.9 };
+    }
     t -= line.days;
     const u = t / pack.days, r = half(pack.road) / pack.days;
-    return { x: u < r ? mix(FAB[0] - 3, xP - HOUSE[0], u / r) : xP, z: u < r ? 6 : 0, layer: u < 0.5 ? 2 : 1, packed: true };
+    return { x: u < r ? mix(FAB[0] - 2, xP - HOUSE[0], u / r) : xP, y: u < r ? 0.2 : 1.7, z: u < r ? AISLE : 3, layer: u < 0.5 ? 2 : 1, packed: true };
   }
 
+  /* the machine a ray meets, or null */
+  const hits = Array.from({ length: PLACES }, (_, i) => { const p = standAt(i); return [p.x - HALF[0], p.x + HALF[0], 0, TOP, p.z - HALF[1], p.z + HALF[1]]; });
   return {
-    group, follow,
-    update(state, { dt = 0, still = false, day = 0 } = {}) {
+    group,
+    pick: (o, d) => first(o, d, hits)?.i ?? null,
+    boxOf: i => hits[i],
+    /* opened: the machine that is gone into, or null; near: how far, 0 to 1 */
+    update(state, { dt = 0, still = false, day = 0, opened = null, near = 0 } = {}) {
       clock += still ? 0 : dt;
-      const l = lapOf(state), xM = -houseAt(state.masks), xP = houseAt(state.pack), tall = 0.4 + 2.1 * state.together / BOX, step = tall + 0.22;
-      k = 0;
-      /* one roof: what stands beside the line stands on the same dark ground */
-      const x0 = state.masks > 0 ? -FAB[0] : xM - HOUSE[0], x1 = state.pack > 0 ? FAB[0] : xP + HOUSE[0];
-      put(ROOF, x0 - 1.6, x1 + 1.6, -3.2, -1.6, -FAB[1] - 1.6, FAB[1] + 1.6);
-      put(PAPER, -FAB[0], FAB[0], -1.6, 0, -FAB[1], FAB[1]);
-      for (const x of [xM, xP]) put(PAPER, x - HOUSE[0], x + HOUSE[0], -1.6, 0, -HOUSE[1], HOUSE[1]);
-      /* the roads: out in front, and behind them the way back for what was learned */
-      put(ROAD, xM + HOUSE[0], -FAB[0], -1.5, -0.9, 4, 8); put(ROAD, FAB[0], xP - HOUSE[0], -1.5, -0.9, 4, 8);
-      const back = -FAB[1] - 8;
-      put(ROAD, xM - 0.7, xP + 0.7, -1.5, -0.9, back - 0.7, back + 0.7); put(ROAD, xM - 0.7, xM + 0.7, -1.5, -0.9, back, -HOUSE[1]); put(ROAD, xP - 0.7, xP + 0.7, -1.5, -0.9, back, -HOUSE[1]);
-      const me = follow(l, day, xM, xP);
-      /* five kinds of machine: blue while they work, and they rest as often as the line is not full */
-      for (let m = 0; m < KINDS; m++) {
-        const [x, z] = on(angle(m)), busy = me.machine === m || ((clock / 1.7 + m * 0.37) % 1) < state.full;
-        put(DARK, x - 4, x + 4, 0, 4.6, z - 3.4, z + 3.4); put(DARK, x - 1.4, x + 1.4, 4.6, 7.4, z - 2.4, z + 2.4); put(busy ? BLUE : GREY, x - 3.2, x + 3.2, 4.6, 5.1, z + 0.6, z + 2.9);
+      const l = lapOf(state), xM = -houseAt(state.masks), xP = houseAt(state.pack), t = clock;
+      nb = nr = 0;
+      at(0, 0, 0);
+      /* gone into one machine, all the others step back */
+      const quiet = 0.78 * smooth(0.2, 1, near), gone = 1 - smooth(0.3, 0.9, near);
+      pen.fade = quiet;
+      /* the ground it stands on; a house beside it stands on the same: one roof */
+      const x0 = state.masks > 0 ? -FAB[0] : xM - HOUSE[0], x1 = state.pack > 0 ? FAB[0] : xP + HOUSE[0], back = -FAB[1] - 7;
+      pen.box('window', x0 - 1.8, x1 + 1.8, BELOW - 1.4, BELOW, -FAB[1] - 1.8, FAB[1] + 1.8);
+      pen.box('floor', -FAB[0], FAB[0], -1, 0, -FAB[1], FAB[1]);
+      for (const x of [xM, xP]) { pen.box('floor', x - HOUSE[0], x + HOUSE[0], -1, 0, -HOUSE[1], HOUSE[1]); for (const a of [-1, 1]) for (const b of [-1, 1]) pen.box('grey', x + a * 11 - 0.5, x + a * 11 + 0.5, BELOW, -1, b * 20 - 0.5, b * 20 + 0.5); }
+      /* below the floor: what holds it, and a pump with its pipe for every machine that stands over the open edge */
+      for (let i = 0; i <= 5; i++) for (const z of [-30, 30]) pen.box('grey', -44 + i * 17.6 - 0.6, -44 + i * 17.6 + 0.6, BELOW, -1, z - 0.6, z + 0.6);
+      for (let i = 0; i < 5; i++) { const x = (i - 2) * 17.6; for (const s of [-3.6, 0.6]) { pen.box('dark', x + s - 1.6, x + s + 1.6, BELOW, BELOW + 2.6, 25, 29.4); pen.round('grey', x + s, 27, 0.5, BELOW + 2.6, -1); } pen.box('grey', x + 3.4, x + 6, BELOW, BELOW + 4.4, 25.4, 29.4); }
+      pen.box('copper', -45, 45, -2.4, -1.9, 30, 30.5); pen.box('grey', -45, 45, -3.6, -3, 29.6, 30.2);
+      /* the far wall, and over it the fans that keep the air clean */
+      pen.box('wall', -FAB[0], FAB[0], 0, 11, -FAB[1] - 0.8, -FAB[1]);
+      for (let i = 0; i < 9; i++) { pen.box('shell', -46 + i * 10.3, -46 + i * 10.3 + 9.6, 11, 12.2, -FAB[1] - 0.8, -FAB[1] + 5); pen.round('dark', -46 + i * 10.3 + 4.8, -FAB[1] + 2.1, 1.7, 12.2, 12.4); }
+      /* the roads, and behind it all the way back for what was learned */
+      pen.box('road', xM + HOUSE[0], -FAB[0], -0.9, -0.3, AISLE - 2, AISLE + 2, state.masks > 0 ? 1 : 0); pen.box('road', FAB[0], xP - HOUSE[0], -0.9, -0.3, AISLE - 2, AISLE + 2, state.pack > 0 ? 1 : 0);
+      pen.box('road', xM - 0.8, xP + 0.8, -0.9, -0.3, back - 0.8, back + 0.8); for (const x of [xM, xP]) pen.box('road', x - 0.8, x + 0.8, -0.9, -0.3, back, -HOUSE[1]);
+
+      /* the track */
+      for (const z of [-AISLE, AISLE]) pen.box('dark', -SIDE - 0.2, SIDE + 0.2, HIGH, HIGH + 0.4, z - 0.2, z + 0.2, gone);
+      for (const x of [-SIDE, SIDE]) pen.box('dark', x - 0.2, x + 0.2, HIGH, HIGH + 0.4, -AISLE, AISLE, gone);
+
+      const me = follow(l, state, day, xM, xP), tall = 0.5 + 1.2 * state.together / BOX;
+      /* the machines. Where they print the light is yellow, for the wafers would see any other */
+      for (let i = 0; i < PLACES; i++) {
+        const s = stands[i], p = standAt(i), want = state.floor[i];
+        s.k += ((s.kind === want ? 1 : 0) - s.k) * (still ? 1 : 1 - Math.exp(-dt / 0.13));
+        if (s.kind !== want && s.k < 0.03) s.kind = want;
+        if (s.kind === 'print') { at(0, 0, 0); pen.box('yellow', p.x - 8.6, p.x + 8.6, 0, 0.06, p.z - 6.2, p.z + 6.2 + (p.to > 0 ? 2.4 : 0), s.k); }
+        at(p.x, 0, p.z, p.to, s.k);
+        const open = i === opened ? smooth(0.35, 1, near) : 0, on = (t / 3.1 + i * 0.37) % 1 < l.busy[s.kind] * (l.missing.length ? 0 : 1);
+        pen.fade = i === opened ? 0 : quiet;
+        DRAW[s.kind](pen, { open, t, busy: on || (me.at === i && me.inside) });
+        pen.fade = quiet;
+        /* what is being worked on stands at its front */
+        if (on && open < 0.5) { at(p.x, 0, p.z, p.to); pen.box('box', -0.8, 0.8, 1.1, 1.1 + tall, 4.6, 6); }
+        /* and what waits hangs beside the track, and when that is full stands in the aisle: as many wafers as the law of queues says */
+        const many = l.missing.length ? 0 : Math.min(HOLDS, 9 * (l.waits[s.kind] * l.wafers / l.count[s.kind]) / ref * BOX / state.together) * gone, side = p.z > p.aisle ? 1 : -1, high = tall + 0.22, levels = Math.max(1, Math.floor(4.4 / high)), shelf = COLS * levels;
+        at(0, 0, 0);
+        for (let n = 0; n < many; n++) {
+          const q = smooth(0, 1, Math.min(1, many - n)), up = n < shelf, c = (n % COLS) - 3, lev = Math.floor((up ? n : n - shelf) / COLS), x = p.x + c * 2.1, y = up ? HIGH - 1 - (lev + 1) * high : lev * high, z = p.aisle + side * (up ? 2.1 : 1);
+          pen.box('box', x - 0.85, x + 0.85, y, y + tall, z - 0.75, z + 0.75, q);
+          if (up && lev === 0) pen.box('dark', x - 0.1, x + 0.1, HIGH - 1, HIGH, z - 0.1, z + 0.1, q);
+        }
       }
-      /* the houses: masks on their shelves; packages and what tries them */
-      for (let n = 0; n < 6; n++) { const x = xM - 7 + (n % 3) * 7, z = n < 3 ? -9 : -1.5; put(PLATE, x - 2.4, x + 2.4, 0, 0.6, z - 2.4, z + 2.4); put(CREAM, x - 1, x + 1, 0.6, 0.7, z - 1, z + 1); }
-      put(DARK, xM - 8, xM + 8, 0, 6, 8.5, 14.5); put(BLUE, xM - 6.5, xM - 2, 6, 6.4, 9.5, 13.5);
-      for (let n = 0; n < 6; n++) { const x = xP - 7 + (n % 3) * 7, z = n < 3 ? -9 : -1.5; put(GREY, x - 2.6, x + 2.6, 0, 0.6, z - 2.2, z + 2.2); put(DARK, x - 1, x + 1, 0.6, 1.2, z - 1.3, z + 1.3); for (const s of [-1, 1]) put(CREAM, x + s * 1.9 - 0.6, x + s * 1.9 + 0.6, 0.6, 1.4, z - 1.6, z + 1.6); }
-      put(DARK, xP - 8, xP + 8, 0, 4.4, 8.5, 14.5); put(BLUE, xP - 1, xP + 6.5, 4.4, 4.8, 9.5, 13.5);
-      /* the followed one: a mask, then a wafer in its box, then a package */
-      { const s = me.mask ? 2.4 : me.packed ? 2.2 : 1.9, h = me.mask ? 0.8 : me.packed ? 1.2 : Math.max(0.9, tall), y = me.machine !== null && me.machine !== undefined ? 7.6 : me.z < -FAB[1] ? -0.9 : me.z === 0 ? 1.6 : 0.2; heldAt.y = heldAt.y === undefined || still ? y : heldAt.y + (y - heldAt.y) * (1 - Math.exp(-dt / 0.12)); put(WARM, me.x - s, me.x + s, heldAt.y, heldAt.y + h, me.z - s, me.z + s); }
-      while (k < 90) put(PAPER, 1, 0);
-      kit.sent(solid); solid.instanceColor.needsUpdate = true;
-      /* what waits before each machine: as many wafers as the law of queues says, in boxes as full as they are filled */
-      const many = 9 * (l.waiting / ref) * (BOX / state.together);
-      for (let m = 0; m < KINDS; m++) for (let n = 0; n < MOST; n++) {
-        const s = smooth(0, 1, Math.min(1, many - n)), [x, z, up] = queueSpot(m, n);
-        kit.set(waits, m * MOST + n, s > 0.02 ? [x - 1.45 * s, x + 1.45 * s, up * step, up * step + tall * s, z - 1.45 * s, z + 1.45 * s] : null);
+      /* the cars on the track: as many as there are boxes to move, most with one, some on their way to fetch one */
+      at(0, 0, 0);
+      const cars = Math.round(Math.max(4, Math.min(26, 13 * l.wafers * Math.sqrt(BOX / state.together))));
+      for (let n = 0; n < cars; n++) { const [x, z] = onTrack(n / cars + t * 0.012); pen.box('grey', x - 0.9, x + 0.9, HIGH - 0.7, HIGH, z - 0.6, z + 0.6, gone); if (n % 4) pen.box('box', x - 0.85, x + 0.85, HIGH - 0.8 - tall, HIGH - 0.8, z - 0.75, z + 0.75, gone); }
+      /* the few people there are, to show how large it is */
+      for (const [n, [x, z]] of [[-28, -15.8], [-6, -14], [20, -15.6], [-20, 14.4], [9, 15.6], [31, 14.2]].entries()) { const px = x + Math.sin(t * 0.16 + n * 2) * 5; pen.round('suit', px, z, 0.46, 0, 1.35); pen.round('suit', px, z, 0.36, 1.35, 1.6); pen.round('face', px, z, 0.24, 1.6, 1.85); }
+
+      /* the house of the masks: a machine that draws them, one line after another, and shelves of finished ones */
+      at(xM, 0, 0);
+      pen.box('shell', -9, 3, 0, 5.4, -18, -9); pen.box('window', -8, 2, 3.2, 4.4, -9, -8.9); pen.box('dark', 4, 9.5, 0, 3.6, -18, -10);
+      for (const z of [-3.6, 11, 16.4]) { pen.box('grey', -9.5, 9.5, 0, 1, z - 1.2, z + 1.2); for (let i = 0; i < 9; i++) pen.box('mask', -8.6 + i * 2.05, -8.3 + i * 2.05, 1, 3.2, z - 1.1, z + 1.1); }
+      pen.box('grey', -3, 3, 0, 1.6, 1, 6); pen.box('mask', -2, 2, 1.6, 1.8, 1.5, 5.5); { const w = (t * 0.35) % 1; pen.box('light', -1.6, 1.6, 1.8, 1.86, mix(1.8, 5, w), mix(1.8, 5, w) + 0.25); }
+      pen.round('suit', 6, 3.5, 0.46, 0, 1.35); pen.round('suit', 6, 3.5, 0.36, 1.35, 1.6); pen.round('face', 6, 3.5, 0.24, 1.6, 1.85);
+      /* the house that packs and tests: arms that set chips down between their memory, and tall racks where all is tried */
+      at(xP, 0, 0);
+      for (let i = 0; i < 4; i++) { pen.box('dark', -10 + i * 5.2, -5.8 + i * 5.2, 0, 7, -19, -15); for (let n = 0; n < 4; n++) pen.box((Math.floor(t / 1.6) + i * 3 + n) % 5 ? 'blue' : 'grey', -9.6 + i * 5.2, -6.2 + i * 5.2, 1.2 + n * 1.45, 1.7 + n * 1.45, -15, -14.88); }
+      for (const [r, z] of [-7, 3, 13].entries()) {
+        pen.box('grey', -10, 10, 0, 1.4, z - 2.4, z + 2.4);
+        for (let i = 0; i < 4; i++) { const x = -7.5 + i * 5; pen.box('shell', x - 1.9, x + 1.9, 1.4, 1.6, z - 1.7, z + 1.7); pen.box('dark', x - 0.7, x + 0.7, 1.6, 2, z - 0.9, z + 0.9); for (const s of [-1, 1]) for (const f of [-1, 1]) pen.box('cream', x + s * 1.3 - 0.4, x + s * 1.3 + 0.4, 1.6, 2.2, z + f * 0.7 - 0.5, z + f * 0.7 + 0.5); }
+        const x = mix(-7.5, 7.5, 0.5 + 0.5 * Math.sin(t * 0.5 + r * 2)); pen.box('shell', x - 0.5, x + 0.5, 4.4, 5, z - 3, z + 3); pen.box('dark', x - 0.35, x + 0.35, 2.7, 4.4, z - 0.35, z + 0.35);
       }
-      kit.sent(waits); waits.instanceColor.needsUpdate = true;
-      for (const m of [solid.material, waits.material]) { m.color.set('#ffffff'); m.userData.side.set('#e6e3da'); m.opacity = 1; }
-      return { high: 34, broad: 2 * (houseAt(1) + HOUSE[0]) + 6, mid: 2, deep: 74, tilt: 0.74, turn: 0.0, at: { masks: [xM, 0, foot(state.masks)], line: [0, 0, FAB[1] + 4], pack: [xP, 0, foot(state.pack)], back: [0, 0, back - 9] }, me };
+      /* the followed one: a mask, then wafers in their box, then a package */
+      at(0, 0, 0); pen.fade = 0;
+      { const s = me.mask ? 1.9 : 1.15, h = me.mask ? 0.5 : me.packed ? 0.9 : Math.max(1.1, tall + 0.3), soft = still ? 1 : 1 - Math.exp(-dt / 0.09); for (const k of ['x', 'y', 'z']) heldAt[k] = heldAt[k] === undefined || Math.abs(heldAt[k] - me[k]) > 40 ? me[k] : mix(heldAt[k], me[k], soft); if (!(opened !== null && near > 0.5)) { pen.box('warm', heldAt.x - s, heldAt.x + s, heldAt.y, heldAt.y + h, heldAt.z - s, heldAt.z + s); if (me.rides) pen.box('dark', heldAt.x - 0.9, heldAt.x + 0.9, heldAt.y + h, HIGH, heldAt.z - 0.5, heldAt.z + 0.5); } }
+
+      const wasB = usedB, wasR = usedR; usedB = nb; usedR = nr;
+      for (let i = nb; i < wasB; i++) kit.set(boxes, i, null);
+      m4.makeScale(0, 0, 0); for (let i = nr; i < wasR; i++) rounds.setMatrixAt(i, m4);
+      kit.sent(boxes); boxes.instanceColor.needsUpdate = rounds.instanceColor.needsUpdate = rounds.instanceMatrix.needsUpdate = true;
+      boxes.material.color.set('#ffffff'); boxes.material.userData.side.set('#ebe8e0'); boxes.material.opacity = 1;
+      const low = far => mix(BELOW - 2, BELOW * 0.4, smooth(0, 0.12, far)), foot = far => mix(FAB[1] + 3, HOUSE[1] + 1, smooth(0, 0.12, far)), spots = Object.fromEntries(NAMES.map(k => { const list = state.floor.map((f, i) => (f === k ? standAt(i) : null)).filter(Boolean); if (!list.length) return [k, null]; const row = list.filter(p => p.z === list[0].z); return [k, [row.reduce((a, p) => a + p.x, 0) / row.length, 5.6, row[0].z]]; }));
+      return { l, me, broad: 2 * (houseAt(1) + HOUSE[0]) + 8, high: 24, mid: 0, deep: 2 * FAB[1] + 8, tilt: 0.7, turn: 0.17, at: { masks: [xM, low(state.masks), foot(state.masks)], pack: [xP, low(state.pack), foot(state.pack)] }, spots };
     }
   };
 }

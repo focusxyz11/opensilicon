@@ -15,7 +15,7 @@ import { WAY as wafer, DICE, BAD } from '../places/fab/wafer.js';
 import { WAY as box } from '../places/fab/box.js';
 import { WAY as mind, readAt } from '../places/fab/mind.js';
 import { TEXT, WORDS, LAST, BEST, rightAt, saysFrom } from '../engines/learn.js';
-import lap, { lapOf, goodAfter, yearsToGood, TODAY } from '../engines/lap.js';
+import lap, { lapOf, goodAfter, yearsToGood, codeOf as floorCode, floorOf, NAMES, TODAY } from '../engines/lap.js';
 import { making } from '../engines/data/making.js';
 import { DIE } from '../places/chip/size.js';
 import { LAYERS as STACK } from '../lab/atlas.js';
@@ -112,17 +112,26 @@ test('the small mind really learns: it gets better, never better than one word b
   for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 4]]) assert.equal(readAt(a, 1), readAt(b, 0), 'no word is read twice or left out where two steps meet');
 });
 
-test('a lap of the factory: near what is published, slower the fuller it is, and more than one way to learn in time', () => {
-  const line = more => lapOf({ ...TODAY, ...more }).parts.line.days, near = (a, b, by) => assert.ok(Math.abs(a / b - 1) < by, `${a}, published ${b}`);
+test('a lap of the factory: near what is published, one kind sets the pace, and more than one way to learn in time', () => {
+  const line = more => lapOf({ ...TODAY, ...more }).parts.line.days, near = (a, b, by) => assert.ok(Math.abs(a / b - 1) < by, `${a}, published ${b}`), put = (...swaps) => { const floor = [...TODAY.floor]; for (const [i, k] of swaps) floor[i] = k; return floor; };
   near(line(), making('one-at-a-time', 'usual'), 0.1);
-  near(line({ together: 1 }), making('one-at-a-time', 'promised'), 0.2);
+  /* what is promised for one wafer at a time lies between a calm line and one as busy as it can be */
+  assert.ok(line({ together: 1, start: 0.3 }) < making('one-at-a-time', 'promised') && line({ together: 1, start: 0.38 }) > making('one-at-a-time', 'promised'));
   /* the parts are the whole, and every wafer is worked on for as long, however long it waits */
-  for (const s of [TODAY, { full: 0.6, together: 4, masks: 0, pack: 0.5 }]) { const l = lapOf(s); near(l.work + l.box + l.queue + l.road, l.days, 1e-9); near(l.work, lapOf(TODAY).work, 1e-9); }
-  for (let u = 0.45; u < 0.97; u += 0.05) assert.ok(line({ full: u }) > line({ full: u - 0.05 }));
-  for (let n = 2; n <= 25; n++) assert.ok(line({ together: n }) > line({ together: n - 1 }) && lapOf({ ...TODAY, together: n }).wafers > lapOf({ ...TODAY, together: n - 1 }).wafers, 'a smaller box hurries, and costs wafers');
+  for (const s of [TODAY, { start: 0.6, together: 4, masks: 0, pack: 0.5, floor: put([4, 'print']) }]) { const l = lapOf(s); near(l.work + l.box + l.queue + l.road, l.days, 1e-9); near(l.work, lapOf(TODAY).work, 1e-9); }
+  for (let u = 0.35; u < 1.05; u += 0.05) assert.ok(line({ start: u }) > line({ start: u - 0.05 }));
+  /* the busiest kind has the longest wait, and no more comes out than it can take */
+  const today = lapOf(TODAY), full = lapOf({ ...TODAY, start: 1.2 });
+  assert.equal(today.worst, 'print'); assert.equal(NAMES.reduce((a, k) => (today.waits[k] > today.waits[a] ? k : a)), 'print');
+  assert.ok(full.held && full.wafers < 1.1 && full.busy.print <= 0.98 + 1e-9);
+  /* one machine that prints for one that covers: the wait before printing falls, the wait before covering grows */
+  const swapped = lapOf({ ...TODAY, floor: put([4, 'print']) });
+  assert.ok(swapped.waits.print < today.waits.print && swapped.waits.cover > today.waits.cover && swapped.days < today.days);
+  assert.deepEqual(lapOf({ ...TODAY, floor: TODAY.floor.map(k => (k === 'fill' ? 'print' : k)) }).missing, ['fill']);
+  assert.deepEqual(floorOf(floorCode(put([4, 'print'], [19, 'fill']))), put([4, 'print'], [19, 'fill']));
   assert.ok(Math.abs(goodAfter(yearsToGood(100) * 365 / 100) - 0.8) < 1e-9);
-  /* today's line fails, one roof alone fails, one wafer at a time alone fails; and these all win */
-  const says = more => runEngine(lap, { ...TODAY, ...more }).why;
-  for (const o of [{}, { masks: 0, pack: 0 }, { together: 1 }, { full: 0.5 }]) assert.notEqual(says(o), 'works', JSON.stringify(o));
-  for (const o of [{ full: 0.7, together: 5, pack: 0 }, { full: 0.7, together: 5, masks: 0 }, { full: 0.6, masks: 0, pack: 0 }, { full: 0.8, together: 3, masks: 0, pack: 0 }]) assert.equal(says(o), 'works', JSON.stringify(o));
+  /* no single change is enough; and these all win */
+  const says = more => { const s = { ...TODAY, ...more }; return runEngine(lap, { ...s, floor: floorCode(s.floor) }).why; };
+  for (const o of [{}, { masks: 0, pack: 0 }, { together: 1 }, { together: 8 }, { start: 0.6 }, { floor: put([4, 'print']) }]) assert.notEqual(says(o), 'works', JSON.stringify(o));
+  for (const o of [{ start: 0.7, masks: 0, pack: 0 }, { start: 0.55, together: 8, pack: 0 }, { start: 0.55, together: 8, masks: 0 }, { start: 0.8, together: 12, masks: 0, pack: 0, floor: put([4, 'print']) }]) assert.equal(says(o), 'works', JSON.stringify(o));
 });
