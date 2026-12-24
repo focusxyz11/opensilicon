@@ -16,6 +16,7 @@ const D = k => figure('moving-on-chip', k).value, H = k => figure('shared-memory
 export const BITS = 16;
 export const TICK = 1e6 / H('clock');                     // ps, at the highest voltage
 export const STRETCH = TICK / D('time');                  // mm a number gets on in a tick
+export const LIGHT = 299792458;                          // m/s: the speed of light, by definition of the metre
 const PER_MM = D('energy') / D('bits') * BITS / figure('energy-moving-data', 'add').value;   // adds
 
 export default {

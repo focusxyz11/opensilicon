@@ -19,7 +19,7 @@ import oneWord from '../engines/word.js';
 import mind from '../engines/next.js';
 import cooling, { WARM } from '../engines/cooling.js';
 import { GOAL } from '../engines/copies.js';
-import trip, { BITS, STRETCH } from '../engines/trip.js';
+import trip, { BITS, STRETCH, LIGHT } from '../engines/trip.js';
 
 const nm = (k, id = 'ibm-2nm-nanosheet') => `${figure(id, k).value} nm`;
 const sig2 = x => { const p = 10 ** (Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p; };
@@ -76,7 +76,7 @@ const addsNumbers = () => {
 /* a number's way over the chip (engines/trip.js): how far in a tick, what a millimetre and the whole width of it take, and how long a real fetch does */
 const tripNumbers = () => {
   const t = far => runEngine(trip, { far }).values, asked = k => String(Math.round(figure('shared-memory-measured', k).value));
-  return { tripBits: String(BITS), stretch: `${STRETCH.toFixed(1)} mm`, perMm: String(Math.round(t(1).energy)), acrossAdds: String(Math.floor(t(Math.sqrt(figure('nvidia-h100', 'die').value)).energy / 10) * 10), askedNear: asked('near'), askedFar: asked('far') };
+  return { tripBits: String(BITS), stretch: `${STRETCH.toFixed(1)} mm`, perMm: String(Math.round(t(1).energy)), acrossAdds: String(Math.floor(t(Math.sqrt(figure('nvidia-h100', 'die').value)).energy / 10) * 10), sharedHolds: `${figure('nvidia-gh100-plan', 'shared').value} MB`, sharedPart: (Math.floor(figure('nvidia-h100', 'holds').value * 1000 / figure('nvidia-gh100-plan', 'shared').value / 100) * 100).toLocaleString('en-US'), askedNear: asked('near'), askedFar: asked('far') };
 };
 const HOT = 125;   // °C: the hottest run of the measured switch
 const fixed = () => {
@@ -125,6 +125,7 @@ export const needOf = v => runEngine(flip, { supply: v }).values.heat;
 /* how long a gate takes at a voltage, in words, against its fastest */
 const slowness = supply => { const n = runEngine(adder, { supply: Math.max(V_LOW, Math.min(V_TOP, supply)) }).values.longer; return n < 1.05 ? say('asFast') : say('timesLong', n < 10 ? n.toFixed(1) : String(Math.round(n))); };
 export const valuesAt = s => ({
+  lightFar: `${Math.round(runEngine(trip, { far: STRETCH, supply: Math.max(V_LOW, Math.min(V_TOP, s.supply)) }).values.ns * LIGHT / 1e7)} cm`,
   slowness: slowness(s.supply), toOpen: count(runEngine(oneWord, { supply: 1 }).values.electrons * s.supply),
   ...waitWords(s.answers ?? 1, s.change), ...drawn(s.answers ?? 1, s.change),
   ...(kept ??= fixed()), ...Object.fromEntries(Object.entries(jobAt(s.far ?? 1)).map(([k, v]) => [k, share(v)])),

@@ -42,7 +42,7 @@ test('from every place there is a way to every other, along lanes, with few corn
 });
 
 const make = () => { const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }; return createTrip(stage, createBoxes(stage)); };
-const STEP = { zoom: find('chip/larger').at.zoom, level: 2, style: styleAt({ larger: 1 }), heat: 0, dt: 1 / 60, still: false, held: false, room: [255, 172, 1270, 595], unit: 800, size: [1440, 900], small: false, set: { supply: V_TOP }, wait: { pace: 1 } };
+const STEP = { zoom: find('chip/larger').at.zoom, level: 2, style: styleAt({ larger: 1 }), heat: 0, dt: 1 / 60, still: false, held: false, room: [255, 172, 1270, 595], unit: 800, size: [1440, 900], small: false, wider: 1, close: null, set: { supply: V_TOP }, wait: { pace: 1 } };
 const go = (t, seconds, more = {}) => { for (let i = 0; i < seconds * 60; i++) t.update({ ...STEP, ...more }); };
 
 test('by itself it goes to a calculator and back; once a hand has sent it, it goes only where it is sent', () => {
