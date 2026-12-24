@@ -9,12 +9,15 @@ import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
 import { createBoxes } from '../kit/boxes.js';
 import { styleAt } from '../kit/styles.js';
 import { weightsAt } from '../kit/levels.js';
-import { CHIP, NEAR, STACK, FLOORS, PLACES, UNDER, BOARD, FLOOR, TOP, ROAD_LONG } from '../places/package/size.js';
+import { CHIP, NEAR, STACK, FLOORS, PLACES, UNDER, BOARD, FLOOR, TOP, ROAD_LONG, missing } from '../places/package/size.js';
 import { createPackage, wayAt, FRAMES } from '../places/package/index.js';
 import { DIE, VIEW } from '../places/chip/size.js';
 import { focusAt, poseAt } from '../places/chip/index.js';
 import { figure } from '../engines/data/facts.js';
 import { ROAD } from '../engines/wait.js';
+import { STACKS } from '../engines/pack.js';
+import { pack } from '../places/packed/plate.js';
+import { createBuilder } from '../places/stack/parts.js';
 import { PLACES as ATLAS } from '../lab/atlas.js';
 import { valuesAt } from '../lab/numbers.js';
 
@@ -48,9 +51,9 @@ test('a stack can be taken off and put back, and what is left is said', () => {
   on.act.do(); at(0);
   const off = place.pick(...down(p.x, p.z), V);
   assert.ok(off.boxes[0][3] > on.boxes[0][3] + 1e6, 'it stands higher');
-  assert.match(off.line, /^4 are left, with 64 GB and a road of 1\.8/);
+  assert.match(off.line, /^What is left: 4 stacks, 64 GB, and a road of 1\.8/);
   place.pick(...down(PLACES[0].x, PLACES[0].z), V).act.do(); at(0);
-  assert.match(place.pick(...down(p.x, p.z), V).line, /48 GB.*too little/);
+  assert.match(place.pick(...down(p.x, p.z), V).line, /48 GB.*too little/i);
   off.act.do(); at(0);
   assert.equal(place.pick(...down(p.x, p.z), V).boxes[0][3], on.boxes[0][3]);
   assert.equal(place.pick(...down(0, 0), V).act.go, 'chip/real');
@@ -60,6 +63,34 @@ test('a stack can be taken off and put back, and what is left is said', () => {
   hold({ dy: -1e4 }); at(0);
   assert.ok(place.pick(o, d, V).boxes[0][3] > 1e6);
   assert.equal(place.grab({ o: [0, 1e8, 0], d: [0, -1, 0] }), null);
+});
+
+test('what the hand takes off is off in the machine, said once; and what is set elsewhere is seen here', () => {
+  const { place, at } = made(), set = { road: ROAD, stacks: STACKS }, said = [], see = (zoom = 0, level = 0) => at(zoom, level, { set, pull: (k, v) => { said.push(`${k} ${v}`); set[k] = v; } });
+  const stacks = PLACES.map((p, i) => i).filter(i => !PLACES[i].blank), up = () => { see(); return stacks.filter(i => place.pick(...down(PLACES[i].x, PLACES[i].z), V).key === 'memoryOff'); }, click = i => place.pick(...down(PLACES[i].x, PLACES[i].z), V).act.do();
+  see(); click(4); for (let k = 0; k < 5; k++) see();
+  assert.deepEqual(said, ['stacks 4'], 'once, and not in every picture');
+  click(3); see(); assert.equal(said.length, 1, 'the blank holds nothing');
+  /* by the hand: only when it is really off */
+  const [o, d] = down(PLACES[0].x, PLACES[0].z), hold = place.grab({ o, d });
+  hold({ dy: -5 }); see(); assert.equal(set.stacks, 4);
+  for (let k = 0; k < 6; k++) { hold({ dy: -60 }); see(); }
+  assert.deepEqual(said, ['stacks 4', 'stacks 3']);
+  /* gone into the chip, to the cut, and away: they stay off, and the plate on the stack misses the same */
+  for (const [z, l] of [[LAST / 2, 0], [LAST, 0], [0, 1], [-1, 0]]) { see(z, l); for (const s of z < 0 || z === LAST ? [] : place.spots()) assert.ok(s.boxes.flat().every(Number.isFinite), s.id); }
+  assert.deepEqual(up(), [0, 4]); assert.deepEqual(missing(3).sort(), [0, 4]);
+  for (let n = 0; n <= STACKS; n++) { set.stacks = n; assert.equal(up().length, STACKS - n); if (n === 3) assert.deepEqual(up(), [0, 4], 'the ones the hand chose'); if (n && n < 3) assert.ok([0, 4].every(i => up().includes(i))); }
+  assert.equal(said.length, 2, 'what comes from elsewhere is not said back');
+});
+
+test('the plate on the stack misses a stack too: its road is empty, and without room for the mind nothing runs', () => {
+  const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, kit = createBoxes(stage), group = new THREE.Group(), plate = pack(stage, group, createBuilder(stage, kit, group)), balls = group.children.find(c => c.geometry.type === 'SphereGeometry'), m = new THREE.Matrix4();
+  const runs = stacks => { plate.update(3, { busy: 0.4, still: true, set: { stacks } }); let n = 0; for (let i = 0; i < balls.count; i++) { balls.getMatrixAt(i, m); if (m.elements[0] > 0.01) n++; } return n; }, spot = id => plate.spots.find(s => s.id === id);
+  const all = runs(STACKS), one = runs(STACKS - 1);
+  assert.ok(Math.abs(one / all - (STACKS - 1) / STACKS) < 0.05, `${one} of ${all}`);
+  assert.equal(spot('memory').boxes.length, STACKS - 1); assert.equal(spot('road').boxes.length, STACKS - 1);
+  for (let n = 0; n < STACKS - 1; n++) { assert.equal(runs(n), 0); for (const id of ['memory', 'road']) { assert.ok(spot(id).boxes.length); assert.equal(!!spot(id).name, n > 0); } }
+  assert.equal(runs(undefined), all, 'and where nobody says how many, all are there');
 });
 
 test('at the cut each thin chip is there, its way to the chip lights up, and the stack opens where it is asked to', () => {
