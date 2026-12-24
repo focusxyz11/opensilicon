@@ -16,4 +16,8 @@
    size: the page; unit: how many pixels a span is; room: the part of the page the words leave free; away: 0 to 1, how far
    the picture has drawn back for the page or a question; wait: how the machine does (engines/wait.js). */
 
-export const OWN = [];
+import { createPackage } from './package/index.js';
+
+export const OWN = [
+  createPackage
+];

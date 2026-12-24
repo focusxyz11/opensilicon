@@ -17,7 +17,7 @@ import adder, { DIGITS, NANDS } from '../engines/adder.js';
 import { drawnTimes } from '../places/blocks/adder.js';
 import oneWord from '../engines/word.js';
 import { GOAL } from '../engines/copies.js';
-import pack, { SIDE, EACH, GAP } from '../engines/pack.js';
+import pack, { SIDE, EACH, GAP, STACKS } from '../engines/pack.js';
 
 const nm = (k, id = 'ibm-2nm-nanosheet') => `${figure(id, k).value} nm`;
 const sig2 = x => { const p = 10 ** (Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p; };
@@ -62,7 +62,8 @@ const packNumbers = ({ road = ROAD } = {}) => {
   return {
     packSide: `${f('a100-package', 'side')} mm`, stackSide: `${SIDE} mm`, stackHigh: mm(f('memory-thin', 'stack')), chipThin: mm(f('memory-thin', 'chip')), under: mm(f('silicon-under-both', 'thick')), apart: mm(GAP),
     lanes: f('silicon-under-both', 'lanes').toLocaleString('en-US'), lane: `${f('fine-wires', 'line')} µm`, wayLong: `${f('road-at-the-edge', 'long')} mm`, ofEdge: `${v.edge < SIDE ? v.edge.toFixed(1) : SIDE} mm`, roadLayers: String(v.layers),
-    holdsAll: `${v.holds} GB`, each: `${f('silicon-under-both', 'each')} GB`, ofStack: `${EACH} GB`, mindSize: `${f('one-mind', 'size')} GB`
+    holdsAll: `${v.holds} GB`, each: `${f('silicon-under-both', 'each')} GB`, ofStack: `${EACH} GB`, mindSize: `${f('one-mind', 'size')} GB`,
+    holds: `${v.holds} GB`, stacks: String(STACKS), stays: word('package.said.fits')   // with nothing taken out: its place says these again when something is
   };
 };
 const HOT = 125;   // °C: the hottest run of the measured switch
