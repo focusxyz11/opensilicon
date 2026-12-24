@@ -84,7 +84,7 @@ export const LINKS = {
   'blocks.bump': { also: ['topwires/real.power', 'wiring/real.supply', 'gate/real.supplyRail'] },
   'chip.skin': { also: ['wiring/real.supply', 'lowwires/real.published'], asks: 'geometry' },
   'chip.silicon': { also: ['atom/real.silicon', 'switch/cutaway.silicon'] },
-  'chip.switches': { tries: 'supply', also: ['switch/cutaway.gate', 'gate/cutaway.n'] },
+  'chip.switches': { also: ['switch/cutaway.gate', 'gate/cutaway.n'] },
   'chip.layer': { also: ['wiring/real.guessed', 'lowwires/real.published', 'topwires/real.power'] },
   'chip.coat': { also: ['chip/real.chip', 'topwires/real.power'] },
   'chip.bumps': { also: ['package/stack.chip', 'blocks/real.bump', 'gate/real.supplyRail'] },

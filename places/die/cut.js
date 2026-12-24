@@ -84,7 +84,7 @@ export function createCut(stage, kit) {
       if (!k) { glass.setColorAt(0, plain.set('#dcd7cd')); put(glass, 0, [-half, half, 0, top, -PIECE.deep, 0]); return; }
       const L = LAYERS[s.i], P = L.pitch * m, seen = smooth(0.3, 0.8, m / s.most), tall = L.tall * m, h = L.wide * m / 2, me = wayDown[s.i];
       /* the glass is one block, and every second layer of it a little greyer: that is how they are told apart */
-      if (k % 2 || seen < 0.999) { glass.setColorAt(k, plain.set(k % 2 && (!small || k > 14) ? '#cbc5b8' : '#dcd7cd').lerp(copperOnWhite, 1 - seen)); const o = k % 2 ? 700 : 250, more = k % 2 || k === 1 ? 0 : 3e3 * (1 - seen); put(glass, k, [-half - o, half + o, y - more, Math.min(top, y1 + more), -PIECE.deep - o, o]); } else put(glass, k, null);
+      if ((k % 2 && (!small || k > 14)) || seen < 0.999) { glass.setColorAt(k, plain.set(k % 2 && (!small || k > 14) ? '#cbc5b8' : '#dcd7cd').lerp(copperOnWhite, 1 - seen)); const o = k % 2 ? 700 : 250, more = k % 2 || k === 1 ? 0 : 3e3 * (1 - seen); put(glass, k, [-half - o, half + o, y - more, Math.min(top, y1 + more), -PIECE.deep - o, o]); } else put(glass, k, null);
       if (seen < 0.02) return;
       const w = h * seen, clearOf = (a, b) => b < Math.min(me.from, me.to) - P * 0.8 || a > Math.max(me.from, me.to) + P * 0.8;
       const bar = (a, b, track) => { if (n < 3200 && b - a > P * 0.2 && b > -half && a < half) for (const [c, d] of track === 'front' ? around(Math.max(-half, a), Math.min(half, b)) : [[a, b]]) if (d - c > P * 0.3) put(copper, n++, track === 'front' ? [c, d, y, y + tall * seen, -4e3, out] : [half - 4e3, half + out, y, y + tall * seen, c, d]); };
@@ -186,7 +186,7 @@ export function createCut(stage, kit) {
   function look(L, s) {
     const [x0, y0, x1, y1] = s.room, tilt = 0.24, turn = 0.5, open = smooth(0, 1, q), high = DIE.thick + mix(0.62, 1, open) * APART + COAT + BUMPS.tall;
     const tall = high * Math.cos(tilt) + PIECE.deep * Math.sin(tilt) * 1.3, wide = PIECE.wide * Math.cos(turn) + PIECE.deep * Math.sin(turn), near = s.away > 0.5 ? 40 : 1;
-    const span = s.unit * Math.max(tall / Math.max(near === 1 ? 170 : near, (y1 - y0) * 1.02), wide / Math.max(near === 1 ? 120 : near, (x1 - x0) * 0.62)) / s.wider;
+    const span = s.unit * Math.max(tall / Math.max(near === 1 ? 170 : near, (y1 - y0) * 1.02), wide / Math.max(near === 1 ? 120 : near, (x1 - x0) * (s.small ? 0.55 : 0.62))) / s.wider;
     const u = Math.max(0, Math.min(1, (L - 0.1) / 0.88)), want = u < 0.25 ? u * u / 0.4375 : (u - 0.125) / 0.875;   // it starts gently, and the dial itself stops gently
     come = s.still || Math.abs(L - lastLevel) > 0.3 ? want : come + (want - come) * (1 - Math.exp(-s.dt / 0.3));
     lastLevel = L;

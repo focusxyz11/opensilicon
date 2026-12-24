@@ -27,7 +27,6 @@ export default {
     size: 'That layer is {switchHigh} high, about {switchLayers} layers of atoms. Your fingernail grows that far in about {nailSwitch}.',
     now: 'The lit wire ends at one of them and holds it ready, at {supply}.',
     without: '[[Wires|layer]] can carry a number, but never make anything of it.',
-    try: 'Lower the voltage, and watch the lit wire.',
     guess: "Their size: these are a newer chip's."
   },
   layer: {
