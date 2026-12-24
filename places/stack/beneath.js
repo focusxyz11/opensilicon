@@ -46,7 +46,7 @@ function package_(stage, group, b) {
   };
   stand(stands = LOWEST);
   return {
-    update(t, { made = 0.2, high = LOWEST, hottest = ROOM, dt = 0, still }) {
+    update(t, { made = 0.2, set: { high = LOWEST } = {}, hottest = ROOM, dt = 0, still }) {
       if (Math.abs(high - stands) > 1e-3) { stands += Math.sign(high - stands) * Math.min(Math.abs(high - stands), still ? 9 : Math.max(dt, 0.004) * 2.6); stand(stands); }
       sure += (redOf(hottest) - sure) * (still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / 0.35));
       const warm = pileAt(hottest, high), most = redOf(hottest) || 1;

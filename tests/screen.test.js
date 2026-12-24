@@ -22,6 +22,8 @@ test('no picture has more than a hundred words on it', { skip }, async () => {
     await page.goto(`${server.url}?batch=1#stack`);
     await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 120000 });
     await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+    /* with the most that is said of a machine: one that came by a link, and was changed */
+    await page.evaluate(() => { sessionStorage['open-silicon-now'] = JSON.stringify({ ways: 544, own: 1, answers: 1, high: 4, lent: 'own-544-71-4' }); });
     for (const address of new Set([...ADDRESSES, ...FOLLOWED, ...MADE].map(a => a.address))) {
       const from = await page.evaluate(a => { window.__lab.be(a); return window.__lab.frames; }, address);
       await page.waitForFunction(n => window.__lab.frames >= n, from + 45, { timeout: 120000 });
