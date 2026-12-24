@@ -185,7 +185,7 @@ export function createPackage(stage, kit) {
     kit.set(body, 0, [-wide, wide, -half, half - 1, -deep, z1]); kit.sent(body);
     /* before it turns its face is underneath; the group is turned back as it goes, so a box is always written as it lies face up */
     kit.set(face, 0, f > 0.01 ? [-wide * 0.985, wide * 0.985, half - 2 * UM, half + CHIP.skin, -deep * 0.985, z1 * 0.985] : null); kit.sent(face);
-    turner.position.y = -half + Math.sin(Math.PI * f) * 17 * MM;
+    turner.position.y = -half + Math.sin(Math.PI * f) * 11 * MM;
     turner.rotation.z = Math.PI * (1 - f);
     if (f < 0.01) turner.rotation.z = 0;   // a plain box is the same either way up, and its cut face stays in front
     plan.visible = f > 0.01; plan.position.y = half + CHIP.skin; plan.scale.set(wide * 2 / DIE.side, 1, deep * 2 / DIE.side);

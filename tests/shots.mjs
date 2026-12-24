@@ -68,6 +68,17 @@ for (const z of [0.12, 0.17, 0.25, 0.32, 0.37, 0.41, 0.46, 0.5, 0.54, 0.58, 0.64
   await shot(name);
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
+/* the package from inside: whole, cut open, with some of it taken away, and the way down to its chip */
+for (const [name, zoom, level, off] of [['package', 0, 0], ['package-off', 0, 0, [18.5e6, -55e3, 0]], ['package-between', 0, 0.55], ['package-cutaway', 0, 1], ['package-open', 0, 1, [-13.4e6, -0.4e6, 0]], ['package-turning', 0.05, 0], ['package-landing', 0.1, 0]]) {
+  if (only && !only.includes(name) && !only.includes('package')) continue;
+  await page.evaluate(([z, l]) => { const { dials: d } = window.__lab; window.__lab.at(z, l); d.was = [d.set, d.jump, d.tick]; d.set = d.jump = d.tick = () => {}; }, [zoom, level]);
+  await settle(4);
+  if (off) { await page.evaluate(p => { const l = window.__lab, [x, y] = l.project(...p); l.look(x, y); l.click(); l.look(null); }, off); await settle(40); }
+  await shot(name);
+  if (off) await page.evaluate(p => { const l = window.__lab, [x, y] = l.project(...p); l.look(x, y); l.click(); l.look(null); }, off);
+  await page.evaluate(() => { const d = window.__lab.dials; [d.set, d.jump, d.tick] = d.was; });
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
 /* the control at its lowest, where it shows in the world: the chips' fates, and the supply's own wire */
 for (const [name, z] of [['low-chip', 0.12], ['low-blocks', 0.25], ['low-wiring', 0.6]]) {
   if (only && !only.includes(name) && !only.includes('low')) continue;
