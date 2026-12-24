@@ -101,7 +101,7 @@ export default {
     whole: 'The whole stack',
     wires: 'the wires between',
     noWebgl: 'This page draws in 3D and needs WebGL, which this browser has switched off or does not have.',
-    across: '{size} across',
+    across: '{size} in view',
     lower: 'Lower the voltage',
     widen: 'Widen the road',
     atOnce: 'Ask for more answers',
