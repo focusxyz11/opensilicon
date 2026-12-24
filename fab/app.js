@@ -425,7 +425,7 @@ let followed = 0;
 /* how the whole factory is looked at; n: how far into one of its machines, 0 to 1 */
 function lineEye(f, n) {
   const wide = W0 / H0, by = 1.12 * Math.max(1, 1.45 / wide), left = small() ? 16 : 130, across = small() ? W0 - 56 : W0 - left - 70, tilt = f.tilt + dials.value('tilt');
-  const top = room.lineDare, foot = room.line - (small() ? 34 : 40), of = Math.max((f.high * Math.cos(f.tilt) + f.deep * Math.sin(f.tilt)) * H0 / (by * Math.max(110, foot - top)), 1.02 * f.broad * H0 / (by * across));
+  const top = (room.lineDare + (W0 < 1300 && !small() ? 34 : 0)), foot = room.line - (small() ? 34 : 40), of = Math.max((f.high * Math.cos(f.tilt) + f.deep * Math.sin(f.tilt)) * H0 / (by * Math.max(110, foot - top)), 1.02 * f.broad * H0 / (by * across));
   /* going into a machine: the same picture, only closer, and looked at a little more from above */
   const p = f.opened ?? { x: 0, z: 0 }, close = Math.max(16 * H0 / (by * Math.max(110, room.close - 60)), 18 * H0 / (by * W0)), low = (60 + room.close) / 2, span = Math.exp(mix(Math.log(of), Math.log(close), n));
   return ({ span, center: [p.x * n, mix(f.mid, 2.6, n), (p.z + (p.to ?? 1) * 0.5) * n], tilt: Math.max(0.05, mix(tilt, 0.68 + dials.value('tilt'), n)), turn: mix(f.turn, 0.42 * (p.to ?? 1), n) + dials.value('turn'), shade: 0.9, aside: [left * (1 - n) / 2 / W0, (mix((top + foot) / 2, low, n)) / H0 - 0.5] });
