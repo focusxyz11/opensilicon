@@ -76,6 +76,8 @@ test('a visit by mouse: a story, a question, the page, and Back from each, witho
       if (width === 1440) for (const { id } of QUESTIONS) { await page.evaluate(q => window.__lab.question.show(q), id); await until(q => window.__lab.question.now() === q && document.querySelector('.ask-reads b') && !document.querySelector('.ask-inside.away'), id); }
       /* by the keys: the note over the caption is shut first and nothing else moves; and what stands forward is moved in the picture as a hand would */
       if (width === 1440) {
+        await page.evaluate(() => window.__lab.question.show(null));
+        await until(() => window.__lab.dials.value('ask') === 0);
         await page.evaluate(() => window.__lab.be('atom/larger'));
         await until(() => location.hash === '#atom-larger');
         await page.click('.trust'); await page.keyboard.press('Escape');
