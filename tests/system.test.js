@@ -32,7 +32,7 @@ const V = valuesAt({ supply: 0.8, alive: 200, heat: 44, passes: true, reads: '0'
 test('every address is whole: it stands somewhere, says everything, asks and leads on', () => {
   for (const a of FINDINGS) {
     const w = wordsAt(a.address), at = a.address;
-    assert.equal(a.at.up ? onStack(a.at.open, a.at.deep, a.at.made) : standing(a.at.zoom, a.at.level, a.follow), a, at);
+    assert.equal(a.at.up ? onStack(a.at.open, a.at.deep, a.at.made) : standing(a.at.zoom, a.at.level, a.follow, a.at.made), a, at);
     for (const k of ['name', 'lead', 'keeps', 'guess']) assert.ok(typeof w[k] === 'string' && w[k], `${at} has no ${k}`);
     assert.ok(w.body.length && w.lead.length < 130, at);
     assert.equal(w.asks.length, a.leads.length, `${at}: one place to lead to for each question`);
@@ -117,7 +117,7 @@ test('another machine answers a problem, goes through all eight layers, and is j
     const w = ENGLISH[x.id];
     assert.ok(x.answers in MACHINES[0].troubles, `${x.id} is an answer to a problem of today's`);
     assert.match(w.whatIf, /\?$/, 'it is offered as a question');
-    assert.deepEqual(MADE.filter(a => a.machine === x.id).map(a => a.place), ['whole', ...LAYERS.map(p => p.id)], `${x.id} is carried through every layer`);
+    assert.deepEqual(MADE.filter(a => a.machine === x.id && a.level === STACK).map(a => a.place), ['whole', ...LAYERS.map(p => p.id)], `${x.id} is carried through every layer`);
     assert.deepEqual(Object.keys(w.says).sort(), Object.keys(x.says).sort());
     assert.deepEqual(Object.keys(w.lines).sort(), [...x.changes].sort(), `${x.id}: a changed layer says what it is now, and no other does`);
     /* it is better at something and worse at something: no machine wins at everything */

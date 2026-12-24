@@ -63,8 +63,8 @@ export const LAYERS = PLACES.filter(p => p.layer !== undefined), DIVE = PLACES.f
 /* The machines. answers: the trouble of today's machine it is an answer to; troubles: what can hold a machine up, as its
    engine says it (engines/wait.js), and the layer where that lies; changes: the layers it exchanges, drawn in
    places/stack/<id>.js, all others being today's; says: the whole of it and every layer, changed or not, with from and
-   leads as above. Its words are in one file, words/en/<id>.js. To add a machine: a line here, its words, its plates, and
-   its figures in the engine. */
+   leads as above; inside: what is built inside it, by place and level. Its words: words/en/<id>.js. To add one: a line here, its words,
+   its plates, its figures in the engine. */
 /* what a hand can change in today's machine, one layer at a time */
 export const SLIDERS = { package: 'road', switch: 'supply' };
 export const MACHINES = [
@@ -122,16 +122,17 @@ export const ADDRESSES = PLACES.flatMap(p => ALL_LEVELS.filter(l => p.levels[l])
 /* and every one that has its own words while something is followed */
 export const FOLLOWED = DIVE.flatMap(p => FOLLOWS.flatMap(f => LEVEL_IDS.filter(l => p.follow?.[f]?.[l]).map(l => said(p, l, f, p.follow[f][l]))));
 /* and every one of a machine other than today's: the whole of it, then its layers from the top */
-export const MADE = MACHINES.flatMap((x, m) => (m ? PLACES.filter(p => x.says[p.id]).map(p => said(p, STACK, null, x.says[p.id], m)) : []));
+export const MADE = MACHINES.flatMap((x, m) => (m ? PLACES.filter(p => x.says[p.id]).flatMap(p => Object.entries({ [STACK]: x.says[p.id], ...x.inside?.[p.id] }).map(([l, own]) => said(p, l, null, own, m))) : []));
 export const FINDINGS = [...ADDRESSES, ...FOLLOWED, ...MADE];
 const byAddress = new Map(FINDINGS.map(a => [a.address, a]));
 export const has = address => byAddress.has(address);
 export function find(address) { const a = byAddress.get(address); if (!a) throw new RangeError(`nothing stands at "${address}" (lab/atlas.js)`); return a; }
 
-/* what stands at a zoom and a level inside the computer, and what it says while `follow` is followed */
+/* what stands at a zoom and a level inside a machine, and what it says while `follow` is followed */
 export const placeAt = zoom => DIVE.find(p => zoom < p.until) ?? DIVE.at(-1);
-export function standing(zoom, level = 0, follow = null) {
-  const p = placeAt(zoom), l = LEVEL_IDS[Math.round(level)] in p.levels ? LEVEL_IDS[Math.round(level)] : 'real';
+export function standing(zoom, level = 0, follow = null, made = 0) {
+  const p = placeAt(zoom), at = LEVEL_IDS[Math.round(level)], l = at in p.levels ? at : 'real', own = of(`${p.id}/${at}`, made);
+  if (made && has(own)) return find(own);
   return follow && p.follow?.[follow] ? find(`${p.id}/${p.follow[follow][l] ? l : 'real'}+${follow}`) : find(`${p.id}/${l}`);
 }
 /* and what stands on the stack of a machine: a plate, or the whole of it */

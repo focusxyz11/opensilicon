@@ -156,7 +156,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
   /* what is in it: every place by name, with its findings, to go to any of them */
   start.dataset.side = 'left';
   for (const p of PLACES) { const row = el('div', p.layer === undefined && p.id !== 'whole' ? 'page-row way' : 'page-row'), mine = FINDINGS.filter(f => f.place === p.id && f.machine === 'today'), of = el('p'); mine.forEach(f => of.append(button('', wordsAt(f.address).name, () => to(f.address)))); row.append(el('h4', '', word(`${p.id}.rail`)), of); list.append(row); }
-  for (const m of MACHINES.slice(1)) { const row = el('div', 'page-row machine'), of = el('p'); MADE.filter(f => f.machine === m.id).forEach(f => of.append(button('', word(`${f.place}.rail`), () => to(f.address)))); row.append(el('h4', '', word(`${m.id}.rail`)), of); list.append(row); }
+  for (const m of MACHINES.slice(1)) { const row = el('div', 'page-row machine'), of = el('p'); MADE.filter(f => f.machine === m.id).forEach(f => of.append(button('', f.level === STACK ? word(`${f.place}.rail`) : wordsAt(f.address).name, () => to(f.address)))); row.append(el('h4', '', word(`${m.id}.rail`)), of); list.append(row); }
   page.prepend(start);
   page.append(last);
 
@@ -252,7 +252,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
       }
       if (c === shown) return;
       shown = c;
-      follow.hidden = c.level === STACK;
+      follow.hidden = c.level === STACK || c.machine !== 'today';
       now.classList.add('away');
       clearTimeout(swap);
       swap = setTimeout(() => {
