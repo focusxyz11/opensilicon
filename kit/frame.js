@@ -6,7 +6,8 @@ import { LEVELS } from './levels.js';
 import { HEATS } from './styles.js';
 import { word } from '../words/index.js';
 import { MACHINES } from '../lab/atlas.js';
-import { PULL, aSecond, joules } from '../lab/numbers.js';
+import { PULL } from '../lab/numbers.js';
+import { MEASURES, FIRST, judged } from '../lab/measures.js';
 import { ROAD } from '../engines/wait.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -50,17 +51,24 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
   Object.assign(slider, { type: 'range', min: 0, max: 1, step: 0.005, value: 0 });
   slider.addEventListener('input', () => KINDS[kind].set(Number(slider.value)));
 
-  /* the race: today's machine, the same with what was changed in it, and every other; how many words a second each writes and
-     what each word takes, and under both a line as long as that is beside the most */
+  /* the race: today's machine, the same with what was changed in it, and every other, by one measure at a time (lab/measures.js),
+     with a line as long as that is beside the most. The measure's name stands over the numbers; click it, and they are judged
+     by the next. What it means is said beside it while it is pointed at */
   const race = el('div', 'race'), RUNS = [{ id: 'today', name: word('whole.machine') }, { id: 'changed', name: '' }, ...MACHINES.slice(1).map(m => ({ id: m.id, name: word(`${m.id}.rail`) }))], runs = RUNS.map(m => {
-    const b = el('button', `run ${m.id}`), name = el('b', '', m.name), [n, e] = [el('output', 'volts'), el('output', 'volts')], line = el('i'), took = el('i', 'took');
+    const b = el('button', `run ${m.id}`), name = el('b', '', m.name), n = el('output', 'volts'), line = el('i');
     b.type = 'button';
-    b.append(name, n, e, line, took);
+    b.append(name, n, line);
     b.addEventListener('click', () => { if (m.id === 'changed') return; onMachine(MACHINES.findIndex(k => k.id === m.id)); });
-    return { id: m.id, b, name, n, e, line, took };
+    return { id: m.id, b, name, n, line };
   });
   race.setAttribute('aria-label', word('lab.frame.machines'));
-  const heads = el('p', 'race-heads'); heads.append(el('span', '', word('lab.frame.race')), el('span', '', word('lab.frame.took')));
+  const heads = el('p', 'race-heads'), by = el('button', 'judge'); let chose = null, asks = false;   // the measure the visitor turned to, and whether its name is pointed at
+  const measure_ = () => MEASURES.find(m => m.id === (chose ?? FIRST[kind])) ?? MEASURES[0];
+  by.type = 'button';
+  by.addEventListener('click', () => { chose = MEASURES[(MEASURES.indexOf(measure_()) + 1) % MEASURES.length].id; });
+  for (const [on, v] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) by.addEventListener(on, e => { if (v || e.pointerType !== 'touch') asks = v; });
+  addEventListener('pointerdown', e => { if (e.target !== by) asks = false; });   // a finger does not leave: what it asked for stands until the next touch
+  heads.append(el('span', '', word('lab.frame.judged')), by);
   race.append(heads, ...runs.map(r => r.b));
   /* and at a lower voltage: how many chips still work */
   const alive = el('p', 'alive');
@@ -116,15 +124,17 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
       control.classList.toggle('used', !!changed || (what === 'answers' && v > 1) || what === 'daring');
       control.classList.toggle('has-change', !!changed);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
-      const seen = runs.filter(r => does[r.id]), most = Math.max(...beside.map(d => d.all)), dear = 1.5 * Math.max(...beside.map(d => d.energy));   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to a word's energy has room over that
+      const m = measure_(), named = word(`lab.measures.${m.id}.name`), most = (m.less ? 1.5 : 1) * Math.max(...beside.map(d => judged(m, d).v));   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that
+      if (by.textContent !== named) by.textContent = named;
+      race.classList.toggle('less', !!m.less);
       for (const r of runs) {
         const d = does[r.id];
         r.b.hidden = !d;
         if (!d) continue;
         if (r.id === 'changed' && r.name.textContent !== changed) r.name.textContent = changed;
-        for (const [e, t] of [[r.n, aSecond(d.all)], [r.e, joules(d.energy)]]) if (e.textContent !== t) e.textContent = t;
-        r.took.style.scale = `${Math.min(1, Math.max(0.03, d.energy / dear)).toFixed(4)} 1`;
-        r.line.style.scale = `${Math.min(1, Math.max(0.03, d.all / most)).toFixed(4)} 1`;
+        const { v, said } = judged(m, d), t = said ?? word('lab.frame.none');
+        if (r.n.textContent !== t) r.n.textContent = t;
+        r.line.style.scale = `${said ? Math.min(1, Math.max(0.03, v / most)).toFixed(4) : 0} 1`;
         r.b.setAttribute('aria-pressed', r.id === which ? 'true' : 'false');
       }
     },
@@ -146,6 +156,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
     setFollow(f) { scale.style.opacity = f.toFixed(2); },
     /* t: { name, line, px, lift: how much higher it stands, so it covers nothing a hand is working on }, or null */
     setTip(t) {
+      if (asks) { const r = control.getBoundingClientRect(), w = `lab.measures.${measure_().id}`; t = { name: word(`${w}.name`), line: word(`${w}.line`), hint: word('lab.frame.another'), px: [r.left - 28, r.top], lift: 0 }; }   // over the control, for the slider and its number stay in sight
       tip.classList.toggle('on', !!t?.name);
       if (!t?.name) return;
       if (tipName.textContent !== t.name) tipName.textContent = t.name;
