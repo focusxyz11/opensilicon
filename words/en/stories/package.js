@@ -11,7 +11,7 @@ export default {
   memory: {
     is: 'Thin chips on each other, joined by wires that go straight through them. Their numbers reach [[the chip|chip]] over [[the road|road]].',
     size: '{stackSide} wide and {stackHigh} high, made of eight chips.',
-    now: 'Five stacks hold {holdsAll}. The mind takes {mindSize} of it.',
+    now: 'All five stacks together hold {holdsAll}. The mind takes {mindSize} of it.',
     without: 'The mind would have no place, and the chip nothing to add.',
     try: 'Ask for more answers at once. Each needs room here too.',
     guess: 'Eight chips a stack: so it was in an older package.'
