@@ -1,22 +1,68 @@
-/* One field of parts joined by chance, with its way across lit; and how suddenly a way across appears, at this size. */
-import engine, { chanceOf } from '../engines/field.js';
-import { pct, whole } from '../kit/say.js';
+/* Two shores, and parts scattered on the water between them. Light goes from the left shore over every part that touches a
+   lit one; whether it gets to the other side is a matter of all of them. The hand pulls the reach they all have, lets more
+   of them in, and puts any one somewhere else. Red are those the crossing hangs on. Every second time a part needs two. */
+import engine, { FAR, LEAST, LONG, NEAR, SHORT, asInput, scattered } from '../engines/across.js';
+import { hands } from '../kit/hands.js';
+import { whole } from '../kit/say.js';
 
-const curves = new Map(), curve = n => { if (!curves.has(n)) curves.set(n, Array.from({ length: 51 }, (_, k) => chanceOf(n, k / 50))); return curves.get(n); };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t;
+const page = typeof window !== 'undefined', narrow = () => page && innerWidth < 720, most = () => (narrow() ? 40 : 100), still = page && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* the fields: in each the light can be brought across, and by no single pull */
+const FIELDS = { wide: [113, 9, 126, 10], narrow: [4, 150, 179, 94] }, fieldOf = turn => FIELDS[narrow() ? 'narrow' : 'wide'][turn % 4], acrossOf = () => (narrow() ? SHORT : LONG);
+const H = hands('emergence', { reach: 0.095, parts: 50, moved: {} }, (u, v, s) => { s.reach = mix(NEAR, FAR, u); s.parts = Math.round(mix(LEAST, most(), v)); });
+const DARK = [220, 216, 205], LIT = [242, 208, 153], tone = t => `rgb(${DARK.map((d, k) => Math.round(mix(d, LIT[k], t)))})`;
+/* where every part is drawn just now and how bright it is, and the far shore: light goes on from one to the next */
+let shown = [], far = 0, was = 0, tick = 0;
+
 export default {
-  engine, start: [0.42, 0.5], two: true, better: 'low',
-  input: (u, v) => ({ links: u, across: 3 + Math.round(v * 27) }),
-  read: (o, say, i) => ({ reads: [[pct(o.values.chance, 0), 'chance'], [pct(i.links, 0), 'links'], [whole(o.parts ** 2), 'parts']], score: i.links, said: pct(i.links, 0) }),
-  draw(g, o, say, i) {
-    const { P, B, lab } = g, n = o.parts, wide = B.w > 560, S = wide ? Math.min(B.h - 24, B.w * 0.44) : Math.min(B.h * 0.54, B.w), x0 = wide ? B.x + (B.w * 0.46 - S) / 2 : B.x + (B.w - S) / 2, y0 = B.y + 24, s = S / n, at = k => [x0 + (k % n + 0.5) * s, y0 + (Math.floor(k / n) + 0.5) * s];
-    for (const [, a, b] of o.there) { const on = o.onWay(a) && o.onWay(b); g.line([at(a), at(b)], on ? P.accent : P.ink, on ? Math.max(2, s * 0.24) : Math.max(1, s * 0.12), null, on ? 1 : 0.45); }
-    for (let k = 0; k < n * n; k++) { const p = at(k), on = o.onWay(k); g.dot(p[0], p[1], Math.max(1.4, s * (on ? 0.23 : 0.17)), on ? P.accent : P.ink, on ? 1 : 0.6); }
-    lab(x0 + S / 2, B.y - 4, say('labels.field'), 'c');
-    const px = wide ? B.x + B.w * 0.55 : B.x, py = wide ? y0 : y0 + S + 34, w = B.x + B.w - px, h = B.y + B.h - py - 24, X = u => px + w * u, Y = c => py + h * (1 - c);
-    g.line([[px, py + h], [px + w, py + h]], P.faint);
-    for (const m of [4, 30]) g.line(curve(m).map((c, k) => [X(k / 50), Y(c)]), P.quiet, 1.2, null, 0.6);
-    g.line(curve(n).map((c, k) => [X(k / 50), Y(c)]), P.ink, 2.6);
-    g.knob(X(i.links), Y(o.values.chance));
-    lab(px + w / 2, py - 28, say('labels.chance'), 'c'); lab(px, py + h + 8, say('labels.none')); lab(px + w, py + h + 8, say('labels.all'), 'r');
-  }
+  engine, two: true, better: null,
+  get start() { const kept = H.begin(); if (kept) return kept; H.s.moved = {}; shown = []; far = 0; return [((narrow() ? 0.085 : 0.095) - NEAR) / (FAR - NEAR), (most() / 2 - LEAST) / (most() - LEAST)]; },
+  input: (u, v) => { const s = H.state(u, v); return { parts: s.parts, reach: s.reach, across: acrossOf(), need: 1 + s.turn % 2, field: fieldOf(s.turn), ...asInput(s.moved) }; },
+  read: (o, say, i) => ({ reads: [[whole(o.values.lit), 'lit', false, { n: whole(i.parts) }], [whole(o.values.links), 'links'], o.arrives ? [whole(o.values.weak), o.values.weak === 1 ? 'one' : 'weak', o.values.weak > 0] : ['0', 'over', true]], score: null, said: say(o.values.moved ? 'labels.byHand' : 'labels.byChance', { parts: whole(i.parts), links: whole(o.values.links), n: whole(o.values.moved) }) }),
+  draw: H.draw((g, o, say, i, h) => {
+    const { c, P, B, W, lab } = g, wide = B.w > 560, all = most(), n = o.at.length, x0 = wide ? Math.max(56, B.x - 60) : B.x, w = W - 2 * x0, S = w / i.across, foot = 34, top = wide ? B.y : B.y + 4, tall = B.y + B.h - foot - top, tilt = Math.min(1, tall / S), y0 = top + (tall - S * tilt) / 2, X = x => x0 + x * S, Y = y => y0 + y * S * tilt;
+    const now = performance.now(), dt = clamp((now - was) / 1000, 0.001, 0.05); was = now;
+    const ry = B.y + B.h - 6, pitch = Math.min(10, B.w / all), rx = B.x + (B.w - pitch * all) / 2, row = k => [rx + (k + 0.5) * pitch, ry], by = scattered(i.across, i.field);
+
+    /* each goes to its place; a lit one brightens once one beside it is bright */
+    const beside = Array.from({ length: n }, () => []); for (const [a, b] of o.pairs) { beside[a].push(b); beside[b].push(a); }
+    const first = !shown.length; if (first) shown = Array.from({ length: all }, (_, k) => ({ x: 0, y: 0, in: k < n ? 1 : 0, glow: 0 }));
+    const go = still ? 1 : 1 - Math.exp(-dt / 0.14);
+    let moving = false;
+    for (let k = 0; k < all; k++) {
+      const s = shown[k], to = k < n ? [X(o.at[k][0]), Y(o.at[k][1]), 1] : [...row(k), 0], mine = h.held === `part${k}`;
+      if (first) [s.x, s.y] = to;
+      s.x = mine ? to[0] : mix(s.x, to[0], go); s.y = mine ? to[1] : mix(s.y, to[1], go); s.in = mix(s.in, to[2], go);
+      const lit = k < n && o.step[k] >= 0, due = lit && (o.step[k] === 0 || beside[k].some(j => shown[j].glow > 0.4 && o.step[j] < o.step[k])), want = lit ? (due || s.glow > 0.4 ? 1 : s.glow) : k < n && o.seen[k] ? 0.4 * Math.min(1, s.glow + 0.4) : 0;
+      s.glow = still ? (lit ? 1 : want) : mix(s.glow, want, 1 - Math.exp(-dt / (lit ? 0.09 : 0.2)));
+      if (Math.abs(s.x - to[0]) + Math.abs(s.y - to[1]) > 0.3 || Math.abs(s.in - to[2]) > 0.01 || (lit && s.glow < 0.99) || Math.abs(s.glow - want) > 0.01) moving = true;
+    }
+    const over = o.arrives && o.at.some((p, k) => p[0] >= i.across - i.reach && shown[k].glow > 0.7);
+    far = still ? +o.arrives : mix(far, over ? 1 : 0, 1 - Math.exp(-dt / 0.3)); if (Math.abs(far - (o.arrives ? 1 : 0)) > 0.01) moving = true;
+    if (moving) h.ease('again', ++tick);
+
+    /* the shores, and the land the parts make between them */
+    const shore = (a, b, t) => { const G = c.createLinearGradient(a, 0, b, 0); G.addColorStop(0, `${tone(t).slice(0, -1)}, 0)`.replace('rgb', 'rgba')); G.addColorStop(wide ? 0.55 : 0.1, tone(t)); G.addColorStop(1, tone(t)); c.fillStyle = G; c.fillRect(Math.min(a, b), high, Math.abs(b - a), low - high); }, high = top - 8, low = top + tall + 8;
+    c.save(); c.beginPath(); c.rect(0, high, W, low - high); c.clip();
+    shore(wide ? -70 : -80, X(0), 1); shore(W + (wide ? 70 : 80), X(i.across), far);
+    const R = i.reach * S, order = [...Array(all).keys()].sort((a, b) => shown[a].glow - shown[b].glow);
+    for (const k of order) { const s = shown[k]; if (s.in < 0.02) continue; c.fillStyle = tone(s.glow); c.beginPath(); c.ellipse(s.x, s.y, R * s.in, R * tilt * s.in, 0, 0, 7); c.fill(); }
+    const calm = clamp(2.6 * n / Math.max(1, o.pairs.length), 0.2, 1);   // the more links, the fainter each
+    for (const [a, b] of o.pairs) { const lit = Math.min(shown[a].glow, shown[b].glow); g.line([[shown[a].x, shown[a].y], [shown[b].x, shown[b].y]], P.ink, 1.2, null, (0.12 + 0.4 * lit) * calm); }
+    c.restore();
+    for (let k = 0; k < all; k++) { const s = shown[k], weak = o.weak.includes(k) && s.glow > 0.8, on = h.over === `part${k}`; if (weak) g.dot(s.x, s.y, 5.5, P.hot); else g.dot(s.x, s.y, on ? 5 : k < n ? 2.8 : 2, on ? P.accent : P.ink, on ? 1 : k < n ? 0.4 + 0.5 * s.glow : 0.55); if (on) { c.strokeStyle = P.accent; c.lineWidth = 1.5; c.beginPath(); c.ellipse(s.x, s.y, R, R * tilt, 0, 0, 7); c.stroke(); } }
+
+    /* what the hand finds: the reach of one, which is the reach of all; those that wait; and every part */
+    const off = p => Math.hypot(p[0] - i.across / 2, 2 * (p[1] - 0.5)), mid = by.slice(0, LEAST).reduce((a, p, k) => (off(p) < off(by[a]) ? k : a), 0), m = shown[mid], knob = [m.x + R, m.y], gate = rx + n * pitch;
+    c.strokeStyle = P.accent; c.lineWidth = 2; c.beginPath(); c.ellipse(m.x, m.y, R, R * tilt, 0, 0, 7); c.stroke();
+    for (let k = 0; k < n; k++) g.dot(...row(k), 1.5, P.faint, 0.8);
+    h.hold('parts', { at: [gate, ry], on: [gate - 24, ry - 20, B.x + B.w - gate + 24, 40], by: [pitch, 0], to: ([x], s) => { s.parts = clamp(Math.round((x - rx) / pitch), LEAST, all); } });
+    h.hold('reach', { at: knob, by: [2, 0], to: ([x], s) => { s.reach = clamp((x - m.x) / S, NEAR, FAR); } });
+    const to = p => { if (Math.hypot(p[0] - knob[0], p[1] - knob[1]) < 18) return -1; let a = -1, d = Math.max(20, R); for (let k = 0; k < n; k++) { const q = Math.hypot(p[0] - shown[k].x, (p[1] - shown[k].y) / (R > 20 ? tilt : 1)); if (q < d) { d = q; a = k; } } return a; };
+    for (let k = 0; k < n; k++) h.hold(`part${k}`, { at: [shown[k].x, shown[k].y], near: p => to(p) === k, by: [S / 40, S * tilt / 40], to: ([x, y], s) => { s.moved = { ...s.moved, [k]: [clamp((x - x0) / S, 0, i.across), clamp((y - y0) / S / tilt, 0, 1)] }; } });
+    g.knob(gate, ry); g.knob(...knob);
+    if (i.need > 1) { const k = o.at.findIndex((p, k) => o.step[k] < 0 && o.seen[k] === 1 && !h.held); if (k >= 0) lab(clamp(shown[k].x, B.x + 40, B.x + B.w - 40), shown[k].y + 8, say('labels.two'), 'c', true); }
+    h.way(B.x, high - 24, say('labels.gates'), 'blocks/stack.adder');
+    h.way(B.x + B.w, high - 24, say('labels.sums'), 'mind/stack.next', 'r');
+  })
 };

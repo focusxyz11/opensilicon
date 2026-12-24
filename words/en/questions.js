@@ -142,17 +142,17 @@ export default {
   emergence: {
     ask: 'Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?',
     stands: 'No part here reaches across. Then, all at once, together they do.',
-    drag: 'Drag across for more links, up for more parts.',
-    dare: 'Get across nine times in ten, with as few links as you can.',
-    won: 'With {score} of the links. What did the extra parts give you that no part has?',
-    lost: 'Not often enough yet.',
-    reads: { chance: 'of such fields get across', links: 'of the links are there', parts: 'parts' },
-    labels: { field: 'one field', chance: 'how often a way across appears', none: 'no links', all: 'every link' },
+    drag: 'Pull the blue ring. Let more parts in. Drag any part.',
+    dare: 'Bring the light across, so that no single part can break it.',
+    won: '{score}',
+    lost: 'Not yet. Red is a part it hangs on.',
+    reads: { lit: 'of {n} parts are lit', links: 'links', weak: 'parts it hangs on', one: 'part it hangs on', over: 'ways across' },
+    labels: { two: 'needs two', gates: 'many gates: an adder', sums: 'many sums: the next word', byChance: '{parts} parts, {links} links, all by chance. Which part does it?', byHand: '{parts} parts, {links} links, {n} set by hand. Which part does it?' },
     chip: 'Two gates in a loop remember. Billions of them make a processor. Nothing in one of them says so.',
     ai: 'Some of what large models do seems to appear only past a certain size, which makes the next size hard to foresee.',
     beyond: 'Ant colonies, markets and weather all do what no single part does.',
     open: 'Which sudden jumps are real, and which only look sudden because of how we measure?',
-    guess: 'Links by pure chance. Nature and engineers choose theirs.'
+    guess: 'Where chance puts the parts, and that all of them reach equally far. Who touches whom, and what hangs on one, is worked out.'
   },
   moore: {
     ask: "What will be the next Moore's law?",
