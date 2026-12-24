@@ -136,7 +136,7 @@ export function createWires(stage, group, kit, half) {
   function labels(span, followed) {
     const hi = topOf({ layer: PIECE.top }, apartNow), s = halfOf(PIECE.top), piece = inView(span, 1e4, 8.9e3, 6900, 5600), name = id => ({ id, text: word(`wiring.labels.${id}`) });
     return [
-      { ...name('thick'), at: [-s * 0.9, hi, -s * 0.05], w: piece * (1 - followed) },
+      { ...name('thick'), at: [-s * 0.45, hi, s * 0.2], w: piece * (1 - followed) },
       { ...name('thin'), at: [-halfOf(3), yOf(3, apartNow), halfOf(3) * 0.75], w: piece },
       { ...name('supply'), at: [path[12].to[0], yOf(12, apartNow) + LAYERS[12].tall, path[12].to[1]], w: piece }
     ];
