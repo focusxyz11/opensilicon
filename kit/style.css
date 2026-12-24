@@ -276,7 +276,7 @@ body.stack .race { min-height: calc(20px + 3 * var(--run)); }
 body.stack:not(.whole) .race-heads { order: -2; }
 body.stack:not(.whole) .control:not(.has-change) .run[aria-pressed="true"] { order: -1; }   /* on its own plate a machine comes first */
 .race-heads, .run { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; box-sizing: border-box; flex: none; }
-.race-heads { height: 20px; } .run { height: var(--run); }
+.race-heads { height: 20px; align-items: baseline; } .run { height: var(--run); }
 .race-heads { margin: 0; font-size: 13px; color: var(--quiet); text-align: right; white-space: nowrap; }
 .race-heads span { text-align: left; }
 .judge { appearance: none; border: 0; background: none; padding: 5px 0; margin: -5px 0; font: inherit; color: var(--accent-ink); font-weight: 600; cursor: pointer; border-radius: 4px; }

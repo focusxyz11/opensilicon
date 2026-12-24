@@ -50,6 +50,9 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
   const head = el('label', 'control-head'), headName = el('span', 'control-name'), value = el('output', 'volts'), slider = el('input');
   head.append(headName, value);
   Object.assign(slider, { type: 'range', min: 0, max: 1, step: 0.005, value: 0 });
+  let held = false;
+  slider.addEventListener('pointerdown', () => { held = true; });
+  for (const up of ['pointerup', 'pointercancel']) addEventListener(up, () => { held = false; });
   slider.addEventListener('input', () => KINDS[kind].set(KINDS[kind].of(Number(slider.value))));
 
   /* the race: today's machine, the same with what was changed in it, and every other, by one measure at a time (lab/measures.js),
@@ -118,10 +121,10 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
        its name in the race, or null; runs: { today, changed, … }, each { all, energy } or null; which: the one in view;
        left: where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
     setControl({ what, v, beside, changed, runs: does, which, left, gathered }) {
-      if (what !== kind || !headName.textContent) { kind = what; headName.textContent = word(`lab.frame.${KINDS[what].name}`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
+      if (what !== kind || !headName.textContent) { kind = what; slider.value = KINDS[what].at(v); headName.textContent = word(`lab.frame.${KINDS[what].name}`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
       const k = KINDS[what], to = k.at(v), said = k.show(v);
       if (value.textContent !== said) { value.textContent = said; slider.setAttribute('aria-valuetext', said); }
-      if (k.of(Number(slider.value)) !== v) slider.value = to;   // where the hand has put it, it stays, for as long as that says the same
+      if (k.of(Number(slider.value)) !== v || (!held && document.activeElement !== slider && Math.abs(Number(slider.value) - to) > 0.002)) slider.value = to;   // where the hand has put it, it stays, for as long as that says the same
       control.classList.toggle('used', !!changed || (what === 'answers' && v > 1) || what === 'daring');
       control.classList.toggle('has-change', !!changed);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
