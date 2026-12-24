@@ -18,6 +18,7 @@ test('every slider is whole: it stands somewhere that is there, alone, goes from
   for (const s of SLIDERS) {
     assert.ok(word(`lab.sliders.${s.id}.name`));
     if (s.at.length) assert.ok(word(`lab.sliders.${s.id}.do`));
+    if (s.layer) assert.ok(!s.at.length && find(s.layer), `${s.id} is set in the picture, and changes a layer that is there`);
     if (s.among) assert.ok(s.among.length > 1 && s.among.includes(s.start), s.id); else assert.ok(s.min < s.max && s.start >= s.min && s.start <= s.max && steps(s.id) >= 1, s.id);
     assert.equal(valueAt(s.id, 0), s.among?.[0] ?? s.min, s.id); assert.ok(Math.abs(valueAt(s.id, 1) - (s.among?.at(-1) ?? s.max)) < 1e-9, s.id);
     assert.equal(valueAt(s.id, placeOf(s.id, s.start)), s.start, `${s.id}: today's can be found again`);
@@ -29,7 +30,7 @@ test('every slider is whole: it stands somewhere that is there, alone, goes from
 
 test('a slider that changes a machine: one for a layer, judged by the race, and left alone it changes nothing', () => {
   for (const [m, x] of MACHINES.entries()) {
-    const by = changes(x.id), layers = Object.values(by);
+    const by = changes(x.id), layers = Object.entries(by).filter(([k]) => !PULL[k].layer).map(([, l]) => l);
     assert.equal(new Set(layers).size, layers.length, `${x.id}: one slider for a layer`);
     for (const [k, layer] of Object.entries(by)) {
       const s = PULL[k], input = wait.inputs[k], ends = s.among ? [Math.min(...s.among), Math.max(...s.among)] : [s.min, s.max];
@@ -41,9 +42,9 @@ test('a slider that changes a machine: one for a layer, judged by the race, and 
       const all = [0, 0.25, 0.5, 0.75, 1].map(t => valueAt(k, t)).map(v => waitAt(8, m, { [k]: v }));
       assert.ok(MEASURES.some(of => new Set(all.map(w => judged(of, w).said)).size > 1), `${k} changes nothing that is judged`);
       const set = { ...asItIs(), [k]: ends.find(v => v !== s.start) };
-      assert.equal(changedIn(x.id, set), k); assert.deepEqual(Object.keys(changeOf(x.id, set)), [k]);
+      assert.deepEqual(changedIn(x.id, set), [k]); assert.deepEqual(Object.keys(changeOf(x.id, set)), [k]);
     }
-    assert.equal(changedIn(x.id, asItIs()), null);
+    assert.deepEqual(changedIn(x.id, asItIs()), []);
     assert.deepEqual(waitAt(8, m, changeOf(x.id, asItIs())), waitAt(8, m));
   }
 });
