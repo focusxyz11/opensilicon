@@ -64,7 +64,7 @@ export const LAYERS = PLACES.filter(p => p.layer !== undefined), INSIDE = PLACES
    engine says it (engines/wait.js), and the layer where that lies; changes: the layers it exchanges, drawn in
    places/stack/<id>.js, all others being today's; says: the whole of it and every layer, changed or not, with from and
    leads as above. */
-/* what a hand can change in today's machine, one layer at a time */
+/* what a hand can change in today's machine */
 export const SLIDERS = { package: 'road', switch: 'supply' };
 export const MACHINES = [
   { id: 'today', troubles: { road: 'package', full: 'package', sums: 'chip', rest: 'chip', dim: 'switch', dies: 'switch' }, changes: [] },
