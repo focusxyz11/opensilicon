@@ -16,8 +16,9 @@ export default {
   layers: {
     is: 'Each layer lets a word [[look at the others|looks]], and changes it a little by what it found there.',
     size: 'The mind this lab follows has {realLayers} of them, one after the other.',
-    now: 'For one word they take {wordSums} small sums. That is all that happens in here.',
-    without: 'One layer alone can already find the word that counts. It cannot go on from what it found to what follows from it.'
+    now: 'What they have learned takes {mindSize}. For one word they do {wordSums} small sums.',
+    without: 'One layer alone can find the word that counts, but not go on from there to what follows.',
+    try: 'Make its numbers coarser, and watch the layers. What stays?'
   },
   looks: {
     is: 'The last word is held against each [[one before it|words]]. How well the two fit is how much it looks, and all its looks together make one whole.',

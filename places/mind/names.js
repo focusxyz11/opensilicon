@@ -10,16 +10,16 @@ import { STEP, TILE, TOP, FOOT, DEEP, footOf, nearTo, thick } from './table.js';
 export function createNames(now, { stage, tiles, looks, middle, piece, turn, cover, throws, say }) {
   const is = w => word(`mind.knows.${WORDS[w]}`), told = w => (WORDS[w] === 'stop' ? word('mind.stop') : word('mind.quoted', { word: is(w) })), ofHundred = c => (c > 0 && c < 0.005 ? word('lab.numbers.lessThanOne') : String(Math.round(c * 100)));
   function telling() {
-    const { row, covered, mind, chances, said } = now();
+    const { row, covered, mind, chances, bits, said } = now();
     if (said) return { on: true, text: word(`mind.telling.${said.mine ? 'chose' : 'said'}`, { word: told(said.word), chance: ofHundred(said.how) }) };
-    const most = mind.looks.indexOf(Math.max(...mind.looks)), likely = chances.indexOf(Math.max(...chances)), fill = { most: told(row[most]), last: told(row[LAST]), likely: told(likely), chance: ofHundred(chances[likely]) };
+    const most = mind.looks.indexOf(Math.max(...mind.looks)), likely = chances.indexOf(Math.max(...chances)), fill = { most: told(row[most]), last: told(row[LAST]), likely: told(likely), chance: ofHundred(chances[likely]), bits: word('lab.numbers.bits', { n: bits }) };
     const gone = covered.indexOf(true);
-    return { on: false, text: word(`mind.telling.${!(mind.looks[most] > 0) ? 'blind' : gone >= 0 ? 'without' : 'waits'}`, { ...fill, gone: told(row[gone] ?? row[LAST]) }) };
+    return { on: false, text: word(`mind.telling.${!(mind.looks[most] > 0) ? 'blind' : gone >= 0 ? 'without' : bits < 16 ? 'coarse' : 'waits'}`, { ...fill, gone: told(row[gone] ?? row[LAST]) }) };
   }
 
   const topOf = m => [m.position.x, m.position.y + TILE[1] * m.scale.y, m.position.z];
   function labels() {
-    const { row, seen, falls, step: at, share, reach, lay, small, px, visible } = now();
+    const { row, seen, falls, finer, step: at, share, reach, lay, small, px, visible } = now();
     if (!visible || !lay) return [];
     const name = k => ({ id: k, text: word(`mind.labels.${k}`) }), out = [], token = { is: 'token', on: true }, [x0, x1, z0, z1] = lay.strip, fits = w => smooth(0.8, 1, TILE[0] * px / (is(w).length * 6.4 + 4));   // a word that is wider than its tile is left out
     for (let i = 0; i < BACK; i++) out.push({ id: 'words', text: is(row[i]), ...token, at: topOf(tiles[i]), w: fits(row[i]) * (i ? 1 : 1 - (at === 'shift' ? smooth(0, 0.4, share) : 0)) * mix(0.8, 1, seen.there[i]) });
@@ -29,6 +29,7 @@ export function createNames(now, { stage, tiles, looks, middle, piece, turn, cov
     const [fx, fz] = lay.at(BACK), over = looks.ways()[1][21].at;
     if (!small) out.push({ ...name('looks'), at: over, w: reach });
     out.push({ ...name('chances'), at: [small ? x0 + 11 : x0 + 9, TOP, z1 + 1], down: true, w: 1 });
+    if (finer) { const [from, to, w] = seen.finer, text = word('mind.labels.finer', { word: told(finer.word) }), half = (text.length * 3.55 + 7) / px; out.push({ id: 'finer', text, on: true, at: [Math.max(x0 + half, Math.min(x1 - half, mix(x0, x1, (from + to) / 2))), TOP, z0 - (small ? 4.1 : 3.7)], w }); }
     out.push({ ...name('drop'), is: 'does', do: throws, at: [lay.ball[0] - (small ? 1.5 : 0), TOP, z1 + 1], down: true, w: 1 });
     out.push({ ...name('next'), at: [fx, TOP, fz - TILE[2] / 2], w: small || at ? 0 : 1 });
     return out;
@@ -63,7 +64,7 @@ export function createNames(now, { stage, tiles, looks, middle, piece, turn, cov
     const { row, lay } = now();
     if (!lay) return [];
     const ends = [0, LAST].map(i => footOf(lay, i)), mid = boxes => [0, 1, 2].map(k => (Math.min(...boxes.map(b => b[k * 2])) + Math.max(...boxes.map(b => b[k * 2 + 1]))) / 2), of = (key, boxes) => ({ id: key, name: key, boxes, at: mid(boxes), entire: true });
-    return [of('words', row.map((_, i) => tileBox(i))), of('looks', [[ends[0][0], Math.max(ends[1][0], footOf(lay, 4)[0]), TOP, lay.high, ends[0][2] - 1, ends[1][2] + 1]]), { ...of('chances', [stripBox(), standBox()]), as: ['ball'], name: ['chances', 'drop'] }, of('next', [tileBox(BACK)])];
+    return [of('words', row.map((_, i) => tileBox(i))), of('looks', [[ends[0][0], Math.max(ends[1][0], footOf(lay, 4)[0]), TOP, lay.high, ends[0][2] - 1, ends[1][2] + 1]]), { ...of('chances', [stripBox(), standBox()]), as: ['ball'], name: ['chances', 'drop', 'finer'] }, of('next', [tileBox(BACK)])];
   }
   return { telling, labels, pick, spots };
 }

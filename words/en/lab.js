@@ -17,6 +17,7 @@ export default {
     server: "The machine: NVIDIA's DGX H100.",
     meet: 'What packages lose by sharing a word: our own sum, from eight H100 that Zhang and others measured, 2025.',
     air: 'The heat: our own sum, from its power, its fans and the measure of air.',
+    coarser: 'How often a coarser mind says another word: one person measured it on another mind, in 2026.',
     tiny: 'The words: a mind small enough to teach here. We wrote its sentences, and every number in it is learned.',
     gemma: "How large a real one is: Google DeepMind's Gemma 4, 31 billion numbers.",
     crystal: "The crystal: silicon's measure, NIST.",

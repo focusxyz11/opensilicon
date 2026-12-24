@@ -21,7 +21,7 @@ export const STACK = 'stack', HOME = 'whole/stack';
 
 export const PLACES = [
   { id: 'whole', levels: { stack: { from: ['gpu', 'busy', 'takes', 'cost', 'slips', 'word'], leads: ['package/stack', 'mind/stack', 'atom/stack'] } } },
-  { id: 'mind', layer: 0, zoom: -0.3, until: -0.22, asks: ['trust', 'copy', 'humans', 'emergence'], levels: { stack: { from: ['busy'], leads: ['mind/larger', 'package/stack', 'machine/stack'] }, larger: { from: ['tiny', 'gemma'], leads: ['mind/stack', 'package/stack', 'machine/real'] } } },
+  { id: 'mind', layer: 0, zoom: -0.3, until: -0.22, asks: ['trust', 'copy', 'humans', 'emergence'], levels: { stack: { from: ['busy', 'coarser'], leads: ['mind/larger', 'package/stack', 'machine/stack'] }, larger: { from: ['tiny', 'gemma'], leads: ['mind/stack', 'package/stack', 'machine/real'] } } },
   { id: 'machine', layer: 1, zoom: -0.14, until: -0.05, asks: ['efficiency', 'whole', 'body', 'compute'], levels: { stack: { from: ['server', 'meet'], leads: ['machine/real', 'package/stack', 'chip/real+heat'] }, real: { from: ['server', 'air'], leads: ['package/real', 'machine/real+heat'] } }, follow: { heat: { real: { from: ['air', 'takes'], leads: ['chip/real+heat', 'machine/real', 'mind/larger'] } } } },
   { id: 'package', layer: 2, zoom: 0, until: 0.07, asks: ['geometry', 'moore', 'efficiency', 'time'], levels: { stack: { from: ['gpu', 'busy', 'growth'], leads: ['package/stack~adds', 'chip/stack', 'mind/stack'] }, real: { from: ['gpu', 'stacks', 'under', 'edge'], leads: ['package/cutaway', 'chip/real', 'package/stack'] }, cutaway: { from: ['stacks', 'apart', 'under', 'edge', 'bumps'], leads: ['package/stack~adds', 'chip/real'] } },
     follow: { heat: { real: { from: ['energy'], leads: ['chip/real+heat', 'package/stack'] } } } },

@@ -18,7 +18,7 @@ import * as THREE from '../kit/vendor/three.min.js';
 import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
 import { createBoxes } from '../kit/boxes.js';
 import { createBuilder } from '../places/stack/parts.js';
-import { machine, beatOf, TEAM } from '../places/share/plate.js';
+import { machine, beatOf, TEAM } from '../places/plates/machine.js';
 import { SHARES } from '../engines/share.js';
 
 const F = (id, k) => figure(id, k).value, near = (a, b, why) => assert.ok(Math.abs(a - b) < 1e-6, `${why}: ${a}, not ${b}`);

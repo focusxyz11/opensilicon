@@ -16,7 +16,7 @@ import { focusAt, poseAt } from '../places/chip/index.js';
 import { figure } from '../engines/data/facts.js';
 import { ROAD } from '../engines/wait.js';
 import { STACKS } from '../engines/pack.js';
-import { pack } from '../places/packed/plate.js';
+import { pack } from '../places/plates/package.js';
 import { createBuilder } from '../places/stack/parts.js';
 import { PLACES as ATLAS } from '../lab/atlas.js';
 import { valuesAt } from '../lab/numbers.js';

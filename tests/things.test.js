@@ -8,6 +8,7 @@ import { THINGS, LINKS, thingsAt, splitThing, linkKey, linksOf, alsoAt } from '.
 import { byKey, byName } from '../kit/things.js';
 import { ENGLISH, part } from '../words/index.js';
 import { valuesAt } from '../lab/numbers.js';
+import { SLIDERS } from '../lab/sliders.js';
 import { weightsAt } from '../kit/levels.js';
 import { styleAt } from '../kit/styles.js';
 import { createBoxes } from '../kit/boxes.js';
@@ -84,7 +85,7 @@ test('what a thing leads to is there', () => {
   for (const [k, l] of Object.entries(LINKS)) {
     assert.ok(keys.has(k), `${k} is no thing`);
     for (const to of l.also ?? []) { const { address, id } = splitThing(to); assert.ok(has(address) && thingsAt(address).includes(id), `${k} leads to ${to}, which is not there`); }
-    if (l.tries) assert.ok(['answers', 'road', 'supply', 'daring', 'high', 'carries', 'share'].includes(l.tries), k);
+    if (l.tries) assert.ok(SLIDERS.some(s => s.id === l.tries && s.at.length), k);
     if (l.asks) assert.ok(QUESTIONS.some(q => q.id === l.asks), k);
   }
   for (const a of ALL) for (const id of thingsAt(a.address)) {

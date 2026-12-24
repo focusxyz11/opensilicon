@@ -3,60 +3,14 @@
    (engines/wait.js), 0 to 1; state.set: what a hand has set (lab/sliders.js). spots: named parts, to point at. door: the part that is the next
    layer down, [x, y, z] and how wide it is. */
 
-import { X, Z, chance, mix, smooth, wayOf, createBalls, works } from './parts.js';
+import { chance, wayOf, createBalls, works } from './parts.js';
 import { BLOCKS } from '../chip/blocks.js';
 import { DIE } from '../chip/size.js';
 
-/* Mind: words in a row, each with its layers of sums behind it. The last one looks back at all the others, some more
-   than others, and the next word comes out of it */
-export function mind(stage, group, b) {
-  const { THREE } = stage, N = 8, step = 11.6, x = i => (i - (N - 1) / 2) * step, floors = 6, tiles = [], words = [];
-  for (let i = 0; i < N; i++) {
-    words.push(b.add('memory', x(i) - 4.6, x(i) + 4.6, 0, 2.2, 10.5, 17.5));
-    for (let f = 0; f < floors; f++) tiles.push(b.add('wait', x(i) - 4.2, x(i) + 4.2, 0.5 + f * 1.55, 1.5 + f * 1.55, -14, 5));
-  }
-  /* the machine it all runs on, small, at the foot of the word that is being worked out: the plate below, seen from here */
-  const own = 0.11, at = [x(N - 1), 0, 7.8], put = (tone, x0, x1, y1, z0, z1, y0 = 0) => b.add(tone, at[0] + x0 * own, at[0] + x1 * own, y0, y1, at[2] + z0 * own, at[2] + z1 * own);
-  put('board', -47, 47, 0.16, -20, 20);
-  for (const cx of [-25, -10, 5, 20]) for (const cz of [-9.6, 9.6]) if (cx === -10 && cz > 0) { put('memory', cx - 5.4, cx + 5.4, 0.4, cz - 4.6, cz + 4.6, 0.16); put('work', cx - 1.9, cx + 1.9, 0.5, cz - 4.6, cz + 4.6, 0.16); } else put('spacer', cx - 5.6, cx + 5.6, 0.95, cz - 5.6, cz + 5.6, 0.16);
-  put('dark', -45.5, -35, 0.7, -19.4, 19.4, 0.16);
-  put('contact', 30, 37, 0.55, -17, 17, 0.16);
-  /* how much the last word looks at each of the others: drawn */
-  const look = [0.15, 0.95, 0.35, 0.1, 0.12, 0.55, 0.8], top = floors * 1.55 + 0.2, arcs = look.map((w, i) => {
-    const from = new THREE.Vector3(x(N - 1), top, -4.5), to = new THREE.Vector3(x(i), top, -4.5), high = 3.2 + (N - 1 - i) * 1.15;
-    const curve = new THREE.CubicBezierCurve3(from, new THREE.Vector3(mix(from.x, to.x, 0.12), top + high, -4.5), new THREE.Vector3(mix(from.x, to.x, 0.88), top + high, -4.5), to);
-    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 40, 0.13 + 0.5 * w, 10), new THREE.MeshStandardMaterial({ color: '#f0642f', emissive: '#f0642f', emissiveIntensity: 0.3, roughness: 0.7, transparent: true }));
-    m.castShadow = false;
-    group.add(m);
-    return m;
-  });
-  b.done();
-  return {
-    update(t) {
-      const u = (t / 3.4) % 1, out = smooth(0.72, 0.8, u) * (1 - smooth(0.97, 1, u));
-      arcs.forEach((m, i) => { const at = 0.06 + 0.07 * i, on = smooth(at, at + 0.06, u) * (1 - smooth(0.62, 0.72, u)); m.material.opacity = 0.2 + 0.8 * on; });
-      for (let i = 0; i < N; i++) for (let f = 0; f < floors; f++) { const last = i === N - 1, at = 0.1 + f * 0.1; b.tint(tiles[i * floors + f], 'wait', 'work', last ? smooth(at, at + 0.07, u) * (1 - smooth(0.9, 1, u)) : 0); }
-      const i = N - 1, y = 9 * (1 - smooth(0.7, 0.84, u));
-      b.set(words[i], out > 0.01 ? [x(i) - 4.6, x(i) + 4.6, y, y + 2.2, 10.5, 17.5] : null);
-      b.send();
-    },
-    words: Array.from({ length: N }, (_, i) => [x(i), 2.2, 14]),
-    spots: [
-      { id: 'words', boxes: [[x(0) - 4.6, x(N - 2) + 4.6, 0, 2.2, 10.5, 17.5]], at: [x(1), 2.2, 17] },
-      { id: 'layers', name: 'layers', boxes: [[x(0) - 4.2, x(N - 2) + 4.2, 0, top, -14, 5]], at: [x(3), top, 2] },
-      { id: 'looks', name: 'looks', boxes: [[x(0), x(N - 1), top + 2, top + 11, -5.5, -3.5]], at: [x(3), top + 7, -4.5] },
-      { id: 'next', name: 'next', boxes: [[x(N - 1) - 4.6, x(N - 1) + 4.6, 0, 9, 10.5, 17.5]], at: [x(N - 1), 2.2, 17], down: true },
-      { id: 'machine', boxes: [[at[0] - 5.2, at[0] + 5.2, 0, 1, at[2] - 2.3, at[2] + 2.3]], at: [at[0], 0.9, at[2]], door: true }
-    ],
-    door: { at: [at[0], 0.1, at[2]], wide: 100 * own }
-  };
-}
-
-/* Machine: its plate lies with what it shows, packages that share their work */
-export { machine } from '../share/plate.js';
-
-/* Package: its plate has a home of its own, for a hand can change it there */
-export { pack } from '../packed/plate.js';
+/* the plates of the Mind, the Machine and the Package, which a hand changes */
+export { mind } from '../plates/mind.js';
+export { machine } from '../plates/machine.js';
+export { pack } from '../plates/package.js';
 
 /* Chip: a strip across the same city of blocks that stands at Real (places/chip/blocks.js) */
 export function chip(stage, group, b) {

@@ -51,7 +51,7 @@ export const THINGS = {
    what it touches is named in its story */
 export const LINKS = {
   'mind.words': { asks: 'time' },
-  'mind.layers': { also: ['mind/larger.looks'], asks: 'emergence' },
+  'mind.layers': { tries: 'bits', also: ['mind/larger.looks'], asks: 'emergence' },
   'mind.looks': { asks: 'emergence' },
   'mind.chances': { tries: 'daring', asks: 'humans' },
   'mind.next': { also: ['mind/larger.chances'], asks: 'trust' },
