@@ -109,7 +109,7 @@ export function createUnder(stage, kit) {
       b.set(r.tray, on ? at(...TOTAL, Y, Y + 0.12 + 0.05 * on, z - 0.3, z + 0.3) : null);
       const left = done > 0 ? smooth(0.5, 0.1, done) : 1, full = r.total / 2200;
       r.shown += (full * left - r.shown) * ease(0.18);
-      b.set(r.bar, on && r.shown > 0.01 ? at(TOTAL[0] + 0.08, TOTAL[0] + 0.08 + (TOTAL[1] - TOTAL[0] - 0.16) * Math.min(1, r.shown), Y + 0.17, Y + 0.42, z - 0.22, z + 0.22) : null);
+      b.set(r.bar, on && r.shown > 0.04 ? at(TOTAL[0] + 0.08, TOTAL[0] + 0.08 + (TOTAL[1] - TOTAL[0] - 0.16) * Math.min(1, r.shown), Y + 0.17, Y + 0.42, z - 0.22, z + 0.22) : null);
       const keep = ownOf(r.j);
       let runs = 0;
       for (let i = 0; i < ABREAST; i++) {
