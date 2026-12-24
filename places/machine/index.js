@@ -13,7 +13,6 @@ import { labelsOf, part, word } from '../../words/index.js';
 import { runEngine } from '../../engines/contract.js';
 import cooling, { MOST, REST } from '../../engines/cooling.js';
 import { has } from '../../lab/atlas.js';
-import { spanAt } from '../chip/size.js';
 import { mix, smooth } from '../stack/parts.js';
 
 const LIFT = [160, 215], SLOW = 0.8;   // drawn: how far a cooler is lifted, in mm, seen from the side and from above, and how many seconds that takes
@@ -56,6 +55,8 @@ export function createMachine(stage, kit) {
   /* the bare package: another picture takes its place once one goes in */
   const stand = new THREE.Group();
   group.add(stand);
+  const goes = INTO !== 'package/stack';
+  stand.visible = !goes;   // where the Package can be gone into it stands there itself
   lay(stand, named(packageOf(0, 0)));
   /* and the cooler that lay on it, on its side on the ground. Where the chip touched it, it left its mark */
   const loose = new THREE.Group(), [lx, ly, lz] = LOOSE.size, c = coolerOf([-lx / 2, lx / 2, 0, ly, -lz / 2, lz / 2]).map(([look, b, tone]) => ({ look, tone, heat: null, box: [b[0], b[1], b[4], b[5], -b[3], -b[2]] }));
@@ -77,13 +78,11 @@ export function createMachine(stage, kit) {
   const both = i => { const a = own(MODULES[i]), b = raised(cooler(MODULES[i]), i); return a.map((v, k) => (k % 2 ? Math.max : Math.min)(v, b[k])); };
 
   const around = [...cornersOf(BOX), ...cornersOf([LOOSE.at[0] - 95, LOOSE.at[0] + 95, FLOOR, FLOOR + 100, LOOSE.at[2] - 95, LOOSE.at[2] + 95])];
-  function look(zoom, { size: [W, H], unit, room, into }) {
+  function look(zoom, { size: [W, H], unit, room, wider = 1 }) {
     const lens = H / 2 / Math.tan(stage.camera.fov * Math.PI / 360), p = poseIn(room), seen = stage.seen();
     const pose = { ...p, tilt: mix(p.tilt, 1.2, lean) };
     const f = fitIn(around, pose, room, lens);
-    /* the page widens every view by how much of it the words take (kit/app.js, fit); here the room is measured already */
-    const by = seen.span / spanAt(zoom) / (1 + 0.5 * (1 - smooth(0, 1, into)));
-    const whole = { span: f.d * unit / lens / by, center: HEART, ...pose, aside: [f.at[0] / W - 0.5, f.at[1] / H - 0.5] };
+    const whole = { span: f.d * unit / lens / wider, center: HEART, ...pose, aside: [f.at[0] / W - 0.5, f.at[1] / H - 0.5] };
     return between(whole, { span: WAY.span, center: [0, 0, 0], tilt: WAY.tilt, turn: WAY.turn, aside: seen.aside }, wayAt(zoom));
   }
 
@@ -91,7 +90,10 @@ export function createMachine(stage, kit) {
     group, stand,
     update(state) {
       const { zoom, style, heat, dt, still, values, wait, size, unit } = state;
-      group.visible = zoom >= WAY.seen && zoom < WAY.to + 1e-6 && state.level < 0.5;
+      /* the package lies in it, also when that is gone into: the machine sinks away from round it as one goes on from there */
+      const sunk = goes ? Math.max(smooth(WAY.to, WAY.to + 0.05, zoom), smooth(0, 0.48, state.level)) : 0;
+      group.visible = zoom >= WAY.seen && sunk < 1 && (goes || (zoom < WAY.to + 1e-6 && state.level < 0.5));
+      body.position.y = -420 * MM * sunk;
       zoomNow = zoom; narrow = state.small;
       if (!group.visible) { up = -1; lean = 0; lift.fill(0); return null; }
       lasts = values.lasts; long = values.boxLong;
@@ -101,7 +103,7 @@ export function createMachine(stage, kit) {
       const over = up < 0 || MODULES[up].col === 0 || up === OPEN + 2 ? 0 : 1;   // beside the side that is off, and behind the bare one, one sees in from where one stands
       lean += (over - lean) * (still ? 1 : 1 - Math.exp(-dt / 0.32));
 
-      const v = look(zoom, state), perMm = unit / v.span;
+      const past = zoom >= WAY.to || state.level > 0, v = look(zoom, state), perMm = unit / v.span;
       for (const [k, [, to, by, rough, metal]] of Object.entries(LOOKS)) {
         const m = looks[k], real = 1 - heat;
         m.color.lerp(colour.set(to), by * real);
@@ -115,7 +117,7 @@ export function createMachine(stage, kit) {
       const h = heatsAt(each);
       if (heat > 0 && key !== warmed) { warmed = key; for (const { m, heats } of meshes) kit.warm(m, i => (heats[i] ? Math.min(1, h[heats[i][0]] * heats[i][1]) : 0)); }
       round.update(style, heat, h.air);
-      return { ...v, span: v.span * MM, center: v.center.map(x => x * MM), by: 1 - smooth(WAY.over, WAY.to, zoom), alone: true };
+      return past && goes ? null : { ...v, span: v.span * MM, center: v.center.map(x => x * MM), by: 1 - smooth(WAY.over, WAY.to, zoom), alone: true };
     },
     holds: (zoom, level) => zoom >= WAY.seen && zoom < WAY.own && level < 0.5,
     telling: () => (up < 0 ? null : { on: false, text: word('machine.telling.off', { lasts }) }),
