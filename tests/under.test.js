@@ -8,7 +8,7 @@ import wait from '../engines/wait.js';
 import { figure } from '../engines/data/facts.js';
 import { controls } from '../engines/data/beneath.js';
 import { checkEngine, runEngine } from '../engines/contract.js';
-import { createUnder, createGrip, view, STOPS, START } from '../places/beneath/index.js';
+import { createUnder, createGrip, view, stops, START } from '../places/beneath/index.js';
 import { createAdder } from '../places/blocks/adder.js';
 import { createBoxes } from '../kit/boxes.js';
 import * as THREE from '../kit/vendor/three.min.js';
@@ -19,7 +19,7 @@ const at = i => runEngine(under, i).values;
 
 test('one reading serves every answer here, and there each needs its own: so they change places, and neither always wins', () => {
   assert.deepEqual(checkEngine(under, 'under'), []);
-  for (const ways of STOPS) {
+  for (const ways of stops()) {
     const one = at({ ways }), { turns, room } = one;
     assert.ok(one.here > one.there, 'for one answer the memory by itself is quicker');
     assert.ok(at({ ways, answers: turns }).here < at({ ways, answers: turns }).there && at({ ways, answers: turns - 1 }).here > at({ ways, answers: turns - 1 }).there, `${ways}: they change places at ${turns}`);
@@ -70,10 +70,14 @@ test('rows are added and taken off, the line is dragged, and what no longer fits
   assert.equal(a.now().ways, 1024); assert.equal(a.now().rows, a.now().room); assert.ok(a.now().room < 9);
   a.set({ ways: 256 }); assert.equal(a.now().rows, 9);
   /* the page's own slider and the rows are one: so many answers are asked for, a row for each, and what has no room is said */
-  const b = make(), told = []; b.update(STEP); b.asked(1, (k, v) => told.push([k, v])); assert.equal(b.now().rows, 1);
+  const b = make(), told = []; b.update(STEP); b.asked({ answers: 1, ways: 1024 }, (k, v) => told.push([k, v])); assert.equal(b.now().rows, 1);
   b.set({ rows: 3 }); assert.deepEqual(told, [['answers', 3]], 'a hand that adds a row asks for an answer');
-  b.asked(3); b.asked(95); assert.equal(b.now().rows, b.now().room); assert.match(b.telling().text, new RegExp(`^${b.now().room} of 95 `));
-  b.set({ ways: 256 }); assert.equal(b.now().rows, 9); assert.equal(told.length, 1);
+  b.asked({ answers: 3, ways: 1024 }); b.asked({ answers: 95, ways: 1024 }, (k, v) => told.push([k, v])); assert.equal(b.now().rows, b.now().room); assert.match(b.telling().text, new RegExp(`^95 answers, ${b.now().room} drawn: .* ${Math.round(at({ answers: 95 }).there)} ms`), 'the times are for all that are asked for');
+  b.set({ ways: 256 }); assert.equal(b.now().rows, 9); assert.deepEqual(told.at(-1), ['ways', 256], 'and the line is the whole machine\'s');
+  /* a row that stands is looked at closely, and only its story takes one off; pushed past its end, the line says why it stops */
+  const row = b.spots().find(s => s.id === 'adders'), seen = b.pick([row.at[0], 5e5 + 9e7, row.boxes[2][4] / 2 + row.boxes[2][5] / 2], [0, -1, 0], V);
+  assert.ok(seen.act.says); seen.act.do(); assert.equal(b.now().rows, 8);
+  b.grab({ o: [0, 5e5 + 9e7, b.spots().find(s => s.id === 'line').at[2]], d: [0, -1, 0] })({ o: down(0, 2)[0], d: [0, -1, 0] }); assert.equal(b.now().ways, 1024); assert.match(b.telling().text, /^no further/);
 });
 
 test('everything in it answers the pointer, and all of it stands clear of the words', () => {

@@ -96,11 +96,15 @@ export default {
       lead: 'Sixteen banks of memory, each with a row of adders at its foot.',
       body: [
         'Seen from outside, a memory chip opens one drawer at a time: that is all its few [[ways out|io]] can carry. Inside, all of its [[banks|banks]] can be open together.',
-        'So give each bank [[adders|hands]] of its own. They cost room: every bit of silicon that adds is silicon that does not remember.'
+        'So give each bank [[adders|hands]] of its own. They cost room: every bit of silicon that adds is silicon that does not remember.',
+        'This chip has a sister, in the machine with its adders beneath. Both have {banks} banks that can all be open together. Both bring the adders to the numbers, where today\'s machine brings the numbers to its adders. So far they are alike.',
+        'What sets them apart is who makes the adders. Here it is the memory\'s own factory, on the same piece of silicon. Nothing has to be joined, and no number has to leave its bank. But that factory knows how to keep, not how to hurry. Its switches are {slower} times slower, and what it makes for adding takes up to {roomier} times the room.',
+        'So these adders just keep up with their own bank, for one answer. For a second one, everything has to be read again. The sister gives its adders a chip of their own, and needs only one reading for all of them. It pays for that elsewhere.'
       ],
       asks: [
         'What happens in one bank?',
-        'What did the big chip look like?'
+        'What did the big chip look like?',
+        'What if the adders had a chip of their own?'
       ],
       keeps: 'How many banks there are, and that each has its own adders.',
       guess: 'The floor plan, and how much room the adders take.'

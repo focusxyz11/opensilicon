@@ -12,7 +12,7 @@ export const MACHINES = [
       mind: { from: ['busy'], leads: ['package/stack~adds', 'mind/stack'] },
       machine: { from: ['aim'], leads: ['package/stack~adds', 'machine/stack'] },
       package: { from: ['aim', 'samsung'], leads: ['chip/stack~adds', 'package/stack'] },
-      chip: { from: ['aim'], leads: ['blocks/stack~adds', 'chip/stack'] },
+      chip: { from: ['aim', 'recipe'], leads: ['blocks/stack~adds', 'chip/stack', 'chip/stack~beneath'] },
       blocks: { from: ['aim', 'energy'], leads: ['switch/stack~adds', 'blocks/stack'] },
       gate: { from: ['recipe'], leads: ['switch/stack~adds', 'gate/larger'] },
       switch: { from: ['recipe'], leads: ['atom/stack~adds', 'switch/stack', 'whole/stack~adds', 'whole/stack~beneath'] },

@@ -161,7 +161,7 @@ for (const [name, how, after] of [['under', { rows: 3 }, 5.5], ['under-one', { r
   await page.evaluate(s => window.__lab.adder.now().after(s), after);
   await settle(14);
   await shot(name);
-  await page.evaluate(() => window.__lab.pull('answers', 1));
+  await page.evaluate(() => { window.__lab.pull('ways', 1024); window.__lab.pull('answers', 1); });
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
 /* one word being chosen: before it, on its way, at its most daring, and with the word that counts covered up */

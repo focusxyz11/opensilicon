@@ -3,7 +3,7 @@
 export default {
   larger: {
     name: 'Read once, used by all',
-    lead: 'Click an empty place for another answer.',
+    lead: 'Every row writes another answer.',
     body: [
       'Numbers fall from the bank by [[the ways|ways]] at the back. Under each way [[a control|controls]] catches them. Then they run forward, past one [[row of adders|adders]] after another, and nothing is used up by being used: the last row gets the same number as the first.',
       'Every row holds numbers of its own, the cream ones. They belong to the answer that the row is writing. It multiplies what comes by by what it holds, and adds along the row, from left to right, onto [[its own total|answer]]. So the same numbers come to another sum in every row.',
@@ -16,10 +16,10 @@ export default {
     keeps: 'How the two times stand to each other, how much room the controls take, and every sum: each is really worked out.',
     guess: 'How it is laid out. Few numbers are drawn for very many, one way for many, and far fewer rows than fit. The numbers are small and whole, and time is slowed down very far. How fast the other memory reads was simulated.'
   },
-  labels: { line: 'the line between', row: 'one answer', here: 'read once: {underOnce}', there: 'memory that adds: {underAll}' },
+  labels: { line: 'the line', row: 'one answer', here: 'here', there: 'memory that adds' },
   parts: {
     line: { name: 'the line between', line: 'Drag it: controls behind it, adders in front.' },
-    place: { name: 'room for a row', line: 'Click, and {n} answers are written.' },
+    place: { name: 'room for a row', line: 'One more row, and {n} answers are written.' },
     here: { name: 'reading once, here', line: 'All the bank holds, in {underOnce}. Every row uses it.' },
     there: { name: 'the same, in memory that adds', line: 'Every answer reads again. For {n} that is {underAll}.' }
   },
@@ -33,11 +33,11 @@ export default {
   under: {
     one: 'one answer',
     answers: '{n} answers',
-    drawn: '{n} of {all} answers drawn',
-    here: 'quicker here',
-    there: 'quicker there',
-    even: 'both as quick',
+    drawn: '{all} answers, {n} drawn',
     both: '{underOnce} here, {underAll} in memory that adds',
+    short: '{underOnce} here, {underAll} there',
+    furthest: 'no further: beyond {ways} we have no figures',
+    least: 'no further: most adders would only wait',
     ahead: 'all {n} done here · there {k} of {n}',
     more: 'Add a row',
     less: 'Take one off',

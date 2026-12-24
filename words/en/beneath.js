@@ -21,7 +21,7 @@ export default {
   takes: {
     package: { much: 'only answers', of: 'cross the road' },
     chip: { much: 'so {piecesBeneath} pieces', of: 'each lie on a chip that adds' },
-    blocks: { much: '{waysBeneath} ways', of: 'down from each bank' },
+    blocks: { much: '{waysBeneath} ways', of: 'from each bank' },
     switch: { much: 'and fast switches', of: 'for a fast line makes them' }
   },
   down: {
@@ -86,9 +86,13 @@ export default {
       lead: 'The memory lies on its adders. At the right it is taken off.',
       body: [
         'Every one of the [[banks]] has its own [[ways down|ways]], and they end right above the [[adders]] that wait for its numbers. None of them has to look for a way to the edge.',
-        'On today\'s chip a number travels for millimeters. Here it falls about the thickness of a hair. That is why so many ways fit, and why each number costs so little.'
+        'On today\'s chip a number travels for millimeters. Here it falls about the thickness of a hair. That is why so many ways fit, and why each number costs so little.',
+        'Put it beside its sister, the memory chip with adders in it. Much is the same: {banks} banks on a chip, all of them open together, and adders that come to the numbers instead of numbers that go to the adders.',
+        'But there every bank has adders of its own, made by the memory factory in room that could have remembered something. Here the memory gives up nothing. All of it stays memory, and the adders come from a line that is made for calculating. Its switches are {slower} times as fast.',
+        'For that, the numbers have to leave their bank, and falling is slower than staying inside. But once they are down, every answer can use them. The sister has to read everything again for each one.',
+        'And somebody has to make the second chip, out of the same wafers as the big one. A wafer gives {wafersBeneath} of these machines. The sister takes nothing from it but its big chip, so there it is {wafersToday}.'
       ],
-      asks: ['What lies under one bank?', 'Where were the adders before?'],
+      asks: ['What lies under one bank?', 'What does the sister look like?'],
       keeps: 'How many banks there are, and how much room the controls and the adders take.',
       guess: 'How thick it all is. The copper is drawn far too long and far too thick, one for every {waysDrawn}.'
     },

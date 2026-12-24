@@ -68,8 +68,8 @@ const addsNumbers = () => {
 /* and with its adders beneath, as the visitor made it: ways, pieces, the room the controls take, how many machines a wafer gives in
    today's line, and how warm the piles get */
 const degrees = t => `${Math.round(t)} °C`;
-const beneathNumbers = (answers, high = LOWEST) => {
-  const { ways = MOST, own = 1 } = visitorsOwn(), today = lapOf(LINE), more = high / LOWEST, m = madeAs({ ...START, where: own ? 2 : 1, ways, line: today.parts.line.days, houses: today.days - today.parts.line.days }), now = waitAt(answers, 2, { high }), below = m.silicon - m.today.silicon;
+const beneathNumbers = (answers, high = LOWEST, ways = visitorsOwn().ways ?? MOST) => {
+  const { own = 1 } = visitorsOwn(), today = lapOf(LINE), more = high / LOWEST, m = madeAs({ ...START, where: own ? 2 : 1, ways, line: today.parts.line.days, houses: today.days - today.parts.line.days }), now = waitAt(answers, 2, { high, ways }), below = m.silicon - m.today.silicon;
   return { waysBeneath: ways.toLocaleString('en-US'), waysDrawn: String(Math.round(ways / 24)), piecesBeneath: String(PIECES * more), controlsBeneath: `${Math.round(100 * controls(ways))}%`, wafersBeneath: String(Math.round(m.machines * m.silicon / (m.today.silicon + below * more))), wafersToday: String(Math.round(m.today.machines)), eachBeneath: aSecond(now.words), timesArea: (below * more / m.today.silicon).toFixed(1).replace(/\.0$/, ''),
     hottest: degrees(now.hottest), warmOften: degrees(OFTEN), warmMost: degrees(MOST_WARM), ...underNumbers(ways, own) };
 };
@@ -166,7 +166,7 @@ const slowness = supply => { const n = runEngine(adder, { supply: Math.max(V_LOW
 export const valuesAt = s => ({
   lightFar: `${Math.round(runEngine(trip, { far: STRETCH, supply: Math.max(V_LOW, Math.min(V_TOP, s.supply)) }).values.ns * LIGHT / 1e7)} cm`,
   slowness: slowness(s.supply), toOpen: count(runEngine(oneWord, { supply: 1 }).values.electrons * s.supply),
-  ...waitWords(s.answers ?? 1, s.change), ...beneathNumbers(s.answers ?? 1, s.high), ...drawn(s.answers ?? 1, s.change), ...judgedAs(s.answers ?? 1), ...packNumbers(s.change),
+  ...waitWords(s.answers ?? 1, s.change), ...beneathNumbers(s.answers ?? 1, s.high, s.ways), ...drawn(s.answers ?? 1, s.change), ...judgedAs(s.answers ?? 1), ...packNumbers(s.change),
   ...(kept ??= fixed()), ...Object.fromEntries(Object.entries(jobAt(s.far ?? 1)).map(([k, v]) => [k, share(v)])),
   ...(s.alive === 0 ? { allNow: '0', words: '0' } : {}),   // where no chip works any more, nothing is written
   batch: String(s.batch ?? 1), least: s.least ? `${Math.round(needOf(s.least))}%` : '', most: s.most ? `${Math.round(needOf(s.most))}%` : '', alive: String(s.alive), heat: `${s.heat.toFixed(0)}%`,
