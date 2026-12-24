@@ -67,7 +67,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
   threads.frustumCulled = false;
   group.add(threads);
 
-  let over = null, apartNow = 1, which = BUILD.map(() => 0);
+  let over = [], apartNow = 1, which = BUILD.map(() => 0);
   const yOf = i => heightOf(i) * apartNow, corner = (i, sx, sz, out = layers[i].out) => [sx * (X + 3), yOf(i) - THICK / 2, sz * (Z + 3) + out * 5], plate = i => sets[which[i]][i];
   const near = ([x, y, z, r], o, d) => { const c = [x - o[0], y - o[1], z - o[2]], t = c[0] * d[0] + c[1] * d[1] + c[2] * d[2], q = c[0] ** 2 + c[1] ** 2 + c[2] ** 2 - t * t; return q < r * r ? t : null; };
 
@@ -106,14 +106,15 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
     /* the two corners of a plate its names stand beside */
     cornersOf: i => [corner(i, -1, 1), corner(i, 1, -1)],
     edgeOf: i => corner(i, 1, -1, 0),   // where its right corner is while it rests
-    point(i) { over = i; },
+    /* which plate is drawn toward the visitor, or which ones, or null */
+    point(i) { over = i === null ? [] : [i].flat(); },
     /* one step in time. pace: for each layer how fast its clock goes, 0 to 1; linked: { i, show, grow }, the link that
        shows, how much, and how far its frame has grown, or null; of: every list of plates that will be shown now; troubles: in
        each machine, the layer that holds it up; work: what the engines say of the machines, for the plates, and
        `set`, what every slider is set to (lab/sliders.js) */
     tick(dt, { still, pace, linked, of, troubles, ...work }) {
       const soft = k => (still ? 1 : 1 - Math.exp(-dt / k));
-      layers.forEach((l, i) => { l.out += ((over === i ? 1 : 0) - l.out) * soft(0.2); l.pace += (pace[i] - l.pace) * soft(0.4); if (!still) l.t += dt * l.pace; });
+      layers.forEach((l, i) => { l.out += ((over.includes(i) ? 1 : 0) - l.out) * soft(0.2); l.pace += (pace[i] - l.pace) * soft(0.4); if (!still) l.t += dt * l.pace; });
       links.forEach((l, i) => { const on = linked?.i === i; l.show += ((on ? linked.show : 0) - l.show) * soft(0.22); if (on) l.grow = linked.grow; });
       const done = new Set();
       for (const list of of) list.forEach((m, i) => {

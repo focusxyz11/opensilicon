@@ -61,8 +61,8 @@ export const whereabouts = a => [word(`${a.place}.rail`), ...standingOf(a)].join
 const standingOf = a => [word(`lab.levels.${a.level}.name`), ...(a.follow ? [word(`lab.follow.${a.follow}.now`)] : []), ...(a.machine !== 'today' ? [word(`${a.machine}.rail`)] : [])];
 
 /* onPull(k, value): a number was pulled. onGo(address): go there, while looking. onRead(on). onName(id): light a thing. onThing(to): close to a thing, or, if it is close already, back from it.
-   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is. onMachine(i): the same layer in another machine. onStep(i): to a layer. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
-export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onMachine, onStep, onLeave, visit, onKeep, linkTo, asItCame }) {
+   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is. onMachine(i): the same layer in another machine; onEye(i or null): it is pointed at. onStep(i): to a layer. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
+export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onMachine, onEye, onStep, onLeave, visit, onKeep, linkTo, asItCame }) {
   const button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
   /* the caption: what may be trusted opens above it */
   const top = el('header', 'caption'), level = el('p', 'level-line'), stands = el('span', 'stands'), levelAt = el('b'), levelName = el('b'), levelQ = el('span'), trust = button('trust', '', () => { const on = keeps.classList.toggle('on'); trust.setAttribute('aria-expanded', on); }), keeps = el('p', 'keeps');
@@ -83,6 +83,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   const came = button('share', '', asItCame);
   let made_ = null;
   made.hidden = true; share.setAttribute('aria-live', 'polite'); made.append(madeIs, ' ', came, ' ', share);
+  for (const [e, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) other.addEventListener(e, () => onEye(on ? Number(other.dataset.to) : null));
   trouble.append(troubleAt, ' ', troubleWhy);
   acts.append(there, other, read, follow);
   /* what is told between two layers: what the one is in the other. And what one word takes at the layer in view, on its plate and inside it */
@@ -258,6 +259,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     page,
     set still(v) { still = v; },
     /* what this view keeps true, and what in it is our guess */
+    shutNote() { const on = keeps.classList.contains('on'); if (on) trust.click(); return on; },   // true if there was one to shut
     keeps(text) { if (keeps.textContent !== text) keeps.textContent = text; },
     /* on to the next finding, or back, while reading */
     step(by) { const i = route.indexOf(shown.address); to(route[clamp(i + by, 0, route.length - 1)]); },
@@ -321,6 +323,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       troubleAt.textContent = t.here ? word('lab.frame.troubleHere') : word('lab.frame.trouble', { layer: t.layer });
       troubleWhy.textContent = t.why;
     },
+    /* whether a line about the problem may come here, under the hand */
+    rests(on) { trouble.classList.toggle('rests', on); },
     /* the experiment (kit/visit.js), where it is in view, instead of the line under the name: { own, ways, answers, high, lent: as it came by a link }, or null. The way back says what was changed since */
     experiment(e) {
       const say = { own: v => word(`lab.made.${v ? 'finest' : 'old'}`), ways: v => word('lab.made.ways', { n: v.toLocaleString('en-US') }), answers: v => word(v === 1 ? 'lab.made.one' : 'lab.made.many', { n: v }), high: v => word('lab.made.high', { n: v }) };

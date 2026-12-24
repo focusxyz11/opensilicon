@@ -14,7 +14,7 @@
                           or { do: a function }, or what else kit/app.js knows (act)
      grab({ o, d })       may be left out. What the hand has just taken hold of: a function that is told of every move, with
                           { o, d, dx, dy }, the ray under the pointer and how many pixels it went; or null, and the drag
-                          turns the picture as it does everywhere
+                          turns the picture as it does everywhere. The arrow keys use it too, on the thing that stands forward
      telling()       may be left out. What happens just now, in words, over the caption: { on, text }, or null
      labels()        [{ id, text, at, w }], and is: 'does' with do: a function, for a name that is itself something to click
      spots(values)   its things and where they lie (kit/things.js)
