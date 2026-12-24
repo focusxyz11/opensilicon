@@ -27,7 +27,7 @@ export function block(stage, group, b) {
       const u = (t / 3.2) % 1, row = Math.floor(t / 3.2) % NZ, read = smooth(0, 0.07, u) * (1 - smooth(0.2, 0.3, u));
       cells.forEach((c, i) => b.tint(c, 'memory', 'moves', Math.floor(i / NX) === row ? read * 0.85 : 0));
       for (let i = 0; i < n; i++) { const p = smooth(0.12, 0.4, u - i * 0.006); go.put(i, mix(-3, 14, p), y + 0.75, cz(i) + 1.3, p > 0 && p < 1 ? 0.52 : 0); }
-      slices.forEach((s, i) => { const k = S - 1 - i, on = smooth(0.4 + k * 0.03, 0.44 + k * 0.03, u) * (1 - smooth(0.78, 0.9, u)); s.slice(0, 3).forEach(q => b.tint(q, 'wait', 'work', on)); });
+      slices.forEach((s, i) => { const k = S - 1 - i, on = smooth(0.38 + k * 0.03, 0.5 + k * 0.03, u) * (1 - smooth(0.78, 0.9, u)); s.slice(0, 3).forEach(q => b.tint(q, 'wait', 'work', on)); });
       for (let i = 0; i < n; i++) { const p = (u - 0.7 - i * 0.012) / 0.24, q = back.at(p); go.put(n + i, q[0], q[1], q[2], p > 0 && p < 1 ? 0.52 : 0); }
       go.send();
       b.send();

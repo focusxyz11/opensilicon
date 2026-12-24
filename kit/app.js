@@ -193,7 +193,7 @@ if (firstAsk) { question.show(firstAsk); dials.jump('ask', 1); }
 addEventListener('hashchange', () => { if (askedFor()) question.show(askedFor()); else if (byName()) { after = byName().address; question.show(null); } });
 
 /* input: the wheel and the arrow keys go from layer to layer, as the thing is drawn now; a drag turns the picture */
-let idle = 0, rest = 0, spare = 0, quiet = 0;   // when the wheel last moved; the layer it last settled on; what it has turned with nowhere to go; until when it is not heard
+let idle = 0, onward = 1, rest = 0, spare = 0, quiet = 0;   // when the wheel last moved, and which way; the layer it last settled on; what it has turned with nowhere to go; until when it is not heard
 /* the wheel is heard anywhere on the page, so a name or a line of words under the pointer does not swallow it */
 addEventListener('wheel', e => {
   if (question.now()) { if (!question.root.contains(e.target)) question.root.scrollTop += e.deltaY; return; }
@@ -211,7 +211,7 @@ addEventListener('wheel', e => {
     idle = now;
   } else if (aim.level > 0) { if (step(140)) layer(aimed() + by); }
   else if ((by > 0 && aim.zoom >= END) || (by < 0 && aim.zoom <= TOP)) { if (step(200)) layer(aimed() + by); }
-  else { aim.zoom = clamp(aim.zoom + e.deltaY * 0.0005, TOP, END); idle = now; }
+  else { const from = V('zoom'); aim.zoom = clamp(aim.zoom + e.deltaY * 0.0005, by < 0 && from > 1.005 ? 1 : TOP, by > 0 && from < 0.995 ? 1 : END); idle = now; onward = by; }   // however hard it is turned, it stops at the switch
 }, { passive: false });
 addEventListener('keydown', e => {
   if (question.now()) { if (e.key === 'Escape') question.show(null); return; }
@@ -570,7 +570,7 @@ function tick(now) {
   if (!idle && Number.isInteger(aim.deep)) rest = aim.deep;
   if (idle && now - idle > 260 && !drag) {
     if (aim.up) { const moved = aim.deep - rest; aim.deep = Math.abs(moved) > 0.12 ? (moved > 0 ? Math.max(rest + 1, Math.round(aim.deep)) : Math.min(rest - 1, Math.round(aim.deep))) : rest; idle = 0; }
-    else if (now - idle > 500) { for (const z of WAYS) if (Math.abs(aim.zoom - z) < 0.03) aim.zoom = z; if (aim.zoom > 1) aim.zoom = aim.zoom > (1 + END) / 2 ? END : 1; idle = 0;   /* between a switch and its atoms there is nowhere to stand */ }
+    else if (now - idle > 500) { for (const z of WAYS) if (Math.abs(aim.zoom - z) < 0.03) aim.zoom = z; if (aim.zoom > 1) aim.zoom = onward > 0 ? END : 1; idle = 0;   /* between a switch and its atoms there is nowhere to stand: it goes on the way the hand went, and never slips back */ }
   }
   steer();
   dials.set('heat', follow && !aim.up ? 1 : 0);
@@ -629,6 +629,7 @@ function tick(now) {
   words.linked(A?.link?.text ?? '', (A?.link?.w ?? 0) * (1 - Math.min(1, read * 3)));
   words.steps(...(up > 0.5 && !whole ? [here_.layer > 0 ? word('lab.frame.up', { layer: word(`${LAYERS[here_.layer - 1].id}.rail`) }) : null, here_.layer < COUNT - 1 ? word('lab.frame.down', { layer: word(`${LAYERS[here_.layer + 1].id}.rail`) }) : null] : [null, null]));
   words.stand(midOf(gathered));
+  document.body.style.setProperty('--beside', column === null ? '600px' : `${Math.round(2 * (column - midOf(0)) - 24)}px`);   // at the whole stack the words end before the column begins
   /* one big question stands over the picture where the visitor stands still; what they are doing may bring up another */
   const doing = up > 0.5 ? 'looking' : follow ?? (answer.passes ? 'looking' : 'broken'), stands = !whole && (up > 0.5 ? settled : Math.abs(zoom - here_.zoom) < 0.012);
   if (stands && askedAt !== `${c.place} ${doing}`) { askedAt = `${c.place} ${doing}`; asksNow = askAt(c.place, doing, visit.heard); visit.heard = [...visit.heard.filter(q => q !== asksNow), asksNow]; save(visit); }

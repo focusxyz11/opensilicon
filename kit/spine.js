@@ -36,14 +36,14 @@ export function createSpine(host, { onGo, onHome, onOver }) {
   document.fonts?.ready.then(measure);
   new ResizeObserver(measure).observe(host);
   measure();
-  /* what stands in the column changes with a short fade, one line at a time */
+  /* what stands in the column changes with a short fade, one line at a time; a number that a hand is moving changes at once */
   const tell = (n, t, isNew) => {
     const key = `${t.much}|${t.of}|${isNew}`;
     if (n.said === key) return;
     const at = n.said, put = () => { n.much.textContent = t.much; n.of.textContent = t.of; for (const e of [n.b, n.take]) e.classList.toggle('new', isNew); n.take.classList.remove('away'); };
     n.said = key;
     clearTimeout(n.swap);
-    if (!at) { put(); return; }
+    if (!at || at.slice(at.indexOf('|')) === n.said.slice(n.said.indexOf('|'))) { put(); return; }
     n.take.classList.add('away');
     n.swap = setTimeout(put, 320);
   };

@@ -119,7 +119,7 @@ body:not(.reading) #frame .page * { pointer-events: none; }
 .there.big-go { padding: 9px 18px 10px; border-radius: 8px; background: var(--ink); color: var(--paper); }
 .there.big-go:hover { background: var(--accent-ink); text-decoration: none; }
 /* at the whole stack the words stand at the foot, under the pile */
-body.whole:not(.reading) .caption { bottom: 24px; width: min(38vw, 600px); }
+body.whole:not(.reading) .caption { bottom: 24px; width: min(38vw, 600px, var(--beside, 600px)); }
 body.whole .caption .level-line { display: none; }
 body.whole:not(.reading) .trouble { min-height: 2.9em; align-content: center; }   /* one line or two, the picture over it does not move */
 body.whole .caption .lead { font-size: 15.5px; }
