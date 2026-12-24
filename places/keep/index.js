@@ -21,7 +21,7 @@ import { part, word, labelsOf } from '../../words/index.js';
 const HERE = PLACES.find(p => p.id === 'switch').zoom, MADE = MACHINES.findIndex(m => m.id === 'adds'), LEVEL = 1;
 /* drawn, all but the skin, the way, and the fast switch: where the two stand, how deep they are cut, how tall gate and vessels are */
 const SLOW = -70, FAST = 91, DEEP = 40, WALL = 8, SUNK = 24, UNDER = 5, ENDS = 96, FOOT = 70, GATE = 46, VESSEL = { low: SIZE.rise + SIZE.contact, half: 17, wall: 3 }, GROUND = -34, HOLE = 5;
-export const TRIES = { skin: [SKIN, 3.5, 2.2], way: [WAY, 35, 20] };   // nm: what a click goes round
+export const TRIES = { skin: [SKIN, 3.5, 2.2], way: [WAY, 35, 25] };   // nm: what a click goes round
 const TALL = [116, 156];   // drawn: how high the vessels end, on a low page and on any other
 
 /* every box of the slow switch, by its thing */

@@ -24,7 +24,7 @@ import { SIZE } from '../places/switch/size.js';
 import { V_TOP } from './clock.js';
 
 const f = (id, k) => figure(id, k).value, K_T = 8.617333e-5 * 300.15, WAVE = 5.12317;   // eV at 27 °C; sqrt(2 · electron mass · 1 eV) / h-bar, in 1/nm
-export const SKIN = f('memory-skins', 'thick'), WAY = f('adders-line', 'node'), SKINS = [1.5, 8], WAYS = [20, 80];   // nm: as it comes, and as far as the hand goes
+export const SKIN = f('memory-skins', 'thick'), WAY = f('adders-line', 'node'), SKINS = [1.5, 8], WAYS = [25, 80];   // nm: as it comes, and as far as the hand goes
 export const REFRESH = f('memory-keeps', 'every');   // ms
 export const RAISED = f('raised-voltage', 'opens'), YEARS = 10;   // V; how long a skin has to last
 const DEPTH = 25, WIRED = 0.5, CROWD = 6.7e-3, LOST = 0.1;   // nm; share of the load; V a nm; share of the store that is gone after one round at the start: guesses
