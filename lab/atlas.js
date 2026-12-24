@@ -1,5 +1,5 @@
 /* The atlas: the one register of the lab. Everything it shows has an address, `place/level`, and is listed here and
-   nowhere else. The page, the spine, the level dial, search, the tests and MAP.md all read it.
+   nowhere else. All others read it.
 
    The computer is a stack of layers, each made of the one below it, from Mind down to Atom (LAYERS). A place is one of
    them, or the whole stack, or a stop on the way between two of them.
@@ -11,7 +11,7 @@
    At Real a place may also be followed through: `follow` lists what (FOLLOWS), and the levels where it has its own words
    there; at the others it says what it says at Real. That is `place/level+heat`.
    asks: the big questions that can be met at a place, one at a time, in words, another the next time; one that is
-   touched by what the visitor is doing comes first (`when`, below). No question owns a place, and there is no route.
+   touched by what the visitor is doing comes first (`when`, below).
    What a place says is in words/en/<id>.js; how it is drawn, in places/.
 
    And there is more than one machine (MACHINES). Today's computer is the first. Every other is an answer to one of its
@@ -28,7 +28,7 @@ export const PLACES = [
   { id: 'mind', layer: 0, asks: ['emergence', 'trust', 'copy', 'humans'], levels: { stack: { from: ['busy'], leads: ['package/stack', 'machine/stack'] } } },
   { id: 'machine', layer: 1, asks: ['efficiency', 'whole', 'body', 'compute'], levels: { stack: { from: ['server'], leads: ['package/stack', 'chip/real+heat'] } } },
   { id: 'package', layer: 2, asks: ['geometry', 'moore', 'efficiency', 'time'], levels: { stack: { from: ['gpu', 'busy', 'growth'], leads: ['package/stack~adds', 'chip/stack', 'mind/stack'] } } },
-  { id: 'chip', layer: 3, zoom: 0.12, until: 0.2, asks: ['whole', 'perfect', 'trust', 'geometry'], levels: { stack: { from: ['gpu', 'plan', 'busy'], leads: ['blocks/stack', 'chip/real'] }, real: { from: ['gpu', 'plan', 'sky'], leads: ['package/stack', 'blocks/real', 'chip/real+heat'] }, larger: { from: ['way', 'asked', 'plan'], leads: ['blocks/larger', 'package/stack', 'wiring/real+heat'] } }, follow: { heat: { real: { from: ['energy', 'sky'], leads: ['blocks/real+heat', 'switch/real+heat'] } } } },
+  { id: 'chip', layer: 3, zoom: 0.12, until: 0.2, asks: ['whole', 'perfect', 'trust', 'geometry'], levels: { stack: { from: ['gpu', 'plan', 'busy'], leads: ['blocks/stack', 'chip/real'] }, real: { from: ['gpu', 'plan', 'sky'], leads: ['package/stack', 'blocks/real', 'chip/real+heat'] }, larger: { from: ['way', 'asked', 'plan'], leads: ['blocks/larger', 'package/stack', 'wiring/real+heat'] } }, follow: { heat: { real: { from: ['energy', 'sky'], leads: ['blocks/real+heat', 'switch/real+heat'] }, larger: { from: ['way'], leads: ['wiring/real+heat', 'blocks/real+heat'] } } } },
   { id: 'blocks', layer: 4, zoom: 0.25, until: 0.34, asks: ['fluid', 'efficiency', 'geometry', 'time'], levels: { stack: { from: ['energy'], leads: ['blocks/larger', 'blocks/real+heat'] }, real: { from: ['plan', 'energy'], leads: ['blocks/larger', 'wiring/real'] }, larger: { from: ['word', 'volts'], leads: ['gate/larger', 'blocks/real+heat'] } },
     follow: { heat: { real: { from: ['energy'], leads: ['wiring/real+heat', 'package/stack'] }, larger: { from: ['word'], leads: ['gate/real+heat', 'blocks/real+heat'] } } } },
   { id: 'topwires', zoom: 0.41, until: 0.5, asks: ['geometry', 'moore', 'humans'], levels: { real: { from: ['intel'], leads: ['lowwires/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['wiring/real+heat'] } } } },

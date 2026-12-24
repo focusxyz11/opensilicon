@@ -74,6 +74,18 @@ export default {
         ],
         keeps: 'Where the heat of one plain job is made. The deeper, the more.',
         guess: 'The floor plan, and so where each hot spot lies.'
+      },
+      larger: {
+        name: 'What a way leaves behind',
+        lead: 'Every way the number has gone stays warm. The adding hardly shows.',
+        body: [
+          'All the energy a wire takes ends as heat, spread along the whole of its length. So a number that goes far warms a strip right across the chip, and the add it went there for warms one small spot.',
+          'This is one number. Now think of a chip where all {cores} cores ask for new ones, all the time.'
+        ],
+        turn: 'Send the number about, and look at what stays. Which places would you put side by side?',
+        asks: ['Which wires get warm?', 'And where one job is done?'],
+        keeps: 'How much heat a way leaves goes with its length.',
+        guess: 'The floor plan and the lanes. And the warmth: here it stays for good, in a real chip it is gone at once.'
       }
     }
   },
@@ -92,7 +104,7 @@ export default {
     add: '1 add',
     adds: '{n} adds',
     none: 'Nothing spent yet',
-    sofar: 'Energy so far, counted in adds: {way} for the way, {adding} for adding'
+    sofar: 'Energy so far: {way} adds for the way, {adding} for adding'
   },
   parts: {
     chip: { name: 'Chip {n}', line: 'Works down to {volts}. Click to go in.' },

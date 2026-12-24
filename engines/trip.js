@@ -27,7 +27,7 @@ export default {
     ticks: { unit: 'ticks of the clock', kind: 'modeled' }, ns: { unit: 'ns', kind: 'modeled' }, energy: { unit: 'adds at the highest voltage', kind: 'modeled' }, add: { unit: 'adds at the highest voltage', kind: 'modeled' }
   },
   run({ far, supply }) {
-    const cheap = (supply / V_TOP) ** 2, ticks = Math.ceil(far / STRETCH - 1e-9), ns = ticks * TICK / runEngine(clock, { supply }).values.pace / 1000, energy = far * PER_MM * cheap;
+    const cheap = (supply / V_TOP) ** 2, ticks = Math.max(0, Math.ceil(far / STRETCH - 1e-9)), ns = ticks * TICK / runEngine(clock, { supply }).values.pace / 1000, energy = far * PER_MM * cheap;
     return { values: { ticks, ns, energy, add: cheap }, verdict: `${far.toFixed(1)} mm take ${ticks} ticks, and as much energy as ${(energy / cheap).toFixed(0)} adds.`, tradeoffs: ['What lies close together needs no trip, and then something else lies further away.'] };
   }
 };

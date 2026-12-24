@@ -560,9 +560,9 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   /* a real edge is a little round; a plain section is drawn crisp */
   kit.bevel.value = Math.max(Math.min(mix(0.45, 0.1, smooth(0.1, 0.9, level)), across * 0.012), across * 0.0012);
   const out = gate.output();
-  words.clock(into < 1 ? 0 : clamp((level - 1.4) / 0.5, 0, 1), want === 1, atGate ? word('lab.frame.input', { a: wants[0], b: wants[1], reads: out.reads === 'neither' ? word('lab.numbers.neither') : out.reads }) : word(want ? 'lab.frame.gateOn' : 'lab.frame.gateOff'));
+  words.clock(into < 1 || zoom < ZG - 0.1 ? 0 : clamp((level - 1.4) / 0.5, 0, 1), want === 1, atGate ? word('lab.frame.input', { a: wants[0], b: wants[1], reads: out.reads === 'neither' ? word('lab.numbers.neither') : out.reads }) : word(want ? 'lab.frame.gateOn' : 'lab.frame.gateOff'));
   if (one > 1) { const t = adder.telling(); words.clock(into < 1 ? 0 : clamp((level - 1.6) / 0.4, 0, 1), t.on, t.text); }
-  for (const p of own) { const t = p.holds(zoom, level) ? p.telling?.() : null; if (t) words.clock(into < 1 ? 0 : t.show, t.on, t.text); }
+  for (const p of own) { const t = p.telling?.(); if (t) words.clock(into < 1 ? 0 : t.show, t.on, t.text); }
   touch.tick(dt);
 
   /* a name belongs to its level: between two levels neither level's names are in the way */

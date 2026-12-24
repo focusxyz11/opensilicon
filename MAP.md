@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 25 addresses built**, 2 machines, 12,599 words, one language, 33 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 25 addresses built**, 2 machines, 12,734 words, one language, 33 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -21,7 +21,7 @@ Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
 A layer is in bold; the others are the whole, and the wires between Block and Gate.
 
-Heat can be followed through every place marked in the last column: 10 findings more.
+Heat can be followed through every place marked in the last column: 11 findings more.
 
 ## The machines
 
@@ -62,6 +62,7 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 | `atom/stack` | How many guests there are: in a real crystal they are far rarer. And an electron is not a ball. |
 | `atom/real` | Which way the crystal is turned, how even its edge is, and where the guest sits. |
 | `chip/real+heat` | The floor plan, and so where each hot spot lies. |
+| `chip/larger+heat` | The floor plan and the lanes. And the warmth: here it stays for good, in a real chip it is gone at once. |
 | `blocks/real+heat` | The job and the floor plan. The trips outside are drawn at the chip's edge. |
 | `blocks/larger+heat` | How the gates lie, and that every change costs the same. |
 | `topwires/real+heat` | Where each wire runs, and that all of them are equally busy. |
