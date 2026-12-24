@@ -78,7 +78,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
   const big = el('button', 'big-ask'), bigText = el('span'), bigIn = el('small', '', word('lab.question.into'));
   big.type = 'button';
   big.append(bigText, bigIn);
-  big.addEventListener('click', () => { const r = big.getBoundingClientRect(); onAsk(big.dataset.id, [(r.left + r.width / 2) / host.clientWidth, (r.top + r.height / 2) / host.clientHeight]); });
+  big.addEventListener('click', () => onAsk(big.dataset.id, bigText));
   host.append(names, big, tip, scale, foot);
   /* where the controls and the status line stand: no name may lie on them. Measured again only when one changes size. */
   let taken = [], lines = [];

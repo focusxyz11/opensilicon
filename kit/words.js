@@ -57,7 +57,7 @@ export const whereabouts = a => [word(`${a.place}.rail`), ...standingOf(a)].join
 const standingOf = a => [word(`lab.levels.${a.level}.name`), ...(a.follow ? [word(`lab.follow.${a.follow}.now`)] : []), ...(a.machine !== 'today' ? [word(`${a.machine}.rail`)] : [])];
 
 /* onPull(k, value): a number was pulled. onGo(address): go there, while looking. onRead(on). onName(name): light a name.
-   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is. onMachine(i): the same layer in another machine. onStep(by): one layer up or down. onAsk(id, at): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
+   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is. onMachine(i): the same layer in another machine. onStep(by): one layer up or down. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
 export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAsk, onTrouble, onMachine, onStep, visit, onKeep }) {
   const button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
   /* the caption: what may be trusted opens above it */
@@ -95,8 +95,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
   for (const f of FACTS) { const p = el('p'), a = el('a', '', f.source); a.href = f.url; a.target = '_blank'; a.rel = 'noopener'; a.dataset.cited = ''; p.append(el('span', '', word(`lab.facts.${f.id}`)), ': ', a, ', ', el('span', '', word('lab.page.checked', { date: f.verified })), '.'); cited.append(p); }
   last.append(cited);
 
-  const middle = e => { const r = e.getBoundingClientRect(); return [(r.left + r.width / 2) / innerWidth, (r.top + r.height / 2) / innerHeight]; };
-  const ask = q => { const b = button('big', '', () => onAsk(q, middle(b))); b.append(el('span', '', word(`questions.${q}.ask`))); return b; };
+  const ask = q => { const b = button('big', '', () => onAsk(q)); b.append(el('span', '', word(`questions.${q}.ask`))); return b; };
   function build(a) {
     const s = el('section', 'claim'), said = wordsAt(a.address);
     s.id = `read-${a.address.replace(/[/+~]/g, '-')}`;

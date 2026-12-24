@@ -36,6 +36,22 @@ export default {
       ],
       keeps: 'How many cores there are, and what each has in it.',
       guess: 'Where each part lies: no floor plan is published.'
+    },
+    larger: {
+      name: 'The adder at work',
+      lead: 'Click a digit. The carry runs from step to step; the answer waits.',
+      body: [
+        'One number stands over [[the other|other]], as on paper, and [[the answer|answer]] comes out under them. There are only two digits, 0 and 1 (the blue ones), so one and one is already too much for its place, and [[a one is carried|carry]] to the next.',
+        'Each of the {addSteps} digits has a step of its own, and a step is {stepGates} gates. That is all the {addGates}. Not one of them knows what a number is. Each looks at two wires, answers, and the next one looks at that.',
+        'Until the carry has come by, the answer is wrong, and it looks like any other number. So the chip has a clock, and nobody may look before it ticks. At {supply} every gate takes {slowness}, and the clock has to wait for the longest way there is.'
+      ],
+      turn: 'Find two numbers where one carry has to run through every digit. Then lower the voltage and watch it go.',
+      asks: [
+        'What does one gate do?',
+        'What does all this cost, beside the fetching?'
+      ],
+      keeps: 'Every gate, what it answers and when. Drawn about {addLarge} times too large beside the city, and slowed down very far.',
+      guess: 'How the gates lie, and that every gate takes equally long. Real adders are larger, and work out several carries at once.'
     }
   },
   follow: {
@@ -55,6 +71,18 @@ export default {
         ],
         keeps: 'The heat each kind of block makes in this job. The deeper, the more; each runner stands for numbers on their way.',
         guess: "The job and the floor plan. The trips outside are drawn at the chip's edge."
+      },
+      larger: {
+        name: 'Heat from changing',
+        lead: 'Every gate that changed left some heat, on the way to the answer too.',
+        body: [
+          'A gate that stays as it is costs next to nothing. Each time it changes, its wire is filled or emptied, and that is heat: the deeper, the more often it changed in this sum.',
+          'Many change more than once, for until the carry has come by the answer is wrong, and a wrong one costs as much as a right one.'
+        ],
+        turn: 'Flip one digit. How many gates changed for it?',
+        asks: ['What happens in one gate?', 'And in the rest of the block?'],
+        keeps: 'How often each gate changed.',
+        guess: 'How the gates lie, and that every change costs the same.'
       }
     }
   },
@@ -63,11 +91,25 @@ export default {
     logic: 'logic',
     bump: 'the supply comes in here',
     road: 'the road',
-    adder: 'the adder'
+    adder: 'the adder',
+    one: 'one number: {n}',
+    other: 'the other: {n}',
+    answer: 'the answer: {n}',
+    carry: 'the carry'
+  },
+  adding: {
+    still: '{a} + {b} · the answer still reads {sum}',
+    far: '{a} + {b} = {sum} · the carry ran through {far} digits',
+    one: '{a} + {b} = {sum} · a carry goes one digit on',
+    none: '{a} + {b} = {sum} · nothing to carry'
   },
   parts: {
     road: { name: 'the road', line: 'Short, and still the dear part.' },
-    adder: { name: 'the adder', line: 'Eight small steps, one for each digit. The carry runs through all of them.' },
+    adder: { name: 'the adder', line: 'A step for each digit, eight of its {addSteps} drawn. The carry runs through them all.' },
+    digit: { name: 'a digit, worth {n}', line: 'Click to flip it.' },
+    answer: { name: 'the answer, worth {n} here', line: 'It reads something else until the carry has come by.' },
+    carry: { name: 'the carry', line: 'One too many here, so it goes to the next digit.' },
+    step: { name: 'one step', line: '{stepGates} gates for one digit. Click to go to one of them.' },
     gate: { name: 'a few gates', line: 'One step of the adder is a handful of these. Click to go in.' },
     logic: { name: 'logic', line: 'Adds, compares, decides. An add done here costs 1.' },
     memory: { name: 'memory', line: 'Fetching a number from here costs about {sram} adds.' },

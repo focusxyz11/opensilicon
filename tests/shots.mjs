@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { serve } from './serve.mjs';
 import { LEVEL_IDS } from '../kit/levels.js';
 import { ADDRESSES, MADE, PLACES, QUESTIONS } from '../lab/atlas.js';
+import { FITS } from '../engines/wait.js';
 
 const out = resolve(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : 'shots');
 const phone = process.argv.includes('--phone');
@@ -44,7 +45,7 @@ const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
 /* the whole stack, every plate of it, and halfway: opening, going down through a door, and going into the real thing */
 for (const [name, to] of [...ADDRESSES.filter(a => a.level === 'stack').map(a => [a.place, a.address]), ...MADE.map(a => [`${a.machine}-${a.place}`, a.address]), ['many', 'whole/stack']]) {
   if (only && !only.includes(`stack-${name}`) && !only.includes('stack')) continue;
-  await page.evaluate(([a, n]) => { window.__lab.pull('answers', n); window.__lab.be(a); }, [to, name === 'many' ? 600 : 1]);
+  await page.evaluate(([a, n]) => { window.__lab.pull('answers', n); window.__lab.be(a); }, [to, name === 'many' ? FITS : 1]);
   await settle(12);
   await shot(`stack-${name}`);
   console.log(`${errors.length ? 'not ok' : 'ok'} stack-${name}`);
@@ -90,21 +91,33 @@ await page.evaluate(() => { window.__lab.words.setOpen(false); window.__lab.dial
 for (const q of QUESTIONS.map(q => q.id)) {
   const name = `ask-${q}`;
   if (only && !only.includes(name) && !only.includes('ask')) continue;
-  await page.evaluate(q => window.__lab.question.show(q, [0.3, 0.3]), q);
+  await page.evaluate(q => window.__lab.question.show(q), q);
   await page.waitForFunction(q => document.querySelector('.ask-reads b') && window.__lab.question.now() === q && !document.querySelector('.ask-inside.away'), q, { timeout: WAIT });
+  await page.evaluate(() => window.__lab.dials.jump('ask', 1));
+  await settle(12);
   await page.waitForTimeout(900);
   const over = await page.evaluate(() => { const r = document.querySelector('.ask-page'); return r.scrollWidth - r.clientWidth; });
   if (over > 0) errors.push(`${name}: ${over} px too wide`);
   await shot(name);
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
-await page.evaluate(() => window.__lab.question.show(null));
+await page.evaluate(() => { window.__lab.question.show(null); window.__lab.dials.jump('ask', 0); });
 /* heat followed through every place, and at the levels that show it moving */
 for (const [name, z, level, t] of [['heat-chip', 0.12], ['heat-blocks', 0.25], ['heat-topwires', 0.41], ['heat-wiring', 0.58], ['heat-lowwires', 0.74], ['heat-gate', 0.86], ['heat-gate-larger', 0.86, 2, 0.1], ['heat-switch', 1], ['heat-atom', 1.3], ['heat-switch-larger', 1, 2, 0.1], ['heat-switch-idea', 1, 3, 0.4]]) {
   if (only && !only.includes(name) && !only.includes('heat')) continue;
   await page.evaluate(([v, l, at]) => { window.__lab.dials.jump('supply', 1.8); window.__lab.clockAt(at ?? 0, false); window.__lab.at(v, l ?? 0, 'heat'); }, [z, level, t]);
   await settle(8);
   await shot(name);
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
+/* one adder coming out of the city, on its way, done, and at the lowest voltage */
+for (const [name, level, ticks, supply] of [['adder-coming', 1.3, 60, 1.8], ['adder', 2, 13, 1.8], ['adder-done', 2, 60, 1.8], ['adder-low', 2, 13, 0.5]]) {
+  if (only && !only.includes(name) && !only.includes('adder')) continue;
+  await page.evaluate(([l, t, s]) => { window.__lab.at(0.25, l); window.__lab.pull('supply', Math.min(1.05, s)); window.__lab.dials.jump('supply', s); window.__lab.clockAt(0, true); window.__lab.adder.show(1023, 1, t); if (l < 2) { const d = window.__lab.dials; d.was = [d.set, d.jump, d.tick]; d.set = d.jump = d.tick = () => {}; } }, [level, ticks, supply]);
+  await settle(level < 2 ? 5 : 16);
+  if (level === 2 && !phone) { const names = await page.evaluate(() => [...document.querySelectorAll('.label')].filter(e => +e.style.opacity > 0.5).map(e => e.textContent)); if (names.length < 4) errors.push(`${name}: its names are missing, there are only: ${names.join(', ')}`); }
+  await shot(name);
+  await page.evaluate(() => { const d = window.__lab.dials; if (d.was && d.set !== d.was[0]) [d.set, d.jump, d.tick] = d.was; window.__lab.pull('supply', 1.05); window.__lab.clockAt(0); });
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
 /* the gate at each level, and between them */
@@ -147,8 +160,8 @@ if (!only || only.includes('words')) {
   for (const a of [...ADDRESSES, ...MADE]) {
     await page.evaluate(a => { window.__lab.be(a.address); if (a.at.level > 1) window.__lab.clockAt(0.6, true); }, a);
     await settle(3);
-    /* the story goes along: at every layer, and at every level of it, what one word takes stands under the picture */
-    if (a.at.up ? a.at.open : PLACES.find(p => p.id === a.place).layer !== undefined) { const told = await page.evaluate(() => { const t = document.querySelector('.telling'); return t && !t.hidden ? t.textContent : ''; }); if (told.length < 12) errors.push(`${a.address}: the story of one word is lost`); }
+    /* the story goes along: at every layer but the Mind, which is the word itself, and at every level of it, what one word takes stands under the picture */
+    if (a.place !== 'mind' && (a.at.up ? a.at.open : PLACES.find(p => p.id === a.place).layer !== undefined)) { const told = await page.evaluate(() => { const t = document.querySelector('.telling'); return t && !t.hidden ? t.textContent : ''; }); if (told.length < 12) errors.push(`${a.address}: the story of one word is lost`); }
     for (const [x, y] of [[600, 330], [760, 430], [860, 520], [520, 480]]) {
       await page.evaluate(([px, py]) => window.__lab.look(px, py), [x, y]);
       const found = await page.evaluate(() => { const out = [], walk = document.createTreeWalker(document.getElementById('frame'), NodeFilter.SHOW_TEXT); while (walk.nextNode()) { const n = walk.currentNode, t = n.textContent.trim(); if (/\p{L}{3}/u.test(t) && !n.parentElement.closest('[data-cited]') && !/[⟦⟧]/.test((n.parentElement.closest('.claim p, .lead') ?? n).textContent)) out.push(t); } return out; });

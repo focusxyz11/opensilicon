@@ -10,18 +10,18 @@ body { font: 400 13px/1.45 Inter, system-ui, sans-serif; color: var(--ink); back
 #world:active { cursor: grabbing; }
 canvas.world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* close up, the object runs past the page: it fades into the backdrop before it reaches the frame's words */
-#world::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: calc(var(--fog, 0) * (1 - var(--read, 0))); background: var(--sky);
+#world::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: calc(var(--fog, 0) * (1 - var(--read, 0)) * (1 - var(--ask, 0))); background: var(--sky);
   -webkit-mask-image: linear-gradient(to right, #000 4%, transparent 30%, transparent 70%, #000 96%), linear-gradient(to bottom, #000 2%, transparent 24%, transparent 62%, #000 90%);
   mask-image: linear-gradient(to right, #000 4%, transparent 30%, transparent 70%, #000 96%), linear-gradient(to bottom, #000 2%, transparent 24%, transparent 62%, #000 90%); }
 /* the lens darkens a little toward its corners */
-#world::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: calc(1 - var(--read, 0)); background: radial-gradient(120% 95% at 50% 40%, transparent 45%, color-mix(in srgb, var(--edge) 55%, transparent) 100%); }
+#world::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: calc((1 - var(--read, 0)) * (1 - var(--ask, 0))); background: radial-gradient(120% 95% at 50% 40%, transparent 45%, color-mix(in srgb, var(--edge) 55%, transparent) 100%); }
 #world::after { z-index: 2; }
 
 #frame { position: fixed; inset: 0; pointer-events: none; isolation: isolate; }
 #frame a, #frame button, #frame input, #frame .n, #frame .ref { pointer-events: auto; }
 
 /* the caption stands under the picture, in the middle, as a film's does; the sky gathers a little behind it */
-.caption { position: absolute; left: 50%; bottom: 104px; width: min(760px, max(420px, 100vw - 720px)); translate: -50% 0; text-align: center; opacity: calc(var(--said, 1) - 1.8 * var(--read, 0)); }
+.caption { position: absolute; left: 50%; bottom: 104px; width: min(760px, max(420px, 100vw - 720px)); translate: -50% 0; text-align: center; opacity: calc(var(--said, 1) - 1.8 * var(--read, 0) - 4.5 * var(--ask, 0)); }
 body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 .caption::before { content: ''; position: absolute; z-index: -1; inset: -56px -120px -120px; background: radial-gradient(closest-side, color-mix(in srgb, var(--sky) 94%, transparent) 42%, transparent); }
 .caption h1 { margin: 0; font: 400 46px/1.06 'Instrument Serif', Georgia, serif; letter-spacing: -0.005em; text-wrap: balance; }
@@ -50,7 +50,7 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 /* reading: the visitor's own page. One even sheet, made for staying with: nothing lies behind the words, nothing glows
    and nothing fades, and the picture is a plate beside them with a clean edge (plateAt, kit/words.js). Everything is
    sized from --reading, which the reader sets (Aa) */
-.page { position: absolute; inset: 0; padding: 18vh 0 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4), 1); visibility: hidden; transition: visibility 0s 0.4s; pointer-events: none; font-size: var(--reading, 18px); line-height: 1.68; color: var(--print); user-select: text; }
+.page { position: absolute; inset: 0; padding: 18vh 0 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; transition: visibility 0s 0.4s; pointer-events: none; font-size: var(--reading, 18px); line-height: 1.68; color: var(--print); user-select: text; }
 .page:focus { outline: none; }
 body.reading .page { visibility: visible; transition: none; }
 body.reading .page > * { pointer-events: auto; }
@@ -97,7 +97,7 @@ body.reading .page > .crossing { pointer-events: none; }
 .page-end summary { cursor: pointer; margin-bottom: 0.6em; }
 .page-end a { color: inherit; }
 /* the way back and the size of the words, on the same sheet: the words go under it, they do not fade */
-.page-tools { position: absolute; left: 0; right: 14px; top: 0; height: 62px; padding: 0 30px 0 max(56px, calc(50% - 640px)); background: var(--sheet); display: flex; gap: 26px; align-items: center; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4), 1); visibility: hidden; }
+.page-tools { position: absolute; left: 0; right: 14px; top: 0; height: 62px; padding: 0 30px 0 max(56px, calc(50% - 640px)); background: var(--sheet); display: flex; gap: 26px; align-items: center; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; }
 body.reading .page-tools { visibility: visible; }
 .text-size { appearance: none; border: 0; background: none; padding: 6px 4px; font: 600 16px Inter, system-ui, sans-serif; color: var(--ink); cursor: pointer; border-radius: 4px; }
 .n { color: var(--accent-ink); border-bottom: 1.5px dashed var(--accent); cursor: ew-resize; font-weight: 600; font-variant-numeric: tabular-nums; user-select: none; touch-action: none; white-space: nowrap; }
@@ -174,10 +174,13 @@ body:not(.stack) .spine-name { gap: 7px; }
 .spine-held:hover { text-decoration: underline; text-underline-offset: 3px; }
 .spine-mark { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--ink); }
 .spine-across { font-size: 13px; color: var(--quiet); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.spine-across:empty { display: none; }
 .spine-home { font: 600 13px Inter, system-ui, sans-serif !important; color: var(--accent-ink) !important; padding: 8px 0 !important; }
 .spine-home:hover { text-decoration: underline; text-underline-offset: 3px; }
 .spine button:focus-visible, .there:focus-visible, .big-ask:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-body.asking .spine { visibility: hidden; }
+/* a question is open: only its own page is there, and the picture small at its foot */
+.names, .find { opacity: calc(1 - 4.5 * var(--ask, 0)); }
+body.asking .big-ask, body.asked .names, body.asked .find, body.asked .foot, body.asked .foot *, body.asked .scale, body.asked .caption, body.asked .page, body.asked .page-tools, body.asked .spine { visibility: hidden !important; }
 
 /* one layer up, one down; and on the way between them, what the one is in the other */
 .step.up::before { content: '↑ '; }
@@ -202,7 +205,7 @@ body.asking .spine { visibility: hidden; }
 #frame .ways a:hover { text-decoration: underline; text-underline-offset: 3px; }
 #frame .ways a[aria-current] { color: var(--ink); box-shadow: 0 2px 0 var(--ink); pointer-events: none; }
 #frame .ways a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-body.reading .ways, body.asking .ways { opacity: 0; visibility: hidden; }
+body.reading .ways, body.asking .ways, body.asked .ways { opacity: 0; visibility: hidden; }
 
 /* what the pointer is on */
 #world.can { cursor: pointer; }
@@ -215,7 +218,7 @@ body.reading .ways, body.asking .ways { opacity: 0; visibility: hidden; }
 /* one line of controls at the foot: how it is shown, how far in, and what can be broken */
 .foot, .scale { z-index: 1; }
 /* while the picture is on its way the controls step aside with the words */
-.foot { opacity: var(--said, 1); }
+.foot { opacity: calc(var(--said, 1) - 4.5 * var(--ask, 0)); }
 .foot { position: absolute; left: 36px; right: 36px; bottom: 18px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, 560px) minmax(0, 1fr); align-items: end; gap: 44px; }
 .dial { display: contents; }
 .levels { grid-column: 2; padding-bottom: 14px; }
@@ -309,30 +312,34 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .big-ask:hover small { text-decoration: underline; text-underline-offset: 3px; }
 .ask-page button:focus-visible, .ask-picture:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* a big question, met: it opens out of its mark over the same sky, and everything on it stands in the middle */
-.ask-page { position: absolute; inset: 0; z-index: 5; overflow-y: auto; overscroll-behavior: contain; background: var(--paper); clip-path: circle(0 at var(--x, 50%) var(--y, 40%)); visibility: hidden; transition: clip-path 0.85s cubic-bezier(0.35, 0, 0.35, 1), visibility 0s 0.85s; text-align: center; font-size: 17px; line-height: 1.55; }
-.ask-page.on { clip-path: circle(150% at var(--x, 50%) var(--y, 40%)); visibility: visible; transition: clip-path 0.95s cubic-bezier(0.35, 0, 0.3, 1), visibility 0s; }
+/* a big question, met: it opens out of the picture, on the same sheet, and everything on it stands in the middle. Its title
+   breaks into the same lines as the words over the picture do, for it is the same words, grown (kit/question.js) */
+.ask-page { position: absolute; inset: 0 0 var(--foot) 0; z-index: 5; overflow-y: auto; overscroll-behavior: contain; visibility: hidden; text-align: center; font-size: 17px; line-height: 1.55; }
+.ask-page.on { visibility: visible; }
 .ask-page:focus { outline: none; }
 #frame .ask-page.on { pointer-events: auto; }
-.ask-inside { padding: 6vh 0 14vh; transition: opacity 0.18s; }
+.ask-inside { height: 100%; transition: opacity 0.18s; }
+.ask-stands, .ask-picture { opacity: var(--open, 0); }
+.ask-first > .ask-picture ~ *, .ask-inside > :not(.ask-first), .ask-foot { opacity: var(--said-too, 0); }
 .ask-inside.away { opacity: 0; }
-.ask-inside > * { width: min(720px, calc(100% - 44px)); margin-left: auto; margin-right: auto; }
-.ask-inside h1 { width: min(980px, calc(100% - 44px)); margin-top: 0; margin-bottom: 10px; font: 400 54px/1.04 'Instrument Serif', Georgia, serif; letter-spacing: -0.008em; text-wrap: balance; }
-.ask-inside h1.long { font-size: 35px; line-height: 1.12; }
+.ask-inside > *, .ask-first > * { width: min(720px, calc(100% - 44px)); margin-left: auto; margin-right: auto; }
+.ask-inside > .ask-first { width: 100%; min-height: 100%; padding: 3.4vh 0 4px; display: flex; flex-direction: column; justify-content: center; }
+.ask-inside h1 { width: min(22em, calc(100% - 44px)); margin-top: 0; margin-bottom: 10px; font: 400 54px/1.12 'Instrument Serif', Georgia, serif; text-wrap: balance; transform-origin: 50% 0; }
+.ask-inside h1.long { width: min(31.3em, calc(100% - 44px)); font-size: 35px; line-height: 1.16; }
 .ask-stands { margin-top: 0; margin-bottom: 6px; font-size: 19px; line-height: 1.4; color: var(--quiet); text-wrap: balance; }
-.ask-inside .ask-picture { display: block; width: 100%; height: clamp(280px, 38vh, 520px); cursor: ew-resize; touch-action: pan-y; }
+.ask-inside .ask-picture { display: block; flex: 1 1 0; width: 100%; min-height: 210px; max-height: 520px; cursor: ew-resize; touch-action: pan-y; }
 .ask-drag { margin-top: 6px; margin-bottom: 10px; font-size: 14px; color: var(--quiet); }
 .ask-reads { display: flex; justify-content: center; gap: 54px; min-height: 60px; }
 .ask-reads p { margin: 0; max-width: 240px; font-size: 14px; line-height: 1.35; color: var(--quiet); }
 .ask-reads b { display: block; font: 400 34px/1.1 'Instrument Serif', Georgia, serif; color: var(--ink); font-variant-numeric: tabular-nums; }
 .ask-reads .bad b { color: #b83a12; }
-.ask-dare { margin-top: 22px; margin-bottom: 13vh; }
+.ask-dare { margin-top: 18px; margin-bottom: 0; }
 .ask-dare > span, .ask-open > span, .ask-ways span { display: block; font-size: 14px; color: var(--quiet); }
 .ask-dare h2 { margin: 2px 0 5px; font: 400 29px/1.14 'Instrument Serif', Georgia, serif; text-wrap: balance; }
 .ask-verdict { margin: 0; color: var(--quiet); text-wrap: balance; }
 .ask-verdict.won { color: var(--ink); font-weight: 500; }
 .ask-best { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--accent-ink); min-height: 1.5em; }
-.ask-inside .ask-why { width: min(1060px, calc(100% - 44px)); display: grid; grid-template-columns: repeat(3, 1fr); gap: 46px; text-align: left; }
+.ask-inside .ask-why { width: min(1060px, calc(100% - 44px)); margin-top: 13vh; display: grid; grid-template-columns: repeat(3, 1fr); gap: 46px; text-align: left; }
 .ask-why h3 { margin: 0 0 6px; font: 400 25px/1.1 'Instrument Serif', Georgia, serif; }
 .ask-why p { margin: 0; font-size: 16px; text-wrap: pretty; }
 .ask-open { margin-top: 11vh; margin-bottom: 11vh; }
@@ -342,18 +349,28 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .ask-ways button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ask-ways div:last-child button { display: block; margin: 0 auto; text-wrap: balance; font: 400 22px/1.2 'Instrument Serif', Georgia, serif; }
 .ask-ways i { font-style: normal; }
-.ask-guess { font-size: 13.5px; color: var(--quiet); text-wrap: balance; }
-.ask-close { appearance: none; position: fixed; left: 20px; top: 14px; z-index: 6; border: 0; background: var(--paper); padding: 6px 10px; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
-.ask-close:hover { text-decoration: underline; text-underline-offset: 3px; }
-.ask-more { appearance: none; position: fixed; left: 50%; bottom: 0; translate: -50% 0; z-index: 6; width: 100%; padding: 16px 0 13px; border: 0; background: linear-gradient(to bottom, transparent, var(--paper) 40%); font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; transition: opacity 0.2s, visibility 0s; }
-.ask-more::after { content: ''; display: block; width: 9px; height: 9px; margin: 3px auto 0; border: solid currentColor; border-width: 0 1.8px 1.8px 0; rotate: 45deg; }
-.ask-more.gone, .ask-page:not(.on) .ask-more { opacity: 0; visibility: hidden; }
-body.asking .find { visibility: hidden; }
+.ask-guess { padding-bottom: 12vh; font-size: 13.5px; color: var(--quiet); text-wrap: balance; }
+/* its foot: the layer it came from, small and still, in the middle, with the way back to it on one side and the way on, down the page, on the other */
+.ask-foot { position: fixed; left: 0; right: 0; bottom: 0; height: var(--foot); display: grid; grid-template-columns: minmax(0, 1fr) var(--sight) minmax(0, 1fr); align-items: center; gap: 22px; }
+.ask-foot::before { content: ''; position: absolute; left: 0; right: 14px; bottom: 100%; height: 26px; background: linear-gradient(to bottom, transparent, var(--sheet)); pointer-events: none; }
+.ask-foot button { appearance: none; border: 0; background: none; padding: 0; font: 600 14px/1.3 Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; text-wrap: balance; }
+.ask-foot .ask-back { grid-column: 1 / 3; justify-self: end; display: grid; grid-template-columns: auto var(--sight); gap: 22px; align-items: center; height: 100%; text-align: right; }
+.ask-back i { align-self: stretch; }
+.ask-back:hover span, .ask-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ask-foot .ask-more { justify-self: start; display: flex; align-items: center; gap: 10px; text-align: left; transition: opacity 0.2s, visibility 0s; }
+.ask-more::after { content: ''; flex: none; width: 8px; height: 8px; margin-top: -4px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; rotate: 45deg; }
+.ask-more.gone { opacity: 0; visibility: hidden; }
 
 /* a narrow screen keeps the same frame, simpler: the picture, the caption, the dials, the control */
 /* a window of middling width, as beside a chat: the control keeps the width its table needs, and the dial and the words make room */
-@media (max-width: 900px), (max-height: 860px) {
-  .ask-more { font-size: 0; padding: 4px 0 12px; background: none; }   /* the page is cut by the screen's edge: that says enough, and the challenge stays free */
+/* a low window, as on a small laptop: a question keeps its challenge on the first screen */
+@media (min-width: 901px) and (max-height: 760px) {
+  .ask-inside h1 { font-size: 40px; margin-bottom: 6px; } .ask-inside h1.long { font-size: 26px; }
+  .ask-stands { font-size: 16px; }
+  .ask-inside .ask-picture { min-height: 190px; }
+  .ask-drag { margin-top: 2px; margin-bottom: 4px; }
+  .ask-reads { min-height: 46px; } .ask-reads b { font-size: 26px; }
+  .ask-dare { margin-top: 8px; line-height: 1.4; } .ask-dare h2 { font-size: 23px; margin-bottom: 2px; } .ask-best { margin: 0; }
 }
 @media (min-width: 901px) and (max-width: 1240px) {
   .foot { left: 28px; right: 28px; gap: 26px; grid-template-columns: minmax(0, 1fr) 264px; }
@@ -370,7 +387,7 @@ body.asking .find { visibility: hidden; }
   .ways { left: 20px; top: 14px; gap: 14px; }
   body:not(.whole):not(.fab) .ways { display: none; }   /* the way back to the whole stack stands there */
   .caption { bottom: 196px; width: calc(100% - 40px); }
-  .caption::before { inset: -40px -40px -190px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--sky) 94%, transparent) 40px); }
+  .caption::before { inset: -40px -40px -240px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--sky) 94%, transparent) 40px); }
   .caption h1 { font-size: 32px; }
   .lead { font-size: 15px; margin-top: 3px; }
   .scale, .level-line:not(.followed) span { display: none; }
@@ -400,6 +417,8 @@ body.asking .find { visibility: hidden; }
   .spine-name { font-size: 20px; gap: 9px; }
   .spine-name i { width: 26px; height: 10px; }
   .spine-name b { opacity: calc(1 - 1.6 * var(--g, 0)); }
+  /* beside the picture only the small plates are left of the names, and only they are touched: the picture is right beside them */
+  body:not(.whole) .spine-name { pointer-events: none !important; } body:not(.whole) .spine-name i { position: relative; pointer-events: auto; } body:not(.whole) .spine-name i::after { content: ""; position: absolute; inset: -20px -14px; }
   .spine-across { display: none; }
   .at-layer { display: inline; }
   body.stack .label.token { font-size: 10px; }
@@ -413,14 +432,13 @@ body.asking .find { visibility: hidden; }
   body.reading .foot, body.reading .names { display: none; }
   .page-tools { left: 0; right: 0; top: 36%; height: 44px; padding: 0 22px; gap: 16px; }
   body.reading .find { visibility: hidden; }
-  .ask-inside h1 { font-size: 34px; } .ask-inside h1.long { font-size: 23px; }
-  .ask-stands { font-size: 16px; }
+  .ask-inside h1, .ask-inside h1.long { width: calc(100% - 42px); font-size: 23px; } .ask-inside h1.long { font-size: 18px; }
+  .ask-stands { font-size: 15px; }
   .ask-why { text-align: left; }
-  .ask-inside .ask-picture { height: 37vh; }
-  .ask-dare { margin-top: 12px; }
+  .ask-dare { margin-top: 8px; font-size: 15px; line-height: 1.4; }
   .ask-picture.two { touch-action: none; }
   .ask-reads { gap: 20px; } .ask-reads b { font-size: 26px; } .ask-reads p { font-size: 13px; }
   .ask-inside .ask-why { grid-template-columns: 1fr; gap: 26px; }
-  .ask-dare h2, .ask-open p { font-size: 26px; }
-  .ask-close { left: 10px; top: 8px; }
+  .ask-dare h2 { font-size: 20px; } .ask-open p { font-size: 26px; }
+  .ask-foot, .ask-foot .ask-back { gap: 14px; } .ask-foot { padding: 0 12px; } .ask-foot button { font-size: 13px; } .ask-foot .ask-more { width: min-content; }
 }
