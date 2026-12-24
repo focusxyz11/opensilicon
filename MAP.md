@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 31 addresses built**, 3 machines, 24,965 words, one language, 58 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 31 addresses built**, 3 machines, 25,208 words, one language, 65 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -37,7 +37,7 @@ Each goes through every layer: 19 findings more, at `place/stack~machine`.
 
 | Address | Our guess |
 | --- | --- |
-| `whole/stack` | That there are eight, and where one ends and the next begins. Every plate is drawn at a scale of its own. |
+| `whole/stack` | That there are eight, and where one ends and the next begins. Every plate is drawn at a scale of its own. How often a number turns wrong is borrowed from an older memory; what the other machines cost, and which of them would notice, nobody has said. |
 | `mind/stack` | The words, and how much each of them is looked at. A real one has many more layers. |
 | `mind/larger` | The sentences it learned from are ours. A real one looks back in many ways at once, and what each of them is for is mostly not known. |
 | `machine/stack` | Where things lie. In the real one some of them stand one above the other. |

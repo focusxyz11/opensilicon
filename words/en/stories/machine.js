@@ -18,7 +18,7 @@ export default {
   },
   supply: {
     is: '{supplies} supplies side by side, each good for {supplyEach}. They turn the current from the wall into one that [[the packages|package]] can be fed with.',
-    now: 'Together they give {allPower}.',
+    now: 'Together they give {allPower}. That is {wallTakes} for every word that is written, and only {packTakes} of it goes into [[the packages|package]].',
     without: 'Two may fail and nothing is lost. With a third gone, nobody promises that it goes on.'
   },
   between: {

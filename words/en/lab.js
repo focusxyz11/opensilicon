@@ -10,6 +10,8 @@ export default {
     gpu: "The chip and its memory: NVIDIA's H100, by its makers' own figures.",
     busy: 'How long a word takes: our own sum, within a tenth or so of what was measured on a real H100.',
     takes: "What a word takes: our own sum, from energies measured on NVIDIA's chips, and simulated for a memory that adds.",
+    cost: 'What a word costs in money: our own sum, from the price of such a machine, six years of use and the price of power in the USA.',
+    slips: "How long until a number is wrong unnoticed: our own sum, from a study by NVIDIA of an older memory.",
     growth: 'How the two grew: Ma and Patterson, 2026.',
     server: "The machine: NVIDIA's DGX H100.",
     air: 'The heat: our own sum, from its power, its fans and the measure of air.',
@@ -76,6 +78,13 @@ export default {
     'slower-on-purpose': 'What a machine lost and saved when it was held back',
     'word-measured': 'What such a machine takes to read its memory, and to stay awake',
     'sums-measured': 'What a sum costs on a chip that has all its numbers',
+    'box-price': 'What a machine with eight packages costs',
+    'years-of-use': 'How long such a machine is used',
+    'price-of-power': 'What power costs',
+    'power-for-power': 'How much more power the house around it takes',
+    'price-of-adding': 'What memory that adds might cost',
+    'bits-that-flip': 'How often a bit in the memory flips by itself',
+    'check-switched-off': 'Why numbers used inside a memory may go unchecked',
     'one-row': 'How long it takes to open a row of such a memory, use it and close it',
     'adding-inside': 'What it costs to add inside a memory',
     'memory-on-top': 'How hot a chip gets under its memory',
@@ -146,6 +155,13 @@ export default {
     gateOn: 'Gate on',
     gateOff: 'Gate off',
     input: 'Inputs {a} and {b} · the output wire reads {reads}'
+  },
+  /* what the machines may be judged by (lab/measures.js): its name over the numbers, and what it means */
+  measures: {
+    speed: { name: 'words a second', line: 'All it writes, with every answer counted.' },
+    energy: { name: 'joules a word', line: 'What the package takes. One joule lifts an apple by a metre.' },
+    cost: { name: 'dollars a million words', line: 'The machine, paid off over six years of work, and its power.' },
+    slips: { name: 'years to an unseen error', line: 'How long until a number in it turns wrong, and nobody notices.' }
   },
   closer: {
     size: 'How large:',
