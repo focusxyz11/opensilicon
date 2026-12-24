@@ -151,7 +151,7 @@ export function createMachine(stage, kit) {
     /* the same parts for whoever wants to come closer: where each stands */
     spots(v) {
       const names = labelsOf('machine'), on = l => l.map(b => b.map(x => x * MM));
-      return Object.entries({ cooler: [cooler(MODULES[NEXT])], ...OUTLINES }).map(([id, l]) => { const b = on(id === 'package' ? l.slice(0, 1) : l), s = [0, 2, 4].map(k => (Math.min(...b.map(q => q[k])) + Math.max(...b.map(q => q[k + 1]))) / 2); return { id, name: id in names ? id : undefined, boxes: b, at: s, act: id === 'package' ? { go: 'package/real' } : id === 'cooler' ? offOn(NEXT) : null, now: id === 'cooler' ? () => on([both(NEXT)]) : undefined }; });
+      return Object.entries({ cooler: [cooler(MODULES[NEXT])], ...OUTLINES }).map(([id, l]) => { const b = on(l), s = [0, 2, 4].map(k => (Math.min(...b.map(q => q[k])) + Math.max(...b.map(q => q[k + 1]))) / 2); return { id, name: id in names ? id : undefined, boxes: b, at: s, act: id === 'package' ? { go: 'package/real' } : id === 'cooler' ? offOn(NEXT) : null, now: id === 'cooler' ? () => on([both(NEXT)]) : undefined }; });
     }
   };
 }
