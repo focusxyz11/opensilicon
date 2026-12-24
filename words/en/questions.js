@@ -22,17 +22,17 @@ export default {
   digital: {
     ask: 'Where does the digital world end and the physical begin?',
     stands: 'A 0 and a 1 are an agreement about a messy, moving world.',
-    drag: 'Drag across: how far apart a 0 and a 1 are kept.',
-    dare: 'How cheaply can you send a bit with fewer than one in a thousand misread?',
-    won: 'Clean enough, on {score} of the energy. Would you trust your bank account to it?',
-    lost: 'Too many bits are misread.',
-    reads: { wrong: 'of all bits are misread', energy: 'of today\'s energy for each bit' },
-    labels: { one: 'read as 1', zero: 'read as 0', wire: 'the wire, as it is', bits: 'the bits, as they are read' },
+    drag: 'Drag a rail, the line, or a reading. Click a bit to change it.',
+    dare: 'Have fewer than one bit in a thousand misread.',
+    won: 'Clean, at that price. Would you trust your bank account to it?',
+    lost: 'Too many are misread. What would you give to have fewer?',
+    reads: { wrong: 'bits are misread', energy: 'of the energy', pace: 'the pace' },
+    labels: { one: 'read as 1', zero: 'read as 0', wire: 'the wire, as it is', bits: 'the bits, as they are read', beside: 'a neighbour wire' },
     chip: 'No wire carries a 1. It carries a voltage, shaken by heat, that a circuit agrees to call a 1. Keeping that agreement costs energy billions of times a second.',
     ai: "AI's sums can live with small errors. So designers ask again how clean a bit has to be.",
     beyond: 'A medical test, a vote count, a pass mark: wherever something smooth becomes a yes or a no, somebody has drawn a line.',
     open: 'If a bit may be a little wrong, who decides how wrong?',
-    guess: 'The noise is drawn far larger than on a real wire, so it can be seen.'
+    guess: 'The noise is drawn far larger than on a real wire, so it can be seen, and so is a neighbour\'s pull.'
   },
   whole: {
     ask: 'How can a whole be more reliable than its parts?',
@@ -52,17 +52,17 @@ export default {
   physics: {
     ask: 'Fight physics to keep logic exact, or let physical law compute?',
     stands: 'We force matter to behave like logic. It could also just settle the sum itself.',
-    drag: 'Drag across: make the world noisier.',
-    dare: 'How noisy can it get before the sum left to matter is off by one part in twenty?',
-    won: 'Noise of {score} of a bit, and matter still lands close. Close enough for what?',
-    lost: 'The sum left to matter has drifted too far.',
-    reads: { bits: 'off, kept as exact bits', matter: 'off, left to matter' },
-    labels: { bits: 'ninety sums, kept as exact bits', matter: 'the same sums, left to currents that join' },
+    drag: 'Open or close the currents. Pull the wave, and the world shakes harder.',
+    dare: 'Let it shake, and keep matter within one part in twenty.',
+    won: 'Shaken by {score}, it still lands close. Close enough for what?',
+    lost: 'It lands too far off. What would you give to have it nearer?',
+    reads: { matter: 'matter is off', bits: 'bits are off', current: 'the current' },
+    labels: { bits: 'kept as exact bits', matter: 'left to currents that join' },
     chip: 'Every margin and every check is energy spent holding physics back. The smaller the switch, the more it costs.',
     ai: "AI's sums can be a little wrong and still be useful. That reopens old ideas: light, analog circuits, memory that adds where it sits.",
     beyond: 'Evolution never built exact logic. Cells compute with whatever their chemistry does.',
     open: 'Which answers must be exact, and which only have to be good?',
-    guess: 'The eight-bit sum, and that both ways feel the same noise.'
+    guess: 'The eight-bit sum, that both ways feel the same shaking, and how much of it the currents may have in common.'
   },
   geometry: {
     ask: 'Is the ceiling of intelligence fundamentally a geometry problem: packing parts close to communicate, while spreading them apart to stay cool?',
