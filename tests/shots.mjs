@@ -51,9 +51,10 @@ for (const [name, to] of [...ADDRESSES.filter(a => a.level === 'stack').map(a =>
   console.log(`${errors.length ? 'not ok' : 'ok'} stack-${name}`);
 }
 await page.evaluate(() => window.__lab.pull('answers', 1));
-for (const [name, v] of [['opening', { up: 1, open: 0.45, deep: 2 }], ['down', { up: 1, open: 1, deep: 2.55 }], ['inside', { up: 0.45, open: 1, deep: 3, zoom: 0.12, level: 0 }], ['machines', { up: 1, open: 0, deep: 2, made: 0.55 }]]) {
+for (const [name, v] of [['opening', { up: 1, open: 0.45, deep: 2 }], ['down', { up: 1, open: 1, deep: 2.55 }], ['inside', { up: 0.45, open: 1, deep: 3, zoom: 0.12, level: 0 }], ['machines', { up: 1, open: 0, deep: 2, swap: 0.55 }]]) {
   if (only && !only.includes(`way-${name}`) && !only.includes('stack')) continue;
-  await page.evaluate(to => { const d = window.__lab.dials; window.__lab.be('chip/stack'); Object.entries(to).forEach(([k, x]) => d.jump(k, x)); d.was = [d.set, d.jump, d.tick]; d.set = d.jump = d.tick = () => {}; }, v);
+  if (name === 'machines') { await page.evaluate(() => { window.__lab.be('whole/stack'); window.__lab.go('whole/stack~adds'); }); await settle(3); }
+  await page.evaluate(to => { const d = window.__lab.dials; if (!to.swap) window.__lab.be('chip/stack'); Object.entries(to).forEach(([k, x]) => d.jump(k, x)); d.was = [d.set, d.jump, d.tick]; d.set = d.jump = d.tick = () => {}; }, v);
   await settle(4);
   await shot(`way-${name}`);
   await page.evaluate(() => { const d = window.__lab.dials; [d.set, d.jump, d.tick] = d.was; });

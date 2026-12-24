@@ -25,7 +25,7 @@ test('a dial eases toward its target and never jumps past it', () => {
 });
 
 test('nothing on the stack hurries: a way starts gently, takes its time, and stops where it should', () => {
-  for (const [k, a, b, least] of [['deep', 2, 3, 2.4], ['deep', 3, 2, 2.4], ['open', 0, 1, 2], ['up', 1, 0, 2], ['made', 0, 1, 2.2]]) for (const fps of [10, 30, 60, 144]) {
+  for (const [k, a, b, least] of [['deep', 2, 3, 2.4], ['deep', 3, 2, 2.4], ['open', 0, 1, 2], ['up', 1, 0, 2], ['swap', 0, 1, 2.2]]) for (const fps of [10, 30, 60, 144]) {
     const d = createDials(), way = () => Math.abs(d.value(k) - a);
     d.jump(k, a); d.set(k, b);
     let t = 0, was = 0, most = 0;
