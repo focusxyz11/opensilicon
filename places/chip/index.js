@@ -55,6 +55,10 @@ export function poseAt(zoom) {
   return { tilt: mix(a[1], b[1], t), turn: mix(a[2], b[2], t) };
 }
 
+/* the Chip at Cutaway begins with this very chip (places/die/cut.js): plain, 0 to 1, how far its coat has closed over the plan
+   and its bumps are gone; front, where it ends toward the eye, once that half is being cut away */
+export const cut = { plain: 0, front: DIE.side / 2 };
+
 export function createChip(stage, kit) {
   const { THREE, scene } = stage;
   const group = new THREE.Group();
@@ -167,7 +171,7 @@ export function createChip(stage, kit) {
 
   const pale = new THREE.Color('#cfcac0'), shade = new THREE.Color('#7d756c'), ground = new THREE.Color('#77716a');
   let needNow = null, amongNow = -1, followed = 0, madeOf = '';
-  let chosen = -1, hot = null, near = 0, apartNow = 0, liftNow = liftsAt(VIEW.tray);
+  let cutAt = half, chosen = -1, hot = null, near = 0, apartNow = 0, liftNow = liftsAt(VIEW.tray);
 
   /* state: { span: the width of the view in nm, height: the camera's height above what it looks at, style, pixels:
      the picture's height in pixels, power: how high the supply is set, 0 to 1, fates: each chip's (0 alive, 1 worn
@@ -228,13 +232,14 @@ export function createChip(stage, kit) {
     top.visible = done[0] < 1;
     top.position.y = rise(done[0]);
     /* by one chip the coat lets the plan under it through, as a real one does; followed, it turns to glass, and the blocks' heat shows */
-    const glass = mix(0.62, 1, heat) * smooth(1.6e8, 7.5e7, span);
+    const glass = mix(0.62, 1, heat) * smooth(1.6e8, 7.5e7, span) * (1 - cut.plain);
+    if (cut.front !== cutAt) { cutAt = cut.front; kit.set(body, 0, [-half, half, -DIE.thick, 0, -half, cutAt]); kit.set(coat, 0, [-half, half, STACK_TOP, STACK_TOP + COAT, -half, cutAt]); kit.sent(body); kit.sent(coat); }
     coatLook.opacity = fade(done[0]) * (1 - 0.9 * glass);
     bumpLook.opacity = fade(done[0]) * (1 - 0.8 * glass);
     coat.userData.shade.value = shadeOf(done[0]);
     bumps.castShadow = false;
     coat.userData.shade.value *= 1 - glass;
-    const large = smooth(3, 7, BUMP.across * perNm);   // a field of bumps a pixel wide only shimmers
+    const large = smooth(3, 7, BUMP.across * perNm) * (1 - cut.plain);   // a field of bumps a pixel wide only shimmers
     bumpLook.opacity *= large;
     bumps.visible = large > 0.01;
     /* from far off a bump is a few pixels: bumps and coat are drawn nearer their mixed colour, so the grid does not
@@ -246,7 +251,7 @@ export function createChip(stage, kit) {
     bumpLook.metalness = c.metal;
     entry.visible = span > 1.5e5 && tray < 1 && rest < 1;
     light(inLook, power);
-    inLook.opacity = smooth(1.5e5, 2.6e5, span) * (1 - rest);
+    inLook.opacity = smooth(1.5e5, 2.6e5, span) * (1 - rest) * (1 - cut.plain);
 
     /* the wiring. From far off a layer is left to the tiles and the plate; it comes in as its wires can be seen */
     wiring.forEach((w, i) => {
@@ -289,7 +294,7 @@ export function createChip(stage, kit) {
     /* under what is drawn as wires, the rest of the wiring is one plate with the blocks on it. It sinks round the
        piece, and goes when the last layers of the piece do, which bares the switches */
     const gone = 1 - smooth(1400, 2100, span), y = mix(LAYERS[16].y - 2 - 1200, FLOOR, sunk);
-    plate.visible = gone < 1;
+    plate.visible = gone < 1 && cut.plain < 1;
     if (plate.visible) {
       const reach = Math.min(half, span * 40) * (1 + 5 * rest);   // under one adder the ground runs on, so that no page is tall enough to see its edge
       kit.set(plate, 0, [-reach, reach, 0.5, y, -reach, reach]);

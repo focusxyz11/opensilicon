@@ -37,6 +37,24 @@ export default {
       ],
       keeps: "True size, and as many clusters and cores as its makers say. How a switch fails is measured on SkyWater's: this chip's are not published.",
       guess: 'Where each part lies, and that the chip is square. Its bumps are drawn far too large and too few.'
+    },
+    cutaway: {
+      name: 'What thinks is the skin',
+      lead: 'Nearly all of a chip only carries it. Pull the skin apart.',
+      body: [
+        'A piece is cut out of the middle of the chip. The pale block is [[silicon]]. On top lies a line, and that line is everything: eighteen layers of wire, and under them, thinner still, [[the switches|switches]].',
+        'True to size, you cannot see them. The switches are a few hundred atoms high. The silicon under them is ten thousand times as thick, and does no thinking at all: it holds them up, and lets their heat out.',
+        'So take hold of the skin and pull. Every layer grows by its own measure, the finest most, and beside it stands how many times too large it is drawn. Push it down again, and see it go.',
+        'The blue wire is the way the supply comes in: from one of the bumps, down through every layer, to the end of a single switch.'
+      ],
+      turn: 'Pull very slowly from the bottom. What do you see first, and how large is it by then?',
+      asks: [
+        'What is the wiring like from close by?',
+        'What is one of those switches made of?',
+        'What does the chip lie on?'
+      ],
+      keeps: 'The silicon, the coat and the bumps at true size, and each layer in its own proportions. Layers are drawn too large, each by a number of its own that is always shown.',
+      guess: 'How thick this chip was left, how its bumps lie, and every layer of wire above the five lowest. What lies between the wires is drawn as plain glass.'
     }
   },
   follow: {
@@ -61,6 +79,16 @@ export default {
   },
   labels: {
     size: 'about {side} mm',
+    skin: 'all its wires and switches: {high} mm',
+    thick: '{thick} mm',
+    silicon: 'silicon, true size',
+    switches: 'switches, {times} times too large',
+    fine: 'fine wires, {times} times',
+    thickest: 'thick wires, {times} times',
+    siliconShort: 'true size',
+    switchesShort: '× {times}',
+    fineShort: '× {times}',
+    thickestShort: '× {times}',
     logic: 'calculators',
     memory: 'memory',
     io: 'the edge'
@@ -69,6 +97,13 @@ export default {
     chip: { name: 'Chip {n}', line: 'Works down to {volts}. Click to go in.' },
     needs: { name: 'Chip {n}', line: 'Lives down to {volts}. There a flip leaves {need} of the heat it leaves at {start}. Click to go in.' },
     dead: { name: 'Chip {n}', line: 'Fails even at the highest voltage. Click to go in.' },
+    skin: { name: 'the skin', line: '{high} mm: every wire and every switch. Pull it up, or click.' },
+    silicon: { name: 'silicon', line: '{thick} mm thick, and it only carries the rest.' },
+    switches: { name: 'the switches', line: 'All the thinking is done here, {high} nm high. Drawn {times} times too large now.' },
+    layer: { name: 'Layer {n} of {of}', line: 'Wires {pitch} apart, drawn {times} times too large now.' },
+    layerGuess: { name: 'Layer {n} of {of}', line: 'Wires {pitch} apart, ≈ our guess. Drawn {times} times too large now.' },
+    coat: { name: 'the coat', line: 'Keeps air and water out. Click to let the skin shut.' },
+    bumps: { name: 'the bumps', line: 'Power and numbers come in here. Click to let the skin shut.' },
     logic: { name: 'calculators', line: 'Blue while they work. {busy} are at work now.' },
     memory: { name: 'memory', line: 'Close by, quick, and small.' },
     io: { name: 'the edge', line: 'Where numbers come in, and answers go out.' },
