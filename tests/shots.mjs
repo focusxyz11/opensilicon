@@ -68,6 +68,15 @@ for (const z of [0.12, 0.17, 0.25, 0.32, 0.37, 0.41, 0.46, 0.5, 0.54, 0.58, 0.64
   await shot(name);
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
+/* the machine as it stands in a room: whole, on the way into the bare package, its heat, and a cooler lifted off */
+for (const [name, z, what] of [['machine', -0.14], ['machine-way', -0.07], ['machine-heat', -0.14, 'heat'], ['machine-lifted', -0.14]]) {
+  if (only && !only.includes(name) && !only.includes('machine')) continue;
+  await page.evaluate(([v, w]) => window.__lab.at(v, 0, w), [z, what ?? null]);
+  await settle(6);
+  if (name === 'machine-lifted') { await page.evaluate(() => { window.__lab.look(...window.__lab.project(-169e6, 137e6, 20e6)); window.__lab.click(); window.__lab.look(null); }); await settle(30); }
+  await shot(name);
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
 /* the control at its lowest, where it shows in the world: the chips' fates, and the supply's own wire */
 for (const [name, z] of [['low-chip', 0.12], ['low-blocks', 0.25], ['low-wiring', 0.6]]) {
   if (only && !only.includes(name) && !only.includes('low')) continue;
