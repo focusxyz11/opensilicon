@@ -61,28 +61,29 @@ export const whereabouts = a => [word(`${a.place}.rail`), ...standingOf(a)].join
 const standingOf = a => [word(`lab.levels.${a.level}.name`), ...(a.follow ? [word(`lab.follow.${a.follow}.now`)] : []), ...(a.machine !== 'today' ? [word(`${a.machine}.rail`)] : [])];
 
 /* onPull(k, value): a number was pulled. onGo(address): go there, while looking. onRead(on). onName(id): light a thing. onThing(to): close to a thing, or, if it is close already, back from it.
-   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is. onMachine(i): the same layer in another machine. onStep(by): one layer up or down. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
+   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is. onMachine(i): the same layer in another machine. onStep(i): to a layer. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
 export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onMachine, onStep, visit, onKeep }) {
   const button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
   /* the caption: what may be trusted opens above it */
-  const top = el('header', 'caption'), level = el('p', 'level-line'), levelAt = el('b', 'at-layer'), levelName = el('b'), levelQ = el('span'), trust = button('trust', '', () => { const on = keeps.classList.toggle('on'); trust.setAttribute('aria-expanded', on); }), keeps = el('p', 'keeps');
+  const top = el('header', 'caption'), level = el('p', 'level-line'), stands = el('span', 'stands'), levelAt = el('b'), levelName = el('b'), levelQ = el('span'), trust = button('trust', '', () => { const on = keeps.classList.toggle('on'); trust.setAttribute('aria-expanded', on); }), keeps = el('p', 'keeps');
   trust.textContent = word('lab.frame.partly');
   trust.setAttribute('aria-expanded', 'false');
-  level.append(levelAt, levelName, levelQ, trust);
+  /* on a narrow page: the layer in view, with the one over it and the one under it; else the list of layers says it (kit/spine.js) */
+  const [up, down] = ['up', 'down'].map(way => button(`step ${way}`, '', e => onStep(Number(e.currentTarget.dataset.to))));
+  stands.append(up, levelAt, down);
+  level.append(stands, levelName, levelQ, trust);
   const now = el('div', 'now'), name = el('h1'), lead = el('p', 'lead'), acts = el('div', 'acts');
   const read = button('read-on', word('lab.page.read'), () => setOpen(true)), follow = button('follow', '', () => onFollow());
   /* where the machine is held up, and a way there */
-  const trouble = el('p', 'trouble'), troubleAt = el('b'), troubleWhy = el('span'), there = button('there big-go', '', () => onTrouble());
+  const trouble = el('p', 'trouble'), troubleAt = el('b'), troubleWhy = el('span'), there = button('there big-go', word('lab.closer.there'), () => onTrouble());
   /* and beside it another machine: the one that is an answer to it, asked as a question */
   const other = button('other', '', () => onMachine(Number(other.dataset.to)));
   trouble.append(troubleAt, ' ', troubleWhy);
-  /* on a plate: one layer up, and one down */
-  const up = button('step up', '', () => onStep(-1)), down = button('step down', '', () => onStep(1));
-  acts.append(there, up, down, other, read, follow);
+  acts.append(there, other, read, follow);
   /* what is told between two layers: what the one is in the other. And what one word takes at the layer in view, on its plate and inside it */
-  const link = el('p', 'link'), telling = el('p', 'telling'), tellMuch = el('b'), tellOf = el('span'), tellWord = el('span', 'of-word', word('lab.frame.oneWord'));
+  const link = el('p', 'link'), telling = el('p', 'telling'), tellMuch = el('b'), tellOf = el('span');
   link.setAttribute('aria-hidden', 'true');
-  telling.append(tellWord, ' ', tellMuch, ' ', tellOf);
+  telling.append(tellMuch, ' ', tellOf);
   now.append(name, lead);
   const clock = el('p', 'clock'), clockDot = el('i'), clockWords = el('span');
   clock.append(clockDot, clockWords);
@@ -133,8 +134,6 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     s.append(small);
     return s;
   }
-  /* a finding the visitor has stood at is kept by their browser, for Somewhere else */
-  function meet(address) { if (!visit.met.includes(address)) { visit.met.push(address); onKeep(); } }
   /* the order is the stack's own, and after today's machine the others, each from its top down, all on one side; at each new place the words change sides, and the big question of the one just read stands between */
   const between = [];
   route.map(find).forEach((a, i, all) => {
@@ -230,7 +229,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     if (!t) return;
     const a = find(t.address), s = sections.get(t.address), e = el('aside', 'page-thing'), inside = el('div'), refs = [...s.querySelectorAll(':scope > p .ref')].filter(r => r.dataset.ref === t.id), own = storyOf(a.place, t.key, a.machine), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine), ways = el('p', 'page-ways');
     inside.append(el('h4', '', said.name), tellThing(own, said.line));
-    for (const to of elsewhereOf(t.address, t.id, visit.met)) { const { address, id } = splitThing(to), b = find(address), name = part(b.place, id, {}, b.machine).name; ways.append(button('', name.includes('{') ? whereabouts(b) : `${name}, ${whereabouts(b)}`, () => onThing(to))); }
+    for (const to of elsewhereOf(t.address, t.id, visit)) { const { address, id } = splitThing(to), b = find(address), name = part(b.place, id, {}, b.machine).name; ways.append(button('', name.includes('{') ? whereabouts(b) : `${name}, ${whereabouts(b)}`, () => onThing(to))); }
     const made = madeLink(a.place, t.id, a.machine);
     if (made) ways.append(made);
     if (ways.children.length) inside.append(ways);
@@ -246,14 +245,13 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     const clear = H * 0.14, by = line < clear || line > H * 0.94 ? line - clear * 1.6 : clamp(top + high - H * 0.95, 0, line - clear);
     if (Math.abs(by) > 2) page.scrollTo({ top: Math.max(0, page.scrollTop + by), behavior: still || Math.abs(by) > H * 3 ? 'auto' : 'smooth' });
   }
-  let swap = 0, justNow = 0, litNow = null;
+  let swap = 0, litNow = null;
   return {
     isOpen: () => open,
     setOpen,
     go,
     page,
     set still(v) { still = v; },
-    meet,
     /* what this view keeps true, and what in it is our guess */
     keeps(text) { if (keeps.textContent !== text) keeps.textContent = text; },
     /* on to the next finding, or back, while reading */
@@ -274,17 +272,13 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       between.forEach(e => { const q = e.firstChild; if (q && e.nextSibling === list[i]) q.style.opacity = (ramp(from - H * 0.02, from + H * 0.2, top) * (1 - ramp(to - H * 1.08, to - H * 0.94, top))).toFixed(2); });
       return { follow: t < 0.5 ? A.follow : B.follow, side: sideOf(list[t < 0.5 ? i - 1 : i]), opening, ...(a.up || b.up ? (a.up && b.up && a.open && b.open ? { ...b, deep: a.deep + (b.deep - a.deep) * t } : t < 0.5 ? a : b) : t >= 1 ? b : { ...b, deep: t < 0.5 ? a.deep : b.deep, ...(t < u ? { zoom: a.zoom, level: a.level * (1 - t / u) } : { zoom: a.zoom + (b.zoom - a.zoom) * ((t - u) / (1 - u)), level: 0 }) }) };
     },
-    /* the finding in view, with the level always named, and what is followed; the words change with a short fade */
+    /* the finding in view. The dial names the level; here stands what else this is: another machine, or the heat followed. The words change with a short fade */
     show(c, at) {
       const id = `${at}${c.machine}${c.follow ? word(`lab.follow.${c.follow}.now`) : ''}`;
       if (levelName.dataset.is !== id) {
-        /* the level says its name and what it answers when it changes, and then leaves the dial to say it */
-        level.classList.toggle('just', !!levelName.dataset.is);
-        clearTimeout(justNow);
-        justNow = setTimeout(() => level.classList.remove('just'), 5000);
         levelName.dataset.is = id;
         levelName.textContent = word(`lab.levels.${at}.name`);
-        levelQ.textContent = c.follow ? word(`lab.follow.${c.follow}.now`) : c.machine !== 'today' ? word(`${c.machine}.rail`) : word(`lab.levels.${at}.question`);
+        levelQ.textContent = c.follow ? word(`lab.follow.${c.follow}.now`) : c.machine !== 'today' ? word(`${c.machine}.rail`) : '';
         level.classList.toggle('new', c.machine !== 'today');
         level.classList.toggle('followed', !!c.follow);
         follow.textContent = word(`lab.follow.heat.${c.follow ? 'stop' : 'start'}`);
@@ -297,7 +291,6 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       clearTimeout(swap);
       swap = setTimeout(() => {
         const said = wordsAt(c.address);
-        levelAt.textContent = word(`${c.place}.rail`);
         name.textContent = said.name;
         lead.replaceChildren(phrase(said.lead));
         fill(lead);
@@ -322,14 +315,13 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       if (!other.hidden) { other.dataset.to = t.other; other.textContent = t.asks; }
       troubleAt.textContent = t.here ? word('lab.frame.troubleHere') : word('lab.frame.trouble', { layer: t.layer });
       troubleWhy.textContent = t.why;
-      there.textContent = word('lab.frame.goThere', { layer: t.layer });
     },
-    /* the layers over and under this one, by name, or null */
-    steps(over, under) { for (const [b, t] of [[up, over], [down, under]]) { b.hidden = !t; if (t && b.textContent !== t) b.textContent = t; } },
+    /* at: the layer in view, by name; over, under: the ones beside it, { i, name }, or null */
+    steps(over, at, under) { if (levelAt.textContent !== at) levelAt.textContent = at; for (const [b, t] of [[up, over], [down, under]]) { b.hidden = !t; if (t && b.textContent !== t.name) { b.textContent = t.name; b.dataset.to = t.i; } } },
     /* on the way between two layers: what the lower one is in the upper one, and how much it shows */
     linked(text, w) { if (text && link.textContent !== text) link.textContent = text; link.style.opacity = w.toFixed(3); link.style.visibility = w > 0.01 ? 'visible' : 'hidden'; },
-    /* what one word takes at a layer: { layer, much, of, own: whether another machine says it, as one of its reasons } or null */
-    tell(t) { telling.hidden = !t; const key = t ? `${t.layer}${t.much}${t.of}${!!t.own}` : ''; if (!t || telling.dataset.is === key) return; telling.dataset.is = key; tellWord.hidden = !!t.own; tellMuch.textContent = t.much; tellOf.textContent = t.of; },
+    /* what one word takes at a layer: { layer, much, of } or null */
+    tell(t) { telling.hidden = !t; const key = t ? `${t.layer}${t.much}${t.of}` : ''; if (!t || telling.dataset.is === key) return; telling.dataset.is = key; tellMuch.textContent = t.much; tellOf.textContent = t.of; },
     /* where the caption's middle stands, from the page's left */
     stand(x) { const v = `${x.toFixed(1)}px`; if (top.style.left !== v) top.style.left = v; },
     /* a thing in the picture is pointed at, by its key: so are the words tied to it */

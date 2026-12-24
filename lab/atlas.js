@@ -1,15 +1,14 @@
-/* The atlas: the one register of the lab. Everything it shows has an address, `place/level`, listed here and nowhere else
-   (the things in each picture: lab/things.js), and everything else reads it.
+/* The atlas: the one register of the lab. Everything it shows has an address, `place/level`, listed only here (the things
+   in each picture: lab/things.js).
 
-   A place is one of the layers of the stack, each made of the one below it (LAYERS), the whole of it, or a stop between two:
+   A place is a layer of the stack, each made of the one below it (LAYERS), the whole, or a stop between two:
    id; layer, which of the eight, from the top (the whole and the wires have none); zoom, where it stands on the way down
    at Real, and until, where the next one takes over; levels, `stack` and those of kit/levels.js that are built, each with
    from, where its numbers come from (named in words/en/lab.js), leads, the addresses its smaller questions lead to, in the
    order its words ask them, pull, what the one control changes there if it is not the voltage, and cold, where no heat is drawn.
-   At Real a place may also be followed through: `follow` lists what (FOLLOWS), and the levels with words of their own
-   there, `place/level+heat`; at the others it says what it says at Real.
-   asks: the big questions met there, one at a time, another each time; one that fits what the visitor is doing comes first
-   (`when`).
+   follow: what can be followed there (FOLLOWS), and the levels with words of their own for it, `place/level+heat`; the
+   others say what Real says.
+   asks: the big questions met there, one at a time; one that fits what the visitor is doing comes first (`when`).
 
    Every machine (lab/machines.js) but today's answers one of its problems, carried through the same eight layers:
    `place/stack~machine`. */
@@ -22,7 +21,7 @@ export const FOLLOWS = ['heat'];
 export const STACK = 'stack', HOME = 'whole/stack';
 
 export const PLACES = [
-  { id: 'whole', levels: { stack: { from: ['gpu', 'busy', 'takes', 'word'], leads: ['package/stack', 'mind/stack', 'atom/stack'] } } },
+  { id: 'whole', levels: { stack: { from: ['gpu', 'busy', 'takes', 'cost', 'slips', 'word'], leads: ['package/stack', 'mind/stack', 'atom/stack'] } } },
   { id: 'mind', layer: 0, zoom: -0.3, until: -0.22, asks: ['trust', 'copy', 'humans', 'emergence'], levels: { stack: { from: ['busy'], leads: ['mind/larger', 'package/stack', 'machine/stack'] }, larger: { from: ['tiny', 'gemma'], leads: ['mind/stack', 'package/stack', 'machine/real'], pull: 'daring' } } },
   { id: 'machine', layer: 1, zoom: -0.14, until: -0.05, asks: ['efficiency', 'whole', 'body', 'compute'], levels: { stack: { from: ['server'], leads: ['machine/real', 'package/stack', 'chip/real+heat'] }, real: { from: ['server', 'air'], leads: ['package/real', 'machine/real+heat'], pull: 'answers' } }, follow: { heat: { real: { from: ['air', 'takes'], leads: ['chip/real+heat', 'machine/real', 'mind/larger'] } } } },
   { id: 'package', layer: 2, zoom: 0, until: 0.07, asks: ['geometry', 'moore', 'efficiency', 'time'], levels: { stack: { from: ['gpu', 'busy', 'growth'], leads: ['package/stack~adds', 'chip/stack', 'mind/stack'] }, real: { from: ['gpu', 'stacks', 'under', 'edge'], leads: ['package/cutaway', 'chip/real', 'package/stack'] }, cutaway: { from: ['stacks', 'apart', 'under', 'edge', 'bumps'], leads: ['package/stack~adds', 'chip/real'] } },
@@ -63,32 +62,31 @@ export const LAYERS = PLACES.filter(p => p.layer !== undefined), INSIDE = PLACES
 /* what a hand can change in today's machine; what in another, and all else about machines, is in lab/machines.js */
 export const SLIDERS = { package: 'road', switch: 'supply' };
 
-/* The big questions. Each opens on a picture of its own, moved by hand (questions/<id>.js). when: what a visitor may be
-   doing that brings it up, following the heat or having broken chips; meets: the questions it runs into. */
+/* The big questions, each a picture moved by hand (questions/<id>.js). when: what brings it up, following the heat or having broken chips; meets: the questions it runs into; long: over twenty words, and so never asked inside a layer. */
 export const QUESTIONS = [
   { id: 'perfect', when: 'broken', meets: ['whole', 'trust', 'moore'] },
   { id: 'digital', meets: ['physics', 'fluid', 'time'] },
   { id: 'whole', when: 'broken', meets: ['perfect', 'trust', 'emergence'] },
   { id: 'physics', meets: ['digital', 'nature', 'moore'] },
-  { id: 'geometry', when: 'heat', meets: ['efficiency', 'fluid', 'perfect'] },
+  { id: 'geometry', long: true, when: 'heat', meets: ['efficiency', 'fluid', 'perfect'] },
   { id: 'fluid', meets: ['geometry', 'efficiency', 'digital'] },
   { id: 'efficiency', when: 'heat', meets: ['geometry', 'moore'] },
   { id: 'trust', meets: ['whole', 'nature', 'build'] },
   { id: 'nature', meets: ['physics', 'emergence'] },
-  { id: 'emergence', meets: ['whole', 'nature', 'build'] },
+  { id: 'emergence', long: true, meets: ['whole', 'nature', 'build'] },
   { id: 'moore', meets: ['efficiency', 'physics', 'compute'] },
   { id: 'compute', meets: ['moore', 'efficiency', 'build'] },
-  { id: 'time', meets: ['fluid', 'digital', 'perfect'] },
+  { id: 'time', long: true, meets: ['fluid', 'digital', 'perfect'] },
   { id: 'build', meets: ['trust', 'emergence', 'compute'] },
   { id: 'copy', meets: ['physics', 'efficiency', 'fluid'] },
-  { id: 'body', meets: ['nature', 'fluid', 'emergence'] },
+  { id: 'body', long: true, meets: ['nature', 'fluid', 'emergence'] },
   { id: 'humans', meets: ['compute', 'trust', 'build'] }
 ];
 export const asksOf = place => PLACES.find(p => p.id === place).asks ?? [];
 export const placesOf = q => PLACES.filter(p => p.asks?.includes(q)).map(p => p.id);
 
-/* where an address is, on every dial (kit/app.js): up, 1 on the stack and 0 inside a place; open, 0
-   the whole pile and 1 one plate; deep, which layer; zoom and level, where inside; made, which machine. Wires count with the layer over them */
+/* where an address is, on every dial (kit/app.js): up, 1 on the stack, 0 inside; open, 0 the whole pile, 1 one plate; deep,
+   which layer; zoom and level, where inside; made, which machine. Wires count with the layer over them */
 function where(p, l, m = 0) {
   const over = INSIDE.findLast(d => d.layer !== undefined && d.zoom <= (p.zoom ?? -1));
   return { up: l === STACK ? 1 : 0, open: p.id === 'whole' ? 0 : 1, deep: p.layer ?? over?.layer ?? 0, zoom: p.zoom ?? null, level: Math.max(0, LEVEL_IDS.indexOf(l)), made: m };
@@ -120,8 +118,9 @@ export const of = (address, made) => (made ? `${address}~${MACHINES[made].id}` :
 /* the same way of looking, at another layer, if that is built; else its plate */
 export const alike = (layer, level) => find(has(`${LAYERS[layer].id}/${level}`) ? `${LAYERS[layer].id}/${level}` : `${LAYERS[layer].id}/${STACK}`);
 
-/* the question to meet at a place now: one that what is happening brings up, else the one heard longest ago */
-export function askAt(place, doing, heard) {
-  const all = asksOf(place), near = all.filter(q => QUESTIONS.find(x => x.id === q).when === doing), pool = near.length ? near : all;
+export const isLong = q => !!QUESTIONS.find(x => x.id === q)?.long;
+/* the question to meet at a place now: one that what is happening brings up, else the one heard longest ago (short: no long one) */
+export function askAt(place, doing, heard, short = false) {
+  const all = asksOf(place).filter(q => !short || !isLong(q)), near = all.filter(q => QUESTIONS.find(x => x.id === q).when === doing), pool = near.length ? near : all;
   return pool.length ? pool.reduce((a, q) => (heard.lastIndexOf(q) < heard.lastIndexOf(a) ? q : a)) : null;
 }

@@ -21,6 +21,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
   const STOPS = [{ id: 'stack' }, ...LEVELS], stops = STOPS.map((l, i) => {
     const b = el('button', 'stop', word(`lab.levels.${l.id}.name`));
     b.type = 'button';
+    b.dataset.asks = word(`lab.levels.${l.id}.question`);   // what this way of looking answers, said while it is pointed at (kit/style.css)
     b.addEventListener('click', () => onLevel(l.id));
     return b;
   });
@@ -84,25 +85,27 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
   host.append(names, big, tip, scale, foot);
   /* where the controls and the status line stand: no name may lie on them. Measured again only when one changes size. */
   let taken = [], lines = [];
-  const measure = () => { taken = [levels, controls, big, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
+  const measure = () => { crowded.rests = 0; taken = [levels, controls, big, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
   const seen = new ResizeObserver(measure);
   [host, levels, controls, big].forEach(e => seen.observe(e));
-  const boxOf = l => { const w = l.text.length * 7.1 + 14, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2, y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -42); return { x0: x, x1: x + w, y0: y, y1: y + 20 }; };
+  const boxOf = l => { const w = l.text.length * 7.1 + 14, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2 + (l.dx ?? 0), y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -42); return { x0: x, x1: x + w, y0: y, y1: y + 20 }; };
   const meet = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
   const onControls = l => { const b = boxOf(l); return taken.some(r => r.e.style.opacity !== '0' && meet(b, r)); };
 
   const labelEls = [], barEls = [];
   let lit = null;   // the name being pointed at, in the words or on the picture
   /* on a small page two names may come to lie on each other: the later one is left out, and stays out while the picture has these names, so that none of them comes and goes */
-  const crowded = { of: '', out: new Set() };
+  const crowded = { of: '', at: '', rests: 0, out: new Set(), put: new Map() };
 
   return {
     /* up: 1 on the stack, 0 inside a layer; level: which of the four, between two of them too; built: the ones that exist
-       here, the stack among them. One that does not yet keeps its name, pale, and cannot be chosen. show: 0 at the whole stack */
+       here, the stack among them. Each keeps its own place on the dial; one that is not built is not there. show: 0 at the whole stack */
     setLevel(up, level, built, show) {
       const at = (1 - up) * (1 + level), now = Math.round(at);
-      stops.forEach((b, k) => { const has = built.includes(STOPS[k].id); if (b.disabled === has) { const name = word(`lab.levels.${STOPS[k].id}.name`); b.disabled = !has; b.title = has ? '' : word('lab.frame.notYet', { level: name }); b.setAttribute('aria-label', has ? name : b.title); } b.setAttribute('aria-current', k === now ? 'true' : 'false'); });
+      stops.forEach((b, k) => { const has = built.includes(STOPS[k].id); if (b.disabled === has) b.disabled = !has; b.setAttribute('aria-current', k === now ? 'true' : 'false'); });
+      track.style.setProperty('--built', `${STOPS.findLastIndex(s => built.includes(s.id)) / (STOPS.length - 1) * 100}%`);
       knob.style.left = `${(at / (STOPS.length - 1)) * 100}%`;
+      if (built.length < 2) show = 0;   // one way of looking is nothing to choose
       levels.style.opacity = show.toFixed(3);
       levels.style.visibility = show > 0.02 ? 'visible' : 'hidden';
     },
@@ -162,17 +165,28 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
     /* light one name on the picture, by its id or its thing's, and quiet the others; null: none */
     light(n) { lit = n; },
     /* names on the picture: list of { text, px: [x, y] or null, w, on, down, tiny }. `within`: the picture's plate while
-       reading, [x0, y0, x1, y1], which no name may leave */
-    setLabels(list, within = null) {
+       reading, [x0, y0, x1, y1], which no name may leave; off: where other names stand, [{ x0, x1, y0, y1 }] */
+    setLabels(list, within = null, off = []) {
       const [x0, y0, x1, y1] = within ?? [0, 0, host.clientWidth, 1e4], isLit = l => l.id === lit || l.thing === lit, one = lit && list.some(isLit);   // the others are dim only while the lit one is in view
+      const onOthers = l => { const b = boxOf(l); return off.some(o => meet(b, o)); };
       const door = list.find(l => l.is === 'door' && l.px && l.w > 0.04), way = door && (b => ({ x0: b.x0 - 8, x1: b.x1 + 8, y0: b.y0 - 2, y1: b.y1 + 2 }))(boxOf(door));   // the way down is never covered: a name in its place is left out
       while (labelEls.length < list.length) { const e = el('span', 'label'); e.setAttribute('role', 'button'); names.append(e); labelEls.push(e); }
       for (let i = list.length; i < labelEls.length; i++) { labelEls[i].style.opacity = '0'; labelEls[i].style.pointerEvents = 'none'; labelEls[i].tabIndex = -1; delete labelEls[i].dataset.lit; }
       const small = host.clientWidth <= 900, stood = [], names_ = small ? list.filter(l => l.w > 0.04 && l.is !== 'token').map(l => l.id).join() : '';
-      if (names_ !== crowded.of) { crowded.of = names_; crowded.out.clear(); }
-      if (small) for (const l of list) { if (!l.px || l.w < 0.9 || l.is === 'token' || crowded.out.has(l.id)) continue; const b = boxOf(l); if (stood.some(o => meet(b, o))) crowded.out.add(l.id); else stood.push(b); }
+      if (names_ !== crowded.of) { crowded.of = names_; crowded.rests = 0; crowded.out.clear(); crowded.put.clear(); }
+      /* and once more when the picture has come to rest there: on the way to it they lay elsewhere */
+      if (small && crowded.rests < 4) { const at = list.map(l => l.px && l.px.map(Math.round)).join(); crowded.rests = at === crowded.at ? crowded.rests + 1 : 0; crowded.at = at; if (crowded.rests === 4) { crowded.out.clear(); crowded.put.clear(); } }
+      /* there a name that would run over the edge moves in, as far as its line still stands under it; and one that would lie on another tries the
+         other side of its thing, and a step aside, before it is left out */
+      if (small) for (const l of list) {
+        if (!l.px || l.w < 0.9 || l.is === 'token' || l.left || crowded.out.has(l.id)) continue;
+        const half = l.text.length * 3.55 + 7, most = l.on || l.is ? 0 : half - 14, home = !!l.down, at = ({ over, by }) => { l.down = home !== over; const x = l.px[0] + by * most; l.dx = most && Math.max(-most, Math.min(most, by * most + Math.max(x0 + 6 + half - x, 0) + Math.min(x1 - 6 - half - x, 0))); return boxOf(l); };
+        const free = b => b.y0 > y0 + 40 && !stood.some(o => meet(b, o)) && !(way && l !== door && meet(b, way)) && !onControls(l) && !onOthers(l);
+        if (!crowded.put.has(l.id)) { const to = most ? [0, 1, -1].flatMap(by => [false, true].map(over => ({ over, by }))).sort((a, b) => Math.abs(a.by) + a.over * 0.5 - Math.abs(b.by) - b.over * 0.5).find(o => free(at(o))) : (b => (stood.some(o => meet(b, o)) ? null : { over: false, by: 0 }))(boxOf(l)); if (to) crowded.put.set(l.id, to); else { crowded.out.add(l.id); l.down = home; l.dx = 0; continue; } }
+        stood.push(at(crowded.put.get(l.id)));
+      }
       list.forEach((l, i) => {
-        const e = labelEls[i], edge = l.is === 'token' ? l.text.length * 4 + 4 : host.clientWidth <= 900 ? 46 : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && !crowded.out.has(l.id) && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || (!onControls(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
+        const e = labelEls[i], edge = l.is === 'token' ? l.text.length * 4 + 4 : host.clientWidth <= 900 ? (l.dx ? 16 : 46) : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && !crowded.out.has(l.id) && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || (!onControls(l) && !onOthers(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
         e.style.pointerEvents = show ? '' : 'none'; e.tabIndex = show && (l.thing || l.is === 'does') ? 0 : -1;   // a name that is gone is not in the way of the one that is there
         if (one && show) e.dataset.lit = isLit(l) ? 'on' : 'off'; else delete e.dataset.lit;
@@ -180,10 +194,13 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
         if (e.textContent !== l.text) e.textContent = l.text;
         e.dataset.id = l.id;
         if (l.thing) e.dataset.thing = l.thing; else delete e.dataset.thing;
-        e.className = 'label' + (l.left ? ' left' : l.on ? ' on' : l.down ? ' down' : ' up') + (l.tiny ? ' tiny' : '') + (l.is ? ` ${l.is}` : '');
+        e.className = 'label' + (l.left ? ' left' : l.on ? ' on' : l.down ? ' down' : ' up') + (l.tiny ? ' tiny' : '') + (l.is ? ` ${l.is}` : '') + (l.fresh ? ' fresh' : '');
         e.style.transform = `translate(${l.px[0].toFixed(1)}px, ${l.px[1].toFixed(1)}px)`;
+        e.style.setProperty('--dx', `${(l.dx ?? 0).toFixed(1)}px`);
       });
     },
+    /* the things whose names can be read on the picture just now */
+    named: () => [...new Set(labelEls.filter(e => e.dataset.thing && Number(e.style.opacity) > 0.5).map(e => e.dataset.thing))],
     /* scale bars: list of { a: [x, y], b: [x, y], text, w } in pixels */
     setBars(list) {
       for (let i = list.length; i < barEls.length; i++) barEls[i].e.style.opacity = '0';

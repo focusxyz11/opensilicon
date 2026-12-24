@@ -6,7 +6,7 @@ export default {
   line: 'small adders inside the memory, so the numbers stay where they are',
   whatIf: 'What if the memory could add?',
   slow: 'Every adder is busy, and its switches are slow.',
-  rest: "The big chip's own work takes longest now.",
+  rest: "The big chip's own work takes longest.",
   lines: {
     package: 'memory with adders in it, and a quiet road',
     chip: 'a memory chip, an adder in every bank',
@@ -28,7 +28,7 @@ export default {
   says: {
     whole: {
       name: 'Memory that adds',
-      lead: 'The adders go to the numbers. Four layers change, four never notice.',
+      lead: 'The adders go to the numbers. Only four layers change.',
       body: [
         "Today's machine waits because every number has to cross one road. So turn it round: leave the numbers in the memory, and put small adders in there with them. Only questions and answers still use the road.",
         'By our sum this writes about {timesAdds} words for every one of today\'s, for one answer at a time. One that was built reached nearly {pimFaster} times, on one job. The way inside is far wider than that, but the big chip still has all its other work to do. And there is nothing in reserve: with {answers} at once it writes {allAdds} words a second, all together, and today\'s machine {allToday}.',
@@ -74,7 +74,7 @@ export default {
     },
     package: {
       name: 'The road is quiet',
-      lead: 'The sums are done inside the memory. Only answers cross.',
+      lead: 'The sums are done inside the memory.',
       body: [
         'Blue is at work, and now that is [[the memory|memory]]. Every one of its chips has {banks} small adders, one beside each bank. Together they read {inside} times as much as could ever leave by [[the road|road]].',
         '[[The big chip|rest]] hands out the work, collects the answers, and does what is left. For the sums it is no longer needed. But with one answer at a time, what is left is what takes longest.',
@@ -170,7 +170,7 @@ export default {
     blocks: {
       larger: {
         name: 'One row, used up',
-        lead: 'A whole row opens and is used up. Click on it to use less.',
+        lead: 'Click the open row to use less of it.',
         body: [
           'Behind lies [[one bank|memory]] of the memory. It cannot give a single number. It has to open [[a whole row|row]], {rowHolds} of them, and that takes {rowOpen}. Until then nothing in front of it has anything to do.',
           'Then it goes fast. Every nanosecond {abreast} numbers fall, and each meets one from [[the store|store]], which holds the word that is being written and serves every row again. {abreast} small calculators multiply the pairs. The [[adders|adder]] behind them make two into one, and again, and again, and the last one goes onto [[the running total|total]].',

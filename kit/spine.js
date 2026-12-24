@@ -3,7 +3,8 @@
    joins the layers. The layer that is moving just now is the one that stands out. Go into a layer and the names gather
    at the left, each with a small plate, and a mark says where you are, between two layers too. Beside the name where the
    machine is held up that is said, wherever you are. In another machine what has changed is blue. On a narrow page the
-   small plates stay and the names and the column step aside for the picture; the caption tells the story there. */
+   names and the column step aside for the picture, and the caption tells the story and names the layer in view with the two
+   beside it; a finger laid on the list brings out all the names: slide along it, let go, and you are there. */
 
 import { LAYERS } from '../lab/atlas.js';
 import { word } from '../words/index.js';
@@ -26,7 +27,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
     take.tabIndex = -1;
     take.append(much, of);
     b.append(el('i'), el('b', '', word(`${p.id}.rail`)));
-    for (const x of [b, take]) { x.addEventListener('click', () => onGo(i)); for (const [e, on] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]]) x.addEventListener(e, () => onOver(on ? i : null)); }
+    for (const x of [b, take]) { x.addEventListener('click', e => { if (e.detail) x.blur(); onGo(i); }); for (const [e, on] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]]) x.addEventListener(e, () => onOver(on ? i : null)); }
     /* from the lab to where things are made, and back, each name goes to its own place (kit/style.css, "flight") */
     b.style.viewTransitionName = `layer-${i}`; take.style.viewTransitionName = `take-${i}`; take.style.viewTransitionClass = 'words';
     root.append(b, take);
@@ -34,6 +35,13 @@ export function createSpine(host, { onGo, onHome, onOver }) {
   });
   root.append(home, mark, across, held);
   host.append(root);
+  /* a finger on the list of a narrow page: the layer it lies at, or null */
+  let held_ = null, listed = 0, rows = { top: 0, row: 1, on: false };
+  const under = e => Math.max(0, Math.min(names.length - 1, Math.round((e.clientY - rows.top) / rows.row)));
+  root.addEventListener('pointerdown', e => { if (!rows.on || !e.target.closest('.spine-name')) return; held_ = under(e); root.setPointerCapture(e.pointerId); });
+  root.addEventListener('pointermove', e => { if (held_ !== null) held_ = e.clientX > 220 ? -1 : under(e); });
+  for (const ev of ['pointerup', 'pointercancel']) root.addEventListener(ev, e => { if (held_ === null) return; const to = held_; held_ = null; if (ev === 'pointerup' && to >= 0) { listed = performance.now(); onGo(to); } });
+  root.addEventListener('click', e => { if (performance.now() - listed < 500) e.stopPropagation(); }, { capture: true });   // the click that comes after it has been answered
   const measure = () => names.forEach(n => { n.wide = n.b.offsetWidth; });
   document.fonts?.ready.then(measure);
   new ResizeObserver(measure).observe(host);
@@ -49,15 +57,22 @@ export function createSpine(host, { onGo, onHome, onOver }) {
     n.take.classList.add('away');
     n.swap = setTimeout(put, 320);
   };
+  let beside_ = '', shown = { k: 1, left: 0, out: false };
   return {
     root,
+    /* where the names at the left stand, for others to keep off them */
+    taken: () => (shown.out ? names.filter(n => getComputedStyle(n.b.lastChild).opacity > 0.1).map(n => { const y = rows.top + names.indexOf(n) * rows.row; return { x0: 0, x1: shown.left + 4 + n.wide * shown.k, y0: y - 11, y1: y + 11 }; }) : []),
     /* gathered: 0 beside the plates, 1 at the left; ends: for each plate, where its left and its right corner lie on the
        page; column: where the column begins, from the left, or null where there is no room for it; at: which layer, between
        two of them too; problem: the layer it is at, or -1; show: 0 to 1; width: how wide the picture is, in words, inside a
-       layer; there: the layer in view is the one it is at, and its caption says so; wires: standing between two layers; named: what is being pointed at; active: the layer that moves just now,
-       or null when none is singled out; takes: for each layer { much, of, new } */
-    update({ gathered, ends, column, at, problem, there, show, width, wires, named, active, takes }) {
-      const W = host.clientWidth, H = host.clientHeight, small = W <= 900, row = small ? 34 : ROW, left = small ? 12 : LEFT, top = (small ? H * 0.38 : H * 0.47) - 3.5 * row, k = mix(1, small ? 0.62 : 0.8, gathered), here = Math.round(at), out = Math.max(0, gathered * 8 - 7);   // what stands beside the names comes once they have arrived
+       layer; there: the layer in view is the one it is at, and its caption says so; wires: the name of the wires it stands at, between two layers, or ''; named: what is being pointed at; active: the layer that moves just now,
+       or null when none is singled out; takes: for each layer { much, of, new }; ways: the layers over and under this one, by their numbers, or null */
+    update({ gathered, ends, column, at, problem, there, show, width, wires, named, active, takes, ways = null }) {
+      const W = host.clientWidth, H = host.clientHeight, small = W <= 900, row = small ? 34 : ROW, left = small ? 12 : LEFT, top = (small ? H * 0.345 : H * 0.47) - 3.5 * row, list = small && held_ !== null, k = mix(1, list ? 0.95 : small ? 0.68 : 0.8, gathered), here = Math.round(at), out = Math.max(0, gathered * 8 - 7);   // what stands beside the names comes once they have arrived
+      if (`${ways}` !== beside_) { beside_ = `${ways}`; names.forEach((n, i) => { n.b.classList.toggle('up', ways?.[0] === i); n.b.classList.toggle('down', ways?.[1] === i); }); measure(); }   // their arrows take room
+      const told = named ?? active ?? problem;   // in the column one line is told in full, the others say how much
+      rows = { top, row, on: small && gathered > 0.99 }; shown = { k, left, out: show > 0.5 && gathered > 0.99 };
+      root.classList.toggle('listing', list);
       root.style.opacity = show.toFixed(3);
       root.inert = show < 0.5;
       names.forEach((n, i) => {
@@ -66,7 +81,8 @@ export function createSpine(host, { onGo, onHome, onOver }) {
         n.b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateY(-50%) scale(${k.toFixed(3)})`;
         n.b.style.setProperty('--g', gathered.toFixed(3));
         n.b.setAttribute('aria-current', gathered > 0.5 && here === i && !wires ? 'true' : 'false');
-        for (const e of [n.b, n.take]) { e.classList.toggle('hot', i === problem); e.classList.toggle('over', named === i); e.classList.toggle('rests', gathered < 0.5 && active !== null && active !== i); }
+        for (const e of [n.b, n.take]) { e.classList.toggle('hot', i === problem); e.classList.toggle('over', (list ? held_ : named) === i); e.classList.toggle('rests', gathered < 0.5 && active !== null && active !== i); }
+        n.take.classList.toggle('tells', told === i);
         n.take.style.opacity = seen.toFixed(3);
         n.take.style.visibility = seen > 0.02 ? 'visible' : 'hidden';
         n.take.style.transform = `translate(${(column ?? 0).toFixed(1)}px, ${((l[1] + r[1]) / 2).toFixed(1)}px) translateY(-50%)`;
@@ -79,7 +95,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
       if (problem >= 0) heldAt = problem;
       held.style.visibility = problem >= 0 && !there && out > 0.02 && !small ? 'visible' : 'hidden';
       held.style.transform = `translate(${beside(heldAt).toFixed(0)}px, ${(top + heldAt * row).toFixed(1)}px) translateY(-50%)`;
-      const said = wires ? `${word('lab.frame.wires')} · ${width}` : width;
+      const said = wires ? `${wires} · ${width}` : width;
       if (across.textContent !== said) across.textContent = said;
       across.style.transform = `translate(${(wires ? Math.max(beside(Math.floor(at)), beside(Math.ceil(at))) : beside(here) + (problem === here && !there && !small ? held.offsetWidth + 14 : 0)).toFixed(0)}px, ${(top + at * row).toFixed(1)}px) translateY(-50%)`;
     }
