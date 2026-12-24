@@ -18,6 +18,8 @@ import { createAtom } from '../places/atom/index.js';
 import { createAdder } from '../places/blocks/adder.js';
 import { createChip } from '../places/chip/index.js';
 import { spanAt } from '../places/chip/size.js';
+import { OWN } from '../places/own.js';
+import { waitAt } from '../lab/numbers.js';
 import * as THREE from '../kit/vendor/three.min.js';
 import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
 
@@ -29,8 +31,8 @@ const LOWEST = Array(240).fill(0.7), CAMERA = new THREE.PerspectiveCamera();
 const paint = { createRadialGradient: () => ({ addColorStop() {} }), fillRect() {} };
 globalThis.document ??= { createElement: () => ({ getContext: () => paint }) };
 const { createMarks } = await import('../kit/marks.js');
-const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, kit = createBoxes(stage), marks = createMarks(stage);
-const stack = createStack(stage, kit), gate = createGate(stage, kit, marks), place = createSwitch(stage, kit), atom = createAtom(stage, kit), adder = createAdder(stage, kit), chip = createChip(stage, kit);
+const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(26), seen: () => ({ span: 1e6, aside: [0, 0] }) }, kit = createBoxes(stage), marks = createMarks(stage);
+const stack = createStack(stage, kit), gate = createGate(stage, kit, marks), place = createSwitch(stage, kit), atom = createAtom(stage, kit), adder = createAdder(stage, kit), chip = createChip(stage, kit), own = OWN.map(create => create(stage, kit));
 
 /* a picture as it stands at an address: what lies in it, and the names on it */
 function pictureAt(a) {
@@ -40,6 +42,9 @@ function pictureAt(a) {
   if (a.place === 'switch') { place.update({ level, weights, style, hill: 3, on: 0.5, flow: 0.5, heat: 0.5, dt: 0.02, camera: CAMERA, near: 1 }); return { spots: place.spots(level), labels: place.labels(weights) }; }
   if (a.place === 'atom') return { spots: atom.spots(), labels: atom.labels() };
   if (a.address === 'blocks/larger') { adder.show(1023, 1, 9); adder.update({ level, pace: 1, dt: 0.02, still: false, held: true, wide: 900, deep: 1.2, heat: 0 }); return { spots: adder.spots(), labels: adder.labels() }; }
+  if (a.address === 'blocks/idea') adder.update({ level, pace: 1, dt: 0.02, still: false, held: true, wide: 900, deep: 1.2, heat: 0 });
+  const mine = own.find(p => p.holds(zoom, level));
+  if (mine) { mine.update({ zoom, level, weights, style, heat: 0, dt: 0.02, still: true, held: false, into: 1, away: 0, small: false, size: [1440, 900], unit: 800, room: [255, 172, 1270, 590], set: { daring: 1, answers: 1 }, values: V, wait: waitAt(1) }); return { spots: mine.spots(V), labels: mine.labels() }; }
   const span = spanAt(zoom), fates = new Uint8Array(240);
   chip.update({ span, height: span, style, pixels: 900, power: 1, fates, dt: 0.02, still: true, ours: 7, job: V.job });
   return { spots: chip.spots(span, { ...FILL, lowest: LOWEST }), labels: chip.labels(span) };
@@ -79,7 +84,7 @@ test('what a thing leads to is there', () => {
   for (const [k, l] of Object.entries(LINKS)) {
     assert.ok(keys.has(k), `${k} is no thing`);
     for (const to of l.also ?? []) { const { address, id } = splitThing(to); assert.ok(has(address) && thingsAt(address).includes(id), `${k} leads to ${to}, which is not there`); }
-    if (l.tries) assert.ok(['answers', 'road', 'supply'].includes(l.tries), k);
+    if (l.tries) assert.ok(['answers', 'road', 'supply', 'daring'].includes(l.tries), k);
     if (l.asks) assert.ok(QUESTIONS.some(q => q.id === l.asks), k);
   }
   for (const a of ALL) for (const id of thingsAt(a.address)) {

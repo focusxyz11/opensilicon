@@ -1,0 +1,96 @@
+/* The package at true size: what is another package's or drawn says so, everything on it lies where it belongs and touches
+   nothing it should not, it can be cut and taken apart, and the way down to the chip has no cut in it. */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as THREE from '../kit/vendor/three.min.js';
+import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
+import { createBoxes } from '../kit/boxes.js';
+import { styleAt } from '../kit/styles.js';
+import { weightsAt } from '../kit/levels.js';
+import { CHIP, NEAR, STACK, FLOORS, PLACES, UNDER, BOARD, FLOOR, TOP, ROAD_LONG } from '../places/package/size.js';
+import { createPackage, wayAt, FRAMES } from '../places/package/index.js';
+import { DIE, VIEW } from '../places/chip/size.js';
+import { focusAt, poseAt } from '../places/chip/index.js';
+import { figure } from '../engines/data/facts.js';
+import { ROAD } from '../engines/wait.js';
+import { PLACES as ATLAS } from '../lab/atlas.js';
+import { valuesAt } from '../lab/numbers.js';
+
+const V = valuesAt({ supply: 0.8, alive: 200, heat: 44, passes: true, reads: '0', least: 0.6, most: 0.67 }), LAST = ATLAS.find(p => p.id === 'chip').zoom;
+const made = () => { const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, kit = createBoxes(stage), place = createPackage(stage, kit); const at = (zoom, level = 0, more = {}) => { const style = styleAt(weightsAt(level)); kit.applyStyle(style, 0); return place.update({ zoom, level, style, heat: 0, dt: 0.05, still: true, small: false, away: 0, unit: 800, set: { road: ROAD }, values: V, ...more }); }; return { place, at }; };
+const down = (x, z) => [[x, 1e8, z], [0, -1, 0]], front = (x, y) => [[x, y, 1e8], [0, 0, -1]];   // a ray from above, and one from the front
+
+test('everything stands on the silicon, side by side, at true size', () => {
+  assert.ok(Math.abs(CHIP.wide * CHIP.deep / 1e12 - figure('nvidia-h100', 'die').value) < 1e-6, "the chip's own area");
+  assert.equal(PLACES.length, figure('silicon-under-both', 'places').value);
+  assert.equal(PLACES.filter(p => !p.blank).length, figure('silicon-under-both', 'stacks').value);
+  for (const p of PLACES) {
+    assert.ok(Math.abs(Math.abs(p.x) - STACK.side / 2 - CHIP.wide / 2 - NEAR) < 1, 'as near to the chip as can be');
+    assert.ok(Math.abs(p.x) + STACK.side / 2 < UNDER.wide / 2 && Math.abs(p.z) + STACK.side / 2 < UNDER.deep / 2);
+  }
+  assert.ok(CHIP.deep < UNDER.deep && UNDER.wide < BOARD.side && FLOOR < -CHIP.thick && BOARD.top < FLOOR);
+  assert.equal(FLOORS.length, 1 + figure('a100-package', 'chips').value);
+  FLOORS.forEach(([a, b], i) => assert.ok(b > a && (!i || a > FLOORS[i - 1][1])));
+  assert.equal(Math.round((TOP + CHIP.thick) / 1e3), figure('memory-thin', 'stack').value, 'as high as the standard allows, the topmost chip being thicker');
+  assert.ok(FLOORS.at(-1)[1] - FLOORS.at(-1)[0] >= STACK.thin);
+  assert.ok(ROAD_LONG > 50 * NEAR, 'nearly all of the road lies under the two');
+  const src = readFileSync(new URL('../places/package/size.js', import.meta.url), 'utf8');
+  for (const name of ['SMALL', 'LARGE', 'UNDER', 'BOARD', 'PLACES']) assert.match(src.split('\n').find(l => l.startsWith(`export const ${name} `)) + src, /drawn/, name);
+});
+
+test('a stack can be taken off and put back, and what is left is said', () => {
+  const { place, at } = made(), p = PLACES[5];
+  at(0);
+  const on = place.pick(...down(p.x, p.z), V);
+  assert.equal(on.key, 'memory');
+  on.act.do(); at(0);
+  const off = place.pick(...down(p.x, p.z), V);
+  assert.ok(off.boxes[0][3] > on.boxes[0][3] + 1e6, 'it stands higher');
+  assert.match(off.line, /^4 are left, with 64 GB and a road of 1\.8/);
+  place.pick(...down(PLACES[0].x, PLACES[0].z), V).act.do(); at(0);
+  assert.match(place.pick(...down(p.x, p.z), V).line, /48 GB.*too little/);
+  off.act.do(); at(0);
+  assert.equal(place.pick(...down(p.x, p.z), V).boxes[0][3], on.boxes[0][3]);
+  assert.equal(place.pick(...down(0, 0), V).act.go, 'chip/real');
+  /* and by the hand, as far as it goes; the chip itself is not taken: there a drag turns the picture */
+  const [o, d] = down(PLACES[1].x, PLACES[1].z), hold = place.grab({ o, d });
+  assert.ok(hold);
+  hold({ dy: -1e4 }); at(0);
+  assert.ok(place.pick(o, d, V).boxes[0][3] > 1e6);
+  assert.equal(place.grab({ o: [0, 1e8, 0], d: [0, -1, 0] }), null);
+});
+
+test('at the cut each thin chip is there, its way to the chip lights up, and the stack opens where it is asked to', () => {
+  const { place, at } = made(), x = -CHIP.wide / 2 - NEAR - 0.1e6, mid = f => (FLOORS[f][0] + FLOORS[f][1]) / 2;
+  at(0, 1);
+  const seen = FLOORS.slice(1).map((_, i) => place.pick(...front(x, mid(i + 1)), V));
+  for (const s of seen) { assert.match(s.key, /thin|topmost/); assert.equal(s.boxes.length, 5, 'the chip, down, along, and up'); for (const b of s.boxes) assert.ok(b[0] < b[1] && b[2] < b[3]); }
+  assert.ok(seen.at(-1).boxes[1][3] > seen[0].boxes[1][3], 'the higher it lies, the longer the way');
+  seen[6].act.do(); at(0, 1);
+  assert.match(place.labels().find(l => l.id === 'left' && l.w > 0).text, /60 GB.*too little/);
+  assert.equal(place.pick(...front(x, mid(2)), V).key, 'thin');
+  assert.equal(place.pick(...front(0, -CHIP.thick / 2), V).id, 'chip');
+  /* the wider the road, the more layers of wire, down to the most the slider asks for */
+  const wires = road => { at(0, 1, { set: { road } }); at(0, 1, { set: { road } }); let n = 0; for (let y = FLOOR; y > FLOOR - UNDER.thick; y -= 1e3) if (place.pick(...front(-CHIP.wide / 2 - NEAR / 2, y), V)?.id === 'road') n++; return n; };
+  const few = wires(ROAD), many = wires(22);
+  assert.ok(few > 0 && many > 3 * few, `${few}, then ${many}`);
+});
+
+test('the way down to the chip is one movement: no cut, and it ends where the chip begins', () => {
+  const { place, at } = made();
+  let last = at(0);
+  assert.ok(Math.abs(last.span / FRAMES.real.span - 1) < 1e-9);
+  for (let z = 0.001; z < LAST; z += 0.001) {
+    const v = at(z);
+    assert.ok(Math.abs(Math.log(v.span / last.span)) < 0.03 && Math.abs(v.tilt - last.tilt) + Math.abs(v.turn - last.turn) < 0.03, z.toFixed(3));
+    assert.ok(v.alone <= last.alone + 1e-9 && last.alone - v.alone < 0.09, 'its neighbours come in little by little');
+    last = v;
+  }
+  const end = wayAt(LAST), pose = poseAt(LAST);
+  assert.deepEqual([end.alone, end.turns, end.sinks], [0, 1, 1]);
+  assert.ok(Math.abs(last.span / VIEW.chip - 1) < 0.01 && Math.abs(last.tilt - pose.tilt) < 0.01 && Math.abs(last.turn - pose.turn) < 0.01 && Math.abs(last.center[1] - focusAt(VIEW.chip)) < DIE.thick);
+  assert.equal(at(LAST), null, 'from there on it is the chip that is looked at');
+  assert.equal(place.group.visible, false);
+});

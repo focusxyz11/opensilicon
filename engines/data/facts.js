@@ -153,6 +153,110 @@ export const FACTS = [
     figures: { packages: { value: 8, unit: 'packages' }, power: { value: 10.2, unit: 'kW' }, weight: { value: 130.45, unit: 'kg' } }
   },
   {
+    id: 'dgx-h100-box',
+    topic: 'machine',
+    value: '482 mm wide, 897 mm long, 356 mm high; 24 fans move 1,105 cubic feet of air a minute, front to back; six supplies of 3.3 kW, two of them to spare; 32 sticks of memory for its two processors',
+    detail: "NVIDIA's user guide of the DGX H100. The air is given at 80% of the fans' speed; 1,105 cubic feet a minute is 0.5215 cubic metres a second. That the twelve fan modules stand in front of everything, and what lies over what behind them, is from a reseller's text on opening one (Boston Ltd, 26 May 2023): the packages at the top, the processors under them, the supplies at the bottom.",
+    kind: 'claim',
+    source: 'NVIDIA, DGX H100 user guide',
+    url: 'https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html',
+    verified: '2026-12-24',
+    figures: {
+      wide: { value: 482.3, unit: 'mm' }, long: { value: 897.1, unit: 'mm' }, high: { value: 356, unit: 'mm' }, air: { value: 0.5215, unit: 'm³/s' }, fans: { value: 24, unit: 'fans' },
+      supplies: { value: 6, unit: 'supplies' }, spare: { value: 2, unit: 'supplies' }, each: { value: 3.3, unit: 'kW' }, processors: { value: 2, unit: 'processors' }, sticks: { value: 32, unit: 'sticks' }, between: { value: 900, unit: 'GB/s', note: 'both ways together' }, swap: { value: 30, unit: 's', note: 'its service manual: within this a pair of fans is exchanged, or it gets too hot' }
+    }
+  },
+  {
+    id: 'hgx-h100-board',
+    topic: 'machine',
+    value: 'The board with its eight packages, four switches and all their coolers: 553 by 416 mm, 153 mm high, 31.8 kg',
+    detail: "NVIDIA's own specification of the HGX baseboard, given to the Open Compute Project. The size of one module is published nowhere: ours is that of the open standard for such modules, 102 by 165 mm, of which four fit side by side.",
+    kind: 'claim',
+    source: 'NVIDIA, HGX baseboard specification (Open Compute Project)',
+    published: '2022-05-05',
+    url: 'https://www.opencompute.org/documents/open-compute-specification-hgx-baseboard-contribution-r1-v0-1-pdf/',
+    verified: '2026-12-24',
+    figures: { long: { value: 553, unit: 'mm' }, wide: { value: 416, unit: 'mm' }, high: { value: 153.2, unit: 'mm' }, weight: { value: 31.8, unit: 'kg' }, moduleWide: { value: 102, unit: 'mm', kind: 'estimate', note: 'the open standard, not this module' }, moduleLong: { value: 165, unit: 'mm', kind: 'estimate', note: 'the open standard, not this module' } }
+  },
+  {
+    id: 'air',
+    topic: 'heat',
+    value: 'A cubic metre of air at 25 °C weighs 1.184 kg, and takes 1,007 J a kg to warm by a degree',
+    detail: 'Table A-9 of Çengel and Cimbala, at the pressure of one atmosphere.',
+    kind: 'reported',
+    source: 'Çengel and Cimbala, Fluid Mechanics, table A-9',
+    url: 'https://www.me.psu.edu/cimbala/me420/Links/Table_A_9_CC_Properties_of_Air.pdf',
+    verified: '2026-12-24',
+    figures: { density: { value: 1.184, unit: 'kg/m³' }, heat: { value: 1007, unit: 'J/(kg·K)' } }
+  },
+  {
+    id: 'silicon-heat',
+    topic: 'heat',
+    value: 'A gram of silicon takes 0.71 J to warm by a degree',
+    detail: '20.0 J a mole and a degree at 25 °C (NIST-JANAF), over 28.085 g a mole; it weighs 2.33 g a cubic centimetre (NIST).',
+    kind: 'reported',
+    source: 'NIST-JANAF thermochemical tables',
+    url: 'https://janaf.nist.gov/tables/Si-002.html',
+    verified: '2026-12-24',
+    figures: { heat: { value: 712, unit: 'J/(kg·K)' }, density: { value: 2330, unit: 'kg/m³' } }
+  },
+  {
+    id: 'h100-too-hot',
+    topic: 'heat',
+    value: 'An H100 slows itself down at about 87 °C',
+    detail: "Read off eight real ones in one machine: how warm each was, and how far that is from where it slows down. The sum is 86 or 87 °C on all eight.",
+    kind: 'reported',
+    source: "NVIDIA's test data, k8s-test-infra",
+    url: 'https://github.com/NVIDIA/k8s-test-infra',
+    verified: '2026-12-24',
+    figures: { slows: { value: 87, unit: '°C' } }
+  },
+  {
+    id: 'h100-in-air',
+    topic: 'heat',
+    value: 'Eight H100 at full work in moving air: 54 to 72 °C',
+    detail: 'Measured on a machine of another maker with the same eight packages, in a room at 21 to 22 °C.',
+    kind: 'reported',
+    source: 'Cooling Matters, arXiv (2025)',
+    url: 'https://arxiv.org/abs/2507.16781',
+    verified: '2026-12-24',
+    figures: { coolest: { value: 54, unit: '°C' }, hottest: { value: 72, unit: '°C' } }
+  },
+  {
+    id: 'gemma-4-31b',
+    topic: 'mind',
+    value: '31 billion numbers in 60 layers, each looking back in 32 ways at once; it knows 262,144 pieces of words',
+    detail: "Google DeepMind's Gemma 4 31B, the mind whose speed the lab uses. 50 of the layers look back over the last 1,024 pieces only, 10 over everything, as far as 262,144.",
+    kind: 'claim',
+    source: 'Google DeepMind, Gemma 4 model card',
+    published: '2026-04-17',
+    url: 'https://ai.google.dev/gemma/docs/core/model_card_4',
+    verified: '2026-12-24',
+    figures: { layers: { value: 60, unit: 'layers' }, looks: { value: 32, unit: 'at once in a layer' }, pieces: { value: 262144, unit: 'pieces' }, back: { value: 262144, unit: 'pieces' } }
+  },
+  {
+    id: 'daring',
+    topic: 'mind',
+    value: 'Divide what speaks for each choice by one number, the temperature, and the choice is more even the larger it is',
+    detail: 'Equation 1 of Distilling the Knowledge in a Neural Network. At 1 it is as it was learned.',
+    kind: 'reported',
+    source: 'Hinton, Vinyals and Dean, arXiv (2015)',
+    published: '2015-03-09',
+    url: 'https://arxiv.org/abs/1503.02531',
+    verified: '2026-12-24'
+  },
+  {
+    id: 'looking-back',
+    topic: 'mind',
+    value: 'How much a word looks at each other one: how well the two fit, made to add up to one',
+    detail: 'Equation 1 of Attention Is All You Need, the rule nearly every such mind uses.',
+    kind: 'reported',
+    source: 'Vaswani et al., arXiv (2017)',
+    published: '2017-06-12',
+    url: 'https://arxiv.org/abs/1706.03762',
+    verified: '2026-12-24'
+  },
+  {
     id: 'sums-and-road',
     topic: 'machine',
     value: 'From 2012 to 2022 the sums a graphics chip can do grew 80 times, the speed of its memory 17 times',
@@ -391,6 +495,84 @@ export const FACTS = [
     url: 'https://doi.org/10.1126/science.1254642',
     verified: '2026-12-22',
     figures: { power: { value: 63, unit: 'mW' }, year: { value: 2014, unit: '' } }
+  },
+  {
+    id: 'a100-package',
+    topic: 'package',
+    value: 'One package 55 mm by 55 mm, on a board of 12 layers; each stack of memory is eight chips of 1 GB on one chip of logic',
+    detail: "NVIDIA's A100, taken apart: \"a single 55mm x 55mm 12-layer ball grid array (BGA) package\", with \"HBM2 stacks composed of eight 1GB memory dies and one logic die\". It is the A100, not the H100.",
+    kind: 'reported',
+    source: 'System Plus Consulting',
+    url: 'https://www.systemplus.fr/reverse-costing-reports/nvidia-a100-ampere-gpu/',
+    verified: '2026-12-24',
+    figures: { side: { value: 55, unit: 'mm' }, layers: { value: 12, unit: 'layers' }, chips: { value: 8, unit: 'memory chips a stack' }, logic: { value: 1, unit: 'chip of logic a stack' } }
+  },
+  {
+    id: 'hbm3-area',
+    topic: 'package',
+    value: 'A stack of HBM3 covers 121 mm², holds 16 GB and is read at up to 1,024 GB a second',
+    detail: 'DreamRAM, Harvard, table I: the published figures of an HBM3 from industry, with 1,024 data lines a stack. That it is a square, 11 mm on each side, is worked out from the area.',
+    kind: 'reported',
+    source: 'DreamRAM, arXiv 2512.12106',
+    url: 'https://arxiv.org/abs/2512.12106',
+    verified: '2026-12-24',
+    figures: { area: { value: 121, unit: 'mm²' }, holds: { value: 16, unit: 'GB' } }
+  },
+  {
+    id: 'memory-thin',
+    topic: 'package',
+    value: 'Each memory chip in a stack is 30 to 50 µm thick, and the whole stack at most 720 µm high',
+    detail: "Why is HBM so hard to manufacture: the topmost chip is often thicker. JEDEC, which sets the standard, limits the height to 720 µm for HBM3 and what came before it. The small bumps between the chips are 30 to 50 µm apart. The lab takes the upper end, 50 µm.",
+    kind: 'reported',
+    source: "Vik's Newsletter",
+    url: 'https://www.viksnewsletter.com/p/why-is-hbm-so-hard-to-manufacture',
+    verified: '2026-12-24',
+    figures: { chip: { value: 50, unit: 'µm', note: 'the upper end of 30 to 50' }, stack: { value: 720, unit: 'µm', note: 'the most the standard allows' } }
+  },
+  {
+    id: 'silicon-under-both',
+    topic: 'package',
+    value: 'The silicon under a chip and its memory is only 100 µm thick; 1,024 wires for data from each stack; an H100 has six stacks around it and uses five, of 16 GB each',
+    detail: 'AI Capacity Constraints - CoWoS and HBM Supply Chain: of the six stacks of an H100, "only 5 HBM are used and a dummy die". One exposure is at most 26 mm by 33 mm.',
+    kind: 'reported',
+    source: 'SemiAnalysis',
+    published: '2023-07-05',
+    url: 'https://newsletter.semianalysis.com/p/ai-capacity-constraints-cowos-and',
+    verified: '2026-12-24',
+    figures: { thick: { value: 100, unit: 'µm' }, lanes: { value: 1024, unit: 'wires a stack' }, most: { value: 26, unit: 'mm', note: 'the short side of one exposure; the long one is 33' }, stacks: { value: 5, unit: 'stacks' }, places: { value: 6, unit: 'stacks' }, each: { value: 16, unit: 'GB' } }
+  },
+  {
+    id: 'fine-wires',
+    topic: 'package',
+    value: 'Wires 1.1 µm wide with 1.6 µm between them, on a piece of silicon 34 mm by 43 mm; about 4,000 small bumps under each stack, 55 µm apart',
+    detail: "Vardaman's talk at KGD 2020, on a graphics chip of NVIDIA's with four stacks of memory: \"Silicon interposer is 34 mm x 43 mm with 1.1µm lines and 1.6µm space\"; \"HBM with wide bus (1,024 I/Os, ~4,000 bumps, 55µm micro bump pitch)\".",
+    kind: 'reported',
+    source: 'TechSearch International, KGD (2020)',
+    url: 'https://events.meptec.org/wp-content/uploads/kgd2020/KGD2020s3p1Vardaman.pdf',
+    verified: '2026-12-24',
+    figures: { line: { value: 1.1, unit: 'µm' }, space: { value: 1.6, unit: 'µm' }, bumps: { value: 4000, unit: 'bumps a stack' }, pitch: { value: 55, unit: 'µm' } }
+  },
+  {
+    id: 'road-at-the-edge',
+    topic: 'package',
+    value: '96 wires leave through 378 µm of edge, on two layers with one of ground between them, and the longest is about 5.1 mm',
+    detail: 'Innovative Interposer Solutions for HBM3/4, DesignCon 2025: "the 378μm shoreline width constraint for fanning out 96 I/O ports in HBM3"; "worst-case lengths at ~5.1 mm for HBM3". A design that was simulated.',
+    kind: 'projection',
+    source: 'Alphawave Semi, DesignCon (2025)',
+    url: 'https://www.signalintegrityjournal.com/ext/resources/PDFs/DC25_PAPER_Track05_InnovativeInterposerSolutionsforHBM_Ilamparidhi_V6.pdf',
+    verified: '2026-12-24',
+    figures: { ports: { value: 96, unit: 'wires' }, shore: { value: 378, unit: 'µm' }, layers: { value: 2, unit: 'layers' }, long: { value: 5.1, unit: 'mm' } }
+  },
+  {
+    id: 'large-bumps',
+    topic: 'package',
+    value: 'Large bumps 210 µm apart under the silicon, and ways straight through it more than 10 µm across, as far apart',
+    detail: 'Stacked Silicon Interconnect: C4 bumps at a pitch of 210 µm; vias through the silicon over 10 µm in diameter, at 210 µm too. Another package, not the H100\'s.',
+    kind: 'claim',
+    source: 'Xilinx (2011)',
+    url: 'https://ewh.ieee.org/soc/cpmt/presentations/cpmt1104b.pdf',
+    verified: '2026-12-24',
+    figures: { pitch: { value: 210, unit: 'µm' }, through: { value: 10, unit: 'µm', note: 'more than this' } }
   }
 ];
 

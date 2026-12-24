@@ -68,6 +68,27 @@ for (const z of [0.12, 0.17, 0.25, 0.32, 0.37, 0.41, 0.46, 0.5, 0.54, 0.58, 0.64
   await shot(name);
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
+/* the machine as it stands in a room: whole, on the way into the bare package, its heat, and a cooler lifted off */
+for (const [name, z, what] of [['machine', -0.14], ['machine-way', -0.07], ['machine-heat', -0.14, 'heat'], ['machine-lifted', -0.14]]) {
+  if (only && !only.includes(name) && !only.includes('machine')) continue;
+  await page.evaluate(([v, w]) => window.__lab.at(v, 0, w), [z, what ?? null]);
+  await settle(6);
+  if (name === 'machine-lifted') { await page.evaluate(() => window.__lab.be('machine/real.cooler')); await settle(20); await page.evaluate(() => document.querySelector('.closer .do').click()); await settle(30); }
+  await shot(name);
+  if (name === 'machine-lifted') await page.evaluate(() => window.__lab.be('machine/real'));
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
+/* the package from inside: whole, cut open, with some of it taken away, and the way down to its chip */
+for (const [name, zoom, level, off] of [['package', 0, 0], ['package-off', 0, 0, [18.5e6, -55e3, 0]], ['package-between', 0, 0.55], ['package-cutaway', 0, 1], ['package-open', 0, 1, [-13.4e6, -0.4e6, 0]], ['package-turning', 0.05, 0], ['package-landing', 0.1, 0]]) {
+  if (only && !only.includes(name) && !only.includes('package')) continue;
+  await page.evaluate(([z, l]) => { const { dials: d } = window.__lab; window.__lab.at(z, l); d.was = [d.set, d.jump, d.tick]; d.set = d.jump = d.tick = () => {}; }, [zoom, level]);
+  await settle(4);
+  if (off) { await page.evaluate(p => { const l = window.__lab, [x, y] = l.project(...p); l.look(x, y); l.click(); l.look(null); }, off); await settle(40); }
+  await shot(name);
+  if (off) await page.evaluate(p => { const l = window.__lab, [x, y] = l.project(...p); l.look(x, y); l.click(); l.look(null); }, off);
+  await page.evaluate(() => { const d = window.__lab.dials; [d.set, d.jump, d.tick] = d.was; });
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
 /* the control at its lowest, where it shows in the world: the chips' fates, and the supply's own wire */
 for (const [name, z] of [['low-chip', 0.12], ['low-blocks', 0.25], ['low-wiring', 0.6]]) {
   if (only && !only.includes(name) && !only.includes('low')) continue;
@@ -118,6 +139,15 @@ for (const [name, level, ticks, supply] of [['adder-coming', 1.3, 60, 1.8], ['ad
   if (level === 2 && !phone) { const names = await page.evaluate(() => [...document.querySelectorAll('.label')].filter(e => +e.style.opacity > 0.5).map(e => e.textContent)); if (names.length < 4) errors.push(`${name}: its names are missing, there are only: ${names.join(', ')}`); }
   await shot(name);
   await page.evaluate(() => { const d = window.__lab.dials; if (d.was && d.set !== d.was[0]) [d.set, d.jump, d.tick] = d.was; window.__lab.pull('supply', 1.05); window.__lab.clockAt(0); });
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
+/* one word being chosen: before it, on its way, at its most daring, and with the word that counts covered up */
+for (const [name, daring, how] of [['mind', 1, {}], ['mind-goes', 1, { at: 1.9, falls: 0.4 }], ['mind-daring', 3, {}], ['mind-covered', 1, { hides: [3] }]]) {
+  if (only && !only.includes(name) && !only.includes('mind')) continue;
+  await page.evaluate(([d, how]) => { const l = window.__lab; l.be('mind/larger'); l.pull('daring', d); l.clockAt(0); l.stage.scene.getObjectByName('mind').userData.place.show(null, how); if (how.at) l.clockAt(0, true); }, [daring, how]);
+  await settle(8);
+  await shot(name);
+  await page.evaluate(() => { window.__lab.clockAt(0); window.__lab.pull('daring', 1); });
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
 /* the gate at each level, and between them */

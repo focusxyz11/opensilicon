@@ -136,7 +136,7 @@ export default {
       name: 'Made to keep, not to hurry',
       lead: 'A switch that hardly leaks is a slow one.',
       body: [
-        'Memory keeps a number as a handful of electrons. If they leaked away, it would be forgotten. So its factory gives every switch [[a thick skin|skin]] and a long way from [[one end|from]] to [[the other|to]]. That keeps electrons in. It also makes the [[gate]] weak and the switch slow: about {slower} times slower than one made for adding, and up to {roomier} times as large.',
+        'Memory keeps a number as a handful of electrons. If they leaked away, it would be forgotten. So its factory gives every switch [[a thick skin|skin]] and a long way from [[one end|from]] to [[the other|to]]. That keeps electrons in. It also makes the [[gate|pull]] weak and the switch slow: about {slower} times slower than one made for adding, and up to {roomier} times as large.',
         'The adders have to be made of these, in the same factory, on the same piece of silicon. So they are few and slow, and with more answers to write there is nothing more to get out of them.',
         'You took a problem away at one layer, and here it is again at another. That is what inventing a machine is like.'
       ],

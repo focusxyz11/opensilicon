@@ -25,5 +25,15 @@
    that is looked at closely, or null; away: 0 to 1, how far
    the picture has drawn back for the page or a question; wait: how the machine does (engines/wait.js). */
 
+/* of two that are in view at once, the later one's camera is laid over the earlier one's */
+import { createPackage } from './package/index.js';
+import { createMachine } from './machine/index.js';
+import { createMind } from './mind/index.js';
+import { createIdea } from './blocks/adder.js';
 
-export const OWN = [];
+export const OWN = [
+  createPackage,
+  createMachine,
+  createMind,
+  createIdea
+];

@@ -85,7 +85,7 @@ export function createAtom(stage, kit) {
     pick(o, d, v) {
       let best = null;
       atoms.forEach((p, i) => { const q = p.map((w, k) => w - o[k]), t = q[0] * d[0] + q[1] * d[1] + q[2] * d[2]; if (q[0] ** 2 + q[1] ** 2 + q[2] ** 2 - t * t < R * R && (!best || t < best.t)) best = { t, i }; });
-      if (best) return { ...part('atom', best.i === guest ? 'other' : 'silicon', v), boxes: [] };
+      if (best) return { ...part('atom', best.i === guest ? 'other' : 'silicon', v), boxes: [], at: atoms[best.i] };
       const t = -o[2] / d[2], y = o[1] + d[1] * t;
       return t > 0 && y > EDGE && y < EDGE + SIZE.oxide ? { ...part('atom', 'skin', v), boxes: [] } : null;
     }

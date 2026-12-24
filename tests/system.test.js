@@ -7,6 +7,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PLACES, LAYERS, DIVE, ADDRESSES, FOLLOWED, FINDINGS, FOLLOWS, MACHINES, SLIDERS, MADE, QUESTIONS, HOME, STACK, alike, askAt, asksOf, onStack, placesOf, find, standing } from '../lab/atlas.js';
+import { thingsAt } from '../lab/things.js';
 import { elsewhere } from '../kit/visit.js';
 import { map } from '../lab/map.mjs';
 import { valuesAt, aSecond, PULL, waitAt } from '../lab/numbers.js';
@@ -142,8 +143,8 @@ test('no number is typed into a sentence, and every brace can be filled', () => 
   }
 });
 
-test('a word tied to a name on the picture is tied to one that is there', () => {
-  for (const a of FINDINGS) for (const t of [wordsAt(a.address).lead, ...wordsAt(a.address).body, wordsAt(a.address).turn ?? '']) for (const [, w, id] of t.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) assert.ok((id ?? w) in labelsOf(a.place, a.machine), `${a.address}: ${id ?? w}`);
+test('a word tied to the picture is tied to a thing that is there', () => {
+  for (const a of FINDINGS) for (const t of [wordsAt(a.address).lead, ...wordsAt(a.address).body, wordsAt(a.address).turn ?? '']) for (const [, w, id] of t.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) assert.ok(thingsAt(a.address).includes(id ?? w), `${a.address}: "${w}" is tied to ${id ?? w}, and lab/things.js has: ${thingsAt(a.address).join(' ')}`);
   for (const p of PLACES) for (const k of Object.keys(ENGLISH[p.id].parts ?? {})) { const s = part(p.id, k, { ...V, supply: '1.20 V', n: 1, of: 2, volts: '1.10 V', need: '40%', width: '9 nm', pitch: 9 }); assert.doesNotMatch(s.name + s.line, /[{}]/, `${p.id}.${k}`); }
 });
 
@@ -253,13 +254,14 @@ test('there is little to read, and it stays little', () => {
   assert.deepEqual(docs, ['CLAUDE.md', 'MAP.md', 'README.md'], 'direction lives in the core page, what is built in MAP.md; a new document needs the owner');
   assert.ok(KB(['CLAUDE.md']) < 2.5 && KB(['README.md']) < 4, 'CLAUDE.md and README.md stay short');
   /* to work on one place: the rules, the atlas, its words and its own code */
-  const folder = { whole: 'stack', mind: 'stack', machine: 'stack', package: 'stack', chip: 'chip', blocks: 'chip', topwires: ['chip', 'wires'], wiring: ['chip', 'wires'], lowwires: ['chip', 'wires'], gate: 'gate', switch: 'switch' };
+  const folder = { whole: 'stack', chip: 'chip', blocks: 'chip', topwires: ['chip', 'wires'], wiring: ['chip', 'wires'], lowwires: ['chip', 'wires'], gate: 'gate', switch: 'switch' };
   for (const p of PLACES) {
     const need = ['CLAUDE.md', 'lab/atlas.js', `words/en/${p.id}.js`, ...ALL.filter(f => [folder[p.id] ?? p.id].flat().some(d => f.startsWith(`places/${d}/`)) && !MACHINES.some(m => f.endsWith(`/${m.id}.js`)))];
     assert.ok(KB(need) < 60, `${p.id} takes ${KB(need).toFixed(0)} KB to read before a change; split it`);
   }
   /* the Block's city is drawn on the chip, and what is its own lies in its own folder: that is no more to read either */
   assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/blocks.js', 'engines/adder.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/blocks/'))]) < 60, 'the Block, by itself');
+  assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/blocks.js', 'engines/waiting.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/queue/'))]) < 60, 'and what it is about');
   /* and on one machine: the same, with its own words, its own plates and what plates are made of */
   for (const m of MACHINES.slice(1)) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'engines/wait.js', `words/en/${m.id}.js`, `places/stack/${m.id}.js`, 'places/stack/index.js', 'places/stack/parts.js']) < 65, m.id);
   /* a file or a page named in a comment is really there */

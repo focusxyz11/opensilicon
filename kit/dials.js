@@ -4,7 +4,7 @@
    after Machine Skill's lab kit. Ported from the second start's kit/dials.js. Pure: tested in node. */
 
 import { LEVELS } from './levels.js';
-import { DIVE, MACHINES } from '../lab/atlas.js';
+import { DIVE, INSIDE, MACHINES } from '../lab/atlas.js';
 import { V_TOP, V_LOW } from '../engines/clock.js';
 
 export const DIALS = {
@@ -15,7 +15,7 @@ export const DIALS = {
   open: { min: 0, max: 1, value: 0, speed: 0.62, gain: 0.9 },       // on the stack: 0 the whole pile, 1 one plate alone
   deep: { min: 0, max: 7, value: 0, speed: 0.46, gain: 0.7 },       // which plate: a little over two seconds from one to the next
   made: { min: 0, max: MACHINES.length - 1, value: 0, speed: 0.5, gain: 0.8 },   // which machine, by its number; between two of them their plates change, one after another
-  zoom: { min: DIVE[0].zoom, max: DIVE.at(-1).zoom, value: DIVE[0].zoom, tau: 0.5, speed: 0.07 },  // inside, from the outermost place down to the atoms, 1: the switch; never faster than `speed` a second, so the way down is a journey, not a cut
+  zoom: { min: INSIDE[0].zoom, max: DIVE.at(-1).zoom, value: DIVE[0].zoom, tau: 0.5, speed: 0.07 },  // inside, from the machine down to the atoms, the mind apart; 1: the switch; never faster than `speed` a second, so the way down is a journey, not a cut
   level: { min: 0, max: LEVELS.length - 1, value: 0, speed: 0.55, gain: 0.7 },   // 0: Real, to the last level; a way that is gone, too: between two of them one thing turns into another
   turn: { min: -0.7, max: 0.7, value: 0, tau: 0.18 },               // the visitor's turn of the picture, radians
   tilt: { min: -0.12, max: 0.45, value: 0, tau: 0.18 },             // and its tilt
@@ -64,7 +64,8 @@ export function createDials(spec = DIALS) {
           step = left * (1 - Math.exp(-Math.max(0, dt) / s.tau));
           if (s.speed) step = clamp(step, -s.speed * hurry * dt, s.speed * hurry * dt);
         }
-        s.value = still ? s.target : s.value + step;
+        s.value = still ? s.target : clamp(s.value + step, s.min, s.max);   // turned back at full speed it brakes, and never runs out over its end
+        if (s.gain && (s.value === s.min || s.value === s.max)) s.going = 0;
         if (Math.abs(s.target - s.value) < (s.gain ? 1e-3 : SNAP)) { s.value = s.target; s.going = 0; }
         moved = true;
       }

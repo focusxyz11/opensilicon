@@ -41,5 +41,6 @@ test('a thing is found by its name, and has an address', () => {
   const list = index(), top = t => search(list, t).map(f => f.address);
   assert.ok(top('oxide').some(a => /^switch\/.*\.oxide$/.test(a)));
   assert.ok(top('supply rail').some(a => a.endsWith('.supplyRail')));
+  assert.equal(top('guest')[0], 'atom/real.other', 'what is typed is its very name');
   assert.ok(top('guest').some(a => a.startsWith('atom/') && a.endsWith('.other')));
 });

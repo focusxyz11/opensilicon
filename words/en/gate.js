@@ -24,7 +24,7 @@ export default {
       name: 'Four switches, joined',
       lead: 'At true size. It gives 0 only while both inputs are 1.',
       body: [
-        'Two switches stand one after the other between the [[output|out]] and the [[ground rail|groundRail]]. Only if both are open is the wire joined to the ground. The other two stand side by side toward the [[supply rail|supplyRail]], and each of them alone is enough to join it there.',
+        'Two switches stand one after the other between the [[output]] and the [[ground rail|groundRail]]. Only if both are open is the wire joined to the ground. The other two stand side by side toward the [[supply rail|supplyRail]], and each of them alone is enough to join it there.',
         'One after the other means both. Side by side means either. That is all the thinking a gate does, and it is done by where things lie.',
         'Look for the 1 in here and you will not find it. There is a wire that is full of electrons or emptied of them, and an agreement about what to call that.'
       ],
@@ -51,7 +51,7 @@ export default {
       name: 'The gate at work',
       lead: 'Click a strip. Electrons fill the output wire only while both are on.',
       body: [
-        'The [[output wire|wire]] reads {reads}. While it fills or empties it reads neither. A clock tells the rest of the chip when to look, so nobody sees the in-between.',
+        'The [[output wire|output]] reads {reads}. While it fills or empties it reads neither. A clock tells the rest of the chip when to look, so nobody sees the in-between.',
         'It fills through two switches in a row, so it fills slowly. It empties through either of the other two. A chip has to wait for the slower way.',
         'Lower the voltage from {supply}: the push weakens, and the wire takes longer to make up its mind. Look too early and you read a wrong answer.'
       ],
