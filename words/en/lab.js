@@ -160,7 +160,7 @@ export default {
   /* what a hand can change (lab/sliders.js): what each slider is called; name, for whoever cannot see it; with, the changed machine in the race */
   sliders: {
     answers: { do: 'Ask for more answers', name: 'Answers written at once' },
-    road: { do: 'Widen the road', name: 'How wide the road is', with: 'With this road' },
+    road: { do: 'Widen the road', name: 'How wide the road is', with: 'With this road', tells: 'Its wires need {layers} layers under the chip, not {were}' },
     supply: { do: 'Lower the voltage', name: 'Supply voltage', with: 'At {supply}' },
     high: { do: 'Pile it higher', name: 'How high the piles are' },
     daring: { do: 'Make it daring', name: 'How daring it chooses' },
@@ -168,6 +168,17 @@ export default {
     copies: { name: 'Switches on a chip' },
     years: { name: 'Years of use' },
     far: { name: 'Numbers from outside, in every hundred' }
+  },
+  /* the dare over the race (lab/dare.js): before, once met, and met with another layer left */
+  dare: {
+    double: 'Can you double it?',
+    halve: 'Can you halve it?',
+    elsewhere: 'At another layer too?',
+    doubled: 'Doubled.',
+    halved: 'Halved.',
+    doubledMore: 'Doubled. Elsewhere too?',
+    halvedMore: 'Halved. Elsewhere too?',
+    price: { speed: 'But {now} words a second, not {was}', energy: 'But {now} joules a word, not {was}', cost: 'But a million words cost {now}, not {was}', slips: 'But an unseen error every {now} years, not {was}' }
   },
   /* what the machines may be judged by (lab/measures.js): its name over the numbers, and what it means */
   measures: {
