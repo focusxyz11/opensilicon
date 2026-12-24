@@ -6,7 +6,7 @@
    way are the same picture (tests/chip.test.js). Sizes: size.js. The floor plan and the supply's way: blocks.js. */
 
 import { DIE, BUMP, COAT, LAYERS, STACK_TOP, LIFTS, VIEW, TRAY, PIECE, STOPS, trayAt, halfOf } from './size.js';
-import { BLOCKS, CLUSTERS, wiresOn, cutOpen, supplyPath, BUMP_AT } from './blocks.js';
+import { CLUSTERS, wiresOn, cutOpen, supplyPath, BUMP_AT, OPEN } from './blocks.js';
 import { ACCENT } from '../../kit/styles.js';
 import { calm, lamps } from '../../kit/boxes.js';
 import { first, onLevel } from '../../kit/touch.js';
@@ -15,7 +15,7 @@ import { BARED } from '../switch/layout.js';
 import { SIZE } from '../switch/size.js';
 import { volts, needOf } from '../../lab/numbers.js';
 import { createTiles } from '../blocks/tiles.js';
-import { mix, smooth } from '../stack/parts.js';
+import { middle, mix, smooth, within } from '../stack/parts.js';
 
 const HELD = 0.2;              // drawn: the share of its turn a thing lies still before it lifts
 const MOST = 2600;             // the most pieces of wire drawn of one layer
@@ -165,6 +165,12 @@ export function createChip(stage, kit) {
     kit.sent(w.wires);
   }
 
+  /* the supply on layer i, from the layer's own underside: along it, then down to the next. Of the lowest, the rail runs on */
+  function supplyOn(i, apart) {
+    const L = LAYERS[i], { from: [x0, z0], to: [x1, z1] } = path[i], h = L.wide * (i > 0 && i <= PIECE.top ? 0.72 : 0.5), v = i && LAYERS[i - 1].wide * 0.45;
+    return i === 0 ? [[-2200, 2200, -1, L.tall + 1.5, z0 - h - 1.5, z0 + h + 1.5], null] : [[Math.min(x0, x1) - h, Math.max(x0, x1) + h, -L.tall * 0.02, L.tall * 1.02, Math.min(z0, z1) - h, Math.max(z0, z1) + h], [x1 - v, x1 + v, yOf(i - 1, apart) + LAYERS[i - 1].tall - yOf(i, apart), 0, z1 - v, z1 + v]];
+  }
+
   const pale = new THREE.Color('#cfcac0'), shade = new THREE.Color('#7d756c'), ground = new THREE.Color('#77716a');
   let needNow = null, amongNow = -1, followed = 0, madeOf = '';
   let chosen = -1, hot = null, near = 0, apartNow = 0, liftNow = liftsAt(VIEW.tray);
@@ -270,15 +276,7 @@ export function createChip(stage, kit) {
       w.quiet = (w.quiet ?? 0) + ((hot !== null && hot !== i ? 1 : 0) - (w.quiet ?? 0)) * (1 - Math.exp(-dt / 0.12));
       if (w.inPiece && w.quiet > 0.005) { w.look.color.lerp(pale, 0.7 * w.quiet); w.look.userData.side.lerp(pale, 0.6 * w.quiet); }
       if (w.inPiece) w.wires.userData.shade.value = shadeOf(l) * smooth(1500, 2500, span);
-      /* the supply: along this layer, then down to the next */
-      const put = (k, b) => { kit.set(w.run, k, b); kit.set(w.under, k, b); };
-      const p = path[i], h = L.wide * (w.inPiece ? 0.72 : 0.5), [x0, z0] = p.from, [x1, z1] = p.to;
-      if (i === 0) { put(0, [-2200, 2200, -1, L.tall + 1.5, z0 - h - 1.5, z0 + h + 1.5]); put(1, null); }
-      else {
-        const v = LAYERS[i - 1].wide * 0.45, down = yOf(i - 1, apart) + LAYERS[i - 1].tall - y;
-        put(0, [Math.min(x0, x1) - h, Math.max(x0, x1) + h, -L.tall * 0.02, L.tall * 1.02, Math.min(z0, z1) - h, Math.max(z0, z1) + h]);
-        put(1, [x1 - v, x1 + v, down, 0, z1 - v, z1 + v]);
-      }
+      supplyOn(i, apart).forEach((b, k) => { kit.set(w.run, k, b); kit.set(w.under, k, b); });
       kit.sent(w.run); kit.sent(w.under);
       light(w.lit, power); light(w.dim, power);
       w.lit.opacity = lit;
@@ -305,16 +303,13 @@ export function createChip(stage, kit) {
 
   /* names and a scale bar at the sizes where they can be read */
   const inView = (span, a, b, c, d) => smooth(a, b, span) * smooth(d, c, span);   // in from a to b as the view narrows, out from c to d
-  /* the block of a kind that a name is put on: a fair-sized one, to one side of the middle */
-  const spot = (kind, x, z) => { const b = BLOCKS.filter(b => b[4] === kind && b[5] === 2 && b[1] - b[0] > 2e5).sort((a, b) => Math.hypot((a[0] + a[1]) / 2 - x, (a[2] + a[3]) / 2 - z) - Math.hypot((b[0] + b[1]) / 2 - x, (b[2] + b[3]) / 2 - z))[0]; return [(b[0] + b[1]) / 2, blockTop, (b[2] + b[3]) / 2]; };
-  const SPOTS = { memory: spot('memory', -2.6e6, 1.4e6), logic: spot('logic', 3e6, -0.2e6) };
   function labels(span) {
     const w = inView(span, 1.5e7, 1.25e7, 5e6, 3.4e6), hi = topOf({ layer: PIECE.top }, apartNow), s = halfOf(PIECE.top), piece = inView(span, 1e4, 8.9e3, 6900, 5600);
     const name = (place, id) => ({ id, text: word(`${place}.labels.${id}`) });
     return [
       { ...name('blocks', 'bump'), at: [BUMP_AT[0], STACK_TOP + COAT + BUMP.tall, BUMP_AT[1]], w: Math.max(w, inView(span, 1.1e6, 8e5, 3.4e5, 2.4e5)) },
-      { ...name('blocks', 'memory'), at: SPOTS.memory, w, on: true },
-      { ...name('blocks', 'logic'), at: SPOTS.logic, w, on: true },
+      { ...name('blocks', 'memory'), at: tiles.nameAt('memory'), w, on: true },
+      { ...name('blocks', 'logic'), at: tiles.nameAt('logic'), w, on: true },
       { ...name('wiring', 'thick'), at: [-s * 0.55, hi, -s * 0.5], w: piece * (1 - followed) },
       { ...name('wiring', 'thin'), at: [halfOf(3), yOf(3, apartNow), -halfOf(3) * 0.75], w: piece },
       { ...name('wiring', 'supply'), at: [path[12].to[0], yOf(12, apartNow) + LAYERS[12].tall, path[12].to[1]], w: piece }
@@ -325,6 +320,9 @@ export function createChip(stage, kit) {
     return [{ from: [-half, y, -half], to: [-half, y, half], text: word('chip.labels.size', { side: Math.round(DIE.side / 1e6) }), w }];
   }
 
+  /* what the words of a chip and of a layer are filled with, and the way on from a layer */
+  const chipSays = (k, v) => ({ n: k + 1, volts: volts(v.lowest[k]), need: `${Math.round(needOf(v.lowest[k]))}%`, start: v.start });
+  const layerSays = (i, wide) => ({ n: i + 1, of: LAYERS.length, pitch: LAYERS[i].pitch, width: wide >= 1000 ? `${(wide / 1000).toFixed(1)} µm` : `${Math.round(wide)} nm` }), past = i => ({ to: LIFTS[LIFT_OF[i]].from * 0.97 });
   /* what lies under the pointer, on the way down: { name, line, boxes to light, act }. act says what a click does:
      { into: a chip } or { to: a width of view } */
   function pick(o, d, span, v) {
@@ -335,19 +333,10 @@ export function createChip(stage, kit) {
       if (i < 0 || i >= TRAY.across || j < 0 || j >= TRAY.deep) return null;
       const [x, z] = trayAt(k).map((c, n) => c - trayAt(chosen)[n]);
       if (Math.abs(p[0] - x) > half || Math.abs(p[2] - z) > half) return null;
-      const drop = (1 - life[k]) * DIE.thick * 0.72, lowest = v.lowest[k];
-      return { ...part('chip', !lowest ? 'dead' : v.followed ? 'needs' : 'chip', { n: k + 1, volts: volts(lowest), need: `${Math.round(needOf(lowest))}%`, start: v.start }), boxes: [[x - half, x + half, -drop + BUMP.tall * 0.6, -drop + BUMP.tall * 1.6, z - half, z + half]], proud: span * 0.0012, act: { into: k } };
+      const drop = (1 - life[k]) * DIE.thick * 0.72;
+      return { ...part('chip', !v.lowest[k] ? 'dead' : v.followed ? 'needs' : 'chip', chipSays(k, v)), boxes: [[x - half, x + half, -drop + BUMP.tall * 0.6, -drop + BUMP.tall * 1.6, z - half, z + half]], proud: span * 0.0012, act: { into: k } };
     }
-    if (tiles.group.visible && liftNow[0] > 0.5 && span > 1.3e5) {
-      const y = tiles.group.position.y + blockTop - 800, p = onLevel(o, d, y);
-      if (!p || Math.max(Math.abs(p[0]), Math.abs(p[2])) > half) return null;
-      const b = BLOCKS.filter(b => p[0] > b[0] && p[0] < b[1] && p[2] > b[2] && p[2] < b[3]).sort((a, b) => b[5] - a[5])[0];
-      if (!b) return null;
-      /* a number fetched from there: its way to the logic under the middle of the view, a corner and two runs */
-      const cx = (b[0] + b[1]) / 2, cz = (b[2] + b[3]) / 2, w = span * 0.0022, h = span * 0.002, up = y + h, far = b[4] === 'io', fetched = far || b[4] === 'memory', edge = far ? Math.sign(cx) * half : cx;
-      const way = fetched ? [[Math.min(0, edge), Math.max(0, edge), up, up + h, cz - w, cz + w], [-w, w, up, up + h, Math.min(0, cz) - w, Math.max(0, cz) + w]] : [];
-      return { ...part('blocks', v.followed && b[4] !== 'other' ? `${b[4]}Heat` : b[4], v), boxes: [[b[0], b[1], y, y + h * 0.6, b[2], b[3]], ...way] };
-    }
+    if (tiles.group.visible && liftNow[0] > 0.5 && span > 1.3e5) return tiles.pick(o, d, span, v);
     /* the wires: the nearest of every layer still on */
     let best = null;
     wiring.forEach((w, i) => {
@@ -358,9 +347,8 @@ export function createChip(stage, kit) {
     });
     if (!best) return null;
     if (best.supply) return { ...part('wiring', 'supply', v), boxes: [], supply: true };
-    const L = LAYERS[best.i], b = best.b, wide = L.wide * b.wide, size = wide >= 1000 ? `${(wide / 1000).toFixed(1)} µm` : `${Math.round(wide)} nm`;
-    const inPiece = wiring[best.i].inPiece, said = inPiece ? part('wiring', L.sourced ? 'published' : 'guessed', { n: best.i + 1, of: LAYERS.length, pitch: L.pitch }) : part('topwires', b.wide > 1 ? 'power' : 'signal', { n: best.i + 1, of: LAYERS.length, width: size });
-    return { ...said, boxes: [[b[0], b[1], b[2] + best.y, b[3] + best.y, b[4], b[5]]], proud: span * 0.0006, layer: wiring[best.i].inPiece ? best.i : null, act: wiring[best.i].inPiece ? { to: LIFTS[LIFT_OF[best.i]].from * 0.97 } : null };
+    const L = LAYERS[best.i], b = best.b, inPiece = wiring[best.i].inPiece, fill = layerSays(best.i, L.wide * b.wide), said = inPiece ? part('wiring', L.sourced ? 'published' : 'guessed', fill) : part('topwires', b.wide > 1 ? 'power' : 'signal', fill);
+    return { ...said, boxes: [[b[0], b[1], b[2] + best.y, b[3] + best.y, b[4], b[5]]], proud: span * 0.0006, layer: inPiece ? best.i : null, act: inPiece ? past(best.i) : null };
   }
   /* the lit wire of layer i, against the layer's own height */
   function runs(i) {
@@ -368,5 +356,30 @@ export function createChip(stage, kit) {
     return i === 0 ? [[-2200, 2200, 0, L.tall, p.from[1] - h, p.from[1] + h]] : [[Math.min(p.from[0], p.to[0]) - h, Math.max(p.from[0], p.to[0]) + h, 0, L.tall, Math.min(p.from[1], p.to[1]) - h, Math.max(p.from[1], p.to[1]) + h]];
   }
 
-  return { group, update, labels, bars, pick, heat: i => { hot = i; }, near: () => near };
+  /* where its things lie (kit/things.js), in a view `span` wide; v as pick has it, if the chip's own voltage is to be said */
+  function spots(span, v) {
+    const box = (id, name, boxes, more) => ({ id, name, boxes, at: middle(boxes), ...more });
+    if (span > 3.8e7) return [box('chip', null, [[-half, half, -DIE.thick, STACK_TOP + COAT + BUMP.tall, -half, half]], { as: ['dead', 'needs'], act: { into: chosen }, fill: v?.lowest ? chipSays(chosen, v) : { n: chosen + 1 } })];
+    if (span > 1.3e5) { const [x, z] = BUMP_AT, r = BUMP.across / 2; return [...tiles.spots(), box('bump', 'bump', [[x - r, x + r, STACK_TOP + COAT, STACK_TOP + COAT + BUMP.tall, z - r, z + r]])]; }
+    const far = span * 0.7, seen = (b, y) => within([b[0], b[1], b[2] + y, b[3] + y, b[4], b[5]], [-far, far, -1e9, 1e9, -far, far]);
+    /* two of the long wires that the wider ones over them leave bare: a power wire, and one that carries signals */
+    if (span > 1.2e4) {
+      const i = PIECE.top + 1, w = wiring[i], y = yOf(i, apartNow);
+      if (!w.boxes) lay(w, i, span * 2);
+      return ['power', 'signal'].map(id => {
+        const mid = b => Math.hypot((b[0] + b[1]) / 2, (b[4] + b[5]) / 2), b = w.boxes.filter(b => (b.wide > 1) === (id === 'power') && b[1] - b[0] > span * 0.2).reduce((a, b) => (mid(b) < mid(a) ? b : a));
+        return box(id, null, [seen(b, y)], { as: id === 'power' ? ['supply'] : [], fill: layerSays(i, LAYERS[i].wide * b.wide) });
+      });
+    }
+    /* the piece: of the layers that still lie, the uppermost drawn one and an upper published one, each whole but for the open corner; and the supply through all of them */
+    const lie = i => i >= 0 && liftsAt(span)[LIFT_OF[i]] === 0, under = i => { while (i > 0 && !lie(i)) i--; return i; };
+    const sheet = (id, name, i) => {
+      const s = halfOf(i), t = LAYERS[i].tall, y = yOf(i, apartNow), boxes = [seen([-s, OPEN, 0, t, -s, s], y), seen([OPEN, s, 0, t, -s, OPEN], y)], d = Math.min(s, far) / 2;
+      return { id, name, boxes, at: [-d, y + t, -d], act: past(i), fill: layerSays(i, LAYERS[i].wide), layer: i };
+    };
+    const supply = LAYERS.flatMap((_, i) => (i > PIECE.top || !lie(i) || (!i && span > 1900) ? [] : supplyOn(i, apartNow).filter(Boolean).map(b => seen(b, yOf(i, apartNow))))), top = under(PIECE.top);
+    return [box('supply', 'supply', supply), sheet('published', 'thin', under(3)), ...(LAYERS[top].sourced ? [] : [sheet('guessed', 'thick', top)])];
+  }
+
+  return { group, update, labels, bars, pick, spots, heat: i => { hot = i; }, near: () => near };
 }
