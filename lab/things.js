@@ -109,7 +109,7 @@ export const LINKS = {
   'adds.switch.pull': { also: ['switch/stack.pull'] }
 };
 
-import { ADDRESSES, find } from './atlas.js';
+import { ADDRESSES, FINDINGS, find } from './atlas.js';
 
 /* an address and the thing in it: `gate/larger.input` is { address, id } */
 export const splitThing = to => { const [address, id = null] = to.split('.'); return { address, id }; };
@@ -125,4 +125,10 @@ export const linksOf = (address, id) => LINKS[linkKey(address, id)] ?? {};
 export function alsoAt(address, id) {
   const a = find(address), same = a.machine === 'today' ? ADDRESSES.filter(b => b.place === a.place && b.level !== a.level && thingsAt(b.address).includes(id)).map(b => `${b.address}.${id}`) : [];
   return [...new Set([...same, ...(linksOf(address, id).also ?? [])])].filter(to => to !== `${a.place}/${a.level}.${id}`);
+}
+/* where a thing that is named at an address lies: there, else in another picture of the same place, the nearest way of drawing it first; or null */
+export function whereIs(id, a) {
+  if (thingsAt(a.address).includes(id)) return `${a.address}.${id}`;
+  const all = FINDINGS.filter(b => b.place === a.place && !b.follow), i = all.findIndex(b => b.level === a.level && b.machine === a.machine), near = all.map((b, k) => ({ b, k: Math.abs(k - i) + (b.machine === a.machine ? 0 : 100) })).sort((x, y) => x.k - y.k).find(({ b }) => thingsAt(b.address).includes(id));
+  return near ? `${near.b.address}.${id}` : null;
 }
