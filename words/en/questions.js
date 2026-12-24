@@ -142,17 +142,17 @@ export default {
   emergence: {
     ask: 'Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?',
     stands: 'No part here reaches across. Then, all at once, together they do.',
-    drag: 'Drag across for more links, up for more parts.',
-    dare: 'Get across nine times in ten, with as few links as you can.',
-    won: 'With {score} of the links. What did the extra parts give you that no part has?',
-    lost: 'Not often enough yet.',
-    reads: { chance: 'of such fields get across', links: 'of the links are there', parts: 'parts' },
-    labels: { field: 'one field', chance: 'how often a way across appears', none: 'no links', all: 'every link' },
+    drag: 'Pull the blue ring. Let more parts in. Drag any part.',
+    dare: 'Bring the light across, so that no single part can break it.',
+    won: '{score}',
+    lost: 'Not yet. Red is a part it hangs on.',
+    reads: { lit: 'of {n} parts are lit', links: 'links', weak: 'parts it hangs on', one: 'part it hangs on', over: 'ways across' },
+    labels: { two: 'needs two', gates: 'many gates: an adder', sums: 'many sums: the next word', byChance: '{parts} parts, {links} links, all by chance. Which part does it?', byHand: '{parts} parts, {links} links, {n} set by hand. Which part does it?' },
     chip: 'Two gates in a loop remember. Billions of them make a processor. Nothing in one of them says so.',
     ai: 'Some of what large models do seems to appear only past a certain size, which makes the next size hard to foresee.',
     beyond: 'Ant colonies, markets and weather all do what no single part does.',
     open: 'Which sudden jumps are real, and which only look sudden because of how we measure?',
-    guess: 'Links by pure chance. Nature and engineers choose theirs.'
+    guess: 'Where chance puts the parts, and that all of them reach equally far. Who touches whom, and what hangs on one, is worked out.'
   },
   moore: {
     ask: "What will be the next Moore's law?",
@@ -172,17 +172,17 @@ export default {
   compute: {
     ask: 'Why does more computing keep beating cleverer ideas of human design, and will it always?',
     stands: 'An idea knows where to look. Blind trying knows nothing, and is cheap.',
-    drag: 'Drag across for more tries, up for more pins.',
-    dare: 'Let blind trying beat the idea, on as many pins as you can.',
-    won: '{score} pins joined with less wire, and nobody told it to look for what is near.',
-    lost: 'The idea is still ahead.',
-    reads: { tries: 'blind tries', pins: 'pins to join', wire: "as long as the idea's wire" },
-    labels: { idea: 'an idea: go to the nearest pin', blind: 'blind trying: change it, keep what is shorter', straight: 'both wires, pulled straight' },
+    drag: 'Pull the wire shorter. Drag any pin, even off the sheet. Click to set one.',
+    dare: 'Let blind trying beat the idea by a tenth, in 1,000 tries.',
+    won: '{score}',
+    lost: 'Not yet. Is it the length, or the tries?',
+    reads: { tries: 'blind tries', one: 'blind try', pins: 'pins to join', wire: "as long as the idea's wire" },
+    labels: { idea: 'an idea: the nearest pin next', blind: 'blind trying', goal: 'a tenth shorter', paid: '{n} tries', wires: "a chip's lowest wires", machine: 'a machine that tries', took: '{tries} tries, {pins} pins. What did the idea not see?' },
     chip: 'Almost nobody draws the wires of a large chip by hand now. Programs try, measure and try again.',
     ai: 'In 1997 a machine that searched beat the world chess champion. Go, speech and sight went the same way. Rich Sutton called it the bitter lesson.',
     beyond: 'Evolution has no ideas, only time and copies. People have ideas, and little time.',
     open: 'All it knew was that shorter is better. Who told it that?',
-    guess: 'The pins. Both wires are really worked out; but one idea stands here for every clever one, and one way of trying for all of computing.'
+    guess: 'The pins, the 1,000 tries and the tenth. Both wires are really worked out; but one idea stands here for every clever one, and one way of trying for all of computing.'
   },
   time: {
     ask: 'How do the timescales of computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?',
