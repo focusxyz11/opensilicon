@@ -217,17 +217,17 @@ export default {
   copy: {
     ask: 'To think efficiently as a brain, must a machine give up the power to copy its mind?',
     stands: 'What a brain has learned fits that one brain.',
-    drag: 'Drag across for looser and cheaper bodies, up to let the copies practise.',
-    dare: 'Make five copies that still write the name, on as little energy as you can.',
-    won: 'They write it, on {score} of the energy. How many lessons did each of them need?',
-    lost: 'They have learned everything, and cannot write it.',
-    reads: { off: 'off the name', energy: "of an exact body's energy", lessons: 'lessons for each copy' },
-    labels: { first: 'the one that learned it', copies: 'five copies, each in its own body' },
+    drag: 'Draw a line. Open the fan for looser bodies, pull a dot to give a copy lessons.',
+    dare: 'Five copies that still write it, on 2% of the energy.',
+    won: 'They write it, for {score}. Who gives the lessons?',
+    lost: 'Not yet. The red ones write something else, or it takes too much.',
+    reads: { write: 'of 5 write it', energy: "of exact bodies' energy", lessons: 'lessons' },
+    labels: { draw: 'draw here', copies: 'five copies, each in its own body', row: 'each learns from the one before it', exact: 'an exact body', gave: '{lessons} lessons and {energy} of the energy' },
     chip: 'We make a billion switches act alike, so that a program runs the same on every one. Acting alike is paid for in size, voltage and heat.',
     ai: 'Today one mind is trained once and copied a million times. Geoffrey Hinton has asked what happens if a machine is let to use its own body as it is: it could take far less, and what it knows would die with it.',
     beyond: 'Nobody can hand on how to ride a bicycle. We have schools instead.',
     open: 'If a mind cannot be copied, what would it take to teach it?',
-    guess: 'How bodies differ, and how fast a copy learns. That a part which may differ twice as much can be a quarter as large is a rule for real switches.'
+    guess: 'How bodies differ, how fast a copy learns, and how near a line must be to count. That a part which may differ twice as much can be a quarter as large is a rule for real switches.'
   },
   body: {
     ask: 'How much of intelligence comes from computation inside, and how much from the body, its materials, its senses and its interaction with the world?',

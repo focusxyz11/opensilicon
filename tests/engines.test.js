@@ -91,8 +91,8 @@ test('a line of machines dwindles when it only checks, breaks when it never does
 });
 
 test('a copied mind: in exact bodies it writes at once, in loose ones only after practice, and loose ones take less', () => {
-  const at = (loose, lessons) => judge(scribe, { loose, lessons });
-  assert.ok(at(0.01, 0).passes && !at(0.2, 0).passes && at(0.2, 30).passes);
+  const at = (loose, n) => judge(scribe, { loose, one: n, two: n, three: n, four: n, five: n });
+  assert.ok(at(0.01, 0).values.write === 5 && !at(0.2, 0).passes && at(0.2, 30).passes);
   assert.ok(at(0.2, 30).values.off < at(0.2, 10).values.off && at(0.2, 10).values.off < at(0.2, 0).values.off, 'practice helps');
   assert.ok(at(0.2, 30).values.energy < at(0.01, 0).values.energy / 100, 'looser is cheaper, lessons and all');
   assert.ok(!at(0.6, 60).passes, 'and there is an end to it');
