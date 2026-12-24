@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 32 addresses built**, 3 machines, 25,703 words, one language, 65 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 32 addresses built**, 3 machines, 26,154 words, one language, 68 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -49,7 +49,7 @@ Each goes through every layer: 19 findings more, at `place/stack~machine`.
 | `chip/real` | Where each part lies, and that the chip is square. Its bumps are drawn far too large and too few. |
 | `chip/cutaway` | How thick this chip was left, how its bumps lie, and every layer of wire above the five lowest. What lies between the wires is drawn as plain glass. |
 | `chip/larger` | The floor plan, where the lanes run and where the stations stand. And that a wire slows down with the voltage as much as the clock does. |
-| `chip/idea` | That each has its own voltage, a dark one takes nothing, and heat slows the real chip. |
+| `chip/idea` | That each block can have a voltage of its own, that a dark one takes nothing at all, and that it is heat that keeps the real chip below the speed its maker names. |
 | `blocks/stack` | How it is laid out. Time is slowed down very far. |
 | `blocks/real` | Where each part lies: no floor plan is published. |
 | `blocks/larger` | How the gates lie, and that every gate takes equally long. Real ones work out several carries at once. |
