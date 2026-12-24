@@ -37,7 +37,7 @@ import { createCloser, tied, plain } from './closer.js';
 import { THINGS, meet, partsOf } from './things.js';
 import { doerOf, STEPS, BEGINS, GROWN, stepAt, standsAt } from '../engines/steps.js';
 import { FLOORS, KINDS, MOST, judgeOrder } from '../engines/pile.js';
-import { MAKING, making as figure } from '../engines/data/making.js';
+import { MAKING, sourceOf, making as figure } from '../engines/data/making.js';
 import { SIZE } from '../places/switch/size.js';
 import SAID from '../words/en/fab.js';
 import TOLD from '../words/en/stories/fab.js';
@@ -168,7 +168,7 @@ function storyNow() {
   return {
     key: `${room}|${id}|${room === 'line' ? '' : n ?? ''}`, name: nameOfThing(room, id), story: { ...story, is: told('is') }, there: () => boxesNow().length > 0, now: () => (kind ? say('line.kind', fill()) : told('now')),
     acts: room === 'line' ? redo.acts(id) : thing.by ? [{ says: () => say('closer.watch'), on: () => watch(thing.by) }] : [],
-    ways: thing.ways.map(wayTo), whole: say(room !== 'line' ? 'closer.whole' : thing.of ? 'closer.machine' : 'closer.factory'), onWhole: thing.of ? () => look(thing.of) : leave
+    from: thing.from ? sourceOf(thing.from) : null, ways: thing.ways.map(wayTo), whole: say(room !== 'line' ? 'closer.whole' : thing.of ? 'closer.machine' : 'closer.factory'), onWhole: thing.of ? () => look(thing.of) : leave
   };
 }
 /* the room that the story leaves of the page */

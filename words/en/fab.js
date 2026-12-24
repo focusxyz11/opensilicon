@@ -83,7 +83,7 @@ export default {
     guess: 'How long the crystal is, how many slices it gives, and what the oven looks like. A real one is turned as it is pulled, then ground round and polished.',
     steps: {
       melt: { name: 'Melted', lead: 'Very clean silicon, in [[lumps]], is melted at {melts}.' },
-      dip: { name: 'A seed touches it', lead: 'One [[small perfect crystal|seed]], just into the [[surface|melt]].' },
+      dip: { name: 'A seed touches it', lead: 'One [[small crystal|seed]], just into the [[surface|melt]].' },
       pull: { name: 'Pulled up, slowly', lead: 'What it touches [[turns solid|edge]], and every atom lines up with the [[seed]].' },
       saw: { name: 'Sawn into slices', lead: 'One crystal, now many thin round slices: [[wafers|wafer]].' },
       wafer: { name: 'One wafer', lead: '[[Polished|wafer]] until it is a mirror. Every chip begins on one of these.' }
@@ -187,7 +187,7 @@ export default {
   /* looking closely at a thing; the stories themselves are in words/en/stories/fab.js */
   closer: {
     hint: 'Click to look closer', ways: 'Also met here', absent: 'It is not in the picture at this moment.', whole: 'All of it again', factory: 'The whole factory', machine: 'The whole machine',
-    watch: 'Watch it happen', works: 'as it works',
+    source: 'Source: {who}', watch: 'Watch it happen', works: 'as it works',
     rooms: { line: 'in the factory', spot: 'at one spot of a chip', crystal: 'the crystal', wafer: 'a whole wafer', join: 'the package', box: 'the machine', mind: 'a small mind', order: 'the floors of a chip' }, order: 'Put its floors in another order',
     nearer: 'Bring it next door', away: 'Move it away again', few: 'One wafer in a box', many: 'Full boxes again', fewer: 'Begin fewer wafers', all: 'Begin as many again', films: 'Make memory on the chip', none: 'Take the memory off'
   },
