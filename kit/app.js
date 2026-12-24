@@ -382,8 +382,9 @@ function nudge(right, down) {
     const mine = own.find(p => p.holds(V('zoom'), V('level'))), box = byKey(spotsNow(), close.id)?.boxes?.[0];
     if (!mine?.grab || !box) return false;
     const ends = [0, 1, 2, 3, 4, 5, 6, 7].map(k => stage.project(box[k & 1], box[2 + (k >> 1 & 1)], box[4 + (k >> 2)])).filter(Boolean), span = i => [Math.min(...ends.map(q => q[i])), Math.max(...ends.map(q => q[i]))], [x, y] = [span(0), span(1)];
-    /* somewhere on it, the middle first: its box may be larger than it is */
-    for (const [u, v] of [0.5, 0.35, 0.65, 0.2, 0.8, 0.06, 0.94].flatMap(a => [0.5, 0.3, 0.7, 0.1, 0.9].map(b => [a, b]))) {
+    /* somewhere on it: under its name first, for that stands where it is taken hold of, then the middle; its box may be larger than it is */
+    const name = mine.labels().filter(l => l.w > 0 && thingNamed(l.id) === close.id).map(l => stage.project(...l.at)).find(Boolean), under = name ? [clamp((name[0] - x[0]) / (x[1] - x[0] || 1), 0, 1)] : [];
+    for (const [u, v] of [...under, 0.5, 0.35, 0.65, 0.2, 0.8, 0.06, 0.94].flatMap(a => [0.5, 0.3, 0.7, 0.1, 0.9].map(b => [a, b]))) {
       const at = [mix(...x, u), mix(...y, v)], ray = touch.ray(at[0], at[1], ...size), key = mine.pick(ray.o, ray.d, numbers)?.key, held = spotOf(key) === close.id && mine.grab(ray);
       if (held) { grip = { of: close, at, x, y, held }; break; }
     }
