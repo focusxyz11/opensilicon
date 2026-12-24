@@ -1,8 +1,10 @@
-/* The law behind a question: a crowd that votes (engines/vote.js). */
+/* The laws behind two questions: a crowd that votes (engines/vote.js), and a line between fixed and fluid that has to last
+   twelve years (engines/fluid.js). */
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runEngine } from '../engines/contract.js';
+import fluid, { asInput as built, BUILD, GAIN, idleOf, WORLDS, YEARS } from '../engines/fluid.js';
 import vote, { asInput, atLeast, FAILS, TRIES, tryOf } from '../engines/vote.js';
 
 const crowd = (n, supplies = 1) => Array.from({ length: n }, (_, j) => Math.floor(j * supplies / n)), says = (n, i = {}, supplies = 1, broken = [1]) => runEngine(vote, { ...asInput(crowd(n, supplies), broken), ...i });
@@ -28,4 +30,23 @@ test('the tries that are drawn follow the law, and a better part is never wrong 
     const all = 8 * TRIES; assert.ok(Math.abs(bad / all - p) < 4 * Math.sqrt(p * (1 - p) / all), `${bad / all} drawn, ${p} by the law`);
     for (let t = 0; t < TRIES; t++) tryOf(t, { ...i, part: part / 2 }).parts.forEach((w, j) => assert.ok(!w || tryOf(t, i).parts[j]));
   }
+});
+
+const lasts = (world, at, fixed) => runEngine(fluid, { world, ...built(at, Array.isArray(fixed) ? fixed : at.map(() => fixed)) }), evenly = n => Array.from({ length: n }, (_, k) => YEARS * k / n);
+
+test('fixed and fluid: seldom built again with much left fluid, or often with much fixed, in every world, and not by one pull', () => {
+  for (const world of WORLDS.keys()) {
+    for (let f = 0; f <= 1.001; f += 0.05) for (const n of [1, 2]) assert.ok(!lasts(world, evenly(n), Math.min(1, f)).passes, `world ${world}, built ${n} times, ${f} fixed`);
+    for (let g = 0; g <= 1.001; g += 0.05) assert.ok(!lasts(world, evenly(2), [0.8, Math.min(1, g)]).passes && !lasts(world, evenly(2), [Math.min(1, g), 0.8]).passes);
+    assert.ok(lasts(world, evenly(6), 0.5).passes && lasts(world, evenly(8), 0.6).passes, `world ${world}`);
+  }
+  assert.ok(lasts(0, [0, 3, 6.2, 10.2], [0.8, 0.2, 0.8, 0.5]).passes && lasts(1, [0, 2, 4, 7], [0.9, 0.9, 0.7, 0]).passes && lasts(2, [0, 3.6, 9.2], [0.55, 0.5, 0.35]).passes, 'fewer, each where it belongs');
+});
+
+test('what stands idle is work turned away, and every part of the energy is there', () => {
+  assert.equal(lasts(0, [0], 0).values.energy, 1); assert.equal(lasts(0, [0], 0).values.away, 0);
+  assert.ok(idleOf(0.2, 0.6) < 1e-12 && Math.abs(idleOf(0.3, 0.6) - 0.1) < 1e-12 && idleOf(2, 0.6) === 0.6 && idleOf(-0.3, 0.6) === idleOf(0.3, 0.6));
+  const { away, energy } = lasts(1, evenly(3), 0.7).values;
+  assert.ok(Math.abs(energy - (0.3 + (0.7 - away) / GAIN + 3 * BUILD * 0.7 / YEARS)) < 1e-9);
+  assert.ok(lasts(0, evenly(6), 0.7).values.away < lasts(0, evenly(2), 0.7).values.away);
 });

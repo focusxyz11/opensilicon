@@ -82,17 +82,17 @@ export default {
   fluid: {
     ask: 'Where should the line fall between fixed structure and fluid adaptation?',
     stands: 'What is fixed is fast and cheap. What can change survives the next surprise.',
-    drag: 'Drag the line across. Up: the work changes.',
-    dare: 'Half of the work is new. Do all of it, on as little energy as you can.',
-    won: 'All done, on {score} of the energy of a machine that is all fluid. Now let the work change again.',
-    lost: 'Not yet: half of the jobs must be new, and none may be turned away.',
-    reads: { energy: 'of the energy, for each job', away: 'jobs turned away', idle: 'places standing idle' },
-    labels: { fixed: 'fixed', fluid: 'fluid', away: 'turned away' },
+    drag: 'Pull the blue lines up or down. Below, choose when to build again.',
+    dare: 'Do 19 jobs in 20, on two thirds of the energy.',
+    won: '{score}. Would it last another twelve years?',
+    lost: 'Not yet: what is red is missing.',
+    reads: { away: 'of the work turned away', any: 'turned away, on average', energy: 'of an all fluid machine\'s energy', once: 'time built', builds: 'times built' },
+    labels: { energy: 'energy', now: 'built today', then: 'in {n} years', fixed: 'fixed', any: 'fluid: calculators for any job', one: 'fixed: adders for one job', jump: 'in any year', gave: 'It was built {n} times, and took {energy} of the energy' },
     chip: 'A chip built for one job does it on far less energy, and is useless when the job changes.',
     ai: "AI's methods change in months, and a chip takes years. Build for today's model and it may be late on arrival.",
     beyond: 'Instinct and learning. Law and judgement. Skeleton and muscle. Living things move this line when the world changes.',
     open: 'Could a machine move its own line while it works?',
-    guess: 'The sixty places, and that a fixed one needs a fiftieth of the energy.'
+    guess: 'How the work moves, that a fixed part needs a fiftieth of the energy, and that building one takes as much as half a year of fluid work.'
   },
   efficiency: {
     ask: 'Why does efficiency fuel consumption?',
