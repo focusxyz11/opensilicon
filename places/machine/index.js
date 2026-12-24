@@ -109,9 +109,9 @@ export function createMachine(stage, kit) {
       const hint = 0.8 * smooth(-0.035, 0, zoom);
       if (hint > 0) { colour.setRGB(...style.sky, THREE.SRGBColorSpace).multiplyScalar(0.42); for (const m of Object.values(looks)) { m.color.lerp(colour, hint); m.userData.side.lerp(colour, hint); m.roughness = mix(m.roughness, 0.95, hint); m.metalness *= 1 - hint; } }
 
-      const each = Math.min(MOST, wait.all * wait.energy), key = `${each.toFixed(0)}|${lift.map(v => v.toFixed(1))}`;
+      const each = Math.min(MOST, wait.all * wait.energy), key = `${each.toFixed(0)}|${lift.map(v => v.toFixed(1))}|${hint.toFixed(2)}`;
       const h = heatsAt(each);
-      if (heat > 0 && key !== warmed) { warmed = key; for (const { m, heats, hood } of meshes) kit.warm(m, i => (heats[i] ? Math.min(1, h[heats[i][0]] * heats[i][1]) * (hood < 0 ? 1 : 1 - lift[hood]) : 0)); }   // one that is off has nothing to carry away
+      if (heat > 0 && key !== warmed) { warmed = key; for (const { m, heats, hood } of meshes) kit.warm(m, i => (heats[i] ? Math.min(1, h[heats[i][0]] * heats[i][1]) * (hood < 0 ? 1 : 1 - lift[hood]) * (1 - hint / 0.8) : 0)); }   // one that is off has nothing to carry away
       round.update(style, heat, h.air);
       return past ? null : { ...v, span: v.span * MM, center: v.center.map(x => x * MM), by: 1 - smooth(WAY.over, WAY.to, zoom), alone: true, bent: zoom < WAY.from + 0.01 };   // how long it is stands on it, so how wide the picture is need not be said
     },
