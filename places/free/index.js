@@ -16,7 +16,7 @@ import { fit } from './view.js';
 import { createFreed, EXTENT } from './freed.js';
 import { createStep, SOLIDS } from './step.js';
 
-const TILTS = [0.98, 0.27], TURNS = [0, 0];
+const TILTS = [0.98, 0.27], TURNS = [0, 0], STEEP = 1.05;   // STEEP: on a phone the crystal is seen more from above, for there the page is high
 const atHeat = u => Math.round(mix(COLD, HOT, Math.max(0, Math.min(1, u)))), heatAt = c => (c - COLD) / (HOT - COLD);
 
 export function createInside(stage, kit) {
@@ -45,7 +45,7 @@ export function createInside(stage, kit) {
     freed.update({ t: smooth(0.5, 1.4, l), leave: smooth(0.02, 0.42, t), warm: celsius, volts: (set.supply ?? V_TOP) / V_TOP, dt, still, held: held || t > 0, small, camera: stage.camera, slow });
     step.update({ t, from: freed.net().bonds.map(q => [q.x, q.y, q.z]), warm: celsius, dt, still, held, small, camera: stage.camera, slow: close === 'electron' ? 0.35 : 1 });
     /* the heat, along the foot */
-    const half = small ? mix(0.82, 1.3, t) : 1.3, at = [mix(-0.24, step.base() - 0.02, t), mix(ext[1] + 0.3, step.size.HALF + 0.3, t)], g = smooth(1.2, 1.7, l), x = mix(-half, half, heatAt(shown));
+    const half = small ? mix(0.72, 1.3, t) : 1.3, at = [mix(-0.24, step.base() - 0.02, t), mix(ext[1] + 0.3, step.size.HALF + 0.3, t)], g = smooth(1.2, 1.7, l), x = mix(-half, half, heatAt(shown));
     bar = { half, y: at[0], z: at[1], x };
     /* the crystal lies over a board, and the heat along its edge; for the idea the board draws in to the groove */
     const wide = mix(Math.max(ext[0] + 0.16, half + 0.1), half + 0.07, smooth(0, 0.45, t)), back = mix(-ext[1] - 0.2, at[1] - 0.075, smooth(0, 0.45, t));
@@ -57,8 +57,8 @@ export function createInside(stage, kit) {
     /* the camera: of the crystal from above, of the step from the side */
     /* beside the page the room keeps a place for names at the right, and here hardly any stands there */
     const [x0, y0, right, y1] = room, x1 = right + (small ? 0 : mix(130, 60, t) * away * smooth(0.6, 0.4, y0 / size[1])), pad = small ? [4, 34, -4, -30] : [40, 14, -20, mix(-16, -26, t)], box = [x0 + pad[0], y0 + pad[1], x1 + pad[2], y1 + pad[3]], how = { size, unit };
-    const deep = ext[1] + 0.4, A = [-1, 1].flatMap(s => [[s * (ext[0] + 0.16), 0.02, -ext[1] - 0.1], [s * (ext[0] + 0.16), -0.28, deep]]), T = step.tall(), S = step.size, low = step.base(), B = [[S.SEATS[0], 0.1, -S.HALF], [S.ROAD[1] + (small ? 1.12 : 0.3), 9 * T, S.HALF], [S.SEATS[0], low, S.HALF + 0.4], [S.ROAD[1], low, S.HALF + 0.4], [S.ROAD[1], 9 * T, -S.HALF]];
-    const a = fit(A, [0, 0, 0.12], TILTS[0], TURNS[0], box, how), c = fit(B, [0, 3 * T, 0], TILTS[1], TURNS[1], box, how), v = t === 0 ? a : t === 1 ? c : { span: Math.exp(mix(Math.log(a.span), Math.log(c.span), t)), center: a.center.map((p, k) => mix(p, c.center[k], t)), tilt: mix(a.tilt, c.tilt, t), turn: mix(a.turn, c.turn, t), aside: a.aside.map((p, k) => mix(p, c.aside[k], t)) };
+    const deep = ext[1] + 0.4, A = [-1, 1].flatMap(s => [[s * (ext[0] + 0.16), 0.02, -ext[1] - 0.1], [s * (ext[0] + 0.16), -0.28, deep]]), T = step.tall(), S = step.size, low = step.base(), B = [[S.SEATS[0], 0.1, -S.HALF], [S.ROAD[1] + (small ? 0.86 : 0.3), 9 * T, S.HALF], [S.SEATS[0], low, S.HALF + 0.4], [S.ROAD[1], low, S.HALF + 0.4], [S.ROAD[1], 9 * T, -S.HALF]];
+    const a = fit(A, [0, 0, 0.12], small ? STEEP : TILTS[0], TURNS[0], box, how), c = fit(B, [0, 3 * T, 0], TILTS[1], TURNS[1], box, how), v = t === 0 ? a : t === 1 ? c : { span: Math.exp(mix(Math.log(a.span), Math.log(c.span), t)), center: a.center.map((p, k) => mix(p, c.center[k], t)), tilt: mix(a.tilt, c.tilt, t), turn: mix(a.turn, c.turn, t), aside: a.aside.map((p, k) => mix(p, c.aside[k], t)) };
     px = unit / v.span;
     return { by: smooth(0.1, 1.7, l), span: v.span / wider, center: v.center.map((p, k) => p + there[k]), tilt: v.tilt, turn: v.turn, aside: v.aside, alone: come, bent: true, turns: 0.35 };
   }
@@ -93,14 +93,14 @@ export function createInside(stage, kit) {
     if (!bar || w <= 0) return [];
     if (isIdea()) {
       const S = step.size, y = step.height();
-      return [{ id: 'held', w: w * smooth(0.95, 0.6, step.share()), text: word('atom.labels.held'), at: world([-0.87, 0.13, -S.HALF + 0.1]) }, { id: 'road', w, text: word('atom.labels.road'), at: world([0.95, y + 0.1, -S.HALF + 0.1]) }, nameHeat(),
+      return [nameHeat(), { id: 'held', w: w * smooth(0.95, 0.6, step.share()), text: word('atom.labels.held'), at: world([-0.87, 0.13, -S.HALF + 0.1]) }, { id: 'road', w, text: word('atom.labels.road'), at: world([0.95, y + 0.1, -S.HALF + 0.1]) },
         ...step.marksAt().map(([id, at]) => ({ id: `is-${id}`, is: 'does', beside: true, on: true, w, text: word(`atom.solids.${id}`), at: world(at), do: () => step.set(SOLIDS[id]) }))];
     }
     const n = freed.net(), g = theGuest(), s = plain(), third = theThree(), e = freed.electrons().find(x => !x.to && x.guest === null), h = freed.holes().find(x => !x.taken && x.guest === null), top = i => world([n.atoms[i].x, n.atoms[i].y + 0.07, n.atoms[i].z]);
     /* a name that moves gives way to the others: it is seen where it lies on none of them */
     const said = [n.atoms[third < 0 ? s : third], ...(g >= 0 ? [n.atoms[g]] : [])], clear = q => said.reduce((m, p) => m * smooth(0.75, 1.15, Math.max(Math.abs(p.x - q.x) / 0.42, Math.abs(p.z - q.z) / 0.2)), 1), hb = h && n.bonds[h.b], ew = e ? clear(e) * smooth(1.72, 1.5, Math.abs(e.x) + (small ? 0.94 : 0)) : 0;
     if (e && ew > 0.3) said.push(e);
-    return [third < 0 ? { id: 'silicon', w, text: word('atom.labels.silicon'), at: top(s) } : { id: 'three', w, text: word('atom.labels.three'), at: top(third) }, ...(g >= 0 ? [{ id: 'other', w, text: word('atom.labels.other'), at: top(g) }] : []), ...(e ? [{ id: 'electron', w: w * ew, text: word('atom.labels.electron'), at: world([e.x, 0.19, e.z]) }] : []), ...(h ? [{ id: 'hole', w: w * clear(hb), text: word('atom.labels.hole'), at: world([hb.x, 0.06, hb.z]) }] : []), nameHeat()];
+    return [nameHeat(), third < 0 ? { id: 'silicon', w, text: word('atom.labels.silicon'), at: top(s) } : { id: 'three', w, text: word('atom.labels.three'), at: top(third) }, ...(g >= 0 ? [{ id: 'other', w, text: word('atom.labels.other'), at: top(g) }] : []), ...(e ? [{ id: 'electron', w: w * ew, text: word('atom.labels.electron'), at: world([e.x, 0.19, e.z]) }] : []), ...(h ? [{ id: 'hole', w: w * clear(hb), text: word('atom.labels.hole'), at: world([hb.x, 0.06, hb.z]) }] : [])];
   }
   const mid = q => [0, 2, 4].map(k => (q[k] + q[k + 1]) / 2), lies = (id, name, q, more) => { const box = wbox(q); return { id, name, boxes: [box], at: mid(box), ...more }; };
   const heatSpot = () => lies('warmth', 'warmth', heatBox(), { act: { do: () => warmer(celsius >= HOT ? -500 : 100), says: () => word(celsius >= HOT ? 'atom.does.cooler' : 'atom.does.warmer') } });
@@ -141,6 +141,14 @@ export function createInside(stage, kit) {
     if (isIdea() && overRoad(r)) { const off = onPlane(r, 2, step.size.HALF)[1] - step.height(); return m => step.lift((onPlane(here(m), 2, step.size.HALF)[1] - off) / step.tall()); }
     return null;
   }
+  /* and by keyboard: on the name of the one or the other the arrows move it, as they do a slider. Its name comes first of all, so that it stays
+     the same one while others come and go */
+  globalThis.addEventListener?.('keydown', e => {
+    const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key], on = group.visible && w === 1 && by && e.target.closest?.('.label')?.dataset.thing;
+    if (on !== 'warmth' && on !== 'road') return;
+    e.preventDefault(); e.stopPropagation();
+    if (on === 'warmth') warmer(by * 25); else step.set(step.gap() + by * 0.2);
+  }, { capture: true });
   const place = {
     group, update, telling, labels, spots, pick, grab, bars: () => [], holds: (zoom, l) => Math.abs(zoom - END) < 1e-3 && l > 1.5,
     values: () => { const [n, h] = freed.running(); return { freeNow: String(n), holesNow: String(h), warmNow: celsiusOf(celsius), oneIn: long(runEngine(gapLaw, { gap: gapAt(celsius), celsius }).values.atoms), pieceNow: wideSay(law().wide) }; },

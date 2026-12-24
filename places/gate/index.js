@@ -41,6 +41,12 @@ export const view = {
     idea: { span: 158, center: [0, 35, -10], tilt: 0.34, turn: 0.2 }
   }
 };
+/* what the page has to have room for (places/gate/hand.js fits it): from Cutaway to Larger than life the cell with its two rails, at
+   Idea the paper with both its beams. Points, and the middle of them */
+export const HOLDS = {
+  cell: { center: [X_M, 44, ROW * 0.6], points: [-84, 128].flatMap(x => [Z_GND - 9, Z_SUP + 9].map(z => [x, 44, z])) },
+  idea: { center: [0, 42, -LANE], points: [[-80, HIGH + 9, -2 * LANE], [-80, HIGH - DROP - 12, 0], [80, HIGH - DROP + 6, -2 * LANE], [80, HIGH - DROP - 12, 0], [H1, 81, -LANE], [H3, 85, -LANE]] }
+};
 /* what of the ground belongs to the gate: a part at x along the current and z along the strips */
 const isOurs = (x, z) => x > X_L - 12 && x < X_R + 12 && z > -36 && z < ROW + 22;
 
@@ -98,6 +104,16 @@ export function createGate(stage, kit, marks) {
   const ink = marks.strokes(group, INKS.length), inputs = INPUTS.map(l => marks.strokes(group, l.length)), dark = new THREE.Color(), blue = new THREE.Color(ACCENT);
   dark.copy(ink.mesh.material.color);
 
+  /* a sheet of the sky's own colour lies on the cut, with an opening over the cell that has no edge: what is no part of the gate goes
+     on under it, and is quiet behind the words */
+  const OPEN = [-92, 136, Z_GND - 9, Z_SUP + 9], FAR = 900, N = 128, veil = new Uint8Array(N * N * 4), over = (v, a, b) => Math.max(a - v, v - b, 0);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const at = k => ((k + 0.5) / N - 0.5) * 2 * FAR; veil.set([255, 255, 255, 255 * smooth(0, 55, Math.hypot(over(X_M + at(i), OPEN[0], OPEN[1]), over(ROW / 2 + at(j), OPEN[2], OPEN[3])))], (j * N + i) * 4); }
+  const veiled = new THREE.DataTexture(veil, N, N), quiet = new THREE.Mesh(new THREE.PlaneGeometry(2 * FAR, 2 * FAR).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: veiled, transparent: true, depthWrite: false, fog: false, toneMapped: false }));
+  veiled.magFilter = veiled.minFilter = THREE.LinearFilter; veiled.flipY = false; veiled.needsUpdate = true;
+  { const uv = quiet.geometry.attributes.uv, p = quiet.geometry.attributes.position; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / FAR / 2 + 0.5, p.getZ(i) / FAR / 2 + 0.5); }
+  quiet.position.set(X_M, 0, ROW / 2); quiet.renderOrder = -1; quiet.visible = false;
+  group.add(quiet);
+
   const sim = createCharge({});
   /* what the hand has taken away: one of two switches, or a piece of the way to a rail; and how far each has gone. A switch
      that is out leaves an empty place, with an edge of ink */
@@ -145,6 +161,8 @@ export function createGate(stage, kit, marks) {
     wires.position.y = smooth(0, 1, lift) * state.height * 0.42;
     for (const name of Object.keys(looks)) { looks[name].opacity = fade; meshes[name].userData.shade.value = 1 - smooth(0.04, 0.5, lift); }
     const drawn = smooth(0.75, 1, level) * (1 - smooth(0, 0.4, melt)), held = smooth(0.75, 1, level) * (1 - smooth(0.4, 0.75, melt)), show = smooth(1.35, 1.9, level);
+    quiet.material.opacity = 0.86 * drawn; quiet.visible = drawn > 0.01; quiet.position.y = cutY + 0.15;
+    if (quiet.visible && scene.background) quiet.material.color.copy(scene.background);
     INKS.forEach((b, i) => ink.put(i, flat(i === 1 ? ALONG(X_L, Z_GND + 18 * gone.ground, 0) : i === 4 || i === 6 ? ALONG(i === 4 ? X_L : X_R, ROW, Z_SUP - 16 * gone.supply) : b, cutY)));
     ['n', 'p'].forEach((k, i) => {
       const g = gone[k] * show, hx = s.half + 1, hz = (s.side + 5) * g, x = STRIPS[1], z = HOLE[k], edge = [[x - hx, x + hx, z - hz, z - hz + 0.9], [x - hx, x + hx, z + hz - 0.9, z + hz], [x - hx, x - hx + 0.9, z - hz, z + hz], [x + hx - 0.9, x + hx, z - hz, z + hz]];
@@ -218,9 +236,11 @@ export function createGate(stage, kit, marks) {
       { ...name('supplyRail'), at: [128, up, Z_SUP], w: w.real, down: true },
       { ...name('inputs'), at: [-66, cut, (Z_A + Z_B) / 2], w: w.cutaway, on: true },
       { ...name('out'), at: [104, cut, Z_OUT], w: w.cutaway, on: true },
+      { ...name('ground'), at: [-60, cut, Z_GND], w: w.cutaway, on: true },
+      { ...name('supply'), at: [-60, cut, Z_SUP], w: w.cutaway, on: true },
       { ...name('n'), at: [X_M, cut, 0], w: w.cutaway, on: true },
       { ...name('p'), at: [X_M, cut, ROW + 6], w: w.cutaway, on: true },
-      { ...name('ground'), at: [-60, cut, Z_GND], w: w.larger, ...cutOf('ground') },
+      { ...name('ground'), at: [-60, cut, Z_GND], w: w.larger, on: true, ...cutOf('ground') },
       { ...name('supply'), at: [-60, cut, Z_SUP], w: w.larger, on: true, ...cutOf('supply') },
       { ...name('inputs'), at: [-62, cut, (Z_A + Z_B) / 2], w: w.larger, on: true },
       { ...name('out'), at: [100, cut, Z_OUT], w: w.larger, on: true },
@@ -257,7 +277,7 @@ export function createGate(stage, kit, marks) {
     const mark = (x0, x1, z0, z1) => [[x0, x1, y + 0.1, y + 0.7, z0, z1]], [x, , z] = p, near = x < X_M ? 0 : 1;
     const strip = STRIPS.findIndex((c, i) => (Math.abs(x - c) < SIZE.gateLength * 0.8 && z > -30 && z < ROW + 30) || (x < c && Math.abs(z - [Z_A, Z_B][i]) < 6));
     if (strip >= 0) return { ...part('gate', 'input', v), boxes: mark(STRIPS[strip] - s.half, STRIPS[strip] + s.half, -s.side, ROW + s.side), act: flip(strip) };
-    if (level > 1.5) for (const [k, id, at] of [['ground', 'groundRail', Z_GND], ['supply', 'supplyRail', Z_SUP]]) if (Math.abs(z - at) < 8) return { ...part('gate', id, v), boxes: [], act: acts[k] };
+    for (const [k, id, at] of [['ground', 'groundRail', Z_GND], ['supply', 'supplyRail', Z_SUP]]) if (Math.abs(z - at) < 8) return { ...part('gate', id, v), boxes: [], act: level > 1.5 ? acts[k] : null };
     if (Math.abs(z - Z_OUT) < 7 && x > X_M) return { ...part('gate', 'output', v), boxes: [] };
     if (x < X_L - 14 || x > X_R + 14) return null;
     if (Math.abs(z) < s.side + 6) return { ...part('gate', 'n', v), boxes: mark(X_L - 11, X_R + 11, -s.side, s.side), act: flip(near) };
@@ -291,7 +311,7 @@ export function createGate(stage, kit, marks) {
       box('input', 'inputs', [...STRIPS.map(c => [c - s.half, c + s.half, 0, y, -36, ROW + 22]), ...inked(INPUTS.flat())], flip),
       box('output', 'out', [[X_M - end, X_M + end, 0, y, ROW - s.side, ROW + s.side], [X_R - end, X_R + end, 0, y, -s.side, s.side], ...inked(INKS.slice(8))]),
       box('n', 'n', [row(0)], at > 1.5 ? acts.n : flip), box('p', 'p', [row(ROW)], at > 1.5 ? acts.p : flip),
-      ...(at > 1.5 ? [box('groundRail', 'ground', inked(INKS.slice(0, 3)), acts.ground), box('supplyRail', 'supply', inked(INKS.slice(3, 8)), acts.supply)] : [])
+      box('groundRail', 'ground', inked(INKS.slice(0, 3)), at > 1.5 ? acts.ground : undefined), box('supplyRail', 'supply', inked(INKS.slice(3, 8)), at > 1.5 ? acts.supply : undefined)
     ];
   }
 

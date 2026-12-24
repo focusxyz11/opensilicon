@@ -36,7 +36,7 @@ export default {
     },
     cutaway: {
       name: 'The gate, cut level',
-      lead: 'One voltage on a blue strip opens one switch, shuts the other.',
+      lead: 'One voltage opens one switch and shuts the other.',
       body: [
         'The switches come in two kinds, made of slightly different stuff. [[The upper two|n]] end in silicon with electrons to spare. [[The lower two|p]] end in silicon mixed with germanium that is short of them. That is why the same push opens one kind and shuts the other.',
         'Nothing here moves. This level shows what it is made of, and gives up time to do it.'
@@ -105,8 +105,8 @@ export default {
     p: 'side by side',
     oneOut: 'one is out: the output reads {bit}',
     wayOut: 'cut: the output reads {bit}',
-    ground: 'ground rail',
-    supply: 'supply rail',
+    ground: 'ground',
+    supply: 'supply',
     ground0: 'ground rail: 0',
     supply1: 'supply rail: 1',
     wireReads: 'output',
