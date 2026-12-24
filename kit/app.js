@@ -37,6 +37,7 @@ import { createGate, view as gateView } from '../places/gate/index.js';
 import { createAdder, view as adderView } from '../places/blocks/adder.js';
 import { hillAt, pushAt } from '../places/switch/electrons.js';
 import { createAtom, view as atomView, BARE } from '../places/atom/index.js';
+import { OWN } from '../places/own.js';
 import { runEngine } from '../engines/contract.js';
 import flip from '../engines/flip.js';
 import copies, { GOAL, asOld } from '../engines/copies.js';
@@ -63,8 +64,10 @@ const room = new stage.THREE.Group(), inside = { ...stage, scene: room };
 stage.scene.add(room);
 const stack = createStack(stage, kit), paper = stackStyle();
 const place = createSwitch(inside, kit), chip = createChip(inside, kit), adder = createAdder(inside, kit), gate = createGate(inside, kit, createMarks(inside)), atom = createAtom(inside, kit);
+const others = [...room.children], own = OWN.map(create => create(inside, kit));   // the places that stand by themselves (places/own.js), and all that steps aside for one of them
+let aside_ = [];
 const ZG = PACE.gate;   // where the gate stands on the zoom dial; the switch is at 1
-const WAYS = DIVE.map(p => p.zoom), TOP = WAYS[0], END = WAYS.at(-1);   // the places to stop on the way down
+const WAYS = DIVE.map(p => p.zoom), TOP = WAYS[0], END = WAYS.at(-1), DEEPER = DIVE.filter(p => LEVEL_IDS.some(l => l !== 'real' && l in p.levels)).map(p => p.zoom);   // the places to stop on the way down, and those that are drawn in more ways than one
 
 /* what the visitor sets, in the picture or in the words: how many answers the machine writes at once; the supply, how
    many switches a chip holds, how long it is used. The engines answer from it: how much of the machine waits and where
@@ -259,7 +262,9 @@ function look() {
       if (hit?.plate !== undefined) { overPlate = hit.plate; under = { act: { layer: hit.plate } }; }
       else if (hit) { const s = hit.spot, y = stack.yOf(deep); under = { ...part(LAYERS[deep].id, s.id, v, MACHINES[made].id), id: s.name, plate: true, boxes: (s.boxes ?? []).map(b => [b[0], b[1], b[2] + y, b[3] + y, b[4], b[5]]), proud: 0.12, act: s.door ? { layer: deep + 1 } : null }; }
     } else if (up === 0) {
-      if (level > 1.95 && adding(zoom)) under = adder.pick(o, d, v);
+      const mine = own.find(p => p.holds(zoom, level));
+      if (mine) under = mine.pick(o, d, v);
+      else if (level > 1.95 && adding(zoom)) under = adder.pick(o, d, v);
       else if (zoom < ZG - 0.03) under = chip.pick(o, d, spanAt(zoom), { ...v, lowest: zoom < WAY.blocks ? lowestOf() : [] });
       else if (zoom < (ZG + 1) / 2) under = gate.pick(o, d, v);
       else if (zoom < 1.03) under = place.pick(o, d, level, v);
@@ -355,7 +360,7 @@ function steer() {
     return;
   }
   dials.set('up', 0);
-  const zoomNow = V('zoom'), real = V('level') < 0.02, at = [WAY.blocks, ZG, 1].find(z => aim.zoom === z && Math.abs(zoomNow - z) < 0.004);
+  const zoomNow = V('zoom'), real = V('level') < 0.02, at = DEEPER.find(z => aim.zoom === z && Math.abs(zoomNow - z) < 0.004);
   if (at === undefined) hand = null;   // a hand on the input is let go of when its place is left
   if (at !== undefined && aim.level > 0) stood = at;
   dials.set('zoom', real ? aim.zoom : stood);
@@ -519,6 +524,18 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   };
   const sum = one ? adderView(roomOf(), { most: W * (small() ? 1 : 0.635), least: W * 0.45 * (1 - away), middle: W / 2, unit: wideOf() }) : null;
   if (sum) { const eye = stage.seen(), to = (v, w) => v.map((x, i) => mix(x, w[i], came)); stage.setCamera({ ...eye, span: Math.exp(mix(Math.log(eye.span), Math.log(sum.span), came)), aside: to(eye.aside, [sum.at[0] / W - 0.5, sum.at[1] / H - 0.5]), center: to(eye.center, sum.center), tilt: mix(eye.tilt, clamp(sum.tilt + dials.value('tilt'), 0.12, 1.45), came), turn: mix(eye.turn, sum.turn + dials.value('turn'), came) }); }
+  /* a place that stands by itself brings its own camera */
+  for (const g of aside_) g.visible = true;
+  aside_ = [];
+  let across = span, alone = false;
+  for (const p of own) {
+    const v = p.update({ zoom, level, weights, style, heat, dt, still, held: held || !!question.now(), into, away, small: small(), size, unit: wideOf(), room: roomOf(), set, values: numbers, wait: waits[0] });
+    if (!v) continue;
+    const eye = stage.seen(), to = (a, b) => (b === undefined ? a : mix(a, b, v.by)), all = (a, b) => (b ? a.map((x, i) => mix(x, b[i], v.by)) : a), log = (a, b) => Math.exp(mix(Math.log(a), Math.log(b), v.by));
+    across = log(across, v.span);
+    stage.setCamera({ ...eye, span: log(eye.span, v.span * (1 + above) * fit * (1 + 0.5 * (1 - smooth(0, 1, into)))), aside: all(eye.aside, v.aside), center: all(eye.center, v.center && [v.center[0], v.center[1] - (v.aside ? 0 : v.span * 0.085 * Math.max(1, 1.6 * H / W) * (1 - away)), v.center[2]]), tilt: to(eye.tilt, v.tilt === undefined ? undefined : clamp(v.tilt + dials.value('tilt'), 0.12, 1.45)), turn: to(eye.turn, v.turn === undefined ? undefined : v.turn + dials.value('turn')) });
+    alone ||= !!v.alone;
+  }
   const on = ons[0], want = atGate ? wants[0] * wants[1] : wants[0];   // what changes with it: at the gate, whether the output wire is filled
   const supply = dials.value('supply'), push = pushOf(supply), hill = hillAt(on, push), height = stage.camera.position.y - center[1];
   const top = smooth(0.4, 0.95, level), bend = smooth(1.05, 1.95, level);
@@ -537,8 +554,9 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
     : { ...fed, spots, level, weights, style, hill, on, flow: on * push, heat: each, dt, camera: stage.camera, near: chip.near(), open: opened, bare: BARE * bared });
   atom.update({ show: bared, near: smooth(11, 3.6, span), style, heat, dt, still });
   gate.update({ level: atGate ? level : 0, style, on: ons, want: wants, push, supply, dt, camera: stage.camera, shown: chip.near() * (1 - smooth(0.3, 0.8, toSwitch) > 0 ? 1 : 0), lift: toSwitch, height });
+  if (alone) for (const g of aside_ = others.filter(g => g.visible)) g.visible = false;
   /* a real edge is a little round; a plain section is drawn crisp */
-  kit.bevel.value = Math.max(Math.min(mix(0.45, 0.1, smooth(0.1, 0.9, level)), span * 0.012), span * 0.0012);
+  kit.bevel.value = Math.max(Math.min(mix(0.45, 0.1, smooth(0.1, 0.9, level)), across * 0.012), across * 0.0012);
   const out = gate.output();
   words.clock(into < 1 ? 0 : clamp((level - 1.4) / 0.5, 0, 1), want === 1, atGate ? word('lab.frame.input', { a: wants[0], b: wants[1], reads: out.reads === 'neither' ? word('lab.numbers.neither') : out.reads }) : word(want ? 'lab.frame.gateOn' : 'lab.frame.gateOff'));
   if (one > 1) { const t = adder.telling(); words.clock(into < 1 ? 0 : clamp((level - 1.6) / 0.4, 0, 1), t.on, t.text); }
@@ -547,9 +565,9 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   /* a name belongs to its level: between two levels neither level's names are in the way */
   const clear = v => smooth(0.5, 1, v) * smooth(0.6, 1, into), pin = l => ({ ...l, w: clear(l.w), px: stage.project(...l.at) }), rule = b => ({ ...b, w: clear(b.w), a: stage.project(...b.from), b: stage.project(...b.to) });
   const sw = smooth(0.97, 1, zoom) * smooth(1.03, 1.005, zoom), aw = smooth(END - 0.02, END, zoom), gw = smooth(ZG - 0.02, ZG, zoom) * (1 - smooth(ZG + 0.005, ZG + 0.03, zoom));
-  const labels = [...place.labels(weights).map(l => ({ ...l, w: l.w * sw })), ...gate.labels(weights).map(l => ({ ...l, w: l.w * gw })), ...atom.labels().map(l => ({ ...l, w: aw })), ...chip.labels(span).map(l => ({ ...l, w: l.w * (1 - came) })), ...(one ? adder.labels().map(l => ({ ...l, w: smooth(1.7, 2, one) })) : [])].map(pin).map(l => (l.beside && l.px ? { ...l, px: [l.px[0] + l.text.length * 3.5 + 14, l.px[1]] } : l)), bars = [...place.bars(weights).map(b => ({ ...b, w: b.w * sw })), ...gate.bars(weights).map(b => ({ ...b, w: b.w * gw })), ...atom.bars().map(b => ({ ...b, w: aw })), ...chip.bars(span)].map(rule);
+  const labels = [...place.labels(weights).map(l => ({ ...l, w: l.w * sw })), ...gate.labels(weights).map(l => ({ ...l, w: l.w * gw })), ...atom.labels().map(l => ({ ...l, w: aw })), ...chip.labels(span).map(l => ({ ...l, w: l.w * (1 - came) })), ...(one ? adder.labels().map(l => ({ ...l, w: smooth(1.7, 2, one) })) : [])].map(l => (alone ? { ...l, w: 0 } : l)).concat(own.flatMap(p => p.labels())).map(pin).map(l => (l.beside && l.px ? { ...l, px: [l.px[0] + l.text.length * 3.5 + 14, l.px[1]] } : l)), bars = [...place.bars(weights).map(b => ({ ...b, w: b.w * sw })), ...gate.bars(weights).map(b => ({ ...b, w: b.w * gw })), ...atom.bars().map(b => ({ ...b, w: aw })), ...chip.bars(span)].map(b => (alone ? { ...b, w: 0 } : b)).concat(own.flatMap(p => p.bars())).map(rule);
   stage.render({ under: u });
-  return { labels, bars, span: one > 1 ? null : span };
+  return { labels, bars, span: one > 1 ? null : across };
 }
 
 /* what stands beside the problem: at today's, the machine that is an answer to it, if one is built; at another, the way back */
