@@ -9,7 +9,7 @@
 import { DRAW, HALF, TOP } from './machines.js';
 import { lookOf, OWN } from './look.js';
 import { TONES } from '../stack/parts.js';
-import { lapOf, BOX, TODAY, LAYERS, NAMES, ROW, PLACES, trackAt } from '../../engines/lap.js';
+import { lapOf, linksOf, BOX, TODAY, LAYERS, NAMES, ROW, PLACES, trackAt } from '../../engines/lap.js';
 import { INK } from '../../kit/styles.js';
 import { first } from '../../kit/touch.js';
 
@@ -43,14 +43,31 @@ export function createLine(stage, kit) {
 
   const ref = (l => l.waits.print * l.wafers / l.count.print)(lapOf(TODAY));
   /* a machine that is exchanged sinks away, and the other grows in its place */
-  const stands = TODAY.floor.map(kind => ({ kind, k: 1, o: 0 }));
+  const stands = TODAY.floor.map(kind => ({ kind, k: 1, o: 0, x: 0, z: 0, up: 0 }));
+  /* one that is carried to another place goes with the hand; the one that stood there glides to where it came from. x, z: how far from its place */
+  let carried = null, hand = null;
+  function trade(a, b) { if (a === b) return; const p = standAt(a), q = standAt(b), s = stands[a]; stands[a] = stands[b]; stands[b] = s; stands[a].x += q.x - p.x; stands[a].z += q.z - p.z; s.x += p.x - q.x; s.z += p.z - q.z; }
+  /* where two machines are joined a wafer rides from one to the next; how far each belt has grown */
+  const belts = new Map();
 
   /* the way of the followed wafer through the line: from machine to machine, always the next one of the right kind on the track */
   function wayOf(floor) {
-    const stops = []; let s = 0, all = 0;
-    for (let n = 0; n < ROUNDS * NAMES.length; n++) { let best = null; floor.forEach((f, i) => { if (f !== NAMES[n % NAMES.length]) return; const d = (trackAt(i) - s + 1 + 1e-6) % 1; if (!best || d < best.d) best = { i, d }; }); if (!best) continue; stops.push({ from: s, long: best.d, at: best.i, start: all }); all += best.d; s = trackAt(best.i); }
-    return { stops, all: all || 1 };
+    const stops = stopsOf(Array.from({ length: ROUNDS * NAMES.length }, (_, n) => NAMES[n % NAMES.length]), floor).filter(q => q.slot !== null);
+    return { stops };
   }
+  /* from machine to machine: over the belt where the two are joined, else on the track to the next one of the right kind. belt: whether it goes so */
+  function stopsOf(kinds, floor) {
+    const links = linksOf(floor); let s = 0, was = null;
+    return kinds.map(k => {
+      const joined = links.find(([i, j]) => i === was && floor[j] === k)?.[1]; let best = null;
+      if (joined !== undefined) best = { i: joined, d: 0 }; else if (k) floor.forEach((f, i) => { if (f !== k) return; const d = (trackAt(i) - s + 1 + 1e-6) % 1; if (!best || d < best.d) best = { i, d }; });
+      if (!best) return { slot: null, was, from: s, long: 0, belt: false };
+      const q = { slot: best.i, was, from: s, long: best.d, belt: joined !== undefined };
+      s = trackAt(best.i); was = best.i;
+      return q;
+    });
+  }
+  const onBelt = (q, u) => { const a = standAt(q.was), b = standAt(q.slot); return { x: mix(a.x, b.x, u), y: 1.4, z: a.z + a.to * 6.6 }; };
   const heldAt = {};
   const person = (x, z) => { pen.round('suit', x, z, 0.46, 0, 1.35); pen.round('suit', x, z, 0.36, 1.35, 1.6); pen.round('face', x, z, 0.24, 1.6, 1.85); };
   /* what stands in the houses; t: the clock */
@@ -104,10 +121,11 @@ export function createLine(stage, kit) {
     if (t < line.days) {
       const u = t / line.days, { stops } = wayOf(state.floor), n = Math.min(stops.length - 1, Math.floor(u * stops.length)), f = u * stops.length - n, q = stops[n], layer = 7 - 4 * u;
       if (!q) return { x: 0, y: 0, z: 0, layer };
-      const RIDE = 0.4, p = standAt(q.at);
+      const RIDE = 0.4, p = standAt(q.slot);
+      if (f < RIDE && q.belt) return { ...onBelt(q, smooth(0, 1, f / RIDE)), layer };
       if (f < RIDE) { const [x, z] = onTrack(q.from + q.long * smooth(0, 1, f / RIDE)); return { x, y: HIGH - 2.5, z, layer, rides: true }; }
-      const drop = smooth(0.72, 0.82, f) * (1 - smooth(0.95, 1, f)), shelf = p.aisle + (p.z > p.aisle ? 1 : -1) * 2 * smooth(RIDE, RIDE + 0.06, f) * (1 - smooth(0.95, 1, f));
-      return { x: p.x, y: mix(HIGH - 2.5, 1.1, drop), z: mix(shelf, p.z + p.to * 5.3, drop), layer, at: q.at, inside: drop > 0.9 };
+      const drop = q.belt ? 1 - smooth(0.95, 1, f) : smooth(0.72, 0.82, f) * (1 - smooth(0.95, 1, f)), shelf = p.aisle + (p.z > p.aisle ? 1 : -1) * 2 * smooth(RIDE, RIDE + 0.06, f) * (1 - smooth(0.95, 1, f));
+      return { x: p.x, y: mix(HIGH - 2.5, 1.1, drop), z: mix(shelf, p.z + p.to * 5.3, drop), layer, at: q.slot, inside: drop > 0.9 };
     }
     t -= line.days;
     const u = t / pack.days, r = half(pack.road) / pack.days;
@@ -119,6 +137,7 @@ export function createLine(stage, kit) {
     if (g.house) return null;
     if (g.slot === null) return null;
     const p = standAt(g.slot);
+    if (g.ride < 1 && g.belt) return onBelt(g, g.ride);
     if (g.ride < 1) { const [x, z] = onTrack(g.from + g.long * g.ride); return { x, y: HIGH - 2.5, z, rides: true }; }
     return { x: p.x, y: 1.1, z: p.z + p.to * 5.3, at: g.slot, inside: true };
   }
@@ -136,8 +155,10 @@ export function createLine(stage, kit) {
     group,
     pick: (o, d) => first(o, d, hits)?.i ?? null, nameAt: i => { const p = standAt(i); return [p.x, 9.5, p.z]; },
     /* the machines a row of kinds goes to, one after another, always the next one on the track */
-    route(kinds, floor) { let s = 0, was = null; return kinds.map(k => { let best = null; if (k) floor.forEach((f, i) => { if (f !== k) return; const d = (trackAt(i) - s + 1 + 1e-6) % 1; if (!best || d < best.d) best = { i, d }; }); if (!best) return { slot: null, from: s, long: 0 }; const q = { slot: best.i, was, from: s, long: best.d }; s = trackAt(best.i); was = best.i; return q; }); },
+    route: stopsOf,
     boxOf: i => hits[i],
+    /* carry the machine at place i, over x, z of the floor; null: set it down. trade: two machines change places */
+    carry(i, x, z) { carried = i; hand = i === null ? null : [x, z]; }, trade,
     /* opened: the machine that is gone into, or null; near: how far, 0 to 1. guide: when it stands beside a picture of the chip:
        where that is being made, { slot, was, from, long, ride } or { house }; all else steps back */
     update(state, { dt = 0, still = false, day = 0, opened = null, near = 0, guide = null } = {}) {
@@ -179,7 +200,10 @@ export function createLine(stage, kit) {
         s.k += ((s.kind === want ? 1 : 0) - s.k) * (still ? 1 : 1 - Math.exp(-dt / 0.13));
         if (s.kind !== want && s.k < 0.03) s.kind = want;
         if (s.kind === 'print') { at(0, 0, 0); pen.box('yellow', p.x - 8.6, p.x + 8.6, 0, 0.06, p.z - 6.2, p.z + 6.2 + (p.to > 0 ? 2.4 : 0), s.k); }
-        at(p.x, 0, p.z, p.to, s.k);
+        const soft = still ? 1 : 1 - Math.exp(-dt / (carried === i ? 0.05 : 0.16)), goes = carried === i ? [hand[0] - p.x, hand[1] - p.z, 3.4] : [0, 0, 0];
+        s.x += (goes[0] - s.x) * soft; s.z += (goes[1] - s.z) * soft; s.up += (goes[2] - s.up) * soft;
+        if (carried === i) { at(0, 0, 0); pen.box('blue', p.x - 7.6, p.x + 7.6, 0, 0.1, p.z - 6, p.z + 6); }
+        at(p.x + s.x, s.up, p.z + s.z, p.to, s.k);
         s.o += ((guide && guide.slot === i && guide.ride >= 1 ? 1 : 0) - s.o) * (still ? 1 : 1 - Math.exp(-dt / 0.2));
         const open = Math.max(i === opened ? smooth(0.35, 1, near) : 0, s.o), on = (t / 3.1 + i * 0.37) % 1 < l.busy[s.kind] * (l.missing.length ? 0 : 1);
         pen.fade = i === opened || guide?.slot === i ? 0 : quiet;
@@ -195,6 +219,16 @@ export function createLine(stage, kit) {
           pen.box('box', x - 0.85, x + 0.85, y, y + tall, z - 0.75, z + 0.75, q);
           if (up && lev === 0) pen.box('dark', x - 0.1, x + 0.1, HIGH - 1, HIGH, z - 0.1, z + 0.1, q);
         }
+      }
+      /* the belts between machines that are joined, and the wafers on them, one by one */
+      at(0, 0, 0);
+      for (const [i, j] of l.links) if (!belts.has(i * PLACES + j)) belts.set(i * PLACES + j, 0);
+      for (const [key, k0] of belts) {
+        const i = Math.floor(key / PLACES), j = key % PLACES, on = l.links.some(q => q[0] === i && q[1] === j) && carried !== i && carried !== j, k = k0 + ((on ? 1 : 0) - k0) * (still ? 1 : 1 - Math.exp(-dt / 0.25)), a = standAt(i), b = standAt(j), z = a.z + a.to * 6.6;
+        if (!on && k < 0.02) { belts.delete(key); continue; }
+        belts.set(key, k);
+        pen.box('grey', Math.min(a.x, b.x) - 1.6, Math.max(a.x, b.x) + 1.6, 0, 1.1, z - 0.8, z + 0.8, k); pen.box('blue', Math.min(a.x, b.x) - 1.6, Math.max(a.x, b.x) + 1.6, 1.1, 1.35, z - 1.25, z + 1.25, k);
+        for (let n = 0; n < 2; n++) { const u = (t * 0.22 + n / 2) % 1, d = Math.sign(b.x - a.x); pen.round('wafer', mix(a.x, b.x, u), z, 1.05 * k * smooth(0, 0.1, u) * (1 - smooth(0.9, 1, u)), 1.35, 1.6); }
       }
       /* the cars on the track: as many as there are boxes to move, most with one, some on their way to fetch one */
       at(0, 0, 0);

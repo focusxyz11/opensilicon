@@ -3,7 +3,7 @@
    the picture is places/fab/line.js. fab/app.js puts it on the page and asks it to draw. */
 
 import { createLine, farOf, houseAt, standAt } from '../places/fab/line.js';
-import run, { lapOf, codeOf, NAMES, goodAfter, TODAY, GOAL, YEAR, BOX, GOOD, FIRST, yearsToGood } from '../engines/lap.js';
+import run, { lapOf, PLACES, codeOf, NAMES, goodAfter, TODAY, GOAL, YEAR, BOX, GOOD, FIRST, yearsToGood } from '../engines/lap.js';
 import { runEngine } from '../engines/contract.js';
 import { ACCENT, FLOWS, INK } from '../kit/styles.js';
 
@@ -33,7 +33,7 @@ export function createRedesign({ stage, kit, frame, names, say, still, inside })
   frame.append(panel, strip);
 
   /* the houses, by their names: dragged along the road, or moved with the arrow keys */
-  let drag = null;
+  let drag = null, held = null;
   for (const id of ['masks', 'pack']) {
     const b = houses[id] = el('button', `house ${id}`), n = el('span', '', say(`line.houses.${id}`)), s = el('small');
     b.type = 'button'; b.append(n, s); b.small = s;
@@ -92,10 +92,21 @@ export function createRedesign({ stage, kit, frame, names, say, still, inside })
     go, leave() { want = 0; }, inside: () => want > 0, near: () => near, kindAt: () => (opened === null ? null : state.floor[opened]),
     exchange(kind) { if (opened !== null) state.floor[opened] = kind; },
     toKind(kind) { const i = state.floor.indexOf(kind); if (i >= 0) { go(i); near = 1; } },
-    tipOf(i) { const l = lapOf(state), k = state.floor[i]; return { name: say(`line.kinds.${k}.name`), line: say('line.machine', { busy: in100(l.busy[k]), here: round(l.waits[k]) }) }; },
+    tipOf(i, taken = false) { const l = lapOf(state), k = state.floor[i], next = say(`line.kinds.${NAMES[(NAMES.indexOf(k) + 1) % NAMES.length]}.name`); if (taken) return { name: say(`line.kinds.${k}.name`), line: say(l.links.some(q => q.includes(i)) ? 'line.joined' : 'line.beside', { next }) }; return { name: say(`line.kinds.${k}.name`), line: say('line.machine', { busy: in100(l.busy[k]), here: round(l.waits[k]), next }) }; },
+    /* a machine is taken by hand: over another place it changes places with the one that stands there, and the engine says at once what that does */
+    grab(i) { held = { from: i, now: i, floor: [...state.floor] }; },
+    carry(o, d) {
+      const u = (3 - o[1]) / d[1], x = o[0] + d[0] * u, z = o[2] + d[2] * u;
+      let to = held.now, best = 150;
+      for (let i = 0; i < PLACES; i++) { const p = standAt(i), far = (p.x - x) ** 2 / 3 + (p.z - z) ** 2; if (far < (i === held.now ? 1.3 : 1) * 60 && far < best) { best = far; to = i; } }
+      if (to !== held.now) { scene.trade(held.now, held.from); scene.trade(held.from, to); held.now = to; const f = [...held.floor]; [f[held.from], f[to]] = [f[to], f[held.from]]; state.floor = f; }
+      scene.carry(held.now, x, z);
+      return held.now;
+    },
+    put() { held = null; scene.carry(null); },
     pick: (o, d) => scene.pick(o, d), boxOf: i => scene.boxOf(i),
     reset() { Object.assign(state, fresh()); day = 0; full.input.value = state.start; together.input.value = state.together; },
-    held: () => !!drag,
+    held: () => !!drag || !!held,
     away() { near = want = 0; for (const b of [...Object.values(houses), ...Object.values(kinds)]) { b.style.opacity = 0; b.style.visibility = 'hidden'; } },
     /* the same factory beside a picture of the chip: guide says where the wafer is */
     beside(dt, guide) { shown.floor = state.floor; for (const k of ['start', 'together', 'masks', 'pack']) shown[k] = state[k]; const l = lapOf(shown); return { l, ...scene.update(shown, { dt, still: still(), guide }), opened: null }; },
@@ -143,12 +154,12 @@ export function createRedesign({ stage, kit, frame, names, say, still, inside })
       was = key;
       const l = lapOf(state), way = `${state.masks ? '' : 'm'}${state.pack ? '' : 'p'}${state.together < 13 ? 's' : ''}${state.start < 0.75 ? 'e' : ''}${state.floor.join() === TODAY.floor.join() ? '' : 'x'}`;
       const years = yearsToGood(l.days), before = ways.size;
-      if (r.passes && !drag) ways.add(way);
+      if (r.passes && !drag && !held) ways.add(way);
       const kind = want ? state.floor[opened] : null, longest = NAMES.reduce((a, k) => (l.waits[k] > l.waits[a] ? k : a)), named = k => say(`line.kinds.${k}.name`);
       const f = { days: round(l.days), work: round(l.work), good: round(r.values.good), share: in100(l.wafers), years: years < 10 ? years.toFixed(1) : round(years), longest: named(longest), wait: round(l.waits[longest]), missing: l.missing.map(named).join(', ') };
       const said = { why: r.why, name: say('line.name', f), lead: say('line.lead', f), note: say(`line.${r.why}`, f), dare: say(!r.passes ? 'line.dare' : ways.size > 1 ? 'line.moreToo' : 'line.more', { first: in100(FIRST), good: in100(GOOD) }), changed: JSON.stringify(state) !== JSON.stringify(TODAY), kind };
       if (kind) Object.assign(said, { name: named(kind), lead: say(`line.kinds.${kind}.does`), note: say(l.missing.length ? 'line.missing' : 'line.kind', { ...f, busy: in100(l.busy[kind]), here: round(l.waits[kind]), many: round(l.count[kind]) }) });
-      if (drag) was = '';
+      if (drag || held) was = '';
       strip.setAttribute('aria-label', `${said.name}. ${said.note}`);
       return (judged = said);
     }

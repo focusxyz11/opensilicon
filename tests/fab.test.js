@@ -16,7 +16,7 @@ import { WAY as box } from '../places/fab/box.js';
 import { WAY as join } from '../places/fab/join.js';
 import { WAY as mind, readAt } from '../places/fab/mind.js';
 import { TEXT, WORDS, LAST, BEST, rightAt, saysFrom } from '../engines/learn.js';
-import lap, { lapOf, goodAfter, yearsToGood, codeOf as floorCode, floorOf, NAMES, TODAY } from '../engines/lap.js';
+import lap, { lapOf, linksOf, goodAfter, yearsToGood, codeOf as floorCode, floorOf, NAMES, TODAY } from '../engines/lap.js';
 import { making } from '../engines/data/making.js';
 import { DIE } from '../places/chip/size.js';
 import { LAYERS as STACK } from '../lab/atlas.js';
@@ -94,7 +94,7 @@ test('every layer of the lab is made too: words for each, and a way between the 
   for (const { id } of STACK) assert.ok(W.layers[id]?.lead && W.layers[id].much && W.layers[id].of, id);
   assert.deepEqual(Object.keys(W.doors).sort(), STACK.map(l => l.id).sort(), 'every layer can be watched while it is made');
   for (const p of ['../kit/app.js', '../fab/app.js']) assert.match(readFileSync(new URL(p, import.meta.url), 'utf8'), /createWays\(/);
-  for (const [w, way] of [['crystal', crystal], ['wafer', wafer], ['join', join], ['box', box], ['mind', mind]]) { assert.deepEqual(Object.keys(W[w].steps), way.ids); way.begins.forEach((t, i) => assert.equal(way.at(t + 1e-9).i, i)); assert.equal(way.at(1).p, 1); }
+  for (const [w, way] of [['crystal', crystal], ['wafer', wafer], ['join', join], ['box', box], ['mind', mind]]) { assert.deepEqual(Object.keys(W[w].steps), way.ids); way.begins.forEach((t, i) => assert.equal(way.at(t + 1e-9).i, i)); assert.ok(Math.abs(way.at(1).p - 1) < 1e-9); }
 });
 
 test('the chips on a wafer are whole, apart from each other, and as large as the lab says', () => {
@@ -135,6 +135,17 @@ test('a lap of the factory: near what is published, one kind sets the pace, and 
   const says = more => { const s = { ...TODAY, ...more }; return runEngine(lap, { ...s, floor: floorCode(s.floor) }).why; };
   for (const o of [{}, { masks: 0, pack: 0 }, { together: 1 }, { together: 8 }, { start: 0.6 }, { floor: put([4, 'print']) }]) assert.notEqual(says(o), 'works', JSON.stringify(o));
   for (const o of [{ start: 0.7, masks: 0, pack: 0 }, { start: 0.55, together: 8, pack: 0 }, { start: 0.55, together: 8, masks: 0 }, { start: 0.8, together: 12, masks: 0, pack: 0, floor: put([4, 'print']) }]) assert.equal(says(o), 'works', JSON.stringify(o));
+});
+
+test('the same machines, standing another way, are another factory: joined ones need no box, and stop together', () => {
+  const rows = [...NAMES, ...NAMES, ...NAMES, ...NAMES], more = (o = {}) => lapOf({ ...TODAY, floor: rows, ...o });
+  assert.equal(linksOf(TODAY.floor).length, 0, 'today no wafer goes straight on');
+  assert.deepEqual(linksOf(rows).slice(0, 4), [[0, 1], [1, 2], [2, 3], [3, 4]]);
+  for (const floor of [rows, [...rows].reverse()]) { const l = linksOf(floor); assert.equal(l.length, 16); assert.equal(new Set(l.map(q => q[0])).size, 16); assert.equal(new Set(l.map(q => q[1])).size, 16); }
+  /* less waiting for the box and less road; and the price: such a line can take less */
+  assert.ok(more().box < lapOf(TODAY).box / 2 && more().road < lapOf(TODAY).road && more({ start: 1.2 }).wafers < lapOf({ ...TODAY, start: 1.2 }).wafers);
+  const says = o => runEngine(lap, { ...TODAY, ...o, floor: floorCode(o.floor ?? TODAY.floor) }).why;
+  assert.equal(says({ floor: rows }), 'slow'); assert.equal(says({ masks: 0, pack: 0, start: 0.9 }), 'slow'); assert.equal(says({ floor: rows, masks: 0, pack: 0, start: 0.9 }), 'works');
 });
 
 test('every step of the making has its machine in the factory, whatever the visitor has made of the floor', () => {

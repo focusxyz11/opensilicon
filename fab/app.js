@@ -215,17 +215,20 @@ world.addEventListener('pointerdown', e => {
   if (scenes[room_]) stay();
   const f = pile.group.visible && dials.value('pile') > 0.95 ? floorAt(e)?.f : null;
   world.setPointerCapture(e.pointerId);
-  if (f) take(f, e); else turning = { far: 0, x: e.clientX, y: e.clientY, turn: dials.target('turn'), tilt: dials.target('tilt') };
+  const m = machineAt(e);
+  if (m !== null) turning = { far: 0, x: e.clientX, y: e.clientY, machine: m };
+  else if (f) take(f, e); else turning = { far: 0, x: e.clientX, y: e.clientY, turn: dials.target('turn'), tilt: dials.target('tilt') };
 });
 addEventListener('pointermove', e => {
   pointer = e.pointerType === 'touch' ? null : e;
   if (hand?.waits) { if (Math.hypot(e.clientX - hand.x, e.clientY - hand.y) > 8) { if (inside().length >= MOST) { hand = null; return; } tray.dataset.dragged = '1'; take(kindAt(hand.waits), e, true); } return; }
   if (hand) { drag(e); return; }
+  if (turning?.machine !== undefined) { turning.far = Math.max(turning.far, Math.hypot(e.clientX - turning.x, e.clientY - turning.y)); if (turning.far > 5) { if (!turning.taken) { turning.taken = true; redo.grab(turning.machine); } const { o, d } = rayAt(e); turning.over = redo.carry(o, d); } return; }
   if (turning) { turning.far = Math.max(turning.far, Math.hypot(e.clientX - turning.x, e.clientY - turning.y)); if (turning.far > 5) dials.set('turn', turning.turn - (e.clientX - turning.x) * 0.005); if (turning.far > 5) dials.set('tilt', turning.tilt + (e.clientY - turning.y) * 0.004); }
 });
 const plateAt = e => { if (!e || dials.value('into') > 0) return null; const { o, d } = rayAt(e), i = stack.pick(o, d, 0, 0)?.plate; return i !== undefined && ALL - i <= dials.value('built') + 0.01 ? i : null; };
 const machineAt = e => { if (!e || room_ !== 'line' || dials.value('into') < 2 || redo.inside()) return null; const { o, d } = rayAt(e); return redo.pick(o, d); };
-const up = e => { if (turning && turning.far <= 5 && e.type === 'pointerup') { const m = machineAt(e), n = doerAt(e); if (n !== null) goIn(n); if (m !== null) redo.go(m); const i = plateAt(e); if (i !== null) pick(i); } if (hand?.waits) hand = null; if (hand) letGo(); turning = null; setTimeout(() => { delete tray.dataset.dragged; }, 0); };
+const up = e => { if (turning?.taken) redo.put(); if (turning && turning.far <= 5 && e.type === 'pointerup') { const m = machineAt(e), n = doerAt(e); if (n !== null) goIn(n); if (m !== null) redo.go(m); const i = plateAt(e); if (i !== null) pick(i); } if (hand?.waits) hand = null; if (hand) letGo(); turning = null; setTimeout(() => { delete tray.dataset.dragged; }, 0); };
 addEventListener('pointerup', up);
 addEventListener('pointercancel', up);
 addEventListener('keydown', e => {
@@ -335,7 +338,7 @@ function heat(stands, now) {
 }
 function hint(e) {
   let what = null, box = null;
-  if (room_ === 'line' && dials.value('into') === 2) { const m = e && !turning && !redo.held() && e.target.closest?.('#world') ? machineAt(e) : null; touch.light(m === null ? null : [redo.boxOf(m)], 0.12); world.classList.toggle('can', m !== null); tip.classList.toggle('on', m !== null); if (m !== null) { const w = redo.tipOf(m); put(tipName, 'textContent', w.name); put(tipLine, 'textContent', w.line); tip.style.translate = `${Math.min(W0 - 290, e.clientX + 18)}px ${Math.max(10, e.clientY - 64)}px`; } overPlate = null; return; }
+  if (room_ === 'line' && dials.value('into') === 2) { const taken = turning?.taken ? turning.over : null, m = taken ?? (e && !turning && !redo.held() && e.target.closest?.('#world') ? machineAt(e) : null); touch.light(m === null || taken !== null ? null : [redo.boxOf(m)], 0.12); world.classList.toggle('can', m !== null); tip.classList.toggle('on', m !== null); if (m !== null) { const w = redo.tipOf(m, taken !== null); put(tipName, 'textContent', w.name); put(tipLine, 'textContent', w.line); tip.style.translate = `${Math.min(W0 - 290, e.clientX + 18)}px ${Math.max(10, e.clientY - 64)}px`; } overPlate = null; return; }
   if ((scenes[room_] || room_ === 'line') && dials.value('into') > 0) { touch.light(null); tip.classList.remove('on'); world.classList.remove('can'); overPlate = null; return; }
   if (dials.value('into') < 2) { touch.light(null); tip.classList.remove('on'); overPlate = e && !turning && e.target.closest?.('#world') ? plateAt(e) : null; world.classList.toggle('can', overPlate !== null); return; }
   if (e && !turning && !hand && e.target.closest?.('#world')) {
