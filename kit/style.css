@@ -241,7 +241,7 @@ body.stack:not(.whole) .control:not(.has-change) .run[aria-pressed="true"] { ord
 .run.changed:hover b { text-decoration: none; }
 .alive { margin: 5px 0 0; font-size: 13px; color: var(--quiet); transition: opacity 0.25s, color 0.2s; }
 .alive.few { color: var(--heat); }
-.control:not([data-what="supply"]) .alive { display: none; }
+.control:not([data-what="supply"]) .alive, .control[data-what="daring"] .race { display: none; }
 .run[hidden] { display: none; }
 .run[aria-pressed="true"] i.took { background: var(--heat); }
 .race, .race-heads, .run { transition: opacity 0.25s; }

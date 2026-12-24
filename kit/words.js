@@ -249,7 +249,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
       }
       if (c === shown) return;
       shown = c;
-      follow.hidden = c.level === STACK;
+      follow.hidden = c.level === STACK || !PLACES.find(p => p.id === c.place).follow;
       now.classList.add('away');
       clearTimeout(swap);
       swap = setTimeout(() => {

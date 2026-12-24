@@ -6,7 +6,7 @@
 
    A place: id; layer, which of the eight it is, from the top (the whole stack and the wires have none); zoom, where it
    stands on the way down at Real, and until, where the next one takes over; levels, the ones that are built, each with
-   from, where its numbers come from (named in words/en/lab.js), and leads, the addresses its smaller questions lead to,
+   from, where its numbers come from (named in words/en/lab.js), pull, what the one control changes there where it is not the voltage, and leads, the addresses its smaller questions lead to,
    in the order its words ask them. `stack` is how a layer looks on the stack; the other four are kit/levels.js.
    At Real a place may also be followed through: `follow` lists what (FOLLOWS), and the levels where it has its own words
    there; at the others it says what it says at Real. That is `place/level+heat`.
@@ -25,8 +25,8 @@ export const STACK = 'stack', HOME = 'whole/stack';
 
 export const PLACES = [
   { id: 'whole', levels: { stack: { from: ['gpu', 'busy', 'takes', 'word'], leads: ['package/stack', 'mind/stack', 'atom/stack'] } } },
-  { id: 'mind', layer: 0, asks: ['emergence', 'trust', 'copy', 'humans'], levels: { stack: { from: ['busy'], leads: ['package/stack', 'machine/stack'] } } },
-  { id: 'machine', layer: 1, asks: ['efficiency', 'whole', 'body', 'compute'], levels: { stack: { from: ['server'], leads: ['package/stack', 'chip/real+heat'] } } },
+  { id: 'mind', layer: 0, zoom: -0.3, until: -0.22, asks: ['emergence', 'trust', 'copy', 'humans'], levels: { stack: { from: ['busy'], leads: ['mind/larger', 'package/stack', 'machine/stack'] }, larger: { from: ['tiny', 'gemma'], leads: ['mind/stack', 'package/stack', 'machine/real'], pull: 'daring' } } },
+  { id: 'machine', layer: 1, zoom: -0.14, until: -0.05, asks: ['efficiency', 'whole', 'body', 'compute'], levels: { stack: { from: ['server'], leads: ['machine/real', 'package/stack', 'chip/real+heat'] }, real: { from: ['server', 'air'], leads: ['package/stack', 'machine/real+heat'], pull: 'answers' } }, follow: { heat: { real: { from: ['air', 'takes'], leads: ['chip/real+heat', 'machine/real', 'mind/larger'] } } } },
   { id: 'package', layer: 2, asks: ['geometry', 'moore', 'efficiency', 'time'], levels: { stack: { from: ['gpu', 'busy', 'growth'], leads: ['package/stack~adds', 'chip/stack', 'mind/stack'] } } },
   { id: 'chip', layer: 3, zoom: 0.12, until: 0.2, asks: ['whole', 'perfect', 'trust', 'geometry'], levels: { stack: { from: ['gpu', 'plan', 'busy'], leads: ['blocks/stack', 'chip/real'] }, real: { from: ['gpu', 'plan', 'sky'], leads: ['package/stack', 'blocks/real', 'chip/real+heat'] } }, follow: { heat: { real: { from: ['energy', 'sky'], leads: ['blocks/real+heat', 'switch/real+heat'] } } } },
   { id: 'blocks', layer: 4, zoom: 0.25, until: 0.34, asks: ['fluid', 'efficiency', 'geometry', 'time'], levels: { stack: { from: ['energy'], leads: ['blocks/larger', 'blocks/real+heat'] }, real: { from: ['plan', 'energy'], leads: ['blocks/larger', 'wiring/real'] }, larger: { from: ['word', 'volts'], leads: ['gate/larger', 'blocks/real+heat'] } },
@@ -57,8 +57,9 @@ export const PLACES = [
   { id: 'atom', layer: 7, zoom: 1.3, until: 1.3, asks: ['nature', 'physics', 'digital', 'build'], levels: { stack: { from: ['crystal'], leads: ['switch/stack', 'atom/real', 'mind/stack'] }, real: { from: ['crystal', 'ibm'], leads: ['chip/real', 'switch/cutaway'] } },
     follow: { heat: { real: { from: [], leads: ['switch/idea+heat', 'chip/real+heat'] } } } }
 ];
-/* the eight layers, from the top; and the ones that lie on the way down at Real, in the order it meets them */
-export const LAYERS = PLACES.filter(p => p.layer !== undefined), DIVE = PLACES.filter(p => p.zoom !== undefined);
+/* the eight layers, from the top; the places that can be gone into; and those of them that lie on the way down at Real, in
+   the order it meets them. The Mind has no Real, for it has no size: it is gone into from its plate, and left the same way */
+export const LAYERS = PLACES.filter(p => p.layer !== undefined), INSIDE = PLACES.filter(p => p.zoom !== undefined), DIVE = INSIDE.filter(p => p.levels.real);
 
 /* The machines. answers: the trouble of today's machine it is an answer to; troubles: what can hold a machine up, as its
    engine says it (engines/wait.js), and the layer where that lies; changes: the layers it exchanges, drawn in
@@ -112,7 +113,7 @@ export const placesOf = q => PLACES.filter(p => p.asks?.includes(q)).map(p => p.
 /* where an address is, on every dial of the world at once (kit/app.js): up, 1 on the stack and 0 inside a place; open, 0
    the whole pile and 1 one plate; deep, which layer; zoom and level, where inside; made, which machine. Wires count with the layer over them */
 function where(p, l, m = 0) {
-  const over = DIVE.findLast(d => d.layer !== undefined && d.zoom <= (p.zoom ?? -1));
+  const over = INSIDE.findLast(d => d.layer !== undefined && d.zoom <= (p.zoom ?? -1));
   return { up: l === STACK ? 1 : 0, open: p.id === 'whole' ? 0 : 1, deep: p.layer ?? over?.layer ?? 0, zoom: p.zoom ?? null, level: Math.max(0, LEVEL_IDS.indexOf(l)), made: m };
 }
 /* every address, from the outside in: { address, place, level, follow, machine, at, from, leads } */
@@ -129,9 +130,9 @@ export const has = address => byAddress.has(address);
 export function find(address) { const a = byAddress.get(address); if (!a) throw new RangeError(`nothing stands at "${address}" (lab/atlas.js)`); return a; }
 
 /* what stands at a zoom and a level inside the computer, and what it says while `follow` is followed */
-export const placeAt = zoom => DIVE.find(p => zoom < p.until) ?? DIVE.at(-1);
+export const placeAt = zoom => INSIDE.find(p => zoom < p.until) ?? DIVE.at(-1);
 export function standing(zoom, level = 0, follow = null) {
-  const p = placeAt(zoom), l = LEVEL_IDS[Math.round(level)] in p.levels ? LEVEL_IDS[Math.round(level)] : 'real';
+  const p = placeAt(zoom), l = LEVEL_IDS[Math.round(level)] in p.levels ? LEVEL_IDS[Math.round(level)] : LEVEL_IDS.find(l => l in p.levels);
   return follow && p.follow?.[follow] ? find(`${p.id}/${p.follow[follow][l] ? l : 'real'}+${follow}`) : find(`${p.id}/${l}`);
 }
 /* and what stands on the stack of a machine: a plate, or the whole of it */

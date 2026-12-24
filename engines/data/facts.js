@@ -153,6 +153,110 @@ export const FACTS = [
     figures: { packages: { value: 8, unit: 'packages' }, power: { value: 10.2, unit: 'kW' }, weight: { value: 130.45, unit: 'kg' } }
   },
   {
+    id: 'dgx-h100-box',
+    topic: 'machine',
+    value: '482 mm wide, 897 mm long, 356 mm high; 24 fans move 1,105 cubic feet of air a minute, front to back; six supplies of 3.3 kW, two of them to spare; 32 sticks of memory for its two processors',
+    detail: "NVIDIA's user guide of the DGX H100. The air is given at 80% of the fans' speed; 1,105 cubic feet a minute is 0.5215 cubic metres a second. That the twelve fan modules stand in front of everything, and what lies over what behind them, is from a reseller's text on opening one (Boston Ltd, 26 May 2023): the packages at the top, the processors under them, the supplies at the bottom.",
+    kind: 'claim',
+    source: 'NVIDIA, DGX H100 user guide',
+    url: 'https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html',
+    verified: '2026-12-24',
+    figures: {
+      wide: { value: 482.3, unit: 'mm' }, long: { value: 897.1, unit: 'mm' }, high: { value: 356, unit: 'mm' }, air: { value: 0.5215, unit: 'm³/s' }, fans: { value: 24, unit: 'fans' },
+      supplies: { value: 6, unit: 'supplies' }, spare: { value: 2, unit: 'supplies' }, each: { value: 3.3, unit: 'kW' }, processors: { value: 2, unit: 'processors' }, sticks: { value: 32, unit: 'sticks' }, between: { value: 900, unit: 'GB/s', note: 'both ways together' }, swap: { value: 30, unit: 's', note: 'its service manual: within this a pair of fans is exchanged, or it gets too hot' }
+    }
+  },
+  {
+    id: 'hgx-h100-board',
+    topic: 'machine',
+    value: 'The board with its eight packages, four switches and all their coolers: 553 by 416 mm, 153 mm high, 31.8 kg',
+    detail: "NVIDIA's own specification of the HGX baseboard, given to the Open Compute Project. The size of one module is published nowhere: ours is that of the open standard for such modules, 102 by 165 mm, of which four fit side by side.",
+    kind: 'claim',
+    source: 'NVIDIA, HGX baseboard specification (Open Compute Project)',
+    published: '2022-05-05',
+    url: 'https://www.opencompute.org/documents/open-compute-specification-hgx-baseboard-contribution-r1-v0-1-pdf/',
+    verified: '2026-12-24',
+    figures: { long: { value: 553, unit: 'mm' }, wide: { value: 416, unit: 'mm' }, high: { value: 153.2, unit: 'mm' }, weight: { value: 31.8, unit: 'kg' }, moduleWide: { value: 102, unit: 'mm', kind: 'estimate', note: 'the open standard, not this module' }, moduleLong: { value: 165, unit: 'mm', kind: 'estimate', note: 'the open standard, not this module' } }
+  },
+  {
+    id: 'air',
+    topic: 'heat',
+    value: 'A cubic metre of air at 25 °C weighs 1.184 kg, and takes 1,007 J a kg to warm by a degree',
+    detail: 'Table A-9 of Çengel and Cimbala, at the pressure of one atmosphere.',
+    kind: 'reported',
+    source: 'Çengel and Cimbala, Fluid Mechanics, table A-9',
+    url: 'https://www.me.psu.edu/cimbala/me420/Links/Table_A_9_CC_Properties_of_Air.pdf',
+    verified: '2026-12-24',
+    figures: { density: { value: 1.184, unit: 'kg/m³' }, heat: { value: 1007, unit: 'J/(kg·K)' } }
+  },
+  {
+    id: 'silicon-heat',
+    topic: 'heat',
+    value: 'A gram of silicon takes 0.71 J to warm by a degree',
+    detail: '20.0 J a mole and a degree at 25 °C (NIST-JANAF), over 28.085 g a mole; it weighs 2.33 g a cubic centimetre (NIST).',
+    kind: 'reported',
+    source: 'NIST-JANAF thermochemical tables',
+    url: 'https://janaf.nist.gov/tables/Si-002.html',
+    verified: '2026-12-24',
+    figures: { heat: { value: 712, unit: 'J/(kg·K)' }, density: { value: 2330, unit: 'kg/m³' } }
+  },
+  {
+    id: 'h100-too-hot',
+    topic: 'heat',
+    value: 'An H100 slows itself down at about 87 °C',
+    detail: "Read off eight real ones in one machine: how warm each was, and how far that is from where it slows down. The sum is 86 or 87 °C on all eight.",
+    kind: 'reported',
+    source: "NVIDIA's test data, k8s-test-infra",
+    url: 'https://github.com/NVIDIA/k8s-test-infra',
+    verified: '2026-12-24',
+    figures: { slows: { value: 87, unit: '°C' } }
+  },
+  {
+    id: 'h100-in-air',
+    topic: 'heat',
+    value: 'Eight H100 at full work in moving air: 54 to 72 °C',
+    detail: 'Measured on a machine of another maker with the same eight packages, in a room at 21 to 22 °C.',
+    kind: 'reported',
+    source: 'Cooling Matters, arXiv (2025)',
+    url: 'https://arxiv.org/abs/2507.16781',
+    verified: '2026-12-24',
+    figures: { coolest: { value: 54, unit: '°C' }, hottest: { value: 72, unit: '°C' } }
+  },
+  {
+    id: 'gemma-4-31b',
+    topic: 'mind',
+    value: '31 billion numbers in 60 layers, each looking back in 32 ways at once; it knows 262,144 pieces of words',
+    detail: "Google DeepMind's Gemma 4 31B, the mind whose speed the lab uses. 50 of the layers look back over the last 1,024 pieces only, 10 over everything, as far as 262,144.",
+    kind: 'claim',
+    source: 'Google DeepMind, Gemma 4 model card',
+    published: '2026-04-17',
+    url: 'https://ai.google.dev/gemma/docs/core/model_card_4',
+    verified: '2026-12-24',
+    figures: { layers: { value: 60, unit: 'layers' }, looks: { value: 32, unit: 'at once in a layer' }, pieces: { value: 262144, unit: 'pieces' }, back: { value: 262144, unit: 'pieces' } }
+  },
+  {
+    id: 'daring',
+    topic: 'mind',
+    value: 'Divide what speaks for each choice by one number, the temperature, and the choice is more even the larger it is',
+    detail: 'Equation 1 of Distilling the Knowledge in a Neural Network. At 1 it is as it was learned.',
+    kind: 'reported',
+    source: 'Hinton, Vinyals and Dean, arXiv (2015)',
+    published: '2015-03-09',
+    url: 'https://arxiv.org/abs/1503.02531',
+    verified: '2026-12-24'
+  },
+  {
+    id: 'looking-back',
+    topic: 'mind',
+    value: 'How much a word looks at each other one: how well the two fit, made to add up to one',
+    detail: 'Equation 1 of Attention Is All You Need, the rule nearly every such mind uses.',
+    kind: 'reported',
+    source: 'Vaswani et al., arXiv (2017)',
+    published: '2017-06-12',
+    url: 'https://arxiv.org/abs/1706.03762',
+    verified: '2026-12-24'
+  },
+  {
     id: 'sums-and-road',
     topic: 'machine',
     value: 'From 2012 to 2022 the sums a graphics chip can do grew 80 times, the speed of its memory 17 times',
