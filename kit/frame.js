@@ -21,6 +21,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
   const STOPS = [{ id: 'stack' }, ...LEVELS], stops = STOPS.map((l, i) => {
     const b = el('button', 'stop', word(`lab.levels.${l.id}.name`));
     b.type = 'button';
+    b.dataset.asks = word(`lab.levels.${l.id}.question`);   // what this way of looking answers, said while it is pointed at (kit/style.css)
     b.addEventListener('click', () => onLevel(l.id));
     return b;
   });
@@ -98,11 +99,13 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
 
   return {
     /* up: 1 on the stack, 0 inside a layer; level: which of the four, between two of them too; built: the ones that exist
-       here, the stack among them. One that does not yet keeps its name, pale, and cannot be chosen. show: 0 at the whole stack */
+       here, the stack among them. Each keeps its own place on the dial; one that is not built is not there. show: 0 at the whole stack */
     setLevel(up, level, built, show) {
       const at = (1 - up) * (1 + level), now = Math.round(at);
-      stops.forEach((b, k) => { const has = built.includes(STOPS[k].id); if (b.disabled === has) { const name = word(`lab.levels.${STOPS[k].id}.name`); b.disabled = !has; b.title = has ? '' : word('lab.frame.notYet', { level: name }); b.setAttribute('aria-label', has ? name : b.title); } b.setAttribute('aria-current', k === now ? 'true' : 'false'); });
+      stops.forEach((b, k) => { const has = built.includes(STOPS[k].id); if (b.disabled === has) b.disabled = !has; b.setAttribute('aria-current', k === now ? 'true' : 'false'); });
+      track.style.setProperty('--built', `${STOPS.findLastIndex(s => built.includes(s.id)) / (STOPS.length - 1) * 100}%`);
       knob.style.left = `${(at / (STOPS.length - 1)) * 100}%`;
+      if (built.length < 2) show = 0;   // one way of looking is nothing to choose
       levels.style.opacity = show.toFixed(3);
       levels.style.visibility = show > 0.02 ? 'visible' : 'hidden';
     },
@@ -162,9 +165,10 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
     /* light one name on the picture, by its id or its thing's, and quiet the others; null: none */
     light(n) { lit = n; },
     /* names on the picture: list of { text, px: [x, y] or null, w, on, down, tiny }. `within`: the picture's plate while
-       reading, [x0, y0, x1, y1], which no name may leave */
-    setLabels(list, within = null) {
+       reading, [x0, y0, x1, y1], which no name may leave; off: where other names stand, [{ x0, x1, y0, y1 }] */
+    setLabels(list, within = null, off = []) {
       const [x0, y0, x1, y1] = within ?? [0, 0, host.clientWidth, 1e4], isLit = l => l.id === lit || l.thing === lit, one = lit && list.some(isLit);   // the others are dim only while the lit one is in view
+      const onOthers = l => { const b = boxOf(l); return off.some(o => meet(b, o)); };
       const door = list.find(l => l.is === 'door' && l.px && l.w > 0.04), way = door && (b => ({ x0: b.x0 - 8, x1: b.x1 + 8, y0: b.y0 - 2, y1: b.y1 + 2 }))(boxOf(door));   // the way down is never covered: a name in its place is left out
       while (labelEls.length < list.length) { const e = el('span', 'label'); e.setAttribute('role', 'button'); names.append(e); labelEls.push(e); }
       for (let i = list.length; i < labelEls.length; i++) { labelEls[i].style.opacity = '0'; labelEls[i].style.pointerEvents = 'none'; labelEls[i].tabIndex = -1; delete labelEls[i].dataset.lit; }
@@ -172,7 +176,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
       if (names_ !== crowded.of) { crowded.of = names_; crowded.out.clear(); }
       if (small) for (const l of list) { if (!l.px || l.w < 0.9 || l.is === 'token' || crowded.out.has(l.id)) continue; const b = boxOf(l); if (stood.some(o => meet(b, o))) crowded.out.add(l.id); else stood.push(b); }
       list.forEach((l, i) => {
-        const e = labelEls[i], edge = l.is === 'token' ? l.text.length * 4 + 4 : host.clientWidth <= 900 ? 46 : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && !crowded.out.has(l.id) && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || (!onControls(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
+        const e = labelEls[i], edge = l.is === 'token' ? l.text.length * 4 + 4 : host.clientWidth <= 900 ? 46 : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && !crowded.out.has(l.id) && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || (!onControls(l) && !onOthers(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
         e.style.pointerEvents = show ? '' : 'none'; e.tabIndex = show && (l.thing || l.is === 'does') ? 0 : -1;   // a name that is gone is not in the way of the one that is there
         if (one && show) e.dataset.lit = isLit(l) ? 'on' : 'off'; else delete e.dataset.lit;
