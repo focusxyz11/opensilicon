@@ -6,7 +6,8 @@ import { LEVELS } from './levels.js';
 import { HEATS } from './styles.js';
 import { word } from '../words/index.js';
 import { MACHINES } from '../lab/atlas.js';
-import { PULL, aSecond, joules } from '../lab/numbers.js';
+import { PULL } from '../lab/numbers.js';
+import { MEASURES, FIRST, judged } from '../lab/measures.js';
 import { ROAD } from '../engines/wait.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -40,29 +41,39 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
      is that change (lab/atlas.js, SLIDERS), on its plate and at every level inside it. Under it the machines race */
   const control = el('section', 'control'), top = Math.log2(PULL.answers.max), wideTop = Math.log(PULL.road.max / PULL.road.min);
   const KINDS = {
-    answers: { name: 'atOnce', set: v => onAnswers(Math.round(2 ** (v * top))), at: v => Math.log2(v) / top, show: v => v.toLocaleString('en-US') },
-    road: { name: 'widen', set: v => { const w = Math.min(PULL.road.max, PULL.road.min * Math.exp(v * wideTop)); onRoad(Math.abs(Math.log(w / ROAD)) < 0.05 ? ROAD : w); }, at: v => Math.log(v / PULL.road.min) / wideTop, show: PULL.road.show },
-    daring: { name: 'daring', set: v => onDaring(Math.round(v * PULL.daring.max * 10) / 10), at: v => v / PULL.daring.max, show: PULL.daring.show },
-    high: { name: 'higher', set: v => onHigh(Math.round(PULL.high.min + v * (PULL.high.max - PULL.high.min))), at: v => (v - PULL.high.min) / (PULL.high.max - PULL.high.min), show: PULL.high.show },
-    supply: { name: 'lower', set: v => onSupply(Math.round((PULL.supply.min + v * (PULL.supply.max - PULL.supply.min)) * 100) / 100), at: v => (v - PULL.supply.min) / (PULL.supply.max - PULL.supply.min), show: PULL.supply.show }
+    answers: { name: 'atOnce', of: v => Math.round(2 ** (v * top)), set: onAnswers, at: v => Math.log2(v) / top, show: v => v.toLocaleString('en-US') },
+    road: { name: 'widen', of: v => { const w = Math.min(PULL.road.max, PULL.road.min * Math.exp(v * wideTop)); return Math.abs(Math.log(w / ROAD)) < 0.05 ? ROAD : w; }, set: onRoad, at: v => Math.log(v / PULL.road.min) / wideTop, show: PULL.road.show },
+    daring: { name: 'daring', of: v => Math.round(v * PULL.daring.max * 10) / 10, set: onDaring, at: v => v / PULL.daring.max, show: PULL.daring.show },
+    high: { name: 'higher', of: v => Math.round(PULL.high.min + v * (PULL.high.max - PULL.high.min)), set: onHigh, at: v => (v - PULL.high.min) / (PULL.high.max - PULL.high.min), show: PULL.high.show },
+    supply: { name: 'lower', of: v => Math.round((PULL.supply.min + v * (PULL.supply.max - PULL.supply.min)) * 100) / 100, set: onSupply, at: v => (v - PULL.supply.min) / (PULL.supply.max - PULL.supply.min), show: PULL.supply.show }
   };
   let kind = 'answers';
   const head = el('label', 'control-head'), headName = el('span', 'control-name'), value = el('output', 'volts'), slider = el('input');
   head.append(headName, value);
   Object.assign(slider, { type: 'range', min: 0, max: 1, step: 0.005, value: 0 });
-  slider.addEventListener('input', () => KINDS[kind].set(Number(slider.value)));
+  let held = false;
+  slider.addEventListener('pointerdown', () => { held = true; });
+  for (const up of ['pointerup', 'pointercancel']) addEventListener(up, () => { held = false; });
+  slider.addEventListener('input', () => KINDS[kind].set(KINDS[kind].of(Number(slider.value))));
 
-  /* the race: today's machine, the same with what was changed in it, and every other; how many words a second each writes and
-     what each word takes, and under both a line as long as that is beside the most */
+  /* the race: today's machine, the same with what was changed in it, and every other, by one measure at a time (lab/measures.js),
+     with a line as long as that is beside the most. The measure's name stands over the numbers; click it, and they are judged
+     by the next. What it means is said beside it while it is pointed at */
   const race = el('div', 'race'), RUNS = [{ id: 'today', name: word('whole.machine') }, { id: 'changed', name: '' }, ...MACHINES.slice(1).map(m => ({ id: m.id, name: word(`${m.id}.rail`) }))], runs = RUNS.map(m => {
-    const b = el('button', `run ${m.id}`), name = el('b', '', m.name), [n, e] = [el('output', 'volts'), el('output', 'volts')], line = el('i'), took = el('i', 'took');
+    const b = el('button', `run ${m.id}`), name = el('b', '', m.name), n = el('output', 'volts'), line = el('i');
     b.type = 'button';
-    b.append(name, n, e, line, took);
+    b.append(name, n, line);
     b.addEventListener('click', () => { if (m.id === 'changed') return; onMachine(MACHINES.findIndex(k => k.id === m.id)); });
-    return { id: m.id, b, name, n, e, line, took };
+    return { id: m.id, b, name, n, line };
   });
   race.setAttribute('aria-label', word('lab.frame.machines'));
-  const heads = el('p', 'race-heads'); heads.append(el('span', '', word('lab.frame.race')), el('span', '', word('lab.frame.took')));
+  const heads = el('p', 'race-heads'), by = el('button', 'judge'); let chose = null, asks = false;   // the measure the visitor turned to, and whether its name is pointed at
+  const measure_ = () => MEASURES.find(m => m.id === (chose ?? FIRST[kind])) ?? MEASURES[0];
+  by.type = 'button';
+  by.addEventListener('click', () => { chose = MEASURES[(MEASURES.indexOf(measure_()) + 1) % MEASURES.length].id; });
+  for (const [on, v] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) by.addEventListener(on, e => { if (v || e.pointerType !== 'touch') asks = v; });
+  addEventListener('pointerdown', e => { if (e.target !== by) asks = false; });   // a finger does not leave: what it asked for stands until the next touch
+  heads.append(el('span', '', word('lab.frame.judged')), by);
   race.append(heads, ...runs.map(r => r.b));
   /* and at a lower voltage: how many chips still work */
   const alive = el('p', 'alive');
@@ -113,22 +124,24 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
        its name in the race, or null; runs: { today, changed, … }, each { all, energy } or null; which: the one in view;
        left: where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
     setControl({ what, v, beside, changed, runs: does, which, left, gathered }) {
-      if (what !== kind || !headName.textContent) { kind = what; headName.textContent = word(`lab.frame.${KINDS[what].name}`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
+      if (what !== kind || !headName.textContent) { kind = what; slider.value = KINDS[what].at(v); headName.textContent = word(`lab.frame.${KINDS[what].name}`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
       const k = KINDS[what], to = k.at(v), said = k.show(v);
       if (value.textContent !== said) { value.textContent = said; slider.setAttribute('aria-valuetext', said); }
-      if (Math.abs(Number(slider.value) - to) > 0.012 || (document.activeElement !== slider && Math.abs(Number(slider.value) - to) > 0.002)) slider.value = to;
+      if (k.of(Number(slider.value)) !== v || (!held && document.activeElement !== slider && Math.abs(Number(slider.value) - to) > 0.002)) slider.value = to;   // where the hand has put it, it stays, for as long as that says the same
       control.classList.toggle('used', !!changed || (what === 'answers' && v > 1) || what === 'daring');
       control.classList.toggle('has-change', !!changed);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
-      const seen = runs.filter(r => does[r.id]), most = Math.max(...beside.map(d => d.all)), dear = 1.5 * Math.max(...beside.map(d => d.energy));   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to a word's energy has room over that
+      const m = measure_(), named = word(`lab.measures.${m.id}.name`), most = (m.less ? 1.5 : 1) * Math.max(...beside.map(d => judged(m, d).v));   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that
+      if (by.textContent !== named) by.textContent = named;
+      race.classList.toggle('less', !!m.less);
       for (const r of runs) {
         const d = does[r.id];
         r.b.hidden = !d;
         if (!d) continue;
         if (r.id === 'changed' && r.name.textContent !== changed) r.name.textContent = changed;
-        for (const [e, t] of [[r.n, aSecond(d.all)], [r.e, joules(d.energy)]]) if (e.textContent !== t) e.textContent = t;
-        r.took.style.scale = `${Math.min(1, Math.max(0.03, d.energy / dear)).toFixed(4)} 1`;
-        r.line.style.scale = `${Math.min(1, Math.max(0.03, d.all / most)).toFixed(4)} 1`;
+        const { v, said } = judged(m, d), t = said ?? word('lab.frame.none');
+        if (r.n.textContent !== t) r.n.textContent = t;
+        r.line.style.scale = `${said ? Math.min(1, Math.max(0.03, v / most)).toFixed(4) : 0} 1`;
         r.b.setAttribute('aria-pressed', r.id === which ? 'true' : 'false');
       }
     },
@@ -150,9 +163,10 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
     setFollow(f) { scale.style.opacity = f.toFixed(2); },
     /* t: { name, line, px, lift: how much higher it stands, so it covers nothing a hand is working on }, or null */
     setTip(t) {
-      tip.classList.toggle('on', !!t?.name);
-      if (!t?.name) return;
-      if (tipName.textContent !== t.name) tipName.textContent = t.name;
+      if (asks) { const r = control.getBoundingClientRect(), w = `lab.measures.${measure_().id}`, small = host.clientWidth <= 900; t = { line: word(`${w}.line`), hint: small ? '' : word('lab.frame.another'), px: [r.left - (small ? 0 : 28), small ? document.querySelector('.caption').getBoundingClientRect().top : r.top] }; }   // over the control, for the slider and its number stay in sight; on a phone over the words
+      tip.classList.toggle('on', !!(t?.name || t?.line));
+      if (!t?.name && !t?.line) return;
+      if (tipName.textContent !== (t.name ?? '')) tipName.textContent = t.name ?? '';
       if (tipLine.textContent !== t.line) tipLine.textContent = t.line;
       if (tipHint.textContent !== (t.hint ?? '')) tipHint.textContent = t.hint ?? '';
       const w = tip.offsetWidth, h = tip.offsetHeight, x = t.px[0] + 18 + w > host.clientWidth - 12 ? t.px[0] - w - 18 : t.px[0] + 18, over = Math.max(10, Math.min(host.clientHeight - h - 10, t.px[1] - h - 8 - (t.lift ?? 0)));
