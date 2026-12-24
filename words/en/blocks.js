@@ -10,7 +10,7 @@ export default {
       lead: 'Fetch two numbers, add them, put one back. Adding is the cheap part.',
       body: [
         'One row of [[memory]] opens and its numbers take [[the road|road]]. In [[the adder|adder]] a carry runs through, as on paper. Then the sum goes back.',
-        'Fetching one costs about {sram} adds. So most of what this block spends, it spends on the way.'
+        'Fetching one costs about {sram} adds. So most of what is spent here is spent on the way.'
       ],
       turn: 'Watch one sum to the end. How long is anything being added?',
       asks: [
@@ -39,15 +39,9 @@ export default {
       name: 'The adder at work',
       lead: 'Click a digit. The carry runs from step to step; the answer waits.',
       body: [
-<<<<<<< HEAD
-        'One number stands over [[the other|other]], [[the answer|answer]] under them. The only digits are 0 and 1 (blue), so one and one is too much for its place, and [[a one is carried|carry]] to the next.',
+        'One number stands over [[the other|digit]], [[the answer|answer]] under them. The only digits are 0 and 1 (blue), so one and one is too much for its place, and [[a one is carried|carry]] to the next.',
         'Each of the {addSteps} digits has a step of {stepGates} gates. Each only looks at two wires and answers.',
         'Until the carry has come by, the answer is wrong, and looks like any other number. So the chip has a clock, and nobody may look before it ticks. At {supply} every gate takes {slowness}.'
-=======
-        'One number stands over [[the other|digit]], as on paper, and [[the answer|answer]] comes out under them. There are only two digits, 0 and 1 (the blue ones), so one and one is already too much for its place, and [[a one is carried|carry]] to the next.',
-        'Each of the {addSteps} digits has a step of its own, and a step is {stepGates} gates. That is all the {addGates}. Not one of them knows what a number is. Each looks at two wires, answers, and the next one looks at that.',
-        'Until the carry has come by, the answer is wrong, and it looks like any other number. So the chip has a clock, and nobody may look before it ticks. At {supply} every gate takes {slowness}, and the clock has to wait for the longest way there is.'
->>>>>>> origin/main
       ],
       turn: 'Find two numbers where one carry has to run through every digit. Then lower the voltage.',
       asks: [
@@ -55,17 +49,17 @@ export default {
         'Can the numbers keep up with it?'
       ],
       keeps: 'Every gate, what it answers and when. Drawn about {addLarge} times too large, and slowed down very far.',
-      guess: 'How the gates lie, and that every gate takes equally long. Real adders work out several carries at once.'
+      guess: 'How the gates lie, and that every gate takes equally long. Real ones work out several carries at once.'
     },
     idea: {
       name: 'Which of the two waits?',
-      lead: 'Numbers come in gusts, adders use them. Set it so that neither waits.',
+      lead: 'Click lanes and adders, on and off, until neither has to wait.',
       body: [
         'Numbers or [[adders]]: whichever is fewer sets the pace. The other waits.',
-        'Numbers come in gusts, so there is [[a waiting room|room]]: memory on the chip is just that. When it is full, [[the road|road]] stops.',
+        'They come in gusts, so there is [[a waiting room|room]]: memory on the chip. When it is full, [[the road|lanes]] stops.',
         'The whole machine is this again: at the Package, adders wait for a road.'
       ],
-      turn: 'Open lanes, take adders away. Can it be done at all?',
+      turn: 'Can it be done at all?',
       asks: ['Where does the whole machine wait like this?'],
       keeps: 'The law: whatever comes is used, or waits.',
       guess: 'The gusts, the size of the room, one beat for a sum.'
@@ -118,7 +112,8 @@ export default {
     set: 'Lanes: {come}, adders: {adders} · {waits}',
     adders: 'the adders wait {idle} of the time',
     road: 'the road waits {stopped} of the time',
-    both: 'the adders wait {idle} of the time, the road {stopped}'
+    both: 'the adders wait {idle} of the time, the road {stopped}',
+    little: 'hardly a wait: adders {idle}, road {stopped}'
   },
   adding: {
     still: '{a} + {b} · the answer still reads {sum}',

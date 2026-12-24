@@ -39,12 +39,14 @@ test('whichever is less sets the pace, the other one waits, and at equal numbers
     const v = of(come, adders), { waits } = at(come, adders);
     assert.ok(v.done <= Math.min(come, adders) * 1.02 && v.done > Math.min(come, adders) * 0.8, `${come}, ${adders}: ${v.done}`);
     assert.ok(v.idle > 0.5 || v.stopped > 0.5, `${come} and ${adders}: one of the two always waits`);
-    if (come === adders) { assert.ok(v.idle > 1 && v.stopped > 1, `${come} each: ${v.idle}, ${v.stopped}`); assert.equal(waits, 'both'); }
+    if (come === adders) { assert.ok(v.idle > 1 && v.stopped > 1, `${come} each: ${v.idle}, ${v.stopped}`); assert.ok(['both', 'little'].includes(waits)); }
     if (come < MOST) { const more = of(come + 1, adders); assert.ok(more.idle < v.idle + 1e-9 && more.stopped >= v.stopped && more.full >= v.full, 'more numbers: the adders wait less, the road more'); }
     if (adders < MOST) { const more = of(come, adders + 1); assert.ok(more.idle >= v.idle && more.stopped <= v.stopped, 'more adders: the other way round'); }
   }
   assert.equal(at(1, 5).waits, 'adders'); assert.equal(at(5, 1).waits, 'road');
   assert.ok(BEATS >= 1000);
+  /* the dare: it can be come close to in more ways than one, and never without a wait */
+  const near = all.flatMap(c => all.filter(a => at(c, a).waits === 'little')); assert.ok(near.length > 1 && near.length < 8, String(near.length));
 });
 
 test('at every moment of a beat the picture has each pair once, where the course says', () => {

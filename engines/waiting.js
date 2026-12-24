@@ -68,11 +68,11 @@ export default {
     idle: { unit: '% of the time an adder stands idle', kind: 'modeled' }, stopped: { unit: '% of the beats in which the road stops', kind: 'modeled' },
     done: { unit: 'pairs added a beat', kind: 'modeled' }, full: { unit: '% of the waiting room taken', kind: 'modeled' }
   },
-  /* waits: the one that waits, `adders` or `road`, or `both` where both do now and then */
+  /* waits: the one that waits, `adders` or `road`, `both` where both do now and then, or `little` where hardly anyone does */
   run({ come, adders, pace }) {
     const all = course(Math.round(come), Math.round(adders), pace), sum = f => all.reduce((n, b) => n + f(b), 0) / BEATS;
     const done = sum(b => b.taken.length), idle = 100 * (1 - sum(b => Object.keys(b.left).length) / Math.round(adders)), stopped = 100 * sum(b => (b.stopped ? 1 : 0)), full = 100 * sum(b => b.seats.length) / ROOM;
-    const waits = Math.min(idle, stopped) > 0.5 && Math.max(idle, stopped) < 25 ? 'both' : idle > stopped ? 'adders' : 'road';
+    const waits = idle + stopped < 15 ? 'little' : Math.min(idle, stopped) > 0.5 && Math.max(idle, stopped) < 25 ? 'both' : idle > stopped ? 'adders' : 'road';
     return { values: { idle, stopped, done, full }, waits, verdict: `The adders stand idle ${idle.toFixed(0)}% of the time, and the road stops in ${stopped.toFixed(0)}% of the beats.`, tradeoffs: ['More adders than numbers stand idle; more numbers than adders stand on the road.'] };
   }
 };
