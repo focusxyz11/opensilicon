@@ -14,7 +14,7 @@ export default {
   /* each layer as it is made: how much, and of what, in the column; and the same told in the caption */
   layers: {
     mind: { much: 'nothing is built', of: 'it is taught', name: 'A mind is not built', lead: 'It is numbers, learned by reading. They are written into the memory below.' },
-    machine: { much: 'one box', of: 'with power and cooling', name: 'Put together', lead: 'Packages, wires, power and cooling go into one box. Here the making ends.' },
+    machine: { much: 'one box', of: 'with power and cooling', name: 'Put together', lead: 'Packages, wires, power and cooling go into one box. After this nothing more is built.' },
     package: { much: '{pieces} pieces', of: 'from different factories', name: 'Made apart, then joined', lead: 'The chip and its stacks of memory come from different factories. They meet only here.' },
     chip: { much: 'about {drawings} drawings', of: 'one on another, over months', name: 'The whole chip at once', lead: 'Every block is made at the same time, layer by layer, with many chips side by side.' },
     blocks: { much: 'more wires', of: 'layer over layer', name: 'Blocks are wiring too', lead: 'More layers of wire join the gates. Each is made just like the one before.' },
@@ -22,7 +22,7 @@ export default {
     switch: { much: '{hot} and more', of: 'its hottest moment', name: 'Billions at once', lead: 'Cover, print, carve, fill. All the really hot steps are here.' },
     atom: { much: 'one crystal', of: 'pulled out of melted silicon', name: 'It starts with one crystal', lead: 'A seed dips into melted silicon and is slowly pulled up. The atoms line up under it.' }
   },
-  doors: { atom: 'Watch the crystal grow', switch: 'Watch a switch being made', gate: 'Watch the first wires go on', blocks: 'Watch more wires go on', chip: 'Watch a wafer being printed', package: 'What if memory stood on top?' },
+  doors: { mind: 'Watch a mind being taught', machine: 'Watch it being put together', atom: 'Watch the crystal grow', switch: 'Watch a switch being made', gate: 'Watch the first wires go on', blocks: 'Watch more wires go on', chip: 'Watch a wafer being printed', package: 'What if memory stood on top?' },
   crystal: {
     way: 'From melted silicon to a wafer', first: 'Lumps of silicon', last: 'A wafer',
     keeps: 'The order, and how wide it is.',
@@ -33,6 +33,33 @@ export default {
       pull: { name: 'Pulled up, slowly', lead: 'What it touches turns solid, and every atom lines up with the seed.' },
       saw: { name: 'Sawn into slices', lead: 'One crystal, now many thin round slices: wafers.' },
       wafer: { name: 'One wafer', lead: 'Polished until it is a mirror. Every chip begins on one of these.' }
+    }
+  },
+  box: {
+    way: 'From an empty board to a machine at work', first: 'An empty board', last: 'A machine at work',
+    keeps: 'What goes in, and how many of each. Finished, it is the machine of the lab.',
+    guess: 'The order, and that everything lies on one board. A real one is built in trays, and tried after each.',
+    steps: {
+      board: { name: 'An empty board', lead: 'Only the roads are there, in copper.' },
+      packages: { name: '{packages} packages', lead: 'Each is a chip with its memory, brought from another factory.' },
+      coolers: { name: 'The coolers', lead: 'They are taller than all the rest. One is left off, so that you can look in.' },
+      between: { name: 'Switches between them', lead: 'Now every package can reach the memory of every other.' },
+      power: { name: 'Power, and the way out', lead: '{supplies} supplies at one side, the plugs to other machines at the other.' },
+      on: { name: 'Switched on', lead: 'It draws up to {draws} and weighs {weighs}. It works, and knows nothing yet.' }
+    }
+  },
+  mind: {
+    way: 'From chance to a mind', first: 'Chance', last: 'A mind of today',
+    keeps: 'Every bar, every guess and every sentence. They are worked out while you watch, by the rule that large minds learn by.',
+    guess: 'It knows eight words and looks only one word back. A real one looks back at everything, and people train it further. Of all its good sentences we picked the dice that say this one. The ground at the end should be {tiles} tiles.',
+    words: ['the', 'chip', 'memory', 'waits', 'for', 'adds', 'numbers', 'end'],
+    says: 'It says: {said}.',
+    steps: {
+      chance: { name: 'It begins with chance', lead: 'Each bar is a number: how well the word in front follows the word at the left.' },
+      read: { name: 'It guesses, and is corrected', lead: 'Blue is its guess. Orange is the word that came: that bar grows, the others shrink.' },
+      again: { name: '{k} words read', lead: 'The word that comes now gets {right} of its belief. Nobody told it a rule.' },
+      says: { name: 'Now it speaks', lead: 'It is still only {count} numbers. Click a word at the left, and it goes on from there.' },
+      many: { name: 'A mind of today', lead: 'One with {numbers} numbers read {read} pieces of words. On one chip: about {years} years.' }
     }
   },
   wafer: {
@@ -60,7 +87,7 @@ export default {
   whatIf: 'What if memory stood right on top?',
   play: 'Let time run', stay: 'Stop here',
   toSpot: 'Back to one spot',
-  onward: 'Next: {layer}',
+  onward: 'Next: {layer}', works: 'See it at work',
   again: 'Make it again',
   partly: '≈ partly our guess',
   guess: '≈ Our guess. {what}',
@@ -172,6 +199,8 @@ export default {
     'melted-silicon': 'Melted silicon: PVA TePla, who make the machines.',
     'layers-in-all': 'About {drawings} layers: ECIA.',
     'seven-pieces': 'The {pieces} pieces: SemiAnalysis.',
+    'one-box': 'What is in the box, its power and weight: NVIDIA.',
+    'one-mind-taught': 'The {numbers} numbers, the {read} pieces and the time: Meta (Touvron and others).',
     'steps-in-all': 'A thousand steps: Semiconductor Engineering.',
     sizes: "Sizes: IBM's 2 nm test chip, and Intel 4's wiring."
   }

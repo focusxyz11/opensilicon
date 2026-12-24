@@ -65,6 +65,20 @@ export const MAKING = [
     figures: { pieces: { value: 7, unit: 'pieces' } }
   },
   {
+    id: 'one-box',
+    value: 'Eight packages, four switches between them and six power supplies of 3.3 kW in one box; up to 10.2 kW, 130 kg',
+    detail: "The machine in the lab. The order in which a maker puts it together is not told; the lab's order is drawn.",
+    kind: 'reported', source: 'NVIDIA, DGX H100 user guide', url: 'https://docs.nvidia.com/dgx/dgxh100-user-guide/introduction-to-dgxh100.html', verified: '2026-12-23',
+    figures: { packages: { value: 8, unit: 'packages' }, supplies: { value: 6, unit: 'supplies' }, draws: { value: 10.2, unit: 'kW' }, weighs: { value: 130, unit: 'kg' } }
+  },
+  {
+    id: 'one-mind-taught',
+    value: 'A mind of 70 billion numbers read 2 trillion pieces of words, and that took 1,720,320 hours on one chip, shared among many',
+    detail: 'Llama 2 70B, on chips of the kind before the one in the lab (A100). Tables 1 and 2.',
+    kind: 'reported', source: 'Touvron et al., Meta (2023)', url: 'https://arxiv.org/abs/2307.09288', verified: '2026-12-23',
+    figures: { numbers: { value: 70, unit: 'billion' }, read: { value: 2, unit: 'trillion' }, hours: { value: 1720320, unit: 'hours of one chip' } }
+  },
+  {
     id: 'steps-in-all',
     value: 'A thousand steps or more, over months',
     detail: 'For an advanced chip.',

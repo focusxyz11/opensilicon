@@ -12,6 +12,9 @@ import { build, COUNT, MATTER, HALF, BACK, less } from '../places/fab/grow.js';
 import { layout, cutBox } from '../places/switch/layout.js';
 import { WAY as crystal } from '../places/fab/crystal.js';
 import { WAY as wafer, DICE, BAD } from '../places/fab/wafer.js';
+import { WAY as box } from '../places/fab/box.js';
+import { WAY as mind, readAt } from '../places/fab/mind.js';
+import { TEXT, WORDS, LAST, BEST, rightAt, saysFrom } from '../engines/learn.js';
 import { DIE } from '../places/chip/size.js';
 import { LAYERS as STACK } from '../lab/atlas.js';
 import W from '../words/en/fab.js';
@@ -86,9 +89,9 @@ test('a rectangle with holes keeps its size', () => {
 
 test('every layer of the lab is made too: words for each, and a way between the two that stays at the same layer', () => {
   for (const { id } of STACK) assert.ok(W.layers[id]?.lead && W.layers[id].much && W.layers[id].of, id);
-  for (const id of Object.keys(W.doors)) assert.ok(STACK.some(l => l.id === id), id);
+  assert.deepEqual(Object.keys(W.doors).sort(), STACK.map(l => l.id).sort(), 'every layer can be watched while it is made');
   for (const p of ['../kit/app.js', '../fab/app.js']) assert.match(readFileSync(new URL(p, import.meta.url), 'utf8'), /createWays\(/);
-  for (const [w, way] of [['crystal', crystal], ['wafer', wafer]]) { assert.deepEqual(Object.keys(W[w].steps), way.ids); way.begins.forEach((t, i) => assert.equal(way.at(t + 1e-9).i, i)); assert.equal(way.at(1).p, 1); }
+  for (const [w, way] of [['crystal', crystal], ['wafer', wafer], ['box', box], ['mind', mind]]) { assert.deepEqual(Object.keys(W[w].steps), way.ids); way.begins.forEach((t, i) => assert.equal(way.at(t + 1e-9).i, i)); assert.equal(way.at(1).p, 1); }
 });
 
 test('the chips on a wafer are whole, apart from each other, and as large as the lab says', () => {
@@ -96,4 +99,13 @@ test('the chips on a wafer are whole, apart from each other, and as large as the
   for (const d of DICE) assert.ok(Math.hypot(Math.abs(d.x) + side / 2, Math.abs(d.z) + side / 2) <= 150);
   DICE.forEach((a, i) => DICE.slice(i + 1).forEach(b => assert.ok(Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z)) > side)));
   assert.ok(DICE.length > 55 && DICE.length < 70 && BAD.filter(Boolean).length < DICE.length / 4);
+});
+
+test('the small mind really learns: it gets better, never better than one word back allows, and speaks only what it read', () => {
+  assert.equal(W.mind.words.length, WORDS);
+  assert.ok(rightAt(0) < 0.25 && rightAt(LAST) > 0.65 && rightAt(LAST) <= BEST);
+  for (let s = 0; s + 100 <= LAST; s += 100) assert.ok(rightAt(s + 100) > rightAt(s), `after ${s} words`);
+  const read = new Set(TEXT.map((w, i) => `${w} ${TEXT[(i + 1) % TEXT.length]}`));
+  for (let start = 0; start < WORDS; start++) { const said = saysFrom(LAST, start); said.slice(1).forEach((w, i) => assert.ok(read.has(`${said[i]} ${w}`), `from ${W.mind.words[start]}`)); }
+  for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 4]]) assert.equal(readAt(a, 1), readAt(b, 0), 'no word is read twice or left out where two steps meet');
 });

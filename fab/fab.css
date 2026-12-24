@@ -49,6 +49,11 @@ body.fab.whole .time { left: var(--col); translate: none; width: 344px; bottom: 
 .floor.ruined, .floor.ruined small { color: var(--heat); }
 .floor.short small { display: none; }
 .floor.held { color: var(--accent-ink); }
+.word { appearance: none; position: absolute; left: 0; top: 0; border: 0; background: none; padding: 2px 6px; font: 400 20px/1.05 'Instrument Serif', Georgia, serif; color: var(--quiet); border-radius: 4px; white-space: nowrap; transition: color 0.25s; }
+#frame .word { pointer-events: none; }
+#frame .word.row { pointer-events: auto; cursor: pointer; color: var(--ink); }
+#frame .word.lit, #frame .word.row:hover { color: var(--accent-ink); }
+.word:focus-visible { outline: 2px solid var(--accent); }
 .tray { position: absolute; right: 36px; top: 50%; translate: 0 -58%; width: 210px; transition: opacity 0.3s; }
 .tray h2 { margin: 0; font: 600 14px Inter, system-ui, sans-serif; }
 .tray > p { margin: 1px 0 12px; font-size: 13px; color: var(--quiet); }
@@ -80,5 +85,6 @@ body.fab.whole .time { left: var(--col); translate: none; width: 344px; bottom: 
   body.fab.piling .caption { bottom: 158px; }
   .dare { top: 52px; font-size: 21px; width: calc(100% - 40px); }
   .floor { font-size: 17px; }
+  .word { font-size: 16px; padding: 1px 4px; }
   .floor small { font-size: 13px; white-space: normal; max-width: 126px; }
 }
