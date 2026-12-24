@@ -12,9 +12,9 @@ export default {
     is: 'Metal fins on a plate that spreads the heat. To the air it makes [[one stamp of silicon|package]] many times larger than it is.',
     size: 'With the board under it, {boardHigh} tall.',
     now: 'It carries off {eachPower}. The chip stays at some {atWork}.',
-    without: 'The chip would be too hot after {lasts}, and slow itself down.',
+    without: 'Alone, the silicon would be too hot after {lasts}, and slow itself down.',
     try: 'Ask for more answers. A waiting chip is nearly as warm.',
-    guess: 'How the fins are cut. The time is for the silicon alone.'
+    guess: 'How the fins are cut.'
   },
   supply: {
     is: '{supplies} supplies side by side, each good for {supplyEach}. They turn the current from the wall into one that [[the packages|package]] can be fed with.',

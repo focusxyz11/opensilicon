@@ -64,11 +64,12 @@ export function createMind(stage, kit) {
   const middle = w => { let a = 0; for (let k = 0; k < w; k++) a += seen.chances[k]; const [x0, x1] = lay.strip; return [x0 + a * (x1 - x0), x0 + (a + seen.chances[w]) * (x1 - x0)]; };
   const piece = w => { const [a, b] = middle(w), g = Math.min(GAP, (b - a) * 0.2) / 2; return b - a > 0.012 ? [a + g, b - g, TOP + 0.05, TOP + 0.05 + DEEP * Math.min(1, 0.35 + (b - a) * 0.4) * mix(0.02, 1, seen.up[w]), lay.strip[2], lay.strip[3]] : null; };
 
-  function update({ zoom, level, dt, still, held, into = 1, size = [1440, 900], unit = 800, room = [0, 0, ...size], small: phone = false, away = 0, wider = 1, set = {} }) {
+  function update({ zoom, level, dt, still, held, into = 1, size = [1440, 900], unit = 800, room = [0, 0, ...size], small: phone = false, away = 0, wider = 1, close = null, set = {} }) {
     group.visible = zoom < -0.22;
     if (!group.visible) { if (begun) { begin(); begun = false; } daring = set.daring ?? 1; return null; }
     if (!begun) { begun = true; daring = set.daring ?? 1; begin(); }
     if (!lay || phone !== small) { small = phone; table = tables[small ? 1 : 0]; lay = table.lay; looks.lie(lay); }
+    if (close) mine = true;   // what is looked at closely does not go on by itself
     if ((set.daring ?? 1) !== daring) { daring = set.daring; mine = true; if (!['goes', 'stays', 'shift', 'looks'].includes(id())) lays(); }
 
     /* time goes on. With less motion a word is there at once, and none comes by itself */
