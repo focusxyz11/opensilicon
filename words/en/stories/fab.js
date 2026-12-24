@@ -1,0 +1,87 @@
+/* The stories of what can be looked at closely where things are made (fab/), in English, by the room they are met in and the
+   key of the thing (fab/things.js). As in the lab's own stories: is, now, without, guess; `now` is said again whenever it
+   changes, with numbers from the engines. [[words|key]] leads to another thing of the same room. Under 60 words in all: the
+   picture and the hand tell the rest. The names of machines and houses are in words/en/fab.js. */
+export default {
+  line: {
+    cover: { is: 'Gas streams out of a [[shower]] over a hot wafer. Where it lands it becomes a [[film]], sometimes only a few atoms thick.', without: 'Nothing would keep one wire from the next.' },
+    print: { is: 'Light falls through a [[mask|drawing]], and a [[lens]] makes the drawing small. Then the [[wafer|stage]] moves on, and the next chip gets the same.', without: 'Only films over everything, and no pattern in them.' },
+    carve: { is: 'Charged atoms fall straight down out of a [[glow]]. They dig a [[trench]] wherever nothing covers the glass.', without: 'The drawing would stay on the surface.' },
+    fill: { is: 'The wafer hangs face down in a [[bath]], and copper grows out of every trench.', without: 'There would be trenches, and no wires in them.' },
+    polish: { is: 'A [[pad]] turns, and an [[arm|head]] presses the wafer on it until it is flat.', without: 'Every layer would lie on the bumps of the last, and soon no drawing would be sharp.' },
+    shower: { name: 'A shower of gas', is: 'A plate with many small holes. Gas comes down evenly through them, so that the [[film]] is as thick at the edge as in the middle.' },
+    film: { name: 'A film that grows', is: 'It is glass here. Other machines of this kind lay down metal, or go on with the crystal itself. The gas comes from the [[shower]].' },
+    drawing: { name: 'The mask', is: 'A plate with the drawing of one layer, larger than it will be on the chip. Another [[house|masks]] makes it.', without: 'Light would fall everywhere alike.' },
+    lens: { name: 'The lens', is: 'It takes the [[drawing]] and lays it down much smaller on the [[wafer|stage]].', guess: 'What it looks like. A real one is many pieces of glass, and the newest machines use mirrors, for glass would swallow their light.' },
+    stage: { name: 'The wafer on its table', is: 'The table carries it from chip to chip under the [[lens]], stops, and goes on.', without: 'Each layer would lie beside the last, and no wire would meet the one below.' },
+    glow: { name: 'A glow of charged atoms', is: 'Gas in a strong electric field comes apart, and glows. The field pulls the charged atoms straight down into the [[trench]].', without: 'What digs without a direction digs sideways too.' },
+    trench: { name: 'A trench', is: 'It is dug where the film on top is open, and what is covered stays. A [[bath]] fills it with copper later.' },
+    bath: { name: 'A bath of copper', is: 'Copper, dissolved in water, and a current. Where the current reaches the wafer the copper settles, from the bottom of each [[trench]] up.' },
+    pad: { name: 'A turning pad', is: 'It is wet, with fine grains in the water. What stands too high under the [[arm|head]] is worn away.' },
+    head: { name: 'The arm that presses', is: 'It holds the wafer face down and turns it too, so that the [[pad]] takes off the same everywhere.' },
+    masks: { is: 'Here the drawings are made, one for every layer, line after line. A mistake in one would be [[printed|print]] on every chip.', now: '{days} days of every lap go by before new drawings are there.' },
+    pack: { is: 'Finished wafers are cut here. The good chips are set beside their memory, joined, and tried.', now: '{days} days of every lap go by here and on the [[way|track]].' },
+    crystal: { is: 'Silicon is melted here, pulled up as one crystal, and sawn into [[wafers|waits]].', without: 'Nothing in this factory would have a ground to stand on.' },
+    hall: { is: 'Packages from the [[house before it|pack]] go into boxes here, with coolers, power and the switches between them.', without: 'A chip by itself does nothing.' },
+    chip: { is: 'One chip and its memory, far larger than they are. Usually the memory comes from elsewhere and is set down [[beside it|pack]].', now: 'Of the {mind} GB that a mind needs, {held} are made here, on the chip itself.' },
+    track: { name: 'The track under the ceiling', is: 'Small cars carry the wafers from machine to machine, in closed boxes, so that the air of the room never touches them.', now: '{many} wafers share a box. Each [[waits]] {box} days in a lap, only for the others.' },
+    waits: { name: 'Wafers that wait', is: 'Boxes on shelves beside the [[track]], before machines that are busy.', now: 'Of {lap} days, {queue} go by like this, most of them before {longest}.' },
+    pumps: { name: 'Pumps, below the floor', is: 'Many machines need a space with almost no air in it, and [[one that carves|carve]] is one of them. Their pumps stand down here, where they shake nothing.' },
+    fans: { name: 'Fans over the room', is: 'They press clean air down through filters, day and night, and it leaves through the floor.', without: 'A speck of dust too small to see is wider than many wires side by side. On a [[wafer|waits]] it spoils a chip.' },
+    people: { name: 'A person', is: 'Few are needed. The suit does not protect them. It protects the [[wafers|waits]], from skin and hair.' }
+  },
+  crystal: {
+    lumps: { name: 'Lumps of silicon', is: 'Won from sand, and cleaned until almost no other atom is left. The heat turns them into a [[melt]].' },
+    melt: { name: 'Melted silicon', is: 'It glows at {melts}, and gets less as the [[crystal]] takes it up.' },
+    pot: { name: 'The pot', is: 'Pure glass, for almost anything else would spoil the [[melt]]. Even so a little of it dissolves, and leaves some oxygen in the crystal.' },
+    heater: { name: 'The heater', is: 'It keeps the [[melt]] just hot enough.', without: 'All of it would turn solid at once, into many crystals instead of one.' },
+    seed: { name: 'The seed', is: 'One small perfect crystal. The first atoms line up with it, and all later ones with those.', without: 'The [[melt]] would still turn solid, but as many small crystals, each lying its own way.' },
+    edge: { name: 'Where it turns solid', is: 'Just here the [[melt]] becomes crystal, one layer of atoms on another. How fast it is pulled decides how wide it gets.' },
+    crystal: { name: 'One crystal', is: 'Every atom in it keeps the same order, from end to end. It learned that order from the [[seed]].', without: 'Where two crystals meet, charge gets caught. No two switches would behave alike.' },
+    wafer: { name: 'Wafers', is: 'Slices of the [[crystal]], thinner than a coin, and polished until they are as smooth as a mirror.' }
+  },
+  wafer: {
+    chip: { name: 'One chip of many', is: 'It gets the same layers at the same time as all the others. That is why a chip can be cheap at all.', now: 'It is one of {dice} on this wafer. Some [[will fail|bad]].' },
+    bad: { name: 'One that does not work', is: 'A speck of dust, or a wire that misses the one below. A small fault can be switched off with the part it is in, a large one ends the [[chip]].', guess: 'Which ones fail, and how many.' },
+    mask: { name: 'The mask', is: 'The drawing of one layer. [[Light]] passes where it is open. The next layer needs another one.' },
+    light: { name: 'Light', is: 'It cuts nothing. It only changes a film where it lands, and what is changed can be washed off. The [[mask]] decides where.' },
+    rim: { name: 'Wafer that nobody uses', is: 'Chips are square and a wafer is round. What is left at the edge is lost, and the larger the [[chip]], the more of it.' }
+  },
+  box: {
+    board: { name: 'The board', is: 'Everything stands on it, and the wires between all of them run in it.', without: 'Eight [[packages|package]] with nothing to say to each other.' },
+    package: { name: 'A package', is: 'One chip with its memory, joined and tried in another factory. It vanishes under its [[cooler]].' },
+    cooler: { name: 'A cooler', is: 'Metal fins on every [[package]]. Air blown through them carries the heat away.', without: 'The chip would soon be too hot, and slow itself down.' },
+    between: { name: 'Switches between them', is: 'They join every [[package]] to every other, so that all {packages} can work on one mind.' },
+    supply: { name: 'Power', is: 'It turns what comes out of the wall into what the [[board]] can use.', now: 'All {supplies} together feed a machine that draws up to {draws}.' },
+    port: { name: 'The way out', is: 'Plugs for cables to other machines. A large mind is taught on very many of them together.', without: 'The [[packages|package]] here would only ever know each other.' },
+    road: { name: 'Roads on the board', is: 'Copper, from the packages to the [[switches between them|between]].', guess: 'How they look. There are thousands, and they are far thinner.' }
+  },
+  join: {
+    silicon: { name: 'The sheet', is: 'It is silicon, but it has no switches, only wires. No board can carry a [[road]] so fine.' },
+    chip: { name: 'The chip', is: 'It lies face down on the [[sheet|silicon]], and thousands of tiny bumps join the two.' },
+    memory: { name: 'A stack of memory', is: 'Thin chips, one on another, with copper that goes right through them. It stands as close to the [[chip]] as it can.', without: 'The chip could calculate, and would have nothing to calculate with.' },
+    blank: { name: 'A blank', is: 'It remembers nothing. It only holds the place of one more [[stack|memory]] and keeps the package flat.' },
+    road: { name: 'The road', is: 'Very many wires side by side, a few millimeters long. All that the chip knows comes over them from [[memory]].' },
+    board: { name: 'The board under it', is: 'It takes the fine wires of the [[sheet|silicon]] and spreads them, until they are coarse enough for the outside.' }
+  },
+  mind: {
+    number: { name: 'One number', is: 'It says how well one word follows another. All that this small mind knows is in {count} of these.', now: 'After “{said}” it gives “{next}” {chance} in a hundred.', without: 'It would never expect that word there. A mind of today has many [[more of them|others]].' },
+    others: { name: 'The other numbers', is: 'Each tile stands for {count} more. They are corrected by the same rule as [[each number here|number]].' }
+  },
+  spot: {
+    silicon: { name: 'The ground', is: 'One crystal. The first [[sheets|sheet]] grow on it, and take over its order.' },
+    sige: { name: 'Silicon with germanium', is: 'It fits on silicon, atom on atom, and can be eaten away without hurting the [[sheets|sheet]].', without: 'Nothing would hold the sheets apart while they are made.' },
+    sheet: { name: 'A sheet of silicon', is: 'Current will run through it. It is {thick} thick, and the [[gate]] closes round it on all sides.' },
+    standin: { name: 'The stand-in', is: 'It keeps the place of the [[gate]] while everything is hot. Then it goes.', without: 'The real gate would have to live through the hottest moment.' },
+    spacer: { name: 'A wall', is: 'It keeps the [[gate]] away from the [[ends|doped]].', without: 'They would touch, and the switch could not switch.' },
+    doped: { name: 'One end', is: 'Silicon with other atoms mixed in, so that it always has charge to give. A [[plug|contact]] joins it to the wires.' },
+    glass: { name: 'Glass', is: 'It holds everything in its place, and carries no current.', without: 'Neighbouring [[wires|copper]] would touch.' },
+    oxide: { name: 'The skin', is: 'A few atoms thick: the whole wall between the [[gate]] and the [[sheet]].', without: 'Charge would leak out of the gate into the sheet.' },
+    gate: { name: 'The gate', is: 'Its voltage decides whether anything gets through the [[sheets|sheet]]. Only the [[skin|oxide]] lies between.' },
+    contact: { name: 'A plug', is: 'Metal that joins [[one end|doped]] to the [[wires|copper]] above.' },
+    copper: { name: 'Copper', is: 'A wire. Nobody carves copper: a trench is dug into the [[glass]] and filled, and what is too much is polished off.' },
+    resist: { name: 'The film', is: 'It is made for [[light|lit]]. What it covers is not eaten away.' },
+    lit: { name: 'Where the light fell', is: 'Here the [[film|resist]] is changed, and will be washed off.' },
+    mask: { name: 'The mask', is: 'The drawing of this one layer, held between the light and the [[film|resist]]. Every layer has its own.' }
+  }
+};

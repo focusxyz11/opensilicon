@@ -20,13 +20,13 @@ export default {
     kind: 'Each of the {many} is busy {busy}% of the time. In one lap a wafer waits {here} days before them.',
     beside: 'Beside {next}, a wafer goes straight on, without its box.', joined: 'Joined. The wafer goes straight on, without its box. When one stops, both stop.',
     longest: '{wait} days of waiting', machine: 'Busy {busy}% of the time. {here} days of waiting before them. After it comes {next}: drag it beside one.', held: '{kind} can take no more. Whatever you add only waits.',
-    exchange: 'Make it', leave: 'Back to the factory', spot: 'See it at one spot of a chip', back: 'The machine that does it',
+    exchange: 'Make it', back: 'The machine that does it',
     kinds: {
-      cover: { name: 'Cover', does: 'Gas falls on a hot wafer and becomes a thin layer of glass, the same everywhere.' },
-      print: { name: 'Print', does: 'Light passes a mask and a lens, and draws one chip after another.' },
-      carve: { name: 'Carve', does: 'Charged atoms fall straight down, and dig wherever nothing covers the glass.' },
-      fill: { name: 'Fill', does: 'Face down in a bath, copper grows out of every trench.' },
-      polish: { name: 'Polish', does: 'Pressed on a turning pad until it is flat, and ready for the next layer.' }
+      cover: { name: 'Cover' },
+      print: { name: 'Print' },
+      carve: { name: 'Carve' },
+      fill: { name: 'Fill' },
+      polish: { name: 'Polish' }
     },
     slow: 'After two years {good} in a hundred are good. Good enough takes {years} years.',
     few: 'After two years {good} in a hundred are good, but with only {share}% of the wafers.',
@@ -42,7 +42,7 @@ export default {
     start: 'Wafers begun', together: 'Wafers in one box',
     wafers: '{share}% of the wafers of today', alone: '{share}% of the wafers. Rapidus promises this line in {promised} days, not {usual}.', aloneShort: 'Rapidus promises this: {promised} days, not {usual}.',
     parts: { work: 'work', box: 'waits for its box', queue: 'waits for a machine', road: 'on the road' },
-    houses: { masks: 'Masks', pack: 'Package and test', packShort: 'Package', crystal: 'Crystals', hall: 'Machines', chip: 'One chip' }, seen: 'See inside',
+    houses: { masks: 'Masks', pack: 'Package and test', packShort: 'Package', crystal: 'Crystals', hall: 'Machines', chip: 'One chip' },
     takes: '{days} days', far: '{days} days. Drag it closer',
     reset: 'The factory of today',
     keeps: 'The law of queues, and how much is learned in each lap. The strip shows two years, every lap as long as it takes.',
@@ -70,11 +70,11 @@ export default {
     keeps: 'What goes in, and how many of each. Finished, it is the package of the lab.',
     guess: 'The order, which differs from factory to factory, and what glue and solder look like. The sheet and the wires in it are really far thinner.',
     steps: {
-      sheet: { name: 'A sheet that only carries wires', lead: 'It is silicon too, but nothing on it calculates. No board can carry wires so fine.' },
-      chip: { name: 'The chip is set down', lead: 'Face first, on thousands of tiny bumps. It has been tested before.' },
-      memory: { name: 'Its memory comes from elsewhere', lead: 'Six stacks of thin chips, made in another factory, are set down close beside it.' },
-      board: { name: 'A board under it all', lead: 'It carries every wire on to the outside, where they may be coarse.' },
-      joined: { name: 'Now it can remember', lead: 'The road between chip and memory is only millimeters long. It is still the slowest part.' }
+      sheet: { name: 'A sheet that only carries wires', lead: 'It is [[silicon]] too, but nothing on it calculates. No board can carry [[wires|road]] so fine.' },
+      chip: { name: 'The chip is set down', lead: '[[Face first|chip]], on thousands of tiny bumps. It has been tested before.' },
+      memory: { name: 'Its memory comes from elsewhere', lead: 'Six [[stacks of thin chips|memory]], made in another factory, are set down close beside it.' },
+      board: { name: 'A board under it all', lead: '[[It|board]] carries every wire on to the outside, where they may be coarse.' },
+      joined: { name: 'Now it can remember', lead: 'The [[road]] between chip and memory is only millimeters long. It is still the slowest part.' }
     }
   },
   crystal: {
@@ -82,11 +82,11 @@ export default {
     keeps: 'The order, and how wide it is.',
     guess: 'How long the crystal is, how many slices it gives, and what the oven looks like. A real one is turned as it is pulled, then ground round and polished.',
     steps: {
-      melt: { name: 'Melted', lead: 'Very clean silicon, in lumps, is melted at {melts}.' },
-      dip: { name: 'A seed touches it', lead: 'One small perfect crystal, just into the surface.' },
-      pull: { name: 'Pulled up, slowly', lead: 'What it touches turns solid, and every atom lines up with the seed.' },
-      saw: { name: 'Sawn into slices', lead: 'One crystal, now many thin round slices: wafers.' },
-      wafer: { name: 'One wafer', lead: 'Polished until it is a mirror. Every chip begins on one of these.' }
+      melt: { name: 'Melted', lead: 'Very clean silicon, in [[lumps]], is melted at {melts}.' },
+      dip: { name: 'A seed touches it', lead: 'One [[small perfect crystal|seed]], just into the [[surface|melt]].' },
+      pull: { name: 'Pulled up, slowly', lead: 'What it touches [[turns solid|edge]], and every atom lines up with the [[seed]].' },
+      saw: { name: 'Sawn into slices', lead: 'One crystal, now many thin round slices: [[wafers|wafer]].' },
+      wafer: { name: 'One wafer', lead: '[[Polished|wafer]] until it is a mirror. Every chip begins on one of these.' }
     }
   },
   box: {
@@ -94,11 +94,11 @@ export default {
     keeps: 'What goes in, and how many of each. Finished, it is the machine of the lab.',
     guess: 'The order, and that everything lies on one board. A real one is built in trays, and tried after each.',
     steps: {
-      board: { name: 'An empty board', lead: 'Only the roads are there, in copper.' },
-      packages: { name: '{packages} packages', lead: 'Each is a chip with its memory, brought from another factory.' },
-      coolers: { name: 'The coolers', lead: 'They are taller than all the rest. One is left off, so that you can look in.' },
-      between: { name: 'Switches between them', lead: 'Now every package can reach the memory of every other.' },
-      power: { name: 'Power, and the way out', lead: '{supplies} supplies at one side, the plugs to other machines at the other.' },
+      board: { name: 'An empty board', lead: 'Only the [[roads|road]] are there, in copper.' },
+      packages: { name: '{packages} packages', lead: 'Each is a [[chip with its memory|package]], brought from another factory.' },
+      coolers: { name: 'The coolers', lead: '[[They|cooler]] are taller than all the rest. One is left off, so that you can look in.' },
+      between: { name: 'Switches between them', lead: 'Now every [[package]] can [[reach|between]] the memory of every other.' },
+      power: { name: 'Power, and the way out', lead: '{supplies} [[supplies|supply]] at one side, the [[plugs|port]] to other machines at the other.' },
       on: { name: 'Switched on', lead: 'It draws up to {draws} and weighs {weighs}. It works, and knows nothing yet.' }
     }
   },
@@ -109,11 +109,11 @@ export default {
     words: ['the', 'chip', 'memory', 'waits', 'for', 'adds', 'numbers', 'end'],
     says: 'It says: {said}.',
     steps: {
-      chance: { name: 'It begins with chance', lead: 'Each bar is a number: how well the word in front follows the word at the left.' },
+      chance: { name: 'It begins with chance', lead: 'Each bar is a [[number]]: how well the word in front follows the word at the left.' },
       read: { name: 'It guesses, and is corrected', lead: 'Blue is its guess. Orange is the word that came: that bar grows, the others shrink.' },
       again: { name: '{k} words read', lead: 'The word that comes now gets {right} of its belief. Nobody told it a rule.' },
       says: { name: 'Now it speaks', lead: 'It is still only {count} numbers. Click a word at the left, and it goes on from there.' },
-      many: { name: 'A mind of today', lead: 'One with {numbers} numbers read {read} pieces of words. On one chip: about {years} years.' }
+      many: { name: 'A mind of today', lead: 'One with {numbers} [[numbers|others]] read {read} pieces of words. On one chip: about {years} years.' }
     }
   },
   wafer: {
@@ -121,11 +121,11 @@ export default {
     keeps: 'The size of the wafer, and how many chips this large fit on it, by our own count.',
     guess: 'Which chips fail, and how many. Everything is drawn thicker than it is, and the light really passes a mask four times as large.',
     steps: {
-      blank: { name: 'A bare wafer', lead: 'A little larger than a dinner plate. {dice} chips like the one in the lab fit on it.' },
-      print: { name: 'One chip after another', lead: 'The light draws the same drawing on every chip, one by one.' },
+      blank: { name: 'A bare wafer', lead: 'A little larger than a dinner plate. {dice} chips like the one in the lab fit on [[it|rim]].' },
+      print: { name: 'One chip after another', lead: 'The [[light]] draws the same [[drawing|mask]] on every [[chip]], one by one.' },
       again: { name: 'And again, layer {k}', lead: 'Cover, print, carve, fill, polish, about {drawings} times.' },
-      try: { name: 'Each one is tried', lead: 'Some do not work. A speck of dust is enough.' },
-      cut: { name: 'Cut apart', lead: 'Only now is a chip a thing of its own.' },
+      try: { name: 'Each one is tried', lead: 'Some [[do not work|bad]]. A speck of dust is enough.' },
+      cut: { name: 'Cut apart', lead: 'Only now is a [[chip]] a thing of its own.' },
       pick: { name: 'One chip', lead: 'It has taken months, and it still cannot remember much. It goes to the package.' }
     }
   },
@@ -153,52 +153,43 @@ export default {
   hotter: 'more than {n}\u00a0°C',
   range: '{growFrom} to {growTo}',
   steps: {
-    bare: { name: 'Bare silicon', lead: 'One perfect crystal. Nothing has been drawn on it yet.' },
-    films: { name: 'Films, one on another', lead: 'Two kinds of crystal, grown in turn. Only one of them will stay.' },
-    rowsPrint: { name: 'Light draws', lead: 'Light falls through a mask, and the film under it changes where it lands.' },
-    rowsCarve: { name: 'Carve the rows', lead: 'What the film does not cover is eaten away.' },
-    standCover: { name: 'A gate that will not stay', lead: 'A stand-in is poured over everything. It only keeps the place.' },
+    bare: { name: 'Bare silicon', lead: '[[One perfect crystal|silicon]]. Nothing has been drawn on it yet.' },
+    films: { name: 'Films, one on another', lead: '[[Two|sige]] [[kinds|sheet]] of crystal, grown in turn. Only one of them will stay.' },
+    rowsPrint: { name: 'Light draws', lead: 'Light falls through a [[mask]], and the [[film|resist]] under it changes [[where it lands|lit]].' },
+    rowsCarve: { name: 'Carve the rows', lead: 'What the [[film|resist]] does not cover is eaten away.' },
+    standCover: { name: 'A gate that will not stay', lead: 'A [[stand-in|standin]] is poured over everything. It only keeps the place.' },
     standPrint: { name: 'Light draws again', lead: 'Lines this time: one for every gate.' },
     standCarve: { name: 'Carve the stand-in', lead: 'Five thin walls are left, across all the rows.' },
-    sides: { name: 'A wall on each side', lead: 'A thin wall grows along both sides of every line.' },
+    sides: { name: 'A wall on each side', lead: 'A thin [[wall|spacer]] grows along both sides of every line.' },
     endsCarve: { name: 'Cut away the ends', lead: 'Between the lines the films go, down to the ground.' },
     tuck: { name: 'Tuck in small walls', lead: 'The film that will go is eaten back a little, and walls fill the gaps.' },
-    endsGrow: { name: 'The two ends grow', lead: 'New crystal grows out of the sheets: where current will come in and go out.' },
+    endsGrow: { name: 'The two ends grow', lead: '[[New crystal|doped]] grows out of the [[sheets|sheet]]: where current will come in and go out.' },
     flash: { name: 'The hottest moment', lead: 'One flash of heat wakes the ends up. Everything here must bear it.' },
-    glass: { name: 'Glass, ground flat', lead: 'Every gap is filled, and the top is polished until it is flat.' },
+    glass: { name: 'Glass, ground flat', lead: 'Every gap is [[filled|glass]], and the top is polished until it is flat.' },
     pull: { name: 'Out with the stand-in', lead: 'It has kept the place through the heat. Now it goes.' },
-    free: { name: 'Three sheets hang free', lead: 'Every second film is eaten away. The rest is held only at its ends.' },
-    wrap: { name: 'The gate goes in', lead: 'A skin a few atoms thick, then metal, all the way round each sheet.' },
+    free: { name: 'Three sheets hang free', lead: 'Every [[second film|sige]] is eaten away. The [[rest|sheet]] is held only at its ends.' },
+    wrap: { name: 'The gate goes in', lead: 'A [[skin|oxide]] a few atoms thick, then [[metal|gate]], all the way round each [[sheet]].' },
     holes: { name: 'Holes down to the ends', lead: 'Glass over everything, and light draws where the holes go.' },
-    plugs: { name: 'The switches are done', lead: 'Metal fills the holes. From here on, nothing may be really hot again.' },
+    plugs: { name: 'The switches are done', lead: '[[Metal|contact]] fills the holes. From here on, nothing may be really hot again.' },
     done: { name: 'One finished spot', lead: 'Three layers of wire here. A real chip has fifteen and more.' }
   },
   loops: {
-    cover: { name: 'Cover', lead: 'Glass over everything, for wire layer {k}.' },
+    cover: { name: 'Cover', lead: '[[Glass]] over everything, for wire layer {k}.' },
     print: { name: 'Print', lead: 'Light draws the wires of layer {k}.' },
     carve: { name: 'Carve', lead: 'The drawing becomes trenches, with holes down to the wires below.' },
-    fill: { name: 'Fill', lead: 'Copper goes in, and too much of it.' },
+    fill: { name: 'Fill', lead: '[[Copper]] goes in, and too much of it.' },
     polish: { name: 'Polish', lead: 'Ground flat, and the wires of layer {k} are there.' }
   },
   all: 'A real chip takes a thousand steps or more, over months. These are the kinds of them.',
   marks: {
     films: 'will stay', filmsOut: 'will go', mask: 'the mask', resist: 'the film light changes', standin: 'the stand-in', sides: 'a wall', ends: 'one end', sheets: 'a sheet of silicon', gate: 'the gate', plugs: 'metal', wire: 'copper', glass: 'glass'
   },
-  matter: {
-    silicon: { name: 'Silicon', line: 'The crystal everything is made on.' },
-    sige: { name: 'Silicon with germanium', line: 'A crystal that fits on silicon, and can be eaten away without hurting it.' },
-    sheet: { name: 'A sheet of silicon', line: 'Current will run through it, {thick} thick.' },
-    standin: { name: 'The stand-in', line: 'It keeps the place of the gate while everything is hot.' },
-    spacer: { name: 'A wall', line: 'It keeps the gate away from the ends.' },
-    doped: { name: 'One end', line: 'Silicon with other atoms mixed in, so it always has charge to give.' },
-    glass: { name: 'Glass', line: 'It holds everything, and carries no current.' },
-    oxide: { name: 'The skin', line: 'A few atoms thick: the whole wall between the gate and the sheet.' },
-    gate: { name: 'The gate', line: 'Its voltage decides whether anything gets through.' },
-    contact: { name: 'A plug', line: 'Metal that joins an end to the wires.' },
-    copper: { name: 'Copper', line: 'A wire, made by filling a trench.' },
-    resist: { name: 'The film', line: 'Light changes it. What it covers is not eaten away.' },
-    lit: { name: 'Where the light fell', line: 'This part will be washed off.' },
-    mask: { name: 'The mask', line: 'The drawing of this one layer. Every layer has its own.' }
+  /* looking closely at a thing; the stories themselves are in words/en/stories/fab.js */
+  closer: {
+    hint: 'Click to look closer', ways: 'Also met here', absent: 'It is not in the picture at this moment.', whole: 'All of it again', factory: 'The whole factory', machine: 'The whole machine',
+    watch: 'Watch it happen', works: 'as it works',
+    rooms: { line: 'in the factory', spot: 'at one spot of a chip', crystal: 'the crystal', wafer: 'a whole wafer', join: 'the package', box: 'the machine', mind: 'a small mind', order: 'the floors of a chip' }, order: 'Put its floors in another order',
+    nearer: 'Bring it next door', away: 'Move it away again', few: 'One wafer in a box', many: 'Full boxes again', fewer: 'Begin fewer wafers', all: 'Begin as many again', films: 'Make memory on the chip', none: 'Take the memory off'
   },
   floors: {
     tray: 'Floors to build with',

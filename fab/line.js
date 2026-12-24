@@ -6,22 +6,26 @@ import { createLine, farOf, houseAt, standAt } from '../places/fab/line.js';
 import run, { lapOf, PLACES, codeOf, NAMES, goodAfter, holdsOf, fasterBy, FILMS, TODAY, GOAL, YEAR, BOX, GOOD, FIRST, yearsToGood } from '../engines/lap.js';
 import { runEngine } from '../engines/contract.js';
 import { ACCENT, FLOWS, INK } from '../kit/styles.js';
+import { first } from '../kit/touch.js';
+import { THINGS, meet } from './things.js';
 
-const PACE = 6, SPAN = GOAL.years * YEAR;   // days that go by in a second; and those of the strip
+const FEWER = 0.75, PACE = 6, SPAN = GOAL.years * YEAR;   // days that go by in a second; and those of the strip
 const KIND = { work: ACCENT, box: '#e0dbcd', queue: '#bbb5a6', road: FLOWS.heat };
 const el = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
 const put = (e, k, v) => { if (e[k] !== v) e[k] = v; }, round = v => String(Math.round(v)), in100 = v => round(100 * v);
 
-export function createRedesign({ stage, kit, frame, names, say, still, inside }) {
-  const fresh = () => ({ ...TODAY, floor: [...TODAY.floor] }), scene = createLine(stage, kit), state = fresh(), shown = { ...TODAY }, ways = new Set();
-  /* the machine that is gone into, and how far: 0 the whole factory, 1 before it */
-  let opened = null, want = 0, near = 0;
+export function createRedesign({ stage, kit, frame, names, say, still }) {
+  const fresh = () => ({ ...TODAY, floor: [...TODAY.floor] }), scene = createLine(stage, kit), state = fresh(), shown = { ...TODAY }, ways = new Set(), knobs = {};
+  /* what is looked at closely: { id, i: its place, if it is a machine, part: a part of that machine, n: which one of several, at: the point that was meant };
+     near, 0 to 1: how close the view has come. looks: how it is looked at, eased, so that the view goes over from one thing to the next */
+  let focus = null, want = 0, near = 0, looks = null;
   const panel = el('section', 'knobs'), strip = el('section', 'laps'), canvas = el('canvas'), legend = el('p'), houses = {};
   const knob = (id, min, max, step) => {
     const row = el('label'), head = el('span', 'knob-head'), name = el('b', '', say(`line.${id}`)), value = el('output'), input = el('input');
     Object.assign(input, { type: 'range', min, max, step, value: state[id] });
     input.setAttribute('aria-label', say(`line.${id}`));
     input.addEventListener('input', () => { state[id] = Number(input.value); });
+    knobs[id] = input;
     head.append(name, value); row.append(head, input); panel.append(row);
     return { input, value };
   };
@@ -33,25 +37,54 @@ export function createRedesign({ stage, kit, frame, names, say, still, inside })
   frame.append(panel, strip);
 
   /* the houses, by their names: dragged along the road, or moved with the arrow keys */
-  let drag = null, held = null;
+  let drag = null, held = null, moved = false;
   for (const id of ['masks', 'pack']) {
     const b = houses[id] = el('button', `house ${id}`), n = el('span', '', say(`line.houses.${id}`)), s = el('small');
     b.type = 'button'; b.append(n, s); b.small = s;
     {
       b.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); b.focus(); take(id, e); });
+      b.addEventListener('click', () => { if (!moved) look(id); });
       b.addEventListener('keydown', e => { const by = { ArrowLeft: -0.125, ArrowRight: 0.125 }[e.key]; if (!by) return; e.preventDefault(); e.stopPropagation(); state[id] = Math.max(0, Math.min(1, state[id] + by * (id === 'masks' ? -1 : 1))); });
     }
     names.append(b);
   }
-  /* and the two that stay where they are: a name leads to what is made there */
-  for (const id of ['crystal', 'hall', 'chip']) { const b = houses[id] = el('button', 'house kind'), s = el('small', '', say('line.seen')); b.type = 'button'; b.append(el('span', '', say(`line.houses.${id}`)), s); b.addEventListener('click', () => inside(id)); names.append(b); }
+  /* and those that stay where they are. A name leads to the thing itself */
+  for (const id of ['crystal', 'hall', 'chip']) { const b = houses[id] = el('button', 'house kind', say(`line.houses.${id}`)); b.type = 'button'; b.addEventListener('click', () => look(id)); names.append(b); }
   /* the kinds, by their names: the one with the longest wait says how long. A name leads to its machine */
   const kinds = Object.fromEntries(NAMES.map(k => { const b = el('button', 'house kind', ''), n = el('span', '', say(`line.kinds.${k}.name`)), s = el('small'); b.type = 'button'; b.append(n, s); b.small = s; b.addEventListener('click', () => { const i = state.floor.indexOf(k); if (i >= 0) go(i); }); names.append(b); return [k, b]; }));
-  const go = i => { opened = i; want = 1; };
+  const go = i => { focus = { id: state.floor[i], i, part: null }; want = 1; };
+  /* any other thing: by its key, and the point that was meant, if one was */
+  function look(id, at = null, n = null) {
+    if (NAMES.includes(id)) { go(Math.max(0, state.floor.indexOf(id))); return; }
+    const of = THINGS.line[id].of;
+    if (of) { if (focus?.i === undefined || state.floor[focus.i] !== of) go(Math.max(0, state.floor.indexOf(of))); if (state.floor[focus.i] === of) focus = { ...focus, part: id }; want = 1; return; }
+    const l = lapOf(state);
+    focus = { id, at, n: n ?? (id === 'waits' ? state.floor.indexOf(longestOf(l)) : 0) }; want = 1;
+  }
+  const longestOf = l => NAMES.reduce((a, k) => (l.waits[k] > l.waits[a] ? k : a));
+  const idNow = () => (focus ? focus.part ?? (focus.i === undefined ? focus.id : state.floor[focus.i]) : null);
+  /* what it is made of just now */
+  function boxesNow() {
+    if (!focus) return [];
+    if (focus.part) return scene.partsOf(focus.i, state.floor[focus.i]).find(p => p.id === focus.part)?.boxes ?? [];
+    if (focus.i !== undefined) return [scene.wholeOf(focus.i)];
+    const all = scene.things().filter(s => s.id === focus.id);
+    return (all.find(s => s.n === focus.n) ?? all[0])?.boxes ?? [];
+  }
+  /* how it is looked at: a machine from its front, a part of it from nearer, what runs over the whole floor at the point that was meant */
+  function looksAt() {
+    const q = boxesNow(), box = q.length ? q.reduce((a, b) => a.map((v, k) => (k % 2 ? Math.max(v, b[k]) : Math.min(v, b[k])))) : null;
+    if (focus.i !== undefined) { const p = standAt(focus.i); if (!focus.part || !box) return { x: p.x, y: 2.9, z: p.z + p.to * 0.5, wide: 18, high: 15, tilt: 0.68, turn: 0.42 * p.to }; return { x: (box[0] + box[1]) / 2, y: (box[2] + box[3]) / 2, z: (box[4] + box[5]) / 2, wide: Math.max(10, (box[1] - box[0]) * 1.5), high: 11, tilt: 0.5, turn: 0.42 * p.to }; }
+    if (!box) return looks ?? { x: 0, y: 0, z: 0, wide: 40, high: 20, tilt: 0.6, turn: 0.2 };
+    const most = 40, mid = k => { const a = box[2 * k], b = box[2 * k + 1]; if (b - a <= most) return (a + b) / 2; const v = focus.at?.[k] ?? (a + b) / 2; return Math.max(a + most / 2, Math.min(b - most / 2, v)); }, size = k => Math.min(most, box[2 * k + 1] - box[2 * k]);
+    return { x: mid(0), y: mid(1), z: focus.id === 'track' && focus.at ? focus.at[2] : mid(2), wide: Math.max(12, 1.15 * size(0) + size(2) * 0.45), high: Math.max(8, 1.1 * size(1) + size(2) * 0.6), tilt: focus.id === 'fans' ? 0.42 : 0.6, turn: 0.24 };
+  }
   const per = () => { const a = stage.project(0, 0, 0), b = stage.project(40, 0, 0); return a && b ? 40 / Math.max(1, b[0] - a[0]) : 1; };
-  function take(id, e) { drag = { id, x: e.clientX, from: houseAt(state[id]), per: per() }; }
+  function take(id, e) { moved = false; drag = { id, x: e.clientX, from: houseAt(state[id]), per: per() }; }
   addEventListener('pointermove', e => {
     if (!drag) return;
+    if (Math.abs(e.clientX - drag.x) > 4) moved = true;
+    if (!moved) return;
     const by = (e.clientX - drag.x) * drag.per * (drag.id === 'masks' ? -1 : 1), far = farOf(drag.from + by);
     state[drag.id] = far < 0.06 ? 0 : far;
   });
@@ -89,9 +122,27 @@ export function createRedesign({ stage, kit, frame, names, say, still, inside })
   let judged = null, was = '';
   return {
     scene, panel, strip, state,
-    go, leave() { want = 0; }, inside: () => want > 0, near: () => near, kindAt: () => (opened === null ? null : state.floor[opened]),
-    exchange(kind) { if (opened !== null) state.floor[opened] = kind; },
-    toKind(kind) { const i = state.floor.indexOf(kind); if (i >= 0) { go(i); near = 1; } },
+    go, look, leave() { want = 0; }, inside: () => want > 0, near: () => near, thing: idNow, boxes: boxesNow, open: () => focus?.i !== undefined && near > 0.9,
+    at(id) { look(id); near = 1; looks = null; },
+    /* what lies under a ray: a part of the machine that stands open, a machine, or whatever else stands here; again, the way to look at it */
+    meets(o, d) {
+      const part = focus?.i !== undefined && near > 0.9 ? meet(o, d, scene.partsOf(focus.i, state.floor[focus.i]), first) : null;
+      if (part) return { ...part, go: () => look(part.id) };
+      const i = scene.pick(o, d), m = i === null ? null : { id: state.floor[i], i, boxes: [scene.boxOf(i)] }, other = meet(o, d, scene.things(), first), far = m && first(o, d, [scene.boxOf(i)]).t;
+      if (m && !(other && !other.soft && other.t < far)) return { ...m, go: () => go(i) };
+      return other && { ...other, go: () => look(other.id, other.at, other.n) };
+    },
+    /* what the hand can do to a thing of the factory; the engine says at once what comes of it */
+    acts(id) {
+      const set = (k, v) => { state[k] = v; if (knobs[k]) knobs[k].value = v; }, flip = (k, on, off, a, b) => [{ says: () => say(`closer.${state[k] === on ? b : a}`), on: () => set(k, state[k] === on ? off : on) }];
+      if (NAMES.includes(id)) return NAMES.map(k => ({ says: () => say(`line.kinds.${k}.name`), pressed: () => state.floor[focus.i] === k, on: () => { const f = [...state.floor]; f[focus.i] = k; state.floor = f; focus.part = null; } }));
+      return { masks: () => flip('masks', 0, TODAY.masks, 'nearer', 'away'), pack: () => flip('pack', 0, TODAY.pack, 'nearer', 'away'), track: () => flip('together', 1, BOX, 'few', 'many'), waits: () => flip('start', FEWER, TODAY.start, 'fewer', 'all'), chip: () => [{ says: () => say(`closer.${state.films ? 'none' : 'films'}`), on: () => set('films', state.films ? 0 : Math.round(FILMS / 3)) }] }[id]?.() ?? [];
+    },
+    /* the numbers of its story, as the factory stands */
+    fill(id) {
+      const l = lapOf(state), k = NAMES.includes(id) ? id : null, f = { lap: round(l.days), days: round(l.parts[id]?.days ?? 0), many: k ? round(l.count[k]) : round(state.together), box: round(l.box), queue: round(l.queue), longest: say(`line.kinds.${longestOf(l)}.name`), held: round(holdsOf(state.films)), mind: round(holdsOf(FILMS)) };
+      return k ? { ...f, busy: in100(l.busy[k]), here: round(l.waits[k]) } : f;
+    },
     tipOf(i, taken = false) { const l = lapOf(state), k = state.floor[i], next = say(`line.kinds.${NAMES[(NAMES.indexOf(k) + 1) % NAMES.length]}.name`); if (taken) return { name: say(`line.kinds.${k}.name`), line: say(l.links.some(q => q.includes(i)) ? 'line.joined' : 'line.beside', { next }) }; return { name: say(`line.kinds.${k}.name`), line: say('line.machine', { busy: in100(l.busy[k]), here: round(l.waits[k]), next }) }; },
     /* a machine is taken by hand: over another place it changes places with the one that stands there, and the engine says at once what that does */
     grab(i) { held = { from: i, now: i, floor: [...state.floor] }; },
@@ -109,9 +160,9 @@ export function createRedesign({ stage, kit, frame, names, say, still, inside })
     /* a chip with memory on it has come from the floors of the Package: it is made here */
     films() { if (!state.films) { state.films = 5; films.input.value = 5; } },
     held: () => !!drag || !!held,
-    away() { near = want = 0; for (const b of [...Object.values(houses), ...Object.values(kinds)]) { b.style.opacity = 0; b.style.visibility = 'hidden'; } },
+    away() { near = want = 0; focus = null; for (const b of [...Object.values(houses), ...Object.values(kinds)]) { b.style.opacity = 0; b.style.visibility = 'hidden'; } },
     /* the same factory beside a picture of the chip: guide says where the wafer is */
-    beside(dt, guide) { shown.floor = state.floor; for (const k of ['start', 'together', 'masks', 'pack', 'films']) shown[k] = state[k]; const l = lapOf(shown); return { l, ...scene.update(shown, { dt, still: still(), guide }), opened: null }; },
+    beside(dt, guide) { shown.floor = state.floor; for (const k of ['start', 'together', 'masks', 'pack', 'films']) shown[k] = state[k]; const l = lapOf(shown); return { l, ...scene.update(shown, { dt, still: still(), guide }), looks: null }; },
     /* the picture, for so many seconds more; it says how it wants to be looked at */
     update(dt) {
       const soft = still() ? 1 : 1 - Math.exp(-dt / 0.14);
@@ -119,9 +170,10 @@ export function createRedesign({ stage, kit, frame, names, say, still, inside })
       shown.floor = state.floor;
       const l = lapOf(shown), pace = still() ? 9 : dt / 1.5;
       near = Math.max(0, Math.min(1, near + Math.max(-pace, Math.min(pace, want - near))));
-      if (!near && !want) opened = null;
+      if (!near && !want) focus = looks = null;
+      if (focus) { const to = looksAt(), u = looks && near > 0.02 && !still() ? 1 - Math.exp(-dt / 0.3) : 1; looks = looks ? Object.fromEntries(Object.entries(to).map(([k, v]) => [k, looks[k] + (v - looks[k]) * u])) : to; }
       day = still() ? 0 : (day + dt * PACE) % SPAN;
-      return { l, ...scene.update(shown, { dt, still: still(), day, opened, near }), opened: opened === null ? null : standAt(opened) };
+      return { l, ...scene.update(shown, { dt, still: still(), day, opened: focus?.i ?? null, near }), looks };
     },
     /* names and strip, once the camera stands. true: the words have to be said again */
     after(f, small, tight) {
@@ -131,7 +183,7 @@ export function createRedesign({ stage, kit, frame, names, say, still, inside })
         b.style.opacity = 1 - near; b.style.visibility = near > 0.5 || !at ? 'hidden' : '';
         if (!at) continue;
         b.style.transform = `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px) translate(-50%, ${l.parts[id] ? -100 : 0}%)`;
-        if (!l.parts[id]) { if (small) b.style.visibility = 'hidden'; b.classList.toggle('tight', tight && id === 'chip'); continue; }
+        if (!l.parts[id]) { if (small) b.style.visibility = 'hidden'; continue; }
         if (id === 'pack') put(b.firstChild, 'textContent', say(small ? 'line.houses.packShort' : 'line.houses.pack'));
         put(b.small, 'textContent', say(!small && state[id] ? 'line.far' : 'line.takes', { days: round(l.parts[id].days) }));
       }
@@ -151,16 +203,15 @@ export function createRedesign({ stage, kit, frame, names, say, still, inside })
     },
     /* what the engine says of the line as it is set, in words */
     judge() {
-      const r = runEngine(run, { ...state, floor: codeOf(state.floor) }), key = JSON.stringify(state) + (want ? opened : '');
+      const r = runEngine(run, { ...state, floor: codeOf(state.floor) }), key = JSON.stringify(state);
       if (key === was) return judged;
       was = key;
       const l = lapOf(state), way = `${state.masks ? '' : 'm'}${state.pack ? '' : 'p'}${state.together < 13 ? 's' : ''}${state.start < 0.75 ? 'e' : ''}${state.films ? state.films > FILMS / 2 ? 'F' : 'f' : ''}${state.floor.join() === TODAY.floor.join() ? '' : 'x'}`;
       const years = yearsToGood(l.days, state.films), before = ways.size;
       if (r.passes && !drag && !held) ways.add(way);
-      const kind = want ? state.floor[opened] : null, longest = NAMES.reduce((a, k) => (l.waits[k] > l.waits[a] ? k : a)), named = k => say(`line.kinds.${k}.name`);
+      const longest = longestOf(l), named = k => say(`line.kinds.${k}.name`);
       const f = { days: round(l.days), work: round(l.work), good: round(r.values.good), share: in100(l.wafers), years: years < 10 ? years.toFixed(1) : round(years), longest: named(longest), wait: round(l.waits[longest]), missing: l.missing.map(named).join(', '), layers: round(l.layers), faster: fasterBy(state.films).toFixed(1), films: round(state.films) };
-      const said = { why: r.why, name: say('line.name', f), lead: say(state.films ? 'line.leadOn' : 'line.lead', f), note: say(state.films && r.why !== 'missing' ? `line.${r.why}On` : `line.${r.why}`, f), dare: say(!r.passes ? 'line.dare' : ways.size > 1 ? 'line.moreToo' : 'line.more', { first: in100(FIRST), good: in100(GOOD) }), changed: JSON.stringify(state) !== JSON.stringify(TODAY), kind };
-      if (kind) Object.assign(said, { name: named(kind), lead: say(`line.kinds.${kind}.does`), note: say(l.missing.length ? 'line.missing' : 'line.kind', { ...f, busy: in100(l.busy[kind]), here: round(l.waits[kind]), many: round(l.count[kind]) }) });
+      const said = { why: r.why, name: say('line.name', f), lead: say(state.films ? 'line.leadOn' : 'line.lead', f), note: say(state.films && r.why !== 'missing' ? `line.${r.why}On` : `line.${r.why}`, f), dare: say(!r.passes ? 'line.dare' : ways.size > 1 ? 'line.moreToo' : 'line.more', { first: in100(FIRST), good: in100(GOOD) }), changed: JSON.stringify(state) !== JSON.stringify(TODAY) };
       if (drag || held) was = '';
       strip.setAttribute('aria-label', `${said.name}. ${said.note}`);
       return (judged = said);

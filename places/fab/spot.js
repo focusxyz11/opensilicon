@@ -2,7 +2,6 @@
 
 import { build, COUNT, MATTER, HALF, BACK } from './grow.js';
 import { lookOf, dress } from './look.js';
-import { first } from '../../kit/touch.js';
 
 export function createSpot(stage, kit) {
   const { THREE, scene } = stage, group = new THREE.Group();
@@ -49,12 +48,8 @@ export function createSpot(stage, kit) {
       if (quiet) meshes.mask.visible = meshes.light.visible = false; else { meshes.mask.visible = now.boxes.mask.length > 0; meshes.light.visible = now.boxes.light.length > 0; }
       return quiet ? { ...now, hang: 0, hot: 0 } : now;
     },
-    /* what lies under a ray: the matter, or null */
-    pick(o, d, clear) {
-      let best = null;
-      for (const m of MATTER) { if (m === 'light' || (m === 'glass' && clear > 0.5) || (m === 'mask' && now.hang < 0.5)) continue; const hit = first(o, d, now.boxes[m]); if (hit && (!best || hit.t < best.t)) best = { t: hit.t, matter: m, box: now.boxes[m][hit.i] }; }
-      return best;
-    }
+    /* what can be looked at closely: each matter, all of it. clear: glass that has gone clear is looked through */
+    things: clear => MATTER.filter(m => m !== 'light' && now.boxes[m].length).map(m => ({ id: m, boxes: now.boxes[m], entire: true, ...((m === 'glass' && clear > 0.5) || (m === 'mask' && now.hang < 0.5) ? { grip: [] } : {}) }))
   };
 }
 export { HALF, BACK };
