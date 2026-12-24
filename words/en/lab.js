@@ -126,7 +126,8 @@ export default {
     open: 'Still open',
     met: 'Go and feel it',
     meets: 'It runs into',
-    close: 'Back to where you were',
+    close: 'Back to the {layer}',
+    home: 'Back to the whole stack',
     move: 'Move the picture'
   },
   find: { open: 'Find', placeholder: 'Find a place, a part, a question', none: 'Nothing here by that name yet.' },

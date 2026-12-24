@@ -19,6 +19,8 @@ import { createBoxes } from '../kit/boxes.js';
 import * as THREE from '../kit/vendor/three.min.js';
 import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
 import { plateAt } from '../kit/words.js';
+import { sightAt } from '../kit/question.js';
+import { createDials } from '../kit/dials.js';
 import { LEVEL_IDS } from '../kit/levels.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -199,6 +201,22 @@ test('no question owns a place: several wait in each, most are met in several, a
     assert.ok(won.length, `${q.id} cannot be met`);
     for (const [u, v] of [card.start, won[0]]) { const i = card.input(...[u, v].concat(0.5).slice(0, 2)), r = card.read(judge(i), (k, f) => word(`questions.${q.id}.${k}`, f), i); assert.ok(r.reads.length && typeof r.said === 'string', q.id); for (const [n, k] of r.reads) { assert.ok(n); say(`reads.${k}`); } }
   }
+});
+
+test('a question keeps its place: it opens out of the picture, the layer stays in sight, and is the way back', () => {
+  /* the layer lies at the foot, in the middle, whole, and leaves the question most of the page */
+  for (const [W, H] of [[390, 844], [360, 640], [1100, 800], [1280, 620], [1440, 900], [2560, 1440]]) {
+    const [x0, y0, x1, y1] = sightAt(W, H);
+    assert.ok(Math.abs(x0 + x1 - W) < 1e-6 && y1 < H && y0 > H * 0.8 && y1 - y0 >= 56, `${W} by ${H}`);
+    assert.ok((W - (x1 - x0)) / 2 > 110, `${W}: room for the way back beside it`);
+  }
+  assert.match(word('lab.question.close'), /\{layer\}/, 'the way back says where it goes');
+  /* the title is the words over the picture, grown: both break into the same lines, so the widths go with the sizes */
+  const css = read('kit/style.css'), of = (rule, k) => Number(css.match(new RegExp(`\\n${rule} \\{[^}]*?${k}`))[1]);
+  assert.equal(of('\\.ask-inside h1', 'width: min\\(([\\d.]+)em'), (of('\\.big-ask', 'width: min\\((\\d+)px') - 40) / of('\\.big-ask', 'font: 400 (\\d+)px'));
+  assert.ok(Math.abs(of('\\.ask-inside h1\\.long', 'width: min\\(([\\d.]+)em') - (of('\\.big-ask\\.long', 'width: min\\((\\d+)px') - 40) / of('\\.big-ask\\.long', 'font-size: (\\d+)px')) < 0.05);
+  /* and it is a way that is gone, in and out, never a cut */
+  for (const [a, b] of [[0, 1], [1, 0]]) { const d = createDials(); d.jump('ask', a); d.set('ask', b); let t = 0; while (d.value('ask') !== b) { const was = d.value('ask'); d.tick(1 / 60); t += 1 / 60; assert.ok((d.value('ask') - was) * (b - a) >= 0 && Math.abs(d.value('ask') - was) < 0.02 && t < 3); } assert.ok(t > 1.3 && t < 2.2, `${t.toFixed(1)} s`); }
 });
 
 test('the page is one even sheet: nothing glows, fades or lies behind the words, and the picture never touches them', () => {
