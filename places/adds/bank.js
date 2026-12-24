@@ -1,11 +1,11 @@
 /* The block in memory that adds, Larger than life: one bank. Behind lies the memory. A row of it opens: it stands up as
-   a wall of 16 pieces and burns down like a candle, all of them together, 16 numbers at a time. Each meets a number from
+   a wall of 16 pieces and goes down like a candle, all of them together, 16 numbers at a time. Each meets a number from
    the store that all banks share, and what comes of it goes down the tree of adders, two by two, onto the running total.
    When the row is used up one number leaves, the row closes, and the next one opens.
    Nothing is played: how long opening, using and closing take is engines/bank.js's, to one scale, and every number is
    really worked out there. An orange ball is a number on its way, and its size is how large the number is: two that meet
    make one as large as both. Blue is a part at work, cream remembers, grey waits.
-   By hand: how far down the wall is burned, and one bite at a time. What a hand has set stays. */
+   By hand: how far down the wall is used, and one bite at a time. What a hand has set stays. */
 
 import { createBuilder, createBalls, mix, smooth, wayOf } from '../stack/parts.js';
 import bank, { ABREAST, BITES, HOLDS, OPEN, CLOSE, EACH, DIGITS, rowOf, bite } from '../../engines/bank.js';
@@ -13,7 +13,7 @@ import { first } from '../../kit/touch.js';
 import { labelsOf, part, word } from '../../words/index.js';
 
 const K = 6.4e5, FLOAT = 5e5;          // drawn: nm of the city for the width of a column, and how high over the city it lies
-const MORE = { floor: '#c7c8c8', bed: '#d2cec5', quiet: '#d9cfb8', rail: '#d8cba9', ink: '#a3a099', step: '#bebab1', sign: '#ffffff', dim: '#b9cbf3', mark: '#1f232b' };
+const MORE = { floor: '#c7c8c8', air: '#d5d6d7', bed: '#d2cec5', quiet: '#d9cfb8', rail: '#d8cba9', ink: '#a3a099', step: '#bebab1', sign: '#ffffff', dim: '#b9cbf3', mark: '#1f232b' };
 export const RATE = 5;                 // drawn: ns in a second
 const GROUP = 4, SLOW = 2.1;           // drawn: so many bites go down as one; and how much slower the one that is followed goes
 const FULL = bank.run({ bites: BITES }).values, costOf = bites => bank.run({ bites }).values;
@@ -27,7 +27,7 @@ const keyX = i => 5.95 - i * 0.76 - 0.2 * Math.floor(i / 4), LONG = 15 / FULL.ns
 /* where it stands on the page: as the adder's (places/blocks/adder.js), seen a little lower, so that the wall stands up */
 const TILT = 0.88, AROUND = 0.5, UP = 0.01;   // how tall it is on the page against its width: what lies flat, and what stands
 export function view([x0, y0, x1, y1], { most, least, middle, unit }) {
-  const high = Math.max(1, y1 - y0), wide = Math.max(least, Math.min(x1 - x0, most, high / 0.98 / (AROUND * 0.78 + UP))), deep = Math.max(0.78, Math.min(1.35, (high / wide - UP) / AROUND));
+  const high = Math.max(1, y1 - y0), wide = Math.max(least, Math.min(x1 - x0, most, high / 0.98 / (AROUND * 0.66 + UP))), deep = Math.max(0.66, Math.min(1.6, (high / wide - UP) / AROUND));
   const side = wide > x1 - x0 ? (x0 + x1) / 2 : Math.max(x0 + wide / 2, Math.min(x1 - wide / 2, middle));
   return { span: (RIGHT - LEFT) * 1.09 * K * unit / wide, center: [0, FLOAT + 0.35 * K, ((BACK + FRONT) / 2 * deep + 0.36) * K], tilt: TILT, turn: 0, wide, deep, at: [side, (y0 + y1) / 2] };
 }
@@ -44,7 +44,7 @@ export function createBank(stage, kit) {
   scene.add(group);
   group.visible = false;
   const works = [], add = (tone, ...box) => b.add(tone, ...at(...box)), flat = (x0, x1, z0, z1) => add('ink', x0, x1, Y, Y + 0.05, z0, z1);
-  add('floor', -70, 70, -0.4, 0, -60, 40);
+  const floor = add('floor', -70, 70, -0.4, 0, -60, 40);
   add('bed', LEFT, RIGHT, 0, Y, BACK, FRONT);
   const cell = (r, i, up) => at(xOf(i) - 0.44, xOf(i) + 0.44, Y, Y + mix(0.2, 0.5, up), rowZ(r), rowZ(r) + 0.42);
   const cells = Array.from({ length: ROWS }, (_, r) => Array.from({ length: ABREAST }, (_, i) => b.add('quiet', ...cell(r, i, 0))));
@@ -70,12 +70,12 @@ export function createBank(stage, kit) {
   /* what each does, on its top: a cross for times, and a plus */
   const signs = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: '#fff', roughness: 1 }), 2 * (mult.length + tree.length)), m4 = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
   signs.frustumCulled = false;
-  [...mult, ...tree].forEach((p, k) => { for (const s of [0, 1]) signs.setMatrixAt(2 * k + s, m4.compose(new THREE.Vector3((p.box[0] + p.box[1]) / 2 * K, (Y + 0.505) * K, LEVELS[p.r] * K), turn.setFromAxisAngle(up, (p.r ? 0 : Math.PI / 4) + s * Math.PI / 2), new THREE.Vector3((0.26 + 0.03 * p.r) * K, 0.02 * K, 0.055 * K))); });
+  [...mult, ...tree].forEach((p, k) => { for (const s of [0, 1]) signs.setMatrixAt(2 * k + s, m4.compose(new THREE.Vector3((p.box[0] + p.box[1]) / 2 * K, (Y + 0.505) * K, LEVELS[p.r] * K), turn.setFromAxisAngle(up, (p.r ? 0 : Math.PI / 4) + s * Math.PI / 2), new THREE.Vector3((0.26 + 0.03 * p.r) * K, 0.02 * K, 0.07 * K))); });
   group.add(signs);
   const MOST = 14, balls = createBalls(stage, group, MOST * 2 * ABREAST + 1, 'moves', 0.32);
 
-  /* phase: open, eat, close; q: ns into it; eaten: bites burned, begun: bites sent down, landed: bites in the total; use: as
-     far as a hand lets it burn; mine: null, or how many bites a hand has asked for while time stands still */
+  /* phase: open, eat, close; q: ns into it; eaten: bites used, begun: bites sent down, landed: bites in the total; use: as
+     many as a hand lets it use; mine: null, or how many bites a hand has asked for while time stands still */
   let phase = 'open', q = OPEN * 0.55, eaten = 0, begun = 0, landed = 0, use = BITES, mine = null, k = 0, waves = [], row = rowOf(0), sums = [], leaving = -1, sent = 0, followed = true, said = 0, risen = 0, cut = false, scale = 0, deep = 1, small = false, hot = false, settled = false;
   const total = () => (landed ? sums[landed - 1].total : 0);
   const know = n => { while (sums.length < n) sums.push(bite(row, sums.length, sums.at(-1)?.total)); };
@@ -132,7 +132,7 @@ export function createBank(stage, kit) {
     group.position.set(0, FLOAT * smooth(0.5, 1.4, level), 0);
     if (!held && level > 1.95) { if (still) stand(); else for (let left = Math.min(dt, 2); left > 1e-6; left -= 0.05) step(Math.min(left, 0.05)); }
     const ease = (s, by = dt) => (still || held ? 1 : 1 - Math.exp(-by / s));
-    /* the row: up while it opens, burned from the top, and what is left goes back unused */
+    /* the row: up while it opens, used from the top, and what is left goes back unused */
     const shut = phase === 'close' ? smooth(0, CLOSE * 0.8, q) : 0, open = phase === 'open' ? smooth(0, OPEN, q) : 1 - shut;
     risen = TALL * open * (1 - eaten / BITES);
     const eats = phase === 'eat' && (mine === null ? 1 : waves.length ? 1 : 0), r = (k * 5 + 2) % ROWS;
@@ -146,6 +146,7 @@ export function createBank(stage, kit) {
     /* what works is blue, for as long as a number is in it */
     const busy = [0, 1, 2, 3, 4].map(l => (waves.some(w => w.t > leaves(l) - (l ? REST + 0.08 : MAKE + 0.06) && w.t < leaves(l) + 0.12) ? 1 : 0)), onto = waves.some(w => w.t > LANDS - 0.1) ? 1 : 0;
     const colour = 1 - 0.75 * heat;
+    b.tint(floor, 'floor', 'air', heat);
     for (const p of [...mult, ...tree]) { p.on += (busy[p.r] - p.on) * ease(busy[p.r] ? 0.1 : 0.8); b.tint(p.id, 'wait', 'work', p.on * colour); }
     lines.forEach((l, j) => { const on = j < 4 ? (mult.concat(tree).find(p => p.r === j).on) : tree.at(-1).on; l.forEach(i => b.tint(i, 'ink', 'moves', 0.55 * on * (1 - heat))); });
     /* the total, in digits: what has been added so far, until it leaves */
@@ -168,7 +169,7 @@ export function createBank(stage, kit) {
       for (const { r: l, i, way: to } of LEGS) { const u = (t - leaves(l)) / LEG; if (u > 0 && u < 1) put(to.at(smooth(0, 1, u)), size(w.levels[l][i]) * bulge(u)); }
       const u = (t - leaves(4)) / LAST; if (u > 0 && u < 1) put([0, 0.45, mix(TREE[3] + 0.2, TOTAL - 0.2, smooth(0, 1, u))], size(w.levels[4][0]) * bulge(u));
     }
-    if (leaving > 0 && leaving < 2.4) { const u = leaving / 2.4; put([mix(0, RIGHT + 1.6, smooth(0.08, 1, u)), Y + 0.5 + 0.3 * Math.sin(Math.PI * Math.min(1, u * 3)) , TOTAL], Math.min(0.62, size(sent)) * smooth(0, 0.15, u) * smooth(1, 0.88, u)); }
+    if (leaving > 0 && leaving < 2.4) { const u = leaving / 2.4; put([mix(0, RIGHT + 0.3, smooth(0.08, 0.96, u)), Y + 0.5 + 0.3 * Math.sin(Math.PI * Math.min(1, u * 3)) , TOTAL], Math.min(0.62, size(sent)) * smooth(0, 0.15, u) * smooth(1, 0.84, u)); }
     const last = n; while (n < seen) balls.put(n++, 0, 0, 0, 0); seen = last;
     balls.mesh.scale.z = 1 / deep;
     balls.mesh.material.emissiveIntensity = 0.32;
@@ -194,11 +195,11 @@ export function createBank(stage, kit) {
     const names = labelsOf('blocks', 'adds'), l = (id, x, h, z, text = names[id]) => ({ id, text, at: placed(x, h, z), on: true, beside: true }), end = RIGHT + 0.35, cost = costOf(Math.max(1, phase === 'close' ? begun : use));
     return [l('memory', end, 0.3, -6.3), ...(small || risen < 0.4 ? [] : [l('row', end, Y + Math.min(risen * 0.6, TALL * 0.5), WALL[1])]), l('store', end + 0.55, 0.2, STORE_Z), l('adders', end, 0.3, TREE[1]), l('total', end, 0.3, TOTAL, say('sum', { n: figure(leaving > 0.25 ? 0 : total()) })), ...(small || cut ? [] : [l('time', end, 0.1, TIME + 0.25, say('time', { ns: String(cost.ns) }))])];
   }
-  /* what lies under the pointer. The wall is burned as far down as it is clicked; the multipliers take one bite; an adder
+  /* what lies under the pointer. The wall is used as far down as it is clicked; the multipliers take one bite; an adder
      is the way to what an adder is */
   function pick(o, d, v) {
     const to = [group.position.x, group.position.y, group.position.z], by = [K * scale, K * scale, K * scale * deep], O = o.map((x, i) => (x - to[i]) / by[i]), D = d.map((x, i) => x / by[i]);
-    const wallBox = [-HALF - 0.2, HALF + 0.2, Y, Y + TALL, ...WALL], [zs, ze] = [STORE_Z - 0.3, STORE_Z + 0.3];
+    const wallBox = [-HALF - 0.2, HALF + 0.2, Y, Y + TALL + 0.3, ...WALL], [zs, ze] = [STORE_Z - 0.3, STORE_Z + 0.3];
     const things = [[wallBox, 'row'], ...mult.map(p => [p.box, 'times']), ...tree.map(p => [p.box, 'adder']), [[-HALF - 1.5, HALF + 1.5, Y, Y + 0.32, zs, ze], 'store'], [[-HALF, HALF, Y, Y + 0.3, rowZ(0), rowZ(ROWS - 1) + 0.42], 'memory'], [[keyX(DIGITS - 1) - 0.5, keyX(0) + 0.5, Y, Y + 0.4, TOTAL - 0.4, TOTAL + 0.4], 'total'], [[-7.5, 7.5, Y, Y + 0.13, TIME - 0.2, TIME + 0.2], 'time']];
     const hit = first(O, D, things.map(t => t[0]));
     if (!hit) return null;
