@@ -7,6 +7,8 @@ import { pct, times } from '../kit/say.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), CHEAPEST = 6.8, LEAST = 0.4, HUNGRIEST = 1.5, DOTS = 40, HIGH = Math.log(3.4);
 const H = hands('efficiency', { cheaper: 2, appetite: 1, passed: 1, limit: 2.4 }, (u, v, s) => { s.cheaper = 8 ** (u * 0.92); s.appetite = LEAST + (HUNGRIEST - LEAST) * v; });
+/* which half is missing, in the place of the line that says it is not there yet */
+const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
 export default {
   engine, two: true, better: null,
   get start() { H.begin(); return [0.36, H.s.turn % 3 === 2 ? 0.95 : 0.66]; },
@@ -29,7 +31,9 @@ export default {
     h.hold('limit', { at: grip, near: p => Math.abs(dist(p) - ring) < 13 || Math.hypot(p[0] - grip[0], p[1] - grip[1]) < 24, by: [R / 25, R / 25], to: (p, st) => { st.limit = clamp((dist(p) / R) ** 2, 0.3, 2.7); } });
     g.knob(...grip);
     h.way(cx, B.y - 8, say('labels.today'), 'machine/real.supply', 'c');
-    if (o.values.away > 0.004 && wide) lab(cx, cy + Math.max(ring, s * Math.sqrt(n)) + 10, say('labels.away'), 'c');
+    if (o.values.away > 0.004 && wide) lab(cx, cy + Math.max(R, ring, s * Math.sqrt(n)) + 10, say('labels.away'), 'c');
+    const cheap = i.cheaper >= 3.95, less = o.values.total < 0.995;
+    if (!cheap || !less) saying(say(`labels.${cheap ? 'much' : less ? 'dear' : 'neither'}`));
 
     /* what one answer costs those who ask: the energy in it, and what is kept of the saving */
     if (priced) {
