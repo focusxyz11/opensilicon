@@ -55,6 +55,7 @@ export default {
     if (last !== null && last >= n) last = null;
     const at = last === null ? [x0 + W / 2, y0 + sh / 2] : [place(last)[0], place(last)[1] - size * 0.45];
     h.hold('look', { at, on: [x0, y0, W - 24, sh], jumps: true, by: [Math.max(room, 8), Math.max(room, 8)], to: p => { const k = under([clamp(p[0], x0, X), clamp(p[1], y0, y0 + sh)]); if (k !== null) { looked.add(k); last = k; } } });
+    if (!looked.size && n <= 900) { const k = under([x0 + W * 0.45, y0 + sh * 0.5]); if (k !== null) { c.save(); c.fillStyle = P.accent; c.beginPath(); trace(c, halfOf(k), ...place(k), size); c.fill(); c.restore(); } }   // one of them is offered to the hand
     if (last !== null && o.fits[last]) { const s = Math.max(size, wide ? 58 : 48), y = Math.max(y0 + s, at[1] + size * 0.45); c.save(); c.shadowColor = '#f5f2eb'; c.shadowBlur = 10; c.fillStyle = h.held === 'look' ? P.accent : P.ink; c.beginPath(); trace(c, outline(vaseAt(last)), at[0], y, s); c.fill(); c.restore(); }
     /* its edge, and how far it has to be pulled */
     if (n < ASKED) { const goal = x0 + SW[0] + (SW[1] - SW[0]) * edgeOf(ASKED); g.line([[goal, y0], [goal, y0 + sh]], P.accent, 1.2, [3, 6], 0.7); lab(goal, y0 - 20, whole(ASKED), 'c', false, P.accent); }

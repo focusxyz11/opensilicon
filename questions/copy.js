@@ -43,7 +43,7 @@ export default {
     g.ring(fx, fy, R, P.warm, 1.4, 1, [3, 3]); g.dot(fx, fy, Math.max(1.6, R * TIGHT / i.loose), P.warm);
     h.hold('fan', { at: tip, on: [tip[0] - 26, tip[1] - 26, 52, 52], by: [0, L / 24], to: ([x, y], s) => { s.loose = clamp(Math.atan2(fy - y, Math.max(1, x - fx)) / WIDE, TIGHT, LOOSEST); } });
     g.knob(...tip);
-    h.way(fx - R, gy - 26, say('labels.exact'), 'mind/stack.machine');
+    h.way(fx - R, gy - 26, say('labels.exact'), 'gate/stack.switch');
     /* the five copies: what each should write, pale; its arms; what it writes; and its lessons, a tick for every five */
     const shape = lineOf(o.mind, line.ring), [X, Y] = [0, 1].map(j => shape.map(p => p[j])), mid = [X, Y].map(l => (Math.min(...l) + Math.max(...l)) / 2), room = ch - (tall ? 38 : 44), s = Math.min((cw - 30) / Math.max(0.4, Math.max(...X) - Math.min(...X)), (room - 14) / Math.max(0.4, Math.max(...Y) - Math.min(...Y))) * (wide ? 0.82 : 1);
     o.copies.forEach((copy, k) => {
