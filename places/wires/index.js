@@ -1,7 +1,6 @@
-/* The wires on the way down, from the thick ones at the top to the finest over the gates: eighteen layers, each a mesh, lifted
-   off one after another as the view narrows; the fifteen of the piece are drawn apart. Through all of them runs the
-   supply's own wire, lit, brighter the higher the voltage. Where each wire lies: tracks.js. The sizes, and when a
-   layer lifts: places/chip/size.js. The chip they lie on, and the camera's way: places/chip/index.js. */
+/* The wires on the way down: eighteen layers, each a mesh, lifted off one after another as the view narrows; the fifteen of
+   the piece are drawn apart. Through all of them runs the supply's own wire, lit, brighter the higher the voltage. Where
+   each wire lies: tracks.js. Sizes, and when a layer lifts: places/chip/size.js */
 
 import { LAYERS, STACK_TOP, COAT, LIFTS, PIECE, halfOf } from '../chip/size.js';
 import { wiresOn, cutOpen, supplyPath, OPEN } from './tracks.js';
@@ -21,7 +20,7 @@ const RAIL_Z = BARED - SIZE.wirePitch * 0.25 + 9 * SIZE.wirePitch;   // the gate
 export const liftsAt = span => LIFTS.map(l => Math.max(0, Math.min(1, (Math.log(l.from / span) / Math.log(l.from / l.to) - HELD) / (1 - HELD))));
 const LIFT_OF = LAYERS.map((_, i) => LIFTS.findIndex(l => l.layer === i));
 
-/* the ground under the wires: it goes down below the lowest of them once that is the last, and then it goes and bares the switches */
+/* the ground under the wires sinks below the last of them, then goes and bares the switches */
 export const BARE = [700, 470], SEEN = 1350, groundAt = span => FLOOR - (LAYERS[1].y - LAYERS[0].y - 6) * smooth(1300, 950, span);
 /* how far the wiring round the piece has sunk, and how far the piece is drawn apart, 0 to 1 */
 export const sunkAt = span => smooth(2.1e4, 1.15e4, span);
@@ -41,7 +40,7 @@ export function createWires(stage, group, kit, half) {
   const { THREE } = stage, { litLook, light } = lamps(THREE, kit), pale = new THREE.Color('#9b9288'), shade = new THREE.Color('#7d756c');
   let hot = null, apartNow = 0;
 
-  /* a mesh a layer: its wires, and on it the supply's own wire with the via down to the next */
+  /* a mesh a layer, and the supply's own wire with its via down to the next */
   const path = Object.fromEntries(supplyPath(RAIL_Z).map(p => [p.layer, p]));
   /* the supply is what is followed: nothing that crosses it hides it */
   const line = m => { m.depthFunc = THREE.AlwaysDepth; return m; };
@@ -64,7 +63,7 @@ export function createWires(stage, group, kit, half) {
     w.boxes = [];
     /* the supply's track is left free for it */
     const across = L.along === 'x' ? mine.from[1] : mine.from[0];
-    /* a wire's heat is its length, against the longest a view of this layer holds; a power wire is not flipped */
+    /* a wire's heat is its length, against the longest in view; a power wire is not flipped */
     const warmth = [];
     let k = 0;
     for (let t = -tracks; t <= tracks && k < room; t++) {
@@ -101,7 +100,7 @@ export function createWires(stage, group, kit, half) {
     const y = litY(i, apart), from = 3.8e4 * 0.33 ** ((PIECE.top - i) / PIECE.top);
     const come = i === 0 ? smooth(2700, 1950, span) * (1 - leave) : i > PIECE.top ? smooth(1.5, 4, LAYERS[i].pitch * perNm) : smooth(from, from * 0.75, span);
     w.lit.opacity = come * (i ? (i > PIECE.top ? smooth(1.05e4, 1.5e4, span) : 1 - smooth(0.5, 2.2, i - left)) * smooth(650, 1050, span) : 1);
-    w.run.visible = w.lit.opacity > 0.004;
+    w.run.visible = w.lit.opacity > 0.004; w.lit.depthWrite = w.lit.opacity > 0.3;
     if (!w.run.visible) return;
     w.lit.depthFunc = i || span > 1100 ? THREE.AlwaysDepth : THREE.LessEqualDepth;   // by the gate the rail lies among the gate's own wires
     w.run.position.y = y;
@@ -109,7 +108,7 @@ export function createWires(stage, group, kit, half) {
     kit.sent(w.run);
     const seen = w.lit.opacity; light(w.lit, power); w.lit.opacity = seen;
   }
-  /* what of it is to be seen just now, in boxes */
+  /* whether it is to be seen there just now */
   const shines = i => wiring[i].run.visible && wiring[i].lit.opacity > 0.3;
 
   /* state: { span, height, dt, power, leave, as for the chip; done: how far each lift has gone; apart, sunk; perNm: pixels for a nm } */
@@ -128,7 +127,7 @@ export function createWires(stage, group, kit, half) {
       if (!w.inPiece) lay(w, i, Math.min(half * 0.95, 1.25 ** Math.ceil(Math.log(span * 2) / Math.log(1.25))));   // laid again only when the view has narrowed by a fifth
       if (i === 0) w.wires.position.y = rise(l);
       w.look.opacity = o; w.look.depthWrite = o > 0.5;   // what is nearly gone hides nothing
-      /* the uppermost layers have the colour of copper; the further one lies under them, the more it rests */
+      /* the further a layer lies under the uppermost, the more it rests */
       const deep = w.inPiece ? smooth(0.2, 3.6, left - i) : 0;
       w.look.color.lerp(shade, w.inPiece ? 0.16 : 0.28);
       w.look.userData.side.lerp(w.look.color, i ? 0.42 : 0.6);
@@ -175,12 +174,12 @@ export function createWires(stage, group, kit, half) {
   /* the lit supply as it is to be seen, by the piece without the thick wires over it */
   function supplyBoxes(span) {
     const seen = cut(span), thick = span > 1.2e4, all = LAYERS.map((_, i) => i).filter(i => (thick || i <= PIECE.top) && wiring[i].run.count), on = all.filter(shines);
-    return (on.length ? on : all).flatMap(i => supplyOn(i, apartNow).filter(Boolean).map(b => seen(b, litY(i, apartNow)))).filter(Boolean);
+    return (on.length ? on : all).flatMap(i => supplyOn(i, apartNow).filter(Boolean).flatMap(b => (i ? [b] : [...Array(11).keys()].map(k => [400 * k - 2200, 400 * k - 1800, ...b.slice(2)])).map(p => seen(p, litY(i, apartNow))))).filter(Boolean);   // the rail in pieces, so that no wide edge comes with it
   }
   /* where the wires that can be looked at closely lie (kit/things.js), in a view `span` wide */
   function spots(span) {
     const box = (id, name, boxes, more) => ({ id, name, boxes, at: middle(boxes), ...more }), far = span * 0.7, seen = cut(span);
-    /* two of the long wires that the wider ones over them leave bare: a power wire, and one that carries signals */
+    /* two of the long wires: one for power, one for signals */
     if (span > 1.2e4) {
       const i = PIECE.top + 1, w = wiring[i], y = yOf(i, apartNow);
       if (!w.boxes) lay(w, i, span * 2);
@@ -189,7 +188,7 @@ export function createWires(stage, group, kit, half) {
         return !b ? [] : box(id, null, [seen(b, y)], { as: id === 'power' ? ['supply'] : [], fill: layerSays(i, LAYERS[i].wide * b.wide) });
       });
     }
-    /* the piece: of the layers that still lie, the uppermost drawn one and an upper published one, each whole but for the open corner; and the supply through all of them */
+    /* the piece: of the layers that still lie, the uppermost drawn one and an upper published one, each whole but for the open corner */
     const lie = i => i >= 0 && liftsAt(span)[LIFT_OF[i]] === 0, under = i => { while (i > 0 && !lie(i)) i--; return i; };
     const sheet = (id, name, i) => {
       const s = halfOf(i), t = LAYERS[i].tall, y = yOf(i, apartNow), boxes = [seen([-s, OPEN, 0, t, -s, s], y), seen([OPEN, s, 0, t, -s, OPEN], y)], d = Math.min(s, far) / 2;
