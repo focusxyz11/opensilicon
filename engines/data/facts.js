@@ -608,6 +608,30 @@ export const FACTS = [
     url: 'https://ewh.ieee.org/soc/cpmt/presentations/cpmt1104b.pdf',
     verified: '2026-12-24',
     figures: { pitch: { value: 210, unit: 'µm' }, through: { value: 10, unit: 'µm', note: 'more than this' } }
+  },
+  {
+    id: 'adders-in-memory',
+    topic: 'new machines',
+    value: 'One sum for every byte read; the switches of a memory chip are 3 times slower and fit 10 times less closely, and a quarter of it at most is given to adders',
+    detail: 'Of the memories with adders that one can buy, in a study that compares them with adders on a chip beneath (table 2 and section 3.2). A quarter is what SK hynix suggests, so that the memory does not lose too much room.',
+    kind: 'peer', published: '2025-06-21', source: 'Li and others, ISCA (2025)', url: 'https://doi.org/10.1145/3695053.3731008', verified: '2026-12-24',
+    figures: { slower: { value: 3, unit: 'times' }, looser: { value: 10, unit: 'times' }, room: { value: 25, unit: '% of a memory chip' } }
+  },
+  {
+    id: 'doors-or-adders',
+    topic: 'new machines',
+    value: 'Under a bank of 256 MB there are 6.76 mm². With 128 ways up, their controls take 4.6% of it; with 1,024 they take 40.2%, and less is left for adders',
+    detail: 'The same study: the controls from a chip its authors had made at 40 nm, the adders from a design for it. Each way carries 0.4 billion bits a second, for 0.88 pJ each. Most sums a second under one bank, as its table 6 allows: 256, 205, 154 and 102 billion with 128, 256, 512 and 1,024 ways.',
+    kind: 'simulated', published: '2025-06-21', source: 'Li and others, ISCA (2025)', url: 'https://doi.org/10.1145/3695053.3731008', verified: '2026-12-24',
+    figures: { bank: { value: 0.25, unit: 'GB' }, banks: { value: 16, unit: 'banks a piece' }, room: { value: 6.76, unit: 'mm²' }, rate: { value: 0.4, unit: 'Gb/s' }, energy: { value: 0.88, unit: 'pJ a bit' }, least: { value: 128, unit: 'ways' }, most: { value: 1024, unit: 'ways' } }
+  },
+  {
+    id: 'whole-or-tried',
+    topic: 'new machines',
+    value: 'Two whole wafers joined at once are quick and exact, but good pieces may meet bad ones; single pieces can be tried first',
+    detail: 'From a model of what goes wrong when copper is joined to copper. It takes one particle on every 10 cm², and one the size of a thousandth of a millimeter can leave a gap hundreds of times as wide.',
+    kind: 'peer', published: '2025-10-20', source: 'Chen and Gupta, arXiv (2025)', url: 'https://arxiv.org/abs/2511.05506', verified: '2026-12-24',
+    figures: { particles: { value: 0.1, unit: 'on a cm²' } }
   }
 ];
 

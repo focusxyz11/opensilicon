@@ -13,11 +13,12 @@ import { WIDE, DEEP, X, Z, createBuilder, mix, smooth } from './parts.js';
 import { mind, machine, pack, chip } from './upper.js';
 import { block, gate, switch_, atom } from './lower.js';
 import adds from './adds.js';
+import beneath from './beneath.js';
 import { LAYERS, MACHINES } from '../../lab/atlas.js';
 import { INK, HEATS } from '../../kit/styles.js';
 import { first, meets } from '../../kit/touch.js';
 
-const BUILD = [mind, machine, pack, chip, block, gate, switch_, atom], OTHER = { adds };
+const BUILD = [mind, machine, pack, chip, block, gate, switch_, atom], OTHER = { adds, beneath };
 export const COUNT = BUILD.length, PITCH = 18.5, THICK = 2;
 export const heightOf = i => (COUNT - 1 - i) * PITCH;
 /* how the pile is looked at, and each plate when it stands alone: tilt, turn, and the middle of it. wide, high: how much
