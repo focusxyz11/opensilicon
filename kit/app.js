@@ -29,7 +29,7 @@ import { byKey, byName as spotNamed } from './things.js';
 import { ADDRESSES, PLACES, LAYERS, DIVE, INSIDE, FINDINGS, MACHINES, QUESTIONS, HOME, STACK, alike, askAt, asksOf, isLong, find, has, of, onStack, placeAt, placesOf, standing } from '../lab/atlas.js';
 import { PULL, asItIs, changeOf, changedIn, changes, sliderAt, withWhat } from '../lab/sliders.js';
 import { alsoAt, linksOf, splitThing, thingsAt, whereIs } from '../lab/things.js';
-import { again, batchOf, beginsAt, elsewhere, freshAt, load, save } from './visit.js';
+import { again, batchOf, beginsAt, elsewhere, experiment, freshAt, keepUse, lendAgain, load, save, takeUp, written } from './visit.js';
 import { valuesAt, jobAt, waitAt } from '../lab/numbers.js';
 import { downOf, labelsOf, part, speak, speaking, storyOf, takesOf, word, wordsAt } from '../words/index.js';
 import { LEVEL_IDS, weightsAt } from './levels.js';
@@ -83,9 +83,11 @@ const WAYS = DIVE.map(p => p.zoom), TOP = WAYS[0], END = WAYS.at(-1), DEEPER = I
 /* what the visitor sets, in the picture or in the words: how many answers the machine writes at once; the supply, how
    many switches a chip holds, how long it is used. The engines answer from it: how much of the machine waits and where
    that comes from, the heat of a flip, and which chips still work */
-const set = asItIs();
+takeUp();
+const used = experiment();   // what was asked for and built in the fab, or came by a link, goes on here
+const set = { ...asItIs(), ...('answers' in used && { answers: used.answers }), ...('high' in used && { high: used.high }) };
 /* one layer of one machine is changed at a time (lab/sliders.js). whose: which machine that is; moved: what of it, by its ids; changed: that layer, or null */
-let whose = 0;
+let whose = used.high > PULL.high.start ? MACHINES.findIndex(m => 'high' in changes(m.id)) : 0;
 const changeIn = m => (m === whose ? changeOf(MACHINES[m].id, set) : {}), moved = (m = 0) => (m === whose ? changedIn(MACHINES[m].id, set) : []), changed = (m = 0) => changes(MACHINES[m].id)[moved(m)[0]] ?? null;
 const waitsAt = answers => MACHINES.map((_, m) => waitAt(answers, m, changeIn(m)));
 let waits = waitsAt(set.answers), untouched = waits[0];   // how each machine does at that, and today's with nothing changed in it
@@ -127,6 +129,7 @@ function tell() {
 function pull(k, v) {
   if (set[k] === v) return;
   set[k] = v;
+  if (k === 'answers' || k === 'high') keepUse({ [k]: v });
   /* a slider that changes a machine: whatever else was changed is as it was */
   const at = [aim.made, ...MACHINES.keys()].find(m => k in changes(MACHINES[m].id));
   if (at !== undefined) { if (v !== PULL[k].start) for (const x of MACHINES) for (const other of Object.keys(changes(x.id))) if (changes(x.id)[other] !== changes(MACHINES[at].id)[k]) set[other] = PULL[other].start; whose = at; }
@@ -135,6 +138,9 @@ function pull(k, v) {
 }
 /* what one word takes at a layer: another machine says it in its own way, and so does a layer that was changed by hand */
 const takesNow = (id, m) => (!m && changed() === id ? takesOf(id, 'today', numbers, 'changed') : takesOf(id, MACHINES[m].id, numbers));
+/* the address that brings the visitor's machine, as it is asked for now, to somebody else; and what came that way, as it came */
+const linkTo = e => { const to = new URL(location.href); to.search = `?made=${written(e)}`; to.hash = hashOf(`whole/stack~${MACHINES[2].id}`); return to.href; };
+const asItCame = () => { const { lent, ways, own } = experiment(); lendAgain(lent); if (lent.ways !== ways || lent.own !== own) return location.reload(); pull('answers', lent.answers); pull('high', lent.high); };
 const asItWas = () => { for (const k of moved(whose)) pull(k, PULL[k].start); };
 
 /* where the visitor wants to be, on every dial (lab/atlas.js, where); the dials get there in order (steer) */
@@ -170,6 +176,7 @@ const frame = createFrame(host, {
 let named = null;   // the layer whose name is pointed at
 const spine = createSpine(host, { onGo: layer, onHome: () => go(onIt(-1)), onOver: i => { named = i; } });
 const words = createWords(host, {
+  linkTo, asItCame,
   onPull: pull,
   onTrouble: () => go(onIt(trouble(aim.made))),
   onMachine: made => { if (changed()) asItWas(); if (made || aim.made) go(onIt(aimed(), made)); },
@@ -823,6 +830,7 @@ function tick(now) {
   document.body.classList.toggle('changing', up > 0.5 && V('made') !== aim.made);
   /* where the machine is held up is said at that layer, on its plate and inside it */
   words.trouble(which || up > 0.5 || here_.layer === problem || changed() === c.place ? { changed: !which && changed() === c.place, here: !whole && here_.layer === problem, layer: word(`${LAYERS[problem].id}.rail`), why: word(`${which ? MACHINES[which].id : 'lab.frame'}.${limit}`), whole, home: !!which, ...(up > 0.5 || which || changed() ? answerTo(which, limit) : { other: null }) } : null);
+  { const { ways, own = 1, lent } = whole && which === 2 ? experiment() : {}; words.experiment(ways ? { own, ways, answers: set.answers, high: set.high, lent } : null); }
 
   /* stay at a place a little, and the browser keeps that you have been there */
   const settled = up > 0.5 ? up === 1 && (open === 0 || open === 1) && Number.isInteger(deep) && V('made') === aim.made && !V('swap') : up === 0 && zoom === aim.zoom && Number.isInteger(level) && V('made') === aim.made && !V('swap');

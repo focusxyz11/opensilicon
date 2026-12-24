@@ -17,17 +17,32 @@ export default {
   far: { name: 'How far things have to travel', share: '{far}% of the way' },
   spends: '{n} on moving, for 1 on calculating',
   borrow: {
-    put: 'Put this gate into the machine', back: 'Give it back', whole: 'What did it do to the whole?', pull: 'Pull it over the line', held: 'Let go of it over today\'s machine.',
-    machine: 'With a borrowed gate', chips: '{alive} of {chips} chips still work', supply: 'Voltage of its switches', volts: '{volts} V',
-    joules: 'joules a word', before: 'Today\'s machine', after: 'with a borrowed gate',
-    name: 'A borrowed gate', guess: 'That it is as quick as today\'s switch, and that two of them differ as much. Nobody has built one like it.',
-    keeps: 'What it saves is calculated by the law of the race. How low it may go is calculated as for today\'s switch: the push gets smaller, the difference between two switches does not.',
-    first: 'Its charges move as one now, so it needs far less push. Lower the voltage.',
-    saves: 'A word takes {joules} joules now, not {was}. But it comes no sooner: still {words} a second.',
-    dies: 'Too low. No two switches are quite alike, and now that decides. Which voltage is still safe?',
-    wholeName: 'One part from a brain', wholeFirst: 'The gate is in, but its voltage is as high as before. Go to the Switch and lower it.', wholeLead: 'A word takes {joules} joules, not {was}, and comes no sooner. The problem never was at the Switch.', wholeDies: 'At {volts} volts too many chips fail. Go to the Switch and give it more.',
-    packageLead: 'Calculating is nearly free now, so moving is all that is left. A better switch does not shorten the way.',
-    much: 'a borrowed gate', of: 'at {volts} volts, not {top}'
+    back: 'Give it back', whole: 'What did it do to the whole?', where: 'Where is the problem now?', pull: 'Pull it over the line', held: 'Let go of it over today\'s machine.',
+    chips: '{alive} of {chips} chips still work', joules: 'joules a word', words: 'words a second', together: 'words a second, all together', before: 'Today\'s machine', wholeName: 'One part from a brain',
+    supply: { name: 'Voltage of its switches', at: '{volts} V' }, answers: { name: 'Answers at once', at: '{answers}' },
+    gate: {
+      put: 'Put this gate into the machine', machine: 'With a borrowed gate', after: 'with a borrowed gate', name: 'A borrowed gate',
+      keeps: 'What it saves is calculated by the law of the race. How low it may go is calculated as for today\'s switch: the push gets smaller, the difference between two switches does not.',
+      guess: 'That it is as quick as today\'s switch, and that two of them differ as much. Nobody has built one like it.',
+      first: 'Its charges move as one now, so it needs far less push. Lower the voltage.',
+      saves: 'A word takes {joules} joules now, not {was}. But it comes no sooner: still {after} a second.',
+      dies: 'Too low. No two switches are quite alike, and now that decides. Which voltage is still safe?',
+      wholeFirst: 'The gate is in, but its voltage is as high as before. Go to the Switch and lower it.',
+      whole: 'A word takes {joules} joules, not {was}, and comes no sooner. The problem never was at the Switch.', wholeDies: 'At {volts} volts too many chips fail. Go to the Switch and give it more.',
+      package: 'Calculating is nearly free now, so moving is all that is left. A better switch does not shorten the way.',
+      much: 'a borrowed gate', of: 'at {volts} volts, not {top}'
+    },
+    contact: {
+      put: 'Put this contact into the machine', machine: 'With borrowed contacts', after: 'with borrowed contacts', name: 'Borrowed contacts',
+      keeps: 'What it gains and what it loses is calculated by the law of the race, for the machine that comes nearest to it: small adders inside the memory. One like that has been built, to try it.',
+      guess: 'That both are one idea. A real contact needs no adder: its strength alone does the sum. And the machine is one small sample, copied until it is as large as today\'s.',
+      first: 'Numbers are used where they lie, so a word comes {sooner} times sooner. Now ask for more answers at once.',
+      more: 'With {answers} answers at once, each reads everything again. The lead gets smaller. When is it gone?',
+      many: 'With {answers} answers at once today\'s machine is ahead: it reads once for all. A brain has only one who asks.',
+      whole: '{after} words a second, not {before}, for {joules} joules a word, not {was}. This part went where the problem was.',
+      package: 'The road is quiet: only answers cross. What takes longest now is the big chip\'s own work.', packageLater: 'The road is quiet: what it has learned stays in the memory, and only answers cross.', packageAt: 'A quiet road',
+      switch: 'The problem is here now. The adders lie in the memory, and switches that keep well are slow.'
+    }
   },
   layers: {
     whole: {
@@ -63,10 +78,10 @@ export default {
       keeps: 'That it is folded, and how thin it is: about {thick} mm. Each dark dot stands for very many cells.', guess: 'The shape of these folds, and where they light up.'
     },
     blocks: {
-      name: 'Where it remembers', lead: 'Each contact point keeps a memory and uses it on the spot. In the machine numbers wait here and are added there.',
-      brain: 'Memory and work in one place', machine: 'Two places, and a road', much: 'contact points', of: 'that remember where they work',
+      name: 'Where it remembers', lead: 'Where two cells touch, the strength of the contact is the memory. It is used on the spot; a machine must fetch.',
+      brain: 'Memory and work in one place', machine: 'Two places, and a road', much: 'contacts', of: 'that remember where they work',
       down: 'The cell this branch belongs to', next: 'the whole cell',
-      keeps: 'That larger contact points are as a rule stronger ones, and that they change as one learns.', guess: 'This branch, where its points stand, and their rhythm. It is slowed down.'
+      keeps: 'That larger contacts are as a rule stronger ones, and that they change as one learns.', guess: 'This branch, where its contacts stand, and their rhythm. It is slowed down.'
     },
     gate: {
       name: 'Something decides', lead: 'A nerve cell listens to thousands of others, and fires when enough have spoken. A gate listens to two.',
@@ -86,7 +101,7 @@ export default {
       keeps: 'That a grain of sodium wears {waters} waters.', guess: 'Where each water is. There is also far too much salt here for so little water, so that you find some.'
     }
   },
-  labels: { words: 'the words so far', web: 'the web', heart: 'the great vessels', fibres: 'long fibres', region: 'a region', sheet: 'the sheet', cut: 'cut open', contact: 'a contact point', branch: 'a branch', body: 'it decides', listens: 'it listens', speaks: 'it speaks', arm: 'an arm', fat: 'fat', joined: 'joined charges', salt: 'sodium', coat: 'its coat' },
+  labels: { words: 'the words so far', web: 'the web', heart: 'the great vessels', fibres: 'long fibres', region: 'a region', sheet: 'the sheet', cut: 'cut open', contact: 'a contact', branch: 'a branch', body: 'it decides', listens: 'it listens', speaks: 'it speaks', arm: 'an arm', fat: 'fat', joined: 'joined charges', salt: 'sodium', coat: 'its coat' },
   parts: {
     mind: {
       words: { name: 'The words so far', line: 'What has been heard. The next one is still missing.', story: 'The same tablets as in the machine. Each word that comes wakes some places of the web behind it, and what they do together brings up a next word.' },
@@ -105,9 +120,9 @@ export default {
       cut: { name: 'Cut open', line: 'Dark: cells. Pale, under them: fibres.', story: 'The cells lie outside and their wiring inside, so two cells on both sides of a fold are close. A chip does it the other way round: its switches lie at the bottom, and its wires over them.' }
     },
     blocks: {
-      contact: { name: 'A contact point', line: 'How strong it is, is what it remembers.', story: 'Where another cell\'s ending meets this branch. A strong point passes on more than a weak one, so to use the memory is to calculate with it. Nothing has to be fetched. Memory that adds goes the same way.' },
+      contact: { name: 'A contact', line: 'Two cells touch here. How strongly, is what is remembered.', story: 'Its other name is synapse. A strong one passes on more of a signal than a weak one, so to use the memory is to calculate with it, and nothing has to be fetched. Memory that adds goes the same way.' },
       ending: { name: 'Another cell\'s ending', line: 'It passes a pulse on, though often it does not.', story: 'What comes along the fibre does not cross by itself: the ending has to let go of a little matter, and often it does not. The brain lives with that. A chip that lost so much on its way would be thrown away.' },
-      branch: { name: 'A branch of one cell', line: 'It gathers what all its points bring.', story: 'Whatever comes in at its points runs together here and on toward the cell\'s body. That is the adding: no adder does it, the branch does, by being one piece.' }
+      branch: { name: 'A branch of one cell', line: 'It gathers what all its contacts bring.', story: 'Whatever comes in at its contacts runs together here and on toward the cell\'s body. That is the adding: no adder does it, the branch does, by being one piece.' }
     },
     gate: {
       body: { name: 'Where it decides', line: 'If enough comes in at once, it fires.', story: 'What all branches bring meets here. Below a certain point nothing happens, over it a whole pulse goes out, never half of one. That is what it has in common with a gate: many may come in, but one clear answer goes out.' },

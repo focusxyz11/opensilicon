@@ -43,6 +43,11 @@ export default {
     bumps: 'The large bumps: Xilinx, 2011, for another package.',
     skin: 'What a thin skin lets through: our own sum, with the wall that Yang, Niimi and Lucovsky measured in 1998.'
   },
+  made: {
+    yours: 'Yours: {line}, {ways} down.', lent: 'Sent to you: {line}, {ways} down.', other: 'Changed: {line}, {ways} down.',
+    finest: 'the finest line', old: 'an old line', ways: '{n} ways', one: 'one answer', many: '{n} answers', high: '{n} pieces high',
+    back: 'Back to {back}', link: 'Copy a link', copied: 'Link copied', above: 'It is in the address bar'
+  },
   facts: {
     'ibm-2nm-nanosheet': "IBM's 2 nm nanosheet transistor, in cross-section",
     'intel-4-wiring': "Intel 4's wiring: eighteen layers of metal, the lowest at a 30 nm pitch",
