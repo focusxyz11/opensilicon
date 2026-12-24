@@ -1,6 +1,9 @@
 /* The words of one machine, in English: memory with its adders beneath, on a chip of their own. As in words/en/adds.js: `says`
    holds what the whole of it and each layer says; the rest only what is other than today's. `takes`, read from the top, is one
-   chain of reasons. It is the machine that a visitor makes in the fab, and its numbers are the visitor's. Strings only. */
+   chain of reasons. It is the machine that a visitor makes in the fab, and its numbers are the visitor's. Strings only.
+   What is built inside it: words/en/beneath-inside.js. */
+import inside from './beneath-inside.js';
+
 export default {
   rail: 'Adders beneath',
   line: 'adders on a chip of their own, right under the memory',
@@ -18,7 +21,7 @@ export default {
   takes: {
     package: { much: 'only answers', of: 'cross the road' },
     chip: { much: 'so {piecesBeneath} pieces', of: 'each lie on a chip that adds' },
-    blocks: { much: '{waysBeneath} ways', of: 'down from every bank, read once' },
+    blocks: { much: '{waysBeneath} ways', of: 'down from each bank' },
     switch: { much: 'and fast switches', of: 'for a fast line makes them' }
   },
   down: {
@@ -91,14 +94,14 @@ export default {
     },
     blocks: {
       name: 'Read once, used by all',
-      lead: 'Each number runs past every row of adders. Each row writes another answer.',
+      lead: 'Each number runs past every row. Each row writes another answer.',
       body: [
         'Numbers fall by [[the ways|ways]] at the back. Every way has [[a control|controls]] that opens it at the right moment. Then each number runs forward, and every row of [[adders]] takes it with it, one after the other.',
         'That is the whole difference. In memory that adds, a second answer has to read everything again. Here it only needs another row.',
-        'But look at the room. The controls take {controlsBeneath} of it. With fewer ways there would be room for more adders, and they would wait longer for their numbers. You can move that line yourself, in the fab.'
+        'But look at the room. The controls take {controlsBeneath} of it. With fewer ways there would be room for more adders, and they would wait longer for their numbers. Inside you can move that line yourself.'
       ],
       turn: 'Go to the fab and halve the ways. What happens to one answer, and what to many?',
-      asks: ['What is one of these adders made of?', 'How did the adders in the memory do it?'],
+      asks: ['What is one of these adders made of?', 'What happens to one number on its way?'],
       keeps: 'How much of the room the controls take, and that each number read serves every answer.',
       guess: 'How the adders are laid out, how many rows there are, and the time: slowed down very far.'
     },
@@ -140,8 +143,10 @@ export default {
   labels: {
     package: { memory: 'memory on its adders', lowest: 'the warmest: {hottest}', road: 'a quiet road', rest: 'the big chip' },
     chip: { banks: 'the memory', ways: 'the ways down', adders: 'its adders' },
-    blocks: { ways: 'the ways down', controls: 'their controls', adders: 'a row for each answer', answer: 'the answers' }
+    blocks: { ways: 'the ways down', controls: 'their controls', adders: 'a row for each answer', answer: 'the answers', ...inside.labels }
   },
+  inside: { blocks: { larger: inside.larger } },
+  under: inside.under,
   parts: {
     package: {
       memory: { name: 'memory on its adders', line: 'Cream remembers. The blue under it adds.' },
@@ -161,7 +166,8 @@ export default {
       controls: { name: 'their controls', line: 'They take {controlsBeneath} of the room.' },
       adders: { name: 'rows of adders', line: 'Each row writes another answer from the same numbers.' },
       answer: { name: 'the answers', line: 'One leaves each row.' },
-      gate: { name: 'a few gates', line: 'An adder here is made of the same gates as anywhere.' }
+      gate: { name: 'a few gates', line: 'An adder here is made of the same gates as anywhere.' },
+      ...inside.parts
     }
   }
 };

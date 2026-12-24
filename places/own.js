@@ -38,6 +38,7 @@ import { createDark } from './dark/index.js';
 import { createInside } from './free/index.js';
 import { createFold } from './fold/index.js';
 import { createHand } from './gate/hand.js';
+import { createGrip } from './beneath/index.js';
 
 export const OWN = [
   createPackage,
@@ -49,5 +50,6 @@ export const OWN = [
   createDark,
   createInside,
   createFold,
-  createHand
+  createHand,
+  createGrip
 ];

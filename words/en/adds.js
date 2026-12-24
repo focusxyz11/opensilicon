@@ -1,6 +1,9 @@
 /* The words of one machine, in English: memory that adds. `says` holds what the whole of it and each layer says, as a
    place's levels do; lines, takes, down, labels and parts only what is other than today's (words/en/<place>.js). `takes`,
-   read from the top, is one chain of reasons: what each change forces on the next. Strings only. */
+   read from the top, is one chain of reasons: what each change forces on the next. Strings only.
+   What is built inside it: words/en/adds-inside.js. */
+import inside from './adds-inside.js';
+
 export default {
   rail: 'Memory that adds',
   line: 'small adders inside the memory, so the numbers stay where they are',
@@ -165,25 +168,8 @@ export default {
       guess: 'That there are only two recipes. There are many, and some are being mixed.'
     }
   },
-  /* and what is built inside it, by its level */
-  inside: {
-    blocks: {
-      larger: {
-        name: 'One row, used up',
-        lead: 'Click the open row to use less of it.',
-        body: [
-          'Behind lies [[one bank|memory]] of the memory. It cannot give a single number. It has to open [[a whole row|row]], {rowHolds} of them, and that takes {rowOpen}. Until then nothing in front of it has anything to do.',
-          'Then it goes fast. Every nanosecond {abreast} numbers fall, and each meets one from [[the store|store]], which holds the word that is being written and serves every row again. {abreast} small calculators multiply the pairs. The [[adders|adder]] behind them make two into one, and again, and again, and the last one goes onto [[the running total|total]].',
-          'After {rowBites} such bites the row is used up. The memory still holds its numbers, only their turn is over. One number leaves, in place of them all. The row is closed, which takes another {rowClose}, and the next one opens. In all that is {rowNs}, and the adders work for {rowShare} of it.',
-          'Opening and closing cost the same however little you take. That is the matter with memory that has only a narrow road: it opens a whole row, sips, and closes it again.'
-        ],
-        turn: 'Click just under the top of the open row, so that only a sip of it is used. What does one number cost now?',
-        asks: ['Why does it not simply open faster?', 'What does one of these adders do?'],
-        keeps: 'How long opening, using and closing take, against each other, and every number: each is really worked out, and the larger the ball, the larger it is.',
-        guess: 'How it is laid out. The times were simulated, not measured. The first bite is slowed down more than the rest, later ones go down four as one, and the numbers are small and whole; real ones have a point in them.'
-      }
-    }
-  },
+  inside: { blocks: { larger: inside.larger } },
+  bank: inside.bank,
   labels: {
     package: { memory: 'memory at work', road: 'a quiet road', rest: 'the big chip' },
     chip: { hands: 'its adders', io: 'the way out', banks: 'one bank' },
@@ -222,19 +208,5 @@ export default {
       to: { name: 'the other end', line: 'Fewer arrive, and later.' },
       atoms: { name: 'the silicon', line: 'One flat piece, and the current stays at its surface.' }
     }
-  },
-  /* one bank, Larger than life: what it says just now, and the names in it */
-  bank: {
-    opening: 'a row opens · the adders wait',
-    eating: '{n} of {all} numbers used',
-    closing: '{n} numbers in {ns} ns · one leaves, the row closes',
-    whole: 'all {all} numbers in {most} ns',
-    cost: '{n} numbers in {ns} ns · all {all} take {most} ns',
-    one: 'one bite by hand · {n} of {all} numbers used',
-    stopped: 'time stands still · {n} of {all} used · click the row to go on',
-    soon: 'the row has to open first · then the next bite falls',
-    shut: 'this row closes, the next one opens · then a bite falls',
-    sum: 'the total: {n}',
-    time: '{ns} ns'
   }
 };

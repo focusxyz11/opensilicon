@@ -151,6 +151,16 @@ for (const [name, level, ticks, supply] of [['adder-coming', 1.3, 60, 1.8], ['ad
   await page.evaluate(() => { const d = window.__lab.dials; if (d.was && d.set !== d.was[0]) [d.set, d.jump, d.tick] = d.was; window.__lab.pull('supply', 1.05); window.__lab.clockAt(0); });
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
+/* what lies under one bank, with its adders beneath: with a few rows, one, as many as fit, and with the line pushed back */
+for (const [name, how, after] of [['under', { rows: 3 }, 5.5], ['under-one', { rows: 1 }, 2.4], ['under-full', { rows: 6 }, 7], ['under-back', { ways: 256, rows: 9 }, 12]]) {
+  if (only && !only.includes(name) && !only.includes('under')) continue;
+  await page.evaluate(() => window.__lab.be('blocks/larger~beneath'));
+  await settle(4);
+  await page.evaluate(([h, s]) => { const u = window.__lab.adder.now(); u.set({ ways: 1024 }); u.set(h); u.after(s); }, [how, after]);
+  await settle(14);
+  await shot(name);
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
 /* one word being chosen: before it, on its way, at its most daring, and with the word that counts covered up */
 for (const [name, daring, how] of [['mind', 1, {}], ['mind-goes', 1, { at: 1.9, falls: 0.4 }], ['mind-daring', 3, {}], ['mind-covered', 1, { hides: [3] }]]) {
   if (only && !only.includes(name) && !only.includes('mind')) continue;
