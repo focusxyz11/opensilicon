@@ -40,18 +40,18 @@ export function createMachine(stage, kit) {
   group.add(body);
   const looks = Object.fromEntries(Object.entries(LOOKS).map(([k, [name]]) => [k, kit.copy(name)])), meshes = [];
   /* boxes of the same look become one mesh */
-  function lay(to, list) {
+  function lay(to, list, hood = -1) {
     for (const look of new Set(list.map(p => p.look))) {
       const mine = list.filter(p => p.look === look), m = kit.mesh(to, mine.length, looks[look]);
       mine.forEach((p, i) => { kit.set(m, i, p.box.map(v => v * MM)); m.setColorAt(i, colour.setScalar(p.tone)); });
       kit.sent(m);
       if (look === 'fin') m.receiveShadow = false;   // a shadow falling through fins only makes them flicker
-      meshes.push({ m, heats: mine.map(p => p.heat) });
+      meshes.push({ m, hood, heats: mine.map(p => p.heat) });
     }
   }
   const all = build(), hoods = MODULES.map(() => new THREE.Group()), named = l => l.map(([look, box, tone, h]) => ({ look, box, tone, heat: ['package', h] }));
   lay(body, all.filter(p => p.cooler === null));
-  hoods.forEach((g, i) => { body.add(g); lay(g, all.filter(p => p.cooler === i)); });
+  hoods.forEach((g, i) => { body.add(g); lay(g, all.filter(p => p.cooler === i), i); });
   /* the bare package: another picture takes its place once one goes in */
   const stand = new THREE.Group();
   group.add(stand);
@@ -70,7 +70,7 @@ export function createMachine(stage, kit) {
   body.add(rounds);
 
   /* which cooler is up, how far each is, 0 to 1, and how far one leans over the box to see under it */
-  let up = -1, lean = 0, lasts = '', long = '', zoomNow = -1, warmed = '', narrow = false;
+  let up = -1, lean = 0, airWarmer = '', warm = 0, long = '', zoomNow = -1, warmed = '', narrow = false;
   const lift = hoods.map(() => 0), risen = i => mix(...LIFT, lean) * smooth(0, 1, lift[i]), raised = (b, i) => [b[0], b[1], b[2] + risen(i), b[3] + risen(i), b[4], b[5]];
   const toggle = i => { up = up === i ? -1 : i; };
   /* what can be done to a cooler, in words; and all the room it takes, where it stands and where it hangs, so that what it covered is seen too */
@@ -96,8 +96,8 @@ export function createMachine(stage, kit) {
       body.position.y = -420 * MM * sunk;
       zoomNow = zoom; narrow = state.small || state.away > 0.5;
       if (!group.visible) { up = -1; lean = 0; lift.fill(0); return null; }
-      lasts = values.lasts; long = values.boxLong;
-      if (zoom > WAY.own) up = -1;
+      airWarmer = values.airWarmer; warm = heat; long = values.boxLong;
+      if (zoom > WAY.own || (state.close !== undefined && state.close !== 'cooler')) up = -1;   // it goes back on when one looks away from it
 
       hoods.forEach((g, i) => { const to = i === up ? 1 : 0, by = still ? 1 : dt / SLOW; lift[i] = lift[i] < to ? Math.min(to, lift[i] + by) : Math.max(to, lift[i] - by); g.position.y = risen(i) * MM; });
       const over = up < 0 || MODULES[up].col === 0 || up === OPEN + 2 ? 0 : 1;   // beside the side that is off, and behind the bare one, one sees in from where one stands
@@ -113,14 +113,14 @@ export function createMachine(stage, kit) {
       calm(looks.fin, 9 * perMm, colour.set('#b4b7bc'));
       calm(looks.dull, 10 * perMm, colour.set('#74787f'));
 
-      const each = Math.min(MOST, wait.all * wait.energy), key = each.toFixed(0);
+      const each = Math.min(MOST, wait.all * wait.energy), key = `${each.toFixed(0)}|${lift.map(v => v.toFixed(1))}`;
       const h = heatsAt(each);
-      if (heat > 0 && key !== warmed) { warmed = key; for (const { m, heats } of meshes) kit.warm(m, i => (heats[i] ? Math.min(1, h[heats[i][0]] * heats[i][1]) : 0)); }
+      if (heat > 0 && key !== warmed) { warmed = key; for (const { m, heats, hood } of meshes) kit.warm(m, i => (heats[i] ? Math.min(1, h[heats[i][0]] * heats[i][1]) * (hood < 0 ? 1 : 1 - lift[hood]) : 0)); }   // one that is off has nothing to carry away
       round.update(style, heat, h.air);
       return past && goes ? null : { ...v, span: v.span * MM, center: v.center.map(x => x * MM), by: 1 - smooth(WAY.over, WAY.to, zoom), alone: true };
     },
     holds: (zoom, level) => zoom >= WAY.seen && zoom < WAY.own && level < 0.5,
-    telling: () => (up < 0 ? null : { on: false, text: word('machine.telling.off', { lasts }) }),
+    telling: () => (warm < 0.5 ? null : { on: true, text: word('machine.telling', { airWarmer }) }),
 
     /* the nearest of all outlines the ray meets; a cooler where it hangs */
     pick(o, d, v) {

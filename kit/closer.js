@@ -41,14 +41,15 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
   host.append(root);
   root.addEventListener('click', e => { const r = e.target.closest?.('.ref'); if (r) onThing(r.dataset.ref); });
   root.addEventListener('keydown', e => { const r = e.target.closest?.('.ref'); if (r && e.key === 'Enter') onThing(r.dataset.ref); });
-  let now = null, swap = 0, values = {}, state = {}, back = null;
+  let now = null, swap = 0, values = {}, state = {}, back = null, does = null;
   function build(t) {
     const a = find(t.address), story = storyOf(a.place, t.key, a.machine), links = linksOf(t.address, t.id), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine);
     inside.replaceChildren(el('h2', '', said.name), tellThing(story, said.line));
     if (story.try) { const p = el('p', 'try'); p.append(phrase(story.try)); inside.append(p); }
     if (t.act && ('flip' in t.act || 'digit' in t.act)) inside.append(button('do', word('lab.closer.flip'), () => onAct(t.act)));
     /* or what its place says can be done to it, and once it is done, how to undo it */
-    if (t.act?.says) { const b = button('do', t.act.says(), () => { onAct(t.act); b.textContent = t.act.says(); }); inside.append(b); }
+    does = t.act?.says ? button('do', t.act.says(), () => onAct(t.act)) : null;
+    if (does) inside.querySelector('.is').after(does);
     const ways = el('div', 'ways-on'), into = t.act?.layer !== undefined ? LAYERS[t.act.layer].id : t.act?.go ? find(t.act.go).place : t.act && 'into' in t.act ? 'blocks' : null;
     ways.append(el('p', '', word('lab.page.asks')));
     if (into) ways.append(button('into', word('lab.closer.into', { layer: word(`${into}.rail`) }), () => onAct(t.act)));
@@ -79,6 +80,6 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
     },
     values(v, s) { values = v; state = s; if (now) fillIn(inside, { ...v, ...now.fill }, s); },
     /* how far it is open, 0 to 1, and what the way back is called */
-    at(near, to) { const v = Math.max(0, near * 2.2 - 1.2).toFixed(3); if (root.style.opacity !== v) { root.style.opacity = v; root.style.visibility = v > 0 ? 'visible' : 'hidden'; } if (back && now && back.textContent !== to) { back.textContent = to; back.hidden = !to; } }
+    at(near, to) { const v = Math.max(0, near * 2.2 - 1.2).toFixed(3); if (root.style.opacity !== v) { root.style.opacity = v; root.style.visibility = v > 0 ? 'visible' : 'hidden'; } if (does && now?.act?.says && does.textContent !== now.act.says()) does.textContent = now.act.says(); if (back && now && back.textContent !== to) { back.textContent = to; back.hidden = !to; } }
   };
 }

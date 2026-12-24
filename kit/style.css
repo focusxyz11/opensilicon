@@ -475,7 +475,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .page > [data-side] { width: auto; margin-left: 22px; margin-right: 22px; }
   .crossing { height: auto; margin: 9vh 0; }
   .page .between { position: static; margin: 0 auto; font-size: 1.9em; opacity: 1 !important; }
-  body.reading .foot, body.reading .names { display: none; }
+  body.reading .foot, body.reading .names > :not(.token) { display: none; }   /* words that lie on a thing are the picture itself */
   .page-tools { left: 0; right: 0; top: 36%; height: 44px; padding: 0 22px; gap: 16px; }
   body.reading .find { visibility: hidden; }
   .ask-inside h1, .ask-inside h1.long { width: calc(100% - 42px); font-size: 23px; } .ask-inside h1.long { font-size: 18px; }

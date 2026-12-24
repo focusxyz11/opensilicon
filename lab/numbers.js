@@ -38,7 +38,7 @@ export const PULL = {
   copies: { min: 1e3, max: 1e11, steps: 80, log: true, name: 'copies', show: count },
   years: { min: 1, max: 20, steps: 19, name: 'yearsOfUse', show: span },
   far: { min: 0, max: 20, steps: 20, name: 'fromOutside', show: String },
-  daring: { min: 0, max: 3, steps: 30, name: 'daring', show: v => v.toFixed(1) },
+  daring: { min: 0, max: 3, steps: 30, name: 'daring', show: v => (v < 0.05 ? say('notAtAll') : Math.abs(v - 1) < 0.05 ? say('asLearned') : say('timesOf', v.toFixed(1))) },
   answers: { min: 1, max: FITS, steps: 40, log: true, name: 'atOnce', show: n => (n === 1 ? say('oneAnswer') : say('answers', n.toLocaleString('en-US'))) }
 };
 export const pulled = (k, v, by) => {

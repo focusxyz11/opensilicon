@@ -223,12 +223,12 @@ const matter = s => ({ boxes: s.boxes ?? [], rounds: s.balls ?? (s.r ? [[...s.at
 /* go close to a thing by its key, or to the very piece of it that was pointed at. True if it is there */
 function closeTo(id, hit = null) {
   const at = here(), spot = byKey(spotsNow(), id) ?? spotNamed(spotsNow(), id);
-  if (!spot) return false;
+  if (!spot || !thingsAt(at.address).includes(spot.id)) return false;   // on the way from one place to the next, what is in view may be the other's
   let m = matter(spot), aimAt = hit?.at ?? spot.at;
   /* a piece that was pointed at, as large as it is lit; what is lit may be only its lid, so it keeps the height of the thing */
   if (hit?.boxes?.length && !at.at.up && at.place !== 'gate') { const b = hit.boxes[0], own = m.boxes.length === 1 && ['chip', 'blocks'].includes(at.place) ? m.boxes[0] : null; m = { boxes: [own ? [b[0], b[1], Math.min(b[2], own[2]), Math.max(b[3], own[3]), b[4], b[5]] : b], rounds: [] }; }
   const key = hit?.key ?? spot.id;
-  close = forward = { address: at.address, id: spot.id, key: Object.keys(storyOf(at.place, key, at.machine)).length || key === spot.id ? key : spot.id, act: hit?.act ?? spot.act ?? null, fill: { ...spot.fill, ...hit?.fill }, asks: askedAt.startsWith(`${at.place} `) ? asksNow : asksOf(at.place)[0], met: visit.met, ...m, piece: pieceOf(m.boxes, m.rounds, aimAt), live: !hit?.boxes?.length && (at.level === 'idea' || at.address === 'blocks/larger'), now: hit?.now ?? spot.now, touches: touches(storyOf(at.place, spot.id, at.machine)) };
+  close = forward = { address: at.address, id: spot.id, key: Object.keys(storyOf(at.place, key, at.machine)).length || key === spot.id ? key : spot.id, act: hit?.act ?? spot.act ?? null, fill: Object.fromEntries(Object.entries({ ...spot.fill, ...hit?.fill }).filter(([k, v]) => numbers[k] !== v)), asks: askedAt.startsWith(`${at.place} `) ? asksNow : asksOf(at.place)[0], met: visit.met, ...m, piece: { ...pieceOf(m.boxes, m.rounds, aimAt), whole: spot.whole }, live: !hit?.boxes?.length && (at.level === 'idea' || at.address === 'blocks/larger'), now: hit?.now ?? spot.now, touches: touches(storyOf(at.place, spot.id, at.machine)) };
   closer.show(close);
   return true;
 }
@@ -245,7 +245,7 @@ let leaned = null, shownThing = null, clearNow = 0;   // where the view leans to
 function lean(dt, cut) {
   const near = V('near');
   if (!forward || near === 0) { if (!close) forward = null; leaned = null; shownThing = null; clearNow = 0; stage.forward([], [], 0); return; }
-  if (forward.live && close) { const s = byKey(spotsNow(), forward.id); if (s) { Object.assign(forward, matter(s)); forward.piece = pieceOf(forward.boxes, forward.rounds, s.at); } }
+  if (forward.live && close) { const s = byKey(spotsNow(), forward.id); if (s) { Object.assign(forward, matter(s)); forward.piece = { ...pieceOf(forward.boxes, forward.rounds, s.at), whole: s.whole }; } }
   if (forward.now && close) { forward.boxes = forward.now(); forward.piece = pieceOf(forward.boxes, [], forward.piece.at); }
   const eye = stage.seen(), to = leanTo(eye, forward.piece, besideStory(cut), ...size, wideOf()), k = still ? 1 : 1 - Math.exp(-dt / 0.3);
   if (leaned?.address !== forward.address) { leaned = null; shownThing = null; clearNow = 0; }
@@ -368,7 +368,7 @@ let ours = 0, overPlate = null;   // ours: which of the 240 chips is gone into, 
 function look() {
   under = null; overPlate = null;
   const up = dials.value('up'), open = dials.value('open'), deep = dials.value('deep');
-  if (overName) { const s = byKey(spotsNow(), overName.id), c = here(); if (s) under = { ...part(c.place, s.id, { ...numbers, ...s.fill }, c.machine), boxes: s.boxes ?? [], proud: up === 1 ? 0.12 : 0, plate: up === 1, act: s.act }; }
+  if (overName) { const s = byKey(spotsNow(), overName.id), c = here(); if (s && thingsAt(c.address).includes(s.id)) under = { ...part(c.place, s.id, { ...numbers, ...s.fill }, c.machine), boxes: s.boxes ?? [], proud: up === 1 ? 0.12 : 0, plate: up === 1, act: s.act }; }
   else if (pointer && !(drag && drag.far > 5)) {
     const { o, d } = touch.ray(pointer[0], pointer[1], size[0], size[1]), zoom = dials.value('zoom'), level = dials.value('level'), v = numbers;
     const made = V('made');
@@ -796,7 +796,12 @@ function tick(now) {
   const labels = [...(A?.labels ?? []), ...(B?.labels ?? [])];
   /* a name leads to its thing; close to one, only the names of what it touches are left */
   for (const l of labels) {
-    if (l.is === 'door' || l.is === 'token' || l.is === 'does') { if (up > 0 || l.is !== 'token') l.w *= 1 - near; continue; }   // words that lie on a thing inside stay on it
+    if (l.is === 'door' || l.is === 'token' || l.is === 'does') {
+      /* words that lie on a thing step back with it, and stay as long as it is meant */
+      const meant = l.is === 'token' && up === 0 && forward && [forward.id, ...forward.touches].includes(thingNamed(l.id)) && l.px && l.px[0] < besideStory(plate)[2];
+      if (!meant) l.w *= 1 - near;
+      continue;
+    }
     l.thing = thingNamed(l.id);
     if (near > 0 && forward && !((l.thing === forward.id || forward.touches.includes(l.thing)) && l.px && l.px[0] < besideStory(plate)[2])) l.w *= 1 - near;
   }

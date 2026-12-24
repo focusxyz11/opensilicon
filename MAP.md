@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 26 addresses built**, 2 machines, 15,834 words, one language, 41 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 26 addresses built**, 2 machines, 15,898 words, one language, 41 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -62,7 +62,7 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 | `switch/idea` | The shape of the hill. The step it comes down by is an exact law, ln 10 × kT/q at 27 °C. |
 | `atom/stack` | How many guests there are: in a real crystal they are far rarer. And an electron is not a ball. |
 | `atom/real` | Which way the crystal is turned, how even its edge is, and where the guest sits. |
-| `machine/real+heat` | How the rest of the box shares what the packages leave, and that it draws the same whatever they do. |
+| `machine/real+heat` | How the rest of the box shares what the packages leave, and that it draws the same whatever they do. The package that lies bare is drawn as hot as the others. |
 | `chip/real+heat` | The floor plan, and so where each hot spot lies. |
 | `blocks/real+heat` | The job and the floor plan. The trips outside are drawn at the chip's edge. |
 | `blocks/larger+heat` | How the gates lie, and that every change costs the same. |

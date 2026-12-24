@@ -16,7 +16,7 @@ const N = WORDS.length, GAP = 0.34;
 /* choosing, step by step, and how many seconds each takes: the ball is thrown; the piece it falls on turns blue; goes to the free
    place; is a word there; the row moves up; the last word looks back; and what it could say is laid out anew */
 const STEPS = [['throw', 0.95], ['lands', 0.3], ['goes', 1.25], ['stays', 0.35], ['shift', 0.75], ['looks', 0.6], ['lays', 0.5]];
-const REST = 1.3, ARRIVE = 2.4, SAID = 2.8;   // seconds until it writes on by itself, the first time, and that what it said is told
+const REST = 4, ARRIVE = 8, SAID = 3.2;   // seconds until it writes on by itself, the first time, and that what it said is told
 
 export function createMind(stage, kit) {
   const group = new stage.THREE.Group();
@@ -29,7 +29,7 @@ export function createMind(stage, kit) {
   let row = [...FIRST], covered = Array(BACK).fill(false), mind = null, chances = null, daring = 1;
   const seen = { looks: Array(BACK).fill(0), there: Array(BACK).fill(1), dips: Array(BACK).fill(0), chances: new Float64Array(N), up: new Float64Array(N).fill(1) };
   /* one word being chosen: which step it is at and for how long, where the ball falls (u) and on what. mine: a hand has touched it */
-  let step = -1, since = 0, u = 0.5, falls = 0, how = 0, said = null, alone = 0, mine = false, hurry = 1, after = null, reach = 1, begun = false;
+  let step = -1, since = 0, u = 0.5, falls = 0, how = 0, said = null, alone = 0, mine = false, hurry = 1, after = null, reach = 1, begun = false, meant = false;   // meant: a hand has said which word
 
   const think = () => { mind = thinks(row, covered); }, lays = () => { chances = chancesOf(mind.sums, daring); };
   const id = () => STEPS[step]?.[0], share = () => Math.min(1, since / (STEPS[step]?.[1] ?? 1));
@@ -39,7 +39,7 @@ export function createMind(stage, kit) {
 
   function next() {
     const was = id(); step++; since = 0;
-    if (was === 'throw') { falls = landsOn(chances, u); how = chances[falls]; said = { word: falls, how, for: 0 }; }
+    if (was === 'throw') { falls = landsOn(chances, u); how = chances[falls]; said = { word: falls, how, for: 0, mine: meant }; }
     if (was === 'lands') seen.up[falls] = 0;
     if (was === 'shift') { row = [...row.slice(1), falls]; covered = [...covered.slice(1), false]; seen.there = [...seen.there.slice(1), 1]; seen.dips = [...seen.dips.slice(1), 0]; seen.looks.fill(0); think(); seen.looks = [...mind.looks]; if (after) { hurry = 1; const f = after; after = null; f(1); } }
     if (was === 'looks') { lays(); seen.up.fill(1); }
@@ -47,8 +47,10 @@ export function createMind(stage, kit) {
   }
   /* what a hand asked for while a word is on its way: that word is finished first, quickly */
   const later = f => { const first = after; after = by => { first?.(by); f(by); }; hurry = 5; };
-  const settling = () => ['looks', 'lays'].includes(id()), start = () => { lays(); seen.up.fill(1); step = 0; since = 0; u = roll(); };
-  function draw() { if (step < 0 || settling()) start(); else if (id() !== 'throw') later(() => { if (id() !== 'throw') { seen.looks.fill(0); start(); } }); }
+  const settling = () => ['looks', 'lays'].includes(id()), start = w => { lays(); seen.up.fill(1); step = 0; since = 0; meant = w !== undefined; u = meant ? within(w) : roll(); };
+  /* where the ball has to fall for this word, and not another */
+  const within = w => { let a = 0; for (let k = 0; k < w; k++) a += chances[k]; return a + chances[w] / 2; };
+  function draw(w) { if (step < 0 || settling()) start(w); else if (id() !== 'throw') later(() => { if (id() !== 'throw') { seen.looks.fill(0); start(chances[w] > 0 ? w : undefined); } }); }
   /* a hand does something to the row. While a ball is in the air it is taken back; a word on its way comes first, and the
      row has moved up by one by then */
   function touch(f) {
@@ -59,7 +61,7 @@ export function createMind(stage, kit) {
   }
   const turn = i => touch(by => { const k = i - by; if (k < 0) return; if (covered[k]) covered[k] = false; else { const kind = kindOf(row[k]); row[k] = kind[(kind.indexOf(row[k]) + 1) % kind.length]; } seen.dips[k] = 1; });
   const cover = i => touch(by => { const k = i - by; if (k >= 0 && k < LAST) covered[k] = !covered[k]; });
-  const throws = () => { mine = true; draw(); };
+  const throws = () => { mine = true; draw(); }, say = w => { mine = true; draw(w); };
 
   const middle = w => { let a = 0; for (let k = 0; k < w; k++) a += seen.chances[k]; const [x0, x1] = lay.strip; return [x0 + a * (x1 - x0), x0 + (a + seen.chances[w]) * (x1 - x0)]; };
   const piece = w => { const [a, b] = middle(w), g = Math.min(GAP, (b - a) * 0.2) / 2; return b - a > 0.012 ? [a + g, b - g, TOP + 0.05, TOP + 0.05 + DEEP * Math.min(1, 0.35 + (b - a) * 0.4) * mix(0.02, 1, seen.up[w]), lay.strip[2], lay.strip[3]] : null; };
@@ -124,10 +126,10 @@ export function createMind(stage, kit) {
     return { by: 1, span: v.span / wider, center: v.center, tilt: v.tilt, turn: v.turn, aside: v.aside, alone: true, bent: true };
   }
 
-  const { telling, labels, pick, spots } = createNames(() => ({ row, covered, mind, chances, seen, said, falls, step: id(), share: share(), reach, lay, small, px, high, visible: group.visible }), { stage, tiles, looks, middle, piece, turn, cover, throws });
+  const { telling, labels, pick, spots } = createNames(() => ({ row, covered, mind, chances, seen, said, falls, step: id(), share: share(), reach, lay, small, px, high, mine, visible: group.visible }), { stage, tiles, looks, middle, piece, turn, cover, throws, say });
 
   const place = {
-    group, update, telling, labels, pick, spots, turn, cover, draw: throws, bars: () => [], holds: zoom => zoom < -0.22,
+    group, update, telling, labels, pick, spots, turn, cover, say, draw: throws, bars: () => [], holds: zoom => zoom < -0.22,
     now: () => ({ row: row.map(w => WORDS[w]), covered: [...covered], looks: mind.looks, chances, step: id() ?? null, mine, px }),
     /* for the look check: these words, and a ball that falls at u and is `at` seconds on its way; without it, nothing moves */
     show(words, { at = null, falls: f = 0.5, hides = [] } = {}) { begin(words ?? FIRST); hides.forEach(i => { covered[i] = true; }); think(); lays(); mine = true; if (at !== null) { step = 0; u = f; since = 0; let left = at; while (step >= 0 && left > STEPS[step][1]) { left -= STEPS[step][1]; next(); } since = left; } }
