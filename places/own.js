@@ -32,10 +32,14 @@ import { createPackage } from './package/index.js';
 import { createMachine } from './machine/index.js';
 import { createMind } from './mind/index.js';
 import { createIdea } from './blocks/adder.js';
+import { createCut } from './die/cut.js';
+import { createTrip } from './die/trip.js';
 
 export const OWN = [
   createPackage,
   createMachine,
   createMind,
-  createIdea
+  createIdea,
+  createCut,
+  createTrip
 ];

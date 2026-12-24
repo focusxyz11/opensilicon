@@ -8,4 +8,92 @@
      guess    what of this is our guess
    [[words|key]] ties words to another thing of this place, and leads there. Under 80 words in all. */
 export default {
+  chip: {
+    is: 'One piece of silicon, cut from a round slice that held dozens like it. All of them were made from one drawing, and full of [[calculators|logic]].',
+    size: '{die}: close to the largest piece a factory can print at once.',
+    now: 'At {supply}, {alive} of these 240 will still work after {years}.',
+    without: 'Its memory would be full of numbers, and nobody would do anything with them.',
+    try: 'Lower the voltage. Which chips go dark first, and why those?'
+  },
+  logic: {
+    is: 'Adders and multipliers, thousands in every core. Each can take new numbers at every tick of the clock.',
+    now: '{busy} are at work. The others wait for numbers from [[memory]].',
+    without: 'A chip could keep numbers and pass them on, and never find out anything.'
+  },
+  memory: {
+    is: 'Small stores between [[the calculators|logic]]. Six switches hold each other in place to keep one bit. That is quick, and it takes a lot of room.',
+    size: 'All of it together would hold only a small part of the mind that runs here.',
+    now: 'A number from here costs as much energy as {sram} adds. From outside the chip it is about {dram}.',
+    without: 'Every number would have to come over [[the edge|io]] again, each time it is used.'
+  },
+  io: {
+    is: 'The only ways in and out. Along two sides they lead to the memory that stands beside the chip, along the front to other chips.',
+    now: 'At most {road} come in here, and [[the calculators|logic]] could use far more.',
+    without: 'Whatever the chip finds out would stay inside it.',
+    guess: 'Which side is for what.'
+  },
+  blocks: {
+    is: 'A piece that was drawn once and copied: some [[calculators|logic]], some [[memory]], and the wires that join them.',
+    size: '{cores} cores in {clusters} clusters, and every core is put together from the same few kinds of block.',
+    without: 'Somebody would have to draw {transistors} switches, one by one.'
+  },
+  skin: {
+    is: 'All of a chip but the [[silicon]] that carries it: eighteen layers of wire, and under the lowest of them [[the switches|switches]].',
+    size: 'It is {skinHigh} high. The silicon under it is about {skinUnder} times as thick.',
+    now: 'Everything the chip does is done in here, and nearly all of the heat is made here.',
+    without: 'You would hold a mirror: a small, polished plate of silicon.',
+    guess: 'How thick the layers of wire above the five lowest are.'
+  },
+  silicon: {
+    is: 'A piece of one single crystal. It was there first, and [[the skin|skin]] was built on top of it.',
+    size: '{slab} thick. Only the uppermost part in {switchUnder} is made into [[switches]].',
+    now: 'It lets the heat through to its back, where a cooler waits.',
+    without: 'Nothing would hold the skin together. Yet most of it could be ground away, and the chip would go on thinking.',
+    guess: 'How thick this one was left.'
+  },
+  switches: {
+    is: 'All {transistors} of them lie side by side, in one single layer. None stands on another.',
+    size: 'That layer is {switchHigh} high, about {switchLayers} layers of atoms. Your fingernail grows that far in about {nailSwitch}.',
+    now: 'The lit wire ends at one of them and holds it ready, at {supply}.',
+    without: '[[Wires|layer]] can carry a number, but never make anything of it.',
+    guess: "Their size: these are a newer chip's."
+  },
+  layer: {
+    is: 'In one layer all wires run the same way, and in the next they run across. The small ends come straight at you.',
+    size: 'From the lowest layer to the top one, wires move about {coarser} times further apart.',
+    now: 'Low ones join neighbours. High ones bring power down from [[the bumps|bumps]].',
+    without: 'Every way that turns a corner here would end here, short of [[the switches|switches]].',
+    guess: 'Which wire runs where, and how far apart above the five lowest layers.'
+  },
+  coat: {
+    is: 'The last thing made at the factory: a cover over the [[top wires|layer]], open only where [[a bump|bumps]] stands.',
+    now: 'It keeps damp air away from the copper.',
+    without: 'The copper would go bad, as an old roof does, and these wires have little to lose.',
+    guess: 'How thick it is.'
+  },
+  bumps: {
+    is: 'Small balls of solder on [[the coat|coat]]. A finished chip is turned over, set down on them, and they are melted to hold it there.',
+    now: 'All its power and all its numbers go through them, both ways. The blue one brings {supply}.',
+    without: 'It would be a perfect chip that nobody could ever ask anything.',
+    guess: 'How large they are, and how close they lie.'
+  },
+  number: {
+    is: 'On its way it is no thing at all, only a pattern: {tripBits} wires, some charged and some empty. Every [[station]] reads it and makes it new.',
+    size: 'As long as it gets in a tick: {stretch} of wire.',
+    now: 'In the tick that brings it {stretch} further, light would get {lightFar}.',
+    without: 'However many [[calculators|logic]] there are, they would have nothing to add.',
+    try: 'Lower the voltage and send it off. What gets slower, what gets cheaper, and what stays?'
+  },
+  station: {
+    is: 'A small store that catches the [[number]] as the clock ticks, and switches strong enough to push it on.',
+    now: 'At {supply} the tick it waits for takes {slowness}.',
+    without: 'On a bare wire, twice as far takes four times as long: there is more to fill, through more that resists. With stations, twice as far takes only twice as long.',
+    guess: 'Where they stand, and that there is one for every tick.'
+  },
+  shared: {
+    is: 'Memory that belongs to no core. What one has fetched, any of the others can use. It holds {sharedHolds}; outside the chip there is more than {sharedPart} times as much.',
+    now: 'A core that asks for a [[number]] was measured: {askedNear} ticks from the near half, {askedFar} from the far one.',
+    without: 'What one core has fetched, the next would have to fetch again, over [[the edge|io]].',
+    guess: 'Where it lies.'
+  }
 };

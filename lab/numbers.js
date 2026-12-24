@@ -11,6 +11,7 @@ import flip, { V_START } from '../engines/flip.js';
 import { figure } from '../engines/data/facts.js';
 import { word } from '../words/index.js';
 import { SIZE, BENT } from '../places/switch/size.js';
+import { DIE, STACK_TOP, LAYERS as WIRES } from '../places/chip/size.js';
 import wait, { FITS, ROAD } from '../engines/wait.js';
 import { V_TOP, V_LOW } from '../engines/clock.js';
 import adder, { DIGITS, NANDS } from '../engines/adder.js';
@@ -20,6 +21,7 @@ import bank, { BITES, OPEN, CLOSE } from '../engines/bank.js';
 import mind from '../engines/next.js';
 import cooling, { WARM } from '../engines/cooling.js';
 import { GOAL } from '../engines/copies.js';
+import trip, { BITS, STRETCH, LIGHT } from '../engines/trip.js';
 import pack, { SIDE, EACH, GAP, STACKS } from '../engines/pack.js';
 
 const nm = (k, id = 'ibm-2nm-nanosheet') => `${figure(id, k).value} nm`;
@@ -86,6 +88,11 @@ const packNumbers = ({ road = ROAD } = {}) => {
     holds: `${v.holds} GB`, stacks: String(STACKS), roadLeft: wide(road), stays: word('package.said.fits')   // with nothing taken out: its place says these again when something is
   };
 };
+/* a number's way over the chip (engines/trip.js): how far in a tick, what a millimetre and the whole width of it take, and how long a real fetch does */
+const tripNumbers = () => {
+  const t = far => runEngine(trip, { far }).values, asked = k => String(Math.round(figure('shared-memory-measured', k).value));
+  return { tripBits: String(BITS), stretch: `${STRETCH.toFixed(1)} mm`, perMm: String(Math.round(t(1).energy)), acrossAdds: String(Math.floor(t(Math.sqrt(figure('nvidia-h100', 'die').value)).energy / 10) * 10), sharedHolds: `${figure('nvidia-gh100-plan', 'shared').value} MB`, sharedPart: (Math.floor(figure('nvidia-h100', 'holds').value * 1000 / figure('nvidia-gh100-plan', 'shared').value / 100) * 100).toLocaleString('en-US'), askedNear: asked('near'), askedFar: asked('far') };
+};
 const HOT = 125;   // °C: the hottest run of the measured switch
 const fixed = () => {
   const s = runEngine(sky130, { temperature: 27 }).values, hot = runEngine(sky130, { temperature: HOT }).values, f = runEngine(fetch).values, x = s.on * 1e6 / s.off, e = Math.floor(Math.log10(x));
@@ -96,10 +103,16 @@ const fixed = () => {
     floorHot: `${runEngine(swing, { temperature: HOT + 273.15 }).values.swing.toFixed(1)} mV`, hotAt: `${HOT} °C`, hotter: say('times', Math.round(hot.off / s.off)),
     start: volts(V_START), gates: String(sig2(runEngine(wire).values.gates)),
     transistors: say('billions', figure('nvidia-h100', 'transistors').value), die: `${figure('nvidia-h100', 'die').value} mm²`, clusters: String(figure('nvidia-gh100-plan', 'clusters').value), cores: String(figure('nvidia-gh100-plan', 'cores').value), boxPower: `${figure('nvidia-dgx-h100', 'power').value} kW`, sumsGrew: String(figure('sums-and-road', 'sums').value), roadGrew: String(figure('sums-and-road', 'road').value), cell: `${figure('silicon-crystal', 'cell').value.toFixed(2)} nm`, cells: String(Math.round(SIZE.sheetThick / figure('silicon-crystal', 'cell').value)),
-    ...addsNumbers(), ...wordNumbers(), ...tinyMind(), ...boxNumbers(), ...smallNumbers(),
+    ...addsNumbers(), ...wordNumbers(), ...tinyMind(), ...boxNumbers(), ...smallNumbers(), ...tripNumbers(),
     sram: String(sig2(f.onChip)), dram: sig2(f.outside).toLocaleString('en-US'),
     skin: (BENT.oxide / SIZE.oxide).toFixed(1), sheets: (BENT.sheetThick / SIZE.sheetThick).toFixed(1)
   };
+};
+/* the chip cut open (places/die/cut.js): how high its layer of switches is, how many layers of atoms that is, and against the
+   silicon under it; the same of all its wires with them; and how much further apart the top wires stand than the lowest */
+const skinNumbers = (cell, nail) => {
+  const high = SIZE.rise + SIZE.contact, all = STACK_TOP;
+  return { slab: `${(DIE.thick / 1e6).toFixed(2)} mm`, switchHigh: `${high} nm`, switchLayers: String(sig2(high / (cell / 4))), switchUnder: sig2(DIE.thick / high).toLocaleString('en-US'), nailSwitch: nail(high), skinHigh: `${(all / 1e6).toFixed(3)} mm`, skinUnder: String(sig2(DIE.thick / all)), coarser: String(sig2(WIRES.at(-1).pitch / WIRES[0].pitch)) };
 };
 /* how small a switch is, against what a newcomer knows: how long a fingernail takes to grow as far, and how many atoms there are.
    A sheet's atoms lie in layers a quarter of a cell apart, eight atoms to a cell, each a bond from the next */
@@ -107,7 +120,8 @@ const smallNumbers = () => {
   const cell = figure('silicon-crystal', 'cell').value, grows = figure('nail-growth', 'month').value * 1e6 / (365.25 / 12 * 86400), nail = nm => say('seconds', Math.round(nm / grows));
   return {
     nailGate: nail(SIZE.gateLength), nailPitch: nail(SIZE.gatePitch), nailWire: nail(SIZE.wirePitch), layers: String(Math.round(SIZE.sheetThick / (cell / 4))), flat: String(Math.round(SIZE.sheetWidth / SIZE.sheetThick)),
-    sheetAtoms: count(SIZE.gateLength * SIZE.sheetWidth * SIZE.sheetThick * 8 / cell ** 3), inLine: count(1e6 / (cell * Math.sqrt(3) / 4))
+    sheetAtoms: count(SIZE.gateLength * SIZE.sheetWidth * SIZE.sheetThick * 8 / cell ** 3), inLine: count(1e6 / (cell * Math.sqrt(3) / 4)),
+    ...skinNumbers(cell, nail)
   };
 };
 let kept = null;
@@ -133,6 +147,7 @@ export const needOf = v => runEngine(flip, { supply: v }).values.heat;
 /* how long a gate takes at a voltage, in words, against its fastest */
 const slowness = supply => { const n = runEngine(adder, { supply: Math.max(V_LOW, Math.min(V_TOP, supply)) }).values.longer; return n < 1.05 ? say('asFast') : say('timesLong', n < 10 ? n.toFixed(1) : String(Math.round(n))); };
 export const valuesAt = s => ({
+  lightFar: `${Math.round(runEngine(trip, { far: STRETCH, supply: Math.max(V_LOW, Math.min(V_TOP, s.supply)) }).values.ns * LIGHT / 1e7)} cm`,
   slowness: slowness(s.supply), toOpen: count(runEngine(oneWord, { supply: 1 }).values.electrons * s.supply),
   ...waitWords(s.answers ?? 1, s.change), ...drawn(s.answers ?? 1, s.change), ...packNumbers(s.change),
   ...(kept ??= fixed()), ...Object.fromEntries(Object.entries(jobAt(s.far ?? 1)).map(([k, v]) => [k, share(v)])),

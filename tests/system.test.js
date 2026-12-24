@@ -146,7 +146,7 @@ test('no number is typed into a sentence, and every brace can be filled', () => 
 
 test('a word tied to the picture is tied to a thing that is there', () => {
   for (const a of FINDINGS) for (const t of [wordsAt(a.address).lead, ...wordsAt(a.address).body, wordsAt(a.address).turn ?? '']) for (const [, w, id] of t.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) assert.ok(thingsAt(a.address).includes(id ?? w), `${a.address}: "${w}" is tied to ${id ?? w}, and lab/things.js has: ${thingsAt(a.address).join(' ')}`);
-  for (const p of PLACES) for (const k of Object.keys(ENGLISH[p.id].parts ?? {})) { const s = part(p.id, k, { ...V, supply: '1.20 V', n: 1, of: 2, volts: '1.10 V', need: '40%', width: '9 nm', pitch: 9 }); assert.doesNotMatch(s.name + s.line, /[{}]/, `${p.id}.${k}`); }
+  for (const p of PLACES) for (const k of Object.keys(ENGLISH[p.id].parts ?? {})) { const s = part(p.id, k, { ...V, supply: '1.20 V', n: 1, of: 2, volts: '1.10 V', need: '40%', width: '9 nm', pitch: 9, high: '9', times: '9', mm: '12', ticks: '9 ticks', adds: '36 adds' }); assert.doesNotMatch(s.name + s.line, /[{}]/, `${p.id}.${k}`); }
 });
 
 test('nothing visible is written in code: every word lives in words/', () => {
@@ -270,6 +270,8 @@ test('there is little to read, and it stays little', () => {
   /* the Block's city is drawn on the chip, and what is its own lies in its own folder: that is no more to read either */
   assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/blocks.js', 'engines/adder.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/blocks/'))]) < 60, 'the Block, by itself');
   assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/blocks.js', 'engines/waiting.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/queue/'))]) < 60, 'and what it is about');
+  /* so do the Chip's own two ways of being drawn, each a work by itself */
+  for (const own of [['places/die/cut.js'], ['places/die/road.js', 'places/die/trip.js', 'engines/trip.js']]) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/chip.js', 'places/stack/parts.js', ...own]) < 60, `the Chip, ${own[0]}`);
   /* and on one machine: the same, with its own words, its own plates and what plates are made of */
   for (const m of MACHINES.slice(1)) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'engines/wait.js', `words/en/${m.id}.js`, `places/stack/${m.id}.js`, 'places/stack/index.js', 'places/stack/parts.js']) < 65, m.id);
   /* a file or a page named in a comment is really there */

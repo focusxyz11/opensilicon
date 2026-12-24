@@ -37,6 +37,42 @@ export default {
       ],
       keeps: "True size, and as many clusters and cores as its makers say. How a switch fails is measured on SkyWater's: this chip's are not published.",
       guess: 'Where each part lies, and that the chip is square. Its bumps are drawn far too large and too few.'
+    },
+    cutaway: {
+      name: 'What thinks is the skin',
+      lead: 'Nearly all of a chip only carries it. Pull the skin apart.',
+      body: [
+        'A piece is cut out of the middle of the chip. The pale block is [[silicon]]. On top lies a line, and that line is everything: eighteen layers of wire, and under them, thinner still, [[the switches|switches]].',
+        'True to size, you cannot see them. They are about {switchLayers} layers of atoms high. The silicon under them is about {switchUnder} times as thick, and does no thinking at all: it holds them up, and lets their heat out.',
+        'So take hold of the skin and pull. Every layer grows by its own measure, the finest most, and beside it stands how many times too large it is drawn. Push it down again, and see it go.',
+        'The blue wire is the way the supply comes in: from one of the bumps, down through every layer, to the end of a single switch.'
+      ],
+      turn: 'Pull very slowly from the bottom. What do you see first, and how large is it by then?',
+      asks: [
+        'What is the wiring like from close by?',
+        'What is one of those switches made of?',
+        'What does the chip lie on?'
+      ],
+      keeps: 'The silicon, the coat and the bumps at true size, and each layer in its own proportions. Layers are drawn too large, each by a number of its own that is always shown.',
+      guess: 'How thick this chip was left, how its bumps lie, and every layer of wire above the five lowest. What lies between the wires is drawn as plain glass.'
+    },
+    larger: {
+      name: 'One number on its way',
+      lead: 'Click any place, and the number goes there. Adding is the cheap part.',
+      body: [
+        'A number in this machine is {tripBits} bits, and each has a wire of its own. Switches at the start push charge into the wires, and on a long way they have to push again and again. In one tick of the clock it gets {stretch} far, and there [[a station|station]] takes it over.',
+        'What a wire takes goes with its length, however little is done at its end. A millimetre costs as much energy as {perMm} adds. So from one side of the chip to the other a number costs more than {acrossAdds}, and one add is all that is waiting for it there.',
+        'A real one waits longer still. A core that asks [[the memory they share|shared]] for a number was measured: it has it after {askedNear} ticks if it lies in the near half, after {askedFar} if in the far one. The wire takes only a small part of that. The rest is crossings and queues.',
+        'Lower the voltage, and all of it gets cheaper and slower together: the way, and the add at its end. Between the two, nothing changes.'
+      ],
+      turn: 'Fetch a number from the edge, have it added, and bring it out again. How little can that take? Then have three calculators add it before it goes out. How little more is that?',
+      asks: [
+        'What happens to it when it gets there?',
+        'What if it came from outside the chip?',
+        'Why does a wire take energy at all?'
+      ],
+      keeps: 'How far a number goes, in how many ticks, and for how much energy. Energy is counted in adds at the highest voltage. Time is slowed down very far; the number, its wires and the lanes are drawn far too large.',
+      guess: 'The floor plan, where the lanes run and where the stations stand. And that a wire slows down with the voltage as much as the clock does.'
     }
   },
   follow: {
@@ -56,22 +92,70 @@ export default {
         ],
         keeps: 'Where the heat of one plain job is made. The deeper, the more.',
         guess: 'The floor plan, and so where each hot spot lies.'
+      },
+      larger: {
+        name: 'What a way leaves behind',
+        lead: 'Every way the number has gone stays warm. The adding hardly shows.',
+        body: [
+          'All the energy a wire takes ends as heat, spread along the whole of its length. So a number that goes far warms a strip right across the chip, and the add it went there for warms one small spot.',
+          'This is one number. Now think of a chip where all {cores} cores ask for new ones, all the time.'
+        ],
+        turn: 'Send the number about, and look at what stays. Which places would you put side by side?',
+        asks: ['Which wires get warm?', 'And where one job is done?'],
+        keeps: 'How much heat a way leaves goes with its length.',
+        guess: 'The floor plan and the lanes. And the warmth: here it stays for good, in a real chip it is gone at once.'
       }
     }
   },
   labels: {
     size: 'about {side} mm',
+    skin: 'all its wires and switches: {high} mm',
+    thick: '{thick} mm',
+    silicon: 'silicon, true size',
+    switches: 'switches, {times} times too large',
+    fine: 'fine wires, {times} times',
+    thickest: 'thick wires, {times} times',
+    siliconShort: 'silicon',
+    switchesShort: 'switches × {times}',
+    fineShort: 'fine wires × {times}',
+    thickestShort: 'thick wires × {times}',
     logic: 'calculators',
     memory: 'memory',
-    io: 'the edge'
+    io: 'the edge',
+    shared: 'memory they share',
+    trip: 'this trip'
+  },
+  pull: { apart: 'Pull the skin apart', shut: 'Let it shut' },
+  trip: {
+    took: '{mm} mm · {ticks} · the energy of {adds}',
+    tick: '1 tick',
+    ticks: '{n} ticks',
+    add: '1 add',
+    adds: '{n} adds',
+    none: 'Nothing spent yet',
+    sofar: 'Energy so far: {way} adds for the way, {adding} for adding',
+    go: '{mm} mm from the number: {ticks}, and as much energy as {adds}. Click, and it goes there.',
+    off: 'Click, and the number turns off at the next station.',
+    here: 'The number is here.',
+    again: 'The number is here. Click to add it once more: no way, one add.'
   },
   parts: {
     chip: { name: 'Chip {n}', line: 'Works down to {volts}.' },
     needs: { name: 'Chip {n}', line: 'Lives down to {volts}. There a flip leaves {need} of the heat it leaves at {start}.' },
     dead: { name: 'Chip {n}', line: 'Fails even at the highest voltage.' },
+    skin: { name: 'the skin', line: '{high} mm: every wire and every switch. Pull it up.' },
+    silicon: { name: 'silicon', line: '{thick} mm thick, and it only carries the rest.' },
+    switches: { name: 'the switches', line: 'All the thinking is done here, {high} nm high. Drawn {times} times too large now.' },
+    layer: { name: 'Layer {n} of {of}', line: 'Wires {pitch} apart, drawn {times} times too large now.' },
+    layerGuess: { name: 'Layer {n} of {of}', line: 'Wires {pitch} apart, ≈ our guess. Drawn {times} times too large now.' },
+    coat: { name: 'the coat', line: 'Keeps air and water out.' },
+    bumps: { name: 'the bumps', line: 'Power and numbers come in here.' },
     logic: { name: 'calculators', line: 'Blue while they work. {busy} are at work now.' },
     memory: { name: 'memory', line: 'Close by, quick, and small.' },
     io: { name: 'the edge', line: 'Where numbers come in, and answers go out.' },
-    blocks: { name: 'a block', line: 'One of many. Adders here, memory there.' }
+    blocks: { name: 'a block', line: 'One of many. Adders here, memory there.' },
+    number: { name: 'the number', line: '{tripBits} bits, each on a wire of its own.' },
+    station: { name: 'a station', line: 'Takes the number over at every tick, and pushes it on.' },
+    shared: { name: 'memory they share', line: 'Any core can ask it for a number.' }
   }
 };
