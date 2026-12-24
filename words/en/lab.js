@@ -140,7 +140,7 @@ export default {
     asItWas: 'Put it back as it was',
     withRoad: 'With this road',
     withVolts: 'At {supply}',
-    judged: 'One package, judged by',
+    judged: 'One package:',
     another: 'Click to judge by something else',
     none: 'no words',
     machines: 'Which machine',
@@ -153,9 +153,9 @@ export default {
   /* what the machines may be judged by (lab/measures.js): its name over the numbers, and what it means */
   measures: {
     speed: { name: 'words a second', line: 'All it writes, with every answer counted.' },
-    energy: { name: 'joules a word', line: 'What the package itself takes. One joule lifts an apple by about a metre.' },
-    cost: { name: 'dollars a million words', line: 'The machine, paid off over six years, and its power. Always busy, at that.' },
-    slips: { name: 'years to an unseen error', line: 'How long until a number in its memory turns wrong, and nobody notices.' }
+    energy: { name: 'joules a word', line: 'What the package takes. One joule lifts an apple by a metre.' },
+    cost: { name: 'dollars a million words', line: 'The machine, paid off over six years of work, and its power.' },
+    slips: { name: 'years to an unseen error', line: 'How long until a number in it turns wrong, and nobody notices.' }
   },
   closer: {
     size: 'How large:',

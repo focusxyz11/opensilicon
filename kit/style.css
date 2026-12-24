@@ -271,11 +271,13 @@ body.tries .closer { bottom: 200px; } body.tries:not(.stack) .closer { bottom: 1
 .levels { grid-column: 2; padding-bottom: 14px; }
 /* the machines, side by side: a name, how fast it writes, and a line as long as that is beside the fastest */
 /* a small table: the machines and what they are judged by, one measure at a time, with a line under each number: blue where more is good, red where it is not */
-.race { margin-top: 10px; display: flex; flex-direction: column; }
+.race { --run: 35px; margin-top: 10px; display: flex; flex-direction: column; min-height: calc(20px + 2 * var(--run)); }   /* the room for its rows is there before they are, so that the slider over it stays in the hand */
+body.stack .race { min-height: calc(20px + 3 * var(--run)); }
 body.stack:not(.whole) .race-heads { order: -2; }
 body.stack:not(.whole) .control:not(.has-change) .run[aria-pressed="true"] { order: -1; }   /* on its own plate a machine comes first */
-.race-heads, .run { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; }
-.race-heads { margin: 0 0 1px; font-size: 13px; color: var(--quiet); text-align: right; white-space: nowrap; }
+.race-heads, .run { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; box-sizing: border-box; flex: none; }
+.race-heads { height: 20px; } .run { height: var(--run); }
+.race-heads { margin: 0; font-size: 13px; color: var(--quiet); text-align: right; white-space: nowrap; }
 .race-heads span { text-align: left; }
 .judge { appearance: none; border: 0; background: none; padding: 5px 0; margin: -5px 0; font: inherit; color: var(--accent-ink); font-weight: 600; cursor: pointer; border-radius: 4px; }
 .judge:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -292,6 +294,7 @@ body.stack:not(.whole) .control:not(.has-change) .run[aria-pressed="true"] { ord
 .alive.few { color: var(--heat); }
 .control:not([data-what="supply"]) .alive, .control[data-what="daring"] .race { display: none; }
 .run[hidden] { display: none; }
+.less .run i { background: color-mix(in srgb, var(--heat) 40%, transparent); }
 .less .run[aria-pressed="true"] i { background: var(--heat); }
 .race, .race-heads, .run { transition: opacity 0.25s; }
 /* on a plate only the machine in view stands under the slider, and inside nothing does, until the control is touched: then what it does is said, and the other machine is there to compare */
@@ -455,7 +458,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   body.near .spine { visibility: hidden; }
   .foot { left: 20px; right: 20px; bottom: 10px; grid-template-columns: 1fr; gap: 8px; }
   .levels, .controls { grid-area: auto / 1; width: 100%; padding: 0; }
-  .race { margin-top: 2px; }
+  .race { --run: 27px; margin-top: 2px; }
   .run { font-size: 13px; padding: 1px 0 2px; }
   .run i { margin-top: 2px; }
   body.whole .levels { display: none; }

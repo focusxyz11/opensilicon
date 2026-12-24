@@ -11,7 +11,7 @@ export default {
       body: [
         'At the top is what a machine does: it writes the next word. At the bottom is what it is made of: atoms. Follow one word down. It becomes {wordSums} small sums; each sum becomes {addGates} gates and more; each gate, four switches; each switch, thousands of electrons that have to move.',
         'These are the numbers of one of its eight packages. It writes {answers} at once, and {busy} of its calculators are at work. The rest wait. Each word takes {takesToday}; one joule lifts an apple by about a metre.',
-        'Is that a good machine? It depends on what you count. A million words cost {costToday}, and only {costPower} of that is for power. And about every {slipsToday} years a number in a package turns wrong, and nobody notices. Click the name over the numbers of the race, and the machines are judged by another of these.',
+        'Is that a good machine? It depends on what you count. A million words cost {costToday}, and only {costPower} of that is for power. And about every {slipsToday} years, by our guess, a number in a package turns wrong, and nobody notices. Beside the picture the machines are judged by one of these at a time: click the words over their numbers for the next.',
         'Nobody drew these eight layers in one go. Each was an answer to a problem of its time, and nothing says that the next computer must have the same ones.'
       ],
       turn: 'Two layers can be changed by hand: the Package and the Switch. Move the problem. Where does it go?',

@@ -40,16 +40,16 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
      is that change (lab/atlas.js, SLIDERS), on its plate and at every level inside it. Under it the machines race */
   const control = el('section', 'control'), top = Math.log2(PULL.answers.max), wideTop = Math.log(PULL.road.max / PULL.road.min);
   const KINDS = {
-    answers: { name: 'atOnce', set: v => onAnswers(Math.round(2 ** (v * top))), at: v => Math.log2(v) / top, show: v => v.toLocaleString('en-US') },
-    road: { name: 'widen', set: v => { const w = Math.min(PULL.road.max, PULL.road.min * Math.exp(v * wideTop)); onRoad(Math.abs(Math.log(w / ROAD)) < 0.05 ? ROAD : w); }, at: v => Math.log(v / PULL.road.min) / wideTop, show: PULL.road.show },
-    daring: { name: 'daring', set: v => onDaring(Math.round(v * PULL.daring.max * 10) / 10), at: v => v / PULL.daring.max, show: PULL.daring.show },
-    supply: { name: 'lower', set: v => onSupply(Math.round((PULL.supply.min + v * (PULL.supply.max - PULL.supply.min)) * 100) / 100), at: v => (v - PULL.supply.min) / (PULL.supply.max - PULL.supply.min), show: PULL.supply.show }
+    answers: { name: 'atOnce', of: v => Math.round(2 ** (v * top)), set: onAnswers, at: v => Math.log2(v) / top, show: v => v.toLocaleString('en-US') },
+    road: { name: 'widen', of: v => { const w = Math.min(PULL.road.max, PULL.road.min * Math.exp(v * wideTop)); return Math.abs(Math.log(w / ROAD)) < 0.05 ? ROAD : w; }, set: onRoad, at: v => Math.log(v / PULL.road.min) / wideTop, show: PULL.road.show },
+    daring: { name: 'daring', of: v => Math.round(v * PULL.daring.max * 10) / 10, set: onDaring, at: v => v / PULL.daring.max, show: PULL.daring.show },
+    supply: { name: 'lower', of: v => Math.round((PULL.supply.min + v * (PULL.supply.max - PULL.supply.min)) * 100) / 100, set: onSupply, at: v => (v - PULL.supply.min) / (PULL.supply.max - PULL.supply.min), show: PULL.supply.show }
   };
   let kind = 'answers';
   const head = el('label', 'control-head'), headName = el('span', 'control-name'), value = el('output', 'volts'), slider = el('input');
   head.append(headName, value);
   Object.assign(slider, { type: 'range', min: 0, max: 1, step: 0.005, value: 0 });
-  slider.addEventListener('input', () => KINDS[kind].set(Number(slider.value)));
+  slider.addEventListener('input', () => KINDS[kind].set(KINDS[kind].of(Number(slider.value))));
 
   /* the race: today's machine, the same with what was changed in it, and every other, by one measure at a time (lab/measures.js),
      with a line as long as that is beside the most. The measure's name stands over the numbers; click it, and they are judged
@@ -120,7 +120,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
       if (what !== kind || !headName.textContent) { kind = what; headName.textContent = word(`lab.frame.${KINDS[what].name}`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
       const k = KINDS[what], to = k.at(v), said = k.show(v);
       if (value.textContent !== said) { value.textContent = said; slider.setAttribute('aria-valuetext', said); }
-      if (Math.abs(Number(slider.value) - to) > 0.012 || (document.activeElement !== slider && Math.abs(Number(slider.value) - to) > 0.002)) slider.value = to;
+      if (k.of(Number(slider.value)) !== v) slider.value = to;   // where the hand has put it, it stays, for as long as that says the same
       control.classList.toggle('used', !!changed || (what === 'answers' && v > 1) || what === 'daring');
       control.classList.toggle('has-change', !!changed);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
@@ -156,10 +156,10 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
     setFollow(f) { scale.style.opacity = f.toFixed(2); },
     /* t: { name, line, px, lift: how much higher it stands, so it covers nothing a hand is working on }, or null */
     setTip(t) {
-      if (asks) { const r = control.getBoundingClientRect(), w = `lab.measures.${measure_().id}`; t = { name: word(`${w}.name`), line: word(`${w}.line`), hint: word('lab.frame.another'), px: [r.left - 28, r.top], lift: 0 }; }   // over the control, for the slider and its number stay in sight
-      tip.classList.toggle('on', !!t?.name);
-      if (!t?.name) return;
-      if (tipName.textContent !== t.name) tipName.textContent = t.name;
+      if (asks) { const r = control.getBoundingClientRect(), w = `lab.measures.${measure_().id}`, small = host.clientWidth <= 900; t = { line: word(`${w}.line`), hint: small ? '' : word('lab.frame.another'), px: [r.left - (small ? 0 : 28), small ? document.querySelector('.caption').getBoundingClientRect().top : r.top] }; }   // over the control, for the slider and its number stay in sight; on a phone over the words
+      tip.classList.toggle('on', !!(t?.name || t?.line));
+      if (!t?.name && !t?.line) return;
+      if (tipName.textContent !== (t.name ?? '')) tipName.textContent = t.name ?? '';
       if (tipLine.textContent !== t.line) tipLine.textContent = t.line;
       if (tipHint.textContent !== (t.hint ?? '')) tipHint.textContent = t.hint ?? '';
       const w = tip.offsetWidth, h = tip.offsetHeight, x = t.px[0] + 18 + w > host.clientWidth - 12 ? t.px[0] - w - 18 : t.px[0] + 18, over = Math.max(10, Math.min(host.clientHeight - h - 10, t.px[1] - h - 8 - (t.lift ?? 0)));
