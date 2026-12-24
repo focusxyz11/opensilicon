@@ -34,6 +34,7 @@ export default {
     'nvidia-dgx-h100': 'Eight of them in one machine',
     'sums-and-road': 'How fast the sums and the memory grew',
     'silicon-crystal': 'How far apart the atoms of silicon are',
+    'nail-growth': 'How fast a fingernail grows, to compare a switch with',
     'memory-with-adders': 'What a memory chip with adders in it can do',
     'memory-recipe': 'How slow a switch from a memory factory is, and how large',
     'memory-that-adds': 'What a memory that adds has saved',
