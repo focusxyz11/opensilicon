@@ -1,65 +1,67 @@
-/* A floor that fills by itself when its edge is pulled, and a hand that looks: what it rubs over stands up large and stays
-   dark. Beside it one vase as large as it goes, the wish: its foot, its belly and its neck are bent by hand, and the pale
-   band round it is how far another may differ. What does not fit it fades where it stands, and nobody looks
-   at it. Under them the people who look, the first of them the visitor, and each as full as there is time left to look
-   and not to tell. The second time somebody else wishes too, and one vase has to fit both. */
-import engine, { ASKED, CROWD, LEAST, LOOKS, MOST, NAMES, NECK, SIZES, WIDEST, outline, vaseAt } from '../engines/looking.js';
+/* A crowd of vases, made for nothing, and one of them, the blue one, is the one the visitor would choose: it stands large
+   beside them, and somewhere in the crowd. Pull the edge, and it goes under. The hand rubs over the crowd and looks, each
+   vase it passes grows dark. Round the large one lies the wish, a line bent by hand, and its band is how strict it is: what does
+   not fit fades where it stands, also the blue one. Under the crowd the people who look, the first of them the visitor, and
+   each as full as there is time left to look and not to tell. The second time somebody else wishes too. */
+import engine, { ASKED, CROWD, LEAST, LOOKS, MIDDLE, MOST, NAMES, NECK, SIZES, WIDEST, outline, vaseAt, yoursFor } from '../engines/looking.js';
 import { hands } from '../kit/hands.js';
 import { big, pct, whole } from '../kit/say.js';
 
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), scatter = k => { const s = Math.sin(k * 127.1 + 3.7) * 43758.5453; return s - Math.floor(s); };
-const FIRST = { foot: 0.17, belly: 0.4, high: 0.44, neck: 0.12 }, OTHERS = [{ foot: 0.29, belly: 0.29, high: 0.36, neck: 0.2 }, { foot: 0.31, belly: 0.33, high: 0.54, neck: 0.1 }], NARROW = 0.03, SLIM = 0.8;   // SLIM: how wide a vase is drawn, so that it stands well
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, scatter = k => { const s = Math.sin(k * 127.1 + 3.7) * 43758.5453; return s - Math.floor(s); };
+const OTHERS = [{ foot: 0.29, belly: 0.29, high: 0.36, neck: 0.2 }, { foot: 0.31, belly: 0.33, high: 0.54, neck: 0.1 }], NARROW = 0.02, WIDE = 0.13, SLIM = 0.8, ROWS = 7;   // SLIM: how wide a vase is drawn, so that it stands well; ROWS: the crowd in depths, the farthest palest
+const PALE = ['#dedbd4', '#d8d5ce', '#d2cfc8', '#ccc9c2', '#c6c3bc', '#c0bdb7', '#bab7b1'], otherOf = turn => (turn % 2 ? OTHERS[(turn >> 1) % 2] : null);
 const madeAt = u => LEAST * (MOST / LEAST) ** u, edgeOf = n => Math.log(n / LEAST) / Math.log(MOST / LEAST);
-const H = hands('humans', { made: 40, people: 1, halo: WIDEST, ...FIRST }, (u, v, s) => { s.made = madeAt(u); s.people = 1 + 12 * v; s.halo = WIDEST - 0.14 * v; });
-const looked = new Set(); let last = null;   // what the visitor has looked at, and the last of it
+const H = hands('humans', { made: 40, people: 1, halo: WIDE, ...MIDDLE }, (u, v, s) => { s.made = madeAt(u); s.people = 1 + 14 * v; s.halo = mix(WIDE, 0.1, v); });
+const looked = new Set(); let last = null, yours = yoursFor();   // what the visitor has looked at, and the last of it
 const trace = (c, half, x, y, s) => { half.forEach(([w, t], k) => c[k ? 'lineTo' : 'moveTo'](x + w * SLIM * s, y - t * s)); for (let k = half.length - 1; k >= 0; k--) c.lineTo(x - half[k][0] * SLIM * s, y - half[k][1] * s); c.closePath(); };
-const halves = new Map(), halfOf = n => { if (!halves.has(n)) halves.set(n, outline(vaseAt(n)).filter((_, k) => k % 2 === 0)); return halves.get(n); };
-/* where each stands, across and down: evenly spread however many there are, so that more of them come in between and none has
-   to move */
-const ACROSS = 0.7548776662466927, DOWN = 0.5698402909980532, spot = k => [(0.5 + k * ACROSS) % 1, (0.5 + k * DOWN) % 1];
-/* the floor without what is large: it is drawn once, and again when something on it changes */
-let shelf = null, drawn = '';
+const halves = new Map(), halfOf = n => { if (!halves.has(n)) halves.set(n, outline(vaseAt(n)).filter((_, k) => k % 3 === 0)); return halves.get(n); };
+/* where each stands: evenly spread however many there are, so that more of them come in between and none has to move */
+const spot = k => [(0.5 + k * 0.7548776662466927) % 1, (0.5 + k * 0.5698402909980532) % 1];
+let crowd = null, drawn = '', inked = new Set();   // the crowd is drawn once, and again when something in it changes; and which of the looked at are dark in it
+/* what is missing, in the place of the line that says it is not there yet */
+const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
 
 export default {
   engine, two: true, better: null,
-  get start() { const was = H.begin(); if (was) return was; looked.clear(); last = null; return [edgeOf(40), 0]; },
+  get start() { const was = H.begin(); if (was) return was; looked.clear(); last = null; yours = yoursFor(otherOf(H.s.turn)); return [edgeOf(40), 0]; },
   input: (u, v) => {
-    const s = H.state(u, v), i = { made: Math.round(s.made), people: Math.round(s.people), halo: s.halo, two: s.turn % 2 };
-    const other = OTHERS[(s.turn >> 1) % 2]; for (const k of NAMES) { i[k] = s[k]; i[`${k}2`] = other[k]; }
-    i.own = 0; if (looked.size) { const { fits } = engine.run(i); for (const k of looked) i.own += fits[k] ?? 0; }
+    const s = H.state(u, v), other = otherOf(s.turn), i = { made: Math.round(s.made), people: Math.round(s.people), halo: s.halo, two: other ? 1 : 0, yours, met: looked.has(yours) ? 1 : 0, own: 0 };
+    for (const k of NAMES) { i[k] = s[k]; if (other) i[`${k}2`] = other[k]; }
+    if (looked.size) { const { fits } = engine.run({ ...i, foot2: 0, belly2: 0, high2: 0, neck2: 0, ...i }); for (const k of looked) i.own += fits[k] ?? 0; }
     return i;
   },
-  read: (o, say, i) => ({ reads: [[big(i.made), 'made', i.made < ASKED], [whole(o.values.left), 'left'], [whole(o.values.seen), 'seen'], [pct(o.values.found, 0), 'found', o.values.found < 0.5]], score: null, said: say(i.people > 1 ? 'labels.gave' : 'labels.alone', { n: whole(o.values.unseen), people: whole(i.people) }) }),
+  read: (o, say, i) => ({ reads: [[big(i.made), 'made', i.made < ASKED], [whole(o.values.left), 'left', !o.inside], [pct(o.values.found, 0), 'found', o.inside && !o.met && o.values.found < 0.5]], score: null, said: say(o.met ? 'labels.met' : o.values.found < 1 ? 'labels.gave' : 'labels.all', { n: whole(o.values.unseen) }) }),
   draw: H.draw((g, o, say, i, h) => {
     const { P, B, lab, c } = g, wide = B.w > 560, n = i.made, tall = wide ? Math.min(B.h - 8, 330) : B.h * 0.5, sx = wide ? B.x + B.w - tall * 0.5 - 60 : B.x + B.w * 0.5, sy = B.y + B.h - 2 + (wide ? 0 : 14), sw = wide ? sx - tall * 0.5 - 90 - B.x : B.w - 8, sh = (wide ? B.h : B.h * 0.4 + 8) - 50, x0 = B.x, y0 = B.y + 4;
-    /* the floor, as wide as it is pulled: every vase has its place, and one that fits grows into the room of those that fade */
-    const SW = [Math.min(90, sw * 0.24), sw], u = edgeOf(n), W = SW[0] + (SW[1] - SW[0]) * u, X = x0 + W, room = Math.sqrt(W * sh / n), left = Math.max(1, o.values.left), size0 = Math.min(room * 1.05, sh * 0.34), size = clamp(Math.sqrt(W * sh / left) * 0.8, size0, Math.max(size0, 46)), pad = Math.min(16, size0 * 0.4);
-    const place = k => { const [a, d] = spot(k); return [x0 + pad + a * (W - 2 * pad - 8), y0 + (o.fits[k] ? size : size0) + d * (sh - (o.fits[k] ? size : size0))]; }, share = o.others / left, theirs = k => o.fits[k] && scatter(k) < share;
-    const key = [n, i.people, i.halo, i.two, ...NAMES.map(k => i[k]), g.W, g.H, looked.size].join();
-    if (key !== drawn || !shelf) {
-      drawn = key; shelf ??= document.createElement('canvas'); const d = Math.min(2, devicePixelRatio || 1); shelf.width = Math.ceil((sw + 40) * d); shelf.height = Math.ceil((sh + 60) * d);
-      const q = shelf.getContext('2d'); q.scale(d, d); q.translate(20 - x0, 50 - y0); q.fillStyle = P.ink;
-      q.globalAlpha = 0.05 + 0.08 * clamp((n - 900) / 6000, 0, 1) * left / n; q.fillRect(x0, y0, W, sh);   // far too many are one pale field
-      const all = []; for (let k = 0; k < n; k++) if (looked.has(k) || theirs(k) || n <= 900 || (o.fits[k] && left < 2000)) all.push([k, ...place(k)]);
-      if (all.length < 1600) all.sort((a, b) => looked.has(a[0]) - looked.has(b[0]) || a[2] - b[2]);   // the nearest last, and over them those the visitor has seen
-      q.globalAlpha = 1; q.strokeStyle = '#efece5'; q.lineWidth = 1;
-      for (const [k, x, y] of all) {
-        const fit = o.fits[k], s = fit ? size : size0;
-        q.fillStyle = looked.has(k) ? (fit ? P.ink : '#a9a8a4') : !fit ? '#e3e0d8' : theirs(k) ? '#83858a' : '#cbc9c3';
-        if (s < 7) q.fillRect(x - s * 0.34, y - s * 0.9, s * 0.68, s * 0.9); else { q.beginPath(); trace(q, halfOf(k), x, y, s); q.fill(); if (s > 14) q.stroke(); }
-      }
+    /* the floor, as wide as it is pulled; one that fits grows a little into the room of those that fade */
+    const SW = [Math.min(90, sw * 0.24), sw], xOf = m => x0 + mix(...SW, edgeOf(m)), X = xOf(n), W = X - x0, room = Math.sqrt(W * sh / n), left = Math.max(1, o.values.left), size0 = Math.min(room * 1.4, sh * 0.34), size = clamp(Math.sqrt(W * sh / left), size0, Math.max(size0, 34));
+    const place = k => { const [a, d] = spot(k), s = (o.fits[k] ? size : size0) * mix(0.8, 1.15, d); return [x0 + s * 0.42 + a * (W - s * 0.84 - 8), y0 + s + d * (sh - s), s, d]; }, share = o.others / left, theirs = k => o.fits[k] && k !== yours && scatter(k) < share;
+    const key = [n, i.people, i.halo, i.two, ...NAMES.map(k => i[k]), g.W, g.H].join(), D = Math.min(2, devicePixelRatio || 1);
+    if (key !== drawn || !crowd) {
+      drawn = key; inked = new Set(looked); crowd ??= document.createElement('canvas'); crowd.width = Math.ceil((sw + 40) * D); crowd.height = Math.ceil((sh + 60) * D);
+      const q = crowd.getContext('2d'), rows = Array.from({ length: ROWS }, () => [[], [], [], []]); q.scale(D, D); q.translate(20 - x0, 50 - y0);
+      q.fillStyle = '#edeae2'; q.fillRect(x0, y0, W, sh);
+      for (let k = 0; k < n; k++) { if (k === yours) continue; const at = place(k); rows[Math.min(ROWS - 1, Math.floor(at[3] * ROWS))][looked.has(k) && o.fits[k] ? 3 : !o.fits[k] ? 0 : theirs(k) ? 2 : 1].push([k, ...at]); }
+      for (const some of [k => !k, k => k]) rows.forEach((row, r) => row.forEach((all, kind) => {   // what is ruled out lies under all the others
+        if (!some(kind)) return;
+        q.fillStyle = kind === 3 ? P.ink : kind === 2 ? '#7d8087' : kind ? PALE[r] : '#e5e2da'; q.strokeStyle = '#f1eee7'; q.lineWidth = 1;
+        if (size0 > 14) all.sort((a, b) => a[2] - b[2]).forEach(([k, x, y, s]) => { q.beginPath(); trace(q, halfOf(k), x, y, s); q.fill(); q.stroke(); });
+        else { q.beginPath(); for (const [k, x, y, s] of all) trace(q, halfOf(k), x, y, s); q.fill(); }
+      }));
     }
-    c.drawImage(shelf, x0 - 20, y0 - 50, shelf.width / Math.min(2, devicePixelRatio || 1), shelf.height / Math.min(2, devicePixelRatio || 1));
-    /* looking: the nearest that fits, under the hand */
-    const under = ([x, y]) => { let best = null, near = 1e9; for (let k = 0; k < n; k++) { if (!o.fits[k]) continue; const [a, b] = place(k), d = (a - x) ** 2 + (b - size * 0.45 - y) ** 2; if (d < near) { near = d; best = k; } } return best; };
-    if (last !== null && last >= n) last = null;
-    const at = last === null ? [x0 + W / 2, y0 + sh / 2] : [place(last)[0], place(last)[1] - size * 0.45];
-    h.hold('look', { at, on: [x0, y0, W - 24, sh], jumps: true, by: [Math.max(room, 8), Math.max(room, 8)], to: p => { const k = under([clamp(p[0], x0, X), clamp(p[1], y0, y0 + sh)]); if (k !== null) { looked.add(k); last = k; } } });
-    if (!looked.size && n <= 900) { const k = under([x0 + W * 0.45, y0 + sh * 0.5]); if (k !== null) { c.save(); c.fillStyle = P.accent; c.beginPath(); trace(c, halfOf(k), ...place(k), size); c.fill(); c.restore(); } }   // one of them is offered to the hand
-    if (last !== null && o.fits[last]) { const s = Math.max(size, wide ? 58 : 48), y = Math.max(y0 + s, at[1] + size * 0.45); c.save(); c.shadowColor = '#f5f2eb'; c.shadowBlur = 10; c.fillStyle = h.held === 'look' ? P.accent : P.ink; c.beginPath(); trace(c, outline(vaseAt(last)), at[0], y, s); c.fill(); c.restore(); }
+    if (looked.size > inked.size) { const q = crowd.getContext('2d'); q.fillStyle = P.ink; q.beginPath(); for (const k of looked) if (!inked.has(k)) { inked.add(k); if (k !== yours && k < n && o.fits[k]) { const [x, y, s] = place(k); trace(q, halfOf(k), x, y, s); } } q.fill(); }
+    c.drawImage(crowd, x0 - 20, y0 - 50, crowd.width / D, crowd.height / D);
+    /* the one: blue, and so nearly under in a flood that it takes an eye to find it; large once somebody has seen it */
+    const [yx, yy, ys] = place(yours), seen = o.met || o.passes, lit = h.ease('lit', seen && o.inside ? 1 : 0, 0.3);
+    c.save(); c.globalAlpha = o.inside ? Math.max(lit, clamp(1.25 - 0.32 * Math.log10(n / 10), 0.45, 1)) : 0.25; c.fillStyle = P.accent; c.beginPath(); { const s = mix(ys * 1.15, Math.max(ys * 1.15, wide ? 62 : 46), lit); trace(c, outline(vaseAt(yours)), yx, Math.max(yy, y0 + s), s); } if (lit > 0.02) { c.strokeStyle = '#f5f2eb'; c.lineWidth = 4 * lit; c.stroke(); } c.fill(); c.restore();
+    /* looking: a hand passes over all that lies under it, and the nearest stands up */
+    const reach = Math.max(wide ? 13 : 8, size * 0.6), all = [x0, y0, W - 24, sh];
+    h.hold('look', { at: [last === null ? x0 + W * 0.45 : place(last)[0], last === null ? y0 + sh / 2 : place(last)[1] - size / 2], on: all, jumps: true, by: [reach, reach], to: ([x, y]) => { let near = 1e9; x = clamp(x, x0, X); y = clamp(y, y0, y0 + sh); for (let k = 0; k < n; k++) { if (!o.fits[k]) continue; const [a, b, s] = place(k), d = Math.hypot(a - x, b - s * 0.45 - y); if (d < reach) looked.add(k); if (d < near) { near = d; last = k; } } if (last !== null) looked.add(last); } });
+    if (last !== null && (last >= n || !o.fits[last])) last = null;
+    if (last !== null && last !== yours && h.held === 'look') { const [x, y] = place(last), s = Math.max(size, wide ? 58 : 48); c.save(); c.strokeStyle = '#f5f2eb'; c.lineWidth = 4; c.fillStyle = P.ink; c.beginPath(); trace(c, outline(vaseAt(last)), x, Math.max(y0 + s, y), s); c.stroke(); c.fill(); c.restore(); }
     /* its edge, and how far it has to be pulled */
-    if (n < ASKED) { const goal = x0 + SW[0] + (SW[1] - SW[0]) * edgeOf(ASKED); g.line([[goal, y0], [goal, y0 + sh]], P.accent, 1.2, [3, 6], 0.7); lab(goal, y0 - 20, whole(ASKED), 'c', false, P.accent); }
-    h.hold('edge', { at: [X, y0 + sh / 2], on: [X - 20, y0, 40, sh], by: [sw / 60, 0], to: ([x], s) => { s.made = madeAt(clamp((x - x0 - SW[0]) / (SW[1] - SW[0]), 0, 1)); if (Math.abs(s.made / ASKED - 1) < 0.02) s.made = ASKED; } });
+    if (n < ASKED) { const goal = xOf(ASKED); g.line([[goal, y0], [goal, y0 + sh]], P.accent, 1.2, [3, 6], 0.7); lab(goal, y0 - 20, whole(ASKED), 'c', false, P.accent); }
+    h.hold('edge', { at: [X, y0 + sh / 2], on: [X - 20, y0, 40, sh], by: [sw / 60, 0], to: ([x], s) => { const was = s.made; s.made = Math.abs(x - xOf(ASKED)) < 16 ? ASKED : madeAt(clamp((x - x0 - SW[0]) / (SW[1] - SW[0]), 0, 1)); if (s.made > was) looked.delete(yours); } });   // in a flood it goes under, also for who had seen it
     g.handle([[X, y0], [X, y0 + sh]]);
     /* the people, each a head and shoulders, filled as far as there is time left to look */
     const pw = Math.min(17, (sw - 24) / CROWD), py = y0 + sh + 40, px = k => x0 + (k + 0.5) * pw + 2, time = clamp((LOOKS - (i.people - 2)) / LOOKS, 0, 1), one = (x, tone, a) => { c.save(); c.globalAlpha = a; c.fillStyle = tone; c.beginPath(); c.arc(x, py - pw * 1.25, pw * 0.3, 0, 7); c.roundRect(x - pw * 0.42, py - pw * 0.88, pw * 0.84, pw * 0.88, [pw * 0.4, pw * 0.4, 0, 0]); c.fill(); c.restore(); };
@@ -67,20 +69,21 @@ export default {
     const end = [px(i.people - 1) + pw * 0.5 + 14, py - pw * 0.7];
     h.hold('people', { at: end, by: [pw, 0], to: ([x], s) => { s.people = clamp((x - 14 - x0 - 2) / pw, 1, CROWD); } });
     g.knob(...end);
-    /* the wish, with the last one that was looked at standing in it */
-    const s = tall * 0.92, wd = s * SLIM, ease = k => (h.held === k || (k === 'high' && h.held === 'belly') ? h.ease(k, i[k], 1e-5) : h.ease(k, i[k])), mine = Object.fromEntries(NAMES.map(k => [k, ease(k)])), band = (v, tone, a) => { c.save(); c.fillStyle = tone; for (const [more, k] of [[i.halo, 0.5], [0, 1]]) { c.globalAlpha = a * k; c.beginPath(); trace(c, outline(v, more), sx, sy, s); c.fill(); } c.restore(); }, rim = (v, tone, thick, dash) => { const o = outline(v).map(([a, t]) => [a * SLIM * s, sy - t * s]); for (const d of [-1, 1]) g.line(o.map(([a, y]) => [sx + d * a, y]), tone, thick, dash); };
-    const other = i.two ? Object.fromEntries(NAMES.map(k => [k, i[`${k}2`]])) : null;
-    c.save(); c.globalAlpha = 0.09; c.fillStyle = P.ink; c.beginPath(); c.ellipse(sx, sy, mine.foot * wd * 1.5 + 14, 6, 0, 0, 7); c.fill(); c.restore();
-    band(mine, P.accent, 0.2); if (other) band(other, P.warm, 0.26);
-    if (last !== null) { c.save(); c.globalAlpha = h.ease('stands', h.held === 'look' ? 0.85 : 0.6); c.fillStyle = P.ink; c.beginPath(); trace(c, outline(vaseAt(last)), sx, sy, s); c.fill(); c.restore(); }
-    if (other) rim(other, '#b87419', 2, [6, 5]); rim(mine, P.accent, 2.4);
-    if (last !== null) h.hold('take', { at: [sx, sy - s * 0.3], on: [sx - 26, sy - s * 0.85, 52, s * 0.8], press: z => { const v = vaseAt(last); for (const k of NAMES) z[k] = v[k]; } });
-    const knob = (name, t, k, to) => { const p = [sx - mine[k] * wd, sy - t * s]; h.hold(name, { at: p, by: [s / 40, s / 40], on: [p[0] - 26, p[1] - 20, 46, 40], to }); g.knob(...p); }, wideTo = k => ([x], z) => { z[k] = clamp((sx - x) / wd, ...SIZES[k]); };
-    knob('foot', 0.03, 'foot', wideTo('foot')); knob('neck', NECK, 'neck', wideTo('neck')); knob('belly', mine.high, 'belly', ([x, y], z) => { wideTo('belly')([x], z); z.high = clamp((sy - y) / s, ...SIZES.high); });
-    const hx = sx + (mine.belly + i.halo) * wd, hy = sy - mine.high * s;
-    h.hold('halo', { at: [hx, hy], by: [s / 60, 0], to: ([x], z) => { z.halo = clamp((x - sx) / wd - z.belly, NARROW, WIDEST); } });
-    g.line([[sx + mine.belly * wd, hy], [hx, hy]], P.accent, 1.5); g.knob(hx, hy);
-    h.way(x0, wide ? B.y - 26 : B.y - 24, say('labels.shelf'), 'mind/larger.chances');
-    lab(sx, wide ? sy - s - 24 : sy - s - 20, say(other ? 'labels.both' : 'labels.wish'), 'c', true, P.accent);
+    /* the one, large, and round it the wish: a line, and the band another may lie in */
+    const s = tall * 0.92, wd = s * SLIM, wish = Object.fromEntries(NAMES.map(k => [k, i[k]])), rim = (v, tone, thick, dash, more = 0, a = 1) => { const pts = outline(v, more).map(([w, t]) => [w * wd, sy - t * s]); for (const d of [-1, 1]) g.line(pts.map(([w, y]) => [sx + d * w, y]), tone, thick, dash, a); };
+    c.save(); c.fillStyle = P.ink; c.globalAlpha = 0.09; c.beginPath(); c.ellipse(sx, sy, wish.foot * wd * 1.5 + 14, 6, 0, 0, 7); c.fill();
+    c.fillStyle = P.accent; c.globalAlpha = o.inside ? 0.62 : 0.25; c.beginPath(); trace(c, outline(vaseAt(yours)), sx, sy, s); c.fill();
+    c.globalAlpha = 0.1; c.fillStyle = P.ink; c.beginPath(); trace(c, outline(wish, i.halo), sx, sy, s); trace(c, outline(wish, -i.halo), sx, sy, s); c.fill('evenodd'); c.restore();
+    if (i.two) { const other = Object.fromEntries(NAMES.map(k => [k, i[`${k}2`]])); rim(other, P.ink, 1.6, [2, 5], 0, 0.8); rim(other, P.quiet, 1, null, i.halo, 0.6); }
+    rim(wish, P.ink, 2.2);
+    const wideTo = k => ([x], z) => { z[k] = clamp((sx - x) / wd, ...SIZES[k]); }, knob = (name, t, k, to) => { const p = [sx - wish[k] * wd, sy - t * s]; h.hold(name, { at: p, by: [s / 40, s / 40], on: [p[0] - 26, p[1] - 20, 46, 40], to }); g.knob(...p); };
+    knob('foot', 0.03, 'foot', wideTo('foot')); knob('neck', NECK, 'neck', wideTo('neck')); knob('belly', wish.high, 'belly', ([x, y], z) => { wideTo('belly')([x], z); z.high = clamp((sy - y) / s, ...SIZES.high); });
+    /* how strict it is: the whole outer edge of the band is taken, and it is marked by two arrows and no dot */
+    const outer = outline(wish, i.halo), hx = sx + (wish.belly + i.halo) * wd, hy = sy - wish.high * s, on = h.hold('halo', { at: [hx, hy], on: [hx - 22, hy - 34, 48, 68], by: [s / 60, 0], to: ([x], z) => { z.halo = clamp((x - sx) / wd - z.belly, NARROW, WIDEST); } });
+    g.line(outer.map(([w, t]) => [sx + w * wd, sy - t * s]), P.accent, on ? 3.4 : 2.4);
+    for (const d of [-1, 1]) { c.fillStyle = P.accent; c.beginPath(); c.moveTo(hx + d * 17, hy); c.lineTo(hx + d * 7, hy - 6); c.lineTo(hx + d * 7, hy + 6); c.fill(); }
+    h.way(x0, B.y - (wide ? 26 : 24), say('labels.shelf'), 'mind/larger.chances');
+    lab(sx, sy - s - (wide ? 24 : 20), say(i.two ? 'labels.both' : 'labels.wish'), 'c', true, P.accent);
+    if (!o.passes) saying(say(!o.inside ? 'labels.shut' : o.met || o.values.found >= 0.5 ? 'labels.few' : 'lost'));
   })
 };
