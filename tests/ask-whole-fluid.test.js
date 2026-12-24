@@ -26,6 +26,10 @@ test('what the parts have in common no copy mends, and several supplies do', () 
   assert.ok(says(17, { ...s, counters: 3 }, 4).passes && says(13, { ...s, part: 0.03 }, 3).passes && says(7, { ...s, part: 0.02 }, 5).passes);
 });
 
+test('two supplies are worse than one: with a half gone, one part more that is wrong is enough; three and more are better', () => {
+  const v = n => says(9, { shared: FAILS }, n, []).values.whole; assert.ok(v(2) > v(1) && v(3) < v(1) && v(4) < v(1));
+});
+
 test('the tries that are drawn follow the law, and a better part is never wrong where a worse one was right', () => {
   for (const [n, part, counters, shared, supplies] of [[5, 0.1, 1, 0, 1], [9, 0.3, 3, 0, 1], [9, 0.1, 1, FAILS, 1], [15, 0.2, 3, FAILS, 3]]) {
     const i = { part, counters, shared, groups: crowd(n, supplies), broken: [1] }, p = says(n, { part, counters, shared }, supplies).values.whole;
@@ -35,22 +39,30 @@ test('the tries that are drawn follow the law, and a better part is never wrong 
   }
 });
 
-const lasts = (world, at, fixed) => runEngine(fluid, { world, ...built(at, Array.isArray(fixed) ? fixed : at.map(() => fixed)) }), evenly = n => Array.from({ length: n }, (_, k) => YEARS * k / n);
+const lasts = (world, at, fixed, jump = 7) => runEngine(fluid, { world, jump, ...built(at, Array.isArray(fixed) ? fixed : at.map(() => fixed)) }), evenly = n => Array.from({ length: n }, (_, k) => YEARS * k / n);
 
 test('fixed and fluid: seldom built again with much left fluid, or often with much fixed, in every world, and not by one pull', () => {
   for (const world of WORLDS.keys()) {
     for (let f = 0; f <= 1.001; f += 0.05) for (const n of [1, 2]) assert.ok(!lasts(world, evenly(n), Math.min(1, f)).passes, `world ${world}, built ${n} times, ${f} fixed`);
     for (let g = 0; g <= 1.001; g += 0.05) assert.ok(!lasts(world, evenly(2), [0.8, Math.min(1, g)]).passes && !lasts(world, evenly(2), [Math.min(1, g), 0.8]).passes);
-    assert.ok(lasts(world, evenly(6), 0.5).passes && lasts(world, evenly(8), 0.6).passes, `world ${world}`);
+    assert.ok(lasts(world, evenly(8), 0.8).passes, `world ${world}`);
   }
-  assert.ok(lasts(0, [0, 3, 6.2, 10.2], [0.8, 0.2, 0.8, 0.5]).passes && lasts(1, [0, 2, 4, 7], [0.9, 0.9, 0.7, 0]).passes && lasts(2, [0, 3.6, 9.2], [0.55, 0.5, 0.35]).passes, 'fewer, each where it belongs');
+  assert.ok(lasts(0, [0, 4.3, 6.5], [0.7, 0.45, 0.65]).passes && lasts(1, evenly(3), 0.6).passes && lasts(2, [0, 2.5, 4], [0.8, 0.7, 0.7]).passes, 'fewer, each where it belongs');
 });
 
-test('what stands idle is work turned away, and every part of the energy is there', () => {
+test('where the world jumps, every year counts, and the worst is the one right after it was built', () => {
+  const { years, passes, values } = lasts(1, evenly(4), 0.7, 5.9), of = t => years[Math.floor(t * years.length / YEARS)].away;
+  assert.ok(values.away < 0.05 && !passes, 'good in the year that is shown, and not in every one');
+  assert.ok(of(3.2) > 0.05 && of(5.8) < 0.01 && of(3.2) > of(4.5) && of(6.2) > 0.05);
+  for (const jump of [1.1, 6.1, 11]) assert.ok(Math.abs(lasts(1, evenly(4), 0.7, jump).values.away - of(jump)) < 0.006, 'the number is that of the year that is shown');
+});
+
+test('the line is the top of what is fixed: what is lost goes with the way the work moves, and every part of the energy is there', () => {
   assert.equal(lasts(0, [0], 0).values.energy, 1); assert.equal(lasts(0, [0], 0).values.away, 0);
-  assert.ok(idleOf(0.2, 0.6) < 1e-12 && Math.abs(idleOf(0.3, 0.6) - 0.1) < 1e-12 && idleOf(2, 0.6) === 0.6 && idleOf(-0.3, 0.6) === idleOf(0.3, 0.6));
-  const { away, energy } = lasts(1, evenly(3), 0.7).values;
-  assert.ok(Math.abs(energy - (0.3 + (0.7 - away) / GAIN + 3 * BUILD * 0.7 / YEARS)) < 1e-9);
+  const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ${b}`);
+  near(idleOf(-0.4, 0.6), 0); near(idleOf(-0.5, 0.6), 0.1); near(idleOf(-3, 0.6), 0.6); near(idleOf(0.2, 0.6), 0.2); near(idleOf(3, 0.6), 0.6); near(idleOf(0, 1), 0);
+  const { away, energy } = lasts(0, evenly(3), 0.7).values;
+  near(energy, 0.3 + (0.7 - away) / GAIN + 3 * BUILD * 0.7 / YEARS);
   assert.ok(lasts(0, evenly(6), 0.7).values.away < lasts(0, evenly(2), 0.7).values.away);
 });
 
