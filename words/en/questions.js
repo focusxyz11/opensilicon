@@ -157,17 +157,17 @@ export default {
   moore: {
     ask: "What will be the next Moore's law?",
     stands: 'For fifty years everyone could plan on a better machine arriving on time.',
-    drag: 'Drag across the years. Past the last chip, up and down is your line to draw.',
-    dare: 'Draw the line you believe in, out to 2040.',
-    won: 'You say the count doubles {score}. Nobody can judge that yet, and neither can we.',
-    lost: 'Drag past the last chip, into the years nobody has made.',
-    reads: { count: 'transistors on the biggest chip, {y}', doubles: 'the count doubles' },
-    labels: { transistors: 'transistors on one chip', clock: 'its clock, ticks a second', future: 'not made yet', every: 'every {n} years', never: 'never again', early: 'too early to say' },
+    drag: 'Drag the year you stand in, and the one you look back to. Click the other cloud.',
+    dare: 'See twenty years ahead, never more than three times off.',
+    won: 'Right for {score}. Did you know, or were you lucky?',
+    lost: 'Not twenty yet. Past the last chip, nobody can judge.',
+    reads: { held: 'your line stays right', doubles: 'to double', seen: 'chips seen', transistors: 'on one chip in {y}', clock: 'ticks a second in {y}' },
+    labels: { transistors: 'transistors on one chip', clock: 'its clock, ticks a second', future: 'not made yet', here: "this lab's chip", years: '{n} years', score: '{years} years, from {seen} chips', every: '{n} years', never: 'never', early: 'too early' },
     chip: "Moore's law was never physics. It was a shared plan: toolmakers, factories and designers all aimed at the same next step.",
     ai: "AI's progress has leaned on more computing every year. The next gains must come from somewhere.",
     beyond: 'A shared belief that things get better on schedule is rare, and powerful.',
     open: 'What is being doubled next, and who decides what counts?',
-    guess: 'Everything past 2021: that part is yours.'
+    guess: 'That a straight line is how one foresees, that three times off is still right, and every line past 2021.'
   },
   compute: {
     ask: 'Why does more computing keep beating cleverer ideas of human design, and will it always?',
