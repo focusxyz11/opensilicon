@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pieceOf, leanTo, blend } from '../kit/near.js';
 import { elsewhereOf, touches } from '../kit/closer.js';
+import { within, kept, melt } from '../kit/carry.js';
 import { ADDRESSES, MADE, asksOf, find } from '../lab/atlas.js';
 import { alsoAt, linksOf, splitThing, thingsAt, whereIs } from '../lab/things.js';
 import { storyOf } from '../words/index.js';
@@ -52,4 +53,17 @@ test('a word in a story always leads somewhere: to its thing here, or in another
     if (thingsAt(a.address).includes(to)) assert.equal(at, `${a.address}.${to}`);
   }
   assert.equal(whereIs('silicon', find('package/stack')), 'package/real.silicon');
+});
+
+test('the same thing elsewhere is carried there in sight: only the piece that was meant, whole till the page ends, and never gone while one melts into the other', () => {
+  const box = [-1, 1, 0, 1, -1, 1], got = within(box, [box, [3, 5, 0, 1, -1, 1], [-0.5, 0.5, 0.2, 0.4, 0, 1]], [[0, 0.5, 0, 0.3], [4, 0, 0, 1]]);
+  assert.deepEqual(got, { boxes: [box, [-0.5, 0.5, 0.2, 0.4, 0, 1]], rounds: [[0, 0.5, 0, 0.3]] });
+  for (const [W, H, to] of [[1440, 900, [930, 900]], [390, 844, [390, 363]]]) {
+    const at = (x, y) => kept(x, y, W, H, to);
+    assert.equal(at(to[0] * 0.5, to[1] * 0.5), 1, 'in its own room it is whole');
+    for (const [x, y] of [[0, 200], [W, 200], [200, 0], [200, H]]) assert.equal(at(x, y), 0, 'it never ends with the page in a hard edge');
+    assert.equal(at(Math.min(W, to[0] + 100), Math.min(H, to[1] + 60)), 0, 'and is not under the story');
+  }
+  assert.deepEqual([melt(0), melt(1)], [{ held: 1, out: 0 }, { held: 0, out: 1 }]);
+  for (let t = 0, was = melt(0); t <= 1; t += 0.05) { const m = melt(t); assert.ok(Math.max(m.held, m.out) > 0.8 && m.held <= was.held && m.out >= was.out, `${t}`); was = m; }
 });

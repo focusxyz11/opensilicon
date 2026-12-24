@@ -24,9 +24,10 @@ import { createQuestion, sightAt } from './question.js';
 import { createTouch, first as nearest, along } from './touch.js';
 import { createCloser, touches } from './closer.js';
 import { pieceOf, leanTo, blend, createTrail } from './near.js';
+import { createCarry } from './carry.js';
 import { byKey, byName as spotNamed } from './things.js';
 import { ADDRESSES, PLACES, LAYERS, DIVE, INSIDE, FINDINGS, MACHINES, QUESTIONS, HOME, STACK, alike, askAt, asksOf, find, has, of, onStack, placeAt, placesOf, standing, SLIDERS } from '../lab/atlas.js';
-import { linksOf, splitThing, thingsAt, whereIs } from '../lab/things.js';
+import { alsoAt, linksOf, splitThing, thingsAt, whereIs } from '../lab/things.js';
 import { load, save, elsewhere } from './visit.js';
 import { valuesAt, jobAt, waitAt, volts, wide as roadOf, span as yearsOf } from '../lab/numbers.js';
 import { downOf, labelsOf, part, speak, speaking, storyOf, takesOf, word, wordsAt } from '../words/index.js';
@@ -139,7 +140,7 @@ const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.
 const toward = (at, how) => { if (at.made && changed()) asItWas(); Object.assign(aim, { up: at.up, open: at.open, deep: at.deep, made: at.made ?? 0 }); if (!at.up) Object.assign(aim, { zoom: at.zoom, level: at.level }); follow = how; };
 const travel = address => { const a = find(address); toward(a.at, a.follow); };
 /* to an address, or to a thing at one: first there, then close to it */
-const go = to => { const { address, id } = splitThing(to); trail.step(); wanted = id ? { address, id } : null; if (address !== here().address) letGo(); if (words.isOpen()) words.go(address); else travel(address); if (!id) letGo(); };
+const go = to => { const { address, id } = splitThing(to); trail.step(); if (id) along_(to); wanted = id ? { address, id } : null; if (address !== here().address) letGo(); if (words.isOpen()) words.go(address); else travel(address); if (!id) letGo(); };
 /* the layer aimed at, and the one in view: between two of them, where the wires are, it is the upper one */
 const layerOf = zoom => LAYERS.findLastIndex(p => p.zoom !== undefined && p.zoom <= zoom + 1e-6);
 const aimed = () => (aim.up ? (aim.open ? Math.round(aim.deep) : -1) : layerOf(aim.zoom));
@@ -208,6 +209,14 @@ const closer = createCloser(host, {
   onBack: () => trail.back()
 });
 const letGo = () => { close = null; };
+/* the same thing elsewhere: it is held in sight all the way there, and back (kit/carry.js) */
+const carry = createCarry(world, stage);
+function along_(to) {
+  const from = close && `${close.address}.${close.id}`;
+  if (!close || still || words.isOpen() || question.now() || V('near') < 0.98 || !(alsoAt(close.address, close.id).includes(to) || alsoAt(...to.split('.')).includes(from))) return;
+  const [W, H] = size, box = besideStory();
+  carry.take(close, placeOf([close.piece.box], stage.project, W, H), size, small() ? [W, box[3]] : [box[2], H]);
+}
 /* to a thing: in this picture at once, in another by going there */
 function seek(to) { const { address, id } = splitThing(to); if (address !== here().address) { go(to); return; } trail.step(); if (!closeTo(id)) wanted = { address, id }; }
 /* whether a name stands at this very piece, and not at another of its kind */
@@ -268,12 +277,14 @@ function lean(dt, cut) {
   if (leaned?.address !== forward.address) { leaned = null; shownThing = null; clearNow = 0; }
   /* the first one, for whoever comes from where it is made, as it stood there */
   if (!leaned && came.seen) { const at = cam => { stage.setCamera(cam); return placeOf(forward.boxes.length ? forward.boxes : forward.rounds.map(([x, y, z, r]) => [x - r, x + r, y - r, y + r, z - r, z + r]), stage.project, ...size); }; leaned = still ? to : asItStood(to, at, came.seen, ...size); came.seen = null; arriving = 2.5; }
-  leaned = leaned ? { ...to, ...blend(leaned, to, arriving > 0 ? 1 - Math.exp(-dt / 0.7) : k) } : to;
+  /* or the one that is carried along, under which it comes to lie first */
+  if (carry.seen()) { if (!leaned) { leaned = asItStood(to, cam => { stage.setCamera(cam); return placeOf([forward.piece.box], stage.project, ...size); }, carry.seen(), ...size); carry.land(); } arriving = 2.5; }
+  leaned = leaned ? { ...to, ...blend(leaned, to, carry.seen() ? 0 : arriving > 0 ? 1 - Math.exp(-dt / 0.7) : k) } : to;
   arriving -= dt;
   leaned.address = forward.address;
   stage.setCamera({ ...eye, ...(({ span, center, aside }) => ({ span, center, aside }))(blend(eye, leaned, near)) });
   if (shownThing !== forward) { clearNow = shownThing && !still ? clearNow - dt / 0.18 : 0; if (clearNow <= 0) { shownThing = forward; clearNow = 0; } } else clearNow = still ? 1 : Math.min(1, clearNow + dt / 0.4);
-  stage.forward(shownThing.boxes, shownThing.rounds, near * smooth(0, 1, clearNow));
+  stage.forward(shownThing.boxes, shownThing.rounds, near * smooth(0, 1, clearNow), carry.out());
 }
 
 let overName = null;   // the thing whose name is pointed at
@@ -301,6 +312,7 @@ const trail = createTrail({
     question.show(s.ask);
     if ((s.read === null) === words.isOpen()) words.setOpen(s.read !== null);
     if (s.read !== null) words.page.scrollTop = s.read;
+    if (s.thing) along_(`${s.address}.${s.thing}`);
     letGo();
     travel(s.address);
     wanted = s.thing ? { address: s.address, id: s.thing } : null;
@@ -751,6 +763,7 @@ function tick(now) {
   if (!close) closer.show(null);
   words.tellThing(words.isOpen() ? close : null);
   dials.set('near', close && !question.now() ? 1 : 0);
+  carry.tick(dt, V('near'), !!wanted || !!close);
   steer();
   dials.set('heat', follow && !aim.up ? 1 : 0);
   dials.set('ask', question.open() ? 1 : 0);
@@ -768,7 +781,7 @@ function tick(now) {
   document.body.style.setProperty('--near', near.toFixed(3));
   document.body.classList.toggle('near', near > 0.45);
   document.body.classList.toggle('tries', !!tries);
-  closer.at(read > 0.02 ? 0 : near * (1 - Math.min(1, ask * 4)), close && trail.last() && find(trail.last().address).place !== here().place ? word('lab.closer.back', { layer: word(`${find(trail.last().address).place}.rail`) }) : '');
+  closer.at(read > 0.02 ? 0 : near * (1 - Math.min(1, ask * 4)) * carry.out(), close && trail.last() && find(trail.last().address).place !== here().place ? word('lab.closer.back', { layer: word(`${find(trail.last().address).place}.rail`) }) : '');
   document.body.style.setProperty('--ask', ask.toFixed(3));
   document.body.classList.toggle('asking', ask > 0.4 || (ask > 0 && question.mine()));   // the words over the picture are the page's title now
   document.body.classList.toggle('asked', ask > 0.4);
