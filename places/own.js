@@ -25,5 +25,8 @@
    that is looked at closely, or null; away: 0 to 1, how far
    the picture has drawn back for the page or a question; wait: how the machine does (engines/wait.js). */
 
+import { createPackage } from './package/index.js';
 
-export const OWN = [];
+export const OWN = [
+  createPackage
+];

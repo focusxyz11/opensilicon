@@ -1,25 +1,24 @@
 /* The atlas: the one register of the lab. Everything it shows has an address, `place/level`, and is listed here and
-   nowhere else (and the things in each picture in lab/things.js). The page, the spine, the level dial, search, the tests and MAP.md all read it.
+   nowhere else (the things in each picture: lab/things.js). The page, the spine, the dial, search, the tests and MAP.md read it.
 
-   The computer is a stack of layers, each made of the one below it, from Mind down to Atom (LAYERS). A place is one of
+   The computer is a stack of layers, each made of the one below it (LAYERS). A place is one of
    them, or the whole stack, or a stop on the way between two of them.
 
    A place: id; layer, which of the eight it is, from the top (the whole stack and the wires have none); zoom, where it
-   stands on the way down at Real, and until, where the next one takes over; levels, the ones that are built, each with
-   from, where its numbers come from (named in words/en/lab.js), and leads, the addresses its smaller questions lead to,
-   in the order its words ask them. `stack` is how a layer looks on the stack; the other four are kit/levels.js.
+   stands on the way down at Real, and until, where the next one takes over; levels, `stack` and those of kit/levels.js that are built, each with
+   from, where its numbers come from (named in words/en/lab.js), leads, the addresses its smaller questions lead to, in
+   the order its words ask them, and pull, what the one control changes there if it is not the voltage.
    At Real a place may also be followed through: `follow` lists what (FOLLOWS), and the levels where it has its own words
    there; at the others it says what it says at Real. That is `place/level+heat`.
-   asks: the big questions that can be met at a place, one at a time, in words, another the next time; one that is
-   touched by what the visitor is doing comes first (`when`, below). No question owns a place, and there is no route.
-   What a place says is in words/en/<id>.js; how it is drawn, in places/.
+   asks: the big questions met at a place, one at a time, another the next time; one that is
+   touched by what the visitor is doing comes first (`when`, below).
 
-   And there is more than one machine (MACHINES). Today's computer is the first. Every other is an answer to one of its
+   And there is more than one machine (MACHINES). Every one but today's is an answer to one of its
    problems, carried through the same eight layers: `place/stack~machine`. */
 
 import { LEVEL_IDS } from '../kit/levels.js';
 
-/* what a visitor can take along through every place at Real */
+/* what a visitor can take along */
 export const FOLLOWS = ['heat'];
 export const STACK = 'stack', HOME = 'whole/stack';
 
@@ -27,7 +26,8 @@ export const PLACES = [
   { id: 'whole', levels: { stack: { from: ['gpu', 'busy', 'takes', 'word'], leads: ['package/stack', 'mind/stack', 'atom/stack'] } } },
   { id: 'mind', layer: 0, asks: ['emergence', 'trust', 'copy', 'humans'], levels: { stack: { from: ['busy'], leads: ['package/stack', 'machine/stack'] } } },
   { id: 'machine', layer: 1, asks: ['efficiency', 'whole', 'body', 'compute'], levels: { stack: { from: ['server'], leads: ['package/stack', 'chip/real+heat'] } } },
-  { id: 'package', layer: 2, asks: ['geometry', 'moore', 'efficiency', 'time'], levels: { stack: { from: ['gpu', 'busy', 'growth'], leads: ['package/stack~adds', 'chip/stack', 'mind/stack'] } } },
+  { id: 'package', layer: 2, zoom: 0, until: 0.07, asks: ['geometry', 'moore', 'efficiency', 'time'], levels: { stack: { from: ['gpu', 'busy', 'growth'], leads: ['package/stack~adds', 'chip/stack', 'mind/stack'] }, real: { from: ['gpu', 'stacks', 'under', 'edge'], leads: ['package/cutaway', 'chip/real', 'package/stack'] }, cutaway: { from: ['stacks', 'apart', 'under', 'edge', 'bumps'], leads: ['package/stack~adds', 'chip/real'] } },
+    follow: { heat: { real: { from: ['energy'], leads: ['chip/real+heat', 'package/stack'] } } } },
   { id: 'chip', layer: 3, zoom: 0.12, until: 0.2, asks: ['whole', 'perfect', 'trust', 'geometry'], levels: { stack: { from: ['gpu', 'plan', 'busy'], leads: ['blocks/stack', 'chip/real'] }, real: { from: ['gpu', 'plan', 'sky'], leads: ['package/stack', 'blocks/real', 'chip/real+heat'] } }, follow: { heat: { real: { from: ['energy', 'sky'], leads: ['blocks/real+heat', 'switch/real+heat'] } } } },
   { id: 'blocks', layer: 4, zoom: 0.25, until: 0.34, asks: ['fluid', 'efficiency', 'geometry', 'time'], levels: { stack: { from: ['energy'], leads: ['blocks/larger', 'blocks/real+heat'] }, real: { from: ['plan', 'energy'], leads: ['blocks/larger', 'wiring/real'] }, larger: { from: ['word', 'volts'], leads: ['gate/larger', 'blocks/real+heat'] } },
     follow: { heat: { real: { from: ['energy'], leads: ['wiring/real+heat', 'package/stack'] }, larger: { from: ['word'], leads: ['gate/real+heat', 'blocks/real+heat'] } } } },
@@ -63,8 +63,7 @@ export const LAYERS = PLACES.filter(p => p.layer !== undefined), DIVE = PLACES.f
 /* The machines. answers: the trouble of today's machine it is an answer to; troubles: what can hold a machine up, as its
    engine says it (engines/wait.js), and the layer where that lies; changes: the layers it exchanges, drawn in
    places/stack/<id>.js, all others being today's; says: the whole of it and every layer, changed or not, with from and
-   leads as above. Its words are in one file, words/en/<id>.js. To add a machine: a line here, its words, its plates, and
-   its figures in the engine. */
+   leads as above. */
 /* what a hand can change in today's machine, one layer at a time */
 export const SLIDERS = { package: 'road', switch: 'supply' };
 export const MACHINES = [
