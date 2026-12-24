@@ -16,7 +16,7 @@ import swing from '../engines/swing.js';
 import sky130 from '../engines/sky130.js';
 import copies, { wearShift } from '../engines/copies.js';
 import scribe from '../engines/scribe.js';
-import grip, { FINGERS, edgeAt } from '../engines/grip.js';
+import grip, { FINGERS, edgeAt, outlineOf } from '../engines/grip.js';
 import looking, { CROWD, LOOKS, seenBy } from '../engines/looking.js';
 import flip from '../engines/flip.js';
 import tries, { STEPS } from '../engines/tries.js';
@@ -100,12 +100,12 @@ test('a copied mind: in exact bodies it writes at once, in loose ones only after
 });
 
 test('a hand and a stone: stiff fingers must know it, softer ones forgive, and the softest lift nothing', () => {
-  const at = (soft, looks) => judge(grip, { soft, looks });
-  assert.ok(!at(0.03, 3).passes && at(0.03, 8).passes, 'a stiff hand has to know the stone');
-  assert.ok(at(0.05, 2).passes, 'a softer one does with less');
-  assert.ok(!at(0.2, 12).passes && at(0.2, 12).values.press < 1, 'and a very soft one cannot lift it, however well it knows it');
-  for (const f of at(0.05, 2).fingers) assert.ok(f.press >= 0 && Math.abs(f.stone - edgeAt(f.a)) < 1e-9);
-  assert.equal(at(0.05, 2).fingers.length, FINGERS);
+  const at = (soft, knows, squeeze = 0.16) => judge(grip, { soft, knows, squeeze });
+  assert.ok(!at(0.05, 0).held && at(0.05, 0.6).held && !at(0.05, 0.6).passes, 'a stiff hand has to know the stone, and more than it is asked to');
+  assert.ok(at(0.09, 0, 0.4).passes && !at(0.05, 0, 0.4).held, 'a softer one that closes harder does with nothing');
+  assert.ok(!at(0.2, 1).held && at(0.2, 1).values.press < 1, 'and a very soft one cannot lift it, however well it knows it');
+  for (const f of at(0.05, 0.2).fingers) assert.ok(f.press >= 0 && Math.abs(f.edge - edgeAt(outlineOf(0), f.a)) < 1e-9);
+  assert.equal(at(0.05, 0.2).fingers.length, FINGERS);
 });
 
 test('many options and few looks: more people see more until they have too much to tell each other', () => {

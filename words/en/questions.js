@@ -232,17 +232,17 @@ export default {
   body: {
     ask: 'How much of intelligence comes from computation inside, and how much from the body, its materials, its senses and its interaction with the world?',
     stands: 'Pick up a stone. Did you work out where each finger goes?',
-    drag: 'Drag across for softer fingers, up to know the stone better.',
-    dare: 'Lift the stone, and know as little about it as you can.',
-    won: 'It holds, after {score} looks. Where was the rest of what it needed to know?',
-    lost: 'It slips, or it is crushed.',
-    reads: { hold: 'of 24 fingers hold', press: 'of the grip it takes', looks: 'looks at the stone' },
-    labels: { knows: 'what the hand knows', stone: 'the stone' },
+    drag: 'Pull the rim, the dashed line, or what lies inside. Bend the front finger.',
+    dare: 'Lift it, and know at most a third of its shape.',
+    won: '{score} Where was the rest of what it needed to know?',
+    lost: 'Not yet: what is red is not right.',
+    reads: { hold: 'of 10 fingers hold', press: 'of the grip it takes', knows: 'of its shape known' },
+    labels: { knows: 'dashed: all it has to go on', gave: 'It holds, on {press} of the grip.', shaped: 'It holds, after its shape was changed.' },
     chip: 'A chip is all inside. Most of its energy goes into bringing the world to it, as numbers.',
     ai: 'A model can say how to tie a knot. A robot hand still finds it hard.',
     beyond: 'In 2010 a bag of ground coffee, with the air sucked out, picked up a raw egg and a steel spring. It had no senses, and did not know what either was.',
     open: 'If a soft hand needs less thought, did the thought go away, or did it move into the hand?',
-    guess: 'The stone, the fingers and their limits. A look here is one more bump known, which is not how an eye looks.'
+    guess: 'The stone, the fruit, the fingers and their limits.'
   },
   humans: {
     ask: 'When AI makes generating options free and tools spread to everyone, what can only humans bring, alone and together?',

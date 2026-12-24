@@ -1,28 +1,42 @@
-/* A hand closing on a stone. Its fingers push in from all round, each to where the hand thinks the stone is; what is
-   pushed too far gives way, and presses back by as much as it is stiff. A stiff finger that is told a little wrong does not
-   touch, or crushes; a soft one goes on touching, and presses little. The hand knows the stone from its looks: with a few
-   it knows a round thing, with more every bump.
+/* A hand closing on a thing. Its fingers push in from all round, each to where the hand thinks the thing begins and a
+   little further (`squeeze`); what is pushed too far gives way, and presses back by as much as it is stiff. A stiff finger
+   that is told a little wrong does not touch, or crushes; a soft one goes on touching, and presses little. The hand knows
+   some share of the shape: with none it takes it for a round thing of the right size, with all of it every bump.
 
-   Worked out for one uneven stone, the same every time: its outline as a row of waves, and a look is one wave known. A
-   finger holds while it presses between two limits, and the hand while nearly all of them do and together they press
-   enough to lift. After a gripper that is a bag of ground coffee, and takes hold of nearly anything without knowing what
-   it is (Brown and others, 2010). */
+   Worked out: springs against a fixed outline, given as its distance from the middle in so many directions. A finger holds
+   while it presses between two limits, and the hand while nearly all of them do and together they press enough to lift. The
+   limits are another thing's in every case: a fruit is light and is soon crushed, a wet stone slips. After a gripper that is
+   a bag of ground coffee, and takes hold of nearly anything without knowing what it is (Brown and others, 2010). */
 
-export const FINGERS = 24, WAVES = 12, SQUEEZE = 0.16;   // how far past where it thinks the stone begins the hand closes, against the stone's own size
-const LONG = [0, 0, 0.13, 0.085, 0.06, 0.05, 0.036, 0.034, 0.024, 0.022, 0.016, 0.014, 0.012], AT = [0, 0, 0.7, 2.4, 4.4, 1.1, 5.2, 3.3, 0.2, 2.8, 4.9, 1.9, 3.9];   // the stone: how high each wave is, and where it begins
-/* the stone's edge at an angle, as far as it is known with so many looks */
-export const edgeAt = (a, known = WAVES) => 1 + LONG.reduce((s, h, k) => s + (k <= known ? h * Math.cos(k * a + AT[k]) : 0), 0);
-const LEAST = 0.25, MOST = 2, LIFT = 0.72;   // a finger slips under the one and crushes over the other; what all of them must press on average
+export const FINGERS = 10, POINTS = 24, SOFT = [0.02, 0.4], SQUEEZE = [0.04, 0.5], RADII = [0.55, 1.42], LITTLE = 1 / 3;   // LITTLE: how much of the shape the challenge lets the hand know
+/* least, most: a finger slips under the one and crushes over the other; lift: what all of them must press on average; waves: its outline, [how many bumps, how high, where] */
+export const KINDS = [
+  { id: 'stone', least: 0.25, most: 2, lift: 0.72, waves: [[2, 0.2, 0.7], [3, 0.13, 2.6], [4, 0.05, 4.4], [5, 0.04, 1.1]] },
+  { id: 'fruit', least: 0.17, most: 1, lift: 0.4, waves: [[1, 0.12, 2.6], [2, 0.17, 5.4], [3, 0.08, 1.4]] },
+  { id: 'wet', least: 0.5, most: 2.2, lift: 0.85, waves: [[2, 0.13, 3.9], [3, 0.1, 0.4], [4, 0.07, 2.2], [6, 0.03, 1.2]] }
+];
+export const outlineOf = kind => Array.from({ length: POINTS }, (_, p) => 1 + KINDS[kind].waves.reduce((s, [k, h, at]) => s + h * Math.cos(k * 2 * Math.PI * p / POINTS + at), 0));
+/* the edge in any direction, smooth through its points */
+export function edgeAt(points, a) {
+  const x = ((a / (2 * Math.PI)) % 1 + 1) % 1 * POINTS, k = Math.floor(x), t = x - k, [p, q, r, s] = [-1, 0, 1, 2].map(d => points[(k + d + POINTS) % POINTS]);
+  return 0.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - s) * t * t + (3 * q - p - 3 * r + s) * t ** 3);
+}
+const NAME = p => `r${p}`;
+export const asInput = points => Object.fromEntries(points.map((r, p) => [NAME(p), r]));
 
 export default {
   id: 'grip',
-  about: 'How many of a hand\'s fingers hold a stone, against how soft they are and how well the hand knows the stone',
+  about: 'How many of a hand\'s fingers hold a thing, against how soft they are, how hard they close and how well the hand knows its shape',
   source: 'worked out: springs against a fixed outline; the idea after Brown et al., PNAS 107 (2010)',
-  inputs: { soft: { unit: 'how far a finger gives for one push', range: [0.02, 0.4], default: 0.05 }, looks: { unit: 'waves of the outline known', range: [1, WAVES], default: 4 } },
+  inputs: {
+    soft: { unit: 'how far a finger gives for one push', range: SOFT, default: 0.05 }, squeeze: { unit: 'how far past the edge it closes, of the size of the thing', range: SQUEEZE, default: 0.16 }, knows: { unit: 'of the shape known', range: [0, 1], default: 0 }, kind: { unit: 'which thing', range: [0, KINDS.length - 1], default: 0 },
+    ...Object.fromEntries(outlineOf(0).map((r, p) => [NAME(p), { unit: 'from the middle to the edge', range: RADII, default: r }]))
+  },
   outputs: { hold: { unit: 'fingers that hold', kind: 'modeled' }, press: { unit: 'of what lifts it', kind: 'modeled' } },
-  run({ soft, looks }) {
-    const known = Math.round(looks), fingers = Array.from({ length: FINGERS }, (_, i) => { const a = 2 * Math.PI * (i + 0.5) / FINGERS, stone = edgeAt(a), told = edgeAt(a, known) - SQUEEZE, press = Math.max(0, stone - told) / soft / 4; return { a, stone, told, press, is: press < LEAST ? 'slips' : press > MOST ? 'crushes' : 'holds' }; });
-    const hold = fingers.filter(f => f.is === 'holds').length, press = fingers.reduce((s, f) => s + Math.min(f.press, MOST), 0) / FINGERS / LIFT, crushed = fingers.some(f => f.is === 'crushes'), passes = !crushed && hold >= FINGERS * 0.9 && press >= 1;
-    return { values: { hold, press }, verdict: passes ? 'It holds the stone.' : crushed ? 'It crushes the stone.' : 'The stone slips.', tradeoffs: ['Soft fingers forgive, and lift less.', 'Every look takes time.'], passes, crushed, fingers };
+  run(i) {
+    const { least, most, lift } = KINDS[Math.round(i.kind)], points = Array.from({ length: POINTS }, (_, p) => i[NAME(p)]), round = points.reduce((s, r) => s + r, 0) / POINTS;
+    const fingers = Array.from({ length: FINGERS }, (_, k) => { const a = 2 * Math.PI * k / FINGERS - Math.PI / 2, edge = edgeAt(points, a), told = round + (edge - round) * i.knows - i.squeeze, press = Math.max(0, edge - told) / i.soft / 4; return { a, edge, told, press, is: press < least ? 'slips' : press > most ? 'crushes' : 'holds' }; });
+    const hold = fingers.filter(f => f.is === 'holds').length, press = fingers.reduce((s, f) => s + Math.min(f.press, most), 0) / FINGERS / lift, crushed = fingers.some(f => f.is === 'crushes'), held = !crushed && hold >= FINGERS * 0.9 && press >= 1, passes = held && i.knows <= LITTLE + 1e-9;
+    return { values: { hold, press }, verdict: passes ? 'It holds it, and knows little of it.' : held ? 'It holds it, and has to know it well.' : crushed ? 'It crushes it.' : 'It slips.', tradeoffs: ['Soft fingers forgive, and lift less.', 'Closing harder lifts more, and crushes sooner.', 'What the hand does not know, its fingers or the thing have to put up with.'], passes, held, crushed, fingers, points, round };
   }
 };
