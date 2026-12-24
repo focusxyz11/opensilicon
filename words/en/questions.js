@@ -172,17 +172,17 @@ export default {
   compute: {
     ask: 'Why does more computing keep beating cleverer ideas of human design, and will it always?',
     stands: 'An idea knows where to look. Blind trying knows nothing, and is cheap.',
-    drag: 'Drag across for more tries, up for more pins.',
-    dare: 'Let blind trying beat the idea, on as many pins as you can.',
-    won: '{score} pins joined with less wire, and nobody told it to look for what is near.',
-    lost: 'The idea is still ahead.',
-    reads: { tries: 'blind tries', pins: 'pins to join', wire: "as long as the idea's wire" },
-    labels: { idea: 'an idea: go to the nearest pin', blind: 'blind trying: change it, keep what is shorter', straight: 'both wires, pulled straight' },
+    drag: 'Pull the wire shorter. Drag any pin, even off the sheet. Click to set one.',
+    dare: 'Let blind trying beat the idea by a tenth, in 1,000 tries.',
+    won: '{score}',
+    lost: 'Not yet. Is it the length, or the tries?',
+    reads: { tries: 'blind tries', one: 'blind try', pins: 'pins to join', wire: "as long as the idea's wire" },
+    labels: { idea: 'an idea: the nearest pin next', blind: 'blind trying', goal: 'a tenth shorter', paid: '{n} tries', wires: "a chip's lowest wires", machine: 'a machine that tries', took: '{tries} tries, {pins} pins. What did the idea not see?' },
     chip: 'Almost nobody draws the wires of a large chip by hand now. Programs try, measure and try again.',
     ai: 'In 1997 a machine that searched beat the world chess champion. Go, speech and sight went the same way. Rich Sutton called it the bitter lesson.',
     beyond: 'Evolution has no ideas, only time and copies. People have ideas, and little time.',
     open: 'All it knew was that shorter is better. Who told it that?',
-    guess: 'The pins. Both wires are really worked out; but one idea stands here for every clever one, and one way of trying for all of computing.'
+    guess: 'The pins, the 1,000 tries and the tenth. Both wires are really worked out; but one idea stands here for every clever one, and one way of trying for all of computing.'
   },
   time: {
     ask: 'How do the timescales of computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?',

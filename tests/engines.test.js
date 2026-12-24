@@ -19,7 +19,7 @@ import scribe from '../engines/scribe.js';
 import grip, { FINGERS, edgeAt } from '../engines/grip.js';
 import looking, { seenBy } from '../engines/looking.js';
 import flip from '../engines/flip.js';
-import tries, { STEPS } from '../engines/tries.js';
+import tries, { MOST, asInput, spread } from '../engines/tries.js';
 import road from '../engines/road.js';
 import line from '../engines/line.js';
 
@@ -69,10 +69,12 @@ test('breaking it: the heat falls well before the chips die, and the verdict com
 });
 
 test('trying against an idea: every wire joins every pin once, trying only ever shortens it, and more pins need more tries', () => {
-  const first = pins => [...Array(STEPS + 1).keys()].find(step => judge(tries, { step, pins }).passes) ?? Infinity;
-  for (const pins of [10, 60, 200]) { let last = Infinity; for (let step = 0; step <= STEPS; step++) { const r = runEngine(tries, { step, pins }); for (const o of [r.idea, r.found]) assert.equal(new Set(o).size, pins); assert.ok(r.values.wire <= last + 1e-9); last = r.values.wire; } }
-  assert.ok(first(10) < first(40) && first(40) < first(100) && first(100) < Infinity, 'beaten sooner on fewer pins');
-  assert.equal(first(200), Infinity, 'and there are more pins than the dial has tries for');
+  const at = Array.from({ length: 61 }, (_, k) => Math.round(MOST ** (k / 60))), wires = (pins, sheet = 11) => { const on = asInput(spread(pins, sheet)); return at.map(t => judge(tries, { tries: t, ...on })); };
+  for (const pins of [10, 30, 60]) { let last = Infinity; for (const r of wires(pins)) { for (const o of [r.idea, r.found]) assert.equal(new Set(o).size, pins); assert.ok(r.values.wire <= last + 1e-9); last = r.values.wire; } }
+  /* on one sheet the idea may be lucky: the middle one of fifteen */
+  const first = pins => Array.from({ length: 15 }, (_, sheet) => { const k = wires(pins, sheet).findIndex(r => r.values.wire < 1); return k < 0 ? Infinity : at[k]; }).sort((a, b) => a - b)[7];
+  const [few, some, many] = [10, 30, 60].map(first);
+  assert.ok(3 * few < some && 3 * some < many && many < Infinity, `beaten sooner on fewer pins: ${few}, ${some}, ${many}`);
 });
 
 test('a memory can be too short and too long, and a world can turn too fast for any', () => {
