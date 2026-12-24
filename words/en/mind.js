@@ -46,8 +46,11 @@ export default {
   knows: { the: 'the', hungry: 'hungry', tired: 'tired', cold: 'cold', dog: 'dog', cat: 'cat', child: 'child', runs: 'runs', walks: 'walks', home: 'home', away: 'away', and: 'and', eats: 'eats', sleeps: 'sleeps', finds: 'finds', bone: 'bone', fish: 'fish', bread: 'bread', fire: 'fire', stop: '.' },
   telling: {
     waits: 'It looks most at “{most}”. Likeliest: {likely}, {chance} in 100',
-    said: 'It said “{word}”, which had a chance of {chance} in 100'
+    said: 'It said “{word}”, which had a chance of {chance} in 100',
+    blind: 'All it has is “{last}”. Likeliest: {likely}, {chance} in 100'
   },
+  /* the name of what the pointer is on, where it can say more than its part does */
+  tips: { look: '“{word}” gets {n} in 100 of its look', covered: '“{word}” is covered up', piece: '“{word}”: {n} in 100', ball: 'let it choose' },
   labels: { layers: 'layers of sums', looks: 'looks back', next: 'the next word', words: 'what was said', chances: 'all it could say', drop: 'let it choose' },
   parts: {
     words: {

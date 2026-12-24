@@ -120,6 +120,15 @@ for (const [name, level, ticks, supply] of [['adder-coming', 1.3, 60, 1.8], ['ad
   await page.evaluate(() => { const d = window.__lab.dials; if (d.was && d.set !== d.was[0]) [d.set, d.jump, d.tick] = d.was; window.__lab.pull('supply', 1.05); window.__lab.clockAt(0); });
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
+/* one word being chosen: before it, on its way, at its most daring, and with the word that counts covered up */
+for (const [name, daring, how] of [['mind', 1, {}], ['mind-goes', 1, { at: 1.9, falls: 0.4 }], ['mind-daring', 3, {}], ['mind-covered', 1, { hides: [3] }]]) {
+  if (only && !only.includes(name) && !only.includes('mind')) continue;
+  await page.evaluate(([d, how]) => { const l = window.__lab; l.be('mind/larger'); l.pull('daring', d); l.clockAt(0); l.stage.scene.getObjectByName('mind').userData.place.show(null, how); if (how.at) l.clockAt(0, true); }, [daring, how]);
+  await settle(8);
+  await shot(name);
+  await page.evaluate(() => { window.__lab.clockAt(0); window.__lab.pull('daring', 1); });
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
 /* the gate at each level, and between them */
 for (const [name, level, t] of [['gate', 0], ['gate-cutaway', 1], ['gate-larger', 2, 0.6], ['gate-larger-off', 2, 1.6], ['gate-idea', 3, 0.7], ['gate-idea-off', 3, 1.7], ['gate-between-0', 0.5], ['gate-between-2', 2.5, 0.7]]) {
   if (only && !only.includes(name) && !only.includes('gate')) continue;
