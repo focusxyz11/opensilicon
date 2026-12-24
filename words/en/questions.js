@@ -182,7 +182,7 @@ export default {
     ai: 'In 1997 a machine that searched beat the world chess champion. Go, speech and sight went the same way. Rich Sutton called it the bitter lesson.',
     beyond: 'Evolution has no ideas, only time and copies. People have ideas, and little time.',
     open: 'All it knew was that shorter is better. Who told it that?',
-    guess: 'The pins, the 1,000 tries and the tenth. Both wires are really worked out; but one idea stands here for every clever one, and one way of trying for all of computing.'
+    guess: 'The pins, the 1,000 tries and the tenth. Both wires are really worked out, and of fifteen runs of trying the middle one is shown; but one idea stands here for every clever one, and one way of trying for all of computing.'
   },
   time: {
     ask: 'How do the timescales of computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?',

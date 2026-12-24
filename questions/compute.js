@@ -17,7 +17,7 @@ const settle = s => { s.loose = -1; dispatchEvent(new Event('resize')); };   // 
 
 export default {
   engine, two: true, better: null,
-  get start() { const kept = H.begin(); if (kept) return kept; Object.assign(H.s, { loose: -1 }); drawn = { idea: new Map(), found: new Map() }; unit = 0; return [H.s.turn % 3 === 1 ? 0.5 : FIRST, 1]; },
+  get start() { const kept = H.begin(); if (kept) return kept; Object.assign(H.s, { loose: -1 }); drawn = { idea: new Map(), found: new Map() }; unit = 0; return [H.s.turn % 3 !== 1 ? FIRST : narrow() ? 0.57 : 0.66, 1]; },
   input: (u, v) => { const s = H.state(u, v); return { tries: s.tries, wide: wideOf(), after: s.turn % 3 === 1 ? 1 : 0, loose: s.loose, wasX: s.was[0], wasY: s.was[1], ...asInput(s.pins) }; },
   read: (o, say) => ({ reads: [[whole(o.values.tries), 'tries', o.values.tries > PAID], [whole(o.values.pins), 'pins'], [times(o.values.wire), 'wire', o.values.wire > GOAL]], score: null, said: say('labels.took', { tries: whole(o.values.tries), pins: whole(o.values.pins) }) }),
   draw: H.draw((g, o, say, i, h) => {
