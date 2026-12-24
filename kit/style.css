@@ -163,8 +163,8 @@ body.stack .label.token { font-size: 15px; padding: 0; }
 .spine-name.hot b { color: var(--heat); }
 .spine-name b { font-weight: 400; }
 /* inside a place the names lie on a picture, so each has a piece of paper under it, as every other name on a picture has */
-body:not(.stack) .spine-name b, body:not(.stack) .spine-across, body:not(.stack) .spine-held, body:not(.stack) .spine-home { padding: 3px 7px 4px !important; border-radius: 4px; background: color-mix(in srgb, var(--paper) 84%, transparent); }
-body:not(.stack) .spine-name { gap: 7px; }
+body:is(.near, :not(.stack)) :is(.spine-name b, .spine-across, .spine-held, .spine-home) { padding: 3px 7px 4px !important; border-radius: 4px; background: color-mix(in srgb, var(--paper) 84%, transparent); }
+body:is(.near, :not(.stack)) .spine-name { gap: 7px; }
 .spine-name:hover b, .spine-name.over b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .spine-name[aria-current="true"] i { background: var(--ink); }
 .spine-name, .spine-take { transition: opacity 0.6s; }
@@ -220,7 +220,7 @@ body.reading .ways, body.asking .ways, body.asked .ways { opacity: 0; visibility
 /* one thing, looked at closely: it stands forward in the picture, and its story beside it, as large as any other words */
 body.near .caption, body.near .levels, body.near .big-ask, body.near:not(.tries):not(.reading) .control { visibility: hidden; }
 .closer { position: absolute; right: 48px; top: 84px; bottom: 40px; width: 430px; display: flex; opacity: 0; visibility: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; font-size: 16.5px; line-height: 1.5; }
-body.tries .closer { bottom: 200px; } body.tries:has(.control[data-what="supply"]):not(.stack) .closer { bottom: 158px; }
+body.tries .closer { bottom: 200px; } body.tries:not(.stack) .closer { bottom: 158px; }
 /* under the words the sky is even: what runs on under them has gone into it before it gets there */
 #world .veil { position: absolute; z-index: 3; inset: 0; pointer-events: none; opacity: calc(var(--near, 0) * (1 - var(--read, 0)) * (1 - var(--ask, 0))); background: linear-gradient(to left, var(--sky) 440px, transparent 660px); }
 .closer-inside { margin: auto 0; width: 100%; padding: 4px 4px 0 0; transition: opacity 0.17s; }
@@ -236,7 +236,7 @@ body.tries .closer { bottom: 200px; } body.tries:has(.control[data-what="supply"
 
 .closer button { appearance: none; display: block; border: 0; background: none; padding: 5px 0; font: 600 15px/1.35 Inter, system-ui, sans-serif; color: var(--accent-ink); text-align: left; cursor: pointer; border-radius: 4px; }
 .closer button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.closer button.do { padding: 9px 18px 10px; margin: 12px 0 4px; border-radius: 8px; background: var(--ink); color: var(--paper); }
+.closer button.do { padding: 9px 18px 10px; margin: 0 0 16px; border-radius: 8px; background: var(--ink); color: var(--paper); }
 .closer button.do:hover { background: var(--accent-ink); text-decoration: none; }
 .closer button small { margin-left: 9px; font: 400 13.5px Inter, system-ui, sans-serif; color: var(--quiet); }
 .closer .asks-big { font: 400 21px/1.2 'Instrument Serif', Georgia, serif; text-wrap: balance; color: var(--ink); }
@@ -253,7 +253,7 @@ body.tries .closer { bottom: 200px; } body.tries:has(.control[data-what="supply"
 
 /* what the pointer is on */
 #world.can { cursor: pointer; }
-.tip { position: absolute; left: 0; top: 0; max-width: 270px; padding: 8px 11px 9px; border-radius: 7px; background: color-mix(in srgb, var(--paper) 95%, transparent); font-size: 13px; line-height: 1.4; opacity: 0; transition: opacity 0.12s; }
+.tip { position: absolute; z-index: 2; left: 0; top: 0; max-width: 270px; padding: 8px 11px 9px; border-radius: 7px; background: color-mix(in srgb, var(--paper) 95%, transparent); font-size: 13px; line-height: 1.4; opacity: 0; transition: opacity 0.12s; }
 .tip.on { opacity: 1; }
 .tip b { display: block; font-weight: 600; }
 .tip small { display: block; margin-top: 3px; font: 600 13px Inter, system-ui, sans-serif; color: var(--accent-ink); }
@@ -412,6 +412,9 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 /* a narrow screen keeps the same frame, simpler: the picture, the caption, the dials, the control */
 /* a window of middling width, as beside a chat: the control keeps the width its table needs, and the dial and the words make room */
 /* a low window, as on a small laptop: a question keeps its challenge on the first screen */
+@media (min-width: 901px) and (max-height: 860px) {
+  .closer { top: 70px; font-size: 15px; line-height: 1.42; } .closer h2 { font-size: 34px; margin-bottom: 5px; } .closer .is { font-size: 16px; margin-bottom: 10px; } .closer p { margin-bottom: 6px; } .closer .try { margin-top: 9px; } .ways-on { margin-top: 10px; } .closer button { padding: 3px 0; font-size: 14px; } .closer .asks-big { font-size: 18px; }
+}
 @media (min-width: 901px) and (max-height: 760px) {
   .ask-inside h1 { font-size: 40px; margin-bottom: 6px; } .ask-inside h1.long { font-size: 26px; }
   .ask-stands { font-size: 16px; }
@@ -446,7 +449,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .big-ask { top: 50px; width: calc(100% - 30px); padding: 4px 6px; font-size: 23px; } .big-ask.long { font-size: 18px; width: calc(100% - 30px); }
   /* a thing keeps the top of the page, its story the rest */
   .closer { left: 20px; right: 20px; top: 45%; bottom: 14px; width: auto; font-size: 15.5px; line-height: 1.45; } .closer-inside { margin: 0; }
-  body.tries .closer, body.tries:has(.control[data-what="supply"]):not(.stack) .closer { bottom: 142px; }
+  body.tries .closer, body.tries:not(.stack) .closer { bottom: 142px; }
   .closer h2 { font-size: 32px; margin-bottom: 5px; } .closer .is { font-size: 16.5px; margin-bottom: 9px; } .closer p { margin-bottom: 6px; }
   #world .veil { background: linear-gradient(to top, var(--sky) 54%, transparent 62%); }
   body.near .spine { visibility: hidden; }

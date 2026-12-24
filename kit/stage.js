@@ -66,7 +66,7 @@ void main() {
   if (k < 0.004) discard;
   gl_FragColor = vec4(k, vRound > 0.5 ? 0.0 : 1.0, 0.0, 1.0);
 }`;
-const MOST_BOXES = 128;
+const MOST_BOXES = 1024;   // a plate can have hundreds of one kind
 
 export function createStage(host) {
   const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });

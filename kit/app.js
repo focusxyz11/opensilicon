@@ -24,7 +24,7 @@ import { createCloser, touches } from './closer.js';
 import { pieceOf, leanTo, blend, createTrail } from './near.js';
 import { byKey, byName as spotNamed } from './things.js';
 import { ADDRESSES, PLACES, LAYERS, DIVE, INSIDE, FINDINGS, MACHINES, QUESTIONS, HOME, STACK, alike, askAt, asksOf, find, has, of, onStack, placeAt, placesOf, standing, SLIDERS } from '../lab/atlas.js';
-import { linksOf, splitThing, thingsAt } from '../lab/things.js';
+import { linksOf, splitThing, thingsAt, whereIs } from '../lab/things.js';
 import { load, save, elsewhere } from './visit.js';
 import { valuesAt, jobAt, waitAt, volts, wide as roadOf, span as yearsOf } from '../lab/numbers.js';
 import { downOf, labelsOf, part, speak, speaking, storyOf, takesOf, word, wordsAt } from '../words/index.js';
@@ -178,10 +178,9 @@ const words = createWords(host, {
   onRead: on => { dials.set('read', on ? 1 : 0); if (!on && !aim.up) { const a = standing(aim.zoom, aim.level, null, aim.made).at; aim.zoom = a.zoom; aim.level = a.level; } else if (!on) aim.deep = Math.round(aim.deep); },
   onThing: to => {
     const { address, id } = splitThing(to);
-    if (address !== here().address) go(to);
-    else { trail.step(); if (close?.id === id) letGo(); else if (!closeTo(id)) wanted = { address, id }; }
+    if (close?.id === id && close.address === address) { trail.step(); letGo(); } else { const at = whereIs(id, find(address)); if (at) seek(at); }
   },
-  onName: id => { overName = id ? { id, px: null } : null; frame.light(id); look(); }
+  onName: id => { if (id && resting()) return; overName = id ? { id, px: null } : null; frame.light(id); look(); }
 });
 words.still = still;
 let after = null;   // where to go once a question has closed: first back to the picture, then on from there
@@ -199,7 +198,7 @@ const ways = createWays(host, 'works');
 let close = null, wanted = null, forward = null;   // forward: the last one, until the view has let go of it
 const closer = createCloser(host, {
   still,
-  onThing: to => { if (to.includes('.')) go(to); else { trail.step(); closeTo(to); } },
+  onThing: to => { const at = to.includes('.') ? to : whereIs(to, here()); if (at) seek(at); },
   onAct: a => act(a),
   onAsk: id => { trail.step(); question.show(id); },
   onRead: () => { trail.step(); words.setOpen(true); },
@@ -207,6 +206,8 @@ const closer = createCloser(host, {
   onBack: () => trail.back()
 });
 const letGo = () => { close = null; };
+/* to a thing: in this picture at once, in another by going there */
+function seek(to) { const { address, id } = splitThing(to); if (address !== here().address) { go(to); return; } trail.step(); if (!closeTo(id)) wanted = { address, id }; }
 /* whether a name stands at this very piece, and not at another of its kind */
 const beside = (at, b) => [0, 1, 2].every(k => { const room = Math.max(b[1] - b[0], b[3] - b[2], b[5] - b[4]) * 0.6; return at[k] > b[k * 2] - room && at[k] < b[k * 2 + 1] + room; });
 /* what lies in the picture, while it stands still (kit/things.js) */
@@ -228,7 +229,7 @@ function thingNamed(name) {
   if (!named_.has(at)) { const list = spotsNow(); if (!list.length) return null; named_.set(at, new Map(list.flatMap(s => [s.name ?? []].flat().map(n => [n, s.id])))); }
   return named_.get(at).get(name) ?? null;
 }
-const matter = s => ({ boxes: s.boxes ?? [], rounds: s.balls ?? (s.r ? [[...s.at, s.r]] : []) });
+const matter = s => ({ boxes: s.boxes ?? [], rounds: s.balls?.map(([x, y, z, r]) => [x, y, z, r * 1.9]) ?? (s.r ? [[...s.at, s.r]] : []) });   // a round patch fades to its edge, so a ball lies well inside it
 /* go close to a thing by its key, or to the very piece of it that was pointed at. True if it is there */
 function closeTo(id, hit = null) {
   const at = here(), spot = byKey(spotsNow(), id) ?? spotNamed(spotsNow(), id);
@@ -268,12 +269,17 @@ function lean(dt, cut) {
 }
 
 let overName = null;   // the thing whose name is pointed at
+/* after a click the hand rests: what comes to lie under it by itself has not been pointed at */
+let clicked = null;
+const resting = () => clicked !== null;
+addEventListener('pointerup', e => { clicked = [e.clientX, e.clientY]; }, { capture: true });
+addEventListener('pointermove', e => { if (clicked && Math.hypot(e.clientX - clicked[0], e.clientY - clicked[1]) > 3) clicked = null; }, { capture: true });
 const nameUnder = e => e.target.closest?.('.label');
-host.addEventListener('pointerover', e => { const l = nameUnder(e); if (l && e.pointerType !== 'touch' && (e.clientX || e.clientY)) { frame.light(l.dataset.id); overName = l.dataset.thing ? { id: l.dataset.thing, px: [e.clientX, e.clientY] } : null; look(); } });
+host.addEventListener('pointerover', e => { const l = nameUnder(e); if (l && e.pointerType !== 'touch' && (e.clientX || e.clientY) && !resting()) { frame.light(l.dataset.id); overName = l.dataset.thing ? { id: l.dataset.thing, px: [e.clientX, e.clientY] } : null; look(); } });
 host.addEventListener('pointerout', e => { if (nameUnder(e)) { frame.light(null); overName = null; look(); } });
 let doing_ = [];   // the names on the picture that do something themselves
 host.addEventListener('click', e => { const l = nameUnder(e); if (l?.matches('.door')) layer(aimed() + 1); else if (l?.matches('.does')) doing_.find(d => d.text === l.textContent)?.do(); else if (l?.dataset.thing) { trail.step(); closeTo(l.dataset.thing); } });
-host.addEventListener('keydown', e => { const l = nameUnder(e); if (e.key !== 'Enter') return; if (l?.matches('.does')) doing_.find(d => d.text === l.textContent)?.do(); else if (l?.dataset.thing) { trail.step(); closeTo(l.dataset.thing); } });
+host.addEventListener('keydown', e => { const l = nameUnder(e); if (e.key !== 'Enter') return; if (l?.matches('.does')) doing_.find(d => d.text === l.textContent)?.do(); else if (l?.dataset.thing) { trail.step(); if (closeTo(l.dataset.thing)) closer.take(); } });   // whoever came by keyboard goes on by keyboard
 
 /* the web address: #stack is the whole stack; #gate-idea the place `gate` at the level `idea`; #blocks-real-heat has the heat followed; #chip-stack-adds is another machine's chip; #ask-geometry opens that question */
 const nameOf = a => `#${a.address.replace(/^whole\//, '').replace(/[/+~]/g, '-')}`;
@@ -372,6 +378,7 @@ function touchIt() {
   if (close && a && spotOf(under.key) === close.id) { act(a); return; }
   trail.step();
   closeTo(under.key, under);
+  pointer = null;   // until it moves again
 }
 const hasName = key => { const id = spotOf(key); thingNamed(''); return [...named_.get(here().address)?.values() ?? []].includes(id); };
 const spotOf = key => byKey(spotsNow(), key)?.id;
@@ -573,7 +580,7 @@ function drawStack(dt, { up, aside, under: u = 0, hold = false }) {
   feel.tick(dt);
   const labels = [], push = 1 - 0.4 * smooth(0, 1, 1 - up);   // going in, the view presses on toward the plate
   if (f < 1e-4 || open < 1) {
-    const i = Math.round(deep), a = fitted(PILE, r), b = over(fitted(viewOf(i), r), i), span = Math.exp(mix(Math.log(a.span), Math.log(b.span), e)), view = { open: e, at: i, apart: V('apart') };
+    const i = Math.round(deep), a = fitted(PILE, r), b = over(fitted(viewOf(i), r), i), span = Math.exp(mix(Math.log(a.span), Math.log(b.span), e)), view = { open: e, at: i, apart: V('apart'), frame: forward && forward.act?.layer === undefined ? 1 - V('near') : 1 };
     lookAt(open === 0 ? a : { span, tilt: mix(a.tilt, b.tilt, e), turn: mix(a.turn, b.turn, e), center: a.center.map((c, k) => mix(c, b.center[k], e)) }, r, push);
     lean(dt, aside.plate);
     const w = clear(open) * clear(up) * clear(Math.abs(2 * (V('made') % 1) - 1)), id = LAYERS[i].id, m = Math.round(V('made'));
@@ -731,7 +738,7 @@ function tick(now) {
   }
   /* the thing that is wanted, once the place it is in stands still; and one that is left behind steps back */
   if (close && (here().address !== close.address || (words.isOpen() && words.passed()))) letGo();
-  if (wanted && !question.now() && here().address === wanted.address && stoodAt === wanted.address) { closeTo(wanted.id); wanted = null; }
+  if (wanted && !question.now() && here().address === wanted.address && stoodAt === wanted.address) { if (closeTo(wanted.id) || spotsNow().length) wanted = null; }
   if (!close) closer.show(null);
   words.tellThing(words.isOpen() ? close : null);
   dials.set('near', close && !question.now() ? 1 : 0);
