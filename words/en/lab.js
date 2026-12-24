@@ -136,12 +136,6 @@ export default {
     whole: 'The stack',
     noWebgl: 'This page draws in 3D and needs WebGL, which this browser has switched off or does not have.',
     across: '{size} in view',
-    lower: 'Lower the voltage',
-    widen: 'Widen the road',
-    higher: 'Pile it higher',
-    cooler: 'Change the cooler',
-    atOnce: 'Ask for more answers',
-    daring: 'Make it daring',
     trouble: 'The problem is at the {layer}.',
     held: 'the problem',
     troubleHere: 'The problem is here.',
@@ -152,8 +146,7 @@ export default {
     dim: 'The switches are too slow now.',
     dies: 'On too many chips the worst switch fails.',
     asItWas: 'Put it back as it was',
-    withRoad: 'With this road',
-    withVolts: 'At {supply}',
+    asChanged: 'As you changed it',
     judged: 'One package:',
     another: 'Click to judge by something else',
     none: 'no words',
@@ -163,6 +156,18 @@ export default {
     gateOn: 'Gate on',
     gateOff: 'Gate off',
     input: 'Inputs {a}, {b}: output {reads}'
+  },
+  /* what a hand can change (lab/sliders.js): what each slider is called; name, for whoever cannot see it; with, the changed machine in the race */
+  sliders: {
+    answers: { do: 'Ask for more answers', name: 'Answers written at once' },
+    road: { do: 'Widen the road', name: 'How wide the road is', with: 'With this road' },
+    supply: { do: 'Lower the voltage', name: 'Supply voltage', with: 'At {supply}' },
+    high: { do: 'Pile it higher', name: 'How high the piles are' },
+    daring: { do: 'Make it daring', name: 'How daring it chooses' },
+    carries: { do: 'Change the cooler', name: 'What the cooler carries' },
+    copies: { name: 'Switches on a chip' },
+    years: { name: 'Years of use' },
+    far: { name: 'Numbers from outside, in every hundred' }
   },
   /* what the machines may be judged by (lab/measures.js): its name over the numbers, and what it means */
   measures: {
@@ -224,7 +229,6 @@ export default {
     ofHundred: '{n} in 100',
     all: 'all',
     lessThanOne: 'less than 1',
-    atOnce: 'Answers written at once',
     oneIn: '1 in {n}',
     notAtAll: 'not at all',
     asLearned: 'as it learned',
@@ -249,16 +253,8 @@ export default {
     bit: 'a {bit}',
     room: 'At {supply} the hill still has room for the worst switch among {switches}.',
     noRoom: 'At {supply} the room has run out for too many: chips of {switches} switches no longer last ten years.',
-    copies: 'Switches on a chip',
-    fromOutside: 'Numbers from outside, in every hundred',
     small: 'less than 1%',
-    yearsOfUse: 'Years of use',
     perSecond: '{n} TB a second',
-    roadWide: 'How wide the road is',
-    coolerCarries: 'What the cooler carries',
-    pilesHigh: 'How high the piles are',
-    piled: '{n} high',
-    voltage: 'Supply voltage',
-    daring: 'How daring it chooses'
+    piled: '{n} high'
   }
 };

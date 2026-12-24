@@ -293,15 +293,15 @@ body.stack:not(.whole) .control:not(.has-change) .run[aria-pressed="true"] { ord
 .run[aria-pressed="true"] i { background: var(--accent); }
 .run.changed { cursor: default; }
 .run.changed:hover b { text-decoration: none; }
-.alive { margin: 5px 0 0; font-size: 13px; color: var(--quiet); transition: opacity 0.25s, color 0.2s; }
-.alive.few { color: var(--heat); }
-.control:not([data-what="supply"]) .alive, .control[data-what="daring"] .race, .control[data-what="carries"] .race { display: none; }
+.note { margin: 5px 0 0; font-size: 13px; color: var(--quiet); transition: opacity 0.25s, color 0.2s; }
+.note.bad { color: var(--heat); }
+.control:not(.tells) .note, .control.alone .race { display: none; }
 .run[hidden] { display: none; }
 .less .run i { background: color-mix(in srgb, var(--heat) 40%, transparent); }
 .less .run[aria-pressed="true"] i { background: var(--heat); }
 .race, .race-heads, .run { transition: opacity 0.25s; }
 /* at a layer nothing stands under the slider until it is touched: then what it does is said, and the other machines are there to compare */
-.control:not(.used, :hover, :focus-within) .alive, body:not(.whole) .control:not(.used, :hover, :focus-within) .race { opacity: 0; }
+.control:not(.used, :hover, :focus-within) .note, body:not(.whole) .control:not(.used, :hover, :focus-within) .race { opacity: 0; }
 .run:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .run:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .controls { grid-column: 3; justify-self: end; width: min(100%, 344px); }
@@ -473,7 +473,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   body.whole .levels { display: none; }
   body:is(.stack, :has(.level-line.new)) .caption { bottom: 233px; }
   .telling:has(+ .trouble:not([hidden])) { display: none; }   /* where the problem is told, that is enough to read */
-  body:has(.control[data-what="supply"]) .caption { bottom: 259px; }   /* its foot is a line higher: how many chips still work */
+  body:has(.control.tells) .caption { bottom: 259px; }   /* its foot is a line higher: what the slider says itself */
   body.whole:not(.reading) .caption { bottom: 165px; width: calc(100% - 16px); }
   /* the story, told in the caption by the layer that moves */
   body.whole .caption .lead { display: none; }
