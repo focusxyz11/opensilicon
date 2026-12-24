@@ -495,6 +495,29 @@ export const FACTS = [
     url: 'https://doi.org/10.1126/science.1254642',
     verified: '2026-12-22',
     figures: { power: { value: 63, unit: 'mW' }, year: { value: 2014, unit: '' } }
+  },
+  {
+    id: 'moving-on-chip',
+    topic: 'energy',
+    value: 'Moving 64 bits one millimetre over a chip takes 1.9 pJ and 400 ps; adding two numbers of 32 bits takes 0.02 pJ and 150 ps',
+    detail: "William Dally, NVIDIA's chief scientist, On the Model of Computation, page 30. He counts on: 40 mm, from corner to corner of a chip of 400 mm², take 77 pJ and 16 ns. That is 30 fJ for each bit and millimetre; the same author's paper of 2018 gives 20 to 40, and says it will not get better, for a wire's charge does not shrink with the switches. He does not say which make of chip.",
+    kind: 'reported',
+    source: 'Dally, Communications of the ACM 65 (9), 2022',
+    published: '2022-09-01',
+    url: 'https://doi.org/10.1145/3548783',
+    verified: '2026-12-24',
+    figures: { bits: { value: 64, unit: 'bits' }, energy: { value: 1.9, unit: 'pJ/mm' }, time: { value: 400, unit: 'ps/mm' }, addTime: { value: 150, unit: 'ps' } }
+  },
+  {
+    id: 'shared-memory-measured',
+    topic: 'machine',
+    value: 'A core that asks the memory all cores share has its number after 258 ticks of the clock from the near half, 414 from the far one',
+    detail: "Luo and others, Dissecting the NVIDIA Hopper Architecture, tables 1 and 4: measured with one thread on an H800, the H100's sister, whose clock goes up to 1,755 MHz. There and back, with all the waiting at crossings and in queues; the wire alone would take a small part of it.",
+    kind: 'reported',
+    source: 'Luo et al., arXiv (2025)',
+    url: 'https://arxiv.org/abs/2501.12084',
+    verified: '2026-12-24',
+    figures: { near: { value: 258, unit: 'ticks' }, far: { value: 414.1, unit: 'ticks' }, clock: { value: 1755, unit: 'MHz' } }
   }
 ];
 
