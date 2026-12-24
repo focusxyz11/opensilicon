@@ -17,6 +17,7 @@
 
 import { find, asksOf, FINDINGS, MACHINES, MADE, PLACES, HOME, STACK } from '../lab/atlas.js';
 import { linkKey, splitThing, thingsAt } from '../lab/things.js';
+import { SIZES } from './sheet.js';
 import { elsewhereOf, madeLink, tellThing, touches } from './closer.js';
 import { lineOf, opening, part, storyOf, takesOf, word, wordsAt } from '../words/index.js';
 import { PULL, pulled } from '../lab/numbers.js';
@@ -27,14 +28,6 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = t => t * t * (3 - 2 * t);
 const LINE = 0.36;   // how far down the page the eye is taken to be reading
 const ramp = (a, b, x) => ease(clamp((x - a) / (b - a), 0, 1));
-
-/* where the picture stands while reading, [x0, y0, x1, y1] on a page W by H: a plate beside the words (side 1: right of
-   them, -1: left), opening (0 to 1) into a band across the page between two places; a narrow page keeps it on top */
-export function plateAt(W, H, side, opening) {
-  if (W <= 900) return [0, 0, W, H * 0.36];
-  const plate = side > 0 ? [W * 0.53, 76, W - 36, H - 36] : [36, 76, W * 0.47, H - 36], band = [36, 76, W - 36, H * 0.58];
-  return plate.map((v, i) => v + (band[i] - v) * opening);
-}
 
 /* a sentence as nodes: words tied to names, numbers to pull, numbers to read */
 export function phrase(text) {
@@ -63,7 +56,6 @@ export function fillIn(root, values, state) {
   root.querySelectorAll('.n').forEach(n => { const v = state[n.dataset.k], t = PULL[n.dataset.k].show(v); if (n.textContent !== t) { n.textContent = t; n.setAttribute('aria-valuenow', v); n.setAttribute('aria-valuetext', t); } });
 }
 
-const SIZES = [18, 20.5, 23.5];   // px: how large the page can be read
 /* a finding's standing, in words: Blocks · Real · following the heat */
 export const whereabouts = a => [word(`${a.place}.rail`), ...standingOf(a)].join(' · ');
 const standingOf = a => [word(`lab.levels.${a.level}.name`), ...(a.follow ? [word(`lab.follow.${a.follow}.now`)] : []), ...(a.machine !== 'today' ? [word(`${a.machine}.rail`)] : [])];

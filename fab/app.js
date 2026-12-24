@@ -35,24 +35,29 @@ import { createRedesign } from './line.js';
 import { createBeside } from './beside.js';
 import { createCloser, tied, plain } from './closer.js';
 import { THINGS, meet, partsOf } from './things.js';
+import { createPage } from './page.js';
+import { plateAt } from '../kit/sheet.js';
+import { lapOf, TODAY } from '../engines/lap.js';
 import { doerOf, STEPS, BEGINS, GROWN, stepAt, standsAt } from '../engines/steps.js';
 import { FLOORS, KINDS, MOST, judgeOrder } from '../engines/pile.js';
 import { MAKING, sourceOf, making as figure } from '../engines/data/making.js';
 import { SIZE } from '../places/switch/size.js';
 import SAID from '../words/en/fab.js';
 import TOLD from '../words/en/stories/fab.js';
+import PAGE from '../words/en/made.js';
 
-const W = { ...SAID, things: TOLD };
+const W = { ...SAID, things: TOLD, page: PAGE }, NOW = lapOf(TODAY);
 /* every number a sentence names, from the facts */
 const C = (id, k) => `${figure(id, k).toLocaleString('en-US')}\u00a0°C`, FILL = {
   hot: C('hot-switches', 'hot'), cold: C('hot-switches', 'cold'), done: C('switches-stand', 'most'), safe: C('one-chip-many-floors', 'most'), pitsFrom: figure('memory-in-pits', 'least'), pitsTo: C('memory-in-pits', 'most'), growFrom: figure('grown-crystal', 'least'), growTo: C('grown-crystal', 'most'),
   pitsYear: figure('memory-in-pits', 'year'), floorsYear: figure('one-chip-many-floors', 'year'), held: `${figure('memory-in-pits', 'held')} MB`, small: figure('one-chip-many-floors', 'small'), large: `${figure('one-chip-many-floors', 'large')} nm`, thick: `${SIZE.sheetThick} nm`,
   melts: C('melted-silicon', 'melts'), drawings: figure('layers-in-all', 'layers'), pieces: figure('seven-pieces', 'pieces'), dice: DICE.length,
   packages: figure('one-box', 'packages'), supplies: figure('one-box', 'supplies'), draws: `${figure('one-box', 'draws')} kW`, weighs: `${figure('one-box', 'weighs')} kg`, count: WORDS ** 2, tiles: `about ${Math.round(figure('one-mind-taught', 'numbers') / WORDS ** 2)} billion`,
+  steps: figure('steps-in-all', 'steps').toLocaleString('en-US'), lapDays: Math.round(NOW.days), lapWork: Math.round(NOW.work),
   promised: figure('one-at-a-time', 'promised'), usual: figure('one-at-a-time', 'usual'),
   numbers: `${figure('one-mind-taught', 'numbers')} billion`, read: `${figure('one-mind-taught', 'read')} trillion`, years: 10 * Math.round(figure('one-mind-taught', 'hours') / 87660)
 };
-const say = (path, fill = {}) => { const s = path.split('.').reduce((o, k) => o?.[k], W); if (typeof s !== 'string') throw new RangeError(`no word at "${path}" (words/en/fab.js)`); return s.replace(/\{(\w+)\}/g, (all, k) => fill[k] ?? FILL[k] ?? all); };
+const say = (path, fill = {}) => { const s = path.split('.').reduce((o, k) => o?.[k], W); if (Array.isArray(s)) return s; if (typeof s !== 'string') throw new RangeError(`no word at "${path}" (words/en/fab.js)`); return s.replace(/\{(\w+)\}/g, (all, k) => fill[k] ?? FILL[k] ?? all); };
 const el = (tag, cls = '', text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 const button = (cls, text, on) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', on); return b; };
 const mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -74,6 +79,7 @@ const dials = createDials({
   pile: { min: 0, max: 1, value: 0, speed: 0.6, gain: 0.9 },
   twin: { min: 0, max: 2, value: 0, speed: 0.8, gain: 1.4 },   // 0: the chip alone, 1: the factory beside it, 2: the factory alone
   near: { min: 0, max: 1, value: 0, speed: 1.15, gain: 2.2 },   // 1: close to one thing, and the rest has stepped back; in the factory fab/line.js keeps it
+  read: { min: 0, max: 1, value: 0, tau: 0.22 },   // 0: looking, 1: reading, the picture a plate beside the words
   making: { min: 0, max: MOST, value: 2, speed: 0.62, gain: 3 },
   turn: { min: -0.9, max: 0.9, value: 0, tau: 0.18 }, tilt: { min: -0.2, max: 0.6, value: 0, tau: 0.18 }
 });
@@ -86,7 +92,8 @@ level.append(where, trust);
 title.setAttribute('aria-live', 'polite');
 const act = { doer: button('', say('line.back'), () => be(`#line-${doerOf(STEPS[stepAt(dials.value('t')).i])}`)), redesign: button('', say('line.door'), () => enterLine()), reset: button('', say('line.reset'), () => redo.reset()), works: button('big', say('works'), () => toLab()), play: button('big', say('play'), play), stay: button('', say('stay'), stay), onward: button('big', '', () => pick(sel - 1)), build: button('big', say('whole.act'), build), door: button('big', '', () => enter(sel)), down: button('', '', () => pick(sel + 1)), up: button('', '', () => pick(sel - 1)), back: button('', say('back'), () => go(-1)), next: button('', say('next'), () => go(1)), what: button('', say('whatIf'), () => (room_ === 'join' ? be('#order-switches-wires') : open(true))), turn: button('big', say('opening.act'), turnBack), again: button('', say('again'), () => remake(0)), spot: button('', say('toSpot'), () => open(false)), make: button('big', say('line.make'), () => { redo.films(); be('#line'); }) };
 act.up.className = 'step up'; act.down.className = 'step down';
-acts.append(act.make, act.play, act.stay, act.build, act.door, act.down, act.up, act.turn, act.back, act.next, act.what, act.again, act.spot, act.onward, act.works, act.redesign, act.reset, act.doer);
+const readOn = button('', say('page.read'), () => readHere());
+acts.append(act.make, act.play, act.stay, act.build, act.door, act.down, act.up, act.turn, act.back, act.next, act.what, act.again, act.spot, act.onward, act.works, act.redesign, act.reset, act.doer, readOn);
 caption.append(keeps, level, title, lead, so, acts);
 
 const time = el('section', 'time'), marks = el('div', 'marks'), slider = el('input'), ends = el('p');
@@ -113,7 +120,8 @@ const spine = createSpine(frame, { onGo: i => pick(i), onHome: () => pick(null),
 
 const redo = createRedesign({ stage, kit, frame, names, say, still: () => still() });
 const beside = createBeside({ stage, redo, names, say, still: () => still() });
-const closer = createCloser(frame, { say, still: () => still(), onThing: id => look(id) });
+const closer = createCloser(frame, { say, still: () => still(), onThing: id => look(id), onRead: () => readHere() });
+const page = createPage(frame, { say, still: () => still(), onOpen: on => { dials.set('read', on ? 1 : 0); if (on) { halt(); running = opening = false; } else { page.tell(null); if (alone) alone = false; } }, onThing: (id, r) => { if (openNow() === id) { leave(); return; } r.classList.add('asked'); look(id); bringTime(id); } });
 const toLab = at => { const url = ways_.root.querySelector('a').href; location.href = at ? url.split('#')[0] + hashOf(at) : url; };
 
 /* what is being made: names for the one or two things that are new, on the picture */
@@ -166,13 +174,53 @@ function storyNow() {
   const fill = () => { if (room === 'line') return redo.fill(id); if (id !== 'number') return {}; const { row, column, chance } = scenes.mind.tells(n ?? 0); return { said: W.mind.words[row], next: W.mind.words[column], chance: Math.round(100 * chance) }; };
   const told = k => (story[k] ? say(`things.${room}.${id}.${k}`, fill()) : '');
   return {
-    key: `${room}|${id}|${room === 'line' ? '' : n ?? ''}`, name: nameOfThing(room, id), story: { ...story, is: told('is') }, there: () => boxesNow().length > 0, now: () => (kind ? say('line.kind', fill()) : told('now')),
+    key: `${room}|${id}|${room === 'line' ? '' : n ?? ''}`, id, name: nameOfThing(room, id), story: { ...story, is: told('is') }, there: () => boxesNow().length > 0, now: () => (kind ? say('line.kind', fill()) : told('now')),
     acts: room === 'line' ? redo.acts(id) : thing.by ? [{ says: () => say('closer.watch'), on: () => watch(thing.by) }] : [],
     from: thing.from ? sourceOf(thing.from) : null, ways: thing.ways.map(wayTo), whole: say(room !== 'line' ? 'closer.whole' : thing.of ? 'closer.machine' : 'closer.factory'), onWhole: thing.of ? () => look(thing.of) : leave
   };
 }
+/* reading: the page opens where the picture stands, and from then on the picture goes where the reader is */
+function readHere() {
+  const into = dials.target('into'), id = room_ === 'line' && into > 0 ? 'line' : sel === null ? null : LAYERS[sel].id, steps = wayNow().ids.map((s, i) => (scenes[room_] || STEPS[i].layer === undefined ? s : `${s}-${STEPS[i].layer + 1}`));
+  /* in the one spot the step says which layer it is */
+  let at = null;
+  if (id && into > 0 && room_ !== 'line') { const s = steps[wayNow().at(dials.value('t')).i]; for (const l of room_ === 'spot' ? ['switch', 'gate', 'blocks'] : [id]) { const x = page.at(l, s, steps); if (x?.part) at = x; } }
+  page.setOpen(true, at ?? (id ? page.at(id) : null));
+}
+function follow() {
+  const p = page.place();
+  if (page.passed() && openNow()) leave();
+  if (!p) { if (sel !== null || dials.target('into') > 0) pick(null); return; }
+  if (p.chapter === 'line') {
+    if (room_ !== 'line' || dials.target('into') === 0) { if (dials.value('into') > 0 && room_ !== 'line') { if (dials.target('into') > 0) pick(null); return; } enterLine(); }
+    if (dials.value('into') < 2 || readsOf === p.e) return;
+    readsOf = p.e; if (p.thing) redo.look(p.thing); else redo.leave();
+    return;
+  }
+  readsOf = null;
+  const l = layerOf(p.chapter), room = INSIDE[p.chapter];
+  if (!p.part) { if (sel !== l || dials.target('into') > 0) pick(l); return; }
+  if (room_ !== room || sel !== l || dials.target('into') < 2) {
+    if (dials.value('into') > 0 && (room_ !== room || sel !== l)) { if (dials.target('into') > 0 || sel !== l) pick(l); return; }
+    enter(l); opening = false; dials.jump('t', timeOf(p, 0)); return;
+  }
+  /* while a thing is looked at, time stays with it; then it goes on where the reader is */
+  if (openNow()) { readsAt = null; return; }
+  const t = timeOf(p, p.far);
+  if (readsAt !== t && replay === null) { readsAt = t; opening = running = false; dials.pace('t', 0.9); dials.set('t', t); }
+}
+let readsOf = null, readsAt = null;
+/* a thing that is not there yet, or not any more, brings the moment with it at which it is seen */
+function bringTime(id) { const { by, when } = THINGS[room_]?.[id] ?? {}; if (room_ !== 'line' && by && !boxesOf(id).length) toStep(stepOf(by), 1.8, when); }
+function timeOf(p, far) { const { begins, ids } = wayNow(), a = stepOf(p.steps[0]), b = stepOf(p.steps[1]), end = b >= ids.length - 1 ? 1 : begins[b] + (begins[b + 1] - begins[b]) * 0.999; return begins[a] + 0.0004 + (end - begins[a] - 0.0004) * far; }
+/* a picture made for the page as it is looked at, seated on the plate it has while reading. fit(wide, high): how large its span is in a room; wide, high: the room it was made for */
+function seat(cam, fit, wide, high) {
+  const r = dials.value('read'); if (!r) return cam;
+  const q = plateAt(W0, H0, 1, 0), k = fit(q[2] - q[0], (q[3] - q[1]) * 0.88) / fit(wide, high);
+  return { ...cam, span: cam.span * Math.exp(Math.log(k) * r), aside: [mix(cam.aside[0], (q[0] + q[2]) / 2 / W0 - 0.5, r), mix(cam.aside[1], (q[1] + q[3]) / 2 / H0 - 0.5, r)] };
+}
 /* the room that the story leaves of the page */
-const besideIt = foot => (small() ? [10, 54, W0 - 10, H0 * 0.43] : [150, 70, W0 - (W0 <= 1240 ? 392 : 512), foot]);
+const besideIt = foot => { const q = small() ? [10, 54, W0 - 10, H0 * 0.43] : [150, 70, W0 - (W0 <= 1240 ? 392 : 512), foot], r = dials.value('read'); if (!r) return q; const p = plateAt(W0, H0, 1, 0), e = (p[2] - p[0]) * 0.05; return q.map((v, k) => mix(v, p[k] + (k < 2 ? e : -e), r)); };
 /* the thing stands forward; or what is pointed at does, a little */
 function bring(dt) {
   const n = nearNow();
@@ -291,7 +339,7 @@ addEventListener('pointermove', e => {
   if (turning?.machine !== undefined) { turning.far = Math.max(turning.far, Math.hypot(e.clientX - turning.x, e.clientY - turning.y)); if (turning.far > 5) { if (!turning.taken) { turning.taken = true; redo.grab(turning.machine); } const { o, d } = rayAt(e); turning.over = redo.carry(o, d); } return; }
   if (turning) { turning.far = Math.max(turning.far, Math.hypot(e.clientX - turning.x, e.clientY - turning.y)); if (turning.far > 5) dials.set('turn', turning.turn - (e.clientX - turning.x) * 0.005); if (turning.far > 5) dials.set('tilt', turning.tilt + (e.clientY - turning.y) * 0.004); }
 });
-const plateAt = e => { if (!e || dials.value('into') > 0) return null; const { o, d } = rayAt(e), i = stack.pick(o, d, 0, 0)?.plate; return i !== undefined && ALL - i <= dials.value('built') + 0.01 ? i : null; };
+const layerUnder = e => { if (!e || dials.value('into') > 0) return null; const { o, d } = rayAt(e), i = stack.pick(o, d, 0, 0)?.plate; return i !== undefined && ALL - i <= dials.value('built') + 0.01 ? i : null; };
 /* the thing under the pointer, in the picture that can be asked */
 const hitAt = e => {
   if (!e || !room_ || room_ === 'floors' || dials.value('into') < 2 || pile.group.visible || (eyeR && e.clientX > W0 * SPLIT())) return null;
@@ -301,7 +349,7 @@ const hitAt = e => {
 const up = e => {
   if (turning?.taken) redo.put();
   if (turning && turning.far <= 5 && e.type === 'pointerup') {
-    const n = doerAt(e), i = plateAt(e), hit = n === null && i === null ? hitAt(e) : null;
+    const n = doerAt(e), i = layerUnder(e), hit = n === null && i === null ? hitAt(e) : null;
     if (n !== null) goIn(redo.state.floor[n]); else if (i !== null) pick(i); else if (hit) look(hit.id, hit); else if (openNow()) leave();
   }
   if (hand?.waits) hand = null;
@@ -311,7 +359,10 @@ const up = e => {
 };
 addEventListener('pointerup', up);
 addEventListener('pointercancel', up);
+/* over the plate the wheel turns the page too */
+addEventListener('wheel', e => { if (page.isOpen() && !page.page.contains(e.target)) { e.preventDefault(); page.page.scrollTop += e.deltaY; } }, { passive: false });
 addEventListener('keydown', e => {
+  if (page.isOpen()) { if (e.key === 'Escape') { if (openNow() && page.page.querySelector('.page-thing')) leave(); else page.setOpen(false); } return; }
   if (dials.target('into') === 0) {
     const by = { ArrowUp: -1, ArrowRight: -1, ArrowDown: 1, ArrowLeft: 1 }[e.key];
     if (e.key === 'Escape') { builds = false; pick(null); }
@@ -421,7 +472,7 @@ function hint(e) {
   overPlate = null; hovered = [];
   let what = null, can = false;
   const free = e && !turning && !hand, onWorld = free && e.target.closest?.('#world');
-  if (dials.value('into') < 2) { overPlate = onWorld ? plateAt(e) : null; can = overPlate !== null; }
+  if (dials.value('into') < 2) { overPlate = onWorld ? layerUnder(e) : null; can = overPlate !== null; }
   else if (pile.group.visible) { const f = onWorld && dials.value('pile') > 0.95 ? floorAt(e)?.f : null; if (f) { what = { name: say(`floors.${f.kind}.name`), line: say(`floors.${f.kind}.tells`) }; can = true; } }
   else if (turning?.taken && e) { what = redo.tipOf(turning.over, true); can = true; }
   else if (free) {
@@ -455,7 +506,10 @@ function drawStack(dt, { into, cur, hold }) {
   stack.sets[0].forEach((q, k) => { const g = smooth(ALL - 1 - k, ALL - 1 - k + 0.75, built); q.g.scale.y = Math.max(0.001, g); if (g < 0.01) q.g.visible = false; });
   const pileRoom = small() ? [84, 44, W0 - 8, foot] : [midOf() - W0 * 0.24, 14, midOf() + W0 * 0.24, foot], plateRoom = small() ? [40, 90, W0 - 6, foot] : [205, 90, W0 - 205, foot], q = pileRoom.map((v, k) => mix(v, plateRoom[k], e));
   const A = fitted(PILE, q), V = viewOf(i), B = fitted({ ...V, center: [V.center[0], V.center[1] + stack.yOf(i), V.center[2]] }, q);
-  stage.setCamera({ span: Math.exp(mix(Math.log(A.span), Math.log(B.span), e)), center: A.center.map((c, k) => mix(c, B.center[k], e)), tilt: Math.max(0.12, mix(A.tilt, B.tilt, e) + dials.value('tilt')), turn: mix(A.turn, B.turn, e) + dials.value('turn'), shade: 0.8, aside: [(q[0] + q[2]) / 2 / W0 - 0.5, (q[1] + q[3]) / 2 / H0 - 0.5] });
+  /* while it is read of, the view stays with what is built so far */
+  const read = dials.value('read'), low = stack.yOf(ALL - 1) - 2;
+  A.span *= mix(1, 0.7 + 0.3 * built / ALL, read); A.center = [A.center[0], low + (A.center[1] - low) * mix(1, 0.3 + 0.7 * built / ALL, read), A.center[2]];
+  stage.setCamera(seat({ span: Math.exp(mix(Math.log(A.span), Math.log(B.span), e)), center: A.center.map((c, k) => mix(c, B.center[k], e)), tilt: Math.max(0.12, mix(A.tilt, B.tilt, e) + dials.value('tilt')), turn: mix(A.turn, B.turn, e) + dials.value('turn'), shade: 0.8, aside: [(q[0] + q[2]) / 2 / W0 - 0.5, (q[1] + q[3]) / 2 / H0 - 0.5] }, (w, h) => Math.max(mix(A.wide, B.wide, e) / w, mix(A.high, B.high, e) / h), q[2] - q[0], q[3] - q[1]));
   const ends = LAYERS.map((_, k) => stack.cornersOf(k).map(c => stage.project(...c) ?? [0, 0])), column = small() ? null : Math.max(...LAYERS.map((_, k) => stage.project(...stack.edgeOf(k))?.[0] ?? 0)) + 54;
   stage.render({ hold });
   return { ends, column: column !== null && W0 - column > 250 ? column : null };
@@ -463,15 +517,17 @@ function drawStack(dt, { into, cur, hold }) {
 function draw(nowMs) {
   const dt = Math.min(0.05, (nowMs - before) / 1000);
   before = nowMs;
-  dials.tick(dt, { still: still() });
+  dials.tick(dt, { still: still(), hurry: 1 + 0.8 * dials.value('read') });
   const into = dials.value('into'), built = dials.value('built'), cur = builds ? Math.min(ALL - 1, ALL - Math.max(1, Math.ceil(built - 0.02))) : sel;
   if (builds && built >= ALL) builds = false;
   const whole = into < 1, seen = into <= 1 ? 1 - smooth(0, 0.5, into) : smooth(1.5, 2, into);
   document.body.classList.toggle('whole', whole);
   if (replay !== null && dials.value('t') === dials.target('t')) { const w = THINGS[room_][close?.id]?.when; toStep(replay, 4.2, w > 0.5 ? w : 0.999); replay = null; }
   if (into <= 1) { close = null; dials.jump('near', 0); } else if (room_ !== 'line' && !dials.value('near') && !dials.target('near')) close = null;
-  closer.show(into > 1 ? storyNow() : null); closer.at(into > 1 ? nearNow() : 0);
+  closer.show(into > 1 ? storyNow() : null); closer.at(into > 1 ? nearNow() * (1 - Math.min(1, 3 * dials.value('read'))) : 0);
+  if (page.isOpen()) { follow(); page.tell(into > 1 && nearNow() > 0 && !(room_ === 'line' && !page.page.querySelector('.ref.asked, .ref.open')) ? storyNow() : null); }
   if (into > 1) bring(dt); else stage.forward([], [], 0);
+  { const r = dials.value('read'), q = plateAt(W0, H0, 1, 0), cut = r > 0.001 ? `inset(${(q[1] * r).toFixed(1)}px ${((W0 - q[2]) * r).toFixed(1)}px ${((H0 - q[3]) * r).toFixed(1)}px ${(q[0] * r).toFixed(1)}px round ${small() ? 0 : (6 * r).toFixed(1)}px)` : ''; if (world.style.clipPath !== cut) world.style.clipPath = names.style.clipPath = cut; document.body.style.setProperty('--read', r.toFixed(3)); }
   sinceLine = Math.min(1, sinceLine + dt / 0.5);
   frame.style.setProperty('--said', (seen * (room_ === 'line' ? sinceLine : 1 - smooth(0, 0.6, dials.value('twin') - 1))).toFixed(3));
   frame.style.setProperty('--col', `${small() ? 20 : W0 * 0.589}px`);
@@ -505,6 +561,7 @@ function draw(nowMs) {
   if (dials.settled() && !hand && !builds) {
     const s = STEPS[i]; let hash = into === 0 ? (sel === null ? '' : `#layer-${LAYERS[sel].id}`) : room_ === 'line' ? `#line${openNow() ? `-${openNow()}` : ''}` : scenes[room_] ? `#${room_}-${wayNow().ids[wayNow().at(dials.value('t')).i]}` : dials.value('pile') > 0 ? `#order-${kindsNow().join('-')}` : opening ? '#made' : `#${s.id}${s.layer === undefined ? '' : `-${s.layer + 1}`}`;
     if (openNow() && room_ !== 'line') hash += `.${openNow()}`;
+    if (page.isOpen()) { const p = page.place(); hash = `#read${p ? `-${p.chapter}${p.part ? `-${p.part}` : ''}` : ''}`; }
     if (hash !== lastHash) { lastHash = hash; history.replaceState(null, '', hash || location.pathname + location.search); }
   }
   frames++;
@@ -517,7 +574,8 @@ function lineEye(f, n) {
   const top = (room.lineDare + (W0 < 1300 && !small() ? 34 : 0)), foot = room.line - (small() ? 34 : 40), of = Math.max((f.high * Math.cos(f.tilt) + f.deep * Math.sin(f.tilt)) * H0 / (by * Math.max(110, foot - top)), 1.02 * f.broad * H0 / (by * across));
   /* close to one thing: the same picture, only nearer, in the room its story leaves */
   const p = f.looks ?? { x: 0, y: f.mid, z: 0, wide: 40, high: 20, tilt: f.tilt, turn: f.turn }, q = besideIt(H0 - 136), near = Math.max(p.high * H0 / (by * (q[3] - q[1])), p.wide * H0 / (by * (q[2] - q[0])));
-  return ({ span: Math.exp(mix(Math.log(of), Math.log(near), n)), center: [p.x * n, mix(f.mid, p.y, n), p.z * n], tilt: Math.max(0.05, mix(tilt, p.tilt + dials.value('tilt'), n)), turn: mix(f.turn, p.turn, n) + dials.value('turn'), shade: 0.9, aside: [mix(left / 2 / W0, (q[0] + q[2]) / 2 / W0 - 0.5, n), mix((top + foot) / 2, (q[1] + q[3]) / 2, n) / H0 - 0.5] });
+  const whole = seat({ span: of, aside: [left / 2 / W0, (top + foot) / 2 / H0 - 0.5] }, (w, h) => Math.max((f.high * Math.cos(f.tilt) + f.deep * Math.sin(f.tilt)) / h, 1.02 * f.broad / w), across, foot - top);
+  return ({ span: Math.exp(mix(Math.log(whole.span), Math.log(near), n)), center: [p.x * n, mix(f.mid, p.y, n), p.z * n], tilt: Math.max(0.05, mix(tilt, p.tilt + dials.value('tilt'), n)), turn: mix(f.turn, p.turn, n) + dials.value('turn'), shade: 0.9, aside: [mix(whole.aside[0], (q[0] + q[2]) / 2 / W0 - 0.5, n), mix(whole.aside[1], (q[1] + q[3]) / 2 / H0 - 0.5, n)] });
 }
 function drawLine(dt, under) {
   stack.group.visible = spot.group.visible = pile.group.visible = false; redo.scene.group.visible = true;
@@ -553,7 +611,7 @@ function tellWords(list) {
   });
 }
 /* the chip and the factory stand beside each other where the page is wide enough, unless the visitor wants one of them */
-const roomy = () => W0 >= 1000 && !small(), couple = () => roomy() && !alone && room_ !== 'line' && room_ !== 'floors' && !wants && !openNow();
+const roomy = () => W0 >= 1000 && !small(), couple = () => roomy() && !alone && room_ !== 'line' && room_ !== 'floors' && !wants && !openNow() && !page.isOpen();
 const LEFT = 150, SPLIT = () => (LEFT + W0) / 2 / W0;
 /* the part of the page that belongs to the chip: its top, its width, how far its middle lies from the page's; on: 0 alone, 1 beside */
 function region() { const tw = room_ === 'line' ? 0 : dials.value('twin'), on = smooth(0, 1, Math.min(1, tw)); return { on, top: mix(room.top, 92, on), wide: SPLIT() * W0 - LEFT, aside: on * ((LEFT / W0 + SPLIT()) / 2 - 0.5) }; }
@@ -598,8 +656,8 @@ function drawScene(dt, under) {
   kit.applyStyle(STYLE, 0); stage.setStyle({ ...STYLE, shadow: 0.34 });
   kit.bevel.value = 0.3; kit.heat.value = 0;
   const f = sc.update(w, { dt, still: still(), small: small() }), foot = sc.say ? room.said : room.spot, tilt = f.tilt + dials.value('tilt'), wide = W0 / H0, by = 1.12 * Math.max(1, 1.45 / wide), r = region(), across = small() ? W0 * 0.9 : mix(W0 - 420, r.wide - 24, r.on);
-  const span = 1.12 * Math.max((f.high * Math.cos(f.tilt) + f.deep * Math.sin(f.tilt)) * H0 / (by * Math.max(120, foot - r.top)), f.broad * H0 / (by * across));
-  stage.setCamera(leanNow(dt, { span: span * (1 + 0.35 * smooth(0, 1, under)), center: [f.side ?? 0, f.mid, 0], tilt: Math.max(0.05, tilt), turn: f.turn + dials.value('turn'), shade: 0.9, aside: [r.aside, (r.top + foot) / 2 / H0 - 0.5] }));
+  const fit = (w, h) => 1.12 * Math.max((f.high * Math.cos(f.tilt) + f.deep * Math.sin(f.tilt)) * H0 / (by * Math.max(120, h)), f.broad * H0 / (by * w)), span = fit(across, foot - r.top);
+  stage.setCamera(leanNow(dt, seat({ span: span * (1 + 0.35 * smooth(0, 1, under)), center: [f.side ?? 0, f.mid, 0], tilt: Math.max(0.05, tilt), turn: f.turn + dials.value('turn'), shade: 0.9, aside: [r.aside, (r.top + foot) / 2 / H0 - 0.5] }, fit, across, foot - r.top)));
   if (running && dials.value('t') === dials.target('t')) running = false;
   tellScene(w.i, w.p, sc.way.ids);
   put(slider, 'value', String(dials.target('t')));
@@ -637,7 +695,7 @@ function drawInside(dt, nowMs, under) {
   const by = 1.12 * Math.max(1, 1.45 / wide), toSpan = Math.max(tall * H0 / (by * Math.max(120, free - from)), (broad + (piling ? (narrow ? 130 : 240) * apart : 60)) * H0 / (by * (narrow ? W0 * 0.94 : mix(W0 * 0.62, r.wide - 10, r.on)))) * 1.04, soft = piling && !still() ? 1 - Math.exp(-dt / 0.35) : 1;
   if (camSpan === null) { camY = mid; camSpan = toSpan; }
   if (!hand) { camY += (mid - camY) * soft; camSpan += (toSpan - camSpan) * soft; }
-  stage.setCamera(leanNow(dt, { span: camSpan * (1 + 0.35 * smooth(0, 1, under)), center: [0, camY, BACK / 2], tilt: tilt + dials.value('tilt'), turn: turn + dials.value('turn'), shade: 1, aside: [narrow ? -0.12 * apart : (W0 < 1300 ? -0.07 : -0.03) * apart + r.aside, ((from + free) / 2) / H0 - 0.5] }));
+  stage.setCamera(leanNow(dt, seat({ span: camSpan * (1 + 0.35 * smooth(0, 1, under)), center: [0, camY, BACK / 2], tilt: tilt + dials.value('tilt'), turn: turn + dials.value('turn'), shade: 1, aside: [narrow ? -0.12 * apart : (W0 < 1300 ? -0.07 : -0.03) * apart + r.aside, ((from + free) / 2) / H0 - 0.5] }, (w, h) => Math.max(tall / h, (broad + 60) / w), narrow ? W0 * 0.94 : W0 * 0.62, free - from)));
 
   tell(i, p, piling, making, n);
   if (piling) { const k = Math.min(n - 1, Math.floor(making)), kinds = kindsNow(); heat(kinds.slice(0, Math.ceil(making)).reduce((s, x) => Math.min(s, FLOORS[x].stands), Infinity), making < n && k >= 0 ? FLOORS[kinds[k]].made : null); } else heat(standsAt(p > 0.93 ? i + 1 : i), STEPS[i].heat);
@@ -668,6 +726,8 @@ function drawInside(dt, nowMs, under) {
 /* an address: a layer, a step inside the Switch, or an order of floors */
 function be(address) {
   const [hash, thing] = address.split('.');
+  if (/^#?read(-|$)/.test(hash)) { const [, chapter, part] = hash.split('-'); page.setOpen(true, page.named(chapter, part)); return; }
+  if (page.isOpen()) page.setOpen(false);
   reach(hash);
   if (thing && THINGS[room_]?.[thing] && room_ !== 'line') {
     const { when } = THINGS[room_][thing], { begins } = wayNow(), i = wayNow().at(dials.value('t')).i;
@@ -715,4 +775,4 @@ be(location.hash);
 addEventListener('hashchange', () => { if (location.hash !== lastHash) be(location.hash); });
 const loop = ms => { draw(ms); requestAnimationFrame(loop); };
 requestAnimationFrame(loop);
-window.__fab = { ready: true, look, leave, watch, hitAt, get near() { return nearNow(); }, get open() { return openNow(); }, get things() { return thingsNow(); }, line: redo, project: (...p) => stage.project(...p), dials, be, go, open, add, get frames() { return frames; }, pick, build, enter, scene: (id, t) => { enter(layerOf(id), true); dials.jump('t', t); }, at: (i, p) => { enter(layerOf('switch'), true); opening = false; dials.jump('t', Math.min(1, BEGINS[i] + ((BEGINS[i + 1] ?? 1) - BEGINS[i]) * p)); }, pile, STEPS };
+window.__fab = { ready: true, page, readHere, look, leave, watch, hitAt, get near() { return nearNow(); }, get open() { return openNow(); }, get things() { return thingsNow(); }, line: redo, project: (...p) => stage.project(...p), dials, be, go, open, add, get frames() { return frames; }, pick, build, enter, scene: (id, t) => { enter(layerOf(id), true); dials.jump('t', t); }, at: (i, p) => { enter(layerOf('switch'), true); opening = false; dials.jump('t', Math.min(1, BEGINS[i] + ((BEGINS[i + 1] ?? 1) - BEGINS[i]) * p)); }, pile, STEPS };

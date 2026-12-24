@@ -21,7 +21,7 @@ import { createStack, between, COUNT } from '../places/stack/index.js';
 import { createBoxes } from '../kit/boxes.js';
 import * as THREE from '../kit/vendor/three.min.js';
 import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
-import { plateAt } from '../kit/words.js';
+import { plateAt } from '../kit/sheet.js';
 import { sightAt } from '../kit/question.js';
 import { createDials } from '../kit/dials.js';
 import { LEVEL_IDS } from '../kit/levels.js';
