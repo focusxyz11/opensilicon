@@ -41,10 +41,10 @@ export const STACK_TOP = LAYERS.at(-1).y + LAYERS.at(-1).tall;   // the top of t
 export const TRAY = { across: 20, deep: 12, pitch: 40e6 };
 export const trayAt = i => [(i % TRAY.across - 10) * TRAY.pitch, (Math.floor(i / TRAY.across) - 6) * TRAY.pitch];
 
-/* The one piece of wiring that is looked at from the side: layers M15 down to M1, each cut out a little wider than
-   the one over it, so every layer shows its edge. Drawn: the cut, not the layers. */
-export const PIECE = { top: 15, half: 2600, step: 130 };
-export const halfOf = i => PIECE.half + (PIECE.top - i) * PIECE.step;
+/* The one piece of wiring that is looked at from the side: layers M15 down to M1, each cut out a little smaller
+   than the one over it, down to the few gates that the last one serves. Drawn: the cut, not the layers. */
+export const PIECE = { top: 15, half: 3500, least: 1050 };
+export const halfOf = i => PIECE.half * (PIECE.least / PIECE.half) ** ((PIECE.top - i) / (PIECE.top - 1));
 
 /* The way down, as the width of the view. Each thing over the switches is lifted off while the view narrows from
    `from` to `to`, the uppermost first; of the lowest layer only the front, its back is left on. Between them there is

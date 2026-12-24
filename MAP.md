@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 29 addresses built**, 2 machines, 20,016 words, one language, 49 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 29 addresses built**, 2 machines, 20,471 words, one language, 49 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -50,9 +50,9 @@ Each goes through every layer: 10 findings more, at `place/stack~machine`.
 | `blocks/real` | Where each part lies: no floor plan is published. |
 | `blocks/larger` | How the gates lie, and that every gate takes equally long. Real ones work out several carries at once. |
 | `blocks/idea` | The gusts, the size of the room, one beat for a sum. |
-| `topwires/real` | The widths up here. The blue light is ours too. |
-| `wiring/real` | Every layer above the five lowest. The blue light is ours too. |
-| `lowwires/real` | Which wire goes where. |
+| `topwires/real` | The widths up here, and where the wires run: only a few are drawn. The blue light is ours too. |
+| `wiring/real` | Every layer above the five lowest, and where the wires run: only a few of each layer are drawn. The blue light is ours too. |
+| `lowwires/real` | Which wire goes where. Only a few of them are drawn, so that the lit one can be followed. |
 | `gate/stack` | Which wire runs where, and what the neighbours are. |
 | `gate/real` | The gate's own wiring: IBM's cells are not published. |
 | `gate/cutaway` | The gate's own wiring. |
@@ -71,8 +71,8 @@ Each goes through every layer: 10 findings more, at `place/stack~machine`.
 | `blocks/real+heat` | The job and the floor plan. The trips outside are drawn at the chip's edge. |
 | `blocks/larger+heat` | How the gates lie, and that every change costs the same. |
 | `topwires/real+heat` | Where each wire runs, and that all of them are equally busy. |
-| `wiring/real+heat` | Where each wire runs, and that all of them are equally busy. |
-| `lowwires/real+heat` | Which wire goes where, and that all of them are equally busy. |
+| `wiring/real+heat` | Where each wire runs, for only a few are drawn, and that all of them are equally busy. |
+| `lowwires/real+heat` | Which wire goes where, for only a few are drawn, and that all of them are equally busy. |
 | `gate/real+heat` | The gate's own wiring: IBM's cells are not published. |
 | `switch/real+heat` | Which of these switches are busy just now. |
 | `switch/idea+heat` | The shape of the hill. The step for each ten times is an exact law, ln 10 × kT/q. |
