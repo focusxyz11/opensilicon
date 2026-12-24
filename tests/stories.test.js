@@ -8,7 +8,7 @@ import { LINKS } from '../lab/things.js';
 import { valuesAt, PULL } from '../lab/numbers.js';
 
 const V = valuesAt({ supply: 0.8, alive: 200, heat: 44, passes: true, reads: '0', least: 0.6, most: 0.67 });
-const ONE = ['n', 'of', 'volts', 'need', 'start', 'width', 'pitch'];   // filled by the thing itself (kit, places)
+const ONE = ['n', 'of', 'volts', 'need', 'start', 'width', 'pitch', 'ns', 'share'];   // filled by the thing itself (kit, places)
 const today = Object.keys(ENGLISH).flatMap(place => Object.keys(ENGLISH[place].parts ?? {}).filter(k => typeof ENGLISH[place].parts[k].name === 'string').map(id => ({ place, id, machine: 'today', key: `${place}.${id}` })));
 const others = MACHINES.slice(1).flatMap(m => Object.entries(ENGLISH[m.id].parts ?? {}).flatMap(([place, parts]) => Object.keys(parts).map(id => ({ place, id, machine: m.id, key: `${m.id}.${place}.${id}` }))));
 const TOLD = [...today, ...others].map(p => ({ ...p, story: storyOf(p.place, p.id, p.machine) })).filter(p => Object.keys(p.story).length);

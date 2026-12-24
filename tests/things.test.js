@@ -39,7 +39,7 @@ function pictureAt(a) {
   if (a.place === 'gate') { gate.update({ level, style, on: [1, 0], want: [1, 0], push: 1, supply: 0.8, dt: 0.02, camera: CAMERA, shown: 1, lift: 0, height: 100 }); return { spots: gate.spots(level), labels: gate.labels(weights) }; }
   if (a.place === 'switch') { place.update({ level, weights, style, hill: 3, on: 0.5, flow: 0.5, heat: 0.5, dt: 0.02, camera: CAMERA, near: 1 }); return { spots: place.spots(level), labels: place.labels(weights) }; }
   if (a.place === 'atom') return { spots: atom.spots(), labels: atom.labels() };
-  if (['blocks/larger', 'blocks/idea'].includes(a.address)) { adder.show(1023, 1, 9); adder.update({ level, pace: 1, dt: 0.02, still: false, held: true, wide: 900, deep: 1.2, heat: 0 }); return { spots: adder.spots(), labels: adder.labels() }; }
+  if (a.place === 'blocks' && level >= 2) { adder.show(1023, 1, 9); adder.update({ made: a.at.made, level, pace: 1, dt: 0.02, still: false, held: true, wide: 900, deep: 1.2, heat: 0 }); return { spots: adder.spots(), labels: adder.labels() }; }
   const span = spanAt(zoom), fates = new Uint8Array(240);
   chip.update({ span, height: span, style, pixels: 900, power: 1, fates, dt: 0.02, still: true, ours: 7, job: V.job });
   return { spots: chip.spots(span, { ...FILL, lowest: LOWEST }), labels: chip.labels(span) };

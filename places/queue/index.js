@@ -81,9 +81,9 @@ export function createWaiting(stage, kit, bed, K, up) {
     return { on: now.taken.length === adders, text: word(`blocks.waiting.${waits}`, { come, adders, idle: of(v.idle), stopped: of(v.stopped) }) };
   }
   const labels = () => Object.entries({ road: ROAD, room: ROOMS, adders: WORK }).map(([id, [p, q]]) => ({ id, text: word(`blocks.labels.${id}`), at: placed((p + q) / 2, 0, zOf(0) - 0.7) }));
-  const lies = (x0, x1, y0, y1, z0, z1) => { const p = placed(x0, y0, z0), q = placed(x1, y1, z1); return p.flatMap((v, k) => [v, q[k]]); }, boxOf = k => { const [x0, x1, , y1, z0, z1] = b.box(k); return lies(x0, x1, 0, y1, z0, z1); };
+  const lies = (x0, x1, y0, y1, z0, z1) => { const p = placed(x0, y0, z0), q = placed(x1, y1, z1); return p.flatMap((v, k) => [v, q[k]]); }, boxOf = (k, tall = 0) => { const [x0, x1, , y1, z0, z1] = b.box(k); return lies(x0, x1, 0, Math.max(y1, tall), z0, z1); }, FULL = 0.65;   // as high as what lies on it
   /* where its things lie (kit/things.js): all the lanes, open or not, all the places for adders, and where answers leave */
-  const spots = () => [['lanes', 'road', lanes.map(boxOf)], ['room', 'room', [boxOf(room)]], ['adders', 'adders', adders.map(boxOf)], ['out', null, set.adders.map(i => lies(WORK[1] + 0.05, END, 0, 2 * R, ...across(i)))]].map(([id, name, boxes]) => ({ id, name, boxes, at: middle(boxes) }));
+  const spots = () => [['lanes', 'road', lanes.map(k => boxOf(k, FULL))], ['room', 'room', [boxOf(room, FULL)]], ['adders', 'adders', adders.map(k => boxOf(k))], ['out', null, set.adders.map(i => lies(WORK[1] + 0.05, END, 0, 2 * R, ...across(i)))]].map(([id, name, boxes]) => ({ id, name, boxes, at: middle(boxes) }));
   function pick(o, d, v) {
     const t = (up + 0.1 * U - o[1]) / d[1], { x: px, z } = group.worldToLocal(new THREE.Vector3(...o.map((p, k) => p + d[k] * t))), i = Math.round(z / 1.2 + 2.5);
     if (!(i in lanes) || px < ROAD[0] || px > END) return null;

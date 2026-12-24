@@ -54,7 +54,58 @@ export default {
       without: 'The other [[banks]] would go on. The chip would only hold less.'
     }
   },
-  blocks: {},
+  blocks: {
+    memory: {
+      is: 'Rows of cells, each keeping one digit as a handful of electrons. Only one row can be open at a time.',
+      now: 'It cannot give a single number. It opens a whole row, {rowHolds} of them, or nothing.',
+      without: 'The [[adders]] would have to wait for numbers from far away.'
+    },
+    row: {
+      is: '{rowHolds} numbers of the [[memory]], lifted out together and held ready.',
+      now: 'Opening it takes {rowOpen} and closing it {rowClose}, however many are used in between.',
+      without: 'While every row is shut, nothing can be read.',
+      guess: 'The times. They were simulated, not measured.'
+    },
+    store: {
+      is: 'A small piece of quick memory that all {banks} banks share. It holds the numbers of the word that is being written.',
+      now: 'For every {abreast} numbers from the [[memory]] it gives {abreast} of its own, and it serves every row again.',
+      without: 'What comes from the memory would have nothing to be multiplied by.'
+    },
+    times: {
+      is: 'They stand side by side. Each takes one number from [[the open row|row]] and one from [[the store|store]].',
+      now: 'They are done with a bite every nanosecond. While a row opens or closes they stand idle.',
+      without: 'Adding alone is not enough. What a mind has learned says how much each number counts.'
+    },
+    adder: {
+      is: 'It takes two numbers and makes them one. The first row of them takes what [[the small calculators|times]] made, and the last one hands on to [[the total|total]].',
+      now: 'They all work together, for {rowShare} of the time that a whole row takes.',
+      without: 'All {abreast} results of a bite would have to leave, and there is no road for that.'
+    },
+    total: {
+      is: 'One number that is kept while a row is used. What the last of [[the adders|adders]] makes is added to what is there.',
+      now: 'Each bite makes it larger. Once the row is used up it leaves, and the next one begins at nothing.',
+      without: 'A number would have to leave after every bite: {rowBites} for a row, in place of one.'
+    },
+    time: {
+      is: 'The time that [[this row|row]] takes, drawn to one scale from left to right.',
+      now: 'Grey, it opens or closes, and [[the adders|adder]] wait. Blue, they work, for {share}% of {ns} ns.'
+    },
+    adders: {
+      is: 'First {abreast} small calculators that multiply. Behind them adders that make two into one, and again, until one number is left for [[the total|total]].',
+      now: '{busyAdds} of the adders in this memory are at work.',
+      without: 'The [[memory]] would open whole rows, and most of what is in them could go nowhere.'
+    },
+    answer: {
+      is: 'What stood in [[the total|total]], on its way out of the bank.',
+      now: 'One number leaves in place of {rowHolds} that were read for it.',
+      without: 'All that adding would have been for nothing.'
+    },
+    gate: {
+      is: 'A few gates out of one of [[the adders|adders]]. Each looks at two wires and gives one answer.',
+      now: 'Its switches are about {slower} times slower than those of a chip made for adding. It decides the same.',
+      without: 'One digit would come out wrong, and often the ones after it too.'
+    }
+  },
   switch: {
     pull: {
       is: 'A strip that lies over the silicon, on one side only. A fast switch has its gate all the way round.',

@@ -104,11 +104,11 @@ export default {
     },
     blocks: {
       name: 'No road at all',
-      lead: 'A row falls straight into the adders. One answer leaves.',
+      lead: 'A row stays open until it is used up. One number leaves.',
       body: [
-        'A whole row of [[the bank|memory]] opens at once, as it always did. Before, nearly all of it was closed again unused, because only a sip of it fits on the road. Now every number falls into [[an adder|adders]] a hair away.',
-        'They are added two by two, and those two by two, until [[one number|answer]] is left. That one goes out in place of the {abreast} that came in.',
-        'Nothing new had to be invented for it: the adder is an old one. Only its place is new.'
+        'A whole row of [[the bank|memory]] opens at once, as it always did. Before, nearly all of it was closed again unused, because only a sip of it fits on the road. Now it stays open, and its numbers fall {abreast} at a time into [[small calculators|adders]] a hair away.',
+        'The first {abreast} multiply: each takes a number from the row and one from [[a small store|store]] that all the banks share. The others add, two by two, until one number is left, and that one goes onto [[the running total|total]].',
+        'So it goes on, bite after bite, until the row is used up. Only then does a number leave: one, for {rowHolds} that were read.'
       ],
       turn: 'Count what goes in and what comes out.',
       asks: [
@@ -116,7 +116,7 @@ export default {
         'How far did a number travel before?'
       ],
       keeps: 'What happens, in what order, and how little leaves.',
-      guess: 'How it is laid out, and the time: slowed down very far.'
+      guess: 'How it is laid out, how few bites are drawn for a row, and the time: slowed down very far.'
     },
     gate: {
       name: 'The same gate',
@@ -164,10 +164,29 @@ export default {
       guess: 'That there are only two recipes. There are many, and some are being mixed.'
     }
   },
+  /* and what is built inside it, by its level */
+  inside: {
+    blocks: {
+      larger: {
+        name: 'One row, used up',
+        lead: 'A whole row opens and is used up. Click on it to use less.',
+        body: [
+          'Behind lies [[one bank|memory]] of the memory. It cannot give a single number. It has to open [[a whole row|row]], {rowHolds} of them, and that takes {rowOpen}. Until then nothing in front of it has anything to do.',
+          'Then it goes fast. Every nanosecond {abreast} numbers fall, and each meets one from [[the store|store]], which holds the word that is being written and serves every row again. {abreast} small calculators multiply the pairs. The [[adders]] behind them make two into one, and again, and again, and the last one goes onto [[the running total|total]].',
+          'After {rowBites} such bites the row is used up. The memory still holds its numbers, only their turn is over. One number leaves, in place of them all. The row is closed, which takes another {rowClose}, and the next one opens. In all that is {rowNs}, and the adders work for {rowShare} of it.',
+          'Opening and closing cost the same however little you take. That is the matter with memory that has only a narrow road: it opens a whole row, sips, and closes it again.'
+        ],
+        turn: 'Click just under the top of the open row, so that only a sip of it is used. What does one number cost now?',
+        asks: ['Why does it not simply open faster?', 'What does one of these adders do?', 'What do the other banks do meanwhile?'],
+        keeps: 'How long opening, using and closing take, against each other, and every number: each is really worked out, and the larger the ball, the larger it is.',
+        guess: 'How it is laid out. The times were simulated, not measured. The first bite is slowed down more than the rest, later ones go down four as one, and the numbers are small and whole; real ones have a point in them.'
+      }
+    }
+  },
   labels: {
     package: { memory: 'memory at work', road: 'a quiet road', rest: 'the big chip' },
     chip: { hands: 'its adders', io: 'the way out', banks: 'one bank' },
-    blocks: { memory: 'one bank of memory', adders: 'its adders', answer: 'one answer' },
+    blocks: { memory: 'memory', adders: 'its adders', row: 'the open row', store: 'the shared store', total: 'the total', answer: 'one number' },
     switch: { gate: 'gate', skin: 'a thick skin', from: 'one end', to: 'the other' }
   },
   parts: {
@@ -184,10 +203,16 @@ export default {
       bank: { name: 'one bank and its adders', line: 'One of {banks} on this chip, and all of them can work at once.' }
     },
     blocks: {
-      memory: { name: 'one bank of memory', line: 'One row opens at a time, all of it at once.' },
-      adders: { name: 'its adders', line: 'Two by two, until one number is left.' },
-      answer: { name: 'one answer', line: 'The only thing that leaves.' },
-      gate: { name: 'a few gates', line: 'An adder here is made of the same gates as anywhere.' }
+      memory: { name: 'one bank of memory', line: 'One row opens at a time, all of it at once, and stays open until it is used up.' },
+      adders: { name: 'its adders', line: 'The first {abreast} multiply. The others add, two by two, until one number is left.' },
+      store: { name: 'a small store', line: 'The other number of every pair. All the banks share it.' },
+      total: { name: 'the running total', line: 'Every bite is added to it, until the row is used up.' },
+      answer: { name: 'one number', line: 'The only one that leaves, for {rowHolds} read.' },
+      gate: { name: 'a few gates', line: 'An adder here is made of the same gates as anywhere.' },
+      row: { name: 'use {n} numbers of it', line: 'That row takes {ns} ns. Click to use it down to here.' },
+      times: { name: '{abreast} small calculators', line: 'Each multiplies a pair. Click to stop time and take one bite.' },
+      adder: { name: 'an adder', line: 'Makes two numbers into one. Click to see how.' },
+      time: { name: 'the time of this row', line: 'Grey: it opens, it closes. Blue: the adders work, {share}% of {ns} ns.' }
     },
     switch: {
       pull: { name: 'the gate', line: 'It has to pull through a thick skin, so it pulls weakly.' },
@@ -196,5 +221,17 @@ export default {
       to: { name: 'the other end', line: 'Fewer arrive, and later.' },
       atoms: { name: 'the silicon', line: 'One flat piece, and the current stays at its surface.' }
     }
+  },
+  /* one bank, Larger than life: what it says just now, and the names in it */
+  bank: {
+    opening: 'a row opens · the adders wait',
+    eating: '{n} of {all} numbers used',
+    closing: '{n} numbers in {ns} ns · one leaves, the row closes',
+    whole: 'all {all} numbers in {most} ns',
+    cost: '{n} numbers in {ns} ns · all {all} take {most} ns',
+    one: 'one bite by hand · {n} of {all} numbers used',
+    stopped: 'time stands still · {n} of {all} numbers used',
+    sum: 'the total: {n}',
+    time: '{ns} ns'
   }
 };

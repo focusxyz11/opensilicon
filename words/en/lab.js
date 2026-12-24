@@ -14,6 +14,7 @@ export default {
     server: "The machine: NVIDIA's DGX H100.",
     crystal: "The crystal: silicon's measure, NIST.",
     aim: "The memory that adds: SK hynix's GDDR6-AiM, a sample, by its makers' own figures.",
+    row: 'How long a row takes: simulated, by a team with some of its makers in it.',
     samsung: "The one job: Samsung's memory with processors, as IEEE Spectrum reported it.",
     recipe: 'The memory factory: what UPMEM met when it put processors into memory chips.',
     wire: 'Wires and gates: typical figures, from a University of Texas course.',
@@ -49,6 +50,7 @@ export default {
     'slower-on-purpose': 'What a machine lost and saved when it was held back',
     'word-measured': 'What such a machine takes to read its memory, and to stay awake',
     'sums-measured': 'What a sum costs on a chip that has all its numbers',
+    'one-row': 'How long it takes to open a row of such a memory, use it and close it',
     'adding-inside': 'What it costs to add inside a memory',
     'memory-on-top': 'How hot a chip gets under its memory',
     'only-what-changes': 'What a chip spends that works only when something happens'
