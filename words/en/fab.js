@@ -77,6 +77,54 @@ export default {
       joined: { name: 'Now it can remember', lead: 'The [[road]] between chip and memory is only millimeters long. It is still the slowest part.' }
     }
   },
+  /* a machine from the lab, made here: memory that adds (engines/made.js) */
+  adds: {
+    way: 'Where the adders are made',
+    first: 'In the lines',
+    last: 'At work',
+    answers: 'Answers at once',
+    ways: 'Ways down',
+    each: '{ways} a bank',
+    by: { memory: 'With the memory', old: 'An old line', own: 'Your line' },
+    count: { words: 'words a second', wafer: 'from one wafer' },
+    race: { today: "Today's machine", memory: 'Adders in the memory', this: 'Adders beneath' },
+    drag: 'Pull them down, out of the memory',
+    dragUp: 'Push them back up into the memory',
+    down: 'Give them a chip of their own',
+    up: 'Back into the memory',
+    try: 'Try each piece before it is joined',
+    blind: 'Join whole wafers again',
+    fewer: 'Half as many ways',
+    more: 'Twice as many ways',
+    redesign: 'Redesign your line',
+    watch: 'Watch it being made',
+    memory: { name: 'Adders made with the memory', lead: "Its factory makes slow [[adders]], and for every answer they read the [[memory]] again." },
+    old: { name: 'Adders from an old line', lead: 'On a [[chip of their own|silicon]] they are quicker, and share its room with the [[controls|doors]].' },
+    own: { name: 'Adders from your line', lead: 'The finest [[adders]], right under the [[memory]]. What is read once serves every answer.' },
+    works: '{words} words a second for each of {answers} answers, not {today}. And more in all from one wafer.',
+    slow: "Only {words} words a second for each of {answers} answers. Today's machine writes {today}.",
+    dear: "{words} words a second, not {today}. But a wafer gives only {machines} such machines, not {before}, and fewer words in all.",
+    back: 'Change the adders, and {days} days later the new ones are there.',
+    backYours: 'Change the adders, and with the line you built the new ones are there after {days} days.',
+    backShort: 'A change takes {days} days.',
+    dare: "Today's machine writes faster than memory that adds when {answers} answers are asked at once. Can another way of making it turn that round?",
+    cheaper: 'It is fast, and it eats up your wafers. What would make it worth them?',
+    older: 'That took your finest line. For how many answers would an old one do?',
+    learning: 'More than one way wins. Now make your line better, and look again: which one would you build then?',
+    farther: 'That wins. Does it still win when many more ask at once?',
+    keeps: 'Which part is made where, how much room each takes, and that one law judges all three machines. One way down is drawn for sixty-four.',
+    guess: "How many layers a memory's line has, how long joining takes, how many pieces of memory are good, that your line fits as many adders on a square millimeter as today's big chip has, and that the big chip beside it stays the same. Heat between the two is not worked out.",
+    steps: {
+      lines: { name: 'Two lines at the same time', lead: 'The [[memory]] grows in one factory, the [[adders]] in another. They meet when both are done.' },
+      meet: { name: 'Face to face', lead: 'Both wafers are polished flat. Then the [[memory]] is lowered onto the [[ways]] that wait for it.' },
+      join: { name: 'Copper grows into copper', lead: 'No solder. The [[ways]] touch, are warmed, and two wafers are one.' },
+      cut: { name: 'Cut out of the wafer', lead: 'A good piece of [[memory]] may sit on a bad one. Whole wafers are joined blind.' }
+    },
+    alone: {
+      lines: { name: 'One line makes it all', lead: 'The [[adders]] go on together with the [[memory]], layer by layer, at the foot of every bank.' },
+      cut: { name: 'Cut out of the wafer', lead: 'Nothing has to be joined. A quarter of the [[memory]] is given up for [[adders]].' }
+    }
+  },
   crystal: {
     way: 'From melted silicon to a wafer', first: 'Lumps of silicon', last: 'A wafer',
     keeps: 'The order, and how wide it is.',
@@ -188,7 +236,7 @@ export default {
   closer: {
     hint: 'Click to look closer', ways: 'Also met here', absent: 'It is not in the picture at this moment.', whole: 'All of it again', factory: 'The whole factory', machine: 'The whole machine',
     source: 'Source: {who}', watch: 'Watch it happen', works: 'as it works',
-    rooms: { line: 'in the factory', spot: 'at one spot of a chip', crystal: 'the crystal', wafer: 'a whole wafer', join: 'the package', box: 'the machine', mind: 'a small mind', order: 'the floors of a chip' }, order: 'Put its floors in another order',
+    rooms: { line: 'in the factory', spot: 'at one spot of a chip', crystal: 'the crystal', wafer: 'a whole wafer', join: 'the package', adds: 'memory that adds', box: 'the machine', mind: 'a small mind', order: 'the floors of a chip' }, order: 'Put its floors in another order',
     nearer: 'Bring it next door', away: 'Move it away again', few: 'One wafer in a box', many: 'Full boxes again', fewer: 'Begin fewer wafers', all: 'Begin as many again', films: 'Make memory on the chip', none: 'Take the memory off'
   },
   floors: {
@@ -254,6 +302,10 @@ export default {
     'film-masks': 'Masks for each film of memory: SemiWiki, about the one of Weebit.',
     'film-holds': 'How much a film holds: TechInsights, on a chip by TSMC.',
     'road-on-top': 'How fast memory on top is read: a study by NVIDIA Research, calculated.',
+    'adders-in-memory': 'Adders in and under memory, compared: Li and others, ISCA.',
+    'doors-or-adders': 'Room for ways and for adders under a bank, simulated: Li and others, ISCA.',
+    'layers-before': 'Layers of older lines: Semiconductor Engineering.',
+    'whole-or-tried': 'What goes wrong in joining: Chen and Gupta, arXiv.',
     'steps-in-all': 'A thousand steps: Semiconductor Engineering.',
     sizes: "Sizes: IBM's 2 nm test chip, and Intel 4's wiring."
   }

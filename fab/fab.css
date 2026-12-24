@@ -5,7 +5,7 @@ body.fab.stack .level-line > span { display: inline !important; }
 .fab .caption .level-line { display: flex; justify-content: center; gap: 8px; align-items: baseline; }
 body.fab.piling .caption { bottom: 34px; }
 .fab .lead { min-height: 1.45em; }
-.fab .acts { gap: 28px; min-height: 34px; align-items: center; }
+.fab .acts { gap: 2px 28px; min-height: 34px; align-items: center; }
 .fab .acts button { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
 .fab .acts button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .fab .acts button.big { padding: 9px 18px 10px; border-radius: 8px; background: var(--ink); color: var(--paper); }
@@ -77,6 +77,26 @@ body.fab.whole .time { left: var(--col); translate: none; width: 344px; bottom: 
 .laps p span { display: inline-flex; align-items: baseline; gap: 6px; }
 .laps p i { width: 11px; height: 11px; border-radius: 2px; translate: 0 1px; }
 .laps p b { font-weight: 600; color: var(--ink); }
+.knobs label.idle { opacity: 0.3; }
+/* memory that adds, being made (fab/adds.js): who makes its adders, and three machines counted in two ways */
+.fab .knobs.making { width: 300px; }
+.knobs .by { display: flex; min-height: 0; margin: 2px 0 14px; gap: 4px; }
+.knobs .by button { flex: 1; appearance: none; border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 6px; background: none; padding: 7px 4px 8px; font: 13px/1.15 Inter, system-ui, sans-serif; color: var(--ink); cursor: pointer; pointer-events: auto; }
+.knobs .by button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.knobs .by button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.counts { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.counts th { font-weight: 400; color: var(--quiet); text-align: right; padding: 0 0 2px; }
+.counts tr > th:first-child { text-align: left; white-space: nowrap; }
+.counts td { width: 84px; padding: 3px 0 3px 14px; text-align: right; }
+.counts td b { font-weight: 400; color: var(--quiet); }
+.counts td i { display: block; height: 3px; margin: 3px 0 0 auto; border-radius: 1.5px; background: color-mix(in srgb, var(--ink) 30%, transparent); transition: width 0.2s ease-out; }
+.counts :is(.this, .now) :is(th, b) { color: var(--ink); font-weight: 600; }
+.counts :is(.this, .now) i { background: var(--accent); }
+.counts :is(.this, .now) .less i { background: var(--heat); }
+body.fab.making .caption { bottom: 112px; width: min(740px, 100% - 700px); }
+body.fab.making .acts { gap: 2px 24px; }
+body.fab.making .time { width: min(560px, 100% - 800px); }
+body.fab.making .dare { width: min(720px, 100% - 560px); font-size: 25px; }
 body.fab.lining .caption { bottom: 128px; width: min(780px, 100% - 620px); }
 body.fab.lining .dare { width: min(720px, 100% - 460px); }
 /* over two pictures of one moment: what each shows, and the way to it alone */
@@ -95,7 +115,7 @@ body.fab.lining .dare { width: min(720px, 100% - 460px); }
 .house.kind small { margin-top: 1px; }
 .house.kind.long, .house.kind.long small { color: var(--heat) !important; }
 /* reading (fab/page.js): the lab's own sheet. What belongs to looking is put away; of the names those stay that lie on the picture */
-body.fab.reading .caption, body.fab.reading .time, body.fab.reading .stand, body.fab.reading .tray, body.fab.reading .dare, body.fab.reading .knobs, body.fab.reading .laps, body.fab.reading .spine, body.fab.reading .side, body.fab.reading .house, body.fab.reading .floor, body.fab.reading .tip { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+body.fab.reading .caption, body.fab.reading .time, body.fab.reading .stand, body.fab.reading .tray, body.fab.reading .dare, body.fab.reading .knobs, body.fab.near .knobs.making, body.fab.reading .laps, body.fab.reading .spine, body.fab.reading .side, body.fab.reading .house, body.fab.reading .floor, body.fab.reading .tip { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
 body.fab.reading .names > .word { display: block; }
 .fab .page { opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4), 1); }
 .fab .claim { margin-bottom: 26vh; } .fab .claim.opens { padding-top: 14vh; min-height: 74vh; } .fab .claim.opens:first-of-type { padding-top: 0; }
@@ -148,6 +168,13 @@ body.fab.near .stand, body.fab.near .side, body.fab.near .house.doer { visibilit
   .knobs .knob-head b { white-space: nowrap; font-size: 12.5px; letter-spacing: -0.01em; }
   .knobs label { margin: 0; }
   .knobs p { grid-column: 1 / 4; min-height: 1.4em; }
+  .fab .knobs.making { width: auto; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  .knobs.making .knob-head { flex-direction: row; } .knobs.making :is(.by, .counts, p) { grid-column: 1 / 3; } .knobs.making .by { margin: 6px 0; } .knobs.making .by button { padding: 6px 2px 7px; } .counts { margin: 0; } .counts td { padding: 1px 0 2px 10px; } .counts th { white-space: nowrap; } .knobs.making > p:last-child { display: none; }
+  body.fab.making .caption { bottom: 238px; width: calc(100% - 32px); }
+  body.fab.making .caption .madeso { display: none; }
+  body.fab.making .time { width: calc(100% - 40px); bottom: 202px; }
+  body.fab.making .time p { display: none; }
+  body.fab.making .dare { width: calc(100% - 32px); font-size: 20px; }
   .fab .laps { left: 12px; right: 12px; bottom: 96px; }
   .laps p { gap: 0 12px; font-size: 13px; }
   body.fab.lining .caption { bottom: 216px; width: calc(100% - 32px); }

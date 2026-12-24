@@ -25,8 +25,12 @@ export const THINGS = {
     supply: { from: 'one-box', lab: 'machine.supply', by: 'power', ways: ['machine/real.supply'] }, port: { from: 'one-box', by: 'power', ways: ['#mind-many'] }, road: { ways: ['machine/real.between'] }
   },
   join: {
-    silicon: { from: 'sheet-between', lab: 'package.silicon', by: 'sheet', ways: ['package/cutaway.silicon'] }, chip: { from: 'seven-pieces', lab: 'package.chip package.smallBumps', by: 'chip', ways: ['chip/real.chip', '#wafer-pick.chip'] }, memory: { from: 'stacked-memory', lab: 'package.memory package.through', by: 'memory', ways: ['package/cutaway.memory', '#order-switches-wires-film'] }, blank: { from: 'seven-pieces', lab: 'package.blank', by: 'memory', ways: ['package/real.blank'] },
+    silicon: { from: 'sheet-between', lab: 'package.silicon', by: 'sheet', ways: ['package/cutaway.silicon'] }, chip: { from: 'seven-pieces', lab: 'package.chip package.smallBumps', by: 'chip', ways: ['chip/real.chip', '#wafer-pick.chip'] }, memory: { from: 'stacked-memory', lab: 'package.memory package.through', by: 'memory', ways: ['package/cutaway.memory', '#adds-works', '#order-switches-wires-film'] }, blank: { from: 'seven-pieces', lab: 'package.blank', by: 'memory', ways: ['package/real.blank'] },
     road: { from: 'stacked-memory', lab: 'package.road', by: 'sheet', ways: ['package/cutaway.road'] }, board: { from: 'sheet-between', lab: 'package.board', by: 'board', ways: ['package/cutaway.board', '#box-packages'] }
+  },
+  adds: {
+    memory: { from: 'adders-in-memory', by: 'works', ways: ['package/stack~adds', '#join-memory.memory'] }, adders: { from: 'adders-in-memory', by: 'works', ways: ['blocks/larger~adds', 'switch/stack~adds'] }, doors: { from: 'doors-or-adders', by: 'works', ways: ['#line'] },
+    ways: { from: 'whole-or-tried', by: 'works', ways: ['#wafer-try.bad', 'package/cutaway.road'] }, silicon: { from: 'doors-or-adders', by: 'works', ways: ['#wafer-print.chip', '#line-print'] }
   },
   mind: { number: { lab: 'mind.chances', by: 'read', ways: ['mind/larger.chances'] }, others: { from: 'one-mind-taught', lab: 'mind.layers mind.looks', by: 'many', ways: ['mind/larger.looks', '#line-hall'] } },
   spot: {
@@ -36,12 +40,12 @@ export const THINGS = {
     resist: { from: 'four-levels', by: 'rowsPrint', ways: ['#line-print', '#rowsCarve'] }, lit: { from: 'four-levels', by: 'rowsPrint', when: 0.72, ways: ['#wafer-print.light'] }, mask: { from: 'mask-drawn', by: 'rowsPrint', when: 0.6, ways: ['#line-masks', '#wafer-print.mask'] }
   }
 };
-/* where a thing of the lab is made, by its place and key: an address of this page, or null */
+/* where a thing of the lab is made, by its place and key: an address of this page, or null. Another machine has one room of its own */
 const MADE = Object.fromEntries(Object.entries(THINGS).flatMap(([room, all]) => Object.entries(all).flatMap(([id, { lab = '', by }]) => lab.split(' ').filter(Boolean).map(k => [k, `#${room === 'spot' ? '' : `${room}-`}${by ?? { spot: 'bare', box: 'on' }[room]}.${id}`]))));
-export const madeAt = (place, id) => MADE[`${place}.${id}`] ?? null;
+export const madeAt = (place, id, machine = 'today') => (machine === 'today' ? MADE[`${place}.${id}`] ?? null : THINGS[machine] ? `#${machine}-works` : null);
 /* an address of this page in its parts: { room, step, id } */
 export function partsOf(to) {
-  const [at, id = null] = to.replace('#', '').split('.'), m = at.match(/^(line|crystal|wafer|box|join|mind|order)(?:-(.+))?$/);
+  const [at, id = null] = to.replace('#', '').split('.'), m = at.match(/^(line|crystal|wafer|box|join|adds|mind|order)(?:-(.+))?$/);
   if (m?.[1] === 'line') return { room: 'line', step: null, id: m[2] ?? null };
   return m ? { room: m[1], step: m[2] ?? null, id } : { room: 'spot', step: at, id };
 }

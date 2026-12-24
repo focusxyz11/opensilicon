@@ -9,14 +9,14 @@ import { sourceOf } from '../engines/data/making.js';
 import { word } from '../words/index.js';
 import { tied, tellStory } from './closer.js';
 
-/* each chapter, from the ground up, with its parts: from which step to which, or the thing of the factory that is looked at; and who says so */
+/* each chapter, from the ground up, with its parts: from which step to which (`room`: in another room than the layer's own), or the thing of the factory that is looked at; and who says so */
 export const CHAPTERS = [
   { id: 'atom', parts: { melt: { steps: ['melt', 'melt'], cite: ['melted-silicon', 'pot-dissolves'] }, pull: { steps: ['dip', 'pull'], cite: ['crystal-pulled'] }, saw: { steps: ['saw', 'wafer'], cite: ['crystal-pulled'] } } },
   { id: 'switch', parts: { films: { steps: ['bare', 'films'], cite: ['sheets-in-order'] }, rows: { steps: ['rowsPrint', 'rowsCarve'], cite: ['straight-down', 'mask-drawn'] }, standin: { steps: ['standCover', 'sides'], cite: ['sheets-in-order'] }, ends: { steps: ['endsCarve', 'flash'], cite: ['sheets-in-order', 'hot-switches'] }, gate: { steps: ['glass', 'wrap'], cite: ['sheets-in-order'] }, plugs: { steps: ['holes', 'plugs'], cite: ['switches-stand', 'one-chip-many-floors'] } } },
   { id: 'gate', parts: { trench: { steps: ['wire-cover-1', 'wire-carve-1'], cite: ['copper-not-carved'] }, fill: { steps: ['wire-fill-1', 'wire-polish-1'], cite: ['copper-bath', 'sharp-at-one-height'] } } },
   { id: 'blocks', parts: { layers: { steps: ['wire-cover-2', 'done'], cite: ['layers-in-all'] } } },
   { id: 'chip', parts: { print: { steps: ['blank', 'print'], cite: ['many-lenses'] }, again: { steps: ['again', 'again'], cite: ['layers-in-all', 'steps-in-all'] }, tried: { steps: ['try', 'try'], cite: ['faults-switched-off'] }, picked: { steps: ['cut', 'pick'], cite: [] } } },
-  { id: 'package', parts: { sheet: { steps: ['sheet', 'sheet'], cite: ['sheet-between'] }, join: { steps: ['chip', 'memory'], cite: ['stacked-memory'] }, board: { steps: ['board', 'joined'], cite: ['seven-pieces'] } } },
+  { id: 'package', parts: { sheet: { steps: ['sheet', 'sheet'], cite: ['sheet-between'] }, join: { steps: ['chip', 'memory'], cite: ['stacked-memory'] }, board: { steps: ['board', 'joined'], cite: ['seven-pieces'] }, apart: { room: 'adds', steps: ['lines', 'cut'], cite: ['adders-in-memory', 'whole-or-tried'] }, count: { room: 'adds', steps: ['works', 'works'], cite: ['doors-or-adders', 'adders-in-memory'] } } },
   { id: 'machine', parts: { heat: { steps: ['board', 'coolers'], cite: ['one-box'] }, joined: { steps: ['between', 'power'], cite: ['one-box'] }, on: { steps: ['on', 'on'], cite: ['one-box'] } } },
   { id: 'mind', parts: { guess: { steps: ['chance', 'read'], cite: [] }, speaks: { steps: ['again', 'says'], cite: [] }, large: { steps: ['many', 'many'], cite: ['one-mind-taught'] } } },
   { id: 'line', parts: { five: { cite: ['four-levels'] }, waiting: { thing: 'waits', cite: ['small-boxes'] }, lap: { thing: 'masks', cite: ['laps-to-learn', 'half-the-time', 'one-roof'] } } }

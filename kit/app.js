@@ -788,7 +788,7 @@ function tick(now) {
   words.show(c, up > 0.5 ? STACK : LEVEL_IDS[Math.round(level)] in placeAt(zoom).levels ? LEVEL_IDS[Math.round(level)] : c.level);   // passing one that is not built here, it is still the one before
   const whole = c.place === 'whole', problem = trouble(which), limit = waits[which].limit;
   document.body.classList.toggle('whole', whole);
-  ways.at(LAYERS[aimed()]?.id ?? null);
+  ways.at(LAYERS[aimed()]?.id ?? null, aim.made ? MACHINES[aim.made].id : null);
   document.body.classList.toggle('stack', up > 0.5);
   document.body.classList.toggle('changing', up > 0.5 && V('made') !== aim.made);
   /* where the machine is held up is said at that layer, on its plate and inside it */

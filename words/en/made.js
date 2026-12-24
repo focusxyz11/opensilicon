@@ -133,9 +133,21 @@ export default {
         board: { name: 'Coarse enough for the world', body: [
           'Under it all goes a [[board]]. It spreads the fine wires until they are coarse enough for the outside. {pieces} pieces from different factories are now one thing.',
           'And still the [[road]] is the slowest part of it.'
+        ] },
+        apart: { name: 'What if the memory could add?', body: [
+          'If the road is too slow, do the sums where the numbers are. That is the other machine of this lab, memory that adds. It is easy to draw. But who makes it?',
+          "[[Memory]] is made to keep. Its switches must hardly leak, so they are slow, {slower} times slower than those made for calculating, and they fit {looser} times less closely. [[Adders]] made in the same factory have to be made of the same switches.",
+          'The other way is to give the adders [[a chip of their own|silicon]], from a factory that makes fast ones, and to join the two. Both wafers are polished flat and laid face to face. The copper of the one touches the copper of the other, they are warmed, and it grows together. No solder is needed, so the [[ways]] between them can be very short and very many.',
+          'It has a price. When whole wafers are joined, nobody can pick: a good piece may land on a bad one, and a grain of dust between them spoils what lies around it.'
+        ] },
+        count: { name: 'Where it is made decides what it is', body: [
+          'With its adders inside, the [[memory]] can do about one sum for each byte it reads. For one answer that is just right, and nothing is faster. But a second answer has to read everything again, and so does the thirty-second.',
+          'With its adders beneath, what is read once serves all the answers. Yet every way down needs [[controls|doors]], and they stand where [[adders]] could stand. With the most ways they take two fifths of that chip. So it is a choice: read faster, or add more.',
+          'And the finest adders come from the same wafers as the big chip. One such machine takes about three times as much of them. It writes faster, but there are fewer of it. Whether it is worth it depends on how many ask at once, and on how good your line is.',
+          'Here is a surprise from the sums. While a line is still learning, small pieces are the better use of a wafer, for a fault spoils only a small one. Once the line is good, large chips come out whole too, and the big chip catches up. So the best machine changes while the factory that makes it is learning.'
         ] }
       },
-      turn: 'The floors of a chip can be put in another order, and heat will judge. What if the memory stood right on top?'
+      turn: 'Draw the adders out of the memory, and ask for more and more answers. When does each way of making them win?'
     },
     machine: {
       open: [

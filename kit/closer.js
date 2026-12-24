@@ -34,7 +34,7 @@ export function tellThing(story, line) {
 }
 
 /* the way from a thing at work to the same thing being made, or null: a link, for that is the other page (kit/ways.js) */
-export function madeLink(place, key, machine) { const at = machine === 'today' ? madeAt(place, key) : null; if (!at) return null; const a = el('a', 'made', word('lab.closer.made')); a.href = toMade(at); warm(); return a; }
+export function madeLink(place, key, machine) { const at = madeAt(place, key, machine); if (!at) return null; const a = el('a', 'made', word('lab.closer.made')); a.href = toMade(at); warm(); return a; }
 
 /* onThing(to): to another thing, by its address, or by its key alone when it is in this picture; onAct(act): what a click on
    it does; onAsk(id): a big question; onRead(): its page; onWhole(): the place it is in, whole again; onBack(): where the visitor was, if that was
