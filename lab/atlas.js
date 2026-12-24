@@ -2,7 +2,7 @@
    in each picture: lab/things.js).
 
    A place is a layer of the stack, each made of the one below it (LAYERS), the whole, or a stop between two:
-   id; layer, which of the eight, from the top (the whole and the wires have none); zoom, where it stands on the way down
+   id; layer, which of the eight, from the top (whole and wires have none); zoom, where it stands on the way down
    at Real, and until, where the next one takes over; levels, `stack` and those of kit/levels.js that are built, each with
    from, where its numbers come from (words/en/lab.js), leads, the addresses its smaller questions lead to, in the
    order its words ask them, pull, what the control changes there if not the voltage, and cold, where no heat is drawn.
@@ -10,8 +10,7 @@
    others say what Real says.
    asks: the big questions met there, one at a time; one that fits what the visitor is doing comes first (`when`).
 
-   Every machine (lab/machines.js) but today's answers one of its problems, carried through the same eight layers:
-   `place/stack~machine`. */
+   Every other machine (lab/machines.js) answers one of today's problems, through the same eight layers: `place/stack~machine`. */
 
 import { LEVEL_IDS } from '../kit/levels.js';
 import { MACHINES } from './machines.js';
@@ -59,10 +58,10 @@ export const PLACES = [
    no Real */
 export const LAYERS = PLACES.filter(p => p.layer !== undefined), INSIDE = PLACES.filter(p => p.zoom !== undefined), DIVE = INSIDE.filter(p => p.levels.real);
 
-/* what a hand can change in today's machine; what in another, and all else about machines, is in lab/machines.js */
+/* what a hand can change in today's machine; all else about machines: lab/machines.js */
 export const SLIDERS = { package: 'road', switch: 'supply' };
 
-/* The big questions, each a picture moved by hand (questions/<id>.js). when: what brings it up, following the heat or having broken chips; meets: the questions it runs into; long: over twenty words, and so never asked inside a layer. */
+/* The big questions, each a picture moved by hand (questions/<id>.js). when: what brings it up, heat or broken chips; meets: those it runs into; long: over twenty words, never asked inside a layer. */
 export const QUESTIONS = [
   { id: 'perfect', when: 'broken', meets: ['whole', 'trust', 'moore'] },
   { id: 'digital', meets: ['physics', 'fluid', 'time'] },

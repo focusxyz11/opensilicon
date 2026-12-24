@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 34 addresses built**, 3 machines, 27,579 words, one language, 72 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 34 addresses built**, 3 machines, 27,580 words, one language, 72 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -32,6 +32,21 @@ Heat can be followed through every place marked in the last column: 13 findings 
 | Adders beneath | Package: The big chip's own work takes longest.<br>Block: Even straight down, reading takes longest.<br>Block: There is too little room for adders.<br>Package: The memory is full.<br>Package: It is too warm to go any faster. | Package, Chip, Block |
 
 Each goes through every layer: 19 findings more, at `place/stack~machine`.
+
+## Beside a brain
+
+The same eight layers in a brain, beside today's machine: `brain/`, from 7 sourced facts of its own. It is not in the race, for it does other work.
+
+| Layer | In a brain | Our guess |
+| --- | --- | --- |
+| Mind | a web of cells | The web itself: which places a word wakes, and how they agree on the next one. Nobody has seen that. |
+| Machine | a living body | Where the brain lights up: that is drawn. |
+| Package | long fibres | Which regions are joined, and that half the way costs half as much. A brain as small as that is imagined. |
+| Chip | a folded sheet | The shape of these folds, and where they light up. |
+| Block | contact points | This branch, where its points stand, and their rhythm. It is slowed down. |
+| Gate | one nerve cell | The branches of this one, grown by rule. Its pulse is slowed down. |
+| Switch | a gate of protein | The way between shut and open, and where the salt is. |
+| Atom | salt in water | Where each water is. There is also far too much salt here for so little water, so that you find some. |
 
 ## What we guess
 

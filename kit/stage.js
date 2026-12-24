@@ -127,7 +127,7 @@ export function createStage(host) {
   const over = new THREE.ShaderMaterial({ uniforms: { tHeld: { value: held.texture }, uShow: { value: 0 } }, vertexShader: LENS_VERTEX, fragmentShader: 'uniform sampler2D tHeld; uniform float uShow; varying vec2 vUv;\nvoid main() { gl_FragColor = vec4(texture2D(tHeld, vUv).rgb, uShow);\n#include <colorspace_fragment>\n}', transparent: true, depthTest: false, depthWrite: false });
   /* and a picture that stands beside another, with no line between them: they share one sky. Its share of the page, from the left */
   const side = new THREE.WebGLRenderTarget(2, 2, { type: wide ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: false });
-  const left = new THREE.ShaderMaterial({ uniforms: { tHeld: { value: side.texture }, uTo: { value: 0.5 }, uFoot: { value: 0 }, uTop: { value: 1 } }, vertexShader: LENS_VERTEX, fragmentShader: 'uniform sampler2D tHeld; uniform float uTo, uFoot, uTop; varying vec2 vUv;\nvoid main() { float other = smoothstep(uTo - 0.012, uTo + 0.05, vUv.x) * smoothstep(uFoot - 0.012, uFoot + 0.05, vUv.y) * (1.0 - smoothstep(uTop - 0.05, uTop + 0.012, vUv.y)); gl_FragColor = vec4(texture2D(tHeld, vUv).rgb, 1.0 - other);\n#include <colorspace_fragment>\n}', transparent: true, depthTest: false, depthWrite: false });
+  const left = new THREE.ShaderMaterial({ uniforms: { tHeld: { value: side.texture }, uTo: { value: 0.5 }, uSoft: { value: 1 }, uFoot: { value: 0 }, uTop: { value: 1 } }, vertexShader: LENS_VERTEX, fragmentShader: 'uniform sampler2D tHeld; uniform float uTo, uSoft, uFoot, uTop; varying vec2 vUv;\nvoid main() { float other = smoothstep(uTo - 0.012 * uSoft, uTo + 0.05 * uSoft, vUv.x) * smoothstep(uFoot - 0.012, uFoot + 0.05, vUv.y) * (1.0 - smoothstep(uTop - 0.05, uTop + 0.012, vUv.y)); gl_FragColor = vec4(texture2D(tHeld, vUv).rgb, 1.0 - other);\n#include <colorspace_fragment>\n}', transparent: true, depthTest: false, depthWrite: false });
   const leftScene = new THREE.Scene(), leftPane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), left);
   leftPane.frustumCulled = false;
   leftScene.add(leftPane);
@@ -257,16 +257,19 @@ export function createStage(host) {
 
   /* draw what stands on the stage. hold: keep the picture instead of showing it; under: how much of the picture that
      was kept still shows over this one, 0 to 1. keep: this one will stand beside the next; beside: how much of the page,
-     from the left, belongs to the one that was kept so; top and foot: between which heights the other one shows, from below */
-  function render({ hold = false, under = 0, keep = false, beside = 0, top = 1.1, foot = -0.1 } = {}) {
+     from the left, belongs to the one that was kept so; top and foot: between which heights the other one shows, from below;
+     seam: they meet in a sharp line, and what still shows of the picture before belongs to this one's side only */
+  function render({ hold = false, under = 0, keep = false, beside = 0, top = 1.1, foot = -0.1, seam = false } = {}) {
+    const to = keep ? side : hold ? held : null, before = () => { if (under > 0) { over.uniforms.uShow.value = under; renderer.autoClear = false; renderer.render(overScene, lensCamera); renderer.autoClear = true; } };
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
     if (lens.uniforms.uBack.value > 0.001) { lens.uniforms.uSky.value.copy(scene.background); drawThing(); }
-    renderer.setRenderTarget(keep ? side : hold ? held : null);
+    renderer.setRenderTarget(to);
     renderer.render(lensScene, lensCamera);
+    if (keep || seam) before();
     renderer.setRenderTarget(null);
-    if (beside > 0) { left.uniforms.uTo.value = beside; left.uniforms.uTop.value = top; left.uniforms.uFoot.value = foot; renderer.autoClear = false; renderer.render(leftScene, lensCamera); renderer.autoClear = true; }
-    if (under > 0) { over.uniforms.uShow.value = under; renderer.autoClear = false; renderer.render(overScene, lensCamera); renderer.autoClear = true; }
+    if (beside > 0) { left.uniforms.uTo.value = beside; left.uniforms.uSoft.value = seam ? 0.01 : 1; left.uniforms.uTop.value = top; left.uniforms.uFoot.value = foot; renderer.autoClear = false; renderer.render(leftScene, lensCamera); renderer.autoClear = true; }
+    if (!keep && !seam) before();
   }
 
   return { THREE, RoundedBoxGeometry, renderer, scene, camera, canvas, soft, setStyle, setCamera, seen: () => last, resize, project, render, forward, cut, calm(v) { calmed = lens.uniforms.uBack.value = v; shape.count = 0; } };

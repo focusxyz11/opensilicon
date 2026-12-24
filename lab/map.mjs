@@ -7,6 +7,8 @@ import { PLACES, LAYERS, MACHINES, MADE, STACK, ADDRESSES, FOLLOWED, FINDINGS, Q
 import { LEVEL_IDS } from '../kit/levels.js';
 import { ENGLISH, LANGUAGES, word, wordsAt } from '../words/index.js';
 import { FACTS } from '../engines/data/facts.js';
+import { BRAIN } from '../engines/data/brain.js';
+import SAID from '../words/en/brain.js';
 import { valuesAt } from './numbers.js';
 
 const count = v => (typeof v === 'string' ? v.split(/\s+/).filter(Boolean).length : Object.values(v).reduce((n, x) => n + count(x), 0));
@@ -34,6 +36,14 @@ Heat can be followed through every place marked in the last column: ${FOLLOWED.l
 ${MACHINES.map((m, i) => `| ${word(i ? `${m.id}.rail` : 'whole.machine')} | ${Object.entries(m.troubles).map(([k, p]) => `${word(`${p}.rail`)}: ${word(`${i ? m.id : 'lab.frame'}.${k}`)}`).join('<br>')} | ${m.changes.map(c => word(`${c}.rail`)).join(', ') || '○'} |`).join('\n')}
 
 Each goes through every layer: ${MADE.length} findings more, at \`place/stack~machine\`.
+
+## Beside a brain
+
+The same eight layers in a brain, beside today's machine: \`brain/\`, from ${BRAIN.length} sourced facts of its own. It is not in the race, for it does other work.
+
+| Layer | In a brain | Our guess |
+| --- | --- | --- |
+${LAYERS.map(p => `| ${word(`${p.id}.rail`)} | ${SAID.layers[p.id].much} | ${SAID.layers[p.id].guess} |`).join('\n')}
 
 ## What we guess
 

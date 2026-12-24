@@ -214,6 +214,7 @@ body:not(.fab) .spine-name.up b::after, .step.up::after { content: ' ↑'; } bod
 #frame .ways a:hover { text-decoration: underline; text-underline-offset: 3px; }
 #frame .ways a[aria-current] { color: var(--ink); box-shadow: 0 2px 0 var(--ink); pointer-events: none; }
 #frame .ways a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body:not(.stack) .ways a:last-child:not([aria-current]) { display: none; }   /* a brain has plates only: from inside a layer nothing leads there */
 body.reading .ways, body.asking .ways, body.asked .ways { opacity: 0; visibility: hidden; }
 
 /* one thing, looked at closely: it stands forward in the picture, and its story beside it, as large as any other words */
