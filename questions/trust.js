@@ -1,19 +1,81 @@
-/* Everything there is to try, as one square; and inside it, true to size, what a day of trying covers. */
-import engine from '../engines/exhaust.js';
-import { big, howLong, pct, whole } from '../kit/say.js';
+/* Everything there is to try, as one square, and inside it, true to size, what a day of trying covers: the hand rubs with it,
+   and a fault shows only where it was. More machines cover more. Under it the adder itself, a row of bits: its end is pulled
+   to widen it, and a click cuts it; then every piece has a square of its own, small enough to be tried whole, and the
+   joins between them are in none. Each time another fault is hidden, or none. */
+import engine, { ASKED, CUTS, LEAST, MACHINES, MOST, faultOf } from '../engines/exhaust.js';
+import { hands } from '../lab/hands.js';
+import { howLong, whole, big } from '../kit/say.js';
 
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), FINE = 144;
+/* what was rubbed, a fine field over the square; it is as long there as the square is the same one */
+const rubbed = new Uint8Array(FINE * FINE);
+let of = '', none = true, pull = null, grab = null, pressed = null;   // pull, grab: how it lay when the hand took it
+
+const H = hands('trust', { bits: 26, machines: 1, cuts: [], x: 0.14, y: 0.14 }, (u, v, s) => { s.bits = Math.round(LEAST + (MOST - LEAST) * u); s.cuts = []; s.machines = Math.round(MACHINES ** v); });
+const gave = (o, i, say) => { const by = i.machines < 1.5 ? say('labels.gaveOne') : say('labels.gave', { n: big(i.machines) }); return o.values.joins ? say('labels.cut', { by, n: whole(o.values.joins + 1) }) : by; };
 export default {
-  engine, start: [0.36], steps: 60, better: 'high',
-  input: u => ({ bits: 4 + Math.round(60 * u) }),
-  read: (o, say, i) => ({ reads: [[big(o.values.cases), 'cases'], [howLong(o.values.seconds), 'all'], [o.values.day >= 1 ? pct(1, 0) : o.values.day > 1e-4 ? pct(o.values.day, 2) : '≈ 0%', 'day', !o.passes]], score: i.bits, said: whole(i.bits) }),
-  draw(g, o, say, i) {
-    const { P, B, lab } = g, wide = B.w > 560, S = Math.min(B.h - 24, B.w), x = B.x + (B.w - S) / 2, y = B.y + 24, side = S * Math.sqrt(o.values.day), n = 2 ** i.bits;
-    g.box(x, y, S, S, P.ink, 0.07);
-    if (n <= 64) for (let k = 0; k <= n; k++) { const t = S * k / n; g.line([[x + t, y], [x + t, y + S]], P.quiet, 0.6); g.line([[x, y + t], [x + S, y + t]], P.quiet, 0.6); }
-    else for (let a = 6; a < S; a += 10) for (let b = 6; b < S; b += 10) g.box(x + a, y + b, 1.3, 1.3, P.ink, 0.32);
-    g.box(x, y + S - Math.max(3, side), Math.max(3, side), Math.max(3, side), P.accent, 0.85);
-    if (side < 14) g.ring(x + 1.5, y + S - 1.5, 15, P.accent, 2);
-    lab(B.x + B.w / 2, B.y - 4, say('labels.all'), 'c');
-    if (side < S * 0.9) lab(x + Math.max(side, 18) + 10, y + S - 20, say('labels.tried'), 'l', true, P.accent);
-  }
+  engine, two: true, better: null,
+  get start() { return H.begin([18 / 56, 0]); },
+  input: (u, v) => { const s = H.state(u, v), [first = 0, second = 0, third = 0] = s.cuts; return { bits: s.bits, machines: s.machines, first, second, third }; },
+  read: (o, say, i) => ({ reads: [[howLong(o.values.seconds), 'all', o.values.day < 1], [big(i.machines), 'machines'], [whole(o.values.joins), 'joins']], score: null, said: gave(o, i, say) }),
+  draw: H.draw((g, o, say, i, h) => {
+    const { P, B, lab, c } = g, n = o.pieces.length, fault = faultOf(h.turn), key = `${h.turn}|${i.bits}|${h.s.cuts}`;
+    if (key !== of) { rubbed.fill(0); of = key; none = true; }
+    if (h.held !== 'machines') pull = null; if (h.held !== 'patch') grab = null;
+    /* the adder */
+    const cell = Math.min(11, (B.w - 20) / MOST), long = cell * MOST, rx = B.x + (B.w - long) / 2, ry = B.y + B.h - 44, tall = 16, end = rx + i.bits * cell;
+    for (let k = 0; k < MOST; k++) { const x = rx + k * cell; if (k < i.bits) g.box(x + 0.6, ry, cell - 1.2, tall, P.ink, 0.62); else g.box(x + cell / 2 - 1, ry + tall / 2 - 1, 2, 2, P.faint); }
+    /* the squares, one for each piece, over it */
+    const high = ry - 22 - B.y, gap = 30, S = h.ease('S', Math.min(high, (B.w - (n - 1) * gap) / n), 0.12), all = n * S + (n - 1) * gap, sy = B.y + (high - S) / 2;
+    const part = o.pieces.findIndex(p => p.share < 1 && p.share > 0), where = o.pieces.findIndex(p => p.share < 1), main = part >= 0 ? part : where >= 0 ? where : o.pieces.reduce((a, p, k) => (p.cases > o.pieces[a].cases ? k : a), 0);
+    let wrongAt = null, patch = null;
+    o.pieces.forEach((p, k) => {
+      const x = h.ease(`x${k}`, B.x + (B.w - all) / 2 + k * (S + gap), 0.12), a = rx + p.from * cell, b = a + p.wide * cell, full = p.share >= 1;
+      c.save(); c.globalAlpha = 0.05; c.fillStyle = P.ink; c.beginPath(); c.moveTo(x, sy + S + 1); c.lineTo(x + S, sy + S + 1); c.lineTo(b, ry - 3); c.lineTo(a, ry - 3); c.fill(); c.restore();   // which piece it belongs to
+      g.box(x, sy, S, S, P.ink, 0.07);
+      if (full) g.box(x, sy, S, S, P.accent, 0.3);
+      if (k === main) {
+        const side = clamp(Math.sqrt(p.share), 0, 1) * S, px = x + clamp(h.s.x, 0, 1 - side / S) * S, py = sy + S - side - clamp(h.s.y, 0, 1 - side / S) * S;
+        patch = { x, side, px, py, p, full };
+        if (!full) {
+          /* where the hand has been: each rub tries there for another day */
+          if (h.held === 'patch' && side >= 2) { const u = [(px - x) / S, (px + side - x) / S, (py - sy) / S, (py + side - sy) / S].map(t => t * FINE); for (let q = Math.floor(u[2]); q < Math.ceil(u[3]); q++) for (let r = Math.floor(u[0]); r < Math.ceil(u[1]); r++) if (q >= 0 && r >= 0 && q < FINE && r < FINE) { rubbed[q * FINE + r] = 1; none = false; } }
+          const f = S / FINE;
+          if (!none) for (let q = 0; q < FINE; q++) for (let r = 0, from = -1; r <= FINE; r++) { const on = r < FINE && rubbed[q * FINE + r]; if (on && from < 0) from = r; if (!on && from >= 0) { g.box(x + from * f, sy + q * f, (r - from) * f, f, P.accent, 0.13); from = -1; } }
+        }
+      }
+      if (k === main && !full) { g.box(patch.px, patch.py, Math.max(3, patch.side), Math.max(3, patch.side), P.accent, 0.42); if (patch.side < 14) g.ring(patch.px + patch.side / 2, patch.py + patch.side / 2, 16, P.accent, 2); }
+      /* the fault: only where it was tried. One that shows by the first bits lies in the first piece; one that needs the
+         carry to run all the way is in no piece at all */
+      const seen = (u, v) => { if (full) return true; if (k !== main) return false; const X = x + u * S, Y = sy + v * S; return (X >= patch.px && X <= patch.px + patch.side && Y >= patch.py && Y <= patch.py + patch.side) || !!rubbed[clamp(Math.floor(v * FINE), 0, FINE - 1) * FINE + clamp(Math.floor(u * FINE), 0, FINE - 1)]; };
+      if (k === 0 && fault.kind === 'block' && p.wide >= 5) { const [u, v] = fault.at, w = fault.wide, m = 6; for (let a_ = 0; a_ < m; a_++) for (let b_ = 0; b_ < m; b_++) { const U = u + (a_ + 0.5) * w / m, V = v + (b_ + 0.5) * w / m; if (seen(U, V)) { g.box(x + (u + a_ * w / m) * S, sy + (v + b_ * w / m) * S, w * S / m + 0.3, w * S / m + 0.3, P.hot); wrongAt = [x + (u + w / 2) * S, sy + v * S]; } } }
+      if (n === 1 && fault.kind === 'carry') for (let q = 0; q < 200; q++) { const u = (q + 0.5) / 200; if (seen(u, u)) { g.line([[x + u * S - S / 400, sy + u * S - S / 400], [x + u * S + S / 400, sy + u * S + S / 400]], P.hot, 2.4); if (!wrongAt) wrongAt = [x + u * S, sy + u * S]; } }
+    });
+    /* the joins, which are in none of the squares */
+    for (const cut of h.s.cuts) if (cut < i.bits) { const x = rx + cut * cell; g.box(x - 3, ry - 6, 6, tall + 12, '#f5f2eb'); g.line([[x - 5, ry + tall / 2], [x + 5, ry + tall / 2]], P.warm, 3); g.line([[x, ry - 7], [x, ry + tall + 7]], P.warm, 2.4); }
+    /* what the hand holds: the row, to cut it; its end; the patch; and its corner */
+    const cutAt = x => clamp(Math.round((x - rx) / cell), 1, i.bits - 1), widest = o.pieces.reduce((a, p) => (p.wide > a.wide ? p : a));
+    const row = h.hold('row', { on: [rx, ry - 12, i.bits * cell - 16, tall + 24], at: [rx + (widest.from + Math.floor(widest.wide / 2)) * cell, ry + tall / 2], press: (st, [x]) => { const k = cutAt(x), near = st.cuts.find(q => Math.abs(q - k) * cell < 9); st.cuts = near ? st.cuts.filter(q => q !== near) : [...st.cuts, k].slice(-CUTS); } });
+    if (row) g.line([[rx, ry + tall + 4], [end, ry + tall + 4]], P.accent, 2);
+    const { x: left, side, px, py } = patch, mid = [px + side / 2, py + side / 2], near = Math.max(side / 2, 14);
+    if (!patch.full) h.hold('patch', {
+      at: mid, on: [left, sy, S, S], near: p => { pressed = p; return p[0] >= left && p[0] <= left + S && p[1] >= sy && p[1] <= sy + S; }, jumps: true, by: [S / 20, S / 20],
+      to: ([x, y], st) => { grab ??= pressed?.[0] === x && pressed[1] === y && Math.abs(x - mid[0]) < near && Math.abs(y - mid[1]) < near ? [mid[0] - x, mid[1] - y] : [0, 0]; const most = 1 - side / S; st.x = clamp((x + grab[0] - side / 2 - left) / S, 0, most); st.y = clamp((sy + S - y - grab[1] - side / 2) / S, 0, most); }
+    });
+    if (!patch.full || i.machines > 1) {
+      const off = clamp(14 - side, 0, 14), out = [px + Math.max(3, side) + off, Math.max(sy, py - off)];
+      h.hold('machines', { at: out, by: [Math.max(2, S / 60), Math.max(2, S / 60)], to: ([x, y], st) => { pull ??= { x: out[0], y: out[1], side }; const a = x - pull.x, b = pull.y - y, to = clamp(pull.side + (Math.abs(a) > Math.abs(b) ? a : b), 0, S); if (to === side) return; st.machines = clamp(to >= S - 1 ? Math.ceil(o.values.cases / o.perDay) : Math.round((to / S) ** 2 * patch.p.cases / o.perDay), 1, MACHINES); } });
+      g.knob(...out);
+    }
+    h.hold('bits', { at: [end, ry + tall / 2], by: [cell, 0], to: ([x], st) => { st.bits = clamp(Math.round((x - rx) / cell), LEAST, MOST); st.cuts = st.cuts.filter(k => k < st.bits); } });
+    g.handle([[end + 1, ry - 7], [end + 1, ry + tall + 7]]);
+    /* the names */
+    lab(rx, ry + tall + 12, say('labels.bits', { n: whole(i.bits) }), 'l', true, i.bits < ASKED ? null : P.accent);
+    if (n > 1) h.way(rx + long, ry + tall + 12, say('labels.join'), 'blocks/larger.carry', 'r');
+    h.way(B.x + B.w / 2, B.y - 26, say('labels.all'), 'blocks/larger.digit', 'c');
+    /* beside the square where there is room, else over the thing itself */
+    const tag = (text, x, y, tone, to, foot = y) => { if (B.w > 560) lab(to < 0 ? -to - 16 : to + 30, clamp(y - 8, sy, sy + S - 16), text, to < 0 ? 'r' : 'l', true, tone); else lab(clamp(x, B.x + 56, B.x + B.w - 56), y - 40 < sy ? foot + 10 : y - 38, text, 'c', true, tone); };
+    if (wrongAt) tag(say('labels.wrong'), ...wrongAt, P.hot, n > 1 ? -h.ease('x0', B.x + (B.w - all) / 2, 0.12) : left + S);
+    else if (!patch.full && n === 1) tag(say('labels.tried'), px + side / 2, py + side / 2 - (B.w > 560 ? 0 : side / 2), P.accent, left + S, py + side);
+  })
 };
