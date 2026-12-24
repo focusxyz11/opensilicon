@@ -321,6 +321,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       troubleAt.textContent = t.here ? word('lab.frame.troubleHere') : word('lab.frame.trouble', { layer: t.layer });
       troubleWhy.textContent = t.why;
     },
+    /* the question over the picture says it already (lab/bets.js) */
+    told(on) { trouble.classList.toggle('told', on); },
     /* the experiment (kit/visit.js), where it is in view, instead of the line under the name: { own, ways, answers, high, lent: as it came by a link }, or null. The way back says what was changed since */
     experiment(e) {
       const say = { own: v => word(`lab.made.${v ? 'finest' : 'old'}`), ways: v => word('lab.made.ways', { n: v.toLocaleString('en-US') }), answers: v => word(v === 1 ? 'lab.made.one' : 'lab.made.many', { n: v }), high: v => word('lab.made.high', { n: v }) };

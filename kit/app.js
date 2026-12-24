@@ -26,6 +26,7 @@ import { createCloser, touches } from './closer.js';
 import { pieceOf, leanTo, blend, createTrail } from './near.js';
 import { createCarry } from './carry.js';
 import { byKey, byName as spotNamed } from './things.js';
+import { betAt } from '../lab/bets.js';
 import { ADDRESSES, PLACES, LAYERS, DIVE, INSIDE, FINDINGS, MACHINES, QUESTIONS, HOME, STACK, alike, askAt, asksOf, isLong, find, has, of, onStack, placeAt, placesOf, standing } from '../lab/atlas.js';
 import { PULL, asItIs, changeOf, changedIn, changes, sliderAt, withWhat } from '../lab/sliders.js';
 import { alsoAt, linksOf, splitThing, thingsAt, whereIs } from '../lab/things.js';
@@ -768,6 +769,7 @@ function answerTo(which, limit) {
 }
 let fresh = null;   // whoever comes back to a picture: the one thing in it whose name stands out, for they have not looked at it yet (kit/visit.js)
 let askedAt = '', asksNow = null, fetched = null;   // the question over the picture, and where and why it came
+let bet = null, heldBy = '', brought = new Set();   // the bet of a machine that brought it, what held the machine up when the visitor came to stand here, and the bets they brought about by hand on this visit
 let beat = 0, stay = 0, standingAt = '', stoodAt = '', plate = null, plateTo = null;   // plate: where the picture stands while reading (plateAt)
 let last = performance.now(), hash = '', drawnAs = [null, null], rested = 0;   // the two pictures as they were drawn last, and for how many frames nothing in them has moved
 function tick(now) {
@@ -829,6 +831,7 @@ function tick(now) {
   document.body.classList.toggle('stack', up > 0.5);
   document.body.classList.toggle('changing', up > 0.5 && V('made') !== aim.made);
   /* where the machine is held up is said at that layer, on its plate and inside it */
+  words.told(!!bet && !whole && bet.key.endsWith(`.${limit}`));
   words.trouble(which || up > 0.5 || here_.layer === problem || changed() === c.place ? { changed: !which && changed() === c.place, here: !whole && here_.layer === problem, layer: word(`${LAYERS[problem].id}.rail`), why: word(`${which ? MACHINES[which].id : 'lab.frame'}.${limit}`), whole, home: !!which, ...(up > 0.5 || which || changed() ? answerTo(which, limit) : { other: null }) } : null);
   { const { ways, own = 1, lent } = whole && which === 2 ? experiment() : {}; words.experiment(ways ? { own, ways, answers: set.answers, high: set.high, lent } : null); }
 
@@ -863,9 +866,18 @@ function tick(now) {
   const doing = up > 0.5 ? 'looking' : follow ?? (answer.passes ? 'looking' : 'broken'), stands = !whole && (up > 0.5 ? settled : Math.abs(zoom - here_.zoom) < 0.012);
   if (whole && settled) askedAt = '';   // whoever comes back to a layer from the whole meets another one there
   const short = up <= 0.5 && here_.layer !== undefined;   // inside a layer the picture has the most to say
-  if (stands && (askedAt !== `${c.place} ${doing}` || (short && isLong(asksNow)))) { askedAt = `${c.place} ${doing}`; asksNow = askAt(c.place, doing, visit.heard, short); visit.heard = again(visit.heard, asksNow); save(visit); }
+  /* on the plate where the machine is held up, the question behind that */
+  const lies = up > 0.5 && stands && here_.layer === problem, now_ = `${c.address} ${limit}`;
+  if (!stands) heldBy = '';
+  if (bet && c.address !== bet.at) { bet = null; askedAt = ''; }
+  if (stands && !bet && heldBy !== now_) {
+    const moved = heldBy.startsWith(`${c.address} `), b = lies ? betAt(MACHINES[which].id, limit, visit.bets, moved && !brought.has(`${which}.${limit}`)) : null;
+    if (b) { if (moved) brought.add(`${which}.${limit}`); bet = { ...b, at: c.address }; asksNow = b.q; visit.bets = again(visit.bets, b.key); visit.heard = again(visit.heard, b.q); save(visit); }
+    heldBy = now_;
+  }
+  if (stands && !bet && (askedAt !== `${c.place} ${doing}` || (short && isLong(asksNow)))) { askedAt = `${c.place} ${doing}`; asksNow = askAt(c.place, doing, visit.heard, short); visit.heard = again(visit.heard, asksNow); save(visit); }
   if (asksNow !== fetched) { fetched = asksNow; question.ready(asksNow); }
-  frame.setQuestion(whole ? null : asksNow, stands ? (1 - Math.min(1, read * 2)) * (1 - Math.min(1, near * 2.5)) * (question.mine() ? 1 : 1 - Math.min(1, ask * 4.5)) : 0);
+  frame.setQuestion(whole ? null : asksNow, whole ? null : bet, !!bet?.key.endsWith(`.${limit}`), stands ? (1 - Math.min(1, read * 2)) * (1 - Math.min(1, near * 2.5)) * (question.mine() ? 1 : 1 - Math.min(1, ask * 4.5)) : 0);
   document.body.style.setProperty('--read', read.toFixed(3));
   /* while the picture is on its way between plates the words step aside, and stand again where it stops */
   const way = up > 0 && !still ? Math.max(Math.sin(Math.PI * open), Math.abs(Math.sin(Math.PI * deep)) * (open === 1 ? 1 : 0)) : 0;
