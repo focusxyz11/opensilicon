@@ -29,6 +29,6 @@ export default {
   parts: {
     memory: { name: 'memory', line: 'Chips stacked on chips. All that the mind has learned lies here.' },
     road: { name: 'the road', line: 'Thousands of fine wires. Every number for every word comes this way.' },
-    chip: { name: 'the chip', line: '{busy} of its calculators are at work. Click to go in.' }
+    chip: { name: 'the chip', line: 'It does the sums. {busy} of its calculators are at work.' }
   }
 };

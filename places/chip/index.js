@@ -7,7 +7,7 @@
    themselves: places/wires. */
 
 import { DIE, BUMP, COAT, LAYERS, STACK_TOP, LIFTS, VIEW, TRAY, STOPS, trayAt } from './size.js';
-import { BLOCKS, CLUSTERS } from './blocks.js';
+import { CLUSTERS } from './blocks.js';
 import { BUMP_AT } from '../wires/tracks.js';
 import { createWires, liftsAt, sunkAt, apartAt, topOf, BARE, SEEN, groundAt, riseOf, fadeOf as fade, shadeOf, inView } from '../wires/index.js';
 import { ACCENT } from '../../kit/styles.js';
@@ -16,7 +16,7 @@ import { onLevel } from '../../kit/touch.js';
 import { part, word } from '../../words/index.js';
 import { volts, needOf } from '../../lab/numbers.js';
 import { createTiles } from '../blocks/tiles.js';
-import { mix, smooth } from '../stack/parts.js';
+import { middle, mix, smooth } from '../stack/parts.js';
 
 const SWITCH_TOP = 36;         // where the camera looks once everything is off: the switch's own frame at Real
 
@@ -208,16 +208,13 @@ export function createChip(stage, kit) {
   }
 
   /* names and a scale bar at the sizes where they can be read */
-  /* the block of a kind that a name is put on: a fair-sized one, to one side of the middle */
-  const spot = (kind, x, z) => { const b = BLOCKS.filter(b => b[4] === kind && b[5] === 2 && b[1] - b[0] > 2e5).sort((a, b) => Math.hypot((a[0] + a[1]) / 2 - x, (a[2] + a[3]) / 2 - z) - Math.hypot((b[0] + b[1]) / 2 - x, (b[2] + b[3]) / 2 - z))[0]; return [(b[0] + b[1]) / 2, blockTop, (b[2] + b[3]) / 2]; };
-  const SPOTS = { memory: spot('memory', -2.6e6, 1.4e6), logic: spot('logic', 3e6, -0.2e6) };
   function labels(span) {
     const w = inView(span, 1.5e7, 1.25e7, 5e6, 3.4e6);
     const name = (place, id) => ({ id, text: word(`${place}.labels.${id}`) });
     return [
       { ...name('blocks', 'bump'), at: [BUMP_AT[0], STACK_TOP + COAT + BUMP.tall, BUMP_AT[1]], w: Math.max(w, inView(span, 1.1e6, 8e5, 3.4e5, 2.4e5)) },
-      { ...name('blocks', 'memory'), at: SPOTS.memory, w, on: true },
-      { ...name('blocks', 'logic'), at: SPOTS.logic, w, on: true },
+      { ...name('blocks', 'memory'), at: tiles.nameAt('memory'), w, on: true },
+      { ...name('blocks', 'logic'), at: tiles.nameAt('logic'), w, on: true },
       ...wires.labels(span, followed)
     ];
   }
@@ -226,6 +223,8 @@ export function createChip(stage, kit) {
     return [{ from: [-half, y, -half], to: [-half, y, half], text: word('chip.labels.size', { side: Math.round(DIE.side / 1e6) }), w }];
   }
 
+  /* what the words of a chip are filled with */
+  const chipSays = (k, v) => ({ n: k + 1, volts: volts(v.lowest[k]), need: `${Math.round(needOf(v.lowest[k]))}%`, start: v.start });
   /* what lies under the pointer, on the way down: { name, line, boxes to light, act }. act says what a click does:
      { into: a chip } or { to: a width of view } */
   function pick(o, d, span, v) {
@@ -236,21 +235,20 @@ export function createChip(stage, kit) {
       if (i < 0 || i >= TRAY.across || j < 0 || j >= TRAY.deep) return null;
       const [x, z] = trayAt(k).map((c, n) => c - trayAt(chosen)[n]);
       if (Math.abs(p[0] - x) > half || Math.abs(p[2] - z) > half) return null;
-      const drop = (1 - life[k]) * DIE.thick * 0.72, lowest = v.lowest[k];
-      return { ...part('chip', !lowest ? 'dead' : v.followed ? 'needs' : 'chip', { n: k + 1, volts: volts(lowest), need: `${Math.round(needOf(lowest))}%`, start: v.start }), boxes: [[x - half, x + half, -drop + BUMP.tall * 0.6, -drop + BUMP.tall * 1.6, z - half, z + half]], proud: span * 0.0012, act: { into: k } };
+      const drop = (1 - life[k]) * DIE.thick * 0.72;
+      return { ...part('chip', !v.lowest[k] ? 'dead' : v.followed ? 'needs' : 'chip', chipSays(k, v)), boxes: [[x - half, x + half, -drop + BUMP.tall * 0.6, -drop + BUMP.tall * 1.6, z - half, z + half]], proud: span * 0.0012, act: { into: k } };
     }
-    if (tiles.group.visible && liftNow[0] > 0.5 && span > 1.3e5) {
-      const y = tiles.group.position.y + blockTop - 800, p = onLevel(o, d, y);
-      if (!p || Math.max(Math.abs(p[0]), Math.abs(p[2])) > half) return null;
-      const b = BLOCKS.filter(b => p[0] > b[0] && p[0] < b[1] && p[2] > b[2] && p[2] < b[3]).sort((a, b) => b[5] - a[5])[0];
-      if (!b) return null;
-      /* a number fetched from there: its way to the logic under the middle of the view, a corner and two runs */
-      const cx = (b[0] + b[1]) / 2, cz = (b[2] + b[3]) / 2, w = span * 0.0022, h = span * 0.002, up = y + h, far = b[4] === 'io', fetched = far || b[4] === 'memory', edge = far ? Math.sign(cx) * half : cx;
-      const way = fetched ? [[Math.min(0, edge), Math.max(0, edge), up, up + h, cz - w, cz + w], [-w, w, up, up + h, Math.min(0, cz) - w, Math.max(0, cz) + w]] : [];
-      return { ...part('blocks', v.followed && b[4] !== 'other' ? `${b[4]}Heat` : b[4], v), boxes: [[b[0], b[1], y, y + h * 0.6, b[2], b[3]], ...way] };
-    }
+    if (tiles.group.visible && liftNow[0] > 0.5 && span > 1.3e5) return tiles.pick(o, d, span, v);
     return wires.pick(o, d, span, v);
   }
 
-  return { group, update, labels, bars, pick, heat: wires.heat, near: () => near };
+  /* where its things lie (kit/things.js), in a view `span` wide; v as pick has it, if the chip's own voltage is to be said */
+  function spots(span, v) {
+    const box = (id, name, boxes, more) => ({ id, name, boxes, at: middle(boxes), ...more });
+    if (span > 3.8e7) return [box('chip', null, [[-half, half, -DIE.thick, STACK_TOP + COAT + BUMP.tall, -half, half]], { as: ['dead', 'needs'], act: { into: chosen }, fill: v?.lowest ? chipSays(chosen, v) : { n: chosen + 1 } })];
+    if (span > 1.3e5) { const [x, z] = BUMP_AT, r = BUMP.across / 2; return [...tiles.spots(), box('bump', 'bump', [[x - r, x + r, STACK_TOP + COAT, STACK_TOP + COAT + BUMP.tall, z - r, z + r]])]; }
+    return wires.spots(span);
+  }
+
+  return { group, update, labels, bars, pick, spots, heat: wires.heat, near: () => near };
 }

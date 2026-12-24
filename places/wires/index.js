@@ -4,13 +4,13 @@
    layer lifts: places/chip/size.js. The chip they lie on, and the camera's way: places/chip/index.js. */
 
 import { LAYERS, STACK_TOP, COAT, LIFTS, PIECE, halfOf } from '../chip/size.js';
-import { wiresOn, cutOpen, supplyPath } from './tracks.js';
+import { wiresOn, cutOpen, supplyPath, OPEN } from './tracks.js';
 import { calm, lamps } from '../../kit/boxes.js';
 import { first } from '../../kit/touch.js';
 import { part, word } from '../../words/index.js';
 import { BARED } from '../switch/layout.js';
 import { SIZE } from '../switch/size.js';
-import { smooth } from '../stack/parts.js';
+import { middle, smooth, within } from '../stack/parts.js';
 
 const HELD = 0.2;              // drawn: the share of its turn a thing lies still before it lifts
 const MOST = 700;              // the most pieces of wire drawn of one layer
@@ -86,6 +86,12 @@ export function createWires(stage, group, kit, half) {
     kit.sent(w.wires);
   }
 
+  /* the supply on layer i, from the layer's own underside: along it, then down to the next. Of the lowest, the rail runs on */
+  function supplyOn(i, apart) {
+    const L = LAYERS[i], { from: [x0, z0], to: [x1, z1] } = path[i], h = L.wide * (i > 0 && i <= PIECE.top ? 0.72 : 0.5), v = i && LAYERS[i - 1].wide * 0.45;
+    return i === 0 ? [[-2200, 2200, -1, L.tall + 1.5, z0 - h - 1.5, z0 + h + 1.5], null] : [[Math.min(x0, x1) - h, Math.max(x0, x1) + h, -L.tall * 0.02, L.tall * 1.02, Math.min(z0, z1) - h, Math.max(z0, z1) + h], [x1 - v, x1 + v, yOf(i - 1, apart) + LAYERS[i - 1].tall - yOf(i, apart), 0, z1 - v, z1 + v]];
+  }
+
   /* state: { span, height, dt, power, leave, as for the chip; done: how far each lift has gone; apart, sunk; perNm: pixels for a nm } */
   function update({ span, height, dt, power, leave, done, apart, sunk, perNm }) {
     apartNow = apart;
@@ -115,15 +121,7 @@ export function createWires(stage, group, kit, half) {
       w.quiet = (w.quiet ?? 0) + ((hot !== null && hot !== i ? 1 : 0) - (w.quiet ?? 0)) * (1 - Math.exp(-dt / 0.12));
       if (w.inPiece && w.quiet > 0.005) { w.look.color.lerp(pale, 0.7 * w.quiet); w.look.userData.side.lerp(pale, 0.6 * w.quiet); }
       if (w.inPiece) w.wires.userData.shade.value = shadeOf(l) * smooth(1500, 2500, span);
-      /* the supply: along this layer, then down to the next */
-      const put = (k, b) => { kit.set(w.run, k, b); kit.set(w.under, k, b); };
-      const p = path[i], h = L.wide * (w.inPiece ? 0.72 : 0.5), [x0, z0] = p.from, [x1, z1] = p.to;
-      if (i === 0) { put(0, [-2200, 2200, -1, L.tall + 1.5, z0 - h - 1.5, z0 + h + 1.5]); put(1, null); }
-      else {
-        const v = LAYERS[i - 1].wide * 0.45, down = yOf(i - 1, apart) + LAYERS[i - 1].tall - y;
-        put(0, [Math.min(x0, x1) - h, Math.max(x0, x1) + h, -L.tall * 0.02, L.tall * 1.02, Math.min(z0, z1) - h, Math.max(z0, z1) + h]);
-        put(1, [x1 - v, x1 + v, down, 0, z1 - v, z1 + v]);
-      }
+      supplyOn(i, apart).forEach((b, k) => { kit.set(w.run, k, b); kit.set(w.under, k, b); });
       kit.sent(w.run); kit.sent(w.under);
       light(w.lit, power); light(w.dim, power);
       w.lit.opacity = lit;
@@ -142,6 +140,8 @@ export function createWires(stage, group, kit, half) {
     ];
   }
 
+  /* what the words of a layer are filled with, and the way on from it */
+  const layerSays = (i, wide) => ({ n: i + 1, of: LAYERS.length, pitch: LAYERS[i].pitch, width: wide >= 1000 ? `${(wide / 1000).toFixed(1)} µm` : `${Math.round(wide)} nm` }), past = i => ({ to: LIFTS[LIFT_OF[i]].from * 0.97 });
   /* what lies under the pointer: the nearest wire of every layer still on */
   function pick(o, d, span, v) {
     let best = null;
@@ -153,9 +153,8 @@ export function createWires(stage, group, kit, half) {
     });
     if (!best) return null;
     if (best.supply) return { ...part('wiring', 'supply', v), boxes: [], supply: true };
-    const L = LAYERS[best.i], b = best.b, wide = L.wide * b.wide, size = wide >= 1000 ? `${(wide / 1000).toFixed(1)} µm` : `${Math.round(wide)} nm`;
-    const inPiece = wiring[best.i].inPiece, said = inPiece ? part('wiring', L.sourced ? 'published' : 'guessed', { n: best.i + 1, of: LAYERS.length, pitch: L.pitch }) : part('topwires', b.wide > 1 ? 'power' : 'signal', { n: best.i + 1, of: LAYERS.length, width: size });
-    return { ...said, boxes: [[b[0], b[1], b[2] + best.y, b[3] + best.y, b[4], b[5]]], proud: span * 0.0006, layer: wiring[best.i].inPiece ? best.i : null, act: wiring[best.i].inPiece ? { to: LIFTS[LIFT_OF[best.i]].from * 0.97 } : null };
+    const L = LAYERS[best.i], b = best.b, inPiece = wiring[best.i].inPiece, fill = layerSays(best.i, L.wide * b.wide), said = inPiece ? part('wiring', L.sourced ? 'published' : 'guessed', fill) : part('topwires', b.wide > 1 ? 'power' : 'signal', fill);
+    return { ...said, boxes: [[b[0], b[1], b[2] + best.y, b[3] + best.y, b[4], b[5]]], proud: span * 0.0006, layer: inPiece ? best.i : null, act: inPiece ? past(best.i) : null };
   }
   /* the lit wire of layer i, against the layer's own height */
   function runs(i) {
@@ -163,5 +162,27 @@ export function createWires(stage, group, kit, half) {
     return i === 0 ? [[-2200, 2200, 0, L.tall, p.from[1] - h, p.from[1] + h]] : [[Math.min(p.from[0], p.to[0]) - h, Math.max(p.from[0], p.to[0]) + h, 0, L.tall, Math.min(p.from[1], p.to[1]) - h, Math.max(p.from[1], p.to[1]) + h]];
   }
 
-  return { update, labels, pick, heat: i => { hot = i; } };
+  /* where the wires that can be looked at closely lie (kit/things.js), in a view `span` wide */
+  function spots(span) {
+    const box = (id, name, boxes, more) => ({ id, name, boxes, at: middle(boxes), ...more }), far = span * 0.7, seen = (b, y) => within([b[0], b[1], b[2] + y, b[3] + y, b[4], b[5]], [-far, far, -1e9, 1e9, -far, far]);
+    /* two of the long wires that the wider ones over them leave bare: a power wire, and one that carries signals */
+    if (span > 1.2e4) {
+      const i = PIECE.top + 1, w = wiring[i], y = yOf(i, apartNow);
+      if (!w.boxes) lay(w, i, span * 2);
+      return ['power', 'signal'].map(id => {
+        const mid = b => Math.hypot((b[0] + b[1]) / 2, (b[4] + b[5]) / 2), b = w.boxes.filter(b => (b.wide > 1) === (id === 'power') && b[1] - b[0] > span * 0.2).reduce((a, b) => (mid(b) < mid(a) ? b : a));
+        return box(id, null, [seen(b, y)], { as: id === 'power' ? ['supply'] : [], fill: layerSays(i, LAYERS[i].wide * b.wide) });
+      });
+    }
+    /* the piece: of the layers that still lie, the uppermost drawn one and an upper published one, each whole but for the open corner; and the supply through all of them */
+    const lie = i => i >= 0 && liftsAt(span)[LIFT_OF[i]] === 0, under = i => { while (i > 0 && !lie(i)) i--; return i; };
+    const sheet = (id, name, i) => {
+      const s = halfOf(i), t = LAYERS[i].tall, y = yOf(i, apartNow), boxes = [seen([-s, OPEN, 0, t, -s, s], y), seen([OPEN, s, 0, t, -s, OPEN], y)], d = Math.min(s, far) / 2;
+      return { id, name, boxes, at: [-d, y + t, -d], act: past(i), fill: layerSays(i, LAYERS[i].wide), layer: i };
+    };
+    const supply = LAYERS.flatMap((_, i) => (i > PIECE.top || !lie(i) || (!i && span > 1900) ? [] : supplyOn(i, apartNow).filter(Boolean).map(b => seen(b, yOf(i, apartNow))))), top = under(PIECE.top);
+    return [box('supply', 'supply', supply), sheet('published', 'thin', under(3)), ...(LAYERS[top].sourced ? [] : [sheet('guessed', 'thick', top)])];
+  }
+
+  return { update, labels, pick, spots, heat: i => { hot = i; } };
 }

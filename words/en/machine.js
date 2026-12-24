@@ -26,6 +26,6 @@ export default {
     cooler: { name: 'a cooler', line: 'Thin metal fins. Air blown through them takes the heat away.' },
     supply: { name: 'power', line: 'Turns what comes from the wall into what a chip can use.' },
     between: { name: 'four switches', line: 'Every package can reach every other through these.' },
-    package: { name: 'a package', line: 'Its cooler is off. Click to go in.' }
+    package: { name: 'a package', line: 'One chip and its memory. The cooler is taken off this one.' }
   }
 };

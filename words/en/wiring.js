@@ -48,7 +48,7 @@ export default {
   },
   parts: {
     supply: { name: 'the supply', line: '{supply}, on its way to the gate.' },
-    published: { name: 'Layer {n} of {of}', line: 'Wires {pitch} nm apart, as published for Intel 4. Click to go there.' },
-    guessed: { name: 'Layer {n} of {of}', line: 'Wires {pitch} nm apart. ≈ Our guess. Click to go there.' }
+    published: { name: 'Layer {n} of {of}', line: 'Wires {pitch} nm apart, as published for Intel 4.' },
+    guessed: { name: 'Layer {n} of {of}', line: 'Wires {pitch} nm apart. ≈ Our guess.' }
   }
 };

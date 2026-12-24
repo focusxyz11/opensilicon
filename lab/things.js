@@ -1,0 +1,97 @@
+/* The things. Whatever has a name in a picture can be looked at closely, and has an address of its own: `switch/larger.oxide`.
+   Here stands which things are at which address, by the key of their words (parts, in the words of the place; those of
+   another machine in its own). Where a thing lies is said by its place, in its `spots` (kit/things.js). On the stack a machine
+   lists only the layers it changes. What is followed changes nothing: it is the same things */
+export const THINGS = {
+  'mind/stack': 'words layers looks next machine',
+  'machine/stack': 'cooler supply between package',
+  'package/stack': 'memory road chip',
+  'chip/stack': 'logic memory io blocks',
+  'chip/real': 'chip',
+  'blocks/stack': 'memory road adder gate',
+  'blocks/real': 'logic memory io other bump',
+  'blocks/larger': 'digit answer carry step',
+  'topwires/real': 'power signal',
+  'wiring/real': 'supply published guessed',
+  'lowwires/real': 'supply published',
+  'gate/stack': 'inputs out rails switch',
+  'gate/real': 'input output groundRail supplyRail',
+  'gate/cutaway': 'input output n p',
+  'gate/larger': 'input output n p groundRail supplyRail',
+  'gate/idea': 'beam output groundRail supplyRail',
+  'switch/stack': 'pull from to atoms',
+  'switch/real': 'gate contact copper ends spacer',
+  'switch/cutaway': 'gate source drain sheet oxide spacer contact copper silicon',
+  'switch/larger': 'gate source drain sheet oxide electrons heat spacer contact copper silicon',
+  'switch/idea': 'hill electrons',
+  'atom/stack': 'silicon other',
+  'atom/real': 'skin silicon other',
+  'package/stack~adds': 'memory road rest die',
+  'chip/stack~adds': 'banks hands io bank',
+  'blocks/stack~adds': 'memory adders answer gate',
+  'switch/stack~adds': 'pull skin from to atoms'
+};
+/* What a thing leads to, by its place and key, only where there is something to say. tries: what can be done to it, one of
+   the sliders (kit/frame.js); asks: the big question it raises, if it is another than the one that stands at its place;
+   also: the same thing met elsewhere under another key. The same key at another level of a place is found by itself, and
+   what it touches is named in its story */
+export const LINKS = {
+  'package.road': { tries: 'road', asks: 'geometry' },
+  'package.memory': { tries: 'answers' },
+  'switch.pull': { tries: 'supply', also: ['switch/larger.gate', 'gate/larger.input'] },
+  'switch.gate': { tries: 'supply', asks: 'physics', also: ['gate/larger.input'] },
+  'switch.hill': { tries: 'supply', asks: 'physics', also: ['switch/larger.gate'] },
+  'switch.electrons': { tries: 'supply' },
+  'switch.oxide': { also: ['atom/real.skin', 'switch/stack~adds.skin'] },
+  'switch.sheet': { also: ['switch/stack.atoms', 'atom/real.silicon'] },
+  'switch.source': { also: ['switch/stack.from'] },
+  'switch.drain': { also: ['switch/stack.to'] },
+  'switch.from': { also: ['switch/larger.source'] },
+  'switch.to': { also: ['switch/larger.drain'] },
+  'switch.atoms': { also: ['switch/larger.sheet', 'atom/real.silicon'] },
+  'switch.copper': { also: ['lowwires/real.published'] },
+  'switch.contact': { also: ['lowwires/real.supply'] },
+  'switch.silicon': { also: ['atom/real.silicon'] },
+  'gate.input': { tries: 'supply', also: ['switch/larger.gate', 'gate/stack.inputs', 'gate/idea.beam'] },
+  'gate.beam': { also: ['gate/larger.input', 'switch/idea.hill'] },
+  'gate.output': { also: ['gate/stack.out'], asks: 'digital' },
+  'gate.out': { also: ['gate/larger.output'] },
+  'gate.inputs': { also: ['gate/larger.input'] },
+  'gate.supplyRail': { also: ['wiring/real.supply', 'blocks/real.bump'] },
+  'gate.rails': { also: ['gate/real.supplyRail', 'gate/real.groundRail'] },
+  'atom.skin': { also: ['switch/larger.oxide'], asks: 'physics' },
+  'atom.silicon': { also: ['switch/larger.sheet'], asks: 'nature' },
+  'atom.other': { also: ['switch/larger.electrons'], asks: 'nature' },
+  'blocks.adder': { also: ['blocks/larger.step'] },
+  'blocks.step': { also: ['blocks/stack.adder'] },
+  'blocks.bump': { also: ['topwires/real.power', 'wiring/real.supply', 'gate/real.supplyRail'] },
+  'chip.memory': { also: ['blocks/real.memory', 'blocks/stack.memory'] },
+  'chip.logic': { also: ['blocks/real.logic'] },
+  'chip.io': { also: ['blocks/real.io', 'package/stack.road'] },
+  'blocks.io': { also: ['chip/stack.io', 'package/stack.road'] },
+  'topwires.power': { also: ['wiring/real.supply', 'blocks/real.bump'] },
+  'wiring.supply': { also: ['topwires/real.power', 'gate/real.supplyRail'] },
+  'adds.package.memory': { also: ['package/stack.memory', 'chip/stack~adds.bank'] },
+  'adds.package.road': { also: ['package/stack.road'] },
+  'adds.blocks.adders': { also: ['blocks/larger.step', 'blocks/stack.adder'] },
+  'adds.switch.skin': { also: ['switch/larger.oxide', 'atom/real.skin'] },
+  'adds.switch.pull': { also: ['switch/stack.pull'] }
+};
+
+import { ADDRESSES, find } from './atlas.js';
+
+/* an address and the thing in it: `gate/larger.input` is { address, id } */
+export const splitThing = to => { const [address, id = null] = to.split('.'); return { address, id }; };
+/* the things at an address, by their keys, whatever is followed and whichever machine lies there */
+export function thingsAt(address) {
+  const a = find(address), own = a.machine === 'today' ? null : THINGS[`${a.place}/${a.level}~${a.machine}`];
+  return (own ?? THINGS[`${a.place}/${a.level}`] ?? '').split(' ').filter(Boolean);
+}
+/* where a thing's words are, as the key of LINKS: `gate.input`, or `adds.package.road` where a machine has its own */
+export const linkKey = (address, id) => { const a = find(address); return a.machine !== 'today' && THINGS[`${a.place}/${a.level}~${a.machine}`] ? `${a.machine}.${a.place}.${id}` : `${a.place}.${id}`; };
+export const linksOf = (address, id) => LINKS[linkKey(address, id)] ?? {};
+/* the same thing met elsewhere: under the same key at the other levels of its place, and where LINKS says so */
+export function alsoAt(address, id) {
+  const a = find(address), same = a.machine === 'today' ? ADDRESSES.filter(b => b.place === a.place && b.level !== a.level && thingsAt(b.address).includes(id)).map(b => `${b.address}.${id}`) : [];
+  return [...new Set([...same, ...(linksOf(address, id).also ?? [])])].filter(to => to !== `${a.place}/${a.level}.${id}`);
+}

@@ -133,9 +133,13 @@ export default {
     from: 'one end',
     to: 'the other'
   },
+  /* name and line: pointed at. is, size, now, without, try, guess: its story, when it is looked at closely. A tie in a
+     story names another part */
   parts: {
-    gate: { name: 'gate', line: 'The push here opens or shuts the switch. Click it.' },
+    gate: { name: 'gate', line: 'The push here opens or shuts the switch. Click to flip it.' },
     sheet: { name: 'nanosheet', line: 'Silicon, {thick} thick. The current runs through it.' },
+    electrons: { name: 'electrons', line: 'They are the current. The gate decides whether they cross.' },
+    heat: { name: 'heat', line: 'What the electrons lose on the way down ends up here.' },
     oxide: { name: 'oxide', line: 'The wall. It lets the push through and keeps the electrons in.' },
     source: { name: 'source', line: 'Electrons wait here for the gate to open.' },
     drain: { name: 'drain', line: 'Where they end up, giving off heat.' },
@@ -147,7 +151,7 @@ export default {
     pull: { name: 'the gate', line: 'Blue while it pulls. Then the sheets let electrons through.' },
     from: { name: 'one end', line: 'Electrons wait here.' },
     to: { name: 'the other end', line: 'And here they arrive.' },
-    atoms: { name: 'a sheet', line: 'Silicon, only {thick} thick. Click to go in.' },
+    atoms: { name: 'a sheet', line: 'Silicon, only {thick} thick, and the whole current has to get through.' },
     hill: { name: 'the gate', line: 'Click to press the hill down, or let it go.' }
   }
 };

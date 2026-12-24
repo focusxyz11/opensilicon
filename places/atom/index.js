@@ -8,6 +8,7 @@ import { figure } from '../../engines/data/facts.js';
 import { FLOWS, HEATS, hexToRgb } from '../../kit/styles.js';
 import { SIZE } from '../switch/size.js';
 import { sizesAt } from '../switch/layout.js';
+import { middle } from '../stack/parts.js';
 import { part, word } from '../../words/index.js';
 
 export const CELL = figure('silicon-crystal', 'cell').value, BOND = CELL * Math.sqrt(3) / 4, R = BOND / 2;   // nm: one cell of the crystal, from an atom to the four beside it, and halfway
@@ -73,6 +74,11 @@ export function createAtom(stage, kit) {
       { id: 'silicon', text: word('atom.labels.silicon'), at: [-0.95, EDGE - 0.6, 0], on: true },
       { id: 'other', text: word('atom.labels.other'), at: [atoms[guest][0], atoms[guest][1] + R, atoms[guest][2]] }
     ],
+    /* where its things lie (kit/things.js): one atom with the four it holds, the guest, and the skin as far as it is seen */
+    spots() {
+      const held = atoms.reduce((m, p, i) => { const d = q => Math.hypot(q[0] + 0.95, q[1] - EDGE + 0.6, q[2] * 3); return i !== guest && d(p) < d(atoms[m]) ? i : m; }, guest ? 0 : 1), skin = [-2.2, 2.2, EDGE, EDGE + SIZE.oxide, -1, 0];
+      return [{ id: 'skin', name: 'skin', boxes: [skin], at: middle([skin]) }, { id: 'silicon', name: 'silicon', at: atoms[held], r: BOND + R }, { id: 'other', name: 'other', at: atoms[guest], r: R * 1.5 }];
+    },
     /* one cell, on its side */
     bars: () => [{ from: [1.32, EDGE - 0.3 - CELL, 0], to: [1.32, EDGE - 0.3, 0], text: word('atom.labels.cell', { size: CELL.toFixed(2) }) }],
     /* what lies under the pointer: the nearest atom, or the skin over them */
