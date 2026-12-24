@@ -104,6 +104,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
       stops.forEach((b, k) => { const has = built.includes(STOPS[k].id); if (b.disabled === has) b.disabled = !has; b.setAttribute('aria-current', k === now ? 'true' : 'false'); });
       track.style.setProperty('--built', `${STOPS.findLastIndex(s => built.includes(s.id)) / (STOPS.length - 1) * 100}%`);
       knob.style.left = `${(at / (STOPS.length - 1)) * 100}%`;
+      if (built.length < 2) show = 0;   // one way of looking is nothing to choose
       levels.style.opacity = show.toFixed(3);
       levels.style.visibility = show > 0.02 ? 'visible' : 'hidden';
     },

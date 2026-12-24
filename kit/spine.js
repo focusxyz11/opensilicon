@@ -57,7 +57,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
     n.take.classList.add('away');
     n.swap = setTimeout(put, 320);
   };
-  let shown = { k: 1, left: 0, out: false };
+  let beside_ = '', shown = { k: 1, left: 0, out: false };
   return {
     root,
     /* where the names at the left stand, for others to keep off them */
@@ -69,6 +69,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
        or null when none is singled out; takes: for each layer { much, of, new }; ways: the layers over and under this one, by their numbers, or null */
     update({ gathered, ends, column, at, problem, there, show, width, wires, named, active, takes, ways = null }) {
       const W = host.clientWidth, H = host.clientHeight, small = W <= 900, row = small ? 34 : ROW, left = small ? 12 : LEFT, top = (small ? H * 0.345 : H * 0.47) - 3.5 * row, list = small && held_ !== null, k = mix(1, list ? 0.95 : small ? 0.68 : 0.8, gathered), here = Math.round(at), out = Math.max(0, gathered * 8 - 7);   // what stands beside the names comes once they have arrived
+      if (`${ways}` !== beside_) { beside_ = `${ways}`; names.forEach((n, i) => { n.b.classList.toggle('up', ways?.[0] === i); n.b.classList.toggle('down', ways?.[1] === i); }); measure(); }   // their arrows take room
       const told = named ?? active ?? problem;   // in the column one line is told in full, the others say how much
       rows = { top, row, on: small && gathered > 0.99 }; shown = { k, left, out: show > 0.5 && gathered > 0.99 };
       root.classList.toggle('listing', list);
@@ -81,7 +82,6 @@ export function createSpine(host, { onGo, onHome, onOver }) {
         n.b.style.setProperty('--g', gathered.toFixed(3));
         n.b.setAttribute('aria-current', gathered > 0.5 && here === i && !wires ? 'true' : 'false');
         for (const e of [n.b, n.take]) { e.classList.toggle('hot', i === problem); e.classList.toggle('over', (list ? held_ : named) === i); e.classList.toggle('rests', gathered < 0.5 && active !== null && active !== i); }
-        n.b.classList.toggle('up', ways?.[0] === i); n.b.classList.toggle('down', ways?.[1] === i);
         n.take.classList.toggle('tells', told === i);
         n.take.style.opacity = seen.toFixed(3);
         n.take.style.visibility = seen > 0.02 ? 'visible' : 'hidden';
