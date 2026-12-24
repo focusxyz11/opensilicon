@@ -61,8 +61,13 @@ export const whereabouts = a => [word(`${a.place}.rail`), ...standingOf(a)].join
 const standingOf = a => [word(`lab.levels.${a.level}.name`), ...(a.follow ? [word(`lab.follow.${a.follow}.now`)] : []), ...(a.machine !== 'today' ? [word(`${a.machine}.rail`)] : [])];
 
 /* onPull(k, value): a number was pulled. onGo(address): go there, while looking. onRead(on). onName(id): light a thing. onThing(to): close to a thing, or, if it is close already, back from it.
+<<<<<<< HEAD
    onFollow(): follow, or let go. onTrouble(): to the layer where the problem is. onMachine(i): the same layer in another machine; onEye(i or null): it is pointed at. onStep(i): to a layer. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
 export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onMachine, onEye, onStep, onLeave, visit, onKeep }) {
+=======
+   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is. onMachine(i): the same layer in another machine. onStep(i): to a layer. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
+export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onMachine, onStep, onLeave, visit, onKeep, linkTo, asItCame }) {
+>>>>>>> claude/crew-a-small-things
   const button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
   /* the caption: what may be trusted opens above it */
   const top = el('header', 'caption'), level = el('p', 'level-line'), stands = el('span', 'stands'), levelAt = el('b'), levelName = el('b'), levelQ = el('span'), trust = button('trust', '', () => { const on = keeps.classList.toggle('on'); trust.setAttribute('aria-expanded', on); }), keeps = el('p', 'keeps');
@@ -78,7 +83,15 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   const trouble = el('p', 'trouble'), troubleAt = el('b'), troubleWhy = el('span'), there = button('there big-go', word('lab.closer.there'), () => onTrouble());
   /* and beside it another machine: the one that is an answer to it, asked as a question */
   const other = button('other', '', () => onMachine(Number(other.dataset.to)));
+<<<<<<< HEAD
   for (const [e, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) other.addEventListener(e, () => onEye(on ? Number(other.dataset.to) : null));
+=======
+  /* the machine the visitor made, as it is asked for now; and a link that brings it to somebody else */
+  const made = el('p', 'made-as'), madeIs = el('span'), share = button('share', word('lab.made.link'), async () => { const to = linkTo(made_); try { await navigator.clipboard.writeText(to); share.textContent = word('lab.made.copied'); } catch { history.replaceState(history.state, '', to); share.textContent = word('lab.made.above'); } });
+  const came = button('share', '', asItCame);
+  let made_ = null;
+  made.hidden = true; share.setAttribute('aria-live', 'polite'); made.append(madeIs, ' ', came, ' ', share);
+>>>>>>> claude/crew-a-small-things
   trouble.append(troubleAt, ' ', troubleWhy);
   acts.append(there, other, read, follow);
   /* what is told between two layers: what the one is in the other. And what one word takes at the layer in view, on its plate and inside it */
@@ -89,7 +102,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   const clock = el('p', 'clock'), clockDot = el('i'), clockWords = el('span');
   clock.append(clockDot, clockWords);
   telling.hidden = true;
-  top.append(clock, keeps, level, now, telling, trouble, acts);
+  top.append(clock, keeps, level, now, made, telling, trouble, acts);
 
   /* the page: a head with what is in it, a chapter for each place, and the sources */
   const page = el('article', 'page'), route = [...PLACES.flatMap(p => FINDINGS.filter(f => f.place === p.id && f.machine === 'today')), ...MADE].map(f => f.address), sections = new Map(), told = new Set();
@@ -317,6 +330,14 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       if (!other.hidden) { other.dataset.to = t.other; other.textContent = t.asks; }
       troubleAt.textContent = t.here ? word('lab.frame.troubleHere') : word('lab.frame.trouble', { layer: t.layer });
       troubleWhy.textContent = t.why;
+    },
+    /* the experiment (kit/visit.js), where it is in view, instead of the line under the name: { own, ways, answers, high, lent: as it came by a link }, or null. The way back says what was changed since */
+    experiment(e) {
+      const say = { own: v => word(`lab.made.${v ? 'finest' : 'old'}`), ways: v => word('lab.made.ways', { n: v.toLocaleString('en-US') }), answers: v => word(v === 1 ? 'lab.made.one' : 'lab.made.many', { n: v }), high: v => word('lab.made.high', { n: v }) };
+      const other = e?.lent ? Object.keys(say).filter(k => e[k] !== e.lent[k]) : [], is = e ? word(`lab.made.${!e.lent ? 'yours' : other.length ? 'other' : 'lent'}`, { line: say.own(e.own), ways: say.ways(e.ways) }) : '', back = other.map(k => say[k](e.lent[k])).join(', ');
+      made_ = e;
+      if (made.dataset.is === is + back) return;
+      made.dataset.is = is + back; lead.hidden = !!e; made.hidden = !e; madeIs.textContent = is; share.textContent = word('lab.made.link'); came.hidden = !back; came.textContent = back && word('lab.made.back', { back });
     },
     /* at: the layer in view, by name; over, under: the ones beside it, { i, name }, or null */
     steps(over, at, under) { if (levelAt.textContent !== at) levelAt.textContent = at; for (const [b, t] of [[up, over], [down, under]]) { b.hidden = !t; if (t && b.textContent !== t.name) { b.textContent = t.name; b.dataset.to = t.i; } } },
