@@ -59,11 +59,7 @@ export const PLACES = [
    no size and so no Real: the way into it is its plate */
 export const LAYERS = PLACES.filter(p => p.layer !== undefined), INSIDE = PLACES.filter(p => p.zoom !== undefined), DIVE = INSIDE.filter(p => p.levels.real);
 
-/* The machines. answers: the trouble of today's machine it is an answer to; troubles: what can hold a machine up, as its
-   engine says it (engines/wait.js), and the layer where that lies; changes: the layers it exchanges, drawn in
-   places/stack/<id>.js, all others being today's; says: the whole of it and every layer, with from and
-   leads as above; inside: what is built inside it. */
-/* what a hand can change in today's machine */
+/* what a hand can change in today's machine; what in another, and all else about machines, is in lab/machines.js */
 export const SLIDERS = { package: 'road', switch: 'supply' };
 
 /* The big questions, each a picture moved by hand (questions/<id>.js). when: what brings it up, following the heat or having broken chips; meets: the questions it runs into; long: over twenty words, and so never asked inside a layer. */

@@ -113,7 +113,7 @@ export default {
     learning: 'More than one way wins. Now make your line better, and look again: which one would you build then?',
     farther: 'That wins. Does it still win when many more ask at once?',
     keeps: 'Which part is made where, how much room each takes, and that one law judges all three machines. One way down is drawn for sixty-four.',
-    guess: "How many layers a memory's line has, how long joining takes, how many pieces of memory are good, that your line fits as many adders on a square millimeter as today's big chip has, and that the big chip beside it stays the same. Heat between the two is not worked out.",
+    guess: "How many layers a memory's line has, how long joining takes, how many pieces of memory are good, that your line fits as many adders on a square millimeter as today's big chip has, and that the big chip beside it stays the same. How warm the memory gets is counted too, and in the lab its package tells how.",
     steps: {
       lines: { name: 'Two lines at the same time', lead: 'The [[memory]] grows in one factory, the [[adders]] in another. They meet when both are done.' },
       meet: { name: 'Face to face', lead: 'Both wafers are polished flat. Then the [[memory]] is lowered onto the [[ways]] that wait for it.' },

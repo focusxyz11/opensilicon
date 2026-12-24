@@ -5,26 +5,23 @@
    One law judges every machine: a word takes the time of all four, one after the other,
      the mind over the road + the answers over the road + the sums + the rest,
    and the longest of them is what holds the machine up. Read once, the mind serves every answer that is being written; the
-   others grow with each of them. It is plain, and it is close: for real minds of 24 GB and more on a real H100 and H200 it
-   comes within a tenth or so (tests/engines.test.js).
+   others grow with each of them. For real minds of 24 GB and more on a real H100 and H200 it comes within a tenth or
+   so (tests/engines.test.js).
 
    What a visitor can change in today's machine: how wide its road is, and the voltage of its switches. A lower voltage
-   makes the sums and the rest slower (engines/clock.js) and cheaper; the memory has a clock of its own and does not notice.
+   makes the sums and the rest slower (engines/clock.js) and cheaper; the memory does not notice.
 
-   In memory that adds, the mind is never brought: it is read inside, and again for every answer, by adders that are only
-   as quick as that. The rest stays with the big chip. So a way inside forty times as wide does not make a machine forty
-   times as fast.
+   In memory that adds, the mind is never brought: it is read inside, and again for every answer, by adders only as
+   quick as that. The rest stays with the big chip. With the adders on a chip beneath the memory it is today's law again, with
+   the heat that rises through it (engines/warm.js).
 
-   Where the adders lie on a chip of their own beneath the memory (engines/data/beneath.js), it is today's law again with other
-   figures: the mind is read once for all, only by another road, one that goes straight down.
-
-   With the energy it is the same. A long way costs more than a short one, and a machine that is on takes power for as long
-   as the word takes, busy or not. */
+   With the energy it is the same: a long way costs more, and a machine that is on takes power, busy or not. */
 
 import { figure } from './data/facts.js';
 import { runEngine } from './contract.js';
 import clock, { V_TOP, V_LOW } from './clock.js';
-import { reads, adds, PER_GB, FEWEST, MOST } from './data/beneath.js';
+import { FEWEST, MOST } from './data/beneath.js';
+import { beneathAt, LOWEST, HIGHEST } from './warm.js';
 
 const F = (id, k) => figure(id, k).value, M = k => F('h100-measured', k), A = k => F('memory-with-adders', k);
 const MIND = F('one-mind', 'size'), SAID = F('answer-in-memory', 'word') * F('answer-in-memory', 'words') / 1e6;   // GB: what the mind has learned, and one answer
@@ -43,26 +40,25 @@ export default {
   inputs: {
     answers: { unit: 'answers at once', range: [1, FITS], default: 1 }, machine: { unit: 'which machine, counted as in lab/atlas.js', range: [0, 2], default: 0 },
     road: { unit: 'TB a second', range: [1, 22], default: ROAD }, supply: { unit: 'V', range: [V_LOW, V_TOP], default: V_TOP },
-    ways: { unit: 'ways down from each bank, where the adders lie beneath', range: [FEWEST, MOST], default: MOST }, own: { unit: '1 if the finest line made those adders, 0 for an old one', range: [0, 1], default: 1 }
+    ways: { unit: 'ways down from each bank, where the adders lie beneath', range: [FEWEST, MOST], default: MOST }, own: { unit: '1 if the finest line made those adders, 0 for an old one', range: [0, 1], default: 1 }, high: { unit: 'pieces on each other there', range: [LOWEST, HIGHEST], default: LOWEST }
   },
   outputs: {
     ms: { unit: 'ms for a word', kind: 'modeled' }, waits: { unit: '% of the time', kind: 'modeled' }, busy: { unit: '% of its sums', kind: 'modeled' }, words: { unit: 'words a second for each answer', kind: 'modeled' }, all: { unit: 'words a second for all of them', kind: 'modeled' },
-    energy: { unit: 'J for a word', kind: 'modeled' }, pace: { unit: 'of its fastest', kind: 'modeled' }
+    energy: { unit: 'J for a word', kind: 'modeled' }, pace: { unit: 'of its fastest', kind: 'modeled' }, hottest: { unit: '°C in the lowest chip under memory', kind: 'modeled' }
   },
-  run({ answers: n, machine, road, supply, ways, own }) {
+  run({ answers: n, machine, road, supply, ways, own, high }) {
     const { pace } = runEngine(clock, { supply }).values, cheap = (supply / V_TOP) ** 2, wide = road * 1000, sum = n * SUMS / (M('sums') * 1e12);
-    const beneath = machine === 2;
-    const part = beneath
-      ? { road: (MIND + n * SAID) / reads(ways), sums: n * SUMS / adds(ways, own), rest: REST / pace }
+    const below = machine === 2 && beneathAt({ n, ways, own, high, mind: MIND, said: SAID, sums: SUMS, rest: REST / pace, perSum: PER_SUM });
+    const part = below ? below.part
       : machine
       ? { road: n * SAID / wide, slow: n * MIND / INSIDE, rest: REST / pace }
       : { road: (MIND + n * SAID) / wide, sums: sum / pace, rest: REST / pace };
     const time = Object.values(part).reduce((a, b) => a + b, 0), most = Object.keys(part).reduce((a, b) => (part[b] > part[a] ? b : a));
     /* switches made slow hold it up when, at their fastest, something else would */
     const itself = !machine && pace < 1 && most !== 'road' && part.road >= Math.max(sum, REST);
-    const limit = itself ? 'dim' : most === 'road' && n >= FITS ? 'full' : most;
+    const limit = below.held ? 'hot' : itself ? 'dim' : most === 'road' && n >= FITS && high === LOWEST ? 'full' : most;
     const all = n / time, far = (KEPT + (READ - KEPT) * cheap) * ((machine ? 0 : MIND / n) + SAID);
-    const energy = beneath ? PER_GB * (MIND / n + SAID) + PER_SUM * SUMS + AWAKE / all : far + (machine ? TAKES * MIND : PER_SUM * SUMS * cheap) + AWAKE / all;
-    return { values: { ms: time * 1000, waits: part.road / time * 100, busy: (beneath ? part.sums : machine ? part.slow : sum) / time * 100, words: 1 / time, all, energy, pace }, limit, verdict: `It waits longest for: ${limit}.`, tradeoffs: ['More answers at once share what is read, and need more memory.'] };
+    const energy = below ? below.leaves + AWAKE / all : far + (machine ? TAKES * MIND : PER_SUM * SUMS * cheap) + AWAKE / all;
+    return { values: { ms: time * 1000, waits: part.road / time * 100, busy: (below ? part.sums : machine ? part.slow : sum) / time * 100, words: 1 / time, all, energy, pace, ...(below && { hottest: below.hottest }) }, limit, verdict: `It waits longest for: ${limit}.`, tradeoffs: ['More answers at once share what is read, and need more memory.'] };
   }
 };

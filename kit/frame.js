@@ -11,7 +11,7 @@ import { ROAD } from '../engines/wait.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnswers, onDaring, onAsk }) {
+export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnswers, onDaring, onHigh, onAsk }) {
   host.innerHTML = '';
   /* the dial: how a layer looks on the stack, then the four levels, and a knob that sits wherever it is, between stops too */
   const dial = el('nav', 'dial');
@@ -43,6 +43,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
     answers: { name: 'atOnce', set: v => onAnswers(Math.round(2 ** (v * top))), at: v => Math.log2(v) / top, show: v => v.toLocaleString('en-US') },
     road: { name: 'widen', set: v => { const w = Math.min(PULL.road.max, PULL.road.min * Math.exp(v * wideTop)); onRoad(Math.abs(Math.log(w / ROAD)) < 0.05 ? ROAD : w); }, at: v => Math.log(v / PULL.road.min) / wideTop, show: PULL.road.show },
     daring: { name: 'daring', set: v => onDaring(Math.round(v * PULL.daring.max * 10) / 10), at: v => v / PULL.daring.max, show: PULL.daring.show },
+    high: { name: 'higher', set: v => onHigh(Math.round(PULL.high.min + v * (PULL.high.max - PULL.high.min))), at: v => (v - PULL.high.min) / (PULL.high.max - PULL.high.min), show: PULL.high.show },
     supply: { name: 'lower', set: v => onSupply(Math.round((PULL.supply.min + v * (PULL.supply.max - PULL.supply.min)) * 100) / 100), at: v => (v - PULL.supply.min) / (PULL.supply.max - PULL.supply.min), show: PULL.supply.show }
   };
   let kind = 'answers';
