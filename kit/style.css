@@ -407,6 +407,8 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .spine-name { font-size: 20px; gap: 9px; }
   .spine-name i { width: 26px; height: 10px; }
   .spine-name b { opacity: calc(1 - 1.6 * var(--g, 0)); }
+  /* beside the picture only the small plates are left of the names, and only they are touched: the picture is right beside them */
+  body:not(.whole) .spine-name { pointer-events: none !important; } body:not(.whole) .spine-name i { position: relative; pointer-events: auto; } body:not(.whole) .spine-name i::after { content: ""; position: absolute; inset: -20px -14px; }
   .spine-across { display: none; }
   .at-layer { display: inline; }
   body.stack .label.token { font-size: 10px; }
