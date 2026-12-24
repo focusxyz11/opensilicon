@@ -1,31 +1,28 @@
-/* The atlas: the one register of the lab. Everything it shows has an address, `place/level`, and is listed here and
-   nowhere else (the things in each picture: lab/things.js). The page, the spine, the dial, search, the tests and MAP.md read it.
+/* The atlas: the one register of the lab. Everything it shows has an address, `place/level`, listed here and nowhere else
+   (the things in each picture: lab/things.js), and everything else reads it.
 
-   The computer is a stack of layers, each made of the one below it (LAYERS). A place is one of
-   them, or the whole stack, or a stop on the way between two of them.
+   A place is one of the layers of the stack, each made of the one below it (LAYERS), the whole of it, or a stop between two:
+   id; layer, which of the eight, from the top (the whole and the wires have none); zoom, where it stands on the way down
+   at Real, and until, where the next one takes over; levels, `stack` and those of kit/levels.js that are built, each with
+   from, where its numbers come from (named in words/en/lab.js), leads, the addresses its smaller questions lead to, in the
+   order its words ask them, and pull, what the one control changes there if it is not the voltage.
+   At Real a place may also be followed through: `follow` lists what (FOLLOWS), and the levels with words of their own
+   there, `place/level+heat`; at the others it says what it says at Real.
+   asks: the big questions met there, one at a time, another each time; one that fits what the visitor is doing comes first
+   (`when`).
 
-   A place: id; layer, which of the eight it is, from the top (the whole stack and the wires have none); zoom, where it
-   stands on the way down at Real, and until, where the next one takes over; levels, `stack` and those of kit/levels.js that are built, each with
-   from, where its numbers come from (named in words/en/lab.js), leads, the addresses its smaller questions lead to, in
-   the order its words ask them, and pull, what the one control changes there if it is not the voltage.
-   At Real a place may also be followed through: `follow` lists what (FOLLOWS), and the levels where it has its own words
-   there; at the others it says what it says at Real. That is `place/level+heat`.
-   asks: the big questions met at a place, one at a time, another the next time; one that is
-   touched by what the visitor is doing comes first (`when`, below).
-
-   And there is more than one machine (MACHINES). Every one but today's is an answer to one of its
-   problems, carried through the same eight layers: `place/stack~machine`. */
+   Every machine (MACHINES) but today's answers one of its problems, carried through the same eight layers:
+   `place/stack~machine`. */
 
 import { LEVEL_IDS } from '../kit/levels.js';
 
-/* what a visitor can take along */
 export const FOLLOWS = ['heat'];
 export const STACK = 'stack', HOME = 'whole/stack';
 
 export const PLACES = [
   { id: 'whole', levels: { stack: { from: ['gpu', 'busy', 'takes', 'word'], leads: ['package/stack', 'mind/stack', 'atom/stack'] } } },
-  { id: 'mind', layer: 0, asks: ['emergence', 'trust', 'copy', 'humans'], levels: { stack: { from: ['busy'], leads: ['package/stack', 'machine/stack'] } } },
-  { id: 'machine', layer: 1, asks: ['efficiency', 'whole', 'body', 'compute'], levels: { stack: { from: ['server'], leads: ['package/stack', 'chip/real+heat'] } } },
+  { id: 'mind', layer: 0, zoom: -0.3, until: -0.22, asks: ['emergence', 'trust', 'copy', 'humans'], levels: { stack: { from: ['busy'], leads: ['mind/larger', 'package/stack', 'machine/stack'] }, larger: { from: ['tiny', 'gemma'], leads: ['mind/stack', 'package/stack', 'machine/real'], pull: 'daring' } } },
+  { id: 'machine', layer: 1, zoom: -0.14, until: -0.05, asks: ['efficiency', 'whole', 'body', 'compute'], levels: { stack: { from: ['server'], leads: ['machine/real', 'package/stack', 'chip/real+heat'] }, real: { from: ['server', 'air'], leads: ['package/real', 'machine/real+heat'], pull: 'answers' } }, follow: { heat: { real: { from: ['air', 'takes'], leads: ['chip/real+heat', 'machine/real', 'mind/larger'] } } } },
   { id: 'package', layer: 2, zoom: 0, until: 0.07, asks: ['geometry', 'moore', 'efficiency', 'time'], levels: { stack: { from: ['gpu', 'busy', 'growth'], leads: ['package/stack~adds', 'chip/stack', 'mind/stack'] }, real: { from: ['gpu', 'stacks', 'under', 'edge'], leads: ['package/cutaway', 'chip/real', 'package/stack'] }, cutaway: { from: ['stacks', 'apart', 'under', 'edge', 'bumps'], leads: ['package/stack~adds', 'chip/real'] } },
     follow: { heat: { real: { from: ['energy'], leads: ['chip/real+heat', 'package/stack'] } } } },
   { id: 'chip', layer: 3, zoom: 0.12, until: 0.2, asks: ['whole', 'perfect', 'trust', 'geometry'], levels: { stack: { from: ['gpu', 'plan', 'busy'], leads: ['blocks/stack', 'chip/real'] }, real: { from: ['gpu', 'plan', 'sky'], leads: ['package/stack', 'blocks/real', 'chip/real+heat'] } }, follow: { heat: { real: { from: ['energy', 'sky'], leads: ['blocks/real+heat', 'switch/real+heat'] } } } },
@@ -57,14 +54,15 @@ export const PLACES = [
   { id: 'atom', layer: 7, zoom: 1.3, until: 1.3, asks: ['nature', 'physics', 'digital', 'build'], levels: { stack: { from: ['crystal'], leads: ['switch/stack', 'atom/real', 'mind/stack'] }, real: { from: ['crystal', 'ibm'], leads: ['chip/real', 'switch/cutaway'] } },
     follow: { heat: { real: { from: [], leads: ['switch/idea+heat', 'chip/real+heat'] } } } }
 ];
-/* the eight layers, from the top; and the ones that lie on the way down at Real, in the order it meets them */
-export const LAYERS = PLACES.filter(p => p.layer !== undefined), DIVE = PLACES.filter(p => p.zoom !== undefined);
+/* the layers, from the top; the places that can be gone into; and those on the way down at Real, in its order. The Mind has
+   no size and so no Real: the way into it is its plate */
+export const LAYERS = PLACES.filter(p => p.layer !== undefined), INSIDE = PLACES.filter(p => p.zoom !== undefined), DIVE = INSIDE.filter(p => p.levels.real);
 
 /* The machines. answers: the trouble of today's machine it is an answer to; troubles: what can hold a machine up, as its
    engine says it (engines/wait.js), and the layer where that lies; changes: the layers it exchanges, drawn in
-   places/stack/<id>.js, all others being today's; says: the whole of it and every layer, changed or not, with from and
+   places/stack/<id>.js, all others being today's; says: the whole of it and every layer, with from and
    leads as above. */
-/* what a hand can change in today's machine, one layer at a time */
+/* what a hand can change in today's machine */
 export const SLIDERS = { package: 'road', switch: 'supply' };
 export const MACHINES = [
   { id: 'today', troubles: { road: 'package', full: 'package', sums: 'chip', rest: 'chip', dim: 'switch', dies: 'switch' }, changes: [] },
@@ -83,9 +81,8 @@ export const MACHINES = [
   }
 ];
 
-/* The big questions. Each opens on a picture of its own that is moved by hand (questions/<id>.js), and is never
-   answered. when: what a visitor may be doing that brings it up, following the heat or having broken chips; meets: the
-   questions it runs into. More are added as they are good enough to show, and no page ever lists them all. */
+/* The big questions. Each opens on a picture of its own, moved by hand (questions/<id>.js). when: what a visitor may be
+   doing that brings it up, following the heat or having broken chips; meets: the questions it runs into. */
 export const QUESTIONS = [
   { id: 'perfect', when: 'broken', meets: ['whole', 'trust', 'moore'] },
   { id: 'digital', meets: ['physics', 'fluid', 'time'] },
@@ -108,39 +105,39 @@ export const QUESTIONS = [
 export const asksOf = place => PLACES.find(p => p.id === place).asks ?? [];
 export const placesOf = q => PLACES.filter(p => p.asks?.includes(q)).map(p => p.id);
 
-/* where an address is, on every dial of the world at once (kit/app.js): up, 1 on the stack and 0 inside a place; open, 0
+/* where an address is, on every dial (kit/app.js): up, 1 on the stack and 0 inside a place; open, 0
    the whole pile and 1 one plate; deep, which layer; zoom and level, where inside; made, which machine. Wires count with the layer over them */
 function where(p, l, m = 0) {
-  const over = DIVE.findLast(d => d.layer !== undefined && d.zoom <= (p.zoom ?? -1));
+  const over = INSIDE.findLast(d => d.layer !== undefined && d.zoom <= (p.zoom ?? -1));
   return { up: l === STACK ? 1 : 0, open: p.id === 'whole' ? 0 : 1, deep: p.layer ?? over?.layer ?? 0, zoom: p.zoom ?? null, level: Math.max(0, LEVEL_IDS.indexOf(l)), made: m };
 }
-/* every address, from the outside in: { address, place, level, follow, machine, at, from, leads } */
+/* every address: { address, place, level, follow, machine, at, from, leads } */
 const said = (p, l, follow, own, m = 0) => ({ address: `${p.id}/${l}${follow ? `+${follow}` : ''}${m ? `~${MACHINES[m].id}` : ''}`, place: p.id, level: l, follow, machine: MACHINES[m].id, at: where(p, l, m), ...own });
 const ALL_LEVELS = [STACK, ...LEVEL_IDS];
 export const ADDRESSES = PLACES.flatMap(p => ALL_LEVELS.filter(l => p.levels[l]).map(l => said(p, l, null, p.levels[l])));
-/* and every one that has its own words while something is followed */
+/* and those with words of their own while something is followed */
 export const FOLLOWED = DIVE.flatMap(p => FOLLOWS.flatMap(f => LEVEL_IDS.filter(l => p.follow?.[f]?.[l]).map(l => said(p, l, f, p.follow[f][l]))));
-/* and every one of a machine other than today's: the whole of it, then its layers from the top */
+/* and those of every other machine: the whole of it, then its layers */
 export const MADE = MACHINES.flatMap((x, m) => (m ? PLACES.filter(p => x.says[p.id]).map(p => said(p, STACK, null, x.says[p.id], m)) : []));
 export const FINDINGS = [...ADDRESSES, ...FOLLOWED, ...MADE];
 const byAddress = new Map(FINDINGS.map(a => [a.address, a]));
 export const has = address => byAddress.has(address);
 export function find(address) { const a = byAddress.get(address); if (!a) throw new RangeError(`nothing stands at "${address}" (lab/atlas.js)`); return a; }
 
-/* what stands at a zoom and a level inside the computer, and what it says while `follow` is followed */
-export const placeAt = zoom => DIVE.find(p => zoom < p.until) ?? DIVE.at(-1);
+/* what stands at a zoom and a level inside, and what it says while `follow` is followed */
+export const placeAt = zoom => INSIDE.find(p => zoom < p.until) ?? DIVE.at(-1);
 export function standing(zoom, level = 0, follow = null) {
-  const p = placeAt(zoom), l = LEVEL_IDS[Math.round(level)] in p.levels ? LEVEL_IDS[Math.round(level)] : 'real';
+  const p = placeAt(zoom), at = LEVEL_IDS[Math.round(level)], l = at in p.levels ? at : LEVEL_IDS.find(l => l in p.levels);
   return follow && p.follow?.[follow] ? find(`${p.id}/${p.follow[follow][l] ? l : 'real'}+${follow}`) : find(`${p.id}/${l}`);
 }
-/* and what stands on the stack of a machine: a plate, or the whole of it */
+/* and what stands on the stack of a machine */
 export const onStack = (open, deep, made = 0) => find(of(open < 0.5 ? HOME : `${LAYERS[Math.max(0, Math.min(LAYERS.length - 1, Math.round(deep)))].id}/${STACK}`, made));
-/* an address on the stack, for a machine by its number */
+/* an address in a machine, by its number */
 export const of = (address, made) => (made ? `${address}~${MACHINES[made].id}` : address);
-/* the same way of looking, at another layer, if that is built; else how it looks on the stack */
+/* the same way of looking, at another layer, if that is built; else its plate */
 export const alike = (layer, level) => find(has(`${LAYERS[layer].id}/${level}`) ? `${LAYERS[layer].id}/${level}` : `${LAYERS[layer].id}/${STACK}`);
 
-/* the question to meet at a place now: one that what is happening brings up, else any; the one heard longest ago first */
+/* the question to meet at a place now: one that what is happening brings up, else the one heard longest ago */
 export function askAt(place, doing, heard) {
   const all = asksOf(place), near = all.filter(q => QUESTIONS.find(x => x.id === q).when === doing), pool = near.length ? near : all;
   return pool.length ? pool.reduce((a, q) => (heard.lastIndexOf(q) < heard.lastIndexOf(a) ? q : a)) : null;

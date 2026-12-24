@@ -11,7 +11,7 @@ import { ROAD } from '../engines/wait.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnswers, onAsk }) {
+export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnswers, onDaring, onAsk }) {
   host.innerHTML = '';
   /* the dial: how a layer looks on the stack, then the four levels, and a knob that sits wherever it is, between stops too */
   const dial = el('nav', 'dial');
@@ -41,6 +41,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
   const KINDS = {
     answers: { name: 'atOnce', set: v => onAnswers(Math.round(2 ** (v * top))), at: v => Math.log2(v) / top, show: v => v.toLocaleString('en-US') },
     road: { name: 'widen', set: v => { const w = Math.min(PULL.road.max, PULL.road.min * Math.exp(v * wideTop)); onRoad(Math.abs(Math.log(w / ROAD)) < 0.05 ? ROAD : w); }, at: v => Math.log(v / PULL.road.min) / wideTop, show: PULL.road.show },
+    daring: { name: 'daring', set: v => onDaring(Math.round(v * PULL.daring.max * 10) / 10), at: v => v / PULL.daring.max, show: PULL.daring.show },
     supply: { name: 'lower', set: v => onSupply(Math.round((PULL.supply.min + v * (PULL.supply.max - PULL.supply.min)) * 100) / 100), at: v => (v - PULL.supply.min) / (PULL.supply.max - PULL.supply.min), show: PULL.supply.show }
   };
   let kind = 'answers';
@@ -110,7 +111,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
       const k = KINDS[what], to = k.at(v), said = k.show(v);
       if (value.textContent !== said) { value.textContent = said; slider.setAttribute('aria-valuetext', said); }
       if (Math.abs(Number(slider.value) - to) > 0.012 || (document.activeElement !== slider && Math.abs(Number(slider.value) - to) > 0.002)) slider.value = to;
-      control.classList.toggle('used', !!changed || (what === 'answers' && v > 1));
+      control.classList.toggle('used', !!changed || (what === 'answers' && v > 1) || what === 'daring');
       control.classList.toggle('has-change', !!changed);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
       const seen = runs.filter(r => does[r.id]), most = Math.max(...seen.map(r => does[r.id].all)), dear = Math.max(...seen.map(r => does[r.id].energy));

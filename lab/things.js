@@ -4,7 +4,9 @@
    lists only the layers it changes. What is followed changes nothing: it is the same things */
 export const THINGS = {
   'mind/stack': 'words layers looks next machine',
+  'mind/larger': 'words looks chances next',
   'machine/stack': 'cooler supply between package',
+  'machine/real': 'cooler supply between package fans board computer',
   'package/stack': 'memory road chip',
   'package/real': 'chip memory road blank silicon board frame charge',
   'package/cutaway': 'memory chip skin road silicon through power smallBumps largeBumps board',
@@ -39,6 +41,19 @@ export const THINGS = {
    also: the same thing met elsewhere under another key. The same key at another level of a place is found by itself, and
    what it touches is named in its story */
 export const LINKS = {
+  'mind.words': { asks: 'time' },
+  'mind.layers': { also: ['mind/larger.looks'], asks: 'emergence' },
+  'mind.looks': { asks: 'emergence' },
+  'mind.chances': { tries: 'daring', asks: 'humans' },
+  'mind.next': { also: ['mind/larger.chances'], asks: 'trust' },
+  'mind.machine': { also: ['machine/real.package'], asks: 'copy' },
+  'machine.cooler': { tries: 'answers', asks: 'geometry' },
+  'machine.fans': { tries: 'answers' },
+  'machine.supply': { also: ['topwires/real.power'], asks: 'efficiency' },
+  'machine.between': { also: ['package/stack.road', 'chip/stack.io'] },
+  'machine.package': { also: ['package/stack.chip'] },
+  'machine.board': { also: ['wiring/real.published'] },
+  'machine.computer': { also: ['mind/stack.words'], asks: 'body' },
   'package.road': { tries: 'road', asks: 'geometry' },
   'package.memory': { tries: 'answers' },
   'package.chip': { also: ['chip/stack.logic'] },
