@@ -2,11 +2,14 @@
    lab by one line here. kit/app.js asks them all the same few things and knows nothing else about them.
 
    A place is a function (stage, kit) that returns
+     group           all it draws, in one group; it sets its own `visible` in every update
      update(state)   draws it, and says how it is looked at: null when it is not in view, else { by, span, center, tilt,
                      turn, aside, alone }. by: 0 to 1, how far its own camera holds, between the way's and its own;
-                     alone: nothing else of the inside is drawn. A thing left out stays as the way has it
+                     alone: 1 when nothing else of the inside is drawn, and between 1 and 0 while it is laid over what comes
+                     next, seen from the same place. A thing left out stays as the way has it
      holds(zoom, level)   whether what is under the pointer is its to say
-     pick(o, d, values)   { ...part(place, id, values), boxes, proud, act }, or null
+     pick(o, d, values)   { ...part(place, id, values), boxes, proud, act }, or null; act: { go: an address } or { run: a
+                     function }, or what else kit/app.js knows (act)
      labels()        [{ id, text, at, w }]
      bars()          [{ from, to, text, w }]
    state: { zoom, level, weights, style, heat, dt, still, held, into, away, small, size, unit, room, set, values, wait }.
