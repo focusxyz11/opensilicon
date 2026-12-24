@@ -19,7 +19,7 @@ const opened = id => { try { const all = JSON.parse(localStorage.getItem(KEY)) ?
 
 export function hands(id, first, dial) {
   const s = { ...first, turn: 0 }, page = typeof document !== 'undefined';
-  let canvas = null, box = null, held = null, over = null, on = 0, mine = false, keyed = false, last = null, paint = null, args = null, next = 0, before = 0, moving = false;
+  let canvas = null, box = null, held = null, over = null, on = 0, mine = false, keyed = false, last = null, paint = null, args = null, next = 0, before = 0, moving = false, left = false;
   let things = [], ways = [], links = [];
   const eased = new Map();
 
@@ -46,12 +46,16 @@ export function hands(id, first, dial) {
     if (moving) again();
   }
 
+  /* whoever goes out through the picture finds it as it was: Back leads to the layer, and again to the question, and what
+     the hand had made of it is kept */
+  function leave() { left = true; history.replaceState(null, '', location.hash); }
+
   /* the ways out are links that lie over the picture */
   function lay() {
     while (links.length > ways.length) links.pop().remove();
     ways.forEach((w, k) => {
       let a = links[k];
-      if (!a) { a = links[k] = document.createElement('a'); Object.assign(a.style, { position: 'absolute', width: 'auto', margin: '0', padding: '4px 0', font: '600 13.5px/1.2 Inter, system-ui, sans-serif', color: 'var(--accent-ink)', textDecoration: 'none', textUnderlineOffset: '3px', whiteSpace: 'nowrap' }); for (const [e, d] of [['pointerenter', 'underline'], ['focus', 'underline'], ['pointerleave', 'none'], ['blur', 'none']]) a.addEventListener(e, () => { a.style.textDecoration = d; }); canvas.after(a); }
+      if (!a) { a = links[k] = document.createElement('a'); Object.assign(a.style, { position: 'absolute', width: 'auto', margin: '0', padding: '4px 0', font: '600 13.5px/1.2 Inter, system-ui, sans-serif', color: 'var(--accent-ink)', textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '3px', whiteSpace: 'nowrap' }); for (const [e, d] of [['pointerenter', '2px'], ['focus', '2px'], ['pointerleave', '1px'], ['blur', '1px']]) a.addEventListener(e, () => { a.style.textDecorationThickness = d; }); a.addEventListener('click', leave); canvas.after(a); }
       if (a.textContent !== w.text) a.textContent = w.text;
       const to = hashOf(w.address); if (a.getAttribute('href') !== to) a.setAttribute('href', to);
       a.style.left = `${(canvas.offsetLeft + w.x).toFixed(1)}px`; a.style.top = `${(canvas.offsetTop + w.y - 4).toFixed(1)}px`; a.style.translate = w.align === 'c' ? '-50% 0' : w.align === 'r' ? '-100% 0' : '0 0';
@@ -62,14 +66,12 @@ export function hands(id, first, dial) {
     canvas = c; links = [];
     let from = null;
     const go = p => { const q = [p[0] + from[0], p[1] + from[1]], t = things.find(t => t.name === held.name); t?.to?.([clamp(q[0], 0, c.clientWidth), clamp(q[1], 0, c.clientHeight)], s); };
-    /* the words under the picture may take a line more when something is met: the picture waits with that until the hand lets go */
-    const keep = yes => { const w = yes ? `${c.clientHeight}px` : ''; c.style.height = w; c.style.flex = yes ? 'none' : ''; };
     /* before kit's own hand: it goes on to draw, and to say what came of it */
     c.addEventListener('pointerdown', e => {
       const p = point(e), t = under(p);
       keyed = false;
       if (!t) { e.stopImmediatePropagation(); return; }
-      held = t; mine = true; keep(true); on = things.indexOf(t); over = null;
+      held = t; mine = true; on = things.indexOf(t); over = null;
       from = t.at && !t.jumps ? [t.at[0] - p[0], t.at[1] - p[1]] : [0, 0];
       if (t.press) t.press(s, p); else go(p);
       c.style.cursor = 'grabbing';
@@ -81,7 +83,7 @@ export function hands(id, first, dial) {
       c.style.cursor = t ? (t.press ? 'pointer' : 'grab') : 'default';
       if (name !== over) { over = name; again(); }
     }, true);
-    for (const k of ['pointerup', 'pointercancel']) c.addEventListener(k, () => { held = null; mine = false; keep(false); c.style.cursor = 'grab'; again(); });
+    for (const k of ['pointerup', 'pointercancel']) c.addEventListener(k, () => { held = null; mine = false; c.style.cursor = 'grab'; again(); });
     c.addEventListener('pointerleave', () => { if (over && !held) { over = null; again(); } });
     c.addEventListener('blur', again);
     c.addEventListener('keydown', e => {
@@ -93,12 +95,17 @@ export function hands(id, first, dial) {
       if (t.press) t.press(s, t.at); else t.to?.([t.at[0] + d[0] * t.by[0], t.at[1] + d[1] * t.by[1]], s);
     }, true);
     c.addEventListener('keydown', () => { mine = false; });
-    /* the words round the picture take their room a moment after it is drawn first: then it is drawn again, in its own shape */
-    new ResizeObserver(() => { const d = Math.min(2, devicePixelRatio || 1); if (c.isConnected && Math.abs(c.height - c.clientHeight * d) > 1) dispatchEvent(new Event('resize')); }).observe(c);
+    /* the words round the picture take their room a moment after it is drawn first, and one more line when something is met:
+       it takes the height that is left once they stand, with a line to spare on a narrow page, and keeps it until the window
+       changes, so that nothing moves away from the hand */
+    let size = '';
+    const said = c.parentElement?.querySelector('.ask-verdict');
+    const fit = () => { if (!c.isConnected) { removeEventListener('resize', fit); return; } const now = `${innerWidth} ${innerHeight}`; if (now === size || !c.clientHeight) return; size = now; if (said) said.style.minHeight = innerWidth <= 900 ? '2.8em' : ''; c.style.flex = c.style.height = ''; const h = c.clientHeight; c.style.flex = 'none'; c.style.height = `${h}px`; dispatchEvent(new Event('resize')); };
+    addEventListener('resize', fit); requestAnimationFrame(fit); document.fonts?.ready.then(() => { size = ''; fit(); });
   }
 
   return {
-    begin(start) { Object.assign(s, first); eased.clear(); last = null; held = over = null; on = 0; s.turn = page ? opened(id) : 0; return start; },
+    begin(start) { if (left) { left = false; return last; } Object.assign(s, first); eased.clear(); last = null; held = over = null; on = 0; s.turn = page ? opened(id) : 0; return start; },
     state(u, v = 0.5) { if (!mine && (!last || last[0] !== u || last[1] !== v)) dial(u, v, s); last = [u, v]; return s; },
     draw(f) { paint = f; return (g, o, say, i) => { args = [g, o, say, i]; if (g.c.canvas !== canvas) take(g.c.canvas); if (next) { cancelAnimationFrame(next); next = 0; } show(); }; },
     s

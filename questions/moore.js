@@ -51,7 +51,7 @@ export default {
       if (o.yours) { const p = [X(END), clamp(Y(at(END)), B.y + (wide ? 8 : 38), foot)]; h.hold('bend', { at: p, on: [p[0] - 30, p[1] - 34, 60, 68], to: ([, q], s) => { const y = Math.max(q, B.y + (wide ? 8 : 38)); s.bend = clamp((3 + 13 * (foot - y) / (foot - B.y)) / Math.log10(2) - Math.log2(o.at(LAST)), 0, 40) / (END - LAST); }, by: [0, B.h / 60] }); g.knob(...p); }
     } else c.restore();
     /* the chip this lab is about, a little later than the last of these */
-    if (i.which === 0) { g.dot(X(HERE[0]), Y(HERE[1]), 4.5, P.ink); h.way(wide ? X(LAST) + 14 : B.x + B.w, Y(HERE[1]) + (wide ? -24 : 14), say('labels.here'), 'chip/real.chip', wide ? 'l' : 'r'); }
+    if (i.which === 0) { g.dot(X(HERE[0]), Y(HERE[1]), 4.5, P.ink); h.way(X(LAST) + (wide ? 4 : -10), Y(HERE[1]) + (wide ? -28 : -30), say('labels.here'), 'chip/real.chip', 'r'); }
     [[6, 'million'], [9, 'billion'], [12, 'trillion']].forEach(([e]) => word_(B.x, Y(10 ** e) - 18, big(10 ** e)));
     h.way((X(LAST) + X(2041)) / 2, B.y + 8, say('labels.future'), 'chip/stack~adds.banks', 'c');
     /* the two kinds: the other one is taken by a click on its cloud, or on its name */

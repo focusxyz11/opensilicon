@@ -116,7 +116,7 @@ export default {
     dare: 'Add 32 bits, with every case tried within a day.',
     won: 'All of it tried, by {score}.',
     lost: 'Not yet.',
-    reads: { all: 'to try them all', machines: 'trying', joins: 'to trust' },
+    reads: { all: 'to try them all', machines: 'machines at it', joins: 'joins on trust' },
     labels: { all: 'every pair of numbers an adder could meet', tried: 'tried in one day', bits: '{n} bits', wrong: 'a wrong answer', join: 'the carry from piece to piece', gaveOne: 'one machine', gave: '{n} machines', cut: '{by}, in {n} pieces' },
     chip: 'A chip has far more cases than anyone could try, and is made with tools, in factories, by people its user never meets.',
     ai: 'Now AI writes designs and AI checks them, and both are too large to look inside.',

@@ -74,7 +74,7 @@ export default {
 
     const last = BLADES.reduce((a, k) => (i[k] > i[a] ? k : a)), deep = Math.abs(i[last]) < half ? R * tilt * s * Math.sqrt(1 - (i[last] / half) ** 2) : R * tilt * s * 0.35;
     h.way(Math.min(X(i[last]) + 10, B.x + B.w), high - deep - 34, say('labels.coolant'), 'machine/real.cooler', wide ? 'c' : 'r');
-    const [wx, wy, side] = wide ? [X(-half) - 24, high - 8, 'r'] : [B.x, low + R * tilt * s + 16, 'l'];
+    const wy = low + R * tilt * s + 16, [wx, side] = wide ? [X(0), 'c'] : [B.x, 'l'];
     if (i.uneven) h.way(wx, wy, say('labels.busy'), 'chip/stack.logic', side); else h.way(wx, wy, say('labels.trip'), 'chip/larger.number', side);
   })
 };
