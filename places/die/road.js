@@ -39,7 +39,7 @@ export const PLACES = BLOCKS.flatMap(b => {
 /* the way from one place to another, as the corners it turns at; the fewer corners, the better, where it is as long. A
    place on the way itself is { at, exits } too */
 export function wayTo(from, to) {
-  const [a, b] = [from.at, to.at], tidy = list => list.filter((p, i) => !i || Math.hypot(p[0] - list[i - 1][0], p[1] - list[i - 1][1]) > 1e-6).filter((p, i, l) => !i || i === l.length - 1 || !((l[i - 1][0] === p[0] && p[0] === l[i + 1][0]) || (l[i - 1][1] === p[1] && p[1] === l[i + 1][1])));
+  const [a, b] = [from.at, to.at], near = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1e-6, tidy = list => list.filter((p, i) => !i || i === list.length - 1 || !(near(p, list[i - 1]) || near(p, list.at(-1)))).filter((p, i, l) => !i || i === l.length - 1 || !((l[i - 1][0] === p[0] && p[0] === l[i + 1][0]) || (l[i - 1][1] === p[1] && p[1] === l[i + 1][1])));
   if (from.cluster >= 0 && from.cluster === to.cluster) return tidy([a, [b[0], a[1]], b]);   // among neighbours the wires go straight over the cores
   const nodes = [a, b, ...from.exits, ...to.exits, ...ALONG.flatMap(x => ACROSS.map(z => [x, z]))], first = nodes.map(() => null), cost = nodes.map((_, i) => (i ? Infinity : 0)), open = new Set(nodes.keys());
   const lane = (p, q) => (p[0] === q[0] && ALONG.includes(p[0])) || (p[1] === q[1] && ACROSS.includes(p[1]));

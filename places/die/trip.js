@@ -25,11 +25,11 @@ const nearest = (kind, core, x, z) => PLACES.filter(p => p.kind === kind && p.co
 /* where it goes by itself, until a hand sends it: from the edge to a calculator, and back */
 const EDGE = nearest('io', false, -13.5, 2.5), BY_ITSELF = [[4.5, -4.5], [-3.5, 1.5], [7.5, 7.5], [2, -11]].map(([x, z]) => nearest('logic', true, x, z));
 
-/* where it stands in the room [x0, y0, x1, y1] that the words leave it. unit: how many pixels a span is */
-const TILT = 0.86, FLAT = 0.75;            // how tall it is against its width, seen from there
+/* where it stands in the room [x0, y0, x1, y1] that the words leave it: seen the flatter, the wider the room is against its
+   height, so that it is always as large as it can be. unit: how many pixels a span is */
 export function view([x0, y0, x1, y1], unit) {
-  const wide = Math.max(60, Math.min(x1 - x0, (y1 - y0) / FLAT));
-  return { span: SIDE * 1.1 * N * unit / wide, center: [0, UP, 0.2 * N], tilt: TILT, turn: 0, wide, at: [(x0 + x1) / 2, (y0 + y1) / 2] };
+  const room = Math.max(60, x1 - x0), high = Math.max(20, (y1 - y0) * 0.94), flat = Math.max(0.52, Math.min(0.76, high / Math.min(room, 760))), wide = Math.min(room, high / flat);
+  return { span: SIDE * 1.1 * N * unit / wide, center: [0, UP, 0.2 * N], tilt: Math.asin(flat), turn: 0, wide, flat, at: [(x0 + x1) / 2, (y0 + y1) / 2 - high * 0.03] };
 }
 
 /* a trip in numbers, at a voltage */
@@ -55,7 +55,7 @@ export function createTrip(stage, kit) {
   const mesh = b.done(), hide = i => { if (b.box(i)) b.set(i, null); };
 
   /* the number: where it is or goes, by which way, how many ticks it has been under way; what lit up last; and what was spent */
-  let at = EDGE, going = null, now = 0, ticks = 0, rested = 0, turn = 0, mine = false, supply = V_TOP, shown = 0, opened = -1, small = false, last = null, spent = { way: 0, adds: 0 }, lit = null, light = 0, start = null;
+  let at = EDGE, going = null, asked = 0, now = 0, ticks = 0, rested = 0, turn = 0, mine = false, supply = V_TOP, shown = 0, opened = -1, small = false, last = null, spent = { way: 0, adds: 0 }, lit = null, light = 0, start = null;
   const spots = Array.from({ length: BITS }, () => [0, 0]);
 
   /* the sixteen wires of a way: each runs beside the middle of it and turns where it turns. side: which way round, so that no bit changes places */
@@ -124,6 +124,7 @@ export function createTrip(stage, kit) {
       PLACES.forEach((p, i) => { const q = drawn(p.box, open); p.now = q; b.set(tiles[i], nm(q[0] + 0.05, q[1] - 0.05, 0.1 * lift, highOf(p) * lift, q[2] + 0.05, q[3] - 0.05)); });
     }
 
+    asked = Math.max(0, asked - 1);
     const run = level > 1.95 && !held;
     if (run) {
       now += dt;
@@ -169,9 +170,9 @@ export function createTrip(stage, kit) {
       let s = want;
       if (going) { s = start ? start[k].map((v, i) => mix(v, want[i], on)) : want; const end = lying(going.to, k); s = s.map((v, i) => mix(v, end[i], off)); }
       spots[k] = s;
-      const h = 0.175, high = one ? 1 : 0.28, y = ROAD + 0.12 + 0.35 * (going ? Math.max(1 - on, off) : 1);
+      const h = 0.175, high = one ? 1 : 0.4, y = ROAD + 0.12 + 0.35 * (going ? Math.max(1 - on, off) : 1);
       b.set(q, by > 0.5 ? nm(s[0] - h, s[0] + h, y, y + high * smooth(0.5, 1, by), s[1] - 0.24, s[1] + 0.24) : null);
-      b.tint(q, 'moves', 'edge', one ? 0 : 0.55);
+      b.tint(q, 'moves', 'edge', one ? 0 : 0.4);
     });
     PLACES.forEach((p, i) => { const mine_ = p === lit ? light : 0, tone = p.kind === 'logic' ? 'work' : p.kind === 'memory' ? 'memory' : 'moves', lying_ = !going && p === at ? 0.5 : 0; b.tint(tiles[i], TONE(p), tone, Math.max(mine_, lying_ * (p.kind === 'logic' ? 0.7 : 1))); });
     b.send();
@@ -187,10 +188,12 @@ export function createTrip(stage, kit) {
     const x = p[0] / N, z = p[2] / N, off = ([x0, x1, z0, z1]) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1));
     if (Math.max(Math.abs(x), Math.abs(z)) > SIDE / 2 + 0.4) return null;
     const to = PLACES.reduce((a, b) => (off(b.now) < off(a.now) ? b : a));
-    if (off(to.now) > (small ? 1.6 : 0.5) || to.kind === 'other') return null;
+    if (off(to.now) > (small ? 1.6 : 0.5)) return null;
     const q = to.now, box = nm(q[0] + 0.03, q[1] - 0.03, highOf(to), highOf(to) + 0.03, q[2] + 0.03, q[3] - 0.03), here = to === at && !going, proud = 0.02 * N, key = { logic: 'Logic', memory: 'Memory', io: 'Io' }[to.kind], act = { do: () => send(to) };
+    if (to.kind === 'other') return { ...part('blocks', 'other', v), boxes: [box], proud, act: null };
     if (here) return { ...part('chip', `here${key}`, v), boxes: [box], proud, act: to.kind === 'logic' ? act : null };
     if (going) return { ...part('chip', `later${key}`, v), boxes: [box], proud, act };
+    asked = 12;   // its own trip is told by the number no longer, while another one is asked about
     const way = wayTo(at, to), legs = way.slice(1).map((q, i) => { const p = way[i], h = 0.07; return nm(Math.min(p[0], q[0]) - h, Math.max(p[0], q[0]) + h, ROAD + 0.06, ROAD + 0.1, Math.min(p[1], q[1]) - h, Math.max(p[1], q[1]) + h); });
     return { ...part('chip', `to${key}`, { ...v, ...inWords(costOf(way, supply)) }), boxes: [box, ...legs], proud, act };
   }
@@ -202,7 +205,7 @@ export function createTrip(stage, kit) {
     const x = spots.reduce((s, p) => s + p[0], 0) / BITS, z = spots.reduce((s, p) => s + p[1], 0) / BITS, c = going?.cost ?? last;
     const names = NAMES.filter(([, p]) => Math.hypot(p.at[0] - x, p.at[1] - z) > 5).map(([id, p]) => ({ id, text: word(`chip.labels.${id}`), at: [p.at[0] * N, UP + highOf(p) * N, p.at[1] * N], w: small ? 0 : 0.85, on: true }));
     /* what this trip takes, at the number itself */
-    return c && !small ? [{ id: 'trip', text: took(c), at: [x * N, UP + (ROAD + 1.9) * N, z * N], w: 1 }, ...names] : names;
+    return c && !small ? [{ id: 'trip', text: took(c), at: [x * N, UP + (ROAD + 1.9) * N, z * N], w: asked ? 0 : 1 }, ...names] : names;
   }
   /* and what all of it has taken so far; where there is no room for a name at the number, first what this trip takes */
   const telling = () => shown > 0 ? { show: smooth(0.7, 1, shown), on: !!going, text: small && going ? took(going.cost) : spent.way || going ? word('chip.trip.sofar', { way: adds(spent.way + (going ? runEngine(trip, { far: Math.min(going.cost.far, Math.floor(ticks) * STRETCH), supply }).values.energy : 0)), adding: adds(spent.adds) }) : word('chip.trip.none') } : null;

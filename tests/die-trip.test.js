@@ -72,7 +72,7 @@ test('a slower clock slows it just as much, a question holds it, and with less m
 });
 
 test('all of it stands clear of the words, and what the page says of it is worked out', () => {
-  for (const room of [[255, 172, 1270, 595], [255, 172, 1110, 410], [36, 142, 372, 390]]) { const v = view(room, 800); assert.ok(v.wide <= room[2] - room[0] + 1 && v.wide * 0.75 <= room[3] - room[1] + 1 && v.wide > 250); }
+  for (const room of [[255, 172, 1270, 595], [255, 172, 1110, 410], [36, 142, 372, 390]]) { const v = view(room, 800); assert.ok(v.wide <= room[2] - room[0] + 1 && v.wide * v.flat <= room[3] - room[1] + 1 && v.wide > 250); }
   const v = valuesAt({ supply: 0.8, alive: 200, heat: 44, passes: true, reads: '0' });
   assert.deepEqual([v.tripBits, v.stretch, v.perMm, v.acrossAdds, v.askedNear, v.askedFar], ['16', '1.4 mm', '3', '80', '258', '414']);
 });
