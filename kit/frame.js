@@ -95,10 +95,10 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
 
   return {
     /* up: 1 on the stack, 0 inside a layer; level: which of the four, between two of them too; built: the ones that exist
-       here, the stack among them. One that does not is left hollow and cannot be chosen. show: 0 at the whole stack */
+       here, the stack among them. One that does not yet keeps its name, pale, and cannot be chosen. show: 0 at the whole stack */
     setLevel(up, level, built, show) {
       const at = (1 - up) * (1 + level), now = Math.round(at);
-      stops.forEach((b, k) => { const has = built.includes(STOPS[k].id); if (b.disabled === has) { const name = word(`lab.levels.${STOPS[k].id}.name`); b.disabled = !has; b.textContent = has ? name : ''; b.title = has ? '' : word('lab.frame.notYet', { level: name }); b.setAttribute('aria-label', has ? name : b.title); } b.setAttribute('aria-current', k === now ? 'true' : 'false'); });
+      stops.forEach((b, k) => { const has = built.includes(STOPS[k].id); if (b.disabled === has) { const name = word(`lab.levels.${STOPS[k].id}.name`); b.disabled = !has; b.title = has ? '' : word('lab.frame.notYet', { level: name }); b.setAttribute('aria-label', has ? name : b.title); } b.setAttribute('aria-current', k === now ? 'true' : 'false'); });
       knob.style.left = `${(at / (STOPS.length - 1)) * 100}%`;
       levels.style.opacity = show.toFixed(3);
       levels.style.visibility = show > 0.02 ? 'visible' : 'hidden';
@@ -106,7 +106,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
     /* what: which of the three it is here, and v, what that is set to; changed: what the visitor changed in today's machine, by
        its name in the race, or null; runs: { today, changed, … }, each { all, energy } or null; which: the one in view;
        left: where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
-    setControl({ what, v, changed, runs: does, which, left, gathered }) {
+    setControl({ what, v, beside, changed, runs: does, which, left, gathered }) {
       if (what !== kind || !headName.textContent) { kind = what; headName.textContent = word(`lab.frame.${KINDS[what].name}`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
       const k = KINDS[what], to = k.at(v), said = k.show(v);
       if (value.textContent !== said) { value.textContent = said; slider.setAttribute('aria-valuetext', said); }
@@ -114,7 +114,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
       control.classList.toggle('used', !!changed || (what === 'answers' && v > 1) || what === 'daring');
       control.classList.toggle('has-change', !!changed);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
-      const seen = runs.filter(r => does[r.id]), most = Math.max(...seen.map(r => does[r.id].all)), dear = Math.max(...seen.map(r => does[r.id].energy));
+      const seen = runs.filter(r => does[r.id]), most = Math.max(...[...seen.map(r => does[r.id]), ...beside].map(d => d.all)), dear = Math.max(...[...seen.map(r => does[r.id]), ...beside].map(d => d.energy));   // beside every machine there is, so that one alone is not always the longest
       for (const r of runs) {
         const d = does[r.id];
         r.b.hidden = !d;

@@ -35,7 +35,7 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 .keeps { display: none; width: fit-content; margin: 0 auto 10px; max-width: 62ch; padding: 9px 14px 10px; border-radius: 8px; background: color-mix(in srgb, var(--paper) 96%, transparent); font-size: 13.5px; line-height: 1.45; text-wrap: balance; }
 .keeps.on { display: block; }
 /* what to do from here: read on, or take something along */
-.acts { display: flex; justify-content: center; gap: 26px; margin-top: 3px; }
+.acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 26px; margin-top: 3px; }
 .follow { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--heat); cursor: pointer; border-radius: 4px; }
 .follow:hover { text-decoration: underline; text-underline-offset: 3px; }
 .level-line.new span { color: var(--accent-ink); font-weight: 600; }
@@ -303,9 +303,8 @@ body.stack:not(.whole) .control:not(.used, :hover, :focus-within) .run[aria-pres
    is set in the words */
 .levels, .scale, .control { transition: opacity 0.25s, visibility 0s; }
 body.reading .levels, body.reading .scale, body.reading .control { opacity: 0 !important; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; }
-/* a level that is not built yet here is a hollow mark: its name comes with the pointer */
-#frame .stop:disabled { min-height: 28px; cursor: default; }
-#frame .stop:disabled::before { content: ''; display: inline-block; width: 5px; height: 5px; border-radius: 50%; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 45%, transparent); vertical-align: 2px; }
+/* a level that is not built yet here keeps its name at its place, pale */
+#frame .stop:disabled { color: color-mix(in srgb, var(--ink) 34%, transparent); cursor: default; }
 .track { position: relative; height: 2px; margin: 0 10%; background: color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 1px; }
 .knob { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sky) 80%, transparent); }
 .track, .stops { transition: opacity 0.2s; }
@@ -446,7 +445,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .scale, .level-line:not(.followed) span { display: none; }
   .acts { gap: 12px; }
   .acts button { font-size: 13px !important; white-space: nowrap; }
-  .big-ask { top: 50px; width: calc(100% - 30px); padding: 4px 6px; font-size: 23px; } .big-ask.long { font-size: 18px; width: calc(100% - 30px); }
+  .big-ask { top: 50px; width: calc(100% - 30px); padding: 4px 6px; font-size: 23px; } .big-ask.long { font-size: 16.5px; line-height: 1.14; width: calc(100% - 24px); }
   /* a thing keeps the top of the page, its story the rest */
   .closer { left: 20px; right: 20px; top: 45%; bottom: 14px; width: auto; font-size: 15.5px; line-height: 1.45; } .closer-inside { margin: 0; }
   body.tries .closer, body.tries:not(.stack) .closer { bottom: 142px; }
