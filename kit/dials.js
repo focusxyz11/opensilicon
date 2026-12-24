@@ -14,7 +14,8 @@ export const DIALS = {
   up: { min: 0, max: 1, value: 1, speed: 0.55, gain: 0.9 },         // 1: on the stack, 0: inside one of its layers
   open: { min: 0, max: 1, value: 0, speed: 0.62, gain: 0.9 },       // on the stack: 0 the whole pile, 1 one plate alone
   deep: { min: 0, max: 7, value: 0, speed: 0.46, gain: 0.7 },       // which plate: a little over two seconds from one to the next
-  made: { min: 0, max: MACHINES.length - 1, value: 0, speed: 0.5, gain: 0.8 },   // which machine, by its number; between two of them their plates change, one after another
+  made: { min: 0, max: MACHINES.length - 1, value: 0, speed: 0.5, gain: 0.8 },   // which machine, by its number; it is always one of them
+  swap: { min: 0, max: 1, value: 0, speed: 0.5, gain: 0.8 },        // how far another has come in its place
   zoom: { min: INSIDE[0].zoom, max: DIVE.at(-1).zoom, value: DIVE[0].zoom, tau: 0.5, speed: 0.07 },  // inside, from the machine down to the atoms, the mind apart; 1: the switch; never faster than `speed` a second, so the way down is a journey, not a cut
   level: { min: 0, max: LEVELS.length - 1, value: 0, speed: 0.55, gain: 0.7 },   // 0: Real, to the last level; a way that is gone, too: between two of them one thing turns into another
   turn: { min: -0.7, max: 0.7, value: 0, tau: 0.18 },               // the visitor's turn of the picture, radians
