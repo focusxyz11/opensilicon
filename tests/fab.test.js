@@ -12,6 +12,11 @@ import { build, COUNT, MATTER, HALF, BACK, less } from '../places/fab/grow.js';
 import { layout, cutBox } from '../places/switch/layout.js';
 import { WAY as crystal } from '../places/fab/crystal.js';
 import { WAY as wafer, DICE, BAD } from '../places/fab/wafer.js';
+import { WAY as box } from '../places/fab/box.js';
+import { WAY as mind, readAt } from '../places/fab/mind.js';
+import { TEXT, WORDS, LAST, BEST, rightAt, saysFrom } from '../engines/learn.js';
+import lap, { lapOf, goodAfter, yearsToGood, TODAY } from '../engines/lap.js';
+import { making } from '../engines/data/making.js';
 import { DIE } from '../places/chip/size.js';
 import { LAYERS as STACK } from '../lab/atlas.js';
 import W from '../words/en/fab.js';
@@ -73,7 +78,7 @@ test('every step, matter and floor has its words, no number is typed into them, 
   for (const s of STEPS) assert.ok((s.layer === undefined ? W.steps[s.id] : W.loops[s.kind])?.lead, s.id);
   for (const m of MATTER.filter(m => m !== 'light')) assert.ok(W.matter[m]?.line, m);
   for (const k of KINDS) assert.ok(W.floors[k]?.tells, k);
-  const app = readFileSync(new URL('../fab/app.js', import.meta.url), 'utf8'), known = new Set([...app.matchAll(/(\w+)(?=: |,| \}|\})/g)].map(m => m[1]));
+  const app = ['../fab/app.js', '../fab/line.js'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n'), known = new Set([...app.matchAll(/(\w+)(?=: |,| \}|\})/g)].map(m => m[1]));
   const walk = (o, at = '') => { for (const [k, v] of Object.entries(o)) { if (typeof v === 'object') { walk(v, `${at}${k}.`); continue; } assert.doesNotMatch(v.replace('2 nm test chip', '').replace("Intel 4's", '').replace('2022', ''), /\d/, `${at}${k} types a number`); for (const [, b] of v.matchAll(/\{(\w+)\}/g)) assert.ok(known.has(b), `${at}${k}: {${b}}`); if (/\.lead$/.test(at + k)) assert.ok(v.split(/\s+/).length <= 18, `${at}${k} is long`); } };
   walk(W);
   for (const f of MAKING) { assert.ok(W.sources[f.id], f.id); assert.match(f.url, /^https:/); assert.ok(f.source && f.verified && f.kind); }
@@ -86,9 +91,9 @@ test('a rectangle with holes keeps its size', () => {
 
 test('every layer of the lab is made too: words for each, and a way between the two that stays at the same layer', () => {
   for (const { id } of STACK) assert.ok(W.layers[id]?.lead && W.layers[id].much && W.layers[id].of, id);
-  for (const id of Object.keys(W.doors)) assert.ok(STACK.some(l => l.id === id), id);
+  assert.deepEqual(Object.keys(W.doors).sort(), STACK.map(l => l.id).sort(), 'every layer can be watched while it is made');
   for (const p of ['../kit/app.js', '../fab/app.js']) assert.match(readFileSync(new URL(p, import.meta.url), 'utf8'), /createWays\(/);
-  for (const [w, way] of [['crystal', crystal], ['wafer', wafer]]) { assert.deepEqual(Object.keys(W[w].steps), way.ids); way.begins.forEach((t, i) => assert.equal(way.at(t + 1e-9).i, i)); assert.equal(way.at(1).p, 1); }
+  for (const [w, way] of [['crystal', crystal], ['wafer', wafer], ['box', box], ['mind', mind]]) { assert.deepEqual(Object.keys(W[w].steps), way.ids); way.begins.forEach((t, i) => assert.equal(way.at(t + 1e-9).i, i)); assert.equal(way.at(1).p, 1); }
 });
 
 test('the chips on a wafer are whole, apart from each other, and as large as the lab says', () => {
@@ -96,4 +101,28 @@ test('the chips on a wafer are whole, apart from each other, and as large as the
   for (const d of DICE) assert.ok(Math.hypot(Math.abs(d.x) + side / 2, Math.abs(d.z) + side / 2) <= 150);
   DICE.forEach((a, i) => DICE.slice(i + 1).forEach(b => assert.ok(Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z)) > side)));
   assert.ok(DICE.length > 55 && DICE.length < 70 && BAD.filter(Boolean).length < DICE.length / 4);
+});
+
+test('the small mind really learns: it gets better, never better than one word back allows, and speaks only what it read', () => {
+  assert.equal(W.mind.words.length, WORDS);
+  assert.ok(rightAt(0) < 0.25 && rightAt(LAST) > 0.65 && rightAt(LAST) <= BEST);
+  for (let s = 0; s + 100 <= LAST; s += 100) assert.ok(rightAt(s + 100) > rightAt(s), `after ${s} words`);
+  const read = new Set(TEXT.map((w, i) => `${w} ${TEXT[(i + 1) % TEXT.length]}`));
+  for (let start = 0; start < WORDS; start++) { const said = saysFrom(LAST, start); said.slice(1).forEach((w, i) => assert.ok(read.has(`${said[i]} ${w}`), `from ${W.mind.words[start]}`)); }
+  for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 4]]) assert.equal(readAt(a, 1), readAt(b, 0), 'no word is read twice or left out where two steps meet');
+});
+
+test('a lap of the factory: near what is published, slower the fuller it is, and more than one way to learn in time', () => {
+  const line = more => lapOf({ ...TODAY, ...more }).parts.line.days, near = (a, b, by) => assert.ok(Math.abs(a / b - 1) < by, `${a}, published ${b}`);
+  near(line(), making('one-at-a-time', 'usual'), 0.1);
+  near(line({ together: 1 }), making('one-at-a-time', 'promised'), 0.2);
+  /* the parts are the whole, and every wafer is worked on for as long, however long it waits */
+  for (const s of [TODAY, { full: 0.6, together: 4, masks: 0, pack: 0.5 }]) { const l = lapOf(s); near(l.work + l.box + l.queue + l.road, l.days, 1e-9); near(l.work, lapOf(TODAY).work, 1e-9); }
+  for (let u = 0.45; u < 0.97; u += 0.05) assert.ok(line({ full: u }) > line({ full: u - 0.05 }));
+  for (let n = 2; n <= 25; n++) assert.ok(line({ together: n }) > line({ together: n - 1 }) && lapOf({ ...TODAY, together: n }).wafers > lapOf({ ...TODAY, together: n - 1 }).wafers, 'a smaller box hurries, and costs wafers');
+  assert.ok(Math.abs(goodAfter(yearsToGood(100) * 365 / 100) - 0.8) < 1e-9);
+  /* today's line fails, one roof alone fails, one wafer at a time alone fails; and these all win */
+  const says = more => runEngine(lap, { ...TODAY, ...more }).why;
+  for (const o of [{}, { masks: 0, pack: 0 }, { together: 1 }, { full: 0.5 }]) assert.notEqual(says(o), 'works', JSON.stringify(o));
+  for (const o of [{ full: 0.7, together: 5, pack: 0 }, { full: 0.7, together: 5, masks: 0 }, { full: 0.6, masks: 0, pack: 0 }, { full: 0.8, together: 3, masks: 0, pack: 0 }]) assert.equal(says(o), 'works', JSON.stringify(o));
 });

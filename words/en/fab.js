@@ -11,10 +11,30 @@ export default {
     first: 'The ground', last: 'The mind',
     at: 'Layer {n} of {all}, from the ground'
   },
+  /* the line itself, redesigned by the visitor. The engine says which of the three stands under the picture */
+  line: {
+    door: 'What if you redesign the line?',
+    name: 'One lap takes {days} days',
+    lead: 'A factory learns once a lap. Only {work} of these days are work. The rest is waiting.',
+    slow: 'After two years, {good} of a hundred chips are good. At this pace a good line takes {years} years.',
+    few: 'After two years, {good} of a hundred chips are good. But it makes only {share}% of the wafers of today.',
+    works: 'After two years, {good} of a hundred chips are good, with {share}% of the wafers of today.',
+    dare: 'Can a new line go from {first} good chips in a hundred to {good} in two years, and still make half the wafers of today?',
+    more: 'That is one way. Is there another?',
+    moreToo: 'Another way. What does each one give up?',
+    full: 'How full the line is', together: 'Wafers in one box',
+    wafers: '{share}% of the wafers of today', alone: '{share}% of the wafers. Rapidus promises this line in {promised} days, not {usual}.', aloneShort: 'Rapidus promises this: {promised} days, not {usual}.',
+    parts: { work: 'work', box: 'waits for its box', queue: 'waits for a machine', road: 'on the road' },
+    houses: { masks: 'Masks', line: 'The line', pack: 'Package and test', back: 'What was learned goes back', packShort: 'Package' },
+    takes: '{days} days', waits: '{days} days. The boxes are waiting', far: '{days} days. Drag it closer',
+    reset: 'The line of today',
+    keeps: 'The law of queues, and how much is learned in each lap. The strip shows two years, every lap as long as it takes.',
+    guess: 'How long masks, packages and roads take, how uneven a line runs, and what handling a box costs. In the picture one box stands for many, and four rounds for a hundred.'
+  },
   /* each layer as it is made: how much, and of what, in the column; and the same told in the caption */
   layers: {
     mind: { much: 'nothing is built', of: 'it is taught', name: 'A mind is not built', lead: 'It is numbers, learned by reading. They are written into the memory below.' },
-    machine: { much: 'one box', of: 'with power and cooling', name: 'Put together', lead: 'Packages, wires, power and cooling go into one box. Here the making ends.' },
+    machine: { much: 'one box', of: 'with power and cooling', name: 'Put together', lead: 'Packages, wires, power and cooling go into one box. After this nothing more is built.' },
     package: { much: '{pieces} pieces', of: 'from different factories', name: 'Made apart, then joined', lead: 'The chip and its stacks of memory come from different factories. They meet only here.' },
     chip: { much: 'about {drawings} drawings', of: 'one on another, over months', name: 'The whole chip at once', lead: 'Every block is made at the same time, layer by layer, with many chips side by side.' },
     blocks: { much: 'more wires', of: 'layer over layer', name: 'Blocks are wiring too', lead: 'More layers of wire join the gates. Each is made just like the one before.' },
@@ -22,7 +42,7 @@ export default {
     switch: { much: '{hot} and more', of: 'its hottest moment', name: 'Billions at once', lead: 'Cover, print, carve, fill. All the really hot steps are here.' },
     atom: { much: 'one crystal', of: 'pulled out of melted silicon', name: 'It starts with one crystal', lead: 'A seed dips into melted silicon and is slowly pulled up. The atoms line up under it.' }
   },
-  doors: { atom: 'Watch the crystal grow', switch: 'Watch a switch being made', gate: 'Watch the first wires go on', blocks: 'Watch more wires go on', chip: 'Watch a wafer being printed', package: 'What if memory stood on top?' },
+  doors: { mind: 'Watch a mind being taught', machine: 'Watch it being put together', atom: 'Watch the crystal grow', switch: 'Watch a switch being made', gate: 'Watch the first wires go on', blocks: 'Watch more wires go on', chip: 'Watch a wafer being printed', package: 'What if memory stood on top?' },
   crystal: {
     way: 'From melted silicon to a wafer', first: 'Lumps of silicon', last: 'A wafer',
     keeps: 'The order, and how wide it is.',
@@ -33,6 +53,33 @@ export default {
       pull: { name: 'Pulled up, slowly', lead: 'What it touches turns solid, and every atom lines up with the seed.' },
       saw: { name: 'Sawn into slices', lead: 'One crystal, now many thin round slices: wafers.' },
       wafer: { name: 'One wafer', lead: 'Polished until it is a mirror. Every chip begins on one of these.' }
+    }
+  },
+  box: {
+    way: 'From an empty board to a machine at work', first: 'An empty board', last: 'A machine at work',
+    keeps: 'What goes in, and how many of each. Finished, it is the machine of the lab.',
+    guess: 'The order, and that everything lies on one board. A real one is built in trays, and tried after each.',
+    steps: {
+      board: { name: 'An empty board', lead: 'Only the roads are there, in copper.' },
+      packages: { name: '{packages} packages', lead: 'Each is a chip with its memory, brought from another factory.' },
+      coolers: { name: 'The coolers', lead: 'They are taller than all the rest. One is left off, so that you can look in.' },
+      between: { name: 'Switches between them', lead: 'Now every package can reach the memory of every other.' },
+      power: { name: 'Power, and the way out', lead: '{supplies} supplies at one side, the plugs to other machines at the other.' },
+      on: { name: 'Switched on', lead: 'It draws up to {draws} and weighs {weighs}. It works, and knows nothing yet.' }
+    }
+  },
+  mind: {
+    way: 'From chance to a mind', first: 'Chance', last: 'A mind of today',
+    keeps: 'Every bar, every guess and every sentence. They are worked out while you watch, by the rule that large minds learn by.',
+    guess: 'It knows eight words and looks only one word back. A real one looks back at everything, and people train it further. Of all its good sentences we picked the dice that say this one. The ground at the end should be {tiles} tiles.',
+    words: ['the', 'chip', 'memory', 'waits', 'for', 'adds', 'numbers', 'end'],
+    says: 'It says: {said}.',
+    steps: {
+      chance: { name: 'It begins with chance', lead: 'Each bar is a number: how well the word in front follows the word at the left.' },
+      read: { name: 'It guesses, and is corrected', lead: 'Blue is its guess. Orange is the word that came: that bar grows, the others shrink.' },
+      again: { name: '{k} words read', lead: 'The word that comes now gets {right} of its belief. Nobody told it a rule.' },
+      says: { name: 'Now it speaks', lead: 'It is still only {count} numbers. Click a word at the left, and it goes on from there.' },
+      many: { name: 'A mind of today', lead: 'One with {numbers} numbers read {read} pieces of words. On one chip: about {years} years.' }
     }
   },
   wafer: {
@@ -60,7 +107,7 @@ export default {
   whatIf: 'What if memory stood right on top?',
   play: 'Let time run', stay: 'Stop here',
   toSpot: 'Back to one spot',
-  onward: 'Next: {layer}',
+  onward: 'Next: {layer}', works: 'See it at work',
   again: 'Make it again',
   partly: '≈ partly our guess',
   guess: '≈ Our guess. {what}',
@@ -172,6 +219,13 @@ export default {
     'melted-silicon': 'Melted silicon: PVA TePla, who make the machines.',
     'layers-in-all': 'About {drawings} layers: ECIA.',
     'seven-pieces': 'The {pieces} pieces: SemiAnalysis.',
+    'one-box': 'What is in the box, its power and weight: NVIDIA.',
+    'small-boxes': 'Days a layer: a simulated factory (Schmidt and others).',
+    'one-at-a-time': 'One wafer at a time, {promised} days: a promise of Rapidus, not yet measured.',
+    'laps-to-learn': 'What a lap teaches: the industry roadmap (ITRS).',
+    'half-the-time': 'A factory that halved its time lost half as many chips: Mandracchia.',
+    'one-roof': 'Everything under one roof: the plan of Terafab, which has made no chip yet.',
+    'one-mind-taught': 'The {numbers} numbers, the {read} pieces and the time: Meta (Touvron and others).',
     'steps-in-all': 'A thousand steps: Semiconductor Engineering.',
     sizes: "Sizes: IBM's 2 nm test chip, and Intel 4's wiring."
   }
