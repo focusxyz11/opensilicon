@@ -25,7 +25,7 @@ export function createCloser(host, { say, still, onThing }) {
   const root = el('section', 'closer'), inside = el('div', 'closer-inside'), button = (cls, text, on) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', on); return b; };
   root.append(inside); root.inert = true; root.setAttribute('aria-live', 'polite'); host.append(root);
   let now = null, swap = 0, live = [], taking = false, leaned = null, clear = 0, boxesShown = [];
-  /* t: { key, name, story, now(), there(), acts: [{ says(), on, pressed() }], ways: [{ name, small, on }], whole, onWhole } */
+  /* t: { key, name, story, now(), there(), acts: [{ says(), on, pressed() }], from: who says so, ways: [{ name, small, on }], whole, onWhole } */
   function build(t) {
     live = [];
     const line = (cls, head, text) => { const p = el('p', cls), body = el('span'); if (head) p.append(el('b', '', head), ' '); p.append(body); let was = null; const tell = () => { const s = text(); if (s === was) return; was = s; body.replaceChildren(tied(s)); p.hidden = !s; }; tell(); live.push(tell); return p; };
@@ -34,6 +34,7 @@ export function createCloser(host, { say, still, onThing }) {
     inside.append(line('', word('lab.closer.now'), () => (t.there() ? t.now() : say('closer.absent'))));
     if (t.story.without) inside.append(line('', word('lab.closer.without'), () => t.story.without));
     if (t.story.guess) inside.append(el('p', 'guessed', word('lab.frame.guess', { what: t.story.guess })));
+    if (t.from) { const p = el('p', 'guessed'), a = el('a', 'source', say('closer.source', { who: t.from.source })); Object.assign(a, { href: t.from.url, target: '_blank', rel: 'noopener', title: t.from.value }); p.append(a); inside.append(p); }
     const ways = el('div', 'ways-on'), foot = el('div', 'closer-foot');
     ways.append(el('p', '', say('closer.ways')));
     for (const w of t.ways) { const b = button('also', w.name, w.on); b.append(el('small', '', w.small)); ways.append(b); }

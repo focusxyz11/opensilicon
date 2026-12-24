@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { STEPS, LAYERS, BEGINS, stepAt, standsAt, DONE, WIRE, doerOf } from '../engines/steps.js';
 import pile, { FLOORS, KINDS, MOST, codeOf, orderOf, judgeOrder } from '../engines/pile.js';
 import { runEngine, judge } from '../engines/contract.js';
-import { MAKING } from '../engines/data/making.js';
+import { MAKING, TOLD_BY, sourceOf } from '../engines/data/making.js';
 import { build, COUNT, MATTER, HALF, BACK, less } from '../places/fab/grow.js';
 import { layout, cutBox } from '../places/switch/layout.js';
 import { WAY as crystal } from '../places/fab/crystal.js';
@@ -22,7 +22,7 @@ import { DIE } from '../places/chip/size.js';
 import { LAYERS as STACK } from '../lab/atlas.js';
 import W from '../words/en/fab.js';
 import TOLD from '../words/en/stories/fab.js';
-import { THINGS as MADE, partsOf } from '../fab/things.js';
+import { THINGS as MADE, madeAt, partsOf } from '../fab/things.js';
 import { THINGS } from '../lab/things.js';
 import { plain } from '../fab/closer.js';
 
@@ -95,7 +95,7 @@ test('what is made can be looked at closely: a short story for every thing, and 
   assert.deepEqual(Object.keys(MADE), Object.keys(TOLD));
   for (const [room, things] of Object.entries(MADE)) {
     assert.deepEqual(Object.keys(things).sort(), Object.keys(TOLD[room]).sort(), room);
-    for (const [id, { by, of, ways: on }] of Object.entries(things)) {
+    for (const [id, { by, of, from, ways: on }] of Object.entries(things)) {
       const at = `${room}.${id}`, story = TOLD[room][id], said = ['is', 'now', 'without', 'guess'].filter(k => story[k]).map(k => story[k]).join(' ');
       assert.ok(story.is && (story.name || W.line.kinds[id] || W.line.houses[id]), at);
       assert.ok(plain(said).split(/\s+/).length < 60, `${at} is long`);
@@ -103,6 +103,8 @@ test('what is made can be looked at closely: a short story for every thing, and 
       for (const to of tiesIn(said)) assert.ok(to !== id && things[to], `${at} leads to ${to}`);
       if (by) assert.ok(isStep(room, by), `${at} comes in ${by}`);
       if (of) assert.ok(W.line.kinds[of], at);
+      /* who says so; only what is our own sum or our own drawing has nobody */
+      if (['wafer.rim', 'box.road', 'mind.number'].includes(at)) assert.ok(!from, at); else { const s = sourceOf(from); assert.ok(s && /^https:/.test(s.url) && s.source && s.verified, `${at}: who says so?`); }
       assert.ok(on.length, `${at} leads nowhere`);
       for (const to of on) {
         if (!to.startsWith('#')) { const [a, k] = to.split('.'); assert.ok(THINGS[a] && (!k || THINGS[a].split(' ').includes(k)), `${at}: ${to}`); continue; }
@@ -111,6 +113,11 @@ test('what is made can be looked at closely: a short story for every thing, and 
       }
     }
   }
+  for (const f of TOLD_BY) assert.ok(Object.values(MADE).some(o => Object.values(o).some(s => s.from === f.id)), `${f.id} is not used`);
+  /* the lab and the factory lead to each other: a thing of the lab has one place where it is made, and both are there */
+  const same = Object.values(MADE).flatMap(o => Object.values(o).flatMap(s => (s.lab ?? '').split(' ').filter(Boolean)));
+  assert.equal(new Set(same).size, same.length);
+  for (const k of same) { const [place, id] = k.split('.'), p = partsOf(madeAt(place, id)); assert.ok(Object.entries(THINGS).some(([a, l]) => a.startsWith(`${place}/`) && l.split(' ').includes(id)), k); assert.ok(isStep(p.room, p.step) && MADE[p.room][p.id], `${k}: ${madeAt(place, id)}`); }
   /* and every thing that a sentence under the picture names is there */
   for (const [room, own] of [['crystal', W.crystal.steps], ['wafer', W.wafer.steps], ['box', W.box.steps], ['join', W.join.steps], ['mind', W.mind.steps], ['spot', { ...W.steps, ...W.loops }]]) for (const [k, s] of Object.entries(own)) for (const to of tiesIn(s.lead)) assert.ok(MADE[room][to], `${room}.${k} leads to ${to}`);
 });

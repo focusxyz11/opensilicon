@@ -17,7 +17,7 @@
 
 import { find, asksOf, FINDINGS, MACHINES, MADE, PLACES, HOME, STACK } from '../lab/atlas.js';
 import { linkKey, splitThing, thingsAt } from '../lab/things.js';
-import { elsewhereOf, tellThing, touches } from './closer.js';
+import { elsewhereOf, madeLink, tellThing, touches } from './closer.js';
 import { lineOf, opening, part, storyOf, takesOf, word, wordsAt } from '../words/index.js';
 import { PULL, pulled } from '../lab/numbers.js';
 import { FACTS } from '../engines/data/facts.js';
@@ -239,6 +239,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     const a = find(t.address), s = sections.get(t.address), e = el('aside', 'page-thing'), inside = el('div'), refs = [...s.querySelectorAll(':scope > p .ref')].filter(r => r.dataset.ref === t.id), own = storyOf(a.place, t.key, a.machine), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine), ways = el('p', 'page-ways');
     inside.append(el('h4', '', said.name), tellThing(own, said.line));
     for (const to of elsewhereOf(t.address, t.id, visit.met)) { const { address, id } = splitThing(to), b = find(address), name = part(b.place, id, {}, b.machine).name; ways.append(button('', name.includes('{') ? whereabouts(b) : `${name}, ${whereabouts(b)}`, () => onThing(to))); }
+    const made = madeLink(a.place, t.id, a.machine);
+    if (made) ways.append(made);
     if (ways.children.length) inside.append(ways);
     e.append(inside);
     fillIn(e, { ...values, ...t.fill }, state);

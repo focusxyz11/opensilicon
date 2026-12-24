@@ -6,6 +6,11 @@ import { word } from '../words/index.js';
 
 const PAGES = { works: new URL('../', import.meta.url).href, made: new URL('../fab/', import.meta.url).href };
 
+/* an address as the browser shows it, with or without a thing: `switch/cutaway.gate` is `#switch-cutaway.gate` */
+export const hashOf = address => `#${address.replace(/^whole\//, '').replace(/[/+~]/g, '-')}`;
+/* one place where things are made (fab/things.js), from here */
+export const toMade = at => PAGES.made + at;
+
 export function createWays(host, now) {
   const root = document.createElement('nav'), links = {};
   root.className = 'ways';

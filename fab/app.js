@@ -17,7 +17,7 @@ import { createBoxes } from '../kit/boxes.js';
 import { createDials } from '../kit/dials.js';
 import { createTouch, first } from '../kit/touch.js';
 import { createSpine } from '../kit/spine.js';
-import { createWays } from '../kit/ways.js';
+import { createWays, hashOf } from '../kit/ways.js';
 import { createStack, PILE, viewOf } from '../places/stack/index.js';
 import { LAYERS } from '../lab/atlas.js';
 import { word } from '../words/index.js';
@@ -37,7 +37,7 @@ import { createCloser, tied, plain } from './closer.js';
 import { THINGS, meet, partsOf } from './things.js';
 import { doerOf, STEPS, BEGINS, GROWN, stepAt, standsAt } from '../engines/steps.js';
 import { FLOORS, KINDS, MOST, judgeOrder } from '../engines/pile.js';
-import { MAKING, making as figure } from '../engines/data/making.js';
+import { MAKING, sourceOf, making as figure } from '../engines/data/making.js';
 import { SIZE } from '../places/switch/size.js';
 import SAID from '../words/en/fab.js';
 import TOLD from '../words/en/stories/fab.js';
@@ -114,7 +114,7 @@ const spine = createSpine(frame, { onGo: i => pick(i), onHome: () => pick(null),
 const redo = createRedesign({ stage, kit, frame, names, say, still: () => still() });
 const beside = createBeside({ stage, redo, names, say, still: () => still() });
 const closer = createCloser(frame, { say, still: () => still(), onThing: id => look(id) });
-const toLab = at => { const url = ways_.root.querySelector('a').href; location.href = at ? `${url.split('#')[0]}#${at}` : url; };
+const toLab = at => { const url = ways_.root.querySelector('a').href; location.href = at ? url.split('#')[0] + hashOf(at) : url; };
 
 /* what is being made: names for the one or two things that are new, on the picture */
 const G = SIZE.gatePitch, MARKS = {
@@ -168,7 +168,7 @@ function storyNow() {
   return {
     key: `${room}|${id}|${room === 'line' ? '' : n ?? ''}`, name: nameOfThing(room, id), story: { ...story, is: told('is') }, there: () => boxesNow().length > 0, now: () => (kind ? say('line.kind', fill()) : told('now')),
     acts: room === 'line' ? redo.acts(id) : thing.by ? [{ says: () => say('closer.watch'), on: () => watch(thing.by) }] : [],
-    ways: thing.ways.map(wayTo), whole: say(room !== 'line' ? 'closer.whole' : thing.of ? 'closer.machine' : 'closer.factory'), onWhole: thing.of ? () => look(thing.of) : leave
+    from: thing.from ? sourceOf(thing.from) : null, ways: thing.ways.map(wayTo), whole: say(room !== 'line' ? 'closer.whole' : thing.of ? 'closer.machine' : 'closer.factory'), onWhole: thing.of ? () => look(thing.of) : leave
   };
 }
 /* the room that the story leaves of the page */

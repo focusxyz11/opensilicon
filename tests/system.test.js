@@ -8,6 +8,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { PLACES, LAYERS, DIVE, ADDRESSES, FOLLOWED, FINDINGS, FOLLOWS, MACHINES, SLIDERS, MADE, QUESTIONS, HOME, STACK, alike, askAt, asksOf, onStack, placesOf, find, standing } from '../lab/atlas.js';
+import { hashOf } from '../kit/ways.js';
 import { thingsAt } from '../lab/things.js';
 import { elsewhere } from '../kit/visit.js';
 import { map } from '../lab/map.mjs';
@@ -30,6 +31,12 @@ const files = (dir = ROOT) => readdirSync(dir).filter(n => !['.git', 'node_modul
 const read = p => readFileSync(join(ROOT, p), 'utf8');
 const ALL = files(), KB = list => list.reduce((n, p) => n + statSync(join(ROOT, p)).size, 0) / 1024;
 const V = valuesAt({ supply: 0.8, alive: 200, heat: 44, passes: true, reads: '0', least: 0.6, most: 0.67 });
+
+test('an address in the browser leads to one place only, from the lab and from the factory alike', () => {
+  assert.equal(new Set(FINDINGS.map(a => hashOf(a.address))).size, FINDINGS.length);
+  assert.equal(hashOf('switch/cutaway.gate'), '#switch-cutaway.gate');
+  for (const f of ['kit/app.js', 'fab/app.js']) assert.match(read(f), /hashOf\(/, `${f} writes an address in its own way`);
+});
 
 test('every address is whole: it stands somewhere, says everything, asks and leads on', () => {
   for (const a of FINDINGS) {
