@@ -15,7 +15,7 @@ export default {
         'What waits at the bottom?'
       ],
       keeps: 'True size.',
-      guess: 'Which wire goes where.'
+      guess: 'Which wire goes where. Only a few of them are drawn, so that the lit one can be followed.'
     }
   },
   follow: {
@@ -31,7 +31,7 @@ export default {
           'What does a single flip leave behind?'
         ],
         keeps: 'Colour goes with the length of each wire, as drawn here.',
-        guess: 'Which wire goes where, and that all of them are equally busy.'
+        guess: 'Which wire goes where, for only a few are drawn, and that all of them are equally busy.'
       }
     }
   }
