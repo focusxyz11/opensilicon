@@ -1,6 +1,6 @@
 /* The way to every visible word. Words live in words/<language>/, one file a place, one for each machine other than
-   today's, one for the big questions and one for what all places share,
-   strings only; nothing visible is written anywhere else (tests/system.test.js). English is complete. Another language
+   today's, one for the big questions and one for what all places share, and the stories of the things in them in
+   words/<language>/stories/; strings only; nothing visible is written anywhere else (tests/system.test.js). English is complete. Another language
    may be partial: what it lacks shows in English, so a place can be translated on its own.
 
    To add a language: copy words/en/ to words/<code>/, translate the strings, and add the code to LANGUAGES. */
@@ -20,13 +20,28 @@ import switch_ from './en/switch.js';
 import atom from './en/atom.js';
 import adds from './en/adds.js';
 import questions from './en/questions.js';
+import mindTold from './en/stories/mind.js';
+import machineTold from './en/stories/machine.js';
+import packageTold from './en/stories/package.js';
+import chipTold from './en/stories/chip.js';
+import blocksTold from './en/stories/blocks.js';
+import topwiresTold from './en/stories/topwires.js';
+import wiringTold from './en/stories/wiring.js';
+import gateTold from './en/stories/gate.js';
+import switchTold from './en/stories/switch.js';
+import atomTold from './en/stories/atom.js';
+import addsTold from './en/stories/adds.js';
 import { find } from '../lab/atlas.js';
 
-export const ENGLISH = { lab, questions, whole, mind, machine, package: package_, chip, blocks, topwires, wiring, lowwires, gate, switch: switch_, atom, adds };
+/* the parts of a place with their stories beside them: a thing has one entry, wherever its words are read */
+const isObject = v => v && typeof v === 'object' && !Array.isArray(v);
+const joined = (a, b) => Object.fromEntries([...new Set([...Object.keys(a ?? {}), ...Object.keys(b)])].map(k => [k, isObject(b[k]) ? joined(a?.[k], b[k]) : b[k] ?? a[k]]));
+const withStories = (words, told) => Object.fromEntries(Object.entries(words).map(([id, w]) => [id, w && told[id] && w.parts ? { ...w, parts: joined(w.parts, told[id]) } : w]));
+export const TOLD = { mind: mindTold, machine: machineTold, package: packageTold, chip: chipTold, blocks: blocksTold, topwires: topwiresTold, wiring: wiringTold, gate: gateTold, switch: switchTold, atom: atomTold, adds: addsTold };
+export const ENGLISH = withStories({ lab, questions, whole, mind, machine, package: package_, chip, blocks, topwires, wiring, lowwires, gate, switch: switch_, atom, adds }, TOLD);
 export const LANGUAGES = ['en'];
 
 let now = ENGLISH, language = 'en';
-const isObject = v => v && typeof v === 'object' && !Array.isArray(v);
 const over = (base, more) => Object.fromEntries(Object.entries(base).map(([k, v]) => [k, more?.[k] === undefined ? v : isObject(v) ? over(v, more[k]) : more[k]]));
 export const everyString = (v, f) => (typeof v === 'string' ? f(v) : Array.isArray(v) ? v.map(x => everyString(x, f)) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, everyString(x, f)])));
 
@@ -34,8 +49,8 @@ export const everyString = (v, f) => (typeof v === 'string' ? f(v) : Array.isArr
 export async function speak(code) {
   if (code === 'test') { now = everyString(ENGLISH, s => `⟦${s}⟧`); language = code; return; }
   if (!LANGUAGES.includes(code) || code === 'en') { now = ENGLISH; language = 'en'; return; }
-  const files = await Promise.all(Object.keys(ENGLISH).map(async k => [k, (await import(`./${code}/${k}.js`).catch(() => ({}))).default]));
-  now = over(ENGLISH, Object.fromEntries(files));
+  const from = async (dir, keys) => Object.fromEntries(await Promise.all(keys.map(async k => [k, (await import(`./${code}/${dir}${k}.js`).catch(() => ({}))).default])));
+  now = over(ENGLISH, withStories(await from('', Object.keys(ENGLISH)), await from('stories/', Object.keys(TOLD))));
   language = code;
 }
 export const speaking = () => (language === 'test' ? 'en' : language);
