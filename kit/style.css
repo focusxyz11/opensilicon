@@ -501,3 +501,14 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .ask-dare h2 { font-size: 20px; } .ask-open p { font-size: 26px; }
   .ask-foot, .ask-foot .ask-back { gap: 14px; } .ask-foot { padding: 0 12px; } .ask-foot button { font-size: 13px; } .ask-foot .ask-more { width: min-content; }
 }
+
+/* flight: the lab and the page of how things are made turn into each other (kit/flight.js). The world, the names of the layers and the two
+   ways of reading are on both and keep their place; the story of the one goes before that of the other comes */
+@view-transition { navigation: auto; }
+.flying #world { view-transition-name: world; } .flying .ways { view-transition-name: ways; } .flying :is(#frame, .closer, .caption) { view-transition-class: words; }
+.flying #frame { view-transition-name: frame; } .flying .closer { view-transition-name: story; } .flying .caption { view-transition-name: caption; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: 0.9s; animation-timing-function: cubic-bezier(0.45, 0, 0.3, 1); }
+::view-transition-old(.words), ::view-transition-new(.words) { width: auto; height: auto; }
+::view-transition-old(.words) { animation-duration: 0.3s; }
+::view-transition-new(.words) { animation-duration: 0.5s; animation-delay: 0.4s; animation-fill-mode: both; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }

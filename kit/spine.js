@@ -27,6 +27,8 @@ export function createSpine(host, { onGo, onHome, onOver }) {
     take.append(much, of);
     b.append(el('i'), el('b', '', word(`${p.id}.rail`)));
     for (const x of [b, take]) { x.addEventListener('click', () => onGo(i)); for (const [e, on] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]]) x.addEventListener(e, () => onOver(on ? i : null)); }
+    /* from the lab to where things are made, and back, each name goes to its own place (kit/style.css, "flight") */
+    b.style.viewTransitionName = `layer-${i}`; take.style.viewTransitionName = `take-${i}`; take.style.viewTransitionClass = 'words';
     root.append(b, take);
     return { b, take, much, of, wide: 0, said: '', swap: 0 };
   });
