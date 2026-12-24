@@ -29,9 +29,11 @@
 import { createPackage } from './package/index.js';
 import { createMachine } from './machine/index.js';
 import { createMind } from './mind/index.js';
+import { createIdea } from './blocks/adder.js';
 
 export const OWN = [
   createPackage,
   createMachine,
-  createMind
+  createMind,
+  createIdea
 ];
