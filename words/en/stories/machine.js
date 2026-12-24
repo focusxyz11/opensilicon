@@ -32,7 +32,7 @@ export default {
     without: 'A mind that was spread over all eight would miss a part of itself, and could not say a word.'
   },
   fans: {
-    is: 'Twelve pairs, one fan behind the other, so that one can stop and the air still moves. All of it goes through [[the coolers|cooler]].',
+    is: 'Twelve pairs, one fan behind the other. All their air goes through [[the coolers|cooler]].',
     now: 'They push {boxAir} of air a second through the box, and it goes out {airWarmer} warmer.',
     without: 'The coolers would soon be as hot as what they stand on. Whoever exchanges a pair has half a minute.',
     try: 'Ask for more answers. How much warmer does the air get?',
