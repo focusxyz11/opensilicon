@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 34 addresses built**, 3 machines, 27,873 words, one language, 74 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 34 addresses built**, 3 machines, 27,916 words, one language, 74 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -35,7 +35,7 @@ Each goes through every layer: 19 findings more, at `place/stack~machine`.
 
 ## Beside a brain
 
-The same eight layers in a brain, beside today's machine: `brain/`, from 9 sourced facts of its own. It is not in the race, for it does other work. One part of it can be borrowed: its gate, for today's Switch, judged by the law of the race (`#switch~borrowed`).
+The same eight layers in a brain, beside today's machine: `brain/`, from 9 sourced facts of its own. It is not in the race, for it does other work. Its parts can be borrowed for today's machine, one at a time, and are judged by the law of the race: its gate at the Switch (`brain/#switch~gate`), its contacts at the Block (`brain/#blocks~contact`).
 
 | Layer | In a brain | Our guess |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 9 sourc
 | Machine | a living body | Where the brain lights up: that is drawn. |
 | Package | long fibres | Which regions are joined, and that half the way costs half as much. A brain as small as that is imagined. |
 | Chip | a folded sheet | The shape of these folds, and where they light up. |
-| Block | contact points | This branch, where its points stand, and their rhythm. It is slowed down. |
+| Block | contacts | This branch, where its contacts stand, and their rhythm. It is slowed down. |
 | Gate | one nerve cell | The branches of this one, grown by rule. Its pulse is slowed down. |
 | Switch | a gate of protein | The way between shut and open, and where the salt is. |
 | Atom | salt in water | Where each water is. There is also far too much salt here for so little water, so that you find some. |

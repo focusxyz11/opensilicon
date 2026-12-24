@@ -8,6 +8,8 @@
 
 import { FINDINGS, LAYERS, find, has } from '../lab/atlas.js';
 import { linkKey, splitThing, thingsAt } from '../lab/things.js';
+import { FITS } from '../engines/wait.js';
+import { LOWEST, HIGHEST } from '../engines/warm.js';
 
 const KEY = 'open-silicon', KEPT = 150, empty = () => ({ met: [], heard: [], seen: [], began: [], batch: 0, size: 0 });
 const list = (v, good) => (Array.isArray(v) ? v.filter(good) : []), isThing = to => { const { address, id } = splitThing(String(to)); return has(address) && thingsAt(address).includes(id); };
@@ -31,10 +33,29 @@ export const seenAt = (seen, to) => { const key = t => { const { address, id } =
    where they are for the first time, and where they have looked at all of them */
 export const freshAt = ({ met, seen }, address, named) => (met.includes(address) && named.find(id => seenAt(seen, `${address}.${id}`) < 0)) || null;
 
-/* memory that adds as this visitor made it last in the fab (fab/adds.js): how many ways go down, and whether the finest line made its
-   adders; nothing, where it was never made */
-export const visitorsOwn = () => { try { const { ways, own } = JSON.parse(localStorage.getItem(KEY))?.made ?? {}; return ways >= 128 && ways <= 1024 ? { ways, own: own ? 1 : 0 } : {}; } catch { return {}; } };
-export const keepOwn = made => { try { localStorage.setItem(KEY, JSON.stringify({ ...JSON.parse(localStorage.getItem(KEY)), made })); } catch { /* nor here */ } };
+/* The experiment: the third machine as it was made in the fab (fab/adds.js): ways, how many go down from each bank, own, whether the finest
+   line made its adders; answers, how many are asked for at once, and high, how high it is piled. What was made is kept for the next
+   visit; how it is used only for this one (sessionStorage), and both go along between the lab and the fab. A link may bring somebody
+   else's, `?made=own-544-71-4`: then this visit is about that one, and the visitor's own waits untouched. lent: how it came by a link,
+   so that it can be told what was changed since, and be brought back */
+const NOW = 'open-silicon-now', GOOD = { ways: v => v >= 128 && v <= 1024, own: v => v === 0 || v === 1, answers: v => v >= 1 && v <= FITS, high: v => v >= LOWEST && v <= HIGHEST };
+const only = o => Object.fromEntries(Object.entries(GOOD).filter(([k, ok]) => Number.isInteger(o?.[k]) && ok(o[k])).map(([k]) => [k, o[k]]));
+const read = (store, key) => { try { return JSON.parse(globalThis[store].getItem(key)) ?? {}; } catch { return {}; } }, write = (store, key, v) => { try { globalThis[store].setItem(key, JSON.stringify(v)); } catch { /* a browser that keeps nothing */ } };
+export const experiment = () => { const now = read('sessionStorage', NOW); return { ...only(read('localStorage', KEY).made), ...only(now), lent: lentBy(now.lent) }; };
+export const visitorsOwn = () => { const { ways, own } = experiment(); return ways ? { ways, own: own ?? 1 } : {}; };
+export function keepOwn(made) { if (experiment().lent) write('sessionStorage', NOW, { ...read('sessionStorage', NOW), ...made }); else write('localStorage', KEY, { ...read('localStorage', KEY), made }); }
+export const keepUse = use => write('sessionStorage', NOW, { ...read('sessionStorage', NOW), ...use });
+/* as a link says it, and back; null where it says nothing that can be */
+export const written = ({ ways, own, answers, high }) => [own ? 'own' : 'old', ways, answers, high].join('-');
+export function lentBy(text) { const m = /^(own|old)-(\d+)-(\d+)-(\d+)$/.exec(text ?? ''), e = m && only({ own: m[1] === 'own' ? 1 : 0, ways: +m[2], answers: +m[3], high: +m[4] }); return e && Object.keys(e).length === 4 ? e : null; }
+export const lendAgain = lent => write('sessionStorage', NOW, { ...lent, lent: written(lent) });
+/* a page begins: what its link brings is taken up, and leaves the address, so that what the visitor changes is not undone by loading the page again */
+export function takeUp() {
+  const at = new URL(location.href), lent = lentBy(at.searchParams.get('made'));
+  if (at.searchParams.has('batch')) write('sessionStorage', NOW, {});   // a visit that is the same for everyone begins with nothing
+  if (lent) lendAgain(lent);
+  if (at.searchParams.has('made')) { at.searchParams.delete('made'); history.replaceState(history.state, '', at); }
+}
 
 /* n findings to go to next, from anywhere in the lab: those not met yet first, then those met longest ago; never one of `not`
    nor the last two before it, no two at one place while there is a choice. `roll` gives numbers from 0 to 1 */
