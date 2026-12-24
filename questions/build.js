@@ -63,7 +63,7 @@ export default {
       if (i.copied && !m.never) {
         const checked = h.s.read[`read${n}`], on = h.over === of(n, 'plan'), py = y + 17, z = sheet / full;
         g.box(x, py, sheet, sheet, '#fffdf8'); if (checked) g.box(x, py, sheet, sheet, P.accent, 0.16);
-        for (const [a, b, w, t, id] of inside) { const how = bad.get(id) === 'plan'; if (how) g.box(x + a * z, py + sheet - (b + t) * z, Math.max(4, w * z), Math.max(4, t * z), P.hot); else if (z > 2.4) g.frame(x + a * z, py + sheet - (b + t) * z, w * z, t * z, P.ink, 0.5, 0.35); }
+        for (const [a, b, w, t, id] of inside) { const how = bad.get(id) === 'plan'; if (how) g.box(x + Math.min(a * z, sheet - 4), py + Math.min(sheet - (b + t) * z, sheet - 4), Math.max(4, w * z), Math.max(4, t * z), P.hot); else if (wide ? z > 2.4 : z > 1.8) g.frame(x + a * z, py + sheet - (b + t) * z, w * z, t * z, P.ink, 0.5, 0.35); }
         g.frame(x - 1, py - 1, sheet + 2, sheet + 2, k ? P.accent : P.ink, checked || on ? 2.6 : 1.3);
         if (k && at[k - 1][1] === y) g.line([[at[k - 1][0] + sheet + (beside && k > 1 ? 20 : 5), py + sheet / 2], [x - 5, py + sheet / 2]], P.quiet, 1, [2, 4]); if (k) { h.hold(of(n, 'plan'), { at: [x + sheet / 2, py + sheet / 2], on: [x - 5, y + 12, Math.max(sheet, d) + 10, sheet + 12], press: st => { st.read = { ...st.read, [`read${n}`]: checked ? 0 : 1 }; } }); }
       }
