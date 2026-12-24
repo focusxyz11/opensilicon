@@ -53,7 +53,7 @@ export default {
         'Where do the guests sit in a switch?'
       ],
       keeps: 'How the atoms are joined, and how many electrons and holes are free: worked out for one whole sheet of the switch.',
-      guess: 'That they are all gathered here: the sheet has {sheetAtoms} atoms. How an electron wanders, and how large it is: it is not a ball.'
+      guess: 'That they are all gathered here: the sheet has {sheetAtoms} atoms. How an electron wanders, and that it looks like a ball. The fourth bond of each atom, up or down, is left out.'
     },
     idea: {
       name: 'The step to being free',
@@ -70,7 +70,7 @@ export default {
         'How does a gate lift one over the hill?'
       ],
       keeps: 'All heights are to one scale, and each throw is drawn by the law of heat.',
-      guess: 'How far the two floors overlap in a metal, and that there are as many places up there in every solid as in silicon. Real diamonds and glasses hold more free electrons, for they are never pure.'
+      guess: 'How far the two floors overlap in a metal, and that there are as many places up there in every solid as in silicon. Real diamonds and glasses hold more free electrons, for they are never pure; and in silicon the step gets lower when it is hot.'
     }
   },
   follow: {
@@ -95,14 +95,14 @@ export default {
   labels: { silicon: 'silicon', other: 'a guest', skin: 'the skin', cell: '{size} nm, one cell', three: 'with three', electron: 'a free electron', hole: 'a hole', held: 'held', road: 'free' },
   solids: { metal: 'metal', silicon: 'silicon', diamond: 'diamond', glass: 'glass' },
   warm: '{n} °C',
-  sizes: { nm: '{n} nm', um: '{n} µm', mm: '{n} mm', m: '{n} m', km: '{n} km', ly: '{n} light years' },
+  sizes: { nm: '{n} nm', um: '{n} µm', mm: '{n} mm', m: '{n} m', km: '{n} km', ly: '{n} light years', all: 'the whole universe' },
   telling: {
     pure: 'Heat alone frees one electron for {atoms} atoms', cold: 'Too cold: the guests keep what they brought', even: 'The guests cancel each other: nothing is free',
     free: '{what} free to move', both: '{electrons} and {holes} free to move',
     electronOne: '{n} electron', electronMany: '{n} electrons', holeOne: '{n} hole', holeMany: '{n} holes',
     metal: 'No step at all: they run, hot or cold', some: '{n} of 100 electrons are free', rare: 'One is free in a piece {wide} wide'
   },
-  does: { guest: 'Make it a guest', three: 'Give it three instead', five: 'Give it five instead', warmer: '100 degrees warmer', cooler: 'Cool it down', lower: 'Halve the step', lift: 'Lift it again' },
+  does: { guest: 'Make it a guest', another: 'Put in another', warmer: '100 degrees warmer', cooler: 'Cool it down', lower: 'Halve the step', lift: 'Lift it again' },
   /* name and line: pointed at. is, size, now, without, try, guess: its story, when it is looked at closely. A tie in a
      story names another part */
   parts: {

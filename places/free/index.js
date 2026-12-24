@@ -78,7 +78,7 @@ export function createInside(stage, kit) {
   const onPlane = ({ o, d }, k, v) => { const s = (v - o[k]) / d[k]; return o.map((p, j) => p + d[j] * s); };
   const isIdea = () => level > 2.5, heatBox = () => [-bar.half - 0.05, bar.half + 0.05, bar.y - 0.04, bar.y + 0.11, bar.z - 0.08, bar.z + 0.08];
   const law = () => runEngine(gapLaw, { gap: isIdea() ? step.gap() : gapAt(celsius), celsius }).values;
-  const overHeat = r => { const p = onPlane(r, 1, bar.y + 0.03); return Math.abs(p[2] - bar.z) < 0.11 && Math.abs(p[0]) < bar.half + 0.12; };
+  const overHeat = r => { const p = onPlane(r, 1, bar.y + 0.03); return Math.abs(p[2] - bar.z) < (small ? 0.24 : 0.11) && Math.abs(p[0]) < bar.half + 0.12; };
   /* the floor, as it is seen from the front: where it is taken hold of */
   const overRoad = r => { const S = step.size, p = onPlane(r, 2, S.HALF), q = onPlane(r, 1, step.height()); return (p[0] > S.ROAD[0] - 0.04 && p[0] < S.ROAD[1] + 0.03 && Math.abs(p[1] - step.height()) < 0.09) || (q[0] > S.ROAD[0] && q[0] < S.ROAD[1] && Math.abs(q[2]) < S.HALF); };
   const warmer = by => { celsius = Math.max(COLD, Math.min(HOT, celsius + by)); };
@@ -86,25 +86,30 @@ export function createInside(stage, kit) {
   function telling() {
     const v = law();
     if (isIdea()) return { on: v.share > 0.01, text: v.share > 0.5 ? word('atom.telling.metal') : v.share > 0.01 ? word('atom.telling.some', { n: Math.round(v.share * 100) }) : word('atom.telling.rare', { wide: wideSay(v.wide) }) };
-    const e = freed.told(), n = Math.round(e.electrons), h = Math.round(e.holes), g = freed.count(1) + freed.count(2), many = (k, c) => word(`atom.telling.${k}${c === 1 ? 'One' : 'Many'}`, { n: c });
+    const e = freed.told(), [n, h] = freed.running(), g = freed.count(1) + freed.count(2), many = (k, c) => word(`atom.telling.${k}${c === 1 ? 'One' : 'Many'}`, { n: c });
     if (n && h) return { on: true, text: word('atom.telling.both', { electrons: many('electron', n), holes: many('hole', h) }) };
     if (n || h) return { on: true, text: word('atom.telling.free', { what: n ? many('electron', n) : many('hole', h) }) };
     return { on: false, text: !g ? word('atom.telling.pure', { atoms: long(v.atoms) }) : e.kept + e.open > 0.5 ? word('atom.telling.cold') : word('atom.telling.even') };
   }
   const nameHeat = () => ({ id: 'warmth', w, text: degrees(celsius), at: world([bar.x, bar.y + 0.1, bar.z]) });
   /* what has a name keeps it, as long as it is there */
-  const theGuest = () => { const k = freed.kinds(); if (!k[chosen]) { const i = k.indexOf(1); chosen = i >= 0 ? i : k.indexOf(2); } return chosen; }, theThree = () => freed.kinds().findIndex((k, i) => k === 2 && i !== theGuest());
+  const theGuest = () => { const k = freed.kinds(); if (k[chosen] !== 1) chosen = k.indexOf(1); return chosen; }, theThree = () => freed.kinds().indexOf(2);
+  /* another of its kind, so near that it is seen from close by */
+  const another = (i, kind) => { const p = freed.net().atoms[i], k = freed.near(p.x + (p.x > 0 ? -0.38 : 0.38), p.z, j => freed.inner(j) && !freed.kinds()[j]); if (k >= 0) freed.turn(k, kind); };
   const bondBox = () => { const n = freed.net(), q = n.bonds[n.bondsOf[freed.near(0.5, 0.3, freed.inner)][0]]; return [q.x - 0.1, q.x + 0.1, -0.06, 0.08, q.z - 0.1, q.z + 0.1]; };
   const plain = () => { if (quiet < 0 || quiet >= freed.kinds().length || (freed.kinds()[quiet] && close !== 'silicon')) quiet = freed.near(-0.75 * (small ? 0.6 : 1), 0.15, i => freed.inner(i) && !freed.kinds()[i]); return quiet; };
   function labels() {
     if (!bar || w <= 0) return [];
     if (isIdea()) {
       const S = step.size, y = step.height();
-      return [{ id: 'held', w, text: word('atom.labels.held'), at: world([-0.87, 0.13, -S.HALF + 0.1]) }, { id: 'road', w, text: word('atom.labels.road'), at: world([0.95, y + 0.1, -S.HALF + 0.1]) }, nameHeat(),
+      return [{ id: 'held', w: w * smooth(0.95, 0.6, step.share()), text: word('atom.labels.held'), at: world([-0.87, 0.13, -S.HALF + 0.1]) }, { id: 'road', w, text: word('atom.labels.road'), at: world([0.95, y + 0.1, -S.HALF + 0.1]) }, nameHeat(),
         ...step.marksAt().map(([id, at]) => ({ id: `is-${id}`, is: 'does', beside: true, on: true, w, text: word(`atom.solids.${id}`), at: world(at), do: () => step.set(SOLIDS[id]) }))];
     }
     const n = freed.net(), g = theGuest(), s = plain(), third = theThree(), e = freed.electrons().find(x => !x.to), h = freed.holes().find(x => !x.taken), top = i => world([n.atoms[i].x, n.atoms[i].y + 0.07, n.atoms[i].z]);
-    return [third < 0 ? { id: 'silicon', w, text: word('atom.labels.silicon'), at: top(s) } : { id: 'three', w, text: word('atom.labels.three'), at: top(third) }, ...(g >= 0 ? [{ id: 'other', w, text: word('atom.labels.other'), at: top(g) }] : []), ...(e ? [{ id: 'electron', w: w * smooth(1.72, 1.5, Math.abs(e.x) + (small ? 0.74 : 0)), text: word('atom.labels.electron'), at: world([e.x, 0.19, e.z]) }] : []), ...(h ? [{ id: 'hole', w, text: word('atom.labels.hole'), at: world([n.bonds[h.b].x, 0.06, n.bonds[h.b].z]) }] : []), nameHeat()];
+    /* a name that moves gives way to the others: it is seen where it lies on none of them */
+    const said = [n.atoms[third < 0 ? s : third], ...(g >= 0 ? [n.atoms[g]] : [])], clear = q => said.reduce((m, p) => m * smooth(0.75, 1.15, Math.max(Math.abs(p.x - q.x) / 0.42, Math.abs(p.z - q.z) / 0.2)), 1), hb = h && n.bonds[h.b], ew = e ? clear(e) * smooth(1.72, 1.5, Math.abs(e.x) + (small ? 0.94 : 0)) : 0;
+    if (e && ew > 0.3) said.push(e);
+    return [third < 0 ? { id: 'silicon', w, text: word('atom.labels.silicon'), at: top(s) } : { id: 'three', w, text: word('atom.labels.three'), at: top(third) }, ...(g >= 0 ? [{ id: 'other', w, text: word('atom.labels.other'), at: top(g) }] : []), ...(e ? [{ id: 'electron', w: w * ew, text: word('atom.labels.electron'), at: world([e.x, 0.19, e.z]) }] : []), ...(h ? [{ id: 'hole', w: w * clear(hb), text: word('atom.labels.hole'), at: world([hb.x, 0.06, hb.z]) }] : []), nameHeat()];
   }
   const mid = q => [0, 2, 4].map(k => (q[k] + q[k + 1]) / 2), lies = (id, name, q, more) => { const box = wbox(q); return { id, name, boxes: [box], at: mid(box), ...more }; };
   const heatSpot = () => lies('warmth', 'warmth', heatBox(), { act: { do: () => warmer(celsius >= HOT ? -500 : 100), says: () => word(celsius >= HOT ? 'atom.does.cooler' : 'atom.does.warmer') } });
@@ -112,11 +117,11 @@ export function createInside(stage, kit) {
     if (!bar) return [];
     if (isIdea()) {
       const y = step.height();
-      return [lies('held', 'held', step.seats()), lies('road', 'road', step.slabBox(), { act: { do: () => step.set(step.gap() > 0.4 ? step.gap() / 2 : SOLIDS.silicon), says: () => word(step.gap() > 0.4 ? 'atom.does.lower' : 'atom.does.lift') } }), { ...lies('gap', Object.keys(SOLIDS).map(k => `is-${k}`), [-0.08, 0.01, Math.min(0, y), Math.max(0.05, y), step.size.HALF - 0.12, step.size.HALF - 0.03]), boxes: [[-0.08, 0.01, Math.min(0, y), Math.max(0.05, y), step.size.HALF - 0.12, step.size.HALF - 0.03], step.ruler()].map(wbox) }, heatSpot()];
+      return [lies('held', 'held', step.seats()), lies('road', 'road', [-0.06, step.size.ROAD[1], Math.min(0, y) - 0.06, Math.max(0, y) + 0.09, -step.size.HALF, step.size.HALF + 0.03], { act: { do: () => step.set(step.gap() > 0.4 ? step.gap() / 2 : SOLIDS.silicon), says: () => word(step.gap() > 0.4 ? 'atom.does.lower' : 'atom.does.lift') } }), { ...lies('gap', Object.keys(SOLIDS).map(k => `is-${k}`), [-0.08, 0.01, Math.min(0, y), Math.max(0.05, y), step.size.HALF - 0.12, step.size.HALF - 0.03]), boxes: [[-0.08, 0.01, Math.min(0, y), Math.max(0.05, y), step.size.HALF - 0.12, step.size.HALF - 0.03], step.ruler()].map(wbox) }, heatSpot()];
     }
-    const n = freed.net(), g = theGuest(), s = plain(), third = theThree(), e = () => freed.electrons().find(x => !x.to) ?? freed.electrons()[0], h = () => freed.holes().find(x => !x.taken) ?? freed.holes()[0], eBox = () => (e() ? freed.electronBox(e()) : bondBox()), hBox = () => (h() ? freed.holeBox(h()) : bondBox());
+    const n = freed.net(), g = theGuest(), s = plain(), third = theThree(), spare = freed.near(-0.4, -0.3, freed.inner), e = () => freed.electrons().find(x => !x.to) ?? freed.electrons()[0], h = () => freed.holes().find(x => !x.taken) ?? freed.holes()[0], eBox = () => (e() ? freed.electronBox(e()) : bondBox()), hBox = () => (h() ? freed.holeBox(h()) : bondBox());
     const ball = (id, i, more) => ({ id, name: id, at: world([n.atoms[i].x, n.atoms[i].y, n.atoms[i].z]), r: id === 'silicon' ? 0.32 : 0.14, ...more });
-    return [ball('silicon', s, { act: { do: () => freed.turn(s, 1), says: () => word('atom.does.guest') } }), ball('other', g >= 0 ? g : s, { act: { do: () => freed.turn(theGuest(), freed.kinds()[theGuest()] === 1 ? 2 : 1), says: () => word(freed.kinds()[theGuest()] === 2 ? 'atom.does.five' : 'atom.does.three') } }), ball('three', third >= 0 ? third : freed.near(-0.4, -0.3, freed.inner)), lies('electron', 'electron', eBox(), { now: () => [wbox(eBox())] }), lies('hole', 'hole', hBox(), { now: () => [wbox(hBox())] }), heatSpot()];
+    return [ball('silicon', s, { act: { do: () => freed.turn(s, 1), says: () => word('atom.does.guest') } }), ball('other', g >= 0 ? g : s, { act: { do: () => another(g >= 0 ? g : s, 1), says: () => word('atom.does.another') } }), ball('three', third >= 0 ? third : spare, { act: { do: () => (third >= 0 ? another(third, 2) : freed.turn(spare, 2)), says: () => word('atom.does.another') } }), lies('electron', 'electron', eBox(), { now: () => [wbox(eBox())] }), lies('hole', 'hole', hBox(), { now: () => [wbox(hBox())] }), heatSpot()];
   }
   function pick(o, d, v) {
     if (!bar) return null;
@@ -129,11 +134,13 @@ export function createInside(stage, kit) {
       return p[0] > S.SEATS[0] && p[0] < S.SEATS[1] && Math.abs(p[2]) < S.HALF ? { ...part('atom', 'held', v), boxes: [] } : null;
     }
     const hit = freed.pick(r.o, r.d);
+    freed.over(-1);
     if (!hit) return null;
     if (hit.electron) return { ...part('atom', 'electron', v), boxes: [wbox(freed.electronBox(hit.electron))], at: world([hit.electron.x, 0.1, hit.electron.z]) };
     if (hit.hole) return { ...part('atom', 'hole', v), boxes: [wbox(freed.holeBox(hit.hole))] };
+    freed.over(hit.atom);
     const p = freed.net().atoms[hit.atom], k = freed.kinds()[hit.atom];
-    return { ...part('atom', ['silicon', 'other', 'three'][k], v), boxes: [wbox([p.x - 0.075, p.x + 0.075, p.y - 0.075, p.y + 0.075, p.z - 0.075, p.z + 0.075])], act: { do: () => freed.turn(hit.atom) } };
+    return { ...part('atom', ['silicon', 'other', 'three'][k], v), boxes: [], at: world([p.x, p.y, p.z]), act: { do: () => freed.turn(hit.atom) } };
   }
   /* the hand takes hold of the heat, or of the floor */
   function grab(ray) {
@@ -145,7 +152,7 @@ export function createInside(stage, kit) {
   }
   const place = {
     group, update, telling, labels, spots, pick, grab, bars: () => [], holds: (zoom, l) => Math.abs(zoom - END) < 1e-3 && l > 1.5,
-    values: () => { const e = freed.told(), n = Math.round(e.electrons), h = Math.round(e.holes); return { freeNow: String(n), holesNow: String(h), warmNow: degrees(celsius), oneIn: long(runEngine(gapLaw, { gap: gapAt(celsius), celsius }).values.atoms), pieceNow: wideSay(law().wide) }; },
+    values: () => { const [n, h] = freed.running(); return { freeNow: String(n), holesNow: String(h), warmNow: degrees(celsius), oneIn: long(runEngine(gapLaw, { gap: gapAt(celsius), celsius }).values.atoms), pieceNow: wideSay(law().wide) }; },
     /* for the look check, and for tests */
     show({ warm = ROOM, gap = SOLIDS.silicon, turns = [] } = {}) { begin(); celsius = shown = warm; step.set(gap); turns.forEach(([x, z, to]) => freed.turn(freed.near(x, z), to)); }, freed, step, px: () => px
   };

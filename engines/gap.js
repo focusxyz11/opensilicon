@@ -9,7 +9,7 @@ import { figure } from './data/facts.js';
 
 export const BOLTZMANN = 8.617333e-5, ZERO = 273.15;   // eV a kelvin, exact since 2019; 0 °C
 const own = k => figure('silicon-gap', k).value;
-export const SILICON = own('gap'), PLACES = Math.sqrt(own('upper') * own('lower')) * 1e-21;   // eV; free places for each nm³ at 300 K, the mean of the two sides
+export const PLACES = Math.sqrt(own('upper') * own('lower')) * 1e-21;   // free places for each nm³ at 300 K, the mean of the two sides
 export const ATOMS = 8 / figure('silicon-crystal', 'cell').value ** 3;   // in a nm³ of the crystal
 export const kT = celsius => BOLTZMANN * (celsius + ZERO);
 /* silicon's own gap gets smaller as it gets warmer */
@@ -26,7 +26,7 @@ export function fermi(e) {
 /* free electrons in a nm³ */
 export const free = (gap, celsius) => PLACES * ((celsius + ZERO) / 300) ** 1.5 * fermi(-gap / 2 / kT(celsius));
 
-export const LOWEST = -2.6, HIGHEST = 9.4, COLD = -250, HOT = 1000, ROOM = 27;
+export const LOWEST = -2.6, HIGHEST = 9.4, COLD = -250, HOT = 1000, ROOM = 27, SILICON = gapAt(ROOM);   // eV and °C
 
 export default {
   id: 'gap',

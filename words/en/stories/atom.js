@@ -36,7 +36,7 @@ export default {
   electron: {
     is: 'One that no bond needs: left over by [[a guest|other]], or shaken loose by [[heat|warmth]].',
     now: '{freeNow} in this sheet, and what each of them does is carry current.',
-    try: 'Lower the voltage. It still wanders, but hardly gets anywhere.',
+    try: 'Lower the voltage. It still wanders, but drifts along more slowly.',
     without: 'No current, however hard it is pushed.'
   },
   hole: {

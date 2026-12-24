@@ -139,7 +139,7 @@ const smallNumbers = () => {
 export const long = n => new Intl.NumberFormat('en-US', { notation: 'compact', compactDisplay: 'long', maximumSignificantDigits: 1 }).format(n);
 /* a length in nm, in the unit one would say it in */
 const LONGS = [['nm', 1], ['um', 1e3], ['mm', 1e6], ['m', 1e9], ['km', 1e12], ['ly', 9.46e24]];
-export const wideSay = nm => { const [u, by] = LONGS.findLast(([k, by]) => nm >= by * (k === 'ly' ? 0.3 : 0.95)) ?? LONGS[0], v = nm / by; return word(`atom.sizes.${u}`, { n: Number(v.toPrecision(v < 1 ? 1 : 2)).toLocaleString('en-US') }); };
+export const wideSay = nm => { if (nm > 9e10 * 9.46e24) return word('atom.sizes.all'); const [u, by] = LONGS.findLast(([k, by]) => nm >= by * (k === 'ly' ? 0.3 : 0.95)) ?? LONGS[0], v = nm / by; return word(`atom.sizes.${u}`, { n: Number(v.toPrecision(v < 1 ? 1 : 2)).toLocaleString('en-US') }); };
 export const degrees = c => word('atom.warm', { n: c.toLocaleString('en-US').replace('-', '−') });
 const freeNumbers = () => {
   const g = i => runEngine(gap, i).values, f = i => runEngine(guests, i).values, hot = f({ five: 0, celsius: GLOWS }), piece = id => wideSay(g({ gap: figure(id, 'gap').value }).wide);

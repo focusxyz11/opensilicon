@@ -30,17 +30,17 @@ export function createFreed(stage, group) {
   let net = nets.wide, kind = [], electrons = [], holes = [], celsius = ROOM, push = 1, clock = 0, wait = 0, churn = 0, law = null, seed = 7, X = 1, Z = 1;
   const roll = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const grown = net => net.atoms.map(() => 0);
-  let shown = grown(net), open = net.bonds.map(() => 0), colour = [];
+  let over = -1, since = 0, lift = grown(net), shown = grown(net), open = net.bonds.map(() => 0), colour = [];
   const count = k => kind.filter(x => x === k).length, told = () => (law ??= runEngine(guests, { five: count(1), three: count(2), celsius }).values);
   /* the atom nearest a place, the middle of the layer first */
   const near = (x, z, ok = () => true) => net.atoms.reduce((m, p, i) => (ok(i) && (m < 0 || Math.hypot(p.x - x, p.z - z) < Math.hypot(net.atoms[m].x - x, net.atoms[m].z - z)) ? i : m), -1);
   const inner = i => net.bondsOf[i].length === 3;
 
   const free = (x, z) => { const a = roll() * 6.283; electrons.push({ x, z, vx: Math.cos(a) * 0.3, vz: Math.sin(a) * 0.3, age: 0, h: 0, to: null, guest: null }); };
-  const hollow = b => holes.push({ b, was: b, u: 1, rest: 0.4 + roll() * 0.8, taken: false });
+  const hollow = b => holes.push({ b, was: b, u: 1, rest: 0.4 + roll() * 0.8, taken: false, guest: null });
   const unused = list => list.filter(b => !holes.some(h => h.b === b || h.was === b));
   function begin() {
-    kind = net.atoms.map(() => 0); electrons = []; holes = []; law = null; clock = wait = churn = 0; shown = grown(net); open = net.bonds.map(() => 0); colour = net.atoms.map(() => tone.silicon.clone());
+    kind = net.atoms.map(() => 0); electrons = []; holes = []; law = null; clock = wait = churn = 0; shown = grown(net); lift = grown(net); open = net.bonds.map(() => 0); colour = net.atoms.map(() => tone.silicon.clone());
     turn(near(FIRST, 0.1)); shown = kind.map(k => (k ? 1 : 0));
   }
   /* silicon, a guest with five, a guest with three, and silicon again: each step an electron more or fewer */
@@ -68,6 +68,9 @@ export function createFreed(stage, group) {
     const keep = Math.min(Math.round(e.kept), loose.length), kept = loose.filter(x => x.guest !== null && kind[x.guest] === 1);
     for (const x of electrons) if (x.guest !== null && (x.to || !kept.includes(x) || kept.indexOf(x) >= keep)) x.guest = null;
     for (let k = kept.length; k < keep; k++) { const i = kind.findIndex((n, i) => n === 1 && !electrons.some(x => x.guest === i)), x = loose.filter(x => x.guest === null).sort((a, c) => (i < 0 ? 0 : Math.hypot(a.x - net.atoms[i].x, a.z - net.atoms[i].z) - Math.hypot(c.x - net.atoms[i].x, c.z - net.atoms[i].z)))[0]; if (i >= 0 && x) x.guest = i; }
+    const stay = Math.min(Math.round(e.open), left.length), stays = left.filter(h => h.guest !== null && kind[h.guest] === 2);
+    for (const h of holes) if (h.guest !== null && (h.taken || !stays.includes(h) || stays.indexOf(h) >= stay)) h.guest = null;
+    for (let k = stays.length; k < stay; k++) { const i = kind.findIndex((n, i) => n === 2 && !holes.some(h => h.guest === i)), h = i < 0 ? null : left.filter(h => h.guest === null).sort((a, c) => far(a.b, net.atoms[i]) - far(c.b, net.atoms[i]))[0]; if (h) h.guest = i; }
   }
   function move(dt) {
     const pace = 0.34 * Math.sqrt((celsius + 273) / 300), calm = 1 - Math.exp(-dt / 0.7);
@@ -76,7 +79,7 @@ export function createFreed(stage, group) {
       if (x.to) { x.for += dt; const u = smooth(0, FUSE, x.for), b = net.bonds[x.to.b]; x.x = mix(x.from[0], b.x, u); x.z = mix(x.from[1], b.z, u); x.h = 1 - u; if (x.for >= FUSE) { holes.splice(holes.indexOf(x.to), 1); x.done = true; } continue; }
       if (x.guest !== null) { const g = net.atoms[x.guest], a = clock * 1.1 + x.guest, r = 0.13, t = 1 - Math.exp(-dt / 0.4); x.x += (g.x + Math.cos(a) * r - x.x) * t; x.z += (g.z + Math.sin(a) * r * 0.9 - x.z) * t; continue; }
       if (roll() < dt * 1.5) { const a = roll() * 6.283; x.ax = Math.cos(a) * pace; x.az = Math.sin(a) * pace; }
-      x.vx += ((x.ax ?? 0) + 0.2 * push - x.vx) * calm; x.vz += ((x.az ?? 0) - x.vz) * calm;
+      x.vx += ((x.ax ?? 0) + 0.36 * push - x.vx) * calm; x.vz += ((x.az ?? 0) - x.vz) * calm;
       x.x += x.vx * dt; x.z += x.vz * dt;
       if (Math.abs(x.z) > Z) { x.z = Math.sign(x.z) * Z; x.vz *= -1; x.az = -(x.az ?? 0); }
       if (Math.abs(x.x) > X + 0.12) x.x = -Math.sign(x.x) * (X + 0.12);   // what runs out at one end comes in at the other
@@ -84,12 +87,11 @@ export function createFreed(stage, group) {
     electrons = electrons.filter(x => !x.done);
     for (const h of holes) {
       if (h.u < 1) { h.u = Math.min(1, h.u + dt / HOP); if (h.u === 1) h.was = h.b; continue; }
-      if (h.taken || (h.rest -= dt) > 0) continue;
+      if (h.taken || (h.guest !== null && net.bondsOf[h.guest].includes(h.b)) || (h.rest -= dt) > 0) continue;   // a cold one stays with its guest, too
       h.rest = (0.35 + roll()) / Math.sqrt((celsius + 273) / 300);
       const { a, b } = net.bonds[h.b], here = net.bonds[h.b], ways = unused([...net.bondsOf[a], ...net.bondsOf[b]].filter(j => j !== h.b));
-      if (Math.round(told().open) > 0 && ways.length && [a, b].some(i => kind[i] === 2)) continue;   // a cold hole stays with its guest, too
       const edge = here.x < -X + 0.2 ? unused(net.bonds.map((_, j) => j)).filter(j => net.bonds[j].x > X - 0.2) : [];
-      const score = j => (here.x - net.bonds[j].x) * 5 * push + roll() * 1.6, to = edge.length && roll() < 0.6 * push ? edge.reduce((m, j) => (far(j, here) < far(m, here) || Math.abs(net.bonds[j].z - here.z) < Math.abs(net.bonds[m].z - here.z) ? j : m)) : ways.reduce((m, j) => (m === undefined || score(j) > score(m) ? j : m), undefined);
+      const home = h.guest === null ? null : net.atoms[h.guest], score = j => (home ? -far(j, home) * 8 : (here.x - net.bonds[j].x) * 5 * push + roll() * 1.6), to = edge.length && roll() < 0.6 * push ? edge.reduce((m, j) => (far(j, here) < far(m, here) || Math.abs(net.bonds[j].z - here.z) < Math.abs(net.bonds[m].z - here.z) ? j : m)) : ways.reduce((m, j) => (m === undefined || score(j) > score(m) ? j : m), undefined);
       if (to === undefined) continue;
       h.was = h.b; h.b = to; h.u = edge.includes(to) ? 1 : 0; if (h.u) h.was = to;
     }
@@ -101,6 +103,7 @@ export function createFreed(stage, group) {
     if (own !== net) { net = own; [X, Z] = [net.X, net.Z]; begin(); }
     if (warm !== celsius) { celsius = warm; law = null; wait = Math.min(wait, 0.1); }
     push = volts;
+    if (++since > 8) over = -1;
     const go = held ? 0 : dt * slow;
     clock += go;
     if (t > 0.9 && !held) { settle(go, still); if (!still) move(go); }
@@ -108,7 +111,7 @@ export function createFreed(stage, group) {
     const places = net.atoms.map((p, i) => { const d = off(i); return [p.x + d[0], p.y + d[1], p.z + d[2]]; });
     net.atoms.forEach((p, i) => {
       shown[i] += ((kind[i] ? 1 : 0) - shown[i]) * ease;
-      const r = BALL * (1 + 0.16 * shown[i]) * here;
+      const r = BALL * (1 + 0.16 * shown[i] + 0.2 * (lift[i] += ((i === over ? 1 : 0) - lift[i]) * ease)) * here;
       balls.setMatrixAt(i, m4.makeScale(r, r, r).setPosition(...places[i])); balls.setColorAt(i, colour[i].lerp(kind[i] ? tone[KIND[kind[i]]] : tone.silicon, ease));
     });
     for (let i = net.atoms.length; i < balls.count; i++) balls.setMatrixAt(i, m4.makeScale(0, 0, 0));
@@ -134,6 +137,9 @@ export function createFreed(stage, group) {
   [X, Z] = [net.X, net.Z]; begin();
   const boxed = (x, y, z, r) => [x - r, x + r, y - r, y + r, z - r, z + r];
   return {
+    /* how many run, as it is drawn once all has come to rest */
+    running: () => { const e = told(), n = (a, b) => Math.round(a + b) - Math.round(b); return [n(e.electrons, e.kept), n(e.holes, e.open)]; },
+    over: i => { over = i; since = 0; },   // the atom under the hand stands out a little
     update, begin, turn, net: () => net, kinds: () => kind, count, told, electrons: () => electrons, holes: () => holes,
     /* the atom, the electron or the hole a ray comes by first */
     pick(o, d) {
