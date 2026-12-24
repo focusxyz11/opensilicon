@@ -234,14 +234,15 @@ addEventListener('keydown', e => {
 /* a drag turns the picture; a click, which is a press that did not move, does what the thing under it does */
 let drag = null, pointer = null, under = null, hand = null;
 const touch = createTouch(inside, kit), feel = createTouch({ ...stage, scene: stack.group }, kit, 90);   // inside a layer, and on a plate
-const at = e => { const b = world.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-world.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, far: 0 }; pointer = at(e); look(); world.setPointerCapture(e.pointerId); });
+const at = e => { const b = world.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }, rayAt = () => touch.ray(pointer[0], pointer[1], size[0], size[1]);
+world.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, far: 0 }; pointer = at(e); look(); drag.held = V('up') === 0 && V('read') < 0.5 ? own.find(p => p.holds(V('zoom'), V('level')))?.grab?.(rayAt()) : null; world.setPointerCapture(e.pointerId); });
 world.addEventListener('pointermove', e => {
   pointer = at(e);
   if (!drag) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   drag.far += Math.abs(dx) + Math.abs(dy);
-  if (drag.far > 5) { dials.nudge('turn', -dx * 0.004); dials.nudge('tilt', dy * 0.003); }
+  if (drag.far > 5 && drag.held) drag.held({ ...rayAt(), dx, dy });   // a place's own thing is taken hold of; anywhere else the picture is turned
+  else if (drag.far > 5) { dials.nudge('turn', -dx * 0.004); dials.nudge('tilt', dy * 0.003); }
   drag.x = e.clientX; drag.y = e.clientY;
 });
 const drop = e => { const click = drag && drag.far <= 5 && e.type === 'pointerup'; drag = null; if (click) { look(); act(under?.act); } if (e.pointerType === 'touch' && !click) pointer = null; };
@@ -283,6 +284,7 @@ function act(a) {
   if ('layer' in a) go(onIt(a.layer));
   else if ('digit' in a) adder.flip(...a.digit);
   else if ('go' in a) go(a.go);
+  else if ('do' in a) a.do();
   else if ('into' in a) { ours = a.into; go('chip/real'); }
   else if (a.to) { if (words.isOpen()) words.go('lowwires/real'); else aim.zoom = zoomFor(a.to); }
   else if ('flip' in a) {

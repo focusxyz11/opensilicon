@@ -6,7 +6,11 @@
                      turn, aside, alone }. by: 0 to 1, how far its own camera holds, between the way's and its own;
                      alone: nothing else of the inside is drawn. A thing left out stays as the way has it
      holds(zoom, level)   whether what is under the pointer is its to say
-     pick(o, d, values)   { ...part(place, id, values), boxes, proud, act }, or null
+     pick(o, d, values)   { ...part(place, id, values), boxes, proud, act }, or null. act: what a click does, { go: an address }
+                          or { do: a function }
+     grab({ o, d })       may be left out. What the hand has just taken hold of: a function that is told of every move, with
+                          { o, d, dx, dy }, the ray under the pointer and how many pixels it went; or null, and the drag
+                          turns the picture as it does everywhere
      labels()        [{ id, text, at, w }]
      bars()          [{ from, to, text, w }]
    state: { zoom, level, weights, style, heat, dt, still, held, into, away, small, size, unit, room, set, values, wait }.
