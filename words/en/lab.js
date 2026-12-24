@@ -37,7 +37,8 @@ export default {
     stacks: "How large and how thin the memory is: DreamRAM, from Harvard, and Vik's Newsletter.",
     under: 'The silicon under both and its wires: SemiAnalysis and TechSearch International.',
     edge: 'What the wires take of the edge: our own sum, from a design Alphawave Semi simulated.',
-    bumps: 'The large bumps: Xilinx, 2011, for another package.'
+    bumps: 'The large bumps: Xilinx, 2011, for another package.',
+    skin: 'What a thin skin lets through: our own sum, with the wall that Yang, Niimi and Lucovsky measured in 1998.'
   },
   facts: {
     'ibm-2nm-nanosheet': "IBM's 2 nm nanosheet transistor, in cross-section",
@@ -67,6 +68,9 @@ export default {
     'diamond-gap': 'The same step in diamond',
     'glass-gap': 'And in glass',
     'guests-let-go': 'How strongly a guest in silicon holds its electron',
+    'thin-skin': 'How high a wall glass is for an electron',
+    'silicon-field': 'How far silicon lets a voltage reach',
+    'sheet-by-length': 'How much more a switch leaks when its gate is shorter',
     'nail-growth': 'How fast a fingernail grows, to compare a switch with',
     'memory-with-adders': 'What a memory chip with adders in it can do',
     'adders-in-memory': 'What adders inside a memory chip can do, and how much room they get',
@@ -148,8 +152,9 @@ export default {
     asItWas: 'Put it back as it was',
     withRoad: 'With this road',
     withVolts: 'At {supply}',
-    race: 'words a second',
-    took: 'joules a word',
+    judged: 'One package:',
+    another: 'Click to judge by something else',
+    none: 'no words',
     machines: 'Which machine',
     back: "Back to today's machine",
     alive: '{alive} of {all} chips still work after {years}',

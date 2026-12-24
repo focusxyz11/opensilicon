@@ -786,6 +786,42 @@ export const FACTS = [
     detail: 'From a model of what goes wrong when copper is joined to copper. It takes one particle on every 10 cm², and one the size of a thousandth of a millimeter can leave a gap hundreds of times as wide.',
     kind: 'peer', published: '2025-10-20', source: 'Chen and Gupta, arXiv (2025)', url: 'https://arxiv.org/abs/2511.05506', verified: '2026-12-24',
     figures: { particles: { value: 0.1, unit: 'on a cm²' } }
+  },
+  {
+    id: 'thin-skin',
+    topic: 'transistor',
+    value: 'an electron meets a wall 3.1 eV high in glass on silicon, and passes it as if it had half its mass',
+    detail: 'Yang, Niimi and Lucovsky, J. Appl. Phys. 83 (1998) 2327, on tunnelling through very thin gate insulators: the step between silicon and SiO2 for electrons is 3.1 eV, the effective mass in the oxide 0.5 of an electron\'s, its dielectric constant 3.8 (their figure 4 and section IV).',
+    kind: 'published',
+    source: 'Yang, Niimi and Lucovsky, Journal of Applied Physics',
+    published: '1998-02-15',
+    url: 'https://scispace.com/pdf/tunneling-currents-through-ultrathin-oxide-nitride-dual-n9joe70kme.pdf',
+    verified: '2026-12-24',
+    figures: { height: { value: 3.1, unit: 'eV' }, mass: { value: 0.5, unit: 'of an electron' }, glass: { value: 3.8, unit: '1' } }
+  },
+  {
+    id: 'silicon-field',
+    topic: 'transistor',
+    value: 'the dielectric constant of silicon is 11.7',
+    detail: "The Ioffe Institute's table of silicon's basic parameters at 300 K.",
+    kind: 'published',
+    source: 'Ioffe Institute',
+    published: '1998-01-01',
+    url: 'https://www.ioffe.ru/SVA/NSM/Semicond/Si/basic.html',
+    verified: '2026-12-24',
+    figures: { silicon: { value: 11.7, unit: '1' } }
+  },
+  {
+    id: 'sheet-by-length',
+    topic: 'transistor',
+    value: 'three stacked sheets 5 nm thick: from a gate of 20 nm to one of 12 nm the current of a shut switch grows 1.8 times',
+    detail: 'Scognamiglio and others, IEEE Trans. Nanotechnology 24 (2025) 102, simulated: sheets 5 nm thick under 0.7 nm of SiO2 and 1 nm of HfO2, walls of 8 nm, gates from 20 down to 12 nm. Ordinary (inversion) n-type switches, table V: threshold 0.43 V at 12 nm; off current 0.43 nA/um at 20 nm and 0.77 at 12 nm.',
+    kind: 'simulated',
+    source: 'Scognamiglio and others, IEEE Transactions on Nanotechnology',
+    published: '2025-01-01',
+    url: 'https://iris.polito.it/retrieve/handle/11583/3001712/920671',
+    verified: '2026-12-24',
+    figures: { threshold: { value: 0.43, unit: 'V' }, off12: { value: 0.77, unit: 'nA/um' }, off20: { value: 0.43, unit: 'nA/um' } }
   }
 ];
 
