@@ -40,7 +40,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
   const control = el('section', 'control'), top = Math.log2(PULL.answers.max), wideTop = Math.log(PULL.road.max / PULL.road.min);
   const KINDS = {
     answers: { name: 'atOnce', set: v => onAnswers(Math.round(2 ** (v * top))), at: v => Math.log2(v) / top, show: v => v.toLocaleString('en-US') },
-    road: { name: 'widen', set: v => { const w = PULL.road.min * Math.exp(v * wideTop); onRoad(Math.abs(Math.log(w / ROAD)) < 0.05 ? ROAD : w); }, at: v => Math.log(v / PULL.road.min) / wideTop, show: PULL.road.show },
+    road: { name: 'widen', set: v => { const w = Math.min(PULL.road.max, PULL.road.min * Math.exp(v * wideTop)); onRoad(Math.abs(Math.log(w / ROAD)) < 0.05 ? ROAD : w); }, at: v => Math.log(v / PULL.road.min) / wideTop, show: PULL.road.show },
     daring: { name: 'daring', set: v => onDaring(Math.round(v * PULL.daring.max * 10) / 10), at: v => v / PULL.daring.max, show: PULL.daring.show },
     supply: { name: 'lower', set: v => onSupply(Math.round((PULL.supply.min + v * (PULL.supply.max - PULL.supply.min)) * 100) / 100), at: v => (v - PULL.supply.min) / (PULL.supply.max - PULL.supply.min), show: PULL.supply.show }
   };
