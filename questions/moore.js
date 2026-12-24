@@ -11,17 +11,19 @@ import { big, whole } from '../kit/say.js';
 
 const END = 2040, HERE = [2022.2, figure('nvidia-h100', 'transistors').value * 1e9], clamp = (x, a, b) => Math.max(a, Math.min(b, x)), half = y => Math.round(2 * y) / 2;
 const stand = (s, y) => { const last = y > LAST - 0.6, now = last ? LAST : clamp(half(y), 1975, LAST - 0.9); if (!last) s.bend = null; s.now = now; };
-const H = hands('moore', { now: 1995, from: 1987, which: null, bend: null }, (u, v, s) => { s.bend = null; s.from = 1987 + Math.round(20 * (v - 0.5)); stand(s, 1975 + 47 * u + (s.turn % 2 ? 8 : 0)); });
-/* no engine for the years that nobody has made */
-const run = i => { const o = runEngine(foresee, { now: i.now, from: i.from, which: i.which }), yours = i.now >= LAST, slope = yours && i.bend !== null ? i.bend : o.values.doubles; return { ...o, yours, slope, passes: !yours && o.passes, to: y => o.at(LAST) * 2 ** (slope * (y - LAST)) }; };
+const H = hands('moore', { now: 2000, from: 1990, which: null, bend: null }, (u, v, s) => { s.bend = null; s.from = (s.turn % 2 ? 1987 : 1990) + Math.round(20 * (v - 0.5)); stand(s, 1975 + 47 * u + (s.turn % 2 ? 3 : 0)); });
+/* no engine for the years that nobody has made: any line there is the visitor's own, and is said to be */
+const run = i => { const o = runEngine(foresee, { now: i.now, from: i.from, which: i.which }), yours = i.now >= LAST, slope = yours && i.bend !== null ? i.bend : o.values.doubles; return { ...o, yours, slope, passes: yours || o.passes, to: y => o.at(LAST) * 2 ** (slope * (y - LAST)) }; };
 export default {
-  engine: null, two: true, better: 'high', run,
-  get start() { return H.begin([20 / 47, 0.5]); },
+  engine: null, two: true, better: null, run,
+  get start() { return H.begin([25 / 47, 0.5]); },
   input: (u, v) => { const s = H.state(u, v); return { now: s.now, from: clamp(s.from, FIRST, s.now - 3), which: s.which ?? s.turn % KINDS.length, bend: s.bend }; },
   read(o, say, i) {
-    const n = 1 / o.slope, doubles = !o.at ? say('labels.early') : n > 0 && n < 60 ? say('labels.every', { n: n.toFixed(1) }) : say('labels.never'), seen = whole(o.values.seen);
-    const first = o.yours ? [big(o.to(END)), KINDS[i.which], false, { y: String(END) }] : [say('labels.years', { n: whole(o.values.held) }), 'held', !o.passes];
-    return { reads: [first, [doubles, 'doubles'], [seen, 'seen']], score: o.yours ? null : o.values.held, said: say('labels.score', { years: whole(o.values.held), seen }) };
+    /* a number and its name are one phrase, whatever happens */
+    const n = 1 / o.slope, years = whole(o.values.held), seen = whole(o.values.seen);
+    const pace = !o.at ? [say('labels.none'), 'few'] : n > 0 && n < 60 ? [say('labels.years', { n: n.toFixed(1) }), 'doubles'] : [say('labels.never'), 'never'];
+    const first = o.yours ? [big(o.to(END)), KINDS[i.which], false, { y: String(END) }] : [say('labels.years', { n: years }), 'held', !o.passes];
+    return { reads: [first, pace, [seen, o.values.seen === 1 ? 'one' : 'seen']], score: null, said: o.yours ? say('labels.yours') : say('labels.right', { years, seen }) };
   },
   draw: H.draw((g, o, say, i, h) => {
     const { P, B, lab, c } = g, foot = B.y + B.h - 26, X = y => B.x + 4 + (B.w - 4) * (y - 1970) / 71, Y = v => foot - (foot - B.y) * (Math.log10(v) - 3) / 13, year = x => 1970 + 71 * (x - B.x - 4) / (B.w - 4), kind = KINDS[i.which], other = KINDS[1 - i.which], wide = B.w > 560;
@@ -51,15 +53,18 @@ export default {
       if (o.yours) { const p = [X(END), clamp(Y(at(END)), B.y + (wide ? 8 : 38), foot)]; h.hold('bend', { at: p, on: [p[0] - 30, p[1] - 34, 60, 68], to: ([, q], s) => { const y = Math.max(q, B.y + (wide ? 8 : 38)); s.bend = clamp((3 + 13 * (foot - y) / (foot - B.y)) / Math.log10(2) - Math.log2(o.at(LAST)), 0, 40) / (END - LAST); }, by: [0, B.h / 60] }); g.knob(...p); }
     } else c.restore();
     /* the chip this lab is about, a little later than the last of these */
-    if (i.which === 0) { g.dot(X(HERE[0]), Y(HERE[1]), 4.5, P.ink); h.way(X(LAST) + (wide ? 4 : -10), Y(HERE[1]) + (wide ? -28 : -30), say('labels.here'), 'chip/real.chip', 'r'); }
-    [[6, 'million'], [9, 'billion'], [12, 'trillion']].forEach(([e]) => word_(B.x, Y(10 ** e) - 18, big(10 ** e)));
+    if (i.which === 0) { g.dot(X(HERE[0]), Y(HERE[1]), 4.5, P.ink); const x = wide ? X(LAST) + 16 : B.x + B.w + 13, y = Y(HERE[1]) + 25; h.way(x, y, say('labels.here'), 'chip/real.chip', wide ? 'l' : 'r'); }
+    const xf = X(i.from), xn = X(i.now);
+    /* a word that a line of the hand comes to fades out of its way */
+    [6, 9, 12].forEach(e => { const s = big(10 ** e), w = 52, far = Math.min(...[xf, xn].map(x => Math.max(B.x - x, x - B.x - w, 0))); c.save(); g.lab(B.x, Y(10 ** e) - 18, s, 'l', false, `rgba(85,88,95,${clamp(far / 14, 0, 1).toFixed(2)})`); c.restore(); });
     h.way((X(LAST) + X(2041)) / 2, B.y + 8, say('labels.future'), 'chip/stack~adds.banks', 'c');
     /* the two kinds: the other one is taken by a click on its cloud, or on its name */
-    const xf = X(i.from), xn = X(i.now), aside = (x, half) => (Math.abs(x - xn) > half + 14 ? x : clamp(xn + (x < xn ? -1 : 1) * (half + 14), xn - half - 14 < B.x + half ? xn + half + 14 : B.x + half, B.x + B.w - half)), names = { clock: wide ? [aside(X(1996), 80), Y(8e10)] : [aside(X(1998), 80), Y(1.5e14)], transistors: [aside(X(2010.5), 76), Y(3e5)] };   // a name steps out of the hand's way
-    for (const k of KINDS) word_(names[k][0], names[k][1], say(`labels.${k}`), 'c', true, k === kind ? P.ink : P.accent);
+    const aside = (x, half) => (Math.abs(x - xn) > half + 14 ? x : clamp(xn + (x < xn ? -1 : 1) * (half + 14), xn - half - 14 < B.x + half ? xn + half + 14 : B.x + half, B.x + B.w - half)), names = { clock: [aside(X(wide ? 1994 : 1986), 84), Y(wide ? 8e10 : 1.5e14)], transistors: [aside(X(2010.5), 58), Y(3e5)] };   // a name steps out of the hand's way
     const [nx, ny] = names[other];
     h.hold('other', { at: [nx, ny + 8], on: [nx - 90, ny - 8, 180, 34], near: ([x, y]) => (Math.abs(x - nx) < 90 && Math.abs(y - ny - 8) < 18) || BY[other].some(([t, v]) => Math.hypot(x - X(t), y - Y(v)) < 9), press: s => { s.which = KINDS.indexOf(other); s.bend = null; } });
     /* the two years in the hand */
+    /* the names, each after a dot of its own cloud: the one that is foreseen in ink, the other quiet until a hand is near */
+    for (const k of KINDS) { const [x, y] = names[k], tone = k === kind || h.over === 'other' ? P.ink : P.quiet; c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const s = say(`labels.${k}`), w = c.measureText(s).width / 2; c.restore(); word_(x + 8, y, s, 'c', true, tone); (k === 'clock' ? g.ring : g.dot)(x - w - 4, y + 7, 4, tone, k === 'clock' ? 1.6 : 1); }
     const text = (x, s, tone, a = 'c') => lab(x, foot + 8, s, a, true, tone);
     h.hold('from', { at: [xf, foot], on: [xf - 24, foot - 26, 48, 50], to: ([x], s) => { s.from = clamp(Math.round(year(x)), FIRST, Math.min(2019, Math.floor(s.now - 3))); }, by: [(B.w - 4) / 71, 0] });
     h.hold('now', { at: [xn, (B.y + foot) / 2], on: [xn - 20, B.y - 4, 40, foot - B.y - 20], to: ([x], s) => stand(s, year(x)), by: [(B.w - 4) / 71 / 2 * 1.02, 0] });
