@@ -187,17 +187,17 @@ export default {
   time: {
     ask: 'How do the timescales of computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?',
     stands: 'What you have learned fits the world that taught you. That world has moved.',
-    drag: 'Pull the end of the blue tail, a bend of the road, or the look that misses.',
-    dare: 'Keep it on the road nineteen steps in twenty. The road must stay a fifth longer than the straight way.',
-    won: 'Still on the road: {score}. What did it have to forget?',
-    lost: 'Not yet: what is red is missing.',
-    reads: { lost: 'of the way off the road', long: 'as long as the straight way', looks: 'looks at each step' },
-    labels: { road: 'the world, a road that turns', remembers: 'what it still remembers', gave: '{memory} steps of memory, {looks} looks', two: '{quick} and {slow}' },
+    drag: 'Pull the end of the blue tail, a bend of the road, or the circle. A small circle takes many looks.',
+    dare: 'Keep it on the road nineteen steps in twenty. The road must stay a tenth longer than the straight way.',
+    won: '{score} What did it have to forget?',
+    lost: 'Not yet.',
+    reads: { lost: 'of the way off the road', long: 'as long as the straight way', looks: 'looks before each step' },
+    labels: { road: 'the world, a road that turns', remembers: 'what it still remembers', loses: 'It loses the road too often.', straight: 'It stays on, but the road is too straight.', both: 'It loses the road, and the road is too straight.', gave: 'Memory: {memory} steps. Looks: {looks}. Road: {long}.', two: '{quick} and {slow}' },
     chip: 'Adding two numbers is quick, fetching them is slow, and drawing a new chip takes years. One machine lives with all three.',
     ai: 'Most models learn once, then answer for months, in a world that goes on without them.',
     beyond: 'A reflex, a habit, a language, a species: living things remember at many speeds at once.',
     open: 'Could one mind keep a quick memory and a slow one, and know which to believe?',
-    guess: 'The road, how far off a look is, and how a memory fades.'
+    guess: 'The road, how far off a look is, how long it takes, and how a memory fades.'
   },
   build: {
     ask: 'Can a machine build a machine more complex than itself?',

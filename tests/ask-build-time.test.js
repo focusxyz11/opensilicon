@@ -7,7 +7,7 @@ import { runEngine } from '../engines/contract.js';
 import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
 import line, { FIRST, GOAL, MOST, evenly } from '../engines/line.js';
-import road, { HALF, LONG, SPAN, TEAR, roadOf, spread } from '../engines/road.js';
+import road, { LATE, LONG, LOOKS, TEAR, roadOf, spread } from '../engines/road.js';
 
 const run = (e, i) => runEngine(e, i), grows = (...n) => Object.fromEntries(n.map((x, k) => [`grow${k + 2}`, x]));
 
@@ -52,31 +52,39 @@ test('where the plan is copied, what is wrong in it stays, whoever checks the pa
   assert.ok(run(line, { slip: 0.06, copied: 1, ...evenly(1.65), read3: 1, read5: 1 }).passes);
 });
 
-/* the three worlds the question opens with, as they lie on a tall page (high: 1.4) and a low one (1) */
-const WORLDS = [[[62, 120, 178, 244, 304, 364], [19, -18, 21, -20, 20, -17], {}], [[54, 114, 176, 236, 306, 366], [21, -22, 19, -22, 22, -21], { torn: 1 }], [[58, 124, 180, 238, 300, 360], [-19, 20, -18, 21, -20, 18], { slow: 46, trust: 0.5 }]];
-const world = (w, high) => ({ ...Object.fromEntries(WORLDS[w][0].flatMap((x, k) => [[`x${k + 1}`, x], [`y${k + 1}`, WORLDS[w][1][k] * high]])), ...WORLDS[w][2] });
+/* the three worlds the question opens with, as they lie on a wide page (high) and on a phone (1.1) */
+const WORLDS = [{ xs: [62, 120, 178, 244, 304, 364], ys: [19, -18, 21, -20, 20, -17], high: 1.5 }, { xs: [64, 126, 186, 240, 310, 366], ys: [20, -19, 17, -17, 12, -18], high: 1.25, more: { torn: 1 } }, { xs: [62, 120, 178, 244, 304, 364], ys: [19, -18, 21, -14, 14, -17], high: 1.3, more: { slow: 46, trust: 0.5 } }];
+const world = (w, high) => ({ ...Object.fromEntries(WORLDS[w].xs.flatMap((x, k) => [[`x${k + 1}`, x], [`y${k + 1}`, WORLDS[w].ys[k] * high]])), ...WORLDS[w].more });
 
-test('a road that turns: kept by a shorter memory with clearer eyes, or with fewer looks in a calmer world, and by no one pull', () => {
-  for (const w of [0, 1, 2]) for (const high of [1, 1.4]) {
-    const start = { memory: 60 ** (w === 2 ? 0.63 : 0.8), looks: 2, ...world(w, high) }, wins = i => run(road, { ...start, ...i }).passes;
-    for (let m = 1; m <= 60; m += w === 2 ? 5 : 1) assert.ok(!wins({ memory: m }), `world ${w}, ${high}: memory ${m} is enough`);
-    for (let n = 1; n <= 36; n += 2) assert.ok(!wins({ looks: n }), `world ${w}, ${high}: ${n} looks are enough`);
+test('a road that turns: no one pull keeps it, nor the shortest tail with the smallest circle; tail, circle and bends pull against each other', () => {
+  for (const w of [0, 1, 2]) for (const high of [1.1, WORLDS[w].high]) {
+    const start = { memory: 60 ** (w === 2 ? 0.562 : 0.8), looks: 2, ...world(w, high) }, wins = i => run(road, { ...start, ...i }).passes;
+    for (let m = 1; m <= 60; m += 1) assert.ok(!wins({ memory: m }), `world ${w}, ${high}: memory ${m} is enough`);
+    for (let n = 1; n <= LOOKS; n++) assert.ok(!wins({ looks: n }), `world ${w}, ${high}: ${n} looks are enough`);
+    if (w === 2) for (let trust = 0; trust <= 2; trust += 0.05) assert.ok(!wins({ trust }), `standing at ${trust} is enough`);
+    assert.ok(!wins({ memory: 1, looks: LOOKS }) && !wins({ memory: 3, looks: LOOKS }));
   }
-  assert.ok(run(road, { ...world(0, 1.4), memory: 9, looks: 6 }).passes && !run(road, { ...world(0, 1.4), memory: 9, looks: 3 }).passes && run(road, { ...world(0, 1), memory: 11, looks: 3 }).passes);
-  assert.ok(run(road, { ...world(1, 1.4), memory: 6, looks: 9 }).passes && run(road, { ...world(1, 1), memory: 8.5, looks: 5 }).passes);
-  assert.ok(run(road, { ...world(2, 1.4), memory: 8, trust: 1, looks: 6 }).passes && run(road, { ...world(2, 1), memory: 13, slow: 20, trust: 1.7, looks: 5 }).passes);
-  assert.ok(!run(road, { ...world(0, 0.5), memory: 8, looks: 16 }).passes, 'a road that hardly turns does not count');
+  /* few looks and a calmer road, or more looks and a shorter memory on a wild one */
+  assert.ok(run(road, { ...world(0, 1.5), memory: 8, looks: 5 }).passes && !run(road, { ...world(0, 1.5), memory: 8, looks: 3 }).passes && !run(road, { ...world(0, 1.5), memory: 8, looks: 10 }).passes);
+  assert.ok(run(road, { ...world(0, 0.8), memory: 11, looks: 3 }).passes);
+  assert.ok(run(road, { ...world(1, 0.8), memory: 8, looks: 6 }).passes && run(road, { ...world(1, 0.7), memory: 9, looks: 7 }).passes);
+  /* with two memories: stand at the quick one, or a little past it */
+  assert.ok(run(road, { ...world(2, 1.3), memory: 10, trust: 1, looks: 5 }).passes && run(road, { ...world(2, 1.3), memory: 10, trust: 1.05, looks: 4 }).passes);
+  assert.ok(!run(road, { ...world(0, 0.5), memory: 10, looks: 6 }).passes, 'a road that hardly turns does not count');
 });
 
-test('a road: a step is a step wherever it bends, a torn one goes on elsewhere, and more looks miss by less', () => {
+test('a road: a step is a step wherever it bends, a torn one goes on elsewhere, and more looks are off by less, and later', () => {
   for (const torn of [0, 1]) {
-    const { pts, tear } = roadOf(...WORLDS[torn].slice(0, 2), torn), far = pts.slice(1).map((p, k) => Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1]));
+    const { xs, ys } = WORLDS[torn], { pts, tear } = roadOf(xs, ys, torn), far = pts.slice(1).map((p, k) => Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1]));
     far.forEach((d, k) => { if (k + 1 !== tear) assert.ok(d > 0.9 && d < 1.001, `${k}: ${d}`); });
     if (torn) assert.ok(far[tear - 1] > TEAR - 1 && far[tear - 1] < TEAR + 1); else assert.equal(tear, null);
-    WORLDS[torn][0].forEach((x, k) => assert.ok(pts.some(p => Math.hypot(p[0] - x, p[1] - WORLDS[torn][1][k]) < 0.8), `bend ${k + 1} lies where it was put`));
+    xs.forEach((x, k) => assert.ok(pts.some(p => Math.hypot(p[0] - x, p[1] - ys[k]) < 0.8), `bend ${k + 1} lies where it was put`));
   }
-  assert.ok(Math.abs(spread(4) - spread(1) / 2) < 1e-12 && LONG > 1 && HALF < spread(1) && SPAN > 0);
-  /* two memories: at the quick one it is as if there were no other, and a little past it may be better still, for that is where things are going */
-  const two = (trust, slow = 36) => run(road, { ...world(2, 1), memory: 13, slow, trust, looks: 3 }).values.lost;
-  assert.equal(two(1), two(1, 60)); assert.ok(two(1.2) < two(1) && two(1) < two(0) && two(2) > two(1.2));
+  assert.ok(Math.abs(spread(4) - spread(1) / 2) < 1e-12 && LONG > 1);
+  /* what it sees lies nearer to the road with more looks, and farther behind */
+  const behind = looks => { const o = run(road, { ...Object.fromEntries([1, 2, 3, 4, 5, 6].map(k => [`y${k}`, 0])), looks }), d = o.seen.map((p, k) => p[0] - o.road[k][0]), mean = d.reduce((a, b) => a + b, 0) / d.length; return [-mean, Math.sqrt(d.reduce((a, b) => a + (b - mean) ** 2, 0) / d.length)]; };
+  const [late1, off1] = behind(1), [late9, off9] = behind(9); assert.ok(late9 - late1 > 3.5 * LATE && Math.abs(off1 / off9 - 3) < 0.05);
+  /* two memories: at the quick one it is as if there were no other */
+  const two = (trust, slow = 46) => run(road, { ...world(2, 1.1), memory: 13, slow, trust, looks: 4 }).values.lost;
+  assert.equal(two(1), two(1, 60)); assert.ok(two(1.05) < two(1) && two(1) < two(0) && two(2) > two(1.2));
 });
