@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { inWorld, kindOf, layerOf, ruleOf, wantedAt } from '../lab/limits.js';
+import { inWorld, layerOf, ruleOf, wantedAt } from '../lab/limits.js';
 import { LAYERS, MACHINES } from '../lab/atlas.js';
 import { MEASURES, judged } from '../lab/measures.js';
 import { PULL, changes, steps, valueAt } from '../lab/sliders.js';
@@ -25,7 +25,7 @@ test('whatever holds a machine up, the part that is wanted has its words, and no
 test('a world without a rule: every machine by the same law, no number missing, and what holds it up then has a layer and its words', () => {
   every((m, n, by, now) => {
     const rule = ruleOf(now.limit); if (!rule) return;
-    assert.ok(word(`lab.without.${rule}`) && word(`lab.without.${kindOf(rule)}`));
+    assert.ok(word(`lab.without.${rule}`) && word(`lab.without.kind.${rule}`) && word(`lab.without.ask.${rule}`));
     const then = inWorld(rule, now, by);
     assert.ok(then.all >= now.all * (1 - 1e-9), `${MACHINES[m].id} ${n}: slower without ${rule}`);
     assert.ok(LAYERS.some(p => p.id === layerOf(m, then.limit)), `${MACHINES[m].id}: ${then.limit}`); assert.ok(word(`${m ? MACHINES[m].id : 'lab.frame'}.${then.limit}`));

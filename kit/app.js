@@ -31,7 +31,7 @@ import { PULL, asItIs, changedIn, changes, sliderAt, withWhat } from '../lab/sli
 import { alsoAt, linksOf, splitThing, thingsAt, whereIs } from '../lab/things.js';
 import { again, batchOf, beginsAt, elsewhere, experiment, freshAt, keepUse, lendAgain, load, save, takeUp, written } from './visit.js';
 import { valuesAt, jobAt, waitAt } from '../lab/numbers.js';
-import { inWorld, kindOf, layerOf as troubleAt, ruleOf, wantedAt } from '../lab/limits.js';
+import { inWorld, layerOf as troubleAt, ruleOf, wantedAt } from '../lab/limits.js';
 import { dareAt, pricePaid, wonAs } from '../lab/dare.js';
 import { downOf, labelsOf, part, speak, speaking, storyOf, takesOf, word, wordsAt } from '../words/index.js';
 import { LEVEL_IDS, weightsAt } from './levels.js';
@@ -872,10 +872,11 @@ function tick(now) {
   document.body.classList.toggle('whole', whole);
   ways.at(LAYERS[aimed()]?.id ?? null, aim.made ? MACHINES[aim.made].id : null);
   document.body.classList.toggle('stack', up > 0.5);
+  document.body.classList.toggle('unreal', !!lawless);
   document.body.classList.toggle('changing', up > 0.5 && V('made') !== aim.made);
   /* where the machine is held up is said at that layer, on its plate and inside it */
   words.rests(up > 0.5 && Object.values(changes(MACHINES[which].id)).includes(c.place));   // where a hand can bring a line about the problem, its room is there before
-  words.trouble(which || up > 0.5 || here_.layer === problem || changed() === c.place ? { changed: !which && changed() === c.place, here: !whole && here_.layer === problem, layer: word(`${LAYERS[problem].id}.rail`), why: word(`${which ? MACHINES[which].id : 'lab.frame'}.${limit}`), rule: up > 0.5 && !!ruleOf(limit), wanted: lawless ? null : wantedAt(which, set.answers, limit, changeIn(which)), gone: lawless && { is: word(`lab.without.${lawless}`), kind: word(`lab.without.${kindOf(lawless)}`) }, whole, home: !!which, ...(up > 0.5 || which || changed() ? answerTo(which, limit, whole || here_.layer === problem) : { other: null }) } : null);
+  words.trouble(which || up > 0.5 || here_.layer === problem || changed() === c.place ? { changed: !which && changed() === c.place, here: !whole && here_.layer === problem, layer: word(`${LAYERS[problem].id}.rail`), why: word(`${which ? MACHINES[which].id : 'lab.frame'}.${limit}`), rule: up > 0.5 && ruleOf(limit) && word(`lab.without.ask.${ruleOf(limit)}`), wanted: lawless ? null : wantedAt(which, set.answers, limit, changeIn(which)), gone: lawless && { is: word(`lab.without.${lawless}`), kind: word(`lab.without.kind.${lawless}`) }, whole, home: !!which, ...(up > 0.5 || which || changed() ? answerTo(which, limit, whole || here_.layer === problem) : { other: null }) } : null);
   { const { ways, own = 1, lent } = whole && which === 2 ? experiment() : {}; words.experiment(ways ? { own, ways, answers: set.answers, high: set.high, lent } : null); }
 
   /* stay at a place a little, and the browser keeps that you have been there */

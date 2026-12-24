@@ -124,7 +124,9 @@ body:not(.reading) #frame .page * { pointer-events: none; }
 .why { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; border-radius: 3px; text-decoration: underline dotted color-mix(in srgb, var(--ink) 45%, transparent); text-underline-offset: 4px; position: relative; }
 .why:hover { color: var(--accent-ink); } .why:disabled { cursor: default; text-decoration: none; color: inherit; } .why:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (hover: hover) { .why:not(:disabled, .said):is(:hover, :focus-visible)::after { content: attr(data-asks); position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; padding: 2px 8px 3px; border-radius: 4px; background: var(--ink); color: var(--paper); font-size: 13px; white-space: nowrap; } }
-.kind { color: var(--quiet); } .unreal .run i { background: repeating-linear-gradient(to right, var(--quiet) 0 5px, transparent 5px 9px) !important; } .unreal .dare { color: var(--heat-ink, var(--heat)); }
+.kind { color: var(--quiet); } body.unreal .run i { background: repeating-linear-gradient(to left, var(--quiet) 0 calc(5px / var(--long)), transparent 0 calc(9px / var(--long))) !important; } body.unreal .note { display: none; }
+/* and nobody can take the picture for a real one: its colours are gone, and what one word takes, which is the real world's, steps back */
+#world { transition: filter 0.6s; } body.unreal #world { filter: saturate(0.3); } body.unreal .spine-take { filter: opacity(0.35); } body.unreal .telling { display: none; } body.unreal.stack:not(.whole) .trouble { max-width: 48ch; min-height: 2.7em; margin-top: 4px; } body.unreal .dare { color: var(--heat-ink, var(--heat)); }
 .trouble.rests { min-height: 1.35em; } .trouble.rests[hidden] { display: block; visibility: hidden; }   /* its room is kept, so that nothing moves when it comes */
 .trouble { margin: 7px auto 0; max-width: 80ch; font-size: 15.5px; text-wrap: balance; }
 .trouble[hidden]:not(.rests), .there[hidden], .follow[hidden], .other[hidden], .step[hidden] { display: none; }
@@ -494,7 +496,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   body.stack .acts { flex-wrap: wrap; gap: 0 18px; }
   body.whole .acts { margin-top: 6px; gap: 0 14px; } .there.big-go { padding: 8px 12px 9px; }
   body.whole .caption h1 { font-size: 30px; }
-  .trouble { font-size: 13.5px; margin-top: 4px; } .trouble.rests { min-height: 2.7em; }
+  .trouble { font-size: 13.5px; margin-top: 4px; } .trouble.rests { min-height: 2.7em; } body.unreal:not(.whole) .kind { display: none; }   /* two lines, as before */
   .spine-name { font-size: 20px; gap: 9px; }
   .spine-name i { width: 26px; height: 10px; }
   /* beside the picture stand the small plates alone; under a finger their names come out */

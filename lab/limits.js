@@ -16,7 +16,6 @@ import { word } from '../words/index.js';
    somebody chose */
 const RULE = { road: 'moving', sums: 'sums', slow: 'sums', rest: 'rest', hot: 'heat' };
 export const ruleOf = limit => RULE[limit] ?? null;
-export const kindOf = rule => RULES.find(r => r.id === rule).kind;
 
 /* the layer where that lies. In a world without a rule something may hold a machine up that never does in the real one */
 const ONLY_THERE = { adds: { road: 'package' } };

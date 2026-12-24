@@ -189,11 +189,9 @@ export default {
     rest: 'the other work takes no time.',
     heat: 'heat does no harm.',
     then: 'Then: {why}',
-    money: '≈ What stops us is money.',
-    habit: '≈ What stops us is habit.',
-    law: '≈ What stops us is a law of nature.',
-    back: 'Back to the real world',
-    ask: 'What if that were gone?'
+    kind: { moving: '≈ More ways can be had, for money.', sums: '≈ More adders can be had, for money.', rest: '≈ It was built that way, out of habit.', heat: '≈ That one is a law of nature.' },
+    ask: { moving: 'What if moving took no time?', sums: 'What if adding took no time?', rest: 'What if that took no time?', heat: 'What if heat did no harm?' },
+    back: 'Back to the real world'
   },
   /* the dare over the race (lab/dare.js), by what it is judged by; once met: with more change than it takes, with just enough and another layer left, with just enough */
   dare: {

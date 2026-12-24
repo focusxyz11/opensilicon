@@ -84,7 +84,6 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   let made_ = null;
   made.hidden = true; share.setAttribute('aria-live', 'polite'); made.append(madeIs, ' ', came, ' ', share);
   for (const [e, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) other.addEventListener(e, () => onEye(on ? Number(other.dataset.to) : null));
-  troubleWhy.dataset.asks = word('lab.without.ask');
   troubleWhy.addEventListener('pointerleave', () => troubleWhy.classList.remove('said'));   // once clicked, the question is out of the way of its answer
   trouble.append(troubleAt, ' ', notReal, ' ', troubleWhy, ' ', kind);
   acts.append(there, other, read, follow);
@@ -312,7 +311,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     tellThing: tellHere,
     /* whether the reader has gone on past a story that was in sight */
     passed() { if (!story) return false; const r = story.e.getBoundingClientRect(), b = page.getBoundingClientRect(), there = r.bottom > b.top + 70 && r.top < b.bottom - 20; if (there) story.seen = true; return !!story.seen && !there; },
-    /* the problem: { here: whether it is at the layer in view, layer: its name, why, whole: the whole stack is in view; other: the number of the machine that is an answer to it, or null, and asks: how it is offered; changed: whether the layer in view was changed by hand; home: whether this is another machine, which can be left at every layer; rule: whether what holds it up is a rule of the world, that can be thought away; wanted: { text, missing }, the part that would do, or null; gone: the rule that is gone { is, kind }, or null }, or null */
+    /* the problem: { here: whether it is at the layer in view, layer: its name, why, whole: the whole stack is in view; other: the number of the machine that is an answer to it, or null, and asks: how it is offered; changed: whether the layer in view was changed by hand; home: whether this is another machine, which can be left at every layer; rule: where what holds it up is a rule of the world, that can be thought away, the question that does it; wanted: { text, missing }, the part that would do, or null; gone: the rule that is gone { is, kind }, or null }, or null */
     trouble(t) {
       const key = t ? `${t.here}${t.layer}${t.why}${t.whole}${t.changed}${t.home}${t.asks}${t.gone?.is}${t.rule}${t.wanted?.text}${t.wanted?.missing}` : '';
       if (trouble.dataset.is === key) return;
@@ -326,7 +325,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       troubleAt.textContent = t.gone ? word('lab.without.not') : part ? word(`lab.wanted.${part.missing ? 'missing' : 'here'}`) : t.here ? word('lab.frame.troubleHere') : word('lab.frame.trouble', { layer: t.layer });
       notReal.textContent = t.gone?.is ?? ''; kind.textContent = t.gone?.kind ?? '';
       troubleWhy.textContent = t.gone ? word('lab.without.then', { why: t.why }) : part?.text ?? t.why;
-      troubleWhy.disabled = !t.rule;
+      troubleWhy.disabled = !t.rule; if (t.rule) troubleWhy.dataset.asks = t.rule;
     },
     /* whether a line about the problem may come here, under the hand */
     rests(on) { trouble.classList.toggle('rests', on); },

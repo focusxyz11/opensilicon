@@ -148,7 +148,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
         if (r.id === 'changed' && r.name.textContent !== changed) r.name.textContent = changed;
         const { v, said } = judged(m, d), t = said ?? word('lab.frame.none');
         if (r.n.textContent !== t) r.n.textContent = t;
-        r.line.style.scale = `${said ? Math.min(1, Math.max(0.03, v / most)).toFixed(4) : 0} 1`;
+        { const long = said ? Math.min(1, Math.max(0.03, v / most)).toFixed(4) : 0; r.line.style.scale = `${long} 1`; r.line.style.setProperty('--long', long || 1); }
         r.goal.hidden = !dare || r.id !== which;
         if (!r.goal.hidden) r.goal.style.right = `${(dare.goal / most * 100).toFixed(2)}%`;
         r.b.setAttribute('aria-pressed', r.id === which ? 'true' : 'false');
