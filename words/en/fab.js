@@ -19,7 +19,7 @@ export default {
     missing: 'Without {missing} no wafer comes out.',
     kind: 'Each of the {many} is busy {busy}% of the time. In one lap a wafer waits {here} days before them.',
     longest: '{wait} days of waiting', machine: 'Busy {busy}% of the time. {here} days of waiting before them.', held: '{kind} can take no more. Whatever you add only waits.',
-    exchange: 'Make it', leave: 'Back to the factory', spot: 'See it at one spot of a chip',
+    exchange: 'Make it', leave: 'Back to the factory', spot: 'See it at one spot of a chip', back: 'The machine that does it',
     kinds: {
       cover: { name: 'Cover', does: 'Gas falls on a hot wafer and becomes a thin layer of glass, the same everywhere.' },
       print: { name: 'Print', does: 'Light passes a mask and a lens, and draws one chip after another.' },
@@ -27,7 +27,7 @@ export default {
       fill: { name: 'Fill', does: 'Face down in a bath, copper grows out of every trench.' },
       polish: { name: 'Polish', does: 'Pressed on a turning pad until it is flat, and ready for the next layer.' }
     },
-    slow: 'After two years {good} in a hundred are good. It needs {years} years.',
+    slow: 'After two years {good} in a hundred are good. Good enough takes {years} years.',
     few: 'After two years {good} in a hundred are good, but with only {share}% of the wafers.',
     works: 'After two years {good} in a hundred are good, with {share}% of the wafers.',
     dare: 'Can a new line go from {first} good chips in a hundred to {good} in two years, and still make half the wafers of today?',
