@@ -230,7 +230,9 @@ export default {
     whole: 'all {all} numbers in {most} ns',
     cost: '{n} numbers in {ns} ns · all {all} take {most} ns',
     one: 'one bite by hand · {n} of {all} numbers used',
-    stopped: 'time stands still · {n} of {all} numbers used · click the row to go on',
+    stopped: 'time stands still · {n} of {all} used · click the row to go on',
+    soon: 'the row has to open first · then the next bite falls',
+    shut: 'this row closes, the next one opens · then a bite falls',
     sum: 'the total: {n}',
     time: '{ns} ns'
   }

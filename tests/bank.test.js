@@ -86,3 +86,13 @@ test('in today\'s machine it is not even made, and in the other the one adder st
   assert.deepEqual(s.scene.children.map(c => c.visible), [false, false, true]);
   a.update({ ...STEP, pace: 1, made: 0 }); assert.deepEqual(s.scene.children.map(c => c.visible), [true, false, false]);
 });
+
+test('a hand that asks for a bite is answered at once, whatever the row is doing, and does not wait long', () => {
+  for (const phase of ['open', 'close']) {
+    const a = make(); a.update(STEP); until(a, s => s.phase === phase && (phase === 'open' || s.leaving > 0));
+    a.flip('bite'); a.update(STEP);
+    assert.match(a.telling().text, /first|then a bite/, phase);
+    const t = until(a, s => s.phase === 'eat' && s.waves > 0); assert.ok(t < 6, `${phase}: ${t.toFixed(1)} s until it falls`);
+    assert.equal(a.now().begun, 1);
+  }
+});

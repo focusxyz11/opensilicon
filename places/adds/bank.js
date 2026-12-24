@@ -91,7 +91,8 @@ export function createBank(stage, kit) {
     said = Math.max(0, said - dt);
     for (const w of waves) { w.t += dt / w.slow; if (w.t >= LANDS && landed < w.to) landed = w.to; }
     waves = waves.filter(w => w.t < LANDS + 0.3);
-    if (phase === 'open') { q += dt * RATE; know(Math.min(BITES, sums.length + (q > 4 ? 1 : 0))); if (q >= OPEN) { phase = 'eat'; q = 0; } }
+    const soon = mine === null ? 1 : 4;   // a hand that asks for a bite does not wait for the whole of an opening or a closing
+    if (phase === 'open') { q += dt * RATE * soon; know(Math.min(BITES, sums.length + (q > 4 ? 1 : 0))); if (q >= OPEN) { phase = 'eat'; q = 0; } }
     else if (phase === 'eat') {
       const end = Math.max(1, use);
       if (mine !== null) { if (mine > 0 && begun < end) { send(1, SLOW); mine--; } eaten += (begun - eaten) * (1 - Math.exp(-dt / 0.35)); if (begun >= end) mine = 0; }
@@ -99,10 +100,10 @@ export function createBank(stage, kit) {
       else { eaten = Math.min(end, eaten + dt * RATE / EACH); while (begun < end && begun <= eaten) send(Math.min(GROUP, end - begun), 1); }
       if (begun >= end && eaten > end - 0.01 && (mine === null || !waves.length)) { phase = 'close'; q = 0; }
     } else {
-      q += dt * RATE * (cut ? 2.5 : 1); eaten += (begun - eaten) * (1 - Math.exp(-dt / 0.2));
+      q += dt * RATE * Math.max(soon, cut ? 2.5 : 1); eaten += (begun - eaten) * (1 - Math.exp(-dt / 0.2));
       if (leaving < 0 && landed >= begun) { leaving = 0; sent = total(); }
       if (leaving >= 0) leaving += dt;
-      if (q >= CLOSE && leaving > 2.5) next();
+      if (q >= CLOSE && leaving > (mine === null ? 2.5 : 1.2)) next();
     }
   }
   /* a hand: how much of a row is used, from now on; or the next bite, and time stands still */
@@ -185,6 +186,7 @@ export function createBank(stage, kit) {
   function telling() {
     const cost = costOf(Math.max(1, use)), all = { all: figure(HOLDS), most: String(FULL.ns) }, does = waves.length > 0;
     if (mine !== null && phase === 'eat') return { on: does, text: say(does ? 'one' : 'stopped', { n: figure(begun * ABREAST), ...all }) };
+    if (mine !== null) return { on: false, text: say(phase === 'open' ? 'soon' : 'shut') };
     if (said > 0 && mine === null) return { on: does, text: say(use < BITES ? 'cost' : 'whole', { n: figure(cost.used), ns: String(cost.ns), ...all }) };
     if (phase === 'open') return { on: false, text: say('opening', { n: figure(cost.used), ...all }) };
     if (phase === 'eat') return { on: true, text: say('eating', { n: figure(Math.round(eaten) * ABREAST), ...all }) };
