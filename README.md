@@ -26,8 +26,8 @@ An open lab where you take today's computer apart and invent the next one, in on
 - **Change the machine.** "What if the memory could add?" One layer changes, and that forces the next to: only answers, so 16 banks, so no road, but 3 times slower. Both race by one law, judged by speed and by the energy of a word. Neither always wins, and the faster one is not always the one that takes less.
 - **Go in.** At Chip, Block, Gate, Switch and Atom the dial goes from the plate to the real thing, and on to the idea. It is the same chip and the same gate, and the story of one word goes along. At the Block one adder does the sum you set. Point at anything to hear what it is; lower the voltage and chips go dark.
 - **Follow the heat.** Take it through every place: the world goes quiet, and heat shows where the engines say it is made.
-- **Meet a question.** One of seventeen big questions stands over each picture, another each time you come. It opens out of the picture onto one you move by hand, with a challenge an engine judges, never an answer. The layer stays in sight, as the way back.
-- **Read it.** "Read on" opens the whole stack as one document, a chapter for each layer, at the place you are. The picture is a plate beside the words; scrolling is travelling.
+- **Meet a question.** One of seventeen big questions stands over each picture, another each time you come. It opens out of the picture onto one you move by hand, with a challenge an engine judges, never an answer. The layer stays in sight: the way back.
+- **Read it.** "Read on" opens the stack as one document, a chapter for each layer, where you are. The picture is a plate beside the words; scrolling is travelling.
 - **Come back.** Every place has an address to hand on, such as `#gate-idea`. Each visit has another batch of 240 chips; `?batch=7` brings one back.
 - **Find it.** Press `/` and type; or choose "Somewhere else" and see.
 
