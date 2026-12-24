@@ -317,7 +317,7 @@ function frameAt(frames, weights) {
 }
 
 /* the width of the picture, in words; nothing where a thing is drawn far larger than it is */
-const wide = nm => { if (!nm) return ''; const [v, u] = nm >= 1e6 ? [nm / 1e6, 'mm'] : nm >= 1e3 ? [nm / 1e3, 'µm'] : [nm, 'nm']; return word('lab.frame.across', { size: `${v >= 100 ? Math.round(v / 10) * 10 : v >= 10 ? Math.round(v) : v.toFixed(1)} ${u}` }); };
+const wide = nm => { if (!nm) return ''; const [v, u] = nm >= 9.95e8 ? [nm / 1e9, 'm'] : nm >= 1e6 ? [nm / 1e6, 'mm'] : nm >= 1e3 ? [nm / 1e3, 'µm'] : [nm, 'nm']; return word('lab.frame.across', { size: `${v >= 100 ? Math.round(v / 10) * 10 : v >= 10 ? Math.round(v) : v.toFixed(1)} ${u}` }); };
 const wideOf = () => Math.min(size[1] / 1.12, size[0] / 1.624);   // how many pixels a span is (kit/stage.js, setCamera)
 
 /* the dials go where the visitor wants to be, each thing in its order: up onto the stack before going along it; to the
@@ -531,14 +531,14 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   /* a place that stands by itself brings its own camera */
   for (const g of aside_) g.visible = true;
   aside_ = [];
-  let across = span, alone = false, bent = false;
+  let across = span, alone = 0, bent = false;
   for (const p of own) {
     const v = p.update({ zoom, level, weights, style, heat, dt, still, held: held || !!question.now(), into, away, small: small(), size, unit: wideOf(), room: roomOf(), set, values: numbers, wait: waits[0] });
     if (!v) continue;
     const eye = stage.seen(), to = (a, b) => (b === undefined ? a : mix(a, b, v.by)), all = (a, b) => (b ? a.map((x, i) => mix(x, b[i], v.by)) : a), log = (a, b) => Math.exp(mix(Math.log(a), Math.log(b), v.by));
     across = log(across, v.span);
     stage.setCamera({ ...eye, span: log(eye.span, v.span * (1 + above) * fit * (1 + 0.5 * (1 - smooth(0, 1, into)))), aside: all(eye.aside, v.aside), center: all(eye.center, v.center && [v.center[0], v.center[1] - (v.aside ? 0 : v.span * 0.085 * Math.max(1, 1.6 * H / W) * (1 - away)), v.center[2]]), tilt: to(eye.tilt, v.tilt === undefined ? undefined : clamp(v.tilt + dials.value('tilt'), 0.12, 1.45)), turn: to(eye.turn, v.turn === undefined ? undefined : v.turn + dials.value('turn')) });
-    alone ||= !!v.alone; bent ||= !!v.bent;
+    alone = Math.max(alone, Number(v.alone ?? 0)); bent ||= !!v.bent;
   }
   const on = ons[0], want = atGate ? wants[0] * wants[1] : wants[0];   // what changes with it: at the gate, whether the output wire is filled
   const supply = dials.value('supply'), push = pushOf(supply), hill = hillAt(on, push), height = stage.camera.position.y - center[1];
@@ -558,7 +558,6 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
     : { ...fed, spots, level, weights, style, hill, on, flow: on * push, heat: each, dt, camera: stage.camera, near: chip.near(), open: opened, bare: BARE * bared });
   atom.update({ show: bared, near: smooth(11, 3.6, span), style, heat, dt, still });
   gate.update({ level: atGate ? level : 0, style, on: ons, want: wants, push, supply, dt, camera: stage.camera, shown: chip.near() * (1 - smooth(0.3, 0.8, toSwitch) > 0 ? 1 : 0), lift: toSwitch, height });
-  if (alone) for (const g of aside_ = others.filter(g => g.visible)) g.visible = false;
   /* a real edge is a little round; a plain section is drawn crisp */
   kit.bevel.value = Math.max(Math.min(mix(0.45, 0.1, smooth(0.1, 0.9, level)), across * 0.012), across * 0.0012);
   const out = gate.output();
@@ -570,8 +569,11 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   /* a name belongs to its level: between two levels neither level's names are in the way */
   const clear = v => smooth(0.5, 1, v) * smooth(0.6, 1, into), pin = l => ({ ...l, w: clear(l.w), px: stage.project(...l.at) }), rule = b => ({ ...b, w: clear(b.w), a: stage.project(...b.from), b: stage.project(...b.to) });
   const sw = smooth(0.97, 1, zoom) * smooth(1.03, 1.005, zoom), aw = smooth(END - 0.02, END, zoom), gw = smooth(ZG - 0.02, ZG, zoom) * (1 - smooth(ZG + 0.005, ZG + 0.03, zoom));
-  const labels = [...place.labels(weights).map(l => ({ ...l, w: l.w * sw })), ...gate.labels(weights).map(l => ({ ...l, w: l.w * gw })), ...atom.labels().map(l => ({ ...l, w: aw })), ...chip.labels(span).map(l => ({ ...l, w: l.w * (1 - came) })), ...(one ? adder.labels().map(l => ({ ...l, w: smooth(1.7, 2, one) })) : [])].map(l => (alone ? { ...l, w: 0 } : l)).concat(own.flatMap(p => p.labels())).map(pin).map(l => (l.beside && l.px ? { ...l, px: [l.px[0] + l.text.length * 3.5 + 14, l.px[1]] } : l)), bars = [...place.bars(weights).map(b => ({ ...b, w: b.w * sw })), ...gate.bars(weights).map(b => ({ ...b, w: b.w * gw })), ...atom.bars().map(b => ({ ...b, w: aw })), ...chip.bars(span)].map(b => (alone ? { ...b, w: 0 } : b)).concat(own.flatMap(p => p.bars())).map(rule);
-  stage.render({ under: u });
+  const labels = [...place.labels(weights).map(l => ({ ...l, w: l.w * sw })), ...gate.labels(weights).map(l => ({ ...l, w: l.w * gw })), ...atom.labels().map(l => ({ ...l, w: aw })), ...chip.labels(span).map(l => ({ ...l, w: l.w * (1 - came) })), ...(one ? adder.labels().map(l => ({ ...l, w: smooth(1.7, 2, one) })) : [])].map(l => ({ ...l, w: l.w * (1 - alone) })).concat(own.flatMap(p => p.labels())).map(pin).map(l => (l.beside && l.px ? { ...l, px: [l.px[0] + l.text.length * 3.5 + 14, l.px[1]] } : l)), bars = [...place.bars(weights).map(b => ({ ...b, w: b.w * sw })), ...gate.bars(weights).map(b => ({ ...b, w: b.w * gw })), ...atom.bars().map(b => ({ ...b, w: aw })), ...chip.bars(span)].map(b => ({ ...b, w: b.w * (1 - alone) })).concat(own.flatMap(p => p.bars())).map(rule);
+  /* on the way from one of them to the next the two are laid over each other, seen from the same place: what is in both stays where it is */
+  const seen = others.filter(g => g.visible), show = (list, v) => { for (const g of list) g.visible = v; };
+  if (alone) { show(aside_ = seen, false); if (alone < 1) { stage.render({ hold: true }); show(seen, true); aside_ = []; for (const p of own) p.group.visible = false; } }
+  stage.render({ under: alone > 0 && alone < 1 ? alone : u });
   return { labels, bars, span: one > 1 || bent ? null : across };
 }
 
@@ -643,7 +645,7 @@ function tick(now) {
   const k = Math.max(0, layerOf(zoom)), next = LAYERS[k + 1]?.zoom, wires = up <= 0.5 && here_.layer === undefined;
   const did = changed(), gathered = up < 1 ? 1 : smooth(0, 1, open), of_ = A?.of ?? Array(COUNT).fill(0), ends = A?.ends ?? null, column = ends && !small() ? Math.max(...LAYERS.map((_, i) => stage.project(...stack.edgeOf(i))?.[0] ?? 0)) + 54 : null, stuck = of_.findIndex((m, i) => trouble(m) === i && (V('made') === aim.made ? m === which : true));
   spine.update({ gathered, ends, column: column !== null && W - column > 250 ? column : null, at: up > 0.5 ? deep : next === undefined ? k : k + clamp((zoom - LAYERS[k].zoom) / (next - LAYERS[k].zoom), 0, 1), problem: stuck, there: up > 0.5 && !whole && here_.layer === stuck, show: (1 - Math.min(1, Math.max(read, ask * 1.5) * 3)) * smooth(0.55, 1, V('apart')), width: up > 0.5 ? '' : wide(B.span), wires, named: open < 0.5 ? named ?? overPlate : null, active: A?.active ?? null, takes: LAYERS.map((p, i) => ({ ...takesNow(p.id, of_[i]), new: MACHINES[of_[i]].changes.includes(p.id) || (!of_[i] && did === p.id) })) });
-  const own = up > 0.5 ? (which ? null : SLIDERS[LAYERS[whole ? -1 : here_.layer]?.id]) : here_.levels[c.level].pull ?? 'supply', what = own ?? 'answers';
+  const own = up > 0.5 ? (which ? null : SLIDERS[LAYERS[whole ? -1 : here_.layer]?.id]) : here_.levels[c.level]?.pull ?? SLIDERS[c.place] ?? 'supply', what = own ?? 'answers';
   frame.setControl({ what, v: set[what], changed: did && word(did === 'package' ? 'lab.frame.withRoad' : 'lab.frame.withVolts', { supply: volts(set.supply), road: roadOf(set.road) }), runs: { today: untouched, changed: did ? waits[0] : null, ...Object.fromEntries(MACHINES.slice(1).map((m, i) => [m.id, did || up <= 0.5 ? null : waits[i + 1]])) }, which: which ? MACHINES[which].id : did ? 'changed' : 'today', left: column, gathered });
   /* what one word takes here: at the whole stack the column says it, and where there is no room for one, for the layer that
      moves; go to a layer or into it, and its line comes along */
