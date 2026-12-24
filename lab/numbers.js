@@ -11,6 +11,7 @@ import flip, { V_START } from '../engines/flip.js';
 import { figure } from '../engines/data/facts.js';
 import { word } from '../words/index.js';
 import { SIZE, BENT } from '../places/switch/size.js';
+import { DIE, STACK_TOP, LAYERS as WIRES } from '../places/chip/size.js';
 import wait, { FITS, ROAD } from '../engines/wait.js';
 import { V_TOP, V_LOW } from '../engines/clock.js';
 import adder, { DIGITS, NANDS } from '../engines/adder.js';
@@ -93,13 +94,20 @@ const fixed = () => {
     skin: (BENT.oxide / SIZE.oxide).toFixed(1), sheets: (BENT.sheetThick / SIZE.sheetThick).toFixed(1)
   };
 };
+/* the chip cut open (places/die/cut.js): how high its layer of switches is, how many layers of atoms that is, and against the
+   silicon under it; the same of all its wires with them; and how much further apart the top wires stand than the lowest */
+const skinNumbers = (cell, nail) => {
+  const high = SIZE.rise + SIZE.contact, all = STACK_TOP;
+  return { slab: `${(DIE.thick / 1e6).toFixed(2)} mm`, switchHigh: `${high} nm`, switchLayers: String(sig2(high / (cell / 4))), switchUnder: sig2(DIE.thick / high).toLocaleString('en-US'), nailSwitch: nail(high), skinHigh: `${(all / 1e6).toFixed(3)} mm`, skinUnder: String(sig2(DIE.thick / all)), coarser: String(sig2(WIRES.at(-1).pitch / WIRES[0].pitch)) };
+};
 /* how small a switch is, against what a newcomer knows: how long a fingernail takes to grow as far, and how many atoms there are.
    A sheet's atoms lie in layers a quarter of a cell apart, eight atoms to a cell, each a bond from the next */
 const smallNumbers = () => {
   const cell = figure('silicon-crystal', 'cell').value, grows = figure('nail-growth', 'month').value * 1e6 / (365.25 / 12 * 86400), nail = nm => say('seconds', Math.round(nm / grows));
   return {
     nailGate: nail(SIZE.gateLength), nailPitch: nail(SIZE.gatePitch), nailWire: nail(SIZE.wirePitch), layers: String(Math.round(SIZE.sheetThick / (cell / 4))), flat: String(Math.round(SIZE.sheetWidth / SIZE.sheetThick)),
-    sheetAtoms: count(SIZE.gateLength * SIZE.sheetWidth * SIZE.sheetThick * 8 / cell ** 3), inLine: count(1e6 / (cell * Math.sqrt(3) / 4))
+    sheetAtoms: count(SIZE.gateLength * SIZE.sheetWidth * SIZE.sheetThick * 8 / cell ** 3), inLine: count(1e6 / (cell * Math.sqrt(3) / 4)),
+    ...skinNumbers(cell, nail)
   };
 };
 let kept = null;

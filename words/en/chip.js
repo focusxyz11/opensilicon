@@ -43,7 +43,7 @@ export default {
       lead: 'Nearly all of a chip only carries it. Pull the skin apart.',
       body: [
         'A piece is cut out of the middle of the chip. The pale block is [[silicon]]. On top lies a line, and that line is everything: eighteen layers of wire, and under them, thinner still, [[the switches|switches]].',
-        'True to size, you cannot see them. The switches are a few hundred atoms high. The silicon under them is ten thousand times as thick, and does no thinking at all: it holds them up, and lets their heat out.',
+        'True to size, you cannot see them. They are about {switchLayers} layers of atoms high. The silicon under them is about {switchUnder} times as thick, and does no thinking at all: it holds them up, and lets their heat out.',
         'So take hold of the skin and pull. Every layer grows by its own measure, the finest most, and beside it stands how many times too large it is drawn. Push it down again, and see it go.',
         'The blue wire is the way the supply comes in: from one of the bumps, down through every layer, to the end of a single switch.'
       ],
@@ -125,6 +125,7 @@ export default {
     shared: 'memory they share',
     trip: 'this trip'
   },
+  pull: { apart: 'Pull the skin apart', shut: 'Let it shut' },
   trip: {
     took: '{mm} mm · {ticks} · the energy of {adds}',
     tick: '1 tick',
@@ -138,13 +139,13 @@ export default {
     chip: { name: 'Chip {n}', line: 'Works down to {volts}.' },
     needs: { name: 'Chip {n}', line: 'Lives down to {volts}. There a flip leaves {need} of the heat it leaves at {start}.' },
     dead: { name: 'Chip {n}', line: 'Fails even at the highest voltage.' },
-    skin: { name: 'the skin', line: '{high} mm: every wire and every switch. Pull it up, or click.' },
+    skin: { name: 'the skin', line: '{high} mm: every wire and every switch. Pull it up.' },
     silicon: { name: 'silicon', line: '{thick} mm thick, and it only carries the rest.' },
     switches: { name: 'the switches', line: 'All the thinking is done here, {high} nm high. Drawn {times} times too large now.' },
     layer: { name: 'Layer {n} of {of}', line: 'Wires {pitch} apart, drawn {times} times too large now.' },
     layerGuess: { name: 'Layer {n} of {of}', line: 'Wires {pitch} apart, ≈ our guess. Drawn {times} times too large now.' },
-    coat: { name: 'the coat', line: 'Keeps air and water out. Click to let the skin shut.' },
-    bumps: { name: 'the bumps', line: 'Power and numbers come in here. Click to let the skin shut.' },
+    coat: { name: 'the coat', line: 'Keeps air and water out.' },
+    bumps: { name: 'the bumps', line: 'Power and numbers come in here.' },
     logic: { name: 'calculators', line: 'Blue while they work. {busy} are at work now.' },
     memory: { name: 'memory', line: 'Close by, quick, and small.' },
     io: { name: 'the edge', line: 'Where numbers come in, and answers go out.' },
