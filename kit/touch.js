@@ -41,6 +41,8 @@ export function createTouch(stage, kit, MOST = 24) {
   return {
     /* the ray under a point of the page */
     ray(x, y, w, h) { at.set((x / w) * 2 - 1, 1 - (y / h) * 2); ray.setFromCamera(at, stage.camera); return { o: ray.ray.origin.toArray(), d: ray.ray.direction.toArray() }; },
+    /* not in this picture: it belongs to the one beside it */
+    hide() { lit.visible = false; },
     /* light these boxes, each a little proud of itself; none: let the light fade */
     light(boxes, proud = 0) {
       on = !!boxes?.length;

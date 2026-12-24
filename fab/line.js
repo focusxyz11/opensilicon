@@ -12,7 +12,7 @@ const KIND = { work: ACCENT, box: '#e0dbcd', queue: '#bbb5a6', road: FLOWS.heat 
 const el = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
 const put = (e, k, v) => { if (e[k] !== v) e[k] = v; }, round = v => String(Math.round(v)), in100 = v => round(100 * v);
 
-export function createRedesign({ stage, kit, frame, names, say, still }) {
+export function createRedesign({ stage, kit, frame, names, say, still, inside }) {
   const fresh = () => ({ ...TODAY, floor: [...TODAY.floor] }), scene = createLine(stage, kit), state = fresh(), shown = { ...TODAY }, ways = new Set();
   /* the machine that is gone into, and how far: 0 the whole factory, 1 before it */
   let opened = null, want = 0, near = 0;
@@ -43,6 +43,8 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
     }
     names.append(b);
   }
+  /* and the two that stay where they are: a name leads to what is made there */
+  for (const id of ['crystal', 'hall']) { const b = houses[id] = el('button', 'house kind'), s = el('small', '', say('line.seen')); b.type = 'button'; b.append(el('span', '', say(`line.houses.${id}`)), s); b.addEventListener('click', () => inside(id)); names.append(b); }
   /* the kinds, by their names: the one with the longest wait says how long. A name leads to its machine */
   const kinds = Object.fromEntries(NAMES.map(k => { const b = el('button', 'house kind', ''), n = el('span', '', say(`line.kinds.${k}.name`)), s = el('small'); b.type = 'button'; b.append(n, s); b.small = s; b.addEventListener('click', () => { const i = state.floor.indexOf(k); if (i >= 0) go(i); }); names.append(b); return [k, b]; }));
   const go = i => { opened = i; want = 1; };
@@ -95,6 +97,8 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
     reset() { Object.assign(state, fresh()); day = 0; full.input.value = state.start; together.input.value = state.together; },
     held: () => !!drag,
     away() { near = want = 0; for (const b of [...Object.values(houses), ...Object.values(kinds)]) { b.style.opacity = 0; b.style.visibility = 'hidden'; } },
+    /* the same factory beside a picture of the chip: guide says where the wafer is */
+    beside(dt, guide) { shown.floor = state.floor; for (const k of ['start', 'together', 'masks', 'pack']) shown[k] = state[k]; const l = lapOf(shown); return { l, ...scene.update(shown, { dt, still: still(), guide }), opened: null }; },
     /* the picture, for so many seconds more; it says how it wants to be looked at */
     update(dt) {
       const soft = still() ? 1 : 1 - Math.exp(-dt / 0.14);
@@ -113,7 +117,8 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
         const at = stage.project(...f.at[id]);
         b.style.opacity = 1 - near; b.style.visibility = near > 0.5 || !at ? 'hidden' : '';
         if (!at) continue;
-        b.style.transform = `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px) translate(-50%, 0)`;
+        b.style.transform = `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px) translate(-50%, ${l.parts[id] ? -100 : 0}%)`;
+        if (!l.parts[id]) { if (small) b.style.visibility = 'hidden'; continue; }
         if (id === 'pack') put(b.firstChild, 'textContent', say(small ? 'line.houses.packShort' : 'line.houses.pack'));
         put(b.small, 'textContent', say(!small && state[id] ? 'line.far' : 'line.takes', { days: round(l.parts[id].days) }));
       }

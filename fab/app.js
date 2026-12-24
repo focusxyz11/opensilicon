@@ -25,10 +25,12 @@ import { STYLE } from '../places/fab/look.js';
 import { createCrystal } from '../places/fab/crystal.js';
 import { createWafer, DICE } from '../places/fab/wafer.js';
 import { createBox } from '../places/fab/box.js';
+import { createJoin } from '../places/fab/join.js';
 import { createMind, readAt } from '../places/fab/mind.js';
 import { WORDS, rightAt } from '../engines/learn.js';
 import { createRedesign } from './line.js';
-import { STEPS, BEGINS, GROWN, stepAt, standsAt } from '../engines/steps.js';
+import { createBeside } from './beside.js';
+import { doerOf, STEPS, BEGINS, GROWN, stepAt, standsAt } from '../engines/steps.js';
 import { FLOORS, KINDS, MOST, judgeOrder } from '../engines/pile.js';
 import { MAKING, making as figure } from '../engines/data/making.js';
 import { SIZE } from '../places/switch/size.js';
@@ -49,11 +51,11 @@ const button = (cls, text, on) => { const b = el('button', cls, text); b.type = 
 const mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const deg = n => say('degrees', { n: n.toLocaleString('en-US') }), standOf = n => (n < figure('switches-stand', 'most') ? say('about', { n: figure('hot-switches', 'cold') }) : deg(n)), heatOf = n => (n >= figure('hot-switches', 'hot') ? say('hotter', { n: n.toLocaleString('en-US') }) : deg(n));
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const LAST = STEPS.length - 1, ALL = LAYERS.length, INSIDE = { mind: 'mind', machine: 'box', atom: 'crystal', switch: 'spot', gate: 'spot', blocks: 'spot', chip: 'wafer', package: 'floors' }, layerOf = id => LAYERS.findIndex(p => p.id === id);
+const LAST = STEPS.length - 1, ALL = LAYERS.length, INSIDE = { mind: 'mind', machine: 'box', atom: 'crystal', switch: 'spot', gate: 'spot', blocks: 'spot', chip: 'wafer', package: 'join' }, layerOf = id => LAYERS.findIndex(p => p.id === id);
 
 const world = document.getElementById('world'), frame = document.getElementById('frame');
 const stage = createStage(world), kit = createBoxes(stage), touch = createTouch(stage, kit, 4);
-const stack = createStack(stage, kit), spot = createSpot(stage, kit), pile = createPile(stage, kit), scenes = { crystal: createCrystal(stage), wafer: createWafer(stage, kit), box: createBox(stage, kit), mind: createMind(stage, kit) };
+const stack = createStack(stage, kit), spot = createSpot(stage, kit), pile = createPile(stage, kit), scenes = { crystal: createCrystal(stage), wafer: createWafer(stage, kit), box: createBox(stage, kit), join: createJoin(stage, kit), mind: createMind(stage, kit) };
 /* the steps of what stands inside: the spot's, or those of the crystal or the wafer */
 const wayNow = () => scenes[room_]?.way ?? { ids: STEPS.map(s => s.id), begins: BEGINS, at: stepAt };
 pile.group.position.y = UNDER;
@@ -62,6 +64,7 @@ const dials = createDials({
   into: { min: 0, max: 2, value: 0, speed: 0.95, gain: 1.4 },
   t: { min: 0, max: 1, value: 1, tau: 0.09, speed: 9 },
   pile: { min: 0, max: 1, value: 0, speed: 0.6, gain: 0.9 },
+  twin: { min: 0, max: 2, value: 0, speed: 0.8, gain: 1.4 },   // 0: the chip alone, 1: the factory beside it, 2: the factory alone
   making: { min: 0, max: MOST, value: 2, speed: 0.62, gain: 3 },
   turn: { min: -0.9, max: 0.9, value: 0, tau: 0.18 }, tilt: { min: -0.2, max: 0.6, value: 0, tau: 0.18 }
 });
@@ -72,7 +75,7 @@ const trust = button('trust', say('partly'), () => trust.setAttribute('aria-expa
 trust.setAttribute('aria-expanded', 'false');
 level.append(where, trust);
 title.setAttribute('aria-live', 'polite');
-const act = { doer: button('', say('line.back'), () => be(`#line-${STEPS[stepAt(dials.value('t')).i].kind}`)), redesign: button('', say('line.door'), () => enterLine()), reset: button('', say('line.reset'), () => redo.reset()), leave: button('', say('line.leave'), () => redo.leave()), spotOf: button('big', say('line.spot'), () => { const k = redo.kindAt(); be(`#wire-${k}-1`); }), works: button('big', say('works'), () => { location.href = ways_.root.querySelector('a').href; }), play: button('big', say('play'), play), stay: button('', say('stay'), stay), onward: button('big', '', () => pick(sel - 1)), build: button('big', say('whole.act'), build), door: button('big', '', () => enter(sel)), down: button('', '', () => pick(sel + 1)), up: button('', '', () => pick(sel - 1)), back: button('', say('back'), () => go(-1)), next: button('', say('next'), () => go(1)), what: button('big', say('whatIf'), () => open(true)), turn: button('big', say('opening.act'), turnBack), again: button('', say('again'), () => remake(0)), spot: button('', say('toSpot'), () => open(false)) };
+const act = { doer: button('', say('line.back'), () => be(`#line-${doerOf(STEPS[stepAt(dials.value('t')).i])}`)), redesign: button('', say('line.door'), () => enterLine()), reset: button('', say('line.reset'), () => redo.reset()), leave: button('', say('line.leave'), () => redo.leave()), spotOf: button('big', say('line.spot'), () => back(`#wire-${redo.kindAt()}-1`)), works: button('big', say('works'), () => { location.href = ways_.root.querySelector('a').href; }), play: button('big', say('play'), play), stay: button('', say('stay'), stay), onward: button('big', '', () => pick(sel - 1)), build: button('big', say('whole.act'), build), door: button('big', '', () => enter(sel)), down: button('', '', () => pick(sel + 1)), up: button('', '', () => pick(sel - 1)), back: button('', say('back'), () => go(-1)), next: button('', say('next'), () => go(1)), what: button('', say('whatIf'), () => (room_ === 'join' ? be('#order-switches-wires') : open(true))), turn: button('big', say('opening.act'), turnBack), again: button('', say('again'), () => remake(0)), spot: button('', say('toSpot'), () => open(false)) };
 act.up.className = 'step up'; act.down.className = 'step down';
 acts.append(act.play, act.stay, act.build, act.door, act.down, act.up, act.turn, act.back, act.next, act.what, act.again, act.spot, act.onward, act.works, act.redesign, act.reset, act.spotOf, act.leave, act.doer);
 /* another kind of machine in the place of the one that is gone into */
@@ -102,7 +105,8 @@ frame.append(dare, names, caption, tray, stand, time, tip);
 let over = null;   // the layer whose name is pointed at
 const spine = createSpine(frame, { onGo: i => pick(i), onHome: () => pick(null), onOver: i => { over = i; } }), ways_ = createWays(frame, 'made');
 
-const redo = createRedesign({ stage, kit, frame, names, say, still: () => still() });
+const redo = createRedesign({ stage, kit, frame, names, say, still: () => still(), inside: id => back(id === 'crystal' ? '#crystal-melt' : '#box-board') });
+const beside = createBeside({ stage, redo, names, say, still: () => still() });
 
 /* what is being made: names for the one or two things that are new, on the picture */
 const G = SIZE.gatePitch, MARKS = {
@@ -115,6 +119,7 @@ names.append(...labels);
 /* state */
 const ways = new Set();   // the ways that worked, on this visit
 /* sel: the layer in view, or null for all of them; room_: what stands inside, once something does: 'spot', 'floors', one of the scenes, or 'line', which is all layers at once */
+let alone = false, eye = null, eyeR = null, cameFrom = null, wanted = null, sinceLine = 1;   // alone: the visitor wants the chip only; eye, eyeR: how the two pictures are looked at
 let sel = null, room_ = null, builds = false, running = false, opening = true, wants = false, hand = null, order = [], hover = null, W0 = 1, H0 = 1, frames = 0, saidKey = '', lastHash = '';
 const floorNames = new Map(), inside = () => pile.floors().filter(f => !f.away), kindsNow = () => inside().map(f => f.kind);
 
@@ -131,14 +136,14 @@ function pick(i) {
 /* from the ground to the last layer, each long enough to be read; it can be stopped at any moment by touching anything */
 function build() { sel = null; builds = true; dials.jump('built', 0); dials.pace('built', 1 / 3.2); dials.set('built', ALL); }
 const halt = () => { if (!builds) return; builds = false; pick(Math.min(ALL - 1, Math.max(0, ALL - Math.ceil(dials.value('built') - 0.3)))); };
-function enter(i, now = false) {
-  room_ = INSIDE[LAYERS[i].id];
+function enter(i, now = false, as = INSIDE[LAYERS[i].id]) {
+  room_ = as;
   if (!room_) return;
   sel = i; builds = false;
   if (dials.value('into') < 2 || now) {
     /* the Switch is entered as it stands finished, and time is turned back; the others where their making begins */
     const id = LAYERS[i].id, from_ = id === 'switch' || room_ === 'floors' ? 1 : id === 'gate' || id === 'blocks' ? BEGINS[STEPS.findIndex(s => s.layer === (id === 'gate' ? 0 : 1))] + 0.0005 : 0;
-    opening = id === 'switch'; running = false; dials.jump('t', from_); dials.jump('built', ALL - i); wants = room_ === 'floors'; dials.jump('pile', wants ? 1 : 0); camSpan = null;
+    opening = id === 'switch'; running = false; dials.jump('t', from_); dials.jump('built', ALL - i); wants = room_ === 'floors'; dials.jump('pile', wants ? 1 : 0); dials.jump('twin', now && couple() ? 1 : 0); camSpan = null;
     if (wants && !pile.floors().length) start();
   }
   if (now) dials.jump('into', 2); else dials.set('into', 2);
@@ -146,7 +151,7 @@ function enter(i, now = false) {
 /* the whole making by itself, slowly; anything that is touched stops it */
 function play() { opening = false; running = true; dials.pace('t', 1 / 30); dials.set('t', 1); }
 function stay() { if (running) { running = false; dials.jump('t', dials.value('t')); } }
-function toStep(i, secs = scenes[room_] ? 3.2 : 1.5) { running = false; const { ids, begins } = wayNow(), to = i >= ids.length - 1 ? 1 : begins[i] + (begins[i + 1] - begins[i]) * 0.999; opening = false; dials.pace('t', Math.max(0.004, Math.abs(to - dials.value('t')) / secs)); dials.set('t', to); }
+function toStep(i, secs = scenes[room_] ? 3.2 : 2.6) { running = false; const { ids, begins } = wayNow(), to = i >= ids.length - 1 ? 1 : begins[i] + (begins[i + 1] - begins[i]) * 0.999; opening = false; dials.pace('t', Math.max(0.004, Math.abs(to - dials.value('t')) / secs)); dials.set('t', to); }
 function go(by) { const w = wayNow(), t = dials.target('t'), { i, p } = w.at(t); /* a step that has only begun is finished first */ toStep(Math.max(0, Math.min(w.ids.length - 1, i + (by > 0 && p < 0.9 ? 0 : by)))); }
 function turnBack() { toStep(0, 9); running = true; }
 /* let go between two layers, time goes on to the nearer one */
@@ -201,6 +206,8 @@ tray.addEventListener('click', e => { const b = e.target.closest('button'); if (
 /* pointing: turn the picture, take a floor, or ask what something is */
 let turning = null, pointer = null;
 const rayAt = e => { const r = touch.ray(e.clientX, e.clientY, W0, H0); return r; };
+/* the machine under the pointer in the picture at the right: that one is looked at from elsewhere */
+const doerAt = e => { if (!eyeR || dials.value('twin') !== 1 || !e || e.clientX < W0 * SPLIT()) return null; stage.setCamera(eyeR); const { o, d } = rayAt(e), m = redo.pick(o, d); stage.setCamera(eye); return m; };
 const floorAt = e => { const { o, d } = rayAt(e); return pile.pick([o[0], o[1] - UNDER, o[2]], d); };
 world.addEventListener('pointerdown', e => {
   if (e.button) return;
@@ -218,7 +225,7 @@ addEventListener('pointermove', e => {
 });
 const plateAt = e => { if (!e || dials.value('into') > 0) return null; const { o, d } = rayAt(e), i = stack.pick(o, d, 0, 0)?.plate; return i !== undefined && ALL - i <= dials.value('built') + 0.01 ? i : null; };
 const machineAt = e => { if (!e || room_ !== 'line' || dials.value('into') < 2 || redo.inside()) return null; const { o, d } = rayAt(e); return redo.pick(o, d); };
-const up = e => { if (turning && turning.far <= 5 && e.type === 'pointerup') { const m = machineAt(e); if (m !== null) redo.go(m); const i = plateAt(e); if (i !== null) pick(i); } if (hand?.waits) hand = null; if (hand) letGo(); turning = null; setTimeout(() => { delete tray.dataset.dragged; }, 0); };
+const up = e => { if (turning && turning.far <= 5 && e.type === 'pointerup') { const m = machineAt(e), n = doerAt(e); if (n !== null) goIn(n); if (m !== null) redo.go(m); const i = plateAt(e); if (i !== null) pick(i); } if (hand?.waits) hand = null; if (hand) letGo(); turning = null; setTimeout(() => { delete tray.dataset.dragged; }, 0); };
 addEventListener('pointerup', up);
 addEventListener('pointercancel', up);
 addEventListener('keydown', e => {
@@ -281,9 +288,9 @@ function tellScene(i, p, ids) {
   const stop = said.indexOf(WORDS - 1, 1), line = said.slice(0, stop > 0 ? stop : said.length).filter(w => w < WORDS - 1).map(w => W.mind.words[w]).join(' ');
   so.style.display = line ? '' : 'none'; put(so, 'textContent', line && say('mind.says', { said: line }));
   put(where, 'textContent', say('step', { n: i + 1, all: ids.length }));
-  put(keeps, 'textContent', `${say(`${room_}.keeps`)} ${say('guess', { what: say(`${room_}.guess`) })} ${({ crystal: ['melted-silicon'], wafer: ['layers-in-all'], box: ['one-box'], mind: ['one-mind-taught'] }[room_]).map(x => say(`sources.${x}`)).join(' ')}`);
+  put(keeps, 'textContent', `${say(`${room_}.keeps`)} ${say('guess', { what: say(`${room_}.guess`) })} ${({ crystal: ['melted-silicon'], wafer: ['layers-in-all'], box: ['one-box'], mind: ['one-mind-taught'], join: ['seven-pieces'] }[room_]).map(x => say(`sources.${x}`)).join(' ')}`);
   for (const b of Object.values(act)) b.hidden = true;
-  act.back.hidden = !i || running; act.next.hidden = end || running; act.play.hidden = end || running; act.stay.hidden = !running; act.onward.hidden = !end || !sel; act.works.hidden = !end || !!sel;
+  act.back.hidden = !i || running; act.next.hidden = end || running; act.play.hidden = end || running; act.stay.hidden = !running; act.what.hidden = !(end && room_ === 'join'); act.onward.hidden = !end || !sel; act.works.hidden = !end || !!sel;
   if (end && sel) put(act.onward, 'textContent', say('onward', { layer: word(`${LAYERS[sel - 1].id}.rail`) }));
 }
 /* the words under the picture, inside */
@@ -314,7 +321,7 @@ function tell(i, p, piling, making, n) {
   so.style.display = piling || i === LAST && !fresh && !running ? '' : 'none';
   put(keeps, 'textContent', `${say(`keeps.${piling ? 'pile' : 'spot'}`)} ${say('guess', { what: say(`guesses.${piling ? 'pile' : 'spot'}`) })} ${[...MAKING.map(f => f.id).filter(id => (piling ? /hot|stand|floors|pits/ : /order|crystal|hot|stand|steps/).test(id)), ...(piling ? [] : ['sizes'])].map(id => say(`sources.${id}`)).join(' ')}`);
   act.build.hidden = act.door.hidden = act.up.hidden = act.down.hidden = act.onward.hidden = act.play.hidden = act.stay.hidden = act.works.hidden = act.redesign.hidden = act.reset.hidden = act.leave.hidden = act.spotOf.hidden = swap.hidden = true;
-  act.doer.hidden = piling || fresh || running || STEPS[i].layer === undefined;
+  act.doer.hidden = piling || fresh || running || couple() || doerOf(STEPS[i]) === null;
   act.turn.hidden = !fresh; act.back.hidden = piling || fresh || running || !i; act.next.hidden = piling || fresh || running || i === LAST;
   act.what.hidden = piling || i !== LAST || fresh || running; act.spot.hidden = !piling; act.again.hidden = !piling || !n;
 }
@@ -349,6 +356,7 @@ const tagOf = [...spine.root.querySelectorAll('.spine-name')], takeOf = [...spin
 let before = performance.now(), camY = 60, camSpan = 360, overPlate = null;
 /* the stack, built as far as time has come. into: 0, all of it; to 1, the plate that is gone into, alone. Returns where the names stand */
 function drawStack(dt, { into, cur, hold }) {
+  beside.away(); eyeR = null; if (dials.value('into') <= 1) dials.jump('twin', 0);
   stack.group.visible = true; spot.group.visible = pile.group.visible = false; for (const s of Object.values(scenes)) s.group.visible = false;
   const e = room_ === 'line' ? 0 : smooth(0, 1, Math.min(1, into)), i = sel ?? 0, built = dials.value('built'), foot = room.stack;
   kit.applyStyle(STYLE, 0); stage.setStyle(STYLE);
@@ -372,7 +380,8 @@ function draw(nowMs) {
   if (builds && built >= ALL) builds = false;
   const whole = into < 1, seen = into <= 1 ? 1 - smooth(0, 0.5, into) : smooth(1.5, 2, into);
   document.body.classList.toggle('whole', whole);
-  frame.style.setProperty('--said', seen.toFixed(3));
+  sinceLine = Math.min(1, sinceLine + dt / 0.5);
+  frame.style.setProperty('--said', (seen * (room_ === 'line' ? sinceLine : 1 - smooth(0, 0.6, dials.value('twin') - 1))).toFixed(3));
   frame.style.setProperty('--col', `${small() ? 20 : W0 * 0.589}px`);
   caption.style.left = whole ? `${midOf()}px` : '';
   let A = null;
@@ -410,15 +419,21 @@ function draw(nowMs) {
 }
 /* the line: as wide as it can become, so that the picture stays where it is while a house is dragged */
 let followed = 0;
+/* how the whole factory is looked at; n: how far into one of its machines, 0 to 1 */
+function lineEye(f, n) {
+  const wide = W0 / H0, by = 1.12 * Math.max(1, 1.45 / wide), left = small() ? 16 : 130, across = small() ? W0 - 56 : W0 - left - 70, tilt = f.tilt + dials.value('tilt');
+  const top = room.lineDare, foot = room.line - (small() ? 34 : 40), of = Math.max((f.high * Math.cos(f.tilt) + f.deep * Math.sin(f.tilt)) * H0 / (by * Math.max(110, foot - top)), 1.02 * f.broad * H0 / (by * across));
+  /* going into a machine: the same picture, only closer, and looked at a little more from above */
+  const p = f.opened ?? { x: 0, z: 0 }, close = Math.max(16 * H0 / (by * Math.max(110, room.close - 60)), 18 * H0 / (by * W0)), low = (60 + room.close) / 2, span = Math.exp(mix(Math.log(of), Math.log(close), n));
+  return ({ span, center: [p.x * n, mix(f.mid, 2.6, n), (p.z + (p.to ?? 1) * 0.5) * n], tilt: Math.max(0.05, mix(tilt, 0.68 + dials.value('tilt'), n)), turn: mix(f.turn, 0.42 * (p.to ?? 1), n) + dials.value('turn'), shade: 0.9, aside: [left * (1 - n) / 2 / W0, (mix((top + foot) / 2, low, n)) / H0 - 0.5] });
+}
 function drawLine(dt, under) {
   stack.group.visible = spot.group.visible = pile.group.visible = false; redo.scene.group.visible = true;
   kit.applyStyle(STYLE, 0); stage.setStyle({ ...STYLE, shadow: 0.34 });
   kit.bevel.value = 0.25; kit.heat.value = 0;
-  const f = redo.update(dt), wide = W0 / H0, by = 1.12 * Math.max(1, 1.45 / wide), left = small() ? 16 : 130, across = small() ? W0 - 56 : W0 - left - 70, tilt = f.tilt + dials.value('tilt');
-  const top = room.lineDare, foot = room.line - (small() ? 34 : 40), n = smooth(0, 1, redo.near()), of = Math.max((f.high * Math.cos(f.tilt) + f.deep * Math.sin(f.tilt)) * H0 / (by * Math.max(110, foot - top)), 1.02 * f.broad * H0 / (by * across));
-  /* going into a machine: the same picture, only closer, and looked at a little more from above */
-  const p = f.opened ?? { x: 0, z: 0 }, close = Math.max(16 * H0 / (by * Math.max(110, room.close - 60)), 18 * H0 / (by * W0)), low = (60 + room.close) / 2, span = Math.exp(mix(Math.log(of), Math.log(close), n));
-  stage.setCamera({ span: span * (1 + 0.35 * smooth(0, 1, under)), center: [p.x * n, mix(f.mid, 2.6, n), (p.z + (p.to ?? 1) * 0.5) * n], tilt: Math.max(0.05, mix(tilt, 0.68 + dials.value('tilt'), n)), turn: mix(f.turn, 0.42 * (p.to ?? 1), n) + dials.value('turn'), shade: 0.9, aside: [left * (1 - n) / 2 / W0, (mix((top + foot) / 2, low, n)) / H0 - 0.5] });
+  beside.away(); eyeR = null;
+  const f = redo.update(dt);
+  stage.setCamera((c => ({ ...c, span: c.span * (1 + 0.35 * smooth(0, 1, under)) }))(lineEye(f, smooth(0, 1, redo.near()))));
   followed = f.me.layer;
   const s = redo.judge();
   put(dare, 'textContent', s.dare); off(dare, !!s.kind);
@@ -448,15 +463,47 @@ function tellWords(list) {
     b.style.transform = `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px) translate(${t.row ? '-100%, -50%' : '-50%, 0'})`;
   });
 }
+/* the chip and the factory stand beside each other where the page is wide enough, unless the visitor wants one of them */
+const roomy = () => W0 >= 1000 && !small(), couple = () => roomy() && !alone && room_ !== 'line' && room_ !== 'floors' && !wants;
+const LEFT = 150, SPLIT = () => (LEFT + W0) / 2 / W0;
+/* the part of the page that belongs to the chip: its top, its width, how far its middle lies from the page's; on: 0 alone, 1 beside */
+function region() { const tw = room_ === 'line' ? 0 : dials.value('twin'), on = smooth(0, 1, Math.min(1, tw)); return { on, top: mix(room.top, 92, on), wide: SPLIT() * W0 - LEFT, aside: on * ((LEFT / W0 + SPLIT()) / 2 - 0.5) }; }
+/* into the factory, out of its half of the page; m: the machine to go on to, or null */
+function goIn(m = null) { wanted = m; cameFrom = null; running = false; dials.set('t', dials.value('t')); dials.set('twin', 2); }
+/* and back: the factory draws aside, and the chip comes to stand beside it */
+function back(hash) { const from = stage.seen(); be(hash); if (couple()) { cameFrom = from; dials.jump('twin', 2); } }
+beside.left.addEventListener('click', () => { alone = true; });
+beside.right.addEventListener('click', () => { if (alone) alone = false; else goIn(); });
+/* the chip's picture is drawn: show it, and beside it the factory at this moment */
+function finish(dt, under, i, p, id, mine) {
+  if (dials.value('into') === 2 && dials.target('into') === 2 && !(dials.target('twin') === 2 && !cameFrom)) dials.set('twin', couple() ? 1 : 0);
+  const tw = dials.value('twin');
+  eye = stage.seen();
+  if (tw < 0.002 || !roomy()) { eyeR = null; if (roomy() && alone && under === 0) beside.after({ slot: null }, { on: 0, two: 0, mid: W0, W: W0, L: LEFT, alone }); else beside.away(); stage.render({ under }); return; }
+  stage.render({ keep: true });
+  for (const g of mine) g.visible = false;
+  touch.hide(); redo.scene.group.visible = true;
+  kit.bevel.value = 0.25; kit.heat.value = 0;
+  const one = smooth(0, 1, Math.min(1, tw)), two = smooth(0, 1, Math.max(0, tw - 1)), g = beside.guide(room_, i, p, id), f = redo.beside(dt, { ...g, calm: 0.6 * (1 - two) }), wide = W0 / H0, by = 1.12 * Math.max(1, 1.45 / wide);
+  const half = beside.camera(f, dt, room_, { x0: SPLIT() * W0 + 6, x1: W0 - 18, top: 92, foot: room.spot, W: W0, H: H0, by });
+  let cam = half;
+  if (two > 0) { const to = cameFrom ?? lineEye(f, 0); cam = { span: Math.exp(mix(Math.log(half.span), Math.log(to.span), two)), center: half.center.map((c, k) => mix(c, to.center[k], two)), tilt: mix(half.tilt, to.tilt, two), turn: mix(half.turn, to.turn, two), shade: 0.9, aside: half.aside.map((c, k) => mix(c, to.aside[k], two)) }; }
+  stage.setCamera({ ...cam, span: cam.span * (1 + 0.35 * smooth(0, 1, under)) }); eyeR = stage.seen();
+  beside.after(g, { on: one * (1 - smooth(0, 1, under)), two, mid: SPLIT() * W0, W: W0, L: LEFT, alone });
+  stage.render({ beside: two > 0 ? mix(SPLIT(), -0.1, two) : mix(1.03, SPLIT(), one), top: mix(1 - 78 / H0, 1.1, two), foot: mix(1 - (room.spot + 16) / H0, -0.1, two), under });
+  redo.scene.group.visible = false;
+  stage.setCamera(eye);
+  if (tw === 2 && !cameFrom) { room_ = 'line'; sel = null; sinceLine = 0; dials.jump('twin', 0); beside.away(); if (wanted !== null) redo.go(wanted); wanted = null; } else if (tw === 1) cameFrom = null;
+}
 /* the crystal or the wafer: the picture says how much room it takes */
 function drawScene(dt, under) {
   const sc = scenes[room_], w = sc.way.at(dials.value('t'));
   stack.group.visible = spot.group.visible = pile.group.visible = false; sc.group.visible = true;
   kit.applyStyle(STYLE, 0); stage.setStyle({ ...STYLE, shadow: 0.34 });
   kit.bevel.value = 0.3; kit.heat.value = 0;
-  const f = sc.update(w, { dt, still: still(), small: small() }), foot = sc.say ? room.said : room.spot, tilt = f.tilt + dials.value('tilt'), wide = W0 / H0, by = 1.12 * Math.max(1, 1.45 / wide), across = small() ? W0 * 0.9 : W0 - 420;
-  const span = 1.12 * Math.max((f.high * Math.cos(f.tilt) + f.deep * Math.sin(f.tilt)) * H0 / (by * Math.max(120, foot - room.top)), f.broad * H0 / (by * across));
-  stage.setCamera({ span: span * (1 + 0.35 * smooth(0, 1, under)), center: [f.side ?? 0, f.mid, 0], tilt: Math.max(0.05, tilt), turn: f.turn + dials.value('turn'), shade: 0.9, aside: [0, (room.top + foot) / 2 / H0 - 0.5] });
+  const f = sc.update(w, { dt, still: still(), small: small() }), foot = sc.say ? room.said : room.spot, tilt = f.tilt + dials.value('tilt'), wide = W0 / H0, by = 1.12 * Math.max(1, 1.45 / wide), r = region(), across = small() ? W0 * 0.9 : mix(W0 - 420, r.wide - 24, r.on);
+  const span = 1.12 * Math.max((f.high * Math.cos(f.tilt) + f.deep * Math.sin(f.tilt)) * H0 / (by * Math.max(120, foot - r.top)), f.broad * H0 / (by * across));
+  stage.setCamera({ span: span * (1 + 0.35 * smooth(0, 1, under)), center: [f.side ?? 0, f.mid, 0], tilt: Math.max(0.05, tilt), turn: f.turn + dials.value('turn'), shade: 0.9, aside: [r.aside, (r.top + foot) / 2 / H0 - 0.5] });
   if (running && dials.value('t') === dials.target('t')) running = false;
   tellScene(w.i, w.p, sc.way.ids);
   put(slider, 'value', String(dials.target('t')));
@@ -464,7 +511,7 @@ function drawScene(dt, under) {
   for (const l of labels) l.style.opacity = 0;
   for (const [f, b] of floorNames) { b.remove(); floorNames.delete(f); }
   tellWords(sc.names?.() ?? []);
-  stage.render({ under });
+  finish(dt, under, w.i, w.p, sc.way.ids[w.i], [sc.group]);
 }
 /* inside a layer. under: how much of the plate still shows over it, on the way in and out */
 function drawInside(dt, nowMs, under) {
@@ -488,13 +535,13 @@ function drawInside(dt, nowMs, under) {
      Its place depends on the moment alone, so going back shows the same again */
   const H = heights(kindsNow(), 1), last = i === LAST ? smooth(0, 0.6, p) : 0, tilt = mix(0.42, 0.24, apart), turn = mix(0.62, 0.56, apart);
   const high = mix(mix(118, 262, smooth(50, 215, now.top)) + 60 * now.hang, Math.max(150, H.tall + 10), apart), mid = mix(mix(-14, 78, smooth(45, 215, now.top)) + 26 * now.hang, UNDER + H.tall / 2, apart);
-  const free = mix(mix(room.spot, room.done, last), room.pile, apart), from = mix(room.top, room.dare, apart), narrow = wide < 0.9;
+  const free = mix(mix(room.spot, room.done, last), room.pile, apart), r = region(), from = mix(r.top, room.dare, apart), narrow = wide < 0.9;
   /* how much of the page's height the picture would take, at a span of 1 */
   const tall = high * Math.cos(tilt) + 1.16 * (2 * HALF * Math.sin(turn) + -BACK * Math.cos(turn)) * Math.sin(tilt), broad = 1.16 * (2 * HALF * Math.cos(turn) - BACK * Math.sin(turn));
-  const by = 1.12 * Math.max(1, 1.45 / wide), toSpan = Math.max(tall * H0 / (by * Math.max(120, free - from)), (broad + (piling ? (narrow ? 130 : 240) * apart : 60)) * H0 / (by * W0 * (narrow ? 0.94 : 0.62))) * 1.04, soft = piling && !still() ? 1 - Math.exp(-dt / 0.35) : 1;
+  const by = 1.12 * Math.max(1, 1.45 / wide), toSpan = Math.max(tall * H0 / (by * Math.max(120, free - from)), (broad + (piling ? (narrow ? 130 : 240) * apart : 60)) * H0 / (by * (narrow ? W0 * 0.94 : mix(W0 * 0.62, r.wide - 10, r.on)))) * 1.04, soft = piling && !still() ? 1 - Math.exp(-dt / 0.35) : 1;
   if (camSpan === null) { camY = mid; camSpan = toSpan; }
   if (!hand) { camY += (mid - camY) * soft; camSpan += (toSpan - camSpan) * soft; }
-  stage.setCamera({ span: camSpan * (1 + 0.35 * smooth(0, 1, under)), center: [0, camY, BACK / 2], tilt: tilt + dials.value('tilt'), turn: turn + dials.value('turn'), shade: 1, aside: [narrow ? -0.12 * apart : (W0 < 1300 ? -0.07 : -0.03) * apart, ((from + free) / 2) / H0 - 0.5] });
+  stage.setCamera({ span: camSpan * (1 + 0.35 * smooth(0, 1, under)), center: [0, camY, BACK / 2], tilt: tilt + dials.value('tilt'), turn: turn + dials.value('turn'), shade: 1, aside: [narrow ? -0.12 * apart : (W0 < 1300 ? -0.07 : -0.03) * apart + r.aside, ((from + free) / 2) / H0 - 0.5] });
   touch.tick(dt);
 
   tell(i, p, piling, making, n);
@@ -521,13 +568,13 @@ function drawInside(dt, nowMs, under) {
     for (let n = 0; n < 12; n++) for (let k = 1; k < list.length; k++) { const over = gap - (list[k].y - list[k - 1].y); if (over > 0) { list[k].y += over / 2; list[k - 1].y -= over / 2; } }
     for (const { b, x, y } of list) { b.style.left = `${Math.min(x, W0 - (narrow ? 136 : small() ? 190 : 400))}px`; b.style.top = `${y}px`; }
   }
-  stage.render({ under });
+  if (piling) { beside.away(); eyeR = null; stage.render({ under }); } else finish(dt, under, i, p, STEPS[i].id, [spot.group]);
 }
 /* an address: a layer, a step inside the Switch, or an order of floors */
 function be(hash) {
   const h = hash.replace('#', ''), i = STEPS.findIndex(s => h === s.id + (s.layer === undefined ? '' : `-${s.layer + 1}`)), l = h.startsWith('layer-') ? layerOf(h.slice(6)) : -1;
-  if (h.startsWith('order-')) { const kinds = h.slice(6).split('-').filter(k => KINDS.includes(k)).slice(0, MOST); start(kinds); enter(layerOf('package'), true); opening = false; return; }
-  for (const [k, id] of [['crystal', 'atom'], ['wafer', 'chip'], ['box', 'machine'], ['mind', 'mind']]) if (h.startsWith(`${k}-`)) { enter(layerOf(id), true); const { ids, begins } = wayNow(), n = ids.indexOf(h.slice(k.length + 1)); if (n >= 0) dials.jump('t', n === ids.length - 1 ? 1 : begins[n] + (begins[n + 1] - begins[n]) * 0.999); return; }
+  if (h.startsWith('order-')) { const kinds = h.slice(6).split('-').filter(k => KINDS.includes(k)).slice(0, MOST); start(kinds); enter(layerOf('package'), true, 'floors'); opening = false; return; }
+  for (const [k, id] of [['crystal', 'atom'], ['wafer', 'chip'], ['join', 'package'], ['box', 'machine'], ['mind', 'mind']]) if (h.startsWith(`${k}-`)) { enter(layerOf(id), true); const { ids, begins } = wayNow(), n = ids.indexOf(h.slice(k.length + 1)); if (n >= 0) dials.jump('t', n === ids.length - 1 ? 1 : begins[n] + (begins[n + 1] - begins[n]) * 0.999); return; }
   if (h === 'line' || h.startsWith('line-')) { enterLine(true); redo.toKind(h.slice(5)); return; }
   if (h === 'made' || i >= 0) { enter(layerOf('switch'), true); if (i >= 0) { opening = false; dials.jump('t', i === LAST ? 1 : BEGINS[i] + (BEGINS[i + 1] - BEGINS[i]) * 0.999); } return; }
   if (h.startsWith('make-')) { const m = layerOf(h.slice(5)); if (m >= 0 && INSIDE[h.slice(5)]) { enter(m, true); return; } if (m >= 0) { be(`#layer-${h.slice(5)}`); return; } }
@@ -548,7 +595,7 @@ function measure() {
   body.remove('piling'); body.add('whole'); twin.style.left = `${midOf()}px`;
   room.stack = rise([[W.whole.name, W.whole.lead], ...of(W.layers)].map(t => t.map(filled)), []) - 4;
   body.remove('whole'); twin.style.left = '';
-  room.spot = rise([...of(W.steps), ...of(W.loops), ...of(W.crystal.steps), ...of(W.wafer.steps), ...of(W.box.steps)].map(t => t.map(filled)), []); room.said = rise(of(W.mind.steps).map(t => t.map(filled)), [W.mind.says]); room.done = rise([[W.steps.done.name, W.steps.done.lead]], [W.all]);
+  room.spot = rise([...of(W.steps), ...of(W.loops), ...of(W.crystal.steps), ...of(W.wafer.steps), ...of(W.box.steps), ...of(W.join.steps)].map(t => t.map(filled)), []); room.said = rise(of(W.mind.steps).map(t => t.map(filled)), [W.mind.says]); room.done = rise([[W.steps.done.name, W.steps.done.lead]], [W.all]);
   body.add('lining'); room.line = rise([[W.line.name, W.line.lead.replace('{longest}', W.line.kinds.polish.name)]].map(t => t.map(filled)), [W.line.few, W.line.slow].map(filled)); dareTwin.textContent = filled(W.line.dare); room.lineDare = dareTwin.getBoundingClientRect().bottom + 6; body.remove('lining');
   body.add('close'); room.close = rise(Object.values(W.line.kinds).map(k => [k.name, k.does]), [W.line.kind].map(filled)); body.remove('close');
   body.add('piling');
