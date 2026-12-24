@@ -25,6 +25,7 @@ import bank, { BITES, OPEN, CLOSE } from '../engines/bank.js';
 import mind from '../engines/next.js';
 import { lapOf, TODAY as LINE } from '../engines/lap.js';
 import cost from '../engines/cost.js';
+import { LIMIT, SMALLEST, LARGEST } from '../engines/dark.js';
 import cooling, { WARM, PACKAGES } from '../engines/cooling.js';
 import { GOAL } from '../engines/copies.js';
 import gap, { ROOM, HOT as GLOWS } from '../engines/gap.js';
@@ -53,13 +54,14 @@ export const PULL = {
   far: { min: 0, max: 20, steps: 20, name: 'fromOutside', show: String },
   daring: { min: 0, max: 3, steps: 30, name: 'daring', show: v => (v < 0.05 ? say('notAtAll') : Math.abs(v - 1) < 0.05 ? say('asLearned') : say('timesOf', v.toFixed(1))) },
   high: { min: LOWEST, max: HIGHEST, steps: HIGHEST - LOWEST, name: 'pilesHigh', show: n => say('piled', n) },
+  carries: { min: SMALLEST, max: LARGEST, steps: (LARGEST - SMALLEST) / 50, name: 'coolerCarries', show: v => `${Math.round(v)} W` },
   answers: { min: 1, max: FITS, steps: 40, log: true, name: 'atOnce', show: n => (n === 1 ? say('oneAnswer') : say('answers', n.toLocaleString('en-US'))) }
 };
 export const pulled = (k, v, by) => {
   const p = PULL[k], f = p.log ? Math.log10 : x => x, g = p.log ? x => 10 ** x : x => x;
   const t = Math.max(0, Math.min(p.steps, Math.round(((f(v) - f(p.min)) / (f(p.max) - f(p.min))) * p.steps) + by));
   const out = g(f(p.min) + (t / p.steps) * (f(p.max) - f(p.min)));
-  return k === 'years' || k === 'far' || k === 'answers' || k === 'high' ? Math.round(out) : k === 'daring' ? Math.round(out * 10) / 10 : k === 'supply' ? Math.round(out * 100) / 100 : k === 'road' && Math.abs(Math.log(out / ROAD)) < 0.026 ? ROAD : out;
+  return k === 'years' || k === 'far' || k === 'answers' || k === 'high' || k === 'carries' ? Math.round(out) : k === 'daring' ? Math.round(out * 10) / 10 : k === 'supply' ? Math.round(out * 100) / 100 : k === 'road' && Math.abs(Math.log(out / ROAD)) < 0.026 ? ROAD : out;
 };
 
 /* the machine at true size, and what its packages draw at the work they are given; the mind the lab follows, and the small one */

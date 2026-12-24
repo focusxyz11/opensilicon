@@ -12,7 +12,7 @@ import { ROAD } from '../engines/wait.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnswers, onDaring, onHigh, onAsk }) {
+export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnswers, onDaring, onCarries, onHigh, onAsk }) {
   host.innerHTML = '';
   /* the dial: how a layer looks on the stack, then the four levels, and a knob that sits wherever it is, between stops too */
   const dial = el('nav', 'dial');
@@ -44,6 +44,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
     answers: { name: 'atOnce', of: v => Math.round(2 ** (v * top)), set: onAnswers, at: v => Math.log2(v) / top, show: v => v.toLocaleString('en-US') },
     road: { name: 'widen', of: v => { const w = Math.min(PULL.road.max, PULL.road.min * Math.exp(v * wideTop)); return Math.abs(Math.log(w / ROAD)) < 0.05 ? ROAD : w; }, set: onRoad, at: v => Math.log(v / PULL.road.min) / wideTop, show: PULL.road.show },
     daring: { name: 'daring', of: v => Math.round(v * PULL.daring.max * 10) / 10, set: onDaring, at: v => v / PULL.daring.max, show: PULL.daring.show },
+    carries: { name: 'cooler', of: v => Math.round((PULL.carries.min + v * (PULL.carries.max - PULL.carries.min)) / 10) * 10, set: onCarries, at: v => (v - PULL.carries.min) / (PULL.carries.max - PULL.carries.min), show: PULL.carries.show },
     high: { name: 'higher', of: v => Math.round(PULL.high.min + v * (PULL.high.max - PULL.high.min)), set: onHigh, at: v => (v - PULL.high.min) / (PULL.high.max - PULL.high.min), show: PULL.high.show },
     supply: { name: 'lower', of: v => Math.round((PULL.supply.min + v * (PULL.supply.max - PULL.supply.min)) * 100) / 100, set: onSupply, at: v => (v - PULL.supply.min) / (PULL.supply.max - PULL.supply.min), show: PULL.supply.show }
   };
@@ -128,7 +129,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
       const k = KINDS[what], to = k.at(v), said = k.show(v);
       if (value.textContent !== said) { value.textContent = said; slider.setAttribute('aria-valuetext', said); }
       if (k.of(Number(slider.value)) !== v || (!held && document.activeElement !== slider && Math.abs(Number(slider.value) - to) > 0.002)) slider.value = to;   // where the hand has put it, it stays, for as long as that says the same
-      control.classList.toggle('used', !!changed || (what === 'answers' && v > 1) || what === 'daring');
+      control.classList.toggle('used', !!changed || (what === 'answers' && v > 1) || what === 'daring' || what === 'carries');
       control.classList.toggle('has-change', !!changed);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
       const m = measure_(), named = word(`lab.measures.${m.id}.name`), most = (m.less ? 1.5 : 1) * Math.max(...beside.map(d => judged(m, d).v));   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that

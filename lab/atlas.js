@@ -1,17 +1,16 @@
-/* The atlas: the one register of the lab. Everything it shows has an address, `place/level`, listed only here (the things
+/* The atlas: the one register of the lab. All it shows has an address, `place/level`, listed only here (the things
    in each picture: lab/things.js).
 
    A place is a layer of the stack, each made of the one below it (LAYERS), the whole, or a stop between two:
-   id; layer, which of the eight, from the top (the whole and the wires have none); zoom, where it stands on the way down
+   id; layer, which of the eight, from the top (whole and wires have none); zoom, where it stands on the way down
    at Real, and until, where the next one takes over; levels, `stack` and those of kit/levels.js that are built, each with
-   from, where its numbers come from (named in words/en/lab.js), leads, the addresses its smaller questions lead to, in the
-   order its words ask them, pull, what the one control changes there if it is not the voltage, and cold, where no heat is drawn.
-   follow: what can be followed there (FOLLOWS), and the levels with words of their own for it, `place/level+heat`; the
+   from, where its numbers come from (words/en/lab.js), leads, the addresses its smaller questions lead to, in the
+   order its words ask them, pull, what the control changes there if not the voltage, and cold, where no heat is drawn.
+   follow: what can be followed there (FOLLOWS), and the levels with words of their own, `place/level+heat`; the
    others say what Real says.
    asks: the big questions met there, one at a time; one that fits what the visitor is doing comes first (`when`).
 
-   Every machine (lab/machines.js) but today's answers one of its problems, carried through the same eight layers:
-   `place/stack~machine`. */
+   Every other machine (lab/machines.js) answers one of today's problems, through the same eight layers: `place/stack~machine`. */
 
 import { LEVEL_IDS } from '../kit/levels.js';
 import { MACHINES } from './machines.js';
@@ -26,7 +25,7 @@ export const PLACES = [
   { id: 'machine', layer: 1, zoom: -0.14, until: -0.05, asks: ['efficiency', 'whole', 'body', 'compute'], levels: { stack: { from: ['server'], leads: ['machine/real', 'package/stack', 'chip/real+heat'] }, real: { from: ['server', 'air'], leads: ['package/real', 'machine/real+heat'], pull: 'answers' } }, follow: { heat: { real: { from: ['air', 'takes'], leads: ['chip/real+heat', 'machine/real', 'mind/larger'] } } } },
   { id: 'package', layer: 2, zoom: 0, until: 0.07, asks: ['geometry', 'moore', 'efficiency', 'time'], levels: { stack: { from: ['gpu', 'busy', 'growth'], leads: ['package/stack~adds', 'chip/stack', 'mind/stack'] }, real: { from: ['gpu', 'stacks', 'under', 'edge'], leads: ['package/cutaway', 'chip/real', 'package/stack'] }, cutaway: { from: ['stacks', 'apart', 'under', 'edge', 'bumps'], leads: ['package/stack~adds', 'chip/real'] } },
     follow: { heat: { real: { from: ['energy'], leads: ['chip/real+heat', 'package/stack'] } } } },
-  { id: 'chip', layer: 3, zoom: 0.12, until: 0.2, asks: ['whole', 'perfect', 'trust', 'geometry'], levels: { stack: { from: ['gpu', 'plan', 'busy'], leads: ['blocks/stack', 'chip/real'] }, real: { from: ['gpu', 'plan', 'sky'], leads: ['package/stack', 'blocks/real', 'chip/real+heat'] }, cutaway: { from: ['gpu', 'intel', 'ibm', 'under'], leads: ['wiring/real', 'switch/cutaway', 'package/cutaway'] }, larger: { from: ['way', 'asked', 'plan'], leads: ['blocks/larger', 'package/stack', 'wiring/real+heat'] } }, follow: { heat: { real: { from: ['energy', 'sky'], leads: ['blocks/real+heat', 'switch/real+heat'] }, larger: { from: ['way'], leads: ['wiring/real+heat', 'blocks/real+heat'] } } } },
+  { id: 'chip', layer: 3, zoom: 0.12, until: 0.2, asks: ['whole', 'perfect', 'trust', 'geometry'], levels: { stack: { from: ['gpu', 'plan', 'busy'], leads: ['blocks/stack', 'chip/real'] }, real: { from: ['gpu', 'plan', 'sky'], leads: ['package/stack', 'blocks/real', 'chip/real+heat'] }, cutaway: { from: ['gpu', 'intel', 'ibm', 'under'], leads: ['wiring/real', 'switch/cutaway', 'package/cutaway'] }, larger: { from: ['way', 'asked', 'plan'], leads: ['blocks/larger', 'package/stack', 'wiring/real+heat'] }, idea: { from: ['named', 'volts'], leads: ['machine/real+heat', 'switch/idea', 'chip/larger'], pull: 'carries', cold: true } }, follow: { heat: { real: { from: ['energy', 'sky'], leads: ['blocks/real+heat', 'switch/real+heat', 'chip/idea'] }, larger: { from: ['way'], leads: ['wiring/real+heat', 'blocks/real+heat'] } } } },
   { id: 'blocks', layer: 4, zoom: 0.25, until: 0.34, asks: ['fluid', 'efficiency', 'geometry', 'time'], levels: { stack: { from: ['energy'], leads: ['blocks/larger', 'blocks/real+heat'] }, real: { from: ['plan', 'energy'], leads: ['blocks/larger', 'wiring/real'] }, larger: { from: ['word', 'volts'], leads: ['gate/larger', 'blocks/idea'] }, idea: { from: [], leads: ['package/stack'], cold: true } },
     follow: { heat: { real: { from: ['energy'], leads: ['wiring/real+heat', 'package/stack'] }, larger: { from: ['word'], leads: ['gate/real+heat', 'blocks/real+heat'] } } } },
   { id: 'topwires', zoom: 0.41, until: 0.5, asks: ['geometry', 'moore', 'humans'], levels: { real: { from: ['intel'], leads: ['lowwires/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['wiring/real+heat'] } } } },
@@ -59,10 +58,10 @@ export const PLACES = [
    no Real */
 export const LAYERS = PLACES.filter(p => p.layer !== undefined), INSIDE = PLACES.filter(p => p.zoom !== undefined), DIVE = INSIDE.filter(p => p.levels.real);
 
-/* what a hand can change in today's machine; what in another, and all else about machines, is in lab/machines.js */
+/* what a hand can change in today's machine; all else about machines: lab/machines.js */
 export const SLIDERS = { package: 'road', switch: 'supply' };
 
-/* The big questions, each a picture moved by hand (questions/<id>.js). when: what brings it up, following the heat or having broken chips; meets: the questions it runs into; long: over twenty words, and so never asked inside a layer. */
+/* The big questions, each a picture moved by hand (questions/<id>.js). when: what brings it up, heat or broken chips; meets: those it runs into; long: over twenty words, never asked inside a layer. */
 export const QUESTIONS = [
   { id: 'perfect', when: 'broken', meets: ['whole', 'trust', 'moore'] },
   { id: 'digital', meets: ['physics', 'fluid', 'time'] },

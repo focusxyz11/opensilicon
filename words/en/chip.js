@@ -1,5 +1,7 @@
 /* The words of one place, in English. Strings only: numbers in braces are filled in by words/index.js, [[word|label]]
-   ties a word to a name on the picture. Where it stands and where it leads: lab/atlas.js. */
+   ties a word to a name on the picture. Where it stands and where it leads: lab/atlas.js. Its Idea has a file of its own. */
+import idea from './chip-idea.js';
+
 export default {
   rail: 'Chip',
   line: 'many blocks on one piece of silicon',
@@ -73,7 +75,8 @@ export default {
       ],
       keeps: 'How far a number goes, in how many ticks, and for how much energy. Energy is counted in adds at the highest voltage. Time is slowed down very far; the number, its wires and the lanes are drawn far too large.',
       guess: 'The floor plan, where the lanes run and where the stations stand. And that a wire slows down with the voltage as much as the clock does.'
-    }
+    },
+    idea: idea.level
   },
   follow: {
     heat: {
@@ -88,7 +91,8 @@ export default {
         turn: 'Go in, and find out what the hot spots have in common.',
         asks: [
           'Which blocks are the hot ones?',
-          'What happens to a switch that gets hot?'
+          'What happens to a switch that gets hot?',
+          'And if all of it worked?'
         ],
         keeps: 'Where the heat of one plain job is made. The deeper, the more.',
         guess: 'The floor plan, and so where each hot spot lies.'
@@ -109,7 +113,7 @@ export default {
   },
   labels: {
     size: 'about {side} mm',
-    skin: 'all its wires and switches: {high} mm',
+    skin: 'wires and switches: {high} mm',
     thick: '{thick} mm',
     silicon: 'silicon, true size',
     switches: 'switches, {times} times too large',
@@ -123,7 +127,8 @@ export default {
     memory: 'memory',
     io: 'the edge',
     shared: 'memory they share',
-    trip: 'this trip'
+    trip: 'this trip',
+    ...idea.labels
   },
   pull: { apart: 'Pull the skin apart', shut: 'Let it shut' },
   trip: {
@@ -139,7 +144,9 @@ export default {
     here: 'The number is here.',
     again: 'The number is here. Click to add it once more: no way, one add.'
   },
+  dark: idea.play,
   parts: {
+    ...idea.parts,
     chip: { name: 'Chip {n}', line: 'Works down to {volts}.' },
     needs: { name: 'Chip {n}', line: 'Lives down to {volts}. There a flip leaves {need} of the heat it leaves at {start}.' },
     dead: { name: 'Chip {n}', line: 'Fails even at the highest voltage.' },

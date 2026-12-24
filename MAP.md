@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 33 addresses built**, 3 machines, 26,810 words, one language, 72 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 34 addresses built**, 3 machines, 27,580 words, one language, 72 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -10,7 +10,7 @@ Written by `npm run map` from the atlas and the words. Never edit it by hand.
 | **Mind** | the AI it runs | ● | ○ | ○ | ● | ○ | ○ |
 | **Machine** | many packages, power and cooling | ● | ● | ○ | ○ | ○ | ● |
 | **Package** | a chip and its memory, side by side | ● | ● | ● | ○ | ○ | ● |
-| **Chip** | many blocks on one piece of silicon | ● | ● | ● | ● | ○ | ● |
+| **Chip** | many blocks on one piece of silicon | ● | ● | ● | ● | ● | ● |
 | **Block** | adders here, memory there, a road between | ● | ● | ○ | ● | ● | ● |
 | Top wires | thick wires that carry the power in | ○ | ● | ○ | ○ | ○ | ● |
 | Wiring | fifteen layers of wire, one on another | ○ | ● | ○ | ○ | ○ | ● |
@@ -64,6 +64,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 7 sourc
 | `chip/real` | Where each part lies, and that the chip is square. Its bumps are drawn far too large and too few. |
 | `chip/cutaway` | How thick this chip was left, how its bumps lie, and every layer of wire above the five lowest. What lies between the wires is drawn as plain glass. |
 | `chip/larger` | The floor plan, where the lanes run and where the stations stand. And that a wire slows down with the voltage as much as the clock does. |
+| `chip/idea` | That each block can have a voltage of its own, that a dark one takes nothing at all, and that it is heat that keeps the real chip below the speed its maker names. |
 | `blocks/stack` | How it is laid out. Time is slowed down very far. |
 | `blocks/real` | Where each part lies: no floor plan is published. |
 | `blocks/larger` | How the gates lie, and that every gate takes equally long. Real ones work out several carries at once. |
