@@ -6,14 +6,16 @@
 import { runEngine } from '../engines/contract.js';
 import cost from '../engines/cost.js';
 import slips from '../engines/slips.js';
+import { ROOM } from '../engines/warm.js';
 import { aSecond, joules } from './numbers.js';
 
 const two = v => Number(v.toPrecision(2)).toLocaleString('en-US');
 export const MEASURES = [
   { id: 'speed', guess: 'others', of: w => w.all, show: v => aSecond(v) },
   { id: 'energy', less: true, guess: 'others', of: w => w.energy, show: v => joules(v) },
-  { id: 'cost', less: true, guess: 'others', of: w => runEngine(cost, { all: w.all, each: w.all * w.energy, machine: w.machine }).values.million, show: v => `$${v < 10 ? Number(v.toPrecision(2)).toFixed(2) : Math.round(v)}` },
-  { id: 'slips', guess: 'all', of: w => runEngine(slips, { answers: w.answers, machine: w.machine }).values.years, show: two }
+  { id: 'cost', less: true, guess: 'others', of: w => runEngine(cost, { all: w.all / w.share, each: w.all / w.share * w.energy, machine: w.machine }).values.million, show: v => `$${v < 10 ? Number(v.toPrecision(2)).toFixed(2) : Math.round(v)}` },
+  { id: 'slips', guess: 'all', of: w => runEngine(slips, { answers: w.written, machine: w.machine, bits: w.bits }).values.years, show: two },
+  { id: 'heat', less: true, guess: 'all', of: w => w.warmest - ROOM, show: v => `${Math.round(v + ROOM)} °C` }
 ];
 /* how a machine does by a measure: its number, and that in words, with a guess marked; none, where no chip is left that works */
 export const judged = (m, w) => { if (w.none) return { v: 0, said: null }; const v = m.of(w); return { v, said: `${m.guess === 'all' || (m.guess && w.machine) ? '≈ ' : ''}${m.show(v)}` }; };

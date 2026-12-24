@@ -83,6 +83,8 @@ export default {
     'h100-measured': 'What such a chip really does, not on paper',
     'one-mind': 'How long one mind takes for a word on it',
     'answer-in-memory': 'How much memory an answer needs',
+    'coarser-numbers': 'What coarser numbers do to a mind',
+    'eight-that-meet': 'What packages lose when they share a word',
     'wider-roads': 'What a wider road did for the same mind',
     'adds-simulated': 'What a whole machine with such memory would gain',
     'voltage-and-clock': 'How fast a new chip goes at two voltages',
@@ -149,6 +151,8 @@ export default {
     full: 'Its memory is full: no more answers fit.',
     sums: 'The calculators have the most to do.',
     rest: 'All the other work of the chip takes longest now.',
+    talk: 'The packages wait for each other the longest.',
+    lost: 'The mind does not fit into its memory.',
     dim: 'The switches are too slow now.',
     dies: 'On too many chips the worst switch fails.',
     asItWas: 'Put it back as it was',
@@ -169,7 +173,8 @@ export default {
     speed: { name: 'words a second', line: 'All it writes, with every answer counted.' },
     energy: { name: 'joules a word', line: 'What the package takes. One joule lifts an apple by a metre.' },
     cost: { name: 'dollars a million words', line: 'The machine, paid off over six years of work, and its power.' },
-    slips: { name: 'years to an unseen error', line: 'How long until a number in it turns wrong, and nobody notices.' }
+    slips: { name: 'years to an unseen error', line: 'How long until a number in it turns wrong, and nobody notices.' },
+    heat: { name: 'where it is warmest', line: 'With the cooler of a real one. Too warm, and a chip slows itself down.' }
   },
   closer: {
     size: 'How large:',

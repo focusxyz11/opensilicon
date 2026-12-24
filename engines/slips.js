@@ -19,10 +19,10 @@ export default {
   id: 'slips',
   about: 'How many years until a number in the memory is wrong and nobody notices',
   source: "NVIDIA's study of flipped bits in the memory of its A100 (facts.js); which machine checks its numbers is our guess",
-  inputs: { answers: { unit: 'answers at once', range: [1, 1000], default: 1 }, machine: { unit: 'which machine, counted as in lab/machines.js', range: [0, 2], default: 0 } },
+  inputs: { answers: { unit: 'answers at once', range: [1, 1000], default: 1 }, machine: { unit: 'which machine, counted as in lab/machines.js', range: [0, 2], default: 0 }, bits: { unit: 'bits for each number of the mind', range: [2, 16], default: 16 } },
   outputs: { years: { unit: 'years', kind: 'modeled' }, flips: { unit: 'years between two flips, noticed or not', kind: 'modeled' } },
-  run({ answers, machine }) {
-    const flips = 1e9 / (FIT * (MIND + answers * SAID) * 8) / (365.25 * 24), years = flips / PAST[machine];
+  run({ answers, machine, bits }) {
+    const flips = 1e9 / (FIT * (MIND * bits / 16 + answers * SAID) * 8) / (365.25 * 24), years = flips / PAST[machine];
     return { values: { years, flips }, verdict: `A number goes wrong unnoticed about every ${Math.round(years)} years.`, tradeoffs: ['A check needs bits of its own, and all the numbers it guards have to be fetched together.'] };
   }
 };
