@@ -5,6 +5,8 @@
 import { createBuilder, createBalls, TONES, mix, smooth } from '../stack/parts.js';
 import waiting, { MOST, ROOM, ROWS, START, beat, pairs } from '../../engines/waiting.js';
 import { runEngine } from '../../engines/contract.js';
+import { styleAt } from '../../kit/styles.js';
+import { weightsAt } from '../../kit/levels.js';
 import { part, word } from '../../words/index.js';
 
 const BEAT = 1.6, GAP = 1.05; // drawn: seconds a beat takes, and how far apart the rows are
@@ -21,7 +23,7 @@ export function round(bed, near = 1, deep = 1) { const n = bed[2] / (WORK[1] - W
 export function createWaiting(stage, kit, bed, K, up) {
   const { THREE } = stage, group = new THREE.Group(), U = K * round(bed).n, b = createBuilder(stage, kit, group, PALE), six = f => [...Array(MOST).keys()].map(f);
   const sheet = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ transparent: true, fog: false }));
-  sheet.position.y = -0.08; sheet.renderOrder = -1;   // it has the sky's own colour
+  sheet.position.y = -0.08; sheet.renderOrder = 1;   // over the city, in the sky's own colour however the light is set
   stage.scene.add(group.add(sheet));
   /* the line of ink round a solid is the same box, a little larger, seen from inside */
   const across = i => [zOf(i) - HALF, zOf(i) + HALF], lanes = six(() => b.add('open')), adders = six(() => b.add('idle')), room = b.add('open');
@@ -40,14 +42,14 @@ export function createWaiting(stage, kit, bed, K, up) {
   const flip = (what, i) => { const l = set[what], rest = l.filter(x => x !== i); if (rest.length) set = { ...set, [what]: rest.length < l.length ? rest : [...l, i] }; law = null; due = true; };
 
   /* t: 0 with the one adder close by, to 1 here */
-  function update({ t, dt, still, held, near, deep }) {
+  function update({ t, level, dt, still, held, near, deep }) {
     group.visible = t > 0;
     if (!group.visible) return;
     const { x, z } = round(bed, near, deep), grown = smooth(0.05, 0.5, t), soft = s => (still ? 1 : 1 - Math.exp(-dt / s)), to = (k, i, v) => (ease[k][i] += (v - ease[k][i]) * soft(0.2));
     group.position.set(x * K, up, z * K); group.scale.set(U, U, U * deep); balls.mesh.scale.z = rims.mesh.scale.z = 1 / deep;   // they stay round
     if (still) { for (let k = 0; due && k < 17; k++) next(); due = false; u = 0.999; }
     else if (!held) for (u += dt / BEAT; u >= 1; u--) next();
-    sheet.material.opacity = smooth(0, 0.08, t); group.traverseAncestors(a => a.background && sheet.material.color.copy(a.background));
+    sheet.material.opacity = smooth(0, 0.03, t); group.traverseAncestors(a => a.background && sheet.material.color.copy(a.background).multiplyScalar(1 / styleAt(weightsAt(level)).exposure));
     for (const c of [inks.color, inks.userData.side]) c.set('#fff');
     const put = (i, box, ink) => { const l = LINE * grown; b.set(i, box); kit.set(hull, i, box.map((v, k) => v + (k % 2 ? l : -l) / (k > 3 ? deep : 1))); hull.setColorAt(i, tint.copy(faint).lerp(dark, ink)); };
     six(i => {

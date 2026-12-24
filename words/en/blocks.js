@@ -62,7 +62,7 @@ export default {
         'The whole machine is this again: at the Package, far more adders wait than the road can feed.'
       ],
       turn: 'Can you set it so that neither ever waits?',
-      asks: ['Where does the whole machine wait?', 'How much of a chip is this room?'],
+      asks: ['Where does the whole machine wait like this?'],
       keeps: 'The law. What came was used, or waits.',
       guess: 'The gusts, the size of the room, one beat for a sum.'
     }
@@ -124,8 +124,8 @@ export default {
     none: '{a} + {b} = {sum} · nothing to carry'
   },
   parts: {
-    lanes: { name: 'a lane', line: 'Click to open or close it. One stays.' },
-    adders: { name: 'room for an adder', line: 'Click to fill or clear it. One stays.' },
+    lanes: { name: 'a lane', line: 'Click to open or close it. The last one stays.' },
+    adders: { name: 'a place for an adder', line: 'Click to fill or clear it. The last one stays.' },
     room: { name: 'the waiting room', line: 'Once it is full, the road stops.' },
     out: { name: 'the answers', line: 'One for two numbers.' },
     road: { name: 'the road', line: 'Short, and still the dear part.' },
