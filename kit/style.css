@@ -42,7 +42,7 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 .read-on, .step, .other, .look, .to-contents { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
 .read-on:hover, .other:hover, .look:hover, .to-contents:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-.clock { width: fit-content; margin: 0 auto 8px; font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.clock { width: fit-content; margin: 0 auto 8px; border-radius: 2px; background: color-mix(in srgb, var(--paper) 88%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--paper) 88%, transparent); font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; }   /* on paper of its own: the picture may come down that far */
 .clock i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--accent); transition: background 0.1s; }
 .clock i.on { background: var(--accent); }
 
@@ -311,7 +311,7 @@ body.stack:not(.whole) .control:not(.has-change) .run[aria-pressed="true"] { ord
 /* while reading, scrolling is travelling and each finding says where it is, so the dials step aside; what can be set
    is set in the words */
 .levels, .scale, .control { transition: opacity 0.25s, visibility 0s; }
-body.reading .levels, body.reading .scale, body.reading .control { opacity: 0 !important; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; }
+body.reading .levels, body.reading .scale, body.reading .control, .control.none { opacity: 0 !important; visibility: hidden; transition: opacity 0.25s, visibility 0s 0.25s; }
 /* each way of looking keeps its own place; one that is not built is not there, and the line ends at the last */
 #frame .stop:disabled { visibility: hidden; }
 .track { position: relative; height: 2px; margin: 0 10%; border-radius: 1px; } .track::before { content: ''; position: absolute; inset: 0 calc(100% - var(--built, 100%)) 0 0; background: color-mix(in srgb, var(--ink) 22%, transparent); }

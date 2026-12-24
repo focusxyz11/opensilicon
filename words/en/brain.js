@@ -25,7 +25,7 @@ export default {
     first: 'Its charges move as one now, so it needs far less push. Lower the voltage.',
     saves: 'A word takes {joules} joules now, not {was}. But it comes no sooner: still {words} a second.',
     dies: 'Too low. No two switches are quite alike, and now that decides. Which voltage is still safe?',
-    wholeName: 'One part from a brain', wholeLead: 'A word takes {joules} joules, not {was}, and comes no sooner. The problem never was at the Switch.', wholeDies: 'At {volts} volts too many chips fail. Go to the Switch and give it more.',
+    wholeName: 'One part from a brain', wholeFirst: 'The gate is in, but its voltage is as high as before. Go to the Switch and lower it.', wholeLead: 'A word takes {joules} joules, not {was}, and comes no sooner. The problem never was at the Switch.', wholeDies: 'At {volts} volts too many chips fail. Go to the Switch and give it more.',
     packageLead: 'Calculating is nearly free now, so moving is all that is left. A better switch does not shorten the way.',
     much: 'a borrowed gate', of: 'at {volts} volts, not {top}'
   },

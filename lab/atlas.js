@@ -1,11 +1,11 @@
-/* The atlas: the one register of the lab. All it shows has an address, `place/level`, listed only here (the things
-   in each picture: lab/things.js).
+/* The atlas: all the lab shows has an address, `place/level`, listed only here (the things in each picture:
+   lab/things.js).
 
    A place is a layer of the stack, each made of the one below it (LAYERS), the whole, or a stop between two:
    id; layer, which of the eight, from the top (whole and wires have none); zoom, where it stands on the way down
    at Real, and until, where the next one takes over; levels, `stack` and those of kit/levels.js that are built, each with
    from, where its numbers come from (words/en/lab.js), leads, the addresses its smaller questions lead to, in the
-   order its words ask them, pull, what the control changes there if not the voltage, and cold, where no heat is drawn.
+   order its words ask them, pull, what the control changes if not the voltage, or `none`, and cold: no heat is drawn.
    follow: what can be followed there (FOLLOWS), and the levels with words of their own, `place/level+heat`; the
    others say what Real says.
    asks: the big questions met there, one at a time; one that fits what the visitor is doing comes first (`when`).
@@ -51,7 +51,7 @@ export const PLACES = [
     },
     follow: { heat: { real: { from: ['sky'], leads: ['switch/idea+heat', 'chip/real+heat'] }, idea: { from: [], leads: ['switch/idea', 'chip/real+heat'] } } }
   },
-  { id: 'atom', layer: 7, zoom: 1.3, until: 1.3, asks: ['nature', 'physics', 'digital', 'build'], levels: { stack: { from: ['crystal'], leads: ['switch/stack', 'atom/real', 'mind/stack'] }, real: { from: ['crystal', 'ibm'], leads: ['chip/real', 'switch/cutaway'] }, larger: { from: ['free', 'letgo'], leads: ['atom/idea', 'machine/real', 'switch/cutaway'], cold: true }, idea: { from: ['free', 'steps'], leads: ['atom/larger', 'switch/idea'], cold: true } },
+  { id: 'atom', layer: 7, zoom: 1.3, until: 1.3, asks: ['nature', 'physics', 'digital', 'build'], levels: { stack: { from: ['crystal'], leads: ['switch/stack', 'atom/real', 'mind/stack'] }, real: { from: ['crystal', 'ibm'], leads: ['chip/real', 'switch/cutaway'] }, larger: { from: ['free', 'letgo'], leads: ['atom/idea', 'machine/real', 'switch/cutaway'], cold: true, pull: 'none' }, idea: { from: ['free', 'steps'], leads: ['atom/larger', 'switch/idea'], cold: true, pull: 'none' } },
     follow: { heat: { real: { from: [], leads: ['switch/idea+heat', 'chip/real+heat'] } } } }
 ];
 /* the layers, from the top; the places that can be gone into; and those on the way down at Real. The Mind has no size and so

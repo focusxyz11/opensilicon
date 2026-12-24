@@ -309,3 +309,9 @@ test('a caption is one claim: the picture carries the rest, and the page tells i
   }
   for (const m of MACHINES) for (const p of LAYERS) { const t = takesOf(p.id, m.id); assert.ok(words(`${t.much} ${t.of}`) <= 10, `${m.id}, ${p.id}: what one word takes there`); }
 });
+
+test('a slider stands only where it moves something: where a level says there is none, the picture has its own grip', () => {
+  const none = ADDRESSES.filter(a => PLACES.find(p => p.id === a.place).levels[a.level].pull === 'none').map(a => a.address);
+  assert.deepEqual(none, ['atom/larger', 'atom/idea'], 'heat and floor are dragged in the picture there (places/free/)');
+  assert.ok(none.every(a => thingsAt(a).includes('warmth')), 'the grip can be asked about');
+});
