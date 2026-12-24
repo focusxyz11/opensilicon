@@ -20,7 +20,7 @@ export default {
   input: (u, v) => { const s = H.state(u, v); return { now: s.now, from: clamp(s.from, FIRST, s.now - 3), which: s.which ?? s.turn % KINDS.length, bend: s.bend }; },
   read(o, say, i) {
     /* a number and its name are one phrase, whatever happens */
-    const n = 1 / o.slope, years = whole(o.values.held), seen = whole(o.values.seen);
+    const n = 1 / o.slope, years = whole(Math.floor(o.values.held)), seen = whole(o.values.seen);
     const pace = !o.at ? [say('labels.none'), 'few'] : n > 0 && n < 60 ? [say('labels.years', { n: n.toFixed(1) }), 'doubles'] : [say('labels.never'), 'never'];
     const first = o.yours ? [big(o.to(END)), KINDS[i.which], false, { y: String(END) }] : [say(years === '1' ? 'labels.year' : 'labels.years', { n: years }), 'held', !o.passes];
     return { reads: [first, pace, [seen, o.values.seen === 1 ? 'one' : 'seen']], score: null, said: o.yours ? say('labels.yours') : say('labels.right', { years, seen }) };
