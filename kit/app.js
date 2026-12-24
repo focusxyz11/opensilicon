@@ -26,10 +26,11 @@ import { createCloser, touches } from './closer.js';
 import { pieceOf, leanTo, blend, createTrail } from './near.js';
 import { createCarry } from './carry.js';
 import { byKey, byName as spotNamed } from './things.js';
-import { ADDRESSES, PLACES, LAYERS, DIVE, INSIDE, FINDINGS, MACHINES, QUESTIONS, HOME, STACK, alike, askAt, asksOf, isLong, find, has, of, onStack, placeAt, placesOf, standing, SLIDERS } from '../lab/atlas.js';
+import { ADDRESSES, PLACES, LAYERS, DIVE, INSIDE, FINDINGS, MACHINES, QUESTIONS, HOME, STACK, alike, askAt, asksOf, isLong, find, has, of, onStack, placeAt, placesOf, standing } from '../lab/atlas.js';
+import { PULL, asItIs, changeOf, changedIn, changes, sliderAt, withWhat } from '../lab/sliders.js';
 import { alsoAt, linksOf, splitThing, thingsAt, whereIs } from '../lab/things.js';
 import { again, batchOf, beginsAt, elsewhere, freshAt, load, save } from './visit.js';
-import { PULL, valuesAt, jobAt, waitAt, volts, wide as roadOf, span as yearsOf } from '../lab/numbers.js';
+import { valuesAt, jobAt, waitAt } from '../lab/numbers.js';
 import { downOf, labelsOf, part, speak, speaking, storyOf, takesOf, word, wordsAt } from '../words/index.js';
 import { LEVEL_IDS, weightsAt } from './levels.js';
 import { stackStyle, styleAt, quieted } from './styles.js';
@@ -48,9 +49,8 @@ import { createAtom, view as atomView, BARE } from '../places/atom/index.js';
 import { OWN } from '../places/own.js';
 import { runEngine } from '../engines/contract.js';
 import flip from '../engines/flip.js';
-import copies, { GOAL, asOld } from '../engines/copies.js';
+import copies, { asOld } from '../engines/copies.js';
 import { ROAD } from '../engines/wait.js';
-import { LIMIT } from '../engines/dark.js';
 import sky130 from '../engines/sky130.js';
 
 /* the language first: every word after this line is in it */
@@ -83,10 +83,11 @@ const WAYS = DIVE.map(p => p.zoom), TOP = WAYS[0], END = WAYS.at(-1), DEEPER = I
 /* what the visitor sets, in the picture or in the words: how many answers the machine writes at once; the supply, how
    many switches a chip holds, how long it is used. The engines answer from it: how much of the machine waits and where
    that comes from, the heat of a flip, and which chips still work */
-const set = { answers: 1, road: ROAD, supply: DIALS.supply.value, copies: GOAL.copies, years: GOAL.years, far: 1, daring: 1, high: PULL.high.min, carries: LIMIT };
-/* one layer of today's machine is changed at a time: its road, or the voltage of its switches */
-const changed = () => (set.road !== ROAD ? 'package' : set.supply !== DIALS.supply.max ? 'switch' : null);
-const waitsAt = answers => MACHINES.map((_, m) => waitAt(answers, m, m === 2 ? { high: set.high } : m ? {} : { road: set.road, supply: set.supply }));
+const set = asItIs();
+/* one layer of one machine is changed at a time (lab/sliders.js). whose: which machine that is; moved: what of it, by its ids; changed: that layer, or null */
+let whose = 0;
+const changeIn = m => (m === whose ? changeOf(MACHINES[m].id, set) : {}), moved = (m = 0) => (m === whose ? changedIn(MACHINES[m].id, set) : []), changed = (m = 0) => changes(MACHINES[m].id)[moved(m)[0]] ?? null;
+const waitsAt = answers => MACHINES.map((_, m) => waitAt(answers, m, changeIn(m)));
 let waits = waitsAt(set.answers), untouched = waits[0];   // how each machine does at that, and today's with nothing changed in it
 /* what this browser remembers, and what this visit draws: another batch of chips, unless a link names one (?batch=7) */
 const asked = Number(new URLSearchParams(location.search).get('batch')), visit = load(asked > 0), batch = visit.batch = batchOf(asked, visit.batch);
@@ -99,8 +100,7 @@ function ask() {
   answer = { ...set, heat, fates: c.fates, alive: c.fates.filter(f => f === 0).length, passes: c.passes };
   waits = waitsAt(set.answers); untouched = waitAt(set.answers);
   /* a machine whose chips die is held up by that, however fast the ones that are left */
-  if (changed() === 'switch' && !c.passes) waits[0] = { ...waits[0], limit: 'dies', none: !answer.alive };
-  frame.setAlive({ living: answer.alive, all: c.fates.length, years: yearsOf(set.years), passes: c.passes });
+  if (moved().includes('supply') && !c.passes) waits[0] = { ...waits[0], limit: 'dies', none: !answer.alive };
   tell();
 }
 /* the lowest voltage each chip works at, for a chip that is pointed at */
@@ -115,11 +115,11 @@ function lowestOf() {
 }
 let told = '', numbers = {}, job = jobAt(set.far), follow = null;   // follow: what is taken along through every place, or null
 function tell() {
-  const reads = gate.output().reads, mine = V('up') > 0 ? null : own.find(p => p.holds(V('zoom'), V('level')))?.values?.(), key = `${JSON.stringify(mine ?? 0)}|${set.answers}|${set.road}|${reads}|${set.supply}|${set.copies}|${set.years}|${set.far}|${set.daring}|${set.high}|${set.carries}|${follow}`;
+  const reads = gate.output().reads, mine = V('up') > 0 ? null : own.find(p => p.holds(V('zoom'), V('level')))?.values?.(), key = `${JSON.stringify([mine ?? 0, set, whose])}|${reads}|${follow}`;
   if (key === told) return;
   told = key;
   const needs = lowestOf().filter(v => v > 0);
-  numbers = { ...valuesAt({ ...answer, answers: set.answers, change: { road: set.road, supply: set.supply }, high: set.high, reads, batch, least: Math.min(...needs), most: Math.max(...needs) }), supply: volts(set.supply), road: roadOf(set.road), far: String(set.far), followed: follow, ...mine };
+  numbers = { ...valuesAt({ ...answer, answers: set.answers, change: changeIn(0), reads, batch, least: Math.min(...needs), most: Math.max(...needs) }), ...Object.fromEntries(Object.values(PULL).map(s => [s.id, s.show(set[s.id])])), followed: follow, ...mine };
   job = jobAt(set.far);
   words.values(numbers, set);
   closer.values(numbers, set);
@@ -127,20 +127,21 @@ function tell() {
 function pull(k, v) {
   if (set[k] === v) return;
   set[k] = v;
-  if (k === 'road' && v !== ROAD) set.supply = DIALS.supply.max;
-  if (k === 'supply' && v !== DIALS.supply.max) set.road = ROAD;
+  /* a slider that changes a machine: whatever else was changed is as it was */
+  const at = [aim.made, ...MACHINES.keys()].find(m => k in changes(MACHINES[m].id));
+  if (at !== undefined) { if (v !== PULL[k].start) for (const x of MACHINES) for (const other of Object.keys(changes(x.id))) if (changes(x.id)[other] !== changes(MACHINES[at].id)[k]) set[other] = PULL[other].start; whose = at; }
   dials.set('supply', set.supply);
   ask();
 }
 /* what one word takes at a layer: another machine says it in its own way, and so does a layer that was changed by hand */
 const takesNow = (id, m) => (!m && changed() === id ? takesOf(id, 'today', numbers, 'changed') : takesOf(id, MACHINES[m].id, numbers));
-const asItWas = () => { set.road = ROAD; pull('supply', DIALS.supply.max); ask(); };
+const asItWas = () => { for (const k of moved(whose)) pull(k, PULL[k].start); };
 
 /* where the visitor wants to be, on every dial (lab/atlas.js, where); the dials get there in order (steer) */
 const aim = { up: 1, open: 0, deep: 0, zoom: TOP, level: 0, made: 0 };
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const toward = (at, how) => { if (at.made && changed()) asItWas(); Object.assign(aim, { up: at.up, open: at.open, deep: at.deep, made: at.made ?? 0 }); if (!at.up) Object.assign(aim, { zoom: at.zoom, level: at.level }); follow = how; };
+const toward = (at, how) => { if ((at.made ?? 0) !== whose) asItWas();   /* what was changed in a machine stays behind with it */ Object.assign(aim, { up: at.up, open: at.open, deep: at.deep, made: at.made ?? 0 }); if (!at.up) Object.assign(aim, { zoom: at.zoom, level: at.level }); follow = how; };
 const travel = address => { const a = find(address); toward(a.at, a.follow); };
 /* to an address, or to a thing at one: first there, then close to it. left: that one leaves has been kept already */
 const go = (to, left = false) => { const { address, id } = splitThing(to); if (!left) trail.step(); if (id) along_(to); wanted = id ? { address, id } : null; if (address !== here().address) letGo(); if (words.isOpen()) words.go(address); else travel(address); if (!id) letGo(); };
@@ -163,12 +164,7 @@ const host = document.getElementById('frame');
 const frame = createFrame(host, {
   onLevel: l => { const at = aim.up ? LAYERS[Math.max(0, aimed())].id : placeAt(aim.zoom).id, to = l === STACK ? onIt(aimed()) : of(`${at}/${l}`, aim.made); if (has(to)) go(to); },   // while the view is still on its way the dial may show the ways of the place before
   onMachine: made => { if (changed()) asItWas(); if (made || aim.made) go(onIt(aimed(), made)); },
-  onSupply: v => pull('supply', v),
-  onRoad: v => pull('road', v),
-  onAnswers: v => pull('answers', v),
-  onDaring: v => pull('daring', v),
-  onCarries: v => pull('carries', v),
-  onHigh: v => pull('high', v),
+  onPull: pull,
   onAsk: (id, e) => { trail.step(); question.show(id, e); }
 });
 let named = null;   // the layer whose name is pointed at
@@ -610,7 +606,7 @@ function drawStack(dt, { up, aside, under: u = 0, hold = false }) {
 if (c.down && c.front > c.first && c.front < c.last) { const i = Math.floor(c.front); told.linked = { i, show: 1, grow: smooth(0, 0.8, c.front - i) }; } }
   if (question.now()) told.pace.fill(0);   // while a question is open its layer waits
   if (!drag) stack.point(open === 0 ? c.now ?? held : open < 0.6 && aim.open ? Math.round(aim.deep) : null);
-  stack.tick(dt, { still, pace: told.pace, linked: told.linked, busy: waits[0].busy / 100, road: set.road / ROAD, push: pushOf(dials.value('supply')) / pushOf(DIALS.supply.max), clock: waits[0].pace, made: waits.at(aim.made || 1).busy / 100, high: set.high, hottest: waits[2].hottest, of: c.after ? [c.before, c.after] : [c.before], troubles: MACHINES.map((_, m) => trouble(m)) });
+  stack.tick(dt, { still, pace: told.pace, linked: told.linked, busy: waits[0].busy / 100, road: set.road / ROAD, push: pushOf(dials.value('supply')) / pushOf(DIALS.supply.max), clock: waits[0].pace, made: waits.at(aim.made || 1).busy / 100, set, hottest: waits[2].hottest, of: c.after ? [c.before, c.after] : [c.before], troubles: MACHINES.map((_, m) => trouble(m)) });
   feel.tick(dt);
   const labels = [], push = 1 - 0.4 * smooth(0, 1, 1 - up);   // going in, the view presses on toward the plate
   if (f < 1e-4 || open < 1) {
@@ -712,7 +708,7 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   aside_ = [];
   let across = span, alone = 0, bent = false;
   for (const p of own) {
-    const v = p.update({ zoom, level, weights, style, heat, dt, still, held: held || !!question.now(), into, away, small: small(), size, unit: wideOf(), room: roomOf(), wider: (1 + above) * fit, close: close?.id ?? null, set, values: numbers, wait: waits[0] });
+    const v = p.update({ zoom, level, weights, style, heat, dt, still, held: held || !!question.now(), into, away, small: small(), size, unit: wideOf(), room: roomOf(), wider: (1 + above) * fit, close: close?.id ?? null, set, pull, values: numbers, wait: waits[0] });
     if (!v) continue;
     const eye = stage.seen(), to = (a, b) => (b === undefined ? a : mix(a, b, v.by)), all = (a, b) => (b ? a.map((x, i) => mix(x, b[i], v.by)) : a), log = (a, b) => Math.exp(mix(Math.log(a), Math.log(b), v.by));
     across = log(across, v.span);
@@ -798,7 +794,7 @@ function tick(now) {
   /* and while a question is open, a small sight of it at the foot of that page (kit/question.js) */
   const sight = ask > 0 ? sightAt(W, H) : null, page = plate ? [0, 0, W, H].map((v, i) => mix(v, plate[i], read)) : [0, 0, W, H], cut = plate || sight ? page.map((v, i) => mix(v, sight?.[i] ?? 0, gone)) : null;
   world.style.clipPath = cut ? `inset(${cut[1].toFixed(1)}px ${(W - cut[2]).toFixed(1)}px ${(H - cut[3]).toFixed(1)}px ${cut[0].toFixed(1)}px round ${(6 * Math.max(W > 900 ? read : 0, gone)).toFixed(1)}px)` : '';
-  const near = V('near'), byHand = MACHINES[aim.made].sliders ?? SLIDERS, led = close ? linksOf(close.address, close.id).tries : null, tries = !aim.made || Object.values(byHand).includes(led) ? led : null;
+  const near = V('near'), led = close ? linksOf(close.address, close.id).tries : null, tries = !aim.made || led in changes(MACHINES[aim.made].id) ? led : null;
   document.body.style.setProperty('--near', near.toFixed(3));
   document.body.classList.toggle('near', near > 0.45);
   document.body.classList.toggle('tries', !!tries);
@@ -845,13 +841,13 @@ function tick(now) {
   words.steps(step_(beside_?.[0]), whole ? '' : word(`${c.place}.rail`), step_(beside_?.[1]));
   const did = changed(), gathered = up < 1 ? 1 : smooth(0, 1, open), of_ = A?.of ?? Array(COUNT).fill(which), ends = A?.ends ?? null, column = ends && !small() ? Math.max(...LAYERS.map((_, i) => stage.project(...stack.edgeOf(i))?.[0] ?? 0)) + 54 : null, stuck = of_.findIndex((m, i) => trouble(m) === i && (V('made') === aim.made ? m === which : true));
   spine.update({ gathered, ends, column: column !== null && W - column > 250 ? column : null, at: up > 0.5 ? deep : next === undefined ? k : k + clamp((zoom - LAYERS[k].zoom) / (next - LAYERS[k].zoom), 0, 1), problem: stuck, there: !whole && here_.layer === stuck, show: (1 - Math.min(1, Math.max(read, ask * 1.5) * 3)) * smooth(0.55, 1, V('apart')), width: up > 0.5 || level > 2.5 ? '' : wide(B.span), wires, named: open < 0.5 ? named ?? overPlate : null, active: A?.active ?? null, ways: beside_, takes: LAYERS.map((p, i) => ({ ...takesNow(p.id, of_[i]), new: MACHINES[of_[i]].changes.includes(p.id) || (!of_[i] && did === p.id) })) });
-  const none = up <= 0.5 && !which && here_.levels[c.level]?.pull === 'none', own = none ? 'supply' : tries ?? (which ? (up > 0.5 && !whole ? MACHINES[which].sliders?.[LAYERS[here_.layer].id] : null) : up > 0.5 ? SLIDERS[LAYERS[whole ? -1 : here_.layer]?.id] : here_.levels[c.level]?.pull ?? SLIDERS[c.place] ?? 'supply'), what = own ?? 'answers';
-  frame.setControl({ none, what, v: set[what], beside: [untouched, ...waits.slice(1)], changed: did && word(did === 'package' ? 'lab.frame.withRoad' : 'lab.frame.withVolts', { supply: volts(set.supply), road: roadOf(set.road) }), runs: { today: untouched, changed: did ? waits[0] : null, ...Object.fromEntries(MACHINES.slice(1).map((m, i) => [m.id, did || (up <= 0.5 && !which) ? null : waits[i + 1]])) }, which: which ? MACHINES[which].id : did ? 'changed' : 'today', left: column, gathered });
+  const stands_ = sliderAt(c.address), what = tries ?? stands_ ?? 'supply';
+  frame.setControl({ none: !tries && !stands_, races: what === 'answers' || MACHINES.some(m => what in changes(m.id)), moved: !!changed(which), what, v: set[what], beside: [untouched, ...waits.slice(1)], changed: did && withWhat(moved(), set), note: PULL[what].tells?.(waits[which], answer) ?? null, runs: { today: untouched, changed: did ? waits[0] : null, ...Object.fromEntries(MACHINES.slice(1).map((m, i) => [m.id, did || (up <= 0.5 && !which) ? null : waits[i + 1]])) }, which: which ? MACHINES[which].id : did ? 'changed' : 'today', left: column, gathered });
   /* what one word takes here: at the whole stack the column says it, and where there is no room for one, for the layer that
      moves; go to a layer or into it, and its line comes along */
   const teller = !whole ? here_.layer ?? null : small() ? A?.active ?? null : null;
-  const told_ = !which && up <= 0.5 && (follow || here_.layer === problem || changed() === c.place);   // inside, where the problem or the heat is told, that is enough to read
-  words.tell(!told_ && !(up < 0.5 && here_.levels[c.level]?.pull === 'carries') && (teller || (whole && teller === 0)) ? { layer: LAYERS[teller].id, ...takesNow(LAYERS[teller].id, of_[teller]) } : null);
+  const told_ = !which && up <= 0.5 && (follow || here_.layer === problem || did === c.place);   // inside, where the problem or the heat is told, that is enough to read
+  words.tell(!told_ && !(up < 0.5 && what === 'carries') && (teller || (whole && teller === 0)) ? { layer: LAYERS[teller].id, ...takesNow(LAYERS[teller].id, of_[teller]) } : null);
   words.linked(A?.link?.text ?? '', (A?.link?.w ?? 0) * (1 - Math.min(1, read * 3)));
   words.stand(midOf(gathered));
   document.body.style.setProperty('--beside', column === null ? '600px' : `${Math.round(2 * (column - midOf(0)) - 24)}px`);   // at the whole stack the words end before the column begins

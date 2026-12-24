@@ -4,6 +4,7 @@ export default {
   rail: 'Mind',
   line: 'the AI it runs',
   takes: { much: 'one word', of: 'and what it takes' },
+  changed: { much: 'one word', of: 'from numbers of {bits}' },
   down: 'The machine that does its sums',
   levels: {
     stack: {

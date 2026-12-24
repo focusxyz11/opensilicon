@@ -4,6 +4,7 @@ export default {
   rail: 'Machine',
   line: 'many packages, power and cooling',
   takes: { much: '{wordSums} sums', of: 'for one word' },
+  changed: { much: '{wordSums} sums', of: 'shared by {share}' },
   down: 'What lies under one of its eight coolers',
   levels: {
     stack: {

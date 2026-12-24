@@ -1,0 +1,101 @@
+/* What a hand can change. Every slider has its one home here, one line each: kit/frame.js draws it, kit/app.js keeps what it is
+   set to, and the same line stands behind a number that is pulled in the text. There is one slider for each layer, no more.
+
+   To give a layer its slider, add its line; nothing in kit/ has to know of it.
+     id      its key: what it is set to is `set.<id>` everywhere (a place's update and a plate's get `set`), and {<id>} in the words
+     at      the addresses where it stands. The plate first, `gate/stack`, for that makes it a change of the machine; then the levels
+             inside it where the picture answers to it. `package/stack~beneath`: it changes that other machine. A machine it is not
+             listed for does not have it, and that is right where it would not be honest
+     layer   for what is set in the picture and has no slider of its own, instead of at: `package/stack`, the layer it changes. Its
+             place sets it by `pull(id, value)`, which every update is given (places/own.js)
+     min, max, start      its ends, left and right, and how things are today; log: every step is a share more, not an amount;
+             grid: only whole multiples of this; or, in place of all these but start, among: the few values there are, left to right
+     show    what it is set to, in words; short, the same over the slider, where that should be shorter
+     tells   a line of its own under the slider, for one that does more than the race can say: { text, bad }, from how its machine does
+             (waitAt) and what app.js knows (answer)
+     steps   how many, by the arrow keys. guess: from where on nobody has measured it, so that the race says ≈
+     judged  the measure its race begins with (lab/measures.js), if not words a second
+   and its words, in lab.sliders of words/en/lab.js: do, what it is called; name, for whoever cannot see it; with, the name of the
+   changed machine in the race. In the words of its layer `changed` may say what one word takes there then (words/en/switch.js).
+
+   The law: a slider that changes a machine is an input of engines/wait.js with the same id, whose default is `start`, so that the
+   machine left alone does as it did (tests/sliders.test.js). Only one layer of a machine is changed at a time, but all that belongs to it. */
+
+import { word } from '../words/index.js';
+import { figure } from '../engines/data/facts.js';
+import { FITS, ROAD } from '../engines/wait.js';
+import { CHANGES } from '../engines/today.js';
+import { V_TOP, V_LOW } from '../engines/clock.js';
+import { LOWEST, HIGHEST } from '../engines/warm.js';
+import { LIMIT, SMALLEST, LARGEST } from '../engines/dark.js';
+import { GOAL } from '../engines/copies.js';
+import { BITS } from '../engines/fine.js';
+import { SHARES } from '../engines/share.js';
+
+const STACKS = CHANGES.stacks.default;
+const MEASURED = figure('h100-measured', 'roadNext').value / 1000;   // TB a second: the widest road the law was held against, an H200's
+const say = (k, n) => word(`lab.numbers.${k}`, { n });
+export const sig2 = x => { const p = 10 ** (Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p; };
+export const volts = v => `${v.toFixed(2)} V`;
+/* a road, in TB a second */
+export const wide = v => say('perSecond', v < 9.95 ? v.toFixed(1) : String(Math.round(v)));
+export const count = n => n >= 1.05e10 ? say('billions', sig2(n / 1e9)) : n >= 9.5e9 ? say('tenBillion') : n >= 9.5e8 ? (n < 1.05e9 ? say('billion') : say('billions', (n / 1e9).toFixed(1))) : n >= 1e6 ? say('millions', sig2(n / 1e6).toLocaleString('en-US')) : sig2(n).toLocaleString('en-US');
+export const span = y => (y === 1 ? say('year') : say('years', y));
+
+export const SLIDERS = [
+  /* the work: how much every machine is asked for */
+  { id: 'answers', at: ['whole/stack', 'machine/real'], min: 1, max: FITS, start: 1, log: true, grid: 1, steps: 40, show: n => (n === 1 ? say('oneAnswer') : say('answers', n.toLocaleString('en-US'))), short: n => n.toLocaleString('en-US') },
+  /* a layer each */
+  { id: 'bits', at: ['mind/stack'], among: BITS, start: BITS[0], show: n => say('bits', n), tells: w => (w.off ? { text: word('lab.frame.off', { n: w.off < 10 ? w.off.toFixed(1) : Math.round(w.off) }), bad: w.off > 5 } : null) },
+  { id: 'share', at: ['machine/stack'], among: SHARES, start: SHARES[0], show: n => (n === 1 ? say('onePackage') : say('packages', n)) },
+  { id: 'road', at: ['package/stack', 'package/real', 'package/cutaway'], min: 1, max: 22, start: ROAD, log: true, steps: 60, show: wide, guess: v => v > MEASURED },
+  { id: 'stacks', at: [], layer: 'package/stack', min: 0, max: STACKS, start: STACKS, grid: 1, steps: STACKS, show: n => (n === 1 ? say('oneStack') : say('stacksOf', n)) },
+  { id: 'supply', at: ['switch/stack'], min: V_LOW, max: V_TOP, start: V_TOP, grid: 0.01, steps: 58, show: volts, judged: 'energy', tells: (w, a) => ({ text: word('lab.frame.alive', { alive: a.alive, all: a.fates.length, years: span(a.years) }), bad: !a.passes }) },
+  { id: 'high', at: ['package/stack~beneath'], min: LOWEST, max: HIGHEST, start: LOWEST, grid: 1, steps: HIGHEST - LOWEST, show: n => say('piled', n) },
+  /* inside one picture only: no machine is changed by them, so nothing races */
+  { id: 'daring', at: ['mind/larger'], min: 0, max: 3, start: 1, grid: 0.1, steps: 30, show: v => (v < 0.05 ? say('notAtAll') : Math.abs(v - 1) < 0.05 ? say('asLearned') : say('timesOf', v.toFixed(1))) },
+  { id: 'carries', at: ['chip/idea'], min: SMALLEST, max: LARGEST, start: LIMIT, grid: 10, steps: (LARGEST - SMALLEST) / 50, show: v => `${Math.round(v)} W` },
+  /* pulled in the text only */
+  { id: 'copies', at: [], min: 1e3, max: 1e11, start: GOAL.copies, log: true, steps: 80, show: count },
+  { id: 'years', at: [], min: 1, max: 20, start: GOAL.years, grid: 1, steps: 19, show: span },
+  { id: 'far', at: [], min: 0, max: 20, start: 1, grid: 1, steps: 20, show: String }
+];
+/* where nothing answers to a slider there is none: the picture has a grip of its own */
+export const NONE = ['atom/larger', 'atom/idea'];
+
+export const PULL = Object.fromEntries(SLIDERS.map(s => [s.id, s]));
+/* where a place on the slider is, 0 to 1, and what stands there; a road next to today's is today's */
+const near = (s, v, by) => (s.log && Math.abs(Math.log(v / s.start)) < by ? s.start : v);
+export const placeOf = (k, v) => { const s = PULL[k]; return s.among ? s.among.indexOf(v) / (s.among.length - 1) : s.log ? Math.log(v / s.min) / Math.log(s.max / s.min) : (v - s.min) / (s.max - s.min); };
+export function valueAt(k, t, by = 0.05) {
+  const s = PULL[k];
+  if (s.among) return s.among[Math.round(t * (s.among.length - 1))];
+  const v = s.log ? s.min * (s.max / s.min) ** t : s.min + t * (s.max - s.min);
+  return s.grid ? Number((Math.round(v / s.grid) * s.grid).toFixed(6)) : Math.min(s.max, Math.max(s.min, near(s, v, by)));
+}
+/* so many steps on from what it is set to; a step that changes nothing is not one */
+export function pulled(k, v, by) {
+  const s = PULL[k], steps = s.among ? s.among.length - 1 : s.steps, at = Math.round(placeOf(k, v) * steps), go = n => valueAt(k, Math.max(0, Math.min(steps, n)) / steps, 0.026);
+  let n = at + by;
+  while (by && go(n) === v && n > 0 && n < steps) n += Math.sign(by);
+  return go(n);
+}
+export const steps = k => (PULL[k].among ? PULL[k].among.length - 1 : PULL[k].steps);
+
+/* which slider stands at an address: its own; on every other plate the work; inside a layer that has none the voltage, for every
+   switch in there answers to it; or null */
+const machineOf = address => address.split('~')[1] ?? 'today';
+export function sliderAt(address) {
+  const at = address.replace(/\+\w+/, ''), own = SLIDERS.find(s => s.at.includes(at));
+  return own ? own.id : NONE.includes(at) ? null : at.includes('/stack') || at.includes('~') ? 'answers' : 'supply';
+}
+/* what changes a machine, by its id: { road: 'package', … }, each with the layer it belongs to */
+const layersOf = s => [...s.at, s.layer ?? ''].filter(a => a.includes('/stack') && !a.startsWith('whole/'));
+export const changes = machine => Object.fromEntries(SLIDERS.flatMap(s => layersOf(s).filter(a => machineOf(a) === machine).map(a => [s.id, a.split('/')[0]])));
+/* what of it a hand has moved, by its ids; and that as the engine wants it (waitAt in lab/numbers.js) */
+export const changedIn = (machine, set) => Object.keys(changes(machine)).filter(k => set[k] !== PULL[k].start);
+export const changeOf = (machine, set) => Object.fromEntries(changedIn(machine, set).map(k => [k, set[k]]));
+/* and what the changed machine is called in the race */
+export const withWhat = (moved, set) => (moved.length > 1 ? word('lab.frame.asChanged') : word(`lab.sliders.${moved[0]}.with`, { [moved[0]]: PULL[moved[0]].show(set[moved[0]]) }));
+/* how everything is set to begin with */
+export const asItIs = () => Object.fromEntries(SLIDERS.map(s => [s.id, s.start]));
