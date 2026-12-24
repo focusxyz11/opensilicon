@@ -21,6 +21,7 @@ import { figure } from '../../engines/data/facts.js';
 import { part, word } from '../../words/index.js';
 
 const HERE = PLACES.find(p => p.id === 'chip').zoom, LEVEL = 1, GONE = 1.5, TAKEN = 1.95;   // GONE: from there on only the next picture is drawn (trip.js), and from TAKEN on it is looked at as it says itself
+const HINT = 0.2;   // how far the skin lifts by itself
 export const PIECE = { wide: 1.5e6, deep: 0.5e6 };             // drawn: how much is cut out, in nm
 const NEAR = figure('fine-wires', 'pitch').value * 1e3, BUMPS = { x: NEAR, z: NEAR, across: 25e3, tall: 20e3 };  // as close as the small bumps under the memory of such a package; a guess: that this chip's are the same, and their size
 const half = PIECE.wide / 2, side = DIE.side / 2, SWITCH = SIZE.rise + SIZE.contact;   // from the silicon to the lowest wire
@@ -142,8 +143,8 @@ export function createCut(stage, kit) {
     group.visible = here && L >= 0.5 && L < GONE;
     if (!group.visible) { if (L < 0.4) { waited = 0; if (!hand) { q = 0; opened = false; } } level = L; if (!here || L >= TAKEN) come = 0; const v = here && L < TAKEN && (L > 0 || come > 0.003) ? look(L, s) : null; level = L; if (!v) lastLevel = L; return v; }
     level = L; if (small !== s.small) { small = s.small; key = ''; }
-    /* it stands true for a moment, and is pulled apart once by itself; from then on the hand has it */
-    if (!hand && !opened && !s.held && Math.abs(L - LEVEL) < 0.02) { waited += s.dt; if (s.still) { q = 1; opened = true; } else if (waited > 1.8) { q = smooth(0, 1, (waited - 1.8) / 4.2); if (q >= 1) opened = true; } }
+    /* it stands true for a moment, and its skin lifts a little, once, by itself; the rest is the hand's */
+    if (!hand && !opened && !s.held && Math.abs(L - LEVEL) < 0.02) { waited += s.dt; q = HINT * (s.still ? 1 : smooth(0, 1, (waited - 1.8) / 1.8)); opened = q >= HINT; }
     if (to !== null) { q += (to - q) * (s.still ? 1 : 1 - Math.exp(-s.dt / 0.4)); if (Math.abs(to - q) < 0.002) { q = to; to = null; } }
     const shown = q * smooth(0.72, 0.98, L) * smooth(1.11, 1, L), p = pNow = pullAt(shown), v = look(L, s);
     const c = s.style.materials;
@@ -188,12 +189,15 @@ export function createCut(stage, kit) {
     const [x0, y0, x1, y1] = s.room, tilt = 0.24, turn = 0.5, open = smooth(0, 1, q), high = DIE.thick + mix(0.62, 1, open) * APART + COAT + BUMPS.tall;
     const tall = high * Math.cos(tilt) + PIECE.deep * Math.sin(tilt) * 1.3, wide = PIECE.wide * Math.cos(turn) + PIECE.deep * Math.sin(turn), near = s.away > 0.5 ? 40 : 1;
     const span = s.unit * Math.max(tall / Math.max(near === 1 ? 170 : near, (y1 - y0) * 1.02), wide / Math.max(near === 1 ? 120 : near, (x1 - x0) * (s.small ? 0.55 : 0.62))) / s.wider;
+    const asideX = (x0 + x1) / 2 / s.size[0] - 0.5 - (s.small ? 0.125 * (1 - s.away) : 0);   // on a small page a little to the left, for its names
     const u = Math.max(0, Math.min(1, (L - 0.1) / 0.88)), want = u < 0.25 ? u * u / 0.4375 : (u - 0.125) / 0.875;   // it starts gently, and the dial itself stops gently
     come = s.still || Math.abs(L - lastLevel) > 0.3 ? want : come + (want - come) * (1 - Math.exp(-s.dt / 0.3));
     lastLevel = L;
     /* to the next picture it is one move from here to there */
-    if (L > LEVEL) { const n = nextView(s.room, s.unit), u = Math.max(0, Math.min(1, (L - LEVEL) / 0.9)), k = 1 - (1 - u) ** 1.7, m = (a, b) => a.map((v, i) => mix(v, b[i], k)), c = -DIE.thick + high / 2; return { by: 1, span: Math.exp(mix(Math.log(span), Math.log(n.span ), k)), tilt: mix(tilt, n.tilt, k), turn: mix(turn, n.turn, k), center: m([0, c, -PIECE.deep / 2], n.center), aside: m([(x0 + x1) / 2 / s.size[0] - 0.5, (y0 + y1) / 2 / s.size[1] - 0.5], [n.at[0] / s.size[0] - 0.5, n.at[1] / s.size[1] - 0.5]), alone: 1, bent: true }; }
-    return { by: come, span, tilt, turn, center: [0, -DIE.thick + high / 2, -PIECE.deep / 2], aside: [(x0 + x1) / 2 / s.size[0] - 0.5, (y0 + y1) / 2 / s.size[1] - 0.5], alone: L >= 0.5 ? 1 : 0, bent: pNow > 0 && L > 0.5 };
+    if (L > LEVEL) { const n = nextView(s.room, s.unit), u = Math.max(0, Math.min(1, (L - LEVEL) / 0.9)), k = 1 - (1 - u) ** 1.7, m = (a, b) => a.map((v, i) => mix(v, b[i], k)), c = -DIE.thick + high / 2; return { by: 1, span: Math.exp(mix(Math.log(span), Math.log(n.span ), k)), tilt: mix(tilt, n.tilt, k), turn: mix(turn, n.turn, k), center: m([0, c, -PIECE.deep / 2], n.center), aside: m([asideX, (y0 + y1) / 2 / s.size[1] - 0.5], [n.at[0] / s.size[0] - 0.5, n.at[1] / s.size[1] - 0.5]), alone: 1, bent: true }; }
+    /* the view narrows by even shares, so its middle comes over by as much as it has narrowed: the piece stays in sight all the way */
+    const mine = [0, -DIE.thick + high / 2, -PIECE.deep / 2], eye = stage.seen(), end = span * s.wider * (1.5 - 0.5 * smooth(0, 1, s.into)), now = eye.center && come > 0.001 && come < 0.999 ? Math.exp(mix(Math.log(eye.span), Math.log(end), come)) : null, share = now && (eye.span - now) / (eye.span - end) / come;
+    return { by: come, span, tilt, turn, center: now ? mine.map((v, i) => eye.center[i] + (v - eye.center[i]) * share) : mine, aside: [asideX, (y0 + y1) / 2 / s.size[1] - 0.5], alone: L >= 0.5 ? 1 : 0, bent: pNow > 0 && L > 0.5 };
   }
 
   const zoneOf = (o, d) => {
@@ -245,13 +249,13 @@ export function createCut(stage, kit) {
 
   function labels() {
     if (!group.visible) return [];
-    const w = smooth(0.9, 1, level) * smooth(1.1, 1.02, level), shut = 1 - smooth(0.03, 0.12, pNow * q), open = smooth(0.25, 0.5, q), name = (id, fill) => ({ id, text: word(`chip.labels.${small ? id + 'Short' : id}`, fill), on: true, beside: true });
+    const w = smooth(0.9, 1, level) * smooth(1.1, 1.02, level), shut = 1 - smooth(0.03, 0.12, pNow * q), open = smooth(0.06, 0.16, q), gap = (a, b) => smooth(23, 30, (mid(a) - mid(b)) / px()), top = SKIN.length - 1, name = (id, fill) => ({ id, text: word(`chip.labels.${small ? id + 'Short' : id}`, fill), on: true, beside: true });
     const at = y => [half, y, -PIECE.deep], mid = k => (floors[k] + floors[k + 1]) / 2;
     return [
       { id: 'skin', text: word('chip.labels.skin', TRUE), at: [0, STACK_TOP + COAT + BUMPS.tall, -PIECE.deep / 2], w: w * shut },
       { ...name('switches', { times: times(SKIN[0]) }), at: at(mid(0)), w: w * open },
-      { ...name('fine', { times: times(SKIN[9]) }), at: at(mid(9)), w: w * open * smooth(24, 34, (mid(9) - mid(0)) / px()) },
-      { ...name('thickest', { times: times(SKIN.at(-1)) }), at: at(mid(SKIN.length - 1)), w: w * open * smooth(48, 66, (mid(SKIN.length - 1) - mid(0)) / px()) },
+      { ...name('fine', { times: times(SKIN[9]) }), at: at(mid(9)), w: w * open * gap(9, 0) * gap(top, 9) },
+      { ...name('thickest', { times: times(SKIN.at(-1)) }), at: at(mid(top)), w: w * open * gap(top, 0) },
       { ...name('silicon'), at: at(-DIE.thick / 2), w }
     ];
   }
