@@ -11,10 +11,12 @@
    asks: the big questions met there, one at a time, another each time; one that fits what the visitor is doing comes first
    (`when`).
 
-   Every machine (MACHINES) but today's answers one of its problems, carried through the same eight layers:
+   Every machine (lab/machines.js) but today's answers one of its problems, carried through the same eight layers:
    `place/stack~machine`. */
 
 import { LEVEL_IDS } from '../kit/levels.js';
+import { MACHINES } from './machines.js';
+export { MACHINES };
 
 export const FOLLOWS = ['heat'];
 export const STACK = 'stack', HOME = 'whole/stack';
@@ -64,22 +66,6 @@ export const LAYERS = PLACES.filter(p => p.layer !== undefined), INSIDE = PLACES
    leads as above; inside: what is built inside it. */
 /* what a hand can change in today's machine */
 export const SLIDERS = { package: 'road', switch: 'supply' };
-export const MACHINES = [
-  { id: 'today', troubles: { road: 'package', full: 'package', sums: 'chip', rest: 'chip', dim: 'switch', dies: 'switch' }, changes: [] },
-  {
-    id: 'adds', answers: 'road', troubles: { rest: 'package', slow: 'switch' }, changes: ['package', 'chip', 'blocks', 'switch'], inside: { blocks: { larger: { from: ['aim', 'row'], leads: ['switch/stack~adds', 'blocks/larger'] } } }, says: {
-      whole: { from: ['aim', 'samsung', 'busy', 'takes'], leads: ['package/stack~adds', 'switch/stack~adds', 'whole/stack'] },
-      mind: { from: ['busy'], leads: ['package/stack~adds', 'mind/stack'] },
-      machine: { from: ['aim'], leads: ['package/stack~adds', 'machine/stack'] },
-      package: { from: ['aim', 'samsung'], leads: ['chip/stack~adds', 'package/stack'] },
-      chip: { from: ['aim'], leads: ['blocks/stack~adds', 'chip/stack'] },
-      blocks: { from: ['aim', 'energy'], leads: ['switch/stack~adds', 'blocks/stack'] },
-      gate: { from: ['recipe'], leads: ['switch/stack~adds', 'gate/larger'] },
-      switch: { from: ['recipe'], leads: ['atom/stack~adds', 'switch/stack', 'whole/stack~adds'] },
-      atom: { from: ['recipe'], leads: ['switch/stack~adds', 'mind/stack~adds'] }
-    }
-  }
-];
 
 /* The big questions. Each opens on a picture of its own, moved by hand (questions/<id>.js). when: what a visitor may be
    doing that brings it up, following the heat or having broken chips; meets: the questions it runs into. */

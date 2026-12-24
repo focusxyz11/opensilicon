@@ -27,6 +27,6 @@ export function createWays(host, now) {
   return {
     root,
     /* the layer in view, by its name, or null for the whole stack; and the machine, if it is not today's: that has one room where it is made */
-    at(id, machine = null) { const key = `${id}|${machine}`; if (said === key) return; said = key; const own = machine ? `-${machine}` : ''; links.works.href = PAGES.works + (id || own ? `#${id ?? 'whole'}-stack${own}` : ''); links.made.href = PAGES.made + (own ? `#${machine}-works` : id ? `#make-${id}` : ''); }
+    at(id, machine = null) { const key = `${id}|${machine}`; if (said === key) return; said = key; const own = machine ? `-${machine}` : ''; links.works.href = PAGES.works + (id || own ? `#${id ? `${id}-` : ''}stack${own}` : ''); links.made.href = PAGES.made + (own ? `#${machine}-works` : id ? `#make-${id}` : ''); }
   };
 }

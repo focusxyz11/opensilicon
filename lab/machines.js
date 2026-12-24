@@ -1,0 +1,35 @@
+/* The machines, each carried through the same eight layers (lab/atlas.js). troubles: what its engine may say holds it up
+   (engines/wait.js), and the layer where that lies; answers: which trouble of a machine before it this one takes away;
+   changes: the layers where it is another thing, and lies on a plate of its own (places/stack/<id>.js); says: what each layer
+   says, by its place, with its sources and where it leads; inside: what is built of it inside. Its words are in words/en/<id>.js. */
+
+export const MACHINES = [
+  { id: 'today', troubles: { road: 'package', full: 'package', sums: 'chip', rest: 'chip', dim: 'switch', dies: 'switch' }, changes: [] },
+  {
+    id: 'adds', answers: 'road', troubles: { rest: 'package', slow: 'switch' }, changes: ['package', 'chip', 'blocks', 'switch'], inside: { blocks: { larger: { from: ['aim', 'row'], leads: ['switch/stack~adds', 'blocks/larger'] } } }, says: {
+      whole: { from: ['aim', 'samsung', 'busy', 'takes'], leads: ['package/stack~adds', 'switch/stack~adds', 'whole/stack'] },
+      mind: { from: ['busy'], leads: ['package/stack~adds', 'mind/stack'] },
+      machine: { from: ['aim'], leads: ['package/stack~adds', 'machine/stack'] },
+      package: { from: ['aim', 'samsung'], leads: ['chip/stack~adds', 'package/stack'] },
+      chip: { from: ['aim'], leads: ['blocks/stack~adds', 'chip/stack'] },
+      blocks: { from: ['aim', 'energy'], leads: ['switch/stack~adds', 'blocks/stack'] },
+      gate: { from: ['recipe'], leads: ['switch/stack~adds', 'gate/larger'] },
+      switch: { from: ['recipe'], leads: ['atom/stack~adds', 'switch/stack', 'whole/stack~adds', 'whole/stack~beneath'] },
+      atom: { from: ['recipe'], leads: ['switch/stack~adds', 'mind/stack~adds'] }
+    }
+  },
+  /* made in the fab (engines/made.js): the adders leave the memory for a chip of their own beneath it, and so their switches are fast again */
+  {
+    id: 'beneath', answers: 'slow', troubles: { rest: 'package', road: 'blocks', sums: 'blocks', full: 'package' }, changes: ['package', 'chip', 'blocks'], says: {
+      whole: { from: ['takes', 'under'], leads: ['package/stack~beneath', 'chip/stack~beneath', 'whole/stack~adds'] },
+      mind: { from: ['busy'], leads: ['package/stack~beneath', 'mind/stack'] },
+      machine: { from: ['joined'], leads: ['package/stack~beneath', 'machine/stack'] },
+      package: { from: ['under', 'joined'], leads: ['chip/stack~beneath', 'package/stack~adds'] },
+      chip: { from: ['under', 'joined'], leads: ['blocks/stack~beneath', 'chip/stack~adds'] },
+      blocks: { from: ['under'], leads: ['gate/stack~beneath', 'blocks/larger~adds'] },
+      gate: { from: ['word'], leads: ['switch/stack~beneath', 'gate/larger'] },
+      switch: { from: ['under'], leads: ['atom/stack~beneath', 'switch/stack~adds', 'switch/cutaway'] },
+      atom: { from: ['under'], leads: ['mind/stack~beneath', 'atom/stack~adds'] }
+    }
+  }
+];

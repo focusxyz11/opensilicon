@@ -5,13 +5,17 @@
 import { runEngine } from '../engines/contract.js';
 import run, { madeAs, FEWEST, MOST, WHERE, START, PIECES } from '../engines/made.js';
 import { FITS } from '../engines/wait.js';
+import { keepOwn, visitorsOwn } from '../kit/visit.js';
 import { lapOf, TODAY } from '../engines/lap.js';
 
 const el = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
 const put = (e, k, v) => { if (e[k] !== v) e[k] = v; }, whole = v => Math.round(v).toLocaleString('en-US');
 
 export function createMaking({ scene, redo, frame, say }) {
-  const set = scene.set, panel = el('section', 'knobs making'), knobs = {}, won = new Set();
+  /* what was made on an earlier visit goes on from there; and what is made now is the lab's third machine (kit/visit.js) */
+  const set = scene.set, was = visitorsOwn(); if (was.ways) set.ways = was.ways;
+  let kept = `${set.ways}|${was.own ?? 1}`;
+  const panel = el('section', 'knobs making'), knobs = {}, won = new Set();
   const knob = (id, min, max, step) => {
     const row = el('label'), head = el('span', 'knob-head'), value = el('output'), input = el('input');
     Object.assign(input, { type: 'range', min, max, step, value: set[id] }); input.setAttribute('aria-label', say(`adds.${id}`));
@@ -38,6 +42,8 @@ export function createMaking({ scene, redo, frame, say }) {
     drop(v) { scene.hold(null); set.where = v > 0.5 ? (set.where || 2) : 0; },
     /* while it is read of: first how the two are joined, then both ways of making it, the one after the other */
     read(part, far) { const to = part === 'count' && far < 0.3 ? 0 : 2; if (set.where !== to) set.where = to; },
+    /* which machine of the lab this is, and the other way round */
+    machine: () => (set.where ? 'beneath' : 'adds'), as(m) { if (m === 'adds') set.where = 0; else set.where ||= visitorsOwn().own === 0 ? 1 : 2; },
     /* a part that is there only beneath the memory brings that way of making it along */
     need(id) { if (!set.where && ['doors', 'ways', 'silicon'].includes(id)) set.where = 2; },
     move() { set.where = set.where ? 0 : 2; },
@@ -46,6 +52,7 @@ export function createMaking({ scene, redo, frame, say }) {
     fill() { const m = madeAs(now()); return { good: whole(m.good), pieces: PIECES, waysNow: whole(set.ways), days: whole(m.days) }; },
     /* what the engine says of it, in words, and the two counts */
     judge(small) {
+      if (set.where) { const own = set.where === 2 ? 1 : 0, key = `${set.ways}|${own}`; if (key !== kept) { kept = key; keepOwn({ ways: set.ways, own }); } }
       const input = now(), r = runEngine(run, input), m = madeAs(input), where = WHERE[set.where], same = JSON.stringify(redo.state) === JSON.stringify(TODAY);
       if (r.passes) won.add(`${where}${set.answers > 16 ? '+' : ''}`);
       for (const [k, v] of Object.entries({ answers: whole(set.answers), ways: say('adds.each', { ways: whole(set.ways) }) })) put(knobs[k].value, 'textContent', v);

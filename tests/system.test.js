@@ -136,19 +136,20 @@ test('another machine answers a problem, goes through all eight layers, and is j
     for (const [limit, at] of Object.entries(x.troubles)) { assert.ok(LAYERS.some(p => p.id === at)); assert.ok(word(`${m ? x.id : 'lab.frame'}.${limit}`)); }
     if (!m) return;
     const w = ENGLISH[x.id];
-    assert.ok(x.answers in MACHINES[0].troubles, `${x.id} is an answer to a problem of today's`);
+    assert.ok(MACHINES.slice(0, m).some(before => x.answers in before.troubles), `${x.id} is an answer to a problem of a machine before it`);
     assert.match(w.whatIf, /\?$/, 'it is offered as a question');
     assert.deepEqual(MADE.filter(a => a.machine === x.id && a.level === STACK).map(a => a.place), ['whole', ...LAYERS.map(p => p.id)], `${x.id} is carried through every layer`);
     assert.deepEqual(Object.keys(w.says).sort(), Object.keys(x.says).sort());
     assert.deepEqual(Object.keys(w.lines).sort(), [...x.changes].sort(), `${x.id}: a changed layer says what it is now, and no other does`);
-    /* it is better at something and worse at something: no machine wins at everything */
-    const better = all.filter(n => waitAt(n, m).all > waitAt(n).all);
-    assert.ok(better.length && better.length < all.length, `${x.id} is always the better one, or never`);
-    /* it is judged by more than speed: energy too has two sides, and the two do not always agree */
-    const cheaper = all.filter(n => waitAt(n, m).energy < waitAt(n).energy);
-    assert.ok(cheaper.length && cheaper.length < all.length, `${x.id} always takes less energy, or never`);
-    assert.ok(all.some(n => better.includes(n) !== cheaper.includes(n)), 'the faster one is not always the one that takes less');
+    /* it is better at something and worse at something: no machine wins at everything, in words or in energy */
+    for (const [count, more] of [['all', 1], ['energy', -1]]) {
+      const ahead = (n, a, c) => (waitAt(n, a)[count] - waitAt(n, c)[count]) * more > 0;
+      assert.ok(all.some(n => ahead(n, m, 0)), `${x.id} is never better than today's: ${count}`);
+      assert.ok(all.some(n => MACHINES.some((_, k) => k !== m && ahead(n, k, m))), `${x.id} always wins: ${count}`);
+    }
   });
+  /* the faster one is not always the one that takes less */
+  assert.ok(all.some(n => (waitAt(n, 1).all > waitAt(n).all) !== (waitAt(n, 1).energy < waitAt(n).energy)));
   assert.equal(aSecond(waitAt(27).all), aSecond(waitAt(27, 1).all), 'where today catches up with memory that adds, as the page shows it');
   assert.ok(waitAt(26).all < waitAt(26, 1).all && waitAt(28).all > waitAt(28, 1).all);
 });
@@ -292,7 +293,7 @@ test('there is little to read, and it stays little', () => {
   /* so do the Chip's own two ways of being drawn, each a work by itself */
   for (const own of [['places/die/cut.js'], ['places/die/road.js', 'places/die/trip.js', 'engines/trip.js']]) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/chip.js', 'places/stack/parts.js', ...own]) < 60, `the Chip, ${own[0]}`);
   /* and on one machine: the same, with its own words, its own plates and what plates are made of */
-  for (const m of MACHINES.slice(1)) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'engines/wait.js', `words/en/${m.id}.js`, `places/stack/${m.id}.js`, 'places/stack/index.js', 'places/stack/parts.js']) < 65, m.id);
+  for (const m of MACHINES.slice(1)) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'lab/machines.js', 'engines/wait.js', `words/en/${m.id}.js`, `places/stack/${m.id}.js`, 'places/stack/index.js', 'places/stack/parts.js']) < 65, m.id);
   /* a file or a page named in a comment is really there */
   for (const f of ALL.filter(f => /\.(js|mjs|css)$/.test(f))) for (const [, named] of read(f).matchAll(/\b((?:docs|kit|places|engines|words|lab|tests)\/[\w./-]+\.(?:js|mjs|md|css))\b/g)) assert.ok(existsSync(join(ROOT, named)) || /Old repo|before-zero|old lab|focusxyz11/i.test(read(f)), `${f} names ${named}, which is not there`);
 });
