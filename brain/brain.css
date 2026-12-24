@@ -1,0 +1,48 @@
+/* Only what the page with the brain has and the lab has not; everything else is kit/style.css. */
+.brain .caption { bottom: 40px; width: min(720px, max(380px, 100vw - 860px)); z-index: 2; }
+.brain #frame .caption > * { pointer-events: auto; }
+body.brain.whole .caption { left: var(--mid); bottom: 24px; width: min(38vw, 600px, var(--beside, 600px)); }
+.brain .lead { min-height: 2.9em; }
+.brain .caption .now { transition: opacity 0.25s; }
+.brain .acts { gap: 2px 26px; align-items: center; min-height: 34px; }
+.brain .acts > * { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px/1.3 Inter, system-ui, sans-serif; color: var(--accent-ink); text-decoration: none; cursor: pointer; border-radius: 4px; }
+.brain .acts > :hover { text-decoration: underline; text-underline-offset: 3px; }
+.brain .acts > .big { padding: 9px 18px 10px; border-radius: 8px; background: var(--ink); color: var(--paper); }
+.brain .acts > .big:hover { background: var(--accent-ink); text-decoration: none; }
+.brain .acts > .trust { color: var(--quiet); font-weight: 400; font-size: 13.5px; text-decoration: underline dotted; text-underline-offset: 3px; }
+.brain .acts [hidden] { display: none; }
+.brain .acts > :focus-visible, .seam:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.brain .keeps { position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; width: min(620px, 100%); margin: 0; padding: 12px 18px 13px; text-align: left; font-size: 14.5px; line-height: 1.5; text-wrap: pretty; background: var(--paper); }
+.brain .keeps p { margin: 0 0 6px; } .brain .keeps p:last-child { margin: 0; } .brain .keeps a { color: var(--accent-ink); font-weight: 600; }
+.brain .link { bottom: 120px; }
+
+/* the line between the two: it is taken by its handle, or anywhere */
+.seam { position: absolute; left: 0; top: 0; bottom: var(--foot, 30%); width: 44px; margin-left: -22px; cursor: ew-resize; touch-action: none; pointer-events: auto; z-index: 1; outline-offset: -8px !important; }
+.seam::before { content: ''; position: absolute; left: 21px; top: 0; bottom: 0; width: 2.5px; background: linear-gradient(to bottom, var(--paper) 78%, transparent); }
+.seam b { position: absolute; left: 50%; top: 24px; width: 38px; height: 38px; margin-left: -19px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; transition: scale 0.2s; }
+.seam:hover b { scale: 1.1; } .seam.low b { top: 66px; }
+/* what each side is, close to the line */
+.side { position: absolute; top: 20px; pointer-events: none; white-space: nowrap; }
+.side.left { text-align: right; }
+.side strong { display: block; font: 400 26px/1.15 'Instrument Serif', Georgia, serif; }
+.side span { display: block; font-size: 13.5px; color: var(--quiet); }
+/* moving beside calculating: one line for each part */
+.spends { display: flex; align-items: center; gap: 3px; margin-top: 5px; } .left .spends { flex-direction: row-reverse; }
+.spends b { flex: none; width: 1.75px; height: 13px; background: var(--accent); } .spends i { height: 13px; border-radius: 1px; background: #f0642f; }
+.side .spends:not([hidden]) + span { color: var(--heat); font-weight: 600; font-size: 13px; }
+.spends[hidden] { display: none; }
+
+.brain .foot { bottom: 26px; }
+.brain .control input::-webkit-slider-thumb { background: #f0642f; width: 18px; height: 18px; margin-top: -8px; } .brain .control input::-moz-range-thumb { background: #f0642f; width: 18px; height: 18px; }
+.brain .control[hidden] { display: none; }
+
+@media (max-width: 900px) {
+  .brain .ways { gap: 12px; } #frame .brain .ways a { font-size: 13px; }
+  body.brain.stack.stack .caption { left: 50%; bottom: 20px; width: calc(100% - 28px); }
+  body.brain.stack.stack.sliding .caption { bottom: 84px; }
+  body.brain.whole.stack .caption .lead { display: block; } .brain .lead { min-height: 4.2em; }
+  .brain .acts { gap: 0 18px; flex-wrap: wrap; } .brain .acts > .big { padding: 8px 13px 9px; }
+  .brain .foot { bottom: 14px; } .brain .foot .controls { grid-area: auto; width: 100%; }
+  .side { top: 62px; max-width: 46vw; white-space: normal; } .side strong { font-size: 21px; } .seam b { top: 58px; }
+  .spends b { width: 1px; } .brain .link { bottom: 190px; }
+}

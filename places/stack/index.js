@@ -18,8 +18,9 @@ import { LAYERS, MACHINES } from '../../lab/atlas.js';
 import { INK, HEATS } from '../../kit/styles.js';
 import { first, meets } from '../../kit/touch.js';
 
-const BUILD = [mind, machine, pack, chip, block, gate, switch_, atom], OTHER = { adds, beneath };
-export const COUNT = BUILD.length, PITCH = 18.5, THICK = 2;
+export const TODAY = [mind, machine, pack, chip, block, gate, switch_, atom];
+const OTHER = { adds, beneath };
+export const COUNT = TODAY.length, PITCH = 18.5, THICK = 2;
 export const heightOf = i => (COUNT - 1 - i) * PITCH;
 /* how the pile is looked at, and each plate when it stands alone: tilt, turn, and the middle of it. wide, high: how much
    room it takes, so that the page can fit it in whatever room it has (kit/app.js) */
@@ -29,7 +30,9 @@ export const viewOf = i => VIEWS[i];
 /* the layers where two machines have other plates, from the top */
 export const between = (a, b) => LAYERS.map((p, i) => i).filter(i => MACHINES[a].changes.includes(LAYERS[i].id) !== MACHINES[b].changes.includes(LAYERS[i].id) || (a !== b && a && b && MACHINES[a].changes.includes(LAYERS[i].id)));
 
-export function createStack(stage, kit) {
+/* own: eight plates of another kind, for a stack that stands beside the machines (brain/app.js) */
+export function createStack(stage, kit, own = null) {
+  const BUILD = own ?? TODAY, machines = own ? [MACHINES[0]] : MACHINES;
   const { THREE, scene } = stage, group = new THREE.Group();
   scene.add(group);
   /* the plates themselves: a sheet with round corners, and under its front edge a line that says where the problem is */
@@ -47,7 +50,7 @@ export function createStack(stage, kit) {
   };
   /* sets[m][i]: the plate machine m has at layer i, today's where it has none of its own; warm: how much a plate is
      the problem's. layers: how far whatever lies at a layer is drawn toward the visitor, and its clock */
-  const today = BUILD.map(make), sets = MACHINES.map((x, m) => today.map((p, i) => (m && x.changes.includes(LAYERS[i].id) ? make(OTHER[x.id][LAYERS[i].id]) : p))), layers = BUILD.map(() => ({ out: 0, t: 0, pace: 0 }));
+  const today = BUILD.map(make), sets = machines.map((x, m) => today.map((p, i) => (m && x.changes.includes(LAYERS[i].id) ? make(OTHER[x.id][LAYERS[i].id]) : p))), layers = BUILD.map(() => ({ out: 0, t: 0, pace: 0 }));
 
   /* the links: a frame round the door of a plate, that grows on its way down until it is the edge of the plate below, and
      four rays that hold it to the door. Drawn over everything, one at a time. And the threads that make it one pile */
