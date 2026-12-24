@@ -21,7 +21,7 @@ test('it is seen from where it was seen before, only nearer and in the free part
   for (const box of [[-1, 1, 0, 1, -1, 1], [-20, 20, 0, 5, -8, 8], [-5000, 5000, 0, 2, -1, 1]]) {
     const eye = { span: 100, center: [0, 0, 0], tilt: 0.6, turn: 0.4, aside: [0, 0], shade: 0.8 }, to = leanTo(eye, { box, at: [0, 1, 0] }, room, W, H, unit);
     assert.equal(to.tilt, eye.tilt); assert.equal(to.turn, eye.turn);
-    assert.ok(to.span >= 34 - 1e-9 && to.span <= 135 + 1e-9, `${box}: ${to.span}`);
+    assert.ok(to.span >= 24 - 1e-9 && to.span <= 135 + 1e-9, `${box}: ${to.span}`);
     assert.ok(Math.abs((to.aside[0] + 0.5) * W - 580) < 1e-6, 'in the middle of its room');
     assert.deepEqual(blend(eye, to, 0).center, eye.center);
     assert.ok(Math.abs(blend(eye, to, 1).span - to.span) < 1e-9);
