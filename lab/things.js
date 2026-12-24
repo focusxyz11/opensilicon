@@ -74,6 +74,8 @@ export const LINKS = {
   'topwires.signal': { also: ['wiring/real.guessed', 'package/stack.road', 'gate/real.output'] },
   'wiring.supply': { tries: 'supply', also: ['topwires/real.power', 'gate/real.supplyRail', 'blocks/real.bump'] },
   'wiring.published': { also: ['switch/cutaway.copper', 'gate/real.output'] },
+  'lowwires.supply': { tries: 'supply', also: ['gate/real.supplyRail', 'wiring/real.supply', 'topwires/real.power'] },
+  'lowwires.published': { also: ['gate/real.output', 'switch/cutaway.copper', 'wiring/real.published'] },
   'wiring.guessed': { also: ['topwires/real.signal', 'lowwires/real.published'] },
   'adds.package.memory': { also: ['package/stack.memory', 'chip/stack~adds.bank'] },
   'adds.package.road': { also: ['package/stack.road'] },
