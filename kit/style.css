@@ -342,7 +342,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 
 /* the big question that stands over the picture, as itself */
 .big-ask { appearance: none; position: absolute; left: 50%; top: 62px; translate: -50% 0; width: min(700px, calc(100% - 80px)); padding: 6px 20px 8px; border: 0; border-radius: 8px; background: none; font: 400 30px/1.12 'Instrument Serif', Georgia, serif; color: var(--ink); text-align: center; text-wrap: balance; cursor: pointer; opacity: 0; visibility: hidden; }
-.big-ask::before { content: ''; position: absolute; z-index: -1; inset: -34px -90px -30px; background: radial-gradient(closest-side, color-mix(in srgb, var(--sky) 88%, transparent) 40%, transparent); }
+.big-ask::before { content: ''; pointer-events: none; position: absolute; z-index: -1; inset: -34px -90px -30px; background: radial-gradient(closest-side, color-mix(in srgb, var(--sky) 88%, transparent) 40%, transparent); }
 .big-ask.long { font-size: 23px; line-height: 1.16; width: min(760px, calc(100% - 80px)); }
 .big-ask small { display: block; margin-top: 5px; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); }
 .big-ask:hover small { text-decoration: underline; text-underline-offset: 3px; }
