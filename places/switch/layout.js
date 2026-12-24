@@ -16,10 +16,10 @@ export const DEPTH = 1190;     // where a cut starts from: in front of everythin
 export const DEEP = 300;       // drawn: how much of the silicon under the switches is drawn
 export const BARED = -140;     // drawn: the first copper wires are lifted off in front of here, so the switches show
 
-/* the sizes at a bend from 0 (true size) to 1 (Larger than life) */
-export function sizesAt(bend = 0) {
+/* the sizes at a bend from 0 (true size) to 1 (Larger than life). made: what the hand has changed in it, { skin, long } in nm (places/hold) */
+export function sizesAt(bend = 0, { skin = SIZE.oxide, long = SIZE.gateLength } = {}) {
   const b = Math.max(0, Math.min(1, bend)), mix = k => SIZE[k] + (BENT[k] - SIZE[k]) * b;
-  const s = { ...SIZE, oxide: mix('oxide'), sheetThick: mix('sheetThick'), sheetGap: mix('sheetGap') };
+  const s = { ...SIZE, gateLength: long, oxide: mix('oxide') * skin / SIZE.oxide, sheetThick: mix('sheetThick'), sheetGap: mix('sheetGap') };
   s.sheetY = Array.from({ length: s.sheets }, (_, i) => s.sheetGap + i * (s.sheetThick + s.sheetGap));   // each sheet's underside
   s.sheetsTop = s.sheetY.at(-1) + s.sheetThick;
   s.gateTop = s.sheetsTop + 14;                 // drawn: the gate metal above the top sheet
@@ -33,8 +33,8 @@ export function sizesAt(bend = 0) {
 /* rows come in pairs that share a rail: n, p, p, n, and so on. Row 0, the switch's own, is an n row. */
 export const isP = r => [1, 2].includes(((r % 4) + 4) % 4);
 
-export function layout(bend = 0) {
-  const s = sizesAt(bend), ox = s.oxide;
+export function layout(bend = 0, made = {}) {
+  const s = sizesAt(bend, made), ox = s.oxide;
   const mk = () => ({ silicon: [], gate: [], sheet: [], oxide: [], doped: [], sige: [], spacer: [], contact: [], copper: [] });   // no top coat here: places/chip
   const parts = mk(), far = mk();
   parts.silicon.push([-FIELD, FIELD, -DEEP, 0, -FIELD, FIELD]);
