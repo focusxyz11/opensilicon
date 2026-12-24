@@ -48,7 +48,7 @@ const boxNumbers = () => {
   const b = k => figure('dgx-h100-box', k).value, h = k => figure('hgx-h100-board', k).value, g = k => figure('gemma-4-31b', k).value, much = n => sig2(n).toLocaleString('en-US');
   return {
     boxWide: `${Math.round(b('wide'))} mm`, boxLong: `${Math.round(b('long'))} mm`, boxWeight: `${Math.round(figure('nvidia-dgx-h100', 'weight').value)} kg`, boxAir: say('litres', Math.round(b('air') * 1000)), fans: String(b('fans')), supplies: String(b('supplies')), supplyEach: `${b('each')} kW`, processors: String(b('processors')), sticks: String(b('sticks')),
-    switchRoad: `${b('between') / 2} GB`, roadToday: `${figure('nvidia-h100', 'road').value.toLocaleString('en-US')} GB`, boardLong: `${h('long')} mm`, boardWide: `${h('wide')} mm`, boardHigh: `${Math.round(h('high'))} mm`, boardWeight: `${Math.round(h('weight'))} kg`, atWork: `${WARM} °C`,
+    switchRoad: `${b('between') / 2} GB`, roadToday: `${sig2(figure('h100-measured', 'road').value).toLocaleString('en-US')} GB`, boardLong: `${h('long')} mm`, boardWide: `${h('wide')} mm`, boardHigh: `${Math.round(h('high'))} mm`, boardWeight: `${Math.round(h('weight'))} kg`, atWork: `${WARM} °C`,
     realNumbers: say('billions', Math.round(runEngine(oneWord).values.numbers / 1e9)), realLayers: String(g('layers')), realLooks: much(g('layers') * g('looks')), realPieces: much(g('pieces')), realBack: much(g('back'))
   };
 };
@@ -82,7 +82,7 @@ const packNumbers = ({ road = ROAD, stacks = STACKS } = {}) => {
   return {
     packSide: `${f('a100-package', 'side')} mm`, stackSide: `${SIDE} mm`, stackHigh: mm(f('memory-thin', 'stack')), chipThin: mm(f('memory-thin', 'chip')), under: mm(f('silicon-under-both', 'thick')), apart: mm(GAP),
     lanes: f('silicon-under-both', 'lanes').toLocaleString('en-US'), lane: `${f('fine-wires', 'line')} µm`, wayLong: `${f('road-at-the-edge', 'long')} mm`, ofEdge: `${v.edge < SIDE ? v.edge.toFixed(1) : SIDE} mm`, roadLayers: String(v.layers),
-    each: `${f('silicon-under-both', 'each')} GB`, ofStack: `${EACH} GB`, roadNow: wide(road * stacks / STACKS),
+    each: `${f('silicon-under-both', 'each')} GB`, ofStack: `${EACH} GB`, roadNow: stacks < STACKS ? PULL.stacks.show(stacks) : wide(road),
     holds: `${v.holds} GB`, stacks: String(stacks), roadLeft: wide(v.road), stays: word(`package.said.${v.fits ? 'fits' : 'lost'}`)   // with nothing taken out: its place says these again when something is
   };
 };
@@ -142,7 +142,7 @@ export const aSecond = v => sig2(v * (1 + 1e-9)).toLocaleString('en-US');   // a
 /* joules, short enough for a race */
 export const joules = v => (v >= 99.5 ? String(Math.round(v)) : v >= 0.995 ? v.toFixed(1) : v.toPrecision(2));
 /* a mind with coarser numbers (engines/fine.js), and what packages that share a word lose (engines/share.js) */
-const madeCoarser = ({ bits = 16 } = {}) => { const v = runEngine(fine, { bits }).values; return { mindSize: `${sig2(v.size)} GB`, heights: v.heights.toLocaleString('en-US'), others: v.off ? (v.off < 10 ? v.off.toFixed(1) : String(Math.round(v.off))) : say('none') }; };
+const madeCoarser = ({ bits = 16 } = {}) => { const v = runEngine(fine, { bits }).values; return { mindSize: `${Number(v.size.toPrecision(2))} GB`, heights: v.heights.toLocaleString('en-US'), others: v.off ? (v.off < 10 ? v.off.toFixed(1) : String(Math.round(v.off))) : say('none') }; };
 const sharedOut = (w, { share = 1 } = {}) => { const v = runEngine(shared, { packages: Math.max(2, share) }).values; return { meetings: String(v.often), meeting: `${Math.round(v.one)} µs`, talks: `${Math.round(w.talks)}`, sooner: (w.words / waitAt(w.answers).words).toFixed(1) }; };
 const waitWords = (answers, change) => {
   const w = waitAt(answers, 0, change), n = waitAt(answers, 1), hundred = b => b > 99.5 ? say('all') : say('ofHundred', b < 1 ? say('lessThanOne') : Math.min(100, Math.round(b < 10 ? Math.max(1, sig2(b)) : b)));

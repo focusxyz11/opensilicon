@@ -20,7 +20,7 @@ import { ROAD } from '../../engines/wait.js';
 import { PLACES as ATLAS } from '../../lab/atlas.js';
 
 const UM = 1e3, MM = 1e6, LAST = ATLAS.find(p => p.id === 'chip').zoom, HERE = ATLAS.find(p => p.id === 'package').zoom;
-const UP = 8 * MM, APART = 0.17 * MM;       // drawn: how far a stack is lifted off, and how far a stack is pulled apart at the cut
+const UP = 8 * MM, ASIDE = 15 * MM, APART = 0.17 * MM;       // drawn: how far a stack is lifted off, and aside, so that it hides no other and not its empty place; and how far a stack is pulled apart at the cut
 const AROUND = 5 * MM;                     // drawn: how far to either side of the seam what is fine is drawn
 const NEARBY = 1.5 * MM;                   // drawn: how much of a thing that runs on out of sight is meant when it is looked at
 const LANES = 8;                           // drawn: the lanes a road is shown in
@@ -71,8 +71,9 @@ export function createPackage(stage, kit) {
     if (p.blank) { add('silicon', 'blank', at(-CHIP.thick, TOP), { stack: i }); return; }
     FLOORS.forEach(([y0, y1], f) => add(f ? 'doped' : 'logic', f ? 'memory' : 'base', at(y0, y1), { stack: i, f }));
     /* and the feet it stands on, seen when it is off: too fine to be drawn one by one */
-    add('contact', 'feet', [p.x - S * 0.96, p.x + S * 0.96, FLOOR, FLOOR + 6 * UM, p.z - S * 0.96, p.z + S * 0.96], { feet: i });
+    add('feet', 'feet', [p.x - S * 0.96, p.x + S * 0.96, FLOOR, FLOOR + 6 * UM, p.z - S * 0.96, p.z + S * 0.96], { feet: i });
   });
+  looks.feet = kit.copy('contact'); looks.feet.transparent = true;
   looks.logic = kit.copy('spacer'); looks.logic.transparent = true;   // the chip at the foot of a stack remembers nothing, so it has another colour
 
   /* at the seam, in the face of the cut: wires, bumps, and the skin of the chip */
@@ -134,9 +135,10 @@ export function createPackage(stage, kit) {
   const tone = new THREE.Color(), pale = new THREE.Color();
 
   /* how a box is cut and moved now, or null */
+  const aside = i => PLACES[i].s * ASIDE * smooth(0, 1, lift[i]);
   const boxOf = (p, cut) => {
-    const b = p.box, up = p.stack === undefined ? 0 : lift[p.stack] * UP + (p.stack === own && p.f !== undefined && openAt && p.f >= openAt ? opened * APART : 0), z1 = Math.min(b[5], cut + (p.fine ? 2 * UM : 0));
-    return z1 <= b[4] ? null : [b[0], b[1], b[2] + up, b[3] + up, b[4], z1];
+    const b = p.box, x = p.stack === undefined ? 0 : aside(p.stack), up = p.stack === undefined ? 0 : lift[p.stack] * UP + (p.stack === own && p.f !== undefined && openAt && p.f >= openAt ? opened * APART : 0), z1 = Math.min(b[5], cut + (p.fine ? 2 * UM : 0));
+    return z1 <= b[4] ? null : [b[0] + x, b[1] + x, b[2] + up, b[3] + up, b[4], z1];
   };
 
   function update(s) {
@@ -187,6 +189,8 @@ export function createPackage(stage, kit) {
     for (const m of [looks.doped]) for (const c of [m.color, m.userData.side]) c.lerp(tone.set(MATTER.remembers), 0.85 * cutaway).multiplyScalar(1 - 0.1 * cutaway - 0.24 * Math.sin(Math.PI * cutaway));   // what remembers has one colour, wherever a machine is drawn; halfway there, seen from above in full light, it would glare
     for (const c of [looks.sheet.color, looks.sheet.userData.side]) c.lerp(tone.set('#dcd6c8'), 0.6 * cutaway);
     for (const c of [looks.oxide.color, looks.oxide.userData.side]) c.lerp(tone.set('#cfc9bc'), 0.8 * cutaway);
+
+    looks.feet.color.multiplyScalar(0.55);   // an empty place is darker than what stands beside it
 
     /* the back of a chip is polished like a mirror */
     for (const m of [chipLook, looks.silicon]) { m.roughness = mix(0.2, m.roughness, cutaway); m.metalness = mix(0.82, m.metalness, cutaway); if (m === chipLook) m.color.multiplyScalar(mix(1.25, 1, cutaway)); }
@@ -262,9 +266,9 @@ export function createPackage(stage, kit) {
       const real = 1 - smooth(0.02, 0.4, level), cut = smooth(0.75, 1, level), out = gone(), seen = split ? opened * APART : 0;
       const name = (id, at, w, more = {}) => ({ id, text: word(`package.labels.${more.say ?? id}`, { ...values, ...(w && (out || split) ? left() : {}) }), at, w, ...more });
       return [
-        name('memory', [PLACES[2].x, TOP + lift[2] * UP, PLACES[2].z], real), name('chip', [0, 0, D * 0.4], little ? 0 : real),
+        name('memory', [PLACES[2].x + aside(2), TOP + lift[2] * UP, PLACES[2].z], real), name('chip', [0, 0, D * 0.4], little ? 0 : real),
         name('road', [PLACES[roadBy()].s * (W + NEAR / 2), TOP, PLACES[roadBy()].z], real * (out < STACKS ? Math.abs(1 - 2 * lift[5]) : 0), { say: layers > 2.5 ? 'deep' : 'road' }),
-        name('blank', [PLACES[3].x, TOP + lift[3] * UP, PLACES[3].z], little ? 0 : real * (1 - lift[4])),
+        name('blank', [PLACES[3].x + aside(3), TOP + lift[3] * UP, PLACES[3].z], little ? 0 : real * (1 - lift[4])),
         name('left', [-W * 0.7, 0, D * 0.92], real * (out ? 1 : 0), { down: true }),
         name('memory', [SEAM - 0.5 * MM, FLOORS[6][1] + seen, 0], cut * (split ? 0 : 1), { on: true }),
         name('left', [SEAM - (little ? 0 : 0.4 * MM), FLOORS[openAt ? openAt - 1 : 8][1] + seen / 2, 0], cut * (split ? smooth(0.3, 0.8, opened) : 0), { on: true, say: little ? 'left' : 'leftAll' }),

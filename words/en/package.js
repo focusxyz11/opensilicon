@@ -4,7 +4,7 @@ export default {
   rail: 'Package',
   line: 'a chip and its memory, side by side',
   takes: { much: '{wordNumbers} numbers', of: 'cross the road for one word' },
-  changed: { much: '{wordNumbers}', of: 'numbers for a road of {roadNow}' },
+  changed: { much: '{wordNumbers} numbers', of: 'for a road of {roadNow}' },
   down: 'The large chip in its middle',
   levels: {
     stack: {

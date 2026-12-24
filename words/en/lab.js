@@ -157,6 +157,7 @@ export default {
     dim: 'The switches are too slow now.',
     dies: 'On too many chips the worst switch fails.',
     asItWas: 'Put it back as it was',
+    same: 'Every word comes out as it learned to',
     off: '≈ {n} in 100 words come out different',
     asChanged: 'As you changed it',
     judged: 'One package:',

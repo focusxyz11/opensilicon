@@ -12,7 +12,7 @@ export default {
       lead: 'It writes one word at a time, looking back at every other.',
       body: [
         'Every word so far went up through the same [[layers of sums|layers]]. Now the last one goes up, and [[looks back|looks]] at the others. Out comes [[the next word|next]], and it all begins again.',
-        'All it has learned is {mindSize} of numbers, and for each word all of it has to come over one road. Coarser numbers are less to bring. The sums stay as many.',
+        'All it has learned is numbers. Each is kept in {bits}, a row of yes and no, and together they take {mindSize}. For every word all of them have to come over one road. Coarser numbers are less to bring. The sums stay as many.',
         'The price: now and then it says another word than it would have, {others} in a hundred just now. That is not always a worse one. No layer under this one knows what a word is.'
       ],
       turn: 'Make it coarser, step by step. When would you say that it is another mind?',

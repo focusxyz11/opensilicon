@@ -29,7 +29,7 @@ export function createNames(now, { stage, tiles, looks, middle, piece, turn, cov
     const [fx, fz] = lay.at(BACK), over = looks.ways()[1][21].at;
     if (!small) out.push({ ...name('looks'), at: over, w: reach });
     out.push({ ...name('chances'), at: [small ? x0 + 11 : x0 + 9, TOP, z1 + 1], down: true, w: 1 });
-    if (finer) { const [from, to, w] = seen.finer, text = word('mind.labels.finer', { word: told(finer.word) }), half = (text.length * 3.55 + 7) / px; out.push({ id: 'finer', text, on: true, at: [Math.max(x0 + half, Math.min(x1 - half, mix(x0, x1, (from + to) / 2))), TOP, z0 - (small ? 4.1 : 3.7)], w }); }
+    if (finer) { const [from, to, w] = seen.finer, text = word('mind.labels.finer', { word: told(finer.word) }), half = (text.length * 3.55 + 7) / px; out.push({ id: 'finer', text, on: true, at: [Math.max(x0 + half, Math.min(x1 - half, mix(x0, x1, (from + to) / 2))), TOP, z0 - (small ? 4.1 : 3.7)], w: at && at !== 'throw' ? 0 : w }); }
     out.push({ ...name('drop'), is: 'does', do: throws, at: [lay.ball[0] - (small ? 1.5 : 0), TOP, z1 + 1], down: true, w: 1 });
     out.push({ ...name('next'), at: [fx, TOP, fz - TILE[2] / 2], w: small || at ? 0 : 1 });
     return out;
