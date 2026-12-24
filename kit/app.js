@@ -96,7 +96,7 @@ function ask() {
   answer = { ...set, heat, fates: c.fates, alive: c.fates.filter(f => f === 0).length, passes: c.passes };
   waits = waitsAt(set.answers); untouched = waitAt(set.answers);
   /* a machine whose chips die is held up by that, however fast the ones that are left */
-  if (changed() === 'switch' && !c.passes) waits[0] = { ...waits[0], limit: 'dies' };
+  if (changed() === 'switch' && !c.passes) waits[0] = { ...waits[0], limit: 'dies', none: !answer.alive };
   frame.setAlive({ living: answer.alive, all: c.fates.length, years: yearsOf(set.years), passes: c.passes });
   tell();
 }
