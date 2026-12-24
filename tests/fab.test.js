@@ -16,7 +16,7 @@ import { WAY as box } from '../places/fab/box.js';
 import { WAY as join } from '../places/fab/join.js';
 import { WAY as mind, readAt } from '../places/fab/mind.js';
 import { TEXT, WORDS, LAST, BEST, rightAt, saysFrom } from '../engines/learn.js';
-import lap, { lapOf, linksOf, goodAfter, yearsToGood, codeOf as floorCode, floorOf, NAMES, TODAY } from '../engines/lap.js';
+import lap, { lapOf, linksOf, fasterBy, holdsOf, layersOf, FILMS, goodAfter, yearsToGood, codeOf as floorCode, floorOf, NAMES, TODAY } from '../engines/lap.js';
 import { making } from '../engines/data/making.js';
 import { DIE } from '../places/chip/size.js';
 import { LAYERS as STACK } from '../lab/atlas.js';
@@ -146,6 +146,18 @@ test('the same machines, standing another way, are another factory: joined ones 
   assert.ok(more().box < lapOf(TODAY).box / 2 && more().road < lapOf(TODAY).road && more({ start: 1.2 }).wafers < lapOf({ ...TODAY, start: 1.2 }).wafers);
   const says = o => runEngine(lap, { ...TODAY, ...o, floor: floorCode(o.floor ?? TODAY.floor) }).why;
   assert.equal(says({ floor: rows }), 'slow'); assert.equal(says({ masks: 0, pack: 0, start: 0.9 }), 'slow'); assert.equal(says({ floor: rows, masks: 0, pack: 0, start: 0.9 }), 'works');
+});
+
+test('memory made on the chip is near, and dear: a faster machine, a longer line, and more that can fail', () => {
+  const rows = [...NAMES, ...NAMES, ...NAMES, ...NAMES], says = o => runEngine(lap, { ...TODAY, ...o, floor: floorCode(o.floor ?? TODAY.floor) });
+  assert.ok(Math.abs(fasterBy(0) - 1) < 1e-9 && fasterBy(FILMS) < 30 / 3 && holdsOf(FILMS) === holdsOf(FILMS + 5), 'the sums and the rest stay, however near the memory is');
+  for (let n = 1; n <= FILMS; n++) { assert.ok(fasterBy(n) > fasterBy(n - 1)); assert.ok(layersOf(n) > layersOf(n - 1) && goodAfter(5, n) < goodAfter(5, n - 1)); }
+  assert.ok(lapOf({ ...TODAY, films: 5 }).days > lapOf(TODAY).days && lapOf({ ...TODAY, films: 5 }).parts.pack.days < lapOf(TODAY).parts.pack.days);
+  assert.ok(Math.abs(goodAfter(yearsToGood(100, 10) * 365 / 100, 10) - 0.8) < 1e-9);
+  /* a little is easy, much can be won with few wafers, all of it by nobody yet */
+  const best = { floor: rows, masks: 0, pack: 0 };
+  assert.equal(says({ ...best, films: 5, start: 0.7 }).why, 'works'); assert.equal(says({ ...best, films: 26, start: 0.26, together: 4 }).why, 'works'); assert.equal(says({ films: 5 }).why, 'slow');
+  for (const start of [0.2, 0.3, 0.5]) for (const together of [1, 4, 8, 25]) assert.notEqual(says({ ...best, films: FILMS, start, together }).why, 'works');
 });
 
 test('every step of the making has its machine in the factory, whatever the visitor has made of the floor', () => {
