@@ -179,7 +179,7 @@ let after = null;   // where to go once a question has closed: first back to the
 const question = createQuestion(host, { visit, onKeep: () => save(visit), still, onPlace: address => { after = address; }, layer: () => here().place });
 const caption = host.querySelector('.caption');
 frame.keepOff([caption]);
-const here = () => (aim.up ? onStack(aim.open, aim.deep) : standing(aim.zoom, aim.level, follow));
+const here = () => (aim.up ? onStack(aim.open, aim.deep, aim.made) : standing(aim.zoom, aim.level, follow));
 createFind(host, { onGo: go, onAsk: id => { trail.step(); question.show(id); }, onElsewhere: () => go(elsewhere(visit.met, [here().address])[0]) });
 const ways = createWays(host, 'works');
 

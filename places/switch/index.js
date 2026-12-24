@@ -306,6 +306,7 @@ export function createSwitch(stage, kit) {
     const gate = box('gate', 'gate', 'gate', -s.half, s.half, { act: flip }), spacer = box('spacer', null, 'spacer', -s.reach, s.reach);
     /* at Real the contacts the supply comes in by, a row in front; and of the first copper wires what the picture shows */
     const plug = box('contact', ['contact', 'fed'], 'contact', -P - 8, P + 8, null, level < 0.5 ? Z : 0), copper = box('copper', 'copper', 'copper', P - 150, P + 150, null, BARED - Z / 2);
+    if (level < 0.5) plug.boxes = plug.boxes.map(b => b.map((v, i) => v + (i % 2 ? 1 : -1)));   // their blue is drawn a little proud of them
     if (level < 0.5) return [gate, plug, copper, box('ends', null, ['doped', 'sige'], -P * 2, P * 2), spacer];
     const parts = [gate, box('source', 'source', ['doped'], -P * 2, 0, { as: ['ends'] }), box('drain', 'drain', ['doped'], 0, P * 2), box('sheet', 'nanosheet', 'sheet', -s.reach, s.reach), box('oxide', 'oxide', 'oxide', -s.half, s.half), spacer, plug, box('silicon', 'silicon', 'silicon', -150, 150), copper];
     return level < 1.5 ? parts : [...parts, { id: 'electrons', name: 'electrons', at: [-P, s.rise / 2, R], r: s.rise * 0.55 }, { id: 'heat', name: 'heat', at: [geo.reach + 4, s.sheetsTop / 2 + 4, R], r: 26 }];
