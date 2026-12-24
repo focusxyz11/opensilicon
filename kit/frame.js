@@ -198,10 +198,12 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
         if (e.textContent !== l.text) e.textContent = l.text;
         e.dataset.id = l.id;
         if (l.thing) e.dataset.thing = l.thing; else delete e.dataset.thing;
-        e.className = 'label' + (l.left ? ' left' : l.on ? ' on' : l.down ? ' down' : ' up') + (l.tiny ? ' tiny' : '') + (l.is ? ` ${l.is}` : '');
+        e.className = 'label' + (l.left ? ' left' : l.on ? ' on' : l.down ? ' down' : ' up') + (l.tiny ? ' tiny' : '') + (l.is ? ` ${l.is}` : '') + (l.fresh ? ' fresh' : '');
         e.style.transform = `translate(${l.px[0].toFixed(1)}px, ${l.px[1].toFixed(1)}px)`;
       });
     },
+    /* the things whose names can be read on the picture just now */
+    named: () => [...new Set(labelEls.filter(e => e.dataset.thing && Number(e.style.opacity) > 0.5).map(e => e.dataset.thing))],
     /* scale bars: list of { a: [x, y], b: [x, y], text, w } in pixels */
     setBars(list) {
       for (let i = list.length; i < barEls.length; i++) barEls[i].e.style.opacity = '0';
