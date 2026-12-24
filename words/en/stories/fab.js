@@ -64,6 +64,13 @@ export default {
     road: { name: 'The road', is: 'Very many wires side by side, a few millimeters long. All that the chip knows comes over them from [[memory]].' },
     board: { name: 'The board under it', is: 'It takes the fine wires of the [[sheet|silicon]] and spreads them, until they are coarse enough for the outside.' }
   },
+  adds: {
+    memory: { name: 'The memory', is: 'Sixteen banks on one piece, and {pieces} such pieces hold as much as the memory of today\'s machine.', now: 'With the [[adders]] in it, a quarter of the room is not memory. Without them all of it is.', without: 'The adders would have nothing to add.' },
+    adders: { name: 'The adders', is: "Made in the [[memory]], their switches are {slower} times slower and fit {looser} times less closely. That is the memory's recipe, not a mistake.", now: 'A change to them is a chip again after {days} days.', without: 'Every number would have to cross the long road to the big chip.' },
+    doors: { name: 'The controls', is: 'Every [[way down|ways]] needs a circuit that opens it at the right moment. They stand where [[adders]] could stand.', now: '{waysNow} ways for each bank. More of them read faster, and leave less room.' },
+    ways: { name: 'The ways down', is: 'Copper, joined to copper. They are so short that a number costs far less than on the road to the big chip, and there can be very many.', now: 'Of a hundred joined pieces {good} are good. One grain of dust between the two [[wafers|silicon]] can spoil a piece.' },
+    silicon: { name: 'A chip of its own', is: 'It is made for calculating, in another line than the [[memory]]. Then the two are joined, face to face.', now: '{pieces} of these go into one machine. Together they are three times as large as the big chip.', without: 'The [[adders]] would have to be made by the recipe of the memory.' }
+  },
   mind: {
     number: { name: 'One number', is: 'It says how well one word follows another. All that this small mind knows is in {count} of these.', now: 'After “{said}” it gives “{next}” {chance} in a hundred.', without: 'It would never expect that word there. A mind of today has many [[more of them|others]].' },
     others: { name: 'The other numbers', is: 'Each tile stands for {count} more. They are corrected by the same rule as [[each number here|number]].' }

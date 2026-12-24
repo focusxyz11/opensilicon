@@ -1,0 +1,64 @@
+/* A machine from the lab comes to be made: memory that adds. Its adders are drawn out of the memory and down onto a chip of their
+   own, that chip is made by an old line or by the visitor's own, and the engine (engines/made.js) says at once what machine that
+   is and how many of it come out of a wafer. The picture is places/fab/adds.js; the visitor's line is fab/line.js, as it stands. */
+
+import { runEngine } from '../engines/contract.js';
+import run, { madeAs, FEWEST, MOST, WHERE, START, PIECES } from '../engines/made.js';
+import { FITS } from '../engines/wait.js';
+import { lapOf, TODAY } from '../engines/lap.js';
+
+const el = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
+const put = (e, k, v) => { if (e[k] !== v) e[k] = v; }, whole = v => Math.round(v).toLocaleString('en-US');
+
+export function createMaking({ scene, redo, frame, say }) {
+  const set = scene.set, panel = el('section', 'knobs making'), knobs = {}, won = new Set();
+  const knob = (id, min, max, step) => {
+    const row = el('label'), head = el('span', 'knob-head'), value = el('output'), input = el('input');
+    Object.assign(input, { type: 'range', min, max, step, value: set[id] }); input.setAttribute('aria-label', say(`adds.${id}`));
+    input.addEventListener('input', () => { set[id] = Number(input.value); });
+    head.append(el('b', '', say(`adds.${id}`)), value); row.append(head, input); panel.append(row);
+    knobs[id] = { row, input, value };
+  };
+  knob('answers', 1, FITS, 1); knob('ways', FEWEST, MOST, 32);
+  /* who makes that chip */
+  const by = el('p', 'by'), makers = WHERE.map((w, i) => { const b = el('button', '', say(`adds.by.${w}`)); b.type = 'button'; b.addEventListener('click', () => { set.where = i; }); by.append(b); return b; });
+  panel.append(by);
+  /* three machines, two ways to count */
+  const table = el('table', 'counts'), head = el('tr'), rows = {};
+  head.append(el('td'), ...['words', 'wafer'].map(k => el('th', '', say(`adds.count.${k}`)))); table.append(head);
+  for (const k of ['today', 'memory', 'this']) { const r = el('tr', k), a = el('td'), c = el('td'); for (const x of [a, c]) x.append(el('b'), el('i')); r.append(el('th', '', say(`adds.race.${k}`)), a, c); table.append(r); rows[k] = { r, a, c }; }
+  const told = el('p'); panel.append(table, told); frame.append(panel);
+  const show = (cell, v, most, less) => { put(cell.firstChild, 'textContent', whole(v)); cell.lastChild.style.width = `${Math.max(2, Math.min(1, v / most) * 100).toFixed(1)}%`; cell.classList.toggle('less', less); };
+
+  const line = () => { const l = lapOf({ ...redo.state, films: 0 }); return { line: Math.min(9e4, l.parts.line.days), houses: Math.max(1, l.parts.masks.days + l.parts.pack.days) }; };
+  const now = () => ({ ...set, ...line() });
+  return {
+    panel, set,
+    /* where the adders are let go */
+    drop(v) { scene.hold(null); set.where = v > 0.5 ? (set.where || 2) : 0; },
+    /* while it is read of: first how the two are joined, then both ways of making it, the one after the other */
+    read(part, far) { const to = part === 'count' && far < 0.3 ? 0 : 2; if (set.where !== to) set.where = to; },
+    /* a part that is there only beneath the memory brings that way of making it along */
+    need(id) { if (!set.where && ['doors', 'ways', 'silicon'].includes(id)) set.where = 2; },
+    move() { set.where = set.where ? 0 : 2; },
+    flow: () => { const m = madeAs(now()); return Math.min(1, m.words / 200); },
+    acts: id => (id === 'adders' ? [{ says: () => say(set.where ? 'adds.up' : 'adds.down'), on: () => { set.where = set.where ? 0 : 2; } }] : id === 'ways' || id === 'silicon' ? [{ says: () => say(set.tried ? 'adds.blind' : 'adds.try'), on: () => { set.tried = set.tried ? 0 : 1; } }] : id === 'doors' ? [{ says: () => say('adds.fewer'), on: () => { set.ways = Math.max(FEWEST, set.ways / 2); knobs.ways.input.value = set.ways; } }, { says: () => say('adds.more'), on: () => { set.ways = Math.min(MOST, set.ways * 2); knobs.ways.input.value = set.ways; } }] : []),
+    fill() { const m = madeAs(now()); return { good: whole(m.good), pieces: PIECES, waysNow: whole(set.ways), days: whole(m.days) }; },
+    /* what the engine says of it, in words, and the two counts */
+    judge(small) {
+      const input = now(), r = runEngine(run, input), m = madeAs(input), where = WHERE[set.where], same = JSON.stringify(redo.state) === JSON.stringify(TODAY);
+      if (r.passes) won.add(`${where}${set.answers > 16 ? '+' : ''}`);
+      for (const [k, v] of Object.entries({ answers: whole(set.answers), ways: say('adds.each', { ways: whole(set.ways) }) })) put(knobs[k].value, 'textContent', v);
+      knobs.ways.row.classList.toggle('idle', !set.where);
+      makers.forEach((b, i) => b.setAttribute('aria-pressed', String(i === set.where)));
+      const most = Math.max(m.words, m.inMemory, m.today.words), mem = m.inMemory * set.answers * m.today.machines, many = Math.max(m.perWafer, mem, m.today.perWafer);
+      show(rows.today.a, m.today.words, most, false); show(rows.today.c, m.today.perWafer, many, false);
+      show(rows.memory.a, m.inMemory, most, m.inMemory < m.today.words); show(rows.memory.c, mem, many, mem < m.today.perWafer);
+      show(rows.this.a, m.words, most, m.words < m.today.words); show(rows.this.c, m.perWafer, many, m.perWafer < m.today.perWafer);
+      rows.this.r.hidden = !set.where; rows.memory.r.classList.toggle('now', !set.where);
+      const f = { answers: whole(set.answers), words: whole(m.words), today: whole(m.today.words), machines: whole(m.machines), before: whole(m.today.machines), days: whole(m.days), good: whole(m.good), pieces: PIECES };
+      put(told, 'textContent', say(small ? 'adds.backShort' : where === 'own' && !same ? 'adds.backYours' : 'adds.back', f));
+      return { why: r.why, name: say(`adds.${where}.name`), lead: say(`adds.${where}.lead`), note: say(`adds.${r.why}`, f), dare: say(!won.size ? 'adds.dare' : r.why === 'dear' ? 'adds.cheaper' : won.has('own+') || won.has('own') ? (won.has('old') || won.has('old+') ? 'adds.learning' : 'adds.older') : 'adds.farther', f) };
+    }
+  };
+}

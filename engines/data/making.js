@@ -138,6 +138,34 @@ export const MAKING = [
     detail: 'For an advanced chip.',
     kind: 'reported', source: 'Semiconductor Engineering', url: 'https://semiengineering.com/why-fabs-worry-about-tool-parts', verified: '2026-12-07',
     figures: { steps: { value: 1000, unit: 'steps' } }
+  },
+  {
+    id: 'adders-in-memory',
+    value: 'One sum for every byte read; the switches of a memory chip are 3 times slower and fit 10 times less closely, and a quarter of it at most is given to adders',
+    detail: 'Of the memories with adders that one can buy, in a study that compares them with adders on a chip beneath (table 2 and section 3.2). A quarter is what SK hynix suggests, so that the memory does not lose too much room.',
+    kind: 'peer', source: 'Li and others, ISCA (2025)', url: 'https://doi.org/10.1145/3695053.3731008', verified: '2026-12-24',
+    figures: { slower: { value: 3, unit: 'times' }, looser: { value: 10, unit: 'times' }, room: { value: 25, unit: '% of a memory chip' } }
+  },
+  {
+    id: 'doors-or-adders',
+    value: 'Under a bank of 256 MB there are 6.76 mm². With 128 ways up, their controls take 4.6% of it; with 1,024 they take 40.2%, and less is left for adders',
+    detail: 'The same study: the controls from a chip its authors had made at 40 nm, the adders from a design for it. Each way carries 0.4 billion bits a second. Most sums a second under one bank, as its table 6 allows: 256, 205, 154 and 102 billion with 128, 256, 512 and 1,024 ways.',
+    kind: 'simulated', source: 'Li and others, ISCA (2025)', url: 'https://doi.org/10.1145/3695053.3731008', verified: '2026-12-24',
+    figures: { bank: { value: 0.25, unit: 'GB' }, banks: { value: 16, unit: 'banks a piece' }, room: { value: 6.76, unit: 'mm²' }, rate: { value: 0.4, unit: 'Gb/s' }, least: { value: 128, unit: 'ways' }, most: { value: 1024, unit: 'ways' } }
+  },
+  {
+    id: 'layers-before',
+    value: '40 to 50 layers at 28 nm, where 5 nm could take 100',
+    detail: 'Written in 2017. A layer takes 1 to 1.5 days in most factories.',
+    kind: 'reported', source: 'Semiconductor Engineering (2017)', url: 'https://semiengineering.com/battling-fab-cycle-times', verified: '2026-12-24',
+    figures: { layers: { value: 45, unit: 'layers' } }
+  },
+  {
+    id: 'whole-or-tried',
+    value: 'Two whole wafers joined at once are quick and exact, but good pieces may meet bad ones; single pieces can be tried first',
+    detail: 'From a model of what goes wrong when copper is joined to copper. It takes one particle on every 10 cm², and one the size of a thousandth of a millimeter can leave a gap hundreds of times as wide.',
+    kind: 'peer', source: 'Chen and Gupta, arXiv (2025)', url: 'https://arxiv.org/abs/2511.05506', verified: '2026-12-24',
+    figures: { particles: { value: 0.1, unit: 'on a cm²' } }
   }
 ];
 const byId = new Map(MAKING.map(f => [f.id, f]));

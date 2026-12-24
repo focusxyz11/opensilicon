@@ -14,6 +14,8 @@ import { WAY as crystal } from '../places/fab/crystal.js';
 import { WAY as wafer, DICE, BAD } from '../places/fab/wafer.js';
 import { WAY as box } from '../places/fab/box.js';
 import { WAY as join } from '../places/fab/join.js';
+import { WAY as adds, ALONE } from '../places/fab/adds.js';
+import made, { madeAs, START, MOST as WAYS_MOST, FEWEST } from '../engines/made.js';
 import { WAY as mind, readAt } from '../places/fab/mind.js';
 import { TEXT, WORDS, LAST, BEST, rightAt, saysFrom } from '../engines/learn.js';
 import lap, { lapOf, linksOf, fasterBy, holdsOf, layersOf, FILMS, goodAfter, yearsToGood, codeOf as floorCode, floorOf, NAMES, TODAY } from '../engines/lap.js';
@@ -85,14 +87,14 @@ test('every step, matter and floor has its words, no number is typed into them, 
   for (const s of STEPS) assert.ok((s.layer === undefined ? W.steps[s.id] : W.loops[s.kind])?.lead, s.id);
   for (const m of MATTER.filter(m => m !== 'light')) assert.ok(TOLD.spot[m]?.is, m);
   for (const k of KINDS) assert.ok(W.floors[k]?.tells, k);
-  const app = ['../fab/app.js', '../fab/line.js'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n'), known = new Set([...app.matchAll(/(\w+)(?=: |,| \}|\})/g)].map(m => m[1]));
+  const app = ['../fab/app.js', '../fab/line.js', '../fab/adds.js'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n'), known = new Set([...app.matchAll(/(\w+)(?=: |,| \}|\})/g)].map(m => m[1]));
   const walk = (o, at = '') => { for (const [k, v] of Object.entries(o)) { if (typeof v === 'object') { walk(v, `${at}${k}.`); continue; } assert.doesNotMatch(v.replace('2 nm test chip', '').replace("Intel 4's", '').replace('2022', ''), /\d/, `${at}${k} types a number`); for (const [, b] of v.matchAll(/\{(\w+)\}/g)) assert.ok(known.has(b), `${at}${k}: {${b}}`); if (/\.lead$/.test(at + k)) assert.ok(plain(v).split(/\s+/).length <= 18, `${at}${k} is long`); } };
   walk(W); walk(TOLD); walk(PAGE);
   for (const f of MAKING) { assert.ok(W.sources[f.id], f.id); assert.match(f.url, /^https:/); assert.ok(f.source && f.verified && f.kind); }
 });
 
 test('what is made can be looked at closely: a short story for every thing, and every way on leads somewhere', () => {
-  const ways = { crystal, wafer, box, join, mind }, TIE = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, tiesIn = t => [...t.matchAll(TIE)].map(([, w, id]) => (id ?? w).toLowerCase());
+  const ways = { crystal, wafer, box, join, adds, mind }, TIE = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, tiesIn = t => [...t.matchAll(TIE)].map(([, w, id]) => (id ?? w).toLowerCase());
   const steps = [...STEPS.map(s => s.id + (s.layer === undefined ? '' : `-${s.layer + 1}`))], isStep = (room, h) => (room === 'spot' ? steps.includes(h) : ways[room].ids.includes(h));
   assert.deepEqual(Object.keys(MADE), Object.keys(TOLD));
   for (const [room, things] of Object.entries(MADE)) {
@@ -121,11 +123,11 @@ test('what is made can be looked at closely: a short story for every thing, and 
   assert.equal(new Set(same).size, same.length);
   for (const k of same) { const [place, id] = k.split('.'), p = partsOf(madeAt(place, id)); assert.ok(Object.entries(THINGS).some(([a, l]) => a.startsWith(`${place}/`) && l.split(' ').includes(id)), k); assert.ok(isStep(p.room, p.step) && MADE[p.room][p.id], `${k}: ${madeAt(place, id)}`); }
   /* and every thing that a sentence under the picture names is there */
-  for (const [room, own] of [['crystal', W.crystal.steps], ['wafer', W.wafer.steps], ['box', W.box.steps], ['join', W.join.steps], ['mind', W.mind.steps], ['spot', { ...W.steps, ...W.loops }]]) for (const [k, s] of Object.entries(own)) for (const to of tiesIn(s.lead)) assert.ok(MADE[room][to], `${room}.${k} leads to ${to}`);
+  for (const [room, own] of [['crystal', W.crystal.steps], ['wafer', W.wafer.steps], ['box', W.box.steps], ['join', W.join.steps], ['adds', { ...W.adds.steps, memory: W.adds.memory, old: W.adds.old, own: W.adds.own }], ['adds', W.adds.alone], ['mind', W.mind.steps], ['spot', { ...W.steps, ...W.loops }]]) for (const [k, s] of Object.entries(own)) for (const to of tiesIn(s.lead)) assert.ok(MADE[room][to], `${room}.${k} leads to ${to}`);
 });
 
 test('the page tells of every step, in short paragraphs, and what it names is in the picture beside it', () => {
-  const room = { atom: 'crystal', switch: 'spot', gate: 'spot', blocks: 'spot', chip: 'wafer', package: 'join', machine: 'box', mind: 'mind', line: 'line' }, order = { crystal: crystal.ids, wafer: wafer.ids, join: join.ids, box: box.ids, mind: mind.ids, spot: STEPS.map(s => s.id + (s.layer === undefined ? '' : `-${s.layer + 1}`)) }, seen = {};
+  const room = { atom: 'crystal', switch: 'spot', gate: 'spot', blocks: 'spot', chip: 'wafer', package: 'join', machine: 'box', mind: 'mind', line: 'line' }, order = { crystal: crystal.ids, wafer: wafer.ids, join: join.ids, box: box.ids, adds: adds.ids, mind: mind.ids, spot: STEPS.map(s => s.id + (s.layer === undefined ? '' : `-${s.layer + 1}`)) }, seen = {};
   assert.deepEqual(CHAPTERS.map(c => c.id), [...STACK.map(l => l.id).reverse(), 'line'], 'from the ground up, and the factory last');
   assert.deepEqual(Object.keys(PAGE.chapters), CHAPTERS.map(c => c.id));
   for (const { id, parts } of CHAPTERS) {
@@ -135,13 +137,13 @@ test('the page tells of every step, in short paragraphs, and what it names is in
     for (const [k, p] of Object.entries(parts)) {
       const { name, body } = said.parts[k], at = `${id}.${k}`;
       assert.ok(name && body.length, at);
-      for (const b of body) { assert.ok(plain(b).split(/\s+/).length <= 75, `${at}: a paragraph is long`); assert.doesNotMatch(b, /—|!/, at); for (const [, w, to] of b.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) assert.ok(MADE[room[id]][(to ?? w).toLowerCase()], `${at} leads to ${to ?? w}`); }
+      for (const b of body) { assert.ok(plain(b).split(/\s+/).length <= 75, `${at}: a paragraph is long`); assert.doesNotMatch(b, /—|!/, at); for (const [, w, to] of b.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) assert.ok(MADE[p.room ?? room[id]][(to ?? w).toLowerCase()], `${at} leads to ${to ?? w}`); }
       for (const c of p.cite) assert.ok(sourceOf(c), `${at}: ${c}`);
       if (p.thing) assert.ok(MADE.line[p.thing], at);
       if (!p.steps) continue;
-      const all = order[room[id]], [a, b] = p.steps.map(s => all.indexOf(s));
+      const all = order[p.room ?? room[id]], [a, b] = p.steps.map(s => all.indexOf(s));
       assert.ok(a >= 0 && b >= a, at);
-      for (let i = a; i <= b; i++) (seen[room[id]] ??= []).push(all[i]);
+      for (let i = a; i <= b; i++) (seen[p.room ?? room[id]] ??= []).push(all[i]);
     }
     for (const b of [...said.open, said.turn]) assert.doesNotMatch(b, /\[\[/, `${id}: the whole stack stands beside its beginning`);
   }
@@ -228,4 +230,21 @@ test('every step of the making has its machine in the factory, whatever the visi
   STEPS.forEach((s, i) => (i === 0 || i === STEPS.length - 1 ? assert.equal(kinds[i], null) : assert.ok(NAMES.includes(kinds[i]), s.id)));
   for (const k of NAMES) assert.ok(kinds.includes(k), `${k} is never used`);
   for (const h of ['crystal', 'pack', 'hall', 'taught']) assert.ok(W.beside.houses[h]);
+});
+
+test('memory that adds is another machine when it is made another way, and no way wins always', () => {
+  const says = (where, answers, more = {}) => runEngine(made, { where, answers, ...more }).why, line = { line: 40, houses: 20 };
+  /* one answer: in the memory; many: only on a chip of their own, from the finest line; today's machine is beaten by neither for nothing */
+  assert.equal(says(0, 1), 'works'); assert.equal(says(0, START.answers), 'slow'); assert.equal(says(2, START.answers), 'works'); assert.equal(says(1, 16), 'works'); assert.equal(says(1, START.answers), 'slow');
+  const words = (where, answers, ways = WAYS_MOST) => runEngine(made, { where, answers, ways }).values.words;
+  assert.ok(words(0, 1) > words(2, 1) && words(2, 1) > words(1, 1), 'for one answer the memory itself is best');
+  assert.ok(words(1, 1, WAYS_MOST) > words(1, 1, WAYS_MOST / 2) && words(1, 16, WAYS_MOST) < words(1, 16, WAYS_MOST / 2), 'more ways read faster, and take the room of adders');
+  assert.ok(words(1, 16, FEWEST) < words(1, 16, WAYS_MOST / 2), 'and too few are too few');
+  /* the finest pieces cost wafers: worth it while the line is still learning, less so once it is good */
+  assert.equal(says(2, START.answers, line), 'dear');
+  const m = o => madeAs({ ...START, where: 2, line: 119, houses: 57, ...o });
+  assert.ok(m({ tried: 1 }).good > m({ tried: 0 }).good && m({ tried: 1 }).machines > m({ tried: 0 }).machines && m({ line: 40 }).days < m({}).days);
+  /* and joined it is ruled by the law of every machine: with today's road and today's sums it would be today's */
+  assert.ok(Object.values(m({}).parts).every(v => v > 0));
+  for (const [way, own] of [[adds, W.adds.steps], [ALONE, W.adds.alone]]) for (const s of way.ids.filter(s => s !== 'works')) assert.ok(own[s].lead, s);
 });

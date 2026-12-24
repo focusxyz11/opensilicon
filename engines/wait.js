@@ -29,6 +29,8 @@ export const NUMBERS = MIND * 1e9 / 2, ROAD = M('road') / 1000;   // numbers of 
 export const FITS = Math.floor((M('holds') * F('answer-in-memory', 'usable') / 100 - MIND) / SAID);
 const REST = F('one-mind', 'rest') / 1000, AWAKE = F('word-measured', 'awake'), SUMS = 2 * NUMBERS;   // s; W; sums for one word
 const PER_SUM = F('sums-measured', 'perSum') * 1e-12, READ = F('word-measured', 'read'), KEPT = M('memoryPower') / M('road');   // J; J/GB: what a byte takes all the way in, and the memory's own part of it
+/* what one word takes, whatever machine writes it: for a machine that is made another way (engines/made.js) */
+export const WORD = { mind: MIND, said: SAID, rest: REST, sums: SUMS };
 /* reading and adding inside: how fast a memory as large as today's does it, in GB a second, and what a GB takes, in J */
 const INSIDE = A('inside') * (M('holds') / A('holds')) * F('adds-simulated', 'reached') / 100, TAKES = F('adding-inside', 'perBit') / (F('adding-inside', 'share') / 100) * 8 / 1000;
 
