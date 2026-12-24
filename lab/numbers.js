@@ -10,8 +10,9 @@ import wire from '../engines/wire.js';
 import flip, { V_START } from '../engines/flip.js';
 import { figure } from '../engines/data/facts.js';
 import { word } from '../words/index.js';
+import { PULL, pulled, volts, wide, count, span, sig2 } from './sliders.js';
 import { controls, MOST, PIECES } from '../engines/data/beneath.js';
-import { LOWEST, HIGHEST, OFTEN, MOST_WARM } from '../engines/warm.js';
+import { LOWEST, OFTEN, MOST_WARM } from '../engines/warm.js';
 import { madeAs, START } from '../engines/made.js';
 import { visitorsOwn } from '../kit/visit.js';
 import { SIZE, BENT } from '../places/switch/size.js';
@@ -25,7 +26,6 @@ import bank, { BITES, OPEN, CLOSE } from '../engines/bank.js';
 import mind from '../engines/next.js';
 import { lapOf, TODAY as LINE } from '../engines/lap.js';
 import cost from '../engines/cost.js';
-import { LIMIT, SMALLEST, LARGEST } from '../engines/dark.js';
 import cooling, { WARM, PACKAGES } from '../engines/cooling.js';
 import { GOAL } from '../engines/copies.js';
 import gap, { ROOM, HOT as GLOWS } from '../engines/gap.js';
@@ -35,34 +35,10 @@ import trip, { BITS, STRETCH, LIGHT } from '../engines/trip.js';
 import pack, { SIDE, EACH, GAP, STACKS } from '../engines/pack.js';
 
 const nm = (k, id = 'ibm-2nm-nanosheet') => `${figure(id, k).value} nm`;
-const sig2 = x => { const p = 10 ** (Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p; };
 const sup = n => String(n).replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
 
 const say = (k, n) => word(`lab.numbers.${k}`, { n });
-export const volts = v => `${v.toFixed(2)} V`;
-/* a road, in TB a second */
-export const wide = v => say('perSecond', v < 9.95 ? v.toFixed(1) : String(Math.round(v)));
-export const count = n => n >= 1.05e10 ? say('billions', sig2(n / 1e9)) : n >= 9.5e9 ? say('tenBillion') : n >= 9.5e8 ? (n < 1.05e9 ? say('billion') : say('billions', (n / 1e9).toFixed(1))) : n >= 1e6 ? say('millions', sig2(n / 1e6).toLocaleString('en-US')) : sig2(n).toLocaleString('en-US');
-export const span = y => (y === 1 ? say('year') : say('years', y));
-
-/* the numbers a reader can pull: least, most, steps from end to end, whether the steps multiply, its name in words */
-export const PULL = {
-  supply: { min: V_LOW, max: V_TOP, steps: 58, name: 'voltage', show: volts },
-  road: { min: 1, max: 22, steps: 60, log: true, name: 'roadWide', show: wide },
-  copies: { min: 1e3, max: 1e11, steps: 80, log: true, name: 'copies', show: count },
-  years: { min: 1, max: 20, steps: 19, name: 'yearsOfUse', show: span },
-  far: { min: 0, max: 20, steps: 20, name: 'fromOutside', show: String },
-  daring: { min: 0, max: 3, steps: 30, name: 'daring', show: v => (v < 0.05 ? say('notAtAll') : Math.abs(v - 1) < 0.05 ? say('asLearned') : say('timesOf', v.toFixed(1))) },
-  high: { min: LOWEST, max: HIGHEST, steps: HIGHEST - LOWEST, name: 'pilesHigh', show: n => say('piled', n) },
-  carries: { min: SMALLEST, max: LARGEST, steps: (LARGEST - SMALLEST) / 50, name: 'coolerCarries', show: v => `${Math.round(v)} W` },
-  answers: { min: 1, max: FITS, steps: 40, log: true, name: 'atOnce', show: n => (n === 1 ? say('oneAnswer') : say('answers', n.toLocaleString('en-US'))) }
-};
-export const pulled = (k, v, by) => {
-  const p = PULL[k], f = p.log ? Math.log10 : x => x, g = p.log ? x => 10 ** x : x => x;
-  const t = Math.max(0, Math.min(p.steps, Math.round(((f(v) - f(p.min)) / (f(p.max) - f(p.min))) * p.steps) + by));
-  const out = g(f(p.min) + (t / p.steps) * (f(p.max) - f(p.min)));
-  return k === 'years' || k === 'far' || k === 'answers' || k === 'high' || k === 'carries' ? Math.round(out) : k === 'daring' ? Math.round(out * 10) / 10 : k === 'supply' ? Math.round(out * 100) / 100 : k === 'road' && Math.abs(Math.log(out / ROAD)) < 0.026 ? ROAD : out;
-};
+export { PULL, pulled, volts, wide, count, span };   // what can be pulled: lab/sliders.js
 
 /* the machine at true size, and what its packages draw at the work they are given; the mind the lab follows, and the small one */
 const watts = w => (w >= 1000 ? `${(w / 1000).toFixed(1)} kW` : `${sig2(w)} W`);
@@ -157,9 +133,9 @@ const freeNumbers = () => {
 let kept = null;
 
 /* how much of a machine waits and how fast it writes (engines/wait.js): { busy: %, all: words a second, limit: what
-   holds it up, … }. machine: which one, counted as in lab/atlas.js; change: what the visitor changed in today's, { road } or { supply } */
+   holds it up, … }. machine: which one, counted as in lab/atlas.js; change: what the visitor changed in it, { road } or another (lab/sliders.js) */
 /* the third machine is as the visitor made it (kit/visit.js) */
-export const waitAt = (answers, machine = 0, change = {}) => { const r = runEngine(wait, { answers, machine, ...(machine === 2 ? visitorsOwn() : {}), ...change }); return { ...r.values, limit: r.limit, machine, answers }; };
+export const waitAt = (answers, machine = 0, change = {}) => { const r = runEngine(wait, { answers, machine, ...(machine === 2 ? visitorsOwn() : {}), ...change }); return { ...r.values, limit: r.limit, machine, answers, guess: Object.entries(change).some(([k, v]) => PULL[k]?.guess?.(v)) }; };
 export const aSecond = v => sig2(v * (1 + 1e-9)).toLocaleString('en-US');   // a hair up, so that the same speed is never rounded two ways
 /* joules, short enough for a race */
 export const joules = v => (v >= 99.5 ? String(Math.round(v)) : v >= 0.995 ? v.toFixed(1) : v.toPrecision(2));

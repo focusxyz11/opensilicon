@@ -7,7 +7,8 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { PLACES, LAYERS, DIVE, ADDRESSES, FOLLOWED, FINDINGS, FOLLOWS, MACHINES, SLIDERS, MADE, QUESTIONS, HOME, STACK, alike, askAt, asksOf, onStack, placesOf, find, standing } from '../lab/atlas.js';
+import { PLACES, LAYERS, DIVE, ADDRESSES, FOLLOWED, FINDINGS, FOLLOWS, MACHINES, MADE, QUESTIONS, HOME, STACK, alike, askAt, asksOf, onStack, placesOf, find, standing } from '../lab/atlas.js';
+import { NONE, changes, sliderAt } from '../lab/sliders.js';
 import { hashOf } from '../kit/ways.js';
 import { thingsAt } from '../lab/things.js';
 import { elsewhere } from '../kit/visit.js';
@@ -121,8 +122,8 @@ test('the problem is where an engine says it is, and moves when the work changes
   assert.equal(waitAt(1).limit, 'road');
   assert.equal(waitAt(PULL.answers.max).limit, 'full', 'when no more answers fit, the memory is the trouble');
   /* and it moves when a layer is changed: to the chip when the road is wide, to the switch when its voltage is low */
-  for (const [k, by, id] of [['road', { road: PULL.road.max }, 'chip'], ['supply', { supply: PULL.supply.min }, 'switch']]) { assert.equal(MACHINES[0].troubles[waitAt(1, 0, by).limit], id); assert.ok(Object.values(SLIDERS).includes(k)); }
-  for (const id of Object.keys(SLIDERS)) { assert.ok(LAYERS.some(p => p.id === id)); assert.ok(takesOf(id, 'today', V, 'changed').of); }
+  for (const [k, by, id] of [['road', { road: PULL.road.max }, 'chip'], ['supply', { supply: PULL.supply.min }, 'switch']]) { assert.equal(MACHINES[0].troubles[waitAt(1, 0, by).limit], id); assert.ok(k in changes('today')); }
+  for (const id of Object.values(changes('today'))) { assert.ok(LAYERS.some(p => p.id === id)); assert.ok(takesOf(id, 'today', V, 'changed').of); }
   { let last = Infinity; for (const n of [1, 4, 16, 64, 95]) { const e = waitAt(n).energy; assert.ok(e > 0 && e < last, 'answers that share a reading take less each'); last = e; } }
   let last = 0; for (const n of [1, 4, 16, 64, 95]) { const b = waitAt(n).busy; assert.ok(b >= last && b <= 100); last = b; }
   for (const k of ['road', 'sums']) assert.ok(word(`lab.frame.${k}`));
@@ -139,7 +140,7 @@ test('another machine answers a problem, goes through all eight layers, and is j
     assert.ok(MACHINES.slice(0, m).some(before => x.answers in before.troubles), `${x.id} is an answer to a problem of a machine before it`);
     assert.match(w.whatIf, /\?$/, 'it is offered as a question');
     /* and it fails in a new way: by something that held up no machine before it, brought about with what a visitor can move */
-    const pulls = [{}, ...Object.values(x.sliders ?? {}).map(k => ({ [k]: PULL[k].max }))], brings = Object.keys(x.troubles).filter(t => !MACHINES.slice(0, m).some(before => t in before.troubles));
+    const pulls = [{}, ...Object.keys(changes(x.id)).map(k => ({ [k]: PULL[k].max }))], brings = Object.keys(x.troubles).filter(t => !MACHINES.slice(0, m).some(before => t in before.troubles));
     assert.ok(brings.some(t => pulls.some(change => all.some(n => waitAt(n, m, change).limit === t))), `${x.id} is held up by nothing that did not hold up a machine before it`);
     assert.deepEqual(MADE.filter(a => a.machine === x.id && a.level === STACK).map(a => a.place), ['whole', ...LAYERS.map(p => p.id)], `${x.id} is carried through every layer`);
     assert.deepEqual(Object.keys(w.says).sort(), Object.keys(x.says).sort());
@@ -314,7 +315,8 @@ test('a caption is one claim: the picture carries the rest, and the page tells i
 });
 
 test('a slider stands only where it moves something: where a level says there is none, the picture has its own grip', () => {
-  const none = ADDRESSES.filter(a => PLACES.find(p => p.id === a.place).levels[a.level].pull === 'none').map(a => a.address);
+  const none = ADDRESSES.map(a => a.address).filter(a => !sliderAt(a));
+  assert.deepEqual(none, NONE);
   assert.deepEqual(none, ['atom/larger', 'atom/idea'], 'heat and floor are dragged in the picture there (places/free/)');
   assert.ok(none.every(a => thingsAt(a).includes('warmth')), 'the grip can be asked about');
 });
