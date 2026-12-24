@@ -18,7 +18,7 @@ export default {
   published: {
     is: 'One of the five lowest layers. All its wires run one way, and those of the next layer run across them. Glass lies in between, left out here.',
     size: 'The lowest stand {m0} from one to the next. Your fingernail grows that far in about {nailWire}.',
-    now: 'A signal from [[a wider layer|guessed]] ends here, at a gate. Electrons keep hitting the walls of a wire this thin.',
+    now: 'A signal from a wider layer ends here, at a gate, and [[the supply|supply]] comes down past it. Electrons keep hitting the walls of a wire this thin.',
     without: 'Every gate would be there, finished, and alone.',
     guess: 'Which wire goes where.'
   },
