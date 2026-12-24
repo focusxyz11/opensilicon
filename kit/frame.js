@@ -62,8 +62,9 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     return { id: m.id, b, name, n, line, goal };
   });
   race.setAttribute('aria-label', word('lab.frame.machines'));
+  let elsewhere = false;   // another layer is changed just now: what that is judged by stays
   const heads = el('p', 'race-heads'), by = el('button', 'judge'); let chose = null, asks = false;   // the measure the visitor turned to, and whether its name is pointed at
-  const measure_ = () => MEASURES.find(m => m.id === (chose ?? PULL[kind].judged)) ?? MEASURES[0];
+  const measure_ = () => MEASURES.find(m => m.id === (chose ?? (elsewhere ? null : PULL[kind].judged))) ?? MEASURES[0];
   by.type = 'button';
   by.addEventListener('click', () => { chose = MEASURES[(MEASURES.indexOf(measure_()) + 1) % MEASURES.length].id; });
   for (const [on, v] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) by.addEventListener(on, e => { if (v || e.pointerType !== 'touch') asks = v; });
@@ -119,7 +120,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     /* none: nothing here answers to a slider, so there is none; races: whether it changes how the machines do; moved: whether a hand has changed the machine in view; what: which it is here, and v, what that is set to; changed: what the visitor changed in today's machine, by
        its name in the race, or null; note: the slider's own line, { text, bad }, or null; runs: { today, changed, … }, each { all, energy } or null; which: the one in view; unreal: a rule of the world is thought away; dare(measure): what is dared by it (lab/dare.js), or null;
        left: where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
-    setControl({ none, races, moved, what, v, beside, changed, note: says, runs: does, which, unreal, dare: daring, left, gathered }) {
+    setControl({ none, races, moved, elsewhere: other, what, v, beside, changed, note: says, runs: does, which, unreal, dare: daring, left, gathered }) {
       set = v;
       if (what !== kind || !headName.textContent) { kind = what; slider.step = steps(what) < 20 ? 1 / steps(what) : 0.005; slider.value = placeOf(what, v); headName.textContent = word(`lab.sliders.${what}.do`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
       const to = placeOf(what, v), said = (PULL[what].short ?? PULL[what].show)(v);
