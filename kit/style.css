@@ -279,8 +279,6 @@ body.carried :is(.caption, .names, .big-ask, .foot, .link, .spine-take) { opacit
 /* the machines, side by side: a name, how fast it writes, and a line as long as that is beside the fastest */
 /* a small table: the machines and what they are judged by, one measure at a time, with a line under each number: blue where more is good, red where it is not */
 .race { --run: 35px; margin-top: 10px; display: flex; flex-direction: column; }
-body.stack:not(.whole) .race-heads { order: -2; }
-body.stack:not(.whole) .control:not(.has-change) .run[aria-pressed="true"] { order: -1; }   /* on its own plate a machine comes first */
 .race-heads, .run { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; box-sizing: border-box; flex: none; }
 .race-heads { height: 20px; align-items: baseline; } .run { height: var(--run); }
 .race-heads { margin: 0; font-size: 13px; color: var(--quiet); text-align: right; white-space: nowrap; }
