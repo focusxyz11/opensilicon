@@ -21,7 +21,7 @@ export default {
   },
   cutaway: {
     name: 'Keep, or hurry',
-    lead: 'Drag the gate up or down. Drag an end in or out.',
+    lead: 'Drag the gate, or an end.',
     body: [
       'This is a switch as a memory factory makes it, cut open. [[Its gate|pull]] lies flat on the silicon, on [[a skin|skin]] that is {skinThen} thick, and [[the way|atoms]] under it is long. Beside it stands [[a fast one|fast]] at the same scale: three thin sheets, held from all sides.',
       'It has two jobs. The first is to keep. A number in memory is a little charge in [[a store|store]], and only a shut switch holds it there. No switch shuts quite tight, so some of the charge runs off. That is why memory is read and written back all over again, every {refresh}. What is left by then has to be enough to be read.',
@@ -46,16 +46,16 @@ export default {
     to: { name: 'the other end', line: 'Fewer arrive, and later.' },
     atoms: { name: 'the silicon', line: 'One flat piece, and the current stays at its surface.' },
     store: { name: 'what it keeps', line: 'A number, as charge. {keepLeft} is left when memory is written anew, after {refresh}.' },
-    wire: { name: 'its wire', line: 'It has to be filled. While the fast switch fills its own, this one gets to {keepFull}.' },
+    wire: { name: 'its wire', line: 'It has to be filled. This switch is {keepLonger}: when the other is done it is at {keepFull}.' },
     fast: { name: 'a fast switch', line: 'The one under a fast adder, at the same scale. Its wire is full.' }
   },
   /* cut open: what the names say, what happens, and what a click does */
   keep: {
-    store: 'its number: {keepLeft}',
-    wire: 'its wire: {keepFull}',
+    store: 'number: {keepLeft}',
+    wire: 'wire: {keepFull}',
     fast: 'a fast one',
     skin: 'skin: {skinNow}',
-    telling: '{keepLonger} · half forgotten in {keepHalf}',
+    telling: 'half forgotten in {keepHalf}',
     longer: '{n} times as slow',
     asQuick: 'as quick as the fast one',
     second: 'a second',

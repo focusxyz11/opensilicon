@@ -54,7 +54,7 @@ export const SLIDERS = [
   { id: 'far', at: [], min: 0, max: 20, start: 1, grid: 1, steps: 20, show: String }
 ];
 /* where nothing answers to a slider there is none: the picture has a grip of its own */
-export const NONE = ['atom/larger', 'atom/idea'];
+export const NONE = ['atom/larger', 'atom/idea', 'switch/cutaway~adds'];
 
 export const PULL = Object.fromEntries(SLIDERS.map(s => [s.id, s]));
 /* where a place on the slider is, 0 to 1, and what stands there; a road next to today's is today's */
