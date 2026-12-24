@@ -28,9 +28,23 @@ export function createCrystal(stage) {
   const slices = Array.from({ length: SLICES }, () => add(new THREE.CylinderGeometry(R, R, 1, 72), steel.clone()));
   const glow = add(new THREE.CylinderGeometry(R + 0.05, R + 0.05, 1, 72, 1, true), new THREE.MeshBasicMaterial({ color: HEATS[1], transparent: true, opacity: 0.4, depthWrite: false }), false);
   group.visible = false;
+  let lies = {};
 
   return {
     group, way: WAY,
+    /* what can be looked at closely, and where it lies just now. The pot and the heater are looked through: they are taken at their rims */
+    things() {
+      const { level, top, wide, body, gone, melted, saw, from, to } = lies, out = [], add = (id, boxes, more) => out.push({ id, boxes, ...more }), round = (r, y0, y1, n = 10) => Array.from({ length: n }, (_, k) => { const a = Math.PI / 2 * (k + 1) / n, w = r * Math.sin(a), d = r * Math.cos(a - Math.PI / 4 / n); return [-w, w, y0, y1, -d, d]; }), wall = r => [[-r, r, -r, -r + 4], [-r, r, r - 4, r], [-r, -r + 4, -r, r], [r - 4, r, -r, r]];
+      if (gone < 0.5) {
+        add('pot', round(POT + 1.6, -19.4, 4.1), { grip: wall(POT + 1.4).map(([a, b, c, d]) => [a, b, level + 1, 4, c, d]), soft: 1, entire: true });
+        add('heater', [[-RIM - 3, RIM + 3, -22, 1, -RIM - 3, RIM + 3]], { grip: wall(RIM + 3).filter(w => w[3] < RIM).map(([a, b, c, d]) => [a, b, -22, 1, c, d]), soft: 2, entire: true });
+        if (melted < 0.85) add('lumps', [[-14.5, 14.5, -18, 1, -14.5, 14.5]]); else add('melt', round(POT - 0.2, -17.2, level + 0.1), { soft: 0.5 });
+        add('seed', [[-0.8, 0.8, top, top + 6, -0.8, 0.8]], { grip: [[-2, 2, top, top + 12, -2, 2]], least: 0.5 });
+        if (body > 3) { add('edge', round(15.3 * wide, level + 0.6, level + 1 + Math.min(4, body))); add('crystal', round((R + 0.1) * wide, level + 1, level + 1 + body + NECK * wide)); }
+      }
+      if (saw > 0.1) { const r = 1.55 * R; add('wafer', round(r, from, to)); }
+      return out;
+    },
     update({ i, p }) {
       const on = k => (i > k ? 1 : i === k ? p : 0), melted = smooth(0.1, 0.95, on(0)), dip = smooth(0, 0.9, on(1)), long = smooth(0, 1, on(2)) * LONG, saw = smooth(0, 1, on(3)), one = smooth(0, 1, on(4)), gone = smooth(0, 0.28, on(3));
       for (const m of [pot, outer, melt]) m.visible = gone < 1;
@@ -62,6 +76,7 @@ export function createCrystal(stage) {
         s.scale.x = s.scale.z = wide * (mine ? mix(1, 1.55, one) : 1);
       });
       glow.visible = body > 1 && gone < 1; glow.scale.y = Math.min(7, body); glow.position.y = level + 1 + glow.scale.y / 2; glow.scale.x = glow.scale.z = wide; glow.material.opacity = 0.42 * (1 - gone);
+      { const k = [...slices.keys()].filter(k => slices[k].visible && slices[k].material.opacity > 0.3).map(k => slices[k].position.y); lies = { level, top, wide, body, gone, melted, saw, from: Math.min(...k, 1e3) - 0.6, to: Math.max(...k, -1e3) + 0.6 }; }
       const high = mix(mix(58, 116, smooth(0, 1, grown)), mix(86, 34, one), gone), mid = mix(mix(4, 30, smooth(0, 1, grown)), 36 - 6 * one, gone);
       return { high, broad: mix(60, 56, one), mid, deep: 40, tilt: mix(0.3, 0.62, one), turn: 0.4 };
     }

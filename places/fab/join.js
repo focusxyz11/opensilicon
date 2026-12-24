@@ -24,8 +24,10 @@ export function createJoin(stage, kit) {
   });
   group.visible = false;
   let clock = 0;
+  const whose = home.map((q, i) => { const c = comes[i], x = (q[0] + q[1]) / 2, z = (q[4] + q[5]) / 2; if (!c) return 'silicon'; if (c.step === 3) return 'board'; if (c.draws) return `road ${(x > 0 ? 3 : 0) + Math.round(z / 11.4) + 1}`; return c.step === 1 ? 'chip' : x > 0 && Math.round(z / 11.4) < 0 ? 'blank' : `memory ${(x > 0 ? 3 : 0) + Math.round(z / 11.4) + 1}`; });
   return {
     group, way: WAY, round: () => 0,
+    things() { const all = {}; home.forEach((_, k) => { const q = b.box(k); if (q) (all[whose[k]] ??= []).push(q); }); return Object.entries(all).map(([k, boxes]) => { const [id, n] = k.split(' '); return { id, n: n === undefined ? undefined : Number(n), boxes, entire: id === 'board' || id === 'silicon' }; }); },
     update({ i, p }, { dt = 0 } = {}) {
       clock += dt;
       const on = k => (i > k ? 1 : i === k ? p : 0), live = i === 4 ? smooth(0, 0.3, p) : 0;

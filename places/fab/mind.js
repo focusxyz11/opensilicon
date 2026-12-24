@@ -28,17 +28,22 @@ export function createMind(stage, kit) {
   far.forEach((f, n) => rest.setColorAt(n, tone.copy(cream).lerp(paper, 0.25 + 0.7 * smooth(0.1, 1, f[2]))));
   const plain = m => { m.color.set('#ffffff'); m.userData.side.set('#e9e6de'); m.opacity = 1; };
   group.visible = false;
-  let clock = 0, start = 0, said = [], names = [], gone = false;
+  let clock = 0, start = 0, said = [], names = [], gone = false, knows = numbersAt(0), stands = [], tiles = [];
 
   return {
     group, way: WAY, round: () => 0,
     /* a word of the row that is clicked: it goes on from there */
     ask(k) { start = k; clock = 0; },
     say: () => (gone ? [] : said),
+    /* every number, by its place, and the others round them */
+    things: () => [...stands.map((b, n) => ({ id: 'number', n, boxes: [b], least: 0.5 })), ...(tiles.length ? [{ id: 'others', boxes: tiles, entire: true }] : [])],
+    /* what a number says just now: after which word, which comes, and how likely */
+    tells: n => { const r = Math.floor(n / WORDS), k = n % WORDS; return { row: r, column: k, chance: chancesOf(knows, r)[k] }; },
     names: () => names,
     update({ i, p }, { dt = 0, still = false, small = false } = {}) {
       clock += dt;
       const read = readAt(i, p), whole = Math.floor(read), part = read - whole, a = numbersAt(whole), c = numbersAt(Math.min(LAST, whole + 1)), w = Array.from(a, (v, n) => mix(v, c[n], smooth(0.45, 0.95, part)));
+      knows = w; stands = []; tiles = [];
       const up = i ? 1 : smooth(0.05, 0.9, p), back = i === 4 ? smooth(0, 1, p) : 0;
       said = saysFrom(whole, start); gone = back > 0.02;
       /* which row is in use: the pair that is being read, or the word its own sentence has come to */
@@ -46,7 +51,7 @@ export function createMind(stage, kit) {
       const guess = chancesOf(w, pair[0]), show = (i > 0 || p > 0.9 ? 1 : 0) * (1 - smooth(0, 0.3, back)) * f;
       for (let r = 0; r < WORDS; r++) for (let k = 0; k < WORDS; k++) {
         const n = r * WORDS + k, h = mix(8, tall(w[n]), smooth(0.04 * (r + k) / 2, 0.04 * (r + k) / 2 + 0.6, up)), x = placeOf(k), z = placeOf(r), mine = r === pair[0];
-        kit.set(bars, n, [x - HALF, x + HALF, 0, h, z - HALF, z + HALF]);
+        kit.set(bars, n, stands[n] = [x - HALF, x + HALF, 0, h, z - HALF, z + HALF]);
         tone.copy(cream);
         if (mine) tone.lerp(pale, show).lerp(blue, show * Math.min(1, 1.15 * guess[k]));
         /* what really came is told to it, in the colour of numbers on their way: this one is pulled up, its row goes down */
@@ -56,7 +61,7 @@ export function createMind(stage, kit) {
       kit.sent(bars); bars.instanceColor.needsUpdate = true;
       const g = WIDE / 2 - 2; kit.set(base, 0, [-g, g, -2, 0, -g, g]); kit.sent(base); base.instanceColor.needsUpdate = true;
       rest.visible = back > 0.01;
-      if (rest.visible) { far.forEach(([x, z, d], n) => { const s = smooth(d * 0.7, d * 0.7 + 0.3, back) * (1 - 0.45 * smooth(0.5, 1, d)); kit.set(rest, n, s > 0.01 ? [x * WIDE - g * s, x * WIDE + g * s, -2, 5, z * WIDE - g * s, z * WIDE + g * s] : null); }); kit.sent(rest); rest.instanceColor.needsUpdate = true; }
+      if (rest.visible) { far.forEach(([x, z, d], n) => { const s = smooth(d * 0.7, d * 0.7 + 0.3, back) * (1 - 0.45 * smooth(0.5, 1, d)); const q = [x * WIDE - g * s, x * WIDE + g * s, -2, 5, z * WIDE - g * s, z * WIDE + g * s]; if (s > 0.01) tiles.push(q); kit.set(rest, n, s > 0.01 ? q : null); }); kit.sent(rest); rest.instanceColor.needsUpdate = true; }
       for (const m of [look, base.material, rest.material]) plain(m);
       const names_ = (1 - smooth(0, 0.15, back)) * smooth(0, 0.5, up + 0.3);
       names = names_ > 0 ? [...Array(WORDS).keys()].flatMap(k => [

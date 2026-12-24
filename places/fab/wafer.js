@@ -33,9 +33,17 @@ export function createWafer(stage, kit) {
   light.renderOrder = 5;
   mask.material.transparent = true;
   group.visible = false;
+  let lies = { dice: [], mask: null };
 
   return {
     group, way: WAY,
+    /* what can be looked at closely; a chip by its number, n */
+    things() {
+      const out = lies.dice.flatMap((b, n) => (b ? [{ id: lies.tried && BAD[n] ? 'bad' : 'chip', n, boxes: [b], least: 0.55 }] : []));
+      if (lies.mask) { const [x, z, w, o, H] = lies.mask; out.push({ id: 'mask', boxes: [[x - w, x + w, H, H + 2.5, z - w, z + w]] }, { id: 'light', boxes: [[x - o, x + o, 1, H + 40, z - o, z + o]], soft: 1 }); }
+      if (lies.rim) out.push({ id: 'rim', boxes: [[-R, R, -THICK, 0.05, -R, R]], soft: 2, entire: true });
+      return out;
+    },
     /* the layer that is being printed, out of all: for the words */
     round: (i, p, all) => (i < 2 ? 1 : i === 2 ? Math.max(2, Math.round(1 + (all - 1) * p)) : all),
     update({ i, p }) {
@@ -45,6 +53,7 @@ export function createWafer(stage, kit) {
       DICE.forEach((d, n) => {
         const mine = n === CHOSEN, x = d.x * spread, z = d.z * spread, seen = smooth(n, n + 1, shots), out = mine ? 0 : pick, y0 = 0, tall = 0.6 + 1.6 * again + (cut > 0 ? 2 * cut : 0), up = mine ? pick * 70 : 0, k = mine ? mix(1, 3.1, pick) : 1, s = SIDE / 2 * k, cx = mine ? mix(x, 0, pick) : x, cz = mine ? mix(z, 0, pick) : z;
         const fall = BAD[n] ? smooth(0.15, 0.85, tried) : 0;
+        lies.dice[n] = seen > 0.01 && out < 0.6 ? [cx - s, cx + s, y0 + up, y0 + up + (tall + (again > 0.02 ? 1.1 : 0)) * k, cz - s, cz + s] : null;
         kit.set(dice, n, seen > 0.01 ? [cx - s, cx + s, y0 + up, y0 + up + tall * k * mix(1, 0.7, out), cz - s, cz + s] : null);
         const now = Math.max(i === 1 ? 1 - Math.abs(shots - n - 0.6) / 1.1 : 0, 1 - Math.abs(sweep - n) / 3, 0) * (i < 3 ? 1 : 0);
         tone.copy(blank).lerp(done, again).lerp(lit, Math.min(1, now)).lerp(bad, fall).lerp(blank, 0.55 * out);
@@ -59,6 +68,7 @@ export function createWafer(stage, kit) {
       const at = i === 1 ? DICE[Math.min(N - 1, Math.floor(shots))] : null, near = i === 1 ? smooth(0, 0.03, p) * (1 - smooth(0.97, 1, p)) : 0, next = at && DICE[Math.min(N - 1, Math.floor(shots) + 1)], f = smooth(0.7, 1, shots % 1), mx = at ? mix(at.x, next.x, f) : 0, mz = at ? mix(at.z, next.z, f) : 0, H = 74, w = SIDE * 1.15, o = SIDE * 0.5;
       [[-w, w, -w, -o], [-w, w, o, w], [-w, -o, -o, o], [o, w, -o, o]].forEach((r, n) => kit.set(mask, n, near > 0.01 ? [mx + r[0], mx + r[1], H, H + 2.5, mz + r[2], mz + r[3]] : null));
       kit.sent(mask); dress(mask.material, THREE); mask.material.opacity = near;
+      lies.mask = near > 0.5 ? [mx, mz, w, o, H] : null; lies.tried = tried > 0.6; lies.rim = disc.visible && cut < 0.6;
       light.visible = near > 0.01; light.scale.set(SIDE, H + 40, SIDE); light.position.set(mx, (H + 40) / 2, mz); light.material.opacity = 0.42 * near * (1 - f);
       return { high: mix(mix(40, 90, near), 90, pick), broad: mix(320 * spread, 330, pick), mid: mix(mix(0, 26, near), 34, pick), deep: 320, tilt: mix(0.72, 0.5, pick), turn: 0.3 };
     }

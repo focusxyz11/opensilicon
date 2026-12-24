@@ -21,6 +21,10 @@ import { making } from '../engines/data/making.js';
 import { DIE } from '../places/chip/size.js';
 import { LAYERS as STACK } from '../lab/atlas.js';
 import W from '../words/en/fab.js';
+import TOLD from '../words/en/stories/fab.js';
+import { THINGS as MADE, partsOf } from '../fab/things.js';
+import { THINGS } from '../lab/things.js';
+import { plain } from '../fab/closer.js';
 
 const solid = MATTER.filter(m => m !== 'light' && m !== 'mask');
 const both = (a, b, k) => Math.max(0, Math.min(a[k + 1], b[k + 1]) - Math.max(a[k], b[k]));
@@ -77,12 +81,38 @@ test('one law judges every order of floors; more than one way wins, and none is 
 
 test('every step, matter and floor has its words, no number is typed into them, and every fact has a source', () => {
   for (const s of STEPS) assert.ok((s.layer === undefined ? W.steps[s.id] : W.loops[s.kind])?.lead, s.id);
-  for (const m of MATTER.filter(m => m !== 'light')) assert.ok(W.matter[m]?.line, m);
+  for (const m of MATTER.filter(m => m !== 'light')) assert.ok(TOLD.spot[m]?.is, m);
   for (const k of KINDS) assert.ok(W.floors[k]?.tells, k);
   const app = ['../fab/app.js', '../fab/line.js'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n'), known = new Set([...app.matchAll(/(\w+)(?=: |,| \}|\})/g)].map(m => m[1]));
-  const walk = (o, at = '') => { for (const [k, v] of Object.entries(o)) { if (typeof v === 'object') { walk(v, `${at}${k}.`); continue; } assert.doesNotMatch(v.replace('2 nm test chip', '').replace("Intel 4's", '').replace('2022', ''), /\d/, `${at}${k} types a number`); for (const [, b] of v.matchAll(/\{(\w+)\}/g)) assert.ok(known.has(b), `${at}${k}: {${b}}`); if (/\.lead$/.test(at + k)) assert.ok(v.split(/\s+/).length <= 18, `${at}${k} is long`); } };
-  walk(W);
+  const walk = (o, at = '') => { for (const [k, v] of Object.entries(o)) { if (typeof v === 'object') { walk(v, `${at}${k}.`); continue; } assert.doesNotMatch(v.replace('2 nm test chip', '').replace("Intel 4's", '').replace('2022', ''), /\d/, `${at}${k} types a number`); for (const [, b] of v.matchAll(/\{(\w+)\}/g)) assert.ok(known.has(b), `${at}${k}: {${b}}`); if (/\.lead$/.test(at + k)) assert.ok(plain(v).split(/\s+/).length <= 18, `${at}${k} is long`); } };
+  walk(W); walk(TOLD);
   for (const f of MAKING) { assert.ok(W.sources[f.id], f.id); assert.match(f.url, /^https:/); assert.ok(f.source && f.verified && f.kind); }
+});
+
+test('what is made can be looked at closely: a short story for every thing, and every way on leads somewhere', () => {
+  const ways = { crystal, wafer, box, join, mind }, TIE = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, tiesIn = t => [...t.matchAll(TIE)].map(([, w, id]) => (id ?? w).toLowerCase());
+  const steps = [...STEPS.map(s => s.id + (s.layer === undefined ? '' : `-${s.layer + 1}`))], isStep = (room, h) => (room === 'spot' ? steps.includes(h) : ways[room].ids.includes(h));
+  assert.deepEqual(Object.keys(MADE), Object.keys(TOLD));
+  for (const [room, things] of Object.entries(MADE)) {
+    assert.deepEqual(Object.keys(things).sort(), Object.keys(TOLD[room]).sort(), room);
+    for (const [id, { by, of, ways: on }] of Object.entries(things)) {
+      const at = `${room}.${id}`, story = TOLD[room][id], said = ['is', 'now', 'without', 'guess'].filter(k => story[k]).map(k => story[k]).join(' ');
+      assert.ok(story.is && (story.name || W.line.kinds[id] || W.line.houses[id]), at);
+      assert.ok(plain(said).split(/\s+/).length < 60, `${at} is long`);
+      assert.ok(tiesIn(said).length || /^\{/.test(said), `${at} touches nothing`);
+      for (const to of tiesIn(said)) assert.ok(to !== id && things[to], `${at} leads to ${to}`);
+      if (by) assert.ok(isStep(room, by), `${at} comes in ${by}`);
+      if (of) assert.ok(W.line.kinds[of], at);
+      assert.ok(on.length, `${at} leads nowhere`);
+      for (const to of on) {
+        if (!to.startsWith('#')) { const [a, k] = to.split('.'); assert.ok(THINGS[a] && (!k || THINGS[a].split(' ').includes(k)), `${at}: ${to}`); continue; }
+        const p = partsOf(to);
+        if (p.room === 'line') assert.ok(!p.id || MADE.line[p.id], `${at}: ${to}`); else if (p.room !== 'order') assert.ok(isStep(p.room, p.step) && (!p.id || MADE[p.room][p.id]), `${at}: ${to}`);
+      }
+    }
+  }
+  /* and every thing that a sentence under the picture names is there */
+  for (const [room, own] of [['crystal', W.crystal.steps], ['wafer', W.wafer.steps], ['box', W.box.steps], ['join', W.join.steps], ['mind', W.mind.steps], ['spot', { ...W.steps, ...W.loops }]]) for (const [k, s] of Object.entries(own)) for (const to of tiesIn(s.lead)) assert.ok(MADE[room][to], `${room}.${k} leads to ${to}`);
 });
 
 test('a rectangle with holes keeps its size', () => {

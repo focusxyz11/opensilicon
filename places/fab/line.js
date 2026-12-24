@@ -150,8 +150,28 @@ export function createLine(stage, kit) {
     if (g.ride < 1) { const [x, z] = onTrack(g.from + g.long * g.ride); return { x, y: HIGH - 2.5, z, rides: true }; }
     return { x: p.x, y: 1.1, z: p.z + p.to * 5.3, at: g.slot, inside: true };
   }
-  /* the machine a ray meets, or null */
-  const hits = Array.from({ length: PLACES }, (_, i) => { const p = standAt(i); return [p.x - HALF[0], p.x + HALF[0], 0, TOP, p.z - HALF[1], p.z + HALF[1]]; });
+  /* the machine a ray meets, or null; open, it is higher */
+  const hits = Array.from({ length: PLACES }, (_, i) => { const p = standAt(i); return [p.x - HALF[0], p.x + HALF[0], 0, TOP, p.z - HALF[1], p.z + HALF[1]]; }), wholeOf = i => { const p = standAt(i); return [p.x - 6.7, p.x + 6.7, 0.02, 9, p.z - (p.to > 0 ? 5.3 : 6.1), p.z + (p.to > 0 ? 6.1 : 5.3)]; };
+  let lies = { cars: [], shelves: [], people: [], xM: 0, xP: 0, films: 0 };
+  /* everything else that can be looked at closely, and where it lies just now. Of what runs on over the whole floor the place that was meant is shown; what hangs before a machine is taken only beside it */
+  function things() {
+    const lot = (id, x, z, high) => ({ id, boxes: [[x - 12, x + 12, -0.05, high, z - 13, z + 13]], entire: true }), far = houseAt(1), out = [];
+    out.push(lot('masks', lies.xM, BACK, 6), lot('pack', lies.xP, BACK, 7), lot('crystal', -far, FRONT, 12), lot('hall', far, FRONT, 9.5), { id: 'chip', boxes: [[YARD[0] - 13, YARD[0] + 13, YARD[1] - 1, YARD[1] + 4 + lies.films * 0.36, YARD[2] - 9.5, YARD[2] + 9.5]], entire: true });
+    out.push({ id: 'track', boxes: [...[-AISLE, AISLE].map(z => [-SIDE - 0.3, SIDE + 0.3, HIGH - 0.05, HIGH + 0.45, z - 0.3, z + 0.3]), ...[-SIDE, SIDE].map(x => [x - 0.3, x + 0.3, HIGH - 0.05, HIGH + 0.45, -AISLE, AISLE]), ...lies.cars], soft: 1 });
+    lies.shelves.forEach((b, i) => { if (b) out.push({ id: 'waits', n: i, boxes: [b], soft: 1 }); });
+    out.push({ id: 'pumps', boxes: [[-45, 45, BELOW + 0.05, -1.1, 24.9, 30.6]] }, { id: 'fans', boxes: [[-46.2, 46.2, 11, 12.5, -FAB[1] - 0.9, -FAB[1] + 5.1]] });
+    lies.people.forEach(([x, z], n) => out.push({ id: 'people', n, boxes: [[x - 0.5, x + 0.5, 0.05, 1.9, z - 0.5, z + 0.5]], grip: [[x - 1.1, x + 1.1, 0, 2.3, z - 1.1, z + 1.1]] }));
+    return out;
+  }
+  /* the parts of a machine that stands open, in its own measure (places/fab/machines.js) */
+  const PARTS = {
+    cover: { shower: [-3, 3].map(x => [x - 2, x + 2, 5.95, 7.7, -3.3, 0.7]), film: [-3, 3].map(x => [x - 2.05, x + 2.05, 2.45, 3.2, -3.35, 0.75]) },
+    print: { drawing: [[-3.8, 0.4, 7.35, 7.7, -3.25, 0.25]], lens: [[-3.25, -0.15, 3.55, 5.95, -3.05, 0.05]], stage: [[-6.2, 2.9, 0.9, 1.45, -5.2, 2.2]] },
+    carve: { glow: [-3.1, 3.1].map(x => [x - 1.95, x + 1.95, 3.5, 6.55, -3.25, 0.65]), trench: [-3.1, 3.1].map(x => [x - 2.15, x + 2.15, 2.45, 3.4, -3.45, 0.85]) },
+    fill: { bath: [0, 1, 2, 3].map(n => [-4.35 + n * 2.9 - 1.4, -4.35 + n * 2.9 + 1.4, 0, 2.3, -2.3, 0.5]) },
+    polish: { pad: [0, 1, 2].map(n => [-3.9 + n * 3.9 - 1.87, -3.9 + n * 3.9 + 1.87, 0, 1.95, -2.7, 1.1]), head: [0, 1, 2].map(n => [-3.9 + n * 3.9 - 1.8, -3.9 + n * 3.9 + 1.1, 1.96, 4.6, -1.8, 0.2]) }
+  };
+  const partsOf = (i, kind) => { const p = standAt(i); return Object.entries(PARTS[kind]).map(([id, list]) => ({ id, boxes: list.map(([a, b, y0, y1, c, d]) => (p.to > 0 ? [p.x + a, p.x + b, y0, y1, p.z + c, p.z + d] : [p.x - b, p.x - a, y0, y1, p.z - d, p.z - c])) })); };
   /* the part of the floor that matters now: the machine at work, the one before it, and what stands around them */
   function part(g) {
     if (!g || g.slot === null || g.slot === undefined) return { x: 0, z: 0, broad: 98, deep: 64, high: 14, mid: 2 };
@@ -165,10 +185,10 @@ export function createLine(stage, kit) {
     pick: (o, d) => first(o, d, hits)?.i ?? null, nameAt: i => { const p = standAt(i); return [p.x, 9.5, p.z]; },
     /* the machines a row of kinds goes to, one after another, always the next one on the track */
     route: stopsOf,
-    boxOf: i => hits[i],
+    boxOf: i => hits[i], wholeOf, things, partsOf,
     /* carry the machine at place i, over x, z of the floor; null: set it down. trade: two machines change places */
     carry(i, x, z) { carried = i; hand = i === null ? null : [x, z]; }, trade,
-    /* opened: the machine that is gone into, or null; near: how far, 0 to 1. guide: when it stands beside a picture of the chip:
+    /* opened: the machine that stands open, or null; near: how far, 0 to 1. guide: when it stands beside a picture of the chip:
        where that is being made, { slot, was, from, long, ride } or { house }; all else steps back */
     update(state, { dt = 0, still = false, day = 0, opened = null, near = 0, guide = null } = {}) {
       clock += still ? 0 : dt;
@@ -178,8 +198,8 @@ export function createLine(stage, kit) {
       const house = (id, x, z) => { at(x, 0, z); pen.fade = guide ? (guide.house === id ? 0 : guide.calm) : quiet; HOUSES[id](t); };
       if (guide?.house === 'taught') { pen.fade = 0; at(0, 0, 0); HOUSES.taught(t); last(); return { l, broad: 1, high: 1, deep: 1, mid: 0, tilt: 0.7, turn: 0.17, at: {}, spots: {}, view: { x: 0, z: 0, broad: 64, deep: 44, high: 12, mid: 3 } }; }
       at(0, 0, 0);
-      /* gone into one machine, all the others step back */
-      const quiet = guide ? guide.calm : 0.78 * smooth(0.2, 1, near), gone = 1 - smooth(0.3, 0.9, near);
+      /* beside the picture of a chip all but the machine at work steps back; over an open machine the track is taken away */
+      const quiet = guide ? guide.calm : 0, gone = opened === null ? 1 : 1 - smooth(0.3, 0.9, near);
       pen.fade = quiet;
       /* the ground it stands on; a house beside it stands on the same: one roof */
       const x0 = state.masks > 0 ? -FAB[0] : xM - HOUSE[0], x1 = state.pack > 0 ? FAB[0] : xP + HOUSE[0], back = -FAB[1] - 7;
@@ -223,9 +243,11 @@ export function createLine(stage, kit) {
         /* and what waits hangs beside the track, and when that is full stands in the aisle: as many wafers as the law of queues says */
         const many = l.missing.length ? 0 : Math.min(HOLDS, 9 * (l.waits[s.kind] * l.wafers / l.count[s.kind]) / ref * BOX / state.together) * gone, side = p.z > p.aisle ? 1 : -1, high = tall + 0.22, levels = Math.max(1, Math.floor(4.4 / high)), shelf = COLS * levels;
         at(0, 0, 0);
+        lies.shelves[i] = null;
         for (let n = 0; n < many; n++) {
           const q = smooth(0, 1, Math.min(1, many - n)), up = n < shelf, c = (n % COLS) - 3, lev = Math.floor((up ? n : n - shelf) / COLS), x = p.x + c * 2.1, y = up ? HIGH - 1 - (lev + 1) * high : lev * high, z = p.aisle + side * (up ? 2.1 : 1);
           pen.box('box', x - 0.85, x + 0.85, y, y + tall, z - 0.75, z + 0.75, q);
+          { const w = lies.shelves[i], b = [x - 0.9, x + 0.9, y - 0.05, y + tall + 0.05, z - 0.8, z + 0.8]; lies.shelves[i] = w && up ? w.map((v, k) => (k % 2 ? Math.max(v, b[k]) : Math.min(v, b[k]))) : w ?? b; }
           if (up && lev === 0) pen.box('dark', x - 0.1, x + 0.1, HIGH - 1, HIGH, z - 0.1, z + 0.1, q);
         }
       }
@@ -242,10 +264,12 @@ export function createLine(stage, kit) {
       /* the cars on the track: as many as there are boxes to move, most with one, some on their way to fetch one */
       at(0, 0, 0);
       const cars = Math.round(Math.max(4, Math.min(26, 13 * l.wafers * Math.sqrt(BOX / state.together))));
-      for (let n = 0; n < cars; n++) { const [x, z] = onTrack(n / cars + t * 0.012); pen.box('grey', x - 0.9, x + 0.9, HIGH - 0.7, HIGH, z - 0.6, z + 0.6, gone); if (n % 4) pen.box('box', x - 0.85, x + 0.85, HIGH - 0.8 - tall, HIGH - 0.8, z - 0.75, z + 0.75, gone); }
+      lies.cars = [];
+      for (let n = 0; n < cars; n++) { const [x, z] = onTrack(n / cars + t * 0.012); lies.cars.push([x - 1, x + 1, HIGH - 0.9 - (n % 4 ? tall : 0), HIGH + 0.05, z - 0.85, z + 0.85]); pen.box('grey', x - 0.9, x + 0.9, HIGH - 0.7, HIGH, z - 0.6, z + 0.6, gone); if (n % 4) pen.box('box', x - 0.85, x + 0.85, HIGH - 0.8 - tall, HIGH - 0.8, z - 0.75, z + 0.75, gone); }
       /* the few people there are, to show how large it is */
-      for (const [n, [x, z]] of [[-28, -15.8], [-6, -14], [20, -15.6], [-20, 14.4], [9, 15.6], [31, 14.2]].entries()) { const px = x + Math.sin(t * 0.16 + n * 2) * 5; pen.round('suit', px, z, 0.46, 0, 1.35); pen.round('suit', px, z, 0.36, 1.35, 1.6); pen.round('face', px, z, 0.24, 1.6, 1.85); }
+      for (const [n, [x, z]] of [[-28, -15.8], [-6, -14], [20, -15.6], [-20, 14.4], [9, 15.6], [31, 14.2]].entries()) { const px = x + Math.sin(t * 0.16 + n * 2) * 5; lies.people[n] = [px, z]; pen.round('suit', px, z, 0.46, 0, 1.35); pen.round('suit', px, z, 0.36, 1.35, 1.6); pen.round('face', px, z, 0.24, 1.6, 1.85); }
 
+      Object.assign(lies, { xM, xP, films: state.films });
       house('masks', xM, BACK); house('pack', xP, BACK); house('crystal', -xFar, FRONT); house('hall', xFar, FRONT);
       if (!guide) { quietNow = quiet; chip(state.films, holdsOf(state.films) / holdsOf(FILMS)); }
       /* the followed one: a mask, then wafers in their box, then a package */

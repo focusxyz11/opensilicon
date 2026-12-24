@@ -33,8 +33,11 @@ export function createBox(stage, kit) {
   });
   group.visible = false;
   let clock = 0;
+  /* which thing a box belongs to, and which one of its kind: eight packages, eight coolers */
+  const whose = home.map((q, i) => { const c = comes[i], x = (q[0] + q[1]) / 2, z = (q[4] + q[5]) / 2; if (!c) return i === 0 ? 'board' : 'road'; return c.step === 4 ? (x < 0 ? 'supply' : 'port') : c.step === 3 ? 'between' : `${c.step === 2 ? 'cooler' : 'package'} ${[-25, -10, 5, 20].findIndex(c => Math.abs(c - x) < 7) + (z > 0 ? 4 : 0)}`; });
   return {
     group, way: WAY, round: () => 0,
+    things() { const all = {}; home.forEach((_, k) => { const q = b.box(k); if (q) (all[whose[k]] ??= []).push(q); }); return Object.entries(all).map(([k, boxes]) => { const [id, n] = k.split(' '); return { id, n: n === undefined ? undefined : Number(n), boxes, entire: id === 'board' }; }); },
     update({ i, p }, { dt = 0 } = {}) {
       clock += dt;
       const on = k => (i > k ? 1 : i === k ? p : 0), live = i === 5 ? smooth(0, 0.3, p) : 0;
