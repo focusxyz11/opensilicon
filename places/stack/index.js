@@ -75,8 +75,8 @@ export function createStack(stage, kit) {
     /* where a plate's door is, and how much smaller the plate behind it is */
     doorOf: i => ({ at: plate(i).door.at, scale: plate(i).door.wide / WIDE }),
     /* what is seen: open 0, the pile, to 1, the plate `at` alone; only: this plate and nothing else. apart: how far the
-       pile is pulled apart. of: for each layer, which machine's plate lies there */
-    show({ open = 0, at = 0, apart = 1, only = null, of = which }) {
+       pile is pulled apart. frame: how much the frame round a door shows, for it steps back while another thing stands forward. of: for each layer, which machine's plate lies there */
+    show({ open = 0, at = 0, apart = 1, only = null, of = which, frame = 1 }) {
       apartNow = mix(0.3, 1, apart);
       which = of;
       sets.forEach((set, m) => set.forEach((p, i) => {
@@ -99,7 +99,7 @@ export function createStack(stage, kit) {
         const from = corners.map(([sx, sz]) => [a.x + x + sx * w, a.y + y + 0.2, a.z + z + sz * d]), to = corners.map(([sx, sz], k) => { const e = [b.x + sx * (X + 3), b.y + 0.1, b.z + sz * (Z + 3)]; return from[k].map((v, n) => mix(v, e[n], grow)); });
         for (let k = 0; k < 4; k++) { rod(l.mesh, k, from[k], from[(k + 1) % 4], thick); rod(l.mesh, 4 + k, to[k], to[(k + 1) % 4], grow > 0.01 ? thick * 1.25 : 0); rod(l.mesh, 8 + k, from[k], to[k], grow > 0.01 ? thick * 0.42 : 0); }
         l.mesh.instanceMatrix.needsUpdate = true;
-        l.mesh.material.opacity = show * 0.86;
+        l.mesh.material.opacity = show * 0.86 * frame;
       });
     },
     /* the two corners of a plate its names stand beside */

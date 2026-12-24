@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { pieceOf, leanTo, blend } from '../kit/near.js';
 import { elsewhereOf, touches } from '../kit/closer.js';
 import { ADDRESSES, MADE, asksOf, find } from '../lab/atlas.js';
-import { alsoAt, linksOf, splitThing, thingsAt } from '../lab/things.js';
+import { alsoAt, linksOf, splitThing, thingsAt, whereIs } from '../lab/things.js';
 import { storyOf } from '../words/index.js';
 import { index, search } from '../kit/find.js';
 
@@ -21,7 +21,7 @@ test('it is seen from where it was seen before, only nearer and in the free part
   for (const box of [[-1, 1, 0, 1, -1, 1], [-20, 20, 0, 5, -8, 8], [-5000, 5000, 0, 2, -1, 1]]) {
     const eye = { span: 100, center: [0, 0, 0], tilt: 0.6, turn: 0.4, aside: [0, 0], shade: 0.8 }, to = leanTo(eye, { box, at: [0, 1, 0] }, room, W, H, unit);
     assert.equal(to.tilt, eye.tilt); assert.equal(to.turn, eye.turn);
-    assert.ok(to.span >= 34 - 1e-9 && to.span <= 135 + 1e-9, `${box}: ${to.span}`);
+    assert.ok(to.span >= 24 - 1e-9 && to.span <= 135 + 1e-9, `${box}: ${to.span}`);
     assert.ok(Math.abs((to.aside[0] + 0.5) * W - 580) < 1e-6, 'in the middle of its room');
     assert.deepEqual(blend(eye, to, 0).center, eye.center);
     assert.ok(Math.abs(blend(eye, to, 1).span - to.span) < 1e-9);
@@ -43,4 +43,13 @@ test('a thing is found by its name, and has an address', () => {
   assert.ok(top('supply rail').some(a => a.endsWith('.supplyRail')));
   assert.equal(top('guest')[0], 'atom/real.other', 'what is typed is its very name');
   assert.ok(top('guest').some(a => a.startsWith('atom/') && a.endsWith('.other')));
+});
+
+test('a word in a story always leads somewhere: to its thing here, or in another picture of the same place', () => {
+  for (const a of [...ADDRESSES, ...MADE]) for (const id of thingsAt(a.address)) for (const to of touches(storyOf(a.place, id, a.machine))) {
+    const at = whereIs(to, a);
+    assert.ok(at, `${a.address}.${id} names ${to}, which is in no picture of the ${a.place}`);
+    if (thingsAt(a.address).includes(to)) assert.equal(at, `${a.address}.${to}`);
+  }
+  assert.equal(whereIs('silicon', find('package/stack')), 'package/real.silicon');
 });

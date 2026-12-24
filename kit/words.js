@@ -18,7 +18,7 @@
 import { find, asksOf, FINDINGS, MACHINES, MADE, PLACES, HOME, STACK } from '../lab/atlas.js';
 import { linkKey, splitThing, thingsAt } from '../lab/things.js';
 import { elsewhereOf, tellThing, touches } from './closer.js';
-import { lineOf, part, storyOf, takesOf, word, wordsAt } from '../words/index.js';
+import { lineOf, opening, part, storyOf, takesOf, word, wordsAt } from '../words/index.js';
 import { PULL, pulled } from '../lab/numbers.js';
 import { FACTS } from '../engines/data/facts.js';
 
@@ -59,7 +59,7 @@ export function phrase(text) {
 
 /* the numbers of such a sentence, at the world's state: those that can be read, and those that can be pulled */
 export function fillIn(root, values, state) {
-  root.querySelectorAll('.o').forEach(o => { const t = String(values[o.dataset.v] ?? ''); if (o.textContent !== t) o.textContent = t; });
+  root.querySelectorAll('.o').forEach(o => { const t = opening(o.previousSibling?.textContent ?? '', String(values[o.dataset.v] ?? '')); if (o.textContent !== t) o.textContent = t; });
   root.querySelectorAll('.n').forEach(n => { const v = state[n.dataset.k], t = PULL[n.dataset.k].show(v); if (n.textContent !== t) { n.textContent = t; n.setAttribute('aria-valuenow', v); n.setAttribute('aria-valuetext', t); } });
 }
 
@@ -166,7 +166,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   /* what is in it: every place by name, with its findings, to go to any of them */
   start.dataset.side = 'left';
   for (const p of PLACES) { const row = el('div', p.layer === undefined && p.id !== 'whole' ? 'page-row way' : 'page-row'), mine = FINDINGS.filter(f => f.place === p.id && f.machine === 'today'), of = el('p'); mine.forEach(f => of.append(button('', wordsAt(f.address).name, () => to(f.address)))); row.append(el('h4', '', word(`${p.id}.rail`)), of); list.append(row); }
-  for (const m of MACHINES.slice(1)) { const row = el('div', 'page-row machine'), of = el('p'); MADE.filter(f => f.machine === m.id).forEach(f => of.append(button('', word(`${f.place}.rail`), () => to(f.address)))); row.append(el('h4', '', word(`${m.id}.rail`)), of); list.append(row); }
+  for (const m of MACHINES.slice(1)) { const row = el('div', 'page-row machine'), of = el('p'); MADE.filter(f => f.machine === m.id).forEach(f => of.append(button('', f.level === STACK ? word(`${f.place}.rail`) : wordsAt(f.address).name, () => to(f.address)))); row.append(el('h4', '', word(`${m.id}.rail`)), of); list.append(row); }
   page.prepend(start);
   page.append(last);
 
@@ -298,7 +298,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       }
       if (c === shown) return;
       shown = c;
-      follow.hidden = c.level === STACK || !PLACES.find(p => p.id === c.place).follow;
+      follow.hidden = c.level === STACK || c.machine !== 'today' || !PLACES.find(p => p.id === c.place).follow;
       now.classList.add('away');
       clearTimeout(swap);
       swap = setTimeout(() => {

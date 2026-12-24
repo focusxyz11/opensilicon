@@ -186,7 +186,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
         e.append(line, t); names.append(e); barEls.push({ e, line, t });
       }
       list.forEach((b, i) => {
-        const { e, line, t } = barEls[i], show = b.a && b.b && b.w > 0.04;
+        const { e, line, t } = barEls[i], show = b.a && b.b && b.w > 0.04 && !taken.some(r => { const x = (b.a[0] + b.b[0]) / 2, y = (b.a[1] + b.b[1]) / 2; return r.e.style.opacity !== '0' && x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1; });
         e.style.opacity = show ? String(Math.min(1, b.w * b.w * 1.2)) : '0';
         if (!show) return;
         const dx = b.b[0] - b.a[0], dy = b.b[1] - b.a[1], len = Math.hypot(dx, dy);

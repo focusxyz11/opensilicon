@@ -33,7 +33,8 @@ export const THINGS = {
   'atom/real': 'skin silicon other',
   'package/stack~adds': 'memory road rest die',
   'chip/stack~adds': 'banks hands io bank',
-  'blocks/stack~adds': 'memory adders answer gate',
+  'blocks/stack~adds': 'memory store adders total answer gate',
+  'blocks/larger~adds': 'memory row store times adder total time',
   'switch/stack~adds': 'pull skin from to atoms'
 };
 /* What a thing leads to, by its place and key, only where there is something to say. tries: what can be done to it, one of
@@ -110,12 +111,21 @@ export const LINKS = {
   'wiring.guessed': { also: ['topwires/real.signal', 'lowwires/real.published'] },
   'adds.package.memory': { also: ['package/stack.memory', 'chip/stack~adds.bank'] },
   'adds.package.road': { also: ['package/stack.road'] },
-  'adds.blocks.adders': { also: ['blocks/larger.step', 'blocks/stack.adder'] },
+  'adds.blocks.adder': { also: ['blocks/larger.step', 'blocks/idea.adders'] },
+  'adds.blocks.memory': { also: ['blocks/stack.memory', 'chip/stack~adds.banks'] },
+  'adds.blocks.row': { asks: 'efficiency', also: ['chip/stack~adds.banks'] },
+  'adds.blocks.store': { also: ['blocks/idea.room'] },
+  'adds.blocks.times': { also: ['chip/stack.logic'] },
+  'adds.blocks.total': { also: ['blocks/larger.answer'] },
+  'adds.blocks.time': { asks: 'time', also: ['blocks/idea.adders'] },
+  'adds.blocks.answer': { also: ['package/stack~adds.road'] },
+  'adds.blocks.gate': { also: ['gate/larger.output'] },
+  'adds.blocks.adders': { also: ['blocks/larger~adds.adder', 'blocks/larger.step'] },
   'adds.switch.skin': { also: ['switch/larger.oxide', 'atom/real.skin'] },
   'adds.switch.pull': { also: ['switch/stack.pull'] }
 };
 
-import { ADDRESSES, find } from './atlas.js';
+import { ADDRESSES, FINDINGS, find } from './atlas.js';
 
 /* an address and the thing in it: `gate/larger.input` is { address, id } */
 export const splitThing = to => { const [address, id = null] = to.split('.'); return { address, id }; };
@@ -131,4 +141,10 @@ export const linksOf = (address, id) => LINKS[linkKey(address, id)] ?? {};
 export function alsoAt(address, id) {
   const a = find(address), same = a.machine === 'today' ? ADDRESSES.filter(b => b.place === a.place && b.level !== a.level && thingsAt(b.address).includes(id)).map(b => `${b.address}.${id}`) : [];
   return [...new Set([...same, ...(linksOf(address, id).also ?? [])])].filter(to => to !== `${a.place}/${a.level}.${id}`);
+}
+/* where a thing that is named at an address lies: there, else in another picture of the same place, the nearest way of drawing it first; or null */
+export function whereIs(id, a) {
+  if (thingsAt(a.address).includes(id)) return `${a.address}.${id}`;
+  const all = FINDINGS.filter(b => b.place === a.place && !b.follow), i = all.findIndex(b => b.level === a.level && b.machine === a.machine), near = all.map((b, k) => ({ b, k: Math.abs(k - i) + (b.machine === a.machine ? 0 : 100) })).sort((x, y) => x.k - y.k).find(({ b }) => thingsAt(b.address).includes(id));
+  return near ? `${near.b.address}.${id}` : null;
 }

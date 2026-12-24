@@ -41,20 +41,20 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
   host.append(root);
   root.addEventListener('click', e => { const r = e.target.closest?.('.ref'); if (r) onThing(r.dataset.ref); });
   root.addEventListener('keydown', e => { const r = e.target.closest?.('.ref'); if (r && e.key === 'Enter') onThing(r.dataset.ref); });
-  let now = null, swap = 0, fresh = 0, values = {}, state = {}, back = null, does = null;
+  let now = null, swap = 0, fresh = 0, values = {}, state = {}, back = null, doing = null, taking = false;
   function build(t) {
     const a = find(t.address), story = storyOf(a.place, t.key, a.machine), links = linksOf(t.address, t.id), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine);
     inside.replaceChildren(el('h2', '', said.name), tellThing(story, said.line));
     if (story.try) { const p = el('p', 'try'); p.append(phrase(story.try)); inside.append(p); }
-    if (t.act && ('flip' in t.act || 'digit' in t.act)) inside.append(button('do', word('lab.closer.flip'), () => onAct(t.act)));
-    /* or what its place says can be done to it, and once it is done, how to undo it */
-    does = t.act?.says ? button('do', t.act.says(), () => onAct(t.act)) : null;
-    if (does) inside.querySelector('.is').after(does);
+    /* what the hand can do to it comes right after what it is: a flip, or what its place says can be done, and then undone */
+    doing = null;
+    if (t.act && ('flip' in t.act || 'digit' in t.act)) inside.querySelector('.is').after(button('do', word('lab.closer.flip'), () => onAct(t.act)));
+    if (t.act?.says) { doing = button('do', t.act.says(), () => onAct(t.act)); inside.querySelector('.is').after(doing); }
     const ways = el('div', 'ways-on'), into = t.act?.layer !== undefined ? LAYERS[t.act.layer].id : t.act?.go ? find(t.act.go).place : t.act && 'into' in t.act ? 'blocks' : null;
     ways.append(el('p', '', word('lab.page.asks')));
     if (into) ways.append(button('into', word('lab.closer.into', { layer: word(`${into}.rail`) }), () => onAct(t.act)));
     else if (t.act && 'to' in t.act) ways.append(button('into', word('lab.closer.there'), () => onAct(t.act)));
-    for (const to of elsewhereOf(t.address, t.id, t.met, story.try ? 1 : 2)) { const { address, id } = splitThing(to), b = find(address), other = part(b.place, id, values, b.machine), plain = !other.name.includes('{'), k = button('also', plain ? other.name : word(`${b.place}.rail`), () => onThing(to)); k.append(el('small', '', b.machine !== 'today' ? word(`${b.machine}.rail`) : [...(b.place === a.place || !plain ? [] : [word(`${b.place}.rail`)]), word(`lab.levels.${b.level}.name`)].join(' · '))); ways.append(k); }
+    for (const to of elsewhereOf(t.address, t.id, t.met, story.try ? 1 : 2)) { const { address, id } = splitThing(to), b = find(address), other = part(b.place, id, values, b.machine), plain = !other.name.includes('{'), k = button('also', plain ? other.name : word(`${b.place}.rail`), () => onThing(to)); k.append(el('small', '', b.machine !== 'today' ? word(`${b.machine}.rail`) : [...(a.machine === 'today' ? [] : [word('whole.machine')]), ...(b.place === a.place || !plain ? [] : [word(`${b.place}.rail`)]), word(`lab.levels.${b.level}.name`)].join(' · '))); ways.append(k); }
     const q = links.asks ?? t.asks;
     if (q) ways.append(button('asks-big', word(`questions.${q}.ask`), () => onAsk(q)));
     const foot = el('div', 'closer-foot');
@@ -79,12 +79,16 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
       inside.classList.add('away');
       swap = setTimeout(() => { if (now) build(now); inside.classList.remove('away'); }, 170);
     },
+    /* whoever came by keyboard goes on by keyboard, as soon as it can be seen */
+    take() { taking = true; },
     values(v, s) { values = v; state = s; if (now) fillIn(inside, { ...v, ...now.fill }, s); },
     /* how far it is open, 0 to 1, and what the way back is called */
     at(near, to) {
       /* where the column is too short for all of it, the question is left out: it stands over the picture anyway */
       if (now && fresh && near > 0.5 && !--fresh && host.clientWidth > 900 && root.scrollHeight > root.clientHeight + 2) inside.querySelector('.asks-big')?.remove();
-      const v = Math.max(0, near * 2.2 - 1.2).toFixed(3); if (root.style.opacity !== v) { root.style.opacity = v; root.style.visibility = v > 0 ? 'visible' : 'hidden'; } if (does && now?.act?.says && does.textContent !== now.act.says()) does.textContent = now.act.says();
+      if (doing && now?.act?.says) { const t = now.act.says(); if (doing.textContent !== t) doing.textContent = t; }   // it may have been done by hand meanwhile
+      const v = Math.max(0, near * 2.2 - 1.2).toFixed(3); if (root.style.opacity !== v) { root.style.opacity = v; root.style.visibility = v > 0 ? 'visible' : 'hidden'; }
+      if (taking && v > 0.5) { taking = false; inside.querySelector('.ref, button')?.focus({ preventScroll: true }); }
       if (back && now && back.textContent !== to) { back.textContent = to; back.hidden = !to; } }
   };
 }
