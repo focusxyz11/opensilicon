@@ -59,6 +59,7 @@ export function createChip(stage, kit) {
   const plateLook = kit.copy('copper');
   plateLook.transparent = true;
   const plate = kit.mesh(group, 1, plateLook, false);
+  plate.renderOrder = -1;   // before all that stands on it, so that it shows through what fades
 
   /* the other 239 chips. A chip that fails goes dark and settles back into the set; one that wears out goes dull */
   const CHIPS = TRAY.across * TRAY.deep, others = kit.copy('silicon'), faces = kit.copy('coat');
