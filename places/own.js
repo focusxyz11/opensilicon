@@ -20,9 +20,9 @@
      spots(values)   its things and where they lie (kit/things.js)
      values()        may be left out. Numbers and words of its own that change, for the braces in its stories: { name: text }
      bars()          [{ from, to, text, w }]
-   state: { zoom, level, made, weights, style, heat, dt, still, held, into, away, small, size, unit, room, wider, close, set, values,
+   state: { zoom, level, made, weights, style, heat, dt, still, held, into, away, small, size, unit, room, wider, close, set, pull, values,
    wait }.
-   size: the page; unit: how many pixels a span is; room: the part of the page the words leave free; wider: how much
+   set: what every slider is set to (lab/sliders.js); pull(id, value): the hand has set one of them in the picture. size: the page; unit: how many pixels a span is; room: the part of the page the words leave free; wider: how much
    wider than it says every view is made, so that the words have room, for a place that has measured that itself; close: the thing
    that is looked at closely, or null; away: 0 to 1, how far
    the picture has drawn back for the page or a question; wait: how the machine does (engines/wait.js). */

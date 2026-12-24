@@ -40,7 +40,7 @@ export function phrase(text) {
       Object.assign(n.dataset, { k: num[1] });
       n.tabIndex = 0;
       n.setAttribute('role', 'slider');
-      n.setAttribute('aria-label', word(`lab.numbers.${p.name}`));
+      n.setAttribute('aria-label', word(`lab.sliders.${num[1]}.name`));
       n.setAttribute('aria-valuemin', p.min);
       n.setAttribute('aria-valuemax', p.max);
       out.append(n);
