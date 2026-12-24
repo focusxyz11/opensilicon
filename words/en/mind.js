@@ -53,44 +53,11 @@ export default {
   tips: { look: '“{word}” gets {n} in 100 of its look', covered: '“{word}” is covered up', piece: '“{word}”: {n} in 100', ball: 'let it choose' },
   labels: { layers: 'layers of sums', looks: 'looks back', next: 'the next word', words: 'what was said', chances: 'all it could say', drop: 'let it choose' },
   parts: {
-    words: {
-      name: 'the words so far', line: 'Yours, and the ones it has written.',
-      is: 'All it has to go on. It remembers nothing else of you: what is not in this row was never said.',
-      size: 'A real one can look back over {realBack} pieces of words, a few long books.',
-      without: 'With no word before it, it could only say how sentences begin.',
-      try: 'Click one, and it becomes another of its kind.'
-    },
-    layers: {
-      name: 'layers of sums', line: 'Every word goes up through all of them.',
-      is: 'Each layer lets a word look at the others, then changes it a little by what it found.',
-      size: 'The mind this lab follows has {realLayers}, one after the other.',
-      now: 'For one word: {wordSums} small sums, all of them in here.',
-      without: 'With one layer it still finds which word counts. It cannot find why.'
-    },
-    looks: {
-      name: 'looking back', line: 'The thicker, the more that word counts for the next one.',
-      is: 'The last word is held against each one before it. How well the two fit is how much it looks, and all its looks together make one.',
-      size: 'Here there is one look. The mind this lab follows takes {realLooks} for every word.',
-      without: 'Without it, only the last word would count, and after “the” anything could come.',
-      try: 'Click one to cover that word up, and see what changes. Click again to give it back.'
-    },
-    next: {
-      name: 'the next word', line: 'It joins the row, and the next one is worked out.',
-      is: 'Once said, it is a word like all the others. It cannot be taken back, and the next one has to go on from it.',
-      now: 'The machine under this one writes {words} of them a second, for one answer.',
-      without: 'A mind that could not read what it has just said would say the same word forever.'
-    },
-    chances: {
-      name: 'everything it could say', line: 'One piece for each word it knows. The wider, the likelier.',
-      is: 'This is what comes out of a mind: never a word, always a chance for every word it knows.',
-      size: 'Here {tinyWords} pieces. A real one has {realPieces}, and nearly all are too thin to see.',
-      without: 'Always taking the widest is possible too. It is safe, and it soon goes round in circles.',
-      try: 'Click it, and a ball falls. Make it more daring first, and see the thin pieces grow.'
-    },
-    machine: {
-      name: 'the machine', line: 'All of these sums are done here. Click to go down.',
-      is: 'A mind is only numbers. This is what does something with them.',
-      without: 'The numbers can be copied to any other machine, and it is the same mind there.'
-    }
+    words: { name: 'the words so far', line: 'Yours, and the ones it has written.' },
+    layers: { name: 'layers of sums', line: 'Every word goes up through all of them.' },
+    looks: { name: 'looking back', line: 'The thicker, the more that word counts for the next one.' },
+    next: { name: 'the next word', line: 'It joins the row, and the next one is worked out.' },
+    chances: { name: 'everything it could say', line: 'One piece for each word it knows. The wider, the likelier.' },
+    machine: { name: 'the machine', line: 'All of these sums are done here.' }
   }
 };

@@ -15,7 +15,8 @@
                           { o, d, dx, dy }, the ray under the pointer and how many pixels it went; or null, and the drag
                           turns the picture as it does everywhere
      telling()       may be left out. What happens just now, in words, over the caption: { on, text }, or null
-     labels()        [{ id, text, at, w }]
+     labels()        [{ id, text, at, w }], and is: 'does' with do: a function, for a name that is itself something to click
+     spots(values)   its things and where they lie (kit/things.js)
      bars()          [{ from, to, text, w }]
    state: { zoom, level, weights, style, heat, dt, still, held, into, away, small, size, unit, room, set, values, wait }.
    size: the page; unit: how many pixels a span is; room: the part of the page the words leave free; away: 0 to 1, how far

@@ -19,11 +19,15 @@ import { createWords, plateAt } from './words.js';
 import { createFind } from './find.js';
 import { createWays } from './ways.js';
 import { createQuestion, sightAt } from './question.js';
-import { createTouch } from './touch.js';
-import { ADDRESSES, PLACES, LAYERS, DIVE, INSIDE, FINDINGS, MACHINES, QUESTIONS, HOME, STACK, alike, askAt, find, has, of, onStack, placeAt, placesOf, standing, SLIDERS } from '../lab/atlas.js';
+import { createTouch, first as nearest, along } from './touch.js';
+import { createCloser, touches } from './closer.js';
+import { pieceOf, leanTo, blend, createTrail } from './near.js';
+import { byKey, byName as spotNamed } from './things.js';
+import { ADDRESSES, PLACES, LAYERS, DIVE, INSIDE, FINDINGS, MACHINES, QUESTIONS, HOME, STACK, alike, askAt, asksOf, find, has, of, onStack, placeAt, placesOf, standing, SLIDERS } from '../lab/atlas.js';
+import { linksOf, splitThing, thingsAt } from '../lab/things.js';
 import { load, save, elsewhere } from './visit.js';
 import { valuesAt, jobAt, waitAt, volts, wide as roadOf, span as yearsOf } from '../lab/numbers.js';
-import { downOf, labelsOf, part, speak, speaking, takesOf, word, wordsAt } from '../words/index.js';
+import { downOf, labelsOf, part, speak, speaking, storyOf, takesOf, word, wordsAt } from '../words/index.js';
 import { LEVEL_IDS, weightsAt } from './levels.js';
 import { stackStyle, styleAt, quieted } from './styles.js';
 import { createBoxes } from './boxes.js';
@@ -50,6 +54,7 @@ document.documentElement.lang = speaking();
 
 const world = document.getElementById('world');
 world.setAttribute('aria-label', word('lab.frame.world'));
+{ const v = document.createElement('i'); v.className = 'veil'; world.append(v); }   // under the story of a thing the sky is even (kit/style.css)
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let stage;
@@ -111,6 +116,7 @@ function tell() {
   numbers = { ...valuesAt({ ...answer, answers: set.answers, change: { road: set.road, supply: set.supply }, reads, batch, least: Math.min(...needs), most: Math.max(...needs) }), supply: volts(set.supply), road: roadOf(set.road), far: String(set.far), followed: follow };
   job = jobAt(set.far);
   words.values(numbers, set);
+  closer.values(numbers, set);
 }
 function pull(k, v) {
   if (set[k] === v) return;
@@ -130,7 +136,8 @@ const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const toward = (at, how) => { if (at.made && changed()) asItWas(); Object.assign(aim, { up: at.up, open: at.open, deep: at.deep, made: at.made ?? 0 }); if (!at.up) Object.assign(aim, { zoom: at.zoom, level: at.level }); follow = how; };
 const travel = address => { const a = find(address); toward(a.at, a.follow); };
-const go = address => (words.isOpen() ? words.go(address) : travel(address));
+/* to an address, or to a thing at one: first there, then close to it */
+const go = to => { const { address, id } = splitThing(to); trail.step(); wanted = id ? { address, id } : null; if (address !== here().address) letGo(); if (words.isOpen()) words.go(address); else travel(address); if (!id) letGo(); };
 /* the layer aimed at, and the one in view: between two of them, where the wires are, it is the upper one */
 const layerOf = zoom => LAYERS.findLastIndex(p => p.zoom !== undefined && p.zoom <= zoom + 1e-6);
 const aimed = () => (aim.up ? (aim.open ? Math.round(aim.deep) : -1) : layerOf(aim.zoom));
@@ -154,7 +161,7 @@ const frame = createFrame(host, {
   onRoad: v => pull('road', v),
   onAnswers: v => pull('answers', v),
   onDaring: v => pull('daring', v),
-  onAsk: (id, e) => question.show(id, e)
+  onAsk: (id, e) => { trail.step(); question.show(id, e); }
 });
 let named = null;   // the layer whose name is pointed at
 const spine = createSpine(host, { onGo: layer, onHome: () => go(onIt(-1)), onOver: i => { named = i; } });
@@ -165,8 +172,8 @@ const words = createWords(host, {
   onStep: by => layer(aimed() + by),
   visit,
   onKeep: () => save(visit),
-  onGo: travel,
-  onAsk: id => question.show(id),
+  onGo: go,
+  onAsk: id => { trail.step(); question.show(id); },
   onFollow: () => { follow = follow ? null : 'heat'; },
   onRead: on => { dials.set('read', on ? 1 : 0); if (!on && !aim.up) { const a = standing(aim.zoom, aim.level).at; aim.zoom = a.zoom; aim.level = a.level; } else if (!on) aim.deep = Math.round(aim.deep); },
   onName: n => frame.light(n)
@@ -177,24 +184,112 @@ const question = createQuestion(host, { visit, onKeep: () => save(visit), still,
 const caption = host.querySelector('.caption');
 frame.keepOff([caption]);
 const here = () => (aim.up ? onStack(aim.open, aim.deep) : standing(aim.zoom, aim.level, follow));
-createFind(host, { onGo: go, onAsk: id => question.show(id), onElsewhere: () => words.go(elsewhere(visit.met, [here().address])[0]) });
+createFind(host, { onGo: go, onAsk: id => { trail.step(); question.show(id); }, onElsewhere: () => go(elsewhere(visit.met, [here().address])[0]) });
 const ways = createWays(host, 'works');
-host.addEventListener('pointerover', e => { const l = e.target.closest?.('.label'); if (l) { frame.light(l.dataset.id); words.lit(l.dataset.id); } });
-host.addEventListener('pointerout', e => { if (e.target.closest?.('.label')) { frame.light(null); words.lit(null); } });
-host.addEventListener('click', e => { if (e.target.closest?.('.label.door')) layer(aimed() + 1); });
+
+/* one thing, looked at closely. close: the one that stands forward, { address, id, key, boxes, rounds, piece, act, fill,
+   live: whether it moves and has to be asked for again }, or null; wanted: one to be found at the end of the way there */
+let close = null, wanted = null, forward = null;   // forward: the last one, until the view has let go of it
+const closer = createCloser(host, {
+  still,
+  onThing: to => { if (to.includes('.')) go(to); else { trail.step(); closeTo(to); } },
+  onAct: a => { if ('flip' in a || 'digit' in a) act(a); else act(a); },
+  onAsk: id => { trail.step(); question.show(id); },
+  onRead: () => { trail.step(); words.setOpen(true); },
+  onBack: () => { if (trail.last()) trail.back(); else letGo(); }
+});
+const letGo = () => { close = null; };
+/* what lies in the picture, while it stands still (kit/things.js) */
+function spotsNow() {
+  const up = V('up'), open = V('open'), deep = V('deep'), zoom = V('zoom'), level = V('level');
+  if (up === 1) return open === 1 && Number.isInteger(deep) && Number.isInteger(V('made')) ? stack.spots(deep).map(s => ({ ...s, act: s.door ? { layer: deep + 1 } : null })) : [];
+  if (up > 0 || !Number.isInteger(level)) return [];
+  const mine = own.find(p => p.holds(zoom, level));
+  if (mine) return mine.spots?.(numbers) ?? [];
+  if (level === 2 && adding(zoom)) return adder.spots();
+  if (zoom < ZG - 0.03) return chip.spots(spanAt(zoom), { ...numbers, lowest: zoom < WAY.blocks ? lowestOf() : [] });
+  if (zoom < (ZG + 1) / 2) return gate.spots(level);
+  return zoom < 1.03 ? place.spots(level) : zoom > END - 0.03 ? atom.spots() : [];
+}
+/* which thing a name on the picture belongs to, at an address */
+const named_ = new Map();
+function thingNamed(name) {
+  const at = here().address;
+  if (!named_.has(at)) { const list = spotsNow(); if (!list.length) return null; named_.set(at, new Map(list.flatMap(s => [s.name ?? []].flat().map(n => [n, s.id])))); }
+  return named_.get(at).get(name) ?? null;
+}
+const matter = s => ({ boxes: s.boxes ?? [], rounds: s.balls ?? (s.r ? [[...s.at, s.r]] : []) });
+/* go close to a thing by its key, or to the very piece of it that was pointed at. True if it is there */
+function closeTo(id, hit = null) {
+  const at = here(), spot = byKey(spotsNow(), id) ?? spotNamed(spotsNow(), id);
+  if (!spot) return false;
+  let m = matter(spot), aimAt = hit?.at ?? spot.at;
+  /* a piece that was pointed at, as large as it is lit; what is lit may be only its lid, so it keeps the height of the thing */
+  if (hit?.boxes?.length && !at.at.up && at.place !== 'gate') { const b = hit.boxes[0], own = m.boxes.length === 1 && ['chip', 'blocks'].includes(at.place) ? m.boxes[0] : null; m = { boxes: [own ? [b[0], b[1], Math.min(b[2], own[2]), Math.max(b[3], own[3]), b[4], b[5]] : b], rounds: [] }; }
+  const key = hit?.key ?? spot.id;
+  close = forward = { address: at.address, id: spot.id, key: Object.keys(storyOf(at.place, key, at.machine)).length || key === spot.id ? key : spot.id, act: hit?.act ?? spot.act ?? null, fill: { ...spot.fill, ...hit?.fill }, asks: askedAt.startsWith(`${at.place} `) ? asksNow : asksOf(at.place)[0], met: visit.met, ...m, piece: pieceOf(m.boxes, m.rounds, aimAt), live: !hit?.boxes?.length && (at.level === 'idea' || at.address === 'blocks/larger'), now: hit?.now ?? spot.now, touches: touches(storyOf(at.place, spot.id, at.machine)) };
+  closer.show(close);
+  if ((visit.closer ?? 0) < 3) { visit.closer = (visit.closer ?? 0) + 1; save(visit); }
+  return true;
+}
+/* the room beside its story, on the page; while reading, the picture's plate */
+function besideStory(cut) {
+  const [W, H] = size;
+  if (words.isOpen() && cut) return cut;
+  return small() ? [10, 60, W - 10, H * 0.43] : [W > 1240 ? 230 : 190, 96, W - storyWide(W) - 80, H - 70];
+}
+const storyWide = W => (W > 1240 ? 430 : 340);
+let leaned = null, shownThing = null, clearNow = 0;   // where the view leans to; the thing that is kept clear, and how much
+/* lean toward it, from wherever the place put the camera; the rest steps back. From one thing to another the view goes over
+   while everything stands clear for a moment */
+function lean(dt, cut) {
+  const near = V('near');
+  if (!forward || near === 0) { if (!close) forward = null; leaned = null; shownThing = null; clearNow = 0; stage.forward([], [], 0); return; }
+  if (forward.live && close) { const s = byKey(spotsNow(), forward.id); if (s) { Object.assign(forward, matter(s)); forward.piece = pieceOf(forward.boxes, forward.rounds, s.at); } }
+  if (forward.now && close) { forward.boxes = forward.now(); forward.piece = pieceOf(forward.boxes, [], forward.piece.at); }
+  const eye = stage.seen(), to = leanTo(eye, forward.piece, besideStory(cut), ...size, wideOf()), k = still ? 1 : 1 - Math.exp(-dt / 0.3);
+  if (leaned?.address !== forward.address) { leaned = null; shownThing = null; clearNow = 0; }
+  leaned = leaned ? { ...to, ...blend(leaned, to, k) } : to;
+  leaned.address = forward.address;
+  stage.setCamera({ ...eye, ...(({ span, center, aside }) => ({ span, center, aside }))(blend(eye, leaned, near)) });
+  if (shownThing !== forward) { clearNow = shownThing && !still ? clearNow - dt / 0.18 : 0; if (clearNow <= 0) { shownThing = forward; clearNow = 0; } } else clearNow = still ? 1 : Math.min(1, clearNow + dt / 0.4);
+  stage.forward(shownThing.boxes, shownThing.rounds, near * smooth(0, 1, clearNow));
+}
+
+let overName = null;   // the thing whose name is pointed at
+const nameUnder = e => e.target.closest?.('.label');
+host.addEventListener('pointerover', e => { const l = nameUnder(e); if (l && e.pointerType !== 'touch' && (e.clientX || e.clientY)) { frame.light(l.dataset.id); words.lit(l.dataset.id); overName = l.dataset.thing ? { id: l.dataset.thing, px: [e.clientX, e.clientY] } : null; look(); } });
+host.addEventListener('pointerout', e => { if (nameUnder(e)) { frame.light(null); words.lit(null); overName = null; look(); } });
+let doing_ = [];   // the names on the picture that do something themselves
+host.addEventListener('click', e => { const l = nameUnder(e); if (l?.matches('.door')) layer(aimed() + 1); else if (l?.matches('.does')) doing_.find(d => d.text === l.textContent)?.do(); else if (l?.dataset.thing) { trail.step(); closeTo(l.dataset.thing); } });
+host.addEventListener('keydown', e => { const l = nameUnder(e); if (e.key !== 'Enter') return; if (l?.matches('.does')) doing_.find(d => d.text === l.textContent)?.do(); else if (l?.dataset.thing) { trail.step(); closeTo(l.dataset.thing); } });
 
 /* the web address: #stack is the whole stack; #gate-idea the place `gate` at the level `idea`; #blocks-real-heat has the heat followed; #chip-stack-adds is another machine's chip; #ask-geometry opens that question */
 const nameOf = a => `#${a.address.replace(/^whole\//, '').replace(/[/+~]/g, '-')}`;
-const byName = () => FINDINGS.find(a => nameOf(a) === location.hash);
+const byName = () => { const [at, id] = location.hash.split('.'), a = FINDINGS.find(a => nameOf(a) === at); return a && { ...a, address: id && thingsAt(a.address).includes(id) ? `${a.address}.${id}` : a.address }; };
 const askedFor = () => QUESTIONS.find(q => location.hash === `#ask-${q.id}`)?.id;
 const firstAsk = askedFor(), first = byName()?.address ?? (firstAsk ? ADDRESSES.find(a => a.place === placesOf(firstAsk)[0]).address : HOME);   // a question that is linked to stands over a layer where it is felt
-travel(first);
+const trail = createTrail({
+  address: () => location.hash,
+  now: () => ({ address: here().address, thing: close?.id ?? null, ask: question.now(), turn: dials.target('turn'), tilt: dials.target('tilt'), read: words.isOpen() ? Math.round(words.page.scrollTop) : null }),
+  again(s) {
+    question.show(s.ask);
+    if ((s.read === null) === words.isOpen()) words.setOpen(s.read !== null);
+    if (s.read !== null) words.page.scrollTop = s.read;
+    letGo();
+    travel(s.address);
+    wanted = s.thing ? { address: s.address, id: s.thing } : null;
+    dials.set('turn', s.turn); dials.set('tilt', s.tilt);
+  }
+});
+travel(splitThing(first).address);
+wanted = splitThing(first).id ? splitThing(first) : null;
 for (const k of ['up', 'open', 'deep', 'made', 'zoom', 'level']) dials.jump(k, aim[k]);
 dials.jump('heat', follow ? 1 : 0);
 /* it is pulled apart before your eyes, once */
 if (!aim.open && aim.up && !still && !firstAsk) { dials.jump('apart', 0); setTimeout(() => dials.set('apart', 1), 450); }
 if (firstAsk) { question.show(firstAsk); dials.jump('ask', 1); }
-addEventListener('hashchange', () => { if (askedFor()) question.show(askedFor()); else if (byName()) { after = byName().address; question.show(null); } });
+addEventListener('hashchange', () => { if (trail.mine()) return; if (askedFor()) question.show(askedFor()); else if (byName()) { after = byName().address; question.show(null); } });
 
 /* input: the wheel and the arrow keys go from layer to layer, as the thing is drawn now; a drag turns the picture */
 let idle = 0, onward = 1, rest = 0, spare = 0, quiet = 0;   // when the wheel last moved, and which way; the layer it last settled on; what it has turned with nowhere to go; until when it is not heard
@@ -204,9 +299,11 @@ addEventListener('wheel', e => {
   if (e.target === frame.slider) return;
   /* while reading there is one thing to scroll, wherever the pointer is: the page, and the world goes with it */
   if (words.isOpen()) { if (!words.page.contains(e.target)) words.page.scrollTop += e.deltaY; return; }
+  if (closer.root.contains(e.target) && closer.root.scrollHeight > closer.root.clientHeight + 2) return;   // a long story is scrolled
   e.preventDefault();
   const now = performance.now(), by = Math.sign(e.deltaY), step = limit => { spare = Math.sign(spare) === by ? spare + e.deltaY : e.deltaY; if (Math.abs(spare) < limit) return false; spare = 0; quiet = now + 420; return true; };
   if (now < quiet) return;
+  if (close || V('near') > 0.1) { if (step(60)) letGo(); return; }   // close to a thing, it steps back first
   if (aim.up && !aim.open) { if (by > 0 && step(60)) layer(0); }
   else if (aim.up) {
     if (by < 0 && aim.deep < 0.02) { if (step(90)) go(onIt(-1)); return; }
@@ -221,6 +318,7 @@ addEventListener('keydown', e => {
   if (question.now()) { if (e.key === 'Escape') question.show(null); return; }
   /* a slider keeps the keys that move it, left and right; all others go on working */
   if (e.target.matches?.('input') && !(e.target === frame.slider && !/^Arrow(Left|Right)$/.test(e.key))) return;
+  if (e.key === 'Escape' && close) { letGo(); return; }
   if (e.key === 'Escape') { if (words.isOpen()) words.setOpen(false); else go(onIt(aim.up ? -1 : aimed())); return; }
   const down = { ArrowDown: 1, ArrowUp: -1 }[e.key], side = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
   if (!down && !side) return;
@@ -246,23 +344,36 @@ world.addEventListener('pointermove', e => {
   else if (drag.far > 5) { dials.nudge('turn', -dx * 0.004); dials.nudge('tilt', dy * 0.003); }
   drag.x = e.clientX; drag.y = e.clientY;
 });
-const drop = e => { const click = drag && drag.far <= 5 && e.type === 'pointerup'; drag = null; if (click) { look(); act(under?.act); } if (e.pointerType === 'touch' && !click) pointer = null; };
+const drop = e => { const click = drag && drag.far <= 5 && e.type === 'pointerup'; drag = null; if (click) { look(); touchIt(); } if (e.pointerType === 'touch' && !click) pointer = null; };
 world.addEventListener('pointerup', drop);
 world.addEventListener('pointercancel', drop);
 world.addEventListener('pointerleave', () => { if (!drag) pointer = null; });
 
 /* what the pointer is on, asked of what is in view: a plate of the pile, a part of an open plate, or a part of the place */
+/* a click: a thing that answers the hand answers it; every other comes forward, and once it stands there a click goes on
+   into it; beside all of them, the one that stands forward steps back */
+const answers = a => !!a && ('flip' in a || 'digit' in a || ('do' in a && !a.says));   // what the hand does to it at once; where a place gives it words of its own (says), it is looked at first
+function touchIt() {
+  const a = under?.act, hands = answers(a);
+  if (!under?.key) { if (a) act(a); else if (close) letGo(); return; }
+  if (hands) { act(a); return; }
+  if (close && a && spotOf(under.key) === close.id) { act(a); return; }
+  trail.step();
+  closeTo(under.key, under);
+}
+const spotOf = key => byKey(spotsNow(), key)?.id;
 let ours = 0, overPlate = null;   // ours: which of the 240 chips is gone into, first one that lives longest
 function look() {
   under = null; overPlate = null;
   const up = dials.value('up'), open = dials.value('open'), deep = dials.value('deep');
-  if (pointer && !(drag && drag.far > 5) && dials.value('read') < 0.5) {
+  if (overName) { const s = byKey(spotsNow(), overName.id), c = here(); if (s) under = { ...part(c.place, s.id, { ...numbers, ...s.fill }, c.machine), boxes: s.boxes ?? [], proud: up === 1 ? 0.12 : 0, plate: up === 1, act: s.act }; }
+  else if (pointer && !(drag && drag.far > 5)) {
     const { o, d } = touch.ray(pointer[0], pointer[1], size[0], size[1]), zoom = dials.value('zoom'), level = dials.value('level'), v = numbers;
     const made = V('made');
     if (up === 1 && (open === 0 || open === 1) && Number.isInteger(deep) && Number.isInteger(made)) {
       const hit = stack.pick(o, d, open, deep);
       if (hit?.plate !== undefined) { overPlate = hit.plate; under = { act: { layer: hit.plate } }; }
-      else if (hit) { const s = hit.spot, y = stack.yOf(deep); under = { ...part(LAYERS[deep].id, s.id, v, MACHINES[made].id), id: s.name, plate: true, boxes: (s.boxes ?? []).map(b => [b[0], b[1], b[2] + y, b[3] + y, b[4], b[5]]), proud: 0.12, act: s.door ? { layer: deep + 1 } : null }; }
+      else if (hit) { const s = hit.spot, y = stack.yOf(deep), at = along(o, d, hit.t); under = { ...part(LAYERS[deep].id, s.id, v, MACHINES[made].id), id: s.name, plate: true, boxes: (s.boxes ?? []).map(b => [b[0], b[1], b[2] + y, b[3] + y, b[4], b[5]]), proud: 0.12, at, act: s.door ? { layer: deep + 1 } : null }; }
     } else if (up === 0) {
       const mine = own.find(p => p.holds(zoom, level));
       if (mine) under = mine.pick(o, d, v);
@@ -273,12 +384,14 @@ function look() {
       else under = zoom > END - 0.03 ? atom.pick(o, d, v) : null;
     }
   }
+  if (under?.boxes?.length && !under.at && pointer && !overName) { const { o, d } = touch.ray(pointer[0], pointer[1], size[0], size[1]), h = nearest(o, d, under.boxes); if (h) under.at = along(o, d, h.t); }
+  if (close && under && spotOf(under.key) === close.id) under.boxes = [];   // what stands forward already is not lit as well
   const on = under?.plate;
   touch.light(on ? null : under?.boxes, under?.proud ?? 0);
   feel.light(on ? under.boxes : null, under?.proud ?? 0);
   chip.heat(under?.layer ?? null);
-  frame.setTip(under?.name && pointer ? { ...under, px: pointer } : null);
-  world.classList.toggle('can', !!under?.act);
+  frame.setTip(under?.name && (overName || pointer) ? { ...under, px: overName?.px ?? pointer, hint: (visit.closer ?? 0) < 3 && under.key && !answers(under.act) && !close ? word('lab.closer.hint') : '' } : null);
+  world.classList.toggle('can', !!(under?.act || under?.key));
 }
 function act(a) {
   if (!a) return;
@@ -286,7 +399,7 @@ function act(a) {
   else if ('digit' in a) adder.flip(...a.digit);
   else if ('go' in a) go(a.go);
   else if ('do' in a) a.do();
-  else if ('into' in a) { ours = a.into; go('chip/real'); }
+  else if ('into' in a) { ours = a.into; go('blocks/real'); }
   else if (a.to) { if (words.isOpen()) words.go('lowwires/real'); else aim.zoom = zoomFor(a.to); }
   else if ('flip' in a) {
     /* flipping shows at the level where things move: from a still one, go there first */
@@ -339,7 +452,7 @@ function exchange() {
   return true;
 }
 /* to the plate that is aimed at: the next one through its door, any other over the whole pile. True once it is open */
-function along() {
+function alongTo() {
   if (V('open') === 0) jump('deep', aim.deep);
   if (Math.abs(V('deep') - aim.deep) > 1.01) { const n = Math.round(V('deep')); dials.set('deep', n); dials.set('open', V('deep') === n ? 0 : 1); return false; }
   if (V('open') === 1) dials.set('deep', aim.deep);
@@ -347,19 +460,20 @@ function along() {
   return V('open') === 1 && V('deep') === aim.deep;
 }
 function steer() {
+  if (!close && V('near') > 0.3) return;   // first it steps back, then the way goes on
   if (aim.up) {
     if (V('up') === 0) { jump('deep', Math.max(0, layerOf(V('zoom')))); jump('open', 1); }
     dials.set('up', 1);
     for (const k of ['zoom', 'level']) dials.set(k, V(k));
     if (V('up') < 1 || exchange()) return;
     if (!aim.open) { const n = Math.round(V('deep')); dials.set('deep', n); dials.set('open', V('deep') === n ? 0 : 1); return; }
-    along();
+    alongTo();
     return;
   }
   if (V('up') === 1) {
     if (exchange()) return;
     jump('zoom', aim.zoom); jump('level', aim.level);
-    dials.set('up', along() ? 0 : 1);
+    dials.set('up', alongTo() ? 0 : 1);
     return;
   }
   if ((V('zoom') < TOP) !== (aim.zoom < TOP)) { jump('deep', Math.max(0, layerOf(V('zoom')))); jump('open', 1); dials.set('up', 1); return; }   // the Mind does not lie on the way down: into it and out of it goes over its plate
@@ -445,6 +559,7 @@ function drawStack(dt, { up, aside, under: u = 0, hold = false }) {
   if (f < 1e-4 || open < 1) {
     const i = Math.round(deep), a = fitted(PILE, r), b = over(fitted(viewOf(i), r), i), span = Math.exp(mix(Math.log(a.span), Math.log(b.span), e)), view = { open: e, at: i, apart: V('apart') };
     lookAt(open === 0 ? a : { span, tilt: mix(a.tilt, b.tilt, e), turn: mix(a.turn, b.turn, e), center: a.center.map((c, k) => mix(c, b.center[k], e)) }, r, push);
+    lean(dt, aside.plate);
     const w = clear(open) * clear(up) * clear(Math.abs(2 * (V('made') % 1) - 1)), id = LAYERS[i].id, m = Math.round(V('made'));
     stack.show({ ...view, of: c.after && c.mix > 0.5 ? c.after : c.before });
     if (w > 0.02) {
@@ -542,6 +657,7 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   }
   const on = ons[0], want = atGate ? wants[0] * wants[1] : wants[0];   // what changes with it: at the gate, whether the output wire is filled
   const supply = dials.value('supply'), push = pushOf(supply), hill = hillAt(on, push), height = stage.camera.position.y - center[1];
+  lean(dt, aside.plate);
   const top = smooth(0.4, 0.95, level), bend = smooth(1.05, 1.95, level);
   const power = clamp((supply - DIALS.supply.min) / (DIALS.supply.max - DIALS.supply.min), 0, 1);
   chip.update({ span, height, style, pixels: H, power, fates: answer.fates, ours, heat, job, need: heat > 0 ? lowestOf() : null, dt, still, leave: Math.max(smooth(0.3, 0.8, smooth(ZG, 1, zoom)), smooth(0.1, 0.5, one ? 0 : level)), rest: smooth(0.2, 1.3, one) });
@@ -584,7 +700,7 @@ function answerTo(which, limit) {
   return to < 0 ? { other: null } : { other: to, asks: to ? word(`${MACHINES[to].id}.whatIf`) : word('lab.frame.back') };
 }
 let askedAt = '', asksNow = null, fetched = null;   // the question over the picture, and where and why it came
-let beat = 0, stay = 0, standingAt = '', plate = null, plateTo = null;   // plate: where the picture stands while reading (plateAt)
+let beat = 0, stay = 0, standingAt = '', stoodAt = '', plate = null, plateTo = null;   // plate: where the picture stands while reading (plateAt)
 let last = performance.now(), hash = '', drawnAs = [null, null], rested = 0;   // the two pictures as they were drawn last, and for how many frames nothing in them has moved
 function tick(now) {
   const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));   // a frame's own time may lie before the page's first look at the clock
@@ -597,6 +713,11 @@ function tick(now) {
     if (aim.up) { const moved = aim.deep - rest; aim.deep = Math.abs(moved) > 0.12 ? (moved > 0 ? Math.max(rest + 1, Math.round(aim.deep)) : Math.min(rest - 1, Math.round(aim.deep))) : rest; idle = 0; }
     else if (now - idle > 500) { for (const z of WAYS) if (Math.abs(aim.zoom - z) < 0.03) aim.zoom = z; if (aim.zoom > 1) aim.zoom = onward > 0 ? END : 1; idle = 0;   /* between a switch and its atoms there is nowhere to stand: it goes on the way the hand went, and never slips back */ }
   }
+  /* the thing that is wanted, once the place it is in stands still; and one that is left behind steps back */
+  if (close && here().address !== close.address) letGo();
+  if (wanted && !question.now() && here().address === wanted.address && stoodAt === wanted.address) { closeTo(wanted.id); wanted = null; }
+  if (!close) closer.show(null);
+  dials.set('near', close && !question.now() ? 1 : 0);
   steer();
   dials.set('heat', follow && !aim.up ? 1 : 0);
   dials.set('ask', question.open() ? 1 : 0);
@@ -610,6 +731,11 @@ function tick(now) {
   /* and while a question is open, a small sight of it at the foot of that page (kit/question.js) */
   const sight = ask > 0 ? sightAt(W, H) : null, page = plate ? [0, 0, W, H].map((v, i) => mix(v, plate[i], read)) : [0, 0, W, H], cut = plate || sight ? page.map((v, i) => mix(v, sight?.[i] ?? 0, gone)) : null;
   world.style.clipPath = cut ? `inset(${cut[1].toFixed(1)}px ${(W - cut[2]).toFixed(1)}px ${(H - cut[3]).toFixed(1)}px ${cut[0].toFixed(1)}px round ${(6 * Math.max(W > 900 ? read : 0, gone)).toFixed(1)}px)` : '';
+  const near = V('near'), tries = close && !aim.made ? linksOf(close.address, close.id).tries : null;
+  document.body.style.setProperty('--near', near.toFixed(3));
+  document.body.classList.toggle('near', near > 0.45);
+  document.body.classList.toggle('tries', !!tries);
+  closer.at(read > 0.02 ? 0 : near * (1 - Math.min(1, ask * 4)), word('lab.closer.back', { layer: word(`${find(trail.last()?.address ?? here().address).place}.rail`) }));
   document.body.style.setProperty('--ask', ask.toFixed(3));
   document.body.classList.toggle('asking', ask > 0.4 || (ask > 0 && question.mine()));   // the words over the picture are the page's title now
   document.body.classList.toggle('asked', ask > 0.4);
@@ -637,15 +763,16 @@ function tick(now) {
 
   /* stay at a place a little, and the browser keeps that you have been there */
   const settled = up > 0.5 ? up === 1 && (open === 0 || open === 1) && Number.isInteger(deep) && V('made') === aim.made : up === 0 && zoom === aim.zoom && Number.isInteger(level);
+  stoodAt = settled ? c.address : '';   // it has been drawn here, and stands still
   if (c.address !== standingAt || !settled) { standingAt = c.address; stay = 0; } else if (!words.isOpen() && !question.now() && (stay += dt) > 1.6 && stay - dt <= 1.6) words.meet(c.address);
   frame.setFollow(V('heat') * (1 - Math.min(1, ask * 4.5)));
   words.keeps(`${fill(said.keeps)} ${word('lab.frame.guess', { what: fill(said.guess) })}`);
-  frame.setLevel(up, level, which ? [STACK] : [STACK, ...Object.keys((up > 0.5 ? here_ : placeAt(zoom)).levels)], (up < 1 ? 1 : smooth(0.4, 1, open)) * (1 - Math.min(1, read * 2)));
+  frame.setLevel(up, level, which ? [STACK] : [STACK, ...Object.keys((up > 0.5 ? here_ : placeAt(zoom)).levels)], (up < 1 ? 1 : smooth(0.4, 1, open)) * (1 - Math.min(1, read * 2)) * (1 - Math.min(1, near * 2)));
   /* the spine: which layer, between two of them too; inside, the wires lie between Block and Gate */
   const k = Math.max(0, layerOf(zoom)), next = LAYERS[k + 1]?.zoom, wires = up <= 0.5 && here_.layer === undefined;
   const did = changed(), gathered = up < 1 ? 1 : smooth(0, 1, open), of_ = A?.of ?? Array(COUNT).fill(0), ends = A?.ends ?? null, column = ends && !small() ? Math.max(...LAYERS.map((_, i) => stage.project(...stack.edgeOf(i))?.[0] ?? 0)) + 54 : null, stuck = of_.findIndex((m, i) => trouble(m) === i && (V('made') === aim.made ? m === which : true));
   spine.update({ gathered, ends, column: column !== null && W - column > 250 ? column : null, at: up > 0.5 ? deep : next === undefined ? k : k + clamp((zoom - LAYERS[k].zoom) / (next - LAYERS[k].zoom), 0, 1), problem: stuck, there: up > 0.5 && !whole && here_.layer === stuck, show: (1 - Math.min(1, Math.max(read, ask * 1.5) * 3)) * smooth(0.55, 1, V('apart')), width: up > 0.5 ? '' : wide(B.span), wires, named: open < 0.5 ? named ?? overPlate : null, active: A?.active ?? null, takes: LAYERS.map((p, i) => ({ ...takesNow(p.id, of_[i]), new: MACHINES[of_[i]].changes.includes(p.id) || (!of_[i] && did === p.id) })) });
-  const own = up > 0.5 ? (which ? null : SLIDERS[LAYERS[whole ? -1 : here_.layer]?.id]) : here_.levels[c.level]?.pull ?? SLIDERS[c.place] ?? 'supply', what = own ?? 'answers';
+  const own = tries ?? (up > 0.5 ? (which ? null : SLIDERS[LAYERS[whole ? -1 : here_.layer]?.id]) : here_.levels[c.level]?.pull ?? SLIDERS[c.place] ?? 'supply'), what = own ?? 'answers';
   frame.setControl({ what, v: set[what], changed: did && word(did === 'package' ? 'lab.frame.withRoad' : 'lab.frame.withVolts', { supply: volts(set.supply), road: roadOf(set.road) }), runs: { today: untouched, changed: did ? waits[0] : null, ...Object.fromEntries(MACHINES.slice(1).map((m, i) => [m.id, did || up <= 0.5 ? null : waits[i + 1]])) }, which: which ? MACHINES[which].id : did ? 'changed' : 'today', left: column, gathered });
   /* what one word takes here: at the whole stack the column says it, and where there is no room for one, for the layer that
      moves; go to a layer or into it, and its line comes along */
@@ -659,27 +786,34 @@ function tick(now) {
   const doing = up > 0.5 ? 'looking' : follow ?? (answer.passes ? 'looking' : 'broken'), stands = !whole && (up > 0.5 ? settled : Math.abs(zoom - here_.zoom) < 0.012);
   if (stands && askedAt !== `${c.place} ${doing}`) { askedAt = `${c.place} ${doing}`; asksNow = askAt(c.place, doing, visit.heard); visit.heard = [...visit.heard.filter(q => q !== asksNow), asksNow]; save(visit); }
   if (asksNow !== fetched) { fetched = asksNow; question.ready(asksNow); }
-  frame.setQuestion(whole ? null : asksNow, stands ? (1 - Math.min(1, read * 2)) * (question.mine() ? 1 : 1 - Math.min(1, ask * 4.5)) : 0);
+  frame.setQuestion(whole ? null : asksNow, stands ? (1 - Math.min(1, read * 2)) * (1 - Math.min(1, near * 2.5)) * (question.mine() ? 1 : 1 - Math.min(1, ask * 4.5)) : 0);
   document.body.style.setProperty('--read', read.toFixed(3));
   /* while the picture is on its way between plates the words step aside, and stand again where it stops */
   const way = up > 0 && !still ? Math.max(Math.sin(Math.PI * open), Math.abs(Math.sin(Math.PI * deep)) * (open === 1 ? 1 : 0)) : 0;
   document.body.style.setProperty('--said', (1 - smooth(0.12, 0.6, way) * (1 - Math.min(1, read * 2))).toFixed(3));
   const labels = [...(A?.labels ?? []), ...(B?.labels ?? [])];
+  /* a name leads to its thing; close to one, only the names of what it touches are left */
+  for (const l of labels) {
+    if (l.is === 'door' || l.is === 'token' || l.is === 'does') { if (up > 0 || l.is !== 'token') l.w *= 1 - near; continue; }   // words that lie on a thing inside stay on it
+    l.thing = thingNamed(l.id);
+    if (near > 0 && forward && !(forward.touches.includes(l.thing) && l.thing !== forward.id && l.px && l.px[0] < besideStory(plate)[2])) l.w *= 1 - near;
+  }
+  doing_ = labels.filter(l => l.is === 'does');
   frame.setLabels(labels, plate && cut);
-  frame.setBars(B?.bars ?? []);
+  frame.setBars((B?.bars ?? []).map(b => ({ ...b, w: b.w * (1 - near) })));
   if (++beat % 3 === 0 && !ask) look();
 
-  const name = question.now() ? `#ask-${question.now()}` : settled ? nameOf(c) : hash.startsWith('#ask-') ? nameOf(here()) : hash;
-  if (name !== hash) { hash = name; try { history.replaceState(null, '', name); } catch { /* a sandboxed page keeps its address */ } }
+  const name = question.now() ? `#ask-${question.now()}` : settled ? nameOf(c) + (close?.address === c.address ? `.${close.id}` : '') : hash.startsWith('#ask-') ? nameOf(here()) : hash;
+  if (name !== hash) { hash = name; trail.named(name); }
   window.__lab.frames++;
   requestAnimationFrame(tick);
 }
 
 { const f = fatesAt; for (let v = Math.round(DIALS.supply.min * 100); v <= Math.round(DIALS.supply.max * 100); v++) { const i = f(v / 100).fates.indexOf(0); if (i >= 0) { ours = i; break; } } }
 ask();
-window.__lab = { ready: true, gateAt: ZG, words, question, batch, adder, look: (x, y) => { pointer = x === null ? null : [x, y]; look(); return under && { name: under.name, line: under.line, act: under.act ?? null }; }, click: () => act(under?.act), frames: 0, dials, stage, place, chip, gate, stack, set, go, aim, project: (...p) => stage.project(...p), pull,
+window.__lab = { ready: true, gateAt: ZG, words, question, batch, adder, close: () => close, look: (x, y) => { pointer = x === null ? null : [x, y]; look(); return under && { name: under.name, line: under.line, act: under.act ?? null }; }, click: () => act(under?.act), frames: 0, dials, stage, place, chip, gate, stack, set, go, aim, project: (...p) => stage.project(...p), pull,
   /* for the look check: be at an address at once, or at a zoom and a level inside */
-  be(address) { travel(address); dials.jump('apart', 1); for (const k of ['up', 'open', 'deep', 'made', 'zoom', 'level']) dials.jump(k, aim[k]); dials.jump('heat', follow ? 1 : 0); },
+  be(to) { const { address, id } = splitThing(to); letGo(); travel(address); wanted = id ? { address, id } : null; dials.jump('near', 0); dials.jump('apart', 1); for (const k of ['up', 'open', 'deep', 'made', 'zoom', 'level']) dials.jump(k, aim[k]); dials.jump('heat', follow ? 1 : 0); },
   at(zoom, level = 0, what = null) { follow = what; dials.jump('heat', what ? 1 : 0); Object.assign(aim, { up: 0, open: 1, deep: Math.max(0, layerOf(zoom)), zoom, level, made: 0 }); for (const k of ['up', 'open', 'deep', 'made', 'zoom', 'level']) dials.jump(k, aim[k]); },
   /* set the clock, and hold it there */
   clockAt(v, hold = false) { clock = t = v; held = hold; } };

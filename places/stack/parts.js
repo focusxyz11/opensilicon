@@ -51,5 +51,8 @@ export const chance = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) 
 /* whether one of many parts works just now, 0 to 1, when `share` of them do. Each turns on and off in its own time and
    eases into it, so however many work, the plate never flickers */
 export function works(i, t, share) { const u = t * 0.55 + chance(i, 5), k = Math.floor(u), is = n => (chance(i, n) < share ? 1 : 0); return mix(is(k - 1), is(k), smooth(0, 0.35, u - k)); }
+/* where a thing lies (kit/things.js): the middle of its boxes, and what of a box lies inside another, or null */
+export const middle = boxes => [0, 2, 4].map(k => (Math.min(...boxes.map(b => b[k])) + Math.max(...boxes.map(b => b[k + 1]))) / 2);
+export const within = (b, r) => { const c = b.map((v, k) => (k % 2 ? Math.min : Math.max)(v, r[k])); return c[0] < c[1] && c[2] < c[3] && c[4] < c[5] ? c : null; };
 export const mix = (a, b, t) => a + (b - a) * t;
 export const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };

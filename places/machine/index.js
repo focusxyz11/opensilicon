@@ -12,6 +12,7 @@ import { first } from '../../kit/touch.js';
 import { labelsOf, part, word } from '../../words/index.js';
 import { runEngine } from '../../engines/contract.js';
 import cooling, { MOST, REST } from '../../engines/cooling.js';
+import { has } from '../../lab/atlas.js';
 import { spanAt } from '../chip/size.js';
 import { mix, smooth } from '../stack/parts.js';
 
@@ -31,6 +32,8 @@ export function heatsAt(each) {
   out.air = 0.42 * runEngine(cooling, { each }).values.warmer / runEngine(cooling, { each: MOST }).values.warmer;
   return out;
 }
+
+const INTO = has('package/real') ? 'package/real' : 'package/stack';   // where the bare package leads
 
 export function createMachine(stage, kit) {
   const { THREE, scene } = stage, group = new THREE.Group(), body = new THREE.Group(), colour = new THREE.Color();
@@ -69,6 +72,9 @@ export function createMachine(stage, kit) {
   let up = -1, lean = 0, lasts = '', long = '', zoomNow = -1, warmed = '', narrow = false;
   const lift = hoods.map(() => 0), risen = i => mix(...LIFT, lean) * smooth(0, 1, lift[i]), raised = (b, i) => [b[0], b[1], b[2] + risen(i), b[3] + risen(i), b[4], b[5]];
   const toggle = i => { up = up === i ? -1 : i; };
+  /* what can be done to a cooler, in words; and all the room it takes, where it stands and where it hangs, so that what it covered is seen too */
+  const offOn = i => ({ do: () => toggle(i), says: () => word(`machine.does.${up === i ? 'on' : 'off'}`) });
+  const both = i => { const a = own(MODULES[i]), b = raised(cooler(MODULES[i]), i); return a.map((v, k) => (k % 2 ? Math.max : Math.min)(v, b[k])); };
 
   const around = [...cornersOf(BOX), ...cornersOf([LOOSE.at[0] - 95, LOOSE.at[0] + 95, FLOOR, FLOOR + 100, LOOSE.at[2] - 95, LOOSE.at[2] + 95])];
   function look(zoom, { size: [W, H], unit, room, into }) {
@@ -126,9 +132,9 @@ export function createMachine(stage, kit) {
       meet(null, [[BACK, BOARD[0], SHELVES.packages, SHELVES.packages + 2, FAR, NEAR], [BACK, FRONT, SHELVES.computer, SHELVES.computer + 2, FAR, NEAR - 6]]);   // a shelf hides what lies under it
       if (!best?.key) return null;
       const { key, i } = best, said = k => part('machine', k, v), lit = l => l.map(b => b.map(x => x * MM)), proud = 0.6 * MM;
-      if (key === 'cooler') return { ...said('cooler'), boxes: lit([hung[i]]), proud, act: { do: () => toggle(i) } };
+      if (key === 'cooler') return { ...said('cooler'), boxes: lit([hung[i]]), proud, act: offOn(i), now: () => lit([both(i)]) };
       if (key === 'loose') return { ...said('cooler'), boxes: [], act: null };   // it lies turned, and what is lit never does
-      if (key === 'bare') return { ...said('package'), boxes: lit([own(MODULES[i])]), proud, act: { go: 'package/stack' } };
+      if (key === 'bare') return { ...said('package'), boxes: lit([own(MODULES[i])]), proud, act: { go: INTO } };
       return { ...said(key), boxes: lit(OUTLINES[key]), proud, act: null };
     },
     labels() {
@@ -145,7 +151,7 @@ export function createMachine(stage, kit) {
     /* the same parts for whoever wants to come closer: where each stands */
     spots(v) {
       const names = labelsOf('machine'), on = l => l.map(b => b.map(x => x * MM));
-      return Object.entries({ cooler: MODULES.flatMap((m, i) => (i === OPEN ? [] : [cooler(m)])), ...OUTLINES }).map(([id, l]) => { const b = on(id === 'package' ? l.slice(0, 1) : l), s = [0, 2, 4].map(k => (Math.min(...b.map(q => q[k])) + Math.max(...b.map(q => q[k + 1]))) / 2); return { id, name: id in names ? id : undefined, boxes: b, at: s }; });
+      return Object.entries({ cooler: MODULES.flatMap((m, i) => (i === OPEN ? [] : [cooler(m)])), ...OUTLINES }).map(([id, l]) => { const b = on(id === 'package' ? l.slice(0, 1) : l), s = [0, 2, 4].map(k => (Math.min(...b.map(q => q[k])) + Math.max(...b.map(q => q[k + 1]))) / 2); return { id, name: id in names ? id : undefined, boxes: b, at: s, act: id === 'package' ? { go: INTO } : id === 'cooler' ? offOn(OPEN + 1) : null }; });
     }
   };
 }

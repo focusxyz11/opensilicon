@@ -28,7 +28,7 @@ export function createNames(now, { stage, tiles, looks, middle, piece, turn, cov
     const [fx, fz] = lay.at(BACK), over = looks.ways()[1][21].at;
     if (!small) out.push({ ...name('looks'), at: over, w: reach });
     out.push({ ...name('chances'), at: [small ? x0 + 11 : x0 + 9, TOP, z1 + 1], down: true, w: 1 });
-    out.push({ ...name('drop'), at: [lay.ball[0] - (small ? 1.5 : 0), TOP, z1 + 1], down: true, w: 1 });
+    out.push({ ...name('drop'), id: 'chances', is: 'does', do: throws, at: [lay.ball[0] - (small ? 1.5 : 0), TOP, z1 + 1], down: true, w: 1 });
     out.push({ ...name('next'), at: [fx, TOP, fz - TILE[2] / 2], w: small || at ? 0 : 1 });
     return out;
   }

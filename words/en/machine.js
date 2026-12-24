@@ -54,57 +54,19 @@ export default {
       }
     }
   },
+  does: { off: 'Take it off', on: 'Put it back' },
   telling: {
     off: 'Without its cooler this chip is too hot after {lasts}',
     on: 'Air in at the fans, out at the back {airWarmer} warmer'
   },
   labels: { cooler: 'cooler', between: 'four switches', supply: 'power', fans: 'fans', computer: 'an ordinary computer', bare: 'its cooler is off' },
   parts: {
-    cooler: {
-      name: 'a cooler', line: 'Thin metal fins. Air blown through them takes the heat away.',
-      is: 'A block of thin fins on a plate that spreads the heat. It makes a chip the size of a stamp as large, for the air, as a table.',
-      size: 'With the board under it, {boardHigh} tall.',
-      now: 'It carries away {eachPower}, and in moving air the chip stays at some {atWork}.',
-      without: 'The bare chip would be too hot after {lasts}. It notices, and slows itself down.',
-      try: 'Click one to take it off.',
-      guess: 'How the fins are cut. The time counts the bare silicon alone; what it is soldered to would give it a little longer.'
-    },
-    supply: {
-      name: 'power', line: 'Turns what comes from the wall into what a chip can use.',
-      is: '{supplies} supplies side by side, each good for {supplyEach}.',
-      now: 'Together they give {allPower} just now.',
-      without: 'Two may fail and nothing is lost. With a third gone, it is no longer sure to go on.'
-    },
-    between: {
-      name: 'four switches', line: 'Every package can reach every other through these.',
-      is: 'Four chips that only pass numbers on. They let any two packages talk at full speed, whatever the others do.',
-      size: '{switchRoad} a second to and from each package. Its own memory gives it {roadToday}.',
-      without: 'Each package could work only on what fits in its own memory: eight small machines, no longer one large one.'
-    },
-    package: {
-      name: 'a package', line: 'Its cooler is off. Click to go in.',
-      is: 'Where the work is done: one large chip and its memory on one small board.',
-      now: 'It draws {eachPower}, and writes {allNow} words a second.',
-      without: 'With one gone, a mind that was spread over eight no longer fits.'
-    },
-    fans: {
-      name: 'fans', line: '{fans} of them pull air in at the front and push it out at the back.',
-      is: 'Twelve pairs, one fan behind the other. If one stops, the one behind it still turns.',
-      now: 'They move {boxAir} of air a second, and it goes out {airWarmer} warmer.',
-      without: 'The coolers would only be warm metal. When a pair is exchanged the machine has half a minute before it gets too hot.',
-      guess: 'How the pairs are stacked.'
-    },
-    board: {
-      name: 'the board', line: 'One sheet that joins eight packages and four switches.',
-      is: 'Layer on layer of copper in stiff sheets. Every number that goes from one package to another crosses it twice.',
-      size: '{boardLong} by {boardWide}, and with all it carries {boardWeight}.',
-      without: 'Eight packages in a box, and none that knows of another.'
-    },
-    computer: {
-      name: 'an ordinary computer', line: 'Two processors and their memory. They hand out the work.',
-      is: 'Under the packages lies a whole computer of the usual kind. It reads what you ask, sends it up, and takes the words back.',
-      size: '{processors} processors and {sticks} sticks of memory.',
-      without: 'The packages would have nobody to tell them what to do.'
-    }
+    cooler: { name: 'a cooler', line: 'Thin metal fins. Air blown through them takes the heat away.' },
+    supply: { name: 'power', line: 'Turns what comes from the wall into what a chip can use.' },
+    between: { name: 'four switches', line: 'Every package can reach every other through these.' },
+    package: { name: 'a package', line: 'One chip and its memory. The cooler is taken off this one.' },
+    fans: { name: 'fans', line: '{fans} of them pull air in at the front and push it out at the back.' },
+    board: { name: 'the board', line: 'One sheet that joins eight packages and four switches.' },
+    computer: { name: 'an ordinary computer', line: 'Two processors and their memory. They hand out the work.' }
   }
 };

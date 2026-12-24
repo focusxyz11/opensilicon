@@ -5,7 +5,10 @@
 
 import { BLOCKS, hash } from '../chip/blocks.js';
 import { createRunners } from './runners.js';
-import { mix, smooth } from '../stack/parts.js';
+import { DIE } from '../chip/size.js';
+import { onLevel } from '../../kit/touch.js';
+import { part } from '../../words/index.js';
+import { middle, mix, smooth } from '../stack/parts.js';
 
 const KIND = { logic: 'copper', memory: 'contact', io: 'coat', other: 'doped' }, TONE = { logic: 0.5, memory: 0.8, io: 1.6, other: 1.25 };
 
@@ -14,14 +17,18 @@ export function createTiles(stage, on, kit, top) {
   const { THREE } = stage, group = new THREE.Group(), looks = {}, meshes = {}, tone = new THREE.Color(), shade = new THREE.Color('#7d756c');
   on.add(group);
   const under = b => 1200 - Math.min(5, b[5]) * 200, runners = createRunners(group, kit, top + 260);   // how far under the thick wires a tile's top lies
+  const boxOf = b => { const t = top + 200 - under(b); return [b[0], b[1], t - 190, t, b[2], b[3]]; }, up = b => [b[0], b[1], b[2] + group.position.y, b[3] + group.position.y, b[4], b[5]];
+  /* of each kind the block it is named by: a fair-sized one, near [x, z], to one side of the middle */
+  const fair = (kind, depth, x, z) => { const far = b => Math.hypot((b[0] + b[1]) / 2 - x, (b[2] + b[3]) / 2 - z); return boxOf(BLOCKS.filter(b => b[4] === kind && b[5] === depth && b[1] - b[0] > 2e5).reduce((a, b) => (far(b) < far(a) ? b : a))); };
+  const FAIR = { logic: fair('logic', 2, 3e6, -0.2e6), memory: fair('memory', 2, -2.6e6, 1.4e6), io: fair('io', 0, 1.3e7, 0), other: fair('other', 0, 0, 1.3e7) };
   for (const [kind, name] of Object.entries(KIND)) {
     const list = BLOCKS.filter(b => b[4] === kind), look = looks[kind] = kit.copy(name);
     look.transparent = true;
     const m = meshes[kind] = kit.mesh(group, list.length, look, false);
     list.forEach((b, i) => {
-      const g = hash(b[0] / 100, b[2] / 100, 9), h = hash(b[0] / 100, b[2] / 100, 10), t = top + 200 - under(b);
+      const g = hash(b[0] / 100, b[2] / 100, 9), h = hash(b[0] / 100, b[2] / 100, 10);
       m.setColorAt(i, tone.setRGB(0.62 + 0.5 * g, 0.66 + 0.46 * (0.6 * g + 0.4 * h), 0.66 + 0.6 * (0.45 * g + 0.55 * h)));
-      kit.set(m, i, [b[0], b[1], t - 190, t, b[2], b[3]]);
+      kit.set(m, i, boxOf(b));
     });
     kit.sent(m);
   }
@@ -36,6 +43,20 @@ export function createTiles(stage, on, kit, top) {
   }
   return {
     group,
+    /* where the name of a kind stands, and where each kind lies (kit/things.js) */
+    nameAt: kind => { const [x, , z] = middle([FAIR[kind]]); return [x, top, z]; },
+    spots: () => Object.entries(FAIR).map(([id, b]) => { const boxes = [up(b)]; return { id, as: [`${id}Heat`], name: id === 'logic' || id === 'memory' ? id : null, boxes, at: middle(boxes) }; }),
+    /* the block under the pointer */
+    pick(o, d, span, v) {
+      const y = group.position.y + top - 800, p = onLevel(o, d, y), half = DIE.side / 2;
+      if (!p || Math.max(Math.abs(p[0]), Math.abs(p[2])) > half) return null;
+      const b = BLOCKS.filter(b => p[0] > b[0] && p[0] < b[1] && p[2] > b[2] && p[2] < b[3]).sort((a, b) => b[5] - a[5])[0];
+      if (!b) return null;
+      /* a number fetched from there: its way to the logic under the middle of the view, a corner and two runs */
+      const cx = (b[0] + b[1]) / 2, cz = (b[2] + b[3]) / 2, w = span * 0.0022, h = span * 0.002, up = y + h, far = b[4] === 'io', fetched = far || b[4] === 'memory', edge = far ? Math.sign(cx) * half : cx;
+      const way = fetched ? [[Math.min(0, edge), Math.max(0, edge), up, up + h, cz - w, cz + w], [-w, w, up, up + h, Math.min(0, cz) - w, Math.max(0, cz) + w]] : [];
+      return { ...part('blocks', v.followed && b[4] !== 'other' ? `${b[4]}Heat` : b[4], v), boxes: [[b[0], b[1], y, y + h * 0.6, b[2], b[3]], ...way] };
+    },
     /* sunk: how far the wiring round the piece has gone down, 0 to 1; ours: how alive this chip is; rest: how far one adder
        has taken its place, over ground, the plate's look, and before sky */
     update({ shown, sunk, ours, span, dt, heat, job, rest, sky, ground }) {

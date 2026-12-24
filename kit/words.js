@@ -31,7 +31,7 @@ export function plateAt(W, H, side, opening) {
 }
 
 /* a sentence as nodes: words tied to names, numbers to pull, numbers to read */
-function phrase(text) {
+export function phrase(text) {
   const out = document.createDocumentFragment();
   for (const bit of text.split(/(\[\[[^\]]+\]\]|\{\w+\})/)) {
     const ref = bit.match(/^\[\[([^\]|]+)(?:\|([^\]]+))?\]\]$/), num = bit.match(/^\{(\w+)\}$/);
@@ -49,6 +49,12 @@ function phrase(text) {
     else if (bit) out.append(bit);
   }
   return out;
+}
+
+/* the numbers of such a sentence, at the world's state: those that can be read, and those that can be pulled */
+export function fillIn(root, values, state) {
+  root.querySelectorAll('.o').forEach(o => { const t = String(values[o.dataset.v] ?? ''); if (o.textContent !== t) o.textContent = t; });
+  root.querySelectorAll('.n').forEach(n => { const v = state[n.dataset.k], t = PULL[n.dataset.k].show(v); if (n.textContent !== t) { n.textContent = t; n.setAttribute('aria-valuenow', v); n.setAttribute('aria-valuetext', t); } });
 }
 
 const SIZES = [18, 20.5, 23.5];   // px: how large the page can be read
@@ -199,10 +205,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onFollow, onAs
   });
   for (const [ev, on] of [['pointerover', true], ['pointerout', false], ['focusin', true], ['focusout', false]]) host.addEventListener(ev, e => { const r = e.target.closest?.('.ref'); if (r) onName(on ? r.dataset.ref : null); });
 
-  function fill(root) {
-    root.querySelectorAll('.o').forEach(o => { const t = String(values[o.dataset.v] ?? ''); if (o.textContent !== t) o.textContent = t; });
-    root.querySelectorAll('.n').forEach(n => { const v = state[n.dataset.k], t = PULL[n.dataset.k].show(v); if (n.textContent !== t) { n.textContent = t; n.setAttribute('aria-valuenow', v); n.setAttribute('aria-valuetext', t); } });
-  }
+  const fill = root => fillIn(root, values, state);
   let swap = 0, justNow = 0;
   return {
     isOpen: () => open,

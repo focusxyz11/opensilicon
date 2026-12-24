@@ -1,0 +1,84 @@
+/* A thing, looked at closely. The picture brings it forward and lets all the rest step back (kit/stage.js, forward; the
+   view leans toward it in kit/app.js), and beside it stands its story: what it is, how large, what it does just now, what
+   would be without it; one thing to try on it, with the slider that stands under it; and the ways on, always several and
+   never a next one: into it, to the same thing met elsewhere, to a question it raises, to its page. What it touches is
+   named in the story itself, and those words lead there. The words of a thing have one home (words/<language>/stories). */
+
+import { find, LAYERS } from '../lab/atlas.js';
+import { alsoAt, linksOf, splitThing } from '../lab/things.js';
+import { part, storyOf, word } from '../words/index.js';
+import { phrase, fillIn } from './words.js';
+
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const TIE = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+
+/* the things a story names, by their keys: what it touches */
+export const touches = story => [...new Set(Object.values(story).flatMap(t => [...t.matchAll(TIE)].map(([, w, id]) => id ?? w)))];
+/* where else to meet it, the furthest from here first: another layer before another way of drawing this one; not met before met */
+export function elsewhereOf(address, id, met = [], most = 2) {
+  const a = find(address), far = to => { const b = find(splitThing(to).address); return (b.place !== a.place ? 2 : b.machine !== a.machine ? 1.5 : 0) + (met.includes(b.address) ? 0 : 1); };
+  const list = alsoAt(address, id).map((to, i) => ({ to, k: far(to) - i * 0.01, place: find(splitThing(to).address).place })).sort((x, y) => y.k - x.k), out = [];
+  for (const x of list) if (out.length < most && !out.some(o => o.place === x.place)) out.push(x);
+  return out.map(x => x.to);
+}
+/* its story as it stands on a page or beside the picture: what it is, then the short lines, each with its own first words */
+export function tellThing(story, line) {
+  const out = document.createDocumentFragment(), say = (cls, text, head) => { const p = el('p', cls); if (head) p.append(el('b', '', head), ' '); p.append(phrase(text)); out.append(p); };
+  say('is', story.is ?? line);
+  for (const k of ['size', 'now', 'without']) if (story[k]) say('', story[k], word(`lab.closer.${k}`));
+  if (story.guess) say('guessed', word('lab.frame.guess', { what: story.guess }));
+  return out;
+}
+
+/* onThing(to): to another thing, by its address, or by its key alone when it is in this picture; onAct(act): what a click on
+   it does; onAsk(id): a big question; onRead(): its page; onBack(): where the visitor was */
+export function createCloser(host, { onThing, onAct, onAsk, onRead, onBack, still }) {
+  const root = el('section', 'closer'), inside = el('div', 'closer-inside'), button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
+  root.append(inside);
+  root.inert = true;
+  root.setAttribute('aria-live', 'polite');
+  host.append(root);
+  root.addEventListener('click', e => { const r = e.target.closest?.('.ref'); if (r) onThing(r.dataset.ref); });
+  root.addEventListener('keydown', e => { const r = e.target.closest?.('.ref'); if (r && e.key === 'Enter') onThing(r.dataset.ref); });
+  let now = null, swap = 0, values = {}, state = {}, back = null;
+  function build(t) {
+    const a = find(t.address), story = storyOf(a.place, t.key, a.machine), links = linksOf(t.address, t.id), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine);
+    inside.replaceChildren(el('h2', '', said.name), tellThing(story, said.line));
+    if (story.try) { const p = el('p', 'try'); p.append(phrase(story.try)); inside.append(p); }
+    if (t.act && ('flip' in t.act || 'digit' in t.act)) inside.append(button('do', word('lab.closer.flip'), () => onAct(t.act)));
+    /* or what its place says can be done to it, and once it is done, how to undo it */
+    if (t.act?.says) { const b = button('do', t.act.says(), () => { onAct(t.act); b.textContent = t.act.says(); }); inside.append(b); }
+    const ways = el('div', 'ways-on'), into = t.act?.layer !== undefined ? LAYERS[t.act.layer].id : t.act?.go ? find(t.act.go).place : t.act && 'into' in t.act ? 'blocks' : null;
+    ways.append(el('p', '', word('lab.page.asks')));
+    if (into) ways.append(button('into', word('lab.closer.into', { layer: word(`${into}.rail`) }), () => onAct(t.act)));
+    else if (t.act && 'to' in t.act) ways.append(button('into', word('lab.closer.there'), () => onAct(t.act)));
+    for (const to of elsewhereOf(t.address, t.id, t.met, story.try ? 1 : 2)) { const { address, id } = splitThing(to), b = find(address), other = part(b.place, id, values, b.machine), k = button('also', other.name.includes('{') ? word(`${b.place}.rail`) : other.name, () => onThing(to)); k.append(el('small', '', b.machine !== 'today' ? word(`${b.machine}.rail`) : [...(b.place === a.place ? [] : [word(`${b.place}.rail`)]), word(`lab.levels.${b.level}.name`)].join(' · '))); ways.append(k); }
+    const q = links.asks ?? t.asks;
+    if (q) ways.append(button('asks-big', word(`questions.${q}.ask`), () => onAsk(q)));
+    const foot = el('div', 'closer-foot');
+    back = button('closer-back', '', onBack);
+    foot.append(button('', word('lab.closer.read'), onRead), back);
+    ways.append(foot);
+    inside.append(ways);
+    fillIn(inside, { ...values, ...t.fill }, state);
+    root.scrollTop = 0;
+  }
+  return {
+    root,
+    /* the thing that stands forward: { address, id, key, fill, act, asks, met }, or null. Its words change with a short fade */
+    show(t) {
+      if (t === now) return;
+      const was = now;
+      now = t;
+      root.inert = !t;
+      if (!t) return;
+      clearTimeout(swap);
+      if (!was || still) { inside.classList.remove('away'); build(t); return; }
+      inside.classList.add('away');
+      swap = setTimeout(() => { if (now) build(now); inside.classList.remove('away'); }, 170);
+    },
+    values(v, s) { values = v; state = s; if (now) fillIn(inside, { ...v, ...now.fill }, s); },
+    /* how far it is open, 0 to 1, and what the way back is called */
+    at(near, to) { const v = Math.max(0, near * 2.2 - 1.2).toFixed(3); if (root.style.opacity !== v) { root.style.opacity = v; root.style.visibility = v > 0 ? 'visible' : 'hidden'; } if (back && now && back.textContent !== to) back.textContent = to; }
+  };
+}
