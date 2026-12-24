@@ -174,7 +174,7 @@ export function createPackage(stage, kit) {
     through.visible = shine.opacity > 0.01;
     /* only what matters keeps its light at the cut: the board and the filling step back */
     for (const c of [looks.coat.color, looks.coat.userData.side]) c.lerp(pale.setRGB(...s.style.sky, THREE.SRGBColorSpace), 0.35 * cutaway);
-    for (const m of [looks.doped]) for (const c of [m.color, m.userData.side]) c.lerp(tone.set(MATTER.remembers), 0.85 * cutaway).multiplyScalar(1 - 0.1 * cutaway);   // what remembers has one colour, wherever a machine is drawn
+    for (const m of [looks.doped]) for (const c of [m.color, m.userData.side]) c.lerp(tone.set(MATTER.remembers), 0.85 * cutaway).multiplyScalar(1 - 0.1 * cutaway - 0.24 * Math.sin(Math.PI * cutaway));   // what remembers has one colour, wherever a machine is drawn; halfway there, seen from above in full light, it would glare
     for (const c of [looks.sheet.color, looks.sheet.userData.side]) c.lerp(tone.set('#dcd6c8'), 0.6 * cutaway);
     for (const c of [looks.oxide.color, looks.oxide.userData.side]) c.lerp(tone.set('#cfc9bc'), 0.8 * cutaway);
 
