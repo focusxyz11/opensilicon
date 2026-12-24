@@ -621,7 +621,7 @@ export const FACTS = [
     id: 'doors-or-adders',
     topic: 'new machines',
     value: 'Under a bank of 256 MB there are 6.76 mm². With 128 ways up, their controls take 4.6% of it; with 1,024 they take 40.2%, and less is left for adders',
-    detail: 'The same study: the controls from a chip its authors had made at 40 nm, the adders from a design for it. Each way carries 0.4 billion bits a second, for 0.88 pJ each. Most sums a second under one bank, as its table 6 allows: 256, 205, 154 and 102 billion with 128, 256, 512 and 1,024 ways.',
+    detail: 'The same study: the controls from a chip its authors had made at 40 nm, the adders from a design for it. Each way carries 0.4 billion bits a second. Reading a bit takes 0.88 pJ in all, a measured chip's figure. Most sums a second under one bank, as its table 6 allows: 256, 205, 154 and 102 billion with 128, 256, 512 and 1,024 ways.',
     kind: 'simulated', published: '2025-06-21', source: 'Li and others, ISCA (2025)', url: 'https://doi.org/10.1145/3695053.3731008', verified: '2026-12-24',
     figures: { bank: { value: 0.25, unit: 'GB' }, banks: { value: 16, unit: 'banks a piece' }, room: { value: 6.76, unit: 'mm²' }, rate: { value: 0.4, unit: 'Gb/s' }, energy: { value: 0.88, unit: 'pJ a bit' }, least: { value: 128, unit: 'ways' }, most: { value: 1024, unit: 'ways' } }
   },

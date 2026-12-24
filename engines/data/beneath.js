@@ -17,4 +17,4 @@ const FINE = F('h100-measured', 'sums') * 1e12 / BIG;   // sums a second on a mm
 /* GB a second down all the ways together, and sums a second beneath */
 export const reads = ways => BANKS * ways * D('rate') / 8;
 export const adds = (ways, own) => (own ? BANKS * D('room') * (1 - controls(ways)) * FINE : BANKS * between(SUMS, ways) * 1e9);
-export const PER_GB = D('energy') * 8 / 1000;   // J for a GB that comes down
+export const PER_GB = D('energy') * 8 / 1000;   // J for a GB: opening its row and all the way down

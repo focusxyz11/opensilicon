@@ -62,7 +62,7 @@ export default {
     const itself = !machine && pace < 1 && most !== 'road' && part.road >= Math.max(sum, REST);
     const limit = itself ? 'dim' : most === 'road' && n >= FITS ? 'full' : most;
     const all = n / time, far = (KEPT + (READ - KEPT) * cheap) * ((machine ? 0 : MIND / n) + SAID);
-    const energy = beneath ? (KEPT + PER_GB) * (MIND / n + SAID) + PER_SUM * SUMS + AWAKE / all : far + (machine ? TAKES * MIND : PER_SUM * SUMS * cheap) + AWAKE / all;
+    const energy = beneath ? PER_GB * (MIND / n + SAID) + PER_SUM * SUMS + AWAKE / all : far + (machine ? TAKES * MIND : PER_SUM * SUMS * cheap) + AWAKE / all;
     return { values: { ms: time * 1000, waits: part.road / time * 100, busy: (beneath ? part.sums : machine ? part.slow : sum) / time * 100, words: 1 / time, all, energy, pace }, limit, verdict: `It waits longest for: ${limit}.`, tradeoffs: ['More answers at once share what is read, and need more memory.'] };
   }
 };
