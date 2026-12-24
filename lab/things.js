@@ -73,7 +73,7 @@ export const LINKS = {
   'blocks.carry': { asks: 'time' },
   'blocks.lanes': { asks: 'geometry', also: ['package/stack.road', 'blocks/stack.road'] },
   'blocks.room': { also: ['blocks/stack.memory', 'blocks/real.memory'] },
-  'blocks.adders': { asks: 'efficiency', also: ['blocks/larger.step', 'chip/stack.logic'] },
+  'blocks.adders': { tries: 'supply', asks: 'efficiency', also: ['blocks/larger.step', 'chip/stack.logic'] },
   'blocks.out': { also: ['blocks/larger.answer'] },
   'blocks.bump': { also: ['topwires/real.power', 'wiring/real.supply', 'gate/real.supplyRail'] },
   'chip.memory': { also: ['blocks/real.memory', 'blocks/stack.memory'] },
