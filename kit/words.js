@@ -61,8 +61,8 @@ export const whereabouts = a => [word(`${a.place}.rail`), ...standingOf(a)].join
 const standingOf = a => [word(`lab.levels.${a.level}.name`), ...(a.follow ? [word(`lab.follow.${a.follow}.now`)] : []), ...(a.machine !== 'today' ? [word(`${a.machine}.rail`)] : [])];
 
 /* onPull(k, value): a number was pulled. onGo(address): go there, while looking. onRead(on). onName(id): light a thing. onThing(to): close to a thing, or, if it is close already, back from it.
-   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is. onMachine(i): the same layer in another machine; onEye(i or null): it is pointed at. onStep(i): to a layer. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
-export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onMachine, onEye, onStep, onLeave, visit, onKeep, linkTo, asItCame }) {
+   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is. onWithout(): a world without it. onMachine(i): the same layer in another machine; onEye(i or null): it is pointed at. onStep(i): to a layer. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
+export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onWithout, onMachine, onEye, onStep, onLeave, visit, onKeep, linkTo, asItCame }) {
   const button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
   /* the caption: what may be trusted opens above it */
   const top = el('header', 'caption'), level = el('p', 'level-line'), stands = el('span', 'stands'), levelAt = el('b'), levelName = el('b'), levelQ = el('span'), trust = button('trust', '', () => { const on = keeps.classList.toggle('on'); trust.setAttribute('aria-expanded', on); }), keeps = el('p', 'keeps');
@@ -75,7 +75,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   const now = el('div', 'now'), name = el('h1'), lead = el('p', 'lead'), acts = el('div', 'acts');
   const read = button('read-on', word('lab.page.read'), () => { onLeave(); setOpen(true); }), follow = button('follow', '', () => onFollow());
   /* where the machine is held up, and a way there */
-  const trouble = el('p', 'trouble'), troubleAt = el('b'), troubleWhy = el('span'), there = button('there big-go', word('lab.closer.there'), () => onTrouble());
+  const trouble = el('p', 'trouble'), troubleAt = el('b'), troubleWhy = button('why', '', () => onWithout()), notReal = el('span', 'not-real'), kind = el('span', 'kind'), there = button('there big-go', word('lab.closer.there'), () => onTrouble());
   /* and beside it another machine: the one that is an answer to it, asked as a question */
   const other = button('other', '', () => onMachine(Number(other.dataset.to)));
   /* the machine the visitor made, as it is asked for now; and a link that brings it to somebody else */
@@ -84,7 +84,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   let made_ = null;
   made.hidden = true; share.setAttribute('aria-live', 'polite'); made.append(madeIs, ' ', came, ' ', share);
   for (const [e, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) other.addEventListener(e, () => onEye(on ? Number(other.dataset.to) : null));
-  trouble.append(troubleAt, ' ', troubleWhy);
+  troubleWhy.dataset.asks = word('lab.without.ask');
+  trouble.append(troubleAt, ' ', notReal, ' ', troubleWhy, ' ', kind);
   acts.append(there, other, read, follow);
   /* what is told between two layers: what the one is in the other. And what one word takes at the layer in view, on its plate and inside it */
   const link = el('p', 'link'), telling = el('p', 'telling'), tellMuch = el('b'), tellOf = el('span');
@@ -310,18 +311,21 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     tellThing: tellHere,
     /* whether the reader has gone on past a story that was in sight */
     passed() { if (!story) return false; const r = story.e.getBoundingClientRect(), b = page.getBoundingClientRect(), there = r.bottom > b.top + 70 && r.top < b.bottom - 20; if (there) story.seen = true; return !!story.seen && !there; },
-    /* the problem: { here: whether it is at the layer in view, layer: its name, why, whole: the whole stack is in view; other: the number of the machine that is an answer to it, or null, and asks: how it is offered; changed: whether the layer in view was changed by hand; home: whether this is another machine, which can be left at every layer }, or null */
+    /* the problem: { here: whether it is at the layer in view, layer: its name, why, whole: the whole stack is in view; other: the number of the machine that is an answer to it, or null, and asks: how it is offered; changed: whether the layer in view was changed by hand; home: whether this is another machine, which can be left at every layer; rule: whether what holds it up is a rule of the world, that can be thought away; wanted: { text, missing }, the part that would do, or null; gone: the rule that is gone { is, kind }, or null }, or null */
     trouble(t) {
-      const key = t ? `${t.here}${t.layer}${t.why}${t.whole}${t.changed}${t.home}${t.asks}` : '';
+      const key = t ? `${t.here}${t.layer}${t.why}${t.whole}${t.changed}${t.home}${t.asks}${t.gone?.is}${t.rule}${t.wanted?.text}${t.wanted?.missing}` : '';
       if (trouble.dataset.is === key) return;
       trouble.dataset.is = key;
-      trouble.hidden = !t || !(t.whole || t.here || t.changed);
+      trouble.hidden = !t || !(t.whole || t.here || t.changed || t.gone);
       there.hidden = !t || !t.whole;
-      other.hidden = !t || t.other === null || !(t.whole || t.here || t.changed || t.home);
+      other.hidden = !t || t.other === null || !(t.whole || t.here || t.changed || t.home || t.gone);
       if (!t) return;
       if (!other.hidden) { other.dataset.to = t.other; other.textContent = t.asks; }
-      troubleAt.textContent = t.here ? word('lab.frame.troubleHere') : word('lab.frame.trouble', { layer: t.layer });
-      troubleWhy.textContent = t.why;
+      const part = t.here && !t.gone ? t.wanted : null;
+      troubleAt.textContent = t.gone ? word('lab.without.not') : part ? word(`lab.wanted.${part.missing ? 'missing' : 'here'}`) : t.here ? word('lab.frame.troubleHere') : word('lab.frame.trouble', { layer: t.layer });
+      notReal.textContent = t.gone?.is ?? ''; kind.textContent = t.gone?.kind ?? '';
+      troubleWhy.textContent = t.gone ? word('lab.without.then', { why: t.why }) : part?.text ?? t.why;
+      troubleWhy.disabled = !t.rule;
     },
     /* whether a line about the problem may come here, under the hand */
     rests(on) { trouble.classList.toggle('rests', on); },

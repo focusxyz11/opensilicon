@@ -174,6 +174,27 @@ export default {
     years: { name: 'Years of use' },
     far: { name: 'Numbers from outside, in every hundred' }
   },
+  /* the part that is wanted, where the problem is, by the machine and by what holds it up; and a world where a rule is gone (lab/limits.js) */
+  wanted: {
+    here: 'Wanted here:',
+    missing: 'Nobody has it:',
+    today: { road: 'a road {times} times as wide.', sums: 'adding {times} times as fast.', rest: 'the other work, {times} times as fast.' },
+    adds: { slow: 'adders {times} times as fast.', rest: 'a big chip {times} times as fast.' },
+    beneath: { road: '{times} times the ways down.', sums: '{times} times the adders.', rest: 'a big chip {times} times as fast.' }
+  },
+  without: {
+    not: 'Not real:',
+    moving: 'moving takes no time.',
+    sums: 'adding takes no time.',
+    rest: 'the other work takes no time.',
+    heat: 'heat does no harm.',
+    then: 'Then: {why}',
+    money: '≈ What stops us is money.',
+    habit: '≈ What stops us is habit.',
+    law: '≈ What stops us is a law of nature.',
+    back: 'Back to the real world',
+    ask: 'What if that were gone?'
+  },
   /* the dare over the race (lab/dare.js), by what it is judged by; once met: with more change than it takes, with just enough and another layer left, with just enough */
   dare: {
     ask: { speed: 'Same work, twice the words?', energy: 'Same work, half the joules?', cost: 'Same work, half the money?', slips: 'Same work, twice the years?' },
