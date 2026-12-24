@@ -35,6 +35,9 @@ export const STEPS = [
   ...Array.from({ length: LAYERS }, (_, k) => ['cover', 'print', 'carve', 'fill', 'polish'].map(kind => ({ id: `wire-${kind}`, kind, layer: k, heat: kind === 'cover' ? WIRE : null, stands: k === 0 && kind === 'fill' ? WIRE : undefined, long: k === 0 ? 0.9 : 0.42 }))).flat(),
   { id: 'done', kind: 'end', heat: null, long: 1.6 }
 ];
+/* which kind of machine in the factory does it (engines/lap.js): glass and the gate's thin skins fall out of a gas like every cover;
+   the flash of heat has an oven of its own, which stands with those that cover. null: nothing is done */
+export const doerOf = s => ({ glass: 'cover', wrap: 'cover', flash: 'cover' }[s.id] ?? (s.kind === 'start' || s.kind === 'end' ? null : s.kind));
 /* what the chip can stand while step i is made */
 export const standsAt = i => STEPS.slice(0, i).reduce((s, x) => x.stands ?? s, Infinity);
 const ALL = STEPS.reduce((n, s) => n + s.long, 0);

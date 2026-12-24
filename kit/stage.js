@@ -97,6 +97,12 @@ export function createStage(host) {
      place. Both keep moving, so it is never a cut and never a still */
   const held = new THREE.WebGLRenderTarget(2, 2, { type: wide ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: false });
   const over = new THREE.ShaderMaterial({ uniforms: { tHeld: { value: held.texture }, uShow: { value: 0 } }, vertexShader: LENS_VERTEX, fragmentShader: 'uniform sampler2D tHeld; uniform float uShow; varying vec2 vUv;\nvoid main() { gl_FragColor = vec4(texture2D(tHeld, vUv).rgb, uShow);\n#include <colorspace_fragment>\n}', transparent: true, depthTest: false, depthWrite: false });
+  /* and a picture that stands beside another, with no line between them: they share one sky. Its share of the page, from the left */
+  const side = new THREE.WebGLRenderTarget(2, 2, { type: wide ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: false });
+  const left = new THREE.ShaderMaterial({ uniforms: { tHeld: { value: side.texture }, uTo: { value: 0.5 }, uFoot: { value: 0 }, uTop: { value: 1 } }, vertexShader: LENS_VERTEX, fragmentShader: 'uniform sampler2D tHeld; uniform float uTo, uFoot, uTop; varying vec2 vUv;\nvoid main() { float other = smoothstep(uTo - 0.012, uTo + 0.05, vUv.x) * smoothstep(uFoot - 0.012, uFoot + 0.05, vUv.y) * (1.0 - smoothstep(uTop - 0.05, uTop + 0.012, vUv.y)); gl_FragColor = vec4(texture2D(tHeld, vUv).rgb, 1.0 - other);\n#include <colorspace_fragment>\n}', transparent: true, depthTest: false, depthWrite: false });
+  const leftScene = new THREE.Scene(), leftPane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), left);
+  leftPane.frustumCulled = false;
+  leftScene.add(leftPane);
   const overScene = new THREE.Scene(), overPane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), over);
   overPane.frustumCulled = false;
   overScene.add(overPane);
@@ -159,6 +165,7 @@ export function createStage(host) {
     renderer.setSize(w, h, false);
     target.setSize(Math.round(w * ratio), Math.round(h * ratio));
     held.setSize(Math.round(w * ratio), Math.round(h * ratio));
+    side.setSize(Math.round(w * ratio), Math.round(h * ratio));
     lens.uniforms.uTexel.value.set(1 / (w * ratio), 1 / (h * ratio));
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
@@ -174,13 +181,15 @@ export function createStage(host) {
   }
 
   /* draw what stands on the stage. hold: keep the picture instead of showing it; under: how much of the picture that
-     was kept still shows over this one, 0 to 1 */
-  function render({ hold = false, under = 0 } = {}) {
+     was kept still shows over this one, 0 to 1. keep: this one will stand beside the next; beside: how much of the page,
+     from the left, belongs to the one that was kept so; top and foot: between which heights the other one shows, from below */
+  function render({ hold = false, under = 0, keep = false, beside = 0, top = 1.1, foot = -0.1 } = {}) {
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
-    renderer.setRenderTarget(hold ? held : null);
+    renderer.setRenderTarget(keep ? side : hold ? held : null);
     renderer.render(lensScene, lensCamera);
     renderer.setRenderTarget(null);
+    if (beside > 0) { left.uniforms.uTo.value = beside; left.uniforms.uTop.value = top; left.uniforms.uFoot.value = foot; renderer.autoClear = false; renderer.render(leftScene, lensCamera); renderer.autoClear = true; }
     if (under > 0) { over.uniforms.uShow.value = under; renderer.autoClear = false; renderer.render(overScene, lensCamera); renderer.autoClear = true; }
   }
 

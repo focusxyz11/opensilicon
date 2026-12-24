@@ -18,7 +18,8 @@ export default {
     lead: 'Only {work} are work. The longest wait is before {longest}: {wait} days.',
     missing: 'Without {missing} no wafer comes out.',
     kind: 'Each of the {many} is busy {busy}% of the time. In one lap a wafer waits {here} days before them.',
-    longest: '{wait} days of waiting', machine: 'Busy {busy}% of the time. {here} days of waiting before them.', held: '{kind} can take no more. Whatever you add only waits.',
+    beside: 'Beside {next}, a wafer goes straight on, without its box.', joined: 'Joined. The wafer goes straight on, without its box. When one stops, both stop.',
+    longest: '{wait} days of waiting', machine: 'Busy {busy}% of the time. {here} days of waiting before them. After it comes {next}: drag it beside one.', held: '{kind} can take no more. Whatever you add only waits.',
     exchange: 'Make it', leave: 'Back to the factory', spot: 'See it at one spot of a chip', back: 'The machine that does it',
     kinds: {
       cover: { name: 'Cover', does: 'Gas falls on a hot wafer and becomes a thin layer of glass, the same everywhere.' },
@@ -36,11 +37,11 @@ export default {
     start: 'Wafers begun', together: 'Wafers in one box',
     wafers: '{share}% of the wafers of today', alone: '{share}% of the wafers. Rapidus promises this line in {promised} days, not {usual}.', aloneShort: 'Rapidus promises this: {promised} days, not {usual}.',
     parts: { work: 'work', box: 'waits for its box', queue: 'waits for a machine', road: 'on the road' },
-    houses: { masks: 'Masks', pack: 'Package and test', packShort: 'Package' },
+    houses: { masks: 'Masks', pack: 'Package and test', packShort: 'Package', crystal: 'Crystals', hall: 'Machines' }, seen: 'See inside',
     takes: '{days} days', far: '{days} days. Drag it closer',
     reset: 'The factory of today',
     keeps: 'The law of queues, and how much is learned in each lap. The strip shows two years, every lap as long as it takes.',
-    guess: 'How long masks, packages and roads take, how uneven a line runs, what handling a box costs, and how busy each kind is today. A real floor has hundreds of machines of many more kinds. One box stands for many, and two rounds for a hundred.'
+    guess: 'How long masks, packages and roads take, how uneven a line runs, what handling a box costs, how often a machine stops, and how busy each kind is today. A real floor has hundreds of machines of many more kinds. One box stands for many, and two rounds for a hundred.'
   },
   /* each layer as it is made: how much, and of what, in the column; and the same told in the caption */
   layers: {
@@ -53,7 +54,24 @@ export default {
     switch: { much: '{hot} and more', of: 'its hottest moment', name: 'Billions at once', lead: 'Cover, print, carve, fill. All the really hot steps are here.' },
     atom: { much: 'one crystal', of: 'pulled out of melted silicon', name: 'It starts with one crystal', lead: 'A seed dips into melted silicon and is slowly pulled up. The atoms line up under it.' }
   },
-  doors: { mind: 'Watch a mind being taught', machine: 'Watch it being put together', atom: 'Watch the crystal grow', switch: 'Watch a switch being made', gate: 'Watch the first wires go on', blocks: 'Watch more wires go on', chip: 'Watch a wafer being printed', package: 'What if memory stood on top?' },
+  doors: { mind: 'Watch a mind being taught', machine: 'Watch it being put together', atom: 'Watch the crystal grow', switch: 'Watch a switch being made', gate: 'Watch the first wires go on', blocks: 'Watch more wires go on', chip: 'Watch a wafer being printed', package: 'Watch a package being joined' },
+  /* two pictures of one moment: the chip, and the factory */
+  beside: {
+    chip: 'What is made', chipAct: 'Only this', factory: 'Where it is made', factoryAct: 'Go in', show: 'Show it too', oven: 'An oven',
+    houses: { crystal: 'Where crystals are pulled', pack: 'Where chips are packed and tested', hall: 'Where machines are put together', taught: 'Where a mind is taught' }
+  },
+  join: {
+    way: 'From a sheet of silicon to a package', first: 'A sheet of silicon', last: 'A package',
+    keeps: 'What goes in, and how many of each. Finished, it is the package of the lab.',
+    guess: 'The order, which differs from factory to factory, and what glue and solder look like. The sheet and the wires in it are really far thinner.',
+    steps: {
+      sheet: { name: 'A sheet that only carries wires', lead: 'It is silicon too, but nothing on it calculates. No board can carry wires so fine.' },
+      chip: { name: 'The chip is set down', lead: 'Face first, on thousands of tiny bumps. It has been tested before.' },
+      memory: { name: 'Its memory comes from elsewhere', lead: 'Six stacks of thin chips, made in another factory, are set down close beside it.' },
+      board: { name: 'A board under it all', lead: 'It carries every wire on to the outside, where they may be coarse.' },
+      joined: { name: 'Now it can remember', lead: 'The road between chip and memory is only millimeters long. It is still the slowest part.' }
+    }
+  },
   crystal: {
     way: 'From melted silicon to a wafer', first: 'Lumps of silicon', last: 'A wafer',
     keeps: 'The order, and how wide it is.',
