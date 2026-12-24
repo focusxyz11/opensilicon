@@ -28,7 +28,7 @@ export default {
     const cell = Math.min(11, (B.w - 20) / MOST), long = cell * MOST, rx = B.x + (B.w - long) / 2, ry = B.y + B.h - 44, tall = 16, end = rx + i.bits * cell;
     for (let k = 0; k < MOST; k++) { const x = rx + k * cell; if (k < i.bits) g.box(x + 0.6, ry, cell - 1.2, tall, P.ink, 0.62); else g.box(x + cell / 2 - 1, ry + tall / 2 - 1, 2, 2, P.faint); }
     /* the squares, one for each piece, over it */
-    const high = ry - 22 - B.y, gap = 30, S = h.ease('S', Math.min(high, (B.w - (n - 1) * gap) / n), 0.12), all = n * S + (n - 1) * gap, sy = B.y + (high - S) / 2;
+    const high = ry - 22 - B.y, gap = 30, S = h.ease('S', Math.min(high, (B.w - (n - 1) * gap) / n), 0.12), all = n * S + (n - 1) * gap, sy = B.y + Math.min(24, (high - S) / 2);
     const part = o.pieces.findIndex(p => p.share < 1 && p.share > 0), where = o.pieces.findIndex(p => p.share < 1), main = part >= 0 ? part : where >= 0 ? where : o.pieces.reduce((a, p, k) => (p.cases > o.pieces[a].cases ? k : a), 0);
     let wrongAt = null, patch = null;
     o.pieces.forEach((p, k) => {
@@ -50,8 +50,8 @@ export default {
       /* the fault: only where it was tried. One that shows by the first bits lies in the first piece; one that needs the
          carry to run all the way is in no piece at all */
       const seen = (u, v) => { if (full) return true; if (k !== main) return false; const X = x + u * S, Y = sy + v * S; return (X >= patch.px && X <= patch.px + patch.side && Y >= patch.py && Y <= patch.py + patch.side) || !!rubbed[clamp(Math.floor(v * FINE), 0, FINE - 1) * FINE + clamp(Math.floor(u * FINE), 0, FINE - 1)]; };
-      if (k === 0 && fault.kind === 'block' && p.wide >= 5) { const [u, v] = fault.at, w = fault.wide, m = 6; for (let a_ = 0; a_ < m; a_++) for (let b_ = 0; b_ < m; b_++) { const U = u + (a_ + 0.5) * w / m, V = v + (b_ + 0.5) * w / m; if (seen(U, V)) { g.box(x + (u + a_ * w / m) * S, sy + (v + b_ * w / m) * S, w * S / m + 0.3, w * S / m + 0.3, P.hot); wrongAt = [x + (u + w / 2) * S, sy + v * S]; } } }
-      if (n === 1 && fault.kind === 'carry') for (let q = 0; q < 200; q++) { const u = (q + 0.5) / 200; if (seen(u, u)) { g.line([[x + u * S - S / 400, sy + u * S - S / 400], [x + u * S + S / 400, sy + u * S + S / 400]], P.hot, 2.4); if (!wrongAt) wrongAt = [x + u * S, sy + u * S]; } }
+      if (k === 0 && fault.kind === 'block' && p.wide >= 5) { const [u, v] = fault.at, w = fault.wide, m = 6; for (let a_ = 0; a_ < m; a_++) for (let b_ = 0; b_ < m; b_++) { const U = u + (a_ + 0.5) * w / m, V = v + (b_ + 0.5) * w / m; if (seen(U, V)) { g.box(x + (u + a_ * w / m) * S, sy + (v + b_ * w / m) * S, w * S / m + 0.3, w * S / m + 0.3, P.hot); wrongAt = [x + (u + w / 2) * S, sy + v * S, x]; } } }
+      if (n === 1 && fault.kind === 'carry') for (let q = 0; q < 200; q++) { const u = (q + 0.5) / 200; if (seen(u, u)) { g.line([[x + u * S - S / 400, sy + u * S - S / 400], [x + u * S + S / 400, sy + u * S + S / 400]], P.hot, 2.4); if (!wrongAt) wrongAt = [x + u * S, sy + u * S, x]; } }
     });
     /* the joins, which are in none of the squares */
     for (const cut of h.s.cuts) if (cut < i.bits) { const x = rx + cut * cell; g.box(x - 3, ry - 6, 6, tall + 12, '#f5f2eb'); g.line([[x - 5, ry + tall / 2], [x + 5, ry + tall / 2]], P.warm, 3); g.line([[x, ry - 7], [x, ry + tall + 7]], P.warm, 2.4); }
@@ -64,21 +64,35 @@ export default {
       at: mid, on: [left, sy, S, S], near: p => { pressed = p; return p[0] >= left && p[0] <= left + S && p[1] >= sy && p[1] <= sy + S; }, jumps: true, by: [S / 20, S / 20],
       to: ([x, y], st) => { grab ??= pressed?.[0] === x && pressed[1] === y && Math.abs(x - mid[0]) < near && Math.abs(y - mid[1]) < near ? [mid[0] - x, mid[1] - y] : [0, 0]; const most = 1 - side / S; st.x = clamp((x + grab[0] - side / 2 - left) / S, 0, most); st.y = clamp((sy + S - y - grab[1] - side / 2) / S, 0, most); }
     });
-    /* its corner: pulled to the corner of the square, or past an edge of it, the patch is all of the square */
+    /* its corner, which lies under the hand all the way: pulled to the corner of the square, the patch is all of it. Near an
+       edge the knob keeps inside: c is the patch's corner, k the knob's */
+    let out = null;
     if (!patch.full || i.machines > 1) {
-      const off = clamp(14 - side, 0, 14), out = [Math.min(left + S - 8, px + Math.max(3, side) + off), Math.max(sy + 8, py - off)], rest = o.pieces.reduce((s, p) => s + (p !== patch.p && p.share >= 1 ? p.cases : 0), 0);
-      h.hold('machines', { at: out, by: [Math.max(2, S / 60), Math.max(2, S / 60)], to: ([x, y], st) => { pull ??= { x: out[0], y: out[1], side }; const a = x - pull.x, b = pull.y - y, grow = Math.max(a / Math.max(24, left + S - 8 - pull.x), b / Math.max(24, pull.y - sy - 8)), to = clamp(pull.side + (grow > 0 ? grow * (S - pull.side) : Math.min(a, b)), 0, S); if (Math.abs(a) + Math.abs(b) < 1) return; st.machines = clamp(to >= S - 3 ? Math.ceil(o.values.cases / o.perDay) : Math.round(((to / S) ** 2 * patch.p.cases + rest) / o.perDay), 1, MACHINES); } });
+      const X = left + S, Y = sy + S, rest = o.pieces.reduce((s, p) => s + (p !== patch.p && p.share >= 1 ? p.cases : 0), 0), inside = d => 8 * clamp((24 - d) / 24, 0, 1), outside = d => 8 * clamp((24 - d) / 16, 0, 1);   // d: how far from the edge
+      const off = clamp(14 - side, 0, 14), c0 = [px + side + off, py - off];
+      out = [c0[0] - inside(X - c0[0]), c0[1] + inside(c0[1] - sy)];
+      h.hold('machines', { at: out, by: [Math.max(2, S / 60), Math.max(2, S / 60)], to: ([x, y], st) => {
+        pull ??= { x: out[0], y: out[1], part: Math.min(1, side / Math.max(1, Math.min(c0[0] - left, Y - c0[1]))) };
+        if (Math.abs(x - pull.x) + Math.abs(y - pull.y) < 1 && h.held !== 'machines') return;
+        const kx = clamp(x, left, X - 8), ky = clamp(y, sy + 8, Y), cx = kx + outside(X - kx), cy = ky - outside(ky - sy), past = Math.max(0, x - X) + Math.max(0, sy - y);
+        const far = clamp(Math.max((x - pull.x) / Math.max(24, X - 8 - pull.x), (pull.y - y) / Math.max(24, pull.y - sy - 8), past / 40), 0, 1), want = Math.min(cx - left, Y - cy) * (pull.part + (1 - pull.part) * far);
+        st.machines = clamp(want >= S - 3 ? Math.ceil(o.values.cases / o.perDay) : Math.round(((want / S) ** 2 * patch.p.cases + rest) / o.perDay), 1, MACHINES);
+        const is = S * Math.sqrt(clamp((st.machines * o.perDay - rest) / patch.p.cases, 0, 1)), o_ = clamp(14 - is, 0, 14);
+        st.x = clamp((cx - o_ - is - left) / S, 0, 1); st.y = clamp((Y - cy - o_ - is) / S, 0, 1);
+      } });
       g.knob(...out);
     }
     h.hold('bits', { at: [end, ry + tall / 2], by: [cell, 0], to: ([x], st) => { st.bits = clamp(Math.round((x - rx) / cell), LEAST, MOST); st.cuts = st.cuts.filter(k => k < st.bits); } });
     g.handle([[end + 1, ry - 7], [end + 1, ry + tall + 7]]);
     /* the names */
-    lab(rx, ry + tall + 16, say('labels.bits', { n: whole(i.bits) }), 'l', true, i.bits < ASKED ? null : P.accent);
-    if (n > 1) h.way(clamp(rx + o.pieces[1].from * cell, rx + 160, rx + long - 100), ry + tall + 16, say('labels.join'), 'blocks/larger.carry', 'c');
+    lab(rx, ry + tall + 16, say('labels.bits', { n: whole(i.bits) }), 'l', true, i.bits < ASKED ? P.hot : P.ink);
+    if (n > 1) h.way(clamp(rx + o.pieces[1].from * cell, rx + 200, rx + long - 100), ry + tall + 16, say('labels.join'), 'blocks/larger.carry', 'c');
     h.way(B.x + B.w / 2, B.y - 26, say('labels.all'), 'blocks/larger.digit', 'c');
-    /* over the thing itself, or under it, where the patch is not in the way and there is room */
-    const tag = (text, x, up, foot, tone, under) => { const over = up - 22 >= sy, below = foot + 20 <= sy + S; lab(clamp(x, B.x + 56, B.x + B.w - 56), (under && below) || !over ? (below ? foot + 6 : (up + foot) / 2 - 8) : up - 22, text, 'c', true, tone); };
-    if (wrongAt) tag(say('labels.wrong'), wrongAt[0], wrongAt[1] - 4, wrongAt[1] + S * fault.wide + 2, P.hot, !patch.full && mid[1] < wrongAt[1] + 10);
-    else if (!patch.full && n === 1) { const r = Math.max(side / 2, 18); tag(say('labels.tried'), mid[0], mid[1] - r - 4, mid[1] + r, P.accent, false); }
+    /* a name lies beside its thing, wherever it is free there: never across the knob, nor out of the square; over a square that is too small for it */
+    const free = (places, w) => places.find(([x, y]) => x >= left0 + 2 && x + w <= left0 + S - 2 && y >= sy + 2 && y + 16 <= sy + S && !(out && x < out[0] + 13 && x + w > out[0] - 13 && y < out[1] + 13 && y + 16 > out[1] - 13)), left0 = wrongAt ? wrongAt[2] : left;
+    const over = (x, w) => clamp(x - w / 2, left0 + 3, left0 + S - w - 3);   // in the middle over it, and still in the square
+    const name = (text, tone, places) => { const w = 96, at = S > 110 ? free(places(w), w) : null; if (at) lab(at[0] + w / 2, at[1], text, 'c', true, tone); else if (wrongAt) lab(clamp(left0 + S / 2, B.x + w / 2, B.x + B.w - w / 2), sy - 19, text, 'c', true, tone); };
+    if (wrongAt) { const [x, y] = wrongAt, r = S * fault.wide; name(say('labels.wrong'), P.hot, w => [...(fault.kind === 'carry' ? [[over(x, w), y - 24], [over(x, w), y - 40]] : []), [x - r - w - 2, y - 4], [over(x, w), y + r + 7], [x + r + 4, y - 4], [over(x, w), y - 24], [x - w - 6, y - 24]]); }
+    else if (!patch.full && n === 1) { const r = Math.max(side / 2, 18); name(say('labels.tried'), P.accent, w => [[over(mid[0], w), mid[1] - r - 22], [over(mid[0], w), mid[1] + r + 6], [mid[0] - r - w - 8, mid[1] - 8], [mid[0] + r + 8, mid[1] - 8], [over(mid[0], w), mid[1] - 8]]); }
   })
 };
