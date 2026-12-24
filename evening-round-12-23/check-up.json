@@ -1,0 +1,413 @@
+{
+ "on": "2026-12-24T02:14:19.419Z",
+ "rows": [
+  {
+   "id": "whole/stack",
+   "words": 115,
+   "busy": 5.8,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "mind/stack",
+   "words": 101,
+   "busy": 3.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "machine/stack",
+   "words": 66,
+   "busy": 5.3,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "package/stack",
+   "words": 103,
+   "busy": 4.5,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "chip/stack",
+   "words": 73,
+   "busy": 4.4,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "chip/real",
+   "words": 85,
+   "busy": 2.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "blocks/stack",
+   "words": 75,
+   "busy": 4.5,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "blocks/real",
+   "words": 88,
+   "busy": 1.3,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "blocks/larger",
+   "words": 97,
+   "busy": 2.8,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "topwires/real",
+   "words": 58,
+   "busy": 6.2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "wiring/real",
+   "words": 87,
+   "busy": 10.5,
+   "small": [],
+   "touch": [
+    "1100: thick wires bring power / Go into it"
+   ],
+   "off": []
+  },
+  {
+   "id": "lowwires/real",
+   "words": 66,
+   "busy": 7.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "gate/stack",
+   "words": 78,
+   "busy": 3.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "gate/real",
+   "words": 94,
+   "busy": 5.3,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "gate/cutaway",
+   "words": 95,
+   "busy": 2.8,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "gate/larger",
+   "words": 97,
+   "busy": 2.8,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "gate/idea",
+   "words": 110,
+   "busy": 1.8,
+   "small": [],
+   "touch": [
+    "390: ground: reads 0 / one input",
+    "390: supply: reads 1 / the other"
+   ],
+   "off": []
+  },
+  {
+   "id": "switch/stack",
+   "words": 75,
+   "busy": 2.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "switch/real",
+   "words": 93,
+   "busy": 4.6,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "switch/cutaway",
+   "words": 91,
+   "busy": 2.5,
+   "small": [],
+   "touch": [
+    "1100: 12 nm gate / ≈ partly our guess"
+   ],
+   "off": []
+  },
+  {
+   "id": "switch/larger",
+   "words": 83,
+   "busy": 2.1,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "switch/idea",
+   "words": 89,
+   "busy": 1.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "atom/stack",
+   "words": 71,
+   "busy": 4.3,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "atom/real",
+   "words": 90,
+   "busy": 2.4,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "whole/stack~adds",
+   "words": 121,
+   "busy": 4.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "mind/stack~adds",
+   "words": 89,
+   "busy": 3.2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "machine/stack~adds",
+   "words": 59,
+   "busy": 5.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "package/stack~adds",
+   "words": 107,
+   "busy": 4.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "chip/stack~adds",
+   "words": 75,
+   "busy": 5.3,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "blocks/stack~adds",
+   "words": 72,
+   "busy": 4.2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "gate/stack~adds",
+   "words": 65,
+   "busy": 4.4,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "switch/stack~adds",
+   "words": 75,
+   "busy": 2.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "atom/stack~adds",
+   "words": 61,
+   "busy": 3.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-perfect",
+   "words": 0,
+   "busy": 5.6,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-digital",
+   "words": 0,
+   "busy": 4.2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-whole",
+   "words": 0,
+   "busy": 4,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-physics",
+   "words": 0,
+   "busy": 3.8,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-geometry",
+   "words": 21,
+   "busy": 3,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-fluid",
+   "words": 0,
+   "busy": 4.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-efficiency",
+   "words": 0,
+   "busy": 2.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-trust",
+   "words": 0,
+   "busy": 2.8,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-nature",
+   "words": 13,
+   "busy": 8.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-emergence",
+   "words": 0,
+   "busy": 5.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-moore",
+   "words": 0,
+   "busy": 3.6,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-compute",
+   "words": 0,
+   "busy": 8.1,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-time",
+   "words": 0,
+   "busy": 4,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-build",
+   "words": 10,
+   "busy": 1.2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-copy",
+   "words": 0,
+   "busy": 4.4,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-body",
+   "words": 24,
+   "busy": 3.2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-humans",
+   "words": 0,
+   "busy": 5.3,
+   "small": [],
+   "touch": [],
+   "off": []
+  }
+ ],
+ "errors": []
+}
