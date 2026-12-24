@@ -13,6 +13,7 @@
    The third argument says what the one dial does, for whoever sets it from outside (tests, and before a hand is there). */
 
 import { hashOf } from '../kit/ways.js';
+import { word } from '../words/index.js';
 
 const KEY = 'open-silicon-asked', clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const opened = id => { try { const all = JSON.parse(localStorage.getItem(KEY)) ?? {}, n = all[id] ?? 0; localStorage.setItem(KEY, JSON.stringify({ ...all, [id]: n + 1 })); return n; } catch { return 0; } };
@@ -21,7 +22,7 @@ export function hands(id, first, dial) {
   const s = { ...first, turn: 0 }, page = typeof document !== 'undefined';
   let canvas = null, box = null, held = null, over = null, on = 0, mine = false, keyed = false, last = null, paint = null, args = null, next = 0, before = 0, moving = false, left = false;
   let things = [], ways = [], links = [];
-  const eased = new Map();
+  const eased = new Map(), say = (k, fill) => word(`questions.${id}.${k}`, fill);   // its own words: it may be drawn once more while the next question is already on its way
 
   const hit = (t, [x, y]) => { if (t.near) return t.near([x, y]); const [a, b, w, h] = t.on; return x >= a && x <= a + w && y >= b && y <= b + h; };
   const under = p => things.findLast(t => hit(t, p)) ?? null;
@@ -107,7 +108,7 @@ export function hands(id, first, dial) {
   return {
     begin(start) { if (left) { left = false; return last; } Object.assign(s, first); eased.clear(); last = null; held = over = null; on = 0; s.turn = page ? opened(id) : 0; return start; },
     state(u, v = 0.5) { if (!mine && (!last || last[0] !== u || last[1] !== v)) dial(u, v, s); last = [u, v]; return s; },
-    draw(f) { paint = f; return (g, o, say, i) => { args = [g, o, say, i]; if (g.c.canvas !== canvas) take(g.c.canvas); if (next) { cancelAnimationFrame(next); next = 0; } show(); }; },
+    draw(f) { paint = f; return (g, o, _, i) => { args = [g, o, say, i]; if (g.c.canvas !== canvas) take(g.c.canvas); if (next) { cancelAnimationFrame(next); next = 0; } show(); }; },
     s
   };
 }
