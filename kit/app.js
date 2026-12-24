@@ -179,7 +179,7 @@ const words = createWords(host, {
     const { address, id } = splitThing(to);
     if (close?.id === id && close.address === address) { trail.step(); letGo(); } else { const at = whereIs(id, find(address)); if (at) seek(at); }
   },
-  onName: id => { overName = id ? { id, px: null } : null; frame.light(id); look(); }
+  onName: id => { if (id && resting()) return; overName = id ? { id, px: null } : null; frame.light(id); look(); }
 });
 words.still = still;
 let after = null;   // where to go once a question has closed: first back to the picture, then on from there
@@ -226,7 +226,7 @@ function thingNamed(name) {
   if (!named_.has(at)) { const list = spotsNow(); if (!list.length) return null; named_.set(at, new Map(list.flatMap(s => [s.name ?? []].flat().map(n => [n, s.id])))); }
   return named_.get(at).get(name) ?? null;
 }
-const matter = s => ({ boxes: s.boxes ?? [], rounds: s.balls ?? (s.r ? [[...s.at, s.r]] : []) });
+const matter = s => ({ boxes: s.boxes ?? [], rounds: s.balls?.map(([x, y, z, r]) => [x, y, z, r * 1.9]) ?? (s.r ? [[...s.at, s.r]] : []) });   // a round patch fades to its edge, so a ball lies well inside it
 /* go close to a thing by its key, or to the very piece of it that was pointed at. True if it is there */
 function closeTo(id, hit = null) {
   const at = here(), spot = byKey(spotsNow(), id) ?? spotNamed(spotsNow(), id);
@@ -266,8 +266,13 @@ function lean(dt, cut) {
 }
 
 let overName = null;   // the thing whose name is pointed at
+/* after a click the hand rests: what comes to lie under it by itself has not been pointed at */
+let clicked = null;
+const resting = () => clicked !== null;
+addEventListener('pointerup', e => { clicked = [e.clientX, e.clientY]; }, { capture: true });
+addEventListener('pointermove', e => { if (clicked && Math.hypot(e.clientX - clicked[0], e.clientY - clicked[1]) > 3) clicked = null; }, { capture: true });
 const nameUnder = e => e.target.closest?.('.label');
-host.addEventListener('pointerover', e => { const l = nameUnder(e); if (l && e.pointerType !== 'touch' && (e.clientX || e.clientY)) { frame.light(l.dataset.id); overName = l.dataset.thing ? { id: l.dataset.thing, px: [e.clientX, e.clientY] } : null; look(); } });
+host.addEventListener('pointerover', e => { const l = nameUnder(e); if (l && e.pointerType !== 'touch' && (e.clientX || e.clientY) && !resting()) { frame.light(l.dataset.id); overName = l.dataset.thing ? { id: l.dataset.thing, px: [e.clientX, e.clientY] } : null; look(); } });
 host.addEventListener('pointerout', e => { if (nameUnder(e)) { frame.light(null); overName = null; look(); } });
 let doing_ = [];   // the names on the picture that do something themselves
 host.addEventListener('click', e => { const l = nameUnder(e); if (l?.matches('.door')) layer(aimed() + 1); else if (l?.matches('.does')) doing_.find(d => d.text === l.textContent)?.do(); else if (l?.dataset.thing) { trail.step(); closeTo(l.dataset.thing); } });
@@ -370,6 +375,7 @@ function touchIt() {
   if (close && a && spotOf(under.key) === close.id) { act(a); return; }
   trail.step();
   closeTo(under.key, under);
+  pointer = null;   // until it moves again
 }
 const hasName = key => { const id = spotOf(key); thingNamed(''); return [...named_.get(here().address)?.values() ?? []].includes(id); };
 const spotOf = key => byKey(spotsNow(), key)?.id;
@@ -569,7 +575,7 @@ function drawStack(dt, { up, aside, under: u = 0, hold = false }) {
   feel.tick(dt);
   const labels = [], push = 1 - 0.4 * smooth(0, 1, 1 - up);   // going in, the view presses on toward the plate
   if (f < 1e-4 || open < 1) {
-    const i = Math.round(deep), a = fitted(PILE, r), b = over(fitted(viewOf(i), r), i), span = Math.exp(mix(Math.log(a.span), Math.log(b.span), e)), view = { open: e, at: i, apart: V('apart') };
+    const i = Math.round(deep), a = fitted(PILE, r), b = over(fitted(viewOf(i), r), i), span = Math.exp(mix(Math.log(a.span), Math.log(b.span), e)), view = { open: e, at: i, apart: V('apart'), frame: forward && forward.act?.layer === undefined ? 1 - V('near') : 1 };
     lookAt(open === 0 ? a : { span, tilt: mix(a.tilt, b.tilt, e), turn: mix(a.turn, b.turn, e), center: a.center.map((c, k) => mix(c, b.center[k], e)) }, r, push);
     lean(dt, aside.plate);
     const w = clear(open) * clear(up) * clear(Math.abs(2 * (V('made') % 1) - 1)), id = LAYERS[i].id, m = Math.round(V('made'));
@@ -727,7 +733,7 @@ function tick(now) {
   }
   /* the thing that is wanted, once the place it is in stands still; and one that is left behind steps back */
   if (close && (here().address !== close.address || (words.isOpen() && words.passed()))) letGo();
-  if (wanted && !question.now() && here().address === wanted.address && stoodAt === wanted.address) { closeTo(wanted.id); wanted = null; }
+  if (wanted && !question.now() && here().address === wanted.address && stoodAt === wanted.address) { if (closeTo(wanted.id) || spotsNow().length) wanted = null; }
   if (!close) closer.show(null);
   words.tellThing(words.isOpen() ? close : null);
   dials.set('near', close && !question.now() ? 1 : 0);

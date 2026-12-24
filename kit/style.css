@@ -163,8 +163,8 @@ body.stack .label.token { font-size: 15px; padding: 0; }
 .spine-name.hot b { color: var(--heat); }
 .spine-name b { font-weight: 400; }
 /* inside a place the names lie on a picture, so each has a piece of paper under it, as every other name on a picture has */
-body:not(.stack) .spine-name b, body:not(.stack) .spine-across, body:not(.stack) .spine-held, body:not(.stack) .spine-home { padding: 3px 7px 4px !important; border-radius: 4px; background: color-mix(in srgb, var(--paper) 84%, transparent); }
-body:not(.stack) .spine-name { gap: 7px; }
+body:is(.near, :not(.stack)) :is(.spine-name b, .spine-across, .spine-held, .spine-home) { padding: 3px 7px 4px !important; border-radius: 4px; background: color-mix(in srgb, var(--paper) 84%, transparent); }
+body:is(.near, :not(.stack)) .spine-name { gap: 7px; }
 .spine-name:hover b, .spine-name.over b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .spine-name[aria-current="true"] i { background: var(--ink); }
 .spine-name, .spine-take { transition: opacity 0.6s; }
@@ -253,7 +253,7 @@ body.tries .closer { bottom: 200px; } body.tries:not(.stack) .closer { bottom: 1
 
 /* what the pointer is on */
 #world.can { cursor: pointer; }
-.tip { position: absolute; left: 0; top: 0; max-width: 270px; padding: 8px 11px 9px; border-radius: 7px; background: color-mix(in srgb, var(--paper) 95%, transparent); font-size: 13px; line-height: 1.4; opacity: 0; transition: opacity 0.12s; }
+.tip { position: absolute; z-index: 2; left: 0; top: 0; max-width: 270px; padding: 8px 11px 9px; border-radius: 7px; background: color-mix(in srgb, var(--paper) 95%, transparent); font-size: 13px; line-height: 1.4; opacity: 0; transition: opacity 0.12s; }
 .tip.on { opacity: 1; }
 .tip b { display: block; font-weight: 600; }
 .tip small { display: block; margin-top: 3px; font: 600 13px Inter, system-ui, sans-serif; color: var(--accent-ink); }
