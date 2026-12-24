@@ -13,7 +13,7 @@ import { find } from '../lab/atlas.js';
 
 const all = r => Array(CLUSTERS).fill(r), run = (list, more = {}) => runEngine(dark, { ...Object.fromEntries(list.map((r, i) => [`c${i}`, r])), ...more });
 
-test('all of it at full speed is far too warm, and slowed down it comes to what was measured', () => {
+test('all of it at full speed is far too warm, and slowed down it goes as fast as the measurement it is built on', () => {
   assert.deepEqual(checkEngine(dark, 'dark'), []);
   assert.ok(CLUSTERS * heatOf(1) > 1.7 * LIMIT && CLUSTERS * heatOf(1) <= LARGEST);
   assert.equal(heatOf(0), 0);
