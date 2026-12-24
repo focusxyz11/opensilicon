@@ -10,7 +10,7 @@ export default {
       lead: 'One computer in eight layers, each opened from the one above.',
       body: [
         'At the top is what a machine does: it writes the next word. At the bottom is what it is made of: atoms. Follow one word down. It becomes {wordSums} small sums; each sum becomes {addGates} gates and more; each gate, four switches; each switch, thousands of electrons that have to move.',
-        'Here it writes {answers} at once, and {busy} of its calculators are at work. The rest wait. Each word takes {takesToday}; one joule lifts an apple by about a metre.',
+        'These are the numbers of one of its eight packages. It writes {answers} at once, and {busy} of its calculators are at work. The rest wait. Each word takes {takesToday}; one joule lifts an apple by about a metre.',
         'Nobody drew these eight layers in one go. Each was an answer to a problem of its time, and nothing says that the next computer must have the same ones.'
       ],
       turn: 'Two layers can be changed by hand: the Package and the Switch. Move the problem. Where does it go?',

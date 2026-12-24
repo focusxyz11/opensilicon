@@ -92,6 +92,8 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
 
   const labelEls = [], barEls = [];
   let lit = null;   // the name being pointed at, in the words or on the picture
+  /* on a small page two names may come to lie on each other: the later one is left out, and stays out while the picture has these names, so that none of them comes and goes */
+  const crowded = { of: '', out: new Set() };
 
   return {
     /* up: 1 on the stack, 0 inside a layer; level: which of the four, between two of them too; built: the ones that exist
@@ -165,8 +167,11 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
       const door = list.find(l => l.is === 'door' && l.px && l.w > 0.04), way = door && (b => ({ x0: b.x0 - 8, x1: b.x1 + 8, y0: b.y0 - 2, y1: b.y1 + 2 }))(boxOf(door));   // the way down is never covered: a name in its place is left out
       while (labelEls.length < list.length) { const e = el('span', 'label'); e.setAttribute('role', 'button'); names.append(e); labelEls.push(e); }
       for (let i = list.length; i < labelEls.length; i++) { labelEls[i].style.opacity = '0'; labelEls[i].style.pointerEvents = 'none'; labelEls[i].tabIndex = -1; delete labelEls[i].dataset.lit; }
+      const small = host.clientWidth <= 900, stood = [], names_ = small ? list.filter(l => l.w > 0.04 && l.is !== 'token').map(l => l.id).join() : '';
+      if (names_ !== crowded.of) { crowded.of = names_; crowded.out.clear(); }
+      if (small) for (const l of list) { if (!l.px || l.w < 0.9 || l.is === 'token' || crowded.out.has(l.id)) continue; const b = boxOf(l); if (stood.some(o => meet(b, o))) crowded.out.add(l.id); else stood.push(b); }
       list.forEach((l, i) => {
-        const e = labelEls[i], edge = l.is === 'token' ? l.text.length * 4 + 4 : host.clientWidth <= 900 ? 46 : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || (!onControls(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
+        const e = labelEls[i], edge = l.is === 'token' ? l.text.length * 4 + 4 : host.clientWidth <= 900 ? 46 : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && !crowded.out.has(l.id) && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || (!onControls(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
         e.style.pointerEvents = show ? '' : 'none'; e.tabIndex = show && (l.thing || l.is === 'does') ? 0 : -1;   // a name that is gone is not in the way of the one that is there
         if (one && show) e.dataset.lit = isLit(l) ? 'on' : 'off'; else delete e.dataset.lit;

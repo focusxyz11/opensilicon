@@ -298,7 +298,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       }
       if (c === shown) return;
       shown = c;
-      follow.hidden = c.level === STACK || c.machine !== 'today' || !PLACES.find(p => p.id === c.place).follow;
+      follow.hidden = c.level === STACK || c.machine !== 'today' || !PLACES.find(p => p.id === c.place).follow || (!!PLACES.find(p => p.id === c.place).levels[c.level]?.cold && !c.follow);
       now.classList.add('away');
       clearTimeout(swap);
       swap = setTimeout(() => {
@@ -316,14 +316,14 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     tellThing: tellHere,
     /* whether the reader has gone on past a story that was in sight */
     passed() { if (!story) return false; const r = story.e.getBoundingClientRect(), b = page.getBoundingClientRect(), there = r.bottom > b.top + 70 && r.top < b.bottom - 20; if (there) story.seen = true; return !!story.seen && !there; },
-    /* the problem: { here: whether it is at the layer in view, layer: its name, why, whole: the whole stack is in view; other: the number of the machine that is an answer to it, or null, and asks: how it is offered; changed: whether the layer in view was changed by hand }, or null */
+    /* the problem: { here: whether it is at the layer in view, layer: its name, why, whole: the whole stack is in view; other: the number of the machine that is an answer to it, or null, and asks: how it is offered; changed: whether the layer in view was changed by hand; home: whether this is another machine, which can be left at every layer }, or null */
     trouble(t) {
-      const key = t ? `${t.here}${t.layer}${t.why}${t.whole}${t.changed}${t.asks}` : '';
+      const key = t ? `${t.here}${t.layer}${t.why}${t.whole}${t.changed}${t.home}${t.asks}` : '';
       if (trouble.dataset.is === key) return;
       trouble.dataset.is = key;
       trouble.hidden = !t || !(t.whole || t.here || t.changed);
       there.hidden = !t || !t.whole;
-      other.hidden = !t || t.other === null || !(t.whole || t.here || t.changed);
+      other.hidden = !t || t.other === null || !(t.whole || t.here || t.changed || t.home);
       if (!t) return;
       if (!other.hidden) { other.dataset.to = t.other; other.textContent = t.asks; }
       troubleAt.textContent = t.here ? word('lab.frame.troubleHere') : word('lab.frame.trouble', { layer: t.layer });

@@ -51,7 +51,7 @@ export default {
     },
     larger: {
       name: 'How it works',
-      lead: 'Click the gate to open it, and electrons cross from source to drain.',
+      lead: 'Click the gate. Open, electrons cross from source to drain; shut, they wait.',
       body: [
         'Open, it carries {ratio} the current it leaks when shut. That gap is what makes it a switch.',
         'The orange glow is [[heat]]. Each flip leaves a little behind, and it falls with the square of the voltage: at {supply}, {heat} of what it was at the start.',

@@ -7,7 +7,7 @@ export const THINGS = {
   'mind/larger': 'words looks chances next',
   'machine/stack': 'cooler supply between package',
   'machine/real': 'cooler supply between package fans board computer',
-  'package/stack': 'memory road chip',
+  'package/stack': 'memory road chip blank',
   'package/real': 'chip memory road blank silicon board frame charge',
   'package/cutaway': 'memory chip skin road silicon through power smallBumps largeBumps board',
   'chip/stack': 'logic memory io blocks',

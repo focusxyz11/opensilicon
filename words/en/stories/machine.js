@@ -39,7 +39,7 @@ export default {
     guess: 'How the pairs are stacked, and that they always turn as fast.'
   },
   board: {
-    is: 'Stiff sheets with copper between them, pressed into one. Every number that goes from one package to another crosses it twice, by way of [[the four switches|between]].',
+    is: 'Stiff sheets with copper between them, pressed into one. Every number that goes from one package to another crosses it twice, by way of [[the four junctions|between]].',
     size: '{boardLong} by {boardWide}, and with all it carries {boardWeight}.',
     without: 'Eight packages in a box, and none that knows of another.'
   },

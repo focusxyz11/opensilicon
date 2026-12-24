@@ -17,19 +17,20 @@ An open lab where you take today's computer apart and invent the next one, in on
 
 ![Reading: one even sheet, the picture a plate beside the words](.github/assets/reading.webp)
 
-![The gate at four levels of visualization: two wires in and one out, at every one](.github/assets/gate-levels.webp)
+![Four insides: a word being chosen, the box opened, the package cut through, a number on its way over the chip](.github/assets/insides.webp)
 
 **What is built:** [the map](MAP.md), which the lab writes itself.
 
 - **One stack.** Mind, Machine, Package, Chip, Block, Gate, Switch, Atom: home, map and guide. One word is followed down through all of them, and a frame shows which small piece of a layer the next one is.
-- **Find the problem.** The lab says which layer holds today's machine up, and why. Ask for more answers, widen the road at the Package, or lower the voltage at the Switch, and see what that did to the whole machine. Go far enough and the problem moves. Its speed comes within a tenth or so of a real one.
-- **Change the machine.** "What if the memory could add?" One layer changes, and that forces the next to: only answers, so 16 banks, so no road, but 3 times slower. Both race by one law, judged by speed and by the energy of a word. Neither always wins, and the faster one is not always the one that takes less.
-- **Go in.** At Chip, Block, Gate, Switch and Atom the dial goes from the plate to the real thing, and on to the idea. It is the same chip and the same gate, and the story of one word goes along. At the Block one adder does the sum you set. Point at anything to hear what it is; lower the voltage and chips go dark.
+- **Find the problem.** The lab says which layer holds today's machine up, and why. Ask for more answers, widen the road at the Package, or lower the voltage at the Switch, and see what that did to the whole machine. Go far enough and the problem moves.
+- **Change the machine.** "What if the memory could add?" One layer changes, and that forces the next to: only answers, so 16 banks, so no road, but 3 times slower. Both race by one law, judged by speed and by the energy of a word. Neither always wins.
+- **Go in.** At every layer the dial goes from the plate to the thing itself, and on to the idea; the story of one word goes along. Choose a word in the Mind, take a cooler or a memory off, send a number over the Chip, set a sum at the Block. Memory that adds can be gone into at its Block.
+- **Look closer.** Click any thing: it comes forward, with its story, often something to do to it, and several ways on. The page tells the same things, and each lights up the other.
 - **Follow the heat.** Take it through every place: the world goes quiet, and heat shows where the engines say it is made.
-- **Meet a question.** One of seventeen big questions stands over each picture, another each time you come. It opens out of the picture onto one you move by hand, with a challenge an engine judges, never an answer. The layer stays in sight: the way back.
+- **Meet a question.** One of seventeen big questions stands over each picture, another each time you come. It opens out of the picture onto one you move by hand, with a challenge an engine judges, never an answer.
 - **Read it.** "Read on" opens the stack as one document, a chapter for each layer, where you are. The picture is a plate beside the words; scrolling is travelling.
-- **Come back.** Every place has an address to hand on, such as `#gate-idea`. Each visit has another batch of 240 chips; `?batch=7` brings one back.
-- **Find it.** Press `/` and type; or choose "Somewhere else" and see.
+- **Come back.** Every place has an address to hand on, such as `#gate-idea`. Each visit has another batch of 240 chips.
+- **Find it.** Press `/` and type, or go "Somewhere else".
 
 **Translate it:** copy `words/en/` to `words/<language>/`, translate the strings, add the language in `words/index.js`. A place at a time is fine: the rest stays in English.
 
@@ -37,6 +38,6 @@ An open lab where you take today's computer apart and invent the next one, in on
 
 Run it with `npm start` (no build step, nothing to install) and check it with `npm test`.
 
-Cleared on 14 December 2026 to be rebuilt. What was here before is kept on the branch `second-start`.
+What was here before 14 December 2026 is on the branch `second-start`.
 
 MIT licence.
