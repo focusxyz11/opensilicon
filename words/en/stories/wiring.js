@@ -10,9 +10,9 @@
 export default {
   supply: {
     is: 'One of many ways down for the current, from a bump on top of the chip to a single gate. On every layer it turns a corner and drops to the next, down to [[the finest wires|published]].',
-    now: 'It is held at {supply}. A flip at its end now leaves {heat} of the most heat it can.',
+    now: 'It is held at {supply}. A flip at its end leaves {heat} of the heat it left at {start}.',
     without: 'The gate at the bottom could never make a 1.',
-    try: 'Lower the voltage. What gets weaker with the light?',
+    try: 'Lower the voltage and watch it. What else gets weaker?',
     guess: 'Where it turns.'
   },
   published: {

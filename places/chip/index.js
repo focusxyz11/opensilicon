@@ -27,7 +27,8 @@ export function focusAt(span) {
   if (i < 0) return SWITCH_TOP;
   const at = mix(topOf(LIFTS[i], apart), i + 1 < LIFTS.length ? topOf(LIFTS[i + 1], apart) : SWITCH_TOP, smooth(0, 1, done[i]));
   const whole = smooth(1.3e4, 8.8e3, span) * smooth(3800, 7200, span);
-  return mix(at, mix(groundAt(span), topOf(LIFTS[3], apart), 0.42), whole);
+  const tall = globalThis.innerWidth ? smooth(1, 1.7, innerHeight / innerWidth) * 0.32 * span : 0;   // on a tall page the words need the foot, so the piece stands higher
+  return mix(at, mix(groundAt(span), topOf(LIFTS[3], apart), 0.42) - tall, whole);
 }
 
 /* where the camera stands on the way down: [zoom, tilt, turn]. A new side of the thing at each stop, and never straight
@@ -184,9 +185,9 @@ export function createChip(stage, kit) {
     coatLook.color.setRGB(...blend(mean, k.color, show), THREE.SRGBColorSpace).multiplyScalar(ours);
     bumpLook.roughness = c.rough;
     bumpLook.metalness = c.metal;
-    entry.visible = span > 1.5e5 && tray < 1 && rest < 1;
+    entry.visible = span > 4e5 && tray < 1 && rest < 1;
     light(inLook, power);
-    inLook.opacity = smooth(1.5e5, 2.6e5, span) * (1 - rest);
+    inLook.opacity = smooth(4e5, 9e5, span) * (1 - rest);
 
     wires.update({ span, height, dt, power, leave, done, apart, sunk, perNm });
 
@@ -212,7 +213,7 @@ export function createChip(stage, kit) {
     const w = inView(span, 1.5e7, 1.25e7, 5e6, 3.4e6);
     const name = (place, id) => ({ id, text: word(`${place}.labels.${id}`) });
     return [
-      { ...name('blocks', 'bump'), at: [BUMP_AT[0], STACK_TOP + COAT + BUMP.tall, BUMP_AT[1]], w: Math.max(w, inView(span, 1.1e6, 8e5, 3.4e5, 2.4e5)) },
+      { ...name('blocks', 'bump'), at: [BUMP_AT[0], STACK_TOP + COAT + BUMP.tall, BUMP_AT[1]], w: Math.max(w, inView(span, 1.4e6, 1.1e6, 8e5, 6e5)) },
       { ...name('blocks', 'memory'), at: tiles.nameAt('memory'), w, on: true },
       { ...name('blocks', 'logic'), at: tiles.nameAt('logic'), w, on: true },
       ...wires.labels(span, followed)
