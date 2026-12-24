@@ -35,7 +35,7 @@ Each goes through every layer: 19 findings more, at `place/stack~machine`.
 
 ## Beside a brain
 
-The same eight layers in a brain, beside today's machine: `brain/`, from 7 sourced facts of its own. It is not in the race, for it does other work.
+The same eight layers in a brain, beside today's machine: `brain/`, from 9 sourced facts of its own. It is not in the race, for it does other work. One part of it can be borrowed: its gate, for today's Switch, judged by the law of the race (`#switch~borrowed`).
 
 | Layer | In a brain | Our guess |
 | --- | --- | --- |
