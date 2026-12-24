@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 24 addresses built**, 2 machines, 12,055 words, one language, 31 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 25 addresses built**, 2 machines, 12,397 words, one language, 31 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -11,7 +11,7 @@ Written by `npm run map` from the atlas and the words. Never edit it by hand.
 | **Machine** | many packages, power and cooling | ● | ○ | ○ | ○ | ○ | ○ |
 | **Package** | a chip and its memory, side by side | ● | ○ | ○ | ○ | ○ | ○ |
 | **Chip** | many blocks on one piece of silicon | ● | ● | ○ | ○ | ○ | ● |
-| **Block** | adders here, memory there, a road between | ● | ● | ○ | ● | ○ | ● |
+| **Block** | adders here, memory there, a road between | ● | ● | ○ | ● | ● | ● |
 | Top wires | thick wires that carry the power in | ○ | ● | ○ | ○ | ○ | ● |
 | Wiring | fifteen layers of wire, one on another | ○ | ● | ○ | ○ | ○ | ● |
 | Lowest wires | the finest wires, down to the gates | ○ | ● | ○ | ○ | ○ | ● |
@@ -45,6 +45,7 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 | `blocks/stack` | How it is laid out. Time is slowed down very far. |
 | `blocks/real` | Where each part lies: no floor plan is published. |
 | `blocks/larger` | How the gates lie, and that every gate takes equally long. Real adders are larger, and work out several carries at once. |
+| `blocks/idea` | How the gusts come, how much the waiting room holds, and that every sum takes one beat. Size is given up. |
 | `topwires/real` | The widths up here. The blue light is ours too. |
 | `wiring/real` | Every layer above the five lowest. The blue light is ours too. |
 | `lowwires/real` | Which wire goes where. |
