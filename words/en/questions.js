@@ -158,16 +158,16 @@ export default {
     ask: "What will be the next Moore's law?",
     stands: 'For fifty years everyone could plan on a better machine arriving on time.',
     drag: 'Drag the year you stand in, and the one you look back to. Click the other cloud.',
-    dare: 'See twenty years ahead, never more than three times off.',
-    won: 'Right for {score}. Did you know, or were you lucky?',
-    lost: 'Not twenty yet. Past the last chip, nobody can judge.',
-    reads: { held: 'your line stays right', doubles: 'to double', seen: 'chips seen', transistors: 'on one chip in {y}', clock: 'ticks a second in {y}' },
-    labels: { transistors: 'transistors on one chip', clock: 'its clock, ticks a second', future: 'not made yet', here: "this lab's chip", years: '{n} years', score: '{years} years, from {seen} chips', every: '{n} years', never: 'never', early: 'too early' },
+    dare: 'See twenty years ahead, never more than twice off.',
+    won: '{score}',
+    lost: 'Not twenty years yet.',
+    reads: { held: 'it stays right', doubles: 'to double', never: 'doubles again', few: 'from so few chips', seen: 'chips seen', one: 'chip seen', transistors: 'on one chip in {y}', clock: 'ticks a second in {y}' },
+    labels: { transistors: 'transistors', clock: 'clock ticks a second', future: 'not made yet', here: "this lab's chip", years: '{n} years', none: 'no line', never: 'never', right: 'Right for {years} years, from {seen} chips. Did you know, or were you lucky?', yours: 'Your own line. Nobody can judge it yet, and neither can we.' },
     chip: "Moore's law was never physics. It was a shared plan: toolmakers, factories and designers all aimed at the same next step.",
     ai: "AI's progress has leaned on more computing every year. The next gains must come from somewhere.",
     beyond: 'A shared belief that things get better on schedule is rare, and powerful.',
     open: 'What is being doubled next, and who decides what counts?',
-    guess: 'That a straight line is how one foresees, that three times off is still right, and every line past 2021.'
+    guess: 'That a straight line is how one foresees, that twice off is still right, against the middle chip of each time, and every line past 2021.'
   },
   compute: {
     ask: 'Why does more computing keep beating cleverer ideas of human design, and will it always?',

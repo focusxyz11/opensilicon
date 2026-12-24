@@ -1,12 +1,12 @@
 /* Somebody stands in a year, looks back over the chips of some years, and carries on the straight line that goes best through
    them (least squares, on doublings: every chip there is counts alike, the largest and the plain ones). How long does it stay
    right? From there on the line is held, every half year, against the middle one of the chips made within a year and a half
-   of it, and it has parted from them once it is more than three times too many or too few. Fifty years of chips, up to 2021
-   (engines/data/chips.js). The three, the year and a half, and the straight line are ours. */
+   of it, and it has parted from them once it is more than twice too many or too few. Fifty years of chips, up to 2021
+   (engines/data/chips.js). The twice, the year and a half, and the straight line are ours. */
 
 import { CHIPS_BY_YEAR as BY } from './data/chips.js';
 
-export const KINDS = ['transistors', 'clock'], FIRST = 1971, LAST = 2021.9, OFF = 3, WANTED = 20, NEAR = 1.5, LEAST = 3;
+export const KINDS = ['transistors', 'clock'], FIRST = 1971, LAST = 2021.9, OFF = 2, WANTED = 20, NEAR = 1.5, LEAST = 3;
 const log = KINDS.map(k => BY[k].map(([y, v]) => [y, Math.log2(v)]).sort((a, b) => a[0] - b[0]));
 /* the middle chip round a year, in doublings; nothing, where fewer than two were made */
 function middleAt(which, year) {

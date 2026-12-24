@@ -123,14 +123,17 @@ test('cheaper answers: less energy in all by a smaller appetite, a limit or a pr
 });
 
 test('a prophet: right for twenty years early or late, about the count and about the clock, and judged by no one past the last chip', () => {
-  const f = i => runEngine(foresee, i);
-  for (const i of [{ now: 1995, from: 1987 }, { now: 2003, from: 1987, which: 1 }]) assert.ok(!f(i).passes, 'met before it is touched');
-  const early = f({ now: 1981, from: 1971 }), late = f({ now: 1997, from: 1992 }), clock = f({ now: 1993, from: 1971, which: 1 });
-  for (const o of [early, late, clock]) assert.ok(o.passes, o.verdict);
-  assert.ok(early.values.seen < late.values.seen && early.values.held > late.values.held, 'who stands early sees far, from a few chips');
-  /* the clock's line breaks: whoever stood in 2004 with a long look back was wrong within a few years, and about the count was not */
-  assert.ok(f({ now: 2004, from: 1985, which: 1 }).values.held < 6 && f({ now: 2004, from: 1985 }).values.held > 16);
+  const f = i => runEngine(foresee, i), wins = i => f(i).passes;
+  /* one hand alone does not do it, from either of the two beginnings */
+  for (const s of [{ now: 2000, from: 1990, which: 0 }, { now: 2003, from: 1987, which: 1 }]) {
+    for (let now = 1975; now <= 2021; now += 0.5) assert.ok(!wins({ ...s, now, from: Math.max(1971, Math.min(s.from, now - 3)) }), `standing in ${now} is enough`);
+    for (let from = 1971; from <= s.now - 3; from++) assert.ok(!wins({ ...s, from }), `looking back to ${from} is enough`);
+  }
+  /* a long look back, only the last few years, or the clock from three chips */
+  for (const i of [{ now: 1993, from: 1984 }, { now: 1996, from: 1992 }, { now: 1987, from: 1981, which: 1 }]) assert.ok(wins(i), f(i).verdict);
+  /* the clock's line breaks: whoever stood in 2004 with a long look back was wrong within a few years */
+  assert.ok(f({ now: 2004, from: 1985, which: 1 }).values.held < 6);
   const yours = moore.run({ now: LAST, from: 2000, which: 0, bend: 0.5 });
-  assert.ok(yours.yours && !yours.passes && Math.abs(yours.to(LAST + 2) / yours.to(LAST) - 2) < 1e-9);
+  assert.ok(yours.yours && moore.read(yours, k => k, { which: 0 }).said === 'labels.yours' && Math.abs(yours.to(LAST + 2) / yours.to(LAST) - 2) < 1e-9);
   for (const to of ['chip/real.chip', 'chip/stack~adds.banks']) { const [at, id] = to.split('.'); assert.ok(has(at) && thingsAt(find(at).address).includes(id), to); }
 });
