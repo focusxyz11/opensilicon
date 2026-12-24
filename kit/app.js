@@ -158,7 +158,7 @@ const trouble = made => PLACES.find(p => p.id === MACHINES[made].troubles[waits[
 
 const host = document.getElementById('frame');
 const frame = createFrame(host, {
-  onLevel: l => { const at = aim.up ? LAYERS[Math.max(0, aimed())].id : placeAt(aim.zoom).id; go(l === STACK ? onIt(aimed()) : of(`${at}/${l}`, aim.made)); },
+  onLevel: l => { const at = aim.up ? LAYERS[Math.max(0, aimed())].id : placeAt(aim.zoom).id, to = l === STACK ? onIt(aimed()) : of(`${at}/${l}`, aim.made); if (has(to)) go(to); },   // while the view is still on its way the dial may show the ways of the place before
   onMachine: made => { if (changed()) asItWas(); if (made || aim.made) go(onIt(aimed(), made)); },
   onSupply: v => pull('supply', v),
   onRoad: v => pull('road', v),
@@ -176,6 +176,7 @@ const words = createWords(host, {
   visit,
   onKeep: () => save(visit),
   onStep: layer,
+  onLeave: () => trail.step(),
   onGo: go,
   onAsk: id => { trail.step(); question.show(id); },
   onFollow: () => { trail.step(); follow = follow ? null : 'heat'; },
