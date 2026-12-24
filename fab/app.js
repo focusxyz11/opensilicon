@@ -18,6 +18,7 @@ import { createDials } from '../kit/dials.js';
 import { createTouch, first } from '../kit/touch.js';
 import { createSpine } from '../kit/spine.js';
 import { createWays, hashOf } from '../kit/ways.js';
+import { leaving, arrived, placeOf, asItStood, stackAt, settling } from '../kit/flight.js';
 import { createStack, PILE, viewOf } from '../places/stack/index.js';
 import { LAYERS } from '../lab/atlas.js';
 import { word } from '../words/index.js';
@@ -493,6 +494,9 @@ const small = () => W0 <= 900, midOf = () => (small() ? W0 / 2 : W0 * 0.385), px
 const fitted = (f, r) => ({ ...f, span: pxOf() / Math.min((r[2] - r[0]) / f.wide, (r[3] - r[1]) / f.high) });
 const tagOf = [...spine.root.querySelectorAll('.spine-name')], takeOf = [...spine.root.querySelectorAll('.spine-take')], TAKES = LAYERS.map(l => ({ much: say(`layers.${l.id}.much`), of: say(`layers.${l.id}.of`), new: false }));
 let before = performance.now(), camY = 60, camSpan = 360, overPlate = null;
+/* a thing that comes from the lab comes as it stood there (kit/flight.js), and one that goes there goes as it stands here; the stack too */
+const came = arrived(), settle = settling(came, stage, stack, ALL - 1), seenAt = boxes => cam => { stage.setCamera(cam); return placeOf(boxes, stage.project, W0, H0); };
+leaving(() => (page.isOpen() ? null : !dials.value('into') ? stackAt(stage, stack, ALL - 1, W0, H0) : openNow() && nearNow() > 0.5 ? placeOf(boxesNow(), stage.project, W0, H0) : null));
 /* the stack, built as far as time has come. into: 0, all of it; to 1, the plate that is gone into, alone. Returns where the names stand */
 function drawStack(dt, { into, cur, hold }) {
   beside.away(); eyeR = null; if (dials.value('into') <= 1) dials.jump('twin', 0);
@@ -510,6 +514,7 @@ function drawStack(dt, { into, cur, hold }) {
   const read = dials.value('read'), low = stack.yOf(ALL - 1) - 2;
   A.span *= mix(1, 0.7 + 0.3 * built / ALL, read); A.center = [A.center[0], low + (A.center[1] - low) * mix(1, 0.3 + 0.7 * built / ALL, read), A.center[2]];
   stage.setCamera(seat({ span: Math.exp(mix(Math.log(A.span), Math.log(B.span), e)), center: A.center.map((c, k) => mix(c, B.center[k], e)), tilt: Math.max(0.12, mix(A.tilt, B.tilt, e) + dials.value('tilt')), turn: mix(A.turn, B.turn, e) + dials.value('turn'), shade: 0.8, aside: [(q[0] + q[2]) / 2 / W0 - 0.5, (q[1] + q[3]) / 2 / H0 - 0.5] }, (w, h) => Math.max(mix(A.wide, B.wide, e) / w, mix(A.high, B.high, e) / h), q[2] - q[0], q[3] - q[1]));
+  if (into === 0) settle(dt, still(), W0, H0);
   const ends = LAYERS.map((_, k) => stack.cornersOf(k).map(c => stage.project(...c) ?? [0, 0])), column = small() ? null : Math.max(...LAYERS.map((_, k) => stage.project(...stack.edgeOf(k))?.[0] ?? 0)) + 54;
   stage.render({ hold });
   return { ends, column: column !== null && W0 - column > 250 ? column : null };
@@ -647,7 +652,7 @@ function leanNow(dt, cam) {
   const n = dials.value('near');
   if (!close || n <= 0) return closer.lean(cam, [], null, 0, {});
   const boxes = boxesNow(), q = boxes[0], s = thingsNow().find(s => s.id === close.id), moves = dials.value('t') !== dials.target('t') || replay !== null;
-  return closer.lean(cam, boxes, close.at ?? (q ? [(q[0] + q[1]) / 2, (q[2] + q[3]) / 2, (q[4] + q[5]) / 2] : [0, 0, 0]), n, { dt, room: besideIt(H0 - 104), W: W0, H: H0, entire: !!s?.entire, least: s?.least, tau: moves ? 1.6 : 0.3 });
+  return closer.lean(cam, boxes, close.at ?? (q ? [(q[0] + q[1]) / 2, (q[2] + q[3]) / 2, (q[4] + q[5]) / 2] : [0, 0, 0]), n, { dt, room: besideIt(H0 - 104), W: W0, H: H0, entire: !!s?.entire, least: s?.least, tau: moves ? 1.6 : 0.3, stood: came.seen && boxes.length ? to => asItStood(to, seenAt(boxes), came.seen, W0, H0) : null });
 }
 /* the crystal or the wafer: the picture says how much room it takes */
 function drawScene(dt, under) {
@@ -774,5 +779,7 @@ size();
 be(location.hash);
 addEventListener('hashchange', () => { if (location.hash !== lastHash) be(location.hash); });
 const loop = ms => { draw(ms); requestAnimationFrame(loop); };
+/* the first picture at once, for the page that is left turns into this one */
+if (came.near) { draw(performance.now()); draw(performance.now()); }
 requestAnimationFrame(loop);
 window.__fab = { ready: true, page, readHere, look, leave, watch, hitAt, get near() { return nearNow(); }, get open() { return openNow(); }, get things() { return thingsNow(); }, line: redo, project: (...p) => stage.project(...p), dials, be, go, open, add, get frames() { return frames; }, pick, build, enter, scene: (id, t) => { enter(layerOf(id), true); dials.jump('t', t); }, at: (i, p) => { enter(layerOf('switch'), true); opening = false; dials.jump('t', Math.min(1, BEGINS[i] + ((BEGINS[i + 1] ?? 1) - BEGINS[i]) * p)); }, pile, STEPS };

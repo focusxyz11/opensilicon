@@ -38,6 +38,18 @@ test('an address in the browser leads to one place only, from the lab and from t
   for (const f of ['kit/app.js', 'fab/app.js']) assert.match(read(f), /hashOf\(/, `${f} writes an address in its own way`);
 });
 
+test('from the lab to where things are made, and back, nothing goes out of sight: both pages hand over what they show', () => {
+  const css = read('kit/style.css'), key = read('kit/flight.js').match(/KEY = '([\w-]+)'/)[1], long = read('kit/flight.js').match(/LONG = (\d+)/)[1];
+  assert.match(css, /@view-transition \{ navigation: auto; \}/);
+  assert.match(css, /prefers-reduced-motion: reduce\) \{ ::view-transition-group/);
+  for (const [page, app] of [['index.html', 'kit/app.js'], ['fab/index.html', 'fab/app.js']]) {
+    const head = read(page).split('</head>')[0], src = head.match(/src: '([^']+)', blocking: 'render'/)[1];
+    /* the head waits for the page's own app, the very file its foot asks for, so that it runs once */
+    assert.ok(head.includes(`'${key}'`) && head.includes(`< ${long}`) && read(page).split('</head>')[1].includes(`src="${src}"`) && app.endsWith(src), page);
+    for (const does of ['leaving(', 'arrived(', 'settling(', 'asItStood(']) assert.ok(read(app).includes(does), `${app}: ${does}`);
+  }
+});
+
 test('every address is whole: it stands somewhere, says everything, asks and leads on', () => {
   for (const a of FINDINGS) {
     const w = wordsAt(a.address), at = a.address;

@@ -43,7 +43,7 @@ export function tellStory(t, say, head) {
 export function createCloser(host, { say, still, onThing, onRead }) {
   const root = el('section', 'closer'), inside = el('div', 'closer-inside'), button = (cls, text, on) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', on); return b; };
   root.append(inside); root.inert = true; root.setAttribute('aria-live', 'polite'); host.append(root);
-  let now = null, swap = 0, live = [], taking = false, leaned = null, clear = 0, boxesShown = [];
+  let now = null, swap = 0, live = [], taking = false, leaned = null, arriving = 0, clear = 0, boxesShown = [];
   function build(t) {
     const told = tellStory(t, say, 'h2'), foot = el('div', 'closer-foot');
     live = told.live;
@@ -83,10 +83,11 @@ export function createCloser(host, { say, still, onThing, onRead }) {
       stage.forward(boxesShown, [], near * smooth(clear));
     },
     /* the camera that shows it, from the one that shows all: room is what the story leaves of the page; least: how much of what was in view stays, so
-       that it is seen among its own kind; tau: how quickly the view goes after a thing that moves */
-    lean(eye, boxes, at, near, { dt, room, W, H, entire, least = 0.3, tau = 0.3 }) {
+       that it is seen among its own kind; tau: how quickly the view goes after a thing that moves; stood: for the first of them, the camera
+       that shows it as it stood where the visitor came from, or null */
+    lean(eye, boxes, at, near, { dt, room, W, H, entire, least = 0.3, tau = 0.3, stood = null }) {
       if (near <= 0) { leaned = null; return eye; }
-      if (boxes.length) { const to = leanTo(eye, pieceOf(boxes, [], at, entire), room, W, H, Math.min(H / 1.12, W / 1.624)); to.span = Math.max(to.span, least * eye.span); leaned = leaned ? blend(leaned, to, still() ? 1 : 1 - Math.exp(-dt / tau)) : to; }
+      if (boxes.length) { const to = leanTo(eye, pieceOf(boxes, [], at, entire), room, W, H, Math.min(H / 1.12, W / 1.624)); to.span = Math.max(to.span, least * eye.span); leaned = leaned ? blend(leaned, to, still() ? 1 : 1 - Math.exp(-dt / (arriving > 0 ? 0.7 : tau))) : stood && !still() ? (arriving = 2.5, stood(to)) : to; arriving -= dt; }
       return leaned ? { ...blend(eye, { ...leaned, tilt: eye.tilt, turn: eye.turn }, smooth(near)) } : eye;
     }
   };

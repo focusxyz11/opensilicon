@@ -19,6 +19,7 @@ import { createWords } from './words.js';
 import { plateAt } from './sheet.js';
 import { createFind } from './find.js';
 import { createWays, hashOf } from './ways.js';
+import { leaving, arrived, placeOf, asItStood, stackAt, settling } from './flight.js';
 import { createQuestion, sightAt } from './question.js';
 import { createTouch, first as nearest, along } from './touch.js';
 import { createCloser, touches } from './closer.js';
@@ -252,7 +253,10 @@ function besideStory(cut) {
   return small() ? [10, 60, W - 10, H * 0.43] : [W > 1240 ? 230 : 190, 96, W - storyWide(W) - 80, H - 70];
 }
 const storyWide = W => (W > 1240 ? 430 : 340);
-let leaned = null, shownThing = null, clearNow = 0;   // where the view leans to; the thing that is kept clear, and how much
+const came = arrived();
+const settle = settling(came, stage, stack, LAYERS.length - 1);
+leaving(() => (words.isOpen() || question.now() ? null : V('up') === 1 && V('open') === 0 ? stackAt(stage, stack, LAYERS.length - 1, ...size) : close && V('near') > 0.5 ? placeOf(close.piece.box ? [close.piece.box] : close.boxes, stage.project, ...size) : null));
+let arriving = 0, leaned = null, shownThing = null, clearNow = 0;   // where the view leans to; the thing that is kept clear, and how much
 /* lean toward it, from wherever the place put the camera; the rest steps back. From one thing to another the view goes over
    while everything stands clear for a moment */
 function lean(dt, cut) {
@@ -262,7 +266,10 @@ function lean(dt, cut) {
   if (forward.now && close) { forward.boxes = forward.now(); forward.piece = pieceOf(forward.boxes, [], forward.piece.at); }
   const eye = stage.seen(), to = leanTo(eye, forward.piece, besideStory(cut), ...size, wideOf()), k = still ? 1 : 1 - Math.exp(-dt / 0.3);
   if (leaned?.address !== forward.address) { leaned = null; shownThing = null; clearNow = 0; }
-  leaned = leaned ? { ...to, ...blend(leaned, to, k) } : to;
+  /* the first one, for whoever comes from where it is made, as it stood there */
+  if (!leaned && came.seen) { const at = cam => { stage.setCamera(cam); return placeOf(forward.boxes.length ? forward.boxes : forward.rounds.map(([x, y, z, r]) => [x - r, x + r, y - r, y + r, z - r, z + r]), stage.project, ...size); }; leaned = still ? to : asItStood(to, at, came.seen, ...size); came.seen = null; arriving = 2.5; }
+  leaned = leaned ? { ...to, ...blend(leaned, to, arriving > 0 ? 1 - Math.exp(-dt / 0.7) : k) } : to;
+  arriving -= dt;
   leaned.address = forward.address;
   stage.setCamera({ ...eye, ...(({ span, center, aside }) => ({ span, center, aside }))(blend(eye, leaned, near)) });
   if (shownThing !== forward) { clearNow = shownThing && !still ? clearNow - dt / 0.18 : 0; if (clearNow <= 0) { shownThing = forward; clearNow = 0; } } else clearNow = still ? 1 : Math.min(1, clearNow + dt / 0.4);
@@ -584,6 +591,7 @@ function drawStack(dt, { up, aside, under: u = 0, hold = false }) {
     const i = Math.round(deep), a = fitted(PILE, r), b = over(fitted(viewOf(i), r), i), span = Math.exp(mix(Math.log(a.span), Math.log(b.span), e)), view = { open: e, at: i, apart: V('apart'), frame: forward && forward.act?.layer === undefined ? 1 - V('near') : 1 };
     lookAt(open === 0 ? a : { span, tilt: mix(a.tilt, b.tilt, e), turn: mix(a.turn, b.turn, e), center: a.center.map((c, k) => mix(c, b.center[k], e)) }, r, push);
     lean(dt, aside.plate);
+    if (open === 0 && up === 1) settle(dt, still, ...size);
     const w = clear(open) * clear(up) * clear(Math.abs(2 * (V('made') % 1) - 1)), id = LAYERS[i].id, m = Math.round(V('made'));
     stack.show({ ...view, of: c.after && c.mix > 0.5 ? c.after : c.before });
     if (w > 0.02) {
@@ -838,8 +846,8 @@ function tick(now) {
   const name = question.now() ? `#ask-${question.now()}` : settled ? nameOf(c) + (close?.address === c.address ? `.${close.id}` : '') : hash.startsWith('#ask-') ? nameOf(here()) : hash;
   if (name !== hash) { hash = name; trail.named(name); }
   window.__lab.frames++;
-  requestAnimationFrame(tick);
 }
+const loop = now => { tick(now); requestAnimationFrame(loop); };
 
 { const f = fatesAt; for (let v = Math.round(DIALS.supply.min * 100); v <= Math.round(DIALS.supply.max * 100); v++) { const i = f(v / 100).fates.indexOf(0); if (i >= 0) { ours = i; break; } } }
 ask();
@@ -849,4 +857,6 @@ window.__lab = { ready: true, gateAt: ZG, words, question, batch, adder, close: 
   at(zoom, level = 0, what = null) { follow = what; dials.jump('heat', what ? 1 : 0); Object.assign(aim, { up: 0, open: 1, deep: Math.max(0, layerOf(zoom)), zoom, level, made: 0 }); for (const k of ['up', 'open', 'deep', 'made', 'zoom', 'level']) dials.jump(k, aim[k]); },
   /* set the clock, and hold it there */
   clockAt(v, hold = false) { clock = t = v; held = hold; } };
-requestAnimationFrame(tick);
+/* whoever comes from where things are made sees the first picture at once, with the thing standing forward: the page that is left turns into this one */
+if (came.near) { dials.jump('apart', 1); for (let n = 0; n < 4; n++) { tick(performance.now()); if (close) dials.jump('near', 1); } }
+requestAnimationFrame(loop);
