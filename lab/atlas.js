@@ -52,11 +52,11 @@ export const PLACES = [
     },
     follow: { heat: { real: { from: ['sky'], leads: ['switch/idea+heat', 'chip/real+heat'] }, idea: { from: [], leads: ['switch/idea', 'chip/real+heat'] } } }
   },
-  { id: 'atom', layer: 7, zoom: 1.3, until: 1.3, asks: ['nature', 'physics', 'digital', 'build'], levels: { stack: { from: ['crystal'], leads: ['switch/stack', 'atom/real', 'mind/stack'] }, real: { from: ['crystal', 'ibm'], leads: ['chip/real', 'switch/cutaway'] } },
+  { id: 'atom', layer: 7, zoom: 1.3, until: 1.3, asks: ['nature', 'physics', 'digital', 'build'], levels: { stack: { from: ['crystal'], leads: ['switch/stack', 'atom/real', 'mind/stack'] }, real: { from: ['crystal', 'ibm'], leads: ['chip/real', 'switch/cutaway'] }, larger: { from: ['free', 'letgo'], leads: ['atom/idea', 'machine/real', 'switch/cutaway'], cold: true }, idea: { from: ['free', 'steps'], leads: ['atom/larger', 'switch/idea'], cold: true } },
     follow: { heat: { real: { from: [], leads: ['switch/idea+heat', 'chip/real+heat'] } } } }
 ];
-/* the layers, from the top; the places that can be gone into; and those on the way down at Real, in its order. The Mind has
-   no size and so no Real: the way into it is its plate */
+/* the layers, from the top; the places that can be gone into; and those on the way down at Real. The Mind has no size and so
+   no Real */
 export const LAYERS = PLACES.filter(p => p.layer !== undefined), INSIDE = PLACES.filter(p => p.zoom !== undefined), DIVE = INSIDE.filter(p => p.levels.real);
 
 /* what a hand can change in today's machine; what in another, and all else about machines, is in lab/machines.js */
@@ -104,7 +104,7 @@ const byAddress = new Map(FINDINGS.map(a => [a.address, a]));
 export const has = address => byAddress.has(address);
 export function find(address) { const a = byAddress.get(address); if (!a) throw new RangeError(`nothing stands at "${address}" (lab/atlas.js)`); return a; }
 
-/* what stands at a zoom and a level inside, and what it says while `follow` is followed */
+/* what stands at a zoom and a level inside, and what it says while `follow` is */
 export const placeAt = zoom => INSIDE.find(p => zoom < p.until) ?? DIVE.at(-1);
 export function standing(zoom, level = 0, follow = null, made = 0) {
   const p = placeAt(zoom), at = LEVEL_IDS[Math.round(level)], l = at in p.levels ? at : LEVEL_IDS.find(l => l in p.levels), own = of(`${p.id}/${at}`, made);
@@ -113,7 +113,6 @@ export function standing(zoom, level = 0, follow = null, made = 0) {
 }
 /* and what stands on the stack of a machine */
 export const onStack = (open, deep, made = 0) => find(of(open < 0.5 ? HOME : `${LAYERS[Math.max(0, Math.min(LAYERS.length - 1, Math.round(deep)))].id}/${STACK}`, made));
-/* an address in a machine, by its number */
 export const of = (address, made) => (made ? `${address}~${MACHINES[made].id}` : address);
 /* the same way of looking, at another layer, if that is built; else its plate */
 export const alike = (layer, level) => find(has(`${LAYERS[layer].id}/${level}`) ? `${LAYERS[layer].id}/${level}` : `${LAYERS[layer].id}/${STACK}`);
