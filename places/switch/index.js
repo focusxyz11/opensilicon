@@ -67,6 +67,7 @@ export function createSwitch(stage, kit) {
   const warm = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: marks.glow(FLOWS.heat, 2, 0.8, 0.4, 0.3), transparent: true, depthWrite: false, depthTest: false, fog: false }));
   warm.renderOrder = 3; warm.frustumCulled = warm.visible = false;
   group.add(warm);
+  const lines = marks.strokes(group, 2);   // from two of the names to what they mean (places/hold/names.js)
   let wasOn = false, pulse = 0;
 
   /* the hill of Idea: a paper slab whose top is the energy an electron needs at each place
@@ -184,6 +185,9 @@ export function createSwitch(stage, kit) {
     /* and the sheets light up with the colour of what flows through them, as strongly as the gate lets it flow */
     meshes.sheet.material.color.lerp(col.set('#a9e0fa'), 0.7 * flows * state.flow);
 
+    leads(sizes(bend)).forEach((b, i) => lines.put(i, b ?? [0, 0.01, 0, 0.01, -9, -8.9]));
+    lines.done(own * smooth(0.8, 1, level) * smooth(2.15, 2, level));
+
     /* the electrons */
     const show = smooth(1.35, 1.9, level) * own;
     dots.show(show > 0.01);
@@ -259,7 +263,7 @@ export function createSwitch(stage, kit) {
     }
   }
 
-  const { labels, bars } = createNames(made, { crest: () => crest, floors: [FLOOR_S, FLOOR_D], slab: SLAB });
+  const { labels, bars, leads } = createNames(made, { crest: () => crest, floors: [FLOOR_S, FLOOR_D], slab: SLAB });
 
   /* what lies under the pointer. The boxes are the ones drawn, cut where the picture is cut */
   const lists = {};

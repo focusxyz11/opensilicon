@@ -246,11 +246,12 @@ export function createGate(stage, kit, marks) {
       { ...name('out'), at: [100, cut, Z_OUT], w: w.larger, on: true },
       { ...name('n'), at: [X_M, cut, -12], w: w.larger, on: true, ...cutOf('n') },
       { ...name('p'), at: [X_M, cut, ROW - 4], w: w.larger, on: true, ...cutOf('p') },
-      { ...name('ground0'), at: [-68, profileAt(-68, plain) + 9, -LANE], w: w.idea },
+      { ...name('ground0'), at: [-60, profileAt(-60, plain) + 3, -LANE], w: w.idea },
       { ...name('wireReads'), at: [7, profileAt(7, plain) - 7, 0], w: w.idea, down: true },
       { ...name('supply1'), at: [62, profileAt(62, plain) + 9, -LANE], w: w.idea },
-      { ...name('one'), at: [H1, foot(0, 0) + LONG[0] + 3, ON[0]], w: w.idea },
-      { ...name('other'), at: [H3 + 13, foot(1, 1) + LONG[1], ON[1]], w: w.idea, on: true }
+      /* the first beam has its name at its own end, the second one farther along, where it lies over the first however the two are tipped */
+      { ...name('one'), at: [H1, foot(0, 0) + LONG[0] + 1, ON[0]], w: w.idea },
+      { ...name('other'), at: [9, mix(foot(1, 0), foot(1, 1), (9 - H2) / (H3 - H2)) + LONG[1] + 1, ON[1]], w: w.idea }
     ];
   }
   function bars(w) {
@@ -262,7 +263,8 @@ export function createGate(stage, kit, marks) {
 
   /* what lies under the pointer; every part of it that does something flips one of the inputs */
   function pick(o, d, v) {
-    const flip = i => ({ flip: i });
+    /* a click flips where things move; at Real and at Cutaway nothing does, and it is looked at closely there */
+    const flip = i => (level > 1.5 ? { flip: i } : null), said = id => { const p = part('gate', id, v); return level > 1.5 ? { ...p, line: `${p.line} ${word('gate.does.flip')}` } : p; };
     if (level < 0.5) {
       const hit = first(o, d, parts.copper);
       if (hit) return { ...part('gate', ['groundRail', 'supplyRail', 'input', 'input', 'output'][hit.i], v), boxes: hit.i === 1 ? [] : [parts.copper[hit.i]], proud: 0.8, act: hit.i === 2 || hit.i === 3 ? flip(hit.i - 2) : null };
@@ -276,12 +278,12 @@ export function createGate(stage, kit, marks) {
     if (!p || p[0] < -90 || p[0] > 130) return null;
     const mark = (x0, x1, z0, z1) => [[x0, x1, y + 0.1, y + 0.7, z0, z1]], [x, , z] = p, near = x < X_M ? 0 : 1;
     const strip = STRIPS.findIndex((c, i) => (Math.abs(x - c) < SIZE.gateLength * 0.8 && z > -30 && z < ROW + 30) || (x < c && Math.abs(z - [Z_A, Z_B][i]) < 6));
-    if (strip >= 0) return { ...part('gate', 'input', v), boxes: mark(STRIPS[strip] - s.half, STRIPS[strip] + s.half, -s.side, ROW + s.side), act: flip(strip) };
+    if (strip >= 0) return { ...said('input'), boxes: mark(STRIPS[strip] - s.half, STRIPS[strip] + s.half, -s.side, ROW + s.side), act: flip(strip) };
     for (const [k, id, at] of [['ground', 'groundRail', Z_GND], ['supply', 'supplyRail', Z_SUP]]) if (Math.abs(z - at) < 8) return { ...part('gate', id, v), boxes: [], act: level > 1.5 ? acts[k] : null };
     if (Math.abs(z - Z_OUT) < 7 && x > X_M) return { ...part('gate', 'output', v), boxes: [] };
     if (x < X_L - 14 || x > X_R + 14) return null;
-    if (Math.abs(z) < s.side + 6) return { ...part('gate', 'n', v), boxes: mark(X_L - 11, X_R + 11, -s.side, s.side), act: flip(near) };
-    if (Math.abs(z - ROW) < s.side + 6) return { ...part('gate', 'p', v), boxes: mark(X_L - 11, X_R + 11, ROW - s.side, ROW + s.side), act: flip(near) };
+    if (Math.abs(z) < s.side + 6) return { ...said('n'), boxes: mark(X_L - 11, X_R + 11, -s.side, s.side), act: flip(near) };
+    if (Math.abs(z - ROW) < s.side + 6) return { ...said('p'), boxes: mark(X_L - 11, X_R + 11, ROW - s.side, ROW + s.side), act: flip(near) };
     return null;
   }
 
