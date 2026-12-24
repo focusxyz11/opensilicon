@@ -40,7 +40,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
   const control = el('section', 'control'), top = Math.log2(PULL.answers.max), wideTop = Math.log(PULL.road.max / PULL.road.min);
   const KINDS = {
     answers: { name: 'atOnce', set: v => onAnswers(Math.round(2 ** (v * top))), at: v => Math.log2(v) / top, show: v => v.toLocaleString('en-US') },
-    road: { name: 'widen', set: v => { const w = PULL.road.min * Math.exp(v * wideTop); onRoad(Math.abs(Math.log(w / ROAD)) < 0.05 ? ROAD : w); }, at: v => Math.log(v / PULL.road.min) / wideTop, show: PULL.road.show },
+    road: { name: 'widen', set: v => { const w = Math.min(PULL.road.max, PULL.road.min * Math.exp(v * wideTop)); onRoad(Math.abs(Math.log(w / ROAD)) < 0.05 ? ROAD : w); }, at: v => Math.log(v / PULL.road.min) / wideTop, show: PULL.road.show },
     supply: { name: 'lower', set: v => onSupply(Math.round((PULL.supply.min + v * (PULL.supply.max - PULL.supply.min)) * 100) / 100), at: v => (v - PULL.supply.min) / (PULL.supply.max - PULL.supply.min), show: PULL.supply.show }
   };
   let kind = 'answers';
@@ -165,7 +165,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
       list.forEach((l, i) => {
         const e = labelEls[i], edge = host.clientWidth <= 900 ? 46 : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || (!onControls(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
-        e.style.pointerEvents = show ? '' : 'none'; e.tabIndex = show && l.thing ? 0 : -1;   // a name that is gone is not in the way of the one that is there
+        e.style.pointerEvents = show ? '' : 'none'; e.tabIndex = show && (l.thing || l.is === 'does') ? 0 : -1;   // a name that is gone is not in the way of the one that is there
         if (one && show) e.dataset.lit = l.id === lit ? 'on' : 'off'; else delete e.dataset.lit;
         if (!show) return;
         if (e.textContent !== l.text) e.textContent = l.text;
