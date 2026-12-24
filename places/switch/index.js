@@ -13,6 +13,7 @@ import { createElectrons, hillAt, HILL_OFF, SOURCE, CROSS, DRAIN, LEAVE } from '
 import { first as firstHit, along } from '../../kit/touch.js';
 import { mix, smooth, middle, within } from '../stack/parts.js';
 import { part, word } from '../../words/index.js';
+import { POSE } from '../fold/state.js';
 import { FLOWS, ACCENT } from '../../kit/styles.js';
 
 const R = 1.5;            // nm: how large an electron is drawn (it has no size; Larger than life marks it)
@@ -109,6 +110,7 @@ export function createSwitch(stage, kit) {
   }
 
   let lastKey = '', crest = hillY(0, HILL_OFF, 1);   // how high the hill stands now
+  POSE.switch = { group, y: x => base(x) + (crest - base(0)) * bump(x) };
   const col = new THREE.Color();
 
   /* state: { level, weights, style, hill (kT, now), on (0 to 1), dt, camera, near: 0 while the zoom is too far out
