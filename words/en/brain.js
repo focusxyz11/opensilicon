@@ -42,6 +42,19 @@ export default {
       whole: '{after} words a second, not {before}, for {joules} joules a word, not {was}. This part went where the problem was.',
       package: 'The road is quiet: only answers cross. What takes longest now is the big chip\'s own work.', packageLater: 'The road is quiet: what it has learned stays in the memory, and only answers cross.', packageAt: 'A quiet road',
       switch: 'The problem is here now. The adders lie in the memory, and switches that keep well are slow.'
+    },
+    both: {
+      machine: 'With both', after: 'with both', name: 'Two parts from a brain', back: 'Give them back',
+      few: '{after} words a second, not {before}. But so few answers hardly need a quicker switch. Ask for more at once.',
+      whole: 'Alone, the gate hurried nothing. With the contacts the problem came to it: {after} words a second, not {alone}.',
+      many: 'With {answers} answers at once today\'s machine is ahead of both: it reads once for all.',
+      switchFew: 'Its switches are quick now. But for so few answers the big chip takes longest. Ask for more at once.',
+      switch: 'A switch that must not leak is slow. This one stays shut and is quick: {after} words a second, not {alone}.',
+      blocksFew: 'The numbers are used where they lie, by quicker adders. For so few answers it hardly shows. Ask for more at once.',
+      blocks: 'The problem is here now. The adders are quick, and a row of memory still takes its time to open. A brain has no rows.',
+      much: 'a borrowed gate', of: 'that keeps, and is quick', rows: { much: 'but its rows', of: 'take their time to open' },
+      keeps: 'That a steeper switch lets more through and leaks no more, as in switches that were simulated. What it gains here is calculated by the law of the race.',
+      guess: 'That it wins back all that a memory\'s switch has lost. A thick skin and a long way make that one slow too, and against those it does nothing.'
     }
   },
   layers: {

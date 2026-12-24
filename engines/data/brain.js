@@ -51,6 +51,13 @@ export const BRAIN = [
     figures: { best: { value: 40, unit: 'mV' }, limit: { value: 60, unit: 'mV' } }
   },
   {
+    id: 'tight-and-quick',
+    value: 'A processor of steeper switches is quicker at the same voltage, though each lets no more through when it is shut',
+    detail: 'Amrouch and others, a whole small processor of transistors with negative capacitance at 7 nm, all simulated. Each switch was set to leak as little as the ordinary one it is held against. The lower the voltage, the more it gains.',
+    kind: 'projection', source: 'Amrouch et al., KIT', url: 'https://publikationen.bibliothek.kit.edu/1000095961/127669497', verified: '2026-12-24',
+    figures: {}
+  },
+  {
     id: 'coat-of-water',
     value: 'A grain of sodium in water has 5.5 waters close round it',
     detail: 'Galib and others, measured with X-rays: 5.5, give or take 0.3. So most have five or six.',
