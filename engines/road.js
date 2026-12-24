@@ -1,44 +1,62 @@
 /* A world that keeps turning, and something that follows it. The world is a point that moves along a winding road, one
-   step at a time. The follower never sees it exactly: each sighting is a little off. What it believes is all it has
-   seen, with the old fading: a memory of m sightings (an exponential average). A short memory believes every sighting; a
-   long one believes a world that is gone. Run on one road, with the same sightings every time.
+   step at a time, always at the same pace. The follower never sees it exactly: each look is a little off, and many looks at
+   one step are off by less, as the root of their number. What it believes is all it has seen, with the old fading: a memory
+   of m steps (an exponential average). A short memory believes every sighting; a long one believes a world that is gone.
+   It may have two such memories, a quick one and a slow one, and stand anywhere on the line through what the two believe.
+   Run, with the same sightings every time.
 
-   The road bends as rivers do: its direction goes to and fro as a sine of the way along it (Langbein and Leopold 1966).
-   How far off a sighting is, how wide the road is and how it bends are ours. */
+   The road goes through six bends, and where each of them lies is asked for from outside; between two it swings over as a
+   river does, the farther the rounder. It may be torn once: from there on it goes on somewhere else, all at once. */
 
 import { mulberry } from './copies.js';
 
-export const STEPS = 420, HALF = 3.2;   // steps of the way that count, and half the width of the road, in steps
-const BEFORE = 160, BEND = 1.6, OFF = 6, WAVES = 1.9;   // steps walked before they count; how far it turns; how far off a sighting is; bends in the way at a pace of 1
-const SEEN = (() => { const r = mulberry(29), g = () => { let u = 0; while (u < 1e-9) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }; return Array.from({ length: BEFORE + STEPS }, () => [g() * OFF, g() * OFF]); })();
-const kept = new Map();
-function road(pace) {
-  const key = pace.toFixed(3);
-  if (!kept.has(key)) {
-    if (kept.size > 60) kept.clear();
-    const at = [], w = 2 * Math.PI * WAVES * pace / STEPS;
-    for (let i = 0, x = 0, y = 0; i < BEFORE + STEPS; i++) { const s = i - BEFORE, a = BEND * (0.86 + 0.14 * Math.sin(s * w * 0.31 + 1)) * Math.cos(s * w + 0.5 * Math.sin(s * w * 0.23)); x += Math.cos(a); y += Math.sin(a); at.push([x, y]); }
-    kept.set(key, at);
+export const SPAN = 420, HALF = 3.2, BENDS = 6, LOOKS = 36, HIGH = 70, LONG = 1.195, TEAR = 26;   // steps straight across; half the width of the road; bends; looks at one step at most; how far up or down a bend can lie; how long the road must be, against the straight way; how far it jumps where it is torn
+const BEFORE = 160, OFF = 12, APART = 24, BACK = 260;   // steps walked before they count; how far off one look is; bends keep that far from each other; how far back the nearest piece of road is looked for
+export const spread = looks => OFF / Math.sqrt(looks);
+export const between = (xs, k) => [(k ? xs[k - 1] : 0) + APART, (k < BENDS - 1 ? xs[k + 1] : SPAN) - APART];   // where a bend may lie
+const EACH = Array.from({ length: BENDS }, (_, k) => k + 1), MOST = BEFORE + 6000;
+const SEEN = (() => { const r = mulberry(29), g = () => { let u = 0; while (u < 1e-9) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }; return Array.from({ length: MOST }, () => [g(), g()]); })();
+
+/* the road, a point for every step; and where it is torn */
+export function roadOf(xs, ys, torn) {
+  const X = [0, ...xs, SPAN], mid = 4, tearAt = (X[mid] + X[mid + 1]) / 2, Y = [0, ...ys, 0].map((y, k) => (torn && k > mid ? y - TEAR : y)), pts = [];
+  for (let i = -BEFORE; i < 0; i++) pts.push([i, 0]);
+  let last = [0, 0], over = 0; pts.push([0, 0]);
+  const curve = (a, b, c, d) => { for (let j = 1, n = 80; j <= n; j++) {
+    const t = j / n, u = 1 - t, p = [0, 1].map(e => u ** 3 * a[e] + 3 * t * u * u * b[e] + 3 * t * t * u * c[e] + t ** 3 * d[e]), d_ = Math.hypot(p[0] - last[0], p[1] - last[1]);
+    let from = 1 - over; while (from <= d_) { const f = from / d_; pts.push([last[0] + (p[0] - last[0]) * f, last[1] + (p[1] - last[1]) * f]); from += 1; }
+    over = d_ - (from - 1); last = p;
+  } };
+  for (let k = 0; k <= BENDS; k++) {
+    const a = [X[k], Y[k]], z = [X[k + 1], Y[k + 1]], w = (z[0] - a[0]) / 2, h = (z[1] - a[1]) / 2, c = Math.abs(h) / w, lean = Math.min(1.9, 1.3 * Math.atan(1.57 * c)), out = w * (0.5 + 0.3 * Math.min(1, c)), leg = Math.max(0.55 * Math.abs(h), Math.abs(h) - 0.5 * w, 0.4 * w * Math.max(0, 1 - c)), m = [a[0] + w, a[1] + h], dir = [Math.cos(lean) * leg, Math.sin(lean) * leg * Math.sign(h)];
+    curve(a, [a[0] + out, a[1]], [m[0] - dir[0], m[1] - dir[1]], m); curve(m, [m[0] + dir[0], m[1] + dir[1]], [z[0] - out, z[1]], z);
   }
-  return kept.get(key);
+  let tear = null;
+  if (torn) { tear = pts.findIndex(p => p[0] >= tearAt); for (let i = tear; i < pts.length; i++) pts[i][1] += TEAR; }
+  return { pts, tear };
 }
 
 export default {
   id: 'road',
-  about: 'How often something that learns from what it has seen loses a world that keeps turning, against how long it remembers',
-  source: 'run, not modeled: an exponential memory of noisy sightings, on a road that bends as a river does',
-  inputs: { memory: { unit: 'sightings', range: [1, 60], default: 20 }, pace: { unit: 'times the slowest world', range: [1, 4], default: 2 } },
-  outputs: { lost: { unit: 'of the way off the road', kind: 'modeled' } },
-  run({ memory, pace }) {
-    const at = road(pace), seen = at.map((p, i) => [p[0] + SEEN[i][0], p[1] + SEEN[i][1]]), b = [...at[0]], believed = [], off = [];
+  about: 'How often something that learns from what it has seen loses a world that keeps turning, against how long it remembers, how often it looks and how the world turns',
+  source: 'run, not modeled: one or two exponential memories of noisy sightings, on a road drawn by hand',
+  inputs: {
+    memory: { unit: 'steps', range: [1, 60], default: 20 }, slow: { unit: 'steps, the slower memory', range: [1, 60], default: 60 }, trust: { unit: 'where it stands between the two: 0 at the slow one, 1 at the quick one, 2 as far again', range: [0, 2], default: 1 }, looks: { unit: 'looks at each step', range: [1, LOOKS], default: 4 }, torn: { unit: '1 if the road is torn once', range: [0, 1], default: 0 },
+    ...Object.fromEntries(EACH.flatMap(k => [[`x${k}`, { unit: 'steps across', range: [0, SPAN], default: SPAN * k / (BENDS + 1) }], [`y${k}`, { unit: 'steps up', range: [-HIGH, HIGH], default: k % 2 ? 18 : -18 }]]))
+  },
+  outputs: { lost: { unit: 'of the way off the road', kind: 'modeled' }, long: { unit: 'times the straight way', kind: 'modeled' } },
+  run(i) {
+    const { pts: at, tear } = roadOf(EACH.map(k => i[`x${k}`]), EACH.map(k => i[`y${k}`]), i.torn), seen = at.map((p, k) => [p[0] + SEEN[k][0] * spread(i.looks), p[1] + SEEN[k][1] * spread(i.looks)]), quick = [...at[0]], slow = [...at[0]], believed = [], off = [], ends = [];
     let lost = 0;
-    for (let i = 0; i < at.length; i++) {
-      b[0] += (seen[i][0] - b[0]) / memory; b[1] += (seen[i][1] - b[1]) / memory;
-      if (i < BEFORE) continue;
-      let d = Infinity; for (let k = 0; k < at.length; k++) { const q = (at[k][0] - b[0]) ** 2 + (at[k][1] - b[1]) ** 2; if (q < d) d = q; }
-      believed.push([...b]); off.push(d > HALF * HALF); if (d > HALF * HALF) lost++;
+    for (let k = 0; k < at.length; k++) {
+      for (const e of [0, 1]) { quick[e] += (seen[k][e] - quick[e]) / i.memory; slow[e] += (seen[k][e] - slow[e]) / i.slow; }
+      if (k < BEFORE) continue;
+      const b = [0, 1].map(e => slow[e] + (quick[e] - slow[e]) * i.trust);
+      let d = Infinity; for (let j = Math.max(0, k - BACK); j < Math.min(at.length, k + 30); j++) { const q = (at[j][0] - b[0]) ** 2 + (at[j][1] - b[1]) ** 2; if (q < d) d = q; }
+      const is = d > HALF * HALF; believed.push(b); ends.push([...slow, ...quick]); off.push(is); if (is) lost++;
     }
-    lost /= STEPS;
-    return { values: { lost }, verdict: `It is off the road ${(lost * 100).toFixed(0)}% of the way.`, tradeoffs: ['A longer memory is steadier, and later.'], passes: lost <= 0.05, road: at.slice(BEFORE), seen: seen.slice(BEFORE), believed, off };
+    const steps = believed.length; lost /= steps;
+    const long = (steps - 1) / SPAN;
+    return { values: { lost, long }, verdict: `It is off the road ${(lost * 100).toFixed(0)}% of the way.`, tradeoffs: ['A longer memory is steadier, and later.', 'Clearer eyes take more looks, four times as many for half as far off.'], passes: lost <= 0.05 && long >= LONG - 1e-9, road: at.slice(BEFORE), seen: seen.slice(BEFORE), believed, ends, off, tear: tear === null ? null : tear - BEFORE };
   }
 };
