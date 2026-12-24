@@ -15,7 +15,7 @@ import { layout, cutBox, sizesAt, DEPTH, BARED, lidBox } from './layout.js';
 import { SIZE } from './size.js';
 import { createElectrons, hillAt, HILL_OFF, SOURCE, CROSS, DRAIN, LEAVE } from './electrons.js';
 import { first as firstHit, along } from '../../kit/touch.js';
-import { mix, smooth } from '../stack/parts.js';
+import { mix, smooth, middle, within } from '../stack/parts.js';
 import { part, word } from '../../words/index.js';
 import { MATERIALS, FLOWS, INK, PAPER, ACCENT, hexToRgb } from '../../kit/styles.js';
 
@@ -170,7 +170,7 @@ export function createSwitch(stage, kit) {
     for (const name of NAMES) kit.rest(meshes[name], i => { const b = parts[name][i]; return b && name !== 'silicon' ? rests.of(name, (b[0] + b[1]) / 2, (b[4] + b[5]) / 2) : 0; });
   }
 
-  let lastKey = '';
+  let lastKey = '', crest = hillY(0, HILL_OFF, 1);   // how high the hill stands now
   const col = new THREE.Color();
 
   /* state: { level, weights, style, hill (kT, now), on (0 to 1), dt, camera, near: 0 while the zoom is too far out
@@ -315,7 +315,7 @@ export function createSwitch(stage, kit) {
       inkLine.material.opacity = hillShow;
       offLine.material.opacity = hillShow * 0.4;
       /* the gate, now a block that presses the hill down */
-      const y0 = hillY(0, state.hill, grow), s = sizesAt(1);
+      const y0 = crest = hillY(0, state.hill, grow), s = sizesAt(1);
       const from = [(s.sheetsTop + s.gateTop) / 2 + s.oxide / 2, s.gateTop - s.sheetsTop - s.oxide];
       const h = mix(from[1], 16, grow), yc = mix(from[0], y0 + 0.4 + h / 2, grow);
       plunger.position.set(0, yc, mix(-s.side / 2, -SLAB + 6, grow));
@@ -377,7 +377,21 @@ export function createSwitch(stage, kit) {
     return { ...part('switch', key, v), boxes: [box], proud: 0.4, act: b.part === 'gate' ? flip : null };
   }
 
-  return { group, update, labels, bars, view, sim, pick };
+  /* where its things lie (kit/things.js): those of the switch in the middle, a row deep. What flows has no edge: the crowd at
+     the source, the glow at the drain, the hill with the block on it */
+  function spots(level) {
+    const s = sizesAt(level < 1.5 ? 0 : 1), P = SIZE.gatePitch / 2, Z = SIZE.rowPitch, list = listAt(level), flip = { flip: 0 };
+    const box = (id, name, part, x0, x1, more, z = 0) => { const boxes = list.filter(b => part.includes(b.part)).map(b => within(b, [x0, x1, -60, 1e3, z - Z / 2, z + Z / 2])).filter(Boolean); return { id, name, boxes, at: middle(boxes), ...more }; };
+    if (level > 2.5) return [{ id: 'hill', at: [0, crest, -SLAB / 2], r: 20, act: flip }, { id: 'electrons', at: [wide(-P), FLOOR_S + R + KT, -3.2], r: 20 }];
+    const gate = box('gate', 'gate', 'gate', -s.half, s.half, { act: flip }), spacer = box('spacer', null, 'spacer', -s.reach, s.reach);
+    /* at Real the contacts the supply comes in by, a row in front; and of the first copper wires what the picture shows */
+    const plug = box('contact', ['contact', 'fed'], 'contact', -P - 8, P + 8, null, level < 0.5 ? Z : 0), copper = box('copper', 'copper', 'copper', P - 150, P + 150, null, BARED - Z / 2);
+    if (level < 0.5) return [gate, plug, copper, box('ends', null, ['doped', 'sige'], -P * 2, P * 2), spacer];
+    const parts = [gate, box('source', 'source', ['doped'], -P * 2, 0, { as: ['ends'] }), box('drain', 'drain', ['doped'], 0, P * 2), box('sheet', 'nanosheet', 'sheet', -s.reach, s.reach), box('oxide', 'oxide', 'oxide', -s.half, s.half), spacer, plug, box('silicon', 'silicon', 'silicon', -150, 150), copper];
+    return level < 1.5 ? parts : [...parts, { id: 'electrons', name: 'electrons', at: [-P, s.rise / 2, R], r: s.rise * 0.55 }, { id: 'heat', name: 'heat', at: [geo.reach + 4, s.sheetsTop / 2 + 4, R], r: 26 }];
+  }
+
+  return { group, update, labels, bars, view, sim, pick, spots };
 }
 
 export { hillAt };

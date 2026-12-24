@@ -22,7 +22,7 @@ export const THINGS = {
   'switch/stack': 'pull from to atoms',
   'switch/real': 'gate contact copper ends spacer',
   'switch/cutaway': 'gate source drain sheet oxide spacer contact copper silicon',
-  'switch/larger': 'gate source drain sheet oxide electrons heat spacer contact',
+  'switch/larger': 'gate source drain sheet oxide electrons heat spacer contact copper silicon',
   'switch/idea': 'hill electrons',
   'atom/stack': 'silicon other',
   'atom/real': 'skin silicon other',
