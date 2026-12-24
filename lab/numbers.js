@@ -27,6 +27,8 @@ import { lapOf, TODAY as LINE } from '../engines/lap.js';
 import cost from '../engines/cost.js';
 import cooling, { WARM, PACKAGES } from '../engines/cooling.js';
 import { GOAL } from '../engines/copies.js';
+import gap, { ROOM, HOT as GLOWS } from '../engines/gap.js';
+import guests from '../engines/guests.js';
 import { MEASURES, judged } from './measures.js';
 import trip, { BITS, STRETCH, LIGHT } from '../engines/trip.js';
 import pack, { SIDE, EACH, GAP, STACKS } from '../engines/pack.js';
@@ -119,7 +121,7 @@ const fixed = () => {
     floorHot: `${runEngine(swing, { temperature: HOT + 273.15 }).values.swing.toFixed(1)} mV`, hotAt: `${HOT} °C`, hotter: say('times', Math.round(hot.off / s.off)),
     start: volts(V_START), gates: String(sig2(runEngine(wire).values.gates)),
     transistors: say('billions', figure('nvidia-h100', 'transistors').value), die: `${figure('nvidia-h100', 'die').value} mm²`, clusters: String(figure('nvidia-gh100-plan', 'clusters').value), cores: String(figure('nvidia-gh100-plan', 'cores').value), boxPower: `${figure('nvidia-dgx-h100', 'power').value} kW`, sumsGrew: String(figure('sums-and-road', 'sums').value), roadGrew: String(figure('sums-and-road', 'road').value), cell: `${figure('silicon-crystal', 'cell').value.toFixed(2)} nm`, cells: String(Math.round(SIZE.sheetThick / figure('silicon-crystal', 'cell').value)),
-    ...addsNumbers(), ...wordNumbers(), ...tinyMind(), ...boxNumbers(), ...smallNumbers(), ...tripNumbers(),
+    ...addsNumbers(), ...wordNumbers(), ...tinyMind(), ...boxNumbers(), ...freeNumbers(), ...smallNumbers(), ...tripNumbers(),
     sram: String(sig2(f.onChip)), dram: sig2(f.outside).toLocaleString('en-US'),
     skin: (BENT.oxide / SIZE.oxide).toFixed(1), sheets: (BENT.sheetThick / SIZE.sheetThick).toFixed(1)
   };
@@ -139,6 +141,16 @@ const smallNumbers = () => {
     sheetAtoms: count(SIZE.gateLength * SIZE.sheetWidth * SIZE.sheetThick * 8 / cell ** 3), inLine: count(1e6 / (cell * Math.sqrt(3) / 4)),
     ...skinNumbers(cell, nail)
   };
+};
+/* what is free in silicon, and how rare it is (engines/guests.js, engines/gap.js): as it stands before a hand has changed it */
+export const long = n => new Intl.NumberFormat('en-US', { notation: 'compact', compactDisplay: 'long', maximumSignificantDigits: 1 }).format(n);
+/* a length in nm, in the unit one would say it in */
+const LONGS = [['nm', 1], ['um', 1e3], ['mm', 1e6], ['m', 1e9], ['km', 1e12], ['ly', 9.46e24]];
+export const wideSay = nm => { if (nm > 9e10 * 9.46e24) return word('atom.sizes.all'); const [u, by] = LONGS.findLast(([k, by]) => nm >= by * (k === 'ly' ? 0.3 : 0.95)) ?? LONGS[0], v = nm / by; return word(`atom.sizes.${u}`, { n: Number(v.toPrecision(v < 1 ? 1 : 2)).toLocaleString('en-US') }); };
+export const celsiusOf = c => word('atom.warm', { n: c.toLocaleString('en-US').replace('-', '−') });
+const freeNumbers = () => {
+  const g = i => runEngine(gap, i).values, f = i => runEngine(guests, i).values, hot = f({ five: 0, celsius: GLOWS }), piece = id => wideSay(g({ gap: figure(id, 'gap').value }).wide);
+  return { freeNow: '1', holesNow: '0', warmNow: celsiusOf(ROOM), oneIn: long(g({}).atoms), pieceNow: wideSay(g({}).wide), pieceDiamond: piece('diamond-gap'), pieceGlass: piece('glass-gap'), warmRoom: celsiusOf(ROOM), warmHot: celsiusOf(GLOWS), warmCold: celsiusOf(-200), hotPairs: String(Math.round(hot.electrons)) };
 };
 let kept = null;
 

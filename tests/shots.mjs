@@ -89,6 +89,15 @@ for (const [name, zoom, level, off] of [['package', 0, 0], ['package-off', 0, 0,
   await page.evaluate(() => { const d = window.__lab.dials; [d.set, d.jump, d.tick] = d.was; });
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
+/* what is free in the crystal, and the step it takes: as it stands, with guests of both kinds, hot, and with other steps; and the way between them */
+for (const [name, level, how] of [['free', 2, {}], ['free-guests', 2, { turns: [[-0.9, 0.3, 2], [-0.9, -0.4, 2], [0.8, -0.4, 1], [1.2, 0.3, 2]] }], ['free-hot', 2, { warm: 820 }], ['free-coming', 1, {}], ['free-between', 2.5, {}], ['step', 3, {}], ['step-metal', 3, { gap: -2 }], ['step-glass', 3, { gap: 8.9 }]]) {
+  if (only && !only.includes(name) && !only.includes('free')) continue;
+  await page.evaluate(([l, h]) => { const lab = window.__lab, d = lab.dials; lab.at(1.3, l); d.jump('supply', 1.05); lab.stage.scene.getObjectByName('free')?.userData.place.show(h); d.was = [d.set, d.jump, d.tick]; d.set = d.jump = d.tick = () => {}; }, [level, how]);
+  await settle(level % 1 ? 6 : 30);
+  await shot(name);
+  await page.evaluate(() => { const d = window.__lab.dials; [d.set, d.jump, d.tick] = d.was; });
+  console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
+}
 /* the control at its lowest, where it shows in the world: the chips' fates, and the supply's own wire */
 for (const [name, z] of [['low-chip', 0.12], ['low-blocks', 0.25], ['low-wiring', 0.6]]) {
   if (only && !only.includes(name) && !only.includes('low')) continue;
