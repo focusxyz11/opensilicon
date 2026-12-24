@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 26 addresses built**, 2 machines, 15,867 words, one language, 39 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 27 addresses built**, 2 machines, 17,249 words, one language, 39 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -11,7 +11,7 @@ Written by `npm run map` from the atlas and the words. Never edit it by hand.
 | **Machine** | many packages, power and cooling | ● | ○ | ○ | ○ | ○ | ○ |
 | **Package** | a chip and its memory, side by side | ● | ● | ● | ○ | ○ | ● |
 | **Chip** | many blocks on one piece of silicon | ● | ● | ○ | ○ | ○ | ● |
-| **Block** | adders here, memory there, a road between | ● | ● | ○ | ● | ○ | ● |
+| **Block** | adders here, memory there, a road between | ● | ● | ○ | ● | ● | ● |
 | Top wires | thick wires that carry the power in | ○ | ● | ○ | ○ | ○ | ● |
 | Wiring | fifteen layers of wire, one on another | ○ | ● | ○ | ○ | ○ | ● |
 | Lowest wires | the finest wires, down to the gates | ○ | ● | ○ | ○ | ○ | ● |
@@ -46,7 +46,8 @@ Each goes through every layer: 9 findings more, at `place/stack~machine`.
 | `chip/real` | Where each part lies, and that the chip is square. Its bumps are drawn far too large and too few. |
 | `blocks/stack` | How it is laid out. Time is slowed down very far. |
 | `blocks/real` | Where each part lies: no floor plan is published. |
-| `blocks/larger` | How the gates lie, and that every gate takes equally long. Real adders are larger, and work out several carries at once. |
+| `blocks/larger` | How the gates lie, and that every gate takes equally long. Real adders work out several carries at once. |
+| `blocks/idea` | The gusts, the size of the room, one beat for a sum. |
 | `topwires/real` | The widths up here. The blue light is ours too. |
 | `wiring/real` | Every layer above the five lowest. The blue light is ours too. |
 | `lowwires/real` | Which wire goes where. |

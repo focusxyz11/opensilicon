@@ -26,7 +26,9 @@
    the picture has drawn back for the page or a question; wait: how the machine does (engines/wait.js). */
 
 import { createPackage } from './package/index.js';
+import { createIdea } from './blocks/adder.js';
 
 export const OWN = [
-  createPackage
+  createPackage,
+  createIdea
 ];
