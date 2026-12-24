@@ -63,7 +63,7 @@ export default {
       ],
       turn: 'Can you set it so that neither ever waits?',
       asks: ['Where does the whole machine wait like this?'],
-      keeps: 'The law. What came was used, or waits.',
+      keeps: 'The law: whatever comes is used, or waits.',
       guess: 'The gusts, the size of the room, one beat for a sum.'
     }
   },
