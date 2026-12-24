@@ -8,9 +8,9 @@ export default {
   levels: {
     stack: {
       name: 'On, unless both',
-      lead: 'Two wires in, one out. It is off only while both are on.',
+      lead: 'Two inputs, one output. It is off only while both are on.',
       body: [
-        '[[Two wires|inputs]] come in, [[one|out]] goes out. This gate is called a NAND, and it is the only kind you need: adders, memory, everything above can be made of this one thing, copied often enough.',
+        '[[Two wires|inputs]] come in, [[one wire|out]] goes out. This gate is called a NAND, and it is the only kind you need: adders, memory, everything above can be made of this one thing, copied often enough.',
         'It has no idea what is being decided.'
       ],
       asks: [
@@ -48,11 +48,11 @@ export default {
       guess: "The gate's own wiring."
     },
     larger: {
-      name: 'The gate at work',
-      lead: 'Click a strip. Electrons fill the output wire only while both are on.',
+      name: 'At work',
+      lead: 'Click a strip. Both on, and electrons fill the output.',
       body: [
-        'The [[output wire|output]] reads {reads}. While it fills or empties it reads neither. A clock tells the rest of the chip when to look, so nobody sees the in-between.',
-        'It fills through two switches in a row, so it fills slowly. It empties through either of the other two. A chip has to wait for the slower way.',
+        'The [[output]] reads {reads}. While it fills or empties it reads neither. A clock tells the rest of the chip when to look, so nobody sees the in-between.',
+        'It fills through [[two switches in a row|n]], so it fills slowly. It empties through either of [[the other two|p]]. A chip has to wait for the slower way.',
         'Lower the voltage from {supply}: the push weakens, and the wire takes longer to make up its mind. Look too early and you read a wrong answer.'
       ],
       turn: 'Turn both on, then one of them off again. Lower the voltage: can you catch the wire on neither?',
@@ -64,7 +64,7 @@ export default {
     },
     idea: {
       name: 'Both, or either',
-      lead: 'Hills in a row: both must fall. Side by side: one.',
+      lead: 'Click a beam. In a row, both hills must fall.',
       body: [
         'Each input is a beam. It presses one hill down on the left and lets its other hill rise on the right. The level in the middle is the bit: level with the left it reads 0, with the right it reads 1.',
         'Push an input a little and the middle hardly moves; push it past halfway and it runs to the other side. That is how something exact is made from something that wobbles: at every gate, small errors are pulled back and forgotten. It is also why each step throws energy away.'
@@ -101,19 +101,28 @@ export default {
   labels: {
     groundRail: 'ground rail',
     supplyRail: 'supply rail',
-    n: 'one after the other',
+    n: 'in a row',
     p: 'side by side',
-    ground: 'ground',
-    supply: 'supply',
-    wire: 'output wire',
-    ground0: 'ground: reads 0',
-    supply1: 'supply: reads 1',
-    wireReads: 'output wire: reads {bit}',
+    oneOut: 'one is out: the output reads {bit}',
+    wayOut: 'cut: the output reads {bit}',
+    ground: 'ground rail',
+    supply: 'supply rail',
+    ground0: 'ground rail: 0',
+    supply1: 'supply rail: 1',
+    wireReads: 'output',
     one: 'one input',
     other: 'the other',
     cell: '{size} nm, the cell',
-    inputs: 'two wires in',
-    out: 'one wire out'
+    inputs: 'inputs',
+    out: 'output'
+  },
+  /* what the hand can do to a thing, and undo */
+  does: {
+    oneOut: 'Take one out',
+    oneBack: 'Put it back',
+    wayOut: 'Cut the way to it',
+    wayBack: 'Join it again',
+    tip: 'Tip a beam'
   },
   /* name and line: pointed at. is, size, now, without, try, guess: its story, when it is looked at closely. A tie in a
      story names another part */
@@ -122,11 +131,11 @@ export default {
     output: { name: 'output', line: 'It reads {reads}.' },
     groundRail: { name: 'ground rail', line: 'Joined to the output, it makes a 0.' },
     supplyRail: { name: 'supply rail', line: 'Your {supply}, at the end of its way down.' },
-    n: { name: 'one after the other', line: 'Each opens when its input is 1. Both must be open. Click to flip.' },
+    n: { name: 'in a row', line: 'Each opens when its input is 1. Both must be open. Click to flip.' },
     p: { name: 'side by side', line: 'Each opens when its input is 0. One is enough. Click to flip.' },
-    inputs: { name: 'two wires in', line: 'Orange while they are on.' },
-    out: { name: 'one wire out', line: 'Off only while both of the others are on.' },
-    rails: { name: 'power', line: 'One rail to be joined to for on, one for off.' },
+    inputs: { name: 'inputs', line: 'Two wires. Orange while they are on.' },
+    out: { name: 'output', line: 'One wire. Off only while both inputs are on.' },
+    rails: { name: 'the rails', line: 'One rail to be joined to for on, one for off.' },
     switch: { name: 'a switch', line: 'Where a strip crosses the silicon. One of four.' },
     beam: { name: 'an input', line: 'Click to tip it the other way.' }
   }

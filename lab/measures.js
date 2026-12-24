@@ -1,6 +1,6 @@
-/* What the machines on the stack may be judged by, one at a time. The page says them already (words/en/whole.js,
-   through lab/numbers.js); the race is to show them (#130). Each: id, its words in words/en/lab.js (measures); of, its number
-   for a machine as waitAt tells it (lab/numbers.js); show, that number in words; less, where less of it is better; guess, for which machines (all, or those that
+/* What the machines on the stack may be judged by, one at a time: the visitor turns from one to the next over the race
+   (kit/frame.js). Each: id, its words in words/en/lab.js (measures); of, its number for a machine as waitAt tells it
+   (lab/numbers.js); show, that number in words; less, where less of it is better; guess, for which machines (all, or those that
    nobody has built) it is one. To add one: its engine, a line here, its words. */
 
 import { runEngine } from '../engines/contract.js';

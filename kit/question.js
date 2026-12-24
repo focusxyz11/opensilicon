@@ -7,6 +7,7 @@
    A question's picture is questions/<id>.js: { engine, start, two, steps, better, input, read, draw }. It is drawn on
    the open sky, in the frame's own colours (pen, below); its words are words/en/questions.js. */
 
+import { again as last } from './visit.js';
 import { QUESTIONS, ADDRESSES, placesOf } from '../lab/atlas.js';
 import { word } from '../words/index.js';
 import { runEngine } from '../engines/contract.js';
@@ -148,7 +149,7 @@ export function createQuestion(host, { onPlace, layer, visit, onKeep, still }) {
     clearTimeout(turn);
     if (id) {
       if (!before) { over = e ? { id, e } : null; const l = layer(); backTo.textContent = l === 'whole' ? word('lab.question.home') : word('lab.question.close', { layer: word(`${l}.rail`) }); }
-      visit.asked = [...(visit.asked ?? []).filter(q => q !== id), id]; onKeep();
+      visit.heard = last(visit.heard, id); onKeep();   // so that it does not stand over the next picture as well
       if (before && !still) { inside.classList.add('away'); turn = setTimeout(() => { build(id).then(() => inside.classList.remove('away')); }, 180); } else { inside.classList.remove('away'); build(id); }
       root.inert = false;
     } else root.inert = true;

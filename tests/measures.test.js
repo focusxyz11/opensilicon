@@ -3,6 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { MEASURES, FIRST, judged } from '../lab/measures.js';
 import { MACHINES } from '../lab/machines.js';
 import { SLIDERS } from '../lab/atlas.js';
@@ -42,8 +43,14 @@ test('a number turns wrong unnoticed: seldom where it is checked, more often whe
   near(years(0), 340, 5, 'today'); near(years(1), 18.3, 0.2, 'memory that adds'); assert.equal(years(2), years(0));
 });
 
-test('the packages and the whole machine are told apart, and dead chips write no words', () => {
+test('one package and the whole machine are told apart, and dead chips write no words', () => {
   const s = { supply: V_TOP, alive: 240, heat: 100, passes: true, reads: '1' }, v = valuesAt(s), n = t => Number(t.match(/[\d.]+/)[0]);
   assert.equal(n(v.packTakes), n(v.takesToday)); assert.ok(n(v.wallTakes) > 2 * n(v.packTakes));
   assert.equal(valuesAt({ ...s, alive: 0 }).allNow, '0');
+  assert.match(word('lab.frame.judged'), /package/);
+});
+
+test('the race shows one measure, never two side by side', () => {
+  const f = readFileSync(new URL('../kit/frame.js', import.meta.url), 'utf8');
+  assert.match(f, /b\.append\(name, n, line\)/); assert.match(f, /by\.addEventListener\('click'/);
 });

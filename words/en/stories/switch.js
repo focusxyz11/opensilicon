@@ -9,7 +9,7 @@
    [[words|key]] ties words to another thing of this place, and leads there. Under 80 words in all. */
 export default {
   gate: {
-    is: 'Metal, wrapped all the way round each [[sheet]]. The [[oxide]] lies between, so it never touches what it rules.',
+    is: 'Only a namesake of the gate one layer up: metal, wrapped all the way round each [[sheet]]. The [[skin|oxide]] lies between, so it never touches what it rules.',
     size: 'It reaches {glen} along the current. Your fingernail grows that far in about {nailGate}.',
     now: 'On means {supply}. That takes the charge of about {toOpen} electrons.',
     without: 'Nobody could tell the electrons when to cross.',
@@ -17,13 +17,14 @@ export default {
     guess: 'The charge, worked out from ordinary switches.'
   },
   sheet: {
-    is: 'A strip of silicon, hung between the [[source]] and the drain. The [[gate]] holds it from all four sides.',
-    size: 'It is about {layers} layers of atoms thick, and {flat} times as wide: flat, like a ruler.',
+    is: 'The way from [[one end|source]] to [[the other|drain]]: a strip of silicon that the [[gate]] holds from all four sides.',
+    size: 'About {layers} layers of atoms thick, and {flat} times as wide: flat, like a ruler.',
     now: 'While the gate is on, electrons stream through. While it is off, only a rare one does.',
-    without: "With one thick block in its place, electrons would slip through the middle, out of the gate's reach."
+    without: "With one thick block in its place, electrons would slip through the middle, out of the gate's reach.",
+    guess: 'What another length does.'
   },
   electrons: {
-    is: 'What a current is made of. Atoms mixed into the [[source]] brought these along.',
+    is: 'What a current is made of. Atoms mixed into the [[two ends|source]] brought these along.',
     size: 'Nobody has ever found a size for one. They are balls only so that you can see them.',
     now: 'Heat keeps them restless. Those with enough energy get past the [[gate]].',
     without: 'There would be nothing to switch. Nothing else in a chip ever goes anywhere.',
@@ -31,26 +32,26 @@ export default {
     guess: 'How many: a few dozen stand for billions.'
   },
   heat: {
-    is: 'Energy that nobody can use any more. Electrons give it up on their way into the [[drain]], and the atoms there tremble a little harder.',
+    is: 'Energy that nobody can use any more. Electrons give it up on their way into the [[other end|drain]], and the atoms there tremble a little harder.',
     size: 'One flip is far too little to feel. All those of a chip together need a cooler.',
     now: 'At {supply}, each flip of the [[gate]] leaves {heat} of what it left at {start}.',
     without: 'Chips could be piled up like bricks, and no machine would need a fan.'
   },
   oxide: {
     is: 'A skin round each [[sheet]] that carries no current: glass, and in new switches another oxide over it, of the metal hafnium.',
-    size: 'A few atoms thick. Any thinner, and electrons begin to pass as if it were not there.',
-    now: 'The pull of the [[gate]] goes through. The electrons do not.',
+    size: 'A few atoms thick.',
+    now: 'The pull of the [[gate]] goes through. Electrons should not.',
     without: 'Metal and silicon would touch, and the current would run off into the gate.',
-    guess: 'How thick it is.'
+    guess: 'How thick it is, and that all of it is glass.'
   },
   source: {
-    is: 'Silicon with other atoms mixed in. Each brought an electron it does not need, so here there are always some to spare.',
+    is: 'Silicon with other atoms mixed in. Each brought an electron it does not need, so here there are always some to spare. Engineers call it the source.',
     size: 'It has to fit between two gates that stand {pitch} apart, from middle to middle.',
     now: 'Its [[electrons]] crowd up to the [[gate]]. A few always have enough heat to cross, even while it is shut.',
     without: 'The gate could open, and nobody would come through.'
   },
   drain: {
-    is: 'The same stuff as the [[source]], made in the same step. Only the voltage makes one of them the drain: turn it round, and they change places.',
+    is: 'The same stuff as the [[first end|source]], made in the same step. Only the voltage makes this one the drain, as engineers say: turn it round, and they change places.',
     now: 'Electrons arrive here with energy to lose, and it ends as [[heat]].',
     without: 'They would have no way on. After a moment, no more would come.'
   },

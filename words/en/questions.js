@@ -10,7 +10,7 @@ export default {
     drag: 'Drag the tick, the crowd, or the cut round the wafer. Click a copy to follow it.',
     dare: 'Run it 1.15 times as fast, with 99 of 100 in time.',
     won: 'In time. It took {score}. Was it worth that?',
-    lost: 'Not yet.',
+    lost: 'Not yet: what is red is missing.',
     reads: { late: 'of {n} are late', clock: 'the clock', energy: "of today's energy" },
     labels: { wafer: 'every copy on one wafer', early: 'early', late: 'late', tick: 'the tick', goal: '{n}×', gave: '{energy} of the energy, and leaves {copies} chips' },
     chip: 'A design is checked as if every copy were the same. The factory makes billions of copies that each differ a little, warm up and age.',

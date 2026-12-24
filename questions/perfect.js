@@ -37,9 +37,9 @@ export default {
     h.hold('cut', { at: knob, to: ([x, y], st) => { st.cut = clamp(Math.hypot(x - cx, y - cy) / R, 0.25, 1); }, by: [R / 25, R / 25] });
     g.knob(...knob);
     const tick = X(o.tick);
-    h.hold('tick', { at: [tick, (top + base) / 2], on: [tick - 20, top - 30, 40, base - top + 6], to: ([x], st) => { st.clock = clamp(1 / (LO + (x - x0) / w * (HI - LO)), 0.75, 1.45); }, by: [w / 90, 0] });
+    h.hold('tick', { at: [tick, (top + base) / 2], on: [tick - 20, top - 30, 40, base - top + 6], to: ([x], st) => { const to = clamp(1 / (LO + (x - x0) / w * (HI - LO)), 0.75, 1.45); st.clock = Math.abs(to - FASTER) < 0.012 ? FASTER : to; }, by: [w / 90, 0] });
     /* where the tick has to go, until it is there */
-    if (i.clock < FASTER) { const goal = X(1 / FASTER); g.line([[goal, top - 6], [goal, base + 1]], P.accent, 1.2, [3, 6], 0.7); if (tick - goal > 74) lab(goal, top - 26, say('labels.goal', { n: FASTER }), 'c', false, P.accent); }
+    if (i.clock < FASTER) { const goal = X(1 / FASTER); g.line([[goal, top - 6], [goal, base + 1]], P.accent, 1.2, [3, 6], 0.7); if (tick - goal > (wide ? 74 : 48)) lab(goal, top - 26, say('labels.goal', { n: FASTER }), 'c', false, P.accent); }
     g.handle([[tick, top - 8], [tick, base + 1]]);
     lab(tick, top - 26, say('labels.tick'), 'c', true);
     lab(x0, base + 12, say('labels.early')); lab(x0 + w, base + 12, say('labels.late'), 'r');

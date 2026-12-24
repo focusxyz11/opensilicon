@@ -37,18 +37,18 @@ export default {
     is: 'Two switches in a row, on the way from the [[output]] to the ground. Their ends are silicon with electrons to spare.',
     size: 'From one to the other it is {pitch}, and between them they share an end.',
     now: 'A 1 on an [[input]] opens one of them. Whatever wants to pass has to get through both.',
-    without: 'The output could never come down to 0.'
+    without: 'Take one out and turn both inputs on. The [[output]] is joined to nothing, and stays at what it last was.'
   },
   p: {
     is: 'Two switches, each with a way of its own from the [[output]] to the supply. Their ends are silicon and germanium, short of electrons, and it is the gaps that carry the current.',
     size: 'From one to the other it is {pitch}, and they share the end in the middle.',
     now: 'A 0 on an [[input]] opens one of them.',
-    without: 'The output could never get back up to 1.'
+    without: 'Take one out. For one of the four ways the inputs can stand, the [[output]] just keeps what it last was.'
   },
   inputs: {
     is: 'Each comes from another gate somewhere, and ends on a strip that crosses two [[switches|switch]].',
     now: 'On means {supply}. Off means none. That is all a gate is ever told.',
-    without: 'The gate would have nothing to decide, and the [[wire out|out]] would say the same for ever.'
+    without: 'The gate would have nothing to decide, and the [[output|out]] would say the same for ever.'
   },
   out: {
     is: 'The answer. Four switches join this wire to one of the two [[rails]], and it goes on to other gates as one of their [[inputs]].',
@@ -57,14 +57,14 @@ export default {
   },
   rails: {
     is: 'Two wires that every gate in the row shares. One is held at {supply}, the other at none.',
-    now: 'Each time the [[wire out|out]] goes on, charge comes in from the one. Each time it goes off, that charge leaves by the other.',
+    now: 'Each time the [[output|out]] goes on, charge comes in from the one. Each time it goes off, that charge leaves by the other.',
     without: 'The [[switches|switch]] would open and shut, and nothing would come of it.'
   },
   switch: {
     is: 'A strip of metal over a row of silicon: wherever the two cross, there is a switch.',
     size: 'The strip is {glen} wide. Your fingernail grows that far in about {nailGate}.',
     now: 'At {supply}, it takes {slowness}.',
-    without: 'Take away any one of the four, and for one of the four ways the [[inputs]] can stand, the [[wire out|out]] is joined to nothing.',
+    without: 'Take away any one of the four, and for one of the four ways the [[inputs]] can stand, the [[output|out]] is joined to nothing.',
     guess: 'The size, taken from a newer switch than the ones here.'
   },
   beam: {
