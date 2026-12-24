@@ -4,7 +4,7 @@
 
    And a visit by mouse, for no other test ever runs the page: whatever can be gone into opens, leads back, and throws nothing. */
 
-import { test, after } from 'node:test';
+import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serve } from './serve.mjs';
 import { open, texts } from './screen.mjs';
@@ -15,6 +15,7 @@ const MOST = 100, count = t => t.trim().split(/\s+/).filter(Boolean).length;
 const browser = await open().catch(() => null), skip = browser ? false : 'no browser here';
 after(() => browser?.close());
 
+describe('in a browser', { skip, concurrency: true }, () => {
 test('no picture has more than a hundred words on it', { skip }, async () => {
   const server = await serve(), page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), much = [];
   try {
@@ -55,6 +56,17 @@ test('a visit by mouse: a story, a question, the page, and Back from each, witho
       await until(() => location.hash.startsWith('#ask-') && window.__lab.dials.value('ask') === 1 && document.querySelector('.ask-reads b'));
       await page.goBack();
       await until(() => location.hash === '#package-stack' && window.__lab.dials.value('ask') === 0);
+      /* from the question into the lab, and Back is the question again */
+      if (width === 1440) {
+        await page.evaluate(() => window.__lab.question.show('geometry'));
+        await until(() => window.__lab.dials.value('ask') === 1 && document.querySelector('.ask-ways button'));
+        await page.locator('.ask-ways button').nth(1).click();
+        await until(() => location.hash === '#chip-stack' && window.__lab.dials.value('ask') === 0);
+        await page.goBack();
+        await until(() => location.hash === '#ask-geometry' && window.__lab.question.now() === 'geometry');
+        await page.evaluate(() => window.__lab.question.show(null));
+        await until(() => location.hash === '#package-stack' && window.__lab.dials.value('ask') === 0);
+      }
       /* the page, and back */
       await page.click('.read-on');
       await until(() => window.__lab.words.isOpen() && window.__lab.dials.value('read') === 1);
@@ -66,4 +78,5 @@ test('a visit by mouse: a story, a question, the page, and Back from each, witho
     }
   } finally { server.close(); }
   assert.deepEqual(wrong, []);
+});
 });

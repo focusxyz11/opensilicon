@@ -12,7 +12,7 @@
 
    The third argument says what the one dial does, for whoever sets it from outside (tests, and before a hand is there). */
 
-import { hashOf } from '../kit/ways.js';
+import { hashOf } from './ways.js';
 import { word } from '../words/index.js';
 
 const KEY = 'open-silicon-asked', clamp = (x, a, b) => Math.max(a, Math.min(b, x));

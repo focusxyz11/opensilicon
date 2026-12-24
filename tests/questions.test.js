@@ -1,4 +1,4 @@
-/* The questions whose pictures have more than one thing to hold (lab/hands.js): each can be met in more than one way, on
+/* The questions whose pictures have more than one thing to hold (kit/hands.js): each can be met in more than one way, on
    every visit, is never met before it is touched, and every way out of the picture leads somewhere. */
 
 import { test } from 'node:test';

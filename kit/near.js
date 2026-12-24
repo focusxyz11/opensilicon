@@ -47,6 +47,8 @@ export function createTrail({ now, again, address }) {
   return {
     /* leaving this place on purpose */
     step() { const s = now(); if (i && JSON.stringify(been[i - 1]) === JSON.stringify(s)) return; been[i] = s; been.length = ++i; say('pushState'); },
+    /* the browser has gone to another address by itself: a link in the page, or one that was typed */
+    came() { been[i] = now(); been.length = ++i; say('replaceState'); },
     /* where the one before was, or null */
     last: () => (i ? been[i - 1] : null),
     back() { if (i) history.back(); },

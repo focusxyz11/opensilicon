@@ -3,7 +3,7 @@
    what shakes it grows calmer. The bits are the visitor's to change. The second time a neighbour runs beside it. */
 import engine, { MOST, ROUND, erfc, liftOf, noiseAt } from '../engines/signal.js';
 import { mulberry } from '../engines/copies.js';
-import { hands } from '../lab/hands.js';
+import { hands } from '../kit/hands.js';
 import { oneIn, pct } from '../kit/say.js';
 
 /* a bit is read at one of its own shakes, not between two */

@@ -3,7 +3,7 @@
    what differs is drawn. Every second time it begins with a single cell. The rules that were met leave a mark on the line. */
 import engine, { CELLS, SHOWN } from '../engines/rule.js';
 import { ORDER } from '../engines/data/rule-order.js';
-import { hands } from '../lab/hands.js';
+import { hands } from '../kit/hands.js';
 import { whole } from '../kit/say.js';
 
 /* the ink of every cell as it is shown: it follows the rule a little later, so that a fast hand sees one picture turn into
