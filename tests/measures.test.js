@@ -52,5 +52,5 @@ test('one package and the whole machine are told apart, and dead chips write no 
 
 test('the race shows one measure, never two side by side', () => {
   const f = readFileSync(new URL('../kit/frame.js', import.meta.url), 'utf8');
-  assert.match(f, /b\.append\(name, n, line\)/); assert.match(f, /by\.addEventListener\('click'/);
+  assert.match(f, /b\.append\(name, n, line, goal\)/); assert.match(f, /by\.addEventListener\('click'/);
 });

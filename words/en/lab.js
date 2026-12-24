@@ -155,10 +155,10 @@ export default {
     troubleHere: 'The problem is here.',
     road: 'Numbers arrive too slowly.',
     full: 'Its memory is full: no more answers fit.',
-    sums: 'The calculators have the most to do.',
-    rest: 'All the other work of the chip takes longest now.',
+    sums: 'Adding takes longest.',
+    rest: 'Too much other work.',
     dim: 'The switches are too slow now.',
-    dies: 'On too many chips the worst switch fails.',
+    dies: 'Too many chips fail.',
     asItWas: 'Put it back as it was',
     asChanged: 'As you changed it',
     judged: 'One package:',
@@ -174,7 +174,7 @@ export default {
   /* what a hand can change (lab/sliders.js): what each slider is called; name, for whoever cannot see it; with, the changed machine in the race */
   sliders: {
     answers: { do: 'Ask for more answers', name: 'Answers written at once' },
-    road: { do: 'Widen the road', name: 'How wide the road is', with: 'With this road' },
+    road: { do: 'Widen the road', name: 'How wide the road is', with: 'With this road', tells: 'Its wires need {layers} layers under the chip, not {were}' },
     supply: { do: 'Lower the voltage', name: 'Supply voltage', with: 'At {supply}' },
     high: { do: 'Pile it higher', name: 'How high the piles are' },
     daring: { do: 'Make it daring', name: 'How daring it chooses' },
@@ -182,6 +182,15 @@ export default {
     copies: { name: 'Switches on a chip' },
     years: { name: 'Years of use' },
     far: { name: 'Numbers from outside, in every hundred' }
+  },
+  /* the dare over the race (lab/dare.js), by what it is judged by; once met: with more change than it takes, with just enough and another layer left, with just enough */
+  dare: {
+    ask: { speed: 'Same work, twice the words?', energy: 'Same work, half the joules?', cost: 'Same work, half the money?', slips: 'Same work, twice the years?' },
+    less: 'Done. With less change?',
+    more: 'Done. Another layer too?',
+    elsewhere: 'Now at another layer?',
+    done: 'Done, with just enough.',
+    price: { speed: 'But {now} words a second, not {was}', energy: 'But {now} joules a word, not {was}', cost: 'But a million words cost {now}, not {was}', slips: 'But an unseen error every {now} years, not {was}' }
   },
   /* what the machines may be judged by (lab/measures.js): its name over the numbers, and what it means */
   measures: {

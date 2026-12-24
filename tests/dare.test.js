@@ -1,0 +1,47 @@
+/* The dare over the race: put only where it can be met, met by the engine's word alone, and what a change gives up is said. */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { dareAt, goalOf, isMet, pricePaid, waysTo, wonAs } from '../lab/dare.js';
+import { MEASURES, judged } from '../lab/measures.js';
+import { MACHINES, LAYERS } from '../lab/atlas.js';
+import { PULL, asItIs, changes } from '../lab/sliders.js';
+import { waitAt } from '../lab/numbers.js';
+import { word } from '../words/index.js';
+
+const dare = (o, by = {}, layer = null, won = []) => { const { id = 'speed', made = 0, answers = 1 } = o; return dareAt({ id, made, now: waitAt(answers, made, by), was: waitAt(answers, made), moved: by, by: layer, won }); };
+
+test('nothing is won before a hand has changed the machine, and more work is not a better machine', () => {
+  for (const { id } of MEASURES) for (const made of MACHINES.keys()) for (const answers of [1, 8, 32, 95]) { const d = dare({ id, made, answers }); if (d) assert.ok(!d.met && d.goal > 0 && /\?$/.test(d.text), `${id} ${made} ${answers}`); }
+  assert.ok(waitAt(8).all > 7 * waitAt(1).all && !isMet('speed', waitAt(8), waitAt(8)));
+});
+
+test('a wider road doubles the words, at a price that is said; just short of it, it does not', () => {
+  const was = waitAt(1), at = road => dare({}, { road }, 'package');
+  assert.ok(waysTo('speed', 0, 1).includes('package'));
+  assert.ok(!at(5).met && at(6).met && at(22).met);
+  /* every bit more has its price, so it asks whether less would do, until it is just enough; and then for another layer, if one is left */
+  assert.equal(at(22).text, word('lab.dare.less')); assert.equal(at(5.5).met, true); assert.notEqual(at(5.5).text, word('lab.dare.less'));
+  assert.equal(dare({}, { road: 5.5 }, 'package', waysTo('speed', 0, 1).map(l => wonAs('speed', 0, l))).text, word('lab.dare.done'));
+  assert.equal(goalOf('speed', was), 2 * was.all); assert.ok(Math.abs(goalOf('cost', was) * 2 - judged(MEASURES.find(m => m.id === 'cost'), was).v) < 1e-9);
+  assert.match(PULL.road.tells(null, { ...asItIs(), road: 22 }).text, /\d+ layers/); assert.equal(PULL.road.tells(null, asItIs()), null);
+  /* chips that die have won nothing */
+  assert.ok(!isMet('speed', { ...waitAt(1, 0, { road: 22 }), none: true }, was) && !isMet('speed', { ...waitAt(1, 0, { road: 22 }), limit: 'dies' }, was));
+});
+
+test('which layers can do it is never told, only that there is another; and whatever does it says what it gives up', () => {
+  const ids = LAYERS.map(p => p.id);
+  for (const { id } of MEASURES) for (const [made, x] of MACHINES.entries()) for (const answers of [1, 32]) {
+    const ways = waysTo(id, made, answers), was = waitAt(answers, made);
+    assert.ok(ways.every(l => ids.includes(l)));
+    for (const [k, layer] of Object.entries(changes(x.id))) for (const v of PULL[k].among ?? [PULL[k].min, PULL[k].max]) {
+      const now = waitAt(answers, made, { [k]: v });
+      if (v === PULL[k].start || !isMet(id, now, was)) continue;
+      assert.ok(ways.includes(layer));
+      assert.ok(PULL[k].tells?.(now, { ...asItIs(), [k]: v, alive: 240, fates: [], passes: true }) ?? pricePaid(id, now, was), `${x.id}: ${k} wins by ${id} and gives up nothing? Say what (tells, in lab/sliders.js)`);
+      const d = dare({ id, made, answers }, { [k]: v }, layer), all = dare({ id, made, answers }, { [k]: v }, layer, ways.map(l => wonAs(id, made, l)));
+      assert.ok(d.met && all.met);
+      for (const l of ids) assert.doesNotMatch(d.text.toLowerCase(), new RegExp(`\\b${l}\\b`));
+    }
+  }
+});
