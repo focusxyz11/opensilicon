@@ -64,7 +64,7 @@ export default {
       is: '{rowHolds} numbers of the [[memory]], lifted out together and held ready.',
       now: 'Opening it takes {rowOpen} and closing it {rowClose}, however many are used in between.',
       without: 'While every row is shut, nothing can be read.',
-      guess: 'The times. They were simulated, not measured.'
+      guess: 'How long it takes. That was simulated, not measured.'
     },
     store: {
       is: 'A small piece of quick memory that all {banks} banks share. It holds the numbers of the word that is being written.',

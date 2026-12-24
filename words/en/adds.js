@@ -209,7 +209,7 @@ export default {
       total: { name: 'the running total', line: 'Every bite is added to it, until the row is used up.' },
       answer: { name: 'one number', line: 'The only one that leaves, for {rowHolds} read.' },
       gate: { name: 'a few gates', line: 'An adder here is made of the same gates as anywhere.' },
-      row: { name: 'use {n} numbers of it', line: 'That row takes {ns} ns. Click to use it down to here.' },
+      row: { name: 'the open row', line: 'Click here to use {n} numbers of it. That takes {ns} ns.' },
       times: { name: '{abreast} small calculators', line: 'Each multiplies a pair. Click to stop time and take one bite.' },
       adder: { name: 'an adder', line: 'Makes two numbers into one. Click to see how.' },
       time: { name: 'the time of this row', line: 'Grey: it opens, it closes. Blue: the adders work, {share}% of {ns} ns.' }
