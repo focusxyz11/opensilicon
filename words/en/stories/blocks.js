@@ -87,7 +87,8 @@ export default {
   adders: {
     is: 'Each is the whole adder from Larger than life, all {addGates} gates of it, closed into one block.',
     now: 'Blue, it has a pair and adds it. Grey, it waits for one from [[the waiting room|room]].',
-    without: 'If it only ever stood grey, nobody would miss it. If not, [[the road|lanes]] backs up.'
+    without: 'If it only ever stood grey, nobody would miss it. If not, [[the road|lanes]] backs up.',
+    try: 'Lower the voltage. A sum takes longer now, and the road does not notice. Who waits?'
   },
   out: {
     is: 'One number for every two that went into [[an adder|adders]].',

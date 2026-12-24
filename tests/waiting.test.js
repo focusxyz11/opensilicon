@@ -16,7 +16,7 @@ test('nothing gets lost: what came was used, or waits; and the room never holds 
   assert.deepEqual(checkEngine(waiting, 'waiting'), []);
   for (const come of all) for (const adders of all) {
     let came = 0, used = 0, row = 0;
-    for (const b of course(come, adders, 600)) {
+    for (const b of course(come, adders, 1, 600)) {
       came += b.came.length; used += b.taken.length;
       assert.equal(came, used + b.seats.length);
       assert.ok(b.seats.length <= ROOM && new Set(b.seats).size === b.seats.length && b.taken.length <= adders);
@@ -31,7 +31,7 @@ test('on average one pair a beat comes down each lane, in gusts, and the same ev
   for (let g = 0; g < 200; g++) { let n = 0; for (let r = 0; r < 8; r++) for (let l = 0; l < MOST; l++) n += stands(l, g * 8 + r) ? 1 : 0; thick.push(n / 48); }
   assert.ok(Math.abs(thick.reduce((a, b) => a + b) / 200 - 0.5) < 0.02);
   assert.ok(thick.some(x => x > 0.8) && thick.some(x => x < 0.2), 'gusts and lulls');
-  assert.deepEqual(course(3, 3, 50), course(3, 3, 50));
+  assert.deepEqual(course(3, 3, 1, 50), course(3, 3, 1, 50));
 });
 
 test('whichever is less sets the pace, the other one waits, and at equal numbers both do', () => {
@@ -92,4 +92,16 @@ test('the one adder and this are one picture: the view only draws back, and all 
   assert.ok(last.span > 4 * first);
   assert.deepEqual(a.labels().map(l => l.id), ['road', 'room', 'adders']);
   a.update({ ...STEP, level: 2 }); assert.ok(a.labels().some(l => l.id === 'answer'), 'and back');
+});
+
+test('at a lower voltage a sum takes longer and the road does not notice: so whoever waited may not be the one who waits now', () => {
+  for (const pace of [1, 0.5, 0.3, 0.1]) {
+    const all = course(6, 3, pace, 2000), done = all.reduce((n, b) => n + b.done.length, 0);
+    assert.ok(Math.abs(done / 2000 - 3 * pace) < 0.04, `${pace}: three adders that never wait do ${done / 2000} sums a beat`);
+    let came = 0, used = 0; for (const b of all) { came += b.came.length; used += b.taken.length; assert.equal(came, used + b.seats.length); }
+  }
+  const at = pace => runEngine(waiting, { come: 1, adders: 5, pace });
+  assert.equal(at(1).waits, 'adders'); assert.equal(at(0.09).waits, 'road');
+  const make = pace => { const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, a = createAdder(stage, createBoxes(stage)); for (let i = 0; i < 900; i++) a.update({ level: 3, pace, dt: 1 / 60, still: false, held: false, wide: 900, deep: 1, heat: 0 }); return a.telling().text; };
+  assert.match(make(1), /the adders wait/); assert.match(make(0.09), /the road waits/);
 });
