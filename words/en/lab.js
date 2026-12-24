@@ -112,8 +112,10 @@ export default {
     into: 'Into the {layer}',
     there: 'Go there',
     read: 'Read about it',
+    whole: 'The whole {layer}',
     back: 'Back to the {layer}',
-    hint: 'Click to look closer'
+    hint: 'Click to look closer',
+    hintName: 'Click its name to look closer'
   },
   page: {
     title: 'The whole stack, in words',

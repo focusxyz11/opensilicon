@@ -31,8 +31,9 @@ export function tellThing(story, line) {
 }
 
 /* onThing(to): to another thing, by its address, or by its key alone when it is in this picture; onAct(act): what a click on
-   it does; onAsk(id): a big question; onRead(): its page; onBack(): where the visitor was */
-export function createCloser(host, { onThing, onAct, onAsk, onRead, onBack, still }) {
+   it does; onAsk(id): a big question; onRead(): its page; onWhole(): the place it is in, whole again; onBack(): where the visitor was, if that was
+   somewhere else */
+export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onBack, still }) {
   const root = el('section', 'closer'), inside = el('div', 'closer-inside'), button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
   root.append(inside);
   root.inert = true;
@@ -50,14 +51,13 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onBack, stil
     ways.append(el('p', '', word('lab.page.asks')));
     if (into) ways.append(button('into', word('lab.closer.into', { layer: word(`${into}.rail`) }), () => onAct(t.act)));
     else if (t.act && 'to' in t.act) ways.append(button('into', word('lab.closer.there'), () => onAct(t.act)));
-    for (const to of elsewhereOf(t.address, t.id, t.met, story.try ? 1 : 2)) { const { address, id } = splitThing(to), b = find(address), other = part(b.place, id, values, b.machine), k = button('also', other.name.includes('{') ? word(`${b.place}.rail`) : other.name, () => onThing(to)); k.append(el('small', '', b.machine !== 'today' ? word(`${b.machine}.rail`) : [...(b.place === a.place ? [] : [word(`${b.place}.rail`)]), word(`lab.levels.${b.level}.name`)].join(' · '))); ways.append(k); }
+    for (const to of elsewhereOf(t.address, t.id, t.met, story.try ? 1 : 2)) { const { address, id } = splitThing(to), b = find(address), other = part(b.place, id, values, b.machine), plain = !other.name.includes('{'), k = button('also', plain ? other.name : word(`${b.place}.rail`), () => onThing(to)); k.append(el('small', '', b.machine !== 'today' ? word(`${b.machine}.rail`) : [...(b.place === a.place || !plain ? [] : [word(`${b.place}.rail`)]), word(`lab.levels.${b.level}.name`)].join(' · '))); ways.append(k); }
     const q = links.asks ?? t.asks;
     if (q) ways.append(button('asks-big', word(`questions.${q}.ask`), () => onAsk(q)));
     const foot = el('div', 'closer-foot');
     back = button('closer-back', '', onBack);
-    foot.append(button('', word('lab.closer.read'), onRead), back);
-    ways.append(foot);
-    inside.append(ways);
+    foot.append(button('', word('lab.closer.read'), onRead), button('', word('lab.closer.whole', { layer: word(`${a.place}.rail`) }), onWhole), back);
+    inside.append(ways, foot);
     fillIn(inside, { ...values, ...t.fill }, state);
     root.scrollTop = 0;
   }
@@ -77,6 +77,6 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onBack, stil
     },
     values(v, s) { values = v; state = s; if (now) fillIn(inside, { ...v, ...now.fill }, s); },
     /* how far it is open, 0 to 1, and what the way back is called */
-    at(near, to) { const v = Math.max(0, near * 2.2 - 1.2).toFixed(3); if (root.style.opacity !== v) { root.style.opacity = v; root.style.visibility = v > 0 ? 'visible' : 'hidden'; } if (back && now && back.textContent !== to) back.textContent = to; }
+    at(near, to) { const v = Math.max(0, near * 2.2 - 1.2).toFixed(3); if (root.style.opacity !== v) { root.style.opacity = v; root.style.visibility = v > 0 ? 'visible' : 'hidden'; } if (back && now && back.textContent !== to) { back.textContent = to; back.hidden = !to; } }
   };
 }
