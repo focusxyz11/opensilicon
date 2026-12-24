@@ -14,6 +14,8 @@ import { first as firstHit, along } from '../../kit/touch.js';
 import { mix, smooth, middle, within } from '../stack/parts.js';
 import { part, word } from '../../words/index.js';
 import { POSE } from '../fold/state.js';
+import { createMade } from '../hold/index.js';
+import { createNames } from '../hold/names.js';
 import { FLOWS, ACCENT } from '../../kit/styles.js';
 
 const R = 1.5;            // nm: how large an electron is drawn (it has no size; Larger than life marks it)
@@ -53,7 +55,7 @@ export function createSwitch(stage, kit) {
   const { litLook, light } = lamps(THREE, kit), fedLook = litLook(), fed = kit.mesh(group, 2, fedLook, false);
   { const s = sizesAt(0); [-1, 1].forEach((k, i) => { const x = k * s.gatePitch / 2; kit.set(fed, i, [x - 7.6, x + 7.6, s.rise - 0.5, s.rise + s.contact + 0.7, s.rowPitch - SIZE.plug - 0.6, s.rowPitch + SIZE.plug + 0.6]); }); kit.sent(fed); }
 
-  const bentSizes = sizesAt(1);
+  const made = createMade(), sizes = b => sizesAt(b, made.now), bentSizes = sizesAt(1);   // made: what the hand has changed
   const geo = {
     reach: bentSizes.reach, span: bentSizes.gatePitch - 2 * bentSizes.reach, lanes: bentSizes.sheets,
     /* where each sheet sits across the drain, so an electron leaves its sheet at the height it crossed at */
@@ -85,7 +87,7 @@ export function createSwitch(stage, kit) {
     const key = JSON.stringify(spots) + bend.toFixed(2);
     if (key === warmKey) return;
     warmKey = key;
-    const { parts, far } = layout(bend), P = SIZE.gatePitch, Z = SIZE.rowPitch;
+    const { parts, far } = layout(bend, made.now), P = SIZE.gatePitch, Z = SIZE.rowPitch;
     for (const [set, from] of [[meshes, parts], [farMeshes, far]]) for (const name of ['doped', 'sige']) if (set[name]) kit.warm(set[name], i => {
       const b = from[name][i];
       if (!b) return 0;
@@ -105,18 +107,21 @@ export function createSwitch(stage, kit) {
     const key = `${rests.key}|${bend.toFixed(2)}`;
     if (key === restKey) return;
     restKey = key;
-    const { parts } = layout(bend);
+    const { parts } = layout(bend, made.now);
     for (const name of NAMES) kit.rest(meshes[name], i => { const b = parts[name][i]; return b && name !== 'silicon' ? rests.of(name, (b[0] + b[1]) / 2, (b[4] + b[5]) / 2) : 0; });
   }
 
   let lastKey = '', crest = hillY(0, HILL_OFF, 1);   // how high the hill stands now
-  POSE.switch = { group, y: x => base(x) + (crest - base(0)) * bump(x) };
+  POSE.switch = { group, y: x => base(x) + (crest - base(0)) * bump(x), whole: made.whole };
   const col = new THREE.Color();
 
   /* state: { level, weights, style, hill (kT, now), on (0 to 1), dt, camera, near: 0 while the zoom is too far out
      for the switches to show, 1 at the switch } */
   function update(state) {
     const { level, style } = state;
+    made.step(state.dt, state.own !== 0 && level > 0.5);
+    const hill = made.hill(state.hill);
+    geo.reach = sizes(1).reach; geo.span = SIZE.gatePitch - 2 * geo.reach;
     /* another place standing on the same ground (the gate) may ask for its own bend, its own sinking and its own cut,
        a level one from above (top: 0 none, 1 down to the middle sheet), and for the switch's own marks to stay off */
     const blue = (state.fed ?? 0) * smooth(0.4, 0.1, level);
@@ -131,12 +136,12 @@ export function createSwitch(stage, kit) {
     resting(state.rests ?? own_, bend);
 
     /* the boxes: only when the bend, the cut or the sinking moved */
-    const key = bend.toFixed(4) + '|' + cut.toFixed(3) + '|' + sink.toFixed(4) + '|' + top.toFixed(4) + '|' + bare.toFixed(3);
+    const key = bend.toFixed(4) + '|' + cut.toFixed(3) + '|' + sink.toFixed(4) + '|' + top.toFixed(4) + '|' + bare.toFixed(3) + made.key();
     if (key !== lastKey) {
       lastKey = key;
-      const { parts, far } = layout(bend);
+      const { parts, far } = layout(bend, made.now);
       /* what stands above the source and drain folds down first, then the neighbours sink, then the switch itself */
-      const s0 = sizesAt(bend), near = SIZE.gatePitch - s0.reach;
+      const s0 = sizes(bend), near = SIZE.gatePitch - s0.reach;
       const lidAt = lidHeight(s0, top), lid = b => (top > 0 ? lidBox(b, lidAt) : b);
       const down = b => {
         if (!b || melt <= 0) return b;
@@ -176,15 +181,15 @@ export function createSwitch(stage, kit) {
     const show = smooth(1.35, 1.9, level) * own;
     dots.show(show > 0.01);
     if (show > 0.01) {
-      sim.step(state.dt, state.hill);
-      const s = sizesAt(1), k = smooth(0.1, 0.9, melt), grow = smooth(0.4, 1, melt);
+      sim.step(state.dt, hill);
+      const s = sizes(1), k = smooth(0.1, 0.9, melt), grow = smooth(0.4, 1, melt);
       const yBox = u => 2.5 + u * (s.rise - 5), laneY = l => s.sheetY[l] + s.sheetThick / 2;
       const srcMid = -(geo.reach + geo.span / 2), top = s.rise + s.contact * 0.9;
       dots.facing(state.camera);
       sim.list.forEach((p, i) => {
         /* each electron has a place at Larger than life (xL, yL) and a place at Idea (xI, yI); the level blends them */
         let xL = p.x, xI = wide(p.x), yL, yI, size = 1;
-        const hillTop = x => hillY(x, state.hill, grow) + R + 0.5;
+        const hillTop = x => hillY(x, hill, grow) + R + 0.5;
         if (p.state === SOURCE || p.state === DRAIN) {
           yL = yBox(p.u);
           yI = Math.max(hillTop(xI), (p.state === SOURCE ? FLOOR_S : FLOOR_D) + R + p.e * KT * (p.state === SOURCE ? 1 : 0.4));
@@ -194,6 +199,10 @@ export function createSwitch(stage, kit) {
           xI = p.phase < 0.3 ? mix(wide(p.from), -geo.reach, a) : xL;
           yL = mix(yBox(p.fromU), laneY(p.lane), a);
           yI = Math.max(hillTop(xI), mix(FLOOR_S + R + p.e * KT, hillTop(xI), a));
+          /* where the skin is thin some never arrive: they go up through it, into the gate */
+          const into = smooth(0.25, 0.7, b);
+          if (b === 0) p.lost = made.lost(p.fromU);
+          if (p.lost && melt === 0) { yL += (s.sheetThick / 2 + s.oxide + 3) * into; xL = mix(xL, -geo.reach / 2 + geo.reach * p.fromU, into); size = 1 - smooth(0.7, 1, into); }
         } else if (p.state === LEAVE) {
           xL = mix(p.x, -srcMid, p.phase);
           xI = wide(p.x) + 18 * p.phase;
@@ -206,7 +215,9 @@ export function createSwitch(stage, kit) {
           yL = mix(top, yBox(p.u), p.phase);
           yI = FLOOR_S + R + p.e * KT * p.phase;
           size = p.phase;
+          p.lost = false;
         }
+        if (p.lost && p.state !== CROSS && melt === 0) size = 0;
         dots.put(i, mix(xL, xI, k), mix(yL, yI, k), mix(R + 0.3, -3.2, k), R * size * show);
       });
       dots.done(smooth(0.2, 0.9, melt), style.glow * (1 - 0.5 * k), style.glow);
@@ -218,7 +229,7 @@ export function createSwitch(stage, kit) {
     const hot = style.glow * show * state.heat * pulse;
     warm.visible = hot > 0.01;
     if (warm.visible) {
-      const s = sizesAt(1), k = smooth(0.1, 0.9, melt);
+      const s = sizes(1), k = smooth(0.1, 0.9, melt);
       warm.position.set(mix(geo.reach + 4, wide(geo.reach + 8), k), mix(s.sheetsTop / 2 + 4, FLOOR_D + 5, k), mix(R + 0.6, -3, k));
       warm.quaternion.copy(state.camera.quaternion);
       warm.scale.setScalar(mix(64, 44, k) * (0.75 + 0.25 * pulse));
@@ -227,62 +238,36 @@ export function createSwitch(stage, kit) {
 
     /* the hill */
     const hillShow = smooth(0.45, 0.85, melt) * own;
-    slab.set(x => hillY(x, state.hill, smooth(0.4, 1, melt)), FLOOR_D - 9, hillShow);
+    slab.set(x => hillY(x, hill, smooth(0.4, 1, melt)), FLOOR_D - 9, hillShow);
     plunger.visible = hillShow > 0.01;
     if (plunger.visible) {
       const grow = smooth(0.4, 1, melt);
       offLine.set(x => hillY(x, HILL_OFF, grow), hillShow * 0.4);
-      const y0 = crest = hillY(0, state.hill, grow), s = sizesAt(1);
+      const y0 = crest = hillY(0, hill, grow), s = sizes(1);
       const from = [(s.sheetsTop + s.gateTop) / 2 + s.oxide / 2, s.gateTop - s.sheetsTop - s.oxide];
       const h = mix(from[1], 16, grow), yc = mix(from[0], y0 + 0.4 + h / 2, grow);
       plunger.position.set(0, yc, mix(-s.side / 2, -SLAB + 6, grow));
-      plunger.scale.set(SIZE.gateLength, h, mix(s.side, 12, grow));
+      plunger.scale.set(s.gateLength, h, mix(s.side, 12, grow));
       plunger.material.opacity = hillShow;
     }
   }
 
-  /* names on the picture, for the frame to place: each belongs to a level and fades with it */
-  function labels(w) {
-    const t = sizesAt(0), b = sizesAt(1), up = t.rise + t.contact + t.wire, pitch = SIZE.gatePitch, gap = SIZE.rowPitch / 2;
-    const name = id => ({ id, text: word(`switch.labels.${id}`) });
-    return [
-      { ...name('gate'), at: [-pitch, t.gateTop, gap], w: w.real },
-      { ...name('copper'), at: [pitch * 1.5, up, BARED - 7.5], w: w.real },
-      { ...name('fed'), at: [-pitch * 0.5, t.rise + t.contact * 0.5, SIZE.rowPitch + SIZE.plug], w: w.real, left: true },
-      { ...name('gate'), at: [0, t.gateTop, 0], w: w.cutaway },
-      { ...name('source'), at: [-pitch / 2, t.rise * 0.22, 0], w: w.cutaway, on: true },
-      { ...name('drain'), at: [pitch / 2, t.rise * 0.22, 0], w: w.cutaway, on: true },
-      { ...name('nanosheet'), at: [-8.5, t.sheetY[2] + t.sheetThick / 2, 0], w: w.cutaway, on: true, left: true },
-      { ...name('contact'), at: [pitch * 0.5, t.rise + t.contact * 0.5, 0], w: w.cutaway, on: true },
-      { ...name('silicon'), at: [pitch * 1.6, -16, 0], w: w.cutaway, on: true },
-      { ...name('electrons'), at: [-pitch / 2, b.rise, 0], w: w.larger },
-      { ...name('oxide'), at: [0, b.sheetY[2] + b.sheetThick + b.oxide / 2, 0], w: w.larger, tiny: true },
-      { ...name('heat'), at: [geo.reach + 4, -4, 0], w: w.larger, down: true }
-    ];
-  }
-
-  /* the scale bars: true size is shown with a bar wherever the level keeps it */
-  function bars(w) {
-    const t = sizesAt(0);
-    return [
-      { from: [SIZE.gatePitch, t.gateTop, SIZE.rowPitch / 2], to: [2 * SIZE.gatePitch, t.gateTop, SIZE.rowPitch / 2], text: word('switch.labels.pitch', { size: SIZE.gatePitch }), w: w.real },
-      { from: [-SIZE.gateLength / 2, -7, 0], to: [SIZE.gateLength / 2, -7, 0], text: word('switch.labels.length', { size: SIZE.gateLength }), w: w.cutaway }
-    ];
-  }
+  const { labels, bars } = createNames(made, { crest: () => crest, floors: [FLOOR_S, FLOOR_D], slab: SLAB });
 
   /* what lies under the pointer. The boxes are the ones drawn, cut where the picture is cut */
   const lists = {};
   const listAt = level => {
-    const key = level < 0.5 ? 'real' : level < 1.5 ? 'cutaway' : 'larger';
-    return lists[key] ??= (() => {
-      const { parts, far } = layout(key === 'larger' ? 1 : 0), out = [];
-      for (const set of [parts, far]) for (const [name, list] of Object.entries(set)) for (const b of list) { const c = key === 'real' ? b : cutBox(b, 0); if (c) out.push(Object.assign([...c], { part: name })); }
+    const kind = level < 0.5 ? 'real' : level < 1.5 ? 'cutaway' : 'larger', key = kind + made.key();
+    if (lists.key !== key) Object.assign(lists, { key, all: (() => {
+      const { parts, far } = layout(kind === 'larger' ? 1 : 0, made.now), out = [];
+      for (const set of [parts, far]) for (const [name, list] of Object.entries(set)) for (const b of list) { const c = kind === 'real' ? b : cutBox(b, 0); if (c) out.push(Object.assign([...c], { part: name })); }
       return out;
-    })();
+    })() });
+    return lists.all;
   };
   function pick(o, d, level, v) {
     const flip = { flip: 0 };
-    if (level > 2.5) return firstHit(o, d, [[-46, 46, 8, 66, -SLAB, 2]]) ? { ...part('switch', 'hill', v), boxes: [], act: flip } : null;
+    if (level > 2.5) { const hit = firstHit(o, d, [pressing(), [-46, 46, 8, crest + 4, -SLAB, 2]]); return hit ? { ...part('switch', hit.i ? 'hill' : 'gate', v), boxes: [], act: flip } : null; }
     const list = listAt(level), hit = firstHit(o, d, list);
     if (!hit) return null;
     const b = list[hit.i], mid = (b[0] + b[1]) / 2, ours = Math.abs(mid) < SIZE.gatePitch && Math.abs((b[4] + Math.min(b[5], SIZE.sheetWidth / 2)) / 2) < SIZE.rowPitch / 2;
@@ -291,22 +276,23 @@ export function createSwitch(stage, kit) {
     /* a gate runs the whole depth of the field: only the part near the pointer is lit */
     const at = along(o, d, hit.t), box = [b[0], b[1], b[2], b[3], Math.max(b[4], at[2] - 60), Math.min(b[5], at[2] + 60)];
     if (b.part === 'copper') { box[0] = Math.max(b[0], at[0] - 150); box[1] = Math.min(b[1], at[0] + 150); }
-    return { ...part('switch', key, v), boxes: [box], proud: 0.4, act: b.part === 'gate' ? flip : null };
+    return { ...part('switch', key, v), boxes: [box], proud: 0.4, ...(level > 0.5 && ours && made.acts[b.part] ? { act: made.acts[b.part], whole: made.held(b.part, level < 1.5 ? 0 : 1).boxes } : { act: b.part === 'gate' ? flip : null }) };
   }
+  const pressing = () => [-made.now.long / 2, made.now.long / 2, crest + 0.4, crest + 16.4, -SLAB, 12 - SLAB];   // the gate at Idea: a block on the hill
 
   /* where its things lie (kit/things.js): those of the switch in the middle, a row deep. What flows has no edge: the crowd at
      the source, the glow at the drain, the hill with the block on it */
   function spots(level) {
-    const s = sizesAt(level < 1.5 ? 0 : 1), P = SIZE.gatePitch / 2, Z = SIZE.rowPitch, list = listAt(level), flip = { flip: 0 };
+    const s = sizes(level < 1.5 ? 0 : 1), P = SIZE.gatePitch / 2, Z = SIZE.rowPitch, list = listAt(level), flip = { flip: 0 };
     const box = (id, name, part, x0, x1, more, z = 0) => { const boxes = list.filter(b => part.includes(b.part)).map(b => within(b, [x0, x1, -60, 1e3, z - Z / 2, z + Z / 2])).filter(Boolean); return { id, name, boxes, at: middle(boxes), ...more }; };
-    if (level > 2.5) return [{ id: 'hill', at: [0, crest, -SLAB / 2], r: 20, act: flip }, { id: 'electrons', at: [wide(-P), FLOOR_S + R + KT, -3.2], r: 20 }];
+    if (level > 2.5) return [{ id: 'gate', name: 'gate', boxes: [pressing()], at: [0, crest + 8, -SLAB / 2], act: flip }, { id: 'hill', name: 'hill', at: [0, crest - 6, -SLAB / 2], r: 20, act: flip }, { id: 'electrons', at: [wide(-P), FLOOR_S + R + KT, -3.2], r: 20 }, { id: 'source', name: 'source', at: [-56, FLOOR_S, -SLAB / 2], r: 18 }, { id: 'drain', name: 'drain', at: [54, FLOOR_D, -SLAB / 2], r: 18 }];
     const gate = box('gate', 'gate', 'gate', -s.half, s.half, { act: flip }), spacer = box('spacer', null, 'spacer', -s.reach, s.reach);
     /* at Real the contacts the supply comes in by, a row in front; and of the first copper wires what the picture shows */
     const plug = box('contact', ['contact', 'fed'], 'contact', -P - 8, P + 8, null, level < 0.5 ? Z : 0), copper = box('copper', 'copper', 'copper', P - 150, P + 150, null, BARED - Z / 2);
     if (level < 0.5) plug.boxes = plug.boxes.map(b => b.map((v, i) => v + (i % 2 ? 1 : -1)));   // their blue is drawn a little proud of them
     if (level < 0.5) return [gate, plug, copper, box('ends', null, ['doped', 'sige'], -P * 2, P * 2), spacer];
-    const parts = [gate, box('source', 'source', ['doped'], -P * 2, 0, { as: ['ends'] }), box('drain', 'drain', ['doped'], 0, P * 2), box('sheet', 'nanosheet', 'sheet', -s.reach, s.reach), box('oxide', 'oxide', 'oxide', -s.half, s.half), spacer, plug, box('silicon', 'silicon', 'silicon', -150, 150), copper];
-    return level < 1.5 ? parts : [...parts, { id: 'electrons', name: 'electrons', at: [-P, s.rise / 2, R], r: s.rise * 0.55 }, { id: 'heat', name: 'heat', at: [geo.reach + 4, s.sheetsTop / 2 + 4, R], r: 26 }];
+    const parts = [gate, box('source', 'source', ['doped'], -P * 2, 0, { as: ['ends'] }), box('drain', 'drain', ['doped'], 0, P * 2), made.held('sheet', level < 1.5 ? 0 : 1), made.held('oxide', level < 1.5 ? 0 : 1), spacer, plug, box('silicon', null, 'silicon', -150, 150), copper];
+    return level < 1.5 ? parts : [...parts, { id: 'electrons', name: 'electrons', at: [-P, s.rise / 2, R], r: s.rise * 0.55 }, { id: 'heat', at: [geo.reach + 4, s.sheetsTop / 2 + 4, R], r: 26 }];
   }
 
   return { group, update, labels, bars, view, sim, pick, spots };

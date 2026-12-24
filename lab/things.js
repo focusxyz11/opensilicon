@@ -30,7 +30,7 @@ export const THINGS = {
   'switch/real': 'gate contact copper ends spacer',
   'switch/cutaway': 'gate source drain sheet oxide spacer contact copper silicon',
   'switch/larger': 'gate source drain sheet oxide electrons heat spacer contact copper silicon',
-  'switch/idea': 'hill electrons',
+  'switch/idea': 'gate hill electrons source drain',
   'atom/stack': 'silicon other',
   'atom/real': 'skin silicon other',
   'package/stack~adds': 'memory road rest die',

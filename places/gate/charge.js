@@ -25,10 +25,11 @@ export function createCharge({ count = 60, seed = 11 } = {}) {
   /* the electrons the wire holds or is about to: those on it and those already on their way in */
   const held = () => countOf(OUT) + countOf(N2);
 
-  /* dt: seconds; on: the two inputs, each 0 or 1; push: how hard the supply drives a switch, 0 to 1 */
-  function step(dt, on, push) {
+  /* dt: seconds; on: the two inputs, each 0 or 1; push: how hard the supply drives a switch, 0 to 1; out: what the hand has
+     taken away: n and p, one switch of the two in a row and of the two side by side; ground and supply, the way to that rail */
+  function step(dt, on, push, out = {}) {
     let n = held(), mid = countOf(MID) + countOf(N1), stock = countOf(NS) + countOf(N1);
-    const ns = Math.max(1, countOf(NS)), sides = [0, 0], open = on.map(v => v > 0.5);
+    const ns = Math.max(1, countOf(NS)), sides = [0, 0], open = on.map((v, k) => v > 0.5 && !(out.n && k === 1)), ways = out.supply ? [] : [0, 1].filter(k => on[k] <= 0.5 && !(out.p && k === 1));
     for (const p of list) if (p.state === OUT) sides[p.side]++;
     const cross = (p, to) => { p.state = to; p.phase = 0; p.lane = Math.floor(rnd() * 3); };
     for (const p of list) {
@@ -53,8 +54,7 @@ export function createCharge({ count = 60, seed = 11 } = {}) {
         if (p.hop < 1) p.hop = Math.min(1, p.hop + dt * 3.4);
         /* the wire is one piece of metal: its electrons spread evenly over both ends */
         else if (sides[p.side] - sides[1 - p.side] > 1 && rnd() < dt * 14) { sides[p.side]--; p.side = 1 - p.side; sides[p.side]++; p.hop = 0; }
-        else if (p.side === 1 && !(open[0] && open[1])) {
-          const ways = [0, 1].filter(k => !open[k]);
+        else if (p.side === 1 && ways.length) {
           if (rnd() < dt * RATE * 1.3 * push * (GROUND / Math.max(1, sides[1])) * Math.max(0, n - EMPTY) / FULL) { cross(p, PX); p.by = ways[Math.floor(rnd() * ways.length)]; }
         }
       } else if (p.state === PX) {
@@ -63,7 +63,7 @@ export function createCharge({ count = 60, seed = 11 } = {}) {
       } else if (p.state === PS) {
         p.phase += dt * 1.8;
         if (p.phase >= 1) p.state = AWAY;
-      } else if (p.state === AWAY && stock < GROUND && rnd() < dt * 14) { p.state = NS; p.phase = 0; stock++; }
+      } else if (p.state === AWAY && !out.ground && stock < GROUND && rnd() < dt * 14) { p.state = NS; p.phase = 0; stock++; }
     }
   }
   /* how full the output wire is, 0 emptied (it reads 1), 1 full (it reads 0); and how full the piece between the two */

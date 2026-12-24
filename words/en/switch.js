@@ -11,7 +11,7 @@ export default {
       name: 'On, or off',
       lead: 'The gate pulls, and electrons cross. It lets go, and they stop.',
       body: [
-        'Three thin [[sheets|atoms]] run from [[one end|from]] to [[the other|to]], with the [[gate|pull]] wrapped round them. Its voltage alone decides whether anything gets through.',
+        'Three thin [[sheets|atoms]] run from [[one end|from]] to [[the other|to]], with a [[gate|pull]] of their own wrapped round them. Its voltage alone decides whether anything gets through.',
         'That voltage can be lowered: it is at {supply}. Every flip then costs less, {heat} of what it did at {start}. But the gate pulls more weakly, so the whole chip takes longer. As long as it waits for the road anyway, that hardly shows.',
         'Go too low, and two things go wrong. A slow machine is awake for longer, and that costs more than the flips save. And no two switches are quite alike, so on some chips the worst one stops working.'
       ],
@@ -25,9 +25,9 @@ export default {
     },
     real: {
       name: 'One switch',
-      lead: "One of IBM's: a gate every {pitch}, wrapped round three sheets of silicon.",
+      lead: "One of IBM's, {pitch} from the next.",
       body: [
-        'This is not a switch of the chip above. Nobody has published one of those in such detail, so here stands the one IBM built for its 2 nm test chip: a newer kind, and the same idea. The [[gate]] reaches only {glen} along the current.',
+        'This is not a switch of the chip above. Nobody has published one of those in such detail, so here stands the one IBM built for its 2 nm test chip: a newer kind, and the same idea. Every switch has a [[gate]] of its own, wrapped round three sheets of silicon. It reaches only {glen} along the current.',
         "A switch should be on or off. A real one is never quite off: the one we can measure freely, SkyWater's, passes {on} for each micrometre of its width when on, and still leaks {off} when off."
       ],
       asks: [
@@ -38,10 +38,11 @@ export default {
     },
     cutaway: {
       name: 'What it is made of',
-      lead: 'Three sheets of silicon, {thick} thick, held by the gate all round.',
+      lead: 'Three sheets of silicon, {thick} thick, held all round.',
       body: [
-        'Between the [[gate]] and each [[sheet|sheet]] lies an insulating skin a few atoms thick. At true size you can hardly see it, and it is the whole wall between on and off.',
-        'The [[source]] and the [[drain]] are silicon with other atoms mixed in, so they always have charge to give.'
+        'Between the [[gate]] and each [[sheet|sheet]] lies [[a skin|oxide]] a few atoms thick that carries no current. At true size you can hardly see it, and it is the whole wall between on and off.',
+        '[[One end|source]] and [[the other|drain]] are silicon with other atoms mixed in, so they always have charge to give.',
+        'Why this thick, and this long? A thinner skin gives the gate a firmer hold, until electrons go straight through it. A shorter way opens with less charge, until the two ends feel each other past the gate. Try both, on the [[skin|oxide]] and on a [[sheet]].'
       ],
       asks: [
         'What if the wall were only one atom thick?'
@@ -51,7 +52,7 @@ export default {
     },
     larger: {
       name: 'How it works',
-      lead: 'Click the gate. Open, electrons cross from source to drain; shut, they wait.',
+      lead: 'Click the gate. Open, electrons cross; shut, they wait.',
       body: [
         'Open, it carries {ratio} the current it leaks when shut. That gap is what makes it a switch.',
         'The orange glow is [[heat]]. Each flip leaves a little behind, and it falls with the square of the voltage: at {supply}, {heat} of what it was at the start.',
@@ -67,7 +68,7 @@ export default {
     },
     idea: {
       name: 'Why it must be so',
-      lead: 'The gate only lowers a hill. Heat decides who gets over it.',
+      lead: 'Click the gate. Heat decides who gets over.',
       body: [
         'Electrons share out heat unevenly, so a few always have enough to cross. At room temperature, every {floor} the hill comes down lets ten times more across. No switch that works this way can do better, however small it is made.',
         'That is why the voltage stopped falling, and with it the easy gains. For decades, smaller also meant cooler. Something else has to take its place.',
@@ -95,7 +96,7 @@ export default {
           'Why does heat let electrons through?',
           'Which chips need the most heat to work?'
         ],
-        keeps: 'Heat is made where the current leaves each switch, at its drain.',
+        keeps: 'Heat is made where the current leaves each switch, at one of its ends.',
         guess: 'Which of these switches are busy just now.'
       },
       idea: {
@@ -120,30 +121,42 @@ export default {
     copper: 'copper wire',
     contact: 'contact',
     fed: 'the supply comes in here',
-    source: 'source',
-    drain: 'drain',
-    nanosheet: 'nanosheet',
-    silicon: 'silicon',
+    source: 'one end',
+    drain: 'the other end',
+    sheet: 'a sheet',
     electrons: 'electrons',
-    oxide: 'oxide',
-    heat: 'heat',
-    pitch: '{size} nm, gate to gate',
-    length: '{size} nm gate',
+    oxide: 'the skin',
+    hill: 'the hill',
+    pitch: '{size} nm, one to the next',
+    length: '{size} nm',
     sheets: 'sheets',
     from: 'one end',
-    to: 'the other'
+    to: 'the other end'
+  },
+  /* what the hand can do to a thing, by the way it is now (places/hold), and what its name says once it was done */
+  does: {
+    skin0: 'Make it thinner',
+    skin1: 'Thinner still',
+    skin2: 'As it was',
+    long0: 'Make the way shorter',
+    long1: 'Now longer',
+    long2: 'As it was',
+    skinIs1: '{nm} nm: {n} times as many get through it',
+    skinIs2: '{nm} nm: {n} times as many get through it',
+    longIs1: '{nm} nm: shut, it leaks {n} times as much',
+    longIs2: '{nm} nm: shut, it leaks {n} times less'
   },
   /* name and line: pointed at. is, size, now, without, try, guess: its story, when it is looked at closely. A tie in a
      story names another part */
   parts: {
-    gate: { name: 'gate', line: 'The push here opens or shuts the switch. Click to flip it.' },
-    sheet: { name: 'nanosheet', line: 'Silicon, {thick} thick. The current runs through it.' },
+    gate: { name: 'the gate', line: 'Its voltage opens or shuts the switch. Click to flip it.' },
+    sheet: { name: 'a sheet', line: 'Silicon, {thick} thick. The current runs through it.' },
     electrons: { name: 'electrons', line: 'They are the current. The gate decides whether they cross.' },
     heat: { name: 'heat', line: 'What the electrons lose on the way down ends up here.' },
-    oxide: { name: 'oxide', line: 'The wall. It lets the push through and keeps the electrons in.' },
-    source: { name: 'source', line: 'Electrons wait here for the gate to open.' },
-    drain: { name: 'drain', line: 'Where they end up, giving off heat.' },
-    ends: { name: 'source or drain', line: 'The two ends of a neighbour switch.' },
+    oxide: { name: 'the skin', line: 'The wall. It lets the pull through and keeps the electrons in.' },
+    source: { name: 'one end', line: 'Electrons wait here for the gate to open.' },
+    drain: { name: 'the other end', line: 'Where they end up, giving off heat.' },
+    ends: { name: 'an end', line: 'Two switches share it.' },
     spacer: { name: 'spacer', line: 'Keeps the gate and the ends from touching.' },
     contact: { name: 'contact', line: 'A plug that joins the switch to the wires above.' },
     copper: { name: 'copper wire', line: 'The lowest wires, {m0} from one to the next.' },
@@ -152,6 +165,6 @@ export default {
     from: { name: 'one end', line: 'Electrons wait here.' },
     to: { name: 'the other end', line: 'And here they arrive.' },
     atoms: { name: 'a sheet', line: 'Silicon, only {thick} thick, and the whole current has to get through.' },
-    hill: { name: 'the gate', line: 'Click to press the hill down, or let it go.' }
+    hill: { name: 'the hill', line: 'What electrons have to get over. Click to press it down, or let it go.' }
   }
 };
