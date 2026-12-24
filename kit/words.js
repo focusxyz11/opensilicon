@@ -226,6 +226,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     const { e } = story, high = e.offsetHeight;
     story = null;
     page.querySelectorAll('.ref.open').forEach(r => r.classList.remove('open'));
+    if (e.offsetTop > page.scrollTop + page.clientHeight) { e.remove(); return; }
     if (e.offsetTop + high < page.scrollTop + page.clientHeight * LINE) { e.remove(); page.scrollTop -= high; return; }
     if (still) { e.remove(); return; }
     e.animate([{ height: `${high}px`, opacity: 1 }, { height: 0, opacity: 0 }], { duration: 240, easing: 'ease-in-out' }).onfinish = () => e.remove();
@@ -245,9 +246,11 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     const at = refs[0]?.parentElement ?? (was?.isConnected ? was : null) ?? s.querySelector('.page-also') ?? s.querySelector('.asks').previousElementSibling;
     at.after(e);
     story = { address: t.address, id: t.id, e, fill: t.fill };
-    const high = e.offsetHeight, top = e.offsetTop - page.scrollTop, H = page.clientHeight;
+    const high = e.offsetHeight, top = e.offsetTop - page.scrollTop, H = page.clientHeight, line = (refs.find(r => r.getBoundingClientRect().top > 0) ?? refs[0] ?? e).getBoundingClientRect().top - page.getBoundingClientRect().top;
     if (!still) e.animate([{ height: 0, opacity: 0 }, { height: `${high}px`, opacity: 1 }], { duration: 320, easing: 'ease-in-out' });
-    if (top < H * 0.12 || top + high > H * 0.94) page.scrollTo({ top: Math.max(0, e.offsetTop - H * 0.3), behavior: still ? 'auto' : 'smooth' });
+    /* the page moves only as far as it has to, and the words that were clicked stay in sight */
+    const clear = H * 0.14, by = line < clear || line > H * 0.94 ? line - clear * 1.6 : clamp(top + high - H * 0.95, 0, line - clear);
+    if (Math.abs(by) > 2) page.scrollTo({ top: Math.max(0, page.scrollTop + by), behavior: still || Math.abs(by) > H * 3 ? 'auto' : 'smooth' });
   }
   let swap = 0, justNow = 0, litNow = null;
   return {
@@ -311,6 +314,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     values(v, s) { values = v; state = s; fill(lead); fill(page); if (story) fillIn(story.e, { ...v, ...story.fill }, s); },
     /* the thing that stands forward, or null: while reading, its story opens in the text */
     tellThing: tellHere,
+    /* whether the reader has gone on past a story that was in sight */
+    passed() { if (!story) return false; const r = story.e.getBoundingClientRect(), b = page.getBoundingClientRect(), there = r.bottom > b.top + 70 && r.top < b.bottom - 20; if (there) story.seen = true; return !!story.seen && !there; },
     /* the problem: { here: whether it is at the layer in view, layer: its name, why, whole: the whole stack is in view; other: the number of the machine that is an answer to it, or null, and asks: how it is offered; changed: whether the layer in view was changed by hand }, or null */
     trouble(t) {
       const key = t ? `${t.here}${t.layer}${t.why}${t.whole}${t.changed}${t.asks}` : '';

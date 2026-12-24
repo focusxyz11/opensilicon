@@ -50,7 +50,7 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 /* reading: the visitor's own page. One even sheet, made for staying with: nothing lies behind the words, nothing glows
    and nothing fades, and the picture is a plate beside them with a clean edge (plateAt, kit/words.js). Everything is
    sized from --reading, which the reader sets (Aa) */
-.page { position: absolute; inset: 0; padding: 18vh 0 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; transition: visibility 0s 0.4s; pointer-events: none; font-size: var(--reading, 18px); line-height: 1.68; color: var(--print); user-select: text; }
+.page { position: absolute; inset: 0; padding: 18vh 0 0; overflow-y: auto; overflow-anchor: none; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; transition: visibility 0s 0.4s; pointer-events: none; font-size: var(--reading, 18px); line-height: 1.68; color: var(--print); user-select: text; }
 .page:focus { outline: none; }
 body.reading .page { visibility: visible; transition: none; }
 body.reading .page > * { pointer-events: auto; }

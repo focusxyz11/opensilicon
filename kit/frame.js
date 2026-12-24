@@ -148,8 +148,10 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
       if (tipName.textContent !== t.name) tipName.textContent = t.name;
       if (tipLine.textContent !== t.line) tipLine.textContent = t.line;
       if (tipHint.textContent !== (t.hint ?? '')) tipHint.textContent = t.hint ?? '';
-      const w = tip.offsetWidth, h = tip.offsetHeight, x = t.px[0] + 18 + w > host.clientWidth - 12 ? t.px[0] - w - 18 : t.px[0] + 18;
-      tip.style.transform = `translate(${x.toFixed(0)}px, ${Math.max(10, Math.min(host.clientHeight - h - 10, t.px[1] - h - 8 - (t.lift ?? 0))).toFixed(0)}px)`;
+      const w = tip.offsetWidth, h = tip.offsetHeight, x = t.px[0] + 18 + w > host.clientWidth - 12 ? t.px[0] - w - 18 : t.px[0] + 18, over = Math.max(10, Math.min(host.clientHeight - h - 10, t.px[1] - h - 8 - (t.lift ?? 0)));
+      /* over the pointer; under it where the thing's own name would be covered, for that can be clicked */
+      const covers = labelEls.some(e => { if (!t.thing || e.dataset.thing !== t.thing || e.style.opacity === '0') return false; const r = e.getBoundingClientRect(); return r.right > x && r.left < x + w && r.bottom > over && r.top < over + h; });
+      tip.style.transform = `translate(${x.toFixed(0)}px, ${(covers ? Math.min(host.clientHeight - h - 10, t.px[1] + 24) : over).toFixed(0)}px)`;
     },
     /* lines of words, outside this frame, that no name may lie on either; `moves`: what shifts them */
     keepOff(els, moves = []) { lines = els; els.concat(moves).forEach(e => seen.observe(e)); },
