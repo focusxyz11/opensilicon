@@ -232,7 +232,8 @@ function closeTo(id, hit = null) {
   if (!spot) return false;
   let m = matter(spot), aimAt = hit?.at ?? spot.at;
   /* a piece that was pointed at, as large as it is lit; what is lit may be only its lid, so it keeps the height of the thing */
-  if (hit?.boxes?.length && !at.at.up && at.place !== 'gate') { const b = hit.boxes[0], own = m.boxes.length === 1 && ['chip', 'blocks'].includes(at.place) ? m.boxes[0] : null; m = { boxes: [own ? [b[0], b[1], Math.min(b[2], own[2]), Math.max(b[3], own[3]), b[4], b[5]] : b], rounds: [] }; }
+  if (hit?.whole) m = { boxes: hit.whole, rounds: [] };   // one wire was pointed at, and what stands forward is its layer
+  else if (hit?.boxes?.length && !at.at.up && at.place !== 'gate') { const b = hit.boxes[0], own = m.boxes.length === 1 && ['chip', 'blocks'].includes(at.place) ? m.boxes[0] : null; m = { boxes: [own ? [b[0], b[1], Math.min(b[2], own[2]), Math.max(b[3], own[3]), b[4], b[5]] : b], rounds: [] }; }
   else if (hit?.at && spot.r) m = { boxes: [], rounds: [[...hit.at, spot.r]] };
   const key = hit?.key ?? spot.id;
   close = forward = { address: at.address, id: spot.id, key: Object.keys(storyOf(at.place, key, at.machine)).length || key === spot.id ? key : spot.id, act: hit?.act ?? spot.act ?? null, fill: { ...spot.fill, ...hit?.fill }, asks: askedAt.startsWith(`${at.place} `) ? asksNow : asksOf(at.place)[0], met: visit.met, ...m, piece: pieceOf(m.boxes, m.rounds, aimAt), live: !hit?.boxes?.length && (at.level === 'idea' || at.address === 'blocks/larger'), now: hit?.now ?? spot.now, touches: touches(storyOf(at.place, spot.id, at.machine)) };

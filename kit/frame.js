@@ -135,7 +135,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
     setQuestion(id, w) {
       const same = big.dataset.id === (id ?? ''), show = same && id ? w : 0, was = Number(big.style.opacity || 0);
       if (!same && was < 0.02) { big.dataset.id = id ?? ''; bigText.textContent = id ? word(`questions.${id}.ask`) : ''; big.classList.toggle('long', bigText.textContent.length > 90); }
-      const v = was + (show - was) * 0.16;
+      const v = was + (show - was) * (show < was ? 0.4 : 0.16);
       big.style.opacity = (Math.abs(v - show) < 0.01 ? show : v).toFixed(3);
       big.inert = !(v > 0.4 && id);
       big.style.visibility = v > 0.01 ? 'visible' : 'hidden';
