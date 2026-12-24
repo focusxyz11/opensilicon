@@ -3,7 +3,7 @@
    to widen it, and a click cuts it; then every piece has a square of its own, small enough to be tried whole, and the
    joins between them are in none. Each time another fault is hidden, or none. */
 import engine, { ASKED, CUTS, LEAST, MACHINES, MOST, faultOf } from '../engines/exhaust.js';
-import { hands } from '../lab/hands.js';
+import { hands } from '../kit/hands.js';
 import { howLong, whole, big } from '../kit/say.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), FINE = 144;

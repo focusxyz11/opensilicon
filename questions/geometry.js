@@ -3,7 +3,7 @@
    worked out, and a few of the trips between them are followed. The second time some of the parts work harder than the
    others, and that work can be moved to other parts; the third time the sheet lies folded. */
 import engine, { MOST, PARTS, WIDE, asideOf, busy, radiusOf } from '../engines/sheet.js';
-import { hands } from '../lab/hands.js';
+import { hands } from '../kit/hands.js';
 import { times, whole } from '../kit/say.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t;

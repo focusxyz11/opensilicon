@@ -3,7 +3,7 @@
    holds the shaking. The second time the currents have some of their shaking in common. */
 import engine, { COMMON, LEAST, STREAMS, asInput, towards } from '../engines/sums.js';
 import { mulberry } from '../engines/copies.js';
-import { hands } from '../lab/hands.js';
+import { hands } from '../kit/hands.js';
 import { pct } from '../kit/say.js';
 
 const TRIES = 48, FULL = 255, r = mulberry(5), gauss = () => { let u = 0; while (u < 1e-9) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ease = t => t * t * (3 - 2 * t);

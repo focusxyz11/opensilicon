@@ -6,7 +6,7 @@ import foresee, { FIRST, KINDS, LAST } from '../engines/foresee.js';
 import { CHIPS_BY_YEAR as BY } from '../engines/data/chips.js';
 import { figure } from '../engines/data/facts.js';
 import { runEngine } from '../engines/contract.js';
-import { hands } from '../lab/hands.js';
+import { hands } from '../kit/hands.js';
 import { big, whole } from '../kit/say.js';
 
 const END = 2040, HERE = [2022.2, figure('nvidia-h100', 'transistors').value * 1e9], clamp = (x, a, b) => Math.max(a, Math.min(b, x)), last = Math.floor(LAST);

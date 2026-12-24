@@ -2,7 +2,7 @@
    hand holds how cheap an answer gets, how the world's appetite bends the line, and a ring round all that may be spent: who
    comes after that is turned away. From the second time on it holds the price as well. */
 import engine, { MOST, wantOf } from '../engines/rebound.js';
-import { hands } from '../lab/hands.js';
+import { hands } from '../kit/hands.js';
 import { pct, times } from '../kit/say.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), CHEAPEST = 6.8, LEAST = 0.4, HUNGRIEST = 1.5, DOTS = 40, HIGH = Math.log(3.4);

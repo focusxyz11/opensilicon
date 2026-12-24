@@ -35,7 +35,7 @@ export function pen(c, W, H, B) {
   };
 }
 
-/* onPlace(address): go there. layer(): the place it stands over. visit: what the browser keeps; onKeep(): it changed */
+/* onPlace(address): go there, once this is closed; it is told while the question is still open. layer(): the place it stands over. visit: what the browser keeps; onKeep(): it changed */
 export function createQuestion(host, { onPlace, layer, visit, onKeep, still }) {
   const root = el('section', 'ask-page'), inside = el('div', 'ask-inside');
   root.tabIndex = -1;
@@ -108,14 +108,14 @@ export function createQuestion(host, { onPlace, layer, visit, onKeep, still }) {
     const why = el('div', 'ask-why'); for (const k of ['chip', 'ai', 'beyond']) { const d = el('div'); d.append(el('h3', '', word(`lab.question.${k}`)), el('p', '', say(k))); why.append(d); }
     const open = el('div', 'ask-open'); open.append(el('span', '', word('lab.question.open')), el('p', '', say('open')));
     const ways = el('div', 'ask-ways'), felt = el('div'), meets = el('div'), b = (text, f) => { const x = el('button', '', text); x.type = 'button'; x.addEventListener('click', f); return x; };
-    felt.append(el('span', '', word('lab.question.met')), ...placesOf(id).map(p => b(word(`${p}.rail`), () => { show(null); if (p !== layer()) onPlace(ADDRESSES.find(a => a.place === p).address); })));
+    felt.append(el('span', '', word('lab.question.met')), ...placesOf(id).map(p => b(word(`${p}.rail`), () => { if (p !== layer()) onPlace(ADDRESSES.find(a => a.place === p).address); show(null); })));
     meets.append(el('span', '', word('lab.question.meets')), ...QUESTIONS.find(q => q.id === id).meets.map(q => { const x = b('', () => show(q)); x.append(el('i', '', word(`questions.${q}.ask`))); return x; }));
     ways.append(felt, meets);
     first.append(title, el('p', 'ask-stands', say('stands')), canvas, el('p', 'ask-drag', say('drag')), reads, dare);   // one screen, whatever its size: the picture takes what the words leave
     inside.replaceChildren(first, why, open, ways, el('p', 'ask-guess', word('lab.frame.guess', { what: say('guess') })));
     root.scrollTop = 0;
     built = id; way = null;
-    draw();
+    draw(); requestAnimationFrame(() => draw(true));   // once more when the words round the picture have taken their room
   }
 
   /* where the title stands on the open page, and over the picture, if it came from there: [middle, top, how large] */

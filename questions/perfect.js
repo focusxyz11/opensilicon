@@ -2,7 +2,7 @@
    hand holds the tick, the crowd, which more voltage makes faster, and the cut round the wafer; and any one copy can be
    followed from one picture into the other. Another wafer each time it is opened. */
 import engine, { FASTER, WAFERS } from '../engines/wafer.js';
-import { hands } from '../lab/hands.js';
+import { hands } from '../kit/hands.js';
 import { pct, times, whole } from '../kit/say.js';
 
 const LO = 0.6, HI = 1.3, BIN = 0.0125, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
