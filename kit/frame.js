@@ -114,15 +114,15 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
       control.classList.toggle('used', !!changed || (what === 'answers' && v > 1) || what === 'daring');
       control.classList.toggle('has-change', !!changed);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
-      const seen = runs.filter(r => does[r.id]), most = Math.max(...[...seen.map(r => does[r.id]), ...beside].map(d => d.all)), dear = Math.max(...[...seen.map(r => does[r.id]), ...beside].map(d => d.energy));   // beside every machine there is, so that one alone is not always the longest
+      const seen = runs.filter(r => does[r.id]), most = Math.max(...beside.map(d => d.all)), dear = 1.5 * Math.max(...beside.map(d => d.energy));   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to a word's energy has room over that
       for (const r of runs) {
         const d = does[r.id];
         r.b.hidden = !d;
         if (!d) continue;
         if (r.id === 'changed' && r.name.textContent !== changed) r.name.textContent = changed;
         for (const [e, t] of [[r.n, aSecond(d.all)], [r.e, joules(d.energy)]]) if (e.textContent !== t) e.textContent = t;
-        r.took.style.scale = `${Math.max(0.03, d.energy / dear).toFixed(4)} 1`;
-        r.line.style.scale = `${Math.max(0.03, d.all / most).toFixed(4)} 1`;
+        r.took.style.scale = `${Math.min(1, Math.max(0.03, d.energy / dear)).toFixed(4)} 1`;
+        r.line.style.scale = `${Math.min(1, Math.max(0.03, d.all / most)).toFixed(4)} 1`;
         r.b.setAttribute('aria-pressed', r.id === which ? 'true' : 'false');
       }
     },
