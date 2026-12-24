@@ -19,7 +19,7 @@ import { POSE } from './state.js';
 const LONG = 80, HALF = WIDE / 2 - 1, FAR = 21;                    // half as long as the paper is, and as the plate's ground is, long and deep
 const XS = Array.from({ length: 129 }, (_, i) => -LONG + i * 1.25);
 const BLOCK = 9, STEM = 5, HILLS = [-38, -13, 27], LANES = [-7, -21], RISE = [15, 25];   // the feet of the beams, and where the Idea has them (places/gate/index.js)
-export const GONE = 0.55;                                          // how far inside it still is when the one has become the other
+export const GONE = 0.66;                                          // how far inside it still is when the one has become the other
 /* how far the Idea has become its plate, 0 to 1, for how far inside the view is */
 export const turned = into => smooth(1, GONE, into);
 const lerp = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
