@@ -219,7 +219,7 @@ body.reading .ways, body.asking .ways, body.asked .ways { opacity: 0; visibility
 /* one thing, looked at closely: it stands forward in the picture, and its story beside it, as large as any other words */
 body.near .caption, body.near .levels, body.near .big-ask, body.near:not(.tries):not(.reading) .control { visibility: hidden; }
 .closer { position: absolute; right: 48px; top: 84px; bottom: 40px; width: 430px; display: flex; opacity: 0; visibility: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; font-size: 16.5px; line-height: 1.5; }
-body.tries .closer { bottom: 200px; } body.tries:not(.stack) .closer { bottom: 158px; }
+body.tries .closer { bottom: calc(var(--controls, 200px) + 16px); }   /* over the slider that belongs to it, however high that stands (kit/frame.js) */
 /* under the words the sky is even: what runs on under them has gone into it before it gets there */
 #world .veil { position: absolute; z-index: 3; inset: 0; pointer-events: none; opacity: calc(var(--near, 0) * (1 - var(--read, 0)) * (1 - var(--ask, 0))); background: linear-gradient(to left, var(--sky) 440px, transparent 660px); }
 .closer-inside { margin: auto 0; width: 100%; padding: 4px 4px 0 0; transition: opacity 0.17s; }
@@ -461,7 +461,6 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .big-ask { top: 50px; width: calc(100% - 30px); padding: 4px 6px; font-size: 23px; } .big-ask.long { font-size: 16.5px; line-height: 1.14; width: calc(100% - 24px); }
   /* a thing keeps the top of the page, its story the rest */
   .closer { left: 20px; right: 20px; top: 45%; bottom: 14px; width: auto; font-size: 15.5px; line-height: 1.45; } .closer-inside { margin: 0; }
-  body.tries .closer { bottom: 174px; } body.tries:not(.stack) .closer { bottom: 142px; }
   .closer h2 { font-size: 32px; margin-bottom: 5px; } .closer .is { font-size: 16.5px; margin-bottom: 9px; } .closer p { margin-bottom: 6px; }
   #world .veil { background: linear-gradient(to top, var(--sky) 54%, transparent 62%); }
   body.near .spine { visibility: hidden; }
