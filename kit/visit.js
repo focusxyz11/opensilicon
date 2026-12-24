@@ -27,9 +27,9 @@ export function beginsAt({ met, began }, just = null) {
 }
 /* how long ago a thing was looked at, wherever that was: -1 never, else the larger the later */
 export const seenAt = (seen, to) => { const key = t => { const { address, id } = splitThing(t); return linkKey(address, id); }, k = key(to); return seen.findLastIndex(t => key(t) === k); };
-/* at an address the visitor comes back to, the one of the things `named` in the picture that they have not looked at, or longest
-   ago; null where they are for the first time */
-export const freshAt = ({ met, seen }, address, named) => (met.includes(address) && named.length ? named.map(id => ({ id, k: seenAt(seen, `${address}.${id}`) })).reduce((a, x) => (x.k < a.k ? x : a)).id : null);
+/* at an address the visitor comes back to, the first of the things `named` in the picture that they have not looked at yet; null
+   where they are for the first time, and where they have looked at all of them */
+export const freshAt = ({ met, seen }, address, named) => (met.includes(address) && named.find(id => seenAt(seen, `${address}.${id}`) < 0)) || null;
 
 /* memory that adds as this visitor made it last in the fab (fab/adds.js): how many ways go down, and whether the finest line made its
    adders; nothing, where it was never made */

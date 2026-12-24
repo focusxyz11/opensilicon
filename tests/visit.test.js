@@ -54,7 +54,7 @@ test('at a picture one comes back to, one thing stands out: not looked at yet, o
   assert.equal(freshAt({ met: [], seen: [] }, at, things), null, 'the first time nothing does');
   assert.equal(freshAt({ met: [at], seen: [] }, at, []), null);
   let seen = []; for (const id of things) { const f = freshAt({ met: [at], seen }, at, things); assert.ok(seenAt(seen, `${at}.${f}`) < 0); seen = again(seen, `${at}.${f}`); }
-  assert.equal(`${at}.${freshAt({ met: [at], seen }, at, things)}`, seen[0]);
+  assert.equal(freshAt({ met: [at], seen }, at, things), null, 'and nothing stands out where all has been looked at');
   assert.ok(seenAt(['package/real.road'], 'package/stack.road') === 0, 'the same thing in another picture has been looked at');
 });
 
