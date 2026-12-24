@@ -10,6 +10,8 @@ export default {
     gpu: "The chip and its memory: NVIDIA's H100, by its makers' own figures.",
     busy: 'How long a word takes: our own sum, within a tenth or so of what was measured on a real H100.',
     takes: "What a word takes: our own sum, from energies measured on NVIDIA's chips, and simulated for a memory that adds.",
+    cost: 'What a word costs in money: our own sum, from the price of such a machine, six years of use and the price of power in the USA.',
+    slips: "How long until a number is wrong unnoticed: our own sum, from a study by NVIDIA of an older memory.",
     growth: 'How the two grew: Ma and Patterson, 2026.',
     server: "The machine: NVIDIA's DGX H100.",
     air: 'The heat: our own sum, from its power, its fans and the measure of air.',
@@ -80,6 +82,13 @@ export default {
     'slower-on-purpose': 'What a machine lost and saved when it was held back',
     'word-measured': 'What such a machine takes to read its memory, and to stay awake',
     'sums-measured': 'What a sum costs on a chip that has all its numbers',
+    'box-price': 'What a machine with eight packages costs',
+    'years-of-use': 'How long such a machine is used',
+    'price-of-power': 'What power costs',
+    'power-for-power': 'How much more power the house around it takes',
+    'price-of-adding': 'What memory that adds might cost',
+    'bits-that-flip': 'How often a bit in the memory flips by itself',
+    'check-switched-off': 'Why numbers used inside a memory may go unchecked',
     'one-row': 'How long it takes to open a row of such a memory, use it and close it',
     'adding-inside': 'What it costs to add inside a memory',
     'memory-on-top': 'How hot a chip gets under its memory',
@@ -107,30 +116,25 @@ export default {
   },
   ways: { about: 'Two ways to read the layers', works: 'As it works', made: 'As it is made' },
   follow: {
-    heat: { start: 'Follow the heat', stop: 'Let the heat go', now: 'following the heat', least: 'little heat', most: 'the most' }
+    heat: { start: 'Follow the heat', stop: 'Let it go', now: 'following the heat', least: 'little', most: 'most' }
   },
   frame: {
     elsewhere: 'Somewhere else',
-    partly: '≈ partly our guess',
+    partly: '≈ partly guessed',
     guess: '≈ Our guess. {what}',
-    notYet: '{level}: not built yet here',
     levelDial: 'Level of visualization',
     world: "Today's computer, pulled apart into eight layers. Scroll or use the arrow keys to go from one to the next; click a layer to open it; drag to turn it.",
     spine: 'The eight layers',
-    whole: 'The whole stack',
-    wires: 'the wires between',
+    whole: 'The stack',
     noWebgl: 'This page draws in 3D and needs WebGL, which this browser has switched off or does not have.',
     across: '{size} in view',
     lower: 'Lower the voltage',
     widen: 'Widen the road',
     higher: 'Pile it higher',
     atOnce: 'Ask for more answers',
-    daring: 'Let it be more daring',
+    daring: 'Make it daring',
     trouble: 'The problem is at the {layer}.',
-    held: 'held up here',
-    oneWord: 'For one word:',
-    up: '{layer}',
-    down: '{layer}',
+    held: 'the problem',
     troubleHere: 'The problem is here.',
     road: 'Numbers arrive too slowly.',
     full: 'Its memory is full: no more answers fit.',
@@ -138,7 +142,6 @@ export default {
     rest: 'All the other work of the chip takes longest now.',
     dim: 'The switches are too slow now.',
     dies: 'On too many chips the worst switch fails.',
-    goThere: 'Go to the {layer}',
     asItWas: 'Put it back as it was',
     withRoad: 'With this road',
     withVolts: 'At {supply}',
@@ -149,7 +152,14 @@ export default {
     alive: '{alive} of {all} chips still work after {years}',
     gateOn: 'Gate on',
     gateOff: 'Gate off',
-    input: 'Inputs {a} and {b} · the output wire reads {reads}'
+    input: 'Inputs {a}, {b}: output {reads}'
+  },
+  /* what the machines may be judged by (lab/measures.js): its name over the numbers, and what it means */
+  measures: {
+    speed: { name: 'words a second', line: 'All it writes, with every answer counted.' },
+    energy: { name: 'joules a word', line: 'What the package takes. One joule lifts an apple by a metre.' },
+    cost: { name: 'dollars a million words', line: 'The machine, paid off over six years of work, and its power.' },
+    slips: { name: 'years to an unseen error', line: 'How long until a number in it turns wrong, and nobody notices.' }
   },
   closer: {
     size: 'How large:',
@@ -180,7 +190,7 @@ export default {
     checked: 'checked {date}'
   },
   question: {
-    into: 'Go into it',
+    into: 'Go in',
     dare: 'Try this',
     why: 'Why it matters',
     best: 'Your best: {score}',

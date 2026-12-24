@@ -18,8 +18,8 @@ export default {
   },
   supply: {
     is: '{supplies} supplies side by side, each good for {supplyEach}. They turn the current from the wall into one that [[the packages|package]] can be fed with.',
-    now: 'Together they give {allPower}.',
-    without: 'Two may fail and nothing is lost. With a third gone, nobody promises that it goes on.'
+    now: 'Together they give {allPower}: {wallTakes} for every word that is written, and only {packTakes} of it for [[the packages|package]].',
+    without: 'Two may fail and nothing is lost. With a third gone, nobody promises anything.'
   },
   between: {
     is: 'Four chips that do no sums and only pass numbers on. Any two [[packages|package]] can talk through them, whatever the others do.',

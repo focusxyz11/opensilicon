@@ -15,7 +15,7 @@ const LENS_VERTEX = 'varying vec2 vUv;\nvoid main() { vUv = uv; gl_Position = ve
 const LENS_FRAGMENT = `
 uniform sampler2D tColor; uniform sampler2D tDepth; uniform vec2 uTexel;
 uniform float uNear; uniform float uFar; uniform float uFocus; uniform float uAperture; uniform float uMax; uniform float uExposure;
-uniform sampler2D tThing; uniform float uBack; uniform vec3 uSky;
+uniform sampler2D tThing; uniform float uBack; uniform float uOut; uniform vec3 uSky;
 varying vec2 vUv;
 float viewZ(vec2 uv) { float d = texture2D(tDepth, uv).x; return (2.0 * uNear * uFar) / (uFar + uNear - (d * 2.0 - 1.0) * (uFar - uNear)); }
 /* how wide a point at depth z is smeared, in pixels */
@@ -39,7 +39,7 @@ void main() {
   /* one thing stands forward: all the rest steps back into the sky, and loses most of its colour */
   if (uBack > 0.001) {
     vec2 e = uTexel * 0.75;
-    vec2 m = (texture2D(tThing, vUv + e).rg + texture2D(tThing, vUv - e).rg + texture2D(tThing, vUv + vec2(e.x, -e.y)).rg + texture2D(tThing, vUv + vec2(-e.x, e.y)).rg) * 0.25;
+    vec2 m = (texture2D(tThing, vUv + e).rg + texture2D(tThing, vUv - e).rg + texture2D(tThing, vUv + vec2(e.x, -e.y)).rg + texture2D(tThing, vUv + vec2(-e.x, e.y)).rg) * 0.25 * uOut;
     float grey = dot(col, vec3(0.3, 0.59, 0.11)), edge = 4.0 * m.g * (1.0 - m.g);
     vec3 full = max(vec3(0.0), mix(vec3(grey), col, 1.3)) * 0.96;   // what is pale by its level is given a little more of its own colour, and an ink line round it
     col = mix(col, mix(mix(mix(col, vec3(grey), 0.6), uSky, 0.74), full, m.r), uBack);
@@ -112,7 +112,7 @@ export function createStage(host) {
     uniforms: {
       tColor: { value: target.texture }, tDepth: { value: target.depthTexture }, uTexel: { value: new THREE.Vector2() },
       uNear: { value: 1 }, uFar: { value: 2 }, uFocus: { value: 1 }, uAperture: { value: 0 }, uMax: { value: 1 }, uExposure: { value: 1 },
-      tThing: { value: null }, uBack: { value: 0 }, uSky: { value: new THREE.Color() }
+      tThing: { value: null }, uBack: { value: 0 }, uOut: { value: 1 }, uSky: { value: new THREE.Color() }
     },
     vertexShader: LENS_VERTEX, fragmentShader: LENS_FRAGMENT, depthTest: false, depthWrite: false
   });
@@ -142,15 +142,43 @@ export function createStage(host) {
   shape.frustumCulled = false;
   thingScene.add(shape);
   lens.uniforms.tThing.value = thing.texture;
-  /* boxes: [x0, x1, y0, y1, z0, z1] each; rounds: [x, y, z, r]; back: 0 all as it is, 1 only these */
-  function forward(boxes, rounds, back) {
-    lens.uniforms.uBack.value = back;
+  let calmed = 0;   // how far everything has stepped back at least, while a thing is carried over it (kit/carry.js)
+  /* boxes: [x0, x1, y0, y1, z0, z1] each; rounds: [x, y, z, r]; back: 0 all as it is, 1 only these; out: how much they stand out from the rest */
+  function forward(boxes, rounds, back, out = 1) {
+    back = lens.uniforms.uBack.value = Math.max(back, calmed);
+    lens.uniforms.uOut.value = out;
     if (!(back > 0.001)) return;
     let n = 0;
     for (const b of boxes) if (n < MOST_BOXES) { const pad = Math.max(b[1] - b[0], b[3] - b[2], b[5] - b[4]) * 0.008; round.array[n] = 0; shape.setMatrixAt(n++, place.makeScale(b[1] - b[0] + 2 * pad, b[3] - b[2] + 2 * pad, b[5] - b[4] + 2 * pad).setPosition((b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2)); }
     for (const [x, y, z, r] of rounds) if (n < MOST_BOXES) { round.array[n] = 1; shape.setMatrixAt(n++, place.makeScale(2 * r, 2 * r, 2 * r).setPosition(x, y, z)); }
     shape.count = n;
     shape.instanceMatrix.needsUpdate = round.needsUpdate = true;
+  }
+
+  const drawThing = () => { renderer.getClearColor(black); const a = renderer.getClearAlpha(); renderer.setRenderTarget(thing); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(thingScene, camera); renderer.setClearColor(black, a); };
+  /* one thing cut out of the picture as it stands there now, with its own outline: a canvas over the same spot of the page, or null.
+     place: { x, y, size }, near which it lies; keep(x, y): how much of it is kept at a point of the page */
+  function cut(boxes, rounds, place, keep) {
+    const W = host.clientWidth, H = host.clientHeight, half = place.size / 2 + 8, x0 = Math.floor(Math.max(0, place.x - half)), y0 = Math.floor(Math.max(0, place.y - half)), w = Math.ceil(Math.min(W, place.x + half)) - x0, h = Math.ceil(Math.min(H, place.y + half)) - y0;
+    if (w < 2 || h < 2) return null;
+    const px = v => Math.round(v * ratio), [pw, ph] = [px(w), px(h)], seen = new Uint8Array(pw * ph * 4), sheet = () => { const c = document.createElement('canvas'); c.width = pw; c.height = ph; return c; };
+    forward(boxes, rounds, 1);
+    drawThing();
+    renderer.readRenderTargetPixels(thing, px(x0), thing.height - px(y0) - ph, pw, ph, seen);
+    renderer.setRenderTarget(null);
+    const mask = sheet(), on = mask.getContext('2d'), im = on.createImageData(pw, ph);
+    let any = false;
+    for (let y = 0; y < ph; y++) for (let x = 0; x < pw; x++) { const v = seen[((ph - 1 - y) * pw + x) * 4]; if (v) { any = true; im.data[(y * pw + x) * 4 + 3] = v * keep(x0 + x / ratio, y0 + y / ratio); } }
+    if (!any) return null;
+    on.putImageData(im, 0, 0);
+    const out = sheet(), c = out.getContext('2d');
+    c.filter = `blur(${ratio}px)`;
+    c.drawImage(mask, 0, 0);
+    c.filter = 'none';
+    c.globalCompositeOperation = 'source-in';
+    c.drawImage(canvas, px(x0), px(y0), pw, ph, 0, 0, pw, ph);
+    Object.assign(out.style, { left: `${x0}px`, top: `${y0}px`, width: `${w}px`, height: `${h}px` });
+    return out;
   }
 
   let style = null, height = 1, last = null;   // last: how the camera was set last
@@ -233,7 +261,7 @@ export function createStage(host) {
   function render({ hold = false, under = 0, keep = false, beside = 0, top = 1.1, foot = -0.1 } = {}) {
     renderer.setRenderTarget(target);
     renderer.render(scene, camera);
-    if (lens.uniforms.uBack.value > 0.001) { lens.uniforms.uSky.value.copy(scene.background); renderer.getClearColor(black); const a = renderer.getClearAlpha(); renderer.setRenderTarget(thing); renderer.setClearColor(0, 0); renderer.clear(); renderer.render(thingScene, camera); renderer.setClearColor(black, a); }
+    if (lens.uniforms.uBack.value > 0.001) { lens.uniforms.uSky.value.copy(scene.background); drawThing(); }
     renderer.setRenderTarget(keep ? side : hold ? held : null);
     renderer.render(lensScene, lensCamera);
     renderer.setRenderTarget(null);
@@ -241,5 +269,5 @@ export function createStage(host) {
     if (under > 0) { over.uniforms.uShow.value = under; renderer.autoClear = false; renderer.render(overScene, lensCamera); renderer.autoClear = true; }
   }
 
-  return { THREE, RoundedBoxGeometry, renderer, scene, camera, canvas, soft, setStyle, setCamera, seen: () => last, resize, project, render, forward };
+  return { THREE, RoundedBoxGeometry, renderer, scene, camera, canvas, soft, setStyle, setCamera, seen: () => last, resize, project, render, forward, cut, calm(v) { calmed = lens.uniforms.uBack.value = v; shape.count = 0; } };
 }

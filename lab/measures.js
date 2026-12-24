@@ -1,0 +1,21 @@
+/* What the machines on the stack may be judged by, one at a time. The page says them already (words/en/whole.js,
+   through lab/numbers.js); the race is to show them (#130). Each: id, its words in words/en/lab.js (measures); of, its number
+   for a machine as waitAt tells it (lab/numbers.js); show, that number in words; less, where less of it is better; guess, for which machines (all, or those that
+   nobody has built) it is one. To add one: its engine, a line here, its words. */
+
+import { runEngine } from '../engines/contract.js';
+import cost from '../engines/cost.js';
+import slips from '../engines/slips.js';
+import { aSecond, joules } from './numbers.js';
+
+const two = v => Number(v.toPrecision(2)).toLocaleString('en-US');
+export const MEASURES = [
+  { id: 'speed', guess: 'others', of: w => w.all, show: v => aSecond(v) },
+  { id: 'energy', less: true, guess: 'others', of: w => w.energy, show: v => joules(v) },
+  { id: 'cost', less: true, guess: 'others', of: w => runEngine(cost, { all: w.all, each: w.all * w.energy, machine: w.machine }).values.million, show: v => `$${v < 10 ? Number(v.toPrecision(2)).toFixed(2) : Math.round(v)}` },
+  { id: 'slips', guess: 'all', of: w => runEngine(slips, { answers: w.answers, machine: w.machine }).values.years, show: two }
+];
+/* how a machine does by a measure: its number, and that in words, with a guess marked; none, where no chip is left that works */
+export const judged = (m, w) => { if (w.none) return { v: 0, said: null }; const v = m.of(w); return { v, said: `${m.guess === 'all' || (m.guess && w.machine) ? '≈ ' : ''}${m.show(v)}` }; };
+/* a layer is judged first by what its slider is for: a lower voltage saves energy */
+export const FIRST = { supply: 'energy' };
