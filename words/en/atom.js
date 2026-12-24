@@ -43,7 +43,7 @@ export default {
       body: [
         'Pure [[silicon]] has nothing to carry a current with, for every electron is busy between two atoms. [[A guest|other]] changes that. One with five electrons needs only four of them here, and lets [[the fifth|electron]] go. [[One with three|three]] is an electron short, and leaves [[a hole|hole]].',
         'A hole is a place, and still it travels. An electron from the next bond falls in, and now the hole is there. So a chip has two ways to carry a current: with electrons one way, or with holes the other. Its switches come in two kinds, one for each.',
-        '[[Heat|warmth]] needs no guest. Now and then it shakes an electron out of its bond, and that makes both at once, an electron and a hole. At {warmRoom} that is one electron for {oneIn} atoms, next to nothing. At {warmHot} it is {hotPairs} in the one sheet under a gate, more than any guest you put in. Then nobody decides any more what this crystal is, and a switch made of it stays on.',
+        '[[Heat|warmth]] needs no guest. Now and then it shakes an electron out of its bond, and that makes both at once, an electron and a hole. At {warmRoom} that is one electron in {oneIn} atoms, next to nothing. At {warmHot} it is {hotPairs} in the one sheet under a gate, more than its few guests bring. Then nobody decides any more what this crystal is, and a switch made of it stays on.',
         'Cold is no way out. At {warmCold} most guests hold on to what they brought.'
       ],
       turn: 'Make a crystal in which only holes move. Then one with guests in it, and nothing free at all.',
@@ -59,8 +59,8 @@ export default {
       name: 'The step to being free',
       lead: 'Drag the floor: glass, silicon, metal.',
       body: [
-        'In every solid an electron can be in one of two ways: [[held|held]], where it joins atoms, or free, on [[a floor|road]] over them where it can run. Between the two is [[a step|gap]], and nothing in between. How high it is decides what the stuff can do.',
-        'In a metal there is none, and the electrons run whether you want it or not. In glass it is so high that you would have to look through a piece {pieceGlass} wide to find one electron up there. That is why the skin round a gate is made of glass, and the wires of metal.',
+        'In every solid an electron can be in one of two ways: [[held|held]], where it joins atoms, or free, on [[a floor|road]] over them where it can run. Between the two is [[a step|gap]]. How high it is decides what the stuff can do.',
+        'In a metal there is none, and the electrons run whether you want it or not. In glass it is so high that you would have to look through a piece {pieceGlass} wide to find one electron up there. That is why the skin round a gate is made of glass or something like it, and a wire of metal.',
         'Silicon is neither. Its step is too high for [[heat|warmth]] at {warmRoom} and low enough for a guest, or for the pull of a gate. It does not carry a current, but it can be made to, and unmade again. That is all a switch needs.',
         'The electrons here tremble as the law says, and none is thrown up for show. When the floor is empty, it really is that rare.'
       ],

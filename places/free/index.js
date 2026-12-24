@@ -44,7 +44,7 @@ export function createInside(stage, kit) {
   let celsius = ROOM, shown = ROOM, level = 0, small = false, w = 0, begun = false, bar = null, close = null, px = 300, idea = 0, chosen = -1, quiet = -1;   // chosen, quiet: the guest and the silicon that carry a name
 
   function begin() { celsius = shown = ROOM; chosen = quiet = -1; freed.begin(); step.begin(); }
-  function update({ zoom, level: l, dt, still, held, size = [1440, 900], unit = 800, room = [0, 0, ...size], small: phone = false, wider = 1, close: near = null, set = {}, into = 1 }) {
+  function update({ zoom, level: l, dt, still, held, size = [1440, 900], unit = 800, room = [0, 0, ...size], small: phone = false, wider = 1, away = 0, close: near = null, set = {}, into = 1 }) {
     level = l; small = phone; close = near;
     const here = Math.abs(zoom - END) < 1e-3, come = here ? smooth(0.35, 1.5, l) : 0;
     group.visible = come > 0;
@@ -66,7 +66,8 @@ export function createInside(stage, kit) {
     b.send();
     knob.put(0, x, at[0] + 0.05, at[1], 0.056 * g); knob.send();
     /* the camera: of the crystal from above, of the step from the side */
-    const [x0, y0, x1, y1] = room, pad = small ? [4, 34, -4, -30] : [40, 14, -20, mix(-16, -26, t)], box = [x0 + pad[0], y0 + pad[1], x1 + pad[2], y1 + pad[3]], how = { size, unit };
+    /* beside the page the room keeps a place for names at the right, and here hardly any stands there */
+    const [x0, y0, right, y1] = room, x1 = right + (small ? 0 : mix(130, 60, t) * away * smooth(0.6, 0.4, y0 / size[1])), pad = small ? [4, 34, -4, -30] : [40, 14, -20, mix(-16, -26, t)], box = [x0 + pad[0], y0 + pad[1], x1 + pad[2], y1 + pad[3]], how = { size, unit };
     const deep = ext[1] + 0.4, A = [-1, 1].flatMap(s => [[s * (ext[0] + 0.16), 0.02, -ext[1] - 0.1], [s * (ext[0] + 0.16), -0.28, deep]]), T = step.tall(), S = step.size, low = step.base(), B = [[S.SEATS[0], 0.1, -S.HALF], [S.ROAD[1] + (small ? 0.85 : 0.3), 9 * T, S.HALF], [S.SEATS[0], low, S.HALF + 0.4], [S.ROAD[1], low, S.HALF + 0.4], [S.ROAD[1], 9 * T, -S.HALF]];
     const a = fit(A, [0, 0, 0.12], TILTS[0], TURNS[0], box, how), c = fit(B, [0, 3 * T, 0], TILTS[1], TURNS[1], box, how), v = t === 0 ? a : t === 1 ? c : { span: Math.exp(mix(Math.log(a.span), Math.log(c.span), t)), center: a.center.map((p, k) => mix(p, c.center[k], t)), tilt: mix(a.tilt, c.tilt, t), turn: mix(a.turn, c.turn, t), aside: a.aside.map((p, k) => mix(p, c.aside[k], t)) };
     px = unit / v.span;
