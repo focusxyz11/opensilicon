@@ -7,17 +7,17 @@ export default {
   perfect: {
     ask: 'Why does a perfect design fail in the real world?',
     stands: 'A design is an idea. A chip is a thing. What goes wrong lives in between.',
-    drag: "Drag across: ask for a faster clock.",
-    dare: 'How fast can the clock run with 99 of every 100 copies still in time?',
-    won: 'In time at {score} the clock it was drawn for. The next wafer would come out differently.',
-    lost: 'Too many are late.',
-    reads: { late: 'copies too late', clock: 'the clock you ask for' },
-    labels: { wafer: 'every copy on one wafer', early: 'early', late: 'late', tick: 'the tick', of: '{a} of {b}' },
+    drag: 'Drag the tick, the crowd, or the cut round the wafer. Click a copy to follow it.',
+    dare: 'Run it 1.15 times as fast, with 99 of 100 in time.',
+    won: 'In time. It took {score}. Was it worth that?',
+    lost: 'Not yet.',
+    reads: { late: 'of {n} are late', clock: 'the clock', energy: "of today's energy" },
+    labels: { wafer: 'every copy on one wafer', early: 'early', late: 'late', tick: 'the tick', gave: '{energy} of the energy, and leaves {copies} chips' },
     chip: 'A design is checked as if every copy were the same. The factory makes billions of copies that each differ a little, warm up and age.',
     ai: 'A design written by AI is right only as far as its checks go. The largest AI machines use so many chips that rare faults turn up every day.',
     beyond: 'Bridges, medicines and laws meet the same gap: a plan that is right on paper, in a world that never matches the paper.',
     open: 'How small can a part be made and still come out as a copy, and not as a one-off?',
-    guess: 'How far the copies differ. The spread is ours, not a factory\'s.'
+    guess: 'How far the copies differ and where the slow ones lie, and how much a higher voltage helps. No factory publishes that.'
   },
   digital: {
     ask: 'Where does the digital world end and the physical begin?',
