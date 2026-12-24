@@ -261,6 +261,7 @@ test('there is little to read, and it stays little', () => {
   }
   /* the Block's city is drawn on the chip, and what is its own lies in its own folder: that is no more to read either */
   assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/blocks.js', 'engines/adder.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/blocks/'))]) < 60, 'the Block, by itself');
+  assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/blocks.js', 'engines/waiting.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/queue/'))]) < 60, 'and what it is about');
   /* and on one machine: the same, with its own words, its own plates and what plates are made of */
   for (const m of MACHINES.slice(1)) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'engines/wait.js', `words/en/${m.id}.js`, `places/stack/${m.id}.js`, 'places/stack/index.js', 'places/stack/parts.js']) < 65, m.id);
   /* a file or a page named in a comment is really there */
