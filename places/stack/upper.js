@@ -1,6 +1,6 @@
 /* The upper four plates: what the machine does, the machine, one of its packages, and the chip in it. Each is a function
-   that builds a plate and gives { update(t, state), spots, door }. t: seconds; state.busy: the share of the sums the
-   chip could do that it does (engines/wait.js), 0 to 1. spots: named parts, to point at. door: the part that is the next
+   that builds a plate and gives { update(t, state), spots, door }. t: seconds; state.busy: how much of the chip works
+   (engines/wait.js), 0 to 1. spots: named parts, to point at. door: the part that is the next
    layer down, [x, y, z] and how wide it is. */
 
 import { X, Z, chance, mix, smooth, wayOf, createBalls, works } from './parts.js';
@@ -64,7 +64,7 @@ export function machine(stage, group, b) {
     if (i === open) {
       b.add('silicon', cx - 5.4, cx + 5.4, 1.7, 2.1, cz - 4.6, cz + 4.6);
       core = b.add('work', cx - 1.9, cx + 1.9, 2.1, 2.9, cz - 3.2, cz + 3.2);
-      for (const s of [-1, 1]) for (let k = -1; k <= 1; k++) { b.add('memory', cx + s * 3.8 - 1.3, cx + s * 3.8 + 1.3, 2.1, 3.5, cz + k * 2.7 - 1.1, cz + k * 2.7 + 1.1); hands.push(b.add('memory', cx + s * 3.8 - 1.32, cx + s * 3.8 + 1.32, 2.6, 3.52, cz + k * 2.7 + 0.2, cz + k * 2.7 + 1.12)); }
+      for (const s of [-1, 1]) for (let k = -1; k <= 1; k++) { const no = s > 0 && k < 0; b.add(no ? 'contact' : 'memory', cx + s * 3.8 - 1.3, cx + s * 3.8 + 1.3, 2.1, 3.5, cz + k * 2.7 - 1.1, cz + k * 2.7 + 1.1); if (!no) hands.push(b.add('memory', cx + s * 3.8 - 1.32, cx + s * 3.8 + 1.32, 2.6, 3.52, cz + k * 2.7 + 0.2, cz + k * 2.7 + 1.12)); }
     } else {
       b.add('contact', cx - 5.6, cx + 5.6, 1.7, 2.5, cz - 5.6, cz + 5.6);
       for (let f = 0; f < 10; f++) b.add('spacer', cx - 5.4 + f * 1.15, cx - 5 + f * 1.15 + 0.12, 2.5, 8.6, cz - 5.4, cz + 5.4);
@@ -108,9 +108,10 @@ export function pack(stage, group, b, adds = false) {
   b.add('dark', die[0] - 0.8, die[1] + 0.8, y, y + 1.6, die[2] - 0.8, die[3] + 0.8);
   { const lane = 0.7, w = (die[1] - die[0] - lane) / ACROSS, d = (die[3] - die[2] - 3 * lane) / DOWN;
     for (let i = 0; i < ACROSS; i++) for (let k = 0; k < DOWN; k++) { const x0 = die[0] + i * w + (i > 5 ? lane : 0), z0 = die[2] + k * d + Math.floor(k / 3) * lane; cells.push(b.add('wait', x0 + 0.16, x0 + w - 0.16, y + 1.6, y + 2.3, z0 + 0.16, z0 + d - 0.16)); } }
-  const roads = [], sides = [-1, 1], hands = [], high = 0.9 + 7 * 0.82 + 0.6;
+  const roads = [], sides = [-1, 1], hands = [], high = 0.9 + 7 * 0.82 + 0.6, far = s => (s < 0 || adds ? -16 : -4.5);
   for (const s of sides) for (let k = -1; k <= 1; k++) {
     const cz = k * 11.4, x0 = s < 0 ? -41.6 : 26.4, x1 = x0 + 15.2;
+    if (!adds && s > 0 && k < 0) { b.add('contact', x0 + 0.3, x1 - 0.3, y, y + high - 0.6, cz - 4.4, cz + 4.4); continue; }
     b.add('contact', x0, x1, y, y + 0.7, cz - 4.7, cz + 4.7);
     for (let f = 0; f < 8; f++) {
       if (!adds) { b.add('memory', x0 + 0.3, x1 - 0.3, y + 0.9 + f * 0.82, y + 1.5 + f * 0.82, cz - 4.4, cz + 4.4); continue; }
@@ -142,8 +143,9 @@ export function pack(stage, group, b, adds = false) {
       b.send();
     },
     spots: [
-      { id: 'memory', name: 'memory', boxes: sides.map(s => [s < 0 ? -41.6 : 26.4, s < 0 ? -26.4 : 41.6, y, y + 7.2, -16.1, 16.1]), at: [-34, y + 7.2, 12] },
-      { id: 'road', name: 'road', boxes: sides.map(s => [s < 0 ? -26.4 : 16.3, s < 0 ? -16.3 : 26.4, y, y + 1.1, -15.6, 15.6]), at: [21.4, y + 1, 11.4] },
+      { id: 'memory', name: 'memory', boxes: sides.map(s => [s < 0 ? -41.6 : 26.4, s < 0 ? -26.4 : 41.6, y, y + 7.2, far(s), 16.1]), at: [-34, y + 7.2, 12] },
+      { id: 'road', name: 'road', boxes: sides.map(s => [s < 0 ? -26.4 : 16.3, s < 0 ? -16.3 : 26.4, y, y + 1.1, far(s), 15.6]), at: [21.4, y + 1, 11.4] },
+      ...(adds ? [] : [{ id: 'blank', boxes: [[26.7, 41.3, y, y + high - 0.6, -15.8, -7]], at: [34, y + high - 0.6, -11.4] }]),
       { id: adds ? 'rest' : 'chip', name: adds ? 'rest' : undefined, boxes: [[die[0] - 0.8, die[1] + 0.8, y, y + 2.4, die[2] - 0.8, die[3] + 0.8]], at: [0, y + 2.4, 10], door: !adds },
       ...(adds ? [{ id: 'die', boxes: [[26.6, 41.4, y + high - 0.8, y + high + 0.3, 6.8, 15.9]], at: [34, y + high, 13], door: true }] : [])
     ],

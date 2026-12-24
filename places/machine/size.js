@@ -11,7 +11,7 @@ export const MM = 1e6;                      // nm
 export const LONG = F(B, 'long'), WIDE = F(B, 'wide'), HIGH = F(B, 'high');
 export const COUNT = { packages: F('nvidia-dgx-h100', 'packages'), between: 4, supplies: F(B, 'supplies'), fans: F(B, 'fans'), processors: F(B, 'processors'), sticks: F(B, 'sticks') };
 
-/* one package, which lies bare: its board, its chip as wide as a scanner's field, six stacks close beside it */
+/* one package, which lies bare: its board, its chip as wide as a scanner's field, five stacks and a blank close beside it */
 export const PACKAGE = { side: 55, under: -2.7, frame: 5, chip: [26, F('nvidia-h100', 'die') / 26], thick: 0.775, stack: 11 };   // drawn, but for the chip's area
 
 /* up: the great board hangs under the lid, as high as it is said to be with its coolers; the packages' own boards stand

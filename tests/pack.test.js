@@ -34,9 +34,9 @@ test('a stack less is less road too, a chip less in each stack only less room', 
 
 test('the words get their numbers from it, and they move with the road', () => {
   const now = valuesAt(state), wide = valuesAt({ ...state, change: { road: 22 } });
-  const said = { packSide: '55 mm', stackSide: '11 mm', stackHigh: '0.72 mm', chipThin: '0.05 mm', under: '0.1 mm', apart: '0.07 mm', lanes: '1,024', lane: '1.1 µm', wayLong: '5.1 mm', ofEdge: '4.0 mm', roadLayers: '2', holdsAll: '80 GB', each: '16 GB', ofStack: '2 GB', mindSize: '62 GB' };
+  const said = { packSide: '55 mm', stackSide: '11 mm', stackHigh: '0.72 mm', chipThin: '0.05 mm', under: '0.1 mm', apart: '0.07 mm', lanes: '1,024', lane: '1.1 µm', wayLong: '5.1 mm', ofEdge: '4.0 mm', roadLayers: '2', holds: '80 GB', stacks: '5', each: '16 GB', ofStack: '2 GB', mindSize: '62 GB' };
   for (const [k, v] of Object.entries(said)) assert.equal(now[k], v, k);
-  assert.equal(wide.ofEdge, '11 mm'); assert.equal(wide.roadLayers, '8'); assert.equal(wide.holdsAll, now.holdsAll);
+  assert.equal(wide.ofEdge, '11 mm'); assert.equal(wide.roadLayers, '8'); assert.equal(wide.holds, now.holds);
   assert.equal(now.near, `${Math.round(jobAt(1).near)}%`, "the Block's own {near} is still its own");
 });
 

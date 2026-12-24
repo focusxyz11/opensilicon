@@ -84,7 +84,7 @@ const packNumbers = ({ road = ROAD } = {}) => {
   return {
     packSide: `${f('a100-package', 'side')} mm`, stackSide: `${SIDE} mm`, stackHigh: mm(f('memory-thin', 'stack')), chipThin: mm(f('memory-thin', 'chip')), under: mm(f('silicon-under-both', 'thick')), apart: mm(GAP),
     lanes: f('silicon-under-both', 'lanes').toLocaleString('en-US'), lane: `${f('fine-wires', 'line')} µm`, wayLong: `${f('road-at-the-edge', 'long')} mm`, ofEdge: `${v.edge < SIDE ? v.edge.toFixed(1) : SIDE} mm`, roadLayers: String(v.layers),
-    holdsAll: `${v.holds} GB`, each: `${f('silicon-under-both', 'each')} GB`, ofStack: `${EACH} GB`, mindSize: `${f('one-mind', 'size')} GB`,
+    each: `${f('silicon-under-both', 'each')} GB`, ofStack: `${EACH} GB`, mindSize: `${f('one-mind', 'size')} GB`,
     holds: `${v.holds} GB`, stacks: String(STACKS), roadLeft: wide(road), stays: word('package.said.fits')   // with nothing taken out: its place says these again when something is
   };
 };

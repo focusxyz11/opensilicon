@@ -1,6 +1,6 @@
 /* Find: type a word, and go where it is. It searches the same words the page and the picture show, in the language
-   being spoken, so nothing has to be kept for it; a result is an address, and choosing one goes there. Beside it, for
-   whoever is not looking for anything: somewhere else. */
+   being spoken, so nothing has to be kept for it; a result is an address, and choosing one goes there. Before anything
+   is typed it offers what is for whoever looks for nothing: somewhere else. */
 
 import { FINDINGS, QUESTIONS } from '../lab/atlas.js';
 import { linkKey, thingsAt } from '../lab/things.js';
@@ -42,24 +42,22 @@ export function createFind(host, { onGo, onAsk, onElsewhere }) {
   input.setAttribute('aria-label', input.placeholder);
   list.className = 'found';
   input.hidden = list.hidden = true;
-  const away = document.createElement('button');
-  away.type = 'button';
-  away.textContent = word('lab.frame.elsewhere');
-  away.addEventListener('click', onElsewhere);
-  box.append(away, open, input, list);
+  box.append(open, input, list);
   host.append(box);
   let entries = null, found = [], at = 0;
-  const show = on => { input.hidden = !on; open.hidden = away.hidden = on; list.hidden = true; if (on) { entries ??= index(); input.value = ''; input.focus(); } };
+  const show = on => { input.hidden = !on; open.hidden = on; list.hidden = true; if (on) { entries ??= index(); input.value = ''; input.focus(); look(); } };
+  const look = () => { found = input.value.trim() ? search(entries, input.value) : [{ name: word('lab.frame.elsewhere'), where: '', away: true }]; at = 0; draw(); };
   const draw = () => {
-    list.hidden = !input.value.trim();
+    list.hidden = false;
     list.replaceChildren(...found.map((f, i) => { const b = document.createElement('button'), n = document.createElement('b'); b.type = 'button'; n.textContent = f.name; b.append(n, f.where); b.classList.toggle('at', i === at); b.addEventListener('pointerdown', e => { e.preventDefault(); choose(f); }); return b; }));
     if (!found.length) { const p = document.createElement('p'); p.textContent = word('lab.find.none'); list.append(p); }
   };
-  const choose = f => { if (!f) return; show(false); if (f.ask) onAsk(f.ask); else onGo(f.address); };
+  const choose = f => { if (!f) return; show(false); if (f.away) onElsewhere(); else if (f.ask) onAsk(f.ask); else onGo(f.address); };
   open.addEventListener('click', () => show(true));
-  input.addEventListener('input', () => { found = search(entries, input.value); at = 0; draw(); });
+  input.addEventListener('input', look);
   input.addEventListener('blur', () => show(false));
   box.addEventListener('keydown', e => {
+    if (e.target !== input) return;   // on its button every key does what it does anywhere
     e.stopPropagation();
     if (e.key === 'Escape') { show(false); open.focus(); }
     else if (e.key === 'Enter' && !input.hidden && found.length) { e.preventDefault(); choose(found[at]); }

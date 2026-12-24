@@ -38,7 +38,7 @@ export default {
     }
   },
   parts: {
-    power: { name: 'Layer {n} of {of}', line: 'A power wire, {width} wide.' },
-    signal: { name: 'Layer {n} of {of}', line: '{width} wide, carrying signals.' }
+    power: { name: 'a power wire, layer {n}', line: '{width} wide. It brings the supply.' },
+    signal: { name: 'a signal wire, layer {n}', line: '{width} wide. It carries numbers.' }
   }
 };

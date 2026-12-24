@@ -3,8 +3,7 @@
    grows until it is the edge of the plate below (links). Go to a plate and the others make room; go on down, and the
    door opens, for the plates also lie inside one another. Every plate is drawn at a scale of its own.
 
-   Another machine is the same pile with some of its plates exchanged, each where it lies. Which plate lies at a layer is
-   told layer by layer (which), so that a change can go down the stack one plate at a time.
+   Another machine is the same pile with some of its plates exchanged, told layer by layer (which).
 
    Every layer has a clock of its own, so that one of them can move while the others wait (tick).
    The plates: places/stack/upper.js and places/stack/lower.js, and one file for each machine other than today's; what they

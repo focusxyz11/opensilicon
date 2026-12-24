@@ -200,10 +200,10 @@ export function createPackage(stage, kit) {
 
     tallOf = (s.level < 0.5 ? UP : APART) / FRAMES[s.level < 0.5 ? 'real' : 'cutaway'].span * s.unit * 0.8;
 
-    /* how it is looked at: whole, at the seam, or on the way to the chip */
-    const near = f => ({ ...f, span: f.span * (s.small ? 0.78 : 1 + 0.12 * s.away) }), A = near(FRAMES.real), C = near(FRAMES.cutaway), c = smooth(0.1, 1, s.level), P = poseAt(LAST), span = Math.exp(mix(mix(Math.log(A.span), Math.log(C.span), c), Math.log(VIEW.chip), way.looks)), g = (A.span - Math.exp(mix(Math.log(A.span), Math.log(C.span), c))) / (A.span - C.span);
+    /* how it is looked at: whole, at the seam, or on the way to the chip. Where the words stand high, the cut is lifted, so that the road is seen */
+    const near = f => ({ ...f, span: f.span * (s.small ? 0.78 : 1 + 0.12 * s.away) }), A = near(FRAMES.real), C = near(FRAMES.cutaway), c = smooth(0.1, 1, s.level), P = poseAt(LAST), up = !s.room ? 0 : Math.max(0, Math.min(0.13, (s.size[1] * 0.68 - s.room[3]) / s.unit)) * (1 - s.away) * C.span, span = Math.exp(mix(mix(Math.log(A.span), Math.log(C.span), c), Math.log(VIEW.chip), way.looks)), g = (A.span - Math.exp(mix(Math.log(A.span), Math.log(C.span), c))) / (A.span - C.span);
     const to = (a, b, z) => mix(mix(a, b, c), z, way.looks);
-    return { by: 1, alone: way.alone, span, center: A.center.map((v, k) => mix(mix(v, C.center[k], g), [0, focusAt(VIEW.chip), 0][k], way.looks)), tilt: to(A.tilt, C.tilt, P.tilt), turn: to(A.turn, C.turn, P.turn) };
+    return { by: 1, alone: way.alone, span, center: A.center.map((v, k) => mix(mix(v, C.center[k] - (k === 1 ? up : 0), g), [0, focusAt(VIEW.chip), 0][k], way.looks)), tilt: to(A.tilt, C.tilt, P.tilt), turn: to(A.turn, C.turn, P.turn) };
   }
 
   const inside = () => zoomNow > HERE - 0.01 && zoomNow < HERE + 0.012, isCut = () => level > 0.5;
@@ -243,7 +243,7 @@ export function createPackage(stage, kit) {
   const column = i => { const b = whole(i); return [b[0], b[1], FLOOR, b[3], b[4], b[5]]; };
 
   const place = {
-    group, update, grab,
+    group, update, grab, values: left,
     holds: zoom => zoom < LAST - 0.004 && zoom > HERE - 0.05,
     labels() {
       if (!inside()) return [];

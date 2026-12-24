@@ -79,7 +79,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
       held.style.transform = `translate(${beside(heldAt).toFixed(0)}px, ${(top + heldAt * row).toFixed(1)}px) translateY(-50%)`;
       const said = wires ? `${word('lab.frame.wires')} · ${width}` : width;
       if (across.textContent !== said) across.textContent = said;
-      across.style.transform = `translate(${(wires ? Math.max(beside(Math.floor(at)), beside(Math.ceil(at))) : beside(here) + (problem === here && !small ? held.offsetWidth + 14 : 0)).toFixed(0)}px, ${(top + at * row).toFixed(1)}px) translateY(-50%)`;
+      across.style.transform = `translate(${(wires ? Math.max(beside(Math.floor(at)), beside(Math.ceil(at))) : beside(here) + (problem === here && !there && !small ? held.offsetWidth + 14 : 0)).toFixed(0)}px, ${(top + at * row).toFixed(1)}px) translateY(-50%)`;
     }
   };
 }

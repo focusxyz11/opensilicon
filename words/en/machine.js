@@ -11,7 +11,7 @@ export default {
       lead: 'Most of it is there to feed, cool and connect.',
       body: [
         'Under every [[cooler]] lies a package like the one left open. With all that feeds and cools them they draw up to {boxPower}, and nearly all of it ends as heat that has to be carried out of the room.',
-        'They are joined through [[four switches|between]], so any one of them can ask any other for its numbers. That takes longer than asking its own memory. A mind too big for one package pays for every trip.'
+        'They are joined through [[four junctions|between]], so any one of them can ask any other for its numbers. That takes longer than asking its own memory. A mind too big for one package pays for every trip.'
       ],
       asks: [
         'How large is it really?',
@@ -57,14 +57,14 @@ export default {
   does: { off: 'Take it off', on: 'Put it back' },
   telling: 'Each package draws {eachPower}. Air out {airWarmer} warmer',
   nothing: 'nothing, and its chip is too hot after {lasts}',
-  labels: { cooler: 'cooler', between: 'four switches', supply: 'power', fans: 'fans', computer: 'an ordinary computer' },
+  labels: { cooler: 'cooler', between: 'four junctions', supply: 'power', fans: 'fans', computer: 'an ordinary computer' },
   parts: {
     cooler: { name: 'a cooler', line: 'Thin metal fins. Air blown through them takes the heat away.' },
     supply: { name: 'power', line: 'Turns what comes from the wall into what a chip can use.' },
-    between: { name: 'four switches', line: 'Every package can reach every other through these.' },
+    between: { name: 'four junctions', line: 'Every package can reach every other through these.' },
     package: { name: 'a package', line: 'One chip and its memory. The cooler is taken off this one.' },
     fans: { name: 'fans', line: '{fans} of them, two deep, draw air in at the front and push it out at the back.' },
-    board: { name: 'the board', line: 'One sheet that joins eight packages and four switches.' },
+    board: { name: 'the board', line: 'One sheet that joins eight packages and four junctions.' },
     computer: { name: 'an ordinary computer', line: 'Two processors and their memory. They hand out the work.' }
   }
 };

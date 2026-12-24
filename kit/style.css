@@ -199,7 +199,6 @@ body.asking .big-ask, body.asked .names, body.asked .find, body.asked .foot, bod
 
 /* find: a line to type in, at the top right; a result is a place, and choosing it goes there */
 .find { position: absolute; right: 30px; top: 20px; width: 320px; text-align: right; }
-.find > button + button { margin-left: 22px; }
 .find > button { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--ink); cursor: pointer; border-radius: 4px; }
 .find input { width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--paper) 95%, transparent); font: 400 16px Inter, system-ui, sans-serif; color: var(--ink); }
 .find input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
@@ -254,7 +253,7 @@ body.tries .closer { bottom: 200px; } body.tries:not(.stack) .closer { bottom: 1
 
 /* what the pointer is on */
 #world.can { cursor: pointer; }
-.tip { position: absolute; z-index: 2; left: 0; top: 0; max-width: 270px; padding: 8px 11px 9px; border-radius: 7px; background: color-mix(in srgb, var(--paper) 95%, transparent); font-size: 13px; line-height: 1.4; opacity: 0; transition: opacity 0.12s; }
+.tip { position: absolute; z-index: 2; left: 0; top: 0; max-width: 270px; padding: 8px 11px 9px; border-radius: 7px; background: var(--paper); font-size: 13px; line-height: 1.4; opacity: 0; transition: opacity 0.12s; }
 .tip.on { opacity: 1; }
 .tip b { display: block; font-weight: 600; }
 .tip small { display: block; margin-top: 3px; font: 600 13px Inter, system-ui, sans-serif; color: var(--accent-ink); }
