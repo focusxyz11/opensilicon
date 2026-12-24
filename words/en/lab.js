@@ -146,6 +146,7 @@ export default {
     dim: 'The switches are too slow now.',
     dies: 'On too many chips the worst switch fails.',
     asItWas: 'Put it back as it was',
+    asChanged: 'As you changed it',
     judged: 'One package:',
     another: 'Click to judge by something else',
     none: 'no words',
