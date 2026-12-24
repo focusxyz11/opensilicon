@@ -1,7 +1,8 @@
 /* The machines, each carried through the same eight layers (lab/atlas.js). troubles: what its engine may say holds it up
    (engines/wait.js), and the layer where that lies; answers: which trouble of a machine before it this one takes away;
-   changes: the layers where it is another thing, and lies on a plate of its own (places/stack/<id>.js); says: what each layer
-   says, by its place, with its sources and where it leads; inside: what is built of it inside. Its words are in words/en/<id>.js. */
+   sliders: what a hand can change in it, and at which layer; changes: the layers where it is another thing, and lies on a plate of
+   its own (places/stack/<id>.js); says: what each layer says, by its place, with its sources and where it leads; inside: what is
+   built of it inside. Its words are in words/en/<id>.js. */
 
 export const MACHINES = [
   { id: 'today', troubles: { road: 'package', full: 'package', sums: 'chip', rest: 'chip', dim: 'switch', dies: 'switch' }, changes: [] },
@@ -20,11 +21,11 @@ export const MACHINES = [
   },
   /* made in the fab (engines/made.js): the adders leave the memory for a chip of their own beneath it, and so their switches are fast again */
   {
-    id: 'beneath', answers: 'slow', troubles: { rest: 'package', road: 'blocks', sums: 'blocks', full: 'package' }, changes: ['package', 'chip', 'blocks'], says: {
+    id: 'beneath', answers: 'slow', troubles: { rest: 'package', road: 'blocks', sums: 'blocks', full: 'package', hot: 'package' }, changes: ['package', 'chip', 'blocks'], sliders: { package: 'high' }, says: {
       whole: { from: ['takes', 'under'], leads: ['package/stack~beneath', 'chip/stack~beneath', 'whole/stack~adds'] },
       mind: { from: ['busy'], leads: ['package/stack~beneath', 'mind/stack'] },
-      machine: { from: ['joined'], leads: ['package/stack~beneath', 'machine/stack'] },
-      package: { from: ['under', 'joined'], leads: ['chip/stack~beneath', 'package/stack~adds'] },
+      machine: { from: ['joined', 'pile'], leads: ['package/stack~beneath', 'machine/stack'] },
+      package: { from: ['under', 'joined', 'pile', 'keeping'], leads: ['chip/stack~beneath', 'package/stack~adds'] },
       chip: { from: ['under', 'joined'], leads: ['blocks/stack~beneath', 'chip/stack~adds'] },
       blocks: { from: ['under'], leads: ['gate/stack~beneath', 'blocks/larger~adds'] },
       gate: { from: ['word'], leads: ['switch/stack~beneath', 'gate/larger'] },

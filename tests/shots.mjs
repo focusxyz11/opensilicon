@@ -200,7 +200,8 @@ if (!only || only.includes('words')) {
     await page.evaluate(a => { window.__lab.be(a.address); if (a.at.level > 1) window.__lab.clockAt(0.6, true); }, a);
     await settle(3);
     /* the story goes along: at every layer but the Mind, which is the word itself, and at every level of it, what one word takes stands under the picture */
-    if (a.place !== 'mind' && (a.at.up ? a.at.open : PLACES.find(p => p.id === a.place).layer !== undefined)) { const told = await page.evaluate(() => { const t = document.querySelector('.telling'); return t && !t.hidden ? t.textContent : ''; }); if (told.length < 12) errors.push(`${a.address}: the story of one word is lost`); }
+    if (a.place !== 'mind' && (a.at.up ? a.at.open : PLACES.find(p => p.id === a.place).layer !== undefined)) { const told = await page.evaluate(() => { return ['.telling', '.trouble'].map(q => document.querySelector(q)).map(t => (t && !t.hidden ? t.textContent : '')).join(''); });   // inside, where the problem is told, that stands in its place
+      if (told.length < 12) errors.push(`${a.address}: the story of one word is lost`); }
     for (const [x, y] of [[600, 330], [760, 430], [860, 520], [520, 480]]) {
       await page.evaluate(([px, py]) => window.__lab.look(px, py), [x, y]);
       const found = await page.evaluate(() => { const out = [], walk = document.createTreeWalker(document.getElementById('frame'), NodeFilter.SHOW_TEXT); while (walk.nextNode()) { const n = walk.currentNode, t = n.textContent.trim(); if (/\p{L}{3}/u.test(t) && !n.parentElement.closest('[data-cited]') && !/[⟦⟧]/.test((n.parentElement.closest('.claim p, .lead') ?? n).textContent)) out.push(t); } return out; });

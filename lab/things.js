@@ -40,7 +40,7 @@ export const THINGS = {
   'blocks/stack~adds': 'memory store adders total answer gate',
   'blocks/larger~adds': 'memory row store times adder total time',
   'switch/stack~adds': 'pull skin from to atoms',
-  'package/stack~beneath': 'memory road rest piece',
+  'package/stack~beneath': 'memory lowest road rest piece',
   'chip/stack~beneath': 'banks ways adders bank',
   'blocks/stack~beneath': 'ways controls adders answer gate'
 };
@@ -149,6 +149,7 @@ export const LINKS = {
   'adds.switch.skin': { also: ['switch/larger.oxide', 'atom/real.skin'] },
   'adds.switch.pull': { also: ['switch/stack.pull'] },
   'beneath.package.memory': { also: ['package/stack~adds.memory', 'chip/stack~beneath.bank'] },
+  'beneath.package.lowest': { tries: 'high', also: ['machine/stack.cooler'], asks: 'geometry' },
   'beneath.chip.banks': { also: ['chip/stack~adds.banks'] },
   'beneath.chip.adders': { also: ['chip/stack~adds.hands', 'blocks/stack~beneath.adders'] },
   'beneath.blocks.ways': { asks: 'geometry', also: ['blocks/stack.road'] },

@@ -10,7 +10,7 @@ import gapLaw, { gapAt, COLD, HOT, ROOM } from '../../engines/gap.js';
 import { V_TOP } from '../../engines/clock.js';
 import { part, word } from '../../words/index.js';
 import { find } from '../../lab/atlas.js';
-import { degrees, long, wideSay } from '../../lab/numbers.js';
+import { celsiusOf, long, wideSay } from '../../lab/numbers.js';
 import { crystal, view as real } from '../atom/index.js';
 import { createFreed, EXTENT } from './freed.js';
 import { createStep, SOLIDS } from './step.js';
@@ -91,7 +91,7 @@ export function createInside(stage, kit) {
     if (n || h) return { on: true, text: word('atom.telling.free', { what: n ? many('electron', n) : many('hole', h) }) };
     return { on: false, text: !g ? word('atom.telling.pure', { atoms: long(v.atoms) }) : e.kept + e.open > 0.5 ? word('atom.telling.cold') : word('atom.telling.even') };
   }
-  const nameHeat = () => ({ id: 'warmth', w, text: degrees(celsius), at: world([bar.x, bar.y + 0.1, bar.z]) });
+  const nameHeat = () => ({ id: 'warmth', w, text: celsiusOf(celsius), at: world([bar.x, bar.y + 0.1, bar.z]) });
   /* what has a name keeps it, as long as it is there */
   const theGuest = () => { const k = freed.kinds(); if (k[chosen] !== 1) chosen = k.indexOf(1); return chosen; }, theThree = () => freed.kinds().indexOf(2);
   /* another of its kind, so near that it is seen from close by */
@@ -152,7 +152,7 @@ export function createInside(stage, kit) {
   }
   const place = {
     group, update, telling, labels, spots, pick, grab, bars: () => [], holds: (zoom, l) => Math.abs(zoom - END) < 1e-3 && l > 1.5,
-    values: () => { const [n, h] = freed.running(); return { freeNow: String(n), holesNow: String(h), warmNow: degrees(celsius), oneIn: long(runEngine(gapLaw, { gap: gapAt(celsius), celsius }).values.atoms), pieceNow: wideSay(law().wide) }; },
+    values: () => { const [n, h] = freed.running(); return { freeNow: String(n), holesNow: String(h), warmNow: celsiusOf(celsius), oneIn: long(runEngine(gapLaw, { gap: gapAt(celsius), celsius }).values.atoms), pieceNow: wideSay(law().wide) }; },
     /* for the look check, and for tests */
     show({ warm = ROOM, gap = SOLIDS.silicon, turns = [] } = {}) { begin(); celsius = shown = warm; step.set(gap); turns.forEach(([x, z, to]) => freed.turn(freed.near(x, z), to)); }, freed, step, px: () => px
   };
