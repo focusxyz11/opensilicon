@@ -39,7 +39,7 @@ Each goes through every layer: ${MADE.length} findings more, at \`place/stack~ma
 
 ## Beside a brain
 
-The same eight layers in a brain, beside today's machine: \`brain/\`, from ${BRAIN.length} sourced facts of its own. It is not in the race, for it does other work. One part of it can be borrowed: its gate, for today's Switch, judged by the law of the race (\`#switch~borrowed\`).
+The same eight layers in a brain, beside today's machine: \`brain/\`, from ${BRAIN.length} sourced facts of its own. It is not in the race, for it does other work. Its parts can be borrowed for today's machine, one at a time, and are judged by the law of the race: its gate at the Switch (\`brain/#switch~gate\`), its contacts at the Block (\`brain/#blocks~contact\`).
 
 | Layer | In a brain | Our guess |
 | --- | --- | --- |

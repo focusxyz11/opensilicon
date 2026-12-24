@@ -6,13 +6,12 @@ import { LEVELS } from './levels.js';
 import { HEATS } from './styles.js';
 import { word } from '../words/index.js';
 import { MACHINES } from '../lab/atlas.js';
-import { PULL } from '../lab/numbers.js';
-import { MEASURES, FIRST, judged } from '../lab/measures.js';
-import { ROAD } from '../engines/wait.js';
+import { PULL, placeOf, pulled, steps, valueAt } from '../lab/sliders.js';
+import { MEASURES, judged } from '../lab/measures.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnswers, onDaring, onCarries, onHigh, onAsk }) {
+export function createFrame(host, { onLevel, onMachine, onPull, onAsk }) {
   host.innerHTML = '';
   /* the dial: how a layer looks on the stack, then the four levels, and a knob that sits wherever it is, between stops too */
   const dial = el('nav', 'dial');
@@ -38,24 +37,17 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
   scale.append(el('span', '', word('lab.follow.heat.least')), bar, el('span', '', word('lab.follow.heat.most')));
 
   /* the one control. On the whole stack it is how much the machine is asked for; at a layer that can be changed by hand it
-     is that change (lab/atlas.js, SLIDERS), on its plate and at every level inside it. Under it the machines race */
-  const control = el('section', 'control'), top = Math.log2(PULL.answers.max), wideTop = Math.log(PULL.road.max / PULL.road.min);
-  const KINDS = {
-    answers: { name: 'atOnce', of: v => Math.round(2 ** (v * top)), set: onAnswers, at: v => Math.log2(v) / top, show: v => v.toLocaleString('en-US') },
-    road: { name: 'widen', of: v => { const w = Math.min(PULL.road.max, PULL.road.min * Math.exp(v * wideTop)); return Math.abs(Math.log(w / ROAD)) < 0.05 ? ROAD : w; }, set: onRoad, at: v => Math.log(v / PULL.road.min) / wideTop, show: PULL.road.show },
-    daring: { name: 'daring', of: v => Math.round(v * PULL.daring.max * 10) / 10, set: onDaring, at: v => v / PULL.daring.max, show: PULL.daring.show },
-    carries: { name: 'cooler', of: v => Math.round((PULL.carries.min + v * (PULL.carries.max - PULL.carries.min)) / 10) * 10, set: onCarries, at: v => (v - PULL.carries.min) / (PULL.carries.max - PULL.carries.min), show: PULL.carries.show },
-    high: { name: 'higher', of: v => Math.round(PULL.high.min + v * (PULL.high.max - PULL.high.min)), set: onHigh, at: v => (v - PULL.high.min) / (PULL.high.max - PULL.high.min), show: PULL.high.show },
-    supply: { name: 'lower', of: v => Math.round((PULL.supply.min + v * (PULL.supply.max - PULL.supply.min)) * 100) / 100, set: onSupply, at: v => (v - PULL.supply.min) / (PULL.supply.max - PULL.supply.min), show: PULL.supply.show }
-  };
+     is that change, on its plate and wherever inside the picture answers to it (lab/sliders.js). Under it the machines race */
+  const control = el('section', 'control');
   let kind = 'answers';
   const head = el('label', 'control-head'), headName = el('span', 'control-name'), value = el('output', 'volts'), slider = el('input');
   head.append(headName, value);
   Object.assign(slider, { type: 'range', min: 0, max: 1, step: 0.005, value: 0 });
-  let held = false;
+  let held = false, set = null;   // set: what it stands at
   slider.addEventListener('pointerdown', () => { held = true; });
   for (const up of ['pointerup', 'pointercancel']) addEventListener(up, () => { held = false; });
-  slider.addEventListener('input', () => KINDS[kind].set(KINDS[kind].of(Number(slider.value))));
+  slider.addEventListener('input', () => onPull(kind, valueAt(kind, Number(slider.value))));
+  slider.addEventListener('keydown', e => { const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (by) { e.preventDefault(); onPull(kind, pulled(kind, set, by * (e.shiftKey ? 5 : 1))); } });   // by keyboard every press is one step that changes something
 
   /* the race: today's machine, the same with what was changed in it, and every other, by one measure at a time (lab/measures.js),
      with a line as long as that is beside the most. The measure's name stands over the numbers; click it, and they are judged
@@ -69,16 +61,16 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
   });
   race.setAttribute('aria-label', word('lab.frame.machines'));
   const heads = el('p', 'race-heads'), by = el('button', 'judge'); let chose = null, asks = false;   // the measure the visitor turned to, and whether its name is pointed at
-  const measure_ = () => MEASURES.find(m => m.id === (chose ?? FIRST[kind])) ?? MEASURES[0];
+  const measure_ = () => MEASURES.find(m => m.id === (chose ?? PULL[kind].judged)) ?? MEASURES[0];
   by.type = 'button';
   by.addEventListener('click', () => { chose = MEASURES[(MEASURES.indexOf(measure_()) + 1) % MEASURES.length].id; });
   for (const [on, v] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) by.addEventListener(on, e => { if (v || e.pointerType !== 'touch') asks = v; });
   addEventListener('pointerdown', e => { if (e.target !== by) asks = false; });   // a finger does not leave: what it asked for stands until the next touch
   heads.append(el('span', '', word('lab.frame.judged')), by);
   race.append(heads, ...runs.map(r => r.b));
-  /* and at a lower voltage: how many chips still work */
-  const alive = el('p', 'alive');
-  control.append(head, slider, race, alive);
+  /* and what the slider has to say itself: at a lower voltage, how many chips still work */
+  const note = el('p', 'note');
+  control.append(head, slider, race, note);
 
   const foot = el('footer', 'foot');
   const controls = el('div', 'controls');
@@ -121,15 +113,20 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
       levels.style.opacity = show.toFixed(3);
       levels.style.visibility = show > 0.02 ? 'visible' : 'hidden';
     },
-    /* none: nothing here answers to a slider, so there is none; what: which it is here, and v, what that is set to; changed: what the visitor changed in today's machine, by
-       its name in the race, or null; runs: { today, changed, … }, each { all, energy } or null; which: the one in view;
+    /* none: nothing here answers to a slider, so there is none; races: whether it changes how the machines do; moved: whether a hand has changed the machine in view; what: which it is here, and v, what that is set to; changed: what the visitor changed in today's machine, by
+       its name in the race, or null; note: the slider's own line, { text, bad }, or null; runs: { today, changed, … }, each { all, energy } or null; which: the one in view;
        left: where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
-    setControl({ none, what, v, beside, changed, runs: does, which, left, gathered }) {
-      if (what !== kind || !headName.textContent) { kind = what; slider.value = KINDS[what].at(v); headName.textContent = word(`lab.frame.${KINDS[what].name}`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
-      const k = KINDS[what], to = k.at(v), said = k.show(v);
+    setControl({ none, races, moved, what, v, beside, changed, note: says, runs: does, which, left, gathered }) {
+      set = v;
+      if (what !== kind || !headName.textContent) { kind = what; slider.step = steps(what) < 20 ? 1 / steps(what) : 0.005; slider.value = placeOf(what, v); headName.textContent = word(`lab.sliders.${what}.do`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
+      const to = placeOf(what, v), said = (PULL[what].short ?? PULL[what].show)(v);
       if (value.textContent !== said) { value.textContent = said; slider.setAttribute('aria-valuetext', said); }
-      if (k.of(Number(slider.value)) !== v || (!held && document.activeElement !== slider && Math.abs(Number(slider.value) - to) > 0.002)) slider.value = to;   // where the hand has put it, it stays, for as long as that says the same
-      control.classList.toggle('used', !!changed || (what === 'answers' && v > 1) || what === 'daring' || what === 'carries');
+      if (valueAt(what, Number(slider.value)) !== v || (!held && document.activeElement !== slider && Math.abs(Number(slider.value) - to) > 0.002)) slider.value = to;   // where the hand has put it, it stays, for as long as that says the same
+      control.classList.toggle('used', moved || (what === 'answers' && v > 1) || !races);
+      control.classList.toggle('alone', !races);
+      control.classList.toggle('tells', !!says);
+      if (says && note.textContent !== says.text) note.textContent = says.text;
+      note.classList.toggle('bad', !!says?.bad);
       control.classList.toggle('has-change', !!changed);
       control.classList.toggle('none', none);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
@@ -146,12 +143,6 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
         r.line.style.scale = `${said ? Math.min(1, Math.max(0.03, v / most)).toFixed(4) : 0} 1`;
         r.b.setAttribute('aria-pressed', r.id === which ? 'true' : 'false');
       }
-    },
-    /* how many of the chips still work, at the voltage that is set */
-    setAlive({ living, all, years, passes }) {
-      const t = word('lab.frame.alive', { alive: living, all, years });
-      if (alive.textContent !== t) alive.textContent = t;
-      alive.classList.toggle('few', !passes);
     },
     /* id: the question that stands here now, or null; w: how much it is there. Another one comes in once the last has gone */
     setQuestion(id, w) {

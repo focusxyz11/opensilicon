@@ -109,7 +109,8 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
     point(i) { over = i; },
     /* one step in time. pace: for each layer how fast its clock goes, 0 to 1; linked: { i, show, grow }, the link that
        shows, how much, and how far its frame has grown, or null; of: every list of plates that will be shown now; troubles: in
-       each machine, the layer that holds it up; work: what the engines say of the machines, for the plates */
+       each machine, the layer that holds it up; work: what the engines say of the machines, for the plates, and
+       `set`, what every slider is set to (lab/sliders.js) */
     tick(dt, { still, pace, linked, of, troubles, ...work }) {
       const soft = k => (still ? 1 : 1 - Math.exp(-dt / k));
       layers.forEach((l, i) => { l.out += ((over === i ? 1 : 0) - l.out) * soft(0.2); l.pace += (pace[i] - l.pace) * soft(0.4); if (!still) l.t += dt * l.pace; });

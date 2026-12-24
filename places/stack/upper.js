@@ -1,6 +1,6 @@
 /* The upper four plates: what the machine does, the machine, one of its packages, and the chip in it. Each is a function
    that builds a plate and gives { update(t, state), spots, door }. t: seconds; state.busy: how much of the chip works
-   (engines/wait.js), 0 to 1. spots: named parts, to point at. door: the part that is the next
+   (engines/wait.js), 0 to 1; state.set: what a hand has set (lab/sliders.js). spots: named parts, to point at. door: the part that is the next
    layer down, [x, y, z] and how wide it is. */
 
 import { X, Z, chance, mix, smooth, wayOf, createBalls, works } from './parts.js';

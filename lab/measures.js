@@ -1,7 +1,7 @@
 /* What the machines on the stack may be judged by, one at a time: the visitor turns from one to the next over the race
    (kit/frame.js). Each: id, its words in words/en/lab.js (measures); of, its number for a machine as waitAt tells it
    (lab/numbers.js); show, that number in words; less, where less of it is better; guess, for which machines (all, or those that
-   nobody has built) it is one. To add one: its engine, a line here, its words. */
+   nobody has built) it is one; so is what a slider makes of a machine past all that was measured. To add one: its engine, a line here, its words. */
 
 import { runEngine } from '../engines/contract.js';
 import cost from '../engines/cost.js';
@@ -16,6 +16,4 @@ export const MEASURES = [
   { id: 'slips', guess: 'all', of: w => runEngine(slips, { answers: w.answers, machine: w.machine }).values.years, show: two }
 ];
 /* how a machine does by a measure: its number, and that in words, with a guess marked; none, where no chip is left that works */
-export const judged = (m, w) => { if (w.none) return { v: 0, said: null }; const v = m.of(w); return { v, said: `${m.guess === 'all' || (m.guess && w.machine) ? '≈ ' : ''}${m.show(v)}` }; };
-/* a layer is judged first by what its slider is for: a lower voltage saves energy */
-export const FIRST = { supply: 'energy' };
+export const judged = (m, w) => { if (w.none) return { v: 0, said: null }; const v = m.of(w); return { v, said: `${m.guess === 'all' || (m.guess && w.machine) || w.guess ? '≈ ' : ''}${m.show(v)}` }; };
