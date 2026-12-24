@@ -535,14 +535,14 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
     if (!v) continue;
     const eye = stage.seen(), to = (a, b) => (b === undefined ? a : mix(a, b, v.by)), all = (a, b) => (b ? a.map((x, i) => mix(x, b[i], v.by)) : a), log = (a, b) => Math.exp(mix(Math.log(a), Math.log(b), v.by));
     across = log(across, v.span);
-    stage.setCamera({ ...eye, span: log(eye.span, v.span * (1 + above) * fit * (1 + 0.5 * (1 - smooth(0, 1, into)))), aside: all(eye.aside, v.aside), center: all(eye.center, v.center && [v.center[0], v.center[1] - (v.aside ? 0 : v.span * 0.085 * Math.max(1, 1.6 * H / W) * (1 - away)), v.center[2]]), tilt: to(eye.tilt, v.tilt === undefined ? undefined : clamp(v.tilt + dials.value('tilt'), 0.12, 1.45)), turn: to(eye.turn, v.turn === undefined ? undefined : v.turn + dials.value('turn')) });
+    stage.setCamera({ ...eye, span: log(eye.span, v.span * (v.aside ? 1 : (1 + above) * fit) * (1 + 0.5 * (1 - smooth(0, 1, into)))), aside: all(eye.aside, v.aside), center: all(eye.center, v.center && [v.center[0], v.center[1] - (v.aside ? 0 : v.span * 0.085 * Math.max(1, 1.6 * H / W) * (1 - away)), v.center[2]]), tilt: to(eye.tilt, v.tilt === undefined ? undefined : clamp(v.tilt + dials.value('tilt'), 0.12, 1.45)), turn: to(eye.turn, v.turn === undefined ? undefined : v.turn + dials.value('turn')) });
     alone ||= !!v.alone;
   }
   const on = ons[0], want = atGate ? wants[0] * wants[1] : wants[0];   // what changes with it: at the gate, whether the output wire is filled
   const supply = dials.value('supply'), push = pushOf(supply), hill = hillAt(on, push), height = stage.camera.position.y - center[1];
   const top = smooth(0.4, 0.95, level), bend = smooth(1.05, 1.95, level);
   const power = clamp((supply - DIALS.supply.min) / (DIALS.supply.max - DIALS.supply.min), 0, 1);
-  chip.update({ span, height, style, pixels: H, power, fates: answer.fates, ours, heat, job, need: heat > 0 ? lowestOf() : null, dt, still, leave: Math.max(smooth(0.3, 0.8, smooth(ZG, 1, zoom)), smooth(0.1, 0.5, one ? 0 : level)), rest: smooth(0.2, 1.3, one) });
+  chip.update({ span, height, style, pixels: H, power, fates: answer.fates, ours, heat, job, need: heat > 0 ? lowestOf() : null, dt, still, leave: Math.max(smooth(0.3, 0.8, smooth(ZG, 1, zoom)), smooth(0.1, 0.5, zoom < ZG - 0.1 ? 0 : level)), rest: smooth(0.2, 1.3, one) });
   adder.update({ level: one, pace: waits[0].pace, dt, still, held: held || !!question.now(), wide: sum?.wide ?? 0, deep: sum?.deep ?? 1, heat, each: (dials.value('supply') / DIALS.supply.max) ** 2 });
   /* the heat of a flip, where it is made: it flares at the switch that carries the current, and fades */
   if (want !== flared) { flared = want; flare = 1; }
@@ -562,6 +562,7 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   const out = gate.output();
   words.clock(into < 1 ? 0 : clamp((level - 1.4) / 0.5, 0, 1), want === 1, atGate ? word('lab.frame.input', { a: wants[0], b: wants[1], reads: out.reads === 'neither' ? word('lab.numbers.neither') : out.reads }) : word(want ? 'lab.frame.gateOn' : 'lab.frame.gateOff'));
   if (one > 1) { const t = adder.telling(); words.clock(into < 1 ? 0 : clamp((level - 1.6) / 0.4, 0, 1), t.on, t.text); }
+  for (const p of own) { const t = p.holds(zoom, level) ? p.telling?.() : null; if (t) words.clock(into < 1 ? 0 : t.show, t.on, t.text); }
   touch.tick(dt);
 
   /* a name belongs to its level: between two levels neither level's names are in the way */
@@ -672,7 +673,7 @@ function tick(now) {
 
 { const f = fatesAt; for (let v = Math.round(DIALS.supply.min * 100); v <= Math.round(DIALS.supply.max * 100); v++) { const i = f(v / 100).fates.indexOf(0); if (i >= 0) { ours = i; break; } } }
 ask();
-window.__lab = { ready: true, gateAt: ZG, words, question, batch, adder, look: (x, y) => { pointer = x === null ? null : [x, y]; look(); return under && { name: under.name, line: under.line, act: under.act ?? null }; }, click: () => act(under?.act), frames: 0, dials, stage, place, chip, gate, stack, set, go, aim, project: (...p) => stage.project(...p), pull,
+window.__lab = { ready: true, gateAt: ZG, words, question, batch, adder, own, look: (x, y) => { pointer = x === null ? null : [x, y]; look(); return under && { name: under.name, line: under.line, act: under.act ?? null }; }, click: () => act(under?.act), frames: 0, dials, stage, place, chip, gate, stack, set, go, aim, project: (...p) => stage.project(...p), pull,
   /* for the look check: be at an address at once, or at a zoom and a level inside */
   be(address) { travel(address); dials.jump('apart', 1); for (const k of ['up', 'open', 'deep', 'made', 'zoom', 'level']) dials.jump(k, aim[k]); dials.jump('heat', follow ? 1 : 0); },
   at(zoom, level = 0, what = null) { follow = what; dials.jump('heat', what ? 1 : 0); Object.assign(aim, { up: 0, open: 1, deep: Math.max(0, layerOf(zoom)), zoom, level, made: 0 }); for (const k of ['up', 'open', 'deep', 'made', 'zoom', 'level']) dials.jump(k, aim[k]); },

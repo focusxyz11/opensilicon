@@ -17,6 +17,7 @@ import adder, { DIGITS, NANDS } from '../engines/adder.js';
 import { drawnTimes } from '../places/blocks/adder.js';
 import oneWord from '../engines/word.js';
 import { GOAL } from '../engines/copies.js';
+import trip, { BITS, STRETCH } from '../engines/trip.js';
 
 const nm = (k, id = 'ibm-2nm-nanosheet') => `${figure(id, k).value} nm`;
 const sig2 = x => { const p = 10 ** (Math.floor(Math.log10(x)) - 1); return Math.round(x / p) * p; };
@@ -55,6 +56,11 @@ const addsNumbers = () => {
   const f = k => figure('memory-with-adders', k).value, r = k => String(figure('memory-recipe', k).value), p = k => String(figure('memory-that-adds', k).value);
   return { timesAdds: String(Math.round(waitAt(1, 1).words / waitAt(1).words)), banks: String(f('banks')), inside: String(f('inside') / f('outside')), abreast: String(Math.round(f('inside') / f('banks') / f('clock') / 2)), slower: r('slower'), roomier: r('room'), wires: r('wires'), pimYear: p('year'), pimFaster: p('faster'), pimSaved: `${p('saved')}%` };
 };
+/* a number's way over the chip (engines/trip.js): how far in a tick, what a millimetre and the whole width of it take, and how long a real fetch does */
+const tripNumbers = () => {
+  const t = far => runEngine(trip, { far }).values, asked = k => String(Math.round(figure('shared-memory-measured', k).value));
+  return { tripBits: String(BITS), stretch: `${STRETCH.toFixed(1)} mm`, perMm: String(Math.round(t(1).energy)), acrossAdds: String(Math.floor(t(Math.sqrt(figure('nvidia-h100', 'die').value)).energy / 10) * 10), askedNear: asked('near'), askedFar: asked('far') };
+};
 const HOT = 125;   // °C: the hottest run of the measured switch
 const fixed = () => {
   const s = runEngine(sky130, { temperature: 27 }).values, hot = runEngine(sky130, { temperature: HOT }).values, f = runEngine(fetch).values, x = s.on * 1e6 / s.off, e = Math.floor(Math.log10(x));
@@ -65,7 +71,7 @@ const fixed = () => {
     floorHot: `${runEngine(swing, { temperature: HOT + 273.15 }).values.swing.toFixed(1)} mV`, hotAt: `${HOT} °C`, hotter: say('times', Math.round(hot.off / s.off)),
     start: volts(V_START), gates: String(sig2(runEngine(wire).values.gates)),
     transistors: say('billions', figure('nvidia-h100', 'transistors').value), die: `${figure('nvidia-h100', 'die').value} mm²`, clusters: String(figure('nvidia-gh100-plan', 'clusters').value), cores: String(figure('nvidia-gh100-plan', 'cores').value), boxPower: `${figure('nvidia-dgx-h100', 'power').value} kW`, sumsGrew: String(figure('sums-and-road', 'sums').value), roadGrew: String(figure('sums-and-road', 'road').value), cell: `${figure('silicon-crystal', 'cell').value.toFixed(2)} nm`, cells: String(Math.round(SIZE.sheetThick / figure('silicon-crystal', 'cell').value)),
-    ...addsNumbers(), ...wordNumbers(),
+    ...addsNumbers(), ...wordNumbers(), ...tripNumbers(),
     sram: String(sig2(f.onChip)), dram: sig2(f.outside).toLocaleString('en-US'),
     skin: (BENT.oxide / SIZE.oxide).toFixed(1), sheets: (BENT.sheetThick / SIZE.sheetThick).toFixed(1)
   };

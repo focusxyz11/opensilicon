@@ -37,6 +37,24 @@ export default {
       ],
       keeps: "True size, and as many clusters and cores as its makers say. How a switch fails is measured on SkyWater's: this chip's are not published.",
       guess: 'Where each part lies, and that the chip is square. Its bumps are drawn far too large and too few.'
+    },
+    larger: {
+      name: 'One number on its way',
+      lead: 'Click any place, and the number goes there. Adding is the cheap part.',
+      body: [
+        'A number in this machine is {tripBits} bits, and each has a wire of its own. Switches at the start push charge into the wires, and on a long way they have to push again and again. In one tick of the clock it gets {stretch} far, and there [[a station|trip]] takes it over.',
+        'What a wire takes goes with its length, and with nothing else. A millimetre costs as much energy as {perMm} adds. So from one side to the other a number costs more than {acrossAdds} adds, and one add is all that is waiting for it there.',
+        'A real one waits longer still. A core that asks [[the memory they share|shared]] for a number was measured: it has it after {askedNear} ticks if it lies in the near half, after {askedFar} if in the far one. The wire takes only a small part of that. The rest is crossings and queues.',
+        'Lower the voltage, and all of it gets cheaper and slower together: the way, and the add at its end. Between the two, nothing changes.'
+      ],
+      turn: 'Fetch a number from the edge, have it added, and bring it out again. How little can that take? Then have three calculators add it, one after the other, for less than twice as much.',
+      asks: [
+        'What happens to it when it gets there?',
+        'What if it came from outside the chip?',
+        'Why does a wire take energy at all?'
+      ],
+      keeps: 'How far a number goes, in how many ticks, and for how much energy. Energy is counted in adds at the highest voltage. Time is slowed down very far; the number, its wires and the lanes are drawn far too large.',
+      guess: 'The floor plan, where the lanes run and where the stations stand. And that a wire slows down with the voltage as much as the clock does.'
     }
   },
   follow: {
@@ -63,7 +81,18 @@ export default {
     size: 'about {side} mm',
     logic: 'calculators',
     memory: 'memory',
-    io: 'the edge'
+    io: 'the edge',
+    shared: 'memory they share',
+    trip: 'this trip'
+  },
+  trip: {
+    took: '{mm} mm · {ticks} · the energy of {adds}',
+    tick: '1 tick',
+    ticks: '{n} ticks',
+    add: '1 add',
+    adds: '{n} adds',
+    none: 'Nothing spent yet',
+    sofar: 'Energy so far, counted in adds: {way} for the way, {adding} for adding'
   },
   parts: {
     chip: { name: 'Chip {n}', line: 'Works down to {volts}. Click to go in.' },
@@ -72,6 +101,15 @@ export default {
     logic: { name: 'calculators', line: 'Blue while they work. {busy} are at work now.' },
     memory: { name: 'memory', line: 'Close by, quick, and small.' },
     io: { name: 'the edge', line: 'Where numbers come in, and answers go out.' },
-    blocks: { name: 'a block', line: 'One of many. Click to go in.' }
+    blocks: { name: 'a block', line: 'One of many. Click to go in.' },
+    toLogic: { name: 'a calculator', line: '{mm} mm from the number: {ticks}, and as much energy as {adds}. Click, and it goes there to be added.' },
+    toMemory: { name: 'memory', line: '{mm} mm from the number: {ticks}, and as much energy as {adds}. Click, and it goes there to be kept.' },
+    toIo: { name: 'the edge', line: '{mm} mm from the number: {ticks}, and as much energy as {adds}. Click to send it out.' },
+    laterLogic: { name: 'a calculator', line: 'Click, and the number turns off at the next station.' },
+    laterMemory: { name: 'memory', line: 'Click, and the number turns off at the next station.' },
+    laterIo: { name: 'the edge', line: 'Click, and the number turns off at the next station.' },
+    hereLogic: { name: 'a calculator', line: 'The number is here. Click to add it once more: no way, one add.' },
+    hereMemory: { name: 'memory', line: 'The number is kept here.' },
+    hereIo: { name: 'the edge', line: 'The number waits here. Beyond lies the memory outside.' }
   }
 };

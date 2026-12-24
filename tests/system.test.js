@@ -144,7 +144,7 @@ test('no number is typed into a sentence, and every brace can be filled', () => 
 
 test('a word tied to a name on the picture is tied to one that is there', () => {
   for (const a of FINDINGS) for (const t of [wordsAt(a.address).lead, ...wordsAt(a.address).body, wordsAt(a.address).turn ?? '']) for (const [, w, id] of t.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) assert.ok((id ?? w) in labelsOf(a.place, a.machine), `${a.address}: ${id ?? w}`);
-  for (const p of PLACES) for (const k of Object.keys(ENGLISH[p.id].parts ?? {})) { const s = part(p.id, k, { ...V, supply: '1.20 V', n: 1, of: 2, volts: '1.10 V', need: '40%', width: '9 nm', pitch: 9 }); assert.doesNotMatch(s.name + s.line, /[{}]/, `${p.id}.${k}`); }
+  for (const p of PLACES) for (const k of Object.keys(ENGLISH[p.id].parts ?? {})) { const s = part(p.id, k, { ...V, supply: '1.20 V', n: 1, of: 2, volts: '1.10 V', need: '40%', width: '9 nm', pitch: 9, mm: '12', ticks: '9 ticks', adds: '36 adds' }); assert.doesNotMatch(s.name + s.line, /[{}]/, `${p.id}.${k}`); }
 });
 
 test('nothing visible is written in code: every word lives in words/', () => {
@@ -260,6 +260,8 @@ test('there is little to read, and it stays little', () => {
   }
   /* the Block's city is drawn on the chip, and what is its own lies in its own folder: that is no more to read either */
   assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/blocks.js', 'engines/adder.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/blocks/'))]) < 60, 'the Block, by itself');
+  /* so do the Chip's own ways of being drawn */
+  assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/chip.js', 'engines/trip.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/die/'))]) < 60, 'the Chip, by itself');
   /* and on one machine: the same, with its own words, its own plates and what plates are made of */
   for (const m of MACHINES.slice(1)) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'engines/wait.js', `words/en/${m.id}.js`, `places/stack/${m.id}.js`, 'places/stack/index.js', 'places/stack/parts.js']) < 65, m.id);
   /* a file or a page named in a comment is really there */

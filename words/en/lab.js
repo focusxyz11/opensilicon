@@ -17,7 +17,9 @@ export default {
     samsung: "The one job: Samsung's memory with processors, as IEEE Spectrum reported it.",
     recipe: 'The memory factory: what UPMEM met when it put processors into memory chips.',
     wire: 'Wires and gates: typical figures, from a University of Texas course.',
-    word: 'What one word takes: our own count, for the plainest adder there is.'
+    word: 'What one word takes: our own count, for the plainest adder there is.',
+    way: "The way over a chip, in time and energy: William Dally of NVIDIA, 2022.",
+    asked: "How long a real one takes: measured on an H800, the H100's sister."
   },
   facts: {
     'ibm-2nm-nanosheet': "IBM's 2 nm nanosheet transistor, in cross-section",
@@ -50,7 +52,9 @@ export default {
     'sums-measured': 'What a sum costs on a chip that has all its numbers',
     'adding-inside': 'What it costs to add inside a memory',
     'memory-on-top': 'How hot a chip gets under its memory',
-    'only-what-changes': 'What a chip spends that works only when something happens'
+    'only-what-changes': 'What a chip spends that works only when something happens',
+    'moving-on-chip': 'What it takes to move a number over a chip, in time and energy',
+    'shared-memory-measured': 'How long a core waits for the memory all cores share'
   },
   levels: {
     stack: { name: 'On the stack', question: 'What is it a part of?' },
