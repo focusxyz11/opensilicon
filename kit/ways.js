@@ -1,10 +1,10 @@
-/* Two ways to read the same eight layers: down, as they work, which is the lab; and up, as they are made, which is the fab
-   (fab/index.html). The two names stand at the same place on both pages, and each leads to the layer that is in view: from a layer as it
+/* Three ways to read the same eight layers: down, as they work, which is the lab; up, as they are made, which is the fab
+   (fab/index.html); and beside a brain (brain/index.html). The names stand at the same place on every page, and each leads to the layer that is in view: from a layer as it
    works straight to that same layer being made, and back. */
 
 import { word } from '../words/index.js';
 
-const PAGES = { works: new URL('../', import.meta.url).href, made: new URL('../fab/', import.meta.url).href };
+const PAGES = { works: new URL('../', import.meta.url).href, made: new URL('../fab/', import.meta.url).href, brain: new URL('../brain/', import.meta.url).href };
 
 /* an address as the browser shows it, with or without a thing: `switch/cutaway.gate` is `#switch-cutaway.gate` */
 export const hashOf = address => `#${address.replace(/^whole\//, '').replace(/[/+~]/g, '-')}`;
@@ -26,7 +26,7 @@ export function createWays(host, now) {
   let said = null;
   return {
     root,
-    /* the layer in view, by its name, or null for the whole stack; and the machine, if it is not today's: that has one room where it is made */
-    at(id, machine = null) { const key = `${id}|${machine}`; if (said === key) return; said = key; const own = machine ? `-${machine}` : ''; links.works.href = PAGES.works + (id || own ? `#${id ? `${id}-` : ''}stack${own}` : ''); links.made.href = PAGES.made + (own ? `#${machine}-works` : id ? `#make-${id}` : ''); }
+    /* the layer in view, by its name, or null for the whole stack; and the machine, if it is not today's: that has one room where it is made, and only today's stands beside a brain */
+    at(id, machine = null) { const key = `${id}|${machine}`; if (said === key) return; said = key; const own = machine ? `-${machine}` : ''; links.works.href = PAGES.works + (id || own ? `#${id ? `${id}-` : ''}stack${own}` : ''); links.brain.href = PAGES.brain + (id ? `#${id}` : ''); links.brain.hidden = !!machine; links.made.href = PAGES.made + (own ? `#${machine}-works` : id ? `#make-${id}` : ''); }
   };
 }

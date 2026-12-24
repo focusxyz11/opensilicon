@@ -1,0 +1,54 @@
+/* The sourced facts of the brain that stands beside the machines (brain/), in the shape of engines/data/facts.js. */
+
+export const BRAIN = [
+  {
+    id: 'brain-spends',
+    value: 'A brain has about 17 W of sugar to live on; its thinking part spends 3.52 W on sending and 0.10 W on calculating',
+    detail: 'Levy and Calvert, Communication consumes 35 times more energy than computation in the human cortex: their own sums, from scans and from what is known of cells, for a brain at rest and a rate of one pulse a second. 0.12 W of the sending happens at the contact points themselves, the rest on the way.',
+    kind: 'peer', source: 'Levy and Calvert, PNAS (2021)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8106317', verified: '2026-12-24',
+    figures: { sugar: { value: 17, unit: 'W' }, send: { value: 3.52, unit: 'W' }, there: { value: 0.12, unit: 'W', note: 'of the sending, at the contact points' }, sums: { value: 0.1, unit: 'W' } }
+  },
+  {
+    id: 'brain-cells',
+    value: 'About 86 billion nerve cells, 19 in 100 of them in the folded sheet',
+    detail: 'Azevedo and others counted the cells of four men\'s brains. The sheet is more than four fifths of the weight, and holds a fifth of the nerve cells.',
+    kind: 'peer', source: 'Azevedo et al., J Comp Neurol (2009)', url: 'https://pubmed.ncbi.nlm.nih.gov/19226510/', verified: '2026-12-24',
+    figures: { all: { value: 86, unit: 'billion' }, sheet: { value: 19, unit: '%' } }
+  },
+  {
+    id: 'folded-sheet',
+    value: 'The sheet is about 2.5 mm thick, between 1 and 4.5 mm',
+    detail: 'The average of older measurements, as Fischl and Dale sum it up before their own; quoted by Harvard\'s BioNumbers.',
+    kind: 'peer', source: 'Fischl and Dale, PNAS (2000), in BioNumbers', url: 'https://bionumbers.hms.harvard.edu/bionumber.aspx?id=110098', verified: '2026-12-24',
+    figures: { thick: { value: 2.5, unit: 'mm' } }
+  },
+  {
+    id: 'steep-gate',
+    value: 'About 4 mV more, and a nerve lets nearly three times as much through',
+    detail: 'Hodgkin and Huxley on the nerve of a squid: its conductance for sodium rises e times, which is 2.7 times, with only about 4 mV, as Bezanilla tells it in a review of the charges that feel the voltage. That is where the gates begin to open.',
+    kind: 'peer', source: 'Bezanilla, J Gen Physiol (2018)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6028497', verified: '2026-12-24',
+    figures: { step: { value: 4, unit: 'mV' } }
+  },
+  {
+    id: 'gate-atoms',
+    value: 'A sodium gate shut and open, atom by atom: four arms with four charges each',
+    detail: 'Catterall, Wisedchaisri and Zheng, on a gate from a bacterium, a relative of ours. Its shut shape is Protein Data Bank 6P6W, the open one 5VB8. Between the two each arm moves outward by 11.5 Å; the way it goes there is drawn.',
+    kind: 'peer', source: 'Catterall et al., Nat Chem Biol (2020)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7678813', verified: '2026-12-24',
+    figures: { arms: { value: 4, unit: 'arms' }, charges: { value: 4, unit: 'charges an arm' } }
+  },
+  {
+    id: 'coat-of-water',
+    value: 'A grain of sodium in water has 5.5 waters close round it',
+    detail: 'Galib and others, measured with X-rays: 5.5, give or take 0.3. So most have five or six.',
+    kind: 'peer', source: 'Galib et al., J Chem Phys (2017)', url: 'https://www.osti.gov/pages/servlets/purl/1389653', verified: '2026-12-24',
+    figures: { waters: { value: 5.5, unit: 'waters' } }
+  },
+  {
+    id: 'body-from-scans',
+    value: 'The body and the brain in the picture',
+    detail: 'BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International. Taken from scans of one man; simplified, cut open and coloured by us.',
+    kind: 'dataset', source: 'BodyParts3D, © DBCLS, CC BY 4.0', url: 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html', verified: '2026-12-24', figures: {}
+  }
+];
+export const brainFact = id => { const f = BRAIN.find(f => f.id === id); if (!f) throw new RangeError(`no fact "${id}" (engines/data/brain.js)`); return f; };
+export const ofBrain = (id, k) => { const v = brainFact(id).figures[k]?.value; if (v === undefined) throw new RangeError(`"${id}" has no figure "${k}"`); return v; };
