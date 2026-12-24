@@ -5,10 +5,11 @@ export default {
   rail: 'Adders beneath',
   line: 'adders on a chip of their own, right under the memory',
   whatIf: 'What if the adders moved out?',
-  rest: "The big chip's own work takes longest now.",
+  rest: "The big chip's own work takes longest.",
   road: 'Even straight down, reading takes longest.',
   sums: 'There is too little room for adders.',
   full: 'The memory is full.',
+  hot: 'It is too warm to go any faster.',
   lines: {
     package: 'memory, and under each piece the chip that adds',
     chip: 'a memory chip lying on its adders',
@@ -33,12 +34,12 @@ export default {
         'Memory that adds was held up by its own switches: a memory factory makes them to keep, not to hurry. So let another factory make the adders, on a chip of their own, and lay the memory on top. Numbers fall straight down, by {waysBeneath} ways from every bank.',
         'It reads everything once, as today\'s machine does, and then every answer uses it. So with {answers} at once it still writes {eachBeneath} words a second for each, where memory that adds writes {eachAdds} and today\'s machine {eachToday}.',
         'For a single answer, memory that adds stays ahead. Its numbers have no way to go at all, and it reads faster than anything can fall.',
-        'And somebody has to make those chips. They come out of the same wafers as the big chip, and there is three times as much of them: one wafer gives {wafersBeneath} such machines, and {wafersToday} of today\'s. This machine is made in the fab, where that is counted.'
+        'And somebody has to make those chips. They come out of the same wafers as the big chip, and there is {timesArea} times as much of them: one wafer gives {wafersBeneath} such machines, and {wafersToday} of today\'s. This machine is made in the fab, where that is counted.'
       ],
       turn: 'Pull {answers} down to one, and then up. Where do the two new machines change places?',
       asks: ['What lies in the package now?', 'What does one piece look like?', 'What held up the machine before it?'],
       keeps: 'Which layers change, and that one law judges all three machines.',
-      guess: 'That it can be as large as this. Machines like it have been made small, and studied as large ones by calculation. That your line fits as many adders on a square millimeter as today\'s big chip has. How warm it gets is not worked out.'
+      guess: 'That it can be as large as this. Machines like it have been made small, and studied as large ones by calculation. That your line fits as many adders on a square millimeter as today\'s big chip has. And how warm it gets, which is worked out simply: its package tells how.'
     },
     mind: {
       name: 'The same mind',
@@ -56,24 +57,26 @@ export default {
       lead: 'Other packages, in the same machine.',
       body: [
         'Boards, [[power|supply]], [[coolers|cooler]]: all as before.',
-        'The coolers have the harder task now. What calculates lies under what remembers, so its heat has to go up through the memory. Memory forgets sooner when it is warm. This is what people who build such machines worry about most.'
+        'The coolers have the harder task now. What calculates lies under what remembers, so its heat has to go up through the memory, and memory forgets sooner when it is warm. With {answers} at once the lowest chip is {hottest} warm. This is what people who build such machines worry about most, and in the package you can see why.'
       ],
       asks: ['What is in the package now?', 'What is this machine made of?'],
       keeps: 'What stays when a layer in the middle changes.',
-      guess: 'That the box can keep it cool. We have not worked that out.'
+      guess: 'That the coolers do as well here as on a package of today.'
     },
     package: {
       name: 'Two chips that became one',
-      lead: 'Under every piece of memory lies the chip that adds.',
+      lead: 'Under each memory lies a chip that adds.',
       body: [
         'Cream remembers, blue adds. There are {piecesBeneath} [[pieces|memory]], and each is two chips from two factories: one that knows how to keep, one that knows how to hurry. They were joined face to face, copper on copper, so close that no hand could ever take them apart.',
         'The [[road]] is quiet again. Only questions and answers cross it, and [[the big chip|rest]] does what is left.',
-        'The memory gained something too. With no adders inside, all of its room is memory.'
+        'The memory gained something too. With no adders inside, all of its room is memory. And there can be more of it: the pieces lie in six piles, and each pile is {high}. A higher one holds more, and brings more ways to read by.',
+        'But where does the heat go? A cooler can only be pressed on the top. So the heat of [[the lowest piece|lowest]] has to climb through all the others, and twice as many pieces send twice as much through the same roof. With {answers} at once it is {hottest} warm down there.',
+        'Memory minds that. It keeps each number as a little charge, and the charge leaks away, the sooner the warmer it is. So everything is read and written back, again and again. From {warmOften} on this has to be done twice as often, and less time is left for work. Above {warmMost} we let nothing go on: it waits until it has cooled.'
       ],
-      turn: 'Change to memory that adds and back. Where is the blue, and how much room does it take?',
+      turn: 'Ask for one answer and pile them as high as they go. Then ask for as many as fit. Which height is best now?',
       asks: ['What does one piece look like?', 'Where were the adders before?'],
-      keeps: 'How many pieces there are, and that each lies on its own adders.',
-      guess: 'That four pieces lie on each other. Most that were built have one or two.'
+      keeps: 'How many pieces there are, that each lies on its own adders, and that heat can only leave by the roof.',
+      guess: 'How warm it really gets. The heat is taken as even over the whole pile, and the cooler as good as one of today. One study, with its warmest spots, allows only about half as much heat, another nearly as much. Most piles that were built are one or two pieces high.'
     },
     chip: {
       name: 'A chip under a chip',
@@ -135,13 +138,14 @@ export default {
     }
   },
   labels: {
-    package: { memory: 'memory on its adders', road: 'a quiet road', rest: 'the big chip' },
+    package: { memory: 'memory on its adders', lowest: 'the warmest: {hottest}', road: 'a quiet road', rest: 'the big chip' },
     chip: { banks: 'the memory', ways: 'the ways down', adders: 'its adders' },
     blocks: { ways: 'the ways down', controls: 'their controls', adders: 'a row for each answer', answer: 'the answers' }
   },
   parts: {
     package: {
       memory: { name: 'memory on its adders', line: 'Cream remembers. The blue under it adds.' },
+      lowest: { name: 'the lowest piece', line: 'Its heat has to climb through all the others. It is {hottest} warm.' },
       road: { name: 'the road', line: 'Questions go in, answers come out. Nothing else.' },
       rest: { name: 'the big chip', line: 'It hands out the work and does what is left.' },
       piece: { name: 'one piece', line: 'A memory chip and the chip it lies on. There are {piecesBeneath}.' }

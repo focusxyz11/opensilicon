@@ -29,7 +29,7 @@ export function hands(id, first, dial) {
   const again = () => { if (!next && page) next = requestAnimationFrame(now => { next = 0; if (!args || !canvas?.isConnected) return; args[0].c.clearRect(0, 0, args[0].W, args[0].H); show(now); }); };
 
   function show(now = performance.now()) {
-    const dt = Math.min(0.05, (now - before) / 1000) || 0.016;
+    const dt = Math.max(0, Math.min(0.05, (now - before) / 1000)) || 0.016;
     before = now; moving = false; things = []; ways = [];
     const [g] = args, h = {
       s, turn: s.turn, held: held?.name ?? null, over: held?.name ?? over ?? null,
