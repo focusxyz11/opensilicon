@@ -34,6 +34,7 @@ export default {
     'nvidia-dgx-h100': 'Eight of them in one machine',
     'sums-and-road': 'How fast the sums and the memory grew',
     'silicon-crystal': 'How far apart the atoms of silicon are',
+    'nail-growth': 'How fast a fingernail grows, to compare a switch with',
     'memory-with-adders': 'What a memory chip with adders in it can do',
     'memory-recipe': 'How slow a switch from a memory factory is, and how large',
     'memory-that-adds': 'What a memory that adds has saved',
@@ -102,6 +103,19 @@ export default {
     gateOn: 'Gate on',
     gateOff: 'Gate off',
     input: 'Inputs {a} and {b} · the output wire reads {reads}'
+  },
+  closer: {
+    size: 'How large:',
+    now: 'Just now:',
+    without: 'Without it:',
+    flip: 'Flip it',
+    into: 'Into the {layer}',
+    there: 'Go there',
+    read: 'Read about it',
+    whole: 'The whole {layer}',
+    back: 'Back to the {layer}',
+    hint: 'Click to look closer',
+    hintName: 'Click its name to look closer'
   },
   page: {
     title: 'The whole stack, in words',

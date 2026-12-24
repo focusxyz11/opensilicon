@@ -1,5 +1,5 @@
 /* The atlas: the one register of the lab. Everything it shows has an address, `place/level`, and is listed here and
-   nowhere else. The page, the spine, the level dial, search, the tests and MAP.md all read it.
+   nowhere else (and the things in each picture in lab/things.js). The page, the spine, the level dial, search, the tests and MAP.md all read it.
 
    The computer is a stack of layers, each made of the one below it, from Mind down to Atom (LAYERS). A place is one of
    them, or the whole stack, or a stop on the way between two of them.

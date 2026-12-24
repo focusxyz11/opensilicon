@@ -71,8 +71,8 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
   foot.append(dial, controls);
   const names = el('div', 'names');
   /* what the pointer is on: its name and one line, beside it */
-  const tip = el('div', 'tip'), tipName = el('b'), tipLine = el('span');
-  tip.append(tipName, tipLine);
+  const tip = el('div', 'tip'), tipName = el('b'), tipLine = el('span'), tipHint = el('small');
+  tip.append(tipName, tipLine, tipHint);
   tip.setAttribute('role', 'status');
   /* the big question that stands over the picture, as itself: it can be read without touching anything, and gone into */
   const big = el('button', 'big-ask'), bigText = el('span'), bigIn = el('small', '', word('lab.question.into'));
@@ -147,6 +147,7 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
       if (!t?.name) return;
       if (tipName.textContent !== t.name) tipName.textContent = t.name;
       if (tipLine.textContent !== t.line) tipLine.textContent = t.line;
+      if (tipHint.textContent !== (t.hint ?? '')) tipHint.textContent = t.hint ?? '';
       const w = tip.offsetWidth, h = tip.offsetHeight, x = t.px[0] + 18 + w > host.clientWidth - 12 ? t.px[0] - w - 18 : t.px[0] + 18;
       tip.style.transform = `translate(${x.toFixed(0)}px, ${Math.max(10, Math.min(host.clientHeight - h - 10, t.px[1] - h - 8 - (t.lift ?? 0))).toFixed(0)}px)`;
     },
@@ -159,16 +160,17 @@ export function createFrame(host, { onLevel, onMachine, onSupply, onRoad, onAnsw
     setLabels(list, within = null) {
       const [x0, y0, x1, y1] = within ?? [0, 0, host.clientWidth, 1e4], one = lit && list.some(l => l.id === lit);   // the others are dim only while the lit one is in view
       const door = list.find(l => l.is === 'door' && l.px && l.w > 0.04), way = door && (b => ({ x0: b.x0 - 8, x1: b.x1 + 8, y0: b.y0 - 2, y1: b.y1 + 2 }))(boxOf(door));   // the way down is never covered: a name in its place is left out
-      while (labelEls.length < list.length) { const e = el('span', 'label'); names.append(e); labelEls.push(e); }
-      for (let i = list.length; i < labelEls.length; i++) { labelEls[i].style.opacity = '0'; labelEls[i].style.pointerEvents = 'none'; delete labelEls[i].dataset.lit; }
+      while (labelEls.length < list.length) { const e = el('span', 'label'); e.setAttribute('role', 'button'); names.append(e); labelEls.push(e); }
+      for (let i = list.length; i < labelEls.length; i++) { labelEls[i].style.opacity = '0'; labelEls[i].style.pointerEvents = 'none'; labelEls[i].tabIndex = -1; delete labelEls[i].dataset.lit; }
       list.forEach((l, i) => {
         const e = labelEls[i], edge = host.clientWidth <= 900 ? 46 : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || (!onControls(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
-        e.style.pointerEvents = show ? '' : 'none';   // a name that is gone is not in the way of the one that is there
+        e.style.pointerEvents = show ? '' : 'none'; e.tabIndex = show && l.thing ? 0 : -1;   // a name that is gone is not in the way of the one that is there
         if (one && show) e.dataset.lit = l.id === lit ? 'on' : 'off'; else delete e.dataset.lit;
         if (!show) return;
         if (e.textContent !== l.text) e.textContent = l.text;
         e.dataset.id = l.id;
+        if (l.thing) e.dataset.thing = l.thing; else delete e.dataset.thing;
         e.className = 'label' + (l.left ? ' left' : l.on ? ' on' : l.down ? ' down' : ' up') + (l.tiny ? ' tiny' : '') + (l.is ? ` ${l.is}` : '');
         e.style.transform = `translate(${l.px[0].toFixed(1)}px, ${l.px[1].toFixed(1)}px)`;
       });

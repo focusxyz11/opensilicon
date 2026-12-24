@@ -115,6 +115,8 @@ export default {
     inputs: 'two wires in',
     out: 'one wire out'
   },
+  /* name and line: pointed at. is, size, now, without, try, guess: its story, when it is looked at closely. A tie in a
+     story names another part */
   parts: {
     input: { name: 'an input', line: 'Click to flip it.' },
     output: { name: 'output', line: 'It reads {reads}.' },
@@ -125,7 +127,7 @@ export default {
     inputs: { name: 'two wires in', line: 'Orange while they are on.' },
     out: { name: 'one wire out', line: 'Off only while both of the others are on.' },
     rails: { name: 'power', line: 'One rail to be joined to for on, one for off.' },
-    switch: { name: 'a switch', line: 'Where a strip crosses. Click to go in.' },
+    switch: { name: 'a switch', line: 'Where a strip crosses the silicon. One of four.' },
     beam: { name: 'an input', line: 'Click to tip it the other way.' }
   }
 };
