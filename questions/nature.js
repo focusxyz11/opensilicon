@@ -5,7 +5,7 @@ import { whole } from '../kit/say.js';
 
 /* the ink of every cell as it is shown: it follows the rule a little later, so that a fast hand sees one picture turn into
    the next, and never a flicker */
-const LATE = 0.13, shown = new Float32Array(CELLS * SHOWN);   // s
+const LATE = 0.3, shown = new Float32Array(CELLS * SHOWN);   // s
 let last = 0;
 
 export default {

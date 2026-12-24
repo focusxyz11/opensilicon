@@ -185,7 +185,7 @@ export function createSwitch(stage, kit) {
     const bend = state.bend ?? smooth(1.05, 1.95, level), melt = state.melt ?? Math.max(0, level - 2), top = state.top ?? 0, own = state.own ?? 1;
     const cut = level >= 1 ? 0 : DEPTH * (1 - Math.max(smooth(0.08, 0.92, level), state.open ?? 0)), bare = state.bare ?? 0;
     /* toward Idea the chip shape goes: every part, turning paper-white, sinks into the floor the hill stands on */
-    const sink = Math.min(1, melt / 0.8);
+    const sink = Math.min(1, melt / 0.6);
 
     if (state.spots) warmth(state.spots, bend);
     resting(state.rests ?? own_, bend);
@@ -202,7 +202,7 @@ export function createSwitch(stage, kit) {
         if (!b || melt <= 0) return b;
         const mid = (b[0] + b[1]) / 2, far = Math.abs(mid) > near || b[5] < -s0.side - 1;
         const fold = b[2] >= s0.rise - 0.01 ? smooth(0, 0.3, melt) : 0;
-        const go = far ? smooth(0.05, 0.5, melt) : smooth(0.3, 0.8, melt);
+        const go = far ? smooth(0.02, 0.35, melt) : smooth(0.2, 0.58, melt); // gone before the hill comes
         if (fold >= 1 || go >= 1) return null;
         const to = base(wide(mid)) - 1, y1 = mix(b[3], b[2], fold);
         return [b[0], b[1], mix(b[2], Math.min(b[2], to), go), mix(y1, Math.min(y1, to), go), b[4], b[5]];
@@ -237,7 +237,7 @@ export function createSwitch(stage, kit) {
     balls.visible = rims.visible = halo.visible = show > 0.01;
     if (show > 0.01) {
       sim.step(state.dt, state.hill);
-      const s = sizesAt(1), k = smooth(0.1, 0.9, melt), grow = smooth(0.15, 1, melt);
+      const s = sizesAt(1), k = smooth(0.1, 0.9, melt), grow = smooth(0.4, 1, melt);
       const yBox = u => 2.5 + u * (s.rise - 5), laneY = l => s.sheetY[l] + s.sheetThick / 2;
       const srcMid = -(geo.reach + geo.span / 2), top = s.rise + s.contact * 0.9;
       const camQ = state.camera.quaternion;
@@ -293,10 +293,10 @@ export function createSwitch(stage, kit) {
     }
 
     /* the hill */
-    const hillShow = smooth(0.2, 0.85, melt) * own;
+    const hillShow = smooth(0.45, 0.85, melt) * own;
     slab.visible = inkLine.visible = offLine.visible = plunger.visible = hillShow > 0.01;
     if (hillShow > 0.01) {
-      const grow = smooth(0.15, 1, melt), bottom = FLOOR_D - 9;
+      const grow = smooth(0.4, 1, melt), bottom = FLOOR_D - 9;
       const lp = inkLine.geometry.attributes.position.array, op = offLine.geometry.attributes.position.array;
       /* an ink line keeps its thickness on a slope: it is drawn across the line, not straight up */
       const across = (f, x) => { const d = (f(x + 0.4) - f(x - 0.4)) / 0.8, n = Math.hypot(1, d); return [-d / n, 1 / n]; };
