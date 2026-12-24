@@ -7,9 +7,9 @@ import { runEngine } from '../engines/contract.js';
 import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
 import line, { FIRST, GOAL, MOST, evenly } from '../engines/line.js';
-import road, { HALF, LONG, SPAN, TEAR, roadOf, spread } from '../engines/road.js';
+import road, { LATE, LONG, LOOKS, TEAR, roadOf, spread } from '../engines/road.js';
 
-const run = (e, i) => runEngine(e, i), sizes = (...n) => Object.fromEntries(n.map((x, k) => [`size${k + 2}`, x]));
+const run = (e, i) => runEngine(e, i), grows = (...n) => Object.fromEntries(n.map((x, k) => [`grow${k + 2}`, x]));
 
 test('every way out of these pictures leads to a thing that is there', () => {
   for (const q of ['build', 'time']) {
@@ -19,19 +19,26 @@ test('every way out of these pictures leads to a thing that is there', () => {
   }
 });
 
-test('a line of machines: ten times as large by a steady line, by a bold beginning or by a bold end, and by a hand from outside', () => {
-  const steady = run(line, { slip: 0.06, ...evenly(1.65) }), early = run(line, { slip: 0.04, ...sizes(16, 30, 46, 64, 82) }), late = run(line, { slip: 0.035, ...sizes(12, 18, 29, 48, 82) });
+test('a line of machines: ten times as large by a steady line, by a bold beginning or by a bold end, and never by one pull or one click', () => {
+  const steady = run(line, { slip: 0.06, ...evenly(1.65) }), early = run(line, { slip: 0.04, ...grows(2, 1.88, 1.53, 1.4, 1.3) }), late = run(line, { slip: 0.035, ...grows(1.5, 1.5, 1.61, 1.66, 1.71) });
   for (const [n, o] of Object.entries({ steady, early, late })) assert.ok(o.passes, `${n}: ${o.verdict}`);
   assert.ok(late.values.checking < early.values.checking && late.values.wrong > early.values.wrong, 'and what one saves in checking it has in wrong parts');
-  const start = { slip: 0.06, ...evenly(2) }, helped = run(line, { ...start, mended4: 1 });
-  assert.ok(!run(line, start).passes && run(line, start).values.works === 3 && helped.values.works > 3 && helped.values.mended > 0);
-  /* no pull at the hands alone does it from there */
-  for (let k = 0; k <= 60; k++) assert.ok(!run(line, { ...start, slip: 0.01 * 25 ** (k / 60) }).passes, `${k}`);
+  for (const start of [{ slip: 0.07, ...evenly(2) }, { slip: 0.06, copied: 1, ...evenly(1.65) }]) {
+    assert.ok(!run(line, start).passes);
+    for (let k = 0; k <= 60; k++) assert.ok(!run(line, { ...start, slip: 0.01 * 25 ** (k / 60) }).passes, `hands ${k}`);
+    for (let n = 2; n <= 6; n++) { for (let r = 0.4; r <= 3; r += 0.05) assert.ok(!run(line, { ...start, [`grow${n}`]: r }).passes, `${n}: ${r}`); for (const click of ['mended', 'read']) assert.ok(!run(line, { ...start, [click + n]: 1 }).passes, click + n); }
+  }
+  /* one that is mended goes on building, and the line did not do it; and mending changes no size */
+  const start = { slip: 0.07, ...evenly(2) }, helped = run(line, { ...start, mended3: 1 });
+  assert.ok(helped.values.works > run(line, start).values.works && helped.values.mended > 0 && !run(line, { slip: 0.06, ...evenly(1.65), mended3: 1 }).passes);
+  assert.equal(helped.made[2].parts, run(line, start).made[2].parts);
 });
 
-test('a larger child is a less checked one, and no machine is asked for more than a life can build', () => {
-  let last = -1; for (let n = 8; n <= 18; n++) { const m = run(line, { slip: 0.05, size2: n }).made[1]; assert.ok(m.parts <= m.most + 1e-9 && m.was >= last); last = m.was; }
-  for (const slip of [0.02, 0.05, 0.2]) for (const m of run(line, { slip, ...evenly(3) }).made) assert.ok(m.parts <= MOST);
+test('a larger child is a less checked one; a life is spent once, and nobody builds past its end; all keep their size against their maker', () => {
+  let last = -1; for (let r = 1; r <= 2.4; r += 0.1) { const [by, m] = run(line, { slip: 0.05, grow2: r }).made; assert.ok(m.parts <= m.most + 1e-9 && m.was >= last - 1e-12 && by.builds <= 1 + 1e-9); last = m.was; }
+  for (const slip of [0.01, 0.02, 0.05, 0.2]) for (const g of [1, 1.6, 3]) for (const copied of [0, 1]) { const o = run(line, { slip, copied, read2: 1, read3: 1, ...evenly(g) }); assert.ok(o.values.checking >= 0); for (const m of o.made) { assert.ok(m.parts <= MOST); if (m.builds) assert.ok(m.builds + m.reads <= 1 + 1e-9); } }
+  const a = run(line, { slip: 0.05, ...evenly(1.4) }).made, b = run(line, { slip: 0.05, ...evenly(1.4), grow2: 1.6 }).made;
+  for (let k = 2; k < 6; k++) assert.ok(b[k].parts > a[k].parts && Math.abs(b[k].parts / b[k - 1].parts - 1.4) < 1e-9);
   assert.equal(FIRST * GOAL, 80);
 });
 
@@ -42,33 +49,42 @@ test('where the plan is copied, what is wrong in it stays, whoever checks the pa
   const mended = run(line, { ...i, mended3: 1 }); assert.equal(mended.made[2].wrong, 0); assert.equal(mended.made[3].plan, o.made[3].plan);
   const read = run(line, { ...i, read3: 1 }); assert.equal(read.made[2].plan, 0); assert.ok(read.made[3].plan < o.made[3].plan);
   for (const way of [{ read3: 1, read5: 1 }, { read2: 1, read3: 1, read4: 1, read5: 1 }]) assert.ok(run(line, { ...i, ...way }).passes, JSON.stringify(way));
+  assert.ok(run(line, { slip: 0.06, copied: 1, ...evenly(1.65), read3: 1, read5: 1 }).passes);
 });
 
-/* the three worlds the question opens with, as they lie on a tall page (high: 1.4) and a low one (1) */
-const WORLDS = [[[62, 120, 178, 244, 304, 364], [19, -18, 21, -20, 20, -17], {}], [[54, 114, 176, 236, 306, 366], [21, -22, 19, -22, 22, -21], { torn: 1 }], [[58, 124, 180, 238, 300, 360], [-19, 20, -18, 21, -20, 18], { slow: 46, trust: 0.5 }]];
-const world = (w, high) => ({ ...Object.fromEntries(WORLDS[w][0].flatMap((x, k) => [[`x${k + 1}`, x], [`y${k + 1}`, WORLDS[w][1][k] * high]])), ...WORLDS[w][2] });
+/* the three worlds the question opens with, as they lie on a wide page (high) and on a phone (1.1) */
+const WORLDS = [{ xs: [62, 120, 178, 244, 304, 364], ys: [19, -18, 21, -20, 20, -17], high: 1.5 }, { xs: [64, 126, 186, 240, 310, 366], ys: [20, -19, 17, -17, 12, -18], high: 1.25, more: { torn: 1 } }, { xs: [62, 120, 178, 244, 304, 364], ys: [19, -18, 21, -14, 14, -17], high: 1.3, more: { slow: 46, trust: 0.5 } }];
+const world = (w, high) => ({ ...Object.fromEntries(WORLDS[w].xs.flatMap((x, k) => [[`x${k + 1}`, x], [`y${k + 1}`, WORLDS[w].ys[k] * high]])), ...WORLDS[w].more });
 
-test('a road that turns: kept by a shorter memory with clearer eyes, or with fewer looks in a calmer world, and by no one pull', () => {
-  for (const w of [0, 1, 2]) for (const high of [1, 1.4]) {
-    const start = { memory: 60 ** (w === 2 ? 0.63 : 0.8), looks: 2, ...world(w, high) }, wins = i => run(road, { ...start, ...i }).passes;
-    for (let m = 1; m <= 60; m += w === 2 ? 5 : 1) assert.ok(!wins({ memory: m }), `world ${w}, ${high}: memory ${m} is enough`);
-    for (let n = 1; n <= 36; n += 2) assert.ok(!wins({ looks: n }), `world ${w}, ${high}: ${n} looks are enough`);
+test('a road that turns: no one pull keeps it, nor the shortest tail with the smallest circle; tail, circle and bends pull against each other', () => {
+  for (const w of [0, 1, 2]) for (const high of [1.1, WORLDS[w].high]) {
+    const start = { memory: 60 ** (w === 2 ? 0.562 : 0.8), looks: 2, ...world(w, high) }, wins = i => run(road, { ...start, ...i }).passes;
+    for (let m = 1; m <= 60; m += 1) assert.ok(!wins({ memory: m }), `world ${w}, ${high}: memory ${m} is enough`);
+    for (let n = 1; n <= LOOKS; n++) assert.ok(!wins({ looks: n }), `world ${w}, ${high}: ${n} looks are enough`);
+    if (w === 2) for (let trust = 0; trust <= 2; trust += 0.05) assert.ok(!wins({ trust }), `standing at ${trust} is enough`);
+    assert.ok(!wins({ memory: 1, looks: LOOKS }) && !wins({ memory: 3, looks: LOOKS }));
   }
-  assert.ok(run(road, { ...world(0, 1.4), memory: 9, looks: 6 }).passes && !run(road, { ...world(0, 1.4), memory: 9, looks: 3 }).passes && run(road, { ...world(0, 1), memory: 11, looks: 3 }).passes);
-  assert.ok(run(road, { ...world(1, 1.4), memory: 6, looks: 9 }).passes && run(road, { ...world(1, 1), memory: 8.5, looks: 5 }).passes);
-  assert.ok(run(road, { ...world(2, 1.4), memory: 8, trust: 1, looks: 6 }).passes && run(road, { ...world(2, 1), memory: 13, slow: 20, trust: 1.7, looks: 5 }).passes);
-  assert.ok(!run(road, { ...world(0, 0.5), memory: 8, looks: 16 }).passes, 'a road that hardly turns does not count');
+  /* few looks and a calmer road, or more looks and a shorter memory on a wild one */
+  assert.ok(run(road, { ...world(0, 1.5), memory: 8, looks: 5 }).passes && !run(road, { ...world(0, 1.5), memory: 8, looks: 3 }).passes && !run(road, { ...world(0, 1.5), memory: 8, looks: 10 }).passes);
+  assert.ok(run(road, { ...world(0, 0.8), memory: 11, looks: 3 }).passes);
+  assert.ok(run(road, { ...world(1, 0.8), memory: 8, looks: 6 }).passes && run(road, { ...world(1, 0.7), memory: 9, looks: 7 }).passes);
+  /* with two memories: stand at the quick one, or a little past it */
+  assert.ok(run(road, { ...world(2, 1.3), memory: 10, trust: 1, looks: 5 }).passes && run(road, { ...world(2, 1.3), memory: 10, trust: 1.05, looks: 4 }).passes);
+  assert.ok(!run(road, { ...world(0, 0.5), memory: 10, looks: 6 }).passes, 'a road that hardly turns does not count');
 });
 
-test('a road: a step is a step wherever it bends, a torn one goes on elsewhere, and more looks miss by less', () => {
+test('a road: a step is a step wherever it bends, a torn one goes on elsewhere, and more looks are off by less, and later', () => {
   for (const torn of [0, 1]) {
-    const { pts, tear } = roadOf(...WORLDS[torn].slice(0, 2), torn), far = pts.slice(1).map((p, k) => Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1]));
+    const { xs, ys } = WORLDS[torn], { pts, tear } = roadOf(xs, ys, torn), far = pts.slice(1).map((p, k) => Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1]));
     far.forEach((d, k) => { if (k + 1 !== tear) assert.ok(d > 0.9 && d < 1.001, `${k}: ${d}`); });
     if (torn) assert.ok(far[tear - 1] > TEAR - 1 && far[tear - 1] < TEAR + 1); else assert.equal(tear, null);
-    WORLDS[torn][0].forEach((x, k) => assert.ok(pts.some(p => Math.hypot(p[0] - x, p[1] - WORLDS[torn][1][k]) < 0.8), `bend ${k + 1} lies where it was put`));
+    xs.forEach((x, k) => assert.ok(pts.some(p => Math.hypot(p[0] - x, p[1] - ys[k]) < 0.8), `bend ${k + 1} lies where it was put`));
   }
-  assert.ok(Math.abs(spread(4) - spread(1) / 2) < 1e-12 && LONG > 1 && HALF < spread(1) && SPAN > 0);
-  /* two memories: at the quick one it is as if there were no other, and a little past it may be better still, for that is where things are going */
-  const two = (trust, slow = 36) => run(road, { ...world(2, 1), memory: 13, slow, trust, looks: 3 }).values.lost;
-  assert.equal(two(1), two(1, 60)); assert.ok(two(1.2) < two(1) && two(1) < two(0) && two(2) > two(1.2));
+  assert.ok(Math.abs(spread(4) - spread(1) / 2) < 1e-12 && LONG > 1);
+  /* what it sees lies nearer to the road with more looks, and farther behind */
+  const behind = looks => { const o = run(road, { ...Object.fromEntries([1, 2, 3, 4, 5, 6].map(k => [`y${k}`, 0])), looks }), d = o.seen.map((p, k) => p[0] - o.road[k][0]), mean = d.reduce((a, b) => a + b, 0) / d.length; return [-mean, Math.sqrt(d.reduce((a, b) => a + (b - mean) ** 2, 0) / d.length)]; };
+  const [late1, off1] = behind(1), [late9, off9] = behind(9); assert.ok(late9 - late1 > 3.5 * LATE && Math.abs(off1 / off9 - 3) < 0.05);
+  /* two memories: at the quick one it is as if there were no other */
+  const two = (trust, slow = 46) => run(road, { ...world(2, 1.1), memory: 13, slow, trust, looks: 4 }).values.lost;
+  assert.equal(two(1), two(1, 60)); assert.ok(two(1.05) < two(1) && two(1) < two(0) && two(2) > two(1.2));
 });
