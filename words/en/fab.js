@@ -11,6 +11,26 @@ export default {
     first: 'The ground', last: 'The mind',
     at: 'Layer {n} of {all}, from the ground'
   },
+  /* the line itself, redesigned by the visitor. The engine says which of the three stands under the picture */
+  line: {
+    door: 'What if you redesign the line?',
+    name: 'One lap takes {days} days',
+    lead: 'A factory learns once a lap. Only {work} of these days are work. The rest is waiting.',
+    slow: 'After two years, {good} of a hundred chips are good. At this pace a good line takes {years} years.',
+    few: 'After two years, {good} of a hundred chips are good. But it makes only {share}% of the wafers of today.',
+    works: 'After two years, {good} of a hundred chips are good, with {share}% of the wafers of today.',
+    dare: 'Can a new line go from {first} good chips in a hundred to {good} in two years, and still make half the wafers of today?',
+    more: 'That is one way. Is there another?',
+    moreToo: 'Another way. What does each one give up?',
+    full: 'How full the line is', together: 'Wafers in one box',
+    wafers: '{share}% of the wafers of today', alone: '{share}% of the wafers. Rapidus promises this line in {promised} days, not {usual}.', aloneShort: 'Rapidus promises this: {promised} days, not {usual}.',
+    parts: { work: 'work', box: 'waits for its box', queue: 'waits for a machine', road: 'on the road' },
+    houses: { masks: 'Masks', line: 'The line', pack: 'Package and test', back: 'What was learned goes back', packShort: 'Package' },
+    takes: '{days} days', waits: '{days} days. The boxes are waiting', far: '{days} days. Drag it closer',
+    reset: 'The line of today',
+    keeps: 'The law of queues, and how much is learned in each lap. The strip shows two years, every lap as long as it takes.',
+    guess: 'How long masks, packages and roads take, how uneven a line runs, and what handling a box costs. In the picture one box stands for many, and four rounds for a hundred.'
+  },
   /* each layer as it is made: how much, and of what, in the column; and the same told in the caption */
   layers: {
     mind: { much: 'nothing is built', of: 'it is taught', name: 'A mind is not built', lead: 'It is numbers, learned by reading. They are written into the memory below.' },
@@ -200,6 +220,11 @@ export default {
     'layers-in-all': 'About {drawings} layers: ECIA.',
     'seven-pieces': 'The {pieces} pieces: SemiAnalysis.',
     'one-box': 'What is in the box, its power and weight: NVIDIA.',
+    'small-boxes': 'Days a layer: a simulated factory (Schmidt and others).',
+    'one-at-a-time': 'One wafer at a time, {promised} days: a promise of Rapidus, not yet measured.',
+    'laps-to-learn': 'What a lap teaches: the industry roadmap (ITRS).',
+    'half-the-time': 'A factory that halved its time lost half as many chips: Mandracchia.',
+    'one-roof': 'Everything under one roof: the plan of Terafab, which has made no chip yet.',
     'one-mind-taught': 'The {numbers} numbers, the {read} pieces and the time: Meta (Touvron and others).',
     'steps-in-all': 'A thousand steps: Semiconductor Engineering.',
     sizes: "Sizes: IBM's 2 nm test chip, and Intel 4's wiring."

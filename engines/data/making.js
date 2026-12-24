@@ -79,6 +79,39 @@ export const MAKING = [
     figures: { numbers: { value: 70, unit: 'billion' }, read: { value: 2, unit: 'trillion' }, hours: { value: 1720320, unit: 'hours of one chip' } }
   },
   {
+    id: 'small-boxes',
+    value: 'A line at 0.78 days a layer, 1.75 times the bare work; with boxes of 12 wafers instead of 24 it is 14% faster, with 6 it is 21%',
+    detail: 'A simulated factory, 92.5% full. The authors say that few real ones do as well. With machines that take one wafer at a time, small boxes help more: 36% with 12, 45% with 6.',
+    kind: 'peer', source: 'Schmidt and others, Winter Simulation Conference (2008)', url: 'https://www.informs-sim.org/wsc08papers/262.pdf', verified: '2026-12-23',
+    figures: { layer: { value: 0.78, unit: 'days a layer' }, times: { value: 1.75, unit: 'times the work' }, twelve: { value: 14, unit: '%' } }
+  },
+  {
+    id: 'one-at-a-time',
+    value: 'A line that takes every wafer by itself: 50 days where 120 are usual, and 15 for wafers in a hurry',
+    detail: 'What Rapidus promises for its factory in Hokkaido (Hot Chips, 2025). A promise, not yet a measured line.',
+    kind: 'claim', source: 'Bits&Chips (September 2025)', url: 'https://bits-chips.com/article/rapidus-bets-on-ultra-fast-cycle-time-at-2nm/', verified: '2026-12-23',
+    figures: { usual: { value: 120, unit: 'days' }, promised: { value: 50, unit: 'days' }, hurried: { value: 15, unit: 'days' } }
+  },
+  {
+    id: 'laps-to-learn',
+    value: 'From 30 to 80 good chips in 100, by about 6 in 100 with each lap through the line',
+    detail: 'What the roadmap of 2003 asked of a new line. Read here as the same share of the faults found in every lap.',
+    kind: 'projection', source: 'International Technology Roadmap for Semiconductors, Yield Enhancement (2003)', url: 'https://www.semiconductors.org/wp-content/uploads/2018/08/YieldEnhanc2003.pdf', verified: '2026-12-23',
+    figures: { first: { value: 30, unit: 'in 100' }, good: { value: 80, unit: 'in 100' }, lap: { value: 6, unit: 'in 100 a lap' } }
+  },
+  {
+    id: 'half-the-time',
+    value: 'A factory cut the time through its line almost in half, and lost half as many chips',
+    detail: 'Told by the people who helped it, over one year.',
+    kind: 'reported', source: 'Mandracchia, CS Mantech', url: 'https://csmantech.org/wp-content/acfrcwduploads/field_5e8cddf5ddd10/post_1349/018.02_S18_P2_Mandracchia.pdf', verified: '2026-12-23', figures: {}
+  },
+  {
+    id: 'one-roof',
+    value: 'Masks, chips, memory, packages and tests in one building, so that a change comes back as a chip in days',
+    detail: 'What Terafab (Tesla, SpaceX and xAI, announced in March 2026) is meant to do. A plan: it has made no chip yet.',
+    kind: 'claim', source: 'Electrek (March 2026)', url: 'https://electrek.co/2026/03/22/tesla-spacex-terafab-chip-factory/', verified: '2026-12-23', figures: {}
+  },
+  {
     id: 'steps-in-all',
     value: 'A thousand steps or more, over months',
     detail: 'For an advanced chip.',

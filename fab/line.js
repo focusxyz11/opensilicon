@@ -1,0 +1,128 @@
+/* The line that a visitor redesigns: its words, its two sliders, the two houses that can be dragged, and the strip at the foot
+   of the page: two years, lap after lap, and how good the chips are at the end of each. The engine (engines/lap.js) judges;
+   the picture is places/fab/line.js. fab/app.js puts it on the page and asks it to draw. */
+
+import { createLine, farOf, houseAt } from '../places/fab/line.js';
+import run, { lapOf, goodAfter, TODAY, GOAL, YEAR, BOX, GOOD, FIRST, yearsToGood } from '../engines/lap.js';
+import { runEngine } from '../engines/contract.js';
+import { ACCENT, FLOWS, INK } from '../kit/styles.js';
+
+const PACE = 14, SPAN = GOAL.years * YEAR;   // days that go by in a second; and those of the strip
+const KIND = { work: ACCENT, box: '#e0dbcd', queue: '#bbb5a6', road: FLOWS.heat };
+const el = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
+const put = (e, k, v) => { if (e[k] !== v) e[k] = v; }, round = v => String(Math.round(v)), in100 = v => round(100 * v);
+
+export function createRedesign({ stage, kit, frame, names, say, still }) {
+  const scene = createLine(stage, kit), state = { ...TODAY }, shown = { ...TODAY }, ways = new Set();
+  const panel = el('section', 'knobs'), strip = el('section', 'laps'), canvas = el('canvas'), legend = el('p'), houses = {};
+  const knob = (id, min, max, step) => {
+    const row = el('label'), head = el('span', 'knob-head'), name = el('b', '', say(`line.${id}`)), value = el('output'), input = el('input');
+    Object.assign(input, { type: 'range', min, max, step, value: state[id] });
+    input.setAttribute('aria-label', say(`line.${id}`));
+    input.addEventListener('input', () => { state[id] = Number(input.value); });
+    head.append(name, value); row.append(head, input); panel.append(row);
+    return { input, value };
+  };
+  const full = knob('full', 0.4, 0.97, 0.01), together = knob('together', 1, BOX, 1), told = el('p');
+  panel.append(told);
+  const parts = Object.fromEntries(Object.keys(KIND).map(id => { const s = el('span'), i = el('i'), b = el('b'); i.style.background = KIND[id]; s.append(i, el('span', '', say(`line.parts.${id}`)), b); legend.append(s); return [id, b]; }));
+  strip.append(canvas, legend);
+  strip.setAttribute('role', 'img');
+  frame.append(panel, strip);
+
+  /* the houses, by their names: dragged along the road, or moved with the arrow keys */
+  let drag = null;
+  for (const id of ['masks', 'line', 'pack', 'back']) {
+    const b = houses[id] = el('button', `house ${id}`), n = el('span', '', say(`line.houses.${id}`)), s = el('small');
+    b.type = 'button'; b.append(n, s); b.small = s;
+    if (id === 'line' || id === 'back') { b.tabIndex = -1; b.disabled = true; } else {
+      b.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); b.focus(); take(id, e); });
+      b.addEventListener('keydown', e => { const by = { ArrowLeft: -0.125, ArrowRight: 0.125 }[e.key]; if (!by) return; e.preventDefault(); e.stopPropagation(); state[id] = Math.max(0, Math.min(1, state[id] + by * (id === 'masks' ? -1 : 1))); });
+    }
+    names.append(b);
+  }
+  const per = () => { const a = stage.project(0, 0, 0), b = stage.project(40, 0, 0); return a && b ? 40 / Math.max(1, b[0] - a[0]) : 1; };
+  function take(id, e) { drag = { id, x: e.clientX, from: houseAt(state[id]), per: per() }; }
+  addEventListener('pointermove', e => {
+    if (!drag) return;
+    const by = (e.clientX - drag.x) * drag.per * (drag.id === 'masks' ? -1 : 1), far = farOf(drag.from + by);
+    state[drag.id] = far < 0.06 ? 0 : far;
+  });
+  for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { drag = null; });
+
+  /* two years of laps, drawn as long as they take */
+  let day = 0, drawnAs = '';
+  function draw2(l, now) {
+    const W = strip.clientWidth, H = 62, D = Math.min(2, devicePixelRatio || 1), key = [W, D, l.days.toFixed(2), l.work.toFixed(1), l.box.toFixed(1), l.road.toFixed(1), now.toFixed(1)].join();
+    if (!W || key === drawnAs) return;
+    drawnAs = key;
+    if (canvas.width !== W * D) { canvas.width = W * D; canvas.height = H * D; canvas.style.height = `${H}px`; }
+    const g = canvas.getContext('2d'), x = d => 11 + (W - 22) * d / SPAN, y = 40, h = 13;
+    g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
+    const { masks, line, pack } = l.parts, run_ = [['road', masks.road / 2], ['queue', masks.queue], ['work', masks.work], ['road', masks.road / 2], ['work', line.work], ['box', line.box], ['queue', line.queue], ['road', pack.road / 2], ['queue', pack.queue], ['work', pack.work], ['road', pack.road / 2]];
+    for (let from = 0, n = 0; from < SPAN; from += l.days, n++) {
+      let d = from;
+      for (const [kind, long] of run_) { const a = x(d), b = x(Math.min(SPAN, d + long)); d += long; if (b > a) { g.fillStyle = KIND[kind]; g.fillRect(a, y, b - a + 0.3, h); } if (d >= SPAN) break; }
+    }
+    /* at the end of each lap, how many chips in a hundred are good: a round that fills */
+    const wide = (W - 22) * l.days / SPAN, r = Math.max(4, Math.min(10, wide * 0.42)), all = Math.floor(SPAN / l.days);
+    let had = false;
+    for (let n = 0; n <= all; n++) {
+      const good = goodAfter(n), cx = x(n * l.days), cy = y - 15, enough = good >= GOOD;
+      g.fillStyle = '#ffffff'; g.strokeStyle = INK; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
+      g.fillStyle = enough ? ACCENT : INK; g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * good); g.closePath(); g.fill();
+      g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
+      if (n) { g.fillStyle = 'rgba(255,255,255,0.9)'; g.fillRect(cx - 0.75, y, 1.5, h); }
+      const first = enough && !had; had ||= enough;
+      if (wide > 34 ? n < all || all === 0 || x(SPAN) - cx > 6 || n === all : n === 0 || first) { g.fillStyle = enough ? ACCENT : INK; g.font = '600 12px Inter, system-ui, sans-serif'; g.textAlign = n === 0 ? 'left' : 'center'; g.fillText(in100(good), n === 0 ? cx - r + 1 : Math.min(cx, W - 9), cy - r - 4); }
+    }
+    g.fillStyle = INK; g.beginPath(); const m = x(now); g.moveTo(m, y + h - 2); g.lineTo(m - 5, y + h + 7); g.lineTo(m + 5, y + h + 7); g.closePath(); g.fill();
+  }
+
+  let judged = null, was = '';
+  return {
+    scene, panel, strip, state,
+    reset() { Object.assign(state, TODAY); day = 0; full.input.value = state.full; together.input.value = state.together; },
+    held: () => !!drag,
+    away() { for (const b of Object.values(houses)) { b.style.opacity = 0; b.style.visibility = 'hidden'; } },
+    /* the picture, for so many seconds more; it says how it wants to be looked at */
+    update(dt) {
+      const soft = still() ? 1 : 1 - Math.exp(-dt / 0.14);
+      for (const k of Object.keys(shown)) { shown[k] += (state[k] - shown[k]) * soft; if (Math.abs(state[k] - shown[k]) < 0.001) shown[k] = state[k]; }
+      const l = lapOf(shown);
+      day = still() ? 0 : (day + dt * PACE) % SPAN;
+      return { l, ...scene.update(shown, { dt, still: still(), day }) };
+    },
+    /* names and strip, once the camera stands. true: the words have to be said again */
+    after(f, small) {
+      const { l } = f;
+      for (const [id, b] of Object.entries(houses)) {
+        const at = stage.project(...f.at[id]);
+        if (!at) continue;
+        b.style.opacity = 1; b.style.visibility = '';
+        b.style.transform = `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px) translate(-50%, 0)`;
+        if (id === 'back') continue;
+        if (id === 'pack') put(b.firstChild, 'textContent', say(small ? 'line.houses.packShort' : 'line.houses.pack'));
+        put(b.small, 'textContent', say(small ? 'line.takes' : id === 'line' ? (state.masks && state.pack ? 'line.waits' : 'line.takes') : state[id] ? 'line.far' : 'line.takes', { days: round(l.parts[id].days) }));
+      }
+      put(full.value, 'textContent', `${in100(state.full)}%`); put(together.value, 'textContent', round(state.together));
+      put(told, 'textContent', state.together <= 3 ? say(small ? 'line.aloneShort' : 'line.alone', { share: in100(l.wafers) }) : say('line.wafers', { share: in100(l.wafers) }));
+      for (const k of Object.keys(KIND)) put(parts[k], 'textContent', round(l[k]));
+      draw2(l, day);
+    },
+    /* what the engine says of the line as it is set, in words */
+    judge() {
+      const r = runEngine(run, { ...state }), key = JSON.stringify(state);
+      if (key === was) return judged;
+      was = key;
+      const l = lapOf(state), way = `${state.masks ? '' : 'm'}${state.pack ? '' : 'p'}${state.together < 9 ? 's' : ''}${state.full < 0.75 ? 'e' : ''}`;
+      const years = yearsToGood(l.days), before = ways.size;
+      if (r.passes && !drag) ways.add(way);
+      const f = { days: round(l.days), work: round(l.work), good: round(r.values.good), share: in100(l.wafers), years: years < 10 ? years.toFixed(1) : round(years) };
+      const said = { why: r.why, name: say('line.name', f), lead: say('line.lead', f), note: say(`line.${r.why}`, f), dare: say(!r.passes ? 'line.dare' : ways.size > 1 ? 'line.moreToo' : 'line.more', { first: in100(FIRST), good: in100(GOOD) }), changed: key !== JSON.stringify(TODAY) };
+      if (drag) was = '';
+      strip.setAttribute('aria-label', `${said.name}. ${said.note}`);
+      return (judged = said);
+    }
+  };
+}
