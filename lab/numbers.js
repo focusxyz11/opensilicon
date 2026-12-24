@@ -17,6 +17,8 @@ import adder, { DIGITS, NANDS } from '../engines/adder.js';
 import { drawnTimes } from '../places/blocks/adder.js';
 import oneWord from '../engines/word.js';
 import bank, { BITES, OPEN, CLOSE } from '../engines/bank.js';
+import mind from '../engines/next.js';
+import cooling, { WARM } from '../engines/cooling.js';
 import { GOAL } from '../engines/copies.js';
 import pack, { SIDE, EACH, GAP, STACKS } from '../engines/pack.js';
 
@@ -38,19 +40,34 @@ export const PULL = {
   copies: { min: 1e3, max: 1e11, steps: 80, log: true, name: 'copies', show: count },
   years: { min: 1, max: 20, steps: 19, name: 'yearsOfUse', show: span },
   far: { min: 0, max: 20, steps: 20, name: 'fromOutside', show: String },
+  daring: { min: 0, max: 3, steps: 30, name: 'daring', show: v => (v < 0.05 ? say('notAtAll') : Math.abs(v - 1) < 0.05 ? say('asLearned') : say('timesOf', v.toFixed(1))) },
   answers: { min: 1, max: FITS, steps: 40, log: true, name: 'atOnce', show: n => (n === 1 ? say('oneAnswer') : say('answers', n.toLocaleString('en-US'))) }
 };
 export const pulled = (k, v, by) => {
   const p = PULL[k], f = p.log ? Math.log10 : x => x, g = p.log ? x => 10 ** x : x => x;
   const t = Math.max(0, Math.min(p.steps, Math.round(((f(v) - f(p.min)) / (f(p.max) - f(p.min))) * p.steps) + by));
   const out = g(f(p.min) + (t / p.steps) * (f(p.max) - f(p.min)));
-  return k === 'years' || k === 'far' || k === 'answers' ? Math.round(out) : k === 'supply' ? Math.round(out * 100) / 100 : k === 'road' && Math.abs(Math.log(out / ROAD)) < 0.026 ? ROAD : out;
+  return k === 'years' || k === 'far' || k === 'answers' ? Math.round(out) : k === 'daring' ? Math.round(out * 10) / 10 : k === 'supply' ? Math.round(out * 100) / 100 : k === 'road' && Math.abs(Math.log(out / ROAD)) < 0.026 ? ROAD : out;
 };
+
+/* the machine at true size, and what its packages draw at the work they are given; the mind the lab follows, and the small one */
+const watts = w => (w >= 1000 ? `${(w / 1000).toFixed(1)} kW` : `${sig2(w)} W`);
+const boxNumbers = () => {
+  const b = k => figure('dgx-h100-box', k).value, h = k => figure('hgx-h100-board', k).value, g = k => figure('gemma-4-31b', k).value, much = n => sig2(n).toLocaleString('en-US');
+  return {
+    boxWide: `${Math.round(b('wide'))} mm`, boxLong: `${Math.round(b('long'))} mm`, boxWeight: `${Math.round(figure('nvidia-dgx-h100', 'weight').value)} kg`, boxAir: say('litres', Math.round(b('air') * 1000)), fans: String(b('fans')), supplies: String(b('supplies')), supplyEach: `${b('each')} kW`, processors: String(b('processors')), sticks: String(b('sticks')),
+    switchRoad: `${b('between') / 2} GB`, roadToday: `${figure('nvidia-h100', 'road').value.toLocaleString('en-US')} GB`, boardLong: `${h('long')} mm`, boardWide: `${h('wide')} mm`, boardHigh: `${Math.round(h('high'))} mm`, boardWeight: `${Math.round(h('weight'))} kg`, atWork: `${WARM} °C`,
+    realNumbers: say('billions', Math.round(runEngine(oneWord).values.numbers / 1e9)), realLayers: String(g('layers')), realLooks: much(g('layers') * g('looks')), realPieces: much(g('pieces')), realBack: much(g('back'))
+  };
+};
+const drawn = (answers, change) => { const w = waitAt(answers, 0, change), each = Math.min(cooling.inputs.each.range[1], w.all * w.energy), c = runEngine(cooling, { each }).values; return { eachPower: watts(each), allPower: watts(c.all * 1000), chipShare: `${Math.round(c.chips)}%`, airWarmer: `${Math.round(c.warmer)} °C`, lasts: say('ofSecond', c.lasts.toFixed(2)) }; };
 
 /* a share, never shown as none when there is some */
 const share = x => (x > 0 && x < 1 ? say('small') : `${Math.round(x)}%`);
 /* what one word takes (engines/word.js) */
 const wordNumbers = () => { const w = runEngine(oneWord).values; return { wordSums: say('billions', Math.round(w.sums / 1e9)), wordNumbers: say('billions', Math.round(w.numbers / 1e9)), addGates: String(w.gates), addSteps: String(DIGITS), stepGates: String(NANDS), addLarge: sig2(drawnTimes(figure('nvidia-h100', 'die').value * 1e12 / (figure('nvidia-h100', 'transistors').value * 1e9), w.gates * w.switches)).toLocaleString('en-US') }; };
+/* the small mind that can be watched (engines/next.js) */
+const tinyMind = () => { const t = runEngine(mind).values; return { tinyNumbers: t.numbers.toLocaleString('en-US'), tinyWords: String(t.words) }; };
 /* memory that adds, in numbers: how many times today's words for one answer, how many banks and how much wider the way
    inside, how many numbers fall at once into one bank's adders, and what its switches are like */
 const addsNumbers = () => {
@@ -79,7 +96,7 @@ const fixed = () => {
     floorHot: `${runEngine(swing, { temperature: HOT + 273.15 }).values.swing.toFixed(1)} mV`, hotAt: `${HOT} °C`, hotter: say('times', Math.round(hot.off / s.off)),
     start: volts(V_START), gates: String(sig2(runEngine(wire).values.gates)),
     transistors: say('billions', figure('nvidia-h100', 'transistors').value), die: `${figure('nvidia-h100', 'die').value} mm²`, clusters: String(figure('nvidia-gh100-plan', 'clusters').value), cores: String(figure('nvidia-gh100-plan', 'cores').value), boxPower: `${figure('nvidia-dgx-h100', 'power').value} kW`, sumsGrew: String(figure('sums-and-road', 'sums').value), roadGrew: String(figure('sums-and-road', 'road').value), cell: `${figure('silicon-crystal', 'cell').value.toFixed(2)} nm`, cells: String(Math.round(SIZE.sheetThick / figure('silicon-crystal', 'cell').value)),
-    ...addsNumbers(), ...wordNumbers(), ...smallNumbers(),
+    ...addsNumbers(), ...wordNumbers(), ...tinyMind(), ...boxNumbers(), ...smallNumbers(),
     sram: String(sig2(f.onChip)), dram: sig2(f.outside).toLocaleString('en-US'),
     skin: (BENT.oxide / SIZE.oxide).toFixed(1), sheets: (BENT.sheetThick / SIZE.sheetThick).toFixed(1)
   };
@@ -117,7 +134,7 @@ export const needOf = v => runEngine(flip, { supply: v }).values.heat;
 const slowness = supply => { const n = runEngine(adder, { supply: Math.max(V_LOW, Math.min(V_TOP, supply)) }).values.longer; return n < 1.05 ? say('asFast') : say('timesLong', n < 10 ? n.toFixed(1) : String(Math.round(n))); };
 export const valuesAt = s => ({
   slowness: slowness(s.supply), toOpen: count(runEngine(oneWord, { supply: 1 }).values.electrons * s.supply),
-  ...waitWords(s.answers ?? 1, s.change), ...packNumbers(s.change),
+  ...waitWords(s.answers ?? 1, s.change), ...drawn(s.answers ?? 1, s.change), ...packNumbers(s.change),
   ...(kept ??= fixed()), ...Object.fromEntries(Object.entries(jobAt(s.far ?? 1)).map(([k, v]) => [k, share(v)])),
   batch: String(s.batch ?? 1), least: s.least ? `${Math.round(needOf(s.least))}%` : '', most: s.most ? `${Math.round(needOf(s.most))}%` : '', alive: String(s.alive), heat: `${s.heat.toFixed(0)}%`,
   reads: s.reads === 'neither' ? say('neither') : word('lab.numbers.bit', { bit: s.reads }),

@@ -1,0 +1,94 @@
+/* The machine at true size: what is published is taken from the facts, everything lies inside the box and nothing lies in
+   anything else, the bare chip is the point all is measured from, the way in only ever goes nearer, and its heat is the
+   engine's. */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { BOX, BOARD, TOP, LID, NEAR, FAR, LONG, WIDE, HIGH, COUNT, MODULES, OPEN, SWITCHES, SUPPLIES, PAIRS, PROCESSORS, STICKS, CARDS, MAIN, PACKAGE, HEART, LOOSE, OUTLINES, SHARE, WAY, cooler, own, wayAt, poseIn, fitIn, castOf, cornersOf, between } from '../places/machine/size.js';
+import { build, inBox, packageOf } from '../places/machine/build.js';
+import { heatsAt } from '../places/machine/index.js';
+import { figure } from '../engines/data/facts.js';
+import cooling, { MOST, PACKAGES, REST } from '../engines/cooling.js';
+import { runEngine } from '../engines/contract.js';
+import { FITS } from '../engines/wait.js';
+import { waitAt } from '../lab/numbers.js';
+import { find } from '../lab/atlas.js';
+import { ENGLISH } from '../words/index.js';
+
+const F = (id, k) => figure(id, k).value, near = (a, b, why) => assert.ok(Math.abs(a - b) < 1e-6, `${why}: ${a}, not ${b}`);
+const apart = (a, b) => [0, 2, 4].some(k => a[k + 1] <= b[k] + 1e-6 || b[k + 1] <= a[k] + 1e-6);
+
+test('every size that is published is the published one', () => {
+  near(BOX[1] - BOX[0], F('dgx-h100-box', 'long'), 'long'); near(BOX[5] - BOX[4], F('dgx-h100-box', 'wide'), 'wide'); near(BOX[3] - BOX[2], F('dgx-h100-box', 'high'), 'high');
+  assert.deepEqual([LONG, WIDE, HIGH], [897.1, 482.3, 356]);
+  near(BOARD[1] - BOARD[0], F('hgx-h100-board', 'long'), 'the board'); near(BOARD[5] - BOARD[4], F('hgx-h100-board', 'wide'), 'the board'); near(TOP - BOARD[2], F('hgx-h100-board', 'high'), 'the board with its coolers');
+  near(PACKAGE.chip[0] * PACKAGE.chip[1], F('nvidia-h100', 'die'), 'the chip');
+  assert.deepEqual([MODULES.length, SUPPLIES.length, PAIRS.length * 2, PROCESSORS.length, STICKS.length, SWITCHES.length], [F('nvidia-dgx-h100', 'packages'), F('dgx-h100-box', 'supplies'), F('dgx-h100-box', 'fans'), F('dgx-h100-box', 'processors'), F('dgx-h100-box', 'sticks'), COUNT.between]);
+  for (const m of MODULES) { const b = own(m); near(b[1] - b[0], F('hgx-h100-board', 'moduleLong'), 'a module'); near(b[5] - b[4], F('hgx-h100-board', 'moduleWide'), 'a module'); }
+});
+
+test('everything lies in the box, and no thing runs into another', () => {
+  const things = { ...Object.fromEntries(MODULES.map((m, i) => [`module ${i}`, own(m)])), ...Object.fromEntries(MODULES.map((m, i) => [`cooler ${i}`, cooler(m)])), board: BOARD, main: MAIN };
+  for (const [name, l] of Object.entries({ between: SWITCHES, supply: SUPPLIES, fans: PAIRS, processor: PROCESSORS, stick: STICKS, card: CARDS })) l.forEach((b, i) => { things[`${name} ${i}`] = b; });
+  const list = Object.entries(things);
+  for (const [name, b] of list) assert.ok(inBox(b) && b[0] < b[1] && b[2] < b[3] && b[4] < b[5], `${name} lies in the box`);
+  list.forEach(([n, a], i) => list.slice(i + 1).forEach(([m, b]) => assert.ok(apart(a, b), `${n} runs into ${m}`)));
+  const all = build();
+  assert.ok(all.length > 800 && all.length < 3000, `${all.length} boxes`);
+  for (const p of all) assert.ok(inBox(p.box) && p.box[0] < p.box[1] && p.box[2] < p.box[3] && p.box[4] < p.box[5], `a ${p.look} at ${p.box.map(Math.round)}`);
+  assert.ok(LOOSE.at[0] - Math.hypot(LOOSE.size[0], LOOSE.size[1]) / 2 > BOX[1], 'the loose cooler lies clear of it');
+  /* the air goes front to back: fans, then the switches, then the packages; the supplies at the very bottom, at the back */
+  assert.ok(PAIRS.every(f => SWITCHES.every(s => f[0] > s[1])) && SWITCHES.every(s => MODULES.every(m => s[0] > own(m)[1])));
+  assert.ok(SUPPLIES.every(s => s[3] < MAIN[2] && s[1] < 0) && MAIN[3] < BOARD[2] && TOP < LID && NEAR > FAR);
+});
+
+test('the bare chip lies at the origin, by the side one sees in from', () => {
+  const [, die] = packageOf(0, 0).filter(p => p[0] === 'substrate' || p[0] === 'die').map(p => p[1]), b = packageOf(0, 0)[0][1];
+  assert.deepEqual([die[0] + die[1], die[3], die[4] + die[5]], [0, 0, 0]);
+  near(b[1] - b[0], 55, 'its board'); near(b[2], -2.7, 'its underside');
+  assert.deepEqual([MODULES[OPEN].x, MODULES[OPEN].z], [0, 0]);
+  assert.ok(MODULES.every(m => m.z <= MODULES[OPEN].z), 'no package lies nearer');
+  assert.ok(!build().some(p => p.cooler === OPEN), 'and nothing lies on it');
+});
+
+test('the whole box fits the room the words leave, and the way in only goes nearer', () => {
+  const around = cornersOf(BOX);
+  for (const [W, H, room] of [[1440, 900, [255, 172, 1270, 610]], [390, 844, [36, 142, 372, 490]], [820, 1100, [36, 142, 802, 700]], [1440, 900, [700, 160, 1200, 760]]]) {
+    const lens = H / 2 / Math.tan(13 * Math.PI / 180), pose = poseIn(room), f = fitIn(around, pose, room, lens), c = castOf(around, pose, f.d, lens), on = [c[0] + f.at[0], c[2] + f.at[1], c[1] + f.at[0], c[3] + f.at[1]];
+    assert.ok(on[0] >= room[0] - 1 && on[1] >= room[1] - 1 && on[2] <= room[2] + 1 && on[3] <= room[3] + 1, `${W}x${H}: it stands in its room, ${on.map(Math.round)}`);
+    assert.ok(on[2] - on[0] > 0.98 * (room[2] - room[0]) || on[3] - on[1] > 0.98 * (room[3] - room[1]), 'and fills it');
+    const a = { span: f.d / 2.4, center: HEART, ...pose, aside: [f.at[0] / W - 0.5, f.at[1] / H - 0.5] }, z = { span: WAY.span, center: [0, 0, 0], tilt: WAY.tilt, turn: WAY.turn, aside: [0, 0] };
+    let last = null;
+    for (let i = 0; i <= 200; i++) {
+      const v = between(a, z, wayAt(WAY.from + i * (WAY.to - WAY.from) / 200));
+      if (last) { assert.ok(v.span < last.span, 'nearer at every step'); assert.ok(Math.hypot(...v.center.map((q, k) => q - last.center[k])) < 0.04 * v.span && Math.abs(v.tilt - last.tilt) + Math.abs(v.turn - last.turn) < 0.03, 'and no step is a jump'); }
+      last = v;
+    }
+    assert.deepEqual([last.center, last.tilt, last.turn], [[0, 0, 0], WAY.tilt, WAY.turn]); near(last.span, WAY.span, 'it ends at the package');
+  }
+  assert.equal(find('machine/real').at.zoom, WAY.from, 'it stands where the atlas says');
+});
+
+test('all it draws ends as warm air, and a bare chip is too hot in no time', () => {
+  const at = each => runEngine(cooling, { each }).values, full = at(MOST), less = at(MOST / 2);
+  near(full.all, F('nvidia-dgx-h100', 'power'), 'at the most, all it may draw');
+  assert.ok(full.warmer > 16 && full.warmer < 17, `${full.warmer} °C warmer`);
+  assert.ok(full.lasts < 0.1 && less.lasts < 0.1 && less.lasts > full.lasts, 'well under a second, and the shorter the more it draws');
+  assert.ok(full.warmer > less.warmer);
+});
+
+test('the colours are the engine\'s: what a thing draws, against the most a package can', () => {
+  near(Object.values(SHARE).reduce((n, [s]) => n + s, 0), 1, 'the rest is shared out whole');
+  const h = heatsAt(MOST), shared = Object.entries(SHARE).reduce((n, [k, [, many]]) => n + h[k] * many, 0) * MOST;
+  assert.equal(h.package, 1, 'nothing is hotter than a package at its most');
+  assert.ok(Math.abs(shared - REST) < 1, 'all the rest of the box is in the colours');
+  assert.ok(Math.abs(shared + PACKAGES * MOST - 1000 * F('nvidia-dgx-h100', 'power')) < 1);
+  const each = n => { const w = waitAt(n); return Math.min(MOST, w.all * w.energy); }, one = heatsAt(each(1)), many = heatsAt(each(FITS));
+  assert.ok(many.package > one.package && many.air > one.air && many.between === one.between, 'more answers: the packages and the air are warmer, the rest is as it was');
+  for (const k of Object.keys(SHARE)) assert.ok(one[k] < one.package, `${k} makes less than a package, one by one`);
+});
+
+test('what can be pointed at has words, and is lit as a whole', () => {
+  assert.deepEqual(['cooler', ...Object.keys(OUTLINES)].sort(), Object.keys(ENGLISH.machine.parts).sort());
+  for (const [k, l] of Object.entries(OUTLINES)) assert.ok(l.length > 0 && l.length <= 24, `${k}: ${l.length} boxes`);
+});
