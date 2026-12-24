@@ -225,7 +225,7 @@ export function createGate(stage, kit, marks) {
       { ...name('inputs'), at: [-62, cut, (Z_A + Z_B) / 2], w: w.larger, on: true },
       { ...name('out'), at: [100, cut, Z_OUT], w: w.larger, on: true },
       { ...name('n'), at: [X_M, cut, -12], w: w.larger, on: true, ...cutOf('n') },
-      { ...name('p'), at: [X_M, cut, ROW + 12], w: w.larger, on: true, ...cutOf('p') },
+      { ...name('p'), at: [X_M, cut, ROW - 4], w: w.larger, on: true, ...cutOf('p') },
       { ...name('ground0'), at: [-68, profileAt(-68, plain) + 9, -LANE], w: w.idea },
       { ...name('wireReads'), at: [7, profileAt(7, plain) - 7, 0], w: w.idea, down: true },
       { ...name('supply1'), at: [62, profileAt(62, plain) + 9, -LANE], w: w.idea },
