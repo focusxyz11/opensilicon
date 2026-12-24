@@ -22,6 +22,9 @@ import borrow, { JOINED, LOWEST, lowestFor } from '../engines/borrow.js';
 import { V_TOP } from '../engines/clock.js';
 import { waitAt } from '../lab/numbers.js';
 import { joined, ROW } from '../places/brain/joined.js';
+import { PARTS, partAt, judge, numbersOf, saysOf } from '../brain/parts.js';
+import { FITS } from '../engines/wait.js';
+import { FACTS } from '../engines/data/facts.js';
 import W from '../words/en/brain.js';
 
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8'), data = Object.fromEntries(['person', 'cut', 'gate'].map(f => [f, JSON.parse(read(`../places/brain/data/${f}.json`))]));
@@ -70,6 +73,24 @@ test('a borrowed gate is judged by the law of the race: a word gets cheaper, nev
   assert.ok(runEngine(moving, { cheap: 0.1 }).values.machine > runEngine(moving, {}).values.machine, 'what is left is moving');
 });
 
+test('each part that can be borrowed has a place to take it from and one to lie, its words, and its price', () => {
+  for (const [id, p] of Object.entries(PARTS)) {
+    const at = LAYERS[p.layer].id, own = plates[p.layer].spots; assert.equal(partAt(p.layer), id);
+    for (const g of p.grips) assert.ok(own.some(s => s.id === g), `${id} is taken by ${g}, which is not there`);
+    for (const k of ['put', 'machine', 'after', 'name', 'keeps', 'guess', 'first', 'whole', 'package']) assert.ok(W.borrow[id][k], `${id}: ${k}`);
+    for (const f of p.from) assert.ok(FACTS.some(x => x.id === f) || brainFact(f), f);
+    for (let n = 1; n <= FITS; n++) for (const supply of [0.12, 0.2, V_TOP]) for (const whole of [true, false]) { const now = { supply, answers: n }, say = W.borrow[id][saysOf(id, now, whole)], fill = numbersOf(id, now); assert.ok(say, `${id} says nothing of ${n}`); for (const [, b] of say.matchAll(/\{(\w+)\}/g)) assert.ok(b in fill, b); assert.ok(judge(id, now).problem >= 0); }
+    assert.ok(at);
+  }
+  /* what it is without any part is today's machine; with the contacts it is memory that adds, number for number */
+  for (const n of [1, 8, 40]) { const now = { supply: V_TOP, answers: n }; assert.equal(judge(null, now).all, waitAt(n).all); assert.equal(judge('contact', now).all, waitAt(n, 1).all); assert.ok(Math.abs(judge('gate', now).energy - waitAt(n).energy) < 1e-9); }
+  /* neither part wins always: the gate is never sooner; the contacts are, until enough ask at once; and the problem moves */
+  const as = (id, n) => judge(id, { supply: 0.2, answers: n });
+  for (const n of [1, 10, 50]) { assert.ok(as('gate', n).all <= as(null, n).all && as('gate', n).energy < as(null, n).energy); assert.equal(as('gate', n).problem, as(null, n).problem); }
+  assert.ok(as('contact', 1).all > 5 * as(null, 1).all && as('contact', FITS).all < as(null, FITS).all);
+  assert.ok(as('contact', 1).problem !== as('contact', 10).problem);
+});
+
 test('the borrowed charges lie in today\'s Switch only when they were taken, and have their words', () => {
   const p = createStack(stage, kit, TODAY.map((q, i) => (i === 6 ? joined(q) : q))).sets[0][6], has = () => p.spots.some(s => s.id === 'joined');
   p.update(1, { ...step, fit: 0 }); assert.ok(!has()); p.update(1.1, { ...step, fit: 1 }); assert.ok(has()); p.update(1.2, { ...step, fit: 0 }); assert.ok(!has());
@@ -83,7 +104,7 @@ test('a shorter way moves today\'s memory to its chip, and its name goes with it
 });
 
 test('every word is whole, no number is typed into one, and every fact has a source', () => {
-  const app = read('../brain/app.js'), known = new Set([...app.matchAll(/(\w+)(?=: |,| \}|\})/g)].map(m => m[1]));
+  const app = read('../brain/app.js') + read('../brain/parts.js'), known = new Set([...app.matchAll(/(\w+)(?=: |,| \}|\})/g)].map(m => m[1]));
   const walk = (o, at = '') => { for (const [k, v] of Object.entries(o)) { if (typeof v === 'object') { walk(v, `${at}${k}.`); continue; } assert.doesNotMatch(v.replace('for 1 on', ''), /\d/, `${at}${k} types a number`); for (const [, b] of v.matchAll(/\{(\w+)\}/g)) assert.ok(known.has(b), `${at}${k}: {${b}}`); } };
   walk(W);
   assert.deepEqual(Object.keys(W.layers), ['whole', ...LAYERS.map(l => l.id)]);
