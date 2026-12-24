@@ -15,11 +15,9 @@ import { layout, cutBox, sizesAt, DEPTH, BARED, lidBox } from './layout.js';
 import { SIZE } from './size.js';
 import { createElectrons, hillAt, HILL_OFF, SOURCE, CROSS, DRAIN, LEAVE } from './electrons.js';
 import { first as firstHit, along } from '../../kit/touch.js';
+import { mix, smooth } from '../stack/parts.js';
 import { part, word } from '../../words/index.js';
 import { MATERIALS, FLOWS, INK, PAPER, ACCENT, hexToRgb } from '../../kit/styles.js';
-
-const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const mix = (a, b, t) => a + (b - a) * t;
 
 const R = 1.5;            // nm: how large an electron is drawn (it has no size; Larger than life marks it)
 const KT = 4.0;           // nm of height for one kT of energy, at Idea

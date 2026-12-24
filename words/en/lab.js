@@ -153,6 +153,8 @@ export default {
     year: 'one year',
     years: '{n} years',
     times: 'about {n} times',
+    timesLong: 'about {n} times as long',
+    asFast: 'as little time as it can',
     neither: 'neither',
     bit: 'a {bit}',
     room: 'At {supply} the hill still has room for the worst switch among {switches}.',

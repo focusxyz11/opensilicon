@@ -7,7 +7,8 @@
 import { figure } from './data/facts.js';
 import { NUMBERS } from './wait.js';
 
-const DIGITS = 16, NANDS = 9, SWITCHES = 4, CHARGE = 1.602176634e-19;   // a number in 16 bits; gates in one step of an adder; switches in one gate; C, one electron
+export const DIGITS = 16, NANDS = 9;   // a number in 16 bits; gates in one step of an adder
+const SWITCHES = 4, CHARGE = 1.602176634e-19;   // switches in one gate; C, one electron
 
 export default {
   id: 'word',
