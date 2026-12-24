@@ -188,9 +188,9 @@ function storyNow() {
 /* reading: the page opens where the picture stands, and from then on the picture goes where the reader is */
 function readHere() {
   const into = dials.target('into'), id = room_ === 'line' && into > 0 ? 'line' : sel === null ? null : LAYERS[sel].id, steps = wayNow().ids.map((s, i) => (scenes[room_] || STEPS[i].layer === undefined ? s : `${s}-${STEPS[i].layer + 1}`));
-  /* in the one spot the step says which layer it is */
+  /* in the one spot the step says which layer it is; once all of it is made, it is the one that was asked for */
   let at = null;
-  if (id && into > 0 && room_ !== 'line') { const s = steps[wayNow().at(dials.value('t')).i]; for (const l of room_ === 'spot' ? ['switch', 'gate', 'blocks'] : [id]) { const x = page.at(l, s, steps); if (x?.part) at = x; } }
+  if (id && into > 0 && room_ !== 'line' && !(room_ === 'spot' && wayNow().at(dials.value('t')).i === LAST)) { const s = steps[wayNow().at(dials.value('t')).i]; for (const l of room_ === 'spot' ? ['switch', 'gate', 'blocks'] : [id]) { const x = page.at(l, s, steps); if (x?.part) at = x; } }
   page.setOpen(true, at ?? (id ? page.at(id) : null));
 }
 function follow() {
@@ -273,6 +273,10 @@ function toStep(i, secs = scenes[room_] ? 3.2 : 2.6, far = 0.999) { running = fa
 function go(by) { const w = wayNow(), t = dials.target('t'), { i, p } = w.at(t); /* a step that has only begun is finished first */ toStep(Math.max(0, Math.min(w.ids.length - 1, i + (by > 0 && p < 0.9 ? 0 : by)))); }
 function turnBack() { toStep(0, 9); running = true; }
 /* let go between two layers, time goes on to the nearer one */
+/* the handle stands where the picture is; in the hand it stands where the hand is */
+let holds = false;
+slider.addEventListener('pointerdown', () => { holds = true; });
+for (const e of ['pointerup', 'pointercancel', 'lostpointercapture']) addEventListener(e, () => { holds = false; });
 slider.addEventListener('change', () => { if (dials.target('into') === 0 && !builds) { const n = Math.max(1, Math.round(dials.target('built'))); sel = n === ALL && sel === null ? null : ALL - n; dials.pace('built', 1.6); dials.set('built', n); } });
 slider.addEventListener('input', () => {
   if (dials.target('into') === 0) { builds = false; const v = Number(slider.value) * ALL; dials.pace('built', 9); dials.set('built', v); sel = Math.min(ALL - 1, Math.max(0, ALL - Math.ceil(v - 0.02))); return; }
@@ -480,8 +484,8 @@ function tell(i, p, piling, making, n) {
   put(title, 'textContent', name); tellTied(lead, text); put(so, 'textContent', note); put(where, 'textContent', at);
   so.style.display = piling || i === LAST && !fresh && !running ? '' : 'none';
   put(keeps, 'textContent', `${say(`keeps.${piling ? 'pile' : 'spot'}`)} ${say('guess', { what: say(`guesses.${piling ? 'pile' : 'spot'}`) })} ${[...MAKING.map(f => f.id).filter(id => (piling ? /hot|stand|floors|pits/ : /order|crystal|hot|stand|steps/).test(id)), ...(piling ? [] : ['sizes'])].map(id => say(`sources.${id}`)).join(' ')}`);
+  for (const b of Object.values(act)) b.hidden = true;
   act.make.hidden = !(piling && !running && making >= n - 0.02 && !hand?.moved && kindsNow().includes('film') && judgeOrder(kindsNow()).why === 'works');
-  act.build.hidden = act.door.hidden = act.up.hidden = act.down.hidden = act.onward.hidden = act.play.hidden = act.stay.hidden = act.works.hidden = act.redesign.hidden = act.reset.hidden = true;
   act.doer.hidden = piling || fresh || running || couple() || doerOf(STEPS[i]) === null;
   act.turn.hidden = !fresh; act.back.hidden = piling || fresh || running || !i; act.next.hidden = piling || fresh || running || i === LAST;
   act.what.hidden = piling || i !== LAST || fresh || running; act.spot.hidden = !piling; act.again.hidden = !piling || !n;
@@ -692,7 +696,7 @@ function drawScene(dt, under) {
   stage.setCamera(leanNow(dt, seat({ span: span * (1 + 0.35 * smooth(0, 1, under)), center: [f.side ?? 0, f.mid, 0], tilt: Math.max(0.05, tilt), turn: f.turn + dials.value('turn'), shade: 0.9, aside: [r.aside, (r.top + foot) / 2 / H0 - 0.5] }, fit, across, foot - r.top)));
   if (running && dials.value('t') === dials.target('t')) running = false;
   tellScene(w.i, w.p, sc.way.ids);
-  put(slider, 'value', String(dials.target('t')));
+  put(slider, 'value', String(dials[holds ? 'target' : 'value']('t')));
   off(stand, true); off(time, false); off(tray, true); off(dare, !invents || !!openNow()); document.body.classList.remove('piling');
   for (const l of labels) l.style.opacity = 0;
   for (const [f, b] of floorNames) { b.remove(); floorNames.delete(f); }
@@ -731,7 +735,7 @@ function drawInside(dt, nowMs, under) {
 
   tell(i, p, piling, making, n);
   if (piling) { const k = Math.min(n - 1, Math.floor(making)), kinds = kindsNow(); heat(kinds.slice(0, Math.ceil(making)).reduce((s, x) => Math.min(s, FLOORS[x].stands), Infinity), making < n && k >= 0 ? FLOORS[kinds[k]].made : null); } else heat(standsAt(p > 0.93 ? i + 1 : i), STEPS[i].heat);
-  put(slider, 'value', String(dials.target('t')));
+  put(slider, 'value', String(dials[holds ? 'target' : 'value']('t')));
   off(time, piling); off(tray, pl < 0.9); off(dare, pl < 0.9); document.body.classList.toggle('piling', piling);
 
   /* names on the picture */
