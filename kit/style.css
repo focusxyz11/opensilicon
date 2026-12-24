@@ -449,7 +449,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .big-ask { top: 50px; width: calc(100% - 30px); padding: 4px 6px; font-size: 23px; } .big-ask.long { font-size: 16.5px; line-height: 1.14; width: calc(100% - 24px); }
   /* a thing keeps the top of the page, its story the rest */
   .closer { left: 20px; right: 20px; top: 45%; bottom: 14px; width: auto; font-size: 15.5px; line-height: 1.45; } .closer-inside { margin: 0; }
-  body.tries .closer, body.tries:not(.stack) .closer { bottom: 142px; }
+  body.tries .closer { bottom: 174px; } body.tries:not(.stack) .closer { bottom: 142px; }
   .closer h2 { font-size: 32px; margin-bottom: 5px; } .closer .is { font-size: 16.5px; margin-bottom: 9px; } .closer p { margin-bottom: 6px; }
   #world .veil { background: linear-gradient(to top, var(--sky) 54%, transparent 62%); }
   body.near .spine { visibility: hidden; }
