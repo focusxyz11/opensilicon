@@ -177,6 +177,7 @@ const words = createWords(host, {
   onPull: pull,
   onTrouble: () => go(onIt(trouble(aim.made))),
   onMachine: made => { if (changed()) asItWas(); if (made || aim.made) go(onIt(aimed(), made)); },
+  onEye: made => { eyed = made; },
   visit,
   onKeep: () => save(visit),
   onStep: layer,

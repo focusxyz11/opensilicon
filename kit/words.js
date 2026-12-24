@@ -61,8 +61,8 @@ export const whereabouts = a => [word(`${a.place}.rail`), ...standingOf(a)].join
 const standingOf = a => [word(`lab.levels.${a.level}.name`), ...(a.follow ? [word(`lab.follow.${a.follow}.now`)] : []), ...(a.machine !== 'today' ? [word(`${a.machine}.rail`)] : [])];
 
 /* onPull(k, value): a number was pulled. onGo(address): go there, while looking. onRead(on). onName(id): light a thing. onThing(to): close to a thing, or, if it is close already, back from it.
-   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is. onMachine(i): the same layer in another machine. onStep(i): to a layer. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
-export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onMachine, onStep, onLeave, visit, onKeep }) {
+   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is. onMachine(i): the same layer in another machine; onEye(i or null): it is pointed at. onStep(i): to a layer. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
+export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onMachine, onEye, onStep, onLeave, visit, onKeep }) {
   const button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
   /* the caption: what may be trusted opens above it */
   const top = el('header', 'caption'), level = el('p', 'level-line'), stands = el('span', 'stands'), levelAt = el('b'), levelName = el('b'), levelQ = el('span'), trust = button('trust', '', () => { const on = keeps.classList.toggle('on'); trust.setAttribute('aria-expanded', on); }), keeps = el('p', 'keeps');
@@ -78,6 +78,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   const trouble = el('p', 'trouble'), troubleAt = el('b'), troubleWhy = el('span'), there = button('there big-go', word('lab.closer.there'), () => onTrouble());
   /* and beside it another machine: the one that is an answer to it, asked as a question */
   const other = button('other', '', () => onMachine(Number(other.dataset.to)));
+  for (const [e, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) other.addEventListener(e, () => onEye(on ? Number(other.dataset.to) : null));
   trouble.append(troubleAt, ' ', troubleWhy);
   acts.append(there, other, read, follow);
   /* what is told between two layers: what the one is in the other. And what one word takes at the layer in view, on its plate and inside it */
