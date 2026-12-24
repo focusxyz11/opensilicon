@@ -14,7 +14,7 @@ export default {
         'Is that a good machine? It depends on what you count. A million words cost {costToday}, and only {costPower} of that is for power. And about every {slipsToday} years, by our guess, a number in a package turns wrong, and nobody notices. Beside the picture the machines are judged by one of these at a time: click the words over their numbers for the next.',
         'Nobody drew these eight layers in one go. Each was an answer to a problem of its time, and nothing says that the next computer must have the same ones.'
       ],
-      turn: 'Two layers can be changed by hand: the Package and the Switch. Move the problem. Where does it go?',
+      turn: 'Go to a layer and change it by hand. Move the problem. Where does it go?',
       asks: [
         'Why do the calculators wait?',
         'What is it doing up there?',

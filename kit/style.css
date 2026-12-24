@@ -295,7 +295,7 @@ body.stack:not(.whole) .control:not(.has-change) .run[aria-pressed="true"] { ord
 .run.changed:hover b { text-decoration: none; }
 .alive { margin: 5px 0 0; font-size: 13px; color: var(--quiet); transition: opacity 0.25s, color 0.2s; }
 .alive.few { color: var(--heat); }
-.control:not([data-what="supply"]) .alive, .control[data-what="daring"] .race, .control[data-what="carries"] .race { display: none; }
+.control:not([data-what="supply"]) .alive, .control.alone .race { display: none; }
 .run[hidden] { display: none; }
 .less .run i { background: color-mix(in srgb, var(--heat) 40%, transparent); }
 .less .run[aria-pressed="true"] i { background: var(--heat); }
