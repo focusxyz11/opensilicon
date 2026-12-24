@@ -10,7 +10,7 @@
    the order its words ask them, and pull, what the one control changes there if it is not the voltage.
    At Real a place may also be followed through: `follow` lists what (FOLLOWS), and the levels where it has its own words
    there; at the others it says what it says at Real. That is `place/level+heat`.
-   asks: the big questions that can be met at a place, one at a time, in words, another the next time; one that is
+   asks: the big questions met at a place, one at a time, another the next time; one that is
    touched by what the visitor is doing comes first (`when`, below).
 
    And there is more than one machine (MACHINES). Every one but today's is an answer to one of its
