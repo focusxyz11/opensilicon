@@ -47,28 +47,24 @@ export default {
       ],
       turn: 'Find two numbers where one carry has to run through every digit. Then lower the voltage and watch it go.',
       asks: [
-        'Can the numbers keep up with it?',
         'What does one gate do?',
-        'What does all this cost, beside the fetching?'
+        'Can the numbers keep up with it?'
       ],
       keeps: 'Every gate, what it answers and when. Drawn about {addLarge} times too large beside the city, and slowed down very far.',
       guess: 'How the gates lie, and that every gate takes equally long. Real adders are larger, and work out several carries at once.'
     },
     idea: {
       name: 'Which of the two waits?',
-      lead: 'Numbers come, adders use them. Open a lane, or add an adder.',
+      lead: 'Numbers come, adders use them. Open a lane; take an adder away.',
       body: [
-        'Numbers come down [[the road|lanes]] in pairs. An [[adder|adders]] takes one pair, adds it, and is free for the next. Whichever there is less of sets the pace, and the other one waits. What waits is grey.',
-        'Numbers never come evenly. So between the two lies [[a waiting room|room]]: memory, close to the adders. It fills in a gust and feeds the adders in a lull. When it is full, the road has to stand still. Memory on the chip is this room, and nothing else.',
-        'The whole machine is this picture once more. At the Package numbers come from memory down a road, and behind it stand far more adders than the road can feed. That is what holds it up today.'
+        'Numbers or [[adders]]: whichever is fewer sets the pace. The other one waits, and turns grey.',
+        'Numbers come in gusts, so there is [[a waiting room|room]]: memory on the chip is just that. When it is full, [[the road|road]] stops.',
+        'The whole machine is this again: at the Package, far more adders wait than the road can feed.'
       ],
-      turn: 'Can you set the two so that neither of them ever waits?',
-      asks: [
-        'Where does the whole machine wait like this?',
-        'How large is the waiting room on a real chip?'
-      ],
-      keeps: 'The law: numbers come, wait, are used, and none gets lost. Every one is followed, beat by beat.',
-      guess: 'How the gusts come, how much the waiting room holds, and that every sum takes one beat. Size is given up.'
+      turn: 'Can you set it so that neither ever waits?',
+      asks: ['Where does the whole machine wait?', 'How much of a chip is this room?'],
+      keeps: 'The law. What came was used, or waits.',
+      guess: 'The gusts, the size of the room, one beat for a sum.'
     }
   },
   follow: {
@@ -113,14 +109,13 @@ export default {
     other: 'the other: {n}',
     answer: 'the answer: {n}',
     carry: 'the carry',
-    lanes: 'the road',
-    room: 'the waiting room',
-    adders: 'the adders'
+    room: 'waiting room',
+    adders: 'adders'
   },
   waiting: {
-    adders: 'Coming: {come}. Adders: {adders} · the adders wait {idle} of the time',
-    road: 'Coming: {come}. Adders: {adders} · the road waits {stopped} of the time',
-    both: 'Coming: {come}. Adders: {adders} · the adders wait {idle} of the time, the road {stopped}'
+    adders: 'Lanes: {come}, adders: {adders} · the adders wait {idle} of the time',
+    road: 'Lanes: {come}, adders: {adders} · the road waits {stopped} of the time',
+    both: 'Lanes: {come}, adders: {adders} · the adders wait {idle} of the time, the road {stopped}'
   },
   adding: {
     still: '{a} + {b} · the answer still reads {sum}',
@@ -129,14 +124,10 @@ export default {
     none: '{a} + {b} = {sum} · nothing to carry'
   },
   parts: {
-    lanes: { name: 'a lane of the road', line: 'Click to close it.' },
-    lanesNone: { name: 'room for a lane', line: 'Click, and more numbers come.' },
-    lanesLast: { name: 'the last lane', line: 'Click beside it to open another.' },
-    adders: { name: 'an adder', line: 'Blue while it adds, grey while it waits. Click to take it away.' },
-    addersNone: { name: 'room for an adder', line: 'Click to put one here.' },
-    addersLast: { name: 'the last adder', line: 'Click beside it to add another.' },
-    room: { name: 'the waiting room', line: 'Memory near the adders. Full, and the road stands still.' },
-    out: { name: 'the answers', line: 'One number for each pair.' },
+    lanes: { name: 'a lane', line: 'Click to open or close it. One stays.' },
+    adders: { name: 'room for an adder', line: 'Click to fill or clear it. One stays.' },
+    room: { name: 'the waiting room', line: 'Once it is full, the road stops.' },
+    out: { name: 'the answers', line: 'One for two numbers.' },
     road: { name: 'the road', line: 'Short, and still the dear part.' },
     adder: { name: 'the adder', line: 'A step for each digit, eight of its {addSteps} drawn. The carry runs through them all.' },
     digit: { name: 'a digit, worth {n}', line: 'Click to flip it.' },

@@ -7,6 +7,7 @@
 import { mulberry } from './copies.js';
 
 export const MOST = 6, ROOM = 12, ROWS = 2, BEATS = 4000;
+const SEEN = 6;   // rows of the road that are followed ahead
 const GUST = 8;   // rows of a gust, and of the lull that comes before or after it
 
 const roll = (a, b) => mulberry(a * 7919 + b * 104729 + 17)();
@@ -15,22 +16,39 @@ function thick(row) { const g = Math.floor(row / GUST), two = Math.floor(g / 2),
 /* whether a pair stands on the road in this lane, in this row */
 export const stands = (lane, row) => roll(lane + 1, row) < thick(row);
 
-export const START = { row: 0, passed: [], waiting: 0 };
-/* one beat on from `was`: { row: the one at the door, passed: its lanes that are in already, waiting }. lanes: which are
-   open. Also what happened: came, the pairs that came in, { lane, row }; taken; and whether the road had to stop */
+export const START = { row: 0, passed: [], seats: [], came: [], taken: [], stopped: false };
+/* one beat on from `was`: { row: the one at the door, passed: its lanes that are in already, seats: the places in the
+   room that are taken, counted from the adders }. lanes: which are open; adders: who they are, in the order they are asked.
+   And what happened: came, the pairs that came in, { lane, row, seat }; taken, { seat, by }; stopped, whether the road had to
+   stop. Who sat down last is taken first, so those who wait are one heap, that grows back to the road */
 export function beat(was, lanes, adders) {
-  const taken = Math.min(adders, was.waiting), came = [];
-  let { row, passed } = was, waiting = was.waiting - taken, stopped = false;
+  const seats = [...was.seats].sort((a, b) => a - b), taken = adders.slice(0, seats.length).map(by => ({ seat: seats.pop(), by })), came = [];
+  let { row, passed } = was, stopped = false;
   for (let n = 0; n < ROWS && !stopped; n++) {
-    for (const lane of lanes) if (!passed.includes(lane) && stands(lane, row)) { if (waiting < ROOM) { came.push({ lane, row }); passed = [...passed, lane]; waiting++; } else stopped = true; }
+    for (const lane of lanes) if (!passed.includes(lane) && stands(lane, row)) {
+      if (seats.length === ROOM) { stopped = true; continue; }
+      let seat = 0; while (seats.includes(seat)) seat++;
+      seats.push(seat); came.push({ lane, row, seat }); passed = [...passed, lane];
+    }
     if (!stopped) { row++; passed = []; }
   }
-  return { row, passed, waiting, came, taken, stopped };
+  return { row, passed, seats, came, taken, stopped };
+}
+/* where every pair is when `u` of a beat has gone by, 0 to 1: { lane, ahead } on the road, so many rows from the door, those
+   in sight; { lane, seat, since } come in, since so much of a beat; { seat } waiting; { seat, by, since } taken */
+export function pairs(was, now, u, lanes) {
+  const road = was.row + Math.min(now.row - was.row, u * ROWS), out = now.taken.map(q => ({ ...q, since: u })), since = c => u - (c.row - was.row) / ROWS;
+  for (const lane of lanes) for (let row = was.row; row < road + SEEN; row++) {
+    const c = now.came.find(q => q.lane === lane && q.row === row);
+    if (stands(lane, row) && !(row === was.row && was.passed.includes(lane)) && !(c && since(c) >= 0)) out.push({ lane, ahead: row - road });
+  }
+  for (const seat of now.seats) { const c = now.came.find(q => q.seat === seat); if (!c) out.push({ seat }); else if (since(c) >= 0) out.push({ lane: c.lane, seat, since: since(c) }); }
+  return out;
 }
 /* the whole course, beat by beat */
 export function course(come, adders, beats = BEATS) {
-  const lanes = [...Array(come).keys()], out = [];
-  for (let k = 0, now = START; k < beats; k++) out.push(now = beat(now, lanes, adders));
+  const some = n => [...Array(n).keys()], lanes = some(come), by = some(adders), out = [];
+  for (let k = 0, now = START; k < beats; k++) out.push(now = beat(now, lanes, by));
   return out;
 }
 
@@ -46,7 +64,7 @@ export default {
   /* waits: the one that waits, `adders` or `road`, or `both` where neither waits far more than the other */
   run({ come, adders }) {
     const all = course(Math.round(come), Math.round(adders)), sum = f => all.reduce((n, b) => n + f(b), 0) / BEATS;
-    const done = sum(b => b.taken), idle = 100 * (1 - done / Math.round(adders)), stopped = 100 * sum(b => (b.stopped ? 1 : 0)), full = 100 * sum(b => b.waiting) / ROOM;
+    const done = sum(b => b.taken.length), idle = 100 * (1 - done / Math.round(adders)), stopped = 100 * sum(b => (b.stopped ? 1 : 0)), full = 100 * sum(b => b.seats.length) / ROOM;
     const waits = idle > 4 * stopped ? 'adders' : stopped > 4 * idle ? 'road' : 'both';
     return { values: { idle, stopped, done, full }, waits, verdict: `The adders stand idle ${idle.toFixed(0)}% of the time, and the road stops in ${stopped.toFixed(0)}% of the beats.`, tradeoffs: ['More adders than numbers stand idle; more numbers than adders stand on the road.'] };
   }

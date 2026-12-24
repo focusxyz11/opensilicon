@@ -1,0 +1,95 @@
+/* The Block as an idea: numbers come in gusts, wait, are used, and none gets lost; whichever is less sets the pace and the
+   other one waits; and the picture plays that course, and only what the hand has set. */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import waiting, { MOST, ROOM, ROWS, BEATS, START, beat, course, pairs, stands } from '../engines/waiting.js';
+import { runEngine, checkEngine } from '../engines/contract.js';
+import { view, createAdder } from '../places/blocks/adder.js';
+import { createBoxes } from '../kit/boxes.js';
+import * as THREE from '../kit/vendor/three.min.js';
+import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
+
+const all = [1, 2, 3, 4, 5, 6], at = (come, adders) => runEngine(waiting, { come, adders }), of = (come, adders) => at(come, adders).values;
+
+test('nothing gets lost: what came was used, or waits; and the room never holds more than it can', () => {
+  assert.deepEqual(checkEngine(waiting, 'waiting'), []);
+  for (const come of all) for (const adders of all) {
+    let came = 0, used = 0, row = 0;
+    for (const b of course(come, adders, 600)) {
+      came += b.came.length; used += b.taken.length;
+      assert.equal(came, used + b.seats.length);
+      assert.ok(b.seats.length <= ROOM && new Set(b.seats).size === b.seats.length && b.taken.length <= adders);
+      if (b.stopped) assert.equal(b.seats.length, ROOM, 'the road stops only when there is no room');
+      assert.equal(b.stopped, b.row - row < ROWS); row = b.row;
+    }
+  }
+});
+
+test('on average one pair a beat comes down each lane, in gusts, and the same every time', () => {
+  const thick = [];
+  for (let g = 0; g < 200; g++) { let n = 0; for (let r = 0; r < 8; r++) for (let l = 0; l < MOST; l++) n += stands(l, g * 8 + r) ? 1 : 0; thick.push(n / 48); }
+  assert.ok(Math.abs(thick.reduce((a, b) => a + b) / 200 - 0.5) < 0.02);
+  assert.ok(thick.some(x => x > 0.8) && thick.some(x => x < 0.2), 'gusts and lulls');
+  assert.deepEqual(course(3, 3, 50), course(3, 3, 50));
+});
+
+test('whichever is less sets the pace, the other one waits, and at equal numbers both do', () => {
+  for (const come of all) for (const adders of all) {
+    const v = of(come, adders), { waits } = at(come, adders);
+    assert.ok(v.done <= Math.min(come, adders) * 1.02 && v.done > Math.min(come, adders) * 0.8, `${come}, ${adders}: ${v.done}`);
+    assert.ok(v.idle > 0.5 || v.stopped > 0.5, `${come} and ${adders}: one of the two always waits`);
+    if (come === adders) { assert.ok(v.idle > 1 && v.stopped > 1, `${come} each: ${v.idle}, ${v.stopped}`); assert.equal(waits, 'both'); }
+    if (come < MOST) { const more = of(come + 1, adders); assert.ok(more.idle < v.idle + 1e-9 && more.stopped >= v.stopped && more.full >= v.full, 'more numbers: the adders wait less, the road more'); }
+    if (adders < MOST) { const more = of(come, adders + 1); assert.ok(more.idle >= v.idle && more.stopped <= v.stopped, 'more adders: the other way round'); }
+  }
+  assert.equal(at(1, 5).waits, 'adders'); assert.equal(at(5, 1).waits, 'road');
+  assert.ok(BEATS >= 1000);
+});
+
+test('at every moment of a beat the picture has each pair once, where the course says', () => {
+  const lanes = [0, 1, 2, 3];
+  let was = START, now = beat(was, lanes, [2, 3]);
+  for (let k = 0; k < 200; k++) {
+    for (const u of [0, 0.3, 0.6, 0.999]) {
+      const list = pairs(was, now, u, lanes), inside = list.filter(p => p.seat !== undefined && p.by === undefined), late = list.filter(p => p.seat === undefined && p.ahead < 0);
+      assert.ok(inside.length <= now.seats.length); assert.equal(late.length, 0, 'none runs past the door');
+      assert.equal(list.filter(p => p.by !== undefined).length, now.taken.length);
+      if (u === 0.999) assert.equal(inside.length, now.seats.length);
+    }
+    was = now; now = beat(was, lanes, [2, 3]);
+  }
+});
+
+const STEP = { level: 3, pace: 1, dt: 1 / 30, still: false, held: false, wide: 900, deep: 1, heat: 0 };
+const make = () => { const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, a = createAdder(stage, createBoxes(stage)); a.update(STEP); return a; };
+const run = (a, n, more) => { for (let i = 0; i < n; i++) a.update({ ...STEP, ...more }); }, set = a => a.telling().text.split('·')[0];
+
+test('a hand opens lanes and puts adders down, the last of each stays, and nothing it set changes by itself', () => {
+  for (const still of [false, true]) {
+    const a = make(), first = set(a);
+    run(a, 900, { still }); assert.equal(set(a), first);
+    assert.match(a.telling().text, /1.*5.*adders wait 80%/, 'at first the adders wait, as in the machine of today');
+    for (const i of [0, 1, 3, 4, 5]) a.flip('lanes', i);
+    for (const i of [0, 1, 2, 3, 4]) a.flip('adders', i);
+    assert.match(a.telling().text, /6.*1.*road waits/, 'the last adder stays');
+    const mine = a.telling().text; run(a, 900, { still }); assert.equal(a.telling().text, mine);
+    a.flip('adders', 4); assert.equal(a.telling().text, mine);
+  }
+});
+
+test('the one adder and this are one picture: the view only draws back, and all of it stands clear of the words', () => {
+  const how = { most: 914, least: 0, middle: 720, unit: 800 }, room = [255, 172, 1270, 595], a = make();
+  a.update({ ...STEP, level: 2 });
+  let last = view(room, how); const first = last.span;
+  for (let level = 2.02; level <= 3.001; level += 0.02) {
+    a.update({ ...STEP, level: Math.min(3, level) });
+    const v = view(room, how);
+    assert.ok(v.span >= last.span && v.span < last.span * 1.12 && Math.abs(v.tilt - last.tilt) < 0.02, `${level}`);
+    if (level > 2.06 && level < 2.94) assert.equal(a.labels().length, 0, 'no name stands while it goes');
+    last = v;
+  }
+  assert.ok(last.span > 4 * first);
+  assert.deepEqual(a.labels().map(l => l.id), ['road', 'room', 'adders']);
+  a.update({ ...STEP, level: 2 }); assert.ok(a.labels().some(l => l.id === 'answer'), 'and back');
+});
