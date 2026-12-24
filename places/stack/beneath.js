@@ -4,42 +4,60 @@
    Kept as the engine has it (engines/data/beneath.js): how many pieces, how many banks, and how much of the room the controls take. */
 
 import { chance, mix, smooth, createBalls, works } from './parts.js';
-import { controls, MOST, PIECES } from '../../engines/data/beneath.js';
+import { controls, MOST } from '../../engines/data/beneath.js';
+import { pileAt, ROOM, MOST_WARM, LOWEST, HIGHEST } from '../../engines/warm.js';
 import { visitorsOwn } from '../../kit/visit.js';
 
 const shareNow = () => controls(visitorsOwn().ways ?? MOST);
 
 /* Package: today's sheet and today's big chip, and at its sides, in six places, pieces lying on each other: memory, and under each
-   the chip that adds */
+   the chip that adds. The visitor says how many lie on each other, and the memory turns red as it gets warm, the lowest first; the
+   colour is the engine's (engines/warm.js) */
+const redOf = c => smooth(ROOM + 20, MOST_WARM, c);
 function package_(stage, group, b) {
   b.add('board', -46, 46, 0, 1.2, -20, 20);
   b.add('silicon', -43, 43, 1.2, 1.9, -17.8, 17.8);
-  const y = 1.9, die = [-15.5, 15.5, -14.5, 14.5], cells = [], hands = [], roads = [], sides = [-1, 1], EACH = PIECES / 6, tall = 1.72;
+  const y = 1.9, die = [-15.5, 15.5, -14.5, 14.5], cells = [], hands = [], roads = [], sides = [-1, 1], tall = 1.72, piles = [], layers = Array.from({ length: HIGHEST }, () => []), full = new Map();
   b.add('dark', die[0] - 0.8, die[1] + 0.8, y, y + 1.6, die[2] - 0.8, die[3] + 0.8);
   for (let i = 0; i < 12; i++) for (let k = 0; k < 12; k++) { const w = 2.53, d = 2.24, x = die[0] + i * w + (i > 5 ? 0.7 : 0), z = die[2] + k * d + Math.floor(k / 3) * 0.7; cells.push(b.add('wait', x + 0.16, x + w - 0.16, y + 1.6, y + 2.3, z + 0.16, z + d - 0.16)); }
   for (const s of sides) for (let k = -1; k <= 1; k++) {
     const cz = k * 11.4, x0 = s < 0 ? -41.6 : 26.4, x1 = x0 + 15.2;
     b.add('contact', x0, x1, y, y + 0.5, cz - 4.7, cz + 4.7);
-    for (let f = 0; f < EACH; f++) { const y0 = y + 0.5 + f * tall; for (let c = 0; c < 8; c++) hands.push(b.add('work', x0 + 0.2 + c * 1.85, x0 + 1.95 + c * 1.85, y0, y0 + 0.62, cz - 4.6, cz + 4.6)); b.add('memory', x0 + 0.3, x1 - 0.3, y0 + 0.68, y0 + 1.6, cz - 4.4, cz + 4.4); }
+    for (let f = 0; f < HIGHEST; f++) { const y0 = y + 0.5 + f * tall; for (let c = 0; c < 8; c++) { hands.push(b.add('work', x0 + 0.2 + c * 1.85, x0 + 1.95 + c * 1.85, y0, y0 + 0.62, cz - 4.6, cz + 4.6)); layers[f].push(hands.at(-1)); } piles.push({ f, n: b.add('memory', x0 + 0.3, x1 - 0.3, y0 + 0.68, y0 + 1.6, cz - 4.4, cz + 4.4) }); layers[f].push(piles.at(-1).n); }
     for (let r = -3; r <= 3; r++) { const z = cz + r * 1.1; roads.push({ s, z }); b.add('copper', s < 0 ? -26.4 : 16.3, s < 0 ? -16.3 : 26.4, y, y + 0.16, z - 0.16, z + 0.16); }
   }
   b.done();
-  const n = 9, run = createBalls(stage, group, n, 'moves'), high = y + 0.5 + EACH * tall;
+  const n = 9, run = createBalls(stage, group, n, 'moves'), topOf = h => y + 0.5 + h * tall;
+  for (const l of layers) for (const n of l) full.set(n, b.box(n));
+  const memory = sides.map(s => [s < 0 ? -41.6 : 26.4, s < 0 ? -26.4 : 41.6, y, 0, -16.1, 16.1]), piece = [26.4, 41.6, 0, 0, 6.7, 16.1], spots = [
+    { id: 'memory', name: 'memory', boxes: memory, at: [-34, 0, 2] },
+    { id: 'lowest', name: 'lowest', boxes: sides.map(s => [s < 0 ? -41.8 : 26.2, s < 0 ? -26.2 : 41.8, y + 0.5, y + 0.5 + tall, -16.3, 16.3]), at: [-34, y + 1, 16.4], down: true },
+    { id: 'road', name: 'road', boxes: sides.map(s => [s < 0 ? -26.4 : 16.3, s < 0 ? -16.3 : 26.4, y, y + 1.1, -16, 15.6]), at: [21.4, y + 1, 11.4] },
+    { id: 'rest', name: 'rest', boxes: [[die[0] - 0.8, die[1] + 0.8, y, y + 2.4, die[2] - 0.8, die[3] + 0.8]], at: [0, y + 2.4, 10] },
+    { id: 'piece', boxes: [piece], at: [34, 0, 13], door: true }
+  ], door = { at: [34, 0, 11.4], wide: 15.6 };
+  /* how high the piles stand: a piece more settles on them, and one less goes, while the names and the way in stay on top */
+  let stands = null, sure = 0;
+  const stand = h => {
+    for (let f = 0; f < HIGHEST; f++) { const k = smooth(0, 1, h - f); for (const n of layers[f]) { const [x0, x1, y0, y1, z0, z1] = full.get(n), up = (1 - k) * 5, m = [(x0 + x1) / 2, (z0 + z1) / 2]; b.set(n, k > 0.01 ? [mix(m[0], x0, Math.min(1, k * 3)), mix(m[0], x1, Math.min(1, k * 3)), y0 + up, y1 + up, mix(m[1], z0, Math.min(1, k * 3)), mix(m[1], z1, Math.min(1, k * 3))] : null); } }
+    const top = topOf(h);
+    for (const m of memory) m[3] = top;
+    Object.assign(piece, { 2: top - tall, 3: top }); door.at[1] = spots[0].at[1] = spots[4].at[1] = top;
+  };
+  stand(stands = LOWEST);
   return {
-    update(t, { made = 0.2 }) {
+    update(t, { made = 0.2, high = LOWEST, hottest = ROOM, dt = 0, still }) {
+      if (Math.abs(high - stands) > 1e-3) { stands += Math.sign(high - stands) * Math.min(Math.abs(high - stands), still ? 9 : Math.max(dt, 0.004) * 2.6); stand(stands); }
+      sure += (redOf(hottest) - sure) * (still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / 0.35));
+      const warm = pileAt(hottest, high), most = redOf(hottest) || 1;
+      for (const p of piles) b.tint(p.n, 'memory', 'warm', sure * (redOf(warm[Math.min(p.f, high - 1)]) / most));
       for (let i = 0; i < n; i++) { const r = roads[(i * 5) % roads.length], u = i % 2 ? 1 - (t * 0.3 + chance(i, 1)) % 1 : (t * 0.3 + chance(i, 1)) % 1; run.put(i, r.s * mix(26.2, 16.4, u), y + 0.5, r.z, 0.36); }
       run.send();
       cells.forEach((c, i) => b.tint(c, 'wait', 'work', works(i, t, 0.02)));
       hands.forEach((c, i) => b.tint(c, 'wait', 'work', works(i, t, Math.max(0.55, made))));
       b.send();
     },
-    spots: [
-      { id: 'memory', name: 'memory', boxes: sides.map(s => [s < 0 ? -41.6 : 26.4, s < 0 ? -26.4 : 41.6, y, high, -16.1, 16.1]), at: [-34, high, 12] },
-      { id: 'road', name: 'road', boxes: sides.map(s => [s < 0 ? -26.4 : 16.3, s < 0 ? -16.3 : 26.4, y, y + 1.1, -16, 15.6]), at: [21.4, y + 1, 11.4] },
-      { id: 'rest', name: 'rest', boxes: [[die[0] - 0.8, die[1] + 0.8, y, y + 2.4, die[2] - 0.8, die[3] + 0.8]], at: [0, y + 2.4, 10] },
-      { id: 'piece', boxes: [[26.4, 41.6, high - tall, high, 6.7, 16.1]], at: [34, high, 13], door: true }
-    ],
-    door: { at: [34, high, 11.4], wide: 15.6 }
+    spots, door
   };
 }
 

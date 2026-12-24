@@ -40,7 +40,7 @@ export default {
     },
     cutaway: {
       name: 'What thinks is the skin',
-      lead: 'Nearly all of a chip only carries it. Pull the skin apart.',
+      lead: 'Most of a chip only carries it. Pull the skin apart.',
       body: [
         'A piece is cut out of the middle of the chip. The pale block is [[silicon]]. On top lies a line, and that line is everything: eighteen layers of wire, and under them, thinner still, [[the switches|switches]].',
         'True to size, you cannot see them. They are about {switchLayers} layers of atoms high. The silicon under them is about {switchUnder} times as thick, and does no thinking at all: it holds them up, and lets their heat out.',

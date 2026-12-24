@@ -2,6 +2,8 @@
    the engine contract every number in the frame goes through. */
 
 import wait, { ROAD, FITS } from '../engines/wait.js';
+import warm, { pileAt, OFTEN, MOST_WARM, PLACES, ROOM } from '../engines/warm.js';
+import { PIECE } from '../engines/data/beneath.js';
 import { V_TOP } from '../engines/clock.js';
 import { figure } from '../engines/data/facts.js';
 import { ORDER } from '../engines/data/rule-order.js';
@@ -158,4 +160,15 @@ test('the 256 rules lie so that neighbours look alike, and a hand that goes acro
   const seen = ORDER.map(() => null), look = r => (seen[r] ??= (() => { const { picture, fresh } = runEngine(ruleEngine, { rule: r }), v = new Float32Array(16 * 7); for (let j = 0; j < 42; j++) for (let k = 0; k < 128; k++) if (picture[j][k]) v[Math.floor(j / 6) * 16 + (k >> 3)] += (0.12 + 0.68 * fresh[j][k]) / 48; return v; })());
   const jump = (a, b) => look(a).reduce((s, v, i) => s + Math.abs(v - look(b)[i]), 0) / 112, mean = list => list.slice(1).reduce((s, r, i) => s + jump(list[i], r), 0) / 255;
   assert.ok(mean(ORDER) < 0.4 * mean([...Array(256).keys()]), 'far calmer than in the order of their numbers');
+});
+
+test('a pile of memory with adders under it: higher is warmer, too warm holds it up, and the best height depends on the work', () => {
+  const F = (id, k) => figure(id, k).value, at = (answers, high) => { const r = runEngine(wait, { answers, machine: 2, high }); return { ...r.values, limit: r.limit }; }, HEIGHTS = [4, 5, 6, 7, 8], best = n => HEIGHTS.reduce((a, b) => (at(n, b).all > at(n, a).all ? b : a));
+  for (const n of [1, 8, 32, 64, 95]) { let last = 0; for (const h of HEIGHTS) { const v = at(n, h); assert.ok(v.hottest >= last && v.hottest <= MOST_WARM + 1e-6, `${n} answers, ${h} high`); last = v.hottest; assert.equal(v.limit === 'hot', v.hottest > MOST_WARM - 1e-6); } }
+  assert.equal(best(1), HEIGHTS.at(-1), 'with little to do, as high as it goes'); assert.ok(best(95) < best(32), 'with much to do, a lower pile writes more');
+  /* the pile's own temperatures fall from the lowest up, and none is cooler than the room */
+  const pile = pileAt(90, 8); assert.equal(pile[0], 90); assert.ok(pile.every((t, k) => !k || (t < pile[k - 1] && t > ROOM)));
+  /* two studies of such piles say how much heat they bear, for each mm² and under 85 °C: this law lies at the upper end, and says so in words */
+  const bears = (OFTEN - ROOM) / ((runEngine(warm, { heat: 100, high: 4 }).values.hottest - ROOM) / (100 / (PLACES * PIECE))), strict = F('heat-under-memory', 'heat') / F('heat-under-memory', 'area'), mild = F('heat-through-chips', 'bears');
+  near(strict / bears, 0.55, 0.05, 'the stricter study: about half'); near(mild / bears, 0.94, 0.05, 'the milder one: nearly as much');
 });

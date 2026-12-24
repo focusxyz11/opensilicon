@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 31 addresses built**, 3 machines, 24,541 words, one language, 54 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 31 addresses built**, 3 machines, 25,149 words, one language, 65 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -28,8 +28,8 @@ Heat can be followed through every place marked in the last column: 13 findings 
 | Machine | Its problem | Layers it changes |
 | --- | --- | --- |
 | Today's machine | Package: Numbers arrive too slowly.<br>Package: Its memory is full: no more answers fit.<br>Chip: The calculators have the most to do.<br>Chip: All the other work of the chip takes longest now.<br>Switch: The switches are too slow now.<br>Switch: On too many chips the worst switch fails. | ○ |
-| Memory that adds | Package: The big chip's own work takes longest now.<br>Switch: Every adder is busy, and its switches are slow. | Package, Chip, Block, Switch |
-| Adders beneath | Package: The big chip's own work takes longest now.<br>Block: Even straight down, reading takes longest.<br>Block: There is too little room for adders.<br>Package: The memory is full. | Package, Chip, Block |
+| Memory that adds | Package: The big chip's own work takes longest.<br>Switch: Every adder is busy, and its switches are slow. | Package, Chip, Block, Switch |
+| Adders beneath | Package: The big chip's own work takes longest.<br>Block: Even straight down, reading takes longest.<br>Block: There is too little room for adders.<br>Package: The memory is full.<br>Package: It is too warm to go any faster. | Package, Chip, Block |
 
 Each goes through every layer: 19 findings more, at `place/stack~machine`.
 
@@ -37,7 +37,7 @@ Each goes through every layer: 19 findings more, at `place/stack~machine`.
 
 | Address | Our guess |
 | --- | --- |
-| `whole/stack` | That there are eight, and where one ends and the next begins. Every plate is drawn at a scale of its own. |
+| `whole/stack` | That there are eight, and where one ends and the next begins. Every plate is drawn at a scale of its own. How often a number turns wrong is borrowed from an older memory; what the other machines cost, and which of them would notice, nobody has said. |
 | `mind/stack` | The words, and how much each of them is looked at. A real one has many more layers. |
 | `mind/larger` | The sentences it learned from are ours. A real one looks back in many ways at once, and what each of them is for is mostly not known. |
 | `machine/stack` | Where things lie. In the real one some of them stand one above the other. |
@@ -91,10 +91,10 @@ Each goes through every layer: 19 findings more, at `place/stack~machine`.
 | `gate/stack~adds` | How much slower we draw it. |
 | `switch/stack~adds` | How thick and how long. Every factory keeps its recipe to itself. |
 | `atom/stack~adds` | That there are only two recipes. There are many, and some are being mixed. |
-| `whole/stack~beneath` | That it can be as large as this. Machines like it have been made small, and studied as large ones by calculation. That your line fits as many adders on a square millimeter as today's big chip has. How warm it gets is not worked out. |
+| `whole/stack~beneath` | That it can be as large as this. Machines like it have been made small, and studied as large ones by calculation. That your line fits as many adders on a square millimeter as today's big chip has. And how warm it gets, which is worked out simply: its package tells how. |
 | `mind/stack~beneath` | That all of its sums can move under the memory. |
-| `machine/stack~beneath` | That the box can keep it cool. We have not worked that out. |
-| `package/stack~beneath` | That four pieces lie on each other. Most that were built have one or two. |
+| `machine/stack~beneath` | That the coolers do as well here as on a package of today. |
+| `package/stack~beneath` | How warm it really gets. The heat is taken as even over the whole pile, and the cooler as good as one of today. One study, with its warmest spots, allows only about half as much heat, another nearly as much. Most piles that were built are one or two pieces high. |
 | `chip/stack~beneath` | How thick it all is. The copper is drawn far too long and far too thick, one for every 43. |
 | `blocks/stack~beneath` | How the adders are laid out, how many rows there are, and the time: slowed down very far. |
 | `gate/stack~beneath` | That it is no different from a gate in today's big chip. |
