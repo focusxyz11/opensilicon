@@ -27,7 +27,7 @@ import { pieceOf, leanTo, blend, createTrail } from './near.js';
 import { byKey, byName as spotNamed } from './things.js';
 import { ADDRESSES, PLACES, LAYERS, DIVE, INSIDE, FINDINGS, MACHINES, QUESTIONS, HOME, STACK, alike, askAt, asksOf, find, has, of, onStack, placeAt, placesOf, standing, SLIDERS } from '../lab/atlas.js';
 import { linksOf, splitThing, thingsAt, whereIs } from '../lab/things.js';
-import { load, save, elsewhere } from './visit.js';
+import { again, batchOf, beginsAt, elsewhere, freshAt, load, save } from './visit.js';
 import { valuesAt, jobAt, waitAt, volts, wide as roadOf, span as yearsOf } from '../lab/numbers.js';
 import { downOf, labelsOf, part, speak, speaking, storyOf, takesOf, word, wordsAt } from '../words/index.js';
 import { LEVEL_IDS, weightsAt } from './levels.js';
@@ -85,8 +85,8 @@ const changed = () => (set.road !== ROAD ? 'package' : set.supply !== DIALS.supp
 const waitsAt = answers => MACHINES.map((_, m) => waitAt(answers, m, m ? {} : { road: set.road, supply: set.supply }));
 let waits = waitsAt(set.answers), untouched = waits[0];   // how each machine does at that, and today's with nothing changed in it
 /* what this browser remembers, and what this visit draws: another batch of chips, unless a link names one (?batch=7) */
-const visit = load(), asked = Number(new URLSearchParams(location.search).get('batch'));
-const batch = asked >= 1 && asked <= 9999 ? Math.floor(asked) : 1 + Math.floor(Math.random() * 9999);
+const asked = Number(new URLSearchParams(location.search).get('batch')), visit = load(asked > 0), batch = visit.batch = batchOf(asked, visit.batch);
+save(visit);
 const threshold = runEngine(sky130).values.threshold, pushOf = supply => pushAt(asOld(supply), threshold);
 const fatesAt = supply => runEngine(copies, { supply, copies: set.copies, years: set.years, batch });
 let answer, lowest = [], lowKey = '';
@@ -242,7 +242,9 @@ function closeTo(id, hit = null) {
   else if (hit?.boxes?.length && !at.at.up && at.place !== 'gate') { const b = hit.boxes[0], own = m.boxes.length === 1 && ['chip', 'blocks'].includes(at.place) ? m.boxes[0] : null; m = { boxes: [own ? [b[0], b[1], Math.min(b[2], own[2]), Math.max(b[3], own[3]), b[4], b[5]] : b], rounds: [] }; }
   else if (hit?.at && spot.r) m = { boxes: [], rounds: [[...hit.at, spot.r]] };
   const key = hit?.key ?? spot.id;
-  close = forward = { address: at.address, id: spot.id, key: Object.keys(storyOf(at.place, key, at.machine)).length || key === spot.id ? key : spot.id, act: hit?.act ?? spot.act ?? null, fill: Object.fromEntries(Object.entries({ ...spot.fill, ...hit?.fill }).filter(([k, v]) => numbers[k] !== v)), asks: askedAt.startsWith(`${at.place} `) ? asksNow : asksOf(at.place)[0], met: visit.met, ...m, piece: pieceOf(m.boxes, m.rounds, aimAt, spot.entire), live: !hit?.boxes?.length && (at.level === 'idea' || (at.place === 'blocks' && at.level === 'larger')), now: hit?.now ?? spot.now, touches: touches(storyOf(at.place, spot.id, at.machine)) };
+  close = forward = { address: at.address, id: spot.id, key: Object.keys(storyOf(at.place, key, at.machine)).length || key === spot.id ? key : spot.id, act: hit?.act ?? spot.act ?? null, fill: Object.fromEntries(Object.entries({ ...spot.fill, ...hit?.fill }).filter(([k, v]) => numbers[k] !== v)), asks: askedAt.startsWith(`${at.place} `) ? asksNow : asksOf(at.place)[0], visit, ...m, piece: pieceOf(m.boxes, m.rounds, aimAt, spot.entire), live: !hit?.boxes?.length && (at.level === 'idea' || (at.place === 'blocks' && at.level === 'larger')), now: hit?.now ?? spot.now, touches: touches(storyOf(at.place, spot.id, at.machine)) };
+  visit.seen = again(visit.seen, `${at.address}.${spot.id}`); save(visit);
+  if (fresh === spot.id) fresh = null;
   closer.show(close);
   return true;
 }
@@ -521,12 +523,13 @@ for (const e of ['pointerdown', 'wheel', 'keydown']) addEventListener(e, () => {
    its door grows into the next. At the atoms it ends, everything stands out for a moment, and it begins again. Pointing at
    a layer keeps it there, and shows the piece of the layer above that it is */
 const STAY = 3, GO = 1.7, ALL = 3;   // seconds at a layer, on the way to the next, and with all of them at the end
-let story = { at: 0, t: 0 };
+let story = { at: 0, t: 0, begun: false }, begins = true;   // begun: it is being told; after a while at a layer it begins at another one (kit/visit.js); begins: it has not been told yet on this visit
 function tellStory(dt, { telling, held }) {
   const pace = Array(COUNT).fill(0), last = COUNT - 1;
-  if (!telling) return { active: null, linked: null, pace };
-  if (held !== null) story = { at: held, t: 0 }; else story.t += dt;
-  if (story.at < last ? story.t > STAY + GO : story.at === last ? story.t > STAY : story.t > ALL) story = { at: story.at > last ? 0 : story.at + 1, t: 0 };
+  if (!telling) { if (V('open') === 1) story.begun = false; return { active: null, linked: null, pace }; }
+  if (!story.begun) { story = { at: beginsAt(visit, begins ? null : Math.round(V('deep'))), t: 0, begun: true }; begins = false; named = null; held = null; visit.began = again(visit.began, story.at); save(visit); }   // the name that was clicked to go there is not pointed at any more
+  if (held !== null) Object.assign(story, { at: held, t: 0 }); else story.t += dt;
+  if (story.at < last ? story.t > STAY + GO : story.at === last ? story.t > STAY : story.t > ALL) Object.assign(story, { at: story.at > last ? 0 : story.at + 1, t: 0 });
   const active = story.at <= last ? story.at : null, going = story.t - STAY;
   if (active !== null) pace[active] = 1;
   /* on its way down; or, just arrived or pointed at, what this layer is a piece of */
@@ -578,7 +581,7 @@ function drawStack(dt, { up, aside, under: u = 0, hold = false }) {
   kit.applyStyle(paper, 0);
   kit.heat.value = 0; kit.bevel.value = 0.22;
   /* which layer moves: at the whole pile the one the story is at, or the one that changes; else the one that is open */
-  const held = named ?? overPlate, told = tellStory(dt, { telling: open === 0 && up === 1 && c.now === null && V('apart') > 0.98 && !still, held });
+  const held = named ?? (resting() ? null : overPlate), told = tellStory(dt, { telling: open === 0 && up === 1 && c.now === null && V('apart') > 0.98 && !still, held });
   if (open > 0) { told.active = aim.open ? Math.round(aim.deep) : Math.round(deep); told.pace = told.pace.map((_, i) => (i === low || i === Math.ceil(deep) || i === told.active ? 0.8 : 0)); }
   else if (c.now !== null) { told.active = c.now; told.pace[c.now] = 0.7; /* what changed above is why this one has to */
     const i = c.from === null ? null : Math.min(c.now - 1, c.from + Math.floor(clamp(c.u / 0.34, 0, 0.999) * (c.now - c.from))); if (c.down && i !== null && c.u < 0.62) told.linked = { i, show: 1, grow: smooth(0, 1, clamp(c.u / 0.34 * (c.now - c.from) - (i - c.from), 0, 1)) }; }
@@ -731,6 +734,7 @@ function answerTo(which, limit) {
   const next = MACHINES.findIndex((m, i) => i > which && m.answers === limit), to = next < 0 && which ? 0 : next;
   return to < 0 ? { other: null } : { other: to, asks: to ? word(`${MACHINES[to].id}.whatIf`) : word('lab.frame.back') };
 }
+let fresh = null;   // whoever comes back to a picture: the one thing in it whose name stands out, for they have not looked at it yet (kit/visit.js)
 let askedAt = '', asksNow = null, fetched = null;   // the question over the picture, and where and why it came
 let beat = 0, stay = 0, standingAt = '', stoodAt = '', plate = null, plateTo = null;   // plate: where the picture stands while reading (plateAt)
 let last = performance.now(), hash = '', drawnAs = [null, null], rested = 0;   // the two pictures as they were drawn last, and for how many frames nothing in them has moved
@@ -797,7 +801,11 @@ function tick(now) {
   /* stay at a place a little, and the browser keeps that you have been there */
   const settled = up > 0.5 ? up === 1 && (open === 0 || open === 1) && Number.isInteger(deep) && V('made') === aim.made : up === 0 && zoom === aim.zoom && Number.isInteger(level) && V('made') === aim.made;
   stoodAt = settled ? c.address : '';   // it has been drawn here, and stands still
-  if (c.address !== standingAt || !settled) { standingAt = c.address; stay = 0; } else if (!words.isOpen() && !question.now() && (stay += dt) > 1.6 && stay - dt <= 1.6) words.meet(c.address);
+  if (c.address !== standingAt || !settled) { standingAt = c.address; stay = 0; fresh = null; } else if (!words.isOpen() && !question.now()) {
+    const was = stay; stay += dt;
+    if (was <= 0.6 && stay > 0.6 && !close) fresh = freshAt(visit, c.address, frame.named());
+    if (was <= 1.6 && stay > 1.6) { visit.met = again(visit.met, c.address); save(visit); }
+  }
   frame.setFollow(V('heat') * (1 - Math.min(1, ask * 4.5)));
   words.keeps(`${fill(said.keeps)} ${word('lab.frame.guess', { what: fill(said.guess) })}`);
   frame.setLevel(up, level, builtAt(up > 0.5 ? here_ : placeAt(zoom), which), (up < 1 ? 1 : smooth(0.4, 1, open)) * (1 - Math.min(1, read * 2)) * (1 - Math.min(1, near * 2)));
@@ -819,7 +827,8 @@ function tick(now) {
   document.body.style.setProperty('--beside', column === null ? '600px' : `${Math.round(2 * (column - midOf(0)) - 24)}px`);   // at the whole stack the words end before the column begins
   /* one big question stands over the picture where the visitor stands still; what they are doing may bring up another */
   const doing = up > 0.5 ? 'looking' : follow ?? (answer.passes ? 'looking' : 'broken'), stands = !whole && (up > 0.5 ? settled : Math.abs(zoom - here_.zoom) < 0.012);
-  if (stands && askedAt !== `${c.place} ${doing}`) { askedAt = `${c.place} ${doing}`; asksNow = askAt(c.place, doing, visit.heard); visit.heard = [...visit.heard.filter(q => q !== asksNow), asksNow]; save(visit); }
+  if (whole && settled) askedAt = '';   // whoever comes back to a layer from the whole meets another one there
+  if (stands && askedAt !== `${c.place} ${doing}`) { askedAt = `${c.place} ${doing}`; asksNow = askAt(c.place, doing, visit.heard); visit.heard = again(visit.heard, asksNow); save(visit); }
   if (asksNow !== fetched) { fetched = asksNow; question.ready(asksNow); }
   frame.setQuestion(whole ? null : asksNow, stands ? (1 - Math.min(1, read * 2)) * (1 - Math.min(1, near * 2.5)) * (question.mine() ? 1 : 1 - Math.min(1, ask * 4.5)) : 0);
   document.body.style.setProperty('--read', read.toFixed(3));
@@ -838,6 +847,7 @@ function tick(now) {
     l.thing = thingNamed(l.id);
     if (near > 0 && forward && !((l.thing === forward.id ? !(l.on && forward.rounds.length) && beside(l.at, forward.piece.box) : forward.touches.includes(l.thing)) && l.px && l.px[0] < besideStory(plate)[2])) l.w *= 1 - near;
   }
+  { const l = fresh && labels.find(l => l.thing === fresh); if (l) l.fresh = true; }
   doing_ = labels.filter(l => l.is === 'does');
   frame.setLabels(labels, plate && cut);
   frame.setBars((B?.bars ?? []).map(b => ({ ...b, w: b.w * (1 - near) })));

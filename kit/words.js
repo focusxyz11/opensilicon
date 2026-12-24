@@ -133,8 +133,6 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     s.append(small);
     return s;
   }
-  /* a finding the visitor has stood at is kept by their browser, for Somewhere else */
-  function meet(address) { if (!visit.met.includes(address)) { visit.met.push(address); onKeep(); } }
   /* the order is the stack's own, and after today's machine the others, each from its top down, all on one side; at each new place the words change sides, and the big question of the one just read stands between */
   const between = [];
   route.map(find).forEach((a, i, all) => {
@@ -230,7 +228,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     if (!t) return;
     const a = find(t.address), s = sections.get(t.address), e = el('aside', 'page-thing'), inside = el('div'), refs = [...s.querySelectorAll(':scope > p .ref')].filter(r => r.dataset.ref === t.id), own = storyOf(a.place, t.key, a.machine), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine), ways = el('p', 'page-ways');
     inside.append(el('h4', '', said.name), tellThing(own, said.line));
-    for (const to of elsewhereOf(t.address, t.id, visit.met)) { const { address, id } = splitThing(to), b = find(address), name = part(b.place, id, {}, b.machine).name; ways.append(button('', name.includes('{') ? whereabouts(b) : `${name}, ${whereabouts(b)}`, () => onThing(to))); }
+    for (const to of elsewhereOf(t.address, t.id, visit)) { const { address, id } = splitThing(to), b = find(address), name = part(b.place, id, {}, b.machine).name; ways.append(button('', name.includes('{') ? whereabouts(b) : `${name}, ${whereabouts(b)}`, () => onThing(to))); }
     const made = madeLink(a.place, t.id, a.machine);
     if (made) ways.append(made);
     if (ways.children.length) inside.append(ways);
@@ -253,7 +251,6 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     go,
     page,
     set still(v) { still = v; },
-    meet,
     /* what this view keeps true, and what in it is our guess */
     keeps(text) { if (keeps.textContent !== text) keeps.textContent = text; },
     /* on to the next finding, or back, while reading */
