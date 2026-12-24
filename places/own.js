@@ -8,8 +8,11 @@
                      alone: 1 when nothing else of the inside is drawn, and between 1 and 0 while it is laid over what comes
                      next, seen from the same place. A thing left out stays as the way has it
      holds(zoom, level)   whether what is under the pointer is its to say
-     pick(o, d, values)   { ...part(place, id, values), boxes, proud, act }, or null; act: { go: an address } or { run: a
-                     function }, or what else kit/app.js knows (act)
+     pick(o, d, values)   { ...part(place, id, values), boxes, proud, act }, or null. act: what a click does, { go: an address }
+                          or { do: a function }, or what else kit/app.js knows (act)
+     grab({ o, d })       may be left out. What the hand has just taken hold of: a function that is told of every move, with
+                          { o, d, dx, dy }, the ray under the pointer and how many pixels it went; or null, and the drag
+                          turns the picture as it does everywhere
      labels()        [{ id, text, at, w }]
      bars()          [{ from, to, text, w }]
    state: { zoom, level, weights, style, heat, dt, still, held, into, away, small, size, unit, room, set, values, wait }.

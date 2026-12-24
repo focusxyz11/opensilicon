@@ -112,6 +112,27 @@ export const MAKING = [
     kind: 'claim', source: 'Electrek (March 2026)', url: 'https://electrek.co/2026/03/22/tesla-spacex-terafab-chip-factory/', verified: '2026-12-23', figures: {}
   },
   {
+    id: 'film-masks',
+    value: 'Two masks more than the chip needs anyway, where flash memory takes about ten',
+    detail: 'For one film of memory that changes its resistance, laid between the wires of a chip. Said of the memory of one maker, Weebit; two patents say the same of the kind.',
+    kind: 'claim', source: 'SemiWiki (December 2022)', url: 'https://semiwiki.com/?p=322306', verified: '2026-12-24',
+    figures: { masks: { value: 2, unit: 'masks' }, flash: { value: 10, unit: 'masks' } }
+  },
+  {
+    id: 'film-holds',
+    value: '17.5 million bits on a square millimeter',
+    detail: 'Counted on a chip one can buy (Nordic nRF54L15), whose memory of this kind TSMC made at 22 nm: one film, with its own share of switches under it.',
+    kind: 'measured', source: 'TechInsights', url: 'https://techinsights.com/ja/node/57665', verified: '2026-12-24',
+    figures: { bits: { value: 17.5, unit: 'million bits/mm²' } }
+  },
+  {
+    id: 'road-on-top',
+    value: '30 TB a second from memory stacked on the chip, where memory beside it gives 4',
+    detail: 'What a study by NVIDIA Research takes for memory of the usual kind stacked on a chip of 800 mm². With it eight minds answer 1.1 to 4.3 times as fast, calculated for 128 chips together. Nobody has measured such a road for a film that remembers.',
+    kind: 'simulated', source: 'Davies and others, arXiv (2025), tables 3 and 6', url: 'https://arxiv.org/abs/2507.14397', verified: '2026-12-24',
+    figures: { road: { value: 30, unit: 'TB/s' } }
+  },
+  {
     id: 'steps-in-all',
     value: 'A thousand steps or more, over months',
     detail: 'For an advanced chip.',

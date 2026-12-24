@@ -21,7 +21,7 @@ const UM = 1e3, MM = 1e6, LAST = ATLAS.find(p => p.id === 'chip').zoom, HERE = A
 const UP = 8 * MM, APART = 0.3 * MM;       // drawn: how far a stack is lifted off, and how far a stack is pulled apart at the cut
 const AROUND = 3.6 * MM;                   // drawn: how far to either side of the seam what is fine is drawn
 const LANES = 8;                           // drawn: the lanes a road is shown in
-const LINE = 3 * UM, STEP = 9 * UM;        // drawn: how thick a wire looks in the cut, nearly three times the real one, and how far the layers lie apart
+const LINE = 4.4 * UM, STEP = 10 * UM;     // drawn: how thick a wire looks in the cut, four times the real one, and how far the layers lie apart
 
 /* how it is looked at, whole and at the seam */
 export const FRAMES = { real: { span: 69 * MM, center: [0, -1.2 * MM, 4 * MM], tilt: 0.62, turn: 0.38 }, cutaway: { span: 2.05 * MM, center: [SEAM + 0.03 * MM, -0.56 * MM, 0], tilt: 0.17, turn: 0.15 } };
@@ -115,9 +115,10 @@ export function createPackage(stage, kit) {
   for (const [kind, name] of Object.entries(PAINT)) { const list = BLOCKS.filter(b => b[4] === kind && b[5] === (kind === 'logic' ? 1 : 0) || (kind === 'memory' && b[4] === kind && b[5] === 2 && b[1] - b[0] > 2e5)), m = kit.mesh(plan, list.length, paints[kind] = kit.copy(name), false); list.forEach((b, i) => kit.set(m, i, [b[0], b[1], 0, 14 * UM, b[2], b[3]])); kit.sent(m); }
   const faces = PLACES.map((p, i) => i).filter(i => !PLACES[i].blank);
 
-  /* what the hand has done: which stacks are off, and from which chip up the one at the seam is pulled apart */
-  const off = PLACES.map(() => 0), lift = PLACES.map(() => 0);
-  let split = null, opened = 0, openAt = 0, glass = 0, asked = 0, edge = 0, layers = 2, level = 0, zoomNow = -1, lit = null, values = {}, key = '';
+  /* what the hand has done: how far each stack is lifted off, 0 to 1, and from which chip up the one at the seam is pulled
+     apart, and how far. A click takes it all the way; a hand that holds it, as far as it likes */
+  const off = PLACES.map(() => 0), lift = PLACES.map(() => 0), OFF = 0.12;
+  let split = null, wideOpen = 1, opened = 0, openAt = 0, glass = 0, asked = 0, edge = 0, layers = 2, level = 0, zoomNow = -1, lit = null, values = {}, key = '';
   const tone = new THREE.Color(), pale = new THREE.Color();
 
   /* how a box is cut and moved now, or null */
@@ -135,7 +136,7 @@ export function createPackage(stage, kit) {
     if (s.level > 0.5) off.fill(0); else split = null;
     lift.forEach((v, i) => { lift[i] += (off[i] - v) * ease(0.22); if (Math.abs(off[i] - lift[i]) < 1e-4) lift[i] = off[i]; });
     if (split) openAt = split;
-    opened += ((split ? 1 : 0) - opened) * ease(0.2);
+    opened += ((split ? wideOpen : 0) - opened) * ease(0.2);
     /* the road's own hand: while it is being changed the silicon turns clear */
     const r = runEngine(pack, { road: s.set.road }).values;
     if (Math.abs(r.edge * r.layers - asked) > 1e-6) { if (asked) glass = 3.2; asked = r.edge * r.layers; }
@@ -166,10 +167,10 @@ export function createPackage(stage, kit) {
     shine.color.multiplyScalar(1.12 - 0.07 * layers); shine.metalness *= 0.3; shine.userData.side.copy(shine.color);
     through.visible = shine.opacity > 0.01;
     /* only what matters keeps its light at the cut: the board and the filling step back */
-    if (looks.coat) looks.coat.color.lerp(pale.setRGB(...s.style.sky, THREE.SRGBColorSpace), 0.35 * cutaway);
+    for (const c of [looks.coat.color, looks.coat.userData.side]) c.lerp(pale.setRGB(...s.style.sky, THREE.SRGBColorSpace), 0.35 * cutaway);
     for (const m of [looks.doped]) for (const c of [m.color, m.userData.side]) c.lerp(tone.set(MATTER.remembers), 0.85 * cutaway);   // what remembers has one colour, wherever a machine is drawn
     for (const c of [looks.sheet.color, looks.sheet.userData.side]) c.lerp(tone.set('#dcd6c8'), 0.6 * cutaway);
-    if (looks.oxide) looks.oxide.color.lerp(tone.set('#ded9ce'), 0.55 * cutaway);
+    for (const c of [looks.oxide.color, looks.oxide.userData.side]) c.lerp(tone.set('#cfc9bc'), 0.8 * cutaway);
 
     /* the back of a chip is polished like a mirror */
     for (const m of [chipLook, looks.silicon]) { m.roughness = mix(0.2, m.roughness, cutaway); m.metalness = mix(0.82, m.metalness, cutaway); if (m === chipLook) m.color.multiplyScalar(mix(1.25, 1, cutaway)); }
@@ -191,6 +192,8 @@ export function createPackage(stage, kit) {
     floor.material.opacity = s.style.shadow * (1 - cutaway);
     floor.visible = floor.material.opacity > 0.01;
 
+    tallOf = (s.level < 0.5 ? UP : APART) / FRAMES[s.level < 0.5 ? 'real' : 'cutaway'].span * s.unit * 0.8;
+
     /* how it is looked at: whole, at the seam, or on the way to the chip */
     const A = FRAMES.real, C = FRAMES.cutaway, c = smooth(0.1, 1, s.level), P = poseAt(LAST), span = Math.exp(mix(mix(Math.log(A.span), Math.log(C.span), c), Math.log(VIEW.chip), way.looks)), g = (A.span - Math.exp(mix(Math.log(A.span), Math.log(C.span), c))) / (A.span - C.span);
     const to = (a, b, z) => mix(mix(a, b, c), z, way.looks);
@@ -198,15 +201,26 @@ export function createPackage(stage, kit) {
   }
 
   const inside = () => zoomNow > HERE - 0.01 && zoomNow < HERE + 0.012;
-  const gone = () => off.reduce((n, v, i) => n + (v && !PLACES[i].blank ? 1 : 0), 0);
+  const gone = () => off.reduce((n, v, i) => n + (v > OFF && !PLACES[i].blank ? 1 : 0), 0);
   /* what the package holds with what the hand took out of it, in words (engines/pack.js) */
   function left() {
     const chips = split ? split - 1 : STACK.chips, v = runEngine(pack, { stacks: 5 - gone(), chips }).values;
     return { holds: `${v.holds} GB`, stays: word(`package.said.${v.fits ? 'fits' : 'lost'}`, values), stacks: String(5 - gone()), chips: String(chips) };
   }
 
+  /* a stack, or the chips of one from here up, taken by the hand: it goes up and down with it */
+  let tallOf = 1;   // how many pixels it goes from one end to the other
+  function grab({ o, d }) {
+    const p = parts.filter(q => q.now && q.stack !== undefined), hit = first(o, d, p.map(q => q.now)), q = hit && p[hit.i], on = first(o, d, [[-W, W, -CHIP.thick, 0, -D, level > 0.5 ? 0 : D]]);
+    if (!q || (on && on.t < hit.t)) return null;
+    if (level < 0.5) return ({ dy }) => { off[q.stack] = Math.max(0, Math.min(1, off[q.stack] - dy / tallOf)); lift[q.stack] = off[q.stack]; };
+    if (q.stack !== own || !q.f || (split && q.f < split)) return null;
+    if (!split) { split = q.f; wideOpen = 0; opened = 0; openAt = q.f; }
+    return ({ dy }) => { wideOpen = opened = Math.max(0, Math.min(1, wideOpen - dy / tallOf)); if (!wideOpen) wideOpen = 0.001; };
+  }
+
   return {
-    group, update,
+    group, update, grab,
     holds: (zoom, l) => zoom < LAST - 0.03 && zoom > HERE - 0.03 && (l < 0.05 || l > 0.95),
     labels() {
       if (!inside()) return [];
@@ -231,12 +245,12 @@ export function createPackage(stage, kit) {
       if (!hit) return null;
       const p = list[hit.i], say = (id, boxes, act = null) => ({ ...part('package', id, more), id, boxes, proud, act });
       if (level < 0.5) {
-        if (p.stack !== undefined) { const i = p.stack, b = list.filter(q => q.stack === i), box = [b[0].now[0], b[0].now[1], Math.min(...b.map(q => q.now[2])), Math.max(...b.map(q => q.now[3])), b[0].now[4], b[0].now[5]]; return say(PLACES[i].blank ? 'blank' : off[i] ? 'stackOff' : 'stackOn', [box], { run: () => { off[i] = off[i] ? 0 : 1; } }); }
+        if (p.stack !== undefined) { const i = p.stack, b = list.filter(q => q.stack === i), box = [b[0].now[0], b[0].now[1], Math.min(...b.map(q => q.now[2])), Math.max(...b.map(q => q.now[3])), b[0].now[4], b[0].now[5]]; return say(PLACES[i].blank ? 'blank' : off[i] > OFF ? 'stackOff' : 'stackOn', [box], { do: () => { off[i] = off[i] > OFF ? 0 : 1; } }); }
         if (p.id === 'fill') { const x = o[0] + d[0] * hit.t; if (Math.abs(Math.abs(x) - W - NEAR / 2) < 0.4 * MM) { lit = 'road'; return say('road', []); } }
         if (p.id === 'silicon') { const x = o[0] + d[0] * hit.t; if (Math.abs(Math.abs(x) - W - NEAR / 2) < ROAD_LONG / 2) { lit = 'road'; return say('road', []); } }
         return say(p.id === 'charge' ? 'charge' : p.id, p.id === 'charge' || p.id === 'frame' ? list.filter(q => q.id === p.id).slice(0, 24).map(q => q.now) : [p.now]);
       }
-      if (p.stack === own && p.f) { const f = p.f, all = f >= (split ?? 99); return say(all ? 'chipOff' : 'thin', wayFrom(f), { run: () => { split = split === f || all ? null : f; } }); }
+      if (p.stack === own && p.f) { const f = p.f, all = f >= (split ?? 99); return say(all ? 'chipOff' : 'thin', wayFrom(f), { do: () => { split = all ? null : f; wideOpen = 1; } }); }
       return say({ through: 'base', road: 'wire', under: 'silicon' }[p.id] ?? p.id, p.id === 'road' ? wires.find(w => w.parts.includes(p)).parts.map(q => q.now).filter(Boolean) : p.id === 'board' ? [] : [p.now]);
     }
   };

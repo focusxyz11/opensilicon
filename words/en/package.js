@@ -54,7 +54,7 @@ export default {
         'What if these chips could add?',
         'What is in the thin line?'
       ],
-      keeps: 'True size, for everything but the wires of the road: they are drawn nearly three times as thick, to be seen.',
+      keeps: 'True size, for everything but the wires of the road: they are drawn four times as thick, to be seen.',
       guess: 'Where the wires through the memory stand and how thick they are, how large the bumps are, and the layers of the board. The stack is put together like an older one, and the large bumps are another maker\'s.'
     }
   },
