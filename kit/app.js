@@ -228,7 +228,7 @@ function closeTo(id, hit = null) {
   /* a piece that was pointed at, as large as it is lit; what is lit may be only its lid, so it keeps the height of the thing */
   if (hit?.boxes?.length && !at.at.up && at.place !== 'gate') { const b = hit.boxes[0], own = m.boxes.length === 1 && ['chip', 'blocks'].includes(at.place) ? m.boxes[0] : null; m = { boxes: [own ? [b[0], b[1], Math.min(b[2], own[2]), Math.max(b[3], own[3]), b[4], b[5]] : b], rounds: [] }; }
   const key = hit?.key ?? spot.id;
-  close = forward = { address: at.address, id: spot.id, key: Object.keys(storyOf(at.place, key, at.machine)).length || key === spot.id ? key : spot.id, act: hit?.act ?? spot.act ?? null, fill: Object.fromEntries(Object.entries({ ...spot.fill, ...hit?.fill }).filter(([k, v]) => numbers[k] !== v)), asks: askedAt.startsWith(`${at.place} `) ? asksNow : asksOf(at.place)[0], met: visit.met, ...m, piece: { ...pieceOf(m.boxes, m.rounds, aimAt), whole: spot.whole }, live: !hit?.boxes?.length && (at.level === 'idea' || at.address === 'blocks/larger'), now: hit?.now ?? spot.now, touches: touches(storyOf(at.place, spot.id, at.machine)) };
+  close = forward = { address: at.address, id: spot.id, key: Object.keys(storyOf(at.place, key, at.machine)).length || key === spot.id ? key : spot.id, act: hit?.act ?? spot.act ?? null, fill: Object.fromEntries(Object.entries({ ...spot.fill, ...hit?.fill }).filter(([k, v]) => numbers[k] !== v)), asks: askedAt.startsWith(`${at.place} `) ? asksNow : asksOf(at.place)[0], met: visit.met, ...m, piece: pieceOf(m.boxes, m.rounds, aimAt, spot.whole), live: !hit?.boxes?.length && (at.level === 'idea' || at.address === 'blocks/larger'), now: hit?.now ?? spot.now, touches: touches(storyOf(at.place, spot.id, at.machine)) };
   closer.show(close);
   return true;
 }
@@ -245,7 +245,7 @@ let leaned = null, shownThing = null, clearNow = 0;   // where the view leans to
 function lean(dt, cut) {
   const near = V('near');
   if (!forward || near === 0) { if (!close) forward = null; leaned = null; shownThing = null; clearNow = 0; stage.forward([], [], 0); return; }
-  if (forward.live && close) { const s = byKey(spotsNow(), forward.id); if (s) { Object.assign(forward, matter(s)); forward.piece = { ...pieceOf(forward.boxes, forward.rounds, s.at), whole: s.whole }; } }
+  if (forward.live && close) { const s = byKey(spotsNow(), forward.id); if (s) { Object.assign(forward, matter(s)); forward.piece = pieceOf(forward.boxes, forward.rounds, s.at, s.whole); } }
   if (forward.now && close) { forward.boxes = forward.now(); forward.piece = pieceOf(forward.boxes, [], forward.piece.at); }
   const eye = stage.seen(), to = leanTo(eye, forward.piece, besideStory(cut), ...size, wideOf()), k = still ? 1 : 1 - Math.exp(-dt / 0.3);
   if (leaned?.address !== forward.address) { leaned = null; shownThing = null; clearNow = 0; }

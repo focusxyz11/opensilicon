@@ -10,12 +10,12 @@ const long = b => Math.hypot(b[1] - b[0], b[3] - b[2], b[5] - b[4]);
 const join = (a, b) => a.map((v, i) => (i % 2 ? Math.max(v, b[i]) : Math.min(v, b[i])));
 const away = (b, p) => Math.hypot(...[0, 1, 2].map(k => Math.max(0, b[k * 2] - p[k], p[k] - b[k * 2 + 1])));
 
-/* the piece the view goes to: { box, at }. boxes, rounds: what the thing is made of; at: the point that was meant */
-export function pieceOf(boxes, rounds, at) {
+/* the piece the view goes to: { box, at, whole }; whole: all of it is to be seen. boxes, rounds: what the thing is made of; at: the point that was meant */
+export function pieceOf(boxes, rounds, at, whole_ = false) {
   const all = [...boxes, ...rounds.map(([x, y, z, r]) => [x - r, x + r, y - r, y + r, z - r, z + r])];
   if (!all.length) return { box: at.flatMap(v => [v - 1e-3, v + 1e-3]), at };
-  const near = all.reduce((a, b) => (away(b, at) < away(a, at) ? b : a)), whole = all.reduce(join), box = long(whole) < 1.9 * Math.max(...all.map(long)) ? whole : near;
-  return { box, at };
+  const near = all.reduce((a, b) => (away(b, at) < away(a, at) ? b : a)), whole = all.reduce(join), box = whole_ || long(whole) < 1.9 * Math.max(...all.map(long)) ? whole : near;
+  return { box, at, whole: whole_ };
 }
 /* the camera that shows a piece in a room of the page, [x0, y0, x1, y1] on W by H, from the one that shows the place.
    unit: how many pixels a span is. Seen from where it was seen before: only nearer, and to one side */

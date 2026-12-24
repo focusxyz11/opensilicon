@@ -55,7 +55,7 @@ export default {
     }
   },
   does: { off: 'Take it off', on: 'Put it back' },
-  telling: 'Air goes in at the fans, and out at the back {airWarmer} warmer',
+  telling: 'Air in at the fans, out {airWarmer} warmer',
   labels: { cooler: 'cooler', between: 'four switches', supply: 'power', fans: 'fans', computer: 'an ordinary computer' },
   parts: {
     cooler: { name: 'a cooler', line: 'Thin metal fins. Air blown through them takes the heat away.' },
