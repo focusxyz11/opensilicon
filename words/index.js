@@ -50,8 +50,13 @@ export function word(path, fill) {
 export function wordsAt(address) { const a = find(address), w = now[a.place]; return { ...(a.machine !== 'today' ? now[a.machine].says[a.place] : (a.follow ? w.follow[a.follow] : w.levels)[a.level]), sources: a.from.map(k => now.lab.sources[k]) }; }
 /* the path to a machine's own words for something, or null where it has none and today's are said */
 const own = (machine, path) => (path.split('.').reduce((o, k) => o?.[k], now[machine]) === undefined ? null : `${machine}.${path}`);
-/* what a part of a place says when it is pointed at */
-export const part = (place, key, fill = {}, machine = 'today') => { const at = own(machine, `parts.${place}.${key}.name`)?.replace(/\.name$/, '') ?? `${place}.parts.${key}`; return { name: word(`${at}.name`, fill), line: word(`${at}.line`, fill) }; };
+/* what a part of a place says when it is pointed at, with its key, so that it can be looked at closely; and its story,
+   what is written of it (STORY), its braces and ties still in it. The lowest wires speak with the wiring's words */
+export const STORY = ['is', 'size', 'now', 'without', 'try', 'guess'];
+const LENT = { lowwires: 'wiring' };
+const partAt = (place, key, machine) => own(machine, `parts.${place}.${key}.name`)?.replace(/\.name$/, '') ?? `${now[place]?.parts?.[key] ? place : LENT[place] ?? place}.parts.${key}`;
+export const part = (place, key, fill = {}, machine = 'today') => { const at = partAt(place, key, machine); return { name: word(`${at}.name`, fill), line: word(`${at}.line`, fill), key, fill }; };
+export const storyOf = (place, key, machine = 'today') => { const at = partAt(place, key, machine).split('.').reduce((o, k) => o?.[k], now); return Object.fromEntries(STORY.filter(k => at?.[k]).map(k => [k, at[k]])); };
 /* the names a place puts on the picture, and what a layer is in a line */
 export const labelsOf = (place, machine = 'today') => ({ ...now[place].labels, ...now[machine]?.labels?.[place] });
 export const lineOf = (place, machine = 'today') => word(own(machine, `lines.${place}`) ?? `${place}.line`);

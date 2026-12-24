@@ -136,6 +136,8 @@ export default {
   parts: {
     gate: { name: 'gate', line: 'The push here opens or shuts the switch. Click it.' },
     sheet: { name: 'nanosheet', line: 'Silicon, {thick} thick. The current runs through it.' },
+    electrons: { name: 'electrons', line: 'They are the current. The gate decides whether they cross.' },
+    heat: { name: 'heat', line: 'What the electrons lose on the way down ends up here.' },
     oxide: { name: 'oxide', line: 'The wall. It lets the push through and keeps the electrons in.' },
     source: { name: 'source', line: 'Electrons wait here for the gate to open.' },
     drain: { name: 'drain', line: 'Where they end up, giving off heat.' },

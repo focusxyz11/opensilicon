@@ -111,6 +111,7 @@ export default {
     carry: { name: 'the carry', line: 'One too many here, so it goes to the next digit.' },
     step: { name: 'one step', line: '{stepGates} gates for one digit. Click to go to one of them.' },
     gate: { name: 'a few gates', line: 'One step of the adder is a handful of these. Click to go in.' },
+    bump: { name: 'where the supply comes in', line: 'One solder ball of thousands. Power comes down through it.' },
     logic: { name: 'logic', line: 'Adds, compares, decides. An add done here costs 1.' },
     memory: { name: 'memory', line: 'Fetching a number from here costs about {sram} adds.' },
     io: { name: 'the edge of the chip', line: 'Past here is memory outside. A number from there costs about {dram} adds.' },
