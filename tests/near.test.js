@@ -1,0 +1,45 @@
+/* Standing close to a thing: the view goes nearer and to one side, never round it, and there are always several ways on. */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { pieceOf, leanTo, blend } from '../kit/near.js';
+import { elsewhereOf, touches } from '../kit/closer.js';
+import { ADDRESSES, MADE, asksOf, find } from '../lab/atlas.js';
+import { alsoAt, linksOf, splitThing, thingsAt } from '../lab/things.js';
+import { storyOf } from '../words/index.js';
+import { index, search } from '../kit/find.js';
+
+test('the view goes to the piece that was meant, or to all of them where they lie together', () => {
+  const left = [-40, -26, 0, 7, -16, 16], right = [26, 40, 0, 7, -16, 16];
+  assert.deepEqual(pieceOf([left, right], [], [-30, 7, 0]).box, left);
+  assert.deepEqual(pieceOf([[0, 1, 0, 1, 0, 10], [2, 3, 0, 1, 0, 10]], [], [0, 0, 5]).box, [0, 3, 0, 1, 0, 10]);
+  assert.deepEqual(pieceOf([], [[1, 2, 3, 0.5]], [1, 2, 3]).box, [0.5, 1.5, 1.5, 2.5, 2.5, 3.5]);
+});
+
+test('it is seen from where it was seen before, only nearer and in the free part of the page; it never leaves its place', () => {
+  const W = 1440, H = 900, room = [230, 96, 930, 830], unit = 800;
+  for (const box of [[-1, 1, 0, 1, -1, 1], [-20, 20, 0, 5, -8, 8], [-5000, 5000, 0, 2, -1, 1]]) {
+    const eye = { span: 100, center: [0, 0, 0], tilt: 0.6, turn: 0.4, aside: [0, 0], shade: 0.8 }, to = leanTo(eye, { box, at: [0, 1, 0] }, room, W, H, unit);
+    assert.equal(to.tilt, eye.tilt); assert.equal(to.turn, eye.turn);
+    assert.ok(to.span >= 34 - 1e-9 && to.span <= 135 + 1e-9, `${box}: ${to.span}`);
+    assert.ok(Math.abs((to.aside[0] + 0.5) * W - 580) < 1e-6, 'in the middle of its room');
+    assert.deepEqual(blend(eye, to, 0).center, eye.center);
+    assert.ok(Math.abs(blend(eye, to, 1).span - to.span) < 1e-9);
+  }
+});
+
+test('from every thing there are at least two ways on, and none of them is called the next', () => {
+  for (const a of [...ADDRESSES, ...MADE]) for (const id of thingsAt(a.address)) {
+    const story = storyOf(a.place, id, a.machine), also = elsewhereOf(a.address, id);
+    assert.ok(also.length <= 2 && new Set(also.map(to => find(splitThing(to).address).place)).size === also.length, `${a.address}.${id}: where else, not twice at one place`);
+    assert.ok(touches(story).length + also.length + (linksOf(a.address, id).asks || asksOf(a.place).length ? 1 : 0) + 1 >= 2, `${a.address}.${id} leads nowhere`);
+  }
+  assert.ok(alsoAt('switch/larger', 'oxide').includes('atom/real.skin'));
+});
+
+test('a thing is found by its name, and has an address', () => {
+  const list = index(), top = t => search(list, t).map(f => f.address);
+  assert.ok(top('oxide').some(a => /^switch\/.*\.oxide$/.test(a)));
+  assert.ok(top('supply rail').some(a => a.endsWith('.supplyRail')));
+  assert.ok(top('guest').some(a => a.startsWith('atom/') && a.endsWith('.other')));
+});
