@@ -67,7 +67,7 @@ export const SLIDERS = { package: 'road', switch: 'supply' };
 export const MACHINES = [
   { id: 'today', troubles: { road: 'package', full: 'package', sums: 'chip', rest: 'chip', dim: 'switch', dies: 'switch' }, changes: [] },
   {
-    id: 'adds', answers: 'road', troubles: { rest: 'package', slow: 'switch' }, changes: ['package', 'chip', 'blocks', 'switch'], inside: { blocks: { larger: { from: ['aim', 'row'], leads: ['switch/stack~adds', 'blocks/larger', 'chip/stack~adds'] } } }, says: {
+    id: 'adds', answers: 'road', troubles: { rest: 'package', slow: 'switch' }, changes: ['package', 'chip', 'blocks', 'switch'], inside: { blocks: { larger: { from: ['aim', 'row'], leads: ['switch/stack~adds', 'blocks/larger'] } } }, says: {
       whole: { from: ['aim', 'samsung', 'busy', 'takes'], leads: ['package/stack~adds', 'switch/stack~adds', 'whole/stack'] },
       mind: { from: ['busy'], leads: ['package/stack~adds', 'mind/stack'] },
       machine: { from: ['aim'], leads: ['package/stack~adds', 'machine/stack'] },

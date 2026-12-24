@@ -177,7 +177,7 @@ export default {
           'Opening and closing cost the same however little you take. That is the matter with memory that has only a narrow road: it opens a whole row, sips, and closes it again.'
         ],
         turn: 'Click just under the top of the open row, so that only a sip of it is used. What does one number cost now?',
-        asks: ['Why does it not simply open faster?', 'What does one of these adders do?', 'What do the other banks do meanwhile?'],
+        asks: ['Why does it not simply open faster?', 'What does one of these adders do?'],
         keeps: 'How long opening, using and closing take, against each other, and every number: each is really worked out, and the larger the ball, the larger it is.',
         guess: 'How it is laid out. The times were simulated, not measured. The first bite is slowed down more than the rest, later ones go down four as one, and the numbers are small and whole; real ones have a point in them.'
       }
