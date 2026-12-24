@@ -7,11 +7,12 @@ import { runEngine } from '../engines/contract.js';
 import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
 import line, { FIRST, GOAL, MOST, evenly } from '../engines/line.js';
+import road, { HALF, LONG, SPAN, TEAR, roadOf, spread } from '../engines/road.js';
 
 const run = (e, i) => runEngine(e, i), sizes = (...n) => Object.fromEntries(n.map((x, k) => [`size${k + 2}`, x]));
 
 test('every way out of these pictures leads to a thing that is there', () => {
-  for (const q of ['build']) {
+  for (const q of ['build', 'time']) {
     const ways = [...readFileSync(new URL(`../questions/${q}.js`, import.meta.url), 'utf8').matchAll(/h\.way\(.*?'([\w-]+\/[\w~]+)(?:\.(\w+))?'/g)];
     assert.ok(ways.length, `${q}: no way out of its picture`);
     for (const [, at, thing] of ways) { assert.ok(has(at), `${q}: ${at}`); if (thing) assert.ok(thingsAt(find(at).address).includes(thing), `${q}: ${at}.${thing}`); }
@@ -41,4 +42,33 @@ test('where the plan is copied, what is wrong in it stays, whoever checks the pa
   const mended = run(line, { ...i, mended3: 1 }); assert.equal(mended.made[2].wrong, 0); assert.equal(mended.made[3].plan, o.made[3].plan);
   const read = run(line, { ...i, read3: 1 }); assert.equal(read.made[2].plan, 0); assert.ok(read.made[3].plan < o.made[3].plan);
   for (const way of [{ read3: 1, read5: 1 }, { read2: 1, read3: 1, read4: 1, read5: 1 }]) assert.ok(run(line, { ...i, ...way }).passes, JSON.stringify(way));
+});
+
+/* the three worlds the question opens with, as they lie on a tall page (high: 1.4) and a low one (1) */
+const WORLDS = [[[62, 120, 178, 244, 304, 364], [19, -18, 21, -20, 20, -17], {}], [[54, 114, 176, 236, 306, 366], [21, -22, 19, -22, 22, -21], { torn: 1 }], [[58, 124, 180, 238, 300, 360], [-19, 20, -18, 21, -20, 18], { slow: 46, trust: 0.5 }]];
+const world = (w, high) => ({ ...Object.fromEntries(WORLDS[w][0].flatMap((x, k) => [[`x${k + 1}`, x], [`y${k + 1}`, WORLDS[w][1][k] * high]])), ...WORLDS[w][2] });
+
+test('a road that turns: kept by a shorter memory with clearer eyes, or with fewer looks in a calmer world, and by no one pull', () => {
+  for (const w of [0, 1, 2]) for (const high of [1, 1.4]) {
+    const start = { memory: 60 ** (w === 2 ? 0.63 : 0.8), looks: 2, ...world(w, high) }, wins = i => run(road, { ...start, ...i }).passes;
+    for (let m = 1; m <= 60; m += w === 2 ? 5 : 1) assert.ok(!wins({ memory: m }), `world ${w}, ${high}: memory ${m} is enough`);
+    for (let n = 1; n <= 36; n += 2) assert.ok(!wins({ looks: n }), `world ${w}, ${high}: ${n} looks are enough`);
+  }
+  assert.ok(run(road, { ...world(0, 1.4), memory: 9, looks: 6 }).passes && !run(road, { ...world(0, 1.4), memory: 9, looks: 3 }).passes && run(road, { ...world(0, 1), memory: 11, looks: 3 }).passes);
+  assert.ok(run(road, { ...world(1, 1.4), memory: 6, looks: 9 }).passes && run(road, { ...world(1, 1), memory: 8.5, looks: 5 }).passes);
+  assert.ok(run(road, { ...world(2, 1.4), memory: 8, trust: 1, looks: 6 }).passes && run(road, { ...world(2, 1), memory: 13, slow: 20, trust: 1.7, looks: 5 }).passes);
+  assert.ok(!run(road, { ...world(0, 0.5), memory: 8, looks: 16 }).passes, 'a road that hardly turns does not count');
+});
+
+test('a road: a step is a step wherever it bends, a torn one goes on elsewhere, and more looks miss by less', () => {
+  for (const torn of [0, 1]) {
+    const { pts, tear } = roadOf(...WORLDS[torn].slice(0, 2), torn), far = pts.slice(1).map((p, k) => Math.hypot(p[0] - pts[k][0], p[1] - pts[k][1]));
+    far.forEach((d, k) => { if (k + 1 !== tear) assert.ok(d > 0.9 && d < 1.001, `${k}: ${d}`); });
+    if (torn) assert.ok(far[tear - 1] > TEAR - 1 && far[tear - 1] < TEAR + 1); else assert.equal(tear, null);
+    WORLDS[torn][0].forEach((x, k) => assert.ok(pts.some(p => Math.hypot(p[0] - x, p[1] - WORLDS[torn][1][k]) < 0.8), `bend ${k + 1} lies where it was put`));
+  }
+  assert.ok(Math.abs(spread(4) - spread(1) / 2) < 1e-12 && LONG > 1 && HALF < spread(1) && SPAN > 0);
+  /* two memories: at the quick one it is as if there were no other, and a little past it may be better still, for that is where things are going */
+  const two = (trust, slow = 36) => run(road, { ...world(2, 1), memory: 13, slow, trust, looks: 3 }).values.lost;
+  assert.equal(two(1), two(1, 60)); assert.ok(two(1.2) < two(1) && two(1) < two(0) && two(2) > two(1.2));
 });

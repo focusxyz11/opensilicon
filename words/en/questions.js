@@ -187,17 +187,17 @@ export default {
   time: {
     ask: 'How do the timescales of computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?',
     stands: 'What you have learned fits the world that taught you. That world has moved.',
-    drag: 'Drag across for a longer memory, up for a faster world.',
-    dare: 'How fast can the world turn while it keeps to the road nineteen steps in twenty?',
-    won: 'Still on the road at {score} the pace. What did it have to forget?',
-    lost: 'It has lost the road too often.',
-    reads: { lost: 'of the way off the road', memory: 'sightings remembered', pace: "the world's pace" },
-    labels: { road: 'the world, a road that turns', remembers: 'what it still remembers' },
+    drag: 'Pull the end of the blue tail, a bend of the road, or the look that misses.',
+    dare: 'Keep it on the road nineteen steps in twenty. The road must stay a fifth longer than the straight way.',
+    won: 'Still on the road: {score}. What did it have to forget?',
+    lost: 'Not yet: what is red is missing.',
+    reads: { lost: 'of the way off the road', long: 'as long as the straight way', looks: 'looks at each step' },
+    labels: { road: 'the world, a road that turns', remembers: 'what it still remembers', gave: '{memory} steps of memory, {looks} looks', two: '{quick} and {slow}' },
     chip: 'Adding two numbers is quick, fetching them is slow, and drawing a new chip takes years. One machine lives with all three.',
     ai: 'Most models learn once, then answer for months, in a world that goes on without them.',
     beyond: 'A reflex, a habit, a language, a species: living things remember at many speeds at once.',
     open: 'Could one mind keep a quick memory and a slow one, and know which to believe?',
-    guess: 'The road, how far off each sighting is, and that there is only one memory.'
+    guess: 'The road, how far off a look is, and how a memory fades.'
   },
   build: {
     ask: 'Can a machine build a machine more complex than itself?',
@@ -207,7 +207,7 @@ export default {
     won: '{score} Is the last one only larger, or more?',
     lost: 'Too small, or too broken to build.',
     reads: { grew: 'as many parts as the first', slip: 'of parts set wrong', checking: 'of their lives spent checking' },
-    labels: { first: 'the first', last: 'the sixth', broken: 'too broken to build', wrong: 'a part set wrong', plan: 'the plan, copied', gave: 'Checking took {checking} of their lives. Wrong parts in the last: {n}.', helped: 'Checking took {checking} of their lives. Parts you set right: {mended}.' },
+    labels: { first: 'the first', last: 'the sixth', broken: 'too broken to build', wrong: 'a part set wrong', plan: 'the plan, copied', gave: 'Checking: {checking} of life. Wrong in the last: {n}.', helped: 'Checking: {checking} of life. Set right by you: {mended}.' },
     chip: 'Chips are drawn by programs that run on chips, and made by machines that are full of chips.',
     ai: 'AI now writes code, and some of that code goes into the next AI.',
     beyond: 'John von Neumann lectured on this in 1949, looking for the threshold a machine must cross. He died before his book was finished.',
