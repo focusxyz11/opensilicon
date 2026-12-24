@@ -29,6 +29,6 @@ export default {
     layers: { name: 'layers of sums', line: 'Every word goes up through all of them.' },
     looks: { name: 'looking back', line: 'The thicker, the more that word counts for the next one.' },
     next: { name: 'the next word', line: 'It joins the row, and the next one is worked out.' },
-    machine: { name: 'the machine', line: 'All of these sums are done here. Click to go down.' }
+    machine: { name: 'the machine', line: 'All of these sums are done here.' }
   }
 };

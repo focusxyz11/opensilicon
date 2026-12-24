@@ -115,17 +115,83 @@ export default {
     inputs: 'two wires in',
     out: 'one wire out'
   },
+  /* name and line: pointed at. is, size, now, without, try, guess: its story, when it is looked at closely. A tie in a
+     story names another part */
   parts: {
-    input: { name: 'an input', line: 'Click to flip it.' },
-    output: { name: 'output', line: 'It reads {reads}.' },
-    groundRail: { name: 'ground rail', line: 'Joined to the output, it makes a 0.' },
-    supplyRail: { name: 'supply rail', line: 'Your {supply}, at the end of its way down.' },
-    n: { name: 'one after the other', line: 'Each opens when its input is 1. Both must be open. Click to flip.' },
-    p: { name: 'side by side', line: 'Each opens when its input is 0. One is enough. Click to flip.' },
-    inputs: { name: 'two wires in', line: 'Orange while they are on.' },
-    out: { name: 'one wire out', line: 'Off only while both of the others are on.' },
-    rails: { name: 'power', line: 'One rail to be joined to for on, one for off.' },
-    switch: { name: 'a switch', line: 'Where a strip crosses. Click to go in.' },
-    beam: { name: 'an input', line: 'Click to tip it the other way.' }
+    input: {
+      name: 'an input', line: 'Click to flip it.',
+      is: 'A wire from somewhere else, and the metal strip it ends on. The strip works two switches: one of the two [[in a row|n]], one of the two [[side by side|p]].',
+      size: 'The other strip is {pitch} away. Your fingernail grows that far in about {nailPitch}.',
+      now: 'With {supply} on it, it says 1. With none, 0.',
+      without: 'With one input alone, a gate can only say its opposite.',
+      try: 'Lower the voltage and flip it. Does the [[output]] still answer as quickly?'
+    },
+    output: {
+      name: 'output', line: 'It reads {reads}.',
+      is: 'A wire that can be joined to either side: to the [[ground|groundRail]], which fills it with electrons, or to the [[supply|supplyRail]], which draws them out.',
+      now: 'It reads {reads}. Filled, it counts as 0. Emptied, it counts as 1.',
+      without: 'The gate would make up its mind, and no other gate would ever hear of it.',
+      guess: 'Where it runs.'
+    },
+    groundRail: {
+      name: 'ground rail', line: 'Joined to the output, it makes a 0.',
+      is: 'A long wire that every gate in the row shares. It is held at no voltage at all, and always has electrons to give.',
+      now: 'Only when both inputs are 1 is the [[output]] joined to it.',
+      without: 'The [[supply rail|supplyRail]] could make a 1 once, and nothing could ever take it back.',
+      guess: 'Where it runs.'
+    },
+    supplyRail: {
+      name: 'supply rail', line: 'Your {supply}, at the end of its way down.',
+      is: 'The twin of the [[ground rail|groundRail]], shared by the whole row as well. It draws electrons out of any wire that is joined to it.',
+      now: 'It is held at {supply}. One input at 0 is enough to join the [[output]] to it, and then that reads 1.',
+      without: 'The first 0 would be the last word. No output could get back to 1.',
+      guess: 'Where it runs.'
+    },
+    n: {
+      name: 'one after the other', line: 'Each opens when its input is 1. Both must be open. Click to flip.',
+      is: 'Two switches in a row, on the way from the [[output]] to the ground. Their ends are silicon with electrons to spare.',
+      size: 'From one to the other it is {pitch}, and between them they share an end.',
+      now: 'A 1 on an [[input]] opens one of them. Whatever wants to pass has to get through both.',
+      without: 'The output could never come down to 0.'
+    },
+    p: {
+      name: 'side by side', line: 'Each opens when its input is 0. One is enough. Click to flip.',
+      is: 'Two switches, each with a way of its own from the [[output]] to the supply. Their ends are silicon and germanium, short of electrons, and it is the gaps that carry the current.',
+      size: 'From one to the other it is {pitch}, and they share the end in the middle.',
+      now: 'A 0 on an [[input]] opens one of them.',
+      without: 'The output could never get back up to 1.'
+    },
+    inputs: {
+      name: 'two wires in', line: 'Orange while they are on.',
+      is: 'Each comes from another gate somewhere, and ends on a strip that crosses two [[switches|switch]].',
+      now: 'On means {supply}. Off means none. That is all a gate is ever told.',
+      without: 'The gate would have nothing to decide, and the [[wire out|out]] would say the same for ever.'
+    },
+    out: {
+      name: 'one wire out', line: 'Off only while both of the others are on.',
+      is: 'The answer. Four switches join this wire to one of the two [[rails]], and it goes on to other gates as one of their [[inputs]].',
+      now: 'At {supply}, a gate takes {slowness} to give it.',
+      without: 'The gate would decide, and nobody would be told.'
+    },
+    rails: {
+      name: 'power', line: 'One rail to be joined to for on, one for off.',
+      is: 'Two wires that every gate in the row shares. One is held at {supply}, the other at none.',
+      now: 'Each time the [[wire out|out]] goes on, charge comes in from the one. Each time it goes off, that charge leaves by the other.',
+      without: 'The [[switches|switch]] would open and shut, and nothing would come of it.'
+    },
+    switch: {
+      name: 'a switch', line: 'Where a strip crosses the silicon. One of four.',
+      is: 'A strip of metal over a row of silicon: wherever the two cross, there is a switch.',
+      size: 'The strip is {glen} wide. Your fingernail grows that far in about {nailGate}.',
+      now: 'At {supply}, it takes {slowness}.',
+      without: 'Take away any one of the four, and for one of the four ways the [[inputs]] can stand, the [[wire out|out]] is joined to nothing.',
+      guess: 'The size, taken from a newer switch than the ones here.'
+    },
+    beam: {
+      name: 'an input', line: 'Click to tip it the other way.',
+      is: 'One input, drawn as a beam because it always does two things at once. It presses a hill down at one end and lets another rise at the other.',
+      now: 'Down on the left, it clears one of the two hills toward the [[ground|groundRail]]. Down on the right, it clears a whole way to the [[supply|supplyRail]].',
+      without: 'The hills would stay as they are, and the [[level in the middle|output]] would never change.'
+    }
   }
 };

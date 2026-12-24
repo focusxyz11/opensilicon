@@ -58,9 +58,31 @@ export default {
     }
   },
   labels: { silicon: 'silicon', other: 'a guest', skin: 'the skin', cell: '{size} nm, one cell' },
+  /* name and line: pointed at. is, size, now, without, try, guess: its story, when it is looked at closely. A tie in a
+     story names another part */
   parts: {
-    skin: { name: 'the skin', line: 'Glass. The gate pulls through it, and nothing should pass.' },
-    silicon: { name: 'silicon', line: 'Four hands, and all four of them held.' },
-    other: { name: 'a guest', line: 'An atom with five. One of its electrons is free to go.' }
+    skin: {
+      name: 'the skin', line: 'Glass. The gate pulls through it, and nothing should pass.',
+      is: 'What lies between the gate and the [[silicon]]. Right against the crystal it is glass: silicon too, but with oxygen, and in no order at all.',
+      size: 'It is a few atoms thick. A bump of one atom is a hill in it.',
+      now: 'The gate pulls through it with {supply}, and electrons gather underneath.',
+      without: 'The current would run off into the gate.',
+      guess: 'How thick it is. Its own atoms are left out.'
+    },
+    silicon: {
+      name: 'silicon', line: 'Four hands, and all four of them held.',
+      is: 'One atom of a crystal, joined to four neighbours, and each of them to four. Most sand is made of the same kind, with oxygen.',
+      size: 'About {inLine} of them in a line, each touching the next, reach across a millimetre.',
+      now: 'It trembles and stays where it is. What moves are electrons, past one atom after another.',
+      without: 'Other crystals can carry a current too. Few of them grow so good a [[skin]] when they meet oxygen.'
+    },
+    other: {
+      name: 'a guest', line: 'An atom with five. One of its electrons is free to go.',
+      is: 'An atom of another kind, phosphorus perhaps, where [[silicon]] should be. It has five electrons to join with, and only four are asked for.',
+      size: 'It is about as large as its neighbours, so it fits in, and is hard to find.',
+      now: 'The fifth electron has wandered off, and carries current wherever it goes.',
+      without: 'By itself, silicon hardly carries a current.',
+      guess: 'Which kind it is, and where it sits.'
+    }
   }
 };

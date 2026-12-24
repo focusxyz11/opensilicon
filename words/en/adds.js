@@ -175,26 +175,26 @@ export default {
       memory: { name: 'memory that adds', line: 'Between the cream that remembers lies the blue that adds.' },
       road: { name: 'the road', line: 'Questions go in, answers come out. Nothing else.' },
       rest: { name: 'the big chip', line: 'It hands out the work. For these sums it is not needed.' },
-      die: { name: 'one memory chip', line: 'The top one of eight. Click to go in.' }
+      die: { name: 'one memory chip', line: 'The top one of eight, and all of them add.' }
     },
     chip: {
       banks: { name: 'a bank', line: 'A part of the memory that can be opened by itself.' },
       hands: { name: 'its adders', line: '{busyAdds} of them are at work.' },
       io: { name: 'the way out', line: 'All that ever leaves this chip goes through here.' },
-      bank: { name: 'one bank and its adders', line: 'Click to go in.' }
+      bank: { name: 'one bank and its adders', line: 'One of {banks} on this chip, and all of them can work at once.' }
     },
     blocks: {
       memory: { name: 'one bank of memory', line: 'One row opens at a time, all of it at once.' },
       adders: { name: 'its adders', line: 'Two by two, until one number is left.' },
       answer: { name: 'one answer', line: 'The only thing that leaves.' },
-      gate: { name: 'a few gates', line: 'An adder here is made of the same gates as anywhere. Click to go in.' }
+      gate: { name: 'a few gates', line: 'An adder here is made of the same gates as anywhere.' }
     },
     switch: {
       pull: { name: 'the gate', line: 'It has to pull through a thick skin, so it pulls weakly.' },
       skin: { name: 'a thick skin', line: 'Nothing leaks through it. That is what memory needs.' },
       from: { name: 'one end', line: 'Electrons wait here.' },
       to: { name: 'the other end', line: 'Fewer arrive, and later.' },
-      atoms: { name: 'the silicon', line: 'One flat piece, and the current stays at its surface. Click to go in.' }
+      atoms: { name: 'the silicon', line: 'One flat piece, and the current stays at its surface.' }
     }
   }
 };
