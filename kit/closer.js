@@ -47,6 +47,8 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
     inside.replaceChildren(el('h2', '', said.name), tellThing(story, said.line));
     if (story.try) { const p = el('p', 'try'); p.append(phrase(story.try)); inside.append(p); }
     if (t.act && ('flip' in t.act || 'digit' in t.act)) inside.append(button('do', word('lab.closer.flip'), () => onAct(t.act)));
+    /* or what its place says can be done to it, and once it is done, how to undo it */
+    if (t.act?.says) { const b = button('do', t.act.says(), () => { onAct(t.act); b.textContent = t.act.says(); }); inside.append(b); }
     const ways = el('div', 'ways-on'), into = t.act?.layer !== undefined ? LAYERS[t.act.layer].id : t.act?.go ? find(t.act.go).place : t.act && 'into' in t.act ? 'blocks' : null;
     ways.append(el('p', '', word('lab.page.asks')));
     if (into) ways.append(button('into', word('lab.closer.into', { layer: word(`${into}.rail`) }), () => onAct(t.act)));

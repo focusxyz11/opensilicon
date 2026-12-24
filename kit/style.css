@@ -332,6 +332,8 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .label.door { background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 600; padding: 4px 10px 5px; border-radius: 6px; pointer-events: auto; cursor: pointer; }
 .label.door:hover { background: var(--accent-ink); }
 .label.door::after { content: ' ↓'; }
+.label.does { color: var(--accent-ink); font-weight: 600; pointer-events: auto; cursor: pointer; }
+.label.does:hover { background: var(--accent); color: #fff; }
 .label.token { background: none; font: 400 17px/1 'Instrument Serif', Georgia, serif; }
 .bar { position: absolute; left: 0; top: 0; transition: opacity 0.12s; }
 .bar i { position: absolute; left: 0; top: 0; height: 1.5px; background: var(--ink); transform-origin: 0 50%; }
