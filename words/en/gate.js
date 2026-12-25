@@ -16,7 +16,7 @@ export default {
         'How large should it be? The current in its switches runs through thin sheets of silicon, {broad} wide. Wider ones let more through, so the wire at the end is sooner filled or emptied. But they are also more to fill for the gate before, so twice the width is never twice as quick. And every flip takes more.',
         'A narrow gate is slower. But more of them fit on the same silicon, and the wires between them get shorter. So a chip has wide ones where a number must hurry, and narrow ones elsewhere.'
       ],
-      turn: 'Pull the width, {broad}. The package writes {allNow} words a second, at {packTakes} each. Then ask for more than {answers}: does it still pay to be narrow?',
+      turn: 'Pull the width, {broad}. The package writes {allNow} words a second, at {packTakes} each. Which width is best for {answers}? Does that change with their number?',
       asks: [
         'What is the smallest thing that can decide?',
         'What moves inside a gate?'

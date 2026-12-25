@@ -10,9 +10,9 @@ export default {
       body: [
         'However wide the main roads of a town are, every house needs a path to its own door. So does every gate.',
         'So [[these wires|published]] are the finest, the lowest only {m0} from one to the next. But in so thin a wire electrons keep hitting the walls: half as wide, it resists more than twice as much. Shrinking helps the switch and hurts the wire.',
-        'Down here [[the supply|supply]] takes room from the numbers. On a test chip it came from the other side of the switches, through the silicon: the voltage sagged {behindSag} less, and the chip ran {behindFaster} faster.'
+        'Here [[the supply|supply]] takes room from the numbers. On a test chip it came from the other side of the switches, through the silicon: the voltage sagged {behindSag} less, and the chip ran {behindFaster} faster.'
       ],
-      turn: 'Pull {supply} down. What does the blue wire do?',
+      turn: 'Pull the voltage, {supply}. What does the blue wire do?',
       asks: [
         'What waits at the bottom?'
       ],
