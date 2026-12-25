@@ -218,7 +218,7 @@ export default {
     high: { do: 'Pile it higher', name: 'How high the piles are' },
     ways: { name: 'Ways down from each bank', with: 'With {ways} ways' },
     words: { do: 'Send more words at once', name: 'How many words go over the field right behind each other' },
-    chips: { do: 'Lay it over more chips', name: 'How many chips the mind lies on', with: 'Over {chips}', tells: 'On average, {idle} of {all} chips wait' },
+    chips: { do: 'Lay it over more chips', name: 'How many chips the mind lies on', with: 'Over {chips}', tells: '≈ ${price} million for the chips alone', idle: 'On average, {idle} of {all} chips wait' },
     daring: { do: 'Make it daring', name: 'How daring it chooses' },
     carries: { do: 'Change the cooler', name: 'What the cooler carries' },
     copies: { name: 'Switches on a chip' },

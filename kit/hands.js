@@ -25,7 +25,8 @@ export function hands(id, first, dial) {
   const eased = new Map(), say = (k, fill) => word(`questions.${id}.${k}`, fill);   // its own words: it may be drawn once more while the next question is already on its way
 
   const hit = (t, [x, y]) => { if (t.near) return t.near([x, y]); const [a, b, w, h] = t.on; return x >= a && x <= a + w && y >= b && y <= b + h; };
-  const under = p => things.findLast(t => hit(t, p)) ?? null;
+  /* what is drawn last lies on top; of two things that are held at a point, the nearer one is meant */
+  const under = p => { const all = things.filter(t => hit(t, p)), top = all.at(-1) ?? null, far = t => Math.hypot(t.at[0] - p[0], t.at[1] - p[1]); return top?.dot ? all.filter(t => t.dot).reduce((a, t) => (far(t) <= far(a) ? t : a)) : top; };
   const point = e => { const b = canvas.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   const again = () => { if (!next && page) next = requestAnimationFrame(now => { next = 0; if (!args || !canvas?.isConnected) return; args[0].c.clearRect(0, 0, args[0].W, args[0].H); show(now); }); };
 
@@ -36,7 +37,7 @@ export function hands(id, first, dial) {
       s, turn: s.turn, held: held?.name ?? null, over: held?.name ?? over ?? null,
       /* at: where it is held; on: [x, y, w, h], where a hand finds it, or near([x, y]), whether it is there; to([x, y], s):
          moves it there; or press(s, [x, y]); by: how far one press of an arrow key goes, in pixels. What is said last lies on top */
-      hold(name, t) { const r = 24; things.push({ name, on: t.at && [t.at[0] - r, t.at[1] - r, 2 * r, 2 * r], by: [g.B.w / 50, g.B.h / 25], ...t }); return h.over === name; },
+      hold(name, t) { const r = 24; things.push({ name, on: t.at && [t.at[0] - r, t.at[1] - r, 2 * r, 2 * r], dot: !!t.at && !t.on && !t.near, by: [g.B.w / 50, g.B.h / 25], ...t }); return h.over === name; },
       way: (x, y, text, address, align = 'l') => { ways.push({ x, y, text, address, align }); },
       /* a number that goes to where it should be in its own time, and asks to be drawn again until it is there */
       ease(k, to, late = 0.16) { if (!eased.has(k)) eased.set(k, to); const v = eased.get(k), n = v + (to - v) * (1 - Math.exp(-dt / late)), there = Math.abs(to - n) < 1e-3 * Math.max(1, Math.abs(to)); eased.set(k, there ? to : n); if (!there) moving = true; return there ? to : n; }

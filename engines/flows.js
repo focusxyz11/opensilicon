@@ -41,9 +41,9 @@ export default {
   about: 'A mind laid over hundreds of chips: how many answers find room, how long a word takes, and how much of the machine waits',
   source: "The data sheet of the GroqCard; Bitar and others on the machines built of it, MLSys 2026; the speed of one with a mind of 70 billion numbers (facts.js); the law is the lab's",
   inputs: { answers: { unit: 'answers at once', range: [1, 1000], default: 1 }, chips: { unit: 'chips the mind lies on', range: [CHIPS[0], CHIPS.at(-1)], default: CHIPS[0] } },
-  outputs: { room: { unit: 'answers that find room', kind: 'modeled' }, ms: { unit: 'ms for a word', kind: 'modeled' }, idle: { unit: '% of the chips that wait, on average', kind: 'modeled' }, waiting: { unit: 'chips that wait, on average', kind: 'modeled' } },
+  outputs: { room: { unit: 'answers that find room', kind: 'modeled' }, ms: { unit: 'ms for a word', kind: 'modeled' }, idle: { unit: '% of the chips that wait, on average', kind: 'modeled' }, waiting: { unit: 'chips that wait, on average', kind: 'modeled' }, price: { unit: 'million $ for all the chips, each at what a shop asked for one', kind: 'modeled' } },
   run(input) {
     const f = flowsAt(input), ms = total(f.part) * 1000, waiting = f.idle / 100 * input.chips;
-    return { values: { room: f.room, ms, idle: f.idle, waiting }, verdict: `${Math.round(waiting)} of ${input.chips} chips wait.`, tradeoffs: ['More chips bring room for more answers, and more of them stand idle when few are asked for.'] };
+    return { values: { room: f.room, ms, idle: f.idle, waiting, price: input.chips * F('price-of-a-chip-alone', 'one') / 1e6 }, verdict: `${Math.round(waiting)} of ${input.chips} chips wait.`, tradeoffs: ['More chips bring room for more answers, and more of them stand idle when few are asked for.'] };
   }
 };

@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 34 addresses built**, 4 machines, 36,413 words, one language, 93 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 34 addresses built**, 4 machines, 36,437 words, one language, 93 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -29,8 +29,8 @@ Heat can be followed through every place marked in the last column: 13 findings 
 | --- | --- | --- |
 | Today's machine | Package: Numbers arrive too slowly.<br>Package: Its memory is full: no more answers fit.<br>Package: The mind does not fit into its memory.<br>Machine: The packages wait for each other the longest.<br>Chip: Adding takes longest.<br>Chip: Too much other work.<br>Switch: The switches are too slow now.<br>Switch: Too many chips fail. | ○ |
 | Memory that adds | Package: The big chip's own work takes longest.<br>Switch: Every adder is busy, and its switches are slow. | Package, Chip, Block, Switch |
-| Adders beneath | Package: The big chip's own work takes longest.<br>Block: Even straight down, reading takes longest.<br>Block: There is too little room for adders.<br>Package: The memory is full.<br>Package: It is too warm to go any faster. | Package, Chip, Block |
-| Numbers that flow | Machine: Most of its chips have nothing to do.<br>Machine: No more answers fit, for each chip holds so little.<br>Chip: Too much other work. | Machine, Package, Chip, Block |
+| Adders beneath | Package: The big chip takes longest.<br>Block: Even straight down, reading takes longest.<br>Block: There is too little room for adders.<br>Package: The memory is full.<br>Package: It is too warm to go any faster. | Package, Chip, Block |
+| Numbers that flow | Machine: Most of its chips have nothing to do.<br>Machine: No room for the others: each chip holds so little.<br>Chip: Too much other work. | Machine, Package, Chip, Block |
 
 Each goes through every layer: 32 findings more, at `place/stack~machine`.
 

@@ -137,7 +137,7 @@ test('another machine answers a problem, goes through all eight layers, and is j
     for (const [limit, at] of Object.entries(x.troubles)) { assert.ok(LAYERS.some(p => p.id === at)); assert.ok(word(`${m ? x.id : 'lab.frame'}.${limit}`)); }
     if (!m) return;
     const w = ENGLISH[x.id];
-    assert.ok(MACHINES.slice(0, m).some(before => x.answers in before.troubles), `${x.id} is an answer to a problem of a machine before it`);
+    assert.ok([x.answers].flat().every(a => MACHINES.slice(0, m).some(before => a in before.troubles)), `${x.id} is an answer to a problem of a machine before it`);
     assert.match(w.whatIf, /\?$/, 'it is offered as a question');
     /* and it fails in a new way: by something that held up no machine before it, brought about with what a visitor can move */
     const pulls = [{}, ...Object.keys(changes(x.id)).map(k => ({ [k]: PULL[k].max }))], brings = Object.keys(x.troubles).filter(t => !MACHINES.slice(0, m).some(before => t in before.troubles));
@@ -148,9 +148,7 @@ test('another machine answers a problem, goes through all eight layers, and is j
     /* it is better at something and worse at something: no machine wins at everything, in words or in energy */
     for (const [count, more] of [['all', 1], ['energy', -1]]) {
       const ahead = (n, a, c) => (waitAt(n, a)[count] - waitAt(n, c)[count]) * more > 0;
-      /* where one is never ahead of today's, its line says so (never), and so does the page of the whole of it, in numbers */
-      assert.equal(all.some(n => ahead(n, m, 0)), x.never !== count, `${x.id} against today's: ${count}`);
-      if (x.never) assert.match(w.says.whole.body.join(' '), /\{takes(?!Today)\w+\}.*\{takesToday\}/, `${x.id} owns up to what it takes`);
+      assert.ok(all.some(n => ahead(n, m, 0)), `${x.id} is never better than today's: ${count}`);
       assert.ok(all.some(n => MACHINES.some((_, k) => k !== m && ahead(n, k, m))), `${x.id} always wins: ${count}`);
     }
   });

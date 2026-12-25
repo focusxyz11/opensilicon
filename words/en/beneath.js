@@ -8,7 +8,7 @@ export default {
   rail: 'Adders beneath',
   line: 'adders on a chip of their own, right under the memory',
   whatIf: 'What if the adders moved out?',
-  rest: "The big chip's own work takes longest.",
+  rest: 'The big chip takes longest.',
   road: 'Even straight down, reading takes longest.',
   sums: 'There is too little room for adders.',
   full: 'The memory is full.',
@@ -22,7 +22,7 @@ export default {
     package: { much: 'only answers', of: 'cross the road' },
     chip: { much: 'so {piecesBeneath} pieces', of: 'on chips that add' },
     blocks: { much: '{waysBeneath} ways', of: 'from each bank' },
-    switch: { much: 'and fast switches', of: 'for a fast line makes them' }
+    switch: { much: 'and fast switches', of: 'from a fast line' }
   },
   down: {
     package: 'One of its pieces',
@@ -32,7 +32,7 @@ export default {
   says: {
     whole: {
       name: 'Adders beneath',
-      lead: 'The adders lie right under the memory. Now they can be fast.',
+      lead: 'The adders lie right under the memory.',
       body: [
         'Memory that adds was held up by its own switches: a memory factory makes them to keep, not to hurry. So let another factory make the adders, on a chip of their own, and lay the memory on top. Numbers fall straight down, by {waysBeneath} ways from every bank.',
         'It reads everything once, as today\'s machine does, and then every answer uses it. So with {answers} at once it still writes {eachBeneath} words a second for each, where memory that adds writes {eachAdds} and today\'s machine {eachToday}.',
