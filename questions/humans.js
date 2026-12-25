@@ -38,17 +38,18 @@ export default {
   },
   read: (o, say, i) => ({ reads: [[whole(o.values.left), 'left', o.there && !o.inside], [big(i.made), 'made', i.made < ASKED], [pct(o.values.found, 0), 'found', o.inside && !o.known]], score: null, said: say(o.met ? 'labels.met' : 'labels.all', { n: whole(o.values.unseen - [...looked].filter(k => k < i.made && !o.fits[k]).length) }) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { P, B, lab, c } = g, S = h.s, wide = B.w > 560, n = i.made, x0 = B.x, y0 = B.y + 4, sh = wide ? B.h - 54 : B.h * 0.4 - 42, tall = wide ? Math.min(sh * 0.9, 250) : B.h * 0.42, sx = wide ? B.x + B.w - tall * 0.4 - 156 : B.x + B.w * 0.38, sy = wide ? y0 + sh : B.y + B.h + 12, sw = wide ? sx - tall * 0.4 - 60 - B.x : B.w - 8;
-    /* the floor, as wide as it is pulled; one that fits grows a little into the room of those that fade */
+    const { P, B, lab, c } = g, S = h.s, wide = B.w > 560, n = i.made, x0 = B.x, y0 = B.y + 4, rest = h.ease('rest', S.come > 1 ? 1 : 0, 0.45), sh = wide ? B.h - 54 : mix(B.h * 0.82, B.h * 0.4 - 42, rest * rest * (3 - 2 * rest)), tall = wide ? Math.min(sh * 0.9, 250) : B.h * 0.42, sx = wide ? B.x + B.w - tall * 0.4 - 156 : B.x + B.w * 0.38, sy = wide ? y0 + sh : B.y + B.h + 12, sw = wide ? sx - tall * 0.4 - 60 - B.x : B.w - 8;
+    /* on a narrow page the crowd has all the room until the wish comes, and then draws up for it.
+       The floor, as wide as it is pulled; one that fits grows a little into the room of those that fade */
     const SW = [sw * 0.2, sw], xOf = m => x0 + mix(...SW, edgeOf(m)), X = xOf(n), W = X - x0, room = Math.sqrt(W * sh / n), left = Math.max(1, o.values.left), size0 = Math.min(room * 1.4, sh * 0.34), sizeFor = m => clamp(Math.sqrt(W * sh / m), size0, Math.max(size0, 34));
     /* what may help comes when it is needed, and is there only once it can be seen */
     const hidden = n >= HIDES; if (hidden && !S.come) S.come = 1; if (S.come === 1 && looked.size && !h.held) S.come = 2;
-    const look = S.come > 0 && (hidden || o.met), ring = h.ease('ring', look ? 1 : 0, 0.3), rest = h.ease('rest', S.come > 1 ? 1 : 0, 0.45);
+    const look = S.come > 0 && (hidden || o.met), ring = h.ease('ring', look ? 1 : 0, 0.3);
     readsLater(rest);
     /* before there is a wish to see, every one of them is as good as another; what does not fit it fades as it comes */
     const fade = Math.round(rest * 8) / 8, size = mix(sizeFor(n), sizeFor(left), fade), fit = k => o.fits[k] || S.come < 2;
     const hides = n + Math.floor(scatter(n) * 997), place = k => { const [a, d] = spot(k !== yours ? k : S.lies >= 0 ? S.lies : hidden ? hides : k), z = (o.fits[k] ? size : mix(size, size0, fade)) * mix(0.8, 1.15, d); return [x0 + z * 0.42 + a * (W - z * 0.84 - 8), y0 + z + d * (sh - z), z, d]; }, share = o.others / left, theirs = k => o.fits[k] && scatter(k) < share;
-    const key = [n, fade, S.come > 1, i.people, i.halo, i.two, ...NAMES.map(k => i[k]), g.W, g.H].join(), D = Math.min(2, devicePixelRatio || 1);
+    const key = [n, fade, S.come > 1, i.people, i.halo, i.two, ...NAMES.map(k => i[k]), g.W, g.H, Math.round(sh)].join(), D = Math.min(2, devicePixelRatio || 1);
     if (key !== drawn || !crowd) {
       drawn = key; inked = new Set(looked); crowd ??= document.createElement('canvas'); crowd.width = Math.ceil((sw + 40) * D); crowd.height = Math.ceil((sh + 60) * D);
       const q = crowd.getContext('2d'), rows = Array.from({ length: ROWS }, () => [[], [], [], []]); q.scale(D, D); q.translate(20 - x0, 50 - y0);
@@ -91,6 +92,7 @@ export default {
     const end = [px(i.people - 1) + pw * 0.5 + 12, py - ph * 0.7];
     if (S.come > 1) h.hold('people', { at: end, by: [pw, 0], to: ([x], s) => { s.people = clamp((x - 12 - x0 - 2) / pw, 1, ROW); } });
     g.knob(...end);
+    c.save(); if (!wide) { c.beginPath(); c.rect(0, y0 + sh + 5, g.W, g.H); c.clip(); }   // under the crowd, on a narrow page
     /* the wish: a line, and the band another may lie in, which goes along with the hand more slowly the wider it is held */
     const s = tall, wd = s * SLIM, wish = Object.fromEntries(NAMES.map(k => [k, i[k]])), rim = (v, tone, thick, dash, a = 1) => { const pts = outline(v).map(([w, t]) => [w * wd, sy - t * s]); for (const d of [-1, 1]) g.line(pts.map(([w, y]) => [sx + d * w, y]), tone, thick, dash, a); };
     const bandAt = more => { c.beginPath(); trace(c, outline(wish, more), sx, sy, s); trace(c, outline(wish, -more), sx, sy, s); };
@@ -111,6 +113,7 @@ export default {
     if (S.come > 1) h.hold('halo', { at: [hx, hy], on: [hx - 24, hy - 28, 48, 56], by: [4, 0], to: ([x], z) => { z.halo = NARROW * (LOOSE / NARROW) ** clamp((x - bar0) / far, 0, 1); } });
     g.line([[sx + (wish.belly + i.halo) * wd, hy], [hx, hy]], P.accent, 1.4, null, 0.6); g.box(hx - 5, hy - 16, 10, 32, P.accent);
     const ly = sy - s - (wide ? 24 : 20), lx = B.x + B.w; lab(sx, ly, say('labels.wish'), 'c', true, P.accent); if (i.two) { g.line([[lx - 142, ly + 8], [lx - 118, ly + 8]], P.ink, 1.6, [2, 5], 0.8); lab(lx, ly, say('labels.theirs'), 'r'); }
+    c.restore();
     /* until they are needed they are not there: nothing else lies under the crowd, or beside it */
     if (rest < 1) { c.save(); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 1 - rest; c.fillRect(0, y0 + sh + 3, g.W, g.H); if (wide) c.fillRect(x0 + sw + 26, 0, g.W, y0 + sh + 4); c.restore(); }
     if (wide) g.line([[x0, sy + 1], [B.x + B.w, sy + 1]], P.ink, 1.5, null, 0.14);
