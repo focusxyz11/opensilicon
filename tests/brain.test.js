@@ -24,7 +24,7 @@ import { waitAt } from '../lab/numbers.js';
 import { joined, ROW } from '../places/brain/joined.js';
 import { PARTS, NAMED, MEET, CELL, BESIDE, beside, partAt, partsOf, setOf, without, thanOf, changed, judge, numbersOf, saysOf } from '../brain/parts.js';
 import sums, { LINE } from '../places/brain/sums.js';
-import { WATER } from '../engines/veins.js';
+import veins, { WATER, FLOW, SLOWEST, tallOf } from '../engines/veins.js';
 import { veined } from '../places/brain/veins.js';
 import beneath from '../places/stack/beneath.js';
 import { higher } from '../places/brain/higher.js';
@@ -144,7 +144,7 @@ test('a borrowed cell adds without an adder, is quick, and pays with room', () =
 test('a fold gets warm, vessels cool it, and only both together may go on', () => {
   const as = (set, answers, high = FLAT) => judge(set, { supply: V_TOP, answers, high }), layer = id => LAYERS.findIndex(l => l.id === id), near = (a, b) => assert.ok(Math.abs(a / b - 1) < 0.005, `${a} is not ${b}`);
   /* the fold is the lab's third machine, number for number; the vessels alone change nothing but the warmth */
-  for (const n of [1, 20, FITS]) { const w = waitAt(n, 2, { high: 6 }); near(as('fold', n, 6).all, w.all); near(as('fold', n, 6).warm, w.warmest); assert.equal(as('veins', n).all, as(null, n).all); assert.equal(as('veins', n).energy, as(null, n).energy); assert.ok(as('veins', n).warm < as(null, n).warm); }
+  for (const n of [1, 20, FITS]) { const w = waitAt(n, 2, { high: 6 }); near(as('fold', n, 6).all, w.all); near(as('fold', n, 6).warm, w.warmest); assert.equal(as('veins', n).all, as(null, n).all); assert.ok(as('veins', n).warm < as(null, n).warm); near((as('veins', n).energy - as(null, n).energy) * as(null, n).all, as('veins', n).pump); }
   /* with many answers there is a best height, and over it a higher pile is a slower one; with vessels every piece more helps */
   const alone = [4, 5, 6, 7, 8].map(h => as('fold', FITS, h)), both = [4, 5, 6, 7, 8].map(h => as('folded', FITS, h)), best = alone.reduce((a, j, i) => (j.all > alone[a].all ? i : a), 0);
   assert.ok(best > 0 && best < 4 && alone[4].hot); near(alone[4].warm, MOST_WARM); assert.equal(alone[4].problem, layer('package'));
@@ -158,6 +158,24 @@ test('a fold gets warm, vessels cool it, and only both together may go on', () =
     const now = { supply: V_TOP, answers: n, high }, key = saysOf(set, at, now), say = spoken(key).join(' '), fill = numbersOf(set, now); assert.ok(say, key); for (const [, b] of say.matchAll(/\{(\w+)\}/g)) assert.ok(b in fill, b);
   }
   for (const set of ['fold', 'folded']) assert.ok(W.borrow[set].titles.package && W.borrow[set].sides.package);
+});
+
+test('the water has its price: a pump, a pile as high again, and it may not run too slowly', () => {
+  const as = (set, answers, stream, more = {}) => judge(set, { supply: 0.25, answers, high: HIGHEST, stream, ...more }), near = (a, b, by = 0.005) => assert.ok(Math.abs(a / b - 1) < by, `${a} is not ${b}`);
+  assert.ok(checkEngine(veins)); near(runEngine(veins, { heat: 390, area: 300 }).values.warmest - 21.5, 54.7);
+  /* by hand: 180 W for sixty piles with three gaps of 115 mm2. And what so much water is warmed by a watt on each mm2 is about what IBM measured: 4.18 J for a gram and a degree */
+  near(as('veins', 1, 1).pump, 180 / 60 / 3 / 115 * 814); near(100 / (4.18 * FLOW / 60), WATER, 0.1);
+  /* the slower, the warmer and the cheaper, until the work has to wait; and then it is worse than with no water at all */
+  for (const set of MIXES.filter(m => partsOf(m).includes('veins'))) for (const n of [1, 20, FITS]) { let last = null; for (let s = 100; s >= SLOWEST * 100; s -= 5) { const j = as(set, n, s / 100); assert.ok(j.warm <= MOST_WARM + 1e-6, `${set} at ${j.warm}`); if (last) { assert.ok(j.warm >= last.warm - 1e-6 && j.pump < last.pump && j.all <= last.all + 1e-6, set); if (!j.hot) assert.ok(j.energy < last.energy || j.all < last.all); } last = j; } }
+  for (const s of [1, 0.4, SLOWEST]) for (const m of ['veins', 'folded']) for (const at of [null, 'veins']) { const now = { supply: V_TOP, answers: FITS, high: HIGHEST, stream: s }; for (const q of spoken(saysOf(m, at, now))) { assert.ok(q); filled(q, numbersOf(m, now), m); } }
+  assert.equal(saysOf('veins', 'veins', { supply: V_TOP, answers: FITS, stream: 0.4 }), 'veins.worse');
+  assert.ok(as('veins', FITS, SLOWEST).hot && as('veins', FITS, SLOWEST).all < as(null, FITS, 1).all / 2);
+  /* where a gate keeps the pile cool, water is only one thing more to pay for, however slowly it runs */
+  for (const s of [1, 0.5, SLOWEST]) assert.ok(as('gate+fold+veins', FITS, s).energy > as('gate+fold', FITS, 1).energy && as('gate+fold+veins', FITS, s).all <= as('gate+fold', FITS, 1).all + 1e-9);
+  near(tallOf(8, true) / tallOf(8, false), 210 / 120);
+  /* and in the picture the pieces move apart by as much, except at the whole, where the next layer lies over them */
+  const p = createStack(stage, kit, TODAY.map((q, i) => (i === 2 ? veined(beneath.package, 'piles') : q))).sets[0][2], top = (n, more) => { p.update(n, { ...step, still: true, piled: HIGHEST, set: { high: HIGHEST }, ...more }); return p.spots.find(q => q.id === 'memory').at[1]; };
+  const dry = top(1, { veins: 0 }), wet = top(1.1, { veins: 1 }); near((wet - 2.4) / (dry - 2.4), 210 / 120, 0.01); assert.ok(top(1.2, { veins: 1, open: 0 }) < 16.5); near(top(1.3, { veins: 0 }), dry);
 });
 
 test('any of the parts lie in one machine, by one law, and it is each part\'s own when it lies alone', () => {
