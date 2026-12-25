@@ -2,12 +2,14 @@
    far lie in a row. The last one looks back at the others, each look as thick as it counts. Under them lies one strip of
    always the same length: everything the mind could say, each word as wide as it is likely. A ball falls on it, anywhere, and
    the piece it falls on is the next word: that is all that choosing is, so nothing here is played.
+   With coarser numbers (set.bits) it really thinks with those. Then one thin bar lies behind the strip: where the piece would be, and
+   how wide, that was the likeliest with the numbers it learned.
    Left alone it writes on by itself. Once a hand has touched anything it waits: then only the ball writes.
    Where things lie and how a look is drawn: places/mind/table.js. The solid parts: places/mind/things.js. What is written on
    it and what a click does: places/mind/names.js. */
 
 import { mix, smooth } from '../stack/parts.js';
-import { WORDS, BACK, LAST, FIRST, kindOf, thinks, chancesOf, landsOn } from '../../engines/next.js';
+import { WORDS, BACK, LAST, FIRST, kindOf, thinks, keptIn, chancesOf, landsOn } from '../../engines/next.js';
 import { TILE, TOP, DEEP, footOf, view } from './table.js';
 import { createThings } from './things.js';
 import { createNames } from './names.js';
@@ -26,15 +28,16 @@ export function createMind(stage, kit) {
 
   let table = tables[0], lay = null, px = 9, high = 0, small = false, roll = Math.random;
   /* the words so far and which are covered up; what the mind makes of them; and what is seen of that, on its way there */
-  let row = [...FIRST], covered = Array(BACK).fill(false), mind = null, chances = null, daring = 1;
-  const seen = { looks: Array(BACK).fill(0), there: Array(BACK).fill(1), dips: Array(BACK).fill(0), chances: new Float64Array(N), up: new Float64Array(N).fill(1) };
+  let row = [...FIRST], covered = Array(BACK).fill(false), mind = null, chances = null, daring = 1, bits = 16, finer = null;   // finer: the word it would most likely have said with the numbers it learned, and its place on the strip
+  const seen = { looks: Array(BACK).fill(0), there: Array(BACK).fill(1), dips: Array(BACK).fill(0), chances: new Float64Array(N), up: new Float64Array(N).fill(1), finer: [0, 0, 0] };   // finer: where its bar begins and ends, and how much of it is there
   /* one word being chosen: which step it is at and for how long, where the ball falls (u) and on what. mine: a hand has touched it */
   let step = -1, since = 0, u = 0.5, falls = 0, how = 0, said = null, alone = 0, mine = false, hurry = 1, after = null, reach = 1, begun = false, meant = false;   // meant: a hand has said which word
 
-  const think = () => { mind = thinks(row, covered); }, lays = () => { chances = chancesOf(mind.sums, daring); };
+  const think = () => { mind = thinks(row, covered, keptIn(bits)); }, lays = () => { chances = chancesOf(mind.sums, daring); finer = bits < 16 ? wouldSay() : null; };
+  const wouldSay = () => { const c = chancesOf(thinks(row, covered).sums, daring), word = c.indexOf(Math.max(...c)), from = c.slice(0, word).reduce((a, v) => a + v, 0); return { word, at: [from, from + c[word]] }; };
   const id = () => STEPS[step]?.[0], share = () => Math.min(1, since / (STEPS[step]?.[1] ?? 1));
   /* it stands as at the beginning, all of it at once */
-  function begin(words = FIRST) { row = [...words]; covered.fill(false); step = -1; since = alone = 0; said = after = null; hurry = reach = 1; mine = false; think(); lays(); seen.looks = [...mind.looks]; seen.there.fill(1); seen.dips.fill(0); seen.chances.set(chances); seen.up.fill(1); }
+  function begin(words = FIRST) { row = [...words]; covered.fill(false); step = -1; since = alone = 0; said = after = null; hurry = reach = 1; mine = false; think(); lays(); seen.looks = [...mind.looks]; seen.there.fill(1); seen.dips.fill(0); seen.chances.set(chances); seen.up.fill(1); seen.finer = finer ? [...finer.at, 1] : [0, 0, 0]; }
   begin();
 
   function next() {
@@ -68,11 +71,11 @@ export function createMind(stage, kit) {
 
   function update({ zoom, level, dt, still, held, into = 1, size = [1440, 900], unit = 800, room = [0, 0, ...size], small: phone = false, away = 0, wider = 1, close = null, set = {} }) {
     group.visible = zoom < -0.22;
-    if (!group.visible) { if (begun) { begin(); begun = false; } daring = set.daring ?? 1; return null; }
-    if (!begun) { begun = true; daring = set.daring ?? 1; begin(); }
+    if (!group.visible) { if (begun) { begin(); begun = false; } daring = set.daring ?? 1; bits = set.bits ?? 16; return null; }
+    if (!begun) { begun = true; daring = set.daring ?? 1; bits = set.bits ?? 16; begin(); }
     if (!lay || phone !== small) { small = phone; table = tables[small ? 1 : 0]; lay = table.lay; looks.lie(lay); }
     if (close) mine = true;   // what is looked at closely does not go on by itself
-    if ((set.daring ?? 1) !== daring) { daring = set.daring; mine = true; if (!['goes', 'stays', 'shift', 'looks'].includes(id())) lays(); }
+    if ((set.daring ?? 1) !== daring || (set.bits ?? 16) !== bits) { daring = set.daring ?? 1; if (bits !== (set.bits ?? 16)) { bits = set.bits ?? 16; think(); } mine = true; if (!['goes', 'stays', 'shift', 'looks'].includes(id())) lays(); }
 
     /* time goes on. With less motion a word is there at once, and none comes by itself */
     const time = held ? 0 : dt * hurry;
@@ -85,6 +88,9 @@ export function createMind(stage, kit) {
     reach = at === 'stays' ? 1 - smooth(0, 1, s) : at === 'shift' ? 0 : at === 'looks' ? smooth(0, 1, s) : 1;
     for (let i = 0; i < BACK; i++) { seen.looks[i] += (mind.looks[i] - seen.looks[i]) * ease(0.16); seen.there[i] += ((covered[i] ? 0 : 1) - seen.there[i]) * ease(0.11); seen.dips[i] *= 1 - ease(0.12); }
     for (let w = 0; w < N; w++) seen.chances[w] += (chances[w] - seen.chances[w]) * ease(at === 'lays' ? 0.13 : 0.08);
+
+    if (finer) for (const k of [0, 1]) seen.finer[k] = seen.finer[2] < 0.01 ? finer.at[k] : seen.finer[k] + (finer.at[k] - seen.finer[k]) * ease(0.13);
+    seen.finer[2] += ((finer ? 1 : 0) - seen.finer[2]) * ease(0.13);
 
     /* the row, moving up by one when a word has come */
     const shift = at === 'shift' ? smooth(0, 1, s) : 0;
@@ -106,6 +112,7 @@ export function createMind(stage, kit) {
     }
     /* the strip */
     WORDS.forEach((_, w) => { const p = table.pieces[w], box = piece(w), on = w === falls && at === 'lands' ? smooth(0, 1, s) : 0; table.b.set(p, seen.up[w] > 0.03 ? box : null); if (on) table.b.tint(p, 'likely', 'work', on); else table.b.tint(p, 'piece', 'likely', smooth(0.02, 0.5, seen.chances[w])); });
+    { const [from, to, w] = seen.finer, at = u => mix(sx0, sx1, u); table.b.set(table.finer, w > 0.02 ? [at(from), Math.max(at(to), at(from) + 0.3), TOP, TOP + 0.6 * w, z0 - 1.6, z0 - 0.85] : null); }
     /* what the last word found, on its way down into the strip */
     { const [a, b, y0, y1, c, d] = table.way, go = at === 'looks' ? smooth(0.7, 1, s) : at === 'lays' ? 1 : 0, gone = at === 'lays' ? smooth(0.2, 0.9, s) : 0; table.b.set(table.runs, go > gone + 0.02 ? [a + 0.4, b - 0.4, y0, y1 + 0.12, mix(c, d, gone), mix(c, d, go)] : null); }
     table.b.send();
@@ -126,11 +133,11 @@ export function createMind(stage, kit) {
     return { by: 1, span: v.span / wider, center: v.center, tilt: v.tilt, turn: v.turn, aside: v.aside, alone: true, bent: true, turns: 0.3 };
   }
 
-  const { telling, labels, pick, spots } = createNames(() => ({ row, covered, mind, chances, seen, said, falls, step: id(), share: share(), reach, lay, small, px, high, mine, visible: group.visible }), { stage, tiles, looks, middle, piece, turn, cover, throws, say });
+  const { telling, labels, pick, spots } = createNames(() => ({ row, covered, mind, chances, bits, finer, seen, said, falls, step: id(), share: share(), reach, lay, small, px, high, mine, visible: group.visible }), { stage, tiles, looks, middle, piece, turn, cover, throws, say });
 
   const place = {
     group, update, telling, labels, pick, spots, turn, cover, say, draw: throws, bars: () => [], holds: zoom => zoom < -0.22,
-    now: () => ({ row: row.map(w => WORDS[w]), covered: [...covered], looks: mind.looks, chances, step: id() ?? null, mine, px }),
+    now: () => ({ row: row.map(w => WORDS[w]), covered: [...covered], looks: mind.looks, chances, finer: finer && { ...finer, word: WORDS[finer.word] }, step: id() ?? null, mine, px }),
     /* for the look check: these words, and a ball that falls at u and is `at` seconds on its way; without it, nothing moves */
     show(words, { at = null, falls: f = 0.5, hides = [] } = {}) { begin(words ?? FIRST); hides.forEach(i => { covered[i] = true; }); think(); lays(); mine = true; if (at !== null) { step = 0; u = f; since = 0; let left = at; while (step >= 0 && left > STEPS[step][1]) { left -= STEPS[step][1]; next(); } since = left; } }
   };

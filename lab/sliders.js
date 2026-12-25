@@ -24,13 +24,21 @@
 import { word } from '../words/index.js';
 import { figure } from '../engines/data/facts.js';
 import { FITS, ROAD } from '../engines/wait.js';
+import { CHANGES } from '../engines/today.js';
 import { V_TOP, V_LOW } from '../engines/clock.js';
 import { LOWEST, HIGHEST } from '../engines/warm.js';
+import { MOST } from '../engines/data/beneath.js';
+import { visitorsOwn } from '../kit/visit.js';
 import { LIMIT, SMALLEST, LARGEST } from '../engines/dark.js';
-import { GOAL } from '../engines/copies.js';
+import { GOAL, lowestWith } from '../engines/copies.js';
+import width, { WIDE, NARROWEST, WIDEST } from '../engines/width.js';
+import { STRAY, FIVE, THREE } from '../engines/strays.js';
+import { BITS } from '../engines/fine.js';
+import { SHARES } from '../engines/share.js';
 import { runEngine } from '../engines/contract.js';
 import pack from '../engines/pack.js';
 
+const STACKS = CHANGES.stacks.default;
 const MEASURED = figure('h100-measured', 'roadNext').value / 1000;   // TB a second: the widest road the law was held against, an H200's
 const layersAt = road => runEngine(pack, { road }).values.layers;   // of wire, between the chip and its memory
 const say = (k, n) => word(`lab.numbers.${k}`, { n });
@@ -41,13 +49,24 @@ export const wide = v => say('perSecond', v < 9.95 ? v.toFixed(1) : String(Math.
 export const count = n => n >= 1.05e10 ? say('billions', sig2(n / 1e9)) : n >= 9.5e9 ? say('tenBillion') : n >= 9.5e8 ? (n < 1.05e9 ? say('billion') : say('billions', (n / 1e9).toFixed(1))) : n >= 1e6 ? say('millions', sig2(n / 1e6).toLocaleString('en-US')) : sig2(n).toLocaleString('en-US');
 export const span = y => (y === 1 ? say('year') : say('years', y));
 
+/* the lowest voltage a chip lives at with so many guests, worked out once for each */
+const lows = new Map(), low = n => lows.get(n) ?? lows.set(n, lowestWith(n)).get(n);
+const percent = x => `${Math.round(100 * x)}%`;
+let begun = null;   // the ways of the visitor's own machine, as this visit finds them: read when they are first asked for, for a link may have brought them (kit/visit.js)
 export const SLIDERS = [
   /* the work: how much every machine is asked for */
   { id: 'answers', at: ['whole/stack', 'machine/real'], min: 1, max: FITS, start: 1, log: true, grid: 1, steps: 40, show: n => (n === 1 ? say('oneAnswer') : say('answers', n.toLocaleString('en-US'))), short: n => n.toLocaleString('en-US') },
   /* a layer each */
+  { id: 'bits', at: ['mind/stack'], among: BITS, start: BITS[0], show: n => say('bits', n), tells: w => (w.off ? { text: word('lab.sliders.bits.tells', { n: w.off < 10 ? w.off.toFixed(1) : Math.round(w.off) }), bad: w.off > 5 } : null) },
+  { id: 'share', at: ['machine/stack'], among: SHARES, start: SHARES[0], show: n => (n === 1 ? say('onePackage') : say('packages', n)) },
   { id: 'road', at: ['package/stack', 'package/real', 'package/cutaway'], min: 1, max: 22, start: ROAD, log: true, steps: 60, show: wide, guess: v => v > MEASURED, tells: (w, a) => (layersAt(a.road) > layersAt(ROAD) ? { text: word('lab.sliders.road.tells', { layers: layersAt(a.road), were: layersAt(ROAD) }) } : null) },
+  { id: 'stacks', at: [], layer: 'package/stack', min: 0, max: STACKS, start: STACKS, grid: 1, steps: STACKS, show: n => (n === 1 ? say('oneStack') : say('stacksOf', n)) },
+  { id: 'broad', at: ['gate/stack'], min: NARROWEST, max: WIDEST, start: WIDE, grid: 1, steps: WIDEST - NARROWEST, show: v => `${v} nm`, tells: (w, a) => { const { pace, many } = runEngine(width, { broad: a.broad }).values; return { text: word('lab.sliders.broad.tells', { takes: percent(1 / pace), many: percent(many) }) }; } },
   { id: 'supply', at: ['switch/stack'], min: V_LOW, max: V_TOP, start: V_TOP, grid: 0.01, steps: 58, show: volts, judged: 'energy', tells: (w, a) => ({ text: word('lab.frame.alive', { alive: a.alive, all: a.fates.length, years: span(a.years) }), bad: !a.passes }) },
+  { id: 'guests', at: ['atom/stack'], min: FIVE, max: THREE, start: STRAY, grid: 1, steps: THREE - FIVE, show: n => (n === STRAY ? say('strays') : n < 0 ? say('five', 1 - n) : say('three', n + 2)), judged: 'energy', tells: (w, a) => (a.guests === STRAY ? null : { text: word('lab.sliders.guests.tells', { now: volts(low(a.guests)), was: volts(low(STRAY)) }), bad: low(a.guests) > low(STRAY) + 0.1 }) },
   { id: 'high', at: ['package/stack~beneath'], min: LOWEST, max: HIGHEST, start: LOWEST, grid: 1, steps: HIGHEST - LOWEST, show: n => say('piled', n) },
+  /* the line between controls and adders, dragged in the picture (places/beneath); it begins where the visitor's own machine has it */
+  { id: 'ways', at: [], layer: 'blocks/stack~beneath', get start() { return begun ??= visitorsOwn().ways ?? MOST; }, get among() { return [...new Set([256, 512, MOST, this.start])].sort((a, b) => a - b); }, show: n => n.toLocaleString('en-US') },
   /* inside one picture only: no machine is changed by them, so nothing races */
   { id: 'daring', at: ['mind/larger'], min: 0, max: 3, start: 1, grid: 0.1, steps: 30, show: v => (v < 0.05 ? say('notAtAll') : Math.abs(v - 1) < 0.05 ? say('asLearned') : say('timesOf', v.toFixed(1))) },
   { id: 'carries', at: ['chip/idea'], min: SMALLEST, max: LARGEST, start: LIMIT, grid: 10, steps: (LARGEST - SMALLEST) / 50, show: v => `${Math.round(v)} W` },
@@ -57,7 +76,7 @@ export const SLIDERS = [
   { id: 'far', at: [], min: 0, max: 20, start: 1, grid: 1, steps: 20, show: String }
 ];
 /* where nothing answers to a slider there is none: the picture has a grip of its own */
-export const NONE = ['atom/larger', 'atom/idea'];
+export const NONE = ['atom/larger', 'atom/idea', 'switch/cutaway~adds'];
 
 export const PULL = Object.fromEntries(SLIDERS.map(s => [s.id, s]));
 /* where a place on the slider is, 0 to 1, and what stands there; a road next to today's is today's */

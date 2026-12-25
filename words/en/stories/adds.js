@@ -109,29 +109,46 @@ export default {
   switch: {
     pull: {
       is: 'A strip that lies over the silicon, on one side only. A fast switch has its gate all the way round.',
-      now: 'Its pull has to get through [[a thick skin|skin]], so not much of it arrives.',
+      now: 'Its pull has to get through [[the skin|skin]], {skinNow} of glass. The thicker that is, the slower [[the wire|wire]] fills.',
       without: 'Nothing would ever open the way from [[one end|from]] to [[the other|to]].'
     },
     skin: {
-      is: 'Glass between [[the gate|pull]] and [[the silicon|atoms]]. No current is meant to pass.',
-      now: 'Being thick, it lets next to nothing leak. That is what keeping a number asks for.',
-      without: 'With a thin one the switch would be quicker, and the memory would forget sooner.',
-      guess: 'How thick it is.'
+      is: 'Glass between [[the gate|pull]] and [[the silicon|atoms]]. The thinner it is, the sooner [[the wire|wire]] is full.',
+      now: 'It is {skinNow} thick. The switch at [[a store|store]] is opened with {raised}, and the skin {skinHolds}.',
+      without: 'Metal would lie on silicon, and electrons would run straight off into the gate.',
+      guess: 'How thick it is, and that ten years are enough.'
     },
     from: {
       is: 'Silicon with other atoms mixed in, so that electrons are always waiting here.',
-      now: 'While [[the gate|pull]] pulls, some of them set out for [[the other end|to]].',
+      now: 'While [[the gate|pull]] pulls, some of them set out for [[the other end|to]]. While it does not, they should stay in [[the store|store]].',
       without: 'The way could open, and nobody would come.'
     },
     to: {
       is: 'The same stuff as [[the end they come from|from]].',
-      now: 'Few arrive, and late. This switch takes about {slower} times as long as one made for adding.',
+      now: 'Those that arrive fill [[the wire|wire]]. This switch takes about {slower} times as long as one made for adding.',
       without: 'Electrons could set out, and never get anywhere.'
     },
     atoms: {
       is: 'One flat piece of silicon. The current runs only along its top, right under [[the skin|skin]].',
-      now: 'The way across is long, which keeps electrons in and makes the switch slow.',
+      now: 'The way across is {wayNow}. The longer it is, the better it keeps [[the number|store]], and the slower [[the wire|wire]] fills.',
       without: 'There would be nothing for [[the gate|pull]] to open or shut.'
+    },
+    store: {
+      is: 'Where a number is kept: a tiny store of charge at [[one end|from]]. Full means one, empty means nothing.',
+      now: 'It has been left alone for {refresh}. {keepLeft} is still there, and the rest has leaked away.',
+      without: 'There would be nothing to keep, and the factory could make its switches fast.',
+      guess: 'How much it loses at the start. We say a tenth.'
+    },
+    wire: {
+      is: 'The wire this switch has to fill, so that the next gate hears of it. The current comes out of [[the other end|to]].',
+      now: '[[The fast switch|fast]] has just filled its own. In the same time this one got to {keepFull}.',
+      without: 'It could open and shut, and nobody would hear of it.',
+      guess: 'That half of the load is the wire, and half the gate it leads to.'
+    },
+    fast: {
+      is: 'A switch from the finest line, cut open: three sheets of silicon, each with [[a gate|pull]] all the way round.',
+      now: 'Its wire is full. But it leaks far more than memory can stand, and its thin skin would not bear {raised}.',
+      without: 'You would not see how large and slow the other one is.'
     }
   }
 };

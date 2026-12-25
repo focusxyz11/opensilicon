@@ -62,7 +62,7 @@ export function createStep(stage, kit, group) {
   /* t: 0 with the electrons still in their bonds (from: where, [x, y, z] each), to 1 here */
   function update({ t, from, warm, dt, still, held: stop, small, camera, slow = 1 }) {
     own.visible = t > 0;
-    tall = small ? 0.17 : 0.115;
+    tall = small ? 0.2 : 0.115;
     if (!own.visible) return;
     celsius = warm;
     shown += (now() - shown) * (still ? 1 : 1 - Math.exp(-dt / 0.09));

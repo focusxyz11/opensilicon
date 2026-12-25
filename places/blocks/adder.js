@@ -12,6 +12,7 @@ import { part, word } from '../../words/index.js';
 import { find } from '../../lab/atlas.js';
 import { createWaiting, round, FLAT, BROAD } from '../queue/index.js';
 import { createBank, view as viewBank } from '../adds/bank.js';
+import { createUnder, view as viewUnder } from '../beneath/index.js';
 
 const K = 6.4e5, FLOAT = 5e5;        // drawn: nm of the city for the width of a digit, and how high over the city it lies
 const PALE = { bed: '#c5c1b8', step: '#cdc9c0', gate: '#d3cfc5', zero: '#d5d0c6', ink: '#8f8d88' };   // what stands still, the quieter the less it does
@@ -177,35 +178,35 @@ export const drawnTimes = (perSwitch, switches) => (RIGHT - LEFT) * K / Math.sqr
 
 /* The door to what stands at the Block: this adder, and at Idea what it is one of (places/queue), which has lain round it all
    along: the view draws back, and its board closes into a plain block. In memory that adds it is a whole bank of them
-   (places/adds/bank.js), made when it is first seen. kit/app.js asks for the view before it draws, so the level is kept here.
+   (places/adds/bank.js), and with the adders beneath it is what lies under one (places/beneath), each made when it is first seen. kit/app.js asks for the view before it draws, so the level is kept here.
    made: in which machine, by its number */
 const BED = [(LEFT + RIGHT) / 2, -0.375, RIGHT - LEFT + 0.7, 6.75];   // its board: middle x and z, width, depth
 let stood = 0, far = { deep: 1 }, idea = null;
 const back = () => smooth(2.03, 2.97, stood), to = (x, y, v) => x.map((p, i) => mix(p, y[i], v));
 export function view(room, how) {
-  if (how.made) return viewBank(room, how);
+  if (how.made) return [viewBank, viewUnder][how.made - 1](room, how);
   const a = lay(room, how, 0.304, BED[2] * K * 1.075), t = back();
   far = lay([room[0], room[1] + 26, ...room.slice(2)], how, FLAT, BROAD * round(BED).n * K);   // its names stand over it
   const { n, x, z } = round(BED, a.deep, far.deep), span = Math.exp(mix(Math.log(a.span), Math.log(far.span), t));
   return { ...a, span, center: to([BED[0] * K, FLOAT, BED[1] * K * a.deep], [(x - 0.7 * n) * K, FLOAT, z * K], (span - a.span) / (far.span - a.span)), tilt: mix(1.12, 0.98, t), turn: 0, at: to(a.at, far.at, t) };
 }
 export function createAdder(stage, kit) {
-  const one = createOne(stage, kit), all = idea = createWaiting(stage, kit, BED, K, FLOAT), here = () => (made ? bank : stood > 2.5 ? all : one), near = () => (made ? bank : stood < 2.03 ? one : null);
-  let bank = null, made = false;
+  const one = createOne(stage, kit), all = idea = createWaiting(stage, kit, BED, K, FLOAT), here = () => (made ? other[made] : stood > 2.5 ? all : one), near = () => (made ? other[made] : stood < 2.03 ? one : null), other = [], MAKE = [null, createBank, createUnder];
+  let made = 0;
   return {
     show: one.show,
     update(s) {
-      made = !!s.made && (!!bank || s.level > 0);
-      if (made) bank ??= createBank(stage, kit);
-      bank?.update(made ? s : { ...s, level: 0 });
+      made = s.made && (other[s.made] || s.level > 0) ? s.made : 0;
+      if (made) other[made] ??= MAKE[made](stage, kit);
+      other.forEach((o, m) => o.update(m === made ? s : { ...s, level: 0 }));
       stood = made ? 0 : s.level;
       const t = back();
       one.update({ ...s, level: stood, held: s.held || t > 0, lies: t && mix(s.deep, round(BED, 1, far.deep).fits, t) });
       one.group.visible &&= t < 0.55;
       all.update({ ...s, t, near: s.deep, deep: far.deep });
     },
-    telling: () => here().telling(), labels: () => near()?.labels() ?? [], spots: () => (made ? bank : one).spots(), pick: (...a) => near()?.pick(...a) ?? null,
-    flip: (what, i) => (made ? bank : typeof what === 'string' ? all : one).flip(what, i), now: () => here()
+    telling: () => here().telling(), labels: () => near()?.labels() ?? [], spots: () => (made ? other[made] : one).spots(), pick: (...a) => near()?.pick(...a) ?? null,
+    flip: (what, i) => (made ? other[made] : typeof what === 'string' ? all : one).flip(what, i), now: () => here()
   };
 }
 /* at Idea its things and names are asked for as those of a place that stands by itself (places/own.js), but it is drawn from here */
