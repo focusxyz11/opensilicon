@@ -85,11 +85,11 @@ export default {
       name: 'A chip under a chip',
       lead: 'The memory lies on its adders. At the right it is taken off.',
       body: [
-        'Why two chips, one on the other? Because one factory is good at keeping and another at calculating. Every one of the [[banks]] has its own [[ways down|ways]], and they end right above the [[adders]] that wait for its numbers.',
-        "On today's chip a number travels for millimeters. Here it falls about the thickness of a hair, so it costs very little. And the ways can stand all over the chip, not only along its edge, so there is room for many.",
-        'Put it beside memory that adds. Both have {banks} banks that are open together, and in both the adders come to the numbers. But there they were made by the memory factory, in room that could have remembered something. Here all of the memory stays memory, and the adders have switches {slowerMade} times as fast.',
+        'Why two chips, one on the other? One factory is good at keeping and another at calculating. Every one of the [[banks]] has its own [[ways down|ways]], and they end right above the [[adders]] that wait for its numbers.',
+        "On today's chip a number travels for millimetres. Here it falls about the thickness of a hair, so it costs very little. And the ways can stand all over the chip, not only along its edge, so there is room for many.",
+        'Put it beside memory that adds. Both have {banks} banks on each chip, open together, and in both the adders come to the numbers. But there they were made by the memory factory, in room that could have remembered something. Here all of the memory stays memory, and the adders have switches {slowerMade} times as fast.',
         'For that, the numbers have to leave their bank, and falling is slower than staying inside. But once they are down, every answer can use them. Memory that adds has to read everything again for each one.',
-        'And somebody has to make the second chip, from the same wafers as the big one. A wafer gives {wafersBeneath} of these machines, and {wafersToday} of the other, which needs only its big chip from there.'
+        'And somebody has to make the second chip, from the same wafers as the big one. One wafer, a round slice of silicon, gives {wafersBeneath} of these machines, or {wafersToday} of the other, which needs only the big one.'
       ],
       turn: 'Go to memory that adds, and look at the foot of its banks. What stands there, and where is it here?',
       asks: ['What lies under one bank?', 'What does memory that adds look like?'],
@@ -104,7 +104,7 @@ export default {
         'That is the whole difference. In memory that adds, a second answer has to read everything again. Here it only needs another row.',
         'But look at the room. The controls take {controlsBeneath} of it. With fewer ways there would be room for more adders, and they would wait longer for their numbers. Inside you can move that line yourself.'
       ],
-      turn: 'Go to the fab and halve the ways. What happens to one answer, and what to many?',
+      turn: 'Go where it is made, and halve the ways. What happens to one answer, and what to many?',
       asks: ['What is one of these adders made of?', 'What happens to one number on its way?'],
       keeps: 'How much of the room the controls take, and that each number read serves every answer.',
       guess: 'How the adders are laid out, how many rows there are, and the time: slowed down very far.'

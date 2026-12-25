@@ -12,9 +12,9 @@ export default {
       body: [
         'Nobody walks to the warehouse for every screw: a box of them stands on the workbench. A block is that workbench, [[an adder|adder]] with a little [[memory]] beside it.',
         'A number from the warehouse, outside the chip, costs as much energy as {dram} adds. From here, by [[the road|road]], it is about {sram}: far less, and still much more than the work.',
-        'But a number is not used up like a screw. Every answer needs the very same numbers of the mind. So let each run past a second adder. With sixteen at one memory, and enough answers for all, a sum takes {adderSame} of the energy it takes with one.',
-        'But with one answer only the first adder has any use for the number. With one too many, the memory is read again just for that one. Adders waiting now, on average: {idleNow}.',
-        "And the whole of today's machine? With {answers}, these sums and their fetching take {blockPart} of the energy of a word. With sixteen adders at each memory it would be {blockThen}. The rest goes into the long road from outside, and into waiting with everything switched on. The more answers share that road, the more this block counts."
+        'But a number is not used up like a screw. Every answer needs the same numbers of the mind. So let each run past a second adder. With sixteen at one memory, and enough answers for all, a sum takes {adderSame} of the energy it takes with one.',
+        'But with one answer only the first adder has any use for it. With one answer more than adders, the memory is read again just for that one. Waiting now, on average: {idleNow}.',
+        "And today's whole machine? Most of its energy goes into the long road from outside, and waiting with everything switched on. Only when many answers share that road does this block count. With {answers}, its sums and their fetching are {blockPart} of the energy of a word, and with sixteen adders at each memory {blockThen}."
       ],
       turn: 'Put eight adders at one memory, now {serves}, and then ask for more and more: {answers}. When does nobody wait?',
       asks: [
@@ -22,7 +22,7 @@ export default {
         'Where does the energy go?'
       ],
       keeps: 'What happens, and in what order.',
-      guess: 'How it is laid out, and that half of it is memory. That today’s block uses a number for one answer only: its maker does not say. Time is slowed down very far.'
+      guess: 'How it is laid out, and that half of it is memory. Real adders multiply first. That today’s block uses a number for one answer only: its maker does not say. Time is slowed down very far.'
     },
     real: {
       name: 'A city of blocks',

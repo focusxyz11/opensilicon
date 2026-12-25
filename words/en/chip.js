@@ -14,9 +14,9 @@ export default {
       lead: 'Cream remembers. Grey could calculate, and waits. Blue is at work.',
       body: [
         'A new town is not drawn house by house. A few plans are made, and each is built again and again. A chip is planned like that, for nobody could draw {transistors} switches one by one. Its houses are a few kinds of [[block|blocks]], copied into {cores} cores, in {clusters} clusters.',
-        'Why so many? For one word of an answer {wordSums} sums have to be done, far too many for a single [[calculator|logic]]. So every core of today’s chip is full of them, with only a little [[memory]] in between. Most numbers come in over [[the edge|io]], the orange dots, and the calculators wait. Of those on the chip now, {busy} are at work.',
-        'Why not keep more of the numbers here? What lies on the chip does not have to come in again for every word. But the chip is full, and memory takes the place of calculators. With {keeps} of it, {leftNow} of them are still there, by our guess. With {answers} the machine writes {allNow} words a second that way, and {allToday} as it is built.',
-        'It can never gain much, for the mind, all that the AI has learned, is {mindSize}. The rest still comes over the edge. It would take {chipsNow} such chips to hold everything. Some people build just that.'
+        'Why so many? For one word of an answer {wordSums} sums have to be done, far too many for a single [[calculator|logic]]. So every core of today’s chip is full of them, with only a little [[memory]] in between. Most numbers come in over [[the edge|io]], the orange dots, and the calculators wait. Now {busy} of them are at work.',
+        'Why not keep more of the numbers here? What lies on the chip does not have to come in again for every word. But the chip is full, and memory takes the place of calculators. As it is built, the machine writes {allToday} words a second with {answers}. With {keeps} of memory, {leftNow} of the calculators are left, by our guess, and it writes {allNow}.',
+        'It can never gain much, for the mind, all that the AI has learned, is {mindSize}. The rest still comes over the edge. It would take {chipsNow} such chips to hold everything. Some people do build with many chips.'
       ],
       turn: 'Fill the chip with memory, now {keeps}. Does anybody miss the calculators? Then ask for more answers, now {answers}, and look again.',
       asks: [
@@ -32,7 +32,7 @@ export default {
       lead: 'The same chip, face up, at true size. Lower the voltage: which still work?',
       body: [
         'At {die} it is one of the largest chips there are. You can see its {clusters} clusters, and the cores in them. About one in twelve of these cores is switched off when the chip is sold. That is on purpose: a piece this large often has a fault somewhere, and with cores to spare it can still be used.',
-        'In its package it lies face down on its bumps, and all its data and power come in through them. One bump is lit. It brings the supply, the {supply} you set, and a blue wire carries it from here to a single gate. Follow it down.',
+        'In its package it lies face down on its bumps, and all its data and power come in through them. One bump is lit. It brings the supply, the {supply} you set, and a blue wire carries it from here to a single gate.',
         'All these chips were made from one drawing, and no two came out the same. A switch is so small that a few atoms more or less change the voltage it turns on at. And a chip works only if its worst switch does. With {copies} switches each, at {supply}, {alive} of 240 still work after {years}.',
         'Pull the number of switches down, and very unlucky ones get rare. Push it up, and every chip has one.'
       ],
@@ -49,7 +49,7 @@ export default {
       name: 'What thinks is the skin',
       lead: 'Most of a chip only carries it. Pull the skin apart.',
       body: [
-        'A piece is cut out of the middle of the chip. The pale block is [[silicon]]. The line on top of it is everything else: eighteen layers of wire, and under them, thinner still, [[the switches|switches]].',
+        'A piece is cut out of the middle. The pale block is [[silicon]]. The line on top of it is everything else: eighteen layers of wire, and under them, thinner still, [[the switches|switches]].',
         'True to size, you cannot see the switches. They are about {switchLayers} layers of atoms high. The silicon under them is about {switchUnder} times as thick, and does no thinking: it holds them up, and lets their heat out.',
         'Why so much wire? The switches lie side by side, and the wires between them would cross everywhere. So in one [[layer]] all run one way, and in the next across it.',
         'Take hold of [[the skin|skin]] and pull. Beside each layer stands how many times too large it is drawn. The blue wire brings the supply from one of [[the bumps|bumps]] to the end of a single switch.'
@@ -67,10 +67,10 @@ export default {
       name: 'One number on its way',
       lead: 'Click any place, and the number goes there.',
       body: [
-        'Two numbers have to meet before they can be added, and on a chip this large that is a journey. [[A number|number]] is {tripBits} bits here, and each has a wire of its own. Switches push charge into the wires. In one tick of the clock the number gets {stretch} far, and there [[a station|station]] takes it over and pushes again.',
+        'Two numbers have to meet before they can be added, and on a chip this large that is a journey. [[A number|number]] is {tripBits} bits here, and each has a wire of its own. Switches push charge into the wires. In one tick of the clock it gets {stretch} far, and there [[a station|station]] takes it over and pushes again.',
         'All of the wire has to be filled with charge, so twice as far costs twice as much. A millimetre takes the energy of {perMm} adds. From one side of the chip to the other that makes more than {acrossAdds}, and all that is waiting for the number there is one add.',
-        'A real one waits longer still. When a core asked [[the memory they share|shared]] for a number, it had it after {askedNear} ticks from the near half, and after {askedFar} from the far one. That was measured. The wire takes only a small part of it. The rest is crossings and queues.',
-        'Lower the voltage, now {supply}, and both get cheaper and slower, in step.'
+        'A real one waits longer still. A core that asks [[the memory they share|shared]] for a number has it after {askedNear} ticks if it lies near, after {askedFar} if far. That was measured. The wire takes only a small part of it. The rest is crossings and queues.',
+        'Lower the voltage, now {supply}, and the way and the add both get cheaper and slower.'
       ],
       turn: 'Fetch a number from the edge, have it added, and bring it out again, for as little energy as you can. Then have three calculators add it before it goes out. How much more does that take?',
       asks: [
@@ -87,7 +87,7 @@ export default {
     heat: {
       real: {
         name: 'Heat has no way out but through',
-        lead: 'The coat turns to glass. Heat is never spread evenly.',
+        lead: 'Its coat turns to glass. The heat below is never spread evenly.',
         body: [
           'Power comes in through the bumps, does its work, and nearly all of it ends as heat. No wire carries that away. It has to soak through the silicon to the back of the chip, where a cooler waits.',
           'So one busy spot can hold back a whole chip. Everything round it may be cool, and still have to wait.',
