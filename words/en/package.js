@@ -11,12 +11,12 @@ export default {
       name: 'The road between',
       lead: 'One chip, its memory beside it, and one road between.',
       body: [
-        'Think of a block in a city: workshops, tall stores beside them, a broad street between, so that nothing comes from far. Here [[the chip|chip]] does the work, and [[the memory|memory]] is the store, for the chip has hardly any room.',
-        'Near as it is, the chip waits. For every word, all that the mind has learned has to cross [[the road|road]] once: {reading} of every hundred moments. The sums are soon done: {busy} of the calculators are at work. Blue ones work, grey ones wait.',
-        'One way out is used every day. Write many answers at once, and what crosses serves them all: with {answers} at once, they get {allNow} words a second together. But what each has said has to be kept too, beside the mind: {fits} find room now.',
+        'Think of a block in a city: workshops, tall stores beside them, a street between, so that nothing comes from far. Here [[the chip|chip]] does the work, and [[the memory|memory]] is the store, for the chip has hardly any room.',
+        'But the street is too narrow, and the chip waits. For every word, all that the mind has learned has to cross [[the road|road]]. That takes {wait} of every hundred moments. The sums are soon done: {busy} of the calculators are at work. Blue ones work, grey ones wait.',
+        'One way out is used every day. Write many answers at once, and what crosses serves them all: with {answers} at once, that makes {allNow} words a second. But what each has said has to be kept beside the mind, and only {fits} answers fit.',
         'The other way out is a wider road: {road}. Its wires run side by side, and when they fill the edge of the chip, the next ones need a layer of their own. In ten years the sums such a chip can do grew {sumsGrew} times, and the road {roadGrew} times.'
       ],
-      turn: 'Take the road by its blue knob and pull it up, until the problem is somewhere else. How much faster is the machine by then?',
+      turn: 'Pull {road} up, until reading takes less than half of the time. How many words a second is that?',
       asks: [
         'Why not add the numbers where they lie?',
         'If information weighs nothing, why does moving it cost so much?',
@@ -30,10 +30,10 @@ export default {
       lead: 'Chip and memory almost touch. The road runs underneath. Lift a stack off.',
       body: [
         'This is the thing itself, {packSide} wide. In the middle lies [[the chip|chip]], on its face. Of six places at its sides, five hold [[memory]], a stack of {each} each. The sixth holds [[a blank|blank]], plain silicon that only supports the rest.',
-        'Why so close? Because every step a number travels takes time and power. Here [[the gap|road]] is about {apart}, and the wires cross it from below, inside [[a sheet of silicon|silicon]] {under} thin.',
-        'Each stack has its own part of the road, {lanes} wires today, so one less takes room and road: with {stacks} it is {holds} and {roadLeft}. The wires take {ofEdge} of a stack\'s {stackSide} of edge. When that is full, more layers go under the first two: now there are {roadLayers}.'
+        'Why so close? Because every step a number travels takes time and power. Here the gap is about {apart}, and [[the road|road]] crosses it from below, inside [[a sheet of silicon|silicon]] {under} thin.',
+        'Each stack has its own part of the road, {lanes} wires today, so one less takes room and road: with {stacks} it is {holds} and {roadLeft}, and {stays}. The wires take {ofEdge} of a stack\'s {stackSide} of edge. When that is full, more layers go under the first two: now there are {roadLayers}.'
       ],
-      turn: 'The mind is {mindSize}, and has to fit in here. With how few stacks can the machine still write?',
+      turn: 'Pull {stacks} down, one at a time. With how few can the machine still write?',
       asks: [
         'What does it look like from the side?',
         'What is under the chip?',
@@ -47,8 +47,8 @@ export default {
       lead: 'The same package, cut through where memory and chip meet. Lift a chip.',
       body: [
         'At the left stands [[memory]]. What looked like one block is eight chips, each about {chipThin} thin, on one that only passes numbers on. A number comes down [[a wire through them|through]] and into [[the road|road]]. After {wayLong} at the most it goes up into [[the chip|chip]], where everything that calculates lies in [[one thin line|skin]] at the foot.',
-        'What costs the most here? Not the part that calculates. For a newer package than this, with two such chips and {packHolds} of memory, Epoch AI estimates about {packCost} to make it. The chips are {packChips} of that, the memory {packMemory}. Another {packLost} is for those that fail while they are joined. Then good chips and good memory are lost together.',
-        'Why make it, then? Its maker named a price of {packAsked}, and about {packIdea} for inventing it. So the first costs a fortune, and each one after it earns several times what it takes. Who sells very many can pay for the next invention. Who sells few cannot begin.'
+        'What costs the most here? Not the part that calculates. For a newer package than this, with two such chips and {packHolds} of memory, Epoch AI estimates about {packCost} to make it. The chips are {packChips} of that, the memory {packMemory}. Most of the rest is for joining them, and {packLost} of it for those that fail then, good memory and all.',
+        'Why make it, then? Its maker named a price of {packAsked}, and about {packIdea} for inventing it. So the first costs a fortune, and each one after it earns several times what it takes. Whoever sells very many can pay for the next invention. Others cannot begin.'
       ],
       turn: 'Point at the highest memory chip, then at the lowest. How different is the way?',
       asks: [
@@ -67,7 +67,7 @@ export default {
         body: [
           'Most of the power goes to [[the chip|chip]], and all of it ends as heat. So the chip lies on its face, with its back free for a cooler. The heat goes up, the numbers go down.',
           'But [[memory]] keeps each bit as a little charge, and charge leaks away sooner when it is warm. So what is best for the numbers, to stand as close as can be, is worst for the heat.',
-          'Moving them costs too. To bring one number to the chip takes as much energy as {dram} adds. So the road that waits for nothing is a warm one.'
+          'Moving them costs too. To bring one number to the chip takes as much energy as {dram} adds. So the busier the road, the warmer.'
         ],
         turn: 'Where would you put the memory: close, or cool?',
         asks: [

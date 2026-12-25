@@ -3,8 +3,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pulled, count, valuesAt, TWICE, PULL } from '../lab/numbers.js';
-import { opening, part, wordsAt } from '../words/index.js';
+import { pulled, count, groupsAt, PULL, valuesAt } from '../lab/numbers.js';
+import { ENGLISH, byFinger, everyString, opening, part, wordsAt } from '../words/index.js';
 import { runEngine, checkEngine } from '../engines/contract.js';
 import fetch from '../engines/fetch.js';
 import outward from '../engines/outward.js';
@@ -18,29 +18,6 @@ test('a pulled number stays in its range and moves the way it is pulled', () => 
   assert.ok(pulled('copies', 1e9, -10) < 1.01e8 && pulled('copies', 1e3, -5) === 1e3);
   assert.equal(count(1e9), 'a billion');
   assert.equal(count(1e3), '1,000');
-});
-
-test('a name in braces means one number only, whatever is set: no sentence says the number of another', () => {
-  const state = { supply: 1, alive: 200, heat: 100, passes: true, reads: '1' };
-  for (const answers of [1, PULL.answers.max]) for (const change of [{}, { share: 8 }, { road: PULL.road.max, bits: 4 }, { stacks: 0 }]) {
-    const v = valuesAt({ ...state, answers, change });
-    assert.deepEqual([...TWICE], []);
-    assert.ok(Number(v.reading) >= 0 && Number(v.reading) <= 100, `of a hundred moments ${v.reading}`);   // it said 295 once, the number of another machine
-  }
-});
-
-test('from a word to a power plant: what the page says follows from its sources', () => {
-  const { values: v } = runEngine(outward, { draws: 10, writes: 100 });
-  assert.equal(Math.round(v.runs), Math.round(1e6 / 15.4), 'a gigawatt, over ten kilowatts and what their hall takes');
-  assert.ok(Math.abs(v.together - v.runs * 100) < 1e-6);
-  /* 485 TWh in the 8,760 hours of a year are 55 GW without a pause, and 950 are 108 */
-  assert.equal(Math.round(v.plants), 55); assert.equal(Math.round(v.later), 108);
-  assert.equal(figure('halls-of-the-world', 'will').kind, 'estimate', 'a year to come is a projection');
-  assert.match(wordsAt('machine/real+heat').body.join(' '), /\{hallsThen\}[^.]*projected/, 'and is called one');
-  const c = k => figure('package-cost', k).value;
-  assert.ok(c('memory') > c('chips') && c('lost') > c('chips') && c('memory') + c('chips') + c('joining') + c('lost') < c('all') && c('low') < c('all') && c('all') < c('high'));
-  assert.ok(figure('package-price', 'low').value > 4 * c('all'), 'each one earns several times what it takes');
-  assert.match(wordsAt('package/cutaway').body.join(' '), /newer package/, 'it is not the one we draw');
 });
 
 test('fetching a number costs far more than adding it, and more the further away it is', () => {
@@ -63,4 +40,36 @@ test('a number that is said in words begins a sentence with a large letter', () 
   assert.equal(opening('They wait. ', 'less than 1 in 100'), 'Less than 1 in 100');
   assert.equal(opening('With ', 'less than 1 in 100'), 'less than 1 in 100');
   assert.match(part('chip', 'logic', { busy: 'less than 1 in 100' }).line, /(\. Less|[^.] less) than/);
+});
+
+test('no two numbers have one name: else a page says the other one, as "out of a hundred moments, 295"', () => {
+  const met = new Map(), twice = [];
+  groupsAt({ supply: 1.05, answers: 1, heat: 3, alive: 3, passes: true, reads: 1 }).forEach((group, i) => { for (const k of Object.keys(group)) { if (met.has(k)) twice.push(k); met.set(k, i); } });
+  assert.deepEqual(twice, []);
+  /* nor one name with a slider, which a sentence would show instead; the stacks are the same ones in both */
+  assert.deepEqual([...met.keys()].filter(k => k in PULL), ['stacks']);
+});
+
+test('what sharing a word brings is said of the sharing, whatever else was changed', () => {
+  const say = change => valuesAt({ supply: 1.05, answers: 1, heat: 3, alive: 3, passes: true, reads: 1, change }).sooner;
+  assert.equal(say({ bits: 2 }), say({}));
+  assert.match(say({ share: 8 }), /^[2-7]\.\d /);
+});
+
+test('from a word to a power plant: what the page says follows from its sources', () => {
+  const { values: v } = runEngine(outward, { draws: 10, writes: 100 });
+  assert.equal(Math.round(v.runs), Math.round(1e6 / 15.4), 'a gigawatt, over ten kilowatts and what their hall takes');
+  assert.ok(Math.abs(v.together - v.runs * 100) < 1e-6);
+  /* 485 TWh in the 8,760 hours of a year are 55 GW without a pause, and 950 are 108 */
+  assert.equal(Math.round(v.plants), 55); assert.equal(Math.round(v.later), 108);
+  assert.equal(figure('halls-of-the-world', 'will').kind, 'estimate', 'a year to come is a projection');
+  assert.match(wordsAt('machine/real+heat').body.join(' '), /\{hallsThen\}[^.]*projected/, 'and is called one');
+  const c = k => figure('package-cost', k).value;
+  assert.ok(c('memory') > c('chips') && c('lost') > c('chips') && c('memory') + c('chips') + c('joining') + c('lost') < c('all') && c('low') < c('all') && c('all') < c('high'));
+  assert.ok(figure('package-price', 'low').value > 4 * c('all'), 'each one earns several times what it takes');
+  assert.match(wordsAt('package/cutaway').body.join(' '), /newer package/, 'it is not the one we draw');
+});
+
+test('where there is no mouse nothing asks for a click', () => {
+  everyString({ ...byFinger(ENGLISH), lab: { ...byFinger(ENGLISH).lab, touch: {} } }, s => { assert.doesNotMatch(s, /\bclick/i); return s; });
 });

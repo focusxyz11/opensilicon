@@ -315,6 +315,8 @@ export default {
     hint: 'Click to look closer',
     hintName: 'Click its name to look closer'
   },
+  /* said where there is no mouse */
+  touch: { Click: 'Tap', click: 'tap', clicked: 'tapped', clicks: 'taps' },
   page: {
     title: 'The whole stack, in words',
     about: 'From the AI down to the atom, a chapter for each layer. Then down once more, through another machine. The picture goes where you read.',
@@ -360,9 +362,9 @@ export default {
     all: 'all',
     lessThanOne: 'less than 1',
     oneIn: '1 in {n}',
-    notAtAll: 'not at all',
+    notAtAll: 'always the likeliest',
     asLearned: 'as it learned',
-    timesOf: '{n} times',
+    timesOf: '{n} times as boldly',
     moment: 'a moment',
     ofSecond: '{n} of a second',
     litres: '{n} litres',

@@ -70,10 +70,10 @@ export default {
       name: 'Six towers, built of pairs',
       lead: 'Under each memory lies a chip that adds.',
       body: [
-        'Around the big chip stand six towers now, each {high}. Every [[piece|memory]] of them is two chips: cream remembers, blue adds. They come from two factories, one that knows how to keep and one that knows how to hurry. They were joined face to face, copper on copper, so close that no hand could ever take them apart. There are {piecesBeneath} such pairs.',
-        'The [[road]] is quiet again. Only questions and answers cross it, and [[the big chip|rest]] does what is left.',
+        'Around the big chip stand six towers now, each {high}. Every [[piece|memory]] of them is two chips: cream remembers, blue adds. They come from two factories, one that knows how to keep and one that knows how to hurry. They were joined face to face, copper on copper, so close that nobody can take them apart.',
+        'The [[road]] is quiet here. Only questions and answers cross it, and [[the big chip|rest]] does what is left.',
         'The memory gained something too. With no adders inside, all of its room is memory. And a higher tower holds more, and brings more ways to read by.',
-        'But where does the heat go? A cooler can only be pressed on the top. So the heat of [[the lowest piece|lowest]] has to climb through all the others, and twice as many pieces send twice as much through the same roof. With {answers} at once it is {hottest} warm down there.',
+        'But where does the heat go? A cooler can only be pressed on the top. So the heat of [[the lowest piece|lowest]] has to climb through all the others, and twice as many pieces send twice as much through the same roof. With {answers} at once it is {hottest} warm down there, and each answer gets {eachBeneath} words a second.',
         'Memory minds that. It keeps each number as a little charge, and the charge leaks away, the sooner the warmer it is. So everything is read and written back, again and again. From {warmOften} on this has to be done twice as often, and less time is left for work. Above {warmMost} we let nothing go on: it waits until it has cooled.'
       ],
       turn: 'Ask for one answer and pile them as high as they go. Then ask for as many as fit. Which height is best now?',

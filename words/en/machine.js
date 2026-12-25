@@ -13,9 +13,9 @@ export default {
       body: [
         'A factory lives from its deliveries: let one be late, and all of it stands still. Here eight [[packages|package]] do the work, and nearly all the rest serves them. [[Power|supply]] comes in, heat goes out by [[the coolers|cooler]].',
         'Each package could write alone, but it waits long for its memory. So several may share a word: each holds a part of every layer, with less to read. With {share}, a word comes {sooner}.',
-        'Why not eight times as soon with eight? In every layer, each needs what the others found. So they meet twice, through [[four junctions|between]], and wait for the last. {talks} of 100 moments go into that now. Eight that share nothing write more in all.'
+        'Why not eight times as soon with eight? In every layer, each needs what the others found. So they meet twice, through [[four junctions|between]], and all wait for the last. {talks} of 100 moments go into that now. Eight working alone write more in all.'
       ],
-      turn: 'Pull the blue knob until a word comes twice as soon. Then do it from another layer instead. Which way costs less?',
+      turn: 'Pull {share} up to eight. How much sooner does a word come, and where did the rest go?',
       asks: [
         'How large is it?',
         'What is under a cooler?',
@@ -29,9 +29,9 @@ export default {
       lead: 'Most of this box is there to move air.',
       body: [
         'As it stands in a room: {boxWide} wide, {boxLong} long, {boxWeight}. Its lid, one side and one cooler are off. The work is done in eight [[packages|package]], each on silicon no larger than a stamp.',
-        'Why so much box? Because all the power that goes into those stamps comes out as heat. [[The fans|fans]] pull in {boxAir} of air a second and push it through [[the coolers|cooler]]. With {answers} at once it leaves {airWarmer} warmer than it came. The box is as large as what air can carry away.'
+        'Why so much box? Because all the power that goes into those stamps comes out as heat. [[The fans|fans]] pull in {boxAir} of air a second and push it through [[the coolers|cooler]]. With {answers} at once it leaves {airWarmer} warmer than it came. It is air that makes this box so large.'
       ],
-      turn: 'Take a cooler off. How long would the chip under it last?',
+      turn: 'Click [[a cooler|cooler]]. How long would the chip under it last without it?',
       asks: [
         'What is under a cooler?',
         'Where does the heat go?'
@@ -46,11 +46,11 @@ export default {
         name: 'All of it ends as heat',
         lead: 'What goes in as power comes out as warm air.',
         body: [
-          'With {answers} at once in each package that is {allPower}, {chipShare} of it by way of [[the coolers|cooler]].',
-          'Now go outward from one word. In this machine it takes {wallTakes}. The hall that cools it and brings the power takes {hallMore} more. A whole nuclear reactor could then run {plantRuns} such machines, which together write {plantWrites} words a second.',
+          'With {answers} at once in each package the machine draws {allPower}: {chipShare} for the packages, the rest for [[the fans|fans]] and all else.',
+          'Now go outward from one word. Here it takes {wallTakes}. The hall that cools it and brings the power takes {hallMore} more. A whole nuclear reactor could then run {plantRuns} such machines, which together write {plantWrites} words a second.',
           'All the halls of the world, whatever they do, took as much in {hallsYear} as {plants} such reactors give without a pause. For {hallsThen}, about {hallsMore} times that is projected. Yet one task takes far less each year than the year before.'
         ],
-        turn: 'Pull {answers} up, and each word takes less. What would you do with what is saved?',
+        turn: 'Ask for more than {answers}, and each word takes less. What would you do with what is saved?',
         asks: ['Where on the chip is it made?', 'What is all that power for?'],
         keeps: 'How much heat each part makes, and how warm it makes the air.',
         guess: 'What the rest of the box draws, always the same, and how hot the bare package is. The hall is an average one; the best take less.'

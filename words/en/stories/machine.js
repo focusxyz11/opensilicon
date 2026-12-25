@@ -12,7 +12,7 @@ export default {
     is: 'Metal fins on a plate. [[The chip|package]] is no larger than a stamp; the fins give the air a surface many times that.',
     size: 'With the board under it, {boardHigh} tall.',
     now: 'It carries off {carried}.',
-    without: 'The silicon alone goes from {warmWorking}, warm at work, to too hot in {lasts}.',
+    without: 'The silicon alone goes from {atWork}, warm at work, to too hot in {lasts}.',
     try: 'Take it off, and read what it does now. Do more answers change that?',
     guess: 'How the fins are cut.'
   },
