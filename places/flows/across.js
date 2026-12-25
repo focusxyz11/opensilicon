@@ -59,7 +59,7 @@ export function createAcross(stage, kit) {
   let gone = -0.62, here = 0, slid = 0, want = 1, chips = CHIPS[0], asked = 1, lies = spread.run({ chips, answers: 1 }).values, mind = lies.mind, said = lies.said, pale = 0, quiet = null, tells = null, held = false, rests = 0, shown = 0, small = false, close = null, hurry = 0, seen = 0, each = 0, stands = false, moving = false;
   const lit = new Float32Array(STAGES), wrap = v => ((v % STAGES) + STAGES) % STAGES, off = f => wrap(f - here + STAGES / 2) - STAGES / 2;   // from the middle of the chip that is seen, in groups
   const now = () => fronts(gone, want).map(off), near = () => now().reduce((a, d) => (Math.abs(d) < Math.abs(a) ? d : a), 99);
-  const FAR = SEEN / PITCH + 0.02;       // so far from the middle a row of numbers is still in the picture
+  const EDGE = (SEEN - 1.2) / PITCH, FAR = SEEN / PITCH + 0.02;       // so far from the middle a row of numbers is still in the picture
   function step(dt) {
     if (held) return;
     if (rests > 0) { rests -= dt; return; }
@@ -141,7 +141,7 @@ export function createAcross(stage, kit) {
     const t = things(), give = (id, boxes, act = null, more = {}) => ({ ...part('chip', id, { ...v, ...fill(), ...more }, 'flows'), boxes, proud: 0.03 * N, act });
     if (first(o, d, t.row)) return give('row', []);
     const low = onLevel(o, d, UP + 0.28 * N), i = low && tileOf(low);
-    if (i !== null && i !== undefined) { const [x, z] = tileAt(i); return give('chain', [nm(x, x + TILE, 0.28, 0.32, z - 0.05, z + STEP - 0.21)], i === here ? null : { says: () => say('go', { k: String(i + 1) }), do: () => go(i) }, { k: String(i + 1) }); }
+    if (i !== null && i !== undefined) { const [x, z] = tileAt(i); return give('chain', [nm(x, x + TILE, 0.28, 0.32, z - 0.05, z + STEP - 0.21)], i === here ? null : { do: () => go(i) }, { k: String(i + 1) }); }
     for (const id of ['field', 'middle', 'said', 'memory']) { const hit = first(o, d, t[id]); if (hit) { const q = t[id][hit.i]; return give(id, [[q[0], q[1], q[3], q[3] + 0.03 * N, q[4], q[5]]], id === 'field' ? INTO : null); } }
     return first(o, d, t.next) ? give('next', []) : null;
   }
@@ -156,9 +156,9 @@ export function createAcross(stage, kit) {
     held = whileHeld(() => { held = false; });
     return ray => {
       const to = where(ray); if (!Number.isFinite(to) || !Number.isFinite(was)) return;
-      if (Math.abs(near()) > FAR) gone = here + Math.max(-FAR, Math.min(FAR, was / PITCH));   // none is on it just now: one comes to the hand
+      if (Math.abs(near()) > FAR) gone = here + Math.max(-EDGE, Math.min(EDGE, was / PITCH));   // none is on it just now: one comes to the hand
       /* as far as the picture goes, and neither before the first group nor behind the last */
-      const d = near(), next = Math.max(-FAR, -0.55 - here, Math.min(FAR, STAGES - 0.45 - here, d + (to - was) / PITCH));
+      const d = near(), next = Math.max(-EDGE, -0.55 - here, Math.min(EDGE, STAGES - 0.45 - here, d + (to - was) / PITCH));
       gone += next - d; was += (next - d) * PITCH; rests = PAUSE; quiet = 0;
     };
   }

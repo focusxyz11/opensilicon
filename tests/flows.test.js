@@ -108,8 +108,8 @@ test('one word lights one group; the hand pulls it over the edge into the next, 
 
 test('where answers find no room it says so, and offers more chips; and it is there in its own machine only', () => {
   const a = chipOf(), told = [], full = { ...SEEN_AT, set: { answers: 30, chips: 300 }, pull: (...x) => told.push(x) };
-  a.update(full); assert.match(a.telling().text, /full: 5 of 30/); a.labels().find(l => l.is === 'does').do(); assert.deepEqual(told, [['chips', CHIPS[1]]]);
-  a.update({ ...full, set: { answers: 30, chips: 360 } }); told.length = 0; a.labels().find(l => l.is === 'does').do(); assert.deepEqual(told, [['answers', 31]], 'and with room one more can be asked for'); assert.doesNotMatch(a.telling().text, /full/);
+  a.update(full); assert.match(a.telling().text, /no room for more: 5 of 30/); a.labels().find(l => l.is === 'does').do(); assert.deepEqual(told, [['chips', CHIPS[1]]]);
+  a.update({ ...full, set: { answers: 30, chips: 360 } }); told.length = 0; a.labels().find(l => l.is === 'does').do(); assert.deepEqual(told, [['answers', 31]], 'and with room one more can be asked for'); assert.doesNotMatch(a.telling().text, /no room/);
   a.update({ ...full, set: { answers: 95, chips: 960 } }); assert.equal(a.labels().some(l => l.is === 'does'), false);
   const said = new Set(); for (let z = -14; z < 12; z += 0.3) for (let x = -20; x < 20; x += 0.35) { const hit = a.pick([x * 1e6, 9e7, z * 1e6], [0, -1, 0], V); if (hit) { said.add(hit.key); assert.doesNotMatch(hit.name + hit.line, /[{}]/); } }
   assert.deepEqual([...said].sort(), ['chain', 'field', 'memory', 'middle', 'next', 'row', 'said']);
