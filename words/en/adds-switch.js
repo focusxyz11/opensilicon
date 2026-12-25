@@ -5,7 +5,7 @@ export default {
     name: 'Made to keep, not to hurry',
     lead: 'A switch that hardly leaks is a slow one.',
     body: [
-      'Memory keeps a number as a handful of electrons. If they leaked away, it would be forgotten. So its factory gives every switch a long way from [[one end|from]] to [[the other|to]], for then it shuts more tightly, and [[a thick skin|skin]], for at a store it is opened with {raised}, more than any other, and that skin has to last for years. Both make the [[gate|pull]] weak and the switch slow: about {slower} times slower than one made for adding, and up to {roomier} times as large.',
+      'Memory keeps a number as a little charge. If that leaked away, it would be forgotten. So its factory gives every switch a long way from [[one end|from]] to [[the other|to]], for then it shuts more tightly, and [[a thick skin|skin]], for at a store it is opened with {raised}, more than any other, and that skin has to last for years. Both make the [[gate|pull]] weak and the switch slow: about {slower} times slower than one made for adding, and up to {roomier} times as large.',
       'The adders have to be made of these, in the same factory, on the same piece of silicon. So they are few and slow, and with more answers to write there is nothing more to get out of them.',
       'You took a problem away at one layer, and here it is again at another. That is what inventing a machine is like.'
     ],
@@ -37,7 +37,7 @@ export default {
       'What is a skin a few atoms thick?'
     ],
     keeps: 'True size and one scale for both, one plain colour for each material. How full the two vessels are is worked out.',
-    guess: 'That the way is as long as its line is fine, how deep the ends are felt, how much of the load is wire, that a skin has to last ten years, and that a tenth of the store is lost at the start. The vessels are drawn to be read: a real store is far taller, and a wire does not stand upright.'
+    guess: 'That the way is as long as its line is fine, how deep the ends are felt, how much of the load is wire, that a skin has to last ten years, and that a tenth of the store is lost at the start. The vessels are drawn to be read: a real store is far taller, and a wire does not stand upright. At a store, the gate is really sunk into the silicon.'
   },
   labels: { gate: 'gate', skin: 'its skin', from: 'one end', to: 'the other' },
   parts: {

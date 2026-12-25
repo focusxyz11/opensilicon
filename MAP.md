@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 34 addresses built**, 4 machines, 37,384 words, one language, 93 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 34 addresses built**, 4 machines, 37,405 words, one language, 93 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -81,7 +81,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 15 sour
 | `switch/stack` | The heights: the whole switch is pressed flat to fit its plate. And which chips stop working when: that is known from an older transistor only, and carried over. |
 | `switch/real` | How far the parts go on out of sight. |
 | `switch/cutaway` | The skin around each sheet: it has no published figure. |
-| `switch/larger` | How many electrons: a few dozen stand for billions. |
+| `switch/larger` | How many electrons: a few dozen stand for the real number. |
 | `switch/idea` | The shape of the hill. The step it comes down by is an exact law, ln 10 × kT/q at 27 °C. |
 | `atom/stack` | That they are all gathered here: a sheet has 120,000 atoms. That a tenth of what the chip may take leaks away. And an electron is not a ball. |
 | `atom/real` | Which way the crystal is turned, how even its edge is, and where the guest sits. |
@@ -109,7 +109,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 15 sour
 | `blocks/larger~adds` | How it is laid out. The times were simulated, not measured. The first bite is slowed down more than the rest, later ones go down four as one, and the numbers are small and whole; real ones have a point in them. |
 | `gate/stack~adds` | How much slower we draw it. |
 | `switch/stack~adds` | How thick and how long. Every factory keeps its recipe to itself. |
-| `switch/cutaway~adds` | That the way is as long as its line is fine, how deep the ends are felt, how much of the load is wire, that a skin has to last ten years, and that a tenth of the store is lost at the start. The vessels are drawn to be read: a real store is far taller, and a wire does not stand upright. |
+| `switch/cutaway~adds` | That the way is as long as its line is fine, how deep the ends are felt, how much of the load is wire, that a skin has to last ten years, and that a tenth of the store is lost at the start. The vessels are drawn to be read: a real store is far taller, and a wire does not stand upright. At a store, the gate is really sunk into the silicon. |
 | `atom/stack~adds` | That there are only two recipes. There are many, and some are being mixed. |
 | `whole/stack~beneath` | That it can be as large as this. Machines like it have been made small, and studied as large ones by calculation. That your line fits as many adders on a square millimeter as today's big chip has. And how warm it gets, which is worked out simply: its package tells how. |
 | `mind/stack~beneath` | That all of its sums can move under the memory. |

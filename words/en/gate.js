@@ -12,9 +12,9 @@ export default {
       lead: 'Two inputs, one output. It is off only while both are on.',
       body: [
         'In a car with two doors, the light stays on as long as one of them is open. Only when both are shut does it go out.',
-        'A gate decides like that. [[Two wires|inputs]] come in, [[one|out]] goes out. This kind is called a NAND, and you need no other: everything above can be made of it.',
-        'How large should it be? The current in its switches runs through thin sheets of silicon, {broad} wide here. Wider ones let more through, so the wire at the end is sooner full. But they are also more to fill for the gate before, so twice the width is never twice as quick. And every flip takes more.',
-        'A narrow gate is slower. But more of them fit on the same silicon, and the wires between them get shorter. So a chip has wide ones where a number must hurry, and narrow ones nearly everywhere else.'
+        'A gate decides like that, with a 1 for each shut door. [[Two wires|inputs]] come in, [[one|out]] goes out. This kind is called a NAND, and you need no other: any calculation can be made of it.',
+        'How large should it be? The current in its switches runs through thin sheets of silicon, {broad} wide here. Wider ones let more through, so the wire at the end is sooner filled or emptied. But they are also more to fill for the gate before, so twice the width is never twice as quick. And every flip takes more.',
+        'A narrow gate is slower. But more of them fit on the same silicon, and the wires between them get shorter. So a chip has wide ones where a number must hurry, and narrow ones elsewhere.'
       ],
       turn: 'Make the switches narrower, and judge the machine by its energy. Then ask for many answers at once. Does it still notice?',
       asks: [
@@ -28,9 +28,9 @@ export default {
       name: 'Four switches, joined',
       lead: 'At true size. It gives 0 only while both inputs are 1.',
       body: [
-        'Two switches stand one after the other between the [[output]] and the [[ground rail|groundRail]], and only both together can join it there. The other two stand side by side toward the [[supply rail|supplyRail]], and each alone is enough.',
+        'Two switches that open at 1 stand one after the other between the [[output]] and the [[ground rail|groundRail]]: only both together join the two. The other two open at 0. They stand side by side toward the [[supply rail|supplyRail]], and either is enough.',
         'One after the other means both. Side by side means either. That is all the thinking a gate does, and it is done by where things lie.',
-        'Look for the 1 in here and you will not find it. There is a wire that is full of electrons or emptied of them, and we call the one 0, the other 1.'
+        'Look for the 1 and you will not find it. There is a wire with more electrons or fewer, and we call the one 0, the other 1.'
       ],
       asks: [
         'What does the wire say while it is half full?'
@@ -42,8 +42,8 @@ export default {
       name: 'The gate, cut level',
       lead: 'One voltage opens one switch and shuts the other.',
       body: [
-        'Why does the same voltage do both? The switches come in two kinds. [[The upper two|n]] end in silicon with electrons to spare. A 1 on [[their strip|input]] draws electrons in under it, until the way is full from end to end: open.',
-        '[[The lower two|p]] end in silicon mixed with germanium. It is short of electrons, and here the gaps carry the current. The same 1 fills the gaps, and the way is shut.',
+        'Why does the same voltage do both? The switches come in two kinds. [[The upper two|n]] end in silicon with electrons to spare. [[An input|input]] at 1 draws electrons in under it, until the way is full from end to end: open.',
+        '[[The lower two|p]] end in silicon and germanium, made short of electrons, and here the gaps carry the current. The same 1 drives them off, and the way is shut.',
         'So one side lets go of the [[output]] as the other takes hold.'
       ],
       asks: [
@@ -71,11 +71,11 @@ export default {
       name: 'Both, or either',
       lead: 'Click an input. In a row, both hills must fall.',
       body: [
-        'What stops electrons in a shut switch is drawn as a hill. Each [[input|beam]] is a beam: it presses one hill down on the left, and lets its other one rise on the right.',
+        'What stops electrons in a shut switch is drawn as a hill. Each input is drawn as [[a beam|beam]]: it presses one hill down on the left, and lets its other one rise on the right.',
         'Between them lies the [[output]]. Open to the left, it fills with electrons and reads 0. Open to the right, they run off, and it reads 1. Full is 0, for electrons pull a voltage down.',
         'Push an input a little and the output hardly moves; push it past halfway and it runs to the other side. That is how something exact is made from something that wobbles: at every gate, small errors are pulled back and forgotten.'
       ],
-      turn: 'In how many of the four ways to set two inputs is the output full?',
+      turn: 'Set the inputs in all four ways. When is the output full?',
       asks: [
         'What does it cost to forget?',
         'Must a machine be exact?'
@@ -92,9 +92,9 @@ export default {
         body: [
           'To write a 1, a switch joins the output to the supply, which draws its electrons out. Half the energy that takes is lost on the way. To write a 0, two others join it to the ground, electrons run back in, and the other half is gone.',
           'The heat of a flip falls with the square of the voltage. From {start} down to {supply}, {heat} of it is left.',
-          'Must it be lost? A wire could be emptied gently and its charge used again. Small machines do it, and pay in speed and in extra parts.'
+          'Must it be lost? A wire could be emptied gently and its charge used again. Small machines do it, and pay in speed and extra parts.'
         ],
-        turn: 'Flip it a few times. Then lower the voltage and flip it again.',
+        turn: 'Flip it a few times, then again at a lower voltage.',
         asks: [
           'What does it cost to forget?',
           'And what if nothing flips at all?'

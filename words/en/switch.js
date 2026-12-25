@@ -11,9 +11,9 @@ export default {
       name: 'On, or off',
       lead: 'The gate pulls, and electrons cross. It lets go, and they stop.',
       body: [
-        'A tap lets water run, or stops it. But the smaller a tap gets, the more it drips when it is shut, unless it grips the pipe from all sides.',
-        'A switch does that with electrons. Three thin [[sheets|atoms]] of silicon run from [[one end|from]] to [[the other|to]], and metal is wrapped right round them: [[the gate|pull]]. It only shares its name with the layer above, which is made of four such switches. Its voltage decides whether anything gets through.',
-        'How high should that voltage be? Lower it from {start}, and a flip costs less: at {supply} it is {heat}. But the gate then pulls more weakly, and the whole chip gets slower. While it waits for its memory anyway, that hardly shows.',
+        'Squeeze a garden hose, and the water stops. But the shorter the piece you hold, the more it drips, unless you grip it from all sides.',
+        'A switch does that with electrons. Three thin [[sheets|atoms]] of silicon run from [[one end|from]] to [[the other|to]], and metal is wrapped right round them: [[the gate|pull]]. It only shares its name with the layer above, which is made of four switches. Its voltage decides whether anything gets through.',
+        'How high should that voltage be? Lower it from {start}, and a flip costs less: at {supply} it is {heat}. But the gate then pulls more weakly, and all of it gets slower. While the chip waits for its memory anyway, that hardly shows.',
         'Too low, and a slow machine is awake for so long that it costs more than the flips save. And no two switches are alike: on some chips the worst one stops working.'
       ],
       turn: 'At which voltage does a word cost the least? And how many chips still work there?',
@@ -41,9 +41,9 @@ export default {
       name: 'What it is made of',
       lead: 'Three sheets, {thick} thick, held all round.',
       body: [
-        'Between the [[gate]] and each [[sheet|sheet]] lies [[a skin|oxide]] a few atoms thick that carries no current. At true size you can hardly see it, and it is the whole wall between on and off.',
+        'Between the [[gate]] and each [[sheet|sheet]] lies [[a skin|oxide]] a few atoms thick that carries no current. At true size you can hardly see it, and it is all that keeps the two apart.',
         '[[One end|source]] and [[the other|drain]] are silicon with other atoms mixed in, so they always have charge to give.',
-        'Why this thick, and this long? A thinner skin gives the gate a firmer hold, until electrons go straight through it. A shorter way opens with less charge, until the two ends feel each other past the gate. Try both, on the [[skin|oxide]] and on a [[sheet]].'
+        'Why this thick, and this long? A thinner skin gives the gate a firmer hold, until electrons go straight through it. A shorter way opens with less charge, until electrons get by whatever the gate does. Try both, on the [[skin|oxide]] and on a [[sheet]].'
       ],
       asks: [
         'What if the wall were thinner?'
@@ -55,8 +55,8 @@ export default {
       name: 'How it works',
       lead: 'Click the gate. Open, electrons cross; shut, they wait.',
       body: [
-        'Between the two ends lies silicon that electrons do not enter by themselves. A voltage on the [[gate]] draws them in, right through [[the skin|oxide]], and there is a way across.',
-        'Open, it carries {ratio} the current it still leaks when shut. That gap is what makes it a switch.',
+        'Between the two ends lies silicon that electrons do not enter by themselves. The pull of the [[gate]] reaches through [[the skin|oxide]] and draws them in, and there is a way across.',
+        'Open, one that anybody can measure, SkyWater’s, carries {ratio} the current it leaks when shut. That gap is what makes it a switch.',
         'The orange glow is [[heat]]. Each flip leaves a little behind, less the lower the voltage: at {supply}, {heat} of what it was at {start}.'
       ],
       turn: 'Shut the gate and wait. Does anything still get through?',
@@ -65,15 +65,15 @@ export default {
         'Why can the voltage not fall for ever?'
       ],
       keeps: 'How it works. Bent to be seen: the skin is drawn {skin} times too thick, the sheets {sheets} times, and time is slowed about a trillion times.',
-      guess: 'How many electrons: a few dozen stand for billions.'
+      guess: 'How many electrons: a few dozen stand for the real number.'
     },
     idea: {
       name: 'Why it must be so',
       lead: 'Click the gate. Heat decides who crosses.',
       body: [
         'Electrons would need energy to get into a shut switch. Drawn as height, that is [[a hill|hill]], and the [[gate]] presses it down.',
-        'But heat is shared out unevenly, and a few always have enough. At room temperature, each time the hill comes down by {floor}, a few hundredths of a volt, ten times more get over. No switch that works this way can do better.',
-        'That is why the voltage stopped falling. For decades, smaller had also meant cooler.',
+        'Heat is shared out unevenly, and a few always have enough. At room temperature, each time the hill comes down by {floor}, a few hundredths of a volt, ten times more get over. No switch that works this way can do better.',
+        'That is why the voltage stopped falling. Until then, each smaller switch had needed less of it.',
         '{room}'
       ],
       turn: 'What would you put here instead of a hill?',

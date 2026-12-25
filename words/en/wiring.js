@@ -10,7 +10,7 @@ export default {
       body: [
         'At a large dinner, those who talk the most should sit close together. So it is on a chip.',
         'Every step of wire costs time and energy, so parts that talk want to be near. Parts that work get hot, and want to be apart.',
-        'Why so many layers? In one layer all wires run the same way, and in the next across, so they never meet by accident. The low ones are fine, for neighbours. A long trip is quicker on a wide one, above.'
+        'Why so many layers? In one layer all wires run the same way, and in the next across, so two together reach any point. The low ones are fine, for neighbours. A long trip is quicker on a wide one, above.'
       ],
       turn: 'Follow the [[supply]] to the bottom and count its turns.',
       asks: [

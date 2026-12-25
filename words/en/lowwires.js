@@ -6,7 +6,7 @@ export default {
   levels: {
     real: {
       name: 'Down through the layers',
-      lead: 'Each one is finer than the last.',
+      lead: 'The nearer to the gates, the finer they get.',
       body: [
         'However wide the main roads of a town are, every house needs a path to its own door. So does every gate.',
         'So [[these wires|published]] are the finest of all: {m0} from one to the next. But in so thin a wire electrons keep hitting the walls: half as wide, it resists more than twice as much. Shrinking helps the switch and hurts the wire.',

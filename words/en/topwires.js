@@ -10,7 +10,7 @@ export default {
       body: [
         'Water reaches a town through a wide pipe, and only the last piece to each tap is thin. Power comes into a chip the same way.',
         'A thin wire resists: some of the voltage is lost on the way. Billions of switches below are fed from here, so the supply gets [[the widest wires there are|power]].',
-        '[[The narrower ones|signal]] carry numbers from block to block. For a long trip it is quicker up here than on the fine wires below.'
+        '[[The narrower ones|signal]] carry numbers from block to block. Long trips are quicker up here than on the fine wires below.'
       ],
       turn: 'Point at a few wires. Which of them bring power?',
       asks: [
@@ -26,7 +26,7 @@ export default {
         name: 'Which wires get warm',
         lead: 'Long signal wires glow. The wide power wires stay pale.',
         body: [
-          'A signal wire is filled and emptied every time its bit changes, and that ends as heat. The wide ones hold the supply, which hardly moves.'
+          'A signal wire is filled or emptied every time its bit changes, and that ends as heat. The voltage of the wide ones hardly moves. They warm a little from the current they carry.'
         ],
         asks: [
           'Why does a long wire cost more than a short one?'
