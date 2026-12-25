@@ -7,7 +7,7 @@ export default {
   rail: 'Numbers that flow',
   line: 'a mind laid over hundreds of chips, and nothing is fetched',
   whatIf: 'What if nothing had to be fetched?',
-  idle: 'Most of its chips have nothing to do.',
+  idle: 'A word is only in one place, so most chips wait.',
   full: 'No room for the others: each chip holds so little.',
   rest: 'Too much other work.',
   talk: 'Handing on takes longest.',
@@ -20,9 +20,9 @@ export default {
   },
   takes: {
     mind: { much: '{realLayers} layers', of: 'each on chips of its own' },
-    machine: { much: 'so {flowChips}', of: 'in a long row' },
+    machine: { much: '{flowChips}', of: 'for each holds so little' },
     package: { much: 'no road', of: 'to any memory' },
-    chip: { much: 'so {flowHolds}', of: 'lie on the chip itself' },
+    chip: { much: 'only {flowHolds}', of: 'fit beside the adders' },
     blocks: { much: 'handed on', of: 'and never fetched' }
   },
   down: {

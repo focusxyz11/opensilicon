@@ -23,6 +23,8 @@ const POWER = C('power'), AREA = F('chips-in-strips', 'wide') * F('chips-in-stri
 export const CHIPS = [5, 6, 8, 12, 16].map(each => each * STAGES);   // from as few as hold the mind to as many in a group as the largest such machine has
 const MIND = F('one-mind', 'size'), SAID = F('answer-in-memory', 'word') * F('answer-in-memory', 'words') / 1e6, USABLE = F('answer-in-memory', 'usable') / 100;   // GB, as in engines/today.js
 export const roomFor = chips => Math.floor((chips * HOLDS * USABLE - MIND) / SAID);   // answers that find room beside the mind
+/* what the mind takes of the memory of so many chips, and what the answers do that are written: shares of what can be used */
+export function takenOf(chips = CHIPS[0], answers = 1) { const all = chips * HOLDS * USABLE; return { mind: Math.min(1, MIND / all), said: Math.min(answers, roomFor(chips)) * SAID / all }; }
 /* s for a word, without the rest: numbers of 16 bits, over so many layers and chips; many: answers that a group has at once */
 const partsFor = (numbers, layers, chips, many = 1) => { const each = chips / layers; return { road: 2 * numbers / (C('inside') * 1e12 * each), sums: many * 2 * numbers / (C('sums') * 1e12 * each), talk: layers * HANDS * F('a-row-of-chips', 'hop') * 1e-9 }; };
 const total = p => Object.values(p).reduce((a, b) => a + b, 0), M = k => F('seventy-billion-in-a-row', k);

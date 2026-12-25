@@ -4,9 +4,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createWords } from '../places/plates/flows-chip.js';
-import { flowsAt, STAGES } from '../engines/flows.js';
+import { flowsAt, roomFor, takenOf, STAGES } from '../engines/flows.js';
 
-const lanes = { lanes: 4, each: 4, apart: 3, all: 9, late: k => 0.9 * k, pause: 13 };
+const lanes = { lanes: 4, each: 4, apart: 3, all: 9, late: k => 0.9 * k, pause: 18 };
 /* how many numbers are there on average, in a long look at it, and the share of the time that there is any */
 const share = set => { const w = createWords(lanes); let n = 0, any = 0; for (let i = 0; i < 40000; i++) { w.tick(i / 30, 0.6, set); n += w.at.filter(s => s !== null).length; any += w.on(0, 9); } return [n / 40000, any / 40000]; };
 
@@ -30,4 +30,12 @@ test('in one lane none runs into the next, also while a hand asks for more', () 
     w.tick(i / 30, 0.6, { chips: 360, answers: 1 + Math.floor(i / 60) % 55 });
     for (let k = 0; k < 4; k++) { const s = w.at.filter((s, j) => s !== null && j % 4 === k).sort((a, b) => a - b); s.forEach((v, j) => assert.ok(!j || v - s[j - 1] > 2.9, `${s}`)); }
   }
+});
+
+test('whoever asks for more sees it at once, and the memory drawn as taken is what the engine says', () => {
+  const w = createWords(lanes); let t = 0;
+  const go = (s, set) => { for (const to = t + s; t < to; t += 1 / 30) w.tick(t, 0.6, set); };
+  go(60, { answers: 1 }); while (w.at.some(s => s !== null)) go(0.1, { answers: 1 });
+  go(1.5, { answers: 5 }); assert.ok(w.at.some(s => s !== null));
+  for (const chips of [300, 360, 480, 960]) { const { mind, said } = takenOf(chips, 1000), one = takenOf(chips, 1).said; assert.ok(mind + said <= 1 + 1e-9 && mind + said + one > 1, `${chips}`); assert.ok(Math.abs(said / one - roomFor(chips)) < 1e-6); }
 });
