@@ -309,6 +309,8 @@ export default {
     hint: 'Click to look closer',
     hintName: 'Click its name to look closer'
   },
+  /* said where there is no mouse */
+  touch: { Click: 'Tap', click: 'tap', clicked: 'tapped', clicks: 'taps' },
   page: {
     title: 'The whole stack, in words',
     about: 'From the AI down to the atom, a chapter for each layer. Then down once more, through another machine. The picture goes where you read.',

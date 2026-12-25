@@ -55,7 +55,8 @@ export const count = n => n >= 1.05e10 ? say('billions', sig2(n / 1e9)) : n >= 9
 export const span = y => (y === 1 ? say('year') : say('years', y));
 
 /* the lowest voltage a chip lives at with so many guests, worked out once for each */
-const lows = new Map(), low = n => lows.get(n) ?? lows.set(n, lowestWith(n)).get(n);
+const lows = new Map();
+export const low = n => lows.get(n) ?? lows.set(n, lowestWith(n)).get(n);
 const hurried = a => runEngine(hurry, { glass: a.glass, reach: a.reach });   // memory that adds, with the switches a hand has made
 const percent = x => `${Math.round(100 * x)}%`;
 function toldOfSwitch(a) {

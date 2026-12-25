@@ -9,7 +9,7 @@ export default {
     'A guest leaves a charge behind that never moves, and the gate has to make up for it. In a switch for electrons, each guest with three asks for a little more voltage to open it. It then leaks less when shut, and carries less when open. Each with five does the opposite.',
     'But guests cannot be placed one by one. They are shot in, and fall where they fall. Where ten were meant, one sheet gets seven and the next thirteen. So no two switches are alike, and the voltage must be high enough for the worst one on the chip. That makes every flip dearer, and what was won by leaking less is lost again.'
   ],
-  turn: 'Put in guests until the machine takes as little as it can. What does the line under the slider say you gave up?',
+  turn: 'Guests: {guests}. Pull here. Writing a word takes {packTakes}, and no voltage under {lowestNow} will do. Where would you stop?',
   asks: [
     'How do you make a switch of it?',
     'How many of them are there, really?',

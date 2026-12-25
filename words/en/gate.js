@@ -13,10 +13,10 @@ export default {
       body: [
         'In a car with two doors, the light stays on as long as one of them is open. Only when both are shut does it go out.',
         'A gate decides like that, with a 1 for each shut door. [[Two wires|inputs]] come in, [[one|out]] goes out. This kind is called a NAND, and you need no other: any calculation can be made of it.',
-        'How large should it be? The current in its switches runs through thin sheets of silicon, {broad} wide here. Wider ones let more through, so the wire at the end is sooner filled or emptied. But they are also more to fill for the gate before, so twice the width is never twice as quick. And every flip takes more.',
+        'How large should it be? The current in its switches runs through thin sheets of silicon, {broad} wide. Wider ones let more through, so the wire at the end is sooner filled or emptied. But they are also more to fill for the gate before, so twice the width is never twice as quick. And every flip takes more.',
         'A narrow gate is slower. But more of them fit on the same silicon, and the wires between them get shorter. So a chip has wide ones where a number must hurry, and narrow ones elsewhere.'
       ],
-      turn: 'Make the switches narrower, and judge the machine by its energy. Then ask for many answers at once. Does it still notice?',
+      turn: 'Pull the width, {broad}. The package writes {allNow} words a second, at {packTakes} each. Then ask for more than {answers}: does it still pay to be narrow?',
       asks: [
         'What is the smallest thing that can decide?',
         'What moves inside a gate?'
@@ -57,8 +57,8 @@ export default {
       lead: 'Click an input. Both on, electrons fill the output: 0.',
       body: [
         'The [[output]] reads {reads}. While it fills or empties it reads neither. A clock tells the rest of the chip when to look, so nobody sees the in-between.',
-        'It fills slowly, through [[two switches in a row|n]], and empties through either of [[the other two|p]]. A chip has to wait for the slower way.',
-        'Lower the voltage from {supply}: the push weakens, and the wire takes longer to make up its mind. Look too early and you read a wrong answer.'
+        'It fills slowly, through [[two switches in a row|n]], and empties through either of [[the other two|p]]. A chip waits for the slower way.',
+        'Lower the voltage from {supply}: the push weakens, and the wire takes longer to decide. Look too early and you read a wrong answer.'
       ],
       turn: 'Lower the voltage and flip it. Can you catch the wire on neither?',
       asks: [
@@ -71,9 +71,9 @@ export default {
       name: 'Both, or either',
       lead: 'Click an input. In a row, both hills must fall.',
       body: [
-        'What stops electrons in a shut switch is drawn as a hill. Each input is drawn as [[a beam|beam]]: it presses one hill down on the left, and lets its other one rise on the right.',
+        'What stops electrons in a shut switch is drawn as a hill. Each input is [[a beam|beam]] here: it presses one hill down on the left, and lets its other one rise on the right.',
         'Between them lies the [[output]]. Open to the left, it fills with electrons and reads 0. Open to the right, they run off, and it reads 1. Full is 0, for electrons pull a voltage down.',
-        'Push an input a little and the output hardly moves; push it past halfway and it runs to the other side. That is how something exact is made from something that wobbles: at every gate, small errors are pulled back and forgotten.'
+        'An input that is a little off hardly moves the output; one past halfway sends it to the other side. That is how something exact is made from something that wobbles: at every gate, small errors are pulled back and forgotten.'
       ],
       turn: 'Set the inputs all four ways. When is the output full?',
       asks: [
@@ -113,7 +113,7 @@ export default {
     wayOut: 'cut: the output reads {bit}',
     ground: 'ground',
     supply: 'supply',
-    ground0: 'full: 0',
+    ground0: 'full of electrons: 0',
     supply1: 'empty: 1',
     wireReads: 'output',
     one: 'first input',

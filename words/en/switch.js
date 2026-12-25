@@ -14,9 +14,9 @@ export default {
         'Squeeze a garden hose, and the water stops. But the shorter the piece you hold, the more it drips, unless you grip it from all sides.',
         'A switch does that with electrons. Three thin [[sheets|atoms]] of silicon run from [[one end|from]] to [[the other|to]], and metal is wrapped right round them: [[the gate|pull]]. It only shares its name with the layer above, which is made of four switches. The voltage on it decides whether anything gets through.',
         'How high should that voltage be? Lower it from {start}, and a flip costs less: at {supply} it is {heat}. But the gate then pulls more weakly, and everything gets slower. While the chip waits for its memory anyway, that hardly shows.',
-        'Too low, and a slow machine is awake for so long that it costs more than the flips save. And no two switches are alike: on some chips the worst one stops working.'
+        'Too low, and a slow machine is awake so long that it costs more than the flips save. And no two switches are alike: on some chips the worst one stops working.'
       ],
-      turn: 'At which voltage does a word cost the least? And how many chips still work there?',
+      turn: 'Pull {supply} down. Writing a word takes {packTakes}, and {alive} of 240 chips still work. Where would you stop?',
       asks: [
         'What are the sheets made of?',
         'How does it work?'
@@ -108,8 +108,7 @@ export default {
           'The warmer it is, the more of them have enough. To keep out nine of every ten that would have crossed, the hill has to be {floor} higher at room temperature, and {floorHot} at {hotAt}.',
           'So such a switch will always leak, and leak more as it warms. To do better you can cool it, or find one that does not ask heat for permission.'
         ],
-        turn: 'What else could open and shut, if not a hill?',
-        asks: [
+                asks: [
           'How far down can the voltage go?',
           'What does this do to a whole chip?'
         ],

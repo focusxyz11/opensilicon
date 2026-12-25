@@ -9,10 +9,10 @@ export default {
       lead: 'The nearer to the gates, the finer they get.',
       body: [
         'However wide the main roads of a town are, every house needs a path to its own door. So does every gate.',
-        'So [[these wires|published]] are the finest of all: {m0} from one to the next. But in so thin a wire electrons keep hitting the walls: half as wide, it resists more than twice as much. Shrinking helps the switch and hurts the wire.',
+        'So [[these wires|published]] are the finest, the lowest only {m0} from one to the next. But in so thin a wire electrons keep hitting the walls: half as wide, it resists more than twice as much. Shrinking helps the switch and hurts the wire.',
         'Down here [[the supply|supply]] takes room from the numbers. On a test chip it came from the other side of the switches, through the silicon: the voltage sagged {behindSag} less, and the chip ran {behindFaster} faster.'
       ],
-      turn: 'Click [[the supply|supply]] and lower the voltage. What else gets weaker?',
+      turn: 'Pull {supply} down. What does the blue wire do?',
       asks: [
         'What waits at the bottom?'
       ],

@@ -24,7 +24,7 @@ export default {
     package: { much: 'only answers', of: 'cross the road' },
     chip: { much: 'so {banks} banks', of: 'get adders of their own' },
     blocks: { much: 'so no road', of: '{abreast} numbers fall in' },
-    switch: { much: 'but {slower} times slower', of: 'for it must keep' }
+    switch: { much: 'but {slower} times slower', of: 'to keep well' }
   },
   down: {
     package: 'One of its memory chips',

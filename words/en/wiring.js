@@ -12,7 +12,7 @@ export default {
         'Every step of wire costs time and energy, so parts that talk want to be near. Parts that work get hot, and want to be apart.',
         'Why so many layers? In one layer all wires run the same way, and in the next across, so two together reach any point. The low ones are fine, for neighbours. A long trip is quicker on a wide one, above.'
       ],
-      turn: 'Follow the [[supply]] to the bottom and count its turns.',
+      turn: 'Follow the blue wire down and count its turns.',
       asks: [
         'What if chips were stacked, so wires went up and not out?',
         'How thin can a wire get?'
@@ -25,7 +25,7 @@ export default {
     heat: {
       real: {
         name: 'Distance is heat',
-        lead: 'The longer the wire, the deeper its colour.',
+        lead: 'The longer a signal’s wire, the deeper its colour.',
         body: [
           'Each time a signal changes, charge has to come or go along the whole wire, and the energy that took ends as heat.',
           'A millimetre of ordinary wire takes about as much charge as the gates of {gates} switches, each a micrometre wide. Doing something is cheap. Telling somebody far away is not.',
