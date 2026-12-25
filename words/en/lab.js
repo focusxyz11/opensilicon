@@ -192,6 +192,7 @@ export default {
     asChanged: 'As you changed it',
     judged: 'One package:',
     judgedAll: 'Judged by:',
+    mark: 'A small mark shows how far the line has to go.',
     judgedAt: 'One package, {n} answers:',
     altered: '{name}, changed',
     another: 'Click to judge by something else',
