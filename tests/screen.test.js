@@ -9,11 +9,11 @@ import assert from 'node:assert/strict';
 import { serve } from './serve.mjs';
 import { open, texts } from './screen.mjs';
 import { ADDRESSES, FOLLOWED, MADE, QUESTIONS, asksOf, isLong, find } from '../lab/atlas.js';
-import { PULL, steps, valueAt } from '../lab/sliders.js';
+import { PULL, changes, steps, valueAt } from '../lab/sliders.js';
 import { written } from '../kit/visit.js';
 import { word } from '../words/index.js';
 
-const MOST = 100, count = t => t.trim().split(/\s+/).filter(Boolean).length;
+const MOST = 100, WHY = 20, count = t => t.trim().split(/\s+/).filter(Boolean).length;
 const browser = await open().catch(() => null), skip = browser ? false : 'no browser here';
 after(() => browser?.close());
 
@@ -26,14 +26,18 @@ test('no picture has more than a hundred words on it', { skip }, async () => {
     await page.evaluate(() => { window.__lab.stage.render = () => {}; });
     /* with the most that is said of a machine: one that came by a link, and was changed */
     await page.evaluate(() => { sessionStorage['open-silicon-now'] = JSON.stringify({ ways: 544, own: 1, answers: 1, high: 4, lent: 'own-544-71-4' }); });
-    for (const address of new Set([...ADDRESSES, ...FOLLOWED, ...MADE].map(a => a.address))) {
+    /* and then every layer of today's machine once more, pulled to its end beside two others: there the lab says what that did (lab/why.js), which may take twenty words more, with the row in the race; the question has stepped back, but for one that the machine answers (lab/bets.js) */
+    const hand = Object.entries(changes('today')).filter(([k]) => PULL[k].at.length).map(([k, layer]) => ({ address: `${layer}/stack`, k, v: k === 'supply' ? 0.8 : k === 'guests' ? PULL.guests.start - 1 : valueAt(k, PULL[k].start === valueAt(k, 1) ? 0 : 1) })).concat({ address: 'whole/stack', k: 'answers', v: 14 });
+    for (const { address, k, v } of [...[...new Set([...ADDRESSES, ...FOLLOWED, ...MADE].map(a => a.address))].map(address => ({ address })), ...hand]) {
+      let said_ = false;
       const from = await page.evaluate(a => { window.__lab.be(a); return window.__lab.frames; }, address);
+      if (k) { await page.waitForFunction(n => window.__lab.frames >= n, from + 45, { timeout: 120000 }); await page.evaluate(([k, v]) => { for (const [o, x] of [['road', 15], ['bits', 4], [k, v]]) window.__lab.pull(o, x); }, [k, v]); await page.waitForTimeout(900); said_ = await page.evaluate(() => !document.querySelector('.did').hidden); if (!said_) much.push(`${address}: nothing is said of ${k}`); }
       await page.waitForFunction(n => window.__lab.frames >= n, from + 45, { timeout: 120000 });
       const a = find(address), own = await page.evaluate(() => ['.big-ask', '.spine-take.tells span', '.big-ask em'].map(q => document.querySelector(q)?.innerText ?? '')), lines = await page.evaluate(() => [...document.querySelectorAll('.spine-take span')].map(e => e.textContent));
       const seen = [...new Set((await page.evaluate(texts, '')).map(t => t.s))].reduce((n, s) => n + count(s), 0);
       const asked = asksOf(a.place).filter(q => a.at.up || a.at.zoom === null || find(address).place.includes('wir') || !isLong(q)).map(q => count(word(`questions.${q}.ask`)) + count(word('lab.question.into')));
-      const words = seen - (a.place === 'whole' ? count(own[1]) - Math.max(...lines.map(count)) : count(own[0]) - count(own[2]) - Math.max(0, ...asked));
-      if (words > MOST) much.push(`${address}: ${words}`);
+      const words = seen - (a.place === 'whole' ? count(own[1]) - Math.max(...lines.map(count)) : k && await page.evaluate(() => document.body.classList.contains('told')) ? 0 : count(own[0]) - count(own[2]) - Math.max(0, ...asked));
+      if (words > MOST + (k ? WHY : 0)) much.push(`${address}${k ? `, ${k} pulled` : ''}: ${words}`);
     }
   } finally { await page.close(); server.close(); }
   assert.deepEqual(much, [], `more than ${MOST} words`);

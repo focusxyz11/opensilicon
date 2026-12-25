@@ -19,7 +19,8 @@
    changed machine in the race. In the words of its layer `changed` may say what one word takes there then (words/en/switch.js).
 
    The law: a slider that changes a machine is an input of engines/wait.js with the same id, whose default is `start`, so that the
-   machine left alone does as it did (tests/sliders.test.js). Only one layer of a machine is changed at a time, but all that belongs to it. */
+   machine left alone does as it did (tests/sliders.test.js). Changes add up: the law takes all of them at once, so a slider has to be
+   right beside every other, and what the last one did is said by lab/why.js. */
 
 import { word } from '../words/index.js';
 import { figure } from '../engines/data/facts.js';
@@ -128,6 +129,8 @@ export const changes = machine => Object.fromEntries(SLIDERS.flatMap(s => layers
 export const changedIn = (machine, set) => Object.keys(changes(machine)).filter(k => set[k] !== PULL[k].start);
 export const changeOf = (machine, set) => Object.fromEntries(changedIn(machine, set).map(k => [k, set[k]]));
 /* and what the changed machine is called in the race */
-export const withWhat = (moved, set) => (moved.length > 1 ? word('lab.frame.asChanged') : word(`lab.sliders.${moved[0]}.with`, { [moved[0]]: PULL[moved[0]].show(set[moved[0]]) }));
+export const withWhat = (moved, set) => (new Set(moved.map(k => changes('today')[k])).size > 1 ? word('lab.frame.yours') : moved.length > 1 ? word('lab.frame.asChanged') : word(`lab.sliders.${moved[0]}.with`, { [moved[0]]: PULL[moved[0]].show(set[moved[0]]) }));
+/* of what a browser kept, only what a slider that changes a machine can be set to */
+export const settable = kept => Object.fromEntries(Object.entries(kept).filter(([k, v]) => PULL[k] && layersOf(PULL[k]).length && Number.isFinite(v) && (PULL[k].among ? PULL[k].among.includes(v) : v >= PULL[k].min && v <= PULL[k].max)));
 /* how everything is set to begin with */
 export const asItIs = () => Object.fromEntries(SLIDERS.map(s => [s.id, s.start]));
