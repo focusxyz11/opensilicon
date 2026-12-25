@@ -105,6 +105,39 @@ test('a thing of the factory raises a question, which opens right there and clos
   assert.deepEqual(wrong, []);
 });
 
+test('the picture on the page is the picture itself: its knob is pulled beside the words, the words under it say what that did, and it can be put back', { skip }, async () => {
+  const server = await serve(), wrong = [];
+  try {
+    for (const [width, height] of [[1280, 720], [390, 844]]) {
+      const page = await browser.newPage({ viewport: { width, height } }), until = (f, x) => page.waitForFunction(f, x, { timeout: 90000 }), says = () => page.evaluate(() => [...document.querySelectorAll('.page-did')].map(e => e.innerText.replace(/\s+/g, ' ')));
+      page.on('pageerror', e => wrong.push(`${width}: ${e.message}`));
+      await page.goto(`${server.url}?batch=1#package-stack`);
+      await until(() => window.__lab?.ready);
+      await page.evaluate(() => { window.__lab.stage.render = () => {}; window.__lab.words.setOpen(true); });
+      await until(() => window.__lab.dials.value('read') === 1 && +document.querySelector('.grip').style.opacity > 0.95);
+      await page.waitForTimeout(700);
+      const [x, y] = await page.evaluate(() => /translate\(([-\d.]+)px, ([-\d.]+)px/.exec(document.querySelector('.grip').style.transform).slice(1).map(Number)), top = await page.evaluate(() => window.__lab.words.page.scrollTop), start = await page.evaluate(() => window.__lab.set.road);
+      if (width < 900) assert.ok(await page.evaluate(() => [...document.querySelectorAll('.label')].filter(e => +e.style.opacity > 0.5 && getComputedStyle(e).display !== 'none').length > 1), 'on a phone the picture beside the words has its names');
+      await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= 6; i++) { await page.mouse.move(x, y - i * 5); await page.waitForTimeout(40); }
+      assert.deepEqual(await says(), [], 'nothing is said while the hand is on it');
+      assert.equal(await page.evaluate(() => window.__lab.words.page.scrollTop), top, 'and the words do not move under it');
+      await page.mouse.up();
+      await until(() => document.querySelector('.page-did .strip .bit'));
+      assert.ok(await page.evaluate(r => window.__lab.set.road > r, start));
+      assert.equal(await page.evaluate(() => document.querySelector('.page-did').closest('.claim').dataset.address), 'package/stack');
+      assert.match(await page.evaluate(() => document.querySelector('.claim[data-address="package/stack"] .takes').textContent), /road of/, 'the chapter says that this layer was changed');
+      await page.evaluate(() => document.querySelector('.page-did .back').click());
+      await until(r => window.__lab.set.road === r && !document.querySelector('.page-did'), start);
+      /* a number that is pulled in the text says it under its own paragraph, by keyboard too */
+      await page.evaluate(() => document.querySelector('.claim[data-address="package/stack"] .n[data-k="road"]').focus());
+      await page.keyboard.press('Shift+ArrowRight');
+      await until(() => document.querySelector('.page-did')?.previousElementSibling.querySelector('.n[data-k="road"]'));
+      await page.close();
+    }
+  } finally { server.close(); }
+  assert.deepEqual(wrong, []);
+});
+
 test('a visit by mouse: a story, a question, the page, and Back from each, without one error', { skip }, async () => {
   const server = await serve(), wrong = [];
   try {

@@ -13,7 +13,10 @@
 
    Page and picture know each other. A word tied to a thing lights it in the picture, and what is pointed at in the
    picture lights its word. Click either one, and the thing comes forward in the picture while its story opens in the
-   text, right under the paragraph that names it; one at a time. What a text does not name stands in a line under it. */
+   text, right under the paragraph that names it; one at a time. What a text does not name stands in a line under it.
+
+   And the picture beside the words is the picture itself: its knob, its ends, its slider are taken hold of there as well. What a pull did, and
+   why, is said under the words that are read (kit/did.js), and the numbers that changed with it are lit for a moment. */
 
 import { createNeed } from './need.js';
 import { createDid } from './did.js';
@@ -206,11 +209,11 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   page.tabIndex = -1;
 
   /* pull a number: drag sideways, or the arrow keys */
-  let drag = null, pulledAt = null;   // pulledAt: the paragraph whose number was taken hold of last; null: it was the thing itself, in the picture
+  let drag = null, pulledAt = null;   // pulledAt: the paragraph or the story whose number was taken hold of last; null: it was the thing itself, in the picture
   const pull = (k, from, by) => onPull(k, pulled(k, from, by)), standsIn = n => n.closest('.page-thing') ?? n.closest('p');
   host.addEventListener('pointerdown', e => {
     const n = e.target.closest?.('.n');
-    if (!e.target.closest?.('.page-did')) pulledAt = n ? standsIn(n) : null;
+    if (!e.target.closest?.('.page-did')) pulledAt = n ? standsIn(n) : e.target.closest?.('.page-thing') ?? null;
     if (!n) return;
     drag = { k: n.dataset.k, x: e.clientX, from: state[n.dataset.k] };
     e.preventDefault();
@@ -273,7 +276,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     const a = find(t.address), s = sections.get(t.address), e = el('aside', 'page-thing'), inside = el('div'), refs = [...s.querySelectorAll(':scope > p .ref')].filter(r => r.dataset.ref === t.id), own = storyOf(a.place, t.key, a.machine), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine), ways = el('p', 'page-ways');
     inside.append(el('h4', '', said.name), tellThing(own, said.line));
     /* what can be done to it, there in the picture beside it, as where it is looked at (kit/closer.js) */
-    const says = t.act?.says?.() ?? (t.act && ('flip' in t.act || 'digit' in t.act) ? word('lab.closer.flip') : null), does = says && button('page-does', says, () => onAct(t.act));
+    const says = t.act?.says?.() ?? (t.act && ('flip' in t.act || 'digit' in t.act) ? word('lab.closer.flip') : null), does = says && button('page-does', says, () => { pulledAt = e; onAct(t.act); });
     const { asks, tries } = linksOf(t.address, t.id), here = !tries || a.machine === 'today' || tries === 'answers' || tries in changes(a.machine) || sliderAt(t.address) === tries;
     if (own.try && here) { const p = el('p'); p.append(phrase(own.try), ...(tries ? [' ', phrase(`{${tries}}`)] : [])); inside.append(p); }   // with the number to pull, where beside the picture the slider stands
     if (does) inside.append(does);
