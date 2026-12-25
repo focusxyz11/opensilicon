@@ -137,7 +137,7 @@ test('another machine answers a problem, goes through all eight layers, and is j
     for (const [limit, at] of Object.entries(x.troubles)) { assert.ok(LAYERS.some(p => p.id === at)); assert.ok(word(`${m ? x.id : 'lab.frame'}.${limit}`)); }
     if (!m) return;
     const w = ENGLISH[x.id];
-    assert.ok(MACHINES.slice(0, m).some(before => x.answers in before.troubles), `${x.id} is an answer to a problem of a machine before it`);
+    assert.ok([x.answers].flat().every(a => MACHINES.slice(0, m).some(before => a in before.troubles)), `${x.id} is an answer to a problem of a machine before it`);
     assert.match(w.whatIf, /\?$/, 'it is offered as a question');
     /* and it fails in a new way: by something that held up no machine before it, brought about with what a visitor can move */
     const pulls = [{}, ...Object.keys(changes(x.id)).map(k => ({ [k]: PULL[k].max }))], brings = Object.keys(x.troubles).filter(t => !MACHINES.slice(0, m).some(before => t in before.troubles));

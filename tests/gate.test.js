@@ -79,7 +79,7 @@ test('the idea: the output level lies between the rails, and a lower supply brin
 
 test('on a wide page, a low one and a phone the cell, its two rails and the idea stand whole in the room the words leave', () => {
   const place = createHand({ THREE }), zoom = PLACES.find(p => p.id === 'gate').zoom, unitOf = ([W, H]) => Math.min(H / 1.12, W / 1.624);
-  for (const [size, room] of [[[1440, 900], [255, 172, 1270, 610]], [[1280, 720], [255, 172, 1110, 420]], [[390, 844], [36, 142, 372, 400]]]) for (const [level, what] of [[1, 'cell'], [2, 'cell'], [3, 'idea']]) {
+  for (const [size, room] of [[[1440, 900], [255, 172, 1270, 610]], [[1280, 720], [255, 172, 1110, 420]], [[390, 844], [36, 142, 372, 400]]]) for (const [level, what] of [[1, 'cell'], [2, 'bent'], [3, 'idea']]) {
     const c = place.update({ zoom, level, into: 1, set: { supply: 1.05 }, size, unit: unitOf(size), room, small: size[0] < 900, wider: 1 });
     assert.ok(c.by === 1 && c.span > 0);
     const camera = new THREE.PerspectiveCamera(FOV, size[0] / size[1], 1, 1e5), d = c.span / (2 * Math.tan(FOV * Math.PI / 360)) * 1.12 * Math.max(1, 1.45 / camera.aspect);
@@ -89,6 +89,7 @@ test('on a wide page, a low one and a phone the cell, its two rails and the idea
     for (const [x, y] of at) assert.ok(x > room[0] - 2 && x < room[2] + 2 && y > room[1] - 2 && y < room[3] + 2, `${size} at ${level}: ${x.toFixed(0)}, ${y.toFixed(0)}`);
     const wide = Math.max(...at.map(p => p[0])) - Math.min(...at.map(p => p[0])), high = Math.max(...at.map(p => p[1])) - Math.min(...at.map(p => p[1]));
     assert.ok(wide > (room[2] - room[0]) * 0.86 || high > (room[3] - room[1]) * 0.86, `${size} at ${level}: it is smaller than it could be`);
+    if (what !== 'idea') assert.ok(wide > (room[2] - room[0]) * 0.48, `${size} at ${level}: the cell is ${wide.toFixed(0)} wide, and is lost in its room`);   // the lower the room, the lower the eye
   }
   assert.equal(place.update({ zoom, level: 0, into: 1, set: { supply: 1.05 } }), null, 'at true size the way holds the camera');
 });

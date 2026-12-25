@@ -22,8 +22,12 @@ import borrow, { JOINED, LOWEST, lowestFor } from '../engines/borrow.js';
 import { V_TOP } from '../engines/clock.js';
 import { waitAt } from '../lab/numbers.js';
 import { joined, ROW } from '../places/brain/joined.js';
-import { PARTS, SETS, CELL, partAt, setOf, without, judge, numbersOf, saysOf } from '../brain/parts.js';
+import { PARTS, SETS, CELL, BESIDE, beside, partAt, setOf, without, judge, numbersOf, saysOf } from '../brain/parts.js';
 import sums, { LINE } from '../places/brain/sums.js';
+import { WATER } from '../engines/veins.js';
+import { veined } from '../places/brain/veins.js';
+import beneath from '../places/stack/beneath.js';
+import { MOST_WARM, LOWEST as FLAT, HIGHEST } from '../engines/warm.js';
 import cells, { chipsFor, FIRST, DENSEST, TILE, closeAt } from '../engines/cells.js';
 import { FITS } from '../engines/wait.js';
 import { FACTS } from '../engines/data/facts.js';
@@ -39,7 +43,7 @@ test('the brain has the lab\'s own eight layers: each a plate with named parts a
     assert.equal(doors.length, last ? 0 : 1, `${id}: one way down`);
     if (!last) { const { at, scale } = brain.doorOf(i); assert.ok(scale > 0.02 && scale < 0.6 && Math.abs(at[0]) < 50 && Math.abs(at[2]) < 22, `${id}: its door lies on the plate`); assert.ok(W.layers[id].next && W.layers[id].down.length < 44, id); }
     for (const s of p.spots) { assert.ok((s.boxes ?? s.balls).length && s.at.every(Number.isFinite), `${id}.${s.id} lies nowhere`); if (!s.door) { const q = W.parts[id][s.id]; assert.ok(q?.name && q.line && q.story, `${id}.${s.id} says nothing`); assert.ok(q.story.split(/\s+/).length <= 50, `${id}.${s.id} is long`); } if (s.name) assert.ok(W.labels[s.name], `${id}: ${s.name} has no name`); }
-    assert.deepEqual(Object.keys(W.parts[id]).filter(k => k !== 'joined').sort(), p.spots.filter(s => !s.door).map(s => s.id).sort(), `${id}: a story of a thing that is not there`);
+    assert.deepEqual(Object.keys(W.parts[id]).filter(k => !['joined', 'veins'].includes(k)).sort(), p.spots.filter(s => !s.door).map(s => s.id).sort(), `${id}: a story of a thing that is not there`);
     p.update(1, step); p.update(2, { ...step, far: 0 });
   });
 });
@@ -79,7 +83,7 @@ test('each part that can be borrowed has a place to take it from and one to lie,
   for (const [id, p] of Object.entries(PARTS)) {
     const at = LAYERS[p.layer].id, own = plates[p.layer].spots; assert.equal(partAt(p.layer), id);
     for (const g of p.grips) assert.ok(own.some(s => s.id === g), `${id} is taken by ${g}, which is not there`);
-    for (const k of ['put', 'machine', 'after', 'name', 'keeps', 'guess', 'first', 'whole', 'package']) assert.ok(W.borrow[id][k], `${id}: ${k}`);
+    for (const k of ['put', 'machine', 'after', 'name', 'keeps', 'guess', 'whole', ...(id === 'veins' ? ['lead'] : ['first', 'package'])]) assert.ok(W.borrow[id][k], `${id}: ${k}`);
     for (const f of p.from) assert.ok(FACTS.some(x => x.id === f) || brainFact(f), f);
     for (let n = 1; n <= FITS; n++) for (const supply of [0.12, 0.2, V_TOP]) for (const whole of [true, false]) { const now = { supply, answers: n }, say = saysOf(id, whole ? null : id, now).split('.').reduce((o, k) => o[k], W.borrow), fill = numbersOf(id, now); assert.ok(say, `${id} says nothing of ${n}`); for (const [, b] of say.matchAll(/\{(\w+)\}/g)) assert.ok(b in fill, b); assert.ok(judge(id, now).problem >= 0); }
     assert.ok(at);
@@ -129,6 +133,32 @@ test('a borrowed cell adds without an adder, is quick, and pays with room', () =
     for (const room of [0, 1]) for (const n of [1, 9]) { const say = saysOf('cell', id === 'gate' ? 'cell' : id, now(n, room)).split('.').reduce((o, k) => o[k], W.borrow), fill = numbersOf('cell', now(n, room)); assert.ok(say); for (const [, b] of say.matchAll(/\{(\w+)\}/g)) assert.ok(b in fill, b); }
   }
   assert.ok(LINE.every(q => q.lets > 0 && q.lets <= 1 && q.push > 0 && q.push <= 1));
+});
+
+test('a fold gets warm, vessels cool it, and only both together may go on', () => {
+  const as = (set, answers, high = FLAT) => judge(set, { supply: V_TOP, answers, high }), layer = id => LAYERS.findIndex(l => l.id === id), near = (a, b) => assert.ok(Math.abs(a / b - 1) < 0.005, `${a} is not ${b}`);
+  /* the fold is the lab's third machine, number for number; the vessels alone change nothing but the warmth */
+  for (const n of [1, 20, FITS]) { const w = waitAt(n, 2, { high: 6 }); near(as('fold', n, 6).all, w.all); near(as('fold', n, 6).warm, w.warmest); assert.equal(as('veins', n).all, as(null, n).all); assert.equal(as('veins', n).energy, as(null, n).energy); assert.ok(as('veins', n).warm < as(null, n).warm); }
+  /* with many answers there is a best height, and over it a higher pile is a slower one; with vessels every piece more helps */
+  const alone = [4, 5, 6, 7, 8].map(h => as('fold', FITS, h)), both = [4, 5, 6, 7, 8].map(h => as('folded', FITS, h)), best = alone.reduce((a, j, i) => (j.all > alone[a].all ? i : a), 0);
+  assert.ok(best > 0 && best < 4 && alone[4].hot); near(alone[4].warm, MOST_WARM); assert.equal(alone[4].problem, layer('package'));
+  both.forEach((j, i) => { assert.ok(!i || j.all > both[i - 1].all); assert.ok(j.all >= alone[i].all && j.warm < 60); });
+  assert.ok(as('folded', FITS, HIGHEST).all > 1.4 * alone[4].all); near(as('folded', 1).all, as('fold', 1).all);   // while nothing is too warm they are of no use
+  /* by hand: 54.7 degrees for 1.3 W on a mm2 */
+  near(WATER, 54.7 / 1.3);
+  /* what may lie together, and the words for whatever is asked */
+  assert.deepEqual(beside(['fold'], 'veins'), ['fold', 'veins']); assert.deepEqual(beside(['gate', 'contact'], 'fold'), ['fold']); assert.deepEqual(beside(['cell'], 'gate'), ['gate']); assert.equal(setOf(['veins', 'fold']), 'folded');
+  for (const set of ['fold', 'veins', 'folded']) for (const at of [null, ...SETS[set], ...(set === 'veins' ? [] : BESIDE.fold)]) for (const n of [1, 20, 60, FITS]) for (const high of [FLAT, HIGHEST]) {
+    const now = { supply: V_TOP, answers: n, high }, key = saysOf(set, at, now), say = key.split('.').reduce((o, k) => o[k], W.borrow), fill = numbersOf(set, now); assert.ok(say, key); for (const [, b] of say.matchAll(/\{(\w+)\}/g)) assert.ok(b in fill, b);
+  }
+  for (const set of ['fold', 'folded']) assert.ok(W.borrow[set].titles.package && W.borrow[set].sides.package);
+});
+
+test('vessels come in over the plates of the lab, stand as high as the piles, and go again', () => {
+  const p = createStack(stage, kit, TODAY.map((q, i) => (i === 1 ? veined(q, 'box') : i === 2 ? veined(beneath.package, 'piles') : q))).sets[0], in_ = q => q.spots.find(s => s.id === 'veins');
+  for (const q of [p[1], p[2]]) { const n = q.spots.length; q.update(1, { ...step, veins: 0 }); assert.ok(!in_(q)); q.update(1.1, { ...step, veins: 1 }); assert.ok(in_(q).boxes.length); q.update(1.2, { ...step, veins: 0 }); assert.ok(!in_(q)); assert.equal(q.spots.length, n); }
+  p[2].update(2, { ...step, still: true, veins: 1, set: { high: FLAT } }); const low = in_(p[2]).at[1]; p[2].update(2.1, { ...step, still: true, veins: 1, set: { high: HIGHEST } }); assert.ok(in_(p[2]).at[1] > low + 5);
+  for (const place of ['machine', 'package']) assert.ok(W.parts[place].veins.story); assert.ok(W.labels.veins && W.labels.lowest);
 });
 
 test('the borrowed charges lie in today\'s Switch only when they were taken, and have their words', () => {
