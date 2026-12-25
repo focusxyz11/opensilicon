@@ -285,11 +285,12 @@ body.carried :is(.caption, .names, .big-ask, .foot, .link, .spine-take) { opacit
 .levels { grid-column: 2; padding-bottom: 14px; }
 /* the machines, side by side: a name, how fast it writes, and a line as long as that is beside the fastest */
 /* a small table: the machines and what they are judged by, one measure at a time, with a line under each number: blue where more is good, red where it is not */
-.race { --run: 28px; --heads: 20px; margin-top: 10px; display: flex; flex-direction: column; }
+.race { margin-top: 10px; display: flex; flex-direction: column; }
 .race-heads, .run { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; box-sizing: border-box; flex: none; }
 .race-heads { height: var(--heads); align-items: baseline; align-content: start; } .run { height: var(--run); }
 .race-heads { margin: 0; font-size: 13px; color: var(--quiet); text-align: right; white-space: nowrap; }
 .race-heads span { text-align: left; }
+.control.two { --heads: 38px; } .two .race-heads { grid-template-columns: 1fr; line-height: 18px; } .two .judge { justify-self: end; }   /* where the control is narrow: what is dared, and under it by what, for side by side they have no room (kit/frame.js) */
 .judge { appearance: none; border: 0; background: none; padding: 5px 0; margin: -5px 0; font: inherit; color: var(--accent-ink); font-weight: 600; cursor: pointer; border-radius: 4px; }
 .judge:hover { text-decoration: underline; text-underline-offset: 3px; }
 .judge:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -306,7 +307,7 @@ body.carried :is(.caption, .names, .big-ask, .foot, .link, .spine-take) { opacit
 .run.changed:hover b { text-decoration: none; }
 .note { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; line-height: 18px; white-space: nowrap; font-size: 13px; color: var(--quiet); transition: opacity 0.25s, color 0.2s; }
 .note.bad { color: var(--heat); }
-.control.alone .race, .control.alone .note { display: none; } .control:not(.moved) .note { opacity: 0; } body.whole .control.moved .note:not(:empty) { position: static; margin-top: 4px; }
+.control.alone .race, .control.alone .note { display: none; } .control:not(.moved) .note { opacity: 0; } .control.moved .note:not(:empty) { position: static; margin-top: 4px; }
 .run[hidden] { display: none; }
 .less .run i { background: color-mix(in srgb, var(--heat) 40%, transparent); }
 .less .run[aria-pressed="true"] i { background: var(--heat); }
@@ -339,7 +340,7 @@ body.reading .levels, body.reading .scale, body.reading .control, .control.none 
 .control { position: relative; width: 100%; }
 #frame .control { pointer-events: auto; }   /* all of it answers the pointer, the gaps too */
 /* what is touched stays where it is: under the slider there is room for as many lines as can come, every machine's and the slider's own, and beside the dial a click goes nowhere */
-body:not(.whole) .race { min-height: calc(var(--heads) + var(--machines) * var(--run) + 18px); }
+.control { --run: 28px; --heads: 20px; --lines: var(--machines); --top: 57px; } body:not(.whole) .control:not(.alone) { min-height: calc(var(--top) + var(--heads) + var(--lines) * var(--run) + 22px); }
 #frame .levels { pointer-events: auto; } #frame, #world { user-select: none; -webkit-user-select: none; } .closer { user-select: text; -webkit-user-select: text; }
 .control-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
 .control-name { font-weight: 600; }
@@ -458,7 +459,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 @media (min-width: 901px) and (max-width: 1240px) {
   .foot { left: 28px; right: 28px; gap: 26px; grid-template-columns: minmax(0, 1fr) 264px; }
   .levels { grid-column: 1; justify-self: end; width: min(100%, 440px); }
-  .controls { grid-column: 2; width: 100%; } .race { --heads: 38px; } .race-heads { grid-template-columns: 1fr; line-height: 18px; } .judge { justify-self: end; } .note { letter-spacing: -0.012em; }   /* what is dared, and under it by what: side by side they have no room */
+  .controls { grid-column: 2; width: 100%; } .note { letter-spacing: -0.012em; }
   .trouble.rests { min-height: 2.7em; }
   .closer { width: 340px; right: 28px; font-size: 15.5px; } .closer h2 { font-size: 34px; } .closer .is { font-size: 16.5px; }
   #world .veil { background: linear-gradient(to left, var(--sky) 350px, transparent 540px); }
@@ -485,10 +486,10 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   body.near .spine { visibility: hidden; } .spine { z-index: 1; }   /* no words' ground lies over its marks */
   .foot { left: 20px; right: 20px; bottom: 10px; grid-template-columns: 1fr; gap: 8px; }
   .levels, .controls { grid-area: auto / 1; width: 100%; padding: 0; }
-  .race { --run: 27px; margin-top: 2px; } body:not(.whole) .race { min-height: calc(var(--heads) + 2 * var(--run) + 18px); } body.whole .race { min-height: calc(var(--heads) + var(--machines) * var(--run)); }
+  .control { --run: 27px; --lines: 2; --top: 49px; } .race { margin-top: 2px; } body.whole .control { min-height: calc(var(--top) + var(--heads) + var(--machines) * var(--run)); }
   .run { padding: 1px 0 2px; }
   .run i { margin-top: 2px; }
-  :is(body:not(.whole) .control, .control.moved) .run:not(.today, .changed, [aria-pressed="true"]) { display: none; } body.whole .control.moved .note:not(:empty) { position: absolute; }   /* at a layer, and once something is changed, there is room for two: today's, and the one in view */
+  :is(body:not(.whole) .control, .control.moved) .run:not(.today, .changed, [aria-pressed="true"]) { display: none; }   /* at a layer, and once something is changed, there is room for two: today's, and the one in view */
   body.whole .levels { display: none; }
   body:is(.stack, :has(.level-line.new)) .caption { bottom: 223px; }
   .telling:has(+ .trouble:is(.rests, :not([hidden]))) { display: none; }   /* where the problem is told, that is enough to read */
