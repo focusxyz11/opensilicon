@@ -24,7 +24,7 @@ export const THINGS = {
   'lowwires/real': 'supply published',
   'gate/stack': 'inputs out rails switch',
   'gate/real': 'input output groundRail supplyRail',
-  'gate/cutaway': 'input output n p',
+  'gate/cutaway': 'input output n p groundRail supplyRail',
   'gate/larger': 'input output n p groundRail supplyRail',
   'gate/idea': 'beam output groundRail supplyRail',
   'switch/stack': 'pull from to atoms',
