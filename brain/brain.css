@@ -34,17 +34,17 @@ body.brain.whole .caption { left: var(--mid); bottom: 24px; width: min(38vw, 600
 
 .brain .foot { bottom: 26px; }
 .brain .control input::-webkit-slider-thumb { width: 18px; height: 18px; margin-top: -8px; } .brain .control input::-moz-range-thumb { width: 18px; height: 18px; }
-.brain .control[data-what="far"] input::-webkit-slider-thumb { background: #f0642f; } .brain .control[data-what="far"] input::-moz-range-thumb { background: #f0642f; }
+.brain #far::-webkit-slider-thumb { background: #f0642f; } .brain #far::-moz-range-thumb { background: #f0642f; }
 body.brain.stack .control .race { min-height: 0; opacity: 1; } body.brain .control .alive { opacity: 1; } .brain .race[hidden] { display: none; } .brain .run { cursor: default; pointer-events: none; }
 /* the gate in the hand, and the machine that waits for it */
 #world.grip { cursor: grab; } #world .held { z-index: 4; filter: drop-shadow(0 6px 10px rgb(31 35 43 / 0.3)); }
 body.carries .side.right strong { color: var(--accent-ink); }
-.brain .control[hidden] { display: none; }
+.brain .control[hidden], .brain .hand[hidden] { display: none; } .brain .hand + .hand { margin-top: 10px; }
 
 @media (max-width: 900px) {
   .brain .ways { gap: 12px; } #frame .brain .ways a { font-size: 13px; }
   body.brain.stack.stack .caption { left: 50%; bottom: 20px; width: calc(100% - 28px); }
-  body.brain.stack.stack.sliding .caption { bottom: 84px; } body.brain.stack.stack.borrowing .caption { bottom: 196px; }
+  body.brain.stack.stack.sliding .caption { bottom: calc(var(--hands, 60px) + 26px); }   /* over what the hand changes, however high that stands */
   body.brain.whole.stack .caption .lead { display: block; } .brain .lead { min-height: 4.2em; }
   .brain .acts { gap: 0 18px; flex-wrap: wrap; } .brain .acts > .big { padding: 8px 13px 9px; }
   .brain .foot { bottom: 14px; } .brain .foot .controls { grid-area: auto; width: 100%; }
@@ -54,5 +54,5 @@ body.carries .side.right strong { color: var(--accent-ink); }
 
 /* at the whole: every part that was tried, side by side */
 .tried { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 13px; color: var(--quiet); } .tried[hidden], .tried tr[hidden] { display: none; }
-.tried th, .tried td { padding: 5px 0 5px 12px; white-space: nowrap; font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; } .tried th:first-child { text-align: left; padding-left: 0; } .tried tr + tr { border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+.tried th, .tried td { padding: 5px 0 5px 12px; white-space: nowrap; font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; } .tried th:first-child { text-align: left; padding-left: 0; } .tried tr:first-child th { white-space: normal; vertical-align: bottom; line-height: 1.25; width: 66px; } .tried tr:first-child th:first-child { width: auto; } .tried tr + tr { border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
 .tried .in, .tried .in th { color: var(--ink); font-weight: 600; } .tried .in td { font-weight: 600; } .tried .few td { color: var(--heat); }

@@ -67,6 +67,7 @@ export default {
   geometry: {
     ask: 'Is the ceiling of intelligence fundamentally a geometry problem: packing parts close to communicate, while spreading them apart to stay cool?',
     stands: 'To think together, parts must be close. To stay cool, they must be apart.',
+    bets: { today: 'Memory lies apart here, and numbers come late.', adds: 'It went closest of all, and its switches are slow.', beneath: 'It went close, and now it is too warm.' },
     drag: 'Pull it wide, lift it into layers, push coolant in.',
     dare: 'Twice the parts, with trips and heat up a tenth at most.',
     won: '{score}. What does each of those cost to build?',

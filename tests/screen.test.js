@@ -9,6 +9,8 @@ import assert from 'node:assert/strict';
 import { serve } from './serve.mjs';
 import { open, texts } from './screen.mjs';
 import { ADDRESSES, FOLLOWED, MADE, QUESTIONS, asksOf, isLong, find } from '../lab/atlas.js';
+import { PULL, steps, valueAt } from '../lab/sliders.js';
+import { written } from '../kit/visit.js';
 import { word } from '../words/index.js';
 
 const MOST = 100, count = t => t.trim().split(/\s+/).filter(Boolean).length;
@@ -27,14 +29,33 @@ test('no picture has more than a hundred words on it', { skip }, async () => {
     for (const address of new Set([...ADDRESSES, ...FOLLOWED, ...MADE].map(a => a.address))) {
       const from = await page.evaluate(a => { window.__lab.be(a); return window.__lab.frames; }, address);
       await page.waitForFunction(n => window.__lab.frames >= n, from + 45, { timeout: 120000 });
-      const a = find(address), own = await page.evaluate(() => ['.big-ask', '.spine-take.tells span'].map(q => document.querySelector(q)?.innerText ?? '')), lines = await page.evaluate(() => [...document.querySelectorAll('.spine-take span')].map(e => e.textContent));
+      const a = find(address), own = await page.evaluate(() => ['.big-ask', '.spine-take.tells span', '.big-ask em'].map(q => document.querySelector(q)?.innerText ?? '')), lines = await page.evaluate(() => [...document.querySelectorAll('.spine-take span')].map(e => e.textContent));
       const seen = [...new Set((await page.evaluate(texts, '')).map(t => t.s))].reduce((n, s) => n + count(s), 0);
       const asked = asksOf(a.place).filter(q => a.at.up || a.at.zoom === null || find(address).place.includes('wir') || !isLong(q)).map(q => count(word(`questions.${q}.ask`)) + count(word('lab.question.into')));
-      const words = seen - (a.place === 'whole' ? count(own[1]) - Math.max(...lines.map(count)) : count(own[0]) - Math.max(0, ...asked));
+      const words = seen - (a.place === 'whole' ? count(own[1]) - Math.max(...lines.map(count)) : count(own[0]) - count(own[2]) - Math.max(0, ...asked));
       if (words > MOST) much.push(`${address}: ${words}`);
     }
   } finally { await page.close(); server.close(); }
   assert.deepEqual(much, [], `more than ${MOST} words`);
+});
+
+test('every slider of every machine can be pulled to both ends, and a machine that was sent can be opened, without one error', { skip }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), wrong = [];
+  let now = '';
+  page.on('pageerror', e => wrong.push(`${now}: ${e.message}`));
+  const opened = async to => { now = to; await page.goto(server.url + to); await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 60000 }).catch(() => wrong.push(`${to} does not open`)); };
+  try {
+    await opened('?batch=1#stack');
+    await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+    for (const [id, s] of Object.entries(PULL)) for (const address of s.at) {
+      now = `${id} at ${address}`;
+      await page.evaluate(a => window.__lab.be(a), address);
+      const said = await page.evaluate(([k, all]) => { try { for (const v of all) window.__lab.pull(k, v); return null; } catch (e) { return e.message; } }, [id, [0, steps(id), 0].map(i => valueAt(id, i / steps(id))).concat(s.start)]);
+      if (said) wrong.push(`${now}: ${said}`);
+    }
+    for (const high of [PULL.high.min, PULL.high.max]) await opened(`?made=${written({ own: 1, ways: 544, answers: 71, high })}#stack-beneath`);
+  } finally { await page.close(); server.close(); }
+  assert.deepEqual(wrong, []);
 });
 
 test('a visit by mouse: a story, a question, the page, and Back from each, without one error', { skip }, async () => {

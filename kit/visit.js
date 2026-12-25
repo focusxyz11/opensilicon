@@ -3,7 +3,7 @@
    again while there is something else. Nothing of this is counted or told; it is kept in the visitor's own browser and nowhere
    else, and if the browser keeps nothing, every visit is a first one. Pure but for load and save.
 
-   met: the addresses stood at; heard: the questions; seen: the things looked at closely, `address.thing`; began: the layers the
+   met: the addresses stood at; heard: the questions; bets: those met as the bet of a machine (lab/bets.js); seen: the things looked at closely, `address.thing`; began: the layers the
    story began at; in each the last one last. won: the ways by
    which the dare over the race was met (lab/dare.js). batch: the chips that were drawn; size: of the words on the page. */
 
@@ -12,10 +12,10 @@ import { linkKey, splitThing, thingsAt } from '../lab/things.js';
 import { FITS } from '../engines/wait.js';
 import { LOWEST, HIGHEST } from '../engines/warm.js';
 
-const KEY = 'open-silicon', KEPT = 150, empty = () => ({ met: [], heard: [], seen: [], began: [], won: [], batch: 0, size: 0 });
+const KEY = 'open-silicon', KEPT = 150, empty = () => ({ met: [], heard: [], bets: [], seen: [], began: [], won: [], batch: 0, size: 0 });
 const list = (v, good) => (Array.isArray(v) ? v.filter(good) : []), isThing = to => { const { address, id } = splitThing(String(to)); return has(address) && thingsAt(address).includes(id); };
 /* named: this visit was named by a link (?batch=7); it is the same for everyone and every time, a first one, and is not kept */
-export function load(named = false) { if (!named) try { const v = JSON.parse(localStorage.getItem(KEY)); return { ...empty(), ...v, met: list(v?.met, has), heard: list(v?.heard, Boolean), seen: list(v?.seen, isThing), began: list(v?.began, i => !!LAYERS[i]), won: list(v?.won, w => typeof w === 'string') }; } catch { /* a first visit */ } return { ...empty(), named }; }
+export function load(named = false) { if (!named) try { const v = JSON.parse(localStorage.getItem(KEY)); return { ...empty(), ...v, met: list(v?.met, has), heard: list(v?.heard, Boolean), bets: list(v?.bets, x => typeof x === 'string'), seen: list(v?.seen, isThing), began: list(v?.began, i => !!LAYERS[i]), won: list(v?.won, w => typeof w === 'string') }; } catch { /* a first visit */ } return { ...empty(), named }; }
 export function save(v) { if (!v.named) try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* a browser that keeps nothing */ } }
 
 /* what was met now is the last of its list */
