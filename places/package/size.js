@@ -31,5 +31,9 @@ export const FLOORS = (() => {
 })();
 /* the six places for a stack: { s: which side, x, z: its middle, blank: one of them holds plain silicon. Which one is drawn } */
 export const PLACES = [-1, 1].flatMap(s => [-1, 0, 1].map(k => ({ s, k, x: s * (CHIP.wide / 2 + NEAR + STACK.side / 2), z: k * (STACK.side + 150 * UM), blank: s === 1 && k === -1 })));
+/* which stacks are missing when so many are in place, by their places above: one order for this place and for its plate on the stack,
+   so that both miss the same. To begin with it is drawn; what a hand has taken off comes first (index.js) */
+export const ORDER = [2, 5, 1, 4, 0];
+export const missing = stacks => ORDER.slice(0, Math.max(0, ORDER.length - stacks));
 export const ROAD_LONG = F('road-at-the-edge', 'long') * MM;   // from under the memory to under the chip, half on each side of the seam
 export const SEAM = -CHIP.wide / 2 - NEAR / 2;                 // where the cut looks: between the chip and the memory at its left

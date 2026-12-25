@@ -4,22 +4,24 @@ export default {
   rail: 'Machine',
   line: 'many packages, power and cooling',
   takes: { much: '{wordSums} sums', of: 'for one word' },
+  changed: { much: '{wordSums} sums', of: 'shared by {share}' },
   down: 'What lies under one of its eight coolers',
   levels: {
     stack: {
       name: 'Eight packages, one machine',
       lead: 'Most of it is there to feed, cool and connect.',
       body: [
-        'Under every [[cooler]] lies a package like the one left open. With all that feeds and cools them they draw up to {boxPower}, and nearly all of it ends as heat that has to be carried out of the room.',
-        'They are joined through [[four junctions|between]], so any one of them can ask any other for its numbers. That takes longer than asking its own memory. A mind too big for one package pays for every trip.'
+        'Under every [[cooler]] lies a package that can write by itself. But it waits long for its memory, so several may share a word: each holds a part of every layer, with less to read and add.',
+        'Yet in every layer all meet twice, through [[four junctions|between]], and tell what they found: {meetings} meetings a word, {meeting} each. With {share}, {talks} of 100 moments go into that, and words come {sooner} times as soon. Eight that share nothing write more in all.'
       ],
+      turn: 'Make a word come twice as soon. Then do it again from another layer, with this one as it was. Which way costs less?',
       asks: [
         'How large is it really?',
         'What is under a cooler?',
         'Where does all that heat begin?'
       ],
-      keeps: 'What is in the machine, and what joins what.',
-      guess: 'Where things lie. In the real one some of them stand one above the other.'
+      keeps: 'What is in the machine, what joins what, and how long its packages work between two meetings.',
+      guess: 'Where things lie. That a meeting takes as long with two as with eight, and that a package’s other work does not get less.'
     },
     real: {
       name: 'The box, opened',

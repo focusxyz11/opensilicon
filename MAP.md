@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 34 addresses built**, 3 machines, 28,034 words, one language, 72 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 34 addresses built**, 3 machines, 31,100 words, one language, 84 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -27,11 +27,11 @@ Heat can be followed through every place marked in the last column: 13 findings 
 
 | Machine | Its problem | Layers it changes |
 | --- | --- | --- |
-| Today's machine | Package: Numbers arrive too slowly.<br>Package: Its memory is full: no more answers fit.<br>Chip: Adding takes longest.<br>Chip: Too much other work.<br>Switch: The switches are too slow now.<br>Switch: Too many chips fail. | ○ |
+| Today's machine | Package: Numbers arrive too slowly.<br>Package: Its memory is full: no more answers fit.<br>Package: The mind does not fit into its memory.<br>Machine: The packages wait for each other the longest.<br>Chip: Adding takes longest.<br>Chip: Too much other work.<br>Switch: The switches are too slow now.<br>Switch: Too many chips fail. | ○ |
 | Memory that adds | Package: The big chip's own work takes longest.<br>Switch: Every adder is busy, and its switches are slow. | Package, Chip, Block, Switch |
 | Adders beneath | Package: The big chip's own work takes longest.<br>Block: Even straight down, reading takes longest.<br>Block: There is too little room for adders.<br>Package: The memory is full.<br>Package: It is too warm to go any faster. | Package, Chip, Block |
 
-Each goes through every layer: 19 findings more, at `place/stack~machine`.
+Each goes through every layer: 21 findings more, at `place/stack~machine`.
 
 ## Beside a brain
 
@@ -53,9 +53,9 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 9 sourc
 | Address | Our guess |
 | --- | --- |
 | `whole/stack` | That there are eight, and where one ends and the next begins. Every plate is drawn at a scale of its own. How often a number turns wrong is borrowed from an older memory; what the other machines cost, and which of them would notice, nobody has said. |
-| `mind/stack` | The words, and how much each of them is looked at. A real one has many more layers. |
+| `mind/stack` | The words, how much each of them is looked at, and that this mind goes wrong as often as the one that was measured. A real one has many more layers. |
 | `mind/larger` | The sentences it learned from are ours. A real one looks back in many ways at once, and what each of them is for is mostly not known. |
-| `machine/stack` | Where things lie. In the real one some of them stand one above the other. |
+| `machine/stack` | Where things lie. That a meeting takes as long with two as with eight, and that a package’s other work does not get less. |
 | `machine/real` | Where each part stands, how large one package’s own board is, and how its coolers are cut. No plan of it is published. |
 | `package/stack` | How long an answer is, and that all the other work of the chip takes as long however wide the road. Today's speeds come close to measured ones. Nobody has measured the widest roads like this. |
 | `package/real` | The gap, the shape of the chip, how large the silicon under both is, and the frame. The board is an older package's, and which place is the blank one is not published. That a wire keeps its pace when the road gets wider is ours too. |
@@ -72,7 +72,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 9 sourc
 | `topwires/real` | The widths up here, and where the wires run: only a few are drawn. The blue light is ours too. |
 | `wiring/real` | Every layer above the five lowest, and where the wires run: only a few of each layer are drawn. The blue light is ours too. |
 | `lowwires/real` | Which wire goes where. Only a few of them are drawn, so that the lit one can be followed. |
-| `gate/stack` | Which wire runs where, and what the neighbours are. |
+| `gate/stack` | Which wire runs where, what the neighbours are, and that today’s chip has sheets as wide as IBM’s. |
 | `gate/real` | The gate's own wiring: IBM's cells are not published. |
 | `gate/cutaway` | The gate's own wiring. |
 | `gate/larger` | How many electrons: a few dozen stand for the real number. |
@@ -82,7 +82,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 9 sourc
 | `switch/cutaway` | The skin around each sheet: it has no published figure. |
 | `switch/larger` | How many electrons: a few dozen stand for billions. |
 | `switch/idea` | The shape of the hill. The step it comes down by is an exact law, ln 10 × kT/q at 27 °C. |
-| `atom/stack` | How many guests there are: in a real crystal they are far rarer. And an electron is not a ball. |
+| `atom/stack` | That they are all gathered here: a sheet has 120,000 atoms. That a tenth of what the chip may take leaks away. And an electron is not a ball. |
 | `atom/real` | Which way the crystal is turned, how even its edge is, and where the guest sits. |
 | `atom/larger` | That they are all gathered here: the sheet has 120,000 atoms. How an electron wanders, and that it looks like a ball. The fourth bond of each atom, up or down, is left out. |
 | `atom/idea` | How far the two floors overlap in a metal, and that there are as many places up there in every solid as in silicon. Here every seat has a place above it. A real solid has far fewer, so fewer run than you see. Real diamonds and glasses hold more free electrons, for they are never pure. And that heat lowers every step as it does silicon’s. |
@@ -108,6 +108,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 9 sourc
 | `blocks/larger~adds` | How it is laid out. The times were simulated, not measured. The first bite is slowed down more than the rest, later ones go down four as one, and the numbers are small and whole; real ones have a point in them. |
 | `gate/stack~adds` | How much slower we draw it. |
 | `switch/stack~adds` | How thick and how long. Every factory keeps its recipe to itself. |
+| `switch/cutaway~adds` | That the way is as long as its line is fine, how deep the ends are felt, how much of the load is wire, that a skin has to last ten years, and that a tenth of the store is lost at the start. The vessels are drawn to be read: a real store is far taller, and a wire does not stand upright. |
 | `atom/stack~adds` | That there are only two recipes. There are many, and some are being mixed. |
 | `whole/stack~beneath` | That it can be as large as this. Machines like it have been made small, and studied as large ones by calculation. That your line fits as many adders on a square millimeter as today's big chip has. And how warm it gets, which is worked out simply: its package tells how. |
 | `mind/stack~beneath` | That all of its sums can move under the memory. |
@@ -115,6 +116,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 9 sourc
 | `package/stack~beneath` | How warm it really gets. The heat is taken as even over the whole pile, and the cooler as good as one of today. One study, with its warmest spots, allows only about half as much heat, another nearly as much. Most piles that were built are one or two pieces high. |
 | `chip/stack~beneath` | How thick it all is. The copper is drawn far too long and far too thick, one for every 43. |
 | `blocks/stack~beneath` | How the adders are laid out, how many rows there are, and the time: slowed down very far. |
+| `blocks/larger~beneath` | How it is laid out. Few numbers are drawn for very many, one way for many, and far fewer rows than fit. The numbers are small and whole, and time is slowed down very far. How fast the other memory reads was simulated. |
 | `gate/stack~beneath` | That it is no different from a gate in today's big chip. |
 | `switch/stack~beneath` | That your line makes it as well as the line of today's chip. |
 | `atom/stack~beneath` | That there are only two recipes. There are many. |

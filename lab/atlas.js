@@ -21,19 +21,19 @@ export const STACK = 'stack', HOME = 'whole/stack';
 
 export const PLACES = [
   { id: 'whole', levels: { stack: { from: ['gpu', 'busy', 'takes', 'cost', 'slips', 'word'], leads: ['package/stack', 'mind/stack', 'atom/stack'] } } },
-  { id: 'mind', layer: 0, zoom: -0.3, until: -0.22, asks: ['trust', 'copy', 'humans', 'emergence'], levels: { stack: { from: ['busy'], leads: ['mind/larger', 'package/stack', 'machine/stack'] }, larger: { from: ['tiny', 'gemma'], leads: ['mind/stack', 'package/stack', 'machine/real'] } } },
-  { id: 'machine', layer: 1, zoom: -0.14, until: -0.05, asks: ['efficiency', 'whole', 'body', 'compute'], levels: { stack: { from: ['server'], leads: ['machine/real', 'package/stack', 'chip/real+heat'] }, real: { from: ['server', 'air'], leads: ['package/real', 'machine/real+heat'] } }, follow: { heat: { real: { from: ['air', 'takes'], leads: ['chip/real+heat', 'machine/real', 'mind/larger'] } } } },
+  { id: 'mind', layer: 0, zoom: -0.3, until: -0.22, asks: ['trust', 'copy', 'humans', 'emergence'], levels: { stack: { from: ['busy', 'coarser'], leads: ['mind/larger', 'package/stack', 'machine/stack'] }, larger: { from: ['tiny', 'gemma'], leads: ['mind/stack', 'package/stack', 'machine/real'] } } },
+  { id: 'machine', layer: 1, zoom: -0.14, until: -0.05, asks: ['efficiency', 'whole', 'body', 'compute'], levels: { stack: { from: ['server', 'meet'], leads: ['machine/real', 'package/stack', 'chip/real+heat'] }, real: { from: ['server', 'air'], leads: ['package/real', 'machine/real+heat'] } }, follow: { heat: { real: { from: ['air', 'takes'], leads: ['chip/real+heat', 'machine/real', 'mind/larger'] } } } },
   { id: 'package', layer: 2, zoom: 0, until: 0.07, asks: ['geometry', 'moore', 'efficiency', 'time'], levels: { stack: { from: ['gpu', 'busy', 'growth'], leads: ['package/stack~adds', 'chip/stack', 'mind/stack'] }, real: { from: ['gpu', 'stacks', 'under', 'edge'], leads: ['package/cutaway', 'chip/real', 'package/stack'] }, cutaway: { from: ['stacks', 'apart', 'under', 'edge', 'bumps'], leads: ['package/stack~adds', 'chip/real'] } },
     follow: { heat: { real: { from: ['energy'], leads: ['chip/real+heat', 'package/stack'] } } } },
   { id: 'chip', layer: 3, zoom: 0.12, until: 0.2, asks: ['whole', 'perfect', 'trust', 'geometry'], levels: { stack: { from: ['gpu', 'plan', 'busy'], leads: ['blocks/stack', 'chip/real'] }, real: { from: ['gpu', 'plan', 'sky'], leads: ['package/stack', 'blocks/real', 'chip/real+heat'] }, cutaway: { from: ['gpu', 'intel', 'ibm', 'under'], leads: ['wiring/real', 'switch/cutaway', 'package/cutaway'] }, larger: { from: ['way', 'asked', 'plan'], leads: ['blocks/larger', 'package/stack', 'wiring/real+heat'] }, idea: { from: ['named', 'volts'], leads: ['machine/real+heat', 'switch/idea', 'chip/larger'], cold: true } }, follow: { heat: { real: { from: ['energy', 'sky'], leads: ['blocks/real+heat', 'switch/real+heat', 'chip/idea'] }, larger: { from: ['way'], leads: ['wiring/real+heat', 'blocks/real+heat'] } } } },
   { id: 'blocks', layer: 4, zoom: 0.25, until: 0.34, asks: ['fluid', 'efficiency', 'geometry', 'time'], levels: { stack: { from: ['energy'], leads: ['blocks/larger', 'blocks/real+heat'] }, real: { from: ['plan', 'energy'], leads: ['blocks/larger', 'wiring/real'] }, larger: { from: ['word', 'volts'], leads: ['gate/larger', 'blocks/idea'] }, idea: { from: [], leads: ['package/stack'], cold: true } },
     follow: { heat: { real: { from: ['energy'], leads: ['wiring/real+heat', 'package/stack'] }, larger: { from: ['word'], leads: ['gate/real+heat', 'blocks/real+heat'] } } } },
   { id: 'topwires', zoom: 0.41, until: 0.5, asks: ['geometry', 'moore', 'humans'], levels: { real: { from: ['intel'], leads: ['lowwires/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['wiring/real+heat'] } } } },
-  { id: 'wiring', zoom: 0.58, until: 0.66, asks: ['geometry', 'emergence', 'trust', 'build'], levels: { real: { from: ['intel'], leads: ['blocks/real', 'lowwires/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['chip/real+heat', 'gate/real+heat'] } } } },
-  { id: 'lowwires', zoom: 0.74, until: 0.848, asks: ['emergence', 'perfect', 'compute', 'body'], levels: { real: { from: ['intel'], leads: ['gate/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['gate/real+heat'] } } } },
+  { id: 'wiring', zoom: 0.58, until: 0.66, asks: ['geometry', 'emergence', 'trust', 'build'], levels: { real: { from: ['intel'], leads: ['chip/stack~beneath', 'lowwires/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['chip/real+heat', 'gate/real+heat'] } } } },
+  { id: 'lowwires', zoom: 0.74, until: 0.848, asks: ['emergence', 'perfect', 'compute', 'body'], levels: { real: { from: ['intel', 'power-from-behind'], leads: ['gate/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['gate/real+heat'] } } } },
   {
     id: 'gate', layer: 5, zoom: 0.86, until: 0.93, asks: ['digital', 'physics', 'emergence', 'copy'], levels: {
-      stack: { from: ['word'], leads: ['switch/stack', 'gate/larger'] },
+      stack: { from: ['word', 'width'], leads: ['switch/stack', 'gate/larger'] },
       real: { from: ['ibm'], leads: ['gate/larger'] },
       cutaway: { from: ['ibm'], leads: ['gate/larger'] },
       larger: { from: ['sky'], leads: ['gate/idea'] },
@@ -45,13 +45,13 @@ export const PLACES = [
     id: 'switch', layer: 6, zoom: 1, until: 1.17, asks: ['physics', 'digital', 'nature', 'moore'], levels: {
       stack: { from: ['ibm', 'volts', 'busy', 'sky'], leads: ['atom/stack', 'switch/larger'] },
       real: { from: ['sky', 'ibm'], leads: ['switch/cutaway'] },
-      cutaway: { from: ['skin', 'ibm'], leads: ['switch/larger'] },
+      cutaway: { from: ['skin', 'ibm'], leads: ['switch/cutaway~adds'] },
       larger: { from: ['sky', 'skin'], leads: ['chip/real', 'switch/idea'] },
       idea: { from: ['sky'], leads: ['chip/real', 'blocks/real+heat'] }
     },
     follow: { heat: { real: { from: ['sky'], leads: ['switch/idea+heat', 'chip/real+heat'] }, idea: { from: [], leads: ['switch/idea', 'chip/real+heat'] } } }
   },
-  { id: 'atom', layer: 7, zoom: 1.3, until: 1.3, asks: ['nature', 'physics', 'digital', 'build'], levels: { stack: { from: ['crystal'], leads: ['switch/stack', 'atom/real', 'mind/stack'] }, real: { from: ['crystal', 'ibm'], leads: ['chip/real', 'switch/cutaway'] }, larger: { from: ['free', 'letgo'], leads: ['atom/idea', 'machine/real', 'switch/cutaway'], cold: true }, idea: { from: ['free', 'steps'], leads: ['atom/larger', 'switch/idea'], cold: true } },
+  { id: 'atom', layer: 7, zoom: 1.3, until: 1.3, asks: ['nature', 'physics', 'digital', 'build'], levels: { stack: { from: ['crystal', 'stray'], leads: ['switch/stack', 'atom/real', 'mind/stack'] }, real: { from: ['crystal', 'ibm'], leads: ['chip/real', 'switch/cutaway'] }, larger: { from: ['free', 'letgo'], leads: ['atom/idea', 'machine/real', 'switch/cutaway'], cold: true }, idea: { from: ['free', 'steps'], leads: ['atom/larger', 'switch/idea'], cold: true } },
     follow: { heat: { real: { from: [], leads: ['switch/idea+heat', 'chip/real+heat'] } } } }
 ];
 /* the layers, from the top; the places that can be gone into; and those on the way down at Real. The Mind has no size and so

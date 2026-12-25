@@ -9,7 +9,8 @@ export default {
       lead: 'Each one is finer than the last.',
       body: [
         'The lowest wires stand {m0} from one to the next. When a wire is this thin, electrons keep hitting its walls: make it half as wide and it resists more than twice as much.',
-        'So shrinking helps the switch and hurts the wire.'
+        'So shrinking helps the switch and hurts the wire.',
+        'The supply needs room down here too, right beside the wires that carry numbers. On a test chip it came in through the back of the silicon instead, from the other side of the switches. The voltage sagged {behindSag} less, and the chip ran {behindFaster} faster.'
       ],
       asks: [
         'What waits at the bottom?'

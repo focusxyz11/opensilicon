@@ -8,6 +8,7 @@
    to say with a gap in the row. Which words they are is said in words/en/mind.js, by the same keys. */
 
 import { LEARNED } from './data/next.js';
+import { coarser } from './fine.js';
 
 export const WORDS = ['the', 'hungry', 'tired', 'cold', 'dog', 'cat', 'child', 'runs', 'walks', 'home', 'away', 'and', 'eats', 'sleeps', 'finds', 'bone', 'fish', 'bread', 'fire', 'stop'];
 /* words of one kind, each of which can stand where another does */
@@ -57,6 +58,13 @@ export function chancesOf(sums, daring = 1) {
 export function landsOn(chances, u) { let w = 0; while (w < V - 1 && (u -= chances[w]) >= 0) w++; while (!chances[w]) w--; return w; }
 /* what the small mind makes of a row: { looks, sums }. m: other numbers than those it learned, for a test */
 export const thinks = (words, covered, m = LEARNED) => { const { looks, sums } = think(m, words, covered); return { looks, sums }; };
+
+/* the numbers it learned, kept in fewer bits (engines/fine.js): each part of it by itself, for one is made of larger numbers than another */
+const KEPT = new Map([[16, LEARNED]]);
+export function keptIn(bits) {
+  if (!KEPT.has(bits)) KEPT.set(bits, Float64Array.from(PARTS.flatMap(([id, long]) => [...coarser(LEARNED.slice(AT[id], AT[id] + long), bits)])));
+  return KEPT.get(bits);
+}
 
 /* the sentences it read. Each part of the rule is what may come and how often; roll() gives 0 to 1 */
 const FOOD = { dog: { bone: 80, fish: 8, bread: 12 }, cat: { bone: 6, fish: 84, bread: 10 }, child: { bone: 3, fish: 17, bread: 80 } };
