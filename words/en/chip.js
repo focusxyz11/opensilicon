@@ -66,7 +66,7 @@ export default {
     },
     larger: {
       name: 'One number on its way',
-      lead: 'Click any place, and the number goes there. Adding is the cheap part.',
+      lead: 'Click any place, and the number goes there.',
       body: [
         'A number in this machine is {tripBits} bits, and each has a wire of its own. Switches at the start push charge into the wires, and on a long way they have to push again and again. In one tick of the clock it gets {stretch} far, and there [[a station|station]] takes it over.',
         'What a wire takes goes with its length, however little is done at its end. A millimetre costs as much energy as {perMm} adds. So from one side of the chip to the other a number costs more than {acrossAdds}, and one add is all that is waiting for it there.',
@@ -144,7 +144,7 @@ export default {
     add: '1 add',
     adds: '{n} adds',
     none: 'Nothing spent yet',
-    sofar: 'Energy so far: {way} adds for the way, {adding} for adding',
+    sofar: 'So far: {way} adds on the way, {adding} on adding',
     go: '{mm} mm from the number: {ticks}, and as much energy as {adds}. Click, and it goes there.',
     off: 'Click, and the number turns off at the next station.',
     here: 'The number is here.',
