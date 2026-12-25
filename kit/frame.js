@@ -69,8 +69,9 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   by.type = 'button';
   by.addEventListener('click', () => { chose = MEASURES[(MEASURES.indexOf(measure_()) + 1) % MEASURES.length].id; });
   for (const [on, v] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) by.addEventListener(on, e => { if (v || e.pointerType !== 'touch') asks = v; });
-  addEventListener('pointerdown', e => { if (e.target !== by) asks = false; });   // a finger does not leave: what it asked for stands until the next touch
+  addEventListener('pointerdown', e => { if (e.target !== by && e.target !== over) asks = false; });   // a finger does not leave: what it asked for stands until the next touch
   const over = el('span', 'dare', word('lab.frame.judged'));
+  for (const [on, v] of [['pointerenter', true], ['pointerdown', true], ['pointerleave', false]]) over.addEventListener(on, e => { if (v || e.pointerType !== 'touch') asks = v && runs.some(r => !r.b.hidden && !r.goal.hidden) && 'mark'; });   // the dare says what its mark is
   heads.append(over, by);
   race.append(heads, ...runs.map(r => r.b));
   /* and what the slider has to say itself: at a lower voltage, how many chips still work */
@@ -172,7 +173,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     setFollow(f) { scale.style.opacity = f.toFixed(2); },
     /* t: { name, line, px, lift: how much higher it stands, so it covers nothing a hand is working on }, or null */
     setTip(t) {
-      if (asks) { const r = control.getBoundingClientRect(), w = `lab.measures.${measure_().id}`, small = host.clientWidth <= 900; t = { line: word(`${w}.line`), hint: small ? '' : word('lab.frame.another'), px: [r.left - (small ? 0 : 28), small ? document.querySelector('.caption').getBoundingClientRect().top : r.top] }; }   // over the control, for the slider and its number stay in sight; on a phone over the words
+      if (asks) { const r = control.getBoundingClientRect(), w = `lab.measures.${measure_().id}`, small = host.clientWidth <= 900; t = { line: word(asks === 'mark' ? 'lab.frame.mark' : `${w}.line`), hint: small || asks === 'mark' ? '' : word('lab.frame.another'), px: [r.left - (small ? 0 : 28), small ? document.querySelector('.caption').getBoundingClientRect().top : r.top] }; }   // over the control, for the slider and its number stay in sight; on a phone over the words
       tip.classList.toggle('on', !!(t?.name || t?.line));
       if (!t?.name && !t?.line) return;
       if (tipName.textContent !== (t.name ?? '')) tipName.textContent = t.name ?? '';
