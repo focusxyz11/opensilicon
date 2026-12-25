@@ -111,6 +111,7 @@ export default {
     'box-price': 'What a machine with eight packages costs',
     'years-of-use': 'How long such a machine is used',
     'price-of-power': 'What power costs',
+    'power-from-behind': 'What power through the back of a chip did',
     'power-for-power': 'How much more power the house around it takes',
     'price-of-adding': 'What memory that adds might cost',
     'bits-that-flip': 'How often a bit in the memory flips by itself',
