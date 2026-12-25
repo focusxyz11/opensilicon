@@ -54,7 +54,7 @@ export default {
 
     /* all of it is drawn in layers from below, each a little lighter and narrower: so it is round, and what grows out of a hand is one with it */
     const round = t => Math.sqrt(Math.max(0, 1 - ((t - 0.35) / 0.72) ** 2)), light = t => t ** 0.85, stroke = (pts, w, look) => { c.strokeStyle = look; c.lineWidth = Math.max(0, w) * s; path(pts, true); c.stroke(); };
-    const finger = (f, t) => { const z = mid + (t - 0.45) * Math.min(0.3, f.w * 2), flesh = tone(FLESH, light(t)), own = blend(blend(flesh, tone(PALE, light(t)), f.slips), tone(HOT, light(t)), f.hot), G = c.createLinearGradient(...on(f.tip, z), ...on(f.knee, z)); G.addColorStop(0, css(own)); G.addColorStop(1, css(blend(own, flesh, 0.85))); stroke(f.line.map(p => on(p, z)), 2 * f.w * round(t), G); };
+    const finger = (f, t) => { const z = mid + (t - 0.45) * Math.min(0.3, f.w * 2), flesh = tone(FLESH, light(t)), own = blend(blend(flesh, tone(PALE, light(t)), f.slips), tone(HOT, light(t)), f.hot), G = c.createLinearGradient(...on(f.tip, z), ...on(f.knee, z)); G.addColorStop(0, css(own)); G.addColorStop(1, css(flesh)); stroke(f.line.map(p => on(p, z)), 2 * f.w * round(t), G); };
     const palm = (p, t) => { const z = mid + (t - 0.45) * 0.34, look = css(tone(FLESH, light(t))), in0 = 0.16 * (1 - round(t)); stroke(p.arm.map(q => on(q, z)), 0.62 - 2 * in0, look); for (const l of p.palm) stroke(l.map(q => on(q, z)), 0.5 - 2 * in0, look); };
     c.save(); c.lineCap = c.lineJoin = 'round';
     for (let j = 0; j <= THICK; j++) shapes.filter(f => f.back).forEach(f => finger(f, j / THICK));
