@@ -38,12 +38,12 @@ export function chip(stage, group, b) {
   const on = (l, x, z) => { const k = l.filter(q => wide(q) > 2.5).sort((a, c) => Math.hypot(midX(a) - x, midZ(a) - z) - Math.hypot(midX(c) - x, midZ(c) - z))[0]; return [midX(k), k[3], midZ(k)]; };
   const n = 46, run = createBalls(stage, group, n, 'moves'), ways = Array.from({ length: n }, (_, i) => { const x = i % 2 ? 48 : -48, z = (chance(i, 1) - 0.5) * 38, to = [(chance(i, 2) - 0.5) * 70, (chance(i, 3) - 0.5) * 34], y = base + 3.6; return wayOf([[x, y, z], [to[0], y, z], [to[0], y, to[1]]]); });
   const spots = [
-    { id: 'logic', name: 'logic' }, { id: 'memory', name: 'memory', at: on(stores, 28, 12) }, { id: 'io', name: 'io', boxes: io, at: on(io, 46, -4) },
+    { id: 'logic', name: 'logic', now: () => spots[0].boxes }, { id: 'memory', name: 'memory', at: on(stores, 28, 12), now: () => spots[1].boxes }, { id: 'io', name: 'io', boxes: io, at: on(io, 46, -4) },
     { id: 'blocks', boxes: [big], at: [cx, big[3], cz], door: true }
   ];
   /* gone: how much of its calculators has become memory */
   let gone = 0, said = -1;
-  const say = () => { said = gone; const left = all.filter(k => k.deep && k.goes >= gone).map(k => k.box); spots[0].boxes = left; spots[0].at = on(left, mix(-20, 4, gone), mix(14, 30, gone)); spots[1].boxes = [...stores, ...all.filter(k => k.goes < gone).map(k => k.box)]; };
+  const say = () => { said = gone; const stays = k => k.goes + EASE / 2 >= gone * (1 + EASE), left = all.filter(k => k.deep && stays(k)).map(k => k.box); spots[0].boxes = left; spots[0].at = on(left, mix(-20, -24, gone), mix(14, 36, gone)); spots[1].boxes = [...stores, ...all.filter(k => !stays(k)).map(k => k.box)]; };
   say();
   return {
     update(t, { busy, set = {}, dt = 0, still }) {

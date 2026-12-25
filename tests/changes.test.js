@@ -91,7 +91,7 @@ test('one memory for more adders: they share a reading if answers are there, and
   assert.ok(v(16, 96).many > 1.5 && v(16, 96).many < 2, 'more adders find room, never twice as many');
   const w = all(95, { serves: 16 }), was = all(95);
   assert.ok(w.all > was.all && w.energy < 0.85 * was.energy && all(1, { serves: 16 }).energy > all(1).energy, 'many answers gain, a single one loses');
-  assert.match(PULL.serves.tells(all(1, { serves: 16 }), { serves: 16 }).text, /^15 of every 16/); assert.equal(PULL.serves.tells(was, { serves: 1 }), null);
+  assert.match(PULL.serves.tells(all(1, { serves: 16 }), { serves: 16 }).text, /\b15 of 16\b/); assert.equal(PULL.serves.tells(was, { serves: 1 }), null);
   /* what the fetching takes was taken from one table: together with the sums it comes to what was measured on the chip itself */
   const e = k => figure('energy-moving-data', k).value; assert.ok(Math.abs((e('onChip') + e('multiply') + e('add')) / (2 * figure('sums-measured', 'perSum').value) - 1) < 0.25);
 });

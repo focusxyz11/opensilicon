@@ -32,7 +32,7 @@ export function block(stage, group, b) {
   b.add('copper', -44, 46, Y, Y + 0.2, 17, 17.6);
   b.done();
   const go = createBalls(stage, group, STEPS + MOST, 'moves');
-  const spots = [{ id: 'memory', name: 'memory' }, { id: 'road', name: 'road' }, { id: 'adder', name: 'adder' }, { id: 'gate', door: true }], door = {};
+  const spots = [{ id: 'memory', name: 'memory', now: () => spots[0].boxes }, { id: 'road', name: 'road' }, { id: 'adder', name: 'adder', now: () => spots[2].boxes }, { id: 'gate', door: true }], door = {};
   const ofPart = p => PARTS.slice(0, p).reduce((a, q) => a + q[0], 0);
   /* how it lies on its way from one number of adders to another: every adder parts in two, or two close into one */
   let now = 1, old = 1, turn = 1, lay = layOf(1);
@@ -51,9 +51,9 @@ export function block(stage, group, b) {
     }
     /* what is pointed at, and the way down: a few gates of the first adder, one step from the front */
     const g = adderAt(0, now), room = g.wide - 3 * g.gap, x0 = g.x + ofPart(2) * room + 2 * g.gap, x1 = x0 + PARTS[2][0] * room, z = cz(6), last = RIGHT, mid = now > 2 ? g.x + (Math.ceil(now * 0.62) - 0.5) * layOf(now).step : g.x + (now === 1 ? 0.45 : 0.74) * layOf(now).step * now;
-    Object.assign(spots[0], { boxes: [[LEFT, lay.ends, Y, Y + 1.4, -14.6, 12.8]], at: [mix(LEFT, lay.ends, 0.45), Y + 1.3, 9] });
+    Object.assign(spots[0], { boxes: [[LEFT, lay.ends, Y, Y + 1.4, -14.6, 12.8]], at: [mix(LEFT, lay.ends, 0.45), Y + 1.3, mix(9, -12, lay.calm)] });
     Object.assign(spots[1], { boxes: [[lay.ends + 2.6, g.x, Y, Y + 1.2, -14, 12.6]], at: [(lay.ends + 2.6 + g.x) / 2, Y + 1, 11] });
-    Object.assign(spots[2], { boxes: [[g.x, last, Y, Y + 5.4, -14.5, 13]], at: [mid, Y + mix(5.4, 3, lay.calm), -4] });
+    Object.assign(spots[2], { name: now > 1 ? 'adders' : 'adder', boxes: [[g.x, last, Y, Y + 5.4, -14.5, 13]], at: [mid, Y + mix(5.4, 3, lay.calm), -4] });
     Object.assign(spots[3], { boxes: [[x0 - 0.4, x1 + 0.4, Y, Y + 3.2, z, z + 3.4]], at: [(x0 + x1) / 2, Y + 3, z + 1.4] });
     door.at = [(x0 + x1) / 2, Y + 3, z + 1.3]; door.wide = Math.max(2.4, Math.min(5, x1 - x0));
   }

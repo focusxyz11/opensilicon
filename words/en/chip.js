@@ -6,20 +6,20 @@ export default {
   rail: 'Chip',
   line: 'many blocks on one piece of silicon',
   takes: { much: '{busy}', of: 'of its calculators at work' },
-  changed: { much: '{busy}', of: 'of the calculators that are left' },
+  changed: { much: '{busy}', of: 'of the calculators left, at work' },
   down: 'One of its thousands of blocks',
   levels: {
     stack: {
       name: 'A city that waits',
-      lead: 'Grey calculates. Cream remembers, a little. Most of it waits.',
+      lead: 'Cream remembers. Grey could calculate, and waits. Blue is at work.',
       body: [
         "One of today's largest chips holds {transistors} switches on {die}. They make {cores} cores, in {clusters} clusters, and each core is full of [[calculators|logic]]. Beside them there is room for only a little [[memory]]. So most numbers come in over [[the edge|io]].",
         'What looks like one thing is a few kinds of block, copied and put side by side. Without that nobody could design it at all.',
         'Why not keep more of the numbers here, where they are needed? Whatever lies on the chip does not have to come over the edge again for every word. But the chip is full. Each piece of [[memory]] that is added takes the place of [[calculators|logic]].',
-        'So try it. At the end of the slider {mostHalf} of the chip is this memory, {keepsMost} of it, and {mostLeft} in ten of the calculators are gone. A single answer hardly notices that, for most of them had nothing to do. Ask for many answers, and they are missed.',
+        'So try it. By our guess the calculators take six tenths of a chip like this. At the end of the slider {mostLeft} in ten of them have made room, and half of the whole chip is this memory: {keepsMost}. For a single answer the words come about as quickly as before.',
         'And the mind? It is {mindSize}. With {keeps} on each, it would take {chipsNow} chips to hold all of it. Some people build machines in just that way: many chips, and the whole mind beside the adders.'
       ],
-      turn: 'Give most of the calculators away. Who notices it first: one answer, or many?',
+      turn: 'Give most of the calculators away. Does anybody miss them? Now pull {answers} up, and look again.',
       asks: [
         'What does one block do?',
         'What does a real one look like?'
