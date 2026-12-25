@@ -979,6 +979,18 @@ export const FACTS = [
     figures: { core: { value: 38000, unit: 'µm²' }, share: { value: 50, unit: '% of it memory' }, holds: { value: 48, unit: 'KB' }, uses: { value: 100, unit: 'times each number has to be used' } }
   },
   {
+    id: 'one-that-flows',
+    topic: 'machine',
+    value: 'A chip of 25 by 29 mm that keeps 231 MB on itself and nothing outside; its numbers run across it from strip to strip',
+    detail: "Abts and others of Groq, Think Fast: 'its 25x29 mm 14nm chip operating at a nominal clock frequency of 900 MHz', '220 MiBytes of globally shared SRAM', in 88 strips, 44 on each side of the middle, and four fields of 320 by 320 multiply-adders. 'Data flow East and West between functional slices', and each can 'intercept the data operands and compute a result'. How wide each strip is, and which stands beside which, is not said there in words.",
+    kind: 'reported',
+    source: 'Abts and others of Groq, ISCA 2020',
+    published: '2020-05-30',
+    url: 'https://groq.com/wp-content/uploads/2024/02/2020-Isca.pdf',
+    verified: '2026-12-25',
+    figures: { holds: { value: 230.7, unit: 'MB', note: '220 MiB' }, wide: { value: 29, unit: 'mm' }, deep: { value: 25, unit: 'mm' }, clock: { value: 900, unit: 'MHz' }, strips: { value: 88, unit: 'strips of memory' }, fields: { value: 4, unit: 'fields of adders' }, along: { value: 320, unit: 'multiply-adders in a row, and rows' } }
+  },
+  {
     id: 'handed-on',
     topic: 'machine',
     value: "Google's first chip for AI: 256 by 256 multiply-adders that hand their numbers on from neighbour to neighbour",

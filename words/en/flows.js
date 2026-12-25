@@ -146,11 +146,12 @@ export default {
   },
   labels: {
     package: { memory: 'memory on its adders', lowest: 'the warmest: {hottest}', road: 'a quiet road', rest: 'the big chip' },
-    chip: { banks: 'the memory', ways: 'the ways down', adders: 'its adders' },
+    chip: { banks: 'the memory', ways: 'the ways down', adders: 'its adders', ...inside.chipLabels },
     blocks: { ways: 'the ways down', controls: 'their controls', adders: 'a row for each answer', answer: 'the answers', ...inside.labels }
   },
-  inside: { blocks: inside.blocks },
+  inside: { chip: inside.chip, blocks: inside.blocks },
   field: inside.field,
+  chain: inside.chain,
   parts: {
     package: {
       memory: { name: 'memory on its adders', line: 'Cream remembers. The blue under it adds.' },
@@ -163,7 +164,8 @@ export default {
       banks: { name: 'the memory', line: 'Banks of cells, with no adders among them.' },
       ways: { name: 'the ways down', line: 'Copper, joined to copper. A number falls through.' },
       adders: { name: 'its adders', line: 'Made by a line that is good at it.' },
-      bank: { name: 'under one bank', line: 'Ways, controls and adders of its own.' }
+      bank: { name: 'under one bank', line: 'Ways, controls and adders of its own.' },
+      ...inside.chipParts
     },
     blocks: {
       ways: { name: 'the ways down', line: '{waysBeneath} from this bank. One is drawn for many.' },

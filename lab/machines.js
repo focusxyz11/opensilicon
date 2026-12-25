@@ -34,7 +34,7 @@ export const MACHINES = [
     }
   },
   {
-    id: 'flows', answers: 'road', troubles: { rest: 'package', road: 'blocks', sums: 'blocks', full: 'package', hot: 'package' }, changes: ['package', 'chip', 'blocks'], inside: { blocks: { larger: { from: ['handed'], leads: ['blocks/stack', 'blocks/larger', 'blocks/larger~beneath'] } } }, says: {
+    id: 'flows', answers: 'road', troubles: { rest: 'package', road: 'blocks', sums: 'blocks', full: 'package', hot: 'package' }, changes: ['package', 'chip', 'blocks'], inside: { chip: { larger: { from: ['strips'], leads: ['blocks/larger~flows', 'chip/larger', 'package/stack~flows'] } }, blocks: { larger: { from: ['handed'], leads: ['blocks/stack', 'blocks/larger', 'blocks/larger~beneath'] } } }, says: {
       whole: { from: ['takes', 'under'], leads: ['package/stack~flows', 'chip/stack~flows', 'whole/stack~adds'] },
       mind: { from: ['busy'], leads: ['package/stack~flows', 'mind/stack'] },
       machine: { from: ['joined', 'pile'], leads: ['package/stack~flows', 'machine/stack'] },

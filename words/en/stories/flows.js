@@ -14,7 +14,8 @@ export default {
     banks: { is: 'A memory chip like any other. Its factory did not have to learn anything new.', now: 'All its banks can be open at once, for each has [[ways|ways]] of its own.', without: 'The [[adders]] would have nothing to add.' },
     ways: { is: 'Copper in the one chip and copper in the other, pressed together and warmed until they grew into one.', now: 'There are {waysBeneath} for each bank, and what falls through them lands right at [[the adders|adders]].', without: 'The numbers would have to go round by the edge, as they always did.', guess: 'How long and thick they are drawn. The real ones are finer than a hair.' },
     adders: { is: 'Adders side by side, made by a line that is good at it. They fill the room that the ends of [[the ways|ways]] leave them.', now: 'They wait right where the numbers land.', without: 'The memory could read, and nobody would use it.' },
-    bank: { is: 'What belongs to one bank: its [[ways]], and the [[adders]] that take what falls.', now: 'It works by itself, like all the others.', without: 'The bank above it would have nobody to read to.' }
+    bank: { is: 'What belongs to one bank: its [[ways]], and the [[adders]] that take what falls.', now: 'It works by itself, like all the others.', without: 'The bank above it would have nobody to read to.' },
+    ...inside.chipStories
   },
   blocks: {
     ways: { is: 'The lower ends of the copper that comes down from the bank above.', now: '{waysBeneath} of them end here. Each brings a new number whenever [[its control|controls]] says so.', without: 'The [[adders]] would starve.' },
