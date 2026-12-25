@@ -1,0 +1,80 @@
+/* Vessels in a machine, as a brain has them between its folds: water comes in cool, runs past what gets warm, and leaves warmer. They are laid over
+   plates of the lab that stay as they are; fit says how far they have come in, 0 to 1. where: `box`, over the coolers of the Machine, which can be
+   flat then; `die`, over the big chip of today's Package; `piles`, between the pieces that lie on each other (places/stack/beneath.js), as
+   high as they stand. What it does: engines/veins.js. The water is drawn: pale blue where it is cool, reddish where it takes heat away. */
+
+import { chance, mix, smooth, wayOf } from '../stack/parts.js';
+import { LOWEST, HIGHEST } from '../../engines/warm.js';
+import { plain } from './look.js';
+
+const COOL = '#a9cbd9', WARM = '#dfa48f', TALL = 1.72, FOOT = 2.4, LIFT = { box: 0.72, die: 0.45, piles: 0 };   // a piece of a pile, where the first one lies, and how far out of its pipe a drop looks
+
+/* bars: [x0, x1, y0, y1, z0, z1, how warm, which floor of a pile it lies on or -1, rises with the pile] ; ways: what the drops follow */
+const LAID = {
+  box: () => {
+    const bars = [], ways = [], r = 0.62, y = 4.6;
+    for (const s of [-1, 1]) {
+      const near = s * 7.4, far = s * 12.2;
+      bars.push([-31.5, 41, y - r, y + r, near - r, near + r, 0, -1], [-31.5, 41, y - r, y + r, far - r, far + r, 1, -1], [-32.7, -31.5, y - r, y + r, Math.min(near, far) - r, Math.max(near, far) + r, 0.5, -1]);
+      for (const [z, w] of [[near, 0], [far, 1]]) bars.push([39.8, 41, 0.9, y, z - r, z + r, w, -1]);
+      ways.push(wayOf([[40.4, 1, near], [40.4, y, near], [-32, y, near], [-32, y, far], [40.4, y, far], [40.4, 1, far]]));
+    }
+    return { bars, ways, at: [12, y + r, 12.2], size: 0.5 };
+  },
+  die: () => {
+    const bars = [], ways = [], y = 5.1, r = 0.42;
+    for (let k = 0; k < 6; k++) { const x = -13.2 + k * 5.28, w = k % 2; bars.push([x - r, x + r, y - r, y + r, -17, 17, 0.5, -1]); ways.push(wayOf([[x, y, 17], [x, y, -17]])); }
+    bars.push([-15, 15, y - 0.7, y + 0.7, 16.4, 17.8, 0, -1], [-15, 15, y - 0.7, y + 0.7, -17.8, -16.4, 1, -1]);
+    return { bars, ways, at: [8, y + 0.5, 12], size: 0.4 };
+  },
+  piles: () => {
+    const bars = [], ways = [];
+    for (const s of [-1, 1]) for (let k = -1; k <= 1; k++) {
+      const cz = k * 11.4, x0 = s < 0 ? -41.6 : 26.4, x1 = x0 + 15.2, out = s < 0 ? x0 - 1.3 : x1 + 1.3;
+      for (let f = 0; f <= HIGHEST; f++) bars.push([Math.min(x0, out) - 0.1, Math.max(x1, out) + 0.1, FOOT + f * TALL - 0.17, FOOT + f * TALL + 0.05, cz - 4.9, cz + 4.9, (f % 2) * 0.35 + 0.2, f]);
+      for (const [z, w] of [[-3.6, 0], [3.6, 1]]) { bars.push([out - 0.55, out + 0.55, 1.9, FOOT + 0.1, cz + z - 0.8, cz + z + 0.8, w, -1, true]); ways.push({ x: out, z: cz + z, up: !w }); }
+    }
+    return { bars, ways, at: [-42.9, 0, 15], size: 0.46 };
+  }
+};
+
+export const veined = (build, where) => (stage, group, b) => {
+  const { THREE } = stage, coolers = [];
+  const p = build(stage, group, where === 'box' ? { ...b, add(tone, ...q) { const n = b.add(tone, ...q); if (tone === 'spacer' && q[3] === 8.6) coolers.push([n, q]); return n; } } : b);
+  const { bars, ways, at, size } = LAID[where](), cool = new THREE.Color(COOL), warm = new THREE.Color(WARM), c = new THREE.Color(), m4 = new THREE.Matrix4(), all = new THREE.Group();
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), plain(THREE, '#ffffff'), bars.length), EACH = where === 'piles' ? 4 : where === 'box' ? 16 : 5, drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 8), plain(THREE, '#ffffff'), ways.length * EACH);
+  bars.forEach((q, i) => mesh.setColorAt(i, c.copy(cool).lerp(warm, q[6])));
+  for (const m of [mesh, drops]) { m.frustumCulled = false; m.castShadow = m === mesh; m.receiveShadow = true; all.add(m); }
+  all.visible = false; group.add(all);
+  const spots = [...p.spots], mine = { id: 'veins', name: 'veins', boxes: [], at: [...at] }, hidden = spots.find(s => s.id === 'cooler');
+  let was = '', stands = LOWEST, shrunk = 0;
+  /* the bars as they lie: they come in from above, and a pile's go as high as it stands */
+  const lay = (fit, high) => {
+    const e = smooth(0, 1, fit), up = (1 - e) * 9;
+    mine.boxes = [];
+    bars.forEach(([x0, x1, y0, y1, z0, z1, , f, rises], i) => {
+      const on = f < 0 ? 1 : smooth(-0.2, 0.6, high - f + 0.4), top = rises ? FOOT + high * TALL : y1, h = Math.max(1e-3, (top - y0) * (on > 0 ? 1 : 0));
+      mesh.setMatrixAt(i, m4.makeScale((x1 - x0) * (on > 0.01 ? 1 : 1e-4), h, (z1 - z0) * (on > 0.01 ? 1 : 1e-4)).setPosition((x0 + x1) / 2, y0 + h / 2 + up, (z0 + z1) / 2));
+      if (on > 0.5 && (f < 0)) mine.boxes.push([x0, x1, y0, top, z0, z1]);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    if (where === 'piles') mine.at[1] = FOOT + high * TALL;
+  };
+  return { ...p, spots, update(t, state) {
+    p.update(t, state);
+    const { veins = 0, still, dt = 0, set: { high = LOWEST } = {} } = state;
+    if (Math.abs(high - stands) > 1e-3) stands += Math.sign(high - stands) * Math.min(Math.abs(high - stands), still ? 9 : Math.max(dt, 0.004) * 2.6);
+    all.visible = veins > 0.01;
+    const key = `${veins.toFixed(3)}|${stands.toFixed(3)}`; if (key !== was) { was = key; lay(veins, stands); }
+    /* with water at work the tall coolers are not needed */
+    if (coolers.length && Math.abs(shrunk - veins) > 1e-3) { shrunk = veins; const e = smooth(0, 1, veins); for (const [n, q] of coolers) b.set(n, [q[0], q[1], q[2], mix(q[3], q[2] + 0.9, e), q[4], q[5]]); b.send(); }
+    const i = spots.indexOf(mine); if (veins > 0.5 && i < 0) { spots.unshift(mine); if (hidden) spots.splice(spots.indexOf(hidden), 1); } else if (veins <= 0.5 && i >= 0) { spots.splice(i, 1); if (hidden) spots.push(hidden); }
+    if (!all.visible) return;
+    ways.forEach((w, k) => { for (let j = 0; j < EACH; j++) {
+      const n = k * EACH + j, u = (t * (w.at ? 9 / w.long : 0.4) + (j + 0.5 * chance(k, j)) / EACH) % 1, on = smooth(0.7, 1, veins) * smooth(0, 0.04, u) * smooth(1, 0.96, u);
+      const [x, y, z] = w.at ? w.at(u) : [w.x + (w.x < 0 ? -0.55 : 0.55), mix(2, FOOT + stands * TALL, w.up ? u : 1 - u), w.z], s = Math.max(1e-4, size * on);
+      drops.setMatrixAt(n, m4.makeScale(s, s, s).setPosition(x, y + (w.at ? LIFT[where] : 0), z)); drops.setColorAt(n, c.copy(cool).lerp(warm, w.at ? u : w.up ? 0 : 1).multiplyScalar(0.7));
+    } });
+    drops.instanceMatrix.needsUpdate = true; drops.instanceColor.needsUpdate = true;
+  } };
+};

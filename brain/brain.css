@@ -54,5 +54,5 @@ body.carries .side.right strong { color: var(--accent-ink); }
 
 /* at the whole: every part that was tried, side by side */
 .tried { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 13px; color: var(--quiet); } .tried[hidden], .tried tr[hidden] { display: none; }
-.tried th, .tried td { padding: 5px 0 5px 12px; white-space: nowrap; font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; } .tried th:first-child { text-align: left; padding-left: 0; } .tried tr:first-child th { white-space: normal; vertical-align: bottom; line-height: 1.25; width: 66px; } .tried tr:first-child th:first-child { width: auto; } .tried tr + tr { border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
-.tried .in, .tried .in th { color: var(--ink); font-weight: 600; } .tried .in td { font-weight: 600; } .tried .few td { color: var(--heat); }
+.tried th, .tried td { padding: 5px 0 5px 7px; white-space: nowrap; font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; } .tried th:first-child { text-align: left; padding-left: 0; } .tried tr:first-child th { white-space: normal; vertical-align: bottom; line-height: 1.25; width: 42px; } .tried tr:first-child th:first-child { width: auto; } .tried tr + tr { border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
+.tried .in, .tried .in th { color: var(--ink); font-weight: 600; } .tried .in td { font-weight: 600; } .tried .hot, .tried .few td { color: var(--heat); }
