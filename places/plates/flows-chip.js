@@ -87,7 +87,8 @@ export function blocks(stage, group, b) {
   }
   b.done();
   /* a step: it stands at an adder, and then goes to the next. Between two numbers of a lane lie three steps */
-  const STEP = 1.25, GO = 0.42, APART = 3, EACH = 4, run = createBalls(stage, group, LANES * EACH, 'moves'), words = createWords({ lanes: LANES, each: EACH, apart: APART, all: N + 1, late: k => 0.9 * k, pause: 18 }), is = hands.map(() => 0);
+  const STEP = 1.25, GO = 0.42, APART = 3, EACH = 4, run = createBalls(stage, group, LANES * EACH, 'moves'), /* what comes by stands forward with an adder, for it is what the adder waits for */
+    sums = list(LANES * EACH, () => [0, 0, 0, 0]), words = createWords({ lanes: LANES, each: EACH, apart: APART, all: N + 1, late: k => 0.9 * k, pause: 18 }), is = hands.map(() => 0);
   const lanes = (x0, x1, high, z0, z1) => list(LANES, k => [x0, x1, y, y + high, cz(k) + z0, cz(k) + z1]);
   return {
     update(t, { dt = 0, still, set }) {
@@ -95,9 +96,11 @@ export function blocks(stage, group, b) {
       const on = hands.map(() => 0), soft = still ? 1 : 1 - Math.exp(-dt / 0.22);
       for (let k = 0; k < LANES; k++) for (let e = 0; e < EACH; e++) {
         const s = words.at[e * LANES + k];
-        if (s === null) { run.put(k * EACH + e, 0, 0, 0, 0); continue; }
+        if (s === null) { run.put(k * EACH + e, 0, 0, 0, 0); sums[k * EACH + e][3] = 0; continue; }
         const i = Math.floor(s) - 1, at = i - 1 + smooth(0, GO, s % 1);   // which adder it stands at, and where it is on its way there
-        run.put(k * EACH + e, Math.max(-48, Math.min(48, cx(at))), y + 1.1, cz(k) + way, (0.62 + 0.075 * Math.max(0, at)) * smooth(-0.95, -0.5, at) * smooth(N, N - 0.6, at));
+        const x = Math.max(-48, Math.min(48, cx(at))), r = (0.62 + 0.075 * Math.max(0, at)) * smooth(-0.95, -0.5, at) * smooth(N, N - 0.6, at);
+        run.put(k * EACH + e, x, y + 1.1, cz(k) + way, r);
+        sums[k * EACH + e].splice(0, 4, x, y + 1.1, cz(k) + way, Math.abs(x) < 42 ? r : 0);
         if (i >= 0 && i < N && s % 1 > GO * 0.7) on[k * N + i] = 1;
       }
       run.send();
@@ -106,7 +109,7 @@ export function blocks(stage, group, b) {
     },
     spots: [
       { id: 'learned', name: 'learned', boxes: lanes(cx(0) - 2.6, cx(7) + 2.6, 3.4, -4.6, -2.5), at: [cx(1), y + 3.4, cz(1) - 3.5] },
-      { id: 'adder', name: 'adder', boxes: lanes(cx(0) - 3.7, cx(7) + 3.7, 2.1, -2.4, 1.2), at: [cx(5), y + 2.1, cz(1) - 0.6] },
+      { id: 'adder', name: 'adder', now: () => lanes(cx(0) - 3.7, cx(7) + 3.7, 2.1, -2.4, 1.2).concat(sums.filter(q => q[3] > 0.1).map(([x, h, v, r]) => [x - r, x + r, h - r, h + r, v - r, v + r])), boxes: lanes(cx(0) - 3.7, cx(7) + 3.7, 2.1, -2.4, 1.2), at: [cx(5), y + 2.1, cz(1) - 0.6] },
       { id: 'passes', name: 'passes', boxes: lanes(-44, 42, 2, way - 1, way + 1), at: [cx(1), y + 0.8, z + way], down: true },
       { id: 'out', name: 'out', boxes: lanes(42, 48.6, 2.2, way - 1.2, way + 1.2), at: [45.6, y + 1, cz(2) + way] },
       { id: 'gate', boxes: [[cx(mine) - 2.6, cx(mine) + 2.6, y, y + 2.1, z - 2.4, z + 1.2]], at: [cx(mine), y + 2.1, z - 0.6], door: true }
