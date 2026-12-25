@@ -150,7 +150,7 @@ body.whole .caption .lead { font-size: 15.5px; }
 body.changing .trouble, body.changing .acts, body.changing .made-as { opacity: 0; pointer-events: none; }
 /* what a move did: the time of a word as one bar, its longest part in the color of the problem, and under it a line for how long it took before */
 .did { margin: 9px auto 0; width: min(430px, 100%); }
-.did[hidden], .mine-is[hidden], .now.yours .lead:not(.mine-is), .now.moved .lead, .told-why .telling, body.whole .told-why .trouble .why, body.whole .now.for-one ~ .trouble .why { display: none; }
+.did[hidden], .mine-is[hidden], .now.yours .lead:not(.mine-is), .now.moved .lead, .told-why .telling, body.whole .told-why .trouble .why, body.whole .now:is(.for-one, .comes) ~ .trouble .why { display: none; }
 .strip { display: flex; gap: 2px; height: 24px; }
 .strip .bit { appearance: none; border: 0; padding: 0; margin: 0; min-width: 2px; height: 24px; flex: none; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--ink) 13%, var(--paper)); color: var(--ink); font: 500 13px/24px Inter, system-ui, sans-serif; cursor: pointer; transition: width 0.7s ease-in-out; }
 .strip .bit.longest { background: color-mix(in srgb, var(--heat) 26%, var(--paper)); }
