@@ -53,7 +53,7 @@ export default {
     },
     larger: {
       name: 'At work',
-      lead: 'Click a strip. Both on: electrons fill the output, and that is 0.',
+      lead: 'Click a strip. Both on, electrons fill the output: 0.',
       body: [
         'The [[output]] reads {reads}. While it fills or empties it reads neither. A clock tells the rest of the chip when to look, so nobody sees the in-between.',
         'It fills through [[two switches in a row|n]], so it fills slowly. It empties through either of [[the other two|p]]. A chip has to wait for the slower way.',
