@@ -61,8 +61,8 @@ export const whereabouts = a => [word(`${a.place}.rail`), ...standingOf(a)].join
 const standingOf = a => [word(`lab.levels.${a.level}.name`), ...(a.follow ? [word(`lab.follow.${a.follow}.now`)] : []), ...(a.machine !== 'today' ? [word(`${a.machine}.rail`)] : [])];
 
 /* onPull(k, value): a number was pulled. onGo(address): go there, while looking. onRead(on). onName(id): light a thing. onThing(to): close to a thing, or, if it is close already, back from it.
-   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is. onWithout(): a world without it. onMachine(i): the same layer in another machine; onEye(i or null): it is pointed at. onStep(i): to a layer. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
-export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onWithout, onMachine, onEye, onStep, onLeave, visit, onKeep, linkTo, asItCame }) {
+   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is; onPart(layer): to the one where a part of the time is spent. onWithout(): a world without it. onMachine(i): the same layer in another machine; onEye(i or null): it is pointed at. onStep(i): to a layer. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
+export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onPart, onWithout, onMachine, onEye, onStep, onLeave, visit, onKeep, linkTo, asItCame }) {
   const button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
   /* the caption: what may be trusted opens above it */
   const top = el('header', 'caption'), level = el('p', 'level-line'), stands = el('span', 'stands'), levelAt = el('b'), levelName = el('b'), levelQ = el('span'), trust = button('trust', '', () => { const on = keeps.classList.toggle('on'); trust.setAttribute('aria-expanded', on); }), keeps = el('p', 'keeps');
@@ -81,7 +81,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   /* the machine the visitor made, as it is asked for now; and a link that brings it to somebody else */
   const made = el('p', 'made-as'), madeIs = el('span'), share = button('share', word('lab.made.link'), async () => { const to = linkTo(made_); try { await navigator.clipboard.writeText(to); share.textContent = word('lab.made.copied'); } catch { history.replaceState(history.state, '', to); share.textContent = word('lab.made.above'); } });
   const came = button('share', '', asItCame);
-  let made_ = null;
+  let made_ = null, didNow = null, yoursNow = null, saidName = '';
   made.hidden = true; share.setAttribute('aria-live', 'polite'); made.append(madeIs, ' ', came, ' ', share);
   for (const [e, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) other.addEventListener(e, () => onEye(on ? Number(other.dataset.to) : null));
   troubleWhy.addEventListener('pointerleave', () => troubleWhy.classList.remove('said'));   // once clicked, the question is out of the way of its answer
@@ -91,7 +91,13 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   const link = el('p', 'link'), telling = el('p', 'telling'), tellMuch = el('b'), tellOf = el('span');
   link.setAttribute('aria-hidden', 'true');
   telling.append(tellMuch, ' ', tellOf);
-  now.append(name, lead);
+  /* what the last move did (lab/why.js): the time one word takes, by its parts, over how long it took before; and why, in a sentence or two */
+  const did = el('div', 'did'), strip = el('div', 'strip'), before = el('i', 'before'), small = el('span', 'small-bits'), why = el('p');
+  did.hidden = true; strip.setAttribute('role', 'group'); why.setAttribute('aria-live', 'polite');
+  before.append(el('span', '', word('lab.why.before')));
+  did.append(strip, before, why);
+  const mineIs = el('p', 'lead mine-is'); mineIs.hidden = true;
+  now.append(name, lead, mineIs, did);
   const clock = el('p', 'clock'), clockDot = el('i'), clockWords = el('span');
   clock.append(clockDot, clockWords);
   telling.hidden = true;
@@ -299,7 +305,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       clearTimeout(swap);
       swap = setTimeout(() => {
         const said = wordsAt(c.address);
-        name.textContent = said.name;
+        saidName = said.name; name.textContent = yoursNow ? word('lab.frame.yours') : saidName;
         lead.replaceChildren(phrase(said.lead));
         fill(lead);
         now.classList.remove('away');
@@ -326,6 +332,29 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       notReal.textContent = t.gone?.is ?? ''; kind.textContent = t.gone?.kind ?? '';
       troubleWhy.textContent = t.gone ? word('lab.without.then', { why: t.why }) : part?.text ?? t.why;
       troubleWhy.disabled = !t.rule; if (t.rule) troubleWhy.dataset.asks = t.rule;
+    },
+    /* today's machine, changed by a hand, is the visitor's: it is called so at the whole stack, and what was changed stands under it. text, or null */
+    yours(text) {
+      if (text === yoursNow) return;
+      yoursNow = text; name.textContent = text ? word('lab.frame.yours') : saidName; mineIs.hidden = !text; now.classList.toggle('yours', !!text); if (text) mineIs.textContent = `${text[0].toUpperCase()}${text.slice(1)}.`;
+    },
+    /* d: { ms, was, parts, says } or null. While it stands, it takes the place of what is always said here */
+    moved(d) {
+      if (d === didNow) return;
+      didNow = d; did.hidden = !d; now.classList.toggle('moved', !!d); top.classList.toggle('told-why', !!d);
+      if (!d) return;
+      const most = Math.max(d.ms, d.was), pc = v => `calc((100% - 8px) * ${(v / most).toFixed(4)})`, old = new Map([...strip.querySelectorAll('.bit')].map(b => [b.dataset.id, b]));
+      strip.setAttribute('aria-label', word('lab.why.strip', { ms: d.ms.toFixed(1), was: d.was.toFixed(1) }));
+      const narrow = p => p.ms / most * strip.clientWidth < p.name.length * 7 + 12;
+      strip.replaceChildren(...d.parts.map(p => {
+        const b = old.get(p.id) ?? button('bit', '', () => onPart(b.dataset.layer));
+        if (!old.has(p.id)) { b.append(el('span')); b.style.width = pc(p.was); }
+        Object.assign(b.dataset, { id: p.id, layer: p.layer ?? '' }); b.disabled = !p.layer; b.classList.toggle('longest', p.longest); b.firstChild.textContent = p.name; b.title = `${p.name}: ${p.ms.toFixed(1)} ms`; b.setAttribute('aria-label', b.title);
+        requestAnimationFrame(() => { b.style.width = pc(p.ms); b.classList.toggle('narrow', narrow(p)); });
+        return b;
+      }), small);
+      small.textContent = d.ms / most < 0.55 ? d.parts.filter(p => narrow(p) && p.ms > d.ms * 0.05).map(p => p.name).join(', ') : '';   // the names that find no room in their piece stand after the bar, where it has become short
+      before.style.width = pc(d.was); why.textContent = d.says.join(' ');
     },
     /* the question over the picture says what this machine does (lab/bets.js), so the line under its name steps back; held: under a hand, where its room stays */
     betting(on, held) { lead.classList.toggle('back', on); lead.classList.toggle('held', on && held); },

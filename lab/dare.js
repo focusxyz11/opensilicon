@@ -3,6 +3,7 @@
    law as the race. It is only put where it can be met; which layers do it is never told, only that there is another one, and whether
    less would do, for every bit more of a change has its price. What a change gives up stands under its slider: what that one says itself (tells), else the measure that got worse the most.
 
+   Changes add up: whoever has met it with more than one layer is asked for twice as much again, as long as the law finds a way there.
    At another machine it is that machine that has to be twice as good as it was. */
 
 import { MACHINES } from './machines.js';
@@ -14,11 +15,13 @@ import { word } from '../words/index.js';
 export const TIMES = 2;
 const measureOf = id => MEASURES.find(m => m.id === id);
 /* where the mark lies: the number that has to be reached. was: the machine with nothing changed, as waitAt tells it */
-export const goalOf = (id, was) => { const m = measureOf(id); return judged(m, was).v * (m.less ? 1 / TIMES : TIMES); };
-export function isMet(id, now, was) {
-  const m = measureOf(id), { v, said } = judged(m, now), goal = goalOf(id, was);
+export const goalOf = (id, was, times = TIMES) => { const m = measureOf(id); return judged(m, was).v * (m.less ? 1 / times : times); };
+export function isMet(id, now, was, times = TIMES) {
+  const m = measureOf(id), { v, said } = judged(m, now), goal = goalOf(id, was, times);
   return !m.undared && said !== null && now.limit !== 'dies' && (m.less ? v <= goal : v >= goal);
 }
+/* how many times as good it is, rounded down */
+const timesOf = (id, now, was) => { const m = measureOf(id), a = judged(m, now).v, b = judged(m, was).v, t = m.less ? b / a : a / b; return String(t < 3 ? Math.floor(t * 10) / 10 : Math.floor(t)); };
 /* the layers of a machine where one change is enough, at so much work */
 const known = new Map();
 export function waysTo(id, made, answers) {
@@ -28,6 +31,19 @@ export function waysTo(id, made, answers) {
     known.set(key, [...new Set(Object.entries(changes(MACHINES[made].id)).filter(([k]) => all(k).some(v => isMet(id, waitAt(answers, made, { [k]: v }), was))).map(([, layer]) => layer))]);
   }
   return known.get(key);
+}
+/* how many times as good all its layers together can make a machine, as far as a simple search finds it: one slider after another to where it does best,
+   until none helps any more. The voltage and the guests are left out, for how low a chip lives at is not known here */
+const best = new Map(), TIRED = ['supply', 'guests'];
+export function reach(id, made, answers) {
+  const key = `${id} ${made} ${answers}`;
+  if (!best.has(key)) {
+    const m = measureOf(id), was = waitAt(answers, made), good = c => { const now = waitAt(answers, made, c), a = judged(m, now), b = judged(m, was).v; return now.none || a.said === null ? 0 : m.less ? b / a.v : a.v / b; };
+    let change = {}, top = 1;
+    for (let round = 0, more = true; more && round < 5; round++) { more = false; for (const k of Object.keys(changes(MACHINES[made].id)).filter(k => !TIRED.includes(k))) for (const v of PULL[k].among ?? Array.from({ length: 9 }, (_, i) => valueAt(k, i / 8))) { const g = good({ ...change, [k]: v }); if (g > top * 1.001) { top = g; change = { ...change, [k]: v }; more = true; } } }
+    best.set(key, top);
+  }
+  return best.get(key);
 }
 /* what else got worse, by the measure that did so the most: in words, or null where nothing did */
 export function pricePaid(id, now, was) {
@@ -40,13 +56,18 @@ function tooFar(id, made, answers, k, v) {
   const { start, among } = PULL[k], at = placeOf(k, v), from = placeOf(k, start), less = at + Math.sign(from - at) * (among ? 1 / steps(k) : BY), nearer = valueAt(k, Math.max(0, Math.min(1, less)), 0);
   return nearer !== start && (from - at) * (from - less) > 0 && isMet(id, waitAt(answers, made, { [k]: nearer }), waitAt(answers, made));
 }
-/* what stands over the race: { text, goal, met, price }, or null where it cannot be met. moved: what a hand has changed, { road: 10 },
-   and by: the layer that is; tells: whether it has to say how many answers that work is, for no slider there does; won: the layers by which this visitor has met it already, as `measure.machine.layer` */
-export const wonAs = (id, made, layer) => `${id}.${MACHINES[made].id}.${layer}`;
-export function dareAt({ id, made, now, was, moved, by, won, tells }) {
-  const n = was.answers, ways = waysTo(id, made, n);
+/* what stands over the race: { text, goal, met, won: whether this change has met it, price }, or null where it cannot be met. moved: what a hand has changed, { road: 10 },
+   and by: the layer that is, or the layers; tells: whether it has to say how many answers that work is, for no slider there does; won: the layers by which this visitor has met it already, as `measure.machine.layer` */
+export const wonAs = (id, made, layers) => `${id}.${MACHINES[made].id}.${[layers].flat().sort().join('+')}`;
+export function dareAt({ id, made, now, was, moved, by: layers, won, tells }) {
+  const by = [layers ?? []].flat(), n = was.answers, ways = waysTo(id, made, n);
   if (!ways.length) return null;
-  const met = !!by && isMet(id, now, was), left = ways.some(l => l !== by && !won.includes(wonAs(id, made, l))), begun = ways.some(l => won.includes(wonAs(id, made, l))), changes_ = Object.entries(moved);
-  const say = !met ? (begun && left && !by ? 'elsewhere' : `${tells && n > 1 ? 'asked' : 'ask'}.${id}`) : changes_.length === 1 && tooFar(id, made, n, ...changes_[0]) ? 'less' : left ? 'more' : 'done';
-  return { goal: goalOf(id, was), met, price: met ? pricePaid(id, now, was) : null, text: word(`lab.dare.${say}`, { n }) };
+  const met = by.length > 0 && isMet(id, now, was), left = ways.some(l => !(by.length === 1 && by[0] === l) && !won.includes(wonAs(id, made, l))), begun = ways.some(l => won.includes(wonAs(id, made, l))), changes_ = Object.entries(moved);
+  if (met && by.length > 1) {
+    let times = TIMES; while (isMet(id, now, was, times * 2)) times *= 2;
+    const next = times * 2 <= Math.min(16, reach(id, made, n)) ? times * 2 : 0;
+    return { goal: goalOf(id, was, next || times), met: !next, won: true, price: pricePaid(id, now, was), text: next ? word(`lab.dare.again.${id}`, { n: word(`lab.dare.times.${measureOf(id).less ? 'part' : 'of'}.${next}`) }) : word(`lab.dare.far.${id}`, { n: timesOf(id, now, was) }) };
+  }
+  const say = !met ? (begun && left && !by.length ? 'elsewhere' : `${tells && n > 1 ? 'asked' : 'ask'}.${id}`) : changes_.length === 1 && tooFar(id, made, n, ...changes_[0]) ? 'less' : left ? 'more' : 'done';
+  return { goal: goalOf(id, was), met, won: met, price: met ? pricePaid(id, now, was) : null, text: word(`lab.dare.${say}`, { n }) };
 }
