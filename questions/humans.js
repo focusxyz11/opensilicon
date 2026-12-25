@@ -23,6 +23,7 @@ const spot = k => [(0.5 + k * 0.7548776662466927) % 1, (0.5 + k * 0.569840290998
 let crowd = null, drawn = '', inked = new Set();   // the crowd is drawn once, and again when something in it changes; and which of the looked at are dark in it
 /* what is missing, in the place of the line that says it is not there yet */
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
+const dragging = text => queueMicrotask(() => { const e = document.querySelector('.ask-drag'); if (e && e.textContent !== text) e.textContent = text; });
 /* how many are made stands in the middle; the numbers of the wish come with it, on both sides, in their places */
 const readsLater = a => queueMicrotask(() => { if (typeof document !== 'undefined') document.querySelectorAll('.ask-reads p').forEach((e, k) => { if (k !== 1) Object.assign(e.style, { opacity: a, minWidth: 'min(140px, 26vw)' }); }); });
 
@@ -35,7 +36,7 @@ export default {
     if (looked.size) { const { fits } = engine.run({ ...i, foot2: 0, belly2: 0, high2: 0, neck2: 0, ...i }); for (const k of looked) i.own += fits[k] ?? 0; }
     return i;
   },
-  read: (o, say, i) => ({ reads: [[whole(o.values.left), 'left', o.there && !o.inside], [big(i.made), 'made', i.made < ASKED], [pct(o.values.found, 0), 'found', !o.known]], score: null, said: say(o.met ? 'labels.met' : 'labels.all', { n: whole(o.values.unseen - [...looked].filter(k => k < i.made && !o.fits[k]).length) }) }),
+  read: (o, say, i) => ({ reads: [[whole(o.values.left), 'left', o.there && !o.inside], [big(i.made), 'made', i.made < ASKED], [pct(o.values.found, 0), 'found', o.inside && !o.known]], score: null, said: say(o.met ? 'labels.met' : 'labels.all', { n: whole(o.values.unseen - [...looked].filter(k => k < i.made && !o.fits[k]).length) }) }),
   draw: H.draw((g, o, say, i, h) => {
     const { P, B, lab, c } = g, S = h.s, wide = B.w > 560, n = i.made, x0 = B.x, y0 = B.y + 4, sh = wide ? B.h - 54 : B.h * 0.4 - 42, tall = wide ? Math.min(sh * 0.9, 250) : B.h * 0.42, sx = wide ? B.x + B.w - tall * 0.4 - 156 : B.x + B.w * 0.38, sy = wide ? y0 + sh : B.y + B.h + 12, sw = wide ? sx - tall * 0.4 - 60 - B.x : B.w - 8;
     /* the floor, as wide as it is pulled; one that fits grows a little into the room of those that fade */
@@ -99,7 +100,9 @@ export default {
     const own = vaseAt(yours), shut = h.ease('shut', o.inside || !o.there ? 0 : 1, 0.15), point = (v, k) => (k === 'foot' ? [v.foot, 0.03] : k === 'neck' ? [v.neck, NECK] : [v.belly, v.high]), put = ([w, t]) => [sx - w * wd, sy - t * s];
     if (shut > 0.02) { c.save(); c.globalAlpha = 0.3 * shut; c.fillStyle = P.accent; c.beginPath(); trace(c, outline(own), sx, sy, s); c.fill(); c.restore(); }
     rim(wish, P.accent, 2.6);
-    if (shut > 0.02) for (const v of i.two ? [wish, Object.fromEntries(NAMES.map(k => [k, i[`${k}2`]]))] : [wish]) for (const k of NAMES) if (Math.abs(own[k] - v[k]) > i.halo * (k === 'high' ? 1.5 : 1)) { const [a, b] = [v, own].map(e => put(point(e, k))); g.line([a, b], P.hot, 3, null, shut); g.dot(...b, 5, P.hot, shut); }
+    /* one wish at a time: the visitor's own, and only when that is not in the way the other's */
+    const mine = NAMES.every(k => Math.abs(own[k] - wish[k]) <= i.halo * (k === 'high' ? 1.5 : 1));
+    if (shut > 0.02) for (const v of [i.two && mine ? Object.fromEntries(NAMES.map(k => [k, i[`${k}2`]])) : wish]) for (const k of NAMES) if (Math.abs(own[k] - v[k]) > i.halo * (k === 'high' ? 1.5 : 1)) { const [a, b] = [v, own].map(e => put(point(e, k))); g.line([a, b], P.hot, 3, null, shut); g.dot(...b, 5, P.hot, shut); }
     const wideTo = k => ([x], z) => { z[k] = clamp((sx - x) / wd, ...SIZES[k]); }, bends = ['foot', 'neck', 'belly'].includes(h.over), knob = (name, to) => { const p = put(point(wish, name)); if (S.come > 1) h.hold(name, { at: p, by: [s / 40, s / 40], on: [p[0] - 26, p[1] - 20, 46, 40], to }); if (bends) g.knob(...p); else g.dot(...p, 4, P.accent); };
     knob('foot', wideTo('foot')); knob('neck', wideTo('neck')); knob('belly', ([x, y], z) => { wideTo('belly')([x], z); z.high = clamp((sy - y) / s, ...SIZES.high); });
     /* the band is held by a bar on a thin arm: at every step of it the same share of the vases falls away, about three in a
@@ -107,11 +110,13 @@ export default {
     const hy = sy - wish.high * s, bar0 = sx + SIZES.belly[1] * wd + 18, far = Math.min(150, g.W - 14 - bar0), hx = bar0 + far * Math.log(i.halo / NARROW) / Math.log(LOOSE / NARROW);
     if (S.come > 1) h.hold('halo', { at: [hx, hy], on: [hx - 24, hy - 28, 48, 56], by: [4, 0], to: ([x], z) => { z.halo = NARROW * (LOOSE / NARROW) ** clamp((x - bar0) / far, 0, 1); } });
     g.line([[sx + (wish.belly + i.halo) * wd, hy], [hx, hy]], P.accent, 1.4, null, 0.6); g.box(hx - 5, hy - 16, 10, 32, P.accent);
-    lab(sx, sy - s - (wide ? 24 : 20), say(i.two ? 'labels.both' : 'labels.wish'), 'c', true, P.accent);
+    const ly = sy - s - (wide ? 24 : 20), lx = B.x + B.w; lab(sx, ly, say('labels.wish'), 'c', true, P.accent); if (i.two) { g.line([[lx - 142, ly + 8], [lx - 118, ly + 8]], P.ink, 1.6, [2, 5], 0.8); lab(lx, ly, say('labels.theirs'), 'r'); }
     /* until they are needed they are not there: nothing else lies under the crowd, or beside it */
     if (rest < 1) { c.save(); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 1 - rest; c.fillRect(0, y0 + sh + 3, g.W, g.H); if (wide) c.fillRect(x0 + sw + 26, 0, g.W, y0 + sh + 4); c.restore(); }
     if (wide) g.line([[x0, sy + 1], [B.x + B.w, sy + 1]], P.ink, 1.5, null, 0.14);
     h.way(x0, B.y - (wide ? 26 : 24), say('labels.shelf'), 'mind/larger.chances');
-    if (!o.passes) saying(say(!o.there ? 'labels.unmade' : !o.inside ? 'labels.shut' : o.known ? 'labels.few' : hidden ? 'lost' : 'labels.among', { n: whole(n) }));
+    /* what can be done, once it is there; and which of two wishes is in the way */
+    dragging(say(S.come > 1 ? 'labels.help' : 'drag'));
+    if (!o.passes) saying(say(!o.there ? 'labels.unmade' : !o.inside ? (mine ? 'labels.other' : 'labels.shut') : o.known ? 'labels.few' : hidden ? 'lost' : 'labels.among', { n: whole(n) }));
   })
 };

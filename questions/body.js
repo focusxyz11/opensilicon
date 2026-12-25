@@ -53,6 +53,8 @@ export default {
     c.shadowColor = `rgba(31,35,43,${0.3 - 0.12 * high0})`; path(circle.map(a => below(polar(a, edge(a))))); c.fill();
     c.shadowColor = `rgba(31,35,43,${0.2 - 0.1 * high0})`; c.beginPath(); for (const f of shapes) f.line.forEach((p, k) => c[k ? 'lineTo' : 'moveTo'](...below(p))); c.lineWidth = 2 * fat * s; c.stroke(); c.beginPath(); for (const p of palms) p.arm.forEach((q, k) => c[k ? 'lineTo' : 'moveTo'](...below(q))); c.lineWidth = 0.6 * s; c.stroke(); c.restore();
 
+    { const y = g.H - 34, G = c.createLinearGradient(0, y, 0, g.H - 4); G.addColorStop(0, 'rgba(0,0,0,0)'); G.addColorStop(1, '#000'); c.save(); c.globalCompositeOperation = 'destination-out'; c.fillStyle = G; c.fillRect(0, y, W, 34); c.restore(); }   // it ends softly where the picture does
+
     /* all of it is drawn in layers from below, each a little lighter and narrower: so it is round, and what grows out of a hand is one with it */
     const round = t => Math.sqrt(Math.max(0, 1 - ((t - 0.35) / 0.72) ** 2)), light = t => t ** 0.85, stroke = (pts, w, look) => { c.strokeStyle = look; c.lineWidth = Math.max(0, w) * s; path(pts, true); c.stroke(); };
     const finger = (f, t) => { const z = mid + (t - 0.45) * Math.min(0.3, f.w * 2), flesh = tone(FLESH, light(t)), own = blend(blend(blend(flesh, tone(PALE, light(t)), f.slips), tone(CARRIES, light(t)), f.bears), tone(HOT, light(t)), f.hot), G = c.createLinearGradient(...on(f.tip, z), ...on(f.knee, z)); G.addColorStop(0, css(own)); G.addColorStop(1, css(flesh)); stroke(f.line.map(p => on(p, z)), 2 * f.w * round(t), G); };
@@ -80,7 +82,7 @@ export default {
     const dots = [], far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), dot = (name, t) => { dots.push(t.at); h.hold(name, { ...t, near: p => far(p, t.at) < 24 && dots.every(q => far(p, q) >= far(p, t.at)) }); };
     const tip = at(FROM + felt, edge(FROM + felt));
     dot('knows', { at: tip, by: [s / 6, s / 6], to: (p, z) => { let d = (angle(p) - FROM - z.knows * TURN) / TURN; d -= Math.round(d); z.knows = clamp(z.knows + clamp(d, -0.2, 0.2), -1, 1); } });
-    g.knob(...tip);
+    g.dot(...tip, 10, '#f5f2eb'); g.ring(...tip, 7, P.accent, 3.4);   // it feels, and bends nothing: another mark than the thumb's
     /* the thumb in front, bent; and the hand, pulled in */
     const first = shapes[0], knee = on(first.knee);
     dot('finger', { at: knee, by: [0, s / 24], to: (p, z) => { const [x, y] = from(p), [dx, dy] = polar(first.away, 1); z.soft = softAt(clamp(((x - first.knee0[0]) * dx + (y - first.knee0[1]) * dy) / BENT, 0, 1)); } });
@@ -88,7 +90,7 @@ export default {
     const OUT = wide ? 0.62 : 0.4, hold = on(first.put(R + OUT, 0.06)), aside = (hold[0] - cx) / s - Math.cos(SIDES[0].from) * R;
     h.hold('hand', { at: hold, on: [hold[0] - 36, hold[1] - 34, 72, 68], by: [s / 40, 0], to: ([x], z) => { z.squeeze = clamp(SQUEEZE[0] + (HAND - ((x - cx) / s - aside) / Math.cos(SIDES[0].from)) / CLOSE, ...SQUEEZE); } });
     g.handle([[hold[0], hold[1] - 20], [hold[0], hold[1] + 20]]);
-    if (!o.passes) saying(say(o.held ? 'labels.toomuch' : o.values.hard ? 'labels.crushed' : 'lost'));
+    if (!o.passes) saying(say(o.held ? 'labels.toomuch' : o.values.hard ? 'labels.crushed' : o.fingers.some(f => f.is === 'misses') ? 'labels.reach' : 'lost'));
     h.way(B.x, wide ? B.y + B.h - 34 : B.y + B.h - 4, say('labels.words'), 'mind/stack.words');
   })
 };
