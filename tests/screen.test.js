@@ -128,12 +128,12 @@ test('a visit by mouse: a story, a question, the page, and Back from each, witho
       await until(() => location.hash === '#package-stack' && window.__lab.dials.value('ask') === 0);
       /* from the question into the lab, and Back is the question again */
       if (width === 1440) {
-        await page.evaluate(() => window.__lab.question.show('geometry'));
+        await page.evaluate(() => window.__lab.question.show('efficiency'));
         await until(() => window.__lab.dials.value('ask') === 1 && document.querySelector('.ask-ways button'));
         await page.locator('.ask-ways button').nth(1).click();
         await until(() => location.hash === '#chip-stack' && window.__lab.dials.value('ask') === 0);
         await page.goBack();
-        await until(() => location.hash === '#ask-geometry' && window.__lab.question.now() === 'geometry');
+        await until(() => location.hash === '#ask-efficiency' && window.__lab.question.now() === 'efficiency');
         await page.evaluate(() => window.__lab.question.show(null));
         await until(() => location.hash === '#package-stack' && window.__lab.dials.value('ask') === 0);
       }

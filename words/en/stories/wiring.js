@@ -16,9 +16,9 @@ export default {
     guess: 'Where it turns.'
   },
   published: {
-    is: 'One of the five lowest layers. All its wires run one way, and those of the next run across. Glass lies in between, left out here. On a real chip a program finds the way of each, by trying.',
+    is: 'One of the five lowest layers. Its wires run one way, the next ones across, with glass in between, left out here. Programs find the way of each, by trying.',
     size: 'The lowest stand {m0} from one to the next. Your fingernail grows that far in about {nailWire}.',
-    now: 'A signal from a wider layer ends here, beside [[the supply|supply]]. Electrons keep hitting the walls of a wire this thin.',
+    now: 'A signal from a wider layer ends here, beside [[the supply|supply]]. Electrons keep hitting walls so close together.',
     without: 'Every gate would be there, finished, and alone.',
     guess: 'Which wire goes where.'
   },

@@ -21,7 +21,7 @@ export default {
     try: 'Make its numbers coarser, and watch the layers. What stays?'
   },
   looks: {
-    is: 'The last word is held against each [[one before it|words]]. How well the two fit is how much it looks. Nobody told it where to look: it came to that by reading, over and over.',
+    is: 'The last word is held against each [[one before it|words]]. How well the two fit is how much it looks. Nobody told it where to look: it learned that by reading.',
     size: 'The mind this lab follows takes {realLooks} such looks for every word, each in a way of its own.',
     without: 'Only the last word would count, and after “the” almost anything could follow.',
     guess: 'What each look of a real one is for. It is mostly not known.'

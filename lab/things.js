@@ -102,7 +102,7 @@ export const LINKS = {
   'gate.rails': { also: ['gate/real.supplyRail', 'gate/real.groundRail'] },
   'atom.skin': { also: ['switch/larger.oxide'], asks: 'physics' },
   'atom.silicon': { also: ['switch/larger.sheet'], asks: 'nature' },
-  'atom.other': { also: ['switch/larger.electrons', 'switch/cutaway.source'], asks: 'nature' },
+  'atom.other': { also: ['switch/larger.electrons', 'switch/cutaway.source'], asks: 'perfect' },
   'atom.three': { also: ['gate/larger.p', 'atom/stack.other'], asks: 'physics' },
   'atom.electron': { tries: 'supply', also: ['switch/larger.electrons', 'atom/idea.road'], asks: 'physics' },
   'atom.hole': { also: ['gate/larger.p', 'atom/idea.held'], asks: 'digital' },

@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 34 addresses built**, 4 machines, 37,476 words, one language, 93 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 34 addresses built**, 4 machines, 37,453 words, one language, 93 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -135,14 +135,14 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 15 sour
 
 ## Where each big question waits
 
-- **Why does a perfect design fail in the real world?** `#ask-perfect`, in Chip
+- **Why does a perfect design fail in the real world?** `#ask-perfect`, in Chip, Atom
 - **Where does the digital world end and the physical begin?** `#ask-digital`, in Top wires, Gate, Switch, Atom
 - **How can a whole be more reliable than its parts?** `#ask-whole`, in Machine, Block
 - **Fight physics to keep logic exact, or let physical law compute?** `#ask-physics`, in Switch, Atom
 - **Is the ceiling of intelligence fundamentally a geometry problem: packing parts close to communicate, while spreading them apart to stay cool?** `#ask-geometry`, in Package, Block, Top wires, Wiring
 - **Where should the line fall between fixed structure and fluid adaptation?** `#ask-fluid`, in Chip
 - **Why does efficiency fuel consumption?** `#ask-efficiency`, in Machine, Chip, Block, Lowest wires
-- **What can trust rest on when a system is too complex to inspect or test?** `#ask-trust`, in Mind, Block
+- **What can trust rest on when a system is too complex to inspect or test?** `#ask-trust`, in Mind
 - **If almost anything in nature can compute, what if anything remains beyond computation?** `#ask-nature`, in Gate, Atom
 - **Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?** `#ask-emergence`, in Wiring
 - **What will be the next Moore's law?** `#ask-moore`, in Package, Switch

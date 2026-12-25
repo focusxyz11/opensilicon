@@ -9,7 +9,7 @@
    [[words|key]] ties words to another thing of this place, and leads there. Under 80 words in all. */
 export default {
   power: {
-    is: 'A wire of copper, made wide on purpose. A thin one resists, and some of the voltage would be lost on the way. The room it takes, no other wire can have.',
+    is: 'Copper, made wide on purpose: a thin wire loses some of the voltage on the way. The room it takes, no other can have.',
     now: 'It is held at {supply} and hardly moves, while every [[signal wire|signal]] beside it goes up and down. On a real chip every second one is held at none: charge has to get out again too.',
     without: 'Billions of switches would wait below, and not one of them could fill a wire.',
     guess: 'How wide it is.'

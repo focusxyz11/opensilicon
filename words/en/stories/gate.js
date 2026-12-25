@@ -63,7 +63,7 @@ export default {
   switch: {
     is: 'A strip of metal over a row of silicon: wherever the two cross, there is a switch.',
     size: 'The strip is {glen} wide. Your fingernail grows that far in about {nailGate}.',
-    now: 'At {supply}, it takes {slowness}. No two are made quite alike, and every one has to pass for the same.',
+    now: 'At {supply}, it takes {slowness}. No two come out quite alike.',
     without: 'Take away any one of the four, and for one of the four ways the [[inputs]] can stand, the [[output|out]] is joined to nothing.',
     guess: 'The size, taken from a newer switch than the ones here.'
   },
