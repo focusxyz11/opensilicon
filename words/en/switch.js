@@ -12,8 +12,8 @@ export default {
       lead: 'The gate pulls, and electrons cross. It lets go, and they stop.',
       body: [
         'Squeeze a garden hose, and the water stops. But the shorter the piece you hold, the more it drips, unless you grip it from all sides.',
-        'A switch does that with electrons. Three thin [[sheets|atoms]] of silicon run from [[one end|from]] to [[the other|to]], and metal is wrapped right round them: [[the gate|pull]]. It only shares its name with the layer above, which is made of four switches. Its voltage decides whether anything gets through.',
-        'How high should that voltage be? Lower it from {start}, and a flip costs less: at {supply} it is {heat}. But the gate then pulls more weakly, and all of it gets slower. While the chip waits for its memory anyway, that hardly shows.',
+        'A switch does that with electrons. Three thin [[sheets|atoms]] of silicon run from [[one end|from]] to [[the other|to]], and metal is wrapped right round them: [[the gate|pull]]. It only shares its name with the layer above, which is made of four switches. The voltage on it decides whether anything gets through.',
+        'How high should that voltage be? Lower it from {start}, and a flip costs less: at {supply} it is {heat}. But the gate then pulls more weakly, and everything gets slower. While the chip waits for its memory anyway, that hardly shows.',
         'Too low, and a slow machine is awake for so long that it costs more than the flips save. And no two switches are alike: on some chips the worst one stops working.'
       ],
       turn: 'At which voltage does a word cost the least? And how many chips still work there?',

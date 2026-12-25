@@ -30,7 +30,7 @@ export default {
       body: [
         'Two switches that open at 1 stand one after the other between the [[output]] and the [[ground rail|groundRail]]: only both together join the two. The other two open at 0. They stand side by side toward the [[supply rail|supplyRail]], and either is enough.',
         'One after the other means both. Side by side means either. That is all the thinking a gate does, and it is done by where things lie.',
-        'Look for the 1 and you will not find it. There is a wire with more electrons or fewer, and we call the one 0, the other 1.'
+        'Look for the 1 and you will not find it. There is a wire with more electrons, or fewer, and we call the one 0, the other 1.'
       ],
       asks: [
         'What does the wire say while it is half full?'
@@ -75,7 +75,7 @@ export default {
         'Between them lies the [[output]]. Open to the left, it fills with electrons and reads 0. Open to the right, they run off, and it reads 1. Full is 0, for electrons pull a voltage down.',
         'Push an input a little and the output hardly moves; push it past halfway and it runs to the other side. That is how something exact is made from something that wobbles: at every gate, small errors are pulled back and forgotten.'
       ],
-      turn: 'Set the inputs in all four ways. When is the output full?',
+      turn: 'Set the inputs all four ways. When is the output full?',
       asks: [
         'What does it cost to forget?',
         'Must a machine be exact?'
