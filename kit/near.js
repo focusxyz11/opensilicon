@@ -37,6 +37,7 @@ export function createTrail({ now, again, address }) {
   const been = [];
   let i = 0;
   const say = (how, a = address()) => { try { history[how]({ i }, '', a); } catch { /* a sandboxed page keeps its address */ } };
+  say('replaceState');   // the first step too, or nobody could come back to it as it was
   addEventListener('popstate', e => {
     const to = e.state?.i;
     if (to === undefined || !been[to]) return;

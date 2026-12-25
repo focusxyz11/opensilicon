@@ -277,7 +277,7 @@ export default {
     made: 'How it is made',
     read: 'Read about it',
     whole: 'The whole {layer}',
-    back: 'Back to the {layer}',
+    back: 'Back to the {layer}', asked: 'Back to the question',
     hint: 'Click to look closer',
     hintName: 'Click its name to look closer'
   },

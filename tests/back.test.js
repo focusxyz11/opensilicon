@@ -36,5 +36,29 @@ test('from inside a layer to how it is made, and back to where one stood; the pa
     assert.ok(far[1] > 0.001, 'it is still on its way'); assert.ok(far[0] < 0.02, `the handle was ${far[0]} ahead`);
     assert.equal(await empty(), 0);
     assert.deepEqual(errors, []);
-  } finally { await browser.close(); server.close(); }
+  } finally { await page.close(); server.close(); }
+});
+
+/* a side trip out of a question's picture, and home again (kit/near.js, kit/question.js) */
+test('out through a question and back: its way home names the layer it was met at, and no Back is dead', { skip: browser ? false : 'no browser here' }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 1000, height: 640 } }), errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  const home = () => page.evaluate(() => document.querySelector('.ask-back span').textContent), at = hash => page.waitForFunction(h => location.hash === h, hash, { timeout: 90000 });
+  const asked = () => page.waitForFunction(() => window.__lab?.ready && window.__lab.question.open(), null, { timeout: 90000 });
+  try {
+    await page.goto(`${server.url.split('#')[0]}?batch=1#ask-whole`);
+    await asked();
+    const was = await home();
+    await page.waitForSelector('.ask-page a');
+    const to = await page.evaluate(() => { const a = document.querySelector('.ask-page a'); a.click(); return a.getAttribute('href'); });
+    await at(to);
+    await page.goBack(); await asked();
+    assert.equal(await home(), was);
+    /* home from it, and Back is the question again; the next time the way home is a step back, and Back goes on from there */
+    await page.evaluate(() => document.querySelector('.ask-back').click());
+    await page.waitForFunction(() => !window.__lab.question.now() && !location.hash.startsWith('#ask'), null, { timeout: 90000 });
+    await page.goBack(); await asked();
+    assert.equal(await home(), was);
+    assert.deepEqual(errors, []);
+  } finally { await page.close(); await browser.close(); server.close(); }
 });
