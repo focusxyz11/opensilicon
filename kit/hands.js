@@ -48,9 +48,9 @@ export function hands(id, first, dial) {
     if (moving) again();
   }
 
-  /* whoever goes out through the picture finds it as it was: Back leads to the layer, and again to the question, and what
-     the hand had made of it is kept */
-  function leave() { left = true; history.replaceState(null, '', location.hash); }
+  /* whoever goes out through the picture finds it as it was: Back is the question again (kit/near.js), and what the hand had
+     made of it is kept */
+  function leave() { left = true; }
 
   /* the ways out are links that lie over the picture */
   function lay() {

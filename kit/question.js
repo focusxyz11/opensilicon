@@ -35,8 +35,8 @@ export function pen(c, W, H, B) {
   };
 }
 
-/* onPlace(address): go there, once this is closed; it is told while the question is still open. layer(): the place it stands over. visit: what the browser keeps; onKeep(): it changed */
-export function createQuestion(host, { onPlace, layer, visit, onKeep, still }) {
+/* onPlace(address): go there, once this is closed; it is told while the question is still open. onBack(): back to where it was met. layer(): the place it stands over. visit: what the browser keeps; onKeep(): it changed */
+export function createQuestion(host, { onPlace, onBack, layer, visit, onKeep, still }) {
   const root = el('section', 'ask-page'), inside = el('div', 'ask-inside');
   root.tabIndex = -1;
   root.inert = true;
@@ -45,7 +45,7 @@ export function createQuestion(host, { onPlace, layer, visit, onKeep, still }) {
   const foot = el('div', 'ask-foot'), back = el('button', 'ask-back'), backTo = el('span'), more = el('button', 'ask-more', word('lab.question.why'));
   back.type = more.type = 'button';
   back.append(backTo, el('i'));
-  back.addEventListener('click', () => show(null));
+  back.addEventListener('click', onBack);
   more.addEventListener('click', () => inside.querySelector('.ask-why').scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' }));
   root.addEventListener('scroll', () => more.classList.toggle('gone', root.scrollTop > 60), { passive: true });
   foot.append(back, more);
