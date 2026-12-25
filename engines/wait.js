@@ -23,7 +23,7 @@ export { FITS, NUMBERS, ROAD };
 
 const F = (id, k) => figure(id, k).value, A = k => F('memory-with-adders', k), AWAKE = F('word-measured', 'awake');   // W
 /* reading and adding inside: how fast a memory as large as today's does it, in GB a second, and what a GB takes, in J */
-const INSIDE = A('inside') * (F('h100-measured', 'holds') / A('holds')) * F('adds-simulated', 'reached') / 100, TAKES = F('adding-inside', 'perBit') / (F('adding-inside', 'share') / 100) * 8 / 1000;
+export const INSIDE = A('inside') * (F('h100-measured', 'holds') / A('holds')) * F('adds-simulated', 'reached') / 100, TAKES = F('adding-inside', 'perBit') / (F('adding-inside', 'share') / 100) * 8 / 1000;
 
 /* the two others say the same things as todayAt */
 const addsAt = ({ answers: n }) => ({ n, part: { road: n * SAID / (ROAD * 1000), slow: n * MIND / INSIDE, rest: REST }, busy: 'slow', kept: KEPT * SAID, leaves: READ * SAID + TAKES * MIND, inside: TAKES * MIND });
