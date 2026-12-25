@@ -209,6 +209,7 @@ const words = createWords(host, {
   onTrouble: () => go(onIt(trouble(aim.made))),
   onNeed: what => (what === 'next' ? serve(true, whoComes(visit.helped, batch, x => serves(x.id, waitAt(x.n, aim.made, changeIn(aim.made))).met)) : serve(what === 'take')),
   onPart: layer_ => go(onIt(LAYERS.findIndex(p => p.id === layer_))),
+  onAct: a => act(a),
   onPutBack: k => { pull(k, PULL[k].start); move = null; },
   onWithout: () => without_(ruleOf(waits[aim.made].limit)),
   onMachine: made => { if (lawless) { without_(null); return; } if (made === aim.made) { putBack(made, here().place === 'whole' ? null : here().place); return; } go(onIt(aimed(), made)); },

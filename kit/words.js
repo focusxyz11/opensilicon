@@ -18,12 +18,12 @@
 import { createNeed } from './need.js';
 import { createDid } from './did.js';
 import { find, asksOf, FINDINGS, MACHINES, MADE, PLACES, HOME, STACK } from '../lab/atlas.js';
-import { linkKey, splitThing, thingsAt } from '../lab/things.js';
+import { linksOf, splitThing, thingsAt } from '../lab/things.js';
 import { again } from './visit.js';
 import { SIZES } from './sheet.js';
 import { elsewhereOf, madeLink, tellThing, touches } from './closer.js';
 import { lineOf, opening, part, storyOf, takesOf, word, wordsAt } from '../words/index.js';
-import { PULL, pulled } from '../lab/numbers.js';
+import { PULL, changes, pulled, sliderAt } from '../lab/sliders.js';
 import { FACTS, factsBehind } from '../engines/data/facts.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -65,8 +65,8 @@ export const whereabouts = a => [word(`${a.place}.rail`), ...standingOf(a)].join
 const standingOf = a => [word(`lab.levels.${a.level}.name`), ...(a.follow ? [word(`lab.follow.${a.follow}.now`)] : []), ...(a.machine !== 'today' ? [word(`${a.machine}.rail`)] : [])];
 
 /* onPull(k, value): a number was pulled. onGo(address): go there, while looking. onRead(on). onName(id): light a thing. onThing(to): close to a thing, or, if it is close already, back from it.
-   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is; onPart(layer): to the one where a part of the time is spent. onNeed(what): take up what somebody needs, leave it, or the next one (lab/needs.js). onWithout(): a world without it. onPutBack(k): what that slider changed is as it was. onMachine(i): the same layer in another machine; onEye(i or null): it is pointed at. onStep(i): to a layer. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
-export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onPart, onNeed, onWithout, onPutBack, onMachine, onEye, onStep, onLeave, visit, onKeep, linkTo, asItCame }) {
+   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is; onPart(layer): to the one where a part of the time is spent. onNeed(what): take up what somebody needs, leave it, or the next one (lab/needs.js). onWithout(): a world without it. onPutBack(k): what that slider changed is as it was. onAct(act): what a click on a thing does (kit/things.js). onMachine(i): the same layer in another machine; onEye(i or null): it is pointed at. onStep(i): to a layer. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
+export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onPart, onNeed, onWithout, onPutBack, onAct, onMachine, onEye, onStep, onLeave, visit, onKeep, linkTo, asItCame }) {
   const button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
   /* the caption: what may be trusted opens above it */
   const top = el('header', 'caption'), level = el('p', 'level-line'), stands = el('span', 'stands'), levelAt = el('b'), levelName = el('b'), levelQ = el('span'), trust = button('trust', '', () => { const on = keeps.classList.toggle('on'); trust.setAttribute('aria-expanded', on); }), keeps = el('p', 'keeps');
@@ -238,7 +238,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     if (answered && (!d || d.k !== answered.k || (pulledAt && pulledAt !== answered.at))) { fold(answered.e); answered = null; }
     if (!d || !open) return;
     if (!answered) {
-      const s = sections.get(shown.address), all = [...s.querySelectorAll(':scope > p')], named = all.filter(p => p.querySelector(`.n[data-k="${d.k}"]`)), read = all.filter(p => p.getBoundingClientRect().bottom < page.getBoundingClientRect().top + page.clientHeight * 0.62 && inView(p)), at = pulledAt?.isConnected ? pulledAt : named.find(inView) ?? read.at(-1) ?? all.find(inView) ?? named[0] ?? all.at(-1);   // who pulled the thing itself reads on where they are
+      const s = sections.get(shown.address), all = [...s.querySelectorAll(':scope > p:not(.page-where, .page-source)')], named = all.filter(p => p.querySelector(`.n[data-k="${d.k}"]`)), read = all.filter(p => p.getBoundingClientRect().bottom < page.getBoundingClientRect().top + page.clientHeight * 0.62 && inView(p)), at = pulledAt?.isConnected ? pulledAt : named.find(inView) ?? read.at(-1) ?? all.find(inView) ?? named[0] ?? all.at(-1);   // who pulled the thing itself reads on where they are
       const e = el('aside', 'page-did'), tells = createDid(layer => go(`${layer}/${STACK}`)), back = button('back', word('lab.frame.asItWas'), () => { pulledAt = null; onPutBack(d.k); });
       e.append(tells.e, back);
       (at.closest('.chapter') ?? at).after(e);
@@ -266,22 +266,28 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     e.animate([{ height: `${high}px`, opacity: 1 }, { height: 0, opacity: 0 }], { duration: 240, easing: 'ease-in-out' }).onfinish = () => e.remove();
   }
   function tellHere(t) {
-    if (story && t && story.address === t.address && story.id === t.id) return;
+    if (story && t && story.address === t.address && story.id === t.id) { const says = story.act?.says?.(); if (says && story.does.textContent !== says) story.does.textContent = says; return; }   // it may have been done by hand meanwhile
     const from = story?.e, was = from && from.parentElement === sections.get(t?.address) ? from.previousElementSibling : null;
     shut();
     if (!t) return;
     const a = find(t.address), s = sections.get(t.address), e = el('aside', 'page-thing'), inside = el('div'), refs = [...s.querySelectorAll(':scope > p .ref')].filter(r => r.dataset.ref === t.id), own = storyOf(a.place, t.key, a.machine), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine), ways = el('p', 'page-ways');
     inside.append(el('h4', '', said.name), tellThing(own, said.line));
+    /* what can be done to it, there in the picture beside it, as where it is looked at (kit/closer.js) */
+    const says = t.act?.says?.() ?? (t.act && ('flip' in t.act || 'digit' in t.act) ? word('lab.closer.flip') : null), does = says && button('page-does', says, () => onAct(t.act));
+    const { asks, tries } = linksOf(t.address, t.id), here = !tries || a.machine === 'today' || tries === 'answers' || tries in changes(a.machine) || sliderAt(t.address) === tries;
+    if (own.try && here) { const p = el('p'); p.append(phrase(own.try), ...(tries ? [' ', phrase(`{${tries}}`)] : [])); inside.append(p); }   // with the number to pull, where beside the picture the slider stands
+    if (does) inside.append(does);
     for (const to of elsewhereOf(t.address, t.id, visit)) { const { address, id } = splitThing(to), b = find(address), name = part(b.place, id, {}, b.machine).name; ways.append(button('', name.includes('{') ? whereabouts(b) : `${name}, ${whereabouts(b)}`, () => onThing(to))); }
     const made = madeLink(a.place, t.id, a.machine);
     if (made) ways.append(made);
+    if (asks) ways.append(ask(asks));
     if (ways.children.length) inside.append(ways);
     e.append(inside);
     fillIn(e, { ...values, ...t.fill }, state);
     refs.forEach(r => r.classList.add('open'));
     const at = refs[0]?.parentElement ?? (was?.isConnected ? was : null) ?? s.querySelector('.page-also') ?? s.querySelector('.page-asks').previousElementSibling;
     at.after(e);
-    story = { address: t.address, id: t.id, e, fill: t.fill };
+    story = { address: t.address, id: t.id, e, fill: t.fill, act: t.act, does };
     opens(e, refs.find(r => r.getBoundingClientRect().top > 0) ?? refs[0] ?? e);
   }
   /* and comes, under the words it belongs to: the page moves only as far as it has to, and those stay in sight */

@@ -97,6 +97,7 @@ body.reading .page > .crossing { pointer-events: none; }
 .page .page-thing p > b:first-child { font-weight: 600; }
 .page .page-thing .guessed, .page .page-also { font-size: 0.85em; color: var(--quiet); }
 .page .page-ways a { padding: 3px 0; color: var(--accent-ink); text-decoration: none; } .page .page-ways a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.page .page-does { font-weight: 500; margin-bottom: 0.4em; } .page .page-ways .big { flex-basis: 100%; margin-top: 0.2em; font: 400 1.35em/1.25 'Instrument Serif', Georgia, serif; text-wrap: balance; color: var(--print); } .page .page-ways .big:hover { color: var(--accent-ink); }
 .page .page-ways { display: flex; flex-wrap: wrap; gap: 0 1.4em; font-size: 0.88em; }
 .page-asks { margin: 1.5em 0 1.3em; }
 .page-asks p { margin: 0 0 0.2em; font-size: 0.8em; color: var(--quiet); }
@@ -107,7 +108,7 @@ body.reading .page > .crossing { pointer-events: none; }
 .page-end summary { cursor: pointer; margin-bottom: 0.6em; }
 .page-end a { color: inherit; }
 /* what a pull did, under the paragraph it was pulled in (kit/did.js), and the way back */
-.page-did { overflow: hidden; } .page-did .did { margin: 0.2em 0 0; padding-top: 0.3em; width: 100%; } .page .page-did .did p { margin: 0.5em 0 0; font-size: 1em; line-height: 1.6; text-wrap: pretty; } .page-did .before span { background: var(--sheet); }
+.page-did { overflow: hidden; } .page-did .did { margin: 0.2em 0 0; padding-top: 0.3em; width: 100%; } .page .page-did .did p { margin: 0.4em 0 0; font-size: 1em; line-height: 1.6; text-wrap: pretty; } .page-did .before span { background: var(--sheet); }
 .page .page-did .strip .bit { display: block; padding: 0; text-align: center; color: var(--ink); font: 500 13px/24px Inter, system-ui, sans-serif; } .page .page-did .strip .bit:hover { text-decoration: none; } .page .page-did .back { margin: 0.1em 0 1.3em; font-weight: 500; }
 .strip[hidden], .did .before[hidden], .page .back[hidden] { display: none; }
 /* the way back and the size of the words, on the same sheet: the words go under it, they do not fade */
@@ -559,7 +560,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .page > [data-side] { width: auto; margin-left: 22px; margin-right: 22px; }
   .crossing { height: auto; margin: 9vh 0; }
   .page .between { position: static; margin: 0 auto; font-size: 1.9em; opacity: 1 !important; }
-  body.reading .foot, body.reading .names > :not(.token) { display: none; }   /* words that lie on a thing are the picture itself */
+  body.reading .foot { display: none; }
   .page-tools { left: 0; right: 0; top: 36%; height: 44px; padding: 0 22px; gap: 16px; }
   body.reading .find { visibility: hidden; }
   .ask-inside h1, .ask-inside h1.long { width: calc(100% - 42px); font-size: 23px; } .ask-inside h1.long { font-size: 18px; }
