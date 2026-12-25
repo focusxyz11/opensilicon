@@ -4,6 +4,7 @@ export default {
   rail: 'Gate',
   line: 'a few switches that decide',
   takes: { much: '{addGates} gates', of: 'to add two numbers' },
+  changed: { much: '{addGates} gates', of: 'from sheets {broad} wide' },
   down: 'One of its four switches',
   levels: {
     stack: {
@@ -11,14 +12,17 @@ export default {
       lead: 'Two inputs, one output. It is off only while both are on.',
       body: [
         '[[Two wires|inputs]] come in, [[one wire|out]] goes out. This gate is called a NAND, and it is the only kind you need: adders, memory, everything above can be made of this one thing, copied often enough.',
-        'It has no idea what is being decided.'
+        'It has no idea what is being decided.',
+        'How large should it be? The sheets in its switches are {broad} wide here, and one chip may have them from a third of that to almost twice as wide. A wide one lets more current through, so the wire at its end is sooner full. But a wide gate is also more to fill for the gate before it, so doubling the width never halves the time. And every flip then takes more.',
+        'Narrow gates are slower, each by itself. In return the rows move together, more of them fit on the same piece of silicon, and the wires between them get shorter. So a chip is not built of the best gate. Where a number has to hurry it has wide ones, and nearly everywhere else narrow ones.'
       ],
+      turn: 'Make the switches narrower, and judge the machine by its energy. Then ask for many answers at once. Does it still notice?',
       asks: [
         'What is the smallest thing that can decide?',
         'What moves inside a gate?'
       ],
       keeps: 'Which wires meet, and what comes out.',
-      guess: 'Which wire runs where, and what the neighbours are.'
+      guess: 'Which wire runs where, what the neighbours are, and that today’s chip has sheets as wide as IBM’s.'
     },
     real: {
       name: 'Four switches, joined',

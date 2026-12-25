@@ -32,7 +32,7 @@ export const THINGS = {
   'switch/cutaway': 'gate source drain sheet oxide spacer contact copper silicon',
   'switch/larger': 'gate source drain sheet oxide electrons heat spacer contact copper silicon',
   'switch/idea': 'gate hill electrons source drain',
-  'atom/stack': 'silicon other',
+  'atom/stack': 'silicon other three',
   'atom/real': 'skin silicon other',
   'atom/larger': 'silicon other three electron hole warmth',
   'atom/idea': 'held road gap warmth',

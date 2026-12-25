@@ -812,6 +812,41 @@ export const FACTS = [
     figures: { particles: { value: 0.1, unit: 'on a cm²' } }
   },
   {
+    id: 'narrower-sheets',
+    topic: 'transistor',
+    value: 'Rows of gates 144, 120 and 96 nm high for sheets 32, 21 and 13 nm wide',
+    detail: "Shaji and others compared three ways to bring the power to gates at 3 nm, each with other sheets: 32 nm wide in rows of 144 nm, 21 in 120, 13 in 96 (tables IV and V). With the narrowest a gate took 40% less charge, half the current, and its simplest cell 1.8 times as long. Simulated; how the power comes in changed along with the width.",
+    kind: 'modeled',
+    source: 'Shaji et al., ISLPED 2023',
+    published: '2023-08-07',
+    url: 'https://gtcad.gatech.edu/www/papers/islped23-sandra.pdf',
+    verified: '2026-12-24',
+    figures: { row32: { value: 144, unit: 'nm' }, row21: { value: 120, unit: 'nm' }, row13: { value: 96, unit: 'nm' } }
+  },
+  {
+    id: 'charge-in-wires',
+    topic: 'energy',
+    value: 'More than half of what a processor took to change its signals went into its wires, 34% into its gates',
+    detail: 'Magen and others at Intel, Interconnect-Power Dissipation in a Microprocessor: counted for the whole core of a processor of 77 million switches, made at 130 nm, without its large memory. The rest lies in the ends of the switches.',
+    kind: 'published',
+    source: 'Magen et al., SLIP 2004',
+    published: '2004-02-14',
+    url: 'https://kolodny.net.technion.ac.il/files/2016/07/Magen_Slip_revised.pdf',
+    verified: '2026-12-24',
+    figures: { wires: { value: 50, unit: '%' }, gates: { value: 34, unit: '%' } }
+  },
+  {
+    id: 'leaking-away',
+    topic: 'energy',
+    value: 'About a tenth of the power of chips made at 100 nm leaked away',
+    detail: "Ho, Erdil and Besiroglu, Limits to the Energy Efficiency of CMOS Microprocessors, section II-B, after older sources: leaking was about 0.01% of what a chip took at 1 µm, and roughly 10% at 100 nm. No maker says what it is today.",
+    kind: 'reported',
+    source: 'Ho et al., arXiv (2023)',
+    url: 'https://arxiv.org/pdf/2312.08595',
+    verified: '2026-12-24',
+    figures: { share: { value: 10, unit: '%' } }
+  },
+  {
     id: 'thin-skin',
     topic: 'transistor',
     value: 'an electron meets a wall 3.1 eV high in glass on silicon, and passes it as if it had half its mass',

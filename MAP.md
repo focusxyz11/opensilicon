@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 34 addresses built**, 3 machines, 30,151 words, one language, 80 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 34 addresses built**, 3 machines, 30,645 words, one language, 83 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -72,7 +72,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 9 sourc
 | `topwires/real` | The widths up here, and where the wires run: only a few are drawn. The blue light is ours too. |
 | `wiring/real` | Every layer above the five lowest, and where the wires run: only a few of each layer are drawn. The blue light is ours too. |
 | `lowwires/real` | Which wire goes where. Only a few of them are drawn, so that the lit one can be followed. |
-| `gate/stack` | Which wire runs where, and what the neighbours are. |
+| `gate/stack` | Which wire runs where, what the neighbours are, and that today’s chip has sheets as wide as IBM’s. |
 | `gate/real` | The gate's own wiring: IBM's cells are not published. |
 | `gate/cutaway` | The gate's own wiring. |
 | `gate/larger` | How many electrons: a few dozen stand for the real number. |
@@ -82,7 +82,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 9 sourc
 | `switch/cutaway` | The skin around each sheet: it has no published figure. |
 | `switch/larger` | How many electrons: a few dozen stand for billions. |
 | `switch/idea` | The shape of the hill. The step it comes down by is an exact law, ln 10 × kT/q at 27 °C. |
-| `atom/stack` | How many guests there are: in a real crystal they are far rarer. And an electron is not a ball. |
+| `atom/stack` | That they are all gathered here: a sheet has 120,000 atoms. That a tenth of what the chip may take leaks away. And an electron is not a ball. |
 | `atom/real` | Which way the crystal is turned, how even its edge is, and where the guest sits. |
 | `atom/larger` | That they are all gathered here: the sheet has 120,000 atoms. How an electron wanders, and that it looks like a ball. The fourth bond of each atom, up or down, is left out. |
 | `atom/idea` | How far the two floors overlap in a metal, and that there are as many places up there in every solid as in silicon. Here every seat has a place above it. A real solid has far fewer, so fewer run than you see. Real diamonds and glasses hold more free electrons, for they are never pure. And that heat lowers every step as it does silicon’s. |
