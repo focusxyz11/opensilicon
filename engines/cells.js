@@ -11,14 +11,15 @@
 
 import { figure } from './data/facts.js';
 import { ofBrain } from './data/brain.js';
+import { PIECES } from './data/beneath.js';
 import { NUMBERS, FITS } from './wait.js';
 
 const F = (id, k) => figure(id, k).value, SAID = F('answer-in-memory', 'word') * F('answer-in-memory', 'words') / 1e6;   // GB: what has been said, for one answer
 export const TILE = 144, FIRST = ofBrain('contacts-that-sum', 'holds') * 1e6 / ofBrain('contacts-that-sum', 'area'), DENSEST = ofBrain('contacts-in-depth', 'close') * 1e6;   // mm2 of one chip; numbers in a square millimetre
 const STEPS = 4, PASS = F('gemma-4-31b', 'layers') * STEPS * ofBrain('contacts-that-sum', 'step') * 1e-6;   // ms: a word goes once through every layer
 const SUMS = 2 * NUMBERS / (ofBrain('contacts-that-sum', 'perWatt') * 1e12);   // J a word, for all of its sums
-/* how many chips hold the whole mind: of ordinary memory, of memory that adds, and of these */
-export const chipsFor = { today: Math.ceil(F('one-mind', 'size') / (F('hbm3-area', 'holds') / F('a100-package', 'chips'))), adds: Math.ceil(F('one-mind', 'size') / F('memory-with-adders', 'holds')), cells: close => Math.ceil(NUMBERS / (closeAt(close) * TILE)) };
+/* how many chips hold the whole mind: of ordinary memory, of memory that adds, of memory that lies on its adders, and of these */
+export const chipsFor = { today: Math.ceil(F('one-mind', 'size') / (F('hbm3-area', 'holds') / F('a100-package', 'chips'))), adds: Math.ceil(F('one-mind', 'size') / F('memory-with-adders', 'holds')), beneath: Math.ceil(F('one-mind', 'size') / (F('h100-measured', 'holds') / PIECES)), cells: close => Math.ceil(NUMBERS / (closeAt(close) * TILE)) };
 export const closeAt = u => FIRST * (DENSEST / FIRST) ** u;   // the slider goes by times, not by steps
 
 export default {
