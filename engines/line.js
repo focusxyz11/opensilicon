@@ -1,8 +1,8 @@
 /* A line of machines, each built by the one before it. How many times its maker each is to be is asked for from outside. A machine has one
    life to spend, as long as it has parts: on setting the parts of the next, and what is left of it on checking them. So a
    larger child is a less checked one. Hands set a part wrong now and then, and steadier hands are slower. A part that is
-   wrong itself builds only wrong ones, and finds nothing. A machine with more than one part in ten wrong does not work, and
-   builds nothing. Somebody from outside may mend a machine: then all its parts are right, and the line goes on, but it was not the line that did it.
+   wrong itself builds only wrong ones, and finds nothing. A machine bears one wrong part in ten, counted whole and
+   one at least; with one more it does not work, and builds nothing. Somebody from outside may mend a machine: then all its parts are right, and the line goes on, but it was not the line that did it.
 
    The second law, where the plan is copied too: a machine passes on the plan it was built by, and copies it with the same
    hands. What is wrong in it is wrong in every machine after, whoever checks the parts, for they are checked against that
@@ -12,10 +12,10 @@
    once more as a thing to be copied; and there must be a size below which machines dwindle and above which they can grow
    (Theory of Self-Reproducing Automata, finished by Burks in 1966). These rules are ours, a small set that has one. */
 
-export const FIRST = 8, LINE = 6, ALIVE = 0.1, GOAL = 6, FEWEST = 4, MOST = 100, STEADY = 0.01, CLUMSY = 0.25, LEAST = 0.4, MUCH = 3;   // parts in the first; machines; the share of wrong parts one can bear; how many times the first the last should be; parts one can have; hands; how many times its maker one can be asked to be
-const LIFE = 2.25, LOOK = 1 / 3, FINDS = 0.55, COPY = 0.2, READ = 0.08;   // all in parts set by middling hands: a life for each part, a look at a part; how many a look finds; plans are copied better than parts are set; reading the plan, for each part
+export const FIRST = 8, LINE = 6, ALIVE = 0.1, GOAL = 5, FEWEST = 4, MOST = 100, STEADY = 0.01, CLUMSY = 0.25, LEAST = 0.4, MUCH = 3;   // parts in the first; machines; the share of wrong parts one can bear; how many times the first the last should be; parts one can have; hands; how many times its maker one can be asked to be
+const LIFE = 2.4, LOOK = 1 / 3, FINDS = 0.55, COPY = 0.2, READ = 0.08;   // all in parts set by middling hands: a life for each part, a look at a part; how many a look finds; plans are copied better than parts are set; reading the plan, for each part
 const EACH = Array.from({ length: LINE - 1 }, (_, k) => k + 2);
-export const pace = slip => 0.76 + 0.017 / slip;            // what setting one part takes: a little, and the more the steadier
+export const pace = slip => 0.76 + 0.0235 / slip;            // what setting one part takes: a little, and the more the steadier
 export const evenly = grows => Object.fromEntries(EACH.map(k => [`grow${k}`, Math.max(LEAST, Math.min(MUCH, grows))]));
 
 export default {
@@ -35,9 +35,9 @@ export default {
       if (!by.works) { made.push({ parts: want, never: true }); continue; }
       const life = LIFE * by.parts, most = Math.min(MOST, life / (t + reads)), parts = Math.min(want, most), left = life - parts * t, looks = (left - parts * reads) / parts / LOOK * (1 - by.wrong);
       const plan = copied && !reads ? by.plan + (1 - by.plan) * slip * COPY : 0;
-      const slips = (by.wrong + (1 - by.wrong) * slip) * (1 - FINDS) ** looks, was = 1 - (1 - slips) * (1 - plan), helped = !!input[`mended${k}`];
+      const slips = (by.wrong + (1 - by.wrong) * slip) * (1 - FINDS) ** looks, was = 1 - (1 - slips) * (1 - plan), helped = !!input[`mended${k}`], bears = Math.max(1, Math.round(parts * ALIVE)), faults = Math.round(was * parts);
       Object.assign(by, { builds: parts * t / life, reads: parts * reads / life });   // its life; what is left of it goes into checking
-      made.push({ parts, most, plan, was, wrong: helped ? 0 : was, works: helped || was <= ALIVE, helped });
+      made.push({ parts, most, plan, was, wrong: helped ? 0 : was, works: helped || faults <= bears, helped, bears, faults });
       spent += Math.max(0, left); lived += life; if (helped) mended += Math.round(was * parts);
     }
     const built = made.filter(m => !m.never), good = built.filter(m => m.works), all = good.length === LINE, last = built.at(-1), grew = good.at(-1).parts / FIRST;

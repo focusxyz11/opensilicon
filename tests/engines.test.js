@@ -85,11 +85,11 @@ test('a memory can be too short and too long, and with too few looks none is rig
 
 test('a line of machines dwindles with hands too steady, breaks when it grows as fast as it can, and can grow in between', () => {
   const at = (grows, slip) => judge(line, { slip, ...evenly(grows) }), sizes = r => r.made.map(m => m.parts);
-  const dwindles = at(2, 0.01), breaks = at(2.1, 0.05), grows = at(1.65, 0.05);
+  const dwindles = at(2, 0.01), breaks = at(2.1, 0.05), grows = at(1.5, 0.06);
   assert.ok(sizes(dwindles).at(-1) < sizes(dwindles)[0] && dwindles.made.every(m => m.works) && !dwindles.passes);
   assert.ok(breaks.made.some(m => m.works === false) && breaks.made.at(-1).never && breaks.made.length === 6 && !breaks.passes);
   assert.ok(grows.passes && sizes(grows).every((n, i, a) => !i || n > a[i - 1]));
-  assert.ok(at(1.62, 0.03).passes && at(1.62, 0.1).passes, 'steady hands that check little, or clumsy ones that check much: there is more than one way');
+  assert.ok(at(1.5, 0.045).passes && at(1.5, 0.1).passes, 'steady hands that check little, or clumsy ones that check much: there is more than one way');
 });
 
 test('a copied mind: in exact bodies it writes at once, in loose ones only after practice, and loose ones take less', () => {

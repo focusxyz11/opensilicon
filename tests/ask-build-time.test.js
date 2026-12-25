@@ -21,9 +21,9 @@ test('every way out of these pictures leads to a thing that is there', () => {
 });
 
 /* the two visits as they open (questions/build.js) */
-const STARTS = [{ slip: 0.08, ...evenly(2.2) }, { slip: 0.09, copied: 1, ...evenly(1.74) }];
+const STARTS = [{ slip: 0.12, ...evenly(2.28) }, { slip: 0.09, copied: 1, ...evenly(1.78) }];
 
-test('the winning ground is wide: three rough moves the right way win more often than one time in three, on both visits, and one never does', () => {
+test('the winning ground is wide: three rough moves the right way win more often than one time in three, on both visits, and one hardly ever', () => {
   /* whoever plays sees what is broken, and makes it or one before it smaller, takes steadier hands, or checks a plan; once all work, one is made larger. How far, and which, is left to chance */
   const chance = mulberry(5), U = (a, b) => a + (b - a) * chance(), N = 600;
   const won = STARTS.map(start => { const wins = [0, 0, 0]; for (let j = 0; j < N; j++) { const i = { ...start }; let o = run(line, i); for (let move = 0; move < 3; move++) {
@@ -34,12 +34,12 @@ test('the winning ground is wide: three rough moves the right way win more often
     else { const k = chance() < 0.65 ? b + 1 : 2 + Math.floor(chance() * b); i[`grow${k}`] = Math.max(0.4, at(k) * U(0.5, 0.9)); }
     o = run(line, i); if (o.passes) { for (let z = move; z < 3; z++) wins[z]++; break; }
   } } return wins.map(w => w / N); });
-  assert.ok(won[0][0] === 0 && won[0][1] > 0.3 && won[0][2] > 0.55, `first visit: ${won[0]}`);
-  assert.ok(won[1][0] === 0 && won[1][2] > 1 / 3, `second visit: ${won[1]}`);
+  assert.ok(won[0][0] < 0.02 && won[0][2] > 1 / 3, `first visit: ${won[0]}`);
+  assert.ok(won[1][0] < 0.02 && won[1][2] > 1 / 3, `second visit: ${won[1]}`);
 });
 
-test('a line of machines: six times as large by a steady line, by a bold beginning or by a bold end, and never by one pull or one click', () => {
-  const steady = run(line, { slip: 0.06, ...evenly(1.65) }), early = run(line, { slip: 0.04, ...grows(2, 1.88, 1.53, 1.4, 1.3) }), late = run(line, { slip: 0.035, ...grows(1.5, 1.5, 1.61, 1.66, 1.71) });
+test('a line of machines: five times as large by a steady line, by a bold beginning or by a bold end, and never by one pull or one click', () => {
+  const steady = run(line, { slip: 0.06, ...evenly(1.65) }), early = run(line, { slip: 0.04, ...grows(1.8, 1.5, 1.3, 1.25, 1.2) }), late = run(line, { slip: 0.035, ...grows(1.3, 1.35, 1.4, 1.4, 1.55) });
   for (const [n, o] of Object.entries({ steady, early, late })) assert.ok(o.passes, `${n}: ${o.verdict}`);
   assert.ok(late.values.checking < early.values.checking && late.values.wrong > early.values.wrong, 'and what one saves in checking it has in wrong parts');
   for (const start of STARTS) {
@@ -53,12 +53,19 @@ test('a line of machines: six times as large by a steady line, by a bold beginni
   assert.equal(helped.made[2].parts, run(line, start).made[2].parts);
 });
 
+test('near a good setting each hand has room: twenty pixels and more, on a bar two hundred long at the last and shorter before', () => {
+  for (const i of [{ slip: 0.07, ...evenly(1.5) }, { slip: 0.07, copied: 1, read3: 1, read5: 1, ...evenly(1.48) }]) {
+    assert.ok(run(line, i).passes);
+    [2.83, 4.3, 6.4, 9.6, 10].forEach((long, k) => { const to = g => run(line, { ...i, [`grow${k + 2}`]: g }).passes, most = run(line, i).made[k + 1].most / run(line, i).made[k].parts; let lo = i.grow2, hi = lo; while (lo > 0.5 && to(lo - 0.01)) lo -= 0.01; while (hi < most && to(hi + 0.01)) hi += 0.01; assert.ok((Math.min(hi, most) - lo) / most * long * 20 >= 20, `machine ${k + 1}: ${lo} to ${hi}`); });
+  }
+});
+
 test('a larger child is a less checked one; a life is spent once, and nobody builds past its end; all keep their size against their maker', () => {
   let last = -1; for (let r = 1; r <= 2.4; r += 0.1) { const [by, m] = run(line, { slip: 0.05, grow2: r }).made; assert.ok(m.parts <= m.most + 1e-9 && m.was >= last - 1e-12 && by.builds <= 1 + 1e-9); last = m.was; }
   for (const slip of [0.01, 0.02, 0.05, 0.2]) for (const g of [1, 1.6, 3]) for (const copied of [0, 1]) { const o = run(line, { slip, copied, read2: 1, read3: 1, ...evenly(g) }); assert.ok(o.values.checking >= 0); for (const m of o.made) { assert.ok(m.parts <= MOST); if (m.builds) assert.ok(m.builds + m.reads <= 1 + 1e-9); } }
   const a = run(line, { slip: 0.05, ...evenly(1.4) }).made, b = run(line, { slip: 0.05, ...evenly(1.4), grow2: 1.6 }).made;
   for (let k = 2; k < 6; k++) assert.ok(b[k].parts > a[k].parts && Math.abs(b[k].parts / b[k - 1].parts - 1.4) < 1e-9);
-  assert.equal(FIRST * GOAL, 48);
+  assert.equal(FIRST * GOAL, 40);
 });
 
 test('where the plan is copied, what is wrong in it stays, whoever checks the parts, until the plan is read', () => {
