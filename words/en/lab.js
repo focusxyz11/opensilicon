@@ -162,6 +162,7 @@ export default {
     asItWas: 'Put it back as it was',
     asChanged: 'As you changed it',
     judged: 'One package:',
+    judgedAll: 'Judged by:',
     another: 'Click to judge by something else',
     none: 'no words',
     machines: 'Which machine',
@@ -177,11 +178,31 @@ export default {
     road: { do: 'Widen the road', name: 'How wide the road is', with: 'With this road', tells: 'Its wires need {layers} layers under the chip, not {were}' },
     supply: { do: 'Lower the voltage', name: 'Supply voltage', with: 'At {supply}' },
     high: { do: 'Pile it higher', name: 'How high the piles are' },
+    ways: { name: 'Ways down from each bank', with: 'With {ways} ways' },
     daring: { do: 'Make it daring', name: 'How daring it chooses' },
     carries: { do: 'Change the cooler', name: 'What the cooler carries' },
     copies: { name: 'Switches on a chip' },
     years: { name: 'Years of use' },
     far: { name: 'Numbers from outside, in every hundred' }
+  },
+  /* the part that is wanted, where the problem is, by the machine and by what holds it up; and a world where a rule is gone (lab/limits.js) */
+  wanted: {
+    here: 'Wanted here:',
+    missing: 'Missing here:',
+    today: { road: 'a road {times} times as wide.', sums: 'adding {times} times as fast.', rest: 'the other work, {times} times as fast.' },
+    adds: { slow: 'adders {times} times as fast.', rest: 'a big chip {times} times as fast.' },
+    beneath: { road: '{times} times the ways down.', sums: '{times} times the adders.', rest: 'a big chip {times} times as fast.' }
+  },
+  without: {
+    not: 'Not real:',
+    moving: 'moving takes no time.',
+    sums: 'adding takes no time.',
+    rest: 'the other work takes no time.',
+    heat: 'heat does no harm.',
+    then: 'Then: {why}',
+    kind: { moving: '≈\u00a0More ways can be had, for money.', sums: '≈\u00a0More adders can be had, for money.', rest: '≈\u00a0It was built that way, out of habit.', heat: '≈\u00a0That one is a law of nature.' },
+    ask: { moving: 'What if moving took no time?', sums: 'What if adding took no time?', rest: 'What if that took no time?', heat: 'What if heat did no harm?' },
+    back: 'Back to the real world'
   },
   /* the dare over the race (lab/dare.js), by what it is judged by; once met: with more change than it takes, with just enough and another layer left, with just enough */
   dare: {
@@ -194,7 +215,7 @@ export default {
   },
   /* what the machines may be judged by (lab/measures.js): its name over the numbers, and what it means */
   measures: {
-    speed: { name: 'words a second', line: 'All it writes, with every answer counted.' },
+    speed: { name: 'words a second', line: 'All that one package writes, with every answer counted.' },
     energy: { name: 'joules a word', line: 'What the package takes. One joule lifts an apple by a metre.' },
     cost: { name: 'dollars a million words', line: 'The machine, paid off over six years of work, and its power.' },
     slips: { name: 'years to an unseen error', line: 'How long until a number in it turns wrong, and nobody notices.' }

@@ -47,7 +47,7 @@ test('one package and the whole machine are told apart, and dead chips write no 
   const s = { supply: V_TOP, alive: 240, heat: 100, passes: true, reads: '1' }, v = valuesAt(s), n = t => Number(t.match(/[\d.]+/)[0]);
   assert.equal(n(v.packTakes), n(v.takesToday)); assert.ok(n(v.wallTakes) > 2 * n(v.packTakes));
   assert.equal(valuesAt({ ...s, alive: 0 }).allNow, '0');
-  assert.match(word('lab.frame.judged'), /package/);
+  assert.match(word('lab.frame.judged'), /package/); for (const id of ['speed', 'energy']) assert.match(word(`lab.measures.${id}.line`), /package/, 'and where the dare stands in its place, what is judged says it');
 });
 
 test('the race shows one measure, never two side by side', () => {

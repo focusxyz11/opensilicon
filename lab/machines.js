@@ -7,12 +7,12 @@
 export const MACHINES = [
   { id: 'today', troubles: { road: 'package', full: 'package', sums: 'chip', rest: 'chip', dim: 'switch', dies: 'switch' }, changes: [] },
   {
-    id: 'adds', answers: 'road', troubles: { rest: 'package', slow: 'switch' }, changes: ['package', 'chip', 'blocks', 'switch'], inside: { blocks: { larger: { from: ['aim', 'row'], leads: ['switch/stack~adds', 'blocks/larger'] } }, switch: { cutaway: { from: ['recipe', 'skins', 'stands', 'keeps', 'skin'], leads: ['switch/cutaway', 'package/stack~adds', 'atom/real'] } } }, says: {
+    id: 'adds', answers: 'road', troubles: { rest: 'package', slow: 'switch' }, changes: ['package', 'chip', 'blocks', 'switch'], inside: { blocks: { larger: { from: ['aim', 'row'], leads: ['switch/stack~adds', 'blocks/larger', 'blocks/larger~beneath'] } }, switch: { cutaway: { from: ['recipe', 'skins', 'stands', 'keeps', 'skin'], leads: ['switch/cutaway', 'package/stack~adds', 'atom/real'] } } }, says: {
       whole: { from: ['aim', 'samsung', 'busy', 'takes'], leads: ['package/stack~adds', 'switch/stack~adds', 'whole/stack'] },
       mind: { from: ['busy'], leads: ['package/stack~adds', 'mind/stack'] },
       machine: { from: ['aim'], leads: ['package/stack~adds', 'machine/stack'] },
       package: { from: ['aim', 'samsung'], leads: ['chip/stack~adds', 'package/stack'] },
-      chip: { from: ['aim'], leads: ['blocks/stack~adds', 'chip/stack'] },
+      chip: { from: ['aim', 'recipe'], leads: ['blocks/stack~adds', 'chip/stack', 'chip/stack~beneath'] },
       blocks: { from: ['aim', 'energy'], leads: ['switch/stack~adds', 'blocks/stack'] },
       gate: { from: ['recipe'], leads: ['switch/stack~adds', 'gate/larger'] },
       switch: { from: ['recipe'], leads: ['switch/cutaway~adds', 'atom/stack~adds', 'whole/stack~adds', 'whole/stack~beneath'] },
@@ -21,13 +21,13 @@ export const MACHINES = [
   },
   /* made in the fab (engines/made.js): the adders leave the memory for a chip of their own beneath it, and so their switches are fast again */
   {
-    id: 'beneath', answers: 'slow', troubles: { rest: 'package', road: 'blocks', sums: 'blocks', full: 'package', hot: 'package' }, changes: ['package', 'chip', 'blocks'], says: {
+    id: 'beneath', answers: 'slow', troubles: { rest: 'package', road: 'blocks', sums: 'blocks', full: 'package', hot: 'package' }, changes: ['package', 'chip', 'blocks'], inside: { blocks: { larger: { from: ['under', 'aim', 'row'], leads: ['blocks/larger~adds', 'package/stack~beneath', 'blocks/larger'] } } }, says: {
       whole: { from: ['takes', 'under'], leads: ['package/stack~beneath', 'chip/stack~beneath', 'whole/stack~adds'] },
       mind: { from: ['busy'], leads: ['package/stack~beneath', 'mind/stack'] },
       machine: { from: ['joined', 'pile'], leads: ['package/stack~beneath', 'machine/stack'] },
       package: { from: ['under', 'joined', 'pile', 'keeping'], leads: ['chip/stack~beneath', 'package/stack~adds'] },
       chip: { from: ['under', 'joined'], leads: ['blocks/stack~beneath', 'chip/stack~adds'] },
-      blocks: { from: ['under'], leads: ['gate/stack~beneath', 'blocks/larger~adds'] },
+      blocks: { from: ['under'], leads: ['gate/stack~beneath', 'blocks/larger~beneath'] },
       gate: { from: ['word'], leads: ['switch/stack~beneath', 'gate/larger'] },
       switch: { from: ['under'], leads: ['atom/stack~beneath', 'switch/stack~adds', 'switch/cutaway'] },
       atom: { from: ['under'], leads: ['mind/stack~beneath', 'atom/stack~adds'] }

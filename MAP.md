@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 34 addresses built**, 3 machines, 28,674 words, one language, 78 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 34 addresses built**, 3 machines, 29,827 words, one language, 78 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -31,7 +31,7 @@ Heat can be followed through every place marked in the last column: 13 findings 
 | Memory that adds | Package: The big chip's own work takes longest.<br>Switch: Every adder is busy, and its switches are slow. | Package, Chip, Block, Switch |
 | Adders beneath | Package: The big chip's own work takes longest.<br>Block: Even straight down, reading takes longest.<br>Block: There is too little room for adders.<br>Package: The memory is full.<br>Package: It is too warm to go any faster. | Package, Chip, Block |
 
-Each goes through every layer: 20 findings more, at `place/stack~machine`.
+Each goes through every layer: 21 findings more, at `place/stack~machine`.
 
 ## Beside a brain
 
@@ -116,6 +116,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 9 sourc
 | `package/stack~beneath` | How warm it really gets. The heat is taken as even over the whole pile, and the cooler as good as one of today. One study, with its warmest spots, allows only about half as much heat, another nearly as much. Most piles that were built are one or two pieces high. |
 | `chip/stack~beneath` | How thick it all is. The copper is drawn far too long and far too thick, one for every 43. |
 | `blocks/stack~beneath` | How the adders are laid out, how many rows there are, and the time: slowed down very far. |
+| `blocks/larger~beneath` | How it is laid out. Few numbers are drawn for very many, one way for many, and far fewer rows than fit. The numbers are small and whole, and time is slowed down very far. How fast the other memory reads was simulated. |
 | `gate/stack~beneath` | That it is no different from a gate in today's big chip. |
 | `switch/stack~beneath` | That your line makes it as well as the line of today's chip. |
 | `atom/stack~beneath` | That there are only two recipes. There are many. |
