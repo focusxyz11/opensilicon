@@ -1,10 +1,15 @@
 /* The words of one machine, in English: memory that adds. `says` holds what the whole of it and each layer says, as a
    place's levels do; lines, takes, down, labels and parts only what is other than today's (words/en/<place>.js). `takes`,
-   read from the top, is one chain of reasons: what each change forces on the next. Strings only. */
+   read from the top, is one chain of reasons: what each change forces on the next. Strings only.
+   What is built inside it: words/en/adds-inside.js, words/en/adds-switch.js. */
+import inside from './adds-inside.js';
+import slow from './adds-switch.js';
+
 export default {
   rail: 'Memory that adds',
   line: 'small adders inside the memory, so the numbers stay where they are',
   whatIf: 'What if the memory could add?',
+  road: 'Its answers crowd the road.',
   slow: 'Every adder is busy, and its switches are slow.',
   rest: "The big chip's own work takes longest.",
   lines: {
@@ -17,7 +22,7 @@ export default {
     package: { much: 'only answers', of: 'cross the road' },
     chip: { much: 'so {banks} banks', of: 'get adders of their own' },
     blocks: { much: 'so no road', of: '{abreast} numbers fall straight in' },
-    switch: { much: 'but {slower} times slower', of: 'for it is made to keep' }
+    switch: { much: 'but {slowerMade} times slower', of: 'for it must keep' }
   },
   down: {
     package: 'One of its memory chips',
@@ -93,11 +98,15 @@ export default {
       lead: 'Sixteen banks of memory, each with a row of adders at its foot.',
       body: [
         'Seen from outside, a memory chip opens one drawer at a time: that is all its few [[ways out|io]] can carry. Inside, all of its [[banks|banks]] can be open together.',
-        'So give each bank [[adders|hands]] of its own. They cost room: every bit of silicon that adds is silicon that does not remember.'
+        'So give each bank [[adders|hands]] of its own. They cost room: every bit of silicon that adds is silicon that does not remember.',
+        'This chip has a sister, in the machine with its adders beneath. Both have {banks} banks that can all be open together. Both bring the adders to the numbers, where today\'s machine brings the numbers to its adders. So far they are alike.',
+        'What sets them apart is who makes the adders. Here it is the memory\'s own factory, on the same piece of silicon. Nothing has to be joined, and no number has to leave its bank. But that factory knows how to keep, not how to hurry. Its switches are {slower} times slower, and what it makes for adding takes up to {roomier} times the room.',
+        'So these adders just keep up with their own bank, for one answer. For a second one, everything has to be read again. The sister gives its adders a chip of their own, and needs only one reading for all of them. It pays for that elsewhere.'
       ],
       asks: [
         'What happens in one bank?',
-        'What did the big chip look like?'
+        'What did the big chip look like?',
+        'What if the adders had a chip of their own?'
       ],
       keeps: 'How many banks there are, and that each has its own adders.',
       guess: 'The floor plan, and how much room the adders take.'
@@ -132,24 +141,7 @@ export default {
       keeps: 'What the gate decides.',
       guess: 'How much slower we draw it.'
     },
-    switch: {
-      name: 'Made to keep, not to hurry',
-      lead: 'A switch that hardly leaks is a slow one.',
-      body: [
-        'Memory keeps a number as a handful of electrons. If they leaked away, it would be forgotten. So its factory gives every switch [[a thick skin|skin]] and a long way from [[one end|from]] to [[the other|to]]. That keeps electrons in. It also makes the [[gate|pull]] weak and the switch slow: about {slower} times slower than one made for adding, and up to {roomier} times as large.',
-        'The adders have to be made of these, in the same factory, on the same piece of silicon. So they are few and slow, and with more answers to write there is nothing more to get out of them.',
-        'You took a problem away at one layer, and here it is again at another. That is what inventing a machine is like.'
-      ],
-      turn: 'What would you change here, so that it both keeps and hurries?',
-      asks: [
-        'Is it other silicon?',
-        'What does a fast switch look like?',
-        'When is this machine the better one?',
-        'What if the adders moved out?'
-      ],
-      keeps: 'What is thicker, what is longer, and that both make it slower.',
-      guess: 'How thick and how long. Every factory keeps its recipe to itself.'
-    },
+    switch: slow.says,
     atom: {
       name: 'The same silicon',
       lead: 'The same atoms, by another recipe.',
@@ -165,30 +157,13 @@ export default {
       guess: 'That there are only two recipes. There are many, and some are being mixed.'
     }
   },
-  /* and what is built inside it, by its level */
-  inside: {
-    blocks: {
-      larger: {
-        name: 'One row, used up',
-        lead: 'Click the open row to use less of it.',
-        body: [
-          'Behind lies [[one bank|memory]] of the memory. It cannot give a single number. It has to open [[a whole row|row]], {rowHolds} of them, and that takes {rowOpen}. Until then nothing in front of it has anything to do.',
-          'Then it goes fast. Every nanosecond {abreast} numbers fall, and each meets one from [[the store|store]], which holds the word that is being written and serves every row again. {abreast} small calculators multiply the pairs. The [[adders|adder]] behind them make two into one, and again, and again, and the last one goes onto [[the running total|total]].',
-          'After {rowBites} such bites the row is used up. The memory still holds its numbers, only their turn is over. One number leaves, in place of them all. The row is closed, which takes another {rowClose}, and the next one opens. In all that is {rowNs}, and the adders work for {rowShare} of it.',
-          'Opening and closing cost the same however little you take. That is the matter with memory that has only a narrow road: it opens a whole row, sips, and closes it again.'
-        ],
-        turn: 'Click just under the top of the open row, so that only a sip of it is used. What does one number cost now?',
-        asks: ['Why does it not simply open faster?', 'What does one of these adders do?'],
-        keeps: 'How long opening, using and closing take, against each other, and every number: each is really worked out, and the larger the ball, the larger it is.',
-        guess: 'How it is laid out. The times were simulated, not measured. The first bite is slowed down more than the rest, later ones go down four as one, and the numbers are small and whole; real ones have a point in them.'
-      }
-    }
-  },
+  inside: { blocks: { larger: inside.larger }, switch: { cutaway: slow.cutaway } },
+  bank: inside.bank,
   labels: {
     package: { memory: 'memory at work', road: 'a quiet road', rest: 'the big chip' },
     chip: { hands: 'its adders', io: 'the way out', banks: 'one bank' },
     blocks: { memory: 'memory', adders: 'its adders', row: 'the open row', store: 'the shared store', total: 'the total', answer: 'one number' },
-    switch: { gate: 'gate', skin: 'a thick skin', from: 'one end', to: 'the other' }
+    switch: slow.labels
   },
   parts: {
     package: {
@@ -215,26 +190,8 @@ export default {
       adder: { name: 'an adder', line: 'Makes two numbers into one.' },
       time: { name: 'the time of this row', line: 'Grey: it opens, it closes. Blue: the adders work, {share}% of {ns} ns.' }
     },
-    switch: {
-      pull: { name: 'the gate', line: 'It has to pull through a thick skin, so it pulls weakly.' },
-      skin: { name: 'a thick skin', line: 'Nothing leaks through it. That is what memory needs.' },
-      from: { name: 'one end', line: 'Electrons wait here.' },
-      to: { name: 'the other end', line: 'Fewer arrive, and later.' },
-      atoms: { name: 'the silicon', line: 'One flat piece, and the current stays at its surface.' }
-    }
+    switch: slow.parts
   },
-  /* one bank, Larger than life: what it says just now, and the names in it */
-  bank: {
-    opening: 'a row opens · the adders wait',
-    eating: '{n} of {all} numbers used',
-    closing: '{n} numbers in {ns} ns · one leaves, the row closes',
-    whole: 'all {all} numbers in {most} ns',
-    cost: '{n} numbers in {ns} ns · all {all} take {most} ns',
-    one: 'one bite by hand · {n} of {all} numbers used',
-    stopped: 'time stands still · {n} of {all} used · click the row to go on',
-    soon: 'the row has to open first · then the next bite falls',
-    shut: 'this row closes, the next one opens · then a bite falls',
-    sum: 'the total: {n}',
-    time: '{ns} ns'
-  }
+  /* its switch, cut open (places/keep/) */
+  keep: slow.keep
 };

@@ -9,18 +9,18 @@
                      next, seen from the same place; bent: it is not drawn at its own size, so none is said;
                      turns: how much of a drag it is turned by, 1 if left out. A thing left out stays as
                      the way has it
-     holds(zoom, level)   whether what is under the pointer is its to say
+     holds(zoom, level, made)   whether what is under the pointer is its to say; made: which machine it is, counted as in lab/machines.js
      pick(o, d, values)   { ...part(place, id, values), boxes, proud, act }, or null. act: what a click does, { go: an address }
                           or { do: a function }, or what else kit/app.js knows (act)
      grab({ o, d })       may be left out. What the hand has just taken hold of: a function that is told of every move, with
                           { o, d, dx, dy }, the ray under the pointer and how many pixels it went; or null, and the drag
-                          turns the picture as it does everywhere
+                          turns the picture as it does everywhere. The arrow keys use it too, on the thing that stands forward
      telling()       may be left out. What happens just now, in words, over the caption: { on, text }, or null
      labels()        [{ id, text, at, w }], and is: 'does' with do: a function, for a name that is itself something to click
      spots(values)   its things and where they lie (kit/things.js)
      values()        may be left out. Numbers and words of its own that change, for the braces in its stories: { name: text }
      bars()          [{ from, to, text, w }]
-   state: { zoom, level, weights, style, heat, dt, still, held, into, away, small, size, unit, room, wider, close, set, pull, values,
+   state: { zoom, level, made, weights, style, heat, dt, still, held, into, away, small, size, unit, room, wider, close, set, pull, values,
    wait }.
    set: what every slider is set to (lab/sliders.js); pull(id, value): the hand has set one of them in the picture. size: the page; unit: how many pixels a span is; room: the part of the page the words leave free; wider: how much
    wider than it says every view is made, so that the words have room, for a place that has measured that itself; close: the thing
@@ -38,6 +38,8 @@ import { createDark } from './dark/index.js';
 import { createInside } from './free/index.js';
 import { createFold } from './fold/index.js';
 import { createHand } from './gate/hand.js';
+import { createKeep } from './keep/index.js';
+import { createGrip } from './beneath/index.js';
 
 export const OWN = [
   createPackage,
@@ -49,5 +51,7 @@ export const OWN = [
   createDark,
   createInside,
   createFold,
-  createHand
+  createHand,
+  createKeep,
+  createGrip
 ];

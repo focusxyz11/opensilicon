@@ -14,6 +14,8 @@ import D from './data/sky130.js';
 import { figure } from './data/facts.js';
 import { keyOf } from './sky130.js';
 import { V_TOP } from './clock.js';
+import strays, { STRAY, FIVE, THREE } from './strays.js';
+import { runEngine } from './contract.js';
 
 /* The transistor whose spread is known is an old one, made for 1.8 V; the lab's voltages are a new chip's. Each is taken as
    the same share of its own highest: a guess, for no maker says how many of its chips die at a low voltage. */
@@ -46,11 +48,11 @@ function between(Tc, f) {
   return v[1] + (Tc - T[1]) / (T[2] - T[1]) * (v[2] - v[1]);
 }
 
-function ensemble({ supply: given, copies, years, width, length, temperature, wear, batch, joined }) {
-  const supply = asOld(given), W = nearest(D.W, width), L = nearest(D.L, length), run = (c, t) => D.runs[keyOf(c, t, W, L)];
+function ensemble({ supply: given, copies, years, width, length, temperature, wear, batch, joined, guests }) {
+  const stray = runEngine(strays, { guests }).values, supply = asOld(given) - asOld(stray.shift / 1000), W = nearest(D.W, width), L = nearest(D.L, length), run = (c, t) => D.runs[keyOf(c, t, W, L)];
   const vt = between(temperature, t => run('tt', t).vt) / joined, ss = between(temperature, t => run('tt', t).ss) / 1000 / joined;
   const g = between(temperature, t => (run('ss', t).vt - run('ff', t).vt) / 6);
-  const sigma = AVT / Math.sqrt(W * L) / 1000;   // V, copy to copy within one chip
+  const sigma = Math.hypot(AVT / Math.sqrt(W * L) / 1000, asOld(stray.spread / 1000));   // V, copy to copy within one chip
   const limit = supply - DECADES * ss;           // a copy works while four tenfolds fit above its threshold
   const fates = [];
   let dead = 0, worn = 0;
@@ -68,7 +70,7 @@ function ensemble({ supply: given, copies, years, width, length, temperature, we
   return { fates, dead: dead / CHIPS, worn: worn / CHIPS, alive: 1 - (dead + worn) / CHIPS, sigma, limit: limit / asOld(1) };
 }
 
-export default {
+const copies = {
   id: 'copies',
   about: "A chip's worth of copies, each a little different, over years: the worst decides whether the chip lives",
   source: "before-zero places/switch/engines/copies.js; spreads from engines/data/sky130.js (Pelgrom's rule)",
@@ -81,6 +83,7 @@ export default {
     temperature: { unit: '°C', range: [D.T[0], D.T.at(-1)], default: 27 },
     wear: { unit: 'mV in ten years (a guess)', range: [0, 60], default: 30 },
     joined: { unit: 'charges that move as one: so much less it takes to turn it on, and each copy differs as much as ever', range: [1, 10], default: 1 },
+    guests: { unit: 'in each sheet, as in engines/strays.js: they shift every switch, and make no two alike', range: [FIVE, THREE], default: STRAY },
     batch: { unit: 'which 240 chips: another number is another draw', range: [1, 9999], default: 1 }
   },
   outputs: {
@@ -103,3 +106,10 @@ export default {
     };
   }
 };
+export default copies;
+/* the lowest voltage at which 99 of 100 chips live, with so many guests in their sheets */
+export function lowestWith(guests) {
+  let low = V_TOP * 0.4, high = V_TOP;
+  for (let i = 0; i < 8; i++) { const v = (low + high) / 2; if (runEngine(copies, { supply: v, guests }).passes) high = v; else low = v; }
+  return high;
+}
