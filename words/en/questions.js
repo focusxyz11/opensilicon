@@ -142,9 +142,9 @@ export default {
   },
   emergence: {
     ask: 'Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?',
-    stands: 'Each part reaches only a little way.',
+    stands: 'Each reaches a little way.',
     drag: 'Pull the ring, or any part. Let more in.',
-    dare: 'A way across that no one part can break, with 3 links each at most.',
+    dare: 'A way across no one part can break. At most 3 links each.',
     won: '{score}',
     lost: 'Not across yet.',
     reads: { lit: 'of {n} are lit', links: 'links each', weak: 'parts can break it', one: 'part can break it', over: 'ways across' },
