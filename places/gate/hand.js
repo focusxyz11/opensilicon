@@ -18,13 +18,13 @@ import { view as viewSwitch } from '../switch/index.js';
 const AT = ['gate', 'switch'].map(id => ({ id, zoom: PLACES.find(p => p.id === id).zoom })), threshold = runEngine(sky130).values.threshold;
 
 /* what has to be in view at Cutaway, at Larger than life and at Idea, how it is looked at, and at Idea how on a phone, where the page is high.
+   Of the gate: the lower the room, the lower and the straighter the eye (`low`: tilt, turn), so that the depth takes less of the height and all of it gets larger.
    Of the switch: with half of its neighbours and its contacts; both its ends, which are larger there; and the paper with the gate on it */
-const seen = (f, center, points, small = f.tilt) => ({ center, points, tilt: f.tilt, turn: f.turn, small }), wall = (x, y0, y1) => [-x, x].flatMap(v => [[v, y0, 0], [v, y1, 0]]);
+const seen = (f, center, points, small = f.tilt, low = [f.tilt, f.turn]) => ({ center, points, tilt: f.tilt, turn: f.turn, small, low }), wall = (x, y0, y1) => [-x, x].flatMap(v => [[v, y0, 0], [v, y1, 0]]);
 const LOOKS = [
-  [seen(view.frames.cutaway, HOLDS.cell.center, HOLDS.cell.points), null, seen(view.frames.idea, HOLDS.idea.center, HOLDS.idea.points, 0.5)],
+  [...[HOLDS.cell, HOLDS.bent].map(h => seen(view.frames.cutaway, h.center, h.points, undefined, [0.72, 0])), seen(view.frames.idea, HOLDS.idea.center, HOLDS.idea.points, 0.5, [0.22, 0.06])],
   [seen(viewSwitch.frames.cutaway, [0, 40, 0], wall(72, 0, 70)), seen(viewSwitch.frames.larger, [0, 40, 0], wall(48, 4, 70)), seen(viewSwitch.frames.idea, [0, 42, -10], [[-80, 4, 0], [80, 4, 0], [-80, 34, -20], [80, 24, -20], [0, 84, -14]], 0.36)]
 ];
-LOOKS[0][1] = LOOKS[0][0];
 
 export function createHand(stage) {
   const group = new stage.THREE.Group();
@@ -36,8 +36,8 @@ export function createHand(stage) {
       const n = AT.findIndex(a => Math.abs(zoom - a.zoom) < 0.004), by = n < 0 ? 0 : smooth(0.1, 0.95, level);
       if (by <= 0) return null;
       /* on a wide page the foot of a switch may stand a little behind the line under it, from Larger than life on: nothing happens there */
-      const t = level < 2 ? smooth(1, 2, level) : smooth(0, 0.8, level - 2), air = (small ? [2, 4, -2, -6] : [20, 4, -20, n ? mix(-16, 14, smooth(1, 2, level)) : -10]).map(v => v * Math.min(1, (room[3] - room[1]) / 200)), box = room.map((v, k) => v + air[k]);   // less of it where the picture is a small one, beside the page or under a question
-      const see = k => { const l = LOOKS[n][k]; return fit(l.points, l.center, small ? l.small : l.tilt, l.turn, box, { size, unit }); }, a = see(level < 2 ? 0 : 1), c = see(level < 2 ? 1 : 2), to = (k, j) => mix(k, j, t), both = (p, q) => p.map((v, k) => to(v, q[k]));
+      const t = level < 2 ? smooth(1, 2, level) : smooth(0, 0.8, level - 2), air = (small ? [2, 4, -2, -6] : [20, 2, -20, n ? mix(-16, 14, smooth(1, 2, level)) : -2]).map(v => v * Math.min(1, (room[3] - room[1]) / 200)), box = room.map((v, k) => v + air[k]);   // less of it where the picture is a small one, beside the page or under a question
+      const flat = smooth(0.4, 0.27, (box[3] - box[1]) / (box[2] - box[0])), see = k => { const l = LOOKS[n][k]; return fit(l.points, l.center, small ? l.small : mix(l.tilt, l.low[0], flat), mix(l.turn, l.low[1], flat), box, { size, unit }); }, a = see(level < 2 ? 0 : 1), c = see(level < 2 ? 1 : 2), to = (k, j) => mix(k, j, t), both = (p, q) => p.map((v, k) => to(v, q[k]));
       return { by, span: Math.exp(to(Math.log(a.span), Math.log(c.span))) / wider, center: both(a.center, c.center), tilt: to(a.tilt, c.tilt), turn: to(a.turn, c.turn), aside: both(a.aside, c.aside) };
     },
     holds(zoom, level) { const here = level > 2.5 && AT.find(a => Math.abs(zoom - a.zoom) < 0.004); if (here) at = here.id; return !!here; },

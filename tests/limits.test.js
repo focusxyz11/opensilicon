@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { inWorld, layerOf, ruleOf, wantedAt } from '../lab/limits.js';
+import { answersTo, inWorld, layerOf, offered, ruleOf, wantedAt } from '../lab/limits.js';
 import { LAYERS, MACHINES } from '../lab/atlas.js';
 import { MEASURES, judged } from '../lab/measures.js';
 import { PULL, changes, steps, valueAt } from '../lab/sliders.js';
@@ -36,4 +36,14 @@ test('a world without a rule: every machine by the same law, no number missing, 
 test('what a winner lives from: where moving takes no time, today’s machine passes memory that adds', () => {
   const all = m => inWorld('moving', waitAt(1, m), {}).all;
   assert.ok(waitAt(1, 1).all > waitAt(1, 0).all && all(0) > all(1));
+});
+
+test('where several machines are an answer to one problem they take turns: first one that was not met, then the one left longest ago; none of its own past is offered', () => {
+  MACHINES.forEach((x, m) => Object.keys(x.troubles).forEach(limit => {
+    const all = answersTo(m, limit), at = i => `whole/stack~${MACHINES[i].id}`;
+    assert.ok(all.every(i => i > m && [MACHINES[i].answers].flat().includes(limit)));
+    if (!all.length) { assert.equal(offered(m, limit, []), -1); return; }
+    let met = []; const turns = all.map(() => { const i = offered(m, limit, met); met = [...met, at(i)]; return i; });
+    assert.deepEqual([...turns].sort(), [...all].sort(), 'each once'); assert.equal(offered(m, limit, met), turns[0], 'and from the first again');
+  }));
 });

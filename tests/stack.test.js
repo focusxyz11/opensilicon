@@ -9,6 +9,7 @@ import { createStack } from '../places/stack/index.js';
 import { createLanding } from '../places/lands/index.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
+import { HOME, MACHINES, of } from '../lab/atlas.js';
 
 test('the mind’s work goes along onto the machine: whole at first, one piece on each of the eight packages at last, and never a jump', () => {
   const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, kit = createBoxes(stage), stack = createStack(stage, kit), land = createLanding(stage, kit, stack), door = stack.doorOf(0);
@@ -38,7 +39,7 @@ test('any machine is reached from any other in about five seconds, never by way 
       while (performance.now() - t0 < 20000) { await wait(); met.add(d.value('made')); if (turn !== null && performance.now() - t0 > turn * 1000) { end = from; l.go(from); turn = null; } if (turn === null && location.hash === name(end) && !d.value('swap')) break; }
       return { s: (performance.now() - t0) / 1000, met: [...met], at: d.value('made') };
     }, [from, to, turn]);
-    for (const [from, to, m] of [['whole/stack', 'whole/stack~adds', [0, 1]], ['whole/stack', 'whole/stack~beneath', [0, 2]], ['whole/stack~adds', 'whole/stack~beneath', [1, 2]]]) {
+    for (const [from, to, m] of MACHINES.flatMap((_, a) => MACHINES.map((_, b) => [of(HOME, a), of(HOME, b), [a, b]]).slice(a + 1))) {
       const w = await way(from, to); assert.deepEqual(w.met, m, `${from} to ${to}`); assert.ok(w.s > 3 && w.s < 7, `${to} takes ${w.s.toFixed(1)} s`);
     }
     const w = await way('whole/stack', 'whole/stack~beneath', 1.5); assert.equal(w.at, 0); assert.ok(w.s < 6, `${w.s} s there and back`);
