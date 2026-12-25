@@ -472,7 +472,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .find { right: 20px; top: 14px; width: 220px; }
   .ways { left: 20px; top: 14px; gap: 14px; }
   body:not(.whole):not(.fab) .ways { display: none; }   /* the way back to the whole stack stands there */
-  .caption { bottom: 213px; width: calc(100% - 40px); }
+  .caption { bottom: calc(213px - var(--spare, 0px)); width: calc(100% - 40px); }
   .caption::before { inset: -40px -40px -240px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--sky) 94%, transparent) 40px); }
   .caption h1 { font-size: 32px; }
   .lead { font-size: 15px; margin-top: 3px; }
@@ -492,7 +492,8 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .run i { margin-top: 2px; }
   :is(body:not(.whole) .control, .control.moved) .run:not(.today, .changed, [aria-pressed="true"]) { display: none; }   /* at a layer, and once something is changed, there is room for two: today's, and the one in view */
   body.whole .levels { display: none; }
-  body:is(.stack, :has(.level-line.new)) .caption { bottom: 223px; }
+  body:is(.stack, :has(.level-line.new)) .caption { bottom: calc(223px - var(--spare, 0px)); }
+  body:not(.whole):has(.control:is(.alone, .none)) { --spare: 98px; } .control.none .race { display: none; } body .control.none.none { min-height: 0; }   /* where nothing races the words and the dial come down to the slider */
   .telling:has(+ .trouble:is(.rests, :not([hidden]))) { display: none; }   /* where the problem is told, that is enough to read */
   body.whole:not(.reading) .caption { bottom: calc(94px + var(--machines) * 27px); width: calc(100% - 16px); }
   /* the story, told in the caption by the layer that moves */
