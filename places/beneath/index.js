@@ -174,7 +174,7 @@ export function createUnder(stage, kit) {
     const [here, there] = [['here', c.here], ['there', c.there]].map(([id, v]) => ({ id, text: names[id], x: Math.min(OVER, -7.7 + v * LONG) + 0.25 }));
     if (small) for (const one of [here, there]) if (one.x + px(one.text) > RIGHT + 0.8) one.x = -7.9;   // no room after it: over where it begins, for it is read at its end
     if (THERE - HERE < tall && there.x < here.x + px(here.text) && here.x < there.x + px(there.text)) there.x = here.x + px(here.text);
-    const times_ = [l('here', here.x, 0.1, HERE), l('there', there.x, 0.1, THERE)];
+    const times_ = [l('here', here.x, 0.1, HERE), l('there', there.x, 0.1, !small && THERE - HERE < tall ? (HERE + THERE) / 2 : THERE)];
     if (small) return [{ id: 'ways', text: names.ways, at: placed(0, POST + 0.5, BACK - 0.4) }, ...(more ? [{ ...more, at: placed(0, 0.1, spot), on: true }] : []), ...times_];
     /* the names at its right, from the back to the front, none closer to the last than a line of words is high */
     const right = [['ways', 0.9, BACK], ...(edge - BACK > 1.7 ? [['controls', 0.3, (BACK + edge) / 2 + 0.2]] : []), ['line', 0.3, edge], ...(more ? [['place', 0.1, spot]] : []), ['row', 0.3, zOf(0)]];
