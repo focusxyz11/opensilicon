@@ -99,12 +99,12 @@ export default {
       name: 'A memory chip with hands',
       lead: 'Sixteen banks of memory, each with a row of adders at its foot.',
       body: [
-        'Seen from outside, a memory chip opens one drawer at a time: that is all its few [[ways out|io]] can carry. Inside, all of its [[banks|banks]] can be open together.',
+        'Why put adders into memory? It can do far more inside than it can show outside. Its few [[ways out|io]] let only a little through at a time. Inside, all {banks} of its [[banks|banks]] can be open together.',
         'So give each bank [[adders|hands]] of its own. They cost room: every bit of silicon that adds is silicon that does not remember.',
-        'This chip has a sister, in the machine with its adders beneath. Both have {banks} banks that can all be open together. Both bring the adders to the numbers, where today\'s machine brings the numbers to its adders. So far they are alike.',
-        'What sets them apart is who makes the adders. Here it is the memory\'s own factory, on the same piece of silicon. Nothing has to be joined, and no number has to leave its bank. But that factory knows how to keep, not how to hurry. Its switches are {slower} times slower, and what it makes for adding takes up to {roomier} times the room.',
-        'So these adders just keep up with their own bank, for one answer. For a second one, everything has to be read again. The sister gives its adders a chip of their own, and needs only one reading for all of them. It pays for that elsewhere.'
+        'Who makes these adders? The memory\'s own factory, on the same piece of silicon. So nothing has to be joined, and no number has to leave its bank. But that factory knows how to keep, not how to hurry. A switch that must not lose a number is a slow one, here {slower} times slower, and an adder made there takes up to {roomier} times the room.',
+        'So the adders just keep up with their own bank, for one answer. For a second one, everything has to be read again. In the next machine the adders get a chip of their own, and one reading is enough for all. It pays for that elsewhere.'
       ],
+      turn: 'Ask for more answers, now {answers}. Each gets {eachAdds} words a second here, and {eachToday} from today\'s machine. Where do the two meet, and why does this one fall so fast?',
       asks: [
         'What happens in one bank?',
         'What did the big chip look like?',

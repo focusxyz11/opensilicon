@@ -73,3 +73,9 @@ test('from a word to a power plant: what the page says follows from its sources'
 test('where there is no mouse nothing asks for a click', () => {
   everyString({ ...byFinger(ENGLISH), lab: { ...byFinger(ENGLISH).lab, touch: {} } }, s => { assert.doesNotMatch(s, /\bclick/i); return s; });
 });
+
+test('what sixteen adders at one memory would do for a whole word: nothing for one answer, much for many', () => {
+  const at = answers => Object.assign({}, ...groupsAt({ supply: 1.05, answers, heat: 3, alive: 3, passes: true, reads: 1 })), n = t => (/less/.test(t) ? 0 : parseFloat(t));
+  assert.deepEqual([at(1).blockPart, at(1).blockThen], ['less than 1%', 'less than 1%']);
+  assert.ok(n(at(95).blockPart) > 20 && n(at(95).blockThen) < n(at(95).blockPart) / 2);
+});
