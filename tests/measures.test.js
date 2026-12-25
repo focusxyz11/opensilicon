@@ -13,6 +13,8 @@ import { runEngine, checkEngine } from '../engines/contract.js';
 import cost from '../engines/cost.js';
 import slips, { SLIPS } from '../engines/slips.js';
 import { V_TOP } from '../engines/clock.js';
+import { ROOM } from '../engines/warm.js';
+import { figure } from '../engines/data/facts.js';
 
 const by = id => MEASURES.find(m => m.id === id), near = (a, b, d, t) => assert.ok(Math.abs(a - b) <= d, `${t}: ${a}, not ${b}`);
 
@@ -34,6 +36,15 @@ test('what a word costs: the machine far more than its power, less with more ans
   assert.ok(low.energy < high.energy && judged(by('cost'), low).v > judged(by('cost'), high).v);
   /* memory that adds is the cheaper one for a few answers and the dearer one for many */
   assert.ok(judged(by('cost'), waitAt(1, 1)).v < one && judged(by('cost'), waitAt(32, 1)).v > many);
+});
+
+test('how warm: today\'s machine by its chip, the others by the lowest chip of their memory, and never as warm as the hottest that was measured', () => {
+  const at = (n, m, by) => waitAt(n, m, by).warmest, hot = figure('h100-in-air', 'hottest').value;
+  assert.ok(at(1, 0) > ROOM + 15 && at(95, 0) < hot, 'at work it stays under a test that makes it as hot as it gets');
+  assert.ok(at(1, 0) > at(1, 1) && at(1, 1) > at(1, 2) && at(95, 2) > at(95, 1) && at(95, 1) > at(95, 0), 'with little to do the new machines are the cool ones, with much the warm ones');
+  assert.equal(waitAt(32, 2).warmest, waitAt(32, 2).hottest);
+  assert.ok(at(1, 0, { supply: 0.7 }) < at(1, 0) && at(1, 0, { road: 22 }) > at(1, 0));
+  assert.match(judged(by('heat'), waitAt(1)).said, /^≈ \d+ °C$/);
 });
 
 test('a number turns wrong unnoticed: seldom where it is checked, more often where it is used before anything could check it', () => {

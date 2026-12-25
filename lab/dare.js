@@ -17,7 +17,7 @@ const measureOf = id => MEASURES.find(m => m.id === id);
 export const goalOf = (id, was) => { const m = measureOf(id); return judged(m, was).v * (m.less ? 1 / TIMES : TIMES); };
 export function isMet(id, now, was) {
   const m = measureOf(id), { v, said } = judged(m, now), goal = goalOf(id, was);
-  return said !== null && now.limit !== 'dies' && (m.less ? v <= goal : v >= goal);
+  return !m.undared && said !== null && now.limit !== 'dies' && (m.less ? v <= goal : v >= goal);
 }
 /* the layers of a machine where one change is enough, at so much work */
 const known = new Map();

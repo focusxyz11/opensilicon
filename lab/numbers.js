@@ -34,6 +34,8 @@ import guests from '../engines/guests.js';
 import keep, { SKIN, WAY, REFRESH, RAISED, YEARS } from '../engines/keep.js';
 import { MEASURES, judged } from './measures.js';
 import trip, { BITS, STRETCH, LIGHT } from '../engines/trip.js';
+import fine from '../engines/fine.js';
+import shared from '../engines/share.js';
 import pack, { SIDE, EACH, GAP, STACKS } from '../engines/pack.js';
 
 const nm = (k, id = 'ibm-2nm-nanosheet') => `${figure(id, k).value} nm`;
@@ -48,11 +50,11 @@ const boxNumbers = () => {
   const b = k => figure('dgx-h100-box', k).value, h = k => figure('hgx-h100-board', k).value, g = k => figure('gemma-4-31b', k).value, much = n => sig2(n).toLocaleString('en-US');
   return {
     boxWide: `${Math.round(b('wide'))} mm`, boxLong: `${Math.round(b('long'))} mm`, boxWeight: `${Math.round(figure('nvidia-dgx-h100', 'weight').value)} kg`, boxAir: say('litres', Math.round(b('air') * 1000)), fans: String(b('fans')), supplies: String(b('supplies')), supplyEach: `${b('each')} kW`, processors: String(b('processors')), sticks: String(b('sticks')),
-    switchRoad: `${b('between') / 2} GB`, roadToday: `${figure('nvidia-h100', 'road').value.toLocaleString('en-US')} GB`, boardLong: `${h('long')} mm`, boardWide: `${h('wide')} mm`, boardHigh: `${Math.round(h('high'))} mm`, boardWeight: `${Math.round(h('weight'))} kg`, atWork: `${WARM} °C`,
+    switchRoad: `${b('between') / 2} GB`, roadToday: `${sig2(figure('h100-measured', 'road').value).toLocaleString('en-US')} GB`, boardLong: `${h('long')} mm`, boardWide: `${h('wide')} mm`, boardHigh: `${Math.round(h('high'))} mm`, boardWeight: `${Math.round(h('weight'))} kg`, atWork: `${WARM} °C`,
     realNumbers: say('billions', Math.round(runEngine(oneWord).values.numbers / 1e9)), realLayers: String(g('layers')), realLooks: much(g('layers') * g('looks')), realPieces: much(g('pieces')), realBack: much(g('back'))
   };
 };
-const drawn = (answers, change) => { const w = waitAt(answers, 0, change), each = Math.min(cooling.inputs.each.range[1], w.all * w.energy), c = runEngine(cooling, { each }).values; return { eachPower: watts(each), allPower: watts(c.all * 1000), wallTakes: say('joules', joules(c.all * 1000 / (PACKAGES * w.all))), packTakes: say('joules', joules(each / w.all)), chipShare: `${Math.round(c.chips)}%`, airWarmer: `${Math.round(c.warmer)} °C`, lasts: say('ofSecond', c.lasts.toFixed(2)), carried: watts(each) }; };
+const drawn = (answers, change) => { const w = waitAt(answers, 0, change), each = Math.min(cooling.inputs.each.range[1], w.all * w.energy / w.share), c = runEngine(cooling, { each }).values; return { eachPower: watts(each), allPower: watts(c.all * 1000), wallTakes: say('joules', joules(c.all * 1000 / (PACKAGES / w.share * w.all))), packTakes: say('joules', joules(each * w.share / w.all)), chipShare: `${Math.round(c.chips)}%`, airWarmer: `${Math.round(c.warmer)} °C`, lasts: say('ofSecond', c.lasts.toFixed(2)), carried: watts(each) }; };
 
 /* a share, never shown as none when there is some */
 const share = x => (x > 0 && x < 1 ? say('small') : `${Math.round(x)}%`);
@@ -79,13 +81,13 @@ const underNumbers = (ways, own) => { const u = runEngine(under, { ways, own }).
 /* one row of it (engines/bank.js), all of it used, and as little as can be */
 const rowNumbers = () => { const all = runEngine(bank).values, sip = runEngine(bank, { bites: 1 }).values; return { rowHolds: all.used.toLocaleString('en-US'), rowNs: `${all.ns} ns`, rowBites: String(BITES), rowOpen: `${OPEN} ns`, rowClose: `${CLOSE} ns`, rowShare: `${Math.round(all.works)}%`, sipNs: `${sip.ns} ns`, sipDearer: String(sig2(all.each / sip.each)) }; };
 /* the package from inside, with today's road or the visitor's (engines/pack.js) */
-const packNumbers = ({ road = ROAD } = {}) => {
-  const f = (id, k) => figure(id, k).value, mm = um => `${um / 1000} mm`, v = runEngine(pack, { road }).values;
+const packNumbers = ({ road = ROAD, stacks = STACKS } = {}) => {
+  const f = (id, k) => figure(id, k).value, mm = um => `${um / 1000} mm`, v = runEngine(pack, { road, stacks }).values;
   return {
     packSide: `${f('a100-package', 'side')} mm`, stackSide: `${SIDE} mm`, stackHigh: mm(f('memory-thin', 'stack')), chipThin: mm(f('memory-thin', 'chip')), under: mm(f('silicon-under-both', 'thick')), apart: mm(GAP),
     lanes: f('silicon-under-both', 'lanes').toLocaleString('en-US'), lane: `${f('fine-wires', 'line')} µm`, wayLong: `${f('road-at-the-edge', 'long')} mm`, ofEdge: `${v.edge < SIDE ? v.edge.toFixed(1) : SIDE} mm`, roadLayers: String(v.layers),
-    each: `${f('silicon-under-both', 'each')} GB`, ofStack: `${EACH} GB`, mindSize: `${f('one-mind', 'size')} GB`,
-    holds: `${v.holds} GB`, stacks: String(STACKS), roadLeft: wide(road), stays: word('package.said.fits')   // with nothing taken out: its place says these again when something is
+    each: `${f('silicon-under-both', 'each')} GB`, ofStack: `${EACH} GB`, roadNow: stacks < STACKS ? PULL.stacks.show(stacks) : wide(road),
+    holds: `${v.holds} GB`, stacks: String(stacks), roadLeft: wide(v.road), stays: word(`package.said.${v.fits ? 'fits' : 'lost'}`)   // with nothing taken out: its place says these again when something is
   };
 };
 /* a number's way over the chip (engines/trip.js): how far in a tick, what a millimetre and the whole width of it take, and how long a real fetch does */
@@ -145,13 +147,16 @@ let kept = null;
 /* how much of a machine waits and how fast it writes (engines/wait.js): { busy: %, all: words a second, limit: what
    holds it up, … }. machine: which one, counted as in lab/atlas.js; change: what the visitor changed in it, { road } or another (lab/sliders.js) */
 /* the third machine is as the visitor made it (kit/visit.js) */
-export const waitAt = (answers, machine = 0, change = {}) => { const r = runEngine(wait, { answers, machine, ...(machine === 2 ? visitorsOwn() : {}), ...change }); return { ...r.values, limit: r.limit, machine, answers, guess: Object.entries(change).some(([k, v]) => PULL[k]?.guess?.(v)) }; };
+export const waitAt = (answers, machine = 0, change = {}) => { const r = runEngine(wait, { answers, machine, ...(machine === 2 ? visitorsOwn() : {}), ...change }); return { ...r.values, limit: r.limit, machine, answers, none: r.limit === 'lost', guess: Object.entries(change).some(([k, v]) => PULL[k]?.guess?.(v)) }; };
 export const aSecond = v => sig2(v * (1 + 1e-9)).toLocaleString('en-US');   // a hair up, so that the same speed is never rounded two ways
 /* joules, short enough for a race */
 export const joules = v => (v >= 99.5 ? String(Math.round(v)) : v >= 0.995 ? v.toFixed(1) : v.toPrecision(2));
+/* a mind with coarser numbers (engines/fine.js), and what packages that share a word lose (engines/share.js) */
+const madeCoarser = ({ bits = 16 } = {}) => { const v = runEngine(fine, { bits }).values; return { mindSize: `${Number(v.size.toPrecision(2))} GB`, heights: v.heights.toLocaleString('en-US'), others: v.off ? (v.off < 10 ? v.off.toFixed(1) : String(Math.round(v.off))) : say('none') }; };
+const sharedOut = (w, { share = 1 } = {}) => { const v = runEngine(shared, { packages: Math.max(2, share) }).values; return { meetings: String(v.often), meeting: `${Math.round(v.one)} µs`, talks: `${Math.round(w.talks)}`, sooner: (w.words / waitAt(w.answers).words).toFixed(1) }; };
 const waitWords = (answers, change) => {
   const w = waitAt(answers, 0, change), n = waitAt(answers, 1), hundred = b => b > 99.5 ? say('all') : say('ofHundred', b < 1 ? say('lessThanOne') : Math.min(100, Math.round(b < 10 ? Math.max(1, sig2(b)) : b)));
-  return { busy: hundred(w.busy), could: String(sig2(figure('h100-measured', 'sums').value * 1e3 / figure('h100-measured', 'road').value)), fits: String(FITS), wait: `${Math.round(w.waits)}`, words: String(sig2(w.words)), busyAdds: hundred(n.busy), allNow: aSecond(w.all), allToday: aSecond(waitAt(answers).all), allAdds: aSecond(n.all), eachToday: aSecond(waitAt(answers).words), eachAdds: aSecond(n.words), takesToday: word('lab.numbers.joules', { n: joules(w.energy) }), takesAdds: word('lab.numbers.joules', { n: joules(n.energy) }) };
+  return { busy: w.none ? say('none') : hundred(w.busy), could: String(sig2(figure('h100-measured', 'sums').value * 1e3 / figure('h100-measured', 'road').value)), fits: String(w.room), ...madeCoarser(change), ...sharedOut(w, change), wait: `${Math.round(w.waits)}`, words: w.none ? '0' : String(sig2(w.words)), busyAdds: hundred(n.busy), allNow: w.none ? '0' : aSecond(w.all), allToday: aSecond(waitAt(answers).all), allAdds: aSecond(n.all), eachToday: aSecond(waitAt(answers).words), eachAdds: aSecond(n.words), takesToday: word('lab.numbers.joules', { n: joules(w.energy) }), takesAdds: word('lab.numbers.joules', { n: joules(n.energy) }) };
 };
 
 /* and by what else it can be judged (lab/measures.js): what a million words cost, how much of that is its power, and how long

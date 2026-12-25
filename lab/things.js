@@ -53,7 +53,7 @@ export const THINGS = {
    what it touches is named in its story */
 export const LINKS = {
   'mind.words': { asks: 'time' },
-  'mind.layers': { also: ['mind/larger.looks'], asks: 'emergence' },
+  'mind.layers': { tries: 'bits', also: ['mind/larger.looks'], asks: 'emergence' },
   'mind.looks': { asks: 'emergence' },
   'mind.chances': { tries: 'daring', asks: 'humans' },
   'mind.next': { also: ['mind/larger.chances'], asks: 'trust' },
@@ -61,7 +61,7 @@ export const LINKS = {
   'machine.cooler': { tries: 'answers', asks: 'geometry' },
   'machine.fans': { tries: 'answers' },
   'machine.supply': { also: ['topwires/real.power'], asks: 'efficiency' },
-  'machine.between': { also: ['package/stack.road', 'chip/stack.io'] },
+  'machine.between': { tries: 'share', also: ['package/stack.road', 'chip/stack.io'] },
   'machine.package': { also: ['package/stack.chip'] },
   'machine.board': { also: ['wiring/real.published'] },
   'machine.computer': { also: ['mind/stack.words'], asks: 'body' },

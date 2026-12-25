@@ -5,7 +5,7 @@
    built of it inside. Its words are in words/en/<id>.js. */
 
 export const MACHINES = [
-  { id: 'today', troubles: { road: 'package', full: 'package', sums: 'chip', rest: 'chip', dim: 'switch', dies: 'switch' }, changes: [] },
+  { id: 'today', troubles: { road: 'package', full: 'package', lost: 'package', talk: 'machine', sums: 'chip', rest: 'chip', dim: 'switch', dies: 'switch' }, changes: [] },
   {
     id: 'adds', answers: 'road', troubles: { rest: 'package', slow: 'switch' }, changes: ['package', 'chip', 'blocks', 'switch'], inside: { blocks: { larger: { from: ['aim', 'row'], leads: ['switch/stack~adds', 'blocks/larger', 'blocks/larger~beneath'] } }, switch: { cutaway: { from: ['recipe', 'skins', 'stands', 'keeps', 'skin'], leads: ['switch/cutaway', 'package/stack~adds', 'atom/real'] } } }, says: {
       whole: { from: ['aim', 'samsung', 'busy', 'takes'], leads: ['package/stack~adds', 'switch/stack~adds', 'whole/stack'] },

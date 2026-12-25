@@ -15,7 +15,9 @@ export default {
     slips: "How long until a number is wrong unnoticed: our own sum, from a study by NVIDIA of an older memory.",
     growth: 'How the two grew: Ma and Patterson, 2026.',
     server: "The machine: NVIDIA's DGX H100.",
+    meet: 'What packages lose by sharing a word: our own sum, from eight H100 that Zhang and others measured, 2025.',
     air: 'The heat: our own sum, from its power, its fans and the measure of air.',
+    coarser: 'How often a coarser mind says another word: one person measured it on another mind, in 2026.',
     tiny: 'The words: a mind small enough to teach here. We wrote its sentences, and every number in it is learned.',
     gemma: "How large a real one is: Google DeepMind's Gemma 4, 31 billion numbers.",
     crystal: "The crystal: silicon's measure, NIST.",
@@ -97,6 +99,8 @@ export default {
     'h100-measured': 'What such a chip really does, not on paper',
     'one-mind': 'How long one mind takes for a word on it',
     'answer-in-memory': 'How much memory an answer needs',
+    'coarser-numbers': 'What coarser numbers do to a mind',
+    'eight-that-meet': 'What packages lose when they share a word',
     'wider-roads': 'What a wider road did for the same mind',
     'adds-simulated': 'What a whole machine with such memory would gain',
     'voltage-and-clock': 'How fast a new chip goes at two voltages',
@@ -157,6 +161,8 @@ export default {
     full: 'Its memory is full: no more answers fit.',
     sums: 'Adding takes longest.',
     rest: 'Too much other work.',
+    talk: 'The packages wait for each other the longest.',
+    lost: 'The mind does not fit into its memory.',
     dim: 'The switches are too slow now.',
     dies: 'Too many chips fail.',
     asItWas: 'Put it back as it was',
@@ -176,6 +182,9 @@ export default {
   sliders: {
     answers: { do: 'Ask for more answers', name: 'Answers written at once' },
     road: { do: 'Widen the road', name: 'How wide the road is', with: 'With this road', tells: 'Its wires need {layers} layers under the chip, not {were}' },
+    bits: { do: 'Make its numbers coarser', name: 'How fine the numbers of the mind are', with: 'At {bits} a number', tells: '≈ {n} in 100 words come out different' },
+    share: { do: 'Share the work', name: 'How many packages write one word together', with: 'Shared by {share}' },
+    stacks: { name: 'Stacks of memory in place', with: 'With {stacks}' },
     supply: { do: 'Lower the voltage', name: 'Supply voltage', with: 'At {supply}' },
     high: { do: 'Pile it higher', name: 'How high the piles are' },
     ways: { name: 'Ways down from each bank', with: 'With {ways} ways' },
@@ -211,14 +220,15 @@ export default {
     more: 'Done. Another layer too?',
     elsewhere: 'Now at another layer?',
     done: 'Done, with just enough.',
-    price: { speed: 'But {now} words a second, not {was}', energy: 'But {now} joules a word, not {was}', cost: 'But a million words cost {now}, not {was}', slips: 'But an unseen error every {now} years, not {was}' }
+    price: { speed: 'But {now} words a second, not {was}', energy: 'But {now} joules a word, not {was}', cost: 'But a million words cost {now}, not {was}', slips: 'But an unseen error every {now} years, not {was}', heat: 'But {now} where it is warmest, not {was}' }
   },
   /* what the machines may be judged by (lab/measures.js): its name over the numbers, and what it means */
   measures: {
     speed: { name: 'words a second', line: 'All that one package writes, with every answer counted.' },
     energy: { name: 'joules a word', line: 'What the package takes. One joule lifts an apple by a metre.' },
     cost: { name: 'dollars a million words', line: 'The machine, paid off over six years of work, and its power.' },
-    slips: { name: 'years to an unseen error', line: 'How long until a number in it turns wrong, and nobody notices.' }
+    slips: { name: 'years to an unseen error', line: 'How long until a number in it turns wrong, and nobody notices.' },
+    heat: { name: 'where it is warmest', line: 'With the cooler of a real one. Too warm, and a chip slows itself down.' }
   },
   closer: {
     size: 'How large:',
@@ -299,6 +309,11 @@ export default {
     noRoom: 'At {supply} the room has run out for too many: chips of {switches} switches no longer last ten years.',
     small: 'less than 1%',
     perSecond: '{n} TB a second',
-    piled: '{n} high'
+    piled: '{n} high',
+    bits: '{n} bits',
+    onePackage: 'one package',
+    packages: '{n} packages',
+    oneStack: 'one stack',
+    stacksOf: '{n} stacks'
   }
 };

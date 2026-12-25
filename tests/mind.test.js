@@ -3,13 +3,16 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { WORDS, KINDS, BACK, LAST, FIRST, NUMBERS, row, kindOf, thinks, chancesOf, landsOn, teach, tells, dice } from '../engines/next.js';
+import { WORDS, KINDS, BACK, LAST, FIRST, NUMBERS, row, kindOf, thinks, chancesOf, landsOn, keptIn, teach, tells, dice } from '../engines/next.js';
 import { LEARNED } from '../engines/data/next.js';
 import { ENGLISH } from '../words/index.js';
 import { createMind } from '../places/mind/index.js';
 import { layoutOf, view } from '../places/mind/table.js';
 import { createBoxes } from '../kit/boxes.js';
 import { find } from '../lab/atlas.js';
+import { BITS } from '../engines/fine.js';
+import { mind } from '../places/stack/upper.js';
+import { createBuilder } from '../places/stack/parts.js';
 import * as THREE from '../kit/vendor/three.min.js';
 import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
 
@@ -124,4 +127,43 @@ test('every part can be pointed at and looked at from nearer, and has its words'
   assert.deepEqual(m.spots().map(s => s.id), ['words', 'looks', 'chances', 'next']);
   for (const s of m.spots()) { assert.ok([s.name].flat().every(n => n in ENGLISH.mind.labels) && s.id in ENGLISH.mind.parts); const b = s.id === 'looks' ? null : s.boxes[0], h = m.pick([b ? (b[0] + b[1]) / 2 : s.at[0], 200, s.at[2]], [0, -1, 0], {}); assert.ok(h?.name && h.line, s.id); }
   for (const l of m.labels()) assert.ok(l.id in ENGLISH.mind.labels && l.text && l.at.every(Number.isFinite), l.id);
+});
+
+test('with coarser numbers it really thinks otherwise: hardly at 8 bits, far more at 2, and every part keeps as many heights as the bits allow', () => {
+  const rows = CASES.map(([words]) => row(words)), text = tells(dice(7)), read = Array.from({ length: 600 }, () => W(text.next().value)); for (let i = BACK; i < read.length; i++) rows.push(read.slice(i - BACK, i));
+  const fine = rows.map(r => chancesOf(thinks(r).sums)), far = {};
+  assert.equal(keptIn(16), LEARNED);
+  for (const bits of BITS.slice(1)) {
+    const m = keptIn(bits); assert.equal(m.length, NUMBERS); assert.equal(keptIn(bits), m, 'made once'); assert.ok(new Set([...m].map(v => v.toFixed(9))).size <= 10 * 2 ** bits, 'ten parts');
+    const now = rows.map(r => chancesOf(thinks(r, [], m).sums));
+    far[bits] = { moved: sum(now.map((c, k) => sum([...c].map((v, w) => Math.abs(v - fine[k][w]))) / 2)) / rows.length, other: now.filter((c, k) => widest(c) !== widest(fine[k])).length / rows.length };
+  }
+  assert.ok(far[8].moved < 0.01 && far[4].moved < 0.1 && far[2].moved > 3 * far[4].moved, JSON.stringify(far));
+  assert.ok(far[2].other > 0.2 && far[8].other < 0.03, JSON.stringify(far));
+});
+
+test('one thin bar says what it would most likely have said with the numbers it learned, and only while they are coarser', () => {
+  const m = make(), at = bits => ({ set: { daring: 1, bits } }), food = row('the hungry cat runs home and eats the'); m.update(STEP); m.show(food);
+  const bar = () => m.labels().find(l => l.id === 'finer');
+  run(m, 1); assert.ok(!bar() && !m.now().finer);
+  run(m, 2, at(2)); const { finer, chances, mine } = m.now();
+  assert.ok(mine, 'the slider is a hand'); assert.equal(finer.word, 'fish'); assert.notEqual(WORDS[widest(chances)], 'fish');
+  assert.ok(Math.abs(finer.at[1] - finer.at[0] - Math.max(...chancesOf(thinks(food).sums))) < 1e-9, 'as wide as it was likely'); assert.ok(bar().w > 0.9 && bar().text.includes('fish') && m.telling().text.includes('2 bits'));
+  for (const [size, room, small] of [[STEP.size, STEP.room, false], [[390, 844], [36, 142, 372, 437], true]]) { run(m, 1, { ...at(2), size, room, small, unit: Math.min(size[1] / 1.12, size[0] / 1.624) }); assert.ok(bar().at[0] > layoutOf(small).table[0] && bar().at[2] > layoutOf(small).at(LAST)[1] + 3.7, 'it lies on the table, before the words'); }
+  run(m, 2); assert.ok(!bar() && !m.now().finer); assert.equal(WORDS[widest(m.now().chances)], 'fish', 'and back');
+  /* a hand that makes them coarser while a word is on its way loses nothing */
+  for (const s of [0.3, 1.1, 1.8, 2.7, 3.2, 4]) { m.show(food, { at: s }); run(m, 7, at(2)); assert.equal(m.now().step, null); const c = chancesOf(thinks(m.now().row.map(W), [], keptIn(2)).sums); m.now().chances.forEach((v, w) => assert.ok(Math.abs(v - c[w]) < 1e-9, `${s} s`)); run(m, 1); }
+});
+
+test('on the stack its layers are as thick as its numbers are fine, and all that lies on them comes down with them, slowly', () => {
+  const stage = { THREE, RoundedBoxGeometry }, group = new THREE.Group(), b = createBuilder(stage, createBoxes(stage), group), p = mind(stage, group, b), of = id => p.spots.find(s => s.id === id), layer = () => { const c = b.box(1); return c[3] - c[2]; }, stands = () => [of('layers').boxes[0][3], of('layers').at[1], of('looks').at[1], of('looks').boxes[0][2], group.children.find(m => m.geometry.type === 'TubeGeometry').position.y];
+  const go = (bits, seconds) => { for (let t = 0; t < seconds; t += 1 / 60) p.update(t, { set: { bits }, dt: 1 / 60 }); };
+  p.update(0, {}); const first = stands(), one = layer(); let last = first;
+  for (const bits of BITS.slice(1)) {
+    go(bits, 1 / 60); assert.ok(last[0] - stands()[0] < 0.6 && stands()[0] < last[0], 'it sinks, it does not jump');
+    go(bits, 4); const now = stands(); assert.ok(Math.abs(layer() / one - bits / 16) < 1e-9, `${bits}`);
+    now.forEach((v, k) => { assert.ok(v < last[k]); assert.ok(Math.abs((first[k] - v) - (first[0] - now[0])) < 1e-9, 'all of it by as much'); }); last = now;
+  }
+  assert.ok(of('next').boxes[0][3] >= 2.2);
+  p.update(0, { set: { bits: 16 }, still: true }); assert.deepEqual(stands().map(v => v.toFixed(9)), first.map(v => v.toFixed(9)), 'and up again, at once with less motion');
 });

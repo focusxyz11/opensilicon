@@ -38,6 +38,13 @@ export function beneathAt({ n, ways, own, high, mind, said, sums, rest, perSum }
   return { part, leaves, hottest: ROOM + up * all, held };
 }
 
+/* The warmest place of the two other machines, by the same cooler and the same joints. In today's it is the big chip: nothing lies on it,
+   and the memory beside it takes far less. Where memory adds, a pile of eight chips is warm all through, and the one that lies lowest
+   warmest. That their heat is even, and that all three machines have the cooler of a real one, is a guess. W: chip, the big chip's; piles, of all the
+   adding memory together */
+const SINGLE = F('heat-through-chips', 'joint') / F('heat-through-chips', 'through') + F('heat-through-chips', 'chip') / F('heat-through-chips', 'silicon'), DEEP = F('a100-package', 'chips');
+export const warmestOf = (chip, piles = 0) => ROOM + Math.max(COOLER * chip / F('nvidia-h100', 'die'), (COOLER + SINGLE * (DEEP + 1) / 2) * piles / (PLACES * F('hbm3-area', 'area')));
+
 /* °C in each piece of a pile, from the lowest up, when the lowest chip is that warm: even heat all the way, so every joint passes what lies under it */
 export function pileAt(hottest, high) {
   const joints = JOINT * (high + 1) / 2, rise = (hottest - ROOM) * joints / (COOLER + joints);

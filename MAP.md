@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 34 addresses built**, 3 machines, 29,827 words, one language, 78 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 34 addresses built**, 3 machines, 30,151 words, one language, 80 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -27,7 +27,7 @@ Heat can be followed through every place marked in the last column: 13 findings 
 
 | Machine | Its problem | Layers it changes |
 | --- | --- | --- |
-| Today's machine | Package: Numbers arrive too slowly.<br>Package: Its memory is full: no more answers fit.<br>Chip: Adding takes longest.<br>Chip: Too much other work.<br>Switch: The switches are too slow now.<br>Switch: Too many chips fail. | ○ |
+| Today's machine | Package: Numbers arrive too slowly.<br>Package: Its memory is full: no more answers fit.<br>Package: The mind does not fit into its memory.<br>Machine: The packages wait for each other the longest.<br>Chip: Adding takes longest.<br>Chip: Too much other work.<br>Switch: The switches are too slow now.<br>Switch: Too many chips fail. | ○ |
 | Memory that adds | Package: The big chip's own work takes longest.<br>Switch: Every adder is busy, and its switches are slow. | Package, Chip, Block, Switch |
 | Adders beneath | Package: The big chip's own work takes longest.<br>Block: Even straight down, reading takes longest.<br>Block: There is too little room for adders.<br>Package: The memory is full.<br>Package: It is too warm to go any faster. | Package, Chip, Block |
 
@@ -53,9 +53,9 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 9 sourc
 | Address | Our guess |
 | --- | --- |
 | `whole/stack` | That there are eight, and where one ends and the next begins. Every plate is drawn at a scale of its own. How often a number turns wrong is borrowed from an older memory; what the other machines cost, and which of them would notice, nobody has said. |
-| `mind/stack` | The words, and how much each of them is looked at. A real one has many more layers. |
+| `mind/stack` | The words, how much each of them is looked at, and that this mind goes wrong as often as the one that was measured. A real one has many more layers. |
 | `mind/larger` | The sentences it learned from are ours. A real one looks back in many ways at once, and what each of them is for is mostly not known. |
-| `machine/stack` | Where things lie. In the real one some of them stand one above the other. |
+| `machine/stack` | Where things lie. That a meeting takes as long with two as with eight, and that a package’s other work does not get less. |
 | `machine/real` | Where each part stands, how large one package’s own board is, and how its coolers are cut. No plan of it is published. |
 | `package/stack` | How long an answer is, and that all the other work of the chip takes as long however wide the road. Today's speeds come close to measured ones. Nobody has measured the widest roads like this. |
 | `package/real` | The gap, the shape of the chip, how large the silicon under both is, and the frame. The board is an older package's, and which place is the blank one is not published. That a wire keeps its pace when the road gets wider is ours too. |

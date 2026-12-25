@@ -493,6 +493,30 @@ export const FACTS = [
     figures: { faster: { value: 5.3, unit: 'times' }, reached: { value: 59, unit: '%', note: '2.4 of 4.096 TB a second' } }
   },
   {
+    id: 'coarser-numbers',
+    topic: 'mind',
+    value: 'With its numbers in 8, 6, 4, 3 and 2 bits, a mind of 27 billion numbers finds the same likeliest word as before 99.61, 99.03, 96.87, 94.22 and 87.72 times in a hundred',
+    detail: 'Qwen3.8 27B, the seven sizes of one format (EXL3), each held word by word against the same mind in 16 bits, over texts of up to 64,000 pieces. One person measured it and it was not reviewed. Common tests notice less: with 4 bits the scores of three other minds stayed at 99.4% of what they were (arXiv 2411.02355, section 4.1).',
+    kind: 'reported',
+    source: 'erli.xyz (2026)',
+    published: '2026-11-06',
+    url: 'https://erli.xyz/posts/qwen38-27b-quant-kv-comparison/',
+    verified: '2026-12-24',
+    figures: { bits8: { value: 99.61, unit: '% the same' }, bits6: { value: 99.03, unit: '% the same' }, bits4: { value: 96.87, unit: '% the same' }, bits3: { value: 94.22, unit: '% the same' }, bits2: { value: 87.72, unit: '% the same' } }
+  },
+  {
+    id: 'eight-that-meet',
+    topic: 'machine',
+    value: 'Eight H100 that share a mind of 70 billion numbers would write 42.9% faster if they never had to talk',
+    detail: "Zhang and others, Ladder-Residual, table 2: one answer at a time, against the same machine with every exchange left out. They exchange twice in every layer (section 2). The mind is of Llama 3's kind, and that has 80 layers (arXiv 2407.21783, table 3).",
+    kind: 'reported',
+    source: 'Zhang et al., arXiv (2025)',
+    published: '2025-06-19',
+    url: 'https://arxiv.org/abs/2501.06589',
+    verified: '2026-12-24',
+    figures: { gain: { value: 42.9, unit: '%' }, packages: { value: 8, unit: 'packages' }, numbers: { value: 70, unit: 'billion' }, layers: { value: 80, unit: 'layers', note: "Llama 3's own" } }
+  },
+  {
     id: 'voltage-and-clock',
     topic: 'energy',
     value: 'One chip, from 152 MHz at 0.46 V to 1,760 MHz at 1.05 V',
