@@ -90,10 +90,11 @@ export default {
       lead: 'Numbers cross the whole chip, and every strip does its part.',
       body: [
         'On today\'s chip many small blocks stand side by side, and each fetches for itself. Here the whole chip is one single block. Its parts stand in strips: [[adders]], [[memory]], adders, memory, adders. Numbers run [[straight across|lanes]] from edge to edge, and each strip does its part as they pass.',
-        'So no number is called for, and none has to be looked for. It was all worked out before the work began: what passes where, and at which beat.',
+        'So no number has to be called for. What passes where, and at which beat, was all worked out before.',
         'And because the memory lies all over the chip, all of it can be read at once: {flowInside} TB a second, where the road of today\'s package brings {flowRoad}. But memory made of a chip\'s own switches is large. {flowHolds} is all that fits beside the adders.',
-        'These chips came from a line of {flowLine}, older than that of today\'s chip. A newer one of the same kind holds {nextHolds}. That is twice as much, and still nowhere near a mind.'
+        'These chips came from an older line than today\'s, of {flowLine}. A newer one of the kind holds {nextHolds}, still nowhere near a mind.'
       ],
+      turn: 'Follow one number from edge to edge. How often is it used on its way, and how often is it fetched?',
       asks: ['What happens in one lane?', 'Where does a number go from here?', 'How is today\'s chip laid out?'],
       keeps: 'That memory and adders stand in strips, that numbers cross all of them, and how large the chip is.',
       guess: 'How many strips there are, how wide each is, and so how much of the chip is memory. Nobody publishes that.'
@@ -102,10 +103,11 @@ export default {
       name: 'Handed on, never fetched',
       lead: 'What was learned lies still. What is being worked out passes by.',
       body: [
-        'This is the whole idea, from close. Behind every [[adder]] lies [[something the mind has learned|learned]], and it never leaves. From the left comes [[what has been worked out so far|passes]]. The adder takes both, adds its share, and hands the result to its neighbour.',
-        'Now count the ways. In today\'s machine a learned number crosses the road, is used, and is forgotten. For the next word it crosses again. Here it makes no way at all. Only the sum moves, and only as far as the next adder.',
+        'Behind every [[adder]] lies [[something the mind has learned|learned]], and it never leaves. From the left comes [[what has been worked out so far|passes]]. The adder takes both, adds its share, and hands the result to its neighbour.',
+        'In today\'s machine a learned number crosses the road, is used, and is forgotten. For the next word it crosses again. Here only the sum moves, and only as far as the next adder.',
         'Think of people in a row, handing buckets to a fire. Nobody runs. But if no bucket comes in at the front, the whole row stands with empty hands, and so does every row after it.'
       ],
+      turn: 'Pull {answers} up. What happens to the pauses, in which nobody here has anything to do?',
       asks: ['What is one of these adders made of?', 'And if one of them stops?', 'How does today\'s block do it?'],
       keeps: 'That what was learned stays where it is, and that each adder hands on only to its neighbour.',
       guess: 'How the lanes lie, how many adders stand in one, and the time: slowed down very far. A real adder has many learned numbers in reach, not one.'

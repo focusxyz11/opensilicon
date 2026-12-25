@@ -10,13 +10,13 @@ export default {
       name: 'One sum',
       lead: 'Fetch two numbers, add them, put one back. Adding is the cheap part.',
       body: [
-        'One row of [[memory]] opens and its numbers take [[the road|road]]. In [[the adder|adder]] a carry runs through. Then the sum goes back.',
-        'Fetching one costs about {sram} adds. So most of what is spent here is spent on the way.',
-        'Can a number be used more than once, now that it is here? Each answer the machine is writing needs all the numbers of the mind, the very same ones. So put another adder behind the first and let the number run past both: read once, used for two answers. With sixteen adders at one [[memory]], and answers enough for all of them, a sum takes only about {adderSame} of the energy.',
-        'It saves room too. Fewer memories are needed for as many adders, so on the same piece of silicon more adders fit.',
-        'But somebody has to ask. With a single answer only the first adder has any use for the number, and the others stay grey. With one answer too many the whole row has to be opened again, just for that one. Now {idleNow} adders wait, on average.'
+        'Nobody walks to the warehouse for every screw: a box of them stands on the workbench. A block is that workbench, [[an adder|adder]] with a little [[memory]] beside it.',
+        'Fetching a number from outside the chip costs as much energy as {dram} adds. From here, by [[the road|road]], it is about {sram}: far less, and still much more than the work.',
+        'Could a number be used more than once, then? Every answer needs the very same numbers of the mind. So let each run past a second adder, and a third. With sixteen at one memory, and enough answers for all, a sum takes only {adderSame} of the energy.',
+        'But somebody has to ask. With one answer only the first adder has any use for the number. With one too many, the row opens again just for that one. Adders waiting now: {idleNow}.',
+        "And the whole of today's machine? With {answers}, these sums and their fetching take {blockPart} of the energy of a word. Sixteen adders at one memory would save {blockSaves} of it. The rest goes into bringing the mind in from outside, and into waiting with everything switched on. The more answers share that long road, the more this block counts."
       ],
-      turn: 'Pull {serves} until there are eight, and then {answers} further and further up. With which numbers of answers does nobody wait?',
+      turn: 'Pull {serves} until there are eight, and then {answers} further up. When does nobody wait?',
       asks: [
         'What is an adder made of?',
         'Where does the energy go?'
@@ -28,8 +28,8 @@ export default {
       name: 'A city of blocks',
       lead: 'Every core is the same: some memory, and four parts that calculate.',
       body: [
-        '[[Logic|logic]] does the work, and its shape is fixed on the day the chip is made. [[Memory|memory]] holds what may still change, and the program is part of that: what the machine does tomorrow is only numbers.',
-        'But every number has to travel, and that costs far more than using it. Most ideas for a new machine begin here.'
+        '[[Logic|logic]] does the work, and its shape is fixed on the day the chip is made. [[Memory|memory]] holds what may still change, the program too. So the same chip can do something new tomorrow.',
+        'Every core has memory of its own, because a number costs more the further it comes.'
       ],
       turn: 'Point at blocks, then at the edge. What would you change in this city?',
       asks: [
@@ -43,9 +43,8 @@ export default {
       name: 'The adder at work',
       lead: 'Click a digit. The carry runs from step to step; the answer waits.',
       body: [
-        'One number stands over [[the other|digit]], [[the answer|answer]] under them. The only digits are 0 and 1 (blue), so one and one is too much for its place, and [[a one is carried|carry]] to the next.',
-        'Each digit has a step of {stepGates} gates.',
-        'Until the carry has come by, the answer is wrong, and looks like any other number. So the chip has a clock, and nobody may look before it ticks.'
+        'One number stands over [[the other|digit]], [[the answer|answer]] under them. A switch is only on or off, so there are only two digits, 1 (blue) and 0. One and one is too much for its place, and [[a one is carried|carry]] to the next.',
+        'Until the carry has come by, the answer is wrong, and looks like any other number. That is why a chip has a clock: nobody may look before it ticks.'
       ],
       turn: 'Find two numbers where one carry runs through every digit. Then lower the voltage.',
       asks: [
@@ -60,8 +59,7 @@ export default {
       lead: 'Click lanes and adders, on and off, until neither has to wait.',
       body: [
         'Numbers or [[adders]]: whichever is fewer sets the pace. The other waits.',
-        'They come in gusts, so there is [[a waiting room|room]]: memory on the chip. When it is full, [[the road|lanes]] stops.',
-        'The whole machine is this again: at the Package, adders wait for a road.'
+        'They come in gusts, a row at a time, so there is [[a waiting room|room]]: memory on the chip. When it is full, [[the road|lanes]] stops.'
       ],
       turn: 'Can it be done at all?',
       asks: ['Where does the whole machine wait like this?'],
@@ -90,7 +88,7 @@ export default {
         name: 'Heat from changing',
         lead: 'Every gate that changed left some heat, on the way to the answer too.',
         body: [
-          'A gate that stays as it is costs next to nothing. Each time it changes, its wire is filled or emptied, and that is heat. Many change more than once, for a wrong answer costs as much as a right one.'
+          'A gate that stays as it is costs next to nothing. Each time it changes, its wire is filled or emptied, and that is heat. Many change more than once, and a wrong answer costs as much as the right one.'
         ],
         turn: 'Flip one digit. How many gates changed?',
         asks: ['What happens in one gate?', 'And in the rest of the block?'],

@@ -85,13 +85,13 @@ export default {
       name: 'A chip under a chip',
       lead: 'The memory lies on its adders. At the right it is taken off.',
       body: [
-        'Every one of the [[banks]] has its own [[ways down|ways]], and they end right above the [[adders]] that wait for its numbers. None of them has to look for a way to the edge.',
-        'On today\'s chip a number travels for millimeters. Here it falls about the thickness of a hair. That is why so many ways fit, and why each number costs so little.',
-        'Put it beside its sister, the memory chip with adders in it. Much is the same: {banks} banks on a chip, all of them open together, and adders that come to the numbers instead of numbers that go to the adders.',
-        'But there every bank has adders of its own, made by the memory factory in room that could have remembered something. Here the memory gives up nothing. All of it stays memory, and the adders come from a line that is made for calculating. Its switches are {slowerMade} times as fast.',
+        'Why two chips, one on the other? Because one factory is good at keeping and another at calculating. Every one of the [[banks]] has its own [[ways down|ways]], and they end right above the [[adders]] that wait for its numbers.',
+        "On today's chip a number travels for millimeters. Here it falls about the thickness of a hair, so it costs very little. And the ways can stand all over the chip, not only along its edge, so there is room for many.",
+        'Put it beside its sister, the memory chip with adders in it. Both have {banks} banks that are open together, and in both the adders come to the numbers. But there they were made by the memory factory, in room that could have remembered something. Here all of the memory stays memory, and the adders have switches {slowerMade} times as fast.',
         'For that, the numbers have to leave their bank, and falling is slower than staying inside. But once they are down, every answer can use them. The sister has to read everything again for each one.',
-        'And somebody has to make the second chip, out of the same wafers as the big one. A wafer gives {wafersBeneath} of these machines. The sister takes nothing from it but its big chip, so there it is {wafersToday}.'
+        'And somebody has to make the second chip, from the same wafers as the big one. A wafer gives {wafersBeneath} of these machines, and {wafersToday} of the sister, which needs only its big chip from there.'
       ],
+      turn: 'Go to the sister and look at the foot of its banks. What stands there that is missing here? Then find where it went.',
       asks: ['What lies under one bank?', 'What does the sister look like?'],
       keeps: 'How many banks there are, and how much room the controls and the adders take.',
       guess: 'How thick it all is. The copper is drawn far too long and far too thick, one for every {waysDrawn}.'
