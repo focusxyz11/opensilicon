@@ -18,8 +18,8 @@ export default {
   spends: '{n} on moving, for 1 on calculating',
   borrow: {
     back: 'Give it back', whole: 'What did it do to the whole?', where: 'Where is the problem now?', pull: 'Pull it over the line', held: 'Let go of it over today\'s machine.',
-    chips: '{alive} of {chips} chips still work', joules: 'joules a word', words: 'words a second', together: 'words a second, all together', before: 'Today\'s machine', wholeName: 'One part from a brain',
-    supply: { name: 'Voltage of its switches', at: '{volts} V' }, answers: { name: 'Answers at once', at: '{answers}' },
+    chips: '{alive} of {chips} chips still work', joules: 'joules a word', words: 'words a second', together: 'words a second, all together', before: 'Today\'s machine', wholeName: 'One part from a brain', sheets: 'memory chips',
+    supply: { name: 'Voltage of its switches', at: '{volts} V' }, answers: { name: 'Answers at once', at: '{answers}' }, room: { name: 'Contacts in a square millimetre', at: '{close}' }, lets: { name: 'How far it lets through', at: '{lets} of {steps}' },
     gate: {
       put: 'Put this gate into the machine', machine: 'With a borrowed gate', after: 'with a borrowed gate', name: 'A borrowed gate',
       keeps: 'What it saves is calculated by the law of the race. How low it may go is calculated as for today\'s switch: the push gets smaller, the difference between two switches does not.',
@@ -42,6 +42,66 @@ export default {
       whole: '{after} words a second, not {before}, for {joules} joules a word, not {was}. This part went where the problem was.',
       package: 'The road is quiet: only answers cross. What takes longest now is the big chip\'s own work.', packageLater: 'The road is quiet: what it has learned stays in the memory, and only answers cross.', packageAt: 'A quiet road',
       switch: 'The problem is here now. The adders lie in the memory, and switches that keep well are slow.'
+    },
+    both: {
+      machine: 'With both', after: 'with both', name: 'Two parts from a brain', back: 'Give them back',
+      few: '{after} words a second, not {before}. But so few answers hardly need a quicker switch. Ask for more at once.',
+      whole: 'Alone, the gate hurried nothing. With the contacts the problem came to it: {after} words a second, not {alone}.',
+      many: 'With {answers} answers at once today\'s machine is ahead of both: it reads once for all.',
+      switchFew: 'Its switches are quick now. But for so few answers the big chip takes longest. Ask for more at once.',
+      switch: 'A switch that must not leak is slow. This one stays shut and is quick: {after} words a second, not {alone}.',
+      blocksFew: 'The numbers are used where they lie, by quicker adders. For so few answers it hardly shows. Ask for more at once.',
+      blocks: 'The problem is here now. The adders are quick, and a row of memory still takes its time to open. A brain has no rows.',
+      much: 'a borrowed gate', of: 'that keeps, and is quick', rows: { much: 'but its rows', of: 'take their time to open' },
+      keeps: 'That a steeper switch lets more through and leaks no more, as in switches that were simulated. What it gains here is calculated by the law of the race.',
+      guess: 'That it wins back all that a memory\'s switch has lost. A thick skin and a long way make that one slow too, and against those it does nothing.'
+    },
+    cell: {
+      put: 'Put this cell into the machine', machine: 'With a borrowed cell', after: 'with a borrowed cell', name: 'A sum without an adder',
+      first: 'Each contact lets its share through, and where the flows meet, they are one flow. That is the sum. A word comes {sooner} times sooner.',
+      more: 'No number is fetched, for one answer or for {answers}: {after} words a second, not {before}. Where is the problem now?',
+      whole: 'No road and no rows: {after} words a second, not {before}. But a number that never moves needs a place of its own.',
+      package: 'The problem is here again, and it is room. One contact holds one number, so this mind needs {room} chips, not {roomNow}.',
+      packageNear: 'As close as they have been made: {room} chips, where today\'s memory needs {roomNow}. A brain packs its contacts in depth.',
+      chip: 'Sixty-four sheets of contacts. No number ever leaves its place; only what came out goes on.',
+      blocks: 'All lines are pushed at once, and all sums are there at once. No row has to open first.',
+      switch: 'Not on, or off, but anything between: that is the number it remembers. And it never lets through quite the same twice.',
+      titles: { package: 'One place for each number', chip: 'It stays where it is', blocks: 'All at once', switch: 'Anything between' },
+      sides: { package: '{room} chips, and no road', chip: 'Sheets of contacts', blocks: 'A sheet of contacts', switch: 'A contact, open by {lets} of {steps}' },
+      takes: { package: { much: 'so many chips', of: 'one place for each number' }, chip: { much: 'sheets of contacts', of: 'that keep their numbers' }, blocks: { much: 'all at once', of: 'with no row to open' }, gate: { much: 'a sum without an adder', of: 'where flows meet' }, switch: { much: 'anything between', of: 'on and off' } },
+      keeps: 'That flows add up where lines meet, and that chips which calculate so have been built and measured. How soon a word comes is calculated by the law of the race.',
+      guess: 'That a mind as large as this one bears sums that are a little off, and that the many chips cost nothing while they wait, or when they talk to each other. Nobody has built one so large.',
+      roomKeeps: 'How closely the contacts lie: from the first chip of this kind to the densest piece, both measured. How many chips that makes is calculated.',
+      roomGuess: 'That a whole chip can be as dense as that one piece. All chips are drawn to one scale, but their order is ours.',
+      labels: { field: 'chips of contacts', big: 'the big chip', said: 'what has been said', sheets: 'sheets of contacts', reads: 'what reads them', push: 'lines that push', cross: 'contacts', feet: 'the sums', pushes: 'a push', lets: 'a contact', sum: 'where it adds up', level: 'the sum', rows: 'in order', wild: 'in no order', foot: 'its foot' },
+      next: { package: 'one of them', chip: 'one sheet', blocks: 'one line of it', gate: 'one contact', switch: 'what it stands on' },
+      parts: {
+        package: {
+          field: { name: 'Chips of contacts', line: 'Each holds a few of the mind\'s numbers, and works on them.', story: 'A word goes through all of them once, layer after layer, from the inside out. Most of them wait most of the time: a number is at work only for the moment when its layer is asked.' },
+          big: { name: 'The big chip', line: 'It does what contacts cannot.', story: 'Contacts can only take numbers times what they remember. To compare a word with all the words before it, two things that both change have to meet. That is still done here, and it takes most of the time now.' },
+          said: { name: 'What has been said', line: 'It changes with every word, so it stays in ordinary memory.', story: 'To set a contact anew takes far longer than to use it, and wears it out. So what is learned once lies in contacts, and what changes all the time does not. A brain manages both with one kind of contact. How, is an open question.' }
+        },
+        chip: {
+          sheets: { name: 'Sheets of contacts', line: '{sheets} of them, {lines} lines by {lines} each.', story: 'Each sheet holds a piece of one layer of the mind. All of them can take a step together, and a step takes about half a millionth of a second.' },
+          reads: { name: 'What reads them', line: 'It turns a flow into a number.', story: 'Between two sheets the sums are sent as plain numbers again, so that small errors do not pile up. This turning back is much of what such a chip has to pay for: letting physics do the sum is cheap, and asking it for the result is not.' }
+        },
+        blocks: {
+          push: { name: 'Lines that push', line: 'Each brings one of the numbers that go in.', story: 'They all push at the same moment. A row of ordinary memory has to be opened, read and closed before the next one can be. Here nothing is read: the memory is simply used.' },
+          cross: { name: 'Contacts', line: 'How wide each one is, is what it remembers.', story: 'At every crossing stands one, and it joins the line above to the line below. The more it lets through, the larger the number. So the sheet is a table of numbers and a machine that uses them, both in one.' },
+          feet: { name: 'The sums', line: 'One for each gathering line, all at the same time.', story: 'What arrives at the foot of a line is everything its contacts let through, together. A sheet like this one is drawn with {few} contacts; a real one has {many}, and does as many sums in one step.' }
+        },
+        gate: {
+          pushes: { name: 'A push', line: 'The harder it pushes, the more flows.', story: 'It is the number that comes in. Twice the push gives twice the flow, so the contact has multiplied, without knowing how. It is the same law that makes a lamp brighter with a stronger battery.' },
+          lets: { name: 'A contact', line: 'The wider it is, the more it lets through.', story: 'It does what the contact of two nerve cells does: a strong one passes on more. Push times width is what gets through.' },
+          sum: { name: 'Where it adds up', line: 'Flows that meet are one flow.', story: 'Nothing calculates here. Whatever falls onto the line runs on in it, and the line cannot help but carry the sum. The branch of a nerve cell adds in the same way, by being one piece.' },
+          level: { name: 'The sum', line: 'It stands never quite still.', story: 'The result is a flow, so it can be a little more or a little less, and no two times are the same. An adder made of switches is right or wrong. This one is nearly right, always.' }
+        },
+        switch: {
+          rows: { name: 'In order', line: 'Where the atoms stand in rows, current passes.', story: 'A slow, gentle heat puts them in order, a short hot one melts the order away. Discs that could be written again used the same stuff, and read it with light.' },
+          wild: { name: 'In no order', line: 'Here hardly anything gets through.', story: 'How far this part reaches decides how much the contact lets through. It can be set to many steps, but it creeps a little with time, and so a number slowly fades. A brain\'s contacts change too, all the time.' },
+          foot: { name: 'Its foot', line: 'Where the current comes in, and the heat is made.', story: 'It is narrow, so that all the heat is made in one small spot. One strong push changes what the contact remembers; the many weak ones that use it leave it as it is.' }
+        }
+      }
     }
   },
   layers: {

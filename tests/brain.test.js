@@ -22,7 +22,9 @@ import borrow, { JOINED, LOWEST, lowestFor } from '../engines/borrow.js';
 import { V_TOP } from '../engines/clock.js';
 import { waitAt } from '../lab/numbers.js';
 import { joined, ROW } from '../places/brain/joined.js';
-import { PARTS, partAt, judge, numbersOf, saysOf } from '../brain/parts.js';
+import { PARTS, SETS, CELL, partAt, setOf, without, judge, numbersOf, saysOf } from '../brain/parts.js';
+import sums, { LINE } from '../places/brain/sums.js';
+import cells, { chipsFor, FIRST, DENSEST, TILE, closeAt } from '../engines/cells.js';
 import { FITS } from '../engines/wait.js';
 import { FACTS } from '../engines/data/facts.js';
 import W from '../words/en/brain.js';
@@ -79,7 +81,7 @@ test('each part that can be borrowed has a place to take it from and one to lie,
     for (const g of p.grips) assert.ok(own.some(s => s.id === g), `${id} is taken by ${g}, which is not there`);
     for (const k of ['put', 'machine', 'after', 'name', 'keeps', 'guess', 'first', 'whole', 'package']) assert.ok(W.borrow[id][k], `${id}: ${k}`);
     for (const f of p.from) assert.ok(FACTS.some(x => x.id === f) || brainFact(f), f);
-    for (let n = 1; n <= FITS; n++) for (const supply of [0.12, 0.2, V_TOP]) for (const whole of [true, false]) { const now = { supply, answers: n }, say = W.borrow[id][saysOf(id, now, whole)], fill = numbersOf(id, now); assert.ok(say, `${id} says nothing of ${n}`); for (const [, b] of say.matchAll(/\{(\w+)\}/g)) assert.ok(b in fill, b); assert.ok(judge(id, now).problem >= 0); }
+    for (let n = 1; n <= FITS; n++) for (const supply of [0.12, 0.2, V_TOP]) for (const whole of [true, false]) { const now = { supply, answers: n }, say = saysOf(id, whole ? null : id, now).split('.').reduce((o, k) => o[k], W.borrow), fill = numbersOf(id, now); assert.ok(say, `${id} says nothing of ${n}`); for (const [, b] of say.matchAll(/\{(\w+)\}/g)) assert.ok(b in fill, b); assert.ok(judge(id, now).problem >= 0); }
     assert.ok(at);
   }
   /* what it is without any part is today's machine; with the contacts it is memory that adds, number for number */
@@ -89,6 +91,44 @@ test('each part that can be borrowed has a place to take it from and one to lie,
   for (const n of [1, 10, 50]) { assert.ok(as('gate', n).all <= as(null, n).all && as('gate', n).energy < as(null, n).energy); assert.equal(as('gate', n).problem, as(null, n).problem); }
   assert.ok(as('contact', 1).all > 5 * as(null, 1).all && as('contact', FITS).all < as(null, FITS).all);
   assert.ok(as('contact', 1).problem !== as('contact', 10).problem);
+});
+
+test('both parts together do what neither does alone, move the problem once more, and still do not always win', () => {
+  const near = (a, b) => assert.ok(Math.abs(a / b - 1) < 0.005, `${a} is not ${b}`), as = (set, n, supply = V_TOP) => judge(set, { supply, answers: n }), layer = id => LAYERS.findIndex(l => l.id === id);
+  /* a gate with one charge changes nothing in a memory either: it is the lab's own machine again */
+  for (const n of [1, 4, 28, FITS]) { const w = runEngine(borrow, { supply: V_TOP, joined: 1, answers: n, machine: 1 }), m = waitAt(n, 1); near(w.values.all, m.all); near(w.values.energy, m.energy); assert.equal(w.limit, m.limit); }
+  /* alone the gate never hurries; in a memory it does, and more at a higher voltage; but no more than a processor's switch is quicker */
+  for (const n of [1, 20, FITS]) { assert.equal(as('gate', n).all, as(null, n).all); assert.ok(as('both', n).all > as('contact', n).all && as('both', n).all > as('both', n, 0.2).all && as('both', n).quick <= 3.001); }
+  assert.deepEqual([as(null, 20), as('contact', 20), as('both', 20)].map(j => j.problem), ['package', 'switch', 'blocks'].map(layer));
+  assert.equal(as('both', 1).problem, layer('package'));
+  assert.ok(as('both', 40).all > as(null, 40).all && as('contact', 40).all < as(null, 40).all && as('both', FITS).all < as(null, FITS).all);
+  for (const [set, own] of Object.entries(SETS)) { assert.equal(setOf([...own].reverse()), set); for (const p of own) assert.ok(SETS[without(set, p)]?.length === own.length - 1 || own.length === 1); }
+  /* and whatever is asked, there is a sentence for it, and it names the layer rightly */
+  for (let n = 1; n <= FITS; n++) for (const supply of [0.12, 0.2, 0.5, V_TOP]) for (const part of [null, ...SETS.both]) {
+    const now = { supply, answers: n }, key = saysOf('both', part, now), say = key.split('.').reduce((o, k) => o[k], W.borrow), fill = numbersOf('both', now); assert.ok(say, key);
+    for (const [, b] of say.matchAll(/\{(\w+)\}/g)) assert.ok(b in fill, b);
+    if (/here now/.test(say)) assert.equal(as('both', n, supply).problem, PARTS[part].layer);
+  }
+});
+
+test('a borrowed cell adds without an adder, is quick, and pays with room', () => {
+  const now = (answers, room = 0) => ({ supply: V_TOP, answers, room }), layer = id => LAYERS.findIndex(l => l.id === id), near = (a, b) => assert.ok(Math.abs(a / b - 1) < 0.01, `${a} is not ${b}`);
+  /* by hand: 4 ms that are left, and one careful step of 520 ns, four times in each of 60 layers, and what has been said over the road */
+  for (const n of [1, 20, FITS]) { const { ms, all } = runEngine(cells, { answers: n }).values; near(ms, 4 + 0.1248 + n * 0.1123); near(all, n / ms * 1000); assert.ok(judge('cell', now(n)).all > Math.max(...[null, 'gate', 'contact', 'both'].map(k => judge(k, now(n)).all))); }
+  /* the nearer the work comes to the memory, the more chips the mind needs; only the hand at the Package changes how many */
+  assert.deepEqual([null, 'gate', 'contact', 'both'].map(k => judge(k, now(1)).room), [31, 31, 124, 124]);
+  assert.equal(judge('cell', now(1)).room, Math.ceil(31e9 / (FIRST * TILE))); assert.equal(judge('cell', now(1, 1)).room, Math.ceil(31e9 / (4.8e6 * TILE)));
+  assert.ok(judge('cell', now(1, 1)).room > judge(null, now(1)).room, 'even the densest needs more room than today\'s'); near(closeAt(1), DENSEST); assert.equal(judge('cell', now(9, 0.4)).all, judge('cell', now(9)).all);
+  assert.equal(judge('cell', now(20)).problem, layer('package'));
+  /* it lies alone, and at each layer that it changes it has its words */
+  for (const id of CELL) {
+    const p = createStack(stage, kit, TODAY.map((q, i) => sums[LAYERS[i].id] ?? q)).sets[0][layer(id)], c = W.borrow.cell;
+    for (const room of [0, 0.5, 1]) p.update(1, { ...step, room, lets: room });
+    for (const s of p.spots) { if (s.door) { assert.ok(c.next[id]); continue; } const w = c.parts[id][s.id]; assert.ok(w?.name && w.line && w.story, `${id}.${s.id}`); assert.ok(c.labels[s.name], s.name); assert.ok(s.boxes.length); }
+    assert.ok(c.takes[id].much && c.takes[id].of); if (id !== 'gate') assert.ok(c.titles[id] && c.sides[id]);
+    for (const room of [0, 1]) for (const n of [1, 9]) { const say = saysOf('cell', id === 'gate' ? 'cell' : id, now(n, room)).split('.').reduce((o, k) => o[k], W.borrow), fill = numbersOf('cell', now(n, room)); assert.ok(say); for (const [, b] of say.matchAll(/\{(\w+)\}/g)) assert.ok(b in fill, b); }
+  }
+  assert.ok(LINE.every(q => q.lets > 0 && q.lets <= 1 && q.push > 0 && q.push <= 1));
 });
 
 test('the borrowed charges lie in today\'s Switch only when they were taken, and have their words', () => {
