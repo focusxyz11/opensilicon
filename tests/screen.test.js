@@ -85,6 +85,15 @@ test('a thing of the factory raises a question, which opens right there and clos
       await until(() => location.hash === '#ask-compute' && window.__fab.dials.value('ask') === 1);
       await page.keyboard.press('Escape');
       await until(() => window.__fab.dials.value('ask') === 0 && window.__fab.page.isOpen());
+      /* what is asked for under a paragraph comes forward, its line can be read without scrolling, and asked for again it steps back */
+      await page.evaluate(() => { location.hash = '#read-line-world'; });
+      await until(() => window.__fab.dials.value('into') === 2);
+      const row = page.locator('.picks button').nth(1);
+      await row.click();
+      await until(() => window.__fab.forward === 1 && window.__fab.page.picked().join() === 'masks');
+      await until(() => { const r = document.querySelector('.picked').getBoundingClientRect(); return r.top > 0 && r.bottom <= innerHeight; });
+      await row.click();
+      await until(() => window.__fab.forward === 0 && !document.querySelector('.picked').textContent);
       await page.close();
     }
   } finally { server.close(); }

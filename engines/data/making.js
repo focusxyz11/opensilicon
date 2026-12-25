@@ -147,6 +147,13 @@ export const MAKING = [
     detail: 'Written in 2017. A layer takes 1 to 1.5 days in most factories.',
     kind: 'reported', source: 'Semiconductor Engineering (2017)', url: 'https://semiengineering.com/battling-fab-cycle-times', verified: '2026-12-24',
     figures: { layers: { value: 45, unit: 'layers' } }
+  },
+  {
+    id: 'who-makes-what',
+    value: 'Taiwan made over 70% of the most advanced chips; firms from the United States design 51% of all chips; three firms, two of the United States and one of Japan, hold 70 to 80% of the machines that lay films and of those that carve; most working memory comes from South Korea; one European firm has 87% of the machines that print',
+    detail: 'A study for the makers of the United States, May 2024, mostly of the year 2022. It also says that a factory takes upwards of five years in some cases, and expects 67,000 people too few in the United States by 2030.',
+    kind: 'reported', source: 'BCG and the Semiconductor Industry Association (May 2024)', url: 'https://www.semiconductors.org/wp-content/uploads/2024/05/Report_Emerging-Resilience-in-the-Semiconductor-Supply-Chain.pdf', verified: '2026-12-25',
+    figures: { short: { value: 67000, unit: 'people' } }
   }
 ];
 const byId = new Map([...FACTS, ...MAKING].map(f => [f.id, f]));
@@ -160,6 +167,12 @@ export function making(id, name) {
 export const TOLD_BY = [
   { id: 'shower', value: 'Gas goes through the many holes of a face plate above the wafer, which spread it evenly, and a layer forms on the wafer below', kind: 'patent', source: 'US patent 6793733', url: 'https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6793733', verified: '2026-12-24' },
   { id: 'many-lenses', value: 'The optics are dozens of parts: lenses for deep ultraviolet light, mirrors in a vacuum for extreme ultraviolet, for most materials absorb that light', kind: 'maker', source: 'ASML', url: 'https://www.asml.com/en/technology/lithography-principles/lenses-and-mirrors', verified: '2026-12-24' },
+  { id: 'one-printer', value: 'Only one company in the world, ASML in the Netherlands, builds the machines that print with extreme ultraviolet light', kind: 'reported', source: 'The Irish Times (October 2026)', url: 'https://www.irishtimes.com/technology/2026/10/01/cornering-the-market-for-machines-that-make-nvidias-ai-chips/', verified: '2026-12-25' },
+  { id: 'one-mirror', value: 'Zeiss in Germany is the only maker of the mirrors inside them, and works on one mirror for months', kind: 'reported', source: 'Fortune (December 2026)', url: 'https://fortune.com/2026/12/18/inside-europes-fight-to-protect-technology-behind-chipmaking-edge-zeiss/', verified: '2026-12-25' },
+  { id: 'mask-machines', value: 'Over 98% of the masks for extreme ultraviolet light were drawn by machines of IMS Nanofabrication, near Vienna (2022)', kind: 'reported', source: 'SemiAnalysis (August 2022)', url: 'https://newsletter.semianalysis.com/p/austrias-silent-monopolies-on-advanced', verified: '2026-12-25' },
+  { id: 'two-wafer-makers', value: 'In 2025 two firms of Japan, Shin-Etsu with 26.3% and Sumco with 17.8%, had 44% of all silicon wafers between them', kind: 'reported', source: 'Nikkei, told by 36Kr (July 2026)', url: 'https://eu.36kr.com/en/p/3918968758300292', verified: '2026-12-25' },
+  { id: 'one-night', value: 'Working out a mask took two weeks; with its chips and programs it is a matter of one night, says NVIDIA', kind: 'claim', source: 'NVIDIA', url: 'https://developer.nvidia.com/culitho', verified: '2026-12-25' },
+  { id: 'twenty-years', value: 'Printing with extreme ultraviolet light took more than two decades to develop', kind: 'maker', source: 'ASML', url: 'https://www.asml.com/products/euv-lithography-systems', verified: '2026-12-25' },
   { id: 'mask-drawn', value: 'A mask is clear glass under a layer that stops light; the drawing is written on it with electron beams', kind: 'reference', source: 'WikiChip', url: 'https://en.wikichip.org/wiki/mask', verified: '2026-12-24' },
   { id: 'straight-down', value: 'Next to a surface a glowing gas has a field that pulls charged atoms straight at it; that is why they dig down and not sideways', kind: 'peer', source: 'The Electrochemical Society, Interface (1999)', url: 'https://www.electrochem.org/dl/interface/sum/sum99/IF6-99-Pages34-40.pdf', verified: '2026-12-24' },
   { id: 'copper-bath', value: 'The wafer goes into a bath of dissolved copper with a current through it; copper grows fastest at the bottom of a trench. A pad and a slurry then take off what is too much, and make it flat', kind: 'reported', source: 'Semiconductor Engineering', url: 'https://semiengineering.com/precise-control-of-copper-plating-and-cmp', verified: '2026-12-24' },
