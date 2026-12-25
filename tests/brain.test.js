@@ -22,7 +22,7 @@ import borrow, { JOINED, LOWEST, lowestFor } from '../engines/borrow.js';
 import { V_TOP } from '../engines/clock.js';
 import { waitAt } from '../lab/numbers.js';
 import { joined, ROW } from '../places/brain/joined.js';
-import { PARTS, NAMED, MEET, CELL, BESIDE, beside, partAt, partsOf, setOf, without, thanOf, changed, judge, numbersOf, saysOf } from '../brain/parts.js';
+import { PARTS, NAMED, MEET, CELL, BESIDE, beside, partAt, partsOf, setOf, without, thanOf, changed, judge, servedBy, numbersOf, saysOf } from '../brain/parts.js';
 import sums, { LINE } from '../places/brain/sums.js';
 import veins, { WATER, FLOW, SLOWEST, tallOf } from '../engines/veins.js';
 import { veined } from '../places/brain/veins.js';
@@ -32,6 +32,7 @@ import adds from '../places/stack/adds.js';
 import { MOST_WARM, LOWEST as FLAT, HIGHEST } from '../engines/warm.js';
 import cells, { chipsFor, FIRST, DENSEST, TILE, closeAt } from '../engines/cells.js';
 import { FITS } from '../engines/wait.js';
+import { NEEDS } from '../lab/needs.js';
 import { FACTS } from '../engines/data/facts.js';
 import W from '../words/en/brain.js';
 
@@ -227,6 +228,18 @@ test('a shorter way moves today\'s memory to its chip, and its name goes with it
   const near = createStack(stage, kit, TODAY.map((p, i) => (i === 2 ? nearer(p) : p))).sets[0][2], memory = () => near.spots.find(s => s.id === 'memory'), from = memory().at[0];
   for (let k = 0; k < 200; k++) near.update(k / 60, { ...step, far: 0, road: 1 });
   assert.ok(Math.abs(memory().at[0]) < Math.abs(from) - 8);
+});
+
+test('whoever needs a machine in the lab can have one with borrowed parts too, in more than one way, and no machine is for all of them', () => {
+  const ways = new Map(NEEDS.map(x => [x.id, new Set()]));
+  for (const x of NEEDS) assert.ok(!servedBy(x.id, null, { answers: x.n }).met, `${x.id} needs nothing`);
+  for (const m of MIXES) for (const supply of partsOf(m).includes('gate') ? [0.12, 0.2, 0.3] : [V_TOP]) for (const high of partsOf(m).includes('fold') ? [4, 5, 6, 7, 8] : [4]) for (const stream of partsOf(m).includes('veins') ? [1, 0.5, 0.2, 0.1] : [1]) {
+    const met = NEEDS.filter(x => { const q = servedBy(x.id, m, { answers: x.n, supply, high, stream }); for (const a of q.asks) assert.doesNotMatch(`${a.want} ${a.now}`, /[{}]|NaN|undefined|Infinity/, m); return q.met; });
+    met.forEach(x => ways.get(x.id).add(m)); assert.ok(met.length < NEEDS.length, `${m} at ${supply} V, ${high} high, is for everybody`);
+  }
+  for (const [id, by] of ways) assert.ok(by.size >= 2, `${id}: ${[...by].join(', ') || 'no way'}`);
+  /* of a cell nobody knows the price, nor what its inexact sums change; and what nobody knows is not enough */
+  const known = (who, n) => servedBy(who, 'cell', { answers: n }).asks.filter(a => !a.ok).map(a => a.now); assert.deepEqual(known('nurse', 14), ['nobody knows']); assert.ok(!servedBy('voice', 'cell+fold', { answers: 1, high: 8 }).met);
 });
 
 test('every word is whole, no number is typed into one, and every fact has a source', () => {

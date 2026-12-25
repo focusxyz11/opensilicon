@@ -57,3 +57,9 @@ body.carries .side.right strong { color: var(--accent-ink); }
 .tried { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 13px; color: var(--quiet); } .tried[hidden], .tried tr[hidden] { display: none; }
 .tried th, .tried td { padding: 5px 0 5px 7px; white-space: nowrap; font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; } .tried th:first-child { text-align: left; padding-left: 0; white-space: normal; line-height: 1.25; } .tried tr:first-child th { white-space: normal; vertical-align: bottom; line-height: 1.25; width: 42px; } .tried tr:first-child th:first-child { width: auto; } .tried tr + tr { border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); }
 .tried .in, .tried .in th { color: var(--ink); font-weight: 600; } .tried .in td { font-weight: 600; } .tried .best { color: var(--accent-ink); font-weight: 600; } .tried .hot, .tried .few td { color: var(--heat); }
+
+/* whoever needs a machine (lab/needs.js) */
+.brain .needs { margin: 2px 0 6px; } .brain .needs .share { appearance: none; border: 0; background: none; padding: 5px 0; font: 600 14.5px/1.3 Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; } .brain .needs .share:hover { text-decoration: underline; text-underline-offset: 3px; }
+.brain .calls { top: 74px; } body.brain.whole.building .lead { min-height: 0; }
+.brain .needs:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 16px; } .brain .needs .asks { order: 3; flex-basis: 100%; margin: 0; } .brain .needs .share { margin: 0; }
+.brain .calls { z-index: 2; width: fit-content; max-width: calc(100% - 80px); padding: 4px 16px 6px; background: var(--paper); }
