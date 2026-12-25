@@ -57,9 +57,9 @@ export default {
       if (!by.works) { made.push({ parts, never: true, works: false }); continue; }
       const slip = slipOf(haste, lucky), how = new Map(), all = partsOf(parts), luck = id => hash(id, k, input.world);
       for (const id of all) { const from = by.how.get(placeIn(id, by.parts)); how.set(id, from === 'wrong' || from === 'better' ? from : null); }
-      /* chance says which of the new parts, and haste how many of them */
-      const fresh = all.filter(id => !how.get(id)).sort((a, b) => luck(a) - luck(b));
-      fresh.slice(0, Math.round(slip * fresh.length)).forEach(id => how.set(id, lucky && hash(id, k + 20, input.world) < LUCKY ? 'better' : 'wrong'));
+      /* chance says which parts, and haste how many of them, whatever was wrong before: so a mend never makes another part wrong */
+      const drawn = [...all].sort((a, b) => luck(a) - luck(b)).slice(0, Math.round(slip * all.length));
+      drawn.filter(id => !how.get(id)).forEach(id => how.set(id, lucky && hash(id, k + 20, input.world) < LUCKY ? 'better' : 'wrong'));
       let wrong = 0, better = 0;
       for (const id of all) {
         if (how.get(id) === 'wrong') { const e = mends.findIndex(([m, up]) => m === k + 1 && under(id, up)); if (e >= 0) { did.add(e); how.set(id, 'mended'); } }

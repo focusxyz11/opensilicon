@@ -46,6 +46,6 @@ export default {
     for (let m = 0; m < (i.shared ? 1 << on.length : 1); m++) { let chance = 1, wrong = 0; on.forEach((all, k) => { const out = m >> k & 1; chance *= out ? i.shared : 1 - i.shared; wrong += out ? all : bad[k]; }); most += chance * atLeast(need - wrong, n - wrong, i.part); }
     const whole = most * (1 - missed) + (1 - most) * missed, price = (n + i.counters) * priceOf(i.part) + (i.shared ? on.length : 0);
     const often = Math.round(1 / whole) * GOAL < 1 - 1e-9;   // once in a hundred is seldom enough, as it is said
-    return { values: { whole, price, copies: n }, verdict: `The whole is wrong ${(whole * 100).toFixed(2)}% of the time.`, tradeoffs: ['Every copy has to be paid for, and a better one costs more.', 'What the copies have in common no vote can mend.'], passes: broken > 0 && !often, often };
+    return { values: { whole, price, copies: n }, verdict: `The whole is wrong ${(whole * 100).toFixed(2)}% of the time.`, tradeoffs: ['Every copy has to be paid for, and a better one costs more.', 'What the copies have in common no vote can mend.'], passes: broken > 0 && !often, often, miscounts: missed > most };
   }
 };

@@ -114,6 +114,7 @@ export default {
     if (i.shared) lab(cx, base - rim - 32, say(st.cuts.length ? 'labels.supplies' : 'labels.one', { n: st.cuts.length + 1 }), 'c', true);
     if (i.shared) h.way(xl, wy, say('labels.supply'), 'machine/real.supply', al); else h.way(xl, wy, say('labels.eight'), 'machine/stack.package', al);
     if (!broken.length && !o.often) saying(say('labels.break'));
+    if (o.often && o.miscounts && i.counters === 1) saying(say('labels.miscount'));
     if (i.shared) dragging(say('labels.drag'));
     queueMicrotask(() => document.querySelectorAll('.ask-reads p').forEach((e, k) => { if (wide) e.style.width = '172px'; else e.style.flex = `${k ? 1 : 1.4} 1 0`; }));   // each number keeps its place, whatever it is
     h.way(xr, wy, say('labels.carry'), 'blocks/larger.carry', ar);

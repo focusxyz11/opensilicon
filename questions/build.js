@@ -12,7 +12,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (
 const LIGHT = []; PLAN.forEach((p, id) => { LIGHT.push(id ? clamp(LIGHT[p.up] + (hash(id) - 0.5) * (id < 2 * FIRST ? 0.62 : 0.24), 0.12, 0.88) : 0.5); });
 const grey = l => [mix(84, 214, l), mix(87, 206, l), mix(94, 190, l)], HOT = [207, 74, 22], GOLD = [232, 163, 58], tint = c => `rgb(${c.map(Math.round).join(',')})`;
 /* the worlds it is opened in: every second one has gold in it */
-export const WORLDS = [[0, 24], [1, 43], [0, 22], [1, 22]];
+export const WORLDS = [[0, 91], [1, 47], [0, 54], [1, 43]];
 export const START = [26, 60, 72, 80, 86];
 const H = hands('build', { parts: START, mended: [], raw: 0 }, (u, v, s) => { s.parts = START.map((n, k) => Math.round(mix(FIRST * (n / FIRST) ** (0.3 + 0.7 * v), FIRST * GOAL ** ((k + 1) / (LINE - 1)), u))); s.mended = []; });
 /* what the line under the challenge says is missing, once the page has said its own */

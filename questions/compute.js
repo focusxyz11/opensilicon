@@ -22,7 +22,7 @@ const settle = s => { s.pins = s.pins.map(p => (p[0] < 0 || p[0] > wideOf() || p
 const farIn = o => (a, b) => Math.hypot(o.at[a][0] - o.at[b][0], o.at[a][1] - o.at[b][1]);
 function stepsOf(o) {
   const far = farIn(o), steps = o.idea.slice(1).map((k, j) => far(k, o.idea[j])), jump = 2.2 * [...steps].sort((a, b) => a - b)[steps.length >> 1], worst = steps.indexOf(Math.max(...steps));
-  return { jump, back: steps[worst] > jump && o.idea.slice(0, worst).some(k => far(k, o.idea[worst + 1]) < 0.7 * steps[worst]) };
+  return { jump, runs: steps.reduce((a, b) => a + (b > jump ? b : 0), 0), back: steps[worst] > jump && o.idea.slice(0, worst).some(k => far(k, o.idea[worst + 1]) < 0.7 * steps[worst]) };
 }
 
 export default {
@@ -40,7 +40,7 @@ export default {
 
     c.fillStyle = SHEET; c.beginPath(); c.roundRect(x0, y0, S * i.wide, S, 6); c.fill();
     let moving = false;
-    const far = farIn(o), { jump } = stepsOf(o), blue = t => `rgb(${INK.map((v, k) => Math.round(mix(v, BLUE[k], t)))})`;
+    const far = farIn(o), { jump, runs, back } = stepsOf(o), blue = t => `rgb(${INK.map((v, k) => Math.round(mix(v, BLUE[k], t)))})`;
     const first = !drawn.idea.size, key = (a, b) => Math.min(a, b) * MANY + Math.max(a, b), won = h.ease('won', o.passes ? 1 : 0, 0.35), on = new Set(o.on), pin = h.ease('pin', h.held && h.held !== 'pull' ? 1 : 0, 0.12);   // one strong at a time: the idea while a pin is held, else what trying found
     const wire = (name, order, look) => {
       const m = drawn[name], is = new Set(order.slice(1).map((k, j) => key(k, order[j])));
@@ -56,7 +56,7 @@ export default {
 
     /* both wires, pulled straight, each with its name; and how far the thin one has to come */
     const goal = X(GOAL * L.idea), end = X(h.held?.startsWith('pin') || h.held === 'sheet' ? L.found : h.ease('end', L.found, 0.07)), mark = 2 + won;
-    g.box(B.x, broad - 6, X(L.idea) - B.x, 12, RIBBON); lab(X(L.idea) + 10, broad - 7, say(wide ? 'labels.rule' : 'labels.idea'));
+    g.box(B.x, broad - 6, X(L.idea) - B.x, 12, RIBBON); g.box(X(L.idea - runs), broad - 6, X(L.idea) - X(L.idea - runs), 12, JUMP); lab(X(L.idea) + 10, broad - 7, say(back ? (wide ? 'labels.runs' : 'labels.run') : wide ? 'labels.rule' : 'labels.idea'));
     g.line([[B.x, thin], [end, thin]], blue(won), mark); g.line([[end, thin - 6], [end, thin + 6]], blue(won), mark); lab(end + 10, thin - 7, say('labels.blind'), 'l', true);
     g.line([[goal, broad - 10], [goal, thin + 8]], P.accent, 2);
     /* the tries, on a scale of their own: every step to the right is so many times more */

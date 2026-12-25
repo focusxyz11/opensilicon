@@ -54,6 +54,7 @@ test('a mend helps all that come after; the earlier the more; and it takes nothi
   const [late] = redIn(o, 2), there = run(START, [[3, late]]);
   assert.ok(o.made[2].wrong - after.made[2].wrong >= o.made[2].wrong - there.made[2].wrong);
   assert.equal(run(START, [[2, 1e2]]).values.mended, 0, 'what was not wrong is not mended');
+  for (const world of WORLDS) for (const parts of [START, ...Object.values(WAYS)]) { const o = run(parts, [], world); for (const id of redIn(o, 1)) { const m = run(parts, [[2, id]], world); o.made.forEach((e, k) => { if (e.how) { const was = new Set(redIn(o, k)); assert.ok(redIn(m, k).every(p => was.has(p)), 'and no other part goes wrong for it'); } }); } }
 });
 
 test('it is met by a bold beginning, by an even line and by a jump at the end, and never by one pull or one click, in every world it opens in', () => {
