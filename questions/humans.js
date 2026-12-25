@@ -15,7 +15,7 @@ const OTHERS = [{ foot: 0.29, belly: 0.29, high: 0.36, neck: 0.2 }, { foot: 0.31
 const PALE = ['#d9d6ce', '#d2cfc7', '#cbc8c0', '#c4c1b9', '#bdbab2', '#b6b3ab', '#afaca5'], hex = h => (h[0] === '#' ? [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)) : h.match(/\d+/g).map(Number)), blend = (a, b, t) => `rgb(${hex(a).map((x, k) => Math.round(mix(x, hex(b)[k], t)))})`, otherOf = turn => (turn % 2 ? OTHERS[(turn >> 1) % 2] : null);
 const madeAt = u => LEAST * (MOST / LEAST) ** u, edgeOf = n => Math.log(n / LEAST) / Math.log(MOST / LEAST);
 const H = hands('humans', { made: 40, people: 1, halo: WIDE, ...MIDDLE, come: 0, lies: -1 }, (u, v, s) => { s.made = madeAt(u); s.people = 1 + 14 * v; s.halo = mix(WIDE, 0.1, v); if (v) s.come = 2; });   // come: what has come forward, 1 the ring, 2 all; lies: where it was found
-const looked = new Set(); let eye = null, yours = yoursFor();   // what the visitor has looked at, and where the ring lies, against the crowd
+const looked = new Set(); let eye = null, rubbed = null, yours = yoursFor();   // what the visitor has looked at, where the ring lies, against the crowd, and where it was just before, in one pull: however fast the hand is, nothing under its way is left out
 const trace = (c, half, x, y, s) => { half.forEach(([w, t], k) => c[k ? 'lineTo' : 'moveTo'](x + w * SLIM * s, y - t * s)); for (let k = half.length - 1; k >= 0; k--) c.lineTo(x - half[k][0] * SLIM * s, y - half[k][1] * s); c.closePath(); };
 const halves = new Map(), halfOf = n => { if (!halves.has(n)) halves.set(n, outline(vaseAt(n)).filter((_, k) => k % 3 === 0)); return halves.get(n); };
 /* where each stands: evenly spread however many there are, so that more of them come in between and none has to move */
@@ -35,7 +35,7 @@ export default {
     if (looked.size) { const { fits } = engine.run({ ...i, foot2: 0, belly2: 0, high2: 0, neck2: 0, ...i }); for (const k of looked) i.own += fits[k] ?? 0; }
     return i;
   },
-  read: (o, say, i) => ({ reads: [[whole(o.values.left), 'left', o.there && !o.inside], [big(i.made), 'made', i.made < ASKED], [pct(o.values.found, 0), 'found', !o.known]], score: null, said: say(o.met ? 'labels.met' : 'labels.all', { n: whole(o.values.unseen) }) }),
+  read: (o, say, i) => ({ reads: [[whole(o.values.left), 'left', o.there && !o.inside], [big(i.made), 'made', i.made < ASKED], [pct(o.values.found, 0), 'found', !o.known]], score: null, said: say(o.met ? 'labels.met' : 'labels.all', { n: whole(o.values.unseen - [...looked].filter(k => k < i.made && !o.fits[k]).length) }) }),
   draw: H.draw((g, o, say, i, h) => {
     const { P, B, lab, c } = g, S = h.s, wide = B.w > 560, n = i.made, x0 = B.x, y0 = B.y + 4, sh = wide ? B.h - 54 : B.h * 0.4 - 42, tall = wide ? Math.min(sh * 0.9, 250) : B.h * 0.42, sx = wide ? B.x + B.w - tall * 0.4 - 156 : B.x + B.w * 0.38, sy = wide ? y0 + sh : B.y + B.h + 12, sw = wide ? sx - tall * 0.4 - 60 - B.x : B.w - 8;
     /* the floor, as wide as it is pulled; one that fits grows a little into the room of those that fade */
@@ -75,12 +75,14 @@ export default {
     if (!seen && !hidden && o.there) come();
     /* looking: a ring that goes with the hand over all that lies there */
     const reach = Math.max(wide ? 18 : 14, size * 0.62), keep = ([x, y]) => [clamp(x, x0 + reach, Math.max(x0 + reach, X - reach - 4)), clamp(y, y0 + reach, y0 + sh - reach)], [ex, ey] = keep(eye ? [x0 + eye[0], y0 + eye[1]] : [x0 + W * 0.68, y0 + sh * 0.4]);
-    if (look) h.hold('look', { at: [ex, ey], on: [x0, y0, W - 6, sh], jumps: true, by: [reach, reach], to: p => { const [x, y] = keep(p); eye = [x - x0, y - y0]; for (let k = 0; k < n; k++) { if (!fit(k)) continue; const [a, b, s] = place(k); if (Math.hypot(a - x, b - s * 0.45 - y) < reach) looked.add(k); } } });
+    if (h.held !== 'look') rubbed = null;
     g.ring(ex, ey, reach, '#f5f2eb', 6, ring); g.ring(ex, ey, reach, P.accent, 3, ring);
     if (seen) come();   // found: it comes forward, over all the others
     /* its edge, and how far it has to be pulled */
     if (n < ASKED) { const goal = xOf(ASKED); g.line([[goal, y0], [goal, y0 + sh]], P.accent, 1.2, [3, 6], 0.7); lab(goal, y0 - 20, whole(ASKED), 'c', false, P.accent); }
-    h.hold('edge', { at: [X, y0 + sh / 2], near: ([x, y]) => Math.abs(x - X) <= 8 && y >= y0 && y <= y0 + sh || Math.abs(x - X) <= 24 && Math.abs(y - y0 - sh / 2) <= 23, on: [X - 24, y0 + sh / 2 - 23, 48, 46], by: [sw / 60, 0], to: ([x], s) => { s.made = Math.abs(x - xOf(ASKED)) < 16 ? ASKED : madeAt(clamp((x - x0 - SW[0]) / (SW[1] - SW[0]), 0, 1)); } });
+    const atEdge = ([x, y]) => Math.abs(x - X) <= 8 && y >= y0 && y <= y0 + sh || Math.abs(x - X) <= 24 && Math.abs(y - y0 - sh / 2) <= 23;
+    h.hold('edge', { at: [X, y0 + sh / 2], near: atEdge, on: [X - 24, y0 + sh / 2 - 23, 48, 46], by: [sw / 60, 0], to: ([x], s) => { s.made = Math.abs(x - xOf(ASKED)) < 16 ? ASKED : madeAt(clamp((x - x0 - SW[0]) / (SW[1] - SW[0]), 0, 1)); } });
+    if (look) h.hold('look', { at: [ex, ey], on: [x0, y0, W - 6, sh], near: p => !atEdge(p) && p[0] >= x0 && p[0] <= X && p[1] >= y0 && p[1] <= y0 + sh, jumps: true, by: [reach, reach], to: p => { const [x, y] = keep(p), [u, v] = rubbed ?? [x, y], dx = x - u, dy = y - v, dd = dx * dx + dy * dy; rubbed = [x, y]; eye = [x - x0, y - y0]; for (let k = 0; k < n; k++) { if (!fit(k)) continue; const [a, b0, s] = place(k), b = b0 - s * 0.45, t = dd ? clamp(((a - u) * dx + (b - v) * dy) / dd, 0, 1) : 0; if (Math.hypot(a - u - t * dx, b - v - t * dy) < reach) looked.add(k); } } });
     g.handle([[X, y0], [X, y0 + sh]]);
     /* the people, each a head and shoulders */
     const pw = (sw - 14) / ROW, ph = Math.min(17, pw * 1.08), py = y0 + sh + 40, px = k => x0 + (k + 0.5) * pw + 2, one = (x, tone, a) => { c.save(); c.globalAlpha = a; c.fillStyle = tone; c.beginPath(); c.arc(x, py - ph * 1.25, ph * 0.3, 0, 7); c.roundRect(x - ph * 0.42, py - ph * 0.88, ph * 0.84, ph * 0.88, [ph * 0.4, ph * 0.4, 0, 0]); c.fill(); c.restore(); };

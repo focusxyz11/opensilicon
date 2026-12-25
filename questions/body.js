@@ -74,7 +74,7 @@ export default {
     /* the edge as the hands have it: felt, up to where the blue dot is; and for the rest a circle, once a hand is at it */
     const felt = i.knows * TURN, along = (a, b, f) => Array.from({ length: 65 }, (_, k) => { const x = mix(a, b, k / 64); return at(x, f(x)); }), guess = h.ease('guess', 1 - i.knows ** 2 * (Math.abs(i.knows) >= 1), 0.12);
     if (guess > 0.02) g.line(along(FROM + felt, FROM + (felt < 0 ? -TURN : TURN), () => o.round), P.accent, 1.8, [5, 7], 0.75 * guess);
-    { const x = wide ? cx + 92 : B.x + B.w, y = B.y + B.h - (wide ? 32 : 24); g.line([[x - 186, y + 8], [x - 158, y + 8]], P.accent, 1.8, [5, 7], 0.75); lab(x, y, say('labels.expect'), 'r', false, P.accent); }   // its name, under it: over it there are fingers everywhere
+    { const x = B.x + B.w, y = B.y + B.h - (wide ? 32 : 24); g.line([[x - 186, y + 8], [x - 158, y + 8]], P.accent, 1.8, [5, 7], 0.75); lab(x, y, say('labels.expect'), 'r', false, P.accent); }   // its name, under it: over it there are fingers everywhere
     if (Math.abs(felt) > 0.02) g.line(along(FROM, FROM + felt, edge), P.accent, 4);
     /* where two dots lie close together, the nearer one is taken */
     const dots = [], far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), dot = (name, t) => { dots.push(t.at); h.hold(name, { ...t, near: p => far(p, t.at) < 24 && dots.every(q => far(p, q) >= far(p, t.at)) }); };
