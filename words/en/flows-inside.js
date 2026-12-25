@@ -4,7 +4,7 @@
 export default {
   chip: {
     name: 'Used on the way',
-    lead: 'Pull the numbers across, into the next group.',
+    lead: 'Pull the numbers into the next group.',
     body: [
       'In today’s machine a number crosses the chip to be used once, at the end of its way. Here the way itself is the work. [[A row of numbers|row]] comes in at one edge and runs to the other, and every strip it passes does something with it.',
       'The cream strips are [[memory]]. Each gives the piece of the mind that lies in it, just as the numbers come by. The large ones are [[fields of adders|field]], where the two are multiplied and added up. [[In the middle|middle]] stand calculators for whatever else a word needs. Nothing goes to and fro, and nothing has to be brought from outside.',
@@ -70,7 +70,7 @@ export default {
   },
   /* what the pictures say just now, and what a hand can do */
   chain: {
-    on: 'group {at} of {groups} works, and this chip in it',
+    on: 'this chip works: group {at} of {groups}',
     waits: 'this chip waits for its turn',
     all: '{work} of {chips} at work',
     full: 'no room for more: {n} of {asked} answers are written',
