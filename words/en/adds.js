@@ -21,7 +21,7 @@ export default {
   takes: {
     package: { much: 'only answers', of: 'cross the road' },
     chip: { much: 'so {banks} banks', of: 'get adders of their own' },
-    blocks: { much: 'so no road', of: '{abreast} numbers fall straight in' },
+    blocks: { much: 'so no road', of: '{abreast} numbers fall in' },
     switch: { much: 'but {slowerMade} times slower', of: 'for it must keep' }
   },
   down: {

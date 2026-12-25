@@ -34,6 +34,10 @@ export default {
     joined: 'Two chips joined copper to copper, and what goes wrong in it: Chen and Gupta, 2025.',
     pile: 'How warm a pile gets: our own sum, with the cooler of a package measured at work and the joints of VOXEL, a simulator. Checked against ATLAS, another one.',
     keeping: 'When warm memory has to be kept more often: Intel, about the stacked memory of its own chips.',
+    along: 'A row of chips: Bitar and others, who built such machines, 2026.',
+    alongSpeed: 'How fast it writes: our own sum, from such a machine with a mind of 70 billion numbers. Its price: a shop, 2024.',
+    alone: 'One of its chips: the data sheet of its card, 2023.',
+    strips: 'What stands on that chip: Abts and others, 2020.',
     recipe: 'The memory factory: what UPMEM met when it put processors into memory chips.',
     skins: 'The skins of switches in memory chips: Lee and others, 2019. How fine the line of the adders is: Guo and others, 2026.',
     stands: 'What a skin has to stand: Yaglikci and others, 2022. How long it does: Schuegraf and Hu, 1994, and Suehle and Chaparala, 1997.',
@@ -141,6 +145,13 @@ export default {
     'silicon-under-both': 'What lies under the chip and its memory, and how many wires it has',
     'fine-wires': 'How fine those wires are',
     'road-at-the-edge': 'How many of them leave through a bit of edge',
+    'memory-on-the-chip-only': 'What a chip without memory beside it holds, reads, adds and takes',
+    'chips-in-strips': 'How large that chip is, and how its parts stand',
+    'a-row-of-chips': 'How hundreds of them write together, and how long one step is',
+    'seventy-billion-in-a-row': 'How many of them a large mind takes',
+    'words-from-a-row': 'How fast they wrote',
+    'the-next-row': 'How fast the next ones do, with a mind of our size',
+    'price-of-a-chip-alone': 'What one of them cost in a shop',
     'large-bumps': 'How far apart the large bumps underneath are'
   },
   levels: {
@@ -204,6 +215,7 @@ export default {
     guests: { do: 'Put in guests', name: 'Guests in each sheet of a switch', with: 'Guests: {guests}', tells: 'Lowest voltage {now}, not {was}' },
     high: { do: 'Pile it higher', name: 'How high the piles are' },
     ways: { name: 'Ways down from each bank', with: 'With {ways} ways' },
+    chips: { do: 'Lay it over more chips', name: 'How many chips the mind lies on', with: 'Over {chips}', tells: 'On average, {idle} of {all} chips wait' },
     daring: { do: 'Make it daring', name: 'How daring it chooses' },
     carries: { do: 'Change the cooler', name: 'What the cooler carries' },
     copies: { name: 'Switches on a chip' },
@@ -217,7 +229,8 @@ export default {
     missing: 'Missing here:',
     today: { road: 'a road {times} times as wide.', sums: 'adding {times} times as fast.', rest: 'the other work, {times} times as fast.' },
     adds: { slow: 'adders {times} times as fast.', rest: 'a big chip {times} times as fast.' },
-    beneath: { road: '{times} times the ways down.', sums: '{times} times the adders.', rest: 'a big chip {times} times as fast.' }
+    beneath: { road: '{times} times the ways down.', sums: '{times} times the adders.', rest: 'a big chip {times} times as fast.' },
+    flows: { rest: 'the other work, {times} times as fast.' }
   },
   without: {
     not: 'Not real:',
@@ -339,6 +352,8 @@ export default {
     idleOf: '{idle} of {all}',
     adders: '{n} adders',
     oneStack: 'one stack',
-    stacksOf: '{n} stacks'
+    stacksOf: '{n} stacks',
+    chips: '{n} chips',
+    ofChips: '{idle} of {all} chips'
   }
 };

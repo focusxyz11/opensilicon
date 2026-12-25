@@ -20,6 +20,7 @@ import switch_ from './en/switch.js';
 import atom from './en/atom.js';
 import adds from './en/adds.js';
 import beneath from './en/beneath.js';
+import flows from './en/flows.js';
 import questions from './en/questions.js';
 import mindTold from './en/stories/mind.js';
 import machineTold from './en/stories/machine.js';
@@ -40,7 +41,7 @@ const isObject = v => v && typeof v === 'object' && !Array.isArray(v);
 const joined = (a, b) => Object.fromEntries([...new Set([...Object.keys(a ?? {}), ...Object.keys(b)])].map(k => [k, isObject(b[k]) ? joined(a?.[k], b[k]) : b[k] ?? a[k]]));
 const withStories = (words, told) => Object.fromEntries(Object.entries(words).map(([id, w]) => [id, w && told[id] && w.parts ? { ...w, parts: joined(w.parts, told[id]) } : w]));
 export const TOLD = { mind: mindTold, machine: machineTold, package: packageTold, chip: chipTold, blocks: blocksTold, topwires: topwiresTold, wiring: wiringTold, gate: gateTold, switch: switchTold, atom: atomTold, adds: addsTold, beneath: beneathTold };
-export const ENGLISH = withStories({ lab, questions, whole, mind, machine, package: package_, chip, blocks, topwires, wiring, lowwires, gate, switch: switch_, atom, adds, beneath }, TOLD);
+export const ENGLISH = withStories({ lab, questions, whole, mind, machine, package: package_, chip, blocks, topwires, wiring, lowwires, gate, switch: switch_, atom, adds, beneath, flows }, TOLD);
 export const LANGUAGES = ['en'];
 
 let now = ENGLISH, language = 'en';

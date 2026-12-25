@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 34 addresses built**, 3 machines, 31,260 words, one language, 85 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 34 addresses built**, 4 machines, 33,656 words, one language, 92 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -30,8 +30,9 @@ Heat can be followed through every place marked in the last column: 13 findings 
 | Today's machine | Package: Numbers arrive too slowly.<br>Package: Its memory is full: no more answers fit.<br>Package: The mind does not fit into its memory.<br>Machine: The packages wait for each other the longest.<br>Chip: Adding takes longest.<br>Chip: Too much other work.<br>Switch: The switches are too slow now.<br>Switch: Too many chips fail. | ○ |
 | Memory that adds | Package: The big chip's own work takes longest.<br>Switch: Every adder is busy, and its switches are slow. | Package, Chip, Block, Switch |
 | Adders beneath | Package: The big chip's own work takes longest.<br>Block: Even straight down, reading takes longest.<br>Block: There is too little room for adders.<br>Package: The memory is full.<br>Package: It is too warm to go any faster. | Package, Chip, Block |
+| Numbers that flow | Machine: Most of its chips have nothing to do.<br>Chip: Each chip holds so little: no more answers fit.<br>Chip: Too much other work. | Machine, Package, Chip, Block |
 
-Each goes through every layer: 21 findings more, at `place/stack~machine`.
+Each goes through every layer: 30 findings more, at `place/stack~machine`.
 
 ## Beside a brain
 
@@ -120,6 +121,15 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 12 sour
 | `gate/stack~beneath` | That it is no different from a gate in today's big chip. |
 | `switch/stack~beneath` | That your line makes it as well as the line of today's chip. |
 | `atom/stack~beneath` | That there are only two recipes. There are many. |
+| `whole/stack~flows` | How fast it is: that comes from one that was measured, with another mind. That a chip takes as much while it waits as at work. And its price: what a shop once asked for a single one. |
+| `mind/stack~flows` | That its layers can be shared out evenly. Real ones are not all alike. |
+| `machine/stack~flows` | Where each chip stands, and how often a group hands on. The lights are slowed down very far: a real word is through in 3 ms. |
+| `package/stack~flows` | How the ways to its neighbours run, and that it has as good a cooler as today's package. |
+| `chip/stack~flows` | How many strips there are, how wide each is, and so how much of the chip is memory. Nobody publishes that. |
+| `blocks/stack~flows` | How the lanes lie, how many adders stand in one, and the time: slowed down very far. A real adder has many learned numbers in reach, not one. |
+| `gate/stack~flows` | That it is no different from a gate in today's big chip. |
+| `switch/stack~flows` | That the switch of a newer line would do the same work here. |
+| `atom/stack~flows` | That both come from exactly one recipe. A real line mixes a few. |
 
 ## Where each big question waits
 

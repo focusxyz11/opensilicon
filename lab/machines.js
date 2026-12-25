@@ -25,12 +25,26 @@ export const MACHINES = [
       whole: { from: ['takes', 'under'], leads: ['package/stack~beneath', 'chip/stack~beneath', 'whole/stack~adds'] },
       mind: { from: ['busy'], leads: ['package/stack~beneath', 'mind/stack'] },
       machine: { from: ['joined', 'pile'], leads: ['package/stack~beneath', 'machine/stack'] },
-      package: { from: ['under', 'joined', 'pile', 'keeping'], leads: ['chip/stack~beneath', 'package/stack~adds'] },
+      package: { from: ['under', 'joined', 'pile', 'keeping'], leads: ['chip/stack~beneath', 'package/stack~adds', 'package/stack~flows'] },
       chip: { from: ['under', 'joined'], leads: ['blocks/stack~beneath', 'chip/stack~adds'] },
       blocks: { from: ['under'], leads: ['gate/stack~beneath', 'blocks/larger~beneath'] },
       gate: { from: ['word'], leads: ['switch/stack~beneath', 'gate/larger'] },
       switch: { from: ['under'], leads: ['atom/stack~beneath', 'switch/stack~adds', 'switch/cutaway'] },
       atom: { from: ['under'], leads: ['mind/stack~beneath', 'atom/stack~adds'] }
+    }
+  },
+  /* the mind lies on the chips themselves (engines/flows.js). never: a measure by which it is never ahead of today's; its words own up to it */
+  {
+    id: 'flows', answers: 'road', never: 'energy', troubles: { idle: 'machine', full: 'machine', rest: 'chip' }, changes: ['machine', 'package', 'chip', 'blocks'], says: {
+      whole: { from: ['along', 'alongSpeed', 'takes'], leads: ['machine/stack~flows', 'chip/stack~flows', 'whole/stack~beneath'] },
+      mind: { from: ['along', 'gemma'], leads: ['machine/stack~flows', 'blocks/stack~flows'] },
+      machine: { from: ['along', 'alongSpeed'], leads: ['package/stack~flows', 'mind/stack~flows', 'machine/stack'] },
+      package: { from: ['alone', 'along'], leads: ['chip/stack~flows', 'machine/stack~flows', 'package/stack'] },
+      chip: { from: ['strips', 'alone'], leads: ['blocks/stack~flows', 'machine/stack~flows', 'chip/stack'] },
+      blocks: { from: ['strips'], leads: ['gate/stack~flows', 'machine/stack~flows', 'blocks/stack'] },
+      gate: { from: ['word'], leads: ['switch/stack~flows', 'gate/larger'] },
+      switch: { from: ['strips', 'alongSpeed'], leads: ['atom/stack~flows', 'switch/stack~adds'] },
+      atom: { from: ['strips'], leads: ['mind/stack~flows', 'atom/stack~beneath'] }
     }
   }
 ];

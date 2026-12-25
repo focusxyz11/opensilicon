@@ -22,7 +22,8 @@ export default {
       turn: 'Give most of the calculators away. Does anybody miss them? Now pull {answers} up, and look again.',
       asks: [
         'What does one block do?',
-        'What does a real one look like?'
+        'What does a real one look like?',
+        'Could chips hold the whole mind?'
       ],
       keeps: 'The kinds of block a chip has, and how few of them work at once.',
       guess: 'Where each thing lies, for no floor plan is published; that six tenths of it calculate; and that calculators go from the outside in. How close memory can lie was taken from another maker’s chip.'

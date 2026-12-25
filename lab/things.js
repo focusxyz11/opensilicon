@@ -45,7 +45,11 @@ export const THINGS = {
   'package/stack~beneath': 'memory lowest road rest piece',
   'chip/stack~beneath': 'banks ways adders bank',
   'blocks/stack~beneath': 'ways controls adders answer gate',
-  'blocks/larger~beneath': 'ways controls line adders answer place here there'
+  'blocks/larger~beneath': 'ways controls line adders answer place here there',
+  'machine/stack~flows': 'chips group answer chip',
+  'package/stack~flows': 'chip empty links die',
+  'chip/stack~flows': 'memory adders lanes part',
+  'blocks/stack~flows': 'learned adder passes out gate'
 };
 /* What a thing leads to, by its place and key, only where there is something to say. tries: what can be done to it, one of
    the sliders (kit/frame.js); asks: the big question it raises, if it is another than the one that stands at its place;
@@ -170,7 +174,21 @@ export const LINKS = {
   'beneath.blocks.line': { asks: 'efficiency', also: ['chip/stack~beneath.adders'] },
   'beneath.blocks.place': { also: ['chip/stack~beneath.adders'] },
   'beneath.blocks.here': { asks: 'time', also: ['blocks/larger~adds.time'] },
-  'beneath.blocks.there': { asks: 'time', also: ['blocks/larger~adds.row', 'package/stack~adds.memory'] }
+  'beneath.blocks.there': { asks: 'time', also: ['blocks/larger~adds.row', 'package/stack~adds.memory'] },
+  'flows.machine.chips': { tries: 'chips', asks: 'efficiency', also: ['package/stack~flows.chip'] },
+  'flows.machine.group': { tries: 'chips', asks: 'fluid', also: ['mind/stack.layers'] },
+  'flows.machine.answer': { tries: 'answers', asks: 'time', also: ['blocks/stack~flows.passes'] },
+  'flows.package.chip': { also: ['machine/stack~flows.chips', 'package/stack.chip'] },
+  'flows.package.empty': { asks: 'geometry', also: ['package/stack.memory', 'chip/stack~flows.memory'] },
+  'flows.package.links': { also: ['machine/stack~flows.answer', 'package/stack.road'] },
+  'flows.chip.memory': { also: ['chip/stack.memory', 'blocks/stack~flows.learned'], asks: 'geometry' },
+  'flows.chip.adders': { also: ['blocks/stack~flows.adder', 'chip/stack.logic'] },
+  'flows.chip.lanes': { also: ['blocks/stack~flows.passes', 'package/stack~flows.links'] },
+  'flows.blocks.learned': { asks: 'fluid', also: ['blocks/stack.memory', 'package/stack.memory'] },
+  'flows.blocks.adder': { also: ['blocks/larger.step', 'blocks/stack~adds.adders'] },
+  'flows.blocks.passes': { also: ['chip/stack~flows.lanes', 'blocks/larger.answer'] },
+  'flows.blocks.out': { also: ['package/stack~flows.links'] },
+  'flows.blocks.gate': { also: ['gate/larger.output'] }
 };
 
 import { ADDRESSES, FINDINGS, find } from './atlas.js';

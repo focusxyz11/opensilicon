@@ -15,9 +15,11 @@
    then, and that as much of its memory can be used as of today's. The mind has 16 bits to a number, as everywhere in the lab. */
 
 import { figure } from './data/facts.js';
+import { warmestOf } from './warm.js';
 
 const F = (id, k) => figure(id, k).value, C = k => F('memory-on-the-chip-only', k), HANDS = 3;   // to the next group, and twice among its own
-export const STAGES = F('gemma-4-31b', 'layers'), HOLDS = C('holds') / 1000, POWER = C('power'), AREA = F('chips-in-strips', 'wide') * F('chips-in-strips', 'long');   // groups, one for each layer; GB on a chip; W; mm²
+export const STAGES = F('gemma-4-31b', 'layers'), HOLDS = C('holds') / 1000;   // groups, one for each layer; GB on a chip
+const POWER = C('power'), AREA = F('chips-in-strips', 'wide') * F('chips-in-strips', 'long');   // W; mm²
 export const CHIPS = [5, 6, 8, 12, 16].map(each => each * STAGES);   // from as few as hold the mind to as many in a group as the largest such machine has
 const MIND = F('one-mind', 'size'), SAID = F('answer-in-memory', 'word') * F('answer-in-memory', 'words') / 1e6, USABLE = F('answer-in-memory', 'usable') / 100;   // GB, as in engines/today.js
 export const roomFor = chips => Math.floor((chips * HOLDS * USABLE - MIND) / SAID);   // answers that find room beside the mind
@@ -26,10 +28,12 @@ const partsFor = (numbers, layers, chips, many = 1) => { const each = chips / la
 const total = p => Object.values(p).reduce((a, b) => a + b, 0), M = k => F('seventy-billion-in-a-row', k);
 const REST = (1 / F('words-from-a-row', 'words') - total(partsFor(M('numbers'), M('layers'), M('chips')))) / M('layers') * STAGES;   // s for a word
 
-/* the same things as todayAt (engines/today.js) says */
+const AWAKE = F('word-measured', 'awake'), WARM = warmestOf(POWER * F('nvidia-h100', 'die') / AREA);   // W that the law gives every package for being on; °C: each chip's heat leaves through a roof of its own
+
+/* the same things as todayAt (engines/today.js) says. Every chip is on, whatever it does */
 export function flowsAt({ answers, chips }) {
   const room = roomFor(chips), n = Math.min(answers, room), waits = Math.max(0, 1 - n / STAGES);
-  return { n, room, part: { ...partsFor(MIND * 1e9 / 2, STAGES, chips, Math.max(1, n / STAGES)), rest: REST }, packages: chips, idle: 100 * waits, power: POWER, limit: most => (answers > room ? 'full' : waits > 0.5 ? 'idle' : most) };
+  return { n, room, kept: 0, leaves: 0, part: { ...partsFor(MIND * 1e9 / 2, STAGES, chips, Math.max(1, n / STAGES)), rest: REST }, packages: chips, idle: 100 * waits, more: POWER - AWAKE, warm: WARM, limit: most => (answers > room ? 'full' : waits > 0.5 ? 'idle' : most) };
 }
 
 export default {
