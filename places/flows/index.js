@@ -30,6 +30,14 @@ export function view([x0, y0, x1, foot], { most, least, middle: mid, unit }) {
   return { span: (RIGHT - LEFT) * 1.09 * K * unit / wide, center: [(LEFT + RIGHT) / 2 * K, FLOAT + 0.3 * K, (BACK - 0.2 + FRONT) / 2 * deep * K], tilt: TILT, turn: 0, wide, deep, at: [wide > x1 - x0 ? (x0 + x1) / 2 : Math.max(x0 + wide / 2, Math.min(x1 - wide / 2, mid)), (y0 + y1) / 2] };
 }
 
+/* calls `done` when the finger or the mouse that has just taken hold lets go; false if it was the arrow keys, which never do */
+export function whileHeld(done) {
+  if (globalThis.event?.type !== 'pointerdown') return false;
+  const ends = ['pointerup', 'pointercancel'], up = () => { ends.forEach(k => removeEventListener(k, up)); done(); };
+  ends.forEach(k => addEventListener(k, up));
+  return true;
+}
+
 let now_ = null;   // the picture that is seen just now, for the hand (createHand)
 export function createField(stage, kit) {
   const { THREE, scene } = stage, group = new THREE.Group(), b = createBuilder(stage, kit, group, MORE), at = (...box) => box.map(v => v * K), add = (tone, ...box) => b.add(tone, ...at(...box));
@@ -132,7 +140,7 @@ export function createField(stage, kit) {
   }
   function labels() {
     const names = labelsOf('blocks', 'flows'), end = RIGHT + 0.3, l = (id, z, more) => ({ id, text: names[id], at: placed(end, 0.2, z), on: true, beside: true, ...more }), f = fillOf(), gauge = { id: 'share', text: say('share', f) };
-    if (small) return [{ ...gauge, at: placed(0, 0.1, GAUGE + 0.25), down: true }];
+    if (small) return [{ ...gauge, at: placed(HALF - 2.6, 0.3, GAUGE), on: true }];
     if (near) return [{ ...gauge, at: placed(-HALF + 2, 0.3, GAUGE), on: true }];
     return [{ id: 'number', text: names.number, at: placed(LEFT + 1.4, 0.3, zOf(0) + LANE - 0.2) }, { id: 'adder', text: names.adder, at: placed(xOf(one.c) - 0.1, 0.55, zOf(0) - 0.3) }, l('sum', zOf(4)), l('share', GAUGE, gauge), ...(stopped.size ? [{ id: 'mend', text: say('mend'), is: 'does', do: () => stopped.clear(), at: placed(end, 0.2, zOf(2)), on: true, beside: true }] : [])];
   }
@@ -158,7 +166,8 @@ export function createField(stage, kit) {
     if (!hit || hit.key === 'share') return null;
     const across = hit.key !== 'sum', where = ray => { const [O, D] = local(ray.o, ray.d), p = onLevel(O, D, 0.4); return p && (across ? p[0] / PX : p[2] / PZ); };
     let was = where({ o, d });
-    return ray => { const to = where(ray); if (to === null || was === null) return; if (Math.abs(to - was) > 1e-4) { held = true; rests = PAUSE; beat = clampBeat(beat + to - was); was = to; } held = false; };
+    held = whileHeld(() => { held = false; });
+    return ray => { const to = where(ray); if (to === null || was === null || Math.abs(to - was) < 1e-4) return; rests = PAUSE; beat = clampBeat(beat + to - was); was = to; };
   }
   const api = {
     group, update, telling, labels, spots, pick, grab, flip() {}, values: fillOf,

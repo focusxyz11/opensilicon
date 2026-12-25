@@ -14,6 +14,7 @@ import { MACHINES, PLACES } from '../../lab/atlas.js';
 import { PULL } from '../../lab/sliders.js';
 import { first, onLevel } from '../../kit/touch.js';
 import { labelsOf, part, word } from '../../words/index.js';
+import { whileHeld } from './index.js';
 
 const N = 1e6, UP = 1.6e5, HERE = PLACES.find(p => p.id === 'chip').zoom, MADE = MACHINES.findIndex(m => m.id === 'flows');   // as places/die/trip.js
 const PALE = { bed: '#b4b1a9', board: '#c7c4bb', strip: '#cbc2a8', field: '#bfbbb1', rib: '#c9c5bb', centre: '#bab6ac', edge: '#a29e95', tile: '#c3c0b6', bare: '#b9b6ad', said: '#dfae5c', refused: '#8d8a83', cream: '#d3cab0', mark: '#2a2c33' };
@@ -55,7 +56,7 @@ export function createAcross(stage, kit) {
   const balls = createBalls(stage, group, LANES * 4, 'moves', 0.3);
 
   /* gone: how many chips the first answer has come through, each chip half before and half after its middle; here: which chip is seen; slid: how far the picture still has to go to it */
-  let gone = -0.62, here = 0, slid = 0, want = 1, chips = CHIPS[0], asked = 1, lies = spread.run({ chips, answers: 1 }).values, mind = lies.mind, said = lies.said, pale = 0, tells = null, held = false, rests = 0, shown = 0, small = false, close = null, hurry = 0, seen = 0, each = 0, stands = false, moving = false;
+  let gone = -0.62, here = 0, slid = 0, want = 1, chips = CHIPS[0], asked = 1, lies = spread.run({ chips, answers: 1 }).values, mind = lies.mind, said = lies.said, pale = 0, quiet = null, tells = null, held = false, rests = 0, shown = 0, small = false, close = null, hurry = 0, seen = 0, each = 0, stands = false, moving = false;
   const lit = new Float32Array(STAGES), wrap = v => ((v % STAGES) + STAGES) % STAGES, off = f => wrap(f - here + STAGES / 2) - STAGES / 2;   // from the middle of the chip that is seen, in groups
   const now = () => fronts(gone, want).map(off), near = () => now().reduce((a, d) => (Math.abs(d) < Math.abs(a) ? d : a), 99);
   const FAR = SEEN / PITCH + 0.02;       // so far from the middle a row of numbers is still in the picture
@@ -80,6 +81,8 @@ export function createAcross(stage, kit) {
     moving = level > 1.95 && !paused && !still;
     if (still && !stands) { gone = here - 0.18; stands = true; } else if (moving) { stands = false; step(Math.min(dt, 0.1)); }
     slid = held ? slid : slid * (still ? 0 : Math.exp(-dt / 0.22)); if (Math.abs(slid) < 1e-3) slid = 0;
+    /* pulled over the edge: when the hand has let go that chip comes to the middle, and the numbers with it */
+    if (quiet !== null && !held && (quiet += dt) > 0.3) { quiet = null; const d = near(); if (Math.abs(d) > 0.54 && Math.abs(d) < 1) { here += Math.sign(d); slid += Math.sign(d); } }
     const list = now(), rise = smooth(1.3, 1.8, level);
     /* the chips: a strip is lit while the numbers are over it */
     for (const c of three) {
@@ -150,20 +153,19 @@ export function createAcross(stage, kit) {
     if (hit.key === 'chain') return ray => { const p = onLevel(ray.o, ray.d, UP + 0.28 * N), i = p && tileOf(p); if (i !== null && i !== undefined && i !== here) { go(i); gone = i - 0.18; rests = PAUSE; } };
     const where = ray => onLevel(ray.o, ray.d, UP + RIDE * N)?.[0] / N;
     let was = where({ o, d });
-    if (Math.abs(near()) > FAR) gone = here + Math.max(-FAR, Math.min(FAR, was / PITCH));   // none is on it just now: one comes to the hand
+    held = whileHeld(() => { held = false; });
     return ray => {
       const to = where(ray); if (!Number.isFinite(to) || !Number.isFinite(was)) return;
-      const next = near() + (to - was) / PITCH;
-      if (next < -FAR || next > FAR || here + next < -0.55 || here + next > STAGES - 0.45) return;
-      gone += (to - was) / PITCH; was = to; rests = PAUSE;
-      /* over the edge: the next chip comes to the middle, and the numbers with it */
-      if (Math.abs(next) > 0.56) { const by = Math.sign(next); here += by; slid += by; }
+      if (Math.abs(near()) > FAR) gone = here + Math.max(-FAR, Math.min(FAR, was / PITCH));   // none is on it just now: one comes to the hand
+      /* as far as the picture goes, and neither before the first group nor behind the last */
+      const d = near(), next = Math.max(-FAR, -0.55 - here, Math.min(FAR, STAGES - 0.45 - here, d + (to - was) / PITCH));
+      gone += next - d; was += (next - d) * PITCH; rests = PAUSE; quiet = 0;
     };
   }
   function labels() {
     if (shown < 1) return [];
     const names = labelsOf('chip', 'flows'), l = (id, x, y, z, more) => ({ id, text: names[id], at: [x * N, UP + y * N, z * N], w: 1, ...more }), f = fill(), all = { id: 'chain', text: say('all', f) }, wider = asked > want ? more() && { id: 'next', text: say('more', { k: String(more()) }), is: 'does', do: lay().do, w: 1 } : asked < PULL.answers.max && { id: 'next', text: say('one'), is: 'does', do: () => tells?.('answers', asked + 1), w: 1 };
-    if (small) return wider ? [{ ...wider, at: [0, UP + 0.2 * N, (FRONT + 0.1) * N], down: true }] : [];
+    if (small) return wider ? [{ ...wider, at: [0, UP + 0.7 * N, BACK * N] }] : [];
     return [...(wider ? [{ ...wider, at: [-(WIDE + GAP) / 2 * N, UP + 0.7 * N, (BACK + 2.2) * N] }] : []), ...(1 - lies.mind > 0.12 ? [l('said', SEEN + 0.4, 0.3, BACK + DEEP * 0.82, { beside: true, on: true })] : []), l('field', -11.1, 1, BACK + DEEP * 0.25, { on: true }), l('memory', 5, 1, BACK + DEEP * 0.25, { on: true }), l('next', WIDE / 2 + GAP / 2, 0.4, BACK + 2.2), { ...l('chain', SEEN + 0.4, 0.3, CHAIN + STEP * 2.5, { beside: true, on: true }), ...all }];
   }
   const place = { group, update, holds, pick, grab, labels, bars: () => [], telling, spots, values: () => { const { n, ...more } = fill(); return more; },

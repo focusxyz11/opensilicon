@@ -98,7 +98,7 @@ test('one word lights one group; the hand pulls it over the edge into the next, 
   const box = a.spots().find(s => s.id === 'row').boxes[0], ray = mm => ({ o: [mm * 1e6, box[2] + 9e7, (box[4] + box[5]) / 2], d: [0, -1, 0] }), pull = a.grab(ray(0));
   pull(ray(10)); a.update(SEEN_AT); assert.equal(a.now().here, 7); assert.ok(Math.abs(a.now().gone - 7 - 10 / 31.6) < 1e-6);
   for (let i = 0; i < 20; i++) a.update(SEEN_AT); assert.ok(Math.abs(a.now().gone - 7 - 10 / 31.6) < 1e-6, 'it waits for the hand');
-  pull(ray(19)); a.update(SEEN_AT); assert.equal(a.now().here, 8, 'over the edge');
+  pull(ray(19)); a.update(SEEN_AT); assert.equal(a.now().here, 7, 'not under the hand'); for (let i = 0; i < 12; i++) a.update(SEEN_AT); assert.equal(a.now().here, 8, 'over the edge');
   /* a group is gone to by a click, and by itself the one that is seen is passed again */
   const tile = a.spots().find(s => s.id === 'chain').boxes[0], hit = a.pick([tile[0] + 2e6, tile[3] + 9e7, tile[4] + 4e5], [0, -1, 0], V); assert.equal(hit.key, 'chain'); hit.act.do(); assert.equal(a.now().here, 0);
   a.after(1); a.update(SEEN_AT); assert.ok(a.now().on); a.after(8); a.update(SEEN_AT); assert.equal(a.now().on, false); assert.match(a.telling().text, /waits/);
