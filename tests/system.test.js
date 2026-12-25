@@ -295,6 +295,7 @@ test('there is little to read, and it stays little', () => {
   assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/blocks.js', 'engines/adder.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/blocks/'))]) < 60, 'the Block, by itself');
   assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/blocks.js', 'engines/waiting.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/queue/'))]) < 60, 'and what it is about');
   assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/beneath-inside.js', 'engines/under.js', 'engines/data/beneath.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/beneath/'))]) < 60, 'and what lies under a bank');
+  for (const own of [['places/flows/index.js', 'engines/onward.js'], ['places/flows/across.js', 'engines/spread.js', 'engines/flows.js']]) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/flows-inside.js', 'places/stack/parts.js', ...own]) < 60, `where numbers flow, ${own[0]}`);
   /* so do the Chip's own three ways of being drawn, each a work by itself */
   for (const own of [['places/die/cut.js'], ['places/die/road.js', 'places/die/trip.js', 'engines/trip.js'], ['places/dark/index.js', 'engines/dark.js', 'words/en/chip-idea.js']]) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/chip.js', 'places/stack/parts.js', ...own]) < 60, `the Chip, ${own[0]}`);
   /* and the Atom's, of which the free electrons and their step lie in a folder of their own */

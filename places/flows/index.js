@@ -134,12 +134,12 @@ export function createField(stage, kit) {
     const names = labelsOf('blocks', 'flows'), end = RIGHT + 0.3, l = (id, z, more) => ({ id, text: names[id], at: placed(end, 0.2, z), on: true, beside: true, ...more }), f = fillOf(), gauge = { id: 'share', text: say('share', f) };
     if (small) return [{ ...gauge, at: placed(0, 0.3, GAUGE), on: true }];
     if (near) return [{ ...gauge, at: placed(-HALF + 2, 0.3, GAUGE), on: true }];
-    return [l('number', zOf(0) + LANE), l('adder', zOf(2)), l('sum', OUT), l('share', GAUGE, gauge), ...(stopped.size ? [{ id: 'mend', text: say('mend'), is: 'does', do: () => stopped.clear(), at: placed(end, 0.2, zOf(3) + 0.35), on: true, beside: true }] : [])];
+    return [l('number', zOf(0) + LANE), { id: 'adder', text: names.adder, at: placed(xOf(one.c) - 0.1, 0.55, zOf(0) - 0.3) }, l('sum', OUT), l('share', GAUGE, gauge), ...(stopped.size ? [{ id: 'mend', text: say('mend'), is: 'does', do: () => stopped.clear(), at: placed(end, 0.2, zOf(3) + 0.35), on: true, beside: true }] : [])];
   }
-  /* its things, each a list of boxes */
+  /* its things, each a list of boxes: of the adders one in the last row, over which there is room for its name */
   const cellBox = m => [xOf(m.c) - 0.66, xOf(m.c) + 0.44, Y, Y + 0.44, zOf(m.r) - 0.34, zOf(m.r) + 0.5], rowBox = r => [LEFT + 0.1, xOf(ALONG - 1) + SIDE, Y, Y + 0.6, zOf(r) + LANE - 0.22, zOf(r) + LANE + 0.17], columnBox = c => [xOf(c) + SIDE - 0.2, xOf(c) + SIDE + 0.2, Y, Y + 0.7, zOf(0) - 0.2, OUT + 0.4], gaugeBox = [-HALF, HALF, Y, Y + 0.24, GAUGE - 0.26, GAUGE + 0.26];
-  const IN = 3, ACROSS = 4, one = cells[IN * ALONG + ACROSS], keepBox = m => [xOf(m.c) - 0.6, xOf(m.c) - 0.6 + 0.2 + 0.13 * Math.sqrt(keptBy(m.r)[m.c]), Y, Y + 0.52, zOf(m.r) - 0.24, zOf(m.r) + 0.4];
-  const things = () => ({ number: [rowBox(IN)], adder: [cellBox(one)], kept: [keepBox(one)], sum: [columnBox(ACROSS)], share: [gaugeBox] });
+  const one = cells[2], keepBox = m => [xOf(m.c) - 0.6, xOf(m.c) - 0.6 + 0.2 + 0.13 * Math.sqrt(keptBy(m.r)[m.c]), Y, Y + 0.52, zOf(m.r) - 0.24, zOf(m.r) + 0.4];
+  const things = () => ({ number: [rowBox(0)], adder: [cellBox(one)], kept: [keepBox(one)], sum: [columnBox(ALONG - 1)], share: [gaugeBox] });
   const boxOf = v => { const a = placed(v[0], v[2], v[4]), c = placed(v[1], v[3], v[5]); return a.flatMap((x, i) => [x, c[i]]); };
   const stop = m => ({ says: () => say(stopped.has(`${m.r},${m.c}`) ? 'goOn' : 'stop'), do: () => flip(m.r, m.c) });
   const spots = () => Object.entries(things()).map(([id, own]) => { const boxes = own.map(boxOf); return { id, name: id === 'kept' ? null : id, boxes, at: middle(boxes), fill: fillOf(), act: id === 'adder' ? stop(one) : null, entire: id === 'share' }; });

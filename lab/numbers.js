@@ -13,6 +13,7 @@ import { word } from '../words/index.js';
 import { PULL, pulled, volts, wide, count, span, sig2 } from './sliders.js';
 import { controls, MOST, PIECES } from '../engines/data/beneath.js';
 import { STAGES, CHIPS, roomFor } from '../engines/flows.js';
+import spread from '../engines/spread.js';
 import onward, { ROWS, ALONG } from '../engines/onward.js';
 import { LOWEST, OFTEN, MOST_WARM } from '../engines/warm.js';
 import { madeAs, START } from '../engines/made.js';
@@ -82,8 +83,10 @@ const beneathNumbers = (answers, high = LOWEST, ways = visitorsOwn().ways ?? MOS
 };
 /* under one of its banks (engines/under.js): what one reading takes, what one takes in memory that adds, how many answers make up for it, and how many one reading serves */
 const underNumbers = (ways, own) => { const u = runEngine(under, { ways, own }).values, ms = v => `${v.toFixed(1)} ms`; return { underOnce: ms(u.here), underAgain: ms(u.there), underAll: ms(u.there), underTurns: String(u.turns), underRoom: String(u.room) }; };
+/* what the chips of that machine keep and do, for so many answers (engines/spread.js), and one field of adders in one of them, for so many words at once */
+const inFlow = (answers, chips, words = 1) => { const s = runEngine(spread, { answers, chips }).values, o = runEngine(onward, { words }).values, percent = v => `${Math.round(100 * v)}%`; return { mindTakes: percent(s.mind), saidTakes: percent(s.said), asked: String(answers), work: String(s.work), wait: String(chips - s.work), beats: String(o.beats), used: String(o.used), rows: String(ROWS), atWork: String(ROWS) }; };
 /* a field of adders that hand on (engines/onward.js): the beats one answer takes to cross the drawn one, and Google's */
-const onwardNumbers = () => { const f = k => figure('handed-on', k).value, least = CHIPS[0]; return { chipHolds: `${figure('memory-on-the-chip-only', 'holds').value} MB`, mindSize: `${figure('one-mind', 'size').value} GB`, chips: String(least), groups: String(STAGES), inGroup: String(least / STAGES), others: String(least - least / STAGES), nextChips: String(CHIPS[1]), nextRoom: String(roomFor(CHIPS[1])), ownRoom: String(roomFor(least)), oneBeats: String(runEngine(onward).values.beats), tpuBeats: String(runEngine(onward, { rows: f('rows'), along: f('along') }).values.beats), field: String(ROWS * ALONG) }; };
+const onwardNumbers = () => { const f = k => figure('handed-on', k).value, least = CHIPS[0]; return { chipHolds: `${figure('memory-on-the-chip-only', 'holds').value} MB`, flowMind: `${figure('one-mind', 'size').value} GB`, chips: String(least), groups: String(STAGES), inGroup: String(least / STAGES), others: String(least - least / STAGES), nextChips: String(CHIPS[1]), nextRoom: String(roomFor(CHIPS[1])), ownRoom: String(roomFor(least)), ...inFlow(1, least), oneBeats: String(runEngine(onward).values.beats), tpuBeats: String(runEngine(onward, { rows: f('rows'), along: f('along') }).values.beats), field: String(ROWS * ALONG) }; };
 /* one row of it (engines/bank.js), all of it used, and as little as can be */
 const rowNumbers = () => { const all = runEngine(bank).values, sip = runEngine(bank, { bites: 1 }).values; return { rowHolds: all.used.toLocaleString('en-US'), rowNs: `${all.ns} ns`, rowBites: String(BITES), rowOpen: `${OPEN} ns`, rowClose: `${CLOSE} ns`, rowShare: `${Math.round(all.works)}%`, sipNs: `${sip.ns} ns`, sipDearer: String(sig2(all.each / sip.each)) }; };
 /* the package from inside, with today's road or the visitor's (engines/pack.js) */

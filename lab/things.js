@@ -184,7 +184,7 @@ export const LINKS = {
   'flows.blocks.adder': { asks: 'whole', also: ['blocks/larger.step', 'blocks/idea.adders'] },
   'flows.blocks.kept': { asks: 'fluid', also: ['package/stack.memory', 'blocks/larger~adds.memory'] },
   'flows.blocks.sum': { also: ['blocks/larger~adds.total', 'blocks/larger.answer'] },
-  'flows.blocks.share': { asks: 'time', also: ['blocks/idea.adders'] }
+  'flows.blocks.share': { tries: 'words', asks: 'time', also: ['blocks/idea.adders'] }
 };
 
 import { ADDRESSES, FINDINGS, find } from './atlas.js';
