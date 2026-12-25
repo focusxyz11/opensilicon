@@ -21,7 +21,7 @@ import looking, { CROWD, LOOKS, seenBy } from '../engines/looking.js';
 import flip from '../engines/flip.js';
 import tries, { MOST, asInput, spread } from '../engines/tries.js';
 import road from '../engines/road.js';
-import line from '../engines/line.js';
+import line, { evenly } from '../engines/line.js';
 
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a}, expected ${b}`);
 
@@ -83,13 +83,13 @@ test('a memory can be too short and too long, and with too few looks none is rig
   for (let m = 1; m <= 60; m++) assert.ok(lost(m, 30, 2) > 0.05, `${m}`);
 });
 
-test('a line of machines dwindles when it only checks, breaks when it never does, and can grow in between', () => {
-  const at = (checking, slip) => judge(line, { checking, slip }), sizes = r => r.made.map(m => m.parts);
-  const dwindles = at(0.6, 0.05), breaks = at(0, 0.05), grows = at(0.25, 0.05);
+test('a line of machines dwindles with hands too steady, breaks when it grows as fast as it can, and can grow in between', () => {
+  const at = (grows, slip) => judge(line, { slip, ...evenly(grows) }), sizes = r => r.made.map(m => m.parts);
+  const dwindles = at(2, 0.01), breaks = at(2.1, 0.05), grows = at(1.5, 0.06);
   assert.ok(sizes(dwindles).at(-1) < sizes(dwindles)[0] && dwindles.made.every(m => m.works) && !dwindles.passes);
-  assert.ok(!breaks.made.at(-1).works && breaks.made.length + breaks.never.length === 8 && !breaks.passes);
+  assert.ok(breaks.made.some(m => m.works === false) && breaks.made.at(-1).never && breaks.made.length === 6 && !breaks.passes);
   assert.ok(grows.passes && sizes(grows).every((n, i, a) => !i || n > a[i - 1]));
-  assert.ok(at(0, 0.01).passes, 'careful hands need no checking: there is more than one way');
+  assert.ok(at(1.5, 0.045).passes && at(1.5, 0.1).passes, 'steady hands that check little, or clumsy ones that check much: there is more than one way');
 });
 
 test('a copied mind: in exact bodies it writes at once, in loose ones only after practice, and loose ones take less', () => {
