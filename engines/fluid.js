@@ -6,7 +6,7 @@
    Where the world jumps nobody knows the year, so it has to do in every one of them. All of it is a model of ours, in round numbers;
    the gain of a fixed part is the order measured for single jobs, kept small. Old repo: src/engines/fixedfluid.js. */
 
-export const YEARS = 12, GAIN = 50, BUILD = 0.5, MOST = 8, SHORTEST = 1.2, DONE = 0.95, ENERGY = 0.5, JUMP = 0.55;   // BUILD: years of an all fluid machine's work, to build one that is all fixed
+export const YEARS = 12, GAIN = 50, BUILD = 0.5, MOST = 8, SHORTEST = 1.2, DONE = 0.95, ENERGY = 0.5, JUMP = 0.45;   // BUILD: years of an all fluid machine's work, to build one that is all fixed
 const ramp = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); }, STEP = 1 / 20, N = Math.round(YEARS / STEP);
 /* where the middle of the work lies, in heights of the band: it drifts; it jumps, in some year; it goes away and comes back */
 export const WORLDS = [t => -0.25 * ramp(0, 4, t) - ramp(2.5, 7, t) - 0.6 * ramp(8.5, 11.5, t), (t, jump = YEARS / 2) => (t < jump ? 0 : -JUMP), t => 0.45 * ramp(8, 11, t) - 1.2 * ramp(0.5, 5.5, t)];

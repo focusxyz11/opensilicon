@@ -18,6 +18,7 @@ const cut = (s, t) => { const k = s.built.findLastIndex(b => b <= t); s.built = 
 const kept = s => { const on = s.ids.map((id, k) => k).filter(k => s.ids[k] !== s.gone); return { built: on.map(k => s.built[k]), fixed: on.map(k => s.fixed[k]), ids: on.map(k => s.ids[k]) }; };
 /* what is too much, in the place of the line that says it is not there yet */
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
+const dragging = text => queueMicrotask(() => { const e = document.querySelector('.ask-drag'); if (e && e.textContent !== text) e.textContent = text; });
 
 export default {
   engine, two: true, better: null,
@@ -43,6 +44,7 @@ export default {
       const a = ends[k], b = ends[k + 1], day = days[k], low = day - 0.5, high = low + f, over = t => clamp(world(t) + 0.5, low, high), under = t => clamp(world(t) - 0.5, low, high);
       if (f > 0) {
         for (const [p, q] of parts) { const from = Math.max(a, p), to = Math.min(b, q); if (to <= from) continue; area(from, to, under, over, P.ink, 0.86); { const up = world((from + to) / 2) > day, lost = t => idleOf(world(t) - day, f), [x, y] = up ? [t => top(t) - lost(t), top] : [bottom, t => bottom(t) + lost(t)]; area(from, to, x, y, '#f5f2eb', 1); area(from, to, x, y, P.hot, 0.2); const pts = Array.from({ length: 61 }, (_, q) => from + (to - from) * q / 60).filter(t => lost(t) > 0.004).map(t => [X(t), Y((up ? top : bottom)(t))]); if (pts.length > 1) g.line(pts, P.hot, 2.6); } }
+        for (const [p, q] of parts) { const from = Math.max(a, p), to = Math.min(b, q); if (to > from) { area(from, to, over, () => high, P.hot, 0.06); area(from, to, () => low, under, P.hot, 0.06); } }   // and as much of it as is turned away has nothing to do
         g.frame(X(a), Y(high), X(b) - X(a), f * U, P.ink, 1.2, 0.55);
         g.box(X(a), Y(high), Math.min(X(b) - X(a), B.w * BUILD / YEARS), f * U, P.warm);   // what it took to build it, on the same measure
       }
@@ -75,12 +77,20 @@ export default {
     if (fixed[0] * U > 24 && X(ends[1] / 2) - X(BUILD) > 60) lab(X(BUILD) + 10, Y(bottom(0) + fixed[0]) + 9, say('labels.fixed'), 'l', true, '#f5f2eb');
     if (fixed[0] > 0 && X(ends[1]) - B.x > 66) lab(B.x, Y(bottom(0)) + 5, say('labels.building'));
     lab(B.x, line + 12, say('labels.now')); lab(B.x + B.w, line + 12, say('labels.then', { n: YEARS }), 'r');
-    if (wide) lab(B.x - 12, Y(world(0)) - 8, say('labels.energy'), 'r');
+    /* what is lost, by its two names, at the piece that is pulled, or where most of it is: the work, and the place that does not fit it */
+    const loss = built.map((t, k) => idleOf(world(ends[k + 1] - 1e-3) - days[k], fixed[k]) * (ends[k + 1] - t)), at = ids.findIndex((id, k) => h.held === `line${id}` && loss[k] > 0), k = at < 0 ? loss.indexOf(Math.max(...loss)) : at;
+    if (loss[k] > 0) {
+      const end = X(ends[k + 1]) - 6, down = world(ends[k + 1] - 1e-3) < days[k], m = (X(built[k]) + X(ends[k + 1])) / 2, start = i.world === 1 && st.jump > built[k] ? X(st.jump) : X(built[k]), off = x => idleOf(world(on(x)) - days[k], fixed[k]), room = w => (end - w - 4 < start + (i.world === 1 ? 6 : 0) ? 0 : off(end - w) * U);
+      const pink = [end - 80, end].map(x => { const t = on(x), e = down ? bottom(t) : top(t), q = e + (down ? 1 : -1) * off(x); return [Y(Math.max(e, q)), Y(Math.min(e, q))]; }), a = Math.max(...pink.map(e => e[0])), b = Math.min(...pink.map(e => e[1]));   // where it is broad enough for a word
+      if (room(80) > 0 && b - a > 16) lab(end, (a + b) / 2 - 7, say('labels.lost'), 'r', false, P.hot); else if (wide && down && i.world !== 1) lab(end, Y(bottom(ends[k + 1] - 1e-3)) + 5, say('labels.lost'), 'r', false, P.hot);
+      if (room(56) > 18 && (end - 60 > m + 12 || !down)) lab(end, down ? Y(days[k] - 0.5 + fixed[k]) + 6 : Y(days[k] - 0.5) - 18, say('labels.idle'), 'r');
+    }
+    if (i.world === 1) dragging(say('labels.drag'));
     h.way(B.x + B.w, Y(most + 0.5) - 26, say('labels.any'), 'chip/stack.logic', 'r');
     const wy = Math.max(under + 6, Y(bottom(0)) + 28); c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(say('labels.one')).width + 10; c.restore();
     g.box(B.x - 2, wy - 1, w, 19, i.world === 1 ? '#f3ead9' : '#f5f2eb');   // the lines down to the years do not run through it
     h.way(B.x, wy, say('labels.one'), 'blocks/stack~adds.adders');
-    const away = o.values.away > 1 - DONE, much = o.values.energy > ENERGY;
-    if (!o.passes) saying(say(`labels.${away && much ? 'both' : away ? 'away' : much ? 'much' : 'years'}`));
+    const late = o.values.away > 1 - DONE, much = o.values.energy > ENERGY;
+    if (!o.passes) saying(say(`labels.${late && much ? 'both' : late ? 'away' : much ? 'much' : 'years'}`));
   })
 };

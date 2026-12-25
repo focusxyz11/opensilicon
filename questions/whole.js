@@ -6,13 +6,14 @@ import engine, { asInput, BEST, COUNTERS, FAILS, GOAL, MOST, PLAIN, SUPPLIES, TR
 import { hands } from '../kit/hands.js';
 import { oneIn, whole } from '../kit/say.js';
 
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), HALL = 5.4, NEAR = 0.25, SHOWN = 0.4;   // how far the crowd can reach, in plain parts
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), HALL = 5.4, NEAR = 0.25, SHOWN = 0.5;   // how far the crowd can reach, in plain parts
 /* a crowd in a half circle, in widths of a part: the room its counters take, and how far n parts reach beyond it, as a hand
    pulls it, a little at a time */
-const roomOf = counters => [1.25, 1.85, 2.35][(counters - 1) / 2], reach = n => 1 + 0.61 * (Math.sqrt(n) - 1), odd = n => 2 * Math.round((n - 1) / 2) + 1, sizeOf = part => (PLAIN / part) ** 0.25, partOf = size => clamp(PLAIN / size ** 4, BEST, WORST);
+const roomOf = counters => [1.4, 1.85, 2.35][(counters - 1) / 2], reach = n => 1 + 0.61 * (Math.sqrt(n) - 1), odd = n => 2 * Math.round((n - 1) / 2) + 1, sizeOf = part => (PLAIN / part) ** 0.25, partOf = size => clamp(PLAIN / size ** 4, BEST, WORST);
 /* a small crowd is drawn larger, so that it fills its hall; as it grows, all of it is drawn smaller, a little at a time. How
-   far it reaches on the page, as a share of the hall, from how far it reaches in plain parts, and back */
-const shown = far => (far / HALL) ** SHOWN, farOf = share => HALL * clamp(share, 0, 1) ** (1 / SHOWN);
+   far it reaches on the page, as a share of the hall, from how far it reaches in plain parts, and back; top: what fills the
+   hall, more than that where counters came to a crowd that filled it already, for nobody is sent away */
+const shown = (far, top) => Math.min(1, far / top) ** SHOWN, farOf = (share, top) => top * clamp(share, 0, 1) ** (1 / SHOWN);
 const crowdOf = r => clamp(((r - 1) / 0.61 + 1) ** 2, 1, MOST);
 function seatsOf(crowd, counters) {
   const n = odd(crowd), r0 = roomOf(counters), wide = reach(crowd), rows = Math.max(1, Math.floor(wide + 0.15)), at = Array.from({ length: rows }, (_, k) => (rows > 1 ? r0 + 0.5 + (wide - 1) * k / (rows - 1) : r0 + wide - 0.5)), all = at.reduce((a, b) => a + b, 0), seats = [];
@@ -32,6 +33,7 @@ function shows(s, i) {
   for (let k = 0, found = false; k < TRIES; k++) { const t = (s.at + k) % TRIES, o = tryOf(t, all, s.turn); if (o.out.slice(0, n).filter(Boolean).length !== 1) continue; if (o.wrong) return t; if (!found) { one = t; found = true; } }
   return one;
 }
+const roughly = p => (p < 1e-3 && p > 0 ? 1 / +(1 / p).toPrecision(1) : p);   // nobody counts that far
 /* what is missing, where the line says it is not there yet and no number does */
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
 const dragging = text => queueMicrotask(() => { const e = document.querySelector('.ask-drag'); if (e && e.textContent !== text) e.textContent = text; });
@@ -40,16 +42,16 @@ export default {
   engine, two: true, better: null,
   get start() { const kept = H.begin(); if (kept) return kept; const again = H.s.turn % 2; H.s.at = opening(H.s.turn); return [(again ? 8 : 4) / 48, 0]; },
   input: (u, v) => { const s = H.state(u, v), seats = seatsOf(s.crowd, s.counters); return { part: partOf(s.size), counters: s.counters, shared: s.turn % 2 ? FAILS : 0, ...asInput(groupsOf(seats, s.cuts), s.broken.filter(j => j < seats.length)) }; },
-  read: (o, say, i) => ({ reads: [[oneIn(o.values.whole).replaceAll(' ', '\u00a0'), 'whole', o.values.whole >= GOAL], [oneIn(+i.part.toPrecision(2)), 'part'], [whole(o.values.price), 'price']], score: null, said: say('labels.gave', { n: whole(o.values.copies), price: whole(o.values.price) }) }),
+  read: (o, say, i) => ({ reads: [[oneIn(roughly(o.values.whole)).replaceAll(' ', '\u00a0'), 'whole', o.values.whole >= GOAL], [oneIn(+i.part.toPrecision(2)), 'part'], [whole(o.values.price), 'price']], score: null, said: say('labels.gave', { n: whole(o.values.copies), price: whole(o.values.price) }) }),
   draw: H.draw((g, o, say, i, h) => {
     const { c, P, B, lab } = g, st = h.s, wide = B.w > 560, rows = wide ? 5 : 10, cols = TRIES / rows, cell = B.w / cols, by = B.y + B.h - rows * cell, base = by - 46, hall = Math.min(base - B.y - 18, B.w / 2 - 4), cx = B.x + B.w / 2;
     const seats = seatsOf(st.crowd, st.counters), n = seats.length, groups = groupsOf(seats, st.cuts), broken = st.broken.filter(j => j < n), all = { part: i.part, counters: i.counters, shared: i.shared, groups, broken };
     const go = (k, to, held) => h.ease(k, to, h.held === held ? 1e-6 : 0.1);   // at once what the hand holds, and all else in its own time
-    const size = go('size', st.size, 'better'), room = go('room', h.held === 'counters' ? st.room : roomOf(st.counters), 'counters'), far = go('reach', reach(st.crowd), 'crowd'), wideness = room + far, R = hall * shown(size * wideness), q = R / wideness, r1 = Math.min(0.34 * q, 15), round = (0.4 + 0.22 * clamp((8 - crowdOf(far)) / 4, 0, 1)) * q, spot = (r, along) => [cx - r * Math.cos(Math.PI * along), base - r * Math.sin(Math.PI * along)];
+    const size = go('size', st.size, 'better'), room = go('room', h.held === 'counters' ? st.room : roomOf(st.counters), 'counters'), far = go('reach', reach(st.crowd), 'crowd'), wideness = room + far, top = st.top = ['crowd', 'better'].includes(h.held) ? st.top : go('top', Math.max(HALL, st.size * (roomOf(st.counters) + reach(st.crowd)))), R = hall * shown(size * wideness, top), q = R / wideness, r1 = Math.min(0.34 * q, 15), round = (0.4 + 0.22 * clamp((8 - crowdOf(far)) / 4, 0, 1)) * q, spot = (r, along) => [cx - r * Math.cos(Math.PI * along), base - r * Math.sin(Math.PI * along)];
 
     /* the ground: every try there was */
     g.box(B.x, by, B.w, rows * cell, P.ink, 0.86);
-    for (let t = 0; t < TRIES; t++) if (tryOf(t, all, st.turn).wrong) g.box(B.x + Math.floor(t / rows) * cell, by + t % rows * cell, cell, cell, P.hot);
+    let holes = 0; for (let t = 0; t < TRIES; t++) if (tryOf(t, all, st.turn).wrong && ++holes) g.box(B.x + Math.floor(t / rows) * cell, by + t % rows * cell, cell, cell, P.hot);
     const holds = h.ease('holds', o.passes ? 1 : 0, 0.3); if (holds > 0) g.line([[cx - B.w / 2 * holds, by], [cx + B.w / 2 * holds, by]], P.accent, 3);   // it can be stood on, all the way
     const now = tryOf(st.at, all, st.turn), mark = [B.x + (Math.floor(st.at / rows) + 0.5) * cell, by + (st.at % rows + 0.5) * cell];
 
@@ -80,17 +82,17 @@ export default {
     h.hold('try', { at: mark, on: [B.x - 6, by - 14, B.w + 12, rows * cell + 28], jumps: true, by: [cell, cell], to: ([x, y], s) => { s.at = clamp(Math.floor((x - B.x) / cell), 0, cols - 1) * rows + clamp(Math.floor((y - by) / cell), 0, rows - 1); } });
     g.ring(...mark, cell / 2 + 5, '#f5f2eb', 5); g.ring(...mark, cell / 2 + 5, P.accent, 2.6);
     /* wider: more parts of the same kind; the other end: the same parts, larger and better; the middle: more who count */
-    const most = (counters, size_) => crowdOf(HALL / size_ - roomOf(counters)), knobs = [[cx - R, base], [cx + R, base], [cx, base - (room - NEAR) * q]], across = r => hall * shown(size * (r + wideness - room)) * (r - NEAR) / (r + wideness - room);
-    h.hold('counters', { at: knobs[2], on: [cx - 20, knobs[2][1] - 20, 40, Math.max(34, room * q + 8)], by: [0, q / 2], to: ([, y], s) => { let [a, b] = [roomOf(1), roomOf(COUNTERS)]; for (let k = 0; k < 24; k++) { const m = (a + b) / 2; if (across(m) < base - y) a = m; else b = m; } const r = (a + b) / 2; s.room = r; s.counters = [1, 3, 5].reduce((a, b) => (Math.abs(roomOf(b) - r) < Math.abs(roomOf(a) - r) ? b : a)); s.crowd = Math.min(s.crowd, most(s.counters, s.size)); } });
-    h.hold('better', { at: knobs[0], by: [q / 5, 0], to: ([x], s) => { const u = roomOf(s.counters) + reach(s.crowd); s.size = clamp(farOf((cx - x) / hall) / u, sizeOf(WORST), Math.min(sizeOf(BEST), HALL / u)); } });
-    h.hold('crowd', { at: knobs[1], by: [q / 5, 0], to: ([x], s) => { s.crowd = Math.min(crowdOf(farOf((x - cx) / hall) / s.size - roomOf(s.counters)), most(s.counters, s.size)); } });
+    const knobs = [[cx - R, base], [cx + R, base], [cx, base - (room - NEAR) * q]], across = r => hall * shown(size * (r + far), top) * (r - NEAR) / (r + far);
+    h.hold('counters', { at: knobs[2], on: [cx - 20, knobs[2][1] - 20, 40, Math.max(34, room * q + 8)], by: [0, q / 2], to: ([, y], s) => { let [a, b] = [roomOf(1), roomOf(COUNTERS)]; for (let k = 0; k < 24; k++) { const m = (a + b) / 2; if (across(m) < base - y) a = m; else b = m; } const r = (a + b) / 2; s.room = r; s.counters = [1, 3, 5].reduce((a, b) => (Math.abs(roomOf(b) - r) < Math.abs(roomOf(a) - r) ? b : a)); } });
+    h.hold('better', { at: knobs[0], by: [q / 5, 0], to: ([x], s) => { const u = roomOf(s.counters) + reach(s.crowd); s.size = clamp(farOf((cx - x) / hall, top) / u, sizeOf(WORST), Math.min(sizeOf(BEST), top / u)); } });
+    h.hold('crowd', { at: knobs[1], by: [q / 5, 0], to: ([x], s) => { s.crowd = crowdOf(farOf((x - cx) / hall, top) / s.size - roomOf(s.counters)); } });
     knobs.forEach(k => g.knob(...k));
 
     /* the names */
     if (wide) { lab(cx - rim - 16, base - 8, say('labels.better'), 'r'); lab(cx + rim + 16, base - 8, say('labels.more')); }
     else { lab(Math.max(B.x, cx - R - 8), base + 16, say('labels.better')); lab(Math.min(B.x + B.w, cx + R + 8), base + 16, say('labels.more'), 'r'); }
-    lab(cx + 9, base + 18, say(i.counters > 1 ? 'labels.counters' : 'labels.counter'));
-    lab(B.x, B.y + B.h + 5, say('labels.tries', { n: TRIES })); lab(B.x + B.w, B.y + B.h + 5, say('labels.wrong'), 'r', false, P.hot);
+    const between = (knobs[2][1] + 10 + base - r1) / 2; if (i.counters === 1 && base - r1 - knobs[2][1] > 26) lab(cx, between - 7, say('labels.counter'), 'c'); else lab(cx + 9, base + 18, say(i.counters > 1 ? 'labels.counters' : 'labels.counter'));
+    lab(B.x, B.y + B.h + 5, say('labels.tries', { n: TRIES })); if (holes) lab(B.x + B.w, B.y + B.h + 5, say('labels.wrong'), 'r', false, P.hot);
     const [xl, xr, wy] = wide ? [cx - hall - 44, cx + hall + 44, base - hall * 0.55] : [B.x, B.x + B.w, B.y - 22], [al, ar] = wide ? ['r', 'l'] : ['l', 'r'];
     if (i.shared) lab(cx, base - rim - 32, say(st.cuts.length ? 'labels.supplies' : 'labels.one', { n: st.cuts.length + 1 }), 'c', true);
     if (i.shared) h.way(xl, wy, say('labels.supply'), 'machine/real.supply', al); else h.way(xl, wy, say('labels.eight'), 'machine/stack.package', al);
