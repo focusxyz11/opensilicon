@@ -51,7 +51,8 @@ export default {
     });
     /* the days it is built */
     g.line([[X(0), line], [X(YEARS), line]], P.faint, 1.2);
-    if (i.world === 1) for (let k = 0, from = -1; k <= JUMPS.length; k++) { const bad = k < JUMPS.length && o.years[k].away > 1 - DONE; if (bad && from < 0) from = k; if (!bad && from >= 0) { g.box(X(YEARS * from / JUMPS.length), line - 3, B.w * (k - from) / JUMPS.length, 6, P.hot, 0.75); from = -1; } }   // years in which it had better not jump
+    const thick = h.ease('thick', !o.passes && o.values.away <= 1 - DONE && o.values.energy <= ENERGY ? 7 : 3, 0.15);   // thicker when they are all that is wrong
+    if (i.world === 1) for (let k = 0, from = -1; k <= JUMPS.length; k++) { const bad = k < JUMPS.length && o.years[k].away > 1 - DONE; if (bad && from < 0) from = k; if (!bad && from >= 0) { g.box(X(YEARS * from / JUMPS.length), line - thick, B.w * (k - from) / JUMPS.length, 2 * thick, P.hot, 0.85); from = -1; } }   // years in which it had better not jump
     const lasts = h.ease('lasts', o.passes ? 1 : 0, 0.3); if (lasts > 0) g.line([[X(0), line], [X(YEARS * lasts), line]], P.accent, 3);   // it lasts, all the way
     const on = t => clamp((t - B.x) / B.w * YEARS, 0, YEARS);
     h.hold('again', { at: null, on: [B.x, line - 20, B.w, 40], near: ([x, y]) => Math.abs(y - line) < 20 && free(built, on(x)), press: (s, p) => { const t = p ? on(p[0]) : next; if (t !== null && free(s.built, t)) cut(s, t); } });
@@ -71,26 +72,25 @@ export default {
       if (id === st.gone) g.ring(x, line, 7, P.accent, 2, 0.5); else g.knob(x, line);
     });
     /* the cliff */
-    if (i.world === 1) { const x = X(st.jump), a = Y(top(0)), b = Y(bottom(YEARS)), y = (a + b) / 2, left = st.jump > YEARS * 0.7; h.hold('jump', { at: [x, y], on: [x - 20, y - 36, 40, 72], by: [B.w / 48, 0], to: ([x], s) => { s.jump = clamp(on(x), 0.3, YEARS - 0.3); } }); g.line([[x, b], [x, line - 4]], P.accent, 1.4, [2, 5], 0.8); g.handle([[x, a], [x, b]]); g.box(x + (left ? -88 : 12), b + 6, 76, 18, '#f5f2eb'); lab(x + (left ? -14 : 14), b + 8, say('labels.jump'), left ? 'r' : 'l'); }
+    if (i.world === 1) { const x = X(st.jump), a = Y(top(0)), b = Y(bottom(YEARS)), y = (a + b) / 2, left = st.jump > YEARS * 0.7; h.hold('jump', { at: [x, y], on: [x - 20, y - 36, 40, 72], by: [B.w / 48, 0], to: ([x], s) => { s.jump = clamp(on(x), 0.3, YEARS - 0.3); } }); g.line([[x, b], [x, line - 4]], P.accent, 1.4, [2, 5], 0.8); g.handle([[x, a], [x, b]]); g.box(x + (left ? -74 : 12), b + 6, 62, 18, '#f5f2eb'); lab(x + (left ? -14 : 14), b + 8, say('labels.jump'), left ? 'r' : 'l'); }
     /* the names: what is fixed on the dark, what the first piece took, and beside the band, where it leaves room, the two in the lab */
-    const span = (wide ? 210 : 196) / B.w * YEARS, over = f => all.filter((_, k) => f(k / 4)), most = i.world === 1 ? hi : Math.max(...over(t => t >= YEARS - span), ...built.map((_, k) => (ends[k + 1] > YEARS - span ? days[k] - 1 + fixed[k] : -9))), under = Y(Math.min(...over(t => t <= span)) - 0.5);
-    if (fixed[0] * U > 24 && X(ends[1] / 2) - X(BUILD) > 60) lab(X(BUILD) + 10, Y(bottom(0) + fixed[0]) + 9, say('labels.fixed'), 'l', true, '#f5f2eb');
-    if (fixed[0] > 0 && X(ends[1]) - B.x > 66) lab(B.x, Y(bottom(0)) + 5, say('labels.building'));
+    const span = (wide ? 210 : 196) / B.w * YEARS, over = f => all.filter((_, k) => f(k / 4)), most = i.world === 1 ? hi : Math.max(...over(t => t >= YEARS - span), ...built.map((_, k) => (ends[k + 1] > YEARS - span ? days[k] - 1 + fixed[k] : -9))), under = Y(Math.min(...over(t => t <= 72 / B.w * YEARS)) - 0.5), roomy = built.findIndex((t, k) => fixed[k] * U > 24 && (X(ends[k + 1]) - X(t)) / 2 - B.w * BUILD / YEARS > 60);
+    if (roomy >= 0) lab(X(built[roomy] + BUILD) + 10, Y(days[roomy] - 0.5 + fixed[roomy]) + 9, say('labels.fixed'), 'l', true, '#f5f2eb');
+    if (wide) lab(B.x - 12, Y(world(0)) - 8, say('labels.fluid'), 'r');
+    if (fixed[0] > 0 && X(ends[1]) - B.x > 66) lab(B.x, under + 5, say('labels.building'));
     lab(B.x, line + 12, say('labels.now')); lab(B.x + B.w, line + 12, say('labels.then', { n: YEARS }), 'r');
-    let lower = 0;
-    /* what is lost, by its two names, at the piece that is pulled, or where most of it is: the work, and the place that does not fit it */
-    const loss = built.map((t, k) => idleOf(world(ends[k + 1] - 1e-3) - days[k], fixed[k]) * (ends[k + 1] - t)), at = ids.findIndex((id, k) => h.held === `line${id}` && loss[k] > 0), k = at < 0 ? loss.indexOf(Math.max(...loss)) : at;
+    /* what is lost, by its two names, at the piece that is pulled, or where most of it is, and they stay there as long as they can: the work, and the place that does not fit it */
+    const loss = built.map((t, k) => idleOf(world(ends[k + 1] - 1e-3) - days[k], fixed[k]) * (ends[k + 1] - t)), broad = k => k >= 0 && loss[k] / (ends[k + 1] - built[k]) * U > 14, was = ids.indexOf(st.named), pulled = ids.findIndex(id => h.held === `line${id}`), k = broad(was) ? was : broad(pulled) ? pulled : loss.indexOf(Math.max(...loss));
+    st.named = ids[k];
     if (loss[k] > 0) {
       const end = X(ends[k + 1]) - 6, down = world(ends[k + 1] - 1e-3) < days[k], m = (X(built[k]) + X(ends[k + 1])) / 2, start = i.world === 1 && st.jump > built[k] ? X(st.jump) : X(built[k]), off = x => idleOf(world(on(x)) - days[k], fixed[k]), room = w => (end - w - 4 < start + (i.world === 1 ? 6 : 0) ? 0 : off(end - w) * U);
       const pink = [end - 80, end].map(x => { const t = on(x), e = down ? bottom(t) : top(t), q = e + (down ? 1 : -1) * off(x); return [Y(Math.max(e, q)), Y(Math.min(e, q))]; }), a = Math.max(...pink.map(e => e[0])), b = Math.min(...pink.map(e => e[1]));   // where it is broad enough for a word
-      if (room(80) > 0 && b - a > 16) lab(end, (a + b) / 2 - 7, say('labels.lost'), 'r', false, P.hot); else if (down && i.world !== 1) { const y = Y(bottom(ends[k + 1] - 1e-3)) + 5; if (y + 18 < line - 8) { lab(end, y, say('labels.lost'), 'r', false, P.hot); if (end - 80 < B.x + 160) lower = y + 21; } }
+      if (room(80) > 0 && b - a > 16) lab(end, (a + b) / 2 - 7, say('labels.lost'), 'r', false, P.hot); else if (down && i.world !== 1) { const y = Y(bottom(ends[k + 1] - 1e-3)) + 5; if (y + 18 < line - 8) { lab(end, y, say('labels.lost'), 'r', false, P.hot); } }
       if (room(56) > 18 && (end - 60 > m + 12 || !down)) lab(end, down ? Y(days[k] - 0.5 + fixed[k]) + 6 : Y(days[k] - 0.5) - 18, say('labels.idle'), 'r');
     }
     if (i.world === 1) dragging(say('labels.drag'));
     h.way(B.x + B.w, Y(most + 0.5) - 26, say('labels.any'), 'chip/stack.logic', 'r');
-    const wy = Math.max(lower, under + 6, Y(bottom(0)) + 28); c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(say('labels.one')).width + 10; c.restore();
-    g.box(B.x - 2, wy - 1, w, 19, i.world === 1 ? '#f3ead9' : '#f5f2eb');   // the lines down to the years do not run through it
-    h.way(B.x, wy, say('labels.one'), 'blocks/stack~adds.adders');
+    h.way(B.x + B.w / 2 - (wide ? 0 : 16), line + 12, say('labels.one'), 'blocks/stack~adds.adders', 'c');   // under the years, where no line runs through it
     const late = o.values.away > 1 - DONE, much = o.values.energy > ENERGY;
     if (!o.passes) saying(say(`labels.${late && much ? 'both' : late ? 'away' : much ? 'much' : 'years'}`));
   })
