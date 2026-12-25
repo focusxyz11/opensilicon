@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { PLACES, LAYERS, DIVE, ADDRESSES, FOLLOWED, FINDINGS, FOLLOWS, MACHINES, MADE, QUESTIONS, HOME, STACK, alike, askAt, asksOf, onStack, placesOf, find, standing } from '../lab/atlas.js';
 import { NONE, changes, sliderAt } from '../lab/sliders.js';
 import { hashOf } from '../kit/ways.js';
-import { thingsAt } from '../lab/things.js';
+import { linksOf, raisedBy, splitThing, thingsAt } from '../lab/things.js';
 import { elsewhere } from '../kit/visit.js';
 import { map } from '../lab/map.mjs';
 import { valuesAt, aSecond, PULL, waitAt } from '../lab/numbers.js';
@@ -228,6 +228,14 @@ test('no question owns a place: several wait in each, most are met in several, a
     const won = (card.two ? grid.flatMap(u => grid.map(v => [u, v])) : grid.map(u => [u, 0.5])).filter(([u, v]) => judge(card.input(u, v)).passes);
     assert.ok(won.length, `${q.id} cannot be met`);
     for (const [u, v] of [card.start, won[0]]) { const i = card.input(...[u, v].concat(0.5).slice(0, 2)), r = card.read(judge(i), (k, f) => word(`questions.${q.id}.${k}`, f), i); assert.ok(r.reads.length && typeof r.said === 'string', q.id); for (const [n, k] of r.reads) { assert.ok(n); say(`reads.${k}`); } }
+  }
+});
+
+test('a question is raised by things, and leads back to them: at every place it stands a thing there asks it, and one way out of its picture ends at a thing that does', () => {
+  for (const p of PLACES) for (const q of p.asks ?? []) assert.ok(raisedBy(q).some(to => find(splitThing(to).address).place === p.id), `${p.id}: nothing here raises ${q}`);
+  for (const { id } of QUESTIONS) {
+    const ways = [...read(`questions/${id}.js`).matchAll(/'(\w+\/\w+(?:~\w+)?)\.(\w+)'/g)].filter(([, at, thing]) => thingsAt(at).includes(thing));
+    assert.ok(ways.some(([, at, thing]) => linksOf(at, thing).asks === id), `${id}: no way out of its picture ends at a thing that raises it`);
   }
 });
 

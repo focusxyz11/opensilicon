@@ -87,7 +87,7 @@ export default {
     /* the names */
     lab(rx, ry + tall + 16, say('labels.bits', { n: whole(i.bits) }), 'l', true, i.bits < ASKED ? P.hot : P.ink);
     if (n > 1) h.way(clamp(rx + o.pieces[1].from * cell, rx + 200, rx + long - 100), ry + tall + 16, say('labels.join'), 'blocks/larger.carry', 'c');
-    h.way(B.x + B.w / 2, B.y - 26, say('labels.all'), 'blocks/larger.digit', 'c');
+    h.way(B.x + B.w / 2, B.y - 26, say('labels.all'), 'blocks/larger.answer', 'c');
     /* a name lies beside its thing, wherever it is free there: never across the knob, nor out of the square; over a square that is too small for it */
     const free = (places, w) => places.find(([x, y]) => x >= left0 + 2 && x + w <= left0 + S - 2 && y >= sy + 2 && y + 16 <= sy + S && !(out && x < out[0] + 13 && x + w > out[0] - 13 && y < out[1] + 13 && y + 16 > out[1] - 13)), left0 = wrongAt ? wrongAt[2] : left;
     const over = (x, w) => clamp(x - w / 2, left0 + 3, left0 + S - w - 3);   // in the middle over it, and still in the square

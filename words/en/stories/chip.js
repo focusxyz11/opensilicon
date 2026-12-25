@@ -16,7 +16,7 @@ export default {
     try: 'Lower the voltage. Which chips go dark first, and why those?'
   },
   logic: {
-    is: 'Adders and multipliers, thousands in every core. Each can take new numbers at every tick of the clock.',
+    is: 'Adders and multipliers, thousands in every core. They are built for that and nothing else; which numbers they get can change at every tick of the clock.',
     now: '{busy} are at work. The others wait for numbers from [[memory]].',
     without: 'A chip could keep numbers and pass them on, and never find out anything.'
   },
@@ -94,7 +94,7 @@ export default {
   },
   work: {
     is: 'Everything the chip has been given to do, from left to right. Left of the line one step waits for the last, so only one [[block|cluster]] can do it. Right of it, all of them can take a part.',
-    now: 'Blue is done.',
+    now: 'Blue is done. Nothing on the chip knows what it is for.',
     without: 'The chip would be warm for nothing.',
     guess: 'How much of a job has to wait. It is different for each, so the line is yours to move.'
   },
