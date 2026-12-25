@@ -400,6 +400,13 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .bar i::after { right: 0; }
 .bar span { position: absolute; left: 0; top: 0; font-size: 13px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; padding: 1px 6px 2px; border-radius: 4px; background: color-mix(in srgb, var(--paper) 88%, transparent); }
 
+/* what a hand can hold on a plate: a knob like the slider's, with the way it goes. Its room is larger than it is */
+.grip { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; cursor: ns-resize; touch-action: none; visibility: hidden; } .grip[data-way=floor] { cursor: grab; } .grip.held { cursor: grabbing; }
+.grip::before { content: ''; position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; }
+.grip::after { content: '↕'; position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; box-sizing: border-box; border: 2.5px solid var(--paper); border-radius: 50%; background: var(--accent); color: var(--paper); font: 600 16px/22px Inter, system-ui, sans-serif; text-align: center; transition: scale 0.16s; }
+.grip[data-way=floor]::after { content: '↔'; } .grip:hover::after, .grip.held::after { scale: 1.16; }
+.grip span { position: absolute; left: 26px; top: -12px; padding: 1px 7px 2px; border-radius: 4px; background: var(--paper); font: 600 14px/20px Inter, system-ui, sans-serif; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.16s; } .grip.held span { opacity: 1; } .grip.left span { left: auto; right: 26px; }
+
 /* the big question that stands over the picture, as itself */
 .big-ask { appearance: none; position: absolute; left: 50%; top: 62px; translate: -50% 0; width: min(700px, calc(100% - 80px)); padding: 6px 20px 8px; border: 0; border-radius: 8px; background: none; font: 400 30px/1.12 'Instrument Serif', Georgia, serif; color: var(--ink); text-align: center; text-wrap: balance; cursor: pointer; opacity: 0; visibility: hidden; }
 .big-ask::before { content: ''; pointer-events: none; position: absolute; z-index: -1; inset: -34px -90px -30px; background: radial-gradient(closest-side, color-mix(in srgb, var(--sky) 88%, transparent) 40%, transparent); }

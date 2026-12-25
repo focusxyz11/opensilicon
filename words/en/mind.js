@@ -15,7 +15,7 @@ export default {
         'All it has learned is numbers. Each is kept in {bits}, a row of yes and no, and together they take {mindSize}. For every word all of them have to come over one road. Coarser numbers are less to bring. The sums stay as many.',
         'The price: now and then it says another word than it would have, {others} in a hundred just now. That is not always a worse one. No layer under this one knows what a word is.'
       ],
-      turn: 'Make it coarser, step by step. When would you say that it is another mind?',
+      turn: 'Press [[the layers|layers]] down by their blue knob, step by step. When would you say that it is another mind?',
       asks: [
         'How does it choose the word?',
         'What has to be read for one word?',
