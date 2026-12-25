@@ -123,7 +123,7 @@ export function createAcross(stage, kit) {
   }
   const holds = (zoom, level, made) => made === MADE && Math.abs(zoom - HERE) < 0.004 && level > 1.35 && level <= 2.4;
 
-  const say = (id, more) => word(`flows.chain.${id}`, more), percent = v => `${Math.round(100 * v)}%`, fill = () => ({ chips: PULL.chips.show(chips), groups: String(STAGES), inGroup: String(lies.each), at: String(here + 1), work: String(lies.work), wait: String(chips - lies.work), n: String(want), asked: String(asked), mindTakes: percent(lies.mind), saidTakes: percent(lies.said) });
+  const say = (id, more) => word(`flows.chain.${id}`, more), percent = v => `${Math.round(100 * v)}%`, fill = () => ({ chips: PULL.chips.show(chips), groups: String(STAGES), inGroup: String(lies.each), at: String(here + 1), chipsWork: String(lies.work), chipsWait: String(chips - lies.work), n: String(want), asked: String(asked), mindTakes: percent(lies.mind), saidTakes: percent(lies.said) });
   /* the next larger machine, while there is one */
   const more = () => CHIPS[CHIPS.indexOf(chips) + 1];
   /* what happens now, for the chip that is seen */

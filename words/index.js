@@ -50,7 +50,10 @@ const over = (base, more) => Object.fromEntries(Object.entries(base).map(([k, v]
 export const everyString = (v, f) => (typeof v === 'string' ? f(v) : Array.isArray(v) ? v.map(x => everyString(x, f)) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, everyString(x, f)])));
 
 /* turn to a language. 'test' is a stand-in: every string in brackets, so a word that is not from here shows itself */
-export async function speak(code) {
+export async function speak(code) { await turnTo(code); if (typeof matchMedia === 'function' && matchMedia('(hover: none)').matches) now = byFinger(now); }
+/* a finger does not click: what a word of the mouse is there, lab.touch says */
+export const byFinger = words => { const to = words.lab.touch; return everyString(words, s => s.replace(new RegExp(`\\b(${Object.keys(to).join('|')})\\b`, 'g'), w => to[w])); };
+async function turnTo(code) {
   if (code === 'test') { now = everyString(ENGLISH, s => `⟦${s}⟧`); language = code; return; }
   if (!LANGUAGES.includes(code) || code === 'en') { now = ENGLISH; language = 'en'; return; }
   const from = async (dir, keys) => Object.fromEntries(await Promise.all(keys.map(async k => [k, (await import(`./${code}/${dir}${k}.js`).catch(() => ({}))).default])));

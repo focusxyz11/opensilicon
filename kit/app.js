@@ -138,7 +138,7 @@ function tell() {
   const needs = lowestOf().filter(v => v > 0);
   numbers = { ...valuesAt({ ...answer, answers: set.answers, change: aim.made ? {} : changeIn(0), reads, batch, least: Math.min(...needs), most: Math.max(...needs) }), ...Object.fromEntries(Object.values(PULL).map(s => [s.id, s.show(now[s.id])])), followed: follow, ...mine };
   job = jobAt(set.far);
-  words.values(numbers, now);
+  words.values(numbers, now, aim.made ? null : { layers: changed(), says: moved().length ? yoursAs() : '' });
   closer.values(numbers, now);
 }
 function pull(k, v) {
@@ -989,7 +989,7 @@ function tick(now) {
   { const l = fresh && labels.find(l => l.thing === fresh); if (l) l.fresh = true; }
   doing_ = labels.filter(l => l.is === 'does');
   frame.setLabels(labels, plate && cut, spine.taken());
-  frame.setBars((B?.bars ?? []).map(b => ({ ...b, w: b.w * (1 - near) })));
+  frame.setBars((B?.bars ?? []).map(b => ({ ...b, w: b.w * (1 - near) })), plate && cut);
   { const g = settled && up > 0.5 && !whole && !close && read < 0.02 && ask < 0.02 && !lawless ? stack.grip(deep) : null; grips.tick(g?.k === stands_ ? g : null, g ? stack.yOf(deep) : 0, g ? set[g.k] : null, dt); }
   if (++beat % 3 === 0 && !ask) look();
 

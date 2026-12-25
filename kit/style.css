@@ -98,9 +98,9 @@ body.reading .page > .crossing { pointer-events: none; }
 .page .page-thing .guessed, .page .page-also { font-size: 0.85em; color: var(--quiet); }
 .page .page-ways a { padding: 3px 0; color: var(--accent-ink); text-decoration: none; } .page .page-ways a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .page .page-ways { display: flex; flex-wrap: wrap; gap: 0 1.4em; font-size: 0.88em; }
-.asks { margin: 1.5em 0 1.3em; }
-.asks p { margin: 0 0 0.2em; font-size: 0.8em; color: var(--quiet); }
-.page .asks button { font-weight: 500; }
+.page-asks { margin: 1.5em 0 1.3em; }
+.page-asks p { margin: 0 0 0.2em; font-size: 0.8em; color: var(--quiet); }
+.page .page-asks button { font-weight: 500; }
 .claim .page-source, .page-end details { font-size: 0.8em; line-height: 1.6; color: var(--quiet); }
 .page-end { padding: 12vh 0 36vh; }
 .page-end summary { cursor: pointer; margin-bottom: 0.6em; }
@@ -516,6 +516,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body.near .spine { visibility: hidden; } .spine { z-index: 1; }   /* no words' ground lies over its marks */
   .foot { left: 20px; right: 20px; bottom: 10px; grid-template-columns: 1fr; gap: 8px; }
   .levels, .controls { grid-area: auto / 1; width: 100%; padding: 0; }
+  .levels { order: 1; } body.near .levels { display: none; }   /* the dial lies at the very foot: there it stays, however much the slider over it has to say; close to a thing its room is the story's */
   .control { --run: 27px; --lines: 2; --top: 52px; } .race { margin-top: 2px; } body.whole .control { min-height: calc(var(--top) + var(--heads) + var(--machines) * var(--run)); }
   .run { padding: 1px 0 2px; }
   .run i { margin-top: 2px; }
