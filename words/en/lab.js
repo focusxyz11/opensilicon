@@ -169,6 +169,8 @@ export default {
     asChanged: 'As you changed it',
     judged: 'One package:',
     judgedAll: 'Judged by:',
+    judgedAt: 'One package, {n} answers:',
+    altered: '{name}, changed',
     another: 'Click to judge by something else',
     none: 'no words',
     machines: 'Which machine',
@@ -216,9 +218,10 @@ export default {
   /* the dare over the race (lab/dare.js), by what it is judged by; once met: with more change than it takes, with just enough and another layer left, with just enough */
   dare: {
     ask: { speed: 'Same work, twice the words?', energy: 'Same work, half the joules?', cost: 'Same work, half the money?', slips: 'Same work, twice the years?' },
+    asked: { speed: '{n} answers, twice the words?', energy: '{n} answers, half the joules?', cost: '{n} answers, half the money?', slips: '{n} answers, twice the years?' },
     less: 'Done. With less change?',
-    more: 'Done. Another layer too?',
-    elsewhere: 'Now at another layer?',
+    more: 'Done. Another way too?',
+    elsewhere: 'Now another way?',
     done: 'Done, with just enough.',
     price: { speed: 'But {now} words a second, not {was}', energy: 'But {now} joules a word, not {was}', cost: 'But a million words cost {now}, not {was}', slips: 'But an unseen error every {now} years, not {was}', heat: 'But {now} where it is warmest, not {was}' }
   },

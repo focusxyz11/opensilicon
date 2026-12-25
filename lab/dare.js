@@ -41,12 +41,12 @@ function tooFar(id, made, answers, k, v) {
   return nearer !== start && (from - at) * (from - less) > 0 && isMet(id, waitAt(answers, made, { [k]: nearer }), waitAt(answers, made));
 }
 /* what stands over the race: { text, goal, met, price }, or null where it cannot be met. moved: what a hand has changed, { road: 10 },
-   and by: the layer that is; won: the layers by which this visitor has met it already, as `measure.machine.layer` */
+   and by: the layer that is; tells: whether it has to say how many answers that work is, for no slider there does; won: the layers by which this visitor has met it already, as `measure.machine.layer` */
 export const wonAs = (id, made, layer) => `${id}.${MACHINES[made].id}.${layer}`;
-export function dareAt({ id, made, now, was, moved, by, won }) {
+export function dareAt({ id, made, now, was, moved, by, won, tells }) {
   const n = was.answers, ways = waysTo(id, made, n);
   if (!ways.length) return null;
   const met = !!by && isMet(id, now, was), left = ways.some(l => l !== by && !won.includes(wonAs(id, made, l))), begun = ways.some(l => won.includes(wonAs(id, made, l))), changes_ = Object.entries(moved);
-  const say = !met ? (begun && left && !by ? 'elsewhere' : `ask.${id}`) : changes_.length === 1 && tooFar(id, made, n, ...changes_[0]) ? 'less' : left ? 'more' : 'done';
-  return { goal: goalOf(id, was), met, price: met ? pricePaid(id, now, was) : null, text: word(`lab.dare.${say}`) };
+  const say = !met ? (begun && left && !by ? 'elsewhere' : `${tells && n > 1 ? 'asked' : 'ask'}.${id}`) : changes_.length === 1 && tooFar(id, made, n, ...changes_[0]) ? 'less' : left ? 'more' : 'done';
+  return { goal: goalOf(id, was), met, price: met ? pricePaid(id, now, was) : null, text: word(`lab.dare.${say}`, { n }) };
 }

@@ -31,11 +31,11 @@ export default {
   },
   /* what the picture says just now, and what a hand can do */
   under: {
-    one: 'one answer',
-    answers: '{n} answers',
+    one: 'reading for one answer',
+    answers: 'reading for {n} answers',
     drawn: '{all} answers, {n} drawn',
-    both: '{underOnce} here, {underAll} in memory that adds',
-    short: '{underOnce} here, {underAll} there',
+    both: '≈ {underOnce} here, ≈ {underAll} in memory that adds',
+    short: '≈ {underOnce} here, ≈ {underAll} there',
     furthest: 'no further: beyond {ways} we have no figures',
     least: 'no further: most adders would only wait',
     ahead: 'all {n} done here · there {k} of {n}',
