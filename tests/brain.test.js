@@ -22,10 +22,13 @@ import borrow, { JOINED, LOWEST, lowestFor } from '../engines/borrow.js';
 import { V_TOP } from '../engines/clock.js';
 import { waitAt } from '../lab/numbers.js';
 import { joined, ROW } from '../places/brain/joined.js';
-import { PARTS, NAMED, MEET, CELL, BESIDE, beside, partAt, partsOf, setOf, without, thanOf, changed, judge, servedBy, numbersOf, saysOf } from '../brain/parts.js';
+import { PARTS, NAMED, MEET, CELL, BESIDE, beside, partAt, partsOf, setOf, without, thanOf, changed, judge, servedBy, numbersOf, saysOf, webSays } from '../brain/parts.js';
 import sums, { LINE } from '../places/brain/sums.js';
 import veins, { WATER, FLOW, SLOWEST, tallOf } from '../engines/veins.js';
 import { veined } from '../places/brain/veins.js';
+import { learned, tabletAt, TABLETS } from '../places/brain/learns.js';
+import { createLearner } from '../brain/learner.js';
+import { createMind, easeAt, DAYS, DREAMS } from '../engines/learns.js';
 import beneath from '../places/stack/beneath.js';
 import { higher } from '../places/brain/higher.js';
 import adds from '../places/stack/adds.js';
@@ -50,7 +53,7 @@ test('the brain has the lab\'s own eight layers: each a plate with named parts a
     assert.equal(doors.length, last ? 0 : 1, `${id}: one way down`);
     if (!last) { const { at, scale } = brain.doorOf(i); assert.ok(scale > 0.02 && scale < 0.6 && Math.abs(at[0]) < 50 && Math.abs(at[2]) < 22, `${id}: its door lies on the plate`); assert.ok(W.layers[id].next && W.layers[id].down.length < 44, id); }
     for (const s of p.spots) { assert.ok((s.boxes ?? s.balls).length && s.at.every(Number.isFinite), `${id}.${s.id} lies nowhere`); if (!s.door) { const q = W.parts[id][s.id]; assert.ok(q?.name && q.line && q.story, `${id}.${s.id} says nothing`); assert.ok(q.story.split(/\s+/).length <= 50, `${id}.${s.id} is long`); } if (s.name) assert.ok(W.labels[s.name], `${id}: ${s.name} has no name`); }
-    assert.deepEqual(Object.keys(W.parts[id]).filter(k => !['joined', 'veins'].includes(k)).sort(), p.spots.filter(s => !s.door).map(s => s.id).sort(), `${id}: a story of a thing that is not there`);
+    assert.deepEqual(Object.keys(W.parts[id]).filter(k => !['joined', 'veins', 'small'].includes(k)).sort(), p.spots.filter(s => !s.door).map(s => s.id).sort(), `${id}: a story of a thing that is not there`);
     p.update(1, step); p.update(2, { ...step, far: 0 });
   });
 });
@@ -90,7 +93,7 @@ test('each part that can be borrowed has a place to take it from and one to lie,
   for (const [id, p] of Object.entries(PARTS)) {
     const at = LAYERS[p.layer].id, own = plates[p.layer].spots; assert.equal(partAt(p.layer), id);
     for (const g of p.grips) assert.ok(own.some(s => s.id === g), `${id} is taken by ${g}, which is not there`);
-    for (const k of ['put', 'machine', 'after', 'name', 'keeps', 'guess', 'whole', ...(id === 'veins' ? ['lead'] : ['first', 'package'])]) assert.ok(W.borrow[id][k], `${id}: ${k}`);
+    for (const k of ['put', 'machine', 'after', 'name', 'keeps', 'guess', 'whole', ...(id === 'veins' ? ['lead'] : id === 'web' ? ['start', 'both', 'forgets'] : ['first', 'package'])]) assert.ok(W.borrow[id][k], `${id}: ${k}`);
     for (const f of p.from) assert.ok(FACTS.some(x => x.id === f) || brainFact(f), f);
     for (let n = 1; n <= FITS; n++) for (const supply of [0.12, 0.2, V_TOP]) for (const whole of [true, false]) { const now = { supply, answers: n }, say = spoken(saysOf(id, whole ? null : id, now)).join(' '), fill = numbersOf(id, now); assert.ok(say, `${id} says nothing of ${n}`); for (const [, b] of say.matchAll(/\{(\w+)\}/g)) assert.ok(b in fill, b); assert.ok(judge(id, now).problem >= 0); }
     assert.ok(at);
@@ -181,7 +184,7 @@ test('the water has its price: a pump, a pile as high again, and it may not run 
 
 test('any of the parts lie in one machine, by one law, and it is each part\'s own when it lies alone', () => {
   const near = (a, b, of) => assert.ok(Math.abs(a / b - 1) < 1e-6, `${of}: ${a} is not ${b}`), as = (set, answers, more = {}) => judge(set, { supply: V_TOP, answers, high: FLAT, ...more });
-  assert.equal(MIXES.length, 19); for (const m of MIXES) { assert.equal(setOf(partsOf(m)), m); for (const p of partsOf(m)) assert.deepEqual(partsOf(without(m, p)), partsOf(m).filter(q => q !== p)); }
+  assert.equal(MIXES.length, 39); for (const m of MIXES) { assert.equal(setOf(partsOf(m)), m); for (const p of partsOf(m)) assert.deepEqual(partsOf(without(m, p)), partsOf(m).filter(q => q !== p)); }
   for (const s of ['nonsense', 'gate+cell', 'gate+gate', '+']) assert.equal(partsOf(s), null, s);
   for (const n of [1, 20, 60, FITS]) { near(as('cell', n).all, runEngine(cells, { answers: n }).values.all, 'cell'); near(as('gate', n, { supply: 0.3 }).energy, runEngine(borrow, { supply: 0.3, joined: JOINED, answers: n, machine: 0 }).values.energy, 'gate'); }
   for (const m of MIXES) for (const answers of [1, 20, 60, FITS]) for (const high of [FLAT, 6, HIGHEST]) for (const supply of [0.12, 0.25, V_TOP]) {
@@ -258,3 +261,24 @@ test('every word is whole, no number is typed into one, and every fact has a sou
 });
 
 test('the page itself can be read by the browser', () => { const r = spawnSync(process.execPath, ['--check', fileURLToPath(new URL('../brain/app.js', import.meta.url))], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); });
+
+test('the small mind really learns: what comes too easily costs what it knew, rest brings much of it back, and a mind that hardly changes hardly learns', () => {
+  const [old, his] = ['old', 'his'].map(k => W.borrow.web[k].map(s => s.split(' '))), middle = l => l.sort((a, b) => a - b)[l.length >> 1], SEEDS = [1, 2, 3, 4, 5, 6, 7];
+  const at = (ease, rest) => { const all = SEEDS.map(seed => { const m = createMind({ old, his, seed }), d = m.days(easeAt(ease), Math.round(rest * DREAMS)); assert.equal(d.length, DAYS + 1); assert.equal(d[0].old, m.all[0], 'on the first day it knows all that it knew'); return [d[DAYS].old / m.all[0], d[DAYS].his / m.all[1]]; }); return { old: middle(all.map(q => q[0])), his: middle(all.map(q => q[1])) }; };
+  const eager = at(0.8, 0), rested = at(0.8, 1), stiff = at(0, 0), calm = at(0.35, 0);
+  assert.ok(eager.his > 0.95 && eager.old < 0.8, JSON.stringify(eager)); assert.ok(rested.his > 0.95 && rested.old > eager.old + 0.1, JSON.stringify(rested)); assert.ok(stiff.old === 1 && stiff.his < 0.5, JSON.stringify(stiff)); assert.ok(calm.old > eager.old && calm.his > stiff.his + 0.3, JSON.stringify(calm));
+  /* the same mind on the same days is the same; and whatever it knows, there is a sentence for it */
+  assert.deepEqual(createLearner({ old, his, seed: 5 }).state.at, createLearner({ old, his, seed: 5 }).state.at);
+  const fill = { day: 3, lost: 20 }; for (let a = 0; a <= 1; a += 0.05) for (let b = 0; b <= 1; b += 0.05) for (const day of [0, 3, DAYS]) for (const rest of [true, false]) spoken(webSays({ his: a, old: b }, day, rest)).forEach(say => { assert.ok(say); filled(say, fill, 'web'); });
+});
+
+test('the web comes into the machine\'s Mind and goes again: its words lie on the plate, and the plate is as it was', () => {
+  const p = createStack(stage, kit, TODAY.map((q, i) => (i === 0 ? learned(q) : q))).sets[0][0], ids = () => p.spots.map(s => s.id), was = ids(), [old, his] = ['old', 'his'].map(k => W.borrow.web[k].map(s => s.split(' '))), mind = createLearner({ old, his, seed: 3 });
+  mind.set(0.8, 0, 0); for (let i = 0; i < 40; i++) mind.tick(0.05, false);
+  p.update(1, { ...step, web: { fit: 1, mind: mind.state, still: true, dt: 0.05 } }); assert.ok(ids().includes('small') && !ids().includes('layers'));
+  for (const q of mind.state.at.slice(1)) assert.ok(Math.abs(q[0]) < 46 && q[2] > -20 && q[2] < 7 && q[1] > 1, `a word lies beside the plate: ${q}`);
+  for (let i = 0; i < TABLETS; i++) assert.ok(Math.abs(tabletAt(i)[0]) < 44); assert.ok(old.concat(his).every(s => s.length <= TABLETS));
+  assert.ok(mind.said.length && mind.said.some(w => w.own), 'it goes on by itself');
+  const i = mind.state.words.indexOf('dragon'); mind.from(i); mind.tick(0.01, false); assert.equal(mind.said[0].word, 'dragon');
+  p.update(2, { ...step, web: { fit: 0, mind: mind.state, still: true, dt: 0.05 } }); assert.deepEqual(ids(), was);
+});

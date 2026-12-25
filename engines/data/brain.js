@@ -93,6 +93,25 @@ export const BRAIN = [
     figures: { high: { value: 100, unit: 'µm' }, apart: { value: 100, unit: 'µm' } }
   },
   {
+    id: 'rest-guards',
+    value: 'In a simulated brain something new wiped out the old, and sleep right after it brought the old back and kept both',
+    detail: 'Gonzalez and others, San Diego: 800 nerve cells, with contacts that change by when they fire. A second order of the same cells was taught after a first. While the net slept, both came up again by themselves.',
+    kind: 'simulated', source: 'González et al., eLife (2020)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7440920/', verified: '2026-12-25'
+  },
+  {
+    id: 'large-ones-forget',
+    value: 'Taught five new tasks one after another, the scores of language models of 7 billion numbers in many subjects fell by 14 to 35%',
+    detail: 'Luo and others: BLOOM, BLOOMZ, LLaMA and Alpaca, each asked the same questions before and after. Some of the lost came back when a few general tasks were mixed in.',
+    kind: 'measured', source: 'Luo et al., arXiv (2025)', url: 'https://arxiv.org/abs/2308.08747', verified: '2026-12-25',
+    figures: { size: { value: 7, unit: 'billion numbers' }, least: { value: 14, unit: '%' }, most: { value: 35, unit: '%' } }
+  },
+  {
+    id: 'own-answers-guard',
+    value: 'A net that practises its own answers while it learns something new keeps much more of the old',
+    detail: 'Anthony Robins, Otago: nobody has to keep the old examples. The net is asked anything, and what it answers is taught to it again beside the new.',
+    kind: 'simulated', source: 'Robins, Connection Science (1995)', url: 'https://typeset.io/pdf/catastrophic-forgetting-rehearsal-and-pseudorehearsal-4e9ku43sdc.pdf', verified: '2026-12-25'
+  },
+  {
     id: 'coat-of-water',
     value: 'A grain of sodium in water has 5.5 waters close round it',
     detail: 'Galib and others, measured with X-rays: 5.5, give or take 0.3. So most have five or six.',

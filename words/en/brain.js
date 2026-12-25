@@ -21,7 +21,7 @@ export default {
   borrow: {
     back: 'Give it back', whole: 'What did it do to the whole?', where: 'Where is the problem now?', pull: 'Pull it over the line', held: 'Let go of it over today\'s machine.', heldBack: 'Let go of it over the brain, and it is given back.', pullBack: 'Pull it back over the line', own: 'A brain\'s part for the {layer}',
     chips: '{alive} of {chips} chips still work', joules: 'joules a word', words: 'words a second', together: 'words a second, all together', before: 'Today\'s machine', wholeName: 'One part from a brain', sheets: 'memory chips', degrees: '°C at the warmest', warmest: '°C where it is warmest',
-    supply: { name: 'Voltage of its switches', at: '{volts} V' }, answers: { name: 'Answers at once', at: '{answers}' }, room: { name: 'Contacts in a square millimetre', at: '{close}' }, lets: { name: 'How far it lets through', at: '{lets} of {steps}' }, high: { name: 'Pieces on each other', at: '{high}' }, stream: { name: 'How fast the water runs', at: '{flow} ml a minute' },
+    supply: { name: 'Voltage of its switches', at: '{volts} V' }, answers: { name: 'Answers at once', at: '{answers}' }, room: { name: 'Contacts in a square millimetre', at: '{close}' }, lets: { name: 'How far it lets through', at: '{lets} of {steps}' }, high: { name: 'Pieces on each other', at: '{high}' }, stream: { name: 'How fast the water runs', at: '{flow} ml a minute' }, ease: { name: 'How easily it changes', at: '{ease}%' }, rest: { name: 'Rest at night', at: '{dreams} dreams' }, days: { name: 'Days with the boy', at: '{day}' },
     gate: {
       put: 'Put this gate into the machine', machine: 'With a borrowed gate', after: 'with a borrowed gate', name: 'A borrowed gate',
       keeps: 'What it saves is calculated by the law of the race. How low it may go is calculated as for today\'s switch: the push gets smaller, the difference between two switches does not.',
@@ -61,12 +61,13 @@ export default {
     /* a machine of the visitor's own, with parts that have no name together: what the last of them did, why, and what holds it up now */
     mix: {
       name: 'Your own machine', keeps: 'What each part does is calculated by its own engine, and all of them together by one law, that of the race.', guess: 'That these parts would bear each other. No one has put them into one machine, so this one is an idea.', with: 'With {part}', without: 'Without {part}', after: 'with {parts}', and: 'and', back: 'Give them all back',
-      parts: { gate: 'the gate', contact: 'the contacts', cell: 'the cell', fold: 'the fold', veins: 'the vessels' },
-      short: { gate: 'gate', contact: 'contacts', cell: 'cell', fold: 'fold', veins: 'vessels' },
+      parts: { gate: 'the gate', contact: 'the contacts', cell: 'the cell', fold: 'the fold', veins: 'the vessels', web: 'the web' },
+      short: { gate: 'gate', contact: 'contacts', cell: 'cell', fold: 'fold', veins: 'vessels', web: 'web' },
       faster: '{With}: {after} words a second, not {thenAll}.', slower: '{With} it is slower: {after} words a second, not {thenAll}.',
       cheaper: '{With} no word comes sooner, but one takes {joules} joules, not {thenJoules}.', dearer: '{With} a word takes {joules} joules, not {thenJoules}, and comes no sooner.',
       cooler: '{With} no word comes sooner, but it stays at {warm}, not {thenWarm}.', warmer: '{With} it gets warmer, {warm} and not {thenWarm}, and no quicker.',
       places: '{With} the {room} chips stand on {piles} places, not on {thenPiles}.', nothing: '{With} hardly anything changes.', dies: 'At {volts} volts too many chips fail. Go to the Switch and give it more.',
+      learns: '{With} no word comes sooner. But it learns from whoever speaks with it: go into its Mind.', learnt: '{With} it stays as it was made, whoever speaks with it.',
       why: {
         'gate+contact': 'The adders inside the memory were slow. This gate is not.',
         'gate+fold': 'The gate takes less, so the pile stays cool, and needs no water.',
@@ -106,6 +107,24 @@ export default {
       takes: { machine: { much: 'vessels', of: 'as between the folds of a brain' } },
       keeps: 'How well water cools that runs between chips: IBM measured it, on three small ones. What its pump takes was calculated by those who planned such machines.',
       guess: 'That a large machine is cooled as well as that small one, the same everywhere, and that its pump and pipes lose as much as theirs: nearly all of what goes in.'
+    },
+    web: {
+      put: 'Put this web into the machine', machine: 'With a borrowed web', after: 'with a borrowed web', name: 'It learns while it works',
+      /* what the small mind knew before anybody spoke with it, and what the boy without a voice says (engines/learns.js). Each word is one ball */
+      old: ['good morning how are you', 'can i have some water please', 'i am very tired today', 'what time is it now', 'please open the window', 'thank you very much', 'the bus is late again', 'where is my other shoe', 'it is cold outside today', 'i would like some tea'],
+      his: ['my dog ate the sofa', 'race you to the river', 'that joke was so bad', 'please hide my homework quickly', 'the cat has a plan', 'i am faster than you', 'good grief not again', 'my left shoe can fly', 'a dragon ate the bus'],
+      start: 'This small mind knows everyday talk, and hardly anything of the boy. Now he speaks with it, day after day.',
+      stiff: 'After {day} days it still does not know him. It hardly lets itself be changed.',
+      soon: 'It is learning him, {day} days so far. And something else is already going.',
+      forgets: 'It talks like him now. But of what it knew, {lost} in a hundred are gone. What if it rested at night?',
+      less: 'It talks like him now, and lost {lost} in a hundred of what it knew. More rest, or slower?',
+      nearly: 'It talks like him now, and lost only {lost} in a hundred of what it knew.',
+      both: 'It talks like him now, and still knows nearly all that it knew.',
+      whole: 'No word comes sooner, and none is cheaper. But now it learns from whoever speaks with it. Go into its Mind.',
+      takes: { mind: { much: 'a web that learns', of: 'while it works' } }, of: ['of the boy\'s words', 'of everyday words'], right: 'next word known', in: '{n} of {all}',
+      asks: 'What comes after this?',
+      keeps: 'That this small mind learns and forgets: it is run here, and what it says is what comes out of it. By day the new is kept aside. At night it is learned, mixed with what the mind says to itself in its dreams.',
+      guess: 'That a large mind would do the same. Large ones do forget: in tests with models of {size} billion numbers, what they scored in many subjects fell by {least} to {most}% when they were taught new tasks. Whether such dreams would save it, and what they cost, nobody knows. The sentences are ours.'
     },
     folded: {
       machine: 'With fold and vessels', after: 'with fold and vessels', name: 'Folded, and cooled from inside', back: 'Give them back',
@@ -222,9 +241,10 @@ export default {
       keeps: 'That a grain of sodium wears {waters} waters.', guess: 'Where each water is. There is also far too much salt here for so little water, so that you find some.'
     }
   },
-  labels: { words: 'the words so far', web: 'the web', heart: 'the great vessels', fibres: 'long fibres', region: 'a region', sheet: 'the sheet', cut: 'cut open', contact: 'a contact', branch: 'a branch', body: 'it decides', listens: 'it listens', speaks: 'it speaks', arm: 'an arm', fat: 'fat', joined: 'joined charges', veins: 'vessels', lowest: 'the warmest piece', salt: 'sodium', coat: 'its coat' },
+  labels: { words: 'the words so far', web: 'the web', heart: 'the great vessels', fibres: 'long fibres', region: 'a region', sheet: 'the sheet', cut: 'cut open', contact: 'a contact', branch: 'a branch', body: 'it decides', listens: 'it listens', speaks: 'it speaks', arm: 'an arm', fat: 'fat', joined: 'joined charges', veins: 'vessels', small: 'a very small mind', lowest: 'the warmest piece', salt: 'sodium', coat: 'its coat' },
   parts: {
     mind: {
+      small: { name: 'A very small mind', line: 'A ball is a word. A line leads to the word it says next.', story: 'It has {words} words, where a real one has hundreds of thousands. Cream lines it had before, blue ones it learned from the boy, and a line is as thick as it is sure. All of them lie in the same few contacts, so whoever changes one, moves the others a little. Point at a word, and it goes on from there.' },
       words: { name: 'The words so far', line: 'What has been heard. The next one is still missing.', story: 'The same tablets as in the machine. Each word that comes wakes some places of the web behind it, and what they do together brings up a next word.' },
       web: { name: 'The web', line: 'Places that a word wakes, each joined to its neighbours.', story: 'There is no first layer and no last. One place belongs to many words, and one word to many places, so losing a few places does not lose the word. A machine\'s mind spreads its words over its numbers too.' }
     },
