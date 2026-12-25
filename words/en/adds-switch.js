@@ -57,7 +57,7 @@ export default {
     fast: 'wire: 100%',
     skin: 'skin: {skinNow}',
     way: 'way: {wayNow}',
-    fastWay: 'fast switch: {size}',
+    fastWay: 'fast: {size}',
     fastShort: 'fast',
     telling: 'half forgotten: {keepHalf}',
     broken: 'the skin gave way after {skinLasts}',
