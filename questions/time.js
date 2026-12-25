@@ -68,6 +68,8 @@ export default {
       g.line([a, b], P.accent, 2); g.line([b, [b[0] + v[0], b[1] + v[1]]], P.accent, 1.4, [2, 4]); for (const p of [a, b]) g.dot(...p, 3.5, P.accent);
       h.hold('now', { at: me, by: [6, 6], to: ([x, y], st) => { const to = clamp(((x - a[0]) * v[0] + (y - a[1]) * v[1]) / l, 0, 2); st.trust = Math.abs(to - 1) < 0.07 ? 1 : to; } });
     } else h.hold('now', { at: me, by: [8, 8], to: (p, st) => { st.now = near(p, its, now, 40, first + Math.round(n * 0.14), (row(now) || rows < 2 ? n : turn) - 4) / n; } });
+    /* where the world is by now, and how far behind it all that looking and remembering has left it */
+    g.line([me, on(now)], P.ink, 1.4, [2, 4], 0.8); g.ring(...on(now), 6, P.ink, 2);
     g.dot(...me, 9.5, i.slow ? P.accent : '#f5f2eb'); g.dot(...me, 7.5, off[now] ? P.hot : P.ink);
     const tail = on(end);
     for (const [m, k] of i.slow ? [['slow', end], ['memory', quick]] : [['memory', end]]) { h.hold(m, { at: on(k), by: [10, 10], to: pull(m) }); g.knob(...on(k)); }
