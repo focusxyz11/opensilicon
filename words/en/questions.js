@@ -38,7 +38,7 @@ export default {
     ask: 'How can a whole be more reliable than its parts?',
     stands: 'Nothing reliable is made of reliable parts.',
     drag: 'Pull the three blue dots. Click a part to break it. Slide along the tries.',
-    dare: 'Break a part for good. Keep the whole wrong less than once in a hundred.',
+    dare: 'Break a part for good. Let the whole be wrong once in a hundred, or less.',
     won: '{score}. And who counts the counters?',
     lost: 'Not yet: the whole is wrong too often.',
     reads: { whole: 'the whole is wrong', part: 'one part is wrong', price: 'plain parts, the price' },
@@ -82,18 +82,18 @@ export default {
   },
   fluid: {
     ask: 'Where should the line fall between fixed structure and fluid adaptation?',
-    stands: 'What is fixed is fast and cheap. What can change survives the next surprise.',
-    drag: 'Pull a blue line: up saves energy, down is ready for new jobs. Below, build again.',
+    stands: 'What is fixed is cheap, and stays where it was built. The work moves on.',
+    drag: 'Pull the blue line. Click the machine to build it again.',
     dare: 'Do 19 jobs in 20, on half the energy.',
     won: '{score}. Would it last another twelve years?',
     lost: 'Not yet.',
-    reads: { away: 'of the work turned away', energy: 'of the energy, if all were fluid', once: 'time built', builds: 'times built' },
-    labels: { lost: 'turned away', idle: 'not used', drag: 'Pull the blue lines. Slide the jump: it may come in any year, and red years fail.', building: 'building it', now: 'today', then: 'in {n} years', fixed: 'fixed', fluid: 'fluid', any: 'fluid: any job, much energy', one: 'fixed: one job, little energy', jump: 'the jump', away: 'Not yet: too much work is turned away.', much: 'Not yet: too much energy.', both: 'Not yet: too much work turned away, and too much energy.', years: 'Good so far. But the jump could still come in a red year.', gave: 'It was built {n} times, and took {energy} of the energy' },
+    reads: { away: 'of the work turned away', energy: 'of the energy', once: 'time built', builds: 'times built' },
+    labels: { lost: 'turned away', drag: 'Pull the blue lines. Slide the jump: it may come in any year. Red years fail.', now: 'today', then: 'in {n} years', fixed: 'fixed', fluid: 'fluid', any: 'built for any job', one: 'built for one job', jump: 'the jump', away: 'Not yet: too much work is turned away.', much: 'Not yet: too much energy.', both: 'Not yet: too much work turned away, and too much energy.', years: 'Good so far. But the jump could still come in a red year.', gave: 'It was built {n} times, and took {energy} of the energy' },
     chip: 'A chip built for one job does it on far less energy, and is useless when the job changes.',
     ai: "AI's methods change in months, and a chip takes years. Build for today's model and it may be late on arrival.",
     beyond: 'Instinct and learning. Law and judgement. Skeleton and muscle. Living things move this line when the world changes.',
     open: 'Could a machine move its own line while it works?',
-    guess: 'How the work moves, that a fixed part needs a fiftieth of the energy, and that building one takes as much as half a year of fluid work.'
+    guess: 'How the work moves, that all the energy is what a machine takes that is all fluid, that a fixed part needs a fiftieth of the energy, and that building one takes as much as half a year of fluid work.'
   },
   efficiency: {
     ask: 'Why does efficiency fuel consumption?',

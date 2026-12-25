@@ -20,6 +20,11 @@ test('a crowd that votes: by few good parts, by many plain ones with counters th
   assert.ok(says(3, { part: 0.05 }).values.whole > 0.05, 'of three, one broken: worse than one alone');
 });
 
+test('what is said to be once in a hundred is never refused: the line lies where the number does', () => {
+  let near = 0; for (const counters of [1, 3, 5]) for (let n = 5; n <= 61; n += 2) for (let part = 0.02; part < 0.3; part += 0.002) { const { passes, values: { whole } } = says(n, { part, counters }); assert.equal(passes, Math.round(1 / whole) >= 100, `${1 / whole}`); if (Math.round(1 / whole) === 100) near++; }
+  assert.ok(near); for (let n = 1; n <= 61; n += 2) assert.ok(says(n).values.whole > 0.0115, 'and by more parts alone it does not even come close enough to be said so');
+});
+
 test('what the parts have in common no copy mends, and several supplies do', () => {
   const s = { shared: FAILS };
   for (const part of [0.01, 0.1]) for (const n of [9, 25, 61]) for (const supplies of [1, 2]) assert.ok(says(n, { ...s, part, counters: 5 }, supplies).values.whole > FAILS * 0.9);

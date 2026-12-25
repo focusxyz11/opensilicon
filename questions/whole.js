@@ -2,7 +2,7 @@
    after try: solid where it was right, a hole where it was wrong. The hand pulls the crowd wider, or its parts larger, or
    lets the count be counted; it breaks a part for good; and it runs along the ground, to see who said what in any one try.
    The second time all the parts hang on one supply, and go wrong together: it can be cut into several. */
-import engine, { asInput, BEST, COUNTERS, FAILS, GOAL, MOST, PLAIN, SUPPLIES, TRIES, tryOf, WORST } from '../engines/vote.js';
+import engine, { asInput, BEST, COUNTERS, FAILS, MOST, PLAIN, SUPPLIES, TRIES, tryOf, WORST } from '../engines/vote.js';
 import { hands } from '../kit/hands.js';
 import { oneIn, whole } from '../kit/say.js';
 
@@ -21,10 +21,15 @@ function seatsOf(crowd, counters) {
   for (const r of at) { const m = Math.round(left * r / sum); left -= m; sum -= r; for (let k = 0; k < m; k++) seats.push({ r, along: (k + 0.5) / m }); }
   return seats.sort((a, b) => a.along - b.along || a.r - b.r);
 }
-const groupsOf = (seats, cuts) => seats.map(e => cuts.filter(c => c < e.along).length);
+/* who sits where: a part that comes takes the place that moves the others least, and nobody changes places with anybody. So a
+   part that is broken stays the same one, and about where it was, however many there are */
+const seated = [[]], home = [], strays = order => order.reduce((far, id, k) => Math.max(far, home[id] === undefined ? 0 : Math.abs((k + 0.5) / order.length - home[id])), 0);
+for (let n = 1; n <= MOST; n++) { const ways = Array.from({ length: n }, (_, k) => seated[n - 1].toSpliced(k, 0, n - 1)), best = ways.reduce((a, b) => (strays(b) < strays(a) - 1e-9 ? b : a)); seated.push(best); if (n <= 5) best.forEach((id, k) => { home[id] = (k + 0.5) / n; }); else home[n - 1] = (best.indexOf(n - 1) + 0.5) / n; }
+/* the supply each part hangs on, by the part */
+const groupsOf = (seats, cuts) => { const out = []; seats.forEach((e, k) => { out[seated[seats.length][k]] = cuts.filter(c => c < e.along).length; }); return out; };
 const H = hands('whole', { crowd: 5, size: 1, counters: 1, broken: [], cuts: [], at: 0 }, (u, v, s) => { s.crowd = 1 + 48 * u; s.size = 1 + 0.4 * v; s.broken = u > 0.5 ? [1] : []; });
-/* it opens at a try worth a look: one part was wrong and the whole was not; or all of them were */
-const opening = visit => { for (let t = 40; t < TRIES; t++) { const o = tryOf(t, { part: PLAIN, counters: 1, shared: visit % 2 ? FAILS : 0, groups: Array(visit % 2 ? 9 : 5).fill(0), broken: [] }, visit); if (visit % 2 ? o.out[0] : !o.wrong && o.parts.filter(Boolean).length === 1) return t; } return 0; };
+/* it opens at a try worth a look: one part was wrong and the whole was not */
+const opening = visit => { for (let t = 40; t < TRIES; t++) { const o = tryOf(t, { part: PLAIN, counters: 1, shared: visit % 2 ? FAILS : 0, groups: Array(visit % 2 ? 9 : 5).fill(0), broken: [] }, visit); if (!o.wrong && o.parts.filter(Boolean).length === 1) return t; } return 0; };
 /* a supply that was cut is shown at work: the next try in which one of them failed and the whole was wrong with it, or, if
    there is none, in which it was not */
 function shows(s, i) {
@@ -42,7 +47,7 @@ export default {
   engine, two: true, better: null,
   get start() { const kept = H.begin(); if (kept) return kept; const again = H.s.turn % 2; H.s.at = opening(H.s.turn); return [(again ? 8 : 4) / 48, 0]; },
   input: (u, v) => { const s = H.state(u, v), seats = seatsOf(s.crowd, s.counters); return { part: partOf(s.size), counters: s.counters, shared: s.turn % 2 ? FAILS : 0, ...asInput(groupsOf(seats, s.cuts), s.broken.filter(j => j < seats.length)) }; },
-  read: (o, say, i) => ({ reads: [[oneIn(roughly(o.values.whole)).replaceAll(' ', '\u00a0'), 'whole', o.values.whole >= GOAL], [oneIn(+i.part.toPrecision(2)), 'part'], [whole(o.values.price), 'price']], score: null, said: say('labels.gave', { n: whole(o.values.copies), price: whole(o.values.price) }) }),
+  read: (o, say, i) => ({ reads: [[oneIn(roughly(o.values.whole)).replaceAll(' ', '\u00a0'), 'whole', o.often], [oneIn(+i.part.toPrecision(2)), 'part'], [whole(o.values.price), 'price']], score: null, said: say('labels.gave', { n: whole(o.values.copies), price: whole(o.values.price) }) }),
   draw: H.draw((g, o, say, i, h) => {
     const { c, P, B, lab } = g, st = h.s, wide = B.w > 560, rows = wide ? 5 : 10, cols = TRIES / rows, cell = B.w / cols, by = B.y + B.h - rows * cell, base = by - 46, hall = Math.min(base - B.y - 18, B.w / 2 - 4), cx = B.x + B.w / 2;
     const seats = seatsOf(st.crowd, st.counters), n = seats.length, groups = groupsOf(seats, st.cuts), broken = st.broken.filter(j => j < n), all = { part: i.part, counters: i.counters, shared: i.shared, groups, broken };
@@ -60,7 +65,8 @@ export default {
     if (i.shared) ends.slice(1).forEach((to, k) => { const a = Math.PI * (1 + ends[k]) + (k ? 7 / rim : 0), b = Math.PI * (1 + to) - (k < st.cuts.length ? 7 / rim : 0); c.save(); c.lineWidth = 9; c.lineCap = 'butt'; c.strokeStyle = now.out[k] ? P.quiet : P.warm; if (now.out[k]) { c.globalAlpha = 0.5; c.setLineDash([3, 5]); } c.beginPath(); c.arc(cx, base, rim, a, b); c.stroke(); c.restore(); });
     /* the parts, each with what it said in this one try; a broken one is empty, in two halves */
     const hover = h.over === 'part' && st.near;
-    seats.forEach((e, j) => {
+    seats.forEach((e, k) => {
+      const j = seated[n][k]; e.id = j;
       const [x, y] = spot((h.ease(`r${j}`, e.r - roomOf(st.counters), 0.12) + room) * q, h.ease(`a${j}`, e.along, 0.12)), r = round; e.x = x; e.y = y;
       if (broken.includes(j)) for (const k of [0, 1]) { const a = Math.PI * (k - 0.3), m = 2.4; c.beginPath(); c.arc(x + m * Math.cos(a + Math.PI / 2), y + m * Math.sin(a + Math.PI / 2), r - 1.6, a, a + Math.PI); c.closePath(); c.strokeStyle = P.hot; c.lineWidth = 2.2; c.lineJoin = 'round'; c.stroke(); } else g.dot(x, y, r, now.parts[j] ? P.hot : P.ink, now.parts[j] ? 1 : 0.5);
     });
@@ -71,7 +77,7 @@ export default {
 
     /* what the hand finds */
     const who = p => { const k = seats.findIndex(e => Math.hypot(p[0] - e.x, p[1] - e.y) < Math.max(round + 2, 12)); st.near = k + 1; return k; }, mend = (s, k) => { s.broken = s.broken.includes(k) ? s.broken.filter(j => j !== k) : [...s.broken, k]; };
-    h.hold('part', { at: null, on: [cx - R, base - R, 2 * R, R], near: p => who(p) >= 0, press: (s, p) => mend(s, p ? who(p) : Math.max(0, seats.findIndex((_, j) => !s.broken.includes(j)))) });
+    h.hold('part', { at: null, on: [cx - R, base - R, 2 * R, R], near: p => who(p) >= 0, press: (s, p) => mend(s, p ? seats[who(p)].id : Math.max(0, [...seats.keys()].findIndex(j => !s.broken.includes(j)))) });
     if (hover && seats[hover - 1]) g.ring(seats[hover - 1].x, seats[hover - 1].y, round + 3, P.accent, 2);
     if (i.shared) {
       const widest = ends.slice(1).reduce((a, to, k) => (to - ends[k] > a[1] - a[0] + 1e-6 ? [ends[k], to] : a), [0, 0]), next = (widest[0] + widest[1]) / 2, can = st.cuts.length < SUPPLIES - 1;
@@ -96,8 +102,9 @@ export default {
     const [xl, xr, wy] = wide ? [cx - hall - 44, cx + hall + 44, base - hall * 0.55] : [B.x, B.x + B.w, B.y - 22], [al, ar] = wide ? ['r', 'l'] : ['l', 'r'];
     if (i.shared) lab(cx, base - rim - 32, say(st.cuts.length ? 'labels.supplies' : 'labels.one', { n: st.cuts.length + 1 }), 'c', true);
     if (i.shared) h.way(xl, wy, say('labels.supply'), 'machine/real.supply', al); else h.way(xl, wy, say('labels.eight'), 'machine/stack.package', al);
-    if (!broken.length && o.values.whole < GOAL) saying(say('labels.break'));
+    if (!broken.length && !o.often) saying(say('labels.break'));
     if (i.shared) dragging(say('labels.drag'));
+    if (wide) queueMicrotask(() => document.querySelectorAll('.ask-reads p').forEach(e => { e.style.width = '172px'; }));   // each number keeps its place, whatever it is
     h.way(xr, wy, say('labels.carry'), 'blocks/larger.carry', ar);
   })
 };
