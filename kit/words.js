@@ -320,7 +320,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       there.hidden = !t || !t.whole;
       other.hidden = !t || t.other === null || !(t.whole || t.here || t.changed || t.home || t.gone);
       if (!t) return;
-      if (!other.hidden) { other.dataset.to = t.other; other.textContent = t.asks; }
+      if (!other.hidden) { if (other.dataset.to !== String(t.other)) onEye(null);   /* another machine is offered under a hand that has not moved: that one has not been pointed at */ other.dataset.to = t.other; other.textContent = t.asks; }
       const part = t.here && !t.gone ? t.wanted : null;
       troubleAt.textContent = t.gone ? word('lab.without.not') : part ? word(`lab.wanted.${part.missing ? 'missing' : t.changed ? 'still' : 'here'}`) : t.here ? word('lab.frame.troubleHere') : word('lab.frame.trouble', { layer: t.layer });
       notReal.textContent = t.gone?.is ?? ''; kind.textContent = t.gone?.kind ?? '';

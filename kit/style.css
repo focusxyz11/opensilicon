@@ -340,7 +340,7 @@ body.reading .levels, body.reading .scale, body.reading .control, .control.none 
 .control { position: relative; width: 100%; }
 #frame .control { pointer-events: auto; }   /* all of it answers the pointer, the gaps too */
 /* what is touched stays where it is: under the slider there is room for as many lines as can come, every machine's and the slider's own, and beside the dial a click goes nowhere */
-.control { --run: 28px; --heads: 20px; --lines: var(--machines); --top: 57px; } body:not(.whole) .control:not(.alone) { min-height: calc(var(--top) + var(--heads) + var(--lines) * var(--run) + 22px); }
+.control { --run: 28px; --heads: 20px; --lines: var(--machines); --top: 60px; } body:not(.whole) .control:not(.alone) { min-height: calc(var(--top) + var(--heads) + var(--lines) * var(--run) + 22px); }
 #frame .levels { pointer-events: auto; } #frame, #world { user-select: none; -webkit-user-select: none; } .closer { user-select: text; -webkit-user-select: text; }
 .control-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
 .control-name { font-weight: 600; }
