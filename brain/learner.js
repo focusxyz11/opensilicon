@@ -9,12 +9,12 @@ const WORD = 0.5, STAYS = 2.6, GIVEN = 2;   // seconds for a word, and for a sen
 export function createLearner({ old, his, seed }) {
   const mind = createMind({ old, his, seed }), [knew, new_] = mind.links, r = random(seed), known = new Map(), dayOne = new Set(old.flat()), of = new Set(his.flat());
   /* where the words lie: those that follow each other are drawn together, the boy's to the right */
-  const pairs = [...knew, ...new_].map(([, b, c]) => [b, c]), n = mind.words.length, at = Array.from({ length: n }, (_, i) => { const w = mind.words[i], side = dayOne.has(w) ? (of.has(w) ? 0 : -1) : 1; return [side * 17 + (r() - 0.5) * 44, 0, (r() - 0.5) * 22]; });
+  const pairs = [...knew, ...new_].map(([, b, c]) => [b, c]), n = mind.words.length, at = Array.from({ length: n }, (_, i) => { const w = mind.words[i], side = dayOne.has(w) ? (of.has(w) ? 0 : -1) : 1; return [7 + side * 15 + (r() - 0.5) * 38, 0, (r() - 0.5) * 22]; });
   for (let k = 0; k < 420; k++) {
     const hot = 1 - k / 420, push = at.map(() => [0, 0]);
     for (let i = 1; i < n; i++) for (let j = i + 1; j < n; j++) { const dx = at[i][0] - at[j][0], dz = (at[i][2] - at[j][2]) * 1.5, d = Math.hypot(dx, dz) + 0.01, f = d < 16 ? 9 / (d * d) + (d < 5 ? (5 - d) * 0.5 : 0) : 0; push[i][0] += dx / d * f; push[j][0] -= dx / d * f; push[i][1] += dz / d * f; push[j][1] -= dz / d * f; }
     for (const [i, j] of pairs) { const dx = at[j][0] - at[i][0], dz = at[j][2] - at[i][2], d = Math.hypot(dx, dz) + 0.01, f = (d - 6.5) * 0.045; push[i][0] += dx / d * f; push[j][0] -= dx / d * f; push[i][1] += dz / d * f; push[j][1] -= dz / d * f; }
-    at.forEach((p, i) => { if (!i) return; p[0] = Math.max(-44, Math.min(44, p[0] + push[i][0] * (0.35 + hot))); p[2] = Math.max(-17.5, Math.min(5.5, p[2] + push[i][1] * (0.35 + hot))); });
+    at.forEach((p, i) => { if (!i) return; p[0] = Math.max(-29, Math.min(44, p[0] + push[i][0] * (0.35 + hot))); p[2] = Math.max(-17.5, Math.min(5.5, p[2] + push[i][1] * (0.35 + hot))); });
   }
   at.forEach((p, i) => { p[1] = i ? 1.5 + 1.8 * r() : -9; });
 
