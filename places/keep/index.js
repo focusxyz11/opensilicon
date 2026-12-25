@@ -121,7 +121,7 @@ export function createKeep(stage, kit) {
     if (!w) return [];
     const s = said(), names = labelsOf('switch', 'adds'), l = (id, text, at, more) => ({ id, text, at, w, ...more }), fill = (k, f) => word(`adds.keep.${k}`, f), out = tight ? 10 : 0;
     return [
-      l('store', fill(phone ? 'storeShort' : 'store', s), [STORE, high, 0]), l('wire', fill(phone ? 'wireShort' : 'wire', s), [WIRE, high, 0]), l('fast', fill(tight ? 'fastShort' : 'fast'), [OTHER, high, 0]),
+      l('store', fill(phone ? 'storeShort' : 'store', s), [STORE, high, 0]), l('wire', fill('wire', s), [WIRE, high, 0]), l('fast', fill(tight ? 'fastShort' : 'fast'), [OTHER, high, 0]),
       l('pull', names.gate, [SLOW, now.skin + GATE, 0]), l('skin', fill('skin', s), [SLOW, now.skin / 2, 0], tight && !close ? { is: 'does', do: acts.skin.do } : {}),   // on a small page it covers the gate, so a click on it does what the gate does
       l('from', names.from, [SLOW - FOOT - out, -SUNK, 0], { down: true }), l('to', names.to, [SLOW + FOOT + out, -SUNK, 0], { down: true })
     ];
