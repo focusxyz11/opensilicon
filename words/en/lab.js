@@ -278,6 +278,7 @@ export default {
   },
   question: {
     into: 'Go in',
+    again: 'The same question.',
     dare: 'Try this',
     why: 'Why it matters',
     best: 'Your best: {score}',

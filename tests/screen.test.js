@@ -29,10 +29,10 @@ test('no picture has more than a hundred words on it', { skip }, async () => {
     for (const address of new Set([...ADDRESSES, ...FOLLOWED, ...MADE].map(a => a.address))) {
       const from = await page.evaluate(a => { window.__lab.be(a); return window.__lab.frames; }, address);
       await page.waitForFunction(n => window.__lab.frames >= n, from + 45, { timeout: 120000 });
-      const a = find(address), own = await page.evaluate(() => ['.big-ask', '.spine-take.tells span'].map(q => document.querySelector(q)?.innerText ?? '')), lines = await page.evaluate(() => [...document.querySelectorAll('.spine-take span')].map(e => e.textContent));
+      const a = find(address), own = await page.evaluate(() => ['.big-ask', '.spine-take.tells span', '.big-ask em'].map(q => document.querySelector(q)?.innerText ?? '')), lines = await page.evaluate(() => [...document.querySelectorAll('.spine-take span')].map(e => e.textContent));
       const seen = [...new Set((await page.evaluate(texts, '')).map(t => t.s))].reduce((n, s) => n + count(s), 0);
       const asked = asksOf(a.place).filter(q => a.at.up || a.at.zoom === null || find(address).place.includes('wir') || !isLong(q)).map(q => count(word(`questions.${q}.ask`)) + count(word('lab.question.into')));
-      const words = seen - (a.place === 'whole' ? count(own[1]) - Math.max(...lines.map(count)) : count(own[0]) - Math.max(0, ...asked));
+      const words = seen - (a.place === 'whole' ? count(own[1]) - Math.max(...lines.map(count)) : count(own[0]) - count(own[2]) - Math.max(0, ...asked));
       if (words > MOST) much.push(`${address}: ${words}`);
     }
   } finally { await page.close(); server.close(); }

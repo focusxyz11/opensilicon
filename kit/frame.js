@@ -86,9 +86,9 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   tip.append(tipName, tipLine, tipHint);
   tip.setAttribute('role', 'status');
   /* the big question that stands over the picture, as itself: it can be read without touching anything, and gone into */
-  const big = el('button', 'big-ask'), bigText = el('span'), bigIn = el('small', '', word('lab.question.into'));
+  const big = el('button', 'big-ask'), bigBet = el('em'), bigText = el('span'), bigIn = el('small', '', word('lab.question.into'));
   big.type = 'button';
-  big.append(bigText, bigIn);
+  big.append(bigBet, bigText, bigIn);
   big.addEventListener('click', () => onAsk(big.dataset.id, bigText));
   host.append(names, big, tip, scale, foot);
   /* where the controls and the status line stand: no name may lie on them. Measured again only when one changes size. */
@@ -155,9 +155,11 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       }
     },
     /* id: the question that stands here now, or null; w: how much it is there. Another one comes in once the last has gone */
-    setQuestion(id, w) {
-      const same = big.dataset.id === (id ?? ''), show = same && id ? w : 0, was = Number(big.style.opacity || 0);
-      if (!same && was < 0.02) { big.dataset.id = id ?? ''; bigText.textContent = id ? word(`questions.${id}.ask`) : ''; big.classList.toggle('long', bigText.textContent.length > 90); }
+    /* bet: what the machine in view has to do with it (lab/bets.js), or null: a line over it, in the color of the problem; holds: whether that is still what holds the machine up */
+    setQuestion(id, bet, holds, w) {
+      bigBet.classList.toggle('past', !holds);
+      const as = `${id ?? ''} ${bet?.key ?? ''}`, same = big.dataset.as === as, show = same && id ? w : 0, was = Number(big.style.opacity || 0);
+      if (!same && was < 0.02) { big.dataset.as = as; big.dataset.id = id ?? ''; bigBet.textContent = bet ? `${bet.again ? `${word('lab.question.again')} ` : ''}${word(`questions.${id}.bets.${bet.machine}`)}` : ''; bigText.textContent = id ? word(`questions.${id}.ask`) : ''; big.classList.toggle('long', bigText.textContent.length > 90); }
       const v = was + (show - was) * (show < was ? 0.4 : 0.16);
       big.style.opacity = (Math.abs(v - show) < 0.01 ? show : v).toFixed(3);
       big.inert = !(v > 0.4 && id);
