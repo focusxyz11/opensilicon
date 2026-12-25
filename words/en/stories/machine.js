@@ -22,13 +22,15 @@ export default {
     without: 'Two may fail and nothing is lost. With a third gone, nobody promises anything.'
   },
   between: {
-    is: 'Four chips that do no sums and only pass numbers on. Any two [[packages|package]] can talk through them, whatever the others do.',
+    is: 'Four chips that do no sums and only pass numbers on. Any two [[packages|package]] can talk through them.',
     size: '{switchRoad} a second into each package and as much out. Its own memory gives it {roadToday}.',
-    without: 'Each package would have only what fits in its own memory: eight small machines, no longer one large one.'
+    now: 'Packages that share a word meet here {meetings} times for it. With {share}, {talks} of 100 moments go by in that.',
+    without: 'Eight small machines, each with only what fits in its own memory.',
+    try: 'Let more share a word. What gets shorter, and what does not?'
   },
   package: {
     is: 'Where the work is done: one large chip and its memory, on a small board of their own. It lies bare here because [[its cooler|cooler]] is taken off.',
-    now: 'It draws {eachPower}, and writes {allNow} words a second by itself.',
+    now: 'It draws {eachPower}, and writes {allNow} words a second, alone or with those that share its words.',
     without: 'A mind that needs all eight could not say another word.'
   },
   fans: {

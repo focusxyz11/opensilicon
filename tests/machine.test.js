@@ -1,6 +1,6 @@
 /* The machine at true size: what is published is taken from the facts, everything lies inside the box and nothing lies in
    anything else, the bare chip is the point all is measured from, the way in only ever goes nearer, and its heat is the
-   engine's. */
+   engine's. And on its plate: packages that share a word meet as long as the engine says, and alone nothing crosses. */
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -14,6 +14,12 @@ import { FITS } from '../engines/wait.js';
 import { waitAt } from '../lab/numbers.js';
 import { find } from '../lab/atlas.js';
 import { ENGLISH } from '../words/index.js';
+import * as THREE from '../kit/vendor/three.min.js';
+import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
+import { createBoxes } from '../kit/boxes.js';
+import { createBuilder } from '../places/stack/parts.js';
+import { machine, beatOf, TEAM } from '../places/plates/machine.js';
+import { SHARES } from '../engines/share.js';
 
 const F = (id, k) => figure(id, k).value, near = (a, b, why) => assert.ok(Math.abs(a - b) < 1e-6, `${why}: ${a}, not ${b}`);
 const apart = (a, b) => [0, 2, 4].some(k => a[k + 1] <= b[k] + 1e-6 || b[k + 1] <= a[k] + 1e-6);
@@ -91,4 +97,25 @@ test('the colours are the engine\'s: what a thing draws, against the most a pack
 test('what can be pointed at has words, and is lit as a whole', () => {
   assert.deepEqual(['cooler', ...Object.keys(OUTLINES)].sort(), Object.keys(ENGLISH.machine.parts).sort());
   for (const [k, l] of Object.entries(OUTLINES)) assert.ok(l.length > 0 && l.length <= 24, `${k}: ${l.length} boxes`);
+});
+
+test('packages that share a word: a meeting takes as long whoever shares, and the work between two gets shorter', () => {
+  const parts = SHARES.slice(1).map(share => { const w = waitAt(1, 0, { share }), beat = beatOf(share); return { meet: beat * w.talks / 100, work: beat * (1 - w.talks / 100), beat }; });
+  parts.forEach((p, i) => { near(p.meet, parts[0].meet, 'a meeting'); assert.ok(!i || p.work < parts[i - 1].work, 'less to do each'); });
+  assert.ok(parts.at(-1).beat > 3 && parts[0].beat < 8, 'calm, and never long to wait for'); assert.equal(beatOf(1), Infinity);
+  assert.deepEqual([...TEAM].sort(), [0, 1, 2, 3, 4, 5, 6, 7]); assert.ok(TEAM[0] === 5, 'the open one is always among them');
+});
+
+test('on the plate: alone nothing crosses, together they work and then meet, and nothing jumps', () => {
+  const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, group = new THREE.Group(), plate = machine(stage, group, createBuilder(stage, createBoxes(stage), group)), [boxes, told, read] = group.children, dt = 1 / 60;
+  const size = m => { let most = 0; for (let i = 0; i < m.count; i++) most = Math.max(most, m.instanceMatrix.array[i * 16]); return most; };
+  let t = 0;
+  const run = (state, s) => { const seen = []; let was = null; for (const end = t + s; t < end; t += dt) { plate.update(t, { dt, ...state }); const c = [...boxes.instanceColor.array]; if (was) c.forEach((v, i) => assert.ok(Math.abs(v - was[i]) < 0.12, 'no colour flashes')); was = c; seen.push([size(told), size(read)]); } return seen; };
+  assert.ok(run({ set: { share: 1 } }, 3).every(([a, b]) => a === 0 && b > 0), 'each reads its own memory, and tells nobody');
+  for (const share of SHARES.slice(1)) {
+    const seen = run({ set: { share } }, 0.5 + 2 * beatOf(share)).slice(30), talk = seen.filter(([a]) => a > 0.1).length / seen.length;
+    assert.ok(Math.abs(talk - waitAt(1, 0, { share }).talks / 100) < 0.07, `${share}: ${talk}`); assert.ok(seen.some(([a, b]) => a > 0.3 && b < 0.1), 'who meets does nothing else');
+  }
+  assert.ok(run({ set: { share: 8 }, which: 1 }, 3).slice(-60).every(([a, b]) => a < 1e-3 && b < 1e-3), 'in another machine nothing is shared, and where the memory adds nothing is brought');
+  plate.update(t, { set: { share: 2 }, still: true }); assert.ok(size(told) > 0.3, 'who has asked for stillness sees them meet');
 });

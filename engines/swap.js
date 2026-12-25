@@ -22,8 +22,8 @@ const AWAKE = figure('word-measured', 'awake').value;   // W, for as long as it 
 
 /* the time of a word, in ms, by its parts; and how much a machine may do before it is too warm */
 export function partsOf(answers, machine, more = {}) {
-  const { values: v } = runEngine(wait, { answers, machine, ...more }), road = v.ms * v.waits / 100, sums = v.ms * v.busy / 100, warm = v.hottest !== undefined, hot = warm ? Math.max(0, v.ms - road - sums - restOf()) : 0;
-  return { part: { road, sums, rest: v.ms - road - sums - hot, hot }, bears: warm ? v.all * (MOST_WARM - ROOM) / (v.hottest - ROOM) : Infinity, all: v.all, energy: v.energy };
+  const { values: v } = runEngine(wait, { answers, machine, ...more }), talk = v.ms * v.talks / 100, road = v.ms * v.waits / 100, sums = v.ms * v.busy / 100, warm = v.hottest !== undefined, hot = warm ? Math.max(0, v.ms - road - sums - restOf()) : 0;
+  return { part: { road, sums, rest: v.ms - road - sums - hot - talk, hot, talk }, bears: warm ? v.all * (MOST_WARM - ROOM) / (v.hottest - ROOM) : Infinity, all: v.all, energy: v.energy };
 }
 /* the rest is the same in every machine: what is left in today's */
 const restOf = () => { const { values: v } = runEngine(wait, {}); return v.ms * (1 - v.waits / 100 - v.busy / 100); };

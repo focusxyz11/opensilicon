@@ -76,6 +76,34 @@ test('a visit by mouse: a story, a question, the page, and Back from each, witho
       await until(() => !window.__lab.words.isOpen());
       assert.equal(await at(), '#package-stack', `${size}: Back from the page`);
       if (width === 1440) for (const { id } of QUESTIONS) { await page.evaluate(q => window.__lab.question.show(q), id); await until(q => window.__lab.question.now() === q && document.querySelector('.ask-reads b') && !document.querySelector('.ask-inside.away'), id); }
+      /* a rule of the world is thought away: the race says that it is not real, and Escape brings the world back where the visitor stands */
+      if (width === 1440) {
+        await page.evaluate(() => window.__lab.question.show(null));
+        await until(() => location.hash === '#package-stack' && window.__lab.dials.value('ask') === 0 && document.querySelector('.why').getBoundingClientRect().width);
+        const race = () => page.evaluate(() => [document.querySelector('.race').classList.contains('unreal'), document.querySelector('.run.today output').textContent]), was = await race();
+        await page.click('.why');
+        await until(() => document.querySelector('.race.unreal'));
+        const then = await race(); assert.ok(/^≈/.test(then[1]) && then[1] !== was[1], `${was} and ${then}`);
+        await page.keyboard.press('Escape');
+        await until(() => !document.querySelector('.race.unreal'));
+        assert.deepEqual([await race(), await at()], [was, '#package-stack']);
+      }
+      /* by the keys: the note over the caption is shut first and nothing else moves; and what stands forward is moved in the picture as a hand would */
+      if (width === 1440) {
+        await page.evaluate(() => window.__lab.question.show(null));
+        await until(() => window.__lab.dials.value('ask') === 0);
+        await page.evaluate(() => window.__lab.be('atom/larger'));
+        await until(() => location.hash === '#atom-larger');
+        await page.click('.trust'); await page.keyboard.press('Escape');
+        assert.deepEqual(await page.evaluate(() => [document.querySelector('.keeps').classList.contains('on'), window.__lab.aim.up]), [false, 0]);
+        await page.evaluate(() => window.__lab.go('atom/larger.warmth'));
+        await until(() => window.__lab.close() && window.__lab.dials.value('near') === 1);
+        const warm = () => page.evaluate(() => document.querySelector('.closer').innerText.match(/-?[\d,]+ °C/)[0]), was = await warm();
+        await page.keyboard.press('ArrowRight');
+        await until(t => !document.querySelector('.closer').innerText.includes(t), was);
+        assert.ok(parseFloat(await warm()) > parseFloat(was) && parseFloat(await warm()) < parseFloat(was) + 120, `one step warmer: ${was}, ${await warm()}`);
+        assert.equal(await at(), '#atom-larger.warmth');
+      }
       await page.close();
     }
   } finally { server.close(); }

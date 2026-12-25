@@ -11,7 +11,7 @@ import { MEASURES, judged } from '../lab/measures.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
-export function createFrame(host, { onLevel, onMachine, onPull, onAsk }) {
+export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) {
   host.innerHTML = '';
   /* the dial: how a layer looks on the stack, then the four levels, and a knob that sits wherever it is, between stops too */
   const dial = el('nav', 'dial');
@@ -46,27 +46,31 @@ export function createFrame(host, { onLevel, onMachine, onPull, onAsk }) {
   let held = false, set = null;   // set: what it stands at
   slider.addEventListener('pointerdown', () => { held = true; });
   for (const up of ['pointerup', 'pointercancel']) addEventListener(up, () => { held = false; });
-  slider.addEventListener('input', () => onPull(kind, valueAt(kind, Number(slider.value))));
-  slider.addEventListener('keydown', e => { const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (by) { e.preventDefault(); onPull(kind, pulled(kind, set, by * (e.shiftKey ? 5 : 1))); } });   // by keyboard every press is one step that changes something
+  slider.addEventListener('input', () => { set = valueAt(kind, Number(slider.value)); onPull(kind, set); });
+  slider.addEventListener('keydown', e => { const by = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (by) { e.preventDefault(); set = pulled(kind, set, by * (e.shiftKey ? 5 : 1)); onPull(kind, set); } });   // by keyboard every press is one step that changes something
 
   /* the race: today's machine, the same with what was changed in it, and every other, by one measure at a time (lab/measures.js),
      with a line as long as that is beside the most. The measure's name stands over the numbers; click it, and they are judged
-     by the next. What it means is said beside it while it is pointed at */
+     by the next. What it means is said beside it while it is pointed at. Beside it stands the dare, and in the lane of the machine
+     that is changed a mark: where the line has to get to (lab/dare.js) */
   const race = el('div', 'race'), RUNS = [{ id: 'today', name: word('whole.machine') }, { id: 'changed', name: '' }, ...MACHINES.slice(1).map(m => ({ id: m.id, name: word(`${m.id}.rail`) }))], runs = RUNS.map(m => {
-    const b = el('button', `run ${m.id}`), name = el('b', '', m.name), n = el('output', 'volts'), line = el('i');
+    const b = el('button', `run ${m.id}`), name = el('b', '', m.name), n = el('output', 'volts'), line = el('i'), goal = el('s');
     b.type = 'button';
-    b.append(name, n, line);
+    b.append(name, n, line, goal);
     b.addEventListener('click', () => { if (m.id === 'changed') return; onMachine(MACHINES.findIndex(k => k.id === m.id)); });
-    return { id: m.id, b, name, n, line };
+    for (const [ev, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) b.addEventListener(ev, () => onEye(on && m.id !== 'changed' ? MACHINES.findIndex(k => k.id === m.id) : null));
+    return { id: m.id, is: m.name, b, name, n, line, goal };
   });
   race.setAttribute('aria-label', word('lab.frame.machines'));
+  let elsewhere = false;   // another layer is changed just now: what that is judged by stays
   const heads = el('p', 'race-heads'), by = el('button', 'judge'); let chose = null, asks = false;   // the measure the visitor turned to, and whether its name is pointed at
-  const measure_ = () => MEASURES.find(m => m.id === (chose ?? PULL[kind].judged)) ?? MEASURES[0];
+  const measure_ = () => MEASURES.find(m => m.id === (chose ?? (elsewhere ? null : PULL[kind].judged))) ?? MEASURES[0];
   by.type = 'button';
   by.addEventListener('click', () => { chose = MEASURES[(MEASURES.indexOf(measure_()) + 1) % MEASURES.length].id; });
   for (const [on, v] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) by.addEventListener(on, e => { if (v || e.pointerType !== 'touch') asks = v; });
   addEventListener('pointerdown', e => { if (e.target !== by) asks = false; });   // a finger does not leave: what it asked for stands until the next touch
-  heads.append(el('span', '', word('lab.frame.judged')), by);
+  const over = el('span', 'dare', word('lab.frame.judged'));
+  heads.append(over, by);
   race.append(heads, ...runs.map(r => r.b));
   /* and what the slider has to say itself: at a lower voltage, how many chips still work */
   const note = el('p', 'note');
@@ -113,34 +117,40 @@ export function createFrame(host, { onLevel, onMachine, onPull, onAsk }) {
       levels.style.opacity = show.toFixed(3);
       levels.style.visibility = show > 0.02 ? 'visible' : 'hidden';
     },
-    /* none: nothing here answers to a slider, so there is none; races: whether it changes how the machines do; moved: whether a hand has changed the machine in view; what: which it is here, and v, what that is set to; changed: what the visitor changed in today's machine, by
-       its name in the race, or null; note: the slider's own line, { text, bad }, or null; runs: { today, changed, … }, each { all, energy } or null; which: the one in view;
+    /* none: nothing here answers to a slider, so there is none; races: whether it changes how the machines do; moved: whether a hand has changed the machine in view; elsewhere: at another layer than this slider's; several: more than one package writes a word together; work: how many answers are asked for, where that is not one and no slider here says it, or 0; what: which it is here, and v, what that is set to; changed: what the visitor changed in today's machine, by
+       its name in the race, or null; note: the slider's own line, { text, bad }, or null; runs: { today, changed, … }, each { all, energy, altered: whether a hand has changed that machine } or null; which: the one in view; unreal: a rule of the world is thought away; dare(measure): what is dared by it (lab/dare.js), or null;
        left: where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
-    setControl({ none, races, moved, what, v, beside, changed, note: says, runs: does, which, left, gathered }) {
+    setControl({ none, races, moved, several, elsewhere: other, what, v, beside, changed, note: says, runs: does, which, unreal, dare: daring, work, left, gathered }) {
       set = v;
       if (what !== kind || !headName.textContent) { kind = what; slider.step = steps(what) < 20 ? 1 / steps(what) : 0.005; slider.value = placeOf(what, v); headName.textContent = word(`lab.sliders.${what}.do`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
       const to = placeOf(what, v), said = (PULL[what].short ?? PULL[what].show)(v);
       if (value.textContent !== said) { value.textContent = said; slider.setAttribute('aria-valuetext', said); }
       if (valueAt(what, Number(slider.value)) !== v || (!held && document.activeElement !== slider && Math.abs(Number(slider.value) - to) > 0.002)) slider.value = to;   // where the hand has put it, it stays, for as long as that says the same
-      control.classList.toggle('used', moved || (what === 'answers' && v > 1) || !races);
+      control.classList.toggle('used', moved || unreal || (what === 'answers' && v > 1) || !races);
       control.classList.toggle('alone', !races);
-      control.classList.toggle('tells', !!says);
-      if (says && note.textContent !== says.text) note.textContent = says.text;
-      note.classList.toggle('bad', !!says?.bad);
+      control.classList.toggle('moved', moved);
       control.classList.toggle('has-change', !!changed);
       control.classList.toggle('none', none);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
-      const m = measure_(), named = word(`lab.measures.${m.id}.name`), most = (m.less ? 1.5 : 1) * Math.max(...beside.map(d => judged(m, d).v));   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that
+      const m = measure_(), named = word(`lab.measures.${m.id}.name`), widest = (m.less ? 1.5 : 1) * Math.max(...beside.map(d => judged(m, d).v)), dare = daring(m.id), most = Math.max(widest, dare && !m.less ? dare.goal * 1.02 : 0), said_ = unreal ? word('lab.without.not') : dare?.text ?? word(`lab.frame.${several ? 'judgedAll' : work ? 'judgedAt' : 'judged'}`, { n: work });   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that
       if (by.textContent !== named) by.textContent = named;
+      if (over.textContent !== said_) over.textContent = said_;
       race.classList.toggle('less', !!m.less);
+      race.classList.toggle('met', !!dare?.met);
+      race.classList.toggle('unreal', unreal);
+      const gives = says ?? (dare?.price ? { text: dare.price } : null);   // it stands where the third machine did, so nothing moves for it
+      if (note.textContent !== (gives?.text ?? '')) note.textContent = gives?.text ?? '';
+      note.classList.toggle('bad', !!gives?.bad);
       for (const r of runs) {
         const d = does[r.id];
         r.b.hidden = !d;
         if (!d) continue;
-        if (r.id === 'changed' && r.name.textContent !== changed) r.name.textContent = changed;
+        { const is = r.id === 'changed' ? changed : d.altered ? word('lab.frame.altered', { name: r.is }) : r.is; if (r.name.textContent !== is) r.name.textContent = is; }
         const { v, said } = judged(m, d), t = said ?? word('lab.frame.none');
         if (r.n.textContent !== t) r.n.textContent = t;
-        r.line.style.scale = `${said ? Math.min(1, Math.max(0.03, v / most)).toFixed(4) : 0} 1`;
+        { const long = said ? Math.min(1, Math.max(0.03, v / most)).toFixed(4) : 0; r.line.style.scale = `${long} 1`; r.line.style.setProperty('--long', long || 1); }
+        r.goal.hidden = !dare || r.id !== which;
+        if (!r.goal.hidden) r.goal.style.right = `${(dare.goal / most * 100).toFixed(2)}%`;
         r.b.setAttribute('aria-pressed', r.id === which ? 'true' : 'false');
       }
     },

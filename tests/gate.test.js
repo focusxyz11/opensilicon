@@ -4,7 +4,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { wiring, profileAt, view } from '../places/gate/index.js';
+import { wiring, profileAt, view, HOLDS } from '../places/gate/index.js';
+import { createHand } from '../places/gate/hand.js';
+import { FOV } from '../kit/stage.js';
+import * as THREE from '../kit/vendor/three.min.js';
 import { createCharge, reads, FULL, EMPTY, GROUND, NS, N1, N2, OUT } from '../places/gate/charge.js';
 import { OF } from '../places/stack/lower.js';
 import { ENGLISH } from '../words/index.js';
@@ -72,4 +75,20 @@ test('the idea: the output level lies between the rails, and a lower supply brin
   assert.ok(Math.abs(at(7, { level: 0 }) - at(60)) < 0.01, 'emptied, it is level with the supply side');
   assert.ok(at(-60) - at(60, { supply: 0.525 }) < at(-60) - at(60), 'at half the supply the two sides are half as far apart');
   for (const [k, x] of [['h1', -38], ['h2', -13], ['h3', 27]]) assert.ok(at(x, { [k]: 6 }) > at(-60), 'a raised hill stands above both sides');
+});
+
+test('on a wide page, a low one and a phone the cell, its two rails and the idea stand whole in the room the words leave', () => {
+  const place = createHand({ THREE }), zoom = PLACES.find(p => p.id === 'gate').zoom, unitOf = ([W, H]) => Math.min(H / 1.12, W / 1.624);
+  for (const [size, room] of [[[1440, 900], [255, 172, 1270, 610]], [[1280, 720], [255, 172, 1110, 420]], [[390, 844], [36, 142, 372, 400]]]) for (const [level, what] of [[1, 'cell'], [2, 'cell'], [3, 'idea']]) {
+    const c = place.update({ zoom, level, into: 1, set: { supply: 1.05 }, size, unit: unitOf(size), room, small: size[0] < 900, wider: 1 });
+    assert.ok(c.by === 1 && c.span > 0);
+    const camera = new THREE.PerspectiveCamera(FOV, size[0] / size[1], 1, 1e5), d = c.span / (2 * Math.tan(FOV * Math.PI / 360)) * 1.12 * Math.max(1, 1.45 / camera.aspect);
+    camera.position.set(c.center[0] + d * Math.cos(c.tilt) * Math.sin(c.turn), c.center[1] + d * Math.sin(c.tilt), c.center[2] + d * Math.cos(c.tilt) * Math.cos(c.turn));
+    camera.lookAt(...c.center); camera.updateMatrixWorld();
+    const at = HOLDS[what].points.map(p => { const v = new THREE.Vector3(...p).project(camera); return [(v.x / 2 + 0.5 + c.aside[0]) * size[0], (0.5 - v.y / 2 + c.aside[1]) * size[1]]; });
+    for (const [x, y] of at) assert.ok(x > room[0] - 2 && x < room[2] + 2 && y > room[1] - 2 && y < room[3] + 2, `${size} at ${level}: ${x.toFixed(0)}, ${y.toFixed(0)}`);
+    const wide = Math.max(...at.map(p => p[0])) - Math.min(...at.map(p => p[0])), high = Math.max(...at.map(p => p[1])) - Math.min(...at.map(p => p[1]));
+    assert.ok(wide > (room[2] - room[0]) * 0.86 || high > (room[3] - room[1]) * 0.86, `${size} at ${level}: it is smaller than it could be`);
+  }
+  assert.equal(place.update({ zoom, level: 0, into: 1, set: { supply: 1.05 } }), null, 'at true size the way holds the camera');
 });

@@ -19,7 +19,7 @@ export default {
   id: 'cost',
   about: 'What a word costs in money: a machine paid off over its years, and its power',
   source: 'The price of a machine with eight H100, how long such machines are used, and the price of power in the USA (facts.js); the sum is ours',
-  inputs: { all: { unit: 'words a second from one package', range: [0.1, 1e5], default: 32 }, each: { unit: 'W for that package', range: [0, 5000], default: 400 }, machine: { unit: 'which machine, counted as in lab/machines.js', range: [0, 2], default: 0 } },
+  inputs: { all: { unit: 'words a second from one package', range: [0.1, 1e5], default: 32 }, each: { unit: 'W for that package', range: [0, 10000], default: 400 }, machine: { unit: 'which machine, counted as in lab/machines.js', range: [0, 2], default: 0 } },
   outputs: { million: { unit: '$ for a million words', kind: 'modeled' }, hour: { unit: '$ for an hour of one package', kind: 'modeled' }, power: { unit: '% of it for power', kind: 'modeled' } },
   run({ all, each, machine }) {
     const power = (each + REST / PACKAGES) / 1000 * POWER, hour = (PRICE + MORE[machine]) / (YEARS * HOURS) + power, million = hour / (all * 3600) * 1e6;

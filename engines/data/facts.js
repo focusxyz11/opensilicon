@@ -493,6 +493,30 @@ export const FACTS = [
     figures: { faster: { value: 5.3, unit: 'times' }, reached: { value: 59, unit: '%', note: '2.4 of 4.096 TB a second' } }
   },
   {
+    id: 'coarser-numbers',
+    topic: 'mind',
+    value: 'With its numbers in 8, 6, 4, 3 and 2 bits, a mind of 27 billion numbers finds the same likeliest word as before 99.61, 99.03, 96.87, 94.22 and 87.72 times in a hundred',
+    detail: 'Qwen3.8 27B, the seven sizes of one format (EXL3), each held word by word against the same mind in 16 bits, over texts of up to 64,000 pieces. One person measured it and it was not reviewed. Common tests notice less: with 4 bits the scores of three other minds stayed at 99.4% of what they were (arXiv 2411.02355, section 4.1).',
+    kind: 'reported',
+    source: 'erli.xyz (2026)',
+    published: '2026-11-06',
+    url: 'https://erli.xyz/posts/qwen38-27b-quant-kv-comparison/',
+    verified: '2026-12-24',
+    figures: { bits8: { value: 99.61, unit: '% the same' }, bits6: { value: 99.03, unit: '% the same' }, bits4: { value: 96.87, unit: '% the same' }, bits3: { value: 94.22, unit: '% the same' }, bits2: { value: 87.72, unit: '% the same' } }
+  },
+  {
+    id: 'eight-that-meet',
+    topic: 'machine',
+    value: 'Eight H100 that share a mind of 70 billion numbers would write 42.9% faster if they never had to talk',
+    detail: "Zhang and others, Ladder-Residual, table 2: one answer at a time, against the same machine with every exchange left out. They exchange twice in every layer (section 2). The mind is of Llama 3's kind, and that has 80 layers (arXiv 2407.21783, table 3).",
+    kind: 'reported',
+    source: 'Zhang et al., arXiv (2025)',
+    published: '2025-06-19',
+    url: 'https://arxiv.org/abs/2501.06589',
+    verified: '2026-12-24',
+    figures: { gain: { value: 42.9, unit: '%' }, packages: { value: 8, unit: 'packages' }, numbers: { value: 70, unit: 'billion' }, layers: { value: 80, unit: 'layers', note: "Llama 3's own" } }
+  },
+  {
     id: 'voltage-and-clock',
     topic: 'energy',
     value: 'One chip, from 152 MHz at 0.46 V to 1,760 MHz at 1.05 V',
@@ -788,6 +812,41 @@ export const FACTS = [
     figures: { particles: { value: 0.1, unit: 'on a cm²' } }
   },
   {
+    id: 'narrower-sheets',
+    topic: 'transistor',
+    value: 'Rows of gates 144, 120 and 96 nm high for sheets 32, 21 and 13 nm wide',
+    detail: "Shaji and others compared three ways to bring the power to gates at 3 nm, each with other sheets: 32 nm wide in rows of 144 nm, 21 in 120, 13 in 96 (tables IV and V). With the narrowest a gate took 40% less charge, half the current, and its simplest cell 1.8 times as long. Simulated; how the power comes in changed along with the width.",
+    kind: 'modeled',
+    source: 'Shaji et al., ISLPED 2023',
+    published: '2023-08-07',
+    url: 'https://gtcad.gatech.edu/www/papers/islped23-sandra.pdf',
+    verified: '2026-12-24',
+    figures: { row32: { value: 144, unit: 'nm' }, row21: { value: 120, unit: 'nm' }, row13: { value: 96, unit: 'nm' } }
+  },
+  {
+    id: 'charge-in-wires',
+    topic: 'energy',
+    value: 'More than half of what a processor took to change its signals went into its wires, 34% into its gates',
+    detail: 'Magen and others at Intel, Interconnect-Power Dissipation in a Microprocessor: counted for the whole core of a processor of 77 million switches, made at 130 nm, without its large memory. The rest lies in the ends of the switches.',
+    kind: 'published',
+    source: 'Magen et al., SLIP 2004',
+    published: '2004-02-14',
+    url: 'https://kolodny.net.technion.ac.il/files/2016/07/Magen_Slip_revised.pdf',
+    verified: '2026-12-24',
+    figures: { wires: { value: 50, unit: '%' }, gates: { value: 34, unit: '%' } }
+  },
+  {
+    id: 'leaking-away',
+    topic: 'energy',
+    value: 'About a tenth of the power of chips made at 100 nm leaked away',
+    detail: "Ho, Erdil and Besiroglu, Limits to the Energy Efficiency of CMOS Microprocessors, section II-B, after older sources: leaking was about 0.01% of what a chip took at 1 µm, and roughly 10% at 100 nm. No maker says what it is today.",
+    kind: 'reported',
+    source: 'Ho et al., arXiv (2023)',
+    url: 'https://arxiv.org/pdf/2312.08595',
+    verified: '2026-12-24',
+    figures: { share: { value: 10, unit: '%' } }
+  },
+  {
     id: 'thin-skin',
     topic: 'transistor',
     value: 'an electron meets a wall 3.1 eV high in glass on silicon, and passes it as if it had half its mass',
@@ -822,6 +881,90 @@ export const FACTS = [
     url: 'https://iris.polito.it/retrieve/handle/11583/3001712/920671',
     verified: '2026-12-24',
     figures: { threshold: { value: 0.43, unit: 'V' }, off12: { value: 0.77, unit: 'nA/um' }, off20: { value: 0.43, unit: 'nA/um' } }
+  },
+  {
+    id: 'memory-keeps',
+    topic: 'new machines',
+    value: 'Memory is read and written back every 64 ms, and a store holds 24 fF at 1.35 V',
+    detail: 'Chang and others, Understanding Reduced-Voltage Operation in Modern DRAM Devices, 2017: 64 ms is as long as every cell of a chip is sure to keep its number, and twice as often over 85 °C (section 2.3). The size of the store is what they took for their own simulation, after a model of a 55 nm memory (appendix).',
+    kind: 'published',
+    source: 'Chang and others, arXiv (2017)',
+    published: '2017-05-29',
+    url: 'https://arxiv.org/abs/1705.10292',
+    verified: '2026-12-24',
+    figures: { every: { value: 64, unit: 'ms' }, store: { value: 24, unit: 'fF' }, volts: { value: 1.35, unit: 'V' } }
+  },
+  {
+    id: 'memory-skins',
+    topic: 'transistor',
+    value: 'Switches in memory chips with a skin of 6.0 nm, and others with one of 2.2 nm',
+    detail: 'Lee and others at the International Reliability Physics Symposium, 2019, on how switches of a memory chip wear while they are off: their summary names a thick skin of 6.0 nm and a thin one of 2.2 nm.',
+    kind: 'published',
+    source: 'Lee and others, IEEE International Reliability Physics Symposium (2019)',
+    published: '2019-01-01',
+    url: 'https://scispace.com/papers/comprehensive-study-for-off-state-hot-carrier-degrdation-of-o23qzg1mgx',
+    verified: '2026-12-24',
+    figures: { thick: { value: 6, unit: 'nm' }, thin: { value: 2.2, unit: 'nm' } }
+  },
+  {
+    id: 'raised-voltage',
+    topic: 'new machines',
+    value: 'The row of a memory of today is opened with 2.5 V, where its stores hold 1.2 V',
+    detail: 'Yaglikci and others, Understanding RowHammer Under Reduced Wordline Voltage, 2022, on DDR4 chips: the voltage a row is opened with has a pin of its own, and is 2.5 V by the standard. It has to be higher than that of the store, or the switch would not let all of the charge through.',
+    kind: 'published',
+    source: 'Yaglikci and others, arXiv (2022)',
+    published: '2022-06-20',
+    url: 'https://arxiv.org/abs/2206.09999',
+    verified: '2026-12-24',
+    figures: { opens: { value: 2.5, unit: 'V' } }
+  },
+  {
+    id: 'glass-gives-way',
+    topic: 'transistor',
+    value: 'Glass under 2.5 V has to be 3.4 nm thick to last, and under 3.3 V 4.4 nm',
+    detail: 'Schuegraf and Hu, IEEE Transactions on Electron Devices 41, 1994: what a line has to provide for those voltages; their summary does not say for how many years, and we take it to be ten.',
+    kind: 'published',
+    source: 'Schuegraf and Hu, IEEE Transactions on Electron Devices (1994)',
+    published: '1994-07-01',
+    url: 'https://scispace.com/papers/effects-of-temperature-and-defects-on-breakdown-lifetime-of-chdand2tfr',
+    verified: '2026-12-24',
+    figures: { volts: { value: 2.5, unit: 'V' }, needs: { value: 3.4, unit: 'nm' } }
+  },
+  {
+    id: 'glass-by-field',
+    topic: 'transistor',
+    value: 'For each MV/cm more, glass gives way about ten times sooner',
+    detail: 'Suehle and Chaparala, IEEE Transactions on Electron Devices 44, 1997: glass of 6.5 to 22 nm, tested down to 4.5 MV/cm. The logarithm of the time goes in a straight line with the field, about one step of ten for each MV/cm.',
+    kind: 'published',
+    source: 'Suehle and Chaparala, IEEE Transactions on Electron Devices (1997)',
+    published: '1997-05-01',
+    url: 'https://scispace.com/papers/low-electric-field-breakdown-of-thin-sio-sub-2-films-under-1xkkaj3zv2',
+    verified: '2026-12-24',
+    figures: { steps: { value: 1, unit: 'tens for each MV/cm' } }
+  },
+  {
+    id: 'adders-line',
+    topic: 'new machines',
+    value: 'The adders in one memory that adds were made as fine as about 50 nm',
+    detail: "Guo and others, PIMeval-Area, 2026, section on published setups: the designers of SK hynix's AiM told them that the logic beside its cells is of a node of about 50 nm. A node is a name for a line and no length on the chip; that a gate is as long as that is our guess.",
+    kind: 'reported',
+    source: 'Guo and others, arXiv (2026)',
+    published: '2026-12-18',
+    url: 'https://arxiv.org/abs/2612.29893',
+    verified: '2026-12-24',
+    figures: { node: { value: 50, unit: 'nm' } }
+  },
+  {
+    id: 'power-from-behind',
+    topic: 'wiring',
+    value: 'A test chip whose power comes in through the back of the silicon: its voltage sags more than 30% less, and it runs 6% faster',
+    detail: "Intel's PowerVia, said by Intel itself about a chip much like a product. Power and signal wires no longer share the same layers.",
+    kind: 'reported',
+    source: 'Intel (2023)',
+    published: '2023-06-05',
+    url: 'https://www.intc.com/news-events/press-releases/detail/1623/powervia-test-shows-industry-leading-performance',
+    verified: '2026-12-25',
+    figures: { sag: { value: 30, unit: '% less, and more' }, faster: { value: 6, unit: '%' } }
   }
 ];
 

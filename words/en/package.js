@@ -4,7 +4,7 @@ export default {
   rail: 'Package',
   line: 'a chip and its memory, side by side',
   takes: { much: '{wordNumbers} numbers', of: 'cross the road for one word' },
-  changed: { much: '{wordNumbers}', of: 'numbers cross a road of {road}' },
+  changed: { much: '{wordNumbers} numbers', of: 'for a road of {roadNow}' },
   down: 'The large chip in its middle',
   levels: {
     stack: {
@@ -12,8 +12,8 @@ export default {
       lead: 'One chip, its memory beside it, and one road between.',
       body: [
         'For every word, all that the mind has learned has to cross [[the road|road]] once. Out of every hundred moments a word takes, that is {wait}. The sums themselves are soon done: {busy} of the calculators are at work. Blue ones work, grey ones wait.',
-        'One way out is used every day. Write many answers at once, and what crosses serves them all: with {answers} at once, all of them together get {allNow} words a second. But every answer has to be kept in the [[memory]] too, beside the mind, and after {fits} there is no room left.',
-        'The other way out is a wider road. This one carries {road}. Widen it, and see how far that helps: a chip has more to do for a word than to read. In ten years the sums such a chip can do grew {sumsGrew} times, and the road {roadGrew} times.'
+        'One way out is used every day. Write many answers at once, and what crosses serves them all: with {answers} at once, all of them together get {allNow} words a second. But every answer has to be kept in the [[memory]] too, beside the mind: {fits} find room now.',
+        'The other way out is a wider road: {road}, with all the memory in place. A stack of memory is room and road at once. Take one off, and both shrink: with {stacks} it is {holds} and {roadLeft}. In ten years the sums such a chip can do grew {sumsGrew} times, and the road {roadGrew} times.'
       ],
       turn: 'Widen the road until the problem is somewhere else. How much faster is the machine by then?',
       asks: [
@@ -28,11 +28,11 @@ export default {
       name: 'Hardly anything between',
       lead: 'Chip and memory almost touch. The road runs underneath. Lift a stack off.',
       body: [
-        'This is the thing itself, {packSide} wide. In the middle lies [[the chip|chip]], on its face. On both sides stands [[memory]]: five stacks, {each} in each. The sixth place holds [[a blank|blank]], a piece of plain silicon that is only there to support the rest.',
+        'This is the thing itself, {packSide} wide. In the middle lies [[the chip|chip]], on its face. At its sides are six places. Five are for [[memory]], a stack of {each} in each. The sixth holds [[a blank|blank]], plain silicon that only supports the rest.',
         'On the stack the road was long, so that you could see it. Here you have to look for it. [[The gap|road]] is about {apart}, and the wires cross it from below, inside a sheet of silicon {under} thin that both of them stand on.',
-        'Each stack has {lanes} wires of its own for numbers. With today\'s road they take {ofEdge} of the {stackSide} of edge that a stack turns to the chip. They lie in two layers, a pair. Widen the road, and they take more of the edge. When it is full, another pair has to go under the first: at {road} it takes {roadLayers} layers.'
+        'Each stack has its own part of the road, {lanes} wires today, so one less takes room and road: with {stacks} it is {holds} and {roadLeft}. The wires take {ofEdge} of the {stackSide} of edge that a stack turns to the chip. A wider road takes more. When the edge is full, more layers go under the first two: now there are {roadLayers}.'
       ],
-      turn: 'All that the mind has learned is {mindSize}, and it has to fit in here. How many stacks can you take off?',
+      turn: 'The mind is {mindSize}, and has to fit in here. With how few stacks can the machine still write?',
       asks: [
         'What does it look like from the side?',
         'What is under the chip?',
@@ -54,7 +54,7 @@ export default {
         'What if these chips could add?',
         'What is in the thin line?'
       ],
-      keeps: 'True size, for everything but the wires of the road: they are drawn four times as thick, to be seen.',
+      keeps: 'True size, but the wires of the road are drawn four times as thick. The stack at the cut stays, even if you took it off.',
       guess: 'Where the wires through the memory stand and how thick they are, how large the bumps are, and the layers of the board. The stack is put together like an older one, and the large bumps are another maker\'s.'
     }
   },
@@ -80,15 +80,15 @@ export default {
   },
   labels: {
     memory: 'memory', road: 'the road', chip: 'the chip', blank: 'a blank', skin: 'all that calculates',
-    left: '{holds} left: {stays}', leftAll: '{holds} left in five of these: {stays}', deep: 'the road, {roadLayers} layers deep'
+    left: '{holds} left: {stays}', leftAll: '{holds} left in {stacks} like this: {stays}', deep: 'the road, {roadLayers} layers deep'
   },
   said: { fits: 'the mind still has room', lost: 'too little for the mind' },
   does: { off: 'Take it off', back: 'Put it back', lift: 'Lift it, and all above it', close: 'Close the stack' },
   parts: {
-    memory: { name: 'memory', line: 'Chips stacked on chips. All that the mind has learned lies here.' },
+    memory: { name: 'memory', line: 'Chips stacked on chips. All that the mind has learned has to fit in here.' },
     road: { name: 'the road', line: 'Thousands of fine wires. Every number for every word comes this way.' },
     chip: { name: 'the chip', line: 'It does the sums. {busy} of its calculators are at work.' },
-    memoryOff: { name: 'a stack of memory, off', line: '{stacks} are left, with {holds} and a road of {roadLeft}: {stays}.' },
+    memoryOff: { name: 'a stack of memory, off', line: 'What is left: {stacks}, {holds}, and a road of {roadLeft}. {stays}.' },
     blank: { name: 'a blank', line: 'Plain silicon, as high as the memory. It holds no numbers.' },
     silicon: { name: 'the silicon under both', line: 'Only {under} thick. It does no sums: it is there for the wires in it.' },
     board: { name: 'the board', line: '{packSide} wide. It brings the power in, and leads to the rest of the machine.' },
