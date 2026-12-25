@@ -878,6 +878,7 @@ function tick(now) {
   document.body.classList.toggle('unreal', !!lawless);
   document.body.classList.toggle('changing', up > 0.5 && V('made') !== aim.made);
   /* where the machine is held up is said at that layer, on its plate and inside it */
+  words.betting(!!bet && c.address === bet.at, !!bet?.moved);
   words.rests((up > 0.5 || which) && Object.values(changes(MACHINES[which].id)).includes(c.place));   // where a hand can bring a line about the problem, its room is there before
   words.trouble(which || up > 0.5 || here_.layer === problem || changed() === c.place ? { changed: !which && changed() === c.place, here: !whole && here_.layer === problem, layer: word(`${LAYERS[problem].id}.rail`), why: word(`${which ? MACHINES[which].id : 'lab.frame'}.${limit}`), rule: up > 0.5 && ruleOf(limit) && word(`lab.without.ask.${ruleOf(limit)}`), wanted: lawless ? null : wantedAt(which, set.answers, limit, changeIn(which)), gone: lawless && { is: word(`lab.without.${lawless}`), kind: word(`lab.without.kind.${lawless}`) }, whole, home: !!which, ...(up > 0.5 || which || changed() ? answerTo(which, limit, whole || here_.layer === problem) : { other: null }) } : null);
   { const { ways, own = 1, lent } = whole && which === 2 ? experiment() : {}; words.experiment(ways ? { own, ways, answers: set.answers, high: set.high, lent } : null); }
@@ -919,7 +920,7 @@ function tick(now) {
   if (bet && c.address !== bet.at) { bet = null; askedAt = ''; }
   if (stands && !bet && heldBy !== now_) {
     const moved = heldBy.startsWith(`${c.address} `), b = lies ? betAt(MACHINES[which].id, limit, visit.bets, moved && !brought.has(`${which}.${limit}`)) : null;
-    if (b) { if (moved) brought.add(`${which}.${limit}`); bet = { ...b, at: c.address }; asksNow = b.q; visit.bets = again(visit.bets, b.key); visit.heard = again(visit.heard, b.q); save(visit); }
+    if (b) { if (moved) brought.add(`${which}.${limit}`); bet = { ...b, at: c.address, moved }; asksNow = b.q; visit.bets = again(visit.bets, b.key); visit.heard = again(visit.heard, b.q); save(visit); }
     heldBy = now_;
   }
   if (stands && !bet && (askedAt !== `${c.place} ${doing}` || (short && isLong(asksNow)))) { askedAt = `${c.place} ${doing}`; asksNow = askAt(c.place, doing, visit.heard, short); visit.heard = again(visit.heard, asksNow); save(visit); }

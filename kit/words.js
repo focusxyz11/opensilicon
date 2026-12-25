@@ -327,6 +327,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       troubleWhy.textContent = t.gone ? word('lab.without.then', { why: t.why }) : part?.text ?? t.why;
       troubleWhy.disabled = !t.rule; if (t.rule) troubleWhy.dataset.asks = t.rule;
     },
+    /* the question over the picture says what this machine does (lab/bets.js), so the line under its name steps back; held: under a hand, where its room stays */
+    betting(on, held) { lead.classList.toggle('back', on); lead.classList.toggle('held', on && held); },
     /* whether a line about the problem may come here, under the hand */
     rests(on) { trouble.classList.toggle('rests', on); },
     /* the experiment (kit/visit.js), where it is in view, instead of the line under the name: { own, ways, answers, high, lent: as it came by a link }, or null. The way back says what was changed since */
