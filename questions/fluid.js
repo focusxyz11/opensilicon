@@ -77,17 +77,18 @@ export default {
     if (fixed[0] * U > 24 && X(ends[1] / 2) - X(BUILD) > 60) lab(X(BUILD) + 10, Y(bottom(0) + fixed[0]) + 9, say('labels.fixed'), 'l', true, '#f5f2eb');
     if (fixed[0] > 0 && X(ends[1]) - B.x > 66) lab(B.x, Y(bottom(0)) + 5, say('labels.building'));
     lab(B.x, line + 12, say('labels.now')); lab(B.x + B.w, line + 12, say('labels.then', { n: YEARS }), 'r');
+    let lower = 0;
     /* what is lost, by its two names, at the piece that is pulled, or where most of it is: the work, and the place that does not fit it */
     const loss = built.map((t, k) => idleOf(world(ends[k + 1] - 1e-3) - days[k], fixed[k]) * (ends[k + 1] - t)), at = ids.findIndex((id, k) => h.held === `line${id}` && loss[k] > 0), k = at < 0 ? loss.indexOf(Math.max(...loss)) : at;
     if (loss[k] > 0) {
       const end = X(ends[k + 1]) - 6, down = world(ends[k + 1] - 1e-3) < days[k], m = (X(built[k]) + X(ends[k + 1])) / 2, start = i.world === 1 && st.jump > built[k] ? X(st.jump) : X(built[k]), off = x => idleOf(world(on(x)) - days[k], fixed[k]), room = w => (end - w - 4 < start + (i.world === 1 ? 6 : 0) ? 0 : off(end - w) * U);
       const pink = [end - 80, end].map(x => { const t = on(x), e = down ? bottom(t) : top(t), q = e + (down ? 1 : -1) * off(x); return [Y(Math.max(e, q)), Y(Math.min(e, q))]; }), a = Math.max(...pink.map(e => e[0])), b = Math.min(...pink.map(e => e[1]));   // where it is broad enough for a word
-      if (room(80) > 0 && b - a > 16) lab(end, (a + b) / 2 - 7, say('labels.lost'), 'r', false, P.hot); else if (wide && down && i.world !== 1) lab(end, Y(bottom(ends[k + 1] - 1e-3)) + 5, say('labels.lost'), 'r', false, P.hot);
+      if (room(80) > 0 && b - a > 16) lab(end, (a + b) / 2 - 7, say('labels.lost'), 'r', false, P.hot); else if (down && i.world !== 1) { const y = Y(bottom(ends[k + 1] - 1e-3)) + 5; if (y + 18 < line - 8) { lab(end, y, say('labels.lost'), 'r', false, P.hot); if (end - 80 < B.x + 160) lower = y + 21; } }
       if (room(56) > 18 && (end - 60 > m + 12 || !down)) lab(end, down ? Y(days[k] - 0.5 + fixed[k]) + 6 : Y(days[k] - 0.5) - 18, say('labels.idle'), 'r');
     }
     if (i.world === 1) dragging(say('labels.drag'));
     h.way(B.x + B.w, Y(most + 0.5) - 26, say('labels.any'), 'chip/stack.logic', 'r');
-    const wy = Math.max(under + 6, Y(bottom(0)) + 28); c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(say('labels.one')).width + 10; c.restore();
+    const wy = Math.max(lower, under + 6, Y(bottom(0)) + 28); c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(say('labels.one')).width + 10; c.restore();
     g.box(B.x - 2, wy - 1, w, 19, i.world === 1 ? '#f3ead9' : '#f5f2eb');   // the lines down to the years do not run through it
     h.way(B.x, wy, say('labels.one'), 'blocks/stack~adds.adders');
     const late = o.values.away > 1 - DONE, much = o.values.energy > ENERGY;
