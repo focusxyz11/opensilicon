@@ -16,10 +16,10 @@ import swing from '../engines/swing.js';
 import sky130 from '../engines/sky130.js';
 import copies, { wearShift } from '../engines/copies.js';
 import scribe from '../engines/scribe.js';
-import grip, { FINGERS, edgeAt } from '../engines/grip.js';
-import looking, { seenBy } from '../engines/looking.js';
+import grip, { FINGERS, edgeAt, outlineOf } from '../engines/grip.js';
+import looking, { CROWD, LOOKS, seenBy } from '../engines/looking.js';
 import flip from '../engines/flip.js';
-import tries, { STEPS } from '../engines/tries.js';
+import tries, { MOST, asInput, spread } from '../engines/tries.js';
 import road from '../engines/road.js';
 import line from '../engines/line.js';
 
@@ -69,16 +69,18 @@ test('breaking it: the heat falls well before the chips die, and the verdict com
 });
 
 test('trying against an idea: every wire joins every pin once, trying only ever shortens it, and more pins need more tries', () => {
-  const first = pins => [...Array(STEPS + 1).keys()].find(step => judge(tries, { step, pins }).passes) ?? Infinity;
-  for (const pins of [10, 60, 200]) { let last = Infinity; for (let step = 0; step <= STEPS; step++) { const r = runEngine(tries, { step, pins }); for (const o of [r.idea, r.found]) assert.equal(new Set(o).size, pins); assert.ok(r.values.wire <= last + 1e-9); last = r.values.wire; } }
-  assert.ok(first(10) < first(40) && first(40) < first(100) && first(100) < Infinity, 'beaten sooner on fewer pins');
-  assert.equal(first(200), Infinity, 'and there are more pins than the dial has tries for');
+  const at = Array.from({ length: 61 }, (_, k) => Math.round(MOST ** (k / 60))), wires = (pins, sheet = 11) => { const on = asInput(spread(pins, sheet)); return at.map(t => judge(tries, { tries: t, ...on })); };
+  for (const pins of [10, 30, 60]) { let last = Infinity; for (const r of wires(pins)) { for (const o of [r.idea, r.found]) assert.equal(new Set(o).size, pins); assert.ok(r.values.wire <= last + 1e-9); last = r.values.wire; } }
+  /* on one sheet the idea may be lucky: the middle one of fifteen */
+  const first = pins => Array.from({ length: 15 }, (_, sheet) => { const k = wires(pins, sheet).findIndex(r => r.values.wire < 1); return k < 0 ? Infinity : at[k]; }).sort((a, b) => a - b)[7];
+  const [few, some, many] = [10, 30, 60].map(first);
+  assert.ok(2 * few < some && 2 * some < many && many < Infinity, `beaten sooner on fewer pins: ${few}, ${some}, ${many}`);
 });
 
-test('a memory can be too short and too long, and a world can turn too fast for any', () => {
-  const lost = (memory, pace) => judge(road, { memory, pace }).values.lost;
-  assert.ok(lost(8, 1) < 0.05 && lost(1, 1) > 0.3 && lost(45, 1) > 0.3);
-  for (let m = 1; m <= 60; m++) assert.ok(lost(m, 4) > 0.05, `${m}`);
+test('a memory can be too short and too long, and with too few looks none is right', () => {
+  const lost = (memory, high, looks = 4) => judge(road, { memory, looks, ...Object.fromEntries([1, 2, 3, 4, 5, 6].map(k => [`y${k}`, k % 2 ? high : -high])) }).values.lost;
+  assert.ok(lost(10, 20) < 0.05 && lost(1, 20) > 0.3 && lost(45, 20) > 0.3);
+  for (let m = 1; m <= 60; m++) assert.ok(lost(m, 30, 2) > 0.05, `${m}`);
 });
 
 test('a line of machines dwindles when it only checks, breaks when it never does, and can grow in between', () => {
@@ -91,8 +93,8 @@ test('a line of machines dwindles when it only checks, breaks when it never does
 });
 
 test('a copied mind: in exact bodies it writes at once, in loose ones only after practice, and loose ones take less', () => {
-  const at = (loose, lessons) => judge(scribe, { loose, lessons });
-  assert.ok(at(0.01, 0).passes && !at(0.2, 0).passes && at(0.2, 30).passes);
+  const at = (loose, n) => judge(scribe, { loose, one: n, two: n, three: n, four: n, five: n });
+  assert.ok(at(0.01, 0).values.write === 5 && !at(0.2, 0).passes && at(0.2, 30).passes);
   assert.ok(at(0.2, 30).values.off < at(0.2, 10).values.off && at(0.2, 10).values.off < at(0.2, 0).values.off, 'practice helps');
   assert.ok(at(0.2, 30).values.energy < at(0.01, 0).values.energy / 100, 'looser is cheaper, lessons and all');
   assert.ok(!at(0.6, 60).passes, 'and there is an end to it');
@@ -100,20 +102,20 @@ test('a copied mind: in exact bodies it writes at once, in loose ones only after
 });
 
 test('a hand and a stone: stiff fingers must know it, softer ones forgive, and the softest lift nothing', () => {
-  const at = (soft, looks) => judge(grip, { soft, looks });
-  assert.ok(!at(0.03, 3).passes && at(0.03, 8).passes, 'a stiff hand has to know the stone');
-  assert.ok(at(0.05, 2).passes, 'a softer one does with less');
-  assert.ok(!at(0.2, 12).passes && at(0.2, 12).values.press < 1, 'and a very soft one cannot lift it, however well it knows it');
-  for (const f of at(0.05, 2).fingers) assert.ok(f.press >= 0 && Math.abs(f.stone - edgeAt(f.a)) < 1e-9);
-  assert.equal(at(0.05, 2).fingers.length, FINGERS);
+  const at = (soft, knows, squeeze = 0.2) => judge(grip, { soft, knows, squeeze });
+  assert.ok(!at(0.045, 0).held && at(0.045, 1).held && !at(0.045, 1).passes, 'a stiff hand has to know the stone, and more than it is asked to');
+  assert.ok(at(0.08, 0, 0.35).passes && !at(0.045, 0, 0.35).held, 'a softer one that closes harder does with nothing');
+  assert.ok(!at(0.2, 1).held && at(0.2, 1).values.carried < 1, 'and a very soft one cannot lift it, however well it knows it');
+  for (const f of at(0.05, 0.2).fingers) assert.ok(f.press >= 0 && Math.abs(f.edge - edgeAt(outlineOf(0), f.a)) < 1e-9);
+  assert.equal(at(0.05, 0.2).fingers.length, FINGERS);
 });
 
 test('many options and few looks: more people see more until they have too much to tell each other', () => {
-  const most = [...Array(60).keys()].map(k => seenBy(k + 1));
+  const most = [...Array(CROWD).keys()].map(k => seenBy(k + 1));   // the first of them is the visitor, whose looks are really had
   const top = most.indexOf(Math.max(...most));
-  assert.ok(top > 20 && top < 40 && most[0] === 60 && most[59] < most[top]);
-  assert.ok(!judge(looking, { made: 5000, people: 1 }).passes && judge(looking, { made: 1500, people: 30 }).passes);
-  near(judge(looking, { made: 120, people: 1 }).values.found, 0.5, 1e-9, 'half of them seen');
+  assert.ok(top > 20 && top < 39 && most[0] === 0 && most[1] === LOOKS - 1 && most.at(-1) < most[top]);
+  assert.ok(!judge(looking, { made: 3000, people: 31 }).passes && judge(looking, { made: 3000, people: 31, halo: 0.1 }).passes);
+  near(judge(looking, { made: 118, people: 2 }).values.found, 0.5, 1e-3, 'half of them seen');
 });
 
 test('a rule that settles down falls quiet in its picture, and one that never does stays in ink', () => {
