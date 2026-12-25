@@ -1,8 +1,9 @@
 /* The words of one machine, in English: memory that adds. `says` holds what the whole of it and each layer says, as a
    place's levels do; lines, takes, down, labels and parts only what is other than today's (words/en/<place>.js). `takes`,
    read from the top, is one chain of reasons: what each change forces on the next. Strings only.
-   What is built inside it: words/en/adds-inside.js. */
+   What is built inside it: words/en/adds-inside.js, words/en/adds-switch.js. */
 import inside from './adds-inside.js';
+import slow from './adds-switch.js';
 
 export default {
   rail: 'Memory that adds',
@@ -21,7 +22,7 @@ export default {
     package: { much: 'only answers', of: 'cross the road' },
     chip: { much: 'so {banks} banks', of: 'get adders of their own' },
     blocks: { much: 'so no road', of: '{abreast} numbers fall straight in' },
-    switch: { much: 'but {slower} times slower', of: 'for it is made to keep' }
+    switch: { much: 'but {slower} times slower', of: 'for it must keep' }
   },
   down: {
     package: 'One of its memory chips',
@@ -140,24 +141,7 @@ export default {
       keeps: 'What the gate decides.',
       guess: 'How much slower we draw it.'
     },
-    switch: {
-      name: 'Made to keep, not to hurry',
-      lead: 'A switch that hardly leaks is a slow one.',
-      body: [
-        'Memory keeps a number as a handful of electrons. If they leaked away, it would be forgotten. So its factory gives every switch [[a thick skin|skin]] and a long way from [[one end|from]] to [[the other|to]]. That keeps electrons in. It also makes the [[gate|pull]] weak and the switch slow: about {slower} times slower than one made for adding, and up to {roomier} times as large.',
-        'The adders have to be made of these, in the same factory, on the same piece of silicon. So they are few and slow, and with more answers to write there is nothing more to get out of them.',
-        'You took a problem away at one layer, and here it is again at another. That is what inventing a machine is like.'
-      ],
-      turn: 'What would you change here, so that it both keeps and hurries?',
-      asks: [
-        'Is it other silicon?',
-        'What does a fast switch look like?',
-        'When is this machine the better one?',
-        'What if the adders moved out?'
-      ],
-      keeps: 'What is thicker, what is longer, and that both make it slower.',
-      guess: 'How thick and how long. Every factory keeps its recipe to itself.'
-    },
+    switch: slow.says,
     atom: {
       name: 'The same silicon',
       lead: 'The same atoms, by another recipe.',
@@ -173,13 +157,13 @@ export default {
       guess: 'That there are only two recipes. There are many, and some are being mixed.'
     }
   },
-  inside: { blocks: { larger: inside.larger } },
+  inside: { blocks: { larger: inside.larger }, switch: { cutaway: slow.cutaway } },
   bank: inside.bank,
   labels: {
     package: { memory: 'memory at work', road: 'a quiet road', rest: 'the big chip' },
     chip: { hands: 'its adders', io: 'the way out', banks: 'one bank' },
     blocks: { memory: 'memory', adders: 'its adders', row: 'the open row', store: 'the shared store', total: 'the total', answer: 'one number' },
-    switch: { gate: 'gate', skin: 'a thick skin', from: 'one end', to: 'the other' }
+    switch: slow.labels
   },
   parts: {
     package: {
@@ -206,12 +190,8 @@ export default {
       adder: { name: 'an adder', line: 'Makes two numbers into one.' },
       time: { name: 'the time of this row', line: 'Grey: it opens, it closes. Blue: the adders work, {share}% of {ns} ns.' }
     },
-    switch: {
-      pull: { name: 'the gate', line: 'It has to pull through a thick skin, so it pulls weakly.' },
-      skin: { name: 'a thick skin', line: 'Nothing leaks through it. That is what memory needs.' },
-      from: { name: 'one end', line: 'Electrons wait here.' },
-      to: { name: 'the other end', line: 'Fewer arrive, and later.' },
-      atoms: { name: 'the silicon', line: 'One flat piece, and the current stays at its surface.' }
-    }
-  }
+    switch: slow.parts
+  },
+  /* its switch, cut open (places/keep/) */
+  keep: slow.keep
 };

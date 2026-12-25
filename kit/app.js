@@ -122,7 +122,7 @@ function lowestOf() {
 }
 let told = '', numbers = {}, job = jobAt(set.far), follow = null;   // follow: what is taken along through every place, or null
 function tell() {
-  const reads = gate.output().reads, mine = V('up') > 0 ? null : own.find(p => p.holds(V('zoom'), V('level')))?.values?.(), key = `${JSON.stringify([mine ?? 0, set, whose])}|${reads}|${follow}`;
+  const reads = gate.output().reads, mine = V('up') > 0 ? null : own.find(p => p.holds(V('zoom'), V('level'), V('made')))?.values?.(), key = `${JSON.stringify([mine ?? 0, set, whose])}|${reads}|${follow}`;
   if (key === told) return;
   told = key;
   const needs = lowestOf().filter(v => v > 0);
@@ -247,7 +247,7 @@ function spotsNow() {
   const up = V('up'), open = V('open'), deep = V('deep'), zoom = V('zoom'), level = V('level');
   if (up === 1) return open === 1 && Number.isInteger(deep) && !V('swap') ? stack.spots(deep).map(s => ({ ...s, act: s.door ? { layer: deep + 1 } : null })) : [];
   if (up > 0 || !Number.isInteger(level)) return [];
-  const mine = own.find(p => p.holds(zoom, level));
+  const mine = own.find(p => p.holds(zoom, level, V('made')));
   if (mine) return mine.spots?.(numbers) ?? [];
   if (level === 2 && adding(zoom)) return adder.spots();
   if (zoom < ZG - 0.03) return chip.spots(spanAt(zoom), { ...numbers, lowest: zoom < WAY.blocks ? lowestOf() : [] });
@@ -399,7 +399,7 @@ function nudge(right, down) {
   if (!close || V('up') !== 0 || V('near') < 0.5) return false;
   if (grip?.of !== close) {
     grip = null;
-    const mine = own.find(p => p.holds(V('zoom'), V('level'))), box = byKey(spotsNow(), close.id)?.boxes?.[0];
+    const mine = own.find(p => p.holds(V('zoom'), V('level'), V('made'))), box = byKey(spotsNow(), close.id)?.boxes?.[0];
     if (!mine?.grab || !box) return false;
     const ends = [0, 1, 2, 3, 4, 5, 6, 7].map(k => stage.project(box[k & 1], box[2 + (k >> 1 & 1)], box[4 + (k >> 2)])).filter(Boolean), span = i => [Math.min(...ends.map(q => q[i])), Math.max(...ends.map(q => q[i]))], [x, y] = [span(0), span(1)];
     /* somewhere on it: under its name first, for that stands where it is taken hold of, then the middle; its box may be larger than it is */
@@ -419,7 +419,7 @@ function nudge(right, down) {
 let drag = null, pointer = null, under = null, hand = null;
 const touch = createTouch(inside, kit), feel = createTouch({ ...stage, scene: stack.group }, kit, 90);   // inside a layer, and on a plate
 const at = e => { const b = world.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }, rayAt = () => touch.ray(pointer[0], pointer[1], size[0], size[1]);
-world.addEventListener('pointerdown', e => { grip = null; drag = { x: e.clientX, y: e.clientY, far: 0 }; pointer = at(e); look(); drag.held = V('up') === 0 && V('read') < 0.5 ? own.find(p => p.holds(V('zoom'), V('level')))?.grab?.(rayAt()) : null; world.setPointerCapture(e.pointerId); });
+world.addEventListener('pointerdown', e => { grip = null; drag = { x: e.clientX, y: e.clientY, far: 0 }; pointer = at(e); look(); drag.held = V('up') === 0 && V('read') < 0.5 ? own.find(p => p.holds(V('zoom'), V('level'), V('made')))?.grab?.(rayAt()) : null; world.setPointerCapture(e.pointerId); });
 world.addEventListener('pointermove', e => {
   if (!e.clientX && !e.clientY) return;   // a page that has just opened says so before any hand has moved
   pointer = at(e);
@@ -464,7 +464,7 @@ function look() {
       if (hit?.plate !== undefined) { overPlate = hit.plate; under = { act: { layer: hit.plate } }; }
       else if (hit) { const s = hit.spot, y = stack.yOf(deep), at = along(o, d, hit.t); under = { ...part(LAYERS[deep].id, s.id, v, MACHINES[made].id), id: s.name, plate: true, boxes: (s.boxes ?? []).map(b => [b[0], b[1], b[2] + y, b[3] + y, b[4], b[5]]), proud: 0.12, at, act: s.door ? { layer: deep + 1 } : null }; }
     } else if (up === 0) {
-      const mine = own.find(p => p.holds(zoom, level));
+      const mine = own.find(p => p.holds(zoom, level, made));
       if (mine) under = mine.pick(o, d, v);
       else if (level > 1.95 && adding(zoom)) under = adder.pick(o, d, v);
       else if (zoom < ZG - 0.03) under = chip.pick(o, d, spanAt(zoom), { ...v, lowest: zoom < WAY.blocks ? lowestOf() : [] });
@@ -752,7 +752,7 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   aside_ = [];
   let across = span, alone = 0, bent = false;
   for (const p of own) {
-    const v = p.update({ zoom, level, weights, style, heat, dt, still, held: held || !!question.now(), into, away, small: small(), size, unit: wideOf(), room: roomOf(), wider: (1 + above) * fit, close: close?.id ?? null, set, pull, values: numbers, wait: waits[0] });
+    const v = p.update({ zoom, level, made, weights, style, heat, dt, still, held: held || !!question.now(), into, away, small: small(), size, unit: wideOf(), room: roomOf(), wider: (1 + above) * fit, close: close?.id ?? null, set, pull, values: numbers, wait: waits[0] });
     if (!v) continue;
     const eye = stage.seen(), to = (a, b) => (b === undefined ? a : mix(a, b, v.by)), all = (a, b) => (b ? a.map((x, i) => mix(x, b[i], v.by)) : a), log = (a, b) => Math.exp(mix(Math.log(a), Math.log(b), v.by));
     across = log(across, v.span);
@@ -783,7 +783,7 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   const out = gate.output();
   words.clock(into < 1 ? 0 : clamp((level - 1.4) / 0.5, 0, 1), want === 1, atGate ? word('lab.frame.input', { a: wants[0], b: wants[1], reads: out.reads === 'neither' ? word('lab.numbers.neither') : out.reads }) : word(want ? 'lab.frame.gateOn' : 'lab.frame.gateOff'));
   if (one > 1) { const t = adder.telling(); words.clock(into < 1 ? 0 : clamp((level - 1.6) / 0.4, 0, 1), t.on, t.text); }
-  { const t = own.find(p => p.holds(zoom, level))?.telling?.(); if (t) words.clock(into < 1 ? 0 : clamp(1 - Math.abs(level - Math.round(level)) * 2.5, 0, 1), t.on, t.text); }
+  { const t = own.find(p => p.holds(zoom, level, made))?.telling?.(); if (t) words.clock(into < 1 ? 0 : clamp(1 - Math.abs(level - Math.round(level)) * 2.5, 0, 1), t.on, t.text); }
   touch.tick(dt);
 
   /* a name belongs to its level: between two levels neither level's names are in the way */

@@ -7,7 +7,7 @@
 export const MACHINES = [
   { id: 'today', troubles: { road: 'package', full: 'package', sums: 'chip', rest: 'chip', dim: 'switch', dies: 'switch' }, changes: [] },
   {
-    id: 'adds', answers: 'road', troubles: { rest: 'package', slow: 'switch' }, changes: ['package', 'chip', 'blocks', 'switch'], inside: { blocks: { larger: { from: ['aim', 'row'], leads: ['switch/stack~adds', 'blocks/larger', 'blocks/larger~beneath'] } } }, says: {
+    id: 'adds', answers: 'road', troubles: { rest: 'package', slow: 'switch' }, changes: ['package', 'chip', 'blocks', 'switch'], inside: { blocks: { larger: { from: ['aim', 'row'], leads: ['switch/stack~adds', 'blocks/larger', 'blocks/larger~beneath'] } }, switch: { cutaway: { from: ['recipe', 'skins', 'stands', 'keeps', 'skin'], leads: ['switch/cutaway', 'package/stack~adds', 'atom/real'] } } }, says: {
       whole: { from: ['aim', 'samsung', 'busy', 'takes'], leads: ['package/stack~adds', 'switch/stack~adds', 'whole/stack'] },
       mind: { from: ['busy'], leads: ['package/stack~adds', 'mind/stack'] },
       machine: { from: ['aim'], leads: ['package/stack~adds', 'machine/stack'] },
@@ -15,7 +15,7 @@ export const MACHINES = [
       chip: { from: ['aim', 'recipe'], leads: ['blocks/stack~adds', 'chip/stack', 'chip/stack~beneath'] },
       blocks: { from: ['aim', 'energy'], leads: ['switch/stack~adds', 'blocks/stack'] },
       gate: { from: ['recipe'], leads: ['switch/stack~adds', 'gate/larger'] },
-      switch: { from: ['recipe'], leads: ['atom/stack~adds', 'switch/stack', 'whole/stack~adds', 'whole/stack~beneath'] },
+      switch: { from: ['recipe'], leads: ['switch/cutaway~adds', 'atom/stack~adds', 'whole/stack~adds', 'whole/stack~beneath'] },
       atom: { from: ['recipe'], leads: ['switch/stack~adds', 'mind/stack~adds'] }
     }
   },
