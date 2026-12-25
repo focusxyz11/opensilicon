@@ -87,12 +87,12 @@ export default {
       body: [
         'Why two chips, one on the other? Because one factory is good at keeping and another at calculating. Every one of the [[banks]] has its own [[ways down|ways]], and they end right above the [[adders]] that wait for its numbers.',
         "On today's chip a number travels for millimeters. Here it falls about the thickness of a hair, so it costs very little. And the ways can stand all over the chip, not only along its edge, so there is room for many.",
-        'Put it beside its sister, the memory chip with adders in it. Both have {banks} banks that are open together, and in both the adders come to the numbers. But there they were made by the memory factory, in room that could have remembered something. Here all of the memory stays memory, and the adders have switches {slowerMade} times as fast.',
-        'For that, the numbers have to leave their bank, and falling is slower than staying inside. But once they are down, every answer can use them. The sister has to read everything again for each one.',
-        'And somebody has to make the second chip, from the same wafers as the big one. A wafer gives {wafersBeneath} of these machines, and {wafersToday} of the sister, which needs only its big chip from there.'
+        'Put it beside memory that adds. Both have {banks} banks that are open together, and in both the adders come to the numbers. But there they were made by the memory factory, in room that could have remembered something. Here all of the memory stays memory, and the adders have switches {slowerMade} times as fast.',
+        'For that, the numbers have to leave their bank, and falling is slower than staying inside. But once they are down, every answer can use them. Memory that adds has to read everything again for each one.',
+        'And somebody has to make the second chip, from the same wafers as the big one. A wafer gives {wafersBeneath} of these machines, and {wafersToday} of the other, which needs only its big chip from there.'
       ],
-      turn: 'Go to the sister and look at the foot of its banks. What stands there that is missing here? Then find where it went.',
-      asks: ['What lies under one bank?', 'What does the sister look like?'],
+      turn: 'Go to memory that adds, and look at the foot of its banks. What stands there, and where is it here?',
+      asks: ['What lies under one bank?', 'What does memory that adds look like?'],
       keeps: 'How many banks there are, and how much room the controls and the adders take.',
       guess: 'How thick it all is. The copper is drawn far too long and far too thick, one for every {waysDrawn}.'
     },

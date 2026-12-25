@@ -11,12 +11,12 @@ export default {
       lead: 'Fetch two numbers, add them, put one back. Adding is the cheap part.',
       body: [
         'Nobody walks to the warehouse for every screw: a box of them stands on the workbench. A block is that workbench, [[an adder|adder]] with a little [[memory]] beside it.',
-        'Fetching a number from outside the chip costs as much energy as {dram} adds. From here, by [[the road|road]], it is about {sram}: far less, and still much more than the work.',
-        'Could a number be used more than once, then? Every answer needs the very same numbers of the mind. So let each run past a second adder, and a third. With sixteen at one memory, and enough answers for all, a sum takes only {adderSame} of the energy.',
-        'But somebody has to ask. With one answer only the first adder has any use for the number. With one too many, the row opens again just for that one. Adders waiting now: {idleNow}.',
-        "And the whole of today's machine? With {answers}, these sums and their fetching take {blockPart} of the energy of a word. Sixteen adders at one memory would save {blockSaves} of it. The rest goes into bringing the mind in from outside, and into waiting with everything switched on. The more answers share that long road, the more this block counts."
+        'A number from the warehouse, outside the chip, costs as much energy as {dram} adds. From here, by [[the road|road]], it is about {sram}: far less, and still much more than the work.',
+        'But a number is not used up like a screw. Every answer needs the very same numbers of the mind. So let each run past a second adder. With sixteen at one memory, and enough answers for all, a sum takes {adderSame} of the energy it takes with one.',
+        'But with one answer only the first adder has any use for the number. With one too many, the memory is read again just for that one. Adders waiting now, on average: {idleNow}.',
+        "And the whole of today's machine? With {answers}, these sums and their fetching take {blockPart} of the energy of a word. With sixteen adders at each memory it would be {blockThen}. The rest goes into the long road from outside, and into waiting with everything switched on. The more answers share that road, the more this block counts."
       ],
-      turn: 'Pull {serves} until there are eight, and then {answers} further up. When does nobody wait?',
+      turn: 'Put eight adders at one memory, now {serves}, and then ask for more and more: {answers}. When does nobody wait?',
       asks: [
         'What is an adder made of?',
         'Where does the energy go?'
@@ -46,7 +46,7 @@ export default {
         'One number stands over [[the other|digit]], [[the answer|answer]] under them. A switch is only on or off, so there are only two digits, 1 (blue) and 0. One and one is too much for its place, and [[a one is carried|carry]] to the next.',
         'Until the carry has come by, the answer is wrong, and looks like any other number. That is why a chip has a clock: nobody may look before it ticks.'
       ],
-      turn: 'Find two numbers where one carry runs through every digit. Then lower the voltage.',
+      turn: 'Find two numbers where one carry runs through every digit. Then lower the voltage, now {supply}.',
       asks: [
         'What does one gate do?',
         'Can the numbers keep up with it?'
@@ -71,12 +71,12 @@ export default {
     heat: {
       real: {
         name: 'Where the energy goes',
-        lead: 'Of every 100 numbers added, {far} come from outside. Pull that number.',
+        lead: 'Numbers from outside, of every 100 that are added: {far}. Pull that.',
         body: [
           'The job: fetch a number, add it, and again. With {far} in every 100 from outside, the adding makes {adds} of the heat, [[memory]] on the chip {near}, and the trips outside {away}.',
           'Memory and [[logic]] are kept apart, so this is mostly a machine for moving numbers.'
         ],
-        turn: 'Pull them to none. Is adding the biggest part now?',
+        turn: 'Pull them down to 0. Is adding the biggest part now?',
         asks: [
           'Why does distance cost so much?',
           'Must every sum be exact?'
