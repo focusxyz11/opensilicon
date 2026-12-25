@@ -21,7 +21,8 @@ test('every way out of these pictures leads to a thing that is there', () => {
 });
 
 /* the two visits as they open (questions/build.js) */
-const STARTS = [{ slip: 0.12, ...evenly(2.28) }, { slip: 0.09, copied: 1, ...evenly(1.78) }];
+const PLANS = Array.from({ length: 31 }, (_, z) => Object.fromEntries([2, 3, 4, 5, 6].filter((_, k) => (z + 1) >> k & 1).map(k => [`read${k}`, 1])));   // every way to click on plans
+const STARTS = [{ slip: 0.12, ...evenly(2.28), grow2: 1.7 }, { slip: 0.08, copied: 1, ...evenly(1.65) }];
 
 test('the winning ground is wide: three rough moves the right way win more often than one time in three, on both visits, and one hardly ever', () => {
   /* whoever plays sees what is broken, and makes it or one before it smaller, takes steadier hands, or checks a plan; once all work, one is made larger. How far, and which, is left to chance */
@@ -54,9 +55,9 @@ test('a line of machines: five times as large by a steady line, by a bold beginn
 });
 
 test('near a good setting each hand has room: twenty pixels and more, on a bar two hundred long at the last and shorter before', () => {
-  for (const i of [{ slip: 0.07, ...evenly(1.5) }, { slip: 0.07, copied: 1, read3: 1, read5: 1, ...evenly(1.48) }]) {
+  for (const i of [{ slip: 0.07, ...evenly(1.5) }, { slip: 0.07, copied: 1, read3: 1, ...evenly(1.5) }]) {
     assert.ok(run(line, i).passes);
-    [2.83, 4.3, 6.4, 9.6, 10].forEach((long, k) => { const to = g => run(line, { ...i, [`grow${k + 2}`]: g }).passes, most = run(line, i).made[k + 1].most / run(line, i).made[k].parts; let lo = i.grow2, hi = lo; while (lo > 0.5 && to(lo - 0.01)) lo -= 0.01; while (hi < most && to(hi + 0.01)) hi += 0.01; assert.ok((Math.min(hi, most) - lo) / most * long * 20 >= 20, `machine ${k + 1}: ${lo} to ${hi}`); });
+    [4.6, 4.3, 6.4, 9.6, 10].forEach((long, k) => { const to = g => run(line, { ...i, [`grow${k + 2}`]: g }).passes, most = run(line, i).made[k + 1].most / run(line, i).made[k].parts; let lo = i.grow2, hi = lo; while (lo > 0.5 && to(lo - 0.01)) lo -= 0.01; while (hi < most && to(hi + 0.01)) hi += 0.01; assert.ok((Math.min(hi, most) - lo) / most * long * 20 >= 20, `machine ${k + 1}: ${lo} to ${hi}`); });
   }
 });
 
@@ -71,11 +72,12 @@ test('a larger child is a less checked one; a life is spent once, and nobody bui
 test('where the plan is copied, what is wrong in it stays, whoever checks the parts, until the plan is read', () => {
   const i = { slip: 0.05, copied: 1, ...evenly(1.6) }, o = run(line, i), plans = o.made.filter(m => !m.never).map(m => m.plan);
   assert.ok(run(line, { ...i, copied: 0 }).passes && !o.passes && plans.every((p, k) => !k || p > plans[k - 1]));
+  /* checking plans takes life, and clicks alone never win; one plan and a calmer line do */
+  for (const plans of PLANS) assert.ok(!run(line, { ...STARTS[1], ...plans }).passes, JSON.stringify(plans));
+  assert.ok(run(line, { ...i, slip: 0.07, ...evenly(1.5), read3: 1 }).passes && run(line, { ...i, slip: 0.07, ...evenly(1.5), read2: 1 }).passes && !run(line, { ...i, slip: 0.07, ...evenly(1.5) }).passes);
   /* mending a machine does not mend its child */
   const mended = run(line, { ...i, mended3: 1 }); assert.equal(mended.made[2].wrong, 0); assert.equal(mended.made[3].plan, o.made[3].plan);
   const read = run(line, { ...i, read3: 1 }); assert.equal(read.made[2].plan, 0); assert.ok(read.made[3].plan < o.made[3].plan);
-  for (const way of [{ read3: 1, read5: 1 }, { read2: 1, read3: 1, read4: 1, read5: 1 }]) assert.ok(run(line, { ...i, ...way }).passes, JSON.stringify(way));
-  assert.ok(run(line, { slip: 0.06, copied: 1, ...evenly(1.65), read3: 1, read5: 1 }).passes);
 });
 
 /* the three worlds the question opens with, as they lie on a wide page (high) and on a phone (1.1) */

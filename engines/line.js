@@ -13,7 +13,7 @@
    (Theory of Self-Reproducing Automata, finished by Burks in 1966). These rules are ours, a small set that has one. */
 
 export const FIRST = 8, LINE = 6, ALIVE = 0.1, GOAL = 5, FEWEST = 4, MOST = 100, STEADY = 0.01, CLUMSY = 0.25, LEAST = 0.4, MUCH = 3;   // parts in the first; machines; the share of wrong parts one can bear; how many times the first the last should be; parts one can have; hands; how many times its maker one can be asked to be
-const LIFE = 2.4, LOOK = 1 / 3, FINDS = 0.55, COPY = 0.2, READ = 0.08;   // all in parts set by middling hands: a life for each part, a look at a part; how many a look finds; plans are copied better than parts are set; reading the plan, for each part
+const LIFE = 2.4, LOOK = 1 / 3, FINDS = 0.55, COPY = 0.2, READ = 0.45;   // all in parts set by middling hands: a life for each part, a look at a part; how many a look finds; plans are copied better than parts are set; reading the plan, for each part
 const EACH = Array.from({ length: LINE - 1 }, (_, k) => k + 2);
 export const pace = slip => 0.76 + 0.0235 / slip;            // what setting one part takes: a little, and the more the steadier
 export const evenly = grows => Object.fromEntries(EACH.map(k => [`grow${k}`, Math.max(LEAST, Math.min(MUCH, grows))]));
