@@ -64,7 +64,7 @@ export default {
         'Where eight large packages stood there are {chips} now, and every one of them is drawn. [[A group|group]] of {flowEach} holds one layer of the mind. [[A light|answer]] is a word on its way: its group works, hands on what it has found, and waits for the next.',
         'Is the way not too long? From one chip to the next takes {flowHop}. All the handing on together, from the first chip to the last, is {flowWay} of the time a word takes. The long ways do not hold this machine up.',
         'The waiting does. In the other machines, adders wait because their numbers have not arrived. Here the numbers have been lying there all along, and it is the work that is missing. With {flowNow} in it, {flowWaits} have nothing to do, on average.',
-        'So ask for more, and a new light enters for every answer. That goes on until there is no room for what they have said: beside the mind, these chips can keep {flowRoom}. Whoever else asks has to wait outside. More chips bring more room, and more chips that wait when it gets quiet.'
+        'So ask for more, and a new light enters for every answer. That goes on until there is no room for what they have said: beside the mind, these chips can keep {flowRoom}. Whoever else asks stands in line at the edge. More chips bring more room, and more chips that wait when it gets quiet.'
       ],
       turn: 'Give it {answers}, and as many chips as they need, {chips}. Then let all but one reader go home. What does it look like now?',
       asks: ['What is one of these chips like?', 'Why is it laid out like this?', 'What about eight packages that share a word?'],
