@@ -107,7 +107,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
     },
     /* the two corners of a plate its names stand beside */
     cornersOf: i => [corner(i, -1, 1), corner(i, 1, -1)],
-    edgeOf: i => corner(i, 1, -1, 0),   // where its right corner is while it rests
+    edgeOf: i => corner(i, 1, -1, 0),   // its right corner, at rest
     /* which plate is drawn toward the visitor, or which ones, or null */
     point(i) { over = i === null ? [] : [i].flat(); },
     /* one step in time. pace: for each layer how fast its clock goes, 0 to 1; linked: { i, show, grow }, the link that
@@ -127,6 +127,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
         p.update(layers[i].t, { road: 1, push: 1, clock: 1, ...work, dt: dt * layers[i].pace, still, which: m });
       });
     },
+    grip: i => plate(i).grip,
     timeOf: i => layers[i].t,
     /* what lies under the pointer: a plate of the pile, or a part of the one plate that is open: { plate } or { spot, at } */
     pick(o, d, open, at) {
@@ -143,7 +144,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
       }
       return best;
     },
-    /* the names on an open plate: { id, name or door, at } in the world */
+    /* the names on an open plate: { id, name or door, at } */
     names: i => plate(i).spots.concat(plate(i).beside ?? []).filter(s => (s.name || s.door) && s.at).map(s => ({ ...s, at: [s.at[0], s.at[1] + yOf(i), s.at[2]] })),
     /* and all its things, where they lie (kit/things.js); now: for one that grows or shrinks under the hand */
     spots: i => plate(i).spots.map(s => ({ ...s, at: [s.at[0], s.at[1] + yOf(i), s.at[2]], boxes: s.boxes?.map(b => up(b, i)), ...(s.now && { now: () => s.now().map(b => up(b, i)) }), balls: s.balls?.map(([x, y, z, r]) => [x, y + yOf(i), z, r]) })),

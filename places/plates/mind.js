@@ -4,10 +4,11 @@
 
 import { mix, smooth } from '../stack/parts.js';
 import { createCaller } from './caller.js';
+import { BITS } from '../../engines/fine.js';
 
 /* OUT: the next word comes out a little further than the others, clear of the frame of the layer below */
 export function mind(stage, group, b) {
-  const { THREE } = stage, N = 8, OUT = 3, step = 11.6, x = i => (i - (N - 1) / 2) * step, floors = 6, tiles = [], words = [], air = k => mix(0.12, 0.55, k), level = (f, k) => air(k) - 0.05 + f * (k + air(k)), topAt = k => level(floors, k) - air(k) + 0.25;
+  const { THREE } = stage, N = 8, OUT = 3, step = 11.6, x = i => (i - (N - 1) / 2) * step, floors = 6, tiles = [], words = [], air = k => mix(0.12, 0.55, k), level = (f, k) => air(k) - 0.05 + f * (k + air(k)), topAt = k => level(floors, k) - air(k) + 0.25, thickAt = y => (y - topAt(0)) / (topAt(1) - topAt(0));
   for (let i = 0; i < N; i++) {
     words.push(b.add('memory', x(i) - 4.6, x(i) + 4.6, 0, 2.2, 10.5, 17.5));
     for (let f = 0; f < floors; f++) tiles.push(b.add('wait', x(i) - 4.2, x(i) + 4.2, level(f, 1), level(f, 1) + 1, -14, 5));
@@ -28,6 +29,7 @@ export function mind(stage, group, b) {
   });
   const caller = createCaller(b, [x(N - 1) + 4.6, 0, 14 + OUT]);   // whoever they are for, beside the plate (lab/needs.js)
   b.done();
+  let hand = null;   // how thick a hand holds them
   let thick = 1, now = top;   // how thick a layer is, and how high all of them lie
   function lie(k) {
     now = topAt(k);
@@ -36,8 +38,8 @@ export function mind(stage, group, b) {
   }
   return {
     update(t, { set: { bits = 16 } = {}, need = null, dt = 0, still } = {}) {
-      const to = bits / 16;
-      if (thick !== to) { thick += (to - thick) * (still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / 0.24)); if (Math.abs(to - thick) < 1e-3) thick = to; lie(thick); }
+      const to = hand ?? bits / 16;
+      if (thick !== to) { thick += (to - thick) * (still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / (hand === null ? 0.24 : 0.05))); if (Math.abs(to - thick) < 1e-3) thick = to; lie(thick); }
       const u = (t / 3.4) % 1, out = smooth(0.72, 0.8, u) * (1 - smooth(0.97, 1, u));
       arcs.forEach((m, i) => { const at = 0.06 + 0.07 * i, on = smooth(at, at + 0.06, u) * (1 - smooth(0.62, 0.72, u)); m.material.opacity = 0.2 + 0.8 * on; });
       for (let f = 0; f < floors; f++) { const at = 0.1 + f * 0.1; b.tint(tiles[(N - 1) * floors + f], 'wait', 'work', smooth(at, at + 0.07, u) * (1 - smooth(0.9, 1, u))); }
@@ -46,6 +48,8 @@ export function mind(stage, group, b) {
       caller.update(need, u, still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / 0.5));
       b.send();
     },
+    /* the layers are pressed down by a hand on top of them, as far as numbers can be made coarser */
+    grip: { k: 'bits', way: 'up', ends: [topAt(1 / 8), topAt(1)], at: () => [x(3), now, 2], to: y => { const k = thickAt(y); return BITS.reduce((a, b) => (Math.abs(Math.log2(b / 16 / k)) < Math.abs(Math.log2(a / 16 / k)) ? b : a)); }, hold: y => { hand = y === null ? null : thickAt(y); } },
     words: Array.from({ length: N }, (_, i) => [x(i), 2.2, 14 + (i === N - 1 ? OUT : 0)]),
     spots: [
       { id: 'words', boxes: [[x(0) - 4.6, x(N - 2) + 4.6, 0, 2.2, 10.5, 17.5]], at: [x(1), 2.2, 17] },
