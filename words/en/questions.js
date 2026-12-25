@@ -232,17 +232,17 @@ export default {
   body: {
     ask: 'How much of intelligence comes from computation inside, and how much from the body, its materials, its senses and its interaction with the world?',
     stands: 'Pick up a stone. Did you work out where each finger goes?',
-    drag: 'Pull the hoop in, bend the front finger, follow the edge, or push what lies inside.',
+    drag: 'Bend the front finger, pull the hoop, follow the edge, or turn what lies inside.',
     dare: 'Lift it, and feel at most a third of its edge.',
     won: '{score} Where was the rest of what it needed to know?',
     lost: 'It is too heavy for this grip.',
     reads: { carried: 'of its weight carried', hard: 'pressing too hard', knows: 'of its edge felt' },
-    labels: { knows: 'what the hand knows of it', crushed: 'It is pressed too hard.', toomuch: 'It rises, but more than a third was felt.', gave: 'It rises, with {knows} of its edge felt.', shaped: 'It rises, after its shape was changed.' },
+    labels: { knows: 'what the hand knows of it', crushed: 'It is pressed too hard.', toomuch: 'It rises, but more than a third was felt.', gave: 'It rises, with {knows} of its edge felt.', shaped: 'It rises, with a dent in it.' },
     chip: 'A chip is all inside. Most of its energy goes into bringing the world to it, as numbers.',
     ai: 'A model can say how to tie a knot. A robot hand still finds it hard.',
     beyond: 'In 2010 a bag of ground coffee, with the air sucked out, picked up a raw egg and a steel spring. It had no senses, and did not know what either was.',
     open: 'If a soft hand needs less thought, did the thought go away, or did it move into the hand?',
-    guess: 'The stone, the fruit, the fingers and their limits.'
+    guess: 'The stone, the fruit, the fingers and their limits, and how much one of them can carry.'
   },
   humans: {
     ask: 'When AI makes generating options free and tools spread to everyone, what can only humans bring, alone and together?',

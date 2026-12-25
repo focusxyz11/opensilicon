@@ -81,18 +81,31 @@ test('two who wish: the one fits both from the start, and is ruled out when both
   assert.ok(NAMES.every(k => MIDDLE[k] === looking.inputs[k].default));
 });
 
-const START = { soft: 0.045, squeeze: -0.02, knows: 0 }, hand = (kind, i, points = outlineOf(kind)) => runEngine(grip, { ...START, kind, ...shape(points), ...i });
+const START = { soft: 0.03, squeeze: 0.08, knows: 0 }, hand = (kind, i, points = outlineOf(kind)) => runEngine(grip, { ...START, kind, ...shape(points), ...i });
 
-test('a hand that knows little: by softness and force, by a third of the edge, or by a kinder thing; and by nothing alone', () => {
-  const ways = [{ blind: { soft: 0.08, squeeze: 0.35 }, third: { soft: 0.05, squeeze: 0.26 }, kind: { soft: 0.045, squeeze: 0.2 } }, { blind: { soft: 0.17, squeeze: 0.4 }, third: { soft: 0.08, squeeze: 0.25 }, kind: { soft: 0.08, squeeze: 0.2 } }, { blind: { soft: 0.08, squeeze: 0.4 }, third: { soft: 0.05, squeeze: 0.28 }, kind: { soft: 0.045, squeeze: 0.22 } }];
+test('a hand that knows little: by softness and force, or by a third of the edge; and by nothing alone, as far as it goes', () => {
+  const ways = [{ blind: { soft: 0.1, squeeze: 0.35 }, third: { soft: 0.045, squeeze: 0.08 } }, { blind: { soft: 0.17, squeeze: 0.25 }, third: { soft: 0.06, squeeze: 0.16, way: -1 } }, { blind: { soft: 0.1, squeeze: 0.35 }, third: { soft: 0.045, squeeze: 0.2 } }];
   KINDS.forEach((k, kind) => {
     assert.ok(!hand(kind, {}).held, k.id);
     for (const [name, pull] of [['softer', t => ({ soft: 0.025 * 9.99 ** t })], ['harder', t => ({ squeeze: SQUEEZE[0] + (SQUEEZE[1] - SQUEEZE[0]) * 0.999 * t })], ['felt', t => ({ knows: t })]]) { assert.ok(!hand(kind, pull(1)).passes, `${k.id}, ${name}, as far as it goes`); let n = 0; for (let j = 0; j <= 60; j++) n += hand(kind, pull(j / 60)).passes; assert.ok(n <= 12, `${k.id}, only ${name}: ${n} of 61`); }
-    const { blind, third, kind: kinder } = ways[kind], round = outlineOf(kind).map(r => 1 + (r - 1) * 0.4);
-    assert.ok(hand(kind, blind).passes, `${k.id}, blind`); assert.ok(!hand(kind, third).passes && hand(kind, { ...third, knows: 1 / 3 }).passes, `${k.id}, a third`); assert.ok(!hand(kind, kinder).passes && hand(kind, kinder, round).passes, `${k.id}, rounder`);
+    const { blind, third: { way = 1, ...third } } = ways[kind];
+    assert.ok(hand(kind, blind).passes, `${k.id}, blind`); assert.ok(!hand(kind, third).passes && hand(kind, { ...third, knows: way / 3 }).passes, `${k.id}, a third`);
+    for (const to of [-1, 1]) assert.ok(hand(kind, { knows: to / 10 }).values.carried > 1.15 * hand(kind, {}).values.carried, `${k.id}, a tenth felt helps, either way round`);
   });
-  assert.ok(hand(1, { soft: 0.08, squeeze: 0.35 }).values.hard && !hand(0, { soft: 0.08, squeeze: 0.35 }).values.hard, 'what lifts a stone crushes a fruit');
-  assert.ok(feltAt(FROM + 1, 1 / 3) === 1 && feltAt(FROM + 3, 1 / 3) === 0 && feltAt(FROM - 0.1, 1) === 1 && feltAt(FROM + 0.1, 0) === 0, 'it knows what it has felt, and nothing else');
+  assert.ok(hand(1, { soft: 0.1, squeeze: 0.35 }).values.hard && !hand(0, { soft: 0.1, squeeze: 0.35 }).values.hard, 'what lifts a stone crushes a fruit');
+  assert.ok(feltAt(FROM + 1, 1 / 3) === 1 && feltAt(FROM + 3, 1 / 3) === 0 && feltAt(FROM - 0.1, 1) === 1 && feltAt(FROM + 0.1, 0) === 0 && feltAt(FROM - 1, -1 / 3) === 1 && feltAt(FROM + 1, -1 / 3) === 0, 'it knows what it has felt, and nothing else');
+});
+
+test('from the start on a softer finger counts: fewer press too hard, more of them reach, and too soft carries less', () => {
+  KINDS.forEach((k, kind) => {
+    const at = soft => { const o = hand(kind, { soft }); return { ...o.values, reach: o.fingers.filter(f => f.press > 0).length }; }, now = at(START.soft), softer = at(0.08), best = Math.max(...[0.045, 0.06, 0.08, 0.1, 0.13].map(x => at(x).carried)), most = at(0.25);
+    assert.ok(now.hard > softer.hard && softer.reach > now.reach && best > now.carried * 1.15 && most.carried < best * 0.9, `${k.id} ${JSON.stringify([now, softer, most])}`);
+  });
+});
+
+test('a stone that is turned is the same stone, felt where it was felt', () => {
+  const a = 2 * Math.PI / 10, was = hand(0, { knows: 0.2 }), is = hand(0, { knows: 0.2, turned: a });
+  was.fingers.forEach((f, k) => assert.ok(Math.abs(f.press - is.fingers[(k + 1) % 10].press) < 1e-6)); assert.ok(Math.abs(was.values.carried - is.values.carried) < 1e-9);
 });
 
 test('it rises when its weight is carried and nothing is pressed too hard, and for no other reason; to feel more is never worse', () => {
