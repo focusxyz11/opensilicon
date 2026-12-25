@@ -58,6 +58,20 @@ export const BRAIN = [
     figures: {}
   },
   {
+    id: 'contacts-that-sum',
+    value: 'A chip whose contacts do the sums themselves: 64 sheets of 256 by 256, on 144 mm²',
+    detail: 'IBM\'s HERMES chip, Le Gallo and others, made at 14 nm and measured. Each of its 4.2 million numbers is how well a bit of phase-change glass lets current through. In its careful mode all sheets take one step together in 520 ns, at 2.48 trillion operations for a joule. It told small pictures apart 92.8% of the time, where exact sums reach 93.7%.',
+    kind: 'reported', source: 'Le Gallo et al., Nature Electronics (2023)', url: 'https://arxiv.org/abs/2212.02872', verified: '2026-12-25',
+    figures: { holds: { value: 4.194304, unit: 'million numbers' }, area: { value: 144, unit: 'mm²' }, sheets: { value: 64, unit: 'sheets' }, lines: { value: 256, unit: 'lines each way' }, step: { value: 520, unit: 'ns' }, perWatt: { value: 2.48, unit: 'trillion operations a joule' } }
+  },
+  {
+    id: 'contacts-in-depth',
+    value: 'Such contacts stacked in many layers: 4.8 million numbers on a square millimetre, each good for 3 to 4 bits',
+    detail: 'Narayanan and others, IBM and Micron: flash memory stacked in depth and bonded to a chip that reads it, made and measured. 24 million numbers on the 5 mm² of one block. Each is set to one of 16 steps, and a whole sum is off by about 4%.',
+    kind: 'reported', source: 'Narayanan et al., arXiv (2026)', url: 'https://arxiv.org/abs/2611.27479', verified: '2026-12-25',
+    figures: { close: { value: 4.8, unit: 'million a mm²' }, steps: { value: 16, unit: 'steps' }, off: { value: 4.1, unit: '%' } }
+  },
+  {
     id: 'coat-of-water',
     value: 'A grain of sodium in water has 5.5 waters close round it',
     detail: 'Galib and others, measured with X-rays: 5.5, give or take 0.3. So most have five or six.',
