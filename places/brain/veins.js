@@ -44,7 +44,7 @@ const LAID = {
       for (let f = 0; f <= HIGHEST; f++) bars.push([Math.min(x0, out) - 0.1, Math.max(x1, out) + 0.1, FOOT + f * TALL - 0.17, FOOT + f * TALL + 0.05, cz - 4.9, cz + 4.9, 0.5, f]);
       for (const [z, w] of [[-3.6, 0], [3.6, 1]]) { bars.push([out - 0.55, out + 0.55, 1.9, FOOT + 0.1, cz + z - 0.8, cz + z + 0.8, w, -1, true]); ways.push({ x: out, z: cz + z, up: !w }); }
     }
-    return { bars, ways, at: [-42.9, 0, 15], size: 0.46, FOOT, TALL };
+    return { bars, ways, at: [34, 0, -11.4], size: 0.46, FOOT, TALL };
   }
 };
 LAID.stacks = () => LAID.piles(LOW, TWO);
