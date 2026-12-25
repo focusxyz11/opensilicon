@@ -24,6 +24,9 @@ test('no picture has more than a hundred words on it', { skip }, async () => {
     await page.goto(`${server.url}?batch=1#stack`);
     await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 120000 });
     await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+    /* somebody who needs a machine comes once a layer has been seen (lab/needs.js), and is there from then on */
+    await page.evaluate(() => window.__lab.be('package/stack'));
+    await page.waitForFunction(() => { window.__lab.be('mind/stack'); return [...document.querySelectorAll('.label.does')].some(e => +e.style.opacity > 0.5); }, null, { timeout: 60000, polling: 2500 });
     /* with the most that is said of a machine: one that came by a link, and was changed */
     await page.evaluate(() => { sessionStorage['open-silicon-now'] = JSON.stringify({ ways: 544, own: 1, answers: 1, high: 4, lent: 'own-544-71-4' }); });
     /* and then every layer of today's machine once more, pulled to its end beside two others: there the lab says what that did (lab/why.js), which may take twenty words more, with the row in the race; the question has stepped back, but for one that the machine answers (lab/bets.js) */
@@ -37,7 +40,9 @@ test('no picture has more than a hundred words on it', { skip }, async () => {
       await page.waitForFunction(n => window.__lab.frames >= n, from + 45, { timeout: 120000 });
       const a = find(address), own = await page.evaluate(() => ['.big-ask', '.spine-take.tells span', '.big-ask em'].map(q => document.querySelector(q)?.innerText ?? '')), lines = await page.evaluate(() => [...document.querySelectorAll('.spine-take span')].map(e => e.textContent));
       const seen = [...new Set((await page.evaluate(texts, '')).map(t => t.s))].reduce((n, s) => n + count(s), 0);
-      const asked = asksOf(a.place).filter(q => a.at.up || a.at.zoom === null || find(address).place.includes('wir') || !isLong(q)).map(q => count(word(`questions.${q}.ask`)) + count(word('lab.question.into')));
+      const called = await page.evaluate(() => [...document.querySelectorAll('.label.does')].some(e => +e.style.opacity > 0.5)), stands = await page.evaluate(() => document.querySelector('.big-ask').dataset.id);
+      if (called && stands && isLong(stands)) much.push(`${address}: a long question where somebody asks for a machine`);
+      const asked = asksOf(a.place).filter(q => (a.at.up && !called) || a.at.zoom === null || find(address).place.includes('wir') || !isLong(q)).map(q => count(word(`questions.${q}.ask`)) + count(word('lab.question.into')));
       const words = seen - (a.place === 'whole' ? count(own[1]) - Math.max(...lines.map(count)) : k && await page.evaluate(() => document.body.classList.contains('told') || !document.querySelector('.calls').hidden) ? 0 : count(own[0]) - count(own[2]) - Math.max(0, ...asked));
       if (words > MOST + (k ? WHY : 0)) much.push(`${address}${k ? `, ${k} pulled` : ''}: ${words}`);
     }
