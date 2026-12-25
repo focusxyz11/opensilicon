@@ -139,16 +139,16 @@ export function createPackage(stage, kit) {
   /* how a box is cut and moved now, or null */
   const goes = (i, cut) => (here(i) || (cut && i === own) ? [0, 0] : laid[i] ?? [PLACES[i].s * ASIDE, 0]), stand = () => at.forEach((_, i) => { lift[i] = off[i]; at[i] = goes(i); });
   /* a stack in the hand stays under it while it rises; then it is off as soon as it stands half beside its place */
+  const seen = i => { const k = lift[i] * UP / -hold.d[1]; return [at[i][0] + hold.d[0] * k, at[i][1] + hold.d[2] * k]; };   // which place a raised one covers, for the eye: that is where one means to put it
   function follow() {
     const { i, from, start, o, d } = hold, t = (start[1] + lift[i] * UP - o[1]) / d[1], far = (v, most) => Math.max(-most, Math.min(most, v));
     if (t > 0) at[i] = [far(from[0] + o[0] + d[0] * t - start[0], 45 * MM), far(from[1] + o[2] + d[2] * t - start[2], 40 * MM)];
-    off[i] = +(Math.hypot(...at[i]) > S * 0.7);
+    off[i] = +(Math.hypot(...seen(i)) > S * 0.7);
   }
   function letGo() {
     if (!hold) return;
-    const { i } = hold; hold = null;
+    const { i } = hold, [sx, sz] = hold.d ? seen(i) : at[i], x = PLACES[i].x + sx, z = PLACES[i].z + sz; hold = null;
     if (here(i)) return;
-    const x = PLACES[i].x + at[i][0], z = PLACES[i].z + at[i][1];
     laid[i] = Math.max(Math.abs(x), Math.abs(z)) < B + S ? null : at[i];   // over the package it would hide something, so there it goes aside
     /* over another empty place it goes in there; no two stacks differ, so the two change their names */
     const near = k => Math.hypot(x - PLACES[k].x, z - PLACES[k].z), j = [i, ...(i === BLANK ? [] : faces.filter(k => !here(k)))].reduce((a, k) => (near(k) < near(a) ? k : a));
