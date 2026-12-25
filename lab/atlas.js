@@ -33,7 +33,7 @@ export const PLACES = [
   { id: 'lowwires', zoom: 0.74, until: 0.848, asks: ['emergence', 'perfect', 'compute', 'body'], levels: { real: { from: ['intel'], leads: ['gate/real'] } }, follow: { heat: { real: { from: ['wire'], leads: ['gate/real+heat'] } } } },
   {
     id: 'gate', layer: 5, zoom: 0.86, until: 0.93, asks: ['digital', 'physics', 'emergence', 'copy'], levels: {
-      stack: { from: ['word'], leads: ['switch/stack', 'gate/larger'] },
+      stack: { from: ['word', 'width'], leads: ['switch/stack', 'gate/larger'] },
       real: { from: ['ibm'], leads: ['gate/larger'] },
       cutaway: { from: ['ibm'], leads: ['gate/larger'] },
       larger: { from: ['sky'], leads: ['gate/idea'] },
@@ -51,7 +51,7 @@ export const PLACES = [
     },
     follow: { heat: { real: { from: ['sky'], leads: ['switch/idea+heat', 'chip/real+heat'] }, idea: { from: [], leads: ['switch/idea', 'chip/real+heat'] } } }
   },
-  { id: 'atom', layer: 7, zoom: 1.3, until: 1.3, asks: ['nature', 'physics', 'digital', 'build'], levels: { stack: { from: ['crystal'], leads: ['switch/stack', 'atom/real', 'mind/stack'] }, real: { from: ['crystal', 'ibm'], leads: ['chip/real', 'switch/cutaway'] }, larger: { from: ['free', 'letgo'], leads: ['atom/idea', 'machine/real', 'switch/cutaway'], cold: true }, idea: { from: ['free', 'steps'], leads: ['atom/larger', 'switch/idea'], cold: true } },
+  { id: 'atom', layer: 7, zoom: 1.3, until: 1.3, asks: ['nature', 'physics', 'digital', 'build'], levels: { stack: { from: ['crystal', 'stray'], leads: ['switch/stack', 'atom/real', 'mind/stack'] }, real: { from: ['crystal', 'ibm'], leads: ['chip/real', 'switch/cutaway'] }, larger: { from: ['free', 'letgo'], leads: ['atom/idea', 'machine/real', 'switch/cutaway'], cold: true }, idea: { from: ['free', 'steps'], leads: ['atom/larger', 'switch/idea'], cold: true } },
     follow: { heat: { real: { from: [], leads: ['switch/idea+heat', 'chip/real+heat'] } } } }
 ];
 /* the layers, from the top; the places that can be gone into; and those on the way down at Real. The Mind has no size and so

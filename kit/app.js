@@ -95,19 +95,19 @@ let waits = waitsAt(set.answers), untouched = waits[0];   // how each machine do
 const asked = Number(new URLSearchParams(location.search).get('batch')), visit = load(asked > 0), batch = visit.batch = batchOf(asked, visit.batch);
 save(visit);
 const threshold = runEngine(sky130).values.threshold, pushOf = supply => pushAt(asOld(supply), threshold);
-const fatesAt = supply => runEngine(copies, { supply, copies: set.copies, years: set.years, batch });
+const fatesAt = supply => runEngine(copies, { supply, copies: set.copies, years: set.years, batch, guests: whose ? undefined : set.guests });
 let answer, lowest = [], lowKey = '';
 function ask() {
   const heat = runEngine(flip, { supply: set.supply }).values.heat, c = fatesAt(set.supply);
   answer = { ...set, heat, fates: c.fates, alive: c.fates.filter(f => f === 0).length, passes: c.passes };
   waits = waitsAt(set.answers); untouched = waitAt(set.answers);
   /* a machine whose chips die is held up by that, however fast the ones that are left */
-  if (moved().includes('supply') && !c.passes) waits[0] = { ...waits[0], limit: 'dies', none: !answer.alive };
+  if (moved().length && !c.passes) waits[0] = { ...waits[0], limit: 'dies', none: !answer.alive };
   tell();
 }
 /* the lowest voltage each chip works at, for a chip that is pointed at */
 function lowestOf() {
-  const key = `${set.copies}|${set.years}`;
+  const key = `${set.copies}|${set.years}|${set.guests}`;
   if (key !== lowKey) {
     lowKey = key;
     lowest = Array(TRAY.across * TRAY.deep).fill(0);
