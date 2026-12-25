@@ -54,7 +54,7 @@ export default {
     const track = (l0, l1, ly, n, on) => { for (let k = 0; k <= LESSONS; k += 10) g.box(mix(l0, l1, k / LESSONS) - 0.5, ly - 4, 1, 8, P.ink, k < n ? 0.8 : 0.2); g.line([[l0, ly], [mix(l0, l1, n / LESSONS), ly]], P.accent, on ? 3.4 : 2.4); };
     { const mean = WHO.reduce((t, w) => t + h.s[w], 0) / WHO.length, l0 = cell(0)[0] + 8, l1 = cell(0)[0] + cw - 22, ly = cell(0)[1] + ch - 22, x = mix(l0, l1, mean / LESSONS);
       const on = h.hold('all', { at: [x, ly], on: [l0 - 22, ly - 20, l1 - l0 + 34, 40], by: [(l1 - l0) / 30, 0], to: ([px], z) => { const n = clamp((px - l0) / (l1 - l0), 0, 1) * LESSONS, now = WHO.reduce((t, w) => t + z[w], 0) / WHO.length; for (const w of WHO) z[w] = n <= 0 ? 0 : n >= LESSONS ? LESSONS : clamp(z[w] + n - now, 0, LESSONS); } });
-      track(l0, l1, ly, mean, on); g.box(x - 5, ly - 13, 10, 26, P.accent); }
+      track(l0, l1, ly, mean, on); lab(l1, ly - 26, say('labels.all'), 'r'); g.box(x - 5, ly - 13, 10, 26, P.accent); }
     /* the five copies: what each should write, pale; its arms; what it writes; and its lessons, a tick for every five */
     const shape = lineOf(o.mind, line.ring), [X, Y] = [0, 1].map(j => shape.map(p => p[j])), mid = [X, Y].map(l => (Math.min(...l) + Math.max(...l)) / 2), room = ch - (tall ? 38 : 44), s = Math.min((cw - 30) / Math.max(0.4, Math.max(...X) - Math.min(...X)), (room - 14) / Math.max(0.4, Math.max(...Y) - Math.min(...Y))) * (wide ? 0.76 : 0.92), calm = h.ease('calm', o.passes ? 1 : 0, 0.4);
     o.copies.forEach((copy, k) => {

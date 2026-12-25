@@ -104,8 +104,8 @@ test('a copied mind: in exact bodies it writes at once, in loose ones only after
 test('a hand and a stone: stiff fingers must know it, softer ones forgive, and the softest lift nothing', () => {
   const at = (soft, knows, squeeze = 0.2) => judge(grip, { soft, knows, squeeze });
   assert.ok(!at(0.045, 0).held && at(0.045, 1).held && !at(0.045, 1).passes, 'a stiff hand has to know the stone, and more than it is asked to');
-  assert.ok(at(0.1, 0, 0.4).passes && !at(0.045, 0, 0.4).held, 'a softer one that closes harder does with nothing');
-  assert.ok(!at(0.2, 1).held && at(0.2, 1).values.press < 1, 'and a very soft one cannot lift it, however well it knows it');
+  assert.ok(at(0.08, 0, 0.35).passes && !at(0.045, 0, 0.35).held, 'a softer one that closes harder does with nothing');
+  assert.ok(!at(0.2, 1).held && at(0.2, 1).values.carried < 1, 'and a very soft one cannot lift it, however well it knows it');
   for (const f of at(0.05, 0.2).fingers) assert.ok(f.press >= 0 && Math.abs(f.edge - edgeAt(outlineOf(0), f.a)) < 1e-9);
   assert.equal(at(0.05, 0.2).fingers.length, FINGERS);
 });
