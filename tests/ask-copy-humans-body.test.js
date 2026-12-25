@@ -9,7 +9,7 @@ import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
 import grip, { FROM, KINDS, SQUEEZE, asInput as shape, feltAt, outlineOf } from '../engines/grip.js';
 import looking, { ASKED, CROWD, MIDDLE, NAMES, WIDEST, fits, vaseAt, yoursFor } from '../engines/looking.js';
-import scribe, { COPIES, FIRST, LESSONS, armsOf, asInput, lineOf } from '../engines/scribe.js';
+import scribe, { COPIES, FIRST, LESSONS, NEAR, armsOf, asInput, lineOf, strays } from '../engines/scribe.js';
 
 test('every way out of these pictures leads to a thing that is there', () => {
   for (const q of ['copy', 'humans', 'body']) {
@@ -44,6 +44,12 @@ test('a line drawn by anybody can be met too, and is not met at the start', () =
     assert.ok(!teach(0.5, 0, more).passes && teach(0.2, 40, more).passes);
   }
   assert.equal(FIRST.ring, true);
+});
+
+test('a copy that does not write it shows where: some of its line lies off, and the nearer it comes the less', () => {
+  const red = (loose, l, more) => { const o = teach(loose, l, more), free = NEAR * Math.hypot(...o.mind.flat()); return o.copies.map(c => ({ writes: c.writes, off: strays(lineOf(c.arms, true), lineOf(c.sees, true), free).filter(Boolean).length })); };
+  for (const loose of [0.05, 0.08, 0.1, 0.2, 0.35, 0.6]) for (const l of [0, 5, 15, 40]) for (const c of red(loose, l)) assert.ok(c.writes || c.off, `${loose}, ${l}`);
+  const sum = cs => cs.reduce((t, c) => t + c.off, 0); assert.ok(sum(red(0.5, 0)) > 2 * sum(red(0.1, 0)));
 });
 
 test('when each learns from the one before it, what one got wrong the next learns too', () => {
