@@ -72,6 +72,12 @@ test('the one among many: a stricter wish and people, a wish bent to it, or foun
   for (const i of [{ halo: 0.1, people: 9, own: 20 }, { people: 3 }]) { const { left, seen, unseen, found } = look(i).values; assert.ok(Math.abs(found - seen / left) < 1e-12 && seen + unseen === ASKED, 'the numbers add up'); }
 });
 
+test('whoever looks alone has to come to it; and what the visitor has looked at the others need not', () => {
+  const { left } = look({}).values; assert.ok(!look({ own: left - 1 }).passes && look({ own: left, met: 1 }).passes);
+  const near = { halo: 0.1, people: 9 }, o = look(near); assert.ok(!o.passes && look({ ...near, own: Math.ceil(o.values.left * 0.4) }).passes, 'together sooner than either');
+  assert.ok(!look({ ...near, people: 1, own: Math.ceil(o.values.left * 0.4) }).passes);
+});
+
 test('what is not made yet is not shut out by a wish', () => {
   const few = look({ made: 6 }), shut = look({ halo: 0.05 });
   assert.ok(!few.there && !few.inside && !few.passes && /not been made/.test(few.verdict) && shut.there && /rules it out/.test(shut.verdict));
