@@ -12,11 +12,21 @@ export const PAID = 1000, FEW = 10, MOST = 20000, MANY = 60, RUNS = 27, WIDE = 4
 const kept = new Map(), far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
 const long = (P, o) => { let s = 0; for (let i = 1; i < o.length; i++) s += far(P[o[i - 1]], P[o[i]]); return s; };
 
-/* pins spread by chance, each set in the emptiest of a few places; or in rows, as on a chip */
+/* in any order: trying begins with them as they are numbered */
+const mixed = (P, r) => { for (let a = P.length - 1; a > 0; a--) { const b = Math.floor(r() * (a + 1)); [P[a], P[b]] = [P[b], P[a]]; } return P; };
+
+/* pins spread by chance, each set in the emptiest of a few places */
 export function spread(n, sheet = 11, wide = WIDE) {
   const r = mulberry(sheet), P = [];
   while (P.length < n) { let best = null, room = -1; for (let k = 0; k < 6; k++) { const p = [wide * (0.03 + 0.94 * r()), 0.08 + 0.84 * r()], d = P.reduce((m, q) => Math.min(m, far(p, q)), 9); if (d > room) { room = d; best = p; } } P.push(best); }
   return P;
+}
+/* or along a winding way, close to each other, and a few of them beside it: what lies further off than the next pin is passed by */
+export function lane(n, aside, sheet = 1, wide = WIDE) {
+  const r = mulberry(sheet), P = [], m = n - aside, slim = wide < 2, turns = slim ? 0.55 + 0.3 * r() : 1 + 1.2 * r(), from = 2 * Math.PI * r(), high = 0.14 + 0.14 * r(), mid = 0.35 + 0.3 * r();
+  for (let k = 0; k < m; k++) { const t = (k + 0.5) / m; P.push([wide * (0.04 + 0.92 * t) + (r() - 0.5) * (slim ? 0.05 : 0.12), Math.max(0.06, Math.min(0.94, mid + high * Math.sin(from + 2 * Math.PI * turns * t) + (r() - 0.5) * 0.15))]); }
+  while (P.length < n) { let best = null, room = -1; for (let k = 0; k < 6; k++) { const p = [wide * (0.03 + 0.94 * r()), 0.07 + 0.86 * r()], d = P.reduce((m, q) => Math.min(m, far(p, q)), 9); if (d > room) { room = d; best = p; } } P.push(best); }
+  return mixed(P, r);
 }
 /* or in three crowds, as the parts of a chip are */
 export function crowds(n, sheet = 1, wide = WIDE) {
@@ -24,11 +34,8 @@ export function crowds(n, sheet = 1, wide = WIDE) {
   while (P.length < n) { let best = null, room = -1; for (let k = 0; k < 6; k++) { const [x, y] = at[P.length % 3], a = 2 * Math.PI * r(), q = Math.sqrt(r()), p = [x + 0.115 * wide * q * Math.cos(a), Math.max(0.07, Math.min(0.93, y + 0.4 * q * Math.sin(a)))], d = P.reduce((m, o) => Math.min(m, far(p, o)), 9); if (d > room) { room = d; best = p; } } P.push(best); }
   return P;
 }
-export function rows(across, up, sheet = 1, wide = WIDE) {
-  const r = mulberry(sheet), P = Array.from({ length: across * up }, (_, k) => [wide * (0.5 + k % across) / across, (0.5 + Math.floor(k / across)) / up]);
-  for (let a = P.length - 1; a > 0; a--) { const b = Math.floor(r() * (a + 1)); [P[a], P[b]] = [P[b], P[a]]; }
-  return P;
-}
+/* or in rows, with some of the places left empty */
+export const rows = (across, up, sheet = 1, wide = WIDE, empty = 0) => mixed(Array.from({ length: across * up }, (_, k) => [wide * (0.5 + k % across) / across, (0.5 + Math.floor(k / across)) / up]), mulberry(sheet)).slice(empty);
 function nearest(P, on) {
   const o = [on.reduce((a, k) => (P[k][0] < P[a][0] ? k : a))], left = new Set(on);
   left.delete(o[0]);
