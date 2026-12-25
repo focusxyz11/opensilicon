@@ -1,6 +1,7 @@
 /* Every number the words may name, at the world's state, each from an engine or a sourced fact, never typed. The words
    round a number (a billion, ten years) come from words/. */
 
+import { THINKS } from './needs.js';
 import { runEngine } from '../engines/contract.js';
 import sky130 from '../engines/sky130.js';
 import swing from '../engines/swing.js';
@@ -183,7 +184,7 @@ const waitWords = (answers, change) => {
    until a number is wrong unnoticed */
 const judgedAs = answers => {
   const by = (id, m) => judged(MEASURES.find(x => x.id === id), waitAt(answers, m)).said.replace('≈ ', ''), w = waitAt(answers);
-  return { costToday: by('cost', 0), costAdds: by('cost', 1), costPower: `${Math.round(runEngine(cost, { all: w.all, each: w.all * w.energy }).values.power)}%`, slipsToday: by('slips', 0), slipsAdds: by('slips', 1) };
+  return { thinks: String(THINKS), costToday: by('cost', 0), costAdds: by('cost', 1), costPower: `${Math.round(runEngine(cost, { all: w.all, each: w.all * w.energy }).values.power)}%`, slipsToday: by('slips', 0), slipsAdds: by('slips', 1) };
 };
 
 /* where the energy of the plain job goes, in percent: { adds, near, away } */

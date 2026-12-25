@@ -5,17 +5,17 @@
 
    met: the addresses stood at; heard: the questions; bets: those met as the bet of a machine (lab/bets.js); seen: the things looked at closely, `address.thing`; began: the layers the
    story began at; in each the last one last. won: the ways by
-   which the dare over the race was met (lab/dare.js). batch: the chips that were drawn; size: of the words on the page. */
+   which the dare over the race was met (lab/dare.js). helped: who has got the machine they need (lab/needs.js). batch: the chips that were drawn; size: of the words on the page. */
 
 import { FINDINGS, LAYERS, find, has } from '../lab/atlas.js';
 import { linkKey, splitThing, thingsAt } from '../lab/things.js';
 import { FITS } from '../engines/wait.js';
 import { LOWEST, HIGHEST } from '../engines/warm.js';
 
-const KEY = 'open-silicon', KEPT = 150, empty = () => ({ met: [], heard: [], bets: [], seen: [], began: [], won: [], batch: 0, size: 0 });
+const KEY = 'open-silicon', KEPT = 150, empty = () => ({ met: [], heard: [], bets: [], seen: [], began: [], won: [], helped: [], batch: 0, size: 0 });
 const list = (v, good) => (Array.isArray(v) ? v.filter(good) : []), isThing = to => { const { address, id } = splitThing(String(to)); return has(address) && thingsAt(address).includes(id); };
 /* named: this visit was named by a link (?batch=7); it is the same for everyone and every time, a first one, and is not kept */
-export function load(named = false) { if (!named) try { const v = JSON.parse(localStorage.getItem(KEY)); return { ...empty(), ...v, met: list(v?.met, has), heard: list(v?.heard, Boolean), bets: list(v?.bets, x => typeof x === 'string'), seen: list(v?.seen, isThing), began: list(v?.began, i => !!LAYERS[i]), won: list(v?.won, w => typeof w === 'string') }; } catch { /* a first visit */ } return { ...empty(), named }; }
+export function load(named = false) { if (!named) try { const v = JSON.parse(localStorage.getItem(KEY)); return { ...empty(), ...v, met: list(v?.met, has), heard: list(v?.heard, Boolean), bets: list(v?.bets, x => typeof x === 'string'), seen: list(v?.seen, isThing), began: list(v?.began, i => !!LAYERS[i]), won: list(v?.won, w => typeof w === 'string'), helped: list(v?.helped, w => typeof w === 'string') }; } catch { /* a first visit */ } return { ...empty(), named }; }
 export function save(v) { if (!v.named) try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* a browser that keeps nothing */ } }
 
 /* what was met now is the last of its list */
@@ -48,6 +48,9 @@ export function keepOwn(made) { if (experiment().lent) write('sessionStorage', N
 /* and what a hand changed in the machines (lab/sliders.js), { road: 15 }: for this visit too, so that it is still there after the fab */
 export const keepChanges = changes => write('sessionStorage', NOW, { ...read('sessionStorage', NOW), changes });
 export const changesKept = () => { const c = read('sessionStorage', NOW).changes; return c && typeof c === 'object' ? c : {}; };
+/* and for whom it is built: { who, taken }, also only on this visit */
+export const keepNeed = need => write('sessionStorage', NOW, { ...read('sessionStorage', NOW), need });
+export const needKept = () => { const n = read('sessionStorage', NOW).need; return n && typeof n.who === 'string' ? { who: n.who, taken: !!n.taken } : null; };
 export const keepUse = use => write('sessionStorage', NOW, { ...read('sessionStorage', NOW), ...use });
 /* as a link says it, and back; null where it says nothing that can be */
 export const written = ({ ways, own, answers, high }) => [own ? 'own' : 'old', ways, answers, high].join('-');

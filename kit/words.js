@@ -61,8 +61,8 @@ export const whereabouts = a => [word(`${a.place}.rail`), ...standingOf(a)].join
 const standingOf = a => [word(`lab.levels.${a.level}.name`), ...(a.follow ? [word(`lab.follow.${a.follow}.now`)] : []), ...(a.machine !== 'today' ? [word(`${a.machine}.rail`)] : [])];
 
 /* onPull(k, value): a number was pulled. onGo(address): go there, while looking. onRead(on). onName(id): light a thing. onThing(to): close to a thing, or, if it is close already, back from it.
-   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is; onPart(layer): to the one where a part of the time is spent. onWithout(): a world without it. onMachine(i): the same layer in another machine; onEye(i or null): it is pointed at. onStep(i): to a layer. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
-export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onPart, onWithout, onMachine, onEye, onStep, onLeave, visit, onKeep, linkTo, asItCame }) {
+   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is; onPart(layer): to the one where a part of the time is spent. onNeed(what): take up what somebody needs, leave it, or the next one (lab/needs.js). onWithout(): a world without it. onMachine(i): the same layer in another machine; onEye(i or null): it is pointed at. onStep(i): to a layer. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
+export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onPart, onNeed, onWithout, onMachine, onEye, onStep, onLeave, visit, onKeep, linkTo, asItCame }) {
   const button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
   /* the caption: what may be trusted opens above it */
   const top = el('header', 'caption'), level = el('p', 'level-line'), stands = el('span', 'stands'), levelAt = el('b'), levelName = el('b'), levelQ = el('span'), trust = button('trust', '', () => { const on = keeps.classList.toggle('on'); trust.setAttribute('aria-expanded', on); }), keeps = el('p', 'keeps');
@@ -97,7 +97,19 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   before.append(el('span', '', word('lab.why.before')));
   did.append(strip, before, why);
   const mineIs = el('p', 'lead mine-is'); mineIs.hidden = true;
-  now.append(name, lead, mineIs, did);
+  /* whoever needs a machine (lab/needs.js): at the whole stack under its name, at a layer over the picture. Two things they ask for, and beside each how the machine does */
+  const needs = [el('div', 'needs'), el('div', 'calls')].map(at => { const is = el('p', 'for'), asks = el('ul', 'asks'); at.append(is, asks); at.hidden = true; return { at, is, asks, was: '' }; }), needActs = [['take', ''], ['leave', word('lab.needs.leave')], ['next', word('lab.needs.next')]].map(([k, t]) => { const b = button('share', t, () => onNeed(k)); b.dataset.does = k; return b; });
+  needs[1].at.setAttribute('role', 'status'); needs[0].at.append(...needActs); host.append(needs[1].at);
+  function call(to, d) {
+    const key = d ? JSON.stringify(d) : ''; if (to.was === key) return;
+    const other = !d || !to.was || JSON.parse(to.was).who !== d.who; to.was = key; to.at.hidden = !d; if (!d) return;
+    const say = k => word(`lab.needs.who.${d.who}.${k}`), home = to === needs[0];
+    to.at.classList.toggle('met', !!d.met); to.is.textContent = !d.asks ? say('comes') : d.met ? say('has') : word('lab.needs.for', { is: say('is') });
+    const list = d.met && home ? [] : d.asks ?? []; if (other || to.asks.children.length !== list.length) to.asks.replaceChildren(...list.map(() => { const l = el('li'); l.append(el('span'), ' ', el('b')); return l; }));
+    list.forEach((a, i) => { const l = to.asks.children[i]; l.className = a.ok ? 'ok' : ''; l.firstChild.textContent = a.want; l.lastChild.textContent = `${a.ok ? '✓ ' : ''}${a.now}`; });
+    if (home) { if (d.met) to.is.textContent += ` ${say('thanks')}`; needActs[0].textContent = say('take'); needActs[0].hidden = !!d.asks; needActs[1].hidden = !d.asks || d.met; needActs[2].hidden = !d.met; }
+  }
+  now.append(name, lead, mineIs, did, needs[0].at);
   const clock = el('p', 'clock'), clockDot = el('i'), clockWords = el('span');
   clock.append(clockDot, clockWords);
   telling.hidden = true;
@@ -334,10 +346,13 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       troubleWhy.disabled = !t.rule; if (t.rule) troubleWhy.dataset.asks = t.rule;
     },
     /* today's machine, changed by a hand, is the visitor's: it is called so at the whole stack, and what was changed stands under it. text, or null */
-    yours(text) {
+    yours(text, building) {
+      now.classList.toggle('for-one', !!building);
       if (text === yoursNow) return;
       yoursNow = text; name.textContent = text ? word('lab.frame.yours') : saidName; mineIs.hidden = !text; now.classList.toggle('yours', !!text); if (text) mineIs.textContent = `${text[0].toUpperCase()}${text.slice(1)}.`;
     },
+    /* who needs a machine, { who } and, once it is taken up, how this one serves them, { met, asks }: at the whole stack, and at a layer; or null */
+    need(home, layer) { call(needs[0], home); call(needs[1], layer); now.classList.toggle('comes', !!home); },
     /* d: { ms, was, parts, says } or null. While it stands, it takes the place of what is always said here */
     moved(d) {
       if (d === didNow) return;
