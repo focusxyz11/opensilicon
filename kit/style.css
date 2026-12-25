@@ -102,9 +102,14 @@ body.reading .page > .crossing { pointer-events: none; }
 .page-asks p { margin: 0 0 0.2em; font-size: 0.8em; color: var(--quiet); }
 .page .page-asks button { font-weight: 500; }
 .claim .page-source, .page-end details { font-size: 0.8em; line-height: 1.6; color: var(--quiet); }
+.claim .page-source { margin-bottom: 0.7em; } .claim .page-source a { color: var(--accent-ink); text-decoration: none; } .claim .page-source a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .page-end { padding: 12vh 0 36vh; }
 .page-end summary { cursor: pointer; margin-bottom: 0.6em; }
 .page-end a { color: inherit; }
+/* what a pull did, under the paragraph it was pulled in (kit/did.js), and the way back */
+.page-did { overflow: hidden; } .page-did .did { margin: 0.2em 0 0; padding-top: 0.3em; width: 100%; } .page .page-did .did p { margin: 0.5em 0 0; font-size: 1em; line-height: 1.6; text-wrap: pretty; } .page-did .before span { background: var(--sheet); }
+.page .page-did .strip .bit { display: block; padding: 0; text-align: center; color: var(--ink); font: 500 13px/24px Inter, system-ui, sans-serif; } .page .page-did .strip .bit:hover { text-decoration: none; } .page .page-did .back { margin: 0.1em 0 1.3em; font-weight: 500; }
+.strip[hidden], .did .before[hidden], .page .back[hidden] { display: none; }
 /* the way back and the size of the words, on the same sheet: the words go under it, they do not fade */
 .page-tools { position: absolute; left: 0; right: 14px; top: 0; height: 62px; padding: 0 30px 0 max(56px, calc(50% - 640px)); background: var(--sheet); display: flex; gap: 26px; align-items: center; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; }
 body.reading .page-tools { visibility: visible; }

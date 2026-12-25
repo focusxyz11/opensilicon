@@ -1,12 +1,15 @@
 /* The numbers a reader can pull, the cost of fetching one, and the sums behind pointing at the world. What the words
    themselves must keep to is in tests/system.test.js. */
 
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pulled, count, groupsAt } from '../lab/numbers.js';
 import { ENGLISH, byFinger, everyString, opening, part } from '../words/index.js';
 import { runEngine, checkEngine } from '../engines/contract.js';
 import fetch from '../engines/fetch.js';
+import { FACTS, BEHIND } from '../engines/data/facts.js';
+import { FINDINGS } from '../lab/atlas.js';
 import { meets, first, onLevel } from '../kit/touch.js';
 
 test('a pulled number stays in its range and moves the way it is pulled', () => {
@@ -48,4 +51,27 @@ test('no two numbers have one name: else a page says the other one, as "out of a
 
 test('where there is no mouse nothing asks for a click', () => {
   everyString({ ...byFinger(ENGLISH), lab: { ...byFinger(ENGLISH).lab, touch: {} } }, s => { assert.doesNotMatch(s, /\bclick/i); return s; });
+});
+
+/* a key that stands twice in one list is no error to the browser: the later one is said in the place of the first */
+function twice(src) {
+  const out = [], open = [];
+  for (const [t, key] of src.matchAll(/\/\*[^]*?\*\/|\/\/.*|(?:'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`|[\w$]+)(\s*:)?|[{}[\]]/g)) {
+    if (t === '{' || t === '[') open.push(new Set());
+    else if (t === '}' || t === ']') open.pop();
+    else if (key) { const k = t.slice(0, -key.length).replace(/^['"]|['"]$/g, ''), here = open.at(-1); if (here?.has(k)) out.push(k); here?.add(k); }
+  }
+  return out;
+}
+test('no word is said in the place of another: every key stands once', () => {
+  const files = dir => readdirSync(new URL(dir, import.meta.url), { withFileTypes: true }).flatMap(f => (f.isDirectory() ? files(`${dir}${f.name}/`) : [`${dir}${f.name}`]));
+  assert.deepEqual(twice("{ a: 'b: c', d: { a: 1 }, a: 2 }"), ['a']);
+  for (const f of files('../words/en/').filter(f => !f.endsWith('/fab.js'))) assert.deepEqual(twice(readFileSync(new URL(f, import.meta.url), 'utf8')), [], f);   // the factory's words are the owner's
+});
+
+test('behind everything a page says of its sources stand facts that can be opened, or it is our own work and says so', () => {
+  const used = new Set(FINDINGS.flatMap(a => a.from));
+  assert.deepEqual(Object.keys(BEHIND).sort(), Object.keys(ENGLISH.lab.sources).sort());
+  for (const k of used) assert.ok(BEHIND[k].length || /\b(we|our own|modelled)\b/i.test(ENGLISH.lab.sources[k]), `${k}: nothing to open`);
+  for (const ids of Object.values(BEHIND)) for (const id of ids) assert.ok(FACTS.some(f => f.id === id), id);
 });

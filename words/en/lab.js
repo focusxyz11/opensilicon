@@ -53,7 +53,7 @@ export default {
     asked: "How long a real one takes: measured on an H800, the H100's sister.",
     apart: "The package and what a stack is made of: NVIDIA's A100, an older one, taken apart by System Plus Consulting.",
     stacks: "How large and how thin the memory is: DreamRAM, from Harvard, and Vik's Newsletter.",
-    under: 'The silicon under both and its wires: SemiAnalysis and TechSearch International.',
+    between: 'The silicon under both and its wires: SemiAnalysis and TechSearch International.',
     edge: 'What the wires take of the edge: our own sum, from a design Alphawave Semi simulated.',
     bumps: 'The large bumps: Xilinx, 2011, for another package.',
     skin: 'What a thin skin lets through: our own sum, with the wall that Yang, Niimi and Lucovsky measured in 1998.'
@@ -323,6 +323,7 @@ export default {
     asks: 'Go on from here',
     size: 'Text size',
     sources: 'Where the numbers come from',
+    from: 'Read it there:',
     checked: 'checked {date}'
   },
   question: {

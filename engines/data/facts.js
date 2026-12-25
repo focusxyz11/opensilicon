@@ -1083,3 +1083,21 @@ export function figure(id, name) {
   if (!g) throw new RangeError(`fact "${id}" has no figure "${name}"`);
   return { ...g, kind: g.kind ?? f.kind, fact: f };
 }
+
+/* Which facts stand behind each thing a page says of its sources (lab.sources in words/<language>/lab.js): under every finding a reader can open them. An
+   empty list is our own work, and says so */
+export const BEHIND = {
+  'power-from-behind': ['power-from-behind'], sky: [], volts: ['voltage-and-clock', 'one-chip-ten-voltages'], ibm: ['ibm-2nm-nanosheet'], intel: ['intel-4-wiring'],
+  energy: ['energy-moving-data'], onChip: ['memory-in-a-core'], serves: ['energy-moving-data', 'memory-in-a-core'], plan: ['nvidia-gh100-plan'], gpu: ['nvidia-h100'],
+  named: ['nvidia-h100', 'h100-measured', 'word-measured'], busy: ['h100-measured', 'one-mind', 'answer-in-memory'], takes: ['word-measured', 'sums-measured', 'adding-inside'],
+  cost: ['box-price', 'years-of-use', 'price-of-power', 'power-for-power'], slips: ['bits-that-flip'], growth: ['sums-and-road'], server: ['nvidia-dgx-h100', 'dgx-h100-box', 'hgx-h100-board'],
+  meet: ['eight-that-meet'], air: ['h100-in-air', 'air'], coarser: ['coarser-numbers'], tiny: [], gemma: ['gemma-4-31b'], crystal: ['silicon-crystal'], free: ['silicon-gap'],
+  letgo: ['guests-let-go'], steps: ['diamond-gap', 'glass-gap'], aim: ['memory-with-adders'], row: ['one-row'], samsung: ['memory-that-adds'], under: ['adders-in-memory'],
+  joined: ['whole-or-tried'], pile: ['h100-in-air', 'heat-through-chips', 'heat-under-memory'], keeping: ['warm-memory'], along: ['a-row-of-chips'],
+  alongSpeed: ['words-from-a-row', 'seventy-billion-in-a-row', 'price-of-a-chip-alone'], alone: ['memory-on-the-chip-only'], handed: ['handed-on'], strips: ['chips-in-strips'],
+  recipe: ['memory-recipe'], skins: ['memory-skins', 'adders-line'], stands: ['raised-voltage', 'glass-gives-way', 'glass-by-field'], keeps: ['memory-keeps'], wire: ['wire-charge'],
+  word: [], width: ['narrower-sheets', 'charge-in-wires'], stray: ['ibm-2nm-nanosheet', 'leaking-away'], way: ['moving-on-chip'], asked: ['shared-memory-measured'], apart: ['a100-package'],
+  stacks: ['hbm3-area', 'memory-thin'], between: ['silicon-under-both', 'fine-wires'], edge: ['road-at-the-edge'], bumps: ['large-bumps'], skin: ['thin-skin']
+};
+/* the facts behind what a page says of its sources, each source once */
+export const factsBehind = from => [...new Map(from.flatMap(k => BEHIND[k]).map(id => FACTS.find(f => f.id === id)).map(f => [f.url, f])).values()];
