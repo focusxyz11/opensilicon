@@ -33,7 +33,7 @@ export function armsOf(points) {
   const arm = q => loop.reduce((s, p, i) => { const w = -2 * Math.PI * q * i / n, [x, y] = times(p, [Math.cos(w), Math.sin(w)]); return [s[0] + x / n, s[1] + y / n]; }, [0, 0]);
   return { ring, middle: arm(0), arms: TURNS.map(q => arm(q).map(v => v * Math.exp(-((q / OFTEN) ** 4)))) };
 }
-/* where every joint of the chain is when it has come so far along the line, 0 to 1, and the line it draws */
+/* how far round the chain is when it has come so far along the line, 0 to 1, and the line it draws */
 const way = (t, ring) => (ring ? 2 : 1) * Math.PI * t;
 const FINE = 160, TABLE = [false, true].map(ring => Array.from({ length: FINE + 1 }, (_, i) => TURNS.flatMap(q => { const w = q * way(i / FINE, ring); return [Math.cos(w), Math.sin(w)]; })));   // how far each arm has turned at every step
 export const lineOf = (arms, ring) => TABLE[+ring].map(turn => { let x = 0, y = 0; for (let k = 0; k < arms.length; k++) { const [a, b] = arms[k], u = turn[2 * k], v = turn[2 * k + 1]; x += a * u - b * v; y += a * v + b * u; } return [x, y]; });
@@ -43,7 +43,6 @@ export function strays(line, from, room) {
   const near = line.map(p => Math.sqrt(from.reduce((d, q) => Math.min(d, (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2), Infinity)) > room);
   return near.some(Boolean) ? near : line.map((p, k) => Math.hypot(p[0] - from[k][0], p[1] - from[k][1]) > room);
 }
-export function chainAt(arms, t, ring, most = 6) { const order = arms.map((a, k) => [Math.hypot(...a), k]).sort((a, b) => b[0] - a[0]).map(e => e[1]), at = [[0, 0]]; for (const k of order) { const w = TURNS[k] * way(t, ring), [x, y] = times(arms[k], [Math.cos(w), Math.sin(w)]), p = at.at(-1); at.push([p[0] + x, p[1] + y]); } return [...at.slice(0, most), at.at(-1)]; }
 
 const ARM = k => [`x${k}`, `y${k}`], WHO = ['one', 'two', 'three', 'four', 'five'];
 export const asInput = arms => Object.fromEntries(arms.flatMap((a, k) => ARM(k).map((n, j) => [n, Math.max(-4, Math.min(4, a[j]))])));

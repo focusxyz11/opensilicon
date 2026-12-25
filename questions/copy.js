@@ -29,7 +29,7 @@ export default {
   read: (o, say) => ({ reads: [[whole(o.values.write), 'write', o.values.write < 5], [energy(o.values.energy), 'energy', o.values.energy > 0.02], [whole(o.values.lessons), 'lessons']], score: null, said: say('labels.gave', { energy: energy(o.values.energy), lessons: whole(o.values.lessons) }) }),
   draw: H.draw((g, o, say, i, h) => {
     /* the sheet; what the hand can do; the five copies, three and two. On a narrow page the copies stand below */
-    const { P, B, lab, c } = g, wide = B.w > 560, w0 = B.w * (wide ? 0.33 : 0.62), h0 = wide ? B.h : B.h * 0.47, mw = wide ? B.w * 0.21 : B.w - w0 - 14, m0 = B.x + w0 + (wide ? B.w * 0.035 : 14), gx = wide ? m0 + mw + B.w * 0.03 : B.x, gy = wide ? B.y : B.y + h0 + 34, cw = (B.x + B.w - gx) / 3, ch = (B.y + B.h + (wide ? 0 : 14) - gy) / 2;
+    const { P, B, lab, c } = g, wide = B.w > 560, w0 = B.w * (wide ? 0.33 : 0.56), h0 = wide ? B.h : B.h * 0.47, mw = wide ? B.w * 0.21 : B.w - w0 - 14, m0 = B.x + w0 + (wide ? B.w * 0.035 : 14), gx = wide ? m0 + mw + B.w * 0.03 : B.x, gy = wide ? B.y : B.y + h0 + 34, cw = (B.x + B.w - gx) / 3, ch = (B.y + B.h + (wide ? 0 : 14) - gy) / 2;
     /* the sheet, and on it the line: while it is drawn as the hand has it, then as the arms have it */
     const s0 = Math.min(w0 / 3.1, h0 / 1.75), mx = B.x + w0 / 2, my = B.y + h0 / 2, on = p => [mx + p[0] * s0, my - p[1] * s0], half = [w0 / 2 / s0 - 0.06, h0 / 2 / s0 - 0.06], drawing = h.held === 'line' && raw;
     if (raw && !drawing) { if (long(raw) > 0.6) { drew = evenly(raw, 161); h.ease(`set${++set}`, 0); keep(); } raw = null; }
@@ -60,11 +60,11 @@ export default {
     { const mean = WHO.reduce((t, w) => t + lessonsOf(w), 0) / WHO.length, l0 = m0 + 6, l1 = m0 + mw - 6, ly = fy + 45, x = mix(l0, l1, mean / LESSONS);
       h.hold('all', { at: [x, ly], on: [l0 - 22, ly - 20, l1 - l0 + 44, 40], by: [(l1 - l0) / 30, 0], to: ([px], z) => { const n = clamp((px - l0) / (l1 - l0), 0, 1) * LESSONS, now = WHO.reduce((t, w) => t + z[w], 0) / WHO.length; had = null; for (const w of WHO) z[w] = n <= 0 ? 0 : n >= LESSONS ? LESSONS : clamp(z[w] + n - now, 0, LESSONS); } });
       track(l0, l1, ly, mean, true); g.box(x - 5, ly - 13, 10, 26, P.accent); lab(m0 + mw / 2, ly - 32, say('labels.all'), 'c'); }
-    /* the five copies: what each should write, pale, and as wide as it may differ; what it writes, red where it leaves that; and its lessons */
+    /* the five copies: the line, pale, and as wide as it may differ; what it writes, red where it leaves that; and its lessons */
     const shape = lineOf(o.mind, line.ring), [X, Y] = [0, 1].map(j => shape.map(p => p[j])), mid = [X, Y].map(l => (Math.min(...l) + Math.max(...l)) / 2), room = ch - (wide ? 30 : 20), s = Math.min((cw - 24) / Math.max(0.4, Math.max(...X) - Math.min(...X)), (room - 14) / Math.max(0.4, Math.max(...Y) - Math.min(...Y))) * 0.88, calm = h.ease('calm', o.passes ? 1 : 0, 0.4), free = NEAR * Math.hypot(...o.mind.flat());
     o.copies.forEach((copy, k) => {
-      const [x0, y0] = cell(k), cx = x0 + cw / 2, cy = y0 + room / 2, at = p => [cx + (p[0] - mid[0]) * s, cy - (p[1] - mid[1]) * s], due = lineOf(copy.sees, line.ring), wrote = lineOf(copy.arms, line.ring), off = copy.writes ? null : strays(wrote, due, free);
-      g.line(due.map(at), P.ink, Math.max(4, 2 * free * s), null, 0.1);
+      const [x0, y0] = cell(k), cx = x0 + cw / 2, cy = y0 + room / 2, at = p => [cx + (p[0] - mid[0]) * s, cy - (p[1] - mid[1]) * s], wrote = lineOf(copy.arms, line.ring), off = copy.writes ? null : strays(wrote, shape, free);
+      g.line(shape.map(at), P.ink, Math.max(4, 2 * free * s), null, 0.1);
       g.line(wrote.map(at), P.ink, 1.5 + 1.1 * calm, null, copy.writes ? 0.95 : 0.55);
       if (off) for (let j = 0; j < off.length - 1;) { let e = j; while (e < off.length - 1 && off[e]) e++; if (e > j) g.line(wrote.slice(j, e + 1).map(at), P.hot, 1.9); j = e + 1; }
       const l0 = x0 + cw * 0.2, l1 = x0 + cw * 0.8, ly = y0 + ch - (wide ? 16 : 10), name = WHO[k], n = lessonsOf(name), x = l0 + (l1 - l0) * n / LESSONS;

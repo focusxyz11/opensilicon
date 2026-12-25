@@ -47,8 +47,8 @@ test('a line drawn by anybody can be met too, and is not met at the start', () =
 });
 
 test('a copy that does not write it shows where: some of its line lies off, and the nearer it comes the less', () => {
-  const red = (loose, l, more) => { const o = teach(loose, l, more), free = NEAR * Math.hypot(...o.mind.flat()); return o.copies.map(c => ({ writes: c.writes, off: strays(lineOf(c.arms, true), lineOf(c.sees, true), free).filter(Boolean).length })); };
-  for (const loose of [0.05, 0.08, 0.1, 0.2, 0.35, 0.6]) for (const l of [0, 5, 15, 40]) for (const c of red(loose, l)) assert.ok(c.writes || c.off, `${loose}, ${l}`);
+  const red = (loose, l, more) => { const o = teach(loose, l, more), free = NEAR * Math.hypot(...o.mind.flat()); return o.copies.map(c => ({ writes: c.writes, off: strays(lineOf(c.arms, true), lineOf(o.mind, true), free).filter(Boolean).length })); };
+  for (const loose of [0.05, 0.08, 0.1, 0.2, 0.35, 0.6]) for (const l of [0, 5, 15, 40]) for (const row of [0, 1]) for (const c of red(loose, l, { row })) assert.ok(c.writes || c.off, `${loose}, ${l}`);
   const sum = cs => cs.reduce((t, c) => t + c.off, 0); assert.ok(sum(red(0.5, 0)) > 2 * sum(red(0.1, 0)));
 });
 

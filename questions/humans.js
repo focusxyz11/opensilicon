@@ -72,7 +72,7 @@ export default {
     h.hold('edge', { at: [X, y0 + sh / 2], near: ([x, y]) => Math.abs(x - X) <= 8 && y >= y0 && y <= y0 + sh || Math.abs(x - X) <= 24 && Math.abs(y - y0 - sh / 2) <= 23, on: [X - 24, y0 + sh / 2 - 23, 48, 46], by: [sw / 60, 0], to: ([x], s) => { const was = s.made; s.made = Math.abs(x - xOf(ASKED)) < 16 ? ASKED : madeAt(clamp((x - x0 - SW[0]) / (SW[1] - SW[0]), 0, 1)); if (s.made !== was) looked.delete(yours); } });   // it lies somewhere else among them each time, also for who had seen it
     g.handle([[X, y0], [X, y0 + sh]]);
     /* the people, each a head and shoulders */
-    const pw = (sw - 14) / ROW, ph = Math.min(17, pw * 1.2), py = y0 + sh + 40, px = k => x0 + (k + 0.5) * pw + 2, one = (x, tone, a) => { c.save(); c.globalAlpha = a; c.fillStyle = tone; c.beginPath(); c.arc(x, py - ph * 1.25, ph * 0.3, 0, 7); c.roundRect(x - ph * 0.42, py - ph * 0.88, ph * 0.84, ph * 0.88, [ph * 0.4, ph * 0.4, 0, 0]); c.fill(); c.restore(); };
+    const pw = (sw - 14) / ROW, ph = Math.min(17, pw * 1.08), py = y0 + sh + 40, px = k => x0 + (k + 0.5) * pw + 2, one = (x, tone, a) => { c.save(); c.globalAlpha = a; c.fillStyle = tone; c.beginPath(); c.arc(x, py - ph * 1.25, ph * 0.3, 0, 7); c.roundRect(x - ph * 0.42, py - ph * 0.88, ph * 0.84, ph * 0.88, [ph * 0.4, ph * 0.4, 0, 0]); c.fill(); c.restore(); };
     for (let k = 0; k < i.people; k++) one(px(k), k ? P.ink : P.accent, k ? 0.72 : 1);
     const end = [px(i.people - 1) + pw * 0.5 + 12, py - ph * 0.7];
     h.hold('people', { at: end, by: [pw, 0], to: ([x], s) => { s.people = clamp((x - 12 - x0 - 2) / pw, 1, ROW); } });

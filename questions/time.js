@@ -78,8 +78,8 @@ export default {
     for (const [m, k] of i.slow ? [['slow', end], ['memory', quick]] : [['memory', end]]) { const p = on(whole_(k)); dot(m, { at: p, by: [10, 10], to: pull(m) }); g.knob(...p); }
     /* the words: each has its place */
     const name = (x, y, text) => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top'; c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = '#f5f2eb'; c.strokeText(text, x, y); c.restore(); lab(x, y, text, 'c', true); };
-    h.way(at([h.s.xs.at(-1), 0], rows - 1)[0], B.y + rh * (rows - 0.5) + (wide ? h.s.low * s + px / 2 + 24 : -h.s.low * s - 34), say('labels.remembers'), 'mind/stack.words', 'c');
-    name(me[0] - 24, me[1] - 31, say('labels.follower'));
+    h.way(at([364, 0], rows - 1)[0], B.y + rh * (rows - 0.5) + (wide ? h.s.low * s + px / 2 + 24 : -h.s.low * s - 34), say('labels.remembers'), 'mind/stack.words', 'c');
+    name(Math.min(me[0] - (wide ? 24 : 0), on(now)[0] - 54), me[1] - 31, say('labels.follower'));
     if (tear) name(on(tear)[0], on(tear)[1] - px / 2 - 44, say('labels.torn'));
     if (!o.passes) saying(say(`labels.${o.values.long < LONG ? 'straight' : o.why}`));
   })
