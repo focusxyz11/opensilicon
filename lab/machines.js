@@ -1,13 +1,12 @@
 /* The machines, each carried through the same eight layers (lab/atlas.js). troubles: what its engine may say holds it up
    (engines/wait.js), and the layer where that lies; answers: which trouble of a machine before it this one takes away;
-   changes: the layers where it is another thing, and lies on a plate of
-   its own (places/stack/<id>.js); says: what each layer says, by its place, with its sources and where it leads; inside: what is
+   asks: a big question, at the end of its pages; changes: the layers with a plate of their own (places/stack/<id>.js); says: what each layer says, by its place, with its sources and where it leads; inside: what is
    built of it inside. Its words are in words/en/<id>.js. */
 
 export const MACHINES = [
   { id: 'today', troubles: { road: 'package', full: 'package', lost: 'package', talk: 'machine', sums: 'chip', rest: 'chip', dim: 'switch', dies: 'switch' }, changes: [] },
   {
-    id: 'adds', answers: 'road', troubles: { rest: 'package', slow: 'switch', forgets: 'switch', gives: 'switch' }, changes: ['package', 'chip', 'blocks', 'switch'], inside: { blocks: { larger: { from: ['aim', 'row'], leads: ['switch/stack~adds', 'blocks/larger', 'blocks/larger~beneath'] } }, switch: { cutaway: { from: ['recipe', 'skins', 'stands', 'keeps', 'skin'], leads: ['switch/cutaway', 'package/stack~adds', 'atom/real'] } } }, says: {
+    id: 'adds', answers: 'road', asks: 'copy', troubles: { rest: 'package', slow: 'switch', forgets: 'switch', gives: 'switch' }, changes: ['package', 'chip', 'blocks', 'switch'], inside: { blocks: { larger: { from: ['aim', 'row'], leads: ['switch/stack~adds', 'blocks/larger', 'blocks/larger~beneath'] } }, switch: { cutaway: { from: ['recipe', 'skins', 'stands', 'keeps', 'skin'], leads: ['switch/cutaway', 'package/stack~adds', 'atom/real'] } } }, says: {
       whole: { from: ['aim', 'samsung', 'busy', 'takes'], leads: ['package/stack~adds', 'switch/stack~adds', 'whole/stack'] },
       mind: { from: ['busy'], leads: ['package/stack~adds', 'mind/stack'] },
       machine: { from: ['aim'], leads: ['package/stack~adds', 'machine/stack'] },
@@ -19,9 +18,9 @@ export const MACHINES = [
       atom: { from: ['recipe'], leads: ['switch/stack~adds', 'mind/stack~adds'] }
     }
   },
-  /* made in the fab (engines/made.js): the adders leave the memory for a chip of their own beneath it, and so their switches are fast again */
+  /* made in the fab (engines/made.js): the adders leave the memory for a chip of their own beneath it */
   {
-    id: 'beneath', answers: 'slow', troubles: { rest: 'package', road: 'blocks', sums: 'blocks', full: 'package', hot: 'package' }, changes: ['package', 'chip', 'blocks'], inside: { blocks: { larger: { from: ['under', 'aim', 'row'], leads: ['blocks/larger~adds', 'package/stack~beneath', 'blocks/larger'] } } }, says: {
+    id: 'beneath', answers: 'slow', asks: 'compute', troubles: { rest: 'package', road: 'blocks', sums: 'blocks', full: 'package', hot: 'package' }, changes: ['package', 'chip', 'blocks'], inside: { blocks: { larger: { from: ['under', 'aim', 'row'], leads: ['blocks/larger~adds', 'package/stack~beneath', 'blocks/larger'] } } }, says: {
       whole: { from: ['takes', 'under'], leads: ['package/stack~beneath', 'chip/stack~beneath', 'whole/stack~adds'] },
       mind: { from: ['busy'], leads: ['package/stack~beneath', 'mind/stack'] },
       machine: { from: ['joined', 'pile'], leads: ['package/stack~beneath', 'machine/stack'] },
@@ -33,9 +32,9 @@ export const MACHINES = [
       atom: { from: ['under'], leads: ['mind/stack~beneath', 'atom/stack~adds'] }
     }
   },
-  /* the mind lies on the chips themselves (engines/flows.js). never: a measure by which it is never ahead of today's; its words own up to it */
+  /* the mind lies on the chips themselves (engines/flows.js). never: a measure by which it is never ahead of today's */
   {
-    id: 'flows', answers: 'road', never: 'energy', troubles: { idle: 'machine', full: 'machine', rest: 'chip' }, changes: ['machine', 'package', 'chip', 'blocks'], inside: { chip: { larger: { from: ['strips', 'alone', 'along'], leads: ['blocks/larger~flows', 'chip/larger', 'machine/stack~flows'] } }, blocks: { larger: { from: ['handed'], leads: ['blocks/stack', 'blocks/larger', 'blocks/larger~beneath'] } } }, says: {
+    id: 'flows', answers: 'road', asks: 'time', never: 'energy', troubles: { idle: 'machine', full: 'machine', rest: 'chip' }, changes: ['machine', 'package', 'chip', 'blocks'], inside: { chip: { larger: { from: ['strips', 'alone', 'along'], leads: ['blocks/larger~flows', 'chip/larger', 'machine/stack~flows'] } }, blocks: { larger: { from: ['handed'], leads: ['blocks/stack', 'blocks/larger', 'blocks/larger~beneath'] } } }, says: {
       whole: { from: ['along', 'alongSpeed', 'takes'], leads: ['machine/stack~flows', 'chip/stack~flows', 'whole/stack~beneath'] },
       mind: { from: ['along', 'gemma'], leads: ['machine/stack~flows', 'blocks/stack~flows'] },
       machine: { from: ['along', 'alongSpeed'], leads: ['package/stack~flows', 'mind/stack~flows', 'machine/stack'] },

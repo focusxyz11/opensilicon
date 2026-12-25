@@ -12,7 +12,7 @@
 
    The third argument says what the one dial does, for whoever sets it from outside (tests, and before a hand is there). */
 
-import { hashOf } from './ways.js';
+import { atWork } from './ways.js';
 import { word } from '../words/index.js';
 
 const KEY = 'open-silicon-asked', clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -59,7 +59,7 @@ export function hands(id, first, dial) {
       let a = links[k];
       if (!a) { a = links[k] = document.createElement('a'); Object.assign(a.style, { position: 'absolute', width: 'auto', margin: '0', padding: '4px 0', font: '600 13.5px/1.2 Inter, system-ui, sans-serif', color: 'var(--accent-ink)', textDecoration: 'underline', textDecorationThickness: '1px', textUnderlineOffset: '3px', whiteSpace: 'nowrap' }); for (const [e, d] of [['pointerenter', '2px'], ['focus', '2px'], ['pointerleave', '1px'], ['blur', '1px']]) a.addEventListener(e, () => { a.style.textDecorationThickness = d; }); a.addEventListener('click', leave); canvas.after(a); }
       if (a.textContent !== w.text) a.textContent = w.text;
-      const to = hashOf(w.address); if (a.getAttribute('href') !== to) a.setAttribute('href', to);
+      const to = atWork(w.address); if (a.getAttribute('href') !== to) a.setAttribute('href', to);
       a.style.left = `${(canvas.offsetLeft + w.x).toFixed(1)}px`; a.style.top = `${(canvas.offsetTop + w.y - 4).toFixed(1)}px`; a.style.translate = w.align === 'c' ? '-50% 0' : w.align === 'r' ? '-100% 0' : '0 0';
     });
   }

@@ -18,6 +18,7 @@
 import { createNeed } from './need.js';
 import { find, asksOf, FINDINGS, MACHINES, MADE, PLACES, HOME, STACK } from '../lab/atlas.js';
 import { linkKey, splitThing, thingsAt } from '../lab/things.js';
+import { again } from './visit.js';
 import { SIZES } from './sheet.js';
 import { elsewhereOf, madeLink, tellThing, touches } from './closer.js';
 import { lineOf, opening, part, storyOf, takesOf, word, wordsAt } from '../words/index.js';
@@ -149,23 +150,23 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     s.append(small);
     return s;
   }
-  /* the order is the stack's own, and after today's machine the others, each from its top down, all on one side; at each new place the words change sides, and the big question of the one just read stands between */
-  const between = [];
+  /* the order is the stack's own, and after today's machine the others, each from its top down, all on one side; at each new place the words change sides, and a big question of the one just read stands between: one that this visitor has not met, or longest ago, so that another time others have their turn */
+  const between = [], passed = new Set();   // passed: those that have been read on this visit
   route.map(find).forEach((a, i, all) => {
     const s = build(a), p = all[i - 1];
     const down = p && a.machine !== 'today' && p.machine === a.machine;   // one more machine is one long look: its words stay on their side
     s.dataset.side = !p ? 'left' : p.place === a.place || down ? sections.get(p.address).dataset.side : sections.get(p.address).dataset.side === 'left' ? 'right' : 'left';
-    if (p && p.place !== a.place && !down) { const way = el('div', 'crossing'), e = bigOf(p.place); if (e) way.append(e); page.append(way); between.push(way); }
+    if (p && p.place !== a.place && !down) { const way = el('div', 'crossing'), e = bigOf(p); if (e) way.append(e); page.append(way); between.push(way); }
     sections.set(a.address, s);
     page.append(s);
   });
-  { const e = bigOf(route.map(find).at(-1).place); if (e) last.prepend(e); last.dataset.side = sections.get(route.at(-1)).dataset.side; }
-  function bigOf(place) {
-    const q = asksOf(place).find(q => !told.has(q));
+  { const e = bigOf(route.map(find).at(-1)); if (e) last.prepend(e); last.dataset.side = sections.get(route.at(-1)).dataset.side; }
+  function bigOf({ place, machine }) {
+    const own = MACHINES.find(m => m.id === machine).asks, heard = q => visit.heard.lastIndexOf(q), q = (own ? [own] : asksOf(place)).filter(q => !told.has(q)).sort((a, b) => heard(a) - heard(b))[0];
     if (!q) return null;
     told.add(q);
     const b = ask(q);
-    b.className = 'between';
+    b.className = 'between'; b.dataset.q = q;
     b.classList.toggle('long', word(`questions.${q}.ask`).length > 90);
     return b;
   }
@@ -285,7 +286,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       /* to another place: the last words are gone before the plate opens, and it is a plate again before the next words
          rise to where it lay. On the way back to Real first, then on */
       const wide = to - from > H * 1.2 && innerWidth > 900, t = wide ? ramp(from + H * 0.08, to - H * 0.75, top) : ramp(from, to, y), u = a.level > 0 ? 0.45 : 0, opening = !wide ? 0 : ramp(from - H * 0.08, from + H * 0.2, top) * (1 - ramp(to - H * 0.98, to - H * 0.62, top));
-      between.forEach(e => { const q = e.firstChild; if (q && e.nextSibling === list[i]) q.style.opacity = (ramp(from - H * 0.02, from + H * 0.2, top) * (1 - ramp(to - H * 1.08, to - H * 0.94, top))).toFixed(2); });
+      between.forEach(e => { const q = e.firstChild; if (q && e.nextSibling === list[i]) q.style.opacity = (ramp(from - H * 0.02, from + H * 0.2, top) * (1 - ramp(to - H * 1.08, to - H * 0.94, top))).toFixed(2); if (q && +q.style.opacity > 0.8 && !passed.has(q)) { passed.add(q); visit.heard = again(visit.heard, q.dataset.q); onKeep(); } });
       return { follow: t < 0.5 ? A.follow : B.follow, side: sideOf(list[t < 0.5 ? i - 1 : i]), opening, ...(a.up || b.up ? (a.up && b.up && a.open && b.open ? { ...b, deep: a.deep + (b.deep - a.deep) * t } : t < 0.5 ? a : b) : t >= 1 ? b : { ...b, deep: t < 0.5 ? a.deep : b.deep, ...(t < u ? { zoom: a.zoom, level: a.level * (1 - t / u) } : { zoom: a.zoom + (b.zoom - a.zoom) * ((t - u) / (1 - u)), level: 0 }) }) };
     },
     /* the finding in view. The dial names the level; here stands what else this is: another machine, or the heat followed. The words change with a short fade */

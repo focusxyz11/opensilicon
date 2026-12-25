@@ -64,6 +64,33 @@ test('every slider of every machine can be pulled to both ends, and a machine th
   assert.deepEqual(wrong, []);
 });
 
+test('a thing of the factory raises a question, which opens right there and closes again, on the page too', { skip }, async () => {
+  const server = await serve(), wrong = [];
+  try {
+    for (const [width, height] of [[1440, 900], [390, 844]]) {
+      const page = await browser.newPage({ viewport: { width, height } }), until = (f, x) => page.waitForFunction(f, x, { timeout: 90000 });
+      page.on('pageerror', e => wrong.push(`${width}: ${e.message}`));
+      await page.goto(`${server.url}fab/#wafer-try.bad`);
+      await until(() => window.__fab?.ready);
+      await page.evaluate(() => { window.__fab.stage.render = () => {}; });
+      await until(() => window.__fab.near === 1);
+      await page.click('.closer .asks-big');
+      await until(() => location.hash === '#ask-perfect' && window.__fab.dials.value('ask') === 1 && document.querySelector('.ask-reads b'));
+      for (const a of await page.$$eval('.ask-first a', l => l.map(a => a.href))) assert.ok(!a.includes('/fab/'), a);
+      await page.goBack();
+      await until(() => location.hash === '#wafer-try.bad' && window.__fab.dials.value('ask') === 0 && window.__fab.near === 1);
+      await page.evaluate(() => { window.__fab.page.setOpen(true); });
+      await until(() => window.__fab.dials.value('read') === 1);
+      await page.evaluate(() => document.querySelectorAll('.wonder')[2].click());
+      await until(() => location.hash === '#ask-compute' && window.__fab.dials.value('ask') === 1);
+      await page.keyboard.press('Escape');
+      await until(() => window.__fab.dials.value('ask') === 0 && window.__fab.page.isOpen());
+      await page.close();
+    }
+  } finally { server.close(); }
+  assert.deepEqual(wrong, []);
+});
+
 test('a visit by mouse: a story, a question, the page, and Back from each, without one error', { skip }, async () => {
   const server = await serve(), wrong = [];
   try {

@@ -25,7 +25,8 @@ import { DIE } from '../places/chip/size.js';
 import { LAYERS as STACK } from '../lab/atlas.js';
 import W from '../words/en/fab.js';
 import TOLD from '../words/en/stories/fab.js';
-import { THINGS as MADE, madeAt, partsOf } from '../fab/things.js';
+import { THINGS as MADE, askedAt, madeAt, partsOf } from '../fab/things.js';
+import { QUESTIONS } from '../lab/atlas.js';
 import { THINGS } from '../lab/things.js';
 import { plain } from '../fab/closer.js';
 import PAGE from '../words/en/made.js';
@@ -125,6 +126,14 @@ test('what is made can be looked at closely: a short story for every thing, and 
   for (const k of same) { const [place, id] = k.split('.'), p = partsOf(madeAt(place, id)); assert.ok(Object.entries(THINGS).some(([a, l]) => a.startsWith(`${place}/`) && l.split(' ').includes(id)), k); assert.ok(isStep(p.room, p.step) && MADE[p.room][p.id], `${k}: ${madeAt(place, id)}`); }
   /* and every thing that a sentence under the picture names is there */
   for (const [room, own] of [['crystal', W.crystal.steps], ['wafer', W.wafer.steps], ['box', W.box.steps], ['join', W.join.steps], ['adds', { ...W.adds.steps, memory: W.adds.memory, old: W.adds.old, own: W.adds.own }], ['adds', W.adds.alone], ['mind', W.mind.steps], ['spot', { ...W.steps, ...W.loops }]]) for (const [k, s] of Object.entries(own)) for (const to of tiesIn(s.lead)) assert.ok(MADE[room][to], `${room}.${k} leads to ${to}`);
+});
+
+test('the factory asks the questions that are about making, each at a thing that is there', () => {
+  const asked = Object.values(MADE).flatMap(o => Object.values(o).map(t => t.asks)).filter(Boolean);
+  for (const q of asked) assert.ok(QUESTIONS.some(x => x.id === q), q);
+  for (const q of ['build', 'perfect', 'whole', 'trust', 'compute']) assert.ok(asked.includes(q), `nothing here raises ${q}`);
+  for (const q of new Set(asked)) for (const at of askedAt(q)) { const p = partsOf(at); assert.equal(MADE[p.room][p.id].asks, q, at); }
+  assert.ok(asked.length < Object.values(MADE).flatMap(Object.keys).length / 4, 'most things ask nothing');
 });
 
 test('the page tells of every step, in short paragraphs, and what it names is in the picture beside it', () => {
