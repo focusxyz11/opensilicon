@@ -50,7 +50,7 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
    and nothing fades, and the picture is a plate beside them with a clean edge (plateAt, kit/words.js). Everything is
    sized from --reading, which the reader sets (Aa) */
 .page { position: absolute; inset: 0; padding: 18vh 0 0; overflow-y: auto; overflow-anchor: none; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; transition: visibility 0s 0.4s; pointer-events: none; font-size: var(--reading, 18px); line-height: 1.68; color: var(--print); user-select: text; -webkit-user-select: text; }
-.page:focus { outline: none; }
+.page:focus, .claim:focus { outline: none; }
 body.reading .page { visibility: visible; transition: none; }
 body.reading .page > * { pointer-events: auto; }
 body.reading .page > .crossing { pointer-events: none; }
@@ -109,13 +109,13 @@ body.reading .page > .crossing { pointer-events: none; }
 .page-end a { color: inherit; }
 /* what a pull did, under the paragraph it was pulled in (kit/did.js), and the way back */
 .page-did { overflow: hidden; } .page-did .did { margin: 0.2em 0 0; padding-top: 0.3em; width: 100%; } .page .page-did .did p { margin: 0.4em 0 0; font-size: 1em; line-height: 1.6; text-wrap: pretty; } .page-did .before span { background: var(--sheet); }
-.page .page-did .strip .bit { display: block; padding: 0; text-align: center; color: var(--ink); font: 500 13px/24px Inter, system-ui, sans-serif; } .page .page-did .strip .bit:hover { text-decoration: none; } .page .page-did .back { margin: 0.1em 0 1.3em; font-weight: 500; }
+.page .page-did .strip .bit { display: block; padding: 0; text-align: center; color: var(--ink); font: 500 13px/24px Inter, system-ui, sans-serif; } .page .page-did .strip .bit:hover { text-decoration: none; } .page-did { margin-bottom: 1.2em; } .page .back { padding: 0.1em 0; font-weight: 500; } .page .page-lead + .back { margin: -0.5em 0 1em; } .page .page-did .all { margin: 0 0 0.45em; }
 .strip[hidden], .did .before[hidden], .page .back[hidden] { display: none; }
 /* the way back and the size of the words, on the same sheet: the words go under it, they do not fade */
 .page-tools { position: absolute; left: 0; right: 14px; top: 0; height: 62px; padding: 0 30px 0 max(56px, calc(50% - 640px)); background: var(--sheet); display: flex; gap: 26px; align-items: center; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; }
 body.reading .page-tools { visibility: visible; }
 .text-size { appearance: none; border: 0; background: none; padding: 6px 4px; font: 600 16px Inter, system-ui, sans-serif; color: var(--ink); cursor: pointer; border-radius: 4px; }
-.n { color: var(--accent-ink); border-bottom: 1.5px dashed var(--accent); cursor: ew-resize; font-weight: 600; font-variant-numeric: tabular-nums; user-select: none; touch-action: none; white-space: nowrap; }
+.n { display: inline-block; color: var(--accent-ink); border-bottom: 1.5px dashed var(--accent); cursor: ew-resize; font-weight: 600; font-variant-numeric: tabular-nums; user-select: none; touch-action: none; white-space: nowrap; }
 .n:hover, .n:focus-visible { background: color-mix(in srgb, var(--accent) 13%, transparent); }
 .o { font-weight: 600; font-variant-numeric: tabular-nums; }
 .ref { border-bottom: 1px solid color-mix(in srgb, var(--ink) 34%, transparent); cursor: pointer; }

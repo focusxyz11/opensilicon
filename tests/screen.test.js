@@ -132,6 +132,16 @@ test('the picture on the page is the picture itself: its knob is pulled beside t
       await page.evaluate(() => document.querySelector('.claim[data-address="package/stack"] .n[data-k="road"]').focus());
       await page.keyboard.press('Shift+ArrowRight');
       await until(() => document.querySelector('.page-did')?.previousElementSibling.querySelector('.n[data-k="road"]'));
+      /* and another one, pulled by hand, stays under that hand although the first answer goes; none is said till it lets go */
+      const other = page.locator('.claim[data-address="package/stack"] .n[data-k="stacks"]').first();
+      await other.evaluate(e => { window.__lab.words.page.scrollTop += e.getBoundingClientRect().top - innerHeight * 0.7; });
+      await page.waitForTimeout(300);
+      const at = await other.boundingBox();
+      await page.mouse.move(at.x + 9, at.y + 9); await page.mouse.down();
+      for (let i = 1; i <= 5; i++) { await page.mouse.move(at.x + 9 - i * 7, at.y + 9); await page.waitForTimeout(50); assert.ok(Math.abs((await other.boundingBox()).y - at.y) < 3, `${width}: the text moves under the hand`); }
+      assert.deepEqual(await says(), []);
+      await page.mouse.up();
+      await until(() => document.querySelector('.page-did .back:not([hidden])'));
       await page.close();
     }
   } finally { server.close(); }

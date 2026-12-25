@@ -272,6 +272,7 @@ export default {
     beside: { road: 'your road', bits: 'your numbers', share: 'your packages', stacks: 'your piles', keeps: 'your memory on the chip', serves: 'your memories', broad: 'your gates', supply: 'your voltage', guests: 'your guests', reach: 'your switch', glass: 'your glass', ways: 'your ways', high: 'your pile', chips: 'your chips' },
     your: { road: 'a road of {road}', bits: 'numbers of {bits}', share: '{share}', stacks: '{stacks}', keeps: '{keeps} on the chip', serves: '{serves} to a memory', broad: 'gates of {broad}', supply: '{supply}', guests: 'those guests', reach: 'a way of {reach}', glass: 'a skin of {glass}', ways: '{ways} ways', high: 'that pile', chips: '{chips}' },
     before: 'before',
+    all: 'One word takes {now} ms now. Before, {was}.',
     andMore: '{some}, and {n} more changes',
     strip: 'One word: {ms} ms, before {was}'
   },
