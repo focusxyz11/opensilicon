@@ -100,7 +100,7 @@ let waits = waitsAt(set.answers), untouched = waits[0];   // how each machine do
 const asked = Number(new URLSearchParams(location.search).get('batch')), visit = load(asked > 0), batch = visit.batch = batchOf(asked, visit.batch);
 save(visit);
 const threshold = runEngine(sky130).values.threshold, pushOf = supply => pushAt(asOld(supply), threshold);
-const fatesAt = supply => runEngine(copies, { supply, copies: set.copies, years: set.years, batch, guests: whose ? undefined : set.guests });
+const fatesAt = supply => runEngine(copies, { supply, copies: set.copies, years: set.years, batch, guests: whose ? PULL.guests.start : set.guests });
 let answer, lowest = [], lowKey = '';
 function ask() {
   const heat = runEngine(flip, { supply: set.supply }).values.heat, c = fatesAt(set.supply);
