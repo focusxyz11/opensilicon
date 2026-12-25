@@ -43,7 +43,7 @@ export function chip(stage, group, b) {
   ];
   /* gone: how much of its calculators has become memory */
   let gone = 0, said = -1;
-  const say = () => { said = gone; const stays = k => k.goes + EASE / 2 >= gone * (1 + EASE), left = all.filter(k => k.deep && stays(k)).map(k => k.box); spots[0].boxes = left; spots[0].at = on(left, mix(-20, 22, gone), mix(14, 24, gone)); spots[1].boxes = [...stores, ...all.filter(k => !stays(k)).map(k => k.box)]; };
+  const say = () => { said = gone; const stays = k => k.goes + EASE / 2 >= gone * (1 + EASE), left = all.filter(k => k.deep && stays(k)).map(k => k.box); spots[0].boxes = left; spots[0].at = on(all.filter(k => k.deep && k.goes >= gone * (1 + EASE)).map(k => k.box), mix(-20, 22, gone), mix(14, 24, gone)); spots[1].boxes = [...stores, ...all.filter(k => !stays(k)).map(k => k.box)]; };
   say();
   return {
     update(t, { busy, set = {}, dt = 0, still }) {
