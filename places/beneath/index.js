@@ -160,7 +160,7 @@ export function createUnder(stage, kit) {
     if (note) return { on, text: say(note, { ways: fill().waysBeneath }) };
     if (done_) return { on: true, text: say('ahead', { n: String(n), k: String(Math.floor(q[1] / AGAIN)) }) };
     const who = want > n ? say('drawn', { n: String(n), all: want.toLocaleString('en-US') }) : say(n > 1 ? 'answers' : 'one', { n: String(n) });
-    return { on, text: `${who}: ${say(small ? 'short' : 'both', fill())}` };
+    return { on, text: `${who}: ${say('both', fill())}` };
   }
   const spare = () => (count() < fits(ways) ? count() : -1);
   function labels() {

@@ -199,6 +199,7 @@ export default {
   /* the part that is wanted, where the problem is, by the machine and by what holds it up; and a world where a rule is gone (lab/limits.js) */
   wanted: {
     here: 'Wanted here:',
+    still: 'Still wanted here:',
     missing: 'Missing here:',
     today: { road: 'a road {times} times as wide.', sums: 'adding {times} times as fast.', rest: 'the other work, {times} times as fast.' },
     adds: { slow: 'adders {times} times as fast.', rest: 'a big chip {times} times as fast.' },

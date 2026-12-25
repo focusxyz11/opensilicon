@@ -322,7 +322,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       if (!t) return;
       if (!other.hidden) { other.dataset.to = t.other; other.textContent = t.asks; }
       const part = t.here && !t.gone ? t.wanted : null;
-      troubleAt.textContent = t.gone ? word('lab.without.not') : part ? word(`lab.wanted.${part.missing ? 'missing' : 'here'}`) : t.here ? word('lab.frame.troubleHere') : word('lab.frame.trouble', { layer: t.layer });
+      troubleAt.textContent = t.gone ? word('lab.without.not') : part ? word(`lab.wanted.${part.missing ? 'missing' : t.changed ? 'still' : 'here'}`) : t.here ? word('lab.frame.troubleHere') : word('lab.frame.trouble', { layer: t.layer });
       notReal.textContent = t.gone?.is ?? ''; kind.textContent = t.gone?.kind ?? '';
       troubleWhy.textContent = t.gone ? word('lab.without.then', { why: t.why }) : part?.text ?? t.why;
       troubleWhy.disabled = !t.rule; if (t.rule) troubleWhy.dataset.asks = t.rule;
