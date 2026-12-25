@@ -66,6 +66,11 @@ test('the one among many: a stricter wish and people, a wish bent to it, or foun
   for (const i of [{ halo: 0.1, people: 9, own: 20 }, { people: 3 }]) { const { left, seen, unseen, found } = look(i).values; assert.ok(Math.abs(found - seen / left) < 1e-12 && seen + unseen === ASKED, 'the numbers add up'); }
 });
 
+test('what is not made yet is not shut out by a wish', () => {
+  const few = look({ made: 6 }), shut = look({ halo: 0.05 });
+  assert.ok(!few.there && !few.inside && !few.passes && /not been made/.test(few.verdict) && shut.there && /rules it out/.test(shut.verdict));
+});
+
 test('two who wish: the one fits both from the start, and is ruled out when both are too strict', () => {
   for (const o of OTHERS) {
     const two = i => look({ two: 1, yours: yoursFor(o), ...Object.fromEntries(NAMES.map(k => [`${k}2`, o[k]])), ...i });

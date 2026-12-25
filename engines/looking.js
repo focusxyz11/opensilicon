@@ -47,7 +47,7 @@ export default {
     let left = 0;
     for (let k = 0; k < n; k++) { let yes = 1; for (const w of ws) for (let j = 0; j < 4; j++) if (Math.abs(sizes[j][k] - w[j]) > room[j]) { yes = 0; break; } ok[k] = yes; left += yes; }
     const others = Math.min(left, seenBy(Math.round(i.people))), seen = Math.min(left, others + Math.round(i.own));
-    const inside = !!ok[Math.round(i.yours)], met = inside && i.met >= 0.5, found = left ? seen / left : 0, passes = n >= ASKED && inside && (met || found >= 0.5);
-    return { values: { left, seen, unseen: n - seen, found }, verdict: passes ? (met ? 'The visitor saw it.' : 'Somebody saw it.') : !inside ? 'The wish rules it out.' : found >= 0.5 || met ? 'It was seen, among few.' : 'It is there, and too few were looked at.', tradeoffs: ['More to choose from is more to look at.', 'More people see more, and have more to tell each other.', 'The more is said, the less has to be looked at, and the more is ruled out unseen.'], passes, fits: ok, others, inside, met };
+    const there = Math.round(i.yours) < n, inside = there && !!ok[Math.round(i.yours)], met = inside && i.met >= 0.5, found = left ? seen / left : 0, passes = n >= ASKED && inside && (met || found >= 0.5);
+    return { values: { left, seen, unseen: n - seen, found }, verdict: passes ? (met ? 'The visitor saw it.' : 'Somebody saw it.') : !there ? 'It has not been made yet.' : !inside ? 'The wish rules it out.' : found >= 0.5 || met ? 'It was seen, among few.' : 'It is there, and too few were looked at.', tradeoffs: ['More to choose from is more to look at.', 'More people see more, and have more to tell each other.', 'The more is said, the less has to be looked at, and the more is ruled out unseen.'], passes, fits: ok, others, there, inside, met };
   }
 };

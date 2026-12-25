@@ -252,7 +252,7 @@ export default {
     won: '{score} Who knew what to look for?',
     lost: 'It is in there. Too few were looked at.',
     reads: { made: 'made', left: 'fit the wish', found: 'of those were seen', blue: 'blue one among them' },
-    labels: { shelf: 'all it could make', wish: 'your wish', both: 'your wish, and another', band: 'how close to it', shut: 'Your wish shuts the blue one out.', few: 'Seen, but among few.', met: 'You found it yourself. {n} were never seen.', all: 'Seen. {n} others never were.' },
+    labels: { shelf: 'all it could make', wish: 'your wish', both: 'your wish, and another', band: 'how close to it', unmade: 'The blue one is not made yet.', shut: 'Your wish shuts the blue one out.', few: 'Seen, but among few.', met: 'You found it yourself. {n} were never seen.', all: 'Seen. {n} others never were.' },
     chip: 'Programs can lay out a chip in a thousand ways in a night. Somebody still says what it is for.',
     ai: 'Pictures, plans and programs by the thousand, each of them finished, none of them asked for.',
     beyond: 'In 1971 Herbert Simon wrote that a wealth of information creates a poverty of attention.',
