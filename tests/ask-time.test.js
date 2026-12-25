@@ -68,3 +68,13 @@ test('what is still wrong is said by the engine: a long memory cuts the bends, a
   const why = (memory, looks) => run(road, { ...world(0, 1.5), memory, looks }).why;
   assert.deepEqual([why(20, 3), why(4, 2), why(4, 9)], ['cuts', 'shakes', 'late']);
 });
+
+test('the reply is true: a little of what it says is missing makes less of it lost', () => {
+  for (const w of [0, 1, 2]) for (const memory of [4, 8, 12, 20, 40]) for (const looks of [1, 2, 3, 6, 9]) {
+    const i = { ...world(w, WORLDS[w].high), memory, looks }, o = run(road, i), lost = more => run(road, { ...i, ...more }).values.lost, trust = i.trust ?? 1;
+    if (o.values.lost <= 0.05) continue;
+    const ways = { cuts: [{ memory: memory * 0.8 }, { trust: Math.min(2, trust + 0.2) }], shakes: [{ looks: Math.min(LOOKS, looks + 1) }, { memory: Math.min(60, memory * 1.25) }, { trust: Math.max(0, trust - 0.2) }], late: [{ looks: Math.max(1, looks - 1) }] }[o.why];
+    assert.ok(ways.some(way => lost(way) < o.values.lost + 1e-9), `world ${w}, ${memory} steps, ${looks} looks: ${o.why}`);
+  }
+  assert.equal(run(road, { ...world(0, 1.5), memory: 8, looks: 2 }).why, 'shakes', 'where only more looks are missing it does not speak of anything else');
+});

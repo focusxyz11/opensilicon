@@ -5,8 +5,9 @@
 
    One of them is the one the visitor would choose (`yours`). A wish is a vase and how far another may differ from it
    (`halo`): what does not fit is ruled out, and nobody looks at it, also where that was the one. Nobody but the visitor
-   knows which it is, so somebody comes to it when half of all that fit are seen: that is drawn once, and the same for everybody; and once the visitor has
-   looked at it (`met`), it was seen. Where two people wish, one vase has to fit both.
+   knows which it is, so the others come to it when they see half of all that fit and that the visitor has not looked at
+   already: that is drawn once, and the same for everybody; and once the visitor has looked at it (`met`), it was seen. Whoever
+   looks alone has to come to it. Where two people wish, one vase has to fit both.
 
    The vases are really made and really counted. What is left out: that people who look begin to wish for something else. */
 
@@ -47,7 +48,7 @@ export default {
     let left = 0;
     for (let k = 0; k < n; k++) { let yes = 1; for (const w of ws) for (let j = 0; j < 4; j++) if (Math.abs(sizes[j][k] - w[j]) > room[j]) { yes = 0; break; } ok[k] = yes; left += yes; }
     const others = Math.min(left, seenBy(Math.round(i.people))), seen = Math.min(left, others + Math.round(i.own));
-    const there = Math.round(i.yours) < n, inside = there && !!ok[Math.round(i.yours)], met = inside && i.met >= 0.5, found = left ? seen / left : 0, passes = n >= ASKED && inside && (met || found >= 0.5);
-    return { values: { left, seen, unseen: n - seen, found }, verdict: passes ? (met ? 'The visitor saw it.' : 'Somebody saw it.') : !there ? 'It has not been made yet.' : !inside ? 'The wish rules it out.' : found >= 0.5 || met ? 'It was seen, among few.' : 'It is there, and too few were looked at.', tradeoffs: ['More to choose from is more to look at.', 'More people see more, and have more to tell each other.', 'The more is said, the less has to be looked at, and the more is ruled out unseen.'], passes, fits: ok, others, there, inside, met };
+    const there = Math.round(i.yours) < n, inside = there && !!ok[Math.round(i.yours)], met = inside && i.met >= 0.5, found = left ? seen / left : 0, known = met || inside && others > 0 && others >= (left - Math.min(left, Math.round(i.own))) / 2, passes = n >= ASKED && known;
+    return { values: { left, seen, unseen: n - seen, found }, verdict: passes ? (met ? 'The visitor saw it.' : 'Somebody saw it.') : !there ? 'It has not been made yet.' : !inside ? 'The wish rules it out.' : known ? 'It was seen, among few.' : 'It is there, and too few were looked at.', tradeoffs: ['More to choose from is more to look at.', 'More people see more, and have more to tell each other.', 'The more is said, the less has to be looked at, and the more is ruled out unseen.'], passes, fits: ok, others, there, inside, met, known };
   }
 };
