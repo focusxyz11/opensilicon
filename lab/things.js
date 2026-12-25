@@ -156,7 +156,7 @@ export const LINKS = {
   'adds.switch.pull': { also: ['switch/stack.pull'] },
   'adds.switch.from': { also: ['switch/cutaway.source'] },
   'adds.switch.to': { also: ['switch/cutaway.drain'] },
-  'adds.switch.atoms': { also: ['switch/cutaway.sheet', 'atom/real.silicon'] },
+  'adds.switch.atoms': { tries: 'reach', also: ['switch/cutaway.sheet', 'atom/real.silicon'] },
   'adds.switch.store': { also: ['blocks/larger~adds.memory', 'package/stack.memory'], asks: 'time' },
   'adds.switch.wire': { also: ['gate/larger.output', 'lowwires/real.published'] },
   'adds.switch.fast': { also: ['switch/cutaway.gate', 'gate/cutaway.n'], asks: 'digital' },

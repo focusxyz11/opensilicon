@@ -299,7 +299,7 @@ body.carried :is(.caption, .names, .big-ask, .foot, .link, .spine-take) { opacit
 .run output { text-align: right; }
 .run i { grid-column: 1 / -1; height: 3px; margin-top: 1px; border-radius: 1.5px; background: color-mix(in srgb, var(--ink) 30%, transparent); transform-origin: 100% 50%; transition: scale 0.18s ease-out, background 0.2s; }
 /* the mark of the dare: where the line has to get to; reached, it fills */
-.run { position: relative; } .run s { position: absolute; bottom: 0; width: 2px; height: 10px; margin-right: -1px; border-radius: 1px; background: color-mix(in srgb, var(--ink) 55%, transparent); transition: background 0.3s, scale 0.3s; }
+.run { position: relative; } .run s { position: absolute; bottom: -1px; width: 2px; height: 8px; margin-right: -1px; border-radius: 1px; background: color-mix(in srgb, var(--ink) 55%, transparent); transition: background 0.3s, scale 0.3s; }
 .run s[hidden] { display: none; } .met .run s { background: var(--accent); scale: 2 1.15; } .less.met .run[aria-pressed="true"] i { background: var(--accent); }
 .dare { font-weight: 600; color: var(--ink); } .run[aria-pressed="true"], .run[aria-pressed="true"] b { color: var(--ink); font-weight: 600; }
 .run[aria-pressed="true"] i { background: var(--accent); }
@@ -340,7 +340,7 @@ body.reading .levels, body.reading .scale, body.reading .control, .control.none 
 .control { position: relative; width: 100%; }
 #frame .control { pointer-events: auto; }   /* all of it answers the pointer, the gaps too */
 /* what is touched stays where it is: under the slider there is room for as many lines as can come, every machine's and the slider's own, and beside the dial a click goes nowhere */
-.control { --run: 28px; --heads: 20px; --lines: var(--machines); --top: 57px; } body:not(.whole) .control:not(.alone) { min-height: calc(var(--top) + var(--heads) + var(--lines) * var(--run) + 22px); }
+.control { --run: 28px; --heads: 20px; --lines: var(--machines); --top: 60px; } body:not(.whole) .control:not(.alone) { min-height: calc(var(--top) + var(--heads) + var(--lines) * var(--run) + 22px); }
 #frame .levels { pointer-events: auto; } #frame, #world { user-select: none; -webkit-user-select: none; } .closer { user-select: text; -webkit-user-select: text; }
 .control-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
 .control-name { font-weight: 600; }

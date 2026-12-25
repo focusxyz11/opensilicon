@@ -17,7 +17,7 @@ export default {
   far: { name: 'How far things have to travel', share: '{far}% of the way' },
   spends: '{n} on moving, for 1 on calculating',
   borrow: {
-    back: 'Give it back', whole: 'What did it do to the whole?', where: 'Where is the problem now?', pull: 'Pull it over the line', held: 'Let go of it over today\'s machine.',
+    back: 'Give it back', whole: 'What did it do to the whole?', where: 'Where is the problem now?', pull: 'Pull it over the line', held: 'Let go of it over today\'s machine.', heldBack: 'Let go of it over the brain, and it is given back.', pullBack: 'Pull it back over the line', own: 'A brain\'s part for the {layer}',
     chips: '{alive} of {chips} chips still work', joules: 'joules a word', words: 'words a second', together: 'words a second, all together', before: 'Today\'s machine', wholeName: 'One part from a brain', sheets: 'memory chips', degrees: '°C at the warmest', warmest: '°C where it is warmest',
     supply: { name: 'Voltage of its switches', at: '{volts} V' }, answers: { name: 'Answers at once', at: '{answers}' }, room: { name: 'Contacts in a square millimetre', at: '{close}' }, lets: { name: 'How far it lets through', at: '{lets} of {steps}' }, high: { name: 'Pieces on each other', at: '{high}' },
     gate: {
@@ -55,6 +55,30 @@ export default {
       much: 'a borrowed gate', of: 'that keeps, and is quick', rows: { much: 'but its rows', of: 'take their time to open' },
       keeps: 'That a steeper switch lets more through and leaks no more, as in switches that were simulated. What it gains here is calculated by the law of the race.',
       guess: 'That it wins back all that a memory\'s switch has lost. A thick skin and a long way make that one slow too, and against those it does nothing.'
+    },
+    /* a machine of the visitor's own, with parts that have no name together: what the last of them did, why, and what holds it up now */
+    mix: {
+      name: 'Your own machine', keeps: 'What each part does is calculated by its own engine, and all of them together by one law, that of the race.', guess: 'That these parts would bear each other. No one has put them into one machine, so this one is an idea.', with: 'With {part}', without: 'Without {part}', after: 'with {parts}', and: 'and', back: 'Give them all back',
+      parts: { gate: 'the gate', contact: 'the contacts', cell: 'the cell', fold: 'the fold', veins: 'the vessels' },
+      short: { gate: 'gate', contact: 'contacts', cell: 'cell', fold: 'fold', veins: 'vessels' },
+      faster: '{With}: {after} words a second, not {thenAll}.', slower: '{With} it is slower: {after} words a second, not {thenAll}.',
+      cheaper: '{With} no word comes sooner, but one takes {joules} joules, not {thenJoules}.', dearer: '{With} a word takes {joules} joules, not {thenJoules}, and comes no sooner.',
+      cooler: '{With} no word comes sooner, but it stays at {warm}, not {thenWarm}.', warmer: '{With} it gets warmer, {warm} and not {thenWarm}, and no quicker.',
+      places: '{With} the {room} chips stand on {piles} places, not on {thenPiles}.', nothing: '{With} hardly anything changes.', dies: 'At {volts} volts too many chips fail. Go to the Switch and give it more.',
+      why: {
+        'gate+contact': 'The adders inside the memory were slow. This gate is not.',
+        'gate+fold': 'The gate takes less, so the pile stays cool, and needs no water.',
+        'contact+veins': 'Memory that adds gets warm all through. The water takes that away.',
+        'fold+veins': 'The pile was too warm to go on. The water takes that away.',
+        'cell+fold': 'It is as quick as before, but no longer as wide.'
+      },
+      now: {
+        road: 'What holds it up now is the road to its memory.', full: 'What holds it up now: its memory is full.', rest: 'What takes longest now is the big chip\'s own work.', sums: 'What takes longest now are the sums.',
+        slow: 'What holds it up now are its slow switches.', opens: 'What takes longest now is to open the rows of its memory.', hot: 'It could go faster, but at {warm} it has to wait.', room: 'Hardly anything holds it up, but it takes {room} chips.', dies: 'Too many chips fail.'
+      },
+      package: '{high} pieces on each other: {after} words a second, at {warm}.',
+      piled: 'The {room} chips stand {high} pieces high, on {piles} places. Pile them up, or bring the contacts closer.',
+      titles: { package: 'How high?' }, sides: { package: 'Piles, {high} pieces high' }
     },
     fold: {
       put: 'Put this fold into the machine', machine: 'With a borrowed fold', after: 'with a borrowed fold', name: 'Laid on each other',
@@ -139,7 +163,7 @@ export default {
   layers: {
     whole: {
       name: 'The same eight layers, in a brain',
-      lead: 'Nobody designed it, yet it has a part for every layer. Drag the line between the two, or go into a layer.',
+      lead: 'Nobody designed it, yet it has a part for every layer. Pull one over the line, or go into a layer.',
       brain: 'A brain', machine: 'Today\'s machine',
       keeps: 'The colors mean the same on both sides: blue is at work, cream remembers, grey waits or only carries, orange is on its way, copper brings power. The two do different work, so they are not in the race.',
       guess: 'That a brain has these eight layers at all. They are ours: nature never drew them.'

@@ -318,7 +318,7 @@ test('a caption is one claim: the picture carries the rest, and the page tells i
 test('a slider stands only where it moves something: where a level says there is none, the picture has its own grip', () => {
   const none = [...ADDRESSES, ...MADE].map(a => a.address).filter(a => !sliderAt(a));
   assert.deepEqual(none, NONE);
-  const grip = { 'atom/larger': 'warmth', 'atom/idea': 'warmth', 'switch/cutaway~adds': 'skin' };   // heat and floor are dragged in the picture there (places/free/), and the gate over its skin (places/keep/)
+  const grip = { 'atom/larger': 'warmth', 'atom/idea': 'warmth' };   // heat and floor are dragged in the picture there (places/free/)
   assert.deepEqual(none, Object.keys(grip));
   assert.ok(none.every(a => thingsAt(a).includes(grip[a])), 'the grip can be asked about');
 });
