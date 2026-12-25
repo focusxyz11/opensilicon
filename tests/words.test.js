@@ -3,8 +3,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pulled, count } from '../lab/numbers.js';
-import { opening, part } from '../words/index.js';
+import { pulled, count, groupsAt } from '../lab/numbers.js';
+import { ENGLISH, byFinger, everyString, opening, part } from '../words/index.js';
 import { runEngine, checkEngine } from '../engines/contract.js';
 import fetch from '../engines/fetch.js';
 import { meets, first, onLevel } from '../kit/touch.js';
@@ -38,4 +38,14 @@ test('a number that is said in words begins a sentence with a large letter', () 
   assert.equal(opening('They wait. ', 'less than 1 in 100'), 'Less than 1 in 100');
   assert.equal(opening('With ', 'less than 1 in 100'), 'less than 1 in 100');
   assert.match(part('chip', 'logic', { busy: 'less than 1 in 100' }).line, /(\. Less|[^.] less) than/);
+});
+
+test('no two numbers have one name: else a page says the other one, as "out of a hundred moments, 295"', () => {
+  const met = new Map(), twice = [];
+  groupsAt({ supply: 1.05, answers: 1, heat: 3, alive: 3, passes: true, reads: 1 }).forEach((group, i) => { for (const k of Object.keys(group)) { if (met.has(k)) twice.push(k); met.set(k, i); } });
+  assert.deepEqual(twice, []);
+});
+
+test('where there is no mouse nothing asks for a click', () => {
+  everyString({ ...byFinger(ENGLISH), lab: { ...byFinger(ENGLISH).lab, touch: {} } }, s => { assert.doesNotMatch(s, /\bclick/i); return s; });
 });

@@ -225,15 +225,15 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     },
     /* the things whose names can be read on the picture just now */
     named: () => [...new Set(labelEls.filter(e => e.dataset.thing && Number(e.style.opacity) > 0.5).map(e => e.dataset.thing))],
-    /* scale bars: list of { a: [x, y], b: [x, y], text, w } in pixels */
-    setBars(list) {
+    /* scale bars: list of { a: [x, y], b: [x, y], text, w } in pixels; within: the picture's plate while reading, where no control stands */
+    setBars(list, within = null) {
       for (let i = list.length; i < barEls.length; i++) barEls[i].e.style.opacity = '0';
       while (barEls.length < list.length) {
         const e = el('div', 'bar'), line = el('i'), t = el('span');
         e.append(line, t); names.append(e); barEls.push({ e, line, t });
       }
       list.forEach((b, i) => {
-        const { e, line, t } = barEls[i], show = b.a && b.b && b.w > 0.04 && !taken.some(r => { const x = (b.a[0] + b.b[0]) / 2, y = (b.a[1] + b.b[1]) / 2; return r.e.style.opacity !== '0' && x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1; });
+        const { e, line, t } = barEls[i], show = b.a && b.b && b.w > 0.04 && !taken.some(r => { const x = (b.a[0] + b.b[0]) / 2, y = (b.a[1] + b.b[1]) / 2; return !within && r.e.style.opacity !== '0' && x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1; });
         e.style.opacity = show ? String(Math.min(1, b.w * b.w * 1.2)) : '0';
         if (!show) return;
         const dx = b.b[0] - b.a[0], dy = b.b[1] - b.a[1], len = Math.hypot(dx, dy);
