@@ -379,7 +379,7 @@ function point(e) {
   tip.classList.toggle('on', !!(told || door) && !(close && !leaving_));
   if (told) { put(tipName, 'textContent', told.name[0].toUpperCase() + told.name.slice(1)); put(tipLine, 'textContent', told.line); } else if (door) { put(tipName, 'textContent', word(`${LAYERS[V('deep') + 1].id}.rail`)); put(tipLine, 'textContent', hit.side ? say(`layers.${LAYERS[V('deep') + 1].id}.machine`) : say(`layers.${LAYERS[V('deep')].id}.down`)); }
   const whole = grippedAt(hit), grip = whole || (hit?.side === 0 && gripped(spot)); put(tipDo, 'textContent', grip ? say(whole && hit.side ? 'borrow.pullBack' : 'borrow.pull') : '');
-  if (whole) { put(tipName, 'textContent', say(`borrow.mix.parts.${whole}`).replace(/^./, c => c.toUpperCase())); put(tipLine, 'textContent', say('borrow.own', { layer: word(`${LAYERS[hit.plate].id}.rail`) })); tip.classList.add('on'); } world.classList.toggle('grip', !!grip);
+  if (whole) { put(tipName, 'textContent', say(`borrow.mix.parts.${whole}`).replace(/^./, c => c.toUpperCase())); put(tipLine, 'textContent', say('borrow.own', { layer: word(`${LAYERS[hit.plate].id}.rail`) })); tip.classList.add('on'); } world.classList.toggle('pulls', !!grip);
   if (e) tip.style.translate = `${Math.min(W - 290, e.clientX + 18)}px ${Math.max(10, e.clientY - 64)}px`;
 }
 world.addEventListener('pointerdown', e => { trust(false); const hit = under(e); hold = { x: e.clientX, y: e.clientY, went: 0, grips: !!grippedAt(hit) || (hit?.side === 0 && gripped(hit.spot)), whole: grippedAt(hit), from: hit?.side }; world.setPointerCapture(e.pointerId); });
