@@ -251,12 +251,12 @@ export default {
     dare: 'Have 3,000 made, and have the blue one seen.',
     won: '{score} Who knew what to look for?',
     lost: 'It is in there. Too few were looked at.',
-    reads: { made: 'made', left: 'fit the wish', found: 'of those were seen' },
-    labels: { shelf: 'all it could make', wish: 'your wish', both: 'your wish, and another', band: 'how near', shut: 'Your wish shuts the blue one out.', few: 'Seen, but among few.', met: 'You found it yourself. {n} were never seen.', gave: 'Probably seen. {n} were never seen.', all: 'Seen. {n} others never were.' },
+    reads: { made: 'made', left: 'fit the wish', found: 'of those were seen', blue: 'blue one among them' },
+    labels: { shelf: 'all it could make', wish: 'your wish', both: 'your wish, and another', band: 'how close to it', shut: 'Your wish shuts the blue one out.', few: 'Seen, but among few.', met: 'You found it yourself. {n} were never seen.', all: 'Seen. {n} others never were.' },
     chip: 'Programs can lay out a chip in a thousand ways in a night. Somebody still says what it is for.',
     ai: 'Pictures, plans and programs by the thousand, each of them finished, none of them asked for.',
     beyond: 'In 1971 Herbert Simon wrote that a wealth of information creates a poverty of attention.',
     open: 'The best one: by whose eye?',
-    guess: 'That a person has sixty looks, and that to listen to another takes as long as one.'
+    guess: 'That a person has sixty looks, that to listen to another takes as long as one, and that they come to the blue one halfway.'
   }
 };
