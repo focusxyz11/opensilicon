@@ -150,7 +150,7 @@ export const wideSay = nm => { if (nm > 9e10 * 9.46e24) return word('atom.sizes.
 export const celsiusOf = c => word('atom.warm', { n: c.toLocaleString('en-US').replace('-', '−') });
 const freeNumbers = () => {
   const g = i => runEngine(gap, i).values, f = i => runEngine(guests, i).values, hot = f({ five: 0, celsius: GLOWS }), piece = id => wideSay(g({ gap: figure(id, 'gap').value }).wide);
-  return { freeNow: '1', holesNow: '0', warmNow: celsiusOf(ROOM), oneIn: long(g({}).atoms), pieceNow: wideSay(g({}).wide), pieceDiamond: piece('diamond-gap'), pieceGlass: piece('glass-gap'), warmRoom: celsiusOf(ROOM), warmHot: celsiusOf(GLOWS), warmCold: celsiusOf(-200), hotPairs: String(Math.round(hot.electrons)) };
+  return { freeNow: '1', holesNow: '0', warmNow: celsiusOf(ROOM), oneIn: long(g({}).atoms), oneInNow: long(g({}).atoms), pieceNow: wideSay(g({}).wide), pieceDiamond: piece('diamond-gap'), pieceGlass: piece('glass-gap'), warmRoom: celsiusOf(ROOM), warmHot: celsiusOf(GLOWS), warmCold: celsiusOf(-200), hotPairs: String(Math.round(hot.electrons)) };
 };
 /* a switch from a memory factory (engines/keep.js), as thick in the skin and as long in the way as the hand has made it: what its two vessels say */
 export const keepNumbers = (skin = SKIN, way = WAY) => {

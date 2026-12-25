@@ -29,7 +29,7 @@ An open lab where you take today's computer apart and invent the next one, in on
 - **Look closer.** Click any thing: it comes forward, with its story, often something to do to it, and several ways on. Page and picture light each other up.
 - **Follow the heat.** Take it through every place: it shows where the engines say it is made.
 - **Meet a question.** One of seventeen big questions stands over each picture, another each time you come. It opens out of the picture onto one you move by hand, with a challenge an engine judges, never an answer.
-- **Read it.** "Read on" opens the stack as one document, a chapter for each layer, where you are. The picture beside the words can be taken hold of: pull the road wider, and the page says what that did. Scrolling is travelling.
+- **Read it.** "Read on" opens the stack as one document, a chapter for each layer, where you are. The picture beside the words can be pulled too. Scrolling is travelling.
 - **Come back.** Every place has an address to hand on, such as `#gate-idea`.
 - **Find it.** Press `/` and type.
 

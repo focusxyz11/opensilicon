@@ -140,7 +140,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     for (const b of said.body) { const p = el('p'); p.append(phrase(b)); s.append(p); }
     if (said.turn) { const t = el('p', 'turn'); t.append(el('b', '', word('lab.page.turn')), ' ', phrase(said.turn)); s.append(t); }
     /* what the slider under the picture sets can be set here too, where the text has not named it */
-    { const k = a.follow ? null : sliderAt(a.address), has = k && s.querySelector(`.n[data-k="${k}"]`); if (k && !has && a.place !== 'whole' && word(`lab.sliders.${k}.do`)) { const p = el('p', 'page-pull', `${word(`lab.sliders.${k}.do`)}: `); p.append(phrase(`{${k}}`)); s.append(p); } }
+    { const k = a.follow ? null : sliderAt(a.address), has = k && s.querySelector(`.n[data-k="${k}"]`); if (k && !has && a.place !== 'whole' && word(`lab.sliders.${k}.do`)) { const p = el('p', 'page-pull', word(`lab.sliders.${k}.do`)); p.append(': ', phrase(`{${k}}`)); s.append(p); } }
     /* what else is in the picture, by name */
     const told_ = new Set([said.lead, ...said.body, said.turn ?? ''].flatMap(t => touches({ t }))), more = a.follow ? [] : thingsAt(a.address).filter(id => !told_.has(id)).map(id => [id, part(a.place, id, {}, a.machine).name]).filter(([, n]) => !n.includes('{'));
     if (more.length) { const p = el('p', 'page-also', word('lab.page.also')); p.append(' '); more.forEach(([id, n], k) => p.append(...(k ? [', '] : []), phrase(`[[${n}|${id}]]`))); p.append('.'); s.append(p); }
