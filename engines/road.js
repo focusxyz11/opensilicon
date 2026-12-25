@@ -51,16 +51,18 @@ export default {
   },
   outputs: { lost: { unit: 'of the way off the road', kind: 'modeled' }, long: { unit: 'times the straight way', kind: 'modeled' } },
   run(i) {
-    const { pts: at, tear } = roadOf(EACH.map(k => i[`x${k}`]), EACH.map(k => i[`y${k}`]), i.torn), n = Math.round(i.looks), when = Array.from({ length: n }, (_, j) => Math.round(j * LATE)), calm = at.map((_, k) => [0, 1].map(e => when.reduce((s, j) => s + at[Math.max(0, k - j)][e], 0) / n)), seen = calm.map((p, k) => p.map((z, e) => z + SEEN[k][e] * spread(n)));
+    const { pts: at, tear } = roadOf(EACH.map(k => i[`x${k}`]), EACH.map(k => i[`y${k}`]), i.torn), n = Math.round(i.looks), calmOf = n => { const when = Array.from({ length: n }, (_, j) => Math.round(j * LATE)); return at.map((_, k) => [0, 1].map(e => when.reduce((s, j) => s + at[Math.max(0, k - j)][e], 0) / n)); }, calm = calmOf(n), seen = calm.map((p, k) => p.map((z, e) => z + SEEN[k][e] * spread(n)));
     /* what it would believe of such sightings: at once from the ones it had, and, without their misses, from the middle of all it could have had */
-    const follow = from => { const quick = [...at[0]], slow = [...at[0]]; return from.map(p => { for (const e of [0, 1]) { quick[e] += (p[e] - quick[e]) / i.memory; slow[e] += (p[e] - slow[e]) / i.slow; } return [...slow, ...quick]; }).slice(BEFORE); }, stand = s => [0, 1].map(e => s[e] + (s[e + 2] - s[e]) * i.trust);
+    const follow = (from, memory = i.memory) => { const quick = [...at[0]], slow = [...at[0]]; return from.map(p => { for (const e of [0, 1]) { quick[e] += (p[e] - quick[e]) / memory; slow[e] += (p[e] - slow[e]) / i.slow; } return [...slow, ...quick]; }).slice(BEFORE); }, stand = (s, t) => [0, 1].map(e => s[e] + (s[e + 2] - s[e]) * t);
     const far = (p, k) => { let d = Infinity, best = 0; const q = j => (at[j][0] - p[0]) ** 2 + (at[j][1] - p[1]) ** 2, last = Math.min(at.length, k + 30) - 1; for (let j = Math.max(0, k - BACK); j <= last; j += 4) { const z = q(j); if (z < d) { d = z; best = j; } } for (let j = Math.max(0, best - 3); j <= Math.min(last, best + 3); j++) d = Math.min(d, q(j)); return Math.sqrt(d); };
-    const ends = follow(seen), believed = ends.map(stand), off = believed.map((p, k) => far(p, k + BEFORE) > HALF), steps = believed.length;
+    const ends = follow(seen), believed = ends.map(e => stand(e, i.trust)), off = believed.map((p, k) => far(p, k + BEFORE) > HALF), steps = believed.length;
     /* how often it is off the road: not on this one walk, whose luck turns with every bend, but over all walks with such looks. How much the misses still shake what it believes follows from how the old fades */
-    const a = 1 / i.memory, b = 1 / i.slow, t = i.trust, shaken = Math.max(1e-6, spread(n) * Math.sqrt(t * t * a / (2 - a) + (1 - t) ** 2 * b / (2 - b) + 2 * t * (1 - t) * a * b / (a + b - a * b)));
-    const lost = follow(calm).map(stand).reduce((s, p, k) => { const d = far(p, k + BEFORE); return s + 1 - below((HALF - d) / shaken) + below((-HALF - d) / shaken); }, 0) / steps;
-    /* what of it is left to mend, by what is behind the larger part of it: the shaking alone, or else what keeps it behind, looking or remembering */
-    const shakes = 2 * below(-HALF / shaken), looking = (n - 1) * LATE / 2, remembering = t * i.memory + (1 - t) * i.slow, why = shakes > lost / 2 || remembering < 0 ? 'shakes' : looking > remembering ? 'late' : 'cuts';
+    const b = 1 / i.slow, t = i.trust;
+    const astray = (calm, m, n, t) => { const a = 1 / m, shaken = Math.max(1e-6, spread(n) * Math.sqrt(t * t * a / (2 - a) + (1 - t) ** 2 * b / (2 - b) + 2 * t * (1 - t) * a * b / (a + b - a * b))); return follow(calm, m).map(e => stand(e, t)).reduce((s, p, k) => { const d = far(p, k + BEFORE); return s + 1 - below((HALF - d) / shaken) + below((-HALF - d) / shaken); }, 0) / steps; };
+    const lost = astray(calm, i.memory, n, t);
+    /* what of it is left to mend: tried, not guessed. Of a little less memory, a little more, a look more and a look less, whatever helps most is what is still missing. Where it is good enough: what holds it back */
+    const tries = [['cuts', 0.8, n, t], ['shakes', 1.25, n, t], ['shakes', 1, n + 1, t], ['late', 1, n - 1, t], ...(t === 1 ? [] : [['cuts', 1, n, t + 0.2], ['shakes', 1, n, t - 0.2]])].filter(([, , l, z]) => l >= 1 && l <= LOOKS && z >= 0 && z <= 2);
+    const why = lost > 0.05 ? tries.map(([w, m, l, z]) => [w, astray(l === n ? calm : calmOf(l), Math.max(1, i.memory * m), l, z)]).reduce((x, y) => (y[1] < x[1] ? y : x))[0] : (n - 1) * LATE / 2 > t * i.memory + (1 - t) * i.slow ? 'late' : 'cuts';
     const long = (steps - 1 + (tear === null ? 0 : TEAR)) / SPAN;   // a jump is a way, too
     return { values: { lost, long }, verdict: `It is off the road ${(lost * 100).toFixed(0)}% of the way.`, tradeoffs: ['A longer memory is steadier, and later.', 'More looks are off by less, and take longer, and the world goes on.'], passes: lost <= 0.05 && long >= LONG - 1e-9, road: at.slice(BEFORE), why, seen: seen.slice(BEFORE), believed, ends, off, tear: tear === null ? null : tear - BEFORE };
   }

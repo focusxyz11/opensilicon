@@ -9,7 +9,7 @@ import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
 import grip, { FROM, KINDS, SQUEEZE, asInput as shape, feltAt, outlineOf } from '../engines/grip.js';
 import looking, { ASKED, CROWD, MIDDLE, NAMES, WIDEST, fits, vaseAt, yoursFor } from '../engines/looking.js';
-import scribe, { COPIES, FIRST, LESSONS, armsOf, asInput, lineOf } from '../engines/scribe.js';
+import scribe, { COPIES, FIRST, LESSONS, NEAR, armsOf, asInput, lineOf, strays } from '../engines/scribe.js';
 
 test('every way out of these pictures leads to a thing that is there', () => {
   for (const q of ['copy', 'humans', 'body']) {
@@ -46,6 +46,12 @@ test('a line drawn by anybody can be met too, and is not met at the start', () =
   assert.equal(FIRST.ring, true);
 });
 
+test('a copy that does not write it shows where: some of its line lies off, and the nearer it comes the less', () => {
+  const red = (loose, l, more) => { const o = teach(loose, l, more), free = NEAR * Math.hypot(...o.mind.flat()); return o.copies.map(c => ({ writes: c.writes, off: strays(lineOf(c.arms, true), lineOf(o.mind, true), free).filter(Boolean).length })); };
+  for (const loose of [0.05, 0.08, 0.1, 0.2, 0.35, 0.6]) for (const l of [0, 5, 15, 40]) for (const row of [0, 1]) for (const c of red(loose, l, { row })) assert.ok(c.writes || c.off, `${loose}, ${l}`);
+  const sum = cs => cs.reduce((t, c) => t + c.off, 0); assert.ok(sum(red(0.5, 0)) > 2 * sum(red(0.1, 0)));
+});
+
 test('when each learns from the one before it, what one got wrong the next learns too', () => {
   const row = teach(0.3, 40, { row: 1 }), first = teach(0.3, 40);
   assert.ok(row.copies[0].off === first.copies[0].off && row.copies[4].off > 2 * first.copies[4].off);
@@ -64,6 +70,12 @@ test('the one among many: a stricter wish and people, a wish bent to it, or foun
   assert.ok(bent.passes && bent.values.left < 40, 'who can say it needs hardly anybody');
   assert.ok(look({ own: 1, met: 1 }).passes && !look({ made: 100, own: 1, met: 1 }).passes && !look({ halo: 0.05, own: 1, met: 1 }).passes);
   for (const i of [{ halo: 0.1, people: 9, own: 20 }, { people: 3 }]) { const { left, seen, unseen, found } = look(i).values; assert.ok(Math.abs(found - seen / left) < 1e-12 && seen + unseen === ASKED, 'the numbers add up'); }
+});
+
+test('whoever looks alone has to come to it; and what the visitor has looked at the others need not', () => {
+  const { left } = look({}).values; assert.ok(!look({ own: left - 1 }).passes && look({ own: left, met: 1 }).passes);
+  const near = { halo: 0.1, people: 9 }, o = look(near); assert.ok(!o.passes && look({ ...near, own: Math.ceil(o.values.left * 0.4) }).passes, 'together sooner than either');
+  assert.ok(!look({ ...near, people: 1, own: Math.ceil(o.values.left * 0.4) }).passes);
 });
 
 test('what is not made yet is not shut out by a wish', () => {
