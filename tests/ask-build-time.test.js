@@ -84,7 +84,7 @@ test('a road that turns: no one pull keeps it, nor the shortest tail with the sm
     assert.ok(!wins({ memory: 1, looks: LOOKS }) && !wins({ memory: 3, looks: LOOKS }));
   }
   /* few looks and a calmer road, or more looks and a shorter memory on a wild one */
-  assert.ok(run(road, { ...world(0, 1.5), memory: 8, looks: 5 }).passes && !run(road, { ...world(0, 1.5), memory: 8, looks: 3 }).passes && !run(road, { ...world(0, 1.5), memory: 8, looks: 10 }).passes);
+  assert.ok(run(road, { ...world(0, 1.5), memory: 8, looks: 5 }).passes && !run(road, { ...world(0, 1.5), memory: 8, looks: 3 }).passes && !run(road, { ...world(0, 1.5), memory: 10, looks: 9 }).passes);
   assert.ok(run(road, { ...world(0, 0.8), memory: 11, looks: 3 }).passes);
   assert.ok(run(road, { ...world(1, 0.8), memory: 8, looks: 6 }).passes && run(road, { ...world(1, 0.7), memory: 9, looks: 7 }).passes);
   /* with two memories: stand at the quick one, or a little past it */
