@@ -8,6 +8,8 @@ const PAGES = { works: new URL('../', import.meta.url).href, made: new URL('../f
 
 /* an address as the browser shows it, with or without a thing: `switch/cutaway.gate` is `#switch-cutaway.gate` */
 export const hashOf = address => `#${address.replace(/^whole\//, '').replace(/[/+~]/g, '-')}`;
+/* the same from any page: what stands in the lab, from beside it */
+export const atWork = address => (location.href.split(/[?#]/)[0].replace(/index\.html$/, '') === PAGES.works ? '' : PAGES.works) + hashOf(address);
 /* one place where things are made (fab/things.js), from here */
 export const toMade = at => PAGES.made + at;
 

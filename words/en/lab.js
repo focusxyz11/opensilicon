@@ -334,6 +334,7 @@ export default {
     beyond: 'Beyond chips',
     open: 'Still open',
     met: 'Go and feel it',
+    made: 'Where it is made',
     meets: 'It runs into',
     close: 'Back to the {layer}',
     home: 'Back to the whole stack',
