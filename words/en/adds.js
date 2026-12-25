@@ -11,6 +11,8 @@ export default {
   whatIf: 'What if the memory could add?',
   road: 'Its answers crowd the road.',
   slow: 'Every adder is busy, and its switches are slow.',
+  forgets: 'It forgets so fast that it does little but write back.',
+  gives: 'The skin under its gates gives way.',
   rest: "The big chip's own work takes longest.",
   lines: {
     package: 'memory with adders in it, and a quiet road',
@@ -22,7 +24,7 @@ export default {
     package: { much: 'only answers', of: 'cross the road' },
     chip: { much: 'so {banks} banks', of: 'get adders of their own' },
     blocks: { much: 'so no road', of: '{abreast} numbers fall straight in' },
-    switch: { much: 'but {slowerMade} times slower', of: 'for it must keep' }
+    switch: { much: 'but {slower} times slower', of: 'for it must keep' }
   },
   down: {
     package: 'One of its memory chips',
