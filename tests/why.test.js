@@ -13,10 +13,10 @@ const move = (made, k, before, now, answers = 1) => ({ made, k, before: { answer
 
 test('what helps alone may harm beside another change, and it is said which one', () => {
   const at = c => waitAt(1, 0, c).words;
-  assert.ok(at({ share: 8 }) > 2.5 * at({}) && at({ road: 15, share: 8 }) < at({ road: 15 }));
-  const t = together(move(0, 'share', { road: 15 }, { road: 15, share: 8 })); assert.equal(t.by, 'road'); assert.ok(t.alone > 2.5 && t.here < 1);
+  assert.ok(at({ share: 8 }) > 2.5 * at({}) && at({ bits: 2, share: 8 }) < at({ bits: 2 }));
+  const t = together(move(0, 'share', { bits: 2 }, { bits: 2, share: 8 })); assert.equal(t.by, 'bits'); assert.ok(t.alone > 2.5 && t.here < 1);
   const w = whyAt(move(0, 'share', { road: 15, bits: 8 }, { road: 15, bits: 8, share: 8 }));
-  assert.ok(w.ms > w.was && w.parts.find(p => p.longest).id === 'talk' && w.parts.find(p => p.longest).layer === 'machine'); assert.match(w.says.join(' '), /Without your road it would help/);
+  assert.ok(w.ms > w.was && w.parts.find(p => p.longest).id === 'talk' && w.parts.find(p => p.longest).layer === 'machine'); assert.match(w.says.join(' '), /Without your .* it would help/);
   assert.equal(together(move(0, 'road', {}, { road: 15 })), null, 'alone there is nothing to compare');
 });
 

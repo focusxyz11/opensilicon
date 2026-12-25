@@ -14,7 +14,7 @@ import { word } from '../words/index.js';
 
 const SAME = 0.015, PARTS = ['road', 'sums', 'rest', 'hot', 'talk'];
 /* a machine that adds in its memory does nothing else for so long: there it is the slow adding (lab/limits.js says the same of it) */
-const nameOf = (made, id) => (id === 'sums' && !('sums' in MACHINES[made].troubles) ? 'slow' : id);
+const nameOf = (made, id) => (id === 'sums' && !('sums' in MACHINES[made].troubles) ? 'slow' : id === 'hot' && !('hot' in MACHINES[made].troubles) ? 'slows' : id);
 const speed = (made, s) => waitAt(s.answers, made, s.change).words;
 const without = (change, k) => Object.fromEntries(Object.entries(change).filter(([x]) => x !== k));
 
@@ -46,7 +46,7 @@ export function whyAt(move) {
     const e = w.energy / w0.energy;
     says.push(Math.abs(e - 1) < 0.03 ? T('same', { part: of(longest) }) : T(e < 1 ? 'cheaper' : 'dearer', { now: n(w.energy), was: num(w0.energy) }));
   } else if (both(more, less)) says.push(T(rel < 0 ? 'worth' : 'worse', { less: at(less.id), by: n(-less.d), more: of(more.id), back: num(more.d) }));
-  else { const it = rel < 0 ? less.id : more.id; says.push(T('part', { part: at(it), now: n(b.part[it]), was: num(a.part[it]) })); }
+  else { const it = rel < 0 ? less.id : more.id; says.push(T(b.part[it] < 0.05 && a.part[it] >= 0.05 ? 'none' : 'part', { part: at(it), now: n(b.part[it]), was: num(a.part[it]) })); }
   const saves = w.energy / w0.energy;
   if (k !== 'answers' && rel > SAME && saves < 0.97) says.push(T('saves', { now: n(w.energy), was: num(w0.energy) }));
   const t = together(move), x = v => (v < 9.95 ? v.toFixed(1) : String(Math.round(v)));

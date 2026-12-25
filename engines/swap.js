@@ -3,11 +3,12 @@
    other way round: how much better must the part that holds a machine up become until something else holds it up? That is
    the part somebody would have to invent.
 
-   A machine that gets faster gets warmer too. Where its heat is known, no changed rule takes it past what its memory
-   bears (engines/warm.js). A world with a changed rule is an idea and never real. What kind of limit each one is, is our judgment. */
+   A machine that gets faster gets warmer too, and draws more. No changed rule takes today's past what its package may draw (engines/today.js),
+   nor another, where its heat is known, past what its memory bears (engines/warm.js). A world with a changed rule is an idea and never real. What kind of limit each one is, is our judgment. */
 
 import { runEngine } from './contract.js';
 import wait, { FITS, ROAD } from './wait.js';
+import { CHANGES, todayAt } from './today.js';
 import { ROOM, MOST_WARM } from './warm.js';
 import { figure } from './data/facts.js';
 
@@ -22,17 +23,20 @@ const AWAKE = figure('word-measured', 'awake').value;   // W, for as long as it 
 
 /* the time of a word, in ms, by its parts; and how much a machine may do before it is too warm */
 export function partsOf(answers, machine, more = {}) {
-  const { values: v, limit } = runEngine(wait, { answers, machine, ...more }), talk = v.ms * v.talks / 100, road = v.ms * v.waits / 100, sums = v.ms * v.busy / 100, warm = v.hottest !== undefined, hot = warm ? Math.max(0, v.ms - road - sums - restOf()) : 0;
+  const { values: v, limit } = runEngine(wait, { answers, machine, ...more }), talk = v.ms * v.talks / 100, road = v.ms * v.waits / 100, sums = v.ms * v.busy / 100, warm = v.hottest !== undefined, hot = v.ms * v.cools / 100;
   return { part: { road, sums, rest: v.ms - road - sums - hot - talk, hot, talk }, bears: warm ? v.all * (MOST_WARM - ROOM) / (v.hottest - ROOM) : Infinity, all: v.all, energy: v.energy, 
     n: v.written, on: v.idle === undefined ? AWAKE * v.share : v.energy * v.all, stuck: v.idle !== undefined && ['idle', 'full'].includes(limit) ? limit : null };   // on: W, whatever it writes; stuck: held up by no part of a word's time, but by too little to do or too little room
 }
-/* the rest is the same in every machine: what is left in today's */
-const restOf = () => { const { values: v } = runEngine(wait, {}); return v.ms * (1 - v.waits / 100 - v.busy / 100); };
 const timeOf = part => Object.values(part).reduce((a, b) => a + b, 0), most = part => Object.keys(part).reduce((a, b) => (part[b] > part[a] ? b : a));
+
+/* today's machine by its own law, with a part of its time so many times as long: it holds itself back, whatever makes it faster */
+const today = (answers, more, times, hard = 1) => { const t = todayAt({ ...Object.fromEntries(Object.entries(CHANGES).map(([k, c]) => [k, c.default])), ...more, answers }, hard, times), all = t.n / timeOf(t.part), by = most(t.part); return { words: all / t.n, all, ms: t.n / all * 1000, energy: t.drawsAt(all) * t.packages / all, limit: t.part.hot && by !== 'road' ? 'slows' : by }; };
 
 /* a machine in a world where one rule is gone: { words, all, energy, ms, limit } as the race wants them */
 export function without(rule, answers, machine, more) {
-  const now = partsOf(answers, machine, more), { n, on } = now, gone = RULES.find(r => r.id === rule), part = { ...now.part };
+  const gone = RULES.find(r => r.id === rule);
+  if (!machine) return today(answers, more, gone && { [gone.part]: 0 }, gone?.part === 'hot' ? 0 : 1);
+  const now = partsOf(answers, machine, more), { n, on } = now, part = { ...now.part };
   if (gone) part[gone.part] = 0;
   const fast = n / timeOf(part) * 1000, all = gone?.part === 'hot' ? fast : Math.min(fast, Math.max(now.bears, now.all)), held = all < fast - 1e-9;
   return { words: all / n, all, ms: n / all * 1000, energy: now.energy - on / now.all + on / all, limit: held ? 'hot' : now.stuck ?? most(part) };
@@ -40,7 +44,7 @@ export function without(rule, answers, machine, more) {
 /* the missing part: which it is, how many times better it has to be until the next one holds the machine up, and what it writes then */
 export function wanted(answers, machine, more) {
   const now = partsOf(answers, machine, more), it = most(now.part), next = Math.max(...Object.entries(now.part).filter(([k]) => k !== it).map(([, v]) => v)), times = now.part[it] / next, part = { ...now.part, [it]: next }, all = Math.min(now.n / timeOf(part) * 1000, Math.max(now.bears, now.all));
-  return { part: it, times, then: most({ ...now.part, [it]: 0 }), words: all / now.n, all, ...(it === 'road' && !machine && { road: ROAD * times }) };
+  return { part: it, times, then: most({ ...now.part, [it]: 0 }), words: all / now.n, all, ...(!machine && it !== 'hot' && (({ words, all }) => ({ words, all }))(today(answers, more, { [it]: 1 / times }))), ...(it === 'road' && !machine && { road: ROAD * times }) };
 }
 
 export default {

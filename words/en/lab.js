@@ -190,6 +190,7 @@ export default {
     lost: 'The mind does not fit into its memory.',
     dim: 'The switches are too slow now.',
     dies: 'Too many chips fail.',
+    slows: 'It draws all it may, so it slows down.',
     asItWas: 'Put it back',
     allAsItWas: 'Put it all back',
     yours: 'Your machine',
@@ -256,8 +257,9 @@ export default {
   /* the dare over the race (lab/dare.js), by what it is judged by; once met: with more change than it takes, with just enough and another layer left, with just enough */
   /* what the last move did, and why (lab/why.js). parts: of the time one word takes */
   why: {
-    parts: { road: 'reading', sums: 'adding', slow: 'slow adding', rest: 'other work', hot: 'cooling', talk: 'meeting' },
+    parts: { road: 'reading', sums: 'adding', slow: 'slow adding', rest: 'other work', hot: 'cooling', slows: 'holding back', talk: 'meeting' },
     part: '{part} takes {now} ms a word now, not {was}.',
+    none: '{part} took {was} ms a word, and takes none now.',
     worth: '{less} is {by} ms shorter, and {more} only {back} ms longer.',
     worse: '{less} is {by} ms shorter, but {more} {back} ms longer.',
     same: 'That hardly matters here: {part} takes longest, as before.',

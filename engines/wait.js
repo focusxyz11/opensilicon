@@ -5,8 +5,8 @@
    One law judges every machine: a word takes the time of all four, one after the other,
      the mind over the road + the answers over the road + the sums + the rest,
    and the longest of them is what holds the machine up. Read once, the mind serves every answer that is being written; the
-   others grow with each of them. For real minds of 24 GB and more on a real H100 and H200 it comes within a tenth or
-   so (tests/engines.test.js).
+   others grow with each of them. For real minds on a real H100 and H200 it comes within a tenth
+   or so (tests/engines.test.js).
 
    Today's machine, and all that a hand can change in it: engines/today.js. In memory that adds, the mind is never brought: it is
    read inside, and again for every answer, by adders only as quick as that; what other
@@ -18,14 +18,14 @@
 import { figure } from './data/facts.js';
 import { runEngine } from './contract.js';
 import { FEWEST, MOST } from './data/beneath.js';
-import { CHANGES, FITS, KEPT, MIND, NUMBERS, PER_SUM, READ, REST, ROAD, SAID, SUMS, todayAt } from './today.js';
+import { AWAKE, CHANGES, FITS, KEPT, MIND, NUMBERS, PER_SUM, READ, REST, ROAD, SAID, SUMS, todayAt } from './today.js';
 import { beneathAt, warmestOf, LOWEST, HIGHEST } from './warm.js';
 import { flowsAt, CHIPS } from './flows.js';
 import fine from './fine.js';
 import hurry from './hurry.js';
 export { FITS, NUMBERS, ROAD };
 
-const F = (id, k) => figure(id, k).value, A = k => F('memory-with-adders', k), AWAKE = F('word-measured', 'awake');   // W
+const F = (id, k) => figure(id, k).value, A = k => F('memory-with-adders', k);
 /* reading and adding inside: how fast a memory as large as today's does it, in GB a second, and what a GB takes, in J */
 export const INSIDE = A('inside') * (F('h100-measured', 'holds') / A('holds')) * F('adds-simulated', 'reached') / 100, TAKES = F('adding-inside', 'perBit') / (F('adding-inside', 'share') / 100) * 8 / 1000;
 
@@ -47,13 +47,13 @@ export default {
     ...hurry.inputs
   },
   outputs: Object.fromEntries(Object.entries({
-    ms: 'ms for a word', waits: '% of the time', busy: '% of its sums', talks: '% of the time', words: 'words a second for each answer', all: 'words a second for all of them', written: 'answers that are written', room: 'answers that would find room',
+    ms: 'ms for a word', waits: '% of the time', busy: '% of its sums', talks: '% of the time', cools: '% of the time', words: 'words a second for each answer', all: 'words a second for all of them', written: 'answers that are written', room: 'answers that would find room',
     energy: 'J for a word', pace: 'of its fastest', off: '% of the words are others', share: 'packages', bits: 'bits', warmest: '°C where it is warmest', hottest: '°C in the lowest chip under memory', idle: '% of the chips that wait, where numbers flow'
   }).map(([k, unit]) => [k, { unit, kind: 'modeled' }])),
   run(input) {
     const { n, room = FITS, part, sum, pace = 1, packages = 1, off = 0, kept, leaves, inside = 0, more = 0, limit, hottest, warm, idle, works = true, busy = 'sums' } = [todayAt, addsAt, belowAt, flowsAt][input.machine](input);
     const time = Object.values(part).reduce((a, b) => a + b, 0), most = Object.keys(part).reduce((a, b) => (part[b] > part[a] ? b : a)), all = n / time, holds = limit?.(most) ?? most;
     const warmest = warm ?? hottest ?? warmestOf((all * (leaves - kept - inside) + (AWAKE + more) * packages) / packages, inside * all), of = t => t / time * 100;
-    return { values: { ms: time * 1000, waits: of(part.road), busy: of(sum ?? part[busy]), talks: of(part.talk ?? 0), words: 1 / time, all, written: n, room, energy: leaves + (AWAKE + more) * packages / all, pace, off, share: packages, bits: input.bits, warmest, ...(hottest !== undefined && { hottest }), ...(idle !== undefined && { idle }) }, limit: holds, passes: works, verdict: `It waits longest for: ${holds}.`, tradeoffs: ['More answers at once share what is read, and need more memory.'] };
+    return { values: { ms: time * 1000, waits: of(part.road), busy: of(sum ?? part[busy]), talks: of(part.talk ?? 0), cools: of(part.hot ?? 0), words: 1 / time, all, written: n, room, energy: leaves + (AWAKE + more) * packages / all, pace, off, share: packages, bits: input.bits, warmest, ...(hottest !== undefined && { hottest }), ...(idle !== undefined && { idle }) }, limit: holds, passes: works, verdict: `It waits longest for: ${holds}.`, tradeoffs: ['More answers at once share what is read, and need more memory.'] };
   }
 };

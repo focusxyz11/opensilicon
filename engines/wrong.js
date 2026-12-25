@@ -3,8 +3,7 @@
    well (engines/today.js), with that one thing changed; so what is noticed, and what can be measured at each layer, is worked out.
 
    Three laws do it, all from elsewhere:
-     a chip that gets too hot, or draws more than it may, slows itself down, voltage and clock together, until it is just well again
-     (facts: h100-too-hot, nvidia-h100); if that is not enough it goes off, and nothing is written;
+     a chip that gets too hot, or draws more than it may, slows itself down (engines/today.js); if that is not enough it goes off, and nothing is written;
      packages that share a word wait for the slowest of them (engines/share.js);
      an adder slower than the rest is wrong when it is not done by the tick.
 
@@ -25,21 +24,20 @@
    Ours, and guesses: how bad each fault is (FAULTS); that a quarter of the air cools a quarter as well, and that a
    bad joint makes the whole way of the heat so much harder; that the brake takes just half; how
    much later than the others an adder may be done (SPARE); how often a late adder is wrong (RARE); and how often a wrong number is noticed in a word (SHOWS,
-   LIES). Leaking does not grow with warmth here, nor fall with the voltage, as it does in a real chip, and only whole packages are warm or cool.
-   With nothing broken it does just what engines/wait.js says, but where one package has a road about twice as wide as today's or more: it
-   would draw more than it may, which wait.js does not ask, and here it slows down. */
+   LIES). Leaking does not grow with warmth here, as it does in a real chip, and only whole packages are warm or cool.
+   With nothing broken it does just what engines/wait.js says. */
 
 import { figure } from './data/facts.js';
 import { runEngine } from './contract.js';
-import { CHANGES, FITS, todayAt } from './today.js';
+import { CHANGES, FITS, highest, todayAt } from './today.js';
 import clock, { V_LOW, V_TOP } from './clock.js';
-import cooling, { HOT, MOST, PACKAGES } from './cooling.js';
+import cooling, { PACKAGES } from './cooling.js';
 import fine from './fine.js';
 import slips from './slips.js';
 import strays, { EACH, FIVE, STRAY } from './strays.js';
-import { ROOM, warmestOf } from './warm.js';
+import { ROOM } from './warm.js';
 
-const F = (id, k) => figure(id, k).value, AWAKE = F('word-measured', 'awake');   // W
+const F = (id, k) => figure(id, k).value;
 const SUPPLIES = F('dgx-h100-box', 'supplies'), NEEDS = SUPPLIES - F('dgx-h100-box', 'spare');   // in the machine; and so many it needs to go at full speed
 const TICKS = F('shared-memory-measured', 'clock') * 1e6;   // a second: an adder does one sum in each
 const BRAKE = 0.5;     // of the clock, when too few supplies are left
@@ -65,18 +63,14 @@ export const brokenBy = id => { const f = FAULTS.find(x => x.id === id); return 
 export const mended = (broken, part) => ({ ...broken, [part]: PARTS[part].well });
 
 const paceAt = supply => runEngine(clock, { supply }).values.pace, timeOf = t => Object.values(t.part).reduce((a, b) => a + b, 0);
-/* the highest voltage up to `top` at which it is so, or the lowest there is */
-const highest = (top, so) => { if (so(top)) return top; let lo = V_LOW, hi = top; for (let i = 0; i < 30; i++) { const v = (lo + hi) / 2; if (so(v)) lo = v; else hi = v; } return lo; };
 
 /* the whole machine as it runs: every package at the voltage it can hold, and those that write a word together as fast as the slowest of them */
 function runs(input) {
   const { air, supplies, joint, flipped, worn, bits, guests, ...rest } = input, packages = Math.round(rest.share);
   /* one package, by how well it is cooled and what is in its switches */
   const one = (hard, guests) => {
-    const at = supply => todayAt({ ...rest, bits, guests, supply }), draws = (t, all) => all * t.leaves / packages + AWAKE + t.more, warm = (t, all) => ROOM + (warmestOf(draws(t, all) - all * t.kept / packages) - ROOM) * hard;
-    const holds = v => { const t = at(v), all = t.n / timeOf(t); return warm(t, all) <= HOT && draws(t, all) <= MOST; };
-    const most = supplies >= NEEDS ? rest.supply : highest(rest.supply, v => paceAt(v) <= BRAKE * paceAt(rest.supply)), supply = highest(most, holds), t = at(supply), all = t.n / timeOf(t);
-    return { t, supply, all, off: !holds(supply), draws: all => draws(t, all), warm: all => warm(t, all) };
+    const most = supplies >= NEEDS ? rest.supply : highest(rest.supply, v => paceAt(v) <= BRAKE * paceAt(rest.supply)), t = todayAt({ ...rest, bits, guests, supply: most }, hard);
+    return { t, supply: t.supply, all: t.n / timeOf(t), off: t.burns, draws: t.drawsAt, warm: t.warmAt };
   };
   /* eight stand in the machine. One may be odd; it and those that write with it wait for each other, the rest go on by themselves */
   const sound = one(1 / air, STRAY), bad = one(joint / air, guests), slow = packages > 1 && sound.all < bad.all ? sound : bad, still = bad.off || (packages > 1 && sound.off), all = still ? 0 : slow.all;

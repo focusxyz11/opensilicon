@@ -37,7 +37,8 @@ test('in the race each has its price, and today is as it was', () => {
   assert.deepEqual(of({ broad: WIDE, guests: STRAY }), w);
   assert.ok(of({ broad: NARROWEST }).words < w.words && of({ broad: NARROWEST }).energy < w.energy);
   assert.ok(of({ guests: 10 }).energy < w.energy && of({ guests: 10 }).words < w.words);
-  assert.ok(of({ guests: FIVE }).energy > 2 * w.energy && of({ guests: FIVE }).words > w.words, 'one that never quite shuts takes far more');
+  assert.ok(of({ guests: FIVE }).energy > 2 * w.energy && of({ guests: FIVE / 2 }).words > w.words, 'one that never quite shuts takes far more');
+  assert.ok(of({ guests: FIVE }).cools > 0 && of({ guests: FIVE }).words < w.words, 'and in the end so much that the chip has to hold back');
 });
 
 test('the plate of the Gate keeps its order at every width, and today it lies as it did', () => {
