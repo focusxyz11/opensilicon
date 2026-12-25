@@ -8,11 +8,11 @@ import { mulberry } from '../engines/copies.js';
 import { runEngine } from '../engines/contract.js';
 import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
-import tries, { MOST, PAID, SLIM, WIDE, asInput, crowds, rows, spread, steady } from '../engines/tries.js';
+import tries, { GOAL, MOST, PAID, SLIM, WIDE, asInput, crowds, lane, rows, steady } from '../engines/tries.js';
 
 const run = (P, i = {}) => runEngine(tries, { tries: PAID, ...i, ...asInput(P) });
 /* the sheets of the picture (questions/compute.js) */
-const SHEETS = [[spread(22, 43), { wide: WIDE }], [crowds(24, 52), { wide: WIDE }], [rows(8, 3, 138), { wide: WIDE }], [spread(20, 110, SLIM), { wide: SLIM }], [crowds(21, 73, SLIM), { wide: SLIM }], [rows(5, 4, 210, SLIM), { wide: SLIM }]], START = 200;
+const SHEETS = [[lane(18, 2, 93), { wide: WIDE }], [crowds(24, 593), { wide: WIDE }], [rows(9, 3, 286, WIDE, 6), { wide: WIDE }], [lane(16, 2, 332, SLIM), { wide: SLIM }], [crowds(22, 265, SLIM), { wide: SLIM }], [rows(6, 4, 815, SLIM, 6), { wide: SLIM }]], START = 200;
 const links = o => o.slice(1).map((k, j) => `${Math.min(k, o[j])} ${Math.max(k, o[j])}`);
 
 test('every visit: not by pulling alone; a pin that makes the idea run far wins nearly always, and a move leaves most of the found wire as it was', () => {
@@ -21,16 +21,42 @@ test('every visit: not by pulling alone; a pin that makes the idea run far wins 
     for (let t = 1; t <= PAID; t = Math.ceil(t * 1.2)) assert.ok(!run(P, { ...i, tries: t }).passes, `${t} tries are enough`);
     assert.ok(!run(P, i).passes);
     const o = run(P, i), had = new Set(links(o.found)), r = mulberry(4); let here = 0;
-    for (let n = 0; n < 30; n++) {
+    for (let n = 0; n < 90; n++) {
       const Q = [...P]; Q[Math.floor(r() * P.length)] = [i.wide * (0.03 + 0.94 * r()), 0.08 + 0.84 * r()];
       const full = Array.from({ length: 60 }, (_, k) => Q[k] ?? [-1, -1]), q = run(Q, { ...i, run: steady(full, i.wide, o.wound) });
       all++; if (q.passes) { wins++; here++; } if (q.long.idea > 1.12 * o.long.idea) { traps++; if (q.passes) won++; }
       same += links(q.found).filter(l => had.has(l)).length / (P.length - 1);
     }
-    assert.ok(here >= 2, 'one move can be enough on every sheet');
+    assert.ok(here >= 6, 'one move can be enough on every sheet');
   }
   assert.ok(traps > 25 && won / traps > 0.85, `${won} of ${traps} traps`); assert.ok(wins / all < 0.4, `${wins} of ${all} moves of any kind`);
   assert.ok(same / all > 0.68, `${same / all} of the links stay`);   // the pin that moves takes three of some twenty with it in any case
+});
+
+/* hands that think of where the idea goes, each in its own way, and one that does not. Every one makes a single move */
+const far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), inside = ([x, y], w) => [Math.max(0.04, Math.min(w - 0.04, x)), Math.max(0.05, Math.min(0.95, y))];
+const empty = (P, k, r, w) => { let best = null, room = -1; for (let j = 0; j < 8; j++) { const p = [w * (0.02 + 0.48 * r()), 0.06 + 0.88 * r()], d = Math.min(...P.map((q, n) => (n === k ? 9 : far(p, q)))); if (d > room) { room = d; best = p; } } return best; };
+const MOVES = {
+  /* the pin that the idea runs back to, drawn further away from where it comes */
+  farther(P, { idea }, r, w) { let j = 1; for (let k = 1; k < idea.length; k++) if (far(P[idea[k]], P[idea[k - 1]]) > far(P[idea[j]], P[idea[j - 1]])) j = k; const a = P[idea[j - 1]], b = P[idea[j]], way = Math.atan2(b[1] - a[1], b[0] - a[0]) + (r() - 0.5) * 1.4, l = 0.3 + 0.7 * r(); return P.with(idea[j], inside([b[0] + l * Math.cos(way), b[1] + l * Math.sin(way)], w)); },
+  /* a pin that it comes to late, set where it goes by early, with room around it */
+  behind(P, { idea }, r, w) { const k = idea[Math.floor(P.length * (0.35 + 0.65 * r()))]; return P.with(k, empty(P, k, r, w)); },
+  chance: (P, o, r, w) => P.with(Math.floor(r() * P.length), [w * (0.03 + 0.94 * r()), 0.08 + 0.84 * r()])
+};
+test('who thinks of where the idea goes mostly wins with one move, by either way of thinking, and chance mostly does not', () => {
+  const won = { farther: 0, behind: 0, chance: 0 }, N = 40, all = N * SHEETS.length;
+  for (const [P, i] of SHEETS) {
+    const o = run(P, i), here = {};
+    for (const [name, move] of Object.entries(MOVES)) { const r = mulberry(4); here[name] = 0; for (let n = 0; n < N; n++) { const Q = move(P, o, r, i.wide), full = Array.from({ length: 60 }, (_, k) => Q[k] ?? [-1, -1]); here[name] += run(Q, { ...i, run: steady(full, i.wide, o.wound) }).passes; } won[name] += here[name]; }
+    assert.ok(here.farther > 0.6 * N && here.behind > 0.35 * N && here.farther > 2 * here.chance && here.behind > 1.5 * here.chance, JSON.stringify(here));
+  }
+  assert.ok(won.farther > 0.8 * all && won.behind > 0.5 * all && won.chance < 0.25 * all, JSON.stringify(won));
+});
+
+test('on the first sheet the hand can feel it: a pin that was left behind, drawn on away, brings the idea into trouble steadily', () => {
+  const [P, i] = SHEETS[0], o = run(P, i), k = o.idea.at(-2); let best = o.values.wire;
+  for (let d = 0.1; d <= 0.8; d += 0.05) { const Q = P.with(k, [P[k][0] - d, P[k][1]]), full = Array.from({ length: 60 }, (_, n) => Q[n] ?? [-1, -1]), { wire } = run(Q, { ...i, run: steady(full, i.wide, o.wound) }).values; assert.ok(wire < best + 0.03, `${d}: ${wire} after ${best}`); best = Math.min(best, wire); }
+  assert.ok(best < GOAL - 0.04);
 });
 
 test('only runs of the middle third are ever chosen, and the same pins keep the same run', () => {
