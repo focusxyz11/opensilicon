@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runEngine } from '../engines/contract.js';
+import { mulberry } from '../engines/copies.js';
 import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
 import grip, { FROM, KINDS, SQUEEZE, asInput as shape, feltAt, outlineOf } from '../engines/grip.js';
@@ -112,6 +113,24 @@ test('from the start on a softer finger counts: fewer press too hard, more of th
   KINDS.forEach((k, kind) => {
     const at = soft => { const o = hand(kind, { soft }); return { ...o.values, reach: o.fingers.filter(f => f.press > 0).length }; }, now = at(START.soft), softer = at(0.08), best = Math.max(...[0.045, 0.06, 0.08, 0.1, 0.13].map(x => at(x).carried)), most = at(0.25);
     assert.ok(now.hard > softer.hard && softer.reach > now.reach && best > now.carried * 1.15 && most.carried < best * 0.9, `${k.id} ${JSON.stringify([now, softer, most])}`);
+  });
+});
+
+test('what is carried never jumps: a hand that moves by a pixel feels a little, and by feeling alone it is lifted in a few moves, by chance in many', () => {
+  /* one pixel of the hand is some 1/150 of the thing, the squeeze that over 1.2, the bend over 0.83 (questions/body.js) */
+  const at = (kind, s) => hand(kind, { soft: Math.min(0.25, 0.025 * 10 ** s.bend), squeeze: Math.min(0.5, s.squeeze), knows: s.knows }), PX = { bend: 1 / 125, squeeze: 1 / 180, knows: 1 / 900 }, LIMIT = { bend: [0, 1], squeeze: [-0.15, 0.5], knows: [-1 / 3, 1 / 3] }, FIRST = { bend: Math.log10(1.2), squeeze: 0.08, knows: 0 }, dials = Object.keys(PX);
+  KINDS.forEach((k, kind) => {
+    for (const d of dials) for (const other of [{}, { bend: 0.4 }, { squeeze: 0.25 }]) { let was = null; for (let x = LIMIT[d][0]; x <= LIMIT[d][1]; x += PX[d]) { const { carried } = at(kind, { ...FIRST, ...other, [d]: x }).values; if (was !== null) assert.ok(Math.abs(Math.min(1, carried) - Math.min(1, was)) < 0.05, `${k.id}, ${d} at ${x}: ${was} to ${carried}`); was = carried; } }
+    /* takes one of the three, goes on while it helps, turns round if it does not, and leaves it where it was best */
+    const r = mulberry(3), good = ({ values: v }) => v.carried - 0.06 * v.hard, feel = () => {
+      const s = { ...FIRST }; let last = '';
+      for (let m = 1; m <= 30; m++) {
+        let d; do d = dials[Math.floor(r() * 3)]; while (d === last); last = d;
+        for (const way of r() < 0.5 ? [1, -1] : [-1, 1]) { const from = s[d]; let best = good(at(kind, s)), stay = from, worse = 0; for (let x = from + way * 5 * PX[d]; x >= LIMIT[d][0] && x <= LIMIT[d][1] && worse < 4; x += way * 5 * PX[d]) { const o = at(kind, { ...s, [d]: x }), g = good(o); if (o.passes) return m; if (g > best + 1e-9) { best = g; stay = x; worse = 0; } else worse++; } s[d] = stay; if (stay !== from) break; }
+      }
+      return 99;
+    }, chance = () => { const s = { ...FIRST }; for (let m = 1; m <= 30; m++) { const d = dials[Math.floor(r() * 3)]; s[d] = d === 'knows' ? 2 * r() - 1 : LIMIT[d][0] + (LIMIT[d][1] - LIMIT[d][0]) * r(); if (at(kind, s).passes) return m; } return 99; }, sorted = f => Array.from({ length: 300 }, f).sort((a, b) => a - b), [f, c] = [sorted(feel), sorted(chance)],
+      soon = l => l.filter(m => m <= 8).length / 300; assert.ok(f[150] >= 2 && f[150] <= 5 && soon(f) > 0.8 && soon(c) < 0.45 && c[150] > 2 * f[150], `${k.id}: by feeling ${f[150]}, ${soon(f)}; by chance ${c[150]}, ${soon(c)}`);
   });
 });
 
