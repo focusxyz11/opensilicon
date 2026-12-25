@@ -39,13 +39,14 @@ test('held up by too little to do, then by too little room: both by the work alo
   assert.ok([0, 1, 2].every(m => at(1).all > waitAt(1, m).all && at(1).energy > waitAt(1, m).energy)); assert.ok(at(FITS).all < waitAt(FITS).all);
 });
 
-test('on its plate every chip is drawn, and a light for every answer that finds room; the colours never flash', () => {
-  const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, group = new THREE.Group(), plate = plates.machine(stage, group, createBuilder(stage, createBoxes(stage), group)), balls = group.children.at(-1), boxes = group.children[0], dt = 1 / 60;
-  const lights = () => { let n = 0; for (let i = 0; i < balls.count; i++) if (balls.instanceMatrix.array[i * 16] > 0.05) n++; return n; };
+test('on its plate every chip is drawn, a light for every answer that finds room, and the others stand in line; the colours never flash', () => {
+  const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, group = new THREE.Group(), plate = plates.machine(stage, group, createBuilder(stage, createBoxes(stage), group)), [balls, line] = group.children.slice(-2), boxes = group.children[0], dt = 1 / 60;
+  const lights = (m = balls) => { let n = 0; for (let i = 0; i < m.count; i++) if (m.instanceMatrix.array[i * 16] > 0.05) n++; return n; };
   let t = 20;
   for (const [answers, chips, there] of [[1, CHIPS[0], 1], [32, CHIPS[0], roomFor(CHIPS[0])], [32, CHIPS[1], 32], [FITS, CHIPS[2], FITS]]) {
     let was = null, most = 0;
     for (let k = 0; k < 300; k++, t += dt) { plate.update(t, { set: { answers, chips }, dt }); const c = [...boxes.instanceColor.array]; if (was) assert.ok(c.every((v, i) => Math.abs(v - was[i]) < 0.12), 'no colour flashes'); was = c; if (k > 200) most = Math.max(most, lights()); }
     assert.ok(most <= there && most >= there * 0.95 - 0.5, `${answers} asked on ${chips}: ${most} lights, not ${there}`);
+    assert.equal(lights(line), answers - there, 'and who finds none waits outside');
   }
 });

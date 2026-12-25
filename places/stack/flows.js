@@ -10,7 +10,8 @@ import { STAGES, roomFor } from '../../engines/flows.js';
 const swell = u => smooth(0, 0.05, u) * smooth(1, 0.95, u), list = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 
 /* Machine: every chip of it. A group of them holds one layer of the mind, and one way winds through all the groups. A word of an
-   answer is a light on that way: the group it is in works, and all the others wait */
+   answer is a light on that way: the group it is in works, and all the others wait. Answers that find no room stand in line at the edge,
+   before the first group */
 const ACROSS = 12, ROWS = 5, PX = 7.7, PZ = 8, MOST = 16, SHOWN = 95, STAY = 1.15;   // STAY: s in a group
 /* where the chips of a group lie, by how many there are: rows at both sides of the way, [how many, how far from it] */
 const LIE = { 5: [[3, -1], [2, 1]], 6: [[3, -1], [3, 1]], 8: [[4, -1], [4, 1]], 12: [[2, -2], [4, -1], [4, 1], [2, 2]], 16: [[4, -2], [4, -1], [4, 1], [4, 2]] };
@@ -28,7 +29,7 @@ function machine(stage, group, b) {
   });
   for (let r = 0; r < ROWS; r++) { const z = row(r), e = r % 2 ? -edge : edge; b.add('copper', r ? -edge - 0.2 : -48.8, r < ROWS - 1 ? edge + 0.2 : 48.8, y, y + 0.16, z - 0.2, z + 0.2); if (r < ROWS - 1) b.add('copper', e - 0.2, e + 0.2, y, y + 0.16, z, z + PZ); }
   b.done();
-  const run = createBalls(stage, group, SHOWN, 'moves'), lit = list(STAGES, () => 0), sizes = list(SHOWN, () => 0), mine = STAGES - 7, open = STAGES - 4, tile = [cx(open) + 0.93, cz(open) + 1.3], light = [0, 0, 0, 0, 0, 0], word = [0, 0, 0];   // the first word: the group it is in, and where it is
+  const run = createBalls(stage, group, SHOWN, 'moves'), lit = list(STAGES, () => 0), sizes = list(SHOWN, () => 0), line = createBalls(stage, group, SHOWN, 'moves'), stood = list(SHOWN, () => 0), mine = STAGES - 7, open = STAGES - 4, tile = [cx(open) + 0.93, cz(open) + 1.3], light = [0, 0, 0, 0, 0, 0], word = [0, 0, 0];   // the first word: the group it is in, and where it is
   /* how the chips lie, also on their way from one number of them to another */
   let now = 0, from = null, to = null, turn = 1, gap = 1;
   const lay = n => list(MOST, k => [...(placesOf(n)[k] ?? [0, 3.4]), k < n ? 1 : 0]);
@@ -49,7 +50,8 @@ function machine(stage, group, b) {
         on[g] = Math.max(on[g], s);
         if (u > 0.8) on[(g + 1) % STAGES] = Math.max(on[(g + 1) % STAGES], s * (u - 0.8) * 5);
       }
-      run.send();
+      for (let k = 0; k < SHOWN; k++) { stood[k] += ((k < answers - many ? 1 : 0) - stood[k]) * soft(0.4); line.put(k, -47.6 + k * 1.05, y + 0.5, -19.3, stood[k] < 0.01 ? 0 : 0.46 * stood[k]); }
+      run.send(); line.send();
       const calm = 1 - 0.3 * smooth(20, 60, many);   // a whole field at work is not to glare
       on.forEach((v, g) => { lit[g] += (v * calm - lit[g]) * soft(0.28); for (let k = 0; k < MOST; k++) b.tint(tiles[g * MOST + k], 'wait', 'work', lit[g]); });
       b.send();
