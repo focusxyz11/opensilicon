@@ -56,7 +56,7 @@ export function createKeep(stage, kit) {
   b.done();
 
   const to = { skin: SKIN, way: WAY }, now = { ...to };
-  let high = TALL[1], phone = false, tight = false, close = null, w = 0, drawn = '', known = '', out = null;
+  let high = TALL[1], phone = false, low = false, tight = false, close = null, w = 0, drawn = '', known = '', out = null;
   const whole = x => [x - VESSEL.half, x + VESSEL.half, VESSEL.low, high, -DEEP + 8, 0];
   let stands = true;
   const law = () => { const k = `${to.skin}|${to.way}`; if (k !== known) { known = k; const r = runEngine(keep, to); out = r.values; stands = r.passes; } return out; };
@@ -87,7 +87,8 @@ export function createKeep(stage, kit) {
     const [x0, y0, right_, y1] = room, x1 = right_ + (small ? 0 : 130 * away);   // beside the page the room keeps a place for names at the right, and here none stands there
     high = small ? TALL[1] : mix(...TALL, smooth(250, 340, y1 - y0));
     draw();
-    const pad = small ? [6, 42, -24, -40] : [30, 48, -30, -22], left = SLOW - ENDS - 8, right = FAST + 39, points = [left, right].flatMap(x => [[x, GROUND, 0], [x, high, 0], [x, GROUND, -DEEP]]);
+    low = !small && y1 - y0 < 300;   // in a low room the names stand beside the vessels, or on the one that is always full, and all of it is larger
+    const pad = small ? [6, 42, -24, -40] : low ? [110, 14, -30, -22] : [30, 48, -30, -22], left = SLOW - ENDS - 8, right = FAST + 39, points = [left, right].flatMap(x => [[x, GROUND, 0], [x, high, 0], [x, GROUND, -DEEP]]);
     const f = fit(points, [(left + right) / 2, 62, -DEEP / 2], 0.13, small ? 0.1 : 0.17, [x0 + pad[0], y0 + pad[1], x1 + pad[2], y1 + pad[3]], { size, unit });
     phone = small; tight = f.px < 1.7;
     return { by: 1, span: f.span / wider, center: f.center, tilt: f.tilt, turn: f.turn, aside: f.aside, alone: 1, turns: 0.6 };
@@ -109,19 +110,19 @@ export function createKeep(stage, kit) {
     if (!hit?.id) return null;
     return { ...part('switch', hit.id, v, 'adds'), boxes: hit.id === 'fast' ? [] : boxesOf(hit.id), proud: 0.4, whole: near_(hit.id), ...(hit.id === 'pull' ? { act: { do: acts.skin.do } } : ACT[hit.id] ? { act: ACT[hit.id] } : {}) };   // the gate answers a click at once
   }
-  /* the hand takes an end, and the way gets longer or shorter by both: the edge goes where the hand goes */
+  /* the hand takes an end, and the way gets longer or shorter by both. The end goes a third as far as the hand, for between the best way and one that keeps nothing lie a few nm */
   function grab({ o, d }) {
     const hit = under(o, d), is = hit?.id ?? hit?.over, x = r => r.o[0] - r.d[0] * r.o[2] / r.d[2];
     if (!['from', 'to', 'atoms', 'walls'].includes(is)) return null;
     const side = hit.x < SLOW ? -1 : 1, from = x({ o, d }), way = to.way;
-    return r => bound('way', way + side * 2 * (x(r) - from));
+    return r => bound('way', way + side * 2 / 3 * (x(r) - from));
   }
   const said = () => keepNumbers(to.skin, to.way);
   function labels() {
     if (!w) return [];
-    const s = said(), names = labelsOf('switch', 'adds'), l = (id, text, at, more) => ({ id, text, at, w, ...more }), fill = (k, f) => word(`adds.keep.${k}`, f), out = tight ? 10 : 0;
+    const s = said(), names = labelsOf('switch', 'adds'), l = (id, text, at, more) => ({ id, text, at, w, ...more }), fill = (k, f) => word(`adds.keep.${k}`, f), out = tight ? 10 : 0, top = x => (low ? { at: [x - VESSEL.half, high - 14, 0], left: true } : {});
     return [
-      l('store', fill(phone ? 'storeShort' : 'store', s), [STORE, high, 0]), l('wire', fill('wire', s), [WIRE, high, 0]), l('fast', fill(tight ? 'fastShort' : 'fast'), [OTHER, high, 0]),
+      l('store', fill(phone ? 'storeShort' : 'store', s), [STORE, high, 0], top(STORE)), l('wire', fill('wire', s), [WIRE, high, 0], top(WIRE)), l('fast', fill(tight ? 'fastShort' : 'fast'), [OTHER, high, 0], low ? { at: [OTHER, (VESSEL.low + high) / 2, 0], on: true } : {}),
       l('pull', names.gate, [SLOW, now.skin + GATE, 0]), l('skin', fill('skin', s), [SLOW, now.skin / 2, 0], tight && !close ? { is: 'does', do: acts.skin.do } : {}),   // on a small page it covers the gate, so a click on it does what the gate does
       l('from', names.from, [SLOW - FOOT - out, -SUNK, 0], { down: true }), l('to', names.to, [SLOW + FOOT + out, -SUNK, 0], { down: true })
     ];

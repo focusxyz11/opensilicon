@@ -205,7 +205,7 @@ export default {
     guests: { do: 'Put in guests', name: 'Guests in each sheet of a switch', with: 'Guests: {guests}', tells: 'Lowest voltage {now}, not {was}' },
     high: { do: 'Pile it higher', name: 'How high the piles are' },
     ways: { name: 'Ways down from each bank', with: 'With {ways} ways' },
-    reach: { do: 'Make the way shorter', name: 'How long the way under the gate is', tells: '≈ Writing numbers back takes {back} of its time' },
+    reach: { do: 'Change the way’s length', name: 'How long the way under the gate is', tells: '≈ Writing back takes {back} of its time' },
     glass: { name: 'How thick the skin under the gate is', tells: 'A skin so thin does not last' },
     daring: { do: 'Make it daring', name: 'How daring it chooses' },
     carries: { do: 'Change the cooler', name: 'What the cooler carries' },
