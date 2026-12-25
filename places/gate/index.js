@@ -29,7 +29,7 @@ const ROW = SIZE.rowPitch;                 // the p switches are one row in fron
 const STRIPS = [0, SIZE.gatePitch], X_L = -SIZE.gatePitch / 2, X_M = SIZE.gatePitch / 2, X_R = SIZE.gatePitch * 1.5;
 const track = k => BARED - SIZE.wirePitch * 0.25 + k * SIZE.wirePitch;   // the lowest wiring layer's tracks (places/chip keeps the same step)
 const Z_GND = track(4), Z_B = track(6), Z_A = track(7), Z_OUT = Z_A, Z_SUP = track(9);   // the first input and the output share a track, end to end
-const HIGH = 32, DROP = 14;                // Idea: the ground side's height, and how far below it the supply side lies at the highest supply
+const HIGH = 32, DROP = 14, FOOT = HIGH - DROP - 9;   // Idea: the ground side's height, how far below it the supply side lies at the highest supply, and the paper's foot
 const H1 = -38, H2 = -13, H3 = 27;         // Idea: where the hills stand: two one after the other, then two side by side
 const ON = [-LANE / 2, -LANE * 1.5];       // Idea: the middle of each lane, front and back: the first input's, the other's
 
@@ -41,11 +41,12 @@ export const view = {
     idea: { span: 158, center: [0, 35, -10], tilt: 0.34, turn: 0.2 }
   }
 };
-/* what the page has to have room for (places/gate/hand.js fits it): from Cutaway to Larger than life the cell with its two rails, at
-   Idea the paper with both its beams. Points, and the middle of them */
+/* what the page has to have room for (places/gate/hand.js fits it): at Cutaway and at Larger than life the cell with its two
+   rails, each at the height it is cut at, at Idea the paper with both its beams. Points, and the middle of them */
+const cellAt = y => ({ center: [X_M, y, ROW * 0.6], points: [-84, 128].flatMap(x => [Z_GND - 9, Z_SUP + 6].map(z => [x, y, z])) });
 export const HOLDS = {
-  cell: { center: [X_M, 44, ROW * 0.6], points: [-84, 128].flatMap(x => [Z_GND - 9, Z_SUP + 9].map(z => [x, 44, z])) },
-  idea: { center: [0, 42, -LANE], points: [[-80, HIGH + 9, -2 * LANE], [-80, HIGH - DROP - 12, 0], [80, HIGH - DROP + 6, -2 * LANE], [80, HIGH - DROP - 12, 0], [H1, 81, -LANE], [H3, 85, -LANE]] }
+  cell: cellAt(lidHeight(sizesAt(0), 1)), bent: cellAt(lidHeight(sizesAt(1), 1)),
+  idea: { center: [0, 42, -LANE], points: [[-80, HIGH + 9, -2 * LANE], [-80, FOOT, 0], [80, HIGH - DROP + 6, -2 * LANE], [80, FOOT, 0], [H1, 70, ON[0]], [H2, 80, ON[1]], [H3, 73, ON[1]]] }
 };
 /* what of the ground belongs to the gate: a part at x along the current and z along the strips */
 const isOurs = (x, z) => x > X_L - 12 && x < X_R + 12 && z > -36 && z < ROW + 22;
@@ -208,7 +209,7 @@ export function createGate(stage, kit, marks) {
 
       /* the idea: the paper in two lanes, and each input as a beam that presses one hill down as it lets the other up */
       const grow = smooth(0.35, 0.8, melt), sheet = smooth(0.45, 0.95, melt);
-      papers.forEach((q, i) => q.set(x => profileAt(x, hillsNow[i]), HIGH - DROP - 12, sheet));
+      papers.forEach((q, i) => q.set(x => profileAt(x, hillsNow[i]), FOOT, sheet));
       beams.forEach(({ bar, feet }, i) => {
         bar.visible = grow > 0.01;
         const at = feetOf(i), z = ON[i], tops = at.map(([, y]) => y + 5 + LONG[i]);
@@ -225,9 +226,9 @@ export function createGate(stage, kit, marks) {
 
   const said = r => (r === 'neither' ? word('lab.numbers.neither') : r);
   /* once something is taken away its name says what the output makes of that, close to it */
-  const cutOf = k => (out[k] ? { text: word(`gate.labels.${k === 'n' || k === 'p' ? 'oneOut' : 'wayOut'}`, { bit: said(reads(soft)) }), at: [k === 'n' || k === 'p' ? STRIPS[1] : X_L, lidHeight(sizesAt(0), 1), { n: 0, p: ROW, ground: Z_GND + 9, supply: Z_SUP - 9 }[k]], on: true } : {});
+  const cutOf = k => (out[k] ? { text: word(`gate.labels.${k === 'n' || k === 'p' ? 'oneOut' : 'wayOut'}`, { bit: said(reads(soft)) }), at: [k === 'n' || k === 'p' ? STRIPS[1] : X_L, lidHeight(sizesAt(1), 1), { n: 0, p: ROW, ground: Z_GND + 9, supply: Z_SUP - 9 }[k]], on: true } : {});
   function labels(w) {
-    const t = sizesAt(0), up = t.rise + t.contact + t.wire, cut = lidHeight(t, 1), plain = { supply: V_TOP, level: soft, middle: half, h1: 0, h2: 0, h3: 0 };
+    const t = sizesAt(0), up = t.rise + t.contact + t.wire, cut = lidHeight(t, 1), bent = lidHeight(sizesAt(1), 1), plain = { supply: V_TOP, level: soft, middle: half, h1: 0, h2: 0, h3: 0 };
     const name = (id, fill) => ({ id, text: word(`gate.labels.${id}`, fill) }), foot = (i, j) => feetOf(i)[j][1] + 5;
     return [
       { ...name('inputs'), at: [-66, up, (Z_A + Z_B) / 2], w: w.real },
@@ -240,18 +241,18 @@ export function createGate(stage, kit, marks) {
       { ...name('supply'), at: [-60, cut, Z_SUP], w: w.cutaway, on: true },
       { ...name('n'), at: [X_M, cut, 0], w: w.cutaway, on: true },
       { ...name('p'), at: [X_M, cut, ROW + 6], w: w.cutaway, on: true },
-      { ...name('ground'), at: [-60, cut, Z_GND], w: w.larger, on: true, ...cutOf('ground') },
-      { ...name('supply'), at: [-60, cut, Z_SUP], w: w.larger, on: true, ...cutOf('supply') },
-      { ...name('inputs'), at: [-62, cut, (Z_A + Z_B) / 2], w: w.larger, on: true },
-      { ...name('out'), at: [100, cut, Z_OUT], w: w.larger, on: true },
-      { ...name('n'), at: [X_M, cut, -12], w: w.larger, on: true, ...cutOf('n') },
-      { ...name('p'), at: [X_M, cut, ROW - 4], w: w.larger, on: true, ...cutOf('p') },
-      { ...name('ground0'), at: [-60, profileAt(-60, plain) + 3, -LANE], w: w.idea },
-      { ...name('wireReads'), at: [7, profileAt(7, plain) - 7, 0], w: w.idea, down: true },
-      { ...name('supply1'), at: [62, profileAt(62, plain) + 9, -LANE], w: w.idea },
-      /* the first beam has its name at its own end, the second one farther along, where it lies over the first however the two are tipped */
-      { ...name('one'), at: [H1, foot(0, 0) + LONG[0] + 1, ON[0]], w: w.idea },
-      { ...name('other'), at: [9, mix(foot(1, 0), foot(1, 1), (9 - H2) / (H3 - H2)) + LONG[1] + 1, ON[1]], w: w.idea }
+      { ...name('ground'), at: [-60, bent, Z_GND], w: w.larger, on: true, ...cutOf('ground') },
+      { ...name('supply'), at: [-60, bent, Z_SUP], w: w.larger, on: true, ...cutOf('supply') },
+      { ...name('inputs'), at: [-62, bent, (Z_A + Z_B) / 2], w: w.larger, on: true },
+      { ...name('out'), at: [100, bent, Z_OUT], w: w.larger, on: true },
+      { ...name('n'), at: [X_M, bent, -12], w: w.larger, on: true, ...cutOf('n') },
+      { ...name('p'), at: [X_M, bent, ROW - 4], w: w.larger, on: true, ...cutOf('p') },
+      { ...name('ground0'), at: [-60, profileAt(-60, plain), -LANE], w: w.idea },
+      { ...name('wireReads'), at: [7, profileAt(7, plain) - 6.5, 0], w: w.idea, on: true },
+      { ...name('supply1'), at: [62, profileAt(62, plain), -LANE], w: w.idea },
+      /* each beam has its name at its free end: the first one's over it, the second one's beside it, where it takes none of the height */
+      { ...name('one'), at: [H1, foot(0, 0) + LONG[0] - 1, ON[0]], w: w.idea },
+      { ...name('other'), at: [H3 + 3, foot(1, 1) + LONG[1], ON[1]], w: w.idea, on: true, beside: true }
     ];
   }
   function bars(w) {
@@ -260,6 +261,13 @@ export function createGate(stage, kit, marks) {
   }
   /* what the output wire reads now, and how full it is */
   const output = () => ({ reads: reads(soft), full: soft });
+
+  /* the boxes of one beam: its two feet and stems, and the bar */
+  const beamOf = i => {
+    const [a, b] = feetOf(i), z = ON[i], rise = LONG[i] + 5, long = b[0] - a[0], y = t => mix(a[1], b[1], t) + rise;   // the bar leans, so it is said in short pieces
+    return [...[a, b].flatMap(([x, h]) => [[x - 4.5, x + 4.5, h + 0.4, h + 5.4, z - 4.5, z + 4.5], [x - 0.45, x + 0.45, h + 5, h + rise, z - 0.45, z + 0.45]]),
+      ...[0, 1, 2, 3, 4, 5].map(k => { const t = k / 6, u = (k + 1) / 6; return [a[0] + long * t - (k ? 0 : 3), a[0] + long * u + (k < 5 ? 0 : 3), Math.min(y(t), y(u)) - 1.1, Math.max(y(t), y(u)) + 1.1, z - 2.5, z + 2.5]; })];
+  };
 
   /* what lies under the pointer; every part of it that does something flips one of the inputs */
   function pick(o, d, v) {
@@ -270,8 +278,8 @@ export function createGate(stage, kit, marks) {
       if (hit) return { ...part('gate', ['groundRail', 'supplyRail', 'input', 'input', 'output'][hit.i], v), boxes: hit.i === 1 ? [] : [parts.copper[hit.i]], proud: 0.8, act: hit.i === 2 || hit.i === 3 ? flip(hit.i - 2) : null };
       return null;
     }
-    if (level > 2.5) {
-      const hit = first(o, d, [[H1 - 6, H2 - 7, 12, 60, -2 * LANE, 1], [H2 - 7, 8, 12, 74, -2 * LANE, 1], [8, H3 + 12, 12, 78, -LANE, 1], [8, H3 + 12, 12, 78, -2 * LANE, -LANE]]);
+    if (level > 2.5) {   // the beam itself, or else what lies about it
+      const beam = first(o, d, [0, 1].flatMap(beamOf)), hit = beam ? { i: beam.i < 10 ? 0 : 1 } : first(o, d, [[H1 - 6, H2 - 7, 12, 60, -2 * LANE, 1], [H2 - 7, 8, 12, 74, -2 * LANE, 1], [8, H3 + 12, 12, 78, -LANE, 1], [8, H3 + 12, 12, 78, -2 * LANE, -LANE]]);
       return hit ? { ...part('gate', 'beam', v), boxes: [], act: tip(hit.i % 2) } : null;
     }
     const s = sizesAt(level > 1.5 ? 1 : 0), y = lidHeight(s, 1), p = onLevel(o, d, y);
@@ -296,12 +304,7 @@ export function createGate(stage, kit, marks) {
     const box = (id, name, boxes, act) => ({ id, name, boxes, at: middle(boxes), act }), round = (id, name, x) => ({ id, name, at: [x, levelOf(x), -LANE], r: 14 });
     const flip = { flip: 0 }, w = parts, rail = b => within(b, [X_M - 160, X_M + 160, -1e3, 1e3, -1e3, 1e3]);
     if (at > 2.5) {
-      const beam = i => {
-        const [a, b] = feetOf(i), z = ON[i], rise = LONG[i] + 5, long = b[0] - a[0], y = t => mix(a[1], b[1], t) + rise;   // the bar leans, so it is said in short pieces
-        return [...[a, b].flatMap(([x, h]) => [[x - 4.5, x + 4.5, h + 0.4, h + 5.4, z - 4.5, z + 4.5], [x - 0.45, x + 0.45, h + 5, h + rise, z - 0.45, z + 0.45]]),
-          ...[0, 1, 2, 3, 4, 5].map(k => { const t = k / 6, u = (k + 1) / 6; return [a[0] + long * t - (k ? 0 : 3), a[0] + long * u + (k < 5 ? 0 : 3), Math.min(y(t), y(u)) - 1.1, Math.max(y(t), y(u)) + 1.1, z - 2.5, z + 2.5]; })];
-      };
-      return [{ ...box('beam', ['one', 'other'], [0, 1].flatMap(beam)), entire: true, act: { ...tip(1), says: () => word('gate.does.tip') } }, round('output', 'wireReads', 7), round('groundRail', 'ground0', -61), round('supplyRail', 'supply1', 56)];
+      return [{ ...box('beam', ['one', 'other'], [0, 1].flatMap(beamOf)), entire: true, act: { ...tip(1), says: () => word('gate.does.tip') } }, round('output', 'wireReads', 7), round('groundRail', 'ground0', -61), round('supplyRail', 'supply1', 56)];
     }
     if (at < 0.5) return [
       box('input', 'inputs', [w.copper[2], w.copper[3], w.contact[5], w.contact[6]], flip), box('output', 'out', [w.copper[4], w.contact[0], w.contact[1]]),

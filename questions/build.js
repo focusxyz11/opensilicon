@@ -81,7 +81,7 @@ export default {
     const stop = o.made.findIndex(m => m.how && !m.works), gold = o.made.findIndex(m => m.better > 0);
     o.made.forEach((m, k) => {
       const x = X(k) + q / 2, y = Y[k] + q + 7, near = clamp(x, B.x + 58, B.x + B.w - 58);   // a longer name stays on the page
-      if (k === stop) { lab(near, y, say('labels.broken'), 'c', true, P.hot); lab(near, y + 16, say('labels.nothing'), 'c', true, P.hot); }
+      if (k === stop) { lab(near, y, say(wide ? 'labels.broken' : 'labels.toomuch'), 'c', true, P.hot); lab(near, y + 16, say('labels.nothing'), 'c', true, P.hot); }
       else { lab(x, y, k ? whole(m.parts) : say('labels.first', { n: FIRST }), 'c', !k || k === LINE - 1, m.never ? P.quiet : null); if (k === gold) lab(near, y + 16, say('labels.better'), 'c', true, '#a06a14'); }
     });
     lab(g0, goal - 20, say('labels.goal'), 'l', false, P.accent);
