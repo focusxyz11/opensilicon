@@ -29,6 +29,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = t => t * t * (3 - 2 * t);
 const LINE = 0.36;   // how far down the page the eye is taken to be reading
+const asSentence = t => `${t[0].toUpperCase()}${t.slice(1)}.`;
 const ramp = (a, b, x) => ease(clamp((x - a) / (b - a), 0, 1));
 
 /* a sentence as nodes: words tied to names, numbers to pull, numbers to read */
@@ -116,6 +117,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   for (const f of FACTS) { const p = el('p'), a = el('a', '', f.source); a.href = f.url; a.target = '_blank'; a.rel = 'noopener'; a.dataset.cited = ''; p.append(el('span', '', word(`lab.facts.${f.id}`)), ': ', a, ', ', el('span', '', word('lab.page.checked', { date: f.verified })), '.'); cited.append(p); }
   last.append(cited);
 
+  const takes = new Map();   // what one word takes at a layer of today's machine, as it is or as a hand changed it: said over its chapter
   const ask = q => { const b = button('big', '', () => onAsk(q)); b.append(el('span', '', word(`questions.${q}.ask`))); return b; };
   function build(a) {
     const s = el('section', 'claim'), said = wordsAt(a.address);
@@ -127,7 +129,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       if (part) h.append(el('p', '', word('lab.page.another')));
       h.append(el('h2', '', part ? word(`${a.machine}.rail`) : word(`${a.place}.rail`)), el('p', '', part ? word(`${a.machine}.line`) : lineOf(a.place, a.machine)));
       /* and what one word takes here: read from chapter to chapter, the thread that joins them */
-      if (a.level === STACK && a.place !== 'whole') { const t = takesOf(a.place, a.machine), p = el('p', 'takes'), b = el('b'); b.append(phrase(t.much)); p.append(b, ' ', phrase(t.of)); h.append(p); }
+      if (a.level === STACK && a.place !== 'whole') { const p = el('p', 'takes'), say = as => { if (p.dataset.as === as) return; p.dataset.as = as; const t = takesOf(a.place, a.machine, {}, as), b = el('b'); b.append(phrase(t.much)); p.replaceChildren(b, ' ', phrase(t.of)); }; say('takes'); if (a.machine === 'today') takes.set(a.place, say); h.append(p); }
       s.append(h);
     }
     s.append(el('p', 'page-where', standingOf(a).join(' · ')));
@@ -140,7 +142,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     /* what else is in the picture, by name */
     const told_ = new Set([said.lead, ...said.body, said.turn ?? ''].flatMap(t => touches({ t }))), more = a.follow ? [] : thingsAt(a.address).filter(id => !told_.has(id)).map(id => [id, part(a.place, id, {}, a.machine).name]).filter(([, n]) => !n.includes('{'));
     if (more.length) { const p = el('p', 'page-also', word('lab.page.also')); p.append(' '); more.forEach(([id, n], k) => p.append(...(k ? [', '] : []), phrase(`[[${n}|${id}]]`))); p.append('.'); s.append(p); }
-    const asks = el('div', 'asks');
+    const asks = el('div', 'page-asks');
     asks.append(el('p', '', word('lab.page.asks')));
     said.asks.forEach((text, k) => asks.append(button('', text, () => go(a.leads[k]))));
     s.append(asks);
@@ -252,7 +254,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     e.append(inside);
     fillIn(e, { ...values, ...t.fill }, state);
     refs.forEach(r => r.classList.add('open'));
-    const at = refs[0]?.parentElement ?? (was?.isConnected ? was : null) ?? s.querySelector('.page-also') ?? s.querySelector('.asks').previousElementSibling;
+    const at = refs[0]?.parentElement ?? (was?.isConnected ? was : null) ?? s.querySelector('.page-also') ?? s.querySelector('.page-asks').previousElementSibling;
     at.after(e);
     story = { address: t.address, id: t.id, e, fill: t.fill };
     const high = e.offsetHeight, top = e.offsetTop - page.scrollTop, H = page.clientHeight, line = (refs.find(r => r.getBoundingClientRect().top > 0) ?? refs[0] ?? e).getBoundingClientRect().top - page.getBoundingClientRect().top;
@@ -315,7 +317,12 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       }, still ? 0 : 170);
     },
     /* the numbers, at the world's state */
-    values(v, s) { values = v; state = s; fill(lead); fill(page); if (story) fillIn(story.e, { ...v, ...story.fill }, s); },
+    /* yours: what a hand changed in today's machine, { layers: at which, says: what }, or null: it is said over those chapters, and at the whole stack */
+    values(v, s, yours) {
+      values = v; state = s; fill(lead);
+      for (const [place, say] of takes) say(yours?.layers.includes(place) ? 'changed' : 'takes');
+      { const [h, l] = ['h3', '.page-lead'].map(q => sections.get(HOME).querySelector(q)), says = yours?.says ?? ''; if (l.dataset.says !== says) { l.dataset.says = says; h.textContent = says ? word('lab.frame.yours') : wordsAt(HOME).name; l.replaceChildren(phrase(says ? asSentence(says) : wordsAt(HOME).lead)); } }
+      fill(page); if (story) fillIn(story.e, { ...v, ...story.fill }, s); },
     /* the thing that stands forward, or null: while reading, its story opens in the text */
     tellThing: tellHere,
     /* whether the reader has gone on past a story that was in sight */
@@ -340,7 +347,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     yours(text, building) {
       now.classList.toggle('for-one', !!building);
       if (text === yoursNow) return;
-      yoursNow = text; name.textContent = text ? word('lab.frame.yours') : saidName; mineIs.hidden = !text; now.classList.toggle('yours', !!text); if (text) mineIs.textContent = `${text[0].toUpperCase()}${text.slice(1)}.`;
+      yoursNow = text; name.textContent = text ? word('lab.frame.yours') : saidName; mineIs.hidden = !text; now.classList.toggle('yours', !!text); if (text) mineIs.textContent = asSentence(text);
     },
     /* who needs a machine, { who } and, once it is taken up, how this one serves them, { met, asks }: at the whole stack, and at a layer; or null */
     need(home, layer) { needs.tell(home, layer); now.classList.toggle('comes', !!home); },

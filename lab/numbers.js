@@ -91,7 +91,7 @@ const flowNumbers = (answers, chips = PULL.chips.start) => {
     flowInside: String(a('inside')), flowRoad: ROAD.toFixed(1), flowLine: `${f('chips-in-strips', 'line')} nm`, nextHolds: `${f('the-next-row', 'holds')} MB`, nextWords: f('the-next-row', 'words').toLocaleString('en-US'), rowWords: String(f('words-from-a-row', 'words')), eachFlows: aSecond(w.words), takesFlows: say('joules', joules(w.energy)), costFlows: judged(MEASURES.find(m => m.id === 'cost'), w).said.replace('≈ ', ''), timesFlows: String(Math.round(waitAt(1, 3).words / waitAt(1).words)) };
 };
 /* what the chips of that machine keep and do, for so many answers (engines/spread.js), and one field of adders in one of them, for so many words at once */
-const inFlow = (answers, chips, words = 1) => { const s = runEngine(spread, { answers, chips }).values, o = runEngine(onward, { words }).values, percent = v => `${Math.round(100 * v)}%`; return { mindTakes: percent(s.mind), saidTakes: percent(s.said), asked: String(answers), work: String(s.work), wait: String(chips - s.work), beats: String(o.beats), used: String(o.used), rows: String(ROWS), atWork: String(ROWS) }; };
+const inFlow = (answers, chips, words = 1) => { const s = runEngine(spread, { answers, chips }).values, o = runEngine(onward, { words }).values, percent = v => `${Math.round(100 * v)}%`; return { mindTakes: percent(s.mind), saidTakes: percent(s.said), asked: String(answers), chipsWork: String(s.work), chipsWait: String(chips - s.work), beats: String(o.beats), used: String(o.used), rows: String(ROWS), rowsWork: String(ROWS) }; };
 /* a field of adders that hand on (engines/onward.js): the beats one answer takes to cross the drawn one, and Google's */
 const onwardNumbers = () => { const f = k => figure('handed-on', k).value, least = CHIPS[0]; return { flowLeast: say('chips', least), flowMind: `${figure('one-mind', 'size').value} GB`, groups: String(STAGES), inGroup: String(least / STAGES), flowOthers: String(least - least / STAGES), ...inFlow(1, least), oneBeats: String(runEngine(onward).values.beats), tpuRows: String(f('rows')), tpuBeats: String(runEngine(onward, { rows: f('rows'), along: f('along') }).values.beats), field: String(ROWS * ALONG) }; };
 /* one row of it (engines/bank.js), all of it used, and as little as can be */
@@ -114,7 +114,7 @@ const tripNumbers = () => {
 const HOT = 125;   // °C: the hottest run of the measured switch
 const fixed = () => {
   const s = runEngine(sky130, { temperature: 27 }).values, hot = runEngine(sky130, { temperature: HOT }).values, f = runEngine(fetch).values, x = s.on * 1e6 / s.off, e = Math.floor(Math.log10(x));
-  return {
+  return [{
     pitch: nm('gatePitch'), glen: nm('gateLength'), thick: nm('sheetThick'), m0: nm('m0Pitch', 'intel-4-wiring'),
     on: `${Math.round(s.on)} µA`, off: `${s.off.toFixed(2)} pA`, ratio: say('times', `${(x / 10 ** e).toFixed(1)} × 10${sup(e)}`),
     floor: `${runEngine(swing, { temperature: 300.15 }).values.swing.toFixed(1)} mV`,
@@ -122,10 +122,9 @@ const fixed = () => {
     start: volts(V_START), gates: String(sig2(runEngine(wire).values.gates)),
     transistors: say('billions', figure('nvidia-h100', 'transistors').value), die: `${figure('nvidia-h100', 'die').value} mm²`, clusters: String(figure('nvidia-gh100-plan', 'clusters').value), cores: String(figure('nvidia-gh100-plan', 'cores').value), boxPower: `${figure('nvidia-dgx-h100', 'power').value} kW`, sumsGrew: String(figure('sums-and-road', 'sums').value), roadGrew: String(figure('sums-and-road', 'road').value), cell: `${figure('silicon-crystal', 'cell').value.toFixed(2)} nm`, cells: String(Math.round(SIZE.sheetThick / figure('silicon-crystal', 'cell').value)),
     behindSag: `more than ${figure('power-from-behind', 'sag').value}%`, behindFaster: `${figure('power-from-behind', 'faster').value}%`,
-    ...addsNumbers(), ...onwardNumbers(), ...wordNumbers(), ...tinyMind(), ...boxNumbers(), ...freeNumbers(), ...smallNumbers(), ...tripNumbers(),
     sram: String(sig2(f.onChip)), dram: sig2(f.outside).toLocaleString('en-US'),
     skin: (BENT.oxide / SIZE.oxide).toFixed(1), sheets: (BENT.sheetThick / SIZE.sheetThick).toFixed(1)
-  };
+  }, addsNumbers(), onwardNumbers(), wordNumbers(), tinyMind(), boxNumbers(), freeNumbers(), smallNumbers(), tripNumbers()];
 };
 /* the chip cut open (places/die/cut.js): how high its layer of switches is, how many layers of atoms that is, and against the
    silicon under it; the same of all its wires with them; and how much further apart the top wires stand than the lowest */
@@ -196,14 +195,15 @@ export const needOf = v => runEngine(flip, { supply: v }).values.heat;
    luckiest and the unluckiest chip } */
 /* how long a gate takes at a voltage, in words, against its fastest */
 const slowness = supply => { const n = runEngine(adder, { supply: Math.max(V_LOW, Math.min(V_TOP, supply)) }).values.longer; return n < 1.05 ? say('asFast') : say('timesLong', n < 10 ? n.toFixed(1) : String(Math.round(n))); };
-export const valuesAt = s => ({
-  lightFar: `${Math.round(runEngine(trip, { far: STRETCH, supply: Math.max(V_LOW, Math.min(V_TOP, s.supply)) }).values.ns * LIGHT / 1e7)} cm`,
-  slowness: slowness(s.supply), toOpen: count(runEngine(oneWord, { supply: 1 }).values.electrons * s.supply),
-  ...waitWords(s.answers ?? 1, s.change), ...beneathNumbers(s.answers ?? 1, s.high, s.ways), ...flowNumbers(s.answers ?? 1, s.chips), ...drawn(s.answers ?? 1, s.change), ...judgedAs(s.answers ?? 1), ...packNumbers(s.change), ...keptNumbers(s.change), ...idleOf(s.answers ?? 1, s.change),
-  ...(kept ??= fixed()), ...Object.fromEntries(Object.entries(jobAt(s.far ?? 1)).map(([k, v]) => [k, share(v)])),
-  ...keepNumbers(s.glass, s.reach),
-  ...(s.alive === 0 ? { allNow: '0', words: '0' } : {}),   // where no chip works any more, nothing is written
-  batch: String(s.batch ?? 1), least: s.least ? `${Math.round(needOf(s.least))}%` : '', most: s.most ? `${Math.round(needOf(s.most))}%` : '', alive: String(s.alive), heat: `${s.heat.toFixed(0)}%`,
+/* every number in its group; no two of them have one name, or one place would say the other's (tests/words.test.js) */
+export const groupsAt = s => [
+  { lightFar: `${Math.round(runEngine(trip, { far: STRETCH, supply: Math.max(V_LOW, Math.min(V_TOP, s.supply)) }).values.ns * LIGHT / 1e7)} cm`,
+    slowness: slowness(s.supply), toOpen: count(runEngine(oneWord, { supply: 1 }).values.electrons * s.supply) },
+  waitWords(s.answers ?? 1, s.change), beneathNumbers(s.answers ?? 1, s.high, s.ways), flowNumbers(s.answers ?? 1, s.chips), drawn(s.answers ?? 1, s.change), judgedAs(s.answers ?? 1), packNumbers(s.change), keptNumbers(s.change), idleOf(s.answers ?? 1, s.change),
+  ...(kept ??= fixed()), Object.fromEntries(Object.entries(jobAt(s.far ?? 1)).map(([k, v]) => [k, share(v)])),
+  keepNumbers(s.glass, s.reach),
+  { batch: String(s.batch ?? 1), least: s.least ? `${Math.round(needOf(s.least))}%` : '', most: s.most ? `${Math.round(needOf(s.most))}%` : '', alive: String(s.alive), heat: `${s.heat.toFixed(0)}%`,
   reads: s.reads === 'neither' ? say('neither') : word('lab.numbers.bit', { bit: s.reads }),
-  room: word(s.passes ? 'lab.numbers.room' : 'lab.numbers.noRoom', { supply: volts(s.supply), switches: count(GOAL.copies) })
-});
+  room: word(s.passes ? 'lab.numbers.room' : 'lab.numbers.noRoom', { supply: volts(s.supply), switches: count(GOAL.copies) }) }
+];
+export const valuesAt = s => Object.assign({}, ...groupsAt(s), s.alive === 0 ? { allNow: '0', words: '0' } : {});   // where no chip works any more, nothing is written
