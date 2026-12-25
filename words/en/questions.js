@@ -221,7 +221,7 @@ export default {
     dare: 'Five copies that still write it, on 2% of the energy.',
     won: 'They write it, for {score}. Who gives the lessons?',
     lost: 'The red ones write something else.',
-    reads: { write: 'of 5 write it', energy: "of equal bodies' energy", lessons: 'lessons' },
+    reads: { write: 'of 5 write it', energy: 'of the energy of exact copies', lessons: 'lessons' },
     labels: { draw: 'draw here', copies: 'five copies, five bodies', row: 'taught by the one before', part: 'one arm, made five times', dear: 'They write it, but it takes too much.', gave: '{lessons} lessons and {energy} of the energy' },
     chip: 'We make a billion switches act alike, so that a program runs the same on every one. Acting alike is paid for in size, voltage and heat.',
     ai: 'Today one mind is trained once and copied a million times. Geoffrey Hinton has asked what happens if a machine is let to use its own body as it is: it could take far less, and what it knows would die with it.',

@@ -30,24 +30,25 @@ export default {
     const path = pts => { c.beginPath(); pts.forEach((p, k) => c[k ? 'lineTo' : 'moveTo'](...p)); c.closePath(); }, circle = Array.from({ length: 97 }, (_, k) => TURN * k / 96), dents = o.fingers.map((f, k) => [f.a, 0.09 * h.ease(`hot${k}`, f.is === 'crushes' ? 1 : 0)]), near = (a, b) => { const q = Math.abs(a - b) % TURN; return Math.min(q, TURN - q); }, edge = a => edgeAt(o.points, a) - dents.reduce((d, [b, deep]) => d + (deep ? deep * Math.exp(-((near(a, b) / 0.13) ** 2)) : 0), 0);
     /* the shadow stays on the ground */
     c.save(); c.translate(cx, cy); c.scale(1, tilt); const G = c.createRadialGradient(0, 0, s * 0.7, 0, 0, s * 2.05); G.addColorStop(0, `rgba(31,35,43,${0.2 - up * 0.3})`); G.addColorStop(1, 'rgba(31,35,43,0)'); c.fillStyle = G; c.beginPath(); c.arc(0, 0, s * 2.05, 0, 7); c.fill(); c.restore();
-    /* all of it is drawn in layers from below, each a little lighter and narrower: so it is round. The rim is a soft ring; a
-       finger grows out of it, is as thick as it is soft, and its end lies against whatever it meets */
+    /* all of it is drawn in layers from below, each a little lighter and narrower: so it is round. The hoop swells where
+       a finger grows out of it, and both are one; a finger ends round, is as thick as it is soft, and lies against whatever it meets */
     const R = HAND - CLOSE * (i.squeeze - SQUEEZE[0]), soft = bentOf(i.soft), fat = 0.085 + 0.115 * soft, bend = mix(...BENT, soft), high = 0.23, round = t => Math.sqrt(Math.max(0, 1 - ((t - 0.35) / 0.72) ** 2)), light = t => t ** 0.85;
-    const rim = (t, a0, a1) => { c.strokeStyle = css(tone(FLESH, light(t))); c.lineWidth = 0.085 * round(t) * s; c.lineCap = 'butt'; c.beginPath(); for (let k = 0; k <= 48; k++) c[k ? 'lineTo' : 'moveTo'](...at(mix(a0, a1, k / 48), R, mid + (t - 0.5) * 0.09)); c.stroke(); };
+    const LONG = 90, web = Array.from({ length: LONG + 1 }, (_, k) => { const a = Math.PI * k / LONG, by = side => Math.exp(-((Math.min(...o.fingers.map(f => near(side * a, f.a))) / 0.19) ** 2)); return [a, by(1), by(-1)]; });
+    const rim = (t, back) => { const k = round(t), z = mid + (t - 0.45) * Math.min(high, 0.08 + fat * 1.25), side = d => web.map(([a, p, q]) => at(back ? a : -a, R + (d ? 0.05 + (0.05 + fat * 0.6) * (back ? p : q) : -0.05 - (0.05 + fat * 0.7) * (back ? p : q)) * k, z)); c.fillStyle = css(tone(FLESH, light(t))); path([...side(1), ...side(0).reverse()]); c.fill(); };
     const shapes = o.fingers.map((f, k) => ({ ...f, k, slips: h.ease(`slips${k}`, f.is === 'slips' ? 1 : 0), hot: dents[k][1] / 0.09, end: h.ease(`end${k}`, f.is === 'slips' ? Math.max(f.told, f.edge + 0.1) : Math.max(edge(f.a), f.told), h.held ? 0.001 : 0.12), w: fat * (1 + 0.5 * soft * clamp(f.edge - f.told, 0, 0.6)) }));
     const finger = (f, t) => {
-      const { a, end, w } = f, k = round(t), tall = Math.min(high, 0.08 + w * 1.25), root = R + 0.2, N = 18, off = r => (f.k ? 0 : bend) * Math.sin(Math.PI * clamp((root - r) / (root - end), 0, 1)) ** 2, last = end + w * 0.7, put = (r, x) => at(a + x / Math.max(0.5, r), r, mid + (t - 0.45) * tall), side = [[], []], tip = [];
-      for (let j = 0; j <= N; j++) { const u = (j / N) ** 1.7, r = mix(root, last, u), wide = w * k * Math.sqrt(Math.max(0, 1 - Math.max(0, 1 - (root - r) / (w * 1.1)) ** 2)) * (0.92 + 0.14 * u); const slope = (off(r + 0.01) - off(r - 0.01)) / 0.02, n = Math.hypot(1, slope); for (const d of [0, 1]) side[d].push(put(r - (d ? 1 : -1) * wide * slope / n, off(r) + (d ? 1 : -1) * wide / n)); }
+      const { a, end, w } = f, k = round(t), tall = Math.min(high, 0.08 + w * 1.25), root = R, from0 = R + (0.07 + fat * 0.6) * k, N = 20, off = r => (f.k ? 0 : bend) * Math.sin(Math.PI * clamp((root - r) / (root - end), 0, 1)) ** 2, last = end + w * 0.7, put = (r, x) => at(a + x / Math.max(0.5, r), r, mid + (t - 0.45) * tall), side = [[], []], tip = [];
+      for (let j = 0; j <= N; j++) { const u = (j / N) ** 1.7, r = mix(from0, last, u), wide = w * k * Math.sqrt(Math.max(0, 1 - Math.max(0, 1 - (from0 - r) / Math.max(0.01, w * k)) ** 2)) * (0.92 + 0.14 * u); const slope = (off(r + 0.01) - off(r - 0.01)) / 0.02, n = Math.hypot(1, slope); for (const d of [0, 1]) side[d].push(put(r - (d ? 1 : -1) * wide * slope / n, off(r) + (d ? 1 : -1) * wide / n)); }
       for (let j = 1; j < 16; j++) { const u = j / 8 - 1, x = u * w * k; tip.push(put((f.slips > 0.5 ? end : clamp(edge(a + x / end), end - w * 0.25, end + w * 0.25)) + w * (1 - k) * 0.6 + w * 0.7 * (1 - Math.sqrt(1 - u * u)), x)); }
       const own = blend(tone(FLESH, light(t)), tone(PALE, light(t)), f.slips), G = c.createLinearGradient(...put(end, 0), ...put(mix(end, root, 0.8), 0)); G.addColorStop(0, css(blend(own, tone(HOT, light(t)), f.hot))); G.addColorStop(1, css(blend(own, tone(FLESH, light(t)), 0.8)));
       c.fillStyle = G; path([...side[0], ...tip, ...side[1].reverse()]); c.fill();
     };
     const back = shapes.filter(f => Math.sin(f.a) > 0), front = shapes.filter(f => Math.sin(f.a) <= 0);
-    for (let j = 0; j <= THICK; j++) { rim(j / THICK, 0, Math.PI); } for (let j = 0; j <= THICK; j++) { back.forEach(f => finger(f, j / THICK)); }
+    for (let j = 0; j <= THICK; j++) { rim(j / THICK, true); back.forEach(f => finger(f, j / THICK)); }
     /* the thing, in layers from below, each a little lighter: a pebble */
     for (let j = 0; j <= 24; j++) { const t = j / 24, k = Math.sqrt(1 - ((t - 0.375) / 0.72) ** 2 * 0.98); c.fillStyle = css(tone(THINGS[i.kind], t ** 0.7)); path(circle.map(a => at(a, edge(a) * k, t * thick))); c.fill(); }
     { const [x, y] = at(2.1, 0.3, thick), S = c.createRadialGradient(x, y, 0, x, y, s * 0.75); S.addColorStop(0, `rgba(255,255,255,${i.kind ? 0.42 : 0.22})`); S.addColorStop(1, 'rgba(255,255,255,0)'); c.save(); path(circle.map(a => at(a, edge(a) * 0.86, thick * 0.8))); c.clip(); c.fillStyle = S; c.fillRect(x - s, y - s, 2 * s, 2 * s); c.restore(); }
-    for (let j = 0; j <= THICK; j++) { rim(j / THICK, -Math.PI, 0); } for (let j = 0; j <= THICK; j++) { front.forEach(f => finger(f, j / THICK)); }
+    for (let j = 0; j <= THICK; j++) { rim(j / THICK, false); front.forEach(f => finger(f, j / THICK)); }
     if (i.kind === 1) {   // a fruit has a stalk, and a leaf on it
       const [x, y] = at(1.2, 0.12, thick); c.save(); c.lineCap = 'round'; c.fillStyle = 'rgba(40,20,35,0.28)'; c.beginPath(); c.ellipse(x, y, 0.17 * s, 0.09 * s, 0, 0, 7); c.fill(); c.strokeStyle = '#5b4632'; c.lineWidth = 0.055 * s; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x, y - 0.25 * s, x + 0.12 * s, y - 0.4 * s); c.stroke();
       c.fillStyle = '#6f8f5a'; c.beginPath(); c.moveTo(x + 0.03 * s, y - 0.22 * s); c.quadraticCurveTo(x + 0.25 * s, y - 0.5 * s, x + 0.62 * s, y - 0.28 * s); c.quadraticCurveTo(x + 0.32 * s, y - 0.08 * s, x + 0.03 * s, y - 0.22 * s); c.fill(); c.restore();
@@ -70,8 +71,8 @@ export default {
     h.hold('knows', { at: tip, by: [s / 6, s / 6], on: [tip[0] - 24, tip[1] - 24, 48, 48], to: (p, z) => { let d = (polar(p)[0] - FROM - z.knows * TURN) / TURN; d -= Math.round(d); z.knows = clamp(z.knows + clamp(d, -0.2, 0.2), 0, 1); } });
     g.knob(...tip);
     /* the finger in front, bent; and the rim, pulled in */
-    const f0 = shapes[0], root = R + 0.2, mr = (root + f0.end) / 2, knee = at(f0.a + bend / mr, mr), squeezeAt = r => clamp(SQUEEZE[0] + (HAND - r) / CLOSE, ...SQUEEZE);
-    h.hold('finger', { at: knee, by: [s / 24, s / 24], to: (p, z) => { const [x, y] = from(p), r = Math.hypot(x, y); z.soft = softAt(clamp((Math.atan2(x, Math.max(0.2, -y)) * r - BENT[0]) / (BENT[1] - BENT[0]), 0, 1)); z.squeeze = squeezeAt(2 * r - f0.end - 0.2); } });
+    const f0 = shapes[0], root = R, mr = (root + f0.end) / 2, knee = at(f0.a + bend / mr, mr), squeezeAt = r => clamp(SQUEEZE[0] + (HAND - r) / CLOSE, ...SQUEEZE);
+    h.hold('finger', { at: knee, by: [s / 24, s / 24], to: (p, z) => { const [x, y] = from(p), r = Math.hypot(x, y); z.soft = softAt(clamp((Math.atan2(x, Math.max(0.2, -y)) * r - BENT[0]) / (BENT[1] - BENT[0]), 0, 1)); z.squeeze = squeezeAt(2 * r - f0.end); } });
     g.knob(...knee);
     const side = at(0, R);
     h.hold('rim', { at: side, on: [side[0] - 26, side[1] - 30, 52, 60], by: [s / 40, 0], to: ([x], z) => { z.squeeze = squeezeAt((x - cx) / s); } });
