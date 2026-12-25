@@ -242,6 +242,11 @@ test('whoever needs a machine in the lab can have one with borrowed parts too, i
   const known = (who, n) => servedBy(who, 'cell', { answers: n }).asks.filter(a => !a.ok).map(a => a.now); assert.deepEqual(known('nurse', 14), ['nobody knows']); assert.ok(!servedBy('voice', 'cell+fold', { answers: 1, high: 8 }).met);
 });
 
+test('what this page calls its picture and its body is no name of a thing in the lab\'s own style', () => {
+  const app = read('../brain/app.js'), style = read('../kit/style.css').replace(/\/\*[\s\S]*?\*\//g, ''), mine = [...app.matchAll(/(?:world|body)\.classList\.(?:toggle|add)\('([\w-]+)'(?:, '([\w-]+)')?/g)].flatMap(m => [m[1], m[2]]).filter(Boolean);
+  assert.ok(mine.includes('pulls')); for (const c of new Set(mine)) assert.ok(!new RegExp(`(^|[},])\\s*\\.${c}\\s*[{,:]`, 'm').test(style), `.${c} is styled in kit/style.css: the whole picture would take that look`);
+});
+
 test('every word is whole, no number is typed into one, and every fact has a source', () => {
   const app = read('../brain/app.js') + read('../brain/parts.js'), known = new Set([...app.matchAll(/(\w+)(?=: |,| \}|\})/g)].map(m => m[1]));
   const walk = (o, at = '') => { for (const [k, v] of Object.entries(o)) { if (typeof v === 'object') { walk(v, `${at}${k}.`); continue; } assert.doesNotMatch(v.replace('for 1 on', ''), /\d/, `${at}${k} types a number`); for (const [, b] of v.matchAll(/\{(\w+)\}/g)) assert.ok(known.has(b), `${at}${k}: {${b}}`); } };
