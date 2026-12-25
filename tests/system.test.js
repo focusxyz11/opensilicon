@@ -294,6 +294,7 @@ test('there is little to read, and it stays little', () => {
   /* the Block's city is drawn on the chip, and what is its own lies in its own folder: that is no more to read either */
   assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/blocks.js', 'engines/adder.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/blocks/'))]) < 60, 'the Block, by itself');
   assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/blocks.js', 'engines/waiting.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/queue/'))]) < 60, 'and what it is about');
+  assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/beneath-inside.js', 'engines/under.js', 'engines/data/beneath.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/beneath/'))]) < 60, 'and what lies under a bank');
   /* so do the Chip's own three ways of being drawn, each a work by itself */
   for (const own of [['places/die/cut.js'], ['places/die/road.js', 'places/die/trip.js', 'engines/trip.js'], ['places/dark/index.js', 'engines/dark.js', 'words/en/chip-idea.js']]) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/chip.js', 'places/stack/parts.js', ...own]) < 60, `the Chip, ${own[0]}`);
   /* and the Atom's, of which the free electrons and their step lie in a folder of their own */
@@ -315,8 +316,9 @@ test('a caption is one claim: the picture carries the rest, and the page tells i
 });
 
 test('a slider stands only where it moves something: where a level says there is none, the picture has its own grip', () => {
-  const none = ADDRESSES.map(a => a.address).filter(a => !sliderAt(a));
+  const none = [...ADDRESSES, ...MADE].map(a => a.address).filter(a => !sliderAt(a));
   assert.deepEqual(none, NONE);
-  assert.deepEqual(none, ['atom/larger', 'atom/idea'], 'heat and floor are dragged in the picture there (places/free/)');
-  assert.ok(none.every(a => thingsAt(a).includes('warmth')), 'the grip can be asked about');
+  const grip = { 'atom/larger': 'warmth', 'atom/idea': 'warmth', 'switch/cutaway~adds': 'skin' };   // heat and floor are dragged in the picture there (places/free/), and the gate over its skin (places/keep/)
+  assert.deepEqual(none, Object.keys(grip));
+  assert.ok(none.every(a => thingsAt(a).includes(grip[a])), 'the grip can be asked about');
 });

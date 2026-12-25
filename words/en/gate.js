@@ -40,7 +40,7 @@ export default {
     },
     cutaway: {
       name: 'The gate, cut level',
-      lead: 'One voltage on a blue strip opens one switch, shuts the other.',
+      lead: 'One voltage opens one switch and shuts the other.',
       body: [
         'The switches come in two kinds, made of slightly different stuff. [[The upper two|n]] end in silicon with electrons to spare. [[The lower two|p]] end in silicon mixed with germanium that is short of them. That is why the same push opens one kind and shuts the other.',
         'Nothing here moves. This level shows what it is made of, and gives up time to do it.'
@@ -109,13 +109,13 @@ export default {
     p: 'side by side',
     oneOut: 'one is out: the output reads {bit}',
     wayOut: 'cut: the output reads {bit}',
-    ground: 'ground rail',
-    supply: 'supply rail',
-    ground0: 'ground rail: 0',
-    supply1: 'supply rail: 1',
+    ground: 'ground',
+    supply: 'supply',
+    ground0: 'ground: 0',
+    supply1: 'supply: 1',
     wireReads: 'output',
-    one: 'one input',
-    other: 'the other',
+    one: 'first input',
+    other: 'second input',
     cell: '{size} nm, the cell',
     inputs: 'inputs',
     out: 'output'
@@ -126,17 +126,18 @@ export default {
     oneBack: 'Put it back',
     wayOut: 'Cut the way to it',
     wayBack: 'Join it again',
-    tip: 'Tip a beam'
+    tip: 'Tip a beam',
+    flip: 'Click to flip.'
   },
   /* name and line: pointed at. is, size, now, without, try, guess: its story, when it is looked at closely. A tie in a
      story names another part */
   parts: {
-    input: { name: 'an input', line: 'Click to flip it.' },
+    input: { name: 'an input', line: 'A wire, and the strip it ends on.' },
     output: { name: 'output', line: 'It reads {reads}.' },
     groundRail: { name: 'ground rail', line: 'Joined to the output, it makes a 0.' },
     supplyRail: { name: 'supply rail', line: 'Your {supply}, at the end of its way down.' },
-    n: { name: 'in a row', line: 'Each opens when its input is 1. Both must be open. Click to flip.' },
-    p: { name: 'side by side', line: 'Each opens when its input is 0. One is enough. Click to flip.' },
+    n: { name: 'in a row', line: 'Each opens when its input is 1. Both must be open.' },
+    p: { name: 'side by side', line: 'Each opens when its input is 0. One is enough.' },
     inputs: { name: 'inputs', line: 'Two wires. Orange while they are on.' },
     out: { name: 'output', line: 'One wire. Off only while both inputs are on.' },
     rails: { name: 'the rails', line: 'One rail to be joined to for on, one for off.' },
