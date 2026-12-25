@@ -9,7 +9,12 @@ import { createField, createHand, view } from '../places/flows/index.js';
 import { createAdder } from '../places/blocks/adder.js';
 import { createBoxes } from '../kit/boxes.js';
 import { valuesAt } from '../lab/numbers.js';
-import { MACHINES } from '../lab/atlas.js';
+import { MACHINES, find } from '../lab/atlas.js';
+import { CHIPS, STAGES, roomFor } from '../engines/flows.js';
+import spread from '../engines/spread.js';
+import { createAcross, fronts } from '../places/flows/across.js';
+import { createTrip } from '../places/die/trip.js';
+import { styleAt } from '../kit/styles.js';
 import * as THREE from '../kit/vendor/three.min.js';
 import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
 
@@ -17,12 +22,12 @@ const at = i => runEngine(onward, i).values, WHOLE = new Set(), ALL = ROWS * ALO
 const stageOf = () => ({ THREE, RoundedBoxGeometry, scene: new THREE.Scene() }), make = () => { const s = stageOf(), a = createField(s, createBoxes(s)); a.update(STEP); return a; };
 const STEP = { level: 2, dt: 1 / 30, still: false, held: false, wide: 900, deep: 1, heat: 0 }, V = valuesAt({ supply: 0.7, alive: 240, heat: 100, passes: true, reads: '1' });
 
-test('one answer leaves nearly every adder waiting, and more behind it fill the field', () => {
+test('one word leaves nearly every adder waiting, and more right behind it fill the field', () => {
   assert.deepEqual(checkEngine(onward, 'onward'), []);
   for (const [rows, along] of [[ROWS, ALONG], [256, 256]]) {
     let last = 0;
-    for (const answers of [1, 2, 8, 95, 1000]) { const v = at({ answers, rows, along }); assert.ok(v.share > last && v.share < 1); last = v.share; assert.equal(v.beats, answers + rows + along - 2); }
-    const { half } = at({ rows, along }); assert.ok(at({ answers: half, rows, along }).share >= 0.5 && at({ answers: half - 1, rows, along }).share < 0.5);
+    for (const words of [1, 2, 8, 95, 1000]) { const v = at({ words, rows, along }); assert.ok(v.share > last && v.share < 1); last = v.share; assert.equal(v.beats, words + rows + along - 2); }
+    const { half } = at({ rows, along }); assert.ok(at({ words: half, rows, along }).share >= 0.5 && at({ words: half - 1, rows, along }).share < 0.5);
   }
   /* counted one by one, beat by beat, it is the same */
   let worked = 0; for (let beat = 0; beat < at({}).beats; beat++) for (let r = 0; r < ROWS; r++) for (let c = 0; c < ALONG; c++) worked += beat === r + c ? 1 : 0;
@@ -59,8 +64,8 @@ test('a click stops an adder and lets it work again, and the picture says what t
   a.update(STEP); assert.ok(a.now().busy < ROWS);
   hit().act.do(); assert.equal(a.now().stopped.length, 0);
   hit().act.do(); a.labels().find(l => l.is === 'does').do(); assert.equal(a.now().stopped.length, 0);
-  /* the page's slider sets how many answers follow each other */
-  a.asked({ answers: 40 }, () => {}); a.to(20); a.update(STEP); assert.ok(a.now().busy > ALL - 1e-6); assert.match(a.telling().text, /^40 answers: each adder works 40 beats of 53/);
+  /* the page's slider sets how many words follow each other */
+  a.asked({ words: 40 }, () => {}); a.to(20); a.update(STEP); assert.ok(a.now().busy > ALL - 1e-6); assert.match(a.telling().text, /^40 words: each adder works 40 beats of 53/);
 });
 
 test('everything in it answers the pointer, all of it stands clear of the words, and it is there in its own machine only', () => {
@@ -71,4 +76,43 @@ test('everything in it answers the pointer, all of it stands clear of the words,
   const s = stageOf(), all = createAdder(s, createBoxes(s)), hand = createHand(s), made = MACHINES.findIndex(m => m.id === 'flows');
   all.update({ ...STEP, pace: 1, made }); assert.ok(hand.holds(0.25, 2)); assert.equal(s.scene.children.filter(c => c.visible).length, 1);
   all.update({ ...STEP, pace: 1, made: 0 }); assert.equal(hand.holds(0.25, 2), false);
+});
+
+/* The Chip, Larger than life: a row of numbers used by every strip it passes, and all the chips that wait */
+const HERE = find('chip/larger~flows').at, SEEN_AT = { zoom: HERE.zoom, level: 2, made: HERE.made, style: styleAt({ larger: 1 }), heat: 0, dt: 1 / 30, still: false, held: false, room: [255, 172, 1270, 595], unit: 800, small: false, size: [1440, 900], set: { answers: 1, chips: 300 }, pull() {} };
+const chipOf = () => { const s = stageOf(), a = createAcross(s, createBoxes(s)); a.update(SEEN_AT); return a; };
+
+test('what a chip keeps: the mind first, then what the answers have said, and never more than there is', () => {
+  assert.deepEqual(checkEngine(spread, 'spread'), []);
+  let last = 2;
+  for (const chips of CHIPS) for (const answers of [1, 20, 95, 1000]) {
+    const v = runEngine(spread, { chips, answers }).values; assert.ok(Math.abs(v.mind + v.said + v.free - 1) < 1e-12 && v.free >= 0); assert.equal(v.written, Math.min(answers, roomFor(chips)));
+    if (answers === 1) { assert.ok(v.mind < last); last = v.mind; assert.equal(v.work, chips / STAGES); }
+  }
+  /* they follow each other all the way round, and no two are ever in one place */
+  for (const n of [1, 5, 30, 60, 95]) { const at = fronts(12.3, n); assert.equal(at.length, Math.min(n, STAGES)); assert.equal(new Set(at.map(v => Math.floor(v * 1e6))).size, at.length); assert.ok(at.every(v => v >= 0 && v < STAGES)); }
+});
+
+test('one word lights one group; the hand pulls it over the edge into the next, and nothing moves under the hand by itself', () => {
+  const a = chipOf(); a.to(7, 0); a.update(SEEN_AT); assert.deepEqual([a.now().here, a.now().lit, a.now().on], [7, 1, true]);
+  const box = a.spots().find(s => s.id === 'row').boxes[0], ray = mm => ({ o: [mm * 1e6, box[2] + 9e7, (box[4] + box[5]) / 2], d: [0, -1, 0] }), pull = a.grab(ray(0));
+  pull(ray(10)); a.update(SEEN_AT); assert.equal(a.now().here, 7); assert.ok(Math.abs(a.now().gone - 7 - 10 / 31.6) < 1e-6);
+  for (let i = 0; i < 20; i++) a.update(SEEN_AT); assert.ok(Math.abs(a.now().gone - 7 - 10 / 31.6) < 1e-6, 'it waits for the hand');
+  pull(ray(19)); a.update(SEEN_AT); assert.equal(a.now().here, 8, 'over the edge');
+  /* a group is gone to by a click, and by itself the one that is seen is passed again */
+  const tile = a.spots().find(s => s.id === 'chain').boxes[0], hit = a.pick([tile[0] + 2e6, tile[3] + 9e7, tile[4] + 4e5], [0, -1, 0], V); assert.equal(hit.key, 'chain'); hit.act.do(); assert.equal(a.now().here, 0);
+  a.after(1); a.update(SEEN_AT); assert.ok(a.now().on); a.after(8); a.update(SEEN_AT); assert.equal(a.now().on, false); assert.match(a.telling().text, /waits/);
+  let t = 0; while (!a.now().on && t++ < 200) { a.after(0.5); a.update(SEEN_AT); } assert.ok(a.now().on, 'and it comes round again');
+  const still = chipOf(); still.update({ ...SEEN_AT, still: true }); const stood = still.now().gone; still.update({ ...SEEN_AT, still: true }); assert.equal(still.now().gone, stood);
+});
+
+test('where answers find no room it says so, and offers more chips; and it is there in its own machine only', () => {
+  const a = chipOf(), told = [], full = { ...SEEN_AT, set: { answers: 30, chips: 300 }, pull: (...x) => told.push(x) };
+  a.update(full); assert.match(a.telling().text, /only 5 of 30/); a.labels().find(l => l.is === 'does').do(); assert.deepEqual(told, [['chips', CHIPS[1]]]);
+  a.update({ ...full, set: { answers: 30, chips: 360 } }); assert.equal(a.labels().some(l => l.is === 'does'), false); assert.doesNotMatch(a.telling().text, /only/);
+  a.update({ ...full, set: { answers: 95, chips: 960 } }); assert.equal(a.labels().some(l => l.is === 'does'), false);
+  const said = new Set(); for (let z = -14; z < 12; z += 0.3) for (let x = -20; x < 20; x += 0.35) { const hit = a.pick([x * 1e6, 9e7, z * 1e6], [0, -1, 0], V); if (hit) { said.add(hit.key); assert.doesNotMatch(hit.name + hit.line, /[{}]/); } }
+  assert.deepEqual([...said].sort(), ['chain', 'field', 'memory', 'middle', 'next', 'row', 'said']);
+  assert.ok(a.holds(HERE.zoom, 2, HERE.made) && !a.holds(HERE.zoom, 2, 0)); assert.equal(a.update({ ...SEEN_AT, made: 0 }), null);
+  const s = stageOf(), trip = createTrip(s, createBoxes(s)); assert.ok(trip.holds(HERE.zoom, 2, 0) && !trip.holds(HERE.zoom, 2, HERE.made));
 });

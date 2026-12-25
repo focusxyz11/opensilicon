@@ -46,7 +46,7 @@ export const THINGS = {
   'chip/stack~beneath': 'banks ways adders bank',
   'blocks/stack~beneath': 'ways controls adders answer gate',
   'blocks/larger~beneath': 'ways controls line adders answer place here there',
-  'chip/larger~flows': 'row memory field middle next chain',
+  'chip/larger~flows': 'row memory said field middle next chain',
   'blocks/larger~flows': 'number adder kept sum share'
 };
 /* What a thing leads to, by its place and key, only where there is something to say. tries: what can be done to it, one of
@@ -174,7 +174,8 @@ export const LINKS = {
   'beneath.blocks.here': { asks: 'time', also: ['blocks/larger~adds.time'] },
   'beneath.blocks.there': { asks: 'time', also: ['blocks/larger~adds.row', 'package/stack~adds.memory'] },
   'flows.chip.row': { asks: 'efficiency', also: ['chip/larger.number', 'blocks/larger~flows.number'] },
-  'flows.chip.memory': { asks: 'geometry', also: ['chip/stack.memory', 'package/stack.memory'] },
+  'flows.chip.said': { tries: 'answers', asks: 'time', also: ['mind/stack.looks', 'package/stack.memory'] },
+  'flows.chip.memory': { tries: 'chips', asks: 'geometry', also: ['chip/stack.memory', 'package/stack.memory'] },
   'flows.chip.field': { also: ['blocks/larger~flows.adder', 'chip/stack.logic'] },
   'flows.chip.middle': { also: ['blocks/larger.step'] },
   'flows.chip.next': { asks: 'whole', also: ['machine/stack.between', 'package/stack.road'] },
@@ -183,7 +184,7 @@ export const LINKS = {
   'flows.blocks.adder': { asks: 'whole', also: ['blocks/larger.step', 'blocks/idea.adders'] },
   'flows.blocks.kept': { asks: 'fluid', also: ['package/stack.memory', 'blocks/larger~adds.memory'] },
   'flows.blocks.sum': { also: ['blocks/larger~adds.total', 'blocks/larger.answer'] },
-  'flows.blocks.share': { tries: 'answers', asks: 'time', also: ['blocks/idea.adders'] }
+  'flows.blocks.share': { asks: 'time', also: ['blocks/idea.adders'] }
 };
 
 import { ADDRESSES, FINDINGS, find } from './atlas.js';

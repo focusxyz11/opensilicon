@@ -1,11 +1,11 @@
 /* The block in the machine whose numbers flow, Larger than life: a field of adders that hand on what they are given. From the left come
-   the numbers of an answer, a row for each, every row a beat after the one behind it. A number runs along its row and is used by
+   the numbers of a word, a row for each, every row a beat after the one behind it. A number runs along its row and is used by
    every adder it passes; the sums run from the back to the front and grow on the way. What the mind has learned stays where it is, a
-   cream piece on each adder. So an answer goes over the field as one slanting front, and all that is not on it waits.
+   cream piece on each adder. So a word goes over the field as one slanting front, and all that is not on it waits.
    Nothing is played: where everything is follows from the beat alone, and every sum is really worked out (engines/onward.js). Orange
    is on its way, a ball as large as its number and a sum as high as it has grown; blue is at work, cream remembers, grey waits.
    By hand: a number or a sum is taken hold of and pulled, forward or back, and the whole field goes with it, for they all go in step. An
-   adder is stopped by a click. How many answers come behind each other is what the whole lab is asked for. */
+   adder is stopped by a click. How many words come right behind each other is the slider's (lab/sliders.js, words). */
 
 import { createBuilder, createBalls, middle, mix, smooth } from '../stack/parts.js';
 import onward, { ROWS, ALONG, keptBy, given, works, sumAt, isWrong, harm } from '../../engines/onward.js';
@@ -22,7 +22,7 @@ const PAUSE = 1.6;                     // seconds it stands still after a hand h
 const PX = 1.62, PZ = 1.26, Y = 0.12, BACK = -5.1, xOf = c => (c - (ALONG - 1) / 2) * PX - 0.1, zOf = r => BACK + (r + 0.62) * PZ, HALF = ALONG * PX / 2;
 const LANE = -0.52, SIDE = 0.68, LEFT = -HALF - 1.5, RIGHT = HALF + 1.15, OUT = zOf(ROWS - 1) + 0.62 * PZ, GAUGE = OUT + 1.2, FRONT = GAUGE + 0.5;
 const size = n => 0.075 + 0.05 * Math.cbrt(n), bulge = u => (Math.abs(u) < 1 ? 0.5 + 0.5 * Math.cos(Math.PI * u) : 0);   // two that come right behind each other keep an adder evenly at work
-const costOf = answers => onward.run({ answers, rows: ROWS, along: ALONG }).values, ALL = ROWS * ALONG;
+const costOf = words => onward.run({ words, rows: ROWS, along: ALONG }).values, ALL = ROWS * ALONG;
 
 const TILT = 0.92, AROUND = 0.47;      // how tall it is on the page against its width
 export function view([x0, y0, x1, foot], { most, least, middle: mid, unit }) {
@@ -48,9 +48,9 @@ export function createField(stage, kit) {
   b.done();
   const BALLS = ROWS * (ALONG + 3), balls = createBalls(stage, group, BALLS, 'moves', 0.32);
 
-  /* beat: where the time stands, in beats since the first number was used; the whole field follows from it. want: answers behind each other */
+  /* beat: where the time stands, in beats since the first number was used; the whole field follows from it. want: words behind each other */
   let beat = -1.5, want = 1, round = 0, held = false, rests = 0, scale = 0, deep = 1, small = false, unit = 40, moving = false, stands = false, seen = 0, seenSums = 0, near = null, fade = 1, still_ = false, level_ = 0;
-  const stopped = new Set(), cost = () => costOf(want), last = () => cost().beats + REST, answerOf = k => k + round * want;
+  const stopped = new Set(), cost = () => costOf(want), last = () => cost().beats + REST, wordOf = k => k + round * want;
   const flip = (r, c) => { const key = `${r},${c}`; if (!stopped.delete(key)) stopped.add(key); };
   const clampBeat = v => Math.max(-1.5, Math.min(last(), v));
   function step(dt) {
@@ -100,7 +100,7 @@ export function createField(stage, kit) {
       const u = beat - r, z = (zOf(r) + LANE) * deep, end = [...Array(ALONG).keys()].find(c => stopped.has(`${r},${c}`)) ?? ALONG;
       for (let k = Math.max(0, Math.ceil(u - ALONG - 0.5)); k <= Math.min(want - 1, Math.floor(u + 1.6)) && m < BALLS; k++) {
         const c = u - k, shown = smooth(-1.55, -1, c) * (end < ALONG ? smooth(end + 0.05, end - 0.45, c) : smooth(ALONG - 0.3, ALONG - 0.85, c));
-        if (shown > 0.01) balls.put(m++, (xOf(0) + c * PX) * K, (Y + 0.42) * K, z * K, size(given(answerOf(k))[r]) * shown * fade * K);
+        if (shown > 0.01) balls.put(m++, (xOf(0) + c * PX) * K, (Y + 0.42) * K, z * K, size(given(wordOf(k))[r]) * shown * fade * K);
       }
     }
     const drawn = m; while (m < seen) balls.put(m++, 0, 0, 0, 0); seen = drawn;
@@ -108,11 +108,11 @@ export function createField(stage, kit) {
     for (let c = 0; c < ALONG; c++) {
       const u = beat - c, x = xOf(c) + SIDE;
       for (let k = Math.max(0, Math.ceil(u - ROWS - 0.6)); k <= Math.min(want - 1, Math.floor(u + 0.2)) && n < SUMS; k++) {
-        const r = u - k, i = Math.min(ROWS - 1, Math.floor(r + 0.15)), before = i ? sumAt(answerOf(k), i - 1, c, stopped) : 0, after = sumAt(answerOf(k), Math.max(0, i), c, stopped);
+        const r = u - k, i = Math.min(ROWS - 1, Math.floor(r + 0.15)), before = i ? sumAt(wordOf(k), i - 1, c, stopped) : 0, after = sumAt(wordOf(k), Math.max(0, i), c, stopped);
         const v = mix(before, after, smooth(i - 0.15, i + 0.35, r)), shown = smooth(ROWS + 0.35, ROWS - 0.2, r) * smooth(-0.2, 0.15, r);
         if (v < 1 || shown < 0.02) continue;
         const h = (0.1 + v / 380 * 0.85) * shown * fade, z = zOf(0) + r * PZ;
-        b.set(sums[n], at(x - 0.13, x + 0.13, Y + 0.05, Y + 0.05 + h, z - 0.2, z + 0.2)); b.tint(sums[n], isWrong(answerOf(k), i, c, stopped) ? 'lost' : 'moves'); n++;
+        b.set(sums[n], at(x - 0.13, x + 0.13, Y + 0.05, Y + 0.05 + h, z - 0.2, z + 0.2)); b.tint(sums[n], isWrong(wordOf(k), i, c, stopped) ? 'lost' : 'moves'); n++;
       }
     }
     const put = n; while (n < seenSums) b.set(sums[n++], null); seenSums = put;
@@ -128,7 +128,7 @@ export function createField(stage, kit) {
   /* what it says just now: how much of the time an adder works; and once one is stopped, what that does */
   function telling() {
     const f = fillOf(), s = stopped.size;
-    return { on: moving && beat < cost().beats && !held && rests <= 0, text: s ? say(s > 1 ? 'many' : 'one', { ...f, s: String(s) }) : say(want > 1 ? 'answers' : 'answer', f) };
+    return { on: moving && beat < cost().beats && !held && rests <= 0, text: s ? say(s > 1 ? 'many' : 'one', { ...f, s: String(s) }) : say(want > 1 ? 'words' : 'word', f) };
   }
   function labels() {
     const names = labelsOf('blocks', 'flows'), end = RIGHT + 0.3, l = (id, z, more) => ({ id, text: names[id], at: placed(end, 0.2, z), on: true, beside: true, ...more }), f = fillOf(), gauge = { id: 'share', text: say('share', f) };
@@ -162,7 +162,7 @@ export function createField(stage, kit) {
   }
   const api = {
     group, update, telling, labels, spots, pick, grab, flip() {}, values: fillOf,
-    asked(set, pull, close = null) { near = close; if (set.answers === want) return; want = set.answers; beat = Math.min(beat, last()); fade = 0.3; },
+    asked(set, pull, close = null) { near = close; const n = set.words ?? 1; if (n === want) return; want = n; beat = Math.min(beat, last()); fade = 0.3; },
     after(s) { for (let k = 0; k < s; k += 0.05) { rests = 0; step(0.05); } }, to(v) { beat = clampBeat(v); rests = PAUSE; }, stop: (r, c) => flip(r, c),   // for the look check
     now: () => ({ beat, round, want, busy: works_, stopped: [...stopped], beats: cost().beats })
   };

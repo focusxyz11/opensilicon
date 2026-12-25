@@ -34,6 +34,7 @@ import { GOAL, lowestWith } from '../engines/copies.js';
 import width, { WIDE, NARROWEST, WIDEST } from '../engines/width.js';
 import { STRAY, FIVE, THREE } from '../engines/strays.js';
 import { BITS } from '../engines/fine.js';
+import { CHIPS } from '../engines/flows.js';
 import { SHARES } from '../engines/share.js';
 import { runEngine } from '../engines/contract.js';
 import pack from '../engines/pack.js';
@@ -73,6 +74,8 @@ export const SLIDERS = [
   { id: 'ways', at: [], layer: 'blocks/stack~beneath', get start() { return begun ??= visitorsOwn().ways ?? MOST; }, get among() { return [...new Set([256, 512, MOST, this.start])].sort((a, b) => a - b); }, show: n => n.toLocaleString('en-US') },
   /* inside one picture only: no machine is changed by them, so nothing races */
   { id: 'daring', at: ['mind/larger'], min: 0, max: 3, start: 1, grid: 0.1, steps: 30, show: v => (v < 0.05 ? say('notAtAll') : Math.abs(v - 1) < 0.05 ? say('asLearned') : say('timesOf', v.toFixed(1))) },
+  { id: 'words', at: ['blocks/larger~flows'], min: 1, max: 60, start: 1, log: true, grid: 1, steps: 40, show: n => (n === 1 ? say('oneWord') : say('wordsOf', n)) },
+  { id: 'chips', at: ['machine/stack~flows'], among: CHIPS, start: CHIPS[0], show: n => say('chipsOf', n) },
   { id: 'carries', at: ['chip/idea'], min: SMALLEST, max: LARGEST, start: LIMIT, grid: 10, steps: (LARGEST - SMALLEST) / 50, show: v => `${Math.round(v)} W` },
   /* pulled in the text only */
   { id: 'copies', at: [], min: 1e3, max: 1e11, start: GOAL.copies, log: true, steps: 80, show: count },

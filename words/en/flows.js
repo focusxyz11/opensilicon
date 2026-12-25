@@ -13,6 +13,7 @@ export default {
   sums: 'There is too little room for adders.',
   full: 'The memory is full.',
   hot: 'It is too warm to go any faster.',
+  idle: 'Nearly all chips wait for their turn.',
   lines: {
     package: 'memory, and under each piece the chip that adds',
     chip: 'a memory chip lying on its adders',
