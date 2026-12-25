@@ -11,6 +11,7 @@ import { thingsAt } from '../lab/things.js';
 import grip, { FROM, KINDS, SQUEEZE, asInput as shape, feltAt, outlineOf } from '../engines/grip.js';
 import looking, { ASKED, CROWD, MIDDLE, NAMES, WIDEST, fits, vaseAt, yoursFor } from '../engines/looking.js';
 import scribe, { COPIES, FIRST, LESSONS, NEAR, armsOf, asInput, lineOf, strays } from '../engines/scribe.js';
+import words from '../words/en/questions.js';
 
 test('every way out of these pictures leads to a thing that is there', () => {
   for (const q of ['copy', 'humans', 'body']) {
@@ -132,6 +133,12 @@ test('what is carried never jumps: a hand that moves by a pixel feels a little, 
     }, chance = () => { const s = { ...FIRST }; for (let m = 1; m <= 30; m++) { const d = dials[Math.floor(r() * 3)]; s[d] = d === 'knows' ? 2 * r() - 1 : LIMIT[d][0] + (LIMIT[d][1] - LIMIT[d][0]) * r(); if (at(kind, s).passes) return m; } return 99; }, sorted = f => Array.from({ length: 300 }, f).sort((a, b) => a - b), [f, c] = [sorted(feel), sorted(chance)],
       soon = l => l.filter(m => m <= 8).length / 300; assert.ok(f[150] >= 2 && f[150] <= 5 && soon(f) > 0.8 && soon(c) < 0.45 && c[150] > 2 * f[150], `${k.id}: by feeling ${f[150]}, ${soon(f)}; by chance ${c[150]}, ${soon(c)}`);
   });
+});
+
+test('the edge begins at the back, far from both thumbs and from the hand that is pulled, and has a name there', () => {
+  const far = a => Math.abs(Math.atan2(Math.sin(a - FROM), Math.cos(a - FROM)));
+  for (const a of [-0.5 * Math.PI, 1.3 * Math.PI, -0.1 * Math.PI]) assert.ok(far(a) > 0.55 * Math.PI, `${a}`);
+  assert.ok(words.body.labels.edge.includes('edge') && words.body.drag.includes('edge'));
 });
 
 test('a stone that is turned is the same stone, felt where it was felt', () => {
