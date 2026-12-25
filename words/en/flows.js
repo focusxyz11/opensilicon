@@ -6,7 +6,7 @@ export default {
   line: 'a mind laid over hundreds of chips, and nothing is fetched',
   whatIf: 'What if nothing had to be fetched?',
   idle: 'Most of its chips have nothing to do.',
-  full: 'No more answers fit, for each chip holds so little.',
+  full: 'No room for the others: each chip holds so little.',
   rest: 'Too much other work.',
   talk: 'Handing on takes longest.',
   road: 'Even right among the adders, reading takes longest.',
@@ -19,7 +19,7 @@ export default {
   takes: {
     mind: { much: '{realLayers} layers', of: 'each on chips of its own' },
     machine: { much: 'so {flowChips}', of: 'in a long row' },
-    package: { much: 'no memory', of: 'beside any of them' },
+    package: { much: 'no road', of: 'to any memory' },
     chip: { much: 'so {flowHolds}', of: 'lie on the chip itself' },
     blocks: { much: 'handed on', of: 'and never fetched' }
   },
@@ -36,9 +36,9 @@ export default {
       body: [
         'Every machine before this one does the same thing over and over: it fetches a number from the memory, uses it, and fetches the next. The ways got shorter and wider. But why fetch at all? What the mind has learned does not change while it speaks. So let it lie still, right among the adders, and let what is being worked out pass by.',
         'That is this machine. The mind lies on the chips themselves, each of its layers in a group of its own, and a word goes from group to group until it is written. For {answers} it writes {eachFlows} words a second for each. Today\'s machine writes {eachToday}.',
-        'Now the price. A chip holds only {flowHolds}, so one mind takes {chips}. A word is only ever in one place, and so {flowWaits} have nothing to do, on average. They are switched on all the same: a word takes {takesFlows} here, and {takesToday} in today\'s machine.',
+        'Now the price. A chip holds only {flowHolds}, so one mind takes {chips}. A word is only ever in one place, and so {flowWaits} have nothing to do, on average. They are switched on all the same, and all of them have to be paid for. A word takes {takesFlows} here, and {takesToday} in today\'s machine. A million words cost {costFlows}, and there {costToday}.',
         'The more people ask, the better it gets, for then there is a word at every step of the way. But what each answer has said has to lie on the chips as well, and beside the mind there is hardly any room. No road and no slow switch ends this machine. It ends when there is too little to do, or no place to put it.',
-        'Machines like this are built, and used every day. One wrote about {rowWords} words a second for a single reader, with a mind twice as large as ours. From that one we worked out how fast ours would be. The next of its kind was measured with a mind of just our size, and wrote {nextWords}.'
+        'Machines like this are built, and used every day. One wrote about {rowWords} words a second for a single reader, with a mind twice as large as ours. From that one we worked out how fast ours would be. The next of its kind was measured with a mind of just our size, and wrote far more, {nextWords}. Its chips hold twice as much, and packages of another kind help it. How much each of that does, nobody has said.'
       ],
       turn: 'Pull {answers} up. When does it stop writing more, and what would you give it then?',
       asks: ['Where are all these chips?', 'What lies on one of them?', 'Which machine still fetches, and does it well?'],
@@ -59,12 +59,12 @@ export default {
     },
     machine: {
       name: 'A long row of chips',
-      lead: 'A word goes from group to group. Whoever has none waits.',
+      lead: 'A word goes from group to group.',
       body: [
         'Where eight large packages stood there are {chips} now, and every one of them is drawn. [[A group|group]] of {flowEach} holds one layer of the mind. [[A light|answer]] is a word on its way: its group works, hands on what it has found, and waits for the next.',
         'Is the way not too long? From one chip to the next takes {flowHop}. All the handing on together, from the first chip to the last, is {flowWay} of the time a word takes. The long ways do not hold this machine up.',
         'The waiting does. In the other machines, adders wait because their numbers have not arrived. Here the numbers have been lying there all along, and it is the work that is missing. With {flowNow} in it, {flowWaits} have nothing to do, on average.',
-        'So ask for more, and a new light enters for every answer. That goes on until there is no room for what they have said: beside the mind, these chips can keep {flowRoom}. More chips bring more room, and more chips that wait when it gets quiet.'
+        'So ask for more, and a new light enters for every answer. That goes on until there is no room for what they have said: beside the mind, these chips can keep {flowRoom}. Whoever else asks has to wait outside. More chips bring more room, and more chips that wait when it gets quiet.'
       ],
       turn: 'Give it {answers}, and as many chips as they need, {chips}. Then let all but one reader go home. What does it look like now?',
       asks: ['What is one of these chips like?', 'Why is it laid out like this?', 'What about eight packages that share a word?'],
@@ -134,7 +134,7 @@ export default {
       name: 'One recipe again',
       lead: 'Here the same silicon remembers and adds.',
       body: [
-        'In the two machines before, memory and adders came from two recipes, one made to keep and one made to hurry. Here both are cooked in the same [[silicon]], with the same few [[guests|other]].',
+        'In the two machines that brought them together, memory and adders came from two recipes, one made to keep and one made to hurry. Here both are cooked in the same [[silicon]], with the same few [[guests|other]].',
         'Memory of this kind is made of ordinary switches that hold each other in place. It answers at once and need not be written anew all the time. But several of them have to stand together for a single digit, and that is why so little fits.'
       ],
       asks: ['And what is all this for?', 'What did two recipes do?'],
@@ -143,7 +143,7 @@ export default {
     }
   },
   labels: {
-    machine: { chips: 'every chip', group: 'one layer', answer: 'a word on its way' },
+    machine: { chips: 'every chip', group: 'one layer', answer: 'a word' },
     package: { chip: 'the chip', empty: 'no memory here', links: 'to the next chip' },
     chip: { memory: 'memory', adders: 'adders', lanes: 'straight across' },
     blocks: { learned: 'learned, and stays', adder: 'an adder', passes: 'passed on', out: 'to the next group' }
@@ -157,7 +157,7 @@ export default {
     },
     package: {
       chip: { name: 'the chip', line: 'All there is. It remembers and adds.' },
-      empty: { name: 'no memory here', line: 'In today\'s package a stack of memory stands in each of these places.' },
+      empty: { name: 'no memory here', line: 'In today\'s package a stack of memory stands here.' },
       links: { name: 'the ways to its neighbours', line: 'From one chip to the next in {flowHop}.' },
       die: { name: 'inside the chip', line: 'Memory and adders, in strips.' }
     },

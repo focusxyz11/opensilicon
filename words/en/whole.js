@@ -7,7 +7,7 @@ export default {
   levels: {
     stack: {
       name: "Today's machine",
-      lead: 'One computer, eight layers, each inside the last.',
+      lead: 'One computer, eight layers.',
       body: [
         'At the top is what a machine does: it writes the next word. At the bottom is what it is made of: atoms. Follow one word down. It becomes {wordSums} small sums; each sum becomes {addGates} gates and more; each gate, four switches; each switch, thousands of electrons that have to move.',
         'These are the numbers of one of its eight packages. It writes {answers} at once, and {busy} of its calculators are at work. The rest wait. Each word takes {takesToday}; one joule lifts an apple by about a metre.',
