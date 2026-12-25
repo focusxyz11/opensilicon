@@ -59,7 +59,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     b.append(name, n, line, goal);
     b.addEventListener('click', () => { if (m.id === 'changed') return; onMachine(MACHINES.findIndex(k => k.id === m.id)); });
     for (const [ev, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) b.addEventListener(ev, () => onEye(on && m.id !== 'changed' ? MACHINES.findIndex(k => k.id === m.id) : null));
-    return { id: m.id, b, name, n, line, goal };
+    return { id: m.id, is: m.name, b, name, n, line, goal };
   });
   race.setAttribute('aria-label', word('lab.frame.machines'));
   let elsewhere = false;   // another layer is changed just now: what that is judged by stays
@@ -117,10 +117,10 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       levels.style.opacity = show.toFixed(3);
       levels.style.visibility = show > 0.02 ? 'visible' : 'hidden';
     },
-    /* none: nothing here answers to a slider, so there is none; races: whether it changes how the machines do; moved: whether a hand has changed the machine in view; elsewhere: at another layer than this slider's; several: more than one package writes a word together; what: which it is here, and v, what that is set to; changed: what the visitor changed in today's machine, by
-       its name in the race, or null; note: the slider's own line, { text, bad }, or null; runs: { today, changed, … }, each { all, energy } or null; which: the one in view; unreal: a rule of the world is thought away; dare(measure): what is dared by it (lab/dare.js), or null;
+    /* none: nothing here answers to a slider, so there is none; races: whether it changes how the machines do; moved: whether a hand has changed the machine in view; elsewhere: at another layer than this slider's; several: more than one package writes a word together; work: how many answers are asked for, where that is not one and no slider here says it, or 0; what: which it is here, and v, what that is set to; changed: what the visitor changed in today's machine, by
+       its name in the race, or null; note: the slider's own line, { text, bad }, or null; runs: { today, changed, … }, each { all, energy, altered: whether a hand has changed that machine } or null; which: the one in view; unreal: a rule of the world is thought away; dare(measure): what is dared by it (lab/dare.js), or null;
        left: where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
-    setControl({ none, races, moved, several, elsewhere: other, what, v, beside, changed, note: says, runs: does, which, unreal, dare: daring, left, gathered }) {
+    setControl({ none, races, moved, several, elsewhere: other, what, v, beside, changed, note: says, runs: does, which, unreal, dare: daring, work, left, gathered }) {
       set = v;
       if (what !== kind || !headName.textContent) { kind = what; slider.step = steps(what) < 20 ? 1 / steps(what) : 0.005; slider.value = placeOf(what, v); headName.textContent = word(`lab.sliders.${what}.do`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
       const to = placeOf(what, v), said = (PULL[what].short ?? PULL[what].show)(v);
@@ -132,7 +132,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       control.classList.toggle('has-change', !!changed);
       control.classList.toggle('none', none);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
-      const m = measure_(), named = word(`lab.measures.${m.id}.name`), widest = (m.less ? 1.5 : 1) * Math.max(...beside.map(d => judged(m, d).v)), dare = daring(m.id), most = Math.max(widest, dare && !m.less ? dare.goal * 1.02 : 0), said_ = unreal ? word('lab.without.not') : dare?.text ?? word(`lab.frame.${several ? 'judgedAll' : 'judged'}`);   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that
+      const m = measure_(), named = word(`lab.measures.${m.id}.name`), widest = (m.less ? 1.5 : 1) * Math.max(...beside.map(d => judged(m, d).v)), dare = daring(m.id), most = Math.max(widest, dare && !m.less ? dare.goal * 1.02 : 0), said_ = unreal ? word('lab.without.not') : dare?.text ?? word(`lab.frame.${several ? 'judgedAll' : work ? 'judgedAt' : 'judged'}`, { n: work });   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that
       if (by.textContent !== named) by.textContent = named;
       if (over.textContent !== said_) over.textContent = said_;
       race.classList.toggle('less', !!m.less);
@@ -145,7 +145,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
         const d = does[r.id];
         r.b.hidden = !d;
         if (!d) continue;
-        if (r.id === 'changed' && r.name.textContent !== changed) r.name.textContent = changed;
+        { const is = r.id === 'changed' ? changed : d.altered ? word('lab.frame.altered', { name: r.is }) : r.is; if (r.name.textContent !== is) r.name.textContent = is; }
         const { v, said } = judged(m, d), t = said ?? word('lab.frame.none');
         if (r.n.textContent !== t) r.n.textContent = t;
         { const long = said ? Math.min(1, Math.max(0.03, v / most)).toFixed(4) : 0; r.line.style.scale = `${long} 1`; r.line.style.setProperty('--long', long || 1); }

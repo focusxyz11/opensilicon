@@ -1,6 +1,7 @@
 /* The words every place shares, in English: the questions, the levels and the frame. Strings only. */
 export default {
   sources: {
+    'power-from-behind': 'What came of bringing the power in through the back of the silicon: Intel says it of a test chip of its own.',
     sky: "Currents, and how much switches differ: SkyWater's open 130 nm transistor, modelled in ngspice. No open model exists for a 2 nm one.",
     volts: "Voltage and speed: NVIDIA's 5 nm test chip and an older processor of Intel's, both measured.",
     ibm: "The switches: IBM's 2 nm test chip, as Semiconductor Digest reported it. Those of the chip above are not published like this.",
@@ -116,6 +117,7 @@ export default {
     'box-price': 'What a machine with eight packages costs',
     'years-of-use': 'How long such a machine is used',
     'price-of-power': 'What power costs',
+    'power-from-behind': 'What power through the back of a chip did',
     'power-for-power': 'How much more power the house around it takes',
     'price-of-adding': 'What memory that adds might cost',
     'bits-that-flip': 'How often a bit in the memory flips by itself',
@@ -174,6 +176,8 @@ export default {
     asChanged: 'As you changed it',
     judged: 'One package:',
     judgedAll: 'Judged by:',
+    judgedAt: 'One package, {n} answers:',
+    altered: '{name}, changed',
     another: 'Click to judge by something else',
     none: 'no words',
     machines: 'Which machine',
@@ -191,7 +195,7 @@ export default {
     share: { do: 'Share the work', name: 'How many packages write one word together', with: 'Shared by {share}' },
     stacks: { name: 'Stacks of memory in place', with: 'With {stacks}' },
     supply: { do: 'Lower the voltage', name: 'Supply voltage', with: 'At {supply}' },
-    broad: { do: 'Make its switches wider', name: 'How wide the sheets of a switch are', with: 'Sheets of {broad}', tells: 'Each takes {takes} as long, {many} fit' },
+    broad: { do: 'Make its switches wider', name: 'How wide the sheets of a switch are', with: 'Sheets of {broad}', tells: 'Each gate takes {takes} as long, and {many} as many fit' },
     guests: { do: 'Put in guests', name: 'Guests in each sheet of a switch', with: 'Guests: {guests}', tells: 'Lowest voltage {now}, not {was}' },
     high: { do: 'Pile it higher', name: 'How high the piles are' },
     ways: { name: 'Ways down from each bank', with: 'With {ways} ways' },
@@ -204,6 +208,7 @@ export default {
   /* the part that is wanted, where the problem is, by the machine and by what holds it up; and a world where a rule is gone (lab/limits.js) */
   wanted: {
     here: 'Wanted here:',
+    still: 'Still wanted here:',
     missing: 'Missing here:',
     today: { road: 'a road {times} times as wide.', sums: 'adding {times} times as fast.', rest: 'the other work, {times} times as fast.' },
     adds: { slow: 'adders {times} times as fast.', rest: 'a big chip {times} times as fast.' },
@@ -223,9 +228,10 @@ export default {
   /* the dare over the race (lab/dare.js), by what it is judged by; once met: with more change than it takes, with just enough and another layer left, with just enough */
   dare: {
     ask: { speed: 'Same work, twice the words?', energy: 'Same work, half the joules?', cost: 'Same work, half the money?', slips: 'Same work, twice the years?' },
+    asked: { speed: '{n} answers, twice the words?', energy: '{n} answers, half the joules?', cost: '{n} answers, half the money?', slips: '{n} answers, twice the years?' },
     less: 'Done. With less change?',
-    more: 'Done. Another layer too?',
-    elsewhere: 'Now at another layer?',
+    more: 'Done. Another way too?',
+    elsewhere: 'Now another way?',
     done: 'Done, with just enough.',
     price: { speed: 'But {now} words a second, not {was}', energy: 'But {now} joules a word, not {was}', cost: 'But a million words cost {now}, not {was}', slips: 'But an unseen error every {now} years, not {was}', heat: 'But {now} where it is warmest, not {was}' }
   },

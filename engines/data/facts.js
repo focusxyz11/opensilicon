@@ -953,6 +953,18 @@ export const FACTS = [
     url: 'https://arxiv.org/abs/2612.29893',
     verified: '2026-12-24',
     figures: { node: { value: 50, unit: 'nm' } }
+  },
+  {
+    id: 'power-from-behind',
+    topic: 'wiring',
+    value: 'A test chip whose power comes in through the back of the silicon: its voltage sags more than 30% less, and it runs 6% faster',
+    detail: "Intel's PowerVia, said by Intel itself about a chip much like a product. Power and signal wires no longer share the same layers.",
+    kind: 'reported',
+    source: 'Intel (2023)',
+    published: '2023-06-05',
+    url: 'https://www.intc.com/news-events/press-releases/detail/1623/powervia-test-shows-industry-leading-performance',
+    verified: '2026-12-25',
+    figures: { sag: { value: 30, unit: '% less, and more' }, faster: { value: 6, unit: '%' } }
   }
 ];
 

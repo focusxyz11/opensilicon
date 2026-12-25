@@ -4,8 +4,9 @@
 
 import { mix, smooth } from '../stack/parts.js';
 
+/* OUT: the next word comes out a little further than the others, clear of the frame of the layer below */
 export function mind(stage, group, b) {
-  const { THREE } = stage, N = 8, step = 11.6, x = i => (i - (N - 1) / 2) * step, floors = 6, tiles = [], words = [], air = k => mix(0.12, 0.55, k), level = (f, k) => air(k) - 0.05 + f * (k + air(k)), topAt = k => level(floors, k) - air(k) + 0.25;
+  const { THREE } = stage, N = 8, OUT = 3, step = 11.6, x = i => (i - (N - 1) / 2) * step, floors = 6, tiles = [], words = [], air = k => mix(0.12, 0.55, k), level = (f, k) => air(k) - 0.05 + f * (k + air(k)), topAt = k => level(floors, k) - air(k) + 0.25;
   for (let i = 0; i < N; i++) {
     words.push(b.add('memory', x(i) - 4.6, x(i) + 4.6, 0, 2.2, 10.5, 17.5));
     for (let f = 0; f < floors; f++) tiles.push(b.add('wait', x(i) - 4.2, x(i) + 4.2, level(f, 1), level(f, 1) + 1, -14, 5));
@@ -39,15 +40,15 @@ export function mind(stage, group, b) {
       arcs.forEach((m, i) => { const at = 0.06 + 0.07 * i, on = smooth(at, at + 0.06, u) * (1 - smooth(0.62, 0.72, u)); m.material.opacity = 0.2 + 0.8 * on; });
       for (let f = 0; f < floors; f++) { const at = 0.1 + f * 0.1; b.tint(tiles[(N - 1) * floors + f], 'wait', 'work', smooth(at, at + 0.07, u) * (1 - smooth(0.9, 1, u))); }
       const i = N - 1, y = (now - 0.5) * (1 - smooth(0.7, 0.84, u));
-      b.set(words[i], out > 0.01 ? [x(i) - 4.6, x(i) + 4.6, y, y + 2.2, 10.5, 17.5] : null);
+      b.set(words[i], out > 0.01 ? [x(i) - 4.6, x(i) + 4.6, y, y + 2.2, 10.5 + OUT, 17.5 + OUT] : null);
       b.send();
     },
-    words: Array.from({ length: N }, (_, i) => [x(i), 2.2, 14]),
+    words: Array.from({ length: N }, (_, i) => [x(i), 2.2, 14 + (i === N - 1 ? OUT : 0)]),
     spots: [
       { id: 'words', boxes: [[x(0) - 4.6, x(N - 2) + 4.6, 0, 2.2, 10.5, 17.5]], at: [x(1), 2.2, 17] },
       { id: 'layers', name: 'layers', get boxes() { return [[x(0) - 4.2, x(N - 2) + 4.2, 0, now, -14, 5]]; }, get at() { return [x(3), now, 2]; } },
       { id: 'looks', name: 'looks', get boxes() { return [[x(0), x(N - 1), now + 2, now + 11, -5.5, -3.5]]; }, get at() { return [x(3), now + 7, -4.5]; } },
-      { id: 'next', name: 'next', get boxes() { return [[x(N - 1) - 4.6, x(N - 1) + 4.6, 0, Math.max(2.2, now - 0.5), 10.5, 17.5]]; }, at: [x(N - 1), 2.2, 17], down: true },
+      { id: 'next', name: 'next', get boxes() { return [[x(N - 1) - 4.6, x(N - 1) + 4.6, 0, Math.max(2.2, now - 0.5), 10.5 + OUT, 17.5 + OUT]]; }, at: [x(N - 1), 2.2, 17 + OUT], down: true },
       { id: 'machine', boxes: [[at[0] - 5.2, at[0] + 5.2, 0, 1, at[2] - 2.3, at[2] + 2.3]], at: [at[0], 0.9, at[2]], door: true }
     ],
     door: { at: [at[0], 0.1, at[2]], wide: 100 * own }

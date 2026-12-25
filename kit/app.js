@@ -148,6 +148,7 @@ const linkTo = e => { const to = new URL(location.href); to.search = `?made=${wr
 const asItCame = () => { const { lent, ways, own } = experiment(); lendAgain(lent); if (lent.ways !== ways || lent.own !== own) return location.reload(); pull('answers', lent.answers); pull('high', lent.high); };
 /* one rule less, or the next one in its place, or none */
 const without_ = rule => { if (lawless !== rule) { lawless = rule; ask(); } };
+const putBack = m => { for (const k of moved(m)) pull(k, PULL[k].start); };   // another machine, as it was before a hand changed it
 const asItWas = () => { for (const k of moved(whose)) if (k in changes('today')) pull(k, PULL[k].start); };
 
 /* where the visitor wants to be, on every dial (lab/atlas.js, where); the dials get there in order (steer) */
@@ -190,7 +191,7 @@ const words = createWords(host, {
   onPull: pull,
   onTrouble: () => go(onIt(trouble(aim.made))),
   onWithout: () => without_(ruleOf(waits[aim.made].limit)),
-  onMachine: made => { if (lawless) { without_(null); return; } if (changed()) asItWas(); if (made || aim.made) go(onIt(aimed(), made)); },
+  onMachine: made => { if (lawless) { without_(null); return; } if (made && made === aim.made) { putBack(made); return; } if (changed()) asItWas(); if (made || aim.made) go(onIt(aimed(), made)); },
   onEye: made => { eyed = lawless ? null : made; },
   visit,
   onKeep: () => save(visit),
@@ -482,7 +483,7 @@ function look() {
   words.lit(under?.key ? spotOf(under.key) ?? null : null);   // and the words that are tied to it
   if (under) under.thing = spotOf(under.key);
   if (did && !(pointer && Math.hypot(pointer[0] - did[0], pointer[1] - did[1]) < 4)) did = null;
-  frame.setTip(under?.name && !(did && matchMedia('(hover: hover)').matches) && (overName ? overName.px : pointer) && !(close && spotOf(under.key) === close.id) ? { ...under, px: overName?.px ?? pointer, hint: !under.key || close ? '' : !answers(under.act) ? word('lab.closer.hint') : under.thing === under.key && hasName(under.key) ? word('lab.closer.hintName') : '' } : null);
+  frame.setTip(under?.name && !drag?.held && !(did && matchMedia('(hover: hover)').matches) && (overName ? overName.px : pointer) && !(close && spotOf(under.key) === close.id) ? { ...under, px: overName?.px ?? pointer, hint: !under.key || close ? '' : !answers(under.act) ? word('lab.closer.hint') : under.thing === under.key && hasName(under.key) ? word('lab.closer.hintName') : '' } : null);
   world.classList.toggle('can', !!(under?.act || under?.key));
 }
 function act(a) {
@@ -798,8 +799,8 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
 }
 
 /* the dare over the race, by a measure, at a machine; one that is met is kept, so that the next time it asks for another layer */
-function dared(id, which) {
-  const by = changed(which), now = waits[which], was = which ? waitAt(set.answers, which) : untouched, d = dareAt({ id, made: which, now, was, moved: changeIn(which), by, won: visit.won });
+function dared(id, which, tells) {
+  const by = changed(which), now = waits[which], was = which ? waitAt(set.answers, which) : untouched, d = dareAt({ id, made: which, now, was, moved: changeIn(which), by, won: visit.won, tells });
   if (d?.met) { const w = wonAs(id, which, by); if (!visit.won.includes(w)) { visit.won = again(visit.won, w); save(visit); } }
   return d;
 }
@@ -807,7 +808,7 @@ function dared(id, which) {
    Such a machine is met where the problem is that it answers (there), and at the whole stack */
 function answerTo(which, limit, there) {
   if (lawless) return { other: 0, asks: word('lab.without.back') };
-  if (!which && changed()) return { other: 0, asks: word('lab.frame.asItWas') };
+  if (changed(which)) return { other: which, asks: word('lab.frame.asItWas') };
   const next = which && !there ? -1 : MACHINES.findIndex((m, i) => i > which && m.answers === limit), to = next < 0 && which ? 0 : next;
   return to < 0 ? { other: null } : { other: to, asks: to ? word(`${MACHINES[to].id}.whatIf`) : word('lab.frame.back') };
 }
@@ -875,7 +876,7 @@ function tick(now) {
   document.body.classList.toggle('unreal', !!lawless);
   document.body.classList.toggle('changing', up > 0.5 && V('made') !== aim.made);
   /* where the machine is held up is said at that layer, on its plate and inside it */
-  words.rests(up > 0.5 && Object.values(changes(MACHINES[which].id)).includes(c.place));   // where a hand can bring a line about the problem, its room is there before
+  words.rests((up > 0.5 || which) && Object.values(changes(MACHINES[which].id)).includes(c.place));   // where a hand can bring a line about the problem, its room is there before
   words.trouble(which || up > 0.5 || here_.layer === problem || changed() === c.place ? { changed: !which && changed() === c.place, here: !whole && here_.layer === problem, layer: word(`${LAYERS[problem].id}.rail`), why: word(`${which ? MACHINES[which].id : 'lab.frame'}.${limit}`), rule: up > 0.5 && ruleOf(limit) && word(`lab.without.ask.${ruleOf(limit)}`), wanted: lawless ? null : wantedAt(which, set.answers, limit, changeIn(which)), gone: lawless && { is: word(`lab.without.${lawless}`), kind: word(`lab.without.kind.${lawless}`) }, whole, home: !!which, ...(up > 0.5 || which || changed() ? answerTo(which, limit, whole || here_.layer === problem) : { other: null }) } : null);
   { const { ways, own = 1, lent } = whole && which === 2 ? experiment() : {}; words.experiment(ways ? { own, ways, answers: set.answers, high: set.high, lent } : null); }
 
@@ -897,7 +898,7 @@ function tick(now) {
   const did = changed(), eye = differs(), gathered = up < 1 ? 1 : smooth(0, 1, open), of_ = A?.of ?? Array(COUNT).fill(which), ends = A?.ends ?? null, column = ends && !small() ? Math.max(...LAYERS.map((_, i) => stage.project(...stack.edgeOf(i))?.[0] ?? 0)) + 54 : null, stuck = of_.findIndex((m, i) => trouble(m) === i && (V('made') === aim.made ? m === which : true));
   spine.update({ gathered, ends, column: column !== null && W - column > 250 ? column : null, at: up > 0.5 ? deep : next === undefined ? k : k + clamp((zoom - LAYERS[k].zoom) / (next - LAYERS[k].zoom), 0, 1), problem: stuck, there: !whole && here_.layer === stuck, show: (1 - Math.min(1, Math.max(read, ask * 1.5) * 3)) * smooth(0.55, 1, V('apart')), width: up > 0.5 || level > 2.5 ? '' : wide(B.span), wires, named: open < 0.5 ? (eye.length ? eye : named ?? overPlate) : null, active: A?.active ?? null, ways: beside_, takes: LAYERS.map((p, i) => (eye.includes(i) ? { ...takesNow(p.id, eyed), new: true } : { ...takesNow(p.id, of_[i]), new: MACHINES[of_[i]].changes.includes(p.id) || (!of_[i] && did === p.id) })) });
   const stands_ = sliderAt(c.address), what = tries ?? stands_ ?? 'supply';
-  frame.setControl({ none: !tries && !stands_, races: what === 'answers' || MACHINES.some(m => what in changes(m.id)), moved: !!changed(which), several: moved(which).includes('share'), elsewhere: !!changed(which) && !moved(which).includes(what), what, v: set[what], beside: [untouched, ...waits.slice(1)], changed: did && withWhat(moved(), set), note: PULL[moved(which)[0] ?? what].tells?.(waits[which], answer) ?? null, unreal: !!lawless, dare: id => (lawless ? null : dared(id, which)), runs: { today: untouched, changed: did ? waits[0] : null, ...Object.fromEntries(MACHINES.slice(1).map((m, i) => [m.id, !whole && (did || (up <= 0.5 && !which) || (moved(which).length && which !== i + 1)) ? null : waits[i + 1]])) }, which: which ? MACHINES[which].id : did ? 'changed' : 'today', left: column, gathered });
+  frame.setControl({ none: !tries && !stands_, races: what === 'answers' || MACHINES.some(m => what in changes(m.id)), moved: !!changed(which), several: moved(which).includes('share'), elsewhere: !!changed(which) && !moved(which).includes(what), what, v: set[what], beside: [untouched, ...waits.slice(1)], changed: did && withWhat(moved(), set), note: PULL[moved(which)[0] ?? what].tells?.(waits[which], answer) ?? null, unreal: !!lawless, work: what !== 'answers' && set.answers > 1 ? set.answers : 0, dare: id => (lawless ? null : dared(id, which, what !== 'answers')), runs: { today: untouched, changed: did ? waits[0] : null, ...Object.fromEntries(MACHINES.slice(1).map((m, i) => [m.id, !whole && (did || (up <= 0.5 && !which)) ? null : { ...waits[i + 1], altered: moved(i + 1).length > 0 }])) }, which: which ? MACHINES[which].id : did ? 'changed' : 'today', left: column, gathered });
   /* what one word takes here: at the whole stack the column says it, and where there is no room for one, for the layer that
      moves; go to a layer or into it, and its line comes along */
   const teller = !whole ? here_.layer ?? null : small() ? A?.active ?? null : null;

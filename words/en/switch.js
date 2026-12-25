@@ -45,7 +45,7 @@ export default {
         'Why this thick, and this long? A thinner skin gives the gate a firmer hold, until electrons go straight through it. A shorter way opens with less charge, until the two ends feel each other past the gate. Try both, on the [[skin|oxide]] and on a [[sheet]].'
       ],
       asks: [
-        'What if the wall were only one atom thick?'
+        'What if the wall were thinner?'
       ],
       keeps: 'True size, cut through the middle. One plain colour for each material.',
       guess: 'The skin around each sheet: it has no published figure.'
