@@ -18,7 +18,7 @@ export default {
       turn: 'Take the road by its blue knob and pull it up, until the problem is somewhere else. How much faster is the machine by then?',
       asks: [
         'Why not add the numbers where they lie?',
-        'What does the chip do with them?',
+        'If information weighs nothing, why does moving it cost so much?',
         'Why does one word need so many numbers?'
       ],
       keeps: 'What has to cross, and how much of the chip waits for it. The road is pulled long so that it can be seen: really the two almost touch. Its layers of wire stand apart over the silicon; really they lie in it, thinner than a hair.',
