@@ -131,7 +131,9 @@ export default {
     atoms: {
       is: 'One flat piece of silicon. The current runs only along its top, right under [[the skin|skin]].',
       now: 'The way across is {wayNow}. The longer it is, the better it keeps [[the number|store]], and the slower [[the wire|wire]] fills.',
-      without: 'There would be nothing for [[the gate|pull]] to open or shut.'
+      without: 'There would be nothing for [[the gate|pull]] to open or shut.',
+      try: 'Make it shorter. Does the machine write more?',
+      guess: 'That a row of memory opens and closes as fast as before, whatever its switches are like.'
     },
     store: {
       is: 'Where a number is kept: a tiny store of charge at [[one end|from]]. Full means one, empty means nothing.',

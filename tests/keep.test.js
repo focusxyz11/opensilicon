@@ -8,7 +8,8 @@ import keep, { SKIN, WAY, SKINS, WAYS, RAISED, YEARS, feltAt, forgets, lastsAt }
 import { figure } from '../engines/data/facts.js';
 import { slowAt, fast, TRIES } from '../places/keep/index.js';
 import { SIZE } from '../places/switch/size.js';
-import { keepNumbers } from '../lab/numbers.js';
+import { keepNumbers, waitAt } from '../lab/numbers.js';
+import hurry from '../engines/hurry.js';
 
 const at = (skin, way) => runEngine(keep, { skin, way }).values;
 
@@ -62,4 +63,18 @@ test('its words are short at every way to be', () => {
   assert.equal(keepNumbers().keepFull, '33%');
   assert.equal(keepNumbers().slower, String(figure('memory-recipe', 'slower').value), 'and untouched the line under the title says what its layer says');
   assert.match(keepNumbers(2.2).skinLasts, /hours$/);
+});
+
+test('what is done to the switch is done to the machine: quicker switches help a little, and one that forgets writes nothing', () => {
+  assert.deepEqual(checkEngine(hurry, 'hurry'), []);
+  assert.equal(runEngine(hurry, {}).values.takes, 1);
+  const all = change => waitAt(64, 1, change), was = all({}).all, ways = Array.from({ length: WAYS[1] - WAYS[0] + 1 }, (_, i) => WAYS[0] + i), at_ = glass => ways.map(reach => all({ glass, reach })), best = l => l.filter(w => !w.none).reduce((a, b) => (b.all > a.all ? b : a)).all;
+  /* the factory's own way is about as good as any under its skin: longer is slower, shorter soon has to write back all the time */
+  assert.ok(best(at_(SKIN)) < was * 1.02);
+  assert.ok(all({ reach: WAYS[1] }).all < was * 0.9 && all({ reach: 43 }).all < was && all({ reach: WAYS[0] }).none && all({ reach: WAYS[0] }).limit === 'forgets');
+  /* a thinner skin does gain, but never twice as much, for a row has to be opened all the same; and one too thin holds nothing */
+  assert.ok(best(at_(3.5)) > was * 1.1 && best(at_(3.5)) < was * 1.3);
+  assert.deepEqual([all({ glass: 2.2 }).limit, all({ glass: 2.2 }).none], ['gives', true]);
+  /* a store that keeps longer is written back less often, and by no more than all of that can it gain */
+  assert.ok(runEngine(hurry, { reach: WAYS[1] }).values.back < 1);
 });

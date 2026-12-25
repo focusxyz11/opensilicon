@@ -88,7 +88,7 @@ export default {
         'Every one of the [[banks]] has its own [[ways down|ways]], and they end right above the [[adders]] that wait for its numbers. None of them has to look for a way to the edge.',
         'On today\'s chip a number travels for millimeters. Here it falls about the thickness of a hair. That is why so many ways fit, and why each number costs so little.',
         'Put it beside its sister, the memory chip with adders in it. Much is the same: {banks} banks on a chip, all of them open together, and adders that come to the numbers instead of numbers that go to the adders.',
-        'But there every bank has adders of its own, made by the memory factory in room that could have remembered something. Here the memory gives up nothing. All of it stays memory, and the adders come from a line that is made for calculating. Its switches are {slower} times as fast.',
+        'But there every bank has adders of its own, made by the memory factory in room that could have remembered something. Here the memory gives up nothing. All of it stays memory, and the adders come from a line that is made for calculating. Its switches are {slowerMade} times as fast.',
         'For that, the numbers have to leave their bank, and falling is slower than staying inside. But once they are down, every answer can use them. The sister has to read everything again for each one.',
         'And somebody has to make the second chip, out of the same wafers as the big one. A wafer gives {wafersBeneath} of these machines. The sister takes nothing from it but its big chip, so there it is {wafersToday}.'
       ],
@@ -124,7 +124,7 @@ export default {
       name: 'Made to hurry again',
       lead: 'It is today\'s switch, with its gate all the way round.',
       body: [
-        'In the machine before, this layer was the trouble. The adders had to be made in a memory factory, and its switches are {slower} times slower.',
+        'In the machine before, this layer was the trouble. The adders had to be made in a memory factory, and its switches are {slowerMade} times slower.',
         'Nobody made that switch better. The problem went away because the adders moved to another factory. Sometimes that is what inventing is: not a better part, but the same part made elsewhere.'
       ],
       turn: 'Change to memory that adds and look at its switch. What did it have to be good at?',

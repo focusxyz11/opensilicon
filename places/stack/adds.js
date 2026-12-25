@@ -4,6 +4,7 @@
 
 import { chance, mix, smooth, wayOf, createBalls, works } from './parts.js';
 import { pack } from './upper.js';
+import { switch_ } from '../plates/adds-switch.js';
 
 /* Chip: a memory chip. Sixteen banks, a row of adders at the foot of each, all at work together; between them the few
    ways out, and next to nothing on them */
@@ -98,47 +99,6 @@ function blocks(stage, group, b) {
       { id: 'gate', boxes: [[cx(2, 1) - 2.5, cx(2, 1) + 2.5, y, y + 2.6, z(2), z(2) + 2.4]], at: [cx(2, 1), y + 2.6, z(2) + 1.4], door: true }
     ],
     door: { at: [cx(2, 1), y + 2.6, z(2) + 1.2], wide: 5 }
-  };
-}
-
-/* Switch: a flat piece of silicon with one gate lying over it, a thick skin between them and a long way under it. It lets
-   little through, and takes its time. Cut open in front, as today's is */
-function switch_(stage, group, b) {
-  const y = 0.9, flat = y + 5.4, skin = 1.9, back = -15, front = 15, cut = 1.5, long = 13.5, top = flat + skin + 6.6;
-  b.add('silicon', -49, 49, 0, y, -21, 21);
-  b.add('silicon', -long, long, y, flat, back, front);
-  for (const s of [-1, 1]) {
-    b.add('doped', s < 0 ? -39 : long, s < 0 ? -long : 39, y, flat, back, front);
-    b.add('contact', s * 28 - 5, s * 28 + 5, flat, flat + 4.6, back + 5, front - 7);
-    b.add('wait', s < 0 ? -49 : 39, s < 0 ? -39 : 49, y, flat + 1.6, back - 3, front + 3);
-    b.add('spacer', s < 0 ? -long - 3.4 : long, s < 0 ? -long : long + 3.4, flat, top, back - 1, cut);
-  }
-  b.add('oxide', -long, long, flat, flat + skin, back - 1, cut + 2.4);
-  const pull = b.add('work', -long, long, flat + skin, top, back - 1, cut);
-  b.done();
-  const n = 34, e = createBalls(stage, group, n, 'electron', 0.4);
-  let on = 1;
-  return {
-    update(t, { dt = 0, still }) {
-      const want = (t / 5.2) % 1 < 0.7 ? 1 : 0;
-      on += (want - on) * (still ? 1 : 1 - Math.exp(-dt / 0.45));
-      b.tint(pull, 'wait', 'work', on);
-      b.send();
-      for (let i = 0; i < n; i++) {
-        const z = mix(cut + 3.4, front - 1.2, chance(i, 2)), u = (t * 0.13 + chance(i, 4)) % 1, x = mix(-21, 21, u), r = 0.8;
-        if (i < 13) e.put(i, x, flat + 0.6, z, r * smooth(0.1, 0.6, on) * smooth(0, 0.06, u) * smooth(1, 0.94, u));
-        else { const s = i % 3 ? -1 : 1; e.put(i, s * mix(16, 38, chance(i, 8)) + Math.sin(t * 1.3 + i) * 0.5, flat + 0.6, mix(front - 6, front - 1, chance(i, 9)), 0.7); }
-      }
-      e.send();
-    },
-    spots: [
-      { id: 'pull', name: 'gate', boxes: [[-long, long, flat + skin, top, back - 1, cut]], at: [0, top, -5] },
-      { id: 'skin', name: 'skin', boxes: [[-long, long, flat, flat + skin, back - 1, cut + 2.4]], at: [7, flat + skin, cut + 2.2] },
-      { id: 'from', name: 'from', boxes: [[-39, -long, y, flat + 0.1, back, front]], at: [-32, flat, 11] },
-      { id: 'to', name: 'to', boxes: [[long, 39, y, flat + 0.1, back, front]], at: [32, flat, 11] },
-      { id: 'atoms', boxes: [[-long, long, y, flat + 0.1, cut + 2.4, front]], at: [-3, flat, front - 3], door: true }
-    ],
-    door: { at: [0, flat, front - 5], wide: 9 }
   };
 }
 

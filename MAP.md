@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 34 addresses built**, 4 machines, 34,974 words, one language, 92 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 34 addresses built**, 4 machines, 35,082 words, one language, 92 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -28,7 +28,7 @@ Heat can be followed through every place marked in the last column: 13 findings 
 | Machine | Its problem | Layers it changes |
 | --- | --- | --- |
 | Today's machine | Package: Numbers arrive too slowly.<br>Package: Its memory is full: no more answers fit.<br>Package: The mind does not fit into its memory.<br>Machine: The packages wait for each other the longest.<br>Chip: Adding takes longest.<br>Chip: Too much other work.<br>Switch: The switches are too slow now.<br>Switch: Too many chips fail. | ○ |
-| Memory that adds | Package: The big chip's own work takes longest.<br>Switch: Every adder is busy, and its switches are slow. | Package, Chip, Block, Switch |
+| Memory that adds | Package: The big chip's own work takes longest.<br>Switch: Every adder is busy, and its switches are slow.<br>Switch: It forgets so fast that it does little but write back.<br>Switch: The skin under its gates gives way. | Package, Chip, Block, Switch |
 | Adders beneath | Package: The big chip takes longest.<br>Block: Even straight down, reading takes longest.<br>Block: There is too little room for adders.<br>Package: The memory is full.<br>Package: It is too warm to go any faster. | Package, Chip, Block |
 | Numbers that flow | Machine: Most of its chips have nothing to do.<br>Machine: No room for the others: each chip holds so little.<br>Chip: Too much other work. | Machine, Package, Chip, Block |
 
@@ -36,7 +36,7 @@ Each goes through every layer: 30 findings more, at `place/stack~machine`.
 
 ## Beside a brain
 
-The same eight layers in a brain, beside today's machine: `brain/`, from 13 sourced facts of its own. It is not in the race, for it does other work. Its parts can be borrowed for today's machine, one or both, and are judged by the law of the race: its gate at the Switch (`brain/#switch~gate`), its contacts at the Block (`brain/#blocks~contact`), and with both the gate lies in the memory's own switches (`brain/#~both`). A whole cell, borrowed at the Gate, makes a machine whose contacts do the sums themselves, and needs far more chips (`brain/#gate~cell`, `brain/#package~cell`). Its fold, borrowed at the Chip, piles today's machine up until it is too warm (`brain/#package~fold`); its vessels, at the Machine, cool it from inside (`brain/#package~folded`).
+The same eight layers in a brain, beside today's machine: `brain/`, from 13 sourced facts of its own. It is not in the race, for it does other work. Its parts can be borrowed for today's machine, any of them together, and are judged by one law, `engines/mix.js`: its gate at the Switch (`brain/#switch~gate`), its contacts at the Block (`brain/#blocks~contact`), and with both the gate lies in the memory's own switches (`brain/#~both`). A whole cell, borrowed at the Gate, makes a machine whose contacts do the sums themselves, and needs far more chips (`brain/#gate~cell`, `brain/#package~cell`). Its fold, borrowed at the Chip, piles today's machine up until it is too warm (`brain/#package~fold`); its vessels, at the Machine, cool it from inside (`brain/#package~folded`). Every machine made of them has an address by its parts, as `brain/#~gate+fold`.
 
 | Layer | In a brain | Our guess |
 | --- | --- | --- |
