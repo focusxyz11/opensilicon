@@ -14,9 +14,9 @@ export default {
         'Fetching one costs about {sram} adds. So most of what is spent here is spent on the way.',
         'Can a number be used more than once, now that it is here? Each answer the machine is writing needs all the numbers of the mind, the very same ones. So put another adder behind the first and let the number run past both: read once, used for two answers. With sixteen adders at one [[memory]], and answers enough for all of them, a sum takes only about {adderSame} of the energy.',
         'It saves room too. Fewer memories are needed for as many adders, so on the same piece of silicon more adders fit.',
-        'But somebody has to ask. With a single answer only the first adder has any use for the number, and the others stay grey. With one answer too many the whole row has to be opened again, just for that one.'
+        'But somebody has to ask. With a single answer only the first adder has any use for the number, and the others stay grey. With one answer too many the whole row has to be opened again, just for that one. Now {idleNow} adders wait, on average.'
       ],
-      turn: 'Put eight adders at one memory, and pull {answers} up. With which numbers of answers does none of them wait?',
+      turn: 'Pull {serves} until there are eight, and then {answers} further and further up. With which numbers of answers does nobody wait?',
       asks: [
         'What is an adder made of?',
         'Where does the energy go?'

@@ -157,6 +157,8 @@ export const joules = v => (v >= 99.5 ? String(Math.round(v)) : v >= 0.995 ? v.t
 /* a mind with coarser numbers (engines/fine.js), and what packages that share a word lose (engines/share.js) */
 /* what the chip keeps on itself, today, at the most and as it is set, and how many such chips would hold the mind (engines/keeps.js) */
 const keptNumbers = ({ keeps: now = PULL.keeps.start } = {}) => { const v = keeps => runEngine(keep_, { keeps }).values, { max, start } = PULL.keeps, most = v(max); return { keepsToday: PULL.keeps.show(start), keepsMost: PULL.keeps.show(max), mostLeft: String(Math.round(10 * (1 - most.left))), chipsNow: v(now).chips.toLocaleString('en-US'), chipsMost: String(most.chips), adderSame: `${Math.round(100 * runEngine(serve, { serves: PULL.serves.among.at(-1), answers: FITS }).values.takes)}%` }; };
+/* how many of the adders at one memory have nothing to do, on average (engines/serves.js) */
+const idleOf = (answers, { serves = 1 } = {}) => { const idle = runEngine(serve, { serves, answers }).values.wait * serves; return { idleNow: word('lab.numbers.idleOf', { idle: idle % 1 ? idle.toFixed(1) : idle, all: serves }) }; };
 const madeCoarser = ({ bits = 16 } = {}) => { const v = runEngine(fine, { bits }).values; return { mindSize: `${Number(v.size.toPrecision(2))} GB`, heights: v.heights.toLocaleString('en-US'), others: v.off ? (v.off < 10 ? v.off.toFixed(1) : String(Math.round(v.off))) : say('none') }; };
 const sharedOut = (w, { share = 1 } = {}) => { const v = runEngine(shared, { packages: Math.max(2, share) }).values; return { meetings: String(v.often), meeting: `${Math.round(v.one)} µs`, talks: `${Math.round(w.talks)}`, sooner: (w.words / waitAt(w.answers).words).toFixed(1) }; };
 const waitWords = (answers, change) => {
@@ -183,7 +185,7 @@ const slowness = supply => { const n = runEngine(adder, { supply: Math.max(V_LOW
 export const valuesAt = s => ({
   lightFar: `${Math.round(runEngine(trip, { far: STRETCH, supply: Math.max(V_LOW, Math.min(V_TOP, s.supply)) }).values.ns * LIGHT / 1e7)} cm`,
   slowness: slowness(s.supply), toOpen: count(runEngine(oneWord, { supply: 1 }).values.electrons * s.supply),
-  ...waitWords(s.answers ?? 1, s.change), ...beneathNumbers(s.answers ?? 1, s.high, s.ways), ...drawn(s.answers ?? 1, s.change), ...judgedAs(s.answers ?? 1), ...packNumbers(s.change), ...keptNumbers(s.change),
+  ...waitWords(s.answers ?? 1, s.change), ...beneathNumbers(s.answers ?? 1, s.high, s.ways), ...drawn(s.answers ?? 1, s.change), ...judgedAs(s.answers ?? 1), ...packNumbers(s.change), ...keptNumbers(s.change), ...idleOf(s.answers ?? 1, s.change),
   ...(kept ??= fixed()), ...Object.fromEntries(Object.entries(jobAt(s.far ?? 1)).map(([k, v]) => [k, share(v)])),
   ...(s.alive === 0 ? { allNow: '0', words: '0' } : {}),   // where no chip works any more, nothing is written
   batch: String(s.batch ?? 1), least: s.least ? `${Math.round(needOf(s.least))}%` : '', most: s.most ? `${Math.round(needOf(s.most))}%` : '', alive: String(s.alive), heat: `${s.heat.toFixed(0)}%`,

@@ -51,7 +51,7 @@ export function block(stage, group, b) {
     }
     /* what is pointed at, and the way down: a few gates of the first adder, one step from the front */
     const g = adderAt(0, now), room = g.wide - 3 * g.gap, x0 = g.x + ofPart(2) * room + 2 * g.gap, x1 = x0 + PARTS[2][0] * room, z = cz(6), last = RIGHT, mid = now > 2 ? g.x + (Math.ceil(now * 0.62) - 0.5) * layOf(now).step : g.x + (now === 1 ? 0.45 : 0.74) * layOf(now).step * now;
-    Object.assign(spots[0], { boxes: [[LEFT, lay.ends, Y, Y + 1.4, -14.6, 12.8]], at: [mix(LEFT, lay.ends, 0.45), Y + 1.3, mix(9, -12, lay.calm)] });
+    Object.assign(spots[0], { boxes: [[LEFT, lay.ends, Y, Y + 1.4, -14.6, 12.8]], at: [mix(LEFT, lay.ends, mix(0.45, 0.1, lay.calm)), Y + 1.3, mix(9, 2, lay.calm)] });
     Object.assign(spots[1], { boxes: [[lay.ends + 2.6, g.x, Y, Y + 1.2, -14, 12.6]], at: [(lay.ends + 2.6 + g.x) / 2, Y + 1, 11] });
     Object.assign(spots[2], { name: now > 1 ? 'adders' : 'adder', boxes: [[g.x, last, Y, Y + 5.4, -14.5, 13]], at: [mid, Y + mix(5.4, 3, lay.calm), -4] });
     Object.assign(spots[3], { boxes: [[x0 - 0.4, x1 + 0.4, Y, Y + 3.2, z, z + 3.4]], at: [(x0 + x1) / 2, Y + 3, z + 1.4] });

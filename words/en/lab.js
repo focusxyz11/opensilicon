@@ -335,6 +335,7 @@ export default {
     onePackage: 'one package',
     packages: '{n} packages',
     oneAdder: 'one adder',
+    idleOf: '{idle} of {all}',
     adders: '{n} adders',
     oneStack: 'one stack',
     stacksOf: '{n} stacks'

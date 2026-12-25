@@ -16,7 +16,7 @@ export default {
         "One of today's largest chips holds {transistors} switches on {die}. They make {cores} cores, in {clusters} clusters, and each core is full of [[calculators|logic]]. Beside them there is room for only a little [[memory]]. So most numbers come in over [[the edge|io]].",
         'What looks like one thing is a few kinds of block, copied and put side by side. Without that nobody could design it at all.',
         'Why not keep more of the numbers here, where they are needed? Whatever lies on the chip does not have to come over the edge again for every word. But the chip is full. Each piece of [[memory]] that is added takes the place of [[calculators|logic]].',
-        'So try it. By our guess the calculators take six tenths of a chip like this. At the end of the slider {mostLeft} in ten of them have made room, and half of the whole chip is this memory: {keepsMost}. For a single answer the words come about as quickly as before.',
+        'So try it, and pull {keeps} up. By our guess the calculators take six tenths of a chip like this. At {keepsMost}, {mostLeft} in ten of them have made room, and half of the whole chip is this memory. With {answers} at once the machine writes {allNow} words a second now. Left as it is, it writes {allToday}.',
         'And the mind? It is {mindSize}. With {keeps} on each, it would take {chipsNow} chips to hold all of it. Some people build machines in just that way: many chips, and the whole mind beside the adders.'
       ],
       turn: 'Give most of the calculators away. Does anybody miss them? Now pull {answers} up, and look again.',
