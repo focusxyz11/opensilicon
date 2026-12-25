@@ -169,6 +169,7 @@ export default {
     road: { do: 'Widen the road', name: 'How wide the road is', with: 'With this road', tells: 'Its wires need {layers} layers under the chip, not {were}' },
     supply: { do: 'Lower the voltage', name: 'Supply voltage', with: 'At {supply}' },
     high: { do: 'Pile it higher', name: 'How high the piles are' },
+    ways: { name: 'Ways down from each bank', with: 'With {ways} ways' },
     daring: { do: 'Make it daring', name: 'How daring it chooses' },
     carries: { do: 'Change the cooler', name: 'What the cooler carries' },
     copies: { name: 'Switches on a chip' },
