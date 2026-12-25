@@ -65,12 +65,12 @@ export function createSpine(host, { onGo, onHome, onOver }) {
     /* gathered: 0 beside the plates, 1 at the left; ends: for each plate, where its left and its right corner lie on the
        page; column: where the column begins, from the left, or null where there is no room for it; at: which layer, between
        two of them too; problem: the layer it is at, or -1; show: 0 to 1; width: how wide the picture is, in words, inside a
-       layer; there: the layer in view is the one it is at, and its caption says so; wires: the name of the wires it stands at, between two layers, or ''; named: what is being pointed at; active: the layer that moves just now,
+       layer; there: the layer in view is the one it is at, and its caption says so; wires: the name of the wires it stands at, between two layers, or ''; named: what is being pointed at, or all that is other in the machine that is; active: the layer that moves just now,
        or null when none is singled out; takes: for each layer { much, of, new }; ways: the layers over and under this one, by their numbers, or null */
     update({ gathered, ends, column, at, problem, there, show, width, wires, named, active, takes, ways = null }) {
       const W = host.clientWidth, H = host.clientHeight, small = W <= 900, row = small ? 34 : ROW, left = small ? 12 : LEFT, top = (small ? H * 0.345 : H * 0.47) - 3.5 * row, list = small && held_ !== null, k = mix(1, list ? 0.95 : small ? 0.68 : 0.8, gathered), here = Math.round(at), out = Math.max(0, gathered * 8 - 7);   // what stands beside the names comes once they have arrived
       if (`${ways}` !== beside_) { beside_ = `${ways}`; names.forEach((n, i) => { n.b.classList.toggle('up', ways?.[0] === i); n.b.classList.toggle('down', ways?.[1] === i); }); measure(); }   // their arrows take room
-      const told = named ?? active ?? problem;   // in the column one line is told in full, the others say how much
+      const eyes = Array.isArray(named), told = (eyes ? named[0] : named) ?? active ?? problem;   // in the column one line is told in full, the others say how much
       rows = { top, row, on: small && gathered > 0.99 }; shown = { k, left, out: show > 0.5 && gathered > 0.99 };
       root.classList.toggle('listing', list);
       root.style.opacity = show.toFixed(3);
@@ -81,8 +81,8 @@ export function createSpine(host, { onGo, onHome, onOver }) {
         n.b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateY(-50%) scale(${k.toFixed(3)})`;
         n.b.style.setProperty('--g', gathered.toFixed(3));
         n.b.setAttribute('aria-current', gathered > 0.5 && here === i && !wires ? 'true' : 'false');
-        for (const e of [n.b, n.take]) { e.classList.toggle('hot', i === problem); e.classList.toggle('over', (list ? held_ : named) === i); e.classList.toggle('rests', gathered < 0.5 && active !== null && active !== i); }
-        n.take.classList.toggle('tells', told === i);
+        for (const e of [n.b, n.take]) { e.classList.toggle('hot', i === problem && !(eyes && named.includes(i)));   /* what another machine does about it is no problem */ e.classList.toggle('over', eyes ? named.includes(i) : (list ? held_ : named) === i); e.classList.toggle('rests', gathered < 0.5 && active !== null && active !== i); }
+        n.take.classList.toggle('tells', eyes ? named.includes(i) : told === i);
         n.take.style.opacity = seen.toFixed(3);
         n.take.style.visibility = seen > 0.02 ? 'visible' : 'hidden';
         n.take.style.transform = `translate(${(column ?? 0).toFixed(1)}px, ${((l[1] + r[1]) / 2).toFixed(1)}px) translateY(-50%)`;

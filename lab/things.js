@@ -24,7 +24,7 @@ export const THINGS = {
   'lowwires/real': 'supply published',
   'gate/stack': 'inputs out rails switch',
   'gate/real': 'input output groundRail supplyRail',
-  'gate/cutaway': 'input output n p',
+  'gate/cutaway': 'input output n p groundRail supplyRail',
   'gate/larger': 'input output n p groundRail supplyRail',
   'gate/idea': 'beam output groundRail supplyRail',
   'switch/stack': 'pull from to atoms',
@@ -41,9 +41,11 @@ export const THINGS = {
   'blocks/stack~adds': 'memory store adders total answer gate',
   'blocks/larger~adds': 'memory row store times adder total time',
   'switch/stack~adds': 'pull skin from to atoms',
+  'switch/cutaway~adds': 'pull skin from to atoms store wire fast',
   'package/stack~beneath': 'memory lowest road rest piece',
   'chip/stack~beneath': 'banks ways adders bank',
-  'blocks/stack~beneath': 'ways controls adders answer gate'
+  'blocks/stack~beneath': 'ways controls adders answer gate',
+  'blocks/larger~beneath': 'ways controls line adders answer place here there'
 };
 /* What a thing leads to, by its place and key, only where there is something to say. tries: what can be done to it, one of
    the sliders (kit/frame.js); asks: the big question it raises, if it is another than the one that stands at its place;
@@ -152,13 +154,23 @@ export const LINKS = {
   'adds.blocks.adders': { also: ['blocks/larger~adds.adder', 'blocks/larger.step'] },
   'adds.switch.skin': { also: ['switch/larger.oxide', 'atom/real.skin'] },
   'adds.switch.pull': { also: ['switch/stack.pull'] },
+  'adds.switch.from': { also: ['switch/cutaway.source'] },
+  'adds.switch.to': { also: ['switch/cutaway.drain'] },
+  'adds.switch.atoms': { also: ['switch/cutaway.sheet', 'atom/real.silicon'] },
+  'adds.switch.store': { also: ['blocks/larger~adds.memory', 'package/stack.memory'], asks: 'time' },
+  'adds.switch.wire': { also: ['gate/larger.output', 'lowwires/real.published'] },
+  'adds.switch.fast': { also: ['switch/cutaway.gate', 'gate/cutaway.n'], asks: 'digital' },
   'beneath.package.memory': { also: ['package/stack~adds.memory', 'chip/stack~beneath.bank'] },
   'beneath.package.lowest': { tries: 'high', also: ['machine/stack.cooler'], asks: 'geometry' },
   'beneath.chip.banks': { also: ['chip/stack~adds.banks'] },
   'beneath.chip.adders': { also: ['chip/stack~adds.hands', 'blocks/stack~beneath.adders'] },
   'beneath.blocks.ways': { asks: 'geometry', also: ['blocks/stack.road'] },
-  'beneath.blocks.adders': { also: ['blocks/stack~adds.adders'] },
-  'beneath.blocks.controls': { asks: 'efficiency', also: ['chip/stack~beneath.ways'] }
+  'beneath.blocks.adders': { also: ['blocks/larger~adds.adder', 'blocks/stack~adds.adders'] },
+  'beneath.blocks.controls': { asks: 'efficiency', also: ['chip/stack~beneath.ways'] },
+  'beneath.blocks.line': { asks: 'efficiency', also: ['chip/stack~beneath.adders'] },
+  'beneath.blocks.place': { also: ['chip/stack~beneath.adders'] },
+  'beneath.blocks.here': { asks: 'time', also: ['blocks/larger~adds.time'] },
+  'beneath.blocks.there': { asks: 'time', also: ['blocks/larger~adds.row', 'package/stack~adds.memory'] }
 };
 
 import { ADDRESSES, FINDINGS, find } from './atlas.js';
