@@ -2,7 +2,7 @@
    stays there; only the answers move. */
 
 import { chance, mix, smooth, createBalls } from '../stack/parts.js';
-import { STAGES, roomFor } from '../../engines/flows.js';
+import { STAGES, roomFor, takenOf } from '../../engines/flows.js';
 
 const swell = u => smooth(0, 0.05, u) * smooth(1, 0.95, u), list = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 
@@ -12,12 +12,14 @@ const swell = u => smooth(0, 0.05, u) * smooth(1, 0.95, u), list = (n, f) => Arr
    each number is, or null; on: whether any is between two of these places. pause: the longest one, in the same measure */
 export function createWords({ lanes, each, apart, all, late = () => 0, pause }) {
   const at = Array(lanes * each).fill(null), sent = Array(lanes).fill(0), from = [-all * 0.6];   // when each word begins; one is on its way when one comes
-  let now = 0, last = null;
+  let now = 0, last = null, had = 0, soon = false;   // soon: a hand has just asked for more, and sees it at once
   return {
     at,
     on: (a, b) => at.some(s => s !== null && s > a && s < b),
     tick(t, pace, { chips = 300, answers = 1 } = {}) {
       const many = Math.max(1, Math.min(answers, roomFor(chips), STAGES)), waits = pause * Math.log(STAGES / many) / Math.log(STAGES);
+      if (had && many !== had) soon = many > had;
+      had = many;
       let left = last === null ? 0 : Math.max(0, Math.min(0.2, t - last)) * pace;
       last = t;
       do {
@@ -25,7 +27,7 @@ export function createWords({ lanes, each, apart, all, late = () => 0, pause }) 
         at.forEach((s, i) => { if (s !== null) at[i] = s + step > all ? null : s + step; });
         for (let k = 0; k < lanes; k++) for (;;) {
           const w = sent[k];
-          if (from.length <= w) { const next = from[w - 1] + apart + waits; if (next > now) break; from.push(Math.max(next, now - step)); }   // not before its time: whoever asks for more in a pause sees it end
+          if (from.length <= w) { const next = from[w - 1] + apart + (soon ? 0 : waits); if (next > now) break; from.push(Math.max(next, now - step)); soon = false; }   // not before its time
           const due = from[w] + late(k), free = at.findIndex((s, i) => s === null && i % lanes === k);
           if (due > now || (now - due < all && free < 0)) break;
           sent[k]++;
@@ -42,21 +44,25 @@ export const STRIPS = [[1, -1, -0.81], [0, -0.79, -0.19], [1, -0.17, 0.17], [0, 
 /* Chip: strips from its back to its front, adders and memory by turns, and lanes that cross them all. A number runs its lane from edge
    to edge, and the adders of that lane work as it passes */
 export function chip(stage, group, b) {
-  const y = 1.1, half = 46, LANES = 8, deep = 5, z0 = k => -20 + k * deep, hands = [], strips = [[], []];   // of memory, of adders
+  const y = 1.1, half = 46, LANES = 8, deep = 5, z0 = k => -20 + k * deep, hands = [], cells = [], strips = [[], []];   // of memory, of adders
   b.add('silicon', -48.6, 48.6, 0, y, -20.8, 20.8);
   for (const [adds, a, c] of STRIPS) {
     const from = a * half, wide = (c - a) * half, n = adds ? Math.round(wide / 4.4) : 3, w = wide / n, high = y + (adds ? 2.3 : 1.1);
     strips[adds].push([from, from + wide, y, high, -20, 20]);
-    for (let k = 0; k < LANES; k++) for (let i = 0; i < n; i++) { const x = from + i * w, id = b.add(adds ? 'wait' : 'memory', x + 0.2, x + w - 0.2, y, high, z0(k) + 0.1, z0(k) + 3.7); if (adds) hands.push({ id, k, x: x + w / 2, is: 0 }); }
+    for (let k = 0; k < LANES; k++) for (let i = 0; i < n; i++) { const x = from + i * w, id = b.add(adds ? 'wait' : 'memory', x + 0.2, x + w - 0.2, y, high, z0(k) + 0.1, z0(k) + 3.7); if (adds) hands.push({ id, k, x: x + w / 2, is: 0 }); else cells.push({ id, x, k, is: 0 }); }
   }
   for (let k = 0; k < LANES; k++) b.add('copper', -48.4, 48.4, y, y + 0.16, z0(k) + 4.2, z0(k) + 4.6);
   b.done();
-  const EACH = 3, run = createBalls(stage, group, LANES * EACH, 'moves'), words = createWords({ lanes: LANES, each: EACH, apart: 0.36, all: 1, late: k => 0.3 * chance(k, 3), pause: 1.3 }), at = list(LANES * EACH, () => 0), mid = [-1.9, y + 2.3, z0(5) + deep / 2];
+  cells.sort((p, q) => p.x - q.x || p.k - q.k);   // it fills up from the left
+  const EACH = 3, run = createBalls(stage, group, LANES * EACH, 'moves'), words = createWords({ lanes: LANES, each: EACH, apart: 0.36, all: 1, late: k => 0.3 * chance(k, 3), pause: 2.6 }), at = list(LANES * EACH, () => 0), mid = [-1.9, y + 2.3, z0(5) + deep / 2];
   return {
     update(t, { dt = 0, still, set }) {
-      words.tick(t, 0.055, set);
+      words.tick(t, 0.11, set);
       for (let i = 0; i < at.length; i++) { const k = i % LANES, u = words.at[i] ?? 0; at[i] = words.at[i] === null ? 1e3 : mix(-48, 48, u); run.put(i, at[i], y + 0.85, z0(k) + 4.4, 0.6 * swell(u)); }
       run.send();
+      /* what of the memory the mind takes, and beside it the answers; over more chips some of it is free */
+      const took = takenOf(set?.chips, set?.answers);
+      cells.forEach((c, i) => { const is = i + 0.5 < cells.length * (took.mind + took.said) ? 0 : 1; c.is += (is - c.is) * (still ? 1 : 1 - Math.exp(-dt / 0.35)); b.tint(c.id, 'memory', 'board', 0.9 * c.is); });
       for (const h of hands) { const on = Math.max(...list(EACH, e => smooth(5.5, 2.4, Math.abs(at[h.k + e * LANES] - h.x)))); h.is += (on - h.is) * (still ? 1 : 1 - Math.exp(-dt / 0.2)); b.tint(h.id, 'wait', 'work', h.is); }
       b.send();
     },
@@ -81,7 +87,7 @@ export function blocks(stage, group, b) {
   }
   b.done();
   /* a step: it stands at an adder, and then goes to the next. Between two numbers of a lane lie three steps */
-  const STEP = 1.7, GO = 0.42, APART = 3, EACH = 4, run = createBalls(stage, group, LANES * EACH, 'moves'), words = createWords({ lanes: LANES, each: EACH, apart: APART, all: N + 1, late: k => 0.9 * k, pause: 13 }), is = hands.map(() => 0);
+  const STEP = 1.25, GO = 0.42, APART = 3, EACH = 4, run = createBalls(stage, group, LANES * EACH, 'moves'), words = createWords({ lanes: LANES, each: EACH, apart: APART, all: N + 1, late: k => 0.9 * k, pause: 18 }), is = hands.map(() => 0);
   const lanes = (x0, x1, high, z0, z1) => list(LANES, k => [x0, x1, y, y + high, cz(k) + z0, cz(k) + z1]);
   return {
     update(t, { dt = 0, still, set }) {
