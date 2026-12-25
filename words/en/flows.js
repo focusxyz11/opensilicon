@@ -36,13 +36,13 @@ export default {
       name: 'Numbers that flow',
       lead: 'Nothing is fetched. A word goes from chip to chip.',
       body: [
-        'Every machine before this one does the same thing over and over: it fetches a number from the memory, uses it, and fetches the next. The ways got shorter and wider. But why fetch at all? What the mind has learned does not change while it speaks. So let it lie still, right among the adders, and let what is being worked out pass by.',
+        'Every machine before this one does the same thing over and over: it fetches a number from the memory, uses it, and fetches the next. But why fetch at all? What the mind has learned does not change while it speaks. So let it lie still, right among the adders, and let what is being worked out pass by.',
         'That is this machine. The mind lies on the chips themselves, each of its layers in a group of its own, and a word goes from group to group until it is written. With {answers} asked for, whoever finds room gets {eachFlows} words a second. In today\'s machine it would be {eachToday}.',
-        'Now the price. A chip holds only {flowHolds}, so one mind takes {chips}. A word is only ever in one place, and so {flowWaits} have nothing to do, on average. They are switched on all the same, and all of them have to be paid for. A word takes {takesFlows} here, and {takesToday} in today\'s machine. A million words cost {costFlows}, and there {costToday}.',
+        'Now the price. A chip holds only {flowHolds}, so one mind takes {flowLeast} at the least. A word is only ever in one place, so most of them wait while few people ask: just now {flowWaits}, on average. They are switched on all the same, and all of them have to be paid for. A word takes {takesFlows} here, and {takesToday} in today\'s machine. A million words cost {costFlows}, and there {costToday}.',
         'The more people ask, the better it gets, for then there is a word at every step of the way. But what each answer has said has to lie on the chips as well, and beside the mind there is hardly any room. No road and no slow switch ends this machine. It ends when there is too little to do, or no place to put it.',
         'Machines like this are built, and used every day. One wrote about {rowWords} words a second for a single reader, with a mind twice as large as ours. From that one we worked out how fast ours would be. The next of its kind was measured with a mind of just our size, and wrote far more, {nextWords}. Its chips hold twice as much, and packages of another kind help it. How much each of that does, nobody has said.'
       ],
-      turn: 'Pull {answers} up. When does it stop writing more, and what would you give it then?',
+      turn: 'Pull {answers} up and down. When does it stop writing more, and what would you give it then?',
       asks: ['Where are all these chips?', 'What lies on one of them?', 'Which machine still fetches, and does it well?'],
       keeps: 'Which layers change, and that one law judges every machine.',
       guess: 'How fast it is: that comes from one that was measured, with another mind. That a chip takes as much while it waits as at work. And its price: what a shop once asked for a single one.'
@@ -64,11 +64,11 @@ export default {
       lead: 'A word goes from group to group.',
       body: [
         'Where eight large packages stood there are {chips} now, and every one of them is drawn. [[A group|group]] of {flowEach} holds one layer of the mind. [[A light|answer]] is a word on its way: its group works, hands on what it has found, and waits for the next.',
-        'Is the way not too long? From one chip to the next takes {flowHop}. All the handing on together, from the first chip to the last, is {flowWay} of the time a word takes. The long ways do not hold this machine up.',
-        'The waiting does. In the other machines, adders wait because their numbers have not arrived. Here the numbers have been lying there all along, and it is the work that is missing. With {flowNow} in it, {flowWaits} have nothing to do, on average.',
+        'Is the way not too long? From one chip to the next takes {flowHop}, and each layer needs only a few such steps. All the handing on together, from the first group to the last, is {flowWay} of the time a word takes. That does not hold this machine up.',
+        'The waiting does, while few people ask. In the other machines, adders wait because their numbers have not arrived. Here the numbers have been lying there all along, and it is the work that is missing. With {flowNow} in it, {flowWaits} have nothing to do, on average.',
         'So ask for more, and a new light enters for every answer. That goes on until there is no room for what they have said: beside the mind, these chips can keep {flowRoom}. Whoever else asks stands in line at the edge. More chips bring more room, and more chips that wait when it gets quiet.'
       ],
-      turn: 'Give it {answers}, and as many chips as they need, {chips}. Then let all but one reader go home. What does it look like now?',
+      turn: 'Lay it over {chips}, and pull {answers} up until no more find room. Then let all but one reader go home. What does it look like now?',
       asks: ['What is one of these chips like?', 'Why is it laid out like this?', 'What about eight packages that share a word?'],
       keeps: 'How many chips there are, that each layer has its own, and how many words are on their way at once.',
       guess: 'Where each chip stands, and how often a group hands on. The lights are slowed down very far: a real word is through in {flowMs}.'
@@ -77,8 +77,8 @@ export default {
       name: 'One chip, and nothing beside it',
       lead: 'Where the memory stood there is nothing now.',
       body: [
-        'In every package before this one, stacks of memory stood around the chip, and a road led to them. That road was the trouble. So both are gone. What is left is [[the chip|chip]], and a few [[ways to its neighbours|links]].',
-        'See what was given up. Today\'s package keeps {holds} in its stacks. This one keeps {flowHolds}, all on the chip. Less than one hundredth, and nowhere to put more. That is why it takes {chips} to hold one mind.',
+        'In every package before this one, stacks of memory stood around the chip, and a road led to them. Both are gone. What is left is [[the chip|chip]], and a few [[ways to its neighbours|links]].',
+        'See what was given up. Today\'s package keeps {holds} in its stacks. This one keeps {flowHolds}, all on the chip. Less than one hundredth, and nowhere to put more. That is why it takes {flowLeast}, at the least, to hold one mind.',
         'Something came back for it, too. No thin chips have to be piled up, and no silicon has to be laid under them. And the heat, which had one roof over a whole mind before, has {chips} now, a roof for each: at work such a chip gets about {flowWarm} warm, by our sum.'
       ],
       asks: ['Where does the memory lie now?', 'How many of these does it take?', 'What stood here before?'],
