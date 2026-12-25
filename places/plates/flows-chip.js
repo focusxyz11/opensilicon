@@ -2,8 +2,39 @@
    stays there; only the answers move. */
 
 import { chance, mix, smooth, createBalls } from '../stack/parts.js';
+import { STAGES, roomFor } from '../../engines/flows.js';
 
 const swell = u => smooth(0, 0.05, u) * smooth(1, 0.95, u), list = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+
+/* A word comes by, a number of it in every lane, and then there is nothing to do until the next one, `apart` behind it at the least. A number is
+   gone after `all`; `late` is by how much a lane is behind. The fewer answers there are, the longer the pause. By the engine a
+   chip works for one part in 60 of the time for each answer; a pause that long nobody would wait for, so it is drawn far shorter, and said to be. at: where
+   each number is, or null; on: whether any is between two of these places. pause: the longest one, in the same measure */
+export function createWords({ lanes, each, apart, all, late = () => 0, pause }) {
+  const at = Array(lanes * each).fill(null), sent = Array(lanes).fill(0), from = [-all * 0.6];   // when each word begins; one is on its way when one comes
+  let now = 0, last = null;
+  return {
+    at,
+    on: (a, b) => at.some(s => s !== null && s > a && s < b),
+    tick(t, pace, { chips = 300, answers = 1 } = {}) {
+      const many = Math.max(1, Math.min(answers, roomFor(chips), STAGES)), waits = pause * Math.log(STAGES / many) / Math.log(STAGES);
+      let left = last === null ? 0 : Math.max(0, Math.min(0.2, t - last)) * pace;
+      last = t;
+      do {
+        const step = Math.min(left, 0.05); left -= step; now += step;
+        at.forEach((s, i) => { if (s !== null) at[i] = s + step > all ? null : s + step; });
+        for (let k = 0; k < lanes; k++) for (;;) {
+          const w = sent[k];
+          if (from.length <= w) { const next = from[w - 1] + apart + waits; if (next > now) break; from.push(Math.max(next, now - step)); }   // not before its time: whoever asks for more in a pause sees it end
+          const due = from[w] + late(k), free = at.findIndex((s, i) => s === null && i % lanes === k);
+          if (due > now || (now - due < all && free < 0)) break;
+          sent[k]++;
+          if (now - due < all) at[free] = now - due;
+        }
+      } while (left > 1e-9);
+    }
+  };
+}
 
 /* the strips of the chip, side by side: [whether it adds, where it begins, where it ends], from -1 at its left edge to 1 */
 export const STRIPS = [[1, -1, -0.81], [0, -0.79, -0.19], [1, -0.17, 0.17], [0, 0.19, 0.79], [1, 0.81, 1]];
@@ -20,10 +51,11 @@ export function chip(stage, group, b) {
   }
   for (let k = 0; k < LANES; k++) b.add('copper', -48.4, 48.4, y, y + 0.16, z0(k) + 4.2, z0(k) + 4.6);
   b.done();
-  const EACH = 3, run = createBalls(stage, group, LANES * EACH, 'moves'), at = list(LANES * EACH, () => 0), mid = [-1.9, y + 2.3, z0(5) + deep / 2];
+  const EACH = 3, run = createBalls(stage, group, LANES * EACH, 'moves'), words = createWords({ lanes: LANES, each: EACH, apart: 0.36, all: 1, late: k => 0.3 * chance(k, 3), pause: 1.3 }), at = list(LANES * EACH, () => 0), mid = [-1.9, y + 2.3, z0(5) + deep / 2];
   return {
-    update(t, { dt = 0, still }) {
-      for (let i = 0; i < at.length; i++) { const k = i % LANES, u = (t * 0.055 + Math.floor(i / LANES) / EACH + chance(k, 3)) % 1; at[i] = mix(-48, 48, u); run.put(i, at[i], y + 0.85, z0(k) + 4.4, 0.6 * swell(u)); }
+    update(t, { dt = 0, still, set }) {
+      words.tick(t, 0.055, set);
+      for (let i = 0; i < at.length; i++) { const k = i % LANES, u = words.at[i] ?? 0; at[i] = words.at[i] === null ? 1e3 : mix(-48, 48, u); run.put(i, at[i], y + 0.85, z0(k) + 4.4, 0.6 * swell(u)); }
       run.send();
       for (const h of hands) { const on = Math.max(...list(EACH, e => smooth(5.5, 2.4, Math.abs(at[h.k + e * LANES] - h.x)))); h.is += (on - h.is) * (still ? 1 : 1 - Math.exp(-dt / 0.2)); b.tint(h.id, 'wait', 'work', h.is); }
       b.send();
@@ -49,13 +81,16 @@ export function blocks(stage, group, b) {
   }
   b.done();
   /* a step: it stands at an adder, and then goes to the next. Between two numbers of a lane lie three steps */
-  const STEP = 1.7, GO = 0.42, APART = 3, EACH = 4, run = createBalls(stage, group, LANES * EACH, 'moves'), is = hands.map(() => 0);
+  const STEP = 1.7, GO = 0.42, APART = 3, EACH = 4, run = createBalls(stage, group, LANES * EACH, 'moves'), words = createWords({ lanes: LANES, each: EACH, apart: APART, all: N + 1, late: k => 0.9 * k, pause: 13 }), is = hands.map(() => 0);
   const lanes = (x0, x1, high, z0, z1) => list(LANES, k => [x0, x1, y, y + high, cz(k) + z0, cz(k) + z1]);
   return {
-    update(t, { dt = 0, still }) {
+    update(t, { dt = 0, still, set }) {
+      words.tick(t, 1 / STEP, set);
       const on = hands.map(() => 0), soft = still ? 1 : 1 - Math.exp(-dt / 0.22);
       for (let k = 0; k < LANES; k++) for (let e = 0; e < EACH; e++) {
-        const s = (t / STEP + 1.35 * k + e * APART) % (EACH * APART), i = Math.floor(s) - 1, at = i - 1 + smooth(0, GO, s % 1);   // which adder it stands at, and where it is on its way there
+        const s = words.at[e * LANES + k];
+        if (s === null) { run.put(k * EACH + e, 0, 0, 0, 0); continue; }
+        const i = Math.floor(s) - 1, at = i - 1 + smooth(0, GO, s % 1);   // which adder it stands at, and where it is on its way there
         run.put(k * EACH + e, Math.max(-48, Math.min(48, cx(at))), y + 1.1, cz(k) + way, (0.62 + 0.075 * Math.max(0, at)) * smooth(-0.95, -0.5, at) * smooth(N, N - 0.6, at));
         if (i >= 0 && i < N && s % 1 > GO * 0.7) on[k * N + i] = 1;
       }

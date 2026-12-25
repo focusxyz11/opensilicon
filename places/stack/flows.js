@@ -4,7 +4,7 @@
    Chip and the Block: places/plates/flows-chip.js. */
 
 import { chance, mix, smooth, wayOf, createBalls, works } from './parts.js';
-import { STRIPS, chip, blocks } from '../plates/flows-chip.js';
+import { STRIPS, chip, blocks, createWords } from '../plates/flows-chip.js';
 import { STAGES, roomFor } from '../../engines/flows.js';
 
 const swell = u => smooth(0, 0.05, u) * smooth(1, 0.95, u), list = (n, f) => Array.from({ length: n }, (_, i) => f(i));
@@ -77,12 +77,16 @@ function package_(stage, group, b) {
   for (const s of sides) { for (const z of lanes) b.add('copper', ...out(s, 44, [y, y + 0.18, z - 0.16, z + 0.16])); for (const z of [-6.1, 6.1]) b.add('contact', s * 44.6 - 1.4, s * 44.6 + 1.4, y, y + 2, z - 2.4, z + 2.4); }
   b.done();
   pale.forEach(n => b.tint(n, 'board', 'wait', 0.4));
-  const n = 24, run = createBalls(stage, group, n, 'moves');
+  /* a word comes in at the left, for a while the chip has something to do, and it goes on at the right */
+  const n = 24, run = createBalls(stage, group, n, 'moves'), words = createWords({ lanes: 6, each: 4, apart: 0.7, all: 2.6, late: k => 0.6 * chance(k, 1), pause: 3.2 });
+  let busy = 1;
   return {
-    update(t) {
-      for (let i = 0; i < n; i++) { const u = (t * 0.1 + chance(i, 1)) % 1, from = i % 2 ? w + 1.6 : -43; run.put(i, from + u * (41.4 - w), y + 0.75, lanes[(i >> 1) % 6], 0.42 * swell(u)); }
+    update(t, { set, dt = 0, still }) {
+      words.tick(t, 0.13, set);
+      words.at.forEach((s, i) => { const u = s === null ? 0 : s < 1 ? s : s > 1.6 ? s - 1.6 : 0; run.put(i, (s > 1 ? w + 1.6 : -43) + u * (41.4 - w), y + 0.75, lanes[i % 6], 0.42 * swell(u)); });
       run.send();
-      hands.forEach((h, i) => b.tint(h, 'wait', 'work', works(i, t * 0.7, 0.5)));
+      busy += ((words.on(0.95, 1.65) ? 1 : 0) - busy) * (still ? 1 : 1 - Math.exp(-dt / 0.5));
+      hands.forEach((h, i) => b.tint(h, 'wait', 'work', works(i, t * 0.7, 0.5) * busy));
       b.send();
     },
     spots: [
