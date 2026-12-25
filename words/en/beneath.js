@@ -67,12 +67,12 @@ export default {
       guess: 'That the coolers do as well here as on a package of today.'
     },
     package: {
-      name: 'Two chips that became one',
+      name: 'Six towers, built of pairs',
       lead: 'Under each memory lies a chip that adds.',
       body: [
-        'Cream remembers, blue adds. There are {piecesBeneath} [[pieces|memory]], and each is two chips from two factories: one that knows how to keep, one that knows how to hurry. They were joined face to face, copper on copper, so close that no hand could ever take them apart.',
+        'Around the big chip stand six towers now, each {high}. Every [[piece|memory]] of them is two chips: cream remembers, blue adds. They come from two factories, one that knows how to keep and one that knows how to hurry. They were joined face to face, copper on copper, so close that no hand could ever take them apart. There are {piecesBeneath} such pairs.',
         'The [[road]] is quiet again. Only questions and answers cross it, and [[the big chip|rest]] does what is left.',
-        'The memory gained something too. With no adders inside, all of its room is memory. And there can be more of it: the pieces lie in six piles, and each pile is {high}. A higher one holds more, and brings more ways to read by.',
+        'The memory gained something too. With no adders inside, all of its room is memory. And a higher tower holds more, and brings more ways to read by.',
         'But where does the heat go? A cooler can only be pressed on the top. So the heat of [[the lowest piece|lowest]] has to climb through all the others, and twice as many pieces send twice as much through the same roof. With {answers} at once it is {hottest} warm down there.',
         'Memory minds that. It keeps each number as a little charge, and the charge leaks away, the sooner the warmer it is. So everything is read and written back, again and again. From {warmOften} on this has to be done twice as often, and less time is left for work. Above {warmMost} we let nothing go on: it waits until it has cooled.'
       ],
