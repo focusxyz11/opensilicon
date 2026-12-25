@@ -9,7 +9,7 @@ export default {
       'A block that may go a little slower needs a lower voltage as well, and so its heat falls much faster than its speed. That speaks for many slow ones. But a block also costs something just for being on. That speaks for a few fast ones, and for leaving the rest dark.',
       'Which is better depends on [[the work|work]]. Some of it waits for one block, and there only the fastest counts, while all others are warm for nothing. The rest is shared, and there every one of them helps. And it depends on the cooler: a chip in a data center and one in a phone have to choose differently.'
     ],
-    turn: 'Get close to [[the best|best]] with the cooler you have. Then take a much smaller one, as in a phone, and do it again. Are the same ones dark?',
+    turn: 'Get close to [[the best|best]] with the cooler you have. Then do it again with the smallest. Why must most of a chip go dark?',
     asks: ['Where does all the heat go?', 'Why can the voltage not go lower?', 'And if the numbers have to travel?'],
     keeps: 'How heat goes with speed and voltage, what this chip takes awake and at work, and how work is shared.',
     guess: 'That each block can have a voltage of its own, that a dark one takes nothing at all, and that it is heat that keeps the real chip below the speed its maker names.'
