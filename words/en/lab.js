@@ -1,6 +1,7 @@
 /* The words every place shares, in English: the questions, the levels and the frame. Strings only. */
 export default {
   sources: {
+    'power-from-behind': 'What came of bringing the power in through the back of the silicon: Intel says it of a test chip of its own.',
     sky: "Currents, and how much switches differ: SkyWater's open 130 nm transistor, modelled in ngspice. No open model exists for a 2 nm one.",
     volts: "Voltage and speed: NVIDIA's 5 nm test chip and an older processor of Intel's, both measured.",
     ibm: "The switches: IBM's 2 nm test chip, as Semiconductor Digest reported it. Those of the chip above are not published like this.",
