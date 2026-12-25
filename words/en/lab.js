@@ -382,6 +382,7 @@ export default {
     timesLong: 'about {n} times as long',
     asFast: 'as little time as it can',
     asSoon: 'no sooner',
+    twice: 'twice', timesAsMuch: '{n} times',
     timesSoon: '{n} times as soon',
     neither: 'neither',
     bit: 'a {bit}',

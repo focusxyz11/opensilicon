@@ -67,7 +67,7 @@ const drawn = (answers, change) => { const w = waitAt(answers, 0, change), each 
 const outwardNumbers = (answers, change) => {
   const w = waitAt(answers, 0, change), each = Math.min(cooling.inputs.each.range[1], w.all * w.energy / w.share), h = k => String(figure('halls-of-the-world', k).value);
   const v = runEngine(outward, { draws: runEngine(cooling, { each }).values.all, writes: w.none ? 0 : PACKAGES / w.share * w.all }).values;
-  return { hallMore: `${Math.round(v.more)}%`, plantRuns: count(v.runs), plantWrites: w.none ? '0' : count(v.together), plants: String(Math.round(v.plants)), hallsYear: h('year'), hallsThen: h('then'), hallsMore: (v.later / v.plants).toFixed(1).replace(/\.0$/, '') };
+  return { hallMore: `${Math.round(v.more)}%`, plantRuns: count(v.runs), plantWrites: w.none ? '0' : count(v.together), plants: String(Math.round(v.plants)), hallsYear: h('year'), hallsThen: h('then'), hallsMore: say('timesAsMuch', (v.later / v.plants).toFixed(1)).replace(/^2\.0 .*/, say('twice')) };
 };
 /* what a newer package than the one we draw costs to make, what is asked for it, and what inventing it cost */
 const priceNumbers = () => { const c = k => figure('package-cost', k).value, p = k => figure('package-price', k).value, usd = n => `$${n.toLocaleString('en-US')}`; return { packCost: usd(c('all')), packLow: usd(c('low')), packHigh: usd(c('high')), packMemory: usd(c('memory')), packChips: usd(c('chips')), packLost: usd(c('lost')), packHolds: `${c('holds')} GB`, packAsked: `${usd(p('low'))} to ${usd(p('high'))}`, packIdea: `$${say('billions', p('inventing'))}` }; };
