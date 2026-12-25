@@ -22,11 +22,13 @@ import borrow, { JOINED, LOWEST, lowestFor } from '../engines/borrow.js';
 import { V_TOP } from '../engines/clock.js';
 import { waitAt } from '../lab/numbers.js';
 import { joined, ROW } from '../places/brain/joined.js';
-import { PARTS, SETS, CELL, BESIDE, beside, partAt, setOf, without, judge, numbersOf, saysOf } from '../brain/parts.js';
+import { PARTS, NAMED, MEET, CELL, BESIDE, beside, partAt, partsOf, setOf, without, thanOf, changed, judge, numbersOf, saysOf } from '../brain/parts.js';
 import sums, { LINE } from '../places/brain/sums.js';
 import { WATER } from '../engines/veins.js';
 import { veined } from '../places/brain/veins.js';
 import beneath from '../places/stack/beneath.js';
+import { higher } from '../places/brain/higher.js';
+import adds from '../places/stack/adds.js';
 import { MOST_WARM, LOWEST as FLAT, HIGHEST } from '../engines/warm.js';
 import cells, { chipsFor, FIRST, DENSEST, TILE, closeAt } from '../engines/cells.js';
 import { FITS } from '../engines/wait.js';
@@ -35,6 +37,10 @@ import W from '../words/en/brain.js';
 
 const read = f => readFileSync(new URL(f, import.meta.url), 'utf8'), data = Object.fromEntries(['person', 'cut', 'gate'].map(f => [f, JSON.parse(read(`../places/brain/data/${f}.json`))]));
 const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, kit = createBoxes(stage), brain = createStack(stage, kit, [...upper(data), ...lower(data)]), plates = brain.sets[0], step = { dt: 0.016, still: false, busy: 0.1, made: 0.1, far: 1 };
+
+/* every machine that can be made of the parts, each once */
+const MIXES = [...new Set(Array.from({ length: 2 ** Object.keys(PARTS).length }, (_, n) => setOf(Object.keys(PARTS).filter((_, i) => n >> i & 1).reduce((a, p) => beside(a, p), []))))].filter(Boolean);
+const spoken = key => key.split('&').map(k => k.split('.').reduce((o, q) => o?.[q], W.borrow)), filled = (say, fill, at) => { for (const [, b] of say.matchAll(/\{(\w+)\}/g)) assert.ok(b === 'With' || (b in fill && !/undefined|NaN/.test(String(fill[b]))), `${at}: {${b}}`); };
 
 test('the brain has the lab\'s own eight layers: each a plate with named parts and one door to the next', () => {
   assert.equal(brain.sets.length, 1); assert.equal(plates.length, COUNT);
@@ -85,7 +91,7 @@ test('each part that can be borrowed has a place to take it from and one to lie,
     for (const g of p.grips) assert.ok(own.some(s => s.id === g), `${id} is taken by ${g}, which is not there`);
     for (const k of ['put', 'machine', 'after', 'name', 'keeps', 'guess', 'whole', ...(id === 'veins' ? ['lead'] : ['first', 'package'])]) assert.ok(W.borrow[id][k], `${id}: ${k}`);
     for (const f of p.from) assert.ok(FACTS.some(x => x.id === f) || brainFact(f), f);
-    for (let n = 1; n <= FITS; n++) for (const supply of [0.12, 0.2, V_TOP]) for (const whole of [true, false]) { const now = { supply, answers: n }, say = saysOf(id, whole ? null : id, now).split('.').reduce((o, k) => o[k], W.borrow), fill = numbersOf(id, now); assert.ok(say, `${id} says nothing of ${n}`); for (const [, b] of say.matchAll(/\{(\w+)\}/g)) assert.ok(b in fill, b); assert.ok(judge(id, now).problem >= 0); }
+    for (let n = 1; n <= FITS; n++) for (const supply of [0.12, 0.2, V_TOP]) for (const whole of [true, false]) { const now = { supply, answers: n }, say = spoken(saysOf(id, whole ? null : id, now)).join(' '), fill = numbersOf(id, now); assert.ok(say, `${id} says nothing of ${n}`); for (const [, b] of say.matchAll(/\{(\w+)\}/g)) assert.ok(b in fill, b); assert.ok(judge(id, now).problem >= 0); }
     assert.ok(at);
   }
   /* what it is without any part is today's machine; with the contacts it is memory that adds, number for number */
@@ -102,15 +108,15 @@ test('both parts together do what neither does alone, move the problem once more
   /* a gate with one charge changes nothing in a memory either: it is the lab's own machine again */
   for (const n of [1, 4, 28, FITS]) { const w = runEngine(borrow, { supply: V_TOP, joined: 1, answers: n, machine: 1 }), m = waitAt(n, 1); near(w.values.all, m.all); near(w.values.energy, m.energy); assert.equal(w.limit, m.limit); }
   /* alone the gate never hurries; in a memory it does, and more at a higher voltage; but no more than a processor's switch is quicker */
-  for (const n of [1, 20, FITS]) { assert.equal(as('gate', n).all, as(null, n).all); assert.ok(as('both', n).all > as('contact', n).all && as('both', n).all > as('both', n, 0.2).all && as('both', n).quick <= 3.001); }
+  for (const n of [1, 20, 30]) { assert.equal(as('gate', n).all, as(null, n).all); assert.ok(as('both', n).all > as('contact', n).all && as('both', n).all > as('both', n, 0.2).all && as('both', n).quick <= 3.001); }
+  assert.ok(as('both', FITS).hot && !as('contact', FITS).hot, 'what adds quicker gets warmer, until it has to wait');
   assert.deepEqual([as(null, 20), as('contact', 20), as('both', 20)].map(j => j.problem), ['package', 'switch', 'blocks'].map(layer));
   assert.equal(as('both', 1).problem, layer('package'));
   assert.ok(as('both', 40).all > as(null, 40).all && as('contact', 40).all < as(null, 40).all && as('both', FITS).all < as(null, FITS).all);
-  for (const [set, own] of Object.entries(SETS)) { assert.equal(setOf([...own].reverse()), set); for (const p of own) assert.ok(SETS[without(set, p)]?.length === own.length - 1 || own.length === 1); }
+  for (const [set, own] of Object.entries(NAMED)) assert.equal(setOf([...own].reverse()), set);
   /* and whatever is asked, there is a sentence for it, and it names the layer rightly */
-  for (let n = 1; n <= FITS; n++) for (const supply of [0.12, 0.2, 0.5, V_TOP]) for (const part of [null, ...SETS.both]) {
-    const now = { supply, answers: n }, key = saysOf('both', part, now), say = key.split('.').reduce((o, k) => o[k], W.borrow), fill = numbersOf('both', now); assert.ok(say, key);
-    for (const [, b] of say.matchAll(/\{(\w+)\}/g)) assert.ok(b in fill, b);
+  for (let n = 1; n <= FITS; n++) for (const supply of [0.12, 0.2, 0.5, V_TOP]) for (const part of [null, ...NAMED.both]) {
+    const now = { supply, answers: n }, key = saysOf('both', part, now), say = spoken(key).join(' '), fill = numbersOf('both', now, thanOf('both', part)); assert.ok(say, key); filled(say, fill, key);
     if (/here now/.test(say)) assert.equal(as('both', n, supply).problem, PARTS[part].layer);
   }
 });
@@ -147,17 +153,49 @@ test('a fold gets warm, vessels cool it, and only both together may go on', () =
   /* by hand: 54.7 degrees for 1.3 W on a mm2 */
   near(WATER, 54.7 / 1.3);
   /* what may lie together, and the words for whatever is asked */
-  assert.deepEqual(beside(['fold'], 'veins'), ['fold', 'veins']); assert.deepEqual(beside(['gate', 'contact'], 'fold'), ['fold']); assert.deepEqual(beside(['cell'], 'gate'), ['gate']); assert.equal(setOf(['veins', 'fold']), 'folded');
-  for (const set of ['fold', 'veins', 'folded']) for (const at of [null, ...SETS[set], ...(set === 'veins' ? [] : BESIDE.fold)]) for (const n of [1, 20, 60, FITS]) for (const high of [FLAT, HIGHEST]) {
-    const now = { supply: V_TOP, answers: n, high }, key = saysOf(set, at, now), say = key.split('.').reduce((o, k) => o[k], W.borrow), fill = numbersOf(set, now); assert.ok(say, key); for (const [, b] of say.matchAll(/\{(\w+)\}/g)) assert.ok(b in fill, b);
+  assert.deepEqual(beside(['fold'], 'veins'), ['fold', 'veins']); assert.deepEqual(beside(['gate', 'contact'], 'fold'), ['gate', 'contact', 'fold']); assert.deepEqual(beside(['cell'], 'gate'), ['gate']); assert.equal(setOf(['veins', 'fold']), 'folded');
+  for (const set of ['fold', 'veins', 'folded']) for (const at of [null, ...NAMED[set], ...(set === 'veins' ? [] : BESIDE.fold)]) for (const n of [1, 20, 60, FITS]) for (const high of [FLAT, HIGHEST]) {
+    const now = { supply: V_TOP, answers: n, high }, key = saysOf(set, at, now), say = spoken(key).join(' '), fill = numbersOf(set, now); assert.ok(say, key); for (const [, b] of say.matchAll(/\{(\w+)\}/g)) assert.ok(b in fill, b);
   }
   for (const set of ['fold', 'folded']) assert.ok(W.borrow[set].titles.package && W.borrow[set].sides.package);
+});
+
+test('any of the parts lie in one machine, by one law, and it is each part\'s own when it lies alone', () => {
+  const near = (a, b, of) => assert.ok(Math.abs(a / b - 1) < 1e-6, `${of}: ${a} is not ${b}`), as = (set, answers, more = {}) => judge(set, { supply: V_TOP, answers, high: FLAT, ...more });
+  assert.equal(MIXES.length, 19); for (const m of MIXES) { assert.equal(setOf(partsOf(m)), m); for (const p of partsOf(m)) assert.deepEqual(partsOf(without(m, p)), partsOf(m).filter(q => q !== p)); }
+  for (const s of ['nonsense', 'gate+cell', 'gate+gate', '+']) assert.equal(partsOf(s), null, s);
+  for (const n of [1, 20, 60, FITS]) { near(as('cell', n).all, runEngine(cells, { answers: n }).values.all, 'cell'); near(as('gate', n, { supply: 0.3 }).energy, runEngine(borrow, { supply: 0.3, joined: JOINED, answers: n, machine: 0 }).values.energy, 'gate'); }
+  for (const m of MIXES) for (const answers of [1, 20, 60, FITS]) for (const high of [FLAT, 6, HIGHEST]) for (const supply of [0.12, 0.25, V_TOP]) {
+    const now = { answers, high, supply, room: 0.4 }, j = judge(m, now), has = partsOf(m); assert.ok(j.all > 0 && j.energy > 0 && j.piles > 0 && j.problem >= 0, m);
+    /* no memory is warmer than it may be; and vessels never make anything slower or warmer */
+    if (has.some(p => ['contact', 'fold'].includes(p))) assert.ok(j.warm <= MOST_WARM + 1e-6, `${m} at ${j.warm}`);
+    if (has.includes('veins')) { const w = judge(without(m, 'veins'), now); assert.ok(j.all >= w.all - 1e-9 && j.warm <= w.warm + 1e-9, m); }
+    /* whatever it is asked, at the whole, at each part and at what lies beside it, there are words for it, and every number in them is one */
+    for (const at of [null, ...has, ...has.flatMap(p => BESIDE[p] ?? []).filter(l => l !== 'gate')]) for (const last of [null, ...has]) { const key = saysOf(m, at, now, last), part = at in PARTS ? at : null; assert.ok(!/package|piled/.test(key) || at === 'package', `${m} at ${at} speaks of another layer: ${key}`); spoken(key).forEach((say, i) => { assert.ok(say, `${m} at ${at}: ${key}`); filled(say, numbersOf(m, now, thanOf(m, part, last)), key); }); }
+  }
+});
+
+test('some parts do together what neither does alone, and no machine is always the best', () => {
+  const as = (set, answers, more = {}) => judge(set, { supply: 0.25, answers, high: HIGHEST, ...more });
+  /* a gate that takes less does for a pile what the vessels do: it may go on, without any water */
+  assert.ok(as('fold', FITS).hot && !as('gate+fold', FITS).hot); assert.ok(Math.abs(as('gate+fold', FITS).all / as('folded', FITS).all - 1) < 0.02); assert.ok(as('gate+fold', FITS).energy < as('folded', FITS).energy);
+  /* memory that adds gets too warm when it is piled, and then the vessels help; a cell gets more places from a pile, not more speed */
+  assert.ok(as('contact+fold', 20).hot && as('contact+fold+veins', 20).all > 1.3 * as('contact+fold', 20).all);
+  assert.ok(as('cell+fold', 20).piles < as('cell', 20).piles / 10 && Math.abs(as('cell+fold', 20).all / as('cell', 20).all - 1) < 1e-9);
+  for (const m of MEET) assert.ok(spoken(`mix.why.${m}`)[0], m); assert.equal(changed('gate+fold', 'fold', { supply: 0.25, answers: FITS, high: HIGHEST }), 'faster');
+  /* the quickest for one is not the quickest for many; and the quickest for one pays for it with room */
+  const quickest = n => MIXES.reduce((a, m) => (as(m, n).all > as(a, n).all ? m : a), 'gate'); assert.notEqual(quickest(1), quickest(FITS)); assert.ok(as(quickest(1), 1).room > as(null, 1).room);
+});
+
+test('piles of memory that adds grow by two chips for each piece more, and turn red as they get warm', () => {
+  const p = createStack(stage, kit, TODAY.map((q, i) => (i === 2 ? higher(adds.package) : q))).sets[0][2], top = () => Math.max(...p.spots.find(s => s.id === 'memory').boxes.map(q => q[3]));
+  p.update(1, { ...step, still: true, piled: FLAT }); const low = top(); p.update(1.1, { ...step, still: true, piled: HIGHEST, hottest: MOST_WARM }); assert.ok(top() > low + 6); p.update(1.2, { ...step, still: true, piled: FLAT }); assert.ok(Math.abs(top() - low) < 1e-9);
 });
 
 test('vessels come in over the plates of the lab, stand as high as the piles, and go again', () => {
   const p = createStack(stage, kit, TODAY.map((q, i) => (i === 1 ? veined(q, 'box') : i === 2 ? veined(beneath.package, 'piles') : q))).sets[0], in_ = q => q.spots.find(s => s.id === 'veins');
   for (const q of [p[1], p[2]]) { const n = q.spots.length; q.update(1, { ...step, veins: 0 }); assert.ok(!in_(q)); q.update(1.1, { ...step, veins: 1 }); assert.ok(in_(q).boxes.length); q.update(1.2, { ...step, veins: 0 }); assert.ok(!in_(q)); assert.equal(q.spots.length, n); }
-  p[2].update(2, { ...step, still: true, veins: 1, set: { high: FLAT } }); const low = in_(p[2]).at[1]; p[2].update(2.1, { ...step, still: true, veins: 1, set: { high: HIGHEST } }); assert.ok(in_(p[2]).at[1] > low + 5);
+  p[2].update(2, { ...step, still: true, veins: 1, piled: FLAT, set: { high: FLAT } }); const low = in_(p[2]).at[1]; p[2].update(2.1, { ...step, still: true, veins: 1, piled: HIGHEST, set: { high: HIGHEST } }); assert.ok(in_(p[2]).at[1] > low + 5);
   for (const place of ['machine', 'package']) assert.ok(W.parts[place].veins.story); assert.ok(W.labels.veins && W.labels.lowest);
 });
 
