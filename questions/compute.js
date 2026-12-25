@@ -78,7 +78,7 @@ export default {
     h.hold('pull', { at: [knob, y2], on: [knob - 26, y2 - 20, 52, 40], by: [B.w / 60, 0], to: ([x]) => { s.tries = Math.abs(x - gate) < 7 ? PAID : clamp(triesAt((x - B.x) / B.w), FEW, MOST); } });
     g.knob(knob, y2);
     s.pins.forEach((p, k) => { if (!mine(k) || (gone(p) && k !== s.loose)) return; const [x, y] = at(p); if (!on.has(k)) { g.dot(x, y, 5.5, P.accent, 0.35); return; } g.ring(x, y, 13, P.accent, 2); g.dot(x, y, 5.5, P.accent); });   // off the sheet it is only pale, and joined to nothing
-    if (s.loose < 0) line = i.tries > PAID && o.values.wire <= GOAL ? 'labels.dear' : i.tries >= 0.85 * PAID ? 'labels.spent' : L.found > 1.03 * L.least ? 'lost' : 'labels.good';
+    if (s.loose < 0) line = i.tries > PAID ? (o.values.wire <= GOAL ? 'labels.dear' : 'labels.over') : i.tries >= 0.85 * PAID ? 'labels.spent' : L.found > 1.03 * L.least ? 'lost' : 'labels.good';
     if (page) saying(say(line));
     h.way(x0, y0 - 24, say('labels.wires'), 'lowwires/real');
     h.way(x0 + S * i.wide, y0 - 24, say('labels.machine'), 'machine/real', 'r');

@@ -44,10 +44,12 @@ export default {
     const end = tailOf(i.slow ?? i.memory), quick = i.slow ? tailOf(i.memory) : end;
     for (let k = end; k < now; k++) if (k + 1 !== tear && k + 1 !== turn) { const l = [on(k), on(k + 1)], fade = m => Math.exp((k - now) / m); g.line(l, P.accent, px * 0.9, null, i.slow ? 0.3 * fade(i.slow) + 0.5 * fade(i.memory) : 0.75 * fade(i.memory)); g.line(l, P.accent, k < quick ? 1.2 : 1.8, null, 0.6); }
     c.restore();
+    /* where two dots lie close together, the nearer one is taken */
+    const dots = [], far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), dot = (name, t) => { dots.push(t.at); return h.hold(name, { ...t, near: p => far(p, t.at) < 24 && dots.every(q => far(p, q) >= far(p, t.at)) }); };
     /* the bends */
     h.s.xs.forEach((x, k) => {
       const p = at([x, h.s.ys[k]], rows > 1 && x >= part ? 1 : 0), name = `bend${k + 1}`;
-      const over = h.hold(name, { at: p, to: ([X, Y], st) => { const r = rows > 1 && st.xs[k] >= part ? 1 : 0, [a, b] = between(st.xs, k), low = rows > 1 && r ? part + 4 : 0, high = rows > 1 && !r ? part - 4 : SPAN; st.xs = st.xs.with(k, clamp((X - B.x - B.w / 2) / s + part * (r + 0.5), Math.max(a, low), Math.min(b, high))); st.ys = st.ys.with(k, clamp((B.y + rh * (r + 0.5) - Y) / s, -most, most)); } });
+      const over = dot(name, { at: p, to: ([X, Y], st) => { const r = rows > 1 && st.xs[k] >= part ? 1 : 0, [a, b] = between(st.xs, k), low = rows > 1 && r ? part + 4 : 0, high = rows > 1 && !r ? part - 4 : SPAN; st.xs = st.xs.with(k, clamp((X - B.x - B.w / 2) / s + part * (r + 0.5), Math.max(a, low), Math.min(b, high))); st.ys = st.ys.with(k, clamp((B.y + rh * (r + 0.5) - Y) / s, -most, most)); } });
       if (over) g.knob(...p); else { g.dot(...p, 6, '#f5f2eb'); g.ring(...p, 5, P.accent, 2); }
     });
     /* its looks at each step, a string of them from the road; and the ring: how far off they are together */
@@ -55,7 +57,7 @@ export default {
     if (h.held !== 'look') h.s.reach = 0;
     g.ring(ex, ey, h.ease('spread', spread(count) * s), P.accent, 1.2, 0.6); g.line([[ex, ey], [ex + d, ey]], P.accent, 1.6);
     for (let j = 0; j < count; j++) g.dot(ex + long(j), ey, 3.6, P.accent);
-    h.hold('look', { at: [ex + d, ey], by: [bead, 0], to: ([x], st) => { st.reach = clamp(x - ex, long(1), long(LOOKS)); st.looks = Math.round((st.reach - 8) / bead); } });
+    dot('look', { at: [ex + d, ey], by: [bead, 0], to: ([x], st) => { st.reach = clamp(x - ex, long(1), long(LOOKS)); st.looks = Math.round((st.reach - 8) / bead); } });
     g.knob(ex + d, ey); lab(ex + d, ey - 31, count === 1 ? say('labels.look') : say('labels.looks', { n: count }), 'c', true, P.accent);
     /* the one that follows, and the end of its tail */
     const me = its(now), pull = m => (p, st) => { const to = clamp((now - away - near(p, on, tailOf(i[m]), 40, first, now)) / 3, 1, 60); st[m] = m === 'slow' ? Math.max(to, i.memory + 6) : i.slow ? Math.min(to, i.slow - 6) : to; };
@@ -63,14 +65,14 @@ export default {
       /* it stands on the line through what its two memories believe, and may go on past the quick one */
       const e = o.ends[now], a = at(e, row(now)), b = at(e.slice(2), row(now)), v = [b[0] - a[0], b[1] - a[1]], l = v[0] ** 2 + v[1] ** 2 || 1;
       g.line([a, b], P.accent, 2); g.line([b, [b[0] + v[0], b[1] + v[1]]], P.accent, 1.4, [2, 4]); for (const p of [a, b]) g.dot(...p, 3.5, P.accent);
-      h.hold('now', { at: me, by: [6, 6], to: ([x, y], st) => { const to = clamp(((x - a[0]) * v[0] + (y - a[1]) * v[1]) / l, 0, 2); st.trust = Math.abs(to - 1) < 0.07 ? 1 : to; } });
-    } else h.hold('now', { at: me, by: [8, 8], to: (p, st) => { st.now = near(p, its, now, 40, first + Math.round(n * 0.14), (row(now) || rows < 2 ? n : turn) - 4) / n; } });
+      dot('now', { at: me, by: [6, 6], to: ([x, y], st) => { const to = clamp(((x - a[0]) * v[0] + (y - a[1]) * v[1]) / l, 0, 2); st.trust = Math.abs(to - 1) < 0.07 ? 1 : to; } });
+    } else dot('now', { at: me, by: [8, 8], to: (p, st) => { st.now = near(p, its, now, 40, first + Math.round(n * 0.14), (row(now) || rows < 2 ? n : turn) - 4) / n; } });
     /* where the world is by now, and how far behind it all that looking and remembering has left it */
     g.line([me, on(now)], P.ink, 1.4, [2, 4], 0.8); g.ring(...on(now), 6, P.ink, 2);
     g.dot(...me, 9.5, i.slow ? P.accent : '#f5f2eb'); g.dot(...me, 7.5, off[now] ? P.hot : P.ink);
     /* the end of the tail is on the road, never in the tear */
     const whole_ = k => (!tear || Math.abs(k - tear) > 9 ? k : k < tear ? tear - 9 : tear + 9), tail = on(whole_(end));
-    for (const [m, k] of i.slow ? [['slow', end], ['memory', quick]] : [['memory', end]]) { const p = on(whole_(k)); h.hold(m, { at: p, by: [10, 10], to: pull(m) }); g.knob(...p); }
+    for (const [m, k] of i.slow ? [['slow', end], ['memory', quick]] : [['memory', end]]) { const p = on(whole_(k)); dot(m, { at: p, by: [10, 10], to: pull(m) }); g.knob(...p); }
     const r = row(end), top = Math.min(...road.map((_, k) => (row(k) === r ? on(k) : null)).filter(p => p && Math.abs(p[0] - tail[0]) < 95).map(p => p[1])) - px / 2 - 34;
     const said = [clamp(tail[0], B.x + 80, B.x + B.w - 80), h.ease('top', Math.max(B.y + rh * r - 18, top))]; h.way(...said, say('labels.remembers'), 'mind/stack.words', 'c');
     /* its name stands clear of the road, on the side where there is most room, a little line to it */

@@ -178,7 +178,7 @@ export default {
     won: '{score}',
     lost: 'More tries still make it shorter.',
     reads: { tries: 'blind tries', pins: 'pins to join', wire: "as long as the idea's wire" },
-    labels: { idea: 'idea: nearest pin next', goal: 'a tenth less', back: 'the idea runs back', dear: 'Short enough, but with too many tries.', spent: 'The tries are used up. Where are pins hard for the idea?', good: 'The idea is still close. More tries hardly help.', blind: 'blind trying', paid: '{n} tries', wires: "a chip's lowest wires", machine: 'a machine that tries', took: '{tries} tries, {pins} pins. What did the idea not see?' },
+    labels: { idea: 'idea: nearest pin next', goal: 'a tenth less', back: 'the idea runs back', dear: 'Short enough, but with too many tries.', over: 'Too many tries, and still not a tenth shorter.', spent: 'The tries are used up. Where are pins hard for the idea?', good: 'The idea is still close. More tries hardly help.', blind: 'blind trying', paid: '{n} tries', wires: "a chip's lowest wires", machine: 'a machine that tries', took: '{tries} tries, {pins} pins. What did the idea not see?' },
     chip: 'Almost nobody draws the wires of a large chip by hand now. Programs try, measure and try again.',
     ai: 'In 1997 a machine that searched beat the world chess champion. Go, speech and sight went the same way. Rich Sutton called it the bitter lesson.',
     beyond: 'Evolution has no ideas, only time and copies. People have ideas, and little time.',
@@ -233,7 +233,7 @@ export default {
   body: {
     ask: 'How much of intelligence comes from computation inside, and how much from the body, its materials, its senses and its interaction with the world?',
     stands: 'Pick up a stone. Did you work out where each finger goes?',
-    drag: 'Bend the front finger, pull the hoop, follow the edge, or turn what lies inside.',
+    drag: 'Bend the front finger sideways, pull the hoop, follow the edge, or turn what lies inside.',
     dare: 'Lift it, and feel at most a third of its edge.',
     won: '{score} Where was the rest of what it needed to know?',
     lost: 'It is too heavy for this grip.',

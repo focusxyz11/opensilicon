@@ -74,13 +74,15 @@ export default {
       z.points = grab.points.map((r, k) => { let q = Math.abs(TURN * k / POINTS - grab.a) % TURN; q = Math.min(q, TURN - q); return clamp(r + d * Math.exp(-((q / 0.42) ** 2)), ...RADII); });
     } });
     if (over) g.line(circle.map(a => at(a, edge(a))), P.accent, 2.4, null, 0.85);
+    /* where two dots lie close together, the nearer one is taken */
+    const dots = [], far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), dot = (name, t) => { dots.push(t.at); return h.hold(name, { ...t, near: p => far(p, t.at) < 24 && dots.every(q => far(p, q) >= far(p, t.at)) }); };
     /* feeling the way along it */
     const tip = at(START + felt, edge(START + felt));
-    h.hold('knows', { at: tip, by: [s / 6, s / 6], on: [tip[0] - 24, tip[1] - 24, 48, 48], to: (p, z) => { let d = (polar(p)[0] - START - z.knows * TURN) / TURN; d -= Math.round(d); z.knows = clamp(z.knows + clamp(d, -0.2, 0.2), -1, 1); } });
+    dot('knows', { at: tip, by: [s / 6, s / 6], to: (p, z) => { let d = (polar(p)[0] - START - z.knows * TURN) / TURN; d -= Math.round(d); z.knows = clamp(z.knows + clamp(d, -0.2, 0.2), -1, 1); } });
     g.knob(...tip);
     /* the finger in front, bent; and the rim, pulled in */
     const knee = at(f0.a + bend / pull, pull), squeezeAt = r => clamp(SQUEEZE[0] + (HAND - r) / CLOSE, ...SQUEEZE);
-    h.hold('finger', { at: knee, by: [s / 24, 0], to: (p, z) => { const [x, y] = from(p), r = Math.hypot(x, y); z.knee = clamp((r - f0.end) / Math.max(0.05, R - f0.end), 0.1, 0.9); z.soft = softAt(clamp((Math.atan2(x, Math.max(0.2, -y)) * r - BENT[0]) / (BENT[1] - BENT[0]), 0, 1)); } });
+    dot('finger', { at: knee, by: [s / 24, 0], to: (p, z) => { const [x, y] = from(p), r = Math.hypot(x, y); z.knee = clamp((r - f0.end) / Math.max(0.05, R - f0.end), 0.1, 0.9); z.soft = softAt(clamp((Math.atan2(x, Math.max(0.2, -y)) * r - BENT[0]) / (BENT[1] - BENT[0]), 0, 1)); } });
     g.knob(...knee);
     const side = at(0, R);
     h.hold('rim', { at: side, on: [side[0] - 26, side[1] - 30, 52, 60], by: [s / 40, 0], to: ([x], z) => { z.squeeze = squeezeAt((x - cx) / s); } });
