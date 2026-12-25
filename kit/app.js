@@ -211,7 +211,10 @@ const words = createWords(host, {
 });
 words.still = still;
 let after = null;   // where to go once a question has closed: first back to the picture, then on from there
-const question = createQuestion(host, { visit, onKeep: () => save(visit), still, onPlace: address => { trail.step(); after = address; }, layer: () => here().place });
+const question = createQuestion(host, { visit, onKeep: () => save(visit), still, onPlace: address => { trail.step(); after = address; }, onBack: () => leaveAsk(), layer: () => here().place });
+/* out of a question: a step back, if it was met right here; else a step on, so that Back is the question again */
+let goes = false;
+const leaveAsk = () => { const l = trail.last(); if (goes) return; if (l && !l.ask && l.address === here().address) { goes = true; trail.back(); } else { trail.step(); question.show(null); } };
 const caption = host.querySelector('.caption');
 frame.keepOff([caption]);
 const here = () => (aim.up ? onStack(aim.open, aim.deep, aim.made) : standing(aim.zoom, aim.level, follow, aim.made));
@@ -335,12 +338,14 @@ const trail = createTrail({
   address: () => location.hash,
   now: () => ({ address: here().address, thing: close?.id ?? null, ask: question.now(), turn: dials.target('turn'), tilt: dials.target('tilt'), read: words.isOpen() ? Math.round(words.page.scrollTop) : null }),
   again(s) {
-    question.show(s.ask);
+    after = null; goes = false;
+    if (!s.ask) question.show(null);
     if ((s.read === null) === words.isOpen()) words.setOpen(s.read !== null);
     if (s.read !== null) words.page.scrollTop = s.read;
     if (s.thing) along_(`${s.address}.${s.thing}`);
     letGo();
     travel(s.address);
+    if (s.ask) question.show(s.ask);   // once it is over its own layer again: that is what its way back is called by
     wanted = s.thing ? { address: s.address, id: s.thing } : null;
     dials.set('turn', s.turn); dials.set('tilt', s.tilt);
   }
@@ -378,7 +383,7 @@ addEventListener('wheel', e => {
   else { const from = V('zoom'); aim.zoom = clamp(aim.zoom + e.deltaY * 0.0005, by < 0 && from > 1.005 ? 1 : TOP, by > 0 && from < 0.995 ? 1 : END); idle = now; onward = by; }   // however hard it is turned, it stops at the switch
 }, { passive: false });
 addEventListener('keydown', e => {
-  if (question.now()) { if (e.key === 'Escape') question.show(null); return; }
+  if (question.now()) { if (e.key === 'Escape') leaveAsk(); return; }
   /* a slider keeps the keys that move it, left and right; all others go on working */
   if (e.target.matches?.('input') && !(e.target === frame.slider && !/^Arrow(Left|Right)$/.test(e.key))) return;
   if (e.key === 'Escape' && !words.isOpen() && words.shutNote()) return;   // the note over the caption goes first, and nothing else
@@ -501,7 +506,7 @@ function act(a) {
     const moving = dials.value('level') > 1.3;
     const now = hand ?? wantNow;
     hand = moving ? now.map((v, i) => (i === a.flip ? 1 - v : v)) : now.map((_, i) => (i === a.flip ? 1 : 0));
-    if (!moving) go(`${placeAt(aim.zoom).id}/larger`);
+    if (!moving) { const to = `${placeAt(aim.zoom).id}/larger`; go(close && thingsAt(to).includes(close.id) ? `${to}.${close.id}` : to); }   // and what was looked at closely stays so
   }
 }
 const zoomFor = nm => { let a = 0, b = ZG; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; if (spanAt(m) > nm) a = m; else b = m; } return (a + b) / 2; };
@@ -854,7 +859,7 @@ function tick(now) {
   document.body.style.setProperty('--near', near.toFixed(3));
   document.body.classList.toggle('near', near > 0.45);
   document.body.classList.toggle('tries', !!tries);
-  closer.at(read > 0.02 ? 0 : near * (1 - Math.min(1, ask * 4)) * carry.out(), close && trail.last() && find(trail.last().address).place !== here().place ? word('lab.closer.back', { layer: word(`${find(trail.last().address).place}.rail`) }) : '');
+  closer.at(read > 0.02 ? 0 : near * (1 - Math.min(1, ask * 4)) * carry.out(), close && trail.last()?.ask ? word('lab.closer.asked') : close && trail.last() && find(trail.last().address).place !== here().place ? word('lab.closer.back', { layer: word(`${find(trail.last().address).place}.rail`) }) : '');
   document.body.style.setProperty('--ask', ask.toFixed(3));
   document.body.classList.toggle('asking', ask > 0.4 || (ask > 0 && question.mine()));   // the words over the picture are the page's title now
   document.body.classList.toggle('asked', ask > 0.4);
