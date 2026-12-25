@@ -56,7 +56,7 @@ import { brainFact, ofBrain } from '../engines/data/brain.js';
 import { V_TOP } from '../engines/clock.js';
 import SAID from '../words/en/brain.js';
 
-const MIND = PARTS.web.layer, PROBLEM = 2, BOX = PARTS.veins.layer, SWITCH = PARTS.gate.layer, SHOWN = 0.3, SIDE = ['brain', 'machine'], FROM = { whole: ['body-from-scans', 'brain-cells'], machine: ['brain-spends', 'body-from-scans'], package: ['brain-spends', 'body-from-scans'], chip: ['brain-cells', 'folded-sheet'], switch: ['gate-atoms', 'steep-gate'], atom: ['coat-of-water'] };
+const MIND = PARTS.web.layer, PROBLEM = 2, BOX = PARTS.veins.layer, SWITCH = PARTS.gate.layer, SHOWN = 0.3, SIDE = ['brain', 'machine'], FROM = { whole: ['brain-from-scans', 'brain-cells'], machine: ['brain-spends', 'brain-from-scans'], package: ['brain-spends', 'brain-from-scans'], chip: ['brain-cells', 'folded-sheet'], switch: ['gate-atoms', 'steep-gate'], atom: ['coat-of-water'] };
 const QUICK = ['tight-and-quick', 'memory-recipe'];   // who says what a steep gate does in a memory
 const BUSY = waitAt(1).busy / 100, NUMBERS = valuesAt({ supply: V_TOP, alive: 240, heat: 44, passes: true, reads: '0', least: 0.6, most: 0.67 }), waters = ofBrain('coat-of-water', 'waters');
 const FILL = {
@@ -298,7 +298,7 @@ function sayThem(x) {
 const came = arrived(), settle = settling(came, stage, stacks[1], COUNT - 1);
 leaving(() => (V('open') === 0 ? stackAt(stage, stacks[1], COUNT - 1, W, H) : null));
 /* where somebody stands beside the Mind (places/plates/caller.js) there is more to see */
-const sightOf = i => { const v = viewOf(i); return i === 0 && comes() ? { ...v, wide: 132, center: [9, v.center[1], 0] } : v; };
+const sightOf = i => { const v = viewOf(i); return i === BOX ? { ...v, high: v.high + 7, center: [v.center[0], v.center[1] + 3, v.center[2]] } : i === 0 && comes() ? { ...v, wide: 132, center: [9, v.center[1], 0] } : v; };
 const fitted = (f, r) => ({ ...f, span: wideOf() / Math.min((r[2] - r[0]) / f.wide, (r[3] - r[1]) / f.high) }), lift = (f, i) => ({ ...f, center: [f.center[0], f.center[1] + stacks[1].yOf(i), f.center[2]] });
 function lookAt(f, r) { stage.setCamera({ span: f.span, center: f.center, tilt: clamp(f.tilt + V('tilt'), 0.12, 1.45), turn: f.turn + V('turn'), shade: 0.8, aside: [(r[0] + r[2]) / 2 / W - 0.5, (r[1] + r[3]) / 2 / H - 0.5] }); }
 const only = one => stacks.forEach(st => { if (st) st.group.visible = st === one; });
@@ -313,12 +313,13 @@ function pickUp(e) {
   let boxes;
   if (p === 'fold') boxes = [[-47, 47, low + 1.8, low + 16, -20, 21]];
   else if (p === 'web') boxes = [[-47, 47, low + 1.4, low + 15, -20, 6]];
-  else if (p === 'veins') boxes = [[-47, 47, low + 1, low + 17, -20, 20]];
+  else if (p === 'veins') { const [x0, x1, , y1, z0, z1] = spots[0].boxes[0]; boxes = [[x0 - 2, x1, low + 3, y1 + 1, z0 - 1, z1 + 1]]; }
   else if (p === 'cell') boxes = [[-48, 12, low + 1.4, low + 13, -20, 20], [12, 47, low + 1.4, low + 11, -6, 8]];
   else if (p === 'gate') boxes = spots.flatMap(s => s.boxes).map(([x0, x1, y0, y1, , z1]) => [x0, x1, y0, Math.min(y1, low + 12.8), z1 - 5, z1]);
   else { const far = q => { const c = stage.project(q[0], q[1], q[2]); return c ? Math.hypot(c[0] - e.x, c[1] - e.y) : 1e9; }, n = spots[0].balls.map((q, i) => [Math.min(far(q), far(spots[1].balls[i])), i]).sort((a, b) => a[0] - b[0])[0][1]; boxes = [[spots[0].balls[n], 1.9], [spots[1].balls[n], 1.6]].map(([[x, y, z, r], by]) => { const w = r / by * 1.04; return [x - w, x + w, y - w, y + w, z - w, z + w]; }); }   // the one contact under the pointer, both halves of it, at their true size
   const place = placeOf(boxes, stage.project, W, H);
-  only(stacks[0]); stage.forward([], [], 0); stage.render(); const c = place && stage.cut(boxes, [], place, () => 1); stage.forward([], [], 0);
+  const plate = stacks[0].sets[0][k]; plate.alone?.(true);   // what is not part of it stays where it is
+  only(stacks[0]); stage.forward([], [], 0); stage.render(); const c = place && stage.cut(boxes, [], place, () => 1); stage.forward([], [], 0); plate.alone?.(false);
   if (!c) return;
   c.classList.add('held'); if (p !== 'gate') c.style.scale = p === 'contact' ? '2.1' : '0.62'; world.append(c); held = { e: c, x: e.x, y: e.y, place, part: p, from: 0 };
 }
@@ -361,7 +362,8 @@ function draw(dt) {
       /* the one machine turns into the other where it lies */
       const turns = s && other !== old && fit < 1;
       if (turns) { only(old); old.show(view); stage.forward([], [], 0); stage.render({ hold: true }); }
-      const st = s ? other : stacks[0]; only(st); st.show(view); forward(s); stage.render({ ...last(s), under: turns ? 1 - smooth(0, 1, fit) : 0 });
+      const st = s ? other : stacks[0]; only(st); st.show(s ? view : { ...view, frame: view.frame * smooth(0.26, 0.38, cut) * (i === BOX ? 0.4 : 1) }); forward(s);   // a door on the brain's side that is nearly covered leaves no corner of its frame; and the one round the whole brain is only a hint
+      stage.render({ ...last(s), under: turns ? 1 - smooth(0, 1, fit) : 0 });
     }
     ends = LAYERS.map((_, k) => stacks[1].cornersOf(k).map(c => stage.project(...c) ?? [0, 0]));
   } else {
@@ -470,7 +472,7 @@ tick(performance.now()); opened = true; requestAnimationFrame(tick);
 
 (async () => {
   const load = async f => { const r = await fetch(new URL(`../places/brain/data/${f}.json`, import.meta.url)); if (!r.ok) throw new Error(f); return r.json(); };
-  const [person, cut, gate] = await Promise.all(['person', 'cut', 'gate'].map(load)), data = { person, cut, gate };
+  const [whole, cut, gate] = await Promise.all(['whole', 'cut', 'gate'].map(load)), data = { whole, cut, gate };
   stacks[0] = createStack(stage, kit, [...upper(data), ...lower(data)]);
   dials.set('seam', restOf(aim)); if (wanted) be(`#${LAYERS[aim].id}.${wanted}`);
   document.body.dataset.ready = '';

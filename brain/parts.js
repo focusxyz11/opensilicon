@@ -36,7 +36,7 @@ export const PARTS = {
   contact: { layer: layerOf('blocks'), grips: ['contact', 'ending'], hand: 'answers', made: 1, goal: 'memory', from: ['memory-with-adders', 'memory-that-adds'] },
   cell: { layer: layerOf('gate'), grips: ['body', 'listens', 'speaks'], hand: 'answers', made: 0, goal: null, from: ['contacts-that-sum', 'contacts-in-depth'] },
   fold: { layer: layerOf('chip'), grips: ['sheet', 'cut'], hand: 'answers', made: 2, goal: null, from: ['doors-or-adders', 'heat-through-chips'] },
-  veins: { layer: layerOf('machine'), grips: ['heart', 'skin'], hand: 'stream', made: 0, goal: null, from: ['water-between-chips', 'driving-water', 'room-for-water'] },
+  veins: { layer: layerOf('machine'), grips: ['tree'], hand: 'stream', made: 0, goal: null, from: ['water-between-chips', 'driving-water', 'room-for-water'] },
   web: { layer: layerOf('mind'), grips: ['web'], hand: 'ease', made: 0, goal: null, from: ['own-answers-guard', 'rest-guards', 'large-ones-forget'] }
 };
 /* the parts beside which one cannot lie: a cell brings contacts of its own, and there is no switch in its sum */

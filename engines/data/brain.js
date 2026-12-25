@@ -119,8 +119,8 @@ export const BRAIN = [
     figures: { waters: { value: 5.5, unit: 'waters' } }
   },
   {
-    id: 'body-from-scans',
-    value: 'The body and the brain in the picture',
+    id: 'brain-from-scans',
+    value: 'The brain and the heart in the picture',
     detail: 'BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International. Taken from scans of one man; simplified, cut open and coloured by us.',
     kind: 'dataset', source: 'BodyParts3D, © DBCLS, CC BY 4.0', url: 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html', verified: '2026-12-24', figures: {}
   }

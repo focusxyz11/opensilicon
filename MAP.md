@@ -41,7 +41,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 18 sour
 | Layer | In a brain | Our guess |
 | --- | --- | --- |
 | Mind | a web of cells | The web itself: which places a word wakes, and how they agree on the next one. Nobody has seen that. |
-| Machine | a living body | Where the brain lights up: that is drawn. |
+| Machine | a brain in its vessels | The vessels: no scan of them was at hand, so they are grown over the real folds by a rule, thicker than they are, and the neck is shortened. Where the brain lights up is drawn too. |
 | Package | long fibres | Which regions are joined, and that half the way costs half as much. A brain as small as that is imagined. |
 | Chip | a folded sheet | The shape of these folds, and where they light up. |
 | Block | contacts | This branch, where its contacts stand, and their rhythm. It is slowed down. |

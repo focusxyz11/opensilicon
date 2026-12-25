@@ -1,10 +1,10 @@
 /* The brain on the lab's own plates, the upper four: Mind, Machine, Package, Chip. Each is built in the form the plates of every
    machine have (places/stack/upper.js): (stage, group, b) gives { update(t, state), spots, door }, on a plate 100 wide and 44 deep with
    its top at y = 0. The colours mean what they mean there: cream remembers, blue is at work, grey waits or only carries, orange
-   is on its way, cyan flows, copper brings power. The body and the brain are from scans (places/brain/data/). */
+   is on its way, cyan flows, copper brings power. The brain and the heart are from scans (places/brain/data/). */
 
 import { TONES, chance, mix, smooth, createBalls } from '../stack/parts.js';
-import { plain, put, random, solid } from './look.js';
+import { branches, plain, pulsing, put, random, solid } from './look.js';
 
 /* places on a brain that light up for a while and go out again: drawn, not recorded */
 const lamps = (THREE, color, scale) => { const m = plain(THREE, color), u = { uT: { value: 0 }, uOn: { value: new THREE.Color(TONES.work) } }; m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;');
@@ -36,22 +36,21 @@ export const upper = data => {
     ], door: { at: [-20, 4, -4], wide: 12 } };
   }
 
-  /* Machine: one person, from scans, lying on the plate. Copper: the vessels that bring the power and take the heat away. In the
-     pile it is half as large, whole, and stays under the plate above; on its own plate it is cut off at the edge */
+  /* Machine: the brain, whole, from a scan, with the vessels that run over it, and to the right the heart that drives the blood through them. It
+     has the size and the place of the brain on the next plate, so that the way down opens it where it lies. Copper: what brings the power and takes
+     the heat away. The vessels are grown over the real folds by a rule, each the shortest way that keeps to the furrows (data/whole.json) */
   function machine(stage, group) {
-    const { THREE } = stage, all = new THREE.Group(), edge = { value: 47 }, s = 0.071, lay = (x, y, z) => [-(y - 1030) * s, 8.2 + (z - 20) * s, -x * s], P = data.person; group.add(all);
-    const ends = m => { const old = m.onBeforeCompile; m.onBeforeCompile = q => { old?.(q); q.uniforms.uEdge = edge; if (!q.vertexShader.includes('vAt = position')) { q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position;'); q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;'); } q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uEdge;').replace('#include <clipping_planes_fragment>', 'if (vAt.x > uEdge) discard;\n#include <clipping_planes_fragment>'); }; m.customProgramCacheKey = () => 'ends' + (old ? old.toString().length : 0); return m; };
-    put(THREE, all, solid(P.blood, lay), ends(plain(THREE, '#c4763f')));
-    const top = lamps(THREE, '#e6c3aa', 0.3); put(THREE, all, solid(P.top, lay), top.m); put(THREE, all, solid(P.low, lay), plain(THREE, '#d3ad92'));
-    /* the skin is only an edge, as breath on glass */
-    const skin = new THREE.ShaderMaterial({ uniforms: { uEdge: edge, uC: { value: new THREE.Color('#7d7568') } }, transparent: true, depthWrite: false, vertexShader: 'varying vec3 vN; varying vec3 vV; varying vec3 vAt; void main() { vAt = position; vec4 w = modelMatrix * vec4(position, 1.0); vN = normalize(mat3(modelMatrix) * normal); vV = normalize(cameraPosition - w.xyz); gl_Position = projectionMatrix * viewMatrix * w; }',
-      fragmentShader: 'uniform vec3 uC; uniform float uEdge; varying vec3 vN; varying vec3 vV; varying vec3 vAt; void main() { if (vAt.x > uEdge) discard; float e = pow(1.0 - abs(dot(normalize(vN), vV)), 1.7); gl_FragColor = vec4(uC, 0.07 + e * 0.5); }' }), body = put(THREE, all, solid(P.skin, lay), skin, false); body.renderOrder = 4; body.castShadow = true;
-    const head = lay(0, 1590, 85);
-    return { update(t, { open = 1 }) { top.u.uT.value = t; const k = mix(0.5, 1, open), dx = -16 * (1 - k); all.scale.setScalar(k); all.position.x = dx; edge.value = (47 - dx) / k; }, spots: [
-      { id: 'heart', name: 'heart', boxes: [[-30, -2, 3, 17, -9, 9]], at: [-17, 15, 0] },
-      { id: 'skin', boxes: [[-2, 47, 0.5, 17, -21, 21], [-30, -2, 0.5, 17, -21, -9], [-30, -2, 0.5, 17, 9, 21]], at: [20, 13, 0] },
-      { id: 'down', boxes: [[head[0] - 9, head[0] + 9, 4, 21, head[2] - 6.5, head[2] + 6.5]], at: [head[0] + 2, 17.6, head[2]], door: true }
-    ], door: { at: [head[0], 6, 0], wide: 13 } };
+    const { THREE } = stage, all = new THREE.Group(), s = 0.215, HERE = -21, MIDST = 22.8, P = data.whole, lay = (x, y, z) => [HERE - z * s, MIDST + y * s, x * s], beside = (x, y, z) => [30 - y * s, 9.6 + z * s, -x * s]; group.add(all);
+    const folds = (color, scale) => { const l = lamps(THREE, color, scale), old = l.m.onBeforeCompile; l.m.onBeforeCompile = q => { old(q); q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute float a; varying float vA;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvA = a;'); q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vA;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(1.04, 0.70, smoothstep(-0.1, 0.55, vA));'); }; l.m.customProgramCacheKey = () => `folds${scale}`; return l; };
+    const top = folds('#e6c3aa', 0.1), low = folds('#d3ad92', 0.001), flesh = [put(THREE, all, solid(P.top, lay), top.m), put(THREE, all, solid(P.low, lay), low.m)]; low.u.uOn.value.set('#d3ad92');
+    const blood = pulsing(THREE, '#b9683a', '#ff9a5c'), vessels = put(THREE, all, branches(P.vessels, lay, s), blood.m), heart = put(THREE, all, solid(P.heart, beside), plain(THREE, '#c4763f'));
+    /* the two great arteries of the neck: shorter than they are, and led to where the scan of the heart ends */
+    const neck = [-1, 1].map(k => put(THREE, all, branches([[[2 * k, 135, 0, 3.4, -150], [6 * k, 158, -6, 3.3, -120], [11 * k, 190, -24, 3.2, -80], [12 * k, 222, -26, 3.1, -45], [7 * k, 246, -8, 3, 0]]], beside, s), blood.m));
+    return { alone(on) { for (const m of [...flesh, heart]) m.visible = !on; }, update(t, { open = 1 }) { top.u.uT.value = t; blood.u.uT.value = t; const k = mix(0.43, 1, open); all.scale.setScalar(k); all.position.x = -23 * (1 - k); all.position.y = -1.2 * (1 - k); }, spots: [
+      { id: 'tree', name: 'tree', boxes: [[HERE - 19.5, HERE + 18.5, 0.6, MIDST + 11.5, -14.8, 14.8]], at: [HERE + 9, MIDST + 5.5, 12.5] },
+      { id: 'heart', name: 'heart', boxes: [[7, 45, 1, 28, -12, 12]], at: [33, 27, 0] },
+      { id: 'down', boxes: [[HERE - 19.5, HERE - 10, MIDST - 9, MIDST + 3, -11, 13]], at: [HERE - 14, MIDST - 3, 12], door: true }
+    ], door: { at: [HERE, MIDST - 23 * 0.215, 0], wide: 100 * 0.215 / 0.365 } };
   }
 
   /* Package: the brain cut open at half its height. Between its regions run long fibres. Which region talks with which is drawn */

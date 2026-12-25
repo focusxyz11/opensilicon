@@ -39,7 +39,7 @@ import { NEEDS } from '../lab/needs.js';
 import { FACTS } from '../engines/data/facts.js';
 import W from '../words/en/brain.js';
 
-const read = f => readFileSync(new URL(f, import.meta.url), 'utf8'), data = Object.fromEntries(['person', 'cut', 'gate'].map(f => [f, JSON.parse(read(`../places/brain/data/${f}.json`))]));
+const read = f => readFileSync(new URL(f, import.meta.url), 'utf8'), data = Object.fromEntries(['whole', 'cut', 'gate'].map(f => [f, JSON.parse(read(`../places/brain/data/${f}.json`))]));
 const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, kit = createBoxes(stage), brain = createStack(stage, kit, [...upper(data), ...lower(data)]), plates = brain.sets[0], step = { dt: 0.016, still: false, busy: 0.1, made: 0.1, far: 1 };
 
 /* every machine that can be made of the parts, each once */
@@ -257,7 +257,7 @@ test('every word is whole, no number is typed into one, and every fact has a sou
   assert.deepEqual(Object.keys(W.layers), ['whole', ...LAYERS.map(l => l.id)]);
   for (const [id, l] of Object.entries(W.layers)) { assert.ok(l.keeps && l.guess, `${id}: what is real and what is guessed`); assert.ok(l.lead.split(/\s+/).length <= 22, `${id}: its line is long`); }
   for (const f of BRAIN) { assert.match(f.url, /^https:/); assert.ok(f.source && f.verified && f.kind && app.includes(`'${f.id}'`), `${f.id} is not used`); }
-  assert.match(brainFact('body-from-scans').detail, /CC Attribution 4\.0/); for (const d of ['person', 'cut']) assert.match(data[d].credit, /BodyParts3D.*CC Attribution 4\.0/);
+  assert.match(brainFact('brain-from-scans').detail, /CC Attribution 4\.0/); for (const d of ['whole', 'cut']) assert.match(data[d].credit, /BodyParts3D.*CC Attribution 4\.0/);
 });
 
 test('the page itself can be read by the browser', () => { const r = spawnSync(process.execPath, ['--check', fileURLToPath(new URL('../brain/app.js', import.meta.url))], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); });
@@ -281,4 +281,14 @@ test('the web comes into the machine\'s Mind and goes again: its words lie on th
   assert.ok(mind.said.length && mind.said.some(w => w.own), 'it goes on by itself');
   const i = mind.state.words.indexOf('dragon'); mind.from(i); mind.tick(0.01, false); assert.equal(mind.said[0].word, 'dragon');
   p.update(2, { ...step, web: { fit: 0, mind: mind.state, still: true, dt: 0.05 } }); assert.deepEqual(ids(), was);
+});
+
+test('the brain of the Machine opens where it lies: on the way down it keeps its size and its place, and its vessels can be taken alone', () => {
+  const { at, scale } = brain.doorOf(1), sizeOf = (k, pick) => { plates[k].update(1, { ...step, open: 1, still: true }); plates[k].g.updateMatrixWorld(true); const box = new THREE.Box3(); plates[k].g.traverse(m => { if (m.isMesh && pick(m)) box.union(new THREE.Box3().setFromBufferAttribute(m.geometry.attributes.position).applyMatrix4(m.matrixWorld)); }); return box; };
+  const many = m => m.geometry.attributes.a && m.geometry.attributes.position.count > 15000, whole = sizeOf(1, many), cut = sizeOf(2, many), y = k => plates[k].g.position.y;
+  for (const [axis, i] of [['x', 0], ['z', 2]]) for (const end of ['min', 'max']) assert.ok(Math.abs(at[i] + scale * cut[end][axis] - whole[end][axis]) < 1, `${axis} ${end}`);
+  assert.ok(at[1] + scale * (cut.max.y - y(2)) < whole.max.y - y(1) && whole.min.x > -47 && whole.max.x < 1, 'it lies left of the line');
+  const seen = () => { let n = 0; plates[1].g.traverse(m => { if (m.isMesh && m.visible) n++; }); return n; }, all = seen(); plates[1].alone(true); assert.ok(seen() < all && seen() >= 3); plates[1].alone(false); assert.equal(seen(), all);
+  /* every vessel begins where a thicker one runs, and none is thicker further out */
+  for (const line of data.whole.vessels) line.forEach((q, i) => { assert.equal(q.length, 5); if (i) assert.ok(q[3] <= line[i - 1][3] + 1e-9 && q[4] >= line[i - 1][4], 'it thins on its way'); });
 });

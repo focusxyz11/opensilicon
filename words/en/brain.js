@@ -195,14 +195,14 @@ export default {
     mind: {
       name: 'What the words wake', lead: 'Both look back at the words so far to find the next. How a brain does it is mostly not known.',
       brain: 'A web of cells', machine: 'Layers of sums', much: 'a web of cells', of: 'where a machine has layers of sums',
-      down: 'The body that keeps it going', next: 'a body',
+      down: 'The brain that carries it', next: 'a brain',
       keeps: 'That one word wakes many places at once, and that they share places.', guess: 'The web itself: which places a word wakes, and how they agree on the next one. Nobody has seen that.'
     },
     machine: {
       name: 'Fed and cooled', lead: 'Blood brings its power and carries its heat away. The box does it with copper and fans.',
-      brain: 'A body, about {watts} watts for its brain', machine: 'A box, up to {boxWatts} watts', much: 'a living body', of: 'where a machine has a box',
-      down: 'The brain in his head', next: 'the brain',
-      keeps: 'The body, from scans of one man, and both powers. They do not say which is better, for the work is not the same.', guess: 'Where the brain lights up: that is drawn.'
+      brain: 'In its vessels, about {watts} watts', machine: 'A box, up to {boxWatts} watts', much: 'a brain in its vessels', of: 'where a machine has a box',
+      down: 'The same brain, cut open', next: 'open it',
+      keeps: 'The brain and the heart, from scans of one man, and both powers. They do not say which is better, for the work is not the same.', guess: 'The vessels: no scan of them was at hand, so they are grown over the real folds by a rule, thicker than they are, and the neck is shortened. Where the brain lights up is drawn too.'
     },
     package: {
       name: 'The long way', now: 'Both spend their energy on moving, not on calculating. Bring everything closer.', less: 'Closer helps both, but not equally. Go on.',
@@ -241,7 +241,7 @@ export default {
       keeps: 'That a grain of sodium wears {waters} waters.', guess: 'Where each water is. There is also far too much salt here for so little water, so that you find some.'
     }
   },
-  labels: { words: 'the words so far', web: 'the web', heart: 'the great vessels', fibres: 'long fibres', region: 'a region', sheet: 'the sheet', cut: 'cut open', contact: 'a contact', branch: 'a branch', body: 'it decides', listens: 'it listens', speaks: 'it speaks', arm: 'an arm', fat: 'fat', joined: 'joined charges', veins: 'vessels', small: 'a very small mind', lowest: 'the warmest piece', salt: 'sodium', coat: 'its coat' },
+  labels: { words: 'the words so far', web: 'the web', tree: 'its vessels', heart: 'the pump', fibres: 'long fibres', region: 'a region', sheet: 'the sheet', cut: 'cut open', contact: 'a contact', branch: 'a branch', body: 'it decides', listens: 'it listens', speaks: 'it speaks', arm: 'an arm', fat: 'fat', joined: 'joined charges', veins: 'vessels', small: 'a very small mind', lowest: 'the warmest piece', salt: 'sodium', coat: 'its coat' },
   parts: {
     mind: {
       small: { name: 'A very small mind', line: 'A ball is a word. A line leads to the word it says next.', story: 'It has {words} words, where a real one has hundreds of thousands. Cream lines it had before, blue ones it learned from the boy, and a line is as thick as it is sure. All of them lie in the same few contacts, so whoever changes one, moves the others a little. Point at a word, and it goes on from there.' },
@@ -250,8 +250,8 @@ export default {
     },
     machine: {
       veins: { name: 'Vessels', line: 'Cool water goes in, warm water comes out.', story: 'A brain has no cooler on its outside worth the name. Its blood runs through every part of it, so close that no cell is far from it, and takes the heat along. Water between chips does the same, and no heat has to climb through the others to get out.' },
-      heart: { name: 'The great vessels', line: 'They bring the brain\'s sugar and air, and take its heat away.', story: 'Power and cooling run in the same pipes here. In the box they are two systems: copper brings the power, and fans blow the heat out.' },
-      skin: { name: 'The body', line: 'A brain never comes without one.', story: 'It feeds the brain, cools it, and is its eyes and hands. The box has none of that: somebody else pays for its power and asks its questions.' }
+      tree: { name: 'Its vessels', line: 'They bring sugar and air, and take the heat away.', story: 'Power and cooling run in the same pipes here. In the box they are two systems: copper brings the power, and fans blow the heat out. And these pipes do not stop at the surface: they branch on into the folds, until no cell is far from one.' },
+      heart: { name: 'The pump', line: 'One heart drives all of it.', story: 'The brain has no power of its own to speak of. It lives on what comes by, every second, and faints within seconds when nothing comes. The box has fans instead, one row of them, and a plug in the wall.' }
     },
     package: {
       veins: { name: 'Vessels', line: 'Water between the pieces, and up and down beside them.', story: 'The first piece is as close to the water as the last, so it does not matter how many there are. But a gap for water is as high as the two chips beside it, so the pile gets nearly twice as high, and only {wires} wires a square millimetre can cross. Here that is enough. A brain pays for its blood too, in room and in the work of a heart.' },
