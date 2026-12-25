@@ -8,7 +8,7 @@ export default {
   rail: 'Adders beneath',
   line: 'adders on a chip of their own, right under the memory',
   whatIf: 'What if the adders moved out?',
-  rest: "The big chip's own work takes longest.",
+  rest: 'The big chip takes longest.',
   road: 'Even straight down, reading takes longest.',
   sums: 'There is too little room for adders.',
   full: 'The memory is full.',
@@ -22,7 +22,7 @@ export default {
     package: { much: 'only answers', of: 'cross the road' },
     chip: { much: 'so {piecesBeneath} pieces', of: 'on chips that add' },
     blocks: { much: '{waysBeneath} ways', of: 'from each bank' },
-    switch: { much: 'and fast switches', of: 'for a fast line makes them' }
+    switch: { much: 'and fast switches', of: 'from a fast line' }
   },
   down: {
     package: 'One of its pieces',
