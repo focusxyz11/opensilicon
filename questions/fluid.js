@@ -33,13 +33,12 @@ export default {
     const line = B.y + B.h - 12, all = Array.from({ length: 49 }, (_, k) => world(k / 4)), lo = Math.min(...all), hi = Math.max(...all), U = Math.min((line - 32 - B.y) / (hi - lo + 1), wide ? 104 : 110), X = t => B.x + B.w * t / YEARS, mid = (B.y + line - 28) / 2 + (hi + lo) / 2 * U, Y = v => mid - v * U;
     const area = (from, to, low, high, tone, a) => { c.save(); c.globalAlpha = a; c.fillStyle = tone; c.beginPath(); const n = Math.max(2, Math.ceil((to - from) / YEARS * FINE)); for (let k = 0; k <= n; k++) { const t = from + (to - from) * k / n; c.lineTo(X(t), Y(high(t))); } for (let k = n; k >= 0; k--) { const t = from + (to - from) * k / n; c.lineTo(X(t), Y(low(t))); } c.closePath(); c.fill(); c.restore(); };
     /* red while too much is turned away, and hot while it takes too much energy */
-    const late = o.values.away > 1 - DONE, much = o.values.energy > ENERGY, red = h.ease('red', late ? 1 : 0, 0.25), heat = h.ease('heat', much ? 1 : 0, 0.25), gold = `rgb(${GOLD.map((v, k) => Math.round(v + (HEAT[k] - v) * heat))})`;
+    const late = o.values.away > 1 - DONE, much = o.values.energy > ENERGY, red = h.ease('red', late ? 1 : 0, 0.25), heat = h.ease('heat', much ? 1 : 0, 0.25), warm = GOLD.map((v, k) => Math.round(v + (HEAT[k] - v) * heat)), gold = `rgb(${warm})`;
     /* the stream, before and after too */
-    const edge = (to, from) => { const G = c.createLinearGradient(from, 0, to, 0); G.addColorStop(0, `rgb(${GOLD})`); G.addColorStop(1, `rgba(${GOLD}, 0)`); return G; }, out = wide ? 150 : 22;
+    const edge = (to, from) => { const G = c.createLinearGradient(from, 0, to, 0); G.addColorStop(0, gold); G.addColorStop(1, `rgba(${warm}, 0)`); return G; }, out = wide ? 150 : 22;
     for (const [x, to, t] of [[X(0), X(0) - out, 0], [X(YEARS), X(YEARS) + out, YEARS]]) { c.fillStyle = edge(to, x); c.fillRect(Math.min(x, to), Y(world(t) + 0.5), out, U); }
     const parts = i.world === 1 ? [[0, st.jump - 1e-6], [st.jump, YEARS]] : [[0, YEARS]];
     const bottom = t => world(t) - 0.5, top = t => world(t) + 0.5;
-    if (parts.length > 1) for (const v of [0, 1]) area(...parts[v], () => WORLDS[1](v ? 0 : YEARS, 6) - 0.5, () => WORLDS[1](v ? 0 : YEARS, 6) + 0.5, `rgb(${GOLD})`, 0.2);   // and where it could be, had it jumped another year
     for (const [a, b] of parts) area(a, b, bottom, top, gold, 1);
     /* the machine, piece by piece; a new one leaves the piece it was cut from, and goes to where its own day wants it */
     if (st.last && !st.last.done) { h.ease(`day${st.last.id}`, h.ease(`day${st.last.of}`, 0, 1e9)); st.last.done = true; }
@@ -97,7 +96,7 @@ export default {
     }
     if (i.world === 1) dragging(say('labels.drag'));
     /* two parts in the lab, one of each kind, in the corner that the stream leaves free */
-    const corner = Y(Math.min(...all.slice(0, wide ? 14 : 18)) - (i.world === 1 ? JUMP : 0) - 0.5) + 18;
+    const corner = Y((i.world === 1 ? -JUMP : Math.min(...all.slice(0, wide ? 14 : 18))) - 0.5) + 18;
     h.way(B.x, corner, say('labels.one'), 'blocks/stack~adds.adders');
     h.way(B.x, corner + 25, say('labels.any'), 'chip/stack.logic');
     if (!o.passes) saying(say(`labels.${late && much ? 'both' : late ? 'away' : much ? 'much' : 'years'}`));

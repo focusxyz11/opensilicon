@@ -104,7 +104,7 @@ export default {
     if (i.shared) h.way(xl, wy, say('labels.supply'), 'machine/real.supply', al); else h.way(xl, wy, say('labels.eight'), 'machine/stack.package', al);
     if (!broken.length && !o.often) saying(say('labels.break'));
     if (i.shared) dragging(say('labels.drag'));
-    if (wide) queueMicrotask(() => document.querySelectorAll('.ask-reads p').forEach(e => { e.style.width = '172px'; }));   // each number keeps its place, whatever it is
+    queueMicrotask(() => document.querySelectorAll('.ask-reads p').forEach((e, k) => { if (wide) e.style.width = '172px'; else e.style.flex = `${k ? 1 : 1.4} 1 0`; }));   // each number keeps its place, whatever it is
     h.way(xr, wy, say('labels.carry'), 'blocks/larger.carry', ar);
   })
 };
