@@ -8,11 +8,11 @@ export default {
       name: 'The top wires',
       lead: 'The thickest wires on the chip. The widest of each layer bring power.',
       body: [
-        'The picture stands still where it shows about the width of a human hair.',
-        'A wire is like a pipe: a thin one resists. So the supply comes in on the widest wires there are, and narrows only near the end of its way.',
-        'The thinner ones come in pieces, because each has somewhere to go.'
+        'Water reaches a town through a wide pipe, and only the last piece to each tap is thin. Power comes into a chip the same way.',
+        'A thin wire resists: some of the voltage is lost on the way. Billions of switches below are fed from here, so the supply gets [[the widest wires there are|power]].',
+        '[[The narrower ones|signal]] carry numbers from block to block. For a long trip it is quicker up here than on the fine wires below.'
       ],
-      turn: 'Point at a wire to see how wide it is.',
+      turn: 'Point at a few wires. Which of them bring power?',
       asks: [
         'Could power come in from the other side, out of the way?'
       ],
@@ -26,8 +26,7 @@ export default {
         name: 'Which wires get warm',
         lead: 'Long signal wires glow. The wide power wires stay pale.',
         body: [
-          'A signal wire is filled and emptied every time its bit changes, and that ends as heat. The wide wires hold the supply, which hardly moves, so there is little to fill.',
-          'They lose a little in another way: a current rubs against the metal it runs through. That is why they are made so thick.'
+          'A signal wire is filled and emptied every time its bit changes, and that ends as heat. The wide ones hold the supply, which hardly moves.'
         ],
         asks: [
           'Why does a long wire cost more than a short one?'

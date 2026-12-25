@@ -3,17 +3,18 @@
 export default {
   rail: 'Switch',
   line: 'a transistor, on or off',
-  takes: { much: 'four switches', of: 'in every gate' },
-  changed: { much: 'four switches', of: 'in every gate, at {supply}' },
+  takes: { much: 'four switches', of: 'for each decision' },
+  changed: { much: 'four switches', of: 'for each decision, at {supply}' },
   down: 'A corner of one of its sheets',
   levels: {
     stack: {
       name: 'On, or off',
       lead: 'The gate pulls, and electrons cross. It lets go, and they stop.',
       body: [
-        'Three thin [[sheets|atoms]] run from [[one end|from]] to [[the other|to]], with a [[gate|pull]] of their own wrapped round them. Its voltage alone decides whether anything gets through.',
-        'That voltage can be lowered: it is at {supply}. Every flip then costs less, {heat} of what it did at {start}. But the gate pulls more weakly, so the whole chip takes longer. As long as it waits for the road anyway, that hardly shows.',
-        'Go too low, and two things go wrong. A slow machine is awake for longer, and that costs more than the flips save. And no two switches are quite alike, so on some chips the worst one stops working.'
+        'A tap lets water run, or stops it. But the smaller a tap gets, the more it drips when it is shut, unless it grips the pipe from all sides.',
+        'A switch does that with electrons. Three thin [[sheets|atoms]] of silicon run from [[one end|from]] to [[the other|to]], and metal is wrapped right round them: [[the gate|pull]]. It only shares its name with the layer above, which is made of four such switches. Its voltage decides whether anything gets through.',
+        'How high should that voltage be? Lower it from {start}, and a flip costs less: at {supply} it is {heat}. But the gate then pulls more weakly, and the whole chip gets slower. While it waits for its memory anyway, that hardly shows.',
+        'Too low, and a slow machine is awake for so long that it costs more than the flips save. And no two switches are alike: on some chips the worst one stops working.'
       ],
       turn: 'At which voltage does a word cost the least? And how many chips still work there?',
       asks: [
@@ -27,8 +28,8 @@ export default {
       name: 'One switch',
       lead: "One of IBM's, {pitch} from the next.",
       body: [
-        'This is not a switch of the chip above. Nobody has published one of those in such detail, so here stands the one IBM built for its 2 nm test chip: a newer kind, and the same idea. Every switch has a [[gate]] of its own, wrapped round three sheets of silicon. It reaches only {glen} along the current.',
-        "A switch should be on or off. A real one is never quite off: the one we can measure freely, SkyWater's, passes {on} for each micrometre of its width when on, and still leaks {off} when off."
+        'Nobody has published the switches of the chip above like this. So here stands one from IBM’s 2 nm test chip, newer, and the same idea.',
+        'Why sheets? In one thick block, electrons would slip through the middle, out of reach of the [[gate]]. In three thin ones no place is far from it.'
       ],
       asks: [
         'What holds the current back?'
@@ -54,9 +55,9 @@ export default {
       name: 'How it works',
       lead: 'Click the gate. Open, electrons cross; shut, they wait.',
       body: [
-        'Open, it carries {ratio} the current it leaks when shut. That gap is what makes it a switch.',
-        'The orange glow is [[heat]]. Each flip leaves a little behind, and it falls with the square of the voltage: at {supply}, {heat} of what it was at the start.',
-        'We spend all this to make electrons behave exactly. They never asked to.'
+        'Between the two ends lies silicon that electrons do not enter by themselves. A voltage on the [[gate]] draws them in, right through [[the skin|oxide]], and there is a way across.',
+        'Open, it carries {ratio} the current it still leaks when shut. That gap is what makes it a switch.',
+        'The orange glow is [[heat]]. Each flip leaves a little behind, less the lower the voltage: at {supply}, {heat} of what it was at {start}.'
       ],
       turn: 'Shut the gate and wait. Does anything still get through?',
       asks: [
@@ -70,11 +71,12 @@ export default {
       name: 'Why it must be so',
       lead: 'Click the gate. Heat decides who crosses.',
       body: [
-        'Electrons share out heat unevenly, so a few always have enough to cross. At room temperature, every {floor} the hill comes down lets ten times more across. No switch that works this way can do better, however small it is made.',
-        'That is why the voltage stopped falling, and with it the easy gains. For decades, smaller also meant cooler. Something else has to take its place.',
+        'Electrons would need energy to get into a shut switch. Drawn as height, that is [[a hill|hill]], and the [[gate]] presses it down.',
+        'But heat is shared out unevenly, and a few always have enough. At room temperature, each time the hill comes down by {floor}, a few hundredths of a volt, ten times more get over. No switch that works this way can do better.',
+        'That is why the voltage stopped falling. For decades, smaller had also meant cooler.',
         '{room}'
       ],
-      turn: 'This is the bottom of the machine as it is built today. What would you put here instead of a hill?',
+      turn: 'What would you put here instead of a hill?',
       asks: [
         'What would fail first at a lower voltage?',
         'Where else could a machine save?'
@@ -89,7 +91,7 @@ export default {
         name: 'Heat makes more heat',
         lead: 'Shut, it still leaks a little. The hotter it is, the more.',
         body: [
-          "The one we can measure freely, SkyWater's, leaks {off} for each micrometre of its width when shut at room temperature. At {hotAt} it leaks {hotter} as much.",
+          "At {hotAt}, the switch we can measure freely, SkyWater's, leaks {hotter} as much as at room temperature.",
           'So heat feeds itself. A hot spot leaks more, and the leaking makes it hotter. A chip has to be cooled well enough to win that race, or be told to slow down.'
         ],
         asks: [
@@ -103,8 +105,8 @@ export default {
         name: 'Heat is what jumps the hill',
         lead: 'Electrons share out heat, and the lucky few go over the top.',
         body: [
-          'The warmer it is, the more of them have enough. At room temperature, making the hill {floor} higher keeps out nine of every ten that would have crossed. At {hotAt} it takes {floorHot} to do the same.',
-          'So a switch that is a hill will always leak, and always leak more as it warms. To do better you can cool it, or find a switch that does not ask heat for permission.'
+          'The warmer it is, the more of them have enough. To keep out nine of every ten that would have crossed, the hill has to be {floor} higher at room temperature, and {floorHot} at {hotAt}.',
+          'So such a switch will always leak, and leak more as it warms. To do better you can cool it, or find one that does not ask heat for permission.'
         ],
         turn: 'What else could open and shut, if not a hill?',
         asks: [

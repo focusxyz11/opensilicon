@@ -8,9 +8,9 @@ export default {
       name: 'One piece of the wiring',
       lead: 'Fifteen layers of wire, in the width of a red blood cell.',
       body: [
-        'Each layer runs across the one below it, like streets and avenues, so any two places can be joined with a few turns.',
-        'Parts that talk want to sit close, because every step of wire costs time and energy. Parts that work get hot, and want to sit apart. All of it has to fit in the same small block.',
-        'A bigger machine makes both worse at once: there is more to reach, and more heat in the middle.'
+        'At a large dinner, those who talk the most should sit close together. So it is on a chip.',
+        'Every step of wire costs time and energy, so parts that talk want to be near. Parts that work get hot, and want to be apart.',
+        'Why so many layers? In one layer all wires run the same way, and in the next across, so they never meet by accident. The low ones are fine, for neighbours. A long trip is quicker on a wide one, above.'
       ],
       turn: 'Follow the [[supply]] to the bottom and count its turns.',
       asks: [
@@ -27,7 +27,7 @@ export default {
         name: 'Distance is heat',
         lead: 'The longer the wire, the deeper its colour.',
         body: [
-          'A wire is a thing to fill. Each time a signal changes, charge has to come or go along its whole length, and the energy that took ends as heat.',
+          'Each time a signal changes, charge has to come or go along the whole wire, and the energy that took ends as heat.',
           'A millimetre of ordinary wire takes about as much charge as the gates of {gates} switches, each a micrometre wide. Doing something is cheap. Telling somebody far away is not.',
           'So the best machine may not be the one with the fastest parts, but the one whose parts seldom have to call far.'
         ],

@@ -116,7 +116,7 @@ const fixed = () => {
   const s = runEngine(sky130, { temperature: 27 }).values, hot = runEngine(sky130, { temperature: HOT }).values, f = runEngine(fetch).values, x = s.on * 1e6 / s.off, e = Math.floor(Math.log10(x));
   return {
     pitch: nm('gatePitch'), glen: nm('gateLength'), thick: nm('sheetThick'), m0: nm('m0Pitch', 'intel-4-wiring'),
-    on: `${Math.round(s.on)} µA`, off: `${s.off.toFixed(2)} pA`, ratio: say('times', `${(x / 10 ** e).toFixed(1)} × 10${sup(e)}`),
+    ratio: say('times', `${(x / 10 ** e).toFixed(1)} × 10${sup(e)}`),
     floor: `${runEngine(swing, { temperature: 300.15 }).values.swing.toFixed(1)} mV`,
     floorHot: `${runEngine(swing, { temperature: HOT + 273.15 }).values.swing.toFixed(1)} mV`, hotAt: `${HOT} °C`, hotter: say('times', Math.round(hot.off / s.off)),
     start: volts(V_START), gates: String(sig2(runEngine(wire).values.gates)),

@@ -50,7 +50,7 @@ export default {
         'In every solid an electron can be in one of two ways: [[held|held]], where it joins atoms, or free, on [[a floor|road]] over them where it can run. Between the two is [[a step|gap]]. How high it is decides what the stuff can do.',
         'In a metal there is none, and the electrons run whether you want it or not. In glass it is so high that you would have to look through a piece {pieceGlass} wide to find one electron up there. That is why the skin round a gate is made of glass or something like it, and a wire of metal.',
         'Silicon is neither. Its step is too high for [[heat|warmth]] at {warmRoom} and low enough for a guest, or for the pull of a gate. It does not carry a current, but it can be made to, and unmade again. That is all a switch needs.',
-        'The electrons here tremble as the law says, and none is thrown up for show. When the floor is empty, it really is that rare. The sentence under the picture says how rare.'
+        'The electrons here tremble as the law says, and none is thrown up for show. When the floor is empty, it really is that rare.'
       ],
       turn: 'Find a step that is empty when it is cold, and busy when it is hot. What could you build with it?',
       asks: [

@@ -375,7 +375,7 @@ export default {
     asFast: 'as little time as it can',
     neither: 'neither',
     bit: 'a {bit}',
-    room: 'At {supply} the hill still has room for the worst switch among {switches}.',
+    room: 'At {supply}, the hill still comes down far enough in the worst of {switches} switches.',
     noRoom: 'At {supply} the room has run out for too many: chips of {switches} switches no longer last ten years.',
     small: 'less than 1%',
     perSecond: '{n} TB a second',

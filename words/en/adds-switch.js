@@ -5,7 +5,7 @@ export default {
     name: 'Made to keep, not to hurry',
     lead: 'A switch that hardly leaks is a slow one.',
     body: [
-      'Memory keeps a number as a handful of electrons. If they leaked away, it would be forgotten. So its factory gives every switch a long way from [[one end|from]] to [[the other|to]], for then it shuts more tightly, and [[a thick skin|skin]], for the switch at a store is opened with {raised}, more than any other, and has to stand that for years. Both make the [[gate|pull]] weak and the switch slow: about {slower} times slower than one made for adding, and up to {roomier} times as large.',
+      'Memory keeps a number as a handful of electrons. If they leaked away, it would be forgotten. So its factory gives every switch a long way from [[one end|from]] to [[the other|to]], for then it shuts more tightly, and [[a thick skin|skin]], for at a store it is opened with {raised}, more than any other, and that skin has to last for years. Both make the [[gate|pull]] weak and the switch slow: about {slower} times slower than one made for adding, and up to {roomier} times as large.',
       'The adders have to be made of these, in the same factory, on the same piece of silicon. So they are few and slow, and with more answers to write there is nothing more to get out of them.',
       'You took a problem away at one layer, and here it is again at another. That is what inventing a machine is like.'
     ],
@@ -45,20 +45,21 @@ export default {
     skin: { name: 'the skin', line: 'Glass. It has to stand {raised} for years, and the thinner, the shorter it does.' },
     from: { name: 'one end', line: 'Electrons wait here.' },
     to: { name: 'the other end', line: 'Fewer arrive, and later.' },
-    atoms: { name: 'the silicon', line: 'One flat piece, and the current stays at its surface.' },
+    atoms: { name: 'the way', line: 'Silicon, in one flat piece. The current stays at its surface.' },
     store: { name: 'what it keeps', line: 'A number, as charge. {keepLeft} is left when memory is written anew, after {refresh}.' },
     wire: { name: 'its wire', line: 'It has to be filled. When the fast one is done, this one is at {keepFull}.' },
     fast: { name: 'a fast switch', line: 'The one under a fast adder, at the same scale. Its wire is full.' }
   },
   /* cut open: what the names say, what happens, and what a click does */
   keep: {
-    store: 'number kept: {keepLeft}',
-    storeShort: 'kept: {keepLeft}',
+    store: 'kept: {keepLeft}',
     wire: 'wire: {keepFull}',
-    fast: 'fast one’s wire: 100%',
-    fastShort: 'fast: 100%',
+    fast: '100%',
     skin: 'skin: {skinNow}',
-    telling: 'half forgotten in {keepHalf}',
+    way: 'way: {wayNow}',
+    fastWay: 'fast switch: {size}',
+    fastShort: 'fast',
+    telling: 'half forgotten: {keepHalf}',
     broken: 'the skin gave way after {skinLasts}',
     holds: 'stands that for {n} years and longer',
     gives: 'gives way in {time}',
