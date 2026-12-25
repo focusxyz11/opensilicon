@@ -130,6 +130,6 @@ export function saysOf(set, part, now, last = null) {
   return `mix.${did}&${pair && !j.hot ? `mix.why.${pair}` : `mix.now.${j.limit}`}`;
 }
 /* and at the web, by what the small mind knows after so many days: how much of the boy's, and of what it knew; [0 to 1, 0 to 1]. rest: whether it rests at all */
-export const webSays = ({ his, old }, day, rest) => `web.${day < 1 ? 'start' : his < 0.6 ? (old < 0.85 ? 'soon' : 'stiff') : old < 0.8 ? (rest ? 'less' : 'forgets') : old < 0.9 ? 'nearly' : 'both'}`;
+export const webSays = ({ his, old }, day, rest) => `web.${day < 1 ? 'start' : his < 0.6 ? (old < 0.85 ? 'soon' : 'stiff') : old < 0.85 ? (rest ? 'less' : 'forgets') : old < 0.92 ? 'nearly' : 'both'}`;
 /* the machine that such a sentence compares with: this one without the part, or with it again if it was taken out */
 export const thanOf = (set, part, last) => { const has = partsOf(set), p = part ?? last ?? has.at(-1); return p ? (has.includes(p) ? without(set, p) : setOf(beside(has, p))) : null; };
