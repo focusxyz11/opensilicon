@@ -285,6 +285,7 @@ export default {
     pile: 'What a floor looks like, and what heat does to it. The floors are not to scale, and joining a new crystal on top is left out. Memory in pits really lies in the same crystal as the switches.'
   },
   sources: {
+    'who-makes-what': 'Who makes what: BCG and the Semiconductor Industry Association.',
     'sheets-in-order': 'The order: Mukesh and Zhang, 2022.',
     'grown-crystal': 'Growing crystal at {growFrom} to {growTo}: CEA-Leti.',
     'hot-switches': 'Switches at more than {hot}, and at {cold}: CEA-Leti, about its own work.',

@@ -205,7 +205,25 @@ export default {
         lap: { name: 'What a quick lap is good for', body: [
           'No new chip is right at the first try. You make it, find out what is wrong, and make it again. So what counts is not how fast one machine works. It is how soon you can try once more.',
           'Put the [[house that makes the drawings|masks]] next door. Let every wafer go by itself. Begin fewer at a time. Each of these makes the lap shorter, and each gives something up.'
-        ] }
+        ] },
+        world: { name: 'No country can do it alone', body: [
+          'Everything on this floor comes from somewhere else: the machines, the wafers, the memory, and the drawing of the chip itself. Each country learned a few steps, over decades. Choose one, and see what would be missing without it.'
+        ], picks: {
+          netherlands: { name: 'The Netherlands', line: 'Only one company in the world builds the [[machines that print|print]] the finest lines, and it is here. The mirrors inside them come from a single maker in Germany, who works on each for months.' },
+          austria: { name: 'Austria', line: 'Before anything is printed, somebody has to draw the [[masks]]. Nearly all masks for the finest layers were drawn by machines from one maker near Vienna.' },
+          japan: { name: 'Japan', line: 'Two firms from here make more than four in ten of all [[wafers|crystal]]. Others build many of the machines that [[cover]] and [[carve]].' },
+          korea: { name: 'South Korea', line: 'More of the memory is made here than anywhere else. Without it the [[last house|pack]] would have chips, and too little to put beside them.' },
+          taiwan: { name: 'Taiwan', line: 'The factory itself. More than seven in ten of the finest chips came out of buildings like this one, on one island.' },
+          states: { name: 'The United States', line: 'Firms from here design half of all chips. They also build many of the machines that [[cover]] and [[carve]].' }
+        } },
+        pace: { name: 'Not everything can be hurried', body: [
+          'Every step here is slow, but each for a reason of its own. More computers help with some of them, and with others not at all. What would each of them need?'
+        ], picks: {
+          computing: { name: 'More computing', line: 'To work out one [[mask|masks]] used to take two weeks. With other chips and other programs it takes one night, says the company that sells them.' },
+          idea: { name: 'A new idea', line: 'The newest [[machines that print|print]] use another kind of light. From the first tries to a machine that works all day, that took more than twenty years.' },
+          years: { name: 'Money and years', line: 'A building like this can take five years or more before a single chip comes out of it. All that time it has to be paid for.' },
+          people: { name: 'People', line: '[[Somebody|people]] has to run all this, and mend it. The United States alone expect to be {short} such people short by the end of this decade.' }
+        } }
       },
       turn: 'Redesign it. Can a new line learn fast enough, and still make enough?'
     }

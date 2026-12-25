@@ -20,7 +20,10 @@ export const CHAPTERS = [
   { id: 'package', parts: { sheet: { steps: ['sheet', 'sheet'], cite: ['sheet-between'] }, join: { steps: ['chip', 'memory'], cite: ['stacked-memory'] }, board: { steps: ['board', 'joined'], cite: ['seven-pieces'] }, apart: { room: 'adds', steps: ['lines', 'cut'], cite: ['adders-in-memory', 'whole-or-tried'] }, count: { room: 'adds', steps: ['works', 'works'], cite: ['doors-or-adders', 'adders-in-memory'] } } },
   { id: 'machine', parts: { heat: { steps: ['board', 'coolers'], cite: ['one-box'] }, joined: { steps: ['between', 'power'], cite: ['one-box'] }, on: { steps: ['on', 'on'], cite: ['one-box'] } } },
   { id: 'mind', parts: { guess: { steps: ['chance', 'read'], cite: [] }, speaks: { steps: ['again', 'says'], cite: [] }, large: { steps: ['many', 'many'], cite: ['one-mind-taught'] } } },
-  { id: 'line', parts: { five: { cite: ['four-levels'] }, waiting: { thing: 'waits', cite: ['small-boxes'] }, lap: { thing: 'masks', cite: ['laps-to-learn', 'half-the-time', 'one-roof'] } } }
+  { id: 'line', parts: { five: { cite: ['four-levels'] }, waiting: { thing: 'waits', cite: ['small-boxes'] }, lap: { thing: 'masks', cite: ['laps-to-learn', 'half-the-time', 'one-roof'] },
+    /* picks: what the reader may ask for, and the things of the factory that stand forward then */
+    world: { picks: { netherlands: ['print'], austria: ['masks'], japan: ['crystal', 'cover', 'carve'], korea: ['pack'], taiwan: ['cover', 'print', 'carve', 'fill', 'polish'], states: ['cover', 'carve'] }, cite: ['one-printer', 'one-mirror', 'mask-machines', 'two-wafer-makers', 'who-makes-what'] },
+    pace: { picks: { computing: ['masks'], idea: ['print'], years: ['cover', 'print', 'carve', 'fill', 'polish', 'fans'], people: ['people'] }, cite: ['one-night', 'twenty-years', 'who-makes-what'] } } }
 ];
 /* the things a chapter tells of, by their room: one of the questions they raise stands at its end, each once on the page */
 const ROOMS = { atom: ['crystal'], chip: ['wafer'], package: ['join', 'adds'], machine: ['box'], mind: ['mind'], line: ['line'] };
@@ -37,6 +40,13 @@ export function createPage(host, { say, still, onOpen, onThing, onAsk }) {
   head.append(el('p', 'page-title', say('page.title')), el('p', '', say('page.about')), list);
   page.append(head);
   const add = (c, part, s) => { s.dataset.side = 'left'; sections.push({ chapter: c.id, part, e: s, ...(part ? c.parts[part] : {}) }); page.append(s); return s; }, para = (s, text) => { const p = el('p'); p.append(tied(text)); s.append(p); };
+  /* a row of names under a paragraph: one of them asked for, what belongs to it stands forward in the picture, and its line is said; again, and all is as it was */
+  let pick = null;
+  function picksOf(picks, at, s) {
+    const row = el('p', 'picks'), line = el('p', 'picked'), all = Object.keys(picks).map(id => { const b = button('swap-to', say(`${at}.${id}.name`), () => { pick = pick?.b === b ? null : { b, e: s, things: picks[id] }; all.forEach(x => x.setAttribute('aria-pressed', String(pick?.b === x))); line.replaceChildren(...(pick ? [tied(say(`${at}.${id}.line`))] : [])); if (pick) line.scrollIntoView({ block: 'nearest', behavior: still() ? 'auto' : 'smooth' }); }); b.setAttribute('aria-pressed', 'false'); return b; });
+    line.setAttribute('aria-live', 'polite'); row.append(...all);
+    return [row, line];
+  }
   for (const c of CHAPTERS) {
     const at = `page.chapters.${c.id}`, open = add(c, null, el('section', 'claim opens')), h = el('header', 'chapter'), row = el('div', 'page-row'), of = el('p'), parts = Object.keys(c.parts);
     h.append(el('h2', '', rail(c)), el('p', '', nameOf(c, 'lead')));
@@ -46,6 +56,7 @@ export function createPage(host, { say, still, onOpen, onThing, onAsk }) {
       const s = add(c, k, el('section', 'claim'));
       s.append(el('h3', '', say(`${at}.parts.${k}.name`)));
       for (let n = 0; say(`${at}.parts.${k}.body`)[n]; n++) para(s, say(`${at}.parts.${k}.body.${n}`));
+      if (c.parts[k].picks) s.append(...picksOf(c.parts[k].picks, `${at}.parts.${k}.picks`, s));
       if (k === parts.at(-1)) { const t = el('p', 'turn'); t.append(el('b', '', say('page.turn')), ' ', say(`${at}.turn`)); s.append(t); const go = button('page-look', word('lab.page.look'), () => setOpen(false)); s.append(go); }
       const cite = c.parts[k].cite.map(sourceOf);
       if (cite.length) { const p = el('p', 'page-source', `${say('page.sources')} `); cite.forEach((f, n) => { const a = el('a', '', f.source); Object.assign(a, { href: f.url, target: '_blank', rel: 'noopener', title: f.value }); p.append(...(n ? [', '] : []), a); }); p.append('.'); s.append(p); }
@@ -107,6 +118,8 @@ export function createPage(host, { say, still, onOpen, onThing, onAsk }) {
       story = { key: t.key, e, near, live, seen: false };
       const low = e.getBoundingClientRect().bottom - page.getBoundingClientRect().bottom + 40; if (low > 0) page.scrollBy({ top: Math.min(low, near.getBoundingClientRect().top - 90), behavior: still() ? 'auto' : 'smooth' });
     },
+    /* the things that belong to what was asked for in the section in view */
+    picked: () => (open && pick && !story && pick.e === shown().e ? pick.things : []),
     /* whether the reader has gone on past the story that was open */
     passed() { if (!story) return false; const r = story.e.getBoundingClientRect(), there = r.bottom > 70 && r.top < innerHeight - 20; if (there) story.seen = true; return story.seen && !there; }
   };
