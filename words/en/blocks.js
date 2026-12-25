@@ -13,7 +13,7 @@ export default {
         'Nobody walks to the warehouse for every screw: a box of them stands on the workbench. A block is that workbench, [[an adder|adder]] with a little [[memory]] beside it.',
         'A number from the warehouse, outside the chip, costs as much energy as {dram} adds. From here, by [[the road|road]], it is about {sram}: far less, and still much more than the work.',
         'But a number is not used up like a screw. Every answer needs the same numbers of the mind. So let each run past a second adder. With sixteen at one memory, and enough answers for all, a sum takes {adderSame} of the energy it takes with one.',
-        'But with one answer only the first adder has any use for it. With one answer more than adders, the memory is read again just for that one. Waiting now, on average: {idleNow}.',
+        'With a single answer, though, only the first adder has any use for it. With one more than there are adders, the memory is read again just for that one. Waiting now, on average: {idleNow}.',
         "And today's whole machine? Most of its energy goes into the long road from outside, and waiting with everything switched on. Only when many answers share that road does this block count. With {answers}, its sums and their fetching are {blockPart} of the energy of a word, and with sixteen adders at each memory {blockThen}."
       ],
       turn: 'Put eight adders at one memory, now {serves}, and then ask for more and more: {answers}. When does nobody wait?',
