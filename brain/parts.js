@@ -10,7 +10,8 @@
    it, and it takes the place of the other two. Its plates: places/brain/sums.js. What it needs is room, and that lies at the Package.
    fold: the folded sheet of its Chip. A flat chip can be laid on another, so the machine becomes the lab's third, with its adders beneath the
    memory (places/stack/beneath.js), and how high its piles stand is in the hand. What it needs is to stay cool.
-   veins: the vessels of its Machine (places/brain/veins.js, engines/veins.js). Alone they change nothing but how warm it is.
+   veins: the vessels of its Machine (places/brain/veins.js, engines/veins.js). Alone they change nothing but how warm it is, and how fast the water
+   runs in them is in the hand: their pump has to be paid for, and they need room.
    folded: both of these; the one is what the other needs.
    Any of them lie in the machine together, except that a cell needs no contact and no gate beside it. What stays, stays, and what the last one
    changed is said (saysOf). All of it is one law: engines/mix.js. */
@@ -19,6 +20,7 @@ import mix from '../engines/mix.js';
 import { waitAt, joules, aSecond } from '../lab/numbers.js';
 import { LAYERS, MACHINES } from '../lab/atlas.js';
 import { closeAt } from '../engines/cells.js';
+import { FLOW, WIRES, tallOf } from '../engines/veins.js';
 import { CHIPS } from '../engines/copies.js';
 import { V_TOP } from '../engines/clock.js';
 import { runEngine } from '../engines/contract.js';
@@ -31,7 +33,7 @@ export const PARTS = {
   contact: { layer: layerOf('blocks'), grips: ['contact', 'ending'], hand: 'answers', made: 1, goal: 'memory', from: ['memory-with-adders', 'memory-that-adds'] },
   cell: { layer: layerOf('gate'), grips: ['body', 'listens', 'speaks'], hand: 'answers', made: 0, goal: null, from: ['contacts-that-sum', 'contacts-in-depth'] },
   fold: { layer: layerOf('chip'), grips: ['sheet', 'cut'], hand: 'answers', made: 2, goal: null, from: ['doors-or-adders', 'heat-through-chips'] },
-  veins: { layer: layerOf('machine'), grips: ['heart', 'skin'], hand: 'answers', made: 0, goal: null, from: ['water-between-chips'] }
+  veins: { layer: layerOf('machine'), grips: ['heart', 'skin'], hand: 'stream', made: 0, goal: null, from: ['water-between-chips', 'driving-water', 'room-for-water'] }
 };
 /* the parts beside which one cannot lie: a cell brings contacts of its own, and there is no switch in its sum */
 const NOT = { cell: ['contact', 'gate'], contact: ['cell'], gate: ['cell'] };
@@ -56,12 +58,12 @@ const WHERE = [0, 1, 2].map(m => ({ ...MACHINES[m].troubles, road: m === 2 ? 'bl
 const kept = new Map();
 /* set: which parts, or null for the machine as it is. all: words a second for all answers; warm: °C where it is warmest; hot: that is what stops it;
    room: chips that hold the mind, and piles, the places they stand on; problem: at which layer it is held up */
-export function judge(set, { supply, answers, room = 0, high = 4 }) {
-  const has = partsOf(set), v = Math.round(supply * 100) / 100, key = [set, has.includes('gate') ? v : '', answers, has.includes('fold') ? high : '', has.includes('cell') ? room.toFixed(3) : ''].join('|');
+export function judge(set, { supply, answers, room = 0, high = 4, stream = 1 }) {
+  const has = partsOf(set), v = Math.round(supply * 100) / 100, key = [set, has.includes('gate') ? v : '', answers, has.includes('fold') ? high : '', has.includes('cell') ? room.toFixed(3) : '', has.includes('veins') ? stream.toFixed(3) : ''].join('|');
   if (!kept.has(key)) {
     if (kept.size > 4000) kept.clear();
-    const r = runEngine(mix, { answers, supply: has.includes('gate') ? v : V_TOP, high, close: room, ...Object.fromEntries(has.map(p => [p, 1])) }), w = r.values;
-    kept.set(key, { all: w.all, energy: w.energy, busy: w.busy / 100, warm: w.warmest, hot: r.limit === 'hot', room: w.chips, piles: w.piles, passes: r.passes, limit: r.limit, cheap: w.cheap, pace: w.pace, quick: w.quick, alive: Math.round(w.alive / 100 * CHIPS), problem: layerOf(WHERE[kindOf(has)][r.limit]), supply: v, answers });
+    const r = runEngine(mix, { answers, supply: has.includes('gate') ? v : V_TOP, high, close: room, stream, ...Object.fromEntries(has.map(p => [p, 1])) }), w = r.values;
+    kept.set(key, { all: w.all, energy: w.energy, busy: w.busy / 100, warm: w.warmest, hot: r.limit === 'hot', room: w.chips, piles: w.piles, passes: r.passes, limit: r.limit, cheap: w.cheap, pace: w.pace, quick: w.quick, pump: w.pump, alive: Math.round(w.alive / 100 * CHIPS), problem: layerOf(WHERE[kindOf(has)][r.limit]), supply: v, answers });
   }
   return kept.get(key);
 }
@@ -72,7 +74,7 @@ const nearly = n => (n >= 1e6 ? `${(two(n) / 1e6).toFixed(1)} million` : about(n
    not today's */
 export function numbersOf(set, now, than = null) {
   const j = judge(set, now), was = judge(null, now), o = judge(than, now);
-  return { joules: joules(j.energy), was: joules(was.energy), after: aSecond(j.all), before: aSecond(was.all), alone: aSecond(judge(set === 'folded' ? 'fold' : 'contact', now).all), warmAlone: degrees(judge('fold', now).warm), sooner: String(Math.round(j.all / was.all)), volts: j.supply.toFixed(2), top: V_TOP.toFixed(2), alive: j.alive, chips: CHIPS, answers: now.answers, room: about(j.room), roomNow: about(was.room), piles: about(j.piles), warm: degrees(j.warm), warmNow: degrees(was.warm), high: now.high ?? 4, close: nearly(closeAt(now.room ?? 0)),
+  return { joules: joules(j.energy), was: joules(was.energy), after: aSecond(j.all), before: aSecond(was.all), alone: aSecond(judge(set === 'folded' ? 'fold' : 'contact', now).all), warmAlone: degrees(judge('fold', now).warm), sooner: String(Math.round(j.all / was.all)), volts: j.supply.toFixed(2), top: V_TOP.toFixed(2), alive: j.alive, chips: CHIPS, answers: now.answers, room: about(j.room), roomNow: about(was.room), piles: about(j.piles), warm: degrees(j.warm), warmNow: degrees(was.warm), high: now.high ?? 4, pump: aSecond(j.pump), flow: aSecond(FLOW * (now.stream ?? 1)), tall: tallOf(now.high ?? 4, true).toFixed(1), dry: tallOf(now.high ?? 4, false).toFixed(1), wires: about(WIRES), close: nearly(closeAt(now.room ?? 0)),
     thenAll: aSecond(o.all), thenJoules: joules(o.energy), thenWarm: degrees(o.warm), thenPiles: about(o.piles) };
 }
 /* what is other between two machines, the most telling first: how fast, what a word takes, how warm, how much room; or nothing to speak of */
@@ -101,8 +103,8 @@ export function saysOf(set, part, now, last = null) {
   if (part && !(part in PARTS)) { if (partsOf(set).includes('cell')) return part === 'package' ? (partsOf(set).includes('fold') ? 'mix.piled' : `cell.${j.room < 100 ? 'packageNear' : 'package'}`) : `cell.${part}`; if (!['fold', 'folded'].includes(set)) return `mix.package&mix.now.${j.limit}`; }
   if (set === 'cell') return `cell.${whole ? 'whole' : now.answers > 1 ? 'more' : 'first'}`;
   if (set === 'fold') return `fold.${whole ? (j.hot ? 'wholeHot' : 'whole') : part === 'package' ? (j.hot ? 'packageHot' : 'package') : now.answers > 1 ? 'more' : 'first'}`;
-  if (set === 'veins') return `veins.${whole ? 'whole' : 'lead'}`;
-  if (set === 'folded') return part === 'package' ? 'folded.package' : part === 'fold' ? 'folded.fold' : j.all < 1.02 * judge('fold', now).all ? 'folded.few' : `folded.${whole ? 'whole' : 'veins'}`;
+  if (set === 'veins') return `veins.${j.hot ? 'slow' : j.warm > was.warm ? 'worse' : whole ? 'whole' : 'lead'}`;
+  if (set === 'folded') return j.hot ? `folded.${part === 'package' ? 'slowPackage' : 'slow'}` : part === 'package' ? 'folded.package' : part === 'fold' ? 'folded.fold' : j.all < 1.02 * judge('fold', now).all ? 'folded.few' : `folded.${whole ? 'whole' : 'veins'}`;
   if (set === 'contact') return `contact.${behind ? 'many' : now.answers > 1 ? 'more' : whole ? 'whole' : 'first'}`;
   if (!j.passes) return `gate.${whole ? 'wholeDies' : 'dies'}`;
   if (set === 'gate') return `gate.${top ? (whole ? 'wholeFirst' : 'first') : whole ? 'whole' : 'saves'}`;
