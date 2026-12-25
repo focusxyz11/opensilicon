@@ -8,6 +8,8 @@
      broad    how wide those sheets are: narrower gates are slower, cheaper, and more of them find room (engines/width.js)
      bits     how fine the numbers of its mind are (engines/fine.js): coarser ones are less to read, and leave room for more answers
      share    how many packages write a word together: each reads and adds its part, and then they have to meet (engines/share.js)
+     keeps    how much the chip keeps on itself: less has to cross the road, and fewer calculators are left (engines/keeps.js)
+     serves   how many adders one memory serves: a reading is shared by as many answers, if there are so many (engines/serves.js)
      stacks   how many stacks of memory are in place: each has a part of the road and of the room
 
    An answer that finds no room beside the mind is not written. Where the mind itself finds none, nothing is. */
@@ -16,6 +18,8 @@ import { figure } from './data/facts.js';
 import { runEngine } from './contract.js';
 import clock, { V_TOP, V_LOW } from './clock.js';
 import fine from './fine.js';
+import keep from './keeps.js';
+import serve from './serves.js';
 import { meets } from './share.js';
 import strays from './strays.js';
 import width from './width.js';
@@ -31,24 +35,26 @@ export const FITS = roomFor(MIND, 1);
 
 export const CHANGES = {
   road: { unit: 'TB a second', range: [1, 22], default: ROAD }, supply: { unit: 'V', range: [V_LOW, V_TOP], default: V_TOP },
-  guests: strays.inputs.guests, broad: width.inputs.broad, bits: fine.inputs.bits, share: { unit: 'packages that write one word together', range: [1, 8], default: 1 }, stacks: { unit: 'stacks of memory in place', range: [0, STACKS], default: STACKS }
+  guests: strays.inputs.guests, broad: width.inputs.broad, bits: fine.inputs.bits, share: { unit: 'packages that write one word together', range: [1, 8], default: 1 }, stacks: { unit: 'stacks of memory in place', range: [0, STACKS], default: STACKS },
+  keeps: keep.inputs.keeps, serves: serve.inputs.serves
 };
 
 /* n: how many answers are written; room: how many would find room; part: s for each part of a word; sum: s for the sums at full pace; leaves: J for a word, without what
    being awake takes; kept: J of it in the memory; packages; off: % of the words that are others; limit: what holds it up, by its longest part; more: W a package takes for being on, over what it does as it is */
-export function todayAt({ answers, road, supply, bits, share, stacks, guests, broad }) {
+export function todayAt({ answers, road, supply, bits, share, stacks, guests, broad, keeps, serves }) {
   const { size: mind, off } = runEngine(fine, { bits }).values, room = roomFor(mind, share * stacks / STACKS), n = Math.max(1, Math.min(answers, room));
-  const g = runEngine(strays, { guests, supply }).values, gate = runEngine(width, { broad }).values, pace = runEngine(clock, { supply }).values.pace * g.pace * gate.pace, cheap = (supply / V_TOP) ** 2, wide = road * 1000 * share * Math.max(1, stacks) / STACKS, sum = n * SUMS / (M('sums') * 1e12) / share / gate.many, talk = meets(share), read = mind / n + SAID;
-  const part = { road: (mind + n * SAID) / wide, sums: sum / pace, rest: REST / pace, ...(talk && { talk }) };
+  const g = runEngine(strays, { guests, supply }).values, gate = runEngine(width, { broad }).values, pace = runEngine(clock, { supply }).values.pace * g.pace * gate.pace, cheap = (supply / V_TOP) ** 2, wide = road * 1000 * share * Math.max(1, stacks) / STACKS, talk = meets(share);
+  const { left, kept } = runEngine(keep, { keeps }).values, block = runEngine(serve, { serves, answers: n }).values, read = mind / n + SAID - kept / n, sum = n * SUMS / (M('sums') * 1e12) / share / gate.many / left / block.many;
+  const part = { road: n * read / wide, sums: sum / (1 - block.wait) / pace, rest: REST / pace, ...(talk && { talk }) };
   /* switches made slow hold it up when, at their fastest, something else would */
   const slowed = most => pace < 1 && most !== 'road' && part.road >= Math.max(sum, REST);
-  return { n, room: Math.max(0, room), part, sum, pace, packages: share, off, kept: KEPT * read, leaves: (KEPT + (READ - KEPT) * cheap) * read + PER_SUM * SUMS * cheap * gate.flip, more: LEAKS * (g.leak * gate.leak - 1), limit: most => (room < 1 ? 'lost' : answers > room ? 'full' : slowed(most) ? 'dim' : most === 'road' && n >= room ? 'full' : most) };
+  return { n, room: Math.max(0, room), part, sum, pace, packages: share, off, kept: KEPT * read, leaves: (KEPT + (READ - KEPT) * cheap) * read + PER_SUM * SUMS * cheap * gate.flip * block.takes, more: LEAKS * (g.leak * gate.leak - 1), limit: most => (room < 1 ? 'lost' : answers > room ? 'full' : slowed(most) ? 'dim' : most === 'road' && n >= room ? 'full' : most) };
 }
 
 export default {
   id: 'today',
   about: "How many answers find room in today's machine, and how long a word takes in it, with what a hand changed",
-  source: 'The figures of one mind on one H100 (facts.js); what each change does: engines/clock.js, fine.js and share.js',
+  source: 'The figures of one mind on one H100 (facts.js); what each change does: the engine of each, named at the head',
   inputs: { answers: { unit: 'answers at once', range: [1, FITS], default: 1 }, ...CHANGES },
   outputs: { room: { unit: 'answers', kind: 'modeled' }, ms: { unit: 'ms for a word', kind: 'modeled' } },
   run(input) {
