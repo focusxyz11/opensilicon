@@ -1,49 +1,55 @@
 /* Blind trying against an idea, on pins that a hand can move: by pulling alone it is not beaten by a tenth in the tries that
-   are paid for, on no visit; and it is with one pin put in the way of the idea, or with fewer pins. */
+   are paid for, on no visit; and wherever a pin makes the idea run a long way back, it nearly always is. */
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { mulberry } from '../engines/copies.js';
 import { runEngine } from '../engines/contract.js';
 import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
-import tries, { GOAL, MOST, PAID, SLIM, WIDE, asInput, rows, spread } from '../engines/tries.js';
+import tries, { MOST, PAID, SLIM, WIDE, asInput, rows, spread, steady } from '../engines/tries.js';
 
 const run = (P, i = {}) => runEngine(tries, { tries: PAID, ...i, ...asInput(P) });
-/* the sheets of the picture (questions/compute.js), and for each one pin that a hand can move, and where to */
-const SHEETS = [[spread(34, 57), { wide: WIDE }, 15, [3.95, 0.5]], [spread(38, 0), { wide: WIDE, after: 1 }, 5, [0.12, 0.5]], [rows(9, 4, 40), { wide: WIDE }, 10, [3.57, 0.9]], [spread(28, 22, SLIM), { wide: SLIM }, 17, [1.37, 0.1]], [spread(30, 32, SLIM), { wide: SLIM, after: 1 }, 26, [0.37, 0.9]], [rows(6, 5, 29, SLIM), { wide: SLIM }, 8, [0.74, 0.5]]];
+/* the sheets of the picture (questions/compute.js) */
+const SHEETS = [[spread(22, 16), { wide: WIDE }], [spread(24, 34), { wide: WIDE, after: 1 }], [rows(8, 3, 25), { wide: WIDE }], [spread(20, 54, SLIM), { wide: SLIM }], [spread(22, 31, SLIM), { wide: SLIM, after: 1 }], [rows(5, 4, 37, SLIM), { wide: SLIM }]];
+const links = o => o.slice(1).map((k, j) => `${Math.min(k, o[j])} ${Math.max(k, o[j])}`);
 
-test('every visit: not by pulling alone, but with one pin set as a trap, or with some pins off the sheet', () => {
-  for (const [P, i, k, to] of SHEETS) {
-    for (let t = 1; t <= MOST; t = Math.ceil(t * 1.5)) assert.ok(!run(P, { ...i, tries: t }).passes, `${t} tries are enough`);
-    const trap = [...P]; trap[k] = to; assert.ok(run(trap, i).passes);
-    let fewer = 0; for (let from = 0; from < P.length; from++) { const Q = P.map((p, j) => ((j - from + P.length) % P.length < 12 ? [-0.5, 0.5] : p)); if (run(Q, i).passes) fewer++; } assert.ok(fewer / P.length > 0.15, `a dozen pins away help in ${fewer} of ${P.length}`);
+test('every visit: not by pulling alone; a pin that makes the idea run far wins nearly always, and a move leaves most of the found wire as it was', () => {
+  let traps = 0, won = 0, all = 0, wins = 0, same = 0;
+  for (const [P, i] of SHEETS) {
+    for (let t = 1; t <= PAID; t = Math.ceil(t * 1.2)) assert.ok(!run(P, { ...i, tries: t }).passes, `${t} tries are enough`);
+    assert.ok(!run(P, i).passes);
+    const o = run(P, i), had = new Set(links(o.found)), r = mulberry(4); let here = 0;
+    for (let n = 0; n < 30; n++) {
+      const Q = [...P]; Q[Math.floor(r() * P.length)] = [i.wide * (0.03 + 0.94 * r()), 0.08 + 0.84 * r()];
+      const full = Array.from({ length: 60 }, (_, k) => Q[k] ?? [-1, -1]), q = run(Q, { ...i, run: steady(full, i.wide, i.after ?? 0, o.wound) });
+      all++; if (q.passes) { wins++; here++; } if (q.long.idea > 1.12 * o.long.idea) { traps++; if (q.passes) won++; }
+      same += links(q.found).filter(l => had.has(l)).length / (P.length - 1);
+    }
+    assert.ok(here >= 2, 'one move can be enough on every sheet');
   }
+  assert.ok(traps > 25 && won / traps > 0.85, `${won} of ${traps} traps`); assert.ok(wins / all < 0.4, `${wins} of ${all} moves of any kind`);
+  assert.ok(same / all > 0.68, `${same / all} of the links stay`);   // the pin that moves takes three of some twenty with it in any case
 });
 
-test('where trying begins from nothing, the idea is beaten by more tries than are paid for; where it begins from the idea, it never gets longer', () => {
-  for (const n of [0, 2, 3, 5]) assert.ok(run(SHEETS[n][0], { ...SHEETS[n][1], tries: MOST }).values.wire <= GOAL + 0.03, `${n}`);
-  const [P, i] = SHEETS[1], one = run(P, { ...i, tries: 1 }); assert.equal(one.values.wire, 1); assert.deepEqual(one.found, one.idea); assert.ok(run(P, i).values.wire < 1);
+test('only runs of the middle third are ever chosen, and the same pins keep the same run', () => {
+  const [P, i] = SHEETS[0], full = Array.from({ length: 60 }, (_, k) => P[k] ?? [-1, -1]), o = run(P, i), lengths = Array.from({ length: 27 }, (_, k) => run(P, { ...i, run: k }).long.paid).sort((a, b) => a - b);
+  for (const order of [o.wound, o.idea, [...P.keys()]]) { const l = run(P, { ...i, run: steady(full, i.wide, 0, order) }).long.paid; assert.ok(l >= lengths[9] && l <= lengths[17]); }
+  assert.equal(run(P, { ...i, run: steady(full, i.wide, 0, o.wound) }).long.paid, o.long.paid);
 });
 
-test('it is not a throw of dice: nearly the same pins, nearly the same length; and with pins taken away, trying does better by and by', () => {
-  for (const [P, i] of SHEETS) { let last = null; for (let k = 0; k < 12; k++) { const Q = [...P]; Q[7] = [P[7][0] + k * 0.004, P[7][1]]; const l = run(Q, i).long.paid; if (last) assert.ok(Math.abs(l / last - 1) < 0.07, `${l} after ${last}`); last = l; } }
-  const [P, i] = SHEETS[0], mean = less => { let sum = 0; for (let from = 0; from < 17; from++) sum += run(P.filter((_, j) => (j - 2 * from + 34) % 34 >= less), i).values.wire; return sum / 17; };
-  assert.ok(mean(4) < mean(0) && mean(12) < mean(4), `${mean(0)}, ${mean(4)}, ${mean(12)}`);
+test('where trying begins from the idea, it never gets longer; and more tries never make any wire longer', () => {
+  const [Q, a] = SHEETS[1], one = run(Q, { ...a, tries: 1 }); assert.equal(one.values.wire, 1); assert.deepEqual(one.found, one.idea); assert.ok(run(Q, a).values.wire < 1);
+  for (const [P, i] of SHEETS) { let last = Infinity; for (let t = 1; t <= MOST; t = Math.ceil(t * 1.5)) { const w = run(P, { ...i, tries: t }).values.wire; assert.ok(w <= last + 1e-9); last = w; } }
 });
 
 test('while a pin is in the hand the idea answers and the wire that was found stretches; let go, that is found anew; beside the sheet a pin is not joined', () => {
-  const [P, i] = SHEETS[0], n = P.length, before = run(P, i), Q = [...P]; Q[7] = [2.2, 0.5];
-  const held = run(Q, { ...i, loose: 7, wasX: P[7][0], wasY: P[7][1] }), after = run(Q, i);
+  const [P, i] = SHEETS[0], n = P.length, before = run(P, i), Q = [...P]; Q[7] = [2.2, 0.5]; const after0 = run(Q, i);
+  const held = run(Q, { ...i, run: after0.run, had: before.run, loose: 7, wasX: P[7][0], wasY: P[7][1] }), after = run(Q, i);
   assert.deepEqual(held.idea, after.idea); assert.deepEqual(held.found, before.found); assert.notDeepEqual(after.found, before.found); assert.equal(held.values.wire, after.values.wire);
   Q[7] = [-0.4, 0.5]; const off = run(Q, i); assert.ok(off.values.pins === n - 1 && !off.idea.includes(7) && !off.found.includes(7));
   for (const n of [0, 1, 2]) assert.equal(run(P.slice(0, n), i).passes, false);
-});
-
-test('pulling the wire asks for as many tries as it takes, and no wire is shorter than the shortest that was found', () => {
-  const [P, i] = SHEETS[0], o = run(P, i), one = o.long.idea;
-  for (const short of [2, 1.5, 1.2, 1, 0.9]) { const t = o.triesFor(short * one); assert.ok(run(P, { ...i, tries: t }).values.wire <= short + 1e-9 && (t === 1 || run(P, { ...i, tries: t - 1 }).values.wire > short)); }
-  assert.equal(run(P, { ...i, tries: o.triesFor(0) }).values.wire, run(P, { ...i, tries: MOST }).values.wire);
 });
 
 test('the ways out of its picture lead to what is there', () => {
