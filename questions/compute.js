@@ -9,7 +9,7 @@ import engine, { FEW, GOAL, MANY, MOST, PAID, SLIM, WIDE, asInput, crowds, lane,
 import { hands } from '../kit/hands.js';
 import { times, whole } from '../kit/say.js';
 
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, LONGEST = 1.55, RIBBON = '#d2cbba', JUMP = '#e0b983', SHEET = '#eee9dd', INK = [31, 35, 43], BLUE = [47, 102, 216], GONE = [-1, -1];   // how much of a wire fits on the page, against the first one of the idea
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, LONGEST = 1.48, RIBBON = '#d2cbba', JUMP = '#e0b983', SHEET = '#eee9dd', INK = [31, 35, 43], BLUE = [47, 102, 216], GONE = [-1, -1];   // how much of a wire fits on the page, against the first one of the idea
 const triesAt = u => Math.round(FEW * (MOST / FEW) ** u), along = t => Math.log(t / FEW) / Math.log(MOST / FEW);
 const page = typeof window !== 'undefined', narrow = () => page && innerWidth < 720, wideOf = () => (narrow() ? SLIM : WIDE);
 const sheetOf = turn => (narrow() ? [() => lane(16, 2, 332, SLIM), () => crowds(22, 265, SLIM), () => rows(6, 4, 815, SLIM, 6)] : [() => lane(18, 2, 93), () => crowds(24, 593), () => rows(9, 3, 286, WIDE, 6)])[turn % 3]();   // on each more tries go a long way, and not all of it; who thinks of where the idea goes wins, and chance seldom does (tests/ask-compute.test.js)
@@ -34,7 +34,7 @@ export default {
   draw: H.draw((g, o, say, i, h) => {
     const { c, P, B, lab } = g, wide = B.w > 560, foot = B.y + B.h, broad = B.y + 22, thin = broad + 18, y2 = foot - 12, top = thin + 17, room = y2 - 26 - top, S = Math.min(room, (B.w - (wide ? 90 : 40)) / i.wide), x0 = B.x + (B.w - S * i.wide) / 2, y0 = top + (room - S) / 2, at = p => [x0 + p[0] * S, y0 + p[1] * S], s = h.s, L = o.long;
     unit ||= L.idea;
-    const most = B.w - 92, per = most / Math.max(LONGEST * unit, 1.05 * L.idea), X = l => B.x + Math.min(most, per * l), T = t => B.x + B.w * along(t), now = performance.now(), dt = clamp((now - was) / 1000, 0.001, 0.05); was = now;
+    const most = B.w - (wide ? 266 : 92), per = most / Math.max(LONGEST * unit, 1.05 * L.idea), X = l => B.x + Math.min(most, per * l), T = t => B.x + B.w * along(t), now = performance.now(), dt = clamp((now - was) / 1000, 0.001, 0.05); was = now;
     if (s.loose >= 0 && !h.held) queueMicrotask(() => { if (s.loose >= 0) settle(s); });
     if (s.loose < 0) wound = o.wound;
     if (h.held !== 'sheet') fresh = -1;
@@ -57,7 +57,7 @@ export default {
 
     /* both wires, pulled straight, each with its name; and how far the thin one has to come */
     const goal = X(GOAL * L.idea), end = X(h.held?.startsWith('pin') || h.held === 'sheet' ? L.found : h.ease('end', L.found, 0.07)), mark = 2 + won;
-    g.box(B.x, broad - 6, X(L.idea) - B.x, 12, RIBBON); g.box(X(L.idea - runs), broad - 6, X(L.idea) - X(L.idea - runs), 12, JUMP); lab(X(L.idea) + 10, broad - 7, say(runs ? (wide ? 'labels.runs' : 'labels.run') : wide ? 'labels.rule' : 'labels.idea'));
+    g.box(B.x, broad - 6, X(L.idea) - B.x, 12, RIBBON); g.box(X(L.idea - runs), broad - 6, X(L.idea) - X(L.idea - runs), 12, JUMP); lab(X(L.idea) + 10, broad - 7, say(wide ? (runs ? 'labels.runs' : 'labels.rule') : runs && X(L.idea) < B.x + B.w - 150 ? 'labels.run' : 'labels.idea'));
     g.line([[B.x, thin], [Math.min(goal, end), thin]], blue(won), mark); if (end > goal) g.line([[goal, thin], [end, thin]], P.hot, 4); else g.line([[end, thin - 6], [end, thin + 6]], blue(won), mark); lab(Math.max(goal, end) + 10, thin - 7, say('labels.blind'), 'l', true);
     g.line([[goal, broad - 10], [goal, thin + 8]], P.accent, 2);
     /* the tries, on a scale of their own: every step to the right is so many times more */
