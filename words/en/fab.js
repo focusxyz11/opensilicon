@@ -71,7 +71,7 @@ export default {
     guess: 'The order, which differs from factory to factory, and what glue and solder look like. The sheet and the wires in it are really far thinner.',
     steps: {
       sheet: { name: 'A sheet that only carries wires', lead: 'It is [[silicon]] too, but nothing on it calculates. No board can carry [[wires|road]] so fine.' },
-      chip: { name: 'The chip is set down', lead: '[[Face first|chip]], on thousands of tiny bumps. It has been tested before.' },
+      chip: { name: 'The chip is set down', lead: '[[Face first|chip]], on tiny bumps. Why can one bad piece throw away six good ones?' },
       memory: { name: 'Its memory comes from elsewhere', lead: 'Six [[stacks of thin chips|memory]], made in another factory, are set down close beside it.' },
       board: { name: 'A board under it all', lead: '[[It|board]] carries every wire on to the outside, where they may be coarse.' },
       joined: { name: 'Now it can remember', lead: 'The [[road]] between chip and memory is only millimeters long. It is still the slowest part.' }
@@ -235,6 +235,7 @@ export default {
   },
   /* looking closely at a thing; the stories themselves are in words/en/stories/fab.js */
   closer: {
+    back: 'Back to where it is made',
     hint: 'Click to look closer', ways: 'Also met here', absent: 'It is not in the picture at this moment.', whole: 'All of it again', factory: 'The whole factory', machine: 'The whole machine',
     source: 'Source: {who}', watch: 'Watch it happen', works: 'as it works',
     rooms: { line: 'in the factory', spot: 'at one spot of a chip', crystal: 'the crystal', wafer: 'a whole wafer', join: 'the package', adds: 'memory that adds', box: 'the machine', mind: 'a small mind', order: 'the floors of a chip' }, order: 'Put its floors in another order',

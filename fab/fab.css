@@ -117,7 +117,9 @@ body.fab.lining .dare { width: min(720px, 100% - 460px); }
 /* reading (fab/page.js): the lab's own sheet. What belongs to looking is put away; of the names those stay that lie on the picture */
 body.fab.reading .caption, body.fab.reading .time, body.fab.reading .stand, body.fab.reading .tray, body.fab.reading .dare, body.fab.reading .knobs, body.fab.near .knobs.making, body.fab.reading .laps, body.fab.reading .spine, body.fab.reading .side, body.fab.reading .house, body.fab.reading .floor, body.fab.reading .tip { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
 body.fab.reading .names > .word { display: block; }
-.fab .page { opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4), 1); }
+.fab .page { opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); }
+/* at the end of a chapter, one big question that its things raise */
+.page .wonder { display: block; width: min(calc(var(--reading) * 30), 100%); margin-top: -10vh; margin-bottom: 26vh; padding: 0; text-align: left; font: 400 2em/1.12 'Instrument Serif', Georgia, serif; color: var(--print); text-wrap: balance; } .page .wonder.long { font-size: 1.6em; } .page .wonder:hover { text-decoration: none; color: var(--accent-ink); }
 .fab .claim { margin-bottom: 26vh; } .fab .claim.opens { padding-top: 14vh; min-height: 74vh; } .fab .claim.opens:first-of-type { padding-top: 0; }
 .fab .page-row { grid-template-columns: 6.6em minmax(0, 1fr); } .page .page-row .row-name { padding: 0; white-space: nowrap; font: 400 1.35em/1.2 'Instrument Serif', Georgia, serif; color: var(--print); } .page .page-row .row-name:hover { color: var(--accent-ink); text-decoration: none; }
 .page .page-look { margin: 0 0 1.4em; font-weight: 600; font-size: 0.85em; }
@@ -145,7 +147,7 @@ body.fab.near .stand, body.fab.near .side, body.fab.near .house.doer { visibilit
 @media (max-width: 1290px) { .fab .knobs { width: 220px; } .fab .laps { right: 290px; } body.fab.lining .caption { width: calc(100% - 550px); } .stand { width: 190px; } .time { width: calc(100% - 500px); } .dare { width: min(520px, 100% - 60px); top: 54px; } }
 @media (max-height: 760px) { .fab .caption { bottom: 96px; } .fab .caption h1 { font-size: 34px; } .fab .lead { font-size: 15.5px; } .dare { font-size: 23px; top: 18px; } .tray button { font-size: 20px; padding: 4px 0 5px; } .tray > p { margin-bottom: 6px; } body.fab.piling .caption { bottom: 16px; } }
 @media (max-width: 1240px) { body.fab.near .time { left: calc((100% - 370px) / 2 + 50px); width: calc(100% - 590px); } body.fab.near .laps { right: 400px; } }
-@media (max-width: 900px) { body.fab.near .closer { bottom: 84px; } body.fab.lining.near .closer { bottom: 14px; } body.fab.near .time { left: 50%; width: calc(100% - 40px); bottom: 20px; } }
+@media (max-width: 900px) { body.fab.near .closer { bottom: 84px; } .page > .wonder[data-side] { width: calc(100% - 44px); } body.fab.lining.near .closer { bottom: 14px; } body.fab.near .time { left: 50%; width: calc(100% - 40px); bottom: 20px; } }
 @media (max-width: 760px) {
   .fab .spine-home { left: auto !important; right: 20px; top: 14px !important; transform: none !important; }
   .fab .caption { bottom: 150px; width: calc(100% - 32px); }
@@ -184,3 +186,6 @@ body.fab.near .stand, body.fab.near .side, body.fab.near .house.doer { visibilit
   .word { font-size: 16px; padding: 1px 4px; }
   .floor small { font-size: 13px; white-space: normal; max-width: 126px; }
 }
+/* a big question (fab/asks.js): whatever stands on the picture steps back for it, and is there again after */
+body.fab.wondering #frame > :not(.ask-page) { filter: opacity(calc(1 - 4.5 * var(--ask, 0))); }
+body.fab.asked #frame > :not(.ask-page) { visibility: hidden !important; } body.fab.asked #frame > :not(.ask-page) * { visibility: hidden !important; }

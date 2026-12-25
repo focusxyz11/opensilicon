@@ -8,7 +8,9 @@
    the open sky, in the frame's own colours (pen, below); its words are words/en/questions.js. */
 
 import { again as last } from './visit.js';
+import { askedAt } from '../fab/things.js';
 import { QUESTIONS, ADDRESSES, placesOf } from '../lab/atlas.js';
+import { toMade } from './ways.js';
 import { word } from '../words/index.js';
 import { runEngine } from '../engines/contract.js';
 
@@ -35,8 +37,8 @@ export function pen(c, W, H, B) {
   };
 }
 
-/* onPlace(address): go there, once this is closed; it is told while the question is still open. onBack(): back to where it was met. layer(): the place it stands over. visit: what the browser keeps; onKeep(): it changed */
-export function createQuestion(host, { onPlace, onBack, layer, visit, onKeep, still }) {
+/* onPlace(address): go there, once this is closed; it is told while the question is still open. onBack(): back to where it was met. layer(): the place it stands over. visit: what the browser keeps; onKeep(): it changed. called(): what the way back is called, where that is not a layer of the lab */
+export function createQuestion(host, { onPlace, onBack, layer, visit, onKeep, still, called = null }) {
   const root = el('section', 'ask-page'), inside = el('div', 'ask-inside');
   root.tabIndex = -1;
   root.inert = true;
@@ -109,6 +111,7 @@ export function createQuestion(host, { onPlace, onBack, layer, visit, onKeep, st
     const open = el('div', 'ask-open'); open.append(el('span', '', word('lab.question.open')), el('p', '', say('open')));
     const ways = el('div', 'ask-ways'), felt = el('div'), meets = el('div'), b = (text, f) => { const x = el('button', '', text); x.type = 'button'; x.addEventListener('click', f); return x; };
     felt.append(el('span', '', word('lab.question.met')), ...placesOf(id).map(p => b(word(`${p}.rail`), () => { if (p !== layer()) onPlace(ADDRESSES.find(a => a.place === p).address); show(null); })));
+    if (!called && askedAt(id).length) felt.append(b(word('lab.question.made'), () => { location.href = toMade(askedAt(id)[0]); }));
     meets.append(el('span', '', word('lab.question.meets')), ...QUESTIONS.find(q => q.id === id).meets.map(q => { const x = b('', () => show(q)); x.append(el('i', '', word(`questions.${q}.ask`))); return x; }));
     ways.append(felt, meets);
     first.append(title, el('p', 'ask-stands', say('stands')), canvas, el('p', 'ask-drag', say('drag')), reads, dare);   // one screen, whatever its size: the picture takes what the words leave
@@ -148,7 +151,7 @@ export function createQuestion(host, { onPlace, onBack, layer, visit, onKeep, st
     way = null;
     clearTimeout(turn);
     if (id) {
-      if (!before) { over = e ? { id, e } : null; const l = layer(); backTo.textContent = l === 'whole' ? word('lab.question.home') : word('lab.question.close', { layer: word(`${l}.rail`) }); }
+      if (!before) { over = e ? { id, e } : null; const l = layer(); backTo.textContent = called ? called() : l === 'whole' ? word('lab.question.home') : word('lab.question.close', { layer: word(`${l}.rail`) }); }
       visit.heard = last(visit.heard, id); onKeep();   // so that it does not stand over the next picture as well
       if (before && !still) { inside.classList.add('away'); turn = setTimeout(() => { build(id).then(() => inside.classList.remove('away')); }, 180); } else { inside.classList.remove('away'); build(id); }
       root.inert = false;

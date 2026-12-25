@@ -8,6 +8,7 @@ import { load, save } from '../kit/visit.js';
 import { sourceOf } from '../engines/data/making.js';
 import { word } from '../words/index.js';
 import { tied, tellStory } from './closer.js';
+import { THINGS } from './things.js';
 
 /* each chapter, from the ground up, with its parts: from which step to which (`room`: in another room than the layer's own), or the thing of the factory that is looked at; and who says so */
 export const CHAPTERS = [
@@ -21,12 +22,14 @@ export const CHAPTERS = [
   { id: 'mind', parts: { guess: { steps: ['chance', 'read'], cite: [] }, speaks: { steps: ['again', 'says'], cite: [] }, large: { steps: ['many', 'many'], cite: ['one-mind-taught'] } } },
   { id: 'line', parts: { five: { cite: ['four-levels'] }, waiting: { thing: 'waits', cite: ['small-boxes'] }, lap: { thing: 'masks', cite: ['laps-to-learn', 'half-the-time', 'one-roof'] } } }
 ];
+/* the things a chapter tells of, by their room: one of the questions they raise stands at its end, each once on the page */
+const ROOMS = { atom: ['crystal'], chip: ['wafer'], package: ['join', 'adds'], machine: ['box'], mind: ['mind'], line: ['line'] };
 const LINE = 0.42;   // how far down the page the eye is taken to be reading
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-/* say(path): a word of this page. onOpen(on). onThing(id): a thing named in the text. still(): whether nothing may move by itself */
-export function createPage(host, { say, still, onOpen, onThing, onGo }) {
-  const page = el('article', 'page'), tools = el('div', 'page-tools'), button = (cls, text, on) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', on); return b; }, visit = load(), sections = [];
+/* say(path): a word of this page. onOpen(on). onThing(id): a thing named in the text. onAsk(id): a big question. still(): whether nothing may move by itself */
+export function createPage(host, { say, still, onOpen, onThing, onAsk }) {
+  const page = el('article', 'page'), tools = el('div', 'page-tools'), button = (cls, text, on) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', on); return b; }, visit = load(), sections = [], asked = new Set();
   const nameOf = (c, k) => (c.id === 'line' ? say(`page.chapters.line.${k}`) : say(`layers.${c.id}.${k}`)), rail = c => (c.id === 'line' ? say('page.chapters.line.name') : word(`${c.id}.rail`));
   page.setAttribute('aria-label', say('page.title')); page.tabIndex = -1;
   const head = el('header', 'page-head'), list = el('nav', 'page-list');
@@ -47,6 +50,8 @@ export function createPage(host, { say, still, onOpen, onThing, onGo }) {
       const cite = c.parts[k].cite.map(sourceOf);
       if (cite.length) { const p = el('p', 'page-source', `${say('page.sources')} `); cite.forEach((f, n) => { const a = el('a', '', f.source); Object.assign(a, { href: f.url, target: '_blank', rel: 'noopener', title: f.value }); p.append(...(n ? [', '] : []), a); }); p.append('.'); s.append(p); }
     });
+    const q = (ROOMS[c.id] ?? []).flatMap(r => Object.values(THINGS[r]).map(t => t.asks)).find(q => q && !asked.has(q));
+    if (q) { asked.add(q); const b = button('wonder', word(`questions.${q}.ask`), () => onAsk(q)); b.classList.toggle('long', word(`questions.${q}.ask`).length > 90); b.dataset.side = 'left'; page.append(b); }
     for (const s of sections.filter(s => s.chapter === c.id && s.part)) of.append(button('', say(`${at}.parts.${s.part}.name`), () => to(s)));
     row.append(button('row-name', rail(c), () => to(sections.find(s => s.chapter === c.id))), of); list.append(row);
   }

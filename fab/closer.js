@@ -21,7 +21,7 @@ export function tied(text) {
 export const plain = text => text.replace(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g, '$1');
 
 /* the story of a thing as nodes, for the panel beside the picture and for the page that is read (fab/page.js). live: what is said again whenever it changes.
-   t: { key, id, name, story, now(), there(), acts: [{ says(), on, pressed() }], from: who says so, ways: [{ name, small, on }], whole, onWhole } */
+   t: { key, id, name, story, now(), there(), acts: [{ says(), on, pressed() }], from: who says so, ways: [{ name, small, on }], asks: { says, on } or null, whole, onWhole } */
 export function tellStory(t, say, head) {
   const live = [], nodes = [el(head, '', t.name)], button = (cls, text, on) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', on); return b; };
   const line = (cls, head, text) => { const p = el('p', cls), body = el('span'); if (head) p.append(el('b', '', head), ' '); p.append(body); let was = null; const tell = () => { const s = text(); if (s === was) return; was = s; body.replaceChildren(tied(s)); p.hidden = !s; }; tell(); live.push(tell); return p; };
@@ -34,6 +34,7 @@ export function tellStory(t, say, head) {
   const ways = el('div', 'ways-on');
   ways.append(el('p', '', say('closer.ways')));
   for (const w of t.ways) { const b = button('also', w.name, w.on); b.append(el('small', '', w.small)); ways.append(b); }
+  if (t.asks) ways.append(button('asks-big', t.asks.says, t.asks.on));
   nodes.push(ways);
   for (const f of live) f();
   return { nodes, live };
