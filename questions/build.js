@@ -1,44 +1,92 @@
-/* A line of machines, each built by the one before it, drawn as the plan of its parts: one part is the same size in all of
-   them, and a part set wrong is hot. Where one is too broken to build, the rest of the line are empty frames. */
-import engine, { LINE } from '../engines/line.js';
-import { mulberry } from '../engines/copies.js';
-import { pct, times, whole } from '../kit/say.js';
+/* Six machines, each built by the one before it, drawn as the same square, divided finer and finer. They hang like stairs:
+   the more parts, the higher. The hand takes a machine and pulls it up, and it divides, one part at a time; the way from its
+   maker gets steeper, and the hastier it is built the more of it is red. What is wrong is handed on, always at the same
+   place, and a click mends it there and in all that come after; a hand that is over it sees where it came from. The second
+   time some of what nobody planned is not red but gold: that is handed on as well. */
+import engine, { asInput, FEWEST, FIRST, GOAL, HANDS, LINE, MENDS, MOST, PLAN, placeIn } from '../engines/line.js';
+import { hands } from '../kit/hands.js';
+import { whole } from '../kit/say.js';
 
-const hash = n => mulberry(n * 7919 + 13)();
-/* a square cut into so many parts, uneven as a chip is: [x, y, w, h, its own number] */
-const plans = new Map();
-function planOf(n) {
-  if (!plans.has(n)) {
-    if (plans.size > 200) plans.clear();
-    const out = [], cut = (x, y, w, h, m, id) => { if (m < 2) { out.push([x, y, w, h, hash(id)]); return; } const a = Math.max(1, Math.min(m - 1, Math.round(m * (0.34 + 0.32 * hash(id))))), k = a / m; if (w >= h) { cut(x, y, w * k, h, a, id * 2); cut(x + w * k, y, w * (1 - k), h, m - a, id * 2 + 1); } else { cut(x, y, w, h * k, a, id * 2); cut(x, y + h * k, w, h * (1 - k), m - a, id * 2 + 1); } };
-    cut(0, 0, 1, 1, n, 1);
-    plans.set(n, out);
-  }
-  return plans.get(n);
-}
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, hash = n => { const x = Math.sin(n * 91.7 + 1.3) * 43758.5453; return x - Math.floor(x); }, LAST = FIRST * GOAL;
+/* the greys of the plan: a part is a little lighter or darker than the one it was cut out of, and warmer the lighter it is */
+const LIGHT = []; PLAN.forEach((p, id) => { LIGHT.push(id ? clamp(LIGHT[p.up] + (hash(id) - 0.5) * (id < 2 * FIRST ? 0.62 : 0.24), 0.12, 0.88) : 0.5); });
+const grey = l => [mix(84, 214, l), mix(87, 206, l), mix(94, 190, l)], HOT = [207, 74, 22], GOLD = [232, 163, 58], tint = c => `rgb(${c.map(Math.round).join(',')})`;
+/* the worlds it is opened in: every second one has gold in it */
+export const WORLDS = [[0, 24], [1, 43], [0, 22], [1, 22]];
+export const START = [26, 60, 72, 80, 86];
+const H = hands('build', { parts: START, mended: [], raw: 0 }, (u, v, s) => { s.parts = START.map((n, k) => Math.round(mix(FIRST * (n / FIRST) ** (0.3 + 0.7 * v), FIRST * GOAL ** ((k + 1) / (LINE - 1)), u))); s.mended = []; });
+/* what the line under the challenge says is missing, once the page has said its own */
+const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
+
 export default {
-  engine, start: [0.08, 0.55], two: true, better: 'high',
-  input: (u, v) => ({ checking: 0.7 * u, slip: 0.01 * 20 ** v }),
-  read: (o, say, i) => ({ reads: [[times(o.values.grew), 'grew', !o.passes], [pct(i.slip), 'slip'], [pct(i.checking, 0), 'checking']], score: i.slip, said: pct(i.slip) }),
-  draw(g, o, say) {
-    const { P, B, lab } = g, gap = B.w > 560 ? 26 : 12, line = 48, all = [...o.made, ...o.never];
-    /* the largest scale at which the line fits, on as many rows as it takes */
-    const rowsAt = s => { const rows = [[]]; let x = 0; for (const m of all) { const d = s * Math.sqrt(m.parts); if (x && x + d > B.w) { rows.push([]); x = 0; } rows.at(-1).push([m, d]); x += d + gap; } return rows; };
-    const high = rows => rows.reduce((h, r) => h + Math.max(...r.map(e => e[1])) + line, 0);
-    let s = 34; while (s > 2 && (high(rowsAt(s)) > B.h || rowsAt(s).some(r => r[0][1] > B.w))) s *= 0.97;
-    const rows = rowsAt(s); let y = B.y + (B.h - high(rows)) / 2, n = 0;
-    for (const r of rows) {
-      const tall = Math.max(...r.map(e => e[1])), long = r.reduce((w, e) => w + e[1], (r.length - 1) * gap); let x = B.x + (B.w - long) / 2; y += tall;
-      for (const [m, d] of r) {
-        n++;
-        if (!('works' in m)) g.line([[x, y], [x, y - d], [x + d, y - d], [x + d, y], [x, y]], P.quiet, 1, [4, 5], 0.7);
-        else for (const [a, b, w, h, k] of planOf(m.parts)) { const bad = ((k * 97.3) % 1) < m.wrong; g.box(x + a * d + 0.6, y - d + b * d + 0.6, w * d - 1.2, h * d - 1.2, bad ? P.hot : P.ink, bad ? 1 : 0.2 + 0.32 * k); }
-        const says = d + gap < 46 ? null : n === 1 ? 'first' : n === LINE ? 'last' : null;
-        lab(x + d / 2, y + 8, says ? say(`labels.${says}`) : whole(n), 'c', !!says && 'works' in m, 'works' in m ? null : P.quiet);
-        if (m.works === false) lab(Math.max(B.x + 66, Math.min(B.x + B.w - 66, x + d / 2)), y + 27, say('labels.broken'), 'c', true, P.hot);
-        x += d + gap;
-      }
-      y += line;
+  engine, two: true, better: null,
+  get start() { return H.begin([0, 1]); },
+  input: (u, v) => { const s = H.state(u, v), [lucky, world] = WORLDS[s.turn % WORLDS.length]; return { ...asInput(s.parts, s.mended), lucky, world }; },
+  read: (o, say) => { const v = o.values, n = o.made.filter(m => m.works).at(-1).parts; return { reads: [[whole(v.works), 'works', v.works < LINE], [whole(n), 'parts', n < LAST], [whole(v.mended), 'mended', v.mended > MENDS]], score: null, said: say(v.mended ? 'labels.gave' : 'labels.alone', { n: whole(n), mended: whole(v.mended) }) }; },
+  draw: H.draw((g, o, say, i, h) => {
+    const { P, B, lab, c } = g, wide = B.w > 560, rows = wide ? 1 : 2, each = LINE / rows, foot = wide ? 22 : 38, tall = (B.h - (wide ? 0 : 8)) / rows, q = Math.min(wide ? (B.w - 5 * 58) / 6 : (B.w - 2 * 34) / 3, (tall - foot) * (wide ? 0.6 : 0.76)), gap = (B.w - each * q) / (each - 1);
+    /* how high a machine hangs. On a narrow page the second three hang in a row of their own, which begins higher */
+    const from = k => (rows > 1 && k >= each ? Math.log(3) : 0), climb = tall - foot - q + (wide ? 0 : 18), unit = climb / Math.log(MOST / FIRST), floor = k => B.y + (Math.floor(k / each) + 1) * tall - foot - q + (k >= each ? 12 : 0), topOf = (n, k) => floor(k) - (Math.log(n / FIRST) - from(k)) * unit, partsAt = (y, k) => Math.round(clamp(FIRST * Math.exp((floor(k) - y) / unit + from(k)), FEWEST, MOST));
+    const X = k => B.x + (k % each) * (q + gap), Y = o.made.map((m, k) => { const n = `m${k}`; return h.held === n ? h.ease(n, h.s.raw, 1e-6) : h.ease(n, topOf(m.parts, k), 0.12); }), cut = wide ? 1 : 0.7, grip = h.held?.startsWith('m') ? +h.held.slice(1) : -1;
+    /* what the last has to reach */
+    const goal = topOf(LAST, LINE - 1), g0 = wide ? X(LINE - 2) - gap * 0.7 : X(LINE - 1) - gap - 6, there = h.ease('there', o.passes ? 1 : 0, 0.3);
+    g.line([[g0, goal], [B.x + B.w + (wide ? 14 : 6), goal]], P.accent, 1.4, there > 0.5 ? null : [5, 5], 0.8);
+    /* the ways between them: the steeper, the hastier */
+    o.made.forEach((m, k) => { if (!k) return; const a = [X(k - 1) + q, Y[k - 1] + q / 2], b = [X(k), Y[k] + q / 2], hot = m.never ? 0 : h.ease(`h${k}`, clamp((m.haste - 1.4) / 1.6, 0, 1), 0.1); if (k % each) g.line([[a[0] + 5, a[1]], [b[0] - 5, b[1]]], m.never ? P.faint : tint([mix(150, HOT[0], hot), mix(148, HOT[1], hot), mix(142, HOT[2], hot)]), m.never ? 1.2 : 2 + 2.5 * hot, m.never ? [2, 5] : null); });
+
+    /* the machines */
+    const marked = [];
+    o.made.forEach((m, k) => {
+      const x = X(k), y = Y[k], here = h.ease(`a${k}`, m.never ? 0 : 1, 0.12 + 0.05 * k);
+      if (here < 1) g.frame(x, y, q, q, P.quiet, 1, 0.55 * (1 - here));
+      if (here < 1) { c.save(); c.globalAlpha = 1 - here; c.fillStyle = '#f5f2eb'; for (let d = 6; d < q; d += 12) { c.fillRect(x + d, y - 1, 6, 3); c.fillRect(x + d, y + q - 2, 6, 3); c.fillRect(x - 1, y + d, 3, 6); c.fillRect(x + q - 2, y + d, 3, 6); } c.restore(); }
+      if (!m.how) return;
+      const late = grip >= 0 && k > grip ? 0.08 + 0.06 * (k - grip) : 0.08 + 0.03 * k, broken = h.ease(`b${k}`, m.works ? 0 : 1, 0.2), up = [];
+      const paint = ([id, what]) => {
+        const p = PLAN[id], bad = h.ease(`w${k}.${id}`, what === 'wrong' ? 1 : 0, late), good = h.ease(`g${k}.${id}`, what === 'better' ? 1 : 0, late), w = p.w * q - cut, t = p.h * q - cut, a = grey(LIGHT[id]);
+        c.save(); c.globalAlpha = here * (1 - 0.35 * broken * (1 - bad)); c.translate(x + (p.x + p.w / 2) * q, y + (p.y + p.h / 2) * q); if (bad > 0.01) c.rotate(bad * (hash(id + 40 * k) < 0.5 ? -1 : 1) * 0.13);
+        c.fillStyle = tint(a.map((v, j) => mix(mix(v, HOT[j], bad), GOLD[j], good))); c.fillRect(-w / 2, -t / 2, w, t);
+        if (what === 'mended') { c.strokeStyle = P.accent; c.lineWidth = 2; c.strokeRect(-w / 2 + 1, -t / 2 + 1, w - 2, t - 2); }
+        c.restore();
+        if (what) marked.push({ k, id, what, x: x + p.x * q, y: y + p.y * q, w, t });
+      };
+      for (const e of m.how) if (e[1] === 'wrong') up.push(e); else paint(e);
+      up.forEach(paint);   // what is wrong lies on top, for it stands a little askew
+    });
+
+    /* what the hand finds: a machine, to pull; and on it what is wrong, to mend */
+    o.made.forEach((m, k) => {
+      if (!k) return;
+      const at = [X(k) + q / 2, topOf(m.parts, k)], to = ([, y], st) => { st.raw = clamp(y, topOf(MOST, k), topOf(FEWEST, k)); st.parts = st.parts.map((n, j) => (j === k - 1 ? partsAt(y, k) : n)); };
+      h.hold(`m${k}`, { at, on: [X(k) - 4, Y[k] - 12, q + 8, q + 16], by: [0, unit / m.parts * 1.02], to });
+    });
+    const pad = wide ? 1.5 : 7, toMend = marked.filter(e => e.what !== 'better'), onDot = p => o.made.some((_, k) => k && Math.hypot(p[0] - X(k) - q / 2, p[1] - Y[k]) < 13);   // the dot comes before what lies under it
+    const nearest = p => onDot(p) ? null : toMend.reduce((b, e) => { const d = Math.hypot(Math.max(e.x - p[0], 0, p[0] - e.x - e.w), Math.max(e.y - p[1], 0, p[1] - e.y - e.t)); return d <= pad && (!b || d < b[1]) ? [e, d] : b; }, null)?.[0];
+    for (const e of toMend) h.hold(`w${e.k}.${e.id}`, { at: null, on: [e.x, e.y, e.w, e.t], near: p => nearest(p) === e, press: st => { const is = st.mended.filter(([a, up]) => { let j = e.id; while (j >= 0 && j !== up) j = PLAN[j].up; return !(a === e.k + 1 && j === up); }); st.mended = is.length < st.mended.length ? is : [...st.mended, [e.k + 1, e.id]].slice(-HANDS); } });
+
+    /* where it came from, and all that has it from there */
+    const on = grip < 0 && marked.find(e => h.over === `w${e.k}.${e.id}`);
+    if (on) {
+      let { k, id } = on;
+      if (on.what === 'wrong') while (k > 1) { const p = placeIn(id, o.made[k - 1].parts); if (o.made[k - 1].how.get(p) !== 'wrong') break; k--; id = p; }
+      const p = PLAN[id], mid = [];
+      for (let j = k; j < LINE; j++) if (o.made[j].how) { const r = [X(j) + p.x * q, Y[j] + p.y * q, p.w * q, p.h * q]; if (j > k && ![...o.made[j].how].some(([e, what]) => what === 'wrong' && PLAN[e].x + PLAN[e].w / 2 > p.x && PLAN[e].x + PLAN[e].w / 2 < p.x + p.w && PLAN[e].y + PLAN[e].h / 2 > p.y && PLAN[e].y + PLAN[e].h / 2 < p.y + p.h)) break; mid.push(r); }
+      mid.forEach((r, j) => { if (j && (wide || (k + j) % each)) { const a = mid[j - 1]; g.line([[a[0] + a[2] + 3, a[1] + a[3] / 2], [r[0] - 3, r[1] + r[3] / 2]], P.accent, 1.4, null, 0.9); } });
+      mid.forEach(r => g.frame(r[0] - 3, r[1] - 3, r[2] + 5, r[3] + 5, P.accent, 2));
     }
-  }
+    /* the blue dot on each: here it is pulled */
+    o.made.forEach((m, k) => { if (!k) return; const big = h.over === `m${k}`; g.dot(X(k) + q / 2, Y[k], big ? 10 : 8.5, '#f5f2eb'); g.dot(X(k) + q / 2, Y[k], big ? 7.5 : 6, P.accent); });
+
+    /* the names */
+    const stop = o.made.findIndex(m => m.how && !m.works), gold = o.made.findIndex(m => m.better > 0);
+    o.made.forEach((m, k) => {
+      const x = X(k) + q / 2, y = Y[k] + q + 7, near = clamp(x, B.x + 58, B.x + B.w - 58);   // a longer name stays on the page
+      if (k === stop) { lab(near, y, say('labels.broken'), 'c', true, P.hot); lab(near, y + 16, say('labels.nothing'), 'c', true, P.hot); }
+      else { lab(x, y, k ? whole(m.parts) : say('labels.first', { n: FIRST }), 'c', !k || k === LINE - 1, m.never ? P.quiet : null); if (k === gold) lab(near, y + 16, say('labels.better'), 'c', true, '#a06a14'); }
+    });
+    lab(g0, goal - 20, say('labels.goal'), 'l', false, P.accent);
+    const wy = wide ? B.y : B.y + B.h - 4; h.way(B.x, wy, say('labels.wrong'), 'atom/stack.other'); h.way(wide ? B.x : B.x + B.w, wide ? wy + 26 : wy, say('labels.plan'), 'chip/stack.blocks', wide ? 'l' : 'r');
+    const v = o.values, n = o.made.at(-1).parts;
+    if (!o.passes) saying(stop > 0 ? say('labels.stops', { n: stop + 1 }) : n < LAST ? say('labels.few', { n: whole(n) }) : say('labels.much', { n: whole(v.mended) }));
+  })
 };
