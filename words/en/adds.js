@@ -5,6 +5,7 @@ export default {
   rail: 'Memory that adds',
   line: 'small adders inside the memory, so the numbers stay where they are',
   whatIf: 'What if the memory could add?',
+  road: 'Its answers crowd the road.',
   slow: 'Every adder is busy, and its switches are slow.',
   rest: "The big chip's own work takes longest.",
   lines: {
