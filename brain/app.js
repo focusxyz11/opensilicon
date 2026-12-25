@@ -201,7 +201,7 @@ function tell() {
     if (soft && !still()) { for (const e of [title, lead]) e.classList.add('away'); fading = setTimeout(fresh, 180); } else fresh();
   } else if (!thing && !fading) put(lead, 'textContent', telling(state, k));   // its numbers go with the hand
   /* the one thing a hand changes here */
-  if (other && !thing) put(heads[1].sub, 'textContent', awayOf('sides', other, id));
+  if (other) put(heads[1].sub, 'textContent', awayOf('sides', other, id));
   const on = id === 'package' && !thing && !has('contact') && !other, spends = on ? moving.run({ far, cheap: r.cheap }).values : null, unit = on && Math.min(small() ? 0.85 : 1.75, (small() ? 130 : 330) / spends.machine);
   heads.forEach((h, s) => { h.bar.hidden = !on; if (on) { h.i.style.width = `${Math.max(1, spends[SIDE[s]] * unit).toFixed(1)}px`; put(h.sub, 'textContent', say('spends', { n: round(spends[SIDE[s]]).replace(/\B(?=(\d{3})+$)/g, ',') })); } });
   const hands = on ? ['far'] : thing ? [] : own ? (parts.length > 1 && can === 'gate' ? ['answers', 'supply'] : can === 'veins' ? ['stream', 'answers'] : [PARTS[can].hand]) : k === null && tried.size ? ['answers'] : other && id === 'package' ? (other === 'fold' ? ['high', has('veins') ? 'stream' : 'answers'] : has('fold') ? ['high', 'room'] : ['room']) : other && id === 'switch' ? ['lets'] : [], n = hands.length ? numbers() : null;
