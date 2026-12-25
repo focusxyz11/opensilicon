@@ -62,6 +62,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     return { id: m.id, is: m.name, b, name, n, line, goal };
   });
   race.setAttribute('aria-label', word('lab.frame.machines'));
+  document.body.style.setProperty('--machines', MACHINES.length);   // as many lines have room (kit/style.css)
   let elsewhere = false;   // another layer is changed just now: what that is judged by stays
   const heads = el('p', 'race-heads'), by = el('button', 'judge'); let chose = null, asks = false;   // the measure the visitor turned to, and whether its name is pointed at
   const measure_ = () => MEASURES.find(m => m.id === (chose ?? (elsewhere ? null : PULL[kind].judged))) ?? MEASURES[0];

@@ -32,7 +32,7 @@ import { PULL, asItIs, changedIn, changes, sliderAt, withWhat } from '../lab/sli
 import { alsoAt, linksOf, splitThing, thingsAt, whereIs } from '../lab/things.js';
 import { again, batchOf, beginsAt, elsewhere, experiment, freshAt, keepUse, lendAgain, load, save, takeUp, written } from './visit.js';
 import { valuesAt, jobAt, waitAt } from '../lab/numbers.js';
-import { inWorld, layerOf as troubleAt, ruleOf, wantedAt } from '../lab/limits.js';
+import { inWorld, layerOf as troubleAt, offered, ruleOf, wantedAt } from '../lab/limits.js';
 import { dareAt, pricePaid, wonAs } from '../lab/dare.js';
 import { downOf, labelsOf, part, speak, speaking, storyOf, takesOf, word, wordsAt } from '../words/index.js';
 import { LEVEL_IDS, weightsAt } from './levels.js';
@@ -94,6 +94,7 @@ const set = { ...asItIs(), ...('answers' in used && { answers: used.answers }), 
 let whose = used.high > PULL.high.start ? MACHINES.findIndex(m => 'high' in changes(m.id)) : 0;
 const mine = m => k => m === whose || !(k in changes('today')), moved = (m = 0) => changedIn(MACHINES[m].id, set).filter(mine(m)), changeIn = m => Object.fromEntries(moved(m).map(k => [k, set[k]])), changed = (m = 0) => changes(MACHINES[m].id)[moved(m)[0]] ?? null;
 const waitsAt = answers => MACHINES.map((_, m) => waitAt(answers, m, changeIn(m)));
+const BENEATH = MACHINES.findIndex(m => m.id === 'beneath');   // the one a visitor makes in the fab, and that a link can bring (kit/visit.js)
 let lawless = null;   // the rule of the world that is thought away (lab/limits.js)
 let waits = waitsAt(set.answers), untouched = waits[0];   // how each machine does at that, and today's with nothing changed in it
 /* what this browser remembers, and what this visit draws: another batch of chips, unless a link names one (?batch=7) */
@@ -145,7 +146,7 @@ function pull(k, v) {
 /* what one word takes at a layer: another machine says it in its own way, and so does a layer that was changed by hand */
 const takesNow = (id, m) => (!m && changed() === id ? takesOf(id, 'today', numbers, 'changed') : takesOf(id, MACHINES[m].id, numbers));
 /* the address that brings the visitor's machine, as it is asked for now, to somebody else; and what came that way, as it came */
-const linkTo = e => { const to = new URL(location.href); to.search = `?made=${written(e)}`; to.hash = hashOf(`whole/stack~${MACHINES[2].id}`); return to.href; };
+const linkTo = e => { const to = new URL(location.href); to.search = `?made=${written(e)}`; to.hash = hashOf(`whole/stack~${MACHINES[BENEATH].id}`); return to.href; };
 const asItCame = () => { const { lent, ways, own } = experiment(); lendAgain(lent); if (lent.ways !== ways || lent.own !== own) return location.reload(); pull('answers', lent.answers); pull('high', lent.high); };
 /* one rule less, or the next one in its place, or none */
 const without_ = rule => { if (lawless !== rule) { lawless = rule; ask(); } };
@@ -652,7 +653,7 @@ function drawStack(dt, { up, aside, under: u = 0, hold = false }) {
 if (c.down && c.front > c.first && c.front < c.last) { const i = Math.floor(c.front); told.linked = { i, show: 1, grow: smooth(0, 0.8, c.front - i) }; } }
   if (question.now()) told.pace.fill(0);   // while a question is open its layer waits
   if (!drag) stack.point(open === 0 ? c.now ?? (other.length ? other : held) : open < 0.6 && aim.open ? Math.round(aim.deep) : null);
-  stack.tick(dt, { still, pace: told.pace, linked: told.linked, busy: waits[0].busy / 100, road: set.road / ROAD, push: pushOf(dials.value('supply')) / pushOf(DIALS.supply.max), clock: waits[0].pace, made: waits.at(aim.made || 1).busy / 100, set, hottest: waits[2].hottest, of: c.after ? [c.before, c.after] : [c.before], troubles: MACHINES.map((_, m) => trouble(m)) });
+  stack.tick(dt, { still, pace: told.pace, linked: told.linked, busy: waits[0].busy / 100, road: set.road / ROAD, push: pushOf(dials.value('supply')) / pushOf(DIALS.supply.max), clock: waits[0].pace, made: waits.at(aim.made || 1).busy / 100, set, hottest: waits[BENEATH].hottest, of: c.after ? [c.before, c.after] : [c.before], troubles: MACHINES.map((_, m) => trouble(m)) });
   feel.tick(dt);
   const labels = [], push = 1 - 0.4 * smooth(0, 1, 1 - up);   // going in, the view presses on toward the plate
   if (f < 1e-4 || open < 1) {
@@ -810,7 +811,7 @@ function dared(id, which, tells) {
 function answerTo(which, limit, there) {
   if (lawless) return { other: 0, asks: word('lab.without.back') };
   if (changed(which)) return { other: which, asks: word('lab.frame.asItWas') };
-  const next = which && !there ? -1 : MACHINES.findIndex((m, i) => i > which && m.answers === limit), to = next < 0 && which ? 0 : next;
+  const next = which && !there ? -1 : offered(which, limit, visit.met), to = next < 0 && which ? 0 : next;
   return to < 0 ? { other: null } : { other: to, asks: to ? word(`${MACHINES[to].id}.whatIf`) : word('lab.frame.back') };
 }
 let fresh = null;   // whoever comes back to a picture: the one thing in it whose name stands out, for they have not looked at it yet (kit/visit.js)
@@ -881,7 +882,7 @@ function tick(now) {
   words.betting(!!bet && c.address === bet.at, !!bet?.moved);
   words.rests((up > 0.5 || which) && Object.values(changes(MACHINES[which].id)).includes(c.place));   // where a hand can bring a line about the problem, its room is there before
   words.trouble(which || up > 0.5 || here_.layer === problem || changed() === c.place ? { changed: !which && changed() === c.place, here: !whole && here_.layer === problem, layer: word(`${LAYERS[problem].id}.rail`), why: word(`${which ? MACHINES[which].id : 'lab.frame'}.${limit}`), rule: up > 0.5 && ruleOf(limit) && word(`lab.without.ask.${ruleOf(limit)}`), wanted: lawless ? null : wantedAt(which, set.answers, limit, changeIn(which)), gone: lawless && { is: word(`lab.without.${lawless}`), kind: word(`lab.without.kind.${lawless}`) }, whole, home: !!which, ...(up > 0.5 || which || changed() ? answerTo(which, limit, whole || here_.layer === problem) : { other: null }) } : null);
-  { const { ways, own = 1, lent } = whole && which === 2 ? experiment() : {}; words.experiment(ways ? { own, ways, answers: set.answers, high: set.high, lent } : null); }
+  { const { ways, own = 1, lent } = whole && which === BENEATH ? experiment() : {}; words.experiment(ways ? { own, ways, answers: set.answers, high: set.high, lent } : null); }
 
   /* stay at a place a little, and the browser keeps that you have been there */
   const settled = up > 0.5 ? up === 1 && (open === 0 || open === 1) && Number.isInteger(deep) && V('made') === aim.made && !V('swap') : up === 0 && zoom === aim.zoom && Number.isInteger(level) && V('made') === aim.made && !V('swap');

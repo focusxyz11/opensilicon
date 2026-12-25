@@ -24,8 +24,13 @@ export const layerOf = (made, limit) => MACHINES[made].troubles[limit] ?? ONLY_T
 /* what a machine would do in that world, as waitAt tells it, for the race and the plates */
 export const inWorld = (rule, now, change) => { const w = without(rule, now.answers, now.machine, change), limit = w.limit === 'sums' && !('sums' in MACHINES[now.machine].troubles) ? 'slow' : w.limit; return { ...now, ...w, limit, guess: true }; };
 
+/* the machines after this one that are an answer to it, by their numbers; and the one of them to be offered: the first that this visitor has
+   not stood at, else the one they left longest ago (met: kit/visit.js), so that several answers to one problem take turns. -1: none */
+export const answersTo = (made, limit) => MACHINES.flatMap((m, i) => (i > made && [m.answers].flat().includes(limit) ? [i] : []));
+export const offered = (made, limit, met) => { const last = i => met.findLastIndex(a => a.endsWith(`~${MACHINES[i].id}`)); return answersTo(made, limit).reduce((a, i) => (a < 0 || last(i) < last(a) ? i : a), -1); };
+
 /* whether anything in the lab takes this problem away: a slider at that layer, or another machine */
-const helped = (made, answers, limit) => MACHINES.some((m, i) => i > made && m.answers === limit) || Object.entries(changes(MACHINES[made].id)).some(([k, layer]) => layer === MACHINES[made].troubles[limit] && Array.from({ length: steps(k) + 1 }, (_, i) => valueAt(k, i / steps(k))).some(v => waitAt(answers, made, { [k]: v }).limit !== limit));
+const helped = (made, answers, limit) => answersTo(made, limit).length > 0 || Object.entries(changes(MACHINES[made].id)).some(([k, layer]) => layer === MACHINES[made].troubles[limit] && Array.from({ length: steps(k) + 1 }, (_, i) => valueAt(k, i / steps(k))).some(v => waitAt(answers, made, { [k]: v }).limit !== limit));
 const known = new Map();
 /* { text, missing }: the part that is wanted, or null where more of it would not say anything: none of the rules, or as good as there */
 export function wantedAt(made, answers, limit, change = {}) {
