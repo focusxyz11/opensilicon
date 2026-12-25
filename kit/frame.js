@@ -134,7 +134,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       control.classList.toggle('none', none);
       const W = host.clientWidth, room = left === null || gathered >= 0.5 || W <= 900 ? null : Math.min(344, W - left - 28);   // beside the pile there is as much as the column leaves
       controls.style.width = room === null ? '' : `${room}px`;
-      control.classList.toggle('two', W > 900 && (room ?? (W <= 1240 ? 264 : 344)) < 330);
+      control.classList.toggle('two', W > 900 && (room ?? control.clientWidth) < 330);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
       const m = measure_(), named = word(`lab.measures.${m.id}.name`), widest = (m.less ? 1.5 : 1) * Math.max(...beside.map(d => judged(m, d).v)), dare = daring(m.id), most = Math.max(widest, dare && !m.less ? dare.goal * 1.02 : 0), said_ = unreal ? word('lab.without.not') : dare?.text ?? word(`lab.frame.${several ? 'judgedAll' : work ? 'judgedAt' : 'judged'}`, { n: work });   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that
       if (by.textContent !== named) by.textContent = named;

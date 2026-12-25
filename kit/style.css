@@ -327,8 +327,8 @@ body.reading .levels, body.reading .scale, body.reading .control, .control.none 
 /* each way of looking keeps its own place; one that is not built is not there, and the line ends at the last */
 #frame .stop:disabled { visibility: hidden; }
 .track { position: relative; height: 2px; margin: 0 10%; border-radius: 1px; } .track::before { content: ''; position: absolute; inset: 0 calc(100% - var(--built, 100%)) 0 0; background: color-mix(in srgb, var(--ink) 22%, transparent); }
-/* what it answers, while it is pointed at */
-@media (hover: hover) { .stop { position: relative; } .stop:hover::after, .stop:focus-visible::after { content: attr(data-asks); position: absolute; left: 50%; bottom: calc(100% + 15px); translate: -50% 0; padding: 2px 8px 3px; border-radius: 4px; background: var(--paper); color: var(--ink); font-weight: 400; white-space: nowrap; } }
+/* what it answers, while it is pointed at; on a narrow page there is no room over it */
+@media (hover: hover) and (min-width: 901px) { .stop { position: relative; } .stop:hover::after, .stop:focus-visible::after { content: attr(data-asks); position: absolute; left: 50%; bottom: calc(100% + 15px); translate: -50% 0; padding: 2px 8px 3px; border-radius: 4px; background: var(--paper); color: var(--ink); font-weight: 400; white-space: nowrap; } }
 .knob { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sky) 80%, transparent); }
 .track, .stops { transition: opacity 0.2s; }
 .stops { display: grid; grid-template-columns: repeat(5, 1fr); margin-top: 7px; }
@@ -458,6 +458,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 }
 @media (min-width: 901px) and (max-width: 1240px) {
   .foot { left: 28px; right: 28px; gap: 26px; grid-template-columns: minmax(0, 1fr) 264px; }
+  .caption h1 { font-size: 39px; }
   .levels { grid-column: 1; justify-self: end; width: min(100%, 440px); }
   .controls { grid-column: 2; width: 100%; } .note { letter-spacing: -0.012em; }
   .trouble.rests { min-height: 2.7em; }
@@ -486,7 +487,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   body.near .spine { visibility: hidden; } .spine { z-index: 1; }   /* no words' ground lies over its marks */
   .foot { left: 20px; right: 20px; bottom: 10px; grid-template-columns: 1fr; gap: 8px; }
   .levels, .controls { grid-area: auto / 1; width: 100%; padding: 0; }
-  .control { --run: 27px; --lines: 2; --top: 49px; } .race { margin-top: 2px; } body.whole .control { min-height: calc(var(--top) + var(--heads) + var(--machines) * var(--run)); }
+  .control { --run: 27px; --lines: 2; --top: 52px; } .race { margin-top: 2px; } body.whole .control { min-height: calc(var(--top) + var(--heads) + var(--machines) * var(--run)); }
   .run { padding: 1px 0 2px; }
   .run i { margin-top: 2px; }
   :is(body:not(.whole) .control, .control.moved) .run:not(.today, .changed, [aria-pressed="true"]) { display: none; }   /* at a layer, and once something is changed, there is room for two: today's, and the one in view */
@@ -513,7 +514,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   body:not(.whole) .spine-name { pointer-events: none !important; touch-action: none; } body:not(.whole) .spine-name i { position: relative; pointer-events: auto; } body:not(.whole) .spine-name i::after { content: ""; position: absolute; inset: -20px -14px; }
   .spine-across { display: none; }
   body.stack .label.token { font-size: 10px; }
-  .stop { font-size: 13px; letter-spacing: -0.025em; padding-inline: 0; } .stop:first-child::after { left: 0 !important; translate: 0 !important; } .stop:last-child::after { left: auto !important; right: 0; translate: 0 !important; }   /* what it answers stays on the page */
+  .stop { font-size: 13px; letter-spacing: -0.025em; padding-inline: 0; }
   .control { width: 100%; }
   /* reading on a narrow screen: the picture keeps the top of the page, the words the rest */
   .page { top: calc(36% + 44px); padding-top: 5vh; }
