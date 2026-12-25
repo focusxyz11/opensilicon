@@ -85,6 +85,7 @@ export const SLIDERS = [
   { id: 'chips', at: ['machine/stack~flows'], among: CHIPS, start: CHIPS[0], show: n => say('chips', n), tells: (w, a) => { if (a.chips === CHIPS[0]) return null; const { waiting, price } = runEngine(flows, { answers: w.answers, chips: a.chips }).values; return w.idle > 50 ? { text: word('lab.sliders.chips.idle', { idle: String(Math.round(waiting)), all: a.chips }), bad: true } : { text: word('lab.sliders.chips.tells', { price: price.toFixed(1) }) }; } },
   /* inside one picture only: no machine is changed by them, so nothing races */
   { id: 'daring', at: ['mind/larger'], min: 0, max: 3, start: 1, grid: 0.1, steps: 30, show: v => (v < 0.05 ? say('notAtAll') : Math.abs(v - 1) < 0.05 ? say('asLearned') : say('timesOf', v.toFixed(1))) },
+  { id: 'words', at: ['blocks/larger~flows'], min: 1, max: 60, start: 1, log: true, grid: 1, steps: 40, show: n => (n === 1 ? say('oneWord') : say('wordsOf', n)) },
   { id: 'carries', at: ['chip/idea'], min: SMALLEST, max: LARGEST, start: LIMIT, grid: 10, steps: (LARGEST - SMALLEST) / 50, show: v => `${Math.round(v)} W` },
   /* pulled in the text only */
   { id: 'copies', at: [], min: 1e3, max: 1e11, start: GOAL.copies, log: true, steps: 80, show: count },

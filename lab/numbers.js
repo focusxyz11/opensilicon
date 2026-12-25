@@ -38,7 +38,9 @@ import fine from '../engines/fine.js';
 import shared from '../engines/share.js';
 import keep_ from '../engines/keeps.js';
 import serve from '../engines/serves.js';
-import { STAGES, HOLDS } from '../engines/flows.js';
+import { CHIPS, STAGES, HOLDS } from '../engines/flows.js';
+import spread from '../engines/spread.js';
+import onward, { ROWS, ALONG } from '../engines/onward.js';
 import pack, { SIDE, EACH, GAP, STACKS } from '../engines/pack.js';
 
 const nm = (k, id = 'ibm-2nm-nanosheet') => `${figure(id, k).value} nm`;
@@ -87,6 +89,10 @@ const flowNumbers = (answers, chips = PULL.chips.start) => {
   return { flowChips: say('chips', chips), flowEach: String(chips / STAGES), flowHolds: `${HOLDS * 1000} MB`, flowWaits: say2('ofChips', { idle: String(Math.round(w.idle * chips / 100)), all: chips }), flowWorks: `${Math.round(100 - w.idle)}%`, flowNow: PULL.answers.show(w.written), flowRoom: PULL.answers.show(w.room), flowHop: `${f('a-row-of-chips', 'hop')} ns`, flowWay: `${Math.round(w.talks)}%`, flowMs: `${Math.round(w.ms)} ms`, flowWarm: degrees(w.warmest), flowSide: `${f('chips-in-strips', 'wide')} × ${f('chips-in-strips', 'long')} mm`,
     flowInside: String(a('inside')), flowRoad: ROAD.toFixed(1), flowLine: `${f('chips-in-strips', 'line')} nm`, nextHolds: `${f('the-next-row', 'holds')} MB`, nextWords: f('the-next-row', 'words').toLocaleString('en-US'), rowWords: String(f('words-from-a-row', 'words')), eachFlows: aSecond(w.words), takesFlows: say('joules', joules(w.energy)), costFlows: judged(MEASURES.find(m => m.id === 'cost'), w).said.replace('≈ ', ''), timesFlows: String(Math.round(waitAt(1, 3).words / waitAt(1).words)) };
 };
+/* what the chips of that machine keep and do, for so many answers (engines/spread.js), and one field of adders in one of them, for so many words at once */
+const inFlow = (answers, chips, words = 1) => { const s = runEngine(spread, { answers, chips }).values, o = runEngine(onward, { words }).values, percent = v => `${Math.round(100 * v)}%`; return { mindTakes: percent(s.mind), saidTakes: percent(s.said), asked: String(answers), work: String(s.work), wait: String(chips - s.work), beats: String(o.beats), used: String(o.used), rows: String(ROWS), atWork: String(ROWS) }; };
+/* a field of adders that hand on (engines/onward.js): the beats one answer takes to cross the drawn one, and Google's */
+const onwardNumbers = () => { const f = k => figure('handed-on', k).value, least = CHIPS[0]; return { flowMind: `${figure('one-mind', 'size').value} GB`, groups: String(STAGES), inGroup: String(least / STAGES), flowOthers: String(least - least / STAGES), ...inFlow(1, least), oneBeats: String(runEngine(onward).values.beats), tpuRows: String(f('rows')), tpuBeats: String(runEngine(onward, { rows: f('rows'), along: f('along') }).values.beats), field: String(ROWS * ALONG) }; };
 /* one row of it (engines/bank.js), all of it used, and as little as can be */
 const rowNumbers = () => { const all = runEngine(bank).values, sip = runEngine(bank, { bites: 1 }).values; return { rowHolds: all.used.toLocaleString('en-US'), rowNs: `${all.ns} ns`, rowBites: String(BITES), rowOpen: `${OPEN} ns`, rowClose: `${CLOSE} ns`, rowShare: `${Math.round(all.works)}%`, sipNs: `${sip.ns} ns`, sipDearer: String(sig2(all.each / sip.each)) }; };
 /* the package from inside, with today's road or the visitor's (engines/pack.js) */
@@ -115,7 +121,7 @@ const fixed = () => {
     start: volts(V_START), gates: String(sig2(runEngine(wire).values.gates)),
     transistors: say('billions', figure('nvidia-h100', 'transistors').value), die: `${figure('nvidia-h100', 'die').value} mm²`, clusters: String(figure('nvidia-gh100-plan', 'clusters').value), cores: String(figure('nvidia-gh100-plan', 'cores').value), boxPower: `${figure('nvidia-dgx-h100', 'power').value} kW`, sumsGrew: String(figure('sums-and-road', 'sums').value), roadGrew: String(figure('sums-and-road', 'road').value), cell: `${figure('silicon-crystal', 'cell').value.toFixed(2)} nm`, cells: String(Math.round(SIZE.sheetThick / figure('silicon-crystal', 'cell').value)),
     behindSag: `more than ${figure('power-from-behind', 'sag').value}%`, behindFaster: `${figure('power-from-behind', 'faster').value}%`,
-    ...addsNumbers(), ...wordNumbers(), ...tinyMind(), ...boxNumbers(), ...freeNumbers(), ...smallNumbers(), ...tripNumbers(),
+    ...addsNumbers(), ...onwardNumbers(), ...wordNumbers(), ...tinyMind(), ...boxNumbers(), ...freeNumbers(), ...smallNumbers(), ...tripNumbers(),
     sram: String(sig2(f.onChip)), dram: sig2(f.outside).toLocaleString('en-US'),
     skin: (BENT.oxide / SIZE.oxide).toFixed(1), sheets: (BENT.sheetThick / SIZE.sheetThick).toFixed(1)
   };

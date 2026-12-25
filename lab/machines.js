@@ -35,13 +35,13 @@ export const MACHINES = [
   },
   /* the mind lies on the chips themselves (engines/flows.js). never: a measure by which it is never ahead of today's; its words own up to it */
   {
-    id: 'flows', answers: 'road', never: 'energy', troubles: { idle: 'machine', full: 'machine', rest: 'chip' }, changes: ['machine', 'package', 'chip', 'blocks'], says: {
+    id: 'flows', answers: 'road', never: 'energy', troubles: { idle: 'machine', full: 'machine', rest: 'chip' }, changes: ['machine', 'package', 'chip', 'blocks'], inside: { chip: { larger: { from: ['strips', 'alone', 'along'], leads: ['blocks/larger~flows', 'chip/larger', 'machine/stack~flows'] } }, blocks: { larger: { from: ['handed'], leads: ['blocks/stack', 'blocks/larger', 'blocks/larger~beneath'] } } }, says: {
       whole: { from: ['along', 'alongSpeed', 'takes'], leads: ['machine/stack~flows', 'chip/stack~flows', 'whole/stack~beneath'] },
       mind: { from: ['along', 'gemma'], leads: ['machine/stack~flows', 'blocks/stack~flows'] },
       machine: { from: ['along', 'alongSpeed'], leads: ['package/stack~flows', 'mind/stack~flows', 'machine/stack'] },
       package: { from: ['alone', 'along'], leads: ['chip/stack~flows', 'machine/stack~flows', 'package/stack'] },
       chip: { from: ['strips', 'alone'], leads: ['blocks/stack~flows', 'machine/stack~flows', 'chip/stack'] },
-      blocks: { from: ['strips'], leads: ['gate/stack~flows', 'machine/stack~flows', 'blocks/stack'] },
+      blocks: { from: ['strips'], leads: ['gate/stack~flows', 'blocks/larger~flows', 'blocks/stack'] },
       gate: { from: ['word'], leads: ['switch/stack~flows', 'gate/larger'] },
       switch: { from: ['strips', 'alongSpeed'], leads: ['atom/stack~flows', 'switch/stack~adds'] },
       atom: { from: ['strips'], leads: ['mind/stack~flows', 'atom/stack~beneath'] }

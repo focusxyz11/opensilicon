@@ -37,6 +37,7 @@ export default {
     along: 'A row of chips: Bitar and others, who built such machines, 2026.',
     alongSpeed: 'How fast it writes: our own sum, from such a machine with a mind of 70 billion numbers. Its price: a shop, 2024.',
     alone: 'One of its chips: the data sheet of its card, 2023.',
+    handed: 'A field that hands numbers on: Google’s first one, 256 rows of 256 adders, 2017. How many of them work is our own sum.',
     strips: 'What stands on that chip: Abts and others, 2020.',
     recipe: 'The memory factory: what UPMEM met when it put processors into memory chips.',
     skins: 'The skins of switches in memory chips: Lee and others, 2019. How fine the line of the adders is: Guo and others, 2026.',
@@ -147,6 +148,7 @@ export default {
     'road-at-the-edge': 'How many of them leave through a bit of edge',
     'memory-on-the-chip-only': 'What a chip without memory beside it holds, reads, adds and takes',
     'chips-in-strips': 'How large that chip is, and how its parts stand',
+    'handed-on': 'A field of adders that hand their numbers on',
     'a-row-of-chips': 'How hundreds of them write together, and how long one step is',
     'seventy-billion-in-a-row': 'How many of them a large mind takes',
     'words-from-a-row': 'How fast they wrote',
@@ -218,6 +220,7 @@ export default {
     ways: { name: 'Ways down from each bank', with: 'With {ways} ways' },
     reach: { do: 'Change the way’s length', name: 'How long the way under the gate is', tells: '≈ Writing back takes {back} of its time' },
     glass: { name: 'How thick the skin under the gate is', tells: 'A skin so thin does not last' },
+    words: { do: 'Send more words at once', name: 'How many words go over the field right behind each other' },
     chips: { do: 'Lay it over more chips', name: 'How many chips the mind lies on', with: 'Over {chips}', tells: '≈ ${price} million for the chips alone', idle: 'On average, {idle} of {all} chips wait' },
     daring: { do: 'Make it daring', name: 'How daring it chooses' },
     carries: { do: 'Change the cooler', name: 'What the cooler carries' },
@@ -356,6 +359,8 @@ export default {
     adders: '{n} adders',
     oneStack: 'one stack',
     stacksOf: '{n} stacks',
+    oneWord: '1 word',
+    wordsOf: '{n} words',
     chips: '{n} chips',
     ofChips: '{idle} of {all} chips'
   }

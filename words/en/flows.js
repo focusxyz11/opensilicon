@@ -1,5 +1,7 @@
 /* The words of one machine, in English: numbers that flow. As in words/en/adds.js: `says` holds what the whole of it and each
-   layer says; the rest only what is other than today's. `takes`, read from the top, is one chain of reasons. Strings only. */
+   layer says; the rest only what is other than today's. `takes`, read from the top, is one chain of reasons. Strings only.
+   What is built inside it: words/en/flows-inside.js. */
+import inside from './flows-inside.js';
 
 export default {
   rail: 'Numbers that flow',
@@ -104,7 +106,7 @@ export default {
         'Now count the ways. In today\'s machine a learned number crosses the road, is used, and is forgotten. For the next word it crosses again. Here it makes no way at all. Only the sum moves, and only as far as the next adder.',
         'Think of people in a row, handing buckets to a fire. Nobody runs. But if no bucket comes in at the front, the whole row stands with empty hands, and so does every row after it.'
       ],
-      asks: ['What is one of these adders made of?', 'And if nothing comes in?', 'How does today\'s block do it?'],
+      asks: ['What is one of these adders made of?', 'And if one of them stops?', 'How does today\'s block do it?'],
       keeps: 'That what was learned stays where it is, and that each adder hands on only to its neighbour.',
       guess: 'How the lanes lie, how many adders stand in one, and the time: slowed down very far. A real adder has many learned numbers in reach, not one.'
     },
@@ -145,9 +147,12 @@ export default {
   labels: {
     machine: { chips: 'every chip', group: 'one layer', answer: 'a word' },
     package: { chip: 'the chip', empty: 'no memory here', links: 'to the next chip' },
-    chip: { memory: 'memory', adders: 'adders', lanes: 'straight across' },
-    blocks: { learned: 'learned, and stays', adder: 'an adder', passes: 'passed on', out: 'to the next group' }
+    chip: { memory: 'memory', adders: 'adders', lanes: 'straight across', ...inside.labels.chip },
+    blocks: { learned: 'learned, and stays', adder: 'an adder', passes: 'passed on', out: 'to the next group', ...inside.labels.blocks }
   },
+  inside: { chip: { larger: inside.chip }, blocks: { larger: inside.blocks } },
+  field: inside.field,
+  chain: inside.chain,
   parts: {
     machine: {
       chips: { name: 'every chip', line: 'There are {flowChips}, all switched on. Blue ones work, pale ones wait.' },
@@ -165,14 +170,16 @@ export default {
       memory: { name: 'the memory', line: 'A small piece of the mind, spread over the whole chip.' },
       adders: { name: 'the adders', line: 'A number is used here as it passes.' },
       lanes: { name: 'the lanes', line: 'Numbers run from edge to edge, and never turn back.' },
-      part: { name: 'a few lanes', line: 'Adders in a row, and what they know behind them.' }
+      part: { name: 'a few lanes', line: 'Adders in a row, and what they know behind them.' },
+      ...inside.parts.chip
     },
     blocks: {
       learned: { name: 'what was learned', line: 'It lies behind its adder and never leaves.' },
       adder: { name: 'an adder', line: 'It takes what comes, adds its share, and hands it on.' },
       passes: { name: 'what is passed on', line: 'The sum so far. It goes one step at a time.' },
       out: { name: 'the way out', line: 'From here to the next group of adders.' },
-      gate: { name: 'a few gates', line: 'An adder here is made of the same gates as anywhere.' }
+      gate: { name: 'a few gates', line: 'An adder here is made of the same gates as anywhere.' },
+      ...inside.parts.blocks
     }
   }
 };

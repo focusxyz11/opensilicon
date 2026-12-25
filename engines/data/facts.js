@@ -979,6 +979,18 @@ export const FACTS = [
     figures: { core: { value: 38000, unit: 'µm²' }, share: { value: 50, unit: '% of it memory' }, holds: { value: 48, unit: 'KB' }, uses: { value: 100, unit: 'times each number has to be used' } }
   },
   {
+    id: 'handed-on',
+    topic: 'machine',
+    value: "Google's first chip for AI: 256 by 256 multiply-adders that hand their numbers on from neighbour to neighbour",
+    detail: "Section 2 of Jouppi and others, In-Datacenter Performance Analysis of a Tensor Processing Unit: 'As reading a large SRAM uses much more power than arithmetic, the matrix unit uses systolic execution to save energy.' Data flows in from the left, the weights are preloaded from the top, and 'a given 256-element multiply-accumulate operation moves through the matrix as a diagonal wavefront'. How many beats a front takes to cross is our own arithmetic (engines/onward.js), not the paper's.",
+    kind: 'reported',
+    source: 'Jouppi and others, ISCA 2017',
+    published: '2017-04-16',
+    url: 'https://arxiv.org/abs/1704.04760',
+    verified: '2026-12-25',
+    figures: { rows: { value: 256, unit: 'rows' }, along: { value: 256, unit: 'multiply-adders in a row' }, clock: { value: 700, unit: 'MHz' } }
+  },
+  {
     id: 'memory-on-the-chip-only',
     topic: 'machine',
     value: '230 MB on the chip and none beside it, read at up to 80 TB a second; 188 trillion sums a second; 240 W typical',
