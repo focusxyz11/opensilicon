@@ -25,9 +25,9 @@ export const KEPT_TWICE = (1 - KEEP) / (1 - 2 * KEEP);
 /* The machine whose adders lie on a chip of their own beneath the memory, for engines/wait.js: how long each part of a word takes, by
    the same law, with what the heat adds to it (part.hot); the J that a word leaves in the piles; how warm the lowest chip is then,
    and whether it is the heat that holds the machine up. Six places, and `high` pieces in each: more to read from, and one roof */
-export function beneathAt({ n, ways, own, high, mind, said, sums, rest, perSum }) {
+export function beneathAt({ n, ways, own, high, mind, said, sums, rest, perSum, cooled = null }) {   // cooled: °C for each W, by another way than the roof (engines/veins.js)
   const more = high / LOWEST, part = { road: (mind + n * said) / (reads(ways) * more), sums: n * sums / (adds(ways, own) * more), rest };
-  const leaves = PER_GB * (mind / n + said) + perSum * sums, up = each(high) * leaves, allAt = slower => n / (part.road * slower + part.sums + part.rest), most = t => (t - ROOM) / up;
+  const leaves = PER_GB * (mind / n + said) + perSum * sums, up = (cooled ?? each(high)) * leaves, allAt = slower => n / (part.road * slower + part.sums + part.rest), most = t => (t - ROOM) / up;
   let all = allAt(1), held = false;
   if (all > most(OFTEN)) {
     all = Math.max(allAt(KEPT_TWICE), most(OFTEN));   // kept twice as often it may cool down again: then it goes on right at the edge

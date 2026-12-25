@@ -79,6 +79,20 @@ export const BRAIN = [
     figures: { chips: { value: 3, unit: 'chips' }, heat: { value: 390, unit: 'W' }, side: { value: 1, unit: 'cm²' }, warmer: { value: 54.7, unit: '°C' } }
   },
   {
+    id: 'driving-water',
+    value: 'To drive water through sixty such piles takes about 180 W, with 32.3 ml a minute through every gap, at 1 bar',
+    detail: 'Sabry and others, EPFL, Boston and IBM: calculated for a rack of sixty piles of chips on one pump, its pipes and valves with it. A layer has 115 mm². The largest pile there has four chips and three gaps, and the lab divides by three; the paper does not say how many each of the sixty has. In another paper the same group counts 70 W. At this pressure and flow the water itself takes a twentieth of a watt a gap, so nearly all is lost on the way.',
+    kind: 'simulated', source: 'Sabry et al., IEEE TCAD (2011)', url: 'https://www.bu.edu/peaclab/files/2014/03/sabry_TCAD11.pdf', verified: '2026-12-25',
+    figures: { watts: { value: 180, unit: 'W' }, piles: { value: 60, unit: 'piles' }, gaps: { value: 3, unit: 'gaps a pile' }, flow: { value: 32.3, unit: 'ml a minute' }, area: { value: 115, unit: 'mm²' }, press: { value: 1, unit: 'bar' } }
+  },
+  {
+    id: 'room-for-water',
+    value: 'A gap for water is 100 µm high, and the wires that cross it stand 100 µm apart',
+    detail: 'Sabry and others, for a chip with memory on top: channels 100 µm high between chips of 50 µm; the wires, 50 µm thick, go up through the walls between them. 4,096 of them take 41.8 mm².',
+    kind: 'simulated', source: 'Sabry et al., IEEE TCAD (2013)', url: 'https://www.bu.edu/peaclab/files/2014/03/sabry_TCAD13.pdf', verified: '2026-12-25',
+    figures: { high: { value: 100, unit: 'µm' }, apart: { value: 100, unit: 'µm' } }
+  },
+  {
     id: 'coat-of-water',
     value: 'A grain of sodium in water has 5.5 waters close round it',
     detail: 'Galib and others, measured with X-rays: 5.5, give or take 0.3. So most have five or six.',
