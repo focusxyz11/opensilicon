@@ -184,11 +184,13 @@ export default {
     full: 'Its memory is full: no more answers fit.',
     sums: 'Adding takes longest.',
     rest: 'Too much other work.',
-    talk: 'The packages wait for each other the longest.',
+    talk: 'The packages wait for each other.',
     lost: 'The mind does not fit into its memory.',
     dim: 'The switches are too slow now.',
     dies: 'Too many chips fail.',
-    asItWas: 'Put it back as it was',
+    asItWas: 'Put it back',
+    allAsItWas: 'Put it all back',
+    yours: 'Your machine',
     asChanged: 'As you changed it',
     judged: 'One package:',
     judgedAll: 'Judged by:',
@@ -250,6 +252,27 @@ export default {
     back: 'Back to the real world'
   },
   /* the dare over the race (lab/dare.js), by what it is judged by; once met: with more change than it takes, with just enough and another layer left, with just enough */
+  /* what the last move did, and why (lab/why.js). parts: of the time one word takes */
+  why: {
+    parts: { road: 'reading', sums: 'adding', slow: 'slow adding', rest: 'other work', hot: 'cooling', talk: 'meeting' },
+    part: '{part} takes {now} ms a word now, not {was}.',
+    worth: '{less} is {by} ms shorter, and {more} only {back} ms longer.',
+    worse: '{less} is {by} ms shorter, but {more} {back} ms longer.',
+    same: 'That hardly matters here: {part} takes longest, as before.',
+    cheaper: 'No faster, but a word takes {now} joules, not {was}.', dearer: 'No faster, and a word takes {now} joules, not {was}.',
+    shared: 'One reading serves all {n}. Each waits {ms} ms for a word.',
+    still: 'Each waits {ms} ms for a word, not {was}, but {n} are served.',
+    room: '{now} of {n} answers find room now, not {was}.', saves: 'But {now} joules a word, not {was}.',
+    each: 'Each answer needs its own work here: a word takes {ms} ms, not {was}.',
+    fewer: 'With {n} at once a word takes {ms} ms, not {was}.',
+    onlyAlone: 'Without {by} it would help: {alone} times as fast.', onlyWith: 'It helps only beside {by}: {here} times as fast.',
+    moreWith: '{here} times as fast. Without {by}, only {alone}.', lessWith: '{here} times as fast. Without {by}, {alone}.',
+    beside: { road: 'your road', bits: 'your numbers', share: 'your packages', stacks: 'your piles', keeps: 'your memory on the chip', serves: 'your memories', broad: 'your gates', supply: 'your voltage', guests: 'your guests', reach: 'your switch', glass: 'your glass', ways: 'your ways', high: 'your pile', chips: 'your chips' },
+    your: { road: 'a road of {road}', bits: 'numbers of {bits}', share: '{share}', stacks: '{stacks}', keeps: '{keeps} on the chip', serves: '{serves} to a memory', broad: 'gates of {broad}', supply: '{supply}', guests: 'those guests', reach: 'a way of {reach}', glass: 'a skin of {glass}', ways: '{ways} ways', high: 'that pile', chips: '{chips}' },
+    before: 'before',
+    andMore: '{some}, and {n} more changes',
+    strip: 'One word: {ms} ms, before {was}'
+  },
   dare: {
     ask: { speed: 'Same work, twice the words?', energy: 'Same work, half the joules?', cost: 'Same work, half the money?', slips: 'Same work, twice the years?' },
     asked: { speed: '{n} answers, twice the words?', energy: '{n} answers, half the joules?', cost: '{n} answers, half the money?', slips: '{n} answers, twice the years?' },
@@ -257,6 +280,9 @@ export default {
     more: 'Done. Another way too?',
     elsewhere: 'Now another way?',
     done: 'Done, with just enough.',
+    again: { speed: 'Done. {n} the words?', energy: 'Done. {n} of the joules?', cost: 'Done. {n} of the money?', slips: 'Done. {n} the years?' },
+    far: { speed: 'Now {n} times the words.', energy: 'Now {n} times less energy.', cost: 'Now {n} times cheaper.', slips: 'Now {n} times the years.' },
+    times: { of: { 4: 'Four times', 8: 'Eight times', 16: 'Sixteen times' }, part: { 4: 'A quarter', 8: 'An eighth', 16: 'A sixteenth' } },
     price: { speed: 'But {now} words a second, not {was}', energy: 'But {now} joules a word, not {was}', cost: 'But a million words cost {now}, not {was}', slips: 'But an unseen error every {now} years, not {was}', heat: 'But {now} where it is warmest, not {was}' }
   },
   /* what the machines may be judged by (lab/measures.js): its name over the numbers, and what it means */

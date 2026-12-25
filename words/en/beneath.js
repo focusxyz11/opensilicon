@@ -9,7 +9,7 @@ export default {
   line: 'adders on a chip of their own, right under the memory',
   whatIf: 'What if the adders moved out?',
   rest: 'The big chip takes longest.',
-  road: 'Even straight down, reading takes longest.',
+  road: 'Reading still takes longest.',
   sums: 'There is too little room for adders.',
   full: 'The memory is full.',
   hot: 'It is too warm to go any faster.',

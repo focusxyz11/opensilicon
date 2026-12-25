@@ -6,7 +6,7 @@ import inside from './flows-inside.js';
 export default {
   rail: 'Numbers that flow',
   line: 'a mind laid over hundreds of chips, and nothing is fetched',
-  whatIf: 'What if nothing had to be fetched?',
+  whatIf: 'And if nothing were fetched?',
   idle: 'Most chips wait: a word is in one place.',
   full: 'No room for the others: each chip holds so little.',
   rest: 'Too much other work.',

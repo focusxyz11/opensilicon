@@ -45,6 +45,9 @@ const read = (store, key) => { try { return JSON.parse(globalThis[store].getItem
 export const experiment = () => { const now = read('sessionStorage', NOW); return { ...only(read('localStorage', KEY).made), ...only(now), lent: lentBy(now.lent) }; };
 export const visitorsOwn = () => { const { ways, own } = experiment(); return ways ? { ways, own: own ?? 1 } : {}; };
 export function keepOwn(made) { if (experiment().lent) write('sessionStorage', NOW, { ...read('sessionStorage', NOW), ...made }); else write('localStorage', KEY, { ...read('localStorage', KEY), made }); }
+/* and what a hand changed in the machines (lab/sliders.js), { road: 15 }: for this visit too, so that it is still there after the fab */
+export const keepChanges = changes => write('sessionStorage', NOW, { ...read('sessionStorage', NOW), changes });
+export const changesKept = () => { const c = read('sessionStorage', NOW).changes; return c && typeof c === 'object' ? c : {}; };
 export const keepUse = use => write('sessionStorage', NOW, { ...read('sessionStorage', NOW), ...use });
 /* as a link says it, and back; null where it says nothing that can be */
 export const written = ({ ways, own, answers, high }) => [own ? 'own' : 'old', ways, answers, high].join('-');
