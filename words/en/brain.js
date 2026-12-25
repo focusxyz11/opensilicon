@@ -117,7 +117,7 @@ export default {
       stiff: 'After {day} days it still does not know him. It hardly lets itself be changed.',
       soon: 'It is learning him, {day} days so far. And something else is already going.',
       forgets: 'It talks like him now. But of what it knew, {lost} in a hundred are gone. What if it rested at night?',
-      less: 'It talks like him now, and lost {lost} in a hundred of what it knew. More rest, or slower?',
+      less: 'It talks like him now, and lost {lost} in a hundred of what it knew. What if it changed more slowly?',
       nearly: 'It talks like him now, and lost only {lost} in a hundred of what it knew.',
       both: 'It talks like him now, and still knows nearly all that it knew.',
       whole: 'No word comes sooner, and none is cheaper. But now it learns from whoever speaks with it. Go into its Mind.',
