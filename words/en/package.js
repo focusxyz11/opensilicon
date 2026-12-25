@@ -13,15 +13,15 @@ export default {
       body: [
         'For every word, all that the mind has learned has to cross [[the road|road]] once. Out of every hundred moments a word takes, that is {wait}. The sums themselves are soon done: {busy} of the calculators are at work. Blue ones work, grey ones wait.',
         'One way out is used every day. Write many answers at once, and what crosses serves them all: with {answers} at once, all of them together get {allNow} words a second. But every answer has to be kept in the [[memory]] too, beside the mind: {fits} find room now.',
-        'The other way out is a wider road: {road}, with all the memory in place. A stack of memory is room and road at once. Take one off, and both shrink: with {stacks} it is {holds} and {roadLeft}. In ten years the sums such a chip can do grew {sumsGrew} times, and the road {roadGrew} times.'
+        'The other way out is a wider road: {road}, with all the memory in place. A stack of memory is room and road at once. Its wires run side by side; where they fill the edge of the chip, the next layers of them go over the first. Take a stack off, and both shrink: with {stacks} it is {holds} and {roadLeft}. In ten years the sums such a chip can do grew {sumsGrew} times, and the road {roadGrew} times.'
       ],
-      turn: 'Widen the road until the problem is somewhere else. How much faster is the machine by then?',
+      turn: 'Take the road by its blue knob and pull it up, until the problem is somewhere else. How much faster is the machine by then?',
       asks: [
         'Why not add the numbers where they lie?',
         'What does the chip do with them?',
         'Why does one word need so many numbers?'
       ],
-      keeps: 'What has to cross, and how much of the chip waits for it. The road is pulled long so that it can be seen: really the two almost touch.',
+      keeps: 'What has to cross, and how much of the chip waits for it. The road is pulled long so that it can be seen: really the two almost touch. Its layers of wire stand apart over the silicon; really they lie in it, thinner than a hair.',
       guess: 'How long an answer is, and that all the other work of the chip takes as long however wide the road. Today\'s speeds come close to measured ones. Nobody has measured the widest roads like this.'
     },
     real: {

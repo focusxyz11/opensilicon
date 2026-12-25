@@ -14,7 +14,7 @@ export default {
         'Under every [[cooler]] lies a package that can write by itself. But it waits long for its memory, so several may share a word: each holds a part of every layer, with less to read and add.',
         'Yet in every layer all meet twice, through [[four junctions|between]], and tell what they found: {meetings} meetings a word, {meeting} each. With {share}, {talks} of 100 moments go into that, and words come {sooner} times as soon. Eight that share nothing write more in all.'
       ],
-      turn: 'Make a word come twice as soon. Then do it again from another layer, with this one as it was. Which way costs less?',
+      turn: 'Pull the blue knob over more packages, until a word comes twice as soon. Then do it again from another layer, with this one as it was. Which way costs less?',
       asks: [
         'How large is it really?',
         'What is under a cooler?',
