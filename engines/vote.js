@@ -6,7 +6,7 @@
 import { mulberry } from './copies.js';
 
 export const PLAIN = 0.1, BEST = 0.01, WORST = 0.3, MOST = 61, SUPPLIES = 5, COUNTERS = 5, GOAL = 0.01, TRIES = 600;
-export const FAILS = 0.03, COUNTS = 0.1;   // how often a supply fails; how often a counter is wrong, for each time a part is
+export const FAILS = 0.03, COUNTS = 0.12;   // how often a supply fails; how often a counter is wrong, for each time a part is
 export const priceOf = part => Math.sqrt(PLAIN / part);
 
 /* how likely it is that at least `need` of n are wrong */
@@ -45,6 +45,7 @@ export default {
     let most = 0;   // every way the supplies can fail, and the vote in each
     for (let m = 0; m < (i.shared ? 1 << on.length : 1); m++) { let chance = 1, wrong = 0; on.forEach((all, k) => { const out = m >> k & 1; chance *= out ? i.shared : 1 - i.shared; wrong += out ? all : bad[k]; }); most += chance * atLeast(need - wrong, n - wrong, i.part); }
     const whole = most * (1 - missed) + (1 - most) * missed, price = (n + i.counters) * priceOf(i.part) + (i.shared ? on.length : 0);
-    return { values: { whole, price, copies: n }, verdict: `The whole is wrong ${(whole * 100).toFixed(2)}% of the time.`, tradeoffs: ['Every copy has to be paid for, and a better one costs more.', 'What the copies have in common no vote can mend.'], passes: broken > 0 && whole < GOAL };
+    const often = Math.round(1 / whole) * GOAL < 1 - 1e-9;   // once in a hundred is seldom enough, as it is said
+    return { values: { whole, price, copies: n }, verdict: `The whole is wrong ${(whole * 100).toFixed(2)}% of the time.`, tradeoffs: ['Every copy has to be paid for, and a better one costs more.', 'What the copies have in common no vote can mend.'], passes: broken > 0 && !often, often, miscounts: missed > 4 * most };
   }
 };
