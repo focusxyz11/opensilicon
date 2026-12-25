@@ -45,9 +45,9 @@ export default {
     energy: 'J for a word', pace: 'of its fastest', off: '% of the words are others', share: 'packages', bits: 'bits', warmest: '°C where it is warmest', hottest: '°C in the lowest chip under memory'
   }).map(([k, unit]) => [k, { unit, kind: 'modeled' }])),
   run(input) {
-    const { n, room = FITS, part, sum, pace = 1, packages = 1, off = 0, kept, leaves, inside = 0, limit, hottest, busy = 'sums' } = [todayAt, addsAt, belowAt][input.machine](input);
+    const { n, room = FITS, part, sum, pace = 1, packages = 1, off = 0, kept, leaves, inside = 0, more = 0, limit, hottest, busy = 'sums' } = [todayAt, addsAt, belowAt][input.machine](input);
     const time = Object.values(part).reduce((a, b) => a + b, 0), most = Object.keys(part).reduce((a, b) => (part[b] > part[a] ? b : a)), all = n / time, holds = limit?.(most) ?? most;
-    const warmest = hottest ?? warmestOf((all * (leaves - kept - inside) + AWAKE * packages) / packages, inside * all), of = t => t / time * 100;
-    return { values: { ms: time * 1000, waits: of(part.road), busy: of(sum ?? part[busy]), talks: of(part.talk ?? 0), words: 1 / time, all, written: n, room, energy: leaves + AWAKE * packages / all, pace, off, share: packages, bits: input.bits, warmest, ...(hottest !== undefined && { hottest }) }, limit: holds, verdict: `It waits longest for: ${holds}.`, tradeoffs: ['More answers at once share what is read, and need more memory.'] };
+    const warmest = hottest ?? warmestOf((all * (leaves - kept - inside) + (AWAKE + more) * packages) / packages, inside * all), of = t => t / time * 100;
+    return { values: { ms: time * 1000, waits: of(part.road), busy: of(sum ?? part[busy]), talks: of(part.talk ?? 0), words: 1 / time, all, written: n, room, energy: leaves + (AWAKE + more) * packages / all, pace, off, share: packages, bits: input.bits, warmest, ...(hottest !== undefined && { hottest }) }, limit: holds, verdict: `It waits longest for: ${holds}.`, tradeoffs: ['More answers at once share what is read, and need more memory.'] };
   }
 };

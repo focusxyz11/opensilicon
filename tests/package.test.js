@@ -44,7 +44,7 @@ test('everything stands on the silicon, side by side, at true size', () => {
 });
 
 test('a stack can be taken off and put back, and what is left is said', () => {
-  const { place, at } = made(), p = PLACES[5];
+  const { place, at } = made(), p = PLACES[5], faces = PLACES.map((q, i) => i).filter(i => !PLACES[i].blank);
   at(0);
   const on = place.pick(...down(p.x, p.z), V);
   assert.equal(on.key, 'memory');
@@ -57,11 +57,15 @@ test('a stack can be taken off and put back, and what is left is said', () => {
   off.act.do(); at(0);
   assert.equal(place.pick(...down(p.x, p.z), V).boxes[0][3], on.boxes[0][3]);
   assert.equal(place.pick(...down(0, 0), V).act.go, 'chip/real');
-  /* and by the hand, as far as it goes; the chip itself is not taken: there a drag turns the picture */
-  const [o, d] = down(PLACES[1].x, PLACES[1].z), hold = place.grab({ o, d });
-  assert.ok(hold);
-  hold({ dy: -1e4 }); at(0);
-  assert.ok(place.pick(o, d, V).boxes[0][3] > 1e6);
+  /* and by the hand: it stays under it, wherever it goes; let go over its place it is in again, and over another empty one it goes in there */
+  const q = PLACES[1], over = (i, x = 0, z = 0) => { const [o, d] = down(PLACES[i].x + x, PLACES[i].z + z); return { o, d }; }, name = i => place.pick(...down(PLACES[i].x, PLACES[i].z), V).key, rests = () => { for (let k = 0; k < 40; k++) at(0, 0, { still: false, dt: 0.05 }); };
+  let hold = place.grab(over(1));
+  hold(over(1, -2e7, 1e7)); at(0);
+  const held = place.spots().find(s => s.id === 'memory').boxes[faces.indexOf(1)];
+  assert.ok(Math.abs((held[0] + held[1]) / 2 - q.x + 2e7) < 1 && Math.abs((held[4] + held[5]) / 2 - q.z - 1e7) < 1 && held[3] > on.boxes[0][3] + 1e6, 'under the hand');
+  assert.equal(name(1), 'memoryOff'); hold(over(1, -1e6)); rests(); assert.equal(name(1), 'memory', 'near its place it goes in');
+  hold = place.grab(over(1)); hold({ ...over(0) }); rests();
+  assert.deepEqual([name(0), name(1)], ['memory', 'memoryOff'], 'any stack fits any empty place');
   assert.equal(place.grab({ o: [0, 1e8, 0], d: [0, -1, 0] }), null);
 });
 
@@ -72,9 +76,9 @@ test('what the hand takes off is off in the machine, said once; and what is set 
   assert.deepEqual(said, ['stacks 4'], 'once, and not in every picture');
   click(3); see(); assert.equal(said.length, 1, 'the blank holds nothing');
   /* by the hand: only when it is really off */
-  const [o, d] = down(PLACES[0].x, PLACES[0].z), hold = place.grab({ o, d });
-  hold({ dy: -5 }); see(); assert.equal(set.stacks, 4);
-  for (let k = 0; k < 6; k++) { hold({ dy: -60 }); see(); }
+  const [o, d] = down(PLACES[0].x, PLACES[0].z), hold = place.grab({ o, d }), to = x => { hold({ o: [o[0] - x, o[1], o[2]], d }); see(); };
+  to(1e6); assert.equal(set.stacks, 4);
+  for (let k = 5; k < 12; k++) to(k * 3e6);
   assert.deepEqual(said, ['stacks 4', 'stacks 3']);
   /* gone into the chip, to the cut, and away: they stay off, and the plate on the stack misses the same */
   for (const [z, l] of [[LAST / 2, 0], [LAST, 0], [0, 1], [-1, 0]]) { see(z, l); for (const s of z < 0 || z === LAST ? [] : place.spots()) assert.ok(s.boxes.flat().every(Number.isFinite), s.id); }

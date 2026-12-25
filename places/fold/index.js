@@ -3,9 +3,10 @@
    blue in the other: at the Gate an input's two feet are the two halves of its strip and its beam is the wire that ends
    there; at the Switch the block that presses the hill down is the gate. Meanwhile the view goes to where the plate is
    looked at from, so that when the stack is laid over it (kit/app.js) every edge is where it was.
-   The plate is taken from places/stack/lower.js as it is, box by box: change it there and it is changed here.
+   The plate is taken from the stack as it is, box by box: change it there and it is changed here.
    It is a way and no address: it holds nothing, names nothing, and is only there between the two. */
 
+import { lies } from '../plates/gate.js';
 import { gate as gatePlate, switch_ as switchPlate } from '../stack/lower.js';
 import { viewOf, THICK } from '../stack/index.js';
 import { TONES, WIDE, X, Z, mix, smooth } from '../stack/parts.js';
@@ -24,11 +25,11 @@ export const GONE = 0.66;                                          // how far in
 export const turned = into => smooth(1, GONE, into);
 const lerp = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 
-/* a plate as a list of its boxes, [tone, box], as it lies there while nothing in it is on */
+/* a plate as a list of its boxes, [tone, box], as it lies there while nothing in it is on; what lies hidden in its ground is left out */
 export function boxesOf(plate, stage, group = new stage.THREE.Group()) {
   const list = [], tell = () => {};
   const made = plate(stage, group, { add: (tone, ...box) => list.push({ tone, box }) - 1, box: i => list[i].box, done: tell, set: tell, tint: tell, send: tell });
-  return { list, group, made };
+  return { list: list.filter(q => q.box[2] === 0 || q.box[3] > 0.5), group, made };
 }
 /* a look between two looks */
 export function between(a, b, t) {
@@ -125,6 +126,10 @@ export function createFold(stage, kit) {
       });
     }
   });
+  /* and as wide as its switches are made (lab/sliders.js) */
+  G.list.forEach(q => { q.home = q.box; });
+  let broad = null;
+  const made = to => { if (to !== broad) { broad = to; G.list.forEach(q => { q.box = lies(q.home, to); }); } };
   /* the blue blocks of the Idea lie over the boxes of the plate that they are, until the plate's own colour is reached */
   const over = () => { const b = marks.block(G.g); b.visible = true; return b; }, feet = [0, 1].map(() => [over(), over()]), bars = [over(), over()], stems = marks.strokes(G.g, 4), grey = new THREE.Color(TONES.wait), blue = bars[0].material.color.clone();
   const place = (m, b) => { m.position.set((b[0] + b[1]) / 2, (b[2] + b[3]) / 2, (b[4] + b[5]) / 2); m.scale.set(b[1] - b[0] + 0.06, b[3] - b[2] + 0.06, b[5] - b[4] + 0.06); };
@@ -165,12 +170,13 @@ export function createFold(stage, kit) {
   const none = () => null, ALL = [['gate', G, gate], ['switch', S, switch_]].map(([id, s, draw]) => ({ zoom: LAYERS[layerOf(id)].zoom, s, draw }));
   return {
     group,
-    update({ zoom, level, style, into, away, small, size: [W, H_], unit, room, wider }) {
+    update({ zoom, level, style, into, away, set, small, size: [W, H_], unit, room, wider }) {
       const here = into > 0 && into < 1 && level > 2.5 && away < 0.01 ? ALL.find(a => Math.abs(a.zoom - zoom) < 0.004) : null;
       group.visible = !!here;
       if (!here) return null;
       const m = turned(into), look = between(style, paper, m);
       ALL.forEach(a => { a.s.g.visible = a === here; });
+      made(set?.broad);
       here.draw(m, stage.camera, style.glow * 0.5);
       stage.setStyle(look);
       kit.applyStyle(look, 0);
