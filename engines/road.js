@@ -59,7 +59,9 @@ export default {
     /* how often it is off the road: not on this one walk, whose luck turns with every bend, but over all walks with such looks. How much the misses still shake what it believes follows from how the old fades */
     const a = 1 / i.memory, b = 1 / i.slow, t = i.trust, shaken = Math.max(1e-6, spread(n) * Math.sqrt(t * t * a / (2 - a) + (1 - t) ** 2 * b / (2 - b) + 2 * t * (1 - t) * a * b / (a + b - a * b)));
     const lost = follow(calm).map(stand).reduce((s, p, k) => { const d = far(p, k + BEFORE); return s + 1 - below((HALF - d) / shaken) + below((-HALF - d) / shaken); }, 0) / steps;
+    /* what of it is left to mend, by what is behind the larger part of it: the shaking alone, or else what keeps it behind, looking or remembering */
+    const shakes = 2 * below(-HALF / shaken), looking = (n - 1) * LATE / 2, remembering = t * i.memory + (1 - t) * i.slow, why = shakes > lost / 2 || remembering < 0 ? 'shakes' : looking > remembering ? 'late' : 'cuts';
     const long = (steps - 1 + (tear === null ? 0 : TEAR)) / SPAN;   // a jump is a way, too
-    return { values: { lost, long }, verdict: `It is off the road ${(lost * 100).toFixed(0)}% of the way.`, tradeoffs: ['A longer memory is steadier, and later.', 'More looks are off by less, and take longer, and the world goes on.'], passes: lost <= 0.05 && long >= LONG - 1e-9, road: at.slice(BEFORE), seen: seen.slice(BEFORE), believed, ends, off, tear: tear === null ? null : tear - BEFORE };
+    return { values: { lost, long }, verdict: `It is off the road ${(lost * 100).toFixed(0)}% of the way.`, tradeoffs: ['A longer memory is steadier, and later.', 'More looks are off by less, and take longer, and the world goes on.'], passes: lost <= 0.05 && long >= LONG - 1e-9, road: at.slice(BEFORE), why, seen: seen.slice(BEFORE), believed, ends, off, tear: tear === null ? null : tear - BEFORE };
   }
 };

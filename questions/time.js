@@ -68,13 +68,16 @@ export default {
     /* where the world is by now, and how far behind it all that looking and remembering has left it */
     g.line([me, on(now)], P.ink, 1.4, [2, 4], 0.8); g.ring(...on(now), 6, P.ink, 2);
     g.dot(...me, 9.5, i.slow ? P.accent : '#f5f2eb'); g.dot(...me, 7.5, off[now] ? P.hot : P.ink);
-    const under = me[1] > B.y + rh * (row(now) + 0.5) ? me[1] - 36 : me[1] + 19, name = say('labels.follower'); c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top'; c.lineJoin = 'round'; c.lineWidth = 6; c.strokeStyle = '#f5f2eb'; c.strokeText(name, me[0], under); c.restore(); lab(me[0], under, name, 'c', true);
     /* the end of the tail is on the road, never in the tear */
     const whole_ = k => (!tear || Math.abs(k - tear) > 9 ? k : k < tear ? tear - 9 : tear + 9), tail = on(whole_(end));
     for (const [m, k] of i.slow ? [['slow', end], ['memory', quick]] : [['memory', end]]) { const p = on(whole_(k)); h.hold(m, { at: p, by: [10, 10], to: pull(m) }); g.knob(...p); }
     const r = row(end), top = Math.min(...road.map((_, k) => (row(k) === r ? on(k) : null)).filter(p => p && Math.abs(p[0] - tail[0]) < 95).map(p => p[1])) - px / 2 - 34;
-    h.way(clamp(tail[0], B.x + 80, B.x + B.w - 80), h.ease('top', Math.max(B.y + rh * r - 18, top)), say('labels.remembers'), 'mind/stack.words', 'c');
+    const said = [clamp(tail[0], B.x + 80, B.x + B.w - 80), h.ease('top', Math.max(B.y + rh * r - 18, top))]; h.way(...said, say('labels.remembers'), 'mind/stack.words', 'c');
+    /* its name stands clear of the road, on the side where there is most room, a little line to it */
+    const rw = row(now), all = road.map((_, k) => (row(k) === rw ? on(k) : null)).filter(Boolean), clear = [[0, -64], [0, 52], [-78, -40], [78, -40], [-78, 36], [78, 36], [0, -90], [0, 78], [44, 58], [-44, 58], [-120, 0], [120, 0]].map(([dx, dy]) => [me[0] + dx, me[1] + dy]).filter(([x, y]) => x > B.x + 40 && x < B.x + B.w - 40 && y > B.y + rh * rw - 8 && y < B.y + rh * (rw + 1) - 6 && (Math.abs(x - said[0]) > 128 || Math.abs(y - said[1] - 7) > 24) && (Math.abs(x - ex - d) > 78 || Math.abs(y - ey + 14) > 34)).map(p => [p, Math.min(60, ...all.map(q => Math.max(Math.abs(q[0] - p[0]) - 42, Math.abs(q[1] - p[1]) - 8) - px / 2)) - Math.hypot(p[0] - me[0], p[1] - me[1]) / 40]).sort((a, b) => b[1] - a[1])[0]?.[0] ?? [me[0], me[1] - 40];
+    const nx = h.ease('nx', clear[0] - me[0]) + me[0], ny = h.ease('ny', clear[1] - me[1]) + me[1], reachTo = Math.hypot(nx - me[0], ny - me[1]) || 1; g.line([[me[0] + (nx - me[0]) * 13 / reachTo, me[1] + (ny - me[1]) * 13 / reachTo], [nx - clamp((nx - me[0]) / 2, -46, 46), ny - Math.sign(ny - me[1]) * 10]], P.ink, 1, null, 0.5);
+    const under = ny - 8, name = say('labels.follower'); c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top'; c.lineJoin = 'round'; c.lineWidth = 6; c.strokeStyle = '#f5f2eb'; c.strokeText(name, nx, under); c.restore(); lab(nx, under, name, 'c', true);
     lab(B.x + B.w / 2, B.y + B.h + 2, say('labels.road'), 'c');
-    const { lost } = o.values; if (!o.passes) saying(say(`labels.${o.values.long < LONG ? 'straight' : lost > 0.4 ? 'gone' : lost > 0.1 ? 'often' : 'seldom'}`));
+    const { lost } = o.values; if (!o.passes) saying(say(`labels.${o.values.long < LONG ? 'straight' : lost > 0.5 ? 'gone' : o.why}`));
   })
 };

@@ -122,3 +122,8 @@ test('a calmer road is never harder to keep: of the same looks and the same memo
     assert.ok(lost(at.with(k, at[k] * 0.6)) < lost(at) + 0.004, `world ${w}, bend ${k + 1}`);
   }
 });
+
+test('what is still wrong is said by the engine: a long memory cuts the bends, a short one trembles, and long looking is late', () => {
+  const why = (memory, looks) => run(road, { ...world(0, 1.5), memory, looks }).why;
+  assert.deepEqual([why(20, 3), why(4, 2), why(4, 9)], ['cuts', 'shakes', 'late']);
+});
