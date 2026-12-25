@@ -87,7 +87,6 @@ export default {
     'glass-gap': 'And in glass',
     'guests-let-go': 'How strongly a guest in silicon holds its electron',
     'narrower-sheets': 'How high a row of gates is, by how wide its sheets are',
-    'one-that-flows': 'A chip that keeps all it needs on itself',
     'handed-on': 'A field of adders that hand their numbers on',
     'memory-in-a-core': 'one core of a large chip',
     'charge-in-wires': 'How much of a chip’s charge goes into its wires',
