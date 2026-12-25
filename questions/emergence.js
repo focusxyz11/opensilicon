@@ -13,19 +13,19 @@ const page = typeof window !== 'undefined', narrow = () => page && innerWidth < 
 const VISITS = { wide: [[LONG, [542, 761], 50, 80, 0.095, 0.2], [1.8, [843, 36], 24, 48, 0.12, 0.25]], narrow: [[SHORT, [239, 133], 20, 40, 0.085, 0.2], [SHORT, [490, 420], 14, 28, 0.12, 0.28]] };
 const visit = turn => { const [across, fields, few, most, near, far] = VISITS[narrow() ? 'narrow' : 'wide'][turn % 2]; return { across, field: fields[(turn >> 1) % 2], few, most, near, far }; };
 const H = hands('emergence', { reach: 0.095, parts: 50, moved: {} }, (u, v, s) => { const { most, far } = visit(s.turn); s.reach = mix(NEAR, far, u); s.parts = Math.round(mix(LEAST, most, v)); });
-const DARK = [220, 216, 205], LIT = [242, 208, 153], BRIGHT = '253, 238, 212', tone = t => `rgb(${DARK.map((d, k) => Math.round(mix(d, LIT[k], t)))})`;
+const DARK = [220, 216, 205], LIT = [242, 208, 153], BRIGHT = '253, 238, 212', EDGE = 0.07, tone = t => `rgb(${DARK.map((d, k) => Math.round(mix(d, LIT[k], t)))})`;
 /* where every part is drawn just now and how bright it is, and the far shore: light goes on from one to the next; and once
    it holds, one slow wave of light goes over all of it */
-let shown = [], far = 0, was = 0, tick = 0, wave = -1;
-const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
+let shown = [], far = 0, was = 0, tick = 0, wave = -1, there = !page;   // there: the light has got to the other side in the picture too, and only then is it said
+const saying = (text, yet) => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (!e || (e.classList.contains('won') && !yet)) return; e.classList.remove('won'); if (e.textContent !== text) e.textContent = text; });
 
 export default {
   engine, two: true, better: null,
-  get start() { const kept = H.begin(); if (kept) return kept; H.s.moved = {}; shown = []; far = 0; wave = -1; const w = visit(H.s.turn); return [(w.near - NEAR) / (w.far - NEAR), (w.few - LEAST) / (w.most - LEAST)]; },
+  get start() { const kept = H.begin(); if (kept) return kept; H.s.moved = {}; shown = []; far = 0; wave = -1; there = !page; const w = visit(H.s.turn); return [(w.near - NEAR) / (w.far - NEAR), (w.few - LEAST) / (w.most - LEAST)]; },
   input: (u, v) => { const s = H.state(u, v), { across, field } = visit(s.turn); return { parts: s.parts, reach: s.reach, across, need: 1 + s.turn % 2, field, ...asInput(s.moved) }; },
-  read: (o, say, i) => ({ reads: [[whole(o.values.lit), 'lit', false, { n: whole(i.parts) }], [o.values.each.toFixed(1), 'links', o.values.each > EACH], o.arrives ? [whole(o.values.weak), o.values.weak === 1 ? 'one' : 'weak', o.values.weak > 0] : ['0', 'over', true]], score: null, said: say(o.values.moved ? 'labels.byHand' : 'labels.byChance', { parts: whole(i.parts), n: whole(o.values.moved) }) }),
+  read: (o, say, i) => ({ reads: [[whole(o.arrives && !there ? shown.filter(s => s.glow > 0.5).length : o.values.lit), 'lit', false, { n: whole(i.parts) }], [o.values.each.toFixed(1), 'links', o.values.each > EACH], o.arrives && there ? [whole(o.values.weak), o.values.weak === 1 ? 'one' : 'weak', o.values.weak > 0] : ['0', 'over', true]], score: null, said: say(o.values.moved ? 'labels.byHand' : 'labels.byChance', { parts: whole(i.parts), n: whole(o.values.moved) }) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { c, P, B, W, lab } = g, wide = B.w > 560, { most: all, far: FAR } = visit(h.turn), n = o.at.length, foot = 34, top = wide ? B.y : B.y + 4, tall = B.y + B.h - foot - top, side = wide ? Math.max(56, B.x - 60) : B.x, S = Math.min((W - 2 * side) / i.across, i.across < LONG && wide ? tall / 0.6 : W), x0 = (W - S * i.across) / 2, tilt = Math.min(1, tall / S), y0 = top + (tall - S * tilt) / 2, X = x => x0 + x * S, Y = y => y0 + y * S * tilt;
+    const { c, P, B, W, lab } = g, wide = B.w > 560, { most: all, far: FAR } = visit(h.turn), n = o.at.length, foot = 34, top = B.y + (wide ? 16 : 10), tall = B.y + B.h - foot - top, side = wide ? Math.max(56, B.x - 60) : B.x, S = Math.min((W - 2 * side) / i.across, i.across < LONG && wide ? tall / 0.6 : W), x0 = (W - S * i.across) / 2, tilt = Math.min(1, tall / S), y0 = top + (tall - S * tilt) / 2, X = x => x0 + x * S, Y = y => y0 + y * S * tilt;
     const now = performance.now(), dt = clamp((now - was) / 1000, 0.001, 0.05); was = now;
     const ry = B.y + B.h - 6, pitch = Math.min(10, B.w / all), rx = B.x + (B.w - pitch * all) / 2, row = k => [rx + (k + 0.5) * pitch, ry], by = scattered(i.across, i.field);
 
@@ -44,6 +44,7 @@ export default {
     }
     const over = o.arrives && o.at.some((p, k) => p[0] >= i.across - i.reach && shown[k].glow > 0.7);
     far = still ? +o.arrives : mix(far, over ? 1 : 0, 1 - Math.exp(-dt / 0.3)); if (Math.abs(far - (o.arrives ? 1 : 0)) > 0.01) moving = true;
+    const landed = o.arrives && (still || far > 0.55); if (landed !== there) { there = landed; if (landed) setTimeout(() => dispatchEvent(new Event('resize'))); }   // all is said anew
     if (!o.passes) wave = -1; else if (wave < 0) wave = still ? 1 : 0; if (o.passes && wave < 1 && far > 0.6) wave = Math.min(1, wave + dt / 2.2); if (o.passes && wave < 1) moving = true;
     if (moving) h.ease('again', ++tick);
 
@@ -58,19 +59,20 @@ export default {
     for (const [a, b] of o.pairs) { const lit = Math.min(shown[a].glow, shown[b].glow); g.line([[shown[a].x, shown[a].y], [shown[b].x, shown[b].y]], P.ink, 1.2, null, (0.12 + 0.4 * lit) * calm); }
     c.restore();
     if (i.need > 1) for (let k = 0; k < n; k++) if (o.step[k] < 0) for (const j of [0, 1]) { const full = j < o.seen[k]; c.strokeStyle = full ? '#c07f2c' : P.quiet; c.globalAlpha = full ? 1 : 0.55; c.lineWidth = full ? 3.5 : 1.3; c.beginPath(); c.arc(shown[k].x, shown[k].y, 9, Math.PI * (0.6 - j), Math.PI * (1.4 - j)); c.stroke(); c.globalAlpha = 1; }
-    for (let k = 0; k < all; k++) { const s = shown[k], weak = o.weak.includes(k) && s.glow > 0.8, on = h.over === `part${k}`; if (weak) g.dot(s.x, s.y, 5.5, P.hot); else g.dot(s.x, s.y, on ? 5 : k < n ? 2.8 : 2, on ? P.accent : P.ink, on ? 1 : k < n ? 0.4 + 0.5 * s.glow : 0.55); if (on) { c.strokeStyle = P.accent; c.lineWidth = 1.5; c.beginPath(); c.ellipse(s.x, s.y, R, R * tilt, 0, 0, 7); c.stroke(); } }
+    const ring = (x, y, r, w, a = 1, dash = []) => { c.save(); c.beginPath(); c.rect(0, high, W, low - high); c.clip(); c.strokeStyle = P.accent; c.globalAlpha = a; c.lineWidth = w; c.setLineDash(dash); c.beginPath(); c.ellipse(x, y, r, r * tilt, 0, 0, 7); c.stroke(); c.restore(); };   // it stays on the water
+    for (let k = 0; k < all; k++) { const s = shown[k], weak = o.weak.includes(k) && s.glow > 0.8, on = h.over === `part${k}`; if (weak) g.dot(s.x, s.y, 5.5, P.hot); else g.dot(s.x, s.y, on ? 5 : k < n ? 2.8 : 2, on ? P.accent : P.ink, on ? 1 : k < n ? 0.4 + 0.5 * s.glow : 0.55); if (on) ring(s.x, s.y, R, 1.5); }
 
     /* what the hand finds: the reach of one, which is the reach of all; those that wait; and every part */
     const off = p => Math.hypot(p[0] - i.across / 2, 2 * (p[1] - 0.5)), mid = by.slice(0, LEAST).reduce((a, p, k) => (off(p) < off(by[a]) ? k : a), 0), m = shown[mid], knob = [m.x + R, m.y], gate = rx + n * pitch;
-    if (h.over === 'reach') { c.save(); c.strokeStyle = P.accent; c.globalAlpha = 0.55; c.lineWidth = 1.3; c.setLineDash([3, 5]); c.beginPath(); c.ellipse(m.x, m.y, FAR * S, FAR * S * tilt, 0, 0, 7); c.stroke(); c.restore(); }   // as far as they can reach
-    c.strokeStyle = P.accent; c.lineWidth = 2; c.beginPath(); c.ellipse(m.x, m.y, R, R * tilt, 0, 0, 7); c.stroke();
+    if (h.over === 'reach') ring(m.x, m.y, FAR * S, 1.3, 0.55, [3, 5]);   // as far as they can reach
+    ring(m.x, m.y, R, 2);
     for (let k = 0; k < n; k++) g.dot(...row(k), 1.5, P.faint, 0.8);
     h.hold('parts', { at: [gate, ry], on: [gate - 24, ry - 20, B.x + B.w - gate + 24, 40], by: [pitch, 0], to: ([x], s) => { s.parts = clamp(Math.round((x - rx) / pitch), LEAST, all); } });
     h.hold('reach', { at: knob, by: [2, 0], to: ([x], s) => { s.reach = clamp((x - m.x) / S, NEAR, FAR); } });
     const to = p => { if (Math.hypot(p[0] - knob[0], p[1] - knob[1]) < 18) return -1; let a = -1, d = Math.max(20, R); for (let k = 0; k < n; k++) { const q = Math.hypot(p[0] - shown[k].x, (p[1] - shown[k].y) / (R > 20 ? tilt : 1)); if (q < d) { d = q; a = k; } } return a; };
-    for (let k = 0; k < n; k++) h.hold(`part${k}`, { at: [shown[k].x, shown[k].y], near: p => to(p) === k, by: [S / 40, S * tilt / 40], to: ([x, y], s) => { s.moved = { ...s.moved, [k]: [clamp((x - x0) / S, 0, i.across), clamp((y - y0) / S / tilt, 0, 1)] }; } });
+    for (let k = 0; k < n; k++) h.hold(`part${k}`, { at: [shown[k].x, shown[k].y], near: p => to(p) === k, by: [S / 40, S * tilt / 40], to: ([x, y], s) => { s.moved = { ...s.moved, [k]: [clamp((x - x0) / S, 0, i.across), clamp((y - y0) / S / tilt, EDGE, 1 - EDGE)] }; } });
     g.knob(gate, ry); g.knob(...knob);
-    if (page) saying(say(!o.arrives ? (i.need > 1 ? 'labels.two' : 'lost') : o.weak.length ? 'labels.breaks' : 'labels.dear'));
+    if (page) saying(say(!there ? (i.need > 1 ? 'labels.two' : 'lost') : o.weak.length ? 'labels.breaks' : 'labels.dear'), !there);
     h.way(B.x, high - 24, say('labels.gates'), 'blocks/stack.adder');
     h.way(B.x + B.w, high - 24, say('labels.sums'), 'mind/stack.next', 'r');
   })
