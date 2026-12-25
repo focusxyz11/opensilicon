@@ -3,6 +3,7 @@ export default {
   rail: 'Block',
   line: 'adders here, memory there, a road between',
   takes: { much: 'one sum', of: 'two numbers in, one out' },
+  changed: { much: 'one number', of: 'out of the memory, for {serves}' },
   down: 'A few gates out of its adder',
   levels: {
     stack: {
@@ -10,15 +11,18 @@ export default {
       lead: 'Fetch two numbers, add them, put one back. Adding is the cheap part.',
       body: [
         'One row of [[memory]] opens and its numbers take [[the road|road]]. In [[the adder|adder]] a carry runs through. Then the sum goes back.',
-        'Fetching one costs about {sram} adds. So most of what is spent here is spent on the way.'
+        'Fetching one costs about {sram} adds. So most of what is spent here is spent on the way.',
+        'Can a number be used more than once, now that it is here? Each answer the machine is writing needs all the numbers of the mind, the very same ones. So put another adder behind the first and let the number run past both: read once, used for two answers. With sixteen adders at one [[memory]], and answers enough for all of them, a sum takes only {adderSame} of the energy.',
+        'It saves room too. Fewer memories are needed for as many adders, so on the same piece of silicon more adders fit.',
+        'But somebody has to ask. With a single answer only the first adder has any use for the number. It runs past, and the others stay grey.'
       ],
-      turn: 'How long is anything being added?',
+      turn: 'Put sixteen adders at one memory. Then ask for more answers, until none of them has to wait.',
       asks: [
         'What is an adder made of?',
         'Where does the energy go?'
       ],
       keeps: 'What happens, and in what order.',
-      guess: 'How it is laid out. Time is slowed down very far.'
+      guess: 'How it is laid out, and that half of it is memory. That today’s block uses a number for one answer only: its maker does not say. Time is slowed down very far.'
     },
     real: {
       name: 'A city of blocks',

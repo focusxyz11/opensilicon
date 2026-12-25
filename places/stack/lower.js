@@ -1,48 +1,10 @@
 /* The lower four plates: a block of the chip, a gate in it, a switch in that, and the atoms the switch is cut from. As in
    places/stack/upper.js: { update(t, state), spots, door }. */
 
-import { chance, mix, smooth, wayOf, createBalls } from './parts.js';
+import { chance, mix, smooth, createBalls } from './parts.js';
 
-/* Block: numbers rest at the left and are added at the right. One row is opened, its numbers take the road, the carry
-   runs from one step of the adder to the next, from the smallest digit at the right as it does inside (places/blocks/adder.js),
-   and the sum goes back */
-export function block(stage, group, b) {
-  b.add('board', -48, 48, 0, 0.7, -20.5, 20.5);
-  const y = 0.7, NX = 12, NZ = 8, cells = [], cx = i => -44 + i * 3.35, cz = k => -14.5 + k * 3.5;
-  for (let k = 0; k < NZ; k++) for (let i = 0; i < NX; i++) cells.push(b.add('memory', cx(i), cx(i) + 2.5, y, y + 1.3, cz(k), cz(k) + 2.6));
-  for (let k = 0; k < NZ; k++) b.add('contact', -47, -45.2, y, y + 1.6, cz(k) + 0.3, cz(k) + 2.3);
-  b.add('spacer', -4, -1.4, y, y + 2, -14.6, 12.6);
-  for (let r = 0; r < 8; r++) b.add('copper', -1.4, 13, y, y + 0.2, cz(r) + 1.05, cz(r) + 1.55);
-  const slices = [], S = 8, sx = i => 14.2 + i * 4;
-  for (let i = 0; i < S; i++) {
-    const x = sx(i);
-    slices.push([b.add('wait', x, x + 3.2, y, y + 3.4, -14.5, -6.6), b.add('wait', x, x + 3.2, y, y + 5.4, -5.8, 1.8), b.add('wait', x, x + 3.2, y, y + 3, 2.6, 8), b.add('spacer', x, x + 3.2, y, y + 1.8, 8.8, 12.6)]);
-  }
-  b.add('copper', -44, 46, y, y + 0.2, 15.4, 16);
-  b.add('copper', -44, 46, y, y + 0.2, 17, 17.6);
-  b.done();
-  const n = 8, go = createBalls(stage, group, n * 2, 'moves'), back = wayOf([[sx(0) + 1.6, y + 0.6, 12.8], [sx(0) + 1.6, y + 0.6, 15.7], [-30, y + 0.6, 15.7], [-30, y + 0.6, 12]]);
-  return {
-    update(t) {
-      const u = (t / 3.2) % 1, row = Math.floor(t / 3.2) % NZ, read = smooth(0, 0.07, u) * (1 - smooth(0.2, 0.3, u));
-      cells.forEach((c, i) => b.tint(c, 'memory', 'moves', Math.floor(i / NX) === row ? read * 0.85 : 0));
-      for (let i = 0; i < n; i++) { const p = smooth(0.12, 0.4, u - i * 0.006); go.put(i, mix(-3, 14, p), y + 0.75, cz(i) + 1.3, p > 0 && p < 1 ? 0.52 : 0); }
-      slices.forEach((s, i) => { const k = S - 1 - i, on = smooth(0.38 + k * 0.03, 0.5 + k * 0.03, u) * (1 - smooth(0.78, 0.9, u)); s.slice(0, 3).forEach(q => b.tint(q, 'wait', 'work', on)); });
-      for (let i = 0; i < n; i++) { const p = (u - 0.7 - i * 0.012) / 0.24, q = back.at(p); go.put(n + i, q[0], q[1], q[2], p > 0 && p < 1 ? 0.52 : 0); }
-      go.send();
-      b.send();
-    },
-    spots: [
-      { id: 'memory', name: 'memory', boxes: [[-44, -4.5, y, y + 1.4, -14.6, 12.8]], at: [-26, y + 1.3, 9] },
-      { id: 'road', name: 'road', boxes: [[-1.4, 13, y, y + 1.2, -14, 12.6]], at: [6, y + 1, 11] },
-      { id: 'adder', name: 'adder', boxes: [[sx(0), sx(S - 1) + 3.2, y, y + 5.4, -14.5, 12.6]], at: [sx(5), y + 5.4, -2] },
-      { id: 'gate', boxes: [[sx(2), sx(2) + 3.2, y, y + 3, 2.6, 8]], at: [sx(2) + 1.6, y + 3, 8], door: true }
-    ],
-    door: { at: [sx(2) + 1.6, y + 3, 5.3], wide: 3.4 }
-  };
-}
-
-/* the plates of the Gate and the Atom, which a hand changes */
+/* the plates of the Block, the Gate and the Atom, which a hand changes */
+export { block } from '../plates/block.js';
 export { gate, OF } from '../plates/gate.js';
 export { atom } from '../plates/atom.js';
 

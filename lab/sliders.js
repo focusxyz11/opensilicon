@@ -37,6 +37,8 @@ import { BITS } from '../engines/fine.js';
 import { SHARES } from '../engines/share.js';
 import { runEngine } from '../engines/contract.js';
 import pack from '../engines/pack.js';
+import keep, { TODAY as KEPT, MOST as MOST_KEPT } from '../engines/keeps.js';
+import serve, { ADDERS } from '../engines/serves.js';
 
 const STACKS = CHANGES.stacks.default;
 const MEASURED = figure('h100-measured', 'roadNext').value / 1000;   // TB a second: the widest road the law was held against, an H200's
@@ -61,6 +63,8 @@ export const SLIDERS = [
   { id: 'share', at: ['machine/stack'], among: SHARES, start: SHARES[0], show: n => (n === 1 ? say('onePackage') : say('packages', n)) },
   { id: 'road', at: ['package/stack', 'package/real', 'package/cutaway'], min: 1, max: 22, start: ROAD, log: true, steps: 60, show: wide, guess: v => v > MEASURED, tells: (w, a) => (layersAt(a.road) > layersAt(ROAD) ? { text: word('lab.sliders.road.tells', { layers: layersAt(a.road), were: layersAt(ROAD) }) } : null) },
   { id: 'stacks', at: [], layer: 'package/stack', min: 0, max: STACKS, start: STACKS, grid: 1, steps: STACKS, show: n => (n === 1 ? say('oneStack') : say('stacksOf', n)) },
+  { id: 'keeps', at: ['chip/stack'], min: KEPT, max: MOST_KEPT, start: KEPT, grid: 10, steps: 49, guess: v => v !== KEPT, show: v => `${v.toLocaleString('en-US')} MB`, tells: (w, a) => (a.keeps === KEPT ? null : { text: word('lab.sliders.keeps.tells', { chips: String(runEngine(keep, { keeps: a.keeps }).values.chips) }) }) },
+  { id: 'serves', at: ['blocks/stack'], among: ADDERS, start: ADDERS[0], guess: v => v !== ADDERS[0], show: n => (n === 1 ? say('oneAdder') : say('adders', n)), judged: 'energy', tells: (w, a) => { if (a.serves === ADDERS[0]) return null; const { wait, takes } = runEngine(serve, { serves: a.serves, answers: w.written }).values, idle = Math.round(wait * a.serves); return idle ? { text: word('lab.sliders.serves.idle', { idle, all: a.serves }), bad: wait > 0.5 } : { text: word('lab.sliders.serves.tells', { takes: percent(takes) }) }; } },
   { id: 'broad', at: ['gate/stack'], min: NARROWEST, max: WIDEST, start: WIDE, grid: 1, steps: WIDEST - NARROWEST, show: v => `${v} nm`, tells: (w, a) => { const { pace, many } = runEngine(width, { broad: a.broad }).values; return { text: word('lab.sliders.broad.tells', { takes: percent(1 / pace), many: percent(many) }) }; } },
   { id: 'supply', at: ['switch/stack'], min: V_LOW, max: V_TOP, start: V_TOP, grid: 0.01, steps: 58, show: volts, judged: 'energy', tells: (w, a) => ({ text: word('lab.frame.alive', { alive: a.alive, all: a.fates.length, years: span(a.years) }), bad: !a.passes }) },
   { id: 'guests', at: ['atom/stack'], min: FIVE, max: THREE, start: STRAY, grid: 1, steps: THREE - FIVE, show: n => (n === STRAY ? say('strays') : n < 0 ? say('five', 1 - n) : say('three', n + 2)), judged: 'energy', tells: (w, a) => (a.guests === STRAY ? null : { text: word('lab.sliders.guests.tells', { now: volts(low(a.guests)), was: volts(low(STRAY)) }), bad: low(a.guests) > low(STRAY) + 0.1 }) },

@@ -20,9 +20,10 @@ export default {
   },
   adder: {
     is: 'A row of small steps, one for each digit. Each is a handful of [[gates|gate]], and hands its carry to the next.',
-    size: '{addGates} gates in all, for numbers of {addSteps} digits. Real ones take more, and are quicker.',
+    size: '{addGates} gates in all, for {addSteps} digits. Real ones take more, and are quicker.',
     now: 'Nobody may read the answer until the carry has run through. At {supply} every gate takes {slowness}.',
-    without: 'The chip could keep numbers and send them about, and never work one out.'
+    without: 'The chip could keep numbers and send them about, and never work one out.',
+    try: 'Put more of them behind it. Which ones turn blue, and which stay grey?'
   },
   gate: {
     is: 'A few gates of one step of [[the adder|adder]]. Each looks at two wires and gives one answer.',

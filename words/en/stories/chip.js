@@ -21,10 +21,11 @@ export default {
     without: 'A chip could keep numbers and pass them on, and never find out anything.'
   },
   memory: {
-    is: 'Small stores between [[the calculators|logic]]. Six switches hold each other in place to keep one bit. That is quick, and it takes a lot of room.',
-    size: 'All of it together would hold only a small part of the mind that runs here.',
+    is: 'Small stores between [[the calculators|logic]]. Six switches keep one bit. That is quick, and takes a lot of room.',
+    size: 'All of it together holds {keeps}. The mind is {mindSize}.',
     now: 'A number from here costs as much energy as {sram} adds. From outside the chip it is about {dram}.',
-    without: 'Every number would have to come over [[the edge|io]] again, each time it is used.'
+    without: 'Every number would have to come over [[the edge|io]] again, each time it is used.',
+    try: 'Keep more on the chip. What makes room for it?'
   },
   io: {
     is: 'The only ways in and out. Along two sides they lead to the memory that stands beside the chip, along the front to other chips.',

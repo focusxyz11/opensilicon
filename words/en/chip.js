@@ -6,6 +6,7 @@ export default {
   rail: 'Chip',
   line: 'many blocks on one piece of silicon',
   takes: { much: '{busy}', of: 'of its calculators at work' },
+  changed: { much: '{busy}', of: 'of the calculators that are left' },
   down: 'One of its thousands of blocks',
   levels: {
     stack: {
@@ -13,14 +14,18 @@ export default {
       lead: 'Grey calculates. Cream remembers, a little. Most of it waits.',
       body: [
         "One of today's largest chips holds {transistors} switches on {die}. They make {cores} cores, in {clusters} clusters, and each core is full of [[calculators|logic]]. Beside them there is room for only a little [[memory]]. So most numbers come in over [[the edge|io]].",
-        'What looks like one thing is a few kinds of block, copied and put side by side. Without that nobody could design it at all.'
+        'What looks like one thing is a few kinds of block, copied and put side by side. Without that nobody could design it at all.',
+        'Why not keep more of the numbers here, where they are needed? Whatever lies on the chip does not have to come over the edge again for every word. But the chip is full. Each piece of [[memory]] that is added takes the place of [[calculators|logic]].',
+        'So try it. At the end of the slider {mostHalf} of the chip is this memory, {keepsMost} of it, and {mostLeft} in ten of the calculators are gone. A single answer hardly notices that, for most of them had nothing to do. Ask for many answers, and they are missed.',
+        'And the mind? It is {mindSize}. With {keeps} on each, it would take {chipsNow} chips to hold all of it. Some people build machines in just that way: many chips, and the whole mind beside the adders.'
       ],
+      turn: 'Give most of the calculators away. Who notices it first: one answer, or many?',
       asks: [
         'What does one block do?',
         'What does a real one look like?'
       ],
       keeps: 'The kinds of block a chip has, and how few of them work at once.',
-      guess: 'Where each thing lies, for no floor plan is published. The plate is a strip of the one you find inside.'
+      guess: 'Where each thing lies, for no floor plan is published; that six tenths of it calculate; and that calculators go from the outside in. How close memory can lie was taken from another maker’s chip.'
     },
     real: {
       name: 'One chip, and its neighbours',
