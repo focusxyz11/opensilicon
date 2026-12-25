@@ -1,7 +1,7 @@
 /* A line of machines, each built by the one before it, drawn as the plan of its parts. All stand on one ground and grow from
    the same corner by the same plan, so a part is the same size and in the same place in each. The hand pulls a machine larger
    by its corner, up to the dashed line: all its maker could build if it checked nothing. Under each maker lies its life: dark
-   what goes into building, pale what is left for checking. A click mends a machine. The loose part over the first shows how
+   what goes into building, pale what is left for checking; the split between the two is held as well, and is the same thing. A click mends a machine. The loose part over the first shows how
    clumsy the hands are: forty tries at one place, and how many of them miss it. The second time the plan is copied as well, a
    small sheet under each, with what is wrong in it in the same place ever after, and a click checks a sheet. */
 import engine, { CLUMSY, FEWEST, FIRST, GOAL, LEAST, LINE, MOST, STEADY, evenly } from '../engines/line.js';
@@ -13,18 +13,18 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (
 const PLAN = []; for (let r = 0, k = 0, n = 0; r < 12; k++) { const w = 0.8 + 0.45 * hash(k), cut = (long, put) => { const m = Math.max(1, Math.round(long * w)), at = [0]; for (let j = 1; j < m; j++) at.push((j + 0.5 * (hash(++n + 50) - 0.5)) / m * long); at.push(long); for (let j = 0; j < m; j++) PLAN.push(put(at[j], at[j + 1] - at[j])); }; cut(r + w, (a, l) => [r, a, w, l]); if (r) cut(r, (a, l) => [a, r, l, w]); r += w; }
 /* forty tries to set a part, the farthest first: [x, y, how far] */
 const TRIED = Array.from({ length: TRIES }, (_, k) => { const a = hash(k + 7) * 6.283, d = Math.sqrt(-2 * Math.log(1 - (k + 0.5) / TRIES)), x = Math.cos(a) * d, y = Math.sin(a) * d; return [x, y, Math.max(Math.abs(x), Math.abs(y))]; }).sort((a, b) => b[2] - a[2]);
-const SLOTS = [2.83, 4.1, 6.1, 9, 10, 10], of = (k, e) => `${k}${e}`;   // the most room each could need, side by side
-const H = hands('build', { slip: 0.07, grow: {}, mended: {}, read: {} }, (u, v, s) => { s.slip = STEADY * (CLUMSY / STEADY) ** v; s.grow = evenly(1.2 + u); s.mended = {}; s.read = {}; });
+const SLOTS = [2.83, 4.3, 6.4, 9.6, 10, 10], of = (k, e) => `${k}${e}`;   // the most room each could need, side by side
+const H = hands('build', { slip: 0.08, grow: {}, mended: {}, read: {} }, (u, v, s) => { s.slip = STEADY * (CLUMSY / STEADY) ** v; s.grow = evenly(1.2 + u); s.mended = {}; s.read = {}; });
 /* what the page says round the picture, where that depends on what is in it: once the page has said its own */
 const saying = (where, text) => queueMicrotask(() => { const e = document.querySelector(where); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
 
 export default {
   engine, two: true, better: null,
-  get start() { return H.begin() ?? (H.s.turn % 2 ? [0.45, 0.557] : [0.8, 0.605]); },
+  get start() { return H.begin() ?? (H.s.turn % 2 ? [0.54, 0.6826] : [1, 0.646]); },
   input: (u, v) => { const s = H.state(u, v); return { slip: s.slip, copied: s.turn % 2, ...s.grow, ...s.mended, ...s.read }; },
   read: (o, say, i) => ({ reads: [[whole(o.values.works), 'works', o.values.works < LINE], [times(o.values.grew), 'grew', o.values.grew < GOAL, { n: whole(o.values.works) }], [whole(i.slip * 100), 'slip']], score: null, said: say('labels.gave', { checking: pct(o.values.checking, 0), n: whole(o.values.wrong) }) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { P, B, lab, c } = g, wide = B.w > 560, gap = wide ? 26 : 14, sheet = wide ? 30 : 20, foot = !i.copied ? 38 : wide ? sheet + 38 : 45, rows = wide ? [[0, LINE]] : [[0, 3], [3, LINE]];   // on a phone two rows of three
+    const { P, B, lab, c } = g, wide = B.w > 560, gap = wide ? 26 : 14, sheet = wide ? 30 : 20, foot = !i.copied ? 42 : wide ? sheet + 42 : 49, rows = wide ? [[0, LINE]] : [[0, 3], [3, LINE]];   // on a phone two rows of three
     const room = ([a, b]) => SLOTS.slice(a, b).reduce((p, q) => p + q), high = rows.reduce((p, [, b]) => p + SLOTS[b - 1], 0), s = Math.min(...rows.map(w => (B.w - (w[1] - w[0] - 1) * gap - 8) / room(w)), (B.h - foot * rows.length - (wide ? 0 : 8)) / high), longest = Math.max(...rows.map(w => room(w) * s + (w[1] - w[0] - 1) * gap)), left = B.x + (B.w - longest) / 2, at = [];
     let ground = B.y + (B.h + (wide ? 0 : 8) - high * s - foot * rows.length) / 2; for (const [a, b] of rows) { ground += SLOTS[b - 1] * s; let x = left; for (let k = a; k < b; k++) { at.push([x, ground]); x += SLOTS[k] * s + gap; } ground += foot; }
     const rough = clamp(Math.log(i.slip / STEADY) / Math.log(CLUMSY / STEADY), 0, 1), calm = h.ease('calm', o.passes ? 1 : 0, 0.3);
@@ -49,23 +49,26 @@ export default {
       if (m.works === false) {
         const text = say('labels.broken'), words = text.split(' '), half = Math.ceil(words.length / 2);
         if (!wide && k < 3) lab(at[2][0] + SLOTS[2] * s + 10, y - 17, text, 'l', true, P.hot);
-        else if (beside) [words.slice(0, half), words.slice(half)].forEach((w, j) => lab(x + sheet + 7, y + 12 + 15 * j, w.join(' '), 'l', true, P.hot));
-        else lab(clamp(x + d / 2, at[0][0] + (wide ? 184 : 58), right), ly, text, 'c', true, P.hot);
+        else if (beside) [words.slice(0, half), words.slice(half)].forEach((w, j) => lab(x + sheet + 7, y + 16 + 15 * j, w.join(' '), 'l', true, P.hot));
+        else lab(clamp(x + d / 2, at[0][0] + (!wide ? 58 : i.copied ? 184 : 236), right), ly, text, 'c', true, P.hot);
       } else if (n === 1 || !(n === LINE || o.made[k - 1].works !== false) || (!wide && k < 3 && m.never)) { /* no room, or nothing to say */ }
-      else if (beside) lab(x + (m.never ? 0 : sheet + 7), y + 19, name, 'l', strong, tone);
-      else if (n > 2) lab(wide || k > 2 ? x + d / 2 : x + d, ly, name, wide || k > 2 ? 'c' : 'r', strong, tone);
+      else if (beside) lab(x + (m.never ? 0 : sheet + 7), y + 23, name, 'l', strong, tone);
+      else if (n > (wide ? 2 : 3)) lab(x + d / 2, ly, name, 'c', strong, tone);
       /* its life, as long as it is large: building the next, reading the plan, and what is left, for checking */
       if (m.builds !== undefined) {
-        const held = h.over === of(n + 1, 'corner'), high = held ? 9 : 6, b = h.ease(`b${n}`, m.builds, held && h.held ? 1e-4 : 0.12) * d, r = m.reads * d;
-        g.box(x, y + 5, d, high, P.ink, 0.16); g.box(x, y + 5, b, high, P.ink, 0.85); g.box(x + b, y + 5, r, high, P.accent);
+        const held = h.over === of(n + 1, 'corner') || h.over === of(n, 'life'), high = 9, b = h.ease(`b${n}`, m.builds, held && h.held ? 1e-4 : 0.12) * d, r = m.reads * d;
+g.box(x, y + 5, d, high, P.ink, 0.16); g.box(x, y + 5, b, high, P.ink, 0.85); g.box(x + b, y + 5, r, high, P.accent, 0.5);
+        const next = o.made[k + 1], split = [x + b, y + 9.5];
+        h.hold(of(n, 'life'), { at: split, on: [split[0] - 16, y - 2, 32, 23], by: [d / 25, 0], to: ([px], st) => { st.grow = { ...st.grow, [`grow${n + 1}`]: Math.max(LEAST, clamp((px - x) / d / m.builds * next.parts, FEWEST, next.most) / m.parts) }; } });
+        g.box(split[0] - 4, y + 1, 8, 17, '#f5f2eb'); g.box(split[0] - 2.5, y + 2, 5, 15, P.accent, held ? 1 : 0.9);
       }
       /* its plan: a sheet, wrong in the same places as the one it was copied from */
       if (i.copied && !m.never) {
-        const checked = h.s.read[`read${n}`], on = h.over === of(n, 'plan'), py = y + 17, z = sheet / full;
+        const checked = h.s.read[`read${n}`], on = h.over === of(n, 'plan'), py = y + 21, z = sheet / full;
         g.box(x, py, sheet, sheet, '#fffdf8'); if (checked) g.box(x, py, sheet, sheet, P.accent, 0.16);
         for (const [a, b, w, t, id] of inside) { const how = bad.get(id) === 'plan'; if (how) g.box(x + Math.min(a * z, sheet - 4), py + Math.min(sheet - (b + t) * z, sheet - 4), Math.max(4, w * z), Math.max(4, t * z), P.hot); else if (wide ? z > 2.4 : z > 1.8) g.frame(x + a * z, py + sheet - (b + t) * z, w * z, t * z, P.ink, 0.5, 0.35); }
         g.frame(x - 1, py - 1, sheet + 2, sheet + 2, k ? P.accent : P.ink, checked || on ? 2.6 : 1.3);
-        if (k && at[k - 1][1] === y) g.line([[at[k - 1][0] + sheet + (beside && k > 1 ? 20 : 5), py + sheet / 2], [x - 5, py + sheet / 2]], P.quiet, 1, [2, 4]); if (k) { h.hold(of(n, 'plan'), { at: [x + sheet / 2, py + sheet / 2], on: [x - 5, y + 12, Math.max(sheet, d) + 10, sheet + 12], press: st => { st.read = { ...st.read, [`read${n}`]: checked ? 0 : 1 }; } }); }
+        if (k && at[k - 1][1] === y) g.line([[at[k - 1][0] + sheet + (beside && k > 1 ? 20 : 5), py + sheet / 2], [x - 5, py + sheet / 2]], P.quiet, 1, [2, 4]); if (k) { h.hold(of(n, 'plan'), { at: [x + sheet / 2, py + sheet / 2], on: [x - 5, y + 21, Math.max(sheet, d) + 10, sheet + 10], press: st => { st.read = { ...st.read, [`read${n}`]: checked ? 0 : 1 }; } }); }
       }
       if (!k || m.never) return;
       h.hold(of(n, 'mend'), { at: [x + d / 2, y - d / 2], on: [x, y - d, d, d], press: st => { st.mended = { ...st.mended, [`mended${n}`]: 1 - (st.mended[`mended${n}`] ?? 0) }; } });
@@ -73,12 +76,12 @@ export default {
     /* the corners, over all of them; and the line where the life of the maker is over */
     o.made.forEach((m, k) => {
       if (!k || m.never) return;
-      const [x, y] = at[k], n = k + 1, d = Math.sqrt(m.parts) * s, by = o.made[k - 1].parts, knob = [x + d, y - d], e = Math.sqrt(m.most) * s, life = m.most < MOST, full = life && m.parts > m.most - 0.05;   // past the most there is only no more room on the page
-      const over = h.hold(of(n, 'corner'), { at: knob, on: [knob[0] - 14, knob[1] - 26, 40, 40], by: [s / 3, s / 3], to: ([px, py], st) => { const to = ((px - x) + (y - py)) / 2 / s; st.grow = { ...st.grow, [`grow${n}`]: Math.max(LEAST, clamp(Math.max(0, to) ** 2, FEWEST, m.most) / by) }; } });
+      const [x, y] = at[k], n = k + 1, d = Math.sqrt(m.parts) * s, by = o.made[k - 1].parts, out = wide ? 0 : 5, knob = [x + d + out, y - d - out], e = Math.sqrt(m.most) * s, life = m.most < MOST, full = life && m.parts > m.most - 0.05;   // past the most there is only no more room on the page
+      const over = h.hold(of(n, 'corner'), { at: knob, on: [knob[0] - 14, knob[1] - 26, 40, 40], by: [s / 3, s / 3], to: ([px, py], st) => { const to = ((px - x) + (y - py) - 2 * out) / 2 / s; st.grow = { ...st.grow, [`grow${n}`]: Math.max(LEAST, clamp(Math.max(0, to) ** 2, FEWEST, m.most) / by) }; } });
       if (life) g.line([[x, y - e], [x + e, y - e], [x + e, y]], P.accent, over ? 1.6 : 1, over && full ? null : [3, 5], over ? 1 : 0.5 * (1 - calm));
       if (over && full) { g.line([[x + e - 16, y - e - 4], [x + e + 4, y - e - 4], [x + e + 4, y - e + 16]], P.accent, 3); }
       if (h.held === of(n, 'corner')) g.frame(x - 1, y - d - 1, d + 2, d + 2, P.accent, 1.4);
-      g.knob(...knob);
+      if (wide) g.knob(...knob); else { g.dot(...knob, 7.5, '#f5f2eb'); g.dot(...knob, 6, P.accent); }   // small, and a little out, so that it hides no part
     });
     /* the hands: so many of the tries end outside their place */
     const [x0, fy] = at[0], fx = wide ? x0 : left + longest - 112, q = wide ? 16 : 12, far = wide ? 84 : 58, hx = fx + q + 3, hy = wide ? Math.max(B.y + 34, fy - Math.sqrt(FIRST) * s - 58) : B.y + 24, wrong = i.slip * TRIES - 0.5, w0 = Math.max(0, Math.floor(wrong)), reach = q / mix(TRIED[w0][2], TRIED[w0 + 1][2], wrong - w0), px = hx + q + 22 + rough * far;
@@ -88,7 +91,7 @@ export default {
     g.line([[hx + q + 2, hy], [px - q, hy]], P.accent, 1.2, [2, 4]);
     c.save(); c.translate(px, hy); c.rotate(0.6 * rough); g.box(-q, -q, 2 * q, 2 * q, P.accent, on ? 1 : 0.92); c.restore();
     h.way(fx, hy - q - 25, say('labels.wrong'), 'atom/stack.other');
-    if (i.copied) { h.way(wide ? x0 : fx, fy + (wide ? foot - 18 : 19), say('labels.plan'), 'chip/stack.blocks'); saying('.ask-drag', say('labels.pull')); }
+    if (i.copied) { h.way(wide ? x0 : fx, fy + (wide ? foot - 18 : 23), say('labels.plan'), 'chip/stack.blocks'); saying('.ask-drag', say('labels.pull')); }
     else { lab(x0, fy + foot - 18, say('labels.building'), 'l', true); const w = (c.font = '600 13.5px Inter, system-ui, sans-serif', c.measureText(say('labels.building')).width); lab(x0 + w + 7, fy + foot - 18, say('labels.checking'), 'l', false, P.quiet); }
     const v = o.values, broken = o.made.findIndex(m => m.works === false) + 1, careful = o.made[1].most / FIRST < GOAL ** (1 / (LINE - 1));
     if (!o.passes) saying('.ask-verdict', broken ? say(broken === LINE ? 'labels.lastWrong' : 'labels.wrongs', { n: broken }) : v.grew < GOAL ? say(careful ? 'labels.careful' : 'labels.small') : say('labels.helped', { n: whole(v.mended) }));

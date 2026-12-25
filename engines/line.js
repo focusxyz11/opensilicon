@@ -12,10 +12,10 @@
    once more as a thing to be copied; and there must be a size below which machines dwindle and above which they can grow
    (Theory of Self-Reproducing Automata, finished by Burks in 1966). These rules are ours, a small set that has one. */
 
-export const FIRST = 8, LINE = 6, ALIVE = 0.1, GOAL = 10, FEWEST = 4, MOST = 100, STEADY = 0.01, CLUMSY = 0.25, LEAST = 0.4, MUCH = 3;   // parts in the first; machines; the share of wrong parts one can bear; how many times the first the last should be; parts one can have; hands; how many times its maker one can be asked to be
-const LIFE = 2.1, LOOK = 1 / 3, FINDS = 0.5, COPY = 0.2, READ = 0.08;   // all in parts set by middling hands: a life for each part, a look at a part; how many a look finds; plans are copied better than parts are set; reading the plan, for each part
+export const FIRST = 8, LINE = 6, ALIVE = 0.1, GOAL = 6, FEWEST = 4, MOST = 100, STEADY = 0.01, CLUMSY = 0.25, LEAST = 0.4, MUCH = 3;   // parts in the first; machines; the share of wrong parts one can bear; how many times the first the last should be; parts one can have; hands; how many times its maker one can be asked to be
+const LIFE = 2.25, LOOK = 1 / 3, FINDS = 0.55, COPY = 0.2, READ = 0.08;   // all in parts set by middling hands: a life for each part, a look at a part; how many a look finds; plans are copied better than parts are set; reading the plan, for each part
 const EACH = Array.from({ length: LINE - 1 }, (_, k) => k + 2);
-export const pace = slip => 0.76 + 0.0135 / slip;            // what setting one part takes: a little, and the more the steadier
+export const pace = slip => 0.76 + 0.017 / slip;            // what setting one part takes: a little, and the more the steadier
 export const evenly = grows => Object.fromEntries(EACH.map(k => [`grow${k}`, Math.max(LEAST, Math.min(MUCH, grows))]));
 
 export default {
@@ -38,7 +38,7 @@ export default {
       const slips = (by.wrong + (1 - by.wrong) * slip) * (1 - FINDS) ** looks, was = 1 - (1 - slips) * (1 - plan), helped = !!input[`mended${k}`];
       Object.assign(by, { builds: parts * t / life, reads: parts * reads / life });   // its life; what is left of it goes into checking
       made.push({ parts, most, plan, was, wrong: helped ? 0 : was, works: helped || was <= ALIVE, helped });
-      spent += left; lived += life; if (helped) mended += Math.round(was * parts);
+      spent += Math.max(0, left); lived += life; if (helped) mended += Math.round(was * parts);
     }
     const built = made.filter(m => !m.never), good = built.filter(m => m.works), all = good.length === LINE, last = built.at(-1), grew = good.at(-1).parts / FIRST;
     return { values: { grew, works: good.length, wrong: Math.round(last.wrong * last.parts), checking: spent / lived, mended }, verdict: all ? `The last has ${grew.toFixed(1)} times the parts of the first.` : `Only ${good.length} of ${LINE} work.`, tradeoffs: ['What is mended from outside was not built by the line.', 'What goes into a larger child is not left for checking it.', 'Steadier hands are slower.'], passes: all && grew >= GOAL - 1e-6 && !mended, made };

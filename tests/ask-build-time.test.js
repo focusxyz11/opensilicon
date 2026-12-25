@@ -7,6 +7,7 @@ import { runEngine } from '../engines/contract.js';
 import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
 import line, { FIRST, GOAL, MOST, evenly } from '../engines/line.js';
+import { mulberry } from '../engines/copies.js';
 import road, { LATE, LONG, LOOKS, TEAR, roadOf, spread } from '../engines/road.js';
 
 const run = (e, i) => runEngine(e, i), grows = (...n) => Object.fromEntries(n.map((x, k) => [`grow${k + 2}`, x]));
@@ -19,17 +20,35 @@ test('every way out of these pictures leads to a thing that is there', () => {
   }
 });
 
-test('a line of machines: ten times as large by a steady line, by a bold beginning or by a bold end, and never by one pull or one click', () => {
+/* the two visits as they open (questions/build.js) */
+const STARTS = [{ slip: 0.08, ...evenly(2.2) }, { slip: 0.09, copied: 1, ...evenly(1.74) }];
+
+test('the winning ground is wide: three rough moves the right way win more often than one time in three, on both visits, and one never does', () => {
+  /* whoever plays sees what is broken, and makes it or one before it smaller, takes steadier hands, or checks a plan; once all work, one is made larger. How far, and which, is left to chance */
+  const chance = mulberry(5), U = (a, b) => a + (b - a) * chance(), N = 600;
+  const won = STARTS.map(start => { const wins = [0, 0, 0]; for (let j = 0; j < N; j++) { const i = { ...start }; let o = run(line, i); for (let move = 0; move < 3; move++) {
+    const b = o.made.findIndex(m => m.works === false), at = k => o.made[k - 1].parts / o.made[k - 2].parts, what = chance(), plans = i.copied && b >= 0 ? [2, 3, 4, 5, 6].filter(k => k <= b + 1 && !i[`read${k}`]) : [];
+    if (b < 0) { const k = 2 + Math.floor(chance() * 5); i[`grow${k}`] = Math.min(3, at(k) * U(1.1, 1.6)); }
+    else if (plans.length && what < 0.4) i[`read${plans[Math.floor(chance() * plans.length)]}`] = 1;
+    else if (what < (i.copied ? 0.6 : 0.35)) i.slip = Math.max(0.01, i.slip * U(0.35, 0.85));
+    else { const k = chance() < 0.65 ? b + 1 : 2 + Math.floor(chance() * b); i[`grow${k}`] = Math.max(0.4, at(k) * U(0.5, 0.9)); }
+    o = run(line, i); if (o.passes) { for (let z = move; z < 3; z++) wins[z]++; break; }
+  } } return wins.map(w => w / N); });
+  assert.ok(won[0][0] === 0 && won[0][1] > 0.3 && won[0][2] > 0.55, `first visit: ${won[0]}`);
+  assert.ok(won[1][0] === 0 && won[1][2] > 1 / 3, `second visit: ${won[1]}`);
+});
+
+test('a line of machines: six times as large by a steady line, by a bold beginning or by a bold end, and never by one pull or one click', () => {
   const steady = run(line, { slip: 0.06, ...evenly(1.65) }), early = run(line, { slip: 0.04, ...grows(2, 1.88, 1.53, 1.4, 1.3) }), late = run(line, { slip: 0.035, ...grows(1.5, 1.5, 1.61, 1.66, 1.71) });
   for (const [n, o] of Object.entries({ steady, early, late })) assert.ok(o.passes, `${n}: ${o.verdict}`);
   assert.ok(late.values.checking < early.values.checking && late.values.wrong > early.values.wrong, 'and what one saves in checking it has in wrong parts');
-  for (const start of [{ slip: 0.07, ...evenly(2) }, { slip: 0.06, copied: 1, ...evenly(1.65) }]) {
+  for (const start of STARTS) {
     assert.ok(!run(line, start).passes);
     for (let k = 0; k <= 60; k++) assert.ok(!run(line, { ...start, slip: 0.01 * 25 ** (k / 60) }).passes, `hands ${k}`);
     for (let n = 2; n <= 6; n++) { for (let r = 0.4; r <= 3; r += 0.05) assert.ok(!run(line, { ...start, [`grow${n}`]: r }).passes, `${n}: ${r}`); for (const click of ['mended', 'read']) assert.ok(!run(line, { ...start, [click + n]: 1 }).passes, click + n); }
   }
   /* one that is mended goes on building, and the line did not do it; and mending changes no size */
-  const start = { slip: 0.07, ...evenly(2) }, helped = run(line, { ...start, mended3: 1 });
+  const [start] = STARTS, helped = run(line, { ...start, mended3: 1 });
   assert.ok(helped.values.works > run(line, start).values.works && helped.values.mended > 0 && !run(line, { slip: 0.06, ...evenly(1.65), mended3: 1 }).passes);
   assert.equal(helped.made[2].parts, run(line, start).made[2].parts);
 });
@@ -39,7 +58,7 @@ test('a larger child is a less checked one; a life is spent once, and nobody bui
   for (const slip of [0.01, 0.02, 0.05, 0.2]) for (const g of [1, 1.6, 3]) for (const copied of [0, 1]) { const o = run(line, { slip, copied, read2: 1, read3: 1, ...evenly(g) }); assert.ok(o.values.checking >= 0); for (const m of o.made) { assert.ok(m.parts <= MOST); if (m.builds) assert.ok(m.builds + m.reads <= 1 + 1e-9); } }
   const a = run(line, { slip: 0.05, ...evenly(1.4) }).made, b = run(line, { slip: 0.05, ...evenly(1.4), grow2: 1.6 }).made;
   for (let k = 2; k < 6; k++) assert.ok(b[k].parts > a[k].parts && Math.abs(b[k].parts / b[k - 1].parts - 1.4) < 1e-9);
-  assert.equal(FIRST * GOAL, 80);
+  assert.equal(FIRST * GOAL, 48);
 });
 
 test('where the plan is copied, what is wrong in it stays, whoever checks the parts, until the plan is read', () => {
@@ -87,4 +106,12 @@ test('a road: a step is a step wherever it bends, a torn one goes on elsewhere, 
   /* two memories: at the quick one it is as if there were no other */
   const two = (trust, slow = 46) => run(road, { ...world(2, 1.1), memory: 13, slow, trust, looks: 4 }).values.lost;
   assert.equal(two(1), two(1, 60)); assert.ok(two(1.05) < two(1) && two(1) < two(0) && two(2) > two(1.2));
+});
+
+test('a calmer road is never harder to keep: of the same looks and the same memory, less of it is lost, or as good as', () => {
+  const chance = mulberry(11);
+  for (const w of [0, 1]) for (let j = 0; j < 60; j++) {
+    const at = WORLDS[w].ys.map(y => y * (0.7 + 0.7 * chance())), k = Math.floor(chance() * 6), i = { ...WORLDS[w].more, memory: 6 + 5 * chance(), looks: 4 + Math.floor(4 * chance()), ...Object.fromEntries(WORLDS[w].xs.map((x, n) => [`x${n + 1}`, x])) }, lost = ys => run(road, { ...i, ...Object.fromEntries(ys.map((y, n) => [`y${n + 1}`, y])) }).values.lost;
+    assert.ok(lost(at.with(k, at[k] * 0.6)) < lost(at) + 0.004, `world ${w}, bend ${k + 1}`);
+  }
 });

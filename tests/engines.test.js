@@ -77,10 +77,10 @@ test('trying against an idea: every wire joins every pin once, trying only ever 
   assert.ok(2 * few < some && 2 * some < many && many < Infinity, `beaten sooner on fewer pins: ${few}, ${some}, ${many}`);
 });
 
-test('a memory can be too short and too long, and a world can turn too much for any', () => {
-  const lost = (memory, high) => judge(road, { memory, looks: 4, ...Object.fromEntries([1, 2, 3, 4, 5, 6].map(k => [`y${k}`, k % 2 ? high : -high])) }).values.lost;
+test('a memory can be too short and too long, and with too few looks none is right', () => {
+  const lost = (memory, high, looks = 4) => judge(road, { memory, looks, ...Object.fromEntries([1, 2, 3, 4, 5, 6].map(k => [`y${k}`, k % 2 ? high : -high])) }).values.lost;
   assert.ok(lost(10, 20) < 0.05 && lost(1, 20) > 0.3 && lost(45, 20) > 0.3);
-  for (let m = 1; m <= 60; m++) assert.ok(lost(m, 50) > 0.05, `${m}`);
+  for (let m = 1; m <= 60; m++) assert.ok(lost(m, 30, 2) > 0.05, `${m}`);
 });
 
 test('a line of machines dwindles with hands too steady, breaks when it grows as fast as it can, and can grow in between', () => {
