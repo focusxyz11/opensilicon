@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 34 addresses built**, 4 machines, 37,393 words, one language, 93 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 34 addresses built**, 4 machines, 37,395 words, one language, 93 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -36,7 +36,7 @@ Each goes through every layer: 32 findings more, at `place/stack~machine`.
 
 ## Beside a brain
 
-The same eight layers in a brain, beside today's machine: `brain/`, from 15 sourced facts of its own. It is not in the race, for it does other work. Its parts can be borrowed for today's machine, any of them together, and are judged by one law, `engines/mix.js`: its gate at the Switch (`brain/#switch~gate`), its contacts at the Block (`brain/#blocks~contact`), and with both the gate lies in the memory's own switches (`brain/#~both`). A whole cell, borrowed at the Gate, makes a machine whose contacts do the sums themselves, and needs far more chips (`brain/#gate~cell`, `brain/#package~cell`). Its fold, borrowed at the Chip, piles today's machine up until it is too warm (`brain/#package~fold`); its vessels, at the Machine, cool it from inside (`brain/#package~folded`), and their water has its price: a pump, and a gap as high as the chips beside it (`engines/veins.js`). Every machine made of them has an address by its parts, as `brain/#~gate+fold`.
+The same eight layers in a brain, beside today's machine: `brain/`, from 15 sourced facts of its own. It is not in the race, for it does other work. Its parts can be borrowed for today's machine, any of them together, and are judged by one law, `engines/mix.js`: its gate at the Switch (`brain/#switch~gate`), its contacts at the Block (`brain/#blocks~contact`), and with both the gate lies in the memory's own switches (`brain/#~both`). A whole cell, borrowed at the Gate, makes a machine whose contacts do the sums themselves, and needs far more chips (`brain/#gate~cell`, `brain/#package~cell`). Its fold, borrowed at the Chip, piles today's machine up until it is too warm (`brain/#package~fold`); its vessels, at the Machine, cool it from inside (`brain/#package~folded`), and their water has its price: a pump, and a gap as high as the chips beside it (`engines/veins.js`). Every machine made of them has an address by its parts, as `brain/#~gate+fold`. Whoever needs a machine (`lab/needs.js`) comes here too.
 
 | Layer | In a brain | Our guess |
 | --- | --- | --- |

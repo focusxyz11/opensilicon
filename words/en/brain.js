@@ -16,6 +16,8 @@ export default {
   from: 'From',
   far: { name: 'How far things have to travel', share: '{far}% of the way' },
   spends: '{n} on moving, for 1 on calculating',
+  /* beside what is kept and what is guessed, while a machine is built for somebody (lab/needs.js) */
+  needs: 'The people are made up, and what they ask for with them. We count {thinks} words of thinking for an answer. The price is that of the lab\'s machine that comes nearest: nobody has priced borrowed parts.',
   borrow: {
     back: 'Give it back', whole: 'What did it do to the whole?', where: 'Where is the problem now?', pull: 'Pull it over the line', held: 'Let go of it over today\'s machine.', heldBack: 'Let go of it over the brain, and it is given back.', pullBack: 'Pull it back over the line', own: 'A brain\'s part for the {layer}',
     chips: '{alive} of {chips} chips still work', joules: 'joules a word', words: 'words a second', together: 'words a second, all together', before: 'Today\'s machine', wholeName: 'One part from a brain', sheets: 'memory chips', degrees: '°C at the warmest', warmest: '°C where it is warmest',

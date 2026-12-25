@@ -18,6 +18,7 @@
 
 import mix from '../engines/mix.js';
 import { waitAt, joules, aSecond } from '../lab/numbers.js';
+import { serves } from '../lab/needs.js';
 import { LAYERS, MACHINES } from '../lab/atlas.js';
 import { closeAt } from '../engines/cells.js';
 import { FLOW, WIRES, tallOf } from '../engines/veins.js';
@@ -66,6 +67,12 @@ export function judge(set, { supply, answers, room = 0, high = 4, stream = 1 }) 
     kept.set(key, { all: w.all, energy: w.energy, busy: w.busy / 100, warm: w.warmest, hot: r.limit === 'hot', room: w.chips, piles: w.piles, passes: r.passes, limit: r.limit, cheap: w.cheap, pace: w.pace, quick: w.quick, pump: w.pump, alive: Math.round(w.alive / 100 * CHIPS), problem: layerOf(WHERE[kindOf(has)][r.limit]), supply: v, answers });
   }
   return kept.get(key);
+}
+/* how such a machine does for somebody who needs one (lab/needs.js), told as the lab tells it of its own. Its price is that of the lab's machine it comes
+   nearest to, for nobody has priced these parts. Of a cell nobody knows the price of so many chips, nor how many words its inexact sums change */
+export function servedBy(who, set, now) {
+  const has = partsOf(set), j = judge(set, now), n = now.answers;
+  return serves(who, { answers: n, written: n, all: j.all, words: j.all / n, energy: j.energy, warmest: j.warm, limit: j.limit, machine: has.includes('contact') ? 1 : has.includes('fold') ? 2 : 0, share: 1, guess: has.length > 0, unknown: has.includes('cell') ? ['cost', 'changed'] : [] });
 }
 const degrees = t => `${Math.round(t)} °C`, two = n => { const d = 10 ** Math.max(0, Math.floor(Math.log10(n)) - 1); return Math.round(n / d) * d; };
 export const about = n => two(n).toLocaleString('en');

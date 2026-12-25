@@ -15,6 +15,7 @@
    picture lights its word. Click either one, and the thing comes forward in the picture while its story opens in the
    text, right under the paragraph that names it; one at a time. What a text does not name stands in a line under it. */
 
+import { createNeed } from './need.js';
 import { find, asksOf, FINDINGS, MACHINES, MADE, PLACES, HOME, STACK } from '../lab/atlas.js';
 import { linkKey, splitThing, thingsAt } from '../lab/things.js';
 import { SIZES } from './sheet.js';
@@ -97,19 +98,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   before.append(el('span', '', word('lab.why.before')));
   did.append(strip, before, why);
   const mineIs = el('p', 'lead mine-is'); mineIs.hidden = true;
-  /* whoever needs a machine (lab/needs.js): at the whole stack under its name, at a layer over the picture. Two things they ask for, and beside each how the machine does */
-  const needs = [el('div', 'needs'), el('div', 'calls')].map(at => { const is = el('p', 'for'), asks = el('ul', 'asks'); at.append(is, asks); at.hidden = true; return { at, is, asks, was: '' }; }), needActs = [['take', ''], ['leave', word('lab.needs.leave')], ['next', word('lab.needs.next')]].map(([k, t]) => { const b = button('share', t, () => onNeed(k)); b.dataset.does = k; return b; });
-  needs[1].at.setAttribute('role', 'status'); needs[0].at.append(...needActs); host.append(needs[1].at);
-  function call(to, d) {
-    const key = d ? JSON.stringify(d) : ''; if (to.was === key) return;
-    const other = !d || !to.was || JSON.parse(to.was).who !== d.who; to.was = key; to.at.hidden = !d; if (!d) return;
-    const say = k => word(`lab.needs.who.${d.who}.${k}`), home = to === needs[0];
-    to.at.classList.toggle('met', !!d.met); to.is.textContent = !d.asks ? say('comes') : d.met ? say('has') : word('lab.needs.for', { is: say('is') });
-    const list = d.met && home ? [] : d.asks ?? []; if (other || to.asks.children.length !== list.length) to.asks.replaceChildren(...list.map(() => { const l = el('li'); l.append(el('span'), ' ', el('b')); return l; }));
-    list.forEach((a, i) => { const l = to.asks.children[i]; l.className = a.ok ? 'ok' : ''; l.firstChild.textContent = a.want; l.lastChild.textContent = `${a.ok ? '✓ ' : ''}${a.now}`; });
-    if (home) { if (d.met) to.is.textContent += ` ${say('thanks')}`; needActs[0].textContent = say('take'); needActs[0].hidden = !!d.asks; needActs[1].hidden = !d.asks || d.met; needActs[2].hidden = !d.met; }
-  }
-  now.append(name, lead, mineIs, did, needs[0].at);
+  const needs = createNeed(onNeed); host.append(needs.layer);   // whoever needs a machine (lab/needs.js)
+  now.append(name, lead, mineIs, did, needs.home);
   const clock = el('p', 'clock'), clockDot = el('i'), clockWords = el('span');
   clock.append(clockDot, clockWords);
   telling.hidden = true;
@@ -352,7 +342,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       yoursNow = text; name.textContent = text ? word('lab.frame.yours') : saidName; mineIs.hidden = !text; now.classList.toggle('yours', !!text); if (text) mineIs.textContent = `${text[0].toUpperCase()}${text.slice(1)}.`;
     },
     /* who needs a machine, { who } and, once it is taken up, how this one serves them, { met, asks }: at the whole stack, and at a layer; or null */
-    need(home, layer) { call(needs[0], home); call(needs[1], layer); now.classList.toggle('comes', !!home); },
+    need(home, layer) { needs.tell(home, layer); now.classList.toggle('comes', !!home); },
     /* d: { ms, was, parts, says } or null. While it stands, it takes the place of what is always said here */
     moved(d) {
       if (d === didNow) return;

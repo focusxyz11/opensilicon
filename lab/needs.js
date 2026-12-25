@@ -5,6 +5,7 @@
 
    An ask is a kind and how much: at the most, for all of these. What is shown is what is judged, so nothing fails by what nobody can see.
    THINKS: so many words are written before one is said. That is a guess of ours, and said so on the page.
+   unknown: what nobody can say of such a machine yet, by its kind; that never counts as enough.
    To add a person: a line here, their words, and a few boxes. */
 
 import { MEASURES, judged } from './measures.js';
@@ -38,7 +39,7 @@ export function whoComes(helped, batch = 1, has = () => false) {
 /* how a machine does for them: w, as waitAt tells it. { met, asks: [{ want, now, ok }] }; that all of them are served is asked for only where they are not */
 export function serves(id, w) {
   const { n, asks } = needOf(id), dead = w.none || w.limit === 'dies' || w.limit === 'lost', all = dead ? 0 : Math.min(w.answers, w.written ?? w.answers);
-  const said = asks.map(([kind, most]) => { const k = KINDS[kind], v = dead ? null : k.of(w); return { want: word(`lab.needs.who.${id}.${kind}`), now: dead ? word('lab.needs.now.none') : `${w.guess || w.machine || kind === 'warm' ? (kind === 'changed' && !v ? '' : '≈ ') : ''}${k.show(v)}`, ok: !dead && v <= most }; });
+  const said = asks.map(([kind, most]) => { const k = KINDS[kind], v = dead ? null : k.of(w); if (!dead && w.unknown?.includes(kind)) return { want: word(`lab.needs.who.${id}.${kind}`), now: word('lab.needs.now.unknown'), ok: false }; return { want: word(`lab.needs.who.${id}.${kind}`), now: dead ? word('lab.needs.now.none') : `${w.guess || w.machine || kind === 'warm' ? (kind === 'changed' && !v ? '' : '≈ ') : ''}${k.show(v)}`, ok: !dead && v <= most }; });
   if (all < n && !dead) said.unshift({ want: word('lab.needs.all', { n }), now: word('lab.needs.now.all', { v: all }), ok: false });
   return { met: said.every(a => a.ok), asks: said };
 }
