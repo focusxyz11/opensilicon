@@ -72,6 +72,13 @@ export const BRAIN = [
     figures: { close: { value: 4.8, unit: 'million a mm²' }, steps: { value: 16, unit: 'steps' }, off: { value: 4.1, unit: '%' } }
   },
   {
+    id: 'water-between-chips',
+    value: 'Three chips on each other with water between them: 390 W taken away, and 54.7 °C more than the water where it was warmest',
+    detail: 'Brunschwiler and others, IBM Zurich with EPFL: a test pile of 1 cm², measured and calculated, the water pressed through at 1 bar. Each chip gave 250 W on a square centimetre in its hot spots and 50 elsewhere. Of all ways to cool a pile it is the only one that grows with the number of chips, and it competes with the wires for room.',
+    kind: 'reported', source: 'Brunschwiler et al., ITherm (2010)', url: 'https://research.ibm.com/publications/heat-removal-performance-scaling-of-interlayer-cooled-chip-stacks', verified: '2026-12-25',
+    figures: { chips: { value: 3, unit: 'chips' }, heat: { value: 390, unit: 'W' }, side: { value: 1, unit: 'cm²' }, warmer: { value: 54.7, unit: '°C' } }
+  },
+  {
     id: 'coat-of-water',
     value: 'A grain of sodium in water has 5.5 waters close round it',
     detail: 'Galib and others, measured with X-rays: 5.5, give or take 0.3. So most have five or six.',

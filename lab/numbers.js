@@ -12,9 +12,6 @@ import { figure } from '../engines/data/facts.js';
 import { word } from '../words/index.js';
 import { PULL, pulled, volts, wide, count, span, sig2 } from './sliders.js';
 import { controls, MOST, PIECES } from '../engines/data/beneath.js';
-import { STAGES, CHIPS, roomFor } from '../engines/flows.js';
-import spread from '../engines/spread.js';
-import onward, { ROWS, ALONG } from '../engines/onward.js';
 import { LOWEST, OFTEN, MOST_WARM } from '../engines/warm.js';
 import { madeAs, START } from '../engines/made.js';
 import { visitorsOwn } from '../kit/visit.js';
@@ -41,12 +38,15 @@ import fine from '../engines/fine.js';
 import shared from '../engines/share.js';
 import keep_ from '../engines/keeps.js';
 import serve from '../engines/serves.js';
+import { CHIPS, STAGES, HOLDS } from '../engines/flows.js';
+import spread from '../engines/spread.js';
+import onward, { ROWS, ALONG } from '../engines/onward.js';
 import pack, { SIDE, EACH, GAP, STACKS } from '../engines/pack.js';
 
 const nm = (k, id = 'ibm-2nm-nanosheet') => `${figure(id, k).value} nm`;
 const sup = n => String(n).replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
 
-const say = (k, n) => word(`lab.numbers.${k}`, { n });
+const say = (k, n) => word(`lab.numbers.${k}`, { n }), say2 = (k, fill) => word(`lab.numbers.${k}`, fill);
 export { PULL, pulled, volts, wide, count, span };   // what can be pulled: lab/sliders.js
 
 /* the machine at true size, and what its packages draw at the work they are given; the mind the lab follows, and the small one */
@@ -83,10 +83,16 @@ const beneathNumbers = (answers, high = LOWEST, ways = visitorsOwn().ways ?? MOS
 };
 /* under one of its banks (engines/under.js): what one reading takes, what one takes in memory that adds, how many answers make up for it, and how many one reading serves */
 const underNumbers = (ways, own) => { const u = runEngine(under, { ways, own }).values, ms = v => `${v.toFixed(1)} ms`; return { underOnce: ms(u.here), underAgain: ms(u.there), underAll: ms(u.there), underTurns: String(u.turns), underRoom: String(u.room) }; };
+/* and where numbers flow, over so many chips (engines/flows.js) */
+const flowNumbers = (answers, chips = PULL.chips.start) => {
+  const w = waitAt(answers, 3, { chips }), f = (id, k) => figure(id, k).value, a = k => f('memory-on-the-chip-only', k);
+  return { flowChips: say('chips', chips), flowEach: String(chips / STAGES), flowHolds: `${HOLDS * 1000} MB`, flowWaits: say2('ofChips', { idle: String(Math.round(w.idle * chips / 100)), all: chips }), flowNow: PULL.answers.show(w.written), flowRoom: PULL.answers.show(w.room), flowHop: `${f('a-row-of-chips', 'hop')} ns`, flowWay: `${Math.round(w.talks)}%`, flowMs: `${Math.round(w.ms)} ms`, flowWarm: degrees(w.warmest), flowSide: `${f('chips-in-strips', 'wide')} × ${f('chips-in-strips', 'long')} mm`,
+    flowInside: String(a('inside')), flowRoad: ROAD.toFixed(1), flowLine: `${f('chips-in-strips', 'line')} nm`, nextHolds: `${f('the-next-row', 'holds')} MB`, nextWords: f('the-next-row', 'words').toLocaleString('en-US'), rowWords: String(f('words-from-a-row', 'words')), eachFlows: aSecond(w.words), takesFlows: say('joules', joules(w.energy)), timesFlows: String(Math.round(waitAt(1, 3).words / waitAt(1).words)) };
+};
 /* what the chips of that machine keep and do, for so many answers (engines/spread.js), and one field of adders in one of them, for so many words at once */
 const inFlow = (answers, chips, words = 1) => { const s = runEngine(spread, { answers, chips }).values, o = runEngine(onward, { words }).values, percent = v => `${Math.round(100 * v)}%`; return { mindTakes: percent(s.mind), saidTakes: percent(s.said), asked: String(answers), work: String(s.work), wait: String(chips - s.work), beats: String(o.beats), used: String(o.used), rows: String(ROWS), atWork: String(ROWS) }; };
 /* a field of adders that hand on (engines/onward.js): the beats one answer takes to cross the drawn one, and Google's */
-const onwardNumbers = () => { const f = k => figure('handed-on', k).value, least = CHIPS[0]; return { chipHolds: `${figure('memory-on-the-chip-only', 'holds').value} MB`, flowMind: `${figure('one-mind', 'size').value} GB`, chips: String(least), groups: String(STAGES), inGroup: String(least / STAGES), others: String(least - least / STAGES), nextChips: String(CHIPS[1]), nextRoom: String(roomFor(CHIPS[1])), ownRoom: String(roomFor(least)), ...inFlow(1, least), oneBeats: String(runEngine(onward).values.beats), tpuBeats: String(runEngine(onward, { rows: f('rows'), along: f('along') }).values.beats), field: String(ROWS * ALONG) }; };
+const onwardNumbers = () => { const f = k => figure('handed-on', k).value, least = CHIPS[0]; return { flowMind: `${figure('one-mind', 'size').value} GB`, groups: String(STAGES), inGroup: String(least / STAGES), others: String(least - least / STAGES), ...inFlow(1, least), oneBeats: String(runEngine(onward).values.beats), tpuBeats: String(runEngine(onward, { rows: f('rows'), along: f('along') }).values.beats), field: String(ROWS * ALONG) }; };
 /* one row of it (engines/bank.js), all of it used, and as little as can be */
 const rowNumbers = () => { const all = runEngine(bank).values, sip = runEngine(bank, { bites: 1 }).values; return { rowHolds: all.used.toLocaleString('en-US'), rowNs: `${all.ns} ns`, rowBites: String(BITES), rowOpen: `${OPEN} ns`, rowClose: `${CLOSE} ns`, rowShare: `${Math.round(all.works)}%`, sipNs: `${sip.ns} ns`, sipDearer: String(sig2(all.each / sip.each)) }; };
 /* the package from inside, with today's road or the visitor's (engines/pack.js) */
@@ -192,7 +198,7 @@ const slowness = supply => { const n = runEngine(adder, { supply: Math.max(V_LOW
 export const valuesAt = s => ({
   lightFar: `${Math.round(runEngine(trip, { far: STRETCH, supply: Math.max(V_LOW, Math.min(V_TOP, s.supply)) }).values.ns * LIGHT / 1e7)} cm`,
   slowness: slowness(s.supply), toOpen: count(runEngine(oneWord, { supply: 1 }).values.electrons * s.supply),
-  ...waitWords(s.answers ?? 1, s.change), ...beneathNumbers(s.answers ?? 1, s.high, s.ways), ...drawn(s.answers ?? 1, s.change), ...judgedAs(s.answers ?? 1), ...packNumbers(s.change), ...keptNumbers(s.change), ...idleOf(s.answers ?? 1, s.change),
+  ...waitWords(s.answers ?? 1, s.change), ...beneathNumbers(s.answers ?? 1, s.high, s.ways), ...flowNumbers(s.answers ?? 1, s.chips), ...drawn(s.answers ?? 1, s.change), ...judgedAs(s.answers ?? 1), ...packNumbers(s.change), ...keptNumbers(s.change), ...idleOf(s.answers ?? 1, s.change),
   ...(kept ??= fixed()), ...Object.fromEntries(Object.entries(jobAt(s.far ?? 1)).map(([k, v]) => [k, share(v)])),
   ...(s.alive === 0 ? { allNow: '0', words: '0' } : {}),   // where no chip works any more, nothing is written
   batch: String(s.batch ?? 1), least: s.least ? `${Math.round(needOf(s.least))}%` : '', most: s.most ? `${Math.round(needOf(s.most))}%` : '', alive: String(s.alive), heat: `${s.heat.toFixed(0)}%`,

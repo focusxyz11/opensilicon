@@ -11,11 +11,12 @@ import { chance, createBuilder, createBalls, middle, mix, smooth, within } from 
 import { CHIPS, STAGES } from '../../engines/flows.js';
 import spread from '../../engines/spread.js';
 import { MACHINES, PLACES } from '../../lab/atlas.js';
+import { PULL } from '../../lab/sliders.js';
 import { first, onLevel } from '../../kit/touch.js';
 import { labelsOf, part, word } from '../../words/index.js';
 
 const N = 1e6, UP = 1.6e5, HERE = PLACES.find(p => p.id === 'chip').zoom, MADE = MACHINES.findIndex(m => m.id === 'flows');   // as places/die/trip.js
-const PALE = { bed: '#b4b1a9', board: '#c7c4bb', strip: '#cbc2a8', field: '#bfbbb1', rib: '#c9c5bb', centre: '#bab6ac', edge: '#a29e95', tile: '#c3c0b6', bare: '#b9b6ad', said: '#dfae5c', cream: '#d3cab0', mark: '#2a2c33' };
+const PALE = { bed: '#b4b1a9', board: '#c7c4bb', strip: '#cbc2a8', field: '#bfbbb1', rib: '#c9c5bb', centre: '#bab6ac', edge: '#a29e95', tile: '#c3c0b6', bare: '#b9b6ad', said: '#dfae5c', refused: '#8d8a83', cream: '#d3cab0', mark: '#2a2c33' };
 /* drawn, in mm: the chip lies 29 wide, as it is, and less deep, for all the others have to find room in front */
 const WIDE = 29, DEEP = 17.5, GAP = 2.6, PITCH = WIDE + GAP, SEEN = WIDE / 2 + GAP + 3.6, BACK = -13, MID = BACK + DEEP / 2, LANES = 10, TOP = 1, RIDE = 1.75;
 const ROWS = 5, IN_ROW = Math.ceil(STAGES / ROWS), TILE = 2 * SEEN / IN_ROW, CHAIN = BACK + DEEP + 2.3, STEP = 1.16, FRONT = CHAIN + ROWS * STEP, MOST = 16;   // MOST: chips in a group
@@ -30,7 +31,7 @@ const PARTS = STRIPS.flatMap((s, i) => (s.kind === 'field' ? [0, 1].map(h => ({ 
 const MEMORY = PARTS.filter(p => p.kind === 'memory');
 const TALL = { edge: 0.6, field: 0.85, memory: TOP, middle: 0.85 }, TONE = { edge: 'edge', field: 'field', memory: 'bare', middle: 'centre' }, LIT = { edge: 'moves', field: 'work', memory: 'memory', middle: 'work' };
 const tileAt = i => { const r = Math.floor(i / IN_ROW), k = i % IN_ROW; return [-SEEN + (r % 2 ? IN_ROW - 1 - k : k) * TILE, CHAIN + r * STEP]; };
-const CROSS = 5.5, HURRY = 16, PAUSE = 1.6;     // drawn: seconds for one chip; groups a second while no number is on the one that is seen; seconds it stands after a hand has let go
+const CROSS = 5.5, HURRY = 26, PAUSE = 1.6;     // drawn: seconds for one chip; groups a second while no number is on the one that is seen; seconds it stands after a hand has let go
 /* where each answer is, in groups from the first, when the first of them has come through `gone`: they follow each other, not quite evenly, and past one for each group some share one */
 export const fronts = (gone, many) => Array.from({ length: Math.min(many, STAGES) }, (_, k) => { const apart = STAGES / Math.min(many, STAGES); return (((gone - k * apart - (k ? chance(k, 1) * Math.min(0.9, apart - 1) : 0)) % STAGES) + STAGES) % STAGES; });
 
@@ -49,12 +50,12 @@ export function createAcross(stage, kit) {
   const nm = (x0, x1, y0, y1, z0, z1) => [x0 * N, x1 * N, UP + y0 * N, UP + y1 * N, z0 * N, z1 * N], CUT = [-SEEN, SEEN, -9, 99, -99, 99], cut = box => { const c = within(box, CUT); return c && nm(...c); };
   /* the chip that is seen and the one on each side of it, cut where the picture ends; and the chain */
   const three = [-1, 0, 1].map(j => ({ j, bed: b.add('bed'), parts: PARTS.map(() => b.add('field')), kept: PARTS.map(p => (p.kind === 'memory' ? [b.add('strip'), b.add('said')] : null)), ribs: PARTS.map(p => (p.kind === 'field' ? [b.add('rib'), b.add('rib'), b.add('rib')] : [])) })), roads = [-1, 0, 1, 2].map(() => b.add('board'));
-  const tiles = Array.from({ length: STAGES * MOST }, () => b.add('tile')), mark = Array.from({ length: 4 }, () => b.add('mark'));
+  const refused = Array.from({ length: LANES }, () => b.add('refused')), tiles = Array.from({ length: STAGES * MOST }, () => b.add('tile')), mark = Array.from({ length: 4 }, () => b.add('mark'));
   b.done();
   const balls = createBalls(stage, group, LANES * 4, 'moves', 0.3);
 
   /* gone: how many chips the first answer has come through, each chip half before and half after its middle; here: which chip is seen; slid: how far the picture still has to go to it */
-  let gone = -0.62, here = 0, slid = 0, want = 1, chips = CHIPS[0], asked = 1, lies = spread.run({ chips, answers: 1 }).values, mind = lies.mind, said = lies.said, tells = null, held = false, rests = 0, shown = 0, small = false, close = null, hurry = 0, seen = 0, each = 0, stands = false, moving = false;
+  let gone = -0.62, here = 0, slid = 0, want = 1, chips = CHIPS[0], asked = 1, lies = spread.run({ chips, answers: 1 }).values, mind = lies.mind, said = lies.said, pale = 0, tells = null, held = false, rests = 0, shown = 0, small = false, close = null, hurry = 0, seen = 0, each = 0, stands = false, moving = false;
   const lit = new Float32Array(STAGES), wrap = v => ((v % STAGES) + STAGES) % STAGES, off = f => wrap(f - here + STAGES / 2) - STAGES / 2;   // from the middle of the chip that is seen, in groups
   const now = () => fronts(gone, want).map(off), near = () => now().reduce((a, d) => (Math.abs(d) < Math.abs(a) ? d : a), 99);
   const FAR = SEEN / PITCH + 0.02;       // so far from the middle a row of numbers is still in the picture
@@ -95,6 +96,9 @@ export function createAcross(stage, kit) {
       });
     }
     roads.forEach((r, i) => { const x = (i - 1 - 0.5 + slid) * PITCH, k = here + i - 1; b.set(r, k > 0 && k < STAGES ? cut([x - GAP / 2, x + GAP / 2, 0.02, 0.2, BACK + 1.2, BACK + DEEP - 1.2]) : null); });
+    /* one that finds no room waits at the edge, and stays there */
+    pale += ((asked > want ? 1 : 0) - pale) * (still ? 1 : 1 - Math.exp(-dt / 0.3));
+    refused.forEach((q, l) => { const x = -WIDE / 2 - GAP / 2, h = 0.42 * pale * rise; b.set(q, pale > 0.02 ? nm(x - h, x + h, 0.24, 0.24 + 2 * h, laneZ(l) * 1 - h, laneZ(l) + h) : null); });
     /* the numbers, a row across the way */
     let m = 0;
     for (const d of list) {
@@ -105,7 +109,7 @@ export function createAcross(stage, kit) {
     }
     const drawn = m; while (m < seen) balls.put(m++, 0, 0, 0, 0); seen = drawn; balls.send();
     /* the chain */
-    lit.fill(0); for (const f of fronts(gone, want)) lit[Math.min(STAGES - 1, Math.floor(f + 0.5))] = 1;
+    lit.fill(0); for (const f of fronts(gone, want)) lit[Math.floor(f + 0.5) % STAGES] = 1;
     const n = Math.round(chips / STAGES), one = (TILE - 0.36) / n;
     if (each !== n) { each = n; tiles.forEach((t, i) => { const [x, z] = tileAt(Math.floor(i / MOST)), k = i % MOST; b.set(t, k < n ? nm(x + 0.18 + k * one + 0.04, x + 0.18 + (k + 1) * one - 0.04, 0, 0.2, z, z + STEP - 0.3) : null); }); }
     tiles.forEach((t, i) => b.tint(t, 'tile', 'work', lit[Math.floor(i / MOST)]));
@@ -116,18 +120,18 @@ export function createAcross(stage, kit) {
   }
   const holds = (zoom, level, made) => made === MADE && Math.abs(zoom - HERE) < 0.004 && level > 1.35 && level <= 2.4;
 
-  const say = (id, more) => word(`flows.chain.${id}`, more), percent = v => `${Math.round(100 * v)}%`, fill = () => ({ chips: String(chips), groups: String(STAGES), inGroup: String(lies.each), at: String(here + 1), work: String(lies.work), wait: String(chips - lies.work), n: String(want), asked: String(asked), mindTakes: percent(lies.mind), saidTakes: percent(lies.said) });
+  const say = (id, more) => word(`flows.chain.${id}`, more), percent = v => `${Math.round(100 * v)}%`, fill = () => ({ chips: PULL.chips.show(chips), groups: String(STAGES), inGroup: String(lies.each), at: String(here + 1), work: String(lies.work), wait: String(chips - lies.work), n: String(want), asked: String(asked), mindTakes: percent(lies.mind), saidTakes: percent(lies.said) });
   /* the next larger machine, while there is one */
   const more = () => CHIPS[CHIPS.indexOf(chips) + 1];
   /* what happens now, for the chip that is seen */
-  const telling = () => { const d = near(), on = Math.abs(d * PITCH) < WIDE / 2; return { on, text: say(asked > want ? 'full' : small ? 'short' : on ? 'on' : 'waits', fill()) }; };
+  const telling = () => { const d = near(), on = Math.abs(d * PITCH) < WIDE / 2; return { on, text: say(asked > want ? 'full' : small ? 'all' : on ? 'on' : 'waits', fill()) }; };
   /* its things, each a list of boxes */
   const of = kind => PARTS.filter(p => p.kind === kind).map(p => nm(p.x0, p.x1, 0.12, 0.12 + TALL[p.kind], p.z0, p.z1));
   const rowBox = () => { const d = near(), x = Math.abs(d) < FAR ? (d + slid) * PITCH : -SEEN + 1.4; return nm(x - 0.75, x + 0.75, RIDE - 0.6, RIDE + 0.6, BACK + 0.2, BACK + DEEP - 0.2); };
-  const things = () => ({ row: [rowBox()], field: of('field'), memory: of('memory'), said: MEMORY.map(p => nm(p.x0, p.x1, 0.12, 1.12, p.z0 + (p.z1 - p.z0) * mind, p.z1)), middle: of('middle'), next: [nm(WIDE / 2 - 0.8, SEEN, 0, 1.1, BACK, BACK + DEEP)], chain: [nm(-SEEN, SEEN, 0, 0.35, CHAIN - 0.1, FRONT - 0.2)] });
+  const things = () => ({ row: [rowBox()], field: of('field'), memory: of('memory'), said: MEMORY.map(p => nm(p.x0, p.x1, 0.12, 1.12, p.z0 + (p.z1 - p.z0) * mind, p.z1)), middle: of('middle'), next: [nm(WIDE / 2 - 0.8, SEEN, 0, 1.1, BACK, BACK + DEEP), nm(-SEEN, -WIDE / 2 + 0.8, 0, 1.1, BACK, BACK + DEEP)], chain: [nm(-SEEN, SEEN, 0, 0.35, CHAIN - 0.1, FRONT - 0.2)] });
   const lay = () => ({ says: () => say('more', { k: String(more()) }), do: () => tells?.('chips', more()) });
   const INTO = { go: 'blocks/larger~flows' };
-  const spots = () => Object.entries(things()).map(([id, boxes]) => ({ id, name: { said: null }[id] === null ? null : id, boxes: ['memory', 'said'].includes(id) ? [boxes.slice(0, 9), boxes.slice(9)].map(l => l.reduce((a, q) => a.map((v, k) => (k % 2 ? Math.max : Math.min)(v, q[k])))) : boxes, at: middle(boxes), fill: fill(), act: id === 'field' ? INTO : ['memory', 'said'].includes(id) && more() ? lay() : null, now: id === 'row' ? () => [rowBox()] : undefined }));
+  const spots = () => Object.entries(things()).map(([id, boxes]) => ({ id, name: { said: null }[id] === null ? null : id, boxes: ['memory', 'said'].includes(id) ? [boxes.slice(0, 9), boxes.slice(9)].map(l => l.reduce((a, q) => a.map((v, k) => (k % 2 ? Math.max : Math.min)(v, q[k])))) : boxes, at: middle(id === 'next' ? boxes.slice(0, 1) : boxes), fill: { ...fill(), k: String(here + 1) }, act: id === 'field' ? INTO : ['memory', 'said'].includes(id) && more() ? lay() : null, now: id === 'row' ? () => [rowBox()] : undefined }));
   const tileOf = p => { const x = p[0] / N, z = p[2] / N, r = Math.floor((z - CHAIN + 0.1) / STEP), k = Math.floor((x + SEEN) / TILE); if (r < 0 || r >= ROWS || k < 0 || k >= IN_ROW) return null; const i = r * IN_ROW + (r % 2 ? IN_ROW - 1 - k : k); return i < STAGES ? i : null; };
   function pick(o, d, v) {
     if (shown < 1) return null;
@@ -136,7 +140,7 @@ export function createAcross(stage, kit) {
     const low = onLevel(o, d, UP + 0.28 * N), i = low && tileOf(low);
     if (i !== null && i !== undefined) { const [x, z] = tileAt(i); return give('chain', [nm(x, x + TILE, 0.28, 0.32, z - 0.05, z + STEP - 0.21)], i === here ? null : { says: () => say('go', { k: String(i + 1) }), do: () => go(i) }, { k: String(i + 1) }); }
     for (const id of ['field', 'middle', 'said', 'memory']) { const hit = first(o, d, t[id]); if (hit) { const q = t[id][hit.i]; return give(id, [[q[0], q[1], q[3], q[3] + 0.03 * N, q[4], q[5]]], id === 'field' ? INTO : null); } }
-    return first(o, d, [...t.next, nm(-SEEN, -WIDE / 2 + 0.8, 0, 1.1, BACK, BACK + DEEP)]) ? give('next', []) : null;
+    return first(o, d, t.next) ? give('next', []) : null;
   }
   /* the row of numbers taken hold of, or anything on the chip: it goes with the hand. Let go over the edge, the picture goes on to that chip. On the chain the
      chip that is seen is moved along it */
@@ -150,7 +154,7 @@ export function createAcross(stage, kit) {
     return ray => {
       const to = where(ray); if (!Number.isFinite(to) || !Number.isFinite(was)) return;
       const next = near() + (to - was) / PITCH;
-      if (next < -FAR || next > FAR || here + next < -0.62 || here + next > STAGES - 0.4) return;
+      if (next < -FAR || next > FAR || here + next < -0.55 || here + next > STAGES - 0.45) return;
       gone += (to - was) / PITCH; was = to; rests = PAUSE;
       /* over the edge: the next chip comes to the middle, and the numbers with it */
       if (Math.abs(next) > 0.56) { const by = Math.sign(next); here += by; slid += by; }
@@ -158,9 +162,9 @@ export function createAcross(stage, kit) {
   }
   function labels() {
     if (shown < 1) return [];
-    const names = labelsOf('chip', 'flows'), l = (id, x, y, z, more) => ({ id, text: names[id], at: [x * N, UP + y * N, z * N], w: 1, ...more }), f = fill(), all = { id: 'chain', text: say('all', f) }, wider = asked > want && more() ? { id: 'wider', text: say('more', { k: String(more()) }), is: 'does', do: lay().do, w: 1 } : null;
-    if (small) return wider ? [{ ...wider, at: [0, UP + 0.4 * N, (BACK + DEEP + 1.2) * N] }] : [];
-    return [...(wider ? [{ ...wider, at: [(SEEN + 0.4) * N, UP + 0.3 * N, (BACK + DEEP * 0.45) * N], beside: true, on: true }] : []), ...(1 - lies.mind > 0.12 ? [l('said', SEEN + 0.4, 0.3, BACK + DEEP * 0.82, { beside: true, on: true })] : []), l('field', -11.1, 1, BACK + 2.2), l('memory', 5, 1, BACK + 2.2), l('next', WIDE / 2 + GAP / 2, 0.4, BACK + 2.2), { ...l('chain', SEEN + 0.4, 0.3, CHAIN + STEP * 2.5, { beside: true, on: true }), ...all }];
+    const names = labelsOf('chip', 'flows'), l = (id, x, y, z, more) => ({ id, text: names[id], at: [x * N, UP + y * N, z * N], w: 1, ...more }), f = fill(), all = { id: 'chain', text: say('all', f) }, wider = asked > want ? more() && { id: 'next', text: say('more', { k: String(more()) }), is: 'does', do: lay().do, w: 1 } : asked < PULL.answers.max && { id: 'next', text: say('one'), is: 'does', do: () => tells?.('answers', asked + 1), w: 1 };
+    if (small) return wider ? [{ ...wider, at: [0, UP + 0.2 * N, (FRONT + 0.1) * N], down: true }] : [];
+    return [...(wider ? [{ ...wider, at: [-(WIDE + GAP) / 2 * N, UP + 0.7 * N, (BACK + 2.2) * N] }] : []), ...(1 - lies.mind > 0.12 ? [l('said', SEEN + 0.4, 0.3, BACK + DEEP * 0.82, { beside: true, on: true })] : []), l('field', -11.1, 1, BACK + 2.2), l('memory', 5, 1, BACK + 2.2), l('next', WIDE / 2 + GAP / 2, 0.4, BACK + 2.2), { ...l('chain', SEEN + 0.4, 0.3, CHAIN + STEP * 2.5, { beside: true, on: true }), ...all }];
   }
   const place = { group, update, holds, pick, grab, labels, bars: () => [], telling, spots, values: () => { const { n, ...more } = fill(); return more; },
     /* for the look check and the tests */

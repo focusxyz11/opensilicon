@@ -1,28 +1,33 @@
-/* The stories of the things of one machine, layer by layer, in English: memory with its adders beneath. As in
-   words/en/stories/adds.js. */
+/* The stories of the things of one machine, layer by layer, in English: numbers that flow. As in words/en/stories/adds.js. */
+
 import inside from '../flows-inside.js';
 
 export default {
+  machine: {
+    chips: { is: 'All the chips that one mind takes. None stands for others: count them.', now: 'With {flowNow} in it, {flowWaits} have nothing to do, on average. They are switched on all the same.', without: 'Take one away, and a piece of the mind is missing. No other [[group]] has it.', try: 'Lay it over more chips. What gets better, and for whom?', guess: 'That a chip takes as much while it waits as at work.' },
+    group: { is: 'A few chips that share one layer of the mind. They work together, and tell each other what they found.', now: '{flowEach} of them hold this layer, and no other.', without: 'Every word would stop here, for [[the next group|chips]] could not go on without it.', try: 'Give each group more chips. Is a word through sooner?', guess: 'How often they have to tell each other something.' },
+    answer: { is: 'What has been worked out of one word so far. It is little, for what the mind knows stays where it is.', now: 'It has {realLayers} groups to go through, and takes {flowMs} for it. Here it is slowed down very far.', without: '[[All the chips|chips]] would be on, and none would work.', try: 'Ask for more. When do no new lights come in?' },
+    chip: { is: 'One [[of them all|chips]], on a card of its own.', now: 'It holds {flowHolds}, and reads all of it anew for every word that comes by.', without: 'A piece of the mind would be missing.' }
+  },
   package: {
-    memory: { is: 'Pieces lying on each other. Each is a memory chip and, joined to its underside, a chip full of adders.', now: 'What it reads falls straight down and is used by all the answers that are being written.', without: "Every number would have to cross [[the road|road]] again, as in today's machine.", guess: 'How high they can lie on each other.' },
-    lowest: { is: 'The piece at the bottom of every pile. The cooler is far above it, and [[all the others|memory]] are in between.', now: 'With {answers} at once, in a pile {high}, it is {hottest} warm.', without: 'The one above it would be the lowest, and hardly any cooler.', try: 'Pile it higher. What gets better, and what gets warmer?', guess: 'How warm it is. A real pile has some spots that are warmer than the rest.' },
-    road: { is: "The same road as in today's machine.", now: 'It carries questions to [[the memory|memory]] and answers back, and could carry far more.', without: 'The memory and [[the big chip|rest]] could not speak to each other.' },
-    rest: { is: "Today's big chip. It hands out the work, collects the answers, and does the sums that do not suit [[the memory|memory]].", now: 'With few answers at a time, its own work is what takes longest.', without: 'Nobody would say what to add next.', guess: 'How much work is left for it.' },
-    piece: { is: 'Two chips from two factories, joined copper to copper. It looks like one slice of [[the stack|memory]].', now: 'It holds four gigabytes, and adds with all of it.', without: 'The others would go on, and something the mind has learned would be missing.' }
+    chip: { is: 'A single chip that remembers and adds. There is nothing it has to wait for but [[its neighbour|links]].', size: '{flowSide}, a little smaller than the one in today’s package.', now: 'At work it gets about {flowWarm} warm.', without: 'No other chip has what lies on this one.', guess: 'That it has as good a cooler as today’s package.' },
+    empty: { is: 'The place of a stack of memory. Today’s package has one at each of these, and a road from it to [[the chip|chip]].', now: 'Nothing lies here, so nothing comes over a road, and nothing waits for one.', without: 'With memory here a few of these packages would hold the mind. And the road would be back.' },
+    links: { is: 'Cables to the chips before it and after it.', now: 'One step takes {flowHop}. All steps together are {flowWay} of the time of a word.', without: 'Each [[chip]] would know one small piece of a mind, and could tell nobody.', guess: 'Where they leave the board.' },
+    die: { is: '[[The chip|chip]] under its lid.', now: 'All of its memory can be read at the same time.', without: 'Only a board would be left.' }
   },
   chip: {
-    banks: { is: 'A memory chip like any other. Its factory did not have to learn anything new.', now: 'All its banks can be open at once, for each has [[ways|ways]] of its own.', without: 'The [[adders]] would have nothing to add.' },
-    ways: { is: 'Copper in the one chip and copper in the other, pressed together and warmed until they grew into one.', now: 'There are {waysBeneath} for each bank, and what falls through them lands right at [[the adders|adders]].', without: 'The numbers would have to go round by the edge, as they always did.', guess: 'How long and thick they are drawn. The real ones are finer than a hair.' },
-    adders: { is: 'Adders side by side, made by a line that is good at it. They fill the room that the ends of [[the ways|ways]] leave them.', now: 'They wait right where the numbers land.', without: 'The memory could read, and nobody would use it.' },
-    bank: { is: 'What belongs to one bank: its [[ways]], and the [[adders]] that take what falls.', now: 'It works by itself, like all the others.', without: 'The bank above it would have nobody to read to.' },
-    ...inside.chipStories
+    memory: { is: 'Memory made of the chip’s own switches. It lies as near to the [[adders]] as anything can.', now: 'It holds {flowHolds} and is read at {flowInside} TB a second.', without: 'The adders would have to ask far away, as in today’s machine.', try: 'Lay the mind over more chips, and look at what gets free on this one.', guess: 'How much of the chip it takes.' },
+    adders: { is: 'Strips that work out what comes by. Each strip can do one kind of thing, and does it for the whole chip.', now: 'They light up when a number passes in their [[lane|lanes]].', without: 'Numbers would run through and come out as they went in.', guess: 'How many strips there are, and where.' },
+    lanes: { is: 'Straight ways from one edge to the other.', now: 'Nothing meets here and nothing gives way, for it is known beforehand what runs where, and when.', without: '[[Memory|memory]] and [[adders]] would stand side by side and never meet.' },
+    part: { is: 'A small piece of an [[adding strip|adders]], a lane or two wide.', now: 'It takes what comes from the left and hands it on to the right.', without: 'The lane would end here.' },
+    ...inside.stories.chip
   },
   blocks: {
-    ways: { is: 'The lower ends of the copper that comes down from the bank above.', now: '{waysBeneath} of them end here. Each brings a new number whenever [[its control|controls]] says so.', without: 'The [[adders]] would starve.' },
-    controls: { is: 'Small circuits, one for each of [[the ways|ways]]. They open it at the right moment, and catch what falls.', now: 'Together they take {controlsBeneath} of all the room under the bank. [[Adders|adders]] could stand there.', without: 'Numbers would arrive at any moment, and nobody could tell one from the next.' },
-    adders: { is: 'Rows of small calculators. Every number runs past all of them.', now: 'Each row multiplies it by something of its own, and so each writes another answer.', without: 'What [[the ways|ways]] bring would only fall.', guess: 'How many rows there are, and how they stand.' },
-    answer: { is: 'What each row of [[adders]] has added up.', now: 'One leaves every row, from the same numbers read once.', without: 'All that adding would have been for nothing.' },
-    gate: { is: 'A few gates out of one of [[the adders|adders]]. Each looks at two wires and gives one answer.', now: 'It is as quick as a gate in the big chip, for it was made the same way.', without: 'One digit would come out wrong, and often the ones after it too.' },
-    ...inside.stories
+    learned: { is: 'A number out of the mind. It was put here when the machine was started.', now: 'It is used again for every word that comes by, and never moves.', without: 'Its [[adder]] would hand on what it got, and a small thing the mind knows would be lost.', guess: 'That there is one for each adder. A real one has many in reach.' },
+    adder: { is: 'It multiplies what comes in by [[what was learned|learned]], and adds that to the sum.', now: 'When a sum arrives it works for one beat. Then it waits for the next.', without: 'The sum could not get past.' },
+    passes: { is: 'The sum so far. Each [[adder]] on its way has put something into it.', now: 'It goes one step at a time, and only ever forward.', without: 'The adders would have nothing to add to.', guess: 'How large it is drawn. It grows here, so that you see it being added to.' },
+    out: { is: 'The end of the row. [[The sum|passes]] that leaves here is what the next group begins with.', now: 'One sum after another leaves, at an even beat.', without: 'All that adding would have been for nothing.' },
+    gate: { is: 'A few gates out of one of [[the adders|adder]]. Each looks at two wires and gives one answer.', now: 'It does not know whether its number came from far or near.', without: 'One digit would come out wrong, and often the ones after it too.' },
+    ...inside.stories.blocks
   }
 };

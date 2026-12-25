@@ -445,6 +445,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 /* a window of middling width, as beside a chat: the control keeps the width its table needs, and the dial and the words make room */
 /* a low window, as on a small laptop: a question keeps its challenge on the first screen */
 @media (min-width: 901px) and (max-height: 860px) {
+  body.whole .control.has-change .race { --run: 28px; }   /* five machines, and the pile keeps its room */
   .closer { top: 70px; font-size: 15px; line-height: 1.42; } .closer h2 { font-size: 34px; margin-bottom: 5px; } .closer .is { font-size: 16px; margin-bottom: 10px; } .closer p { margin-bottom: 6px; } .closer .try { margin-top: 9px; } .ways-on { margin-top: 10px; } .closer button { padding: 3px 0; font-size: 14px; } .closer .asks-big { font-size: 18px; }
 }
 @media (min-width: 901px) and (max-height: 760px) {
@@ -488,11 +489,11 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
   .race { --run: 27px; margin-top: 2px; } body.stack:not(.whole) .race { min-height: 102px; } body:not(.stack) .race { min-height: 97px; }
   .run { font-size: 13px; padding: 1px 0 2px; }
   .run i { margin-top: 2px; }
-  body.whole .control.has-change .run:is(.adds, .beneath) { display: none; } body.whole .control.has-change .race { min-height: 102px; } body.whole .control.moved .note:not(:empty) { position: absolute; }   /* there is room for three lines */
+  body.whole .control:is(.has-change, .moved) .race { min-height: 129px; } body.whole .control.moved .note:not(:empty) { position: absolute; }   /* as high as four machines, so nothing moves */
   body.whole .levels { display: none; }
   body:is(.stack, :has(.level-line.new)) .caption { bottom: 233px; }
   .telling:has(+ .trouble:is(.rests, :not([hidden]))) { display: none; }   /* where the problem is told, that is enough to read */
-  body.whole:not(.reading) .caption { bottom: 175px; width: calc(100% - 16px); }
+  body.whole:not(.reading) .caption { bottom: 202px; width: calc(100% - 16px); }
   /* the story, told in the caption by the layer that moves */
   body.whole .caption .lead { display: none; }
   body.whole .telling:not([hidden]) { min-height: 2.7em; margin: 2px auto 0; font-size: 14.5px; text-wrap: balance; }

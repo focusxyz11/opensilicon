@@ -60,7 +60,7 @@ test('it goes by itself, what a hand pulls stays under it both ways, and it stan
 test('a click stops an adder and lets it work again, and the picture says what that does', () => {
   const a = make(), hit = () => { const s = a.spots().find(s => s.id === 'adder'); return a.pick([s.at[0] + 1e5, 5e5 + 9e7, s.at[2] + 2e5], [0, -1, 0], V); };
   a.to(7); a.update(STEP); assert.ok(Math.abs(a.now().busy - ROWS) < 1e-6);
-  assert.equal(hit().key, 'adder'); hit().act.do(); assert.equal(a.now().stopped.length, 1); assert.match(a.telling().text, /^one stopped: \d more get nothing/);
+  assert.equal(hit().key, 'adder'); hit().act.do(); assert.equal(a.now().stopped.length, 1); assert.match(a.telling().text, /^1 stopped · \d more get nothing/);
   a.update(STEP); assert.ok(a.now().busy < ROWS);
   hit().act.do(); assert.equal(a.now().stopped.length, 0);
   hit().act.do(); a.labels().find(l => l.is === 'does').do(); assert.equal(a.now().stopped.length, 0);
@@ -108,8 +108,8 @@ test('one word lights one group; the hand pulls it over the edge into the next, 
 
 test('where answers find no room it says so, and offers more chips; and it is there in its own machine only', () => {
   const a = chipOf(), told = [], full = { ...SEEN_AT, set: { answers: 30, chips: 300 }, pull: (...x) => told.push(x) };
-  a.update(full); assert.match(a.telling().text, /only 5 of 30/); a.labels().find(l => l.is === 'does').do(); assert.deepEqual(told, [['chips', CHIPS[1]]]);
-  a.update({ ...full, set: { answers: 30, chips: 360 } }); assert.equal(a.labels().some(l => l.is === 'does'), false); assert.doesNotMatch(a.telling().text, /only/);
+  a.update(full); assert.match(a.telling().text, /full: 5 of 30/); a.labels().find(l => l.is === 'does').do(); assert.deepEqual(told, [['chips', CHIPS[1]]]);
+  a.update({ ...full, set: { answers: 30, chips: 360 } }); told.length = 0; a.labels().find(l => l.is === 'does').do(); assert.deepEqual(told, [['answers', 31]], 'and with room one more can be asked for'); assert.doesNotMatch(a.telling().text, /full/);
   a.update({ ...full, set: { answers: 95, chips: 960 } }); assert.equal(a.labels().some(l => l.is === 'does'), false);
   const said = new Set(); for (let z = -14; z < 12; z += 0.3) for (let x = -20; x < 20; x += 0.35) { const hit = a.pick([x * 1e6, 9e7, z * 1e6], [0, -1, 0], V); if (hit) { said.add(hit.key); assert.doesNotMatch(hit.name + hit.line, /[{}]/); } }
   assert.deepEqual([...said].sort(), ['chain', 'field', 'memory', 'middle', 'next', 'row', 'said']);

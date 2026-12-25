@@ -18,8 +18,8 @@ export default {
   spends: '{n} on moving, for 1 on calculating',
   borrow: {
     back: 'Give it back', whole: 'What did it do to the whole?', where: 'Where is the problem now?', pull: 'Pull it over the line', held: 'Let go of it over today\'s machine.',
-    chips: '{alive} of {chips} chips still work', joules: 'joules a word', words: 'words a second', together: 'words a second, all together', before: 'Today\'s machine', wholeName: 'One part from a brain', sheets: 'memory chips',
-    supply: { name: 'Voltage of its switches', at: '{volts} V' }, answers: { name: 'Answers at once', at: '{answers}' }, room: { name: 'Contacts in a square millimetre', at: '{close}' }, lets: { name: 'How far it lets through', at: '{lets} of {steps}' },
+    chips: '{alive} of {chips} chips still work', joules: 'joules a word', words: 'words a second', together: 'words a second, all together', before: 'Today\'s machine', wholeName: 'One part from a brain', sheets: 'memory chips', degrees: '°C at the warmest', warmest: '°C where it is warmest',
+    supply: { name: 'Voltage of its switches', at: '{volts} V' }, answers: { name: 'Answers at once', at: '{answers}' }, room: { name: 'Contacts in a square millimetre', at: '{close}' }, lets: { name: 'How far it lets through', at: '{lets} of {steps}' }, high: { name: 'Pieces on each other', at: '{high}' },
     gate: {
       put: 'Put this gate into the machine', machine: 'With a borrowed gate', after: 'with a borrowed gate', name: 'A borrowed gate',
       keeps: 'What it saves is calculated by the law of the race. How low it may go is calculated as for today\'s switch: the push gets smaller, the difference between two switches does not.',
@@ -55,6 +55,38 @@ export default {
       much: 'a borrowed gate', of: 'that keeps, and is quick', rows: { much: 'but its rows', of: 'take their time to open' },
       keeps: 'That a steeper switch lets more through and leaks no more, as in switches that were simulated. What it gains here is calculated by the law of the race.',
       guess: 'That it wins back all that a memory\'s switch has lost. A thick skin and a long way make that one slow too, and against those it does nothing.'
+    },
+    fold: {
+      put: 'Put this fold into the machine', machine: 'With a borrowed fold', after: 'with a borrowed fold', name: 'Laid on each other',
+      first: 'A chip cannot be folded, but laid on another it can be. Numbers fall straight down: {after} words a second, not {before}.',
+      more: 'Read once, used by all, and no road: {after} words a second, not {before}. But where does all the heat go?',
+      whole: '{after} words a second, not {before}. But what lies close together gets warm together: {warm} at the bottom of its piles.',
+      wholeHot: 'It could go faster, but it may not: {warm} at the bottom of its piles, and only one roof to cool them.',
+      package: '{after} words a second, and {warm} at the bottom. Higher piles are quicker, as long as they stay cool.',
+      packageHot: 'Too warm to go faster: {after} words a second. All the heat leaves by one roof. Is a higher pile still better?',
+      titles: { package: 'One roof' }, sides: { package: 'Piles, {high} pieces high' },
+      takes: { package: { much: 'piles', of: 'with one roof each' }, chip: { much: 'laid on each other', of: 'as a sheet that is folded' } },
+      keeps: 'How fast it writes and how warm it gets are calculated by the lab\'s own law, with a cooler as good as a real one of today.',
+      guess: 'That such a machine can be as large as today\'s, and that the heat is the same all over a pile. Ones like it have been built small.',
+      roomKeeps: 'That heat can leave a pile only by its roof, and that memory has to rest when it is over {most} °C. How warm it gets is calculated.',
+      roomGuess: 'That the heat is the same all over a pile. In a real one some spots are warmer, and it may have to rest sooner.'
+    },
+    veins: {
+      put: 'Put these vessels into the machine', machine: 'With borrowed vessels', after: 'with borrowed vessels', name: 'Cooled from inside',
+      lead: 'Water runs through it now: {warm} where it is warmest, not {warmNow}. But no word comes sooner. It never was too warm.',
+      whole: '{warm} where it is warmest, not {warmNow}, and not one word sooner. Heat is not what holds this machine up.',
+      takes: { machine: { much: 'vessels', of: 'as between the folds of a brain' } },
+      keeps: 'How well water cools that runs between chips: IBM measured it, on three small ones laid on each other.',
+      guess: 'That it cools a large machine as well as that small one, the same everywhere, and that driving the water costs nothing.'
+    },
+    folded: {
+      machine: 'With fold and vessels', after: 'with fold and vessels', name: 'Folded, and cooled from inside', back: 'Give them back',
+      whole: 'Each needs the other. Alone, the vessels hurried nothing and the fold got too warm. Now it is {after} words a second, at {warm}.',
+      few: 'Cooler, but not quicker: with so few answers the fold is not too warm yet. Ask for more at once, and pile it higher.',
+      veins: 'Alone they hurried nothing. Between the folds they do: {after} words a second, not {alone}, and {warm}, not {warmAlone}.',
+      package: 'Every piece has a cooler of its own now, so a pile can stand high: {after} words a second, at {warm}.',
+      fold: 'Laid on each other, with water between: {after} words a second, not {before}, and {warm} where it is warmest.',
+      titles: { package: 'Many coolers' }, sides: { package: 'Piles, {high} pieces high, with water between' }
     },
     cell: {
       put: 'Put this cell into the machine', machine: 'With a borrowed cell', after: 'with a borrowed cell', name: 'A sum without an adder',
@@ -161,17 +193,19 @@ export default {
       keeps: 'That a grain of sodium wears {waters} waters.', guess: 'Where each water is. There is also far too much salt here for so little water, so that you find some.'
     }
   },
-  labels: { words: 'the words so far', web: 'the web', heart: 'the great vessels', fibres: 'long fibres', region: 'a region', sheet: 'the sheet', cut: 'cut open', contact: 'a contact', branch: 'a branch', body: 'it decides', listens: 'it listens', speaks: 'it speaks', arm: 'an arm', fat: 'fat', joined: 'joined charges', salt: 'sodium', coat: 'its coat' },
+  labels: { words: 'the words so far', web: 'the web', heart: 'the great vessels', fibres: 'long fibres', region: 'a region', sheet: 'the sheet', cut: 'cut open', contact: 'a contact', branch: 'a branch', body: 'it decides', listens: 'it listens', speaks: 'it speaks', arm: 'an arm', fat: 'fat', joined: 'joined charges', veins: 'vessels', lowest: 'the warmest piece', salt: 'sodium', coat: 'its coat' },
   parts: {
     mind: {
       words: { name: 'The words so far', line: 'What has been heard. The next one is still missing.', story: 'The same tablets as in the machine. Each word that comes wakes some places of the web behind it, and what they do together brings up a next word.' },
       web: { name: 'The web', line: 'Places that a word wakes, each joined to its neighbours.', story: 'There is no first layer and no last. One place belongs to many words, and one word to many places, so losing a few places does not lose the word. A machine\'s mind spreads its words over its numbers too.' }
     },
     machine: {
+      veins: { name: 'Vessels', line: 'Cool water goes in, warm water comes out.', story: 'A brain has no cooler on its outside worth the name. Its blood runs through every part of it, so close that no cell is far from it, and takes the heat along. Water between chips does the same, and no heat has to climb through the others to get out.' },
       heart: { name: 'The great vessels', line: 'They bring the brain\'s sugar and air, and take its heat away.', story: 'Power and cooling run in the same pipes here. In the box they are two systems: copper brings the power, and fans blow the heat out.' },
       skin: { name: 'The body', line: 'A brain never comes without one.', story: 'It feeds the brain, cools it, and is its eyes and hands. The box has none of that: somebody else pays for its power and asks its questions.' }
     },
     package: {
+      veins: { name: 'Vessels', line: 'Water between the pieces, and up and down beside them.', story: 'The first piece is as close to the water as the last, so it does not matter how many there are. But the water wants the same room as the wires that go from piece to piece, and wide vessels push apart what was to lie close. A brain has to live with that too.' },
       fibres: { name: 'Long fibres', line: 'They carry what one region says to another.', story: 'They do for a brain what the road does for a package. They calculate nothing, they only carry, and keeping them ready takes far more than all the calculating does.' },
       region: { name: 'A region', line: 'A part of the sheet that does its own share of the work.', story: 'Most of what a region needs, it gets from cells close by. Only a few fibres go far. A chip is laid out the same way: short wires by the billion, and few long ones.' }
     },

@@ -19,7 +19,7 @@ import { figure } from './data/facts.js';
 import { FEWEST, MOST } from './data/beneath.js';
 import { CHANGES, FITS, KEPT, MIND, NUMBERS, PER_SUM, READ, REST, ROAD, SAID, SUMS, todayAt } from './today.js';
 import { beneathAt, warmestOf, LOWEST, HIGHEST } from './warm.js';
-import { flowsAt, AREA, CHIPS } from './flows.js';
+import { flowsAt, CHIPS } from './flows.js';
 import fine from './fine.js';
 export { FITS, NUMBERS, ROAD };
 
@@ -33,9 +33,6 @@ const belowAt = ({ answers: n, ways, own, high, bits }) => {
   const { size: mind, off } = fine.run({ bits }).values, b = beneathAt({ n, ways, own, high, mind, said: SAID, sums: SUMS, rest: REST, perSum: PER_SUM });
   return { ...b, n, off, limit: most => (b.held ? 'hot' : most === 'road' && n >= FITS && high === LOWEST && bits === 16 ? 'full' : most) };
 };
-
-/* every chip is on, whatever it does, and its heat leaves through a roof of its own */
-const flowing = input => { const { power, ...f } = flowsAt(input); return { ...f, kept: 0, leaves: 0, more: power - AWAKE, warm: warmestOf(power * F('nvidia-h100', 'die') / AREA) }; };
 
 export default {
   id: 'wait',
@@ -51,7 +48,7 @@ export default {
     energy: 'J for a word', pace: 'of its fastest', off: '% of the words are others', share: 'packages', bits: 'bits', warmest: '°C where it is warmest', hottest: '°C in the lowest chip under memory', idle: '% of the chips that wait, where numbers flow'
   }).map(([k, unit]) => [k, { unit, kind: 'modeled' }])),
   run(input) {
-    const { n, room = FITS, part, sum, pace = 1, packages = 1, off = 0, kept, leaves, inside = 0, more = 0, limit, hottest, warm, idle, busy = 'sums' } = [todayAt, addsAt, belowAt, flowing][input.machine](input);
+    const { n, room = FITS, part, sum, pace = 1, packages = 1, off = 0, kept, leaves, inside = 0, more = 0, limit, hottest, warm, idle, busy = 'sums' } = [todayAt, addsAt, belowAt, flowsAt][input.machine](input);
     const time = Object.values(part).reduce((a, b) => a + b, 0), most = Object.keys(part).reduce((a, b) => (part[b] > part[a] ? b : a)), all = n / time, holds = limit?.(most) ?? most;
     const warmest = warm ?? hottest ?? warmestOf((all * (leaves - kept - inside) + (AWAKE + more) * packages) / packages, inside * all), of = t => t / time * 100;
     return { values: { ms: time * 1000, waits: of(part.road), busy: of(sum ?? part[busy]), talks: of(part.talk ?? 0), words: 1 / time, all, written: n, room, energy: leaves + (AWAKE + more) * packages / all, pace, off, share: packages, bits: input.bits, warmest, ...(hottest !== undefined && { hottest }), ...(idle !== undefined && { idle }) }, limit: holds, verdict: `It waits longest for: ${holds}.`, tradeoffs: ['More answers at once share what is read, and need more memory.'] };
