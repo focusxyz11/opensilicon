@@ -187,7 +187,7 @@ export const LINKS = {
   'flows.chip.adders': { also: ['chip/larger~flows.field', 'blocks/stack~flows.adder', 'chip/stack.logic'] },
   'flows.chip.lanes': { also: ['blocks/stack~flows.passes', 'package/stack~flows.links'] },
   'flows.blocks.learned': { asks: 'fluid', also: ['blocks/larger~flows.kept', 'blocks/stack.memory', 'package/stack.memory'] },
-  'flows.blocks.adder': { also: ['blocks/larger~flows.adder', 'blocks/stack~flows.adder', 'blocks/larger.step', 'blocks/stack~adds.adders'] },
+  'flows.blocks.adder': { also: ['blocks/larger.step', 'blocks/stack~adds.adders'] },
   'flows.blocks.passes': { also: ['chip/stack~flows.lanes', 'blocks/larger.answer'] },
   'flows.blocks.out': { also: ['package/stack~flows.links'] },
   'flows.chip.row': { asks: 'efficiency', also: ['chip/larger.number', 'blocks/larger~flows.number'] },

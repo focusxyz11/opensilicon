@@ -164,7 +164,7 @@ export function createAcross(stage, kit) {
     if (shown < 1) return [];
     const names = labelsOf('chip', 'flows'), l = (id, x, y, z, more) => ({ id, text: names[id], at: [x * N, UP + y * N, z * N], w: 1, ...more }), f = fill(), all = { id: 'chain', text: say('all', f) }, wider = asked > want ? more() && { id: 'next', text: say('more', { k: String(more()) }), is: 'does', do: lay().do, w: 1 } : asked < PULL.answers.max && { id: 'next', text: say('one'), is: 'does', do: () => tells?.('answers', asked + 1), w: 1 };
     if (small) return wider ? [{ ...wider, at: [0, UP + 0.2 * N, (FRONT + 0.1) * N], down: true }] : [];
-    return [...(wider ? [{ ...wider, at: [-(WIDE + GAP) / 2 * N, UP + 0.7 * N, (BACK + 2.2) * N] }] : []), ...(1 - lies.mind > 0.12 ? [l('said', SEEN + 0.4, 0.3, BACK + DEEP * 0.82, { beside: true, on: true })] : []), l('field', -11.1, 1, BACK + 2.2), l('memory', 5, 1, BACK + 2.2), l('next', WIDE / 2 + GAP / 2, 0.4, BACK + 2.2), { ...l('chain', SEEN + 0.4, 0.3, CHAIN + STEP * 2.5, { beside: true, on: true }), ...all }];
+    return [...(wider ? [{ ...wider, at: [-(WIDE + GAP) / 2 * N, UP + 0.7 * N, (BACK + 2.2) * N] }] : []), ...(1 - lies.mind > 0.12 ? [l('said', SEEN + 0.4, 0.3, BACK + DEEP * 0.82, { beside: true, on: true })] : []), l('field', -11.1, 1, BACK + DEEP * 0.25, { on: true }), l('memory', 5, 1, BACK + DEEP * 0.25, { on: true }), l('next', WIDE / 2 + GAP / 2, 0.4, BACK + 2.2), { ...l('chain', SEEN + 0.4, 0.3, CHAIN + STEP * 2.5, { beside: true, on: true }), ...all }];
   }
   const place = { group, update, holds, pick, grab, labels, bars: () => [], telling, spots, values: () => { const { n, ...more } = fill(); return more; },
     /* for the look check and the tests */

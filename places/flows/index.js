@@ -142,7 +142,7 @@ export function createField(stage, kit) {
   const things = () => ({ number: [rowBox(0)], adder: [cellBox(one)], kept: [keepBox(one)], sum: [columnBox(ALONG - 1)], share: [gaugeBox] });
   const boxOf = v => { const a = placed(v[0], v[2], v[4]), c = placed(v[1], v[3], v[5]); return a.flatMap((x, i) => [x, c[i]]); };
   const stop = m => ({ says: () => say(stopped.has(`${m.r},${m.c}`) ? 'goOn' : 'stop'), do: () => flip(m.r, m.c) });
-  const spots = () => Object.entries(things()).map(([id, own]) => { const boxes = own.map(boxOf); return { id, name: id === 'kept' ? null : id, boxes, at: middle(boxes), fill: fillOf(), act: id === 'adder' ? stop(one) : null, entire: id === 'share' }; });
+  const spots = () => Object.entries(things()).map(([id, own]) => { const boxes = own.map(boxOf); return { id, name: id === 'kept' ? null : id, boxes, at: middle(boxes), fill: { ...fillOf(), k: String(keptBy(one.r)[one.c]) }, act: id === 'adder' ? stop(one) : null, entire: id === 'share' }; });
   const local = (o, d) => { const to = [group.position.x, group.position.y, group.position.z], by = [K * scale, K * scale, K * scale * deep]; return [o.map((x, i) => (x - to[i]) / by[i]), d.map((x, i) => x / by[i])]; };
   function pick(o, d, v) {
     const [O, D] = local(o, d), all = [...cells.map(m => ({ id: 'adder', m, box: cellBox(m) })), ...cells.map(m => ({ id: 'kept', m, box: keepBox(m) })), ...Array.from({ length: ROWS }, (_, r) => ({ id: 'number', r, box: rowBox(r) })), ...Array.from({ length: ALONG }, (_, c) => ({ id: 'sum', c, box: columnBox(c) })), { id: 'share', box: gaugeBox }];
