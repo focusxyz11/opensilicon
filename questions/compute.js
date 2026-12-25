@@ -1,54 +1,55 @@
 /* One sheet of pins and two wires through all of them: broad and pale the one an idea lays, thin the one that blind trying
    finds. Over the sheet both lie pulled straight, each with its name; under it are the tries, along a line that never
    changes: the hand pulls along it. Any pin can be taken; off the sheet it is gone; a click sets a new one. While a pin is
-   held the idea answers, with its longest steps in a colour of their own, and the thin wire steps back; let go, trying finds
-   its wire anew and stays with what it had where it can. The wire that wins is blue. The second time the pins stand in three crowds, the third time
-   in rows. */
-import engine, { FEW, GOAL, MANY, MOST, PAID, SLIM, WIDE, asInput, crowds, rows, spread, steady } from '../engines/tries.js';
+   held the idea answers, with every run back in a colour of its own, and the thin wire steps back; let go, trying finds
+   its wire anew and stays with what it had where it can. What the thin one is still too long by is hot, and
+   shrinks or grows in the hand. The wire that wins is blue. First the pins lie along a way, the second time in three crowds,
+   the third time in rows. */
+import engine, { FEW, GOAL, MANY, MOST, PAID, SLIM, WIDE, asInput, crowds, lane, rows, steady } from '../engines/tries.js';
 import { hands } from '../kit/hands.js';
 import { times, whole } from '../kit/say.js';
 
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, LONGEST = 1.55, RIBBON = '#d2cbba', JUMP = '#e0b983', SHEET = '#eee9dd', INK = [31, 35, 43], BLUE = [47, 102, 216], GONE = [-1, -1];   // how much of a wire fits on the page, against the first one of the idea
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, LONGEST = 1.48, RIBBON = '#d2cbba', JUMP = '#e0b983', SHEET = '#eee9dd', INK = [31, 35, 43], BLUE = [47, 102, 216], GONE = [-1, -1];   // how much of a wire fits on the page, against the first one of the idea
 const triesAt = u => Math.round(FEW * (MOST / FEW) ** u), along = t => Math.log(t / FEW) / Math.log(MOST / FEW);
 const page = typeof window !== 'undefined', narrow = () => page && innerWidth < 720, wideOf = () => (narrow() ? SLIM : WIDE);
-const sheetOf = turn => (narrow() ? [() => spread(20, 110, SLIM), () => crowds(21, 73, SLIM), () => rows(5, 4, 210, SLIM)] : [() => spread(22, 43), () => crowds(24, 52), () => rows(8, 3, 138)])[turn % 3]();   // on each more tries go a long way, and not all of it; and the idea can be beaten
+const sheetOf = turn => (narrow() ? [() => lane(16, 2, 332, SLIM), () => crowds(22, 265, SLIM), () => rows(6, 4, 815, SLIM, 6)] : [() => lane(18, 2, 93), () => crowds(24, 593), () => rows(9, 3, 286, WIDE, 6)])[turn % 3]();   // on each more tries go a long way, and not all of it; who thinks of where the idea goes wins, and chance seldom does (tests/ask-compute.test.js)
 const H = hands('compute', { tries: 200, pins: [], loose: -1, was: GONE, run: -1, had: -1 }, (u, v, s) => { const all = sheetOf(s.turn); s.tries = triesAt(u); s.pins = all.slice(0, Math.round(6 + (all.length - 6) * v)); });
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });   // which half is missing, in the place of the line that says it is not there yet
 /* the links of both wires as they are drawn just now: one that is new comes, one that is gone fades */
 let drawn = { idea: new Map(), found: new Map() }, tick = 0, was = 0, fresh = -1, unit = 0, wound = [], line = 'lost';   // unit: the idea's wire on the pins as they first lay: what is longer is drawn longer; wound: the wire that trying had last
 const settle = s => { s.pins = s.pins.map(p => (p[0] < 0 || p[0] > wideOf() || p[1] < 0 || p[1] > 1 ? GONE : p)); s.loose = -1; dispatchEvent(new Event('resize')); };   // the pin is let go: both wires are found anew, and all is drawn again
 
-/* the steps of the idea: from what length on one is long, more than twice what they are in the middle; and whether its longest goes back to a pin it has been nearer to */
-const farIn = o => (a, b) => Math.hypot(o.at[a][0] - o.at[b][0], o.at[a][1] - o.at[b][1]);
-function stepsOf(o) {
-  const far = farIn(o), steps = o.idea.slice(1).map((k, j) => far(k, o.idea[j])), jump = 2.2 * [...steps].sort((a, b) => a - b)[steps.length >> 1], worst = steps.indexOf(Math.max(...steps));
-  return { jump, runs: steps.reduce((a, b) => a + (b > jump ? b : 0), 0), back: steps[worst] > jump && o.idea.slice(0, worst).some(k => far(k, o.idea[worst + 1]) < 0.7 * steps[worst]) };
+/* where the idea runs back: a step more than twice as long as they are in the middle, to a pin it has been much nearer to */
+const farIn = o => (a, b) => Math.hypot(o.at[a][0] - o.at[b][0], o.at[a][1] - o.at[b][1]), key = (a, b) => Math.min(a, b) * MANY + Math.max(a, b);
+function runsOf(o) {
+  const far = farIn(o), steps = o.idea.slice(1).map((k, j) => far(k, o.idea[j])), long = 2.2 * [...steps].sort((a, b) => a - b)[steps.length >> 1], back = steps.map((d, j) => d > long && o.idea.slice(0, j).some(k => far(k, o.idea[j + 1]) < 0.7 * d));
+  return { back: new Set(back.flatMap((is, j) => (is ? [key(o.idea[j], o.idea[j + 1])] : []))), runs: steps.reduce((a, d, j) => a + (back[j] ? d : 0), 0) };
 }
 
 export default {
   engine, two: true, better: null,
   get start() { const kept = H.begin(); if (kept) return kept; wound = []; drawn = { idea: new Map(), found: new Map() }; unit = 0; return [along(200), 1]; },
   input: (u, v) => { const s = H.state(u, v); s.run = wound.length ? steady(Array.from({ length: MANY }, (_, k) => s.pins[k] ?? GONE), wideOf(), wound) : -1; return { run: s.run, had: s.had, tries: s.tries, wide: wideOf(), loose: s.loose, wasX: s.was[0], wasY: s.was[1], ...asInput(s.pins) }; },
-  read: (o, say) => ({ reads: [[whole(o.values.tries), 'tries', o.values.tries > PAID], [whole(o.values.pins), 'pins'], [times(o.values.wire), 'wire', o.values.wire > 1.005]], score: null, said: say(stepsOf(o).back ? 'labels.ran' : 'labels.took', { tries: whole(o.values.tries), pins: whole(o.values.pins) }) }),
+  read: (o, say) => ({ reads: [[whole(o.values.tries), 'tries', o.values.tries > PAID], [whole(o.values.pins), 'pins'], [times(o.values.wire), 'wire', o.values.wire > 1.005]], score: null, said: say(runsOf(o).runs ? 'labels.ran' : 'labels.took', { tries: whole(o.values.tries), pins: whole(o.values.pins) }) }),
   draw: H.draw((g, o, say, i, h) => {
     const { c, P, B, lab } = g, wide = B.w > 560, foot = B.y + B.h, broad = B.y + 22, thin = broad + 18, y2 = foot - 12, top = thin + 17, room = y2 - 26 - top, S = Math.min(room, (B.w - (wide ? 90 : 40)) / i.wide), x0 = B.x + (B.w - S * i.wide) / 2, y0 = top + (room - S) / 2, at = p => [x0 + p[0] * S, y0 + p[1] * S], s = h.s, L = o.long;
     unit ||= L.idea;
-    const most = B.w - 92, per = most / Math.max(LONGEST * unit, 1.05 * L.idea), X = l => B.x + Math.min(most, per * l), T = t => B.x + B.w * along(t), now = performance.now(), dt = clamp((now - was) / 1000, 0.001, 0.05); was = now;
+    const most = B.w - (wide ? 266 : 92), per = most / Math.max(LONGEST * unit, 1.05 * L.idea), X = l => B.x + Math.min(most, per * l), T = t => B.x + B.w * along(t), now = performance.now(), dt = clamp((now - was) / 1000, 0.001, 0.05); was = now;
     if (s.loose >= 0 && !h.held) queueMicrotask(() => { if (s.loose >= 0) settle(s); });
     if (s.loose < 0) wound = o.wound;
     if (h.held !== 'sheet') fresh = -1;
 
     c.fillStyle = SHEET; c.beginPath(); c.roundRect(x0, y0, S * i.wide, S, 6); c.fill();
     let moving = false;
-    const far = farIn(o), { jump, runs, back } = stepsOf(o), blue = t => `rgb(${INK.map((v, k) => Math.round(mix(v, BLUE[k], t)))})`;
-    const first = !drawn.idea.size, key = (a, b) => Math.min(a, b) * MANY + Math.max(a, b), won = h.ease('won', o.passes ? 1 : 0, 0.35), on = new Set(o.on), pin = h.ease('pin', h.held && h.held !== 'pull' ? 1 : 0, 0.12);   // one strong at a time: the idea while a pin is held, else what trying found
+    const { back, runs } = runsOf(o), blue = t => `rgb(${INK.map((v, k) => Math.round(mix(v, BLUE[k], t)))})`;
+    const first = !drawn.idea.size, won = h.ease('won', o.passes ? 1 : 0, 0.35), on = new Set(o.on), pin = h.ease('pin', h.held && h.held !== 'pull' ? 1 : 0, 0.12);   // one strong at a time: the idea while a pin is held, else what trying found
     const wire = (name, order, look) => {
       const m = drawn[name], is = new Set(order.slice(1).map((k, j) => key(k, order[j])));
       for (const k of is) if (!m.has(k)) m.set(k, first ? 1 : 0);
       for (const [k, a] of m) { const to = is.has(k) ? 1 : 0, n = Math.abs(to - a) < 0.02 ? to : a + (to - a) * (1 - Math.exp(-dt / 0.13)); if (n !== to) moving = true; if (!n && !to) { m.delete(k); continue; } m.set(k, n); if (on.has(Math.floor(k / MANY)) && on.has(k % MANY)) look(Math.floor(k / MANY), k % MANY, n, k); }
       return is;
     };
-    const band = wire('idea', o.idea, (a, b, n) => g.line([at(o.at[a]), at(o.at[b])], far(a, b) > jump ? JUMP : RIBBON, wide ? 11 : 9, null, n * mix(0.85, 1, pin) * (far(a, b) > jump ? 1 : 1 - 0.3 * won)));
+    const band = wire('idea', o.idea, (a, b, n, k) => g.line([at(o.at[a]), at(o.at[b])], back.has(k) ? JUMP : RIBBON, wide ? 11 : 9, null, n * mix(0.85, 1, pin) * (back.has(k) ? 1 : 1 - 0.3 * won)));
     wire('found', o.found, (a, b, n, k) => g.line([at(o.at[a]), at(o.at[b])], blue(won), 1.6 + 1.4 * won, null, n * (band.has(k) ? mix(0.42, 1, won) : mix(0.78, 1, won)) * mix(1, 0.28, pin)));
     if (moving) h.ease('again', ++tick);
     const gone = p => p[0] < 0 || p[0] > i.wide || p[1] < 0 || p[1] > 1, mine = k => h.over === `pin${k}` || (h.held === 'sheet' && k === fresh);
@@ -56,8 +57,8 @@ export default {
 
     /* both wires, pulled straight, each with its name; and how far the thin one has to come */
     const goal = X(GOAL * L.idea), end = X(h.held?.startsWith('pin') || h.held === 'sheet' ? L.found : h.ease('end', L.found, 0.07)), mark = 2 + won;
-    g.box(B.x, broad - 6, X(L.idea) - B.x, 12, RIBBON); g.box(X(L.idea - runs), broad - 6, X(L.idea) - X(L.idea - runs), 12, JUMP); lab(X(L.idea) + 10, broad - 7, say(back ? (wide ? 'labels.runs' : 'labels.run') : wide ? 'labels.rule' : 'labels.idea'));
-    g.line([[B.x, thin], [end, thin]], blue(won), mark); g.line([[end, thin - 6], [end, thin + 6]], blue(won), mark); lab(end + 10, thin - 7, say('labels.blind'), 'l', true);
+    g.box(B.x, broad - 6, X(L.idea) - B.x, 12, RIBBON); g.box(X(L.idea - runs), broad - 6, X(L.idea) - X(L.idea - runs), 12, JUMP); lab(X(L.idea) + 10, broad - 7, say(wide ? (runs ? 'labels.runs' : 'labels.rule') : runs && X(L.idea) < B.x + B.w - 150 ? 'labels.run' : 'labels.idea'));
+    g.line([[B.x, thin], [Math.min(goal, end), thin]], blue(won), mark); if (end > goal) g.line([[goal, thin], [end, thin]], P.hot, 4); else g.line([[end, thin - 6], [end, thin + 6]], blue(won), mark); lab(Math.max(goal, end) + 10, thin - 7, say('labels.blind'), 'l', true);
     g.line([[goal, broad - 10], [goal, thin + 8]], P.accent, 2);
     /* the tries, on a scale of their own: every step to the right is so many times more */
     const gate = T(PAID), knob = T(i.tries);
