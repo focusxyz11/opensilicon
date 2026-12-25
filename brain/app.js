@@ -12,7 +12,8 @@
    every layer. dials: gate, how far it has come in; turned, how far the machine that was has become the one that is, for contacts and a cell make
    another one of it; supply, the voltage of a borrowed gate; room, how closely contacts lie; lets, how open one is; veins, how far vessels have come in. asked: how many answers at once;
    piled: how many pieces lie on each other where a fold is in.
-   Address: `#switch~gate`, `#blocks~both`. */
+   Address: `#switch~gate`, `#blocks~both`, `#~gate+fold`: whoever is sent it finds the same machine. At the whole a layer is pulled over the
+   line as it lies there, and back again. */
 
 import { createStage } from '../kit/stage.js';
 import { createBoxes } from '../kit/boxes.js';
@@ -35,12 +36,13 @@ import sums from '../places/brain/sums.js';
 import beneath from '../places/stack/beneath.js';
 import { veined } from '../places/brain/veins.js';
 import { LOWEST as FLAT, HIGHEST, MOST_WARM } from '../engines/warm.js';
+import { higher } from '../places/brain/higher.js';
 import { nearer } from '../places/brain/near.js';
 import { joined, KEEPS } from '../places/brain/joined.js';
 import moving, { PUSH } from '../engines/moving.js';
 import { LOWEST } from '../engines/borrow.js';
 import { FITS } from '../engines/wait.js';
-import { PARTS, SETS, BESIDE, beside, partAt, setOf, without, judge, numbersOf, saysOf, about } from './parts.js';
+import { PARTS, CELL, BESIDE, beside, partAt, partsOf, setOf, without, thanOf, measureOf, judge, numbersOf, saysOf, about } from './parts.js';
 import { figure, FACTS } from '../engines/data/facts.js';
 import { brainFact, ofBrain } from '../engines/data/brain.js';
 import { V_TOP } from '../engines/clock.js';
@@ -91,10 +93,11 @@ const race = el('div', 'race'), raceHeads = el('div', 'race-heads'), raceBy = el
 raceHeads.append(el('span'), raceBy); race.append(raceHeads, ...runs.map(r => r.root));
 /* and at the whole all that was tried, beside each other */
 const table = el('table', 'tried'), tried = new Set(), rows = new Map();
-{ const tr = el('tr'); tr.append(el('th'), el('th', '', say('borrow.words')), el('th', '', say('borrow.joules')), el('th', '', say('borrow.sheets')), el('th', '', say('borrow.degrees'))); table.append(tr); for (const p of [null, ...Object.keys(SETS)]) { const q = el('tr'), name = el('th', '', say(p ? `borrow.${p}.after` : 'borrow.before')), a = el('td'), b = el('td'), c = el('td'), d = el('td'); name.scope = 'row'; q.append(name, a, b, c, d); table.append(q); rows.set(p, { q, a, b, c, d }); } }
+{ const tr = el('tr'); tr.append(el('th'), el('th', '', say('borrow.words')), el('th', '', say('borrow.joules')), el('th', '', say('borrow.sheets')), el('th', '', say('borrow.degrees'))); table.append(tr); }
+const rowFor = p => { if (!rows.has(p)) { const q = el('tr'), name = el('th', '', afterOf(p)), of = ['all', 'energy', 'room', 'warm'].map(() => el('td')); name.scope = 'row'; q.append(name, ...of); rows.set(p, { q, of }); } return rows.get(p); };
 control.append(...Object.values(HANDS).map(h => h.root), alive, race, table); controls.append(control); foot.append(controls);
 frame.append(names, ...heads.map(h => h.root), seam, link, caption, foot, tip);
-let over = null, aim = null, close = null, wanted = null, before = performance.now(), frames = 0, t = 0, pointed = null, hold = null, lastHash = null, floor = 0, keepSeam = 0, parts = [], taken = null, asked = 1, piled = FLAT, was_ = 1, is_ = 1, held = null, cutting = null;   // parts: what is borrowed; taken: the name of that
+let over = null, aim = null, close = null, wanted = null, before = performance.now(), frames = 0, t = 0, pointed = null, hold = null, lastHash = null, floor = 0, keepSeam = 0, parts = [], taken = null, asked = 1, piled = FLAT, was_ = 1, is_ = 1, moved = null, held = null, cutting = null;   // parts: what is borrowed; taken: the name of that; moved: the part that came or went last
 const spine = createSpine(frame, { onGo: i => go(i), onHome: () => go(null), onOver: i => { over = i; } }), ways = createWays(frame, 'brain');
 const TAKES = LAYERS.map(l => ({ much: say(`layers.${l.id}.much`), of: say(`layers.${l.id}.of`), new: false }));
 const has = p => !!p && parts.includes(p);
@@ -104,10 +107,12 @@ const lies = k => (k === null ? null : has('cell') && ['blocks', 'gate', 'switch
 const now = () => ({ supply: V('supply'), answers: asked, room: V('room'), high: piled }), result = () => judge(taken, now()), problem = () => (taken ? result().problem : PROBLEM);
 /* these parts lie in the machine from now on, and no other; the line makes room, so that they are seen where they lie */
 function take(those) {
-  look(null); if (those.includes('gate') && !has('gate')) dials.jump('supply', V_TOP);
+  look(null); if (those.includes('gate') && !has('gate')) dials.jump('supply', those.length > 1 ? SHOWN : V_TOP);   // among others it comes as low as it goes well
+  moved = those.find(p => !has(p)) ?? parts.find(p => !those.includes(p) && beside(those, p).length > those.length) ?? null;
+  if (those.includes('fold') && piled === FLAT && those.some(p => p === 'contact' || p === 'cell')) piled = FLAT + 2;
   parts = those; taken = setOf(those); saidKey = ''; for (const p of ['gate', 'veins']) dials.set(p, has(p) ? 1 : 0);
-  const next = has('fold') ? 4 : has('cell') ? 3 : has('contact') ? 2 : 1; if (next !== is_) { was_ = V('turned') > 0.5 ? is_ : was_; is_ = next; dials.jump('turned', 0); dials.set('turned', 1); }
-  for (const k of [...(those.length > 1 ? those : []), taken]) if (k) { tried.delete(k); tried.add(k); }   // beside two together, what each does alone
+  const next = has('cell') ? 3 : has('contact') ? 2 : has('fold') ? 4 : 1; if (next !== is_) { was_ = V('turned') > 0.5 ? is_ : was_; is_ = next; dials.jump('turned', 0); dials.set('turned', 1); }
+  for (const k of [...(those.length === 2 ? those : []), taken]) if (k) { tried.delete(k); tried.add(k); }   // beside two together, what each does alone
   byHand = false; dials.set('seam', restOf(aim));
 }
 const add = p => { if (!has(p)) take(beside(parts, p)); };
@@ -155,16 +160,21 @@ const tells = (side, k, id) => (ours(side, k) ? SAID.borrow.cell.parts[LAYERS[k]
 let saidKey = '', fading = 0;
 /* the words at a layer; with a borrowed part in the machine some of them are others: [where they stand, their key] */
 function leadAt(k, id, far) {
-  if (held) return 'borrow.held';
-  if (taken && (k === null || main(k))) return `borrow.${saysOf(taken, k === null ? null : partAt(k), now())}`;
-  if (away(k)) return `borrow.${saysOf(taken, id, now())}`;
-  if (has('contact') && k === PROBLEM) return `borrow.contact.${problem() === PROBLEM ? 'package' : 'packageLater'}`;
-  if (taken === 'contact' && k === SWITCH && problem() === SWITCH) return 'borrow.contact.switch';
+  if (held) return held.from ? 'borrow.heldBack' : 'borrow.held';
+  const of = (...a) => saysOf(taken, ...a).split('&').map(q => `borrow.${q}`).join('&');
+  if (taken && (k === null || main(k))) return of(k === null ? null : partAt(k), now(), moved);
+  if (away(k)) return of(id, now());
+  if (has('contact') && k === PROBLEM) return result().hot ? 'borrow.mix.now.hot' : `borrow.contact.${problem() === PROBLEM ? 'package' : 'packageLater'}`;
+  if (has('contact') && !has('gate') && k === SWITCH && problem() === SWITCH) return 'borrow.contact.switch';
   if (id !== 'package') return `layers.${id}.lead`;
-  return far < 0.04 ? 'layers.package.none' : far <= 0.97 ? 'layers.package.less' : taken === 'gate' && V('supply') < V_TOP / 2 ? 'borrow.gate.package' : 'layers.package.now';
+  return far < 0.04 ? 'layers.package.none' : far <= 0.97 ? 'layers.package.less' : has('gate') && V('supply') < V_TOP / 2 ? 'borrow.gate.package' : 'layers.package.now';
 }
+/* a machine by its parts, `with gate and fold`; and what is said at a layer where a part has something to say that was put in at another */
+const afterOf = set => { if (!set) return say('borrow.before'); if (SAID.borrow[set]) return say(`borrow.${set}.after`); const l = partsOf(set).map(p => say(`borrow.mix.short.${p}`)); return say('borrow.mix.after', { parts: `${l.slice(0, -1).join(', ')} ${say('borrow.mix.and')} ${l.at(-1)}` }); };
+const awayOf = (what, p, id) => { const at_ = [taken, p === 'fold' ? 'mix' : p].find(q => SAID.borrow[q]?.[what]?.[id]); return say(`borrow.${at_}.${what}.${id}`, numbers()); };
+let listed = '';
 /* the numbers that go into the words now */
-const numbers = () => ({ ...numbersOf(taken, now()), steps: STEPS, lets: 1 + Math.round(V('lets') * (STEPS - 1)) }), STEPS = ofBrain('contacts-in-depth', 'steps');
+const numbers = (k = null) => { const part = main(k) ? partAt(k) : null, p = part ?? moved ?? parts.at(-1); return { ...numbersOf(taken, now(), taken ? thanOf(taken, part, moved) : null), With: p ? say(has(p) ? 'borrow.mix.with' : 'borrow.mix.without', { part: say(`borrow.mix.parts.${p}`) }) : '', steps: STEPS, lets: 1 + Math.round(V('lets') * (STEPS - 1)) }; }, telling = (state, k) => state.split('&').map(q => say(q, taken ? numbers(k) : {})).join(' ').replace(/ °C/g, '\u00a0°C'), STEPS = ofBrain('contacts-in-depth', 'steps');
 const sourceOf = id => FACTS.find(f => f.id === id) ?? brainFact(id);
 function tell() {
   const k = V('open') > 0.5 ? Math.round(V('deep')) : null, id = k === null ? 'whole' : LAYERS[k].id, thing = close && !leaving_ && k !== null ? close : null, far = V('far'), can = partAt(k), mine = lies(k), own = main(k), r = result(), other = away(k), story = thing && (!thing.side || MINE.includes(thing.id) || ours(1, k));
@@ -172,14 +182,14 @@ function tell() {
   if (key !== saidKey) {
     const fresh = () => {
       const w = thing && tells(thing.side, k, thing.id);
-      put(title, 'textContent', w ? w.name[0].toUpperCase() + w.name.slice(1) : taken && k === null ? say(parts.length > 1 ? `borrow.${taken}.name` : 'borrow.wholeName') : own ? say(`borrow.${can}.name`) : other ? say(`borrow.${taken}.titles.${id}`) : say(`layers.${id}.name`));
-      put(lead, 'textContent', !w ? say(state, taken ? numbers() : {}) : story ? say(ours(thing.side, k) ? `borrow.cell.parts.${id}.${thing.id}.story` : `parts.${id}.${thing.id}.story`, IN_CELL) : w.line);
-      if (can) put(act.put, 'textContent', say(`borrow.${can}.put`)); put(act.give, 'textContent', say(k === null && parts.length > 1 ? `borrow.${taken}.back` : 'borrow.back')); put(act.down, 'textContent', own ? say('borrow.whole') : k === null ? say(taken ? 'borrow.where' : 'both') : k < COUNT - 1 ? `${word(`${LAYERS[k + 1].id}.rail`)} ↓` : say('whole')); put(act.back, 'textContent', say('back')); put(act.story, 'textContent', say('story')); put(act.trust, 'textContent', word('lab.frame.partly'));
+      put(title, 'textContent', w ? w.name[0].toUpperCase() + w.name.slice(1) : taken && k === null ? (parts.length > 1 ? SAID.borrow[taken]?.name ?? say('borrow.mix.name') : say('borrow.wholeName')) : own ? say(`borrow.${can}.name`) : other ? awayOf('titles', other, id) : say(`layers.${id}.name`));
+      put(lead, 'textContent', !w ? telling(state, k) : story ? say(ours(thing.side, k) ? `borrow.cell.parts.${id}.${thing.id}.story` : `parts.${id}.${thing.id}.story`, IN_CELL) : w.line);
+      if (can) put(act.put, 'textContent', say(`borrow.${can}.put`)); put(act.give, 'textContent', k === null && parts.length > 1 ? SAID.borrow[taken]?.back ?? say('borrow.mix.back') : say('borrow.back')); put(act.down, 'textContent', own ? say('borrow.whole') : k === null ? say(taken ? 'borrow.where' : 'both') : k < COUNT - 1 ? `${word(`${LAYERS[k + 1].id}.rail`)} ↓` : say('whole')); put(act.back, 'textContent', say('back')); put(act.story, 'textContent', say('story')); put(act.trust, 'textContent', word('lab.frame.partly'));
       act.put.hidden = !can || !!mine || (!!thing && !(thing.side === 0 && PARTS[can].grips.includes(thing.id))); act.give.hidden = !taken || !!thing || !(mine || k === null); act.down.hidden = !!thing; act.down.classList.toggle('big', act.put.hidden); act.back.hidden = !thing; act.trust.hidden = !!thing; act.story.hidden = !thing || story; if (thing && !story) act.story.href = ways.root.firstChild.href.split('#')[0] + hashOf(`${id}/stack${machineOf() === 'today' ? '' : `~${machineOf()}`}.${thing.id}`);
-      const as = own && (taken === 'both' && can === 'gate' ? 'both' : can), room = other && (id === 'package' || id === 'chip'), wet = other && has('veins'), real = say(wet ? 'borrow.veins.keeps' : room ? `borrow.${other}.roomKeeps` : other ? `borrow.${other}.keeps` : own ? `borrow.${as}.keeps` : `layers.${id}.keeps`), from = wet ? PARTS.veins.from : other ? PARTS[other].from : own ? (as === 'both' ? QUICK : PARTS[can].from) : FROM[id];
-      keeps.replaceChildren(el('p', '', k === null ? real : say('real', { what: real.replace(/^./, c => c.toLowerCase()) })), el('p', '', word('lab.frame.guess', { what: wet ? say('borrow.veins.guess') : room ? say(`borrow.${other}.roomGuess`) : other ? say(`borrow.${other}.guess`) : own ? say(`borrow.${as}.guess`) : say(`layers.${id}.guess`) })));
+      const as = own && (has('contact') && can === 'gate' ? 'both' : can), mixed = k === null && parts.length > 1, room = other && (id === 'package' || id === 'chip'), wet = other && has('veins'), real = say(mixed ? 'borrow.mix.keeps' : wet ? 'borrow.veins.keeps' : room ? `borrow.${other}.roomKeeps` : other ? `borrow.${other}.keeps` : own ? `borrow.${as}.keeps` : `layers.${id}.keeps`), from = wet ? PARTS.veins.from : other ? PARTS[other].from : own ? (as === 'both' ? QUICK : PARTS[can].from) : FROM[id];
+      keeps.replaceChildren(el('p', '', k === null ? real : say('real', { what: real.replace(/^./, c => c.toLowerCase()) })), el('p', '', word('lab.frame.guess', { what: mixed ? say('borrow.mix.guess') : wet ? say('borrow.veins.guess') : room ? say(`borrow.${other}.roomGuess`) : other ? say(`borrow.${other}.guess`) : own ? say(`borrow.${as}.guess`) : say(`layers.${id}.guess`) })));
       if (from) { const p = el('p', '', `${say('from')} `); from.forEach((f, i) => { const { source, url } = sourceOf(f), a = el('a', '', source); a.href = url; a.target = '_blank'; a.rel = 'noopener'; p.append(i ? ', ' : '', a); }); keeps.append(p); }
-      heads.forEach((h, s) => { put(h.name, 'textContent', say(`layers.whole.${SIDE[s]}`)); put(h.sub, 'textContent', s && taken && (k === null || own) ? say(`borrow.${taken}.machine`) : s && has('contact') && k === PROBLEM ? say('borrow.contact.packageAt') : k === null ? '' : say(`layers.${id}.${SIDE[s]}`)); });
+      heads.forEach((h, s) => { put(h.name, 'textContent', say(`layers.whole.${SIDE[s]}`)); put(h.sub, 'textContent', s && taken && (k === null || own) ? afterOf(taken).replace(/^./, c => c.toUpperCase()) : s && has('contact') && k === PROBLEM ? say('borrow.contact.packageAt') : k === null ? '' : say(`layers.${id}.${SIDE[s]}`)); });
       for (const e of [title, lead]) e.classList.remove('away');
       fading = 0;
     };
@@ -187,13 +197,13 @@ function tell() {
     clearTimeout(fading); fading = 0; if (saidKey.split('|')[0] !== id || soft) trust(false);
     saidKey = key;
     if (soft && !still()) { for (const e of [title, lead]) e.classList.add('away'); fading = setTimeout(fresh, 180); } else fresh();
-  } else if (!thing && !fading) put(lead, 'textContent', say(state, taken ? numbers() : {}));   // its numbers go with the hand
+  } else if (!thing && !fading) put(lead, 'textContent', telling(state, k));   // its numbers go with the hand
   /* the one thing a hand changes here */
-  if (other && !thing) put(heads[1].sub, 'textContent', say(`borrow.${taken}.sides.${id}`, numbers()));
+  if (other && !thing) put(heads[1].sub, 'textContent', awayOf('sides', other, id));
   const on = id === 'package' && !thing && !has('contact') && !other, spends = on ? moving.run({ far, cheap: r.cheap }).values : null, unit = on && Math.min(small() ? 0.85 : 1.75, (small() ? 130 : 330) / spends.machine);
   heads.forEach((h, s) => { h.bar.hidden = !on; if (on) { h.i.style.width = `${Math.max(1, spends[SIDE[s]] * unit).toFixed(1)}px`; put(h.sub, 'textContent', say('spends', { n: round(spends[SIDE[s]]).replace(/\B(?=(\d{3})+$)/g, ',') })); } });
-  const hands = on ? ['far'] : thing ? [] : own ? (taken === 'both' && can === 'gate' ? ['answers', 'supply'] : [PARTS[can].hand]) : k === null && tried.size ? ['answers'] : other && id === 'package' ? (other === 'fold' ? ['high', 'answers'] : ['room']) : other && id === 'switch' ? ['lets'] : [], n = hands.length ? numbers() : null;
-  control.hidden = !n; race.hidden = !own || !n || (taken === 'both' && !r.passes); table.hidden = k !== null || !n; alive.hidden = !hands.includes('supply') || (hands.length > 1 && r.passes);
+  const hands = on ? ['far'] : thing ? [] : own ? (parts.length > 1 && can === 'gate' ? ['answers', 'supply'] : [PARTS[can].hand]) : k === null && tried.size ? ['answers'] : other && id === 'package' ? (other === 'fold' ? ['high', 'answers'] : has('fold') ? ['high', 'room'] : ['room']) : other && id === 'switch' ? ['lets'] : [], n = hands.length ? numbers() : null;
+  control.hidden = !n; race.hidden = !own || !n || (parts.length > 1 && !r.passes); table.hidden = k !== null || !n; alive.hidden = !hands.includes('supply') || (hands.length > 1 && r.passes);
   for (const [h, { root, share, slider }] of Object.entries(HANDS)) {
     root.hidden = !hands.includes(h); if (root.hidden) continue;
     put(slider, 'value', String(h === 'answers' ? asked : h === 'high' ? piled : h === 'supply' ? Math.round(dials.target('supply') * 100) / 100 : Math.round(dials.target(h) * 100))); put(share, 'textContent', h === 'far' ? say('far.share', { far: Math.round(far * 100) }) : say(`borrow.${h}.at`, n));
@@ -201,12 +211,20 @@ function tell() {
   if (!alive.hidden) { put(alive, 'textContent', say('borrow.chips', n)); alive.classList.toggle('few', !r.passes); }
   if (!race.hidden) {
     /* the machine without this part, and with it */
-    const less = taken === 'gate' || taken === 'veins', by = taken === 'gate' ? 'energy' : less ? 'warm' : 'all', bare = without(taken, can), two = [judge(bare, now()), r], most = Math.max(...two.map(v => v[by]));
+    const by = measureOf(taken, can, now()), less = by !== 'all', bare = without(taken, can), two = [judge(bare, now()), r], most = Math.max(...two.map(v => v[by]));
     race.classList.toggle('less', less); put(raceBy, 'textContent', say({ energy: 'borrow.joules', warm: 'borrow.warmest', all: 'borrow.together' }[by]));
-    two.forEach((v, i) => { const q = i ? taken : bare; put(runs[i].name, 'textContent', say(q ? `borrow.${q}.after` : 'borrow.before')); put(runs[i].took, 'textContent', by === 'all' ? aSecond(v.all) : by === 'warm' ? String(Math.round(v.warm)) : joules(v.energy)); runs[i].i.style.scale = `${v[by] / most} 1`; });
+    two.forEach((v, i) => { const q = i ? taken : bare; put(runs[i].name, 'textContent', afterOf(q)); put(runs[i].took, 'textContent', by === 'all' ? aSecond(v.all) : by === 'warm' ? String(Math.round(v.warm)) : joules(v.energy)); runs[i].i.style.scale = `${v[by] / most} 1`; });
   }
-  const last_ = [...tried].slice(-4);   // no more than the eye can hold beside each other
-  if (!table.hidden) for (const [p, w] of rows) { w.q.hidden = !!p && !last_.includes(p); if (w.q.hidden) continue; const v = judge(p, now()); put(w.a, 'textContent', aSecond(v.all)); put(w.b, 'textContent', joules(v.energy)); put(w.c, 'textContent', about(v.room)); put(w.d, 'textContent', String(Math.round(v.warm))); w.d.classList.toggle('hot', !!v.hot); w.q.classList.toggle('in', p === taken); w.q.classList.toggle('few', !v.passes); }
+  const last_ = [...tried].slice(-3);   // no more than the eye can hold beside each other
+  if (!table.hidden) {
+    /* the machines that were made last, and in each column the best of them: seldom is one the best in all */
+    const list = [null, ...last_], got = list.map(p => judge(p, now())), read = { all: v => aSecond(v.all), energy: v => joules(v.energy), room: v => about(v.room), warm: v => String(Math.round(v.warm)) }, good = got.filter(v => v.passes);
+    if (list.join() !== listed) { listed = list.join(); for (const { q } of rows.values()) q.remove(); table.append(...list.map(p => rowFor(p).q)); }
+    list.forEach((p, i) => {
+      const w = rowFor(p), v = got[i]; w.q.classList.toggle('in', p === taken); w.q.classList.toggle('few', !v.passes);
+      Object.keys(read).forEach((c, n) => { const best = read[c]((good.length ? good : got).reduce((a, b) => ((c === 'all' ? b[c] > a[c] : b[c] < a[c]) ? b : a))); put(w.of[n], 'textContent', read[c](v)); w.of[n].classList.toggle('best', list.length > 2 && v.passes && read[c](v) === best); w.of[n].classList.toggle('hot', c === 'warm' && v.hot); });
+    });
+  }
   const c = document.body.classList; c.toggle('whole', k === null); c.toggle('sliding', !!n); document.body.style.setProperty('--hands', `${control.offsetHeight}px`);
 }
 
@@ -215,7 +233,7 @@ const tags = new Map();
 function nameThem(x, foot_) {
   const deep = V('deep'), show = V('open') === 1 && Number.isInteger(deep) && !hold?.seam, seen = new Set(), taken = heads.filter(h => h.root.style.opacity > 0.1).map(h => h.root.getBoundingClientRect());
   if (show) [0, 1].forEach(side => at(side)?.names(deep).forEach(n => {
-    const near = close && V('near') > 0.05, key = `${side}|${deep}|${n.id}|${side ? stands() : ''}`, text = ours(side, deep) ? (n.door ? say(`borrow.cell.next.${LAYERS[deep].id}`) : say(`borrow.cell.labels.${n.name}`)) : n.door ? (side ? word(`${LAYERS[deep + 1].id}.rail`) : say(`layers.${LAYERS[deep].id}.next`)) : side && !MINE.includes(n.name) && n.name !== 'lowest' ? labelsOf(LAYERS[deep].id, machineOf())[n.name].replace(/\{(\w+)\}/g, (_, k) => NUMBERS[k]) : say(`labels.${n.name}`);
+    const near = close && V('near') > 0.05, key = `${side}|${deep}|${n.id}|${side ? stands() : ''}`, text = ours(side, deep) ? (n.door ? say(`borrow.cell.next.${LAYERS[deep].id}`) : say(SAID.borrow.cell.labels[n.name] ? `borrow.cell.labels.${n.name}` : `labels.${n.name}`)) : n.door ? (side ? word(`${LAYERS[deep + 1].id}.rail`) : say(`layers.${LAYERS[deep].id}.next`)) : side && !MINE.includes(n.name) && n.name !== 'lowest' ? labelsOf(LAYERS[deep].id, machineOf())[n.name].replace(/\{(\w+)\}/g, (_, k) => NUMBERS[k]) : say(`labels.${n.name}`);
     if (near && !(close.side === side && close.id === n.id)) return;
     const p = stage.project(...n.at); let e = tags.get(key);
     if (!p) return;
@@ -241,6 +259,7 @@ function forward(s) {
 }
 /* a part in the hand: it is cut out of the picture as it stands there, without what lies behind it, and carried with the pointer */
 function pickUp(e) {
+  if (e.whole) { pickLayer(e); return; }
   const p = partAt(V('deep')), k = PARTS[p].layer, low = stacks[0].yOf(k), spots = stacks[0].spots(k).filter(s => PARTS[p].grips.includes(s.id));
   let boxes;
   if (p === 'fold') boxes = [[-47, 47, low + 1.8, low + 16, -20, 21]];
@@ -251,14 +270,21 @@ function pickUp(e) {
   const place = placeOf(boxes, stage.project, W, H);
   only(stacks[0]); stage.forward([], [], 0); stage.render(); const c = place && stage.cut(boxes, [], place, () => 1); stage.forward([], [], 0);
   if (!c) return;
-  c.classList.add('held'); if (p !== 'gate') c.style.scale = p === 'contact' ? '2.1' : '0.62'; world.append(c); held = { e: c, x: e.x, y: e.y, place, part: p };
+  c.classList.add('held'); if (p !== 'gate') c.style.scale = p === 'contact' ? '2.1' : '0.62'; world.append(c); held = { e: c, x: e.x, y: e.y, place, part: p, from: 0 };
+}
+/* the same at the whole: a layer is taken out of the pile as it lies there, from either side */
+function pickLayer({ whole: p, from, x, y }) {
+  const st = at(from), low = st.yOf(PARTS[p].layer), boxes = [[-54, 54, low - 2.6, Math.min(low + 15, st.yOf(PARTS[p].layer - 1) - 3), -26, 26]], place = placeOf(boxes, stage.project, W, H);
+  only(st); stage.forward([], [], 0); stage.render(); const c = place && stage.cut(boxes, [], place, () => 1); stage.forward([], [], 0);
+  if (!c) return;
+  c.classList.add('held'); c.style.scale = '0.86'; world.append(c); held = { e: c, x, y, place, part: p, from, whole: true }; document.body.classList.add('lifts');
 }
 function letGo(over_) {
-  const { e, place, part: p } = held; held = null; document.body.classList.remove('carries');
+  const { e, place, part: p, from, whole } = held; held = null; document.body.classList.remove('carries', 'lifts');
   /* over the machine it goes to where it will lie; else back */
-  const goal = over_ ? placeOf(at(1).spots(PARTS[p].layer).find(s => (PARTS[p].goal ? s.id === PARTS[p].goal : s.door))?.boxes ?? [], stage.project, W, H) : null;
-  e.style.transition = still() ? 'none' : 'translate 0.45s ease-out, scale 0.45s ease-out, opacity 0.45s ease-in'; e.style.translate = goal ? `${goal.x - place.x}px ${goal.y - place.y}px` : '0 0'; e.style.scale = goal ? '0.6' : '1'; e.style.opacity = 0; setTimeout(() => e.remove(), 500);
-  if (over_) add(p);
+  const goal = whole ? null : over_ ? placeOf(at(1).spots(PARTS[p].layer).find(s => (PARTS[p].goal ? s.id === PARTS[p].goal : s.door))?.boxes ?? [], stage.project, W, H) : null;
+  e.style.transition = still() ? 'none' : 'translate 0.45s ease-out, scale 0.45s ease-out, opacity 0.45s ease-in'; if (!whole || !over_) e.style.translate = goal ? `${goal.x - place.x}px ${goal.y - place.y}px` : '0 0'; e.style.scale = goal ? '0.6' : whole && over_ ? '0.8' : '1'; e.style.opacity = 0; setTimeout(() => e.remove(), 500);
+  if (over_) { if (from) take(parts.filter(q => q !== p)); else add(p); }
 }
 function draw(dt) {
   const open = V('open'), deep = V('deep'), low = Math.floor(deep), f = deep - low, e = smooth(0, 1, open), x = seamAt(), cut = x / W, base = caption.getBoundingClientRect().top;
@@ -268,7 +294,7 @@ function draw(dt) {
   /* at the whole one layer moves at a time, and the column tells of it */
   const cur = open < 0.5 ? over ?? Math.floor(t / 4.2) % COUNT : null, state = { still: still(), pace: LAYERS.map((_, k) => (open > 0.5 ? (k === low || k === low + Math.ceil(f) ? 1 : 0) : k === cur ? 0.7 : 0)), linked: null, of: [NONE], far: V('far'), fit: V('gate'), veins: V('veins'), open: e }, fit = V('turned'), old = stacks[was_] ?? stacks[1], other = stacks[is_] ?? stacks[1], is = result();
   Object.assign(state, { room: V('room'), lets: V('lets') });
-  stacks.forEach((st, n) => { if (!st || (n > 0 && st !== other && !(st === old && fit < 1))) return; st.point(open === 0 ? over : null); st.tick(dt, { ...state, busy: n > 1 ? is.busy : BUSY, made: n > 1 ? is.busy : BUSY, clock: has('gate') ? is.pace : 1, quick: is.quick, ...(n === 4 && { set: { high: piled }, hottest: is.warm }), troubles: [n && taken ? is.problem : PROBLEM] }); });
+  stacks.forEach((st, n) => { if (!st || (n > 0 && st !== other && !(st === old && fit < 1))) return; st.point(open === 0 ? over : null); st.tick(dt, { ...state, busy: n > 1 ? is.busy : BUSY, made: n > 1 ? is.busy : BUSY, clock: has('gate') ? is.pace : 1, quick: is.quick, folded: has('fold'), piled: has('fold') ? piled : FLAT, hottest: is.warm, ...(n === 4 && { set: { high: piled } }), troubles: [n && taken ? is.problem : PROBLEM] }); });
   const sides = [stacks[0] && cut > 0 ? 0 : null, cut < 1 ? 1 : null].filter(s => s !== null);
   const last = s => (s ? { beside: sides.length > 1 ? cut : 0, seam: true } : { keep: true });
   let ends = null;
@@ -278,7 +304,7 @@ function draw(dt) {
     if (spot) { eye.span *= mix(1, 0.74, n); eye.center = eye.center.map((c, k) => mix(c, mix(spot.at[k], B.center[k], k === 1 ? 0.6 : 0.35), n)); }
     lookAt(eye, r);
     if (open === 0) settle(dt, still(), W, H);
-    if (cutting) { const e_ = cutting; cutting = null; stacks[0].show({ open: e, at: i, apart: 1, of: NONE, frame: 0 }); pickUp(e_); }
+    if (cutting) { const e_ = cutting; cutting = null; at(e_.from ?? 0).show({ open: e, at: i, apart: 1, of: NONE, frame: 0 }); pickUp(e_); }
     const view = { open: e, at: i, apart: 1, of: NONE, frame: 1 - V('near') };
     for (const s of sides) {
       /* the one machine turns into the other where it lies */
@@ -309,7 +335,7 @@ function draw(dt) {
   const column = ends && !small() ? Math.max(...LAYERS.map((_, k) => stage.project(...stacks[1].edgeOf(k))?.[0] ?? 0)) + 54 : null, whole = open < 0.5;
   if (whole) { columnAt = column; if (ends && !small()) leftAt = Math.max(...ends.map(q => q[0][0])) + 6; }
   if (whole && column) document.body.style.setProperty('--beside', `${Math.round(2 * (column - midOf(0)) - 24)}px`);
-  const memory = has('contact'), own_ = i => ['cell', 'fold', 'veins'].find(p => has(p) && SAID.borrow[p].takes[LAYERS[i].id]), rowOf = (q, i) => (own_(i) ? { much: say(`borrow.${own_(i)}.takes.${LAYERS[i].id}.much`), of: say(`borrow.${own_(i)}.takes.${LAYERS[i].id}.of`), new: true } : has('fold') && LAYERS[i].id === 'blocks' ? { ...takesOf('blocks', MACHINES[2].id, NUMBERS), new: true } : has('gate') && i === SWITCH ? { much: say(`borrow.${taken}.much`), of: say(`borrow.${taken}.of`, numbersOf(taken, now())), new: true } : taken === 'both' && i === PARTS.contact.layer && problem() === i ? { much: say('borrow.both.rows.much'), of: say('borrow.both.rows.of'), new: true } : memory && MACHINES[1].changes.includes(LAYERS[i].id) ? { ...takesOf(LAYERS[i].id, MACHINES[1].id, NUMBERS), new: true } : q);
+  const memory = has('contact'), own_ = i => ['cell', 'fold', 'veins'].find(p => has(p) && SAID.borrow[p].takes[LAYERS[i].id]), rowOf = (q, i) => (own_(i) ? { much: say(`borrow.${own_(i)}.takes.${LAYERS[i].id}.much`), of: say(`borrow.${own_(i)}.takes.${LAYERS[i].id}.of`), new: true } : has('fold') && LAYERS[i].id === 'blocks' ? { ...takesOf('blocks', MACHINES[2].id, NUMBERS), new: true } : has('gate') && i === SWITCH ? { much: say(`borrow.${memory ? 'both' : 'gate'}.much`), of: say(`borrow.${memory ? 'both' : 'gate'}.of`, numbersOf(taken, now())), new: true } : memory && has('gate') && i === PARTS.contact.layer && problem() === i ? { much: say('borrow.both.rows.much'), of: say('borrow.both.rows.of'), new: true } : memory && MACHINES[1].changes.includes(LAYERS[i].id) ? { ...takesOf(LAYERS[i].id, MACHINES[1].id, NUMBERS), new: true } : q);
   spine.update({ gathered: smooth(0, 1, open), ends, column: column !== null && W - column > 250 ? column : null, at: deep, problem: problem(), there: !whole && Math.round(deep) === problem(), show: 1, width: '', wires: '', named: open < 0.5 ? over : null, active: cur, takes: taken ? TAKES.map(rowOf) : TAKES });
   ways.at(aim === null ? null : LAYERS[aim].id);
   nameThem(x, floor);
@@ -323,7 +349,8 @@ function under(e) {
   const { o, d } = touch.ray(e.clientX, e.clientY, W, H), hit = st.pick(o, d, open, deep);
   return hit && { side: sideOf(e.clientX), ...hit };
 }
-/* whether a thing of the brain can be taken along */
+/* whether a thing of the brain can be taken along; at the whole, a layer of the brain, or one that lies in the machine and can go back */
+const grippedAt = hit => (hit?.plate !== undefined && stacks[0] ? (hit.side ? lies(hit.plate) && main(hit.plate) ? partAt(hit.plate) : null : !lies(hit.plate) ? partAt(hit.plate) : null) : null);
 const gripped = spot => { const p = !close && V('open') === 1 && partAt(V('deep')); return !!p && !lies(PARTS[p].layer) && PARTS[p].grips.includes(spot?.id); };
 function point(e) {
   const hit = e && under(e), spot = hit?.spot, told = spot && !spot.door ? tells(hit.side, V('deep'), spot.id) : null, door = spot?.door;
@@ -331,17 +358,18 @@ function point(e) {
   world.classList.toggle('can', !!(hit && (hit.plate !== undefined || spot)));
   tip.classList.toggle('on', !!(told || door) && !(close && !leaving_));
   if (told) { put(tipName, 'textContent', told.name[0].toUpperCase() + told.name.slice(1)); put(tipLine, 'textContent', told.line); } else if (door) { put(tipName, 'textContent', word(`${LAYERS[V('deep') + 1].id}.rail`)); put(tipLine, 'textContent', hit.side ? say(`layers.${LAYERS[V('deep') + 1].id}.machine`) : say(`layers.${LAYERS[V('deep')].id}.down`)); }
-  const grip = hit?.side === 0 && gripped(spot); put(tipDo, 'textContent', grip ? say('borrow.pull') : ''); world.classList.toggle('grip', !!grip);
+  const whole = grippedAt(hit), grip = whole || (hit?.side === 0 && gripped(spot)); put(tipDo, 'textContent', grip ? say(whole && hit.side ? 'borrow.pullBack' : 'borrow.pull') : '');
+  if (whole) { put(tipName, 'textContent', say(`borrow.mix.parts.${whole}`).replace(/^./, c => c.toUpperCase())); put(tipLine, 'textContent', say('borrow.own', { layer: word(`${LAYERS[hit.plate].id}.rail`) })); tip.classList.add('on'); } world.classList.toggle('grip', !!grip);
   if (e) tip.style.translate = `${Math.min(W - 290, e.clientX + 18)}px ${Math.max(10, e.clientY - 64)}px`;
 }
-world.addEventListener('pointerdown', e => { trust(false); const hit = under(e); hold = { x: e.clientX, y: e.clientY, went: 0, grips: hit?.side === 0 && gripped(hit.spot) }; world.setPointerCapture(e.pointerId); });
+world.addEventListener('pointerdown', e => { trust(false); const hit = under(e); hold = { x: e.clientX, y: e.clientY, went: 0, grips: !!grippedAt(hit) || (hit?.side === 0 && gripped(hit.spot)), whole: grippedAt(hit), from: hit?.side }; world.setPointerCapture(e.pointerId); });
 world.addEventListener('pointermove', e => {
   if (!hold) { if (e.pointerType === 'mouse') point(e); return; }
   const dx = e.clientX - hold.x, dy = e.clientY - hold.y; hold.went += Math.abs(dx) + Math.abs(dy); hold.x = e.clientX; hold.y = e.clientY;
-  if (hold.grips) { if (held) { held.e.style.translate = `${e.clientX - held.x}px ${e.clientY - held.y}px`; held.e.style.opacity = 1; document.body.classList.toggle('carries', sideOf(e.clientX) === 1); } else if (hold.went > 5 && !cutting) { cutting = { x: e.clientX, y: e.clientY }; tip.classList.remove('on'); } return; }
+  if (hold.grips) { if (held) { held.e.style.translate = `${e.clientX - held.x}px ${e.clientY - held.y}px`; held.e.style.opacity = 1; document.body.classList.toggle('carries', sideOf(e.clientX) === 1 && !held.from); } else if (hold.went > 5 && !cutting) { cutting = { x: e.clientX, y: e.clientY, whole: hold.whole, from: hold.from }; tip.classList.remove('on'); } return; }
   if (hold.went > 5) { dials.nudge('turn', -dx * 0.0045); dials.nudge('tilt', dy * 0.003); tip.classList.remove('on'); }
 });
-world.addEventListener('pointerup', e => { const tap = hold && hold.went < 6; hold = null; if (held) { letGo(sideOf(e.clientX) === 1); return; } cutting = null; if (!tap) return; const hit = under(e); if (hit?.plate !== undefined) go(hit.plate); else if (hit?.spot?.door) go(V('deep') + 1); else if (hit?.spot && tells(hit.side, V('deep'), hit.spot.id)) look({ side: hit.side, id: hit.spot.id }); else if (close && !leaving_) look(null); tip.classList.remove('on'); });
+world.addEventListener('pointerup', e => { const tap = hold && hold.went < 6; hold = null; if (held) { letGo(sideOf(e.clientX) !== held.from); return; } cutting = null; if (!tap) return; const hit = under(e); if (hit?.plate !== undefined) go(hit.plate); else if (hit?.spot?.door) go(V('deep') + 1); else if (hit?.spot && tells(hit.side, V('deep'), hit.spot.id)) look({ side: hit.side, id: hit.spot.id }); else if (close && !leaving_) look(null); tip.classList.remove('on'); });
 for (const ev of ['pointercancel', 'pointerleave']) world.addEventListener(ev, () => { hold = null; if (held) letGo(false); point(null); });
 const drag = px => { dials.jump('seam', clamp((clamp(px, 26, W - 26) - midOf(V('open'))) / (W / 2), -1, 1)); keepSeam = V('seam'); byHand = true; };
 seam.addEventListener('pointerdown', e => { seam.setPointerCapture(e.pointerId); hold = { seam: true }; e.preventDefault(); seam.focus({ preventScroll: true }); });
@@ -364,12 +392,12 @@ addEventListener('keydown', e => {
 
 /* its address */
 function be(hash) {
-  const [where, own_] = hash.replace('#', '').split('~'), own = own_ === 'borrowed' ? 'gate' : own_ in SETS ? own_ : null, [place, id] = where.split('.'), k = LAYERS.findIndex(l => l.id === place);
+  const [where, own_] = hash.replace('#', '').split('~'), own = own_ === 'borrowed' ? 'gate' : setOf(partsOf(own_) ?? []), [place, id] = where.split('.'), k = LAYERS.findIndex(l => l.id === place);
   aim = k < 0 ? null : k; dials.jump('open', k < 0 ? 0 : 1); if (k >= 0) dials.jump('deep', k);
   if (close && stacks[0]) dials.set('seam', keepSeam);
   close = null; leaving_ = false; dials.jump('near', 0);
   if (stacks[0] && !byHand) dials.set('seam', restOf(aim));
-  if (own !== taken) { take(SETS[own] ?? []); for (const p of ['gate', 'veins']) dials.jump(p, has(p) ? 1 : 0); dials.jump('turned', 1); if (has('gate')) dials.jump('supply', SHOWN); }
+  if (own !== taken) { take(partsOf(own)); for (const p of ['gate', 'veins']) dials.jump(p, has(p) ? 1 : 0); dials.jump('turned', 1); if (has('gate')) dials.jump('supply', SHOWN); }
   const side = [0, 1].find(s => id && at(s)?.spots(Math.max(0, k)).some(q => q.id === id && !q.door)); wanted = id && side === undefined && !stacks[0] ? id : null;
   if (side !== undefined) look({ side, id });
 }
@@ -394,8 +422,8 @@ tick(performance.now()); opened = true; requestAnimationFrame(tick);
   stacks[0] = createStack(stage, kit, [...upper(data), ...lower(data)]);
   dials.set('seam', restOf(aim)); if (wanted) be(`#${LAYERS[aim].id}.${wanted}`);
   document.body.dataset.ready = '';
-  await new Promise(r => setTimeout(r, 1500)); const more = createStack(stage, kit, TODAY.map((p, i) => i === SWITCH ? joined(adds.switch, KEEPS) : adds[LAYERS[i].id] ?? p)); more.group.visible = false; stacks[2] = more;   // while nobody waits for it
-  await new Promise(r => setTimeout(r, 700)); const cell = createStack(stage, kit, TODAY.map((p, i) => sums[LAYERS[i].id] ?? p)); cell.group.visible = false; stacks[3] = cell;
+  await new Promise(r => setTimeout(r, 1500)); const more = createStack(stage, kit, TODAY.map((p, i) => i === SWITCH ? joined(adds.switch, KEEPS) : i === PROBLEM ? veined(higher(adds.package), 'stacks') : i === BOX ? veined(p, 'box') : adds[LAYERS[i].id] ?? p)); more.group.visible = false; stacks[2] = more;   // while nobody waits for it
+  await new Promise(r => setTimeout(r, 700)); const cell = createStack(stage, kit, TODAY.map((p, i) => i === PROBLEM ? veined(sums.package, 'rim') : i === BOX ? veined(p, 'box') : sums[LAYERS[i].id] ?? p)); cell.group.visible = false; stacks[3] = cell;
   await new Promise(r => setTimeout(r, 700)); const fold = createStack(stage, kit, TODAY.map((p, i) => (i === PROBLEM ? veined(beneath.package, 'piles') : i === BOX ? veined(p, 'box') : beneath[LAYERS[i].id] ?? p))); fold.group.visible = false; stacks[4] = fold;
 })().catch(e => { lead.textContent = say('failed'); console.error(e); });
 

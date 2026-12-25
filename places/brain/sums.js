@@ -5,6 +5,7 @@
 import { TONES, chance, mix, smooth, createBalls, wayOf } from '../stack/parts.js';
 import { plain, random } from './look.js';
 import { chipsFor } from '../../engines/cells.js';
+import { LOWEST } from '../../engines/warm.js';
 
 /* Package: the big chip, what has been said beside it, and round them all the chips it takes to hold one mind, drawn to one scale. The closer the
    contacts, the fewer they are, and the nearer one can come. A word goes through all of them once, from the inside out */
@@ -32,26 +33,27 @@ function pack(stage, group, b) {
     { id: 'said', name: 'said', boxes: [], at: [0, 1, 0] },
     { id: 'one', boxes: [], at: [0, 1, 0], door: true }
   ], door = { at: [0, 0.6, 0], wide: 3 };
-  const lay = close => {
-    const n = chipsFor.cells(close), last = reach[n - 1], p = 20.2 / (last + tray(last) + 0.5), y = 0.5;
+  /* laid on each other, two for each piece, they stand on so many fewer places, and are as much higher */
+  const lay = (close, piled = 0) => {
+    const n = Math.ceil(chipsFor.cells(close) / (2 * piled || 1)), tall = 1 + 0.35 * piled, last = reach[n - 1], p = 20.2 / (last + tray(last) + 0.5), y = 0.5;
     tiles.count = n; u.uFill.value = mix(0.985, 0.86, smooth(0.9, 3, p));   // from far off no gaps, only trays
-     field.scale.setScalar(p); field.position.y = y; u.uWide.value = Math.max(0.55, last * 0.085); shown = { close, n, last, p };
+     field.scale.set(p, p, p); tiles.scale.y = tall; field.position.y = y; u.uWide.value = Math.max(0.55, last * 0.085); shown = { close, piled, n, last, p };
     const put = (s, boxes, x, h, z) => { s.boxes = boxes; s.at = [x, h, z]; }, d = [5 * p, 0], w = Math.max(p, 2.4) / 2;
     const side = 48, inner = 3.6 * p;
-    put(spots[0], [[-side, -inner, y, y + 0.3 * p, -20.4, 20.4], [inner, side, y, y + 0.3 * p, -20.4, 20.4], [-inner, inner, y, y + 0.3 * p, -20.4, -1.6 * p], [-inner, inner, y, y + 0.3 * p, 1.6 * p, 20.4]], -30, y + 0.24 * p, -7);
+    put(spots[0], [[-side, -inner, y, y + 0.22 * tall * p, -20.4, 20.4], [inner, side, y, y + 0.3 * p, -20.4, 20.4], [-inner, inner, y, y + 0.3 * p, -20.4, -1.6 * p], [-inner, inner, y, y + 0.3 * p, 1.6 * p, 20.4]], -30, y + 0.22 * tall * p, -7);
     put(spots[1], [[-1.2 * p, 1.2 * p, y, y + 0.3 * p, -1.2 * p, 1.2 * p]], 0, y + 0.3 * p, 0);
     put(spots[2], [-1, 1].map(s => [s * 2.3 * p - 0.5 * p, s * 2.3 * p + 0.5 * p, y, y + 0.62 * p, -1.1 * p, 1.1 * p]), -2.3 * p, y + 0.62 * p, 0.6 * p);
-    put(spots[3], [[d[0] - w, d[0] + w, y, y + 0.5 * p, d[1] - w, d[1] + w]], d[0], y + 0.24 * p, d[1]);
+    put(spots[3], [[d[0] - w, d[0] + w, y, y + 0.5 * p, d[1] - w, d[1] + w]], d[0], y + 0.22 * tall * p, d[1]);
     door.at = [d[0], y + 0.1 * p, d[1]]; door.wide = w * 2;
   };
   lay(0);
-  return { update(t, { room = 0 }) {
-    if (!shown || Math.abs(room - shown.close) > 1e-4) lay(room);
+  return { update(t, { room = 0, folded = false, piled = LOWEST }) {
+    const on = folded ? piled : 0; if (!shown || Math.abs(room - shown.close) > 1e-4 || on !== shown.piled) lay(room, on);
     /* out to the last ring, and home with the next word */
     const k = t / 4.4 % 1, out = smooth(0.08, 0.72, k), wave = mix(1.2, shown.last + tray(shown.last), out);
     u.uWave.value = k < 0.74 ? wave : -99;
     big.material.color.copy(grey).lerp(blue, smooth(0.86, 0.95, k) + smooth(0.1, 0.02, k));
-    for (let i = 0; i < 26; i++) { const a = (i + 0.5) / 26 * 6.2832, c = Math.cos(a), s = Math.sin(a), far = 1 / Math.max(Math.abs(c) / WIDER, Math.abs(s)), back = smooth(0.7, 0.88, k), d = k < 0.72 ? wave : mix(shown.last + tray(shown.last), 0.8, back), r = Math.max(0.16, 0.27 / shown.p) * (k < 0.72 ? smooth(0.06, 0.12, k) * smooth(0.72, 0.69, k) : smooth(0.72, 0.75, k) * (1 - smooth(0.86, 0.89, k))); run.put(i, c * far * d, 0.42, s * far * d, Math.max(1e-4, r)); }
+    for (let i = 0; i < 26; i++) { const a = (i + 0.5) / 26 * 6.2832, c = Math.cos(a), s = Math.sin(a), far = 1 / Math.max(Math.abs(c) / WIDER, Math.abs(s)), back = smooth(0.7, 0.88, k), d = k < 0.72 ? wave : mix(shown.last + tray(shown.last), 0.8, back), r = Math.max(0.16, 0.27 / shown.p) * (k < 0.72 ? smooth(0.06, 0.12, k) * smooth(0.72, 0.69, k) : smooth(0.72, 0.75, k) * (1 - smooth(0.86, 0.89, k))); run.put(i, c * far * d, 0.22 * (1 + 0.35 * shown.piled) + 0.2, s * far * d, Math.max(1e-4, r)); }
     run.send();
   }, spots, door };
 }
