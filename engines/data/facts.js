@@ -977,6 +977,95 @@ export const FACTS = [
     url: 'https://cerebras.ai/blog/cerebras-architecture-deep-dive-first-look-inside-the-hw-sw-co-design-for-deep-learning',
     verified: '2026-12-25',
     figures: { core: { value: 38000, unit: 'µm²' }, share: { value: 50, unit: '% of it memory' }, holds: { value: 48, unit: 'KB' }, uses: { value: 100, unit: 'times each number has to be used' } }
+  },
+  {
+    id: 'handed-on',
+    topic: 'machine',
+    value: "Google's first chip for AI: 256 by 256 multiply-adders that hand their numbers on from neighbour to neighbour",
+    detail: "Section 2 of Jouppi and others, In-Datacenter Performance Analysis of a Tensor Processing Unit: 'As reading a large SRAM uses much more power than arithmetic, the matrix unit uses systolic execution to save energy.' Data flows in from the left, the weights are preloaded from the top, and 'a given 256-element multiply-accumulate operation moves through the matrix as a diagonal wavefront'. How many beats a front takes to cross is our own arithmetic (engines/onward.js), not the paper's.",
+    kind: 'reported',
+    source: 'Jouppi and others, ISCA 2017',
+    published: '2017-04-16',
+    url: 'https://arxiv.org/abs/1704.04760',
+    verified: '2026-12-25',
+    figures: { rows: { value: 256, unit: 'rows' }, along: { value: 256, unit: 'multiply-adders in a row' }, clock: { value: 700, unit: 'MHz' } }
+  },
+  {
+    id: 'memory-on-the-chip-only',
+    topic: 'machine',
+    value: '230 MB on the chip and none beside it, read at up to 80 TB a second; 188 trillion sums a second; 240 W typical',
+    detail: "The data sheet of the GroqCard, revision of 23 October 2023: one chip on a card, 'Up to 80 TB/s on-die memory bandwidth', 188 TFLOPS at 16 bits and 900 MHz, power '375W max, 275 TDP, 240W typical'. What a chip takes while it waits is not said.",
+    kind: 'claim',
+    source: 'BittWare, GroqCard data sheet (2023)',
+    published: '2023-10-23',
+    url: 'https://www.mouser.com/catalog/specsheets/Molex_GroqCard_datasheet.pdf',
+    verified: '2026-12-25',
+    figures: { holds: { value: 230, unit: 'MB' }, inside: { value: 80, unit: 'TB/s' }, sums: { value: 188, unit: 'TFLOPS' }, power: { value: 240, unit: 'W' } }
+  },
+  {
+    id: 'chips-in-strips',
+    topic: 'chip',
+    value: 'A chip of 25 by 29 mm whose parts stand in strips, with numbers running across all of them',
+    detail: "Abts and others, Think Fast, ISCA 2020: the parts of a core are taken apart and set in strips across the whole chip, 88 slices of memory of 2.5 MiB each among them, and numbers flow past them in streams. Made in a 14 nm line. How much of the chip each strip takes is not said.",
+    kind: 'claim',
+    source: 'Abts et al., ISCA (2020)',
+    url: 'https://groq.com/wp-content/uploads/2024/02/2020-Isca.pdf',
+    verified: '2026-12-25',
+    figures: { wide: { value: 25, unit: 'mm' }, long: { value: 29, unit: 'mm' }, line: { value: 14, unit: 'nm' }, slices: { value: 88, unit: 'slices' } }
+  },
+  {
+    id: 'a-row-of-chips',
+    topic: 'machine',
+    value: 'From one chip to the next in 300 ns; a layer of the mind in a group of chips of its own; one machine had 95 groups of 16',
+    detail: "Bitar and others, SHIP, MLSys 2026, by those who built it at Groq: '300 ns per LPU-to-LPU hop' (4.2), a pipeline of groups that each hold a layer and what the answers in it have said (3.2, 4.1), and TP=16, PP=95 for a mind of 235 billion numbers, with room for 380 answers at once (6.1). 'The limiting factor shifts from bandwidth to capacity' (7.1). The power laid out for each chip, with its share of all around it, is 388 W (7.1.1).",
+    kind: 'reported',
+    source: 'Bitar et al., MLSys (2026)',
+    url: 'https://proceedings.mlsys.org/paper_files/paper/2026/file/9c20f16b05f5e5e70fa07e2a4364b80e-Paper-Conference.pdf',
+    verified: '2026-12-25',
+    figures: { hop: { value: 300, unit: 'ns' }, abreast: { value: 16, unit: 'chips to a group' }, groups: { value: 95, unit: 'groups' }, answers: { value: 380, unit: 'answers at once' }, power: { value: 388, unit: 'W' } }
+  },
+  {
+    id: 'seventy-billion-in-a-row',
+    topic: 'machine',
+    value: 'A mind of 70 billion numbers lies on about 576 such chips',
+    detail: "A survey of such machines, section 5.2: 'serving Llama-2/3 70B requires on the order of 576 LPUs' in about nine racks. It gives 300 words a second for each reader; the lab takes what was measured from outside (facts: words-from-a-row). That mind has 80 layers (arXiv 2407.21783, table 3).",
+    kind: 'reported',
+    source: 'AI Hardware Accelerators for Large Language Models, arXiv (2026)',
+    published: '2026-08-28',
+    url: 'https://arxiv.org/abs/2608.28048',
+    verified: '2026-12-25',
+    figures: { chips: { value: 576, unit: 'chips' }, numbers: { value: 70e9, unit: 'numbers' }, layers: { value: 80, unit: 'layers' } }
+  },
+  {
+    id: 'words-from-a-row',
+    topic: 'machine',
+    value: 'Such a machine wrote about 250 words a second for one reader, with a mind of 70 billion numbers',
+    detail: "Llama 3.1 70B on Groq's own machines, without a smaller mind that writes ahead: '250 T/s'. Artificial Analysis measured 276 with the next one, Llama 3.3 70B, and 241 with Llama 2 70B in February 2024.",
+    kind: 'reported',
+    source: 'Groq (2024), with what Artificial Analysis measured',
+    url: 'https://groq.com/groq-first-generation-14nm-chip-just-got-a-6x-speed-boost-introducing-llama-3-1-70b-speculative-decoding-on-groqcloud',
+    verified: '2026-12-25',
+    figures: { words: { value: 250, unit: 'words a second' } }
+  },
+  {
+    id: 'the-next-row',
+    topic: 'machine',
+    value: 'The next machine of this kind wrote 3,431 words a second for one reader, with a mind of 31 billion numbers',
+    detail: "NVIDIA's Groq 3 LPX with Gemma 4 31B, measured by Artificial Analysis on a machine not yet for sale, one question after another. About 500 MB on each chip, 256 chips in a rack, 350 ns from one to the next. It works beside packages of another kind, and what else sped it up is not said.",
+    kind: 'reported',
+    source: "Tom's Hardware (2026)",
+    published: '2026-08-26',
+    url: 'https://tomshardware.com/tech-industry/semiconductors/nvidia-presents-groq-3-lpx-architecture-and-unveils-its-first-third-party-inference-benchmark',
+    verified: '2026-12-25',
+    figures: { words: { value: 3431, unit: 'words a second' }, holds: { value: 500, unit: 'MB' } }
+  },
+  {
+    id: 'price-of-a-chip-alone',
+    topic: 'cost',
+    value: '$19,948 for one such chip on its card',
+    detail: "What a shop asked for a single GroqCard in February 2024, as CryptoSlate reported it. Whoever buys hundreds pays less; how much, nobody says. The maker itself sells the words, not the chips.",
+    kind: 'reported', source: 'CryptoSlate (2024)', published: '2024-02-20', url: 'https://cryptoslate.com/groq-20000-lpu-card-breaks-ai-performance-records-to-rival-gpu-led-industry/', verified: '2026-12-25',
+    figures: { one: { value: 19948, unit: '$' } }
   }
 ];
 

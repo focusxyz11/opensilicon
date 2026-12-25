@@ -18,7 +18,7 @@ const RULE = { road: 'moving', sums: 'sums', slow: 'sums', rest: 'rest', hot: 'h
 export const ruleOf = limit => RULE[limit] ?? null;
 
 /* the layer where that lies. In a world without a rule something may hold a machine up that never does in the real one */
-const ONLY_THERE = { adds: { road: 'package' } };
+const ONLY_THERE = { adds: { road: 'package' }, flows: { road: 'blocks', talk: 'machine' } };
 export const layerOf = (made, limit) => MACHINES[made].troubles[limit] ?? ONLY_THERE[MACHINES[made].id]?.[limit];
 
 /* what a machine would do in that world, as waitAt tells it, for the race and the plates */

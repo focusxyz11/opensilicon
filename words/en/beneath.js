@@ -8,7 +8,7 @@ export default {
   rail: 'Adders beneath',
   line: 'adders on a chip of their own, right under the memory',
   whatIf: 'What if the adders moved out?',
-  rest: "The big chip's own work takes longest.",
+  rest: 'The big chip takes longest.',
   road: 'Even straight down, reading takes longest.',
   sums: 'There is too little room for adders.',
   full: 'The memory is full.',
@@ -20,9 +20,9 @@ export default {
   },
   takes: {
     package: { much: 'only answers', of: 'cross the road' },
-    chip: { much: 'so {piecesBeneath} pieces', of: 'each lie on a chip that adds' },
+    chip: { much: 'so {piecesBeneath} pieces', of: 'on chips that add' },
     blocks: { much: '{waysBeneath} ways', of: 'from each bank' },
-    switch: { much: 'and fast switches', of: 'for a fast line makes them' }
+    switch: { much: 'and fast switches', of: 'from a fast line' }
   },
   down: {
     package: 'One of its pieces',
@@ -32,7 +32,7 @@ export default {
   says: {
     whole: {
       name: 'Adders beneath',
-      lead: 'The adders lie right under the memory. Now they can be fast.',
+      lead: 'The adders lie right under the memory.',
       body: [
         'Memory that adds was held up by its own switches: a memory factory makes them to keep, not to hurry. So let another factory make the adders, on a chip of their own, and lay the memory on top. Numbers fall straight down, by {waysBeneath} ways from every bank.',
         'It reads everything once, as today\'s machine does, and then every answer uses it. So with {answers} at once it still writes {eachBeneath} words a second for each, where memory that adds writes {eachAdds} and today\'s machine {eachToday}.',
@@ -41,7 +41,7 @@ export default {
       ],
       turn: 'Pull {answers} down to one, and then up. Where do the two new machines change places?',
       asks: ['What lies in the package now?', 'What does one piece look like?', 'What held up the machine before it?'],
-      keeps: 'Which layers change, and that one law judges all three machines.',
+      keeps: 'Which layers change, and that one law judges every machine.',
       guess: 'That it can be as large as this. Machines like it have been made small, and studied as large ones by calculation. That your line fits as many adders on a square millimeter as today\'s big chip has. And how warm it gets, which is worked out simply: its package tells how.'
     },
     mind: {
@@ -77,7 +77,7 @@ export default {
         'Memory minds that. It keeps each number as a little charge, and the charge leaks away, the sooner the warmer it is. So everything is read and written back, again and again. From {warmOften} on this has to be done twice as often, and less time is left for work. Above {warmMost} we let nothing go on: it waits until it has cooled.'
       ],
       turn: 'Ask for one answer and pile them as high as they go. Then ask for as many as fit. Which height is best now?',
-      asks: ['What does one piece look like?', 'Where were the adders before?'],
+      asks: ['What does one piece look like?', 'Where were the adders before?', 'And with no memory beside the chip at all?'],
       keeps: 'How many pieces there are, that each lies on its own adders, and that heat can only leave by the roof.',
       guess: 'How warm it really gets. The heat is taken as even over the whole pile, and the cooler as good as one of today. One study, with its warmest spots, allows only about half as much heat, another nearly as much. Most piles that were built are one or two pieces high.'
     },

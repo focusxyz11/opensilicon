@@ -137,7 +137,7 @@ test('another machine answers a problem, goes through all eight layers, and is j
     for (const [limit, at] of Object.entries(x.troubles)) { assert.ok(LAYERS.some(p => p.id === at)); assert.ok(word(`${m ? x.id : 'lab.frame'}.${limit}`)); }
     if (!m) return;
     const w = ENGLISH[x.id];
-    assert.ok([x.answers].flat().every(a => MACHINES.slice(0, m).some(before => a in before.troubles)), `${x.id} is an answer to a problem of a machine before it`);
+    assert.ok(MACHINES.slice(0, m).some(before => x.answers in before.troubles), `${x.id} is an answer to a problem of a machine before it`);
     assert.match(w.whatIf, /\?$/, 'it is offered as a question');
     /* and it fails in a new way: by something that held up no machine before it, brought about with what a visitor can move */
     const pulls = [{}, ...Object.keys(changes(x.id)).map(k => ({ [k]: PULL[k].max }))], brings = Object.keys(x.troubles).filter(t => !MACHINES.slice(0, m).some(before => t in before.troubles));
@@ -148,7 +148,9 @@ test('another machine answers a problem, goes through all eight layers, and is j
     /* it is better at something and worse at something: no machine wins at everything, in words or in energy */
     for (const [count, more] of [['all', 1], ['energy', -1]]) {
       const ahead = (n, a, c) => (waitAt(n, a)[count] - waitAt(n, c)[count]) * more > 0;
-      assert.ok(all.some(n => ahead(n, m, 0)), `${x.id} is never better than today's: ${count}`);
+      /* where one is never ahead of today's, its line says so (never), and so does the page of the whole of it, in numbers */
+      assert.equal(all.some(n => ahead(n, m, 0)), x.never !== count, `${x.id} against today's: ${count}`);
+      if (x.never) assert.match(w.says.whole.body.join(' '), /\{takes(?!Today)\w+\}.*\{takesToday\}/, `${x.id} owns up to what it takes`);
       assert.ok(all.some(n => MACHINES.some((_, k) => k !== m && ahead(n, k, m))), `${x.id} always wins: ${count}`);
     }
   });
@@ -295,6 +297,7 @@ test('there is little to read, and it stays little', () => {
   assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/blocks.js', 'engines/adder.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/blocks/'))]) < 60, 'the Block, by itself');
   assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/blocks.js', 'engines/waiting.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/queue/'))]) < 60, 'and what it is about');
   assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/beneath-inside.js', 'engines/under.js', 'engines/data/beneath.js', 'places/stack/parts.js', ...ALL.filter(f => f.startsWith('places/beneath/'))]) < 60, 'and what lies under a bank');
+  for (const own of [['places/flows/index.js', 'engines/onward.js'], ['places/flows/across.js', 'engines/spread.js', 'engines/flows.js']]) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/flows-inside.js', 'places/stack/parts.js', ...own]) < 60, `where numbers flow, ${own[0]}`);
   /* so do the Chip's own three ways of being drawn, each a work by itself */
   for (const own of [['places/die/cut.js'], ['places/die/road.js', 'places/die/trip.js', 'engines/trip.js'], ['places/dark/index.js', 'engines/dark.js', 'words/en/chip-idea.js']]) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/chip.js', 'places/stack/parts.js', ...own]) < 60, `the Chip, ${own[0]}`);
   /* and the Atom's, of which the free electrons and their step lie in a folder of their own */

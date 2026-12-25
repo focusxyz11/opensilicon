@@ -40,6 +40,8 @@ import { createFold } from './fold/index.js';
 import { createHand } from './gate/hand.js';
 import { createKeep } from './keep/index.js';
 import { createGrip } from './beneath/index.js';
+import { createHand as createFlowing } from './flows/index.js';
+import { createAcross } from './flows/across.js';
 
 export const OWN = [
   createPackage,
@@ -53,5 +55,7 @@ export const OWN = [
   createFold,
   createHand,
   createKeep,
-  createGrip
+  createGrip,
+  createFlowing,
+  createAcross
 ];

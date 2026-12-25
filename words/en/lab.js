@@ -34,6 +34,11 @@ export default {
     joined: 'Two chips joined copper to copper, and what goes wrong in it: Chen and Gupta, 2025.',
     pile: 'How warm a pile gets: our own sum, with the cooler of a package measured at work and the joints of VOXEL, a simulator. Checked against ATLAS, another one.',
     keeping: 'When warm memory has to be kept more often: Intel, about the stacked memory of its own chips.',
+    along: 'A row of chips: Bitar and others, who built such machines, 2026.',
+    alongSpeed: 'How fast it writes: our own sum, from such a machine with a mind of 70 billion numbers. Its price: a shop, 2024.',
+    alone: 'One of its chips: the data sheet of its card, 2023.',
+    handed: 'A field that hands numbers on: Google’s first one, 256 rows of 256 adders, 2017. How many of them work is our own sum.',
+    strips: 'What stands on that chip: Abts and others, 2020.',
     recipe: 'The memory factory: what UPMEM met when it put processors into memory chips.',
     skins: 'The skins of switches in memory chips: Lee and others, 2019. How fine the line of the adders is: Guo and others, 2026.',
     stands: 'What a skin has to stand: Yaglikci and others, 2022. How long it does: Schuegraf and Hu, 1994, and Suehle and Chaparala, 1997.',
@@ -141,6 +146,14 @@ export default {
     'silicon-under-both': 'What lies under the chip and its memory, and how many wires it has',
     'fine-wires': 'How fine those wires are',
     'road-at-the-edge': 'How many of them leave through a bit of edge',
+    'memory-on-the-chip-only': 'What a chip without memory beside it holds, reads, adds and takes',
+    'chips-in-strips': 'How large that chip is, and how its parts stand',
+    'handed-on': 'A field of adders that hand their numbers on',
+    'a-row-of-chips': 'How hundreds of them write together, and how long one step is',
+    'seventy-billion-in-a-row': 'How many of them a large mind takes',
+    'words-from-a-row': 'How fast they wrote',
+    'the-next-row': 'How fast the next ones do, with a mind of our size',
+    'price-of-a-chip-alone': 'What one of them cost in a shop',
     'large-bumps': 'How far apart the large bumps underneath are'
   },
   levels: {
@@ -207,6 +220,8 @@ export default {
     ways: { name: 'Ways down from each bank', with: 'With {ways} ways' },
     reach: { do: 'Change the way’s length', name: 'How long the way under the gate is', tells: '≈ Writing back takes {back} of its time' },
     glass: { name: 'How thick the skin under the gate is', tells: 'A skin so thin does not last' },
+    words: { do: 'Send more words at once', name: 'How many words go over the field right behind each other' },
+    chips: { do: 'Lay it over more chips', name: 'How many chips the mind lies on', with: 'Over {chips}', tells: '≈ ${price} million for the chips alone', idle: 'On average, {idle} of {all} chips wait' },
     daring: { do: 'Make it daring', name: 'How daring it chooses' },
     carries: { do: 'Change the cooler', name: 'What the cooler carries' },
     copies: { name: 'Switches on a chip' },
@@ -220,7 +235,8 @@ export default {
     missing: 'Missing here:',
     today: { road: 'a road {times} times as wide.', sums: 'adding {times} times as fast.', rest: 'the other work, {times} times as fast.' },
     adds: { slow: 'adders {times} times as fast.', rest: 'a big chip {times} times as fast.' },
-    beneath: { road: '{times} times the ways down.', sums: '{times} times the adders.', rest: 'a big chip {times} times as fast.' }
+    beneath: { road: '{times} times the ways down.', sums: '{times} times the adders.', rest: 'a big chip {times} times as fast.' },
+    flows: { rest: 'the other work, {times} times as fast.' }
   },
   without: {
     not: 'Not real:',
@@ -342,6 +358,10 @@ export default {
     idleOf: '{idle} of {all}',
     adders: '{n} adders',
     oneStack: 'one stack',
-    stacksOf: '{n} stacks'
+    stacksOf: '{n} stacks',
+    oneWord: '1 word',
+    wordsOf: '{n} words',
+    chips: '{n} chips',
+    ofChips: '{idle} of {all} chips'
   }
 };

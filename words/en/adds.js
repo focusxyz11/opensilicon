@@ -8,7 +8,7 @@ import slow from './adds-switch.js';
 export default {
   rail: 'Memory that adds',
   line: 'small adders inside the memory, so the numbers stay where they are',
-  whatIf: 'What if the memory could add?',
+  whatIf: 'What if memory could add?',
   road: 'Its answers crowd the road.',
   slow: 'Every adder is busy, and its switches are slow.',
   forgets: 'It forgets so fast that it does little but write back.',
@@ -23,7 +23,7 @@ export default {
   takes: {
     package: { much: 'only answers', of: 'cross the road' },
     chip: { much: 'so {banks} banks', of: 'get adders of their own' },
-    blocks: { much: 'so no road', of: '{abreast} numbers fall straight in' },
+    blocks: { much: 'so no road', of: '{abreast} numbers fall in' },
     switch: { much: 'but {slower} times slower', of: 'for it must keep' }
   },
   down: {
@@ -35,7 +35,7 @@ export default {
   says: {
     whole: {
       name: 'Memory that adds',
-      lead: 'The adders go to the numbers. Only four layers change.',
+      lead: 'The adders go to the numbers.',
       body: [
         "Today's machine waits because every number has to cross one road. So turn it round: leave the numbers in the memory, and put small adders in there with them. Only questions and answers still use the road.",
         'By our sum this writes about {timesAdds} words for every one of today\'s, for one answer at a time. One that was built reached nearly {pimFaster} times, on one job. The way inside is far wider than that, but the big chip still has all its other work to do. And there is nothing in reserve: with {answers} at once it writes {allAdds} words a second, all together, and today\'s machine {allToday}.',

@@ -6,7 +6,7 @@ import { runEngine, checkEngine } from '../engines/contract.js';
 import swap, { RULES, partsOf, without, wanted } from '../engines/swap.js';
 import wait, { ROAD, FITS } from '../engines/wait.js';
 
-const MANY = [1, 8, 32, 64, FITS], ALL = MANY.flatMap(n => [0, 1, 2].map(m => [n, m])), real = (answers, machine, more) => runEngine(wait, { answers, machine, ...more }).values;
+const MANY = [1, 8, 32, 64, FITS], ALL = MANY.flatMap(n => [0, 1, 2, 3].map(m => [n, m])), real = (answers, machine, more) => runEngine(wait, { answers, machine, ...more }).values;
 
 test('with every rule in place it is the race itself', () => {
   assert.deepEqual(checkEngine(swap, 'swap'), []);

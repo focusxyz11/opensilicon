@@ -5,7 +5,7 @@
 
 import { createBuilder, mix, smooth } from '../stack/parts.js';
 import { PLACES, SIDE, ACROSS, drawn, wayTo, lengthOf } from './road.js';
-import { PLACES as ATLAS } from '../../lab/atlas.js';
+import { PLACES as ATLAS, MACHINES } from '../../lab/atlas.js';
 import { runEngine } from '../../engines/contract.js';
 import trip, { BITS, STRETCH } from '../../engines/trip.js';
 import { V_TOP } from '../../engines/clock.js';
@@ -19,7 +19,7 @@ const TICK = 0.3, REST = 2.4, COOL = 3.2;     // drawn: seconds for a tick at th
 const WAYS = 5, LEGS = 8, STOPS = 40, STRIPS = 52, NUMBER = 0b1011001110100110;
 /* its bits lie in two rows, and on a small page in four, so that each can be seen */
 const rowsOf = small => (small ? { rows: 4, gap: 0.8, deep: 0.3 } : { rows: 2, gap: 0.72, deep: 0.24 });
-const HERE = ATLAS.find(p => p.id === 'chip').zoom;
+const HERE = ATLAS.find(p => p.id === 'chip').zoom, FLOWING = MACHINES.findIndex(m => m.id === 'flows');   // that machine has a chip of its own here (places/flows/across.js)
 /* a place's box as it is drawn, how high it stands, and its tone */
 const TALL = { io: 0.8, memory: 0.8, other: 0.6 }, TONE = p => (p.kind === 'memory' ? (p.core ? 'strip' : 'shared') : p.kind === 'logic' ? 'core' : 'edge'), highOf = p => (p.core ? TOP : TALL[p.kind]);
 const nearest = (kind, core, x, z) => PLACES.filter(p => p.kind === kind && p.core === core).reduce((a, b) => (Math.hypot(b.at[0] - x, b.at[1] - z) < Math.hypot(a.at[0] - x, a.at[1] - z) ? b : a));
@@ -127,8 +127,8 @@ export function createTrip(stage, kit) {
   const looked = () => (ways[0].way?.stops.length ? ways[0].way : example);
 
   /* state: places/own.js */
-  function update({ zoom, level, style, dt, still, held, room, unit, wait, set, heat, small: narrow, size, wider = 1, close: near }) {
-    const by = Math.abs(zoom - HERE) < 0.004 && level < 2.5 ? smooth(1.25, 1.9, level) : 0;
+  function update({ zoom, level, made = 0, style, dt, still, held, room, unit, wait, set, heat, small: narrow, size, wider = 1, close: near }) {
+    const by = made !== FLOWING && Math.abs(zoom - HERE) < 0.004 && level < 2.5 ? smooth(1.25, 1.9, level) : 0;
     shown = by; small = narrow; supply = set.supply ?? V_TOP; lay = rowsOf(small); close = near ?? null;
     group.visible = by > 0;
     if (!by) return null;
@@ -209,7 +209,7 @@ export function createTrip(stage, kit) {
   }
 
   /* it speaks as soon as it is seen, and answers once it stands */
-  const holds = (zoom, level) => Math.abs(zoom - HERE) < 0.004 && level > 1.35 && level <= 2.4;
+  const holds = (zoom, level, made = 0) => made !== FLOWING && Math.abs(zoom - HERE) < 0.004 && level > 1.35 && level <= 2.4;
   /* what lies under the pointer, the way there from where the number is, and what that would take */
   function pick(o, d, v) {
     const p = shown < 1 ? null : onLevel(o, d, UP + TOP * N);
