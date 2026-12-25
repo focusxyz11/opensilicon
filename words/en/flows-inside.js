@@ -4,7 +4,7 @@
 export default {
   chip: {
     name: 'Used on the way',
-    lead: 'Pull the numbers across, and on to the next group.',
+    lead: 'Pull the numbers across, into the next group.',
     body: [
       'In today’s machine a number crosses the chip to be used once, at the end of its way. Here the way itself is the work. [[A row of numbers|row]] comes in at one edge and runs to the other, and every strip it passes does something with it.',
       'The cream strips are [[memory]]. Each gives the piece of the mind that lies in it, just as the numbers come by. The large ones are [[fields of adders|field]], where the two are multiplied and added up. [[In the middle|middle]] stand calculators for whatever else a word needs. Nothing goes to and fro, and nothing has to be brought from outside.',
@@ -24,7 +24,7 @@ export default {
       'Fetching a number is the dear part, and using it is cheap. So here a number is fetched once, at the edge, and then handed on. [[The number|number]] runs along its row, and every [[adder]] it passes uses it and gives it to the next. No wire is longer than the way to a neighbour.',
       '[[What was learned|kept]] does not move at all. A piece of it lies on each adder. The adder multiplies the number that comes by with its own piece, adds that to [[the sum|sum]] that arrives from behind, and hands the sum forward. When a sum leaves at the front, a whole column has worked on it.',
       'Number and sum have to meet at the right moment. So every row starts a little later than the one behind it, and a word crosses the field as a slanting front. Each adder works for it during one single beat, and then waits.',
-      'Now look at [[how many work|share]]. With one word it is 1 beat of {oneBeats} for each of them. Google built such a field with 256 rows of 256. There one word keeps an adder busy for 1 beat of {tpuBeats}. Many words right behind each other fill the field, and that can be done when a question is read: all its words are there already. When an answer is written it cannot, for each word has to wait until the one before it is known.',
+      'Now look at [[how many work|share]]. With one word it is 1 beat of {oneBeats} for each of them. Google built such a field with {tpuRows} rows of {tpuRows}. There one word keeps an adder busy for 1 beat of {tpuBeats}. Many words right behind each other fill the field, and that can be done when a question is read: all its words are there already. When an answer is written it cannot, for each word has to wait until the one before it is known.',
       'And everything hangs together. In today’s chip an adder that fails is one adder less. Here it hands nothing on: the rest of its row gets no number, and the sums that came to it are lost. Such a field has to be whole, or has to know a way round.'
     ],
     turn: 'Stop one adder so that only one sum comes out wrong. Then find one that spoils them all.',
@@ -33,8 +33,8 @@ export default {
     guess: 'How it is laid out, and how few there are: {field} adders for tens of thousands. The numbers are small and whole. A beat is slowed down very far. And the next round is drawn to follow soon; in the whole machine a word has to go through every other chip first.'
   },
   labels: {
-    chip: { field: 'adders', said: 'room for answers', next: 'to the next group' },
-    blocks: { number: 'a number, handed on', sum: 'a sum' }
+    chip: { field: 'adders', said: 'room for answers', next: 'next group' },
+    blocks: { number: 'handed on', sum: 'a sum' }
   },
   parts: {
     chip: {
@@ -71,7 +71,7 @@ export default {
   /* what the pictures say just now, and what a hand can do */
   chain: {
     on: 'group {at} of {groups} works, and this chip in it',
-    waits: 'this chip waits: the numbers are in the others',
+    waits: 'this chip waits for its turn',
     all: '{work} of {chips} at work',
     go: 'Go to group {k}',
     full: 'the memory is full: {n} of {asked} answers are written',
