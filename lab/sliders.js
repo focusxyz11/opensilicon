@@ -39,6 +39,7 @@ import { runEngine } from '../engines/contract.js';
 import pack from '../engines/pack.js';
 import keep, { TODAY as KEPT, MOST as MOST_KEPT } from '../engines/keeps.js';
 import serve, { ADDERS } from '../engines/serves.js';
+import hurry from '../engines/hurry.js';
 
 const STACKS = CHANGES.stacks.default;
 const MEASURED = figure('h100-measured', 'roadNext').value / 1000;   // TB a second: the widest road the law was held against, an H200's
@@ -53,7 +54,13 @@ export const span = y => (y === 1 ? say('year') : say('years', y));
 
 /* the lowest voltage a chip lives at with so many guests, worked out once for each */
 const lows = new Map(), low = n => lows.get(n) ?? lows.set(n, lowestWith(n)).get(n);
+const hurried = a => runEngine(hurry, { glass: a.glass, reach: a.reach });   // memory that adds, with the switches a hand has made
 const percent = x => `${Math.round(100 * x)}%`;
+function toldOfSwitch(a) {
+  if (a.reach === PULL.reach.start && a.glass === PULL.glass.start) return null;
+  const { limit, values: { back } } = hurried(a);
+  return limit === 'gives' ? { text: word('lab.sliders.glass.tells'), bad: true } : { text: word('lab.sliders.reach.tells', { back: back < 1 ? say('small') : `${Math.round(back)}%` }), bad: back > 30 };
+}
 let begun = null;   // the ways of the visitor's own machine, as this visit finds them: read when they are first asked for, for a link may have brought them (kit/visit.js)
 export const SLIDERS = [
   /* the work: how much every machine is asked for */
@@ -71,6 +78,9 @@ export const SLIDERS = [
   { id: 'high', at: ['package/stack~beneath'], min: LOWEST, max: HIGHEST, start: LOWEST, grid: 1, steps: HIGHEST - LOWEST, show: n => say('piled', n) },
   /* the line between controls and adders, dragged in the picture (places/beneath); it begins where the visitor's own machine has it */
   { id: 'ways', at: [], layer: 'blocks/stack~beneath', get start() { return begun ??= visitorsOwn().ways ?? MOST; }, get among() { return [...new Set([256, 512, MOST, this.start])].sort((a, b) => a - b); }, show: n => n.toLocaleString('en-US') },
+  /* the slow switch of memory that adds. Its skin is made thinner in the picture (places/keep), its way by the slider or by dragging an end */
+  { id: 'reach', at: ['switch/stack~adds', 'switch/cutaway~adds'], min: hurry.inputs.reach.range[0], max: hurry.inputs.reach.range[1], start: hurry.inputs.reach.default, grid: 1, steps: 55, show: v => `${v} nm`, tells: (w, a) => toldOfSwitch(a) },
+  { id: 'glass', at: [], layer: 'switch/stack~adds', min: hurry.inputs.glass.range[0], max: hurry.inputs.glass.range[1], start: hurry.inputs.glass.default, grid: 0.1, steps: 65, show: v => `${v.toFixed(1)} nm`, tells: (w, a) => toldOfSwitch(a) },
   /* inside one picture only: no machine is changed by them, so nothing races */
   { id: 'daring', at: ['mind/larger'], min: 0, max: 3, start: 1, grid: 0.1, steps: 30, show: v => (v < 0.05 ? say('notAtAll') : Math.abs(v - 1) < 0.05 ? say('asLearned') : say('timesOf', v.toFixed(1))) },
   { id: 'carries', at: ['chip/idea'], min: SMALLEST, max: LARGEST, start: LIMIT, grid: 10, steps: (LARGEST - SMALLEST) / 50, show: v => `${Math.round(v)} W` },
@@ -80,7 +90,7 @@ export const SLIDERS = [
   { id: 'far', at: [], min: 0, max: 20, start: 1, grid: 1, steps: 20, show: String }
 ];
 /* where nothing answers to a slider there is none: the picture has a grip of its own */
-export const NONE = ['atom/larger', 'atom/idea', 'switch/cutaway~adds'];
+export const NONE = ['atom/larger', 'atom/idea'];
 
 export const PULL = Object.fromEntries(SLIDERS.map(s => [s.id, s]));
 /* where a place on the slider is, 0 to 1, and what stands there; a road next to today's is today's */

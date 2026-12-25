@@ -9,16 +9,18 @@
    so (tests/engines.test.js).
 
    Today's machine, and all that a hand can change in it: engines/today.js. In memory that adds, the mind is never brought: it is
-   read inside, and again for every answer, by adders only as quick as that. The rest stays with the big chip. With the adders on a
+   read inside, and again for every answer, by adders only as quick as that; what other switches make of it: engines/hurry.js. The rest stays with the big chip. With the adders on a
    chip beneath the memory it is today's law again, with the heat that rises through it. How warm each gets: engines/warm.js.
 
    With the energy it is the same: a long way costs more, and a machine that is on takes power, busy or not. */
 
 import { figure } from './data/facts.js';
+import { runEngine } from './contract.js';
 import { FEWEST, MOST } from './data/beneath.js';
 import { CHANGES, FITS, KEPT, MIND, NUMBERS, PER_SUM, READ, REST, ROAD, SAID, SUMS, todayAt } from './today.js';
 import { beneathAt, warmestOf, LOWEST, HIGHEST } from './warm.js';
 import fine from './fine.js';
+import hurry from './hurry.js';
 export { FITS, NUMBERS, ROAD };
 
 const F = (id, k) => figure(id, k).value, A = k => F('memory-with-adders', k), AWAKE = F('word-measured', 'awake');   // W
@@ -26,7 +28,7 @@ const F = (id, k) => figure(id, k).value, A = k => F('memory-with-adders', k), A
 export const INSIDE = A('inside') * (F('h100-measured', 'holds') / A('holds')) * F('adds-simulated', 'reached') / 100, TAKES = F('adding-inside', 'perBit') / (F('adding-inside', 'share') / 100) * 8 / 1000;
 
 /* the two others say the same things as todayAt */
-const addsAt = ({ answers: n }) => ({ n, part: { road: n * SAID / (ROAD * 1000), slow: n * MIND / INSIDE, rest: REST }, busy: 'slow', kept: KEPT * SAID, leaves: READ * SAID + TAKES * MIND, inside: TAKES * MIND });
+const addsAt = ({ answers: n, glass, reach }) => { const h = runEngine(hurry, { glass, reach }); return { n, part: { road: n * SAID / (ROAD * 1000), slow: n * MIND / INSIDE * h.values.takes, rest: REST }, busy: 'slow', kept: KEPT * SAID, leaves: READ * SAID + TAKES * MIND, inside: TAKES * MIND, works: h.passes, limit: most => (h.passes && most !== 'slow' ? most : h.limit ?? most) }; };
 const belowAt = ({ answers: n, ways, own, high, bits }) => {
   const { size: mind, off } = fine.run({ bits }).values, b = beneathAt({ n, ways, own, high, mind, said: SAID, sums: SUMS, rest: REST, perSum: PER_SUM });
   return { ...b, n, off, limit: most => (b.held ? 'hot' : most === 'road' && n >= FITS && high === LOWEST && bits === 16 ? 'full' : most) };
@@ -38,16 +40,17 @@ export default {
   source: "Measured on NVIDIA's H100 (Ma and others, 2026); SK hynix's GDDR6-AiM, and machines simulated around it (facts.js); the law is ours, a sum of four times",
   inputs: {
     answers: { unit: 'answers at once', range: [1, FITS], default: 1 }, machine: { unit: 'which machine, counted as in lab/atlas.js', range: [0, 2], default: 0 }, ...CHANGES,
-    ways: { unit: 'ways down from each bank, where the adders lie beneath', range: [FEWEST, MOST], default: MOST }, own: { unit: '1 if the finest line made those adders, 0 for an old one', range: [0, 1], default: 1 }, high: { unit: 'pieces on each other there', range: [LOWEST, HIGHEST], default: LOWEST }
+    ways: { unit: 'ways down from each bank, where the adders lie beneath', range: [FEWEST, MOST], default: MOST }, own: { unit: '1 if the finest line made those adders, 0 for an old one', range: [0, 1], default: 1 }, high: { unit: 'pieces on each other there', range: [LOWEST, HIGHEST], default: LOWEST },
+    ...hurry.inputs
   },
   outputs: Object.fromEntries(Object.entries({
     ms: 'ms for a word', waits: '% of the time', busy: '% of its sums', talks: '% of the time', words: 'words a second for each answer', all: 'words a second for all of them', written: 'answers that are written', room: 'answers that would find room',
     energy: 'J for a word', pace: 'of its fastest', off: '% of the words are others', share: 'packages', bits: 'bits', warmest: '°C where it is warmest', hottest: '°C in the lowest chip under memory'
   }).map(([k, unit]) => [k, { unit, kind: 'modeled' }])),
   run(input) {
-    const { n, room = FITS, part, sum, pace = 1, packages = 1, off = 0, kept, leaves, inside = 0, more = 0, limit, hottest, busy = 'sums' } = [todayAt, addsAt, belowAt][input.machine](input);
+    const { n, room = FITS, part, sum, pace = 1, packages = 1, off = 0, kept, leaves, inside = 0, more = 0, limit, hottest, works = true, busy = 'sums' } = [todayAt, addsAt, belowAt][input.machine](input);
     const time = Object.values(part).reduce((a, b) => a + b, 0), most = Object.keys(part).reduce((a, b) => (part[b] > part[a] ? b : a)), all = n / time, holds = limit?.(most) ?? most;
     const warmest = hottest ?? warmestOf((all * (leaves - kept - inside) + (AWAKE + more) * packages) / packages, inside * all), of = t => t / time * 100;
-    return { values: { ms: time * 1000, waits: of(part.road), busy: of(sum ?? part[busy]), talks: of(part.talk ?? 0), words: 1 / time, all, written: n, room, energy: leaves + (AWAKE + more) * packages / all, pace, off, share: packages, bits: input.bits, warmest, ...(hottest !== undefined && { hottest }) }, limit: holds, verdict: `It waits longest for: ${holds}.`, tradeoffs: ['More answers at once share what is read, and need more memory.'] };
+    return { values: { ms: time * 1000, waits: of(part.road), busy: of(sum ?? part[busy]), talks: of(part.talk ?? 0), words: 1 / time, all, written: n, room, energy: leaves + (AWAKE + more) * packages / all, pace, off, share: packages, bits: input.bits, warmest, ...(hottest !== undefined && { hottest }) }, limit: holds, passes: works, verdict: `It waits longest for: ${holds}.`, tradeoffs: ['More answers at once share what is read, and need more memory.'] };
   }
 };
