@@ -143,10 +143,10 @@ export default {
     ask: 'Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?',
     stands: 'Each part reaches only a little way. The other shore is far.',
     drag: 'Pull the blue ring. Let more parts in. Drag any part.',
-    dare: 'A way across that no single part can break, on 3 links a part.',
+    dare: 'A way across that no single part can break, with at most 3 links for each part.',
     won: '{score}',
     lost: 'The light does not get across yet.',
-    reads: { lit: 'of {n} parts are lit', links: 'links a part', weak: 'parts can break it', one: 'part can break it', over: 'ways across' },
+    reads: { lit: 'of {n} parts are lit', links: 'links for each part', weak: 'parts can break it', one: 'part can break it', over: 'ways across' },
     labels: { gates: 'many gates: an adder', sums: 'many sums: the next word', two: 'A part lights up only when two lit ones touch it.', breaks: 'It gets across. But losing one red part would break it.', dear: 'It holds, but with too many links.', byChance: '{parts} parts, all by chance. Which part does it?', byHand: '{parts} parts, {n} set by hand. Which part does it?' },
     chip: 'Two gates in a loop remember. Billions of them make a processor. Nothing in one of them says so.',
     ai: 'Some of what large models do seems to appear only past a certain size, which makes the next size hard to foresee.',
@@ -172,7 +172,7 @@ export default {
   compute: {
     ask: 'Why does more computing keep beating cleverer ideas of human design, and will it always?',
     stands: 'An idea knows where to look. Blind trying knows nothing, and is cheap.',
-    drag: 'Pull the wire shorter. Drag any pin, even off the sheet. Click to set one.',
+    drag: 'Pull for more tries. Drag a pin. Off the sheet it is gone. Click to set one.',
     dare: 'Let blind trying beat the idea by a tenth, in 1,000 tries.',
     won: '{score}',
     lost: 'Not yet. Is it the length, or the tries?',
@@ -182,7 +182,7 @@ export default {
     ai: 'In 1997 a machine that searched beat the world chess champion. Go, speech and sight went the same way. Rich Sutton called it the bitter lesson.',
     beyond: 'Evolution has no ideas, only time and copies. People have ideas, and little time.',
     open: 'All it knew was that shorter is better. Who told it that?',
-    guess: 'The pins, the 1,000 tries and the tenth. Both wires are really worked out, and of fifteen runs of trying the middle one is shown; but one idea stands here for every clever one, and one way of trying for all of computing.'
+    guess: 'The pins, the 1,000 tries and the tenth. Both wires are really worked out, and only the middle runs of trying are shown, never the luckiest; but one idea stands here for every clever one, and one way of trying for all of computing.'
   },
   time: {
     ask: 'How do the timescales of computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?',
