@@ -4,7 +4,7 @@
 export default {
   chip: {
     name: 'Used on the way',
-    lead: 'Pull the numbers across, into the next group.',
+    lead: 'Pull the numbers into the next group.',
     body: [
       'In today’s machine a number crosses the chip to be used once, at the end of its way. Here the way itself is the work. [[A row of numbers|row]] comes in at one edge and runs to the other, and every strip it passes does something with it.',
       'The cream strips are [[memory]]. Each gives the piece of the mind that lies in it, just as the numbers come by. The large ones are [[fields of adders|field]], where the two are multiplied and added up. [[In the middle|middle]] stand calculators for whatever else a word needs. Nothing goes to and fro, and nothing has to be brought from outside.',
@@ -21,7 +21,7 @@ export default {
     name: 'Handed on',
     lead: 'Pull a number along. Click an adder to stop it.',
     body: [
-      'Fetching a number is the dear part, and using it is cheap. So here a number is fetched once, at the edge, and then handed on. [[The number|number]] runs along its row, and every [[adder]] it passes uses it and gives it to the next. No wire is longer than the way to a neighbour.',
+      'Fetching a number is the dear part, and using it is cheap. So here a number comes in once, at the edge, and is then handed on. [[The number|number]] runs along its row, and every [[adder]] it passes uses it and gives it to the next. No wire is longer than the way to a neighbour.',
       '[[What was learned|kept]] does not move at all. A piece of it lies on each adder. The adder multiplies the number that comes by with its own piece, adds that to [[the sum|sum]] that arrives from behind, and hands the sum forward. When a sum leaves at the front, a whole column has worked on it.',
       'Number and sum have to meet at the right moment. So every row starts a little later than the one behind it, and a word crosses the field as a slanting front. Each adder works for it during one single beat, and then waits.',
       'Now look at [[how many work|share]]. With one word it is 1 beat of {oneBeats} for each of them. Google built such a field with {tpuRows} rows of {tpuRows}. There one word keeps an adder busy for 1 beat of {tpuBeats}. Many words right behind each other fill the field, and that can be done when a question is read: all its words are there already. When an answer is written it cannot, for each word has to wait until the one before it is known.',
@@ -62,7 +62,7 @@ export default {
       chain: { is: 'All {chips} that one mind takes, in groups. The numbers go through them row by row, and turn at the end of each.', now: '{work} of {chips} are at work, and {wait} wait for [[the numbers|row]].', without: 'With even one group missing, no word would come out at the end.', try: 'Ask for more answers, and look at who gets something to do.' }
     },
     blocks: {
-      number: { is: 'One number of the word that is being worked on. It comes in at the edge and runs from neighbour to neighbour.', now: 'It is used {used} times and was fetched once. Pulled along, it takes all the others with it, for the whole field keeps one beat.', without: 'Every [[adder]] would have to fetch it for itself, and fetching costs far more than adding.' },
+      number: { is: 'One number of the word that is being worked on. It comes in at the edge and runs from neighbour to neighbour.', now: 'It came in once, and is used {used} times. Pulled along, it takes all the others with it, for the whole field keeps one beat.', without: 'Every [[adder]] would have to fetch it for itself, and fetching costs far more than adding.' },
       kept: { is: 'What the mind has learned, cut into pieces and laid out over the field. A large piece is a large number.', now: 'It lies still on [[its adder|adder]], and the numbers of the word come to it.', without: 'The mind would have to be fetched again for every word.', guess: 'That one piece stays for good. In a real field each adder keeps many and takes one after the other, or gets new ones from memory close by.' },
       sum: { is: 'What a column has added up so far.', now: 'It grows with every [[adder]] it passes, and leaves with {rows} pieces in it.', without: 'The numbers would run through the field and nothing would come of them.' },
       share: { is: 'How many of the {field} [[adders|adder]] are at work in this beat.', now: 'With {n} right behind each other, each works during {n} of {beats} beats.', without: 'Nobody would see what waiting costs. An adder that waits was made, paid for and is kept warm.', try: 'Send more words, one right behind the other.' }
@@ -70,7 +70,7 @@ export default {
   },
   /* what the pictures say just now, and what a hand can do */
   chain: {
-    on: 'group {at} of {groups} works, and this chip in it',
+    on: 'this chip works: group {at} of {groups}',
     waits: 'this chip waits for its turn',
     all: '{work} of {chips} at work',
     full: 'no room for more: {n} of {asked} answers are written',
