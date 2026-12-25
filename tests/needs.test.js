@@ -1,0 +1,56 @@
+/* Somebody needs a machine (lab/needs.js): the law can give it to every one of them, and never in one way only */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { NEEDS, KINDS, serves, whoComes } from '../lab/needs.js';
+import { MACHINES } from '../lab/machines.js';
+import { PULL, changes, valueAt } from '../lab/sliders.js';
+import { waitAt } from '../lab/numbers.js';
+import { lowestWith } from '../engines/copies.js';
+import { word } from '../words/index.js';
+
+const some = k => PULL[k].among ?? [0, 0.25, 0.5, 0.75, 1].map(t => valueAt(k, t)), low = new Map(), lowest = g => low.get(g) ?? low.set(g, lowestWith(g)).get(g);
+/* whether these changes leave chips that live: what the engine of the copies says (kit/app.js asks it for all of them) */
+const lives = (m, c) => m > 0 || (c.supply ?? PULL.supply.start) > lowest(c.guests ?? PULL.guests.start) + 0.03;
+const has = (x, m, c) => { if (!lives(m, c)) return false; try { return serves(x.id, waitAt(x.n, m, c)).met; } catch (e) { if (e instanceof RangeError) return false; throw e; } };
+
+test('today\'s machine serves none of them as it is, and every one can be served in more than one way', () => {
+  for (const x of NEEDS) {
+    assert.ok(!has(x, 0, {}), `${x.id} needs nothing`);
+    const ways = MACHINES.flatMap((k, m) => {
+      const ks = Object.keys(changes(k.id)); if (has(x, m, {})) return [k.id];
+      const one = ks.filter(a => some(a).some(v => has(x, m, { [a]: v })));
+      const two = ks.flatMap((a, i) => ks.slice(i + 1).filter(b => !one.includes(a) && !one.includes(b) && some(a).some(v => some(b).some(u => has(x, m, { [a]: v, [b]: u })))).map(b => `${a} and ${b}`));
+      return [...one, ...two].map(w => `${k.id}: ${w}`);
+    });
+    assert.ok(ways.length >= 2 && new Set(ways.map(w => w.split(':')[0])).size >= 2, `${x.id}: ${ways.join(', ') || 'no way'}`);
+  }
+});
+
+test('what they ask for pulls two ways, and what is shown is what is judged', () => {
+  for (const x of NEEDS) {
+    assert.equal(x.asks.length, 2); assert.notEqual(x.asks[0][0], x.asks[1][0]);
+    for (const [kind] of x.asks) assert.ok(KINDS[kind]);
+    for (const k of ['is', 'comes', 'take', 'has', 'thanks', ...x.asks.map(a => a[0])]) assert.ok(word(`lab.needs.who.${x.id}.${k}`).split(' ').length <= 14, `${x.id}.${k}`);
+    for (const [m] of MACHINES.entries()) for (const n of [1, x.n]) for (const a of serves(x.id, waitAt(n, m)).asks) assert.doesNotMatch(`${a.want} ${a.now}`, /[{}]|NaN|undefined|Infinity/);
+  }
+  assert.ok(serves('nurse', waitAt(1, 0)).asks.some(a => !a.ok && /14/.test(a.want)), 'one answer is not fourteen, and it says so');
+  assert.ok(!serves('nurse', { ...waitAt(14, 2, { high: 8 }), limit: 'dies' }).met, 'chips that die serve nobody');
+});
+
+test('another one comes each time, and not one whose need is met already', () => {
+  const met = []; for (let i = 0; i < NEEDS.length; i++) met.push(whoComes(met, 3)); assert.equal(new Set(met).size, NEEDS.length);
+  assert.equal(whoComes(met, 3), met[0], 'then whoever was helped longest ago');
+  assert.notEqual(whoComes([], 1), whoComes([], 2));
+  assert.notEqual(whoComes([], 1, x => x.id === whoComes([], 1)), whoComes([], 1));
+  assert.ok(whoComes([], 1, () => true));
+});
+
+test('each of them stands beside the Mind on their own sheet, with one thing that works once they are served', async () => {
+  const { DRAWN, SIZE } = await import('../places/plates/caller.js');
+  assert.deepEqual(Object.keys(DRAWN).sort(), NEEDS.map(x => x.id).sort());
+  for (const [id, boxes] of Object.entries(DRAWN)) {
+    assert.equal(boxes.filter(b => b[0] === 'on').length, 1, id); assert.ok(boxes.length <= 16, `${id}: a few boxes`);
+    for (const [, x0, x1, y0, y1, z0, z1] of boxes) assert.ok(0 <= x0 && x0 < x1 && x1 <= SIZE[0] && 0 <= y0 && y0 < y1 && 0 <= z0 && z0 < z1 && z1 <= SIZE[1], id);
+  }
+});

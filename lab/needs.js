@@ -1,0 +1,44 @@
+/* Somebody needs a machine. On a visit there is one person, another the next time, and what they need is two things at once that pull against
+   each other, for so many answers. The law judges it, as everything else (lab/numbers.js, lab/measures.js), at any machine and with whatever a
+   hand has changed; it is never told how, and there is always more than one way (tests/needs.test.js). Nobody has to: it is an invitation,
+   and may be left. Their words: words/en/needs.js; what stands for them at the Mind: places/plates/caller.js.
+
+   An ask is a kind and how much: at the most, for all of these. What is shown is what is judged, so nothing fails by what nobody can see.
+   THINKS: so many words are written before one is said. That is a guess of ours, and said so on the page.
+   To add a person: a line here, their words, and a few boxes. */
+
+import { MEASURES, judged } from './measures.js';
+import { word } from '../words/index.js';
+
+export const THINKS = 500;
+const cost = () => MEASURES.find(m => m.id === 'cost'), round = (v, n) => Number(v.toFixed(n));
+export const KINDS = {
+  answer: { of: w => round(THINKS / w.words, 1), show: v => word('lab.needs.now.answer', { v: v < 9.95 ? v.toFixed(1) : String(Math.round(v)) }) },
+  changed: { of: w => round(w.off ?? 0, 1), show: v => word(v ? 'lab.needs.now.changed' : 'lab.needs.now.same', { v: v.toFixed(1) }) },
+  warm: { of: w => Math.round(w.warmest), show: v => word('lab.needs.now.warm', { v }) },
+  power: { of: w => Number((w.all * w.energy).toPrecision(2)), show: v => word('lab.needs.now.power', { v: v.toLocaleString('en-US') }) },
+  cost: { of: w => Number(judged(cost(), w).v.toPrecision(2)), show: v => word('lab.needs.now.cost', { v: v < 1 ? String(Number((v * 100).toPrecision(2))) : v.toFixed(2), unit: word(`lab.needs.now.${v < 1 ? 'cents' : 'dollars'}`) }) }
+};
+export const NEEDS = [
+  { id: 'nurse', n: 14, asks: [['answer', 3.5], ['changed', 1]] },
+  { id: 'voice', n: 1, asks: [['answer', 3], ['cost', 2]] },
+  { id: 'library', n: 14, asks: [['warm', 40], ['answer', 8]] },
+  { id: 'rescue', n: 95, asks: [['answer', 6], ['changed', 4]] },
+  { id: 'school', n: 64, asks: [['cost', 0.07], ['power', 400]] },
+  { id: 'farm', n: 1, asks: [['power', 200], ['answer', 8]] }
+];
+export const needOf = id => NEEDS.find(x => x.id === id) ?? null;
+
+/* who comes on this visit: whoever has not been helped yet, or longest ago; batch turns the order, so that not everybody meets the same one first.
+   has: whether the machine as it is serves them already; then somebody else comes, as long as there is one */
+export function whoComes(helped, batch = 1, has = () => false) {
+  const from = batch % NEEDS.length, order = [...NEEDS.slice(from), ...NEEDS.slice(0, from)], open = order.filter(x => !has(x));
+  return (open.length ? open : order).reduce((a, x) => (helped.lastIndexOf(x.id) < helped.lastIndexOf(a.id) ? x : a)).id;
+}
+/* how a machine does for them: w, as waitAt tells it. { met, asks: [{ want, now, ok }] }; that all of them are served is asked for only where they are not */
+export function serves(id, w) {
+  const { n, asks } = needOf(id), dead = w.none || w.limit === 'dies' || w.limit === 'lost', all = dead ? 0 : Math.min(w.answers, w.written ?? w.answers);
+  const said = asks.map(([kind, most]) => { const k = KINDS[kind], v = dead ? null : k.of(w); return { want: word(`lab.needs.who.${id}.${kind}`), now: dead ? word('lab.needs.now.none') : `${w.guess || w.machine || kind === 'warm' ? (kind === 'changed' && !v ? '' : '≈ ') : ''}${k.show(v)}`, ok: !dead && v <= most }; });
+  if (all < n && !dead) said.unshift({ want: word('lab.needs.all', { n }), now: word('lab.needs.now.all', { v: all }), ok: false });
+  return { met: said.every(a => a.ok), asks: said };
+}
