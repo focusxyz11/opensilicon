@@ -8,6 +8,7 @@ export default {
     intel: "Wiring: Intel 4's; its five lowest pitches are published.",
     energy: 'Energies: chips made at 7 nm, from a table by Google.',
     onChip: 'What memory on the chip costs in calculators: our own sum, from a core of Cerebras’s, of which half is memory.',
+    handed: 'A field that hands numbers on: Google’s first one, 256 rows of 256 adders, 2017. How many of them work is our own sum.',
     serves: 'One reading for many adders: our own sum, from the same table of energies and the same core of Cerebras’s.',
     plan: "How many parts it has: NVIDIA's H100 whitepaper.",
     gpu: "The chip and its memory: NVIDIA's H100, by its makers' own figures.",
@@ -85,6 +86,7 @@ export default {
     'glass-gap': 'And in glass',
     'guests-let-go': 'How strongly a guest in silicon holds its electron',
     'narrower-sheets': 'How high a row of gates is, by how wide its sheets are',
+    'handed-on': 'A field of adders that hand their numbers on',
     'memory-in-a-core': 'one core of a large chip',
     'charge-in-wires': 'How much of a chip’s charge goes into its wires',
     'leaking-away': 'How much of a chip’s power leaks away',
@@ -217,7 +219,8 @@ export default {
     missing: 'Missing here:',
     today: { road: 'a road {times} times as wide.', sums: 'adding {times} times as fast.', rest: 'the other work, {times} times as fast.' },
     adds: { slow: 'adders {times} times as fast.', rest: 'a big chip {times} times as fast.' },
-    beneath: { road: '{times} times the ways down.', sums: '{times} times the adders.', rest: 'a big chip {times} times as fast.' }
+    beneath: { road: '{times} times the ways down.', sums: '{times} times the adders.', rest: 'a big chip {times} times as fast.' },
+    flows: { road: '{times} times the ways down.', sums: '{times} times the adders.', rest: 'a big chip {times} times as fast.' }
   },
   without: {
     not: 'Not real:',

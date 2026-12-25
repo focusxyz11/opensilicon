@@ -12,6 +12,7 @@ import { figure } from '../engines/data/facts.js';
 import { word } from '../words/index.js';
 import { PULL, pulled, volts, wide, count, span, sig2 } from './sliders.js';
 import { controls, MOST, PIECES } from '../engines/data/beneath.js';
+import onward, { ROWS, ALONG } from '../engines/onward.js';
 import { LOWEST, OFTEN, MOST_WARM } from '../engines/warm.js';
 import { madeAs, START } from '../engines/made.js';
 import { visitorsOwn } from '../kit/visit.js';
@@ -80,6 +81,8 @@ const beneathNumbers = (answers, high = LOWEST, ways = visitorsOwn().ways ?? MOS
 };
 /* under one of its banks (engines/under.js): what one reading takes, what one takes in memory that adds, how many answers make up for it, and how many one reading serves */
 const underNumbers = (ways, own) => { const u = runEngine(under, { ways, own }).values, ms = v => `${v.toFixed(1)} ms`; return { underOnce: ms(u.here), underAgain: ms(u.there), underAll: ms(u.there), underTurns: String(u.turns), underRoom: String(u.room) }; };
+/* a field of adders that hand on (engines/onward.js): the beats one answer takes to cross the drawn one, and Google's */
+const onwardNumbers = () => { const f = k => figure('handed-on', k).value; return { oneBeats: String(runEngine(onward).values.beats), tpuBeats: String(runEngine(onward, { rows: f('rows'), along: f('along') }).values.beats), field: String(ROWS * ALONG) }; };
 /* one row of it (engines/bank.js), all of it used, and as little as can be */
 const rowNumbers = () => { const all = runEngine(bank).values, sip = runEngine(bank, { bites: 1 }).values; return { rowHolds: all.used.toLocaleString('en-US'), rowNs: `${all.ns} ns`, rowBites: String(BITES), rowOpen: `${OPEN} ns`, rowClose: `${CLOSE} ns`, rowShare: `${Math.round(all.works)}%`, sipNs: `${sip.ns} ns`, sipDearer: String(sig2(all.each / sip.each)) }; };
 /* the package from inside, with today's road or the visitor's (engines/pack.js) */
@@ -108,7 +111,7 @@ const fixed = () => {
     start: volts(V_START), gates: String(sig2(runEngine(wire).values.gates)),
     transistors: say('billions', figure('nvidia-h100', 'transistors').value), die: `${figure('nvidia-h100', 'die').value} mm²`, clusters: String(figure('nvidia-gh100-plan', 'clusters').value), cores: String(figure('nvidia-gh100-plan', 'cores').value), boxPower: `${figure('nvidia-dgx-h100', 'power').value} kW`, sumsGrew: String(figure('sums-and-road', 'sums').value), roadGrew: String(figure('sums-and-road', 'road').value), cell: `${figure('silicon-crystal', 'cell').value.toFixed(2)} nm`, cells: String(Math.round(SIZE.sheetThick / figure('silicon-crystal', 'cell').value)),
     behindSag: `more than ${figure('power-from-behind', 'sag').value}%`, behindFaster: `${figure('power-from-behind', 'faster').value}%`,
-    ...addsNumbers(), ...keepNumbers(), ...wordNumbers(), ...tinyMind(), ...boxNumbers(), ...freeNumbers(), ...smallNumbers(), ...tripNumbers(),
+    ...addsNumbers(), ...onwardNumbers(), ...keepNumbers(), ...wordNumbers(), ...tinyMind(), ...boxNumbers(), ...freeNumbers(), ...smallNumbers(), ...tripNumbers(),
     sram: String(sig2(f.onChip)), dram: sig2(f.outside).toLocaleString('en-US'),
     skin: (BENT.oxide / SIZE.oxide).toFixed(1), sheets: (BENT.sheetThick / SIZE.sheetThick).toFixed(1)
   };

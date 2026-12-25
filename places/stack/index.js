@@ -18,7 +18,7 @@ import { LAYERS, MACHINES } from '../../lab/atlas.js';
 import { INK, HEATS } from '../../kit/styles.js';
 import { first, meets } from '../../kit/touch.js';
 
-const OTHER = { adds, beneath };
+const OTHER = { adds, beneath, flows: beneath };
 export const TODAY = [mind, machine, pack, chip, block, gate, switch_, atom];
 export const COUNT = TODAY.length, PITCH = 18.5, THICK = 2;
 export const heightOf = i => (COUNT - 1 - i) * PITCH;

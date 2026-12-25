@@ -45,7 +45,8 @@ export const THINGS = {
   'package/stack~beneath': 'memory lowest road rest piece',
   'chip/stack~beneath': 'banks ways adders bank',
   'blocks/stack~beneath': 'ways controls adders answer gate',
-  'blocks/larger~beneath': 'ways controls line adders answer place here there'
+  'blocks/larger~beneath': 'ways controls line adders answer place here there',
+  'blocks/larger~flows': 'number adder kept sum share'
 };
 /* What a thing leads to, by its place and key, only where there is something to say. tries: what can be done to it, one of
    the sliders (kit/frame.js); asks: the big question it raises, if it is another than the one that stands at its place;
@@ -170,7 +171,12 @@ export const LINKS = {
   'beneath.blocks.line': { asks: 'efficiency', also: ['chip/stack~beneath.adders'] },
   'beneath.blocks.place': { also: ['chip/stack~beneath.adders'] },
   'beneath.blocks.here': { asks: 'time', also: ['blocks/larger~adds.time'] },
-  'beneath.blocks.there': { asks: 'time', also: ['blocks/larger~adds.row', 'package/stack~adds.memory'] }
+  'beneath.blocks.there': { asks: 'time', also: ['blocks/larger~adds.row', 'package/stack~adds.memory'] },
+  'flows.blocks.number': { asks: 'efficiency', also: ['chip/larger.number', 'blocks/stack.road'] },
+  'flows.blocks.adder': { asks: 'whole', also: ['blocks/larger.step', 'blocks/idea.adders'] },
+  'flows.blocks.kept': { asks: 'fluid', also: ['package/stack.memory', 'blocks/larger~adds.memory'] },
+  'flows.blocks.sum': { also: ['blocks/larger~adds.total', 'blocks/larger.answer'] },
+  'flows.blocks.share': { tries: 'answers', asks: 'time', also: ['blocks/idea.adders'] }
 };
 
 import { ADDRESSES, FINDINGS, find } from './atlas.js';

@@ -32,5 +32,18 @@ export const MACHINES = [
       switch: { from: ['under'], leads: ['atom/stack~beneath', 'switch/stack~adds', 'switch/cutaway'] },
       atom: { from: ['under'], leads: ['mind/stack~beneath', 'atom/stack~adds'] }
     }
+  },
+  {
+    id: 'flows', answers: 'road', troubles: { rest: 'package', road: 'blocks', sums: 'blocks', full: 'package', hot: 'package' }, changes: ['package', 'chip', 'blocks'], inside: { blocks: { larger: { from: ['handed'], leads: ['blocks/stack', 'blocks/larger', 'blocks/larger~beneath'] } } }, says: {
+      whole: { from: ['takes', 'under'], leads: ['package/stack~flows', 'chip/stack~flows', 'whole/stack~adds'] },
+      mind: { from: ['busy'], leads: ['package/stack~flows', 'mind/stack'] },
+      machine: { from: ['joined', 'pile'], leads: ['package/stack~flows', 'machine/stack'] },
+      package: { from: ['under', 'joined', 'pile', 'keeping'], leads: ['chip/stack~flows', 'package/stack~adds'] },
+      chip: { from: ['under', 'joined'], leads: ['blocks/stack~flows', 'chip/stack~adds'] },
+      blocks: { from: ['under'], leads: ['gate/stack~flows', 'blocks/larger~flows'] },
+      gate: { from: ['word'], leads: ['switch/stack~flows', 'gate/larger'] },
+      switch: { from: ['under'], leads: ['atom/stack~flows', 'switch/stack~adds', 'switch/cutaway'] },
+      atom: { from: ['under'], leads: ['mind/stack~flows', 'atom/stack~adds'] }
+    }
   }
 ];
