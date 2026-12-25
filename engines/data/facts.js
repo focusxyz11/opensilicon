@@ -48,14 +48,14 @@ export const FACTS = [
     id: 'energy-moving-data',
     topic: 'energy',
     value: 'A 16-bit add costs 0.16 pJ; reading 16 bits from a small memory on the chip about 1.9 pJ, from memory beside it at least 63 pJ',
-    detail: "Table 2 of Jouppi and others, Ten Lessons From Three Generations Shaped Google's TPUv4i, for chips made at 7 nm: an IEEE 16-bit add 0.160 pJ; 64 bits from 8 KB on the chip 7.5 pJ, from 1 MB 14 pJ; 64 bits from high-bandwidth memory 250 to 450 pJ, and that counts the way in and out alone. A quarter of each is taken for 16 bits, and always the lowest figure, so the gap is never made to look larger than it is.",
+    detail: "Table 2 of Jouppi and others, Ten Lessons From Three Generations Shaped Google's TPUv4i, for chips made at 7 nm: an IEEE 16-bit add 0.160 pJ, a multiply 0.340; 64 bits from 8 KB on the chip 7.5 pJ, from 1 MB 14 pJ; 64 bits from high-bandwidth memory 250 to 450 pJ, and that counts the way in and out alone. A quarter of each is taken for 16 bits, and always the lowest figure, so the gap is never made to look larger than it is.",
     kind: 'reported',
     source: 'Jouppi et al., ISCA (2021)',
     published: '2021-06-14',
     url: 'https://www.cs.cmu.edu/~18742/papers/Jouppi2021.pdf',
     verified: '2026-12-23',
     figures: {
-      add: { value: 0.16, unit: 'pJ' },
+      add: { value: 0.16, unit: 'pJ' }, multiply: { value: 0.34, unit: 'pJ' },
       onChip: { value: 1.875, unit: 'pJ', note: 'a quarter of 7.5, the figure for 8 KB; from 1 MB it is 3.5' },
       outside: { value: 62.5, unit: 'pJ', note: 'a quarter of 250, the lowest of 250 to 450' }
     }
@@ -139,7 +139,7 @@ export const FACTS = [
     source: 'NVIDIA, H100 architecture whitepaper',
     url: 'https://www.ece.lsu.edu/koppel/gp/refs/gtc22-whitepaper-hopper.pdf',
     verified: '2026-12-23',
-    figures: { clusters: { value: 8, unit: 'clusters' }, cores: { value: 144, unit: 'cores' }, sold: { value: 132, unit: 'cores' }, shared: { value: 60, unit: 'MB' }, places: { value: 6, unit: 'stacks' } }
+    figures: { clusters: { value: 8, unit: 'clusters' }, cores: { value: 144, unit: 'cores' }, sold: { value: 132, unit: 'cores' }, shared: { value: 60, unit: 'MB' }, soldShared: { value: 50, unit: 'MB' }, places: { value: 6, unit: 'stacks' } }
   },
   {
     id: 'nvidia-dgx-h100',
@@ -965,6 +965,18 @@ export const FACTS = [
     url: 'https://www.intc.com/news-events/press-releases/detail/1623/powervia-test-shows-industry-leading-performance',
     verified: '2026-12-25',
     figures: { sag: { value: 30, unit: '% less, and more' }, faster: { value: 6, unit: '%' } }
+  },
+  {
+    id: 'memory-in-a-core',
+    topic: 'machine',
+    value: 'A core of 38,000 square microns, half of it memory: 48 KB',
+    detail: "Sean Lie of Cerebras on a core of his own chip, the WSE-2, after his talk at Hot Chips 34: 'half of that silicon is used by 48 kilobytes of memory. The other half is logic.' That is 2.5 MB in a square millimetre of memory, with all it takes to be read. He also says why numbers have to be used again: on an ordinary chip the calculators could take a hundred times what the memory brings, so each number from it has to be used at least a hundred times to keep them at work.",
+    kind: 'claim',
+    source: 'Cerebras, Architecture Deep Dive (2022)',
+    published: '2022-08-29',
+    url: 'https://cerebras.ai/blog/cerebras-architecture-deep-dive-first-look-inside-the-hw-sw-co-design-for-deep-learning',
+    verified: '2026-12-25',
+    figures: { core: { value: 38000, unit: 'µm²' }, share: { value: 50, unit: '% of it memory' }, holds: { value: 48, unit: 'KB' }, uses: { value: 100, unit: 'times each number has to be used' } }
   }
 ];
 
