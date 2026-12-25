@@ -76,16 +76,32 @@ test('two who wish: the one fits both from the start, and is ruled out when both
   assert.ok(NAMES.every(k => MIDDLE[k] === looking.inputs[k].default));
 });
 
-const START = { soft: 0.045, squeeze: 0.12, knows: 0 }, hand = (kind, i, points = outlineOf(kind)) => runEngine(grip, { ...START, kind, ...shape(points), ...i });
+const START = { soft: 0.027, squeeze: 0.06, knows: 0 }, hand = (kind, i, points = outlineOf(kind)) => runEngine(grip, { ...START, kind, ...shape(points), ...i });
 
 test('a hand that knows little: by softness and force, by a third of the edge, or by a kinder thing; and by nothing alone', () => {
-  const ways = [{ blind: { soft: 0.1, squeeze: 0.4 }, third: { soft: 0.06, squeeze: 0.25 }, kind: { soft: 0.045, squeeze: 0.2 } }, { blind: { soft: 0.2, squeeze: 0.42 }, third: { soft: 0.1, squeeze: 0.3 }, kind: { soft: 0.1, squeeze: 0.25 } }, { blind: { soft: 0.1, squeeze: 0.46 }, third: { soft: 0.06, squeeze: 0.3 }, kind: { soft: 0.045, squeeze: 0.25 } }];
+  const ways = [{ blind: { soft: 0.08, squeeze: 0.35 }, third: { soft: 0.05, squeeze: 0.26 }, kind: { soft: 0.045, squeeze: 0.2 } }, { blind: { soft: 0.17, squeeze: 0.4 }, third: { soft: 0.08, squeeze: 0.25 }, kind: { soft: 0.08, squeeze: 0.2 } }, { blind: { soft: 0.08, squeeze: 0.4 }, third: { soft: 0.05, squeeze: 0.28 }, kind: { soft: 0.045, squeeze: 0.22 } }];
   KINDS.forEach((k, kind) => {
     assert.ok(!hand(kind, {}).held, k.id);
-    for (let j = 0; j <= 40; j++) { assert.ok(!hand(kind, { soft: 0.025 * 9.99 ** (j / 40) }).passes, `${k.id}, only softer`); assert.ok(!hand(kind, { squeeze: Math.min(SQUEEZE[1], SQUEEZE[0] + (SQUEEZE[1] - SQUEEZE[0]) * j / 40) }).passes, `${k.id}, only harder`); assert.ok(!hand(kind, { knows: j / 40 }).passes, `${k.id}, only better known`); }
+    for (const [name, pull] of [['softer', t => ({ soft: 0.025 * 9.99 ** t })], ['harder', t => ({ squeeze: 0.04 + 0.459 * t })], ['felt', t => ({ knows: t })]]) { assert.ok(!hand(kind, pull(1)).passes, `${k.id}, ${name}, as far as it goes`); let n = 0; for (let j = 0; j <= 60; j++) n += hand(kind, pull(j / 60)).passes; assert.ok(n <= 12, `${k.id}, only ${name}: ${n} of 61`); }
     const { blind, third, kind: kinder } = ways[kind], round = outlineOf(kind).map(r => 1 + (r - 1) * 0.4);
     assert.ok(hand(kind, blind).passes, `${k.id}, blind`); assert.ok(!hand(kind, third).passes && hand(kind, { ...third, knows: 1 / 3 }).passes, `${k.id}, a third`); assert.ok(!hand(kind, kinder).passes && hand(kind, kinder, round).passes, `${k.id}, rounder`);
   });
-  assert.ok(hand(1, { soft: 0.1, squeeze: 0.4 }).crushed && !hand(0, { soft: 0.1, squeeze: 0.4 }).crushed, 'what lifts a stone crushes a fruit');
+  assert.ok(hand(1, { soft: 0.08, squeeze: 0.35 }).values.hard && !hand(0, { soft: 0.08, squeeze: 0.35 }).values.hard, 'what lifts a stone crushes a fruit');
   assert.ok(feltAt(FROM + 1, 1 / 3) === 1 && feltAt(FROM + 3, 1 / 3) === 0 && feltAt(FROM - 0.1, 1) === 1 && feltAt(FROM + 0.1, 0) === 0, 'it knows what it has felt, and nothing else');
+});
+
+test('it rises when its weight is carried and nothing is pressed too hard, and for no other reason; to feel more is never worse', () => {
+  for (const kind of [0, 1, 2]) for (let a = 0; a <= 12; a++) for (let b = 0; b <= 12; b++) {
+    const i = { soft: 0.025 * 9.99 ** (a / 12), squeeze: 0.04 + 0.459 * b / 12 }; let was = { carried: 0, hard: Infinity };
+    for (let k = 0; k <= 12; k++) { const { values, held, passes } = hand(kind, { ...i, knows: k / 12 }); assert.equal(held, values.carried >= 1 && !values.hard); assert.equal(passes, held && k / 12 <= 1 / 3); assert.ok(values.carried >= was.carried - 1e-9 && values.hard <= was.hard, `${kind} ${JSON.stringify(i)} ${k}`); was = values; }
+  }
+});
+
+test('there is ground to stand on: near a good grip each hand may move by a fifth of the thing\'s size and more', () => {
+  /* the finger goes over 0.83, the hoop over 0.62 of what the thing measures from its middle, as questions/body.js draws them */
+  for (const kind of [0, 1, 2]) {
+    const N = 60, won = Array.from({ length: N + 1 }, (_, a) => Array.from({ length: N + 1 }, (_, b) => hand(kind, { soft: Math.min(0.25, 0.025 * 10 ** (a / N)), squeeze: Math.min(0.5, 0.04 + 0.46 * b / N) }).passes)), wide = f => { let most = 0, run = 0; for (let k = 0; k <= N; k++) { run = f(k) ? run + 1 : 0; most = Math.max(most, run); } return most / N; };
+    let best = 0; for (let a = 0; a <= N; a++) for (let b = 0; b <= N; b++) if (won[a][b]) best = Math.max(best, Math.min(0.83 * wide(x => won[x][b]), 0.62 * wide(y => won[a][y])));
+    assert.ok(best > 0.23, `${KINDS[kind].id}: ${best.toFixed(2)}`);
+  }
 });

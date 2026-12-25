@@ -1,14 +1,14 @@
-/* A crowd of vases, made for nothing, and one of them, the blue one, is the one the visitor would choose: it stands large
-   beside them, and somewhere in the crowd. Pull the edge, and it goes under. The hand rubs over the crowd and looks, each
-   vase it passes grows dark. Round the large one lies the wish, a line bent by hand, and its band is how strict it is: what does
-   not fit fades where it stands, also the blue one. Under the crowd the people who look, the first of them the visitor, and
-   each as full as there is time left to look and not to tell. The second time somebody else wishes too. */
-import engine, { ASKED, CROWD, LEAST, LOOKS, MIDDLE, MOST, NAMES, NECK, SIZES, WIDEST, outline, vaseAt, yoursFor } from '../engines/looking.js';
+/* A crowd of vases, made for nothing, and one of them, the blue one, is the one the visitor would choose. Pull the edge, and
+   it goes under. The hand rubs over the crowd and looks, each vase it passes grows dark. Beside the crowd stands the wish: one
+   line bent by hand, and a soft band round it, how much another may differ. What does not fit fades where it stands; and where the
+   blue one leaves the band, its edge shows there. Under the crowd the people who look, the first of them the visitor, and each as
+   full as there is time left to look and not to tell. The second time somebody else wishes too. */
+import engine, { ASKED, CROWD, LEAST, LOOKS, MIDDLE, MOST, NAMES, NECK, SIZES, outline, vaseAt, yoursFor } from '../engines/looking.js';
 import { hands } from '../kit/hands.js';
 import { big, pct, whole } from '../kit/say.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, scatter = k => { const s = Math.sin(k * 127.1 + 3.7) * 43758.5453; return s - Math.floor(s); };
-const OTHERS = [{ foot: 0.29, belly: 0.29, high: 0.36, neck: 0.2 }, { foot: 0.31, belly: 0.33, high: 0.54, neck: 0.1 }], NARROW = 0.02, WIDE = 0.13, SLIM = 0.8, ROWS = 7;   // SLIM: how wide a vase is drawn, so that it stands well; ROWS: the crowd in depths, the farthest palest
+const OTHERS = [{ foot: 0.29, belly: 0.29, high: 0.36, neck: 0.2 }, { foot: 0.31, belly: 0.33, high: 0.54, neck: 0.1 }], NARROW = 0.05, WIDE = 0.13, LOOSE = 0.15, SLIM = 0.8, ROWS = 7;   // NARROW, LOOSE: how strict a wish can be; SLIM: how wide a vase is drawn, so that it stands well; ROWS: the crowd in depths, the farthest palest
 const PALE = ['#dedbd4', '#d8d5ce', '#d2cfc8', '#ccc9c2', '#c6c3bc', '#c0bdb7', '#bab7b1'], otherOf = turn => (turn % 2 ? OTHERS[(turn >> 1) % 2] : null);
 const madeAt = u => LEAST * (MOST / LEAST) ** u, edgeOf = n => Math.log(n / LEAST) / Math.log(MOST / LEAST);
 const H = hands('humans', { made: 40, people: 1, halo: WIDE, ...MIDDLE }, (u, v, s) => { s.made = madeAt(u); s.people = 1 + 14 * v; s.halo = mix(WIDE, 0.1, v); });
@@ -32,7 +32,7 @@ export default {
   },
   read: (o, say, i) => ({ reads: [[big(i.made), 'made', i.made < ASKED], [whole(o.values.left), 'left', !o.inside], [pct(o.values.found, 0), 'found', o.inside && !o.met && o.values.found < 0.5]], score: null, said: say(o.met ? 'labels.met' : o.values.found < 1 ? 'labels.gave' : 'labels.all', { n: whole(o.values.unseen) }) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { P, B, lab, c } = g, wide = B.w > 560, n = i.made, tall = wide ? Math.min(B.h - 8, 330) : B.h * 0.5, sx = wide ? B.x + B.w - tall * 0.5 - 60 : B.x + B.w * 0.5, sy = B.y + B.h - 2 + (wide ? 0 : 14), sw = wide ? sx - tall * 0.5 - 90 - B.x : B.w - 8, sh = (wide ? B.h : B.h * 0.4 + 8) - 50, x0 = B.x, y0 = B.y + 4;
+    const { P, B, lab, c } = g, wide = B.w > 560, n = i.made, tall = wide ? Math.min(B.h - 8, 330) : B.h * 0.5, sx = wide ? B.x + B.w - tall * 0.5 - 60 : B.x + B.w * 0.36, sy = B.y + B.h - 2 + (wide ? 0 : 14), sw = wide ? sx - tall * 0.5 - 90 - B.x : B.w - 8, sh = (wide ? B.h : B.h * 0.4 + 8) - 50, x0 = B.x, y0 = B.y + 4;
     /* the floor, as wide as it is pulled; one that fits grows a little into the room of those that fade */
     const SW = [Math.min(90, sw * 0.24), sw], xOf = m => x0 + mix(...SW, edgeOf(m)), X = xOf(n), W = X - x0, room = Math.sqrt(W * sh / n), left = Math.max(1, o.values.left), size0 = Math.min(room * 1.4, sh * 0.34), size = clamp(Math.sqrt(W * sh / left), size0, Math.max(size0, 34));
     const place = k => { const [a, d] = spot(k), s = (o.fits[k] ? size : size0) * mix(0.8, 1.15, d); return [x0 + s * 0.42 + a * (W - s * 0.84 - 8), y0 + s + d * (sh - s), s, d]; }, share = o.others / left, theirs = k => o.fits[k] && k !== yours && scatter(k) < share;
@@ -52,13 +52,18 @@ export default {
     if (looked.size > inked.size) { const q = crowd.getContext('2d'); q.fillStyle = P.ink; q.beginPath(); for (const k of looked) if (!inked.has(k)) { inked.add(k); if (k !== yours && k < n && o.fits[k]) { const [x, y, s] = place(k); trace(q, halfOf(k), x, y, s); } } q.fill(); }
     c.drawImage(crowd, x0 - 20, y0 - 50, crowd.width / D, crowd.height / D);
     /* the one: blue, and so nearly under in a flood that it takes an eye to find it; large once somebody has seen it */
-    const [yx, yy, ys] = place(yours), seen = o.met || o.passes, lit = h.ease('lit', seen && o.inside ? 1 : 0, 0.3);
-    c.save(); c.globalAlpha = o.inside ? Math.max(lit, clamp(1.25 - 0.32 * Math.log10(n / 10), 0.45, 1)) : 0.25; c.fillStyle = P.accent; c.beginPath(); { const s = mix(ys * 1.15, Math.max(ys * 1.15, wide ? 62 : 46), lit); trace(c, outline(vaseAt(yours)), yx, Math.max(yy, y0 + s), s); } if (lit > 0.02) { c.strokeStyle = '#f5f2eb'; c.lineWidth = 4 * lit; c.stroke(); } c.fill(); c.restore();
+    const [yx, yy, ys] = place(yours), seen = o.met || o.passes, lit = h.ease('lit', seen && o.inside ? 1 : 0, 0.22), come = () => {
+      const s = mix(ys * 1.15, Math.max(ys * 1.15, sh * (o.met ? 0.5 : 0.3)), lit), x = clamp(yx, x0 + s * 0.42 * lit, X - s * 0.42 * lit), y = Math.max(yy, y0 + s * (1 + 0.04 * lit));
+      c.save(); c.beginPath(); trace(c, outline(vaseAt(yours)), x, y, s); if (lit > 0.02) { c.strokeStyle = '#f5f2eb'; c.lineWidth = 6 * lit; c.stroke(); }
+      c.globalAlpha = o.inside ? Math.max(lit, clamp(1.25 - 0.32 * Math.log10(n / 10), 0.45, 1)) : 0.25; c.fillStyle = P.accent; c.fill(); c.restore();
+    };
+    if (!seen) come();
     /* looking: a hand passes over all that lies under it, and the nearest stands up */
     const reach = Math.max(wide ? 13 : 8, size * 0.6), all = [x0, y0, W - 24, sh];
     h.hold('look', { at: [last === null ? x0 + W * 0.45 : place(last)[0], last === null ? y0 + sh / 2 : place(last)[1] - size / 2], on: all, jumps: true, by: [reach, reach], to: ([x, y]) => { let near = 1e9; x = clamp(x, x0, X); y = clamp(y, y0, y0 + sh); for (let k = 0; k < n; k++) { if (!o.fits[k]) continue; const [a, b, s] = place(k), d = Math.hypot(a - x, b - s * 0.45 - y); if (d < reach) looked.add(k); if (d < near) { near = d; last = k; } } if (last !== null) looked.add(last); } });
     if (last !== null && (last >= n || !o.fits[last])) last = null;
-    if (last !== null && last !== yours && h.held === 'look') { const [x, y] = place(last), s = Math.max(size, wide ? 58 : 48); c.save(); c.strokeStyle = '#f5f2eb'; c.lineWidth = 4; c.fillStyle = P.ink; c.beginPath(); trace(c, outline(vaseAt(last)), x, Math.max(y0 + s, y), s); c.stroke(); c.fill(); c.restore(); }
+    if (last !== null && !o.met && h.held === 'look') { const s = Math.max(size, wide ? 58 : 48), x = clamp(place(last)[0], x0 + s * 0.4, X - s * 0.4), y = place(last)[1]; c.save(); c.strokeStyle = '#f5f2eb'; c.lineWidth = 4; c.fillStyle = P.ink; c.beginPath(); trace(c, outline(vaseAt(last)), x, Math.max(y0 + s, y), s); c.stroke(); c.fill(); c.restore(); }
+    if (seen) come();   // found: it comes forward, over all the others
     /* its edge, and how far it has to be pulled */
     if (n < ASKED) { const goal = xOf(ASKED); g.line([[goal, y0], [goal, y0 + sh]], P.accent, 1.2, [3, 6], 0.7); lab(goal, y0 - 20, whole(ASKED), 'c', false, P.accent); }
     h.hold('edge', { at: [X, y0 + sh / 2], on: [X - 20, y0, 40, sh], by: [sw / 60, 0], to: ([x], s) => { const was = s.made; s.made = Math.abs(x - xOf(ASKED)) < 16 ? ASKED : madeAt(clamp((x - x0 - SW[0]) / (SW[1] - SW[0]), 0, 1)); if (s.made > was) looked.delete(yours); } });   // in a flood it goes under, also for who had seen it
@@ -69,21 +74,26 @@ export default {
     const end = [px(i.people - 1) + pw * 0.5 + 14, py - pw * 0.7];
     h.hold('people', { at: end, by: [pw, 0], to: ([x], s) => { s.people = clamp((x - 14 - x0 - 2) / pw, 1, CROWD); } });
     g.knob(...end);
-    /* the one, large, and round it the wish: a line, and the band another may lie in */
-    const s = tall * 0.92, wd = s * SLIM, wish = Object.fromEntries(NAMES.map(k => [k, i[k]])), rim = (v, tone, thick, dash, more = 0, a = 1) => { const pts = outline(v, more).map(([w, t]) => [w * wd, sy - t * s]); for (const d of [-1, 1]) g.line(pts.map(([w, y]) => [sx + d * w, y]), tone, thick, dash, a); };
+    /* the wish: a line, and the band another may lie in, which goes along with the hand more slowly the wider it is held */
+    const s = tall * 0.92, wd = s * SLIM, wish = Object.fromEntries(NAMES.map(k => [k, i[k]])), rim = (v, tone, thick, dash, a = 1) => { const pts = outline(v).map(([w, t]) => [w * wd, sy - t * s]); for (const d of [-1, 1]) g.line(pts.map(([w, y]) => [sx + d * w, y]), tone, thick, dash, a); };
+    const bandAt = more => { c.beginPath(); trace(c, outline(wish, more), sx, sy, s); trace(c, outline(wish, -more), sx, sy, s); };
     c.save(); c.fillStyle = P.ink; c.globalAlpha = 0.09; c.beginPath(); c.ellipse(sx, sy, wish.foot * wd * 1.5 + 14, 6, 0, 0, 7); c.fill();
-    c.fillStyle = P.accent; c.globalAlpha = o.inside ? 0.62 : 0.25; c.beginPath(); trace(c, outline(vaseAt(yours)), sx, sy, s); c.fill();
-    c.globalAlpha = 0.1; c.fillStyle = P.ink; c.beginPath(); trace(c, outline(wish, i.halo), sx, sy, s); trace(c, outline(wish, -i.halo), sx, sy, s); c.fill('evenodd'); c.restore();
-    if (i.two) { const other = Object.fromEntries(NAMES.map(k => [k, i[`${k}2`]])); rim(other, P.ink, 1.6, [2, 5], 0, 0.8); rim(other, P.quiet, 1, null, i.halo, 0.6); }
-    rim(wish, P.ink, 2.2);
+    c.fillStyle = P.accent; c.globalAlpha = h.over === 'halo' ? 0.26 : 0.18; bandAt(i.halo); c.fill('evenodd'); c.restore();
+    if (i.two) rim(Object.fromEntries(NAMES.map(k => [k, i[`${k}2`]])), P.ink, 1.6, [2, 5], 0.8);
+    /* where the blue one is shut out: its own edge, in red, at the measure that does not fit */
+    const own = vaseAt(yours), shut = h.ease('shut', o.inside ? 0 : 1, 0.15), its = outline(own), at = { foot: [0, 0.2], belly: [own.high - 0.17, own.high + 0.17], high: [own.high - 0.17, own.high + 0.17], neck: [NECK - 0.14, NECK + 0.08] };
+    if (shut > 0.02) { rim(own, P.accent, 1.4, [3, 5], 0.6 * shut); for (const k of NAMES) if (Math.abs(own[k] - i[k]) > i.halo * (k === 'high' ? 1.5 : 1) || (i.two && Math.abs(own[k] - i[`${k}2`]) > i.halo * (k === 'high' ? 1.5 : 1))) for (const d of [-1, 1]) g.line(its.filter(([, t]) => t >= at[k][0] && t <= at[k][1]).map(([w, t]) => [sx + d * w * wd, sy - t * s]), P.hot, 4, null, shut); }
+    rim(wish, P.accent, 2.6);
     const wideTo = k => ([x], z) => { z[k] = clamp((sx - x) / wd, ...SIZES[k]); }, knob = (name, t, k, to) => { const p = [sx - wish[k] * wd, sy - t * s]; h.hold(name, { at: p, by: [s / 40, s / 40], on: [p[0] - 26, p[1] - 20, 46, 40], to }); g.knob(...p); };
     knob('foot', 0.03, 'foot', wideTo('foot')); knob('neck', NECK, 'neck', wideTo('neck')); knob('belly', wish.high, 'belly', ([x, y], z) => { wideTo('belly')([x], z); z.high = clamp((sy - y) / s, ...SIZES.high); });
-    /* how strict it is: the whole outer edge of the band is taken, and it is marked by two arrows and no dot */
-    const outer = outline(wish, i.halo), hx = sx + (wish.belly + i.halo) * wd, hy = sy - wish.high * s, on = h.hold('halo', { at: [hx, hy], on: [hx - 22, hy - 34, 48, 68], by: [s / 60, 0], to: ([x], z) => { z.halo = clamp((x - sx) / wd - z.belly, NARROW, WIDEST); } });
-    g.line(outer.map(([w, t]) => [sx + w * wd, sy - t * s]), P.accent, on ? 3.4 : 2.4);
-    for (const d of [-1, 1]) { c.fillStyle = P.accent; c.beginPath(); c.moveTo(hx + d * 17, hy); c.lineTo(hx + d * 7, hy - 6); c.lineTo(hx + d * 7, hy + 6); c.fill(); }
+    /* the band is held by a bar on a thin arm: at every step of it the same share of the vases falls away, about three in a
+       hundred for a pixel, so that the hand goes calmly */
+    const hy = sy - wish.high * s, bar0 = sx + SIZES.belly[1] * wd + 18, far = Math.min(156, g.W - 14 - bar0), hx = bar0 + far * Math.log(i.halo / NARROW) / Math.log(LOOSE / NARROW);
+    h.hold('halo', { at: [hx, hy], on: [hx - 24, hy - 28, 48, 56], by: [4, 0], to: ([x], z) => { z.halo = NARROW * (LOOSE / NARROW) ** clamp((x - bar0) / far, 0, 1); } });
+    g.line([[bar0, hy], [bar0 + far, hy]], P.accent, 1, [2, 5], 0.45);
+    g.line([[sx + (wish.belly + i.halo) * wd, hy], [hx, hy]], P.accent, 1.4, null, 0.6); g.box(hx - 5, hy - 16, 10, 32, P.accent);
     h.way(x0, B.y - (wide ? 26 : 24), say('labels.shelf'), 'mind/larger.chances');
-    lab(sx, sy - s - (wide ? 24 : 20), say(i.two ? 'labels.both' : 'labels.wish'), 'c', true, P.accent);
+    lab(sx, sy - s - (wide ? 24 : 20), say(i.two ? 'labels.both' : 'labels.wish'), 'c', true, P.accent); lab(clamp(hx, bar0 + 30, g.W - 36), hy + 22, say('labels.band'), 'c');
     if (!o.passes) saying(say(!o.inside ? 'labels.shut' : o.met || o.values.found >= 0.5 ? 'labels.few' : 'lost'));
   })
 };
