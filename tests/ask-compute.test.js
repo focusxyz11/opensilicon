@@ -8,11 +8,11 @@ import { mulberry } from '../engines/copies.js';
 import { runEngine } from '../engines/contract.js';
 import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
-import tries, { MOST, PAID, SLIM, WIDE, asInput, rows, spread, steady } from '../engines/tries.js';
+import tries, { MOST, PAID, SLIM, WIDE, asInput, crowds, rows, spread, steady } from '../engines/tries.js';
 
 const run = (P, i = {}) => runEngine(tries, { tries: PAID, ...i, ...asInput(P) });
 /* the sheets of the picture (questions/compute.js) */
-const SHEETS = [[spread(22, 16), { wide: WIDE }], [spread(24, 34), { wide: WIDE, after: 1 }], [rows(8, 3, 25), { wide: WIDE }], [spread(20, 54, SLIM), { wide: SLIM }], [spread(22, 31, SLIM), { wide: SLIM, after: 1 }], [rows(5, 4, 37, SLIM), { wide: SLIM }]];
+const SHEETS = [[spread(22, 43), { wide: WIDE }], [crowds(24, 52), { wide: WIDE }], [rows(8, 3, 138), { wide: WIDE }], [spread(20, 110, SLIM), { wide: SLIM }], [crowds(21, 73, SLIM), { wide: SLIM }], [rows(5, 4, 210, SLIM), { wide: SLIM }]], START = 200;
 const links = o => o.slice(1).map((k, j) => `${Math.min(k, o[j])} ${Math.max(k, o[j])}`);
 
 test('every visit: not by pulling alone; a pin that makes the idea run far wins nearly always, and a move leaves most of the found wire as it was', () => {
@@ -23,7 +23,7 @@ test('every visit: not by pulling alone; a pin that makes the idea run far wins 
     const o = run(P, i), had = new Set(links(o.found)), r = mulberry(4); let here = 0;
     for (let n = 0; n < 30; n++) {
       const Q = [...P]; Q[Math.floor(r() * P.length)] = [i.wide * (0.03 + 0.94 * r()), 0.08 + 0.84 * r()];
-      const full = Array.from({ length: 60 }, (_, k) => Q[k] ?? [-1, -1]), q = run(Q, { ...i, run: steady(full, i.wide, i.after ?? 0, o.wound) });
+      const full = Array.from({ length: 60 }, (_, k) => Q[k] ?? [-1, -1]), q = run(Q, { ...i, run: steady(full, i.wide, o.wound) });
       all++; if (q.passes) { wins++; here++; } if (q.long.idea > 1.12 * o.long.idea) { traps++; if (q.passes) won++; }
       same += links(q.found).filter(l => had.has(l)).length / (P.length - 1);
     }
@@ -34,14 +34,17 @@ test('every visit: not by pulling alone; a pin that makes the idea run far wins 
 });
 
 test('only runs of the middle third are ever chosen, and the same pins keep the same run', () => {
-  const [P, i] = SHEETS[0], full = Array.from({ length: 60 }, (_, k) => P[k] ?? [-1, -1]), o = run(P, i), lengths = Array.from({ length: 27 }, (_, k) => run(P, { ...i, run: k }).long.paid).sort((a, b) => a - b);
-  for (const order of [o.wound, o.idea, [...P.keys()]]) { const l = run(P, { ...i, run: steady(full, i.wide, 0, order) }).long.paid; assert.ok(l >= lengths[9] && l <= lengths[17]); }
-  assert.equal(run(P, { ...i, run: steady(full, i.wide, 0, o.wound) }).long.paid, o.long.paid);
+  const [P, i] = SHEETS[0], full = Array.from({ length: 60 }, (_, k) => P[k] ?? [-1, -1]), o = run(P, i), lengths = Array.from({ length: 27 }, (_, k) => run(P, { ...i, run: k }).long.wound).sort((a, b) => a - b);
+  for (const order of [o.wound, o.idea, [...P.keys()]]) { const l = run(P, { ...i, run: steady(full, i.wide, order) }).long.wound; assert.ok(l >= lengths[9] && l <= lengths[17]); }
+  assert.equal(run(P, { ...i, run: steady(full, i.wide, o.wound) }).long.wound, o.long.wound);
 });
 
-test('where trying begins from the idea, it never gets longer; and more tries never make any wire longer', () => {
-  const [Q, a] = SHEETS[1], one = run(Q, { ...a, tries: 1 }); assert.equal(one.values.wire, 1); assert.deepEqual(one.found, one.idea); assert.ok(run(Q, a).values.wire < 1);
-  for (const [P, i] of SHEETS) { let last = Infinity; for (let t = 1; t <= MOST; t = Math.ceil(t * 1.5)) { const w = run(P, { ...i, tries: t }).values.wire; assert.ok(w <= last + 1e-9); last = w; } }
+test('on every visit more tries go a long way, from well behind the idea to about as good, and never make a wire longer', () => {
+  for (const [P, i] of SHEETS) {
+    const at = t => run(P, { ...i, tries: t }).values.wire;
+    assert.ok(at(START) >= 1.2 && at(PAID) <= 1.005 && at(START) - at(PAID) > 0.25, `${at(START)} to ${at(PAID)}`);
+    let last = Infinity; for (let t = 1; t <= MOST; t = Math.ceil(t * 1.5)) { const w = at(t); assert.ok(w <= last + 1e-9); last = w; }
+  }
 });
 
 test('while a pin is in the hand the idea answers and the wire that was found stretches; let go, that is found anew; beside the sheet a pin is not joined', () => {

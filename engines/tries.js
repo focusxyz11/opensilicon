@@ -18,6 +18,12 @@ export function spread(n, sheet = 11, wide = WIDE) {
   while (P.length < n) { let best = null, room = -1; for (let k = 0; k < 6; k++) { const p = [wide * (0.03 + 0.94 * r()), 0.08 + 0.84 * r()], d = P.reduce((m, q) => Math.min(m, far(p, q)), 9); if (d > room) { room = d; best = p; } } P.push(best); }
   return P;
 }
+/* or in three crowds, as the parts of a chip are */
+export function crowds(n, sheet = 1, wide = WIDE) {
+  const r = mulberry(sheet), P = [], at = [0.17, 0.5, 0.83].map(x => [wide * x, 0.32 + 0.36 * r()]);
+  while (P.length < n) { let best = null, room = -1; for (let k = 0; k < 6; k++) { const [x, y] = at[P.length % 3], a = 2 * Math.PI * r(), q = Math.sqrt(r()), p = [x + 0.115 * wide * q * Math.cos(a), Math.max(0.07, Math.min(0.93, y + 0.4 * q * Math.sin(a)))], d = P.reduce((m, o) => Math.min(m, far(p, o)), 9); if (d > room) { room = d; best = p; } } P.push(best); }
+  return P;
+}
 export function rows(across, up, sheet = 1, wide = WIDE) {
   const r = mulberry(sheet), P = Array.from({ length: across * up }, (_, k) => [wide * (0.5 + k % across) / across, (0.5 + Math.floor(k / across)) / up]);
   for (let a = P.length - 1; a > 0; a--) { const b = Math.floor(r() * (a + 1)); [P[a], P[b]] = [P[b], P[a]]; }
@@ -44,15 +50,15 @@ function blind(P, first, seed, most, each) {
 }
 /* both wires on these pins, and the runs of the middle third after the tries that are paid for, the one in the middle first */
 const quick = new Map(), keep = (m, most, k, f) => { if (!m.has(k)) { if (m.size > most) m.clear(); m.set(k, f()); } return m.get(k); };
-const both = (P, wide, after) => keep(quick, 200, `${after}|${wide}|${P}`, () => {
-  const on = [...P.keys()].filter(k => P[k][0] >= 0 && P[k][0] <= wide && P[k][1] >= 0 && P[k][1] <= 1), idea = on.length ? nearest(P, on) : [], first = after ? idea : on;
-  const all = Array.from({ length: on.length < 2 ? 1 : RUNS }, (_, k) => ({ run: k, ...(on.length < 2 ? { l: 0, o: first } : blind(P, first, 77 + k, PAID)) })).sort((a, b) => a.l - b.l), mid = all.length >> 1;
-  return { on, idea, first, all, middle: all.slice(Math.floor(all.length / 3), Math.ceil(all.length * 2 / 3)).sort((a, b) => Math.abs(all.indexOf(a) - mid) - Math.abs(all.indexOf(b) - mid)) };
+const both = (P, wide) => keep(quick, 200, `${wide}|${P}`, () => {
+  const on = [...P.keys()].filter(k => P[k][0] >= 0 && P[k][0] <= wide && P[k][1] >= 0 && P[k][1] <= 1), idea = on.length ? nearest(P, on) : [];
+  const all = Array.from({ length: on.length < 2 ? 1 : RUNS }, (_, k) => ({ run: k, ...(on.length < 2 ? { l: 0, o: on } : blind(P, on, 77 + k, PAID)) })).sort((a, b) => a.l - b.l), mid = all.length >> 1;
+  return { on, idea, all, middle: all.slice(Math.floor(all.length / 3), Math.ceil(all.length * 2 / 3)).sort((a, b) => Math.abs(all.indexOf(a) - mid) - Math.abs(all.indexOf(b) - mid)) };
 });
-const laying = (P, wide, after, run) => keep(kept, 40, `${run}|${after}|${wide}|${P}`, () => { const { first } = both(P, wide, after), out = [{ t: 1, o: [...first] }]; if (first.length > 1) blind(P, first, 77 + run, MOST, (t, o) => out.push({ t, o: [...o] })); return out; });
+const laying = (P, wide, run) => keep(kept, 40, `${run}|${wide}|${P}`, () => { const { on } = both(P, wide), out = [{ t: 1, o: [...on] }]; if (on.length > 1) blind(P, on, 77 + run, MOST, (t, o) => out.push({ t, o: [...o] })); return out; });
 /* of the runs in the middle, the one whose wire has the most links in common with this one */
-export function steady(P, wide, after, order) {
-  const { middle } = both(P, wide, after), had = new Set(order.slice(1).flatMap((k, j) => [`${k} ${order[j]}`, `${order[j]} ${k}`])), like = o => o.reduce((n, k, j) => n + (j && had.has(`${k} ${o[j - 1]}`) ? 1 : 0), 0);
+export function steady(P, wide, order) {
+  const { middle } = both(P, wide), had = new Set(order.slice(1).flatMap((k, j) => [`${k} ${order[j]}`, `${order[j]} ${k}`])), like = o => o.reduce((n, k, j) => n + (j && had.has(`${k} ${o[j - 1]}`) ? 1 : 0), 0);
   return middle.reduce((a, b) => (like(b.o) > like(a.o) ? b : a)).run;
 }
 const place = Array.from({ length: MANY }, (_, k) => [`x${k}`, `y${k}`]), first = spread(40);
@@ -64,20 +70,20 @@ export default {
   about: 'How long a wire through every pin is when it is found by blind trying, against one drawn by an idea',
   source: 'run, not modeled: the nearest-neighbour rule, and random 2-opt turns kept when they shorten the wire',
   inputs: {
-    tries: { unit: 'tries', range: [1, MOST], default: 200 }, wide: { unit: 'times as wide as high', range: [SLIM, WIDE], default: WIDE }, after: { unit: '1: trying begins from the wire of the idea', range: [0, 1], default: 0 },
+    tries: { unit: 'tries', range: [1, MOST], default: 200 }, wide: { unit: 'times as wide as high', range: [SLIM, WIDE], default: WIDE },
     loose: { unit: 'the pin that is just being moved, or none', range: [-1, MANY - 1], default: -1 }, wasX: { unit: 'where it was along the sheet', range: [-20, 20], default: -1 }, wasY: { unit: 'where it was up the sheet', range: [-20, 20], default: -1 },
     run: { unit: 'which run of trying, or the one in the middle', range: [-1, RUNS - 1], default: -1 }, had: { unit: 'which run it was before the pin was taken', range: [-1, RUNS - 1], default: -1 },
     ...Object.fromEntries(place.flatMap(([x, y], k) => [[x, { unit: 'along the sheet', range: [-20, 20], default: first[k]?.[0] ?? -1 }], [y, { unit: 'up the sheet', range: [-20, 20], default: first[k]?.[1] ?? -1 }]]))
   },
   outputs: { tries: { unit: 'tries', kind: 'modeled' }, wire: { unit: "times the idea's wire", kind: 'modeled' }, pins: { unit: 'pins joined', kind: 'modeled' } },
   run(input) {
-    const { tries, wide, after, loose } = input, at = place.map(([x, y]) => [input[x], input[y]]), laid = at.map((p, k) => (k === loose ? [input.wasX, input.wasY] : p));
-    const { on, idea, all, middle } = both(at, wide, after), run = input.run < 0 || !all.some(a => a.run === input.run) ? middle[0].run : input.run, end = all.find(a => a.run === run), paid = end.l, found = laying(laid, wide, after, loose < 0 ? run : input.had < 0 ? both(laid, wide, after).middle[0].run : input.had), one = Math.max(1e-6, long(at, idea)), lengths = found.map(f => long(at, f.o)), now = found.findLastIndex(f => f.t <= tries), length = tries === PAID ? paid : lengths[now], wire = length / one, shown = x => Math.round(x * 100) / 100;
+    const { tries, wide, loose } = input, at = place.map(([x, y]) => [input[x], input[y]]), laid = at.map((p, k) => (k === loose ? [input.wasX, input.wasY] : p));
+    const { on, idea, all, middle } = both(at, wide), run = input.run < 0 || !all.some(a => a.run === input.run) ? middle[0].run : input.run, end = all.find(a => a.run === run), paid = end.l, found = laying(laid, wide, loose < 0 ? run : input.had < 0 ? both(laid, wide).middle[0].run : input.had), one = Math.max(1e-6, long(at, idea)), lengths = found.map(f => long(at, f.o)), now = found.findLastIndex(f => f.t <= tries), length = tries === PAID ? paid : lengths[now], wire = length / one, shown = x => Math.round(x * 100) / 100;
     return {
       values: { tries: Math.round(tries), wire, pins: on.length }, passes: on.length > 2 && (loose < 0 || tries === PAID) && shown(wire) <= GOAL && tries <= PAID,
       verdict: wire < 1 ? 'Blind trying found the shorter wire.' : 'The idea has the shorter wire.', tradeoffs: ['Every try has to be paid for, and more pins need many more of them.'],
-      /* and how long they are, in heights of the sheet: the wires, and what is found in the tries that are paid for */
-      at, on, idea, run, wound: end.o, found: found[now].o, long: { idea: long(at, idea), found: length, paid }
+      /* and how long they are, in heights of the sheet: the wires, and what is found in the tries that are paid for, and in all there are */
+      at, on, idea, run, wound: end.o, found: found[now].o, long: { idea: long(at, idea), found: length, wound: paid, least: lengths.at(-1) }
     };
   }
 };
