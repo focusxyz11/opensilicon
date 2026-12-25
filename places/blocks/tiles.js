@@ -21,7 +21,7 @@ export function createTiles(stage, on, kit, top) {
   const boxOf = b => { const t = top + 200 - under(b); return [b[0], b[1], t - 190, t, b[2], b[3]]; }, up = b => [b[0], b[1], b[2] + group.position.y, b[3] + group.position.y, b[4], b[5]];
   /* of each kind the block it is named by: a fair-sized one, near [x, z], to one side of the middle */
   const fair = (kind, depth, x, z) => { const far = b => Math.hypot((b[0] + b[1]) / 2 - x, (b[2] + b[3]) / 2 - z); return boxOf(BLOCKS.filter(b => b[4] === kind && b[5] === depth && b[1] - b[0] > 2e5).reduce((a, b) => (far(b) < far(a) ? b : a))); };
-  const FAIR = { logic: fair('logic', 2, 3e6, -0.2e6), memory: fair('memory', 2, -2.6e6, 1.4e6), io: fair('io', 0, 1.3e7, 0), other: fair('other', 0, 0, 1.3e7) };
+  const FAIR = { logic: fair('logic', 2, 3e6, -3.6e6), memory: fair('memory', 2, -4.6e6, -0.4e6), io: fair('io', 0, 1.3e7, 0), other: fair('other', 0, 0, 1.3e7) };
   for (const [kind, name] of Object.entries(KIND)) {
     const list = BLOCKS.filter(b => b[4] === kind), look = looks[kind] = kit.copy(name);
     look.transparent = true;

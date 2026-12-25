@@ -69,6 +69,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
 
   let over = [], apartNow = 1, which = BUILD.map(() => 0);
   const yOf = i => heightOf(i) * apartNow, corner = (i, sx, sz, out = layers[i].out) => [sx * (X + 3), yOf(i) - THICK / 2, sz * (Z + 3) + out * 5], plate = i => sets[which[i]][i];
+  const up = (b, i) => [b[0], b[1], b[2] + yOf(i), b[3] + yOf(i), b[4], b[5]];
   const near = ([x, y, z, r], o, d) => { const c = [x - o[0], y - o[1], z - o[2]], t = c[0] * d[0] + c[1] * d[1] + c[2] * d[2], q = c[0] ** 2 + c[1] ** 2 + c[2] ** 2 - t * t; return q < r * r ? t : null; };
 
   return {
@@ -143,8 +144,8 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
     },
     /* the names on an open plate: { id, name or door, at } in the world */
     names: i => plate(i).spots.filter(s => (s.name || s.door) && s.at).map(s => ({ ...s, at: [s.at[0], s.at[1] + yOf(i), s.at[2]] })),
-    /* and all its things, where they lie (kit/things.js) */
-    spots: i => plate(i).spots.map(s => ({ ...s, at: [s.at[0], s.at[1] + yOf(i), s.at[2]], boxes: s.boxes?.map(b => [b[0], b[1], b[2] + yOf(i), b[3] + yOf(i), b[4], b[5]]), balls: s.balls?.map(([x, y, z, r]) => [x, y + yOf(i), z, r]) })),
+    /* and all its things, where they lie (kit/things.js); now: for one that grows or shrinks under the hand */
+    spots: i => plate(i).spots.map(s => ({ ...s, at: [s.at[0], s.at[1] + yOf(i), s.at[2]], boxes: s.boxes?.map(b => up(b, i)), ...(s.now && { now: () => s.now().map(b => up(b, i)) }), balls: s.balls?.map(([x, y, z, r]) => [x, y + yOf(i), z, r]) })),
     wordsOn: i => (plate(i).words ?? []).map(w => [w[0], w[1] + yOf(i), w[2]])
   };
 }
