@@ -14,7 +14,7 @@ import { PIECE, PER_GB, reads, adds } from './data/beneath.js';
 
 const F = (id, k) => figure(id, k).value, KEEP = F('refresh-share', 'least') / 200 + F('refresh-share', 'most') / 200;   // of its time memory spends on keeping, while it is cool: the middle of what is said
 export const ROOM = F('h100-in-air', 'room'), OFTEN = F('warm-memory', 'often'), MOST_WARM = F('warm-memory', 'most'), PLACES = 6, LOWEST = 4, HIGHEST = 8;   // °C; places beside the big chip; how many pieces lie on each other: as many as hold what today's machine holds, and as high as today's memory is piled
-const COOLER = (F('h100-in-air', 'hottest') - ROOM) / ((F('nvidia-h100', 'power') - F('h100-measured', 'memoryPower')) / F('nvidia-h100', 'die'));   // °C for a W on each mm²: all that is not the memory's own
+export const COOLER = (F('h100-in-air', 'hottest') - ROOM) / ((F('nvidia-h100', 'power') - F('h100-measured', 'memoryPower')) / F('nvidia-h100', 'die'));   // °C for a W on each mm²: all that is not the memory's own
 const JOINT = F('heat-through-chips', 'joint') / F('heat-through-chips', 'through') + 2 * F('heat-through-chips', 'chip') / F('heat-through-chips', 'silicon');   // the same, through two thin chips and what holds them on the next two
 const ROOF = PLACES * PIECE;   // mm²
 /* °C in the lowest chip, for each W of all the piles together */
