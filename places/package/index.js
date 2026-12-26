@@ -330,7 +330,7 @@ export function createPackage(stage, kit) {
       ];
     },
     pick(o, d, v) {
-      lit = null; rests = 0.5;
+      lit = null; rests = 0.35;
       if (!inside() || (level > 0.05 && level < 0.95)) return null;
       const hit = meet(o, d), proud = isCut() ? 1.5 * UM : 40 * UM;
       if (!hit) return null;
