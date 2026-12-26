@@ -88,13 +88,13 @@ export default {
     heat: {
       real: {
         name: 'Fill it, then throw it away',
-        lead: 'Flips fill and empty the output wire. Click an input.',
+        lead: 'Each flip fills the output wire, or empties it. Both leave heat.',
         body: [
           'To write a 1, a switch joins the output to the supply, which draws its electrons out. Half the energy that takes is lost on the way. To write a 0, two others join it to the ground, electrons run back in, and the other half is gone.',
-          'The heat of a flip falls with the square of the voltage. From {start} down to {supply}, {heat} of it is left.',
+          'The heat of a flip falls with the square of the voltage: at half of it, a quarter is left. Just now it is {heat} of the most.',
           'Must it be lost? A wire could be emptied gently and its charge used again. Small machines do it, and pay in speed and extra parts.'
         ],
-        turn: 'Flip it a few times, then again at a lower voltage.',
+        turn: 'Lower the voltage. How far does the heat fall before the first chip fails?',
         asks: [
           'What does it cost to forget?',
           'And what if nothing flips at all?'
@@ -109,12 +109,12 @@ export default {
     supplyRail: 'supply rail',
     n: 'in a row',
     p: 'side by side',
-    oneOut: 'one is out: the output reads {bit}',
-    wayOut: 'cut: the output reads {bit}',
+    oneOut: 'one out: reads {bit}',
+    wayOut: 'cut: reads {bit}',
     ground: 'ground',
     supply: 'supply',
-    ground0: 'full of electrons: 0',
-    supply1: 'empty: 1',
+    ground0: 'full means 0',
+    supply1: 'empty means 1',
     wireReads: 'output',
     one: 'first input',
     other: 'second input',
@@ -128,7 +128,7 @@ export default {
     oneBack: 'Put it back',
     wayOut: 'Cut the way to it',
     wayBack: 'Join it again',
-    tip: 'Tip this input',
+    tip: 'Tip the first input',
     flip: 'Click to flip.'
   },
   /* name and line: pointed at. is, size, now, without, try, guess: its story, when it is looked at closely. A tie in a
@@ -137,10 +137,10 @@ export default {
     input: { name: 'an input', line: 'A wire, and the strip it ends on.' },
     output: { name: 'output', line: 'It reads {reads}.' },
     groundRail: { name: 'ground rail', line: 'Joined to the output, it makes a 0.' },
-    supplyRail: { name: 'supply rail', line: 'Your {supply}, at the end of its way down.' },
+    supplyRail: { name: 'supply rail', line: 'Your {supply}, at the end of its way down. Blue: a voltage is on it.' },
     n: { name: 'in a row', line: 'Each opens when its input is 1. Both must be open.' },
     p: { name: 'side by side', line: 'Each opens when its input is 0. One is enough.' },
-    inputs: { name: 'inputs', line: 'Two wires. Orange while they are on.' },
+    inputs: { name: 'inputs', line: 'Two wires. Blue while they are on.' },
     out: { name: 'output', line: 'One wire. Off only while both inputs are on.' },
     rails: { name: 'the rails', line: 'One rail to be joined to for on, one for off.' },
     switch: { name: 'a switch', line: 'Where a strip crosses the silicon. One of four.' },

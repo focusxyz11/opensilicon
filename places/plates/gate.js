@@ -48,12 +48,12 @@ export function gate(stage, group, b) {
     for (const q of more) { const a = 2 * mid - (q.tone === 'wait' ? z1 + 1 : z1), c = Math.min(DEEP, 2 * mid - z0), on = c - a > 0.3; b.set(q.n, on ? [...q.x, y, q.high, ...(q.s < 0 ? [-c, -a] : [a, c])] : hid(...q.x)); }
   }
   const spots = [
-    { id: 'inputs', name: 'inputs', boxes: [[-41, x0 + 1, low, up, za - w, za + w], [-41, x1 + 1, low, up, zc - w, zc + w]], at: [-36, up, (za + zc) / 2] },
+    { id: 'inputs', name: 'inputs', boxes: [[-41, x0 + 1, low, up, za - w, za + w], [-41, x1 + 1, low, up, zc - w, zc + w]], at: [-36, low, za + w], down: true },   // under them, where no question stands
     { id: 'out', name: 'out', boxes: [[xm - w, 41, low, up, za - w, za + w]], at: [36, up, za] },
     { id: 'rails' }, { id: 'switch', door: true }
   ], door = { wide: 10 };
   /* where its rails and its switch lie now */
-  const say = () => { const z = v => deepAt(v, broad), r = row(0); Object.assign(spots[2], { boxes: [-1, 1].map(k => [-49, 49, low, up, ...[z(k * RAIL[0]), z(k * RAIL[1])].sort((p, q) => p - q)]), at: [-36, up, z(19.5)] }); Object.assign(spots[3], { boxes: [[x0 - 5, x0 + 5, y, y + 5, r[0] - 0.2, r[1] + 0.2]], at: [x0, y + 4.9, z(rows[0] - 2)] }); door.at = [x0, y + 3, (r[0] + r[1]) / 2]; };
+  const say = () => { const z = v => deepAt(v, broad), r = row(0); Object.assign(spots[2], { boxes: [-1, 1].map(k => [-49, 49, low, up, ...[z(k * RAIL[0]), z(k * RAIL[1])].sort((p, q) => p - q)]), at: [-36, up, z(19.5)] }); Object.assign(spots[3], { boxes: [[x0 - 5, x0 + 5, y, y + 5, r[0] - 0.2, r[1] + 0.2]], at: [x0, y + 4.9, z(rows[0] + 3.4)] }); door.at = [x0, y + 3, (r[0] + r[1]) / 2]; };
   say();
   let was = [0, 0, 1], clock = 0;
   return {
@@ -63,8 +63,8 @@ export function gate(stage, group, b) {
       clock += dt * (which ? 0.45 : pace);   // the same gate, made of slower switches
       const g = OF(clock), want = [g.a, g.c, g.out];
       was = was.map((v, i) => v + (want[i] - v) * (still ? 1 : 1 - Math.exp(-dt / (which ? 0.3 : 0.09))));
-      [0, 1].forEach(i => { b.tint(strips[i], 'wait', 'work', was[i]); b.tint(wires[i], 'wait', 'moves', was[i]); });
-      out.forEach(o => b.tint(o, 'wait', 'moves', was[2]));
+      [0, 1].forEach(i => { b.tint(strips[i], 'wait', 'work', was[i]); b.tint(wires[i], 'wait', 'work', was[i]); });
+      out.forEach(o => b.tint(o, 'wait', 'work', was[2]));
       b.send();
     },
     spots, door

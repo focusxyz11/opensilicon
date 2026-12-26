@@ -9,10 +9,10 @@
    [[words|key]] ties words to another thing of this place, and leads there. Under 80 words in all. */
 export default {
   input: {
-    is: 'A wire from somewhere else, and the metal strip it ends on. The strip works two switches: one of the two [[in a row|n]], one of the two [[side by side|p]].',
+    is: 'A wire from elsewhere, and the metal strip it ends on. The strip works two switches: one of the two [[in a row|n]], one of the two [[side by side|p]].',
     size: 'The other strip is {pitch} away. Your fingernail grows that far in about {nailPitch}.',
-    now: 'With {supply} on it, it says 1. With none, 0.',
-    without: 'With one input alone, a gate can only say its opposite.',
+    now: 'At {supply} it says 1, at none 0. The [[output]] reads {reads}.',
+    without: 'With one input, a gate can only say its opposite.',
     try: 'Lower the voltage and flip it. Does the [[output]] still answer as quickly?'
   },
   output: {
