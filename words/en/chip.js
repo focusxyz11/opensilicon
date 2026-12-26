@@ -143,7 +143,7 @@ export default {
     add: '1 add',
     adds: '{n} adds',
     none: 'Nothing spent yet',
-    sofar: 'All trips: {all} adds, {adding} for adding',
+    sofar: 'Energy: {all} adds, {adding} for adding',
     go: '{mm} mm from the number: {ticks}, and as much energy as {adds}. Click, and it goes there.',
     off: 'Click, and the number turns off at the next station.',
     here: 'The number is here.',

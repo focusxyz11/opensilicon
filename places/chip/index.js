@@ -176,7 +176,7 @@ export function createChip(stage, kit) {
       kit.warm(coat, () => v(chosen));
     }
     if (changed) { for (const m of [bodies, tops, plans]) kit.sent(m); tops.instanceColor.needsUpdate = plans.instanceColor.needsUpdate = true; }
-    const ours = 0.35 + 0.65 * life[chosen];
+    const ours = 0.35 + 0.65 * life[chosen], gone_ = tray * (1 - life[chosen]);   // among its neighbours it goes dark as they do; from nearer it stays to be looked at
 
     floor.visible = span > 4e5;
     floor.material.opacity = style.shadow;
@@ -184,7 +184,7 @@ export function createChip(stage, kit) {
     top.visible = done[0] < 1;
     top.position.y = riseOf(height)(done[0]);
     /* by one chip the coat lets the plan under it through, as a real one does; followed, it turns to glass, and the blocks' heat shows */
-    const glass = mix(0.62, 1, heat) * smooth(1.6e8, 7.5e7, span) * (1 - cut.plain);
+    const glass = mix(0.62, 1, heat) * smooth(1.6e8, 7.5e7, span) * (1 - cut.plain) * (1 - gone_);
     if (cut.front !== cutAt) { cutAt = cut.front; kit.set(body, 0, [-half, half, -DIE.thick, 0, -half, cutAt]); kit.set(coat, 0, [-half, half, STACK_TOP, STACK_TOP + COAT, -half, cutAt]); kit.sent(body); kit.sent(coat); }
     coatLook.opacity = fade(done[0]) * (1 - 0.9 * glass);
     bumpLook.opacity = fade(done[0]) * (1 - 0.8 * glass);
@@ -199,6 +199,7 @@ export function createChip(stage, kit) {
     const show = 0.4 * smooth(5, 14, BUMP.across * perNm);
     bumpLook.color.setRGB(...blend(mean, c.color, show), THREE.SRGBColorSpace).multiplyScalar(ours);
     coatLook.color.setRGB(...blend(mean, k.color, mix(show, 1, cut.alone)), THREE.SRGBColorSpace).multiplyScalar(mix(ours, 1, cut.alone));
+    if (gone_ > 0) for (const m of [bumpLook, coatLook]) m.color.lerp(dark, gone_);
     bumpLook.roughness = c.rough;
     bumpLook.metalness = c.metal;
     entry.visible = span > 4e5 && tray < 1 && rest < 1;

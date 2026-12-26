@@ -29,7 +29,7 @@ export function together({ made, k, now }) {
   return { alone, here, by };
 }
 
-/* { ms, was: ms before, parts: [{ id, ms, was, layer, longest }], says: a sentence, or two } or null where nothing is written */
+/* { ms, was: ms before, parts: [{ id, ms, was, layer, longest: the one that holds it up }], says: a sentence, or two } or null where nothing is written */
 export function whyAt(move) {
   const { made, k, before, now } = move, a = partsOf(before.answers, made, before.change), b = partsOf(now.answers, made, now.change), w = waitAt(now.answers, made, now.change), w0 = waitAt(before.answers, made, before.change);
   if (w.none || w0.none || w.limit === 'lost') return null;
@@ -37,7 +37,8 @@ export function whyAt(move) {
     /* two numbers that are not the same never look the same */
     pair = (now, was) => { let a = num(now), b = num(was); for (let d = 2; a === b && d < 5; d++) { a = now.toPrecision(d); b = was.toPrecision(d); } return { now: sure + a, was: b }; }, sum = p => PARTS.reduce((s, id) => s + p[id], 0), ms = sum(b.part), was = sum(a.part);
   const longest = PARTS.reduce((x, id) => (b.part[id] > b.part[x] ? id : x)), of = id => word(`lab.why.parts.${nameOf(made, id)}`), at = id => of(id).charAt(0).toUpperCase() + of(id).slice(1);
-  const parts = PARTS.filter(id => b.part[id] > 0.002 * ms || a.part[id] > 0.002 * was).map(id => ({ id, name: of(id), ms: b.part[id], was: a.part[id], layer: layerOf(made, nameOf(made, id)) ?? null, longest: id === longest }));
+  const red = w.limit === 'slows' && b.part.hot > 0.002 * ms ? 'hot' : longest;   // what stands in red is the problem that is named, not what only takes longer
+  const parts = PARTS.filter(id => b.part[id] > 0.002 * ms || a.part[id] > 0.002 * was).map(id => ({ id, name: of(id), ms: b.part[id], was: a.part[id], layer: layerOf(made, nameOf(made, id)) ?? null, longest: id === red }));
   const by = PARTS.map(id => ({ id, d: b.part[id] - a.part[id] })), less = by.reduce((x, y) => (y.d < x.d ? y : x)), more = by.reduce((x, y) => (y.d > x.d ? y : x)), rel = ms / was - 1, both = (x, y) => -y.d > 0.05 && x.d > 0.05 && -y.d > 0.12 * x.d && x.d > 0.12 * -y.d;
   const T = (id, fill = {}) => word(`lab.why.${id}`, fill), says = [];
   if (k === 'answers') {

@@ -116,6 +116,12 @@ test('with less motion a word is there at once and none comes by itself; held, t
   const h = make(); h.update(STEP); run(h, 20, { held: true }); assert.equal(said(h), was);
 });
 
+test('by keyboard a word is changed or covered, and a piece of the strip is said', () => {
+  const m = make(); m.update(STEP); m.show(FIRST); const at = (id, k) => m.labels().filter(l => l.id === id && l.press)[k];
+  at('words', 3).press('Enter'); run(m, 1); assert.equal(m.now().row[3], 'tired'); at('words', 3).press(' '); assert.ok(m.now().covered[3]);
+  const was = said(m); at('chances', 0).press('Enter'); run(m, 9); assert.notEqual(said(m), was);
+});
+
 test('it stands at the Mind, and on every page all of it stands clear of the words', () => {
   assert.ok(make().holds(find('mind/larger').at.zoom));
   for (const [size, room, small] of [[[1440, 900], [255, 172, 1270, 595], false], [[1280, 720], [255, 172, 1110, 410], false], [[1100, 800], [255, 172, 930, 470], false], [[390, 844], [36, 142, 372, 437], true]]) {

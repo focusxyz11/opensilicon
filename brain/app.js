@@ -147,7 +147,8 @@ const restOf = k => (lies(k) || away(k) ? (small() ? -0.7 : 2 * 344 / W - 1) : 0
 const stands = () => { const n = V('turned') > 0.5 ? is_ : was_; return stacks[n] ? n : 1; }, at = s => stacks[s ? stands() : 0];
 
 let W = 1, H = 1;
-const resize = () => { stage.resize(); W = world.clientWidth; H = world.clientHeight; floor = 0; };
+let tabsEnd = 0;
+const resize = () => { tabsEnd = 0; stage.resize(); W = world.clientWidth; H = world.clientHeight; floor = 0; };
 resize(); addEventListener('resize', resize);
 const small = () => W <= 900, midOf = o => (small() ? W / 2 : mix(W * 0.385, W / 2, o)), wideOf = () => Math.min(H / 1.12, W / 1.624);
 /* where the line stands: at the whole it keeps off the names and off the column beside the pile */
@@ -280,10 +281,11 @@ function nameThem(x, foot_) {
     const near = close && V('near') > 0.05, key = `${side}|${deep}|${n.id}|${n.id === 'caller' ? whoIs() : side ? stands() : ''}`, text = n.id === 'caller' ? word(`lab.needs.who.${whoIs()}.is`) : ours(side, deep) ? (n.door ? say(`borrow.cell.next.${LAYERS[deep].id}`) : say(SAID.borrow.cell.labels[n.name] ? `borrow.cell.labels.${n.name}` : `labels.${n.name}`)) : n.door ? (side ? word(`${LAYERS[deep + 1].id}.rail`) : say(`layers.${LAYERS[deep].id}.next`)) : side && !MINE.includes(n.name) && n.name !== 'lowest' ? labelsOf(LAYERS[deep].id, machineOf())[n.name].replace(/\{(\w+)\}/g, (_, k) => NUMBERS[k]) : say(`labels.${n.name}`);
     if (near && !(close.side === side && close.id === n.id)) return;
     if (deep === ATOM && side && n.id === 'other' && V('pinch') < 0.005) return;   // no guest, no name
+    if (deep === MIND && side && n.id === 'next' && has('web')) return;   // the small mind's words stand in the row
     const p = stage.project(...n.at); let e = tags.get(key);
     if (!p) return;
-    if (!e) { e = el('span', `label up${n.door ? ' door' : ''}`, text); e.setAttribute('role', 'button'); e.dataset.thing = n.id; e.addEventListener('click', () => (n.id === 'caller' ? (need.taken ? go(null) : serve(true, whoIs())) : n.door ? go(deep + 1) : look({ side, id: n.id }))); names.append(e); tags.set(key, e); }
-    const w = e.offsetWidth / 2 + 8, r = { left: p[0] - w, right: p[0] + w, top: p[1] - 50, bottom: p[1] - 18 };
+    if (!e) { e = el('span', `label ${n.down ? 'down' : 'up'}${n.door ? ' door' : ''}`, text); e.setAttribute('role', 'button'); e.dataset.thing = n.id; e.addEventListener('click', () => (n.id === 'caller' ? (need.taken ? go(null) : serve(true, whoIs())) : n.door ? go(deep + 1) : look({ side, id: n.id }))); names.append(e); tags.set(key, e); }
+    const w = e.offsetWidth / 2 + 8, r = { left: p[0] - w, right: p[0] + w, top: p[1] + (n.down ? 18 : -50), bottom: p[1] + (n.down ? 50 : -18) };
     if (!((side ? r.left > x : r.right < x) && r.left > (small() ? 34 : 150) && r.right < W - 8 && r.top > 74 && r.bottom < foot_ - 6) || taken.some(q => q.left < r.right && q.right > r.left && q.top < r.bottom && q.bottom > r.top)) return;
     taken.push(r); seen.add(key);
     e.style.transform = `translate(${p[0].toFixed(1)}px, ${p[1].toFixed(1)}px)`;
@@ -359,7 +361,7 @@ function draw(dt) {
   /* at the whole one layer moves at a time, and the column tells of it */
   const cur = open < 0.5 ? over ?? Math.floor(t / 4.2) % COUNT : null, state = { still: still(), pace: LAYERS.map((_, k) => (open > 0.5 ? (k === low || k === low + Math.ceil(f) ? 1 : 0) : k === cur ? 0.7 : 0)), linked: null, of: [NONE], far: V('far'), fit: V('gate'), veins: V('veins'), open: e }, fit = V('turned'), old = stacks[was_] ?? stacks[1], other = stacks[is_] ?? stacks[1], is = result();
   if (learner) { if (byItself && open === 1 && deep === MIND && V('web') === 1 && !hold) { days = Math.min(DAYS, days + dt * 2.2); if (days >= DAYS) byItself = false; } learner.set(V('ease'), V('rest'), days); if (V('web') > 0) learner.tick(dt, still()); }
-  Object.assign(state, { web: { fit: V('web'), mind: learner?.state ?? null, still: still(), dt }, room: V('room'), lets: V('lets'), stream: V('stream'), pinch: V('pinch'), set: { pinch: V('pinch') } });
+  Object.assign(state, { web: { fit: V('web'), mind: learner?.state ?? null, still: still(), dt }, room: V('room'), lets: V('lets'), stream: V('stream'), pinch: V('pinch'), set: { pinch: wakes().none ? 0 : V('pinch') } });
   stacks.forEach((st, n) => { if (!st || (n > 0 && st !== other && !(st === old && fit < 1))) return; st.point(open === 0 ? over : null); st.tick(dt, { ...state, busy: n > 1 ? is.busy : BUSY, made: n > 1 ? is.busy : BUSY, clock: has('gate') ? is.pace : 1, quick: is.quick, folded: has('fold'), piled: has('fold') ? piled : FLAT, hottest: is.warm, ...(n === 4 && { set: { ...state.set, high: piled } }), troubles: [n && taken ? is.problem : PROBLEM], need: n && comes() ? { id: whoIs(), met: has('web') && !need.taken ? learner.ready && learnt().his > 0.9 && learnt().old >= 0.85 : need.taken && servedNow().met } : null }); });
   const sides = [stacks[0] && cut > 0 ? 0 : null, cut < 1 ? 1 : null].filter(s => s !== null);
   const last = s => (s ? { beside: sides.length > 1 ? cut : 0, seam: true } : { keep: true });
@@ -395,9 +397,9 @@ function draw(dt) {
   const said = V('open') === 1 && f > 0 ? smooth(0.12, 0, Math.min(f, 1 - f)) : clamp(Math.abs(2 * open - 1) * 1.7 - 0.7, 0, 1);
   seam.style.transform = `translateX(${x.toFixed(1)}px)`; seam.classList.toggle('low', !small() && x < 330); seam.style.visibility = stacks[0] ? '' : 'hidden'; seam.setAttribute('aria-valuenow', Math.round(cut * 100));
   frame.style.setProperty('--foot', `${Math.max(0, H - floor + 14).toFixed(0)}px`); frame.style.setProperty('--said', said.toFixed(3)); frame.style.setProperty('--mid', `${midOf(0).toFixed(0)}px`);
-  const edge = small() ? [60, 120] : [170, 290], ways_ = small() ? 0 : 270;
+  const edge = small() ? [60, 120] : [170, 290], ways_ = small() ? 0 : 270, right_ = small() ? [150, 180] : edge, tabs = small() ? 0 : (tabsEnd ||= document.querySelector('.ways').getBoundingClientRect().right);   // a name has room beside the line, and never lies on the ways at the top
   heads[0].root.style.right = `${(W - x + 30).toFixed(1)}px`; heads[1].root.style.left = `${(x + 30).toFixed(1)}px`;
-  heads[0].root.style.opacity = (smooth(edge[0] + ways_, edge[1] + ways_, x) * said * (stacks[0] ? 1 : 0)).toFixed(2); heads[1].root.style.opacity = (smooth(edge[0], edge[1], W - x) * said).toFixed(2);
+  heads[0].root.style.opacity = (smooth(edge[0] + ways_, edge[1] + ways_, x) * said * (stacks[0] ? 1 : 0)).toFixed(2); heads[1].root.style.opacity = (smooth(right_[0], right_[1], W - x) * (tabs ? smooth(tabs - 20, tabs + 10, x) : 1) * said).toFixed(2);
   put(link, 'textContent', f > 0 && open === 1 ? say(`layers.${LAYERS[low].id}.down`) : ''); link.style.opacity = (smooth(0.1, 0.32, f) * smooth(0.95, 0.78, f)).toFixed(2);
   const column = ends && !small() ? Math.max(...LAYERS.map((_, k) => stage.project(...stacks[1].edgeOf(k))?.[0] ?? 0)) + (comes() ? 92 : 54) : null, whole = open < 0.5;
   if (whole) { columnAt = column; if (ends && !small()) leftAt = Math.max(...ends.map(q => q[0][0])) + 6; }
