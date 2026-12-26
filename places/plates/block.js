@@ -5,7 +5,7 @@
    How many adders one memory serves (`serves` in lab/sliders.js): they stand one behind the other along the road, and the same
    number passes them all. Each that has an answer to work on takes it, and the others stay grey (engines/serves.js). The piece of
    silicon is as large as before, so the memory takes less of it, by the same engine. When there are more answers than adders, the
-   same row is opened again for the next ones. */
+   same row is opened again for the next ones. A hand takes the first one by its far edge: drawn in, it leaves room, and the next ones stand there. */
 
 import { mix, smooth, wayOf, createBalls } from '../stack/parts.js';
 import { runEngine } from '../../engines/contract.js';
@@ -59,8 +59,11 @@ export function block(stage, group, b) {
   }
   put();
   let beat = -1, row = 0, nth = 0;   // nth: how many times the row that is open has been read
+  let hand = null;
+  const edge = n => Math.min(RIGHT, layOf(n).from + layOf(n).step), ENDS = [edge(MOST), edge(1)], off = (n, x) => Math.abs(Math.log((edge(n) + 33) / (x + 33))), nearest = x => ADDERS.reduce((a, n) => (off(n, x) < off(a, x) ? n : a));
   const back = wayOf([[0, 0, 12.8], [0, 0, 15.7]]);
   return {
+    grip: { k: 'serves', way: 'floor', at: () => [hand ?? Math.min(RIGHT, lay.from + lay.step), Y + 1.6, 13.2], to: p => nearest(Math.max(ENDS[0], Math.min(ENDS[1], p[0]))), hold: p => { hand = p && Math.max(ENDS[0], Math.min(ENDS[1], p[0])); } },
     /* one of its many adders, where all of them are seen */
     one: () => { const g = adderAt(Math.floor(MOST * 0.7), now); return [[g.x, g.x + g.wide, Y, Y + 5.4, -14.5, 13]]; },
     update(t, { set = {}, dt = 0, still }) {

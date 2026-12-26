@@ -121,7 +121,6 @@ export default {
     gate: 'gate',
     copper: 'copper wire',
     contact: 'contact',
-    fed: 'the supply comes in here',
     source: 'one end',
     drain: 'the other end',
     sheet: 'a sheet',

@@ -2,7 +2,8 @@
    need, and that one is free to go. Another is an electron short.
 
    How many guests a sheet has is the hand's (`guests` in lab/sliders.js, engines/strays.js): each that is added is one atom here that turns, and
-   turns back. (`pinch`, 0 to 1, is the brain's page: from none at all, not even the two that are here; brain/app.js.) With five each lets one more electron go; with three each stands in the way, and fewer get by */
+   turns back. They come from the edge of the plate, where they lie in a row, those with five at one side and those with three at the other: the hand
+   goes along it, and whoever it passes is in the crystal. (`pinch`, 0 to 1, is the brain's page: from none at all, not even the two that are here; brain/app.js.) With five each lets one more electron go; with three each stands in the way, and fewer get by */
 
 import { chance, createBalls, mix, smooth } from '../stack/parts.js';
 import { STRAY, FIVE, THREE as WITH_THREE } from '../../engines/strays.js';
@@ -23,13 +24,20 @@ export function atom(stage, group, b) {
   const balls = createBalls(stage, group, atoms.length, 'silicon', 0.05), odd = createBalls(stage, group, turns.length, 'moves', 0.15), lacks = createBalls(stage, group, turns.length, 'moves', 0.12);
   lacks.mesh.material.color.set(LACKS); lacks.mesh.material.emissive.set(LACKS);
   const now = { five: turns.map((_, i) => (i === 0 ? 1 : 0)), three: turns.map((_, i) => (i === 1 ? 1 : 0)) };
-  const spots = [{ id: 'silicon', name: 'silicon', down: true, at: [atoms[plain][0], atoms[plain][1] - 1.4, atoms[plain][2]] }, { id: 'other', name: 'other', down: true }, { id: 'three', name: 'three', down: true }];
+  const spots = [{ id: 'silicon', name: 'silicon', at: [atoms[plain][0], atoms[plain][1] + 1.6, atoms[plain][2]] }, { id: 'other', name: 'other' }, { id: 'three', name: 'three' }];
   /* how far each has turned: an atom of silicon shrinks as the guest in its place grows */
+  const PITCH = 95 / (WITH_THREE - FIVE), xOf = n => -47.5 + (n - FIVE) * PITCH, wait = Array.from({ length: WITH_THREE - FIVE + 1 }, (_, i) => FIVE + i).filter(n => n !== STRAY), five = createBalls(stage, group, STRAY - FIVE, 'moves', 0.15), three_ = createBalls(stage, group, WITH_THREE - STRAY, 'moves', 0.12), FRONT = 23.6;
+  three_.mesh.material = lacks.mesh.material;
+  let along = STRAY, hand = null, laid = null, here_ = true;   // along: where the hand has come to in the row; here_: whether this machine's guests can be changed
+  function row() {
+    for (const n of wait) { const passed = n < STRAY ? smooth(n + 0.6, n - 0.2, along) : smooth(n - 0.6, n + 0.2, along), r = here_ ? 0.92 * (1 - passed) : 0; (n < STRAY ? five : three_).put(n < STRAY ? n - FIVE : n - STRAY - 1, xOf(n), 0.95, FRONT, r); }
+    five.send(); three_.send();
+  }
   function lie() {
     atoms.forEach((p, i) => { const k = turns.indexOf(i), t = k < 0 ? 0 : Math.max(now.five[k], now.three[k]); balls.put(i, ...p, 1.75 * Math.max(0, 1 - 1.6 * t)); });
     turns.forEach((i, k) => { odd.put(k, ...atoms[i], 2.1 * now.five[k]); lacks.put(k, ...atoms[i], 2.1 * now.three[k]); });
     [balls, odd, lacks].forEach(q => q.send());
-    const of = list => turns.filter((_, k) => list[k] > 0.5).map(i => [...atoms[i], 2.1]), kept = atoms.filter((_, i) => !turns.some((j, k) => j === i && now.five[k] + now.three[k] > 0.5)), on = (q, balls, i) => Object.assign(q, { balls, at: [atoms[i][0], atoms[i][1] - 1.6, atoms[i][2]] });
+    const of = list => turns.filter((_, k) => list[k] > 0.5).map(i => [...atoms[i], 2.1]), kept = atoms.filter((_, i) => !turns.some((j, k) => j === i && now.five[k] + now.three[k] > 0.5)), on = (q, balls, i) => Object.assign(q, { balls, at: [atoms[i][0], atoms[i][1] + 1.8, atoms[i][2]] });
     spots[0].balls = kept.map(p => [...p, 1.75]);
     on(spots[1], of(now.five), other); on(spots[2], of(now.three), first);
   }
@@ -44,9 +52,14 @@ export function atom(stage, group, b) {
   group.add(stick);
   const MOST = 5 + STRAY - FIVE, free = createBalls(stage, group, MOST, 'electron', 0.5), c = atoms[other], here = Array.from({ length: MOST }, (_, i) => (i < 5 ? 1 : 0));
   let moved = 0;
+  const guest = x => Math.max(FIVE, Math.min(WITH_THREE, FIVE + (x + 47.5) / PITCH));
   return {
+    grip: { k: 'guests', way: 'floor', at: () => [xOf(along), 0.95, FRONT], to: p => guest(p[0]), hold: p => { hand = p && guest(p[0]); } },
     /* clock: how fast it can go, against its fastest: how fast they get by here */
-    update(t, { dt = 0, still, clock = 1, set = {} } = {}) {
+    update(t, { dt = 0, real = dt, still, clock = 1, set = {}, which = 0 } = {}) {
+      const to = hand ?? set.guests ?? STRAY, on = !which && !(set.pinch >= 0);
+      along = still || Math.abs(to - along) < 0.01 ? to : along + (to - along) * (1 - Math.exp(-Math.max(real, 0.004) / (hand === null ? 0.16 : 0.05)));
+      if (laid !== along || on !== here_) { laid = along; here_ = on; row(); }
       const pinch = set.pinch, net = set.guests ?? STRAY, more = pinch >= 0 ? Math.round(pinch * (MOST - 5)) : Math.max(0, STRAY - net), less = Math.max(0, net - STRAY), soft = k => (still ? 1 : 1 - Math.exp(-dt / k)); let turning = false;
       turns.forEach((_, k) => { for (const [list, to] of [[now.five, (k === 0 && pinch !== 0) || (k > 1 && k < 2 + more) ? 1 : 0], [now.three, (k === 1 && !(pinch >= 0)) || (k > 1 && k < 2 + less) ? 1 : 0]]) if (list[k] !== to) { list[k] = Math.abs(to - list[k]) < 0.01 ? to : list[k] + (to - list[k]) * soft(0.16); turning = true; } });
       if (turning) lie();

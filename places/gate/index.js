@@ -272,13 +272,19 @@ export function createGate(stage, kit, marks) {
       ...[0, 1, 2, 3, 4, 5].map(k => { const t = k / 6, u = (k + 1) / 6; return [a[0] + long * t - (k ? 0 : 3), a[0] + long * u + (k < 5 ? 0 : 3), Math.min(y(t), y(u)) - 1.1, Math.max(y(t), y(u)) + 1.1, z - 2.5, z + 2.5]; })];
   };
 
+  /* how much higher what is said of a wire has to stand, for the wire itself to be seen under it: as high as the wire comes beside the pointer, where the words lie */
+  function clear(b, o, d, t) {
+    const at = stage.project?.(o[0] + d[0] * t, o[1] + d[1] * t, o[2] + d[2] * t); if (!at) return 0;
+    const top = Array.from({ length: 49 }, (_, i) => [mix(b[0], b[1], i / 48), b[3]]).flatMap(([x, y]) => [b[4], b[5]].map(z => stage.project(x, y, z))).filter(q => q && q[0] > at[0] && q[0] < at[0] + 300).map(q => q[1]);
+    return Math.max(0, Math.min(90, at[1] - Math.min(at[1], ...top)));
+  }
   /* what lies under the pointer */
   function pick(o, d, v) {
     /* a click flips where things move; elsewhere it is looked at closely */
     const flip = i => (level > 1.5 ? { flip: i } : null), said = id => { const p = part('gate', id, v); return level > 1.5 ? { ...p, line: `${p.line} ${word('gate.does.flip')}` } : p; };
     if (level < 0.5) {
       const hit = first(o, d, parts.copper);
-      if (hit) return { ...part('gate', ['groundRail', 'supplyRail', 'input', 'input', 'output'][hit.i], v), boxes: hit.i === 1 ? [] : [parts.copper[hit.i]], proud: 0.8, act: hit.i === 2 || hit.i === 3 ? flip(hit.i - 2) : null };
+      if (hit) return { ...part('gate', ['groundRail', 'supplyRail', 'input', 'input', 'output'][hit.i], v), lift: clear(parts.copper[hit.i], o, d, hit.t), boxes: hit.i === 1 ? [] : [parts.copper[hit.i]], proud: 0.8, act: hit.i === 2 || hit.i === 3 ? flip(hit.i - 2) : null };
       return null;
     }
     if (level > 2.5) {   // the beam itself, or else what lies about it

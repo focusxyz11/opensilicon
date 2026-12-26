@@ -300,10 +300,9 @@ export function createSwitch(stage, kit) {
     const press = { ...tip, says: () => word('lab.closer.flip') };
     if (level > 2.5) return [{ id: 'gate', name: 'gate', boxes: [pressing(), [-80, 80, FLOOR_D - 9, crest, -SLAB, 2]],   // with the hill it presses, and who gets over
       at: [0, crest + 8, -SLAB / 2], act: press }, { id: 'hill', name: 'hill', at: [0, crest - 6, -SLAB / 2], r: 20, act: press }, { id: 'electrons', at: [wide(-P), FLOOR_S + R + KT, -3.2], r: 20 }, { id: 'source', name: 'source', at: [-56, FLOOR_S, -SLAB / 2], r: 18 }, { id: 'drain', name: 'drain', at: [54, FLOOR_D, -SLAB / 2], r: 18 }];
-    const gate = box('gate', 'gate', 'gate', -s.half, s.half, { act: flip }, level < 0.5 ? Z : 0), spacer = box('spacer', null, 'spacer', -s.reach, s.reach);
-    /* at Real the contacts the supply comes in by, a row in front; and of the first copper wires what the picture shows */
-    const plug = box('contact', ['contact', 'fed'], 'contact', -P - 8, P + 8, null, level < 0.5 ? Z : 0), copper = box('copper', 'copper', 'copper', P - 150, P + 150, null, BARED - Z / 2);
-    if (level < 0.5) plug.boxes = plug.boxes.map(b => b.map((v, i) => v + (i % 2 ? 1 : -1)));   // their blue is drawn a little proud of them
+    const gate = box('gate', 'gate', 'gate', -s.half, s.half, { act: flip }), spacer = box('spacer', null, 'spacer', -s.reach, s.reach);
+    /* of the first copper wires what the picture shows */
+    const plug = box('contact', 'contact', 'contact', -P - 8, P + 8), copper = box('copper', 'copper', 'copper', P - 150, P + 150, null, BARED - Z / 2);
     if (level < 0.5) return [gate, plug, copper, box('ends', null, ['doped', 'sige'], -P * 2, P * 2), spacer];
     /* at work, with both ends and those who cross between them: what a flip does is seen there */
     if (level > 1.5) gate.boxes.push([-geo.reach - geo.span, geo.reach + geo.span, 0, s.rise, -s.side, R * 2 + 0.6]);

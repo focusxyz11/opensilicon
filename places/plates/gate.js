@@ -3,9 +3,10 @@
    toward the supply. Everything beside it is the next gates, waiting.
 
    How wide its sheets are (`broad` in lab/sliders.js) is how deep its two rows lie: the rails move with them, for the strip between a row and its
-   rail stays, and where the gate gets narrower the next ones come into view (engines/width.js). How fast it goes is how fast it beats */
+   rail stays, and where the gate gets narrower the next ones come into view (engines/width.js). They are pulled by their front edge, where a strip ends.
+   How fast it goes is how fast it beats */
 
-import { rowAt, WIDE } from '../../engines/width.js';
+import { rowAt, WIDE, NARROWEST, WIDEST } from '../../engines/width.js';
 
 const NEAR = 3.8, FAR_ = 13, RAIL = [18.4, 20.6], DEEP = 21;   // how the plate lies with today's sheets: where a row begins and ends, its rail, and the ground
 /* where a depth of the plate goes when the sheets are `broad` nm wide: the middle stays, a row grows or shrinks, and its rail goes along */
@@ -55,11 +56,13 @@ export function gate(stage, group, b) {
   /* where its rails and its switch lie now */
   const say = () => { const z = v => deepAt(v, broad), r = row(0); Object.assign(spots[2], { boxes: [-1, 1].map(k => [-49, 49, low, up, ...[z(k * RAIL[0]), z(k * RAIL[1])].sort((p, q) => p - q)]), at: [-36, up, z(19.5)] }); Object.assign(spots[3], { boxes: [[x0 - 5, x0 + 5, y, y + 5, r[0] - 0.2, r[1] + 0.2]], at: [x0, y + 4.9, z(rows[0] + 3.4)] }); door.at = [x0, y + 3, (r[0] + r[1]) / 2]; };
   say();
-  let was = [0, 0, 1], clock = 0;
+  let was = [0, 0, 1], clock = 0, hand = null;
+  const wideAt = z => Math.max(NARROWEST, Math.min(WIDEST, WIDE * (z - NEAR) / (FAR_ - NEAR)));
   return {
+    grip: { k: 'broad', way: 'floor', at: () => [x0, y + 3, deepAt(FAR_, broad)], to: p => wideAt(p[1]), hold: p => { hand = p && wideAt(p[1]); } },
     update(t, { dt = 0, still, which = 0, clock: pace = 1, set = {} }) {
-      const to = set.broad ?? WIDE;
-      if (broad !== to) { broad += (to - broad) * (still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / 0.2)); if (Math.abs(broad - to) < 0.05) broad = to; lie(); say(); }
+      const to = hand ?? set.broad ?? WIDE;
+      if (broad !== to) { broad += (to - broad) * (still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / (hand === null ? 0.2 : 0.05))); if (Math.abs(broad - to) < 0.05) broad = to; lie(); say(); }
       clock += dt * (which ? 0.45 : pace);   // the same gate, made of slower switches
       const g = OF(clock), want = [g.a, g.c, g.out];
       was = was.map((v, i) => v + (want[i] - v) * (still ? 1 : 1 - Math.exp(-dt / (which ? 0.3 : 0.09))));
