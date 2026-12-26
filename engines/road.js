@@ -11,7 +11,7 @@
 
 import { mulberry } from './copies.js';
 
-export const SPAN = 420, HALF = 3.2, BENDS = 6, LOOKS = 9, HIGH = 70, LONG = 1.1, TEAR = 18, LATE = 3;   // steps straight across; half the width of the road; bends; looks at one step at most; how far up or down a bend can lie; how long the road must be, against the straight way; how far it jumps where it is torn; steps the world goes on during one look
+export const SPAN = 420, HALF = 3.2, BENDS = 6, LOOKS = 9, HIGH = 70, LONG = 1.1, TEAR = 12, LATE = 3;   // steps straight across; half the width of the road; bends; looks at one step at most; how far up or down a bend can lie; how long the road must be, against the straight way; how far it jumps where it is torn; steps the world goes on during one look
 export const OFF = 9.5;   // how far off one look is
 const BEFORE = 160, APART = 24, BACK = 260;   // steps walked before they count; bends keep that far from each other; how far back the nearest piece of road is looked for
 export const spread = looks => OFF / Math.sqrt(looks);
@@ -61,7 +61,7 @@ export default {
     const astray = (calm, m, n, t) => { const a = 1 / m, shaken = Math.max(1e-6, spread(n) * Math.sqrt(t * t * a / (2 - a) + (1 - t) ** 2 * b / (2 - b) + 2 * t * (1 - t) * a * b / (a + b - a * b))); return follow(calm, m).map(e => stand(e, t)).reduce((s, p, k) => { const d = far(p, k + BEFORE); return s + 1 - below((HALF - d) / shaken) + below((-HALF - d) / shaken); }, 0) / steps; };
     const lost = astray(calm, i.memory, n, t);
     /* what of it is left to mend: tried, not guessed. Of a little less memory, a little more, a look more and a look less, whatever helps most is what is still missing. Where it is good enough: what holds it back */
-    const tries = [['cuts', 0.8, n, t], ['shakes', 1.25, n, t], ['shakes', 1, n + 1, t], ['late', 1, n - 1, t], ...(t === 1 ? [] : [['cuts', 1, n, t + 0.2], ['shakes', 1, n, t - 0.2]])].filter(([, , l, z]) => l >= 1 && l <= LOOKS && z >= 0 && z <= 2);
+    const tries = [['cuts', 0.8, n, t], ['shakes', 1.25, n, t], ['shakes', 1, n + 1, t], ['late', 1, n - 1, t], ...(t === 1 ? [] : [['cuts', 1, n, t + 0.2], ['wide', 1, n, t - 0.2]])].filter(([, , l, z]) => l >= 1 && l <= LOOKS && z >= 0 && z <= 2);
     const why = lost > 0.05 ? tries.map(([w, m, l, z]) => [w, astray(l === n ? calm : calmOf(l), Math.max(1, i.memory * m), l, z)]).reduce((x, y) => (y[1] < x[1] ? y : x))[0] : (n - 1) * LATE / 2 > t * i.memory + (1 - t) * i.slow ? 'late' : 'cuts';
     const long = (steps - 1 + (tear === null ? 0 : TEAR)) / SPAN;   // a jump is a way, too
     return { values: { lost, long }, verdict: `It is off the road ${(lost * 100).toFixed(0)}% of the way.`, tradeoffs: ['A longer memory is steadier, and later.', 'More looks are off by less, and take longer, and the world goes on.'], passes: lost <= 0.05 && long >= LONG - 1e-9, road: at.slice(BEFORE), why, seen: seen.slice(BEFORE), believed, ends, off, tear: tear === null ? null : tear - BEFORE };

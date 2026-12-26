@@ -30,7 +30,7 @@ export default {
   engine, two: true, better: null,
   get start() { const kept = H.begin(); if (kept) return kept; wound = []; drawn = { idea: new Map(), found: new Map() }; unit = 0; return [along(200), 1]; },
   input: (u, v) => { const s = H.state(u, v); s.run = wound.length ? steady(Array.from({ length: MANY }, (_, k) => s.pins[k] ?? GONE), wideOf(), wound) : -1; return { run: s.run, had: s.had, tries: s.tries, wide: wideOf(), loose: s.loose, wasX: s.was[0], wasY: s.was[1], ...asInput(s.pins) }; },
-  read: (o, say) => ({ reads: [[whole(o.values.tries), 'tries', o.values.tries > PAID], [whole(o.values.pins), 'pins'], [times(o.values.wire), 'wire', o.values.wire > 1.005]], score: null, said: say(runsOf(o).runs ? 'labels.ran' : 'labels.took', { tries: whole(o.values.tries), pins: whole(o.values.pins) }) }),
+  read: (o, say) => ({ reads: [[whole(o.values.tries), 'tries', o.values.tries > PAID], [times(o.values.wire), 'wire', o.values.wire > 1.005]], score: null, said: say(runsOf(o).runs ? 'labels.ran' : 'labels.took', { tries: whole(o.values.tries), pins: whole(o.values.pins) }) }),
   draw: H.draw((g, o, say, i, h) => {
     const { c, P, B, lab } = g, wide = B.w > 560, foot = B.y + B.h, broad = B.y + 22, thin = broad + 18, y2 = foot - 12, top = thin + 17, room = y2 - 26 - top, S = Math.min(room, (B.w - (wide ? 90 : 40)) / i.wide), x0 = B.x + (B.w - S * i.wide) / 2, y0 = top + (room - S) / 2, at = p => [x0 + p[0] * S, y0 + p[1] * S], s = h.s, L = o.long;
     unit ||= L.idea;
@@ -59,7 +59,7 @@ export default {
     const goal = X(GOAL * L.idea), end = X(h.held?.startsWith('pin') || h.held === 'sheet' ? L.found : h.ease('end', L.found, 0.07)), mark = 2 + won;
     g.box(B.x, broad - 6, X(L.idea) - B.x, 12, RIBBON); g.box(X(L.idea - runs), broad - 6, X(L.idea) - X(L.idea - runs), 12, JUMP); lab(X(L.idea) + 10, broad - 7, say(wide ? (runs ? 'labels.runs' : 'labels.rule') : runs && X(L.idea) < B.x + B.w - 150 ? 'labels.run' : 'labels.idea'));
     g.line([[B.x, thin], [Math.min(goal, end), thin]], blue(won), mark); if (end > goal) g.line([[goal, thin], [end, thin]], P.hot, 4); else g.line([[end, thin - 6], [end, thin + 6]], blue(won), mark); lab(Math.max(goal, end) + 10, thin - 7, say('labels.blind'), 'l', true);
-    g.line([[goal, broad - 10], [goal, thin + 8]], P.accent, 2);
+    g.line([[goal, broad - 10], [goal, thin + 8]], P.ink, 1.6, null, 0.8);   // drawn like the other thing that is asked for, the end of the tries: blue is for what the hand holds, and what has won
     /* the tries, on a scale of their own: every step to the right is so many times more */
     const gate = T(PAID), knob = T(i.tries);
     g.line([[B.x, y2], [B.x + B.w, y2]], P.faint, 1.4); g.line([[B.x, y2], [knob, y2]], P.accent, 2);
@@ -70,10 +70,10 @@ export default {
        the gate when they come near */
     const inside = p => p[0] >= x0 && p[0] <= x0 + S * i.wide && p[1] >= y0 && p[1] <= y0 + S, free = s.pins.findIndex((p, k) => gone(p) && k !== s.loose), next = free < 0 ? s.pins.length : free;
     const move = (k, [a, b]) => { if (s.loose !== k) { s.loose = k; s.was = s.pins[k] ?? GONE; s.had = s.run; } s.pins = Object.assign([...s.pins], { [k]: [(a - x0) / S, (b - y0) / S] }); };
+    h.hold('pull', { at: [knob, y2], on: [knob - 26, y2 - 20, 52, 40], by: [B.w / 60, 0], to: ([x]) => { s.tries = Math.abs(x - gate) < 7 ? PAID : clamp(triesAt((x - B.x) / B.w), FEW, MOST); } });
     if (next < MANY || fresh >= 0) h.hold('sheet', { at: [x0 + S * i.wide / 2, y0 + S / 2], jumps: true, near: inside, on: [x0, y0, S * i.wide, S], by: [S / 9, S / 9], to: p => { if (fresh < 0) fresh = next; move(fresh, p); } });
     const which = p => { let a = -1, d = 22; s.pins.forEach((q, k) => { if (!on.has(k)) return; const [x, y] = at(q), e = Math.hypot(p[0] - x, p[1] - y); if (e < d) { d = e; a = k; } }); return a; };
     s.pins.forEach((q, k) => (on.has(k) || k === s.loose) && h.hold(`pin${k}`, { at: at(q), near: p => which(p) === k, by: [S / 20, S / 20], to: p => move(k, p) }));
-    h.hold('pull', { at: [knob, y2], on: [knob - 26, y2 - 20, 52, 40], by: [B.w / 60, 0], to: ([x]) => { s.tries = Math.abs(x - gate) < 7 ? PAID : clamp(triesAt((x - B.x) / B.w), FEW, MOST); } });
     g.knob(knob, y2);
     s.pins.forEach((p, k) => { if (!mine(k) || (gone(p) && k !== s.loose)) return; const [x, y] = at(p); if (!on.has(k)) { g.dot(x, y, 5.5, P.accent, 0.35); return; } g.ring(x, y, 13, P.accent, 2); g.dot(x, y, 5.5, P.accent); });   // off the sheet it is only pale, and joined to nothing
     if (s.loose < 0) line = i.tries > PAID ? (o.values.wire <= GOAL ? 'labels.dear' : 'labels.over') : i.tries >= 0.85 * PAID ? 'labels.spent' : L.found > 1.03 * L.least ? 'lost' : 'labels.good';
