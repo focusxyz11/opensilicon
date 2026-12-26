@@ -61,7 +61,7 @@ export function phrase(text) {
 
 /* the numbers of such a sentence, at the world's state: those that can be read, and those that can be pulled. onNew(e): one of the first kind says something else */
 export function fillIn(root, values, state, onNew = null) {
-  root.querySelectorAll('.o').forEach(o => { const t = opening(o.previousSibling?.textContent ?? '', String(values[o.dataset.v] ?? '')); if (o.textContent !== t) { o.textContent = t; onNew?.(o); } });
+  root.querySelectorAll('.o').forEach(o => { const p = o.previousSibling, t = opening((p?.nodeName === 'BR' ? p.previousSibling : p)?.textContent ?? '', String(values[o.dataset.v] ?? '')); if (o.textContent !== t) { o.textContent = t; onNew?.(o); } });
   root.querySelectorAll('.n').forEach(n => { const v = state[n.dataset.k], t = PULL[n.dataset.k].show(v); if (n.textContent !== t) { n.textContent = t; n.setAttribute('aria-valuenow', v); n.setAttribute('aria-valuetext', t); } });
 }
 
@@ -77,14 +77,13 @@ export function holdLines(p) {
     if (low !== null && mid > low + b.height * 0.6) marks.push([n, m.index]);
     low = mid;
   }
-  const brs = [], fronts = [];
+  const brs = [];
   for (const [n, at] of marks.reverse()) {   // from the end, so that what lies before keeps its place
     let e = n; while (e.parentNode !== p && e.parentNode.firstChild === e) e = e.parentNode;
-    if (!at && e.nodeType === 1) { e.classList.add('new-line'); fronts.push(e); continue; }   // a number looks at the text right before it (fillIn), so nothing is put between them
-    const br = document.createElement('br'), to = at ? n.splitText(at) : n; to.before(br); brs.push(br);
+    const br = document.createElement('br'); (at ? n.splitText(at) : e).before(br); brs.push(br);
   }
   p.classList.add('lines-held');
-  return () => { fronts.forEach(e => e.classList.remove('new-line')); brs.forEach(b => b.remove()); p.classList.remove('lines-held'); p.normalize(); };
+  return () => { brs.forEach(b => b.remove()); p.classList.remove('lines-held'); p.normalize(); };
 }
 
 /* a finding's standing, in words: Blocks · Real · following the heat */
@@ -253,12 +252,17 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     if (!e.target.closest?.('.page-did')) pulledAt = n ? standsIn(n) : e.target.closest?.('.page-thing') ?? null;
     if (!n) return;
     drag = { n, k: n.dataset.k, x: e.clientX, from: state[n.dataset.k], each: Math.max(4, Math.min(30, 230 / steps(n.dataset.k))) };   // each: pixels for a step; where there are few, none is passed by accident
-    freed?.(); { const p = n.closest('p'); freed = p && page.contains(p) ? holdLines(p) : null; }   // freed: lets the lines go that are held while the hand is there
     e.preventDefault();
+    const top = n.getBoundingClientRect().top, p = n.closest('p');
     n.focus({ preventScroll: true });
+    if (p && page.contains(p)) { if (freed?.p !== p) { letLines(); freed = { p, go: holdLines(p) }; } page.scrollTop += n.getBoundingClientRect().top - top; }
   });
   addEventListener('pointermove', e => { if (drag) pull(drag.k, drag.from, Math.round((e.clientX - drag.x) / drag.each)); });
-  for (const up of ['pointerup', 'pointercancel']) addEventListener(up, () => { if (!drag) return; const { n } = drag, was = n.getBoundingClientRect().top; if (freed) { freed(); freed = null; if (n.isConnected) page.scrollTop += n.getBoundingClientRect().top - was; } drag = null; });
+  for (const up of ['pointerup', 'pointercancel']) addEventListener(up, () => { drag = null; });
+  /* the lines of its paragraph stay as they are until the hand turns to something else */
+  const letLines = () => { freed?.go(); freed = null; };
+  page.addEventListener('focusout', e => { if (freed && !freed.p.contains(e.relatedTarget)) { const { p } = freed, at = [...p.parentElement.children].slice([...p.parentElement.children].indexOf(p) + 1).find(x => x.getClientRects().length), was = at?.getBoundingClientRect().top; letLines(); if (at && p.getBoundingClientRect().top < 0) page.scrollTop += at.getBoundingClientRect().top - was; } });
+  addEventListener('resize', letLines);
   host.addEventListener('keydown', e => {
     const n = e.target.closest?.('.n');
     if (!n) return;

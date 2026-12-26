@@ -153,7 +153,7 @@ body.whole .caption .lead { font-size: 15.5px; }
 .trouble, .acts, .made-as { transition: opacity 0.5s; }
 body.changing .trouble, body.changing .acts, body.changing .made-as { opacity: 0; pointer-events: none; }
 /* what a move did: the time of a word as one bar, its longest part in the color of the problem, and under it a line for how long it took before */
-.lines-held { white-space: nowrap; } .new-line::before { content: '\A'; white-space: pre; }   /* while a number is in the hand its lines are not broken anew (kit/words.js) */
+.lines-held { white-space: nowrap; }   /* while a number is in the hand its lines are not broken anew (kit/words.js) */
 .did { margin: 9px auto 0; width: min(430px, 100%); }
 .did[hidden], .mine-is[hidden], .now.yours .lead:not(.mine-is), .now.moved .lead, .told-why .telling, body.whole .told-why .trouble .why, body.whole .now:is(.for-one, .comes) ~ .trouble .why { display: none; }
 .strip { display: flex; gap: 2px; height: 24px; }
