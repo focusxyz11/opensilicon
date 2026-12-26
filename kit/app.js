@@ -316,7 +316,7 @@ function closeTo(id, hit = null) {
   let m = matter(spot), aimAt = hit?.at ?? spot.at;
   /* a piece that was pointed at, as large as it is lit; what is lit may be only its lid, so it keeps the height of the thing */
   if (hit?.whole) m = { boxes: hit.whole, rounds: [] };   // one wire was pointed at, and what stands forward is its layer
-  else if (hit?.boxes?.length && !at.at.up && at.place !== 'gate') { const b = hit.boxes[0], own = m.boxes.length === 1 && ['chip', 'blocks'].includes(at.place) ? m.boxes[0] : null; m = { boxes: [own ? [b[0], b[1], Math.min(b[2], own[2]), Math.max(b[3], own[3]), b[4], b[5]] : b], rounds: [] }; }
+  else if (hit?.boxes?.length && !at.at.up && at.place !== 'gate' && !(at.place === 'blocks' && m.boxes.length > 1 && m.boxes.length <= 6)) { const b = hit.boxes[0], own = m.boxes.length === 1 && ['chip', 'blocks'].includes(at.place) ? m.boxes[0] : null; m = { boxes: [own ? [b[0], b[1], Math.min(b[2], own[2]), Math.max(b[3], own[3]), b[4], b[5]] : b], rounds: [] }; }
   else if (hit?.at && spot.r) m = { boxes: [], rounds: [[...hit.at, spot.r]] };
   const key = hit?.key ?? spot.id;
   close = forward = { address: at.address, id: spot.id, key: Object.keys(storyOf(at.place, key, at.machine)).length || key === spot.id ? key : spot.id, act: hit?.act ?? spot.act ?? null, fill: Object.fromEntries(Object.entries({ ...spot.fill, ...hit?.fill }).filter(([k, v]) => numbers[k] !== v)), asks: askedAt.startsWith(`${at.place} `) ? asksNow : asksOf(at.place)[0], visit, ...m, piece: pieceOf(m.boxes, m.rounds, aimAt, spot.entire), live: !hit?.boxes?.length && (at.level === 'idea' || (at.place === 'blocks' && at.level === 'larger')), now: hit?.now ?? spot.now, touches: touches(storyOf(at.place, spot.id, at.machine)) };
@@ -721,7 +721,7 @@ if (c.down && c.front > c.first && c.front < c.last) { const i = Math.floor(c.fr
   feel.tick(dt);
   const labels = [], push = 1 - 0.4 * smooth(0, 1, 1 - up);   // going in, the view presses on toward the plate
   if (f < 1e-4 || open < 1) {
-    const i = Math.round(deep), a = fitted(PILE, r), b = over(fitted(sightOf(i), r), i), span = Math.exp(mix(Math.log(a.span), Math.log(b.span), e)), view = { open: e, at: i, apart: V('apart'), frame: forward && forward.act?.layer === undefined ? 1 - V('near') : 1 };
+    const i = Math.round(deep), a = fitted(PILE, r), b = over(fitted(sightOf(i), r), i), span = Math.exp(mix(Math.log(a.span), Math.log(b.span), e)), view = { open: e, at: i, apart: V('apart'), frame: forward ? 1 - V('near') : 1 };
     lookAt(open === 0 ? a : { span, tilt: mix(a.tilt, b.tilt, e), turn: mix(a.turn, b.turn, e), center: a.center.map((c, k) => mix(c, b.center[k], e)) }, r, push);
     lean(dt, aside.plate);
     if (open === 0 && up === 1) settle(dt, still, ...size);
@@ -757,10 +757,7 @@ if (c.down && c.front > c.first && c.front < c.last) { const i = Math.floor(c.fr
 
 /* inside: the chip, its wires, the gate and the switch, at the mix of levels the dial is at. into: 0 at the stack, 1 inside */
 const adding = zoom => Math.abs(zoom - WAY.blocks) < 0.004;   // at the Block, where one adder comes out of the city
-let wantNow = [0, 0], flared = 0, flare = 0, ons = [0, 0], clock = 0, held = false;
-/* what the inputs do by themselves: the switch's own goes on and off; the gate's two go through all four ways to be, one
-   changing at a time */
-const TURNS = [[1, 1], [0, 1], [0, 0], [1, 0]], EACH_WAY = 1.5;   // seconds for each way
+let wantNow = [0, 0], flared = 0, flare = 0, ons = [0, 0], held = false;
 function drawInside(dt, now, { into, aside, under: u = 0 }) {
   stack.group.visible = false; room.visible = true;
   const zoom = dials.value('zoom'), level = dials.value('level'), weights = weightsAt(level), heat = dials.value('heat'), style = quieted(styleAt(weights), heat);
@@ -800,9 +797,8 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   /* coming in from the stack, the view settles from a little further off. The caption takes the foot of the page, so the picture sits a little above the middle */
   stage.setCamera({ span: span * (1 + above) * fit * (1 + 0.5 * (1 - smooth(0, 1, into))), aside: [(c[0] + c[2]) / 2 / W - 0.5, (c[1] + c[3]) / 2 / H - 0.5 + 0.3 * above - lifted], center: [center[0], center[1] - span * 0.085 * Math.max(1, 1.6 * H / W) * (1 - away), center[2]], tilt: clamp(mix(pose.tilt, f.tilt, near) + dials.value('tilt'), 0.12, 1.45), shade: mix(1.5, 0.9, near), turn: mix(pose.turn, f.turn, near) + dials.value('turn') });
 
-  /* the inputs flip by themselves where the level shows time slowed; elsewhere nothing visibly moves. A click takes them over */
-  if (!held && !question.now()) clock += dt;
-  const wants = level > 1.3 ? hand ?? (atGate ? TURNS[Math.floor(clock / EACH_WAY) % 4] : [clock % 2 < 1 ? 1 : 0, 0]) : [0, 0];
+  /* the inputs wait for a hand, where the level shows time slowed */
+  const wants = level > 1.3 ? hand ?? (atGate ? [1, 0] : [0, 0]) : [0, 0];
   wantNow = wants;
   ons = ons.map((v, i) => v + (wants[i] - v) * (still ? 1 : 1 - Math.exp(-dt / 0.09)));
   /* one adder takes the room the words leave it, with its names at its right */
@@ -848,7 +844,7 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   /* a real edge is a little round; a plain section is drawn crisp */
   kit.bevel.value = Math.max(Math.min(mix(0.45, 0.1, smooth(0.1, 0.9, level)), across * 0.012), across * 0.0012);
   const out = gate.output();
-  words.clock(into < 1 ? 0 : clamp((level - 1.4) / 0.5, 0, 1), want === 1, atGate ? word('lab.frame.input', { a: wants[0], b: wants[1], reads: out.reads === 'neither' ? word('lab.numbers.neither') : out.reads }) : word(want ? 'lab.frame.gateOn' : 'lab.frame.gateOff'));
+  words.clock(into < 1 ? 0 : clamp((level - 1.4) / 0.5, 0, 1), atGate ? out.reads === '1' : want === 1, atGate ? word('lab.frame.input', { a: wants[0], b: wants[1], reads: out.reads === 'neither' ? word('lab.numbers.neither') : out.reads }) : word(want ? 'lab.frame.gateOn' : 'lab.frame.gateOff'));
   if (one > 1) { const t = adder.telling(); words.clock(into < 1 ? 0 : clamp((level - 1.6) / 0.4, 0, 1), t.on, t.text); }
   { const t = own.find(p => p.holds(zoom, level, made))?.telling?.(); if (t) words.clock(into < 1 ? 0 : clamp(1 - Math.abs(level - Math.round(level)) * 2.5, 0, 1), t.on, t.text); }
   touch.tick(dt);
@@ -1051,7 +1047,7 @@ window.__lab = { ready: true, gateAt: ZG, words, question, batch, adder, close: 
   be(to) { const { address, id } = splitThing(to); letGo(); travel(address); wanted = id ? { address, id } : null; dials.jump('near', 0); dials.jump('apart', 1); for (const k of ['up', 'open', 'deep', 'made', 'zoom', 'level']) dials.jump(k, aim[k]); dials.jump('swap', 0); comes = null; dials.jump('heat', follow ? 1 : 0); },
   at(zoom, level = 0, what = null) { follow = what; dials.jump('heat', what ? 1 : 0); Object.assign(aim, { up: 0, open: 1, deep: Math.max(0, layerOf(zoom)), zoom, level, made: 0 }); for (const k of ['up', 'open', 'deep', 'made', 'zoom', 'level']) dials.jump(k, aim[k]); dials.jump('swap', 0); comes = null; },
   /* set the clock, and hold it there */
-  clockAt(v, hold = false) { clock = t = v; held = hold; } };
+  clockAt(v, hold = false) { t = v; held = hold; } };
 /* whoever comes from where things are made sees the first picture at once, with the thing standing forward: the page that is left turns into this one */
 if (came.near) { dials.jump('apart', 1); for (let n = 0; n < 4; n++) { tick(performance.now()); if (close) dials.jump('near', 1); } }
 requestAnimationFrame(loop);

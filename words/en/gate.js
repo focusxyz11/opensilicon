@@ -28,9 +28,9 @@ export default {
       name: 'Four switches, joined',
       lead: 'At true size. It gives 0 only while both inputs are 1.',
       body: [
-        'Two switches that open at 1 stand one after the other between the [[output]] and the [[ground rail|groundRail]]: only both together join the two. The other two open at 0. They stand side by side toward the [[supply rail|supplyRail]], and either is enough.',
-        'One after the other means both. Side by side means either. That is all the thinking a gate does, and it is done by where things lie.',
-        'Look for the 1 and you will not find it. There is a wire with more electrons, or fewer, and we call the one 0, the other 1.'
+        'Two of its switches go on at 1. They stand one after the other between the [[output]] and the [[ground rail|groundRail]], a long wire full of electrons: only both together join the two. The other two go on at 0. They stand side by side toward the [[supply rail|supplyRail]], which draws electrons out, and either is enough.',
+        'One after the other means both. Side by side means either. That is all the thinking a gate does.',
+        'Look for the 1 and you will not find it. There is a wire with more electrons, or fewer: we call that 0, or 1.'
       ],
       asks: [
         'What does the wire say while it is half full?'
