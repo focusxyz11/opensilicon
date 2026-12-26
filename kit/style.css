@@ -536,7 +536,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   :is(body:not(.whole) .control, .control.moved) .run:not(.today, .changed, [aria-pressed="true"]) { display: none; }   /* at a layer, and once something is changed, there is room for two: today's, and the one in view */
   body.whole .levels { display: none; }
   body:is(.stack, :has(.level-line.new)) .caption { bottom: calc(232px - var(--spare, 0px)); }
-  body.stack:not(.whole, .fab, .reading) .caption { top: var(--words, 50%); bottom: auto; }   /* at a layer the words hang from one line, with room under them for what is said once a hand has changed something: it comes there, and nothing over it moves (kit/app.js, roomFor) */
+  body.hangs.stack:not(.whole, .reading) .caption { top: var(--words); bottom: auto; }   /* at a layer the words hang from one line, with room under them for what is said once a hand has changed something: it comes there, and nothing over it moves (kit/app.js, roomFor) */
   body:not(.whole):has(.control:is(.alone, .none)) { --spare: 98px; } .control.none .race { display: none; } body .control.none.none { min-height: 0; }   /* where nothing races the words and the dial come down to the slider */
   .telling:has(+ .trouble:is(.rests, :not([hidden]))) { display: none; }   /* where the problem is told, that is enough to read */
   body.whole:not(.reading) .caption { bottom: calc(92px + var(--machines) * var(--run)); width: calc(100% - 16px); }

@@ -644,7 +644,7 @@ const small = () => size[0] <= 900, midOf = open => (small() ? size[0] / 2 : mix
 function hang(H, stands) {
   const row = q => caption.querySelector(q), did = row('.did'), says = frame.races() && did.hidden ? Math.max(0, (H < 760 ? 76 : 87) - row('.lead').offsetHeight) : 0, top = Math.round(H - frame.controls() - 10 - caption.offsetHeight - says);
   words_ = stands ? Math.min(words_, top) : top;
-  document.body.style.setProperty('--words', `${words_}px`);
+  document.body.style.setProperty('--words', `${words_}px`); document.body.classList.add('hangs');
 }
 function roomFor(open, { read, ask, plate: cut, sight }) {
   const [W, H] = size, place = foundAt && V('made') !== aim.made ? foundAt : `${here().address}|${W}|${H}`;
