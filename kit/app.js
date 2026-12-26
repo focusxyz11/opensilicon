@@ -992,7 +992,7 @@ function tick(now) {
   for (const l of labels) {
     if (l.is === 'door' || l.is === 'token' || l.is === 'does') {
       /* words that lie on a thing step back with it, and stay as long as it is meant */
-      const meant = l.is === 'token' && up === 0 && forward && [forward.id, ...forward.touches].includes(thingNamed(l.id)) && l.px && l.px[0] < besideStory(plate)[2];
+      const meant = l.is === 'token' && forward && [forward.id, ...forward.touches].includes(thingNamed(l.id) ?? l.id) && l.px && l.px[0] < besideStory(plate)[2];
       if (!meant) l.w *= 1 - near;
       continue;
     }

@@ -357,6 +357,7 @@ body.reading .levels, body.reading .scale, body.reading .control, .control.none 
 /* each way of looking keeps its own place; one that is not built is not there, and the line ends at the last */
 #frame .stop:disabled { visibility: hidden; }
 .track { position: relative; height: 2px; margin: 0 10%; border-radius: 1px; } .track::before { content: ''; position: absolute; inset: 0 calc(100% - var(--built, 100%)) 0 0; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.track { pointer-events: auto; cursor: pointer; } .track::after { content: ''; position: absolute; inset: -12px -14px -7px; }
 /* what it answers, while it is pointed at; on a narrow page there is no room over it */
 @media (hover: hover) and (min-width: 901px) { .stop { position: relative; } .stop:hover::after, .stop:focus-visible::after { content: attr(data-asks); position: absolute; left: 50%; bottom: calc(100% + 15px); translate: -50% 0; padding: 2px 8px 3px; border-radius: 4px; background: var(--paper); color: var(--ink); font-weight: 400; white-space: nowrap; } }
 .knob { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sky) 80%, transparent); }

@@ -47,17 +47,17 @@ export function machine(stage, group, b) {
   const STOPS = [[1, 1], [2, 1], [3, 1], [3, 0]].map(([i, k]) => [xs[i] + half + 0.8, zs[k] + 4]), legs = STOPS.slice(1).map((p, i) => Math.hypot(p[0] - STOPS[i][0], p[1] - STOPS[i][1])), onWay = u => { const i = Math.min(legs.length - 1, Math.floor(u)), f = u - i; return STOPS[i].map((v, k) => mix(v, STOPS[i + 1][k], f)); };
   const nearTo = p => legs.map((_, i) => { const a = STOPS[i], c = STOPS[i + 1], f = Math.max(0, Math.min(1, ((p[0] - a[0]) * (c[0] - a[0]) + (p[1] - a[1]) * (c[1] - a[1])) / legs[i] ** 2)); return { u: i + f, off: Math.hypot(p[0] - mix(a[0], c[0], f), p[1] - mix(a[1], c[1], f)) }; }).reduce((a, q) => (q.off < a.off ? q : a)).u;
   return {
-    update(t, { which = 0, set: { share: by = 1, answers = 1 } = {}, dt = 0, still }) {
-      const share = which ? 1 : by, team = TEAM.slice(0, share), key = `${share} ${answers}`, first = !set, soft = k => (still || first ? 1 : 1 - Math.exp(-dt / k));
-      knob += ((hand ?? SHARES.indexOf(share)) - knob) * (still || first ? 1 : 1 - Math.exp(-dt / (hand === null ? 0.16 : 0.04)));
+    update(t, { which = 0, set: { share: by = 1, answers = 1 } = {}, dt = 0, real = dt, still }) {
+      const share = which ? 1 : by, team = TEAM.slice(0, share), key = `${share} ${answers}`, first = !set, soft = (k, d = dt) => (still || first ? 1 : 1 - Math.exp(-d / k));
+      knob += ((hand ?? SHARES.indexOf(share)) - knob) * (still || first ? 1 : 1 - Math.exp(-real / (hand === null ? 0.16 : 0.04)));
       if (key !== set) { set = key; since = t + 0.6; beat = beatOf(share, answers); }
       /* where in the beat they are: a meeting, out and back, and then the work. Who has asked for stillness sees them meet */
       const at = share < 2 ? Infinity : still ? MEET / 2 : (((t - since) % beat) + beat) % beat, met = (a, z) => smooth(a * MEET, a * MEET + 0.3, at) * (1 - smooth(z * MEET - 0.3, z * MEET, at));
       const to = share < 2 ? { work: 1, out: 0, back: 0 } : still ? { work: 0.4, out: 1, back: 1 } : { work: 1 - met(-0.15, 1.05), out: met(0, 0.62), back: met(0.42, 1) };
       for (const k in now) now[k] += (to[k] - now[k]) * soft(0.1);
       const blue = 0.3 + 0.35 * now.work, toned = (i, tone, is) => (is < 0 ? b.tint(i, tone, 'board', -0.7 * is) : b.tint(i, tone, 'work', blue * is));
-      packs.forEach((p, i) => { p.is += ((share < 2 ? 0 : team.includes(i) ? 1 : -1) - p.is) * soft(0.25); p.own.forEach(([k, tone]) => toned(k, tone, p.is)); });
-      ways.forEach(w => { w.is += ((share > 1 && w.of.some(i => team.includes(i)) ? 1 : 0) - w.is) * soft(0.25); b.tint(w.n, 'copper', 'work', 0.92 * w.is); });
+      packs.forEach((p, i) => { p.is += ((share < 2 ? 0 : team.includes(i) ? 1 : -1) - p.is) * soft(0.25, real); p.own.forEach(([k, tone]) => toned(k, tone, p.is)); });
+      ways.forEach(w => { w.is += ((share > 1 && w.of.some(i => team.includes(i)) ? 1 : 0) - w.is) * soft(0.25, real); b.tint(w.n, 'copper', 'work', 0.92 * w.is); });
       meet.forEach(([k, tone]) => b.tint(k, tone, 'work', 0.65 * Math.max(now.out, now.back)));
       /* in the open package: the chip works, or the memory does */
       b.tint(core, 'wait', 'work', which ? 0 : now.work);
