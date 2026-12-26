@@ -96,7 +96,7 @@ export default {
     const free = (places, w) => places.find(([x, y]) => x >= left0 + 2 && x + w <= left0 + S - 2 && y >= sy + 2 && y + 16 <= sy + S && !(out && x < out[0] + 13 && x + w > out[0] - 13 && y < out[1] + 13 && y + 16 > out[1] - 13)), left0 = wrongAt ? wrongAt[2] : left;
     const over = (x, w) => clamp(x - w / 2, left0 + 3, left0 + S - w - 3);   // in the middle over it, and still in the square
     const name = (text, tone, places) => { const w = 96, at = S > 110 ? free(places(w), w) : null; if (at) lab(at[0] + w / 2, at[1], text, 'c', true, tone); else if (wrongAt) lab(clamp(left0 + S / 2, B.x + w / 2, B.x + B.w - w / 2), sy - 19, text, 'c', true, tone); };
-    if (wrongAt) { const [x, y] = wrongAt, r = S * fault.wide; name(say('labels.wrong'), P.hot, w => [...(fault.kind === 'carry' ? [[over(x, w), y - 24], [over(x, w), y - 40]] : []), [x - r - w - 2, y - 4], [over(x, w), y + r + 7], [x + r + 4, y - 4], [over(x, w), y - 24], [x - w - 6, y - 24]]); }
+    if (wrongAt) { const [x, y] = wrongAt, r = S * fault.wide; name(say('labels.wrong'), P.hot, w => [...(fault.kind === 'carry' ? [[over(x, w), y - 24], [over(x, w), y - 40]] : []), [x - r - w - 2, y - 4], [over(x, w), y + r + 7], [x + r + 4, y - 4], [over(x, w), y - 24], [x - w - 6, y - 24], [over(x, w), py + side + 7], [over(x, w), sy + S - 20]]); }
     else if (!patch.full && n === 1) { const r = Math.max(side / 2, 18); name(say('labels.tried'), P.accent, w => [[over(mid[0], w), mid[1] - r - 22], [over(mid[0], w), mid[1] + r + 6], [mid[0] - r - w - 8, mid[1] - 8], [mid[0] + r + 8, mid[1] - 8], [over(mid[0], w), mid[1] - 8]]); }
   })
 };
