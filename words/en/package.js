@@ -4,7 +4,7 @@ export default {
   rail: 'Package',
   line: 'a chip and its memory, side by side',
   takes: { much: '{wordNumbers} numbers', of: 'cross the road for one word' },
-  changed: { much: '{wordNumbers} numbers', of: 'for a road of {roadNow}' },
+  changed: { much: '{wordNumbers} numbers', of: 'for a road of {roadLeft}' },
   down: 'The large chip in its middle',
   levels: {
     stack: {
@@ -16,7 +16,7 @@ export default {
         'One way out is used every day. Write many answers at once, and what crosses serves them all: with {answers} at once, that makes {allNow} words a second. But what each has said has to be kept beside the mind, and only {fits} answers fit.',
         'The other way out is a wider road: {road}. Its wires run side by side, and when they fill the edge of the chip, the next ones need a layer of their own. In ten years the sums such a chip can do grew {sumsGrew} times, and the road {roadGrew} times.'
       ],
-      turn: 'Pull {road} up, until reading takes less than half of the time. How many words a second is that?',
+      turn: 'Widen the road, now {road}, until reading takes less than half of the time. How many words a second is that?',
       asks: [
         'Why not add the numbers where they lie?',
         'If information weighs nothing, why does moving it cost so much?',
@@ -29,11 +29,11 @@ export default {
       name: 'Hardly anything between',
       lead: 'Chip and memory almost touch. The road runs underneath. Lift a stack off.',
       body: [
-        'This is the thing itself, {packSide} wide. In the middle lies [[the chip|chip]], on its face. Of six places at its sides, five hold [[memory]], a stack of {each} each. The sixth holds [[a blank|blank]], plain silicon that only supports the rest.',
+        'This is the thing itself, {packSide} wide. In the middle lies [[the chip|chip]], on its face. Of six places at its sides, five can hold [[memory]], a stack of {each} each. The sixth holds [[a blank|blank]], plain silicon that only supports the rest.',
         'Why so close? Because every step a number travels takes time and power. Here the gap is about {apart}, and [[the road|road]] crosses it from below, inside [[a sheet of silicon|silicon]] {under} thin.',
         'Each stack has its own part of the road, {lanes} wires today, so one less costs room and road: with {stacks} it is {holds} and {roadLeft}, and {stays}. The wires take {ofEdge} of a stack\'s {stackSide} of edge. When that is full, more layers go under the first two: now there are {roadLayers}.'
       ],
-      turn: 'Pull {stacks} down, one at a time. With how few can the machine still write?',
+      turn: 'Take memory off, now {stacks}, one at a time. With how few can the machine still write?',
       asks: [
         'What does it look like from the side?',
         'What is under the chip?',
