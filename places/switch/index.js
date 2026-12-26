@@ -260,7 +260,7 @@ export function createSwitch(stage, kit) {
       plunger.position.set(0, yc, mix(-s.side / 2, -SLAB + 6, grow));
       plunger.scale.set(s.gateLength, h, mix(s.side, 12, grow));
       plunger.material.opacity = hillShow;
-    }
+    } else offLine.set(() => 0, 0);   // whoever leaves the idea at once takes its dashed line along
   }
 
   const { labels, bars, leads } = createNames(made, { crest: () => crest, floors: [FLOOR_S, FLOOR_D], slab: SLAB });

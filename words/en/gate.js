@@ -137,7 +137,7 @@ export default {
     input: { name: 'an input', line: 'A wire, and the strip it ends on.' },
     output: { name: 'output', line: 'It reads {reads}.' },
     groundRail: { name: 'ground rail', line: 'Joined to the output, it makes a 0.' },
-    supplyRail: { name: 'supply rail', line: 'Your {supply}, at the end of its way down.' },
+    supplyRail: { name: 'supply rail', line: 'Your {supply}, at the end of its way down. Blue: a voltage is on it.' },
     n: { name: 'in a row', line: 'Each opens when its input is 1. Both must be open.' },
     p: { name: 'side by side', line: 'Each opens when its input is 0. One is enough.' },
     inputs: { name: 'inputs', line: 'Two wires. Blue while they are on.' },
