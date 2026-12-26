@@ -109,7 +109,7 @@ export default {
     h.way(wide ? X(WAITS) + 22 : B.x + B.w + 8, levelOf(o.sheets - 1) - band / 2 - 26, say('labels.coolant'), 'machine/real.cooler', wide ? 'l' : 'r');
     const wy = low + (R + WIDE / 2) * tilt * s + 12, [wx, side] = wide ? [X(0) + 14, 'l'] : [B.x, 'l'];
     if (i.uneven) h.way(wx, wy, say('labels.busy'), 'chip/stack.logic', side); else h.way(wx, wy, say('labels.trip'), 'chip/larger.number', side);
-    const many = say(o.sheets > 1 ? 'labels.same' : 'labels.twice', { n: whole(o.sheets) }); g.lab(wide ? X(0) - 14 : B.x + B.w, wy, many, 'r');   // the same parts all the time: a sheet that is lifted gets smaller for that reason
+    const many = say(o.sheets > 1 ? 'labels.same' : 'labels.twice', { n: whole(o.sheets) }); g.lab(wide ? X(0) - 14 : B.x + B.w, wy + 2, many, 'r');   // the same parts all the time: a sheet that is lifted gets smaller for that reason
     const far = o.values.trip > 1.1, hot = o.values.heat > 1.1;
     if (i.uneven) dragging(say('labels.drag'));
     if (far || hot) saying(say(`labels.${far && hot ? 'farHot' : far ? 'far' : 'hot'}`));
