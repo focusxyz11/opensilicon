@@ -3,7 +3,7 @@
    toward the supply. Everything beside it is the next gates, waiting.
 
    How wide its sheets are (`broad` in lab/sliders.js) is how deep its two rows lie: the rails move with them, for the strip between a row and its
-   rail stays, and where the gate gets narrower the next ones come into view (engines/width.js). They are pulled by their front edge, where a strip ends.
+   rail stays, and where the gate gets narrower the next ones come into view (engines/width.js). They are pulled by their front edge.
    How fast it goes is how fast it beats */
 
 import { rowAt, WIDE, NARROWEST, WIDEST } from '../../engines/width.js';
@@ -59,7 +59,7 @@ export function gate(stage, group, b) {
   let was = [0, 0, 1], clock = 0, hand = null;
   const wideAt = z => Math.max(NARROWEST, Math.min(WIDEST, WIDE * (z - NEAR) / (FAR_ - NEAR)));
   return {
-    grip: { k: 'broad', way: 'floor', at: () => [x0, y + 3, deepAt(FAR_, broad)], to: p => wideAt(p[1]), hold: p => { hand = p && wideAt(p[1]); } },
+    grip: { k: 'broad', way: 'floor', sign: '↕', ends: [NARROWEST, WIDEST].map(v => [xm, deepAt(FAR_, v)]), at: () => [xm, y + 3, deepAt(FAR_, broad)], to: p => wideAt(p[1]), hold: p => { hand = p && wideAt(p[1]); } },
     update(t, { dt = 0, still, which = 0, clock: pace = 1, set = {} }) {
       const to = hand ?? set.broad ?? WIDE;
       if (broad !== to) { broad += (to - broad) * (still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / (hand === null ? 0.2 : 0.05))); if (Math.abs(broad - to) < 0.05) broad = to; lie(); say(); }

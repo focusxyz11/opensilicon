@@ -218,7 +218,7 @@ export default {
     machines: 'Which machine',
     back: "Back to today's machine",
     alive: '{alive} of {all} chips still work after {years}',
-    worst: '{alive} of {all} chips still work: one weak switch is enough',
+    worst: '{alive} of {all} chips work: one weak switch is enough',
     gateOn: 'Gate on: open',
     gateOff: 'Gate off: shut',
     input: 'Inputs {a}, {b}: output {reads}'
@@ -233,7 +233,7 @@ export default {
     supply: { do: 'Lower the voltage', name: 'Supply voltage', with: 'At {supply}' },
     keeps: { do: 'Keep more on the chip', name: 'Memory on the chip itself', with: 'With {keeps} on it', tells: '≈ {chips} such chips would hold the whole mind' },
     serves: { do: 'Put in more adders', name: 'How many adders one memory serves', with: 'With {serves} at it', tells: '≈ A sum takes {takes} of today’s energy', idle: 'On average, {idle} of {all} adders wait' },
-    broad: { do: 'Make its switches wider', name: 'How wide the sheets of a switch are', with: 'Sheets of {broad}', tells: 'Each gate takes {takes} as long, and {many} as many fit' },
+    broad: { do: 'Make its switches wider', name: 'How wide the sheets of a switch are', with: 'Sheets of {broad}', tells: 'Each takes {takes} as long; {many} as many fit' },
     guests: { do: 'Put in guests', name: 'Guests in each sheet of a switch', with: 'Guests: {guests}', tells: 'Lowest voltage {now}, not {was}' },
     high: { do: 'Pile it higher', name: 'How high the piles are' },
     ways: { name: 'Ways down from each bank', with: 'With {ways} ways' },
