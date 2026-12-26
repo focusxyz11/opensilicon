@@ -779,8 +779,8 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   ons = ons.map((v, i) => v + (wants[i] - v) * (still ? 1 : 1 - Math.exp(-dt / 0.09)));
   /* one adder takes the room the words leave it, with its names at its right */
   const inset = [8, 8, -8, -8];
-  const roomOf = () => {
-    const foot = roomFor(1, { read: 0, ask: 0 })[3], page = small() ? [36, 142, W - 18, foot] : [255, 172, W - 170, foot], p = aside.plate, edge = p && (p[2] - p[0]) * 0.03, names = p && (small() ? edge * 1.5 : Math.max(edge * 8, 168));
+  const roomOf = (beside = 168) => {   // beside: the pixels its names take at its right, on the plate of the page
+    const foot = roomFor(1, { read: 0, ask: 0 })[3], page = small() ? [36, 142, W - 18, foot] : [255, 172, W - 170, foot], p = aside.plate, edge = p && (p[2] - p[0]) * 0.03, names = p && (small() ? edge * 1.5 : Math.max(beside === 168 ? edge * 8 : 0, beside));
     const held = p ? page.map((v, i) => mix(v, p[i] + [edge, edge, -names, -edge][i], read)) : page;
     return sight ? held.map((v, i) => mix(v, sight[i] + inset[i], ask)) : held;
   };
@@ -791,7 +791,7 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   aside_ = [];
   let across = span, alone = 0, bent = false;
   for (const p of own) {
-    const v = p.update({ zoom, level, made, weights, style, heat, dt, still, held: held || !!question.now(), into, away, small: small(), size, unit: wideOf(), room: roomOf(), wider: (1 + above) * fit, close: close?.id ?? null, set: setIn(aim.made), pull, values: numbers, wait: waits[0] });
+    const v = p.update({ zoom, level, made, weights, style, heat, dt, still, held: held || !!question.now(), into, away, small: small(), size, unit: wideOf(), room: roomOf(p.beside), wider: (1 + above) * fit, close: close?.id ?? null, set: setIn(aim.made), pull, values: numbers, wait: waits[0] });
     if (!v) continue;
     const eye = stage.seen(), to = (a, b) => (b === undefined ? a : mix(a, b, v.by)), all = (a, b) => (b ? a.map((x, i) => mix(x, b[i], v.by)) : a), log = (a, b) => Math.exp(mix(Math.log(a), Math.log(b), v.by));
     across = log(across, v.span);

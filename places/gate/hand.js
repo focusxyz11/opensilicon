@@ -30,7 +30,7 @@ export function createHand(stage) {
   const group = new stage.THREE.Group();
   let at = 'gate';   // which of the two is looked at
   return {
-    group,
+    group, beside: 84,
     /* whoever comes in from the stack finds the gate and the switch whole */
     update({ zoom, level, into, set, size = [1440, 900], unit = 800, room = [0, 0, ...size], small = false, wider = 1 }) { if (POSE.switch) POSE.switch.push = pushAt(asOld(set.supply), threshold) || 0; if (into < 0.1) { POSE.gate?.whole(); POSE.switch?.whole(); }
       const n = AT.findIndex(a => Math.abs(zoom - a.zoom) < 0.004), by = n < 0 ? 0 : smooth(0.1, 0.95, level);

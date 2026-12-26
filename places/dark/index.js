@@ -145,7 +145,7 @@ export function createDark(stage, kit) {
     const say = !v.done ? 'none' : v.asks > limit + 0.5 ? 'slows' : passes ? 'enough' : 'more';
     return { on: say === 'enough', text: word(`chip.dark.${say}`, { asks: n(v.asks), heat: n(v.heat), limit: n(limit), near: n(v.near) }) };
   }
-  return { update, holds, pick, grab, spots, labels, bars: () => [], telling, group, view,
+  return { update, holds, pick, grab, spots, labels, bars: () => [], telling, group, view, beside: 84,
     /* for the look check and the tests */
     ask(list, alone = share) { change(() => { asked = [...list]; share = alone; clock = 0; }); }, state: () => ({ asked: [...asked], share, limit, mine, enough: ENOUGH, boxes: EIGHT.map(boxAt), ...reckon() }) };
 }
