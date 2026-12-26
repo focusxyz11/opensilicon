@@ -36,18 +36,18 @@ Each goes through every layer: 32 findings more, at `place/stack~machine`.
 
 ## Beside a brain
 
-The same eight layers in a brain, beside today's machine: `brain/`, from 15 sourced facts of its own. It is not in the race, for it does other work. Its parts can be borrowed for today's machine, any of them together, and are judged by one law, `engines/mix.js`: its gate at the Switch (`brain/#switch~gate`), its contacts at the Block (`brain/#blocks~contact`), and with both the gate lies in the memory's own switches (`brain/#~both`). A whole cell, borrowed at the Gate, makes a machine whose contacts do the sums themselves, and needs far more chips (`brain/#gate~cell`, `brain/#package~cell`). Its fold, borrowed at the Chip, piles today's machine up until it is too warm (`brain/#package~fold`); its vessels, at the Machine, cool it from inside (`brain/#package~folded`), and their water has its price: a pump, and a gap as high as the chips beside it (`engines/veins.js`). Every machine made of them has an address by its parts, as `brain/#~gate+fold`. Whoever needs a machine (`lab/needs.js`) comes here too.
+The same eight layers in a brain, beside today's machine: `brain/`, from 23 sourced facts of its own. It is not in the race, for it does other work. Its parts can be borrowed for today's machine, any of them together, and are judged by one law, `engines/mix.js`: its gate at the Switch (`brain/#switch~gate`), its contacts at the Block (`brain/#blocks~contact`), and with both the gate lies in the memory's own switches (`brain/#~both`). A whole cell, borrowed at the Gate, makes a machine whose contacts do the sums themselves, and needs far more chips (`brain/#gate~cell`, `brain/#package~cell`). Its fold, borrowed at the Chip, piles today's machine up until it is too warm (`brain/#package~fold`); its vessels, at the Machine, cool it from inside (`brain/#package~folded`), and their water has its price: a pump, and a gap as high as the chips beside it (`engines/veins.js`). Every machine made of them has an address by its parts, as `brain/#~gate+fold`. Whoever needs a machine (`lab/needs.js`) comes here too.
 
 | Layer | In a brain | Our guess |
 | --- | --- | --- |
 | Mind | a web of cells | The web itself: which places a word wakes, and how they agree on the next one. Nobody has seen that. |
-| Machine | a living body | Where the brain lights up: that is drawn. |
+| Machine | a brain in its vessels | The vessels: no scan of them was at hand, so they are grown over the real folds by a rule, thicker than they are, and the neck is shortened. Where the brain lights up is drawn too. |
 | Package | long fibres | Which regions are joined, and that half the way costs half as much. A brain as small as that is imagined. |
 | Chip | a folded sheet | The shape of these folds, and where they light up. |
 | Block | contacts | This branch, where its contacts stand, and their rhythm. It is slowed down. |
 | Gate | one nerve cell | The branches of this one, grown by rule. Its pulse is slowed down. |
 | Switch | a gate of protein | The way between shut and open, and where the salt is. |
-| Atom | salt in water | Where each water is. There is also far too much salt here for so little water, so that you find some. |
+| Atom | salt in water | Where each water is, and only some are drawn. There are also far too many guests here for so few waters and atoms, so that you find some, salt has a second half that is left out, and an electron would be gone before you saw it. |
 
 ## What we guess
 

@@ -61,3 +61,20 @@ export function balls(list, { gloss = 0.16, wander = 0, reach = false } = {}) {
 export const plain = (THREE, color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.92, metalness: 0, side: o.both ? THREE.DoubleSide : THREE.FrontSide, transparent: !!o.clear, opacity: o.clear ?? 1, depthWrite: !o.clear });
 export const put = (THREE, group, g, m, shadow = true) => { const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = shadow; x.frustumCulled = false; group.add(x); return x; };
 export const tube = (THREE, pts, r, sides = 7) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)), false, 'centripetal'), Math.max(8, pts.length * 7), r, sides);
+
+/* vessels that branch: lines of [x, y, z, how thick, how far from where they begin], each a round tube that thins on its way; and light that runs along them */
+export function branches(lines, map, s, sides = 7) {
+  const pos = [], far = [], face = [], a = new THREE.Vector3(), b = new THREE.Vector3(), n = new THREE.Vector3(), m = new THREE.Vector3(), up = new THREE.Vector3();
+  for (const line of lines) {
+    const pts = line.map(q => new THREE.Vector3(...map(q[0], q[1], q[2]))), way = pts.length > 2 ? new THREE.CatmullRomCurve3(pts, false, 'centripetal') : null, N = way ? (pts.length - 1) * 2 : 1, first = pos.length / 3; up.set(0.31, 0.93, 0.17);
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, k = Math.min(pts.length - 2, Math.floor(u * (pts.length - 1))), f = u * (pts.length - 1) - k, at = way ? way.getPoint(u) : pts[0].clone().lerp(pts[1], u), r = mix(line[k][3], line[k + 1][3], f) * s;
+      if (way) way.getTangent(u, a); else a.copy(pts[1]).sub(pts[0]).normalize();
+      n.copy(up).addScaledVector(a, -up.dot(a)).normalize(); up.copy(n); m.crossVectors(a, n);
+      for (let j = 0; j < sides; j++) { const w = j / sides * 6.28318; b.copy(at).addScaledVector(n, Math.cos(w) * r).addScaledVector(m, Math.sin(w) * r); pos.push(b.x, b.y, b.z); far.push(mix(line[k][4], line[k + 1][4], f)); }
+      if (i) for (let j = 0; j < sides; j++) { const p = first + (i - 1) * sides + j, q = first + (i - 1) * sides + (j + 1) % sides; face.push(p, q, p + sides, q, q + sides, p + sides); }
+    }
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('far', new THREE.Float32BufferAttribute(far, 1)); g.setIndex(face); g.computeVertexNormals(); return g;
+}
+export const pulsing = (THREE, color, bright) => { const m = plain(THREE, color), u = { uT: { value: 0 }, uB: { value: new THREE.Color(bright) } }; m.onBeforeCompile = s => { Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float far; varying float vFar;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFar = far;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFar; uniform float uT; uniform vec3 uB;').replace('#include <color_fragment>', '#include <color_fragment>\nfloat w = fract(vFar / 90.0 - uT * 0.42); diffuseColor.rgb = mix(diffuseColor.rgb, uB, smoothstep(0.55, 0.92, w) * (1.0 - smoothstep(0.94, 1.0, w)));'); }; m.customProgramCacheKey = () => 'pulsing'; return { m, u }; };

@@ -12,6 +12,8 @@
    memory (places/stack/beneath.js), and how high its piles stand is in the hand. What it needs is to stay cool.
    veins: the vessels of its Machine (places/brain/veins.js, engines/veins.js). Alone they change nothing but how warm it is, and how fast the water
    runs in them is in the hand: their pump has to be paid for, and they need room.
+   web: the web of its Mind, whose contacts go on changing while it works (places/brain/learns.js, engines/learns.js, brain/learner.js). It makes nothing
+   quicker: with it the machine can do something else, and the law of the race has nothing to say about that.
    folded: both of these; the one is what the other needs.
    Any of them lie in the machine together, except that a cell needs no contact and no gate beside it. What stays, stays, and what the last one
    changed is said (saysOf). All of it is one law: engines/mix.js. */
@@ -34,7 +36,8 @@ export const PARTS = {
   contact: { layer: layerOf('blocks'), grips: ['contact', 'ending'], hand: 'answers', made: 1, goal: 'memory', from: ['memory-with-adders', 'memory-that-adds'] },
   cell: { layer: layerOf('gate'), grips: ['body', 'listens', 'speaks'], hand: 'answers', made: 0, goal: null, from: ['contacts-that-sum', 'contacts-in-depth'] },
   fold: { layer: layerOf('chip'), grips: ['sheet', 'cut'], hand: 'answers', made: 2, goal: null, from: ['doors-or-adders', 'heat-through-chips'] },
-  veins: { layer: layerOf('machine'), grips: ['heart', 'skin'], hand: 'stream', made: 0, goal: null, from: ['water-between-chips', 'driving-water', 'room-for-water'] }
+  veins: { layer: layerOf('machine'), grips: ['tree'], hand: 'stream', made: 0, goal: null, from: ['water-between-chips', 'driving-water', 'room-for-water'] },
+  web: { layer: layerOf('mind'), grips: ['web'], hand: 'ease', made: 0, goal: null, from: ['own-answers-guard', 'rest-guards', 'large-ones-forget'] }
 };
 /* the parts beside which one cannot lie: a cell brings contacts of its own, and there is no switch in its sum */
 const NOT = { cell: ['contact', 'gate'], contact: ['cell'], gate: ['cell'] };
@@ -46,7 +49,7 @@ export const BESIDE = { cell: CELL, fold: ['package'] };
 export const partAt = k => Object.keys(PARTS).find(p => PARTS[p].layer === k) ?? null;
 /* what can lie in the machine at once, by its name in the address and in the words: the first few have one of their own, the others are called by
    their parts, `gate+fold`, always in the same order */
-export const NAMED = { gate: ['gate'], contact: ['contact'], both: ['gate', 'contact'], cell: ['cell'], fold: ['fold'], veins: ['veins'], folded: ['fold', 'veins'] };
+export const NAMED = { gate: ['gate'], contact: ['contact'], both: ['gate', 'contact'], cell: ['cell'], fold: ['fold'], veins: ['veins'], folded: ['fold', 'veins'], web: ['web'] };
 const ORDER = Object.keys(PARTS), called = parts => ORDER.filter(p => parts.includes(p)).join('+'), BY = Object.fromEntries(Object.entries(NAMED).map(([k, l]) => [called(l), k]));
 export const setOf = parts => { const n = called(parts); return n ? BY[n] ?? n : null; };
 /* the parts of such a name; of one that means nothing, null */
@@ -63,7 +66,7 @@ export function judge(set, { supply, answers, room = 0, high = 4, stream = 1 }) 
   const has = partsOf(set), v = Math.round(supply * 100) / 100, key = [set, has.includes('gate') ? v : '', answers, has.includes('fold') ? high : '', has.includes('cell') ? room.toFixed(3) : '', has.includes('veins') ? stream.toFixed(3) : ''].join('|');
   if (!kept.has(key)) {
     if (kept.size > 4000) kept.clear();
-    const r = runEngine(mix, { answers, supply: has.includes('gate') ? v : V_TOP, high, close: room, stream, ...Object.fromEntries(has.map(p => [p, 1])) }), w = r.values;
+    const r = runEngine(mix, { answers, supply: has.includes('gate') ? v : V_TOP, high, close: room, stream, ...Object.fromEntries(has.filter(p => p !== 'web').map(p => [p, 1])) }), w = r.values;
     kept.set(key, { all: w.all, energy: w.energy, busy: w.busy / 100, warm: w.warmest, hot: r.limit === 'hot', room: w.chips, piles: w.piles, passes: r.passes, limit: r.limit, cheap: w.cheap, pace: w.pace, quick: w.quick, pump: w.pump, alive: Math.round(w.alive / 100 * CHIPS), problem: layerOf(WHERE[kindOf(has)][r.limit]), supply: v, answers });
   }
   return kept.get(key);
@@ -108,6 +111,9 @@ function because(set, p, now) {
 export function saysOf(set, part, now, last = null) {
   const j = judge(set, now), was = judge(null, now), top = now.supply > V_TOP - 0.02, behind = j.all < was.all, whole = !part;
   if (part && !(part in PARTS)) { if (partsOf(set).includes('cell')) return part === 'package' ? (partsOf(set).includes('fold') ? 'mix.piled' : `cell.${j.room < 100 ? 'packageNear' : 'package'}`) : `cell.${part}`; if (!['fold', 'folded'].includes(set)) return `mix.package&mix.now.${j.limit}`; }
+  if (part === 'web') return 'web.start';
+  if (set === 'web') return 'web.whole';
+  if (whole && last === 'web') return partsOf(set).includes('web') ? 'mix.learns' : 'mix.learnt';
   if (set === 'cell') return `cell.${whole ? 'whole' : now.answers > 1 ? 'more' : 'first'}`;
   if (set === 'fold') return `fold.${whole ? (j.hot ? 'wholeHot' : 'whole') : part === 'package' ? (j.hot ? 'packageHot' : 'package') : now.answers > 1 ? 'more' : 'first'}`;
   if (set === 'veins') return `veins.${j.hot ? 'slow' : j.warm > was.warm ? 'worse' : whole ? 'whole' : 'lead'}`;
@@ -123,5 +129,7 @@ export function saysOf(set, part, now, last = null) {
   const has = partsOf(set), p = part ?? last ?? has.at(-1), did = changed(set, has.includes(p) ? without(set, p) : setOf(beside(has, p)), now), pair = did === 'faster' && has.includes(p) ? because(set, p, now) : did === 'places' && has.includes(p) ? 'cell+fold' : null;
   return `mix.${did}&${pair && !j.hot ? `mix.why.${pair}` : `mix.now.${j.limit}`}`;
 }
+/* and at the web, by what the small mind knows after so many days: how much of the boy's, and of what it knew; [0 to 1, 0 to 1]. rest: whether it rests at all */
+export const webSays = ({ his, old }, day, rest) => `web.${day < 1 ? 'start' : his < 0.6 ? (old < 0.85 ? 'soon' : 'stiff') : old < 0.85 ? (rest ? 'less' : 'forgets') : old < 0.92 ? 'nearly' : 'both'}`;
 /* the machine that such a sentence compares with: this one without the part, or with it again if it was taken out */
 export const thanOf = (set, part, last) => { const has = partsOf(set), p = part ?? last ?? has.at(-1); return p ? (has.includes(p) ? without(set, p) : setOf(beside(has, p))) : null; };

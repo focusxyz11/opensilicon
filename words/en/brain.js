@@ -21,7 +21,7 @@ export default {
   borrow: {
     back: 'Give it back', whole: 'What did it do to the whole?', where: 'Where is the problem now?', pull: 'Pull it over the line', held: 'Let go of it over today\'s machine.', heldBack: 'Let go of it over the brain, and it is given back.', pullBack: 'Pull it back over the line', own: 'A brain\'s part for the {layer}',
     chips: '{alive} of {chips} chips still work', joules: 'joules a word', words: 'words a second', together: 'words a second, all together', before: 'Today\'s machine', wholeName: 'One part from a brain', sheets: 'memory chips', degrees: '°C at the warmest', warmest: '°C where it is warmest',
-    supply: { name: 'Voltage of its switches', at: '{volts} V' }, answers: { name: 'Answers at once', at: '{answers}' }, room: { name: 'Contacts in a square millimetre', at: '{close}' }, lets: { name: 'How far it lets through', at: '{lets} of {steps}' }, high: { name: 'Pieces on each other', at: '{high}' }, stream: { name: 'How fast the water runs', at: '{flow} ml a minute' },
+    supply: { name: 'Voltage of its switches', at: '{volts} V' }, answers: { name: 'Answers at once', at: '{answers}' }, room: { name: 'Contacts in a square millimetre', at: '{close}' }, lets: { name: 'How far it lets through', at: '{lets} of {steps}' }, high: { name: 'Pieces on each other', at: '{high}' }, stream: { name: 'How fast the water runs', at: '{flow} ml a minute' }, ease: { name: 'How easily it changes', at: '{ease}%' }, rest: { name: 'Rest at night', at: '{dreams} dreams' }, days: { name: 'Days with the boy', at: '{day}' }, pinch: { name: 'How big the pinch', at: '{pinch}' }, none: 'none', one: 'one in {among}',
     gate: {
       put: 'Put this gate into the machine', machine: 'With a borrowed gate', after: 'with a borrowed gate', name: 'A borrowed gate',
       keeps: 'What it saves is calculated by the law of the race. How low it may go is calculated as for today\'s switch: the push gets smaller, the difference between two switches does not.',
@@ -61,12 +61,13 @@ export default {
     /* a machine of the visitor's own, with parts that have no name together: what the last of them did, why, and what holds it up now */
     mix: {
       name: 'Your own machine', keeps: 'What each part does is calculated by its own engine, and all of them together by one law, that of the race.', guess: 'That these parts would bear each other. No one has put them into one machine, so this one is an idea.', with: 'With {part}', without: 'Without {part}', after: 'with {parts}', and: 'and', back: 'Give them all back',
-      parts: { gate: 'the gate', contact: 'the contacts', cell: 'the cell', fold: 'the fold', veins: 'the vessels' },
-      short: { gate: 'gate', contact: 'contacts', cell: 'cell', fold: 'fold', veins: 'vessels' },
+      parts: { gate: 'the gate', contact: 'the contacts', cell: 'the cell', fold: 'the fold', veins: 'the vessels', web: 'the web' },
+      short: { gate: 'gate', contact: 'contacts', cell: 'cell', fold: 'fold', veins: 'vessels', web: 'web' },
       faster: '{With}: {after} words a second, not {thenAll}.', slower: '{With} it is slower: {after} words a second, not {thenAll}.',
       cheaper: '{With} no word comes sooner, but one takes {joules} joules, not {thenJoules}.', dearer: '{With} a word takes {joules} joules, not {thenJoules}, and comes no sooner.',
       cooler: '{With} no word comes sooner, but it stays at {warm}, not {thenWarm}.', warmer: '{With} it gets warmer, {warm} and not {thenWarm}, and no quicker.',
       places: '{With} the {room} chips stand on {piles} places, not on {thenPiles}.', nothing: '{With} hardly anything changes.', dies: 'At {volts} volts too many chips fail. Go to the Switch and give it more.',
+      learns: '{With} no word comes sooner. But it learns from whoever speaks with it: go into its Mind.', learnt: '{With} it stays as it was made, whoever speaks with it.',
       why: {
         'gate+contact': 'The adders inside the memory were slow. This gate is not.',
         'gate+fold': 'The gate takes less, so the pile stays cool, and needs no water.',
@@ -106,6 +107,24 @@ export default {
       takes: { machine: { much: 'vessels', of: 'as between the folds of a brain' } },
       keeps: 'How well water cools that runs between chips: IBM measured it, on three small ones. What its pump takes was calculated by those who planned such machines.',
       guess: 'That a large machine is cooled as well as that small one, the same everywhere, and that its pump and pipes lose as much as theirs: nearly all of what goes in.'
+    },
+    web: {
+      put: 'Put this web into the machine', machine: 'With a borrowed web', after: 'with a borrowed web', name: 'It learns while it works',
+      /* what the small mind knew before anybody spoke with it, and what the boy without a voice says (engines/learns.js). Each word is one ball */
+      old: ['good morning how are you', 'can i have some water please', 'i am very tired today', 'what time is it now', 'please open the window', 'thank you very much', 'the bus is late again', 'where is my other shoe', 'it is cold outside today', 'i would like some tea'],
+      his: ['my dog ate the sofa', 'race you to the river', 'that joke was so bad', 'please hide my homework quickly', 'the cat has a plan', 'i am faster than you', 'good grief not again', 'my left shoe can fly', 'a dragon ate the bus'],
+      start: 'This small mind knows everyday talk, and hardly anything of the boy. Now he speaks with it, day after day.',
+      stiff: 'After {day} days it still does not know him. It hardly lets itself be changed.',
+      soon: 'It is learning him, {day} days so far. And something else is already going.',
+      forgets: 'It talks like him now. But of what it knew, {lost} in a hundred are gone. What if it rested at night?',
+      less: 'It talks like him now, and lost {lost} in a hundred of what it knew. What if it changed more slowly?',
+      nearly: 'It talks like him now, and lost only {lost} in a hundred of what it knew.',
+      both: 'It talks like him now, and still knows nearly all that it knew.',
+      whole: 'No word comes sooner, and none is cheaper. But now it learns from whoever speaks with it. Go into its Mind.',
+      takes: { mind: { much: 'a web that learns', of: 'while it works' } }, of: ['of the boy\'s words', 'of everyday words'], right: 'next word known', in: '{n} of {all}',
+      asks: 'What comes after this?',
+      keeps: 'That this small mind learns and forgets: it is run here, and what it says is what comes out of it. By day the new is kept aside. At night it is learned, mixed with what the mind says to itself in its dreams.',
+      guess: 'That a large mind would do the same. Large ones do forget: in tests with models of {size} billion numbers, what they scored in many subjects fell by {least} to {most}% when they were taught new tasks. Whether such dreams would save it, and what they cost, nobody knows. The sentences are ours.'
     },
     folded: {
       machine: 'With fold and vessels', after: 'with fold and vessels', name: 'Folded, and cooled from inside', back: 'Give them back',
@@ -176,14 +195,14 @@ export default {
     mind: {
       name: 'What the words wake', lead: 'Both look back at the words so far to find the next. How a brain does it is mostly not known.',
       brain: 'A web of cells', machine: 'Layers of sums', much: 'a web of cells', of: 'where a machine has layers of sums',
-      down: 'The body that keeps it going', next: 'a body',
+      down: 'The brain that carries it', next: 'a brain',
       keeps: 'That one word wakes many places at once, and that they share places.', guess: 'The web itself: which places a word wakes, and how they agree on the next one. Nobody has seen that.'
     },
     machine: {
       name: 'Fed and cooled', lead: 'Blood brings its power and carries its heat away. The box does it with copper and fans.',
-      brain: 'A body, about {watts} watts for its brain', machine: 'A box, up to {boxWatts} watts', much: 'a living body', of: 'where a machine has a box',
-      down: 'The brain in his head', next: 'the brain',
-      keeps: 'The body, from scans of one man, and both powers. They do not say which is better, for the work is not the same.', guess: 'Where the brain lights up: that is drawn.'
+      brain: 'In its vessels, about {watts} watts', machine: 'A box, up to {boxWatts} watts', much: 'a brain in its vessels', of: 'where a machine has a box',
+      down: 'The same brain, cut open', next: 'open it',
+      keeps: 'The brain and the heart, from scans of one man, and both powers. They do not say which is better, for the work is not the same.', guess: 'The vessels: no scan of them was at hand, so they are grown over the real folds by a rule, thicker than they are, and the neck is shortened. Where the brain lights up is drawn too.'
     },
     package: {
       name: 'The long way', now: 'Both spend their energy on moving, not on calculating. Bring everything closer.', less: 'Closer helps both, but not equally. Go on.',
@@ -217,21 +236,26 @@ export default {
       keeps: 'Every atom of the gate, shut and open, as measured in a bacterium\'s relative of ours. A step is the push that lets nearly three times as much through, for a transistor at its best.', guess: 'The way between shut and open, and where the salt is.'
     },
     atom: {
-      name: 'What flows', lead: 'Salt in water, or electrons in silicon. Salt is heavy, and has to slip out of a coat of water to pass.',
+      name: 'A pinch of something else', lead: 'Salt in the water, guests in the silicon. Only because of them does anything flow. Take them away.',
+      less: 'One guest among {among}. Water carries {wet} times what it did when pure. Silicon carries {dry} times.',
+      few: 'One guest among {among}. Water hardly notices. Silicon carries {dry} times what it did: so clean must a chip factory be.',
+      pure: 'Nothing but water, nothing but silicon. Now hardly anything flows on either side. Put a pinch back.',
+      times: 'times pure, bars count zeros', by: 'How well it carries', pinch: ['water', 'silicon'],
       brain: 'Salt in water', machine: 'Electrons in silicon', much: 'salt in water', of: 'where a machine has electrons',
-      keeps: 'That a grain of sodium wears {waters} waters.', guess: 'Where each water is. There is also far too much salt here for so little water, so that you find some.'
+      keeps: 'That a grain of sodium wears {waters} waters, and how much better both carry with their guests, calculated from what was measured. The bars there show how many zeros it is. At the right end there is as much salt as in the water around a brain, one sodium for every {brain} waters, and as many guests in the silicon.', guess: 'Where each water is, and only some are drawn. There are also far too many guests here for so few waters and atoms, so that you find some, salt has a second half that is left out, and an electron would be gone before you saw it.'
     }
   },
-  labels: { words: 'the words so far', web: 'the web', heart: 'the great vessels', fibres: 'long fibres', region: 'a region', sheet: 'the sheet', cut: 'cut open', contact: 'a contact', branch: 'a branch', body: 'it decides', listens: 'it listens', speaks: 'it speaks', arm: 'an arm', fat: 'fat', joined: 'joined charges', veins: 'vessels', lowest: 'the warmest piece', salt: 'sodium', coat: 'its coat' },
+  labels: { words: 'the words so far', web: 'the web', tree: 'its vessels', heart: 'the pump', fibres: 'long fibres', region: 'a region', sheet: 'the sheet', cut: 'cut open', contact: 'a contact', branch: 'a branch', body: 'it decides', listens: 'it listens', speaks: 'it speaks', arm: 'an arm', fat: 'fat', joined: 'joined charges', veins: 'vessels', small: 'a very small mind', lowest: 'the warmest piece', salt: 'sodium', water: 'water', coat: 'its coat' },
   parts: {
     mind: {
+      small: { name: 'A very small mind', line: 'A ball is a word. A line leads to the word it says next.', story: 'It has {words} words, where a real one has hundreds of thousands. Cream lines it had before, blue ones it learned from the boy, and a line is as thick as it is sure. All of them lie in the same few contacts, so whoever changes one, moves the others a little. Point at a word, and it goes on from there.' },
       words: { name: 'The words so far', line: 'What has been heard. The next one is still missing.', story: 'The same tablets as in the machine. Each word that comes wakes some places of the web behind it, and what they do together brings up a next word.' },
       web: { name: 'The web', line: 'Places that a word wakes, each joined to its neighbours.', story: 'There is no first layer and no last. One place belongs to many words, and one word to many places, so losing a few places does not lose the word. A machine\'s mind spreads its words over its numbers too.' }
     },
     machine: {
       veins: { name: 'Vessels', line: 'Cool water goes in, warm water comes out.', story: 'A brain has no cooler on its outside worth the name. Its blood runs through every part of it, so close that no cell is far from it, and takes the heat along. Water between chips does the same, and no heat has to climb through the others to get out.' },
-      heart: { name: 'The great vessels', line: 'They bring the brain\'s sugar and air, and take its heat away.', story: 'Power and cooling run in the same pipes here. In the box they are two systems: copper brings the power, and fans blow the heat out.' },
-      skin: { name: 'The body', line: 'A brain never comes without one.', story: 'It feeds the brain, cools it, and is its eyes and hands. The box has none of that: somebody else pays for its power and asks its questions.' }
+      tree: { name: 'Its vessels', line: 'They bring sugar and air, and take the heat away.', story: 'Power and cooling run in the same pipes here. In the box they are two systems: copper brings the power, and fans blow the heat out. And these pipes do not stop at the surface: they branch on into the folds, until no cell is far from one.' },
+      heart: { name: 'The pump', line: 'One heart drives all of it.', story: 'The brain has no power of its own to speak of. It lives on what comes by, every second, and faints within seconds when nothing comes. The box has fans instead, one row of them, and a plug in the wall.' }
     },
     package: {
       veins: { name: 'Vessels', line: 'Water between the pieces, and up and down beside them.', story: 'The first piece is as close to the water as the last, so it does not matter how many there are. But a gap for water is as high as the two chips beside it, so the pile gets nearly twice as high, and only {wires} wires a square millimetre can cross. Here that is enough. A brain pays for its blood too, in room and in the work of a heart.' },
@@ -259,9 +283,9 @@ export default {
       fat: { name: 'The skin of the cell', line: 'Two layers of fat that salt cannot cross.', story: 'It does what oxide does in a transistor: it keeps apart what must stay apart, so that a voltage can stand across it. It is only a few billionths of a metre thick, and mends itself.' }
     },
     atom: {
-      salt: { name: 'Sodium', line: 'One grain of salt that carries one charge.', story: 'It is what crosses when a nerve fires. Tens of thousands of times heavier than an electron, so it takes its time, and is soon stopped. But no wire is needed: salt water is everywhere.' },
+      salt: { name: 'Sodium', line: 'One grain of salt that carries one charge.', story: 'It is what crosses when a nerve fires. It drags its water along. For the same push an electron in silicon goes about {easier} million times as fast. But no wire is needed: salt water is everywhere.' },
       coat: { name: 'Its coat of water', line: 'Most grains wear {waters} waters.', story: 'Water clings to a charge. To pass the gate the grain has to slip out of most of its coat, and the gate is just wide enough that it is worth it. So it lets sodium through and keeps most else out.' },
-      water: { name: 'Water', line: 'Everything here happens in it.', story: 'Water ruins a chip, and a brain is mostly made of it. It carries the salt, the food and the heat, all in one.' }
+      water: { name: 'Water', line: 'Everything here happens in it.', story: 'Water ruins a chip, and a brain is mostly made of it. By itself it hardly carries a current. With salt in it, it does, and it brings the food and takes the heat as well.' }
     }
   }
 };
