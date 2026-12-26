@@ -67,11 +67,12 @@ export default {
     if (h.over === 'again' && ghost) { g.line([[ghost, roof], [ghost, line]], P.accent, 1.8, [4, 5], 0.8); h.ease('hover', ++tick); }   // where it would be built again
     let next = null; ends.slice(1).forEach((b, k) => { const t = (b + ends[k]) / 2, w = b - ends[k]; if (free(built, t) && (next === null || w > next.w + 1e-6)) next = Object.assign(Object(t), { w }); });
     next = next === null ? null : +next;
+    const drops = [];
     built.forEach((t, k) => {
       const x = X(t), high = Y(days[k] - 0.5 + fixed[k]), m = (x + X(ends[k + 1])) / 2, name = `line${ids[k]}`;
       h.hold(name, { at: [m, high], on: [x + 4, high - 17, X(ends[k + 1]) - x - 8, 34], near: ([px, py]) => (Math.abs(py - high) < 9 && px > x + 12 && px < X(ends[k + 1]) - 12) || Math.hypot(px - m, py - high) < 24, by: [0, U / 40], to: ([, y], s) => { s.fixed = s.fixed.with(s.ids.indexOf(ids[k]), clamp((mid - y) / U - world(t) + 0.5, 0, 1)); } });
       g.line([[x + 2, high], [X(ends[k + 1]) - 2, high]], P.accent, h.over === name ? 3 : 1.6, null, h.over === name ? 1 : 0.55); g.knob(m, high);
-      if (k) g.line([[x, Y(bottom(t))], [x, line]], P.accent, 1.4, null, 0.7);
+      if (k) drops.push([x, Y(bottom(t))]);
     });
     st.built.forEach((t, k) => {
       if (!k) return;
@@ -82,9 +83,20 @@ export default {
     /* the cliff */
     if (i.world === 1) { const x = X(st.jump), a = Y(top(0)), b = Y(bottom(YEARS)), y = (a + b) / 2, left = st.jump > YEARS * 0.7; h.hold('jump', { at: [x, y], on: [x - 20, y - 36, 40, 72], by: [B.w / 48, 0], to: ([x], s) => { s.jump = clamp(on(x), 0.3, YEARS - 0.3); } }); g.line([[x, b], [x, line - 4]], P.accent, 1.4, [2, 5], 0.8); g.handle([[x, a], [x, b]]); g.box(x + (left ? -74 : 12), b + 6, 62, 18, '#f5f2eb'); lab(x + (left ? -14 : 14), b + 8, say('labels.jump'), left ? 'r' : 'l'); }
     /* the names, each on what it names */
-    const roomy = built.findIndex((t, k) => fixed[k] * U > 24 && (X(ends[k + 1]) - X(t)) / 2 - B.w * BUILD / YEARS > 60), first = X(BUILD) + 10, strip = (1 - fixed[0]) * U;
-    if (roomy >= 0) lab(X(built[roomy] + BUILD) + 10, Y(days[roomy] - 0.5 + fixed[roomy]) + 11, say('labels.fixed'), 'l', true, '#f5f2eb');
-    if (strip > 17 && days[0] > world(1) - 0.05) lab(first, Y(world(0) + 0.5) + strip / 2 - 5, say('labels.fluid'), 'l', true, '#6b4a14');
+    const wideOf = text => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(text).width; c.restore(); return w; };
+    const pieceAt = t => built.findLastIndex(b => b <= t), highAt = k => days[k] - 0.5 + fixed[k], dots = built.map((t, k) => [(X(t) + X(ends[k + 1])) / 2, Y(highAt(k))]);
+    /* a name stands in the first place from the left where it fits, clear of the dots and of the jump; room(k, t): how high it is there, [top, bottom] on the page */
+    const named = (key, tone, room) => {
+      const w = wideOf(say(key)), cliff = i.world === 1 ? X(st.jump) : -99;
+      for (let x = X(BUILD) + 10; x + w < X(YEARS) - 6; x += 4) {
+        if (cliff > x - 14 && cliff < x + w + 14) continue;
+        const at = Array.from({ length: 9 }, (_, n) => { const t = clamp(on(x + w * n / 8), 0, YEARS - 1e-6); return room(pieceAt(t), t); }), top = Math.max(...at.map(a => a[0])), low = Math.min(...at.map(a => a[1])), y = Math.min((top + low) / 2 - 6, top + 11);
+        if (low - top < 14 || dots.some(([a, b]) => a > x - 14 && a < x + w + 14 && b > y - 12 && b < y + 25)) continue;
+        lab(x, y, say(key), 'l', true, tone); return;
+      }
+    };
+    named('labels.fixed', '#f5f2eb', (k, t) => (t < built[k] + BUILD ? [0, 0] : [Y(clamp(world(t) + 0.5, days[k] - 0.5, highAt(k))), Y(clamp(world(t) - 0.5, days[k] - 0.5, highAt(k)))]));
+    named('labels.fluid', '#6b4a14', (k, t) => [Y(world(t) + 0.5), Y(clamp(highAt(k), world(t) - 0.5, world(t) + 0.5))]);
     lab(B.x, line + 12, say('labels.now')); lab(B.x + B.w, line + 12, say('labels.then', { n: YEARS }), 'r');
     /* what is lost, by its name, at the piece that is pulled, or where most of it is, and it stays there as long as it can */
     const loss = built.map((t, k) => idleOf(world(ends[k + 1] - 1e-3) - days[k], fixed[k]) * (ends[k + 1] - t)), broad = k => k >= 0 && loss[k] / (ends[k + 1] - built[k]) * U > 14, was = ids.indexOf(st.named), pulled = ids.findIndex(id => h.held === `line${id}`), k = broad(was) ? was : broad(pulled) ? pulled : loss.indexOf(Math.max(...loss));
@@ -97,9 +109,11 @@ export default {
     if (i.world === 1) dragging(say('labels.drag'));
     /* two parts in the lab, one of each kind, in the corner that the stream leaves free */
     const corner = Y((i.world === 1 ? -JUMP : Math.min(...all.slice(0, wide ? 14 : 18))) - 0.5) + 18;
-    const tight = corner + 45 > line, wideOne = () => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(say('labels.one')).width; c.restore(); return w; };   // in a low window the years are close under them: then side by side
-    h.way(B.x, corner, say('labels.one'), 'chip/stack.logic');
-    h.way(B.x + (tight ? wideOne() + 26 : 0), corner + (tight ? 0 : 25), say('labels.any'), 'machine/real.computer');
+    const tight = corner + 45 > line, outs = [['labels.one', B.x, corner], ['labels.any', B.x + (tight ? wideOf(say('labels.one')) + 26 : 0), corner + (tight ? 0 : 25)]];   // in a low window the years are close under them: then side by side
+    h.way(outs[0][1], outs[0][2], say('labels.one'), 'chip/stack.logic');
+    h.way(outs[1][1], outs[1][2], say('labels.any'), 'machine/real.computer');
+    /* the lines down to the days go behind them */
+    for (const [x, from] of drops) { let y = from; for (const [key, at, top] of outs) if (x > at - 5 && x < at + wideOf(say(key)) + 5 && top + 20 > y) { if (top - 4 > y) g.line([[x, y], [x, top - 4]], P.accent, 1.4, null, 0.7); y = top + 21; } if (y < line - 10) g.line([[x, y], [x, line - 10]], P.accent, 1.4, null, 0.7); }
     if (!o.passes) saying(say(`labels.${late && much ? 'both' : late ? 'away' : much ? 'much' : 'years'}`));
   })
 };
