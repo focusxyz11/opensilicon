@@ -9,7 +9,7 @@ export default {
       lead: 'The thickest wires on the chip. The widest of each layer bring power.',
       body: [
         'Water reaches a town through a wide pipe, and only the last piece to each tap is thin. Power comes into a chip the same way.',
-        'A thin wire resists: some of the voltage is lost on the way. Billions of switches below are fed from here, so the supply gets [[the widest wires there are|power]].',
+        'A thin wire resists: some of the voltage is lost on the way. Billions of [[switches below|below]] are fed from here, so the supply gets [[the widest wires there are|power]].',
         '[[The narrower ones|signal]] carry numbers from block to block. Long trips are quicker up here than on the fine wires below.'
       ],
       turn: 'Point at a few wires. Which of them bring power?',
@@ -38,6 +38,7 @@ export default {
   },
   parts: {
     power: { name: 'a power wire, layer {n}', line: '{width} wide. It brings the supply.' },
-    signal: { name: 'a signal wire, layer {n}', line: '{width} wide. It carries numbers.' }
+    signal: { name: 'a signal wire, layer {n}', line: '{width} wide. It carries numbers.' },
+    below: { name: 'a block, far below', line: 'The adders and the memory of this block lie under all of these wires.' }
   }
 };
