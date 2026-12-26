@@ -9,8 +9,8 @@ import { whole } from '../kit/say.js';
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t;
 const page = typeof window !== 'undefined', narrow = () => page && innerWidth < 720, still = page && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* the visits: [how far the shores lie apart, the fields, how many parts at first and at most, their reach at first and at
-   most]. In each field the light can be brought across, and by no single pull; of a thousand fields these leave the hand the most room */
-const VISITS = { wide: [[LONG, [149, 143], 50, 80, 0.095, 0.2], [1.8, [843, 100], 24, 48, 0.12, 0.25]], narrow: [[SHORT, [121, 198], 20, 40, 0.085, 0.2], [SHORT, [646, 46], 14, 28, 0.12, 0.28]] };
+   most]. In each field the light can be brought across, and by no single pull; of many hundred fields tried these leave the hand the most room, and light a part or more from the start */
+const VISITS = { wide: [[LONG, [149, 143], 50, 80, 0.095, 0.2], [1.8, [843, 100], 24, 48, 0.12, 0.25]], narrow: [[SHORT, [198, 294], 20, 40, 0.085, 0.2], [SHORT, [46, 420], 14, 28, 0.12, 0.28]] };
 const visit = turn => { const [across, fields, few, most, near, far] = VISITS[narrow() ? 'narrow' : 'wide'][turn % 2]; return { across, field: fields[(turn >> 1) % 2], few, most, near, far }; };
 const H = hands('emergence', { reach: 0.095, parts: 50, moved: {} }, (u, v, s) => { const { most, far } = visit(s.turn); s.reach = mix(NEAR, far, u); s.parts = Math.round(mix(LEAST, most, v)); });
 const DARK = [216, 212, 200], LIT = [242, 208, 153], BRIGHT = '253, 238, 212', EDGE = 0.07, tone = t => `rgb(${DARK.map((d, k) => Math.round(mix(d, LIT[k], t)))})`;

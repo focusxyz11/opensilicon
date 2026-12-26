@@ -11,7 +11,7 @@ import across, { EACH, LEAST, LONG, MOST, NEAR, SHORT, asInput, scattered } from
 
 const run = i => runEngine(across, i), steps = (a, b) => Array.from({ length: Math.round((b - a) / 0.005) + 1 }, (_, k) => a + 0.005 * k);
 /* the visits of the picture (questions/emergence.js): the strait, how many parts at first and at most, their reach at first and at most, the fields */
-const VISITS = [[1, LONG, 50, 80, 0.095, 0.2, [149, 143]], [2, 1.8, 24, 48, 0.12, 0.25, [843, 100]], [1, SHORT, 20, 40, 0.085, 0.2, [121, 198]], [2, SHORT, 14, 28, 0.12, 0.28, [646, 46]]];
+const VISITS = [[1, LONG, 50, 80, 0.095, 0.2, [149, 143]], [2, 1.8, 24, 48, 0.12, 0.25, [843, 100]], [1, SHORT, 20, 40, 0.085, 0.2, [198, 294]], [2, SHORT, 14, 28, 0.12, 0.28, [46, 420]]];
 
 test('every visit: no single pull wins, both together win here and there, and with one part set by hand it can be won', () => {
   for (const [need, wide, few, most, near, far, fields] of VISITS) for (const field of fields) {
