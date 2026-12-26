@@ -5,7 +5,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BOX, BOARD, TOP, LID, FLOOR, BACK, LYING, ROUND, roomIn, NEAR, FAR, LONG, WIDE, HIGH, COUNT, MODULES, OPEN, SWITCHES, SUPPLIES, PAIRS, PROCESSORS, STICKS, CARDS, MAIN, PACKAGE, HEART, LOOSE, OUTLINES, SHARE, WAY, cooler, own, wayAt, poseIn, fitIn, castOf, cornersOf, between } from '../places/machine/size.js';
-import { build, inBox, packageOf } from '../places/machine/build.js';
+import { build, inBox } from '../places/machine/build.js';
+import { packageOf } from '../places/cooled/parts.js';
+import { BALL, CUTS, HERE, ballsFor, createCooled, heapAt, onWay, wayOf } from '../places/cooled/index.js';
 import { heatsAt } from '../places/machine/index.js';
 import { figure } from '../engines/data/facts.js';
 import cooling, { MOST, PACKAGES, REST } from '../engines/cooling.js';
@@ -96,7 +98,7 @@ test('the colours are the engine\'s: what a thing draws, against the most a pack
 });
 
 test('what can be pointed at has words, and is lit as a whole', () => {
-  assert.deepEqual(['cooler', 'loose', ...Object.keys(OUTLINES)].sort(), Object.keys(ENGLISH.machine.parts).sort());
+  assert.deepEqual([...new Set(['cooler', 'loose', ...Object.keys(OUTLINES), ...Object.keys(CUTS)])].sort(), Object.keys(ENGLISH.machine.parts).sort());
   for (const [k, l] of Object.entries(OUTLINES)) assert.ok(l.length > 0 && l.length <= 24, `${k}: ${l.length} boxes`);
 });
 
@@ -137,4 +139,24 @@ test('on the plate: alone nothing crosses, together they work and then meet, and
   }
   assert.ok(run({ set: { share: 8 }, which: 1 }, 3).slice(-60).every(([a, b]) => a < 1e-3 && b < 1e-3), 'in another machine nothing is shared, and where the memory adds nothing is brought');
   plate.update(t, { set: { share: 2 }, still: true }); assert.ok(size(told) > 0.3, 'who has asked for stillness sees them meet');
+});
+
+test('cut open: a ball is always as many watts, as many leave as come, and none gets away while the cooler is off', () => {
+  const [side, , under, top] = CUTS.cooler[0], [c0, c1] = CUTS.chip[0], n = ballsFor(MOST);
+  assert.equal(n * BALL, MOST); assert.ok(HERE !== OPEN && MODULES[HERE].z === MODULES[OPEN].z, 'the one beside the bare one, in the same row');
+  for (let k = 0; k < n; k++) {
+    const way = wayOf(k), heat = way.findIndex(p => p[1] > 0);
+    way.forEach((p, i) => assert.ok(!i || p[2] > way[i - 1][2], 'one way, and never back'));
+    assert.ok(way.slice(0, heat).every(p => p[1] < 0) && way[heat][0] > c0 && way[heat][0] < c1, 'power comes from below, into the chip');
+    assert.ok(way.slice(heat).every((p, i, l) => !i || p[1] >= l[i - 1][1]) && way.at(-1)[0] < side && way.at(-1)[1] < top, 'heat rises, and goes out at the back');
+    for (let s = 0.005; s < 1; s += 0.005) { const a = onWay(way, s - 0.005), b = onWay(way, s); assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 9, `ball ${k} jumps at ${s.toFixed(3)}`); }
+    const [x, y] = heapAt(k); assert.ok(x > c0 - 2 && x < c1 + 2 && y > under, 'the heap lies on the chip');
+  }
+  const stage = { THREE, scene: new THREE.Scene(), RoundedBoxGeometry, camera: { fov: 26 } }, body = new THREE.Group(), cut = createCooled(stage, createBoxes(stage), body, []), [balls] = body.children[0].children.filter(m => m.isInstancedMesh), m4 = new THREE.Matrix4(), v = new THREE.Vector3();
+  const where = () => Array.from({ length: n }, (_, k) => { balls.getMatrixAt(k, m4); v.setFromMatrixPosition(m4); return { x: v.x, y: v.y, r: m4.elements[0] }; }).filter(b => b.r > 0.5), run = (s, off, watts = 460, still = false) => { for (let t = 0; t < s; t += 1 / 30) cut.update({ level: 1, dt: 1 / 30, still, style: null, watts, off, warmth: 0.8, close: null }); return where(); };
+  const now = run(20, false), out = l => l.filter(b => b.y > under).length;
+  assert.ok(now.length > 38 && now.length <= 46, `${now.length} of 46 are on their way`); assert.ok(run(4, false, 380).length < now.length, 'fewer when less is asked for');
+  const stuck = run(25, true); assert.equal(out(stuck), 46, 'all lie on the chip'); assert.ok(stuck.every(b => b.x > c0 - 3 && b.x < c1 + 3 && b.y < 35));
+  const again = run(40, false); assert.ok(out(again) > 15 && out(again) < 32, `${out(again)} are heat again, the others power`);
+  assert.equal(run(0.1, true, 460, true).filter(b => b.y > under && b.y < 35 && b.x > c0 - 3 && b.x < c1 + 3).length, 46, 'and without any motion it is seen at once');
 });

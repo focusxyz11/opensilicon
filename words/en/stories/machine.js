@@ -17,6 +17,27 @@ const cooler = {
 };
 export default {
   cooler,
+  /* and what is seen only where it is cut open (places/cooled/) */
+  air: {
+    is: 'It comes from the front of the box, is pushed through between the fins of [[the cooler|cooler]], and takes along what they give it.',
+    now: 'All that goes through the box, {boxAir} a second, comes out {airWarmer} warmer.',
+    without: 'The fins would soon be as hot as [[the chip|chip]].',
+    try: 'Ask for more answers. Does the air get much warmer?',
+    guess: 'How warm it is at each place here. Known is only how it leaves the box.'
+  },
+  chip: {
+    is: 'One piece of silicon, lying on its face. All that goes in as power comes out again as heat, whatever it has worked out, and goes into [[the cooler|cooler]].',
+    size: '{chipThick} thick. Over it stand {boardHigh} of board and metal.',
+    now: 'With its memory it draws {eachPower}.',
+    without: 'No heat, and no words.',
+    try: 'Ask for more answers, and count what comes.'
+  },
+  feed: {
+    is: '{coils} coils, as close to [[the chip|chip]] as they can stand. A chip can bear only about one volt, so the current has to be large instead.',
+    now: 'At one volt, {eachPower} are {amps} amperes.',
+    without: 'From further away much would be lost: so large a current warms whatever it runs through.',
+    guess: 'Where each of them stands, and that it is just one volt.'
+  },
   /* the same one, off already: how tall it stands and what to try on it are left out */
   loose: { is: cooler.is, now: cooler.now, without: cooler.without, guess: cooler.guess },
   supply: {

@@ -4,7 +4,8 @@
    lifted off, one at a time; while heat is followed each thing has the colour of what it draws (engines/cooling.js). */
 
 import { MM, MODULES, OPEN, OUTLINES, SWITCHES, SUPPLIES, STICKS, BOX, BACK, FRONT, NEAR, FAR, FLOOR, TOP, BOARD, SHELVES, HEART, LOOSE, LYING, SHARE, WAY, ROUND, cooler, own, wayAt, poseIn, roomIn, fitIn, cornersOf, between } from './size.js';
-import { build, coolerOf } from './build.js';
+import { build } from './build.js';
+import { coolerOf } from '../cooled/parts.js';
 import { createRound } from './round.js';
 import { calm } from '../../kit/boxes.js';
 import { first } from '../../kit/touch.js';
@@ -12,8 +13,8 @@ import { labelsOf, part, word } from '../../words/index.js';
 import { runEngine } from '../../engines/contract.js';
 import cooling, { MOST, REST } from '../../engines/cooling.js';
 import { mix, smooth } from '../stack/parts.js';
+import { createCooled, CUTS, HERE } from '../cooled/index.js';
 
-const NEXT = OPEN + 1;   // the cooler that is meant by its name: the one beside the bare package
 const LIFT = [160, 215], SLOW = 0.8;   // drawn: how far a cooler is lifted, in mm, seen from the side and from above; in how many seconds
 
 /* a material of the kit's, and what it is drawn toward at Real: colour, how far, how rough, how much a metal */
@@ -43,7 +44,7 @@ export function createMachine(stage, kit) {
       mine.forEach((p, i) => { kit.set(m, i, p.box.map(v => v * MM)); m.setColorAt(i, colour.setScalar(p.tone)); });
       kit.sent(m);
       if (look === 'fin') m.receiveShadow = false;   // a shadow falling through fins only makes them flicker
-      meshes.push({ m, hood, heats: mine.map(p => p.heat) });
+      meshes.push({ m, hood, list: mine, heats: mine.map(p => p.heat) });
     }
   }
   const all = build(), hoods = MODULES.map(() => new THREE.Group());
@@ -53,6 +54,7 @@ export function createMachine(stage, kit) {
   const loose = new THREE.Group(), [lx, ly, lz] = LOOSE.size, c = coolerOf([-lx / 2, lx / 2, 0, ly, -lz / 2, lz / 2]).map(([look, b, tone]) => ({ look, tone, heat: null, box: [b[0], b[1], b[4], b[5], -b[3], -b[2]] }));
   c.push({ look: 'copper', tone: 0.92, heat: null, box: [-34, 34, -34, 34, 0, 1.2] }, { look: 'dull', tone: 1.1, heat: null, box: [-13, 13, -15.6, 15.6, 1.1, 1.5] });
   lay(loose, c);
+  const boxed = meshes.slice(0, -1 * new Set(c.map(p => p.look)).size), cut = createCooled(stage, kit, body, boxed);   // cut open: places/cooled/
   loose.position.set(LOOSE.at[0] * MM, (LOOSE.at[1] + lz / 2) * MM, LOOSE.at[2] * MM);
   loose.rotation.y = LOOSE.turn;
   body.add(loose);
@@ -61,7 +63,7 @@ export function createMachine(stage, kit) {
   body.add(rounds);
 
   /* which cooler is up, how far each is, and how far one leans over the box to see under it */
-  let up = -1, lean = 0, live = {}, warm = 0, long = '', zoomNow = -1, warmed = '', narrow = false, near = null, page; const round_ = { turn: 0, tilt: 0 };   // how far one is led round (ROUND)
+  let up = -1, lean = 0, level = 0, live = {}, warm = 0, long = '', zoomNow = -1, warmed = '', narrow = false, near = null, page; const round_ = { turn: 0, tilt: 0 };   // how far one is led round (ROUND)
   const lift = hoods.map(() => 0), risen = i => mix(...LIFT, lean) * smooth(0, 1, lift[i]), raised = (b, i) => [b[0], b[1], b[2] + risen(i), b[3] + risen(i), b[4], b[5]];
   const toggle = i => { up = up === i ? -1 : i; };
   const lit = l => l.map(b => b.map(x => x * MM));
@@ -76,7 +78,7 @@ export function createMachine(stage, kit) {
     const pose = { turn: p.turn + round_.turn, tilt: mix(p.tilt + round_.tilt, 1.2, lean) };
     const f = fitIn(around, pose, room, lens);
     const whole = { span: f.d * unit / lens / wider, center: HEART, ...pose, aside: [f.at[0] / W - 0.5, f.at[1] / H - 0.5] };
-    return between(whole, { span: WAY.span, center: [0, 0, 0], tilt: WAY.tilt, turn: WAY.turn, aside: seen.aside }, wayAt(zoom));
+    return level > 0 ? cut.toward(whole, cut.view({ size: [W, H], unit, wider, small }, room), level) : between(whole, { span: WAY.span, center: [0, 0, 0], tilt: WAY.tilt, turn: WAY.turn, aside: seen.aside }, wayAt(zoom));
   }
 
   /* left out: a name that would lie on one before it, as on a phone (kit/frame.js); close to a thing, one that leaves the picture */
@@ -96,27 +98,31 @@ export function createMachine(stage, kit) {
     update(state) {
       const { zoom, style, heat, dt, still, values, wait, size, unit } = state;
       /* the machine sinks away from round the package as one goes on from there */
-      const sunk = Math.max(smooth(WAY.to, WAY.to + 0.05, zoom), smooth(0, 0.48, state.level));
+      const sunk = Math.max(smooth(WAY.to, WAY.to + 0.05, zoom), zoom < WAY.own ? 0 : smooth(0, 0.48, state.level));
       group.visible = zoom >= WAY.seen && sunk < 1;
       body.position.y = -420 * MM * sunk;
+      level = zoom < WAY.own ? state.level : 0;
+      const down = cut.cut(level);
+      loose.position.y = (LOOSE.at[1] + lz / 2 - down) * MM; rounds.position.y = -down * MM; loose.visible = rounds.visible = down < 419;
       zoomNow = zoom; narrow = state.small || state.away > 0.5; near = state.close ?? null; page = size;
       if (!group.visible) { up = -1; lean = round_.turn = round_.tilt = 0; lift.fill(0); return null; }
       live = values; warm = heat; long = values.boxLong;
       if (zoom > WAY.own || (state.close !== undefined && state.close !== 'cooler')) up = -1;   // it goes back on when one looks away from it
 
       hoods.forEach((g, i) => { const to = i === up ? 1 : 0, by = still ? 1 : dt / SLOW; lift[i] = lift[i] < to ? Math.min(to, lift[i] + by) : Math.max(to, lift[i] - by); g.position.y = risen(i) * MM; });
-      const over = up < 0 || MODULES[up].col === 0 || up === OPEN + 2 ? 0 : 1;   // at the open side, and behind the bare one, one sees in anyway
+      const over = up < 0 || level > 0 || MODULES[up].col === 0 || up === OPEN + 2 ? 0 : 1;   // at the open side, and behind the bare one, one sees in anyway
       lean += (over - lean) * (still ? 1 : 1 - Math.exp(-dt / 0.32));
 
-      const past = zoom >= WAY.to || state.level > 0, v = look(zoom, state), perMm = unit / v.span;
+      const past = zoom >= WAY.to || (state.level > 0 && !level), v = look(zoom, state), perMm = unit / v.span;
       for (const [k, [, to, by, rough, metal]] of Object.entries(LOOKS)) {
-        const m = looks[k], real = 1 - heat;
+        const m = looks[k], real = (1 - heat) * (1 - smooth(0, 0.6, level));
+        if (level && LOOKS[k][0] === 'gate') m.color.lerp(colour.set('#b3afa5'), smooth(0, 0.6, level));   // blue is power there
         m.color.lerp(colour.set(to), by * real);
         m.userData.side.copy(m.color).multiplyScalar(k === 'fin' || k === 'cover' ? 0.92 : 0.88);
         m.roughness = mix(m.roughness, rough, real); m.metalness = mix(m.metalness, metal, real);
       }
-      calm(looks.fin, 9 * perMm, colour.set('#b4b7bc'));
-      calm(looks.dull, 10 * perMm, colour.set('#74787f'));
+      if (level < 0.5) calm(looks.fin, 9 * perMm, colour.set('#b4b7bc'));
+      if (level < 0.5) calm(looks.dull, 10 * perMm, colour.set('#74787f'));
       /* at the package, what stands round it is only a hint of where it lies */
       const hint = 0.8 * smooth(-0.035, 0, zoom);
       if (hint > 0) { colour.setRGB(...style.sky, THREE.SRGBColorSpace).multiplyScalar(0.42); for (const m of Object.values(looks)) { m.color.lerp(colour, hint); m.userData.side.lerp(colour, hint); m.roughness = mix(m.roughness, 0.95, hint); m.metalness *= 1 - hint; } }
@@ -125,16 +131,18 @@ export function createMachine(stage, kit) {
       const h = heatsAt(each);
       if (heat > 0 && key !== warmed) { warmed = key; for (const { m, heats, hood } of meshes) kit.warm(m, i => (heats[i] ? Math.min(1, h[heats[i][0]] * heats[i][1]) * (hood < 0 ? 1 : 1 - lift[hood]) * (1 - hint / 0.8) : 0)); }   // one that is off has nothing to carry away
       round.update(style, heat, h.air);
+      cut.update({ level, dt, still, watts: each, off: up === HERE, warmth: h.air / 0.42, close: state.close });
       return past ? null : { ...v, span: v.span * MM, center: v.center.map(x => x * MM), by: 1 - smooth(WAY.over, WAY.to, zoom), alone: true, bent: zoom < WAY.from + 0.01 };   // its length stands on it
     },
-    holds: (zoom, level) => zoom >= WAY.seen && zoom < WAY.own && level < 0.5,
-    telling: () => (warm < 0.5 ? null : { on: true, text: word('machine.telling', live) }),
+    holds: (zoom, level) => zoom >= WAY.seen && zoom < WAY.own && level < 1.5,
+    telling: () => (level > 0.5 && up === HERE ? { on: false, text: word('machine.stuck', live) } : warm < 0.5 && level < 0.5 ? null : { on: true, text: word('machine.telling', live) }),
     /* what a cooler does just now: nothing, while it is off */
     values: () => (up < 0 ? {} : { carried: word('machine.nothing', live) }),
 
     /* the nearest outline the ray meets; a cooler where it hangs */
     pick(o, d, v) {
       const ray = o.map(x => x / MM); let best = null;
+      if (level > 0.5) { const hit = cut.pick(ray, d, risen(HERE)); return hit && { ...part('machine', hit.key, v), boxes: lit(hit.boxes), proud: 0.3 * MM, act: hit.key === 'cooler' ? offOn(HERE) : null }; }
       const meet = (key, list, act) => { const hit = first(ray, d, list); if (hit && (!best || hit.t < best.t)) best = { t: hit.t, key, i: hit.i, act }; };
       const hung = MODULES.map((m, i) => (i === OPEN ? null : raised(cooler(m), i)));
       meet('cooler', hung);
@@ -150,19 +158,20 @@ export function createMachine(stage, kit) {
       return { ...said(key), boxes: lit(OUTLINES[key]), whole: lit(OUTLINES[key]), proud, act: null };
     },
     labels() {
-      const w = 1 - smooth(-0.135, -0.115, zoomNow), s = narrow ? 3 : 2, names = labelsOf('machine'), l = (id, at, more = {}) => ({ id, text: names[id], at: at.map(x => x * MM), w, ...more });
+      const w = (1 - smooth(-0.135, -0.115, zoomNow)) * (1 - smooth(0, 0.25, level)), s = narrow ? 3 : 2, names = labelsOf('machine'), l = (id, at, more = {}) => ({ id, text: names[id], at: at.map(x => x * MM), w, ...more });
+      if (level > 0.5) return group.visible ? cut.names(risen(HERE), names, narrow).map(n => ({ ...n, at: n.at.map(x => x * MM), w: cut.shown })) : [];
       return !group.visible ? [] : apart([
-        l('cooler', [MODULES[NEXT].x, TOP + 4 + risen(NEXT), MODULES[NEXT].z]),
+        l('cooler', [MODULES[HERE].x, TOP + 4 + risen(HERE), MODULES[HERE].z]),
         l('between', [SWITCHES[s][0] + 90, SWITCHES[s][3], SWITCHES[s][4] + 40]),
         l('fans', [FRONT - 60, BOX[3], narrow ? NEAR - 110 : (FAR + NEAR) / 2 - 60]),
         l('supply', [SUPPLIES[0][0] + 100, SUPPLIES[0][2] + 20, NEAR], { down: true }),
         l('computer', [STICKS[7][1] - 20, STICKS[7][2] + 14, NEAR])
       ]);
     },
-    bars: () => (group.visible && !narrow ? [{ from: [BACK * MM, FLOOR * MM, (NEAR + 26) * MM], to: [FRONT * MM, FLOOR * MM, (NEAR + 26) * MM], text: long, w: (1 - smooth(-0.135, -0.115, zoomNow)) * (1 - lean) }] : []),
+    bars: () => (group.visible && !narrow ? [{ from: [BACK * MM, FLOOR * MM, (NEAR + 26) * MM], to: [FRONT * MM, FLOOR * MM, (NEAR + 26) * MM], text: long, w: (1 - smooth(-0.135, -0.115, zoomNow)) * (1 - lean) * (1 - smooth(0, 0.4, level)) }] : []),
     spots(v) {
       const names = labelsOf('machine');
-      return Object.entries({ cooler: [cooler(MODULES[NEXT])], ...OUTLINES }).map(([id, l]) => { const b = lit(l), s = [0, 2, 4].map(k => (Math.min(...b.map(q => q[k])) + Math.max(...b.map(q => q[k + 1]))) / 2); return { id, as: id === 'cooler' ? ['loose'] : undefined, entire: id !== 'cooler' && id !== 'package', name: id in names ? id : undefined, boxes: b, at: s, act: id === 'package' ? { go: 'package/real' } : id === 'cooler' ? offOn(NEXT) : null, now: id === 'cooler' ? () => lit([both(NEXT)]) : undefined }; });
+      return Object.entries(level > 0.5 ? CUTS : { cooler: [cooler(MODULES[HERE])], ...OUTLINES }).map(([id, l]) => { const b = lit(l), s = [0, 2, 4].map(k => (Math.min(...b.map(q => q[k])) + Math.max(...b.map(q => q[k + 1]))) / 2); return { id, as: id === 'cooler' ? ['loose'] : undefined, entire: id !== 'cooler' && id !== 'package', name: id in names ? id : undefined, boxes: b, at: s, act: id === 'package' ? { go: 'package/real' } : id === 'cooler' ? offOn(HERE) : null, now: level > 0.5 && cut.shows[id] ? () => lit(cut.shows[id](risen(HERE))) : id === 'cooler' ? () => lit([both(HERE)]) : undefined }; });
     }
   };
 }

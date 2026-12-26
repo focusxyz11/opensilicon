@@ -44,6 +44,8 @@ import serve from '../engines/serves.js';
 import { CHIPS, STAGES, HOLDS } from '../engines/flows.js';
 import spread from '../engines/spread.js';
 import onward, { ROWS, ALONG } from '../engines/onward.js';
+import { PACKAGE } from '../places/machine/size.js';
+import { BALL, ballsFor } from '../places/cooled/index.js';
 import pack, { SIDE, EACH, GAP, STACKS } from '../engines/pack.js';
 
 const nm = (k, id = 'ibm-2nm-nanosheet') => `${figure(id, k).value} nm`;
@@ -56,12 +58,13 @@ const watts = w => (w >= 1000 ? `${(w / 1000).toFixed(1)} kW` : `${sig2(w)} W`);
 const boxNumbers = () => {
   const b = k => figure('dgx-h100-box', k).value, h = k => figure('hgx-h100-board', k).value, g = k => figure('gemma-4-31b', k).value, much = n => sig2(n).toLocaleString('en-US');
   return {
-    boxWide: `${Math.round(b('wide'))} mm`, boxLong: `${Math.round(b('long'))} mm`, boxWeight: `${Math.round(figure('nvidia-dgx-h100', 'weight').value)} kg`, boxAir: say('litres', Math.round(b('air') * 1000)), fans: String(b('fans')), supplies: String(b('supplies')), supplyEach: `${b('each')} kW`, processors: String(b('processors')), sticks: String(b('sticks')),
+    boxWide: `${Math.round(b('wide'))} mm`, boxLong: `${Math.round(b('long'))} mm`, boxWeight: `${Math.round(figure('nvidia-dgx-h100', 'weight').value)} kg`, boxAir: say('litres', Math.round(b('air') * 1000)), fans: String(b('fans')), supplies: String(b('supplies')), supplyEach: `${b('each')} kW`, coils: String(figure('h100-coils', 'coils').value), chipThick: `${PACKAGE.thick.toFixed(1)} mm`, ballIs: watts(BALL), mostAsked: String(FITS), processors: String(b('processors')), sticks: String(b('sticks')),
     switchRoad: `${b('between') / 2} GB`, roadToday: `${sig2(figure('h100-measured', 'road').value).toLocaleString('en-US')} GB`, boardLong: `${h('long')} mm`, boardWide: `${h('wide')} mm`, boardHigh: `${Math.round(h('high'))} mm`, boardWeight: `${Math.round(h('weight'))} kg`, atWork: `${WARM} °C`,
     realNumbers: say('billions', Math.round(runEngine(oneWord).values.numbers / 1e9)), realLayers: String(g('layers')), realLooks: much(g('layers') * g('looks')), realPieces: much(g('pieces')), realBack: much(g('back'))
   };
 };
-const drawn = (answers, change) => { const w = waitAt(answers, 0, change), each = Math.min(cooling.inputs.each.range[1], w.all * w.energy / w.share), c = runEngine(cooling, { each }).values; return { eachPower: watts(each), allPower: watts(c.all * 1000), wallTakes: say('joules', joules(c.all * 1000 / (PACKAGES / w.share * w.all))), packTakes: say('joules', joules(each * w.share / w.all)), chipShare: `${Math.round(c.chips)}%`, airWarmer: `${Math.round(c.warmer)} °C`, lasts: say('ofSecond', c.lasts.toFixed(2)), carried: watts(each) }; };
+const eachAt = w => Math.min(cooling.inputs.each.range[1], w.all * w.energy / w.share);
+const drawn = (answers, change) => { const w = waitAt(answers, 0, change), each = eachAt(w), c = runEngine(cooling, { each }).values; return { eachPower: watts(each), mostPower: watts(eachAt(waitAt(FITS, 0, change))), balls: String(ballsFor(each)), amps: sig2(each / figure('about-a-volt', 'volts').value).toLocaleString('en-US'), allPower: watts(c.all * 1000), wallTakes: say('joules', joules(c.all * 1000 / (PACKAGES / w.share * w.all))), packTakes: say('joules', joules(each * w.share / w.all)), chipShare: `${Math.round(c.chips)}%`, airWarmer: `${Math.round(c.warmer)} °C`, lasts: say('ofSecond', c.lasts.toFixed(2)), carried: watts(each) }; };
 
 /* and from the machine outward (engines/outward.js): one power plant, and all the halls of the world */
 const outwardNumbers = (answers, change) => {
