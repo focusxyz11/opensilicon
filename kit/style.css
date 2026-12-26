@@ -389,6 +389,10 @@ body.reading .levels, body.reading .scale, body.reading .control, .control.none 
 .control-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
 .control-name { font-weight: 600; }
 .volts { font-variant-numeric: tabular-nums; }
+/* a number that can be pulled, on the page and in a story, is a slider too: an arrow at each side says which ways it goes; at its end the one that is closed is faint */
+.n::before, .n::after { content: ''; display: inline-block; width: 7px; height: 11px; background: currentColor; }
+.n::before { margin-right: 5px; clip-path: polygon(100% 0, 0 50%, 100% 100%); } .n::after { margin-left: 5px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.n[data-shut="down"]::before, .n[data-shut="up"]::after { opacity: 0.2; } .n[data-shut="down"] { cursor: e-resize; } .n[data-shut="up"] { cursor: w-resize; }
 input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 22px; margin: 4px 0 2px; background: none; cursor: pointer; }
 input[type=range]::-webkit-slider-runnable-track { height: 2px; background: color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 1px; }
 input[type=range]::-moz-range-track { height: 2px; background: color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 1px; }
