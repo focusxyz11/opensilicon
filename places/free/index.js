@@ -143,7 +143,7 @@ export function createInside(stage, kit) {
   }
   const place = {
     group, update, telling, labels, spots, pick, grab, bars: () => [], holds: (zoom, l) => Math.abs(zoom - END) < 1e-3 && l > 1.5,
-    values: () => { const [n, h] = freed.running(); return { freeNow: String(n), holesNow: String(h), warmNow: celsiusOf(celsius), oneIn: long(runEngine(gapLaw, { gap: gapAt(celsius), celsius }).values.atoms), pieceNow: wideSay(law().wide) }; },
+    values: () => { const [n, h] = freed.running(); return { freeNow: String(n), holesNow: String(h), warmNow: celsiusOf(celsius), oneInNow: long(runEngine(gapLaw, { gap: gapAt(celsius), celsius }).values.atoms), pieceNow: wideSay(law().wide) }; },
     /* for the look check, and for tests */
     show({ warm = ROOM, gap = SOLIDS.silicon, turns = [] } = {}) { begin(); celsius = shown = warm; step.set(gap); turns.forEach(([x, z, to]) => freed.turn(freed.near(x, z), to)); }, freed, step, px: () => px
   };
