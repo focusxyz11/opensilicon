@@ -12,7 +12,7 @@ export default {
     won: 'In time. It took {score}. Was it worth that?',
     lost: 'Not yet: what is red is missing.',
     reads: { late: 'of {n} are late', clock: 'the clock', energy: "of today's energy" },
-    labels: { wafer: 'one wafer, no two copies alike', early: 'early', late: 'late', tick: 'the tick', goal: '{n}×', gave: '{energy} of the energy, and leaves {copies} chips' },
+    labels: { wafer: 'made of switches, no two alike', early: 'early', late: 'late', tick: 'the tick', goal: '{n}×', gave: '{energy} of the energy, and leaves {copies} chips' },
     chip: 'A design is checked as if every copy were the same. The factory makes billions of copies that each differ a little, warm up and age.',
     ai: 'A design written by AI is right only as far as its checks go. The largest AI machines use so many chips that rare faults turn up every day.',
     beyond: 'Bridges, medicines and laws meet the same gap: a plan that is right on paper, in a world that never matches the paper.',
