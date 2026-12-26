@@ -16,6 +16,10 @@ export default {
     try: 'Fast for one person, or busy for many?',
     guess: 'Eight chips a stack, as in an older package.'
   },
+  base: {
+    is: 'It remembers nothing. It passes on the numbers of [[the memory|memory]] above it, down to [[the road|road]].',
+    guess: 'How thick it is.'
+  },
   road: {
     is: 'Copper wires in [[the silicon under both|silicon]]. They go from below [[the memory|memory]] to below [[the chip|chip]].',
     size: 'Each is {lane} wide and at most {wayLong} long, {lanes} from every stack.',

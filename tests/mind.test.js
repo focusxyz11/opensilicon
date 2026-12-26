@@ -230,6 +230,16 @@ test('looked at closely nothing on the plate gets smaller, on a wide page or on 
   } finally { if (was === undefined) delete globalThis.innerWidth; else globalThis.innerWidth = was; }
 });
 
+test('looked at closely nothing on the table gets smaller, on any page, and what is new in it is in sight', () => {
+  for (const [size, room, beside, small] of [[[1440, 900], STEP.room, [92, 96, 906, 830], false], [[1100, 800], [255, 172, 930, 470], [92, 96, 656, 730], false], [[390, 844], [36, 142, 372, 437], [10, 60, 380, 363], true]]) {
+    const m = make(), unit = Math.min(size[1] / 1.12, size[0] / 1.624), eye = m.update({ ...STEP, size, room, unit, small });
+    for (const s of m.spots()) {
+      const to = leanTo(eye, pieceOf(s.boxes, [], s.at, s.entire), beside, ...size, unit), half = (beside[2] - beside[0]) / 2 * to.span / unit, end = { chances: layoutOf(small).ball[0] + 1.75, next: layoutOf(small).at(BACK)[0] }[s.id] ?? layoutOf(small).at(LAST)[0];
+      assert.ok(to.span < eye.span * 0.9, `${s.id} at ${size[0]}: ${(eye.span / to.span).toFixed(2)}`); assert.ok(to.center[0] + half > end && to.center[0] - half < end, `${s.id} at ${size[0]}`);
+    }
+  }
+});
+
 test('the looks stay whole for as long as they are looked at closely', () => {
   const stage = { THREE, RoundedBoxGeometry }, group = new THREE.Group(), p = mind(stage, group, createBuilder(stage, createBoxes(stage), group)), looks = p.spots.find(s => s.id === 'looks'), faint = () => Math.min(...group.children.filter(m => m.geometry.type === 'TubeGeometry').map(m => m.material.opacity));
   const go = close => { for (let t = 0; t < 3; t += 1 / 30) { p.update(t, { dt: 1 / 30 }); if (close) looks.now(); } };
