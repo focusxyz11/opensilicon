@@ -8,16 +8,17 @@ const el = (tag, cls = '', text = '') => { const e = document.createElement(tag)
 export function createNeed(onNeed) {
   const needs = [el('div', 'needs'), el('div', 'calls')].map(at => { const is = el('p', 'for'), asks = el('ul', 'asks'); at.append(is, asks); at.hidden = true; return { at, is, asks, was: '' }; });
   const acts = [['take', ''], ['leave', word('lab.needs.leave')], ['next', word('lab.needs.next')]].map(([k, t]) => { const b = el('button', 'share', t); b.type = 'button'; b.dataset.does = k; b.addEventListener('click', () => onNeed(k)); return b; });
-  needs[1].at.setAttribute('role', 'status'); needs[0].at.append(...acts);
+  needs[0].at.append(...acts);
   function call(to, d) {
     const key = d ? JSON.stringify(d) : ''; if (to.was === key) return;
     const other = !d || !to.was || JSON.parse(to.was).who !== d.who; to.was = key; to.at.hidden = !d; if (!d) return;
     const say = k => word(`lab.needs.who.${d.who}.${k}`), home = to === needs[0];
     to.at.classList.toggle('met', !!d.met); to.is.textContent = !d.asks ? say('comes') : d.met ? say('has') : word('lab.needs.for', { is: say('is') });
     const list = d.met && home ? [] : d.asks ?? []; if (other || to.asks.children.length !== list.length) to.asks.replaceChildren(...list.map(() => { const l = el('li'); l.append(el('span'), ' ', el('b')); return l; }));
-    list.forEach((a, i) => { const l = to.asks.children[i]; l.className = a.ok ? 'ok' : ''; l.firstChild.textContent = a.want; l.lastChild.textContent = `${a.ok ? '✓ ' : ''}${a.now}`; });
+    list.forEach((a, i) => { const l = to.asks.children[i]; l.className = a.ok ? 'ok' : ''; l.firstChild.textContent = a.want; l.lastChild.textContent = `${a.ok ? '✓ ' : ''}${a.now}`; l.setAttribute('aria-label', `${a.want}: ${a.now}, ${word(`lab.keys.${a.ok ? 'met' : 'unmet'}`)}`); });   /* not by its colour alone */
     if (home) { if (d.met) to.is.textContent += ` ${say('thanks')}`; acts[0].textContent = say('take'); acts[0].hidden = !!d.asks; acts[1].hidden = !d.asks || d.met; acts[2].hidden = !d.met; }
   }
   /* { who } and, once it is taken up, how the machine serves them, { met, asks }; or null */
-  return { home: needs[0].at, layer: needs[1].at, tell(home, layer) { call(needs[0], home); call(needs[1], layer); } };
+  /* said: the same in one line, for whoever hears it (kit/keys.js) */
+  return { home: needs[0].at, layer: needs[1].at, said: () => needs.filter(n => !n.at.hidden).map(n => [n.is.textContent, ...[...n.asks.children].map(l => l.getAttribute('aria-label'))].join('. ')).join('. '), tell(home, layer) { call(needs[0], home); call(needs[1], layer); } };
 }

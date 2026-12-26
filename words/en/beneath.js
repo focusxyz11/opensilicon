@@ -24,6 +24,11 @@ export default {
     blocks: { much: '{waysBeneath} ways', of: 'from each bank' },
     switch: { much: 'and fast switches', of: 'from a fast line' }
   },
+  /* the same where a layer is looked at by itself, for whoever has not read the one above it */
+  alone: {
+    chip: { much: '{piecesBeneath} pieces', of: 'on chips that add' },
+    switch: { much: 'fast switches', of: 'from a fast line' }
+  },
   down: {
     package: 'One of its pieces',
     chip: 'What lies under one of its banks',
@@ -39,7 +44,7 @@ export default {
         'For a single answer, memory that adds stays ahead. Its numbers have no way to go at all, and it reads faster than anything can fall.',
         'And somebody has to make those chips. They come out of the same wafers as the big chip, and there is {timesArea} times as much of them: one wafer gives {wafersBeneath} such machines, and {wafersToday} of today\'s. This machine is made in the fab, where that is counted.'
       ],
-      turn: 'Pull {answers} down to one, and then up. Where do the two new machines change places?',
+      turn: 'Ask for one answer, then for more and more, now {answers}. Where do the two new machines change places?',
       asks: ['What lies in the package now?', 'What does one piece look like?', 'What held up the machine before it?'],
       keeps: 'Which layers change, and that one law judges every machine.',
       guess: 'That it can be as large as this. Machines like it have been made small, and studied as large ones by calculation. That your line fits as many adders on a square millimeter as today\'s big chip has. And how warm it gets, which is worked out simply: its package tells how.'

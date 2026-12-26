@@ -6,7 +6,7 @@ export default {
     lead: 'Click the open row to use less of it.',
     body: [
       'Behind lies [[one bank|memory]] of the memory. It cannot give a single number. It has to open [[a whole row|row]], {rowHolds} of them, and that takes {rowOpen}. Until then nothing in front of it has anything to do.',
-      'Then it goes fast. Every nanosecond {abreast} numbers fall, and each meets one from [[the store|store]], which holds the word that is being written and serves every row again. {abreast} small calculators multiply the pairs. The [[adders|adder]] behind them make two into one, and again, and again, and the last one goes onto [[the running total|total]].',
+      'Then it goes fast. Every nanosecond {abreast} numbers fall, and each meets one from [[the shelf|store]], which holds the word that is being written and serves every row again. {abreast} [[multipliers|times]] take the pairs. The [[adders|adder]] behind them make two into one, and again, and again, and the last one goes onto [[the running total|total]].',
       'After {rowBites} such bites the row is used up. The memory still holds its numbers, only their turn is over. One number leaves, in place of them all. The row is closed, which takes another {rowClose}, and the next one opens. In all that is {rowNs}, and the adders work for {rowShare} of it.',
       'Opening and closing cost the same however little you take. That is the matter with memory that has only a narrow road: it opens a whole row, sips, and closes it again.'
     ],

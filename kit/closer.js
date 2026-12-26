@@ -48,7 +48,7 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
   root.setAttribute('aria-live', 'polite');
   host.append(root);
   root.addEventListener('click', e => { const r = e.target.closest?.('.ref'); if (r) onThing(r.dataset.ref); });
-  root.addEventListener('keydown', e => { const r = e.target.closest?.('.ref'); if (r && e.key === 'Enter') onThing(r.dataset.ref); });
+  root.addEventListener('keydown', e => { const r = e.target.closest?.('.ref'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onThing(r.dataset.ref); } });
   let now = null, swap = 0, fresh = 0, values = {}, state = {}, back = null, doing = null, taking = false;
   function build(t) {
     const a = find(t.address), story = storyOf(a.place, t.key, a.machine), links = linksOf(t.address, t.id), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine);
@@ -68,7 +68,7 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
     const q = links.asks ?? t.asks;
     if (q) ways.append(button('asks-big', word(`questions.${q}.ask`), () => onAsk(q)));
     const foot = el('div', 'closer-foot');
-    back = button('closer-back', '', onBack);
+    back = button('closer-back', '', onBack); back.hidden = true;
     foot.append(button('', word('lab.closer.read'), onRead), button('', word('lab.closer.whole', { layer: word(`${a.place}.rail`) }), onWhole), back);
     inside.append(ways, foot);
     fillIn(inside, { ...values, ...t.fill }, state);
@@ -90,7 +90,7 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
       swap = setTimeout(() => { if (now) build(now); inside.classList.remove('away'); }, 170);
     },
     /* whoever came by keyboard goes on by keyboard, as soon as it can be seen */
-    take() { taking = true; },
+    take() { taking = true; }, first: () => (inside.classList.contains('away') || !(root.style.opacity > 0.5) ? null : inside.querySelector('.ref, button')),
     values(v, s) { values = v; state = s; if (now) fillIn(inside, { ...v, ...now.fill }, s); },
     /* how far it is open, 0 to 1, and what the way back is called */
     at(near, to) {
