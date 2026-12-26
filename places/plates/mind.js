@@ -54,7 +54,7 @@ export function mind(stage, group, b) {
     spots: [
       { id: 'words', boxes: [[x(0) - 4.6, x(N - 2) + 4.6, 0, 2.2, 10.5, 17.5]], at: [x(1), 2.2, 17] },
       { id: 'layers', name: 'layers', get boxes() { return [[x(0) - 4.2, x(N - 2) + 4.2, 0, now, -14, 5]]; }, get at() { return [x(3), now, 2]; } },
-      { id: 'looks', name: 'looks', get boxes() { return [[x(0), x(N - 1), now + 2, now + 11, -5.5, -3.5]]; }, get at() { return [x(3), now + 7, -4.5]; } },
+      { id: 'looks', name: 'looks', get boxes() { return [[x(0), x(N - 1), now + 2, now + 11, -5.5, -3.5]]; }, get at() { return [x(5), now + 7, -4.5]; } },
       { id: 'next', name: 'next', get boxes() { return [[x(N - 1) - 4.6, x(N - 1) + 4.6, 0, Math.max(2.2, now - 0.5), 10.5 + OUT, 17.5 + OUT]]; }, at: [x(N - 1), 2.2, 17 + OUT], down: true },
       { id: 'machine', boxes: [[at[0] - 5.2, at[0] + 5.2, 0, 1, at[2] - 2.3, at[2] + 2.3]], at: [at[0], 0.9, at[2]], door: true }
     ],

@@ -13,7 +13,7 @@ export default {
       body: [
         'A factory lives on its deliveries: let one be late, and all of it stands still. Here eight [[packages|package]] do the work, and nearly all the rest serves them. [[Power|supply]] comes in, heat goes out by [[the coolers|cooler]].',
         'Each package could write alone, but it waits long for its memory. So several may share a word: each holds a part of every layer, with less to read. With {share}, a word comes {sooner}.',
-        'Why not eight times as soon with eight? In every layer, each needs what the others found. So they meet twice, through [[four junctions|between]], and all wait for the last. Now that takes {talks} of 100 moments. Eight working alone write more in all.'
+        'Why not eight times as soon with eight? In every layer, each needs what the others found. So they meet twice, through [[four junctions|between]], and all wait for the last. Now that takes {talks} of 100 moments. Eight that work alone write more words in all.'
       ],
       turn: 'Let more share a word, now {share}, up to eight. How much sooner does it come, and where did the rest go?',
       asks: [

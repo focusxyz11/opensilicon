@@ -72,7 +72,7 @@ export function machine(stage, group, b) {
     spots: [
       { id: 'cooler', name: 'cooler', boxes: xs.flatMap((x, i) => [[x - 5.6, x + 5.6, 1.7, 8.6, -15.2, -4], ...(i === 1 ? [] : [[x - 5.6, x + 5.6, 1.7, 8.6, 4, 15.2]])]), at: [xs[3], 8.6, 12] },
       { id: 'supply', name: 'supply', boxes: [[-45.5, -34.2, 0.8, 6.2, -19.4, 19.4]], at: [-40, 6.2, 14] },
-      { id: 'between', name: 'between', boxes: [[30, 37.4, 0.8, 4.8, -17, 17]], at: [34, 4.8, 11] },
+      { id: 'between', name: 'between', boxes: [[30, 37.4, 0.8, 4.8, -17, 17]], at: [34, 4.8, -11] },
       { id: 'package', boxes: [[cx - half, cx + half, 0.8, 3.6, cz - half, cz + half]], at: [cx, 3.5, cz + 5], door: true }
     ],
     door: { at: [cx, 1.7, cz], wide: 11.4 }

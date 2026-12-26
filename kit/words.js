@@ -39,7 +39,9 @@ const ramp = (a, b, x) => ease(clamp((x - a) / (b - a), 0, 1));
 /* a sentence as nodes: words tied to names, numbers to pull, numbers to read */
 export function phrase(text) {
   const out = document.createDocumentFragment();
-  for (const bit of text.split(/(\[\[[^\]]+\]\]|\{\w+\})/)) {
+  for (let bit of text.split(/(\[\[[^\]]+\]\]|\{\w+\})/)) {
+    const pulls = out.lastChild, mark = pulls?.classList?.contains('n') && bit.match(/^[.,:;?!]+/)?.[0];
+    if (mark) { const t = el('span', 'tight'); pulls.replaceWith(t); t.append(pulls, mark); bit = bit.slice(mark.length); }   // a full stop never begins a line
     const ref = bit.match(/^\[\[([^\]|]+)(?:\|([^\]]+))?\]\]$/), num = bit.match(/^\{(\w+)\}$/);
     if (ref) { const r = el('span', 'ref', ref[1]); r.dataset.ref = ref[2] ?? ref[1]; r.tabIndex = 0; out.append(r); }
     else if (num && PULL[num[1]]) {
@@ -129,7 +131,10 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       if (part) h.append(el('p', '', word('lab.page.another')));
       h.append(el('h2', '', part ? word(`${a.machine}.rail`) : word(`${a.place}.rail`)), el('p', '', part ? word(`${a.machine}.line`) : lineOf(a.place, a.machine)));
       /* and what one word takes here: read from chapter to chapter, the thread that joins them */
-      if (a.level === STACK && a.place !== 'whole') { const p = el('p', 'takes'), say = as => { if (p.dataset.as === as) return; p.dataset.as = as; const t = takesOf(a.place, a.machine, {}, as), b = el('b'); b.append(phrase(t.much)); p.replaceChildren(b, ' ', phrase(t.of)); }; say('takes'); const back = button('back', word('lab.frame.asItWas'), () => { pulledAt = null; onAsItWas(a.machine, a.place); }); back.hidden = true; takes.push({ machine: a.machine, place: a.place, say, back }); h.append(p, back); }
+      if (a.level === STACK && a.place !== 'whole') { const p = el('p', 'takes'), say = as => { if (p.dataset.as === as) return; p.dataset.as = as; const t = takesOf(a.place, a.machine, {}, as), b = el('b'); b.append(phrase(t.much)); p.replaceChildren(b, ' ', phrase(t.of)); }; say('takes'); const back = button('back', word('lab.frame.asItWas'), () => { pulledAt = null; onAsItWas(a.machine, a.place); }); back.hidden = true;
+        /* and what was changed at other layers, for that is why its sentences may say something else than one expects */
+        const else_ = el('p', 'still-yours'), what = el('span'); else_.hidden = true; else_.append(what, button('back', word('lab.frame.allAsItWas'), () => { pulledAt = null; onAsItWas('today'); }));
+        takes.push({ machine: a.machine, place: a.place, say, back, else_, what }); h.append(p, back, else_); }
       s.append(h);
     }
     s.append(el('p', 'page-where', standingOf(a).join(' · ')));
@@ -212,7 +217,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     (v ? (at && page.scrollTop ? sections.get(at.address) : page) : read).focus?.({ preventScroll: true });   // the keys go on from the part that is read, not from the contents
   }
   /* near by, the page scrolls there and the world travels along; far off it is there at once, and the world finds its own way */
-  function to(address) { const top = sections.get(address).offsetTop - page.clientHeight * 0.16; page.scrollTo({ top, behavior: still || Math.abs(top - page.scrollTop) > page.clientHeight * 3 ? 'auto' : 'smooth' }); }
+  function to(address) { const top = sections.get(address).offsetTop - (innerWidth <= 900 ? tools.offsetHeight + 4 : page.clientHeight * 0.16); page.scrollTo({ top, behavior: still || Math.abs(top - page.scrollTop) > page.clientHeight * 3 ? 'auto' : 'smooth' }); }
   const go = address => (open ? jump(address) : onGo(address));
   /* by a click: Back leads to where one was, and the keys go on from there */
   function jump(address) { onLeave(); to(address); sections.get(address).focus({ preventScroll: true }); }
@@ -378,7 +383,10 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     values(v, s, yours, hand) {
       values = v; state = s; fill(lead);
       steady(() => {
-      for (const { machine, place, say, back } of takes) { const did = !!yours?.at[machine].includes(place); if (machine === 'today') say(did ? 'changed' : 'takes'); back.hidden = !did; }
+      for (const { machine, place, say, back, else_, what } of takes) {
+        const did = !!yours?.at[machine].includes(place), others = machine === 'today' && yours?.at.today.some(l => l !== place), says = others ? word('lab.page.yours', { what: yours.says }) : '';
+        if (machine === 'today') say(did ? 'changed' : 'takes'); back.hidden = !did || others; else_.hidden = !others; if (what.textContent !== says) what.textContent = says;
+      }
       { const [h, l] = ['h3', '.page-lead'].map(q => sections.get(HOME).querySelector(q)), says = yours?.says ?? ''; if (l.dataset.says !== says) { l.dataset.says = says; h.textContent = says ? word('lab.frame.yours') : wordsAt(HOME).name; l.replaceChildren(phrase(says ? asSentence(says) : wordsAt(HOME).lead)); } if (says || s.answers > 1) { if (!all_.isConnected) l.after(all_); } else all_.remove(); }
       fill(page, hand);
       }, hand);
