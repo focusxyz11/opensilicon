@@ -28,6 +28,7 @@ test('every slider beside every other: the parts are the time, the words are who
       if (!d) { assert.ok(w.none || w.limit === 'lost' || waitAt(answers, m, before).limit === 'lost', `${x.id} ${a} ${b}`); continue; }
       assert.ok(Math.abs(d.ms - w.ms) < 1e-6 && Math.abs(d.parts.reduce((s, p) => s + p.ms, 0) - d.ms) < 0.01 * d.ms, `${x.id} ${a} ${b}`);
       const said = d.says.join(' '); assert.ok(d.says.length >= 1 && d.says.length <= 3 && said.split(' ').length <= 40, said); assert.doesNotMatch(said, /undefined|NaN|[{}]|\b0\.0 ms/, `${x.id} ${a} ${b}: ${said}`);
+      for (const [, x1, x2] of said.matchAll(/([\d.,]+)(?: ms a word now| joules a word| joules), not ([\d.,]*\d)/g)) assert.notEqual(x1, x2, `${x.id} ${a} ${b}: ${said}`);
       assert.ok(d.parts.filter(p => p.longest).length === 1 && d.parts.find(p => p.longest).layer, `${x.id} ${a} ${b}`);
     }
     for (const n of [2, 32]) { const d = whyAt({ made: m, k: 'answers', before: { answers: 1, change: {} }, now: { answers: n, change: {} } }); assert.ok(d && !/[{}]/.test(d.says.join(' '))); }

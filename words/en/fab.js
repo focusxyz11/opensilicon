@@ -178,7 +178,7 @@ export default {
       pick: { name: 'One chip', lead: 'It has taken months, and it still cannot remember much. It goes to the package.' }
     }
   },
-  next: 'Next step',
+  next: 'Next step', see: 'Watch this step',
   way: 'From bare silicon to a finished chip',
   first: 'Bare silicon',
   last: 'Finished chip',

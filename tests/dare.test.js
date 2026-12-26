@@ -57,3 +57,10 @@ test('a move that made it worse is not called done, and the mark lies where it h
 test('a layer of another machine says what a word takes there as a sentence of its own, not as the middle of a chain', () => {
   for (const m of MACHINES.slice(1)) for (const p of LAYERS) assert.doesNotMatch(takesOf(p.id, m.id, {}, 'alone').much, /^(so|but|and|or|then)\b/, `${m.id}, ${p.id}: words/en/${m.id}.js, alone`);
 });
+
+test('the same work is all of it: twice the words with answers left out is not done, and it is said how many fit', () => {
+  const was = waitAt(95, 3), at = chips => { const now = waitAt(95, 3, { chips }); return { now, d: dareAt({ id: 'speed', made: 3, now, was, moved: { chips }, by: 'machine', won: [] }) }; };
+  const some = at(360), all = at(480);
+  assert.ok(some.now.all > 2 * was.all && some.now.written < 95 && !some.d.met && !some.d.won); assert.ok(some.d.text.includes(`${some.now.written} of 95`), some.d.text);
+  assert.ok(all.now.written === 95 && all.d.met); assert.match(all.d.text, /^Done/);
+});

@@ -335,14 +335,20 @@ function besideStory(cut) {
 }
 const storyWide = W => (W > 1240 ? 430 : 340);
 const came = arrived();
+let firstAt = came.near || used.lent ? undefined : null;   // where one arrives from the fab, or by a link: it is said there whose machine this is, until one goes on
 const settle = settling(came, stage, stack, LAYERS.length - 1);
 leaving(() => (words.isOpen() || question.now() ? null : V('up') === 1 && V('open') === 0 ? stackAt(stage, stack, LAYERS.length - 1, ...size) : close && V('near') > 0.5 ? placeOf(close.piece.box ? [close.piece.box] : close.boxes, stage.project, ...size) : null));
 let arriving = 0, leaned = null, shownThing = null, clearNow = 0;   // where the view leans to; the thing that is kept clear, and how much
 /* lean toward it, from wherever the place put the camera; the rest steps back. From one thing to another the view goes over
    while everything stands clear for a moment */
+/* on the way from the Gate to one of its switches that switch stands clear of its many neighbours, and at true size it stays so: what `stage.forward` takes */
+function followed() {
+  const zoom = V('zoom'), w = V('up') < 1 ? 0.6 * (1 - V('up')) * smooth(ZG + 0.2 * (1 - ZG), ZG + 0.6 * (1 - ZG), zoom) * (1 - smooth(1 + 0.05 * (END - 1), 1 + 0.3 * (END - 1), zoom)) * weightsAt(V('level')).real : 0;
+  return w > 0.001 ? [place.whole(), [], w] : [[], [], 0];
+}
 function lean(dt, cut) {
   const near = V('near');
-  if (!forward || near === 0) { if (!close) forward = null; leaned = null; shownThing = null; clearNow = 0; stage.forward([], [], 0); return; }
+  if (!forward || near === 0) { if (!close) forward = null; leaned = null; shownThing = null; clearNow = 0; stage.forward(...followed()); return; }
   if (forward.live && close) { const s = byKey(spotsNow(), forward.id); if (s) { Object.assign(forward, matter(s)); forward.piece = pieceOf(forward.boxes, forward.rounds, s.at, s.entire); } }
   if (forward.now && close) { forward.boxes = forward.now(); forward.piece = pieceOf(forward.boxes, [], forward.piece.at); }
   const eye = stage.seen(), to = leanTo(eye, forward.piece, besideStory(cut), ...size, wideOf()), k = still ? 1 : 1 - Math.exp(-dt / 0.3);
@@ -356,7 +362,7 @@ function lean(dt, cut) {
   leaned.address = forward.address;
   stage.setCamera({ ...eye, ...(({ span, center, aside }) => ({ span, center, aside }))(blend(eye, leaned, near)) });
   if (shownThing !== forward) { clearNow = shownThing && !still ? clearNow - dt / 0.18 : 0; if (clearNow <= 0) { shownThing = forward; clearNow = 0; } } else clearNow = still ? 1 : Math.min(1, clearNow + dt / 0.4);
-  stage.forward(shownThing.boxes, shownThing.rounds, near * smooth(0, 1, clearNow), carry.out());
+  stage.forward(shownThing.boxes, shownThing.rounds, Math.max(near * smooth(0, 1, clearNow), (1 - near) * followed()[2]), carry.out());
 }
 
 let overName = null;   // the thing whose name is pointed at
@@ -837,7 +843,7 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   const each = (supply / DIALS.supply.max) ** 2, step = v => Math.round(v * 20) / 20, moves = level > 1.3, X = SIZE.gatePitch / 2;
   const spots = heat > 0 ? { others: moves ? 0 : step(0.8 * each), at: [[-X, 0, 0], ...(atGate ? [[-X, SIZE.rowPitch, 0], [X * 3, SIZE.rowPitch, 0], [X, 0, step(each * (moves ? (want ? flare : 0) : 0.6))], [X * 3, 0, step(each * (moves ? (want ? flare : 0) : 1))], [X, SIZE.rowPitch, step(each * (moves ? (want ? 0 : flare) : 1))]] : [[X, 0, step(each * (moves ? 0.25 + 0.75 * flare : 1))]])] } : null;
   /* the gate stands on the switch's ground: while it is in view the ground takes the gate's cut and keeps the switch's own marks off */
-  const fed = { fed: smooth(0.3, 0.75, toSwitch) * (1 - smooth(0, 0.3, toAtom)), power };
+  const fed = { fed: smooth(0.3, 0.5, toSwitch) * (1 - smooth(0.6, 0.95, toSwitch)), power };
   place.update(atGate
     ? { ...fed, level: 0, top, bend, melt: Math.max(0, level - 2), own: 0, weights, style, hill, on: 1, flow: 0, heat: 0, dt, camera: stage.camera, near: chip.near(), spots, rests: gate.rests(ons) }
     : { ...fed, spots, level, weights, style, hill, on, flow: on * push, heat: each, dt, camera: stage.camera, near: chip.near(), open: opened, bare: BARE * bared });
@@ -964,7 +970,8 @@ function tick(now) {
   words.rests((up > 0.5 || which) && Object.values(changes(MACHINES[which].id)).includes(c.place));   // where a hand can bring a line about the problem, its room is there before
   const mine_ = !!which || moved().includes(sliderAt(c.address));   // here stands the slider that changed it, so here it can be put back, inside too
   words.trouble(mine_ || up > 0.5 || here_.layer === problem || changed().includes(c.place) ? { changed: !which && changed().includes(c.place), here: !whole && here_.layer === problem, many: !whole && !need.taken && sliderAt(c.address) !== 'answers' && set.answers > 1 ? set.answers : null, layer: word(`${LAYERS[problem].id}.rail`), why: word(`${which ? MACHINES[which].id : 'lab.frame'}.${limit}`), rule: up > 0.5 && ruleOf(limit) && word(`lab.without.ask.${ruleOf(limit)}`), wanted: lawless ? null : wantedAt(which, set.answers, limit, changeIn(which)), gone: lawless && { is: word(`lab.without.${lawless}`), kind: word(`lab.without.kind.${lawless}`) }, whole, home: mine_, ...(up > 0.5 || which || changed().includes(c.place) ? answerTo(which, limit, whole || here_.layer === problem, calling) : { other: null }) } : null);
-  { const { ways, own = 1, lent } = whole && which === BENEATH ? experiment() : {}; words.experiment(ways && !building ? { own, ways, answers: set.answers, high: set.high, lent } : null); }
+  { if (settled_ && firstAt !== null) firstAt = firstAt === undefined || firstAt === c.address ? c.address : null;
+    const { ways, own = 1, lent } = (whole || (up > 0.5 && firstAt !== null)) && which === BENEATH ? experiment() : {}; words.experiment(ways && !building ? { own, ways, answers: set.answers, high: set.high, lent } : null); }
 
   /* stay at a place a little, and the browser keeps that you have been there */
   const settled = up > 0.5 ? up === 1 && (open === 0 || open === 1) && Number.isInteger(deep) && V('made') === aim.made && !V('swap') : up === 0 && zoom === aim.zoom && Number.isInteger(level) && V('made') === aim.made && !V('swap');
@@ -1044,7 +1051,7 @@ const loop = now => { tick(now); requestAnimationFrame(loop); };
 
 { const f = fatesAt; for (let v = Math.round(DIALS.supply.min * 100); v <= Math.round(DIALS.supply.max * 100); v++) { const i = f(v / 100).fates.indexOf(0); if (i >= 0) { ours = i; break; } } }
 ask();
-window.__lab = { ready: true, gateAt: ZG, words, question, batch, adder, close: () => close, look: (x, y) => { pointer = x === null ? null : [x, y]; look(); return under && { name: under.name, line: under.line, act: under.act ?? null }; }, click: () => act(under?.act), frames: 0, dials, stage, place, chip, gate, stack, set, go, aim, project: (...p) => stage.project(...p), pull,
+window.__lab = { ready: true, gateAt: ZG, followed, words, question, batch, adder, close: () => close, look: (x, y) => { pointer = x === null ? null : [x, y]; look(); return under && { name: under.name, line: under.line, act: under.act ?? null }; }, click: () => act(under?.act), frames: 0, dials, stage, place, chip, gate, stack, set, go, aim, project: (...p) => stage.project(...p), pull,
   /* for the look check: be at an address at once, or at a zoom and a level inside */
   be(to) { const { address, id } = splitThing(to); letGo(); travel(address); wanted = id ? { address, id } : null; dials.jump('near', 0); dials.jump('apart', 1); for (const k of ['up', 'open', 'deep', 'made', 'zoom', 'level']) dials.jump(k, aim[k]); dials.jump('swap', 0); comes = null; dials.jump('heat', follow ? 1 : 0); },
   at(zoom, level = 0, what = null) { follow = what; dials.jump('heat', what ? 1 : 0); Object.assign(aim, { up: 0, open: 1, deep: Math.max(0, layerOf(zoom)), zoom, level, made: 0 }); for (const k of ['up', 'open', 'deep', 'made', 'zoom', 'level']) dials.jump(k, aim[k]); dials.jump('swap', 0); comes = null; },

@@ -33,7 +33,9 @@ export function together({ made, k, now }) {
 export function whyAt(move) {
   const { made, k, before, now } = move, a = partsOf(before.answers, made, before.change), b = partsOf(now.answers, made, now.change), w = waitAt(now.answers, made, now.change), w0 = waitAt(before.answers, made, before.change);
   if (w.none || w0.none || w.limit === 'lost') return null;
-  const sure = w.guess ? '≈ ' : '', num = x => `${x > 0 && x < 0.095 ? Number(x.toPrecision(1)) : x < 9.95 ? x.toFixed(1) : Math.round(x).toLocaleString('en-US')}`, n = x => sure + num(x), sum = p => PARTS.reduce((s, id) => s + p[id], 0), ms = sum(b.part), was = sum(a.part);
+  const sure = w.guess ? '≈ ' : '', num = x => `${x > 0 && x < 0.095 ? Number(x.toPrecision(1)) : x < 9.95 ? x.toFixed(1) : Math.round(x).toLocaleString('en-US')}`, n = x => sure + num(x),
+    /* two numbers that are not the same never look the same */
+    pair = (now, was) => { let a = num(now), b = num(was); for (let d = 2; a === b && d < 5; d++) { a = now.toPrecision(d); b = was.toPrecision(d); } return { now: sure + a, was: b }; }, sum = p => PARTS.reduce((s, id) => s + p[id], 0), ms = sum(b.part), was = sum(a.part);
   const longest = PARTS.reduce((x, id) => (b.part[id] > b.part[x] ? id : x)), of = id => word(`lab.why.parts.${nameOf(made, id)}`), at = id => of(id).charAt(0).toUpperCase() + of(id).slice(1);
   const parts = PARTS.filter(id => b.part[id] > 0.002 * ms || a.part[id] > 0.002 * was).map(id => ({ id, name: of(id), ms: b.part[id], was: a.part[id], layer: layerOf(made, nameOf(made, id)) ?? null, longest: id === longest }));
   const by = PARTS.map(id => ({ id, d: b.part[id] - a.part[id] })), less = by.reduce((x, y) => (y.d < x.d ? y : x)), more = by.reduce((x, y) => (y.d > x.d ? y : x)), rel = ms / was - 1, both = (x, y) => -y.d > 0.05 && x.d > 0.05 && -y.d > 0.12 * x.d && x.d > 0.12 * -y.d;
@@ -44,12 +46,12 @@ export function whyAt(move) {
   } else if (w.written !== w0.written) says.push(T('room', { now: w.written, was: w0.written, n: now.answers }));
   else if (Math.abs(rel) < SAME) {
     const e = w.energy / w0.energy;
-    says.push(Math.abs(e - 1) < 0.03 ? T('same', { part: of(longest) }) : T(e < 1 ? 'cheaper' : 'dearer', { now: n(w.energy), was: num(w0.energy) }));
+    says.push(Math.abs(e - 1) < 0.03 ? T('same', { part: of(longest) }) : T(e < 1 ? 'cheaper' : 'dearer', pair(w.energy, w0.energy)));
   } else if (both(more, less)) says.push(T(rel < 0 ? 'worth' : 'worse', { less: at(less.id), by: n(-less.d), more: of(more.id), back: num(more.d) }));
-  else { const it = rel < 0 ? less.id : more.id; says.push(T(b.part[it] < 0.002 * was ? 'gone' : 'part', { part: at(it), now: n(b.part[it]), was: num(a.part[it]) })); }
+  else { const it = rel < 0 ? less.id : more.id; says.push(T(b.part[it] < 0.002 * was ? 'gone' : 'part', { part: at(it), ...pair(b.part[it], a.part[it]) })); }
   if (k !== 'answers' && rel > SAME) says[0] = T('slower', { why: says[0] });   // a change that harms is called that first of all
   const saves = w.energy / w0.energy;
-  if (k !== 'answers' && rel > SAME && saves < 0.97) says.push(T('saves', { now: n(w.energy), was: num(w0.energy) }));
+  if (k !== 'answers' && rel > SAME && saves < 0.97) says.push(T('saves', pair(w.energy, w0.energy)));
   const t = together(move), x = v => (v < 9.95 ? v.toFixed(1) : String(Math.round(v)));
   if (t && (t.alone > 1 + SAME || t.here > 1 + SAME)) says.splice(1, 1, T(t.here < 1 + 3 * SAME && t.alone > 1 + SAME ? (t.here < 1 - SAME ? 'onlyAlone' : 'hardly') : t.alone < 1 + SAME && t.here > 1 + SAME ? 'onlyWith' : t.here > t.alone ? 'moreWith' : 'lessWith', { alone: x(t.alone), here: x(t.here), by: word(`lab.why.beside.${t.by}`) }));
   return { ms, was, parts, says, guess: !!w.guess };
