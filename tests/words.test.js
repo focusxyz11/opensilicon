@@ -4,12 +4,13 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pulled, count, groupsAt } from '../lab/numbers.js';
-import { ENGLISH, byFinger, everyString, opening, part } from '../words/index.js';
+import { pulled, count, groupsAt, PULL, valuesAt } from '../lab/numbers.js';
+import { ENGLISH, byFinger, everyString, opening, part, wordsAt } from '../words/index.js';
 import { runEngine, checkEngine } from '../engines/contract.js';
 import fetch from '../engines/fetch.js';
-import { FACTS, BEHIND } from '../engines/data/facts.js';
+import { FACTS, BEHIND, figure } from '../engines/data/facts.js';
 import { FINDINGS } from '../lab/atlas.js';
+import outward from '../engines/outward.js';
 import { meets, first, onLevel } from '../kit/touch.js';
 
 test('a pulled number stays in its range and moves the way it is pulled', () => {
@@ -47,6 +48,28 @@ test('no two numbers have one name: else a page says the other one, as "out of a
   const met = new Map(), twice = [];
   groupsAt({ supply: 1.05, answers: 1, heat: 3, alive: 3, passes: true, reads: 1 }).forEach((group, i) => { for (const k of Object.keys(group)) { if (met.has(k)) twice.push(k); met.set(k, i); } });
   assert.deepEqual(twice, []);
+  /* nor one name with a slider, which a sentence would show instead; the stacks are the same ones in both */
+  assert.deepEqual([...met.keys()].filter(k => k in PULL), ['stacks']);
+});
+
+test('what sharing a word brings is said of the sharing, whatever else was changed', () => {
+  const say = change => valuesAt({ supply: 1.05, answers: 1, heat: 3, alive: 3, passes: true, reads: 1, change }).sooner;
+  assert.equal(say({ bits: 2 }), say({}));
+  assert.match(say({ share: 8 }), /^[2-7]\.\d /);
+});
+
+test('from a word to a power plant: what the page says follows from its sources', () => {
+  const { values: v } = runEngine(outward, { draws: 10, writes: 100 });
+  assert.equal(Math.round(v.runs), Math.round(1e6 / 15.4), 'a gigawatt, over ten kilowatts and what their hall takes');
+  assert.ok(Math.abs(v.together - v.runs * 100) < 1e-6);
+  /* 485 TWh in the 8,760 hours of a year are 55 GW without a pause, and 950 are 108 */
+  assert.equal(Math.round(v.plants), 55); assert.equal(Math.round(v.later), 108);
+  assert.equal(figure('halls-of-the-world', 'will').kind, 'estimate', 'a year to come is a projection');
+  assert.match(wordsAt('machine/real+heat').body.join(' '), /\{hallsThen\}[^.]*projected/, 'and is called one');
+  const c = k => figure('package-cost', k).value;
+  assert.ok(c('memory') > c('chips') && c('lost') > c('chips') && c('memory') + c('chips') + c('joining') + c('lost') < c('all') && c('low') < c('all') && c('all') < c('high'));
+  assert.ok(figure('package-price', 'low').value > 4 * c('all'), 'each one earns several times what it takes');
+  assert.match(wordsAt('package/cutaway').body.join(' '), /newer package/, 'it is not the one we draw');
 });
 
 test('where there is no mouse nothing asks for a click', () => {
@@ -74,4 +97,10 @@ test('behind everything a page says of its sources stand facts that can be opene
   assert.deepEqual(Object.keys(BEHIND).sort(), Object.keys(ENGLISH.lab.sources).sort());
   for (const k of used) assert.ok(BEHIND[k].length || /\b(we|our own|modelled)\b/i.test(ENGLISH.lab.sources[k]), `${k}: nothing to open`);
   for (const ids of Object.values(BEHIND)) for (const id of ids) assert.ok(FACTS.some(f => f.id === id), id);
+});
+
+test('what sixteen adders at one memory would do for a whole word: nothing for one answer, much for many', () => {
+  const at = answers => Object.assign({}, ...groupsAt({ supply: 1.05, answers, heat: 3, alive: 3, passes: true, reads: 1 })), n = t => (/less/.test(t) ? 0 : parseFloat(t));
+  assert.deepEqual([at(1).blockPart, at(1).blockThen], ['less than 1%', 'less than 1%']);
+  assert.ok(n(at(95).blockPart) > 20 && n(at(95).blockThen) < n(at(95).blockPart) / 2);
 });

@@ -1066,6 +1066,38 @@ export const FACTS = [
     detail: "What a shop asked for a single GroqCard in February 2024, as CryptoSlate reported it. Whoever buys hundreds pays less; how much, nobody says. The maker itself sells the words, not the chips.",
     kind: 'reported', source: 'CryptoSlate (2024)', published: '2024-02-20', url: 'https://cryptoslate.com/groq-20000-lpu-card-breaks-ai-performance-records-to-rival-gpu-led-industry/', verified: '2026-12-25',
     figures: { one: { value: 19948, unit: '$' } }
+  },
+  {
+    id: 'package-cost',
+    topic: 'cost',
+    value: 'About $6,400 to make an NVIDIA B200, a newer package: $2,900 for its memory, $900 for its two chips, $1,100 for joining them, $1,000 for those lost when joining fails',
+    detail: "Epoch AI's estimate, between $5,700 and $7,300; the loss alone is between $420 and $1,700, for its maker does not say how often joining fails. When it does, neither the chips nor the memory can be got back. The rest, about $480, is for board, power and trying. Its memory holds 192 GB. Inventing it is not counted. The page with the same estimate has $6,250 at the foot of its table.",
+    kind: 'estimate', source: 'Epoch AI (2025)', published: '2025-12-10', url: 'https://epochai.substack.com/p/nvidias-b200-costs-around-6400-to', verified: '2026-12-25',
+    figures: { all: { value: 6400, unit: '$' }, low: { value: 5700, unit: '$', note: 'epoch.ai/data-insights/b200-cost-breakdown' }, high: { value: 7300, unit: '$', note: 'epoch.ai/data-insights/b200-cost-breakdown' }, memory: { value: 2900, unit: '$' }, chips: { value: 900, unit: '$' }, joining: { value: 1100, unit: '$' }, lost: { value: 1000, unit: '$' }, holds: { value: 192, unit: 'GB' } }
+  },
+  {
+    id: 'package-price',
+    topic: 'cost',
+    value: 'Between $30,000 and $40,000 for a package of the Blackwell kind, and about $10 billion to invent it',
+    detail: "What the head of NVIDIA told CNBC when it was shown, in March 2024; both figures as CNBC reports them. He added that the price is not only for the chip but for all that goes round it. No price list is published. The B200 is one of that kind.",
+    kind: 'claim', source: 'CNBC (2024)', published: '2024-03-19', url: 'https://nbcsandiego.com/news/business/money-report/nvidias-latest-ai-chip-will-cost-more-than-30000-ceo-says/3465447', verified: '2026-12-25',
+    figures: { low: { value: 30000, unit: '$' }, high: { value: 40000, unit: '$' }, inventing: { value: 10, unit: 'billion $' } }
+  },
+  {
+    id: 'reactor-gives',
+    topic: 'energy',
+    value: 'A typical nuclear reactor gives 1 gigawatt',
+    detail: 'The U.S. Department of Energy: "A typical nuclear reactor produces 1 gigawatt of power per plant on average." The 94 in the USA gave 98.4 GW in March 2026 between them, 1.05 each, and ran 91% of the time in 2025, by the Energy Information Administration.',
+    kind: 'reported', source: 'U.S. Department of Energy', url: 'https://www.energy.gov/ne/articles/infographic-how-much-power-does-nuclear-reactor-produce', verified: '2026-12-25',
+    figures: { power: { value: 1, unit: 'GW' } }
+  },
+  {
+    id: 'halls-of-the-world',
+    topic: 'energy',
+    value: 'All data centres of the world took 485 TWh in 2025, and are projected to take 950 TWh in 2030',
+    detail: "The International Energy Agency, Key Questions on Energy and AI, executive summary. All data centres, whatever they do; those made for AI grew by half in 2025, all of them by 17%. 2030 is a projection. The same page: the energy for one task of AI has fallen to a tenth or less each year in recent years, by better programs and better chips.",
+    kind: 'reported', source: 'International Energy Agency (2026)', published: '2026-04-16', url: 'https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary', verified: '2026-12-25',
+    figures: { took: { value: 485, unit: 'TWh' }, year: { value: 2025, unit: 'year' }, will: { value: 950, unit: 'TWh', kind: 'estimate', note: 'a projection' }, then: { value: 2030, unit: 'year' } }
   }
 ];
 
@@ -1097,7 +1129,8 @@ export const BEHIND = {
   alongSpeed: ['words-from-a-row', 'seventy-billion-in-a-row', 'price-of-a-chip-alone'], alone: ['memory-on-the-chip-only'], handed: ['handed-on'], strips: ['chips-in-strips'],
   recipe: ['memory-recipe'], skins: ['memory-skins', 'adders-line'], stands: ['raised-voltage', 'glass-gives-way', 'glass-by-field'], keeps: ['memory-keeps'], wire: ['wire-charge'],
   word: [], width: ['narrower-sheets', 'charge-in-wires'], stray: ['ibm-2nm-nanosheet', 'leaking-away'], way: ['moving-on-chip'], asked: ['shared-memory-measured'], apart: ['a100-package'],
-  stacks: ['hbm3-area', 'memory-thin'], between: ['silicon-under-both', 'fine-wires'], edge: ['road-at-the-edge'], bumps: ['large-bumps'], skin: ['thin-skin']
+  stacks: ['hbm3-area', 'memory-thin'], between: ['silicon-under-both', 'fine-wires'], edge: ['road-at-the-edge'], bumps: ['large-bumps'], skin: ['thin-skin'],
+  price: ['package-cost', 'package-price'], halls: ['power-for-power', 'reactor-gives', 'halls-of-the-world']
 };
 /* the facts behind what a page says of its sources, each source once */
 export const factsBehind = from => [...new Map(from.flatMap(k => BEHIND[k]).map(id => FACTS.find(f => f.id === id)).map(f => [f.url, f])).values()];
