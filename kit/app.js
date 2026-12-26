@@ -101,7 +101,7 @@ let move = null;   // what the hand did last, where it stands: { made, k, before
 const waitsAt = answers => MACHINES.map((_, m) => waitAt(answers, m, changeIn(m)));
 const BENEATH = MACHINES.findIndex(m => m.id === 'beneath');   // the one a visitor makes in the fab, and that a link can bring (kit/visit.js)
 let lawless = null;   // the rule of the world that is thought away (lab/limits.js)
-let waits = waitsAt(set.answers), untouched = waits[0];   // how each machine does at that, and today's with nothing changed in it
+let waits = waitsAt(set.answers), untouched = waits[0], inReal = waits;   // how each machine does at that, and today's with nothing changed in it
 /* what this browser remembers, and what this visit draws: another batch of chips, unless a link names one (?batch=7) */
 const asked = Number(new URLSearchParams(location.search).get('batch')), visit = load(asked > 0), batch = visit.batch = batchOf(asked, visit.batch);
 save(visit);
@@ -119,6 +119,7 @@ function ask() {
   waits = waitsAt(set.answers); untouched = waitAt(set.answers);
   /* a machine whose chips die is held up by that, however fast the ones that are left */
   if (moved().length && !own.passes) waits[0] = { ...waits[0], limit: 'dies', none: !own.fates.includes(0) };
+  inReal = [untouched, ...waits.slice(1)];
   if (lawless) { waits = waits.map((w, m) => inWorld(lawless, w, changeIn(m))); untouched = inWorld(lawless, untouched, {}); }
   tell();
 }
@@ -211,6 +212,7 @@ const words = createWords(host, {
   linkTo, asItCame,
   onPull: pull,
   onTrouble: () => go(onIt(trouble(aim.made))),
+  onFewer: () => { pull('answers', PULL.answers.start); move = null; if (focus.keyed()) frame.slider.focus({ preventScroll: true }); },
   onNeed: what => (what === 'next' ? serve(true, whoComes(visit.helped, batch, x => serves(x.id, waitAt(x.n, aim.made, changeIn(aim.made))).met)) : serve(what === 'take')),
   onPart: layer_ => go(onIt(LAYERS.findIndex(p => p.id === layer_))),
   onAct: a => act(a),
@@ -243,7 +245,7 @@ let goes = false;
 const leaveAsk = () => { const l = trail.last(); if (goes) return; if (l && !l.ask && l.address === here().address) { goes = true; trail.back(); } else { trail.step(); question.show(null); } };
 const caption = host.querySelector('.caption');
 host.querySelector('.foot').after(caption);   // with the keys one comes from the slider right to what is said of it, and to the way back
-frame.keepOff([caption, document.querySelector('.calls')]);
+frame.keepOff([caption, caption.querySelector('.keeps'), document.querySelector('.calls')]);
 const here = () => (aim.up ? onStack(aim.open, aim.deep, aim.made) : standing(aim.zoom, aim.level, follow, aim.made));
 /* the ways of drawing a place that are built in a machine, by its number: the stack, and what is inside it there */
 const builtAt = (p, made) => [STACK, ...LEVEL_IDS.filter(l => has(of(`${p.id}/${l}`, made)))];
@@ -327,7 +329,7 @@ function closeTo(id, hit = null) {
 function besideStory(cut) {
   const [W, H] = size;
   if (words.isOpen() && cut) return cut;
-  return small() ? [10, 60, W - 10, H * 0.43] : [92, 96, W - storyWide(W) - 104, H - 70];   // the layers' names have stepped back (kit/style.css)
+  return lying() ? [10, 40, W * 0.5 - 6, H - 20] : small() ? [10, 60, W - 10, H * 0.43] : [92, 96, W - storyWide(W) - 104, H - 70];   // the layers' names have stepped back (kit/style.css)
 }
 const storyWide = W => (W > 1240 ? 430 : 340);
 const came = arrived();
@@ -655,24 +657,25 @@ function tellStory(dt, { telling, held }) {
 /* the page's room for the picture: under the question and over the caption, clear of the names; while reading, its plate.
    At the whole stack the pile stands left of the middle, for the story has its column beside it */
 let floor = 0, lowest_ = 0, foundAt = '', words_ = 0;   // floor: where the picture ends. At one address it only ever gives way: were it to follow every line that comes and goes, the picture would move under the hand that changed them
-const small = () => size[0] <= 900, midOf = open => (small() ? size[0] / 2 : mix(size[0] * 0.385, size[0] / 2, open));
+const small = () => size[0] <= 900, lying = () => small() && size[1] <= 480 && size[0] > size[1] * 1.3, midOf = open => (small() ? size[0] / 2 : mix(size[0] * 0.385, size[0] / 2, open));
 /* the words at a layer hang from one line, with room under them for what is said once a hand has changed something (kit/did.js): that comes there, and nothing over it moves */
 function hang(H, stands) {
   const high = q => { const e = caption.querySelector(q); return e.hidden ? 0 : e.offsetHeight; }, waits_ = frame.races() && !high('.did'), at = small()
     ? H - frame.controls() - (high('.did') ? 1 : 10) - (waits_ ? Math.max(0, (H < 760 ? 76 : 87) - high('.lead')) : 0)
     : H - 92 - (waits_ ? Math.max(12, 88 - high('.lead') - high('.telling')) : 0), top = Math.round(at - caption.offsetHeight);
-  words_ = stands ? Math.min(words_, top) : top;
+  words_ = lying() ? 40 : stands ? Math.min(words_, top) : top;
   document.body.style.setProperty('--words', `${words_}px`); document.body.classList.add('hangs');
 }
 function roomFor(open, { read, ask, plate: cut, sight }) {
   const [W, H] = size, place = foundAt && V('made') !== aim.made ? foundAt : `${here().address}|${W}|${H}`;
   if (open > 0.5) hang(H, place === foundAt && stay > 0.5);
-  const foot = caption.getBoundingClientRect().top;
+  const foot = lying() ? H - 58 : caption.getBoundingClientRect().top;   // a phone that lies on its side has the picture at the left and all words at the right (kit/style.css)
   lowest_ = place === foundAt && stay > 0.5 ? Math.min(lowest_, foot) : foot;   // in the first moments the words of the place before may still stand there
   foundAt = place;
   floor = floor ? floor + (lowest_ - floor) * 0.12 : lowest_;
   const pile = small() ? [84, 44, W - (comes_() ? 30 : 8), floor - 8] : [midOf(0) - W * 0.24, 14, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40, 126, W - 6, floor - 8] : [205, 128, W - 205, floor - 14];
   if (!small()) plate[3] = Math.min(plate[3], H - 346);   // room for what is said once a hand has changed something, so that the picture stays where it is under it
+  if (lying()) { pile.splice(0, 4, 92, 40, W * 0.5 - (comes_() ? 24 : 6), H - 8); plate.splice(0, 4, 46, 84, W * 0.5 - 8, floor); }
   const look = pile.map((v, i) => mix(v, plate[i], open));
   const into = (from, c, by) => { if (!c) return from; const pad = Math.min(c[2] - c[0], c[3] - c[1]) * 0.05; return from.map((v, i) => mix(v, c[i] + (i < 2 ? pad : -pad), by)); };
   return into(into(look, cut, read), sight, ask);
@@ -726,7 +729,7 @@ if (c.down && c.front > c.first && c.front < c.last) { const i = Math.floor(c.fr
     stack.show({ ...view, of: c.of });
     if (w > 0.02) {
       const names = labelsOf(id, MACHINES[m].id), now = stack.timeOf(0) / 3.4 % 1;
-      for (const n of stack.names(i)) if (n.name !== 'caller' || asksIn(m)) labels.push(n.name === 'caller' ? { id: 'caller', text: whoIs(), is: 'does', do: () => (need.taken ? go(HOME) : serve(true)), at: n.at, w } : n.door ? { id: n.id, text: word(`${LAYERS[i + 1].id}.rail`), is: 'door', at: n.at, w } : { id: n.name, text: names[n.name].replace(/\{(\w+)\}/g, (_, k) => numbers[k]), at: n.at, down: n.down, w });
+      for (const n of stack.names(i)) if (n.name !== 'caller' || asksIn(m)) labels.push(n.name === 'caller' ? { id: 'caller', text: whoIs(), is: 'does', do: () => serve(!need.taken), at: n.at, w } : n.door ? { id: n.id, text: word(`${LAYERS[i + 1].id}.rail`), is: 'door', at: n.at, w } : { id: n.name, text: names[n.name].replace(/\{(\w+)\}/g, (_, k) => numbers[k]), at: n.at, down: n.down, w });
       if (id === 'mind') stack.wordsOn(i).forEach((at, j) => labels.push({ id: 'words', text: word(`mind.words.${'abcdefgh'[j]}`), is: 'token', on: true, at, w: j < 7 || (now > 0.8 && now < 0.97) ? w : 0 }));
     }
     const pins = labels.map(l => ({ ...l, px: stage.project(...l.at) })), ends = LAYERS.map((_, k) => stack.cornersOf(k).map(c => stage.project(...c) ?? [0, 0]));
@@ -789,7 +792,7 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   const center = [f.center[0] * near, mix(focusAt(span), f.center[1], near), f.center[2] * near];
   /* the question stands above the picture, so the picture leaves it room, most of all where it is tall */
   const { read, ask, cut, sight } = aside, away = 1 - (1 - read) * (1 - ask), above = (1 - away) * mix(0.05, 0.17, smooth(0.5, 0.56, zoom) * smooth(0.68, 0.62, zoom));
-  const [W, H] = size, c = cut ?? [0, 0, W, H], fitted_ = b => Math.max(0.5, wideOf() / Math.min(b[2] - b[0], (b[3] - b[1]) / 0.7));
+  const [W, H] = size, c = cut ?? [0, 0, lying() ? W * 0.52 : W, H], fitted_ = b => Math.max(0.5, wideOf() / Math.min(b[2] - b[0], (b[3] - b[1]) / 0.7));
   let fit = mix(1, read ? fitted_(c) : 1, read);
   if (sight) fit = 1 / mix(1 / fit, 1 / (1.22 * fitted_(sight)), ask);   // it gets smaller as evenly as its frame does, with a little air round it at last
   /* seen from above, moving the aim down moves nothing on the page; where the page is tall and its foot full of words the picture is moved itself */
@@ -805,7 +808,7 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   /* one adder takes the room the words leave it, with its names at its right */
   const inset = [8, 8, -8, -8];
   const roomOf = (beside = 168) => {   // beside: the pixels its names take at its right, on the plate of the page
-    const foot = roomFor(1, { read: 0, ask: 0 })[3], page = small() ? [36, 142, W - 18, foot] : [255, 172, W - 170, foot], p = aside.plate, edge = p && (p[2] - p[0]) * 0.03, names = p && (small() ? edge * 1.5 : Math.max(beside === 168 ? edge * 8 : 0, beside));
+    const foot = roomFor(1, { read: 0, ask: 0 })[3], page = lying() ? [46, 84, W * 0.5 - 8, H - 58] : small() ? [36, 142, W - 18, foot] : [255, 172, W - 170, foot], p = aside.plate, edge = p && (p[2] - p[0]) * 0.03, names = p && (small() ? edge * 1.5 : Math.max(beside === 168 ? edge * 8 : 0, beside));
     const held = p ? page.map((v, i) => mix(v, p[i] + [edge, edge, -names, -edge][i], read)) : page;
     return sight ? held.map((v, i) => mix(v, sight[i] + inset[i], ask)) : held;
   };
@@ -905,7 +908,7 @@ function tick(now) {
   if (wanted && !question.now() && here().address === wanted.address && stoodAt === wanted.address) { if (closeTo(wanted.id) || spotsNow().length) wanted = null; }
   if (!close) closer.show(null);
   words.tellThing(words.isOpen() ? close : null);
-  dials.set('near', close && !question.now() ? 1 : 0);
+  dials.set('near', close && !question.now() && !after ? 1 : 0);   // whoever goes on from a question does not see the last story again
   carry.tick(dt, V('near'), !!wanted || !!close);
   steer();
   dials.set('heat', follow && !aim.up ? 1 : 0);
@@ -962,7 +965,7 @@ function tick(now) {
   words.betting(!!bet && c.address === bet.at, !!bet?.moved);
   words.rests((up > 0.5 || which) && Object.values(changes(MACHINES[which].id)).includes(c.place));   // where a hand can bring a line about the problem, its room is there before
   const mine_ = !!which || moved().includes(sliderAt(c.address));   // here stands the slider that changed it, so here it can be put back, inside too
-  words.trouble(mine_ || up > 0.5 || here_.layer === problem || changed().includes(c.place) ? { changed: !which && changed().includes(c.place), here: !whole && here_.layer === problem, layer: word(`${LAYERS[problem].id}.rail`), why: word(`${which ? MACHINES[which].id : 'lab.frame'}.${limit}`), rule: up > 0.5 && ruleOf(limit) && word(`lab.without.ask.${ruleOf(limit)}`), wanted: lawless ? null : wantedAt(which, set.answers, limit, changeIn(which)), gone: lawless && { is: word(`lab.without.${lawless}`), kind: word(`lab.without.kind.${lawless}`) }, whole, home: mine_, ...(up > 0.5 || which || changed().includes(c.place) ? answerTo(which, limit, whole || here_.layer === problem, calling) : { other: null }) } : null);
+  words.trouble(mine_ || up > 0.5 || here_.layer === problem || changed().includes(c.place) ? { changed: !which && changed().includes(c.place), here: !whole && here_.layer === problem, many: !whole && !need.taken && sliderAt(c.address) !== 'answers' && set.answers > 1 ? set.answers : null, layer: word(`${LAYERS[problem].id}.rail`), why: word(`${which ? MACHINES[which].id : 'lab.frame'}.${limit}`), rule: up > 0.5 && ruleOf(limit) && word(`lab.without.ask.${ruleOf(limit)}`), wanted: lawless ? null : wantedAt(which, set.answers, limit, changeIn(which)), gone: lawless && { is: word(`lab.without.${lawless}`), kind: word(`lab.without.kind.${lawless}`) }, whole, home: mine_, ...(up > 0.5 || which || changed().includes(c.place) ? answerTo(which, limit, whole || here_.layer === problem, calling) : { other: null }) } : null);
   { const { ways, own = 1, lent } = whole && which === BENEATH ? experiment() : {}; words.experiment(ways && !building ? { own, ways, answers: set.answers, high: set.high, lent } : null); }
 
   /* stay at a place a little, and the browser keeps that you have been there */
@@ -985,7 +988,7 @@ function tick(now) {
   const did = changed().length > 0, mineAt = changed(), eye = differs(), gathered = up < 1 ? 1 : smooth(0, 1, open), of_ = A?.of ?? Array(COUNT).fill(which), ends = A?.ends ?? null, column = ends && !small() ? Math.max(...LAYERS.map((_, i) => stage.project(...stack.edgeOf(i))?.[0] ?? 0)) + (comes_() ? 92 : 54) : null, stuck = of_.findIndex((m, i) => trouble(m) === i && (V('made') === aim.made ? m === which : true));
   spine.update({ gathered, ends, foot: floor, column: column !== null && W - column > 250 ? column : null, at: up > 0.5 ? deep : next === undefined ? k : k + clamp((zoom - LAYERS[k].zoom) / (next - LAYERS[k].zoom), 0, 1), problem: stuck, there: !whole && here_.layer === stuck, show: (1 - Math.min(1, Math.max(read, ask * 1.5) * 3)) * smooth(0.55, 1, V('apart')), width: up > 0.5 || level > 2.5 ? '' : wide(B.span), wires, named: open < 0.5 ? (eye.length ? eye : named ?? overPlate) : null, active: A?.active ?? null, ways: beside_, takes: LAYERS.map((p, i) => (eye.includes(i) ? { ...takesNow(p.id, eyed), new: true } : { ...takesNow(p.id, of_[i]), new: MACHINES[of_[i]].changes.includes(p.id) || (!of_[i] && mineAt.includes(p.id)), mine: changed(of_[i]).includes(p.id) })) });
   const stands_ = sliderAt(c.address), what = tries ?? stands_ ?? 'supply';
-  frame.setControl({ none: !tries && !stands_, races: what === 'answers' || MACHINES.some(m => what in changes(m.id)), moved: changed(which).length > 0, elsewhere: changed(which).length > 0 && !moved(which).includes(what), several: moved(which).includes('share') || waits[which].share > 1 || (whole && waits.some(w => w.share > 1)), what, v: set[what], beside: [untouched, ...waits.slice(1)], changed: did && withWhat(moved(), set), note: (whole ? moved(which).length > 1 : moved(which).length > 0 && !moved(which).includes(what)) ? null : PULL[moved(which).includes(what) ? what : move && move.made === which && moved(which).includes(move.k) ? move.k : moved(which).at(-1) ?? what].tells?.(waits[which], answer) ?? null, unreal: !!lawless, work: what !== 'answers' && set.answers > 1 ? set.answers : 0, dare: id => (lawless || building || calling ? null : dared(id, which, what !== 'answers', whole || moved(which).includes(what) || !changed(which).length)), runs: { today: did && which && !whole ? null : untouched, changed: did ? waits[0] : null, ...Object.fromEntries(MACHINES.slice(1).map((m, i) => [m.id, !whole && !which && (did || up <= 0.5) ? null : { ...waits[i + 1], altered: moved(i + 1).length > 0 }])) }, which: which ? MACHINES[which].id : did ? 'changed' : 'today', left: column, gathered });
+  frame.setControl({ none: !tries && !stands_, races: what === 'answers' || MACHINES.some(m => what in changes(m.id)), moved: changed(which).length > 0, elsewhere: changed(which).length > 0 && !moved(which).includes(what), several: moved(which).includes('share') || waits[which].share > 1 || (whole && waits.some(w => w.share > 1)), what, v: set[what], beside: inReal, changed: did && withWhat(moved(), set), note: (whole ? moved(which).length > 1 : moved(which).length > 0 && !moved(which).includes(what)) ? null : PULL[moved(which).includes(what) ? what : move && move.made === which && moved(which).includes(move.k) ? move.k : moved(which).at(-1) ?? what].tells?.(waits[which], answer) ?? null, unreal: !!lawless, work: what !== 'answers' && set.answers > 1 ? set.answers : 0, dare: id => (lawless || building || calling ? null : dared(id, which, what !== 'answers', whole || moved(which).includes(what) || !changed(which).length)), runs: { today: did && which && !whole ? null : untouched, changed: did ? waits[0] : null, ...Object.fromEntries(MACHINES.slice(1).map((m, i) => [m.id, !whole && !which && (did || up <= 0.5) ? null : { ...waits[i + 1], altered: moved(i + 1).length > 0 }])) }, which: which ? MACHINES[which].id : did ? 'changed' : 'today', left: column, gathered });
   /* what one word takes here: at the whole stack the column says it, and where there is no room for one, for the layer that
      moves; go to a layer or into it, and its line comes along */
   const teller = !whole ? here_.layer ?? null : small() ? A?.active ?? null : null;
@@ -1009,7 +1012,7 @@ function tick(now) {
   }
   if (stands && !bet && (askedAt !== `${c.place} ${doing}` || (short && isLong(asksNow)))) { askedAt = `${c.place} ${doing}`; asksNow = askAt(c.place, doing, visit.heard, short); visit.heard = again(visit.heard, asksNow); save(visit); }
   if (asksNow !== fetched) { fetched = asksNow; question.ready(asksNow); }
-  frame.setQuestion(whole || building ? null : asksNow, whole || building ? null : bet, !lawless && !!bet?.key.endsWith(`.${limit}`), stands ? (1 - Math.min(1, read * 2)) * (1 - Math.min(1, near * 2.5)) * (question.mine() ? 1 : 1 - Math.min(1, ask * 4.5)) : 0);
+  frame.setQuestion(whole || building ? null : asksNow, whole || building ? null : bet, !lawless && !!bet?.key.endsWith(`.${limit}`), stands && !after && c.address === here().address ? (1 - Math.min(1, read * 2)) * (1 - Math.min(1, near * 2.5)) * (question.mine() ? 1 : 1 - Math.min(1, ask * 4.5)) : 0);
   document.body.style.setProperty('--read', read.toFixed(3));
   /* while the picture is on its way between plates the words step aside, and stand again where it stops */
   const way = up > 0 && !still ? Math.max(Math.sin(Math.PI * open), Math.abs(Math.sin(Math.PI * deep)) * (open === 1 ? 1 : 0)) : 0;

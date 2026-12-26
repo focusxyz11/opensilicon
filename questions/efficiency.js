@@ -11,7 +11,7 @@ const H = hands('efficiency', { cheaper: 2, appetite: 1, passed: 1, limit: 2.4 }
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
 export default {
   engine, two: true, better: null,
-  get start() { H.begin(); return [0.36, H.s.turn % 3 === 2 ? 0.95 : 0.66]; },
+  get start() { const kept = H.begin(); if (kept) return kept; return [0.36, H.s.turn % 3 === 2 ? 0.95 : 0.66]; },
   input: (u, v) => { const s = H.state(u, v); return { cheaper: s.cheaper, appetite: s.appetite, passed: s.passed, limit: Math.min(MOST, s.limit) }; },
   read: (o, say, i) => {
     const away = o.values.away > 0.004, dear = o.values.price > 1 / i.cheaper + 0.01;
@@ -53,7 +53,7 @@ export default {
     g.box(px, py, w, high / 2, P.hot, 0.07); g.box(px, py + high / 2, w, high / 2, P.accent, 0.08); g.line([[px, py + high / 2], [px + w, py + high / 2]], P.quiet, 1, [6, 5]);
     g.line(along(t => t), up ? P.hot : P.ink, 2, [3, 5], 0.6);
     g.line(along(t => Math.min(t, i.limit)), up ? P.hot : P.ink, 2.8);
-    if (wide) { lab(px + 12, py + 10, say('labels.more')); lab(px + 12, py + high - 24, say('labels.less')); }
+    if (high > 68) { const m = wide ? 10 : 5; lab(px + (wide ? 12 : 8), py + m, say('labels.more')); lab(px + (wide ? 12 : 8), py + high - m - 14, say('labels.less')); }   // in a very low chart the line would run through them
     h.way(px + w / 2 - (wide ? 0 : 8), py + high + 7, say('labels.cheaper'), 'lowwires/real.supply', 'c');
     const end = [X(8), Y(wantOf(1 / 8, i.appetite, i.passed))], least = 1 - i.passed * 7 / 8;
     h.hold('appetite', { at: end, by: [0, high / 40], to: ([, y], st) => { if (least > 0.97) return; const f = 0.5 - (y - py) / high, t = Math.exp(f * 2 * (f > 0 ? HIGH : DEEP)); st.appetite = clamp(Math.log(t * 8) / -Math.log(least), LEAST, HUNGRIEST); } });

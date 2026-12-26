@@ -14,7 +14,7 @@ const grey = l => [mix(84, 214, l), mix(87, 206, l), mix(94, 190, l)], HOT = [20
 /* the worlds it is opened in: every second one has gold in it */
 export const WORLDS = [[0, 91], [1, 47], [0, 54], [1, 43]];
 export const START = [26, 60, 72, 80, 86];
-const H = hands('build', { parts: START, mended: [], raw: 0, dot: 0, tap: null }, (u, v, s) => { s.parts = START.map((n, k) => Math.round(mix(FIRST * (n / FIRST) ** (0.3 + 0.7 * v), FIRST * GOAL ** ((k + 1) / (LINE - 1)), u))); s.mended = []; });
+const H = hands('build', { parts: START, mended: [], raw: 0, dot: 0, tap: null, dab: null }, (u, v, s) => { s.parts = START.map((n, k) => Math.round(mix(FIRST * (n / FIRST) ** (0.3 + 0.7 * v), FIRST * GOAL ** ((k + 1) / (LINE - 1)), u))); s.mended = []; });
 /* what the line under the challenge says is missing, once the page has said its own */
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
 
@@ -45,6 +45,7 @@ export function handed(made, k) {
   for (const [id, what] of made[k].how) if (what === 'wrong') { const a = PLAN[id].w * PLAN[id].h; all += a; if (made[k - 1].how.get(placeIn(id, made[k - 1].parts)) === 'wrong') down += a; }
   return all ? down / all : 0;
 }
+let at0 = [0, 0];   // where the hand was put down
 const hung = [];   // where each was when it was taken
 
 export default {
@@ -85,18 +86,21 @@ export default {
     });
 
     /* what the hand finds: a machine, to pull; and on it what is wrong, to mend */
+    const TURNS = 8, thumb = wide ? 13 : 20, onDot = p => o.made.some((_, k) => k && Math.hypot(p[0] - X(k) - q / 2, p[1] - Y[k]) < thumb);
     const pull = (st, k, d) => { st.raw = pulled(k, hung[k], d); st.dot = hung[k] + reach(k, hung[k], d); st.parts = st.parts.map((n, j) => (j === k - 1 ? partsAt(st.raw, k) : n)); };
     o.made.forEach((m, k) => {
       if (!k) return;
-      const at = [X(k) + q / 2, topOf(m.parts, k)], to = ([, y], st) => pull(st, k, y - hung[k]);
+      const at = [X(k) + q / 2, topOf(m.parts, k)], to = ([, y], st) => { const d = y - hung[k]; if (!wide && !st.dab && !d) st.dab = { red: onDot(at0) ? meant(marked, at0, 14) : null, was: st.parts, pulls: false }; if (st.dab && Math.abs(d) >= TURNS) st.dab.pulls = true; pull(st, k, d); };
       if (grip !== k) hung[k] = at[1];
-      h.hold(`m${k}`, { at, on: [X(k) - 4, Y[k] - (wide ? 12 : 20), q + 8, q + (wide ? 16 : 24)], by: [0, step(k, m.parts)], to });
+      h.hold(`m${k}`, { at, on: [X(k) - 4, Y[k] - (wide ? 12 : 20), q + 8, q + (wide ? 16 : 24)], near: p => { at0 = p; return p[0] >= X(k) - 4 && p[0] <= X(k) + q + 4 && p[1] >= Y[k] - (wide ? 12 : 20) && p[1] <= Y[k] + q + 4; }, by: [0, step(k, m.parts)], to });
     });
-    const pad = wide ? 1.5 : 14, thumb = wide ? 13 : 20, toMend = marked.filter(e => e.what !== 'better').map(e => ({ ...e, dead: e.what === 'wrong' && !o.made[e.k].works })), onDot = p => o.made.some((_, k) => k && Math.hypot(p[0] - X(k) - q / 2, p[1] - Y[k]) < thumb);   // the dot comes before what lies under it
+    const pad = wide ? 1.5 : 14, toMend = marked.filter(e => e.what !== 'better').map(e => ({ ...e, dead: e.what === 'wrong' && !o.made[e.k].works }));
     const nearest = p => { const e = onDot(p) ? null : meant(marked, p, pad); return e && `w${e.k}.${e.id}`; };
     const mend = (st, e) => { const is = st.mended.filter(([a, up]) => { let j = e.id; while (j >= 0 && j !== up) j = PLAN[j].up; return !(a === e.k + 1 && j === up); }); st.mended = is.length < st.mended.length ? is : e.dead ? st.mended : [...st.mended, [e.k + 1, e.id]].slice(-HANDS); };   // in a machine that builds nothing a mend would change nothing: there red is no more than the machine, to be pulled, and shows where it came from
     /* a finger finds what is red from further off than a mouse does, and so may mean the machine: if it goes on up or down (TURNS), it pulls that, and nothing was mended */
-    const TURNS = 8, touch = e => ([, y], st) => {
+    /* the dot comes before what lies under it, for a pull; but a finger that only touches it means the red there, which is mended as it lets go */
+    if (!h.held && h.s.dab) { const { red, was, pulls } = h.s.dab; h.s.dab = null; if (red && !pulls) { h.s.parts = was; mend(h.s, { ...red, dead: red.what === 'wrong' && !o.made[red.k].works }); setTimeout(() => dispatchEvent(new Event('resize'))); } }
+    const touch = e => ([, y], st) => {
       const t = st.tap;
       if (!t) { st.tap = { k: e.k, y, was: st.mended, pulls: false, from: 0 }; mend(st, e); return; }
       const d = y - t.y;
