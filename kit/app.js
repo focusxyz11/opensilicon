@@ -726,7 +726,7 @@ if (c.down && c.front > c.first && c.front < c.last) { const i = Math.floor(c.fr
     stack.show({ ...view, of: c.of });
     if (w > 0.02) {
       const names = labelsOf(id, MACHINES[m].id), now = stack.timeOf(0) / 3.4 % 1;
-      for (const n of stack.names(i)) if (n.name !== 'caller' || asksIn(m)) labels.push(n.name === 'caller' ? { id: 'caller', text: whoIs(), is: 'does', do: () => (need.taken ? go(HOME) : serve(true)), at: n.at, w } : n.door ? { id: n.id, text: word(`${LAYERS[i + 1].id}.rail`), is: 'door', at: n.at, w } : { id: n.name, text: names[n.name].replace(/\{(\w+)\}/g, (_, k) => numbers[k]), at: n.at, down: n.down, w });
+      for (const n of stack.names(i)) if (n.name !== 'caller' || asksIn(m)) labels.push(n.name === 'caller' ? { id: 'caller', text: whoIs(), is: 'does', do: () => serve(!need.taken), at: n.at, w } : n.door ? { id: n.id, text: word(`${LAYERS[i + 1].id}.rail`), is: 'door', at: n.at, w } : { id: n.name, text: names[n.name].replace(/\{(\w+)\}/g, (_, k) => numbers[k]), at: n.at, down: n.down, w });
       if (id === 'mind') stack.wordsOn(i).forEach((at, j) => labels.push({ id: 'words', text: word(`mind.words.${'abcdefgh'[j]}`), is: 'token', on: true, at, w: j < 7 || (now > 0.8 && now < 0.97) ? w : 0 }));
     }
     const pins = labels.map(l => ({ ...l, px: stage.project(...l.at) })), ends = LAYERS.map((_, k) => stack.cornersOf(k).map(c => stage.project(...c) ?? [0, 0]));
@@ -905,7 +905,7 @@ function tick(now) {
   if (wanted && !question.now() && here().address === wanted.address && stoodAt === wanted.address) { if (closeTo(wanted.id) || spotsNow().length) wanted = null; }
   if (!close) closer.show(null);
   words.tellThing(words.isOpen() ? close : null);
-  dials.set('near', close && !question.now() ? 1 : 0);
+  dials.set('near', close && !question.now() && !after ? 1 : 0);   // whoever goes on from a question does not see the last story again
   carry.tick(dt, V('near'), !!wanted || !!close);
   steer();
   dials.set('heat', follow && !aim.up ? 1 : 0);
@@ -1009,7 +1009,7 @@ function tick(now) {
   }
   if (stands && !bet && (askedAt !== `${c.place} ${doing}` || (short && isLong(asksNow)))) { askedAt = `${c.place} ${doing}`; asksNow = askAt(c.place, doing, visit.heard, short); visit.heard = again(visit.heard, asksNow); save(visit); }
   if (asksNow !== fetched) { fetched = asksNow; question.ready(asksNow); }
-  frame.setQuestion(whole || building ? null : asksNow, whole || building ? null : bet, !lawless && !!bet?.key.endsWith(`.${limit}`), stands ? (1 - Math.min(1, read * 2)) * (1 - Math.min(1, near * 2.5)) * (question.mine() ? 1 : 1 - Math.min(1, ask * 4.5)) : 0);
+  frame.setQuestion(whole || building ? null : asksNow, whole || building ? null : bet, !lawless && !!bet?.key.endsWith(`.${limit}`), stands && !after && c.address === here().address ? (1 - Math.min(1, read * 2)) * (1 - Math.min(1, near * 2.5)) * (question.mine() ? 1 : 1 - Math.min(1, ask * 4.5)) : 0);
   document.body.style.setProperty('--read', read.toFixed(3));
   /* while the picture is on its way between plates the words step aside, and stand again where it stops */
   const way = up > 0 && !still ? Math.max(Math.sin(Math.PI * open), Math.abs(Math.sin(Math.PI * deep)) * (open === 1 ? 1 : 0)) : 0;
