@@ -2,7 +2,7 @@
    stands in and the first year one looks back to; the engine draws the line through what was seen and carries it on, and it
    turns hot where it parts from the chips that came. Click the other cloud to foresee that. Past the last chip nobody can
    judge, and the line is the visitor's own to bend. */
-import foresee, { FIRST, KINDS, LAST } from '../engines/foresee.js';
+import foresee, { FIRST, KINDS, LAST, LEAST } from '../engines/foresee.js';
 import { CHIPS_BY_YEAR as BY } from '../engines/data/chips.js';
 import { figure } from '../engines/data/facts.js';
 import { runEngine } from '../engines/contract.js';
@@ -13,7 +13,7 @@ const END = 2040, HERE = [2022.2, figure('nvidia-h100', 'transistors').value * 1
 const stand = (s, y) => { const end = y > last - 0.4, now = end ? LAST : clamp(Math.round(y), 1975, last - 1); if (!end) s.bend = null; s.now = now; };
 const H = hands('moore', { now: 2005, from: 1989, which: null, bend: null }, (u, v, s) => { s.bend = null; s.from = 1989 + Math.round(20 * (v - 0.5)); stand(s, 1975 + 47 * u - (s.turn % 2 ? 2 : 0)); });
 /* why it is not twenty years: the line parts from the chips, or there are none left to judge it by, or none at all: that wins nothing either */
-const lost = (o, say) => { if (typeof document !== 'undefined') queueMicrotask(() => { const e = document.querySelector('.ask-verdict'), text = o.yours ? say('labels.yours') : o.parts ? say('labels.parted', { year: String(Math.floor(o.parts.year)) }) : say(o.at ? 'labels.ends' : 'lost'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; }); };
+const lost = (o, say) => { if (typeof document !== 'undefined') queueMicrotask(() => { const e = document.querySelector('.ask-verdict'), text = o.yours ? say('labels.yours') : o.parts ? say('labels.parted', { year: String(Math.floor(o.parts.year)) }) : o.at ? say('labels.ends') : o.values.seen < LEAST ? say('labels.bare', { n: whole(o.values.seen) }) : say('lost'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; }); };
 /* no engine for the years that nobody has made: any line there is the visitor's own, and is said to be */
 const run = i => { const o = runEngine(foresee, { now: i.now, from: i.from, which: i.which }), yours = i.now >= LAST, slope = yours && i.bend !== null ? i.bend : o.values.doubles; return { ...o, yours, slope, passes: !yours && o.passes, to: y => o.at(LAST) * 2 ** (slope * (y - LAST)) }; };
 export default {
@@ -24,7 +24,7 @@ export default {
     /* a number and its name are one phrase, whatever happens */
     const n = 1 / o.slope, years = whole(Math.floor(o.values.held)), seen = whole(o.values.seen); lost(o, say);
     const pace = !o.at ? [say('labels.none'), 'few'] : n > 0 && n < 60 ? [say('labels.years', { n: n.toFixed(1) }), 'doubles'] : [say('labels.never'), 'never'];
-    const first = o.yours ? [big(o.to(END)), KINDS[i.which], false, { y: String(END) }] : [say(years === '1' ? 'labels.year' : 'labels.years', { n: years }), 'held', !o.passes];
+    const first = o.yours ? [big(o.to(END)), KINDS[i.which], false, { y: String(END) }] : [say(years === '1' ? 'labels.year' : 'labels.years', { n: years }), 'held', !!o.parts && !o.passes];
     return { reads: [first, pace], score: null, said: o.yours ? say('labels.yours') : say('labels.right', { years, seen }) };
   },
   draw: H.draw((g, o, say, i, h) => {
@@ -48,7 +48,8 @@ export default {
       else {
         const band = (a, b, tone) => { c.save(); c.globalAlpha = 0.1; c.fillStyle = tone; c.beginPath(); [[a, 3], [b, 3], [b, 1 / 3], [a, 1 / 3]].forEach(([y, k], n) => c[n ? 'lineTo' : 'moveTo'](X(y), Y(at(y) * k))); c.fill(); c.restore(); };
         band(i.now, end, P.ink); g.line(piece(i.now, end), P.ink, 2.4);
-        if (o.parts) { g.line(piece(end, 2041), P.hot, 2.2, [6, 6], 0.85); g.line([[X(o.parts.year), Y(at(o.parts.year))], [X(o.parts.year), Y(o.parts.middle)]], P.hot, 1.6); g.dot(X(o.parts.year), Y(at(o.parts.year)), 4.5, P.hot); } else g.line(piece(end, 2041), P.warm, 2.2, [7, 5]);
+        if (o.passes) g.line(piece(end, 2041), P.quiet, 2, [6, 6], 0.7);   // twenty years were asked for: what comes after them is no fault
+        else if (o.parts) { g.line(piece(end, 2041), P.hot, 2.2, [6, 6], 0.85); g.line([[X(o.parts.year), Y(at(o.parts.year))], [X(o.parts.year), Y(o.parts.middle)]], P.hot, 1.6); g.dot(X(o.parts.year), Y(at(o.parts.year)), 4.5, P.hot); } else g.line(piece(end, 2041), P.warm, 2.2, [7, 5]);
       }
       c.restore();
       /* past the last chip: the hand has the end of the line */

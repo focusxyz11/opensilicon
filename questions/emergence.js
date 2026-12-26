@@ -10,7 +10,7 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (
 const page = typeof window !== 'undefined', narrow = () => page && innerWidth < 720, still = page && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* the visits: [how far the shores lie apart, the fields, how many parts at first and at most, their reach at first and at
    most]. In each field the light can be brought across, and by no single pull */
-const VISITS = { wide: [[LONG, [542, 761], 50, 80, 0.095, 0.2], [1.8, [843, 36], 24, 48, 0.12, 0.25]], narrow: [[SHORT, [239, 133], 20, 40, 0.085, 0.2], [SHORT, [490, 420], 14, 28, 0.12, 0.28]] };
+const VISITS = { wide: [[LONG, [542, 761], 50, 80, 0.095, 0.196], [1.8, [843, 417], 24, 48, 0.12, 0.25]], narrow: [[SHORT, [437, 333], 20, 40, 0.085, 0.188], [SHORT, [263, 418], 14, 28, 0.12, 0.25]] };
 const visit = turn => { const [across, fields, few, most, near, far] = VISITS[narrow() ? 'narrow' : 'wide'][turn % 2]; return { across, field: fields[(turn >> 1) % 2], few, most, near, far }; };
 const H = hands('emergence', { reach: 0.095, parts: 50, moved: {} }, (u, v, s) => { const { most, far } = visit(s.turn); s.reach = mix(NEAR, far, u); s.parts = Math.round(mix(LEAST, most, v)); });
 const DARK = [216, 212, 200], LIT = [242, 208, 153], BRIGHT = '253, 238, 212', EDGE = 0.07, tone = t => `rgb(${DARK.map((d, k) => Math.round(mix(d, LIT[k], t)))})`;
@@ -44,7 +44,7 @@ export default {
     }
     const over = o.arrives && o.at.some((p, k) => p[0] >= i.across - i.reach && shown[k].glow > 0.7);
     far = still ? +o.arrives : mix(far, over ? 1 : 0, 1 - Math.exp(-dt / 0.3)); if (Math.abs(far - (o.arrives ? 1 : 0)) > 0.01) moving = true;
-    const landed = o.arrives && (still || far > 0.55); if (landed !== there) { there = landed; if (landed) setTimeout(() => dispatchEvent(new Event('resize'))); }   // all is said anew
+    const landed = o.arrives && (still || over || far > 0.55); if (landed !== there) { there = landed; if (landed) setTimeout(() => dispatchEvent(new Event('resize'))); }   // all is said anew
     if (!o.passes) wave = -1; else if (wave < 0) wave = still ? 1 : 0; if (o.passes && wave < 1 && far > 0.6) wave = Math.min(1, wave + dt / 2.2); if (o.passes && wave < 1) moving = true;
     if (moving) h.ease('again', ++tick);
 
@@ -71,8 +71,9 @@ export default {
     h.hold('reach', { at: knob, by: [2, 0], to: ([x], s) => { s.reach = clamp((x - m.x) / S, NEAR, FAR); } });
     const to = p => { if (Math.hypot(p[0] - knob[0], p[1] - knob[1]) < 18) return -1; let a = -1, d = Math.max(20, R); for (let k = 0; k < n; k++) { const q = Math.hypot(p[0] - shown[k].x, (p[1] - shown[k].y) / (R > 20 ? tilt : 1)); if (q < d) { d = q; a = k; } } return a; };
     for (let k = 0; k < n; k++) h.hold(`part${k}`, { at: [shown[k].x, shown[k].y], near: p => to(p) === k, by: [S / 40, S * tilt / 40], to: ([x, y], s) => { s.moved = { ...s.moved, [k]: [clamp((x - x0) / S, 0, i.across), clamp((y - y0) / S / tilt, EDGE, 1 - EDGE)] }; } });
+    if (n < all) lab(rx + all * pitch, ry + 13, say(all - n > 1 ? 'labels.more' : 'labels.last', { n: whole(all - n) }), 'r');
     g.knob(gate, ry); g.knob(...knob);
-    if (page) saying(say(!there ? (i.need > 1 ? 'labels.two' : 'lost') : o.weak.length ? 'labels.breaks' : 'labels.dear'), !there);
+    if (page) saying(say(!there ? (!o.arrives && o.values.lit === n ? 'labels.all' : i.need > 1 ? 'labels.two' : 'lost') : o.weak.length > 1 ? 'labels.each' : o.weak.length ? 'labels.only' : 'labels.dear'), !there);
     h.way(B.x, high - 24, say('labels.gates'), 'blocks/stack.adder');
     h.way(B.x + B.w, high - 24, say('labels.sums'), 'mind/stack.layers', 'r');
   })
