@@ -5,7 +5,11 @@
 import { runEngine } from '../engines/contract.js';
 import run, { madeAs, FEWEST, MOST, WHERE, START, PIECES } from '../engines/made.js';
 import { FITS } from '../engines/wait.js';
-import { experiment, keepOwn, keepUse, visitorsOwn } from '../kit/visit.js';
+import { experiment, keepOwn, keepUse, needKept, visitorsOwn } from '../kit/visit.js';
+import { createNeed } from '../kit/need.js';
+import { needOf, serves } from '../lab/needs.js';
+import { waitAt } from '../lab/numbers.js';
+import { HIGHEST, LOWEST } from '../engines/warm.js';
 import { lapOf, TODAY } from '../engines/lap.js';
 
 const el = (tag, cls = '', text = '') => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
@@ -14,9 +18,11 @@ const put = (e, k, v) => { if (e[k] !== v) e[k] = v; }, whole = v => Math.round(
 export function createMaking({ scene, redo, frame, say }) {
   /* what was made on an earlier visit goes on from there; and what is made now is the lab's third machine (kit/visit.js) */
   const set = scene.set, was = visitorsOwn(); if (was.ways) set.ways = was.ways;
-  set.answers = experiment().answers ?? set.answers;   // and as many answers as were asked for in the lab
+  set.answers = experiment().answers ?? set.answers; set.high = experiment().high ?? set.high;   // and as many answers as were asked for in the lab, and piled as high
+  /* somebody it is built for (lab/needs.js) came along from the lab: how many ask is theirs then, and what can be set in its place is how high the memory is piled */
+  const kept = needKept(), who = kept?.taken && needOf(kept.who) ? kept.who : null, needs = createNeed(() => {}); let foot = 0; if (who) set.answers = needOf(who).n; frame.append(needs.layer);
   /* whatever a hand changes here goes along to the lab: the machine, and for how many answers it was judged. Looking and reading change nothing */
-  const by_ = change => { change(); if (set.where) keepOwn({ ways: set.ways, own: set.where === 2 ? 1 : 0 }); keepUse({ answers: set.answers }); };
+  const by_ = change => { change(); if (set.where) keepOwn({ ways: set.ways, own: set.where === 2 ? 1 : 0 }); keepUse({ answers: set.answers, high: set.high }); };
   const panel = el('section', 'knobs making'), knobs = {}, won = new Set();
   const knob = (id, min, max, step) => {
     const row = el('label'), head = el('span', 'knob-head'), value = el('output'), input = el('input');
@@ -25,7 +31,7 @@ export function createMaking({ scene, redo, frame, say }) {
     head.append(el('b', '', say(`adds.${id}`)), value); row.append(head, input); panel.append(row);
     knobs[id] = { row, input, value };
   };
-  knob('answers', 1, FITS, 1); knob('ways', FEWEST, MOST, 32);
+  knob('answers', 1, FITS, 1); knob('high', LOWEST, HIGHEST, 1); knob('ways', FEWEST, MOST, 32);
   /* who makes that chip */
   const by = el('p', 'by'), makers = WHERE.map((w, i) => { const b = el('button', '', say(`adds.by.${w}`)); b.type = 'button'; b.addEventListener('click', () => by_(() => { set.where = i; })); by.append(b); return b; });
   panel.append(by);
@@ -40,6 +46,8 @@ export function createMaking({ scene, redo, frame, say }) {
   const now = () => ({ ...set, ...line() });
   return {
     panel, set,
+    /* how it serves them, over the picture, where else the question stands; none while it is being made */
+    tell(on) { needs.tell(null, who && on ? { who, ...serves(who, set.where ? waitAt(set.answers, 2, { ways: set.ways, own: set.where === 2 ? 1 : 0, high: set.high }) : waitAt(set.answers, 1)) } : null); if (who && on) foot = needs.layer.offsetTop + needs.layer.offsetHeight + 8; return !!who; }, foot: () => foot,
     /* where the adders are let go */
     drop(v) { scene.hold(null); by_(() => { set.where = v > 0.5 ? (set.where || 2) : 0; }); },
     /* while it is read of: first how the two are joined, then both ways of making it, the one after the other */
@@ -56,8 +64,9 @@ export function createMaking({ scene, redo, frame, say }) {
     judge(small) {
       const input = now(), r = runEngine(run, input), m = madeAs(input), where = WHERE[set.where], same = JSON.stringify(redo.state) === JSON.stringify(TODAY);
       if (r.passes) won.add(`${where}${set.answers > 16 ? '+' : ''}`);
-      for (const [k, v] of Object.entries({ answers: whole(set.answers), ways: say('adds.each', { ways: whole(set.ways) }) })) put(knobs[k].value, 'textContent', v);
-      knobs.ways.row.classList.toggle('idle', !set.where);
+      for (const [k, v] of Object.entries({ answers: whole(set.answers), high: say('adds.piled', { n: set.high }), ways: say('adds.each', { ways: whole(set.ways) }) })) put(knobs[k].value, 'textContent', v);
+      for (const k of ['ways', 'high']) knobs[k].row.classList.toggle('idle', !set.where);
+      knobs.answers.row.hidden = !!who; knobs.high.row.hidden = !who && set.high === LOWEST;
       makers.forEach((b, i) => b.setAttribute('aria-pressed', String(i === set.where)));
       const all = v => v * set.answers, most = Math.max(m.words, m.inMemory, m.today.words), mem = m.inMemory * set.answers * m.today.machines, many = Math.max(m.perWafer, mem, m.today.perWafer);
       show(rows.today.a, all(m.today.words), all(most), false); show(rows.today.c, m.today.perWafer, many, false);

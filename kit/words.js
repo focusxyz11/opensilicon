@@ -110,7 +110,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   /* and beside it another machine: the one that is an answer to it, asked as a question */
   const other = button('other', '', () => { if (performance.now() - turned < 900) return; acted = performance.now(); onMachine(Number(other.dataset.to)); }); let turned = -1e4, acted = -1e4;   // turned: when it came to mean something else right after it was used; the second press of a quick hand was not meant for that
   /* the machine the visitor made, as it is asked for now; and a link that brings it to somebody else */
-  const made = el('p', 'made-as'), madeIs = el('span'), share = button('share', word('lab.made.link'), async () => { const to = linkTo(made_); try { await navigator.clipboard.writeText(to); share.textContent = word('lab.made.copied'); } catch { history.replaceState(history.state, '', to); share.textContent = word('lab.made.above'); } });
+  const made = el('p', 'made-as'), madeIs = el('span'), send = async (b, e) => { const to = linkTo(e); try { await navigator.clipboard.writeText(to); b.textContent = word('lab.made.copied'); } catch { history.replaceState(history.state, '', to); b.textContent = word('lab.made.above'); } }, share = button('share', word('lab.made.link'), () => send(share, made_));
   const came = button('share', '', asItCame);
   let made_ = null, yoursNow = null, saidName = '';
   made.hidden = true; share.setAttribute('aria-live', 'polite'); made.append(madeIs, ' ', came, ' ', share);
@@ -124,7 +124,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   telling.append(tellMuch, ' ', tellOf);
   const did = createDid(onPart);   // what the last move did
   const mineIs = el('p', 'lead mine-is'); mineIs.hidden = true;
-  const needs = createNeed(onNeed); host.append(needs.layer);   // whoever needs a machine (lab/needs.js)
+  const needs = createNeed((what, b, e) => (what === 'send' ? send(b, e) : onNeed(what))); host.append(needs.layer);   // whoever needs a machine (lab/needs.js)
   now.append(name, lead, mineIs, did.e, needs.home);
   const clock = el('p', 'clock'), clockDot = el('i'), clockWords = el('span');
   clock.append(clockDot, clockWords);

@@ -93,10 +93,11 @@ body.fab.whole .time { left: var(--col); translate: none; width: 344px; bottom: 
 .counts :is(.this, .now) :is(th, b) { color: var(--ink); font-weight: 600; }
 .counts :is(.this, .now) i { background: var(--accent); }
 .counts :is(.this, .now) .less i { background: var(--heat); }
+.knobs label[hidden] { display: none; }
 body.fab.making .caption { bottom: 112px; width: min(740px, 100% - 700px); }
 body.fab.making .acts { gap: 2px 24px; }
 body.fab.making .time { width: min(560px, 100% - 800px); }
-body.fab.making .dare { width: min(720px, 100% - 560px); font-size: 25px; }
+body.fab.making .dare, body.fab .calls { width: min(720px, 100% - 560px); font-size: 25px; } body.fab .calls { top: 20px; }
 body.fab.lining .caption { bottom: 128px; width: min(780px, 100% - 620px); }
 body.fab.lining .dare { width: min(720px, 100% - 460px); }
 /* over two pictures of one moment: what each shows, and the way to it alone */
@@ -178,7 +179,7 @@ body.fab.near .stand, body.fab.near .side, body.fab.near .house.doer { visibilit
   body.fab.making .caption .madeso { display: none; }
   body.fab.making .time { width: calc(100% - 40px); bottom: 202px; }
   body.fab.making .time p { display: none; }
-  body.fab.making .dare { width: calc(100% - 32px); font-size: 20px; }
+  body.fab.making .dare, body.fab .calls { width: calc(100% - 32px); font-size: 20px; } body.fab .calls { top: 48px; }
   .fab .laps { left: 12px; right: 12px; bottom: 96px; }
   .laps p { gap: 0 12px; font-size: 13px; }
   body.fab.lining .caption { bottom: 216px; width: calc(100% - 32px); }

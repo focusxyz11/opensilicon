@@ -307,6 +307,12 @@ test('a visit by mouse: a story, a question, the page, and Back from each, witho
         /* a machine that comes by a link says whose it is where one arrives, and leaves the place to its words when one has gone on */
         await page.goto(`${server.url}?made=own-928-27-4#package-stack-beneath`); await until(() => window.__lab?.ready && !document.querySelector('.made-as').hidden && /928/.test(document.querySelector('.made-as').textContent));
         await page.evaluate(() => window.__lab.be('chip/stack~beneath')); await until(() => document.querySelector('.made-as').hidden);
+        /* and whom it is for goes along: by the link, into the fab, where the pile stands in the place of their number, and back */
+        await page.goto(`${server.url}?made=own-544-14-4&for=library#stack-beneath`); await until(() => window.__lab?.ready && /sent to you/.test(document.querySelector('.needs').innerText) && document.querySelectorAll('.needs .ok').length === 2);
+        await page.goto(`${server.url}fab/#beneath-works`); await until(() => window.__fab?.ready && document.querySelectorAll('.calls:not([hidden]) .ok').length === 2 && getComputedStyle(document.querySelector('.dare')).opacity === '0');
+        assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.knobs.making label')].filter(l => l.offsetWidth).map(l => l.querySelector('input').min)), ['4', '128']);
+        await page.evaluate(() => { const i = document.querySelector('.knobs.making label:not([hidden]) input'); i.value = 8; i.dispatchEvent(new Event('input')); }); await until(() => document.querySelectorAll('.calls .ok').length === 1);
+        await page.goto(`${server.url}#package-stack-beneath`); await until(() => window.__lab?.ready && document.querySelectorAll('.calls:not([hidden]) .ok').length === 1);
       }
       await page.close();
     }

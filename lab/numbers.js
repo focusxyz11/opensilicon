@@ -88,8 +88,8 @@ const addsNumbers = () => {
    today's line, and how warm the piles get */
 const degrees = t => `${Math.round(t)} °C`;
 const beneathNumbers = (answers, high = LOWEST, ways = visitorsOwn().ways ?? MOST) => {
-  const { own = 1 } = visitorsOwn(), today = lapOf(LINE), more = high / LOWEST, m = madeAs({ ...START, where: own ? 2 : 1, ways, line: today.parts.line.days, houses: today.days - today.parts.line.days }), now = waitAt(answers, 2, { high, ways }), below = m.silicon - m.today.silicon;
-  return { waysBeneath: ways.toLocaleString('en-US'), waysDrawn: String(Math.round(ways / 24)), piecesBeneath: String(PIECES * more), controlsBeneath: `${Math.round(100 * controls(ways))}%`, wafersBeneath: String(Math.round(m.machines * m.silicon / (m.today.silicon + below * more))), wafersToday: String(Math.round(m.today.machines)), eachBeneath: aSecond(now.words), timesArea: (below * more / m.today.silicon).toFixed(1).replace(/\.0$/, ''),
+  const { own = 1 } = visitorsOwn(), today = lapOf(LINE), more = high / LOWEST, m = madeAs({ ...START, where: own ? 2 : 1, ways, high, line: today.parts.line.days, houses: today.days - today.parts.line.days }), now = waitAt(answers, 2, { high, ways });
+  return { waysBeneath: ways.toLocaleString('en-US'), waysDrawn: String(Math.round(ways / 24)), piecesBeneath: String(PIECES * more), controlsBeneath: `${Math.round(100 * controls(ways))}%`, wafersBeneath: String(Math.round(m.machines)), wafersToday: String(Math.round(m.today.machines)), eachBeneath: aSecond(now.words), timesArea: ((m.silicon - m.today.silicon) / m.today.silicon).toFixed(1).replace(/\.0$/, ''),
     hottest: degrees(now.hottest), warmOften: degrees(OFTEN), warmMost: degrees(MOST_WARM), ...underNumbers(ways, own) };
 };
 /* under one of its banks (engines/under.js): what one reading takes, what one takes in memory that adds, how many answers make up for it, and how many one reading serves */

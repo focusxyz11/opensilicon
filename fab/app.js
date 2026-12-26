@@ -582,7 +582,7 @@ function draw(nowMs) {
   frame.style.setProperty('--said', (seen * (room_ === 'line' ? sinceLine : 1 - smooth(0, 0.6, dials.value('twin') - 1))).toFixed(3));
   frame.style.setProperty('--col', `${small() ? 20 : W0 * 0.589}px`);
   caption.style.left = whole ? `${midOf()}px` : '';
-  { const on = into > 1 && room_ === 'adds'; document.body.classList.toggle('making', on); off(making_.panel, !on); }
+  { const on = into > 1 && room_ === 'adds'; document.body.classList.toggle('making', on); off(making_.panel, !on); if (!on) making_.tell(false); }
   let A = null;
   if (into < 2) A = drawStack(dt, { into, cur, hold: into > 1 });
   for (const [k, sc] of Object.entries(scenes)) if (into <= 1 || room_ !== k) sc.group.visible = false;
@@ -707,13 +707,13 @@ function drawScene(dt, under) {
   stack.group.visible = spot.group.visible = pile.group.visible = false; sc.group.visible = true;
   kit.applyStyle(STYLE, 0); stage.setStyle({ ...STYLE, shadow: 0.34 });
   kit.bevel.value = 0.3; kit.heat.value = 0;
-  const invents = room_ === 'adds', f = sc.update(w, { dt, still: still(), small: small(), flow: invents ? making_.flow() : 0 }), foot = invents ? room.adds : sc.say ? room.said : room.spot, tilt = f.tilt + dials.value('tilt'), wide = W0 / H0, by = 1.12 * Math.max(1, 1.45 / wide), r = invents ? { on: 0, top: room.addsDare, wide: W0, aside: 0 } : region(), across = small() ? W0 * 0.9 : invents ? W0 - 460 : mix(W0 - 420, r.wide - 24, r.on);
+  const invents = room_ === 'adds', f = sc.update(w, { dt, still: still(), small: small(), flow: invents ? making_.flow() : 0 }), foot = invents ? room.adds : sc.say ? room.said : room.spot, tilt = f.tilt + dials.value('tilt'), wide = W0 / H0, by = 1.12 * Math.max(1, 1.45 / wide), r = invents ? { on: 0, top: Math.max(room.addsDare, making_.foot()), wide: W0, aside: 0 } : region(), across = small() ? W0 * 0.9 : invents ? W0 - 460 : mix(W0 - 420, r.wide - 24, r.on);
   const fit = (w, h) => 1.12 * Math.max((f.high * Math.cos(f.tilt) + f.deep * Math.sin(f.tilt)) * H0 / (by * Math.max(120, h)), f.broad * H0 / (by * w)), span = fit(across, foot - r.top);
   stage.setCamera(leanNow(dt, seat({ span: span * (1 + 0.35 * smooth(0, 1, under)), center: [f.side ?? 0, f.mid, 0], tilt: Math.max(0.05, tilt), turn: f.turn + dials.value('turn'), shade: 0.9, aside: [r.aside, (r.top + foot) / 2 / H0 - 0.5] }, fit, across, foot - r.top)));
   if (running && dials.value('t') === dials.target('t')) running = false;
   tellScene(w.i, w.p, sc.way.ids);
   put(slider, 'value', String(dials[holds ? 'target' : 'value']('t')));
-  off(stand, true); off(time, false); off(tray, true); off(dare, !invents || !!openNow()); document.body.classList.remove('piling');
+  off(stand, true); off(time, false); off(tray, true); { const for_ = making_.tell(room_ === 'adds' && invents && !openNow() && !page.isOpen()); off(dare, !invents || !!openNow() || for_); } document.body.classList.remove('piling');
   for (const l of labels) l.style.opacity = 0;
   for (const [f, b] of floorNames) { b.remove(); floorNames.delete(f); }
   tellWords(sc.names?.() ?? []);
