@@ -16,7 +16,7 @@ import { createUnder, view as viewUnder } from '../beneath/index.js';
 import { createField, view as viewField } from '../flows/index.js';
 
 const K = 6.4e5, FLOAT = 5e5;        // drawn: nm of the city for the width of a digit, and how high over the city it lies
-const PALE = { bed: '#c5c1b8', step: '#cdc9c0', gate: '#d3cfc5', zero: '#d5d0c6', ink: '#8f8d88' };   // what stands still, the quieter the less it does
+const PALE = { bed: '#c5c1b8', step: '#cdc9c0', gate: '#d3cfc5', zero: '#d5d0c6', ink: '#8f8d88', nought: '#625f59', one: '#ffffff' };   // what stands still, the quieter the less it does
 const TICK = 0.15;                   // drawn: seconds a gate takes, at the highest voltage
 export const WAYS = [[1023, 1], [21845, 10922], [1969, 57]];   // sums it does by itself until a hand sets one: a long carry, none, a few short ones
 const FIRST = 2.2, HOLD = 5;         // seconds until the second number comes in, and that the answer is left standing
@@ -31,9 +31,9 @@ const GATES = [[0, -1.05], [-0.24, -0.6], [0.24, -0.6], [0, -0.13], [0.22, LANE]
 /* where a picture stands on the page, so that all of it is seen: in the room [x0, y0, x1, y1] that the words leave it, near
    `middle`, `most` wide and at least `least`. The narrower it is, the further apart its rows may stand, for a finger. Gives
    the camera's span, the middle of the picture on the page (at), and deep, how far apart the rows stand.
-   unit: how many pixels a span is (kit/app.js); flat: how tall it is against its width, as it is seen; broad: how broad */
-function lay([x0, y0, x1, y1], { most, least, middle, unit }, flat, broad) {
-  const high = Math.max(1, y1 - y0), wide = Math.max(least, Math.min(x1 - x0, most, high / (flat * 0.85))), deep = Math.max(0.85, Math.min(1.7 - 0.58 * smooth(340, 700, wide), high / (wide * flat)));
+   tall: how far apart at most; unit: how many pixels a span is (kit/app.js); flat: how tall it is against its width, as it is seen; broad: how broad */
+function lay([x0, y0, x1, y1], { most, least, middle, unit }, flat, broad, tall = 1.7) {
+  const high = Math.max(1, y1 - y0), wide = Math.max(least, Math.min(x1 - x0, most, high / (flat * 0.85))), deep = Math.max(0.85, Math.min(mix(tall, 1.7 - 0.58 * smooth(340, 700, wide), smooth(340, 460, wide)), high / (wide * flat)));
   return { span: broad * unit / wide, wide, deep, at: [wide > x1 - x0 ? (x0 + x1) / 2 : Math.max(x0 + wide / 2, Math.min(x1 - wide / 2, middle)), (y0 + y1) / 2] };
 }
 
@@ -43,6 +43,8 @@ function createOne(stage, kit) {
   group.visible = false;
   const y = 0.12, key = (x, z, on) => at(x - HALF, x + HALF, y, y + mix(0.1, 0.42, on), z - 0.32, z + 0.32), wire = (x, z0, z1) => at(x - 0.035, x + 0.035, y, y + 0.05, z0, z1);
   b.add('bed', ...at(LEFT - 0.35, RIGHT + 0.35, 0, y, -3.75, 3));
+  /* the digit on its tile, which lies so high (h): the two sides of a nought, and its two ends; as it turns to 1 the sides close into one stroke. However far apart the rows stand it is as tall as it should be, and larger where the tile is small */
+  const stroke = (x, z, on, h) => { const big = small ? 1.4 : 1, w = 0.15 * big * (1 - on), t = 0.27 * big / deep, e = small ? 0.055 : 0.032, f = e / deep, side = x => at(x - e, x + e, h, h + 0.03, z - t, z + t), end = z => (on > 0.97 ? null : at(x - w, x + w, h, h + 0.03, z - f, z + f)); return [side(x - w), side(x + w), end(z - t + f), end(z + t - f)]; };
   const steps = [], gates = [], wires = [], keys = [[], [], []], runs = [];
   for (let i = 0; i < DIGITS; i++) {
     const x = xOf(i);
@@ -55,10 +57,11 @@ function createOne(stage, kit) {
   for (let i = 0; i <= DIGITS; i++) keys[2].push(b.add('zero', ...key(xOf(i), OUT, 0)));
   const last = b.add('ink', ...wire(xOf(DIGITS), LANE, OUT));
   for (let i = 0; i < DIGITS; i++) runs.push(b.add('moves'));
+  const marks = keys.map(l => l.map(() => [0, 1, 2, 3].map(() => b.add('nought'))));
   const mesh = b.done(), heads = createBalls(stage, group, DIGITS, 'moves', 0.35);
 
   /* the two numbers; what every gate says from the tick they were put in; the tick it is now, and when each gate last changed */
-  let set = [0, 0], all = [follow(0, 0).at(-1)], from = 0, now = 0, seen = 0, mine = false, played = 0, stage_ = -1, pace = 1, asked = 1, deep = 1, small = false, scale = 0;
+  let set = [0, 0], all = [follow(0, 0).at(-1)], from = 0, now = 0, seen = 0, mine = false, played = 0, stage_ = -1, pace = 1, asked = 1, deep = 1, small = false, scale = 0, rest = 0;
   const when = new Float64Array(DIGITS * NANDS).fill(-1e3), high = keys.map(l => l.map(() => 0)), flips = new Uint16Array(DIGITS * NANDS);
   const says = () => all[Math.min(seen, all.length - 1)], done = () => seen >= all.length - 1, bit = (n, i) => Math.floor(n / 2 ** i) % 2;
   function put(a, c, anew = false) {
@@ -75,9 +78,9 @@ function createOne(stage, kit) {
   }
   /* by itself: nothing, one number, the other, and the answer is left standing for a while */
   function play(dt) {
-    played += dt;
+    played += dt; rest -= dt;
     const [a, c] = WAYS[Math.max(0, Math.floor(stage_ / 3)) % WAYS.length], ready = done() && now - from > all.length + 1;
-    if (stage_ < 0 || (stage_ % 3 === 2 && ready && played > HOLD)) { stage_ = stage_ < 0 ? 0 : stage_ + 1; played = 0; put(0, 0); }
+    if (stage_ < 0 || (stage_ % 3 === 2 && ready && played > HOLD && rest <= 0)) { stage_ = stage_ < 0 ? 0 : stage_ + 1; played = 0; put(0, 0); }
     else if (stage_ % 3 === 0 && ready && played > 0.9) { stage_++; played = 0; put(a, 0); }
     else if (stage_ % 3 === 1 && ready && played > FIRST) { stage_++; played = 0; put(a, c); }
     else if (!ready) played = Math.min(played, stage_ % 3 === 2 ? 0 : played);
@@ -109,6 +112,7 @@ function createOne(stage, kit) {
     keys.forEach((l, r) => l.forEach((k, i) => {
       const want = r < 2 ? bit(set[r], i) : i < DIGITS ? gate[i * NANDS + SUM] : gate[(DIGITS - 1) * NANDS + CARRY], v = high[r][i] += (want - high[r][i]) * ease;
       b.set(k, key(xOf(i), r < 2 ? ROWS[r] : OUT, v)); b.tint(k, 'zero', 'work', v * calm);
+      stroke(xOf(i), r < 2 ? ROWS[r] : OUT, v, y + mix(0.1, 0.42, v)).forEach((s, n) => { b.set(marks[r][i][n], s); b.tint(marks[r][i][n], small ? 'nought' : 'ink', 'one', v); });
       if (i < DIGITS) b.tint(wires[i][r], small ? 'bed' : 'ink', 'work', v * calm); else b.tint(last, 'ink', 'moves', v);
     }));
     gates.forEach((g, k) => { const t = now - when[k], lit = t < 0 ? 0 : Math.min(1, t * 3) * Math.exp(-t / 2.4); b.tint(g, small ? 'step' : 'gate', 'work', small ? lit * 0.5 : lit); });
@@ -146,15 +150,17 @@ function createOne(stage, kit) {
   const lit = (x0, x1, y0, y1, z0, z1) => { const p = placed(x0, y0, z0), q = placed(x1, y1, z1); return [p[0], q[0], p[1], q[1], p[2], q[2]]; };
   const keyBox = (row, i) => lit(xOf(i) - HALF, xOf(i) + HALF, y, y + mix(0.1, 0.42, high[row][i]), (ROWS[row] ?? OUT) - 0.32, (ROWS[row] ?? OUT) + 0.32), stepBox = (i, tall) => lit(xOf(i) - 0.45, xOf(i) + 0.45, y, y + tall, ...STEP);
   const digitOf = (row, i) => ({ digit: [row, i] }), onward = () => (small ? null : { go: 'gate/larger' });
-  /* what lies under the pointer. A digit is flipped by a click, and a step is the way on to its gates */
+  /* what lies under the pointer; while something does, no new sum begins. A digit is flipped by a click, the nearest one, and on
+     a narrow page from further off; a step is the way on to its gates */
   function pick(o, d, v) {
     const t = (group.position.y + 0.3 * K * scale - o[1]) / d[1], x = (o[0] + d[0] * t - group.position.x) / K / scale, z = (o[2] + d[2] * t - group.position.z) / K / scale / deep;
-    const i = [...Array(DIGITS + 1).keys()].find(k => Math.abs(x - xOf(k)) < 0.5);
-    if (i === undefined) return null;
+    const reach = small ? 0.9 : 0.5, off = k => Math.abs(x - xOf(k)), i = [...Array(DIGITS + 1).keys()].reduce((a, k) => (off(k) < off(a) ? k : a));
+    if (off(i) > reach || z < ROWS[0] - reach || z > OUT + reach) return null;
+    rest = HOLD;
     const worth = figure(2 ** i);
-    const row = ROWS.findIndex(r => Math.abs(z - r) < 0.5);
+    const row = z > ROWS[1] + reach ? -1 : z < (ROWS[0] + ROWS[1]) / 2 ? 0 : 1;
     if (row >= 0) return i < DIGITS ? { ...part('blocks', 'digit', { ...v, n: worth }), boxes: [keyBox(row, i)], proud: 0.02 * K, act: digitOf(row, i) } : null;
-    if (Math.abs(z - OUT) < 0.5) return { ...part('blocks', 'answer', { ...v, n: worth }), boxes: [] };
+    if (Math.abs(z - OUT) < Math.min(reach, 0.66)) return { ...part('blocks', 'answer', { ...v, n: worth }), boxes: [] };
     if (i === DIGITS || z < STEP[0] || z > STEP[1]) return null;
     if (Math.abs(z - LANE) < 0.2 && says()[i * NANDS + CARRY]) return { ...part('blocks', 'carry', v), boxes: [] };
     return { ...part('blocks', 'step', v), boxes: [stepBox(i, 0.02)], proud: 0.02 * K, act: onward() };
@@ -186,7 +192,7 @@ let stood = 0, far = { deep: 1 }, idea = null;
 const back = () => smooth(2.03, 2.97, stood), to = (x, y, v) => x.map((p, i) => mix(p, y[i], v));
 export function view(room, how) {
   if (how.made) return [viewBank, viewUnder, viewField][how.made - 1](room, how);
-  const a = lay(room, how, 0.304, BED[2] * K * 1.075), t = back();
+  const a = lay(room, how, 0.304, BED[2] * K * 1.075, 2.5), t = back();
   far = lay([room[0], room[1] + 26, ...room.slice(2)], how, FLAT, BROAD * round(BED).n * K);   // its names stand over it
   const { n, x, z } = round(BED, a.deep, far.deep), span = Math.exp(mix(Math.log(a.span), Math.log(far.span), t));
   return { ...a, span, center: to([BED[0] * K, FLOAT, BED[1] * K * a.deep], [(x - 0.7 * n) * K, FLOAT, z * K], (span - a.span) / (far.span - a.span)), tilt: mix(1.12, 0.98, t), turn: 0, at: to(a.at, far.at, t) };
