@@ -1,6 +1,6 @@
 /* One drawing, one wafer of copies; the same copies again as a crowd, each set down when its slowest signal arrives. The
-   hand holds the tick, the crowd, which more voltage makes faster, and the cut round the wafer; and any one copy can be
-   followed from one picture into the other. Another wafer each time it is opened. */
+   hand holds the tick, the crowd, which more voltage makes faster, and the cut round the wafer; and one copy is followed from
+   one picture into the other, so that it is seen that both show the same ones: first the slowest, then whichever is touched. Another wafer each time it is opened. */
 import engine, { FASTER, WAFERS } from '../engines/wafer.js';
 import { hands } from '../kit/hands.js';
 import { pct, times, whole } from '../kit/say.js';
@@ -27,10 +27,10 @@ export default {
     g.line([[x0, base + 1], [x0 + w, base + 1]], P.faint);
     g.box(X(o.tick), top - 6, x0 + w - X(o.tick), base - top + 6, P.hot, 0.07);
     /* the one that is followed, in both */
-    const one = o.copies.find(k => k.i * 100 + k.j === h.s.one), other = spots.find(e => e[0] === one), mark = one ? (one.time > o.tick ? P.hot : P.accent) : null;
-    if (one) { const [x, y] = at(one); g.frame(x - 1.5, y - 1.5, s + 3, s + 3, mark, 2.5); if (other) { g.ring(other[1] + q / 2, other[2] + q / 2, Math.max(8, q), mark, 2.2); g.line([[x + s / 2, y + s / 2], [other[1] + q / 2, other[2] + q / 2]], mark, 1, [2, 5], 0.55); } }
-    const whom = p => o.copies.find(k => { const [x, y] = at(k); return p[0] >= x && p[0] < x + s && p[1] >= y && p[1] < y + s; }), which = p => spots.find(e => Math.abs(p[0] - e[1] - q / 2) <= q / 2 + 1 && Math.abs(p[1] - e[2] - q / 2) <= q / 2 + 1)?.[0];
-    h.hold('one', { on: [wx, wy, d, d], near: p => !!whom(p), press: (st, p) => { const k = whom(p) ?? o.copies[(o.copies.indexOf(one) + 1) % o.copies.length], id = k.i * 100 + k.j; st.one = st.one === id ? null : id; }, at: null });
+    const one = o.copies.find(k => k.i * 100 + k.j === h.s.one) ?? o.copies.reduce((a, k) => (!k.out && k.time > a.time ? k : a), { time: 0 }), other = spots.find(e => e[0] === one), mark = one.time > o.tick ? P.hot : P.accent;
+    { const [x, y] = at(one); g.frame(x - 1.5, y - 1.5, s + 3, s + 3, mark, 2.5); if (other) { g.ring(other[1] + q / 2, other[2] + q / 2, Math.max(8, q), mark, 2.2); g.line([[x + s / 2, y + s / 2], [other[1] + q / 2, other[2] + q / 2]], mark, 1, [2, 5], 0.55); } }
+    const whom = p => o.copies.find(k => { const [x, y] = at(k); return p[0] >= x && p[0] < x + s && p[1] >= y && p[1] < y + s; });
+    h.hold('one', { at: [at(one)[0] + s / 2, at(one)[1] + s / 2], on: [wx, wy, d, d], near: p => !!whom(p), jumps: true, by: [s, s], to: (p, st) => { const k = whom(p); if (k) st.one = k.i * 100 + k.j; } });
     const mid = X(o.middle * later);
     h.hold('crowd', { at: [mid, base], on: [mid - w * 0.17, top + (base - top) * 0.3, w * 0.34, base - top - (base - top) * 0.3 + 26], to: ([x], st) => { const t = LO + (x - x0) / w * (HI - LO); st.volts = clamp((o.middle * i.volts ** 0.7 / t) ** (1 / 0.7), 0.8, 1.35); }, by: [w / 90, 0] });
     g.knob(mid, base + 1);
@@ -41,8 +41,9 @@ export default {
     /* where the tick has to go, until it is there */
     if (i.clock < FASTER) { const goal = X(1 / FASTER); g.line([[goal, top - 6], [goal, base + 1]], P.accent, 1.2, [3, 6], 0.7); if (tick - goal > (wide ? 74 : 48)) lab(goal, top - 26, say('labels.goal', { n: FASTER }), 'c', false, P.accent); }
     g.handle([[tick, top - 8], [tick, base + 1]]);
+    if (!wide) g.box(tick - 28, top - 30, 56, 20, '#f5f2eb', 0.9);   // here the line to the chip that is followed would run through its name
     lab(tick, top - 26, say('labels.tick'), 'c', true);
-    lab(x0, base + 12, say('labels.early')); lab(x0 + w, base + 12, say('labels.late'), 'r');
-    h.way(cx, wide ? wy - 26 : B.y - 8, say('labels.wafer'), 'gate/stack.switch', 'c');
+    lab(x0, base + 12, say('labels.early')); lab(x0 + w, base + 12, say('labels.late'), 'r'); lab(clamp(mid, x0 + 95, x0 + w - 85), base + 12, say('labels.same'), 'c');
+    h.way(cx, wide ? wy - 26 : B.y - 8, say('labels.wafer', { n: o.copies.length }), 'chip/real.chip', 'c');
   })
 };

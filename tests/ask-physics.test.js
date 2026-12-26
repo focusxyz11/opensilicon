@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { runEngine } from '../engines/contract.js';
 import rule from '../engines/rule.js';
 import sums, { COMMON, STREAMS, asInput, towards } from '../engines/sums.js';
+import wafer, { WAFERS } from '../engines/wafer.js';
 import { AT, START } from '../questions/physics.js';
 import { FIRST, oneAt } from '../questions/nature.js';
 
@@ -24,5 +25,13 @@ test('a river of currents: neither a calmer world nor more current is enough alo
     assert.ok(!wins(AT, Array(STREAMS).fill(1)), 'all of the current alone');
     for (let b = 0; b < 8; b++) assert.ok(!wins(AT, towards(START, (value ^ (1 << b)) / 255 * STREAMS)), `one click, bit ${b}`);
     assert.ok(wins(0.1, [1, 1, 1, 1, 0, 0]) && wins(0.1, Array(STREAMS).fill(0.94)) && wins(0.11, Array(STREAMS).fill(1)), 'four strong ones, six weaker ones, or more shaking');
+  }
+});
+
+test('every wafer: a faster tick, a faster crowd or a smaller cut alone is not enough; a little voltage and a cut, or much voltage, is', () => {
+  for (let w = 0; w < WAFERS; w++) {
+    const wins = i => runEngine(wafer, { wafer: w, ...i }).passes;
+    for (let k = 0; k <= 30; k++) assert.ok(!wins({ clock: 1.15 + 0.01 * k }) && !wins({ volts: 0.8 + 0.55 * k / 30 }) && !wins({ cut: 0.25 + 0.025 * k }));
+    assert.ok(wins({ clock: 1.15, volts: 1.3 }) && wins({ clock: 1.15, volts: 1.23, cut: 0.8 }) && wins({ clock: 1.2, volts: 1.35, cut: 0.9 }));
   }
 });
