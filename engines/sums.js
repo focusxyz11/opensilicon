@@ -6,7 +6,7 @@
 
 import { misread } from './signal.js';
 
-export const STREAMS = 9, COMMON = 0.25, LEAST = 0.1;   // the most currents; the least shaking that counts in the challenge; on another visit, the share of the shaking they have in common: ours
+export const STREAMS = 6, COMMON = 0.15, LEAST = 0.1;   // the most currents; the least shaking that counts in the challenge; on another visit, the share of the shaking they have in common: ours
 const KEYS = Array.from({ length: STREAMS }, (_, k) => `c${k + 1}`);
 export const asInput = streams => Object.fromEntries(KEYS.map((k, i) => [k, streams[i]]));
 
