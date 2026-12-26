@@ -133,7 +133,7 @@ test('the picture on the page is the picture itself: its knob is pulled beside t
       /* a number that is pulled in the text says it under its own paragraph, by keyboard too */
       await page.evaluate(() => document.querySelector('.claim[data-address="package/stack"] .n[data-k="road"]').focus());
       await page.keyboard.press('Shift+ArrowRight');
-      await until(() => document.querySelector('.page-did')?.previousElementSibling.querySelector('.n[data-k="road"]'));
+      await until(() => { const e = document.querySelector('.page-did'); return [e?.previousElementSibling, e?.nextElementSibling].some(p => p?.querySelector('.n[data-k="road"]')); });   // or over it, where the paragraph does not end in sight
       /* and another one, pulled by hand, stays under that hand although the first answer goes; none is said till it lets go */
       const other = page.locator('.claim[data-address="package/stack"] .n:not([data-k="road"])').first();
       await other.evaluate(e => { window.__lab.words.page.scrollTop += e.getBoundingClientRect().top - innerHeight * 0.7; });
