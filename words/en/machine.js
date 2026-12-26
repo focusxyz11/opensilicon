@@ -15,7 +15,7 @@ export default {
         'Each package could write alone, but it waits long for its memory. So several may share a word: each holds a part of every layer, with less to read. With {share}, a word comes {sooner}.',
         'Why not eight times as soon with eight? In every layer, each needs what the others found. So they meet twice, through [[four junctions|between]], and all wait for the last. Now that takes {talks} of 100 moments. Eight working alone write more in all.'
       ],
-      turn: 'Pull {share} up to eight. How much sooner does a word come, and where did the rest go?',
+      turn: 'Let more share a word, now {share}, up to eight. How much sooner does it come, and where did the rest go?',
       asks: [
         'How large is it?',
         'What is under a cooler?',
