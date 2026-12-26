@@ -6,7 +6,7 @@
      Cutaway           cut level through the middle sheets, seen from above; the neighbours rest
      Larger than life  the same with sizes bent, electrons filling and leaving the output wire
      Idea              two hills one after the other, two hills side by side, and the level between them, which is the bit
-   IBM's cell layouts are not published: the cell's wiring is drawn, on the lowest wiring layer's tracks. */
+   IBM's cells are not published: the wiring is drawn, on the lowest wiring layer's tracks. */
 
 import { V_TOP } from '../../engines/clock.js';
 import { sizesAt, lidBox, BARED } from '../switch/layout.js';
@@ -126,7 +126,7 @@ export function createGate(stage, kit, marks) {
   const beams = [0, 1].map(() => ({ bar: marks.block(group), feet: [marks.block(group), marks.block(group)] })), stems = marks.strokes(group, 4), LONG = [15, 25];
 
   [beams[1].bar, ...beams[1].feet].forEach(m => m.material.color.lerp(new THREE.Color('#ffffff'), 0.45));   // the one behind is paler: whose foot is whose
-  let lastLid = -1, level = 0, soft = 0, half = 0, hillsNow = [{}, {}];
+  let asked = [0, 0], lastLid = -1, level = 0, soft = 0, half = 0, hillsNow = [{}, {}];
   /* the hills input i presses on, [x, y] each; and the paper with its hills away */
   const feetOf = i => [[H1, H2][i], H3].map(x => [x, hillsNow[i].h1 === undefined ? HIGH : profileAt(x, hillsNow[i])]);
   const levelOf = x => profileAt(x, { supply: hillsNow[0].supply ?? V_TOP, level: soft, middle: half, h1: 0, h2: 0, h3: 0 });
@@ -137,7 +137,7 @@ export function createGate(stage, kit, marks) {
      height: the camera's, above what it looks at } */
   function update(state) {
     const { style } = state;
-    level = state.level;
+    level = state.level; asked = state.want;
     /* at Idea nothing moves until it is touched: as one came, or, straight from elsewhere, one input on and the other off, long settled */
     if (level <= 2.5) tipped = null;
     else if (!tipped) { tipped = was > 1.9 ? state.want.map(v => (v > 0.5 ? 1 : 0)) : [1, 0]; tilt = was > 1.9 ? [...state.on] : [1, 0]; if (was <= 1.9) for (let i = 0; i < 240; i++) { sim.step(1 / 60, tipped, 1); soft = sim.level(); half = sim.middle(); } }
@@ -302,10 +302,10 @@ export function createGate(stage, kit, marks) {
      strip that is off */
   const rests = on => { const dim = on.map(v => (level > 1 ? Math.round(12 * smooth(1.3, 1.9, level) * (1 - v)) / 12 * 0.72 : 0)); return { key: `gate${dim}`, of: (name, x, z) => (!isOurs(x, z) ? 1 : name === 'gate' ? dim[Math.abs(x) < 6 ? 0 : 1] : 0) }; };
 
-  /* where its things lie (kit/things.js). At Idea only the beams have an edge: a wire is a stretch of the paper */
+  /* where its things lie (kit/things.js); flip: the input the output hangs on just now */
   function spots(at = level) {
     const box = (id, name, boxes, act) => ({ id, name, boxes, at: middle(boxes), act }), round = (id, name, x) => ({ id, name, at: [x, levelOf(x), -LANE], r: 14 });
-    const flip = { flip: 0 }, w = parts, rail = b => within(b, [X_M - 160, X_M + 160, -1e3, 1e3, -1e3, 1e3]);
+    const flip = { get flip() { return asked[1] ? 0 : 1; } }, w = parts, rail = b => within(b, [X_M - 160, X_M + 160, -1e3, 1e3, -1e3, 1e3]);
     if (at > 2.5) {
       const own = box('beam', ['one', 'other'], [0, 1].flatMap(beamOf));   // with the hills, where a tip is seen
       return [{ ...own, boxes: [...own.boxes, [-80, 80, FOOT, HIGH + 18, -2 * LANE, 1]], entire: true, act: { ...tip(0), says: () => word('gate.does.tip') } }, round('output', 'wireReads', 7), round('groundRail', 'ground0', -61), round('supplyRail', 'supply1', 56)];
@@ -314,7 +314,7 @@ export function createGate(stage, kit, marks) {
       box('input', 'inputs', [w.copper[2], w.copper[3], w.contact[5], w.contact[6]]), box('output', 'out', [w.copper[4], w.contact[0], w.contact[1]]),
       box('groundRail', 'groundRail', [rail(w.copper[0]), w.contact[2]]), box('supplyRail', 'supplyRail', [rail(w.copper[1]), w.contact[3], w.contact[4]])
     ];
-    /* cut: the parts up to the cut, and the ink that stands for the wires over it */
+    /* cut: the parts up to the cut, and the ink of the wires over it */
     const s = sizesAt(at > 1.5 ? 1 : 0), y = lidHeight(s, 1), inked = l => l.map(b => flat(b, y)), end = SIZE.gatePitch / 2 - s.reach, row = z => [X_L - 11, X_R + 11, 0, y, z - s.side, z + s.side];
     const input = box('input', 'inputs', [...STRIPS.map(c => [c - s.half, c + s.half, 0, y, -36, ROW + 22]), ...inked(INPUTS.flat())], flip);
     if (at > 1.5) input.boxes.push(...[0, ROW].map(z => [...row(z).slice(0, 3), y + 5, ...row(z).slice(4)]), ...inked(OUTS));   // and what a flip sets going

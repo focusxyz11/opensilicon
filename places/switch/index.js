@@ -307,7 +307,7 @@ export function createSwitch(stage, kit) {
     /* at work, with both ends and those who cross between them: what a flip does is seen there */
     if (level > 1.5) gate.boxes.push([-geo.reach - geo.span, geo.reach + geo.span, 0, s.rise, -s.side, R * 2 + 0.6]);
     const parts = [gate, box('source', 'source', ['doped'], -P * 2, 0, { as: ['ends'] }), box('drain', 'drain', ['doped'], 0, P * 2), made.held('sheet', level < 1.5 ? 0 : 1), made.held('oxide', level < 1.5 ? 0 : 1), spacer, plug, box('silicon', null, 'silicon', -150, 150), copper];
-    return level < 1.5 ? parts : [...parts, { id: 'electrons', name: 'electrons', at: [-P, s.rise / 2, R], r: s.rise * 0.55 }, { id: 'heat', at: [geo.reach + 4, s.sheetsTop / 2 + 4, R], r: 26 }];
+    return level < 1.5 ? parts : [...parts, { id: 'electrons', name: 'electrons', at: [-P, s.rise / 2, R], r: s.rise * 0.55, act: flip }, { id: 'heat', at: [geo.reach + 4, s.sheetsTop / 2 + 4, R], r: 26 }];
   }
 
   /* the one switch the way down leads to, at true size, with what stands on its ends */
