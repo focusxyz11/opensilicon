@@ -5,12 +5,11 @@
 
 import { mix, smooth } from '../stack/parts.js';
 import { runEngine } from '../../engines/contract.js';
-import { SHEET } from '../../engines/guests.js';
-import gapLaw, { ATOMS, gapAt, HOT, ROOM } from '../../engines/gap.js';
+import gapLaw, { gapAt, HOT, ROOM } from '../../engines/gap.js';
 import { V_TOP } from '../../engines/clock.js';
 import { part, word } from '../../words/index.js';
 import { find } from '../../lab/atlas.js';
-import { celsiusOf, count, long, wideSay } from '../../lab/numbers.js';
+import { celsiusOf, long, wideSay } from '../../lab/numbers.js';
 import { crystal, view as real } from '../atom/index.js';
 import { fit } from './view.js';
 import { createFreed, EXTENT } from './freed.js';
@@ -30,7 +29,7 @@ export function createInside(stage, kit) {
   const heat = createHeat(stage, kit, group);
   const own = freed.net().atoms[freed.kinds().indexOf(1)];
   ['x', 'y', 'z'].forEach((k, i) => { there[i] -= own[k]; }); group.position.set(...there);   // the first guest of this crystal lies on that of the other
-  let level = 0, small = false, w = 0, begun = false, bar = null, close = null, px = 300, idea = 0, chosen = -1, quiet = -1;   // chosen, quiet: the guest and the silicon that carry a name
+  let level = 0, small = false, w = 0, begun = false, bar = null, close = null, px = 300, idea = 0, chosen = -1, quiet = -1, high = false;   // chosen, quiet: the guest and the silicon that carry a name; high: the floor is up where no name has room over it
 
   function begin() { heat.begin(); chosen = quiet = -1; freed.begin(); step.begin(); }
   function update({ zoom, level: l, dt, still, held, size = [1440, 900], unit = 800, room = [0, 0, ...size], small: phone = false, wider = 1, away = 0, close: near = null, set = {}, into = 1 }) {
@@ -74,8 +73,8 @@ export function createInside(stage, kit) {
     const v = law();
     if (isIdea()) return { on: v.share > 0.01, text: v.share > 0.5 ? word('atom.telling.metal') : word('atom.telling.rare', { wide: wideSay(v.wide) }) };
     const e = freed.told(), [n, h] = freed.running(), g = freed.count(1) + freed.count(2), many = (k, c) => word(`atom.telling.${k}${c === 1 ? 'One' : 'Many'}`, { n: c });
-    if (n && h) return { on: true, text: word('atom.telling.both', { electrons: many('electron', n), holes: many('hole', h), atoms: count(SHEET * ATOMS) }) };
-    if (n || h) return { on: true, text: word('atom.telling.free', { what: n ? many('electron', n) : many('hole', h), atoms: count(SHEET * ATOMS) }) };
+    if (n && h) return { on: true, text: word('atom.telling.both', { electrons: many('electron', n), holes: many('hole', h) }) };
+    if (n || h) return { on: true, text: word('atom.telling.free', { what: n ? many('electron', n) : many('hole', h) }) };
     return { on: false, text: !g ? word('atom.telling.pure', { atoms: long(v.atoms) }) : e.kept + e.open > 0.5 ? word('atom.telling.cold') : word('atom.telling.even') };
   }
   const nameHeat = () => ({ id: 'warmth', w, text: celsiusOf(heat.now()), at: world([bar.x, bar.y + 0.1, bar.z]) });
@@ -91,7 +90,8 @@ export function createInside(stage, kit) {
     if (!bar || w <= 0) return [];
     if (isIdea()) {
       const S = step.size, y = step.height();
-      return [nameHeat(), { id: 'held', w: w * smooth(0.95, 0.6, step.share()), text: word('atom.labels.held'), at: world([mix(...S.SEATS, 0.5), 0.13, -S.HALF + 0.1]) }, { id: 'road', w, text: word('atom.labels.road'), at: world([mix(...S.ROAD, 0.55), y + 0.1, -S.HALF + 0.1]) },
+      high = y / step.tall() > (high ? 3.2 : 3.8);
+      return [nameHeat(), { id: 'held', w: w * smooth(0.95, 0.6, step.share()), text: word('atom.labels.held'), at: world([mix(...S.SEATS, 0.5), 0.13, -S.HALF + 0.1]) }, { id: 'road', w, text: word('atom.labels.road'), down: high, at: world(high ? [mix(...S.ROAD, 0.72), y - 0.05, S.HALF] : [mix(...S.ROAD, 0.55), y + 0.1, -S.HALF + 0.1]) },
         ...step.marksAt().map(([id, at]) => ({ id: `is-${id}`, is: 'does', beside: true, on: true, w, text: word(`atom.solids.${id}`), at: world(at), do: () => step.set(SOLIDS[id]) }))];
     }
     const n = freed.net(), g = theGuest(), s = plain(), third = theThree(), e = freed.electrons().find(x => !x.to && x.guest === null), h = freed.holes().find(x => !x.taken && x.guest === null), on = i => { const p = n.atoms[i], down = n.bondsOf[i].some(b => n.bonds[b].z < p.z - 0.09); return { down, at: world([p.x, p.y, p.z + (down ? 0.06 : -0.06) * (close ? 1.4 : smooth(130, 170, px))]) }; };   // it stands where the ring is open: over an atom, or under one that has a bond behind it
