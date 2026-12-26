@@ -76,10 +76,12 @@ export function hands(id, first, dial) {
     c.addEventListener('touchstart', e => { if (held) e.preventDefault(); }, { passive: false });
     const go = p => { const q = [p[0] + from[0], p[1] + from[1]], t = things.find(t => t.name === held.name); t?.to?.([clamp(q[0], 0, c.clientWidth), clamp(q[1], 0, c.clientHeight)], s); };
     /* before kit's own hand: it goes on to draw, and to say what came of it */
+    let tap = null;   // what only answers a press, under a finger: whether that scrolls or presses is known when it lifts
     c.addEventListener('pointerdown', e => {
       const p = point(e), t = under(p);
-      keyed = false;
-      if (!t) { e.stopImmediatePropagation(); return; }
+      keyed = false; if (e.isTrusted) tap = null;
+      if (t?.press && e.pointerType === 'touch' && e.isTrusted) tap = { x: e.clientX, y: e.clientY };
+      if (!t || (tap && e.isTrusted)) { e.stopImmediatePropagation(); return; }
       held = t; mine = true; on = things.indexOf(t); over = null;
       from = t.at && !t.jumps ? [t.at[0] - p[0], t.at[1] - p[1]] : [0, 0];
       if (t.press) t.press(s, p); else go(p);
@@ -92,6 +94,7 @@ export function hands(id, first, dial) {
       c.style.cursor = t ? (t.press ? 'pointer' : 'grab') : 'default';
       if (name !== over) { over = name; again(); }
     }, true);
+    c.addEventListener('pointerup', e => { const at = tap; tap = null; if (at && Math.hypot(e.clientX - at.x, e.clientY - at.y) < 10) for (const k of ['pointerdown', 'pointerup']) c.dispatchEvent(new PointerEvent(k, { clientX: at.x, clientY: at.y, pointerId: e.pointerId, pointerType: 'touch', isPrimary: true, bubbles: true })); }, true);
     for (const k of ['pointerup', 'pointercancel']) c.addEventListener(k, () => { held = null; mine = false; c.style.cursor = 'grab'; again(); });
     c.addEventListener('pointerleave', () => { if (over && !held) { over = null; again(); } });
     c.addEventListener('blur', again);

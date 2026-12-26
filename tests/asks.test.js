@@ -41,5 +41,10 @@ test('a finger on nothing scrolls the page of a question, and one on a knob hold
     /* the end of the line, at the right: it is found by looking for what the finger takes */
     let held = null; for (let y = box[1] + 60; y < box[1] + box[3] && !held; y += 16) { const now = await swipe(box[0] + box[2] - 44, y, -60); if (now[0] === 0 && now[1] !== was) held = now; }
     assert.ok(held, 'a knob is held up and down, and the page stays');
+    /* where a touch does something at once, a swipe does not do it, and a tap does */
+    await page.evaluate(() => window.__lab.question.show('fluid')); await page.waitForFunction(() => window.__lab.question.now() === 'fluid' && document.querySelector('.ask-reads b') && !document.querySelector('.ask-inside.away'), null, LONG); await page.waitForTimeout(900);
+    const [x, y, w, h] = await page.evaluate(() => { const r = document.querySelector('.ask-picture').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }), built = () => page.evaluate(() => document.querySelector('.ask-reads').textContent), first = await built(), over = await swipe(x + w / 2, y + h * 0.62, -140);
+    assert.ok(over[0] > 40, 'the page scrolls over it'); assert.equal(over[1], first, 'and it is not built again');
+    await page.evaluate(() => { document.querySelector('.ask-page').scrollTop = 0; }); await page.touchscreen.tap(x + w / 2, y + h * 0.62); await page.waitForTimeout(900); assert.notEqual(await built(), first, 'a tap builds it again');
   } finally { await context.close(); server.close(); }
 });
