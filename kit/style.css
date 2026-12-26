@@ -584,9 +584,10 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body.stack .label.token { font-size: 10px; }
   .stop { font-size: 13px; letter-spacing: -0.025em; padding-inline: 0; } @media (max-width: 385px) { .stop { font-size: 12px; letter-spacing: -0.045em; } }
   /* a finger needs some 40 px: what is small has that much round it, as far as nothing else stands there */
-  .track::after { inset: -24px -20px -7px; } .stop { position: relative; } .stop::before { content: ''; position: absolute; inset: 0 -3px -8px; }
+  .track::after { inset: -24px -20px -7px; } .stop { position: relative; } .stop::before { content: ''; position: absolute; inset: -2px -3px -8px; }
+  .levels .stop:nth-child(3) { left: -8px; } .levels .stop:nth-child(4) { left: 4px; }   /* two names that stood so close that they were read as one: as much room between them as between the others */
   .control input[type=range] { display: block; height: 40px; margin: -4px 0 -4px; touch-action: none; }
-  .find > button, #frame .ways a, .step, .trust, .there, .other, .read-on, .follow, .share, .judge { position: relative; } :is(.find > button, #frame .ways a, .spine-home)::before { content: ''; position: absolute; inset: -9px -8px -8px; } :is(.there, .other, .read-on, .follow, .share)::before { content: ''; position: absolute; inset: -5px -6px -6px; } :is(.step, .trust)::before { content: ''; position: absolute; inset: -11px -6px -2px; } .judge::before { content: ''; position: absolute; inset: -7px 0 -3px -30px; }
+  .find > button, #frame .ways a, .step, .trust, .there, .other, .read-on, .follow, .share, .judge { position: relative; } :is(.find > button, #frame .ways a, .spine-home)::before { content: ''; position: absolute; inset: -9px -8px -8px; } :is(.there, .other, .read-on, .follow, .share)::before { content: ''; position: absolute; inset: -9px -6px -6px; } :is(.step, .trust)::before { content: ''; position: absolute; inset: -11px -6px -2px; } .judge::before { content: ''; position: absolute; inset: -7px 0 -3px -30px; }
   .control { width: 100%; }
   /* reading on a narrow screen: the picture keeps the top of the page, the words the rest */
   .page { top: calc(36% + 44px); padding-top: 5vh; }
