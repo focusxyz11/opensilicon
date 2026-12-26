@@ -60,7 +60,7 @@ export default {
   skin: {
     is: 'The working part of [[the chip|chip]]: its switches, and all the wires that join them. The rest above it is plain silicon.',
     size: 'So thin that at true size it is hardly a line.',
-    now: 'All the sums for a word are done in here.',
+    now: 'Its switches lie here in one single layer.',
     without: 'What is left is a small grey mirror.',
     guess: 'How thick the wires are: another chip\'s.'
   },
