@@ -350,7 +350,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   function opens(e, under) {
     const high = e.offsetHeight, top = e.offsetTop - page.scrollTop, H = page.clientHeight, line = under.getBoundingClientRect().top - page.getBoundingClientRect().top;
     if (!still) e.animate([{ height: 0, opacity: 0 }, { height: `${high}px`, opacity: 1 }], { duration: 320, easing: 'ease-in-out' });
-    const clear = H * 0.14, by = line < clear || line > H * 0.94 ? line - clear * 1.6 : clamp(top + Math.min(high, H * 0.4) - H * 0.95, 0, line - clear);
+    const clear = H * 0.14, by = line < clear || line > H * 0.94 ? line - clear * 1.6 : clamp(top + Math.min(high, H * 0.28) - H * 0.95, 0, line - clear);
     if (story?.e === e) story.moved = { from: page.scrollTop, by };
     if (Math.abs(by) > 2) page.scrollTo({ top: Math.max(0, page.scrollTop + by), behavior: still || Math.abs(by) > H * 3 ? 'auto' : 'smooth' });
   }

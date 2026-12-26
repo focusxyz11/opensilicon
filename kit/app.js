@@ -309,6 +309,8 @@ function thingNamed(name) {
   return named_.get(at).get(name) ?? null;
 }
 const matter = s => ({ boxes: s.boxes ?? [], rounds: s.balls?.map(([x, y, z, r]) => [x, y, z, r * 1.9]) ?? (s.r ? [[...s.at, s.r]] : []) });   // a round patch fades to its edge, so a ball lies well inside it
+/* a part that was pointed at of a thing made of a few, all lying together: that thing comes forward whole. Another one of its kind, elsewhere, comes by itself */
+const ofIts = (b, all) => { const mid = k => (b[k] + b[k + 1]) / 2; return all.length > 1 && all.length <= 6 && all.some(a => mid(0) > a[0] && mid(0) < a[1] && mid(4) > a[4] && mid(4) < a[5]); };
 /* go close to a thing by its key, or to the very piece of it that was pointed at. True if it is there */
 function closeTo(id, hit = null) {
   const at = here(), spot = byKey(spotsNow(), id) ?? spotNamed(spotsNow(), id);
@@ -316,7 +318,7 @@ function closeTo(id, hit = null) {
   let m = matter(spot), aimAt = hit?.at ?? spot.at;
   /* a piece that was pointed at, as large as it is lit; what is lit may be only its lid, so it keeps the height of the thing */
   if (hit?.whole) m = { boxes: hit.whole, rounds: [] };   // one wire was pointed at, and what stands forward is its layer
-  else if (hit?.boxes?.length && !at.at.up && at.place !== 'gate' && !(at.place === 'blocks' && m.boxes.length > 1 && m.boxes.length <= 6)) { const b = hit.boxes[0], own = m.boxes.length === 1 && ['chip', 'blocks'].includes(at.place) ? m.boxes[0] : null; m = { boxes: [own ? [b[0], b[1], Math.min(b[2], own[2]), Math.max(b[3], own[3]), b[4], b[5]] : b], rounds: [] }; }
+  else if (hit?.boxes?.length && !at.at.up && at.place !== 'gate' && !ofIts(hit.boxes[0], m.boxes)) { const b = hit.boxes[0], own = m.boxes.length === 1 && ['chip', 'blocks'].includes(at.place) ? m.boxes[0] : null; m = { boxes: [own ? [b[0], b[1], Math.min(b[2], own[2]), Math.max(b[3], own[3]), b[4], b[5]] : b], rounds: [] }; }
   else if (hit?.at && spot.r) m = { boxes: [], rounds: [[...hit.at, spot.r]] };
   const key = hit?.key ?? spot.id;
   close = forward = { address: at.address, id: spot.id, key: Object.keys(storyOf(at.place, key, at.machine)).length || key === spot.id ? key : spot.id, act: hit?.act ?? spot.act ?? null, fill: Object.fromEntries(Object.entries({ ...spot.fill, ...hit?.fill }).filter(([k, v]) => numbers[k] !== v)), asks: askedAt.startsWith(`${at.place} `) ? asksNow : asksOf(at.place)[0], visit, ...m, piece: pieceOf(m.boxes, m.rounds, aimAt, spot.entire), live: !hit?.boxes?.length && (at.level === 'idea' || (at.place === 'blocks' && at.level === 'larger')), now: hit?.now ?? spot.now, touches: touches(storyOf(at.place, spot.id, at.machine)) };
