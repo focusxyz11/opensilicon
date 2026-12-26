@@ -10,7 +10,7 @@ import wafer, { WAFERS } from '../engines/wafer.js';
 import { AT, START } from '../questions/physics.js';
 import signal from '../engines/signal.js';
 import { FIRST as WIRE, WIDEST, lineAt } from '../questions/digital.js';
-import { FIRST, oneAt } from '../questions/nature.js';
+import { FIRST, midOf, oneAt } from '../questions/nature.js';
 
 test('a rule that settles: no single result turned over changes that, and two do, in more than one way', () => {
   for (const turn of [0, 1]) {
@@ -51,4 +51,9 @@ test('a wire: no single pull mends it, on either visit, and every way that does 
 test('the three thousand rows are there from first to last: the picture is the same wherever it is opened, and it says how many are new', () => {
   for (const r of [156, 30, 110]) { const a = runEngine(rule, { rule: r, one: 1 }), b = runEngine(rule, { rule: r, one: 1, from: 40 }), end = runEngine(rule, { rule: r, one: 1, from: 3000 }); assert.deepEqual(a.picture.slice(40), b.picture.slice(0, a.picture.length - 40)); assert.equal(end.picture.length, a.picture.length); assert.equal(b.values.rows, a.values.rows); assert.equal(a.passes, a.values.rows === 3000); }
   assert.ok(runEngine(rule, { rule: 170, one: 1 }).values.rows === 201, 'one cell that goes round the ring is back after a round');
+});
+
+test('far down the rows the page holds a part of the ring where something is still new, if any is, and stays where it is while that is everywhere', () => {
+  const home = 100, ink = (r, from, mid) => { const { fresh } = runEngine(rule, { rule: r, one: 1, from }); return fresh.slice(0, 24).reduce((s, row) => s + Array.from({ length: 34 }, (_, k) => row[(mid - 17 + k + 201) % 201]).reduce((a, b) => a + b, 0), 0) / 24 / 34; };
+  for (const r of [30, 45, 60, 110, 124, 150]) { let mid = home, moved = 0; for (let from = 0; from <= 3000; from += 100) { const next = midOf(r, 1, from, mid); if (next !== mid) moved++; mid = next; if (from) assert.ok(ink(r, from, mid) > 0.05, `rule ${r}, row ${from}`); } if ([30, 45, 150].includes(r)) assert.equal(moved, 0, `rule ${r} is new everywhere`); assert.equal(midOf(r, 1, 0, 7), home); }
 });

@@ -1,7 +1,7 @@
 /* One wire carrying bits: the line where a 1 begins, the level at each reading, and the bit that was read. The hand holds
    that line, how far apart a 0 and a 1 are kept, and how long each bit is given: the whole wire stretches with it, and
    what shakes it grows calmer. The second time a neighbour runs beside it. */
-import engine, { FEW, LEAST, MOST, ROUND, erfc, liftOf, noiseAt } from '../engines/signal.js';
+import engine, { FEW, MOST, ROUND, erfc, liftOf, noiseAt } from '../engines/signal.js';
 import { mulberry } from '../engines/copies.js';
 import { hands } from '../kit/hands.js';
 import { oneIn, pct } from '../kit/say.js';
@@ -15,8 +15,9 @@ BITS.push(...BITS.splice(0, 3));   // so that the few that fit on a phone are on
    where about as many go wrong on the page as the engine says */
 const TILE = 16, order = mulberry(93), SPREAD = Array.from({ length: TILE }, (_, k) => { let a = -4, b = 4; for (let n = 0; n < 40; n++) { const m = (a + b) / 2; if (0.5 * erfc(-m / Math.SQRT2) < (k + 0.5) / TILE) a = m; else b = m; } return a; });
 for (let from = 0; from < MANY; from += TILE) { const left = [...SPREAD]; for (let n = from; n < from + TILE; n++) SHAKE[Math.round((n + READ) * SHAKES)] = left.splice(Math.floor(order() * left.length), 1)[0]; }
-/* and the lowest of them comes second, on a one: what is wrong at the beginning is seen on a phone too */
-{ const at = n => Math.round((n + READ) * SHAKES), least = [...Array(TILE).keys()].reduce((a, n) => (SHAKE[at(n)] < SHAKE[at(a)] ? n : a), 0); [SHAKE[at(1)], SHAKE[at(least)]] = [SHAKE[at(least)], SHAKE[at(1)]]; }
+/* and the lowest of them comes second, on a one: what is wrong at the beginning is seen on a phone too; and the
+   highest comes fourth, on a nought beside a neighbour that is high, which shows on the second visit */
+{ const at = n => Math.round((n + READ) * SHAKES), least = [...Array(TILE).keys()].reduce((a, n) => (SHAKE[at(n)] < SHAKE[at(a)] ? n : a), 0); [SHAKE[at(1)], SHAKE[at(least)]] = [SHAKE[at(least)], SHAKE[at(1)]]; const most = [...Array(TILE).keys()].reduce((a, n) => (SHAKE[at(n)] > SHAKE[at(a)] ? n : a), 0); [SHAKE[at(3)], SHAKE[at(most)]] = [SHAKE[at(most)], SHAKE[at(3)]]; }
 /* where it begins: its line too high, and too low where a neighbour lifts it. No single pull mends either (tests/ask-physics.test.js) */
 export const FIRST = { swing: 0.64, time: 1, gap: 1.3 }, lineAt = turn => (turn % 2 ? -0.08 : 0.14), WIDEST = 1.05;
 const H = hands('digital', { ...FIRST, line: 0 }, (u, v, s) => { s.swing = 0.28 + (WIDEST - 0.28) * u; s.time = 0.7 + 1.3 * v; });
@@ -31,7 +32,7 @@ export default {
   engine, two: true, better: null,
   get start() { const fresh = [(FIRST.swing - 0.28) / (WIDEST - 0.28), 0.3 / 1.3], start = H.begin(fresh); if (start === fresh) H.s.line = lineAt(H.s.turn); return start; },
   input: (u, v) => { const s = H.state(u, v); return { swing: s.swing, line: s.line, time: s.time, gap: s.turn % 2 ? s.gap : 0 }; },
-  read: (o, say, i) => ({ reads: [[oneIn(o.values.wrong), 'wrong', o.values.wrong >= FEW], [pct(o.values.energy, 0), 'energy', o.values.energy >= MOST + ROUND], [pct(o.values.pace, 0), 'pace', o.values.pace < LEAST - ROUND]], score: null, said: say('labels.gave', { energy: pct(o.values.energy, 0), pace: pct(o.values.pace, 0) }) }),
+  read: (o, say, i) => ({ reads: [[oneIn(o.values.wrong), 'wrong', o.values.wrong >= FEW], [pct(o.values.energy, 0), 'energy', o.values.energy >= MOST + ROUND], [pct(o.values.pace, 0), 'pace']], score: null, said: say('labels.gave', { energy: pct(o.values.energy, 0), pace: pct(o.values.pace, 0) }) }),
   draw: H.draw((g, o, say, i, h) => {
     const { P, W, B, lab } = g, wide = B.w > 560, left = Math.max(B.x, wide ? 92 : 74), right = W - Math.max(B.x, wide ? 92 : 68), step = (wide ? 54 : 44) * i.time, foot = B.y + B.h - 16, beside = i.gap > 0, low = foot - 26, high = low - B.y - (beside ? 58 : 14), k = high / (beside ? 1.86 : 1.64), mid = low - 0.82 * k, y = l => mid - l * k;
     /* the wire runs between two margins, and in these lie the hands: what holds the line at its left, what holds the strength at its right */

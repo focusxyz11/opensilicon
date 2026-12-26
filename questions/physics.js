@@ -29,10 +29,10 @@ export default {
       const up = e.map(([x, y]) => [x, y + joined(x) * (pushed(x, n) - all(x) / 2) - (1 - joined(x)) * shakes(k, x) / 2]), down = e.map(([x, y, w], j) => [x, Math.max(up[j][1], up[j][1] + w + shakes(k, x))]);
       c.save(); c.globalAlpha = 0.62 + 0.2 * (n % 2); c.fillStyle = P.warm; c.beginPath(); up.forEach((p, j) => (j ? c.lineTo(...p) : c.moveTo(...p))); down.reverse().forEach(p => c.lineTo(...p)); c.fill(); c.restore();
     });
-    /* where the sum came out, try after try, against where it should: as far off as the river, which is drawn at its own size */
-    const x0 = xe + (wide ? 34 : 16), w = B.x + B.w - x0, amp = tall / 2, X = k => x0 + w * (k + 0.5) / TRIES, tries = (y, half, off) => {
-      g.box(x0, y - half * 0.05 / 0.3, w, half * 0.1 / 0.3, P.accent, 0.12); g.line([[x0, y], [x0 + w, y]], P.quiet, 1);
-      SHAKES.forEach((s, k) => { const e = off(s), far = Math.abs(e) > 0.05, yy = y - clamp(e, -0.3, 0.3) / 0.3 * half; if (Math.abs(e) > 1e-4) g.line([[X(k), y], [X(k), yy]], far ? P.hot : P.ink, 1, null, 0.28); g.dot(X(k), yy, wide ? 3 : 2.1, far ? P.hot : P.ink); });
+    /* where the sum came out, try after try, against where it should: as far off as the river; both sums in one scale, and what goes on past the picture ends in a point */
+    const x0 = xe + (wide ? 34 : 16), w = B.x + B.w - x0, amp = tall / 2, X = k => x0 + w * (k + 0.5) / TRIES, tall1 = amp / 0.5, tries = (y, half, off) => {
+      g.box(x0, y - tall1 * 0.05, w, tall1 * 0.1, P.accent, 0.12); g.line([[x0, y], [x0 + w, y]], P.quiet, 1);
+      SHAKES.forEach((s, k) => { const e = off(s), far = Math.abs(e) > 0.05, yy = y - clamp(e * tall1, -half, half), on = Math.abs(e * tall1) > half, d = Math.sign(e); if (Math.abs(e) > 1e-4) g.line([[X(k), y], [X(k), yy]], far ? P.hot : P.ink, 1, null, 0.28); if (on) g.line([[X(k) - 2.6, yy + 3.2 * d], [X(k), yy], [X(k) + 2.6, yy + 3.2 * d]], P.hot, 1.4); else g.dot(X(k), yy, wide ? 3 : 2.1, far ? P.hot : P.ink); });
     };
     tries(mid, amp, s => (sum > 0 ? i.noise * open.reduce((n, { k }) => n + Math.sqrt(1 - common) * s.own[k] + Math.sqrt(common) * s.all, 0) / sum : 1));
     /* the same sum as eight bits, and each of them can flip */
@@ -44,8 +44,8 @@ export default {
     g.line(way(xk, till), P.quiet, 1.4, null, 0.55); g.line(way(start, xk), P.ink, 2);
     h.hold('noise', { at: [xk, ys], on: [B.x - 8, ys - Math.max(20, quake / 2), across + 16, Math.max(40, quake)], to: ([x], s) => { s.noise = clamp(0.02 + 0.48 * (x - start) / (till - start), 0.02, 0.5); }, by: [(till - start) / 48, 0] });
     g.knob(xk, ys);
-    /* each current: how far it is open */
-    flow.forEach((a, k) => { const y = top + (k + 0.5) * pitch, x = from + a * far; if (!a) g.line([[from, y], [from + far, y]], P.quiet, 1, [3, 5], 0.7); g.dot(x, y, wide ? 8.5 : 9, '#f5f2eb'); g.dot(x, y, wide ? 6 : 6.5, P.accent); h.hold(`c${k + 1}`, { at: [x, y], on: [wide ? B.x - 14 : 0, y - pitch / 2, far + (wide ? 50 : 60), pitch], to: ([to], s) => { const v = clamp((to - from) / far, 0, 1); s.streams = s.streams.map((b, j) => (j === k ? (v < 0.04 ? 0 : v) : b)); }, by: [far / 20, 0] }); });
+    /* each current: how far it is open; a closed one leaves its bed, all the way to the river */
+    flow.forEach((a, k) => { const y = top + (k + 0.5) * pitch, x = from + a * far; if (!a) { const y1 = mid + (flow.slice(0, k).reduce((s, b) => s + b, 0) - sum / 2) * T; g.line(xsOf.filter(q => q >= from && q <= xj).map(q => [q, y + (y1 - y) * ease(clamp((q - xs) / (xj - xs), 0, 1))]), P.warm, 1.6, [2, 6], 0.8); } g.dot(x, y, wide ? 8.5 : 9, '#f5f2eb'); g.dot(x, y, wide ? 6 : 6.5, P.accent); h.hold(`c${k + 1}`, { at: [x, y], on: [wide ? B.x - 14 : 0, y - pitch / 2, far + (wide ? 50 : 60), pitch], to: ([to], s) => { const v = clamp((to - from) / far, 0, 1); s.streams = s.streams.map((b, j) => (j === k ? (v < 0.04 ? 0 : v) : b)); }, by: [far / 20, 0] }); });
     /* the names, each on what it names: the river, the shaking, the same sum in bits, and the tries that both had */
     h.way(B.x, B.y - 12, say('labels.matter'), 'switch/larger.electrons'); h.way(B.x, under, say('labels.bits'), 'blocks/stack.adder');
     lab(B.x, wide ? ys + 11 : ys - 7, say('labels.shaking')); lab(x0 + w, B.y - 11, say('labels.tries', { n: TRIES }), 'r');
