@@ -107,7 +107,7 @@ export default {
         lead: 'Every way the number has gone stays warm. The adding hardly shows.',
         body: [
           'All the energy a wire takes ends as heat, spread along the whole of its length. So a number that goes far warms a strip right across the chip, and the add it went there for warms one small spot.',
-          'This is one number. Now think of a chip where all {cores} cores ask for new ones, all the time.'
+          'This is one number. Now think of a chip where every core asks for new ones, all the time.'
         ],
         turn: 'Send the number about, and look at what stays. Which places would you put side by side?',
         asks: ['Which wires get warm?', 'And where one job is done?'],

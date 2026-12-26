@@ -254,12 +254,12 @@ export function createTrip(stage, kit) {
       tight ? { id: 'io', left: true, at: [side[0], side[3], ACROSS[0] * N] } : { id: 'io', at: [-6.6 * N, io[3], io[4]] }
     ].filter(l => Math.hypot(l.at[0] / N - (l.left ? 4 : 0) - x, l.at[2] / N - z) > (small ? 9 : 4.5)).map(l => ({ ...l, text: word(`chip.labels.${l.id}`), w: 0.85 }));
     /* what this trip takes, at the number itself */
-    return c && !small ? [{ id: 'trip', text: took(c), at: [x * N, UP + (ROAD + 1.9) * N, z * N], w: asked || (close && close !== 'number') ? 0 : 1 }, ...names] : names;
+    return c && !small ? [{ id: 'trip', text: took(c), at: [Math.max(-7, Math.min(7, x)) * N, UP + (ROAD + 1.9) * N, z * N], w: asked || (close && close !== 'number') ? 0 : 1 }, ...names] : names;
   }
   /* what all of it has taken so far; where there is no room for a name at the number, first what this trip takes */
   const telling = () => ({ on: !!going, text: small && going ? took(going.cost) : spent.way || going ? word('chip.trip.sofar', { way: adds(sofar()), adding: adds(spent.adds) }) : word('chip.trip.none') });
 
-  return { update, holds, pick, labels, bars: () => [], telling, group, spots: spotsOf,
+  return { update, holds, pick, labels, bars: () => [], telling, group, spots: spotsOf, beside: 34,   // its names stand on it
     /* for the look check and the tests: send it to the place of a kind that is nearest to a point, in mm */
     send: (kind, x, z, core = kind === 'logic') => byHand(nearest(kind, core, x, z))(), state: () => ({ going: !!going, at, mine, ticks, spent: { ...spent }, places: PLACES }) };
 }
