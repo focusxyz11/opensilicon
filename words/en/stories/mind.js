@@ -34,7 +34,7 @@ export default {
   },
   next: {
     is: 'Once it is said it is a word like [[all the others|words]]. It is never taken back, and everything after has to go on from it.',
-    now: 'The machine underneath writes {words} of them a second, for one answer.',
+    now: 'The machine underneath writes {wordsNow} of them a second, for one answer.',
     without: 'A mind that could not read what it has just said would say the same word forever.'
   },
   machine: {

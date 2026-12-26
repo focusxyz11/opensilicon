@@ -6,12 +6,13 @@ export default {
   levels: {
     real: {
       name: 'Down through the layers',
-      lead: 'Each one is finer than the last.',
+      lead: 'The nearer to the gates, the finer they get.',
       body: [
-        'The lowest wires stand {m0} from one to the next. When a wire is this thin, electrons keep hitting its walls: make it half as wide and it resists more than twice as much.',
-        'So shrinking helps the switch and hurts the wire.',
-        'The supply needs room down here too, right beside the wires that carry numbers. On a test chip it came in through the back of the silicon instead, from the other side of the switches. The voltage sagged {behindSag} less, and the chip ran {behindFaster} faster.'
+        'However wide the main roads of a town are, every house needs a path to its own door. So does every gate.',
+        'So [[these wires|published]] are the finest, the lowest only {m0} from one to the next. But in so thin a wire electrons keep hitting the walls: half as wide, it resists more than twice as much. Shrinking helps the switch and hurts the wire.',
+        'Here [[the supply|supply]] takes room from the numbers. On a test chip it came from the other side of the switches, through the silicon: the voltage sagged {behindSag} less, and the chip ran {behindFaster} faster.'
       ],
+      turn: 'Pull the voltage, {supply}. What does the blue wire do?',
       asks: [
         'What waits at the bottom?'
       ],
@@ -25,8 +26,8 @@ export default {
         name: 'Many small trips',
         lead: 'Most wires here only reach a neighbour, and stay pale.',
         body: [
-          'One hop costs almost nothing. But there are more of these wires than of any other kind, and small costs paid billions of times are not small.',
-          'A place where neighbours do most of the talking is the cheapest kind of machine there is. Brains are wired a lot like that.'
+          'One hop costs almost nothing, but it is paid billions of times.',
+          'The cheapest kind of machine is one where neighbours do most of the talking.'
         ],
         asks: [
           'What does a single flip leave behind?'
