@@ -55,6 +55,8 @@ export default {
     const dots = [], far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), dot = (name, t) => { dots.push(t.at); return h.hold(name, { ...t, near: p => far(p, t.at) < 24 && dots.every(q => far(p, q) >= far(p, t.at)) }); };
     /* the bends; where one lies under the end of the tail, that is what is seen */
     const whole_ = k => (!tear || Math.abs(k - tear) > 9 ? k : k < tear ? tear - 9 : tear + 9), tails = (i.slow ? [['slow', end], ['memory', quick]] : [['memory', end]]).map(([m, k]) => [m, on(whole_(k))]);   // the end of the tail is on the road, never in the tear
+    const pull = m => (p, st) => { const to = clamp((now - away - near(p, tailOf(i[m]), first, now)) / 3, 1, 60); st[m] = m === 'slow' ? Math.max(to, i.memory + 6) : i.slow ? Math.min(to, i.slow - 6) : to; };
+    for (const [m, p] of tails) { const k = tailOf(i[m]), flat = Math.abs(road[Math.min(k + 1, n - 1)][0] - road[k][0]); dot(m, { at: p, by: [9 / Math.max(0.25, flat), 10], to: pull(m) }); }   // first, for whoever comes by keyboard: it is what all of this is about; and one press goes as far where the road is steep
     h.s.xs.forEach((x, k) => {
       const p = at([x, h.s.ys[k]], rows > 1 && x >= part ? 1 : 0), name = `bend${k + 1}`;
       const over = dot(name, { at: p, to: ([X, Y], st) => { const r = rows > 1 && st.xs[k] >= part ? 1 : 0, [a, b] = between(st.xs, k), low = rows > 1 && r ? part + 4 : 0, high = rows > 1 && !r ? part - 4 : SPAN; st.xs = st.xs.with(k, clamp((X - B.x - B.w / 2) / s + part * (r + 0.5), Math.max(a, low), Math.min(b, high))); st.ys = st.ys.with(k, clamp((B.y + rh * (r + 0.5) - Y) / s, -most, most)); } });
@@ -68,7 +70,7 @@ export default {
     dot('look', { at: [lx + d, ly], by: [bead, 0], to: ([x], st) => { st.reach = clamp(x - lx, long(1), long(LOOKS)); st.looks = Math.round(st.reach / bead); } });
     g.knob(lx + d, ly); lab(lx - 6, ly - 8, count === 1 ? say('labels.look') : say('labels.looks', { n: count }), 'r', true, P.accent);
     /* where the world is by now, the one that follows, and how far behind all that looking and remembering has left it */
-    const me = its(now), pull = m => (p, st) => { const to = clamp((now - away - near(p, tailOf(i[m]), first, now)) / 3, 1, 60); st[m] = m === 'slow' ? Math.max(to, i.memory + 6) : i.slow ? Math.min(to, i.slow - 6) : to; };
+    const me = its(now);
     if (i.slow) {
       /* it stands on the line through what its two memories believe, and may go on past the quick one */
       const e = o.ends[now], a = at(e, row(now)), b = at(e.slice(2), row(now)), v = [b[0] - a[0], b[1] - a[1]], l = v[0] ** 2 + v[1] ** 2 || 1;
@@ -76,13 +78,14 @@ export default {
       dot('now', { at: me, by: [6, 6], to: ([x, y], st) => { const to = clamp(((x - a[0]) * v[0] + (y - a[1]) * v[1]) / l, 0, 2); st.trust = Math.abs(to - 1) < 0.07 ? 1 : to; } });
     } else g.line([me, on(now)], P.ink, 1.4, [2, 4], 0.8);
     g.dot(...on(now), 7, '#f5f2eb'); g.ring(...on(now), 6, P.ink, 2);
-    g.dot(...me, 9.5, i.slow ? P.accent : '#f5f2eb'); g.dot(...me, 7.5, off[now] ? P.hot : P.ink);
-    for (const [m, p] of tails) { dot(m, { at: p, by: [10, 10], to: pull(m) }); g.knob(...p); }
+    if (i.slow) { g.dot(...me, 13, '#f5f2eb'); g.dot(...me, 10.5, P.accent); }   // here it is a handle too
+    g.dot(...me, i.slow ? 8 : 9.5, '#f5f2eb'); g.dot(...me, i.slow ? 5.5 : 7.5, off[now] ? P.hot : P.ink);
+    for (const [, p] of tails) g.knob(...p);
     /* the words: each has its place */
     const name = (x, y, text) => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top'; c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = '#f5f2eb'; c.strokeText(text, x, y); c.restore(); lab(x, y, text, 'c', true); };
     h.way(at([364, 0], rows - 1)[0], B.y + rh * (rows - 0.5) + (wide ? h.s.low * s + px / 2 + 24 : -h.s.low * s - 34), say('labels.remembers'), 'mind/stack.words', 'c');
     const by = Math.min(me[1], on(now)[1] + 8) - 32, aside = tails.filter(([, p]) => Math.abs(p[1] - by - 8) < 22 && p[0] < me[0]).map(([, p]) => p[0] + 54);   // over it, and beside the end of its tail
-    name(Math.max(Math.min(me[0] + 6, on(now)[0] - 46), ...aside), by, say('labels.follower'));
+    name(Math.max(Math.min(me[0] + 6, on(now)[0] - 46), ...aside), by, say(i.slow ? 'labels.stands' : 'labels.follower'));
     if (tear) name(wide ? on(tear)[0] : Math.min(on(tear)[0], B.x + 82), on(tear)[1] - px / 2 - 44, say('labels.torn'));
     if (!o.passes) saying(say(`labels.${o.values.long < LONG ? 'straight' : o.why}`));
   })

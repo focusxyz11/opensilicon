@@ -193,7 +193,7 @@ export default {
     won: '{score} What did it have to forget?',
     lost: 'Not yet.',
     reads: { lost: 'of the way off the road', long: 'as long as the straight way' },
-    labels: { remembers: 'what it still remembers', follower: 'the follower', look: '1 look at a time', looks: '{n} looks at a time', torn: 'one day the world jumped', cuts: 'It still cuts the bends.', shakes: 'It shakes itself off the road.', late: 'It comes to the bends too late.', straight: 'The road is too straight: 1.1 is the least.', gave: 'It remembers {memory} steps.', two: '{quick} and {slow}' },
+    labels: { remembers: 'what it still remembers', follower: 'the follower', stands: 'pull the follower', look: '1 look at a time', looks: '{n} looks at a time', torn: 'one day the world jumped', cuts: 'It still cuts the bends.', shakes: 'It shakes itself off the road.', wide: 'It swings out too far.', late: 'It comes to the bends too late.', straight: 'The road is too straight: 1.1 is the least.', gave: 'It remembers {memory} steps.', two: '{quick} and {slow}' },
     chip: 'Adding two numbers is quick, fetching them is slow, and drawing a new chip takes years. One machine lives with all three.',
     ai: 'Most models learn once, then answer for months, in a world that goes on without them.',
     beyond: 'A reflex, a habit, a language, a species: living things remember at many speeds at once.',

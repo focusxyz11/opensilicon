@@ -70,10 +70,10 @@ export default {
        the gate when they come near */
     const inside = p => p[0] >= x0 && p[0] <= x0 + S * i.wide && p[1] >= y0 && p[1] <= y0 + S, free = s.pins.findIndex((p, k) => gone(p) && k !== s.loose), next = free < 0 ? s.pins.length : free;
     const move = (k, [a, b]) => { if (s.loose !== k) { s.loose = k; s.was = s.pins[k] ?? GONE; s.had = s.run; } s.pins = Object.assign([...s.pins], { [k]: [(a - x0) / S, (b - y0) / S] }); };
+    h.hold('pull', { at: [knob, y2], on: [knob - 26, y2 - 20, 52, 40], by: [B.w / 60, 0], to: ([x]) => { s.tries = Math.abs(x - gate) < 7 ? PAID : clamp(triesAt((x - B.x) / B.w), FEW, MOST); } });
     if (next < MANY || fresh >= 0) h.hold('sheet', { at: [x0 + S * i.wide / 2, y0 + S / 2], jumps: true, near: inside, on: [x0, y0, S * i.wide, S], by: [S / 9, S / 9], to: p => { if (fresh < 0) fresh = next; move(fresh, p); } });
     const which = p => { let a = -1, d = 22; s.pins.forEach((q, k) => { if (!on.has(k)) return; const [x, y] = at(q), e = Math.hypot(p[0] - x, p[1] - y); if (e < d) { d = e; a = k; } }); return a; };
     s.pins.forEach((q, k) => (on.has(k) || k === s.loose) && h.hold(`pin${k}`, { at: at(q), near: p => which(p) === k, by: [S / 20, S / 20], to: p => move(k, p) }));
-    h.hold('pull', { at: [knob, y2], on: [knob - 26, y2 - 20, 52, 40], by: [B.w / 60, 0], to: ([x]) => { s.tries = Math.abs(x - gate) < 7 ? PAID : clamp(triesAt((x - B.x) / B.w), FEW, MOST); } });
     g.knob(knob, y2);
     s.pins.forEach((p, k) => { if (!mine(k) || (gone(p) && k !== s.loose)) return; const [x, y] = at(p); if (!on.has(k)) { g.dot(x, y, 5.5, P.accent, 0.35); return; } g.ring(x, y, 13, P.accent, 2); g.dot(x, y, 5.5, P.accent); });   // off the sheet it is only pale, and joined to nothing
     if (s.loose < 0) line = i.tries > PAID ? (o.values.wire <= GOAL ? 'labels.dear' : 'labels.over') : i.tries >= 0.85 * PAID ? 'labels.spent' : L.found > 1.03 * L.least ? 'lost' : 'labels.good';
