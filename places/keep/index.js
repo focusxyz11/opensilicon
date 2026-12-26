@@ -108,7 +108,7 @@ export function createKeep(stage, kit) {
     const hit = under(o, d);
     if (hit?.over === 'walls') hit.id = 'pull';   // whoever clicks beside a narrow gate means the gate
     if (!hit?.id) return null;
-    return { ...part('switch', hit.id, v, 'adds'), boxes: hit.id === 'fast' ? [] : boxesOf(hit.id), proud: 0.4, whole: near_(hit.id), ...(hit.id === 'pull' ? { act: { do: acts.skin.do } } : ACT[hit.id] ? { act: ACT[hit.id] } : {}) };   // the gate answers a click at once
+    return { ...part('switch', hit.id, v, 'adds'), boxes: hit.id === 'fast' ? [] : boxesOf(hit.id), proud: 0.4, whole: near_(hit.id), ...(hit.id === 'skin' ? { act: { do: acts.skin.do } } : ACT[hit.id] ? { act: ACT[hit.id] } : {}) };   // the skin answers a click at once
   }
   /* the hand takes an end, and the way gets longer or shorter by both. The end goes a third as far as the hand, for between the best way and one that keeps nothing lie a few nm */
   function grab({ o, d }) {
@@ -120,16 +120,16 @@ export function createKeep(stage, kit) {
   const said = () => keepNumbers(to.skin, to.way);
   function labels() {
     if (!w) return [];
-    const s = said(), names = labelsOf('switch', 'adds'), l = (id, text, at, more) => ({ id, text, at, w, ...more }), fill = (k, f) => word(`adds.keep.${k}`, f), out = tight ? 10 : 0, top = x => (low ? { at: [x - VESSEL.half, high - 14, 0], left: true } : {});
+    const s = said(), names = labelsOf('switch', 'adds'), l = (id, text, at, more) => ({ id, text, at, w, ...more }), fill = (k, f) => word(`adds.keep.${k}`, f), out = tight ? 10 : 0;
     return [
-      l('store', fill('store', s), [STORE, high, 0], top(STORE)), l('wire', fill('wire', s), [WIRE, high, 0], top(WIRE)), l('fast', fill('fast'), [OTHER, high, 0], low ? { at: [OTHER, (VESSEL.low + high) / 2, 0], on: true } : {}),
-      l('pull', names.gate, [SLOW, now.skin + GATE, 0]), l('skin', fill('skin', s), [SLOW, now.skin / 2, 0], tight && !close ? { is: 'does', do: acts.skin.do } : {}),   // on a small page it covers the gate, so a click on it does what the gate does
-      l('from', names.from, [SLOW - FOOT - out, -SUNK, 0], { down: true }), l('to', names.to, [SLOW + FOOT + out, -SUNK, 0], { down: true })
+      l('store', fill('store', s), [STORE, high, 0], low ? { at: [STORE - VESSEL.half, high - 14, 0], left: true } : {}), l('wire', fill('wire', s), [WIRE, high, 0], low ? { at: [WIRE + VESSEL.half, high - 14, 0], on: true, beside: true } : {}),
+      l('pull', names.gate, [SLOW, now.skin + GATE, 0]), l('skin', fill('skin', s), [SLOW, now.skin / 2, 0], !close ? { is: 'does', do: acts.skin.do } : {}),   // so thin that its name is what one clicks
+      l('from', fill('end'), [SLOW - FOOT - out, -SUNK, 0], { down: true })
     ];
   }
   const bars = () => (w ? [{ from: [SLOW - now.way / 2, -SUNK - 5, 0], to: [SLOW + now.way / 2, -SUNK - 5, 0], text: phone ? said().wayNow : word('adds.keep.way', said()), w }, { from: [FAST - SIZE.gateLength / 2, -SUNK - 5, 0], to: [FAST + SIZE.gateLength / 2, -SUNK - 5, 0], text: word(`adds.keep.fast${phone ? 'Short' : 'Way'}`, { size: `${SIZE.gateLength} nm` }), w }] : []);
   function spots() {
-    const spot = (id, more) => { const boxes = near_(id); return { id, name: id === 'atoms' ? null : id, boxes, at: middle(boxesOf(id)), entire: true, ...(ACT[id] ? { act: ACT[id] } : {}), ...more }; };
+    const spot = (id, more) => { const boxes = near_(id); return { id, name: ['atoms', 'to', 'fast'].includes(id) ? null : id, boxes, at: middle(boxesOf(id)), entire: true, ...(ACT[id] ? { act: ACT[id] } : {}), ...more }; };
     return ['pull', 'skin', 'from', 'to', 'atoms'].map(id => spot(id, { now: () => near_(id) })).concat([spot('store'), spot('wire'), { ...spot('fast'), boxes: [[FAST - 33, FAST + 33, 0, VESSEL.low, -DEEP, 0], whole(OTHER)], at: [FAST, 90, 0] }]);
   }
 
