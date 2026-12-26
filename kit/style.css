@@ -22,6 +22,7 @@ canvas.world { position: absolute; inset: 0; width: 100%; height: 100%; display:
 
 /* the caption stands under the picture, in the middle, as a film's does; the sky gathers a little behind it */
 .caption { position: absolute; left: 50%; bottom: 104px; width: min(760px, max(420px, 100vw - 720px)); translate: -50% 0; text-align: center; opacity: calc(var(--said, 1) - 1.8 * var(--read, 0) - 4.5 * var(--ask, 0) - 2.6 * var(--near, 0)); }
+body.hangs.stack:not(.whole, .reading) .caption { top: var(--words) !important; bottom: auto !important; }   /* kit/app.js, hang */
 body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 .caption::before { content: ''; position: absolute; z-index: -1; inset: -56px -120px -120px; background: radial-gradient(closest-side, color-mix(in srgb, var(--sky) 94%, transparent) 42%, transparent); }
 .caption h1 { margin: 0; font: 400 46px/1.06 'Instrument Serif', Georgia, serif; letter-spacing: -0.005em; text-wrap: balance; }
@@ -425,7 +426,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .grip[data-way=floor]::after { content: '↔'; } .grip:hover::after, .grip.held::after, .grip.lit::after { scale: 1.16; } .grip.lit::after { outline: 2px solid var(--accent); outline-offset: 2px; }
 .grip span { position: absolute; left: 26px; top: -12px; padding: 1px 7px 2px; border-radius: 4px; background: var(--paper); font: 600 14px/20px Inter, system-ui, sans-serif; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.16s; } .grip.held span { opacity: 1; } .grip.left span { left: auto; right: 26px; }
 
-.grip i { position: absolute; left: -1px; width: 2px; background: var(--accent); } body.holding .label { opacity: 0.12 !important; }   /* what is held has the picture to itself */
+.grip i { position: absolute; left: -1px; width: 2px; background: var(--accent); } .names { transition: opacity 0.2s; } body.holding .names { opacity: 0.12; }   /* what is held has the picture to itself */
 
 /* the big question that stands over the picture, as itself */
 .big-ask { appearance: none; position: absolute; left: 50%; top: 62px; translate: -50% 0; width: min(700px, calc(100% - 80px)); padding: 6px 20px 8px; border: 0; border-radius: 8px; background: none; font: 400 30px/1.12 'Instrument Serif', Georgia, serif; color: var(--ink); text-align: center; text-wrap: balance; cursor: pointer; opacity: 0; visibility: hidden; }
@@ -544,7 +545,6 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   :is(body:not(.whole) .control, .control.moved) .run:not(.today, .changed, [aria-pressed="true"]) { display: none; }   /* at a layer, and once something is changed, there is room for two: today's, and the one in view */
   body.whole .levels { display: none; }
   body:is(.stack, :has(.level-line.new)) .caption { bottom: calc(232px - var(--spare, 0px)); }
-  body.hangs.stack:not(.whole, .reading) .caption { top: var(--words); bottom: auto; }   /* at a layer the words hang from one line, with room under them for what is said once a hand has changed something: it comes there, and nothing over it moves (kit/app.js, roomFor) */
   body:not(.whole):has(.control:is(.alone, .none)) { --spare: 98px; } .control.none .race { display: none; } body .control.none.none { min-height: 0; }   /* where nothing races the words and the dial come down to the slider */
   .telling:has(+ .trouble:is(.rests, :not([hidden]))) { display: none; }   /* where the problem is told, that is enough to read */
   body.whole:not(.reading) .caption { bottom: calc(92px + var(--machines) * var(--run)); width: calc(100% - 16px); }
@@ -569,7 +569,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body:not(.whole) .spine-name { pointer-events: none !important; touch-action: none; } body:not(.whole) .spine-name i { position: relative; pointer-events: auto; } body:not(.whole) .spine-name i::after { content: ""; position: absolute; inset: -20px -14px; }
   .spine-across { display: none; }
   body.stack .label.token { font-size: 10px; }
-  .stop { font-size: 13px; letter-spacing: -0.025em; padding-inline: 0; }
+  .stop { font-size: 13px; letter-spacing: -0.025em; padding-inline: 0; } @media (max-width: 385px) { .stop { font-size: 12px; letter-spacing: -0.045em; } }
   /* a finger needs some 40 px: what is small has that much round it, as far as nothing else stands there */
   .track::after { inset: -24px -20px -7px; } .stop { position: relative; } .stop::before { content: ''; position: absolute; inset: 0 -3px -8px; }
   .control input[type=range] { display: block; height: 40px; margin: -4px 0 -4px; touch-action: none; }

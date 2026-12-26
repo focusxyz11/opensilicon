@@ -656,15 +656,17 @@ function tellStory(dt, { telling, held }) {
    At the whole stack the pile stands left of the middle, for the story has its column beside it */
 let floor = 0, lowest_ = 0, foundAt = '', words_ = 0;   // floor: where the picture ends. At one address it only ever gives way: were it to follow every line that comes and goes, the picture would move under the hand that changed them
 const small = () => size[0] <= 900, midOf = open => (small() ? size[0] / 2 : mix(size[0] * 0.385, size[0] / 2, open));
-/* on a small page the words at a layer hang from one line, with room under them for what is said once a hand has changed something (kit/did.js) */
+/* the words at a layer hang from one line, with room under them for what is said once a hand has changed something (kit/did.js): that comes there, and nothing over it moves */
 function hang(H, stands) {
-  const row = q => caption.querySelector(q), did = row('.did'), says = frame.races() && did.hidden ? Math.max(0, (H < 760 ? 76 : 87) - row('.lead').offsetHeight) : 0, top = Math.round(H - frame.controls() - 10 - caption.offsetHeight - says);
+  const high = q => { const e = caption.querySelector(q); return e.hidden ? 0 : e.offsetHeight; }, waits_ = frame.races() && !high('.did'), at = small()
+    ? H - frame.controls() - (high('.did') ? 1 : 10) - (waits_ ? Math.max(0, (H < 760 ? 78 : 87) - high('.lead')) : 0)
+    : H - 92 - (waits_ ? Math.max(12, 88 - high('.lead') - high('.telling')) : 0), top = Math.round(at - caption.offsetHeight);
   words_ = stands ? Math.min(words_, top) : top;
   document.body.style.setProperty('--words', `${words_}px`); document.body.classList.add('hangs');
 }
 function roomFor(open, { read, ask, plate: cut, sight }) {
   const [W, H] = size, place = foundAt && V('made') !== aim.made ? foundAt : `${here().address}|${W}|${H}`;
-  if (small() && open > 0.5) hang(H, place === foundAt && stay > 0.5);
+  if (open > 0.5) hang(H, place === foundAt && stay > 0.5);
   const foot = caption.getBoundingClientRect().top;
   lowest_ = place === foundAt && stay > 0.5 ? Math.min(lowest_, foot) : foot;   // in the first moments the words of the place before may still stand there
   foundAt = place;
