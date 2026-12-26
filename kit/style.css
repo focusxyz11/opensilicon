@@ -33,7 +33,7 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 .level-line b { font-weight: 600; color: var(--ink); margin-right: 8px; }
 .trust { appearance: none; border: 0; background: none; margin-left: 10px; padding: 4px 2px; font: inherit; color: var(--quiet); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; border-radius: 4px; }
 .keeps { display: none; position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; width: max-content; max-width: min(62ch, 100%); padding: 9px 14px 10px; border-radius: 8px; background: color-mix(in srgb, var(--paper) 96%, transparent); font-size: 13.5px; line-height: 1.45; text-wrap: balance; }
-.keeps.on { display: block; }
+.keeps.on { display: block; } body:has(.keeps.on) .grip { opacity: 0 !important; pointer-events: none !important; }   /* it lies over the picture, and no knob on it */
 /* what to do from here: read on, or take something along */
 .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 26px; margin-top: 3px; }
 .follow { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--heat); cursor: pointer; border-radius: 4px; }
@@ -615,6 +615,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .lead, .telling { font-size: 13.5px; } .acts { margin-top: 0 !important; } .there.big-go { padding: 5px 11px 6px; }
   .foot { grid-template-columns: 1fr 1fr; gap: 20px; bottom: 6px; align-items: end; } .controls { grid-area: 1 / 2; padding-left: 8px; } .levels { grid-area: 1 / 1; padding-right: 20px; }
   .control { --top: 46px; } body.whole .control { min-height: 0; } .control.moved .note:not(:empty) { margin-top: 0; }
+  .keeps { bottom: auto; top: 24px; z-index: 2; } .caption:has(.keeps.on) :is(.now, .telling, .trouble, .acts) { visibility: hidden; }   /* there the note stands in the words' place */
   .big-ask, .big-ask.long { left: 16px; top: 40px; width: calc(50% - 26px); translate: none; font-size: 14px; line-height: 1.18; } .big-ask.long { top: 32px; padding: 2px 0; } .big-ask em { display: none; } .big-ask small { display: inline; margin-left: 8px; }
   .calls { left: 16px; right: auto; top: 40px; width: calc(50% - 26px); translate: none; }
   .closer { left: calc(50% + 6px); right: 16px; top: 44px; bottom: 10px; } .closer h2 { font-size: 26px; } body.near .control { display: none; } body.tries .closer { bottom: 98px; } body.near.tries .control { display: block; } body.near.tries .race { display: none; }
