@@ -32,7 +32,7 @@
 import { createPackage } from './package/index.js';
 import { createMachine } from './machine/index.js';
 import { createMind } from './mind/index.js';
-import { createIdea } from './blocks/adder.js';
+import { createHand as createCount } from './queue/hand.js';
 import { createCut } from './die/cut.js';
 import { createTrip } from './die/trip.js';
 import { createDark } from './dark/index.js';
@@ -48,7 +48,7 @@ export const OWN = [
   createPackage,
   createMachine,
   createMind,
-  createIdea,
+  createCount,
   createCut,
   createTrip,
   createDark,
