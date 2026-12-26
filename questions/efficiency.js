@@ -5,7 +5,7 @@ import engine, { MOST, wantOf } from '../engines/rebound.js';
 import { hands } from '../kit/hands.js';
 import { pct, times } from '../kit/say.js';
 
-const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), CHEAPEST = 6.8, LEAST = 0.4, HUNGRIEST = 1.5, DOTS = 40, HIGH = Math.log(3.4);
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), CHEAPEST = 6.8, LEAST = 0.4, HUNGRIEST = 1.5, DOTS = 40, HIGH = Math.log(3.4), DEEP = Math.log(8.4);   // how far the chart goes, above today and below it: as far as any line can come
 const H = hands('efficiency', { cheaper: 2, appetite: 1, passed: 1, limit: 2.4 }, (u, v, s) => { s.cheaper = 8 ** (u * 0.92); s.appetite = LEAST + (HUNGRIEST - LEAST) * v; });
 /* which half is missing, in the place of the line that says it is not there yet */
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
@@ -41,13 +41,14 @@ export default {
     if (priced) {
       const w = wide ? Math.min(lw - 20, 300) : lw - 176, x = wide ? cx - w / 2 : B.x + 154, y = B.y + all - 26, cost = 1 / i.cheaper, X = x + w * o.values.price;
       g.box(x, y, w, 12, P.ink, 0.08); g.box(x, y, w * o.values.price, 12, P.warm, 0.75); g.box(x, y, w * cost, 12, P.ink, 0.75);
-      if (wide) lab(x + w, y - 22, say('labels.price'), 'r'); else lab(B.x, y - 1, say('labels.price'));
+      const name = say(o.values.price - cost < 0.005 ? 'labels.floor' : 'labels.price');   // why it goes no lower
+      if (wide) lab(x + w, y - 22, name, 'r'); else lab(B.x, y - 1, name);
       h.hold('price', { at: [X, y + 6], by: [w / 50, 0], to: ([px], st) => { st.passed = clamp((1 - (px - x) / w) / Math.max(0.02, 1 - cost), 0, 1); } });
       g.knob(X, y + 6);
     }
 
     /* where the whole of it goes, as an answer gets cheaper */
-    const px = wide ? B.x + lw + 50 : B.x, py = wide ? B.y + 10 : B.y + all + 16, w = B.x + B.w - px - 22, high = B.y + B.h - py - 26, X = k => px + w * Math.log(k) / Math.log(8), Y = t => clamp(py + high * (0.5 - Math.log(t) / (2 * HIGH)), py, py + high), up = o.values.total > 1.01;
+    const px = wide ? B.x + lw + 50 : B.x, py = wide ? B.y + 10 : B.y + all + 16, w = B.x + B.w - px - 22, high = B.y + B.h - py - 26, X = k => px + w * Math.log(k) / Math.log(8), Y = t => clamp(py + high * (0.5 - Math.log(t) / (2 * (t > 1 ? HIGH : DEEP))), py, py + high), up = o.values.total > 1.01;
     const along = f => Array.from({ length: 61 }, (_, k) => { const m = 8 ** (k / 60); return [X(m), Y(f(wantOf(1 / m, i.appetite, i.passed)))]; });
     g.box(px, py, w, high / 2, P.hot, 0.07); g.box(px, py + high / 2, w, high / 2, P.accent, 0.08); g.line([[px, py + high / 2], [px + w, py + high / 2]], P.quiet, 1, [6, 5]);
     g.line(along(t => t), up ? P.hot : P.ink, 2, [3, 5], 0.6);
@@ -55,7 +56,7 @@ export default {
     if (wide) { lab(px + 12, py + 10, say('labels.more')); lab(px + 12, py + high - 24, say('labels.less')); }
     h.way(px + w / 2 - (wide ? 0 : 8), py + high + 7, say('labels.cheaper'), 'lowwires/real.supply', 'c');
     const end = [X(8), Y(wantOf(1 / 8, i.appetite, i.passed))], least = 1 - i.passed * 7 / 8;
-    h.hold('appetite', { at: end, by: [0, high / 40], to: ([, y], st) => { if (least > 0.97) return; const t = Math.exp((0.5 - (y - py) / high) * 2 * HIGH); st.appetite = clamp(Math.log(t * 8) / -Math.log(least), LEAST, HUNGRIEST); } });
+    h.hold('appetite', { at: end, by: [0, high / 40], to: ([, y], st) => { if (least > 0.97) return; const f = 0.5 - (y - py) / high, t = Math.exp(f * 2 * (f > 0 ? HIGH : DEEP)); st.appetite = clamp(Math.log(t * 8) / -Math.log(least), LEAST, HUNGRIEST); } });
     knob(end, !full); lab(end[0] - 2, end[1] + (up || end[1] < py + high / 2 ? -30 : 15), say('labels.appetite'), 'r', !full);   // on the side the line does not come from
     const dot = [X(i.cheaper), Y(o.values.total)];
     h.hold('cheaper', { at: dot, by: [w / 50, 0], to: ([x], st) => { st.cheaper = clamp(8 ** ((x - px) / w), 1, CHEAPEST); } });

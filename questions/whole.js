@@ -3,6 +3,7 @@
    lets the count be counted; it breaks a part for good; and it runs along the ground, to see who said what in any one try.
    The second time all the parts hang on one supply, and go wrong together: it can be cut into several. */
 import engine, { asInput, BEST, COUNTERS, FAILS, MOST, PLAIN, SUPPLIES, TRIES, tryOf, WORST } from '../engines/vote.js';
+import { runEngine } from '../engines/contract.js';
 import { hands } from '../kit/hands.js';
 import { big, whole } from '../kit/say.js';
 import { word } from '../words/index.js';
@@ -123,6 +124,8 @@ export default {
     if (i.shared) { const off = (rim + 32) * Math.SQRT1_2, [x, y] = wide ? [cx - off, base - off - 8] : [xl, wy]; h.way(x, y, say(st.cuts.length ? 'labels.supplies' : 'labels.one', { n: st.cuts.length + 1 }), 'machine/real.supply', al); } else h.way(xl, wy, say('labels.eight'), 'machine/stack.package', al);
     if (!broken.length && !o.often) saying(say('labels.break'));
     if (o.often && o.miscounts && i.counters === 1) saying(say('labels.miscount'));
+    /* where it is the supply that makes it wrong, and not the parts by themselves: how many of them it takes along */
+    if (o.often && i.shared && runEngine(engine, { ...i, shared: 0 }).values.whole < o.values.whole / 2) { const tied = Math.max(...ends.slice(1).map((_, k) => groups.filter(g => g === k).length)); saying(say(tied < n ? 'labels.tied' : 'labels.tiedAll', { n: tied, all: n })); }
     if (i.shared) dragging(say('labels.drag'));
     queueMicrotask(() => document.querySelectorAll('.ask-reads p').forEach((e, k) => { if (wide) e.style.width = '172px'; else e.style.flex = `${k ? 1 : 1.4} 1 0`; }));   // each number keeps its place, whatever it is
     h.way(xr, wy, say('labels.carry'), 'blocks/larger.carry', ar);

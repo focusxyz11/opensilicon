@@ -87,7 +87,7 @@ export default {
       if (off > 14) g.line([[px + side / 2 + 11, py + side / 2 - 11], out], P.accent, 1.6, null, 0.6);
       g.knob(...out);
     }
-    h.hold('bits', { at: [end, ry + tall / 2], by: [cell, 0], to: ([x], st) => { st.bits = clamp(Math.round((x - rx) / cell), LEAST, MOST); st.cuts = st.cuts.filter(k => k < st.bits); } });
+    h.hold('bits', { at: [end, ry + tall / 2], by: [cell, 0], to: ([x], st) => { st.bits = h.held === 'bits' && x > rx + long - 20 ? MOST : clamp(Math.round((x - rx) / cell), LEAST, MOST); st.cuts = st.cuts.filter(k => k < st.bits); } });
     g.handle([[end + 1, ry - 7], [end + 1, ry + tall + 7]]);
     /* the names; how many days it took to rub what is rubbed */
     const days = none || patch.full ? 1 : Math.max(1, Math.round(rubbed.reduce((a, b) => a + b, 0) / FINE ** 2 / patch.p.share)); if (!wrongAt) h.s.found = 0; else h.s.found ||= days;

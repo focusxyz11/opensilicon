@@ -129,7 +129,7 @@ export default {
     h.way(B.x, outs[0][2], say('labels.one'), 'chip/stack.logic');
     h.way(B.x, Y(world(0) + 0.5) - 27, say('labels.any'), 'machine/real.computer');
     /* the lines down to the days go behind them */
-    for (const [x, from] of drops) { let y = from; for (const [key, at, top] of outs.toSorted((a, b) => a[2] - b[2])) if (x > at - 5 && x < at + wideOf(say(key)) + 5 && top + 20 > y) { if (top - 4 > y) g.line([[x, y], [x, top - 4]], P.accent, 1.4, null, 0.7); y = top + 21; } if (y < line - 10) g.line([[x, y], [x, line - 10]], P.accent, 1.4, null, 0.7); }
+    for (const [x, from] of drops) { let y = from; for (const [key, at, top] of outs.toSorted((a, b) => a[2] - b[2])) if (x > at - 12 && x < at + wideOf(say(key)) + 12 && top + 20 > y) { if (top - 4 > y) g.line([[x, y], [x, top - 4]], P.accent, 1.4, null, 0.7); y = top + 21; } if (y < line - 10) g.line([[x, y], [x, line - 10]], P.accent, 1.4, null, 0.7); }
     if (!o.passes) saying(say(`labels.${late && much ? 'both' : late ? 'away' : much ? 'much' : 'years'}`));
   })
 };
