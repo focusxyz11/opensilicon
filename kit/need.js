@@ -13,11 +13,11 @@ export function createNeed(onNeed) {
   function call(to, d) {
     const key = d ? JSON.stringify(d) : ''; if (to.was === key) return;
     const other = !d || !to.was || JSON.parse(to.was).who !== d.who; to.was = key; to.at.hidden = !d; if (!d) return;
-    const say = k => word(`lab.needs.who.${d.who}.${k}`), home = to === needs[0];
+    const say = k => word(d.wrong && k !== 'is' ? `lab.cases.${d.wrong}.${k}` : `lab.needs.who.${d.who}.${k}`), home = to === needs[0];
     to.at.classList.toggle('met', !!d.met); to.is.textContent = !d.asks ? say('comes') : d.met && d.sent ? word('lab.needs.sent', { is: say('is') }) : d.met ? say('has') : word('lab.needs.for', { is: say('is') });
     const list = d.met && home && !d.sent ? [] : d.asks ?? []; if (other || to.asks.children.length !== list.length) to.asks.replaceChildren(...list.map(() => { const l = el('li'); l.append(el('span'), ' ', el('b')); return l; }));
     list.forEach((a, i) => { const l = to.asks.children[i]; l.className = a.ok ? 'ok' : ''; l.firstChild.textContent = a.want; l.lastChild.textContent = `${a.ok ? '✓ ' : ''}${a.now}`; l.setAttribute('aria-label', `${a.want}: ${a.now}, ${word(`lab.keys.${a.ok ? 'met' : 'unmet'}`)}`); });   /* not by its colour alone */
-    if (home) { now = d; if (d.met && !d.sent) to.is.textContent += ` ${say('thanks')}`; const [take, send, leave, next] = acts; take.textContent = say('take'); send.textContent = word('lab.made.link'); take.hidden = !!d.asks; send.hidden = !d.link; leave.hidden = !d.asks || d.met; next.hidden = !d.met; }
+    if (home) { now = d; if (d.fresh && d.asks) to.is.textContent += `. ${word('lab.cases.anywhere')}`; if (d.met && !d.sent) to.is.textContent += ` ${say('thanks')}`; const [take, send, leave, next] = acts; take.textContent = say('take'); send.textContent = word('lab.made.link'); take.hidden = !!d.asks; send.hidden = !d.link; leave.hidden = !d.asks || d.met; next.hidden = !d.met; }
   }
   /* { who } and, once it is taken up, how the machine serves them, { met, asks }; or null */
   /* said: the same in one line, for whoever hears it (kit/keys.js) */

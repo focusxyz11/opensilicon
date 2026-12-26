@@ -67,8 +67,8 @@ export function createSpine(host, { onGo, onHome, onOver }) {
        page; column: where the column begins, from the left, or null where there is no room for it; at: which layer, between
        two of them too; problem: the layer it is at, or -1; show: 0 to 1; width: how wide the picture is, in words, inside a
        layer; foot: where the words begin, on a narrow page, or null where they are not in the way; there: the layer in view is the one it is at, and its caption says so; wires: the name of the wires it stands at, between two layers, or ''; named: what is being pointed at, or all that is other in the machine that is; active: the layer that moves just now,
-       or null when none is singled out; takes: for each layer { much, of, new }; ways: the layers over and under this one, by their numbers, or null */
-    update({ gathered, ends, foot = null, column, at, problem, there, show, width, wires, named, active, takes, ways = null }) {
+       or null when none is singled out; odd, seen: while something is wrong, the layers where that shows, and those looked at; takes: for each layer { much, of, new }; ways: the layers over and under this one, by their numbers, or null */
+    update({ gathered, ends, foot = null, column, at, problem, there, show, width, wires, named, active, takes, ways = null, odd = null, seen: seen_ = null }) {
       const W = host.clientWidth, H = host.clientHeight, small = W <= 900, lying = small && H <= 480 && W > H * 1.3, high = !small ? 0 : lying ? 70 : foot === null ? H * 0.345 - 119 : Math.min(H * 0.345 - 119, foot - 20 - 7 * 17), row = lying ? Math.min(34, (H - 80 - high) / 7) : small ? (foot === null ? 34 : Math.max(17, Math.min(34, (foot - 20 - high) / 7))) : ROW, left = small ? 12 : LEFT, top = small ? high : H * 0.47 - 3.5 * row, list = small && held_ !== null, k = mix(1, list ? 0.95 : small ? 0.68 : 0.8, gathered), here = Math.round(at), out = Math.max(0, gathered * 8 - 7);   // what stands beside the names comes once they have arrived
       if (`${ways}` !== beside_) { beside_ = `${ways}`; names.forEach((n, i) => { n.b.classList.toggle('up', ways?.[0] === i); n.b.classList.toggle('down', ways?.[1] === i); }); measure(); }   // their arrows take room
       const eyes = Array.isArray(named), told = (eyes ? named[0] : named) ?? active ?? problem;   // in the column one line is told in full, the others say how much
@@ -80,7 +80,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
       names.forEach((n, i) => {
         if (n.tall !== tall) { n.tall = tall; n.b.style.height = `${tall}px`; }
         const [l, r] = ends?.[i] ?? [[0, 0], [0, 0]], x = mix(l[0] - (small ? 8 : 22) - n.wide, left, gathered), y = mix(l[1] - 4, top + i * row, gathered), seen = column === null ? 0 : Math.max(0, 1 - gathered * 2.4);
-        tell(n, takes[i], takes[i].new); wordOf(i, problem, takes[i].new); n.b.classList.toggle('mine', !!takes[i].mine);
+        tell(n, takes[i], takes[i].new); wordOf(i, problem, takes[i].new); n.b.classList.toggle('mine', !!takes[i].mine); for (const e of [n.b, n.take]) { e.classList.toggle('odd', !!odd?.includes(i)); e.classList.toggle('open', !!seen_ && !seen_.includes(i)); }
         n.b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateY(-50%) scale(${k.toFixed(3)})`;
         n.b.style.setProperty('--g', gathered.toFixed(3));
         n.b.setAttribute('aria-current', gathered > 0.5 && here === i && !wires ? 'true' : 'false');

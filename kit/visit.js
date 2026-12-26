@@ -5,17 +5,17 @@
 
    met: the addresses stood at; heard: the questions; bets: those met as the bet of a machine (lab/bets.js); seen: the things looked at closely, `address.thing`; began: the layers the
    story began at; in each the last one last. won: the ways by
-   which the dare over the race was met (lab/dare.js). helped: who has got the machine they need (lab/needs.js). batch: the chips that were drawn; size: of the words on the page. */
+   which the dare over the race was met (lab/dare.js). helped: who has got the machine they need (lab/needs.js). solved: what was wrong and is put right (lab/cases.js). batch: the chips that were drawn; size: of the words on the page. */
 
 import { FINDINGS, LAYERS, find, has } from '../lab/atlas.js';
 import { linkKey, splitThing, thingsAt } from '../lab/things.js';
 import { FITS } from '../engines/wait.js';
 import { LOWEST, HIGHEST } from '../engines/warm.js';
 
-const KEY = 'open-silicon', KEPT = 150, empty = () => ({ met: [], heard: [], bets: [], seen: [], began: [], won: [], helped: [], batch: 0, size: 0 });
+const KEY = 'open-silicon', KEPT = 150, empty = () => ({ met: [], heard: [], bets: [], seen: [], began: [], won: [], helped: [], solved: [], batch: 0, size: 0 });
 const list = (v, good) => (Array.isArray(v) ? v.filter(good) : []), isThing = to => { const { address, id } = splitThing(String(to)); return has(address) && thingsAt(address).includes(id); };
 /* named: this visit was named by a link (?batch=7); it is the same for everyone and every time, a first one, and is not kept */
-export function load(named = false) { if (!named) try { const v = JSON.parse(localStorage.getItem(KEY)); return { ...empty(), ...v, met: list(v?.met, has), heard: list(v?.heard, Boolean), bets: list(v?.bets, x => typeof x === 'string'), seen: list(v?.seen, isThing), began: list(v?.began, i => !!LAYERS[i]), won: list(v?.won, w => typeof w === 'string'), helped: list(v?.helped, w => typeof w === 'string') }; } catch { /* a first visit */ } return { ...empty(), named }; }
+export function load(named = false) { if (!named) try { const v = JSON.parse(localStorage.getItem(KEY)); return { ...empty(), ...v, met: list(v?.met, has), heard: list(v?.heard, Boolean), bets: list(v?.bets, x => typeof x === 'string'), seen: list(v?.seen, isThing), began: list(v?.began, i => !!LAYERS[i]), won: list(v?.won, w => typeof w === 'string'), helped: list(v?.helped, w => typeof w === 'string'), solved: list(v?.solved, w => typeof w === 'string') }; } catch { /* a first visit */ } return { ...empty(), named }; }
 export function save(v) { if (!v.named) try { localStorage.setItem(KEY, JSON.stringify(v)); } catch { /* a browser that keeps nothing */ } }
 
 /* what was met now is the last of its list */
@@ -51,6 +51,9 @@ export const changesKept = () => { const c = read('sessionStorage', NOW).changes
 /* and for whom it is built: { who, taken, sent: whether they came by a link }, also only on this visit */
 export const keepNeed = need => write('sessionStorage', NOW, { ...read('sessionStorage', NOW), need });
 export const needKept = () => { const n = read('sessionStorage', NOW).need; return n && typeof n.who === 'string' ? { who: n.who, taken: !!n.taken, ...(n.sent && { sent: true }) } : null; };
+/* and what is wrong with whose machine, how far it was looked into (lab/cases.js): { id, taken, left, seen: [layers], tried: [parts] } */
+export const keepCase = c => write('sessionStorage', NOW, { ...read('sessionStorage', NOW), wrong: c });
+export const caseKept = () => { const c = read('sessionStorage', NOW).wrong; return c && typeof c.id === 'string' ? { id: c.id, taken: !!c.taken, left: !!c.left, seen: list(c.seen, x => typeof x === 'string'), tried: list(c.tried, x => typeof x === 'string') } : null; };
 export const keepUse = use => write('sessionStorage', NOW, { ...read('sessionStorage', NOW), ...use });
 /* as a link says it, and back; null where it says nothing that can be */
 export const written = ({ ways, own, answers, high }) => [own ? 'own' : 'old', ways, answers, high].join('-');
@@ -62,6 +65,7 @@ export function takeUp() {
   if (at.searchParams.has('batch')) write('sessionStorage', NOW, {});   // a visit that is the same for everyone begins with nothing
   const who = at.searchParams.get('for');
   if (lent) { lendAgain(lent); if (/^[a-z]+$/.test(who ?? '')) keepNeed({ who, taken: true, sent: true }); }
+  if (at.searchParams.has('wrong')) { keepCase({ id: at.searchParams.get('wrong'), taken: true }); at.searchParams.delete('wrong'); history.replaceState(history.state, '', at); }
   if (at.searchParams.has('made')) { for (const k of ['made', 'for']) at.searchParams.delete(k); history.replaceState(history.state, '', at); }
 }
 
