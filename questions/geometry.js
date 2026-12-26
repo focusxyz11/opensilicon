@@ -7,7 +7,7 @@ import { hands } from '../kit/hands.js';
 import { times, whole } from '../kit/say.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t;
-const LEAST = 0.6, WIDEST = 1.12, WAITS = 18, SHORT = 2.4, STREAMS = ['one', 'two', 'three'], TRIPS = [[21, 598], [404, 57], [600, 332], [133, 512], [77, 431], [555, 190]];   // where the head of a stream waits, in steps from the middle, and how far before the edge it ends; the pairs whose trips are drawn
+const LEAST = 0.6, WIDEST = 1.12, WAITS = 18, ASIDE = 22, SHORT = 2.4, STREAMS = ['one', 'two', 'three'], TRIPS = [[21, 598], [404, 57], [600, 332], [133, 512], [77, 431], [555, 190]];   // where the head of a stream waits, in steps from the middle, and how far before the edge it ends; the pairs whose trips are drawn
 /* a stream is held by how far it has come: -1 where it waits, 0 at the edge of its sheet, 1 all the way through */
 const H = hands('geometry', { spacing: 0.9, sheets: 1, one: -1, two: -1, three: -1, busyX: 0.36, busyY: -0.1 }, (u, v, s) => { s.spacing = mix(LEAST, WIDEST, u); s.sheets = 1 + Math.min(MOST - 1, Math.floor(v * MOST)); for (const k of STREAMS) s[k] = v > 0.5 ? 1 : -1; });
 
@@ -99,16 +99,17 @@ export default {
       if (h.over === k) g.ring(...a, 15, P.accent, 2, 0.6);
       g.knob(...a);
     }
-    const rim = [X(-R), high];
-    h.hold('rim', { at: rim, on: [rim[0] - 28, rim[1] - 20, 48, 40], by: [s / 3, 0], to: ([x], z) => { z.spacing = clamp((cx - x) / s / radiusOf(z.sheets, 1), LEAST, WIDEST); } });
+    const rim = [X(-R) - ASIDE, high];   // beside the edge, so that a stream that has come all the way through has its own dot
+    h.hold('rim', { at: rim, on: [rim[0] - 28, rim[1] - 20, 48, 40], by: [s / 3, 0], to: ([x], z) => { z.spacing = clamp((cx - x - ASIDE) / s / radiusOf(z.sheets, 1), LEAST, WIDEST); } });
     grip(g, rim, false, h.over === 'rim');
     g.line([[X(0), high - TALL + 14], [X(0), high - band / 2]], P.accent, 1.5, null, 0.8);
     h.hold('lift', { at: lift, on: [lift[0] - 26, lift[1] - 28, 52, 54], by: [0, 40], to: raise });
     grip(g, lift, true, h.over === 'lift' || h.over === 'body');
 
     h.way(wide ? X(WAITS) + 22 : B.x + B.w + 8, levelOf(o.sheets - 1) - band / 2 - 26, say('labels.coolant'), 'machine/real.cooler', wide ? 'l' : 'r');
-    const wy = low + (R + WIDE / 2) * tilt * s + 12, [wx, side] = wide ? [X(0), 'c'] : [B.x, 'l'];
+    const wy = low + (R + WIDE / 2) * tilt * s + 12, [wx, side] = wide ? [X(0) + 14, 'l'] : [B.x, 'l'];
     if (i.uneven) h.way(wx, wy, say('labels.busy'), 'chip/stack.logic', side); else h.way(wx, wy, say('labels.trip'), 'chip/larger.number', side);
+    const many = say(o.sheets > 1 ? 'labels.same' : 'labels.twice', { n: whole(o.sheets) }); g.lab(wide ? X(0) - 14 : B.x + B.w, wy + 2, many, 'r');   // the same parts all the time: a sheet that is lifted gets smaller for that reason
     const far = o.values.trip > 1.1, hot = o.values.heat > 1.1;
     if (i.uneven) dragging(say('labels.drag'));
     if (far || hot) saying(say(`labels.${far && hot ? 'farHot' : far ? 'far' : 'hot'}`));

@@ -10,10 +10,25 @@ import { pct, whole } from '../kit/say.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), FINE = 240, GOLD = [236, 201, 143], HEAT = [240, 176, 82];
 const even = (n, f) => ({ built: Array.from({ length: n }, (_, k) => YEARS * k / n), fixed: Array(n).fill(f), ids: Array.from({ length: n }, (_, k) => k), last: null, gone: null });
-const H = hands('fluid', { ...even(1, 0.7), jump: 7 }, (u, v, s) => Object.assign(s, even(1 + Math.round(u * (MOST - 1)), v)));
+/* where the line lies when one comes: so low that too much energy goes into what is fluid, however often it is built. So it is
+   the line that has to move, and how often it is built has to fit it */
+const OPENS = 0.35;
+const H = hands('fluid', { ...even(1, OPENS), jump: 7 }, (u, v, s) => Object.assign(s, even(1 + Math.round(u * (MOST - 1)), v)));
 let tick = 0;
+/* a hand that comes down on the machine means one of two things: where it only taps, it is built again; where it pulls up or down,
+   it has the line of that piece. Which of them, is known when it moves or lets go */
+function tapOrPull(s, t, U) {
+  const id = s.ids[s.built.findLastIndex(b => b <= t)], from = s.fixed[s.ids.indexOf(id)];
+  let start = null, moved = false, slip = 0;
+  const move = e => { start ??= [e.clientX, e.clientY]; const dx = e.clientX - start[0], dy = e.clientY - start[1]; if (!moved && Math.hypot(dx, dy) > 6) { moved = true; slip = dy; } if (moved) s.fixed = s.fixed.with(s.ids.indexOf(id), clamp(from - (dy - slip) / U, 0, 1)); };
+  const up = e => { for (const [k, f] of all) removeEventListener(k, f, true); if (moved || e.type === 'pointercancel') return; const day = dayAt(s.built, t); if (day !== null) { cut(s, day); queueMicrotask(() => dispatchEvent(new Event('resize'))); } };   // drawn anew, with its numbers
+  const all = [['pointermove', move], ['pointerup', up], ['pointercancel', up]];
+  for (const [k, f] of all) addEventListener(k, f, true);
+}
 /* a day at which it could be built once more: not too close to another */
-const free = (built, t) => built.length < MOST && [...built, YEARS].every(b => Math.abs(b - t) >= SHORTEST);
+const free = (built, t) => built.length < MOST && [...built, YEARS].every(b => Math.abs(b - t) >= SHORTEST - 1e-9);
+/* the day a click means: that one, or the nearest one that is free */
+const dayAt = (built, t) => [t, ...[...built, YEARS].flatMap(b => [b - SHORTEST, b + SHORTEST])].filter(d => d >= 0 && free(built, d)).reduce((a, d) => (a === null || Math.abs(d - t) < Math.abs(a - t) ? d : a), null);
 const cut = (s, t) => { const k = s.built.findLastIndex(b => b <= t); s.built = s.built.toSpliced(k + 1, 0, t); s.fixed = s.fixed.toSpliced(k + 1, 0, s.fixed[k]); s.last = { id: Math.max(...s.ids) + 1, of: s.ids[k] }; s.ids = s.ids.toSpliced(k + 1, 0, s.last.id); };
 
 /* the machine as it counts: a day that was pushed onto the one beside it is none, already while it is held */
@@ -24,7 +39,7 @@ const dragging = text => queueMicrotask(() => { const e = document.querySelector
 
 export default {
   engine, two: true, better: null,
-  get start() { return H.begin() ?? [H.s.turn % WORLDS.length === 1 ? 1 / (MOST - 1) : 0, 0.7]; },
+  get start() { return H.begin() ?? [H.s.turn % WORLDS.length === 1 ? 1 / (MOST - 1) : 0, OPENS]; },
   input: (u, v) => { const s = H.state(u, v), m = kept(s); return { world: s.turn % WORLDS.length, jump: s.jump, ...asInput(m.built, m.fixed) }; },
   read: (o, say, i) => ({ reads: [[pct(o.values.away), 'away', o.values.away > 1 - DONE], [pct(o.values.energy, 0), 'energy', o.values.energy > ENERGY], [whole(o.values.builds), o.values.builds === 1 ? 'once' : 'builds']], score: null, said: say('labels.gave', { energy: pct(o.values.energy, 0), n: whole(o.values.builds) }) }),
   draw: H.draw((g, o, say, i, h) => {
@@ -63,15 +78,15 @@ export default {
     const lasts = h.ease('lasts', o.passes ? 1 : 0, 0.3); if (lasts > 0) g.line([[X(0), line], [X(YEARS * lasts), line]], P.accent, 3);   // it lasts, all the way
     const on = t => clamp((t - B.x) / B.w * YEARS, 0, YEARS);
     const roof = Y(hi + 0.5) - 8, ghost = st.hover;
-    h.hold('again', { at: null, on: [B.x, roof, B.w, line + 20 - roof], near: ([x, y]) => { const is = x >= B.x && x <= B.x + B.w && y > roof && y < line + 20 && free(built, on(x)); if (is) st.hover = x; return is; }, press: (s, p) => { const t = p ? on(p[0]) : next; if (t !== null && free(s.built, t)) cut(s, t); } });
-    if (h.over === 'again' && ghost) { g.line([[ghost, roof], [ghost, line]], P.accent, 1.8, [4, 5], 0.8); h.ease('hover', ++tick); }   // where it would be built again
+    h.hold('again', { at: null, on: [B.x, roof, B.w, line + 20 - roof], near: ([x, y]) => { const t = x >= B.x && x <= B.x + B.w && y > roof && y < line + 20 ? dayAt(built, on(x)) : null; if (t !== null) st.hover = X(t); return t !== null || (x >= B.x && x <= B.x + B.w && y > roof && y < line - 12); }, press: (s, p) => { if (!p) { if (next !== null && free(s.built, next)) cut(s, next); return; } tapOrPull(s, on(p[0]), U); } });
+    if (h.over === 'again' && !h.held && ghost && dayAt(built, on(ghost)) !== null) { g.line([[ghost, roof], [ghost, line]], P.accent, 1.8, [4, 5], 0.8); h.ease('hover', ++tick); }   // where it would be built again
     let next = null; ends.slice(1).forEach((b, k) => { const t = (b + ends[k]) / 2, w = b - ends[k]; if (free(built, t) && (next === null || w > next.w + 1e-6)) next = Object.assign(Object(t), { w }); });
     next = next === null ? null : +next;
     const drops = [];
     built.forEach((t, k) => {
       const x = X(t), high = Y(days[k] - 0.5 + fixed[k]), m = (x + X(ends[k + 1])) / 2, name = `line${ids[k]}`;
       h.hold(name, { at: [m, high], on: [x + 4, high - 17, X(ends[k + 1]) - x - 8, 34], near: ([px, py]) => (Math.abs(py - high) < 9 && px > x + 12 && px < X(ends[k + 1]) - 12) || Math.hypot(px - m, py - high) < 24, by: [0, U / 40], to: ([, y], s) => { s.fixed = s.fixed.with(s.ids.indexOf(ids[k]), clamp((mid - y) / U - world(t) + 0.5, 0, 1)); } });
-      g.line([[x + 2, high], [X(ends[k + 1]) - 2, high]], P.accent, h.over === name ? 3 : 1.6, null, h.over === name ? 1 : 0.55); g.knob(m, high);
+      g.line([[x + 2, high], [X(ends[k + 1]) - 2, high]], P.accent, h.over === name ? 3 : 2, null, h.over === name ? 1 : 0.85); g.knob(m, high);
       if (k) drops.push([x, Y(bottom(t))]);
     });
     st.built.forEach((t, k) => {
@@ -110,10 +125,11 @@ export default {
     /* two parts in the lab, one of each kind, each on its own side of the stream: what is fluid lies on top of it, and what is
        fixed under it, in the corner that it leaves free */
     const outs = [['labels.one', B.x, Math.min(line - 28, Y(Math.min(...all.filter((_, k) => X(k / 4) < B.x + wideOf(say('labels.one')) + 24)) - 0.5) + 12)]];
+    if (i.world === 1) { const w = wideOf(say('labels.jump')), x = X(st.jump); outs.push(['labels.jump', st.jump > YEARS * 0.7 ? x - 14 - w : x + 14, Y(bottom(YEARS)) + 8]); }
     h.way(B.x, outs[0][2], say('labels.one'), 'chip/stack.logic');
     h.way(B.x, Y(world(0) + 0.5) - 27, say('labels.any'), 'machine/real.computer');
     /* the lines down to the days go behind them */
-    for (const [x, from] of drops) { let y = from; for (const [key, at, top] of outs) if (x > at - 5 && x < at + wideOf(say(key)) + 5 && top + 20 > y) { if (top - 4 > y) g.line([[x, y], [x, top - 4]], P.accent, 1.4, null, 0.7); y = top + 21; } if (y < line - 10) g.line([[x, y], [x, line - 10]], P.accent, 1.4, null, 0.7); }
+    for (const [x, from] of drops) { let y = from; for (const [key, at, top] of outs.toSorted((a, b) => a[2] - b[2])) if (x > at - 5 && x < at + wideOf(say(key)) + 5 && top + 20 > y) { if (top - 4 > y) g.line([[x, y], [x, top - 4]], P.accent, 1.4, null, 0.7); y = top + 21; } if (y < line - 10) g.line([[x, y], [x, line - 10]], P.accent, 1.4, null, 0.7); }
     if (!o.passes) saying(say(`labels.${late && much ? 'both' : late ? 'away' : much ? 'much' : 'years'}`));
   })
 };
