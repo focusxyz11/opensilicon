@@ -1,8 +1,7 @@
-/* What the Gate and the Switch ask of the page once they are cut: their camera, so that the whole of what is meant stands in the room
-   the words leave it, on a wide page, a low one and a phone alike. And whose the hand is there: the Gate and the Switch at Idea answer to the hand alone. Elsewhere they go on and off by themselves (kit/app.js), so that
-   one sees them work; here nothing moves until it is touched, and it stays as it was left. So this level is joined as a place
-   that stands by itself (places/own.js), which draws nothing: each of the two draws itself, and what is pointed at, lies there
-   and happens is its own to say (it leaves that in POSE). */
+/* What the Gate and the Switch ask of the page once they are cut: their camera, so that the whole of what is meant stands in the room the
+   words leave it, on a wide page, a low one and a phone alike. And whose the hand is: at Idea both answer to the hand alone, nothing
+   moves until it is touched, and it stays as it was left. This is joined as a place that stands by itself (places/own.js) and draws
+   nothing: the two draw themselves, and what is pointed at, lies there and happens is theirs to say (they leave it in POSE). */
 
 import { PLACES } from '../../lab/atlas.js';
 import { runEngine } from '../../engines/contract.js';
