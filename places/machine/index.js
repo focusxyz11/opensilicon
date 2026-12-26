@@ -145,7 +145,7 @@ export function createMachine(stage, kit) {
       if (!best?.key) return null;
       const { key, i } = best, said = k => part('machine', k, v), proud = 0.6 * MM;
       if (key === 'cooler') return { ...said('cooler'), boxes: lit([hung[i]]), proud, act: offOn(i), now: () => lit([both(i)]) };
-      if (key === 'loose') return { ...said('loose'), boxes: [], whole: lit([LYING]), now: () => lit([LYING]), act: {}, fill: { carried: word('machine.nothing', live) } };   // it lies turned, and what is lit never does; it is off, so nothing is done to it
+      if (key === 'loose') return { ...said('loose'), boxes: [], whole: lit([LYING]), now: () => lit([LYING]), act: {}, fill: { carried: word('machine.apart') } };   // it lies turned, and what is lit never does
       if (key === 'bare') return { ...said('package'), boxes: lit([own(MODULES[i])]), proud, act: { go: 'package/real' } };
       return { ...said(key), boxes: lit(OUTLINES[key]), whole: lit(OUTLINES[key]), proud, act: null };
     },
