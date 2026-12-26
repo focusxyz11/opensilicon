@@ -63,7 +63,7 @@ export function phrase(text) {
 /* the numbers of such a sentence, at the world's state: those that can be read, and those that can be pulled. onNew(e): one of the first kind says something else */
 export function fillIn(root, values, state, onNew = null) {
   root.querySelectorAll('.o').forEach(o => { const p = o.previousSibling, t = opening((p?.nodeName === 'BR' ? p.previousSibling : p)?.textContent ?? '', String(values[o.dataset.v] ?? '')); if (o.textContent !== t) { o.textContent = t; onNew?.(o); } });
-  root.querySelectorAll('.n').forEach(n => { const v = state[n.dataset.k], t = PULL[n.dataset.k].show(v); if (n.textContent !== t) { n.textContent = t; n.setAttribute('aria-valuenow', v); n.setAttribute('aria-valuetext', t); } });
+  root.querySelectorAll('.n').forEach(n => { const v = state[n.dataset.k], t = PULL[n.dataset.k].show(v, state); if (n.textContent !== t) { n.textContent = t; n.setAttribute('aria-valuenow', v); n.setAttribute('aria-valuetext', t); } });
 }
 
 /* the lines of a paragraph stay as they are broken now, whatever its numbers say: so a number in the hand does not run off to another line. Returns what lets them go again */

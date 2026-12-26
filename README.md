@@ -23,13 +23,14 @@ An open lab where you take today's computer apart and invent the next one, in on
 
 - **One stack.** Mind, Machine, Package, Chip, Block, Gate, Switch, Atom: home, map and guide. One word is followed down through all of them, and a frame shows where in it the next one lies.
 - **Find the problem.** The lab says which layer holds the machine up, and why. Every layer has one thing to change by hand: coarser numbers in the Mind, a wider road, more memory on the Chip, a lower voltage. The race shows what that did, and what it cost. Go far enough and the problem moves.
-- **Take the dare.** Same work, twice the words? There is more than one way. Or think a rule away: what if moving took no time? Always marked *Not real*.
-- **Change the machine.** "What if the memory could add?" One layer changes, and that forces the next to. Four machines race by one law, judged by words, energy, money, errors or heat. Or borrow parts from a brain, any of them together. None always wins.
-- **Go in.** At every layer the dial goes from the plate to the thing itself, and on to the idea. Choose a word, take a memory off, send a number over the Chip, set a sum. In the other machines: add rows under a memory bank, or make a slow switch shorter until it forgets.
+- **Take the dare.** Same work, twice the words? There is more than one way. Or think a rule away, always marked *Not real*.
+- **Build it for somebody.** A night nurse, an old library: each has two wishes.
+- **Change the machine.** "What if the memory could add?" One layer changes, and that forces the next to. Four machines race by one law, judged by words, energy, money, errors or heat. Or borrow parts from a brain, even a mind that goes on learning. None always wins.
+- **Go in.** At every layer the dial goes from the plate to the thing itself, and on to the idea. Choose a word, take a memory off, send a number over the Chip, set a sum. In another machine, make a slow switch shorter until it forgets.
 - **Look closer.** Click any thing: it comes forward, with its story, often something to do to it, and several ways on. Page and picture light each other up.
 - **Follow the heat.** Take it through every place: it shows where the engines say it is made.
 - **Meet a question.** One of seventeen big questions stands over each picture, another each time you come. It opens out of the picture onto one you move by hand, with a challenge an engine judges, never an answer.
-- **Read it.** "Read on" opens the stack as one document, a chapter for each layer, where you are. Pull a number, or the picture beside the words, and the page says what that did. Scrolling is travelling.
+- **Read it.** "Read on" opens the stack as one document, a chapter for each layer, where you are. Pull a number, or the picture beside it, and the page says what that did.
 - **Come back.** Every place has an address to hand on, such as `#gate-idea`.
 - **Find it.** Press `/` and type.
 

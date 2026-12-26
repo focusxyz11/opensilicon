@@ -147,7 +147,6 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
     names: i => plate(i).spots.concat(plate(i).beside ?? []).filter(s => (s.name || s.door) && s.at).map(s => ({ ...s, at: [s.at[0], s.at[1] + yOf(i), s.at[2]] })),
     /* and all its things (kit/things.js); now: for one that changes */
     spots: i => plate(i).spots.map(s => ({ ...s, at: [s.at[0], s.at[1] + yOf(i), s.at[2]], boxes: s.boxes?.map(b => up(b, i)), ...(s.now && { now: () => s.now().map(b => up(b, i)) }), balls: s.balls?.map(([x, y, z, r]) => [x, y + yOf(i), z, r]) })),
-    lie: (i, list = plate(i).one()) => list.map(b => up(b, i)),   // or one of many
-    wordsOn: i => (plate(i).words ?? []).map(w => [w[0], w[1] + yOf(i), w[2]])
+    lie: (i, list = plate(i).one()) => list.map(b => up(b, i))   // or one of many
   };
 }
