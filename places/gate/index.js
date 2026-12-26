@@ -90,7 +90,7 @@ export function createGate(stage, kit, marks) {
   const group = new THREE.Group();
   scene.add(group);
 
-  /* the wiring, which lifts off on the way down to the switch like the layers above it */
+  /* the wiring, which lifts off on the way down to the switch */
   const wires = new THREE.Group();
   group.add(wires);
   const parts = wiring(), looks = { contact: kit.copy('contact'), copper: kit.copy('copper') }, meshes = {};
@@ -272,9 +272,9 @@ export function createGate(stage, kit, marks) {
       ...[0, 1, 2, 3, 4, 5].map(k => { const t = k / 6, u = (k + 1) / 6; return [a[0] + long * t - (k ? 0 : 3), a[0] + long * u + (k < 5 ? 0 : 3), Math.min(y(t), y(u)) - 1.1, Math.max(y(t), y(u)) + 1.1, z - 2.5, z + 2.5]; })];
   };
 
-  /* what lies under the pointer; every part of it that does something flips one of the inputs */
+  /* what lies under the pointer */
   function pick(o, d, v) {
-    /* a click flips where things move; at Real and at Cutaway nothing does, and it is looked at closely there */
+    /* a click flips where things move; elsewhere it is looked at closely */
     const flip = i => (level > 1.5 ? { flip: i } : null), said = id => { const p = part('gate', id, v); return level > 1.5 ? { ...p, line: `${p.line} ${word('gate.does.flip')}` } : p; };
     if (level < 0.5) {
       const hit = first(o, d, parts.copper);
