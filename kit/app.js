@@ -199,7 +199,7 @@ const frame = createFrame(host, {
   onPull: pull,
   onAsk: (id, e) => { trail.step(); question.show(id, e); }
 });
-let named = null, eyed = null;   // the layer whose name is pointed at; the machine whose name is, in the race
+let named = null, eyed = null, pair = null;   // the layer whose name is pointed at; the machine whose name is, in the race; the two layers with wires between them, whose row in the contents of the page is
 /* at the whole stack, where that one is other than this: those plates come forward, and beside them stands what one word takes there */
 const differs = () => (eyed !== null && V('up') === 1 && V('open') === 0 && !V('swap') && comes === null ? between(V('made'), eyed) : []);
 const spine = createSpine(host, { onGo: layer, onHome: () => go(onIt(-1)), onOver: i => { named = i; } });
@@ -219,7 +219,7 @@ const words = createWords(host, {
   visit,
   onKeep: () => save(visit),
   onStep: layer,
-  onOver: i => { named = i; },
+  onOver: i => { pair = Array.isArray(i) ? i : null; named = pair ? null : i; },
   onLeave: () => trail.step(),
   onGo: go,
   onAsk: id => { trail.step(); question.show(id); },
@@ -683,12 +683,12 @@ function drawStack(dt, { up, aside, under: u = 0, hold = false }) {
   kit.applyStyle(paper, 0);
   kit.heat.value = 0; kit.bevel.value = 0.22;
   /* which layer moves: at the whole pile the one the story is at, or the one that changes; else the one that is open */
-  const other = differs(), held = named ?? (resting() ? null : overPlate), told = tellStory(dt, { telling: open === 0 && up === 1 && c.now === null && !other.length && V('apart') > 0.98 && !still, held });
+  const other = differs(), held = named ?? (resting() ? null : overPlate), told = tellStory(dt, { telling: open === 0 && up === 1 && c.now === null && !other.length && !words.isOpen() && V('apart') > 0.98 && !still, held });
   if (open > 0) { told.active = aim.open ? Math.round(aim.deep) : Math.round(deep); told.pace = told.pace.map((_, i) => (i === low || i === Math.ceil(deep) || i === told.active ? 0.8 : 0)); }
   else if (c.now !== null) { told.active = c.now; told.pace[c.now] = 0.7; /* what changed above is why this one has to */
 if (c.down && c.front > c.first && c.front < c.last) { const i = Math.floor(c.front); told.linked = { i, show: 1, grow: smooth(0, 0.8, c.front - i) }; } }
   if (question.now()) told.pace.fill(0);   // while a question is open its layer waits
-  if (!drag) stack.point(open === 0 ? c.now ?? (other.length ? other : held) : open < 0.6 && aim.open ? Math.round(aim.deep) : null);
+  if (!drag) stack.point(open === 0 ? c.now ?? (other.length ? other : pair ?? held) : open < 0.6 && aim.open ? Math.round(aim.deep) : null, words.isOpen() ? 17 : 5);
   stack.tick(dt, { still, pace: told.pace, linked: told.linked, busy: waits[0].busy / 100, road: setIn(aim.made).road / ROAD, push: pushOf(dials.value('supply')) / pushOf(DIALS.supply.max), clock: waits[0].pace, made: waits.at(aim.made || 1).busy / 100, set: setIn(aim.made), hottest: waits[BENEATH].hottest, of: c.after ? [c.before, c.after] : [c.before], troubles: MACHINES.map((_, m) => trouble(m)), need: comes_() ? { id: need.who, met: need.taken && servedAt(madeNow()).met } : null });
   feel.tick(dt);
   const labels = [], push = 1 - 0.4 * smooth(0, 1, 1 - up);   // going in, the view presses on toward the plate

@@ -61,7 +61,7 @@ body.reading .page > .crossing { pointer-events: none; }
 .page p { margin: 0 0 1.05em; text-wrap: pretty; }
 .page button { appearance: none; display: block; border: 0; background: none; padding: 0.22em 0; font: inherit; text-align: left; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
 .page button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-.page-head { margin-bottom: 9vh; font-size: 0.85em; color: var(--quiet); }
+.page-head { margin: -6vh 0 9vh; font-size: 0.85em; color: var(--quiet); }
 .page-head p { margin: 0 0 0.5em; }
 .page .page-title { margin: 0; font: 400 1.7em/1.2 'Instrument Serif', Georgia, serif; color: var(--print); }
 .page-list { margin-top: 1.4em; }
@@ -70,7 +70,7 @@ body.reading .page > .crossing { pointer-events: none; }
 /* the lab's own contents: a chapter in a row, that is one button */
 .page .row-to { display: grid; grid-template-columns: 6.2em minmax(0, 1fr); gap: 0 1em; align-items: baseline; width: calc(100% + 24px); margin-left: -12px; padding: 0.42em 12px 0.5em; border-radius: 6px; color: var(--quiet); }
 .row-to b { font: 400 1.5em/1.15 'Instrument Serif', Georgia, serif; color: var(--print); white-space: nowrap; } .page .row-to:hover, .page .row-to.lit { background: color-mix(in srgb, var(--accent) 12%, transparent); text-decoration: none; }
-.page .row-to.way { padding-block: 0.12em 0.2em; } .row-to.way b { font-size: 1.12em; color: var(--quiet); } .page .row-to.machine { grid-template-columns: 1fr; } .page .row-to.first { margin-top: 1.5em; }
+.page .row-to.way { padding-block: 0.12em 0.2em; } .row-to.way b { font-size: 1.12em; color: var(--quiet); } .page .row-to.machine { grid-template-columns: 1fr; } .page-head .row-others { margin: 1.6em 0 0.3em; font-size: 0.94em; }
 .page .page-row p { display: flex; flex-wrap: wrap; gap: 0 1.2em; margin: 0; }
 .claim { margin-bottom: 22vh; }
 .claim:has(+ .crossing) { margin-bottom: 0; }

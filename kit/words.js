@@ -20,7 +20,7 @@
 
 import { createNeed } from './need.js';
 import { createDid } from './did.js';
-import { find, asksOf, FINDINGS, MACHINES, MADE, PLACES, HOME, STACK } from '../lab/atlas.js';
+import { find, asksOf, FINDINGS, LAYERS, MACHINES, MADE, PLACES, HOME, STACK } from '../lab/atlas.js';
 import { linksOf, splitThing, thingsAt } from '../lab/things.js';
 import { again } from './visit.js';
 import { SIZES } from './sheet.js';
@@ -181,13 +181,15 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   /* what is in it: every chapter by its name, with a line of what it is. The pile beside it is the same list: point at a row and its layer comes forward, point at a layer and
      its row is lit; either one leads there. What a chapter holds stands in the chapter, and is found by the search */
   start.dataset.side = 'left';
-  const rows = new Map(), rowTo = (address, name, line, cls, over) => { const b = button(`row-to ${cls}`, '', () => to(address)); b.append(el('b', '', name), el('span', '', line)); for (const [ev, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) b.addEventListener(ev, () => over?.(on)); list.append(b); return b; };
-  for (const p of PLACES) { const b = rowTo(FINDINGS.find(f => f.place === p.id && f.machine === 'today').address, word(`${p.id}.rail`), lineOf(p.id), p.layer === undefined && p.id !== 'whole' ? 'way' : '', p.layer === undefined ? null : on => onOver(on ? p.layer : null)); if (p.layer !== undefined) rows.set(p.layer, b); }
-  MACHINES.slice(1).forEach((m, i) => rowTo(MADE.find(f => f.machine === m.id).address, word(`${m.id}.rail`), word(`${m.id}.line`), i ? 'machine' : 'machine first', on => onEye(on ? i + 1 : null)));
+  const rows = new Map(), rowTo = (address, name, line, cls, over) => { const b = button(`row-to ${cls}`, '', () => jump(address)); b.append(el('b', '', name), el('span', '', line)); for (const [ev, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) b.addEventListener(ev, () => over?.(on)); list.append(b); return b; };
+  const either = [LAYERS.findLastIndex(l => l.zoom < PLACES.find(p => p.layer === undefined && p.zoom).zoom), 0]; either[1] = either[0] + 1;   // the wires lie between two layers
+  for (const p of PLACES) { const b = rowTo(FINDINGS.find(f => f.place === p.id && f.machine === 'today').address, word(`${p.id}.rail`), lineOf(p.id), p.layer === undefined && p.id !== 'whole' ? 'way' : '', p.id === 'whole' ? null : on => onOver(!on ? null : p.layer ?? either)); if (p.layer !== undefined) rows.set(p.layer, b); }
+  list.append(el('p', 'row-others', word('lab.page.another')));
+  MACHINES.slice(1).forEach((m, i) => rowTo(MADE.find(f => f.machine === m.id).address, word(`${m.id}.rail`), word(`${m.id}.line`), 'machine', on => onEye(on ? i + 1 : null)));
   page.prepend(start);
   page.append(last);
 
-  const close = button('look', word('lab.page.look'), () => setOpen(false)), size = button('text-size', 'Aa', () => { visit.size = (visit.size + 1) % SIZES.length; sized(); onKeep(); }), contents = button('to-contents', word('lab.page.contents'), () => page.scrollTo({ top: 0, behavior: 'auto' })), tools = el('div', 'page-tools');
+  const close = button('look', word('lab.page.look'), () => setOpen(false)), size = button('text-size', 'Aa', () => { visit.size = (visit.size + 1) % SIZES.length; sized(); onKeep(); }), contents = button('to-contents', word('lab.page.contents'), () => { onLeave(); page.scrollTo({ top: 0, behavior: 'auto' }); }), tools = el('div', 'page-tools');
   size.setAttribute('aria-label', word('lab.page.size'));
   tools.append(close, contents, size);
   const sized = () => { const at = shown && sections.get(shown.address), off = at ? at.offsetTop - page.scrollTop : 0; page.style.setProperty('--reading', `${SIZES[visit.size] ?? SIZES[0]}px`); if (open && at) page.scrollTop = at.offsetTop - off; };
@@ -211,7 +213,9 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   }
   /* near by, the page scrolls there and the world travels along; far off it is there at once, and the world finds its own way */
   function to(address) { const top = sections.get(address).offsetTop - page.clientHeight * 0.16; page.scrollTo({ top, behavior: still || Math.abs(top - page.scrollTop) > page.clientHeight * 3 ? 'auto' : 'smooth' }); }
-  const go = address => (open ? to(address) : onGo(address));
+  const go = address => (open ? jump(address) : onGo(address));
+  /* by a click: Back leads to where one was, and the keys go on from there */
+  function jump(address) { onLeave(); to(address); sections.get(address).focus({ preventScroll: true }); }
   page.tabIndex = -1;
 
   /* pull a number: drag sideways, or the arrow keys */
