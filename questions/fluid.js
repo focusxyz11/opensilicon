@@ -4,7 +4,7 @@
    that day. Where the dark no longer lies in the stream it is only pale, and as much work is turned away: red, until that is
    little enough; and the gold is hot while it is too much. The second time the world jumps, and nobody knows the year: the
    cliff can be held in any of them, and along the years stands red where it had better not come. */
-import engine, { asInput, BUILD, ENERGY, DONE, idleOf, JUMP, JUMPS, MOST, SHORTEST, WORLDS, YEARS } from '../engines/fluid.js';
+import engine, { asInput, BUILD, ENERGY, DONE, idleOf, JUMPS, MOST, SHORTEST, WORLDS, YEARS } from '../engines/fluid.js';
 import { hands } from '../kit/hands.js';
 import { pct, whole } from '../kit/say.js';
 
@@ -107,11 +107,11 @@ export default {
       for (let right = end; right - 80 > start; right -= 20) { const [a, b] = seen(right); if (b - a > 14) { lab(right, (a + b) / 2 - 7, say('labels.lost'), 'r', false, P.hot); break; } }
     }
     if (i.world === 1) dragging(say('labels.drag'));
-    /* two parts in the lab, one of each kind, in the corner that the stream leaves free */
-    const corner = Y((i.world === 1 ? -JUMP : Math.min(...all.slice(0, wide ? 14 : 18))) - 0.5) + 18;
-    const tight = corner + 45 > line, outs = [['labels.one', B.x, corner], ['labels.any', B.x + (tight ? wideOf(say('labels.one')) + 26 : 0), corner + (tight ? 0 : 25)]];   // in a low window the years are close under them: then side by side
-    h.way(outs[0][1], outs[0][2], say('labels.one'), 'chip/stack.logic');
-    h.way(outs[1][1], outs[1][2], say('labels.any'), 'machine/real.computer');
+    /* two parts in the lab, one of each kind, each on its own side of the stream: what is fluid lies on top of it, and what is
+       fixed under it, in the corner that it leaves free */
+    const outs = [['labels.one', B.x, Math.min(line - 28, Y(Math.min(...all.filter((_, k) => X(k / 4) < B.x + wideOf(say('labels.one')) + 24)) - 0.5) + 12)]];
+    h.way(B.x, outs[0][2], say('labels.one'), 'chip/stack.logic');
+    h.way(B.x, Y(world(0) + 0.5) - 27, say('labels.any'), 'machine/real.computer');
     /* the lines down to the days go behind them */
     for (const [x, from] of drops) { let y = from; for (const [key, at, top] of outs) if (x > at - 5 && x < at + wideOf(say(key)) + 5 && top + 20 > y) { if (top - 4 > y) g.line([[x, y], [x, top - 4]], P.accent, 1.4, null, 0.7); y = top + 21; } if (y < line - 10) g.line([[x, y], [x, line - 10]], P.accent, 1.4, null, 0.7); }
     if (!o.passes) saying(say(`labels.${late && much ? 'both' : late ? 'away' : much ? 'much' : 'years'}`));
