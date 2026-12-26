@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 34 addresses built**, 4 machines, 37,681 words, one language, 102 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 34 addresses built**, 4 machines, 37,726 words, one language, 102 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -61,7 +61,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 15 sour
 | `package/stack` | How long an answer is, and that the chip's other work takes as long however wide the road. Today's speeds come close to measured ones; the widest roads nobody has measured. |
 | `package/real` | The gap, the shape of the chip, the silicon under both, the frame, and which place is the blank one. The board is an older package's. What a wire takes of the edge, however wide the road, is a sum of our own. |
 | `package/cutaway` | How the wires through the memory, the bumps and the board's layers stand: taken from other packages. What it costs is an estimate too, between $5,700 and $7,300. Its maker does not say. |
-| `chip/stack` | Where each thing lies, for no floor plan is published; that six tenths of it calculate; and that calculators go from the outside in. How close memory can lie was taken from another maker’s chip. |
+| `chip/stack` | Where each thing lies, for no floor plan is published; that six tenths of it calculate; and that adders go from the outside in. How close memory can lie was taken from another maker’s chip. |
 | `chip/real` | Where each part lies, and that the chip is square. Its bumps are drawn far too large and too few. |
 | `chip/cutaway` | How thick this chip was left, how its bumps lie, and every layer of wire above the five lowest. What lies between the wires is drawn as plain glass. |
 | `chip/larger` | The floor plan, where the lanes run and where the stations stand. And that a wire slows down with the voltage as much as the clock does. |
@@ -109,7 +109,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 15 sour
 | `blocks/larger~adds` | How it is laid out. The times were simulated, not measured. The first bite is slowed down more than the rest, later ones go down four as one, and the numbers are small and whole; real ones have a point in them. |
 | `gate/stack~adds` | How much slower we draw it. |
 | `switch/stack~adds` | How thick and how long. Every factory keeps its recipe to itself. |
-| `switch/cutaway~adds` | That the way is as long as its line is fine, how deep the ends are felt, how much of the load is wire, that a skin has to last ten years, and that a tenth of the store is lost at the start. The vessels are drawn to be read: a real store is far taller, and a wire does not stand upright. At a store, the gate is really sunk into the silicon. |
+| `switch/cutaway~adds` | That the way is as long as its line is fine, how deep the ends are felt, how much of the load is wire, that a skin has to last ten years, and that a tenth of the cup is lost at the start. Both are drawn to be read: a real cup is far taller, and a wire does not stand upright. At a cup, the gate is really sunk into the silicon. |
 | `atom/stack~adds` | That there are only two recipes. There are many, and some are being mixed. |
 | `whole/stack~beneath` | That it can be as large as this. Machines like it have been made small, and studied as large ones by calculation. That your line fits as many adders on a square millimeter as today's big chip has. And how warm it gets, which is worked out simply: its package tells how. |
 | `mind/stack~beneath` | That all of its sums can move under the memory. |

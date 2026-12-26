@@ -42,7 +42,7 @@ export default {
         'The more people ask, the better it gets, for then there is a word at every step of the way. But what each answer has said has to lie on the chips as well, and beside the mind there is hardly any room. No road and no slow switch ends this machine. It ends when there is too little to do, or no place to put it.',
         'Machines like this are built, and used every day. One wrote about {rowWords} words a second for a single reader, with a mind twice as large as ours. From that one we worked out how fast ours would be. The next of its kind was measured with a mind of just our size, and wrote far more, {nextWords}. Its chips hold twice as much, and packages of another kind help it. How much each of that does, nobody has said.'
       ],
-      turn: 'Pull {answers} up and down. When does it stop writing more, and what would you give it then?',
+      turn: 'Ask for more answers and for fewer, now {answers}. When does it stop writing more, and what would you give it then?',
       asks: ['Where are all these chips?', 'What lies on one of them?', 'Which machine still fetches, and does it well?'],
       keeps: 'Which layers change, and that one law judges every machine.',
       guess: 'How fast it is: that comes from one that was measured, with another mind. That a chip takes as much while it waits as at work. And its price: what a shop once asked for a single one.'
@@ -68,7 +68,7 @@ export default {
         'The waiting does, while few people ask. In the other machines, adders wait because their numbers have not arrived. Here the numbers have been lying there all along, and it is the work that is missing. With {flowNow} in it, {flowWaits} have nothing to do, on average.',
         'So ask for more, and a new light enters for every answer. That goes on until there is no room for what they have said: beside the mind, these chips can keep {flowRoom}. Whoever else asks stands in line at the edge. More chips bring more room, and more chips that wait when it gets quiet.'
       ],
-      turn: 'Lay it over {chips}, and pull {answers} up until no more find room. Then let all but one reader go home. What does it look like now?',
+      turn: 'Lay it over more chips, now {chips}, and ask for more answers, now {answers}, until no more find room. Then let all but one reader go home. What does it look like now?',
       asks: ['What is one of these chips like?', 'Why is it laid out like this?', 'What about eight packages that share a word?'],
       keeps: 'How many chips there are, that each layer has its own, and how many words are on their way at once.',
       guess: 'Where each chip stands, and how often a group hands on. The lights are slowed down very far: a real word is through in {flowMs}.'
