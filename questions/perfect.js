@@ -13,7 +13,7 @@ export default {
   input: (u, v) => { const s = H.state(u, v); return { clock: s.clock, volts: s.volts, cut: s.cut, wafer: s.turn % WAFERS }; },
   read: (o, say, i) => ({ reads: [[whole(o.values.late), 'late', o.values.late > o.values.all / 100, { n: whole(o.values.all) }], [times(i.clock), 'clock', i.clock < FASTER], [pct(o.values.energy, 0), 'energy']], score: null, said: say('labels.gave', { energy: pct(o.values.energy, 0), copies: whole(o.values.all) }) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { P, B, lab } = g, wide = B.w > 560, d = wide ? Math.min(B.h - 30, B.w * 0.36) : Math.min(B.h * 0.46, B.w * 0.6), wx = wide ? B.x + 6 : B.x + (B.w - d) / 2, wy = wide ? B.y + 24 + (B.h - 30 - d) / 2 : B.y + 20, s = d / o.across, cx = wx + d / 2, cy = wy + d / 2, R = d / 2 + 3;
+    const { P, B, lab } = g, wide = B.w > 560, d = wide ? Math.min(B.h - 30, B.w * 0.36) : Math.min(B.h * 0.46, B.h - 150, B.w * 0.6), wx = wide ? B.x + 6 : B.x + (B.w - d) / 2, wy = wide ? B.y + 24 + (B.h - 30 - d) / 2 : B.y + 20, s = d / o.across, cx = wx + d / 2, cy = wy + d / 2, R = d / 2 + 3;
     const at = k => [wx + k.i * s, wy + k.j * s], volts = h.ease('volts', i.volts, 0.08), shade = k => (k.time > o.tick ? 1 : 0.14 + 0.62 * clamp((k.time / o.tick - 0.62) / 0.38, 0, 1));
     /* the wafer: what is outside the cut is thrown away, and pale */
     for (const k of o.copies) { const [x, y] = at(k), late = k.time > o.tick; if (k.out) g.frame(x + 1.2, y + 1.2, s - 2.4, s - 2.4, P.quiet, 1, 0.35); else g.box(x + 1.2, y + 1.2, s - 2.4, s - 2.4, late ? P.hot : P.ink, shade(k)); }
@@ -21,7 +21,7 @@ export default {
     const rim = R * i.cut, a = Math.PI * 0.25, knob = [cx + rim * Math.cos(a), cy + rim * Math.sin(a)];
     if (i.cut < 1) g.ring(cx, cy, rim, P.accent, 1.6);
     /* the crowd */
-    const x0 = wide ? wx + d + 62 : B.x + 8, w = B.x + B.w - x0 - 8, top = wide ? B.y + 30 : wy + d + 40, base = B.y + B.h - 30, X = v => x0 + w * (v - LO) / (HI - LO), q = Math.min(w * BIN / (HI - LO) - 1, (base - top) / 22 - 1), n = {}, spots = [];
+    const x0 = wide ? wx + d + 62 : B.x + 8, w = B.x + B.w - x0 - 8, top = wide ? B.y + 30 : wy + d + 36, base = B.y + B.h - 30, X = v => x0 + w * (v - LO) / (HI - LO), q = Math.min(w * BIN / (HI - LO) - 1, (base - top) / 22 - 1), n = {}, spots = [];
     const later = (i.volts / volts) ** 0.7;   // it goes to its new place, and does not leap there
     for (const k of o.copies) { if (k.out) continue; const b = Math.floor((k.time - LO) / BIN), m = n[b] = (n[b] ?? 0) + 1, late = k.time > o.tick, x = X((LO + b * BIN) * later), y = base - m * (q + 1); g.box(x, y, q, q, late ? P.hot : P.ink, late ? 1 : 0.62); spots.push([k, x, y]); }
     g.line([[x0, base + 1], [x0 + w, base + 1]], P.faint);
@@ -44,6 +44,6 @@ export default {
     if (!wide) g.box(tick - 28, top - 30, 56, 20, '#f5f2eb', 0.9);   // here the line to the chip that is followed would run through its name
     lab(tick, top - 26, say('labels.tick'), 'c', true);
     lab(x0, base + 12, say('labels.early')); lab(x0 + w, base + 12, say('labels.late'), 'r'); lab(clamp(mid, x0 + 95, x0 + w - 85), base + 12, say('labels.same'), 'c');
-    h.way(cx, wide ? wy - 26 : B.y - 8, say('labels.wafer', { n: o.copies.length }), 'chip/real.chip', 'c');
+    h.way(cx, wide ? wy - 26 : B.y - 8, say('labels.wafer', { n: o.copies.length }), 'package/stack.chip', 'c');
   })
 };

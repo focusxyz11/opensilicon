@@ -40,7 +40,7 @@ export default {
     const rail = i.swing / 2, end = right + 34;
     for (const s of [1, -1]) g.line([[left, y(s * rail)], [s > 0 ? end : right, y(s * rail)]], h.over === 'swing' ? P.accent : P.quiet, 1.2, null, 0.5);
     /* and the neighbour, which lifts this one whenever it is high */
-    if (beside) { const yn = y(1.3 + (i.gap - 1.3) * 0.1), a = 0.14 * k, near = []; for (let x = left; x <= right; x += 1.5) near.push([x, yn - (along(x, n => BESIDE[n % MANY]) - 0.5) * a * 2]); g.line(near, P.warm, 2.2); const n = 2, xb = left + (n + 0.5) * step, at = [xb, yn - (along(xb, n => BESIDE[n % MANY]) - 0.5) * a * 2]; h.hold('beside', { at, on: [0, yn - a - 12, W, 2 * a + 24], to: ([, q], s) => { s.gap = clamp(1.3 + ((mid - q - yn + at[1]) / k - 1.3) / 0.1, 1.3, 4); }, by: [0, k * 0.02] }); grip(g, at, true, h.over === 'beside'); lab(right, yn - a - 20, say('labels.beside'), 'r', true); }
+    if (beside) { const yn = y(1.3 + (i.gap - 1.3) * 0.1), a = 0.14 * k, near = []; for (let x = left; x <= right; x += 1.5) near.push([x, yn - (along(x, n => BESIDE[n % MANY]) - 0.5) * a * 2]); g.line(near, P.warm, 2.2); const n = wide ? 2 : 1, xb = left + (n + 0.5) * step, at = [xb, yn - (along(xb, n => BESIDE[n % MANY]) - 0.5) * a * 2]; h.hold('beside', { at, on: [0, yn - a - 12, W, 2 * a + 24], to: ([, q], s) => { s.gap = clamp(1.3 + ((mid - q - yn + at[1]) / k - 1.3) / 0.1, 1.3, 4); }, by: [0, k * 0.02] }); grip(g, at, true, h.over === 'beside'); lab(right, yn - a - 20, say('labels.beside'), 'r', true); }
     g.line(pts, P.ink, 1.8);
     /* what is read, bit by bit */
     const dots = [], q = wide ? 17 : 15;

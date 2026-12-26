@@ -23,7 +23,7 @@ export default {
   input: (u, v) => { const s = H.state(u, v); return { rule: s.rule, row: s.row, cell: s.cell, one: oneAt(s.turn) }; },
   read: (o, say, i) => ({ reads: [[whole(i.rule), 'rule'], o.passes ? [whole(o.values.rows), 'never'] : o.values.period === 1 ? ['1', 'still'] : [whole(o.values.period), 'repeats'], [whole(changed(o.apart)), changed(o.apart) === 1 ? 'one' : 'apart']], score: i.rule, said: whole(i.rule) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { P, B } = g, wide = B.w > 560, top = B.y + 58, low = B.y + B.h + 12, s = wide ? 12 : 9, cols = Math.min(CELLS, Math.floor(B.w / s)), rows = Math.min(SHOWN, Math.floor((low - top) / s)), skip = (CELLS - cols) >> 1, x0 = B.x + (B.w - cols * s) / 2;
+    const { P, B } = g, wide = B.w > 560, top = B.y + 58, low = B.y + B.h + 12, s = wide ? Math.round(clamp((low - top) / 18, 9, 14)) : 9, cols = Math.min(CELLS, Math.floor(B.w / s)), rows = Math.min(SHOWN, Math.floor((low - top) / s)), skip = (CELLS - cols) >> 1, x0 = B.x + (B.w - cols * s) / 2;
     foot = rows - 1;
     /* what only repeats goes pale, and what is still new keeps its ink: a rule that settles down is seen to fall quiet */
     const now = performance.now(), dt = (now - last) / 1000, by = late => (dt > 1 ? 1 : 1 - Math.exp(-dt / late)), ink = by(LATE), soon = by(SOON);

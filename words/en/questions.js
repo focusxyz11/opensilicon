@@ -7,7 +7,7 @@ export default {
   perfect: {
     ask: 'Why does a perfect design fail in the real world?',
     stands: 'A design is an idea. A chip is a thing. What goes wrong lives in between.',
-    drag: 'Drag the tick, the crowd of chips, or the cut round the wafer. Click a chip to follow it.',
+    drag: 'Pull the tick, the crowd or the cut. Click a chip.',
     dare: 'Run it 1.15 times as fast, with 99 of 100 in time.',
     won: 'In time. It took {score}. Was it worth that?',
     lost: 'Not yet: what is red is missing.',
@@ -22,7 +22,7 @@ export default {
   digital: {
     ask: 'Where does the digital world end and the physical begin?',
     stands: 'A 0 and a 1 are an agreement about a messy, moving world.',
-    drag: 'Pull the blue grips. Click a square to change that bit.',
+    drag: 'Pull the blue grips. Click a square to flip it.',
     dare: 'Under 1 in 1,000 misread, on 75% energy, at 75% speed.',
     won: 'Clean, on {score}. Would you trust your bank account to it?',
     lost: 'Not yet. Is it the errors, the energy or the speed?',

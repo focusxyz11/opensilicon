@@ -18,7 +18,7 @@ export default {
   input: (u, v) => { const s = H.state(u, v); return { noise: Math.round(100 * s.noise) / 100, common: s.turn % 2 ? COMMON : 0, ...asInput(s.streams) }; },
   read: (o, say, i) => ({ reads: [[pct(o.values.matter, 1), 'matter', o.values.matter > 0.05], [pct(i.noise, 0), 'noise', i.noise < LEAST - 1e-9], [o.values.current.toFixed(1), 'current']], score: o.values.current, said: say('labels.gave', { n: o.values.current.toFixed(1) }) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { P, B, c, lab } = g, wide = B.w > 560, top = B.y + 14, low = B.h * (wide ? 0.18 : 0.17), quake = B.h * (wide ? 0.14 : 0.16), tall = B.h - low - quake - (wide ? 14 : 8), pitch = tall / STREAMS, T = pitch * 0.86, mid = top + tall / 2, flow = h.s.streams.map((a, k) => h.ease(`c${k}`, a, h.held === 'sum' || !h.held ? 0.16 : 0.001)), ends = B.w * (wide ? 0.6 : 0.56), xs = B.x + ends * 0.44, xj = B.x + ends * 0.8, xe = B.x + ends, across = wide ? ends : B.w;   // on a narrow page the shaking and the bits take all of it, so that a finger finds them
+    const { P, B, c, lab } = g, wide = B.w > 560, top = B.y + 14, low = B.h * (wide ? 0.18 : 0.17), quake = Math.max(wide ? 0 : 36, B.h * (wide ? 0.14 : 0.12)), tall = B.h - low - quake - (wide ? 14 : 8), pitch = tall / STREAMS, T = pitch * 0.86, mid = top + tall / 2, flow = h.s.streams.map((a, k) => h.ease(`c${k}`, a, h.held === 'sum' || !h.held ? 0.16 : 0.001)), ends = B.w * (wide ? 0.6 : 0.56), xs = B.x + ends * 0.44, xj = B.x + ends * 0.8, xe = B.x + ends, across = wide ? ends : B.w;   // on a narrow page the shaking and the bits take all of it, so that a finger finds them
     const common = i.common, sum = flow.reduce((s, a) => s + a, 0), shakes = (k, x) => i.noise * T * 0.75 * (Math.sqrt(1 - common) * wave(k, (x - B.x) / ends) + Math.sqrt(common) * wave(STREAMS + 1, (x - B.x) / ends));
     /* the river: every open current with its own shake, side by side once they have met */
     let over = 0; const open = flow.map((a, k) => ({ a, k, at: 0 })).filter(e => e.a > 0).map(e => { const at = over; over += e.a; return { ...e, at }; }), xsOf = Array.from({ length: 61 }, (_, n) => B.x + (xe - B.x) * n / 60);
@@ -41,14 +41,14 @@ export default {
     tries(wide ? yb : under + 8, low * (wide ? 0.5 : 0.3), s => { let v = value; s.bits.forEach((u, k) => { if (u < o.values.bits) v ^= 1 << k; }); return (v - value) / FULL; });
     h.hold('sum', { at: [B.x + gap * 3 + q / 2, yb], on: [B.x - 10, yb - 20, 7 * gap + q + 20, 40], press: (s, p) => { const k = clamp(Math.round((p[0] - B.x - q / 2) / gap), 0, 7); s.streams = towards(s.streams, (value ^ (1 << (7 - k))) / FULL * STREAMS); } });
     /* the shaking both of them feel: a wave that grows wilder along its way, and the hand goes along it to as much as it wants */
-    const from = B.x + 8, far = ends * 0.4, ys = top + tall + quake * (wide ? 0.5 : 0.4), high = quake * (wide ? 0.42 : 0.36), till = B.x + across - 8, xk = from + (till - from) * (h.s.noise - 0.02) / 0.48, yq = x => ys - high * (0.04 + 0.96 * (x - from) / (till - from)) * Math.sin(2 * Math.PI * 15 * (x - from) / (till - from)), way = (x0, x1) => Array.from({ length: 1 + Math.max(1, Math.ceil((x1 - x0) / 2)) }, (_, n, l) => { const x = Math.min(x1, x0 + n * 2); return [x, yq(x)]; });
-    g.line(way(xk, till), P.quiet, 1.4, null, 0.55); g.line(way(from, xk), P.ink, 2);
-    h.hold('noise', { at: [xk, ys], on: [B.x - 8, ys - Math.max(20, quake / 2), across + 16, Math.max(40, quake)], to: ([x], s) => { s.noise = clamp(0.02 + 0.48 * (x - from) / (till - from), 0.02, 0.5); }, by: [(till - from) / 48, 0] });
+    const from = B.x + 8, start = wide ? from : B.x + 64, far = ends * 0.4, ys = top + tall + quake / 2, high = quake * 0.42, till = B.x + across - 8, xk = start + (till - start) * (h.s.noise - 0.02) / 0.48, yq = x => ys - high * (0.04 + 0.96 * (x - start) / (till - start)) * Math.sin(2 * Math.PI * 15 * (x - start) / (till - start)), way = (x0, x1) => Array.from({ length: 1 + Math.max(1, Math.ceil((x1 - x0) / 2)) }, (_, n, l) => { const x = Math.min(x1, x0 + n * 2); return [x, yq(x)]; });
+    g.line(way(xk, till), P.quiet, 1.4, null, 0.55); g.line(way(start, xk), P.ink, 2);
+    h.hold('noise', { at: [xk, ys], on: [B.x - 8, ys - Math.max(20, quake / 2), across + 16, Math.max(40, quake)], to: ([x], s) => { s.noise = clamp(0.02 + 0.48 * (x - start) / (till - start), 0.02, 0.5); }, by: [(till - start) / 48, 0] });
     g.knob(xk, ys);
     /* each current: how far it is open */
     flow.forEach((a, k) => { const y = top + (k + 0.5) * pitch, x = from + a * far; if (!a) g.line([[from, y], [from + far, y]], P.quiet, 1, [3, 5], 0.7); g.dot(x, y, wide ? 8.5 : 9, '#f5f2eb'); g.dot(x, y, wide ? 6 : 6.5, P.accent); h.hold(`c${k + 1}`, { at: [x, y], on: [wide ? B.x - 14 : 0, y - pitch / 2, far + (wide ? 50 : 60), pitch], to: ([to], s) => { const v = clamp((to - from) / far, 0, 1); s.streams = s.streams.map((b, j) => (j === k ? (v < 0.04 ? 0 : v) : b)); }, by: [far / 20, 0] }); });
     /* the names, each on what it names: the river, the shaking, the same sum in bits, and the tries that both had */
     h.way(B.x, B.y - 12, say('labels.matter'), 'switch/larger.electrons'); h.way(B.x, under, say('labels.bits'), 'switch/larger.gate');
-    lab(B.x, ys + 11, say('labels.shaking')); lab(x0 + w, B.y - 11, say('labels.tries', { n: TRIES }), 'r');
+    lab(B.x, wide ? ys + 11 : ys - 7, say('labels.shaking')); lab(x0 + w, B.y - 11, say('labels.tries', { n: TRIES }), 'r');
   })
 };
