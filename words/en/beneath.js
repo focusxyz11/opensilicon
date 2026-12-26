@@ -24,6 +24,11 @@ export default {
     blocks: { much: '{waysBeneath} ways', of: 'from each bank' },
     switch: { much: 'and fast switches', of: 'from a fast line' }
   },
+  /* the same where a layer is looked at by itself, for whoever has not read the one above it */
+  alone: {
+    chip: { much: '{piecesBeneath} pieces', of: 'on chips that add' },
+    switch: { much: 'fast switches', of: 'from a fast line' }
+  },
   down: {
     package: 'One of its pieces',
     chip: 'What lies under one of its banks',
