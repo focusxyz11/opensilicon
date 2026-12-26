@@ -300,6 +300,13 @@ test('a visit by mouse: a story, a question, the page, and Back from each, witho
         await until(t => !document.querySelector('.closer').innerText.includes(t), was);
         assert.ok(parseFloat(await warm()) > parseFloat(was) && parseFloat(await warm()) < parseFloat(was) + 120, `one step warmer: ${was}, ${await warm()}`);
         assert.equal(await at(), '#atom-larger.warmth');
+        /* down to one switch, that switch stands clear of its neighbours, and further down everything does */
+        await page.evaluate(() => window.__lab.be('switch/real')); await until(() => location.hash === '#switch-real');
+        const back = () => page.evaluate(() => window.__lab.followed()); { const [boxes, , w] = await back(); assert.ok(boxes.length > 3 && w > 0.5); }
+        await page.evaluate(() => window.__lab.be('atom/real')); await until(() => location.hash === '#atom-real'); assert.equal((await back())[2], 0);
+        /* a machine that comes by a link says whose it is where one arrives, and leaves the place to its words when one has gone on */
+        await page.goto(`${server.url}?made=own-928-27-4#package-stack-beneath`); await until(() => window.__lab?.ready && !document.querySelector('.made-as').hidden && /928/.test(document.querySelector('.made-as').textContent));
+        await page.evaluate(() => window.__lab.be('chip/stack~beneath')); await until(() => document.querySelector('.made-as').hidden);
       }
       await page.close();
     }

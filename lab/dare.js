@@ -16,9 +16,11 @@ export const TIMES = 2;
 const measureOf = id => MEASURES.find(m => m.id === id);
 /* where the mark lies: the number that has to be reached. was: the machine with nothing changed, as waitAt tells it */
 export const goalOf = (id, was, times = TIMES) => { const m = measureOf(id); return judged(m, was).v * (m.less ? 1 / times : times); };
+/* the same work is all of it: answers that find no room are not done */
+const servesAll = w => w.written >= w.answers;
 export function isMet(id, now, was, times = TIMES) {
   const m = measureOf(id), { v, said } = judged(m, now), goal = goalOf(id, was, times);
-  return !m.undared && said !== null && now.limit !== 'dies' && (m.less ? v <= goal : v >= goal);
+  return !m.undared && said !== null && now.limit !== 'dies' && servesAll(now) && (m.less ? v <= goal : v >= goal);
 }
 /* how many times as good it is, rounded down */
 const timesOf = (id, now, was) => { const m = measureOf(id), a = judged(m, now).v, b = judged(m, was).v, t = m.less ? b / a : a / b; return String(t < 3 ? Math.floor(t * 10) / 10 : Math.floor(t)); };
@@ -38,7 +40,7 @@ const best = new Map(), TIRED = ['supply', 'guests'];
 export function reach(id, made, answers) {
   const key = `${id} ${made} ${answers}`;
   if (!best.has(key)) {
-    const m = measureOf(id), was = waitAt(answers, made), good = c => { const now = waitAt(answers, made, c), a = judged(m, now), b = judged(m, was).v; return now.none || a.said === null ? 0 : m.less ? b / a.v : a.v / b; };
+    const m = measureOf(id), was = waitAt(answers, made), good = c => { const now = waitAt(answers, made, c), a = judged(m, now), b = judged(m, was).v; return now.none || !servesAll(now) || a.said === null ? 0 : m.less ? b / a.v : a.v / b; };
     let change = {}, top = 1;
     for (let round = 0, more = true; more && round < 5; round++) { more = false; for (const k of Object.keys(changes(MACHINES[made].id)).filter(k => !TIRED.includes(k))) for (const v of PULL[k].among ?? Array.from({ length: 9 }, (_, i) => valueAt(k, i / 8))) { const g = good({ ...change, [k]: v }); if (g > top * 1.001) { top = g; change = { ...change, [k]: v }; more = true; } } }
     best.set(key, top);
@@ -46,8 +48,9 @@ export function reach(id, made, answers) {
   return best.get(key);
 }
 /* what else got worse, by the measure that did so the most: in words, or null where nothing did */
+const bare = said => String(said).replace('≈ ', '');
 export function pricePaid(id, now, was) {
-  const worse = MEASURES.filter(m => m.id !== id).map(m => { const a = judged(m, now), b = judged(m, was); return { m, a, b, by: m.less ? a.v / b.v : b.v / a.v }; }).filter(x => x.by > 1.05).sort((x, y) => y.by - x.by)[0];
+  const worse = MEASURES.filter(m => m.id !== id).map(m => { const a = judged(m, now), b = judged(m, was); return { m, a, b, by: m.less ? a.v / b.v : b.v / a.v }; }).filter(x => x.by > 1.05 && bare(x.a.said) !== bare(x.b.said)).sort((x, y) => y.by - x.by)[0];
   return worse ? word(`lab.dare.price.${worse.m.id}`, { now: worse.a.said, was: worse.b.said }) : null;
 }
 /* whether a slider was moved further than it takes: where the same is met nearer to how things are today */
@@ -70,6 +73,7 @@ export function dareAt({ id, made, now, was, moved, by: layers, won, tells, here
     const m = measureOf(id), a = judged(m, now), b = judged(m, before);
     if (a.said !== null && b.said !== null && (m.less ? b.v / a.v : a.v / b.v) < HARM) return { goal: b.v, met: false, won: met, price: null, text: word('lab.dare.worse', { was: b.said }) };
   }
+  if (!met && here && by.length && !servesAll(now)) { const m = measureOf(id), v = judged(m, now).v, goal = goalOf(id, was); if (m.less ? v <= goal : v >= goal) return { goal, met: false, won: false, price: null, text: word('lab.dare.short', { now: now.written, n }) }; }
   if (met && !here) {
     let times = TIMES; while (isMet(id, now, was, times)) times *= 2;
     const next = times <= Math.min(16, reach(id, made, n)) ? times : 0;

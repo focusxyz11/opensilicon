@@ -311,7 +311,10 @@ export function createSwitch(stage, kit) {
     return level < 1.5 ? parts : [...parts, { id: 'electrons', name: 'electrons', at: [-P, s.rise / 2, R], r: s.rise * 0.55 }, { id: 'heat', at: [geo.reach + 4, s.sheetsTop / 2 + 4, R], r: 26 }];
   }
 
-  return { group, update, labels, bars, view, sim, pick, spots };
+  /* the one switch the way down leads to, at true size, with what stands on its ends */
+  const whole = () => listAt(0).filter(b => ['gate', 'spacer', 'doped', 'sige', 'contact'].includes(b.part)).map(b => within(b, [-SIZE.gatePitch / 2 - 8, SIZE.gatePitch / 2 + 8, -60, 1e3, -SIZE.rowPitch / 2, SIZE.rowPitch / 2])).filter(Boolean);
+
+  return { group, update, labels, bars, view, sim, pick, spots, whole };
 }
 
 export { hillAt };

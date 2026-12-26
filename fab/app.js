@@ -280,7 +280,9 @@ function enter(i, now = false, as = INSIDE[LAYERS[i].id]) {
 function play() { opening = false; running = true; dials.pace('t', 1 / 30); dials.set('t', 1); }
 function stay() { if (running) { running = false; dials.jump('t', dials.value('t')); } }
 function toStep(i, secs = scenes[room_] ? 3.2 : 2.6, far = 0.999) { running = false; const { ids, begins } = wayNow(), to = i >= ids.length - 1 ? 1 : begins[i] + (begins[i + 1] - begins[i]) * far; opening = false; dials.pace('t', Math.max(0.004, Math.abs(to - dials.value('t')) / secs)); dials.set('t', to); }
-function go(by) { const w = wayNow(), t = dials.target('t'), { i, p } = w.at(t); /* a step that has only begun is finished first */ toStep(Math.max(0, Math.min(w.ids.length - 1, i + (by > 0 && p < 0.9 ? 0 : by)))); }
+/* a step that has only begun is watched first, and the button says so */
+const begun = () => { const { i, p } = wayNow().at(dials.target('t')); return p < 0.9 ? i : null; };
+function go(by) { const w = wayNow(), { i } = w.at(dials.target('t')); toStep(Math.max(0, Math.min(w.ids.length - 1, i + (by > 0 && begun() !== null ? 0 : by)))); }
 function turnBack() { toStep(0, 9); running = true; }
 /* let go between two layers, time goes on to the nearer one */
 /* the handle stands where the picture is; in the hand it stands where the hand is */
@@ -607,6 +609,7 @@ function draw(nowMs) {
   LAYERS.forEach((_, k) => { const waits = whole && built < ALL - k - 0.4; tagOf[k].classList.toggle('waits', waits); takeOf[k].classList.toggle('waits', waits); });
   ways_.at(cur === null ? null : LAYERS[into === 2 && room_ === 'spot' && !opening && !wants ? Math.round(made) : cur].id, room_ === 'adds' && into > 1 ? making_.machine() : null);
   hint(pointer);
+  if (!act.next.hidden) put(act.next, 'textContent', say(begun() === null ? 'next' : 'see'));
   if (dials.settled() && !hand && !builds && !asks.now()) {
     const s = STEPS[i]; let hash = into === 0 ? (sel === null ? '' : `#layer-${LAYERS[sel].id}`) : room_ === 'line' ? `#line${openNow() ? `-${openNow()}` : ''}` : scenes[room_] ? `#${room_ === 'adds' ? making_.machine() : room_}-${wayNow().ids[wayNow().at(dials.value('t')).i]}` : dials.value('pile') > 0 ? `#order-${kindsNow().join('-')}` : opening ? '#made' : `#${s.id}${s.layer === undefined ? '' : `-${s.layer + 1}`}`;
     if (openNow() && room_ !== 'line') hash += `.${openNow()}`;

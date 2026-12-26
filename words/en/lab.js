@@ -297,6 +297,7 @@ export default {
     elsewhere: 'Now another way?',
     /* by what the last move made worse; and at a layer whose slider has not moved, when the rest has met it already */
     worse: 'Worse: it was {was}', on: { speed: '{n} the words?', energy: '{n} of the joules?', cost: '{n} of the money?', slips: '{n} the years?' },
+    short: '{now} of {n} answers fit. Room for all?',
     done: 'Done, with just enough.',
     again: { speed: 'Done. {n} the words?', energy: 'Done. {n} of the joules?', cost: 'Done. {n} of the money?', slips: 'Done. {n} the years?' },
     far: { speed: 'Now {n} times the words.', energy: 'Now {n} times less energy.', cost: 'Now {n} times cheaper.', slips: 'Now {n} times the years.' },
