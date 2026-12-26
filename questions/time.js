@@ -22,10 +22,10 @@ export default {
   input: (u, v) => { const s = H.state(u, v); return { memory: s.memory, looks: s.looks, torn: s.turn % 3 === 1 ? 1 : 0, ...(s.turn % 3 === 2 ? { slow: s.slow, trust: s.trust } : {}), ...Object.fromEntries(s.xs.flatMap((x, k) => [[`x${k + 1}`, x], [`y${k + 1}`, s.ys[k]]])) }; },
   read: (o, say, i) => ({ reads: [[`${o.values.lost > 0.05 ? Math.ceil(o.values.lost * 100) : whole(o.values.lost * 100)}%`, 'lost', o.values.lost > 0.05], [times(o.values.long), 'long', o.values.long < LONG]], score: null, said: say('labels.gave', { memory: i.slow ? say('labels.two', { quick: whole(i.memory), slow: whole(i.slow) }) : whole(i.memory) }) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { P, B, lab, c } = g, { road, believed, off, tear } = o, n = road.length, wide = B.w > 560, rows = wide ? 1 : 2, rh = B.h / rows, part = SPAN / rows, s0 = B.w / (part + 2 * HALF), most = Math.min(HIGH, (rh / 2 - 22) / s0);
+    const { P, B, lab, c } = g, { road, believed, off, tear } = o, n = road.length, wide = B.w > 560, rows = wide ? 1 : 2, rh = B.h / rows, part = SPAN / rows, s0 = B.w / (part + 2 * HALF), most = Math.min(HIGH, (rh / 2 - (wide ? 22 : 15)) / s0);
     const s = s0 * Math.min(1, most / Math.max(...h.s.ys.map(Math.abs))), turn = rows > 1 ? road.findIndex(p => p[0] >= part) : n, row = k => (k < turn ? 0 : 1), at = (p, r) => [B.x + B.w / 2 + (p[0] - part * (r + 0.5)) * s, B.y + rh * (r + 0.5) - p[1] * s], on = (k, r = row(k)) => at(road[k], r), its = (k, r = row(k)) => at(believed[k], r);
     /* where the road is written in two rows, each goes on to the edge of the page, as a line of words is one with the next */
-    const past = rows > 1 ? 44 : 0, upto = (a, b, r, late = 0) => [r && a === turn ? a - past : a, !r && b === turn ? b + past + late : b];
+    const past = rows > 1 ? 60 : 0, upto = (a, b, r, late = 0) => [r && a === turn ? a - past : a, !r && b === turn ? b + past + late : b];
     const cuts = [0, ...(rows > 1 ? [turn] : []), ...(tear ? [tear] : []), n].sort((a, b) => a - b), pieces = cuts.slice(1).map((e, k) => [cuts[k], e]);
     const px = 2 * HALF * s, leap = believed.reduce((d, p, k, l) => (k ? d + Math.hypot(p[0] - l[k - 1][0], p[1] - l[k - 1][1]) : 0), 0) / n, goes = clamp((3.6 - leap) / 1.8, 0, 1), range = (a, b) => Array.from({ length: Math.max(0, b - a) }, (_, k) => a + k), calm = h.ease('calm', o.passes ? 1 : 0, 0.3);
     /* the road; where the world has not come yet it is paler */
@@ -81,7 +81,8 @@ export default {
     /* the words: each has its place */
     const name = (x, y, text) => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top'; c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = '#f5f2eb'; c.strokeText(text, x, y); c.restore(); lab(x, y, text, 'c', true); };
     h.way(at([364, 0], rows - 1)[0], B.y + rh * (rows - 0.5) + (wide ? h.s.low * s + px / 2 + 24 : -h.s.low * s - 34), say('labels.remembers'), 'mind/stack.words', 'c');
-    name(Math.min(me[0] + 6, on(now)[0] - 54), wide ? me[1] - 32 : Math.max(me[1], on(now)[1] + 4) + 15, say('labels.follower'));
+    const by = Math.min(me[1], on(now)[1] + 8) - 32, aside = tails.filter(([, p]) => Math.abs(p[1] - by - 8) < 22 && p[0] < me[0]).map(([, p]) => p[0] + 54);   // over it, and beside the end of its tail
+    name(Math.max(Math.min(me[0] + 6, on(now)[0] - 46), ...aside), by, say('labels.follower'));
     if (tear) name(wide ? on(tear)[0] : Math.min(on(tear)[0], B.x + 82), on(tear)[1] - px / 2 - 44, say('labels.torn'));
     if (!o.passes) saying(say(`labels.${o.values.long < LONG ? 'straight' : o.why}`));
   })
