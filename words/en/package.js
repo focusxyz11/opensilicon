@@ -81,7 +81,7 @@ export default {
   },
   labels: {
     memory: 'memory', road: 'the road', chip: 'the chip', blank: 'a blank', skin: 'all that calculates',
-    left: '{holds} left: {stays}', cut: 'Cut here: {holds}, {stays}', cutAll: 'Cut here in every stack: {holds}, {stays}', deep: 'the road, {roadLayers} layers deep'
+    left: '{holds} left: {stays}', cut: 'If they ended here: {holds}, {stays}', cutAll: 'If every stack ended here: {holds}, {stays}', deep: 'the road, {roadLayers} layers deep'
   },
   said: { fits: 'the mind still has room', lost: 'too little for the mind', part: '{some} of {all}' },
   does: { off: 'Take it off', back: 'Put it back', lift: 'Lift it, and all above it', close: 'Close the stack' },

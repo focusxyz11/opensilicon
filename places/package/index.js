@@ -14,7 +14,7 @@ import { first } from '../../kit/touch.js';
 import { part, word } from '../../words/index.js';
 import { mix, smooth } from '../stack/parts.js';
 import { board } from '../board/index.js';
-import { restAt, standsIn, UP } from '../lift/index.js';
+import { FAR, UP, restOf, standsIn, under } from '../lift/index.js';
 import { runEngine } from '../../engines/contract.js';
 import pack, { STACKS } from '../../engines/pack.js';
 import { PULL, wide as tbs } from '../../lab/numbers.js';
@@ -115,22 +115,18 @@ export function createPackage(stage, kit) {
      takes a stack off and puts it aside; a hand that holds one takes it wherever it goes (hold), and where it is let go over an empty place, it is in again */
   const off = PLACES.map(() => 0), lift = PLACES.map(() => 0), at = PLACES.map(() => [0, 0]), laid = PLACES.map(() => null), here = i => !off[i];   // laid: where it rests while it is off
   let hold = null, down = false, pulls = false, base = { ...FRAMES.real, aside: [0, 0] }, page = null, near_ = null;   // pulls: the hand pulls the stack at the seam apart; base: the camera this place asks for; page: what is known of the page; near_: what is looked at closely
-  let asRoad = ROAD, split = null, wideOpen = 1, opened = 0, openAt = 0, glass = 0, round = 0, asked = 0, edge = 0, layers = 2, level = 0, zoomNow = -1, lit = null, values = {}, key = '', little = false, told = STACKS;   // little: a small page, which has room for fewer names; told: how many stacks are in place, as the machine last heard it
+  let asRoad = ROAD, split = null, wideOpen = 1, opened = 0, openAt = 0, glass = 0, round = 0, asSet = '', asked = 0, edge = 0, layers = 2, level = 0, zoomNow = -1, lit = null, values = {}, key = '', little = false, told = STACKS;   // little: a small page, which has room for fewer names; told: how many stacks are in place, as the machine last heard it
   /* a hand has taken a stack off or put one back: the machine hears of it, once. Or that was changed elsewhere: then the picture follows */
   function agree({ set, pull }) {
     const now = STACKS - gone();
     if (now !== told) { told = now; ORDER.sort((a, b) => here(a) - here(b)); pull?.('stacks', now); }
     if ((set.stacks ?? told) === told) return;
-    told = set.stacks; split = null;
+    told = set.stacks;
     const out = missing(told);
     for (const i of ORDER) if (!out.includes(i)) off[i] = 0; else if (here(i)) aside(i);
   }
-  /* off, and to the free spot nearest to where it is now */
-  function aside(i) {
-    off[i] = 1;
-    const p = PLACES[i], eye = inside() && level < 0.02 && !near_ && stage.seen?.() || base, [x, z] = restAt([p.x + at[i][0], p.z + at[i][1]], PLACES.flatMap((q, k) => (k !== i && off[k] && laid[k] ? [[q.x + laid[k][0], q.z + laid[k][1]]] : [])), eye, page);
-    laid[i] = [x - p.x, z - p.z];
-  }
+  /* off, and to where it rests, from `to` */
+  function aside(i, to = at[i]) { off[i] = 1; laid[i] = restOf(i, to, off, laid, inside() && level < 0.02 && !near_ && stage.seen?.() || base, page); }
   const tone = new THREE.Color(), pale = new THREE.Color();
 
   /* how a box is cut and moved now, or null */
@@ -138,17 +134,17 @@ export function createPackage(stage, kit) {
   /* a stack in the hand stays under it while it rises; then it is off as soon as it stands half beside its place */
   const seen = i => { const k = lift[i] * UP / -hold.d[1]; return [at[i][0] + hold.d[0] * k, at[i][1] + hold.d[2] * k]; };   // which place a raised one covers, for the eye: that is where one means to put it
   function follow() {
-    const { i, from, start, o, d } = hold, t = (start[1] + lift[i] * UP - o[1]) / d[1], far = (v, most) => Math.max(-most, Math.min(most, v));
-    if (t > 0) at[i] = [far(from[0] + o[0] + d[0] * t - start[0], 45 * MM), far(from[1] + o[2] + d[2] * t - start[2], 40 * MM)];
+    const { i } = hold;
+    at[i] = under(hold, lift[i]) ?? at[i];
     off[i] = +(Math.hypot(...seen(i)) > S * 0.7);
   }
   function letGo() {
     if (!hold) return;
-    const { i } = hold, [sx, sz] = hold.d ? seen(i) : at[i], x = PLACES[i].x + sx, z = PLACES[i].z + sz; hold = null;
+    const { i } = hold, [sx, sz] = hold.d ? seen(i) : at[i], to = hold.d && under(hold, 1) || at[i], x = PLACES[i].x + sx, z = PLACES[i].z + sz; hold = null;
     if (here(i)) return;
     /* over another empty place it goes in there; no two stacks differ, so the two change their names */
     const near = k => Math.hypot(x - PLACES[k].x, z - PLACES[k].z), j = [i, ...(i === BLANK ? [] : faces.filter(k => !here(k)))].reduce((a, k) => (near(k) < near(a) ? k : a));
-    if (near(j) > S * 1.4) { aside(i); return; }
+    if (near(j) > S * 1.4) { aside(i, to); return; }
     if (j === i) { off[i] = 0; return; }
     const by = [PLACES[i].x - PLACES[j].x, PLACES[i].z - PLACES[j].z], was = at[j], rest_ = laid[j], high = lift[j];
     off[j] = 0; laid[j] = null; at[j] = [at[i][0] + by[0], at[i][1] + by[1]]; lift[j] = lift[i]; laid[i] = [rest_[0] - by[0], rest_[1] - by[1]]; at[i] = [was[0] - by[0], was[1] - by[1]]; lift[i] = high;
@@ -169,7 +165,8 @@ export function createPackage(stage, kit) {
     if (s.into < 0.5 || s.level <= 0.5) split = null;
     if (s.zoom < HERE - 0.2) { letGo(); stand(); group.visible = false; return null; }
     const way = wayAt(s.zoom), { t } = way;
-    { const was = asRoad; asRoad = s.set.road ?? ROAD; if (asRoad !== was && asRoad === PULL.road.start) split = null; }   // all is put back
+    asRoad = s.set.road ?? ROAD;
+    { const now = JSON.stringify(s.set); if (now !== asSet) { asSet = now; split = null; } }   // the machine has changed: the look does not stand beside that
     group.visible = s.zoom < LAST && way.alone > 0;
     /* its camera holds to the very end, and brings the chip to where the chip's own place has it */
     if (s.zoom >= LAST) { off[BLANK] = 0; letGo(); stand(); split = null; opened = 0; return null; }
@@ -193,8 +190,8 @@ export function createPackage(stage, kit) {
     edge += (r.edge - edge) * (edge ? ease(0.14) : 1); layers += (r.layers - layers) * ease(0.2);
     if (Math.abs(edge - r.edge) < 1e-3) edge = r.edge;
 
-    /* the cut comes from the front to the middle */
-    const cut = mix(BOARD.side / 2 + 1, 0, smooth(0, 0.72, s.level)), now = [cut, lift.join(), at.join(), opened.toFixed(4), fine > 0, r.layers, layers.toFixed(2)].join('|');
+    /* the cut comes from the front to the middle: from before all that a hand may have put there */
+    const cut = mix(FAR + STACK.side, 0, smooth(0, 0.72, s.level)), now = [cut, lift.join(), at.join(), opened.toFixed(4), fine > 0, r.layers, layers.toFixed(2)].join('|');
     if (now !== key || e0 !== edge) {
       key = now;
       for (const { list, m } of Object.values(meshes)) { list.forEach((p, i) => { p.now = p.fine && !fine ? null : p.feet !== undefined && lift[p.feet] < 0.002 ? null : p.layer !== undefined && p.layer >= layers - 0.5 ? null : boxOf(p, cut); kit.set(m, i, p.now); }); kit.sent(m); }
@@ -237,7 +234,7 @@ export function createPackage(stage, kit) {
     for (const m of Object.values(paints)) { m.color.lerp(tone.setRGB(...s.style.materials.copper.color, THREE.SRGBColorSpace), 0.35); m.metalness *= 0.5; }
     faceLook.color.lerp(tone.setRGB(...s.style.materials.coat.color, THREE.SRGBColorSpace), 0.5);
     faceLook.metalness *= 0.6;
-    if (s.heat > 0) { kit.warm(body, () => 0.76); kit.warm(face, () => 0.8); for (const { list, m } of Object.values(meshes)) kit.warm(m, i => ({ memory: 0.17, base: 0.3, road: 0.4, skin: 1 }[list[i]?.id] ?? 0)); kit.warm(through, () => 0.45); }
+    if (s.heat > 0) { kit.warm(body, () => 0.76); kit.warm(face, () => 0.8); for (const { list, m } of Object.values(meshes)) kit.warm(m, i => (off[list[i]?.stack] ? 0 : { memory: 0.17, base: 0.3, road: 0.4, skin: 1 }[list[i]?.id] ?? 0)); kit.warm(through, () => 0.45); }
 
     floor.position.y = Math.min(FOOT, mix(FOOT, -CHIP.thick, smooth(0.6, 1, t)));
     floor.material.opacity = s.style.shadow * (1 - cutaway);

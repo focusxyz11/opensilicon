@@ -10,7 +10,7 @@ import { createBoxes } from '../kit/boxes.js';
 import { styleAt } from '../kit/styles.js';
 import { weightsAt } from '../kit/levels.js';
 import { CHIP, NEAR, STACK, FLOORS, PLACES, UNDER, BOARD, FLOOR, TOP, ROAD_LONG, missing } from '../places/package/size.js';
-import { restAt } from '../places/lift/index.js';
+import { restAt, standsIn } from '../places/lift/index.js';
 import { createPackage, wayAt, FRAMES } from '../places/package/index.js';
 import { DIE, VIEW } from '../places/chip/size.js';
 import { focusAt, poseAt } from '../places/chip/index.js';
@@ -59,7 +59,7 @@ test('a stack can be taken off and put back, and what is left is said', () => {
   assert.equal(place.pick(...down(p.x, p.z), V).boxes[0][3], on.boxes[0][3]);
   assert.equal(place.pick(...down(0, 0), V).act.go, 'chip/real');
   /* and by the hand: it stays under it, wherever it goes; let go over its place it is in again, and over another empty one it goes in there */
-  const q = PLACES[1], over = (i, x = 0, z = 0) => { const [o, d] = down(PLACES[i].x + x, PLACES[i].z + z); return { o, d }; }, name = i => place.pick(...down(PLACES[i].x, PLACES[i].z), V).key, rests = () => { for (let k = 0; k < 40; k++) at(0, 0, { still: false, dt: 0.05 }); };
+  const q = PLACES[1], over = (i, x = 0, z = 0) => { const [o, d] = down(PLACES[i].x + x, PLACES[i].z + z); return { o, d }; }, { tilt, turn } = FRAMES.real, eye = [Math.cos(tilt) * Math.sin(turn), Math.sin(tilt), Math.cos(tilt) * Math.cos(turn)], name = i => place.pick([0, 1, 2].map(k => [PLACES[i].x, 0, PLACES[i].z][k] + eye[k] * 1e8), eye.map(v => -v), V).key, rests = () => { for (let k = 0; k < 40; k++) at(0, 0, { still: false, dt: 0.05 }); };
   let hold = place.grab(over(1));
   hold(over(1, -2e7, 1e7)); at(0);
   const held = place.spots().find(s => s.id === 'memory').boxes[faces.indexOf(1)];
@@ -115,27 +115,37 @@ test('at the cut each thin chip is there, its way to the chip lights up, and the
 });
 
 test('a stack pulled apart at the cut is a look, and says if: the machine keeps what it holds, and who goes on finds it closed', () => {
-  const { place, at } = made(), said = () => place.labels().find(l => l.id === 'left' && l.w > 0)?.text, set = { road: ROAD, stacks: STACKS }, pulled = [], see = (level = 1, more = {}) => { at(0, level, { set, pull: (...a) => pulled.push(a), ...more }); }, open = () => { place.pick(...front(-CHIP.wide / 2 - NEAR - 0.1e6, (FLOORS[5][0] + FLOORS[5][1]) / 2), V).act.do(); see(); assert.match(said(), /^Cut here in every stack: 40 GB/); };
+  const { place, at } = made(), said = () => place.labels().find(l => l.id === 'left' && l.w > 0)?.text, set = { road: ROAD, stacks: STACKS }, pulled = [], see = (level = 1, more = {}) => { at(0, level, { set, pull: (...a) => pulled.push(a), ...more }); }, open = () => { place.pick(...front(-CHIP.wide / 2 - NEAR - 0.1e6, (FLOORS[5][0] + FLOORS[5][1]) / 2), V).act.do(); see(); assert.match(said(), /^If every stack ended here: 40 GB/); };
   see(); open(); assert.equal(place.values().holds, '80 GB'); assert.deepEqual(pulled, []);
   see(0); see(); assert.equal(said(), undefined, 'another level');
   open(); see(1, { into: 0.4 }); see(); assert.equal(said(), undefined, 'gone to the stack');
-  set.road = 12; see(); open(); set.road = ROAD; see(); assert.equal(said(), undefined, 'all is put back');
+  for (const [k, v] of [['road', 12], ['stacks', 4], ['answers', 9], ['road', ROAD]]) { open(); set[k] = v; see(); assert.equal(said(), undefined, `the machine has changed: ${k}`); set.stacks = STACKS; see(); }
 });
 
 test('a stack that is off rests near by, in the free room of the page, and hides nothing; on a small page the package lies in the middle of that room', () => {
   for (const [W, H] of [[1440, 900], [1100, 800], [390, 844]]) {
     const small = W < 900, unit = Math.min(H / 1.12, W / 1.624), room = small ? [36, 142, W - 18, 350] : [255, 172, W - 170, H - 346], { at } = made(), v = at(0, 0, { small, size: [W, H], unit, room, wider: 1.05 });
-    const span = v.span * 1.05, center = [v.center[0], v.center[1] - v.span * 0.085 * Math.max(1, 1.6 * H / W), v.center[2]], eye = { ...v, span, center, aside: [0, 0.015] }, on = p => { const q = p.map((c, k) => c - center[k]), u = q[0] * Math.sin(v.turn) + q[2] * Math.cos(v.turn), k = unit / span; return [W / 2 + (q[0] * Math.cos(v.turn) - q[2] * Math.sin(v.turn)) * k, H * 0.515 - (q[1] * Math.cos(v.tilt) - u * Math.sin(v.tilt)) * k]; };
+    const span = v.span * 1.05, center = [v.center[0], v.center[1] - v.span * 0.085 * Math.max(1, 1.6 * H / W), v.center[2]], eye = { ...v, span, center, aside: [0, 0.015] }, on = p => { const q = p.map((c, k) => c - center[k]), u = q[0] * Math.sin(v.turn) + q[2] * Math.cos(v.turn), far = 2.43 * Math.max(1, 1.45 * H / W) * span, k = unit / span * far / (far - u * Math.cos(v.tilt) - q[1] * Math.sin(v.tilt)); return [W / 2 + (q[0] * Math.cos(v.turn) - q[2] * Math.sin(v.turn)) * k, H * 0.515 - (q[1] * Math.cos(v.tilt) - u * Math.sin(v.tilt)) * k]; };
     if (small) { const [x, y] = on([0, BOARD.top, 0]); assert.ok(Math.abs(x - (room[0] + room[2]) / 2) < 2 && Math.abs(y - (room[1] + room[3]) / 2) < 2, `${x}, ${y}`); }
-    const others = [];
-    for (const p of PLACES.filter(p => !p.blank).slice(0, 3)) {
-      const spot = restAt([p.x, p.z], others, eye, { size: [W, H], unit, room: small ? [36, 100, W - 4, 350] : [280, 128, W - 14, H - 346] }), [x, y] = on([spot[0], 8e6, spot[1]]);
-      assert.ok(x > (small ? 60 : 320) && x < W && y > 100 && y < room[3], `${W}: ${x}, ${y}`);
-      assert.ok(PLACES.every(q => Math.abs(q.x - spot[0]) >= STACK.side / 2 || Math.abs(q.z - spot[1]) >= STACK.side / 2), 'over the middle of no place');
-      for (const o of others) assert.ok(Math.abs(o[0] - spot[0]) > STACK.side || Math.abs(o[1] - spot[1]) > STACK.side);
-      others.push(spot);
+    /* every stack, lifted by the hand and let go at many spots: it is seen whole, stays where it was let go if it hides nothing there, and the place goes on */
+    const { place, at: go } = made(), see = (more = {}) => { for (let n = 0; n < 2; n++) go(0, 0, { small, size: [W, H], unit, room, wider: 1.05, set: { road: ROAD }, ...more }); }, taken = standsIn({ size: [W, H], unit, room, small, away: 0, wider: 1.05 }, FRAMES.real, [0, 0, 0]).page.taken;
+    const near = 2.43 * Math.max(1, 1.45 * H / W) * span, dir = [Math.cos(v.tilt) * Math.sin(v.turn), Math.sin(v.tilt), Math.cos(v.tilt) * Math.cos(v.turn)], cam = center.map((c, k) => c + dir[k] * near), ray = p => { const d = p.map((c, k) => c - cam[k]), l = Math.hypot(...d); return { o: cam, d: d.map(c => c / l) }; };
+    see();
+    for (const i of [2, 1, 0, 5, 4, 3]) for (const x of [-40, -20, 0, 20, 40]) for (const z of [-40, -13, 13, 40]) {
+      const p = PLACES[i], hold = place.grab(ray([p.x, TOP, p.z])); assert.ok(hold, `${W}: stack ${i} can be taken`);
+      for (const f of [0.3, 0.7, 1]) { hold(ray([p.x + (x * 1e6 - p.x) * f, 8e6, p.z + (z * 1e6 - p.z) * f])); see(); place.spots(); place.labels(); }
+      see({ dt: 1 });
+      const box = () => place.spots().find(s => s.id === (i === 3 ? 'blank' : 'memory')).boxes[i === 3 ? 0 : [0, 1, 2, 4, 5].indexOf(i)], b = box(), mid = [(b[0] + b[1]) / 2, (b[4] + b[5]) / 2];
+      assert.ok(b.every(Number.isFinite)); assert.ok(b[1] - b[0] > STACK.side - 1 && b[5] - b[4] > STACK.side - 1, 'whole');
+      place.labels(); place.bars(); place.pick(...Object.values(ray([mid[0], 8e6, mid[1]])), V);
+      if (b[3] > 5e6) { const [px, py] = on([mid[0], 8e6, mid[1]]); assert.ok(px > 0 && px < W && py > 40 && !taken.some(r => px > r[0] && px < r[2] && py > r[1] && py < r[3]), `${W}: ${i} at ${x}, ${z} rests at ${px}, ${py}`); }
+      const again = place.pick(...Object.values(ray([mid[0], b[3], mid[1]])), V); if (b[3] > 5e6) { assert.match(again.key, /memoryOff|blank/); again.act.do(); see(); }
+      assert.ok(box()[3] < 1e6, 'back in');
     }
-    const free = [CHIP.wide * 2, 0]; assert.deepEqual(restAt(free, [], eye, null), free, 'where it hides nothing it stays under the hand');
+    /* what hides nothing stays under the hand; on the blank it may lie; from the chip it goes to its nearest side */
+    const stands = PLACES.filter(p => !p.blank).map(p => [p.x, p.z]), of = (p, page = null) => restAt(p, { stands }, eye, page), moved = p => Math.hypot(of(p)[0] - p[0], of(p)[1] - p[1]);
+    for (const p of [[-34e6, 22e6], [-36e6, 0], [36e6, 10e6], [0, -20e6], [21e6, -6e6]]) assert.ok(moved(p) === 0, `${W}: ${p}`);
+    assert.ok(moved([4e6, 10e6]) > 0 && moved([4e6, 10e6]) < 30e6, `${moved([4e6, 10e6])}`);
   }
 });
 
