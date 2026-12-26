@@ -37,6 +37,8 @@ export function createGrip(host, { project, ray, onPull }) {
   for (const e of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(e, drop);
   return {
     held: () => !!held,
+    /* its slider has the keys: the knob shows that it is the same thing */
+    light(on) { el.classList.toggle('lit', on); },
     /* g: what can be held now, or null; y: how high its plate lies; v: what its slider is at; dt */
     tick(g, y, v, dt) {
       if (held && held.g !== g) drop();
