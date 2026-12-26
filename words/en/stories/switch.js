@@ -34,7 +34,7 @@ export default {
   heat: {
     is: 'Energy that nobody can use any more. Electrons give it up on their way into the [[other end|drain]], and the atoms there tremble a little harder.',
     size: 'One flip is far too little to feel. All those of a chip together need a cooler.',
-    now: 'At {supply}, each flip of the [[gate]] leaves {heat} of what it left at {start}.',
+    now: 'At {supply}, each flip of the [[gate]] leaves {heat} of the most it can.',
     without: 'Chips could be piled up like bricks, and no machine would need a fan.'
   },
   oxide: {
@@ -102,7 +102,7 @@ export default {
   },
   to: {
     is: 'Made just like [[the first end|from]]. A voltage lies between the two, and that is why electrons run this way and not back.',
-    now: 'What they lose on the way ends here as heat. At {supply}, a flip leaves {heat} of what it did at {start}.',
+    now: 'What they lose on the way ends here as heat. At {supply}, a flip leaves {heat} of the most it can.',
     without: 'Electrons would get past the [[gate|pull]] and have nowhere to go. Soon no more would come.'
   },
   atoms: {

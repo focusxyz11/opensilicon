@@ -12,13 +12,13 @@ const SKIN_AT = 24, SHEET_AT = -34;   // nm from the gate's middle: where the na
 export function createNames(made, { crest, floors, slab }) {
   /* names on the picture, for the frame to place: each belongs to a level and fades with it */
   function labels(w) {
-    const t = sizesAt(0, made.now), b = sizesAt(1, made.now), up = t.rise + t.contact + t.wire, pitch = SIZE.gatePitch, gap = SIZE.rowPitch / 2;
+    const t = sizesAt(0, made.now), b = sizesAt(1, made.now), up = t.rise + t.contact + t.wire, pitch = SIZE.gatePitch;
     const name = id => ({ id, text: made.says(id) ?? word(`switch.labels.${id}`) });
     /* the names of a sheet and of the skin stand beside the gate, each at the end of its own line of ink (leads); once it is another it says how, over the middle of it */
     const skin = s => (made.at.skin ? { ...name('oxide'), at: [0, s.sheetY[2] + s.sheetThick + s.oxide, 0] } : { ...name('oxide'), at: [SKIN_AT, s.sheetY[2] + s.sheetThick + s.oxide / 2, 0], on: true, beside: true });
     const sheet = s => (made.at.long ? { ...name('sheet'), at: [0, s.sheetY[2] + s.sheetThick, 0] } : { ...name('sheet'), at: [SHEET_AT, s.sheetY[1] + s.sheetThick / 2, 0], on: true });
     return [
-      { ...name('gate'), at: [-pitch, t.gateTop, gap], w: w.real },
+      { ...name('gate'), at: [0, t.gateTop, SIZE.rowPitch * 1.45], w: w.real, down: true },   // in front of the blue contacts, on nothing but the strip it means
       { ...name('copper'), at: [pitch * 1.5, up, BARED - 7.5], w: w.real },
       { ...name('fed'), at: [-pitch * 0.5, t.rise + t.contact * 0.5, SIZE.rowPitch + SIZE.plug], w: w.real, left: true },
       { ...name('gate'), at: [0, t.gateTop, 0], w: w.cutaway },
@@ -46,7 +46,7 @@ export function createNames(made, { crest, floors, slab }) {
   function bars(w) {
     const t = sizesAt(0, made.now);
     return [
-      { from: [SIZE.gatePitch, t.gateTop, SIZE.rowPitch / 2], to: [2 * SIZE.gatePitch, t.gateTop, SIZE.rowPitch / 2], text: word('switch.labels.pitch', { size: SIZE.gatePitch }), w: w.real },
+      { from: [SIZE.gatePitch, t.gateTop, -SIZE.rowPitch], to: [2 * SIZE.gatePitch, t.gateTop, -SIZE.rowPitch], text: word('switch.labels.pitch', { size: SIZE.gatePitch }), w: w.real },
       { from: [-t.half, -7, 0], to: [t.half, -7, 0], text: word('switch.labels.length', { size: Math.round(t.gateLength) }), w: w.cutaway }
     ];
   }
