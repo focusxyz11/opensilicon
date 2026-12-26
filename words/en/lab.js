@@ -180,6 +180,7 @@ export default {
   follow: {
     heat: { start: 'Follow the heat', stop: 'Let it go', now: 'following the heat', least: 'little', most: 'most' }
   },
+  keys: { met: 'done', unmet: 'not yet', changed: 'changed' },   // said, never shown
   frame: {
     elsewhere: 'Somewhere else',
     partly: '≈ partly guessed',
@@ -241,7 +242,7 @@ export default {
     carries: { do: 'Change the cooler', name: 'What the cooler carries' },
     copies: { name: 'Switches on a chip' },
     years: { name: 'Years of use' },
-    far: { name: 'Numbers from outside, in every hundred' }
+    far: { do: 'Fetch from outside, of every 100', name: 'Numbers from outside, in every hundred' }
   },
   /* the part that is wanted, where the problem is, by the machine and by what holds it up; and a world where a rule is gone (lab/limits.js) */
   wanted: {
@@ -268,7 +269,7 @@ export default {
   /* what the last move did, and why (lab/why.js). parts: of the time one word takes */
   why: {
     parts: { road: 'reading', sums: 'adding', slow: 'slow adding', rest: 'other work', hot: 'cooling', talk: 'meeting' },
-    part: '{part} takes {now} ms a word now, not {was}.', gone: '{part} is gone: it took {was} ms a word.',
+    part: '{part} takes {now} ms a word now, not {was}.', slower: 'Slower. {why}', gone: '{part} is gone: it took {was} ms a word.',
     worth: '{less} is {by} ms shorter, and {more} only {back} ms longer.',
     worse: '{less} is {by} ms shorter, but {more} {back} ms longer.',
     same: 'That hardly matters here: {part} takes longest, as before.',
@@ -293,6 +294,8 @@ export default {
     less: 'Done. With less change?',
     more: 'Done. Another way too?',
     elsewhere: 'Now another way?',
+    /* by what the last move made worse; and at a layer whose slider has not moved, when the rest has met it already */
+    worse: 'Worse: it was {was}', on: { speed: '{n} the words?', energy: '{n} of the joules?', cost: '{n} of the money?', slips: '{n} the years?' },
     done: 'Done, with just enough.',
     again: { speed: 'Done. {n} the words?', energy: 'Done. {n} of the joules?', cost: 'Done. {n} of the money?', slips: 'Done. {n} the years?' },
     far: { speed: 'Now {n} times the words.', energy: 'Now {n} times less energy.', cost: 'Now {n} times cheaper.', slips: 'Now {n} times the years.' },
@@ -317,7 +320,7 @@ export default {
     made: 'How it is made',
     read: 'Read about it',
     whole: 'The whole {layer}',
-    back: 'Back to the {layer}', asked: 'Back to the question',
+    back: 'Back to the {layer}', backWhole: 'Back to the stack', asked: 'Back to the question',
     hint: 'Click to look closer',
     hintName: 'Click its name to look closer'
   },
@@ -361,8 +364,8 @@ export default {
     none: 'none',
     joules: '{n} joules',
     strays: 'hardly any',
-    five: '{n} with five',
-    three: '{n} with three',
+    five: '{n} giving an electron',
+    three: '{n} taking an electron',
     oneAnswer: 'one answer',
     answers: '{n} answers',
     ofHundred: '{n} in 100',

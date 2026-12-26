@@ -142,8 +142,11 @@ test('the picture on the page is the picture itself: its knob is pulled beside t
       await page.mouse.move(at.x + 9, at.y + 9); await page.mouse.down();
       for (let i = 1; i <= 5; i++) { await page.mouse.move(at.x + 9 + i * 7, at.y + 9); await page.waitForTimeout(50); assert.ok(Math.abs((await other.boundingBox()).y - at.y) < 3, `${width}: the text moves under the hand`); }
       assert.deepEqual(await says(), []);
+      { const b = await other.boundingBox(); assert.ok(Math.abs(b.x - at.x) < 3, `${width}: nor does it run to another line`); }
       await page.mouse.up();
       await until(() => document.querySelector('.page-did .back:not([hidden])'));
+      await page.waitForTimeout(700);
+      { const b = await other.boundingBox(); assert.ok(Math.abs(b.y - at.y) < 3 && Math.abs(b.x - at.x) < 3, `${width}: and it stands there still when the answer has opened`); }
       /* the contents are the pile in words: a row for every chapter, and it leads there */
       await page.click('.to-contents');
       await until(() => window.__lab.words.page.scrollTop < 40 && window.__lab.dials.value('open') === 0);
@@ -152,6 +155,49 @@ test('the picture on the page is the picture itself: its knob is pulled beside t
       await until(() => location.hash === '#switch-stack' && window.__lab.dials.value('open') === 1);
       await page.goBack();
       await until(() => location.hash === '#stack' && window.__lab.words.isOpen() && window.__lab.words.page.scrollTop < innerHeight);
+      await page.close();
+    }
+  } finally { server.close(); }
+  assert.deepEqual(wrong, []);
+});
+
+test('on a phone whose browser keeps its bars the picture has its size, no words lie on it, a pull moves neither, and a finger moves the dial', { skip }, async () => {
+  const server = await serve(), wrong = [];
+  try {
+    for (const [width, height] of [[390, 664], [360, 640]]) {
+      const page = await browser.newPage({ viewport: { width, height } }), size = `${width} by ${height}`;
+      page.on('pageerror', e => wrong.push(`${size}: ${e.message}`));
+      await page.goto(`${server.url}?batch=1#stack`);
+      await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 90000 });
+      await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+      const rests = async (ms, frames = 45) => { const n = await page.evaluate(() => window.__lab.frames); await page.waitForTimeout(ms); await page.waitForFunction(k => window.__lab.frames >= k, n + frames, { timeout: 60000 }); };   // so long, and so many pictures: a busy machine draws few
+      const at = i => page.evaluate(i => {
+        const box = q => document.querySelector(q).getBoundingClientRect(), l = window.__lab, c = l.stack.cornersOf(i).map(p => l.project(...p));
+        return { wide: c[1][0] - c[0][0], high: Math.min(c[0][1], c[1][1]), title: Math.round(box('.caption h1').y), ask: box('.big-ask').bottom, words: box('.caption').y, ends: box('.caption').bottom, control: box('.control').y };
+      }, i);
+      for (const [i, id] of [[2, 'package'], [0, 'mind'], [3, 'chip'], [7, 'atom']]) {
+        await page.evaluate(a => window.__lab.be(a), `${id}/stack`);
+        await rests(id === 'package' ? 2400 : 900);   // once a layer has been seen, somebody comes to stand beside the Mind
+        const a = await at(i);
+        if (a.wide < width * (width === 390 ? 0.55 : 0.4)) wrong.push(`${size}, ${id}: its plate is ${Math.round(a.wide)} px wide`);
+        if (a.ask > a.high + 2 || a.words < a.high + 40) wrong.push(`${size}, ${id}: words lie on the picture`);
+        await page.evaluate(() => { const s = document.querySelector('.control input'); s.value = s.value > 0.5 ? 0.3 : 0.8; s.dispatchEvent(new Event('input')); });
+        await rests(900);
+        const b = await at(i);
+        if (Math.abs(b.title - a.title) > 1 || Math.abs(b.wide - a.wide) > 4) wrong.push(`${size}, ${id}: a pull moved the words by ${b.title - a.title}, and the plate from ${Math.round(a.wide)} to ${Math.round(b.wide)}`);
+        if (b.ends > b.control) wrong.push(`${size}, ${id}: the words lie on the slider`);
+      }
+      /* the dial's knob goes along, and lets go at the nearest way of drawing */
+      const [from, to] = await page.evaluate(() => { window.__lab.be('chip/stack'); const m = e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }; return [m(document.querySelector('.knob')), m(document.querySelectorAll('.stop')[2])]; });
+      await page.mouse.move(...from); await page.mouse.down(); await page.mouse.move(to[0] - 8, from[1] + 4, { steps: 5 }); await rests(150, 3);
+      const held = await page.evaluate(() => { const r = document.querySelector('.knob').getBoundingClientRect(); return r.x + r.width / 2; }); await page.mouse.up();
+      if (Math.abs(held - to[0] + 8) > 3) wrong.push(`${size}: the dial's knob is not under the hand`);
+      await page.waitForFunction(() => location.hash === '#chip-cutaway', null, { timeout: 30000 }).catch(() => wrong.push(`${size}: the dial lets go of what it was drawn to`));
+      /* and each name beside the pile can be hit, with somebody who needs a machine under it */
+      await page.evaluate(() => window.__lab.be('mind/stack')); await rests(2500); await page.evaluate(() => window.__lab.be('whole/stack')); await rests(700);
+      await page.evaluate(() => document.querySelector('.needs [data-does=take]')?.click()); await rests(700);
+      const missed = await page.evaluate(() => [...document.querySelectorAll('.spine-name')].filter(e => { const r = e.querySelector('b').getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.spine-name') !== e; }).map(e => e.innerText));
+      if (missed.length) wrong.push(`${size}: a finger on ${missed} opens another layer`);
       await page.close();
     }
   } finally { server.close(); }

@@ -35,7 +35,9 @@ export function createDid(onPart, whole = false) {
         requestAnimationFrame(() => { b.style.width = pc(p.ms); b.classList.toggle('narrow', narrow(p)); });
         return b;
       }), small);
-      small.textContent = d.ms / most < 0.55 ? d.parts.filter(p => narrow(p) && p.ms > d.ms * 0.05).map(p => p.name).join(', ') : '';   // the names that find no room in their piece stand after the bar, where it has become short
+      /* a name that finds no room in its piece stands after the bar, where that has become short: the longest piece's and the last one's, in their order and each in the colour of its piece. Any between them say it when they are pointed at, or nobody could tell which is which */
+      const seen = d.parts.filter(p => p.ms > d.ms * 0.05), last = seen.at(-1), out = d.ms / most < 0.55 ? seen.filter(p => narrow(p) && (p === last || p.longest)) : [];
+      small.replaceChildren(...out.map(p => el('span', p.longest ? 'longest' : '', p.name)));
       before.style.width = pc(d.was);
     }
   };
