@@ -65,6 +65,28 @@ export function fillIn(root, values, state, onNew = null) {
   root.querySelectorAll('.n').forEach(n => { const v = state[n.dataset.k], t = PULL[n.dataset.k].show(v); if (n.textContent !== t) { n.textContent = t; n.setAttribute('aria-valuenow', v); n.setAttribute('aria-valuetext', t); } });
 }
 
+/* the lines of a paragraph stay as they are broken now, whatever its numbers say: so a number in the hand does not run off to another line. Returns what lets them go again */
+export function holdLines(p) {
+  const marks = [], walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), r = document.createRange(), texts = [];
+  while (walk.nextNode()) texts.push(walk.currentNode);
+  let low = null;
+  for (const n of texts) for (const m of n.data.matchAll(/\S+/g)) {
+    r.setStart(n, m.index); r.setEnd(n, m.index + 1);
+    const b = r.getBoundingClientRect(); if (!b.height) continue;
+    const mid = (b.top + b.bottom) / 2;
+    if (low !== null && mid > low + b.height * 0.6) marks.push([n, m.index]);
+    low = mid;
+  }
+  const brs = [], fronts = [];
+  for (const [n, at] of marks.reverse()) {   // from the end, so that what lies before keeps its place
+    let e = n; while (e.parentNode !== p && e.parentNode.firstChild === e) e = e.parentNode;
+    if (!at && e.nodeType === 1) { e.classList.add('new-line'); fronts.push(e); continue; }   // a number looks at the text right before it (fillIn), so nothing is put between them
+    const br = document.createElement('br'), to = at ? n.splitText(at) : n; to.before(br); brs.push(br);
+  }
+  p.classList.add('lines-held');
+  return () => { fronts.forEach(e => e.classList.remove('new-line')); brs.forEach(b => b.remove()); p.classList.remove('lines-held'); p.normalize(); };
+}
+
 /* a finding's standing, in words: Blocks · Real · following the heat */
 export const whereabouts = a => [word(`${a.place}.rail`), ...standingOf(a)].join(' · ');
 const standingOf = a => [word(`lab.levels.${a.level}.name`), ...(a.follow ? [word(`lab.follow.${a.follow}.now`)] : []), ...(a.machine !== 'today' ? [word(`${a.machine}.rail`)] : [])];
@@ -224,18 +246,19 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   page.tabIndex = -1;
 
   /* pull a number: drag sideways, or the arrow keys */
-  let drag = null, pulledAt = null;   // pulledAt: the paragraph or the story whose number was taken hold of last; null: it was the thing itself, in the picture
+  let drag = null, freed = null, pulledAt = null;   // pulledAt: the paragraph or the story whose number was taken hold of last; null: it was the thing itself, in the picture
   const pull = (k, from, by) => onPull(k, pulled(k, from, by)), standsIn = n => n.closest('.page-thing') ?? n.closest('p');
   host.addEventListener('pointerdown', e => {
     const n = e.target.closest?.('.n');
     if (!e.target.closest?.('.page-did')) pulledAt = n ? standsIn(n) : e.target.closest?.('.page-thing') ?? null;
     if (!n) return;
     drag = { n, k: n.dataset.k, x: e.clientX, from: state[n.dataset.k], each: Math.max(4, Math.min(30, 230 / steps(n.dataset.k))) };   // each: pixels for a step; where there are few, none is passed by accident
+    freed?.(); { const p = n.closest('p'); freed = p && page.contains(p) ? holdLines(p) : null; }   // freed: lets the lines go that are held while the hand is there
     e.preventDefault();
     n.focus({ preventScroll: true });
   });
   addEventListener('pointermove', e => { if (drag) pull(drag.k, drag.from, Math.round((e.clientX - drag.x) / drag.each)); });
-  for (const up of ['pointerup', 'pointercancel']) addEventListener(up, () => { drag = null; });
+  for (const up of ['pointerup', 'pointercancel']) addEventListener(up, () => { if (!drag) return; const { n } = drag, was = n.getBoundingClientRect().top; if (freed) { freed(); freed = null; if (n.isConnected) page.scrollTop += n.getBoundingClientRect().top - was; } drag = null; });
   host.addEventListener('keydown', e => {
     const n = e.target.closest?.('.n');
     if (!n) return;
@@ -263,14 +286,14 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       const s = sections.get(shown.address), all = [...s.querySelectorAll(':scope > p:not(.page-where, .page-source)')], named = all.filter(p => p.querySelector(`.n[data-k="${d.k}"]`)), read = all.filter(p => p.getBoundingClientRect().bottom < page.getBoundingClientRect().top + page.clientHeight * 0.66 && inView(p)), at = pulledAt?.isConnected ? pulledAt : named.find(p => read.includes(p)) ?? read.at(-1) ?? all.find(inView) ?? named[0] ?? all.at(-1);   // who pulled the thing itself reads on where they are
       const e = el('aside', 'page-did'), tells = createDid(layer => go(`${layer}/${STACK}`), true), back = button('back', word('lab.frame.asItWas'), () => { pulledAt = null; onPutBack(d.k); });
       e.append(tells.e, back);
-      const by = at.closest('.chapter') ?? at, low = by.getBoundingClientRect().bottom - page.getBoundingClientRect().top;
-      /* under the paragraph, if that ends in sight; else over it, and the words that were pulled stay where they are */
-      if (low < page.clientHeight * 0.86) by.after(e); else steadyAt(at, () => by.before(e));
+      const by = at.closest('.chapter') ?? at, high = page.getBoundingClientRect().top, box = by.getBoundingClientRect(), under = page.clientHeight - (box.bottom - high), over_ = box.top - high - (innerWidth <= 900 ? 10 : tools.offsetHeight);
+      /* the words that were pulled stay exactly where they are: it opens under their paragraph where it is seen there, else over it, on the side that has more room */
+      by.after(e); tells.tell(d); back.hidden = !d.back;
+      const needs = e.offsetHeight, over = by === at && under < needs + 12 && over_ > under;
+      if (over) steadyAt(at, () => by.before(e));
       answered = { d, e, k: d.k, at, tells, back };
-      const over = e.nextElementSibling === at, tell = () => { tells.tell(d); back.hidden = !d.back; };
-      if (over) { steadyAt(at, tell); if (!still) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); return; }
-      tell();
-      opens(e, at.querySelector(`.n[data-k="${d.k}"]`) ?? at);
+      if (still) return;
+      if (over) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); else e.animate([{ height: 0, opacity: 0 }, { height: `${needs}px`, opacity: 1 }], { duration: 320, easing: 'ease-in-out' });
     } else { answered.d = d; const { e, at, tells, back } = answered, tell = () => { tells.tell(d); back.hidden = !d.back; }; if (e.nextElementSibling === at) steadyAt(at, tell); else tell(); }
   }
   /* the story of one thing, opened in the text of its address: under the paragraph that names it, else under the line of all

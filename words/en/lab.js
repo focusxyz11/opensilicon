@@ -268,7 +268,7 @@ export default {
   /* what the last move did, and why (lab/why.js). parts: of the time one word takes */
   why: {
     parts: { road: 'reading', sums: 'adding', slow: 'slow adding', rest: 'other work', hot: 'cooling', talk: 'meeting' },
-    part: '{part} takes {now} ms a word now, not {was}.',
+    part: '{part} takes {now} ms a word now, not {was}.', slower: 'Slower. {why}',
     worth: '{less} is {by} ms shorter, and {more} only {back} ms longer.',
     worse: '{less} is {by} ms shorter, but {more} {back} ms longer.',
     same: 'That hardly matters here: {part} takes longest, as before.',
@@ -293,6 +293,8 @@ export default {
     less: 'Done. With less change?',
     more: 'Done. Another way too?',
     elsewhere: 'Now another way?',
+    /* by what the last move made worse; and at a layer whose slider has not moved, when the rest has met it already */
+    worse: 'Worse: it was {was}', on: { speed: '{n} the words?', energy: '{n} of the joules?', cost: '{n} of the money?', slips: '{n} the years?' },
     done: 'Done, with just enough.',
     again: { speed: 'Done. {n} the words?', energy: 'Done. {n} of the joules?', cost: 'Done. {n} of the money?', slips: 'Done. {n} the years?' },
     far: { speed: 'Now {n} times the words.', energy: 'Now {n} times less energy.', cost: 'Now {n} times cheaper.', slips: 'Now {n} times the years.' },

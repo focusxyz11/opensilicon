@@ -26,6 +26,12 @@ export default {
     blocks: { much: 'so no road', of: '{abreast} numbers fall in' },
     switch: { much: 'but {slower} times slower', of: 'to keep well' }
   },
+  /* the same where a layer is looked at by itself, for whoever has not read the one above it */
+  alone: {
+    chip: { much: '{banks} banks', of: 'each with adders of its own' },
+    blocks: { much: 'no road', of: '{abreast} numbers fall right in' },
+    switch: { much: '{slower} times slower', of: 'but it keeps well' }
+  },
   down: {
     package: 'One of its memory chips',
     chip: 'One of its sixteen banks',
