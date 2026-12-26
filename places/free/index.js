@@ -46,14 +46,14 @@ export function createInside(stage, kit) {
     freed.update({ t: smooth(0.5, 1.4, l), leave: smooth(0.02, 0.42, t), warm: celsius, volts: (set.supply ?? V_TOP) / V_TOP, dt, still, held: held || t > 0, small, camera: stage.camera, slow });
     step.update({ t, from: freed.net().bonds.map(q => [q.x, q.y, q.z]), warm: celsius, dt, still, held, small, page, camera: stage.camera, slow: close === 'electron' ? 0.35 : 1 });
     /* the heat, along the foot, so low that its name stands under what is over it */
-    const S = step.size, T = step.tall(), low = step.base(), half = small ? mix(0.8, S.ROAD[1], t) : 1.3, at = [mix(-0.24, low - (small ? 0.38 : mix(0.19, 0.25, page)), t), mix(ext[1] + 0.3, S.HALF + 0.3, t)], g = smooth(1.2, 1.7, l);
+    const S = step.size, T = step.tall(), low = step.base(), half = small ? mix(0.76, S.ROAD[1], t) : 1.3, at = [mix(-0.24, low - (small ? 0.45 : mix(0.19, 0.25, page)), t), mix(ext[1] + 0.3, S.HALF + 0.3, t)], g = smooth(1.2, 1.7, l);
     /* the crystal lies over a board, and the heat along its edge; for the idea the board draws in to the groove */
     const wide = mix(Math.max(ext[0] + 0.16, half + 0.1), half + 0.07, smooth(0, 0.45, t)), back = mix(-ext[1] - 0.2, at[1] - 0.075, smooth(0, 0.45, t));
     heat.update({ half, y: at[0], z: at[1], px, small }, [-wide, wide, at[0] - 0.06, at[0], mix(at[1], back, g), at[1] + 0.09], g, dt, still);
     bar = heat.at();
     /* the camera: of the crystal from above, of the step from the side. Beside the page the crystal runs on past the edges of its
        plate, for so it is larger, and its heat stays in view */
-    const [x0, y0, x1, y1_] = room, y1 = y1_ + (small ? MORE : SOME) * (1 - away), pad = small ? [mix(4, 14, away), mix(34, 26, away), mix(-4, mix(-14, -70, t), t), -14] : [mix(40, 4, page), mix(4, 14, away), mix(-20, mix(-4, -112, t), page), mix(-16, -20, t)], box = [x0 + pad[0], y0 + pad[1], x1 + pad[2], y1 + pad[3]], how = { size, unit };
+    const [x0, y0, x1, y1_] = room, y1 = y1_ + (small ? MORE : SOME) * (1 - away), pad = small ? [mix(4, 14, away), mix(34, 26, away), mix(-12, mix(-14, -70, t), t), -14] : [mix(40, 4, page), mix(4, 14, away), mix(-20, mix(-4, -112, t), page), mix(-16, -20, t)], box = [x0 + pad[0], y0 + pad[1], x1 + pad[2], y1 + pad[3]], how = { size, unit };
     const deep = ext[1] + 0.4, over = small ? wide : mix(ext[0] + 0.16, half + 0.04, page), A = [-1, 1].flatMap(s => [[s * over, 0.02, -ext[1] - 0.1], [s * over, -0.28, deep]]), B = [[S.SEATS[0], 0.1, -S.HALF], [S.ROAD[1] + 0.12, 9 * T, S.HALF], [S.SEATS[0], at[0] - 0.06, at[1] + 0.09], [S.ROAD[1], at[0] - 0.06, at[1] + 0.09], [S.ROAD[1], 9 * T, -S.HALF]];
     const a = fit(A, [0, 0, 0.12], mix(small ? STEEP : TILTS[0], small ? 0.75 : 1.12, page), TURNS[0], box, how), c = fit(B, [0, 3 * T, 0], TILTS[1], TURNS[1], box, how), v = t === 0 ? a : t === 1 ? c : { span: Math.exp(mix(Math.log(a.span), Math.log(c.span), t)), center: a.center.map((p, k) => mix(p, c.center[k], t)), tilt: mix(a.tilt, c.tilt, t), turn: mix(a.turn, c.turn, t), aside: a.aside.map((p, k) => mix(p, c.aside[k], t)) };
     px = unit / v.span;
@@ -93,7 +93,7 @@ export function createInside(stage, kit) {
       return [nameHeat(), { id: 'held', w: w * smooth(0.95, 0.6, step.share()), text: word('atom.labels.held'), at: world([mix(...S.SEATS, 0.5), 0.13, -S.HALF + 0.1]) }, { id: 'road', w, text: word('atom.labels.road'), at: world([mix(...S.ROAD, 0.55), y + 0.1, -S.HALF + 0.1]) },
         ...step.marksAt().map(([id, at]) => ({ id: `is-${id}`, is: 'does', beside: true, on: true, w, text: word(`atom.solids.${id}`), at: world(at), do: () => step.set(SOLIDS[id]) }))];
     }
-    const n = freed.net(), g = theGuest(), s = plain(), third = theThree(), e = freed.electrons().find(x => !x.to && x.guest === null), h = freed.holes().find(x => !x.taken && x.guest === null), on = i => { const p = n.atoms[i]; return { down: n.bondsOf[i].some(b => n.bonds[b].z < p.z - 0.09), at: world([p.x, p.y, p.z]) }; };   // it stands where the ring is open: over an atom, or under one that has a bond behind it
+    const n = freed.net(), g = theGuest(), s = plain(), third = theThree(), e = freed.electrons().find(x => !x.to && x.guest === null), h = freed.holes().find(x => !x.taken && x.guest === null), on = i => { const p = n.atoms[i], down = n.bondsOf[i].some(b => n.bonds[b].z < p.z - 0.09); return { down, at: world([p.x, p.y, p.z + (down ? 0.06 : -0.05) * smooth(130, 170, px)]) }; };   // it stands where the ring is open: over an atom, or under one that has a bond behind it
     /* a name that moves gives way to the others: it is seen where it lies on none of them */
     const said = [n.atoms[third < 0 ? s : third], ...(g >= 0 ? [n.atoms[g]] : [])], clear = q => said.reduce((m, p) => m * smooth(0.75, 1.15, Math.max(Math.abs(p.x - q.x) / 0.42, Math.abs(p.z - q.z) / 0.2)), 1), hb = h && n.bonds[h.b], ew = e ? clear(e) * smooth(1.72, 1.5, Math.abs(e.x) + (small ? 0.94 : 0)) : 0;
     if (e && ew > 0.3) said.push(e);
