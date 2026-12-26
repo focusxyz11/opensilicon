@@ -1,7 +1,6 @@
 /* The machine at true size, and how it is looked at. Here everything is in millimetres, from the chip that lies bare:
-   x along the box toward its front, y up from the chip's own face, z across it toward the side that is taken off. The
-   picture multiplies by MM. What is published comes from the facts: the box, the board with all it carries, how many
-   there are of what. All else is drawn to fit between them, and says so. Pure: tested in node. */
+   x along the box toward its front, y up from the chip's own face, z across it toward the open side. The picture
+   multiplies by MM. What is published comes from the facts; all else is drawn to fit between, and says so. Pure. */
 
 import { figure } from '../../engines/data/facts.js';
 import { mix, smooth } from '../stack/parts.js';
@@ -14,8 +13,8 @@ export const COUNT = { packages: F('nvidia-dgx-h100', 'packages'), between: 4, s
 /* one package, which lies bare: its board, its chip as wide as a scanner's field, five stacks and a blank close beside it */
 export const PACKAGE = { side: 55, under: -2.7, frame: 5, chip: [26, F('nvidia-h100', 'die') / 26], thick: 0.775, stack: 11 };   // drawn, but for the chip's area
 
-/* up: the great board hangs under the lid, as high as it is said to be with its coolers; the packages' own boards stand
-   on it. Everything under it is the computer, and under that the supplies */
+/* up: the great board hangs under the lid, as high as is published with its coolers; the packages' own boards stand on
+   it. Under it the computer, and under that the supplies */
 const SHEET = 2, OVER = 7, PLATE = 4, STANDS = 5.5, OWN = 2.8;   // drawn
 export const BOARD_LOW = PACKAGE.under - OWN - STANDS - PLATE, TOP = BOARD_LOW + F(H, 'high');
 export const FLOOR = TOP + OVER - HIGH, LID = FLOOR + HIGH;
@@ -50,7 +49,7 @@ export const PAIRS = Array.from({ length: COUNT.fans / 2 }, (_, i) => {
 const SUPPLY = { long: 250, high: 64, off: 5 };
 export const SUPPLIES = Array.from({ length: COUNT.supplies }, (_, i) => { const w = (WIDE - 10) / COUNT.supplies, z = NEAR - 5 - i * w; return [BACK + SHEET, BACK + SHEET + SUPPLY.long, up(SUPPLY.off), up(SUPPLY.off + SUPPLY.high), z - w + 1.5, z - 1.5]; });
 
-/* the ordinary computer: a shelf of its own over them, two processors side by side, each between two rows of its sticks */
+/* the ordinary computer: a shelf over them, two processors, each between two rows of its sticks */
 export const SHELVES = { computer: up(78), packages: BOARD_LOW - 7 };
 export const MAIN = [BACK + 24, BOARD[1] - 6, up(83), up(85), FAR + 8, NEAR - 8];
 const STICK = { long: 133.35, high: 31.25, thick: 4.2, pitch: 8.5 }, SIDE = COUNT.sticks / COUNT.processors / 2, HALF = 41, MIDX = 48;   // a stick's length and height are those of the usual kind (JEDEC MO-329); the rest drawn
@@ -62,8 +61,12 @@ export const STICKS = Array.from({ length: COUNT.sticks }, (_, i) => {
 });
 export const CARDS = Array.from({ length: 6 }, (_, i) => { const z = MAIN[5] - 34 - i * 78; return [BACK + 6, BACK + 174, MAIN[3] + 8, MAIN[3] + 74, z - 9, z + 9]; });
 
-/* the cooler that is off lies on the ground beside the front, on its side, the face that touched the chip toward us */
+/* the cooler that is off lies beside the front, on its side, the face that touched the chip toward us */
 export const LOOSE = { at: [FRONT + 150, FLOOR, -88], turn: -0.42, size: [MODULE.long - 5, TOP - 0.3, MODULE.wide - 3] };
+
+/* the room it takes, turned as it lies; from a little over the ground, which would be lit with it */
+const [LX, LY, LZ] = LOOSE.size, [LC, LS] = [Math.cos(LOOSE.turn), -Math.sin(LOOSE.turn)];
+export const LYING = [LOOSE.at[0] - LX / 2 * LC, LOOSE.at[0] + LX / 2 * LC + LY * LS, FLOOR + 2, FLOOR + LZ, LOOSE.at[2] - LX / 2 * LS - LY * LC, LOOSE.at[2] + LX / 2 * LS];
 
 /* what can be pointed at, by its key in the words: outlines, never every fin. The first list of a key is lit */
 export const OUTLINES = {
@@ -75,17 +78,19 @@ export const OUTLINES = {
   computer: [MAIN, ...PROCESSORS, ...[0, 1, 2, 3].map(k => { const l = STICKS.slice(k * SIDE, (k + 1) * SIDE); return [l[0][0], l[0][1], MAIN[3], l[0][3], Math.min(...l.map(b => b[4])), Math.max(...l.map(b => b[5]))]; }), ...CARDS]
 };
 
-/* how the rest of the box shares what the packages leave: a guess, for nobody says it. Shares of the whole rest, and how
-   many things each is shared over */
+/* how the rest of the box shares what the packages leave, a guess: shares of it, and over how many things */
 export const SHARE = { fans: [0.38, COUNT.fans], between: [0.12, 4], processor: [0.15, COUNT.processors], stick: [0.06, COUNT.sticks], supply: [0.13, COUNT.supplies], card: [0.08, CARDS.length], board: [0.08, 8] };
 
-/* The way in. Outside the whole box is fitted into the room the words leave; from there the view narrows down to the
-   bare package. zoom: -0.14 the box, 0 the package */
+/* The way in, from the whole box in the room the words leave to the bare package. zoom: -0.14 the box, 0 the package */
 export const WAY = { from: -0.14, to: 0, seen: -0.22, own: -0.05, over: -0.02, span: 90, tilt: 0.62, turn: 0.35 };
 export const HEART = [(BACK + FRONT) / 2, (FLOOR + LID) / 2, (FAR + NEAR) / 2];
 export const wayAt = zoom => Math.max(0, Math.min(1, (zoom - WAY.from) / (WAY.to - WAY.from)));
-/* how the box is turned: the wider its room, the more of its long side; where the page is tall, more of its end */
-export const poseIn = room => { const a = (room[2] - room[0]) / Math.max(1, room[3] - room[1]), t = smooth(0.8, 1.9, a); return { turn: mix(0.95, 0.4, t), tilt: mix(0.6, 0.45, t) }; };
+/* how the box is turned: the wider its room, the more of its long side; where the page is tall, more of its end; where it is low, flatter, so that it still becomes large */
+export const poseIn = room => { const a = (room[2] - room[0]) / Math.max(1, room[3] - room[1]), t = smooth(0.8, 1.9, a), low = smooth(2.7, 3.4, a); return { turn: mix(mix(0.95, 0.4, t), 0.28, low), tilt: mix(mix(0.6, 0.45, t), 0.36, low) }; };
+/* a low window cannot spare all that the page keeps free: the box goes up to the question, and a little down if the words leave that */
+export const roomIn = ([x0, y0, x1, y1], H, by = 1) => { const low = by * (1 - smooth(720, 860, H)); return [x0, y0 - 36 * low, x1, y1 + 12 * low * smooth(H - 366, H - 347, y1)]; };
+/* the side a thing is seen whole from: the supplies' is the back, the fans' the front */
+export const ROUND = { supply: { turn: -0.8, tilt: 0.42 }, fans: { turn: 0.6, tilt: 0.5 } };
 
 /* where points fall for an eye `d` away from HEART, in pixels from where HEART falls; lens: how long the lens is, in pixels */
 export function castOf(points, { tilt, turn }, d, lens) {
@@ -104,8 +109,8 @@ export function fitIn(points, pose, [x0, y0, x1, y1], lens) {
   c = castOf(points, pose, d, lens);
   return { d, at: [(x0 + x1 - c[0] - c[1]) / 2, (y0 + y1 - c[2] - c[3]) / 2] };
 }
-/* from that view down to the package, u from 0 to 1. The aim goes over as evenly as the width does, so that nothing
-   swings through the picture; a, z: { span, center, tilt, turn, aside } */
+/* from that view down to the package, u from 0 to 1. The aim goes over as evenly as the width, so nothing swings;
+   a, z: { span, center, tilt, turn, aside } */
 export function between(a, z, u) {
   const e = u * u * (3 - 2 * u), span = Math.exp(mix(Math.log(a.span), Math.log(z.span), 0.35 * e + 0.65 * u)), g = Math.min(1, (a.span - span) / Math.max(1e-9, a.span - z.span)), all = (p, q, t) => p.map((v, i) => mix(v, q[i], t));
   return { span, center: all(a.center, z.center, g), tilt: mix(a.tilt, z.tilt, e), turn: mix(a.turn, z.turn, e), aside: all(a.aside, z.aside, g) };

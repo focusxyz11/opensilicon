@@ -165,3 +165,10 @@ test('the way down to the chip is one movement: no cut, and it ends where the ch
   assert.equal(at(LAST), null, 'from there on it is the chip that is looked at');
   assert.equal(place.group.visible, false);
 });
+
+test('at the cut the chip at the foot of the stack is a thing of its own, and of the wires through the memory one group stands forward', () => {
+  const { place, at } = made(); at(0, 1); place.group.updateMatrixWorld(true);
+  const all = place.spots(), of = id => all.find(s => s.id === id), [b] = of('base').boxes, hit = place.pick([(b[0] + b[1]) / 2 + 1, (b[2] + b[3]) / 2, 9e7], [0, 0, -1], {});
+  assert.deepEqual([of('base').boxes.length, hit.key, hit.id], [1, 'base', 'base']);
+  assert.equal(new Set(of('through').boxes.map(q => q[0])).size, 4);
+});

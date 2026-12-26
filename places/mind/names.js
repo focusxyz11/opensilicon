@@ -19,10 +19,10 @@ export function createNames(now, { stage, tiles, looks, middle, piece, turn, cov
 
   const topOf = m => [m.position.x, m.position.y + TILE[1] * m.scale.y, m.position.z];
   function labels() {
-    const { row, seen, falls, finer, apart, step: at, share, reach, lay, small, px, visible } = now();
+    const { row, seen, falls, finer, step: at, share, reach, lay, small, px, visible } = now();
     if (!visible || !lay) return [];
     const name = k => ({ id: k, text: word(`mind.labels.${k}`) }), out = [], token = { is: 'token', on: true }, [x0, x1, z0, z1] = lay.strip, fits = w => smooth(0.7, 0.86, TILE[0] * px / (is(w).length * 6.4 + 4));   // a word that is wider than its tile is left out
-    for (let i = 0; i < BACK; i++) out.push({ id: 'words', text: is(row[i]), ...token, at: topOf(tiles[i]), w: fits(row[i]) * (i ? 1 : 1 - (at === 'shift' ? smooth(0, 0.4, share) : 0)) * mix(0.8, 1, seen.there[i]) * (i < LAST - 2 ? 1 - apart : 1) });
+    for (let i = 0; i < BACK; i++) out.push({ id: 'words', text: is(row[i]), ...token, at: topOf(tiles[i]), w: fits(row[i]) * (i ? 1 : 1 - (at === 'shift' ? smooth(0, 0.4, share) : 0)) * mix(0.8, 1, seen.there[i]) * (1 - seen.down[i]) });
     out.push({ id: 'next', text: is(falls), ...token, at: topOf(tiles[BACK]), w: tiles[BACK].visible ? fits(falls) : 0 });
     WORDS.forEach((k, w) => { const [a, b] = middle(w), need = is(w).length * 6.4 + 6; out.push({ id: 'chances', text: is(w), ...token, at: [(a + b) / 2, TOP + DEEP, (z0 + z1) / 2], w: smooth(need - 3, need + 4, (b - a) * px) * (w === falls && ['lands', 'goes'].includes(at) ? 0 : seen.up[w]) }); });
     /* the names of the parts, each where nothing else is written */
@@ -60,13 +60,18 @@ export function createNames(now, { stage, tiles, looks, middle, piece, turn, cov
     return null;
   }
   /* the free place, and before it the words it comes after: alone it is only an empty place */
-  const ending = () => [BACK, LAST, LAST - 1, LAST - 2].map(i => tileBox(i));
-  /* the named parts, to be looked at from nearer: name is the label's */
+  const ending = () => [BACK, LAST, LAST - 1, LAST - 2].slice(0, now().lay.small ? 3 : 4).map(i => tileBox(i));
+  /* The named parts, to be looked at from nearer: name is the label's. What is as long as the table would have to be made smaller to be seen
+     whole beside its story: so the view goes to a line under the table, where nothing is seen of it, half as long, and shows it from its end at the right (end) as far as there is
+     room, half as much again as that line (kit/near.js, leanTo). On a phone two rows are shown about their middle */
+  const inTwo = b => { const x = (b[0] + b[1]) / 2; return b[1] - b[0] < 3 * STEP ? [b] : [[b[0], x, ...b.slice(2)], [x, ...b.slice(1)]]; };
+  const lineUnder = (boxes, end) => { const [x0, x1, , y1, z0, z1] = boxes.reduce((a, b) => a.map((v, k) => (k % 2 ? Math.max(v, b[k]) : Math.min(v, b[k])))), long = Math.hypot(x1 - x0, y1 - TOP, z1 - z0) / 1.92, x = end === null ? 0 : end - long / 0.66 / 2, z = (z0 + z1) / 2; return [x - long / 2, x + long / 2, -1.2, -1, z - 0.1, z + 0.1]; };
   function spots() {
     const { row, lay } = now();
     if (!lay) return [];
     const ends = [0, LAST].map(i => footOf(lay, i)), mid = boxes => [0, 1, 2].map(k => (Math.min(...boxes.map(b => b[k * 2])) + Math.max(...boxes.map(b => b[k * 2 + 1]))) / 2), of = (key, boxes) => ({ id: key, name: key, boxes, at: mid(boxes), entire: true });
-    return [of('words', row.map((_, i) => tileBox(i))), of('looks', [[ends[0][0], Math.max(ends[1][0], footOf(lay, 4)[0]), TOP, lay.high, ends[0][2] - 1, ends[1][2] + 1]]), { ...of('chances', [stripBox(), standBox()]), as: ['ball'], name: ['chances', 'drop', 'finer'] }, of('next', ending())];
+    const from = (key, boxes, end) => { const line = lineUnder(boxes, end); return { ...of(key, [...boxes.flatMap(inTwo), line]), at: [(line[0] + line[1]) / 2, line[2], line[4]], entire: false }; };
+    return [from('words', row.map((_, i) => { const [x0, x1, , ...more] = tileBox(i); return [x0 - 2, x1 + 2, TOP + 0.3, ...more]; }), lay.small ? null : 35), from('looks', [[ends[0][0] - 6, Math.max(ends[1][0], footOf(lay, 4)[0]) + 6, TOP + 0.5, Math.max(6, lay.high), ends[0][2] - 1, ends[1][2] + 1]], lay.small ? null : 34), { ...from('chances', [stripBox(), standBox()], lay.small ? 25.5 : 48), as: ['ball'], name: ['chances', 'drop', 'finer'] }, of('next', ending())];
   }
   return { telling, labels, pick, spots };
 }

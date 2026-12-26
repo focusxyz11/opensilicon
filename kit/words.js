@@ -304,12 +304,14 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   /* the story of one thing, opened in the text of its address: under the paragraph that names it, else under the line of all
      the others. What a reader has before them stays where it is */
   let story = null;
-  function shut() {
+  function shut(back = true) {
     if (!story) return;
-    const { e } = story;
+    const { e, moved } = story;
     story = null;
     page.querySelectorAll('.ref.open').forEach(r => r.classList.remove('open'));
     fold(e);
+    /* what the page had moved for it, it goes back, unless the reader has gone on meanwhile */
+    if (back && moved && Math.abs(moved.by) > 2 && Math.abs(page.scrollTop - moved.from - moved.by) < 3) page.scrollTo({ top: moved.from, behavior: still ? 'auto' : 'smooth' });
   }
   /* something that was opened in the text goes again: the words that are read stay where they are */
   function fold(e) {
@@ -322,7 +324,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   function tellHere(t) {
     if (story && t && story.address === t.address && story.id === t.id) { const says = story.act?.says?.(); if (says && story.does.textContent !== says) story.does.textContent = says; return; }   // it may have been done by hand meanwhile
     const from = story?.e, was = from && from.parentElement === sections.get(t?.address) ? from.previousElementSibling : null;
-    shut();
+    shut(!t);
     if (!t) return;
     const a = find(t.address), s = sections.get(t.address), e = el('aside', 'page-thing'), inside = el('div'), refs = [...s.querySelectorAll(':scope > p .ref')].filter(r => r.dataset.ref === t.id), own = storyOf(a.place, t.key, a.machine), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine), ways = el('p', 'page-ways');
     inside.append(el('h4', '', said.name), tellThing(own, said.line));
@@ -344,11 +346,12 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     story = { address: t.address, id: t.id, e, fill: t.fill, act: t.act, does };
     opens(e, refs.find(r => r.getBoundingClientRect().top > 0) ?? refs[0] ?? e);
   }
-  /* and comes, under the words it belongs to: the page moves only as far as it has to, and those stay in sight */
+  /* and comes, under the words it belongs to: the page moves only as far as it has to, for its beginning to be read, and those stay in sight */
   function opens(e, under) {
     const high = e.offsetHeight, top = e.offsetTop - page.scrollTop, H = page.clientHeight, line = under.getBoundingClientRect().top - page.getBoundingClientRect().top;
     if (!still) e.animate([{ height: 0, opacity: 0 }, { height: `${high}px`, opacity: 1 }], { duration: 320, easing: 'ease-in-out' });
-    const clear = H * 0.14, by = line < clear || line > H * 0.94 ? line - clear * 1.6 : clamp(top + high - H * 0.95, 0, line - clear);
+    const clear = H * 0.14, by = line < clear || line > H * 0.94 ? line - clear * 1.6 : clamp(top + Math.min(high, H * 0.28) - H * 0.95, 0, line - clear);
+    if (story?.e === e) story.moved = { from: page.scrollTop, by };
     if (Math.abs(by) > 2) page.scrollTo({ top: Math.max(0, page.scrollTop + by), behavior: still || Math.abs(by) > H * 3 ? 'auto' : 'smooth' });
   }
   const gone = x => { if (!x) return false; const there = inView(x.e); if (there) x.seen = true; return !!x.seen && !there; };

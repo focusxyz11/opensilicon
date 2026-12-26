@@ -48,3 +48,24 @@ test('a finger on nothing scrolls the page of a question, and one on a knob hold
     await page.evaluate(() => { document.querySelector('.ask-page').scrollTop = 0; }); await page.touchscreen.tap(x + w / 2, y + h * 0.62); await page.waitForTimeout(900); assert.notEqual(await built(), first, 'a tap builds it again');
   } finally { await context.close(); server.close(); }
 });
+
+test('nothing plays before a hand is there; what is made of a few parts comes forward whole; and a story that closes on the page leaves the text where it was', { skip }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), rests = n => page.evaluate(() => window.__lab.frames).then(f => page.waitForFunction(k => window.__lab.frames >= k, f + n, LONG));
+  try {
+    await page.goto(`${server.url}#stack`); await page.waitForFunction(() => window.__lab?.ready, null, LONG); await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+    for (const at of ['gate/larger', 'switch/larger']) {
+      await page.evaluate(a => window.__lab.be(a), at); await rests(8);
+      const says = () => page.textContent('.clock'), first = await says(); for (let i = 0; i < 5; i++) { await page.waitForTimeout(450); assert.equal(await says(), first, at); }
+    }
+    await page.evaluate(() => window.__lab.be('blocks/real')); await rests(8);
+    const near = () => page.waitForFunction(() => window.__lab.close() && window.__lab.dials.value('near') === 1, null, LONG).then(() => page.evaluate(() => window.__lab.close().boxes)), tile = (mine, k) => page.evaluate(([b, k]) => { const at = window.__lab.project((b[0] + b[1]) / 2 + k * (b[1] - b[0]), b[3], (b[4] + b[5]) / 2); return at && [Math.round(at[0]), Math.round(at[1])]; }, [mine, k]);
+    await page.evaluate(() => window.__lab.go('blocks/real.logic')); const all = await near(); assert.equal(all.length, 4, 'by its name, all four');
+    await page.keyboard.press('Escape'); await page.waitForFunction(() => !window.__lab.close() && window.__lab.dials.value('near') === 0, null, LONG); await rests(8);
+    await page.mouse.click(...await tile(all[0], 0)); assert.deepEqual(await near(), all, 'and by a click on one of them');
+    await page.evaluate(() => { const l = window.__lab; l.be('package/stack'); l.words.setOpen(true); }); await page.waitForFunction(() => window.__lab.dials.value('read') === 1, null, LONG); await page.waitForTimeout(700);
+    const word_ = i => page.evaluate(([i, press]) => { const all = [...window.__lab.words.page.querySelectorAll('.claim p .ref')], k = i ?? all.findLastIndex(e => { const y = e.getBoundingClientRect().top; return y > 200 && y < 760; }); if (press) all[k].click(); return [k, all[k].getBoundingClientRect().top]; }, i === undefined ? [null, false] : [i, true]);
+    const [i, top] = await word_(); await word_(i); await page.waitForSelector('.page-thing'); await page.waitForTimeout(900);
+    await word_(i); await page.waitForFunction(() => !document.querySelector('.page-thing'), null, LONG); await page.waitForTimeout(900);
+    assert.ok(Math.abs((await page.evaluate(i => [...window.__lab.words.page.querySelectorAll('.claim p .ref')][i].getBoundingClientRect().top, i)) - top) < 4, 'the word is where it was');
+  } finally { await page.close(); server.close(); }
+});
