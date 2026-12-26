@@ -12,7 +12,7 @@ import tries, { GOAL, MOST, PAID, SLIM, WIDE, asInput, crowds, lane, rows, stead
 
 const run = (P, i = {}) => runEngine(tries, { tries: PAID, ...i, ...asInput(P) });
 /* the sheets of the picture (questions/compute.js) */
-const SHEETS = [[lane(18, 2, 93), { wide: WIDE }], [crowds(24, 593), { wide: WIDE }], [rows(9, 3, 286, WIDE, 6), { wide: WIDE }], [lane(16, 2, 332, SLIM), { wide: SLIM }], [crowds(22, 265, SLIM), { wide: SLIM }], [rows(6, 4, 815, SLIM, 6), { wide: SLIM }]], START = 200;
+const SHEETS = [[lane(18, 2, 93), { wide: WIDE }], [crowds(24, 347), { wide: WIDE }], [rows(9, 3, 286, WIDE, 6), { wide: WIDE }], [lane(16, 2, 332, SLIM), { wide: SLIM }], [crowds(22, 265, SLIM), { wide: SLIM }], [rows(6, 4, 815, SLIM, 6), { wide: SLIM }]], START = 200;
 const links = o => o.slice(1).map((k, j) => `${Math.min(k, o[j])} ${Math.max(k, o[j])}`);
 
 test('every visit: not by pulling alone; a pin that makes the idea run far wins nearly always, and a move leaves most of the found wire as it was', () => {
