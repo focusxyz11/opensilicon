@@ -39,18 +39,18 @@ export function whyAt(move) {
   const by = PARTS.map(id => ({ id, d: b.part[id] - a.part[id] })), less = by.reduce((x, y) => (y.d < x.d ? y : x)), more = by.reduce((x, y) => (y.d > x.d ? y : x)), rel = ms / was - 1, both = (x, y) => -y.d > 0.05 && x.d > 0.05 && -y.d > 0.12 * x.d && x.d > 0.12 * -y.d;
   const T = (id, fill = {}) => word(`lab.why.${id}`, fill), says = [];
   if (k === 'answers') {
-    const many = now.answers / before.answers, fill = { n: now.answers, ms: n(ms), was: num(was) };
-    says.push(T(now.answers < before.answers ? 'fewer' : rel < 1 || rel < 0.2 * (many - 1) ? (made ? 'still' : 'shared') : 'each', fill));
+    const many = now.answers / before.answers, fill = { n: now.answers, ms: n(ms), was: num(was), now: w.written };
+    says.push(T(w.written < now.answers ? 'only' : now.answers < before.answers ? 'fewer' : made && num(ms) === num(was) ? 'alike' : rel < 1 || rel < 0.2 * (many - 1) ? (made ? 'still' : 'shared') : 'each', fill));
   } else if (w.written !== w0.written) says.push(T('room', { now: w.written, was: w0.written, n: now.answers }));
   else if (Math.abs(rel) < SAME) {
     const e = w.energy / w0.energy;
     says.push(Math.abs(e - 1) < 0.03 ? T('same', { part: of(longest) }) : T(e < 1 ? 'cheaper' : 'dearer', { now: n(w.energy), was: num(w0.energy) }));
   } else if (both(more, less)) says.push(T(rel < 0 ? 'worth' : 'worse', { less: at(less.id), by: n(-less.d), more: of(more.id), back: num(more.d) }));
-  else { const it = rel < 0 ? less.id : more.id; says.push(T('part', { part: at(it), now: n(b.part[it]), was: num(a.part[it]) })); }
+  else { const it = rel < 0 ? less.id : more.id; says.push(T(b.part[it] < 0.002 * was ? 'gone' : 'part', { part: at(it), now: n(b.part[it]), was: num(a.part[it]) })); }
   if (k !== 'answers' && rel > SAME) says[0] = T('slower', { why: says[0] });   // a change that harms is called that first of all
   const saves = w.energy / w0.energy;
   if (k !== 'answers' && rel > SAME && saves < 0.97) says.push(T('saves', { now: n(w.energy), was: num(w0.energy) }));
   const t = together(move), x = v => (v < 9.95 ? v.toFixed(1) : String(Math.round(v)));
-  if (t && (t.alone > 1 + SAME || t.here > 1 + SAME)) says.splice(1, 1, T(t.here < 1 + SAME && t.alone > 1 + SAME ? 'onlyAlone' : t.alone < 1 + SAME && t.here > 1 + SAME ? 'onlyWith' : t.here > t.alone ? 'moreWith' : 'lessWith', { alone: x(t.alone), here: x(t.here), by: word(`lab.why.beside.${t.by}`) }));
+  if (t && (t.alone > 1 + SAME || t.here > 1 + SAME)) says.splice(1, 1, T(t.here < 1 + 3 * SAME && t.alone > 1 + SAME ? (t.here < 1 - SAME ? 'onlyAlone' : 'hardly') : t.alone < 1 + SAME && t.here > 1 + SAME ? 'onlyWith' : t.here > t.alone ? 'moreWith' : 'lessWith', { alone: x(t.alone), here: x(t.here), by: word(`lab.why.beside.${t.by}`) }));
   return { ms, was, parts, says, guess: !!w.guess };
 }
