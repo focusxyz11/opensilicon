@@ -41,6 +41,7 @@ import beneath from '../places/stack/beneath.js';
 import { veined } from '../places/brain/veins.js';
 import { learned, tabletAt, TABLETS } from '../places/brain/learns.js';
 import { createLearner, DAYS } from './learner.js';
+import pinching, { AS_BRAIN, LEAST, SODIUM, easeOf } from '../engines/pinch.js';
 import { DREAMS, SAYS } from '../engines/learns.js';
 import { SLOWEST } from '../engines/veins.js';
 import { LOWEST as FLAT, HIGHEST, MOST_WARM } from '../engines/warm.js';
@@ -56,10 +57,11 @@ import { brainFact, ofBrain } from '../engines/data/brain.js';
 import { V_TOP } from '../engines/clock.js';
 import SAID from '../words/en/brain.js';
 
-const MIND = PARTS.web.layer, PROBLEM = 2, BOX = PARTS.veins.layer, SWITCH = PARTS.gate.layer, SHOWN = 0.3, SIDE = ['brain', 'machine'], FROM = { whole: ['brain-from-scans', 'brain-cells'], machine: ['brain-spends', 'brain-from-scans'], package: ['brain-spends', 'brain-from-scans'], chip: ['brain-cells', 'folded-sheet'], switch: ['gate-atoms', 'steep-gate'], atom: ['coat-of-water'] };
+const MIND = PARTS.web.layer, PROBLEM = 2, BOX = PARTS.veins.layer, SWITCH = PARTS.gate.layer, SHOWN = 0.3, SIDE = ['brain', 'machine'], FROM = { whole: ['brain-from-scans', 'brain-cells'], machine: ['brain-spends', 'brain-from-scans'], package: ['brain-spends', 'brain-from-scans'], chip: ['brain-cells', 'folded-sheet'], switch: ['gate-atoms', 'steep-gate'], atom: ['coat-of-water', 'salt-gets-on', 'salt-of-a-brain', 'electrons-get-on', 'pure-water', 'pure-silicon'] };
 const QUICK = ['tight-and-quick', 'memory-recipe'];   // who says what a steep gate does in a memory
 const BUSY = waitAt(1).busy / 100, NUMBERS = valuesAt({ supply: V_TOP, alive: 240, heat: 44, passes: true, reads: '0', least: 0.6, most: 0.67 }), waters = ofBrain('coat-of-water', 'waters');
 const FILL = {
+  get brain() { return many(AS_BRAIN); },
   watts: ofBrain('brain-spends', 'sugar'), most: MOST_WARM, boxWatts: (figure('nvidia-dgx-h100', 'power').value * 1000).toLocaleString('en-US'), all: ofBrain('brain-cells', 'all'), cells: Math.round(ofBrain('brain-cells', 'all') * ofBrain('brain-cells', 'sheet') / 100), switches: figure('nvidia-h100', 'transistors').value,
   thick: ofBrain('folded-sheet', 'thick'), step: ofBrain('steep-gate', 'step'), push: Math.round(PUSH), times: Math.round(PUSH / ofBrain('steep-gate', 'step')), charges: ['', 'one', 'two', 'three', 'four'][ofBrain('gate-atoms', 'charges')], waters: `${Math.floor(waters)} or ${Math.ceil(waters)}`
 };
@@ -75,7 +77,7 @@ world.setAttribute('role', 'img'); world.setAttribute('aria-label', say('about')
 const stacks = [null, createStack(stage, kit, TODAY.map((p, i) => (i === MIND ? learned(p) : i === PROBLEM ? veined(nearer(p), 'die') : i === BOX ? veined(p, 'box') : i === SWITCH ? joined(p) : p))), null, null, null], NONE = LAYERS.map(() => 0);
 const dials = createDials({
   open: { min: 0, max: 1, value: 0, speed: 0.62, gain: 0.9 }, deep: { min: 0, max: COUNT - 1, value: 0, speed: 0.46, gain: 0.7 }, seam: { min: -1, max: 1, value: -1, speed: 1.1, gain: 1.3 }, near: { min: 0, max: 1, value: 0, speed: 1.15, gain: 2.2 },
-  far: { min: 0, max: 1, value: 1, tau: 0.1 }, supply: { min: LOWEST, max: V_TOP, value: V_TOP, tau: 0.1 }, gate: { min: 0, max: 1, value: 0, speed: 0.5, gain: 0.8 }, turned: { min: 0, max: 1, value: 1, speed: 0.5, gain: 0.8 }, room: { min: 0, max: 1, value: 0, tau: 0.16 }, lets: { min: 0, max: 1, value: 0.5, tau: 0.12 }, veins: { min: 0, max: 1, value: 0, speed: 0.6, gain: 0.9 }, stream: { min: SLOWEST, max: 1, value: 1, tau: 0.16 }, web: { min: 0, max: 1, value: 0, speed: 0.55, gain: 0.8 }, ease: { min: 0, max: 1, value: 0.8, tau: 0.05 }, rest: { min: 0, max: 1, value: 0, tau: 0.05 }, turn: { min: -0.7, max: 0.7, value: 0, tau: 0.18 }, tilt: { min: -0.12, max: 0.45, value: 0, tau: 0.18 }
+  far: { min: 0, max: 1, value: 1, tau: 0.1 }, supply: { min: LOWEST, max: V_TOP, value: V_TOP, tau: 0.1 }, gate: { min: 0, max: 1, value: 0, speed: 0.5, gain: 0.8 }, turned: { min: 0, max: 1, value: 1, speed: 0.5, gain: 0.8 }, room: { min: 0, max: 1, value: 0, tau: 0.16 }, lets: { min: 0, max: 1, value: 0.5, tau: 0.12 }, veins: { min: 0, max: 1, value: 0, speed: 0.6, gain: 0.9 }, stream: { min: SLOWEST, max: 1, value: 1, tau: 0.16 }, web: { min: 0, max: 1, value: 0, speed: 0.55, gain: 0.8 }, pinch: { min: 0, max: 1, value: 1, tau: 0.08 }, ease: { min: 0, max: 1, value: 0.8, tau: 0.05 }, rest: { min: 0, max: 1, value: 0, tau: 0.05 }, turn: { min: -0.7, max: 0.7, value: 0, tau: 0.18 }, tilt: { min: -0.12, max: 0.45, value: 0, tau: 0.18 }
 }), V = dials.value;
 
 /* the frame */
@@ -91,7 +93,7 @@ for (const [k, v] of Object.entries({ role: 'slider', tabindex: 0, 'aria-valuemi
 const heads = SIDE.map((_, s) => { const root = el('div', `side ${s ? 'right' : 'left'}`), name = el('strong'), bar = el('div', 'spends'), i = el('i'), sub = el('span'); bar.append(el('b'), i); root.append(name, bar, sub); return { root, name, bar, i, sub }; });
 const foot = el('div', 'foot'), controls = el('div', 'controls'), control = el('div', 'control'), alive = el('p', 'alive');
 /* what a hand can change, each with a slider of its own; which of them are there is said in tell() */
-const HANDS = Object.fromEntries(Object.entries({ far: [0, 100, 1], room: [0, 100, 1], lets: [0, 100, 1], stream: [Math.round(SLOWEST * 100), 100, 1], ease: [0, 100, 1], rest: [0, 100, 5], days: [0, DAYS, 1], high: [FLAT, HIGHEST, 1], answers: [1, FITS, 1], supply: [LOWEST, V_TOP, 0.01] }).map(([id, [min, max, step]]) => {
+const HANDS = Object.fromEntries(Object.entries({ far: [0, 100, 1], room: [0, 100, 1], lets: [0, 100, 1], stream: [Math.round(SLOWEST * 100), 100, 1], pinch: [0, 100, 1], ease: [0, 100, 1], rest: [0, 100, 5], days: [0, DAYS, 1], high: [FLAT, HIGHEST, 1], answers: [1, FITS, 1], supply: [LOWEST, V_TOP, 0.01] }).map(([id, [min, max, step]]) => {
   const root = el('div', 'hand'), head = el('label', 'control-head'), share = el('output', 'volts'), slider = el('input');
   Object.assign(slider, { type: 'range', min, max, step, id }); head.htmlFor = id; head.append(el('span', 'control-name', say(id === 'far' ? 'far.name' : `borrow.${id}.name`)), share); root.append(head, slider);
   slider.addEventListener('input', () => { const v = Number(slider.value); if (id === 'answers') asked = v; else if (id === 'high') piled = v; else if (id === 'days') { days = v; byItself = false; } else dials.set(id, id === 'supply' ? v : v / 100); });
@@ -187,15 +189,20 @@ function leadAt(k, id, far) {
   if (away(k)) return of(id, now());
   if (has('contact') && k === PROBLEM) return result().hot ? 'borrow.mix.now.hot' : `borrow.contact.${problem() === PROBLEM ? 'package' : 'packageLater'}`;
   if (has('contact') && !has('gate') && k === SWITCH && problem() === SWITCH) return 'borrow.contact.switch';
+  if (id === 'atom') { const q = wakes(); return `layers.atom.${q.none ? 'pure' : V('pinch') > 0.985 ? 'lead' : q.wetter < 3 ? 'few' : 'less'}`; }
   if (id !== 'package') return `layers.${id}.lead`;
   return far < 0.04 ? 'layers.package.none' : far <= 0.97 ? 'layers.package.less' : has('gate') && V('supply') < V_TOP / 2 ? 'borrow.gate.package' : 'layers.package.now';
 }
+/* the pinch at the Atom: nothing at the left end, then from one in a billion to as much salt as a brain has. Told as roughly as it is known */
+const ATOM = LAYERS.length - 1, many = n => { const two = Number(n.toPrecision(2)); return two >= 1e9 ? `${two / 1e9} billion` : two >= 1e6 ? `${two / 1e6} million` : String(two).replace(/\B(?=(\d{3})+$)/g, ','); };
+const among = () => LEAST * (AS_BRAIN / LEAST) ** V('pinch'), wakes = () => { const none = V('pinch') < 0.005; return { none, ...(none ? { wetter: 1, dryer: 1 } : pinching.run({ among: among() }).values) }; };
+const pinchFill = () => { const q = wakes(), a = many(among()); return { among: a, brain: many(AS_BRAIN), wet: q.wetter < 10 ? q.wetter.toFixed(1) : many(q.wetter), dry: many(q.dryer), pinch: q.none ? say('borrow.none') : say('borrow.one', { among: a }), easier: (easeOf(1e14) / SODIUM / 1e6).toFixed(0) }; };
 /* a machine by its parts, `with gate and fold`; and what is said at a layer where a part has something to say that was put in at another */
 const afterOf = set => { if (!set) return say('borrow.before'); if (SAID.borrow[set]) return say(`borrow.${set}.after`); const l = partsOf(set).map(p => say(`borrow.mix.short.${p}`)); return say('borrow.mix.after', { parts: `${l.slice(0, -1).join(', ')} ${say('borrow.mix.and')} ${l.at(-1)}` }); };
 const awayOf = (what, p, id) => { const at_ = [taken, p === 'fold' ? 'mix' : p].find(q => SAID.borrow[q]?.[what]?.[id]); return say(`borrow.${at_}.${what}.${id}`, numbers()); };
 let listed = '';
 /* the numbers that go into the words now */
-const numbers = (k = null) => { const part = main(k) ? partAt(k) : null, p = part ?? moved ?? parts.at(-1); return { ...numbersOf(taken, now(), taken ? thanOf(taken, part, moved) : null), With: p ? say(has(p) ? 'borrow.mix.with' : 'borrow.mix.without', { part: say(`borrow.mix.parts.${p}`) }) : '', ...webFill(), steps: STEPS, lets: 1 + Math.round(V('lets') * (STEPS - 1)) }; }, telling = (state, k) => state.split('&').map(q => say(q, taken ? numbers(k) : {})).join(' ').replace(/ °C/g, '\u00a0°C'), STEPS = ofBrain('contacts-in-depth', 'steps');
+const numbers = (k = null) => { const part = main(k) ? partAt(k) : null, p = part ?? moved ?? parts.at(-1); return { ...numbersOf(taken, now(), taken ? thanOf(taken, part, moved) : null), With: p ? say(has(p) ? 'borrow.mix.with' : 'borrow.mix.without', { part: say(`borrow.mix.parts.${p}`) }) : '', ...webFill(), ...pinchFill(), steps: STEPS, lets: 1 + Math.round(V('lets') * (STEPS - 1)) }; }, telling = (state, k) => state.split('&').map(q => say(q, taken || k === ATOM ? numbers(k) : {})).join(' ').replace(/ °C/g, '\u00a0°C'), STEPS = ofBrain('contacts-in-depth', 'steps');
 const sourceOf = id => FACTS.find(f => f.id === id) ?? brainFact(id);
 function tell() {
   const k = V('open') > 0.5 ? Math.round(V('deep')) : null, id = k === null ? 'whole' : LAYERS[k].id, thing = close && !leaving_ && k !== null ? close : null, far = V('far'), can = partAt(k), mine = lies(k), own = main(k), r = result(), other = away(k), story = thing && (!thing.side || MINE.includes(thing.id) || ours(1, k));
@@ -204,7 +211,7 @@ function tell() {
     const fresh = () => {
       const w = thing && tells(thing.side, k, thing.id);
       put(title, 'textContent', w ? w.name[0].toUpperCase() + w.name.slice(1) : taken && k === null ? (parts.length > 1 ? SAID.borrow[taken]?.name ?? say('borrow.mix.name') : say('borrow.wholeName')) : own ? say(`borrow.${can}.name`) : other ? awayOf('titles', other, id) : say(`layers.${id}.name`));
-      put(lead, 'textContent', !w ? telling(state, k) : story ? say(ours(thing.side, k) ? `borrow.cell.parts.${id}.${thing.id}.story` : `parts.${id}.${thing.id}.story`, { ...IN_CELL, ...webFill(), wires: numbers().wires }) : w.line);
+      put(lead, 'textContent', !w ? telling(state, k) : story ? say(ours(thing.side, k) ? `borrow.cell.parts.${id}.${thing.id}.story` : `parts.${id}.${thing.id}.story`, { ...IN_CELL, ...webFill(), ...pinchFill(), wires: numbers().wires }) : w.line);
       if (can) put(act.put, 'textContent', say(`borrow.${can}.put`)); put(act.give, 'textContent', k === null && parts.length > 1 ? SAID.borrow[taken]?.back ?? say('borrow.mix.back') : say('borrow.back')); put(act.down, 'textContent', own ? say('borrow.whole') : k === null ? say(taken ? 'borrow.where' : 'both') : k < COUNT - 1 ? `${word(`${LAYERS[k + 1].id}.rail`)} ↓` : say('whole')); put(act.back, 'textContent', say('back')); put(act.story, 'textContent', say('story')); put(act.trust, 'textContent', word('lab.frame.partly'));
       act.put.hidden = !can || !!mine || (!!thing && !(thing.side === 0 && PARTS[can].grips.includes(thing.id))); act.give.hidden = !taken || !!thing || !(mine || k === null); act.down.hidden = !!thing; act.down.classList.toggle('big', act.put.hidden); act.back.hidden = !thing; act.trust.hidden = !!thing; act.story.hidden = !thing || story; if (thing && !story) act.story.href = ways.root.firstChild.href.split('#')[0] + hashOf(`${id}/stack${machineOf() === 'today' ? '' : `~${machineOf()}`}.${thing.id}`);
       const as = own && (has('contact') && can === 'gate' ? 'both' : can), mixed = k === null && parts.length > 1, room = other && (id === 'package' || id === 'chip'), wet = other && has('veins'), real = say(mixed ? 'borrow.mix.keeps' : wet ? 'borrow.veins.keeps' : room ? `borrow.${other}.roomKeeps` : other ? `borrow.${other}.keeps` : own ? `borrow.${as}.keeps` : `layers.${id}.keeps`), from = wet ? PARTS.veins.from : other ? PARTS[other].from : own ? (as === 'both' ? QUICK : PARTS[can].from) : FROM[id];
@@ -224,8 +231,8 @@ function tell() {
   if (other) put(heads[1].sub, 'textContent', awayOf('sides', other, id));
   const on = id === 'package' && !thing && !has('contact') && !other, spends = on ? moving.run({ far, cheap: r.cheap }).values : null, unit = on && Math.min(small() ? 0.85 : 1.75, (small() ? 130 : 330) / spends.machine);
   heads.forEach((h, s) => { h.bar.hidden = !on; if (on) { h.i.style.width = `${Math.max(1, spends[SIDE[s]] * unit).toFixed(1)}px`; put(h.sub, 'textContent', say('spends', { n: round(spends[SIDE[s]]).replace(/\B(?=(\d{3})+$)/g, ',') })); } });
-  const hands = on ? ['far'] : thing ? [] : own ? (parts.length > 1 && can === 'gate' ? ['answers', 'supply'] : can === 'web' ? ['ease', 'rest', 'days'] : can === 'veins' ? ['stream', 'answers'] : [PARTS[can].hand]) : k === null && tried.size ? ['answers'] : other && id === 'package' ? (other === 'fold' ? ['high', has('veins') ? 'stream' : 'answers'] : has('fold') ? ['high', 'room'] : ['room']) : other && id === 'switch' ? ['lets'] : [], n = hands.length ? numbers() : null;
-  control.hidden = !n; const minds = own && can === 'web'; race.hidden = !own || !n || (parts.length > 1 && !r.passes && !minds); table.hidden = k !== null || !n; alive.hidden = !hands.includes('supply') || (hands.length > 1 && r.passes);
+  const salt = k === ATOM && !thing && !other, hands = on ? ['far'] : salt ? ['pinch'] : thing ? [] : own ? (parts.length > 1 && can === 'gate' ? ['answers', 'supply'] : can === 'web' ? ['ease', 'rest', 'days'] : can === 'veins' ? ['stream', 'answers'] : [PARTS[can].hand]) : k === null && tried.size ? ['answers'] : other && id === 'package' ? (other === 'fold' ? ['high', has('veins') ? 'stream' : 'answers'] : has('fold') ? ['high', 'room'] : ['room']) : other && id === 'switch' ? ['lets'] : [], n = hands.length ? numbers() : null;
+  control.hidden = !n; const minds = own && can === 'web'; race.hidden = !salt && (!own || !n || (parts.length > 1 && !r.passes && !minds)); table.hidden = k !== null || !n; alive.hidden = !hands.includes('supply') || (hands.length > 1 && r.passes);
   for (const [h, { root, share, slider }] of Object.entries(HANDS)) {
     root.hidden = !hands.includes(h); if (root.hidden) continue;
     put(slider, 'value', String(h === 'answers' ? asked : h === 'high' ? piled : h === 'days' ? Math.round(days) : h === 'supply' ? Math.round(dials.target('supply') * 100) / 100 : Math.round(dials.target(h) * 100))); put(share, 'textContent', h === 'far' ? say('far.share', { far: Math.round(far * 100) }) : say(`borrow.${h}.at`, n));
@@ -235,8 +242,14 @@ function tell() {
     const { knows, all } = learner; race.classList.remove('less'); put(raceBy, 'textContent', say('borrow.web.right'));
     ['his', 'old'].forEach((q, i) => { put(runs[i].name, 'textContent', SAID.borrow.web.of[i]); put(runs[i].took, 'textContent', say('borrow.web.in', { n: knows[q], all: all[q] })); runs[i].i.style.scale = `${Math.max(0.004, knows[q] / all[q])} 1`; });
   }
-  race.classList.toggle('minds', !!minds);
-  if (!race.hidden && !minds) {
+  if (!salt) put(raceHeads.firstChild, 'textContent', '');
+  race.classList.toggle('minds', !!minds || salt); race.classList.toggle('salt', salt);
+  if (salt) {
+    /* so large are these numbers that a bar can only show how many zeros they have */
+    const q = wakes(); race.classList.remove('less'); put(raceBy, 'textContent', say('layers.atom.times')); put(raceHeads.firstChild, 'textContent', say('layers.atom.by'));
+    [q.wetter, q.dryer].forEach((v, i) => { put(runs[i].name, 'textContent', SAID.layers.atom.pinch[i]); put(runs[i].took, 'textContent', v < 10 ? v.toFixed(v < 1.05 ? 0 : 1) : many(v)); runs[i].i.style.scale = `${Math.max(0.004, Math.log10(v) / 9)} 1`; });
+  }
+  if (!race.hidden && !minds && !salt) {
     /* the machine without this part, and with it */
     const by = measureOf(taken, can, now()), less = by !== 'all', bare = without(taken, can), two = [judge(bare, now()), r], most = Math.max(...two.map(v => v[by]));
     race.classList.toggle('less', less); put(raceBy, 'textContent', say({ energy: 'borrow.joules', warm: 'borrow.warmest', all: 'borrow.together' }[by]));
@@ -266,6 +279,7 @@ function nameThem(x, foot_) {
   if (show) [0, 1].forEach(side => at(side)?.names(deep).forEach(n => {
     const near = close && V('near') > 0.05, key = `${side}|${deep}|${n.id}|${n.id === 'caller' ? whoIs() : side ? stands() : ''}`, text = n.id === 'caller' ? word(`lab.needs.who.${whoIs()}.is`) : ours(side, deep) ? (n.door ? say(`borrow.cell.next.${LAYERS[deep].id}`) : say(SAID.borrow.cell.labels[n.name] ? `borrow.cell.labels.${n.name}` : `labels.${n.name}`)) : n.door ? (side ? word(`${LAYERS[deep + 1].id}.rail`) : say(`layers.${LAYERS[deep].id}.next`)) : side && !MINE.includes(n.name) && n.name !== 'lowest' ? labelsOf(LAYERS[deep].id, machineOf())[n.name].replace(/\{(\w+)\}/g, (_, k) => NUMBERS[k]) : say(`labels.${n.name}`);
     if (near && !(close.side === side && close.id === n.id)) return;
+    if (deep === ATOM && side && n.id === 'other' && V('pinch') < 0.005) return;   // no guest, no name
     const p = stage.project(...n.at); let e = tags.get(key);
     if (!p) return;
     if (!e) { e = el('span', `label up${n.door ? ' door' : ''}`, text); e.setAttribute('role', 'button'); e.dataset.thing = n.id; e.addEventListener('click', () => (n.id === 'caller' ? (need.taken ? go(null) : serve(true, whoIs())) : n.door ? go(deep + 1) : look({ side, id: n.id }))); names.append(e); tags.set(key, e); }
@@ -345,8 +359,8 @@ function draw(dt) {
   /* at the whole one layer moves at a time, and the column tells of it */
   const cur = open < 0.5 ? over ?? Math.floor(t / 4.2) % COUNT : null, state = { still: still(), pace: LAYERS.map((_, k) => (open > 0.5 ? (k === low || k === low + Math.ceil(f) ? 1 : 0) : k === cur ? 0.7 : 0)), linked: null, of: [NONE], far: V('far'), fit: V('gate'), veins: V('veins'), open: e }, fit = V('turned'), old = stacks[was_] ?? stacks[1], other = stacks[is_] ?? stacks[1], is = result();
   if (learner) { if (byItself && open === 1 && deep === MIND && V('web') === 1 && !hold) { days = Math.min(DAYS, days + dt * 2.2); if (days >= DAYS) byItself = false; } learner.set(V('ease'), V('rest'), days); if (V('web') > 0) learner.tick(dt, still()); }
-  Object.assign(state, { web: { fit: V('web'), mind: learner?.state ?? null, still: still(), dt }, room: V('room'), lets: V('lets'), stream: V('stream') });
-  stacks.forEach((st, n) => { if (!st || (n > 0 && st !== other && !(st === old && fit < 1))) return; st.point(open === 0 ? over : null); st.tick(dt, { ...state, busy: n > 1 ? is.busy : BUSY, made: n > 1 ? is.busy : BUSY, clock: has('gate') ? is.pace : 1, quick: is.quick, folded: has('fold'), piled: has('fold') ? piled : FLAT, hottest: is.warm, ...(n === 4 && { set: { high: piled } }), troubles: [n && taken ? is.problem : PROBLEM], need: n && comes() ? { id: whoIs(), met: has('web') && !need.taken ? learner.ready && learnt().his > 0.9 && learnt().old >= 0.85 : need.taken && servedNow().met } : null }); });
+  Object.assign(state, { web: { fit: V('web'), mind: learner?.state ?? null, still: still(), dt }, room: V('room'), lets: V('lets'), stream: V('stream'), pinch: V('pinch'), set: { pinch: V('pinch') } });
+  stacks.forEach((st, n) => { if (!st || (n > 0 && st !== other && !(st === old && fit < 1))) return; st.point(open === 0 ? over : null); st.tick(dt, { ...state, busy: n > 1 ? is.busy : BUSY, made: n > 1 ? is.busy : BUSY, clock: has('gate') ? is.pace : 1, quick: is.quick, folded: has('fold'), piled: has('fold') ? piled : FLAT, hottest: is.warm, ...(n === 4 && { set: { ...state.set, high: piled } }), troubles: [n && taken ? is.problem : PROBLEM], need: n && comes() ? { id: whoIs(), met: has('web') && !need.taken ? learner.ready && learnt().his > 0.9 && learnt().old >= 0.85 : need.taken && servedNow().met } : null }); });
   const sides = [stacks[0] && cut > 0 ? 0 : null, cut < 1 ? 1 : null].filter(s => s !== null);
   const last = s => (s ? { beside: sides.length > 1 ? cut : 0, seam: true } : { keep: true });
   let ends = null;

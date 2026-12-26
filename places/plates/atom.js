@@ -2,7 +2,7 @@
    need, and that one is free to go. Another is an electron short.
 
    How many guests a sheet has is the hand's (`guests` in lab/sliders.js, engines/strays.js): each that is added is one atom here that turns, and
-   turns back. With five each lets one more electron go; with three each stands in the way, and fewer get by */
+   turns back. (`pinch`, 0 to 1, is the brain's page: from none at all, not even the two that are here; brain/app.js.) With five each lets one more electron go; with three each stands in the way, and fewer get by */
 
 import { chance, createBalls, mix, smooth } from '../stack/parts.js';
 import { STRAY, FIVE, THREE as WITH_THREE } from '../../engines/strays.js';
@@ -46,14 +46,14 @@ export function atom(stage, group, b) {
   return {
     /* clock: how fast it can go, against its fastest: how fast they get by here */
     update(t, { dt = 0, still, clock = 1, set = {} } = {}) {
-      const net = set.guests ?? STRAY, more = Math.max(0, STRAY - net), less = Math.max(0, net - STRAY), soft = k => (still ? 1 : 1 - Math.exp(-dt / k)); let turning = false;
-      turns.forEach((_, k) => { for (const [list, to] of [[now.five, k === 0 || (k > 1 && k < 2 + more) ? 1 : 0], [now.three, k === 1 || (k > 1 && k < 2 + less) ? 1 : 0]]) if (list[k] !== to) { list[k] = Math.abs(to - list[k]) < 0.01 ? to : list[k] + (to - list[k]) * soft(0.16); turning = true; } });
+      const pinch = set.pinch, net = set.guests ?? STRAY, more = pinch >= 0 ? Math.round(pinch * (MOST - 5)) : Math.max(0, STRAY - net), less = Math.max(0, net - STRAY), soft = k => (still ? 1 : 1 - Math.exp(-dt / k)); let turning = false;
+      turns.forEach((_, k) => { for (const [list, to] of [[now.five, (k === 0 && pinch !== 0) || (k > 1 && k < 2 + more) ? 1 : 0], [now.three, (k === 1 && !(pinch >= 0)) || (k > 1 && k < 2 + less) ? 1 : 0]]) if (list[k] !== to) { list[k] = Math.abs(to - list[k]) < 0.01 ? to : list[k] + (to - list[k]) * soft(0.16); turning = true; } });
       if (turning) lie();
       moved += dt * 0.05 * clock ** 1.6;
       for (let i = 0; i < MOST; i++) {
-        const goal = i < 5 ? 1 - smooth(8 + i * 5, 11 + i * 5, less) * (i ? 1 : 0) : i < 5 + more ? 1 : 0, u = (moved + chance(i, 5)) % 1;
+        const goal = i < 5 && i >= 5 * pinch ? 0 : i < 5 ? 1 - smooth(8 + i * 5, 11 + i * 5, less) * (i ? 1 : 0) : i < 5 + more ? 1 : 0, u = (moved + chance(i, 5)) % 1;
         here[i] += (goal - here[i]) * soft(0.4);
-        if (i === 0) free.put(0, c[0] + 6.5 * Math.sin(t * 1.1), c[1] + 1.5 + 2 * Math.sin(t * 1.7), c[2] + 4.5 * Math.cos(t * 0.9), 0.95);
+        if (i === 0) free.put(0, c[0] + 6.5 * Math.sin(t * 1.1), c[1] + 1.5 + 2 * Math.sin(t * 1.7), c[2] + 4.5 * Math.cos(t * 0.9), Math.max(1e-4, 0.95 * here[0]));
         else free.put(i, mix(-50, 50, u), 6 + 3 * Math.sin(u * 19 + i * 2), -15 + (i * 6.5) % 31 + 3 * Math.sin(u * 13 + i), 0.95 * here[i] * smooth(0, 0.06, u) * smooth(1, 0.94, u));
       }
       free.send();

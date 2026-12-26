@@ -21,7 +21,7 @@ export default {
   borrow: {
     back: 'Give it back', whole: 'What did it do to the whole?', where: 'Where is the problem now?', pull: 'Pull it over the line', held: 'Let go of it over today\'s machine.', heldBack: 'Let go of it over the brain, and it is given back.', pullBack: 'Pull it back over the line', own: 'A brain\'s part for the {layer}',
     chips: '{alive} of {chips} chips still work', joules: 'joules a word', words: 'words a second', together: 'words a second, all together', before: 'Today\'s machine', wholeName: 'One part from a brain', sheets: 'memory chips', degrees: '°C at the warmest', warmest: '°C where it is warmest',
-    supply: { name: 'Voltage of its switches', at: '{volts} V' }, answers: { name: 'Answers at once', at: '{answers}' }, room: { name: 'Contacts in a square millimetre', at: '{close}' }, lets: { name: 'How far it lets through', at: '{lets} of {steps}' }, high: { name: 'Pieces on each other', at: '{high}' }, stream: { name: 'How fast the water runs', at: '{flow} ml a minute' }, ease: { name: 'How easily it changes', at: '{ease}%' }, rest: { name: 'Rest at night', at: '{dreams} dreams' }, days: { name: 'Days with the boy', at: '{day}' },
+    supply: { name: 'Voltage of its switches', at: '{volts} V' }, answers: { name: 'Answers at once', at: '{answers}' }, room: { name: 'Contacts in a square millimetre', at: '{close}' }, lets: { name: 'How far it lets through', at: '{lets} of {steps}' }, high: { name: 'Pieces on each other', at: '{high}' }, stream: { name: 'How fast the water runs', at: '{flow} ml a minute' }, ease: { name: 'How easily it changes', at: '{ease}%' }, rest: { name: 'Rest at night', at: '{dreams} dreams' }, days: { name: 'Days with the boy', at: '{day}' }, pinch: { name: 'How big the pinch', at: '{pinch}' }, none: 'none', one: 'one in {among}',
     gate: {
       put: 'Put this gate into the machine', machine: 'With a borrowed gate', after: 'with a borrowed gate', name: 'A borrowed gate',
       keeps: 'What it saves is calculated by the law of the race. How low it may go is calculated as for today\'s switch: the push gets smaller, the difference between two switches does not.',
@@ -236,12 +236,16 @@ export default {
       keeps: 'Every atom of the gate, shut and open, as measured in a bacterium\'s relative of ours. A step is the push that lets nearly three times as much through, for a transistor at its best.', guess: 'The way between shut and open, and where the salt is.'
     },
     atom: {
-      name: 'What flows', lead: 'Salt in water, or electrons in silicon. Salt is heavy, and has to slip out of a coat of water to pass.',
+      name: 'A pinch of something else', lead: 'Salt in the water, guests in the silicon. Only because of them does anything flow. Take them away.',
+      less: 'One guest among {among}. Water carries {wet} times what it did when pure. Silicon carries {dry} times.',
+      few: 'One guest among {among}. Water hardly notices. Silicon carries {dry} times what it did: so clean must a chip factory be.',
+      pure: 'Nothing but water, nothing but silicon. Now hardly anything flows on either side. Put a pinch back.',
+      times: 'times pure', by: 'How well it carries', pinch: ['water', 'silicon'],
       brain: 'Salt in water', machine: 'Electrons in silicon', much: 'salt in water', of: 'where a machine has electrons',
-      keeps: 'That a grain of sodium wears {waters} waters.', guess: 'Where each water is. There is also far too much salt here for so little water, so that you find some.'
+      keeps: 'That a grain of sodium wears {waters} waters, and how much better both carry with their guests, calculated from what was measured. The bars there show how many zeros it is. At the right end there is as much salt as in the water around a brain, one sodium for every {brain} waters, and as many guests in the silicon.', guess: 'Where each water is, and only some are drawn. There are also far too many guests here for so few waters and atoms, so that you find some, salt has a second half that is left out, and an electron would be gone before you saw it.'
     }
   },
-  labels: { words: 'the words so far', web: 'the web', tree: 'its vessels', heart: 'the pump', fibres: 'long fibres', region: 'a region', sheet: 'the sheet', cut: 'cut open', contact: 'a contact', branch: 'a branch', body: 'it decides', listens: 'it listens', speaks: 'it speaks', arm: 'an arm', fat: 'fat', joined: 'joined charges', veins: 'vessels', small: 'a very small mind', lowest: 'the warmest piece', salt: 'sodium', coat: 'its coat' },
+  labels: { words: 'the words so far', web: 'the web', tree: 'its vessels', heart: 'the pump', fibres: 'long fibres', region: 'a region', sheet: 'the sheet', cut: 'cut open', contact: 'a contact', branch: 'a branch', body: 'it decides', listens: 'it listens', speaks: 'it speaks', arm: 'an arm', fat: 'fat', joined: 'joined charges', veins: 'vessels', small: 'a very small mind', lowest: 'the warmest piece', salt: 'sodium', water: 'water', coat: 'its coat' },
   parts: {
     mind: {
       small: { name: 'A very small mind', line: 'A ball is a word. A line leads to the word it says next.', story: 'It has {words} words, where a real one has hundreds of thousands. Cream lines it had before, blue ones it learned from the boy, and a line is as thick as it is sure. All of them lie in the same few contacts, so whoever changes one, moves the others a little. Point at a word, and it goes on from there.' },
@@ -279,9 +283,9 @@ export default {
       fat: { name: 'The skin of the cell', line: 'Two layers of fat that salt cannot cross.', story: 'It does what oxide does in a transistor: it keeps apart what must stay apart, so that a voltage can stand across it. It is only a few billionths of a metre thick, and mends itself.' }
     },
     atom: {
-      salt: { name: 'Sodium', line: 'One grain of salt that carries one charge.', story: 'It is what crosses when a nerve fires. Tens of thousands of times heavier than an electron, so it takes its time, and is soon stopped. But no wire is needed: salt water is everywhere.' },
+      salt: { name: 'Sodium', line: 'One grain of salt that carries one charge.', story: 'It is what crosses when a nerve fires. It drags its water along. For the same push an electron in silicon goes about {easier} million times as fast. But no wire is needed: salt water is everywhere.' },
       coat: { name: 'Its coat of water', line: 'Most grains wear {waters} waters.', story: 'Water clings to a charge. To pass the gate the grain has to slip out of most of its coat, and the gate is just wide enough that it is worth it. So it lets sodium through and keeps most else out.' },
-      water: { name: 'Water', line: 'Everything here happens in it.', story: 'Water ruins a chip, and a brain is mostly made of it. It carries the salt, the food and the heat, all in one.' }
+      water: { name: 'Water', line: 'Everything here happens in it.', story: 'Water ruins a chip, and a brain is mostly made of it. By itself it hardly carries a current. With salt in it, it does, and it brings the food and takes the heat as well.' }
     }
   }
 };

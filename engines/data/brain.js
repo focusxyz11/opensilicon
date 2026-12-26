@@ -119,6 +119,41 @@ export const BRAIN = [
     figures: { waters: { value: 5.5, unit: 'waters' } }
   },
   {
+    id: 'salt-of-a-brain',
+    value: 'The water around a brain holds 147 thousandths of a mol of sodium in a litre, and carries 1.45 S/m in a warm room',
+    detail: 'Sodium in the liquid of the brain of healthy adults, 147, from table 1 of the review; what that liquid carries, 1.45 S/m at 25 °C and 1.79 S/m as warm as a body, measured by Baumann and others (IEEE Trans. Biomed. Eng. 1997) in the liquid of seven people.',
+    kind: 'peer', source: 'J Cereb Blood Flow Metab (2016), table 1', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4776312/table/table1-0271678X15617172', verified: '2026-12-26',
+    figures: { sodium: { value: 147, unit: 'mmol/L' }, carries: { value: 1.45, unit: 'S/m' } }
+  },
+  {
+    id: 'salt-gets-on',
+    value: 'How well salt carries a current in water, from very little of it to a tenth of a mol in a litre',
+    detail: 'Equivalent conductance of sodium chloride in water at 25 °C, at 0, 0.0005, 0.001, 0.005, 0.01, 0.02, 0.05 and 0.1 mol/L, from table II of the report, which takes it from Harned and Owen (1958). The share of sodium alone, 50.1, from the usual tables.',
+    kind: 'measured', source: 'Harned and Owen, in a report by A. D. Little (1962)', url: 'https://apps.dtic.mil/sti/pdfs/AD0415263.pdf', verified: '2026-12-25',
+    figures: { none: { value: 126.45, unit: 'S cm²/mol' }, a: { value: 124.5, unit: 'S cm²/mol' }, b: { value: 123.74, unit: 'S cm²/mol' }, c: { value: 120.65, unit: 'S cm²/mol' }, d: { value: 118.51, unit: 'S cm²/mol' }, e: { value: 115.76, unit: 'S cm²/mol' }, f: { value: 111.06, unit: 'S cm²/mol' }, g: { value: 106.74, unit: 'S cm²/mol' }, sodium: { value: 50.1, unit: 'S cm²/mol' } }
+  },
+  {
+    id: 'pure-water',
+    value: 'Pure water at 25 °C carries 0.055 millionths of a siemens in a centimetre',
+    detail: 'By how much of it falls apart by itself, and how fast those two pieces go. Water that stands in air takes up some of it, and carries many times more.',
+    kind: 'reported', source: 'Wu and Berezansky, J. Res. NIST (1995)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4887229/', verified: '2026-12-25',
+    figures: { carries: { value: 0.055, unit: 'µS/cm' } }
+  },
+  {
+    id: 'pure-silicon',
+    value: 'Pure silicon at 300 K resists with 320,000 ohm centimetres',
+    detail: 'Its intrinsic resistivity, with 10¹⁰ electrons freed by heat in a cubic centimetre. Others give 230,000.',
+    kind: 'reported', source: 'Ioffe Institute, NSM Archive: silicon', url: 'https://www.ioffe.ru/SVA/NSM/Semicond/Si/bandstr.html', verified: '2026-12-25',
+    figures: { resists: { value: 3.2e5, unit: 'Ω cm' } }
+  },
+  {
+    id: 'electrons-get-on',
+    value: 'How easily an electron gets on in silicon, by how many guests of phosphorus there are',
+    detail: 'Masetti, Severi and Solmi (IEEE Trans. Electron Devices 1983), table I, as the simulator Allpix Squared takes it over: 1414 cm²/Vs where there are few, and less the more there are.',
+    kind: 'peer', source: 'Masetti et al. (1983), in Allpix Squared', url: 'https://code.ornl.gov/xrflab109/allpix-squared/-/commit/9de908dd5db0b9b1b537a9d88e10d0fd29ca055d', verified: '2026-12-25',
+    figures: { most: { value: 1414, unit: 'cm²/Vs' }, least: { value: 68.5, unit: 'cm²/Vs' }, drop: { value: 56.1, unit: 'cm²/Vs' }, many: { value: 9.2e16, unit: 'per cm³' }, crowd: { value: 3.41e20, unit: 'per cm³' }, bend: { value: 0.711, unit: '' }, fall: { value: 1.98, unit: '' } }
+  },
+  {
     id: 'brain-from-scans',
     value: 'The brain and the heart in the picture',
     detail: 'BodyParts3D, © The Database Center for Life Science, licensed under CC Attribution 4.0 International. Taken from scans of one man; simplified, cut open and coloured by us.',

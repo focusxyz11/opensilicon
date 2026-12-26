@@ -29,6 +29,9 @@ import { veined } from '../places/brain/veins.js';
 import { learned, tabletAt, TABLETS } from '../places/brain/learns.js';
 import { createLearner } from '../brain/learner.js';
 import { createMind, easeAt, DAYS, DREAMS } from '../engines/learns.js';
+import pinching, { AS_BRAIN, LEAST, PURE } from '../engines/pinch.js';
+import { ofBrain as ofB } from '../engines/data/brain.js';
+import { atom as crystal } from '../places/plates/atom.js';
 import beneath from '../places/stack/beneath.js';
 import { higher } from '../places/brain/higher.js';
 import adds from '../places/stack/adds.js';
@@ -291,4 +294,18 @@ test('the brain of the Machine opens where it lies: on the way down it keeps its
   const seen = () => { let n = 0; plates[1].g.traverse(m => { if (m.isMesh && m.visible) n++; }); return n; }, all = seen(); plates[1].alone(true); assert.ok(seen() < all && seen() >= 3); plates[1].alone(false); assert.equal(seen(), all);
   /* every vessel begins where a thicker one runs, and none is thicker further out */
   for (const line of data.whole.vessels) line.forEach((q, i) => { assert.equal(q.length, 5); if (i) assert.ok(q[3] <= line[i - 1][3] + 1e-9 && q[4] >= line[i - 1][4], 'it thins on its way'); });
+});
+
+test('a pinch wakes both: as much salt as a brain has carries as was measured in people, and silicon wakes long before water', () => {
+  const at = among => pinching.run({ among }).values, brain = at(AS_BRAIN), least = at(LEAST), carries = ofB('salt-of-a-brain', 'carries');
+  assert.ok(Math.abs(brain.water / carries - 1) < 0.08, `${brain.water} S/m, and ${carries} measured`);
+  assert.ok(least.wetter < 1.5 && least.dryer > 1000, 'one in a billion: water hardly notices, silicon does'); assert.ok(brain.wetter > 1e5 && brain.dryer > 1e8);
+  let last = { water: PURE.water, silicon: PURE.silicon }; for (let u = 0; u <= 1; u += 0.02) { const v = at(LEAST * (AS_BRAIN / LEAST) ** u); assert.ok(v.water > last.water && v.silicon > last.silicon && v.dryer > v.wetter, `more guests carry more, at ${u}`); last = v; }
+});
+
+test('at the Atom what is told is what lies there: no salt, no sodium and no name for it; no guest, no electron', () => {
+  const p = plates[7], names = () => p.spots.map(s => s.id); for (const pinch of [1, 0, 0.5, 0, 1]) { p.update(3, { ...step, pinch, still: true }); assert.equal(names().includes('salt'), pinch > 0, `${pinch}`); if (pinch) assert.ok(p.spots[0].balls.length && p.spots[0].at); }
+  const group = new THREE.Group(), c = crystal(stage, group, { done() {} }), size = (mesh, i) => { const m = new THREE.Matrix4(); mesh.getMatrixAt(i, m); return m.elements[0]; }, at = (pinch, set = { pinch }) => { for (let i = 0; i < 3; i++) c.update(3 + i, { still: true, dt: 0.1, set }); return c.spots[1].balls.length; };
+  const today = at(0, {}); assert.equal(today, 1); assert.equal(at(0), 0); assert.equal(c.spots[2].balls.length, 0); const electrons = group.children.filter(m => m.isInstancedMesh).at(-1); for (let i = 0; i < electrons.count; i++) assert.ok(size(electrons, i) < 0.01, 'none goes by itself');
+  assert.ok(at(1) > at(0.5) && at(0.5) > at(0.01) && at(0.01) === 1); assert.equal(at(0, {}), today, 'the lab\'s own plate is as it was');
 });

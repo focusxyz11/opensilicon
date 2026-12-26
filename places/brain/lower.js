@@ -4,6 +4,7 @@
 import { TONES, mix, smooth, createBalls } from '../stack/parts.js';
 import { balls, ints, plain, put, random, tube } from './look.js';
 import { grow } from './cell.js';
+import { salt } from './salt.js';
 
 export const lower = data => {
   /* Block: one branch and its contact points. Each keeps how strong it is, and uses it where it is kept */
@@ -61,19 +62,5 @@ export const lower = data => {
     ], door: { at: [0, 13.4, 5], wide: 9 } };
   }
 
-  /* Atom: salt in water. Each grain wears a coat of water; it has to slip out of most of it to pass the gate */
-  function atom(stage, group) {
-    const r = random(77), list = [], ions = [], free = p => ions.every(q => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) > 7.4);
-    for (let i = 0; i < 4000 && ions.length < 15; i++) { const p = [(r() - 0.5) * 88, 5 + r() * 3.6, (r() - 0.5) * 32]; if (free(p)) ions.push(p); }
-    const drop = (p, toward) => { const a = r() * 6.28, h = r() * 2 - 1, f = toward ? toward.map((v, k) => p[k] - v) : [Math.cos(a), h, Math.sin(a)], l = Math.hypot(...f) || 1, n = f.map(v => v / l), side = [n[1] * 0.9 + 0.1, -n[0] * 0.9, n[2] * 0.2 + 0.4], w = Math.hypot(...side); list.push({ at: p, r: 1.45, color: '#f4f1e9' }); for (const s of [-1, 1]) list.push({ at: p.map((v, k) => v + n[k] * 0.95 + s * side[k] / w * 1.05), r: 0.82, color: '#d6d2c8' }); };
-    const left = ions.reduce((a, p) => (p[0] < -8 && p[0] > -34 && p[2] > a[2] ? p : a), [-20, 6, -99]), near = []; for (const c of ions) for (const [a, h] of [[0.4, 0.1], [1.7, -0.2], [2.9, 0.25], [4.1, -0.1], [5.3, 0.3], [1, 1.35]]) { const p = [c[0] + Math.cos(a) * Math.cos(h) * 3.1, c[1] + Math.sin(h) * 3.1, c[2] + Math.sin(a) * Math.cos(h) * 3.1]; near.push(p); drop(p, c); }
-    const far = []; for (let i = 0; i < 9000 && far.length < 150; i++) { const p = [(r() - 0.5) * 96, 1.6 + r() * 8.5, (r() - 0.5) * 40]; if (near.every(q => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) > 2.9) && ions.every(q => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) > 3.4) && far.every(q => Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) > 3.3)) { far.push(p); drop(p); } }
-    group.add(balls(list, { gloss: 0.08, wander: 0.16 }).mesh, balls(ions.map(at => ({ at, r: 1.55, color: '#2fc2fa' })), { gloss: 0.4, wander: 0.16 }).mesh);
-    return { update() {}, spots: [
-      { id: 'salt', name: 'salt', balls: ions.map(p => [...p, 2.6]), at: [left[0], left[1] + 1.5, left[2]] },
-      { id: 'coat', name: 'coat', balls: ions.map(p => [...p, 4.6]), at: [left[0] + 3.2, left[1] + 0.6, left[2] + 2] },
-      { id: 'water', boxes: [[-48, 48, 0, 11.5, -21, 21]], at: [30, 9, 10] }
-    ], door: null };
-  }
-  return [block, gate, switch_, atom];
+  return [block, gate, switch_, salt];
 };
