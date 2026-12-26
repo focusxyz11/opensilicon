@@ -229,3 +229,9 @@ test('looked at closely nothing on the plate gets smaller, on a wide page or on 
     }
   } finally { if (was === undefined) delete globalThis.innerWidth; else globalThis.innerWidth = was; }
 });
+
+test('the looks stay whole for as long as they are looked at closely', () => {
+  const stage = { THREE, RoundedBoxGeometry }, group = new THREE.Group(), p = mind(stage, group, createBuilder(stage, createBoxes(stage), group)), looks = p.spots.find(s => s.id === 'looks'), faint = () => Math.min(...group.children.filter(m => m.geometry.type === 'TubeGeometry').map(m => m.material.opacity));
+  const go = close => { for (let t = 0; t < 3; t += 1 / 30) { p.update(t, { dt: 1 / 30 }); if (close) looks.now(); } };
+  go(true); assert.ok(faint() > 0.95); go(false); assert.ok(faint() < 0.3);
+});

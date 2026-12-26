@@ -98,6 +98,7 @@ export function mind(stage, group, b) {
   b.done();
   let hand = null, first = -1;   // how thick a hand holds them; the word the row begins with, counted from the very first
   const lies = Array.from({ length: MOST }, () => ({ n: -1, is: false, w: 1 }));   // what is seen on each tile: which word, whether it is the other one, and how clearly
+  let asked = 0, kept = 0;   // the looks are looked at closely, which asks for their boxes in every picture (now); and how far they stay whole for that
   let thick = 1, now = top;   // how thick a layer is, and how high all of them lie
   function lie(k) {
     now = topAt(k);
@@ -114,8 +115,9 @@ export function mind(stage, group, b) {
       if (thick !== to) { thick += (to - thick) * (still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / (hand === null ? 0.24 : 0.05))); if (Math.abs(to - thick) < 1e-3) thick = to; lie(thick); }
       const beat = Math.floor(t / BEAT), s = t - beat * BEAT, u = Math.min(1, s / WRITES), up = still ? 0 : smooth(0, 1, (s - WRITES) / MOVES), i = lay.n - 1, soft = still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / 0.12);
       if (first !== beat) { first = beat; arcs.slice(0, i).forEach((m, k) => { m.geometry = tube(k, WEIGHS[(beat + k) % TEXT.length]); }); }
+      kept += ((asked > 0 ? 1 : 0) - kept) * soft; asked = Math.max(0, asked - 1);
       /* with less motion nothing goes on: all of one beat is there to be seen */
-      arcs.forEach((m, k) => { const at = 0.06 + 0.07 * k, on = still ? 1 : smooth(at, at + 0.06, u) * (1 - smooth(0.62, 0.72, u)); m.material.opacity = (0.2 + 0.8 * on) * (still ? 1 : smooth(0, 0.05, u) * (1 - smooth(0, 0.3, up))); m.material.depthWrite = m.material.opacity > 0.5; });   // a faint one does not hide what lies under it, nor stand forward for it
+      arcs.forEach((m, k) => { const at = 0.06 + 0.07 * k, on = still ? 1 : Math.max(kept, smooth(at, at + 0.06, u) * (1 - smooth(0.62, 0.72, u))); m.material.opacity = (0.2 + 0.8 * on) * (still ? 1 : smooth(0, 0.05, u) * (1 - smooth(0, 0.3, up))); m.material.depthWrite = m.material.opacity > 0.5; });   // a faint one does not hide what lies under it, nor stand forward for it
       for (let f = 0; f < floors; f++) { const at = 0.1 + f * 0.1; b.tint(tiles[i * floors + f], 'wait', 'work', still ? 1 : smooth(at, at + 0.07, u) * (1 - smooth(0, 0.3, up))); }
       /* the words: the last of the row has come down from its layers, and all of them move up by one; the oldest goes down into the plate */
       const out = still ? 1 : smooth(0.7, 0.84, u), high = (now - 0.5) * (1 - out);
@@ -136,7 +138,7 @@ export function mind(stage, group, b) {
     spots: [
       { id: 'words', get boxes() { return cutAt(thirds, [x(0) - lay.half, x(lay.n - 2) + lay.half, 0, 2.2, 10.5, 17.5]); }, get at() { return [x(lay.n - 3), 2.2, 17]; } },
       { id: 'layers', name: 'layers', get boxes() { return [[x(0) - SLAB, END + SLAB, 0, now, -14, 5]]; }, now: () => cutAt(thirds, [x(0) - SLAB, END + SLAB, 0.3, now + 8, -14, 5]).slice(-1), get at() { return [lay.held, now, -9]; } },
-      { id: 'looks', name: 'looks', get boxes() { return [[x(0), END, now + 0.8, now + 11, -5.6, -3.4]]; }, now: () => [[0, END, now + 0.8, now + 11, -5.6, -3.4]], get at() { return [lay.looks, now + 7, -4.5]; } },
+      { id: 'looks', name: 'looks', get boxes() { return [[x(0), END, now + 0.8, now + 11, -5.6, -3.4]]; }, now: () => { asked = 2; return [[0, END, now + 0.8, now + 11, -5.6, -3.4]]; }, get at() { return [lay.looks, now + 7, -4.5]; } },
       { id: 'next', name: 'next', get boxes() { return [[END - lay.half, END + lay.half, 0, Math.max(2.2, now - 0.5), 10.5 + lay.out, 17.5 + lay.out]]; }, get at() { return [END, 0.3, 17.5 + lay.out]; }, down: true },
       { id: 'machine', boxes: [[at[0] - 5.2, at[0] + 5.2, 0, 1, at[2] - 2.3, at[2] + 2.3]], at: [at[0], 0.9, at[2]], door: true }
     ],
