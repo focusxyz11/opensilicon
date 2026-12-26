@@ -57,12 +57,24 @@ function tooFar(id, made, answers, k, v) {
   return nearer !== start && (from - at) * (from - less) > 0 && isMet(id, waitAt(answers, made, { [k]: nearer }), waitAt(answers, made));
 }
 /* what stands over the race: { text, goal, met, won: whether this change has met it, price }, or null where it cannot be met. moved: what a hand has changed, { road: 10 },
-   and by: the layer that is, or the layers; tells: whether it has to say how many answers that work is, for no slider there does; won: the layers by which this visitor has met it already, as `measure.machine.layer` */
+   and by: the layer that is, or the layers; tells: whether it has to say how many answers that work is, for no slider there does; won: the layers by which this visitor has met it already, as `measure.machine.layer`;
+   here: whether what was changed is what the slider in view does: one that nobody has touched has not met anything, and is asked what it can add; before: the machine as it was before the last move, or null:
+   where that made it worse this is said first, and the mark shows where it had been */
 export const wonAs = (id, made, layers) => `${id}.${MACHINES[made].id}.${[layers].flat().sort().join('+')}`;
-export function dareAt({ id, made, now, was, moved, by: layers, won, tells }) {
+const HARM = 0.985;
+export function dareAt({ id, made, now, was, moved, by: layers, won, tells, here = true, before = null }) {
   const by = [layers ?? []].flat(), n = was.answers, ways = waysTo(id, made, n);
   if (!ways.length) return null;
   const met = by.length > 0 && isMet(id, now, was), left = ways.some(l => !(by.length === 1 && by[0] === l) && !won.includes(wonAs(id, made, l))), begun = ways.some(l => won.includes(wonAs(id, made, l))), changes_ = Object.entries(moved);
+  if (before && !now.none && !before.none && now.limit !== 'dies') {
+    const m = measureOf(id), a = judged(m, now), b = judged(m, before);
+    if (a.said !== null && b.said !== null && (m.less ? b.v / a.v : a.v / b.v) < HARM) return { goal: b.v, met: false, won: met, price: null, text: word('lab.dare.worse', { was: b.said }) };
+  }
+  if (met && !here) {
+    let times = TIMES; while (isMet(id, now, was, times)) times *= 2;
+    const next = times <= Math.min(16, reach(id, made, n)) ? times : 0;
+    return { goal: goalOf(id, was, next || times / 2), met: !next, won: true, price: null, text: next ? word(`lab.dare.on.${id}`, { n: word(`lab.dare.times.${measureOf(id).less ? 'part' : 'of'}.${next}`) }) : word(`lab.dare.far.${id}`, { n: timesOf(id, now, was) }) };
+  }
   if (met && by.length > 1) {
     let times = TIMES; while (isMet(id, now, was, times * 2)) times *= 2;
     const next = times * 2 <= Math.min(16, reach(id, made, n)) ? times * 2 : 0;

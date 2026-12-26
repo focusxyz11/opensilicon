@@ -21,7 +21,7 @@ export default {
   },
   cutaway: {
     name: 'Keep, or hurry',
-    lead: 'Drag an end. Click the gate.',
+    lead: 'Drag an end. Click the skin.',
     body: [
       'This is a switch as a memory factory makes it, cut open. [[Its gate|pull]] lies flat on the silicon, on [[a skin|skin]] that is {skinThen} thick, and [[the way|atoms]] under it is long. Beside it stands [[a fast one|fast]] at the same scale: three thin sheets, held from all sides.',
       'It has two jobs. The first is to keep. A number in memory is a little charge in [[a cup|store]], and only a shut switch holds it there. No switch shuts quite tight, so some of the charge runs off. That is why memory is read and written back all over again, every {refresh}. What is left by then has to be enough to be read.',
@@ -54,8 +54,8 @@ export default {
   keep: {
     store: 'kept: {keepLeft}',
     wire: 'wire: {keepFull}',
-    fast: 'wire: 100%',
     skin: 'skin: {skinNow}',
+    end: 'an end',
     way: 'way: {wayNow}',
     fastWay: 'fast: {size}',
     fastShort: 'fast',

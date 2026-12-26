@@ -73,7 +73,7 @@ export function createSwitch(stage, kit) {
   /* the hill of Idea: a paper slab whose top is the energy an electron needs at each place
      along the current; dashed, how it stands with the gate off; and the gate, now a block that presses it down */
   const XS = Array.from({ length: 129 }, (_, i) => -80 + i * 1.25);
-  const slab = marks.profile(group, XS, SLAB), offLine = marks.line(group, XS, 0.16, 0.1, i => i % 5 < 3), plunger = marks.block(group);
+  const slab = marks.profile(group, XS, SLAB), offLine = marks.line(group, XS, 0.26, 0.1, i => i % 6 < 4), plunger = marks.block(group);
 
   /* Idea has no size, so the source and the drain are given room: beyond the gate, lengths are drawn 1.9 times */
   const wide = x => Math.sign(x) * (Math.abs(x) <= geo.reach ? Math.abs(x) : geo.reach + (Math.abs(x) - geo.reach) * 1.9);
@@ -179,7 +179,7 @@ export function createSwitch(stage, kit) {
     }
     /* where the level shows what flows, the gate is bright while it is on and dull while it is off */
     const gate = meshes.gate.material, flows = style.glow * (1 - smooth(0, 0.6, melt));
-    gate.color.lerp(col.set('#8fa3cf'), 0.75 * flows * (1 - state.on));
+    gate.color.lerp(col.set('#c2c6cf'), 0.92 * flows * (1 - state.on));
     gate.emissive.set(ACCENT);
     gate.emissiveIntensity = 0.5 * flows * state.on;
     /* and the sheets light up with the colour of what flows through them, as strongly as the gate lets it flow */
@@ -260,7 +260,7 @@ export function createSwitch(stage, kit) {
       plunger.position.set(0, yc, mix(-s.side / 2, -SLAB + 6, grow));
       plunger.scale.set(s.gateLength, h, mix(s.side, 12, grow));
       plunger.material.opacity = hillShow;
-    }
+    } else offLine.set(() => 0, 0);   // whoever leaves the idea at once takes its dashed line along
   }
 
   const { labels, bars, leads } = createNames(made, { crest: () => crest, floors: [FLOOR_S, FLOOR_D], slab: SLAB });
@@ -276,9 +276,10 @@ export function createSwitch(stage, kit) {
     })() });
     return lists.all;
   };
+  /* at Idea the gate is met wherever it goes, down or up: so a second click at the same spot lifts it again */
   function pick(o, d, level, v) {
     const flip = { flip: 0 };
-    if (level > 2.5) { const hit = firstHit(o, d, [pressing(), [-46, 46, 8, crest + 4, -SLAB, 2]]); return hit ? { ...part('switch', hit.i ? 'hill' : 'gate', v), boxes: [], act: tip } : null; }
+    if (level > 2.5) { const hit = firstHit(o, d, [[...pressing().slice(0, 3), hillY(0, HILL_OFF, 1) + 16.4, -SLAB, 12 - SLAB], [-46, 46, 8, crest + 4, -SLAB, 2]]); return hit ? { ...part('switch', hit.i ? 'hill' : 'gate', v), boxes: [], act: tip } : null; }
     const list = listAt(level), hit = firstHit(o, d, list);
     if (!hit) return null;
     const b = list[hit.i], mid = (b[0] + b[1]) / 2, ours = Math.abs(mid) < SIZE.gatePitch && Math.abs((b[4] + Math.min(b[5], SIZE.sheetWidth / 2)) / 2) < SIZE.rowPitch / 2;
@@ -297,12 +298,15 @@ export function createSwitch(stage, kit) {
     const s = sizes(level < 1.5 ? 0 : 1), P = SIZE.gatePitch / 2, Z = SIZE.rowPitch, list = listAt(level), flip = { flip: 0 };
     const box = (id, name, part, x0, x1, more, z = 0) => { const boxes = list.filter(b => part.includes(b.part)).map(b => within(b, [x0, x1, -60, 1e3, z - Z / 2, z + Z / 2])).filter(Boolean); return { id, name, boxes, at: middle(boxes), ...more }; };
     const press = { ...tip, says: () => word('lab.closer.flip') };
-    if (level > 2.5) return [{ id: 'gate', name: 'gate', boxes: [pressing()], at: [0, crest + 8, -SLAB / 2], act: press }, { id: 'hill', name: 'hill', at: [0, crest - 6, -SLAB / 2], r: 20, act: press }, { id: 'electrons', at: [wide(-P), FLOOR_S + R + KT, -3.2], r: 20 }, { id: 'source', name: 'source', at: [-56, FLOOR_S, -SLAB / 2], r: 18 }, { id: 'drain', name: 'drain', at: [54, FLOOR_D, -SLAB / 2], r: 18 }];
-    const gate = box('gate', 'gate', 'gate', -s.half, s.half, { act: flip }), spacer = box('spacer', null, 'spacer', -s.reach, s.reach);
+    if (level > 2.5) return [{ id: 'gate', name: 'gate', boxes: [pressing(), [-80, 80, FLOOR_D - 9, crest, -SLAB, 2]],   // with the hill it presses, and who gets over
+      at: [0, crest + 8, -SLAB / 2], act: press }, { id: 'hill', name: 'hill', at: [0, crest - 6, -SLAB / 2], r: 20, act: press }, { id: 'electrons', at: [wide(-P), FLOOR_S + R + KT, -3.2], r: 20 }, { id: 'source', name: 'source', at: [-56, FLOOR_S, -SLAB / 2], r: 18 }, { id: 'drain', name: 'drain', at: [54, FLOOR_D, -SLAB / 2], r: 18 }];
+    const gate = box('gate', 'gate', 'gate', -s.half, s.half, { act: flip }, level < 0.5 ? Z : 0), spacer = box('spacer', null, 'spacer', -s.reach, s.reach);
     /* at Real the contacts the supply comes in by, a row in front; and of the first copper wires what the picture shows */
     const plug = box('contact', ['contact', 'fed'], 'contact', -P - 8, P + 8, null, level < 0.5 ? Z : 0), copper = box('copper', 'copper', 'copper', P - 150, P + 150, null, BARED - Z / 2);
     if (level < 0.5) plug.boxes = plug.boxes.map(b => b.map((v, i) => v + (i % 2 ? 1 : -1)));   // their blue is drawn a little proud of them
     if (level < 0.5) return [gate, plug, copper, box('ends', null, ['doped', 'sige'], -P * 2, P * 2), spacer];
+    /* at work, with both ends and those who cross between them: what a flip does is seen there */
+    if (level > 1.5) gate.boxes.push([-geo.reach - geo.span, geo.reach + geo.span, 0, s.rise, -s.side, R * 2 + 0.6]);
     const parts = [gate, box('source', 'source', ['doped'], -P * 2, 0, { as: ['ends'] }), box('drain', 'drain', ['doped'], 0, P * 2), made.held('sheet', level < 1.5 ? 0 : 1), made.held('oxide', level < 1.5 ? 0 : 1), spacer, plug, box('silicon', null, 'silicon', -150, 150), copper];
     return level < 1.5 ? parts : [...parts, { id: 'electrons', name: 'electrons', at: [-P, s.rise / 2, R], r: s.rise * 0.55 }, { id: 'heat', at: [geo.reach + 4, s.sheetsTop / 2 + 4, R], r: 26 }];
   }

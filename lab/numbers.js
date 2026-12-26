@@ -47,7 +47,6 @@ import onward, { ROWS, ALONG } from '../engines/onward.js';
 import pack, { SIDE, EACH, GAP, STACKS } from '../engines/pack.js';
 
 const nm = (k, id = 'ibm-2nm-nanosheet') => `${figure(id, k).value} nm`;
-const sup = n => String(n).replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
 
 const say = (k, n) => word(`lab.numbers.${k}`, { n }), say2 = (k, fill) => word(`lab.numbers.${k}`, fill);
 export { PULL, pulled, volts, wide, count, span };   // what can be pulled: lab/sliders.js
@@ -124,10 +123,10 @@ const tripNumbers = () => {
 };
 const HOT = 125;   // °C: the hottest run of the measured switch
 const fixed = () => {
-  const s = runEngine(sky130, { temperature: 27 }).values, hot = runEngine(sky130, { temperature: HOT }).values, f = runEngine(fetch).values, x = s.on * 1e6 / s.off, e = Math.floor(Math.log10(x));
+  const s = runEngine(sky130, { temperature: 27 }).values, hot = runEngine(sky130, { temperature: HOT }).values, f = runEngine(fetch).values, x = s.on * 1e6 / s.off;
   return [{
     pitch: nm('gatePitch'), glen: nm('gateLength'), thick: nm('sheetThick'), m0: nm('m0Pitch', 'intel-4-wiring'),
-    ratio: say('times', `${(x / 10 ** e).toFixed(1)} × 10${sup(e)}`),
+    ratio: say('times', long(x)),
     floor: `${runEngine(swing, { temperature: 300.15 }).values.swing.toFixed(1)} mV`,
     floorHot: `${runEngine(swing, { temperature: HOT + 273.15 }).values.swing.toFixed(1)} mV`, hotAt: `${HOT} °C`, hotter: say('times', Math.round(hot.off / s.off)),
     start: volts(V_START), gates: String(sig2(runEngine(wire).values.gates)),

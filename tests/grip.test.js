@@ -35,14 +35,14 @@ test('a hand on the knob changes the machine and does not turn the picture; a ha
   const server = await serve(), page = await browser.newPage({ viewport: { width: 1280, height: 720 } }), wrong = []; page.on('pageerror', e => wrong.push(e.message));
   const knob = () => page.evaluate(() => { const g = document.querySelector('.grip'), m = /translate\(([-\d.]+)px, ([-\d.]+)px/.exec(g.style.transform); return { x: +m[1], y: +m[2], on: +g.style.opacity > 0.95 }; });
   const said = () => page.evaluate(() => document.querySelector('.control input').getAttribute('aria-valuetext')), door = () => page.evaluate(() => { const r = document.querySelector('.label.door').getBoundingClientRect(); return [r.x, r.y]; });
-  const pull = async (x, y, dx, dy) => { await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= 6; i++) { await page.mouse.move(x + dx * i / 6, y + dy * i / 6); await page.waitForTimeout(40); } await page.waitForTimeout(500); const v = await said(); await page.mouse.up(); await page.waitForTimeout(900); return v; };
+  const pull = async (x, y, dx, dy) => { await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= 6; i++) { await page.mouse.move(x + dx * i / 6, y + dy * i / 6); await page.waitForTimeout(40); } await page.waitForTimeout(500); const v = await said(); const n = await page.evaluate(() => window.__lab.frames); await page.mouse.up(); await page.waitForTimeout(900); await page.waitForFunction(k => window.__lab.frames >= k, n + 20, { timeout: 60000 }); return v; };
   try {
     await page.goto(`${server.url}?batch=1#package-stack`); await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 120000 });
     for (const [address, dx, dy] of [['package/stack', 0, -40], ['mind/stack', 0, 40], ['machine/stack', 90, 25]]) {
       await page.evaluate(a => window.__lab.be(a), address); await page.waitForFunction(() => +document.querySelector('.grip').style.opacity > 0.95 && document.querySelector('.label.door')?.style.opacity === '1', null, { timeout: 60000 }); await page.waitForTimeout(1200);
       const was = await said(), k = await knob(), d = await door(), now = await pull(k.x, k.y, dx, dy); assert.notEqual(now, was, `${address}: nothing changed`); assert.equal(await said(), now, `${address}: it let go of what was set`);
       const moved = await door(); assert.ok(Math.abs(moved[0] - d[0]) < 8, `${address}: the picture turned by ${moved[0] - d[0]} px`);
-      await pull(k.x - 260, k.y + 40, 90, 0); assert.equal(await said(), now, `${address}: a hand on the picture changed the machine`); assert.ok(Math.abs((await door())[0] - moved[0]) > 3 || Math.abs((await door())[1] - moved[1]) > 3, `${address}: the picture did not turn`);
+      await pull(k.x - 260, k.y + 40, address.startsWith('mind') ? -90 : 90, 0); assert.equal(await said(), now, `${address}: a hand on the picture changed the machine`); /* there and back: it turns only so far */ assert.ok(Math.abs((await door())[0] - moved[0]) > 3 || Math.abs((await door())[1] - moved[1]) > 3, `${address}: the picture did not turn`);
     }
   } finally { await page.close(); server.close(); }
   assert.deepEqual(wrong, []);
