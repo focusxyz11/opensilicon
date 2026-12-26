@@ -44,7 +44,7 @@ export const PLACES = [
   {
     id: 'switch', layer: 6, zoom: 1, until: 1.17, asks: ['physics', 'digital', 'nature', 'moore'], levels: {
       stack: { from: ['ibm', 'volts', 'busy', 'sky'], leads: ['atom/stack', 'switch/larger'] },
-      real: { from: ['sky', 'ibm'], leads: ['switch/cutaway'] },
+      real: { from: ['ibm'], leads: ['switch/cutaway'] },
       cutaway: { from: ['skin', 'ibm'], leads: ['switch/cutaway~adds'] },
       larger: { from: ['sky', 'skin'], leads: ['chip/real', 'switch/idea'] },
       idea: { from: ['sky'], leads: ['chip/real', 'blocks/real+heat'] }
