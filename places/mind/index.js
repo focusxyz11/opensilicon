@@ -10,7 +10,7 @@
 
 import { mix, smooth } from '../stack/parts.js';
 import { WORDS, BACK, LAST, FIRST, kindOf, thinks, keptIn, chancesOf, landsOn } from '../../engines/next.js';
-import { TILE, TOP, DEEP, footOf, view } from './table.js';
+import { TILE, TOP, DEEP, footOf, lowest, view } from './table.js';
 import { createThings } from './things.js';
 import { createNames } from './names.js';
 
@@ -128,7 +128,7 @@ export function createMind(stage, kit) {
     /* the table fills the room the words leave, which is measured already, so it is made no wider for them */
     /* beside the page the room keeps a place for names at the right, and here none stands there */
     const [x0, y0, x1, y1] = room, more = small ? 0 : 110 * away * smooth(0.6, 0.4, y0 / size[1]);
-    const v = view(lay, [x0, y0, x1 + more, y1], { size, unit, above: small ? 20 : 34, under: small ? 34 : 40, most: small ? 1e4 : size[0] * 0.7 });
+    const v = view(lay, [x0, y0, x1 + more, small ? lowest(y1, size[1], away) : y1], { size, unit, above: small ? 20 : 34, under: small ? 34 : 40, most: small ? 1e4 : size[0] * 0.7 });
     px = v.px; high = v.box[1];
     return { by: 1, span: v.span / wider, center: v.center, tilt: v.tilt, turn: v.turn, aside: v.aside, alone: true, bent: true, turns: 0.3 };
   }

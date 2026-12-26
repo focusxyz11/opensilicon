@@ -11,11 +11,15 @@ export const STEP = 11, TILE = [9.7, 1.9, 7.4], TOP = 1.15, FOOT = 6.6, DEEP = 1
 /* where things lie: at(i) the middle of place i of the row, counted from the oldest, BACK being the free one; strip [x0, x1, z0, z1];
    ball where it waits; table [x0, x1, z0, z1]; high: how high the looks go */
 const wide = { small: false, at: i => [(i - 4) * STEP, 0], strip: [-49, 36.5, 9.4, 16.6], ball: [44, 13], table: [-52, 52, -10.4, 19.6], high: 17.5, tilt: 0.92 };
-const narrow = { small: true, at: i => (i < 5 ? [(i - 2) * STEP, -18.6] : [(i - 6.5) * STEP, 0]), strip: [-27, 15.4, 9.4, 17], ball: [21.7, 13.2], table: [-29.4, 29.4, -24.6, 20], high: 1, tilt: 1.04 };
+const narrow = { small: true, at: i => (i < 5 ? [(i - 2) * STEP, -18.6] : [(i - 6.5) * STEP, 0]), strip: [-27, 15.4, 9.4, 17], ball: [21.7, 13.2], table: [-28.4, 28.4, -24, 19.4], high: 1, tilt: 1.3 };
 export const layoutOf = small => (small ? narrow : wide);
 /* behind its word; but on a phone the older half's lie before them, so that all looks run between the two rows and cross no word */
 const before = (lay, i) => lay.small && i < 5;
 export const footOf = (lay, i) => { const [x, z] = lay.at(i); return [x, TOP + 0.5, before(lay, i) ? z + FOOT + 0.2 : z - FOOT]; };
+
+/* how low the table may reach on a phone. There the page keeps the foot of the picture free for what is said once a machine has been changed (roomFor in kit/app.js),
+   and here none is: so the table goes on nearly to its own words, y1 being where it would have ended, H how high the page is, away how far it has drawn back for reading */
+export const lowest = (y1, H, away = 0) => y1 + (H - 310 - (H - 484)) * smooth(H - 500, H - 484, y1) * (1 - away);
 
 /* how the table is put on the page, so that all of it is seen in the room [x0, y0, x1, y1] the words leave it: the camera's
    span, center, tilt, turn and aside, and px, how many pixels a step of the table is about its middle. unit: how many pixels a
