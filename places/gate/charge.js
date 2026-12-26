@@ -1,9 +1,7 @@
-/* The charge on a gate's output wire, as a few dozen electrons. The gate is a NAND: four switches, two inputs, one output
-   wire. On the ground side two n switches stand one after the other, so electrons pour from the ground rail onto the
-   output wire only while both inputs are 1: full, the wire reads 0. On the supply side two p switches stand side by
-   side, so while either input is 0 they drain away to the supply rail: emptied, the wire reads 1. Either way the flow
-   slows as the wire nears the level of the rail it is joined to, and a weaker push (a lower supply) makes it slower
-   still, so the wire may not get there in time.
+/* The charge on a gate's output wire, as a few dozen electrons. Two n switches stand one after the other toward the ground, so
+   electrons pour onto the wire only while both inputs are 1: full, it reads 0. Two p switches stand side by side toward the supply,
+   so while either input is 0 they drain away: emptied, it reads 1. The flow slows as the wire nears the level of the rail it is
+   joined to, and a lower supply pushes less, so the wire may not get there in time.
    A model drawn to be watched, not a device's figures. Pure: tested in node. */
 
 export const FULL = 26, EMPTY = 3, GROUND = 14, HALFWAY = 7;   // electrons on the output wire when it reads 0 and 1; in the ground side's view; between the two n switches
