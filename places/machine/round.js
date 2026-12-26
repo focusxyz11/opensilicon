@@ -50,7 +50,7 @@ export function createRound(stage, group) {
     for (const s of [-1, 0, 1]) put(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(way.map(p => p.clone().add(new THREE.Vector3(0, Math.abs(s) * -2, s * 8.4)))), 28, 4.6, 8), cable);
   }
 
-  /* the ground only catches shadows; close round the box it is darker, as under anything that stands on a table */
+  /* the ground only catches shadows; close round the box it is darker */
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.3 }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = FLOOR;
@@ -63,8 +63,7 @@ export function createRound(stage, group) {
   close.renderOrder = 1;
   group.add(floor, close);
 
-  /* the warmed air: a few soft sheets that stand behind the back and fade. It does not stream: air cannot be seen, and
-     this only says where it is warm */
+  /* the warmed air: soft sheets behind the back. It does not stream: this only says where it is warm */
   const AIR = 420, sheets = new THREE.Group(), air = new THREE.MeshBasicMaterial({ color: new THREE.Color(HEATS[0]).lerp(new THREE.Color(HEATS[1]), 0.45), transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, map: shadeOf(THREE, 64, 32, (u, v) => ease(u) ** 1.7 * ease(Math.min(v, 1 - v) * 3.2)) });
   for (let k = 0; k < 6; k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(AIR, NEAR - FAR - 20), air); m.rotation.x = -Math.PI / 2; m.position.set(BACK - AIR / 2 - 3, FLOOR + 60 + k * 52, (NEAR + FAR) / 2); m.renderOrder = 6; sheets.add(m); }
   group.add(sheets);

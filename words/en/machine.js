@@ -63,6 +63,7 @@ export default {
   labels: { cooler: 'cooler', between: 'four junctions', supply: 'power', fans: 'fans', computer: 'an ordinary computer' },
   parts: {
     cooler: { name: 'a cooler', line: 'Thin metal fins. Air blown through them takes the heat away.' },
+    loose: { name: 'a cooler', line: 'The one that lay on the bare package.' },
     supply: { name: 'power', line: 'Turns what comes from the wall into what a chip can use.' },
     between: { name: 'four junctions', line: 'Packages that share a word meet here, and hand on what each found.' },
     package: { name: 'a package', line: 'One chip and its memory. The cooler is taken off this one.' },

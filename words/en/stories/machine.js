@@ -7,15 +7,18 @@
      try      what to do to it and what to watch, where lab/things.js says what can be done (tries)
      guess    what of this is our guess
    [[words|key]] ties words to another thing of this place, and leads there. Under 80 words in all. */
+const cooler = {
+  is: 'Metal fins on a plate. [[The chip|package]] is no larger than a stamp; the fins give the air a surface many times that.',
+  size: 'With the board under it, {boardHigh} tall.',
+  now: 'It carries off {carried}.',
+  without: 'The silicon alone goes from {atWork}, warm at work, to too hot in {lasts}.',
+  try: 'Take it off, and read what it does now. Do more answers change that?',
+  guess: 'How the fins are cut.'
+};
 export default {
-  cooler: {
-    is: 'Metal fins on a plate. [[The chip|package]] is no larger than a stamp; the fins give the air a surface many times that.',
-    size: 'With the board under it, {boardHigh} tall.',
-    now: 'It carries off {carried}.',
-    without: 'The silicon alone goes from {atWork}, warm at work, to too hot in {lasts}.',
-    try: 'Take it off, and read what it does now. Do more answers change that?',
-    guess: 'How the fins are cut.'
-  },
+  cooler,
+  /* the same one, off already: how tall it stands and what to try on it are left out */
+  loose: { is: cooler.is, now: cooler.now, without: cooler.without, guess: cooler.guess },
   supply: {
     is: '{supplies} supplies side by side, each good for {supplyEach}. They turn the current from the wall into one that [[the packages|package]] can be fed with.',
     now: 'Together they give {allPower}: {wallTakes} for every word that is written, and only {packTakes} of it for [[the packages|package]].',
