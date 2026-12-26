@@ -128,7 +128,7 @@ export default {
   nature: {
     ask: 'If almost anything in nature can compute, what if anything remains beyond computation?',
     stands: 'Dominoes, water and light can all compute. So what can computing not do?',
-    drag: 'Slide through 256 rules, flip one of the eight results, or poke a cell.',
+    drag: 'Change one of the eight results, or poke a cell.',
     dare: 'Find a rule that does not repeat in 3,000 rows.',
     won: 'Nothing has come back in 3,000 rows. How long would you wait?',
     lost: 'This one repeats.',

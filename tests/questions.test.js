@@ -92,7 +92,7 @@ test('a cell turned over makes two worlds: what differs is only below it, and gr
 });
 
 test('both first rows have rules that settle and rules that do not, and neither begins with one that does not', () => {
-  for (const one of [0, 1]) { const never = [...Array(256).keys()].filter(r => runEngine(rule, { rule: r, one }).passes); assert.ok(never.length > 8 && never.length < 128, `${never.length}`); assert.ok(!never.includes(one ? 94 : 73)); assert.ok(never.some(r => !never.includes(r ^ 1))); }
+  for (const one of [0, 1]) { const never = [...Array(256).keys()].filter(r => runEngine(rule, { rule: r, one }).passes); assert.ok(never.length > 8 && never.length < 128, `${never.length}`); assert.ok(!never.includes(one ? 156 : 228)); assert.ok(never.some(r => !never.includes(r ^ 1))); }
   assert.equal(nature.start.length, 1);
 });
 
