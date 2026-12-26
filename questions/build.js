@@ -54,7 +54,9 @@ export default {
     const goal = topOf(LAST, LINE - 1), g0 = wide ? X(LINE - 2) - gap * 0.7 : X(LINE - 1) - gap - 6, there = h.ease('there', o.passes ? 1 : 0, 0.3);
     g.line([[g0, goal], [B.x + B.w + (wide ? 14 : 6), goal]], P.accent, 1.4, there > 0.5 ? null : [5, 5], 0.8);
     /* the ways between them: the steeper, the hastier */
-    o.made.forEach((m, k) => { if (!k) return; const a = [X(k - 1) + q, Y[k - 1] + q / 2], b = [X(k), Y[k] + q / 2], hot = m.never ? 0 : h.ease(`h${k}`, clamp((m.haste - 1.4) / 1.6, 0, 1), 0.1); if (k % each) g.line([[a[0] + 5, a[1]], [b[0] - 5, b[1]]], m.never ? P.faint : tint([mix(150, HOT[0], hot), mix(148, HOT[1], hot), mix(142, HOT[2], hot)]), m.never ? 1.2 : 2 + 2.5 * hot, m.never ? [2, 5] : null); });
+    o.made.forEach((m, k) => { if (!k) return; const a = [X(k - 1) + q, Y[k - 1] + q / 2], b = [X(k), Y[k] + q / 2], hot = m.never ? 0 : h.ease(`h${k}`, clamp((m.haste - 1.4) / 1.6, 0, 1), 0.1); const way = pts => g.line(pts, m.never ? P.faint : tint([mix(150, HOT[0], hot), mix(148, HOT[1], hot), mix(142, HOT[2], hot)]), m.never ? 1.2 : 2 + 2.5 * hot, m.never ? [2, 5] : null);
+      if (k % each) way([[a[0] + 5, a[1]], [b[0] - 5, b[1]]]);
+      else { const out = g.W - a[0], up = 4 + 10 * hot; way([[a[0] + 5, a[1]], [g.W + 2, a[1] - up * out / 24]]); way([[-2, b[1] + up * b[0] / 24], [b[0] - 5, b[1]]]); } });   // where a row ends the way goes out at the side of the page, and comes in again on the other
 
     /* the machines */
     const marked = [];
@@ -84,9 +86,9 @@ export default {
       if (grip !== k) hung[k] = at[1];
       h.hold(`m${k}`, { at, on: [X(k) - 4, Y[k] - (wide ? 12 : 20), q + 8, q + (wide ? 16 : 24)], by: [0, step(k, m.parts)], to });
     });
-    const pad = wide ? 1.5 : 14, thumb = wide ? 13 : 20, toMend = marked.filter(e => e.what !== 'better'), onDot = p => o.made.some((_, k) => k && Math.hypot(p[0] - X(k) - q / 2, p[1] - Y[k]) < thumb);   // the dot comes before what lies under it
-    const nearest = p => onDot(p) ? null : meant(marked, p, pad);
-    const mend = (st, e) => { const is = st.mended.filter(([a, up]) => { let j = e.id; while (j >= 0 && j !== up) j = PLAN[j].up; return !(a === e.k + 1 && j === up); }); st.mended = is.length < st.mended.length ? is : [...st.mended, [e.k + 1, e.id]].slice(-HANDS); };
+    const pad = wide ? 1.5 : 14, thumb = wide ? 13 : 20, toMend = marked.filter(e => e.what !== 'better').map(e => ({ ...e, dead: e.what === 'wrong' && !o.made[e.k].works })), onDot = p => o.made.some((_, k) => k && Math.hypot(p[0] - X(k) - q / 2, p[1] - Y[k]) < thumb);   // the dot comes before what lies under it
+    const nearest = p => { const e = onDot(p) ? null : meant(marked, p, pad); return e && `w${e.k}.${e.id}`; };
+    const mend = (st, e) => { const is = st.mended.filter(([a, up]) => { let j = e.id; while (j >= 0 && j !== up) j = PLAN[j].up; return !(a === e.k + 1 && j === up); }); st.mended = is.length < st.mended.length ? is : e.dead ? st.mended : [...st.mended, [e.k + 1, e.id]].slice(-HANDS); };   // in a machine that builds nothing a mend would change nothing: there red is no more than the machine, to be pulled, and shows where it came from
     /* a finger finds what is red from further off than a mouse does, and so may mean the machine: if it goes on up or down (TURNS), it pulls that, and nothing was mended */
     const TURNS = 8, touch = e => ([, y], st) => {
       const t = st.tap;
@@ -95,7 +97,7 @@ export default {
       if (!t.pulls && Math.abs(d) >= TURNS) { t.pulls = true; t.from = d; st.mended = t.was; }
       if (t.pulls) pull(st, t.k, d - t.from);
     };
-    for (const e of toMend) { const at = [e.x + e.w / 2, e.y + e.t / 2]; h.hold(`w${e.k}.${e.id}`, { at, on: [e.x, e.y, e.w, e.t], near: p => nearest(p) === e, by: [0, 0], ...(wide ? { press: st => mend(st, e) } : { to: touch(e) }) }); }
+    for (const e of toMend) { const at = [e.x + e.w / 2, e.y + e.t / 2]; h.hold(`w${e.k}.${e.id}`, { at, on: [e.x, e.y, e.w, e.t], near: p => nearest(p) === `w${e.k}.${e.id}`, by: [0, 0], ...(wide && !e.dead ? { press: st => mend(st, e) } : { to: touch(e) }) }); }
     if (h.s.tap?.pulls) h.hold(h.held, { at: [0, 0], near: () => false, to: touch(h.s.tap) });   // what was red there may have gone while it is pulled
 
     /* where it came from, and all that has it from there */
