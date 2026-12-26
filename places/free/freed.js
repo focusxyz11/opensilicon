@@ -14,7 +14,7 @@ import guests from '../../engines/guests.js';
 import { ROOM } from '../../engines/gap.js';
 import { layer } from './lattice.js';
 
-export const EXTENT = { wide: [1.95, 0.72], narrow: [0.78, 0.45] };   // nm: how much of the layer is drawn, on a wide page and on a phone
+export const EXTENT = { wide: [1.95, 0.72], narrow: [0.78, 0.8] };   // nm: how much of the layer is drawn, on a wide page and on a phone
 const BALL = 0.062, ROD = 0.021, FREE = 0.041, OVER = 0.15, MOST = 100, HOP = 0.42, FUSE = 0.75;   // nm: an atom, a bond, an electron and how high it runs; seconds a hole takes to the next bond, and an electron to a hole
 const staying = x => Math.max(0, Math.round(x - 0.2)), KIND = [null, 'five', 'three'], FIRST = 0.06;
 
