@@ -11,10 +11,10 @@ export default {
       lead: 'Fetch two numbers, add them, put one back. Adding is the cheap part.',
       body: [
         'Nobody walks to the warehouse for every screw: a box of them stands on the workbench. A block is that workbench, [[an adder|adder]] with a little [[memory]] beside it.',
-        'A number from the warehouse, outside the chip, costs as much energy as {dram} adds. From here, by [[the road|road]], it is about {sram}: far less, and still much more than the work.',
+        'A number from the warehouse, outside the chip, costs as much energy as {dram} adds. From the memory beside it, by [[this short road|road]], it is about {sram}: far less, and still much more than the work.',
         'But a number is not used up like a screw. Every answer needs the same numbers of the mind. So let each run past a second adder. With sixteen at one memory, and enough answers for all, a sum takes {adderSame} of the energy it takes with one.',
-        'With a single answer, though, only the first adder has any use for it. And with seventeen answers for sixteen adders, the memory is read again for the last one alone. Adders that wait now, on average: {idleNow}.',
-        "And today's whole machine? Most of its energy goes into the long road from outside, and waiting with everything switched on. Only when many answers share that road does this block count. As it is built, its sums and their fetching are {blockPart} of the energy of a word with {answers}, and {blockMost} with as many as fit. With sixteen adders at each memory that is only {blockBest}."
+        'With a single answer, though, only the first adder has any use for it. And with seventeen answers for sixteen adders, the memory is read again for the last one alone. Adders with no answer to serve now, on average: {idleNow}.',
+        "And today's whole machine? Most of its energy goes into the long road from outside, and waiting with everything switched on. Only when many answers share that road does this block count. As it is built, its sums and their fetching take {blockPart} of a word’s energy with {answers}, and {blockMost} with as many answers as fit. Sixteen adders at each memory would cut those {blockMost} to {blockBest}."
       ],
       turn: 'Put more adders at one memory, now {serves}. Then ask for more answers, now {answers}. When does nobody wait?',
       asks: [
