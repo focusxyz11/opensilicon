@@ -56,6 +56,9 @@ test('what sharing a word brings is said of the sharing, whatever else was chang
   const say = change => valuesAt({ supply: 1.05, answers: 1, heat: 3, alive: 3, passes: true, reads: 1, change }).sooner;
   assert.equal(say({ bits: 2 }), say({}));
   assert.match(say({ share: 8 }), /^[2-7]\.\d /);
+  const kept = change => Number(valuesAt({ supply: 1.05, answers: 1, heat: 3, alive: 3, passes: true, reads: 1, change }).chipsNow.replace(',', ''));
+  assert.ok(Math.abs(kept({ keeps: 650, bits: 2 }) - kept({ keeps: 650 }) / 8) <= 1);   // a smaller mind fits on fewer chips
+  assert.equal(say({ share: 8, bits: 2 }), 'even later');   // and later is never called so many times as soon
 });
 
 test('from a word to a power plant: what the page says follows from its sources', () => {

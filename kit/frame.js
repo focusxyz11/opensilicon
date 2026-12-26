@@ -29,6 +29,8 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   row.append(...stops);
   const levels = el('div', 'levels');
   levels.append(track, row);
+  /* a click on the line, or beside a name, is meant for the stop that is nearest */
+  levels.addEventListener('click', e => { if (e.target.closest('.stop')) return; const off = s => { const r = s.getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - e.clientX); }, there = stops.filter(s => !s.disabled && s.getClientRects().length); if (there.length) there.reduce((a, s) => (off(s) < off(a) ? s : a)).click(); });
   dial.append(levels);
 
   /* followed: what its colours mean, from a little to the most */

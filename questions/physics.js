@@ -18,7 +18,7 @@ export default {
   input: (u, v) => { const s = H.state(u, v); return { noise: Math.round(100 * s.noise) / 100, common: s.turn % 2 ? COMMON : 0, ...asInput(s.streams) }; },
   read: (o, say, i) => ({ reads: [[pct(o.values.matter, 1), 'matter', o.values.matter > 0.05], [pct(i.noise, 0), 'noise', i.noise < LEAST - 1e-9], [o.values.current.toFixed(1), 'current']], score: o.values.current, said: say('labels.gave', { n: o.values.current.toFixed(1) }) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { P, B, c } = g, wide = B.w > 560, top = B.y + 14, low = B.h * (wide ? 0.2 : 0.17), quake = B.h * (wide ? 0.15 : 0.13), tall = B.h - low - quake - 14, pitch = tall / STREAMS, T = pitch * 0.86, mid = top + tall / 2, flow = h.s.streams.map((a, k) => h.ease(`c${k}`, a, h.held === 'sum' || !h.held ? 0.16 : 0.001)), ends = B.w * (wide ? 0.6 : 0.56), xs = B.x + ends * 0.34, xj = B.x + ends * 0.72, xe = B.x + ends;
+    const { P, B, c, lab } = g, wide = B.w > 560, top = B.y + 14, low = B.h * (wide ? 0.2 : 0.17), quake = B.h * (wide ? 0.15 : 0.13), tall = B.h - low - quake - 14, pitch = tall / STREAMS, T = pitch * 0.86, mid = top + tall / 2, flow = h.s.streams.map((a, k) => h.ease(`c${k}`, a, h.held === 'sum' || !h.held ? 0.16 : 0.001)), ends = B.w * (wide ? 0.6 : 0.56), xs = B.x + ends * 0.34, xj = B.x + ends * 0.72, xe = B.x + ends;
     const common = i.common, sum = flow.reduce((s, a) => s + a, 0), shakes = (k, x) => i.noise * T * 0.75 * (Math.sqrt(1 - common) * wave(k, (x - B.x) / ends) + Math.sqrt(common) * wave(STREAMS + 1, (x - B.x) / ends));
     /* the river: every open current with its own shake, side by side once they have met */
     let over = 0; const open = flow.map((a, k) => ({ a, k, at: 0 })).filter(e => e.a > 0).map(e => { const at = over; over += e.a; return { ...e, at }; }), xsOf = Array.from({ length: 61 }, (_, n) => B.x + (xe - B.x) * n / 60);
@@ -47,6 +47,8 @@ export default {
     g.knob(xk, ys);
     /* each current: how far it is open */
     flow.forEach((a, k) => { const y = top + (k + 0.5) * pitch, x = from + a * far; if (!a) g.line([[from, y], [from + far, y]], P.quiet, 1, [3, 5], 0.7); g.dot(x, y, wide ? 8.5 : 9, '#f5f2eb'); g.dot(x, y, wide ? 6 : 6.5, P.accent); h.hold(`c${k + 1}`, { at: [x, y], on: [wide ? B.x - 14 : 0, y - pitch / 2, far + (wide ? 50 : 60), pitch], to: ([to], s) => { const v = clamp((to - from) / far, 0, 1); s.streams = s.streams.map((b, j) => (j === k ? (v < 0.04 ? 0 : v) : b)); }, by: [far / 20, 0] }); });
-    h.way(x0 + w / 2, B.y - 12, say('labels.matter'), 'switch/larger.electrons', 'c'); h.way(x0 + w / 2, yb - low * 0.5 - 24, say('labels.bits'), 'switch/larger.gate', 'c');
+    /* the names, each on what it names: the river, the shaking, the same sum in bits, and the tries that both had */
+    h.way(B.x, B.y - 12, say('labels.matter'), 'switch/larger.electrons'); h.way(B.x, yb + q / 2 + 8, say('labels.bits'), 'switch/larger.gate');
+    lab(B.x, ys + 11, say('labels.shaking')); lab(x0 + w, B.y - 11, say('labels.tries', { n: TRIES }), 'r');
   })
 };

@@ -112,7 +112,7 @@ body.reading .page > .crossing { pointer-events: none; }
 /* what a pull did, under the paragraph it was pulled in (kit/did.js), and the way back */
 .claim:has(> .page-did) > .chapter > .back { visibility: hidden; }   /* one way back at a time */
 .page-did { overflow: hidden; } .page-did .did { margin: 0.2em 0 0; padding-top: 0.3em; width: 100%; } .page .page-did .did p { margin: 0.4em 0 0; font-size: 1em; line-height: 1.6; text-wrap: pretty; } .page-did .before span { background: var(--sheet); }
-.page .page-did .strip .bit { display: block; padding: 0; text-align: center; color: var(--ink); font: 500 13px/24px Inter, system-ui, sans-serif; } .page .page-did .strip .bit:hover { text-decoration: none; } .page-did { margin-bottom: 1.2em; } .page .back { padding: 0.1em 0; font-weight: 500; } .page .page-lead + .back { margin: -0.5em 0 1em; } .page .page-did .all { margin: 0 0 0.45em; }
+.page .page-did .strip .bit { display: block; padding: 0; text-align: center; color: var(--ink); font: 500 13px/24px Inter, system-ui, sans-serif; } .page .page-did .strip .bit:hover { text-decoration: none; } .page-did { margin-bottom: 1.2em; } .page .back { padding: 0.1em 0; font-weight: 500; } .page .page-lead + .back { margin: -0.5em 0 1em; } .page .chapter .still-yours { margin-top: 0.7em; font-size: 0.88em; color: var(--quiet); } .still-yours[hidden] { display: none; } .tight { white-space: nowrap; } .page .page-did .all { margin: 0 0 0.45em; }
 .strip[hidden], .did .before[hidden], .page .back[hidden] { display: none; }
 /* the way back and the size of the words, on the same sheet: the words go under it, they do not fade */
 .page-tools { position: absolute; left: 0; right: 14px; top: 0; height: 62px; padding: 0 30px 0 max(56px, calc(50% - 640px)); background: var(--sheet); display: flex; gap: 26px; align-items: center; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; }
@@ -162,7 +162,7 @@ body.changing .trouble, body.changing .acts, body.changing .made-as { opacity: 0
 .strip .bit.narrow span { visibility: hidden; }
 .small-bits { padding-left: 6px; font: 400 13px/24px Inter, system-ui, sans-serif; color: var(--quiet); white-space: nowrap; }
 .did .before { display: block; position: relative; height: 3px; margin-top: 7px; border-radius: 2px; background: color-mix(in srgb, var(--quiet) 55%, var(--sky)); transition: width 0.4s; }
-.did .before span { position: absolute; right: 0; top: 50%; translate: 0 -54%; padding-left: 6px; background: var(--sky); font: 400 13px/14px Inter, system-ui, sans-serif; color: var(--quiet); }
+.did .before span { position: absolute; left: 0; top: 50%; translate: 0 -54%; padding-right: 6px; background: var(--sky); font: 400 13px/14px Inter, system-ui, sans-serif; color: var(--quiet); }
 .did p { margin: 9px auto 0; font-size: 16px; line-height: 1.45; text-wrap: balance; }
 /* whoever needs a machine: what they ask for, and how it does, each beside the other; at a layer over the picture, where else a big question stands */
 .needs[hidden], .calls[hidden], .needs [hidden], .now.for-one .lead, body.told:has(.calls:not([hidden])) .now .lead, .now.comes:not(.yours) .lead { display: none; }
@@ -357,6 +357,7 @@ body.reading .levels, body.reading .scale, body.reading .control, .control.none 
 /* each way of looking keeps its own place; one that is not built is not there, and the line ends at the last */
 #frame .stop:disabled { visibility: hidden; }
 .track { position: relative; height: 2px; margin: 0 10%; border-radius: 1px; } .track::before { content: ''; position: absolute; inset: 0 calc(100% - var(--built, 100%)) 0 0; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.track { pointer-events: auto; cursor: pointer; } .track::after { content: ''; position: absolute; inset: -12px -14px -7px; }
 /* what it answers, while it is pointed at; on a narrow page there is no room over it */
 @media (hover: hover) and (min-width: 901px) { .stop { position: relative; } .stop:hover::after, .stop:focus-visible::after { content: attr(data-asks); position: absolute; left: 50%; bottom: calc(100% + 15px); translate: -50% 0; padding: 2px 8px 3px; border-radius: 4px; background: var(--paper); color: var(--ink); font-weight: 400; white-space: nowrap; } }
 .knob { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sky) 80%, transparent); }
@@ -540,7 +541,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body.whole .telling:not([hidden]) { min-height: 2.7em; margin: 2px auto 0; font-size: 14.5px; text-wrap: balance; }
   .telling { font-size: 13px; margin-top: 4px; }
   .calls { top: 44px; width: calc(100% - 20px); padding: 4px 0; } .calls .asks, .asks { gap: 2px 16px; } .calls .asks li { font-size: 17.5px; } .for { font-size: 15px; } body .asks li { font-size: 17.5px; } .asks b { font-size: 14px; }
-  .did { margin-top: 6px; } .did p { margin-top: 5px; font-size: 14.5px; line-height: 1.4; }
+  .did { margin-top: 6px; } body.whole .caption .did { width: calc(100% - 24px); } .did p { margin-top: 5px; font-size: 14.5px; line-height: 1.4; }
   body.whole .telling b { font: 400 21px/1 'Instrument Serif', Georgia, serif; }
   .link { bottom: 260px; font-size: 27px; }
   body.stack .acts { flex-wrap: wrap; gap: 0 18px; }

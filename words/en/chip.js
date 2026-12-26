@@ -32,7 +32,7 @@ export default {
       lead: 'The same chip, face up, at true size. Lower the voltage: which still work?',
       body: [
         'At {die} it is one of the largest chips there are. You can see its {clusters} clusters, and the cores in them. About one in twelve of these cores is switched off when the chip is sold. That is on purpose: a piece this large often has a fault somewhere, and with cores to spare it can still be used.',
-        'In its package it lies face down on its bumps, and all its data and power come in through them. One bump is lit. It brings the supply, the {supply} you set, and a blue wire carries it from here to a single gate.',
+        'In its package it lies face down on its bumps, and all its data and power come in through them. On the way down one of them is lit: it brings the supply, now {supply}, and a blue wire carries it to a single gate.',
         'All these chips were made from one drawing, and no two came out the same. A switch is so small that a few atoms more or less change the voltage it turns on at. And a chip works only if its worst switch does. With {copies} switches each, at {supply}, {alive} of 240 still work after {years}.',
         'Pull the number of switches down, and very unlucky ones get rare. Push it up, and every chip has one.'
       ],

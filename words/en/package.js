@@ -14,7 +14,7 @@ export default {
         'Think of a block in a city: workshops, tall stores beside them, a street between, so that nothing comes from far. Here [[the chip|chip]] does the work, and [[the memory|memory]] is the store, for the chip has hardly any room.',
         'But the street is too narrow, and the chip waits. For every word, all that the mind has learned has to cross [[the road|road]]. Reading takes {wait} of every hundred moments. The sums are soon done: {busy} of the calculators are at work. Blue ones work, grey ones wait.',
         'One way out is used every day. Write many answers at once, and what crosses serves them all: with {answers} at once, that makes {allNow} words a second. But what each has said has to be kept beside the mind, and only {fits} answers fit.',
-        'The other way out is a wider road: {road}. Its wires run side by side, and when they fill the edge of the chip, the next ones need a layer of their own. In ten years the sums such a chip can do grew {sumsGrew} times, and the road {roadGrew} times.'
+        'The other way out is a wider road, now {road}. Its wires run side by side, and when they fill the edge of the chip, the next ones need a layer of their own. In ten years the sums such a chip can do grew {sumsGrew} times, and the road {roadGrew} times.'
       ],
       turn: 'Widen the road, now {road}, until reading takes less than half of the time. How many words a second is that?',
       asks: [

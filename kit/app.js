@@ -392,7 +392,7 @@ addEventListener('wheel', e => {
   if (question.now()) { if (!question.root.contains(e.target) || e.target.closest('.ask-foot')) question.root.scrollTop += e.deltaY; return; }   // the strip at its foot does not scroll by itself
   if (e.target === frame.slider) return;
   /* while reading there is one thing to scroll, wherever the pointer is: the page, and the world goes with it */
-  if (words.isOpen()) { if (!words.page.contains(e.target)) { e.preventDefault(); words.page.scrollTop += e.deltaY; } return; }
+  if (words.isOpen()) { did = pointer && [...pointer]; if (!words.page.contains(e.target)) { e.preventDefault(); words.page.scrollTop += e.deltaY; } return; }
   if (closer.root.contains(e.target) && closer.root.scrollHeight > closer.root.clientHeight + 2) return;   // a long story is scrolled
   e.preventDefault();
   const now = performance.now(), by = Math.sign(e.deltaY), step = limit => { spare = Math.sign(spare) === by ? spare + e.deltaY : e.deltaY; if (Math.abs(spare) < limit) return false; spare = 0; quiet = now + 420; return true; };
@@ -992,7 +992,7 @@ function tick(now) {
   for (const l of labels) {
     if (l.is === 'door' || l.is === 'token' || l.is === 'does') {
       /* words that lie on a thing step back with it, and stay as long as it is meant */
-      const meant = l.is === 'token' && up === 0 && forward && [forward.id, ...forward.touches].includes(thingNamed(l.id)) && l.px && l.px[0] < besideStory(plate)[2];
+      const meant = l.is === 'token' && forward && [forward.id, ...forward.touches].includes(thingNamed(l.id) ?? l.id) && l.px && l.px[0] < besideStory(plate)[2];
       if (!meant) l.w *= 1 - near;
       continue;
     }

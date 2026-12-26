@@ -100,10 +100,13 @@ export default {
 
     /* the names */
     const stop = o.made.findIndex(m => m.how && !m.works), gold = o.made.findIndex(m => m.better > 0);
+    /* on a narrow page what is better makes way for what is wrong beside it, and is not said where there is no room for both */
+    const wideOf = text => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(text).width; c.restore(); return w; }, saidAt = k => clamp(X(k) + q / 2, B.x + 58, B.x + B.w - 58), half = wideOf(say('labels.better')) / 2;
+    const until = !wide && stop === gold + 1 && stop % each ? saidAt(stop) - wideOf(say('labels.toomuch')) / 2 - 10 - half : Infinity;
     o.made.forEach((m, k) => {
-      const x = X(k) + q / 2, y = Y[k] + q + 7, near = clamp(x, B.x + 58, B.x + B.w - 58);   // a longer name stays on the page
+      const x = X(k) + q / 2, y = Y[k] + q + 7, near = saidAt(k);   // a longer name stays on the page
       if (k === stop) { lab(near, y, say(wide ? 'labels.broken' : 'labels.toomuch'), 'c', true, P.hot); lab(near, y + 16, say('labels.nothing'), 'c', true, P.hot); }
-      else { lab(x, y, k ? whole(m.parts) : say('labels.first', { n: FIRST }), 'c', !k || k === LINE - 1, m.never ? P.quiet : null); if (k === gold) lab(near, y + 16, say('labels.better'), 'c', true, '#a06a14'); }
+      else { lab(x, y, k ? whole(m.parts) : say('labels.first', { n: FIRST }), 'c', !k || k === LINE - 1, m.never ? P.quiet : null); if (k === gold && Math.min(near, until) - half >= B.x) lab(Math.min(near, until), y + 16, say('labels.better'), 'c', true, '#a06a14'); }
     });
     lab(g0, goal - 20, say('labels.goal'), 'l', false, P.accent);
     const wy = wide ? B.y : B.y + B.h - 4; h.way(B.x, wy, say('labels.wrong'), 'blocks/stack.gate'); h.way(wide ? B.x : B.x + B.w, wide ? wy + 26 : wy, say('labels.plan'), 'chip/real.chip', wide ? 'l' : 'r');
