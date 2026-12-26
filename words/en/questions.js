@@ -73,7 +73,7 @@ export default {
     won: '{score}. What does each of those cost to build?',
     lost: 'Not yet.',
     reads: { trip: 'as long a trip', heat: 'as hot at worst', room: 'as much room' },
-    labels: { coolant: 'coolant', trip: 'trips between parts', twice: 'twice today\'s parts', same: 'the same parts, in {n} layers', busy: 'some work harder', drag: 'Pull it wide, lift it, cool it, move the hard work.', far: 'Cool enough. The trips are too long.', hot: 'Close enough. It is too hot.', farHot: 'Trips too long, and too hot.', took: 'Layers: {sheets}, streams: {streams}, room: {room}' },
+    labels: { coolant: 'coolant', trip: 'trips between parts', twice: 'twice today\'s parts', busy: 'some work harder', drag: 'Pull it wide, lift it, cool it, move the hard work.', far: 'Cool enough. The trips are too long.', hot: 'Close enough. It is too hot.', farHot: 'Trips too long, and too hot.', took: 'Layers: {sheets}, streams: {streams}, room: {room}' },
     chip: 'Moving a number across a chip costs far more than computing with it. So memory and logic are packed closer, and packed parts trap heat.',
     ai: 'AI machines are held back less by their switches than by moving data and removing heat. Whole buildings are laid out around both.',
     beyond: 'A brain is a folded sheet with its wiring inside. A city is pulled the same two ways.',
