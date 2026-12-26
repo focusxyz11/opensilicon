@@ -7,7 +7,7 @@ import { HEATS } from './styles.js';
 import { word } from '../words/index.js';
 import { MACHINES } from '../lab/atlas.js';
 import { PULL, placeOf, pulled, steps, valueAt } from '../lab/sliders.js';
-import { MEASURES, judged } from '../lab/measures.js';
+import { MEASURES, judged, judgedBeside } from '../lab/measures.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
@@ -157,12 +157,13 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       const gives = says ?? (dare?.price ? { text: dare.price } : null);   // it stands where the third machine did, so nothing moves for it
       if (note.textContent !== (gives?.text ?? '')) note.textContent = gives?.text ?? '';
       note.classList.toggle('bad', !!gives?.bad);
+      const stand = runs.filter(r => does[r.id]), said_of = judgedBeside(m, stand.map(r => does[r.id]));   // two that read the same and are not have one digit more
       for (const r of runs) {
         const d = does[r.id];
         r.b.hidden = !d;
         if (!d) continue;
         { const is = r.id === 'changed' ? changed : d.altered ? word('lab.frame.altered', { name: r.is }) : r.is; if (r.name.textContent !== is) r.name.textContent = is; }
-        const { v, said } = judged(m, d), t = said ?? word('lab.frame.none');
+        const { v, said } = said_of[stand.indexOf(r)], t = said ?? word('lab.frame.none');
         if (r.n.textContent !== t) r.n.textContent = t;
         { const long = said ? Math.min(1, Math.max(0.03, v / most)).toFixed(4) : 0; r.line.style.scale = `${long} 1`; r.line.style.setProperty('--long', long || 1); }
         r.goal.hidden = !dare || r.id !== which;

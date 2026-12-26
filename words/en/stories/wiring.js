@@ -9,8 +9,8 @@
    [[words|key]] ties words to another thing of this place, and leads there. Under 80 words in all. */
 export default {
   supply: {
-    is: 'One of many ways down for the current, from a bump on top of the chip to a single gate. On every layer it turns a corner and drops to the next, down to [[the finest wires|published]].',
-    now: 'It is held at {supply}. A flip at its end leaves {heat} of the heat it left at {start}.',
+    is: 'One of many ways down for the power, from a bump on top of the chip to a single gate. On every layer it turns a corner and drops to the next, down to [[the finest wires|published]].',
+    now: 'It is held at {supply}. A flip at its end leaves {heat} of the full heat.',
     without: 'The gate at the bottom could never make a 1.',
     try: 'Lower the voltage and watch it. What else gets weaker?',
     guess: 'Where it turns.'
@@ -18,7 +18,7 @@ export default {
   published: {
     is: 'One of the five lowest layers. Its wires run one way, the next ones across, with glass in between, left out here. Programs find the way of each, by trying.',
     size: 'The lowest stand {m0} from one to the next. Your fingernail grows that far in about {nailWire}.',
-    now: 'A signal from a wider layer ends here, beside [[the supply|supply]]. Electrons keep hitting walls so close together.',
+    now: 'A signal from a wider layer ends here, beside [[the power wire|supply]]. Electrons keep hitting walls so close together.',
     without: 'Every gate would be there, finished, and alone.',
     guess: 'Which wire goes where.'
   },
