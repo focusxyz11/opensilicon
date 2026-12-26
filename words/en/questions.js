@@ -12,10 +12,17 @@ export default {
     won: 'In time. It took {score}. Was it worth that?',
     lost: 'Not yet: what is red is missing.',
     reads: { late: 'of {n} are late', clock: 'the clock', energy: "of today's energy" },
+<<<<<<< HEAD
     labels: { wafer: 'one wafer, no two copies alike', early: 'early', late: 'late', tick: 'the tick', goal: '{n}×', gave: '{energy} of the energy, and leaves {copies} chips' },
     chip: 'On paper every switch is the same. The factory makes billions that each differ a little, and all must wait for the slowest.',
     ai: 'While Meta trained an AI on 16,384 chips, the work broke off without warning 419 times in 54 days. What is rare for one chip is daily for so many.',
     beyond: 'A bridge that sways, a medicine that fails, a law that backfires: each was right on paper.',
+=======
+    labels: { wafer: 'made of switches, no two alike', early: 'early', late: 'late', tick: 'the tick', goal: '{n}×', gave: '{energy} of the energy, and leaves {copies} chips' },
+    chip: 'A design is checked as if every copy were the same. The factory makes billions of copies that each differ a little, warm up and age.',
+    ai: 'A design written by AI is right only as far as its checks go. The largest AI machines use so many chips that rare faults turn up every day.',
+    beyond: 'Bridges, medicines and laws meet the same gap: a plan that is right on paper, in a world that never matches the paper.',
+>>>>>>> claude/crew-e-hands
     open: 'How small can a part be made and still come out as a copy, and not as a one-off?',
     guess: 'How far the copies differ and where the slow ones lie, and how much a higher voltage helps. No factory publishes that.'
   },
@@ -93,7 +100,7 @@ export default {
     ai: 'Methods change in months, a chip takes years: built for today\'s AI, it may be late.',
     beyond: 'A foal walks within hours. A child takes a year, and learns far more.',
     open: 'Could a machine move its own line while it works?',
-    guess: 'How the work moves, that all the energy is what a machine takes that is all fluid, that a fixed part needs a fiftieth of the energy, and that building one takes as much as half a year of fluid work.'
+    guess: 'How the work moves, that a fixed part needs a fiftieth of the energy of a fluid one, and that building one takes as much as half a year of fluid work. The energy is counted against a machine that is all fluid.'
   },
   efficiency: {
     ask: 'Why does efficiency fuel consumption?',
@@ -138,7 +145,7 @@ export default {
     ai: 'In 1936 Turing showed that some questions about programs no program can always answer. Could an AI? Could you?',
     beyond: 'Does a cell, a brain or the universe do anything a simple rule, followed long enough, could not?',
     open: 'If the only way to know is to run it, is it still a mystery?',
-    guess: 'Nothing: these are the rules themselves, on a ring of 201 cells. Three thousand rows are tried, and what only repeats is drawn pale.'
+    guess: 'Only that what repeats is drawn pale. The rules are the rules themselves, on a ring of 201 cells, tried for three thousand rows.'
   },
   emergence: {
     ask: 'Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?',
@@ -204,7 +211,7 @@ export default {
     ask: 'Can a machine build a machine more complex than itself?',
     stands: 'A factory makes things simpler than itself. What does a seed do?',
     drag: 'Each machine builds the next. Pull up for more parts, down for more care. Click red to mend it.',
-    dare: 'Let the sixth have 80 parts, and work. Mend three at most.',
+    dare: 'Let the sixth have 80 parts or more, and work. Mend three at most.',
     won: '{score} Is the last one only finer, or more?',
     lost: 'Not yet.',
     reads: { works: 'of 6 work', parts: 'parts in the last that works', mended: 'mended by hand' },
@@ -238,10 +245,17 @@ export default {
     won: '{score} Where was the rest of what it needed to know?',
     lost: 'It is too heavy for this grip.',
     reads: { carried: 'of its weight carried', hard: 'pressing too hard', knows: 'of its edge felt' },
+<<<<<<< HEAD
     labels: { words: 'a mind that has only words', expect: 'what the hands expect', edge: 'feel along its edge', soften: 'soften the fingers', toosoft: 'The fingers are too soft to carry it.', crushed: 'It is pressed too hard.', reach: 'Not every finger reaches it.', toomuch: 'It rises, but more than a third was felt.', gave: 'It rises, with {knows} of its edge felt.' },
     chip: 'A chip touches nothing. The world reaches it as numbers, and fetching one costs more energy than working with it.',
     ai: 'A model can describe a knot. To tie one, a robot has to feel the string give.',
     beyond: 'In 2010 a soft bag of ground coffee was pressed onto a raw egg. With its air sucked out it went stiff, and lifted the egg.',
+=======
+    labels: { words: 'a mind that has only words', expect: 'what the hands expect', edge: 'feel along its edge', soften: 'soften the fingers', toosoft: 'The fingers are too soft for so light a grip.', crushed: 'It is pressed too hard.', reach: 'Not every finger reaches it.', toomuch: 'It rises, but more than a third was felt.', gave: 'It rises, with {knows} of its edge felt.' },
+    chip: 'A chip is all inside. Most of its energy goes into bringing the world to it, as numbers.',
+    ai: 'A model can say how to tie a knot. A robot hand still finds it hard.',
+    beyond: 'In 2010 a bag of ground coffee, with the air sucked out, picked up a raw egg and a steel spring. It had no senses, and did not know what either was.',
+>>>>>>> claude/crew-e-hands
     open: 'If a soft hand needs less thought, did the thought go away, or did it move into the hand?',
     guess: 'The stone, the fruit, the fingers and their limits, and how much one of them can carry.'
   },
