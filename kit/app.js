@@ -1053,7 +1053,7 @@ function tick(now) {
   document.body.style.setProperty('--read', read.toFixed(3));
   /* while the picture is on its way between plates the words step aside, and stand again where it stops */
   const way = up > 0 && !still ? Math.max(Math.sin(Math.PI * open), Math.abs(Math.sin(Math.PI * deep)) * (open === 1 ? 1 : 0)) : 0;
-  document.body.style.setProperty('--said', (1 - smooth(0.12, 0.6, way) * (1 - Math.min(1, read * 2))).toFixed(3));
+  document.body.style.setProperty('--said', ((1 - smooth(0.12, 0.6, way) * (1 - Math.min(1, read * 2))) * there_).toFixed(3));
   const labels = [...(A?.labels ?? []), ...(B?.labels ?? [])];
   /* a name leads to its thing; close to one, only the names of what it touches are left */
   for (const l of labels) {
