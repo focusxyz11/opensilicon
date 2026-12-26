@@ -99,9 +99,9 @@ export default {
     if (hover && seats[hover - 1]) g.ring(seats[hover - 1].x, seats[hover - 1].y, round + 3, P.accent, 2);
     if (i.shared) {
       const widest = ends.slice(1).reduce((a, to, k) => (to - ends[k] > a[1] - a[0] + 1e-6 ? [ends[k], to] : a), [0, 0]), next = (widest[0] + widest[1]) / 2, can = st.cuts.length < SUPPLIES - 1;
-      const on = p => Math.abs(Math.hypot(p[0] - cx, p[1] - base) - rim) < 14 && p[1] < base - 10;
+      const on = p => Math.abs(Math.hypot(p[0] - cx, p[1] - base) - rim - 3) < 17 && p[1] < base - 10;
       h.hold('supply', { at: null, on: [cx - rim - 8, base - rim - 8, 2 * rim + 16, rim], near: on, press: (s, p) => { const a = p ? Math.acos(clamp((cx - p[0]) / Math.hypot(p[0] - cx, p[1] - base), -1, 1)) / Math.PI : next, near = s.cuts.find(e => Math.abs(e - a) * Math.PI * rim < 14); if (near !== undefined) s.cuts = s.cuts.filter(e => e !== near); else if (can) s.cuts = [...s.cuts, a].sort((x, y) => x - y); s.at = shows(s, i); } });
-      if (can) { const near = h.over === 'supply'; g.line([spot(rim - 13, next), spot(rim + 13, next)], '#f5f2eb', 7); g.line([spot(rim - 13, next), spot(rim + 13, next)], P.accent, near ? 4 : 2.6, near ? null : [5, 4]); }
+      if (can) { const near = h.over === 'supply'; g.line([spot(rim - 13, next), spot(rim + 13, next)], '#f5f2eb', 13); g.line([spot(rim - 13, next), spot(rim + 13, next)], P.accent, near ? 8 : 6); }
     }
     h.hold('try', { at: mark, on: [B.x - 6, by - 14, B.w + 12, rows * cell + 28], jumps: true, by: [cell, cell], to: ([x, y], s) => { s.at = clamp(Math.floor((x - B.x) / cell), 0, cols - 1) * rows + clamp(Math.floor((y - by) / cell), 0, rows - 1); } });
     g.ring(...mark, cell / 2 + 5, '#f5f2eb', 5); g.ring(...mark, cell / 2 + 5, P.accent, 2.6);

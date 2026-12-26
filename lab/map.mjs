@@ -19,7 +19,7 @@ export function map() {
 
 Written by \`npm run map\` from the atlas and the words. Never edit it by hand.
 
-**One stack of ${LAYERS.length} layers, ${PLACES.length} places in all, ${ADDRESSES.length} addresses built**, ${MACHINES.length} machines, ${count(ENGLISH).toLocaleString('en-US')} words, ${LANGUAGES.length === 1 ? 'one language' : `${LANGUAGES.length} languages`}, ${FACTS.length} sourced facts, ${QUESTIONS.length} big questions, each with a picture of its own.
+**One stack of ${LAYERS.length} layers, ${PLACES.length} places in all, ${ADDRESSES.length} addresses built**, ${MACHINES.length} machines, about ${(Math.round(count(ENGLISH) / 1000) * 1000).toLocaleString('en-US')} words, ${LANGUAGES.length === 1 ? 'one language' : `${LANGUAGES.length} languages`}, ${FACTS.length} sourced facts, ${QUESTIONS.length} big questions, each with a picture of its own.
 
 | Place | What it is | ${ways.map(level).join(' | ')} | Heat |
 | --- | --- | ${ways.map(() => ':-:').join(' | ')} | :-: |

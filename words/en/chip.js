@@ -104,7 +104,7 @@ export default {
       },
       larger: {
         name: 'What a way leaves behind',
-        lead: 'Every way the number has gone stays warm. The adding hardly shows.',
+        lead: 'Each way the number went stays warm. Adding hardly shows.',
         body: [
           'All the energy a wire takes ends as heat, spread along the whole of its length. So a number that goes far warms a strip right across the chip, and the add it went there for warms one small spot.',
           'This is one number. Now think of a chip where every core asks for new ones, all the time.'
