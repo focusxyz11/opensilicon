@@ -642,7 +642,7 @@ let floor = 0, lowest_ = 0, foundAt = '', words_ = 0;   // floor: where the pict
 const small = () => size[0] <= 900, midOf = open => (small() ? size[0] / 2 : mix(size[0] * 0.385, size[0] / 2, open));
 /* on a small page the words at a layer hang from one line, with room under them for what is said once a hand has changed something (kit/did.js) */
 function hang(H, stands) {
-  const row = q => caption.querySelector(q), did = row('.did'), says = frame.races() && did.hidden ? Math.max(0, (H < 760 ? 76 : 87) - row('.lead').offsetHeight) + (H < 760 && size[0] < 380 && row('.trouble').hidden ? 18 : 0) : 0, top = Math.round(H - frame.controls() - 10 - caption.offsetHeight - says);
+  const row = q => caption.querySelector(q), did = row('.did'), says = frame.races() && did.hidden ? Math.max(0, (H < 760 ? 76 : 87) - row('.lead').offsetHeight) : 0, top = Math.round(H - frame.controls() - 10 - caption.offsetHeight - says);
   words_ = stands ? Math.min(words_, top) : top;
   document.body.style.setProperty('--words', `${words_}px`);
 }
