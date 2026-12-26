@@ -27,7 +27,7 @@ export default {
     won: 'Clean, on {score}. Would you trust your bank account to it?',
     lost: 'Not yet. Is it the errors, the energy or the speed?',
     reads: { wrong: 'misread', energy: 'of the energy', pace: 'of the speed' },
-    labels: { one: 'read as 1', zero: 'read as 0', wire: 'the wire, as it is', bits: 'the bits, as they are read', beside: 'a neighbour wire', gave: '{energy} energy at {pace} speed' },
+    labels: { one: 'read as 1', zero: 'read as 0', wire: 'the wire, as it is', bits: 'the bits, as they are read', beside: 'a neighbour wire', swing: 'strength', time: 'time for each', gave: '{energy} energy at {pace} speed' },
     chip: 'No wire carries a 1. It carries a voltage, shaken by heat, that a circuit agrees to call a 1. Lifting it clear of that takes energy.',
     ai: 'An AI adds up thousands of numbers. One that is a little off hardly shows. How exact must each one be?',
     beyond: 'A medical test, a speed limit, a pass mark: wherever something smooth becomes a yes or a no, somebody has drawn a line.',
