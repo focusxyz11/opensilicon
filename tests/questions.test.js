@@ -54,13 +54,13 @@ test('a neighbour wire moves the best line off the middle, and more voltage alon
 });
 
 test('a sum left to matter: more currents, stronger ones or a calmer world; and one that only trickles brings more shaking than sum', () => {
-  no(sums, { noise: 0.15, ...some(5, 0.5) }); ok(sums, { noise: 0.1, ...some(3, 1) }); ok(sums, { noise: 0.1, ...all(0.55) }); ok(sums, { noise: 0.15, ...all(0.85) }); no(sums, { noise: 0.05, ...some(5, 1) });
+  no(sums, { noise: 0.15, ...some(5, 0.5) }); ok(sums, { noise: 0.1, ...some(3, 1) }); ok(sums, { noise: 0.1, ...all(0.7) }); ok(sums, { noise: 0.15, ...all(1) }); no(sums, { noise: 0.05, ...some(5, 1) });
   const off = c => run(sums, { noise: 0.15, ...c }).values.matter;
   assert.ok(Math.abs(off(some(4, 1)) / off(some(1, 1)) - 0.5) < 1e-9, 'four times the currents, half as far off');
-  assert.ok(off(asInput([1, 1, 1, 0.05, 0, 0, 0, 0, 0])) > off(some(3, 1)));
+  assert.ok(off(asInput([1, 1, 1, 0.05, 0, 0])) > off(some(3, 1)));
   /* what they have in common does not cancel, however many there are */
   const shared = n => run(sums, { noise: 0.1, common: COMMON, ...some(n, 1) }).values.matter;
-  assert.ok(shared(9) > 0.5 * shared(1)); ok(sums, { noise: 0.1, common: COMMON, ...some(6, 1) }); no(sums, { noise: 0.1, common: COMMON, ...some(3, 1) }); ok(sums, { noise: 0.1, common: COMMON, ...all(0.93) });
+  assert.ok(shared(STREAMS) > 0.5 * shared(1)); ok(sums, { noise: 0.1, common: COMMON, ...some(6, 1) }); no(sums, { noise: 0.1, common: COMMON, ...some(3, 1) }); ok(sums, { noise: 0.1, common: COMMON, ...all(0.93) });
   /* a bit that is clicked moves the river to its new sum, and no current past full */
   for (const want of [0.4, 2, 4.7, 9]) { const c = towards([0.5, 0.62, 0.34, 0.7, 0.45, 0, 0, 0, 0], want); assert.ok(Math.abs(c.reduce((s, a) => s + a, 0) - want) < 1e-3 && c.every(a => a >= 0 && a <= 1)); }
   assert.equal(run(sums, asInput(Array(STREAMS).fill(0))).passes, false);
