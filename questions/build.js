@@ -39,6 +39,12 @@ export function meant(marked, p, pad) {
   const [e, d] = marked.reduce((b, e) => { const d = Math.hypot(Math.max(e.x - p[0], 0, p[0] - e.x - e.w), Math.max(e.y - p[1], 0, p[1] - e.y - e.t)); return d <= (e.what === 'better' ? 0 : pad) && (!b || d < b[1] || (d === b[1] && b[0].what === 'better')) ? [e, d] : b; }, null) ?? [];
   return e && e.what !== 'better' ? e : null;
 }
+/* how much of what is wrong in a machine was wrong in its maker already, by how much of the square it fills */
+export function handed(made, k) {
+  let all = 0, down = 0;
+  for (const [id, what] of made[k].how) if (what === 'wrong') { const a = PLAN[id].w * PLAN[id].h; all += a; if (made[k - 1].how.get(placeIn(id, made[k - 1].parts)) === 'wrong') down += a; }
+  return all ? down / all : 0;
+}
 const hung = [];   // where each was when it was taken
 
 export default {
@@ -116,16 +122,18 @@ export default {
     /* the names */
     const stop = o.made.findIndex(m => m.how && !m.works), gold = o.made.findIndex(m => m.better > 0);
     /* on a narrow page what is better makes way for what is wrong beside it, and is not said where there is no room for both */
-    const wideOf = text => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(text).width; c.restore(); return w; }, saidAt = k => clamp(X(k) + q / 2, B.x + 58, B.x + B.w - 58), half = wideOf(say('labels.better')) / 2;
-    const until = !wide && stop === gold + 1 && stop % each ? saidAt(stop) - wideOf(say('labels.toomuch')) / 2 - 10 - half : Infinity;
+    const wideOf = text => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(text).width; c.restore(); return w; }, saidAt = k => clamp(X(k) + q / 2, B.x + 58, B.x + B.w - 58), why = wide ? `, ${say('labels.broken')}` : '', half = wideOf(say('labels.better')) / 2;
+    /* one that builds nothing still says how many parts it has, before what is wrong with it: that is what the hand sets. On a narrow page there is room for the count alone, and the line below says what is wrong */
+    const count = stop > 0 ? (wide ? whole(o.made[stop].parts) : say('labels.first', { n: whole(o.made[stop].parts) })) : '', long = wideOf(count + why), from = stop > 0 ? (wide ? clamp(X(stop) + q / 2 - long / 2, B.x - 26, B.x + B.w + 26 - long) : saidAt(stop) - long / 2) : 0;
+    const until = !wide && stop === gold + 1 && stop % each ? saidAt(stop) - wideOf(say('labels.nothing')) / 2 - 10 - half : Infinity;
     o.made.forEach((m, k) => {
-      const x = X(k) + q / 2, y = Y[k] + q + 7, near = saidAt(k);   // a longer name stays on the page
-      if (k === stop) { lab(near, y, say(wide ? 'labels.broken' : 'labels.toomuch'), 'c', true, P.hot); lab(near, y + 16, say('labels.nothing'), 'c', true, P.hot); }
+      const x = X(k) + q / 2, y = Y[k] + q + 7, near = saidAt(k);
+      if (k === stop) { lab(from, y, count, 'l', true); lab(from + wideOf(count), y, why, 'l', true, P.hot); lab(wide ? x : near, y + 16, say('labels.nothing'), 'c', true, P.hot); }
       else { lab(x, y, k ? whole(m.parts) : say('labels.first', { n: FIRST }), 'c', !k || k === LINE - 1, m.never ? P.quiet : null); if (k === gold && Math.min(near, until) - half >= B.x) lab(Math.min(near, until), y + 16, say('labels.better'), 'c', true, '#a06a14'); }
     });
     lab(g0, goal - 20, say('labels.goal'), 'l', false, P.accent);
     const wy = wide ? B.y : B.y + B.h - 4; h.way(B.x, wy, say('labels.wrong'), 'blocks/stack.gate'); h.way(wide ? B.x : B.x + B.w, wide ? wy + 26 : wy, say('labels.plan'), 'chip/real.chip', wide ? 'l' : 'r');
     const v = o.values, n = o.made.at(-1).parts;
-    if (!o.passes) saying(stop > 0 ? say('labels.stops', { n: stop + 1 }) : n < LAST ? say('labels.few', { n: whole(n) }) : say('labels.much', { n: whole(v.mended) }));
+    if (!o.passes) saying(stop > 0 ? say(handed(o.made, stop) > 0.5 ? 'labels.handed' : 'labels.stops', { n: stop + 1 }) : n < LAST ? say('labels.few', { n: whole(n) }) : say('labels.much', { n: whole(v.mended) }));
   })
 };

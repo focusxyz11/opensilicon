@@ -208,7 +208,7 @@ export default {
     won: '{score} Is the last one only finer, or more?',
     lost: 'Not yet.',
     reads: { works: 'of 6 work', parts: 'parts in the last that works', mended: 'mended by hand' },
-    labels: { first: '{n} parts', goal: '80 parts', broken: 'over a quarter is wrong:', toomuch: 'too much is wrong:', nothing: 'it builds nothing', better: 'better than planned', wrong: 'one gate that is wrong', plan: 'one plan, many times', stops: 'Machine {n} builds nothing.', few: 'All six work. The sixth has {n} parts.', much: 'All six work, but you mended {n} parts.', gave: 'From 8 parts to {n}, and {mended} mended by hand.', alone: 'From 8 parts to {n}, and none mended by hand.' },
+    labels: { first: '{n} parts', goal: '80 parts', broken: 'over a quarter is wrong:', nothing: 'it builds nothing', better: 'better than planned', wrong: 'one gate that is wrong', plan: 'one plan, many times', stops: 'Machine {n} builds nothing. Too much of it is wrong.', handed: 'Machine {n} builds nothing. Most of what is wrong was handed down.', few: 'All six work. The sixth has {n} parts.', much: 'All six work, but you mended {n} parts.', gave: 'From 8 parts to {n}, and {mended} mended by hand.', alone: 'From 8 parts to {n}, and none mended by hand.' },
     chip: 'Chips are drawn by programs that run on chips, and made by machines that are full of chips.',
     ai: 'AI now writes code, and some of that code goes into the next AI.',
     beyond: 'John von Neumann lectured on this in 1949, looking for the threshold a machine must cross. He died before his book was finished.',

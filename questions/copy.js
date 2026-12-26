@@ -42,7 +42,9 @@ export default {
       to: ([x, y]) => { const p = [clamp((x - mx) / s0, -half[0], half[0]), clamp((my - y) / s0, -half[1], half[1])], keys = c.canvas.matches(':focus-visible'); raw = raw ? [...raw, p] : keys ? [...smooth, p] : [p]; if (long(raw) > 0.6) line = armsOf(raw); }   // the arrow keys draw it on
     });
     g.knob(...pen);
-    lab(B.x + 12, B.y + 10, say('labels.draw'), 'l', true, drew || drawing ? P.quiet : P.accent);
+    /* the name of the sheet makes way for a line that is drawn through it */
+    { const text = say('labels.draw'); c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const x = B.x + 12, y = B.y + 10, w = c.measureText(text).width, under = now.some((p, k) => { const b = on(p), a = k ? on(now[k - 1]) : b; return [0, 0.25, 0.5, 0.75, 1].some(t => { const u = mix(a[0], b[0], t), v = mix(a[1], b[1], t); return u > x - 3 && u < x + w + 3 && v > y - 2 && v < y + 15; }); });
+      c.globalAlpha = h.ease('name', under ? 0 : 1, 0.15); c.fillStyle = drew || drawing ? P.quiet : P.accent; c.textBaseline = 'top'; c.textAlign = 'left'; c.fillText(text, x, y); c.restore(); }
     /* one arm of the five bodies, all told to point the same way. How far apart they point is drawn larger than it is, and by
        the same step for every halving; how heavy they are is true: twice as exact, twice as thick, four times the energy */
     const cell = k => [gx + (k % 3) * cw + (k > 2 ? cw / 2 : 0), gy + Math.floor(k / 3) * ch], L = Math.min(mw / 2 - 6, h0 - (wide ? 86 : 64)), my0 = B.y + (wide ? (h0 - L - 86) / 2 + 28 : 6), [fx, fy] = [m0 + mw / 2, my0 + L], a = mix(...OPEN, partOf(i.loose)), tip = [fx + Math.sin(a) * L, fy - Math.cos(a) * L], thick = Math.max(1.6, Math.min(26, L * 0.22) * EXACT / i.loose);

@@ -13,7 +13,7 @@ import { hands } from '../kit/hands.js';
 import { big, pct, whole } from '../kit/say.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, scatter = k => { const s = Math.sin(k * 127.1 + 3.7) * 43758.5453; return s - Math.floor(s); };
-const OTHERS = [{ foot: 0.29, belly: 0.29, high: 0.36, neck: 0.2 }, { foot: 0.31, belly: 0.33, high: 0.54, neck: 0.1 }], NARROW = 0.05, WIDE = 0.13, LOOSE = 0.15, SLIM = 0.8, ROWS = 7, ROW = 31, HIDES = 600;   // NARROW, LOOSE: how strict a wish can be; SLIM: how wide a vase is drawn, so that it stands well; ROW: with more people than that they see less, for they talk more; HIDES: from how many on nothing is left of its blue; ROWS: the crowd in depths, the farthest palest
+const OTHERS = [{ foot: 0.29, belly: 0.29, high: 0.36, neck: 0.2 }, { foot: 0.31, belly: 0.33, high: 0.54, neck: 0.1 }], NARROW = 0.05, WIDE = 0.17, LOOSE = 0.19, SLIM = 0.8, ROWS = 7, ROW = 31, HIDES = 600;   // NARROW, LOOSE: how strict a wish can be; WIDE: how loose it is at the start, where nearly everything fits and no number of people is enough; SLIM: how wide a vase is drawn, so that it stands well; ROW: with more people than that they see less, for they talk more; HIDES: from how many on the blue one loses its blue, and the words say so; ROWS: the crowd in depths, the farthest palest
 const PALE = ['#d9d6ce', '#d2cfc7', '#cbc8c0', '#c4c1b9', '#bdbab2', '#b6b3ab', '#afaca5'], hex = h => (h[0] === '#' ? [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)) : h.match(/\d+/g).map(Number)), blend = (a, b, t) => `rgb(${hex(a).map((x, k) => Math.round(mix(x, hex(b)[k], t)))})`, otherOf = turn => (turn % 2 ? OTHERS[(turn >> 1) % 2] : null);
 const madeAt = u => LEAST * (ASKED / LEAST) ** u, edgeOf = n => Math.log(n / LEAST) / Math.log(ASKED / LEAST);   // the edge ends where enough are made: more of them would only be more work
 const H = hands('humans', { made: 40, people: 1, halo: WIDE, ...MIDDLE, come: 0, lies: -1 }, (u, v, s) => { s.made = madeAt(u); s.people = 1 + 14 * v; s.halo = mix(WIDE, 0.1, v); if (v) s.come = 3; });   // come: what has come forward, 1 the lens, 2 the wish, 3 the people; lies: where it was found
@@ -57,7 +57,7 @@ export default {
     readsLater(rest, crew);
     /* before there is a wish to see, every one of them is as good as another; what does not fit it fades as it comes */
     const fade = Math.round(rest * 8) / 8, size = mix(sizeFor(n), sizeFor(left), fade), fit = k => o.fits[k] || S.come < 2;
-    const hides = hidesAt(n, h.turn), place = k => { const [a, d] = spot(k !== yours ? k : S.lies >= 0 ? S.lies : hidden ? hides : k), z = (o.fits[k] ? size : mix(size, size0, fade)) * mix(0.8, 1.15, d); return [x0 + z * 0.42 + a * (W - z * 0.84 - 8), y0 + z + d * (sh - z), z, d]; }, share = o.others / left, theirs = k => o.fits[k] && scatter(k) < share;
+    const hides = hidesAt(n, h.turn), place = (k, as = k !== yours ? k : S.lies >= 0 ? S.lies : hidden ? hides : k) => { const [a, d] = spot(as), z = (o.fits[k] ? size : mix(size, size0, fade)) * mix(0.8, 1.15, d); return [x0 + z * 0.42 + a * (W - z * 0.84 - 8), y0 + z + d * (sh - z), z, d]; }, share = o.others / left, theirs = k => o.fits[k] && scatter(k) < share;
     const key = [n, fade, S.come > 1, i.people, i.halo, i.two, ...NAMES.map(k => i[k]), g.W, g.H, Math.round(sh)].join(), D = Math.min(2, devicePixelRatio || 1);
     if (key !== drawn || !crowd) {
       drawn = key; inked = new Set(looked); crowd ??= document.createElement('canvas'); crowd.width = Math.ceil((sw + 40) * D); crowd.height = Math.ceil((sh + 60) * D);
@@ -77,13 +77,13 @@ export default {
     c.drawImage(crowd, x0 - 20, y0 - 50, crowd.width / D, crowd.height / D);
     /* the one: blue among a few; among many it lies somewhere, as pale as all the others, until somebody has looked at it. Then
        it comes forward, large */
-    const [yx, yy, ys] = place(yours), seen = o.known, lit = h.ease('lit', seen && o.inside ? 1 : 0, 0.22), come = () => {
+    const seen = o.known, gone = h.ease('gone', hidden && !seen ? 1 : 0, 0.25), [yx, yy, ys] = gone < 0.99 && !seen ? place(yours, S.lies >= 0 ? S.lies : yours) : place(yours), lit = h.ease('lit', seen && o.inside ? 1 : 0, 0.22), come = () => {
       const s = mix(ys * 1.15, Math.max(ys * 1.15, sh * (o.met ? 0.5 : 0.3)), lit), x = clamp(yx, x0 + s * 0.42 * lit, X - s * 0.42 * lit), y = Math.max(yy, y0 + s * 1.1);
       c.save(); c.beginPath(); trace(c, outline(vaseAt(yours)), x, y, s); if (lit > 0.02) { c.strokeStyle = '#f5f2eb'; c.lineWidth = 6 * lit; c.stroke(); }
-      c.globalAlpha = o.inside ? 1 : 0.25; c.fillStyle = seen ? P.accent : blend(P.accent, PALE[Math.min(ROWS - 1, Math.floor(spot(yours)[1] * ROWS))], clamp(Math.log(n / 60) / Math.log(HIDES / 60), 0, 1)); c.fill(); c.restore();
+      c.globalAlpha = (o.inside ? 1 : 0.25) * (seen ? 1 : 1 - gone); c.fillStyle = P.accent; c.fill(); c.restore();
     };
     if (seen && hidden && S.lies < 0) S.lies = hides;   // once it is known where it lies, it stays there
-    if (!seen && !hidden && o.there) come();
+    if (!seen && gone < 0.99 && o.there) come();   // it keeps its blue as long as it is said to be there, and then loses it
     /* looking: a lens that goes with the hand over all that lies there. On a narrow page it lies above the finger, not under it */
     const large = Math.max(1, LARGE / size), R = wide ? LENS : 46, reach = R / large, keep = ([x, y]) => [clamp(x, x0 + reach * 0.7, Math.max(x0 + reach, X - reach * 0.7)), clamp(y, y0 + reach * 0.7, y0 + sh - reach * 0.4)], [ex, ey] = keep(eye ? [x0 + eye[0], y0 + eye[1] * sh] : [x0 + W * RING[0], y0 + sh * RING[1]]), gy = Math.max(ey, R + 2);   // gy: at the brim the glass stays on the picture, and still shows what lies at its place
     if (h.held !== 'look') carry = null;
