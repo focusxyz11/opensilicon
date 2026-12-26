@@ -2,11 +2,11 @@
    light comes from the left shore and goes on from part to part. Whether it gets across is a matter of the whole field, and
    it comes suddenly (Gilbert 1961, Random plane networks: on an endless field, once each part touches about four and a half
    others). And then: which parts could not be lost, each tried by taking it out. Where a part needs two, it takes two lit
-   ones to light it, and a single file of parts no longer carries. Links are what is paid: four for each part, about as many as chance itself needs, so that there is room between too few and too many. Old repo: src/engines/emerge.js. */
+   ones to light it, and a single file of parts no longer carries. Links are what is paid: three for each part. Old repo: src/engines/emerge.js. */
 
 import { mulberry } from './copies.js';
 
-export const MOST = 100, LEAST = 10, SHORT = 1.1, LONG = 3, NEAR = 0.06, FAR = 0.32, EACH = 4;   // how many parts; how far the shores can lie apart, for a field one high; how far a part reaches, from its middle; and how many links there may be for each part
+export const MOST = 100, LEAST = 10, SHORT = 1.1, LONG = 3, NEAR = 0.06, FAR = 0.32, EACH = 3;   // how many parts; how far the shores can lie apart, for a field one high; how far a part reaches, from its middle; and how many links there may be for each part
 const kept = new Map();
 /* where chance puts them, one after another, each into the emptier of two places */
 export function scattered(across, field) {
