@@ -389,7 +389,7 @@ addEventListener('hashchange', () => { if (trail.mine()) return; trail.came(); i
 let idle = 0, onward = 1, rest = 0, spare = 0, quiet = 0;   // when the wheel last moved, and which way; the layer it last settled on; what it has turned with nowhere to go; until when it is not heard
 /* the wheel is heard anywhere on the page, so a name or a line of words under the pointer does not swallow it */
 addEventListener('wheel', e => {
-  if (question.now()) { if (!question.root.contains(e.target)) question.root.scrollTop += e.deltaY; return; }
+  if (question.now()) { if (!question.root.contains(e.target) || e.target.closest('.ask-foot')) question.root.scrollTop += e.deltaY; return; }   // the strip at its foot does not scroll by itself
   if (e.target === frame.slider) return;
   /* while reading there is one thing to scroll, wherever the pointer is: the page, and the world goes with it */
   if (words.isOpen()) { if (!words.page.contains(e.target)) { e.preventDefault(); words.page.scrollTop += e.deltaY; } return; }
@@ -1004,7 +1004,7 @@ function tick(now) {
   frame.setLabels(labels, plate && cut, spine.taken());
   frame.setBars((B?.bars ?? []).map(b => ({ ...b, w: b.w * (1 - near) })), plate && cut);
   { const g = settled && up > 0.5 && !whole && !close && (read < 0.02 || read > 0.98) && ask < 0.02 && !lawless ? stack.grip(deep) : null; grips.tick(g?.k === stands_ ? g : null, g ? stack.yOf(deep) : 0, g ? set[g.k] : null, dt); }
-  if (++beat % 3 === 0 && !ask) look();
+  if (ask) frame.hush(); else if (++beat % 3 === 0) look();
   words.layerLit(words.isOpen() && open === 0 ? overPlate : null);
 
   const name = question.now() ? `#ask-${question.now()}` : settled ? nameOf(c) + (close?.address === c.address ? `.${close.id}` : '') : hash.startsWith('#ask-') ? nameOf(here()) : hash;
