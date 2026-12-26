@@ -257,6 +257,12 @@ test('a question keeps its place: it opens out of the picture, the layer stays i
   for (const [a, b] of [[0, 1], [1, 0]]) { const d = createDials(); d.jump('ask', a); d.set('ask', b); let t = 0; while (d.value('ask') !== b) { const was = d.value('ask'); d.tick(1 / 60); t += 1 / 60; assert.ok((d.value('ask') - was) * (b - a) >= 0 && Math.abs(d.value('ask') - was) < 0.02 && t < 3); } assert.ok(t > 1.3 && t < 2.2, `${t.toFixed(1)} s`); }
 });
 
+test('the small print can be read: who says so, and what is a guess, on the page and in a story, over the sheet and over the sky', () => {
+  const css = read('kit/style.css'), tone = k => css.match(new RegExp(`--${k}: (#[0-9a-f]{6})`))[1], light = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  for (const ground of ['sheet', 'sky']) for (const k of ['note', 'accent-ink']) assert.ok((light(tone(ground)) + 0.05) / (light(tone(k)) + 0.05) >= 4.5, `${k} on ${ground}`);
+  for (const rule of ['\\.claim \\.page-source, \\.page-end details', '\\.closer \\.guessed', '\\.page \\.page-thing \\.guessed, \\.page \\.page-also']) { const [, size, color] = css.match(new RegExp(`\\n${rule} \\{ font-size: (?:max\\()?([\\d.]+)px[^}]*color: var\\(--([\\w-]+)\\)`)) ?? []; assert.ok(size >= 13 && color === 'note', `${rule}: ${size} ${color}`); }
+});
+
 test('the page is one even sheet: nothing glows, fades or lies behind the words, and the picture never touches them', () => {
   const css = read('kit/style.css'), from = css.indexOf('/* reading: '), page = css.slice(from, css.indexOf('/* where today', from));
   assert.ok(from > 0);

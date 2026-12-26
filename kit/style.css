@@ -1,7 +1,7 @@
 /* The frame's one type and one place for every word. The backdrop is the page's: the stage sets --sky and --edge
    from the level's style, so the set has no edge and a change of level is one continuous change. */
 
-:root { --ink: #1f232b; --quiet: #5c6068; --paper: #f5f2eb; --accent: #3b74e6; --accent-ink: #2456bd; --heat: #b83a12; --sheet: #f5f2eb; --print: #2c3038; --sky: #d8d5ce; --edge: #bdb9b0; }
+:root { --ink: #1f232b; --quiet: #5c6068; --note: #454951; --paper: #f5f2eb; --accent: #3b74e6; --accent-ink: #2456bd; --heat: #b83a12; --sheet: #f5f2eb; --print: #2c3038; --sky: #d8d5ce; --edge: #bdb9b0; }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; overflow: hidden; }
 body { font: 400 13px/1.45 Inter, system-ui, sans-serif; color: var(--ink); background: var(--sheet); -webkit-font-smoothing: antialiased; }
@@ -98,14 +98,14 @@ body.reading .page > .crossing { pointer-events: none; }
 .page-thing h4::first-letter { text-transform: uppercase; }
 .page .page-thing p { margin: 0 0 0.5em; }
 .page .page-thing p > b:first-child { font-weight: 600; }
-.page .page-thing .guessed, .page .page-also { font-size: 0.85em; color: var(--quiet); }
+.page .page-thing .guessed, .page .page-also { font-size: max(14px, 0.86em); color: var(--note); }
 .page .page-ways a { padding: 3px 0; color: var(--accent-ink); text-decoration: none; } .page .page-ways a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .page .page-does { font-weight: 500; margin-bottom: 0.4em; } .page .page-ways .big { flex-basis: 100%; margin-top: 0.2em; font: 400 1.35em/1.25 'Instrument Serif', Georgia, serif; text-wrap: balance; color: var(--print); } .page .page-ways .big:hover { color: var(--accent-ink); }
 .page .page-ways { display: flex; flex-wrap: wrap; gap: 0 1.4em; font-size: 0.88em; }
 .page-asks { margin: 1.5em 0 1.3em; }
 .page-asks p { margin: 0 0 0.2em; font-size: 0.8em; color: var(--quiet); }
 .page .page-asks button { font-weight: 500; }
-.claim .page-source, .page-end details { font-size: 0.8em; line-height: 1.6; color: var(--quiet); }
+.claim .page-source, .page-end details { font-size: max(14px, 0.86em); line-height: 1.6; color: var(--note); }
 .claim .page-source { margin-bottom: 0.7em; } .claim .page-source a { color: var(--accent-ink); text-decoration: none; } .claim .page-source a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .page-end { padding: 12vh 0 36vh; }
 .page-end summary { cursor: pointer; margin-bottom: 0.6em; }
@@ -282,7 +282,7 @@ body.tries .closer { bottom: calc(var(--controls, 200px) + 16px); }   /* over th
 .closer p { margin: 0 0 9px; text-wrap: pretty; }
 .closer .is { margin-bottom: 14px; font-size: 18px; line-height: 1.45; }
 .closer p > b:first-child { font-weight: 600; }
-.closer .guessed { font-size: 13.5px; color: var(--quiet); }
+.closer .guessed { font-size: 14px; color: var(--note); }
 .closer .try { margin-top: 14px; font-weight: 600; } .closer .try.can { color: var(--accent-ink); cursor: pointer; } .closer .try.can:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .closer button, .closer a { appearance: none; text-decoration: none; display: block; border: 0; background: none; padding: 5px 0; font: 600 15px/1.35 Inter, system-ui, sans-serif; color: var(--accent-ink); text-align: left; cursor: pointer; border-radius: 4px; }
