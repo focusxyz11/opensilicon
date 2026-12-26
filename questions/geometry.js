@@ -7,8 +7,8 @@ import { hands } from '../kit/hands.js';
 import { times, whole } from '../kit/say.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t;
-const LEAST = 0.6, WIDEST = 1.12, WAITS = 18, ASIDE = 22, SHORT = 2.4, STREAMS = ['one', 'two', 'three'], TRIPS = [[21, 598], [404, 57], [600, 332], [133, 512], [77, 431], [555, 190]];   // where the head of a stream waits, in steps from the middle, and how far before the edge it ends; the pairs whose trips are drawn
-/* a stream is held by how far it has come: -1 where it waits, 0 at the edge of its sheet, 1 all the way through */
+const LEAST = 0.6, WIDEST = 1.12, WAITS = 18, ASIDE = 22, SHORT = 2.4, STREAMS = ['one', 'two', 'three'], TRIPS = [[21, 598], [404, 57], [600, 332], [133, 512], [77, 431], [555, 190]];   // where the coolant comes from, in steps from the middle, and how far before the edge it ends; the pairs whose trips are drawn
+/* a stream is held by how far it has come: it waits right beside its sheet, so that the first pixel of a pull already counts, and 1 is all the way through */
 const H = hands('geometry', { spacing: 0.9, sheets: 1, one: -1, two: -1, three: -1, busyX: 0.36, busyY: -0.1 }, (u, v, s) => { s.spacing = mix(LEAST, WIDEST, u); s.sheets = 1 + Math.min(MOST - 1, Math.floor(v * MOST)); for (const k of STREAMS) s[k] = v > 0.5 ? 1 : -1; });
 
 /* the heat of one sheet as a small soft picture, stretched over it: pale up to today's, then warm, then hot */
@@ -64,7 +64,7 @@ export default {
 
     /* the sheets, from the lowest up: each a thin plate with its heat, opened along its middle where its stream has come in,
        and the stream in it, one band from its head to the side of the page */
-    const headAt = l => { const p = st[STREAMS[l]]; return p < 0 ? mix(R, WAITS, -p) : R - p * (2 * R - SHORT); }, band = Math.max(9, WIDE * tilt * s * 0.7);
+    const headAt = l => { const p = st[STREAMS[l]]; return mix(R + GAP, SHORT - R, clamp(p, 0, 1)); }, GAP = 24 / s, band = Math.max(9, WIDE * tilt * s * 0.7);
     for (let l = 0; l < o.sheets; l++) {
       const y = levelOf(l), map = heatOf(o.field.T, l * M * M, M), head = o.heads[l], size = 2 * R * s, open = head < 1;
       const half = (side, down) => { c.beginPath(); if (!open) { c.ellipse(cx, y + down, R * s, R * s * tilt, 0, 0, 7); return; } for (let k = 0; k <= LONG; k++) { const x = -R * Math.cos(Math.PI * k / LONG), v = y + down + (side * Math.sqrt(Math.max(0, R * R - x * x)) + asideOf(x, side, R, head)) * tilt * s; if (k) c.lineTo(X(x), v); else c.moveTo(X(x), v); } for (let k = LONG; k >= 0; k--) { const x = -R * Math.cos(Math.PI * k / LONG); c.lineTo(X(x), y + down + asideOf(x, side, R, head) * tilt * s); } c.closePath(); };
@@ -95,7 +95,7 @@ export default {
     if (i.uneven) { const b = [X(i.busyX * R), high + (i.busyY * R + asideOf(i.busyX * R, i.busyY, R, o.heads.at(-1))) * tilt * s], r = 0.42 * R * s; h.hold('busy', { at: b, near: p => ((p[0] - b[0]) / r) ** 2 + ((p[1] - b[1]) / r / tilt) ** 2 < 1, on: [b[0] - r, b[1] - r * tilt, 2 * r, 2 * r * tilt], by: [s, s * tilt], to: ([x, y], z) => { const a = (x - cx) / s / R, d = (y - high) / s / tilt / R, q = Math.min(1, 0.58 / Math.max(1e-6, Math.hypot(a, d))); z.busyX = a * q; z.busyY = d * q; } }); if (h.over === 'busy') { c.save(); c.strokeStyle = P.accent; c.lineWidth = 2; c.beginPath(); c.ellipse(...b, r * 1.06, r * 1.06 * tilt, 0, 0, 7); c.stroke(); c.restore(); } }
     for (let l = 0; l < o.sheets; l++) {
       const k = STREAMS[l], a = [X(headAt(l)), levelOf(l)];
-      h.hold(k, { at: a, on: [a[0] - 24, a[1] - 20, g.W - a[0] + 24, 40], by: [s, 0], to: ([px], z) => { const x = (px - cx) / s; z[k] = x > R ? -Math.min(1, (x - R) / (WAITS - R)) : Math.min(1, (R - x) / (2 * R - SHORT)); } });
+      h.hold(k, { at: a, on: [a[0] - 24, a[1] - 20, g.W - a[0] + 24, 40], by: [s, 0], to: ([px], z) => { z[k] = clamp((R + GAP - (px - cx) / s) / (2 * R + GAP - SHORT), 0, 1); } });
       if (h.over === k) g.ring(...a, 15, P.accent, 2, 0.6);
       g.knob(...a);
     }
