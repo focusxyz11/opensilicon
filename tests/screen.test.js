@@ -142,8 +142,11 @@ test('the picture on the page is the picture itself: its knob is pulled beside t
       await page.mouse.move(at.x + 9, at.y + 9); await page.mouse.down();
       for (let i = 1; i <= 5; i++) { await page.mouse.move(at.x + 9 + i * 7, at.y + 9); await page.waitForTimeout(50); assert.ok(Math.abs((await other.boundingBox()).y - at.y) < 3, `${width}: the text moves under the hand`); }
       assert.deepEqual(await says(), []);
+      { const b = await other.boundingBox(); assert.ok(Math.abs(b.x - at.x) < 3, `${width}: nor does it run to another line`); }
       await page.mouse.up();
       await until(() => document.querySelector('.page-did .back:not([hidden])'));
+      await page.waitForTimeout(700);
+      { const b = await other.boundingBox(); assert.ok(Math.abs(b.y - at.y) < 3 && Math.abs(b.x - at.x) < 3, `${width}: and it stands there still when the answer has opened`); }
       /* the contents are the pile in words: a row for every chapter, and it leads there */
       await page.click('.to-contents');
       await until(() => window.__lab.words.page.scrollTop < 40 && window.__lab.dials.value('open') === 0);

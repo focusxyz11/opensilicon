@@ -172,7 +172,7 @@ function createOne(stage, kit) {
       const i = DIGITS / 2, n = { n: figure(2 ** i) }, own = (id, boxes, at, more) => ({ id, boxes, at: at ?? middle(boxes), ...more }), gate = says();
       const carries = runs.map(r => b.box(r)).filter(Boolean).map(c => lit(...c.map(v => v / K))), made = Math.max(0, [...Array(DIGITS).keys()].findIndex(k => gate[k * NANDS + CARRY]));
       return [
-        own('digit', [keyBox(0, i)], null, { name: ['one', 'other'], act: digitOf(0, i), fill: n }), own('answer', keys[2].map((_, k) => keyBox(2, k)), middle([keyBox(2, i)]), { name: 'answer', fill: n }),
+        own('digit', [keyBox(0, i)], null, { name: ['one', 'other'], act: digitOf(0, i), fill: n }), own('answer', keys[2].map((_, k) => keyBox(2, k)), middle([keyBox(2, i)]), { name: 'answer', entire: true, fill: n }),
         carries.length ? own('carry', carries, null, { name: 'carry' }) : { id: 'carry', name: 'carry', at: placed(xOf(made) - 0.5, 0.25, LANE), r: 0.5 * K * scale }, own('step', [stepBox(i, 0.2)], null, { act: onward() })
       ];
     },
