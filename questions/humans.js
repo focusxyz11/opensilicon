@@ -85,7 +85,7 @@ export default {
     if (seen && hidden && S.lies < 0) S.lies = hides;   // once it is known where it lies, it stays there
     if (!seen && !hidden && o.there) come();
     /* looking: a lens that goes with the hand over all that lies there. On a narrow page it lies above the finger, not under it */
-    const large = Math.max(1, LARGE / size), R = wide ? LENS : 46, reach = R / large, keep = ([x, y]) => [clamp(x, x0 + reach * 0.7, Math.max(x0 + reach, X - reach * 0.7)), clamp(y, y0 + reach * 0.7, y0 + sh - reach * 0.4)], [ex, ey] = keep(eye ? [x0 + eye[0], y0 + eye[1] * sh] : [x0 + W * RING[0], y0 + sh * RING[1]]);
+    const large = Math.max(1, LARGE / size), R = wide ? LENS : 46, reach = R / large, keep = ([x, y]) => [clamp(x, x0 + reach * 0.7, Math.max(x0 + reach, X - reach * 0.7)), clamp(y, y0 + reach * 0.7, y0 + sh - reach * 0.4)], [ex, ey] = keep(eye ? [x0 + eye[0], y0 + eye[1] * sh] : [x0 + W * RING[0], y0 + sh * RING[1]]), gy = Math.max(ey, R + 2);   // gy: at the brim the glass stays on the picture, and still shows what lies at its place
     if (h.held !== 'look') carry = null;
     const now = performance.now(), passed = Math.min(0.06, (now - seenAt) / 1000), under = []; seenAt = now;
     if (look) for (let k = 0; k < n; k++) { if (k === yours && seen) continue; const [x, y, z] = place(k), a = x - ex, b = y - z * 0.45 - ey; if (Math.hypot(a, b) < reach + z * 0.5) under.push([k, a, b + z * 0.45, z, Math.hypot(a, b) < reach * 0.85 && fit(k)]); }
@@ -96,18 +96,18 @@ export default {
       if (more && h.ease('beat', beat, 0.1) === beat) h.ease('beat', beat = 1 - beat, 0.1);   // it is drawn again as long as there is something to see in it, also when the hand is still
     }
     if (ring > 0.01) {
-      c.save(); c.globalAlpha = ring; c.fillStyle = '#f7f5ef'; c.shadowColor = '#1f232b30'; c.shadowBlur = 12; c.shadowOffsetY = 3; c.beginPath(); c.arc(ex, ey, R, 0, 7); c.fill(); c.shadowColor = 'transparent'; c.clip();
+      c.save(); c.globalAlpha = ring; c.fillStyle = '#f7f5ef'; c.shadowColor = '#1f232b30'; c.shadowBlur = 12; c.shadowOffsetY = 3; c.beginPath(); c.arc(ex, gy, R, 0, 7); c.fill(); c.shadowColor = 'transparent'; c.clip();
       const dark = k => (looked.has(k) ? 1 : Math.min(1, (gaze.get(k) ?? 0) / SEES)); c.strokeStyle = '#f7f5ef'; c.lineWidth = 1.4;
-      for (const [k, a, b, z] of under.sort((p, q) => fit(p[0]) - fit(q[0]) || p[2] - q[2])) { c.fillStyle = !fit(k) ? '#ebe8e0' : k === yours ? blend('#a9b8dc', P.accent, dark(k)) : blend('#c9c6be', '#4b4f57', dark(k)); c.beginPath(); trace(c, outline(vaseAt(k)), ex + a * large, ey + b * large, z * large); c.fill(); c.stroke(); }
-      c.restore(); g.ring(ex, ey, R, P.accent, 3, ring);
+      for (const [k, a, b, z] of under.sort((p, q) => fit(p[0]) - fit(q[0]) || p[2] - q[2])) { c.fillStyle = !fit(k) ? '#ebe8e0' : k === yours ? blend('#a9b8dc', P.accent, dark(k)) : blend('#c9c6be', '#4b4f57', dark(k)); c.beginPath(); trace(c, outline(vaseAt(k)), ex + a * large, gy + b * large, z * large); c.fill(); c.stroke(); }
+      c.restore(); g.ring(ex, gy, R, P.accent, 3, ring);
     }
     if (seen) come();   // found: it comes forward, over all the others
     /* its edge, and how far it has to be pulled */
     if (n < ASKED) { const goal = xOf(ASKED); g.line([[goal, y0], [goal, y0 + sh]], P.accent, 1.2, [3, 6], 0.7); lab(goal, y0 - 20, whole(ASKED), 'c', false, P.accent); }
     const atEdge = ([x, y]) => Math.abs(x - X) <= 8 && y >= y0 && y <= y0 + sh || Math.abs(x - X) <= 24 && Math.abs(y - y0 - sh / 2) <= 23;
     h.hold('edge', { at: [X, y0 + sh / 2], near: atEdge, on: [X - 24, y0 + sh / 2 - 23, 48, 46], by: [sw / 60, 0], to: ([x], s) => { s.made = Math.abs(x - xOf(ASKED)) < 16 ? ASKED : madeAt(clamp((x - x0 - SW[0]) / (SW[1] - SW[0]), 0, 1)); } });
-    const inLens = p => Math.hypot(p[0] - ex, p[1] - ey) < R;
-    if (look) h.hold('look', { at: [ex, ey], on: [ex - R, ey - R, 2 * R, 2 * R], near: p => { press = p; return !atEdge(p) && (inLens(p) || p[0] >= x0 && p[0] <= X && p[1] >= y0 && p[1] <= y0 + sh + (wide ? 0 : 24)); }, jumps: true, by: [reach, reach],
+    const inLens = p => Math.hypot(p[0] - ex, p[1] - gy) < R;
+    if (look) h.hold('look', { at: [ex, ey], on: [ex - R, gy - R, 2 * R, 2 * R], near: p => { press = p; return !atEdge(p) && (inLens(p) || p[0] >= x0 && p[0] <= X && p[1] >= y0 && p[1] <= y0 + sh + (wide ? 0 : 24)); }, jumps: true, by: [reach, reach],
       /* taken by the lens itself it stays where it is under the hand; anywhere else it comes there, and on a narrow page always to right above the finger */
       to: p => { if (press && Math.hypot(press[0] - p[0], press[1] - p[1]) < 0.5) carry = !wide ? [0, -R - 14] : inLens(p) ? [ex - p[0], ey - p[1]] : [0, 0]; press = null; const [x, y] = keep([p[0] + (carry?.[0] ?? 0), p[1] + (carry?.[1] ?? 0)]); eye = [x - x0, (y - y0) / sh]; } });
     g.handle([[X, y0], [X, y0 + sh]]);

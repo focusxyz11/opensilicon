@@ -248,7 +248,7 @@ export default {
   humans: {
     ask: 'When AI makes generating options free and tools spread to everyone, what can only humans bring, alone and together?',
     stands: 'The blue one is the one you would choose. It cost nothing to make.',
-    drag: 'Pull the edge. Then look for the blue one, slowly.',
+    drag: 'Pull the edge. Look slowly for the blue one.',
     dare: 'Have 3,000 made, and have the blue one seen.',
     won: '{score} Who knew what to look for?',
     lost: 'The blue one is in there. Nobody has seen it.',
