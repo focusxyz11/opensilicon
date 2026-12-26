@@ -10,7 +10,7 @@ import { hash } from '../chip/blocks.js';
 export function wiresOn(layer, track, reach) {
   const p = LAYERS[layer].pitch, sparse = layer >= 16, every = sparse ? 9 : 12;
   const spot = ((track % every) + every) % every;
-  if (spot === 0) return [[-reach, reach, 1.5]];                  // a power wire, unbroken
+  if (spot === 0) return [[-reach, reach, sparse ? 3 : 1.5]];     // a power wire, unbroken; at the very top as wide as the room beside it lets it
   if (spot === every - 1 || spot % 3 === 1) return [];            // room beside it, and beside every two wires
   const bundle = Math.floor((track + 1) / 3), step = p * (sparse ? 22 : 13 + 12 * hash(layer, bundle, 1)), full = sparse ? 0.36 : 0.37;   // drawn: how much of a layer is wire
   const out = [];

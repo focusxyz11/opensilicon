@@ -9,9 +9,9 @@
    [[words|key]] ties words to another thing of this place, and leads there. Under 80 words in all. */
 export default {
   chip: {
-    is: 'One piece of silicon, cut from a round slice that held dozens like it. All of them were made from one drawing, and full of [[adders|logic]].',
+    is: 'One piece of silicon, cut from a round slice that held dozens like it. It is full of [[adders|logic]].',
     size: '{die}: close to the largest piece a factory can print at once.',
-    now: 'At {supply}, {alive} of these 240 will still work after {years}.',
+    now: 'For your visit the lab made 240 from one drawing. At {supply}, {alive} of them still work after {years}.',
     without: 'Its memory would be full of numbers, and nobody would do anything with them.',
     try: 'Lower the voltage. Which chips go dark first, and why those?'
   },
@@ -32,6 +32,12 @@ export default {
     now: 'At most {road} come in here, and [[the adders|logic]] could use far more.',
     without: 'Whatever the chip finds out would stay inside it.',
     guess: 'Which side is for what.'
+  },
+  coming: {
+    is: 'A piece of what the AI has learned. It lay in memory beside the chip, came in over [[the edge|io]], and is on its way to [[an adder|logic]].',
+    now: 'Its trip took the energy of about {dram} adds. It is used once for each answer, and must come again for the next word.',
+    without: '[[The memory|memory]] here holds little, and the adders would soon have nothing to add.',
+    guess: 'Which way each one takes. Real ones are smaller, faster and far more.'
   },
   blocks: {
     is: 'A piece that was drawn once and copied: some [[adders|logic]], some [[memory]], and the wires that join them.',
