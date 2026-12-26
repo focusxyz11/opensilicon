@@ -240,7 +240,7 @@ export default {
       less: 'One guest among {among}. Water carries {wet} times what it did when pure. Silicon carries {dry} times.',
       few: 'One guest among {among}. Water hardly notices. Silicon carries {dry} times what it did: so clean must a chip factory be.',
       pure: 'Nothing but water, nothing but silicon. Now hardly anything flows on either side. Put a pinch back.',
-      times: 'times pure', by: 'How well it carries', pinch: ['water', 'silicon'],
+      times: 'times pure, bars count zeros', by: 'How well it carries', pinch: ['water', 'silicon'],
       brain: 'Salt in water', machine: 'Electrons in silicon', much: 'salt in water', of: 'where a machine has electrons',
       keeps: 'That a grain of sodium wears {waters} waters, and how much better both carry with their guests, calculated from what was measured. The bars there show how many zeros it is. At the right end there is as much salt as in the water around a brain, one sodium for every {brain} waters, and as many guests in the silicon.', guess: 'Where each water is, and only some are drawn. There are also far too many guests here for so few waters and atoms, so that you find some, salt has a second half that is left out, and an electron would be gone before you saw it.'
     }
