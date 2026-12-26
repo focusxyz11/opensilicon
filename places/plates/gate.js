@@ -63,8 +63,8 @@ export function gate(stage, group, b) {
       clock += dt * (which ? 0.45 : pace);   // the same gate, made of slower switches
       const g = OF(clock), want = [g.a, g.c, g.out];
       was = was.map((v, i) => v + (want[i] - v) * (still ? 1 : 1 - Math.exp(-dt / (which ? 0.3 : 0.09))));
-      [0, 1].forEach(i => { b.tint(strips[i], 'wait', 'work', was[i]); b.tint(wires[i], 'wait', 'moves', was[i]); });
-      out.forEach(o => b.tint(o, 'wait', 'moves', was[2]));
+      [0, 1].forEach(i => { b.tint(strips[i], 'wait', 'work', was[i]); b.tint(wires[i], 'wait', 'work', was[i]); });
+      out.forEach(o => b.tint(o, 'wait', 'work', was[2]));
       b.send();
     },
     spots, door

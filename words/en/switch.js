@@ -89,7 +89,7 @@ export default {
     heat: {
       real: {
         name: 'Heat makes more heat',
-        lead: 'Shut, it still leaks a little. The hotter it is, the more.',
+        lead: 'Each flip leaves heat. Shut, it still leaks, the more the hotter it is.',
         body: [
           "At {hotAt}, the switch we can measure freely, SkyWater's, leaks {hotter} as much as at room temperature.",
           'So heat feeds itself. A hot spot leaks more, and the leaking makes it hotter. A chip has to be cooled well enough to win that race, or be told to slow down.'

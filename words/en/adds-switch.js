@@ -54,8 +54,8 @@ export default {
   keep: {
     store: 'kept: {keepLeft}',
     wire: 'wire: {keepFull}',
-    fast: 'wire: 100%',
     skin: 'skin: {skinNow}',
+    end: 'an end',
     way: 'way: {wayNow}',
     fastWay: 'fast: {size}',
     fastShort: 'fast',
