@@ -3,7 +3,7 @@
 export default {
   rail: 'Package',
   line: 'a chip and its memory, side by side',
-  takes: { much: '{wordNumbers} numbers', of: 'cross the road for one word' },
+  takes: { much: '{wordNumbers} numbers', of: 'cross here for one word' },
   changed: { much: '{wordNumbers} numbers', of: 'for a road of {roadLeft}' },
   down: 'The large chip in its middle',
   levels: {
@@ -12,11 +12,11 @@ export default {
       lead: 'One chip, its memory beside it, and one road between.',
       body: [
         'Think of a block in a city: workshops, tall warehouses beside them, a road between, so that nothing comes from far. Here [[the chip|chip]] does the work, and [[the memory|memory]] is the warehouse, for the chip has hardly any room.',
-        'But [[the road|road]] is too narrow, and the chip waits. For every word, all that the mind has learned has to cross it. Reading takes {wait} of every hundred moments. The sums are soon done: {busy} of its adders are at work. Blue ones work, grey ones wait.',
-        'One way out is used every day. Write many answers at once, and what crosses serves them all: with {answers} at once, that makes {allNow} words a second. But what each has said has to be kept beside the mind, and only {fits} answers fit.',
-        'The other way out is a wider road, now {road}. Its wires run side by side, and when they fill the edge of the chip, the next ones need a layer of their own. In ten years the sums such a chip can do grew {sumsGrew} times, and the road {roadGrew} times.'
+        'But for every word, what the mind has learned has to cross [[the road|road]]. It carries {road}, and reading takes {wait} of every hundred moments. What is left is for the sums and the chip\'s other work, so {busy} of its adders are at work. Blue ones work, grey ones wait.',
+        'One way out is used every day. Write many answers at once, and what crosses serves them all. But what each has said has to be kept beside the mind, and only {fits} answers fit. Now, with {answers}, that makes {allNow} words a second.',
+        'The other way out is a wider road. Its wires run side by side, and when they fill the edge of the chip, the next ones need a layer of their own. In ten years the sums such a chip can do grew {sumsGrew} times, and the road {roadGrew} times.'
       ],
-      turn: 'Widen the road, now {road}, until reading takes less than half of the time. How many words a second is that?',
+      turn: 'Pull the road, now {road}, until reading takes just half of the time. How wide is it then, and what takes the other half?',
       asks: [
         'Why not add the numbers where they lie?',
         'If information weighs nothing, why does moving it cost so much?',
@@ -44,7 +44,7 @@ export default {
     },
     cutaway: {
       name: 'Thin chips, one on another',
-      lead: 'The same package, cut through where memory and chip meet. Lift a chip.',
+      lead: 'The same package, cut where memory and chip meet. Lift a thin chip.',
       body: [
         'At the left stands [[memory]]. What looked like one block is eight chips, each about {chipThin} thin, on one that only passes numbers on. A number comes down [[a wire through them|through]] and into [[the road|road]]. After {wayLong} at the most it goes up into [[the chip|chip]], where everything that calculates lies in [[one thin line|skin]] at the foot.',
         'What costs the most here? Not the part that calculates. For a newer package than this, with two such chips and {packHolds} of memory, Epoch AI estimates about {packCost} to make it. The chips are {packChips} of that, the memory {packMemory}. Most of the rest is for joining them, {packLost} of it for packages spoiled by that, good memory and all.',
@@ -81,15 +81,15 @@ export default {
   },
   labels: {
     memory: 'memory', road: 'the road', chip: 'the chip', blank: 'a blank', skin: 'all that calculates',
-    left: '{holds} left: {stays}', leftAll: '{holds} left in {stacks} like this: {stays}', deep: 'the road, {roadLayers} layers deep'
+    left: '{holds} left: {stays}', cut: 'If they ended here: {holds}, {stays}', cutAll: 'If every stack ended here: {holds}, {stays}', deep: 'the road, {roadLayers} layers deep'
   },
-  said: { fits: 'the mind still has room', lost: 'too little for the mind' },
+  said: { fits: 'the mind still has room', lost: 'too little for the mind', part: '{some} of {all}' },
   does: { off: 'Take it off', back: 'Put it back', lift: 'Lift it, and all above it', close: 'Close the stack' },
   parts: {
     memory: { name: 'memory', line: 'Chips stacked on chips. All that the mind has learned has to fit in here.' },
     road: { name: 'the road', line: 'Thousands of fine wires. Every number for every word comes this way.' },
     chip: { name: 'the chip', line: 'It does the sums. {busy} of its adders are at work.' },
-    memoryOff: { name: 'a stack of memory, off', line: 'What is left: {stacks}, {holds}, and a road of {roadLeft}. {stays}.' },
+    memoryOff: { name: 'a stack of memory, off', line: 'What is left: {stacks}, {holds}, and, of the road, {roadLeft}. {stays}.' },
     blank: { name: 'a blank', line: 'Plain silicon, as high as the memory. It holds no numbers.' },
     silicon: { name: 'the silicon under both', line: 'Only {under} thick. It does no sums: it is there for the wires in it.' },
     board: { name: 'the board', line: '{packSide} wide. It brings the power in, and leads to the rest of the machine.' },
@@ -97,7 +97,7 @@ export default {
     charge: { name: 'small cups of charge', line: 'They help out when the chip suddenly needs more power.' },
     thin: { name: 'one chip of memory', line: '{ofStack}, and about {chipThin} thin. This is the way its numbers take.' },
     topmost: { name: 'the highest chip of memory', line: '{ofStack}, like the others. It is thicker: nothing has to go through it.' },
-    cutOff: { name: 'cut off', line: 'No wire reaches these chips any more.' },
+    cutOff: { name: 'lifted off', line: 'Up here no wire reaches them.' },
     base: { name: 'the lowest chip of the stack', line: 'It remembers nothing. It passes on the numbers of those above.' },
     through: { name: 'wires through the memory', line: 'They run through every chip but the highest.' },
     power: { name: 'copper through the silicon', line: 'It leads from the large bumps up to the chip.' },
