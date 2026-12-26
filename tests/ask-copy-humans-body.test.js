@@ -13,6 +13,7 @@ import looking, { ASKED, CROWD, MIDDLE, NAMES, WIDEST, fits, vaseAt, yoursFor } 
 import scribe, { COPIES, FIRST, LESSONS, NEAR, armsOf, asInput, lineOf, strays } from '../engines/scribe.js';
 import words from '../words/en/questions.js';
 import { hidesAt } from '../questions/humans.js';
+import copy from '../questions/copy.js';
 import { feels } from '../questions/body.js';
 
 test('every way out of these pictures leads to a thing that is there', () => {
@@ -40,6 +41,13 @@ test('five copies: exact bodies write at once and take too much; tighter ones wi
   const few = teach(0.1, 10), many = teach(0.35, 30);
   assert.ok(few.passes && many.passes && many.values.energy < few.values.energy / 5 && many.values.lessons === 3 * few.values.lessons);
   assert.ok(teach(0.1, [5, 10, 5, 10, 5]).passes, 'only those that need them');
+});
+
+test('the few lessons they begin with are too few for any arms, and what is shown is never more than exact copies take', () => {
+  copy.start; const at = (u, v) => runEngine(scribe, copy.input(u, v)), first = copy.input(...copy.start);
+  for (let k = 0; k <= 60; k++) for (const row of [0, 1]) assert.ok(!runEngine(scribe, { ...first, loose: copy.input(k / 60, 0).loose, row }).passes, `${k}: by the arms alone`);
+  for (let k = 0; k <= 60; k++) assert.ok(!at(copy.start[0], k / 60).passes, `${k}: by lessons alone`);
+  assert.ok(first.one > 0 && at(0, 1).values.energy <= 1 + 1e-9);
 });
 
 test('a line drawn by anybody can be met too, and is not met at the start', () => {
