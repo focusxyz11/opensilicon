@@ -178,7 +178,7 @@ export default {
     won: '{score}',
     lost: 'More tries still make it shorter.',
     reads: { tries: 'blind tries', wire: "as long as the idea's wire" },
-    labels: { idea: 'an idea', rule: 'an idea: nearest pin next', run: 'all the way back', dear: 'Short enough, but with too many tries.', over: 'Too many tries, and still not a tenth shorter.', spent: 'The tries are used up. Where are pins hard for the idea?', good: 'The idea is still close. More tries hardly help.', blind: 'blind trying', paid: '{n} tries', wires: "a chip's lowest wires", learned: 'a mind that learns', ran: 'The idea had to go all the way back. What did it not see?', took: '{tries} tries did it. What did the idea not see?' },
+    labels: { idea: 'an idea', rule: 'an idea: nearest pin next', run: 'all the way back', dear: 'Short enough, but with too many tries.', over: 'Too many tries, and still not a tenth shorter.', spent: 'The tries are used up. Which pin would the idea pass by?', good: 'The idea is still close. More tries hardly help.', blind: 'blind trying', paid: '{n} tries', wires: "a chip's lowest wires", learned: 'a mind that learns', ran: 'The idea had to go all the way back. What did it not see?', took: '{tries} tries did it. What did the idea not see?' },
     chip: 'Almost nobody draws the wires of a large chip by hand now. Programs try, measure and try again.',
     ai: 'In 1997 a machine that searched beat the world chess champion. Go, speech and sight went the same way. Rich Sutton called it the bitter lesson.',
     beyond: 'Evolution has no ideas, only time and copies. People have ideas, and little time.',
