@@ -51,5 +51,5 @@ export function whyAt(move) {
   if (k !== 'answers' && rel > SAME && saves < 0.97) says.push(T('saves', { now: n(w.energy), was: num(w0.energy) }));
   const t = together(move), x = v => (v < 9.95 ? v.toFixed(1) : String(Math.round(v)));
   if (t && (t.alone > 1 + SAME || t.here > 1 + SAME)) says.splice(1, 1, T(t.here < 1 + SAME && t.alone > 1 + SAME ? 'onlyAlone' : t.alone < 1 + SAME && t.here > 1 + SAME ? 'onlyWith' : t.here > t.alone ? 'moreWith' : 'lessWith', { alone: x(t.alone), here: x(t.here), by: word(`lab.why.beside.${t.by}`) }));
-  return { ms, was, parts, says };
+  return { ms, was, parts, says, guess: !!w.guess };
 }
