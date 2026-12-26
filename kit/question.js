@@ -9,9 +9,10 @@
 
 import { again as last } from './visit.js';
 import { askedAt } from '../fab/things.js';
-import { QUESTIONS, ADDRESSES, placesOf } from '../lab/atlas.js';
+import { QUESTIONS, find } from '../lab/atlas.js';
+import { raisedBy, splitThing } from '../lab/things.js';
 import { toMade } from './ways.js';
-import { word } from '../words/index.js';
+import { part, word } from '../words/index.js';
 import { runEngine } from '../engines/contract.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -110,7 +111,7 @@ export function createQuestion(host, { onPlace, onBack, layer, visit, onKeep, st
     const why = el('div', 'ask-why'); for (const k of ['chip', 'ai', 'beyond']) { const d = el('div'); d.append(el('h3', '', word(`lab.question.${k}`)), el('p', '', say(k))); why.append(d); }
     const open = el('div', 'ask-open'); open.append(el('span', '', word('lab.question.open')), el('p', '', say('open')));
     const ways = el('div', 'ask-ways'), felt = el('div'), meets = el('div'), b = (text, f) => { const x = el('button', '', text); x.type = 'button'; x.addEventListener('click', f); return x; };
-    felt.append(el('span', '', word('lab.question.met')), ...placesOf(id).map(p => b(word(`${p}.rail`), () => { if (p !== layer()) onPlace(ADDRESSES.find(a => a.place === p).address); show(null); })));
+    felt.append(el('span', '', word('lab.question.met')), ...raisedBy(id).slice(0, 5).map(to => { const { address, id: thing } = splitThing(to), a = find(address), { name } = part(a.place, thing, {}, a.machine), at = word(`${a.place}.rail`); return b(name.includes('{') ? at : `${name}, ${at}`, () => { onPlace(to); show(null); }); }));   // right to the things that raise it, one at a place
     if (!called && askedAt(id).length) felt.append(b(word('lab.question.made'), () => { location.href = toMade(askedAt(id)[0]); }));
     meets.append(el('span', '', word('lab.question.meets')), ...QUESTIONS.find(q => q.id === id).meets.map(q => { const x = b('', () => show(q)); x.append(el('i', '', word(`questions.${q}.ask`))); return x; }));
     ways.append(felt, meets);
