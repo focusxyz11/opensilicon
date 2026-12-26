@@ -15,11 +15,15 @@ const OTHERS = [{ foot: 0.29, belly: 0.29, high: 0.36, neck: 0.2 }, { foot: 0.31
 const PALE = ['#d9d6ce', '#d2cfc7', '#cbc8c0', '#c4c1b9', '#bdbab2', '#b6b3ab', '#afaca5'], hex = h => (h[0] === '#' ? [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)) : h.match(/\d+/g).map(Number)), blend = (a, b, t) => `rgb(${hex(a).map((x, k) => Math.round(mix(x, hex(b)[k], t)))})`, otherOf = turn => (turn % 2 ? OTHERS[(turn >> 1) % 2] : null);
 const madeAt = u => LEAST * (MOST / LEAST) ** u, edgeOf = n => Math.log(n / LEAST) / Math.log(MOST / LEAST);
 const H = hands('humans', { made: 40, people: 1, halo: WIDE, ...MIDDLE, come: 0, lies: -1 }, (u, v, s) => { s.made = madeAt(u); s.people = 1 + 14 * v; s.halo = mix(WIDE, 0.1, v); if (v) s.come = 2; });   // come: what has come forward, 1 the ring, 2 all; lies: where it was found
-const looked = new Set(); let eye = null, rubbed = null, yours = yoursFor();   // what the visitor has looked at, where the ring lies, against the crowd, and where it was just before, in one pull: however fast the hand is, nothing under its way is left out
+const looked = new Set(); let eye = null, rubbed = null, yours = yoursFor();   // what the visitor has looked at, where the ring lies, across in pixels and down in shares of the crowd, which draws up on a narrow page, and where it was just before, in one pull: however fast the hand is, nothing under its way is left out
 const trace = (c, half, x, y, s) => { half.forEach(([w, t], k) => c[k ? 'lineTo' : 'moveTo'](x + w * SLIM * s, y - t * s)); for (let k = half.length - 1; k >= 0; k--) c.lineTo(x - half[k][0] * SLIM * s, y - half[k][1] * s); c.closePath(); };
 const halves = new Map(), halfOf = n => { if (!halves.has(n)) halves.set(n, outline(vaseAt(n)).filter((_, k) => k % 3 === 0)); return halves.get(n); };
 /* where each stands: evenly spread however many there are, so that more of them come in between and none has to move */
 const spot = k => [(0.5 + k * 0.7548776662466927) % 1, (0.5 + k * 0.5698402909980532) % 1];
+/* where the blue one lies among many: somewhere else for another number of them, and on another visit; never at the brim, nor
+   where the ring first is, so that whoever finds it by hand has looked for it */
+const RING = [0.68, 0.4];
+export const hidesAt = (n, turn) => { for (let k = n + Math.floor(scatter(n + 0.37 * turn) * 997); ; k++) { const [a, d] = spot(k); if (Math.hypot(a - RING[0], d - RING[1]) > 0.4 && Math.min(a, 1 - a, d, 1 - d) > 0.08) return k; } };
 let crowd = null, drawn = '', inked = new Set();   // the crowd is drawn once, and again when something in it changes; and which of the looked at are dark in it
 /* what is missing, in the place of the line that says it is not there yet */
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
@@ -38,17 +42,18 @@ export default {
   },
   read: (o, say, i) => ({ reads: [[whole(o.values.left), 'left', o.there && !o.inside], [big(i.made), 'made', i.made < ASKED], [pct(o.values.found, 0), 'found', o.inside && !o.known]], score: null, said: say(o.met ? 'labels.met' : 'labels.all', { n: whole(o.values.unseen - [...looked].filter(k => k < i.made && !o.fits[k]).length) }) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { P, B, lab, c } = g, S = h.s, wide = B.w > 560, n = i.made, x0 = B.x, y0 = B.y + 4, rest = h.ease('rest', S.come > 1 ? 1 : 0, 0.45), sh = wide ? B.h - 54 : mix(B.h * 0.82, B.h * 0.4 - 42, rest * rest * (3 - 2 * rest)), tall = wide ? Math.min(sh * 0.9, 250) : B.h * 0.42, sx = wide ? B.x + B.w - tall * 0.4 - 156 : B.x + B.w * 0.38, sy = wide ? y0 + sh : B.y + B.h + 12, sw = wide ? sx - tall * 0.4 - 60 - B.x : B.w - 8;
+    /* what may help comes when it is needed, and is there only once it can be seen; it is said before anything is laid out, or a
+       finger that lets go, after which no hand moves, would never see it come */
+    const S = h.s, n = i.made, hidden = n >= HIDES; if (hidden && !S.come) S.come = 1; if (S.come === 1 && looked.size && !h.held) S.come = 2;
+    const { P, B, lab, c } = g, wide = B.w > 560, x0 = B.x, y0 = B.y + 4, rest = h.ease('rest', S.come > 1 ? 1 : 0, 0.45), sh = wide ? B.h - 54 : mix(B.h * 0.82, B.h * 0.4 - 42, rest * rest * (3 - 2 * rest)), tall = wide ? Math.min(sh * 0.9, 250) : B.h * 0.42, sx = wide ? B.x + B.w - tall * 0.4 - 156 : B.x + B.w * 0.38, sy = wide ? y0 + sh : B.y + B.h + 12, sw = wide ? sx - tall * 0.4 - 60 - B.x : B.w - 8;
     /* on a narrow page the crowd has all the room until the wish comes, and then draws up for it.
        The floor, as wide as it is pulled; one that fits grows a little into the room of those that fade */
     const SW = [sw * 0.2, sw], xOf = m => x0 + mix(...SW, edgeOf(m)), X = xOf(n), W = X - x0, room = Math.sqrt(W * sh / n), left = Math.max(1, o.values.left), size0 = Math.min(room * 1.4, sh * 0.34), sizeFor = m => clamp(Math.sqrt(W * sh / m), size0, Math.max(size0, 34));
-    /* what may help comes when it is needed, and is there only once it can be seen */
-    const hidden = n >= HIDES; if (hidden && !S.come) S.come = 1; if (S.come === 1 && looked.size && !h.held) S.come = 2;
     const look = S.come > 0 && (hidden || o.met), ring = h.ease('ring', look ? 1 : 0, 0.3);
     readsLater(rest);
     /* before there is a wish to see, every one of them is as good as another; what does not fit it fades as it comes */
     const fade = Math.round(rest * 8) / 8, size = mix(sizeFor(n), sizeFor(left), fade), fit = k => o.fits[k] || S.come < 2;
-    const hides = n + Math.floor(scatter(n) * 997), place = k => { const [a, d] = spot(k !== yours ? k : S.lies >= 0 ? S.lies : hidden ? hides : k), z = (o.fits[k] ? size : mix(size, size0, fade)) * mix(0.8, 1.15, d); return [x0 + z * 0.42 + a * (W - z * 0.84 - 8), y0 + z + d * (sh - z), z, d]; }, share = o.others / left, theirs = k => o.fits[k] && scatter(k) < share;
+    const hides = hidesAt(n, h.turn), place = k => { const [a, d] = spot(k !== yours ? k : S.lies >= 0 ? S.lies : hidden ? hides : k), z = (o.fits[k] ? size : mix(size, size0, fade)) * mix(0.8, 1.15, d); return [x0 + z * 0.42 + a * (W - z * 0.84 - 8), y0 + z + d * (sh - z), z, d]; }, share = o.others / left, theirs = k => o.fits[k] && scatter(k) < share;
     const key = [n, fade, S.come > 1, i.people, i.halo, i.two, ...NAMES.map(k => i[k]), g.W, g.H, Math.round(sh)].join(), D = Math.min(2, devicePixelRatio || 1);
     if (key !== drawn || !crowd) {
       drawn = key; inked = new Set(looked); crowd ??= document.createElement('canvas'); crowd.width = Math.ceil((sw + 40) * D); crowd.height = Math.ceil((sh + 60) * D);
@@ -76,7 +81,7 @@ export default {
     if (seen && hidden && S.lies < 0) S.lies = hides;   // once it is known where it lies, it stays there
     if (!seen && !hidden && o.there) come();
     /* looking: a ring that goes with the hand over all that lies there */
-    const reach = Math.max(wide ? 18 : 14, size * 0.62), keep = ([x, y]) => [clamp(x, x0 + reach, Math.max(x0 + reach, X - reach - 4)), clamp(y, y0 + reach, y0 + sh - reach)], [ex, ey] = keep(eye ? [x0 + eye[0], y0 + eye[1]] : [x0 + W * 0.68, y0 + sh * 0.4]);
+    const reach = Math.max(wide ? 18 : 14, size * 0.62), keep = ([x, y]) => [clamp(x, x0 + reach, Math.max(x0 + reach, X - reach - 4)), clamp(y, y0 + reach, y0 + sh - reach)], [ex, ey] = keep(eye ? [x0 + eye[0], y0 + eye[1] * sh] : [x0 + W * RING[0], y0 + sh * RING[1]]);
     if (h.held !== 'look') rubbed = null;
     g.ring(ex, ey, reach, '#f5f2eb', 6, ring); g.ring(ex, ey, reach, P.accent, 3, ring);
     if (seen) come();   // found: it comes forward, over all the others
@@ -84,7 +89,7 @@ export default {
     if (n < ASKED) { const goal = xOf(ASKED); g.line([[goal, y0], [goal, y0 + sh]], P.accent, 1.2, [3, 6], 0.7); lab(goal, y0 - 20, whole(ASKED), 'c', false, P.accent); }
     const atEdge = ([x, y]) => Math.abs(x - X) <= 8 && y >= y0 && y <= y0 + sh || Math.abs(x - X) <= 24 && Math.abs(y - y0 - sh / 2) <= 23;
     h.hold('edge', { at: [X, y0 + sh / 2], near: atEdge, on: [X - 24, y0 + sh / 2 - 23, 48, 46], by: [sw / 60, 0], to: ([x], s) => { s.made = Math.abs(x - xOf(ASKED)) < 16 ? ASKED : madeAt(clamp((x - x0 - SW[0]) / (SW[1] - SW[0]), 0, 1)); } });
-    if (look) h.hold('look', { at: [ex, ey], on: [x0, y0, W - 6, sh], near: p => !atEdge(p) && p[0] >= x0 && p[0] <= X && p[1] >= y0 && p[1] <= y0 + sh, jumps: true, by: [reach, reach], to: p => { const [x, y] = keep(p), [u, v] = rubbed ?? [x, y], dx = x - u, dy = y - v, dd = dx * dx + dy * dy; rubbed = [x, y]; eye = [x - x0, y - y0]; for (let k = 0; k < n; k++) { if (!fit(k)) continue; const [a, b0, s] = place(k), b = b0 - s * 0.45, t = dd ? clamp(((a - u) * dx + (b - v) * dy) / dd, 0, 1) : 0; if (Math.hypot(a - u - t * dx, b - v - t * dy) < reach) looked.add(k); } } });
+    if (look) h.hold('look', { at: [ex, ey], on: [x0, y0, W - 6, sh], near: p => !atEdge(p) && p[0] >= x0 && p[0] <= X && p[1] >= y0 && p[1] <= y0 + sh, jumps: true, by: [reach, reach], to: p => { const [x, y] = keep(p), [u, v] = rubbed ?? [x, y], dx = x - u, dy = y - v, dd = dx * dx + dy * dy; rubbed = [x, y]; eye = [x - x0, (y - y0) / sh]; for (let k = 0; k < n; k++) { if (!fit(k)) continue; const [a, b0, s] = place(k), b = b0 - s * 0.45, t = dd ? clamp(((a - u) * dx + (b - v) * dy) / dd, 0, 1) : 0; if (Math.hypot(a - u - t * dx, b - v - t * dy) < reach) looked.add(k); } } });
     g.handle([[X, y0], [X, y0 + sh]]);
     /* the people, each a head and shoulders */
     const pw = (sw - 14) / ROW, ph = Math.min(17, pw * 1.08), py = y0 + sh + 40, px = k => x0 + (k + 0.5) * pw + 2, one = (x, tone, a) => { c.save(); c.globalAlpha = a; c.fillStyle = tone; c.beginPath(); c.arc(x, py - ph * 1.25, ph * 0.3, 0, 7); c.roundRect(x - ph * 0.42, py - ph * 0.88, ph * 0.84, ph * 0.88, [ph * 0.4, ph * 0.4, 0, 0]); c.fill(); c.restore(); };
@@ -114,8 +119,9 @@ export default {
     g.line([[sx + (wish.belly + i.halo) * wd, hy], [hx, hy]], P.accent, 1.4, null, 0.6); g.box(hx - 5, hy - 16, 10, 32, P.accent);
     const ly = sy - s - (wide ? 24 : 20), lx = B.x + B.w; lab(sx, ly, say('labels.wish'), 'c', true, P.accent); if (i.two) { g.line([[lx - 142, ly + 8], [lx - 118, ly + 8]], P.ink, 1.6, [2, 5], 0.8); lab(lx, ly, say('labels.theirs'), 'r'); }
     c.restore();
-    /* until they are needed they are not there: nothing else lies under the crowd, or beside it */
-    if (rest < 1) { c.save(); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 1 - rest; c.fillRect(0, y0 + sh + 3, g.W, g.H); if (wide) c.fillRect(x0 + sw + 26, 0, g.W, y0 + sh + 4); c.restore(); }
+    /* until they are needed they are not there: nothing else lies under the crowd */
+    if (rest < 1) { c.save(); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 1 - rest; c.fillRect(0, y0 + sh + 3, g.W, g.H); if (wide) c.fillRect(x0 + sw + 26, 0, g.W, y0 + sh + 4); c.restore();
+      if (wide) { rim(wish, P.quiet, 1.6, null, 0.8 * (1 - rest)); c.save(); c.globalAlpha = 1 - rest; lab(sx, sy - s - 24, say('labels.wish'), 'c'); c.restore(); } }   // only what is wished for stands there from the start, where there is room, grey: it cannot be taken yet
     if (wide) g.line([[x0, sy + 1], [B.x + B.w, sy + 1]], P.ink, 1.5, null, 0.14);
     h.way(x0, B.y - (wide ? 26 : 24), say('labels.shelf'), 'chip/idea.best');
     /* what can be done, once it is there; and which of two wishes is in the way */
