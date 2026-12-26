@@ -5,27 +5,27 @@ import idea from './chip-idea.js';
 export default {
   rail: 'Chip',
   line: 'many blocks on one piece of silicon',
-  takes: { much: '{busy}', of: 'of its calculators at work' },
-  changed: { much: '{busy}', of: 'of the calculators left, at work' },
+  takes: { much: '{busy}', of: 'of its adders at work' },
+  changed: { much: '{busy}', of: 'of the adders left, at work' },
   down: 'One of its thousands of blocks',
   levels: {
     stack: {
       name: 'A city that waits',
-      lead: 'Cream remembers. Grey could calculate, and waits. Blue is at work.',
+      lead: 'Cream remembers. Grey could add, and waits. Blue is at work.',
       body: [
         'A new town is not drawn house by house. A few plans are made, and each is built again and again. A chip is planned like that, for nobody could draw {transistors} switches one by one. Its houses are a few kinds of [[block|blocks]], copied into {cores} cores, in {clusters} clusters.',
-        'Why so many? For one word of an answer {wordSums} sums have to be done, far too many for a single [[calculator|logic]]. So every core of today’s chip is full of them, with only a little [[memory]] in between. Most numbers come in over [[the edge|io]], the orange dots, and the calculators wait. Now {busy} of them are at work.',
-        'Why not keep more of the numbers here? What lies on the chip does not have to come in again for every word. But the chip is full, and memory takes the place of calculators. As it is built, the machine writes {allToday} words a second with {answers}. With {keeps} of memory, {leftNow} of the calculators are left, by our guess, and it writes {allNow}.',
+        'Why so many? For one word of an answer {wordSums} sums have to be done, far too many for a single [[adder|logic]]. So every core of today’s chip is full of them, with only a little [[memory]] in between. Most numbers come in over [[the edge|io]], the orange dots, and the adders wait. Now {busy} of them are at work.',
+        'Why not keep more of the numbers here? What lies on the chip does not have to come in again for every word. But the chip is full, and memory takes the place of adders. As it is built, the machine writes {allToday} words a second with {answers}. With {keeps} of memory, {leftNow} of the adders are left, by our guess, and it writes {allNow}.',
         'It can never gain much, for the mind, all that the AI has learned, is {mindSize}. The rest still comes over the edge. It would take {chipsNow} such chips to hold everything. Some people do build with many chips.'
       ],
-      turn: 'Fill the chip with memory, now {keeps}. Does anybody miss the calculators? Then ask for more answers, now {answers}, and look again.',
+      turn: 'Fill the chip with memory, now {keeps}. Does anybody miss the adders? Then ask for more answers, now {answers}, and look again.',
       asks: [
         'What does one block do?',
         'What does a real one look like?',
         'Could chips hold the whole mind?'
       ],
       keeps: 'The kinds of block a chip has, and how few of them work at once.',
-      guess: 'Where each thing lies, for no floor plan is published; that six tenths of it calculate; and that calculators go from the outside in. How close memory can lie was taken from another maker’s chip.'
+      guess: 'Where each thing lies, for no floor plan is published; that six tenths of it calculate; and that adders go from the outside in. How close memory can lie was taken from another maker’s chip.'
     },
     real: {
       name: 'One chip, and its neighbours',
@@ -72,7 +72,7 @@ export default {
         'A real one waits longer still. A core that asks [[the memory they share|shared]] for a number has it after {askedNear} ticks if it lies near, after {askedFar} if far. That was measured. The wire takes only a small part of it. The rest is crossings and queues.',
         'Lower the voltage, now {supply}, and the way and the add both get cheaper and slower.'
       ],
-      turn: 'Fetch a number from the edge, have it added, and bring it out again, for as little energy as you can. Then have three calculators add it before it goes out. How much more does that take?',
+      turn: 'Fetch a number from the edge, have it added, and bring it out again, for as little energy as you can. Then have three adders add it before it goes out. How much more does that take?',
       asks: [
         'What happens to it when it gets there?',
         'What if it came from outside the chip?',
@@ -128,7 +128,7 @@ export default {
     switchesShort: 'switches × {times}',
     fineShort: 'fine wires × {times}',
     thickestShort: 'thick wires × {times}',
-    logic: 'calculators',
+    logic: 'adders',
     memory: 'memory',
     io: 'the edge',
     shared: 'memory they share',
@@ -162,7 +162,7 @@ export default {
     layerGuess: { name: 'Layer {n} of {of}', line: 'Wires {pitch} apart, ≈ our guess. Drawn {times} times too large now.' },
     coat: { name: 'the coat', line: 'Keeps air and water out.' },
     bumps: { name: 'the bumps', line: 'Power and numbers come in here.' },
-    logic: { name: 'calculators', line: 'Blue while they work. {busy} are at work now.' },
+    logic: { name: 'adders', line: 'Blue while they work. {busy} are at work now.' },
     memory: { name: 'memory', line: 'Close by, quick, and small.' },
     io: { name: 'the edge', line: 'Where numbers come in, and answers go out.' },
     blocks: { name: 'a block', line: 'One of many. Adders here, memory there.' },

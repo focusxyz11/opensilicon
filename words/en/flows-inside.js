@@ -7,7 +7,7 @@ export default {
     lead: 'Pull the numbers into the next group.',
     body: [
       'In today’s machine a number crosses the chip to be used once, at the end of its way. Here the way itself is the work. [[A row of numbers|row]] comes in at one edge and runs to the other, and every strip it passes does something with it.',
-      'The cream strips are [[memory]]. Each gives the piece of the mind that lies in it, just as the numbers come by. The large ones are [[fields of adders|field]], where the two are multiplied and added up. [[In the middle|middle]] stand calculators for whatever else a word needs. Nothing goes to and fro, and nothing has to be brought from outside.',
+      'The cream strips are [[memory]]. Each gives the piece of the mind that lies in it, just as the numbers come by. The large ones are [[fields of adders|field]], where the two are multiplied and added up. [[In the middle|middle]] stand parts for whatever else a word needs. Nothing goes to and fro, and nothing has to be brought from outside.',
       'But there is no other memory. All that this chip knows has to lie on it, and that is {flowHolds}. The mind has {flowMind}. So it takes {chips}. A group of {inGroup} keeps one of the mind’s {groups} layers, and [[the numbers go on|next]] from group to group until they have been through all of them.',
       'Look at [[all the chips|chain]] in front. Only when the last group is done is one word written, and only then can the next one begin. With a single answer one group works, and {flowOthers} chips wait for their turn.',
       'So let more people ask. But [[what an answer has said|said]] has to lie on the chips too, and the mind has taken nearly all there is. That is the odd thing about this machine: it has far more adders than it can use, and to use them it needs still more chips, for their memory.'
@@ -41,7 +41,7 @@ export default {
       row: { name: 'numbers on their way', line: 'Every strip they pass uses them. Pull them along.' },
       said: { name: 'room for the answers', line: 'What {n} have said lies here. It takes {saidTakes} of the memory, and the mind {mindTakes}.' },
       field: { name: 'a field of adders', line: 'In there too, numbers are handed on.' },
-      middle: { name: 'the middle', line: 'Calculators for all that is not multiplying and adding.' },
+      middle: { name: 'the middle', line: 'What does all that is not multiplying and adding.' },
       next: { name: 'the way to the next group', line: 'What is learned here has been used. The next group knows the next layer.' },
       chain: { name: 'group {k} of {groups}', line: 'Its {inGroup} chips keep one layer of the mind. Click to stand there.' }
     },
@@ -57,7 +57,7 @@ export default {
       row: { is: 'The numbers of one answer, side by side. They cross the chip together.', now: 'They are used in every strip, and are never put back.', without: 'All of the chip would stand still, [[memory]] and [[adders|field]] alike.' },
       said: { is: 'What each answer has said so far. For the next word the mind looks back at all of it, so it has to lie at hand.', now: '{n} take {saidTakes} of the memory, and {asked} are asked for. The rest of it is [[the mind|memory]].', without: 'The mind would not know how its own sentence began.', try: 'Ask for more answers until no more fit.' },
       field: { is: 'Hundreds of rows of adders that hand their numbers to each other.', now: 'It works while [[the numbers|row]] are in it, and then waits.', without: 'What [[the memory|memory]] gives would meet nothing.' },
-      middle: { is: 'Calculators for sums of another kind: comparing, rounding, choosing.', now: 'All [[the numbers|row]] that cross the chip come past here.', without: 'The mind could only multiply and add.' },
+      middle: { is: 'Parts for work of another kind: comparing, rounding, choosing.', now: 'All [[the numbers|row]] that cross the chip come past here.', without: 'The mind could only multiply and add.' },
       next: { is: 'Wires from the edge of this chip to the next group.', now: 'Only [[the numbers|row]] of the answer cross. What the mind has learned stays where it is.', without: 'Every chip would know a small piece, and none could finish a word.' },
       chain: { is: 'All {chips} that one mind takes, in groups. The numbers go through them row by row, and turn at the end of each.', now: '{chipsWork} of {chips} are at work, and {chipsWait} wait for [[the numbers|row]].', without: 'With even one group missing, no word would come out at the end.', try: 'Ask for more answers, and look at who gets something to do.' }
     },
