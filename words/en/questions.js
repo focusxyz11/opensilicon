@@ -1,5 +1,5 @@
-/* The big questions, in English. For each: ask, the question itself; stands, why it is one; drag, what the hand does on its picture; dare,
-   the challenge its engine judges, and won, what is said when it is met; reads, what the measures under the picture
+/* The big questions, in English. Who says what is told under them: engines/data/facts.js, topic questions. For each:
+   ask, the question itself; stands, why it is one; drag, what the hand does on its picture; dare, the challenge its engine judges, and won, what is said when it is met; reads, what the measures under the picture
    are; labels, words on the picture; chip, ai, beyond, where else it bites; open, what is still open; guess, what in the
    picture is ours. No answer stands here. {score} is what the visitor reached. */
 
@@ -13,9 +13,9 @@ export default {
     lost: 'Not yet: what is red is missing.',
     reads: { late: 'of {n} are late', clock: 'the clock', energy: "of today's energy" },
     labels: { wafer: 'made of switches, no two alike', early: 'early', late: 'late', tick: 'the tick', goal: '{n}×', gave: '{energy} of the energy, and leaves {copies} chips' },
-    chip: 'A design is checked as if every copy were the same. The factory makes billions of copies that each differ a little, warm up and age.',
-    ai: 'A design written by AI is right only as far as its checks go. The largest AI machines use so many chips that rare faults turn up every day.',
-    beyond: 'Bridges, medicines and laws meet the same gap: a plan that is right on paper, in a world that never matches the paper.',
+    chip: 'On paper every switch is the same. The factory makes billions that each differ a little, and all must wait for the slowest.',
+    ai: 'While Meta trained an AI on 16,384 chips, the work broke off without warning 419 times in 54 days. What is rare for one chip is daily for so many.',
+    beyond: 'A bridge that sways, a medicine that fails, a law that backfires: each was right on paper.',
     open: 'How small can a part be made and still come out as a copy, and not as a one-off?',
     guess: 'How far the copies differ and where the slow ones lie, and how much a higher voltage helps. No factory publishes that.'
   },
@@ -28,9 +28,9 @@ export default {
     lost: 'Not yet. Is it the errors, the energy or the speed?',
     reads: { wrong: 'misread', energy: 'of the energy', pace: 'of the speed' },
     labels: { one: 'read as 1', zero: 'read as 0', wire: 'the wire, as it is', bits: 'the bits, as they are read', beside: 'a neighbour wire', gave: '{energy} energy at {pace} speed' },
-    chip: 'No wire carries a 1. It carries a voltage, shaken by heat, that a circuit agrees to call a 1. Keeping that agreement costs energy billions of times a second.',
-    ai: "AI's sums can live with small errors. So designers ask again how clean a bit has to be.",
-    beyond: 'A medical test, a vote count, a pass mark: wherever something smooth becomes a yes or a no, somebody has drawn a line.',
+    chip: 'No wire carries a 1. It carries a voltage, shaken by heat, that a circuit agrees to call a 1. Lifting it clear of that takes energy.',
+    ai: 'An AI adds up thousands of numbers. One that is a little off hardly shows. How exact must each one be?',
+    beyond: 'A medical test, a speed limit, a pass mark: wherever something smooth becomes a yes or a no, somebody has drawn a line.',
     open: 'If a bit may be a little wrong, who decides how wrong?',
     guess: 'The noise is drawn far larger than on a real wire, so it can be seen, and so is a neighbour\'s pull.'
   },
@@ -43,8 +43,8 @@ export default {
     lost: 'Not yet: the whole is wrong too often.',
     reads: { whole: 'the whole is wrong', part: 'one part is wrong', price: 'plain parts, the price' },
     labels: { better: 'better', more: 'more', tries: '{n} tries', wrong: 'the whole was wrong', counter: 'counter', counters: 'counters', eight: 'a machine of eight chips', carry: 'a vote inside an adder', break: 'Good enough. Now break a part.', miscount: 'Not yet: the counter is wrong too often.', drag: 'Pull the blue dots. Click a part to break it, or the supply to cut it.', one: 'one power supply', supplies: '{n} power supplies', supply: 'the supplies of a machine', gave: 'It took {n} parts, for the price of {price} plain ones' },
-    chip: 'Memory corrects its own flipped bits. A data centre keeps running while machines in it fail every day.',
-    ai: 'A language model is a part that is sometimes wrong, and people now build wholes out of many of them.',
+    chip: 'Memory keeps a few extra bits as a check. When one bit flips, they show which, and it is mended.',
+    ai: 'A language model is sometimes wrong. If it says the same nine times in ten, is it right?',
     beyond: 'Cells die and the body lives. People make mistakes, and together they can decide well, or badly.',
     open: 'What if all the parts are wrong in the same way?',
     guess: 'What better parts and supplies cost, and how often a counter or a supply fails. And that nothing goes wrong where the counters are read.'
@@ -58,9 +58,9 @@ export default {
     lost: 'Too far off, or too calm to count?',
     reads: { matter: 'the river is off', noise: 'of shaking', current: 'of 9 currents' },
     labels: { bits: 'kept as exact bits', matter: 'left to currents that join', gave: '{n} of 9 currents' },
-    chip: 'Every margin and every check is energy spent holding physics back. The smaller the switch, the more it costs.',
-    ai: "AI's sums can be a little wrong and still be useful. That reopens old ideas: light, analog circuits, memory that adds where it sits.",
-    beyond: 'Evolution never built exact logic. Cells compute with whatever their chemistry does.',
+    chip: '0 and 1 are kept far apart in voltage, so that shaking hardly ever mixes them up. Every flip pays for that.',
+    ai: 'Currents that meet in a wire add themselves up. AI can live with small errors, so an old idea is back.',
+    beyond: 'Cells decide with jostling chemistry, and copy their DNA almost without error.',
     open: 'Which answers must be exact, and which only have to be good?',
     guess: 'The eight-bit sum, that both ways feel the same shaking, and how much of it the currents may have in common.'
   },
@@ -89,24 +89,24 @@ export default {
     lost: 'Not yet.',
     reads: { away: 'of the work turned away', energy: 'of the energy', once: 'time built', builds: 'times built' },
     labels: { lost: 'turned away', drag: 'Pull the blue lines. Slide the jump: it may come in any year. Red years fail.', now: 'today', then: 'in {n} years', fixed: 'fixed', fluid: 'fluid', any: 'built for any job', one: 'built for one job', jump: 'the jump', away: 'Not yet: too much work is turned away.', much: 'Not yet: too much energy.', both: 'Not yet: too much work turned away, and too much energy.', years: 'Good so far. But the jump could still come in a red year.', gave: 'It was built {n} times, and took {energy} of the energy' },
-    chip: 'A chip built for one job does it on far less energy, and is useless when the job changes.',
-    ai: "AI's methods change in months, and a chip takes years. Build for today's model and it may be late on arrival.",
-    beyond: 'Instinct and learning. Law and judgement. Skeleton and muscle. Living things move this line when the world changes.',
+    chip: 'A chip for any job spends more energy on being told what to do than on doing it. Built for one, it saves that, but does little else.',
+    ai: 'Methods change in months, a chip takes years: built for today\'s AI, it may be late.',
+    beyond: 'A foal walks within hours. A child takes a year, and learns far more.',
     open: 'Could a machine move its own line while it works?',
-    guess: 'How the work moves, that all the energy is what a machine takes that is all fluid, that a fixed part needs a fiftieth of the energy, and that building one takes as much as half a year of fluid work.'
+    guess: 'How the work moves, that a fixed part needs a fiftieth of the energy of a fluid one, and that building one takes as much as half a year of fluid work. The energy is counted against a machine that is all fluid.'
   },
   efficiency: {
     ask: 'Why does efficiency fuel consumption?',
-    stands: 'Every answer takes less energy each year. All of them together take more.',
+    stands: 'The same answer takes less energy each year. All answers together take more.',
     drag: 'Slide along the line, bend its end, tighten the ring.',
     dare: 'Make an answer four times cheaper, and use less energy in all.',
     won: '{score} Whose hand is on that?',
     lost: 'Not yet.',
     reads: { each: 'energy for each', asked: 'as many answers', total: 'energy in all' },
     labels: { today: 'dashed: all of today\'s energy', more: 'more than today', less: 'less than today', cheaper: 'answers get cheaper', away: 'turned away', dear: 'Less in all. An answer is not cheap enough yet.', much: 'Four times cheaper, but not less in all.', neither: 'Not four times cheaper yet, and not less in all.', price: 'the price of an answer', gaveNone: '{energy} of the energy, because the world asks for less.', gaveAway: '{energy} of the energy, and {away} of those who ask are turned away.', gavePrice: '{energy} of the energy, at {price} of the old price.', both: '{energy} of the energy, at {price} of the old price, with {away} turned away.' },
-    chip: 'A better chip makes each task cheaper, so people find more tasks. So far the growth has won.',
-    ai: 'AI data centres are planned around the power they can get. Do better chips shrink that need, or feed it?',
-    beyond: 'Jevons saw it with coal and steam engines in 1865. It comes back with roads and with light.',
+    chip: 'Each new chip needs less energy for a task, and there are more of them.',
+    ai: 'AI data centres are planned around the power they can get. With better chips, will they ask for less, or do more?',
+    beyond: 'In 1865 Jevons noted it of coal: the better the steam engines, the more of it was burnt.',
     open: 'Is there anything people stop wanting more of once it is nearly free?',
     guess: 'The appetite, and that it is the same at every price. Nobody knows the real one.'
   },
@@ -129,16 +129,16 @@ export default {
     ask: 'If almost anything in nature can compute, what if anything remains beyond computation?',
     stands: 'Dominoes, water and light can all compute. So what can computing not do?',
     drag: 'Slide through 256 rules, flip one of the eight results, or poke a cell.',
-    dare: 'Find a rule that never repeats.',
-    won: 'Nothing has come back. Will it ever?',
+    dare: 'Find a rule that does not repeat in 3,000 rows.',
+    won: 'Nothing has come back in 3,000 rows. How long would you wait?',
     lost: 'This one repeats.',
     reads: { rule: 'the rule', repeats: 'rows, then it repeats', still: 'row, then it stays', never: 'rows, no repeat yet', one: 'cell changed', apart: 'cells changed' },
     labels: { gate: 'the whole rule, a gate with three inputs' },
-    chip: 'A chip is one way to make matter compute, chosen because it is small, fast and can be copied.',
-    ai: 'In 1936 Turing showed that some questions no program can answer. Where a mind stands is open.',
-    beyond: 'Does a cell, a brain or the universe do anything that a simple rule, followed long enough, could not?',
+    chip: 'A chip is one way to make matter compute: small, fast and easily copied.',
+    ai: 'In 1936 Turing showed that some questions about programs no program can always answer. Could an AI? Could you?',
+    beyond: 'Does a cell, a brain or the universe do anything a simple rule, followed long enough, could not?',
     open: 'If the only way to know is to run it, is it still a mystery?',
-    guess: 'Nothing: these are the rules themselves, on a ring of 201 cells. Three thousand rows are tried, and what only repeats is drawn pale.'
+    guess: 'Only that what repeats is drawn pale. The rules are the rules themselves, on a ring of 201 cells, tried for three thousand rows.'
   },
   emergence: {
     ask: 'Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?',
@@ -203,8 +203,8 @@ export default {
   build: {
     ask: 'Can a machine build a machine more complex than itself?',
     stands: 'A factory makes things simpler than itself. What does a seed do?',
-    drag: 'Each machine builds the next. Pull one up: more parts, less care. Click a red part to mend it.',
-    dare: 'Let the sixth have 80 parts, and work. Mend three at most.',
+    drag: 'Each machine builds the next. Pull up for more parts, down for more care. Click red to mend it.',
+    dare: 'Let the sixth have 80 parts or more, and work. Mend three at most.',
     won: '{score} Is the last one only finer, or more?',
     lost: 'Not yet.',
     reads: { works: 'of 6 work', parts: 'parts in the last that works', mended: 'mended by hand' },
@@ -233,15 +233,15 @@ export default {
   body: {
     ask: 'How much of intelligence comes from computation inside, and how much from the body, its materials, its senses and its interaction with the world?',
     stands: 'Pick something up. Did you work out where each finger goes?',
-    drag: 'Pull a hand, a thumb, or the edge.',
+    drag: 'Pull a hand. Feel the edge. Soften the fingers.',
     dare: 'Lift it, and feel at most a third of its edge.',
     won: '{score} Where was the rest of what it needed to know?',
     lost: 'It is too heavy for this grip.',
     reads: { carried: 'of its weight carried', hard: 'pressing too hard', knows: 'of its edge felt' },
-    labels: { words: 'a mind that has only words', expect: 'what the hands expect', crushed: 'It is pressed too hard.', reach: 'Not every finger reaches it.', toomuch: 'It rises, but more than a third was felt.', gave: 'It rises, with {knows} of its edge felt.' },
-    chip: 'A chip is all inside. Most of its energy goes into bringing the world to it, as numbers.',
-    ai: 'A model can say how to tie a knot. A robot hand still finds it hard.',
-    beyond: 'In 2010 a bag of ground coffee, with the air sucked out, picked up a raw egg and a steel spring. It had no senses, and did not know what either was.',
+    labels: { words: 'a mind that has only words', expect: 'what the hands expect', edge: 'feel along its edge', soften: 'soften the fingers', toosoft: 'The fingers are too soft for so light a grip.', crushed: 'It is pressed too hard.', reach: 'Not every finger reaches it.', toomuch: 'It rises, but more than a third was felt.', gave: 'It rises, with {knows} of its edge felt.' },
+    chip: 'A chip touches nothing. The world reaches it as numbers, and fetching one costs more energy than working with it.',
+    ai: 'A model can describe a knot. To tie one, a robot has to feel the string give.',
+    beyond: 'In 2010 a soft bag of ground coffee was pressed onto a raw egg. With its air sucked out it went stiff, and lifted the egg.',
     open: 'If a soft hand needs less thought, did the thought go away, or did it move into the hand?',
     guess: 'The stone, the fruit, the fingers and their limits, and how much one of them can carry.'
   },
