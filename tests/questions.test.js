@@ -36,19 +36,19 @@ test('a wafer: more voltage, or fewer copies, and every wafer another', () => {
 const all = a => asInput(Array(STREAMS).fill(a)), some = (n, a) => asInput(Array.from({ length: STREAMS }, (_, k) => (k < n ? a : 0)));
 
 test('a clean bit: by voltage, by time or by a better line, and what one saves the other pays', () => {
-  const start = { swing: 0.77, line: 0.08, time: 1 };
+  const start = { swing: 0.64, line: 0.14, time: 1 };
   no(signal, start); no(signal, { ...start, line: 0 });
   /* no single pull is enough, and what is wild is not cheap; at full speed, or on half the energy, it can be done */
-  for (let k = 0; k <= 40; k++) { no(signal, { ...start, swing: 0.28 + 0.87 * k / 40 }); no(signal, { ...start, time: 0.7 + 1.3 * k / 40 }); no(signal, { ...start, line: k / 40 - 0.5 }); }
-  ok(signal, { swing: 0.85, line: 0, time: 1 }); ok(signal, { swing: 0.71, line: 0, time: 1.32 });
+  for (let k = 0; k <= 40; k++) { no(signal, { ...start, swing: 0.28 + 0.77 * k / 40 }); no(signal, { ...start, time: 0.7 + 1.3 * k / 40 }); no(signal, { ...start, line: k / 40 - 0.5 }); }
+  ok(signal, { swing: 0.85, line: 0, time: 1 }); ok(signal, { swing: 0.64, line: 0, time: 1.25 });
   /* a line in the middle and nobody beside it is the plain law; half the energy needs twice the time */
   assert.ok(Math.abs(run(signal, { swing: 0.8 }).values.wrong - misread(NOISE / 0.8)) < 1e-12);
   assert.ok(Math.abs(run(signal, { swing: 1, time: 1 }).values.wrong - run(signal, { swing: Math.SQRT1_2, time: 2 }).values.wrong) < 1e-9);
 });
 
 test('a neighbour wire moves the best line off the middle, and more voltage alone does not help against it', () => {
-  const start = { swing: 0.77, line: 0.08, time: 1, gap: 1.3 };
-  no(signal, start); ok(signal, { swing: 0.86, line: 0.045, time: 1, gap: 4 }); ok(signal, { swing: 0.77, line: 0.04, time: 1.32, gap: 3.5 });
+  const start = { swing: 0.64, line: -0.08, time: 1, gap: 1.3 };
+  no(signal, start); ok(signal, { swing: 0.8, line: 0.03, time: 1, gap: 4 }); ok(signal, { swing: 0.8, line: 0.09, time: 1.3 });
   assert.ok(run(signal, { ...start, line: 0.12 }).values.wrong < run(signal, { ...start, line: 0 }).values.wrong);
   assert.ok(run(signal, { swing: 1.5, gap: 1, time: 2 }).values.wrong > run(signal, { swing: 1.5, time: 2 }).values.wrong);
 });
