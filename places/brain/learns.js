@@ -11,9 +11,9 @@ export const learned = build => (stage, group, b) => {
   const { THREE } = stage, tiles = [], words = [], old = new Set(group.children);
   /* the plate of the lab stays as it is; its layers can sink, and its words can be others */
   let sunk = 0;
-  const low = q => q && [q[0], q[1], mix(q[2], -1.6, sunk), mix(q[3], -1.5, sunk), q[4], q[5]], kept = new Map(), lay = new Map();
-  const p = build(stage, group, { ...b, add(tone, ...q) { const n = b.add(tone, ...q); if (tone === 'wait' && q[4] === -14) { tiles.push(n); kept.set(n, q); } if (tone === 'memory' && q[4] === 10.5) { words.push(n); lay.set(n, q); } return n; }, box: n => kept.get(n) ?? b.box(n), set(n, q) { if (kept.has(n)) { kept.set(n, q); b.set(n, low(q)); } else if (!(sunk > 0.5 && words.includes(n))) b.set(n, q); }, tint(n, ...c) { if (!(sunk > 0.5 && words.includes(n))) b.tint(n, ...c); } });
-  const arcs = group.children.filter(m => !old.has(m) && m.geometry?.type === 'TubeGeometry'), all = new THREE.Group(); all.visible = false; group.add(all);
+  const low = q => q && [q[0], q[1], mix(q[2], -1.6, sunk), mix(q[3], -1.5, sunk), q[4], q[5]], kept = new Map(), own = n => sunk > 0.5 && words.includes(n);
+  const p = build(stage, group, { ...b, add(tone, ...q) { const n = b.add(tone, ...q); if (tone === 'wait') { tiles.push(n); kept.set(n, q.length ? q : null); } if (tone === 'memory' && !q.length) words.push(n); return n; }, box: n => kept.get(n) ?? b.box(n), set(n, q) { if (kept.has(n)) { kept.set(n, q); b.set(n, low(q)); } else if (!own(n)) b.set(n, q); }, tint(n, ...c) { if (!own(n)) b.tint(n, ...c); } });
+  const made = group.children.filter(m => !old.has(m)), arcs = made.filter(m => m.geometry?.type === 'TubeGeometry'), prints = made.filter(m => m.isSprite), all = new THREE.Group(); all.visible = false; group.add(all);
   const c = new THREE.Color(), grey = new THREE.Color('#bdb9af'), cream = new THREE.Color(TONES.memory), blue = new THREE.Color(TONES.work), ball = new THREE.Color('#d8d4ca'), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), A = new THREE.Vector3(), B = new THREE.Vector3(), S = new THREE.Vector3(), mid = new THREE.Vector3();
   let rods = null, dots = null, of = null, firm = [], lit = [], seen = '';
   function make(mind) {
@@ -24,9 +24,10 @@ export const learned = build => (stage, group, b) => {
   const spots = p.spots.map(s => s), layers = spots.filter(s => ['layers', 'looks'].includes(s.id)), web = { id: 'small', name: 'small', boxes: [[-46, 46, 0.4, 5, -19.4, 7.4]], at: [-36, 4, -12] };
   return { ...p, spots, update(t, state) {
     const { fit = 0, mind = null, still, dt = 0 } = state.web ?? {}, e = smooth(0, 1, fit);
-    if (Math.abs(e - sunk) > 1e-3 || (e !== sunk && (e === 0 || e === 1))) { sunk = e; for (const n of tiles) b.set(n, low(kept.get(n))); if (e > 0.5 !== !spots.includes(layers[0])) { if (e > 0.5) { for (const s of layers) spots.splice(spots.indexOf(s), 1); spots.unshift(web); } else { spots.splice(spots.indexOf(web), 1); spots.splice(1, 0, ...layers); } } if (e <= 0.5) for (const n of words) { b.set(n, lay.get(n)); b.tint(n, 'memory'); } }
+    if (Math.abs(e - sunk) > 1e-3 || (e !== sunk && (e === 0 || e === 1))) { const was = sunk; sunk = e; for (const n of tiles) b.set(n, low(kept.get(n))); if (e > 0.5 !== !spots.includes(layers[0])) { if (e > 0.5) { for (const s of layers) spots.splice(spots.indexOf(s), 1); spots.unshift(web); } else { spots.splice(spots.indexOf(web), 1); spots.splice(1, 0, ...layers); } } if (e <= 0.5 && was > 0.5) for (const n of words) b.tint(n, 'memory'); }
     p.update(t, state);
-    for (const m of arcs) m.visible = sunk < 0.5;
+    if (sunk >= 0.5) for (const m of arcs) Object.assign(m.material, { opacity: 0, depthWrite: false });   // the plate says anew in every picture how clear they are, and its words too
+    if (sunk > 0.02) for (const m of prints) m.visible = false;
     all.visible = sunk > 0.02 && !!mind; if (!all.visible) { b.send(); return; }
     if (of?.key !== mind.key) { if (rods) { all.remove(rods, dots); rods.dispose(); dots.dispose(); } make(mind); }
     all.position.y = mix(-7, 0, sunk);

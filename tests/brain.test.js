@@ -309,3 +309,14 @@ test('at the Atom what is told is what lies there: no salt, no sodium and no nam
   const today = at(0, {}); assert.equal(today, 1); assert.equal(at(0), 0); assert.equal(c.spots[2].balls.length, 0); const electrons = group.children.filter(m => m.isInstancedMesh).at(-1); for (let i = 0; i < electrons.count; i++) assert.ok(size(electrons, i) < 0.01, 'none goes by itself');
   assert.ok(at(1) > at(0.5) && at(0.5) > at(0.01) && at(0.01) === 1); assert.equal(at(0, {}), today, 'the lab\'s own plate is as it was');
 });
+
+test('where the small mind lies, nothing is left of the plate that it takes the place of; and all of it comes back', () => {
+  const boxes = new Map(), group = new THREE.Group(), b = { add: (tone, ...q) => { boxes.set(boxes.size, { tone, q: q.length ? q : null }); return boxes.size - 1; }, set: (n, q) => { boxes.get(n).q = q; }, box: n => boxes.get(n).q, tint() {}, done() {}, send() {} }, print = new THREE.Sprite(new THREE.SpriteMaterial());
+  const p = learned((stage_, g, b_) => { g.add(print); const q = TODAY[0](stage_, g, b_); return { ...q, update(...a) { print.visible = true; q.update(...a); } }; })(stage, group, b), old = W.borrow.web.old.map(q => q.split(' ')), his = W.borrow.web.his.map(q => q.split(' ')), mind = createLearner({ old, his, seed: 3 });
+  mind.set(0.8, 0, 0); for (let i = 0; i < 40; i++) mind.tick(0.05, false);
+  const high = tone => Math.max(-9, ...[...boxes.values()].filter(v => v.tone === tone && v.q).map(v => v.q[3])), arcs = group.children.filter(m => m.geometry?.type === 'TubeGeometry'), at = fit => p.update(1 + fit, { ...step, still: true, dt: 0.05, web: { fit, mind: mind.state, still: true, dt: 0.05 } });
+  at(0); assert.ok(high('wait') > 5 && print.visible && arcs.length > 3 && arcs.some(m => m.material.opacity > 0.1)); const row = [...boxes.values()].filter(v => v.tone === 'memory').map(v => v.q);
+  at(1); assert.ok(high('wait') < 0, 'the layers of sums lie under the plate'); assert.equal(print.visible, false, 'its words are gone'); assert.ok(arcs.every(m => m.material.opacity === 0));
+  assert.equal([...boxes.values()].filter(v => v.tone === 'memory' && v.q?.[4] === 10.5 && v.q[0] === tabletAt(0)[0] - 4.8).length, 1, 'and the first tablet is the small mind\'s');
+  at(0); at(0); assert.ok(high('wait') > 5 && print.visible); assert.deepEqual([...boxes.values()].filter(v => v.tone === 'memory').map(v => v.q), row);
+});
