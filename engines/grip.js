@@ -13,12 +13,14 @@
    thing's in every case: a fruit is light and is soon crushed, a wet stone has to be pressed more to be carried. After a gripper that is a bag of
    ground coffee, and takes hold of nearly anything without knowing what it is (Brown and others, 2010). */
 
+import { runEngine } from './contract.js';
+
 export const FINGERS = 10, POINTS = 24, SOFT = [0.025, 0.25], SQUEEZE = [-0.15, 0.5], RADII = [0.55, 1.42], LITTLE = 1 / 3, PAD = 0.2, FINDS = 0.35, YIELDS = 0.4;   // PAD: how much fuller the end of the softest is; YIELDS: how far over its limit, of it, a finger that crushes still carries something; FINDS: how far a finger that knows the edge reaches for it; LITTLE: how much of the shape the challenge lets the hand know
 /* most: a finger crushes over it; share: the press that carries as much as one finger can; need: how many of them it takes, of all; waves: its outline, [how many bumps, how high, where] */
 export const KINDS = [
-  { id: 'stone', most: 2.4, share: 0.7, need: 0.8, waves: [[2, 0.2, 0.7], [3, 0.13, 2.6], [4, 0.05, 4.4], [5, 0.04, 1.1]] },
-  { id: 'fruit', most: 1.4, share: 0.35, need: 0.86, waves: [[1, 0.12, 2.6], [2, 0.17, 5.4], [3, 0.08, 1.4]] },
-  { id: 'wet', most: 2.4, share: 0.9, need: 0.8, waves: [[2, 0.13, 3.9], [3, 0.1, 0.4], [4, 0.07, 2.2], [6, 0.03, 1.2]] }
+  { id: 'stone', most: 2.4, share: 0.7, need: 0.8, waves: [[2, 0.2, 5.73], [3, 0.13, 3.86], [4, 0.05, 1.89], [5, 0.04, 1.1]] },
+  { id: 'fruit', most: 1.4, share: 0.35, need: 0.86, waves: [[1, 0.12, 5.11], [2, 0.17, 4.14], [3, 0.08, 2.66]] },
+  { id: 'wet', most: 2.4, share: 0.9, need: 0.8, waves: [[2, 0.13, 2.64], [3, 0.1, 1.66], [4, 0.07, 5.97], [6, 0.03, 3.71]] }
 ];
 export const outlineOf = kind => Array.from({ length: POINTS }, (_, p) => 1 + KINDS[kind].waves.reduce((s, [k, h, at]) => s + h * Math.cos(k * 2 * Math.PI * p / POINTS + at), 0));
 /* the edge in any direction, smooth through its points */
@@ -26,13 +28,13 @@ export function edgeAt(points, a) {
   const x = ((a / (2 * Math.PI)) % 1 + 1) % 1 * POINTS, k = Math.floor(x), t = x - k, [p, q, r, s] = [-1, 0, 1, 2].map(d => points[(k + d + POINTS) % POINTS]);
   return 0.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - s) * t * t + (3 * q - p - 3 * r + s) * t ** 3);
 }
-export const FROM = 1.3 * Math.PI;
+export const FROM = 0.5 * Math.PI;   // at the back, where no thumb lies over it
 /* how well the hand knows the edge in a direction, 1 where it has felt it; under 0 it went the other way round */
 export const feltAt = (a, way) => { const knows = Math.abs(way), one = (((a - FROM) / (2 * Math.PI)) % 1 + 1) % 1, d = way < 0 ? (1 - one) % 1 : one, soft = 0.024; return knows >= 1 ? 1 : knows <= 0 ? 0 : Math.max(0, Math.min(1, (knows - d) / soft)); };
 const NAME = p => `r${p}`;
 export const asInput = points => Object.fromEntries(points.map((r, p) => [NAME(p), r]));
 
-export default {
+const grip = {
   id: 'grip',
   about: 'How much of a thing\'s weight a hand carries, and how many fingers press it too hard, against how soft they are, how hard they close and how well the hand knows its shape',
   source: 'worked out: springs against a fixed outline; the idea after Brown et al., PNAS 107 (2010)',
@@ -52,3 +54,8 @@ export default {
     return { values: { carried, hard }, verdict: passes ? 'It rises, and the hand knows little of it.' : held ? 'It rises, and the hand has to know it well.' : hard ? 'It is pressed too hard.' : 'It is too heavy for this grip.', tradeoffs: ['Soft fingers forgive, and carry less.', 'Closing harder carries more, and crushes sooner.', 'What the hand does not know, its fingers or the thing have to put up with.'], passes, held, fingers, points, round };
   }
 };
+
+export default grip;
+
+/* whether it is for want of stiffness that it is not carried: every finger touches, none presses too hard, and stiffer ones would carry more */
+export const tooSoft = i => { const at = soft => runEngine(grip, { ...i, soft: Math.max(SOFT[0], soft) }), now = at(i.soft); return now.values.carried < 1 && !now.values.hard && now.fingers.every(f => f.is === 'holds') && at(i.soft * 0.85).values.carried > now.values.carried + 1e-6; };

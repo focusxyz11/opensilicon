@@ -1103,6 +1103,38 @@ export const FACTS = [
     value: 'whether a program ever writes a given sign',
     detail: 'What Turing\'s paper of 1936 shows that no program can decide, in the words of a careful reading of it: not the halting problem, which is younger. Said under the question "nature".',
     kind: 'published', source: 'Did Turing prove the undecidability of the halting problem? (2024)', url: 'https://ar5iv.labs.arxiv.org/html/2407.00680', verified: '2026-12-25'
+  },
+  {
+    id: 'package-cost',
+    topic: 'cost',
+    value: 'About $6,400 to make an NVIDIA B200, a newer package: $2,900 for its memory, $900 for its two chips, $1,100 for joining them, $1,000 for those lost when joining fails',
+    detail: "Epoch AI's estimate, between $5,700 and $7,300; the loss alone is between $420 and $1,700, for its maker does not say how often joining fails. When it does, neither the chips nor the memory can be got back. The rest, about $480, is for board, power and trying. Its memory holds 192 GB. Inventing it is not counted. The page with the same estimate has $6,250 at the foot of its table.",
+    kind: 'estimate', source: 'Epoch AI (2025)', published: '2025-12-10', url: 'https://epochai.substack.com/p/nvidias-b200-costs-around-6400-to', verified: '2026-12-25',
+    figures: { all: { value: 6400, unit: '$' }, low: { value: 5700, unit: '$', note: 'epoch.ai/data-insights/b200-cost-breakdown' }, high: { value: 7300, unit: '$', note: 'epoch.ai/data-insights/b200-cost-breakdown' }, memory: { value: 2900, unit: '$' }, chips: { value: 900, unit: '$' }, joining: { value: 1100, unit: '$' }, lost: { value: 1000, unit: '$' }, holds: { value: 192, unit: 'GB' } }
+  },
+  {
+    id: 'package-price',
+    topic: 'cost',
+    value: 'Between $30,000 and $40,000 for a package of the Blackwell kind, and about $10 billion to invent it',
+    detail: "What the head of NVIDIA told CNBC when it was shown, in March 2024; both figures as CNBC reports them. He added that the price is not only for the chip but for all that goes round it. No price list is published. The B200 is one of that kind.",
+    kind: 'claim', source: 'CNBC (2024)', published: '2024-03-19', url: 'https://nbcsandiego.com/news/business/money-report/nvidias-latest-ai-chip-will-cost-more-than-30000-ceo-says/3465447', verified: '2026-12-25',
+    figures: { low: { value: 30000, unit: '$' }, high: { value: 40000, unit: '$' }, inventing: { value: 10, unit: 'billion $' } }
+  },
+  {
+    id: 'reactor-gives',
+    topic: 'energy',
+    value: 'A typical nuclear reactor gives 1 gigawatt',
+    detail: 'The U.S. Department of Energy: "A typical nuclear reactor produces 1 gigawatt of power per plant on average." The 94 in the USA gave 98.4 GW in March 2026 between them, 1.05 each, and ran 91% of the time in 2025, by the Energy Information Administration.',
+    kind: 'reported', source: 'U.S. Department of Energy', url: 'https://www.energy.gov/ne/articles/infographic-how-much-power-does-nuclear-reactor-produce', verified: '2026-12-25',
+    figures: { power: { value: 1, unit: 'GW' } }
+  },
+  {
+    id: 'halls-of-the-world',
+    topic: 'energy',
+    value: 'All data centres of the world took 485 TWh in 2025, and are projected to take 950 TWh in 2030',
+    detail: "The International Energy Agency, Key Questions on Energy and AI, executive summary. All data centres, whatever they do; those made for AI grew by half in 2025, all of them by 17%. 2030 is a projection. The same page: the energy for one task of AI has fallen to a tenth or less each year in recent years, by better programs and better chips.",
+    kind: 'reported', source: 'International Energy Agency (2026)', published: '2026-04-16', url: 'https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary', verified: '2026-12-25',
+    figures: { took: { value: 485, unit: 'TWh' }, year: { value: 2025, unit: 'year' }, will: { value: 950, unit: 'TWh', kind: 'estimate', note: 'a projection' }, then: { value: 2030, unit: 'year' } }
   }
 ];
 

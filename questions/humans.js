@@ -117,7 +117,7 @@ export default {
     /* until they are needed they are not there: nothing else lies under the crowd, or beside it */
     if (rest < 1) { c.save(); c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 1 - rest; c.fillRect(0, y0 + sh + 3, g.W, g.H); if (wide) c.fillRect(x0 + sw + 26, 0, g.W, y0 + sh + 4); c.restore(); }
     if (wide) g.line([[x0, sy + 1], [B.x + B.w, sy + 1]], P.ink, 1.5, null, 0.14);
-    h.way(x0, B.y - (wide ? 26 : 24), say('labels.shelf'), 'mind/larger.chances');
+    h.way(x0, B.y - (wide ? 26 : 24), say('labels.shelf'), 'chip/idea.best');
     /* what can be done, once it is there; and which of two wishes is in the way */
     dragging(say(S.come > 1 ? 'labels.help' : 'drag'));
     if (!o.passes) saying(say(!o.there ? 'labels.unmade' : !o.inside ? (mine ? 'labels.other' : 'labels.shut') : o.known ? 'labels.few' : hidden ? 'lost' : 'labels.among', { n: whole(n) }));

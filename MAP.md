@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 34 addresses built**, 4 machines, 37,426 words, one language, 98 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 34 addresses built**, 4 machines, 37,612 words, one language, 102 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -55,12 +55,12 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 15 sour
 | --- | --- |
 | `whole/stack` | That there are eight, and where one ends and the next begins. Every plate is drawn at a scale of its own. How often a number turns wrong is borrowed from an older memory; what the other machines cost, and which of them would notice, nobody has said. |
 | `mind/stack` | The words, how much each of them is looked at, and that this mind goes wrong as often as the one that was measured. A real one has many more layers. |
-| `mind/larger` | The sentences it learned from are ours. A real one looks back in many ways at once, and what each of them is for is mostly not known. |
-| `machine/stack` | Where things lie. That a meeting takes as long with two as with eight, and that a package’s other work does not get less. |
-| `machine/real` | Where each part stands, how large one package’s own board is, and how its coolers are cut. No plan of it is published. |
-| `package/stack` | How long an answer is, and that all the other work of the chip takes as long however wide the road. Today's speeds come close to measured ones. Nobody has measured the widest roads like this. |
-| `package/real` | The gap, the shape of the chip, how large the silicon under both is, and the frame. The board is an older package's, and which place is the blank one is not published. That a wire keeps its pace when the road gets wider is ours too. |
-| `package/cutaway` | Where the wires through the memory stand and how thick they are, how large the bumps are, and the layers of the board. The stack is put together like an older one, and the large bumps are another maker's. |
+| `mind/larger` | The sentences it learned from are ours. A real one looks back in many ways at once, and what each is for is mostly not known. |
+| `machine/stack` | Where things lie, that two take as long to meet as eight, and that a package’s other work stays the same. |
+| `machine/real` | Where each part stands, how large a package’s own board is, how its coolers are cut. |
+| `package/stack` | How long an answer is, and that the chip's other work takes as long however wide the road. Today's speeds come close to measured ones; the widest roads nobody has measured. |
+| `package/real` | The gap, the shape of the chip, the silicon under both, the frame, and which place is the blank one. The board is an older package's. What a wire takes of the edge, however wide the road, is a sum of our own. |
+| `package/cutaway` | How the wires through the memory, the bumps and the board's layers stand: taken from other packages. What it costs is an estimate too, between $5,700 and $7,300. Its maker does not say. |
 | `chip/stack` | Where each thing lies, for no floor plan is published; that six tenths of it calculate; and that calculators go from the outside in. How close memory can lie was taken from another maker’s chip. |
 | `chip/real` | Where each part lies, and that the chip is square. Its bumps are drawn far too large and too few. |
 | `chip/cutaway` | How thick this chip was left, how its bumps lie, and every layer of wire above the five lowest. What lies between the wires is drawn as plain glass. |
@@ -81,13 +81,13 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 15 sour
 | `switch/stack` | The heights: the whole switch is pressed flat to fit its plate. And which chips stop working when: that is known from an older transistor only, and carried over. |
 | `switch/real` | How far the parts go on out of sight. |
 | `switch/cutaway` | The skin around each sheet: it has no published figure. |
-| `switch/larger` | How many electrons: a few dozen stand for billions. |
+| `switch/larger` | How many electrons: a few dozen stand for the real number. |
 | `switch/idea` | The shape of the hill. The step it comes down by is an exact law, ln 10 × kT/q at 27 °C. |
 | `atom/stack` | That they are all gathered here: a sheet has 120,000 atoms. That a tenth of what the chip may take leaks away. And an electron is not a ball. |
 | `atom/real` | Which way the crystal is turned, how even its edge is, and where the guest sits. |
 | `atom/larger` | That they are all gathered here: the sheet has 120,000 atoms. How an electron wanders, and that it looks like a ball. The fourth bond of each atom, up or down, is left out. |
 | `atom/idea` | How far the two floors overlap in a metal, and that there are as many places up there in every solid as in silicon. Here every seat has a place above it. A real solid has far fewer, so fewer run than you see. Real diamonds and glasses hold more free electrons, for they are never pure. And that heat lowers every step as it does silicon’s. |
-| `machine/real+heat` | How the rest of the box shares what the packages leave, and that it draws the same whatever they do. The package that lies bare is drawn as hot as the others. |
+| `machine/real+heat` | What the rest of the box draws, always the same, and how hot the bare package is. The hall is an average one; the best take less. |
 | `package/real+heat` | How much hotter: no map of its heat is published. The more, the deeper. |
 | `chip/real+heat` | The floor plan, and so where each hot spot lies. |
 | `chip/larger+heat` | The floor plan and the lanes. And the warmth: here it stays for good, in a real chip it is gone at once. |
@@ -109,7 +109,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 15 sour
 | `blocks/larger~adds` | How it is laid out. The times were simulated, not measured. The first bite is slowed down more than the rest, later ones go down four as one, and the numbers are small and whole; real ones have a point in them. |
 | `gate/stack~adds` | How much slower we draw it. |
 | `switch/stack~adds` | How thick and how long. Every factory keeps its recipe to itself. |
-| `switch/cutaway~adds` | That the way is as long as its line is fine, how deep the ends are felt, how much of the load is wire, that a skin has to last ten years, and that a tenth of the store is lost at the start. The vessels are drawn to be read: a real store is far taller, and a wire does not stand upright. |
+| `switch/cutaway~adds` | That the way is as long as its line is fine, how deep the ends are felt, how much of the load is wire, that a skin has to last ten years, and that a tenth of the store is lost at the start. The vessels are drawn to be read: a real store is far taller, and a wire does not stand upright. At a store, the gate is really sunk into the silicon. |
 | `atom/stack~adds` | That there are only two recipes. There are many, and some are being mixed. |
 | `whole/stack~beneath` | That it can be as large as this. Machines like it have been made small, and studied as large ones by calculation. That your line fits as many adders on a square millimeter as today's big chip has. And how warm it gets, which is worked out simply: its package tells how. |
 | `mind/stack~beneath` | That all of its sums can move under the memory. |
@@ -135,20 +135,20 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 15 sour
 
 ## Where each big question waits
 
-- **Why does a perfect design fail in the real world?** `#ask-perfect`, in Chip, Lowest wires
-- **Where does the digital world end and the physical begin?** `#ask-digital`, in Gate, Switch, Atom
-- **How can a whole be more reliable than its parts?** `#ask-whole`, in Machine, Chip
-- **Fight physics to keep logic exact, or let physical law compute?** `#ask-physics`, in Gate, Switch, Atom
-- **Is the ceiling of intelligence fundamentally a geometry problem: packing parts close to communicate, while spreading them apart to stay cool?** `#ask-geometry`, in Package, Chip, Block, Top wires, Wiring
-- **Where should the line fall between fixed structure and fluid adaptation?** `#ask-fluid`, in Block
-- **Why does efficiency fuel consumption?** `#ask-efficiency`, in Machine, Package, Block
-- **What can trust rest on when a system is too complex to inspect or test?** `#ask-trust`, in Mind, Chip, Wiring
-- **If almost anything in nature can compute, what if anything remains beyond computation?** `#ask-nature`, in Switch, Atom
-- **Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?** `#ask-emergence`, in Mind, Wiring, Lowest wires, Gate
-- **What will be the next Moore's law?** `#ask-moore`, in Package, Top wires, Switch
-- **Why does more computing keep beating cleverer ideas of human design, and will it always?** `#ask-compute`, in Machine, Lowest wires
-- **How do the timescales of computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?** `#ask-time`, in Package, Block
-- **Can a machine build a machine more complex than itself?** `#ask-build`, in Wiring, Atom
+- **Why does a perfect design fail in the real world?** `#ask-perfect`, in Chip, Atom
+- **Where does the digital world end and the physical begin?** `#ask-digital`, in Top wires, Gate, Switch, Atom
+- **How can a whole be more reliable than its parts?** `#ask-whole`, in Machine, Block
+- **Fight physics to keep logic exact, or let physical law compute?** `#ask-physics`, in Switch, Atom
+- **Is the ceiling of intelligence fundamentally a geometry problem: packing parts close to communicate, while spreading them apart to stay cool?** `#ask-geometry`, in Package, Block, Top wires, Wiring
+- **Where should the line fall between fixed structure and fluid adaptation?** `#ask-fluid`, in Chip
+- **Why does efficiency fuel consumption?** `#ask-efficiency`, in Machine, Chip, Block, Lowest wires
+- **What can trust rest on when a system is too complex to inspect or test?** `#ask-trust`, in Mind
+- **If almost anything in nature can compute, what if anything remains beyond computation?** `#ask-nature`, in Gate, Atom
+- **Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?** `#ask-emergence`, in Wiring
+- **What will be the next Moore's law?** `#ask-moore`, in Package, Switch
+- **Why does more computing keep beating cleverer ideas of human design, and will it always?** `#ask-compute`, in Mind, Lowest wires
+- **How do the timescales of computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?** `#ask-time`, in Machine, Package
+- **Can a machine build a machine more complex than itself?** `#ask-build`, in Chip
 - **To think efficiently as a brain, must a machine give up the power to copy its mind?** `#ask-copy`, in Mind, Gate
-- **How much of intelligence comes from computation inside, and how much from the body, its materials, its senses and its interaction with the world?** `#ask-body`, in Machine, Lowest wires
-- **When AI makes generating options free and tools spread to everyone, what can only humans bring, alone and together?** `#ask-humans`, in Mind, Top wires
+- **How much of intelligence comes from computation inside, and how much from the body, its materials, its senses and its interaction with the world?** `#ask-body`, in Machine
+- **When AI makes generating options free and tools spread to everyone, what can only humans bring, alone and together?** `#ask-humans`, in Mind
