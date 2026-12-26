@@ -34,10 +34,10 @@ export function createMind(stage, kit) {
   let table = tables[0], lay = null, px = 9, high = 0, small = false, roll = Math.random;
   /* the words so far and which are covered up; what the mind makes of them; and what is seen of that, on its way there */
   let row = [...FIRST], covered = Array(BACK).fill(false), mind = null, chances = null, daring = 1, bits = 16, finer = null;   // finer: the word it would most likely have said with the numbers it learned, and its place on the strip
-  const seen = { looks: Array(BACK).fill(0), there: Array(BACK).fill(1), dips: Array(BACK).fill(0), chances: new Float64Array(N), up: new Float64Array(N).fill(1), finer: [0, 0, 0] };   // finer: where its bar begins and ends, and how much of it is there
+  const seen = { looks: Array(BACK).fill(0), there: Array(BACK).fill(1), dips: Array(BACK).fill(0), down: Array(BACK).fill(0), chances: new Float64Array(N), up: new Float64Array(N).fill(1), finer: [0, 0, 0] };   // finer: where its bar begins and ends, and how much of it is there; down: how far a word has gone into the table
   /* one word being chosen: which step it is at and for how long, where the ball falls (u) and on what. mine: a hand has touched it */
   let step = -1, since = 0, u = 0.5, falls = 0, how = 0, said = null, alone = 0, mine = false, hurry = 1, after = null, reach = 1, begun = false, meant = false;   // meant: a hand has said which word
-  let itself = false, over = Infinity, moved = Infinity, apart = 0;   // itself: this word nobody asked for; over, moved: seconds since the pointer was over the table, and since the row moved by itself; apart: how far the older words have stepped aside for the next one, looked at closely
+  let itself = false, over = Infinity, moved = Infinity;   // itself: this word nobody asked for; over, moved: seconds since the pointer was over the table, and since the row moved by itself
 
   const think = () => { mind = thinks(row, covered, keptIn(bits)); }, lays = () => { chances = chancesOf(mind.sums, daring); finer = bits < 16 ? wouldSay() : null; };
   const wouldSay = () => { const c = chancesOf(thinks(row, covered).sums, daring), word = c.indexOf(Math.max(...c)), from = c.slice(0, word).reduce((a, v) => a + v, 0); return { word, at: [from, from + c[word]] }; };
@@ -102,9 +102,9 @@ export function createMind(stage, kit) {
 
     /* the row, moving up by one when a word has come */
     const shift = at === 'shift' ? smooth(0, 1, s) : 0;
-    apart += ((close === 'next' && !small ? 1 : 0) - apart) * ease(0.2);
+    const gone = small ? 0 : { next: LAST - 2, words: 1, looks: 1, chances: 2 }[close] ?? 0;   // how many of the oldest go down into the table, so that a row looked at from close by does not run on under the list of layers
     for (let i = 0; i < BACK; i++) {
-      const [a, z] = lay.at(i), [c, w] = lay.at(i - 1), off = i ? 1 : 1 - smooth(0.1, 0.8, shift), t = seen.there[i], down = i < LAST - 2 ? apart : 0;   // down: into the table, so that a row looked at from close by does not run on under the list of layers
+      const [a, z] = lay.at(i), [c, w] = lay.at(i - 1), off = i ? 1 : 1 - smooth(0.1, 0.8, shift), t = seen.there[i], down = seen.down[i] += ((i < gone ? 1 : 0) - seen.down[i]) * ease(0.2);
       /* on a phone one of them goes up to the older row: through the lane between the two, so that it crosses no other */
       const up = small && i === 5, x = !i ? a - 3 * shift : mix(a, c, up ? smooth(0.05, 0.75, shift) : shift), deep = !i ? z : up ? mix(z, w, 0.5 * (smooth(0, 0.3, shift) + smooth(0.6, 1, shift))) : mix(z, w, shift);
       put(tiles[i], [x, off < 0.2 ? -9 : TOP + 0.02 + (up ? Math.sin(Math.PI * shift) * 1.5 : 0) - 0.55 * Math.sin(Math.PI * Math.min(1, seen.dips[i])) - 1.1 * TILE[1] * down, deep], [off, mix(0.3, 1, t) * off, off], tone.word, tone.wait, 1 - t);
@@ -140,7 +140,7 @@ export function createMind(stage, kit) {
     return { by: 1, span: v.span / wider, center: v.center, tilt: v.tilt, turn: v.turn, aside: v.aside, alone: true, bent: true, turns: 0.3 };
   }
 
-  const { telling, labels, pick: find, spots } = createNames(() => ({ row, apart, covered, mind, chances, bits, finer, seen, said, falls, step: id(), share: share(), reach, lay, small, px, high, mine, visible: group.visible }), { stage, tiles, looks, middle, piece, turn, cover, throws, say });
+  const { telling, labels, pick: find, spots } = createNames(() => ({ row, covered, mind, chances, bits, finer, seen, said, falls, step: id(), share: share(), reach, lay, small, px, high, mine, visible: group.visible }), { stage, tiles, looks, middle, piece, turn, cover, throws, say });
 
   /* asked again and again for as long as the pointer is on the picture. Over the table, a ball that nobody threw is taken back */
   function pick(o, d, v) {
