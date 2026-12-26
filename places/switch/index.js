@@ -73,7 +73,7 @@ export function createSwitch(stage, kit) {
   /* the hill of Idea: a paper slab whose top is the energy an electron needs at each place
      along the current; dashed, how it stands with the gate off; and the gate, now a block that presses it down */
   const XS = Array.from({ length: 129 }, (_, i) => -80 + i * 1.25);
-  const slab = marks.profile(group, XS, SLAB), offLine = marks.line(group, XS, 0.26, 0.1, i => i % 6 < 4), plunger = marks.block(group);
+  const slab = marks.profile(group, XS, SLAB), offLine = marks.line(group, XS, 0.26, 0.1, i => Math.abs(XS[i]) < 24 && i % 6 < 4), plunger = marks.block(group);
 
   /* Idea has no size, so the source and the drain are given room: beyond the gate, lengths are drawn 1.9 times */
   const wide = x => Math.sign(x) * (Math.abs(x) <= geo.reach ? Math.abs(x) : geo.reach + (Math.abs(x) - geo.reach) * 1.9);
@@ -253,7 +253,7 @@ export function createSwitch(stage, kit) {
     plunger.visible = hillShow > 0.01;
     if (plunger.visible) {
       const grow = smooth(0.4, 1, melt);
-      offLine.set(x => hillY(x, HILL_OFF, grow), hillShow * 0.4);
+      offLine.set(x => hillY(x, HILL_OFF, grow), hillShow * 0.65 * smooth(0.2, 1.2, HILL_OFF - hill));   // only once it has come down
       const y0 = crest = hillY(0, hill, grow), s = sizes(1);
       const from = [(s.sheetsTop + s.gateTop) / 2 + s.oxide / 2, s.gateTop - s.sheetsTop - s.oxide];
       const h = mix(from[1], 16, grow), yc = mix(from[0], y0 + 0.4 + h / 2, grow);
