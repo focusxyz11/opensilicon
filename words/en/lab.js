@@ -1,7 +1,8 @@
 /* The words every place shares, in English: the questions, the levels and the frame. Strings only. */
+import cases from './cases.js';
 import needs from './needs.js';
 export default {
-  needs,
+  needs, cases,
   sources: {
     'power-from-behind': 'What came of bringing the power in through the back of the silicon: Intel says it of a test chip of its own.',
     sky: "Currents, and how much switches differ: SkyWater's open 130 nm transistor, modelled in ngspice. No open model exists for a 2 nm one.",

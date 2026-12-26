@@ -6,7 +6,7 @@
    looks back, its layers light up one by one, the next word comes down and lies there to be read; then the row moves up by one, and the next is worked out.
    Rounded numbers let it say another word now and then: for each word there is one, chosen beforehand, and `other` says when its turn is, as often as was
    measured (engines/fine.js), every eighth or so at 2 bits. The same words at the same places every time, and a finer mind never misses where a coarser one does not.
-   Such a word has a line under it. The words are drawn in the picture, on their tiles, all as large as lets the widest fit, and only where the plate lies open alone.
+   Where something is wrong with the machine one word of the text is another (strange; lab/cases.js). Such a word has a line under it. The words are drawn in the picture, on their tiles, all as large as lets the widest fit, and only where the plate lies open alone.
    On a phone there are fewer columns and wider tiles, so that the words can be read there too. */
 
 import { INK } from '../../kit/styles.js';
@@ -109,7 +109,7 @@ export function mind(stage, group, b) {
   layOut(layNow());
   const thirds = [-11.6, 11.6];   // between two columns, on a wide page and on a phone
   return {
-    update(t, { set: { bits = 16 } = {}, need = null, dt = 0, still } = {}) {
+    update(t, { set: { bits = 16 } = {}, need = null, strange = false, dt = 0, still } = {}) {
       if (lay !== layNow()) layOut(layNow());
       const to = hand ?? bits / 16;
       if (thick !== to) { thick += (to - thick) * (still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / (hand === null ? 0.24 : 0.05))); if (Math.abs(to - thick) < 1e-3) thick = to; lie(thick); }
@@ -123,7 +123,7 @@ export function mind(stage, group, b) {
       const out = still ? 1 : smooth(0.7, 0.84, u), high = (now - 0.5) * (1 - out);
       print.ease(soft);
       lies.slice(0, lay.n).forEach((l, j) => {
-        const n = beat + j, is = other(n, bits), key = TEXT[n % TEXT.length], at = x(j) - (j ? lay.step : 3) * up, z = 14 + (j === i ? lay.out * (1 - up) : 0), y = j === i ? high : 0, tall = j ? 2.2 : 2.2 * (1 - smooth(0.1, 0.9, up)), there = j < i || still || u > 0.7;
+        const n = beat + j, is = other(n, bits) || (strange && n % TEXT.length === 6), key = TEXT[n % TEXT.length], at = x(j) - (j ? lay.step : 3) * up, z = 14 + (j === i ? lay.out * (1 - up) : 0), y = j === i ? high : 0, tall = j ? 2.2 : 2.2 * (1 - smooth(0.1, 0.9, up)), there = j < i || still || u > 0.7;
         if (l.n !== n) Object.assign(l, { n, is: l.n < 0 ? is : lies[j + 1]?.is ?? is, w: 1 });
         l.w += ((l.is === is ? 1 : 0) - l.w) * soft; if (l.is !== is && l.w < 0.05) l.is = is;   // under the hand a word gives way to the other one
         b.set(words[j], there && tall > 0.02 ? [at - lay.half, at + lay.half, y, y + tall, z - 3.5, z + 3.5] : null);

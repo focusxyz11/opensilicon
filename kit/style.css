@@ -175,6 +175,10 @@ body.changing .trouble, body.changing .acts, body.changing .made-as { opacity: 0
 .calls { position: absolute; left: 50%; top: 40px; translate: -50% 0; width: min(760px, calc(100% - 80px)); padding: 6px 20px 8px; text-align: center; pointer-events: none; opacity: calc(var(--said, 1) * (1 - var(--read, 0) * 2)); }
 .calls .for { font-weight: 600; font-size: 15.5px; } .calls .asks li { font-size: 27px; } .calls.met .for { color: var(--accent-ink); }
 .needs .share { margin: 0 9px; }
+/* something is wrong with a machine: one thing to measure under the name of the layer, and what was read (kit/probe.js) */
+.probe[hidden], .probe [hidden], .now.probing .lead { display: none; } .probe { margin-top: 10px; } .probe p { margin: 0 auto 8px; max-width: 34em; font-size: 17px; line-height: 1.45; text-wrap: balance; } .probe .odd { color: var(--heat-ink, var(--heat)); font-weight: 600; } .probe .probe-did { font-size: 16px; }
+body.ill:not(.near) .control { height: 0; min-height: 0 !important; overflow: hidden; visibility: hidden; }   /* nothing races while one looks; its place is still measured */
+ body.ill .spine-take.open b { color: var(--quiet); font-size: 16px; } body.ill .spine .odd b { color: var(--heat); } @media (max-width: 900px) { body.ill .spine-name.odd b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; } } body.ill .spine-name.open { opacity: 0.62; }
 body:is(.asked, .asking, .near) .calls { visibility: hidden; }
 .telling { margin: 6px auto 0; font-size: 15.5px; color: var(--quiet); text-wrap: balance; }
 .telling b { font-weight: 600; color: var(--ink); }

@@ -33,7 +33,7 @@ export const between = (a, b) => LAYERS.map((p, i) => i).filter(i => MACHINES[a]
 export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brain/app.js
   const { THREE, scene } = stage, group = new THREE.Group();
   scene.add(group);
-  /* the plates themselves: a sheet with round corners, and under its front edge a line that says where the problem is */
+  /* the plates themselves: a sheet, and under its front edge a line where the problem is */
   const shape = new THREE.Shape(), rx = X + 3.4, rz = Z + 3.4, r = 3;
   shape.moveTo(-rx + r, -rz); shape.lineTo(rx - r, -rz); shape.quadraticCurveTo(rx, -rz, rx, -rz + r); shape.lineTo(rx, rz - r); shape.quadraticCurveTo(rx, rz, rx - r, rz); shape.lineTo(-rx + r, rz); shape.quadraticCurveTo(-rx, rz, -rx, rz - r); shape.lineTo(-rx, -rz + r); shape.quadraticCurveTo(-rx, -rz, -rx + r, -rz);
   const slab = (thick, bevel) => { const g = new THREE.ExtrudeGeometry(shape, { depth: thick - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 3, curveSegments: 8 }); g.rotateX(-Math.PI / 2); g.translate(0, bevel, 0); return g; };
@@ -104,10 +104,10 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
         l.mesh.material.opacity = show * 0.86 * frame;
       });
     },
-    /* the two corners of a plate its names stand beside */
+    /* the two corners its names stand beside */
     cornersOf: i => [corner(i, -1, 1), corner(i, 1, -1)],
     edgeOf: i => corner(i, 1, -1, 0),   // its right corner, at rest
-    /* which plate is drawn toward the visitor, or which ones, or null */
+    /* which plates are drawn toward the visitor, or null */
     point(i, by = 5) { over = i === null ? [] : [i].flat(); far = by; },
     /* one step in time. pace: for each layer how fast its clock goes, 0 to 1; linked: { i, show, grow }, the link that
        shows, how much, and how far its frame has grown, or null; of: every list of plates that will be shown now; troubles: in
@@ -143,9 +143,10 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
       }
       return best;
     },
-    /* the names on an open plate: { id, name or door, at } */
+    /* names on an open plate: { id, name or door, at } */
     names: i => plate(i).spots.concat(plate(i).beside ?? []).filter(s => (s.name || s.door) && s.at).map(s => ({ ...s, at: [s.at[0], s.at[1] + yOf(i), s.at[2]] })),
-    /* and all its things, where they lie (kit/things.js); now: for one that changes */
-    spots: i => plate(i).spots.map(s => ({ ...s, at: [s.at[0], s.at[1] + yOf(i), s.at[2]], boxes: s.boxes?.map(b => up(b, i)), ...(s.now && { now: () => s.now().map(b => up(b, i)) }), balls: s.balls?.map(([x, y, z, r]) => [x, y + yOf(i), z, r]) }))
+    /* and all its things (kit/things.js); now: for one that changes */
+    spots: i => plate(i).spots.map(s => ({ ...s, at: [s.at[0], s.at[1] + yOf(i), s.at[2]], boxes: s.boxes?.map(b => up(b, i)), ...(s.now && { now: () => s.now().map(b => up(b, i)) }), balls: s.balls?.map(([x, y, z, r]) => [x, y + yOf(i), z, r]) })),
+    lie: (i, list = plate(i).one()) => list.map(b => up(b, i))   // or one of many
   };
 }

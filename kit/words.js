@@ -19,6 +19,7 @@
    why, is said under the words that are read (kit/did.js), and the numbers that changed with it are lit for a moment. */
 
 import { createNeed } from './need.js';
+import { createProbe } from './probe.js';
 import { createDid } from './did.js';
 import { find, asksOf, FINDINGS, LAYERS, MACHINES, MADE, PLACES, HOME, STACK } from '../lab/atlas.js';
 import { linksOf, splitThing, thingsAt } from '../lab/things.js';
@@ -92,7 +93,7 @@ const standingOf = a => [word(`lab.levels.${a.level}.name`), ...(a.follow ? [wor
 
 /* onPull(k, value): a number was pulled. onGo(address): go there, while looking. onRead(on). onName(id): light a thing. onThing(to): close to a thing, or, if it is close already, back from it.
    onFollow(): follow, or let go. onTrouble(): to the layer where the problem is; onPart(layer): to the one where a part of the time is spent. onNeed(what): take up what somebody needs, leave it, or the next one (lab/needs.js). onWithout(): a world without it. onPutBack(k): what that slider changed is as it was. onAsItWas(machine, layer): a layer of it as it was before a hand, or with none all of it, and the work too. whither(): the address one is at, or on the way to. onAct(act): what a click on a thing does (kit/things.js). onMachine(i): the same layer in another machine; onEye(i or null): it is pointed at. onStep(i): to a layer; onOver(i or null): its row in the contents is pointed at. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
-export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onFewer, onPart, onNeed, onWithout, onPutBack, onAsItWas, whither, onAct, onMachine, onEye, onStep, onOver, onLeave, visit, onKeep, linkTo, asItCame }) {
+export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onFewer, onPart, onNeed, onLook, onMend, onWithout, onPutBack, onAsItWas, whither, onAct, onMachine, onEye, onStep, onOver, onLeave, visit, onKeep, linkTo, asItCame }) {
   const button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
   /* the caption: what may be trusted opens above it */
   const top = el('header', 'caption'), level = el('p', 'level-line'), stands = el('span', 'stands'), levelAt = el('b'), levelName = el('b'), levelQ = el('span'), trust = button('trust', '', () => { const on = keeps.classList.toggle('on'); trust.setAttribute('aria-expanded', on); }), keeps = el('p', 'keeps');
@@ -125,7 +126,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   const did = createDid(onPart);   // what the last move did
   const mineIs = el('p', 'lead mine-is'); mineIs.hidden = true;
   const needs = createNeed((what, b, e) => (what === 'send' ? send(b, e) : onNeed(what))); host.append(needs.layer);   // whoever needs a machine (lab/needs.js)
-  now.append(name, lead, mineIs, did.e, needs.home);
+  const probe = createProbe({ onLook, onMend });   // what can be measured here, while something is wrong (lab/cases.js)
+  now.append(name, lead, mineIs, did.e, needs.home, probe.e);
   const clock = el('p', 'clock'), clockDot = el('i'), clockWords = el('span');
   clock.append(clockDot, clockWords);
   telling.hidden = true;
@@ -453,6 +455,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     },
     /* who needs a machine, { who } and, once it is taken up, how this one serves them, { met, asks }: at the whole stack, and at a layer; or null */
     need(home, layer) { needs.tell(home, layer); now.classList.toggle('comes', !!home); },
+    probe(d) { probe.tell(d); now.classList.toggle('probing', !!d); },
     /* what is said to whoever does not see it: the name of what is in view, and how the machine serves somebody (kit/keys.js) */
     heard: () => ({ where: [levelAt.textContent, name.textContent].filter((t, i, all) => t && all.indexOf(t) === i).join(': '), need: needs.said() }),
     /* what the last move did (lab/why.js), or null. While it stands under the picture, it takes the place of what is always said here; on the page it stands under the

@@ -61,6 +61,8 @@ export function block(stage, group, b) {
   let beat = -1, row = 0, nth = 0;   // nth: how many times the row that is open has been read
   const back = wayOf([[0, 0, 12.8], [0, 0, 15.7]]);
   return {
+    /* one of its many adders, where all of them are seen */
+    one: () => { const g = adderAt(Math.floor(MOST * 0.7), now); return [[g.x, g.x + g.wide, Y, Y + 5.4, -14.5, 13]]; },
     update(t, { set = {}, dt = 0, still }) {
       const want = set.serves ?? 1, answers = set.answers ?? 1;
       if (want !== now && turn >= 1) { old = now; now = want; turn = still ? 1 : 0; put(); }

@@ -1,0 +1,28 @@
+/* Machines with something wrong in them (lab/cases.js), in English. do: what is measured at a layer; fine: what is read there when all is well. Of each case:
+   comes, take: how somebody brings it; then, at each layer where something is odd, what is read, and its note for the column at the whole stack. */
+export default {
+  usual: 'as usual', open: 'not looked at', looking: 'Looking …', anywhere: 'It can have begun at any layer.',
+  strange: '≈ {n} in 100 are strange', right: 'as they should be', fast: 'as fast as ever', asEver: '≈ {v} a second',
+  done: { none: 'Done, and nothing has changed: {n} words in 100 are still strange.', met: 'Its work goes to other adders now, and the words are right again.', why: 'But what made it late?' },
+  repair: { bits: 'Load the mind anew', air: 'Clean its filters', joint: 'New paste under the cooler', worn: 'Give its work to other adders' },
+  keeps: 'What each layer would show, and what each repair would do, by the law that judges every machine here.',
+  guess: 'How late the worn adder is, and how often it is wrong then. Google found a few such chips among several thousand machines (Hochschild and others, 2021). The strange word is drawn more often than it comes.',
+  look: {
+    mind: { do: 'Ask it the same thing twice', fine: 'The same question, and the same answer.' },
+    machine: { do: 'Look at its air and its power', fine: 'All {supplies} supplies are on, and the air goes out {out} warmer than it came in.' },
+    package: { do: 'See what it draws', fine: '{watts}, as on any other day. And its memory holds what was learned.' },
+    chip: { do: 'Feel how warm it is', fine: '{warm}, and at its full pace.' },
+    blocks: { do: 'Give every adder a sum you know', fine: 'All of them are right.' },
+    gate: { do: 'Time the gates', fine: 'All of them are in time.' },
+    switch: { do: 'See when the switches open', fine: 'All of them open together.' },
+    atom: { do: 'Count the guests', fine: 'As many as there should be, and of the right kind.' }
+  },
+  late: {
+    comes: "The night nurse's machine has begun to write strange words.", take: 'Look into it', want: 'the right words',
+    has: 'The night nurse can trust her machine again.', thanks: 'For weeks nobody had noticed. She had.',
+    mind: { says: 'The same question, and another answer. Nothing was changed in between.', note: 'answers twice' },
+    blocks: { says: 'One of them is wrong now and then, and does not say so.', note: 'one adder fails' },
+    gate: { says: 'In one adder they are {later} late, and the next beat does not wait.', note: '{later} late' },
+    switch: { says: 'In one adder they open {behind} later than everywhere else. They are worn.', note: 'some are worn' }
+  }
+};
