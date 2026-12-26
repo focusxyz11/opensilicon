@@ -128,7 +128,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
     },
     grip: i => plate(i).grip,
     timeOf: i => layers[i].t,
-    /* what lies under the pointer: a plate of the pile, or a part of the one plate that is open: { plate } or { spot, at } */
+    /* what lies under the pointer: a plate of the pile, or a part of the open one: { t, plate } or { t, spot } */
     pick(o, d, open, at) {
       if (open < 0.5) {
         let best = null;
@@ -136,16 +136,16 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
         return best;
       }
       const p = plate(at), from = [o[0], o[1] - yOf(at), o[2]];
-      let best = null;
+      let best = null, least = Infinity;
       for (const s of p.spots) {
-        const hit = s.hit ? s.hit(from, d) : s.balls ? Math.min(...s.balls.map(q => near(q, from, d))) : first(from, d, s.boxes)?.t ?? Infinity;
-        if (hit < (best?.t ?? Infinity) - (s.door ? 6 : 0)) best = { t: hit, spot: s };   // what leads on is found first
+        const one = s.boxes && first(from, d, s.boxes), t = s.hit ? s.hit(from, d) : s.balls ? Math.min(...s.balls.map(q => near(q, from, d))) : one?.t ?? Infinity, rank = t - (s.door ? 6 : 0);   // what leads on is found first
+        if (rank < least) { least = rank; best = { t, spot: one && s.boxes.length > 9 ? { ...s, boxes: [s.boxes[one.i]] } : s }; }   // of many alike, one
       }
       return best;
     },
     /* the names on an open plate: { id, name or door, at } */
     names: i => plate(i).spots.concat(plate(i).beside ?? []).filter(s => (s.name || s.door) && s.at).map(s => ({ ...s, at: [s.at[0], s.at[1] + yOf(i), s.at[2]] })),
-    /* and all its things, where they lie (kit/things.js); now: for one that grows or shrinks under the hand */
+    /* and all its things, where they lie (kit/things.js); now: for one that changes */
     spots: i => plate(i).spots.map(s => ({ ...s, at: [s.at[0], s.at[1] + yOf(i), s.at[2]], boxes: s.boxes?.map(b => up(b, i)), ...(s.now && { now: () => s.now().map(b => up(b, i)) }), balls: s.balls?.map(([x, y, z, r]) => [x, y + yOf(i), z, r]) })),
     wordsOn: i => (plate(i).words ?? []).map(w => [w[0], w[1] + yOf(i), w[2]])
   };

@@ -15,7 +15,7 @@ import { onLevel } from '../../kit/touch.js';
 import { runEngine } from '../../engines/contract.js';
 import keep from '../../engines/keeps.js';
 
-const SMALL = 0.36, NEAR = 1.2, EASE = 0.08, STAY = 3.4;   // drawn: a number's size, and how near it a hand must come; of the cores, how many are on the way at once; s that the one light stays
+const SMALL = 0.42, PACE = 6.5, NEAR = 2, AIM = 0.5, EASE = 0.08, STAY = 3.4;   // drawn: a number's size, its pace, how near it a hand must come, and s that a hand which has just stopped may wait for one; of the cores, how many are on the way at once; s that the one light stays
 
 export function chip(stage, group, b) {
   const s = 96 / DIE.side, deep = 20.5, base = 1.2, air = base + 3.6, all = [], io = [], stores = [];
@@ -42,7 +42,7 @@ export function chip(stage, group, b) {
   const parts = all.filter(k => k.deep > 1), block = big.map((v, i) => (i === 3 ? Math.max(v, ...parts.filter(k => inside(midX(k.box), midZ(k.box), big)).map(k => k.box[3])) : v));
   /* where a name is put: the middle of the largest box near a place */
   const on = (l, x, z) => { const k = l.filter(q => wide(q) > 2.5).sort((a, c) => Math.hypot(midX(a) - x, midZ(a) - z) - Math.hypot(midX(c) - x, midZ(c) - z))[0]; return [midX(k), k[3], midZ(k)]; };
-  const n = 46, run = createBalls(stage, group, n, 'moves'), ways = Array.from({ length: n }, (_, i) => { const x = i % 2 ? 48 : -48, z = (chance(i, 1) - 0.5) * 38, to = [(chance(i, 2) - 0.5) * 70, (chance(i, 3) - 0.5) * 34], y = air; return wayOf([[x, y, z], [to[0], y, z], [to[0], y, to[1]]]); });
+  const n = 36, run = createBalls(stage, group, n, 'moves'), ways = Array.from({ length: n }, (_, i) => { const x = i % 2 ? 48 : -48, z = (chance(i, 1) - 0.5) * 38, to = [(chance(i, 2) - 0.5) * 70, (chance(i, 3) - 0.5) * 34], y = air; return wayOf([[x, y, z], [to[0], y, z], [to[0], y, to[1]]]); });
   /* looked at closely, the numbers are the air over the blocks, where nothing else is; in pieces, so that the view can go to one */
   const sky = Array.from({ length: 9 }, (_, i) => [(i % 3) * 33 - 49.5, (i % 3) * 33 - 16.5, air - 0.25, air + 0.25, Math.floor(i / 3) * 14 - 21, Math.floor(i / 3) * 14 - 7]);
   const spots = [
@@ -50,23 +50,25 @@ export function chip(stage, group, b) {
     { id: 'blocks', boxes: [block], at: [cx, big[3], cz], door: true, now: () => [[...block.slice(0, 3), air + 0.45, ...block.slice(4)]] },
     { id: 'coming', balls: ways.map(() => [0, air, 0, SMALL]), at: [cx, air, cz], hit, now: () => sky }
   ];
-  /* a number is met by a hand that comes near it, and stays met wherever it goes; one that comes by under a hand that rests is not meant */
-  const coming = spots.at(-1); let hand = '', met = Infinity;
+  /* a number is met by a hand that comes near it, or that has just stopped before it, and stays met wherever it goes. One that comes by
+     much later is not meant */
+  const coming = spots.at(-1); let hand = '', met = false, came = 0;
   function hit(o, d) {
-    const ray = [...o, ...d].join();
-    if (ray !== hand) { hand = ray; const p = onLevel(o, d, air); met = p && coming.balls.some(q => Math.hypot(q[0] - p[0], q[2] - p[2]) < NEAR) ? (air - o[1]) / d[1] : Infinity; }
-    return met;
+    const ray = [...o, ...d].join(), now = performance.now() / 1000, p = onLevel(o, d, air), moved = ray !== hand;
+    if (moved) { hand = ray; came = now; met = false; }
+    if (!met && p && now - came < AIM) met = coming.balls.some(q => Math.hypot(q[0] - p[0], q[2] - p[2]) < (moved ? NEAR : NEAR / 2));
+    return met && p ? (air - o[1]) / d[1] : Infinity;
   }
   /* gone: how much of its adders has become memory */
   let gone = 0, said = -1;
-  const say = () => { said = gone; const stays = k => k.goes + EASE / 2 >= gone * (1 + EASE), left = all.filter(k => k.deep && stays(k)).map(k => k.box); spots[0].boxes = left; spots[0].at = on(all.filter(k => k.deep && k.goes >= gone * (1 + EASE)).map(k => k.box), mix(-20, 22, gone), mix(14, 24, gone)); spots[1].boxes = [...stores, ...all.filter(k => !stays(k)).map(k => k.box)]; };
-  say();
+  const say = () => { said = gone; const stays = k => k.goes + EASE / 2 >= gone * (1 + EASE), left = all.filter(k => k.deep && stays(k)).map(k => k.box); spots[0].boxes = left; spots[0].down = gone > 0.12; spots[0].at = on(all.filter(k => k.deep && k.goes >= gone * (1 + EASE)).map(k => k.box), spots[0].down ? cx - 4 : mix(-20, 0, gone), spots[0].down ? 40 : 14); spots[1].boxes = [...stores, ...all.filter(k => !stays(k)).map(k => k.box)]; };
+  say();   // when few are left they lie round the way down, and their name hangs in front of them
   return {
     update(t, { busy, set = {}, dt = 0, still }) {
       const to = set.keeps ? 1 - runEngine(keep, { keeps: set.keeps }).values.left : 0;
       if (gone !== to) { gone = still || Math.abs(gone - to) < 0.004 ? to : mix(gone, to, 1 - Math.exp(-Math.max(dt, 0.004) / 0.22)); }
       if (Math.abs(said - gone) > 0.01 || (gone === to && said !== gone)) say();
-      for (let i = 0; i < n; i++) { const w = ways[i], p = w.at((t * 11 / w.long + chance(i, 7)) % 1); run.put(i, ...p, SMALL); coming.balls[i] = [...p, SMALL]; }
+      for (let i = 0; i < n; i++) { const w = ways[i], p = w.at((t * PACE / w.long + chance(i, 7)) % 1); run.put(i, ...p, SMALL); coming.balls[i] = [...p, SMALL]; }
       run.send();
       /* where the one light is; what has become memory has none */
       const stays = k => k.goes >= gone * (1 + EASE), turn = Math.floor(t / STAY), others = busy - 1 / all.filter(k => k.deep && stays(k)).length;
