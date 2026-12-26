@@ -14,7 +14,7 @@ export default {
       lead: 'Cream remembers. Grey could add, and waits. Blue is at work.',
       body: [
         'A new town is not drawn house by house. A few plans are made, and each is built again and again. A chip is planned like that, for nobody could draw {transistors} switches one by one. Its houses are a few kinds of [[block|blocks]], copied into {cores} cores, in {clusters} clusters.',
-        'Why so many? For one word of an answer {wordSums} sums have to be done, far too many for a single [[adder|logic]]. So every core of today’s chip is full of them, with only a little [[memory]] in between. Most numbers come in over [[the edge|io]], the orange dots, and the adders wait. Now {busy} of them are at work.',
+        'Why so many? For one word of an answer {wordSums} sums have to be done, far too many for a single [[adder|logic]]. So every core of today’s chip is full of them, with only a little [[memory]] in between. Most numbers come in over [[the edge|io]]. They are [[the orange dots|coming]], and the adders wait for them. Now {busy} of them are at work.',
         'Why not keep more of the numbers here? What lies on the chip does not have to come in again for every word. But the chip is full, and memory takes the place of adders. As it is built, the machine writes {allToday} words a second with {answers}. With {keeps} of memory, {leftNow} of the adders are left, by our guess, and it writes {allNow}.',
         'It can never gain much, for the mind, all that the AI has learned, is {mindSize}. The rest still comes over the edge. It would take {chipsNow} such chips to hold everything. Some people do build with many chips.'
       ],
@@ -33,7 +33,7 @@ export default {
       body: [
         'At {die} it is one of the largest chips there are. You can see its {clusters} clusters, and the cores in them. About one in twelve of these cores is switched off when the chip is sold. That is on purpose: a piece this large often has a fault somewhere, and with cores to spare it can still be used.',
         'In its package it lies face down on its bumps, and all its data and power come in through them. On the way down one of them is lit: it brings the supply, now {supply}, and a blue wire carries it to a single gate.',
-        'All these chips were made from one drawing, and no two came out the same. A switch is so small that a few atoms more or less change the voltage it turns on at. And a chip works only if its worst switch does. With {copies} switches each, at {supply}, {alive} of 240 still work after {years}.',
+        'For your visit the lab made 240 chips from one drawing, and no two came out the same. A switch is so small that a few atoms more or less change the voltage it turns on at. And a chip works only if its worst switch does. With {copies} switches each, at {supply}, {alive} still work after {years}.',
         'Pull the number of switches down, and very unlucky ones get rare. Push it up, and every chip has one.'
       ],
       turn: 'Find the coolest chip you can: the lowest voltage at which 99 of 100 still last ten years. You are at {heat} of the heat.',
@@ -165,6 +165,7 @@ export default {
     logic: { name: 'adders', line: 'Blue while they work. {busy} are at work now.' },
     memory: { name: 'memory', line: 'Close by, quick, and small.' },
     io: { name: 'the edge', line: 'Where numbers come in, and answers go out.' },
+    coming: { name: 'a number coming in', line: 'From memory beside the chip. The adders wait for it.' },
     blocks: { name: 'a block', line: 'One of many. Adders here, memory there.' },
     number: { name: 'the number', line: '{tripBits} bits, each on a wire of its own.' },
     station: { name: 'a station', line: 'Takes the number over at every tick, and pushes it on.' },

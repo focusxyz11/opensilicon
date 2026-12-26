@@ -19,5 +19,11 @@ export default {
     size: 'A millimetre of it takes as much charge as the gates of {gates} switches, each a micrometre wide.',
     now: 'At {supply} it counts as 1, at none 0, beside a [[wide wire|power]] that hardly moves.',
     without: 'No other block would ever hear from this one.'
+  },
+  below: {
+    is: 'A piece of the plan of the chip, some adders or some memory. All the work is done down there, in the switches. The wires only bring and take.',
+    now: 'It gets its power from [[the wide wires|power]], and its numbers over [[the narrow ones|signal]].',
+    without: 'The wires would have nobody to feed, and nothing to carry.',
+    guess: 'Where each block ends. Between it and these wires lie sixteen more layers, left out here so that you can look down.'
   }
 };
