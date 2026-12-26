@@ -21,7 +21,7 @@ canvas.world { position: absolute; inset: 0; width: 100%; height: 100%; display:
 #frame a, #frame button, #frame input, #frame .n, #frame .ref { pointer-events: auto; }
 
 /* the caption stands under the picture, in the middle, as a film's does; the sky gathers a little behind it */
-.caption { position: absolute; left: 50%; bottom: 104px; width: min(760px, max(420px, 100vw - 720px)); translate: -50% 0; text-align: center; opacity: calc(var(--said, 1) - 1.8 * var(--read, 0) - 4.5 * var(--ask, 0) - 2.6 * var(--near, 0)); }
+.caption { position: absolute; left: 50%; bottom: 104px; width: min(760px, max(420px, 100vw - 720px)); translate: -50% 0; text-align: center; opacity: calc(var(--said, 1) * var(--told, 1) - 1.8 * var(--read, 0) - 4.5 * var(--ask, 0) - 2.6 * var(--near, 0)); }
 body.hangs.stack:not(.whole, .reading) .caption { top: var(--words) !important; bottom: auto !important; }   /* kit/app.js, hang */
 body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 .caption::before { content: ''; position: absolute; z-index: -1; inset: -56px -120px -120px; background: radial-gradient(closest-side, color-mix(in srgb, var(--sky) 94%, transparent) 42%, transparent); }
@@ -148,7 +148,7 @@ body:not(.reading) #frame .page * { pointer-events: none; }
 /* at the whole stack the words stand at the foot, under the pile */
 body.whole:not(.reading) .caption { bottom: 24px; width: min(38vw, 600px, var(--beside, 600px)); }
 body.whole .caption .level-line { display: none; }
-body.whole:not(.reading) .trouble { min-height: 2.9em; align-content: center; }   /* one line or two, the picture over it does not move */
+body.whole:not(.reading) .trouble { min-height: 3.05em; align-content: center; }   /* one line or two, the picture over it does not move */
 body.whole .caption .lead { font-size: 15.5px; }
 /* while a machine is changed the reasons are told beside the plates, one by one; what comes of it, only then */
 .trouble, .acts, .made-as { transition: opacity 0.5s; }
@@ -189,7 +189,7 @@ body:is(.asked, .asking, .near) .calls { visibility: hidden; }
 body:not(.fab) .level-line > b, .stands { display: none; }   /* the dial says it, and the list of layers */
 body.whole .caption::before { display: none; }
 body.whole .caption h1 { font-size: 38px; }
-body.whole:not(.reading) .told-why h1 { position: absolute; opacity: 0; pointer-events: none; }   /* what a move did takes its place, so that the pile over it stays; the machine's name stands in the race */
+body.whole:not(.reading) .told-why .trouble { display: none; }   /* what a move did takes its place, for the bar says it in red, and the pile over it stays */
 body.whole .trouble { max-width: 56ch; margin-top: 4px; font-size: 14.5px; }
 body.whole .acts { margin-top: 10px; align-items: center; gap: 18px; white-space: nowrap; }
 
@@ -282,6 +282,7 @@ body.tries .closer { bottom: calc(var(--controls, 200px) + 16px); }   /* over th
 .closer h2::first-letter { text-transform: uppercase; }
 .closer p { margin: 0 0 9px; text-wrap: pretty; }
 .closer .is { margin-bottom: 14px; font-size: 18px; line-height: 1.45; }
+.closer.tight { font-size: 15px; line-height: 1.42; } .closer.tight h2 { font-size: 34px; margin-bottom: 5px; } .closer.tight .is { font-size: 16px; margin-bottom: 10px; } .closer.tight p { margin-bottom: 6px; } .closer.tight .asks-big { font-size: 18px; }   /* a story too long for its column is set a little smaller before anything of it is left out */
 .closer p > b:first-child { font-weight: 600; }
 .closer .guessed { font-size: 14px; color: var(--note); }
 .closer .try { margin-top: 14px; font-weight: 600; } .closer .try.can { color: var(--accent-ink); cursor: pointer; } .closer .try.can:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -567,7 +568,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body.whole .telling:not([hidden]) { min-height: 2.7em; margin: 2px auto 0; font-size: 14.5px; text-wrap: balance; }
   .telling { font-size: 13px; margin-top: 4px; }
   .calls { top: 44px; width: calc(100% - 20px); padding: 4px 0; } .calls .asks, .asks { gap: 2px 16px; } .calls .asks li { font-size: 17.5px; } .for { font-size: 15px; } body .asks li { font-size: 17.5px; } .asks b { font-size: 14px; } .calls .asks, .asks { flex-direction: column; gap: 0; } .asks b { display: inline; margin-left: 5px; }   /* one wish, one line */
-  .did { margin-top: 6px; } body.whole .caption .did { width: calc(100% - 24px); margin-top: 0; } body.whole:not(.reading) .told-why .trouble { min-height: 0; } .did p { margin-top: 5px; font-size: 14px; line-height: 1.4; }
+  .did { margin-top: 6px; } body.whole .caption .did { width: calc(100% - 24px); margin-top: 0; } body.whole:not(.reading) .told-why h1 { font-size: 24px; line-height: 1; margin-bottom: 4px; } .did p { margin-top: 5px; font-size: 14px; line-height: 1.4; }
   body.whole .telling b { font: 400 21px/1 'Instrument Serif', Georgia, serif; }
   .link { bottom: 260px; font-size: 27px; }
   body.stack .acts { flex-wrap: wrap; gap: 0 18px; }
@@ -641,6 +642,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .ask-inside > .ask-first { display: grid; grid-template-columns: minmax(0, 1fr) clamp(118px, 100vw - 616px, 176px); align-content: start; padding-top: 8px; }
   .ask-first > * { grid-column: 1 / -1; } .ask-inside h1 { margin-bottom: 4px; font-size: 23px; } .ask-inside h1.long { font-size: 18px; } .ask-stands { margin-bottom: 2px; font-size: 15px; }
   .ask-inside .ask-picture { grid-area: 3 / 1; width: calc(100% - 10px); margin: 0 0 0 10px; height: max(190px, 100vh - var(--foot) - 96px); min-height: 0; }
+  .ask-inside .ask-stands { display: none; } .ask-first > .ask-drag { grid-row: 2; margin: 0 0 2px; }   /* there is room for one line over the picture: what the hand can do there */
   [data-id="nature"] .ask-picture { max-width: 600px; }   /* as wide as its rule and its rows need: any wider and it is laid out for a desk */
   .ask-first > .ask-reads { grid-area: 3 / 2; align-self: center; width: auto; margin: 0 10px 0 12px; flex-direction: column; justify-content: center; gap: 8px; min-height: 0; text-align: left; } .ask-first > .ask-reads p { width: auto !important; min-width: 0 !important; flex: none !important; max-width: 100%; font-size: 13px; } .ask-reads b { font-size: 22px; }
   .ask-dare { margin-top: 8px; }

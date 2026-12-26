@@ -33,7 +33,7 @@ export function createHand(stage) {
     group, beside: 84,
     /* whoever comes in from the stack finds the gate and the switch whole */
     update({ zoom, level, into, set, size = [1440, 900], unit = 800, room = [0, 0, ...size], small = false, wider = 1 }) { if (POSE.switch) POSE.switch.push = pushAt(asOld(set.supply), threshold) || 0; if (into < 0.1) { POSE.gate?.whole(); POSE.switch?.whole(); }
-      const n = AT.findIndex(a => Math.abs(zoom - a.zoom) < 0.004), by = n < 0 ? 0 : smooth(0.1, 0.95, level) * (level > 2.5 ? 1 - turned(into) : 1);   // on the way from Idea onto the plate the plate's own view takes over (places/fold/index.js), or a second one would lie over the first
+      const n = AT.findIndex(a => Math.abs(zoom - a.zoom) < 0.004), by = n < 0 ? 0 : smooth(0.1, 0.95, level) * (level > 2.5 ? 1 - turned(into) : 1);   // onto the plate its own view takes over
       if (by <= 0) return null;
       /* on a wide page the foot of a switch may stand a little behind the line under it, from Larger than life on: nothing happens there */
       const t = level < 2 ? smooth(1, 2, level) : smooth(0, 0.8, level - 2), air = (small ? [2, 4, -2, -6] : [20, 2, -20, n ? mix(-16, 14, smooth(1, 2, level)) : -2]).map(v => v * Math.min(1, (room[3] - room[1]) / 200)), box = room.map((v, k) => v + air[k]);   // less of it where the picture is a small one, beside the page or under a question

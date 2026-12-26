@@ -27,7 +27,7 @@ import { again } from './visit.js';
 import { SIZES } from './sheet.js';
 import { elsewhereOf, madeLink, tellThing, touches } from './closer.js';
 import { lineOf, opening, part, storyOf, takesOf, word, wordsAt } from '../words/index.js';
-import { PULL, changes, pulled, sliderAt, steps } from '../lab/sliders.js';
+import { PULL, changes, pulled, sliderAt, steps, valueAt } from '../lab/sliders.js';
 import { FACTS, factsBehind } from '../engines/data/facts.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -66,7 +66,10 @@ export function fillIn(root, values, state, onNew = null) {
   root.querySelectorAll('.n').forEach(n => { const v = state[n.dataset.k], t = PULL[n.dataset.k].show(v, state); if (n.textContent !== t) { n.textContent = t; n.setAttribute('aria-valuenow', v); n.setAttribute('aria-valuetext', t); } const shut = shutAt(n.dataset.k, v); if (n.dataset.shut !== shut) n.dataset.shut = shut; });
 }
 /* the way that is closed to a number that stands at its end: down, up, or none. Its arrow there is faint, the other one stands clear (.n in kit/style.css) */
-export const shutAt = (k, v) => (pulled(k, v, -1) === v ? 'down' : pulled(k, v, 1) === v ? 'up' : '');
+export const shutAt = (k, v) => (stepped(k, v, -1) === v ? 'down' : stepped(k, v, 1) === v ? 'up' : '');
+/* in a sentence a number grows to the right, also where its slider under the picture goes the other way: finer numbers to coarser ones */
+const turned = k => Number(valueAt(k, 1)) < Number(valueAt(k, 0));
+export const stepped = (k, v, by) => pulled(k, v, turned(k) ? -by : by);
 
 /* the lines of a paragraph stay as they are broken now, whatever its numbers say: so a number in the hand does not run off to another line. Returns what lets them go again */
 export function holdLines(p) {
@@ -253,7 +256,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   let drag = null, freed = null, pulledAt = null;   // pulledAt: the paragraph or the story whose number was taken hold of last; null: it was the thing itself, in the picture
   /* one step by a key or by a tap on its arrow; asked for the way that is closed, the open one shows itself */
   const step = (n, by) => { const { k, shut } = n.dataset; if (shut !== (by < 0 ? 'down' : 'up')) pull(k, state[k], by); else if (!still) n.animate([{ scale: 1 }, { scale: 2 }, { scale: 1 }], { duration: 450, easing: 'ease-out', pseudoElement: shut === 'down' ? '::after' : '::before' }); };
-  const pull = (k, from, by) => onPull(k, pulled(k, from, by)), standsIn = n => n.closest('.page-thing') ?? n.closest('p');
+  const pull = (k, from, by) => onPull(k, stepped(k, from, by)), standsIn = n => n.closest('.page-thing') ?? n.closest('p');
   host.addEventListener('pointerdown', e => {
     const n = e.target.closest?.('.n');
     if (!e.target.closest?.('.page-did')) pulledAt = n ? standsIn(n) : e.target.closest?.('.page-thing') ?? null;
@@ -266,7 +269,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   });
   addEventListener('pointermove', e => { if (drag) pull(drag.k, drag.from, Math.round((e.clientX - drag.x) / drag.each)); });
   addEventListener('pointermove', e => { if (drag && Math.abs(e.clientX - drag.x) > 3) drag.went = true; });
-  addEventListener('pointerup', e => { if (!drag || drag.went) return; const { n } = drag, r = n.getBoundingClientRect(), at = e.clientX - r.left, by = at < (e.pointerType === 'touch' ? r.width / 2 : 16) ? -1 : at > (e.pointerType === 'touch' ? r.width / 2 : r.width - 16) ? 1 : 0; if (by) step(n, by); });
+  addEventListener('pointerup', e => { if (!drag || drag.went) return; const { n } = drag, r = n.getBoundingClientRect(), at = e.clientX - r.left, by = at < r.width / 2 ? -1 : 1; step(n, by); });
   for (const up of ['pointerup', 'pointercancel']) addEventListener(up, () => { drag = null; });
   /* the lines of its paragraph stay as they are until the hand turns to something else */
   const letLines = () => { freed?.go(); freed = null; };

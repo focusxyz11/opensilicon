@@ -696,7 +696,7 @@ function roomFor(open, { read, ask, plate: cut, sight }) {
   const [W, H] = size, place = foundAt && V('made') !== aim.made ? foundAt : `${here().address}|${W}|${H}`;
   if (open > 0.5) hang(H, place === foundAt && stay > 0.5);
   const foot = lying() ? H - 58 : caption.getBoundingClientRect().top;   // a phone that lies on its side has the picture at the left and all words at the right (kit/style.css)
-  if (!(open === 0 && place === foundAt && !caption.querySelector('.did').hidden)) lowest_ = place === foundAt && stay > 0.5 ? Math.min(lowest_, foot) : foot;   // at the whole stack what a move did is said in the place of the title, and the pile stays; in the first moments the words of the place before may still stand there
+  if (!(open === 0 && place === foundAt && !caption.querySelector('.did').hidden)) lowest_ = place === foundAt && stay > 0.5 ? Math.min(lowest_, foot) : foot;   // at the whole stack what a move did is said in the place of other words, and the pile stays; in the first moments the words of the place before may still stand there
   foundAt = place;
   floor = floor ? floor + (lowest_ - floor) * 0.12 : lowest_;
   const pile = small() ? [84, 44, W - (comes_() ? 30 : 8), floor - 8] : [midOf(0) - W * 0.24, 14, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40, 126, W - 6, floor - 8] : [205, 128, W - 205, floor - 14];
@@ -766,7 +766,7 @@ if (c.down && c.front > c.first && c.front < c.last) { const i = Math.floor(c.fr
       stage.render(c.front === undefined ? { under: 1 - c.mix } : { under: 1, edge: high(0) - step * c.front, soft: step * 0.75 });
     }
     else stage.render({ hold, under: u });
-    return { labels: pins, ends, active: told.active, of: c.of, old: c.front === undefined ? [] : between(V('made'), comes).filter(i => c.of[i] !== comes), link: null };   // old: the layers that are still to change: what was said of them goes before the new is said
+    return { labels: pins, ends, active: told.active, of: c.of, old: c.front === undefined ? [] : between(V('made'), comes).filter(i => c.of[i] !== comes), to: comes, link: null };   // old: the layers that are still to change: what was said of them goes before the new is said
   }
   /* between two plates */
   const A = fitted(sightOf(low), r), B = fitted(viewOf(low + 1), r), of_ = c.before;
@@ -1030,7 +1030,7 @@ function tick(now) {
      moves; go to a layer or into it, and its line comes along */
   const teller = !whole ? here_.layer ?? null : small() ? A?.active ?? null : null;
   const told_ = (!whole && which && here_.layer === problem) || (!which && up <= 0.5 && (follow || here_.layer === problem || mineAt.includes(c.place)));   // inside, where the problem or the heat is told, that is enough to read
-  words.tell(!wrong_ && !told_ && !(up < 0.5 && what === 'carries') && (teller || (whole && teller === 0)) ? { layer: LAYERS[teller].id, ...takesNow(LAYERS[teller].id, old_.includes(teller) ? comes : of_[teller], whole ? 'takes' : 'alone') } : null);
+  words.tell(!wrong_ && !told_ && !(up < 0.5 && what === 'carries') && (teller || (whole && teller === 0)) ? { layer: LAYERS[teller].id, ...takesNow(LAYERS[teller].id, old_.includes(teller) ? A.to : of_[teller], whole ? 'takes' : 'alone') } : null);
   words.linked(A?.link?.text ?? '', (A?.link?.w ?? 0) * (1 - Math.min(1, read * 3)));
   words.stand(midOf(gathered));
   document.body.style.setProperty('--beside', column === null ? '600px' : `${Math.round(2 * (column - midOf(0)) - 24)}px`);   // at the whole stack the words end before the column begins
@@ -1053,7 +1053,8 @@ function tick(now) {
   document.body.style.setProperty('--read', read.toFixed(3));
   /* while the picture is on its way between plates the words step aside, and stand again where it stops */
   const way = up > 0 && !still ? Math.max(Math.sin(Math.PI * open), Math.abs(Math.sin(Math.PI * deep)) * (open === 1 ? 1 : 0)) : 0;
-  document.body.style.setProperty('--said', ((1 - smooth(0.12, 0.6, way) * (1 - Math.min(1, read * 2))) * there_).toFixed(3));
+  document.body.style.setProperty('--said', ((1 - smooth(0.12, 0.6, way) * (1 - Math.min(1, read * 2)))).toFixed(3));
+  document.body.style.setProperty('--told', (both && !still && read < 0.01 ? (up > 0.5 ? smooth(0.52, 0.85, up) : 1 - smooth(0.08, 0.42, up)) : 1).toFixed(3));   // and between a plate and what is inside it, the words go with the picture they belong to
   const labels = [...(A?.labels ?? []), ...(B?.labels ?? [])];
   /* a name leads to its thing; close to one, only the names of what it touches are left */
   for (const l of labels) {
