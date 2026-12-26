@@ -171,6 +171,8 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       big.style.visibility = v > 0.01 ? 'visible' : 'hidden';
     },
     setFollow(f) { scale.style.opacity = f.toFixed(2); },
+    /* whatever was said of what is pointed at is over: a question is open */
+    hush() { asks = false; tip.classList.remove('on'); },
     /* t: { name, line, px, lift: how much higher it stands, so it covers nothing a hand is working on }, or null */
     setTip(t) {
       if (asks) { const r = control.getBoundingClientRect(), w = `lab.measures.${measure_().id}`, small = host.clientWidth <= 900; t = { line: word(asks === 'mark' ? 'lab.frame.mark' : `${w}.line`), hint: small || asks === 'mark' ? '' : word('lab.frame.another'), px: [r.left - (small ? 0 : 28), small ? document.querySelector('.caption').getBoundingClientRect().top : r.top] }; }   // over the control, for the slider and its number stay in sight; on a phone over the words

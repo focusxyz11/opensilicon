@@ -20,7 +20,7 @@
 
 import { createNeed } from './need.js';
 import { createDid } from './did.js';
-import { find, asksOf, FINDINGS, MACHINES, MADE, PLACES, HOME, STACK } from '../lab/atlas.js';
+import { find, asksOf, FINDINGS, LAYERS, MACHINES, MADE, PLACES, HOME, STACK } from '../lab/atlas.js';
 import { linksOf, splitThing, thingsAt } from '../lab/things.js';
 import { again } from './visit.js';
 import { SIZES } from './sheet.js';
@@ -68,8 +68,8 @@ export const whereabouts = a => [word(`${a.place}.rail`), ...standingOf(a)].join
 const standingOf = a => [word(`lab.levels.${a.level}.name`), ...(a.follow ? [word(`lab.follow.${a.follow}.now`)] : []), ...(a.machine !== 'today' ? [word(`${a.machine}.rail`)] : [])];
 
 /* onPull(k, value): a number was pulled. onGo(address): go there, while looking. onRead(on). onName(id): light a thing. onThing(to): close to a thing, or, if it is close already, back from it.
-   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is; onPart(layer): to the one where a part of the time is spent. onNeed(what): take up what somebody needs, leave it, or the next one (lab/needs.js). onWithout(): a world without it. onPutBack(k): what that slider changed is as it was. onAsItWas(machine, layer): a layer of it as it was before a hand, or with none all of it, and the work too. whither(): the address one is at, or on the way to. onAct(act): what a click on a thing does (kit/things.js). onMachine(i): the same layer in another machine; onEye(i or null): it is pointed at. onStep(i): to a layer. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
-export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onPart, onNeed, onWithout, onPutBack, onAsItWas, whither, onAct, onMachine, onEye, onStep, onLeave, visit, onKeep, linkTo, asItCame }) {
+   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is; onPart(layer): to the one where a part of the time is spent. onNeed(what): take up what somebody needs, leave it, or the next one (lab/needs.js). onWithout(): a world without it. onPutBack(k): what that slider changed is as it was. onAsItWas(machine, layer): a layer of it as it was before a hand, or with none all of it, and the work too. whither(): the address one is at, or on the way to. onAct(act): what a click on a thing does (kit/things.js). onMachine(i): the same layer in another machine; onEye(i or null): it is pointed at. onStep(i): to a layer; onOver(i or null): its row in the contents is pointed at. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
+export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onPart, onNeed, onWithout, onPutBack, onAsItWas, whither, onAct, onMachine, onEye, onStep, onOver, onLeave, visit, onKeep, linkTo, asItCame }) {
   const button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
   /* the caption: what may be trusted opens above it */
   const top = el('header', 'caption'), level = el('p', 'level-line'), stands = el('span', 'stands'), levelAt = el('b'), levelName = el('b'), levelQ = el('span'), trust = button('trust', '', () => { const on = keeps.classList.toggle('on'); trust.setAttribute('aria-expanded', on); }), keeps = el('p', 'keeps');
@@ -178,14 +178,18 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     b.classList.toggle('long', word(`questions.${q}.ask`).length > 90);
     return b;
   }
-  /* what is in it: every place by name, with its findings, to go to any of them */
+  /* what is in it: every chapter by its name, with a line of what it is. The pile beside it is the same list: point at a row and its layer comes forward, point at a layer and
+     its row is lit; either one leads there. What a chapter holds stands in the chapter, and is found by the search */
   start.dataset.side = 'left';
-  for (const p of PLACES) { const row = el('div', p.layer === undefined && p.id !== 'whole' ? 'page-row way' : 'page-row'), mine = FINDINGS.filter(f => f.place === p.id && f.machine === 'today'), of = el('p'); mine.forEach(f => of.append(button('', wordsAt(f.address).name, () => to(f.address)))); row.append(el('h4', '', word(`${p.id}.rail`)), of); list.append(row); }
-  for (const m of MACHINES.slice(1)) { const row = el('div', 'page-row machine'), of = el('p'); MADE.filter(f => f.machine === m.id).forEach(f => of.append(button('', f.level === STACK ? word(`${f.place}.rail`) : wordsAt(f.address).name, () => to(f.address)))); row.append(el('h4', '', word(`${m.id}.rail`)), of); list.append(row); }
+  const rows = new Map(), rowTo = (address, name, line, cls, over) => { const b = button(`row-to ${cls}`, '', () => jump(address)); b.append(el('b', '', name), el('span', '', line)); for (const [ev, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) b.addEventListener(ev, () => over?.(on)); list.append(b); return b; };
+  const either = [LAYERS.findLastIndex(l => l.zoom < PLACES.find(p => p.layer === undefined && p.zoom).zoom), 0]; either[1] = either[0] + 1;   // the wires lie between two layers
+  for (const p of PLACES) { const b = rowTo(FINDINGS.find(f => f.place === p.id && f.machine === 'today').address, word(`${p.id}.rail`), lineOf(p.id), p.layer === undefined && p.id !== 'whole' ? 'way' : '', p.id === 'whole' ? null : on => onOver(!on ? null : p.layer ?? either)); if (p.layer !== undefined) rows.set(p.layer, b); }
+  list.append(el('p', 'row-others', word('lab.page.another')));
+  MACHINES.slice(1).forEach((m, i) => rowTo(MADE.find(f => f.machine === m.id).address, word(`${m.id}.rail`), word(`${m.id}.line`), 'machine', on => onEye(on ? i + 1 : null)));
   page.prepend(start);
   page.append(last);
 
-  const close = button('look', word('lab.page.look'), () => setOpen(false)), size = button('text-size', 'Aa', () => { visit.size = (visit.size + 1) % SIZES.length; sized(); onKeep(); }), contents = button('to-contents', word('lab.page.contents'), () => page.scrollTo({ top: 0, behavior: 'auto' })), tools = el('div', 'page-tools');
+  const close = button('look', word('lab.page.look'), () => setOpen(false)), size = button('text-size', 'Aa', () => { visit.size = (visit.size + 1) % SIZES.length; sized(); onKeep(); }), contents = button('to-contents', word('lab.page.contents'), () => { onLeave(); page.scrollTo({ top: 0, behavior: 'auto' }); }), tools = el('div', 'page-tools');
   size.setAttribute('aria-label', word('lab.page.size'));
   tools.append(close, contents, size);
   const sized = () => { const at = shown && sections.get(shown.address), off = at ? at.offsetTop - page.scrollTop : 0; page.style.setProperty('--reading', `${SIZES[visit.size] ?? SIZES[0]}px`); if (open && at) page.scrollTop = at.offsetTop - off; };
@@ -209,7 +213,9 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   }
   /* near by, the page scrolls there and the world travels along; far off it is there at once, and the world finds its own way */
   function to(address) { const top = sections.get(address).offsetTop - page.clientHeight * 0.16; page.scrollTo({ top, behavior: still || Math.abs(top - page.scrollTop) > page.clientHeight * 3 ? 'auto' : 'smooth' }); }
-  const go = address => (open ? to(address) : onGo(address));
+  const go = address => (open ? jump(address) : onGo(address));
+  /* by a click: Back leads to where one was, and the keys go on from there */
+  function jump(address) { onLeave(); to(address); sections.get(address).focus({ preventScroll: true }); }
   page.tabIndex = -1;
 
   /* pull a number: drag sideways, or the arrow keys */
@@ -313,7 +319,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     if (Math.abs(by) > 2) page.scrollTo({ top: Math.max(0, page.scrollTop + by), behavior: still || Math.abs(by) > H * 3 ? 'auto' : 'smooth' });
   }
   const gone = x => { if (!x) return false; const there = inView(x.e); if (there) x.seen = true; return !!x.seen && !there; };
-  let swap = 0, litNow = null;
+  let swap = 0, litNow = null, rowLit = null;
   return {
     isOpen: () => open,
     setOpen,
@@ -435,6 +441,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     /* where the caption's middle stands, from the page's left */
     stand(x) { const v = `${x.toFixed(1)}px`; if (top.style.left !== v) top.style.left = v; },
     /* a thing in the picture is pointed at, by its key: so are the words tied to it */
+    layerLit(i) { if (i === rowLit) return; rows.get(rowLit)?.classList.remove('lit'); rowLit = i; rows.get(i)?.classList.add('lit'); },   // a layer of the pile, whose row in the contents is lit with it
     lit(id) { if (id === litNow) return; litNow = id; page.querySelectorAll('.ref').forEach(r => r.classList.toggle('lit', !!id && r.dataset.ref === id)); },
     clock(show, on, words) { clock.style.opacity = String(show); clockDot.className = on ? 'on' : ''; if (clockWords.textContent !== words) clockWords.textContent = words; }
   };
