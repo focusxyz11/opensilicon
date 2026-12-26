@@ -148,7 +148,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       controls.style.width = room === null ? '' : `${room}px`;
       control.classList.toggle('two', W > 900 && (room ?? control.clientWidth) < 330);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
-      const m = measure_(), named = word(`lab.measures.${m.id}.name`), widest = (m.less ? 1.5 : 1) * Math.max(...beside.map(d => judged(m, d).v)), dare = daring(m.id), most = Math.max(widest, dare && !m.less ? dare.goal * 1.02 : 0), said_ = unreal ? word('lab.without.not') : dare?.text ?? word(`lab.frame.${several ? 'judgedAll' : work ? 'judgedAt' : 'judged'}`, { n: work });   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that
+      const m = measure_(), named = word(`lab.measures.${m.id}.name`), widest = (m.less ? 1.5 : 1) * Math.max(...beside.map(d => judged(m, d).v)), dare = daring(m.id), most = Math.max(widest, dare && !m.less ? dare.goal * 1.02 : 0, ...(unreal ? Object.values(does).filter(Boolean).map(d => judged(m, d).v) : [])), said_ = unreal ? word('lab.without.not') : dare?.text ?? word(`lab.frame.${several ? 'judgedAll' : work ? 'judgedAt' : 'judged'}`, { n: work });   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that. A world that is not real is drawn at the scale of the real one, or its longest line would be shorter than a real one of less
       if (by.textContent !== named) by.textContent = named;
       if (over.textContent !== said_) over.textContent = said_;
       race.classList.toggle('less', !!m.less);
@@ -192,7 +192,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       if (tipName.textContent !== (t.name ?? '')) tipName.textContent = t.name ?? '';
       if (tipLine.textContent !== t.line) tipLine.textContent = t.line;
       if (tipHint.textContent !== (t.hint ?? '')) tipHint.textContent = t.hint ?? '';
-      const w = tip.offsetWidth, h = tip.offsetHeight, x = t.px[0] + 18 + w > host.clientWidth - 12 ? t.px[0] - w - 18 : t.px[0] + 18, over = Math.max(10, Math.min(host.clientHeight - h - 10, t.px[1] - h - 8 - (t.lift ?? 0)));
+      const w = tip.offsetWidth, h = tip.offsetHeight, x = Math.max(10, t.px[0] + 18 + w > host.clientWidth - 12 ? t.px[0] - w - 18 : t.px[0] + 18), over = Math.max(10, Math.min(host.clientHeight - h - 10, t.px[1] - h - 8 - (t.lift ?? 0)));
       /* over the pointer; under it where the thing's own name would be covered, for that can be clicked */
       const covers = labelEls.some(e => { if (!t.thing || e.dataset.thing !== t.thing || e.style.opacity === '0') return false; const r = e.getBoundingClientRect(); return r.right > x && r.left < x + w && r.bottom > over && r.top < over + h; });
       tip.style.transform = `translate(${x.toFixed(0)}px, ${(covers ? Math.min(host.clientHeight - h - 10, t.px[1] + 24) : over).toFixed(0)}px)`;
