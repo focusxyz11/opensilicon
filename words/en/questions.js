@@ -203,7 +203,7 @@ export default {
   build: {
     ask: 'Can a machine build a machine more complex than itself?',
     stands: 'A factory makes things simpler than itself. What does a seed do?',
-    drag: 'Each builds the next. Pull up for more parts, down for more care. In one that works, click red to mend it.',
+    drag: 'Each builds the next. Up for more parts, down for more care. Click red to mend one that works.',
     dare: 'Let the sixth have 80 parts or more, and work. Mend three at most.',
     won: '{score} Is the last one only finer, or more?',
     lost: 'Not yet.',
