@@ -1068,6 +1068,43 @@ export const FACTS = [
     figures: { one: { value: 19948, unit: '$' } }
   },
   {
+    id: 'work-that-breaks-off',
+    topic: 'questions',
+    value: '419 times in 54 days, on 16,384 chips',
+    detail: 'What broke off unexpectedly while Meta trained Llama 3 405B, in a stretch of 54 days, as DatacenterDynamics reported it from Meta\'s own paper. Said under the question "perfect".',
+    kind: 'reported', source: 'DatacenterDynamics (2024)', url: 'https://datacenterdynamics.com/en/news/meta-report-details-hundreds-of-gpu-and-hbm3-related-interruptions-to-llama-3-training-run', verified: '2026-12-25',
+    figures: { times: { value: 419, unit: 'times' }, days: { value: 54, unit: 'days' }, chips: { value: 16384, unit: 'chips' } }
+  },
+  {
+    id: 'told-what-to-do',
+    topic: 'questions',
+    value: '70 pJ for an instruction, a few pJ for what it does',
+    detail: 'Mark Horowitz, "Computing\'s energy problem": in a processor for any job an instruction takes about 70 pJ, the operation itself a few; a circuit for one job is a hundred to a thousand times as thrifty. Said under the question "fluid".',
+    kind: 'published', source: 'Horowitz, ISSCC (2014)', url: 'https://www.gwern.net/doc/cs/hardware/2014-horowitz-2.pdf', verified: '2026-12-25',
+    figures: { told: { value: 70, unit: 'pJ' } }
+  },
+  {
+    id: 'coal-and-engines',
+    topic: 'questions',
+    value: 'the thriftier the engines, the more coal',
+    detail: 'W. S. Jevons, The Coal Question, chapter VII, first in 1865: economy in the use of coal leads to more of it being used. Said under the question "efficiency".',
+    kind: 'published', source: 'Jevons, The Coal Question (1865)', url: 'https://www.econlib.org/library/YPDBooks/Jevons/jvnCQ.html?chapter_num=9', verified: '2026-12-25'
+  },
+  {
+    id: 'bag-of-coffee',
+    topic: 'questions',
+    value: 'raw eggs and steel springs, with no feedback from any sense',
+    detail: 'A gripper made of a bag of ground coffee, which gets hard when the air is sucked out (Brown and others, 2010). Said under the question "body".',
+    kind: 'published', source: 'Brown et al. (2010)', url: 'https://arxiv.org/pdf/1009.4444', verified: '2026-12-25'
+  },
+  {
+    id: 'no-program-can-tell',
+    topic: 'questions',
+    value: 'whether a program ever writes a given sign',
+    detail: 'What Turing\'s paper of 1936 shows that no program can decide, in the words of a careful reading of it: not the halting problem, which is younger. Said under the question "nature".',
+    kind: 'published', source: 'Did Turing prove the undecidability of the halting problem? (2024)', url: 'https://ar5iv.labs.arxiv.org/html/2407.00680', verified: '2026-12-25'
+  },
+  {
     id: 'package-cost',
     topic: 'cost',
     value: 'About $6,400 to make an NVIDIA B200, a newer package: $2,900 for its memory, $900 for its two chips, $1,100 for joining them, $1,000 for those lost when joining fails',

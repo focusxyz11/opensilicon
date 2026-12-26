@@ -16,7 +16,7 @@ export default {
     try: 'Lower the voltage. Which chips go dark first, and why those?'
   },
   logic: {
-    is: 'Adders and multipliers, thousands in every core. Each can take new numbers at every tick of the clock.',
+    is: 'Adders and multipliers, thousands in every core. They are built for that and nothing else; which numbers they get can change at every tick of the clock.',
     now: '{busy} are at work. The others wait for numbers from [[memory]].',
     without: 'A chip could keep numbers and pass them on, and never find out anything.'
   },
@@ -36,6 +36,7 @@ export default {
   blocks: {
     is: 'A piece that was drawn once and copied: some [[calculators|logic]], some [[memory]], and the wires that join them.',
     size: '{cores} cores in {clusters} clusters, and every core is put together from the same few kinds of block.',
+    now: 'Programs drew this chip, and they ran on other chips.',
     without: 'Somebody would have to draw {transistors} switches, one by one.'
   },
   skin: {
@@ -94,7 +95,7 @@ export default {
   },
   work: {
     is: 'Everything the chip has been given to do, from left to right. Left of the line one step waits for the last, so only one [[block|cluster]] can do it. Right of it, all of them can take a part.',
-    now: 'Blue is done.',
+    now: 'Blue is done. Nothing on the chip knows what it is for.',
     without: 'The chip would be warm for nothing.',
     guess: 'How much of a job has to wait. It is different for each, so the line is yours to move.'
   },
@@ -106,9 +107,9 @@ export default {
   },
   best: {
     is: 'It does the same [[work]] with the same [[cooler]], and always chooses its [[blocks|cluster]] as well as they can be chosen.',
-    now: 'It does not say how it does it.',
+    now: 'Nobody thought it out. It was found by trying a great many ways.',
     without: 'You would never know if there is more to be had.',
-    guess: 'It was found by trying many ways, not by proof. There may be one that is a hair better.'
+    guess: 'That there is none better. No proof was sought.'
   },
   station: {
     is: 'A small store that catches the [[number]] as the clock ticks, and switches strong enough to push it on.',

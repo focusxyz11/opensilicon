@@ -23,7 +23,7 @@ export default {
   },
   other: {
     is: 'An atom of another kind, phosphorus perhaps, where [[silicon]] should be. It has five electrons to join with, and only four are asked for.',
-    size: 'It is about as large as its neighbours, so it fits in, and is hard to find.',
+    size: 'It is about as large as its neighbours, so it fits in, and is hard to find. Where each one lands is chance, in every switch another.',
     now: 'The fifth electron has wandered off, and carries current wherever it goes.',
     without: 'By itself, silicon hardly carries a current.',
     guess: 'Which kind it is, and where it sits.'

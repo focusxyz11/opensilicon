@@ -162,6 +162,11 @@ export default {
     'words-from-a-row': 'How fast they wrote',
     'the-next-row': 'How fast the next ones do, with a mind of our size',
     'price-of-a-chip-alone': 'What one of them cost in a shop',
+    'work-that-breaks-off': 'How often the work broke off while Meta taught a large mind',
+    'told-what-to-do': 'What a chip for any job spends on being told what to do',
+    'coal-and-engines': 'Better steam engines, and more coal',
+    'bag-of-coffee': 'A hand made of a bag of coffee',
+    'no-program-can-tell': 'What Turing showed that no program can tell',
     'large-bumps': 'How far apart the large bumps underneath are'
   },
   levels: {

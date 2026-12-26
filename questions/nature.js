@@ -56,7 +56,7 @@ export default {
       const ink_ = h.ease(`ink${m}`, on, 0.08);
       g.box(mid - r / 2, y, r, r, P.accent, ink_); g.frame(mid - r / 2, y, r, r, P.accent, 1.8);
     }
-    h.way(B.x + B.w / 2, B.y - 28, say('labels.gate'), 'gate/stack.inputs', 'c');
+    h.way(B.x + B.w / 2, B.y - 28, say('labels.gate'), 'blocks/larger.step', 'c');
     /* not there yet: it is drawn again */
     h.ease('again', 0); if (left > 0.03) h.ease('again', 1, 1e9);
   })

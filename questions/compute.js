@@ -78,7 +78,7 @@ export default {
     s.pins.forEach((p, k) => { if (!mine(k) || (gone(p) && k !== s.loose)) return; const [x, y] = at(p); if (!on.has(k)) { g.dot(x, y, 5.5, P.accent, 0.35); return; } g.ring(x, y, 13, P.accent, 2); g.dot(x, y, 5.5, P.accent); });   // off the sheet it is only pale, and joined to nothing
     if (s.loose < 0) line = i.tries > PAID ? (o.values.wire <= GOAL ? 'labels.dear' : 'labels.over') : i.tries >= 0.85 * PAID ? 'labels.spent' : L.found > 1.03 * L.least ? 'lost' : 'labels.good';
     if (page) saying(say(line));
-    h.way(B.x, B.y - 20, say('labels.wires'), 'lowwires/real');
-    h.way(B.x + B.w, B.y - 20, say('labels.machine'), 'machine/real', 'r');
+    h.way(B.x, B.y - 20, say('labels.wires'), 'lowwires/real.published');
+    h.way(B.x + B.w, B.y - 20, say('labels.learned'), 'mind/larger.looks', 'r');
   })
 };

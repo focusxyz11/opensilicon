@@ -64,6 +64,6 @@ export default {
     grip(g, [xt, yt], false, h.over === 'time');
     h.hold('time', { at: [xt, yt], on: [xt - Math.max(26, step / 2), yt - 13, Math.max(52, step), 30], to: ([x], s) => { s.time = clamp(x / (n + READ + 0.5) / one, 0.7, 2); }, by: [W / 80, 0] });
     lab(x1, B.y + 14, say('labels.one')); lab(x1, foot - 56, say('labels.zero'));
-    h.way(B.x + B.w / 2, B.y - 10, say('labels.wire'), 'topwires/real.signal', 'c'); h.way(B.x + B.w / 2, foot - 36, say('labels.bits'), 'gate/larger.input', 'c');
+    h.way(B.x + B.w / 2, B.y - 10, say('labels.wire'), 'topwires/real.signal', 'c'); h.way(B.x + B.w / 2, foot - 36, say('labels.bits'), 'gate/larger.output', 'c');
   })
 };
