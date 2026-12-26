@@ -19,11 +19,11 @@ export default {
     is: 'One atom of a crystal, joined to four neighbours, and each of them to four. Most sand is made of the same kind, with oxygen.',
     size: 'About {inLine} of them in a line, each touching the next, reach across a millimetre.',
     now: 'It trembles and stays where it is. What moves are electrons, past one atom after another.',
-    without: 'Other crystals can carry a current too. Few of them grow so good a [[skin]] when they meet oxygen.'
+    without: 'Other crystals could compute too. Few of them grow so good a [[skin]] when they meet oxygen.'
   },
   other: {
     is: 'An atom of another kind, phosphorus perhaps, where [[silicon]] should be. It has five electrons to join with, and only four are asked for.',
-    size: 'It is about as large as its neighbours, so it fits in, and is hard to find.',
+    size: 'It is about as large as its neighbours, so it fits in, and is hard to find. Where each one lands is chance, in every switch another.',
     now: 'The fifth electron has wandered off, and carries current wherever it goes.',
     without: 'By itself, silicon hardly carries a current.',
     guess: 'Which kind it is, and where it sits.'
@@ -46,7 +46,7 @@ export default {
   },
   warmth: {
     is: 'The trembling of all atoms together. Now and then it is enough to throw [[an electron|electron]] out of its place.',
-    now: '{warmNow}. One electron for {oneIn} atoms comes free by it.',
+    now: '{warmNow}. One electron for {oneInNow} atoms comes free by it.',
     without: 'Even guests would keep their electrons, and nothing would run.'
   },
   held: {

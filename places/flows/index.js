@@ -132,7 +132,7 @@ export function createField(stage, kit) {
   const placed = (x, h, z) => [group.position.x + x * K * scale, group.position.y + h * K * scale, group.position.z + z * K * scale * deep];
 
   const say = (id, more) => word(`flows.field.${id}`, more), few = n => n.toLocaleString('en-US');
-  const fillOf = () => { const c = cost(), h = harm(stopped); return { n: few(want), beats: few(c.beats), atWork: String(Math.round(works_)), field: String(ALL), used: String(ALONG), rows: String(ROWS), idle: String(h.idle), wrong: String(h.wrong), columns: String(ALONG) }; };
+  const fillOf = () => { const c = cost(), h = harm(stopped); return { n: few(want), beats: few(c.beats), rowsWork: String(Math.round(works_)), field: String(ALL), used: String(ALONG), rows: String(ROWS), idle: String(h.idle), wrong: String(h.wrong), columns: String(ALONG) }; };
   /* what it says just now: how much of the time an adder works; and once one is stopped, what that does */
   function telling() {
     const f = fillOf(), s = stopped.size;

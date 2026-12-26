@@ -73,11 +73,11 @@ export function pack(stage, group, b, adds = false) {
   return {
     /* pulled up by a hand, as many layers high as it is wide */
     ...(!adds && { grip: { k: 'road', way: 'up', ends: [y + UP * FULL / TODAYS, y + UP * FULL * holding.inputs.road.range[1] / TODAYS], at: () => [road_.at[0], topNow(), road_.at[2]], to: h => Math.max(1, (h - y) / UP / FULL * TODAYS), hold: h => { hand = h === null ? null : (h - y) / UP / FULL; } } }),
-    update(t, { busy, made = 1, road: asked = 1, dt = 0, still, set }) {
+    update(t, { busy, made = 1, road: asked = 1, dt = 0, real = dt, still, set }) {
       const road = hand ?? asked;
-      if (!adds) take(set?.stacks ?? STACKS, still ? 1 : 1 - Math.exp(-dt / 0.3));
+      if (!adds) take(set?.stacks ?? STACKS, still ? 1 : 1 - Math.exp(-real / 0.3));
       if (!adds && Math.abs(road - wide) > 1e-3) {
-        wide += (road - wide) * (still ? 1 : 1 - Math.exp(-dt / (hand === null ? 0.16 : 0.05)));
+        wide += (road - wide) * (still ? 1 : 1 - Math.exp(-real / (hand === null ? 0.16 : 0.05)));
         if (Math.abs(road - wide) <= 1e-3) wide = road;
         const full = wide * FULL, half = broad(full);
         roads.forEach((r, i) => { const k = lanes[i]; b.set(r.n, [k[0], k[1], k[2], k[3], r.z - half, r.z + half]); r.over.forEach((n, d) => { const f = full - d - 1, h = broad(f), at = y + UP * (d + 1); b.set(n, f > 0.02 && r.pile.up < 0.5 ? [k[0], k[1], at, at + 0.16, r.z - h, r.z + h] : [k[0], k[1], y, y + 0.02, r.z - 0.02, r.z + 0.02]); }); });

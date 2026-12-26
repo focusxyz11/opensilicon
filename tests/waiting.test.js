@@ -9,6 +9,7 @@ import { view, createAdder, createIdea } from '../places/blocks/adder.js';
 import { createBoxes } from '../kit/boxes.js';
 import * as THREE from '../kit/vendor/three.min.js';
 import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
+import { createHand } from '../places/queue/hand.js';
 
 const all = [1, 2, 3, 4, 5, 6], at = (come, adders) => runEngine(waiting, { come, adders }), of = (come, adders) => at(come, adders).values;
 
@@ -65,18 +66,18 @@ test('at every moment of a beat the picture has each pair once, where the course
 
 const STEP = { level: 3, pace: 1, dt: 1 / 30, still: false, held: false, wide: 900, deep: 1, heat: 0 };
 const make = () => { const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, a = createAdder(stage, createBoxes(stage)); a.update(STEP); return a; };
-const run = (a, n, more) => { for (let i = 0; i < n; i++) a.update({ ...STEP, ...more }); }, set = a => a.telling().text.split('·')[0];
+const run = (a, n, more) => { for (let i = 0; i < n; i++) a.update({ ...STEP, ...more }); }, set = a => [a.telling().text, ...createIdea({ THREE }).labels().map(l => l.text)].join(' · ');
 
 test('a hand opens lanes and puts adders down, the last of each stays, and nothing it set changes by itself', () => {
   for (const still of [false, true]) {
     const a = make(), first = set(a);
     run(a, 900, { still }); assert.equal(set(a), first);
-    assert.match(a.telling().text, /1.*5.*adders wait 80%/, 'at first the adders wait, as in the machine of today');
+    assert.match(first, /adders wait.*road, stopped 0%.*adders, idle 80%.*1\.0 sums/, 'at first the adders wait, as in the machine of today');
     for (const i of [0, 1, 3, 4, 5]) a.flip('lanes', i);
     for (const i of [0, 1, 2, 3, 4]) a.flip('adders', i);
-    assert.match(a.telling().text, /6.*1.*road waits/, 'the last adder stays');
-    const mine = a.telling().text; run(a, 900, { still }); assert.equal(a.telling().text, mine);
-    a.flip('adders', 4); assert.equal(a.telling().text, mine);
+    assert.match(set(a), /road waits.*road, stopped 98%.*adders, idle 0%.*1\.0 sums/, 'the last adder stays, and does no more');
+    const mine = set(a); run(a, 900, { still }); assert.equal(set(a), mine);
+    a.flip('adders', 4); assert.equal(set(a), mine);
   }
 });
 
@@ -92,7 +93,7 @@ test('the one adder and this are one picture: the view only draws back, and all 
     last = v;
   }
   assert.ok(last.span > 4 * first);
-  const mine = createIdea({ THREE }); assert.ok(mine.holds(0.25, 3) && !mine.holds(0.25, 2) && !mine.holds(0.86, 3)); assert.deepEqual(mine.labels().map(l => l.id), ['road', 'room', 'adders']);
+  const mine = createIdea({ THREE }); assert.ok(mine.holds(0.25, 3) && !mine.holds(0.25, 2) && !mine.holds(0.86, 3)); assert.deepEqual(mine.labels().map(l => l.id), ['road', 'room', 'adders', 'out']);
   a.update({ ...STEP, level: 2 }); assert.ok(a.labels().some(l => l.id === 'answer'), 'and back');
 });
 
@@ -106,4 +107,16 @@ test('at a lower voltage a sum takes longer and the road does not notice: so who
   assert.equal(at(1).waits, 'adders'); assert.equal(at(0.09).waits, 'road');
   const make = pace => { const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, a = createAdder(stage, createBoxes(stage)); for (let i = 0; i < 900; i++) a.update({ level: 3, pace, dt: 1 / 60, still: false, held: false, wide: 900, deep: 1, heat: 0 }); return a.telling().text; };
   assert.match(make(1), /the adders wait/); assert.match(make(0.09), /the road waits/);
+});
+
+test('by the arrow keys too: what stands forward is counted up and down, a lane, an adder or a number', () => {
+  const a = make(), keys = createHand({ THREE }), says = () => set(a), press = (held, dx, dy = 0) => held({ dx: 14 * dx, dy: 14 * dy });
+  keys.update({ close: null }); assert.equal(keys.grab({}), null, 'nothing is held that does not stand forward');
+  keys.update({ close: 'lanes' }); let held = keys.grab({}), was = says();
+  for (let i = 0; i < 9; i++) press(held, 1); assert.match(says(), /4\.\d sums/, 'every lane is open, and five adders cannot keep up');
+  for (let i = 0; i < 9; i++) press(held, -1); assert.equal(says(), was, 'and the last lane stays');
+  keys.update({ close: 'adders' }); held = keys.grab({}); for (let i = 0; i < 9; i++) press(held, 0, -1); assert.match(says(), /idle [01]%/);
+  /* a digit is worth what its place is: held, it is added or taken away, and the carry runs from there */
+  a.update({ ...STEP, level: 2 }); a.show(256, 0, 60); keys.update({ close: 'digit' }); const [x, , z] = keys.spots().find(s => s.id === 'digit').at; held = keys.grab({ o: [x, 1e6, z], d: [0, -1, 0] });
+  press(held, 1); run(a, 400, { level: 2 }); assert.match(a.telling().text, /^512 /); press(held, 0, 1); press(held, 0, 1); press(held, -1); run(a, 400, { level: 2 }); assert.match(a.telling().text, /^0 /, 'and never below none');
 });

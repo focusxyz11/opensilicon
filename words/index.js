@@ -50,7 +50,10 @@ const over = (base, more) => Object.fromEntries(Object.entries(base).map(([k, v]
 export const everyString = (v, f) => (typeof v === 'string' ? f(v) : Array.isArray(v) ? v.map(x => everyString(x, f)) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, everyString(x, f)])));
 
 /* turn to a language. 'test' is a stand-in: every string in brackets, so a word that is not from here shows itself */
-export async function speak(code) {
+export async function speak(code) { await turnTo(code); if (typeof matchMedia === 'function' && matchMedia('(hover: none)').matches) now = byFinger(now); }
+/* a finger does not click: what a word of the mouse is there, lab.touch says */
+export const byFinger = words => { const to = words.lab.touch; return everyString(words, s => s.replace(new RegExp(`\\b(${Object.keys(to).join('|')})\\b`, 'g'), w => to[w])); };
+async function turnTo(code) {
   if (code === 'test') { now = everyString(ENGLISH, s => `⟦${s}⟧`); language = code; return; }
   if (!LANGUAGES.includes(code) || code === 'en') { now = ENGLISH; language = 'en'; return; }
   const from = async (dir, keys) => Object.fromEntries(await Promise.all(keys.map(async k => [k, (await import(`./${code}/${dir}${k}.js`).catch(() => ({}))).default])));
@@ -81,6 +84,7 @@ export const storyOf = (place, key, machine = 'today') => { const at = partAt(pl
 /* the names a place puts on the picture, and what a layer is in a line */
 export const labelsOf = (place, machine = 'today') => ({ ...now[place].labels, ...now[machine]?.labels?.[place] });
 export const lineOf = (place, machine = 'today') => word(own(machine, `lines.${place}`) ?? `${place}.line`);
-/* what one word takes at a layer: how much, and of what; and what its way down leads to */
-export const takesOf = (place, machine = 'today', fill = {}, as = 'takes') => { const at = own(machine, `takes.${place}`) ?? `${place}.${as}`; return { much: word(`${at}.much`, fill), of: word(`${at}.of`, fill) }; };
+/* what one word takes at a layer: how much, and of what; and what its way down leads to. In another machine this is a chain of reasons, read from the top; as `alone`
+   it is said to whoever stands at that layer only */
+export const takesOf = (place, machine = 'today', fill = {}, as = 'takes') => { const at = (as === 'alone' && own(machine, `alone.${place}`)) || own(machine, `takes.${place}`) || `${place}.${as === 'alone' ? 'takes' : as}`; return { much: word(`${at}.much`, fill), of: word(`${at}.of`, fill) }; };
 export const downOf = (place, machine = 'today') => word(own(machine, `down.${place}`) ?? `${place}.down`);

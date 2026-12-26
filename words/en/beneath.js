@@ -24,6 +24,11 @@ export default {
     blocks: { much: '{waysBeneath} ways', of: 'from each bank' },
     switch: { much: 'and fast switches', of: 'from a fast line' }
   },
+  /* the same where a layer is looked at by itself, for whoever has not read the one above it */
+  alone: {
+    chip: { much: '{piecesBeneath} pieces', of: 'on chips that add' },
+    switch: { much: 'fast switches', of: 'from a fast line' }
+  },
   down: {
     package: 'One of its pieces',
     chip: 'What lies under one of its banks',
@@ -35,18 +40,18 @@ export default {
       lead: 'The adders lie right under the memory.',
       body: [
         'Memory that adds was held up by its own switches: a memory factory makes them to keep, not to hurry. So let another factory make the adders, on a chip of their own, and lay the memory on top. Numbers fall straight down, by {waysBeneath} ways from every bank.',
-        'It reads everything once, as today\'s machine does, and then every answer uses it. So with {answers} at once it still writes {eachBeneath} words a second for each, where memory that adds writes {eachAdds} and today\'s machine {eachToday}.',
+        'It reads everything once, as today\'s machine does, and then every answer uses it. With {answers} at once it writes {eachBeneath} words a second for each, where memory that adds writes {eachAdds} and today\'s machine {eachToday}.',
         'For a single answer, memory that adds stays ahead. Its numbers have no way to go at all, and it reads faster than anything can fall.',
-        'And somebody has to make those chips. They come out of the same wafers as the big chip, and there is {timesArea} times as much of them: one wafer gives {wafersBeneath} such machines, and {wafersToday} of today\'s. This machine is made in the fab, where that is counted.'
+        'And somebody has to make those chips. They are cut from the same wafers, round slices of silicon, and come on top of the big chip, {timesArea} times its silicon: one wafer gives {wafersBeneath} such packages, and {wafersToday} of today\'s.'
       ],
-      turn: 'Pull {answers} down to one, and then up. Where do the two new machines change places?',
+      turn: 'Ask for one answer, then for more and more, now {answers}. Where do the two new machines change places?',
       asks: ['What lies in the package now?', 'What does one piece look like?', 'What held up the machine before it?'],
       keeps: 'Which layers change, and that one law judges every machine.',
       guess: 'That it can be as large as this. Machines like it have been made small, and studied as large ones by calculation. That your line fits as many adders on a square millimeter as today\'s big chip has. And how warm it gets, which is worked out simply: its package tells how.'
     },
     mind: {
-      name: 'The same mind',
-      lead: 'It does not know what lies under it. Its words only come sooner.',
+      name: 'Read once, for everybody',
+      lead: 'Nothing changes here. It does not know what lies under it.',
       body: [
         'The same [[layers of sums|layers]], the same [[looking back|looks]], number for number.',
         'But something about it matters more than before: many answers can be written from one reading. What the mind has learned is the same for everyone who asks, so it is worth reading once and using often.'
@@ -56,25 +61,25 @@ export default {
       guess: 'That all of its sums can move under the memory.'
     },
     machine: {
-      name: 'The same box',
+      name: 'A harder task for the coolers',
       lead: 'Other packages, in the same machine.',
       body: [
         'Boards, [[power|supply]], [[coolers|cooler]]: all as before.',
-        'The coolers have the harder task now. What calculates lies under what remembers, so its heat has to go up through the memory, and memory forgets sooner when it is warm. With {answers} at once the lowest chip is {hottest} warm. This is what people who build such machines worry about most, and in the package you can see why.'
+        'The coolers have the harder task now. What calculates lies under what remembers, so its heat has to go up through the memory, and memory forgets sooner when it is warm. The more answers, the warmer: with {answers} at once it is {hottest} on the lowest chip. This is what people who build such machines worry about most, and in the package you can see why.'
       ],
       asks: ['What is in the package now?', 'What is this machine made of?'],
       keeps: 'What stays when a layer in the middle changes.',
       guess: 'That the coolers do as well here as on a package of today.'
     },
     package: {
-      name: 'Two chips that became one',
+      name: 'Six towers, built of pairs',
       lead: 'Under each memory lies a chip that adds.',
       body: [
-        'Cream remembers, blue adds. There are {piecesBeneath} [[pieces|memory]], and each is two chips from two factories: one that knows how to keep, one that knows how to hurry. They were joined face to face, copper on copper, so close that no hand could ever take them apart.',
-        'The [[road]] is quiet again. Only questions and answers cross it, and [[the big chip|rest]] does what is left.',
-        'The memory gained something too. With no adders inside, all of its room is memory. And there can be more of it: the pieces lie in six piles, and each pile is {high}. A higher one holds more, and brings more ways to read by.',
-        'But where does the heat go? A cooler can only be pressed on the top. So the heat of [[the lowest piece|lowest]] has to climb through all the others, and twice as many pieces send twice as much through the same roof. With {answers} at once it is {hottest} warm down there.',
-        'Memory minds that. It keeps each number as a little charge, and the charge leaks away, the sooner the warmer it is. So everything is read and written back, again and again. From {warmOften} on this has to be done twice as often, and less time is left for work. Above {warmMost} we let nothing go on: it waits until it has cooled.'
+        'Around the big chip stand six towers now, each {high}. Every [[piece|memory]] of them is two chips: cream remembers, blue adds. They come from two factories, one that knows how to keep and one that knows how to hurry. They were joined face to face, copper on copper, so close that nobody can take them apart.',
+        'The [[road]] is quiet here. Only questions and answers cross it, and [[the big chip|rest]] does what is left.',
+        'The memory gives up no room, for the adders lie beneath it. And a higher tower holds more, and can be read faster.',
+        'But where does the heat go? A cooler can only be pressed on the top. So the heat of [[the lowest piece|lowest]] has to climb through all the others, and twice as many pieces send twice as much through the same roof. With {answers} at once it is {hottest} warm down there, and each answer gets {eachBeneath} words a second.',
+        'Memory minds that. It keeps each bit as a little charge, and the charge leaks away, the sooner the warmer it is. So everything is read and written back, again and again. From {warmOften} on this has to be done twice as often, and less time is left for work. Above {warmMost} we let nothing go on: it waits until it has cooled.'
       ],
       turn: 'Ask for one answer and pile them as high as they go. Then ask for as many as fit. Which height is best now?',
       asks: ['What does one piece look like?', 'Where were the adders before?', 'And with no memory beside the chip at all?'],
@@ -85,14 +90,14 @@ export default {
       name: 'A chip under a chip',
       lead: 'The memory lies on its adders. At the right it is taken off.',
       body: [
-        'Every one of the [[banks]] has its own [[ways down|ways]], and they end right above the [[adders]] that wait for its numbers. None of them has to look for a way to the edge.',
-        'On today\'s chip a number travels for millimeters. Here it falls about the thickness of a hair. That is why so many ways fit, and why each number costs so little.',
-        'Put it beside its sister, the memory chip with adders in it. Much is the same: {banks} banks on a chip, all of them open together, and adders that come to the numbers instead of numbers that go to the adders.',
-        'But there every bank has adders of its own, made by the memory factory in room that could have remembered something. Here the memory gives up nothing. All of it stays memory, and the adders come from a line that is made for calculating. Its switches are {slowerMade} times as fast.',
-        'For that, the numbers have to leave their bank, and falling is slower than staying inside. But once they are down, every answer can use them. The sister has to read everything again for each one.',
-        'And somebody has to make the second chip, out of the same wafers as the big one. A wafer gives {wafersBeneath} of these machines. The sister takes nothing from it but its big chip, so there it is {wafersToday}.'
+        'Why two chips, one on the other? One factory is good at keeping and another at calculating. Every one of the [[banks]] has its own [[ways down|ways]], and they end right above the [[adders]] that wait for its numbers.',
+        "On today's chip a number travels for millimetres. Here it falls about the thickness of a hair, so it costs very little. And the ways can stand all over the chip, not only along its edge, so there is room for many.",
+        'Put it beside memory that adds. Both have {banks} banks on each chip, open together, and in both the adders come to the numbers. But there they were made by the memory factory, in room that could have remembered something. Here all of the memory stays memory, and the adders have switches {slowerMade} times as fast.',
+        'For that, the numbers have to leave their bank, and falling is slower than staying inside. But once they are down, every answer can use them. Memory that adds has to read everything again for each one.',
+        'And somebody has to make the second chip, from the same wafers as the big one. One wafer, a round slice of silicon, gives {wafersBeneath} of these machines, or {wafersToday} of the other, which needs only the big one.'
       ],
-      asks: ['What lies under one bank?', 'What does the sister look like?'],
+      turn: 'Go to memory that adds, and look at the foot of its banks. What stands there, and where is it here?',
+      asks: ['What lies under one bank?', 'What does memory that adds look like?'],
       keeps: 'How many banks there are, and how much room the controls and the adders take.',
       guess: 'How thick it all is. The copper is drawn far too long and far too thick, one for every {waysDrawn}.'
     },
@@ -104,17 +109,16 @@ export default {
         'That is the whole difference. In memory that adds, a second answer has to read everything again. Here it only needs another row.',
         'But look at the room. The controls take {controlsBeneath} of it. With fewer ways there would be room for more adders, and they would wait longer for their numbers. Inside you can move that line yourself.'
       ],
-      turn: 'Go to the fab and halve the ways. What happens to one answer, and what to many?',
+      turn: 'Go where it is made, and halve the ways. What happens to one answer, and what to many?',
       asks: ['What is one of these adders made of?', 'What happens to one number on its way?'],
       keeps: 'How much of the room the controls take, and that each number read serves every answer.',
       guess: 'How the adders are laid out, how many rows there are, and the time: slowed down very far.'
     },
     gate: {
-      name: 'The same gate',
-      lead: 'Still on, unless both. And as quick as in today\'s machine.',
+      name: 'A gate, quick again',
+      lead: 'Still on, unless both wires are. And as quick as in today\'s machine.',
       body: [
-        'Nothing changes in what a gate does. The same [[two wires|inputs]], the same [[one|out]].',
-        'In memory that adds it had to be made of slow switches, with hardly any wires over them. Here it comes from a line that makes nothing else but gates.'
+        'It decides as before, by the same [[two wires|inputs]] and with the same [[answer|out]]. In memory that adds it had to be made of slow switches, with hardly any wires over them. Here it comes from a line that makes nothing else but gates.'
       ],
       asks: ['Why is it quick again?', 'How does a gate work?'],
       keeps: 'What the gate decides.',

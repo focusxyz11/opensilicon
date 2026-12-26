@@ -39,7 +39,7 @@ export const inView = (span, a, b, c, d) => smooth(a, b, span) * smooth(d, c, sp
 
 export function createWires(stage, group, kit, half) {
   const { THREE } = stage, { litLook, light } = lamps(THREE, kit), pale = new THREE.Color('#9b9288'), shade = new THREE.Color('#7d756c');
-  let hot = null, apartNow = 0;
+  let hot = null, apartNow = 0, stout = 1;   // stout: how much is left of the thick wires' supply. It goes thinner until it is gone, and is never seen through
 
   /* a mesh a layer, and the supply's own wire with its via down to the next */
   const path = Object.fromEntries(supplyPath(RAIL_Z).map(p => [p.layer, p]));
@@ -91,8 +91,8 @@ export function createWires(stage, group, kit, half) {
   const litY = (i, apart) => (i > PIECE.top ? LAYERS[i].y - LAYERS[PIECE.top].y : 0) + yOf(Math.min(i, PIECE.top), apart);
   /* the supply on layer i, from its own underside: along it, then down to the next. Of the lowest, the rail runs on */
   function supplyOn(i, apart) {
-    const L = LAYERS[i], { from: [x0, z0], to: [x1, z1] } = path[i], h = L.wide * (i > 0 && i <= PIECE.top ? 0.72 : 0.5), v = i && LAYERS[i - 1].wide * 0.45;
-    return i === 0 ? [[-2200, 2200, -1, L.tall + 1.5, z0 - h - 1.5, z0 + h + 1.5], null] : [[Math.min(x0, x1) - h, Math.max(x0, x1) + h, -L.tall * 0.02, L.tall * 1.02, Math.min(z0, z1) - h, Math.max(z0, z1) + h], [x1 - v, x1 + v, litY(i - 1, apart) + LAYERS[i - 1].tall - litY(i, apart), 0, z1 - v, z1 + v]];
+    const L = LAYERS[i], { from: [x0, z0], to: [x1, z1] } = path[i], h = L.wide * (i > PIECE.top ? 1.5 * stout : i > 0 ? 0.72 : 0.5), v = i && LAYERS[i - 1].wide * 0.45, tall = L.tall * (i > PIECE.top ? stout : 1);
+    return i === 0 ? [[-2200, 2200, -1, L.tall + 1.5, z0 - h - 1.5, z0 + h + 1.5], null] : [[Math.min(x0, x1) - h, Math.max(x0, x1) + h, -tall * 0.02, tall * 1.02, Math.min(z0, z1) - h, Math.max(z0, z1) + h], [x1 - v, x1 + v, litY(i - 1, apart) + LAYERS[i - 1].tall - litY(i, apart), 0, z1 - v, z1 + v]];
   }
 
   /* it stays when its layer lifts, so that it always leads from above to the next one: it grows down ahead of the
@@ -100,7 +100,7 @@ export function createWires(stage, group, kit, half) {
   function supply(w, i, { span, power, leave, apart, perNm, left }) {
     const y = litY(i, apart), from = 3.8e4 * 0.33 ** ((PIECE.top - i) / PIECE.top);
     const come = i === 0 ? smooth(2700, 1950, span) * (1 - leave) : i > PIECE.top ? smooth(1.5, 4, LAYERS[i].pitch * perNm) : smooth(from, from * 0.75, span);
-    w.lit.opacity = come * (i ? (i > PIECE.top ? smooth(1.05e4, 1.5e4, span) : 1 - smooth(0.5, 2.2, i - left)) * smooth(650, 1050, span) : 1);
+    w.lit.opacity = come * (i ? (i > PIECE.top ? (stout > 0.02 ? 1 : 0) : 1 - smooth(0.5, 2.2, i - left)) * smooth(650, 1050, span) : 1);
     w.run.visible = w.lit.opacity > 0.004; w.lit.depthWrite = w.lit.opacity > 0.3;
     if (!w.run.visible) return;
     w.lit.depthFunc = i || span > 1100 ? THREE.AlwaysDepth : THREE.LessEqualDepth;   // by the gate the rail lies among the gate's own wires
@@ -114,12 +114,12 @@ export function createWires(stage, group, kit, half) {
 
   /* state: { span, height, dt, power, leave, as for the chip; done: how far each lift has gone; apart, sunk; perNm: pixels for a nm } */
   function update({ span, height, dt, power, leave, done, apart, sunk, perNm }) {
-    apartNow = apart;
+    apartNow = apart; stout = smooth(1.45e4, 2.2e4, span);
     const left = LAYERS.reduce((n, _, i) => n + (i > 0 && i <= PIECE.top ? 1 - smooth(0.2, 0.9, done[LIFT_OF[i]]) : 0), 0);   // how many layers of the piece still lie there, the lifting one in part
     const rise = riseOf(height);
     wiring.forEach((w, i) => {
-      const l = done[LIFT_OF[i]], L = LAYERS[i], shown = w.inPiece ? smooth(1.5e4, 1.15e4, span) : i === 0 ? smooth(1350, 1000, span) : smooth(9, 17, L.pitch * perNm);
-      const o = (i > PIECE.top ? 1 - smooth(0.15, 0.62, l) : fadeOf(l)) * shown;
+      const l = done[LIFT_OF[i]], L = LAYERS[i], shown = w.inPiece ? smooth(1.95e4, 1.7e4, span) : i === 0 ? smooth(1350, 1000, span) : smooth(9, 17, L.pitch * perNm);
+      const o = (i > PIECE.top ? 1 - smooth(0.3, 0.62, l) : fadeOf(l)) * shown;
       supply(w, i, { span, power, leave, apart, perNm, left });
       w.g.visible = o > 0.004;
       if (!w.g.visible) return;

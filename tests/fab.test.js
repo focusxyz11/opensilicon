@@ -150,6 +150,15 @@ test('the page tells of every step, in short paragraphs, and what it names is in
       for (const b of body) { assert.ok(plain(b).split(/\s+/).length <= 75, `${at}: a paragraph is long`); assert.doesNotMatch(b, /—|!/, at); for (const [, w, to] of b.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) assert.ok(MADE[p.room ?? room[id]][(to ?? w).toLowerCase()], `${at} leads to ${to ?? w}`); }
       for (const c of p.cite) assert.ok(sourceOf(c), `${at}: ${c}`);
       if (p.thing) assert.ok(MADE.line[p.thing], at);
+      if (p.picks) {
+        const told = said.parts[k].picks;
+        assert.deepEqual(Object.keys(told), Object.keys(p.picks), at);
+        for (const [n, things] of Object.entries(p.picks)) {
+          assert.ok(things.length && things.every(t => MADE.line[t]), `${at}.${n}: what stands forward is in the factory`);
+          assert.ok(plain(told[n].line).split(/\s+/).length <= 40, `${at}.${n} is short`);
+          for (const [, w, to] of told[n].line.matchAll(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g)) assert.ok(things.includes((to ?? w).toLowerCase()), `${at}.${n}: ${to ?? w} stands forward too`);
+        }
+      }
       if (!p.steps) continue;
       const all = order[p.room ?? room[id]], [a, b] = p.steps.map(s => all.indexOf(s));
       assert.ok(a >= 0 && b >= a, at);

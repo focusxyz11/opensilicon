@@ -37,19 +37,19 @@ export default {
       lead: 'Nothing is fetched. A word goes from chip to chip.',
       body: [
         'Every machine before this one does the same thing over and over: it fetches a number from the memory, uses it, and fetches the next. But why fetch at all? What the mind has learned does not change while it speaks. So let it lie still, right among the adders, and let what is being worked out pass by.',
-        'That is this machine. The mind lies on the chips themselves, each of its layers in a group of its own, and a word goes from group to group until it is written. With {answers} asked for, whoever finds room gets {eachFlows} words a second. In today\'s machine it would be {eachToday}.',
+        'That is this machine. The mind lies on the chips themselves, each of its layers in a group of its own, and a word goes from group to group until it is written. With {answers} asked for, it writes {eachFlows} words a second for each that finds room. In today\'s machine it would be {eachToday}.',
         'Now the price. A chip holds only {flowHolds}, so one mind takes {flowLeast} at the least. A word is only ever in one place, so most of them wait while few people ask: just now {flowWaits}, on average. They are switched on all the same, and all of them have to be paid for. A word takes {takesFlows} here, and {takesToday} in today\'s machine. A million words cost {costFlows}, and there {costToday}.',
-        'The more people ask, the better it gets, for then there is a word at every step of the way. But what each answer has said has to lie on the chips as well, and beside the mind there is hardly any room. No road and no slow switch ends this machine. It ends when there is too little to do, or no place to put it.',
+        'The more people ask, the better it gets, for then there is a word at every step of the way. But what each answer has said has to lie on the chips as well, and beside the mind there is hardly any room. No road and no slow switch holds this machine up. Too little to do does, or too little room for answers.',
         'Machines like this are built, and used every day. One wrote about {rowWords} words a second for a single reader, with a mind twice as large as ours. From that one we worked out how fast ours would be. The next of its kind was measured with a mind of just our size, and wrote far more, {nextWords}. Its chips hold twice as much, and packages of another kind help it. How much each of that does, nobody has said.'
       ],
-      turn: 'Pull {answers} up and down. When does it stop writing more, and what would you give it then?',
+      turn: 'Ask for more answers, now {answers}. When does it stop writing more, and what would you give it then?',
       asks: ['Where are all these chips?', 'What lies on one of them?', 'Which machine still fetches, and does it well?'],
       keeps: 'Which layers change, and that one law judges every machine.',
       guess: 'How fast it is: that comes from one that was measured, with another mind. That a chip takes as much while it waits as at work. And its price: what a shop once asked for a single one.'
     },
     mind: {
-      name: 'The same mind, laid out',
-      lead: 'Its layers no longer take turns. Each has chips of its own.',
+      name: 'The same mind',
+      lead: 'Nothing changes here. Beneath it, each layer has chips of its own.',
       body: [
         'The same [[layers of sums|layers]], the same [[looking back|looks]], number for number. But for the first time the machine has the shape of the mind.',
         'In every other machine all {realLayers} layers take turns on the same adders, and before each turn its numbers have to be brought. Here a layer has its place and stays there. When a word comes by, everything it needs is already lying around it.',
@@ -68,7 +68,7 @@ export default {
         'The waiting does, while few people ask. In the other machines, adders wait because their numbers have not arrived. Here the numbers have been lying there all along, and it is the work that is missing. With {flowNow} in it, {flowWaits} have nothing to do, on average.',
         'So ask for more, and a new light enters for every answer. That goes on until there is no room for what they have said: beside the mind, these chips can keep {flowRoom}. Whoever else asks stands in line at the edge. More chips bring more room, and more chips that wait when it gets quiet.'
       ],
-      turn: 'Lay it over {chips}, and pull {answers} up until no more find room. Then let all but one reader go home. What does it look like now?',
+      turn: 'Lay it over {chips}, and ask for more than {answers}, until no more find room. Then let all but one reader go home. What does it look like now?',
       asks: ['What is one of these chips like?', 'Why is it laid out like this?', 'What about eight packages that share a word?'],
       keeps: 'How many chips there are, that each layer has its own, and how many words are on their way at once.',
       guess: 'Where each chip stands, and how often a group hands on. The lights are slowed down very far: a real word is through in {flowMs}.'
@@ -89,11 +89,12 @@ export default {
       name: 'Memory in strips',
       lead: 'Numbers cross the whole chip, and every strip does its part.',
       body: [
-        'On today\'s chip many small blocks stand side by side, and each fetches for itself. Here the whole chip is one single block. Its parts stand in strips: [[adders]], [[memory]], adders, memory, adders. Numbers run [[straight across|lanes]] from edge to edge, and each strip does its part as they pass.',
-        'So no number is called for, and none has to be looked for. It was all worked out before the work began: what passes where, and at which beat.',
-        'And because the memory lies all over the chip, all of it can be read at once: {flowInside} TB a second, where the road of today\'s package brings {flowRoad}. But memory made of a chip\'s own switches is large. {flowHolds} is all that fits beside the adders.',
-        'These chips came from a line of {flowLine}, older than that of today\'s chip. A newer one of the same kind holds {nextHolds}. That is twice as much, and still nowhere near a mind.'
+        'On today\'s chip many small blocks stand side by side, and each fetches for itself. Here the whole chip is one block. It stands in strips: [[adders]], [[memory]], adders, and so on. Numbers run [[straight across|lanes]], and each strip does its part as they pass.',
+        'So no number has to be called for. What passes where, and at which beat, was all worked out before.',
+        'And because the memory lies all over the chip, all of it can be read at once: {flowInside} TB a second, where the road of today\'s package brings {flowRoad}. But such memory takes a lot of room: {flowHolds} is all that fits.',
+        'This chip comes from an older factory, with larger switches. A newer one holds {nextHolds}, still nowhere near a mind.'
       ],
+      turn: 'Follow one number from edge to edge. How often is it used, and how often fetched?',
       asks: ['What happens in one lane?', 'Where does a number go from here?', 'How is today\'s chip laid out?'],
       keeps: 'That memory and adders stand in strips, that numbers cross all of them, and how large the chip is.',
       guess: 'How many strips there are, how wide each is, and so how much of the chip is memory. Nobody publishes that.'
@@ -102,20 +103,21 @@ export default {
       name: 'Handed on, never fetched',
       lead: 'What was learned lies still. What is being worked out passes by.',
       body: [
-        'This is the whole idea, from close. Behind every [[adder]] lies [[something the mind has learned|learned]], and it never leaves. From the left comes [[what has been worked out so far|passes]]. The adder takes both, adds its share, and hands the result to its neighbour.',
-        'Now count the ways. In today\'s machine a learned number crosses the road, is used, and is forgotten. For the next word it crosses again. Here it makes no way at all. Only the sum moves, and only as far as the next adder.',
+        'Behind every [[adder]] lies [[something the mind has learned|learned]], and it never leaves. From the left comes [[what has been worked out so far|passes]]. The adder takes both, adds its share, and hands the result to its neighbour.',
+        'In today\'s machine a learned number crosses the road, is used, and is forgotten. For the next word it crosses again. Here it stays, and only the work moves, to the next adder.',
         'Think of people in a row, handing buckets to a fire. Nobody runs. But if no bucket comes in at the front, the whole row stands with empty hands, and so does every row after it.'
       ],
+      turn: 'Ask for more answers, now {answers}. These adders work {flowWorks} of the time. How high can that go?',
       asks: ['What is one of these adders made of?', 'And if one of them stops?', 'How does today\'s block do it?'],
       keeps: 'That what was learned stays where it is, and that each adder hands on only to its neighbour.',
       guess: 'How the lanes lie, how many adders stand in one, and the time: slowed down very far. A real adder has many learned numbers in reach, not one.'
     },
     gate: {
-      name: 'The same gate',
-      lead: 'Still on, unless both. It does not know where its numbers come from.',
+      name: 'A gate that never waits',
+      lead: 'On, unless both wires are. Where its numbers come from, it cannot know.',
       body: [
         'A gate looks at its [[two wires|inputs]] and decides, [[one way or the other|out]]. Whether a number came from far away or from right beside it is all the same to it.',
-        'It is not the gates that make this machine quick. It is that they never have to be waited for with empty hands, as long as there is something to work out.'
+        'This machine is quick, and not by its gates. They simply never wait for a number to be fetched, as long as there is something to work out.'
       ],
       asks: ['What does a switch have to be like here?', 'How does a gate work?'],
       keeps: 'What the gate decides.',
@@ -126,7 +128,7 @@ export default {
       lead: 'You see today\'s switch. The chips we count with had older ones.',
       body: [
         'The figures of this machine come from chips made in a line of {flowLine}. Their switches are years older than those of today\'s machine, and larger. For a single reader they write {timesFlows} times as fast all the same.',
-        'So a new machine need not begin down here. This one changed the way through all its layers, and left the switch as it was. A finer one would help it too, but by making room: more memory would fit on every chip.'
+        'So a new machine need not begin down here. This one changed the way through the whole stack, and left the switch as it was. A finer one would help it too, but by making room: more memory would fit on every chip.'
       ],
       asks: ['Is anything different in the silicon?', 'Which machine did have trouble here?'],
       keeps: 'That the figures come from an older line than today\'s.',
@@ -136,7 +138,7 @@ export default {
       name: 'One recipe again',
       lead: 'Here the same silicon remembers and adds.',
       body: [
-        'In the two machines that brought them together, memory and adders came from two recipes, one made to keep and one made to hurry. Here both are cooked in the same [[silicon]], with the same few [[guests|other]].',
+        'With adders beneath, memory and adders came from two recipes, one made to keep and one made to hurry. Here both are cooked in the same [[silicon]], with the same few [[guests|other]].',
         'Memory of this kind is made of ordinary switches that hold each other in place. It answers at once and need not be written anew all the time. But several of them have to stand together for a single digit, and that is why so little fits.'
       ],
       asks: ['And what is all this for?', 'What did two recipes do?'],

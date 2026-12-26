@@ -118,6 +118,8 @@ body.fab.lining .dare { width: min(720px, 100% - 460px); }
 body.fab.reading .caption, body.fab.reading .time, body.fab.reading .stand, body.fab.reading .tray, body.fab.reading .dare, body.fab.reading .knobs, body.fab.near .knobs.making, body.fab.reading .laps, body.fab.reading .spine, body.fab.reading .side, body.fab.reading .house, body.fab.reading .floor, body.fab.reading .tip { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
 body.fab.reading .names > .word { display: block; }
 .fab .page { opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); }
+/* names to ask for under a paragraph; the line of the one that was asked for keeps its place, so that nothing below it moves */
+.page .picks { display: flex; flex-wrap: wrap; gap: 0.1em 1.3em; margin-bottom: 0.5em; } .page .picks button { padding: 0.25em 0; font-weight: 600; } .page .picks button[aria-pressed=true] { color: var(--ink); box-shadow: 0 2px 0 var(--ink); border-radius: 0; text-decoration: none; } .page .picked { min-height: 6.6em; scroll-margin-bottom: 1.5em; }
 /* at the end of a chapter, one big question that its things raise */
 .page .wonder { display: block; width: min(calc(var(--reading) * 30), 100%); margin-top: -10vh; margin-bottom: 26vh; padding: 0; text-align: left; font: 400 2em/1.12 'Instrument Serif', Georgia, serif; color: var(--print); text-wrap: balance; } .page .wonder.long { font-size: 1.6em; } .page .wonder:hover { text-decoration: none; color: var(--accent-ink); }
 .fab .claim { margin-bottom: 26vh; } .fab .claim.opens { padding-top: 14vh; min-height: 74vh; } .fab .claim.opens:first-of-type { padding-top: 0; }

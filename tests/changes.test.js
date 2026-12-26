@@ -20,6 +20,7 @@ import { createBoxes } from '../kit/boxes.js';
 import { createBuilder } from '../places/stack/parts.js';
 import { chip } from '../places/plates/chip.js';
 import { block, layOf } from '../places/plates/block.js';
+import { labelsOf } from '../words/index.js';
 
 const all = (n, by) => waitAt(n, 0, by), cost = w => judged(MEASURES.find(m => m.id === 'cost'), w).v;
 
@@ -102,8 +103,10 @@ test('the two plates are what the engines say: as many calculators left, as many
   const c = build(chip), area = l => l.reduce((a, q) => a + (q[1] - q[0]) * (q[5] - q[4]), 0), logic = () => area(c.spots[0].boxes);
   c.update(1, { ...step, set: { keeps: PULL.keeps.min } }); const full = logic();
   for (const keeps of [300, 700, PULL.keeps.max]) { c.update(1, { ...step, set: { keeps } }); assert.ok(Math.abs(logic() / full - runEngine(keep, { keeps }).values.left) < 0.04, `${keeps}`); assert.ok(c.spots[0].boxes.some(q => q[0] <= c.door.at[0] && q[1] >= c.door.at[0]), 'the block that is gone into goes on calculating'); }
+  /* however few are at work, one of them is seen to be, always, another each time, and never one that has become memory */
+  for (const keeps of [PULL.keeps.min, PULL.keeps.max]) { const met = new Set(); for (let t = 0; t < 60; t += 1.7) { c.tones.clear(); c.update(t, { ...step, busy: 0.002, set: { keeps } }); const on = [...c.tones].filter(([, tone]) => tone === 'work').map(([i]) => i); assert.equal(on.length, 1, `${keeps} at ${t}`); const q = c.b.box(on[0]); assert.ok(c.spots[0].boxes.some(b => b[0] === q[0] && b[4] === q[4])); met.add(on[0]); } assert.ok(met.size > 5); }
   const p = build(block), lit = () => { let n = 0; for (const [i, tone] of p.tones) if (tone === 'work' && p.b.box(i)[3] > 1) n++; return n / 32; };
-  for (const serves of ADDERS) for (const answers of [1, 5, 16]) { p.update(0, { ...step, set: { serves, answers } }); p.tones.clear(); p.update(3.2 * 0.75, { ...step, set: { serves, answers } }); assert.equal(lit(), Math.min(serves, answers), `${serves} adders, ${answers} answers`); assert.ok(p.door.at[0] > p.spots[2].boxes[0][0] && p.door.at[0] < p.spots[2].boxes[0][1]); }
+  for (const serves of ADDERS) for (const answers of [1, 5, 16]) { p.update(0, { ...step, set: { serves, answers } }); p.tones.clear(); p.update(3.2 * 0.75, { ...step, set: { serves, answers } }); assert.equal(lit(), Math.min(serves, answers), `${serves} adders, ${answers} answers`); for (const s of p.spots) assert.ok(s.door || labelsOf('blocks')[s.name], `${s.name} has a word, or the page stands still`); assert.ok(p.door.at[0] > p.spots[2].boxes[0][0] && p.door.at[0] < p.spots[2].boxes[0][1]); }
   /* the piece of silicon stays as large: whatever the memory leaves, the adders fill */
   const l = ADDERS.map(layOf); assert.ok(l.every((q, i) => !i || (q.ends < l[i - 1].ends && q.wide < l[i - 1].wide))); for (const [i, q] of l.entries()) assert.ok(Math.abs(q.from + ADDERS[i] * q.step - l[0].from - l[0].step) < 1e-9);
 });

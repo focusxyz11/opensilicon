@@ -3,13 +3,13 @@ export default {
   name: 'Guests in the silicon',
   lead: 'Every atom holds four others. One guest sets an electron free.',
   body: [
-    'Pure [[silicon]] hardly carries a current: its electrons are busy holding the atoms together. Put in [[a guest|other]] with one electron too many, and that one wanders off. Put in [[one with three|three]], and an electron is missing. Out of stuff that neither carries nor blocks, you can now make both.',
-    'The two ends of a switch are full of guests, so that there is always something to send across. The sheet between them, only about {cells} cells of this crystal thick, is kept as empty as anyone can. Why, when guests are so useful?',
-    'A guest leaves a charge behind that never moves, and the gate has to make up for it before it can do anything else. Each one with three makes the switch open a little later. It then leaks less when it is shut, and pulls less when it is open. Each one with five does the opposite. For a long time that was how a factory set its switches.',
-    'But guests cannot be placed one by one. They are shot in, and fall where they fall. Where ten were meant, one sheet gets seven and the next thirteen. The more there are, the less two switches are alike, and the worst one on the chip decides how low its voltage may go. So what you win by leaking less you lose at the voltage.',
-    'The lab ends here. What an atom is would take other pictures.'
+    'In a full row at the cinema nobody can move. Take one person out, and the others can shift along, seat by seat. Send in one too many, and that one walks about.',
+    'Pure [[silicon]] is such a full row: every electron is busy between two atoms, so it hardly carries a current. Put in [[a guest|other]] with five electrons to share, not four, and the fifth wanders off. Put in [[one with three|three]], and a seat is empty. Now a current can run. A switch needs just that: stuff that carries, beside stuff that does not.',
+    'So its two ends are full of guests, and there is always something to send across. The thin sheet between them is kept as empty as anyone can. Why, when guests are so useful?',
+    'A guest leaves a charge behind that never moves, and the gate has to make up for it. In a switch for electrons, each guest with three asks for a little more voltage to open it. It then leaks less when shut, and carries less when open. Each with five does the opposite.',
+    'But guests cannot be placed one by one. They are shot in, and fall where they fall. Where ten were meant, one sheet gets seven and the next thirteen. So no two switches are alike, and the voltage must be high enough for the worst one on the chip. Every flip then costs more: that is the price of leaking less.'
   ],
-  turn: 'Put in guests until the machine takes as little as it can. What does the line under the slider say you gave up?',
+  turn: 'Guests: {guests}. Pull here. Writing a word takes {packTakes}, and no voltage under {lowestNow} will do. Where would you stop?',
   asks: [
     'How do you make a switch of it?',
     'How many of them are there, really?',

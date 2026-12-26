@@ -60,6 +60,7 @@ const C = (id, k) => `${figure(id, k).toLocaleString('en-US')}\u00a0°C`, FILL =
   slower: figure('adders-in-memory', 'slower'), looser: figure('adders-in-memory', 'looser'),
   steps: figure('steps-in-all', 'steps').toLocaleString('en-US'), lapDays: Math.round(NOW.days), lapWork: Math.round(NOW.work),
   promised: figure('one-at-a-time', 'promised'), usual: figure('one-at-a-time', 'usual'),
+  short: figure('who-makes-what', 'short').toLocaleString('en-US'),
   numbers: `${figure('one-mind-taught', 'numbers')} billion`, read: `${figure('one-mind-taught', 'read')} trillion`, years: 10 * Math.round(figure('one-mind-taught', 'hours') / 87660)
 };
 const say = (path, fill = {}) => { const s = path.split('.').reduce((o, k) => o?.[k], W); if (Array.isArray(s)) return s; if (typeof s !== 'string') throw new RangeError(`no word at "${path}" (words/en/fab.js)`); return s.replace(/\{(\w+)\}/g, (all, k) => fill[k] ?? FILL[k] ?? all); };
@@ -147,7 +148,7 @@ let sel = null, room_ = null, builds = false, running = false, opening = true, w
 const floorNames = new Map(), inside = () => pile.floors().filter(f => !f.away), kindsNow = () => inside().map(f => f.kind);
 
 /* one thing, looked at closely: { id, n: which one, at: the point that was meant }; in the factory fab/line.js keeps it. replay: a step that is run through once more */
-let close = null, replay = null, hovered = [], shone = [], hoverNow = 0;
+let close = null, replay = null, hovered = [], shone = [], hoverNow = 0, picked = [], pickedNow = 0;
 const nearNow = () => (room_ === 'line' ? redo.near() : dials.value('near')), openNow = () => (room_ === 'line' ? (redo.inside() ? redo.thing() : null) : dials.target('near') ? close?.id ?? null : null);
 const thingsNow = () => { const { i, p } = stepAt(dials.value('t')); return scenes[room_] ? scenes[room_].things() : spot.things(i === LAST ? smooth(0.1, 0.8, p) : 0); };
 const boxesOf = (id, n) => { const all = thingsNow().filter(s => s.id === id); return (all.find(s => s.n === n) ?? all[0])?.boxes ?? []; }, boxesNow = () => (room_ === 'line' ? redo.boxes() : close ? boxesOf(close.id, close.n) : []);
@@ -236,6 +237,11 @@ const besideIt = foot => { const q = small() ? [10, 54, W0 - 10, H0 * 0.43] : [1
 function bring(dt) {
   const n = nearNow();
   if (n > 0) { hoverNow = 0; closer.forward(stage, boxesNow(), smooth(0, 1, n), dt); return; }
+  /* what the reader has asked for on the page stands forward, all of it */
+  const asked = room_ === 'line' ? page.picked() : [];
+  if (asked.length) picked = redo.allOf(asked);
+  pickedNow = Math.max(0, Math.min(1, pickedNow + (still() ? 9 : dt / 0.45) * (asked.length ? 1 : -1)));
+  if (pickedNow > 0) { stage.forward(picked, [], smooth(0, 1, pickedNow)); return; }
   if (hovered.length) shone = hovered;
   hoverNow += ((hovered.length ? 1 : 0) - hoverNow) * (still() ? 1 : 1 - Math.exp(-dt / 0.1));
   stage.forward(shone, [], hoverNow > 0.02 ? 0.34 * hoverNow : 0);
@@ -823,4 +829,4 @@ const loop = ms => { draw(ms); requestAnimationFrame(loop); };
 /* the first picture at once, for the page that is left turns into this one */
 if (came.near) { draw(performance.now()); draw(performance.now()); }
 requestAnimationFrame(loop);
-window.__fab = { ready: true, stage, adds: scenes.adds, page, readHere, look, leave, watch, hitAt, get near() { return nearNow(); }, get open() { return openNow(); }, get things() { return thingsNow(); }, line: redo, project: (...p) => stage.project(...p), dials, be, go, open, add, get frames() { return frames; }, pick, build, enter, scene: (id, t) => { enter(layerOf(id), true); dials.jump('t', t); }, at: (i, p) => { enter(layerOf('switch'), true); opening = false; dials.jump('t', Math.min(1, BEGINS[i] + ((BEGINS[i + 1] ?? 1) - BEGINS[i]) * p)); }, pile, STEPS };
+window.__fab = { ready: true, stage, adds: scenes.adds, page, readHere, look, leave, watch, hitAt, get near() { return nearNow(); }, get open() { return openNow(); }, get things() { return thingsNow(); }, line: redo, project: (...p) => stage.project(...p), dials, be, go, open, add, get frames() { return frames; }, get forward() { return pickedNow; }, pick, build, enter, scene: (id, t) => { enter(layerOf(id), true); dials.jump('t', t); }, at: (i, p) => { enter(layerOf('switch'), true); opening = false; dials.jump('t', Math.min(1, BEGINS[i] + ((BEGINS[i + 1] ?? 1) - BEGINS[i]) * p)); }, pile, STEPS };

@@ -8,9 +8,13 @@ import { runEngine } from '../engines/contract.js';
 import { mulberry } from '../engines/copies.js';
 import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
-import grip, { FROM, KINDS, SQUEEZE, asInput as shape, feltAt, outlineOf } from '../engines/grip.js';
+import grip, { FROM, KINDS, SQUEEZE, asInput as shape, feltAt, outlineOf, tooSoft } from '../engines/grip.js';
 import looking, { ASKED, CROWD, MIDDLE, NAMES, WIDEST, fits, vaseAt, yoursFor } from '../engines/looking.js';
 import scribe, { COPIES, FIRST, LESSONS, NEAR, armsOf, asInput, lineOf, strays } from '../engines/scribe.js';
+import words from '../words/en/questions.js';
+import { hidesAt } from '../questions/humans.js';
+import copy from '../questions/copy.js';
+import { feels } from '../questions/body.js';
 
 test('every way out of these pictures leads to a thing that is there', () => {
   for (const q of ['copy', 'humans', 'body']) {
@@ -37,6 +41,13 @@ test('five copies: exact bodies write at once and take too much; tighter ones wi
   const few = teach(0.1, 10), many = teach(0.35, 30);
   assert.ok(few.passes && many.passes && many.values.energy < few.values.energy / 5 && many.values.lessons === 3 * few.values.lessons);
   assert.ok(teach(0.1, [5, 10, 5, 10, 5]).passes, 'only those that need them');
+});
+
+test('the few lessons they begin with are too few for any arms, and what is shown is never more than exact copies take', () => {
+  copy.start; const at = (u, v) => runEngine(scribe, copy.input(u, v)), first = copy.input(...copy.start);
+  for (let k = 0; k <= 60; k++) for (const row of [0, 1]) assert.ok(!runEngine(scribe, { ...first, loose: copy.input(k / 60, 0).loose, row }).passes, `${k}: by the arms alone`);
+  for (let k = 0; k <= 60; k++) assert.ok(!at(copy.start[0], k / 60).passes, `${k}: by lessons alone`);
+  assert.ok(first.one > 0 && at(0, 1).values.energy <= 1 + 1e-9);
 });
 
 test('a line drawn by anybody can be met too, and is not met at the start', () => {
@@ -77,6 +88,12 @@ test('whoever looks alone has to come to it; and what the visitor has looked at 
   const { left } = look({}).values; assert.ok(!look({ own: left - 1 }).passes && look({ own: left, met: 1 }).passes);
   const near = { halo: 0.1, people: 9 }, o = look(near); assert.ok(!o.passes && look({ ...near, own: Math.ceil(o.values.left * 0.4) }).passes, 'together sooner than either');
   assert.ok(!look({ ...near, people: 1, own: Math.ceil(o.values.left * 0.4) }).passes);
+});
+
+test('among many the blue one never lies where the ring first is, nor twice in the same place', () => {
+  const lies = (n, turn) => { const k = hidesAt(n, turn); return [(0.5 + k * 0.7548776662466927) % 1, (0.5 + k * 0.5698402909980532) % 1]; };
+  for (let n = 600; n <= 8000; n += 50) for (const turn of [0, 1, 2]) { const [a, d] = lies(n, turn); assert.ok(Math.hypot(a - 0.68, d - 0.4) > 0.4 && Math.min(a, 1 - a, d, 1 - d) > 0.08); }
+  assert.ok(new Set([0, 1, 2, 3].map(t => lies(ASKED, t).join())).size === 4);
 });
 
 test('what is not made yet is not shut out by a wish', () => {
@@ -134,6 +151,22 @@ test('what is carried never jumps: a hand that moves by a pixel feels a little, 
   });
 });
 
+test('the edge begins at the back, far from both thumbs and from the hand that is pulled, and has a name there', () => {
+  const far = a => Math.abs(Math.atan2(Math.sin(a - FROM), Math.cos(a - FROM)));
+  for (const a of [-0.5 * Math.PI, 1.3 * Math.PI, -0.1 * Math.PI]) assert.ok(far(a) > 0.55 * Math.PI, `${a}`);
+  assert.ok(words.body.labels.edge.includes('edge') && words.body.drag.includes('edge'));
+});
+
+test('fingers that are too soft are called too soft, and only when stiffer ones would carry more', () => {
+  KINDS.forEach((k, kind) => {
+    const i = m => ({ ...START, kind, ...shape(outlineOf(kind)), ...m });
+    assert.ok(!tooSoft(i({})), 'not at the start'); assert.ok(Array.from({ length: 60 }, (_, b) => tooSoft(i({ soft: 0.25, squeeze: b / 120 }))).filter(Boolean).length >= 6, `${k.id}, as soft as they go`);
+    let n = 0; for (let a = 0; a <= 20; a++) for (let b = 0; b <= 20; b++) { const at = i({ soft: 0.025 * 9.99 ** (a / 20), squeeze: SQUEEZE[0] + 0.649 * b / 20 }), o = runEngine(grip, at); if (!tooSoft(at)) continue; n++; assert.ok(!o.held && !o.values.hard && o.fingers.every(f => f.press > 0)); }
+    assert.ok(n > 5, `${k.id}: ${n}`);
+  });
+  for (const w of [words.body.drag, words.body.labels.soften]) assert.match(w, /soften the fingers/i);
+});
+
 test('a stone that is turned is the same stone, felt where it was felt', () => {
   const a = 2 * Math.PI / 10, was = hand(0, { knows: 0.2 }), is = hand(0, { knows: 0.2, turned: a });
   was.fingers.forEach((f, k) => assert.ok(Math.abs(f.press - is.fingers[(k + 1) % 10].press) < 1e-6)); assert.ok(Math.abs(was.values.carried - is.values.carried) < 1e-9);
@@ -153,4 +186,17 @@ test('there is ground to stand on: near a good grip each hand may move by a fift
     let best = 0; for (let a = 0; a <= N; a++) for (let b = 0; b <= N; b++) if (won[a][b]) best = Math.max(best, Math.min(0.83 * wide(x => won[x][b]), 0.78 * wide(y => won[a][y])));
     assert.ok(best > 0.23, `${KINDS[kind].id}: ${best.toFixed(2)}`);
   }
+});
+
+test('what was felt stays felt when the hand goes back or over the start, and only what is over a third is let go again', () => {
+  const s = { at: 0, one: 0, other: 0 }, go = (...ds) => { ds.forEach(d => { for (let k = 0; k < 20; k++) feels(s, d / 20); }); return [s.at, s.one, s.other].map(x => Math.round(x * 1000) / 1000); };
+  assert.deepEqual(go(0.13), [0.13, 0.13, 0]); assert.deepEqual(go(-0.13), [0, 0.13, 0]); assert.deepEqual(go(-0.1), [-0.1, 0.13, 0.1], 'over the start');
+  assert.deepEqual(go(-0.2), [-0.3, 0.13, 0.3], 'more than a third'); assert.deepEqual(go(0.2), [-0.1, 0.13, 0.203], 'back to a third, and no further'); go(0.1);
+  assert.deepEqual(go(0.9), [0.797, 0.797, 0.203], 'all of it, and no more');
+  for (const kind of [0, 1, 2]) for (const [a, b] of [[0.1, 0.1], [0.05, 0.25], [0.2, 0.13]]) {
+    const at = { soft: 0.05, squeeze: 0.15 }, one = hand(kind, { ...at, knows: a }), two = hand(kind, { ...at, knows: a, also: b });
+    assert.ok(two.values.carried >= one.values.carried - 1e-9 && two.values.hard <= one.values.hard && Math.abs(two.felt - a - b) < 1e-12);
+    assert.deepEqual(hand(kind, { ...at, knows: a, also: b }).values, hand(kind, { ...at, knows: -b, also: a }).values, 'whichever way round came first');
+  }
+  assert.ok(hand(2, { soft: 0.045, squeeze: 0.2, knows: 1 / 6, also: 1 / 6 }).passes && !hand(2, { soft: 0.045, squeeze: 0.2, knows: 0.2, also: 0.2 }).passes);
 });

@@ -35,14 +35,18 @@ export function createWaiting(stage, kit, bed, K, up) {
   balls.mesh.material.color.set('#fff'); rims.mesh.material = new THREE.MeshBasicMaterial({ color: dark, side: THREE.BackSide });
 
   /* what the hand set, at first as in today's machine; the beat now and the last few; u: how far it has gone */
-  let set = { lanes: [OURS], adders: [0, 1, 2, 3, 4] }, now = START, past = [now, now, now, now], u = 0, law = null, due = true, flows = 1, pace = 1;
+  let set = { lanes: [OURS], adders: [0, 1, 2, 3, 4] }, now = START, past = [now, now, now, now], u = 0, law = null, due = true, flows = 1, pace = 1, narrow = false;
   const is = (what, i) => (set[what].includes(i) ? 1 : 0), ease = { lanes: six(i => is('lanes', i)), adders: six(i => is('adders', i)), lit: six(() => 0) };
   const next = () => { past = [now, ...past.slice(0, 3)]; now = beat(now, set.lanes, FROM.filter(i => is('adders', i)), pace); };
   for (let k = 0; k < 37; k++) next();
   const flip = (what, i) => { const l = set[what], rest = l.filter(x => x !== i); if (rest.length) set = { ...set, [what]: rest.length < l.length ? rest : [...l, i] }; law = null; due = true; };
 
+  /* one more lane or adder, or one fewer: by the arrow keys, or by a hand that draws (hand.js) */
+  const more = (by, what) => { const next = six(i => i).filter(i => is(what, i) !== (by > 0 ? 1 : 0)); if (next.length) flip(what, by > 0 ? next[0] : next.at(-1)); };
+
   /* t: 0 with the one adder close by, to 1 here */
-  function update({ t, level, dt, still, held, near, deep, pace: speed = 1 }) {
+  function update({ t, level, dt, still, held, near, deep, wide = 900, pace: speed = 1 }) {
+    narrow = wide < 640;
     if (speed !== pace) { pace = speed; law = null; due = true; }
     group.visible = t > 0;
     if (!group.visible) return;
@@ -78,13 +82,18 @@ export function createWaiting(stage, kit, bed, K, up) {
 
   const placed = (...p) => group.localToWorld(new THREE.Vector3(...p)).toArray();
   function telling() {
-    const [come, adders] = [set.lanes.length, set.adders.length], { values: v, waits } = law ??= runEngine(waiting, { come, adders, pace }), of = x => `${Math.round(x)}%`;
-    return { on: Object.keys(now.left).length >= adders, text: word('blocks.waiting.set', { come, adders, waits: word(`blocks.waiting.${waits}`, { idle: of(v.idle), stopped: of(v.stopped) }) }) };
+    const { waits } = judge();
+    return { on: Object.keys(now.left).length >= set.adders.length, text: word(`blocks.waiting.${waits}`) };
   }
-  const labels = () => Object.entries({ road: ROAD, room: ROOMS, adders: WORK }).map(([id, [p, q]]) => ({ id, w: 1, text: word(`blocks.labels.${id}`), at: placed((p + q) / 2, 0, zOf(0) - 0.7) }));
+  const judge = () => (law ??= runEngine(waiting, { come: set.lanes.length, adders: set.adders.length, pace }));
+  /* each name says how its thing does: how long the road stops, how long an adder stands idle, and what comes of it; shorter where they stand close */
+  function labels() {
+    const { idle, stopped, done } = judge().values, much = { road: `${Math.round(stopped)}%`, adders: `${Math.round(idle)}%`, out: done.toFixed(1) };
+    return Object.entries({ road: ROAD, room: ROOMS, adders: WORK, out: [WORK[1], END + 1] }).map(([id, [p, q]]) => ({ id, w: 1, text: word(`blocks.waiting.${narrow ? 'near' : 'at'}.${id}`, { much: much[id] ?? '' }), at: placed((p + q) / 2, 0, zOf(0) - 0.7) }));
+  }
   const lies = (x0, x1, y0, y1, z0, z1) => { const p = placed(x0, y0, z0), q = placed(x1, y1, z1); return p.flatMap((v, k) => [v, q[k]]); }, boxOf = k => { const [x0, x1, , y1, z0, z1] = b.box(k); return lies(x0, x1, 0, y1, z0, z1); };
   /* where its things lie (kit/things.js), each from the first row to the last and as high as what lies on it: they are looked at together, for each is nothing without the next */
-  const spots = () => [['lanes', 'road', ROAD], ['room', 'room', [-3, -0.45]], ['adders', 'adders', WORK], ['out', null, [WORK[1] + 0.05, END]]].map(([id, name, xs]) => { const boxes = [lies(...xs, 0, 0.65, across(0)[0], across(MOST - 1)[1])]; return { id, name, boxes, at: middle(boxes) }; });
+  const spots = () => [['lanes', 'road', ROAD], ['room', 'room', [-3, -0.45]], ['adders', 'adders', WORK], ['out', 'out', [WORK[1] + 0.05, END]]].map(([id, name, xs]) => { const boxes = [lies(...xs, 0, 0.65, across(0)[0], across(MOST - 1)[1])]; return { id, name, boxes, at: middle(boxes) }; });
   function pick(o, d, v) {
     const t = (up + 0.1 * U - o[1]) / d[1], { x: px, z } = group.worldToLocal(new THREE.Vector3(...o.map((p, k) => p + d[k] * t))), i = Math.round(z / 1.2 + 2.5);
     if (!(i in lanes) || px < ROAD[0] || px > END) return null;
@@ -92,5 +101,5 @@ export function createWaiting(stage, kit, bed, K, up) {
     if (!what) return { ...said, boxes: [] };
     return { ...said, boxes: [boxOf((what === 'lanes' ? lanes : adders)[i])], proud: 0.01 * U, act: is(what, i) && set[what].length === 1 ? null : { digit: [what, i] } };
   }
-  return { update, telling, labels, spots, pick, flip };
+  return { update, telling, labels, spots, pick, flip, more };
 }

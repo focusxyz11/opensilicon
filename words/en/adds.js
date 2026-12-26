@@ -24,7 +24,13 @@ export default {
     package: { much: 'only answers', of: 'cross the road' },
     chip: { much: 'so {banks} banks', of: 'get adders of their own' },
     blocks: { much: 'so no road', of: '{abreast} numbers fall in' },
-    switch: { much: 'but {slower} times slower', of: 'for it must keep' }
+    switch: { much: 'but {slower} times slower', of: 'to keep well' }
+  },
+  /* the same where a layer is looked at by itself, for whoever has not read the one above it */
+  alone: {
+    chip: { much: '{banks} banks', of: 'each with adders of its own' },
+    blocks: { much: 'no road', of: '{abreast} numbers fall right in' },
+    switch: { much: '{slower} times slower', of: 'but it keeps well' }
   },
   down: {
     package: 'One of its memory chips',
@@ -38,11 +44,11 @@ export default {
       lead: 'The adders go to the numbers.',
       body: [
         "Today's machine waits because every number has to cross one road. So turn it round: leave the numbers in the memory, and put small adders in there with them. Only questions and answers still use the road.",
-        'By our sum this writes about {timesAdds} words for every one of today\'s, for one answer at a time. One that was built reached nearly {pimFaster} times, on one job. The way inside is far wider than that, but the big chip still has all its other work to do. And there is nothing in reserve: with {answers} at once it writes {allAdds} words a second, all together, and today\'s machine {allToday}.',
+        'By our sum this writes about {timesAdds} words for every one of today\'s, for one answer at a time. One that was built reached nearly {pimFaster} times, on one job. The way inside is far wider than that, but the big chip still has all its other work to do. More answers, though, hardly make it write more: now, with {answers}, it writes {allAdds} words a second, all together, and today\'s machine {allToday}.',
         'It is the same with energy. A word takes {takesAdds} here and {takesToday} there. A short way costs less than a long one, and a word that is soon done keeps the machine awake for less long. But what today\'s machine has brought over its road once serves all its answers. Here every answer reads everything again.',
-        'So neither is the better machine. It depends on what you ask of it, and also on what you count: for a while the faster one is the one that takes more.'
+        'So neither is the better machine. It depends on what you ask of it, and also on what you count: somewhere on the way to many answers, the faster one is the one that takes more energy.'
       ],
-      turn: 'Pull {answers} up until both take the same energy. Then on, until both write as fast. How far apart are the two?',
+      turn: 'Ask for more answers, now {answers}, until both take the same energy. Then on, until both write as fast. How far apart are the two?',
       asks: [
         'What moved into the memory?',
         'Why can it not simply add faster?',
@@ -53,7 +59,7 @@ export default {
     },
     mind: {
       name: 'The same mind',
-      lead: 'Nothing changes here, only that the words come sooner.',
+      lead: 'Nothing changes here, only where its sums are done.',
       body: [
         'The same [[layers of sums|layers]], the same [[looking back|looks]]. That is what a stack is good for: change the middle, and the top need not know.',
         'It works because this mind does one kind of sum again and again, on numbers that hardly ever change. A mind that did something else at every step would gain nothing from it.'
@@ -66,7 +72,7 @@ export default {
       guess: 'That all of its sums can move into the memory. Looking back uses numbers that are new for every word, and those are harder to keep there.'
     },
     machine: {
-      name: 'The same box',
+      name: 'The same box, warmer inside',
       lead: 'Other packages, in the same machine.',
       body: [
         'Boards, [[power|supply]], [[coolers|cooler]]: all as before. Only what lies under the coolers is another thing.',
@@ -83,7 +89,7 @@ export default {
       name: 'The road is quiet',
       lead: 'The sums are done inside the memory.',
       body: [
-        'Blue is at work, and now that is [[the memory|memory]]. Every one of its chips has {banks} small adders, one beside each bank. Together they read {inside} times as much as could ever leave by [[the road|road]].',
+        'Blue is at work, and now that is [[the memory|memory]]. Every one of its chips has {banks} parts, called banks, and each has adders of its own. Together they read {inside} times as much as could ever leave by [[the road|road]].',
         '[[The big chip|rest]] hands out the work, collects the answers, and does what is left. For the sums it is no longer needed. But with one answer at a time, what is left is what takes longest.',
         'This has been built. In {pimYear} a maker put adders into the memory of an ordinary package: on one job it ran nearly {pimFaster} times as fast, for {pimSaved} less energy.'
       ],
@@ -99,12 +105,12 @@ export default {
       name: 'A memory chip with hands',
       lead: 'Sixteen banks of memory, each with a row of adders at its foot.',
       body: [
-        'Seen from outside, a memory chip opens one drawer at a time: that is all its few [[ways out|io]] can carry. Inside, all of its [[banks|banks]] can be open together.',
+        'Why put adders into memory? It can do far more inside than it can show outside. Its few [[ways out|io]] let only a little through at a time. Inside, all {banks} of its [[banks|banks]] can be open together.',
         'So give each bank [[adders|hands]] of its own. They cost room: every bit of silicon that adds is silicon that does not remember.',
-        'This chip has a sister, in the machine with its adders beneath. Both have {banks} banks that can all be open together. Both bring the adders to the numbers, where today\'s machine brings the numbers to its adders. So far they are alike.',
-        'What sets them apart is who makes the adders. Here it is the memory\'s own factory, on the same piece of silicon. Nothing has to be joined, and no number has to leave its bank. But that factory knows how to keep, not how to hurry. Its switches are {slower} times slower, and what it makes for adding takes up to {roomier} times the room.',
-        'So these adders just keep up with their own bank, for one answer. For a second one, everything has to be read again. The sister gives its adders a chip of their own, and needs only one reading for all of them. It pays for that elsewhere.'
+        'Who makes these adders? The memory\'s own factory, on the same piece of silicon. So nothing has to be joined, and no number has to leave its bank. But that factory knows how to keep, not how to hurry. A switch that must not lose a number is a slow one, here {slower} times slower, and an adder made there takes up to {roomier} times the room.',
+        'So the adders just keep up with their own bank, for one answer. For a second one, everything has to be read again. In the next machine the adders get a chip of their own, and one reading is enough for all. It pays for that elsewhere.'
       ],
+      turn: 'Ask for more answers, now {answers}. Each gets {eachAdds} words a second here, and {eachToday} from today\'s machine. Where do the two meet, and why does this one fall so fast?',
       asks: [
         'What happens in one bank?',
         'What did the big chip look like?',
@@ -117,8 +123,8 @@ export default {
       name: 'No road at all',
       lead: 'A row stays open until it is used up. One number leaves.',
       body: [
-        'A whole row of [[the bank|memory]] opens at once, as it always did. Before, nearly all of it was closed again unused, because only a sip of it fits on the road. Now it stays open, and its numbers fall {abreast} at a time into [[small calculators|adders]] a hair away.',
-        'The first {abreast} multiply: each takes a number from the row and one from [[a small store|store]] that all the banks share. The others add, two by two, until one number is left, and that one goes onto [[the running total|total]].',
+        'A whole row of [[the bank|memory]] opens at once, as it always did. Before, nearly all of it was closed again unused, because only a sip of it fits on the road. Now it stays open, and its numbers fall {abreast} at a time into [[the adders|adders]] a hair away.',
+        'The first {abreast} multiply: each takes a number from the row and one from [[the shelf|store]], a little quick memory that all the banks share. The others add, two by two, until one number is left, and that one goes onto [[the running total|total]].',
         'So it goes on, bite after bite, until the row is used up. Only then does a number leave: one, for {rowHolds} that were read.'
       ],
       turn: 'Count what goes in and what comes out.',
@@ -130,11 +136,10 @@ export default {
       guess: 'How it is laid out, how few bites are drawn for a row, and the time: slowed down very far.'
     },
     gate: {
-      name: 'The same gate',
-      lead: 'Still on, unless both. It only takes longer.',
+      name: 'The same gate, slower',
+      lead: 'Still on, unless both wires are. It only takes longer.',
       body: [
-        'Nothing changes in what a gate does. The same [[two wires|inputs]], the same [[one|out]].',
-        'But a memory factory lays only {wires} layers of wire over its switches, and today\'s chips have more than a dozen. Fewer ways to join gates means that fewer of them fit.'
+        'It decides as before, by the same [[two wires|inputs]] and with the same [[answer|out]]. But a memory factory lays only {wires} layers of wire over its switches, and today\'s chips have more than a dozen. Fewer ways to join gates means that fewer of them fit.'
       ],
       asks: [
         'Why is it slower?',
@@ -164,7 +169,7 @@ export default {
   labels: {
     package: { memory: 'memory at work', road: 'a quiet road', rest: 'the big chip' },
     chip: { hands: 'its adders', io: 'the way out', banks: 'one bank' },
-    blocks: { memory: 'memory', adders: 'its adders', row: 'the open row', store: 'the shared store', total: 'the total', answer: 'one number' },
+    blocks: { memory: 'memory', adders: 'its adders', row: 'the open row', store: 'the shelf', total: 'the total', answer: 'one number' },
     switch: slow.labels
   },
   parts: {
@@ -183,12 +188,12 @@ export default {
     blocks: {
       memory: { name: 'one bank of memory', line: 'One row opens at a time, all of it at once, and stays open until it is used up.' },
       adders: { name: 'its adders', line: 'The first {abreast} multiply. The others add, two by two, until one number is left.' },
-      store: { name: 'a small store', line: 'The other number of every pair. All the banks share it.' },
+      store: { name: 'the shelf', line: 'The other number of every pair. All the banks share it.' },
       total: { name: 'the running total', line: 'Every bite is added to it, until the row is used up.' },
       answer: { name: 'one number', line: 'The only one that leaves, for {rowHolds} read.' },
       gate: { name: 'a few gates', line: 'An adder here is made of the same gates as anywhere.' },
       row: { name: 'the open row', line: 'Click here to use {n} numbers of it. That takes {ns} ns.' },
-      times: { name: '{abreast} small calculators', line: 'Each multiplies a pair. Click to stop time and take one bite.' },
+      times: { name: '{abreast} multipliers', line: 'Each multiplies a pair. Click to stop time and take one bite.' },
       adder: { name: 'an adder', line: 'Makes two numbers into one.' },
       time: { name: 'the time of this row', line: 'Grey: it opens, it closes. Blue: the adders work, {share}% of {ns} ns.' }
     },

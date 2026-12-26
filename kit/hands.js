@@ -18,6 +18,10 @@ import { word } from '../words/index.js';
 const KEY = 'open-silicon-asked', clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const opened = id => { try { const all = JSON.parse(localStorage.getItem(KEY)) ?? {}, n = all[id] ?? 0; localStorage.setItem(KEY, JSON.stringify({ ...all, [id]: n + 1 })); return n; } catch { return 0; } };
 
+const met = new Map();
+/* whoever leaves a question on the way to something else finds it as it was; true: it was left like that */
+export const leaveAsItIs = id => met.get(id)?.leave(), wasLeft = id => !!met.get(id)?.left();
+
 export function hands(id, first, dial) {
   const s = { ...first, turn: 0 }, page = typeof document !== 'undefined';
   let canvas = null, box = null, held = null, over = null, on = 0, mine = false, keyed = false, last = null, paint = null, args = null, next = 0, before = 0, moving = false, left = false;
@@ -50,7 +54,8 @@ export function hands(id, first, dial) {
 
   /* whoever goes out through the picture finds it as it was: Back is the question again (kit/near.js), and what the hand had
      made of it is kept */
-  function leave() { left = true; }
+  function leave() { left = !!last; }
+  met.set(id, { leave, left: () => left });
 
   /* the ways out are links that lie over the picture */
   function lay() {
@@ -88,6 +93,7 @@ export function hands(id, first, dial) {
     for (const k of ['pointerup', 'pointercancel']) c.addEventListener(k, () => { held = null; mine = false; c.style.cursor = 'grab'; again(); });
     c.addEventListener('pointerleave', () => { if (over && !held) { over = null; again(); } });
     c.addEventListener('blur', again);
+    c.addEventListener('focus', () => { if (c.matches(':focus-visible')) { keyed = true; again(); } });   // by keyboard one sees at once which of them the arrows move
     c.addEventListener('keydown', e => {
       const d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
       if (!things.length || (!d && e.key !== 'Enter' && e.key !== ' ')) return;
