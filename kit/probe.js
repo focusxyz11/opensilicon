@@ -11,12 +11,12 @@ export function createProbe({ onLook, onMend }) {
   b.addEventListener('click', () => doing?.());
   return {
     e,
-    /* { place, busy, seen: { odd, says } or null, repair: its part or null, did: { met, n, why } or null }, or null */
+    /* { place, busy, seen: { odd, says } or null, repair: its part or null, did: { id, met, n, why } or null }, or null */
     tell(d) {
       const key = d ? JSON.stringify(d) : ''; if (key === was) return; was = key; e.hidden = !d; if (!d) return;
       const { place, busy, seen, repair, did: done } = d, t = (k, f) => word(`lab.cases.${k}`, f);
       says.hidden = !busy && !seen; says.textContent = busy ? t('looking') : seen?.says ?? ''; says.classList.toggle('odd', !!seen?.odd && !busy);
-      did.hidden = !done; if (done) { did.textContent = t(`done.${done.met ? 'met' : 'none'}`, { n: done.n }); if (done.why) { why.textContent = t('done.why'); did.append(' ', why); } }
+      did.hidden = !done; if (done) { did.textContent = t(done.met ? `${done.id}.met` : 'done.none', { n: done.n }); if (done.why) { why.textContent = t(`${done.id}.why`); did.append(' ', why); } }
       b.hidden = busy || (!!seen && !repair) || !!done; b.textContent = seen ? (repair ? t(`repair.${repair}`) : '') : t(`look.${place}.do`); b.className = seen ? 'share' : 'there big-go'; doing = seen ? onMend : onLook;
     }
   };

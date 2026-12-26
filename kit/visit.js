@@ -66,7 +66,7 @@ export function takeUp() {
   const who = at.searchParams.get('for');
   if (lent) { lendAgain(lent); if (/^[a-z]+$/.test(who ?? '')) keepNeed({ who, taken: true, sent: true }); }
   if (at.searchParams.has('wrong')) { keepCase({ id: at.searchParams.get('wrong'), taken: true }); at.searchParams.delete('wrong'); history.replaceState(history.state, '', at); }
-  if (at.searchParams.has('made')) { for (const k of ['made', 'for']) at.searchParams.delete(k); history.replaceState(history.state, '', at); }
+  if (at.searchParams.has('made')) { keepCase(null); for (const k of ['made', 'for']) at.searchParams.delete(k); history.replaceState(history.state, '', at); }   // whoever is sent a machine looks at that one first
 }
 
 /* n findings to go to next, from anywhere in the lab: those not met yet first, then those met longest ago; never one of `not`

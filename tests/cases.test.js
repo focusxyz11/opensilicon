@@ -3,7 +3,7 @@
 
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { CASES, complaint, repairAt, seenAt } from '../lab/cases.js';
+import { CASES, complaint, drawnAt, repairAt, seenAt } from '../lab/cases.js';
 import { LAYERS } from '../lab/atlas.js';
 import { word } from '../words/index.js';
 import { serve } from './serve.mjs';
@@ -22,11 +22,19 @@ test('every layer can be measured; some of it is odd and most of it is not, and 
 
 test('a wrong repair changes nothing at all, and the right one everything, in any order', () => {
   for (const c of CASES) {
-    const parts = [...new Set(all.map(p => repairAt(c.id, p)).filter(Boolean))], right = repairAt(c.id, c.off[0]), wrong = parts.filter(p => p !== right), as = complaint(c.id);
+    const parts = [...new Set(all.map(p => repairAt(c.id, p)).filter(Boolean))], right = parts.find(p => complaint(c.id, [p]).met), wrong = parts.filter(p => p !== right), as = complaint(c.id);
     assert.ok(!as.met && as.asks.some(a => !a.ok) && as.asks.some(a => a.ok)); assert.ok(wrong.length >= 2);
     for (const p of wrong) assert.deepEqual(complaint(c.id, [p]), as, p);
     for (const tried of [[right], [...wrong, right], [right, ...wrong]]) { const r = complaint(c.id, tried); assert.ok(r.met && r.asks.every(a => a.ok), String(tried)); }
   }
+});
+
+test('no two of them are alike: the same complaint, other things odd, and what mends one does nothing for another', () => {
+  const odd = c => all.filter(p => seenAt(c.id, p).odd).join(), ends = c => [...new Set(all.map(p => repairAt(c.id, p)).filter(p => p && complaint(c.id, [p]).met))].join();
+  for (const f of [odd, ends, c => c.who, c => complaint(c.id).asks[1].want]) assert.equal(new Set(CASES.map(f)).size, CASES.length);
+  /* a mind whose numbers were cut says the same strange word again; and when they are whole again it takes longer for a word */
+  assert.notEqual(seenAt('coarse', 'mind').says, seenAt('late', 'mind').says); assert.ok(drawnAt('coarse').bits < drawnAt('coarse', ['bits']).bits); assert.equal(drawnAt('late').bits, drawnAt('coarse', ['bits']).bits);
+  assert.notEqual(complaint('coarse', ['bits']).asks[1].want, complaint('coarse').asks[1].want);
 });
 
 test('whoever comes with it says what they see, and never where it began', () => {
@@ -50,9 +58,14 @@ test('by hand: it comes by itself to whoever has helped, any layer may be the fi
       await go('mind/stack'); await measure(); await until(() => window.__lab.followed()?.[2] > 0.5); assert.ok(await page.isVisible('.probe .odd')); await page.click('.probe .share'); await until(() => !document.querySelector('.probe-did').hidden); assert.deepEqual(await asks(), ['', 'ok']);
       /* what was found is still known after the page was closed and opened */
       await page.reload(); await until(() => window.__lab?.ready && window.__lab.wrong()?.seen.length === 2 && document.body.classList.contains('ill'));
-      await go('gate/stack'); await measure(); await page.click('.probe .share'); await until(() => document.querySelector('.calls.met')); assert.deepEqual(await asks(), ['ok', 'ok']); assert.ok((await page.textContent('.probe-did')).includes(word('lab.cases.done.why')));
+      await go('gate/stack'); await measure(); await page.click('.probe .share'); await until(() => document.querySelector('.calls.met')); assert.deepEqual(await asks(), ['ok', 'ok']); assert.ok((await page.textContent('.probe-did')).includes(word('lab.cases.late.why')));
       await page.evaluate(() => window.__lab.be('whole/stack')); await until(() => document.querySelector('.needs:not([hidden]) [data-does=next]:not([hidden])')?.getClientRects().length); await page.click('.needs [data-does=next]');
       await until(() => !window.__lab.wrong() && !document.body.classList.contains('ill') && document.querySelector('.needs:not([hidden]) .asks li')); assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('open-silicon')).solved), ['late']);
+      /* the other one, by its link: its layers of sums are thin; the right repair says what it did, and what is still open */
+      await page.goto(`${server.url}?wrong=coarse#stack`); await until(() => window.__lab?.ready && window.__lab.wrong()?.id === 'coarse' && document.body.classList.contains('ill'));
+      await go('mind/stack'); await measure(); await page.click('.probe .share'); await until(() => document.querySelector('.calls.met')); const said = await page.textContent('.probe-did'); assert.ok(said.includes(word('lab.cases.coarse.met')) && said.includes(word('lab.cases.coarse.why')), said);
+      /* and a machine sent by somebody comes first */
+      await page.goto(`${server.url}?made=own-544-14-4&for=library#stack-beneath`); await until(() => window.__lab?.ready && !window.__lab.wrong()?.taken && /sent to you/.test(document.querySelector('.needs').innerText));
       await page.close();
     }
   } finally { server.close(); }
