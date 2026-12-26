@@ -42,7 +42,7 @@ export default {
         'Memory that adds was held up by its own switches: a memory factory makes them to keep, not to hurry. So let another factory make the adders, on a chip of their own, and lay the memory on top. Numbers fall straight down, by {waysBeneath} ways from every bank.',
         'It reads everything once, as today\'s machine does, and then every answer uses it. With {answers} at once it writes {eachBeneath} words a second for each, where memory that adds writes {eachAdds} and today\'s machine {eachToday}.',
         'For a single answer, memory that adds stays ahead. Its numbers have no way to go at all, and it reads faster than anything can fall.',
-        'And somebody has to make those chips. They are cut from the same wafers, round slices of silicon, and take {timesArea} times as much of them as the big chip alone: one wafer gives {wafersBeneath} such packages, and {wafersToday} of today\'s.'
+        'And somebody has to make those chips. They are cut from the same wafers, round slices of silicon, and come on top of the big chip, {timesArea} times its silicon: one wafer gives {wafersBeneath} such packages, and {wafersToday} of today\'s.'
       ],
       turn: 'Ask for one answer, then for more and more, now {answers}. Where do the two new machines change places?',
       asks: ['What lies in the package now?', 'What does one piece look like?', 'What held up the machine before it?'],
@@ -50,7 +50,7 @@ export default {
       guess: 'That it can be as large as this. Machines like it have been made small, and studied as large ones by calculation. That your line fits as many adders on a square millimeter as today\'s big chip has. And how warm it gets, which is worked out simply: its package tells how.'
     },
     mind: {
-      name: 'The same mind',
+      name: 'Read once, for everybody',
       lead: 'It does not know what lies under it. Its words only come sooner.',
       body: [
         'The same [[layers of sums|layers]], the same [[looking back|looks]], number for number.',
@@ -61,7 +61,7 @@ export default {
       guess: 'That all of its sums can move under the memory.'
     },
     machine: {
-      name: 'The same box',
+      name: 'A harder task for the coolers',
       lead: 'Other packages, in the same machine.',
       body: [
         'Boards, [[power|supply]], [[coolers|cooler]]: all as before.',
@@ -115,8 +115,8 @@ export default {
       guess: 'How the adders are laid out, how many rows there are, and the time: slowed down very far.'
     },
     gate: {
-      name: 'The same gate',
-      lead: 'Still on, unless both. And as quick as in today\'s machine.',
+      name: 'A gate, quick again',
+      lead: 'Still on, unless both wires are. And as quick as in today\'s machine.',
       body: [
         'It decides as before, by the same [[two wires|inputs]] and with the same [[answer|out]]. In memory that adds it had to be made of slow switches, with hardly any wires over them. Here it comes from a line that makes nothing else but gates.'
       ],
