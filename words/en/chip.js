@@ -13,9 +13,9 @@ export default {
       name: 'A city that waits',
       lead: 'Cream remembers. Grey could add, and waits. Blue is at work.',
       body: [
-        'A new town is not drawn house by house. A few plans are made, and each is built again and again. A chip is planned like that, for nobody could draw {transistors} switches one by one. Its houses are a few kinds of [[block|blocks]], copied into {cores} cores, in {clusters} clusters.',
+        'A new town is not drawn house by house. A few plans are made, and each is built again and again. A chip is planned like that, for nobody could draw {transistors} switches one by one. Its houses are a few kinds of [[block|blocks]]. Some of them make a core, a small machine of its own, and that is copied {cores} times.',
         'Why so many? For one word of an answer {wordSums} sums have to be done, far too many for a single [[adder|logic]]. So every core of today’s chip is full of them, with only a little [[memory]] in between. Most numbers come in over [[the edge|io]]. They are [[the orange dots|coming]], and the adders wait for them. Now {busy} of them are at work.',
-        'Why not keep more of the numbers here? What lies on the chip does not have to come in again for every word. But the chip is full, and memory takes the place of adders. As it is built, the machine writes {allToday} words a second with {answers}. With {keeps} of memory, {leftNow} of the adders are left, by our guess, and it writes {allNow}.',
+        'Why not keep more of the numbers here? What lies on the chip does not have to come in again for every word. But the chip is full, and memory takes the place of adders. Now it is {keeps}, and by our guess {leftNow} of the adders still have their place. So one package writes {allNow} words a second, with {answers} at once.',
         'It can never gain much, for the mind, all that the AI has learned, is {mindSize}. The rest still comes over the edge. It would take {chipsNow} such chips to hold everything. Some people do build with many chips.'
       ],
       turn: 'Fill the chip with memory, now {keeps}. Does anybody miss the adders? Then ask for more answers, now {answers}, and look again.',
@@ -32,11 +32,11 @@ export default {
       lead: 'The same chip, face up, at true size. Lower the voltage: which still work?',
       body: [
         'At {die} it is one of the largest chips there are. You can see its {clusters} clusters, and the cores in them. About one in twelve of these cores is switched off when the chip is sold. That is on purpose: a piece this large often has a fault somewhere, and with cores to spare it can still be used.',
-        'In its package it lies face down on its bumps, and all its data and power come in through them. On the way down one of them is lit: it brings the supply, now {supply}, and a blue wire carries it to a single gate.',
+        'In its package it lies face down on its bumps, and all its data and power come in through them. On the way down one of them is lit: it brings the supply, the voltage that pushes every current in here, now {supply}. A blue wire carries it to a single gate.',
         'For your visit the lab made 240 chips from one drawing, and no two came out the same. A switch is so small that a few atoms more or less change the voltage it turns on at. And a chip works only if its worst switch does. With {copies} switches each, at {supply}, {alive} still work after {years}.',
         'Pull the number of switches down, and very unlucky ones get rare. Push it up, and every chip has one.'
       ],
-      turn: 'Find the coolest chip you can: the lowest voltage at which 99 of 100 still last ten years. You are at {heat} of the heat.',
+      turn: 'Find the coolest chip you can: the lowest voltage at which 99 of 100 still last ten years. It makes {heat} of its full heat now.',
       asks: [
         'What does it lie on?',
         'What is under the lid?',
@@ -69,7 +69,7 @@ export default {
       body: [
         'Two numbers have to meet before they can be added, and on a chip this large that is a journey. [[A number|number]] is {tripBits} bits here, and each has a wire of its own. Switches push charge into the wires. In one tick of the clock it gets {stretch} far, and there [[a station|station]] takes it over and pushes again.',
         'All of the wire has to be filled with charge, so twice as far costs twice as much. A millimetre takes the energy of {perMm} adds. From one side of the chip to the other that makes more than {acrossAdds}, and all that is waiting for the number there is one add.',
-        'A real one waits longer still. A core that asks [[the memory they share|shared]] for a number has it after {askedNear} ticks if it lies near, after {askedFar} if far. That was measured. The wire takes only a small part of it. The rest is crossings and queues.',
+        'A real one waits longer still. When a core asks [[the memory that all of them share|shared]], the number comes after {askedNear} ticks from near, after {askedFar} from far. That was measured. The wire takes only a small part of it. The rest is crossings and queues.',
         'Lower the voltage, now {supply}, and the way and the add both get cheaper and slower.'
       ],
       turn: 'Fetch a number from the edge, have it added, and bring it out again, for as little energy as you can. Then have three adders add it before it goes out. How much more does that take?',
