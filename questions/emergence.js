@@ -74,6 +74,6 @@ export default {
     g.knob(gate, ry); g.knob(...knob);
     if (page) saying(say(!there ? (i.need > 1 ? 'labels.two' : 'lost') : o.weak.length ? 'labels.breaks' : 'labels.dear'), !there);
     h.way(B.x, high - 24, say('labels.gates'), 'blocks/stack.adder');
-    h.way(B.x + B.w, high - 24, say('labels.sums'), 'mind/stack.next', 'r');
+    h.way(B.x + B.w, high - 24, say('labels.sums'), 'mind/stack.layers', 'r');
   })
 };

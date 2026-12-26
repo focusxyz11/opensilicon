@@ -91,6 +91,6 @@ export default {
     h.hold('hand', { at: hold, on: [hold[0] - 36, hold[1] - 34, 72, 68], by: [s / 40, 0], to: ([x], z) => { z.squeeze = clamp(SQUEEZE[0] + (HAND - ((x - cx) / s - aside) / Math.cos(SIDES[0].from)) / CLOSE, ...SQUEEZE); } });
     g.handle([[hold[0], hold[1] - 20], [hold[0], hold[1] + 20]]);
     if (!o.passes) saying(say(o.held ? 'labels.toomuch' : o.values.hard ? 'labels.crushed' : o.fingers.some(f => f.is === 'misses') ? 'labels.reach' : 'lost'));
-    h.way(B.x, wide ? B.y + B.h - 34 : B.y + B.h - 4, say('labels.words'), 'mind/stack.words');
+    h.way(B.x, wide ? B.y + B.h - 34 : B.y + B.h - 4, say('labels.words'), 'mind/larger.looks');
   })
 };

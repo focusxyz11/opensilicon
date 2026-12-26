@@ -43,6 +43,6 @@ export default {
     g.handle([[tick, top - 8], [tick, base + 1]]);
     lab(tick, top - 26, say('labels.tick'), 'c', true);
     lab(x0, base + 12, say('labels.early')); lab(x0 + w, base + 12, say('labels.late'), 'r');
-    h.way(cx, wide ? wy - 26 : B.y - 8, say('labels.wafer'), 'chip/real.chip', 'c');
+    h.way(cx, wide ? wy - 26 : B.y - 8, say('labels.wafer'), 'gate/stack.switch', 'c');
   })
 };

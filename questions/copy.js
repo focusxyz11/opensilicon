@@ -54,7 +54,7 @@ export default {
     g.dot(fx, fy, 3.5, P.ink);
     h.hold('fan', { at: tip, on: [tip[0] - 26, tip[1] - 26, 52, 52], by: [L / 24, 0], to: ([x, y], s) => { s.loose = clamp(looseAt((Math.atan2(Math.max(x - fx, 0), fy - y) - OPEN[0]) / (OPEN[1] - OPEN[0])), TIGHT, LOOSEST); } });
     g.knob(...tip);
-    h.way(wide ? fx : B.x + B.w, wide ? my0 - 36 : B.y - 26, say('labels.part'), 'gate/stack.switch', wide ? 'c' : 'r');
+    h.way(wide ? fx : B.x + B.w, wide ? my0 - 36 : B.y - 26, say('labels.part'), 'chip/real.chip', wide ? 'c' : 'r');
     /* one bar teaches all of them, and leaves each what it had more than the others */
     const track = (l0, l1, ly, n, strong) => { g.line([[l0, ly], [l1, ly]], P.ink, strong ? 2 : 1.5, null, 0.13); if (n > 0) g.line([[l0, ly], [mix(l0, l1, n / LESSONS), ly]], P.accent, strong ? 3.4 : 2.4, null, strong ? 1 : 0.7); };
     { const mean = WHO.reduce((t, w) => t + lessonsOf(w), 0) / WHO.length, l0 = m0 + 6, l1 = m0 + mw - 6, ly = fy + 45, x = mix(l0, l1, mean / LESSONS);

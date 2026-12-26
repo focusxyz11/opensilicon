@@ -107,7 +107,7 @@ export default {
   },
   atoms: {
     is: 'One of three strips of silicon that run through the [[gate|pull]], from [[one end|from]] to the other.',
-    size: 'It is about {layers} layers of atoms thick. The piece inside the gate has only {sheetAtoms} atoms or so.',
+    size: 'It is about {layers} layers of atoms thick. The piece inside the gate has only {sheetAtoms} atoms or so. For fifty years switches got smaller; little is left to take away.',
     now: 'While the gate pulls, electrons stream through it. The atoms stay where they are.',
     without: "In one thick block, electrons would find a way through the middle, out of the gate's reach."
   },

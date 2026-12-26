@@ -98,8 +98,8 @@ export default {
     /* two parts in the lab, one of each kind, in the corner that the stream leaves free */
     const corner = Y((i.world === 1 ? -JUMP : Math.min(...all.slice(0, wide ? 14 : 18))) - 0.5) + 18;
     const tight = corner + 45 > line, wideOne = () => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(say('labels.one')).width; c.restore(); return w; };   // in a low window the years are close under them: then side by side
-    h.way(B.x, corner, say('labels.one'), 'blocks/stack~adds.adders');
-    h.way(B.x + (tight ? wideOne() + 26 : 0), corner + (tight ? 0 : 25), say('labels.any'), 'chip/stack.logic');
+    h.way(B.x, corner, say('labels.one'), 'chip/stack.logic');
+    h.way(B.x + (tight ? wideOne() + 26 : 0), corner + (tight ? 0 : 25), say('labels.any'), 'machine/real.computer');
     if (!o.passes) saying(say(`labels.${late && much ? 'both' : late ? 'away' : much ? 'much' : 'years'}`));
   })
 };
