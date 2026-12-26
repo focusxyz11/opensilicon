@@ -180,6 +180,7 @@ export default {
   follow: {
     heat: { start: 'Follow the heat', stop: 'Let it go', now: 'following the heat', least: 'little', most: 'most' }
   },
+  keys: { met: 'done', unmet: 'not yet', changed: 'changed' },   // said, never shown
   frame: {
     elsewhere: 'Somewhere else',
     partly: '≈ partly guessed',
@@ -268,7 +269,7 @@ export default {
   /* what the last move did, and why (lab/why.js). parts: of the time one word takes */
   why: {
     parts: { road: 'reading', sums: 'adding', slow: 'slow adding', rest: 'other work', hot: 'cooling', talk: 'meeting' },
-    part: '{part} takes {now} ms a word now, not {was}.',
+    part: '{part} takes {now} ms a word now, not {was}.', slower: 'Slower. {why}',
     worth: '{less} is {by} ms shorter, and {more} only {back} ms longer.',
     worse: '{less} is {by} ms shorter, but {more} {back} ms longer.',
     same: 'That hardly matters here: {part} takes longest, as before.',
@@ -293,6 +294,8 @@ export default {
     less: 'Done. With less change?',
     more: 'Done. Another way too?',
     elsewhere: 'Now another way?',
+    /* by what the last move made worse; and at a layer whose slider has not moved, when the rest has met it already */
+    worse: 'Worse: it was {was}', on: { speed: '{n} the words?', energy: '{n} of the joules?', cost: '{n} of the money?', slips: '{n} the years?' },
     done: 'Done, with just enough.',
     again: { speed: 'Done. {n} the words?', energy: 'Done. {n} of the joules?', cost: 'Done. {n} of the money?', slips: 'Done. {n} the years?' },
     far: { speed: 'Now {n} times the words.', energy: 'Now {n} times less energy.', cost: 'Now {n} times cheaper.', slips: 'Now {n} times the years.' },
@@ -317,7 +320,7 @@ export default {
     made: 'How it is made',
     read: 'Read about it',
     whole: 'The whole {layer}',
-    back: 'Back to the {layer}', asked: 'Back to the question',
+    back: 'Back to the {layer}', backWhole: 'Back to the stack', asked: 'Back to the question',
     hint: 'Click to look closer',
     hintName: 'Click its name to look closer'
   },

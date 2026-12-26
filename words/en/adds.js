@@ -26,6 +26,12 @@ export default {
     blocks: { much: 'so no road', of: '{abreast} numbers fall in' },
     switch: { much: 'but {slower} times slower', of: 'to keep well' }
   },
+  /* the same where a layer is looked at by itself, for whoever has not read the one above it */
+  alone: {
+    chip: { much: '{banks} banks', of: 'each with adders of its own' },
+    blocks: { much: 'no road', of: '{abreast} numbers fall right in' },
+    switch: { much: '{slower} times slower', of: 'but it keeps well' }
+  },
   down: {
     package: 'One of its memory chips',
     chip: 'One of its sixteen banks',
@@ -38,7 +44,7 @@ export default {
       lead: 'The adders go to the numbers.',
       body: [
         "Today's machine waits because every number has to cross one road. So turn it round: leave the numbers in the memory, and put small adders in there with them. Only questions and answers still use the road.",
-        'By our sum this writes about {timesAdds} words for every one of today\'s, for one answer at a time. One that was built reached nearly {pimFaster} times, on one job. The way inside is far wider than that, but the big chip still has all its other work to do. But for more answers it has little in reserve: with {answers} at once it writes {allAdds} words a second, all together, and today\'s machine {allToday}.',
+        'By our sum this writes about {timesAdds} words for every one of today\'s, for one answer at a time. One that was built reached nearly {pimFaster} times, on one job. The way inside is far wider than that, but the big chip still has all its other work to do. More answers, though, hardly make it write more: now, with {answers}, it writes {allAdds} words a second, all together, and today\'s machine {allToday}.',
         'It is the same with energy. A word takes {takesAdds} here and {takesToday} there. A short way costs less than a long one, and a word that is soon done keeps the machine awake for less long. But what today\'s machine has brought over its road once serves all its answers. Here every answer reads everything again.',
         'So neither is the better machine. It depends on what you ask of it, and also on what you count: somewhere on the way to many answers, the faster one is the one that takes more energy.'
       ],
@@ -66,7 +72,7 @@ export default {
       guess: 'That all of its sums can move into the memory. Looking back uses numbers that are new for every word, and those are harder to keep there.'
     },
     machine: {
-      name: 'The same box',
+      name: 'The same box, warmer inside',
       lead: 'Other packages, in the same machine.',
       body: [
         'Boards, [[power|supply]], [[coolers|cooler]]: all as before. Only what lies under the coolers is another thing.',
@@ -130,8 +136,8 @@ export default {
       guess: 'How it is laid out, how few bites are drawn for a row, and the time: slowed down very far.'
     },
     gate: {
-      name: 'The same gate',
-      lead: 'Still on, unless both. It only takes longer.',
+      name: 'The same gate, slower',
+      lead: 'Still on, unless both wires are. It only takes longer.',
       body: [
         'It decides as before, by the same [[two wires|inputs]] and with the same [[answer|out]]. But a memory factory lays only {wires} layers of wire over its switches, and today\'s chips have more than a dozen. Fewer ways to join gates means that fewer of them fit.'
       ],

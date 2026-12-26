@@ -57,6 +57,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
     n.take.classList.add('away');
     n.swap = setTimeout(put, 320);
   };
+  const wordOf = (i, problem, isNew) => { const v = [word(`${LAYERS[i].id}.rail`), i === problem && word('lab.frame.held'), isNew && word('lab.keys.changed')].filter(Boolean).join(', '); if (names[i].called !== v) { names[i].called = v; names[i].b.setAttribute('aria-label', v); } };   // not by its colour alone
   let beside_ = '', shown = { k: 1, left: 0, out: false };
   return {
     root,
@@ -77,7 +78,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
       root.inert = show < 0.5;
       names.forEach((n, i) => {
         const [l, r] = ends?.[i] ?? [[0, 0], [0, 0]], x = mix(l[0] - (small ? 8 : 22) - n.wide, left, gathered), y = mix(l[1] - 4, top + i * row, gathered), seen = column === null ? 0 : Math.max(0, 1 - gathered * 2.4);
-        tell(n, takes[i], takes[i].new);
+        tell(n, takes[i], takes[i].new); wordOf(i, problem, takes[i].new); n.b.classList.toggle('mine', !!takes[i].mine);
         n.b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateY(-50%) scale(${k.toFixed(3)})`;
         n.b.style.setProperty('--g', gathered.toFixed(3));
         n.b.setAttribute('aria-current', gathered > 0.5 && here === i && !wires ? 'true' : 'false');

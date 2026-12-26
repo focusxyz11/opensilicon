@@ -59,7 +59,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     const b = el('button', `run ${m.id}`), name = el('b', '', m.name), n = el('output', 'volts'), line = el('i'), goal = el('s');
     b.type = 'button';
     b.append(name, n, line, goal);
-    b.addEventListener('click', () => { if (m.id === 'changed') return; onMachine(MACHINES.findIndex(k => k.id === m.id)); });
+    b.addEventListener('click', () => { onMachine(m.id === 'changed' ? 0 : MACHINES.findIndex(k => k.id === m.id)); });
     for (const [ev, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) b.addEventListener(ev, () => onEye(on && m.id !== 'changed' ? MACHINES.findIndex(k => k.id === m.id) : null));
     return { id: m.id, is: m.name, b, name, n, line, goal };
   });
@@ -158,7 +158,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
         { const long = said ? Math.min(1, Math.max(0.03, v / most)).toFixed(4) : 0; r.line.style.scale = `${long} 1`; r.line.style.setProperty('--long', long || 1); }
         r.goal.hidden = !dare || r.id !== which;
         if (!r.goal.hidden) r.goal.style.right = `${(dare.goal / most * 100).toFixed(2)}%`;
-        r.b.setAttribute('aria-pressed', r.id === which ? 'true' : 'false');
+        r.b.setAttribute('aria-pressed', r.id === which ? 'true' : 'false'); r.b.setAttribute('aria-disabled', r.id === which || (which === 'changed' && r.id === 'today') ? 'true' : 'false');   // the one that is in view leads nowhere
       }
     },
     /* id: the question that stands here now, or null; w: how much it is there. Another one comes in once the last has gone */

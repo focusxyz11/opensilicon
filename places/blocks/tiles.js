@@ -34,6 +34,9 @@ export function createTiles(stage, on, kit, top) {
     });
     kit.sent(m);
   }
+  /* looked at by its name, a kind is all of it that its core has: the four parts that calculate, or the strip of memory along their back */
+  const mates = kind => { const [x, , z] = middle([FAIR[kind]]), core = BLOCKS.find(b => b[4] === 'logic' && b[5] === 1 && x > b[0] && x < b[1] && z > b[2] && z < b[3]), of = core && PARTS.filter(b => b[4] === kind && b[0] >= core[0] && b[1] <= core[1] && b[2] >= core[2] && b[3] <= core[3]).map(boxOf); return of?.length ? of : [FAIR[kind]]; };
+  const LIES = Object.fromEntries(Object.keys(FAIR).map(k => [k, mates(k)]));
   /* the heat of the plain job, by kind of block (lab/numbers.js, jobAt): bent a little, so a small share still shows */
   let jobKey = '';
   function warm(job) {
@@ -52,7 +55,7 @@ export function createTiles(stage, on, kit, top) {
     group,
     /* where the name of a kind stands, and where each kind lies (kit/things.js) */
     nameAt: kind => { const [x, , z] = middle([FAIR[kind]]); return [x, top, z]; },
-    spots: () => Object.entries(FAIR).map(([id, b]) => { const boxes = [up(b)]; return { id, as: [`${id}Heat`], name: id === 'logic' || id === 'memory' ? id : null, boxes, at: middle(boxes) }; }),
+    spots: () => Object.entries(LIES).map(([id, l]) => { const boxes = l.map(up); return { id, as: [`${id}Heat`], name: id === 'logic' || id === 'memory' ? id : null, boxes, at: middle(boxes), entire: true }; }),
     /* the block under the pointer */
     pick(o, d, span, v) {
       const y = group.position.y + top - 800, p = onLevel(o, d, y), half = DIE.side / 2;
