@@ -55,7 +55,7 @@ export default {
     asked: "How long a real one takes: measured on an H800, the H100's sister.",
     apart: "The package and what a stack is made of: NVIDIA's A100, an older one, taken apart by System Plus Consulting.",
     stacks: "How large and how thin the memory is: DreamRAM, from Harvard, and Vik's Newsletter.",
-    under: 'The silicon under both and its wires: SemiAnalysis and TechSearch International.',
+    between: 'The silicon under both and its wires: SemiAnalysis and TechSearch International.',
     edge: 'What the wires take of the edge: our own sum, from a design Alphawave Semi simulated.',
     bumps: 'The large bumps: Xilinx, 2011, for another package.',
     skin: 'What a thin skin lets through: our own sum, with the wall that Yang, Niimi and Lucovsky measured in 1998.'
@@ -278,6 +278,7 @@ export default {
     beside: { road: 'your road', bits: 'your numbers', share: 'your packages', stacks: 'your piles', keeps: 'your memory on the chip', serves: 'your memories', broad: 'your gates', supply: 'your voltage', guests: 'your guests', reach: 'your switch', glass: 'your glass', ways: 'your ways', high: 'your pile', chips: 'your chips' },
     your: { road: 'a road of {road}', bits: 'numbers of {bits}', share: '{share}', stacks: '{stacks}', keeps: '{keeps} on the chip', serves: '{serves} to a memory', broad: 'gates of {broad}', supply: '{supply}', guests: 'those guests', reach: 'a way of {reach}', glass: 'a skin of {glass}', ways: '{ways} ways', high: 'that pile', chips: '{chips}' },
     before: 'before',
+    all: 'One word takes {now} ms now. Before, {was}.',
     andMore: '{some}, and {n} more changes',
     strip: 'One word: {ms} ms, before {was}'
   },
@@ -329,6 +330,7 @@ export default {
     asks: 'Go on from here',
     size: 'Text size',
     sources: 'Where the numbers come from',
+    from: 'Read it there:',
     checked: 'checked {date}'
   },
   question: {

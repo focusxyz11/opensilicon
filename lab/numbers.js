@@ -113,7 +113,7 @@ const packNumbers = ({ road = ROAD, stacks = STACKS } = {}) => {
   return {
     packSide: `${f('a100-package', 'side')} mm`, stackSide: `${SIDE} mm`, stackHigh: mm(f('memory-thin', 'stack')), chipThin: mm(f('memory-thin', 'chip')), under: mm(f('silicon-under-both', 'thick')), apart: mm(GAP),
     lanes: f('silicon-under-both', 'lanes').toLocaleString('en-US'), lane: `${f('fine-wires', 'line')} µm`, wayLong: `${f('road-at-the-edge', 'long')} mm`, ofEdge: `${v.edge < SIDE ? v.edge.toFixed(1) : SIDE} mm`, roadLayers: String(v.layers),
-    each: `${f('silicon-under-both', 'each')} GB`, ofStack: `${EACH} GB`, roadNow: stacks < STACKS ? PULL.stacks.show(stacks) : wide(road),
+    each: `${f('silicon-under-both', 'each')} GB`, ofStack: `${EACH} GB`,
     holds: `${v.holds} GB`, stacks: String(stacks), roadLeft: wide(v.road), stays: word(`package.said.${v.fits ? 'fits' : 'lost'}`)   // with nothing taken out: its place says these again when something is
   };
 };
@@ -161,7 +161,7 @@ export const wideSay = nm => { if (nm > 9e10 * 9.46e24) return word('atom.sizes.
 export const celsiusOf = c => word('atom.warm', { n: c.toLocaleString('en-US').replace('-', '−') });
 const freeNumbers = () => {
   const g = i => runEngine(gap, i).values, f = i => runEngine(guests, i).values, hot = f({ five: 0, celsius: GLOWS }), piece = id => wideSay(g({ gap: figure(id, 'gap').value }).wide);
-  return { freeNow: '1', holesNow: '0', warmNow: celsiusOf(ROOM), oneIn: long(g({}).atoms), pieceNow: wideSay(g({}).wide), pieceDiamond: piece('diamond-gap'), pieceGlass: piece('glass-gap'), warmRoom: celsiusOf(ROOM), warmHot: celsiusOf(GLOWS), warmCold: celsiusOf(-200), hotPairs: String(Math.round(hot.electrons)) };
+  return { freeNow: '1', holesNow: '0', warmNow: celsiusOf(ROOM), oneIn: long(g({}).atoms), oneInNow: long(g({}).atoms), pieceNow: wideSay(g({}).wide), pieceDiamond: piece('diamond-gap'), pieceGlass: piece('glass-gap'), warmRoom: celsiusOf(ROOM), warmHot: celsiusOf(GLOWS), warmCold: celsiusOf(-200), hotPairs: String(Math.round(hot.electrons)) };
 };
 /* a switch from a memory factory (engines/keep.js), as thick in the skin and as long in the way as the hand has made it: what its two vessels say */
 export const keepNumbers = (skin = SKIN, way = WAY) => {
