@@ -204,7 +204,7 @@ body.stack .label.token { font-size: 15px; padding: 0; }
 .spine-name.hot b { color: var(--heat); }
 .spine-name b { font-weight: 400; }
 /* what a hand has changed has a bar before its name: the colour may be needed to say that the problem lies there as well */
-.spine-name b { position: relative; } .spine-name.mine b::before { content: ''; position: absolute; left: calc(-9px + 4px * var(--g, 0)); top: 12%; bottom: 8%; width: 3px; border-radius: 1.5px; background: var(--accent); }
+.spine-name b { position: relative; } .spine-name.mine b::before { content: ''; position: absolute; left: calc(-9px + 1px * var(--g, 0)); top: 14%; bottom: 10%; width: 3px; border-radius: 1.5px; background: var(--accent); }
 /* inside a place the names lie on a picture, so each has a piece of paper under it, as every other name on a picture has */
 body:is(.near, :not(.stack)) :is(.spine-name b, .spine-across, .spine-held, .spine-home) { padding: 3px 7px 4px !important; border-radius: 4px; background: color-mix(in srgb, var(--paper) 84%, transparent); }
 body:is(.near, :not(.stack)) .spine-name { gap: 7px; }
