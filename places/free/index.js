@@ -105,7 +105,7 @@ export function createInside(stage, kit) {
     if (!bar) return [];
     if (isIdea()) {
       const y = step.height();
-      return [lies('held', 'held', step.seats()), lies('road', 'road', [-0.06, step.size.ROAD[1], Math.min(0, y) - 0.06, Math.max(0, y) + 0.09, -step.size.HALF, step.size.HALF + 0.03], { act: { do: () => step.set(step.gap() > 0.4 ? step.gap() / 2 : SOLIDS.silicon), says: () => word(step.gap() > 0.4 ? 'atom.does.lower' : 'atom.does.lift') } }), { ...lies('gap', Object.keys(SOLIDS).map(k => `is-${k}`), [-0.08, 0.01, Math.min(0, y), Math.max(0.05, y), step.size.HALF - 0.12, step.size.HALF - 0.03]), boxes: [[-0.08, 0.01, Math.min(0, y), Math.max(0.05, y), step.size.HALF - 0.12, step.size.HALF - 0.03], step.ruler()].map(wbox) }, heatSpot()];
+      return [lies('held', 'held', step.seats()), lies('road', 'road', [-0.06, step.size.ROAD[1], Math.min(0, y) - 0.06, Math.max(0, y) + 0.09, -step.size.HALF, step.size.HALF + (small ? 0.12 : 0.09)], { act: { do: () => step.set(step.gap() > 0.4 ? step.gap() / 2 : SOLIDS.silicon), says: () => word(step.gap() > 0.4 ? 'atom.does.lower' : 'atom.does.lift') } }), { ...lies('gap', Object.keys(SOLIDS).map(k => `is-${k}`), [-0.08, 0.01, Math.min(0, y), Math.max(0.05, y), step.size.HALF - 0.12, step.size.HALF - 0.03]), boxes: [[-0.08, 0.01, Math.min(0, y), Math.max(0.05, y), step.size.HALF - 0.12, step.size.HALF - 0.03], step.ruler()].map(wbox) }, heatSpot()];
     }
     const n = freed.net(), g = theGuest(), s = plain(), third = theThree(), spare = freed.near(-0.4, -0.3, freed.inner), e = () => freed.electrons().find(x => !x.to) ?? freed.electrons()[0], h = () => freed.holes().find(x => !x.taken) ?? freed.holes()[0], eBox = () => (e() ? freed.electronBox(e()) : bondBox()), hBox = () => (h() ? freed.holeBox(h()) : bondBox());
     const ball = (id, i, more) => ({ id, name: id, at: world([n.atoms[i].x, n.atoms[i].y, n.atoms[i].z]), r: id === 'silicon' ? 0.32 : 0.14, ...more });
@@ -121,11 +121,11 @@ export function createInside(stage, kit) {
       if (Math.abs(q[0] + 0.035) < 0.05 && q[1] > 0 && q[1] < step.height()) return { ...part('atom', 'gap', v), boxes: [wbox([-0.055, -0.015, 0, step.height(), S.HALF - 0.09, S.HALF - 0.055])] };
       return p[0] > S.SEATS[0] && p[0] < S.SEATS[1] && Math.abs(p[2]) < S.HALF ? { ...part('atom', 'held', v), boxes: [] } : null;
     }
-    const hit = freed.pick(r.o, r.d);
+    const hit = freed.pick(r.o, r.d), round = (x, y, z) => wbox([x - 0.06, x + 0.06, y - 0.04, y + 0.06, z - 0.06, z + 0.06]);   // close about it: what lies beside it has not been pointed at
     freed.over(-1);
     if (!hit) return null;
-    if (hit.electron) return { ...part('atom', 'electron', v), boxes: [wbox(freed.electronBox(hit.electron))], at: world([hit.electron.x, 0.1, hit.electron.z]) };
-    if (hit.hole) return { ...part('atom', 'hole', v), boxes: [wbox(freed.holeBox(hit.hole))] };
+    if (hit.electron) return { ...part('atom', 'electron', v), boxes: [round(hit.electron.x, 0.12, hit.electron.z)], at: world([hit.electron.x, 0.1, hit.electron.z]) };
+    if (hit.hole) { const q = freed.net().bonds[hit.hole.b]; return { ...part('atom', 'hole', v), boxes: [round(q.x, 0.02, q.z)] }; }
     freed.over(hit.atom);
     const p = freed.net().atoms[hit.atom], k = freed.kinds()[hit.atom];
     return { ...part('atom', ['silicon', 'other', 'three'][k], v), boxes: [], at: world([p.x, p.y, p.z]), act: { do: () => freed.turn(hit.atom) } };
