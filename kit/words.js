@@ -338,8 +338,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     inside.append(el('h4', '', said.name), tellThing(own, said.line));
     /* what can be done to it, there in the picture beside it, as where it is looked at (kit/closer.js) */
     const says = t.act?.says?.() ?? (t.act && ('flip' in t.act || 'digit' in t.act) ? word('lab.closer.flip') : null), does = says && button('page-does', says, () => { pulledAt = e; onAct(t.act); });
-    const { asks, tries } = linksOf(t.address, t.id), here = !tries || a.machine === 'today' || tries === 'answers' || tries in changes(a.machine) || sliderAt(t.address) === tries;
-    if (own.try && here) { const p = el('p'); p.append(phrase(own.try), ...(tries ? [' ', phrase(`{${tries}}`)] : [])); inside.append(p); }   // with the number to pull, where beside the picture the slider stands
+    const { asks, tries } = linksOf(t.address, t.id), here = !!tries && (a.machine === 'today' || tries === 'answers' || tries in changes(a.machine) || sliderAt(t.address) === tries);
+    if (own.try && here) { const p = el('p'); p.append(phrase(own.try), ' ', phrase(`{${tries}}`)); inside.append(p); }   // with the number to pull, where beside the picture the slider stands
     if (does) inside.append(does);
     for (const to of elsewhereOf(t.address, t.id, visit)) { const { address, id } = splitThing(to), b = find(address), name = part(b.place, id, {}, b.machine).name; ways.append(button('', name.includes('{') ? whereabouts(b) : `${name}, ${whereabouts(b)}`, () => onThing(to))); }
     const made = madeLink(a.place, t.id, a.machine);

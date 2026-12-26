@@ -54,7 +54,7 @@ export const THINGS = {
   'blocks/larger~flows': 'number adder kept sum share'
 };
 /* What a thing leads to, by its place and key, only where there is something to say. tries: what can be done to it, one of
-   the sliders (kit/frame.js); asks: the big question it raises, if it is another than the one that stands at its place;
+   the sliders (kit/frame.js), and at which levels, where not at all of them the picture answers; asks: the big question it raises, if it is another than the one that stands at its place;
    also: the same thing met elsewhere under another key. The same key at another level of a place is found by itself, and
    what it touches is named in its story */
 export const LINKS = {
@@ -64,7 +64,7 @@ export const LINKS = {
   'mind.chances': { tries: 'daring', asks: 'humans' },
   'mind.next': { also: ['mind/larger.chances'], asks: 'trust' },
   'mind.machine': { also: ['machine/real.package'], asks: 'copy' },
-  'machine.cooler': { tries: 'answers', asks: 'geometry' },
+  'machine.cooler': { tries: 'answers', at: ['real'], asks: 'geometry' },
   'machine.fans': { asks: 'efficiency' },
   'machine.supply': { also: ['topwires/real.power'], asks: 'whole' },
   'machine.between': { tries: 'share', asks: 'time', also: ['package/stack.road', 'chip/stack.io'] },
@@ -91,7 +91,7 @@ export const LINKS = {
   'switch.copper': { also: ['lowwires/real.published'] },
   'switch.contact': { also: ['lowwires/real.supply'] },
   'switch.silicon': { also: ['atom/real.silicon'] },
-  'gate.input': { tries: 'supply', also: ['switch/larger.gate', 'gate/stack.inputs', 'gate/idea.beam'] },
+  'gate.input': { tries: 'supply', at: ['cutaway', 'larger'], also: ['switch/larger.gate', 'gate/stack.inputs', 'gate/idea.beam'] },
   'gate.beam': { also: ['gate/larger.input', 'switch/idea.hill'] },
   'gate.output': { also: ['gate/stack.out'], asks: 'digital' },
   'gate.out': { also: ['gate/larger.output'] },
@@ -138,7 +138,7 @@ export const LINKS = {
   'chip.cooler': { tries: 'carries', also: ['machine/real.cooler'], asks: 'moore' },
   'chip.station': { also: ['topwires/real.signal', 'gate/real.output'], asks: 'time' },
   'chip.shared': { also: ['package/stack.memory', 'blocks/stack.memory'], asks: 'geometry' },
-  'chip.memory': { tries: 'keeps', also: ['blocks/real.memory', 'blocks/stack.memory'] },
+  'chip.memory': { tries: 'keeps', at: ['stack'], also: ['blocks/real.memory', 'blocks/stack.memory'] },
   'chip.chip': { tries: 'supply', also: ['package/stack.chip'], asks: 'perfect' },
   'chip.blocks': { also: ['blocks/real.logic', 'blocks/stack.adder'], asks: 'build' },
   'chip.logic': { also: ['blocks/real.logic', 'blocks/larger.step'], asks: 'fluid' },
@@ -193,7 +193,7 @@ export const LINKS = {
   'flows.chip.adders': { tries: 'answers', also: ['chip/larger~flows.field', 'blocks/stack~flows.adder', 'chip/stack.logic'] },
   'flows.chip.lanes': { also: ['blocks/stack~flows.passes', 'package/stack~flows.links'] },
   'flows.blocks.learned': { asks: 'fluid', also: ['blocks/larger~flows.kept', 'blocks/stack.memory', 'package/stack.memory'] },
-  'flows.blocks.adder': { tries: 'answers', also: ['blocks/larger.step', 'blocks/stack~adds.adders'] },
+  'flows.blocks.adder': { tries: 'answers', at: ['larger'], also: ['blocks/larger.step', 'blocks/stack~adds.adders'] },
   'flows.blocks.passes': { also: ['chip/stack~flows.lanes', 'blocks/larger.answer'] },
   'flows.blocks.out': { also: ['package/stack~flows.links'] },
   'flows.chip.row': { asks: 'efficiency', also: ['chip/larger.number', 'blocks/larger~flows.number'] },
@@ -220,7 +220,7 @@ export function thingsAt(address) {
 }
 /* where a thing's words are, as the key of LINKS: `gate.input`, or `adds.package.road` where a machine has its own */
 export const linkKey = (address, id) => { const a = find(address); return a.machine !== 'today' && THINGS[`${a.place}/${a.level}~${a.machine}`] ? `${a.machine}.${a.place}.${id}` : `${a.place}.${id}`; };
-export const linksOf = (address, id) => LINKS[linkKey(address, id)] ?? {};
+export const linksOf = (address, id) => { const l = LINKS[linkKey(address, id)] ?? {}; return l.at && !l.at.includes(find(address).level) ? { ...l, tries: undefined } : l; };
 /* the things that raise a big question, one at each place that has any, today's machine first: where to go and feel it */
 export const raisedBy = q => { const met = new Set(); return FINDINGS.filter(a => !a.follow).flatMap(a => thingsAt(a.address).filter(id => linksOf(a.address, id).asks === q).map(id => ({ to: `${a.address}.${id}`, a }))).filter(({ a }) => !met.has(a.place) && met.add(a.place)).map(x => x.to); };
 /* the same thing met elsewhere: under the same key at the other levels of its place, and where LINKS says so */
