@@ -45,7 +45,7 @@ export default {
       guess: 'That it can be as large as this. Machines like it have been made small, and studied as large ones by calculation. That your line fits as many adders on a square millimeter as today\'s big chip has. And how warm it gets, which is worked out simply: its package tells how.'
     },
     mind: {
-      name: 'The same mind',
+      name: 'Read once, for everybody',
       lead: 'It does not know what lies under it. Its words only come sooner.',
       body: [
         'The same [[layers of sums|layers]], the same [[looking back|looks]], number for number.',
@@ -56,7 +56,7 @@ export default {
       guess: 'That all of its sums can move under the memory.'
     },
     machine: {
-      name: 'The same box',
+      name: 'A harder task for the coolers',
       lead: 'Other packages, in the same machine.',
       body: [
         'Boards, [[power|supply]], [[coolers|cooler]]: all as before.',
@@ -110,7 +110,7 @@ export default {
       guess: 'How the adders are laid out, how many rows there are, and the time: slowed down very far.'
     },
     gate: {
-      name: 'The same gate',
+      name: 'A gate, quick again',
       lead: 'Still on, unless both. And as quick as in today\'s machine.',
       body: [
         'It decides as before, by the same [[two wires|inputs]] and with the same [[answer|out]]. In memory that adds it had to be made of slow switches, with hardly any wires over them. Here it comes from a line that makes nothing else but gates.'

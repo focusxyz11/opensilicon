@@ -66,7 +66,7 @@ export default {
       guess: 'That all of its sums can move into the memory. Looking back uses numbers that are new for every word, and those are harder to keep there.'
     },
     machine: {
-      name: 'The same box',
+      name: 'The same box, warmer inside',
       lead: 'Other packages, in the same machine.',
       body: [
         'Boards, [[power|supply]], [[coolers|cooler]]: all as before. Only what lies under the coolers is another thing.',
@@ -130,7 +130,7 @@ export default {
       guess: 'How it is laid out, how few bites are drawn for a row, and the time: slowed down very far.'
     },
     gate: {
-      name: 'The same gate',
+      name: 'The same gate, slower',
       lead: 'Still on, unless both. It only takes longer.',
       body: [
         'It decides as before, by the same [[two wires|inputs]] and with the same [[answer|out]]. But a memory factory lays only {wires} layers of wire over its switches, and today\'s chips have more than a dozen. Fewer ways to join gates means that fewer of them fit.'
