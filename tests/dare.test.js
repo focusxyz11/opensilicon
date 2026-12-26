@@ -7,7 +7,7 @@ import { MEASURES, judged } from '../lab/measures.js';
 import { MACHINES, LAYERS } from '../lab/atlas.js';
 import { PULL, asItIs, changes } from '../lab/sliders.js';
 import { waitAt } from '../lab/numbers.js';
-import { word } from '../words/index.js';
+import { takesOf, word } from '../words/index.js';
 
 const dare = (o, by = {}, layer = null, won = []) => { const { id = 'speed', made = 0, answers = 1 } = o; return dareAt({ id, made, now: waitAt(answers, made, by), was: waitAt(answers, made), moved: by, by: layer, won }); };
 
@@ -44,4 +44,16 @@ test('which layers can do it is never told, only that there is another; and what
       for (const l of ids) assert.doesNotMatch(d.text.toLowerCase(), new RegExp(`\\b${l}\\b`));
     }
   }
+});
+
+test('a move that made it worse is not called done, and the mark lies where it had been; and a slider nobody has touched has not met anything', () => {
+  const was = waitAt(1), road = { road: 10 }, both = { road: 10, share: 2 }, at = (o, moved, by) => dareAt({ id: 'speed', made: 0, now: waitAt(1, 0, moved), was, moved, by, won: [], ...o });
+  const worse = at({ before: waitAt(1, 0, road) }, both, ['package', 'machine']);
+  assert.ok(waitAt(1, 0, both).all < waitAt(1, 0, road).all && !worse.met && worse.goal === waitAt(1, 0, road).all); assert.doesNotMatch(worse.text, /^Done/); assert.match(worse.text, /97/);
+  assert.match(at({ before: was }, road, 'package').text, /^Done/, 'one that helped is judged as ever');
+  for (const here of [true, false]) { const d = at({ here }, road, 'package'); assert.equal(/^Done/.test(d.text), here, d.text); if (!here) assert.ok(d.goal === 4 * was.all && !d.price); }
+});
+
+test('a layer of another machine says what a word takes there as a sentence of its own, not as the middle of a chain', () => {
+  for (const m of MACHINES.slice(1)) for (const p of LAYERS) assert.doesNotMatch(takesOf(p.id, m.id, {}, 'alone').much, /^(so|but|and|or|then)\b/, `${m.id}, ${p.id}: words/en/${m.id}.js, alone`);
 });

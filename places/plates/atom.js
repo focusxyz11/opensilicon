@@ -15,23 +15,22 @@ export function atom(stage, group, b) {
     const p = [(i + x + q) * a - 47.6, (j + y + q) * a + 1.9, (k + z + q) * a - 20.4];
     if (Math.abs(p[0]) < 48.5 && Math.abs(p[2]) < 20.8 && p[1] < 12.6) atoms.push(p);
   }
-  const other = atoms.reduce((m, p, i) => (Math.hypot(p[0] - 10, p[1] - 9, p[2] - 9) < Math.hypot(atoms[m][0] - 10, atoms[m][1] - 9, atoms[m][2] - 9) ? i : m), 0);
+  /* the three that have a name stand in the front row, where nothing hides them and each is seen with the four it holds */
+  const at = (x, y, z) => atoms.reduce((m, p, i) => (Math.hypot(p[0] - x, p[1] - y, p[2] - z) < Math.hypot(atoms[m][0] - x, atoms[m][1] - y, atoms[m][2] - z) ? i : m), 0), other = at(30.6, 5.3, 17), first = at(-10.2, 5.3, 17), plain = at(-37.4, 5.3, 17);   // plain: silicon, whatever turns round it
   /* who turns, one after another: never two beside each other while there is room, the first ones in front where they are seen */
-  const first = atoms.reduce((m, p, i) => (Math.hypot(p[0] + 22, p[1] - 9, p[2] - 12) < Math.hypot(atoms[m][0] + 22, atoms[m][1] - 9, atoms[m][2] - 12) ? i : m), 0), turns = [other, first];
-  while (turns.length < Math.min(atoms.length, WITH_THREE - STRAY + 3)) { let best = 0, far = -1; atoms.forEach((p, i) => { if (turns.includes(i)) return; const d = Math.min(...turns.map(j => Math.hypot(...p.map((v, k) => v - atoms[j][k])))) + chance(i, 3) * 4 + p[1] * 0.4; if (d > far) { far = d; best = i; } }); turns.push(best); }
+  const turns = [other, first];
+  while (turns.length < Math.min(atoms.length - 1, WITH_THREE - STRAY + 3)) { let best = 0, far = -1; atoms.forEach((p, i) => { if (i === plain || turns.includes(i)) return; const d = Math.min(...turns.map(j => Math.hypot(...p.map((v, k) => v - atoms[j][k])))) + chance(i, 3) * 4 + p[1] * 0.4; if (d > far) { far = d; best = i; } }); turns.push(best); }
   const balls = createBalls(stage, group, atoms.length, 'silicon', 0.05), odd = createBalls(stage, group, turns.length, 'moves', 0.15), lacks = createBalls(stage, group, turns.length, 'moves', 0.12);
   lacks.mesh.material.color.set(LACKS); lacks.mesh.material.emissive.set(LACKS);
   const now = { five: turns.map((_, i) => (i === 0 ? 1 : 0)), three: turns.map((_, i) => (i === 1 ? 1 : 0)) };
-  const spots = [{ id: 'silicon', name: 'silicon', at: [-38, 12, 10] }, { id: 'other', name: 'other' }, { id: 'three', name: 'three' }];
+  const spots = [{ id: 'silicon', name: 'silicon', down: true, at: [atoms[plain][0], atoms[plain][1] - 1.4, atoms[plain][2]] }, { id: 'other', name: 'other', down: true }, { id: 'three', name: 'three', down: true }];
   /* how far each has turned: an atom of silicon shrinks as the guest in its place grows */
   function lie() {
     atoms.forEach((p, i) => { const k = turns.indexOf(i), t = k < 0 ? 0 : Math.max(now.five[k], now.three[k]); balls.put(i, ...p, 1.75 * Math.max(0, 1 - 1.6 * t)); });
     turns.forEach((i, k) => { odd.put(k, ...atoms[i], 2.1 * now.five[k]); lacks.put(k, ...atoms[i], 2.1 * now.three[k]); });
     [balls, odd, lacks].forEach(q => q.send());
-    const of = list => turns.filter((_, k) => list[k] > 0.5).map(i => [...atoms[i], 2.1]), kept = atoms.filter((_, i) => !turns.some((j, k) => j === i && now.five[k] + now.three[k] > 0.5)), on = (q, balls, i) => Object.assign(q, { balls, at: [atoms[i][0], atoms[i][1] + 2, atoms[i][2]] });
+    const of = list => turns.filter((_, k) => list[k] > 0.5).map(i => [...atoms[i], 2.1]), kept = atoms.filter((_, i) => !turns.some((j, k) => j === i && now.five[k] + now.three[k] > 0.5)), on = (q, balls, i) => Object.assign(q, { balls, at: [atoms[i][0], atoms[i][1] - 1.6, atoms[i][2]] });
     spots[0].balls = kept.map(p => [...p, 1.75]);
-    const near = kept.reduce((m, p) => (Math.hypot(p[0] + 38, p[1] - 12, p[2] - 10) < Math.hypot(m[0] + 38, m[1] - 12, m[2] - 10) ? p : m));
-    spots[0].at = [near[0], near[1] + 1.75, near[2]];   // its name stands on one that is still silicon
     on(spots[1], of(now.five), other); on(spots[2], of(now.three), first);
   }
   lie();

@@ -118,8 +118,8 @@ export function createWires(stage, group, kit, half) {
     const left = LAYERS.reduce((n, _, i) => n + (i > 0 && i <= PIECE.top ? 1 - smooth(0.2, 0.9, done[LIFT_OF[i]]) : 0), 0);   // how many layers of the piece still lie there, the lifting one in part
     const rise = riseOf(height);
     wiring.forEach((w, i) => {
-      const l = done[LIFT_OF[i]], L = LAYERS[i], shown = w.inPiece ? smooth(2e4, 1.4e4, span) : i === 0 ? smooth(1350, 1000, span) : smooth(9, 17, L.pitch * perNm);
-      const o = (i > PIECE.top ? 1 - smooth(0.15, 0.62, l) : fadeOf(l)) * shown;
+      const l = done[LIFT_OF[i]], L = LAYERS[i], shown = w.inPiece ? smooth(1.95e4, 1.7e4, span) : i === 0 ? smooth(1350, 1000, span) : smooth(9, 17, L.pitch * perNm);
+      const o = (i > PIECE.top ? 1 - smooth(0.3, 0.62, l) : fadeOf(l)) * shown;
       supply(w, i, { span, power, leave, apart, perNm, left });
       w.g.visible = o > 0.004;
       if (!w.g.visible) return;

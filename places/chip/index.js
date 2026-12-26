@@ -18,6 +18,8 @@ import { volts, needOf } from '../../lab/numbers.js';
 import { createTiles } from '../blocks/tiles.js';
 import { middle, mix, smooth } from '../stack/parts.js';
 
+const STREET = [0, STACK_TOP + COAT, 3e6];   // where the trips from outside the chip go by
+
 const FAR = 2.4e4;             // down to this view the blocks are seen under the wires
 const SWITCH_TOP = 36;         // where the camera looks once everything is off: the switch's own frame at Real
 
@@ -120,7 +122,7 @@ export function createChip(stage, kit) {
   group.add(haze);
 
   const wires = createWires(stage, group, kit, half), ground = new THREE.Color('#857d74');
-  let needNow = null, amongNow = -1, followed = 0, madeOf = '';
+  let needNow = null, amongNow = -1, followed = 0, madeOf = '', made_ = null;   // made_: what makes the heat of the plain job, in percent (jobAt in lab/numbers.js)
   let cutAt = half, chosen = -1, near = 0, liftNow = liftsAt(VIEW.tray);
 
   /* state: { span: the width of the view in nm, height: the camera's height above what it looks at, style, pixels:
@@ -128,7 +130,7 @@ export function createChip(stage, kit) {
      out, 2 dead), dt, still, leave: 0 to 1 as the gate's wiring is left behind } */
   function update({ span, height, style, pixels, power, fates, dt, still, leave = 0, rest = 0, ours: at = 0, heat = 0, need = null, job }) {
     if (at !== chosen) { chosen = at; needNow = null; lifeNow.fill(-1); }
-    followed = heat;
+    followed = heat; made_ = job ?? made_;
     const done = liftNow = liftsAt(span), apart = apartAt(span), sunk = sunkAt(span);
     const perNm = pixels / (span * 1.12);
     near = span < SEEN ? 1 : 0;   // the gate's own wires show from here on, and the switches when the ground goes: said first, whether or not anything of the chip is still drawn
@@ -228,11 +230,12 @@ export function createChip(stage, kit) {
   /* names and a scale bar at the sizes where they can be read */
   function labels(span) {
     const w = inView(span, 1.5e7, 1.25e7, 5e6, 3.4e6);
-    const name = (place, id) => ({ id, text: word(`${place}.labels.${id}`) });
+    /* while the heat is followed the names of the blocks say how much of it is made there, and where the trips outside go by, how much those make */
+    const name = (place, id) => ({ id, text: word(`${place}.labels.${id}`) }), hot = followed > 0.5 && made_, part_ = id => word(`blocks.labels.heat.${id}`, Object.fromEntries(['adds', 'near', 'away'].map(k => [k, `${Math.round(made_[k])}%`])));
     return [
-      { ...name('blocks', 'bump'), at: [BUMP_AT[0], STACK_TOP + COAT + BUMP.tall, BUMP_AT[1]], w: Math.max(w, inView(span, 1.4e6, 1.1e6, 8e5, 6e5)) },
-      { ...name('blocks', 'memory'), at: tiles.nameAt('memory'), w, on: true },
-      { ...name('blocks', 'logic'), at: tiles.nameAt('logic'), w, on: true },
+      ...(hot ? [] : [{ ...name('blocks', 'bump'), at: [BUMP_AT[0], STACK_TOP + COAT + BUMP.tall, BUMP_AT[1]], w: Math.max(w, inView(span, 1.4e6, 1.1e6, 8e5, 6e5)) }]),
+      ...['memory', 'logic'].map(id => ({ ...name('blocks', id), ...(hot && { text: part_(id) }), at: tiles.nameAt(id), w, on: true })),
+      ...(hot ? [{ id: 'io', text: part_('away'), at: STREET, w, on: true }] : []),
       ...wires.labels(span, followed)
     ];
   }
