@@ -46,7 +46,7 @@ export default {
   },
   warmth: {
     is: 'The trembling of all atoms together. Now and then it is enough to throw [[an electron|electron]] out of its place.',
-    now: '{warmNow}. One electron for {oneIn} atoms comes free by it.',
+    now: '{warmNow}. One electron for {oneInNow} atoms comes free by it.',
     without: 'Even guests would keep their electrons, and nothing would run.'
   },
   held: {

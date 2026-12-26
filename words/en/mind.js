@@ -16,7 +16,7 @@ export default {
         'Why is that so much work? What it has learned is {wordNumbers} numbers, and each has a small say in every word. So [[the machine|machine]] has to fetch them all.',
         'Each is kept in {bits}, and together they take {mindSize}. Fewer bits are less to fetch. The price: now and then it says another word than it would have, {others} in a hundred just now. That is not always a worse one. Nothing beneath this mind knows what a word is.'
       ],
-      turn: 'Pull {bits} down to two, step by step. When would you say that it is another mind?',
+      turn: 'Make its numbers coarser, now {bits}, step by step. When would you say that it is another mind?',
       asks: [
         'How does it choose the word?',
         'What has to be read for one word?',

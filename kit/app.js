@@ -139,7 +139,7 @@ function tell() {
   const needs = lowestOf().filter(v => v > 0);
   numbers = { ...valuesAt({ ...answer, answers: set.answers, change: aim.made ? {} : changeIn(0), reads, batch, least: Math.min(...needs), most: Math.max(...needs) }), ...Object.fromEntries(Object.values(PULL).map(s => [s.id, s.show(now[s.id])])), followed: follow, ...mine };
   job = jobAt(set.far);
-  words.values(numbers, now, aim.made ? null : { layers: changed(), says: moved().length ? yoursAs() : '' });
+  words.values(numbers, now, { at: Object.fromEntries(MACHINES.map((m, i) => [m.id, changed(i)])), says: moved().length ? yoursAs() : '' }, !!move && performance.now() - move.on < 100);
   closer.values(numbers, now);
 }
 function pull(k, v) {
@@ -209,6 +209,10 @@ const words = createWords(host, {
   onTrouble: () => go(onIt(trouble(aim.made))),
   onNeed: what => (what === 'next' ? serve(true, whoComes(visit.helped, batch, x => serves(x.id, waitAt(x.n, aim.made, changeIn(aim.made))).met)) : serve(what === 'take')),
   onPart: layer_ => go(onIt(LAYERS.findIndex(p => p.id === layer_))),
+  onAct: a => act(a),
+  onPutBack: k => { pull(k, PULL[k].start); move = null; },
+  onAsItWas: (id, layer) => { putBack(MACHINES.findIndex(m => m.id === id), layer); if (!layer) pull('answers', PULL.answers.start); move = null; },
+  whither: () => here().address,
   onWithout: () => without_(ruleOf(waits[aim.made].limit)),
   onMachine: made => { if (lawless) { without_(null); return; } if (made === aim.made) { putBack(made, here().place === 'whole' ? null : here().place); return; } go(onIt(aimed(), made)); },
   onEye: made => { eyed = lawless ? null : made; },
@@ -219,7 +223,7 @@ const words = createWords(host, {
   onGo: go,
   onAsk: id => { trail.step(); question.show(id); },
   onFollow: () => { trail.step(); follow = follow ? null : 'heat'; },
-  onRead: on => { without_(null); dials.set('read', on ? 1 : 0); if (!on && !aim.up) { const a = standing(aim.zoom, aim.level, null, aim.made).at; aim.zoom = a.zoom; aim.level = a.level; } else if (!on) aim.deep = Math.round(aim.deep); },
+  onRead: on => { without_(null); move = null; dials.set('read', on ? 1 : 0); if (!on && !aim.up) { const a = standing(aim.zoom, aim.level, null, aim.made).at; aim.zoom = a.zoom; aim.level = a.level; } else if (!on) aim.deep = Math.round(aim.deep); },
   onThing: to => {
     const { address, id } = splitThing(to);
     if (close?.id === id && close.address === address) { trail.step(); letGo(); } else { const at = whereIs(id, find(address)); if (at) seek(at); }
@@ -414,7 +418,7 @@ addEventListener('keydown', e => {
   const down = { ArrowDown: 1, ArrowUp: -1 }[e.key], side = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
   if (!down && !side) return;
   e.preventDefault();
-  if (words.isOpen()) { words.step(down ?? side); return; }
+  if (words.isOpen()) { if (down) words.scroll(down); else if (!e.target.closest?.('.ref, button, a')) words.step(side); return; }   // up and down is reading; sideways is the next part, or the one before
   if (nudge(side ?? 0, down ?? 0)) return;
   if (down) { if (down > 0 || aimed() >= 0) layer(aimed() + down); return; }
   /* sideways: another way of drawing the same layer */
@@ -450,7 +454,7 @@ const touch = createTouch(inside, kit), feel = createTouch({ ...stage, scene: st
 /* and on a plate the thing itself can be held, by its knob (kit/grip.js) */
 const grips = createGrip(host, { project: (...p) => stage.project(...p), ray: (x, y) => touch.ray(x, y, ...size), onPull: (k, v) => pull(k, v) });
 const at = e => { const b = world.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }, rayAt = () => touch.ray(pointer[0], pointer[1], size[0], size[1]);
-world.addEventListener('pointerdown', e => { grip = null; drag = { x: e.clientX, y: e.clientY, far: 0 }; pointer = at(e); look(); drag.held = V('up') === 0 && V('read') < 0.5 ? own.find(p => p.holds(V('zoom'), V('level'), V('made')))?.grab?.(rayAt()) : null; world.setPointerCapture(e.pointerId); });
+world.addEventListener('pointerdown', e => { grip = null; drag = { x: e.clientX, y: e.clientY, far: 0 }; pointer = at(e); look(); drag.held = V('up') === 0 ? own.find(p => p.holds(V('zoom'), V('level'), V('made')))?.grab?.(rayAt()) : null; world.setPointerCapture(e.pointerId); });
 world.addEventListener('pointermove', e => {
   if (!e.clientX && !e.clientY) return;   // a page that has just opened says so before any hand has moved
   pointer = at(e);
@@ -461,7 +465,7 @@ world.addEventListener('pointermove', e => {
   else if (drag.far > 5) { dials.nudge('turn', -dx * 0.004); dials.nudge('tilt', dy * 0.003); }
   drag.x = e.clientX; drag.y = e.clientY;
 });
-const drop = e => { const click = drag && drag.far <= 5 && e.type === 'pointerup'; drag = null; if (click) { look(); touchIt(); } if (e.pointerType === 'touch' && !click) pointer = null; };
+const drop = e => { const click = drag && drag.far <= 5 && e.type === 'pointerup'; if (drag?.held && drag.far > 5 && pointer) did = [...pointer]; drag = null; if (click) { look(); touchIt(); } if (e.pointerType === 'touch' && !click) pointer = null; };
 world.addEventListener('pointerup', drop);
 world.addEventListener('pointercancel', drop);
 world.addEventListener('pointerleave', () => { if (!drag) pointer = null; });
@@ -837,6 +841,12 @@ function dared(id, which, tells) {
   if (d?.won) { const w = wonAs(id, which, by); if (!visit.won.includes(w)) { visit.won = again(visit.won, w); save(visit); } }
   return d;
 }
+/* what the last pull did, as the page says it: where there is no time to tell of, what holds the machine up now */
+function onPage() {
+  if (!move || move.fresh) return move?.page ?? null;
+  const { made, k, why } = move, dead = waits[made].limit === 'dies' || !why;
+  return move.page ??= { k, back: set[k] !== PULL[k].start, ...(dead ? { says: [word('lab.frame.trouble', { layer: word(`${LAYERS[trouble(made)].id}.rail`) }), word(`${made ? MACHINES[made].id : 'lab.frame'}.${waits[made].limit}`)] } : why) };
+}
 /* how the machine in view does for whoever needs one, and what they are called */
 const servedAt = which => serves(need.who, waits[which]), whoIs = () => word(`lab.needs.who.${need.who}.is`);
 /* what stands beside the problem: the machine that is an answer to it, if one is built after this one; else, at another than today's, the way back.
@@ -914,13 +924,13 @@ function tick(now) {
   document.body.classList.toggle('unreal', !!lawless);
   document.body.classList.toggle('changing', up > 0.5 && V('made') !== aim.made);
   /* where the machine is held up is said at that layer, on its plate and inside it */
-  if (move && (c.address !== move.at || words.isOpen())) move = null;
-  if (move?.fresh && !pressing && now - move.on > 350) move = { ...move, fresh: false, why: whyAt({ ...move, now: { answers: set.answers, change: changeIn(move.made) } }) };
+  if (move && (words.isOpen() ? words.leftBehind() : c.address !== move.at)) move = null;
+  if (move?.fresh && !pressing && now - move.on > 350) move = { ...move, fresh: false, page: null, why: whyAt({ ...move, now: { answers: set.answers, change: changeIn(move.made) } }) };
   const comes = asksIn(which) && up > 0.5, building = comes && need.taken, served = building ? servedAt(which) : null, didTell = move?.why && !lawless && waits[move.made].limit !== 'dies' && !(whole && building) ? move.why : null;
   const calling = whole && comes && !building;   // somebody has come and asks: nothing else is offered or dared beside it
   if (served?.met && settled_ && visit.helped.at(-1) !== need.who) { visit.helped = again(visit.helped, need.who); save(visit); }
   words.need(whole && comes && (building || !didTell) ? { who: need.who, ...served } : null, !whole && building && settled_ ? { who: need.who, ...served } : null);
-  words.moved(didTell);
+  words.moved(words.isOpen() ? onPage() : didTell);
   document.body.classList.toggle('told', !bet && !whole && (!!didTell || (up > 0.5 && !which && changed().includes(c.place))));
   words.yours(whole && !which && moved().length ? yoursAs() : null, whole && building);
   words.betting(!!bet && c.address === bet.at, !!bet?.moved);
@@ -992,7 +1002,7 @@ function tick(now) {
   doing_ = labels.filter(l => l.is === 'does');
   frame.setLabels(labels, plate && cut, spine.taken());
   frame.setBars((B?.bars ?? []).map(b => ({ ...b, w: b.w * (1 - near) })), plate && cut);
-  { const g = settled && up > 0.5 && !whole && !close && read < 0.02 && ask < 0.02 && !lawless ? stack.grip(deep) : null; grips.tick(g?.k === stands_ ? g : null, g ? stack.yOf(deep) : 0, g ? set[g.k] : null, dt); }
+  { const g = settled && up > 0.5 && !whole && !close && (read < 0.02 || read > 0.98) && ask < 0.02 && !lawless ? stack.grip(deep) : null; grips.tick(g?.k === stands_ ? g : null, g ? stack.yOf(deep) : 0, g ? set[g.k] : null, dt); }
   if (++beat % 3 === 0 && !ask) look();
 
   const name = question.now() ? `#ask-${question.now()}` : settled ? nameOf(c) + (close?.address === c.address ? `.${close.id}` : '') : hash.startsWith('#ask-') ? nameOf(here()) : hash;
