@@ -113,7 +113,7 @@ export default {
       guess: 'How the lanes lie, how many adders stand in one, and the time: slowed down very far. A real adder has many learned numbers in reach, not one.'
     },
     gate: {
-      name: 'The same gate',
+      name: 'A gate that never waits',
       lead: 'Still on, unless both. It does not know where its numbers come from.',
       body: [
         'A gate looks at its [[two wires|inputs]] and decides, [[one way or the other|out]]. Whether a number came from far away or from right beside it is all the same to it.',
