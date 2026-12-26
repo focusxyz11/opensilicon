@@ -71,6 +71,8 @@ function createOne(stage, kit) {
     if (anew) all[0].forEach((v, k) => { if (v !== last_[k]) when[k] = now; });
   }
   const flip = (row, i) => { mine = true; put(...set.map((n, k) => (k === row ? n + (bit(n, i) ? -1 : 1) * 2 ** i : n))); };
+  /* a number made larger, or smaller, by what one of its places is worth */
+  const more = (by, [row, i]) => { const n = set[row] + by * 2 ** i; if (n < 0 || n >= 2 ** DIGITS) return; mine = true; put(...set.map((v, k) => (k === row ? n : v))); };
   /* the ticks that have gone by since the last look */
   function run() {
     const to = Math.min(all.length - 1, Math.floor(now - from));
@@ -140,11 +142,12 @@ function createOne(stage, kit) {
   function labels() {
     const name = (id, fill) => ({ id, text: word(`blocks.labels.${id}`, fill) }), end = RIGHT + 0.35, gate = says();
     const made = [...Array(DIGITS).keys()].find(i => gate[i * NANDS + CARRY]);
+    if (small) return [{ ...name('one', { n: figure(set[0]) }), at: placed(0, 0.2, ROWS[0] - 0.3) }];   // a phone has no room beside it
     return [
       { ...name('one', { n: figure(set[0]) }), at: placed(end, 0.2, ROWS[0]), on: true, beside: true },
       { ...name('other', { n: figure(set[1]) }), at: placed(end, 0.2, ROWS[1]), on: true, beside: true },
       { ...name('answer', { n: figure(reads(gate)) }), at: placed(end, 0.2, OUT), on: true, beside: true },
-      ...(made === undefined || small ? [] : [{ ...name('carry'), at: placed(xOf(made) - 0.5, 0.5, LANE) }])
+      ...(made === undefined ? [] : [{ ...name('carry'), at: placed(xOf(made) - 0.5, 0.5, LANE) }])
     ];
   }
   const lit = (x0, x1, y0, y1, z0, z1) => { const p = placed(x0, y0, z0), q = placed(x1, y1, z1); return [p[0], q[0], p[1], q[1], p[2], q[2]]; };
@@ -166,7 +169,7 @@ function createOne(stage, kit) {
     return { ...part('blocks', 'step', v), boxes: [stepBox(i, 0.02)], proud: 0.02 * K, act: onward() };
   }
   return {
-    group, update, telling, labels, pick, flip,
+    group, update, telling, labels, pick, flip, more,
     /* where its things lie (kit/things.js): a digit, its step, the row of the answer, and every carry there is just now */
     spots() {
       const i = DIGITS / 2, n = { n: figure(2 ** i) }, own = (id, boxes, at, more) => ({ id, boxes, at: at ?? middle(boxes), ...more }), gate = says();
@@ -188,7 +191,7 @@ export const drawnTimes = (perSwitch, switches) => (RIGHT - LEFT) * K / Math.sqr
    (places/adds/bank.js), and with the adders beneath it is what lies under one (places/beneath); where numbers flow it is a field of them (places/flows); each made when it is first seen. kit/app.js asks for the view before it draws, so the level is kept here.
    made: in which machine, by its number */
 const BED = [(LEFT + RIGHT) / 2, -0.375, RIGHT - LEFT + 0.7, 6.75];   // its board: middle x and z, width, depth
-let stood = 0, far = { deep: 1 }, idea = null;
+let stood = 0, far = { deep: 1 }, idea = null, first = null;
 const back = () => smooth(2.03, 2.97, stood), to = (x, y, v) => x.map((p, i) => mix(p, y[i], v));
 export function view(room, how) {
   if (how.made) return [viewBank, viewUnder, viewField][how.made - 1](room, how);
@@ -198,7 +201,7 @@ export function view(room, how) {
   return { ...a, span, center: to([BED[0] * K, FLOAT, BED[1] * K * a.deep], [(x - 0.7 * n) * K, FLOAT, z * K], (span - a.span) / (far.span - a.span)), tilt: mix(1.12, 0.98, t), turn: 0, at: to(a.at, far.at, t) };
 }
 export function createAdder(stage, kit) {
-  const one = createOne(stage, kit), all = idea = createWaiting(stage, kit, BED, K, FLOAT), here = () => (made ? other[made] : stood > 2.5 ? all : one), near = () => (made ? other[made] : stood < 2.03 ? one : null), other = [], MAKE = [null, createBank, createUnder, createField];
+  const one = first = createOne(stage, kit), all = idea = createWaiting(stage, kit, BED, K, FLOAT), here = () => (made ? other[made] : stood > 2.5 ? all : one), near = () => (made ? other[made] : stood < 2.03 ? one : null), other = [], MAKE = [null, createBank, createUnder, createField];
   let made = 0;
   return {
     show: one.show,
@@ -218,3 +221,4 @@ export function createAdder(stage, kit) {
 }
 /* at Idea its things and names are asked for as those of a place that stands by itself (places/own.js), but it is drawn from here */
 export const createIdea = stage => ({ group: new stage.THREE.Group(), update: () => null, holds: (zoom, level) => level > 2.97 && find('blocks/idea').at.zoom === zoom, pick: (...a) => idea.pick(...a), spots: () => idea.spots(), labels: () => (stood > 2.97 ? idea.labels() : []), bars: () => [] });
+export const standing = () => (stood > 2.97 ? idea : first);   // for the hand on it (places/queue/hand.js)
