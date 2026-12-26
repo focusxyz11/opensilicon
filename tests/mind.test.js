@@ -202,7 +202,7 @@ test('of the words it writes as many are others as the engine says, at the same 
 test('covered words are all named, or counted; and on a phone the table uses the room down to its words, but not while it is read about', () => {
   const m = make(); m.update(STEP); const says = hides => { m.show(FIRST, { hides }); return m.telling().text; };
   assert.ok(/“the”/.test(says([2])) && ['“the”', '“hungry”'].every(w => says([2, 3]).includes(w)) && says([2, 3, 4]).includes('3 words'));
-  assert.equal(lowest(360, 844), 534); assert.equal(lowest(360, 844, 1), 360); assert.equal(lowest(300, 844), 300, 'where the words end higher it keeps clear of them');
+  assert.equal(lowest(360, 844), 534); assert.equal(lowest(360, 844, 1), 360); assert.equal(lowest(300, 844), 300, 'where the words end higher it keeps clear of them'); assert.equal(lowest(546, 844), 546, 'and where the room goes that far by itself it is left as it is');
 });
 
 test('nothing moves under a hand: over the table the pointer holds the row, a press ends the writing for good, and a finger means the word it aimed at', () => {

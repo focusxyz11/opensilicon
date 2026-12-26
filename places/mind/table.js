@@ -18,8 +18,8 @@ const before = (lay, i) => lay.small && i < 5;
 export const footOf = (lay, i) => { const [x, z] = lay.at(i); return [x, TOP + 0.5, before(lay, i) ? z + FOOT + 0.2 : z - FOOT]; };
 
 /* how low the table may reach on a phone. There the page keeps the foot of the picture free for what is said once a machine has been changed (roomFor in kit/app.js),
-   and here none is: so the table goes on nearly to its own words, y1 being where it would have ended, H how high the page is, away how far it has drawn back for reading */
-export const lowest = (y1, H, away = 0) => y1 + (H - 310 - (H - 484)) * smooth(H - 500, H - 484, y1) * (1 - away);
+   and here none is: so the table goes on nearly to its own words, where it does not reach them already, y1 being where it would have ended, H how high the page is, away how far it has drawn back for reading */
+export const lowest = (y1, H, away = 0) => y1 + Math.max(0, H - 310 - y1) * smooth(H - 500, H - 484, y1) * (1 - away);
 
 /* how the table is put on the page, so that all of it is seen in the room [x0, y0, x1, y1] the words leave it: the camera's
    span, center, tilt, turn and aside, and px, how many pixels a step of the table is about its middle. unit: how many pixels a
