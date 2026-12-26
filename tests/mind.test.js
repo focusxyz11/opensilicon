@@ -10,6 +10,7 @@ import { createMind } from '../places/mind/index.js';
 import { layoutOf, lowest, view } from '../places/mind/table.js';
 import { createBoxes } from '../kit/boxes.js';
 import { find } from '../lab/atlas.js';
+import { leanTo, pieceOf } from '../kit/near.js';
 import fine, { BITS } from '../engines/fine.js';
 import { runEngine } from '../engines/contract.js';
 import { mind } from '../places/stack/upper.js';
@@ -202,4 +203,29 @@ test('covered words are all named, or counted; and on a phone the table uses the
   const m = make(); m.update(STEP); const says = hides => { m.show(FIRST, { hides }); return m.telling().text; };
   assert.ok(/“the”/.test(says([2])) && ['“the”', '“hungry”'].every(w => says([2, 3]).includes(w)) && says([2, 3, 4]).includes('3 words'));
   assert.equal(lowest(360, 844), 534); assert.equal(lowest(360, 844, 1), 360); assert.equal(lowest(300, 844), 300, 'where the words end higher it keeps clear of them');
+});
+
+test('nothing moves under a hand: over the table the pointer holds the row, a press ends the writing for good, and a finger means the word it aimed at', () => {
+  const at = m => m.spots()[0].boxes[3], down = m => { const b = at(m); return m.pick([(b[0] + b[1]) / 2, 200, (b[4] + b[5]) / 2], [0, -1, 0], {}); };
+  const rest = (m, seconds) => { for (let t = 0; t < seconds; t += STEP.dt) { down(m); m.update(STEP); } };
+  const m = make(); m.update(STEP); const was = said(m); rest(m, 40); assert.equal(said(m), was, 'the pointer rests on it');
+  run(m, 6); assert.equal(said(m), was, 'and has just gone'); run(m, 8); assert.notEqual(said(m), was, 'left alone it writes');
+  /* the pointer comes while a word is on its way: that word lies there and waits, and goes on once the pointer has gone or a hand has done something */
+  for (const s of [8.4, 9.5, 10.6]) { const n = make(); n.update(STEP); run(n, s); assert.ok(n.now().step); rest(n, 15); assert.equal(said(n), was, `${s} s`); run(n, s > 9 ? 5 : 1); assert.equal(said(n) !== was, s > 9, `${s} s, and the pointer gone`); }
+  const c = make(); c.update(STEP); run(c, 10); rest(c, 5); down(c).act.do(); run(c, 4); assert.ok(said(c).includes('the tired dog'), said(c)); assert.equal(c.now().step, null);
+  /* a press anywhere on it */
+  const p = make(); p.update(STEP); assert.equal(p.grab({}), null, 'a drag still turns the picture'); run(p, 60); assert.equal(said(p), was);
+  /* a finger lands where "hungry" lay until just now */
+  const f = make(); f.update(STEP); while (said(f) === was) f.update(STEP); f.turn(3); run(f, 2); assert.ok(said(f).includes('the tired dog'), said(f));
+});
+
+test('looked at closely nothing on the plate gets smaller, on a wide page or on a phone; and there the tiles are fewer and wider', () => {
+  const eye = { center: [0, 0, 0], tilt: 0.42, turn: 0.3, aside: [0, 0] }, was = globalThis.innerWidth;
+  try {
+    for (const [W, H, unit, room, span] of [[1440, 900, 803, [230, 96, 930, 830], 103], [1100, 800, 677, [190, 96, 680, 730], 130], [390, 844, 240, [10, 60, 380, 363], 92]]) {
+      globalThis.innerWidth = W;
+      const { p, tile, row } = plate(); p.update(2, {}); assert.equal(row().length, W > 900 ? 8 : 5); assert.ok(tile(0)[1] - tile(0)[0] > (W > 900 ? 9 : 17));
+      for (const s of p.spots) { const boxes = s.now?.() ?? s.boxes, to = leanTo({ ...eye, span }, pieceOf(boxes, [], s.at, s.entire), room, W, H, unit); assert.ok(to.span < span, `${s.id} at ${W}: ${to.span}`); }
+    }
+  } finally { if (was === undefined) delete globalThis.innerWidth; else globalThis.innerWidth = was; }
 });
