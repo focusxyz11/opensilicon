@@ -44,9 +44,9 @@ export default {
       lead: 'The adders go to the numbers.',
       body: [
         "Today's machine waits because every number has to cross one road. So turn it round: leave the numbers in the memory, and put small adders in there with them. Only questions and answers still use the road.",
-        'By our sum this writes about {timesAdds} words for every one of today\'s, for one answer at a time. One that was built reached nearly {pimFaster} times, on one job. The way inside is far wider than that, but the big chip still has all its other work to do. And there is nothing in reserve: with {answers} at once it writes {allAdds} words a second, all together, and today\'s machine {allToday}.',
+        'By our sum this writes about {timesAdds} words for every one of today\'s, for one answer at a time. One that was built reached nearly {pimFaster} times, on one job. The way inside is far wider than that, but the big chip still has all its other work to do. But for more answers it has little in reserve: with {answers} at once it writes {allAdds} words a second, all together, and today\'s machine {allToday}.',
         'It is the same with energy. A word takes {takesAdds} here and {takesToday} there. A short way costs less than a long one, and a word that is soon done keeps the machine awake for less long. But what today\'s machine has brought over its road once serves all its answers. Here every answer reads everything again.',
-        'So neither is the better machine. It depends on what you ask of it, and also on what you count: for a while the faster one is the one that takes more.'
+        'So neither is the better machine. It depends on what you ask of it, and also on what you count: somewhere on the way to many answers, the faster one is the one that takes more energy.'
       ],
       turn: 'Ask for more answers, now {answers}, until both take the same energy. Then on, until both write as fast. How far apart are the two?',
       asks: [
@@ -89,7 +89,7 @@ export default {
       name: 'The road is quiet',
       lead: 'The sums are done inside the memory.',
       body: [
-        'Blue is at work, and now that is [[the memory|memory]]. Every one of its chips has {banks} small adders, one beside each bank. Together they read {inside} times as much as could ever leave by [[the road|road]].',
+        'Blue is at work, and now that is [[the memory|memory]]. Every one of its chips has {banks} parts, called banks, and each has adders of its own. Together they read {inside} times as much as could ever leave by [[the road|road]].',
         '[[The big chip|rest]] hands out the work, collects the answers, and does what is left. For the sums it is no longer needed. But with one answer at a time, what is left is what takes longest.',
         'This has been built. In {pimYear} a maker put adders into the memory of an ordinary package: on one job it ran nearly {pimFaster} times as fast, for {pimSaved} less energy.'
       ],
@@ -139,8 +139,7 @@ export default {
       name: 'The same gate',
       lead: 'Still on, unless both. It only takes longer.',
       body: [
-        'Nothing changes in what a gate does. The same [[two wires|inputs]], the same [[one|out]].',
-        'But a memory factory lays only {wires} layers of wire over its switches, and today\'s chips have more than a dozen. Fewer ways to join gates means that fewer of them fit.'
+        'It decides as before, by the same [[two wires|inputs]] and with the same [[answer|out]]. But a memory factory lays only {wires} layers of wire over its switches, and today\'s chips have more than a dozen. Fewer ways to join gates means that fewer of them fit.'
       ],
       asks: [
         'Why is it slower?',
