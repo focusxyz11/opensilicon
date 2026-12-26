@@ -16,7 +16,7 @@ const changed = rows => rows.slice(0, foot + 1).reduce((n, r) => n + r.reduce((a
 
 /* both beginnings settle, and no single result turned over is enough to change that (tests/ask-physics.test.js) */
 export const FIRST = [156, 228], oneAt = turn => (turn % 2 ? 0 : 1);
-const H = hands('nature', { rule: FIRST[0], row: 7, cell: 101 }, (u, v, s) => { s.rule = ORDER[Math.round(255 * u)]; });
+const H = hands('nature', { rule: FIRST[0], row: 10, cell: 102 }, (u, v, s) => { s.rule = ORDER[Math.round(255 * u)]; });
 export default {
   engine, two: true, better: null,
   get start() { const kept = H.begin(); return kept ?? [ORDER.indexOf(FIRST[H.s.turn % 2]) / 255]; },
@@ -32,13 +32,13 @@ export default {
     let left = 0;
     last = now;
     for (let j = 0; j < rows; j++) {
-      const row = j * CELLS + skip, tone = k => Math.round(24 * shown[row + k]) / 24, lit = k => Math.round(12 * marked[row + k]) / 12;
+      const row = j * CELLS + skip, tone = k => Math.round(24 * shown[row + k] * (1 - 0.7 * marked[row + k])) / 24, lit = k => Math.round(12 * marked[row + k]) / 12;
       for (let k = 0; k < cols; k++) {
         const c = k + skip, to = o.picture[j][c] ? 0.1 + 0.56 * o.fresh[j][c] : 0, m = asked < 0 ? o.apart[j][c] : madeBy(j, c) !== asked ? 0 : o.picture[j][c] ? 1 : 0.25;
         shown[row + k] += (to - shown[row + k]) * ink; marked[row + k] += (m - marked[row + k]) * soon;
         left = Math.max(left, Math.abs(to - shown[row + k]), Math.abs(m - marked[row + k]));
       }
-      for (const [f, colour, most] of [[tone, P.ink, 1], [lit, P.accent, 0.72]]) for (let k = 0, from = 0; k <= cols; k++) if (k === cols || f(k) !== f(from)) { if (f(from) > 0) g.box(x0 + from * s, top + j * s, (k - from) * s, s, colour, f(from) * most); from = k; }
+      for (const [f, colour, most] of [[tone, P.ink, 1], [lit, P.accent, 0.6]]) for (let k = 0, from = 0; k <= cols; k++) if (k === cols || f(k) !== f(from)) { if (f(from) > 0) g.box(x0 + from * s, top + j * s, (k - from) * s, s, colour, f(from) * most); from = k; }
     }
     /* where a cell is turned over */
     const px = clamp(x0 + (i.cell - skip + 0.5) * s, x0, x0 + cols * s), py = top + (Math.min(i.row, rows - 1) + 0.5) * s;

@@ -13,10 +13,10 @@ const WAVES = Array.from({ length: STREAMS + 2 }, () => Array.from({ length: 4 }
 export const AT = 0.2, START = [0.5, 0.62, 0.34, 0.7, 0.45, 0];
 const H = hands('physics', { noise: AT, streams: START }, (u, v, s) => { s.noise = 0.02 + 0.48 * u; s.streams = START.map((a, k) => (k < Math.round(v * STREAMS) ? 1 : a)); });
 export default {
-  engine, two: true, better: 'low',
+  engine, two: true, better: null,
   get start() { return H.begin([(AT - 0.02) / 0.48, 0]); },
   input: (u, v) => { const s = H.state(u, v); return { noise: Math.round(100 * s.noise) / 100, common: s.turn % 2 ? COMMON : 0, ...asInput(s.streams) }; },
-  read: (o, say, i) => ({ reads: [[pct(o.values.matter, 1), 'matter', o.values.matter > 0.05], [pct(i.noise, 0), 'noise', i.noise < LEAST - 1e-9], [o.values.current.toFixed(1), 'current']], score: o.values.current, said: say('labels.gave', { n: o.values.current.toFixed(1) }) }),
+  read: (o, say, i) => ({ reads: [[pct(o.values.matter, 1), 'matter', o.values.matter > 0.05], [pct(i.noise, 0), 'noise', i.noise < LEAST - 1e-9], [o.values.current.toFixed(1), 'current']], score: null, said: say('labels.gave', { n: o.values.current.toFixed(1) }) }),
   draw: H.draw((g, o, say, i, h) => {
     const { P, B, c, lab } = g, wide = B.w > 560, top = B.y + 14, low = B.h * (wide ? 0.18 : 0.17), quake = Math.max(wide ? 0 : 36, B.h * (wide ? 0.14 : 0.12)), tall = B.h - low - quake - (wide ? 14 : 8), pitch = tall / STREAMS, T = pitch * 0.86, mid = top + tall / 2, flow = h.s.streams.map((a, k) => h.ease(`c${k}`, a, h.held === 'sum' || !h.held ? 0.16 : 0.001)), ends = B.w * (wide ? 0.6 : 0.56), xs = B.x + ends * 0.44, xj = B.x + ends * 0.8, xe = B.x + ends, across = wide ? ends : B.w;   // on a narrow page the shaking and the bits take all of it, so that a finger finds them
     const common = i.common, sum = flow.reduce((s, a) => s + a, 0), shakes = (k, x) => i.noise * T * 0.75 * (Math.sqrt(1 - common) * wave(k, (x - B.x) / ends) + Math.sqrt(common) * wave(STREAMS + 1, (x - B.x) / ends));
