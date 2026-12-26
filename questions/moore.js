@@ -12,6 +12,8 @@ import { big, whole } from '../kit/say.js';
 const END = 2040, HERE = [2022.2, figure('nvidia-h100', 'transistors').value * 1e9], clamp = (x, a, b) => Math.max(a, Math.min(b, x)), last = Math.floor(LAST);
 const stand = (s, y) => { const end = y > last - 0.4, now = end ? LAST : clamp(Math.round(y), 1975, last - 1); if (!end) s.bend = null; s.now = now; };
 const H = hands('moore', { now: 2005, from: 1989, which: null, bend: null }, (u, v, s) => { s.bend = null; s.from = 1989 + Math.round(20 * (v - 0.5)); stand(s, 1975 + 47 * u - (s.turn % 2 ? 2 : 0)); });
+/* why it is not twenty years: the line parts from the chips, or there are none left to judge it by */
+const lost = (o, say) => { if (typeof document !== 'undefined') queueMicrotask(() => { const e = document.querySelector('.ask-verdict'), text = o.parts ? say('labels.parted', { year: String(Math.floor(o.parts.year)) }) : say(o.at ? 'labels.ends' : 'lost'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; }); };
 /* no engine for the years that nobody has made: any line there is the visitor's own, and is said to be */
 const run = i => { const o = runEngine(foresee, { now: i.now, from: i.from, which: i.which }), yours = i.now >= LAST, slope = yours && i.bend !== null ? i.bend : o.values.doubles; return { ...o, yours, slope, passes: yours || o.passes, to: y => o.at(LAST) * 2 ** (slope * (y - LAST)) }; };
 export default {
@@ -20,10 +22,10 @@ export default {
   input: (u, v) => { const s = H.state(u, v); return { now: s.now, from: clamp(s.from, FIRST, s.now - 3), which: s.which ?? s.turn % KINDS.length, bend: s.bend }; },
   read(o, say, i) {
     /* a number and its name are one phrase, whatever happens */
-    const n = 1 / o.slope, years = whole(Math.floor(o.values.held)), seen = whole(o.values.seen);
+    const n = 1 / o.slope, years = whole(Math.floor(o.values.held)), seen = whole(o.values.seen); lost(o, say);
     const pace = !o.at ? [say('labels.none'), 'few'] : n > 0 && n < 60 ? [say('labels.years', { n: n.toFixed(1) }), 'doubles'] : [say('labels.never'), 'never'];
     const first = o.yours ? [big(o.to(END)), KINDS[i.which], false, { y: String(END) }] : [say(years === '1' ? 'labels.year' : 'labels.years', { n: years }), 'held', !o.passes];
-    return { reads: [first, pace, [seen, o.values.seen === 1 ? 'one' : 'seen']], score: null, said: o.yours ? say('labels.yours') : say('labels.right', { years, seen }) };
+    return { reads: [first, pace], score: null, said: o.yours ? say('labels.yours') : say('labels.right', { years, seen }) };
   },
   draw: H.draw((g, o, say, i, h) => {
     const { P, B, lab, c } = g, foot = B.y + B.h - 26, FROM = B.w > 560 ? 1970 : 1961, SPAN = 2041 - FROM, X = y => B.x + 4 + (B.w - 4) * (y - FROM) / SPAN, Y = v => foot - (foot - B.y) * (Math.log10(v) - 3) / 13, year = x => FROM + SPAN * (x - B.x - 4) / (B.w - 4), kind = KINDS[i.which], other = KINDS[1 - i.which], wide = B.w > 560;

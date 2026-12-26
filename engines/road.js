@@ -11,7 +11,7 @@
 
 import { mulberry } from './copies.js';
 
-export const SPAN = 420, HALF = 3.2, BENDS = 6, LOOKS = 9, HIGH = 70, LONG = 1.1, TEAR = 18, LATE = 3;   // steps straight across; half the width of the road; bends; looks at one step at most; how far up or down a bend can lie; how long the road must be, against the straight way; how far it jumps where it is torn; steps the world goes on during one look
+export const SPAN = 420, HALF = 3.2, BENDS = 6, LOOKS = 9, HIGH = 70, LONG = 1.1, TEAR = 12, LATE = 3;   // steps straight across; half the width of the road; bends; looks at one step at most; how far up or down a bend can lie; how long the road must be, against the straight way; how far it jumps where it is torn; steps the world goes on during one look
 export const OFF = 9.5;   // how far off one look is
 const BEFORE = 160, APART = 24, BACK = 260;   // steps walked before they count; bends keep that far from each other; how far back the nearest piece of road is looked for
 export const spread = looks => OFF / Math.sqrt(looks);

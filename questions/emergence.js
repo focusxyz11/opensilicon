@@ -13,7 +13,7 @@ const page = typeof window !== 'undefined', narrow = () => page && innerWidth < 
 const VISITS = { wide: [[LONG, [542, 761], 50, 80, 0.095, 0.2], [1.8, [843, 36], 24, 48, 0.12, 0.25]], narrow: [[SHORT, [239, 133], 20, 40, 0.085, 0.2], [SHORT, [490, 420], 14, 28, 0.12, 0.28]] };
 const visit = turn => { const [across, fields, few, most, near, far] = VISITS[narrow() ? 'narrow' : 'wide'][turn % 2]; return { across, field: fields[(turn >> 1) % 2], few, most, near, far }; };
 const H = hands('emergence', { reach: 0.095, parts: 50, moved: {} }, (u, v, s) => { const { most, far } = visit(s.turn); s.reach = mix(NEAR, far, u); s.parts = Math.round(mix(LEAST, most, v)); });
-const DARK = [220, 216, 205], LIT = [242, 208, 153], BRIGHT = '253, 238, 212', EDGE = 0.07, tone = t => `rgb(${DARK.map((d, k) => Math.round(mix(d, LIT[k], t)))})`;
+const DARK = [216, 212, 200], LIT = [242, 208, 153], BRIGHT = '253, 238, 212', EDGE = 0.07, tone = t => `rgb(${DARK.map((d, k) => Math.round(mix(d, LIT[k], t)))})`;
 /* where every part is drawn just now and how bright it is, and the far shore: light goes on from one to the next; and once
    it holds, one slow wave of light goes over all of it */
 let shown = [], far = 0, was = 0, tick = 0, wave = -1, there = !page;   // there: the light has got to the other side in the picture too, and only then is it said
@@ -56,11 +56,11 @@ export default {
     for (const k of order) { const s = shown[k]; if (s.in < 0.02) continue; const half = i.need > 1 && k < n && o.step[k] < 0 && o.seen[k] === 1; c.fillStyle = tone(half ? 0 : s.glow); c.beginPath(); c.ellipse(s.x, s.y, R * s.in, R * tilt * s.in, 0, 0, 7); c.fill(); if (half) { c.fillStyle = tone(Math.min(1, s.glow * 2.5)); c.beginPath(); c.ellipse(s.x, s.y, R, R * tilt, 0, Math.PI / 2, Math.PI * 1.5); c.fill(); } }
     if (o.passes && wave > 0 && wave < 1) { const x = mix(-0.25, 1.25, wave) * W, G = c.createLinearGradient(x - W / 5, 0, x + W / 5, 0); [[0, 0], [0.3, 0.25], [0.5, 0.8], [0.7, 0.25], [1, 0]].forEach(([q, a]) => G.addColorStop(q, `rgba(${BRIGHT}, ${a})`)); c.globalCompositeOperation = 'lighten'; c.fillStyle = G; c.fillRect(x - W / 5, high, W / 2.5, low - high); c.globalCompositeOperation = 'source-over'; }
     const calm = clamp(2.6 * n / Math.max(1, o.pairs.length), 0.2, 1);   // the more links, the fainter each
-    for (const [a, b] of o.pairs) { const lit = Math.min(shown[a].glow, shown[b].glow); g.line([[shown[a].x, shown[a].y], [shown[b].x, shown[b].y]], P.ink, 1.2, null, (0.12 + 0.4 * lit) * calm); }
+    for (const [a, b] of o.pairs) { const lit = Math.min(shown[a].glow, shown[b].glow); g.line([[shown[a].x, shown[a].y], [shown[b].x, shown[b].y]], P.ink, 1.2, null, (0.34 + 0.18 * lit) * calm); }
     c.restore();
     if (i.need > 1) for (let k = 0; k < n; k++) if (o.step[k] < 0) for (const j of [0, 1]) { const full = j < o.seen[k]; c.strokeStyle = full ? '#c07f2c' : P.quiet; c.globalAlpha = full ? 1 : 0.55; c.lineWidth = full ? 3.5 : 1.3; c.beginPath(); c.arc(shown[k].x, shown[k].y, 9, Math.PI * (0.6 - j), Math.PI * (1.4 - j)); c.stroke(); c.globalAlpha = 1; }
     const ring = (x, y, r, w, a = 1, dash = []) => { c.save(); c.beginPath(); c.rect(0, high, W, low - high); c.clip(); c.strokeStyle = P.accent; c.globalAlpha = a; c.lineWidth = w; c.setLineDash(dash); c.beginPath(); c.ellipse(x, y, r, r * tilt, 0, 0, 7); c.stroke(); c.restore(); };   // it stays on the water
-    for (let k = 0; k < all; k++) { const s = shown[k], weak = o.weak.includes(k) && s.glow > 0.8, on = h.over === `part${k}`; if (weak) g.dot(s.x, s.y, 5.5, P.hot); else g.dot(s.x, s.y, on ? 5 : k < n ? 2.8 : 2, on ? P.accent : P.ink, on ? 1 : k < n ? 0.4 + 0.5 * s.glow : 0.55); if (on) ring(s.x, s.y, R, 1.5); }
+    for (let k = 0; k < all; k++) { const s = shown[k], weak = o.weak.includes(k) && s.glow > 0.8, on = h.over === `part${k}`; if (weak) g.dot(s.x, s.y, 5.5, P.hot); else g.dot(s.x, s.y, on ? 5 : k < n ? 2.8 : 2, on ? P.accent : P.ink, on ? 1 : k < n ? 0.6 + 0.3 * s.glow : 0.55); if (on) ring(s.x, s.y, R, 1.5); }
 
     /* what the hand finds: the reach of one, which is the reach of all; those that wait; and every part */
     const off = p => Math.hypot(p[0] - i.across / 2, 2 * (p[1] - 0.5)), mid = by.slice(0, LEAST).reduce((a, p, k) => (off(p) < off(by[a]) ? k : a), 0), m = shown[mid], knob = [m.x + R, m.y], gate = rx + n * pitch;
