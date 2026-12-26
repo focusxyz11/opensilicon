@@ -42,7 +42,7 @@ export default {
         'Memory that adds was held up by its own switches: a memory factory makes them to keep, not to hurry. So let another factory make the adders, on a chip of their own, and lay the memory on top. Numbers fall straight down, by {waysBeneath} ways from every bank.',
         'It reads everything once, as today\'s machine does, and then every answer uses it. With {answers} at once it writes {eachBeneath} words a second for each, where memory that adds writes {eachAdds} and today\'s machine {eachToday}.',
         'For a single answer, memory that adds stays ahead. Its numbers have no way to go at all, and it reads faster than anything can fall.',
-        'And somebody has to make those chips. They are cut from the same wafers, round slices of silicon, and come on top of the big chip, {timesArea} times its silicon: one wafer gives {wafersBeneath} such packages, and {wafersToday} of today\'s.'
+        'And somebody has to make those chips. They come on top of the big chip, on wafers, round slices of silicon. Of the finest line, where wafers are scarce, they take {timesArea} times what the big chip takes: one of its wafers is enough for {wafersBeneath} such packages, and for {wafersToday} of today\'s. What an old line makes is not counted here.'
       ],
       turn: 'Ask for one answer, then for more and more, now {answers}. Where do the two new machines change places?',
       asks: ['What lies in the package now?', 'What does one piece look like?', 'What held up the machine before it?'],
@@ -94,7 +94,7 @@ export default {
         "On today's chip a number travels for millimetres. Here it falls about the thickness of a hair, so it costs very little. And the ways can stand all over the chip, not only along its edge, so there is room for many.",
         'Put it beside memory that adds. Both have {banks} banks on each chip, open together, and in both the adders come to the numbers. But there they were made by the memory factory, in room that could have remembered something. Here all of the memory stays memory, and the adders have switches {slowerMade} times as fast.',
         'For that, the numbers have to leave their bank, and falling is slower than staying inside. But once they are down, every answer can use them. Memory that adds has to read everything again for each one.',
-        'And somebody has to make the second chip, from the same wafers as the big one. One wafer, a round slice of silicon, gives {wafersBeneath} of these machines, or {wafersToday} of the other, which needs only the big one.'
+        'And somebody has to make the second chip too. One wafer of the finest line, a round slice of silicon, is enough for {wafersBeneath} of these machines, or {wafersToday} of the other, which needs only the big one.'
       ],
       turn: 'Go to memory that adds, and look at the foot of its banks. What stands there, and where is it here?',
       asks: ['What lies under one bank?', 'What does memory that adds look like?'],
