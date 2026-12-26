@@ -42,7 +42,7 @@ test('a hand on the knob changes the machine and does not turn the picture; a ha
       await page.evaluate(a => window.__lab.be(a), address); await page.waitForFunction(() => +document.querySelector('.grip').style.opacity > 0.95 && document.querySelector('.label.door')?.style.opacity === '1', null, { timeout: 60000 }); await page.waitForTimeout(1200);
       const was = await said(), k = await knob(), d = await door(), now = await pull(k.x, k.y, dx, dy); assert.notEqual(now, was, `${address}: nothing changed`); assert.equal(await said(), now, `${address}: it let go of what was set`);
       const moved = await door(); assert.ok(Math.abs(moved[0] - d[0]) < 8, `${address}: the picture turned by ${moved[0] - d[0]} px`);
-      await pull(k.x - 260, k.y + 40, 90, 0); assert.equal(await said(), now, `${address}: a hand on the picture changed the machine`); assert.ok(Math.abs((await door())[0] - moved[0]) > 3 || Math.abs((await door())[1] - moved[1]) > 3, `${address}: the picture did not turn`);
+      await pull(k.x - 260, k.y + 40, address.startsWith('mind') ? -90 : 90, 0); assert.equal(await said(), now, `${address}: a hand on the picture changed the machine`); /* there and back: it turns only so far */ assert.ok(Math.abs((await door())[0] - moved[0]) > 3 || Math.abs((await door())[1] - moved[1]) > 3, `${address}: the picture did not turn`);
     }
   } finally { await page.close(); server.close(); }
   assert.deepEqual(wrong, []);
