@@ -854,7 +854,7 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
 
 /* the dare over the race, by a measure, at a machine; one that is met is kept, so that the next time it asks for another layer */
 function dared(id, which, tells, here) {
-  const by = changed(which), now = waits[which], was = which ? waitAt(set.answers, which) : untouched, d = dareAt({ id, made: which, now, was, moved: changeIn(which), by, won: visit.won, tells, here, before: move && !move.fresh && move.made === which && move.k !== 'answers' && by.length ? waitAt(move.before.answers, which, move.before.change) : null });
+  const by = changed(which), now = waits[which], was = which ? waitAt(set.answers, which) : untouched, d = dareAt({ id, made: which, now, was, moved: changeIn(which), by, won: visit.won, tells, here, before: move && move.made === which && move.k !== 'answers' && by.length ? waitAt(move.before.answers, which, move.before.change) : null });
   if (d?.won) { const w = wonAs(id, which, by); if (!visit.won.includes(w)) { visit.won = again(visit.won, w); save(visit); } }
   return d;
 }
