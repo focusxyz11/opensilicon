@@ -81,8 +81,8 @@ export default {
     for (const e of seats) [e.x, e.y] = spot((h.ease(`r${e.id}`, e.r - roomOf(st.counters), 0.12) + room) * q, h.ease(`a${e.id}`, e.along, 0.12));
     /* its vote goes to whoever counts: a thread, red for a wrong one, and thinner the more there are */
     for (const wrong of [false, true]) for (const e of seats) if (now.parts[e.id] === wrong) g.line([[e.x, e.y], [cx, base]], wrong ? P.hot : P.ink, wrong ? 2 : 1.4, null, wrong ? 0.75 : 0.12 + 0.3 / Math.sqrt(n));
-    seats.forEach(({ id: j, x, y }) => {
-      const r = round;
+    seats.forEach(e => {
+      const { id: j, x, y } = e, r = e.round = Math.min(round, Math.max(4, 0.48 * seats.reduce((a, b) => (b === e ? a : Math.min(a, Math.hypot(b.x - x, b.y - y))), 99)));   // on their way to new places they make room, and never lie on each other
       if (broken.includes(j)) g.dot(x, y, r + 1, '#f5f2eb'); else if (!now.parts[j]) g.dot(x, y, r, '#f5f2eb');   // no thread shows through
       if (broken.includes(j)) for (const k of [0, 1]) { const a = Math.PI * (k - 0.3), m = 2.4; c.beginPath(); c.arc(x + m * Math.cos(a + Math.PI / 2), y + m * Math.sin(a + Math.PI / 2), r - 1.6, a, a + Math.PI); c.closePath(); c.strokeStyle = P.hot; c.lineWidth = 2.2; c.lineJoin = 'round'; c.stroke(); } else g.dot(x, y, r, now.parts[j] ? P.hot : P.ink, now.parts[j] ? 1 : 0.5);
     });
@@ -92,7 +92,8 @@ export default {
     g.line([[cx, base + (i.counters > 1 ? 0 : r1)], [cx, by - 9], [mark[0], by - 9], [mark[0], mark[1] - cell / 2 - 5]], P.ink, 1.4, null, 0.6);
 
     /* what the hand finds */
-    const who = p => { const k = seats.findIndex(e => Math.hypot(p[0] - e.x, p[1] - e.y) < Math.max(round + 2, 12)); st.near = k + 1; return k; }, mend = (s, k) => { s.spots = { ...s.spots, [k]: spotOf(seats.find(e => e.id === k), s) }; s.broken = s.broken.includes(k) ? s.broken.filter(j => j !== k) : [...s.broken, k]; };
+    const top_ = [cx, base - (room - NEAR) * q], off = p => Math.hypot(p[0] - top_[0], p[1] - top_[1]);   // the dot of the counters lies close under a part: whichever is nearer is meant
+    const who = p => { const k = seats.findIndex(e => { const d = Math.hypot(p[0] - e.x, p[1] - e.y); return d < Math.max(round + 2, 12) && d < off(p); }); st.near = k + 1; return k; }, mend = (s, k) => { s.spots = { ...s.spots, [k]: spotOf(seats.find(e => e.id === k), s) }; s.broken = s.broken.includes(k) ? s.broken.filter(j => j !== k) : [...s.broken, k]; };
     h.hold('part', { at: null, on: [cx - R, base - R, 2 * R, R], near: p => who(p) >= 0, press: (s, p) => mend(s, p ? seats[who(p)].id : Math.max(0, [...seats.keys()].findIndex(j => !s.broken.includes(j)))) });
     if (hover && seats[hover - 1]) g.ring(seats[hover - 1].x, seats[hover - 1].y, round + 3, P.accent, 2);
     if (i.shared) {
@@ -104,14 +105,16 @@ export default {
     h.hold('try', { at: mark, on: [B.x - 6, by - 14, B.w + 12, rows * cell + 28], jumps: true, by: [cell, cell], to: ([x, y], s) => { s.at = clamp(Math.floor((x - B.x) / cell), 0, cols - 1) * rows + clamp(Math.floor((y - by) / cell), 0, rows - 1); } });
     g.ring(...mark, cell / 2 + 5, '#f5f2eb', 5); g.ring(...mark, cell / 2 + 5, P.accent, 2.6);
     /* wider: more parts of the same kind; the other end: the same parts, larger and better; the middle: more who count */
-    const knobs = [[cx - R, base], [cx + R, base], [cx, base - (room - NEAR) * q]], across = r => hall * shown(size * (r + far), top) * (r - NEAR) / (r + far);
-    h.hold('counters', { at: knobs[2], on: [cx - 20, knobs[2][1] - 20, 40, Math.max(34, room * q + 8)], by: [0, q / 2], to: ([, y], s) => { let [a, b] = [roomOf(1), roomOf(COUNTERS)]; for (let k = 0; k < 24; k++) { const m = (a + b) / 2; if (across(m) < base - y) a = m; else b = m; } const r = (a + b) / 2; s.room = r; s.counters = [1, 3, 5].reduce((a, b) => (Math.abs(roomOf(b) - r) < Math.abs(roomOf(a) - r) ? b : a)); } });
+    const knobs = [[cx - R, base], [cx + R, base], top_], across = r => hall * shown(size * (r + far), top) * (r - NEAR) / (r + far);
+    h.hold('counters', { at: knobs[2], near: p => (off(p) < 34 && seats.every(e => Math.hypot(p[0] - e.x, p[1] - e.y) >= off(p))) || (Math.abs(p[0] - cx) < 20 && p[1] > top_[1] && p[1] < base + 10), on: [cx - 20, top_[1] - 20, 40, Math.max(34, room * q + 8)], by: [0, q / 2], to: ([, y], s) => { let [a, b] = [roomOf(1), roomOf(COUNTERS)]; for (let k = 0; k < 24; k++) { const m = (a + b) / 2; if (across(m) < base - y) a = m; else b = m; } const r = (a + b) / 2; s.room = r; s.counters = [1, 3, 5].reduce((a, b) => (Math.abs(roomOf(b) - r) < Math.abs(roomOf(a) - r) ? b : a)); } });
     h.hold('better', { at: knobs[0], by: [q / 5, 0], to: ([x], s) => { const u = roomOf(s.counters) + reach(s.crowd); s.size = clamp(farOf((cx - x) / hall, top) / u, sizeOf(WORST), Math.min(sizeOf(BEST), top / u)); } });
     h.hold('crowd', { at: knobs[1], by: [q / 5, 0], to: ([x], s) => { s.crowd = crowdOf(farOf((x - cx) / hall, top) / s.size - roomOf(s.counters)); } });
-    knobs.forEach(k => g.knob(...k));
+    /* the two at the ends lie on the edge of the crowd: while a hand pulls at one, the other is out of sight, and is there again when it lets go */
+    const seen = [h.ease('left', h.held === 'crowd' ? 0 : 1, 0.12), h.ease('right', h.held === 'better' ? 0 : 1, 0.12), 1];
+    knobs.forEach((k, n) => { if (seen[n] > 0.02) { g.dot(...k, 10, '#f5f2eb', seen[n]); g.dot(...k, 7, P.accent, seen[n]); } });
 
     /* the names */
-    if (wide) { lab(cx - rim - 16, base - 8, say('labels.better'), 'r'); lab(cx + rim + 16, base - 8, say('labels.more')); }
+    if (wide) for (const [k, x, name, side] of [[0, cx - rim - 16, 'labels.better', 'r'], [1, cx + rim + 16, 'labels.more', 'l']]) lab(x, base - 8, say(name), side, false, `rgba(85, 88, 95, ${seen[k].toFixed(2)})`);
     else { lab(B.x, base + 18, say('labels.better')); lab(B.x + B.w, base + 18, say('labels.more'), 'r'); }
     g.box(cx - 5, base + 17, 10, 17, '#f5f2eb'); lab(cx, base + 18, say(i.counters > 1 ? 'labels.counters' : 'labels.counter'), 'c');   // the line to the ground goes on under it
     lab(B.x, B.y + B.h + 5, say('labels.tries', { n: TRIES })); if (holes) lab(B.x + B.w, B.y + B.h + 5, say('labels.wrong'), 'r', false, P.hot);
