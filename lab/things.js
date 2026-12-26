@@ -154,7 +154,7 @@ export const LINKS = {
   'adds.package.road': { also: ['package/stack.road'] },
   'adds.blocks.adder': { also: ['blocks/larger.step', 'blocks/idea.adders'] },
   'adds.blocks.memory': { also: ['blocks/stack.memory', 'chip/stack~adds.banks'] },
-  'adds.blocks.row': { asks: 'efficiency', also: ['chip/stack~adds.banks'] },
+  'adds.blocks.row': { asks: 'time', also: ['chip/stack~adds.banks'] },
   'adds.blocks.store': { also: ['blocks/idea.room'] },
   'adds.blocks.times': { also: ['chip/stack.logic'] },
   'adds.blocks.total': { also: ['blocks/larger.answer'] },
