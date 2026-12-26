@@ -224,7 +224,7 @@ export default {
   sliders: {
     answers: { do: 'Ask for more answers', name: 'Answers written at once' },
     road: { do: 'Widen the road', name: 'How wide the road is', with: 'With this road', tells: 'Its wires need {layers} layers under the chip, not {were}' },
-    bits: { do: 'Make its numbers coarser', name: 'How fine the numbers of the mind are', with: 'At {bits} a number', tells: '≈ {n} in 100 words come out different' },
+    bits: { do: 'Round its numbers off', name: 'How fine the numbers of the mind are', with: 'Rounded to {bits}', none: 'not yet', to: 'to {bits}', tells: '≈ {n} in 100 words come out different, underlined' },
     share: { do: 'Share the work', name: 'How many packages write one word together', with: 'Shared by {share}' },
     stacks: { name: 'Stacks of memory in place', with: 'With {stacks}' },
     supply: { do: 'Lower the voltage', name: 'Supply voltage', with: 'At {supply}' },

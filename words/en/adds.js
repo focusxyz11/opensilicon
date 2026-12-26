@@ -59,7 +59,7 @@ export default {
     },
     mind: {
       name: 'The same mind',
-      lead: 'Nothing changes here, only that the words come sooner.',
+      lead: 'Nothing changes here, only where its sums are done.',
       body: [
         'The same [[layers of sums|layers]], the same [[looking back|looks]]. That is what a stack is good for: change the middle, and the top need not know.',
         'It works because this mind does one kind of sum again and again, on numbers that hardly ever change. A mind that did something else at every step would gain nothing from it.'
