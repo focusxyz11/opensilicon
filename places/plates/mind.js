@@ -123,7 +123,7 @@ export function mind(stage, group, b) {
       const out = still ? 1 : smooth(0.7, 0.84, u), high = (now - 0.5) * (1 - out);
       print.ease(soft);
       lies.slice(0, lay.n).forEach((l, j) => {
-        const n = beat + j, is = other(n, bits) || (strange && n % TEXT.length === 6), key = TEXT[n % TEXT.length], at = x(j) - (j ? lay.step : 3) * up, z = 14 + (j === i ? lay.out * (1 - up) : 0), y = j === i ? high : 0, tall = j ? 2.2 : 2.2 * (1 - smooth(0.1, 0.9, up)), there = j < i || still || u > 0.7;
+        const n = beat + j, is = strange ? n % TEXT.length === 6 : other(n, bits), key = TEXT[n % TEXT.length], at = x(j) - (j ? lay.step : 3) * up, z = 14 + (j === i ? lay.out * (1 - up) : 0), y = j === i ? high : 0, tall = j ? 2.2 : 2.2 * (1 - smooth(0.1, 0.9, up)), there = j < i || still || u > 0.7;
         if (l.n !== n) Object.assign(l, { n, is: l.n < 0 ? is : lies[j + 1]?.is ?? is, w: 1 });
         l.w += ((l.is === is ? 1 : 0) - l.w) * soft; if (l.is !== is && l.w < 0.05) l.is = is;   // under the hand a word gives way to the other one
         b.set(words[j], there && tall > 0.02 ? [at - lay.half, at + lay.half, y, y + tall, z - 3.5, z + 3.5] : null);
