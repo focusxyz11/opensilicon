@@ -68,8 +68,8 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
   threads.frustumCulled = false;
   group.add(threads);
 
-  let over = [], apartNow = 1, which = BUILD.map(() => 0);
-  const yOf = i => heightOf(i) * apartNow, corner = (i, sx, sz, out = layers[i].out) => [sx * (X + 3), yOf(i) - THICK / 2, sz * (Z + 3) + out * 5], plate = i => sets[which[i]][i];
+  let over = [], far = 5, apartNow = 1, which = BUILD.map(() => 0);
+  const yOf = i => heightOf(i) * apartNow, corner = (i, sx, sz, out = layers[i].out) => [sx * (X + 3), yOf(i) - THICK / 2, sz * (Z + 3) + out * far], plate = i => sets[which[i]][i];
   const up = (b, i) => [b[0], b[1], b[2] + yOf(i), b[3] + yOf(i), b[4], b[5]];
   const near = ([x, y, z, r], o, d) => { const c = [x - o[0], y - o[1], z - o[2]], t = c[0] * d[0] + c[1] * d[1] + c[2] * d[2], q = c[0] ** 2 + c[1] ** 2 + c[2] ** 2 - t * t; return q < r * r ? t : null; };
 
@@ -86,7 +86,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
         if (m && p === sets[0][i]) return;
         p.g.visible = p === plate(i) && (only === null ? open < 0.995 || i === at : i === only);
         if (!p.g.visible) return;
-        p.g.position.set(0, yOf(i) + (only !== null || i === at ? 0 : (i < at ? 130 : -130) * open * open), layers[i].out * 5 * (1 - open));
+        p.g.position.set(0, yOf(i) + (only !== null || i === at ? 0 : (i < at ? 130 : -130) * open * open), layers[i].out * far * (1 - open));
         p.hot.visible = p.warm > 0.01;
         p.hot.material.opacity = p.warm;
       }));
@@ -109,7 +109,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
     cornersOf: i => [corner(i, -1, 1), corner(i, 1, -1)],
     edgeOf: i => corner(i, 1, -1, 0),   // its right corner, at rest
     /* which plate is drawn toward the visitor, or which ones, or null */
-    point(i) { over = i === null ? [] : [i].flat(); },
+    point(i, by = 5) { over = i === null ? [] : [i].flat(); far = by; },
     /* one step in time. pace: for each layer how fast its clock goes, 0 to 1; linked: { i, show, grow }, the link that
        shows, how much, and how far its frame has grown, or null; of: every list of plates that will be shown now; troubles: in
        each machine, the layer that holds it up; work: what the engines say of the machines, for the plates, and
