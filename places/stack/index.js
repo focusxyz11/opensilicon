@@ -124,7 +124,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
         if (done.has(p)) return;
         done.add(p);
         p.warm += ((troubles[m] === i ? 1 : 0) - p.warm) * soft(0.5);
-        p.update(layers[i].t, { road: 1, push: 1, clock: 1, ...work, dt: dt * layers[i].pace, real: dt, still, which: m });   // real: what a hand has set is taken up even where a layer's own clock rests
+        p.update(layers[i].t, { road: 1, push: 1, clock: 1, ...work, dt: dt * layers[i].pace, real: dt, still, which: m });
       });
     },
     grip: i => plate(i).grip,

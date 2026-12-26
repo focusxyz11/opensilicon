@@ -43,11 +43,11 @@ export function machine(stage, group, b) {
   const EACH = 20, n = 8 * EACH, told = createBalls(stage, group, n, 'moves'), read = createBalls(stage, group, 2 * hands.length, 'moves');
   const cx = xs[open % 4], cz = zs[1], now = { work: 1, out: 0, back: 0 };
   let set = '', since = 0, beat = Infinity, hand = null, knob = 0;
-  /* the edge of the team, that a hand pulls on over more packages: along the front row, and then to the back one. At every stop as many share as there are */
+  /* the edge of the team, that a hand pulls on: along the front row, then to the back one */
   const STOPS = [[1, 1], [2, 1], [3, 1], [3, 0]].map(([i, k]) => [xs[i] + half + 0.8, zs[k] + 4]), legs = STOPS.slice(1).map((p, i) => Math.hypot(p[0] - STOPS[i][0], p[1] - STOPS[i][1])), onWay = u => { const i = Math.min(legs.length - 1, Math.floor(u)), f = u - i; return STOPS[i].map((v, k) => mix(v, STOPS[i + 1][k], f)); };
   const nearTo = p => legs.map((_, i) => { const a = STOPS[i], c = STOPS[i + 1], f = Math.max(0, Math.min(1, ((p[0] - a[0]) * (c[0] - a[0]) + (p[1] - a[1]) * (c[1] - a[1])) / legs[i] ** 2)); return { u: i + f, off: Math.hypot(p[0] - mix(a[0], c[0], f), p[1] - mix(a[1], c[1], f)) }; }).reduce((a, q) => (q.off < a.off ? q : a)).u;
   return {
-    update(t, { which = 0, set: { share: by = 1, answers = 1 } = {}, dt = 0, real = dt, still }) {
+    update(t, { which = 0, set: { share: by = 1, answers = 1 } = {}, dt = 0, real = dt, still }) {   // real: what a hand set is taken up while the plate's own clock rests
       const share = which ? 1 : by, team = TEAM.slice(0, share), key = `${share} ${answers}`, first = !set, soft = (k, d = dt) => (still || first ? 1 : 1 - Math.exp(-d / k));
       knob += ((hand ?? SHARES.indexOf(share)) - knob) * (still || first ? 1 : 1 - Math.exp(-real / (hand === null ? 0.16 : 0.04)));
       if (key !== set) { set = key; since = t + 0.6; beat = beatOf(share, answers); }
