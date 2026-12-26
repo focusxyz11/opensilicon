@@ -13,7 +13,7 @@ export default {
       body: [
         'Squeeze a garden hose, and the water stops. But the shorter the piece you hold, the more it drips, unless you grip it from all sides.',
         'A switch does that with electrons. Three thin [[sheets|atoms]] of silicon run from [[one end|from]] to [[the other|to]], and metal is wrapped right round them: [[the gate|pull]]. It only shares its name with the layer above, which is made of four switches. The voltage on it decides whether anything gets through.',
-        'How high should that voltage be? Lower it from {start}, and a flip takes less: at {supply}, {heat} of what it did. But the gate then pulls more weakly, and everything gets slower. While the chip waits for its memory anyway, that hardly shows.',
+        'How high should that voltage be? Lower it from {start}, and a flip takes less: at half of it, a quarter. Just now it takes {heat} of the most. But the gate then pulls more weakly, and everything gets slower. While the chip waits for its memory anyway, that hardly shows.',
         'Too low, and a slow machine is awake so long that it costs more than the flips save. And no two switches are alike: on some chips the worst one stops working.'
       ],
       turn: 'Pull the voltage, {supply}. Writing a word takes {packTakes}, and {alive} of 240 chips still work. Where would you stop?',
@@ -57,7 +57,7 @@ export default {
       body: [
         'Between the two ends lies silicon that electrons do not enter by themselves. The pull of the [[gate]] reaches through [[the skin|oxide]] and draws them in, and there is a way across.',
         'Open, one that anybody can measure, SkyWater’s, carries {ratio} the current it leaks when shut. That gap is what makes it a switch.',
-        'The orange glow is [[heat]]. Each flip leaves a little behind, less the lower the voltage: at {supply}, {heat} of what it was at {start}.'
+        'The orange glow is [[heat]]. Each flip leaves a little behind, less the lower the voltage: just now {heat} of the most.'
       ],
       turn: 'Shut the gate and wait. Does anything still get through?',
       asks: [
@@ -89,7 +89,7 @@ export default {
     heat: {
       real: {
         name: 'Heat makes more heat',
-        lead: 'Shut, it still leaks a little. The hotter it is, the more.',
+        lead: 'Each flip leaves heat. Shut, it still leaks, the more the hotter it is.',
         body: [
           "At {hotAt}, the switch we can measure freely, SkyWater's, leaks {hotter} as much as at room temperature.",
           'So heat feeds itself. A hot spot leaks more, and the leaking makes it hotter. A chip has to be cooled well enough to win that race, or be told to slow down.'

@@ -216,8 +216,8 @@ export default {
     machines: 'Which machine',
     back: "Back to today's machine",
     alive: '{alive} of {all} chips still work after {years}',
-    gateOn: 'Gate on',
-    gateOff: 'Gate off',
+    gateOn: 'Gate on: open',
+    gateOff: 'Gate off: shut',
     input: 'Inputs {a}, {b}: output {reads}'
   },
   /* what a hand can change (lab/sliders.js): what each slider is called; name, for whoever cannot see it; with, the changed machine in the race */
@@ -394,7 +394,7 @@ export default {
     asSoon: 'no sooner', later: 'even later', alone: 'without any help',
     twice: 'twice', timesAsMuch: '{n} times',
     timesSoon: '{n} times as soon',
-    neither: 'neither',
+    neither: 'neither yet',
     bit: 'a {bit}',
     room: 'At {supply}, the hill still comes down far enough in the worst of {switches} switches.',
     noRoom: 'At {supply} the room has run out for too many: chips of {switches} switches no longer last ten years.',
