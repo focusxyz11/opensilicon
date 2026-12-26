@@ -65,18 +65,18 @@ test('at every moment of a beat the picture has each pair once, where the course
 
 const STEP = { level: 3, pace: 1, dt: 1 / 30, still: false, held: false, wide: 900, deep: 1, heat: 0 };
 const make = () => { const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, a = createAdder(stage, createBoxes(stage)); a.update(STEP); return a; };
-const run = (a, n, more) => { for (let i = 0; i < n; i++) a.update({ ...STEP, ...more }); }, set = a => a.telling().text.split('·')[0];
+const run = (a, n, more) => { for (let i = 0; i < n; i++) a.update({ ...STEP, ...more }); }, set = a => [a.telling().text, ...createIdea({ THREE }).labels().map(l => l.text)].join(' · ');
 
 test('a hand opens lanes and puts adders down, the last of each stays, and nothing it set changes by itself', () => {
   for (const still of [false, true]) {
     const a = make(), first = set(a);
     run(a, 900, { still }); assert.equal(set(a), first);
-    assert.match(a.telling().text, /1.*5.*adders wait 80%/, 'at first the adders wait, as in the machine of today');
+    assert.match(first, /adders wait.*road, stopped 0%.*adders, idle 80%.*1\.0 sums/, 'at first the adders wait, as in the machine of today');
     for (const i of [0, 1, 3, 4, 5]) a.flip('lanes', i);
     for (const i of [0, 1, 2, 3, 4]) a.flip('adders', i);
-    assert.match(a.telling().text, /6.*1.*road waits/, 'the last adder stays');
-    const mine = a.telling().text; run(a, 900, { still }); assert.equal(a.telling().text, mine);
-    a.flip('adders', 4); assert.equal(a.telling().text, mine);
+    assert.match(set(a), /road waits.*road, stopped 98%.*adders, idle 0%.*1\.0 sums/, 'the last adder stays, and does no more');
+    const mine = set(a); run(a, 900, { still }); assert.equal(set(a), mine);
+    a.flip('adders', 4); assert.equal(set(a), mine);
   }
 });
 
@@ -92,7 +92,7 @@ test('the one adder and this are one picture: the view only draws back, and all 
     last = v;
   }
   assert.ok(last.span > 4 * first);
-  const mine = createIdea({ THREE }); assert.ok(mine.holds(0.25, 3) && !mine.holds(0.25, 2) && !mine.holds(0.86, 3)); assert.deepEqual(mine.labels().map(l => l.id), ['road', 'room', 'adders']);
+  const mine = createIdea({ THREE }); assert.ok(mine.holds(0.25, 3) && !mine.holds(0.25, 2) && !mine.holds(0.86, 3)); assert.deepEqual(mine.labels().map(l => l.id), ['road', 'room', 'adders', 'out']);
   a.update({ ...STEP, level: 2 }); assert.ok(a.labels().some(l => l.id === 'answer'), 'and back');
 });
 
