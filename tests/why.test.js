@@ -30,6 +30,7 @@ test('every slider beside every other: the parts are the time, the words are who
       const said = d.says.join(' '); assert.ok(d.says.length >= 1 && d.says.length <= 3 && said.split(' ').length <= 40, said); assert.doesNotMatch(said, /undefined|NaN|[{}]|\b0\.0 ms/, `${x.id} ${a} ${b}: ${said}`);
       for (const [, x1, x2] of said.matchAll(/([\d.,]+)(?: ms a word now| joules a word| joules), not ([\d.,]*\d)/g)) assert.notEqual(x1, x2, `${x.id} ${a} ${b}: ${said}`);
       assert.ok(d.parts.filter(p => p.longest).length === 1 && d.parts.find(p => p.longest).layer, `${x.id} ${a} ${b}`);
+      if (w.limit === 'slows' && d.parts.some(p => p.id === 'hot')) assert.equal(d.parts.find(p => p.longest).id, 'hot', 'what is red is the problem that is named');
     }
     for (const n of [2, 32]) { const d = whyAt({ made: m, k: 'answers', before: { answers: 1, change: {} }, now: { answers: n, change: {} } }); assert.ok(d && !/[{}]/.test(d.says.join(' '))); }
   }

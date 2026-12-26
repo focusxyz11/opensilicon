@@ -22,9 +22,9 @@ export function createNames(now, { stage, tiles, looks, middle, piece, turn, cov
     const { row, seen, falls, finer, step: at, share, reach, lay, small, px, visible } = now();
     if (!visible || !lay) return [];
     const name = k => ({ id: k, text: word(`mind.labels.${k}`) }), out = [], token = { is: 'token', on: true }, [x0, x1, z0, z1] = lay.strip, fits = w => smooth(0.7, 0.86, TILE[0] * px / (is(w).length * 6.4 + 4));   // a word that is wider than its tile is left out
-    for (let i = 0; i < BACK; i++) out.push({ id: 'words', text: is(row[i]), ...token, at: topOf(tiles[i]), w: fits(row[i]) * (i ? 1 : 1 - (at === 'shift' ? smooth(0, 0.4, share) : 0)) * mix(0.8, 1, seen.there[i]) * (1 - seen.down[i]) });
+    for (let i = 0; i < BACK; i++) out.push({ id: 'words', text: is(row[i]), ...token, press: key => (key === ' ' ? cover : turn)(i), at: topOf(tiles[i]), w: fits(row[i]) * (i ? 1 : 1 - (at === 'shift' ? smooth(0, 0.4, share) : 0)) * mix(0.8, 1, seen.there[i]) * (1 - seen.down[i]) });
     out.push({ id: 'next', text: is(falls), ...token, at: topOf(tiles[BACK]), w: tiles[BACK].visible ? fits(falls) : 0 });
-    WORDS.forEach((k, w) => { const [a, b] = middle(w), need = is(w).length * 6.4 + 6; out.push({ id: 'chances', text: is(w), ...token, at: [(a + b) / 2, TOP + DEEP, (z0 + z1) / 2], w: smooth(need - 3, need + 4, (b - a) * px) * (w === falls && ['lands', 'goes'].includes(at) ? 0 : seen.up[w]) }); });
+    WORDS.forEach((k, w) => { const [a, b] = middle(w), need = is(w).length * 6.4 + 6; out.push({ id: 'chances', text: is(w), ...token, press: () => say(w), at: [(a + b) / 2, TOP + DEEP, (z0 + z1) / 2], w: smooth(need - 3, need + 4, (b - a) * px) * (w === falls && ['lands', 'goes'].includes(at) ? 0 : seen.up[w]) }); });
     /* the names of the parts, each where nothing else is written */
     const [fx, fz] = lay.at(BACK), over = looks.ways()[1][21].at;
     if (!small) out.push({ ...name('looks'), at: over, w: reach });

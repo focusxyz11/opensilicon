@@ -49,6 +49,10 @@ test('a slider that changes a machine: one for a layer, judged by the race, and 
   }
 });
 
+test('with a stack of memory taken off, the slider says the road that is left', () => {
+  assert.equal(PULL.road.show(2, { stacks: 5 }), PULL.road.show(2)); assert.equal(PULL.road.show(2, { stacks: 4 }), PULL.road.show(1.6)); assert.equal(PULL.road.show(2, { stacks: 0 }), PULL.road.show(0));
+});
+
 test('past the widest road that was ever measured the race says that it guesses', () => {
   assert.match(judged(MEASURES[0], waitAt(1, 0, { road: 22 })).said, /^≈/);
   for (const road of [1, PULL.road.start, 4]) assert.doesNotMatch(judged(MEASURES[0], waitAt(1, 0, { road })).said, /≈/);

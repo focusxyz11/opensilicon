@@ -105,8 +105,8 @@ export default {
     }
   },
   labels: {
-    groundRail: 'ground rail',
-    supplyRail: 'supply rail',
+    groundRail: 'ground',
+    supplyRail: 'supply',
     n: 'in a row',
     p: 'side by side',
     oneOut: 'one out: reads {bit}',
