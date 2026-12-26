@@ -25,7 +25,7 @@ const saying = text => queueMicrotask(() => { const e = document.querySelector('
    and the last one rests on the line it has to reach while the hand goes on for a little (RESTS, to either side). */
 const HAND = 54, RESTS = 6;
 export function hangs(B) {
-  const wide = B.w > 560, rows = wide ? 1 : 2, each = LINE / rows, foot = wide ? 22 : 38, tall = (B.h - (wide ? 0 : 8)) / rows, q = Math.min(wide ? (B.w - 5 * 58) / 6 : (B.w - 2 * 34) / 3, (tall - foot) * (wide ? 0.6 : 0.76)), gap = (B.w - each * q) / (each - 1);
+  const wide = B.w > 560, rows = wide ? 1 : 2, each = LINE / rows, foot = wide ? 22 : 38, tall = (B.h - (wide ? 0 : 8)) / rows, q = Math.min(wide ? (B.w - 5 * 58) / 6 : (B.w - 2 * 34) / 3, (tall - foot) * (wide ? 0.6 : 0.84)), gap = (B.w - each * q) / (each - 1);
   const from = k => (rows > 1 && k >= each ? Math.log(3) : 0), climb = tall - foot - q + (wide ? 0 : 18), unit = climb / Math.log(MOST / FIRST), floor = k => B.y + (Math.floor(k / each) + 1) * tall - foot - q + (k >= each ? 12 : 0);
   const topOf = (n, k) => floor(k) - (Math.log(n / FIRST) - from(k)) * unit, partsAt = (y, k) => Math.round(clamp(FIRST * Math.exp((floor(k) - y) / unit + from(k)), FEWEST, MOST));
   const finer = Math.max(1, HAND / unit), line = topOf(LAST, LINE - 1), rests = k => (k === LINE - 1 ? RESTS : 0);
