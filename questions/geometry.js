@@ -37,6 +37,7 @@ function grip(g, [x, y], up, on) {
 }
 /* which half is missing, in the place of the line that says it is not there yet */
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
+const dragging = text => queueMicrotask(() => { const e = document.querySelector('.ask-drag'); if (e && e.textContent !== text) e.textContent = text; });
 
 export default {
   engine, two: true, better: null,
@@ -44,10 +45,10 @@ export default {
   input: (u, v) => { const s = H.state(u, v), into = k => clamp(s[k], 0, 1); return { spacing: s.spacing, sheets: s.sheets, one: into('one'), two: into('two'), three: into('three'), uneven: s.turn % 3 === 1 ? 1 : 0, busyX: s.busyX, busyY: s.busyY }; },
   read: (o, say) => ({ reads: [[times(o.values.trip), 'trip', o.values.trip > 1.1], [times(o.values.heat), 'heat', o.values.heat > 1.1], [times(o.values.room), 'room']], score: null, said: say('labels.took', { sheets: whole(o.sheets), streams: whole(o.values.streams), room: times(o.values.room) }) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { c, P, B } = g, wide = B.w > 560, TALL = wide ? 44 : 40, foot = 22, s = Math.min(B.w / (wide ? 46 : 41), (B.h - foot - 4) / ((2 * radiusOf(1, WIDEST) + 3) * (wide ? 0.44 : 0.8))), cx = B.x + B.w / 2 - (wide ? 0 : 1.6 * s), R = o.R, X = x => cx + x * s, st = h.s;
+    const { c, P, B } = g, wide = B.w > 560, TALL = wide ? 44 : 40, foot = 22, s = Math.min(B.w / (wide ? 40 : 41), (B.h - foot - 4) / ((2 * radiusOf(1, WIDEST) + 3) * (wide ? 0.36 : 0.8))), cx = B.x + B.w / 2 - (wide ? 0 : 1.6 * s), R = o.R, X = x => cx + x * s, st = h.s;
     /* the more sheets, the flatter one looks at them, so that all of each is seen; and the front edge stays where it is:
        what is laid on the lowest sheet goes up */
-    const tiltOf = n => (wide ? [0.44, 0.33, 0.28] : [0.8, 0.5, 0.42])[n - 1], tilt = tiltOf(o.sheets), deepOf = (n, spacing) => (radiusOf(n, spacing) + WIDE / 2) * tiltOf(n) * s;
+    const tiltOf = n => (wide ? [0.36, 0.28, 0.235] : [0.8, 0.5, 0.42])[n - 1], tilt = tiltOf(o.sheets), deepOf = (n, spacing) => (radiusOf(n, spacing) + WIDE / 2) * tiltOf(n) * s;
     const lowOf = n => B.y + B.h - foot - deepOf(n, WIDEST), topOf = n => Math.max(B.y + TALL + 14, B.y + deepOf(n, WIDEST), lowOf(n) - (n - 1) * 124);
     const low = h.ease('low', lowOf(o.sheets), 0.12), held = (h.held === 'lift' || h.held === 'body') && st.lift !== undefined, high = held ? Math.min(st.lift, low - 36 * (o.sheets - 1)) : settle(h, topOf(o.sheets));
     if (held) { raised = high; letGo++; }
@@ -76,7 +77,9 @@ export default {
         c.restore();
       }
       c.restore();
-      o.at.forEach((p, k) => { if (p[2] !== l) return; const [x, yy] = at(k), hard = i.uneven && busy(p[0] / R, (p[1] - asideOf(p[0], p[1], R, head)) / R, [i.busyX, i.busyY]), own = scatter(k); g.dot(x, yy, s * (hard ? 0.21 : 0.09 + 0.07 * own), P.ink, hard ? 0.85 : 0.22 + 0.28 * own); });
+      /* the parts are quiet: they are what the trips go between; and smaller where the sheet lies flat, so that they do not run into rows */
+      const fine = s * Math.sqrt(Math.min(1, tilt / 0.6));
+      o.at.forEach((p, k) => { if (p[2] !== l) return; const [x, yy] = at(k), hard = i.uneven && busy(p[0] / R, (p[1] - asideOf(p[0], p[1], R, head)) / R, [i.busyX, i.busyY]), own = scatter(k); g.dot(x, yy, fine * (hard ? 0.19 : 0.1 + 0.04 * own), P.ink, hard ? 0.62 : 0.16 + 0.12 * own); });
       const a = X(headAt(l)), G = c.createLinearGradient(X(WAITS), 0, wide ? g.W - 60 : g.W + 20, 0);
       G.addColorStop(0, '#9db7ee'); G.addColorStop(1, '#9db7ee00');
       c.save(); c.globalAlpha = l && e < 1 ? come : 1; c.fillStyle = G; c.beginPath(); c.roundRect(a - band / 2, y - band / 2, g.W - a + band, band, band / 2); c.fill(); c.restore();
@@ -107,6 +110,7 @@ export default {
     const wy = low + (R + WIDE / 2) * tilt * s + 12, [wx, side] = wide ? [X(0), 'c'] : [B.x, 'l'];
     if (i.uneven) h.way(wx, wy, say('labels.busy'), 'chip/stack.logic', side); else h.way(wx, wy, say('labels.trip'), 'chip/larger.number', side);
     const far = o.values.trip > 1.1, hot = o.values.heat > 1.1;
+    if (i.uneven) dragging(say('labels.drag'));
     if (far || hot) saying(say(`labels.${far && hot ? 'farHot' : far ? 'far' : 'hot'}`));
   })
 };
