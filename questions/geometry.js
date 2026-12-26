@@ -41,7 +41,7 @@ const dragging = text => queueMicrotask(() => { const e = document.querySelector
 
 export default {
   engine, two: true, better: null,
-  get start() { H.begin(); shown = from = raised = null; was = 0; return H.s.turn % 3 === 2 ? [0.9, 0.4] : [0.58, 0]; },
+  get start() { const kept = H.begin(); if (kept) return kept; shown = from = raised = null; was = 0; return H.s.turn % 3 === 2 ? [0.9, 0.4] : [0.58, 0]; },
   input: (u, v) => { const s = H.state(u, v), into = k => clamp(s[k], 0, 1); return { spacing: s.spacing, sheets: s.sheets, one: into('one'), two: into('two'), three: into('three'), uneven: s.turn % 3 === 1 ? 1 : 0, busyX: s.busyX, busyY: s.busyY }; },
   read: (o, say) => ({ reads: [[times(o.values.trip), 'trip', o.values.trip > 1.1], [times(o.values.heat), 'heat', o.values.heat > 1.1], [times(o.values.room), 'room']], score: null, said: say('labels.took', { sheets: whole(o.sheets), streams: whole(o.values.streams), room: times(o.values.room) }) }),
   draw: H.draw((g, o, say, i, h) => {
@@ -109,7 +109,7 @@ export default {
     h.way(wide ? X(WAITS) + 22 : B.x + B.w + 8, levelOf(o.sheets - 1) - band / 2 - 26, say('labels.coolant'), 'machine/real.cooler', wide ? 'l' : 'r');
     const wy = low + (R + WIDE / 2) * tilt * s + 12, [wx, side] = wide ? [X(0) + 14, 'l'] : [B.x, 'l'];
     if (i.uneven) h.way(wx, wy, say('labels.busy'), 'chip/stack.logic', side); else h.way(wx, wy, say('labels.trip'), 'chip/larger.number', side);
-    const many = say(o.sheets > 1 ? 'labels.same' : 'labels.twice', { n: whole(o.sheets) }); g.lab(wide ? X(0) - 14 : B.x + B.w, wy + 2, many, 'r');   // the same parts all the time: a sheet that is lifted gets smaller for that reason
+    const many = say('labels.twice'); g.lab(wide ? X(0) - 14 : B.x + B.w, wy + 2, many, 'r');   // all the time, in however many layers
     const far = o.values.trip > 1.1, hot = o.values.heat > 1.1;
     if (i.uneven) dragging(say('labels.drag'));
     if (far || hot) saying(say(`labels.${far && hot ? 'farHot' : far ? 'far' : 'hot'}`));

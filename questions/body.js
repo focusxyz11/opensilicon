@@ -116,7 +116,7 @@ export default {
     if (there > 0.5) dot('finger', { at: knee, by: [0, s / 24], to: (p, z) => { const [x, y] = from(p), [dx, dy] = polar(first.away, 1); z.soft = softAt(clamp(((x - first.knee0[0]) * dx + (y - first.knee0[1]) * dy) / BENT, 0, 1)); if (Math.abs(z.soft / i.soft - 1) > 0.01) z.bent = true; } });
     g.dot(...knee, 10, '#f5f2eb', there); g.dot(...knee, 7, P.accent, there);
     const soften = there * h.ease('soften', h.s.bent || o.held ? 0 : 1); if (soften > 0.01) name(knee, -1, 1, say('labels.soften'), soften);
-    if (!o.passes) saying(say(o.held ? 'labels.toomuch' : o.values.hard ? (o.fingers.some(f => f.is === 'misses') ? 'labels.shape' : 'labels.crushed') : o.fingers.some(f => f.is === 'misses') ? 'labels.reach' : tooSoft(i) ? 'labels.toosoft' : 'lost'));
+    if (!o.passes) saying(say(o.held ? 'labels.toomuch' : o.felt > LITTLE + 1e-9 ? 'labels.toofar' : o.values.hard ? (o.fingers.some(f => f.is === 'misses') ? 'labels.shape' : 'labels.crushed') : o.fingers.some(f => f.is === 'misses') ? 'labels.reach' : tooSoft(i) ? 'labels.toosoft' : 'lost'));
     h.way(B.x, wide ? B.y + B.h - 34 : B.y + B.h - 4, say('labels.words'), 'mind/larger.looks');
   })
 };
