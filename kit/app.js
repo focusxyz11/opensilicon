@@ -659,7 +659,7 @@ const small = () => size[0] <= 900, midOf = open => (small() ? size[0] / 2 : mix
 /* the words at a layer hang from one line, with room under them for what is said once a hand has changed something (kit/did.js): that comes there, and nothing over it moves */
 function hang(H, stands) {
   const high = q => { const e = caption.querySelector(q); return e.hidden ? 0 : e.offsetHeight; }, waits_ = frame.races() && !high('.did'), at = small()
-    ? H - frame.controls() - (high('.did') ? 1 : 10) - (waits_ ? Math.max(0, (H < 760 ? 78 : 87) - high('.lead')) : 0)
+    ? H - frame.controls() - (high('.did') ? 1 : 10) - (waits_ ? Math.max(0, (H < 760 ? 76 : 87) - high('.lead')) : 0)
     : H - 92 - (waits_ ? Math.max(12, 88 - high('.lead') - high('.telling')) : 0), top = Math.round(at - caption.offsetHeight);
   words_ = stands ? Math.min(words_, top) : top;
   document.body.style.setProperty('--words', `${words_}px`); document.body.classList.add('hangs');
