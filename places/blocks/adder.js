@@ -142,11 +142,12 @@ function createOne(stage, kit) {
   function labels() {
     const name = (id, fill) => ({ id, text: word(`blocks.labels.${id}`, fill) }), end = RIGHT + 0.35, gate = says();
     const made = [...Array(DIGITS).keys()].find(i => gate[i * NANDS + CARRY]);
+    if (small) return [{ ...name('one', { n: figure(set[0]) }), at: placed(0, 0.2, ROWS[0] - 0.3) }];   // a phone has no room beside it
     return [
       { ...name('one', { n: figure(set[0]) }), at: placed(end, 0.2, ROWS[0]), on: true, beside: true },
       { ...name('other', { n: figure(set[1]) }), at: placed(end, 0.2, ROWS[1]), on: true, beside: true },
       { ...name('answer', { n: figure(reads(gate)) }), at: placed(end, 0.2, OUT), on: true, beside: true },
-      ...(made === undefined || small ? [] : [{ ...name('carry'), at: placed(xOf(made) - 0.5, 0.5, LANE) }])
+      ...(made === undefined ? [] : [{ ...name('carry'), at: placed(xOf(made) - 0.5, 0.5, LANE) }])
     ];
   }
   const lit = (x0, x1, y0, y1, z0, z1) => { const p = placed(x0, y0, z0), q = placed(x1, y1, z1); return [p[0], q[0], p[1], q[1], p[2], q[2]]; };
