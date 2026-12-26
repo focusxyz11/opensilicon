@@ -48,12 +48,12 @@ export function gate(stage, group, b) {
     for (const q of more) { const a = 2 * mid - (q.tone === 'wait' ? z1 + 1 : z1), c = Math.min(DEEP, 2 * mid - z0), on = c - a > 0.3; b.set(q.n, on ? [...q.x, y, q.high, ...(q.s < 0 ? [-c, -a] : [a, c])] : hid(...q.x)); }
   }
   const spots = [
-    { id: 'inputs', name: 'inputs', boxes: [[-41, x0 + 1, low, up, za - w, za + w], [-41, x1 + 1, low, up, zc - w, zc + w]], at: [-36, up, (za + zc) / 2] },
+    { id: 'inputs', name: 'inputs', boxes: [[-41, x0 + 1, low, up, za - w, za + w], [-41, x1 + 1, low, up, zc - w, zc + w]], at: [-36, low, za + w], down: true },   // under them, where no question stands
     { id: 'out', name: 'out', boxes: [[xm - w, 41, low, up, za - w, za + w]], at: [36, up, za] },
     { id: 'rails' }, { id: 'switch', door: true }
   ], door = { wide: 10 };
   /* where its rails and its switch lie now */
-  const say = () => { const z = v => deepAt(v, broad), r = row(0); Object.assign(spots[2], { boxes: [-1, 1].map(k => [-49, 49, low, up, ...[z(k * RAIL[0]), z(k * RAIL[1])].sort((p, q) => p - q)]), at: [-36, up, z(19.5)] }); Object.assign(spots[3], { boxes: [[x0 - 5, x0 + 5, y, y + 5, r[0] - 0.2, r[1] + 0.2]], at: [x0, y + 4.9, z(rows[0] - 2)] }); door.at = [x0, y + 3, (r[0] + r[1]) / 2]; };
+  const say = () => { const z = v => deepAt(v, broad), r = row(0); Object.assign(spots[2], { boxes: [-1, 1].map(k => [-49, 49, low, up, ...[z(k * RAIL[0]), z(k * RAIL[1])].sort((p, q) => p - q)]), at: [-36, up, z(19.5)] }); Object.assign(spots[3], { boxes: [[x0 - 5, x0 + 5, y, y + 5, r[0] - 0.2, r[1] + 0.2]], at: [x0, y + 4.9, z(rows[0] + 3.4)] }); door.at = [x0, y + 3, (r[0] + r[1]) / 2]; };
   say();
   let was = [0, 0, 1], clock = 0;
   return {

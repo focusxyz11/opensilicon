@@ -6,7 +6,7 @@ export default {
   levels: {
     real: {
       name: 'One piece of the wiring',
-      lead: 'Fifteen of eighteen layers of wire, in the width of a red blood cell.',
+      lead: 'Fifteen of eighteen layers of wire, as wide as a red blood cell.',
       body: [
         'At a large dinner, those who talk the most should sit close together. So it is on a chip.',
         'Every step of wire costs time and energy, so parts that talk want to be near. Parts that work get hot, and want to be apart.',

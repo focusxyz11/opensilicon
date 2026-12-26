@@ -120,9 +120,9 @@ export function createKeep(stage, kit) {
   const said = () => keepNumbers(to.skin, to.way);
   function labels() {
     if (!w) return [];
-    const s = said(), names = labelsOf('switch', 'adds'), l = (id, text, at, more) => ({ id, text, at, w, ...more }), fill = (k, f) => word(`adds.keep.${k}`, f), out = tight ? 10 : 0, top = x => (low ? { at: [x - VESSEL.half, high - 14, 0], left: true } : {});
+    const s = said(), names = labelsOf('switch', 'adds'), l = (id, text, at, more) => ({ id, text, at, w, ...more }), fill = (k, f) => word(`adds.keep.${k}`, f), out = tight ? 10 : 0;
     return [
-      l('store', fill('store', s), [STORE, high, 0], top(STORE)), l('wire', fill('wire', s), [WIRE, high, 0], top(WIRE)),
+      l('store', fill('store', s), [STORE, high, 0], low ? { at: [STORE - VESSEL.half, high - 14, 0], left: true } : {}), l('wire', fill('wire', s), [WIRE, high, 0], low ? { at: [WIRE + VESSEL.half, high - 14, 0], on: true, beside: true } : {}),
       l('pull', names.gate, [SLOW, now.skin + GATE, 0]), l('skin', fill('skin', s), [SLOW, now.skin / 2, 0], !close ? { is: 'does', do: acts.skin.do } : {}),   // so thin that its name is what one clicks
       l('from', fill('end'), [SLOW - FOOT - out, -SUNK, 0], { down: true })
     ];
