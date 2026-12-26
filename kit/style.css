@@ -158,7 +158,7 @@ body.changing .trouble, body.changing .acts, body.changing .made-as { opacity: 0
 .did[hidden], .mine-is[hidden], .now.yours .lead:not(.mine-is), .now.moved .lead, .told-why .telling, body.whole .told-why .trouble .why, body.whole .now:is(.for-one, .comes) ~ .trouble .why { display: none; }
 .strip { display: flex; gap: 2px; height: 24px; }
 .strip .bit { appearance: none; border: 0; padding: 0; margin: 0; min-width: 2px; height: 24px; flex: none; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--ink) 13%, var(--paper)); color: var(--ink); font: 500 13px/24px Inter, system-ui, sans-serif; cursor: pointer; transition: width 0.7s ease-in-out; }
-.small-bits .longest { padding: 0 6px; font-weight: 500; line-height: 20px; border-radius: 3px; color: var(--ink); }
+.small-bits span { padding: 0 6px; line-height: 20px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 14%, var(--paper)); color: var(--ink); }
 .strip .bit.longest, .small-bits .longest { background: color-mix(in srgb, var(--heat) 26%, var(--paper)); }
 .strip .bit:disabled { cursor: default; } .strip .bit:not(:disabled):hover, .strip .bit:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .strip .bit.narrow span { visibility: hidden; }
@@ -261,8 +261,8 @@ body:not(.fab) .spine-name.up b::after, .step.up::after { content: ' ↑'; } bod
 body:not(.stack) .ways a:last-child:not([aria-current]) { display: none; }   /* a brain has plates only: from inside a layer nothing leads there */
 body.reading .ways, body.asking .ways, body.asked .ways { opacity: 0; visibility: hidden; }
 
-/* beside the story of a thing the layers are their plates only: the names come when the hand or the keys are there */
-@media (min-width: 901px) { .spine :is(.spine-name b, .spine-home, .spine-held, .spine-across) { transition: opacity 0.25s; } body.near:not(.reading) .spine:not(:hover, :focus-within) :is(.spine-name b, .spine-home, .spine-held, .spine-across) { opacity: 0 !important; } }
+/* beside the story of a thing the layers are their plates only, but for the one it lies at: the other names come when the hand or the keys are there */
+@media (min-width: 901px) { .spine :is(.spine-name b, .spine-home, .spine-held, .spine-across) { transition: opacity 0.25s; } body.near:not(.reading) .spine:not(:hover, :focus-within) :is(.spine-name:not([aria-current=true]) b, .spine-home, .spine-held, .spine-across) { opacity: 0 !important; } }
 /* one thing, looked at closely: it stands forward in the picture, and its story beside it, as large as any other words */
 body.near .caption, body.near .levels, body.near .big-ask, body.near:not(.tries):not(.reading) .control { visibility: hidden; }
 .closer { position: absolute; right: 48px; top: 84px; bottom: 40px; width: 430px; display: flex; opacity: 0; visibility: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; font-size: 16.5px; line-height: 1.5; }
