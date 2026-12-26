@@ -29,7 +29,7 @@ export default {
     now: 'Heat keeps them restless. Those with enough energy get past the [[gate]].',
     without: 'There would be nothing to switch. Nothing else in a chip ever goes anywhere.',
     try: 'Lower the voltage and open the gate. Do as many get across?',
-    guess: 'How many: a few dozen stand for billions.'
+    guess: 'How many: a few dozen stand for all.'
   },
   heat: {
     is: 'Energy that nobody can use any more. Electrons give it up on their way into the [[other end|drain]], and the atoms there tremble a little harder.',
