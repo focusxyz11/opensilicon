@@ -357,7 +357,7 @@ body.reading .levels, body.reading .scale, body.reading .control, .control.none 
 /* each way of looking keeps its own place; one that is not built is not there, and the line ends at the last */
 #frame .stop:disabled { visibility: hidden; }
 .track { position: relative; height: 2px; margin: 0 10%; border-radius: 1px; } .track::before { content: ''; position: absolute; inset: 0 calc(100% - var(--built, 100%)) 0 0; background: color-mix(in srgb, var(--ink) 22%, transparent); }
-.track { pointer-events: auto; cursor: pointer; } .track::after { content: ''; position: absolute; inset: -12px -14px -7px; }
+.track { pointer-events: auto; cursor: pointer; touch-action: none; } .track::after { content: ''; position: absolute; inset: -12px -14px -7px; }
 /* what it answers, while it is pointed at; on a narrow page there is no room over it */
 @media (hover: hover) and (min-width: 901px) { .stop { position: relative; } .stop:hover::after, .stop:focus-visible::after { content: attr(data-asks); position: absolute; left: 50%; bottom: calc(100% + 15px); translate: -50% 0; padding: 2px 8px 3px; border-radius: 4px; background: var(--paper); color: var(--ink); font-weight: 400; white-space: nowrap; } }
 .knob { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sky) 80%, transparent); }
@@ -416,6 +416,8 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .grip::after { content: '↕'; position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; box-sizing: border-box; border: 2.5px solid var(--paper); border-radius: 50%; background: var(--accent); color: var(--paper); font: 600 16px/22px Inter, system-ui, sans-serif; text-align: center; transition: scale 0.16s; }
 .grip[data-way=floor]::after { content: '↔'; } .grip:hover::after, .grip.held::after { scale: 1.16; }
 .grip span { position: absolute; left: 26px; top: -12px; padding: 1px 7px 2px; border-radius: 4px; background: var(--paper); font: 600 14px/20px Inter, system-ui, sans-serif; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.16s; } .grip.held span { opacity: 1; } .grip.left span { left: auto; right: 26px; }
+
+.grip i { position: absolute; left: -1px; width: 2px; background: var(--accent); } body.holding .label { opacity: 0.12 !important; }   /* what is held has the picture to itself */
 
 /* the big question that stands over the picture, as itself */
 .big-ask { appearance: none; position: absolute; left: 50%; top: 62px; translate: -50% 0; width: min(700px, calc(100% - 80px)); padding: 6px 20px 8px; border: 0; border-radius: 8px; background: none; font: 400 30px/1.12 'Instrument Serif', Georgia, serif; color: var(--ink); text-align: center; text-wrap: balance; cursor: pointer; opacity: 0; visibility: hidden; }
@@ -511,8 +513,9 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .find { right: 20px; top: 14px; width: 220px; }
   .ways { left: 20px; top: 14px; gap: 14px; }
   body:not(.whole):not(.fab) .ways { display: none; }   /* the way back to the whole stack stands there */
-  .caption { bottom: calc(213px - var(--spare, 0px)); width: calc(100% - 40px); }
+  .caption { bottom: calc(219px - var(--spare, 0px)); width: calc(100% - 40px); }
   .caption::before { inset: -40px -40px -240px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--sky) 94%, transparent) 40px); }
+  body.stack .clock { display: none; }   /* nothing beats on a plate, so no room is kept for it */
   .caption h1 { font-size: 32px; } body.stack:not(.whole) .caption h1 { font-size: 28px; }
   .lead { font-size: 15px; margin-top: 3px; }
   .scale { display: none; }
@@ -526,7 +529,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body.near .spine { visibility: hidden; } .spine { z-index: 1; }   /* no words' ground lies over its marks */
   .foot { left: 20px; right: 20px; bottom: 8px; grid-template-columns: 1fr; gap: 20px; }   /* what the slider has to say stands clear of the dial */
   .levels, .controls { grid-area: auto / 1; width: 100%; padding: 0; }
-  .levels { order: 1; } body.near .levels { display: none; }   /* the dial lies at the very foot: there it stays, however much the slider over it has to say; close to a thing its room is the story's */
+  .levels { order: 1; } body.near .levels, body.near .control .run:not([aria-pressed="true"]), body.near .control .note { display: none; } body.near .control:not(.alone) { min-height: calc(var(--top) + var(--heads) + var(--run)) !important; }   /* the dial lies at the very foot: there it stays, however much the slider over it has to say; close to a thing its room is the story's */
   body { --run: 27px; } body.whole { --run: 32px; } .control { --run: inherit; --lines: 2; --top: 52px; } .race { margin-top: 2px; } body.whole .control { min-height: calc(var(--top) + var(--heads) + var(--machines) * var(--run)); }
   .run { padding: 1px 0 2px; }
   .run i { margin-top: 2px; }
@@ -559,6 +562,10 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .spine-across { display: none; }
   body.stack .label.token { font-size: 10px; }
   .stop { font-size: 13px; letter-spacing: -0.025em; padding-inline: 0; }
+  /* a finger needs some 40 px: what is small has that much round it, as far as nothing else stands there */
+  .track::after { inset: -24px -20px -7px; } .stop { position: relative; } .stop::before { content: ''; position: absolute; inset: 0 -3px -8px; }
+  .control input[type=range] { display: block; height: 40px; margin: -4px 0 -4px; touch-action: none; }
+  .find > button, #frame .ways a, .step, .trust, .there, .other, .read-on, .follow, .share, .judge { position: relative; } :is(.find > button, #frame .ways a, .spine-home)::before { content: ''; position: absolute; inset: -9px -8px -8px; } :is(.there, .other, .read-on, .follow, .share)::before { content: ''; position: absolute; inset: -5px -6px -6px; } :is(.step, .trust)::before { content: ''; position: absolute; inset: -11px -6px -2px; } .judge::before { content: ''; position: absolute; inset: -7px 0 -3px -30px; }
   .control { width: 100%; }
   /* reading on a narrow screen: the picture keeps the top of the page, the words the rest */
   .page { top: calc(36% + 44px); padding-top: 5vh; }
@@ -584,7 +591,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .big-ask { font-size: 20px; } .big-ask.long { font-size: 15px; }
   .caption h1, body.stack:not(.whole) .caption h1, body.whole .caption h1 { font-size: 27px; }
   .lead { font-size: 14.5px; line-height: 1.4; margin-top: 1px; } .level-line { margin: 0 -14px; } .stands .step { padding: 3px 0; } .trust { margin-left: 4px; }
-  .trouble { font-size: 13px; margin-top: 3px; } .trouble.rests, body.whole:not(.reading) .trouble { min-height: 1.45em; } body.whole .trouble { margin-top: 2px; }
+  .trouble { font-size: 13px; margin: 3px -14px 0; } .trouble.rests, body.whole:not(.reading) .trouble { min-height: 1.45em; } body.whole .trouble { margin-top: 2px; }
   .for { font-size: 14.5px; } .calls .asks li, body .asks li { font-size: 17px; } body.whole .acts { margin-top: 2px; } .share { padding: 4px 0; }
   .did { margin-top: 4px; } .did p { margin-top: 4px; font-size: 13.5px; line-height: 1.35; } .strip, .strip .bit { height: 20px; line-height: 20px; }
   .stop { padding-block: 4px; } body.whole .spine-name { font-size: 18px; }

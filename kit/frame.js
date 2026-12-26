@@ -29,8 +29,15 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   row.append(...stops);
   const levels = el('div', 'levels');
   levels.append(track, row);
+  /* its knob goes with the hand along the line, and once that lets go, to the nearest way of drawing: there it waits for the picture */
+  let slid = null;   // { from, at: where the hand has it, in stops, to: the stop it was let go at, on: since when }
+  const stopAt = v => STOPS.map((_, k) => k).filter(k => !stops[k].disabled).reduce((a, k) => (Math.abs(k - v) < Math.abs(a - v) ? k : a), 0);
+  track.addEventListener('pointerdown', e => { if (e.button) return; slid = { from: e.clientX, at: null, to: null }; track.setPointerCapture(e.pointerId); });
+  track.addEventListener('pointermove', e => { if (!slid || slid.to !== null || (slid.at === null && Math.abs(e.clientX - slid.from) < 4)) return; const r = track.getBoundingClientRect(), last = stops.findLastIndex(b => !b.disabled); slid.at = Math.max(0, Math.min(last, (e.clientX - r.left) / r.width * (STOPS.length - 1))); });
+  track.addEventListener('pointerup', () => { if (!slid || slid.at === null) { slid = null; return; } slid.to = stopAt(slid.at); slid.on = performance.now(); onLevel(STOPS[slid.to].id); });
+  track.addEventListener('pointercancel', () => { slid = null; });
   /* a click on the line, or beside a name, is meant for the stop that is nearest */
-  levels.addEventListener('click', e => { if (e.target.closest('.stop')) return; const off = s => { const r = s.getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - e.clientX); }, there = stops.filter(s => !s.disabled && s.getClientRects().length); if (there.length) there.reduce((a, s) => (off(s) < off(a) ? s : a)).click(); });
+  levels.addEventListener('click', e => { if (e.target.closest('.stop') || slid) return; const off = s => { const r = s.getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - e.clientX); }, there = stops.filter(s => !s.disabled && s.getClientRects().length); if (there.length) there.reduce((a, s) => (off(s) < off(a) ? s : a)).click(); });
   dial.append(levels);
 
   /* followed: what its colours mean, from a little to the most */
@@ -113,7 +120,9 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     /* up: 1 on the stack, 0 inside a layer; level: which of the four, between two of them too; built: the ones that exist
        here, the stack among them. Each keeps its own place on the dial; one that is not built is not there. show: 0 at the whole stack */
     setLevel(up, level, built, show) {
-      const at = (1 - up) * (1 + level), now = Math.round(at);
+      const is = (1 - up) * (1 + level);
+      if (slid && slid.to !== null && (Math.abs(is - slid.to) < 0.02 || performance.now() - slid.on > 6000)) slid = null;
+      const at = slid?.to ?? slid?.at ?? is, now = slid?.at != null ? stopAt(at) : Math.round(at);
       stops.forEach((b, k) => { const has = built.includes(STOPS[k].id); if (b.disabled === has) b.disabled = !has; b.setAttribute('aria-current', k === now ? 'true' : 'false'); });
       track.style.setProperty('--built', `${STOPS.findLastIndex(s => built.includes(s.id)) / (STOPS.length - 1) * 100}%`);
       knob.style.left = `${(at / (STOPS.length - 1)) * 100}%`;
