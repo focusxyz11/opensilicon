@@ -91,7 +91,7 @@ export function createWires(stage, group, kit, half) {
   const litY = (i, apart) => (i > PIECE.top ? LAYERS[i].y - LAYERS[PIECE.top].y : 0) + yOf(Math.min(i, PIECE.top), apart);
   /* the supply on layer i, from its own underside: along it, then down to the next. Of the lowest, the rail runs on */
   function supplyOn(i, apart) {
-    const L = LAYERS[i], { from: [x0, z0], to: [x1, z1] } = path[i], h = L.wide * (i > 0 && i <= PIECE.top ? 0.72 : 0.5), v = i && LAYERS[i - 1].wide * 0.45;
+    const L = LAYERS[i], { from: [x0, z0], to: [x1, z1] } = path[i], h = L.wide * (i > PIECE.top ? 1.5 : i > 0 ? 0.72 : 0.5), v = i && LAYERS[i - 1].wide * 0.45;
     return i === 0 ? [[-2200, 2200, -1, L.tall + 1.5, z0 - h - 1.5, z0 + h + 1.5], null] : [[Math.min(x0, x1) - h, Math.max(x0, x1) + h, -L.tall * 0.02, L.tall * 1.02, Math.min(z0, z1) - h, Math.max(z0, z1) + h], [x1 - v, x1 + v, litY(i - 1, apart) + LAYERS[i - 1].tall - litY(i, apart), 0, z1 - v, z1 + v]];
   }
 

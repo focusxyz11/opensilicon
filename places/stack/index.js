@@ -6,8 +6,7 @@
    Another machine is the same pile with some of its plates exchanged, told layer by layer (which).
 
    Every layer has a clock of its own, so that one of them can move while the others wait (tick).
-   The plates: places/stack/upper.js and places/stack/lower.js, and one file for each machine other than today's; what they
-   are made of: places/stack/parts.js. */
+   The plates: upper.js and lower.js beside this, and a file for each other machine; what they are made of: parts.js. */
 
 import { WIDE, DEEP, X, Z, createBuilder, mix, smooth } from './parts.js';
 import { mind, machine, pack, chip } from './upper.js';
@@ -71,7 +70,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
   let over = [], far = 5, apartNow = 1, which = BUILD.map(() => 0);
   const yOf = i => heightOf(i) * apartNow, corner = (i, sx, sz, out = layers[i].out) => [sx * (X + 3), yOf(i) - THICK / 2, sz * (Z + 3) + out * far], plate = i => sets[which[i]][i];
   const up = (b, i) => [b[0], b[1], b[2] + yOf(i), b[3] + yOf(i), b[4], b[5]];
-  const near = ([x, y, z, r], o, d) => { const c = [x - o[0], y - o[1], z - o[2]], t = c[0] * d[0] + c[1] * d[1] + c[2] * d[2], q = c[0] ** 2 + c[1] ** 2 + c[2] ** 2 - t * t; return q < r * r ? t : null; };
+  const near = ([x, y, z, r], o, d) => { const c = [x - o[0], y - o[1], z - o[2]], t = c[0] * d[0] + c[1] * d[1] + c[2] * d[2], q = c[0] ** 2 + c[1] ** 2 + c[2] ** 2 - t * t; return q < r * r ? t : Infinity; };
 
   return {
     group, sets, layers, links, yOf,
@@ -139,8 +138,8 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
       const p = plate(at), from = [o[0], o[1] - yOf(at), o[2]];
       let best = null;
       for (const s of p.spots) {
-        const hit = s.balls ? s.balls.reduce((m, q) => { const t = near(q, from, d); return t !== null && (m === null || t < m) ? t : m; }, null) : first(from, d, s.boxes)?.t ?? null;
-        if (hit !== null && (!best || hit < best.t - (s.door ? 6 : 0))) best = { t: hit, spot: s };   // what leads on is found first
+        const hit = s.hit ? s.hit(from, d) : s.balls ? Math.min(...s.balls.map(q => near(q, from, d))) : first(from, d, s.boxes)?.t ?? Infinity;
+        if (hit < (best?.t ?? Infinity) - (s.door ? 6 : 0)) best = { t: hit, spot: s };   // what leads on is found first
       }
       return best;
     },
