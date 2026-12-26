@@ -66,17 +66,19 @@ export function createSpine(host, { onGo, onHome, onOver }) {
     /* gathered: 0 beside the plates, 1 at the left; ends: for each plate, where its left and its right corner lie on the
        page; column: where the column begins, from the left, or null where there is no room for it; at: which layer, between
        two of them too; problem: the layer it is at, or -1; show: 0 to 1; width: how wide the picture is, in words, inside a
-       layer; there: the layer in view is the one it is at, and its caption says so; wires: the name of the wires it stands at, between two layers, or ''; named: what is being pointed at, or all that is other in the machine that is; active: the layer that moves just now,
+       layer; foot: where the words begin, on a narrow page, or null where they are not in the way; there: the layer in view is the one it is at, and its caption says so; wires: the name of the wires it stands at, between two layers, or ''; named: what is being pointed at, or all that is other in the machine that is; active: the layer that moves just now,
        or null when none is singled out; takes: for each layer { much, of, new }; ways: the layers over and under this one, by their numbers, or null */
-    update({ gathered, ends, column, at, problem, there, show, width, wires, named, active, takes, ways = null }) {
-      const W = host.clientWidth, H = host.clientHeight, small = W <= 900, row = small ? 34 : ROW, left = small ? 12 : LEFT, top = (small ? H * 0.345 : H * 0.47) - 3.5 * row, list = small && held_ !== null, k = mix(1, list ? 0.95 : small ? 0.68 : 0.8, gathered), here = Math.round(at), out = Math.max(0, gathered * 8 - 7);   // what stands beside the names comes once they have arrived
+    update({ gathered, ends, foot = null, column, at, problem, there, show, width, wires, named, active, takes, ways = null }) {
+      const W = host.clientWidth, H = host.clientHeight, small = W <= 900, high = !small ? 0 : foot === null ? H * 0.345 - 119 : Math.min(H * 0.345 - 119, foot - 20 - 7 * 17), row = small ? (foot === null ? 34 : Math.max(17, Math.min(34, (foot - 20 - high) / 7))) : ROW, left = small ? 12 : LEFT, top = small ? high : H * 0.47 - 3.5 * row, list = small && held_ !== null, k = mix(1, list ? 0.95 : small ? 0.68 : 0.8, gathered), here = Math.round(at), out = Math.max(0, gathered * 8 - 7);   // what stands beside the names comes once they have arrived
       if (`${ways}` !== beside_) { beside_ = `${ways}`; names.forEach((n, i) => { n.b.classList.toggle('up', ways?.[0] === i); n.b.classList.toggle('down', ways?.[1] === i); }); measure(); }   // their arrows take room
       const eyes = Array.isArray(named), told = (eyes ? named[0] : named) ?? active ?? problem;   // in the column one line is told in full, the others say how much
       rows = { top, row, on: small && gathered > 0.99 }; shown = { k, left, out: show > 0.5 && gathered > 0.99 };
       root.classList.toggle('listing', list);
       root.style.opacity = show.toFixed(3);
       root.inert = show < 0.5;
+      const apart = ends && gathered < 1 ? Math.min(...ends.slice(1).map((e, i) => e[0][1] - ends[i][0][1])) : row, tall = Math.round(Math.max(16, Math.min(40, apart)));   // a finger's room ends halfway to the next name
       names.forEach((n, i) => {
+        if (n.tall !== tall) { n.tall = tall; n.b.style.height = `${tall}px`; }
         const [l, r] = ends?.[i] ?? [[0, 0], [0, 0]], x = mix(l[0] - (small ? 8 : 22) - n.wide, left, gathered), y = mix(l[1] - 4, top + i * row, gathered), seen = column === null ? 0 : Math.max(0, 1 - gathered * 2.4);
         tell(n, takes[i], takes[i].new); wordOf(i, problem, takes[i].new); n.b.classList.toggle('mine', !!takes[i].mine);
         n.b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateY(-50%) scale(${k.toFixed(3)})`;

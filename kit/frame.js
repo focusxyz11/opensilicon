@@ -29,8 +29,15 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   row.append(...stops);
   const levels = el('div', 'levels');
   levels.append(track, row);
+  /* its knob goes with the hand along the line, and once that lets go, to the nearest way of drawing: there it waits for the picture */
+  let slid = null;   // { from, at: where the hand has it, in stops, to: the stop it was let go at, on: since when }
+  const stopAt = v => STOPS.map((_, k) => k).filter(k => !stops[k].disabled).reduce((a, k) => (Math.abs(k - v) < Math.abs(a - v) ? k : a), 0);
+  track.addEventListener('pointerdown', e => { if (e.button) return; slid = { from: e.clientX, at: null, to: null }; track.setPointerCapture(e.pointerId); });
+  track.addEventListener('pointermove', e => { if (!slid || slid.to !== null || (slid.at === null && Math.abs(e.clientX - slid.from) < 4)) return; const r = track.getBoundingClientRect(), last = stops.findLastIndex(b => !b.disabled); slid.at = Math.max(0, Math.min(last, (e.clientX - r.left) / r.width * (STOPS.length - 1))); });
+  track.addEventListener('pointerup', () => { if (!slid || slid.at === null) { slid = null; return; } slid.to = stopAt(slid.at); slid.on = performance.now(); onLevel(STOPS[slid.to].id); });
+  track.addEventListener('pointercancel', () => { slid = null; });
   /* a click on the line, or beside a name, is meant for the stop that is nearest */
-  levels.addEventListener('click', e => { if (e.target.closest('.stop')) return; const off = s => { const r = s.getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - e.clientX); }, there = stops.filter(s => !s.disabled && s.getClientRects().length); if (there.length) there.reduce((a, s) => (off(s) < off(a) ? s : a)).click(); });
+  levels.addEventListener('click', e => { if (e.target.closest('.stop') || slid) return; const off = s => { const r = s.getBoundingClientRect(); return Math.abs((r.left + r.right) / 2 - e.clientX); }, there = stops.filter(s => !s.disabled && s.getClientRects().length); if (there.length) there.reduce((a, s) => (off(s) < off(a) ? s : a)).click(); });
   dial.append(levels);
 
   /* followed: what its colours mean, from a little to the most */
@@ -96,8 +103,8 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   big.addEventListener('click', () => onAsk(big.dataset.id, bigText));
   host.append(names, big, tip, scale, foot);
   /* where the controls and the status line stand: no name may lie on them. Measured again only when one changes size. */
-  let taken = [], lines = [];
-  const measure = () => { crowded.rests = 0; document.body.style.setProperty('--controls', `${Math.round(host.clientHeight - control.getBoundingClientRect().top)}px`); taken = [levels, controls, big, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
+  let taken = [], lines = [], high_ = 0;
+  const measure = () => { crowded.rests = 0; high_ = Math.round(host.clientHeight - control.getBoundingClientRect().top); document.body.style.setProperty('--controls', `${high_}px`); taken = [levels, controls, big, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
   const seen = new ResizeObserver(measure);
   [host, levels, controls, big].forEach(e => seen.observe(e));
   const boxOf = l => { const w = l.text.length * 7.1 + 14, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2 + (l.dx ?? 0), y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -42); return { x0: x, x1: x + w, y0: y, y1: y + 20 }; };
@@ -113,7 +120,9 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     /* up: 1 on the stack, 0 inside a layer; level: which of the four, between two of them too; built: the ones that exist
        here, the stack among them. Each keeps its own place on the dial; one that is not built is not there. show: 0 at the whole stack */
     setLevel(up, level, built, show) {
-      const at = (1 - up) * (1 + level), now = Math.round(at);
+      const is = (1 - up) * (1 + level);
+      if (slid && slid.to !== null && (Math.abs(is - slid.to) < 0.02 || performance.now() - slid.on > 6000)) slid = null;
+      const at = slid?.to ?? slid?.at ?? is, now = slid?.at != null ? stopAt(at) : Math.round(at);
       stops.forEach((b, k) => { const has = built.includes(STOPS[k].id); if (b.disabled === has) b.disabled = !has; b.setAttribute('aria-current', k === now ? 'true' : 'false'); });
       track.style.setProperty('--built', `${STOPS.findLastIndex(s => built.includes(s.id)) / (STOPS.length - 1) * 100}%`);
       knob.style.left = `${(at / (STOPS.length - 1)) * 100}%`;
@@ -200,7 +209,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       const door = list.find(l => l.is === 'door' && l.px && l.w > 0.04), way = door && (b => ({ x0: b.x0 - 8, x1: b.x1 + 8, y0: b.y0 - 2, y1: b.y1 + 2 }))(boxOf(door));   // the way down is never covered: a name in its place is left out
       while (labelEls.length < list.length) { const e = el('span', 'label'); e.setAttribute('role', 'button'); names.append(e); labelEls.push(e); }
       for (let i = list.length; i < labelEls.length; i++) { labelEls[i].style.opacity = '0'; labelEls[i].style.pointerEvents = 'none'; labelEls[i].tabIndex = -1; delete labelEls[i].dataset.lit; }
-      const small = host.clientWidth <= 900, stood = [], names_ = small ? list.filter(l => l.w > 0.04 && l.is !== 'token').map(l => l.id).join() : '';
+      const small = host.clientWidth <= 900, stood = host.clientWidth <= 900 ? list.filter(l => l.is === 'token' && l.px && l.w > 0.04).map(l => { const h = l.text.length * 3.4 + 2; return { x0: l.px[0] - h, x1: l.px[0] + h, y0: l.px[1] - 8, y1: l.px[1] + 8 }; }) : [], names_ = small ? list.filter(l => l.w > 0.04 && l.is !== 'token').map(l => l.id).join() : '';
       if (names_ !== crowded.of) { crowded.of = names_; crowded.rests = 0; crowded.out.clear(); crowded.put.clear(); }
       /* and once more when the picture has come to rest there: on the way to it they lay elsewhere */
       if (small && crowded.rests < 4) { const at = list.map(l => l.px && l.px.map(Math.round)).join(); crowded.rests = at === crowded.at ? crowded.rests + 1 : 0; crowded.at = at; if (crowded.rests === 4) { crowded.out.clear(); crowded.put.clear(); } }
@@ -253,6 +262,8 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
         t.style.transform = `translate(${(dx / 2 + nx * 10).toFixed(1)}px, ${(dy / 2 + ny * 10).toFixed(1)}px) translate(${(50 * nx - 50).toFixed(1)}%, ${(50 * Math.min(1, ny) - 50).toFixed(1)}%)`;
       });
     },
+    /* how far the control reaches up from the foot, and whether the machines race under it */
+    controls: () => high_, races: () => !control.classList.contains('alone') && !control.classList.contains('none'),
     slider
   };
 }
