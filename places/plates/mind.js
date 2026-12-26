@@ -67,19 +67,21 @@ function createPrint(THREE, group, n) {
    frame of the layer below; half: half as wide as a tile; large: how high letters may be; held, looks: x where the knob on the layers and the name of the looks stand, so
    that neither comes to lie on a word or on the other */
 const MOST = 8, END = 40.6, SLAB = 4.2, WIDE = { n: MOST, step: 11.6, half: 5, out: 4, large: 3.1, held: -29, looks: 5.8 }, NARROW = { n: 5, step: 20.3, half: 8.6, out: 5.5, large: 4.6, held: -40.6, looks: 10 };
+const OFF = 0.3;   // its looks are over before its last pile leaves for the machine (places/lands/)
 const layNow = () => ((globalThis.innerWidth ?? 1e4) <= 900 ? NARROW : WIDE);
 /* a thing as long as the plate cannot be looked at closely as a whole, for then it would get smaller: it stands forward piece beside piece, cut between two columns at `ends`,
    and the view goes to the piece that was meant (kit/near.js); of the layers
    and the looks it is always the last part (now), where the work is: so none of what stands forward runs on under the list of layers */
 const cutAt = (ends, [x0, x1, ...rest]) => [x0, ...ends.filter(e => e > x0 && e < x1), x1].flatMap((a, i, l) => (i < l.length - 1 ? [[a, l[i + 1], ...rest]] : []));
 export function mind(stage, group, b) {
-  const { THREE } = stage, x = i => END - (lay.n - 1 - i) * lay.step, floors = 6, tiles = [], words = [], air = k => mix(0.12, 0.55, k), level = (f, k) => air(k) - 0.05 + f * (k + air(k)), topAt = k => level(floors, k) - air(k) + 0.25, thickAt = y => (y - topAt(0)) / (topAt(1) - topAt(0));
+  const { THREE } = stage, x = i => END - (lay.n - 1 - i) * lay.step, floors = 6, works = Array(floors).fill(0), tiles = [], words = [], air = k => mix(0.12, 0.55, k), level = (f, k) => air(k) - 0.05 + f * (k + air(k)), topAt = k => level(floors, k) - air(k) + 0.25, thickAt = y => (y - topAt(0)) / (topAt(1) - topAt(0));
   let lay = WIDE;
   for (let i = 0; i < MOST; i++) { words.push(b.add('memory')); for (let f = 0; f < floors; f++) tiles.push(b.add('wait')); }
   /* the machine it all runs on, small, at the foot of the word that is being worked out: the plate below, seen from here */
   const own = 0.11, at = [END, 0, 7.8], put = (tone, x0, x1, y1, z0, z1, y0 = 0) => b.add(tone, at[0] + x0 * own, at[0] + x1 * own, y0, y1, at[2] + z0 * own, at[2] + z1 * own);
+  let chip = 0;
   put('board', -47, 47, 0.16, -20, 20);
-  for (const cx of [-25, -10, 5, 20]) for (const cz of [-9.6, 9.6]) if (cx === -10 && cz > 0) { put('memory', cx - 5.4, cx + 5.4, 0.4, cz - 4.6, cz + 4.6, 0.16); put('work', cx - 1.9, cx + 1.9, 0.5, cz - 4.6, cz + 4.6, 0.16); } else put('spacer', cx - 5.6, cx + 5.6, 0.95, cz - 5.6, cz + 5.6, 0.16);
+  for (const cx of [-25, -10, 5, 20]) for (const cz of [-9.6, 9.6]) if (cx === -10 && cz > 0) { put('memory', cx - 5.4, cx + 5.4, 0.4, cz - 4.6, cz + 4.6, 0.16); chip = put('work', cx - 1.9, cx + 1.9, 0.5, cz - 4.6, cz + 4.6, 0.16); } else put('spacer', cx - 5.6, cx + 5.6, 0.95, cz - 5.6, cz + 5.6, 0.16);
   put('dark', -45.5, -35, 0.7, -19.4, 19.4, 0.16);
   put('contact', 30, 37, 0.55, -17, 17, 0.16);
   /* how much the last word looks at each of the others: as thick as that word weighs, wherever it lies */
@@ -98,6 +100,7 @@ export function mind(stage, group, b) {
   b.done();
   let hand = null, first = -1;   // how thick a hand holds them; the word the row begins with, counted from the very first
   const lies = Array.from({ length: MOST }, () => ({ n: -1, is: false, w: 1 }));   // what is seen on each tile: which word, whether it is the other one, and how clearly
+  let away = 0, lent = 0, late = 0;   // how far the last pile has gone to the machine; whether it is still on its way; and how long the plate has waited for it
   let asked = 0, kept = 0;   // the looks are looked at closely, which asks for their boxes in every picture (now); and how far they stay whole for that
   let thick = 1, now = top;   // how thick a layer is, and how high all of them lie
   function lie(k) {
@@ -113,12 +116,15 @@ export function mind(stage, group, b) {
       if (lay !== layNow()) layOut(layNow());
       const to = hand ?? bits / 16;
       if (thick !== to) { thick += (to - thick) * (still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / (hand === null ? 0.24 : 0.05))); if (Math.abs(to - thick) < 1e-3) thick = to; lie(thick); }
+      if (lent) lent--; else away = 0;
+      { const s = (((t - late) % BEAT) + BEAT) % BEAT / WRITES; if (away && !still && (s < 0.7 || (s > 0.84 && s < 1))) late += dt; t -= late; }   // no word is left hanging in the air
       const beat = Math.floor(t / BEAT), s = t - beat * BEAT, u = Math.min(1, s / WRITES), up = still ? 0 : smooth(0, 1, (s - WRITES) / MOVES), i = lay.n - 1, soft = still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / 0.12);
       if (first !== beat) { first = beat; arcs.slice(0, i).forEach((m, k) => { m.geometry = tube(k, WEIGHS[(beat + k) % TEXT.length]); }); }
       kept += ((asked > 0 ? 1 : 0) - kept) * soft; asked = Math.max(0, asked - 1);
       /* with less motion nothing goes on: all of one beat is there to be seen */
-      arcs.forEach((m, k) => { const at = 0.06 + 0.07 * k, on = still ? 1 : Math.max(kept, smooth(at, at + 0.06, u) * (1 - smooth(0.62, 0.72, u))); m.material.opacity = (0.2 + 0.8 * on) * (still ? 1 : smooth(0, 0.05, u) * (1 - smooth(0, 0.3, up))); m.material.depthWrite = m.material.opacity > 0.5; });   // a faint one does not hide what lies under it, nor stand forward for it
-      for (let f = 0; f < floors; f++) { const at = 0.1 + f * 0.1; b.tint(tiles[i * floors + f], 'wait', 'work', still ? 1 : smooth(at, at + 0.07, u) * (1 - smooth(0, 0.3, up))); }
+      arcs.forEach((m, k) => { const at = 0.06 + 0.07 * k, on = still ? 1 : Math.max(kept, smooth(at, at + 0.06, u) * (1 - smooth(0.62, 0.72, u))); m.material.opacity = (0.2 + 0.8 * on) * (still ? 1 : smooth(0, 0.05, u) * (1 - smooth(0, 0.3, up))) * (1 - smooth(0.12, OFF, away)); m.material.depthWrite = m.material.opacity > 0.5; });   // a faint one does not hide what lies under it, nor stand forward for it
+      for (let f = 0; f < floors; f++) { const at = 0.1 + f * 0.1; b.tint(tiles[i * floors + f], 'wait', 'work', works[f] = still ? 1 : smooth(at, at + 0.07, u) * (1 - smooth(0, 0.3, up))); }
+      b.tint(chip, 'wait', 'work', 1 - smooth(0, OFF, away));   // blue again once the pile is in it: one thing at a time
       /* the words: the last of the row has come down from its layers, and all of them move up by one; the oldest goes down into the plate */
       const out = still ? 1 : smooth(0.7, 0.84, u), high = (now - 0.5) * (1 - out);
       print.ease(soft);
@@ -134,6 +140,14 @@ export function mind(stage, group, b) {
     },
     /* the layers are pressed down by a hand on top of them, as far as numbers can be made coarser */
     grip: { k: 'bits', way: 'up', ends: [topAt(1 / 8), topAt(1)], at: () => [lay.held, now, -9], to: y => { const k = thickAt(y); return BITS.reduce((a, b) => (Math.abs(Math.log2(b / 16 / k)) < Math.abs(Math.log2(a / 16 / k)) ? b : a)); }, hold: y => { hand = y === null ? null : thickAt(y); } },
+    /* its last pile, on the way to the machine by f (places/lands/): where its layers are, how blue each of them is, and here it is gone, until the picture is drawn (null). All of them are at work before it leaves */
+    lends(f) {
+      if (f === null) return lie(thick);
+      away = f; lent = 1;
+      const mine = tiles.slice((lay.n - 1) * floors, lay.n * floors), floorsAt = mine.map((_, k) => { const y = level(k, thick); return [END - SLAB, END + SLAB, y, y + thick, -14, 5]; });
+      mine.forEach(n => b.set(n, null)); b.send();
+      return { floors: floorsAt, blue: mine.map((_, k) => Math.max(works[k], smooth(0.02 * k, 0.02 * k + 0.06, f))) };
+    },
     says: () => lies.slice(0, lay.n).map(l => ({ ...l })),   // which words lie there, for the tests
     spots: [
       { id: 'words', get boxes() { return cutAt(thirds, [x(0) - lay.half, x(lay.n - 2) + lay.half, 0, 2.2, 10.5, 17.5]); }, get at() { return [x(lay.n - 3), 2.2, 17]; } },

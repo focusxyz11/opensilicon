@@ -1,7 +1,6 @@
 /* The plates of the machine where numbers flow: its chips in a long row, one of them alone on its board, that chip from above, and a
    few of its adders. What the mind has learned lies beside the adders and stays there; only the answers move. As in
-   places/stack/upper.js: { update(t, state), spots, door }. How many answers find room in so many chips: engines/flows.js. The plates of the
-   Chip and the Block: places/plates/flows-chip.js. */
+   places/stack/upper.js: { update(t, state), spots, door }. How many answers find room in so many chips: engines/flows.js. */
 
 import { chance, mix, smooth, wayOf, createBalls, works } from './parts.js';
 import { STRIPS, chip, blocks, createWords } from '../plates/flows-chip.js';
@@ -17,7 +16,7 @@ const ACROSS = 12, ROWS = 5, PX = 7.7, PZ = 8, MOST = 16, SHOWN = 95, STAY = 1.1
 const LIE = { 5: [[3, -1], [2, 1]], 6: [[3, -1], [3, 1]], 8: [[4, -1], [4, 1]], 12: [[2, -2], [4, -1], [4, 1], [2, 2]], 16: [[4, -2], [4, -1], [4, 1], [4, 2]] };
 const placesOf = n => LIE[n].flatMap(([many, r]) => list(many, i => [(i - (many - 1) / 2) * 1.86, Math.sign(r) * (1.65 * Math.abs(r) - 0.35)]));
 function machine(stage, group, b) {
-  const y = 0.8, edge = 47.6, odd = g => Math.floor(g / ACROSS) % 2, cx = g => ((odd(g) ? ACROSS - 1 - g % ACROSS : g % ACROSS) - (ACROSS - 1) / 2) * PX, cz = g => (Math.floor(g / ACROSS) - (ROWS - 1) / 2) * PZ, tiles = [], row = r => cz(r * ACROSS);
+  const y = 0.8, edge = 47.6, odd = g => Math.floor(g / ACROSS) % 2, cx = g => ((odd(g) ? ACROSS - 1 - g % ACROSS : g % ACROSS) - (ACROSS - 1) / 2) * PX, cz = g => (Math.floor(g / ACROSS) - (ROWS - 1) / 2) * PZ, tiles = [], row = r => cz(r * ACROSS), field = (g, y0, y1) => [cx(g) - 3.4, cx(g) + 3.4, y0, y1, cz(g) - 3.2, cz(g) + 3.2];
   b.add('board', -49, 49, 0, y, -20.6, 20.6);
   /* the way through each group; at the end of a row half of the turn belongs to it, and at both ends of all it goes on to the edge */
   const ways = list(STAGES, g => {
@@ -56,9 +55,10 @@ function machine(stage, group, b) {
       on.forEach((v, g) => { lit[g] += (v * calm - lit[g]) * soft(0.28); for (let k = 0; k < MOST; k++) b.tint(tiles[g * MOST + k], 'wait', 'work', lit[g]); });
       b.send();
     },
+    holds: () => ({ layers: true, places: ways.map((_, g) => ({ over: field(g, 6, 6.4), in: field(g, 0.3, 0.7) })) }),   // a layer each, from the Mind (places/lands/)
     spots: [
       { id: 'chips', name: 'chips', boxes: list(ROWS, r => [-46.2, 46.2, y, y + 1.2, row(r) - 3.2, row(r) + 3.2]), at: [cx(20), y + 1, cz(20)] },
-      { id: 'group', name: 'group', boxes: [[cx(mine) - 3.4, cx(mine) + 3.4, y, y + 1.2, cz(mine) - 3.2, cz(mine) + 3.2]], at: [cx(mine), y + 1, cz(mine) + 1], down: true },
+      { id: 'group', name: 'group', boxes: [field(mine, y, y + 1.2)], at: [cx(mine), y + 1, cz(mine) + 1], down: true },
       { id: 'answer', name: 'answer', boxes: [light], now: () => [light], at: word },
       { id: 'chip', boxes: [[tile[0] - 0.9, tile[0] + 0.9, y, y + 1.2, tile[1] - 0.8, tile[1] + 0.8]], at: [tile[0], y + 1, tile[1]], door: true }
     ],
