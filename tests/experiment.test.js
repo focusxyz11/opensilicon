@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 const store = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => void m.set(k, String(v)) }; };
 globalThis.localStorage = store(); globalThis.sessionStorage = store();
 globalThis.history = { state: null, replaceState: (_, __, to) => { globalThis.location = { href: String(to) }; } };
-const { experiment, visitorsOwn, keepOwn, keepUse, takeUp, lendAgain, written, lentBy, load, save } = await import('../kit/visit.js');
+const { experiment, visitorsOwn, keepOwn, keepUse, needKept, keepNeed, takeUp, lendAgain, written, lentBy, load, save } = await import('../kit/visit.js');
 const { waitAt } = await import('../lab/numbers.js');
 const open = href => { globalThis.sessionStorage = store(); globalThis.location = { href }; takeUp(); };
 
@@ -25,6 +25,13 @@ test('a link brings the same machine and the same numbers to another browser, an
   keepOwn({ ways: 256, own: 1 }); keepUse({ answers: 1 }); assert.deepEqual(experiment(), { own: 1, ways: 256, answers: 1, high: 4, lent: sent });
   lendAgain(experiment().lent); assert.deepEqual(experiment(), { ...sent, lent: sent });
   open('https://x/'); assert.equal(experiment().ways, 544);
+});
+
+test('and with the machine comes for whom it was built, and that is said to be sent; nobody by a name that is none', () => {
+  open('https://x/?made=own-544-14-4&for=library#stack-beneath');
+  assert.deepEqual(needKept(), { who: 'library', taken: true, sent: true }); assert.equal(location.href, 'https://x/#stack-beneath');
+  keepUse({ high: 8 }); assert.deepEqual(needKept().who, 'library', 'whatever is changed, they stay'); keepNeed({ who: 'nurse', taken: true }); assert.deepEqual(needKept(), { who: 'nurse', taken: true });
+  for (const to of ['?made=own-544-14-4&for=%3Cb%3E', '?made=own-544-14-4', '?for=library']) { open(`https://x/${to}`); assert.equal(needKept(), null, to); }
 });
 
 test('a link that says something else brings nothing', () => {

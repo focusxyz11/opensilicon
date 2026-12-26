@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NEEDS, KINDS, serves, whoComes } from '../lab/needs.js';
+import { NEEDS, KINDS, needOf, serves, whoComes } from '../lab/needs.js';
 import { MACHINES } from '../lab/machines.js';
 import { PULL, changes, valueAt } from '../lab/sliders.js';
 import { waitAt } from '../lab/numbers.js';
@@ -53,4 +53,9 @@ test('each of them stands beside the Mind on their own sheet, with one thing tha
     assert.equal(boxes.filter(b => b[0] === 'on').length, 1, id); assert.ok(boxes.length <= 16, `${id}: a few boxes`);
     for (const [, x0, x1, y0, y1, z0, z1] of boxes) assert.ok(0 <= x0 && x0 < x1 && x1 <= SIZE[0] && 0 <= y0 && y0 < y1 && 0 <= z0 && z0 < z1 && z1 <= SIZE[1], id);
   }
+});
+
+test('the same change saves one machine and spoils another: for the old library an old line has to be piled high, and the finest one must not be', () => {
+  const met = (own, high) => serves('library', waitAt(needOf('library').n, 2, { ways: 544, own, high })).met;
+  assert.deepEqual([met(0, 4), met(0, 8), met(1, 4), met(1, 8)], [false, true, true, false]);
 });

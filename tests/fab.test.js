@@ -262,6 +262,8 @@ test('memory that adds is another machine when it is made another way, and no wa
   /* the finest pieces cost wafers: worth it while the line is still learning, less so once it is good */
   assert.equal(says(2, START.answers, line), 'dear');
   const m = o => madeAs({ ...START, where: 2, line: 119, houses: 57, ...o });
+  /* piled higher it writes faster and takes more chips beneath; an old line's chips take nothing of the finest wafers */
+  assert.ok(m({ high: 8 }).words > m({}).words && m({ high: 8 }).machines < m({}).machines && m({ high: 8, where: 1 }).machines === m({ where: 1 }).machines);
   assert.ok(m({ tried: 1 }).good > m({ tried: 0 }).good && m({ tried: 1 }).machines > m({ tried: 0 }).machines && m({ line: 40 }).days < m({}).days);
   /* and it is the machine that the lab knows by the same law */
   assert.equal(m({ answers: 8 }).words, waitAt(8, 2).words);

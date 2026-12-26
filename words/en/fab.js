@@ -84,6 +84,7 @@ export default {
     last: 'At work',
     answers: 'Answers at once',
     ways: 'Ways down',
+    high: 'Pile it higher', piled: '{n} high',
     each: '{ways} a bank',
     by: { memory: 'With the memory', old: 'An old line', own: 'Your line' },
     count: { words: 'words a second', wafer: 'from one wafer' },

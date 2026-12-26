@@ -37,7 +37,7 @@ export const freshAt = ({ met, seen }, address, named) => (met.includes(address)
 /* The experiment: the third machine as it was made in the fab (fab/adds.js): ways, how many go down from each bank, own, whether the finest
    line made its adders; answers, how many are asked for at once, and high, how high it is piled. What was made is kept for the next
    visit; how it is used only for this one (sessionStorage), and both go along between the lab and the fab. A link may bring somebody
-   else's, `?made=own-544-71-4`: then this visit is about that one, and the visitor's own waits untouched. lent: how it came by a link,
+   else's, `?made=own-544-71-4`, and with it for whom it was built, `&for=library`: then this visit is about that one, and the visitor's own waits untouched. lent: how it came by a link,
    so that it can be told what was changed since, and be brought back */
 const NOW = 'open-silicon-now', GOOD = { ways: v => v >= 128 && v <= 1024, own: v => v === 0 || v === 1, answers: v => v >= 1 && v <= FITS, high: v => v >= LOWEST && v <= HIGHEST };
 const only = o => Object.fromEntries(Object.entries(GOOD).filter(([k, ok]) => Number.isInteger(o?.[k]) && ok(o[k])).map(([k]) => [k, o[k]]));
@@ -48,9 +48,9 @@ export function keepOwn(made) { if (experiment().lent) write('sessionStorage', N
 /* and what a hand changed in the machines (lab/sliders.js), { road: 15 }: for this visit too, so that it is still there after the fab */
 export const keepChanges = changes => write('sessionStorage', NOW, { ...read('sessionStorage', NOW), changes });
 export const changesKept = () => { const c = read('sessionStorage', NOW).changes; return c && typeof c === 'object' ? c : {}; };
-/* and for whom it is built: { who, taken }, also only on this visit */
+/* and for whom it is built: { who, taken, sent: whether they came by a link }, also only on this visit */
 export const keepNeed = need => write('sessionStorage', NOW, { ...read('sessionStorage', NOW), need });
-export const needKept = () => { const n = read('sessionStorage', NOW).need; return n && typeof n.who === 'string' ? { who: n.who, taken: !!n.taken } : null; };
+export const needKept = () => { const n = read('sessionStorage', NOW).need; return n && typeof n.who === 'string' ? { who: n.who, taken: !!n.taken, ...(n.sent && { sent: true }) } : null; };
 export const keepUse = use => write('sessionStorage', NOW, { ...read('sessionStorage', NOW), ...use });
 /* as a link says it, and back; null where it says nothing that can be */
 export const written = ({ ways, own, answers, high }) => [own ? 'own' : 'old', ways, answers, high].join('-');
@@ -60,8 +60,9 @@ export const lendAgain = lent => write('sessionStorage', NOW, { ...lent, lent: w
 export function takeUp() {
   const at = new URL(location.href), lent = lentBy(at.searchParams.get('made'));
   if (at.searchParams.has('batch')) write('sessionStorage', NOW, {});   // a visit that is the same for everyone begins with nothing
-  if (lent) lendAgain(lent);
-  if (at.searchParams.has('made')) { at.searchParams.delete('made'); history.replaceState(history.state, '', at); }
+  const who = at.searchParams.get('for');
+  if (lent) { lendAgain(lent); if (/^[a-z]+$/.test(who ?? '')) keepNeed({ who, taken: true, sent: true }); }
+  if (at.searchParams.has('made')) { for (const k of ['made', 'for']) at.searchParams.delete(k); history.replaceState(history.state, '', at); }
 }
 
 /* n findings to go to next, from anywhere in the lab: those not met yet first, then those met longest ago; never one of `not`

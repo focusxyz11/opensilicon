@@ -106,10 +106,10 @@ let waits = waitsAt(set.answers), untouched = waits[0], inReal = waits;   // how
 const asked = Number(new URLSearchParams(location.search).get('batch')), visit = load(asked > 0), batch = visit.batch = batchOf(asked, visit.batch);
 save(visit);
 /* who needs a machine on this visit (lab/needs.js), and whether it is being built for them. On a first visit nobody comes before a layer has been seen; whoever has been helped does not come again */
-const kept_ = needKept(), need = kept_ && needOf(kept_.who) && visit.helped.at(-1) !== kept_.who ? kept_ : { who: whoComes(visit.helped, batch), taken: false };
+const kept_ = needKept(), need = kept_ && needOf(kept_.who) && (kept_.sent || visit.helped.at(-1) !== kept_.who) ? kept_ : { who: whoComes(visit.helped, batch), taken: false };
 const comes_ = () => !lawless && (need.taken || visit.met.some(a => !a.startsWith('whole/')));
 const asksIn = m => comes_() && (need.taken || !m);   // they ask at today's machine; in another one no word is said of them until it is being built for them
-function serve(taken, who = need.who) { Object.assign(need, { who, taken }); keepNeed(need); if (taken) { pull('answers', needOf(who).n); move = null; } }
+function serve(taken, who = need.who) { Object.assign(need, { who, taken, sent: need.sent && who === need.who }); keepNeed(need); if (taken) { pull('answers', needOf(who).n); move = null; } }
 const threshold = runEngine(sky130).values.threshold, pushOf = supply => pushAt(asOld(supply), threshold);
 const fatesAt = (supply, of = setIn(aim.made)) => runEngine(copies, { supply, copies: set.copies, years: set.years, batch, guests: of.guests });
 let answer, lowest = [], lowKey = '';
@@ -159,8 +159,8 @@ function pull(k, v) {
 /* what one word takes at a layer: another machine says it in its own way, and so does a layer that was changed by hand */
 const takesNow = (id, m, as) => (!m && changed().includes(id) ? takesOf(id, 'today', numbers, 'changed') : takesOf(id, MACHINES[m].id, numbers, as));   // as `alone`, at the layer itself
 /* the address that brings the visitor's machine, as it is asked for now, to somebody else; and what came that way, as it came */
-const linkTo = e => { const to = new URL(location.href); to.search = `?made=${written(e)}`; to.hash = hashOf(`whole/stack~${MACHINES[BENEATH].id}`); return to.href; };
-const asItCame = () => { const { lent, ways, own } = experiment(); lendAgain(lent); if (lent.ways !== ways || lent.own !== own) return location.reload(); pull('answers', lent.answers); pull('high', lent.high); };
+const linkTo = e => { const to = new URL(location.href); to.search = `?made=${written(e)}${need.taken ? `&for=${need.who}` : ''}`; to.hash = hashOf(`whole/stack~${MACHINES[BENEATH].id}`); return to.href; };
+const asItCame = () => { const { lent, ways, own } = experiment(); lendAgain(lent); if (need.taken) keepNeed(need); if (lent.ways !== ways || lent.own !== own) return location.reload(); pull('answers', lent.answers); pull('high', lent.high); };
 /* what the visitor's machine is: two of its changes by name, and how many more */
 function yoursAs() {
   const all = moved().map(k => word(`lab.why.your.${k}`, { [k]: PULL[k].show(set[k]) }));
@@ -962,7 +962,8 @@ function tick(now) {
   const comes = asksIn(which) && up > 0.5, building = comes && need.taken, served = building ? servedAt(which) : null, didTell = move?.why && !lawless && waits[move.made].limit !== 'dies' && !(whole && building) ? move.why : null;
   const calling = whole && comes && !building;   // somebody has come and asks: nothing else is offered or dared beside it
   if (served?.met && settled_ && visit.helped.at(-1) !== need.who) { visit.helped = again(visit.helped, need.who); save(visit); }
-  words.need(whole && comes && (building || !didTell) ? { who: need.who, ...served } : null, !whole && building && settled_ ? { who: need.who, ...served } : null);
+  const yours_ = which === BENEATH ? { ways: PULL.ways.start, own: 1, ...experiment(), answers: set.answers, high: set.high } : null;
+  words.need(whole && comes && (building || !didTell) ? { who: need.who, ...served, ...(building && { sent: !!need.sent, link: yours_ }) } : null, !whole && building && settled_ ? { who: need.who, ...served } : null);
   words.moved(words.isOpen() ? onPage() : didTell);
   document.body.classList.toggle('told', !bet && !whole && (!!didTell || (up > 0.5 && !which && changed().includes(c.place))));
   words.yours(whole && !which && moved().length ? yoursAs() : null, whole && building);
@@ -971,7 +972,7 @@ function tick(now) {
   const mine_ = !!which || moved().includes(sliderAt(c.address));   // here stands the slider that changed it, so here it can be put back, inside too
   words.trouble(mine_ || up > 0.5 || here_.layer === problem || changed().includes(c.place) ? { changed: !which && changed().includes(c.place), here: !whole && here_.layer === problem, many: !whole && !need.taken && sliderAt(c.address) !== 'answers' && set.answers > 1 ? set.answers : null, layer: word(`${LAYERS[problem].id}.rail`), why: word(`${which ? MACHINES[which].id : 'lab.frame'}.${limit}`), rule: up > 0.5 && ruleOf(limit) && word(`lab.without.ask.${ruleOf(limit)}`), wanted: lawless ? null : wantedAt(which, set.answers, limit, changeIn(which)), gone: lawless && { is: word(`lab.without.${lawless}`), kind: word(`lab.without.kind.${lawless}`) }, whole, home: mine_, ...(up > 0.5 || which || changed().includes(c.place) ? answerTo(which, limit, whole || here_.layer === problem, calling) : { other: null }) } : null);
   { if (settled_ && firstAt !== null) firstAt = firstAt === undefined || firstAt === c.address ? c.address : null;
-    const { ways, own = 1, lent } = (whole || (up > 0.5 && firstAt !== null)) && which === BENEATH ? experiment() : {}; words.experiment(ways && !building ? { own, ways, answers: set.answers, high: set.high, lent } : null); }
+    const { ways, own = 1, lent } = (whole ? !building : up > 0.5 && firstAt !== null) && which === BENEATH ? experiment() : {}; words.experiment(ways ? { own, ways, answers: set.answers, high: set.high, lent } : null); }
 
   /* stay at a place a little, and the browser keeps that you have been there */
   const settled = up > 0.5 ? up === 1 && (open === 0 || open === 1) && Number.isInteger(deep) && V('made') === aim.made && !V('swap') : up === 0 && zoom === aim.zoom && Number.isInteger(level) && V('made') === aim.made && !V('swap');

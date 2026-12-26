@@ -1,27 +1,28 @@
 /* One piece of memory that adds, and where its adders are made: between the banks of the memory, or on a chip of their own
    beneath it. The visitor draws them from the one to the other; what follows is worked out by engines/made.js. Kept exact: sixteen
-   banks to a piece, how much of its room each part takes, and how many ways go down (one is drawn for 64). How thick it all is,
-   and how far apart it stands to be seen, is drawn. */
+   banks to a piece, how much of its room each part takes, how many ways go down (one is drawn for 64), and how many such pairs lie on
+   each other: the uppermost is opened. How thick it all is, and how far apart it stands to be seen, is drawn. */
 
 import { createBuilder, mix, smooth, chance } from '../stack/parts.js';
 import { stepsOf } from './way.js';
 import { making } from '../../engines/data/making.js';
 import { controls, START } from '../../engines/made.js';
+import { HIGHEST } from '../../engines/warm.js';
 
 /* beneath, two lines work at once and their wafers are joined; in the memory there is nothing to join */
 export const WAY = stepsOf([['lines', 1.8], ['meet', 1.2], ['join', 0.9], ['cut', 1.1], ['works', 2]]), ALONE = stepsOf([['lines', 1.8], ['cut', 1.1], ['works', 2]]);
-const COLS = 4, ROWS = 4, X = 48, Z = 31, CELL = [2 * X / COLS, 2 * Z / ROWS], THICK = 3, TALL = 5, LOW = 2.2, LIFT = 36, DRAWN = 64, POSTS = 16, NX = 7, NZ = 4;
+const COLS = 4, ROWS = 4, X = 48, Z = 31, CELL = [2 * X / COLS, 2 * Z / ROWS], THICK = 3, TALL = 5, LOW = 2.2, LIFT = 36, DRAWN = 64, PAIR = 2.6, POSTS = 16, NX = 7, NZ = 4;
 const ROOM = making('adders-in-memory', 'room') / 100, NEAR = [-1, 0, 1].flatMap(i => [-1, 0, 1].map(k => [i, k])).filter(([i, k]) => i || k);
 const lerp = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 
 export function createAdds(stage, kit) {
   const { THREE, scene } = stage, group = new THREE.Group(), b = createBuilder(stage, kit, group, { control: '#8b93a3', pale: '#cfcabd', paleTop: '#dccfa6' }), put = (tone, n) => Array.from({ length: n }, () => b.add(tone)), N = COLS * ROWS;
   scene.add(group);
-  const body = b.add('silicon'), floor = b.add('silicon'), banks = put('memory', N), feet = put('control', N), adders = put('work', N * NX * NZ), posts = put('copper', N * POSTS), beads = put('moves', N * POSTS), around = NEAR.map(() => [b.add('pale'), b.add('paleTop'), b.add('pale')]);
+  const body = b.add('silicon'), floor = b.add('silicon'), banks = put('memory', N), feet = put('control', N), adders = put('work', N * NX * NZ), posts = put('copper', N * POSTS), beads = put('moves', N * POSTS), around = NEAR.map(() => [b.add('pale'), b.add('paleTop'), b.add('pale')]), pairs = Array.from({ length: HIGHEST - 1 }, () => [b.add('memory'), b.add('silicon')]);
   b.done();
   group.visible = false;
   /* what the visitor sets, and what is seen of it, a little later */
-  const set = { ...START }, seen = { under: 0, fine: 0, ways: START.ways, held: null };
+  const set = { ...START }, seen = { under: 0, fine: 0, ways: START.ways, high: START.high, held: null };
   let clock = 0, things = [];
   const mid = n => [(n % COLS - (COLS - 1) / 2) * CELL[0], (Math.floor(n / COLS) - (ROWS - 1) / 2) * CELL[1]];
   return {
@@ -34,7 +35,7 @@ export function createAdds(stage, kit) {
       clock += still ? 0 : dt;
       seen.under += ((seen.held ?? (set.where ? 1 : 0)) - seen.under) * (seen.held === null ? soft : 1);
       if (Math.abs(seen.under - (set.where ? 1 : 0)) < 0.001 && seen.held === null) seen.under = set.where ? 1 : 0;
-      seen.fine += ((set.where === 2 ? 1 : 0) - seen.fine) * soft; seen.ways += (set.ways - seen.ways) * soft;
+      seen.fine += ((set.where === 2 ? 1 : 0) - seen.fine) * soft; seen.ways += (set.ways - seen.ways) * soft; seen.high += (set.high - seen.high) * soft;
       const u = seen.under, at = k => (id === k ? p : 0), done = id === 'works' ? smooth(0, 0.6, p) : 0, e = v => smooth(0, 1, v);
       /* how far each has grown in its line, and how high the memory stands over the other chip */
       const grown = id === 'lines' ? 0.02 + 0.98 * p : 1, high = u * ({ lines: LIFT, meet: mix(LIFT, 4, e(p)), join: mix(4, 0, e(p)), cut: 0, works: mix(0, LIFT, done) }[id]), y0 = LOW + high, wide = id === 'works' ? 0 : id === 'cut' ? 1 - e(Math.min(1, p * 1.9)) : 1;   // the others go first, then the view comes closer
@@ -73,10 +74,14 @@ export function createAdds(stage, kit) {
         const at = (h0, h1) => (s ? [cx - X * s, cx + X * s, h0, h1, cz - Z * s, cz + Z * s] : null);
         b.set(low, at(y0, y0 + THICK)); b.set(up_, at(top, tops)); b.set(base, cover > 0.5 ? at(0, LOW) : null);
       });
+      /* the rest of the pile, under the pair that is opened */
+      const under = done * smooth(0.6, 1, u);
+      pairs.forEach(([memory, chip], k) => { const s = Math.min(1, Math.max(0, seen.high - 1 - k)) * under, y = -PAIR * (k + 1) + 0.5; b.set(memory, s > 0.01 ? [-X * s, X * s, y + 0.8, y + PAIR - 0.6, -Z * s, Z * s] : null); b.set(chip, s > 0.01 ? [-X * s, X * s, y, y + 0.7, -Z * s, Z * s] : null); });
+      const deeper = PAIR * (seen.high - 1) * under;
       b.send();
       things = [{ id: 'memory', boxes: all.memory, entire: true }, { id: 'adders', boxes: all.adders, entire: true }, ...(all.doors.length ? [{ id: 'doors', boxes: all.doors, entire: true }] : []), ...(all.ways.length ? [{ id: 'ways', boxes: all.ways, soft: 1 }] : []), ...(all.silicon.length ? [{ id: 'silicon', boxes: all.silicon, soft: 1, entire: true }] : [])];
       const far = id === 'works' ? 0 : id === 'cut' ? 1 - smooth(0.45, 1, p) : 1;
-      return { high: mix(LIFT + 12, LIFT + 30, far), broad: mix(2 * X + 34, 6 * X + 70, far), mid: LIFT / 2 + 2, deep: mix(2 * Z, 6 * Z, far), tilt: 0.5, turn: 0.34 };
+      return { high: mix(LIFT + 12, LIFT + 30, far) + deeper, broad: mix(2 * X + 34, 6 * X + 70, far), mid: LIFT / 2 + 2 - deeper / 2, deep: mix(2 * Z, 6 * Z, far), tilt: 0.5, turn: 0.34 };
     }
   };
 }
