@@ -9,7 +9,7 @@ import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
 import wafer, { WAFERS } from '../engines/wafer.js';
 import signal, { misread, NOISE } from '../engines/signal.js';
-import sums, { COMMON, STREAMS, asInput, towards } from '../engines/sums.js';
+import sums, { COMMON, STREAMS, asInput } from '../engines/sums.js';
 import exhaust, { ASKED, MACHINES, faultOf } from '../engines/exhaust.js';
 import rule, { CELLS, SHOWN } from '../engines/rule.js';
 import nature from '../questions/nature.js';
@@ -61,8 +61,6 @@ test('a sum left to matter: more currents, stronger ones or a calmer world; and 
   /* what they have in common does not cancel, however many there are */
   const shared = n => run(sums, { noise: 0.1, common: COMMON, ...some(n, 1) }).values.matter;
   assert.ok(shared(STREAMS) > 0.5 * shared(1)); ok(sums, { noise: 0.1, common: COMMON, ...some(6, 1) }); no(sums, { noise: 0.1, common: COMMON, ...some(3, 1) }); ok(sums, { noise: 0.1, common: COMMON, ...all(0.93) });
-  /* a bit that is clicked moves the river to its new sum, and no current past full */
-  for (const want of [0.4, 2, 4.7, 9]) { const c = towards([0.5, 0.62, 0.34, 0.7, 0.45, 0, 0, 0, 0], want); assert.ok(Math.abs(c.reduce((s, a) => s + a, 0) - want) < 1e-3 && c.every(a => a >= 0 && a <= 1)); }
   assert.equal(run(sums, asInput(Array(STREAMS).fill(0))).passes, false);
 });
 

@@ -10,14 +10,6 @@ export const STREAMS = 6, COMMON = 0.15, LEAST = 0.1;   // the most currents; th
 const KEYS = Array.from({ length: STREAMS }, (_, k) => `c${k + 1}`);
 export const asInput = streams => Object.fromEntries(KEYS.map((k, i) => [k, streams[i]]));
 
-/* the same currents, all stronger or all weaker, until their sum is what is asked; those that are closed open last */
-export function towards(streams, sum) {
-  let c = streams.map(a => Math.min(1, a)), now = c.reduce((s, a) => s + a, 0);
-  for (let n = 0; n < 40 && now > 0 && Math.abs(now - sum) > 1e-6; n++) { c = c.map(a => Math.min(1, a * sum / now)); now = c.reduce((s, a) => s + a, 0); }
-  for (let k = 0; k < c.length && now < sum - 1e-6; k++) { const more = Math.min(1 - c[k], sum - now); c[k] += more; now += more; }
-  return c;
-}
-
 export default {
   id: 'sums',
   about: 'How far off a sum is, on average, when it is kept as exact bits and when it is left to currents that join',

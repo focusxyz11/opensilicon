@@ -1,7 +1,7 @@
 /* One sum, kept two ways in the same shaking world. Above, currents that join into one river, and where it came out in
    forty-eight tries; under it the same sum as eight exact bits, tried as often. The hand opens and closes each current, and
    holds the shaking; neither is enough alone. The second time the currents have some of their shaking in common. */
-import engine, { COMMON, LEAST, STREAMS, asInput, towards } from '../engines/sums.js';
+import engine, { COMMON, LEAST, STREAMS, asInput } from '../engines/sums.js';
 import { mulberry } from '../engines/copies.js';
 import { hands } from '../kit/hands.js';
 import { pct } from '../kit/say.js';
@@ -16,9 +16,9 @@ export default {
   engine, two: true, better: null,
   get start() { return H.begin([(AT - 0.02) / 0.48, 0]); },
   input: (u, v) => { const s = H.state(u, v); return { noise: Math.round(100 * s.noise) / 100, common: s.turn % 2 ? COMMON : 0, ...asInput(s.streams) }; },
-  read: (o, say, i) => ({ reads: [[pct(o.values.matter, 1), 'matter', o.values.matter > 0.05], [pct(i.noise, 0), 'noise', i.noise < LEAST - 1e-9], [o.values.current.toFixed(1), 'current']], score: null, said: say('labels.gave', { n: o.values.current.toFixed(1) }) }),
+  read: (o, say, i) => ({ reads: [[pct(o.values.matter, 1), 'matter', o.values.matter > 0.05], [pct(i.noise, 0), 'noise', i.noise < LEAST - 1e-9], [pct(o.values.current / STREAMS, 0), 'current']], score: null, said: say('labels.gave', { n: pct(o.values.current / STREAMS, 0) }) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { P, B, c, lab } = g, wide = B.w > 560, top = B.y + 14, low = B.h * (wide ? 0.18 : 0.17), quake = Math.max(wide ? 0 : 36, B.h * (wide ? 0.14 : 0.12)), tall = B.h - low - quake - (wide ? 14 : 8), pitch = tall / STREAMS, T = pitch * 0.86, mid = top + tall / 2, flow = h.s.streams.map((a, k) => h.ease(`c${k}`, a, h.held === 'sum' || !h.held ? 0.16 : 0.001)), ends = B.w * (wide ? 0.6 : 0.56), xs = B.x + ends * 0.44, xj = B.x + ends * 0.8, xe = B.x + ends, across = wide ? ends : B.w;   // on a narrow page the shaking and the bits take all of it, so that a finger finds them
+    const { P, B, c, lab } = g, wide = B.w > 560, top = B.y + 14, low = B.h * (wide ? 0.18 : 0.17), quake = Math.max(wide ? 0 : 36, B.h * (wide ? 0.14 : 0.12)), tall = B.h - low - quake - (wide ? 14 : 8), pitch = tall / STREAMS, T = pitch * 0.86, mid = top + tall / 2, flow = h.s.streams.map((a, k) => h.ease(`c${k}`, a, h.held ? 0.001 : 0.16)), ends = B.w * (wide ? 0.6 : 0.56), xs = B.x + ends * 0.44, xj = B.x + ends * 0.8, xe = B.x + ends, across = wide ? ends : B.w;   // on a narrow page the shaking and the bits take all of it, so that a finger finds them
     const common = i.common, sum = flow.reduce((s, a) => s + a, 0), shakes = (k, x) => i.noise * T * 0.75 * (Math.sqrt(1 - common) * wave(k, (x - B.x) / ends) + Math.sqrt(common) * wave(STREAMS + 1, (x - B.x) / ends));
     /* the river: every open current with its own shake, side by side once they have met */
     let over = 0; const open = flow.map((a, k) => ({ a, k, at: 0 })).filter(e => e.a > 0).map(e => { const at = over; over += e.a; return { ...e, at }; }), xsOf = Array.from({ length: 61 }, (_, n) => B.x + (xe - B.x) * n / 60);
@@ -36,12 +36,11 @@ export default {
     };
     tries(mid, amp, s => (sum > 0 ? i.noise * open.reduce((n, { k }) => n + Math.sqrt(1 - common) * s.own[k] + Math.sqrt(common) * s.all, 0) / sum : 1));
     /* the same sum as eight bits, and each of them can flip */
-    const yb = B.y + B.h - (wide ? low / 2 : low - 14), value = Math.round(o.values.current / STREAMS * FULL), q = Math.min(low * 0.42, 30), gap = (across - q) / (wide ? 7.6 : 7), under = yb + q / 2 + 8;
+    const yb = B.y + B.h - (wide ? low / 2 : low - 14), value = Math.round(o.values.current / STREAMS * FULL), q = Math.min(low * 0.42, wide ? 30 : 18), gap = (across - q) / (wide ? 7.6 : 7), under = yb + q / 2 + 8;
     for (let k = 0; k < 8; k++) { const x = B.x + k * gap; (value >> (7 - k)) & 1 ? g.box(x, yb - q / 2, q, q, P.ink) : g.frame(x, yb - q / 2, q, q, P.ink, 1.5); }
-    tries(wide ? yb : under + 8, low * (wide ? 0.5 : 0.3), s => { let v = value; s.bits.forEach((u, k) => { if (u < o.values.bits) v ^= 1 << k; }); return (v - value) / FULL; });
-    h.hold('sum', { at: [B.x + gap * 3 + q / 2, yb], on: [B.x - 10, yb - 20, 7 * gap + q + 20, 40], press: (s, p) => { const k = clamp(Math.round((p[0] - B.x - q / 2) / gap), 0, 7); s.streams = towards(s.streams, (value ^ (1 << (7 - k))) / FULL * STREAMS); } });
+    tries(wide ? yb : under + 11, wide ? low * 0.5 : 13, s => { let v = value; s.bits.forEach((u, k) => { if (u < o.values.bits) v ^= 1 << k; }); return (v - value) / FULL; });
     /* the shaking both of them feel: a wave that grows wilder along its way, and the hand goes along it to as much as it wants */
-    const from = B.x + 8, start = wide ? from : B.x + 64, far = ends * 0.4, ys = top + tall + quake / 2, high = quake * 0.42, till = B.x + across - 8, xk = start + (till - start) * (h.s.noise - 0.02) / 0.48, yq = x => ys - high * (0.04 + 0.96 * (x - start) / (till - start)) * Math.sin(2 * Math.PI * 15 * (x - start) / (till - start)), way = (x0, x1) => Array.from({ length: 1 + Math.max(1, Math.ceil((x1 - x0) / 2)) }, (_, n, l) => { const x = Math.min(x1, x0 + n * 2); return [x, yq(x)]; });
+    const from = B.x + 8, start = wide ? from : B.x + 64, far = ends * 0.4, ys = top + tall + quake / 2, high = quake * (wide ? 0.42 : 0.32), till = B.x + across - 8, xk = start + (till - start) * (h.s.noise - 0.02) / 0.48, yq = x => ys - high * (0.04 + 0.96 * (x - start) / (till - start)) * Math.sin(2 * Math.PI * 15 * (x - start) / (till - start)), way = (x0, x1) => Array.from({ length: 1 + Math.max(1, Math.ceil((x1 - x0) / 2)) }, (_, n, l) => { const x = Math.min(x1, x0 + n * 2); return [x, yq(x)]; });
     g.line(way(xk, till), P.quiet, 1.4, null, 0.55); g.line(way(start, xk), P.ink, 2);
     h.hold('noise', { at: [xk, ys], on: [B.x - 8, ys - Math.max(20, quake / 2), across + 16, Math.max(40, quake)], to: ([x], s) => { s.noise = clamp(0.02 + 0.48 * (x - start) / (till - start), 0.02, 0.5); }, by: [(till - start) / 48, 0] });
     g.knob(xk, ys);
