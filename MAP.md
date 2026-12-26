@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 34 addresses built**, 4 machines, 37,401 words, one language, 93 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 34 addresses built**, 4 machines, 37,402 words, one language, 93 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -66,7 +66,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 15 sour
 | `chip/cutaway` | How thick this chip was left, how its bumps lie, and every layer of wire above the five lowest. What lies between the wires is drawn as plain glass. |
 | `chip/larger` | The floor plan, where the lanes run and where the stations stand. And that a wire slows down with the voltage as much as the clock does. |
 | `chip/idea` | That each block can have a voltage of its own, that a dark one takes nothing at all, and that it is heat that keeps the real chip below the speed its maker names. |
-| `blocks/stack` | How it is laid out, and that half of it is memory. That today’s block uses a number for one answer only: its maker does not say. Time is slowed down very far. |
+| `blocks/stack` | How it is laid out, and that half of it is memory. Real adders multiply first. That today’s block uses a number for one answer only: its maker does not say. Time is slowed down very far. |
 | `blocks/real` | Where each part lies: no floor plan is published. |
 | `blocks/larger` | How the gates lie, and that every gate takes equally long. Real ones work out several carries at once. |
 | `blocks/idea` | The gusts, the size of the room, one beat for a sum. |
