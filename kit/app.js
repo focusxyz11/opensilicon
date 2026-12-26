@@ -219,6 +219,7 @@ const words = createWords(host, {
   visit,
   onKeep: () => save(visit),
   onStep: layer,
+  onOver: i => { named = i; },
   onLeave: () => trail.step(),
   onGo: go,
   onAsk: id => { trail.step(); question.show(id); },
@@ -1004,6 +1005,7 @@ function tick(now) {
   frame.setBars((B?.bars ?? []).map(b => ({ ...b, w: b.w * (1 - near) })), plate && cut);
   { const g = settled && up > 0.5 && !whole && !close && (read < 0.02 || read > 0.98) && ask < 0.02 && !lawless ? stack.grip(deep) : null; grips.tick(g?.k === stands_ ? g : null, g ? stack.yOf(deep) : 0, g ? set[g.k] : null, dt); }
   if (++beat % 3 === 0 && !ask) look();
+  words.layerLit(words.isOpen() && open === 0 ? overPlate : null);
 
   const name = question.now() ? `#ask-${question.now()}` : settled ? nameOf(c) + (close?.address === c.address ? `.${close.id}` : '') : hash.startsWith('#ask-') ? nameOf(here()) : hash;
   if (name !== hash) { hash = name; trail.named(name); }

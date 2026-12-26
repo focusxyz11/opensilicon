@@ -144,6 +144,12 @@ test('the picture on the page is the picture itself: its knob is pulled beside t
       assert.deepEqual(await says(), []);
       await page.mouse.up();
       await until(() => document.querySelector('.page-did .back:not([hidden])'));
+      /* the contents are the pile in words: a row for every chapter, and it leads there */
+      await page.click('.to-contents');
+      await until(() => window.__lab.words.page.scrollTop === 0 && window.__lab.dials.value('open') === 0);
+      assert.equal(await page.locator('.row-to').count(), 15, 'twelve places and three more machines');
+      await page.click('.row-to b:text-is("Switch")');
+      await until(() => location.hash === '#switch-stack' && window.__lab.dials.value('open') === 1);
       await page.close();
     }
   } finally { server.close(); }
