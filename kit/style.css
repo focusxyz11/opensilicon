@@ -108,6 +108,7 @@ body.reading .page > .crossing { pointer-events: none; }
 .page-end summary { cursor: pointer; margin-bottom: 0.6em; }
 .page-end a { color: inherit; }
 /* what a pull did, under the paragraph it was pulled in (kit/did.js), and the way back */
+.claim:has(> .page-did) > .chapter > .back { visibility: hidden; }   /* one way back at a time */
 .page-did { overflow: hidden; } .page-did .did { margin: 0.2em 0 0; padding-top: 0.3em; width: 100%; } .page .page-did .did p { margin: 0.4em 0 0; font-size: 1em; line-height: 1.6; text-wrap: pretty; } .page-did .before span { background: var(--sheet); }
 .page .page-did .strip .bit { display: block; padding: 0; text-align: center; color: var(--ink); font: 500 13px/24px Inter, system-ui, sans-serif; } .page .page-did .strip .bit:hover { text-decoration: none; } .page-did { margin-bottom: 1.2em; } .page .back { padding: 0.1em 0; font-weight: 500; } .page .page-lead + .back { margin: -0.5em 0 1em; } .page .page-did .all { margin: 0 0 0.45em; }
 .strip[hidden], .did .before[hidden], .page .back[hidden] { display: none; }

@@ -211,7 +211,7 @@ const words = createWords(host, {
   onPart: layer_ => go(onIt(LAYERS.findIndex(p => p.id === layer_))),
   onAct: a => act(a),
   onPutBack: k => { pull(k, PULL[k].start); move = null; },
-  onAsItWas: (id, layer) => putBack(MACHINES.findIndex(m => m.id === id), layer),
+  onAsItWas: (id, layer) => { putBack(MACHINES.findIndex(m => m.id === id), layer); if (!layer) pull('answers', PULL.answers.start); move = null; },
   whither: () => here().address,
   onWithout: () => without_(ruleOf(waits[aim.made].limit)),
   onMachine: made => { if (lawless) { without_(null); return; } if (made === aim.made) { putBack(made, here().place === 'whole' ? null : here().place); return; } go(onIt(aimed(), made)); },
@@ -418,7 +418,7 @@ addEventListener('keydown', e => {
   const down = { ArrowDown: 1, ArrowUp: -1 }[e.key], side = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
   if (!down && !side) return;
   e.preventDefault();
-  if (words.isOpen()) { if (down) words.scroll(down); else words.step(side); return; }   // up and down is reading; sideways is the next part, or the one before
+  if (words.isOpen()) { if (down) words.scroll(down); else if (!e.target.closest?.('.ref, button, a')) words.step(side); return; }   // up and down is reading; sideways is the next part, or the one before
   if (nudge(side ?? 0, down ?? 0)) return;
   if (down) { if (down > 0 || aimed() >= 0) layer(aimed() + down); return; }
   /* sideways: another way of drawing the same layer */

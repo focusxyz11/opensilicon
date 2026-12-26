@@ -68,7 +68,7 @@ export const whereabouts = a => [word(`${a.place}.rail`), ...standingOf(a)].join
 const standingOf = a => [word(`lab.levels.${a.level}.name`), ...(a.follow ? [word(`lab.follow.${a.follow}.now`)] : []), ...(a.machine !== 'today' ? [word(`${a.machine}.rail`)] : [])];
 
 /* onPull(k, value): a number was pulled. onGo(address): go there, while looking. onRead(on). onName(id): light a thing. onThing(to): close to a thing, or, if it is close already, back from it.
-   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is; onPart(layer): to the one where a part of the time is spent. onNeed(what): take up what somebody needs, leave it, or the next one (lab/needs.js). onWithout(): a world without it. onPutBack(k): what that slider changed is as it was. onAsItWas(machine, layer): a layer of it, or with none all of it, as it was before a hand. whither(): the address one is at, or on the way to. onAct(act): what a click on a thing does (kit/things.js). onMachine(i): the same layer in another machine; onEye(i or null): it is pointed at. onStep(i): to a layer. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
+   onFollow(): follow, or let go. onTrouble(): to the layer where the problem is; onPart(layer): to the one where a part of the time is spent. onNeed(what): take up what somebody needs, leave it, or the next one (lab/needs.js). onWithout(): a world without it. onPutBack(k): what that slider changed is as it was. onAsItWas(machine, layer): a layer of it as it was before a hand, or with none all of it, and the work too. whither(): the address one is at, or on the way to. onAct(act): what a click on a thing does (kit/things.js). onMachine(i): the same layer in another machine; onEye(i or null): it is pointed at. onStep(i): to a layer. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
 export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onPart, onNeed, onWithout, onPutBack, onAsItWas, whither, onAct, onMachine, onEye, onStep, onLeave, visit, onKeep, linkTo, asItCame }) {
   const button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
   /* the caption: what may be trusted opens above it */
@@ -238,9 +238,10 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   /* numbers that changed under the hand are lit for a moment, so that one sees what hangs together */
   const lit_ = new WeakMap(), lights = n => { if (still || !n.getClientRects().length) return; const r = n.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; lit_.get(n)?.cancel(); lit_.set(n, n.animate([{ backgroundColor: 'rgb(59 116 230 / 0.26)' }, { backgroundColor: 'rgb(59 116 230 / 0)' }], { duration: 1500, easing: 'ease-out' })); };
   const fill = (root, hand) => fillIn(root, values, state, hand && open ? lights : null);
-  /* what the hand holds in the text stays under it, whatever changes over it */
-  function steady(change) { const n = open && (drag?.n ?? document.activeElement?.closest?.('.page .n')), was = n && n.getBoundingClientRect().top; change(); if (n && was > 0 && was < innerHeight) { const by = n.getBoundingClientRect().top - was; if (Math.abs(by) > 0.5) page.scrollTop += by; } }
+  /* what the hand holds in the text stays under it, whatever changes over it; and while it is in the picture, what is read */
+  function steady(change, hand = false) { const n = open && (drag?.n ?? document.activeElement?.closest?.('.page .n') ?? (hand && shown && [...sections.get(shown.address).querySelectorAll(':scope > p')].find(p => p.getBoundingClientRect().bottom > innerHeight * 0.45))), was = n && n.getBoundingClientRect().top; change(); if (n && was > 0 && was < innerHeight) { const by = n.getBoundingClientRect().top - was; if (Math.abs(by) > 0.5) page.scrollTop += by; } }
   /* what a pull did, on the page. The page grows under what was pulled, and what is read over it stays where it is */
+  const steadyAt = (p, change) => { const was = p.getBoundingClientRect().top; change(); page.scrollTop += p.getBoundingClientRect().top - was; };
   let answered = null;   // { e, k, at, seen, tells }
   const inView = e => { const r = e.getBoundingClientRect(), b = page.getBoundingClientRect(); return r.bottom > b.top + 70 && r.top < b.bottom - 20; };
   function answer(d) {
@@ -248,14 +249,18 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     if (answered && (!d || d.k !== answered.k || (pulledAt && pulledAt !== answered.at))) { const { e } = answered; answered = null; if (drag) steady(() => e.remove()); else fold(e); }
     if (!d || !open) return;
     if (!answered) {
-      const s = sections.get(shown.address), all = [...s.querySelectorAll(':scope > p:not(.page-where, .page-source)')], named = all.filter(p => p.querySelector(`.n[data-k="${d.k}"]`)), read = all.filter(p => p.getBoundingClientRect().bottom < page.getBoundingClientRect().top + page.clientHeight * 0.62 && inView(p)), at = pulledAt?.isConnected ? pulledAt : named.find(inView) ?? read.at(-1) ?? all.find(inView) ?? named[0] ?? all.at(-1);   // who pulled the thing itself reads on where they are
+      const s = sections.get(shown.address), all = [...s.querySelectorAll(':scope > p:not(.page-where, .page-source)')], named = all.filter(p => p.querySelector(`.n[data-k="${d.k}"]`)), read = all.filter(p => p.getBoundingClientRect().bottom < page.getBoundingClientRect().top + page.clientHeight * 0.66 && inView(p)), at = pulledAt?.isConnected ? pulledAt : named.find(p => read.includes(p)) ?? read.at(-1) ?? all.find(inView) ?? named[0] ?? all.at(-1);   // who pulled the thing itself reads on where they are
       const e = el('aside', 'page-did'), tells = createDid(layer => go(`${layer}/${STACK}`), true), back = button('back', word('lab.frame.asItWas'), () => { pulledAt = null; onPutBack(d.k); });
       e.append(tells.e, back);
-      (at.closest('.chapter') ?? at).after(e);
+      const by = at.closest('.chapter') ?? at, low = by.getBoundingClientRect().bottom - page.getBoundingClientRect().top;
+      /* under the paragraph, if that ends in sight; else over it, and the words that were pulled stay where they are */
+      if (low < page.clientHeight * 0.86) by.after(e); else steadyAt(at, () => by.before(e));
       answered = { d, e, k: d.k, at, tells, back };
-      tells.tell(d); back.hidden = !d.back;
+      const over = e.nextElementSibling === at, tell = () => { tells.tell(d); back.hidden = !d.back; };
+      if (over) { steadyAt(at, tell); if (!still) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); return; }
+      tell();
       opens(e, at.querySelector(`.n[data-k="${d.k}"]`) ?? at);
-    } else { answered.d = d; answered.tells.tell(d); answered.back.hidden = !d.back; }
+    } else { answered.d = d; const { e, at, tells, back } = answered, tell = () => { tells.tell(d); back.hidden = !d.back; }; if (e.nextElementSibling === at) steadyAt(at, tell); else tell(); }
   }
   /* the story of one thing, opened in the text of its address: under the paragraph that names it, else under the line of all
      the others. What a reader has before them stays where it is */
@@ -368,9 +373,9 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       values = v; state = s; fill(lead);
       steady(() => {
       for (const { machine, place, say, back } of takes) { const did = !!yours?.at[machine].includes(place); if (machine === 'today') say(did ? 'changed' : 'takes'); back.hidden = !did; }
-      { const [h, l] = ['h3', '.page-lead'].map(q => sections.get(HOME).querySelector(q)), says = yours?.says ?? ''; if (l.dataset.says !== says) { l.dataset.says = says; h.textContent = says ? word('lab.frame.yours') : wordsAt(HOME).name; l.replaceChildren(phrase(says ? asSentence(says) : wordsAt(HOME).lead)); if (says) l.after(all_); else all_.remove(); } }
+      { const [h, l] = ['h3', '.page-lead'].map(q => sections.get(HOME).querySelector(q)), says = yours?.says ?? ''; if (l.dataset.says !== says) { l.dataset.says = says; h.textContent = says ? word('lab.frame.yours') : wordsAt(HOME).name; l.replaceChildren(phrase(says ? asSentence(says) : wordsAt(HOME).lead)); } if (says || s.answers > 1) { if (!all_.isConnected) l.after(all_); } else all_.remove(); }
       fill(page, hand);
-      });
+      }, hand);
       if (story) fillIn(story.e, { ...v, ...story.fill }, s);
     },
     /* the thing that stands forward, or null: while reading, its story opens in the text */
