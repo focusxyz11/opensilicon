@@ -14,7 +14,7 @@ import { word } from '../words/index.js';
 
 const SAME = 0.015, PARTS = ['road', 'sums', 'rest', 'hot', 'talk'];
 /* a machine that adds in its memory does nothing else for so long: there it is the slow adding (lab/limits.js says the same of it) */
-const nameOf = (made, id) => (id === 'sums' && !('sums' in MACHINES[made].troubles) ? 'slow' : id);
+const nameOf = (made, id) => (id === 'sums' && !('sums' in MACHINES[made].troubles) ? 'slow' : id === 'hot' && !('hot' in MACHINES[made].troubles) ? 'slows' : id);
 const speed = (made, s) => waitAt(s.answers, made, s.change).words;
 const without = (change, k) => Object.fromEntries(Object.entries(change).filter(([x]) => x !== k));
 

@@ -130,10 +130,15 @@ test('the time of a word comes close to what was measured on real machines', () 
 
 test('changing one layer: a wider road helps until something else takes longest, and a lower voltage costs little until it costs a lot', () => {
   const at = o => runEngine(wait, o), base = at({}).values;
-  /* eleven times the road made a real machine a little over four times as fast */
+  /* on real cards, the widest road at 3.35 TB a second, eleven times the road made a word a little over four times as fast (facts: wider-roads).
+     Nobody has measured one of 22 TB a second at a package that may draw 700 W: held back by that, it gains less */
   const wide = at({ road: 22 }), gain = wide.values.words / base.words;
-  assert.ok(gain > 3.5 && gain < 5.5, `${gain}`);
-  assert.equal(at({ road: ROAD * 2 }).limit, 'road'); assert.equal(wide.limit, 'rest', 'and then the road is not the trouble any more');
+  assert.ok(gain > 2.8 && gain < 3.6, `${gain}`);
+  assert.equal(at({ road: ROAD * 2 }).limit, 'road'); assert.equal(wide.limit, 'slows', 'and then the road is not the trouble any more'); assert.ok(wide.values.cools > 10 && !at({ road: ROAD * 2 }).values.cools);
+  /* whatever a hand sets, no package draws more than it may or gets too warm; more of them share the work, and none has to hold back */
+  const F = k => figure('nvidia-h100', k).value;
+  for (const guests of [-10, -5, -1, 30]) for (const road of [1, ROAD, 8, 22]) for (const supply of [0.47, 0.8, 1.05]) for (const broad of [15, 40, 55]) for (const answers of [1, 95]) for (const share of [1, 8]) { const v = at({ guests, road, supply, broad, answers, share }).values, watts = v.energy * v.all / share; assert.ok(watts <= F('power') + 1e-3 && v.warmest <= figure('h100-too-hot', 'slows').value + 1e-3, JSON.stringify({ guests, road, supply, broad, answers, share, watts })); }
+  assert.equal(at({ road: 22, share: 2 }).values.cools, 0);
   let last = 0; for (let r = 1; r <= 22; r += 0.5) { const w = at({ road: r }).values.words; assert.ok(w > last); last = w; }
   /* at three quarters of its clock a real machine lost 3 to 7% of its words and saved 4 to 11% */
   const held = at({ supply: 0.89 }).values;

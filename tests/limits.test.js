@@ -33,9 +33,9 @@ test('a world without a rule: every machine by the same law, no number missing, 
   });
 });
 
-test('what a winner lives from: where moving takes no time, today’s machine passes memory that adds', () => {
+test('what a winner lives from: where moving takes no time, today’s machine comes much closer to memory that adds, until it may draw no more', () => {
   const all = m => inWorld('moving', waitAt(1, m), {}).all;
-  assert.ok(waitAt(1, 1).all > waitAt(1, 0).all && all(0) > all(1));
+  assert.ok(waitAt(1, 1).all > 5 * waitAt(1, 0).all && all(0) < all(1) && all(1) < 2 * all(0)); assert.equal(inWorld('moving', waitAt(1, 0), {}).limit, 'slows');
 });
 
 test('where several machines are an answer to one problem they take turns: first one that was not met, then the one left longest ago; none of its own past is offered', () => {

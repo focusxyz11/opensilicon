@@ -47,9 +47,9 @@ test('which layers can do it is never told, only that there is another; and what
 });
 
 test('a move that made it worse is not called done, and the mark lies where it had been; and a slider nobody has touched has not met anything', () => {
-  const was = waitAt(1), road = { road: 10 }, both = { road: 10, share: 2 }, at = (o, moved, by) => dareAt({ id: 'speed', made: 0, now: waitAt(1, 0, moved), was, moved, by, won: [], ...o });
-  const worse = at({ before: waitAt(1, 0, road) }, both, ['package', 'machine']);
-  assert.ok(waitAt(1, 0, both).all < waitAt(1, 0, road).all && !worse.met && worse.goal === waitAt(1, 0, road).all); assert.doesNotMatch(worse.text, /^Done/); assert.match(worse.text, /97/);
+  const was = waitAt(1), road = { road: 10 }, few = { bits: 2 }, both = { bits: 2, share: 8 }, at = (o, moved, by) => dareAt({ id: 'speed', made: 0, now: waitAt(1, 0, moved), was, moved, by, won: [], ...o });
+  const worse = at({ before: waitAt(1, 0, few) }, both, ['mind', 'machine']);
+  assert.ok(waitAt(1, 0, both).all < waitAt(1, 0, few).all && !worse.met && worse.goal === waitAt(1, 0, few).all); assert.doesNotMatch(worse.text, /^Done/); assert.ok(worse.text.includes(String(Number(waitAt(1, 0, few).words.toPrecision(2)))), worse.text);
   assert.match(at({ before: was }, road, 'package').text, /^Done/, 'one that helped is judged as ever');
   for (const here of [true, false]) { const d = at({ here }, road, 'package'); assert.equal(/^Done/.test(d.text), here, d.text); if (!here) assert.ok(d.goal === 4 * was.all && !d.price); }
 });

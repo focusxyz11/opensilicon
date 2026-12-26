@@ -21,9 +21,10 @@ test('no rule less makes a machine slower, and the parts of its time are whole',
   }
 });
 
-test('if moving took no time, today’s machine would pass memory that adds: that one lives from moving being slow', () => {
+test('if moving took no time it would still take its energy: today’s machine is then held by what it may draw, and memory that adds, which moves little, stays ahead', () => {
   assert.ok(real(1, 1).words > 5 * real(1, 0).words);
-  assert.ok(without('moving', 1, 0).words > without('moving', 1, 1).words);
+  const [today, adds] = [0, 1].map(m => without('moving', 1, m)); assert.ok(today.words > 3 * real(1, 0).words && today.limit === 'slows' && today.words < adds.words);
+  assert.ok(without('moving', 64, 0).words > 4 * without('moving', 64, 1).words, 'with many answers it is far ahead');
 });
 
 test('heat is not argued with: with many answers the third machine gains nothing past what its memory bears, whichever other rule goes', () => {
