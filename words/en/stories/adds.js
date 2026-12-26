@@ -56,7 +56,7 @@ export default {
   },
   blocks: {
     memory: {
-      is: 'Rows of cells, each keeping one digit as a handful of electrons. Only one row can be open at a time.',
+      is: 'Rows of cells, each keeping one digit as a little charge. Only one row can be open at a time.',
       now: 'It cannot give a single number. It opens a whole row, {rowHolds} of them, or nothing.',
       without: 'The [[adders]] would have to wait for numbers from far away.'
     },

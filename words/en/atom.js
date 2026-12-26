@@ -13,7 +13,7 @@ export default {
       name: 'The edge of a sheet',
       lead: 'The sheet in the switch is only {cells} of these cells thick.',
       body: [
-        'This is the middle sheet of the switch above, cut open, at its upper edge. Over it lies [[the skin|skin]] that keeps the electrons in. Under it stands [[silicon]], row behind row, and the current runs through between.',
+        'This is the middle sheet of the switch above, cut open, at its upper edge. Over it lies [[the skin|skin]] that keeps the electrons in. Under it stands [[silicon]], row behind row, and the current runs along this edge.',
         'So little is there that one atom counts. [[A guest|other]] that strayed in, a bump along the edge, and this switch turns on at another voltage than the one beside it. That is why no two chips made from one drawing are the same.',
         'An atom has no edge. Each is drawn as a ball that reaches halfway to its neighbours.'
       ],
@@ -31,8 +31,8 @@ export default {
       body: [
         'Pure [[silicon]] has nothing to carry a current with, for every electron is busy between two atoms. [[A guest|other]] changes that. One with five electrons needs only four of them here, and lets [[the fifth|electron]] go. [[One with three|three]] is an electron short, and leaves [[a hole|hole]].',
         'A hole is a place, and still it travels. An electron from the next bond falls in, and now the hole is there. So a chip has two ways to carry a current: with electrons one way, or with holes the other. Its switches come in two kinds, one for each.',
-        '[[Heat|warmth]] needs no guest. Now and then it shakes an electron out of its bond, and that makes both at once, an electron and a hole. At {warmRoom} that is one electron in {oneIn} atoms, next to nothing. At {warmHot} it is {hotPairs} in the one sheet under a gate, more than its few guests bring. Then nobody decides any more what this crystal is, and a switch made of it stays on.',
-        'Cold is no way out. At {warmCold} most guests hold on to what they brought.'
+        '[[Heat|warmth]] needs no guest. Now and then it shakes an electron out of its bond, and that makes both at once, an electron and a hole. At {warmRoom} that is one electron in {oneIn} atoms, next to nothing. At {warmHot} it is {hotPairs} in the one sheet under a gate, more than its few guests bring. Then the guests decide nothing any more, and a switch made of it stays on.',
+        'Too much cold spoils it too. At {warmCold} most guests hold on to what they brought.'
       ],
       turn: 'Make a crystal in which only holes move. Then one with guests in it, and nothing free at all.',
       asks: [
@@ -49,13 +49,13 @@ export default {
       body: [
         'In every solid an electron can be in one of two ways: [[held|held]], where it joins atoms, or free, on [[a floor|road]] over them where it can run. Between the two is [[a step|gap]]. How high it is decides what the stuff can do.',
         'In a metal there is none, and the electrons run whether you want it or not. In glass it is so high that you would have to look through a piece {pieceGlass} wide to find one electron up there. That is why the skin round a gate is made of glass or something like it, and a wire of metal.',
-        'Silicon is neither. Its step is too high for [[heat|warmth]] at {warmRoom} and low enough for a guest, or for the pull of a gate. It does not carry a current, but it can be made to, and unmade again. That is all a switch needs.',
-        'The electrons here tremble as the law says, and none is thrown up for show. When the floor is empty, it really is that rare. The sentence under the picture says how rare.'
+        'Silicon is neither. Its step is too high for [[heat|warmth]] at {warmRoom}, so by itself it hardly carries a current. But guests bring electrons that are up there already, and a gate can draw them in and send them off again. That is all a switch needs.',
+        'The electrons here tremble as the law says, and none is thrown up for show. When the floor is empty, it really is that rare.'
       ],
       turn: 'Find a step that is empty when it is cold, and busy when it is hot. What could you build with it?',
       asks: [
         'How else can an electron come free?',
-        'How does a gate lift one over the hill?'
+        'How does a gate let them over the hill?'
       ],
       keeps: 'All heights are to one scale, and each throw is drawn by the law of heat.',
       guess: 'How far the two floors overlap in a metal, and that there are as many places up there in every solid as in silicon. Here every seat has a place above it. A real solid has far fewer, so fewer run than you see. Real diamonds and glasses hold more free electrons, for they are never pure. And that heat lowers every step as it does silicon’s.'

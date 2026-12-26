@@ -30,6 +30,8 @@ export function atom(stage, group, b) {
     [balls, odd, lacks].forEach(q => q.send());
     const of = list => turns.filter((_, k) => list[k] > 0.5).map(i => [...atoms[i], 2.1]), kept = atoms.filter((_, i) => !turns.some((j, k) => j === i && now.five[k] + now.three[k] > 0.5)), on = (q, balls, i) => Object.assign(q, { balls, at: [atoms[i][0], atoms[i][1] + 2, atoms[i][2]] });
     spots[0].balls = kept.map(p => [...p, 1.75]);
+    const near = kept.reduce((m, p) => (Math.hypot(p[0] + 38, p[1] - 12, p[2] - 10) < Math.hypot(m[0] + 38, m[1] - 12, m[2] - 10) ? p : m));
+    spots[0].at = [near[0], near[1] + 1.75, near[2]];   // its name stands on one that is still silicon
     on(spots[1], of(now.five), other); on(spots[2], of(now.three), first);
   }
   lie();

@@ -17,7 +17,7 @@ export default {
   signal: {
     is: 'A wire of copper that carries one bit at a time, from one block to another. No electron makes the whole trip: they all shift a little, like water in a hose that is already full.',
     size: 'A millimetre of it takes as much charge as the gates of {gates} switches, each a micrometre wide.',
-    now: 'At {supply} it counts as 1, emptied as 0, beside a [[wide wire|power]] that hardly moves.',
+    now: 'At {supply} it counts as 1, at none 0, beside a [[wide wire|power]] that hardly moves.',
     without: 'No other block would ever hear from this one.'
   }
 };
