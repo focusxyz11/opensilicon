@@ -17,7 +17,7 @@ const OTHERS = [{ foot: 0.29, belly: 0.29, high: 0.36, neck: 0.2 }, { foot: 0.31
 const PALE = ['#d9d6ce', '#d2cfc7', '#cbc8c0', '#c4c1b9', '#bdbab2', '#b6b3ab', '#afaca5'], hex = h => (h[0] === '#' ? [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16)) : h.match(/\d+/g).map(Number)), blend = (a, b, t) => `rgb(${hex(a).map((x, k) => Math.round(mix(x, hex(b)[k], t)))})`, otherOf = turn => (turn % 2 ? OTHERS[(turn >> 1) % 2] : null);
 const madeAt = u => LEAST * (ASKED / LEAST) ** u, edgeOf = n => Math.log(n / LEAST) / Math.log(ASKED / LEAST);   // the edge ends where enough are made: more of them would only be more work
 const H = hands('humans', { made: 40, people: 1, halo: WIDE, ...MIDDLE, come: 0, lies: -1 }, (u, v, s) => { s.made = madeAt(u); s.people = 1 + 14 * v; s.halo = mix(WIDE, 0.1, v); if (v) s.come = 3; });   // come: what has come forward, 1 the lens, 2 the wish, 3 the people; lies: where it was found
-const looked = new Set(), gaze = new Map(), SEES = 0.28, LENS = 56, LARGE = 46; let eye = null, carry = null, press = null, seenAt = 0, beat = 0, yours = yoursFor();   // gaze: how long each was in the lens, in seconds, and SEES: how long it takes to have seen it; LENS, LARGE: how wide the lens is, and how tall one stands in it
+const looked = new Set(), gaze = new Map(), SEES = 0.28, LENS = 56, LARGE = 46; let eye = null, carry = null, press = null, seenAt = 0, beat = 0, count = 0, yours = yoursFor();   // gaze: how long each was in the lens, in seconds, and SEES: how long it takes to have seen it; LENS, LARGE: how wide the lens is, and how tall one stands in it
 /* looked: what the visitor has seen; eye: where the lens lies, across in pixels and down in shares of the crowd, which draws up on
    a narrow page; carry: how the hand holds it */
 const trace = (c, half, x, y, s) => { half.forEach(([w, t], k) => c[k ? 'lineTo' : 'moveTo'](x + w * SLIM * s, y - t * s)); for (let k = half.length - 1; k >= 0; k--) c.lineTo(x - half[k][0] * SLIM * s, y - half[k][1] * s); c.closePath(); };
@@ -92,7 +92,7 @@ export default {
     if (look && eye) {
       let more = false, fresh = false;
       for (const [k, , , , whole] of under) if (whole && !looked.has(k)) { const t = (gaze.get(k) ?? 0) + passed; gaze.set(k, t); if (t >= SEES) { looked.add(k); fresh = true; } else more = true; }
-      if (fresh) setTimeout(() => dispatchEvent(new Event('resize')));   // the page counts again
+      if (fresh) { clearTimeout(count); count = setTimeout(() => dispatchEvent(new Event('resize')), 120); }   // the page counts again, once, when the hand is still: while it moves it does so by itself
       if (more && h.ease('beat', beat, 0.1) === beat) h.ease('beat', beat = 1 - beat, 0.1);   // it is drawn again as long as there is something to see in it, also when the hand is still
     }
     if (ring > 0.01) {
