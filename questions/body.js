@@ -105,6 +105,6 @@ export default {
     g.dot(...knee, 10, '#f5f2eb', there); g.dot(...knee, 7, P.accent, there);
     const soften = there * h.ease('soften', h.s.bent || o.held ? 0 : 1); if (soften > 0.01) name(knee, -1, 1, say('labels.soften'), soften);
     if (!o.passes) saying(say(o.held ? 'labels.toomuch' : o.values.hard ? 'labels.crushed' : o.fingers.some(f => f.is === 'misses') ? 'labels.reach' : tooSoft(i) ? 'labels.toosoft' : 'lost'));
-    h.way(B.x, wide ? B.y + B.h - 34 : B.y + B.h - 4, say('labels.words'), 'mind/stack.words');
+    h.way(B.x, wide ? B.y + B.h - 34 : B.y + B.h - 4, say('labels.words'), 'mind/larger.looks');
   })
 };

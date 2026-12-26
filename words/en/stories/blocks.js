@@ -41,7 +41,7 @@ export default {
     without: 'The sum would be done, and nobody would know.'
   },
   carry: {
-    is: 'What was too much for one place. It goes to the next [[step]], as you carry on paper.',
+    is: 'What was too much for one place, handed to the next [[step]] as on paper. It is a vote: it goes on when at least two of the three that came in are 1.',
     now: 'The further it has to run, the longer [[the answer|answer]] takes. At {supply} every gate takes {slowness}.',
     without: 'Every digit would be added alone, and one and one would come to nothing.'
   },

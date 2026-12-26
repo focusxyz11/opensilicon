@@ -106,7 +106,7 @@ export default {
       else { lab(x, y, k ? whole(m.parts) : say('labels.first', { n: FIRST }), 'c', !k || k === LINE - 1, m.never ? P.quiet : null); if (k === gold) lab(near, y + 16, say('labels.better'), 'c', true, '#a06a14'); }
     });
     lab(g0, goal - 20, say('labels.goal'), 'l', false, P.accent);
-    const wy = wide ? B.y : B.y + B.h - 4; h.way(B.x, wy, say('labels.wrong'), 'atom/stack.other'); h.way(wide ? B.x : B.x + B.w, wide ? wy + 26 : wy, say('labels.plan'), 'chip/stack.blocks', wide ? 'l' : 'r');
+    const wy = wide ? B.y : B.y + B.h - 4; h.way(B.x, wy, say('labels.wrong'), 'blocks/stack.gate'); h.way(wide ? B.x : B.x + B.w, wide ? wy + 26 : wy, say('labels.plan'), 'chip/stack.blocks', wide ? 'l' : 'r');
     const v = o.values, n = o.made.at(-1).parts;
     if (!o.passes) saying(stop > 0 ? say('labels.stops', { n: stop + 1 }) : n < LAST ? say('labels.few', { n: whole(n) }) : say('labels.much', { n: whole(v.mended) }));
   })
