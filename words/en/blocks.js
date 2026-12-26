@@ -13,8 +13,8 @@ export default {
         'Nobody walks to the warehouse for every screw: a box of them stands on the workbench. A block is that workbench, [[an adder|adder]] with a little [[memory]] beside it.',
         'A number from the warehouse, outside the chip, costs as much energy as {dram} adds. From here, by [[the road|road]], it is about {sram}: far less, and still much more than the work.',
         'But a number is not used up like a screw. Every answer needs the same numbers of the mind. So let each run past a second adder. With sixteen at one memory, and enough answers for all, a sum takes {adderSame} of the energy it takes with one.',
-        'With a single answer, though, only the first adder has any use for it. With one more than there are adders, the memory is read again just for that one. Waiting now, on average: {idleNow}.',
-        "And today's whole machine? Most of its energy goes into the long road from outside, and waiting with everything switched on. Only when many answers share that road does this block count. With {answers}, its sums and their fetching are {blockPart} of the energy of a word, and with sixteen adders at each memory {blockThen}."
+        'With a single answer, though, only the first adder has any use for it. With one answer more than there are adders, the memory is read again just for that one. With {serves} here and {answers}, {idleNow} have to wait on average.',
+        "And today's whole machine? Most of its energy goes into the long road from outside, and waiting with everything switched on. Only when many answers share that road does this block count. With {answers}, its sums and their fetching are {blockPart} of the energy of a word, and with as many as fit {blockMost}. Sixteen adders at each memory would make that {blockBest}."
       ],
       turn: 'Put eight adders at one memory, now {serves}, and then ask for more and more: {answers}. When does nobody wait?',
       asks: [
@@ -71,9 +71,9 @@ export default {
     heat: {
       real: {
         name: 'Where the energy goes',
-        lead: 'Numbers from outside, of every 100 that are added: {far}. Pull that.',
+        lead: 'Of every 100 numbers that are added, {far} from outside the chip. Pull that.',
         body: [
-          'The job: fetch a number, add it, and again. With {far} in every 100 from outside, the adding makes {adds} of the heat, [[memory]] on the chip {near}, and the trips outside {away}.',
+          'This is another, plainer job: fetch a number, add it, and again. With {far} in every 100 from outside, the adding makes {adds} of the heat, [[memory]] on the chip {near}, and the trips outside {away}.',
           'Memory and [[logic]] are kept apart, so this is mostly a machine for moving numbers.'
         ],
         turn: 'Pull them down to 0. Is adding the biggest part now?',

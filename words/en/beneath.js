@@ -35,9 +35,9 @@ export default {
       lead: 'The adders lie right under the memory.',
       body: [
         'Memory that adds was held up by its own switches: a memory factory makes them to keep, not to hurry. So let another factory make the adders, on a chip of their own, and lay the memory on top. Numbers fall straight down, by {waysBeneath} ways from every bank.',
-        'It reads everything once, as today\'s machine does, and then every answer uses it. So with {answers} at once it still writes {eachBeneath} words a second for each, where memory that adds writes {eachAdds} and today\'s machine {eachToday}.',
+        'It reads everything once, as today\'s machine does, and then every answer uses it. With {answers} at once it writes {eachBeneath} words a second for each, where memory that adds writes {eachAdds} and today\'s machine {eachToday}.',
         'For a single answer, memory that adds stays ahead. Its numbers have no way to go at all, and it reads faster than anything can fall.',
-        'And somebody has to make those chips. They come out of the same wafers as the big chip, and there is {timesArea} times as much of them: one wafer gives {wafersBeneath} such machines, and {wafersToday} of today\'s. This machine is made in the fab, where that is counted.'
+        'And somebody has to make those chips. They are cut from the same wafers, round slices of silicon, and take {timesArea} times as much of them as the big chip alone: one wafer gives {wafersBeneath} such packages, and {wafersToday} of today\'s.'
       ],
       turn: 'Ask for one answer, then for more and more, now {answers}. Where do the two new machines change places?',
       asks: ['What lies in the package now?', 'What does one piece look like?', 'What held up the machine before it?'],
@@ -60,7 +60,7 @@ export default {
       lead: 'Other packages, in the same machine.',
       body: [
         'Boards, [[power|supply]], [[coolers|cooler]]: all as before.',
-        'The coolers have the harder task now. What calculates lies under what remembers, so its heat has to go up through the memory, and memory forgets sooner when it is warm. With {answers} at once the lowest chip is {hottest} warm. This is what people who build such machines worry about most, and in the package you can see why.'
+        'The coolers have the harder task now. What calculates lies under what remembers, so its heat has to go up through the memory, and memory forgets sooner when it is warm. The more answers, the warmer: with {answers} at once it is {hottest} on the lowest chip. This is what people who build such machines worry about most, and in the package you can see why.'
       ],
       asks: ['What is in the package now?', 'What is this machine made of?'],
       keeps: 'What stays when a layer in the middle changes.',
@@ -113,8 +113,7 @@ export default {
       name: 'The same gate',
       lead: 'Still on, unless both. And as quick as in today\'s machine.',
       body: [
-        'Nothing changes in what a gate does. The same [[two wires|inputs]], the same [[one|out]].',
-        'In memory that adds it had to be made of slow switches, with hardly any wires over them. Here it comes from a line that makes nothing else but gates.'
+        'It decides as before, by the same [[two wires|inputs]] and with the same [[answer|out]]. In memory that adds it had to be made of slow switches, with hardly any wires over them. Here it comes from a line that makes nothing else but gates.'
       ],
       asks: ['Why is it quick again?', 'How does a gate work?'],
       keeps: 'What the gate decides.',
