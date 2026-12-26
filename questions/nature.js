@@ -7,6 +7,7 @@ import engine, { CELLS, LIMIT, SHOWN } from '../engines/rule.js';
 import { ORDER } from '../engines/data/rule-order.js';
 import { hands } from '../kit/hands.js';
 import { whole } from '../kit/say.js';
+import { runEngine } from '../engines/contract.js';
 
 /* the ink of every cell as it is shown: it follows the rule a little later, so that a fast hand sees one picture turn into
    the next, and never a flicker */
@@ -17,14 +18,23 @@ const changed = rows => rows.slice(0, foot + 1).reduce((n, r) => n + r.reduce((a
 
 /* both beginnings settle, and no single result turned over is enough to change that (tests/ask-physics.test.js) */
 export const FIRST = [156, 228], oneAt = turn => (turn % 2 ? 0 : 1);
-const H = hands('nature', { rule: FIRST[0], row: 10, cell: 102, from: 0 }, (u, v, s) => { s.rule = ORDER[Math.round(255 * u)]; });
+const H = hands('nature', { rule: FIRST[0], row: 10, off: 2, mid: CELLS >> 1, from: 0 }, (u, v, s) => { s.rule = ORDER[Math.round(255 * u)]; });
+/* a page holds a part of the ring. Down the rows it is the part round its middle, unless nothing there is new any more and
+   something is elsewhere: then it is there, and it stays until that is over */
+export function midOf(rule, one, from, was, wide = 34) {
+  const home = CELLS >> 1; if (!from) return home;
+  const { fresh } = runEngine(engine, { rule, one, from }), ink = Array.from({ length: CELLS }, (_, c) => fresh.slice(0, 24).reduce((n, r) => n + r[c], 0) / 24), at = m => { let n = 0; for (let k = 0; k < wide; k++) n += ink[(m - (wide >> 1) + k + CELLS) % CELLS]; return n / wide; };
+  let best = home; for (let m = 0; m < CELLS; m++) if (at(m) > at(best) + 1e-9) best = m;
+  const enough = Math.min(0.15, 0.6 * at(best));
+  return at(home) > enough ? home : at(was) > enough ? was : best;
+}
 export default {
   engine, two: true, better: null,
   get start() { const kept = H.begin(); return kept ?? [ORDER.indexOf(FIRST[H.s.turn % 2]) / 255]; },
-  input: (u, v) => { const s = H.state(u, v); return { rule: s.rule, row: s.row, cell: s.cell, one: oneAt(s.turn), from: s.from }; },
+  input: (u, v) => { const s = H.state(u, v), one = oneAt(s.turn); s.mid = midOf(s.rule, one, s.from, s.mid); return { rule: s.rule, row: s.row, cell: (s.mid + s.off + CELLS) % CELLS, one, from: s.from }; },
   read: (o, say, i) => ({ reads: [[whole(o.values.rows), 'rows'], [whole(changed(o.apart)), changed(o.apart) === 1 ? 'one' : 'apart']], score: i.rule, said: whole(i.rule) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { P, B, lab } = g, wide = B.w > 560, top = B.y + 58, low = B.y + B.h - 4, broad = wide ? 616 : B.w - 42, s = wide ? Math.round(clamp((low - top) / 18, 9, 14)) : 9, cols = Math.min(CELLS, Math.floor(broad / s)), rows = Math.min(SHOWN, Math.floor((low - top) / s)), skip = (CELLS - cols) >> 1, x0 = B.x + (wide ? (B.w - cols * s) / 2 : 0);
+    const { P, B, lab } = g, wide = B.w > 560, top = B.y + 58, low = B.y + B.h - 4, broad = wide ? 616 : B.w - 42, s = wide ? Math.round(clamp((low - top) / 18, 9, 14)) : 9, cols = Math.min(CELLS, Math.floor(broad / s)), rows = Math.min(SHOWN, Math.floor((low - top) / s)), skip = h.s.mid - (cols >> 1) + CELLS, x0 = B.x + (wide ? (B.w - cols * s) / 2 : 0);
     foot = rows - 1;
     /* what only repeats goes pale, and what is still new keeps its ink: a rule that settles down is seen to fall quiet */
     const now = performance.now(), dt = (now - last) / 1000, by = late => (dt > 1 ? 1 : 1 - Math.exp(-dt / late)), ink = by(LATE), soon = by(SOON);
@@ -33,17 +43,17 @@ export default {
     let left = 0;
     last = now;
     for (let j = 0; j < rows; j++) {
-      const row = j * CELLS + skip, tone = k => Math.round(24 * shown[row + k] * (1 - 0.7 * marked[row + k])) / 24, lit = k => Math.round(12 * marked[row + k]) / 12;
+      const row = j * CELLS, tone = k => Math.round(24 * shown[row + k] * (1 - 0.7 * marked[row + k])) / 24, lit = k => Math.round(12 * marked[row + k]) / 12;
       for (let k = 0; k < cols; k++) {
-        const c = k + skip, to = o.picture[j][c] ? 0.1 + 0.56 * o.fresh[j][c] : 0, m = asked < 0 ? o.apart[j][c] : madeBy(j, c) !== asked ? 0 : o.picture[j][c] ? 1 : 0.25;
+        const c = (k + skip) % CELLS, to = o.picture[j][c] ? 0.1 + 0.56 * o.fresh[j][c] : 0, m = asked < 0 ? o.apart[j][c] : madeBy(j, c) !== asked ? 0 : o.picture[j][c] ? 1 : 0.25;
         shown[row + k] += (to - shown[row + k]) * ink; marked[row + k] += (m - marked[row + k]) * soon;
         left = Math.max(left, Math.abs(to - shown[row + k]), Math.abs(m - marked[row + k]));
       }
       for (const [f, colour, most] of [[tone, P.ink, 1], [lit, P.accent, 0.6]]) for (let k = 0, from = 0; k <= cols; k++) if (k === cols || f(k) !== f(from)) { if (f(from) > 0) g.box(x0 + from * s, top + j * s, (k - from) * s, s, colour, f(from) * most); from = k; }
     }
     /* where a cell is turned over */
-    const px = clamp(x0 + (i.cell - skip + 0.5) * s, x0, x0 + cols * s), py = top + (Math.min(i.row, rows - 1) + 0.5) * s;
-    h.hold('poke', { at: [px, py], on: [x0, top, cols * s, rows * s], jumps: true, by: [s, s], to: ([x, y], st) => { st.cell = skip + clamp(Math.floor((x - x0) / s), 0, cols - 1); st.row = clamp(Math.floor((y - top) / s), 0, rows - 1); } });
+    const px = clamp(x0 + (h.s.off + (cols >> 1) + 0.5) * s, x0, x0 + cols * s), py = top + (Math.min(i.row, rows - 1) + 0.5) * s;
+    h.hold('poke', { at: [px, py], on: [x0, top, cols * s, rows * s], jumps: true, by: [s, s], to: ([x, y], st) => { st.off = clamp(Math.floor((x - x0) / s), 0, cols - 1) - (cols >> 1); st.row = clamp(Math.floor((y - top) / s), 0, rows - 1); } });
     g.knob(px, py);
     /* all the rows, along a line: dark as far as none has come back yet, and where the picture is of them */
     const xl = x0 + cols * s + (wide ? 40 : 34), bar = xl - 14, end = top + rows * s, Y = row => top + (end - top) * row / LIMIT, ends = Y(h.ease('new', o.values.rows, 0.25));

@@ -6,8 +6,8 @@
    neighbour pulls is ours. Old repo: src/engines/lens.js wire. */
 
 /* NOISE, of today's swing: drawn. PULL, how much of the swing a neighbour right beside it adds: ours. In the challenge a bit may take
-   MOST energy and must keep LEAST of the pace, judged as they are said, in whole percents (ROUND), and FEW of all are misread */
-export const NOISE = 0.12, PULL = 0.3, MOST = 0.8, LEAST = 0.75, FEW = 1 / 500, ROUND = 0.005;
+   MOST energy, judged as it is said, in whole percents (ROUND), and FEW of all are misread; how much time it is given is the visitor's */
+export const NOISE = 0.12, PULL = 0.3, MOST = 0.8, FEW = 1 / 500, ROUND = 0.005;
 export const erfc = x => { const t = 1 / (1 + 0.5 * Math.abs(x)), y = t * Math.exp(-x * x - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))))); return x >= 0 ? y : 2 - y; };
 /* the share read wrong when noise (as a share of the swing) carries a level over the line halfway */
 export const misread = noise => 0.5 * erfc(0.5 / (noise * Math.SQRT2));
@@ -24,6 +24,6 @@ export default {
     const noise = noiseAt(time), lift = liftOf(swing, gap), over = room => 0.5 * erfc(room / (noise * Math.SQRT2)), half = swing / 2;
     /* a 1 falls under the line, a 0 rises over it; with the neighbour low, and high */
     const wrong = [0, lift].reduce((s, l) => s + over(half + l - line) + over(half - l + line), 0) / 4;
-    return { values: { wrong, energy: swing * swing, pace: 1 / time }, verdict: `${(wrong * 100).toFixed(3)}% are read wrong.`, tradeoffs: ['A cleaner bit costs more energy, or more time.'], passes: wrong < FEW && swing * swing < MOST + ROUND && 1 / time >= LEAST - ROUND };
+    return { values: { wrong, energy: swing * swing, pace: 1 / time }, verdict: `${(wrong * 100).toFixed(3)}% are read wrong.`, tradeoffs: ['A cleaner bit costs more energy, or more time.'], passes: wrong < FEW && swing * swing < MOST + ROUND };
   }
 };
