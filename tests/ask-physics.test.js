@@ -1,0 +1,59 @@
+/* The big questions whose pictures are played with physics, nature, bits and a wafer: none is met before it is touched, or by one
+   blind move, on any visit; and each is met in more than one way. */
+
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { runEngine } from '../engines/contract.js';
+import rule from '../engines/rule.js';
+import sums, { COMMON, STREAMS, asInput } from '../engines/sums.js';
+import wafer, { WAFERS } from '../engines/wafer.js';
+import { AT, START } from '../questions/physics.js';
+import signal from '../engines/signal.js';
+import { FIRST as WIRE, WIDEST, lineAt } from '../questions/digital.js';
+import { FIRST, midOf, oneAt } from '../questions/nature.js';
+
+test('a rule that settles: no single result turned over changes that, and two do, in more than one way', () => {
+  for (const turn of [0, 1]) {
+    const never = r => runEngine(rule, { rule: r, one: oneAt(turn) }).passes, bits = [...Array(8).keys()], at = FIRST[turn];
+    assert.ok(!never(at) && bits.every(b => !never(at ^ (1 << b))), `visit ${turn + 1}`);
+    assert.ok(bits.flatMap(a => bits.filter(b => b > a).map(b => at ^ (1 << a) ^ (1 << b))).filter(never).length >= 3, `visit ${turn + 1}: too few ways`);
+  }
+});
+
+test('a river of currents: neither a calmer world nor more current is enough alone, and both are, in more than one way', () => {
+  for (const common of [0, COMMON]) {
+    const wins = (noise, streams) => runEngine(sums, { noise, common, ...asInput(streams) }).passes;
+    for (let noise = 0.02; noise <= 0.5; noise += 0.01) assert.ok(!wins(noise, START), `shaking ${noise} alone`);
+    assert.ok(!wins(AT, Array(STREAMS).fill(1)), 'all of the current alone');
+    assert.ok(wins(0.1, [1, 1, 1, 1, 0, 0]) && wins(0.1, Array(STREAMS).fill(0.94)) && wins(0.11, Array(STREAMS).fill(1)), 'four strong ones, six weaker ones, or more shaking');
+  }
+});
+
+test('every wafer: a faster tick, a faster crowd or a smaller cut alone is not enough; a little voltage and a cut, or much voltage, is', () => {
+  for (let w = 0; w < WAFERS; w++) {
+    const wins = i => runEngine(wafer, { wafer: w, ...i }).passes;
+    for (let k = 0; k <= 30; k++) assert.ok(!wins({ clock: 1.15 + 0.01 * k }) && !wins({ volts: 0.8 + 0.55 * k / 30 }) && !wins({ cut: 0.25 + 0.025 * k }));
+    assert.ok(wins({ clock: 1.15, volts: 1.3 }) && wins({ clock: 1.15, volts: 1.23, cut: 0.8 }) && wins({ clock: 1.2, volts: 1.35, cut: 0.9 }));
+  }
+});
+
+test('a wire: no single pull mends it, on either visit, and every way that does has room for a hand', () => {
+  const wins = i => runEngine(signal, i).passes, room = (i, k, a, b) => { let n = 0; for (let x = a; x <= b; x += 0.005) if (wins({ ...i, [k]: x })) n++; return n * 0.005; };
+  for (const turn of [0, 1]) {
+    const at = { swing: WIRE.swing, time: WIRE.time, line: lineAt(turn), gap: turn ? WIRE.gap : 0 };
+    assert.ok(!wins(at)); assert.equal(room(at, 'swing', 0.28, WIDEST) + room(at, 'time', 0.7, 2) + room(at, 'line', -0.5, 0.5) + (turn ? room(at, 'gap', 1.3, 4) : 0), 0, `visit ${turn + 1}`);
+  }
+  /* half a strength of 0.2 is 14 pixels on a phone, and 0.17 of the time 16 */
+  assert.ok(room({ line: 0, time: 1 }, 'swing', 0.28, WIDEST) > 0.19 && room({ line: 0, swing: WIRE.swing }, 'time', 0.7, 2) > 0.16 && room({ line: lineAt(0), time: 1.3 }, 'swing', 0.28, WIDEST) > 0.02);
+  assert.ok(room({ line: 0.03, time: 1, gap: 4 }, 'swing', 0.28, WIDEST) > 0.18 && room({ line: 0.09, time: 1.3, gap: 1.3 }, 'swing', 0.28, WIDEST) > 0.16);
+});
+
+test('the three thousand rows are there from first to last: the picture is the same wherever it is opened, and it says how many are new', () => {
+  for (const r of [156, 30, 110]) { const a = runEngine(rule, { rule: r, one: 1 }), b = runEngine(rule, { rule: r, one: 1, from: 40 }), end = runEngine(rule, { rule: r, one: 1, from: 3000 }); assert.deepEqual(a.picture.slice(40), b.picture.slice(0, a.picture.length - 40)); assert.equal(end.picture.length, a.picture.length); assert.equal(b.values.rows, a.values.rows); assert.equal(a.passes, a.values.rows === 3000); }
+  assert.ok(runEngine(rule, { rule: 170, one: 1 }).values.rows === 201, 'one cell that goes round the ring is back after a round');
+});
+
+test('far down the rows the page holds a part of the ring where something is still new, if any is, and stays where it is while that is everywhere', () => {
+  const home = 100, ink = (r, from, mid) => { const { fresh } = runEngine(rule, { rule: r, one: 1, from }); return fresh.slice(0, 24).reduce((s, row) => s + Array.from({ length: 34 }, (_, k) => row[(mid - 17 + k + 201) % 201]).reduce((a, b) => a + b, 0), 0) / 24 / 34; };
+  for (const r of [30, 45, 60, 110, 124, 150]) { let mid = home, moved = 0; for (let from = 0; from <= 3000; from += 100) { const next = midOf(r, 1, from, mid); if (next !== mid) moved++; mid = next; if (from) assert.ok(ink(r, from, mid) > 0.05, `rule ${r}, row ${from}`); } if ([30, 45, 150].includes(r)) assert.equal(moved, 0, `rule ${r} is new everywhere`); assert.equal(midOf(r, 1, 0, 7), home); }
+});
