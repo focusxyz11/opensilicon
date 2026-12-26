@@ -53,7 +53,7 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
   function build(t) {
     const a = find(t.address), story = storyOf(a.place, t.key, a.machine), links = linksOf(t.address, t.id), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine);
     inside.replaceChildren(el('h2', '', said.name), tellThing(story, said.line));
-    tries = story.try ? el('p', 'try') : null;
+    tries = story.try && links.tries ? el('p', 'try') : null;   // only where the picture answers it
     if (tries) { tries.append(phrase(story.try)); inside.append(tries); }
     /* what the hand can do to it comes right after what it is: a flip, or what its place says can be done, and then undone */
     doing = null;
@@ -66,7 +66,7 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
     else if (t.act && 'to' in t.act) ways.append(button('into', word('lab.closer.there'), () => onAct(t.act)));
     const made = madeLink(a.place, t.id, a.machine);
     if (made) ways.append(made);
-    for (const to of elsewhereOf(t.address, t.id, t.visit, story.try || made ? 1 : 2)) { const { address, id } = splitThing(to), b = find(address), other = part(b.place, id, values, b.machine), plain = !other.name.includes('{'), k = button('also', plain ? other.name : word(`${b.place}.rail`), () => onThing(to)); k.append(el('small', '', b.machine !== 'today' ? word(`${b.machine}.rail`) : [...(a.machine === 'today' ? [] : [word('whole.machine')]), ...(b.place === a.place || !plain ? [] : [word(`${b.place}.rail`)]), word(`lab.levels.${b.level}.name`)].join(' · '))); ways.append(k); }
+    for (const to of elsewhereOf(t.address, t.id, t.visit, tries || made ? 1 : 2)) { const { address, id } = splitThing(to), b = find(address), other = part(b.place, id, values, b.machine), plain = !other.name.includes('{'), k = button('also', plain ? other.name : word(`${b.place}.rail`), () => onThing(to)); k.append(el('small', '', b.machine !== 'today' ? word(`${b.machine}.rail`) : [...(a.machine === 'today' ? [] : [word('whole.machine')]), ...(b.place === a.place || !plain ? [] : [word(`${b.place}.rail`)]), word(`lab.levels.${b.level}.name`)].join(' · '))); ways.append(k); }
     const q = links.asks ?? t.asks;
     if (q) ways.append(button('asks-big', word(`questions.${q}.ask`), () => onAsk(q)));
     const foot = el('div', 'closer-foot');

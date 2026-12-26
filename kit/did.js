@@ -17,7 +17,7 @@ export function createDid(onPart, whole = false) {
   strip.addEventListener('keydown', k => { const by = { ArrowRight: 1, ArrowLeft: -1 }[k.key], all = [...strip.querySelectorAll('.bit:not(:disabled)')], to = by && all[all.indexOf(k.target) + by]; if (by) { k.stopPropagation(); k.preventDefault(); to?.focus(); } });
   return {
     e,
-    /* d: { ms, was, parts, says }, or { says } alone where there is no time to show, or null */
+    /* d: { ms, was, parts, says, all, strip }, as whyAt tells it, or { says } alone where there is no time to show, or null */
     tell(d) {
       if (d === now) return;
       now = d; e.hidden = !d;
@@ -25,10 +25,9 @@ export function createDid(onPart, whole = false) {
       strip.hidden = before.hidden = !d.parts; all.hidden = !d.parts || d.k === 'answers';
       why.textContent = d.says.join(' ');
       if (!d.parts) return;
-      const ms = v => (v < 9.95 ? v.toFixed(1) : String(Math.round(v)));
-      all.textContent = word('lab.why.all', { now: `${d.guess ? '≈ ' : ''}${ms(d.ms)}`, was: ms(d.was) });
+      all.textContent = d.all;
       const most = Math.max(d.ms, d.was), pc = v => `calc((100% - 8px) * ${(v / most).toFixed(4)})`, old = new Map([...strip.querySelectorAll('.bit')].map(b => [b.dataset.id, b]));
-      strip.setAttribute('aria-label', word('lab.why.strip', { ms: d.ms.toFixed(1), was: d.was.toFixed(1) }));
+      strip.setAttribute('aria-label', d.strip);
       const stop = d.parts.find(p => p.longest && p.layer) ?? d.parts.find(p => p.layer), narrow = p => p.ms / most * strip.clientWidth < p.name.length * 7 + 12;
       strip.replaceChildren(...d.parts.map(p => {
         const b = old.get(p.id) ?? el('button', 'bit');

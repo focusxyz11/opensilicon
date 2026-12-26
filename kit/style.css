@@ -1,7 +1,7 @@
 /* The frame's one type and one place for every word. The backdrop is the page's: the stage sets --sky and --edge
    from the level's style, so the set has no edge and a change of level is one continuous change. */
 
-:root { --ink: #1f232b; --quiet: #5c6068; --paper: #f5f2eb; --accent: #3b74e6; --accent-ink: #2456bd; --heat: #b83a12; --sheet: #f5f2eb; --print: #2c3038; --sky: #d8d5ce; --edge: #bdb9b0; }
+:root { --ink: #1f232b; --quiet: #5c6068; --note: #454951; --paper: #f5f2eb; --accent: #3b74e6; --accent-ink: #2456bd; --heat: #b83a12; --sheet: #f5f2eb; --print: #2c3038; --sky: #d8d5ce; --edge: #bdb9b0; }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; overflow: hidden; }
 body { font: 400 13px/1.45 Inter, system-ui, sans-serif; color: var(--ink); background: var(--sheet); -webkit-font-smoothing: antialiased; }
@@ -98,14 +98,14 @@ body.reading .page > .crossing { pointer-events: none; }
 .page-thing h4::first-letter { text-transform: uppercase; }
 .page .page-thing p { margin: 0 0 0.5em; }
 .page .page-thing p > b:first-child { font-weight: 600; }
-.page .page-thing .guessed, .page .page-also { font-size: 0.85em; color: var(--quiet); }
+.page .page-thing .guessed, .page .page-also { font-size: max(14px, 0.86em); color: var(--note); }
 .page .page-ways a { padding: 3px 0; color: var(--accent-ink); text-decoration: none; } .page .page-ways a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .page .page-does { font-weight: 500; margin-bottom: 0.4em; } .page .page-ways .big { flex-basis: 100%; margin-top: 0.2em; font: 400 1.35em/1.25 'Instrument Serif', Georgia, serif; text-wrap: balance; color: var(--print); } .page .page-ways .big:hover { color: var(--accent-ink); }
 .page .page-ways { display: flex; flex-wrap: wrap; gap: 0 1.4em; font-size: 0.88em; }
 .page-asks { margin: 1.5em 0 1.3em; }
 .page-asks p { margin: 0 0 0.2em; font-size: 0.8em; color: var(--quiet); }
 .page .page-asks button { font-weight: 500; }
-.claim .page-source, .page-end details { font-size: 0.8em; line-height: 1.6; color: var(--quiet); }
+.claim .page-source, .page-end details { font-size: max(14px, 0.86em); line-height: 1.6; color: var(--note); }
 .claim .page-source { margin-bottom: 0.7em; } .claim .page-source a { color: var(--accent-ink); text-decoration: none; } .claim .page-source a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .page-end { padding: 12vh 0 36vh; }
 .page-end summary { cursor: pointer; margin-bottom: 0.6em; }
@@ -283,7 +283,7 @@ body.tries .closer { bottom: calc(var(--controls, 200px) + 16px); }   /* over th
 .closer p { margin: 0 0 9px; text-wrap: pretty; }
 .closer .is { margin-bottom: 14px; font-size: 18px; line-height: 1.45; }
 .closer p > b:first-child { font-weight: 600; }
-.closer .guessed { font-size: 13.5px; color: var(--quiet); }
+.closer .guessed { font-size: 14px; color: var(--note); }
 .closer .try { margin-top: 14px; font-weight: 600; } .closer .try.can { color: var(--accent-ink); cursor: pointer; } .closer .try.can:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .closer button, .closer a { appearance: none; text-decoration: none; display: block; border: 0; background: none; padding: 5px 0; font: 600 15px/1.35 Inter, system-ui, sans-serif; color: var(--accent-ink); text-align: left; cursor: pointer; border-radius: 4px; }
@@ -390,6 +390,10 @@ body.reading .levels, body.reading .scale, body.reading .control, .control.none 
 .control-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
 .control-name { font-weight: 600; }
 .volts { font-variant-numeric: tabular-nums; }
+/* a number that can be pulled, on the page and in a story, is a slider too: an arrow at each side says which ways it goes; at its end the one that is closed is faint */
+.n::before, .n::after { content: ''; display: inline-block; width: 7px; height: 11px; background: currentColor; }
+.n::before { margin-right: 5px; clip-path: polygon(100% 0, 0 50%, 100% 100%); } .n::after { margin-left: 5px; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.n[data-shut="down"]::before, .n[data-shut="up"]::after { opacity: 0.2; } .n[data-shut="down"] { cursor: e-resize; } .n[data-shut="up"] { cursor: w-resize; }
 input[type=range] { appearance: none; -webkit-appearance: none; width: 100%; height: 22px; margin: 4px 0 2px; background: none; cursor: pointer; }
 input[type=range]::-webkit-slider-runnable-track { height: 2px; background: color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 1px; }
 input[type=range]::-moz-range-track { height: 2px; background: color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 1px; }
@@ -581,9 +585,10 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body.stack .label.token { font-size: 10px; }
   .stop { font-size: 13px; letter-spacing: -0.025em; padding-inline: 0; } @media (max-width: 385px) { .stop { font-size: 12px; letter-spacing: -0.045em; } }
   /* a finger needs some 40 px: what is small has that much round it, as far as nothing else stands there */
-  .track::after { inset: -24px -20px -7px; } .stop { position: relative; } .stop::before { content: ''; position: absolute; inset: 0 -3px -8px; }
+  .track::after { inset: -24px -20px -7px; } .stop { position: relative; } .stop::before { content: ''; position: absolute; inset: -2px -3px -8px; }
+  .levels .stop:nth-child(3) { left: -8px; } .levels .stop:nth-child(4) { left: 4px; }   /* two names that stood so close that they were read as one: as much room between them as between the others */
   .control input[type=range] { display: block; height: 40px; margin: -4px 0 -4px; touch-action: none; }
-  .find > button, #frame .ways a, .step, .trust, .there, .other, .read-on, .follow, .share, .judge { position: relative; } :is(.find > button, #frame .ways a, .spine-home)::before { content: ''; position: absolute; inset: -9px -8px -8px; } :is(.there, .other, .read-on, .follow, .share)::before { content: ''; position: absolute; inset: -5px -6px -6px; } :is(.step, .trust)::before { content: ''; position: absolute; inset: -11px -6px -2px; } .judge::before { content: ''; position: absolute; inset: -7px 0 -3px -30px; }
+  .find > button, #frame .ways a, .step, .trust, .there, .other, .read-on, .follow, .share, .judge { position: relative; } :is(.find > button, #frame .ways a, .spine-home)::before { content: ''; position: absolute; inset: -9px -8px -8px; } :is(.there, .other, .read-on, .follow, .share)::before { content: ''; position: absolute; inset: -9px -6px -6px; } :is(.step, .trust)::before { content: ''; position: absolute; inset: -11px -6px -2px; } .judge::before { content: ''; position: absolute; inset: -7px 0 -3px -30px; }
   .control { width: 100%; }
   /* reading on a narrow screen: the picture keeps the top of the page, the words the rest */
   .page { top: calc(36% + 44px); padding-top: 5vh; }
@@ -630,6 +635,15 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .calls { left: 16px; right: auto; top: 40px; width: calc(50% - 26px); translate: none; }
   .closer { left: calc(50% + 6px); right: 16px; top: 44px; bottom: 10px; } .closer h2 { font-size: 26px; } body.near .control { display: none; } body.tries .closer { bottom: 98px; } body.near.tries .control { display: block; } body.near.tries .race { display: none; }
   #world .veil { background: linear-gradient(to left, var(--sky) 48%, transparent 56%); }
+}
+/* and a big question there: its picture at the left, what it reads beside it, both without scrolling */
+@media (max-height: 480px) and (min-aspect-ratio: 13/10) {
+  .ask-inside > .ask-first { display: grid; grid-template-columns: minmax(0, 1fr) clamp(118px, 100vw - 616px, 176px); align-content: start; padding-top: 8px; }
+  .ask-first > * { grid-column: 1 / -1; } .ask-inside h1 { margin-bottom: 4px; font-size: 23px; } .ask-inside h1.long { font-size: 18px; } .ask-stands { margin-bottom: 2px; font-size: 15px; }
+  .ask-inside .ask-picture { grid-area: 3 / 1; width: calc(100% - 10px); margin: 0 0 0 10px; height: max(190px, 100vh - var(--foot) - 96px); min-height: 0; }
+  [data-id="nature"] .ask-picture { max-width: 600px; }   /* as wide as its rule and its rows need: any wider and it is laid out for a desk */
+  .ask-first > .ask-reads { grid-area: 3 / 2; align-self: center; width: auto; margin: 0 10px 0 12px; flex-direction: column; justify-content: center; gap: 8px; min-height: 0; text-align: left; } .ask-first > .ask-reads p { width: auto !important; min-width: 0 !important; flex: none !important; max-width: 100%; font-size: 13px; } .ask-reads b { font-size: 22px; }
+  .ask-dare { margin-top: 8px; }
 }
 @media (max-width: 900px) and (max-height: 379px) and (min-aspect-ratio: 13/10) { .control { --top: 40px; } .caption h1, body.stack:not(.whole) .caption h1, body.whole .caption h1 { font-size: 22px; } body:not(.reading) .caption { top: 34px !important; } .did { margin-top: 1px; } .did p { margin-top: 2px; font-size: 13px; line-height: 1.3; } .strip, .strip .bit { height: 18px; line-height: 18px; } }
 

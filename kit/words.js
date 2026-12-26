@@ -63,8 +63,10 @@ export function phrase(text) {
 /* the numbers of such a sentence, at the world's state: those that can be read, and those that can be pulled. onNew(e): one of the first kind says something else */
 export function fillIn(root, values, state, onNew = null) {
   root.querySelectorAll('.o').forEach(o => { const p = o.previousSibling, t = opening((p?.nodeName === 'BR' ? p.previousSibling : p)?.textContent ?? '', String(values[o.dataset.v] ?? '')); if (o.textContent !== t) { o.textContent = t; onNew?.(o); } });
-  root.querySelectorAll('.n').forEach(n => { const v = state[n.dataset.k], t = PULL[n.dataset.k].show(v, state); if (n.textContent !== t) { n.textContent = t; n.setAttribute('aria-valuenow', v); n.setAttribute('aria-valuetext', t); } });
+  root.querySelectorAll('.n').forEach(n => { const v = state[n.dataset.k], t = PULL[n.dataset.k].show(v, state); if (n.textContent !== t) { n.textContent = t; n.setAttribute('aria-valuenow', v); n.setAttribute('aria-valuetext', t); } const shut = shutAt(n.dataset.k, v); if (n.dataset.shut !== shut) n.dataset.shut = shut; });
 }
+/* the way that is closed to a number that stands at its end: down, up, or none. Its arrow there is faint, the other one stands clear (.n in kit/style.css) */
+export const shutAt = (k, v) => (pulled(k, v, -1) === v ? 'down' : pulled(k, v, 1) === v ? 'up' : '');
 
 /* the lines of a paragraph stay as they are broken now, whatever its numbers say: so a number in the hand does not run off to another line. Returns what lets them go again */
 export function holdLines(p) {
@@ -247,8 +249,10 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   function jump(address) { onLeave(); to(address); sections.get(address).focus({ preventScroll: true }); }
   page.tabIndex = -1;
 
-  /* pull a number: drag sideways, or the arrow keys */
+  /* pull a number: drag sideways, tap one of its arrows, or the arrow keys */
   let drag = null, freed = null, pulledAt = null;   // pulledAt: the paragraph or the story whose number was taken hold of last; null: it was the thing itself, in the picture
+  /* one step by a key or by a tap on its arrow; asked for the way that is closed, the open one shows itself */
+  const step = (n, by) => { const { k, shut } = n.dataset; if (shut !== (by < 0 ? 'down' : 'up')) pull(k, state[k], by); else if (!still) n.animate([{ scale: 1 }, { scale: 2 }, { scale: 1 }], { duration: 450, easing: 'ease-out', pseudoElement: shut === 'down' ? '::after' : '::before' }); };
   const pull = (k, from, by) => onPull(k, pulled(k, from, by)), standsIn = n => n.closest('.page-thing') ?? n.closest('p');
   host.addEventListener('pointerdown', e => {
     const n = e.target.closest?.('.n');
@@ -261,6 +265,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     if (p && page.contains(p)) { if (freed?.p !== p) { letLines(); freed = { p, go: holdLines(p) }; } page.scrollTop += n.getBoundingClientRect().top - top; }
   });
   addEventListener('pointermove', e => { if (drag) pull(drag.k, drag.from, Math.round((e.clientX - drag.x) / drag.each)); });
+  addEventListener('pointermove', e => { if (drag && Math.abs(e.clientX - drag.x) > 3) drag.went = true; });
+  addEventListener('pointerup', e => { if (!drag || drag.went) return; const { n } = drag, r = n.getBoundingClientRect(), at = e.clientX - r.left, by = at < (e.pointerType === 'touch' ? r.width / 2 : 16) ? -1 : at > (e.pointerType === 'touch' ? r.width / 2 : r.width - 16) ? 1 : 0; if (by) step(n, by); });
   for (const up of ['pointerup', 'pointercancel']) addEventListener(up, () => { drag = null; });
   /* the lines of its paragraph stay as they are until the hand turns to something else */
   const letLines = () => { freed?.go(); freed = null; };
@@ -270,7 +276,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     const n = e.target.closest?.('.n');
     if (!n) return;
     const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
-    if (by) { pulledAt = standsIn(n); e.preventDefault(); e.stopPropagation(); pull(n.dataset.k, state[n.dataset.k], by * (e.shiftKey ? 5 : 1)); }
+    if (by) { pulledAt = standsIn(n); e.preventDefault(); e.stopPropagation(); step(n, by * (e.shiftKey ? 5 : 1)); }
   });
   for (const [ev, on] of [['pointerover', true], ['pointerout', false], ['focusin', true], ['focusout', false]]) host.addEventListener(ev, e => { const r = e.target.closest?.('.ref'); if (r) onName(on ? r.dataset.ref : null); });
   const byWord = r => onThing(`${r.closest('.claim')?.dataset.address ?? shown.address}.${r.dataset.ref}`);
@@ -332,8 +338,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     inside.append(el('h4', '', said.name), tellThing(own, said.line));
     /* what can be done to it, there in the picture beside it, as where it is looked at (kit/closer.js) */
     const says = t.act?.says?.() ?? (t.act && ('flip' in t.act || 'digit' in t.act) ? word('lab.closer.flip') : null), does = says && button('page-does', says, () => { pulledAt = e; onAct(t.act); });
-    const { asks, tries } = linksOf(t.address, t.id), here = !tries || a.machine === 'today' || tries === 'answers' || tries in changes(a.machine) || sliderAt(t.address) === tries;
-    if (own.try && here) { const p = el('p'); p.append(phrase(own.try), ...(tries ? [' ', phrase(`{${tries}}`)] : [])); inside.append(p); }   // with the number to pull, where beside the picture the slider stands
+    const { asks, tries } = linksOf(t.address, t.id), here = !!tries && (a.machine === 'today' || tries === 'answers' || tries in changes(a.machine) || sliderAt(t.address) === tries);
+    if (own.try && here) { const p = el('p'); p.append(phrase(own.try), ' ', phrase(`{${tries}}`)); inside.append(p); }   // with the number to pull, where beside the picture the slider stands
     if (does) inside.append(does);
     for (const to of elsewhereOf(t.address, t.id, visit)) { const { address, id } = splitThing(to), b = find(address), name = part(b.place, id, {}, b.machine).name; ways.append(button('', name.includes('{') ? whereabouts(b) : `${name}, ${whereabouts(b)}`, () => onThing(to))); }
     const made = madeLink(a.place, t.id, a.machine);

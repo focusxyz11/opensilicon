@@ -946,7 +946,7 @@ function tick(now) {
   /* and while a question is open, a small sight of it at the foot of that page (kit/question.js) */
   const sight = ask > 0 ? sightAt(W, H) : null, page = plate ? [0, 0, W, H].map((v, i) => mix(v, plate[i], read)) : [0, 0, W, H], cut = plate || sight ? page.map((v, i) => mix(v, sight?.[i] ?? 0, gone)) : null;
   world.style.clipPath = cut ? `inset(${cut[1].toFixed(1)}px ${(W - cut[2]).toFixed(1)}px ${(H - cut[3]).toFixed(1)}px ${cut[0].toFixed(1)}px round ${(6 * Math.max(W > 900 ? read : 0, gone)).toFixed(1)}px)` : '';
-  const near = V('near'), led = close ? linksOf(close.address, close.id).tries : null, tries = !aim.made || led === 'answers' || led in changes(MACHINES[aim.made].id) ? led : null;
+  const near = V('near'), led = (close && linksOf(close.address, close.id).tries) ?? null, tries = !aim.made || led === 'answers' || (led && led === sliderAt(close.address)) || led in changes(MACHINES[aim.made].id) ? led : null;
   document.body.style.setProperty('--near', near.toFixed(3));
   document.body.classList.toggle('near', near > 0.45);
   document.body.classList.toggle('tries', !!tries);

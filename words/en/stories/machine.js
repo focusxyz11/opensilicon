@@ -12,7 +12,7 @@ const cooler = {
   size: 'With the board under it, {boardHigh} tall.',
   now: 'It carries off {carried}.',
   without: 'The silicon alone goes from {atWork}, warm at work, to too hot in {lasts}.',
-  try: 'Take it off, and read what it does now. Do more answers change that?',
+  try: 'With it off, does it matter how much you ask for?',
   guess: 'How the fins are cut.'
 };
 export default {
@@ -40,7 +40,6 @@ export default {
     is: 'Twelve pairs, one fan behind the other. All their air goes through [[the coolers|cooler]].',
     now: 'They push {boxAir} of air a second through the box, and it goes out {airWarmer} warmer.',
     without: 'The coolers would soon be as hot as what they stand on. Whoever exchanges a pair has half a minute.',
-    try: 'Ask for more answers. How much warmer does the air get?',
     guess: 'How the pairs are stacked, and that they always turn as fast.'
   },
   board: {
