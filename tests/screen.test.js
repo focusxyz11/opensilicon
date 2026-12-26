@@ -6,6 +6,7 @@
 
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { FITS } from '../engines/wait.js';
 import { serve } from './serve.mjs';
 import { open, texts } from './screen.mjs';
 import { ADDRESSES, FOLLOWED, MADE, QUESTIONS, asksOf, isLong, find } from '../lab/atlas.js';
@@ -158,6 +159,35 @@ test('the picture on the page is the picture itself: its knob is pulled beside t
       await page.close();
     }
   } finally { server.close(); }
+  assert.deepEqual(wrong, []);
+});
+
+test('a phone on its side has the picture at the left and the words at the right; a note moves neither; answers that came along are said, and a world that is not real is drawn at the scale of the real one', { skip }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 844, height: 390 } }), wrong = [];
+  page.on('pageerror', e => wrong.push(e.message));
+  const rests = async (frames = 45) => { const n = await page.evaluate(() => window.__lab.frames); await page.waitForFunction(k => window.__lab.frames >= k, n + frames, { timeout: 60000 }); };
+  const at = i => page.evaluate(i => { const box = q => { const r = document.querySelector(q).getBoundingClientRect(); return { x: r.x, y: r.y, end: r.bottom, right: r.right }; }, l = window.__lab, c = l.stack.cornersOf(i).map(p => l.project(...p)); return { left: c[0][0], right: c[1][0], words: box('.caption'), control: box('.control'), names: [...document.querySelectorAll('.spine-name')].map(e => e.getBoundingClientRect().y) }; }, i);
+  try {
+    await page.goto(`${server.url}?batch=1#stack`);
+    await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 90000 });
+    await page.evaluate(() => { window.__lab.stage.render = () => {}; window.__lab.be('whole/stack'); }); await rests();
+    const pile = await at(4); if (pile.right - pile.left < 180 || pile.right > pile.words.x) wrong.push(`the pile reaches from ${pile.left} to ${pile.right}, the words begin at ${pile.words.x}`);
+    if (pile.names.some((y, i) => i && y - pile.names[i - 1] < 24)) wrong.push('its names lie on each other');
+    await page.evaluate(() => window.__lab.be('machine/stack')); await rests();
+    const a = await at(1); if (a.right - a.left < 300 || a.right > a.words.x || a.words.end > a.control.y) wrong.push(`the plate reaches from ${a.left} to ${a.right}, the words end at ${a.words.end}, the slider begins at ${a.control.y}`);
+    /* what is guessed lies over the picture, and goes with a press beside it */
+    await page.setViewportSize({ width: 1280, height: 800 }); await page.evaluate(() => window.__lab.be('package/stack')); await rests();
+    const b = await at(2); await page.click('.trust'); await rests(); const c = await at(2); await page.mouse.click(1100, 200); await rests(10);
+    if (Math.abs(b.left - c.left) > 1 || Math.abs(b.right - c.right) > 1) wrong.push('the note about what is guessed moves the picture');
+    if (await page.evaluate(() => document.querySelector('.keeps').classList.contains('on'))) wrong.push('the note stays after a press beside it');
+    await page.evaluate(n => window.__lab.pull('answers', n), FITS); await rests(10);
+    if (!(await page.textContent('.trouble')).includes(FITS)) wrong.push('nobody says how many answers are asked for');
+    await page.click('.fewer'); if (await page.evaluate(() => window.__lab.set.answers) !== 1) wrong.push('the answers are not put back');
+    await page.evaluate(() => { window.__lab.pull('bits', 2); window.__lab.be('mind/stack'); }); await rests(10);
+    const long = () => page.evaluate(() => { const r = document.querySelector('.run.changed'); return { v: +r.querySelector('output').textContent.replace(/[^\d.]/g, ''), long: +r.querySelector('i').style.scale.split(' ')[0] }; }), real = await long();
+    await page.evaluate(() => document.querySelector('.why').click()); await rests(20); const not = await long();
+    if (not.v > real.v && not.long < real.long) wrong.push(`${not.v} has a shorter line than ${real.v}`);
+  } finally { await page.close(); server.close(); }
   assert.deepEqual(wrong, []);
 });
 
