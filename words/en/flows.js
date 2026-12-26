@@ -37,7 +37,7 @@ export default {
       lead: 'Nothing is fetched. A word goes from chip to chip.',
       body: [
         'Every machine before this one does the same thing over and over: it fetches a number from the memory, uses it, and fetches the next. But why fetch at all? What the mind has learned does not change while it speaks. So let it lie still, right among the adders, and let what is being worked out pass by.',
-        'That is this machine. The mind lies on the chips themselves, each of its layers in a group of its own, and a word goes from group to group until it is written. With {answers} asked for, whoever finds room gets {eachFlows} words a second. In today\'s machine it would be {eachToday}.',
+        'That is this machine. The mind lies on the chips themselves, each of its layers in a group of its own, and a word goes from group to group until it is written. With {answers} asked for, each that finds room gets {eachFlows} words a second. In today\'s machine it would be {eachToday}.',
         'Now the price. A chip holds only {flowHolds}, so one mind takes {flowLeast} at the least. A word is only ever in one place, so most of them wait while few people ask: just now {flowWaits}, on average. They are switched on all the same, and all of them have to be paid for. A word takes {takesFlows} here, and {takesToday} in today\'s machine. A million words cost {costFlows}, and there {costToday}.',
         'The more people ask, the better it gets, for then there is a word at every step of the way. But what each answer has said has to lie on the chips as well, and beside the mind there is hardly any room. No road and no slow switch ends this machine. It ends when there is too little to do, or no place to put it.',
         'Machines like this are built, and used every day. One wrote about {rowWords} words a second for a single reader, with a mind twice as large as ours. From that one we worked out how fast ours would be. The next of its kind was measured with a mind of just our size, and wrote far more, {nextWords}. Its chips hold twice as much, and packages of another kind help it. How much each of that does, nobody has said.'
@@ -117,7 +117,7 @@ export default {
       lead: 'Still on, unless both. It does not know where its numbers come from.',
       body: [
         'A gate looks at its [[two wires|inputs]] and decides, [[one way or the other|out]]. Whether a number came from far away or from right beside it is all the same to it.',
-        'It is not the gates that make this machine quick. It is that they never have to be waited for with empty hands, as long as there is something to work out.'
+        'This machine is quick, and not by its gates. They simply never wait for a number to be fetched, as long as there is something to work out.'
       ],
       asks: ['What does a switch have to be like here?', 'How does a gate work?'],
       keeps: 'What the gate decides.',
@@ -138,7 +138,7 @@ export default {
       name: 'One recipe again',
       lead: 'Here the same silicon remembers and adds.',
       body: [
-        'In the two machines that brought them together, memory and adders came from two recipes, one made to keep and one made to hurry. Here both are cooked in the same [[silicon]], with the same few [[guests|other]].',
+        'With adders beneath, memory and adders came from two recipes, one made to keep and one made to hurry. Here both are cooked in the same [[silicon]], with the same few [[guests|other]].',
         'Memory of this kind is made of ordinary switches that hold each other in place. It answers at once and need not be written anew all the time. But several of them have to stand together for a single digit, and that is why so little fits.'
       ],
       asks: ['And what is all this for?', 'What did two recipes do?'],
