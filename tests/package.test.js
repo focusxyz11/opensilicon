@@ -10,6 +10,7 @@ import { createBoxes } from '../kit/boxes.js';
 import { styleAt } from '../kit/styles.js';
 import { weightsAt } from '../kit/levels.js';
 import { CHIP, NEAR, STACK, FLOORS, PLACES, UNDER, BOARD, FLOOR, TOP, ROAD_LONG, missing } from '../places/package/size.js';
+import { restAt } from '../places/lift/index.js';
 import { createPackage, wayAt, FRAMES } from '../places/package/index.js';
 import { DIE, VIEW } from '../places/chip/size.js';
 import { focusAt, poseAt } from '../places/chip/index.js';
@@ -51,7 +52,7 @@ test('a stack can be taken off and put back, and what is left is said', () => {
   on.act.do(); at(0);
   const off = place.pick(...down(p.x, p.z), V);
   assert.ok(off.boxes[0][3] > on.boxes[0][3] + 1e6, 'it stands higher');
-  assert.match(off.line, /^What is left: 4 stacks, 64 GB, and a road of 1\.8/);
+  assert.match(off.line, /^What is left: 4 stacks, 64 GB, and, of the road, 1\.8 of 2\.3 TB/);
   place.pick(...down(PLACES[0].x, PLACES[0].z), V).act.do(); at(0);
   assert.match(place.pick(...down(p.x, p.z), V).line, /48 GB.*too little/i);
   off.act.do(); at(0);
@@ -111,6 +112,31 @@ test('at the cut each thin chip is there, its way to the chip lights up, and the
   const wires = road => { at(0, 1, { set: { road } }); at(0, 1, { set: { road } }); let n = 0; for (let y = FLOOR; y > FLOOR - UNDER.thick; y -= 1e3) if (place.pick(...front(-CHIP.wide / 2 - NEAR / 2, y), V)?.id === 'road') n++; return n; };
   const few = wires(ROAD), many = wires(22);
   assert.ok(few > 0 && many > 3 * few, `${few}, then ${many}`);
+});
+
+test('a stack pulled apart at the cut is a look, and says if: the machine keeps what it holds, and who goes on finds it closed', () => {
+  const { place, at } = made(), said = () => place.labels().find(l => l.id === 'left' && l.w > 0)?.text, set = { road: ROAD, stacks: STACKS }, pulled = [], see = (level = 1, more = {}) => { at(0, level, { set, pull: (...a) => pulled.push(a), ...more }); }, open = () => { place.pick(...front(-CHIP.wide / 2 - NEAR - 0.1e6, (FLOORS[5][0] + FLOORS[5][1]) / 2), V).act.do(); see(); assert.match(said(), /^Cut here in every stack: 40 GB/); };
+  see(); open(); assert.equal(place.values().holds, '80 GB'); assert.deepEqual(pulled, []);
+  see(0); see(); assert.equal(said(), undefined, 'another level');
+  open(); see(1, { into: 0.4 }); see(); assert.equal(said(), undefined, 'gone to the stack');
+  set.road = 12; see(); open(); set.road = ROAD; see(); assert.equal(said(), undefined, 'all is put back');
+});
+
+test('a stack that is off rests near by, in the free room of the page, and hides nothing; on a small page the package lies in the middle of that room', () => {
+  for (const [W, H] of [[1440, 900], [1100, 800], [390, 844]]) {
+    const small = W < 900, unit = Math.min(H / 1.12, W / 1.624), room = small ? [36, 142, W - 18, 350] : [255, 172, W - 170, H - 346], { at } = made(), v = at(0, 0, { small, size: [W, H], unit, room, wider: 1.05 });
+    const span = v.span * 1.05, center = [v.center[0], v.center[1] - v.span * 0.085 * Math.max(1, 1.6 * H / W), v.center[2]], eye = { ...v, span, center, aside: [0, 0.015] }, on = p => { const q = p.map((c, k) => c - center[k]), u = q[0] * Math.sin(v.turn) + q[2] * Math.cos(v.turn), k = unit / span; return [W / 2 + (q[0] * Math.cos(v.turn) - q[2] * Math.sin(v.turn)) * k, H * 0.515 - (q[1] * Math.cos(v.tilt) - u * Math.sin(v.tilt)) * k]; };
+    if (small) { const [x, y] = on([0, BOARD.top, 0]); assert.ok(Math.abs(x - (room[0] + room[2]) / 2) < 2 && Math.abs(y - (room[1] + room[3]) / 2) < 2, `${x}, ${y}`); }
+    const others = [];
+    for (const p of PLACES.filter(p => !p.blank).slice(0, 3)) {
+      const spot = restAt([p.x, p.z], others, eye, { size: [W, H], unit, room: small ? [36, 100, W - 4, 350] : [280, 128, W - 14, H - 346] }), [x, y] = on([spot[0], 8e6, spot[1]]);
+      assert.ok(x > (small ? 60 : 320) && x < W && y > 100 && y < room[3], `${W}: ${x}, ${y}`);
+      assert.ok(PLACES.every(q => Math.abs(q.x - spot[0]) >= STACK.side / 2 || Math.abs(q.z - spot[1]) >= STACK.side / 2), 'over the middle of no place');
+      for (const o of others) assert.ok(Math.abs(o[0] - spot[0]) > STACK.side || Math.abs(o[1] - spot[1]) > STACK.side);
+      others.push(spot);
+    }
+    const free = [CHIP.wide * 2, 0]; assert.deepEqual(restAt(free, [], eye, null), free, 'where it hides nothing it stays under the hand');
+  }
 });
 
 test('the way down to the chip is one movement: no cut, and it ends where the chip begins', () => {
