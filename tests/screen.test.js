@@ -171,9 +171,9 @@ test('on a phone whose browser keeps its bars the picture has its size, no words
         const box = q => document.querySelector(q).getBoundingClientRect(), l = window.__lab, c = l.stack.cornersOf(i).map(p => l.project(...p));
         return { wide: c[1][0] - c[0][0], high: Math.min(c[0][1], c[1][1]), title: Math.round(box('.caption h1').y), ask: box('.big-ask').bottom, words: box('.caption').y, ends: box('.caption').bottom, control: box('.control').y };
       }, i);
-      for (const [i, id] of [[0, 'mind'], [2, 'package'], [3, 'chip'], [7, 'atom']]) {
+      for (const [i, id] of [[2, 'package'], [0, 'mind'], [3, 'chip'], [7, 'atom']]) {
         await page.evaluate(a => window.__lab.be(a), `${id}/stack`);
-        await page.waitForTimeout(900);
+        await page.waitForTimeout(id === 'package' ? 2400 : 900);   // once a layer has been seen, somebody comes to stand beside the Mind
         const a = await at(i);
         if (a.wide < width * (width === 390 ? 0.55 : 0.4)) wrong.push(`${size}, ${id}: its plate is ${Math.round(a.wide)} px wide`);
         if (a.ask > a.high + 2 || a.words < a.high + 40) wrong.push(`${size}, ${id}: words lie on the picture`);
