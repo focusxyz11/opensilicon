@@ -6,7 +6,7 @@ export default {
   rail: 'Chip',
   line: 'many blocks on one piece of silicon',
   takes: { much: '{busy}', of: 'of its adders at work' },
-  changed: { much: '{busy}', of: 'of the adders left, at work' },
+  changed: { much: '{busy}', of: 'at work, of the adders it still has' },
   down: 'One of its thousands of blocks',
   levels: {
     stack: {
@@ -14,9 +14,9 @@ export default {
       lead: 'Cream remembers. Grey could add, and waits. Blue is at work.',
       body: [
         'A new town is not drawn house by house. A few plans are made, and each is built again and again. A chip is planned like that, for nobody could draw {transistors} switches one by one. Its houses are a few kinds of [[block|blocks]]. Some of them make a core, a small machine of its own, and that is copied {cores} times.',
-        'Why so many? For one word of an answer {wordSums} sums have to be done, far too many for a single [[adder|logic]]. So every core of today’s chip is full of them, with only a little [[memory]] in between. Most numbers come in over [[the edge|io]]. They are [[the orange dots|coming]], and the adders wait for them. Now {busy} of them are at work.',
-        'Why not keep more of the numbers here? What lies on the chip does not have to come in again for every word. But the chip is full, and memory takes the place of adders. Now it is {keeps}, and by our guess {leftNow} of the adders still have their place. So one package writes {allNow} words a second, with {answers} at once.',
-        'It can never gain much, for the mind, all that the AI has learned, is {mindSize}. The rest still comes over the edge. It would take {chipsNow} such chips to hold everything. Some people do build with many chips.'
+        'Why so many? For one word of an answer {wordSums} sums have to be done, far too many for a single [[adder|logic]]. So every core is built full of them, with only a little [[memory]] in between. Most numbers come in over [[the edge|io]]. They are [[the orange dots|coming]], and the adders wait for them. Now {busy} of them are at work.',
+        'Why not keep more of the numbers here? What lies on the chip does not have to come in again for every word. But the chip is full, and memory takes the place of adders. Now it is {keeps}, and by our guess {leftNow} of the adders still have their place. One package now writes {allNow} words a second, with {answers} at once.',
+        'It can never gain much. The mind, all that the AI has learned, is {mindSize}, and the rest still comes over the edge. It would take {chipsNow} such chips to hold everything. Some people do build with many chips.'
       ],
       turn: 'Fill the chip with memory, now {keeps}. Does anybody miss the adders? Then ask for more answers, now {answers}, and look again.',
       asks: [
@@ -137,13 +137,13 @@ export default {
   },
   pull: { apart: 'Pull the skin apart', shut: 'Let it shut' },
   trip: {
-    took: '{mm} mm · {ticks} · energy: {adds}, {all} so far',
+    took: '{mm} mm · {ticks} · the energy of {adds}',
     tick: '1 tick',
     ticks: '{n} ticks',
     add: '1 add',
     adds: '{n} adds',
     none: 'Nothing spent yet',
-    sofar: 'So far: {way} adds on the way, {adding} on adding',
+    sofar: 'All trips: {way} adds for the way, {adding} for adding',
     go: '{mm} mm from the number: {ticks}, and as much energy as {adds}. Click, and it goes there.',
     off: 'Click, and the number turns off at the next station.',
     here: 'The number is here.',

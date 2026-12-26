@@ -13,7 +13,7 @@ export default {
         'Nobody walks to the warehouse for every screw: a box of them stands on the workbench. A block is that workbench, [[an adder|adder]] with a little [[memory]] beside it.',
         'A number from the warehouse, outside the chip, costs as much energy as {dram} adds. From here, by [[the road|road]], it is about {sram}: far less, and still much more than the work.',
         'But a number is not used up like a screw. Every answer needs the same numbers of the mind. So let each run past a second adder. With sixteen at one memory, and enough answers for all, a sum takes {adderSame} of the energy it takes with one.',
-        'With a single answer, though, only the first adder has any use for it. With one answer more than there are adders, the memory is read again just for that one. With {serves} here and {answers}, {idleNow} have to wait on average.',
+        'With a single answer, though, only the first adder has any use for it. And with seventeen answers for sixteen adders, the memory is read again for the last one alone. Adders that wait now, on average: {idleNow}.',
         "And today's whole machine? Most of its energy goes into the long road from outside, and waiting with everything switched on. Only when many answers share that road does this block count. As it is built, its sums and their fetching are {blockPart} of the energy of a word with {answers}, and {blockMost} with as many as fit. With sixteen adders at each memory that is only {blockBest}."
       ],
       turn: 'Put more adders at one memory, now {serves}. Then ask for more answers, now {answers}. When does nobody wait?',
@@ -106,7 +106,9 @@ export default {
     one: 'one number: {n}',
     other: 'the other: {n}',
     answer: 'the answer: {n}',
-    carry: 'the carry'
+    carry: 'the carry',
+    adders: 'adders',
+    heat: { memory: 'memory: {near} of the heat', logic: 'logic: {adds}', away: 'trips outside: {away}' }
   },
   waiting: {
     adders: 'the adders wait for numbers',

@@ -243,7 +243,7 @@ export function createTrip(stage, kit) {
   const spotsOf = () => Object.entries(things()).map(([id, boxes]) => { const a = around(boxes); return { id, name: id === 'number' ? 'trip' : ['station', 'memory'].includes(id) ? undefined : id, boxes, at: [0, 2, 4].map(k => (a[k] + a[k + 1]) / 2), act: null, now: id === 'number' ? itsBits : undefined }; });
 
   const sofar = () => spent.way + (going ? runEngine(trip, { far: Math.min(going.cost.far, Math.floor(ticks) * STRETCH), supply }).values.energy : 0);
-  const took = c => word('chip.trip.took', { ...inWords({ ...c, ...runEngine(trip, { far: c.far, supply }).values }), all: adds(sofar() + spent.adds) });
+  const took = c => word('chip.trip.took', inWords({ ...c, ...runEngine(trip, { far: c.far, supply }).values }));
   /* each name stands on open ground, and a line leads to what it names; tight: a lane has no room for both */
   function labels() {
     if (shown < 1) return [];
