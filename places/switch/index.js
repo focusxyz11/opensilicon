@@ -73,7 +73,7 @@ export function createSwitch(stage, kit) {
   /* the hill of Idea: a paper slab whose top is the energy an electron needs at each place
      along the current; dashed, how it stands with the gate off; and the gate, now a block that presses it down */
   const XS = Array.from({ length: 129 }, (_, i) => -80 + i * 1.25);
-  const slab = marks.profile(group, XS, SLAB), offLine = marks.line(group, XS, 0.16, 0.1, i => i % 5 < 3), plunger = marks.block(group);
+  const slab = marks.profile(group, XS, SLAB), offLine = marks.line(group, XS, 0.26, 0.1, i => i % 6 < 4), plunger = marks.block(group);
 
   /* Idea has no size, so the source and the drain are given room: beyond the gate, lengths are drawn 1.9 times */
   const wide = x => Math.sign(x) * (Math.abs(x) <= geo.reach ? Math.abs(x) : geo.reach + (Math.abs(x) - geo.reach) * 1.9);
@@ -179,7 +179,7 @@ export function createSwitch(stage, kit) {
     }
     /* where the level shows what flows, the gate is bright while it is on and dull while it is off */
     const gate = meshes.gate.material, flows = style.glow * (1 - smooth(0, 0.6, melt));
-    gate.color.lerp(col.set('#8fa3cf'), 0.75 * flows * (1 - state.on));
+    gate.color.lerp(col.set('#c2c6cf'), 0.92 * flows * (1 - state.on));
     gate.emissive.set(ACCENT);
     gate.emissiveIntensity = 0.5 * flows * state.on;
     /* and the sheets light up with the colour of what flows through them, as strongly as the gate lets it flow */
@@ -276,9 +276,10 @@ export function createSwitch(stage, kit) {
     })() });
     return lists.all;
   };
+  /* at Idea the gate is met wherever it goes, down or up: so a second click at the same spot lifts it again */
   function pick(o, d, level, v) {
     const flip = { flip: 0 };
-    if (level > 2.5) { const hit = firstHit(o, d, [pressing(), [-46, 46, 8, crest + 4, -SLAB, 2]]); return hit ? { ...part('switch', hit.i ? 'hill' : 'gate', v), boxes: [], act: tip } : null; }
+    if (level > 2.5) { const hit = firstHit(o, d, [[...pressing().slice(0, 3), hillY(0, HILL_OFF, 1) + 16.4, -SLAB, 12 - SLAB], [-46, 46, 8, crest + 4, -SLAB, 2]]); return hit ? { ...part('switch', hit.i ? 'hill' : 'gate', v), boxes: [], act: tip } : null; }
     const list = listAt(level), hit = firstHit(o, d, list);
     if (!hit) return null;
     const b = list[hit.i], mid = (b[0] + b[1]) / 2, ours = Math.abs(mid) < SIZE.gatePitch && Math.abs((b[4] + Math.min(b[5], SIZE.sheetWidth / 2)) / 2) < SIZE.rowPitch / 2;
