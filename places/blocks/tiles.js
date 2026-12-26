@@ -8,7 +8,7 @@ import { createRunners } from './runners.js';
 import { DIE } from '../chip/size.js';
 import { onLevel } from '../../kit/touch.js';
 import { part } from '../../words/index.js';
-import { middle, mix, smooth } from '../stack/parts.js';
+import { middle, mix, smooth, within } from '../stack/parts.js';
 
 const KIND = { logic: 'copper', memory: 'contact', io: 'coat', other: 'doped' }, TONE = { logic: 0.5, memory: 0.8, io: 1.6, other: 1.25 };
 
@@ -26,6 +26,7 @@ export function createTiles(stage, on, kit, top) {
     const list = BLOCKS.filter(b => b[4] === kind), look = looks[kind] = kit.copy(name);
     look.transparent = true;
     const m = meshes[kind] = kit.mesh(group, list.length, look, false);
+    m.renderOrder = -0.5;
     list.forEach((b, i) => {
       const g = hash(b[0] / 100, b[2] / 100, 9), h = hash(b[0] / 100, b[2] / 100, 10);
       m.setColorAt(i, tone.setRGB(0.62 + 0.5 * g, 0.66 + 0.46 * (0.6 * g + 0.4 * h), 0.66 + 0.6 * (0.45 * g + 0.55 * h)));
@@ -42,6 +43,11 @@ export function createTiles(stage, on, kit, top) {
     const v = { logic: job.adds, memory: job.near, io: job.away, other: 0 };
     for (const [kind, m] of Object.entries(meshes)) { const h = (v[kind] / 100) ** 0.75; kit.warm(m, () => h); }
   }
+  /* the smallest block at a place */
+  const blockAt = (x, z) => BLOCKS.filter(b => x > b[0] && x < b[1] && z > b[2] && z < b[3]).sort((a, b) => b[5] - a[5])[0];
+  let wideAt = 0, widest = null;
+  /* what is seen of a block from by the top wires, in a view `span` wide */
+  const seen = (b, span) => { const far = span * 0.7; return within(up(boxOf(b)), [-far, far, -1e9, 1e9, -far, far]); };
   return {
     group,
     /* where the name of a kind stands, and where each kind lies (kit/things.js) */
@@ -51,7 +57,7 @@ export function createTiles(stage, on, kit, top) {
     pick(o, d, span, v) {
       const y = group.position.y + top - 800, p = onLevel(o, d, y), half = DIE.side / 2;
       if (!p || Math.max(Math.abs(p[0]), Math.abs(p[2])) > half) return null;
-      let b = BLOCKS.filter(b => p[0] > b[0] && p[0] < b[1] && p[2] > b[2] && p[2] < b[3]).sort((a, b) => b[5] - a[5])[0];
+      let b = blockAt(p[0], p[2]);
       if (!b) return null;
       /* in a lane inside a core nothing lies: what is meant is the part beside it, not the whole core with its memory */
       if (b[4] === 'logic' && b[5] < 2) { const away = q => Math.max(q[0] - p[0], p[0] - q[1], 0) + Math.max(q[2] - p[2], p[2] - q[3], 0); b = PARTS.reduce((a, q) => (away(q) < away(a) ? q : a)); }
@@ -59,6 +65,14 @@ export function createTiles(stage, on, kit, top) {
       const cx = (b[0] + b[1]) / 2, cz = (b[2] + b[3]) / 2, w = span * 0.0022, h = span * 0.002, up = y + h, far = b[4] === 'io', fetched = far || b[4] === 'memory', edge = far ? Math.sign(cx) * half : cx;
       const way = fetched ? [[Math.min(0, edge), Math.max(0, edge), up, up + h, cz - w, cz + w], [-w, w, up, up + h, Math.min(0, cz) - w, Math.max(0, cz) + w]] : [];
       return { ...part('blocks', v.followed && b[4] !== 'other' ? `${b[4]}Heat` : b[4], v), boxes: [[b[0], b[1], y, y + h * 0.6, b[2], b[3]], ...way] };
+    },
+    /* the same from by the top wires, where all the blocks lie far below. None is lit, for each is as wide as the picture */
+    below(o, d, span, v) { const p = onLevel(o, d, group.position.y + top - 800), b = p && blockAt(p[0], p[2]), box = b && seen(b, span); return box ? { ...part('topwires', 'below', v), boxes: [], whole: [box] } : null; },
+    ground(span) {
+      /* the one of which most is seen, with no smaller one on it */
+      if (wideAt !== span) { wideAt = span; widest = BLOCKS.map(b => ({ b, q: seen(b, span) })).filter(({ b, q }) => q && !BLOCKS.some(c => c[5] > b[5] && c[0] > b[0] && c[1] < b[1] && c[2] > b[2] && c[3] < b[3])).map(({ b, q }) => ({ b, room: (q[1] - q[0]) * (q[5] - q[4]) })).reduce((a, c) => (c.room > a.room ? c : a)).b; }
+      const boxes = [seen(widest, span)];
+      return { id: 'below', name: null, boxes, at: middle(boxes) };
     },
     /* sunk: how far the wiring round the piece has gone down, 0 to 1; ours: how alive this chip is; rest: how far one adder
        has taken its place, over ground, the plate's look, and before sky */

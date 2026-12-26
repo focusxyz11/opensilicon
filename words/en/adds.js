@@ -42,7 +42,7 @@ export default {
         'It is the same with energy. A word takes {takesAdds} here and {takesToday} there. A short way costs less than a long one, and a word that is soon done keeps the machine awake for less long. But what today\'s machine has brought over its road once serves all its answers. Here every answer reads everything again.',
         'So neither is the better machine. It depends on what you ask of it, and also on what you count: for a while the faster one is the one that takes more.'
       ],
-      turn: 'Pull {answers} up until both take the same energy. Then on, until both write as fast. How far apart are the two?',
+      turn: 'Ask for more answers, now {answers}, until both take the same energy. Then on, until both write as fast. How far apart are the two?',
       asks: [
         'What moved into the memory?',
         'Why can it not simply add faster?',
@@ -117,8 +117,8 @@ export default {
       name: 'No road at all',
       lead: 'A row stays open until it is used up. One number leaves.',
       body: [
-        'A whole row of [[the bank|memory]] opens at once, as it always did. Before, nearly all of it was closed again unused, because only a sip of it fits on the road. Now it stays open, and its numbers fall {abreast} at a time into [[small calculators|adders]] a hair away.',
-        'The first {abreast} multiply: each takes a number from the row and one from [[a small store|store]] that all the banks share. The others add, two by two, until one number is left, and that one goes onto [[the running total|total]].',
+        'A whole row of [[the bank|memory]] opens at once, as it always did. Before, nearly all of it was closed again unused, because only a sip of it fits on the road. Now it stays open, and its numbers fall {abreast} at a time into [[the adders|adders]] a hair away.',
+        'The first {abreast} multiply: each takes a number from the row and one from [[the shelf|store]], a little quick memory that all the banks share. The others add, two by two, until one number is left, and that one goes onto [[the running total|total]].',
         'So it goes on, bite after bite, until the row is used up. Only then does a number leave: one, for {rowHolds} that were read.'
       ],
       turn: 'Count what goes in and what comes out.',
@@ -164,7 +164,7 @@ export default {
   labels: {
     package: { memory: 'memory at work', road: 'a quiet road', rest: 'the big chip' },
     chip: { hands: 'its adders', io: 'the way out', banks: 'one bank' },
-    blocks: { memory: 'memory', adders: 'its adders', row: 'the open row', store: 'the shared store', total: 'the total', answer: 'one number' },
+    blocks: { memory: 'memory', adders: 'its adders', row: 'the open row', store: 'the shelf', total: 'the total', answer: 'one number' },
     switch: slow.labels
   },
   parts: {
@@ -183,12 +183,12 @@ export default {
     blocks: {
       memory: { name: 'one bank of memory', line: 'One row opens at a time, all of it at once, and stays open until it is used up.' },
       adders: { name: 'its adders', line: 'The first {abreast} multiply. The others add, two by two, until one number is left.' },
-      store: { name: 'a small store', line: 'The other number of every pair. All the banks share it.' },
+      store: { name: 'the shelf', line: 'The other number of every pair. All the banks share it.' },
       total: { name: 'the running total', line: 'Every bite is added to it, until the row is used up.' },
       answer: { name: 'one number', line: 'The only one that leaves, for {rowHolds} read.' },
       gate: { name: 'a few gates', line: 'An adder here is made of the same gates as anywhere.' },
       row: { name: 'the open row', line: 'Click here to use {n} numbers of it. That takes {ns} ns.' },
-      times: { name: '{abreast} small calculators', line: 'Each multiplies a pair. Click to stop time and take one bite.' },
+      times: { name: '{abreast} multipliers', line: 'Each multiplies a pair. Click to stop time and take one bite.' },
       adder: { name: 'an adder', line: 'Makes two numbers into one.' },
       time: { name: 'the time of this row', line: 'Grey: it opens, it closes. Blue: the adders work, {share}% of {ns} ns.' }
     },

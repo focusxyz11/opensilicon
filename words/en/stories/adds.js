@@ -72,12 +72,12 @@ export default {
       without: 'What comes from the memory would have nothing to be multiplied by.'
     },
     times: {
-      is: 'They stand side by side. Each takes one number from [[the open row|row]] and one from [[the store|store]].',
+      is: 'They stand side by side. Each takes one number from [[the open row|row]] and one from [[the shelf|store]].',
       now: 'They are done with a bite every nanosecond. While a row opens or closes they stand idle.',
       without: 'Adding alone is not enough. What a mind has learned says how much each number counts.'
     },
     adder: {
-      is: 'It takes two numbers and makes them one. The first row of them takes what [[the small calculators|times]] made, and the last one hands on to [[the total|total]].',
+      is: 'It takes two numbers and makes them one. The first row of them takes what [[the multipliers|times]] made, and the last one hands on to [[the total|total]].',
       now: 'They all work together, for {rowShare} of the time that a whole row takes.',
       without: 'All {abreast} results of a bite would have to leave, and there is no road for that.'
     },
@@ -91,7 +91,7 @@ export default {
       now: 'Grey, it opens or closes, and [[the adders|adder]] wait. Blue, they work, for {share}% of {ns} ns.'
     },
     adders: {
-      is: 'First {abreast} small calculators that multiply. Behind them adders that make two into one, and again, until one number is left for [[the total|total]].',
+      is: 'First {abreast} [[multipliers|times]]. Behind them adders that make two into one, and again, until one number is left for [[the total|total]].',
       now: '{busyAdds} of the adders in this memory are at work.',
       without: 'The [[memory]] would open whole rows, and most of what is in them could go nowhere.'
     },
@@ -114,13 +114,13 @@ export default {
     },
     skin: {
       is: 'Glass between [[the gate|pull]] and [[the silicon|atoms]]. The thinner it is, the sooner [[the wire|wire]] is full.',
-      now: 'It is {skinNow} thick. The switch at [[a store|store]] is opened with {raised}, and the skin {skinHolds}.',
+      now: 'It is {skinNow} thick. The switch at [[a cup|store]] is opened with {raised}, and the skin {skinHolds}.',
       without: 'Metal would lie on silicon, and electrons would run straight off into the gate.',
       guess: 'How thick it is, and that ten years are enough.'
     },
     from: {
       is: 'Silicon with other atoms mixed in, so that electrons are always waiting here.',
-      now: 'While [[the gate|pull]] pulls, some of them set out for [[the other end|to]]. While it does not, they should stay in [[the store|store]].',
+      now: 'While [[the gate|pull]] pulls, some of them set out for [[the other end|to]]. While it does not, they should stay in [[the cup|store]].',
       without: 'The way could open, and nobody would come.'
     },
     to: {
@@ -136,7 +136,7 @@ export default {
       guess: 'That a row of memory opens and closes as fast as before, whatever its switches are like.'
     },
     store: {
-      is: 'Where a number is kept: a tiny store of charge at [[one end|from]]. Full means one, empty means nothing.',
+      is: 'Where a number is kept: a tiny cup of charge at [[one end|from]]. Full means one, empty means nothing.',
       now: 'It has been left alone for {refresh}. {keepLeft} is still there, and the rest has leaked away.',
       without: 'There would be nothing to keep, and the factory could make its switches fast.',
       guess: 'How much it loses at the start. We say a tenth.'
