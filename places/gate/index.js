@@ -308,7 +308,8 @@ export function createGate(stage, kit, marks) {
     const box = (id, name, boxes, act) => ({ id, name, boxes, at: middle(boxes), act }), round = (id, name, x) => ({ id, name, at: [x, levelOf(x), -LANE], r: 14 });
     const flip = { flip: 0 }, w = parts, rail = b => within(b, [X_M - 160, X_M + 160, -1e3, 1e3, -1e3, 1e3]);
     if (at > 2.5) {
-      return [{ ...box('beam', ['one', 'other'], [0, 1].flatMap(beamOf)), entire: true, act: { ...tip(1), says: () => word('gate.does.tip') } }, round('output', 'wireReads', 7), round('groundRail', 'ground0', -61), round('supplyRail', 'supply1', 56)];
+      const own = box('beam', ['one', 'other'], [0, 1].flatMap(beamOf));   // with the hills it moves and what runs over them: what a tip does is seen there
+      return [{ ...own, boxes: [...own.boxes, [-80, 80, FOOT, HIGH + 18, -2 * LANE, 1]], entire: true, act: { ...tip(1), says: () => word('gate.does.tip') } }, round('output', 'wireReads', 7), round('groundRail', 'ground0', -61), round('supplyRail', 'supply1', 56)];
     }
     if (at < 0.5) return [
       box('input', 'inputs', [w.copper[2], w.copper[3], w.contact[5], w.contact[6]], flip), box('output', 'out', [w.copper[4], w.contact[0], w.contact[1]]),
@@ -316,9 +317,10 @@ export function createGate(stage, kit, marks) {
     ];
     /* cut: the parts up to the cut, and the ink that stands for the wires over it */
     const s = sizesAt(at > 1.5 ? 1 : 0), y = lidHeight(s, 1), inked = l => l.map(b => flat(b, y)), end = SIZE.gatePitch / 2 - s.reach, row = z => [X_L - 11, X_R + 11, 0, y, z - s.side, z + s.side];
+    const input = box('input', 'inputs', [...STRIPS.map(c => [c - s.half, c + s.half, 0, y, -36, ROW + 22]), ...inked(INPUTS.flat())], flip);
+    if (at > 1.5) input.boxes.push(...[0, ROW].map(z => [...row(z).slice(0, 3), y + 5, ...row(z).slice(4)]), ...inked(OUTS));   // and what a flip sets going: both rows, and the output
     return [
-      box('input', 'inputs', [...STRIPS.map(c => [c - s.half, c + s.half, 0, y, -36, ROW + 22]), ...inked(INPUTS.flat())], flip),
-      box('output', 'out', [[X_M - end, X_M + end, 0, y, ROW - s.side, ROW + s.side], [X_R - end, X_R + end, 0, y, -s.side, s.side], ...inked(OUTS)]),
+      input, box('output', 'out', [[X_M - end, X_M + end, 0, y, ROW - s.side, ROW + s.side], [X_R - end, X_R + end, 0, y, -s.side, s.side], ...inked(OUTS)]),
       box('n', 'n', [row(0)], at > 1.5 ? acts.n : flip), box('p', 'p', [row(ROW)], at > 1.5 ? acts.p : flip),
       box('groundRail', 'ground', inked(INKS), at > 1.5 ? acts.ground : undefined), box('supplyRail', 'supply', inked(FED), at > 1.5 ? acts.supply : undefined)
     ];
