@@ -96,8 +96,8 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   big.addEventListener('click', () => onAsk(big.dataset.id, bigText));
   host.append(names, big, tip, scale, foot);
   /* where the controls and the status line stand: no name may lie on them. Measured again only when one changes size. */
-  let taken = [], lines = [];
-  const measure = () => { crowded.rests = 0; document.body.style.setProperty('--controls', `${Math.round(host.clientHeight - control.getBoundingClientRect().top)}px`); taken = [levels, controls, big, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
+  let taken = [], lines = [], high_ = 0;
+  const measure = () => { crowded.rests = 0; high_ = Math.round(host.clientHeight - control.getBoundingClientRect().top); document.body.style.setProperty('--controls', `${high_}px`); taken = [levels, controls, big, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
   const seen = new ResizeObserver(measure);
   [host, levels, controls, big].forEach(e => seen.observe(e));
   const boxOf = l => { const w = l.text.length * 7.1 + 14, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2 + (l.dx ?? 0), y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -42); return { x0: x, x1: x + w, y0: y, y1: y + 20 }; };
@@ -253,6 +253,8 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
         t.style.transform = `translate(${(dx / 2 + nx * 10).toFixed(1)}px, ${(dy / 2 + ny * 10).toFixed(1)}px) translate(${(50 * nx - 50).toFixed(1)}%, ${(50 * Math.min(1, ny) - 50).toFixed(1)}%)`;
       });
     },
+    /* how far the control reaches up from the foot, and whether the machines race under it */
+    controls: () => high_, races: () => !control.classList.contains('alone') && !control.classList.contains('none'),
     slider
   };
 }

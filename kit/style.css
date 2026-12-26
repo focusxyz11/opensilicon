@@ -513,35 +513,36 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body:not(.whole):not(.fab) .ways { display: none; }   /* the way back to the whole stack stands there */
   .caption { bottom: calc(213px - var(--spare, 0px)); width: calc(100% - 40px); }
   .caption::before { inset: -40px -40px -240px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--sky) 94%, transparent) 40px); }
-  .caption h1 { font-size: 32px; }
+  .caption h1 { font-size: 32px; } body.stack:not(.whole) .caption h1 { font-size: 28px; }
   .lead { font-size: 15px; margin-top: 3px; }
   .scale { display: none; }
   .acts { gap: 12px; }
   .acts button { font-size: 13px !important; white-space: nowrap; }
-  .big-ask { top: 50px; width: calc(100% - 30px); padding: 4px 6px; font-size: 23px; } .big-ask.long { font-size: 16.5px; line-height: 1.14; width: calc(100% - 24px); }
+  .big-ask { top: 46px; width: calc(100% - 24px); padding: 4px 6px; font-size: 22px; } .big-ask.long { width: calc(100% - 24px); font-size: 15.5px; line-height: 1.14; } .big-ask em { margin-bottom: 2px; font-size: 13.5px; text-wrap: wrap; } .big-ask.long small { display: inline; margin-left: 9px; }   /* over the picture, never on it: its way in stands in its last line */
   /* a thing keeps the top of the page, its story the rest */
   .closer { left: 20px; right: 20px; top: 45%; bottom: 14px; width: auto; font-size: 15.5px; line-height: 1.45; } .closer-inside { margin: 0; }
   .closer h2 { font-size: 32px; margin-bottom: 5px; } .closer .is { font-size: 16.5px; margin-bottom: 9px; } .closer p { margin-bottom: 6px; }
   #world .veil { background: linear-gradient(to top, var(--sky) 54%, transparent 62%); }
   body.near .spine { visibility: hidden; } .spine { z-index: 1; }   /* no words' ground lies over its marks */
-  .foot { left: 20px; right: 20px; bottom: 10px; grid-template-columns: 1fr; gap: 8px; }
+  .foot { left: 20px; right: 20px; bottom: 8px; grid-template-columns: 1fr; gap: 20px; }   /* what the slider has to say stands clear of the dial */
   .levels, .controls { grid-area: auto / 1; width: 100%; padding: 0; }
   .levels { order: 1; } body.near .levels { display: none; }   /* the dial lies at the very foot: there it stays, however much the slider over it has to say; close to a thing its room is the story's */
-  .control { --run: 27px; --lines: 2; --top: 52px; } .race { margin-top: 2px; } body.whole .control { min-height: calc(var(--top) + var(--heads) + var(--machines) * var(--run)); }
+  body { --run: 27px; } body.whole { --run: 32px; } .control { --run: inherit; --lines: 2; --top: 52px; } .race { margin-top: 2px; } body.whole .control { min-height: calc(var(--top) + var(--heads) + var(--machines) * var(--run)); }
   .run { padding: 1px 0 2px; }
   .run i { margin-top: 2px; }
   :is(body:not(.whole) .control, .control.moved) .run:not(.today, .changed, [aria-pressed="true"]) { display: none; }   /* at a layer, and once something is changed, there is room for two: today's, and the one in view */
   body.whole .levels { display: none; }
-  body:is(.stack, :has(.level-line.new)) .caption { bottom: calc(223px - var(--spare, 0px)); }
+  body:is(.stack, :has(.level-line.new)) .caption { bottom: calc(232px - var(--spare, 0px)); }
+  body.stack:not(.whole, .fab, .reading) .caption { top: var(--words, 50%); bottom: auto; }   /* at a layer the words hang from one line, with room under them for what is said once a hand has changed something: it comes there, and nothing over it moves (kit/app.js, roomFor) */
   body:not(.whole):has(.control:is(.alone, .none)) { --spare: 98px; } .control.none .race { display: none; } body .control.none.none { min-height: 0; }   /* where nothing races the words and the dial come down to the slider */
   .telling:has(+ .trouble:is(.rests, :not([hidden]))) { display: none; }   /* where the problem is told, that is enough to read */
-  body.whole:not(.reading) .caption { bottom: calc(94px + var(--machines) * 27px); width: calc(100% - 16px); }
+  body.whole:not(.reading) .caption { bottom: calc(92px + var(--machines) * var(--run)); width: calc(100% - 16px); }
   /* the story, told in the caption by the layer that moves */
   body.whole .caption .lead { display: none; }
   body.whole .telling:not([hidden]) { min-height: 2.7em; margin: 2px auto 0; font-size: 14.5px; text-wrap: balance; }
   .telling { font-size: 13px; margin-top: 4px; }
-  .calls { top: 44px; width: calc(100% - 20px); padding: 4px 0; } .calls .asks, .asks { gap: 2px 16px; } .calls .asks li { font-size: 17.5px; } .for { font-size: 15px; } body .asks li { font-size: 17.5px; } .asks b { font-size: 14px; }
-  .did { margin-top: 6px; } body.whole .caption .did { width: calc(100% - 24px); } .did p { margin-top: 5px; font-size: 14.5px; line-height: 1.4; }
+  .calls { top: 44px; width: calc(100% - 20px); padding: 4px 0; } .calls .asks, .asks { gap: 2px 16px; } .calls .asks li { font-size: 17.5px; } .for { font-size: 15px; } body .asks li { font-size: 17.5px; } .asks b { font-size: 14px; } .calls .asks, .asks { flex-direction: column; gap: 0; } .asks b { display: inline; margin-left: 5px; }   /* one wish, one line */
+  .did { margin-top: 6px; } body.whole .caption .did { width: calc(100% - 24px); } .did p { margin-top: 5px; font-size: 14px; line-height: 1.4; }
   body.whole .telling b { font: 400 21px/1 'Instrument Serif', Georgia, serif; }
   .link { bottom: 260px; font-size: 27px; }
   body.stack .acts { flex-wrap: wrap; gap: 0 18px; }
@@ -576,6 +577,17 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .ask-inside .ask-why { grid-template-columns: 1fr; gap: 26px; }
   .ask-dare h2 { font-size: 20px; } .ask-open p { font-size: 26px; }
   .ask-foot, .ask-foot .ask-back { gap: 14px; } .ask-foot { padding: 0 12px; } .ask-foot button { font-size: 13px; } .ask-foot .ask-more { width: min-content; }
+}
+/* a phone whose browser keeps its bars has some 660 px, a small one 640: the words draw together, the picture does not */
+@media (max-width: 900px) and (max-height: 759px) {
+  body, body.whole { --run: 23px; } .run { padding: 0 0 1px; }
+  .big-ask { font-size: 20px; } .big-ask.long { font-size: 15px; }
+  .caption h1, body.stack:not(.whole) .caption h1, body.whole .caption h1 { font-size: 27px; }
+  .lead { font-size: 14.5px; line-height: 1.4; margin-top: 1px; } .level-line { margin: 0 -14px; } .stands .step { padding: 3px 0; } .trust { margin-left: 4px; }
+  .trouble { font-size: 13px; margin-top: 3px; } .trouble.rests, body.whole:not(.reading) .trouble { min-height: 1.45em; } body.whole .trouble { margin-top: 2px; }
+  .for { font-size: 14.5px; } .calls .asks li, body .asks li { font-size: 17px; } body.whole .acts { margin-top: 2px; } .share { padding: 4px 0; }
+  .did { margin-top: 4px; } .did p { margin-top: 4px; font-size: 13.5px; line-height: 1.35; } .strip, .strip .bit { height: 20px; line-height: 20px; }
+  .stop { padding-block: 4px; } body.whole .spine-name { font-size: 18px; }
 }
 
 /* flight: the lab and the page of how things are made turn into each other (kit/flight.js). The world, the names of the layers and the two
