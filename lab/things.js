@@ -9,7 +9,7 @@ export const THINGS = {
   'machine/real': 'cooler supply between package fans board computer',
   'package/stack': 'memory road chip blank',
   'package/real': 'chip memory road blank silicon board frame charge',
-  'package/cutaway': 'memory chip skin road silicon through power smallBumps largeBumps board',
+  'package/cutaway': 'memory base chip skin road silicon through power smallBumps largeBumps board',
   'chip/stack': 'logic memory io coming blocks',
   'chip/real': 'chip',
   'chip/cutaway': 'skin silicon switches layer coat bumps',

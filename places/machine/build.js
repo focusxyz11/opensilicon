@@ -1,12 +1,11 @@
 /* Every box the machine is made of, in millimetres (size.js): { look, box, tone, heat, cooler }. look: a material of LOOKS;
-   tone: how much lighter or darker than it; heat: which thing's heat it shows, and how much of it; cooler: which of the
-   eight it lifts with. Seams, screws and connectors are drawn: they say how large it is. Pure: tested in node. */
+   tone: how much lighter; heat: which thing's heat it shows, and how much of it; cooler: which of the eight it lifts
+   with. Seams, screws and connectors are drawn: they say how large it is. Pure. */
 
 import { BOX, BACK, FRONT, NEAR, FAR, FLOOR, LID, TOP, BOARD, MODULES, OPEN, PACKAGE, SWITCHES, PAIRS, SUPPLIES, SHELVES, MAIN, PROCESSORS, STICKS, CARDS, own, cooler } from './size.js';
 import { chance } from '../stack/parts.js';
 
-/* a cooler, `b` its outline: a foot that takes the heat up, fins that stand along the wind, and a plain cover over them.
-   Few and thick: as many as the real one has would only shimmer */
+/* a cooler, `b` its outline: a foot, fins along the wind, a plain cover. Few and thick: as many as are real would shimmer */
 export function coolerOf(b, { fins = 11, foot = 10, look = 'fin', cover = 'cover', copper = true } = {}) {
   const [x0, x1, y0, y1, z0, z1] = b, out = [], n = fins, w = (z1 - z0 - 3) / n;
   if (copper) out.push(['copper', [x0 + 1, x1 - 1, y0, y0 + 5, z0 + 1, z1 - 1], 0.85, 1]);
@@ -16,7 +15,7 @@ export function coolerOf(b, { fins = 11, foot = 10, look = 'fin', cover = 'cover
   out.push([cover, [x0 + 13, x1 - 13, y1 - 1.6, y1, z0, z1], 1, 0.84], [cover, [x0, x1, y0 + foot + 3, y1 - 1, z0, z0 + 1.4], 0.84, 0.9], [cover, [x0, x1, y0 + foot + 3, y1 - 1, z1 - 1.4, z1], 0.84, 0.9]);
   return out;
 }
-/* a package as it lies under its cooler: its board with a metal frame, the chip, five stacks of memory and a blank */
+/* a package as it lies under its cooler: its board, a metal frame, the chip, five stacks of memory and a blank */
 export function packageOf(x, z) {
   const { side, under, frame, chip, thick, stack } = PACKAGE, h = side / 2, at = (a, b, y0, y1, c, d) => [x + a, x + b, y0, y1, z + c, z + d], out = [['substrate', at(-h, h, under, -thick - 0.5, -h, h), 1, 0.7]];
   const [w, l] = [chip[0] / 2, chip[1] / 2], s = w + 0.5;
@@ -41,18 +40,18 @@ export function build() {
   for (let k = 0; k < 22; k++) { const z = FAR + 10 + k * (NEAR - FAR - 20) / 21; add('case', [BACK, BACK + T, SHELVES.packages, LID, z - 4.5, z + 4.5], 0.9, ['air', 1]); }
   for (const k of [-1, 1]) { const z = (FAR + NEAR) / 2 + k * 150; add('metal', [BACK - 26, BACK - 20, TOP - 62, TOP - 54, z - 46, z + 46], 0.8); for (const e of [-1, 1]) add('metal', [BACK - 24, BACK, TOP - 62, TOP - 54, z + e * 43 - 3, z + e * 43 + 3], 0.8); }
 
-  /* the far side is folded sheet: a rib now and then, and a row of rivets */
+  /* the far side: a rib now and then, and rivets */
   for (let k = 0; k < 9; k++) { const x = BACK + 48 + k * 86; if (x < FRONT - 140) { add('inside', [x - 5, x + 5, SHELVES.packages + 8, LID - 14, FAR + T, FAR + T + 2.4], 1.18); add('metal', [x + 40, x + 44, LID - 22, LID - 18, FAR + T, FAR + T + 1.4], 0.7); } }
 
   /* two shelves: one for the computer, one for the packages */
   for (const [y, x1] of [[SHELVES.computer, FRONT - 128], [SHELVES.packages, FRONT - 128]]) { add('inside', [BACK + T, x1, y, y + T, FAR + T, NEAR - 6], 0.95); add('metal', [BACK + T, x1, y - 3, y + T + 1, NEAR - 6, NEAR - 4], 0.62); }
 
-  /* the great board: what it is joined with at its two ends, small parts in rows, screws */
+  /* the great board: its plugs, small parts in rows, screws */
   add('board', BOARD, 1, ['board', 0.6]);
   for (let k = 0; k < 8; k++) { const z = bz0 + 28 + k * (bz1 - bz0 - 56) / 7; add('plastic', [bx1 - 22, bx1 - 6, by1, by1 + 12, z - 19, z + 19], 1.2, ['board', 0.4]); }
   for (const x of [bx0 + 4, bx0 + 180, bx1 - 34]) for (const z of [bz0 + 5, bz1 - 5]) add('metal', [x - 3, x + 3, by1, by1 + 2.4, z - 3, z + 3], 1.2);
 
-  /* eight packages, each on a board of its own, with what feeds it before and behind it; seven under coolers */
+  /* eight packages, each on a board of its own with what feeds it; seven under coolers */
   MODULES.forEach((m, i) => {
     const o = own(m), y = o[3], heat = ['package', 0.55], dx = x => m.x + x, dz = z => m.z + z;
     add('board', o, 1.12, ['package', 0.35]);
@@ -85,7 +84,7 @@ export function build() {
     }
     add('plastic', [mid - 2, mid + 2, y0 + 3, y1 - 3, z0 + 3, z1 - 3], 0.5);
     add('plastic', [x0, x0 + 3, y0 + 3, y1 - 3, z0 + 3, z1 - 3], 0.7, ['fans', 1]);
-    /* the uppermost are drawn out upward: each has a strap, a seam and two screws on it. On the side taken off one sees them end on */
+    /* the uppermost are drawn out upward: each has a strap and two screws */
     if (i >= 8) { add('metal', [mid - 34, mid + 34, y1 - 1, y1 + 0.5, (z0 + z1) / 2 - 8, (z0 + z1) / 2 + 8], 0.5); for (const e of [-1, 1]) add('metal', [mid + e * 46 - 3, mid + e * 46 + 3, y1 - 1, y1 + 0.5, (z0 + z1) / 2 - 3, (z0 + z1) / 2 + 3], 1); }
     if (side) for (const e of [-1, 1]) { add('case', [mid + e * 29 - 15, mid + e * 29 + 15, y0 + 26, y1 - 26, z1 - 0.4, z1 + 0.5], 1); add('metal', [mid + e * 53 - 2.5, mid + e * 53 + 2.5, y0 + 8, y0 + 13, z1 - 0.4, z1 + 0.6], 0.9); }
   });
@@ -98,21 +97,20 @@ export function build() {
     add('case', [x0 - 20, x0 - 15, y0 + 12, y1 - 12, z1 - 14, z1 - 9], 1.2);
     if (i === 0) { for (let k = 0; k < 9; k++) add('plastic', [x0 + 24 + k * 9, x0 + 28 + k * 9, y0 + 16, y1 - 16, z1 - 0.4, z1 + 0.5], 0.8); add('part', [x1 - 86, x1 - 26, y0 + 18, y1 - 18, z1 - 0.4, z1 + 0.4], 1.6); }
   });
-  /* and what carries their current forward and up to the board: thick bars of copper */
+  /* thick bars of copper carry their current up to the board */
   const px = SUPPLIES[0][1] + 12, low = SUPPLIES[0][2];
   add('board', [px + 6, FRONT - 140, low + 4, low + 7, FAR + 10, NEAR - 10], 1, ['supply', 0.4]);
   for (let k = 0; k < 3; k++) { const z = NEAR - 34 - k * 40; add('copper', [px, bx1 - 2, low + 12 + k * 4, low + 18 + k * 4, z - 9, z + 9], 0.68, ['supply', 0.7]); }
   for (let k = 0; k < 7; k++) add('part', [px + 60 + k * 62, px + 92 + k * 62, low + 7, low + 24 + 10 * chance(k, 8), NEAR - 138, NEAR - 112], 1.1, ['supply', 0.5]);
   for (let k = 0; k < 2; k++) { const z = NEAR - 34 - k * 40; add('copper', [bx1 - 6, bx1 + 1, low + 12 + k * 4, BOARD[2], z - 9, z + 9], 0.7, ['supply', 0.7]); }
 
-  /* the computer: its board, two processors under low coolers, their sticks, the cards at the back */
+  /* the computer: its board, processors under low coolers, sticks, cards at the back */
   add('board', MAIN, 1.05, ['board', 0.6]);
   PROCESSORS.forEach(b => { add('metal', [b[0] - 3, b[1] + 3, b[2], b[2] + 5, b[4] - 2, b[5] + 2], 0.8, ['processor', 1]); for (const [look, c, tone, h] of coolerOf([b[0], b[1], b[2] + 5, b[3], b[4], b[5]], { fins: 8, foot: 6 })) add(look, c, tone * 0.94, ['processor', h]); });
   STICKS.forEach((b, i) => {
     add('plastic', [b[0] - 5, b[1] + 5, MAIN[3], MAIN[3] + 7, b[4] - 1, b[5] + 1], 1.1);
     add('board', b, 1.3, ['stick', 1]);
     add('metal', [b[0] + 3, b[1] - 3, b[3] - 0.4, b[3] + 0.6, b[4] + 1, b[5] - 1], 0.7, ['stick', 1]);
-    if (i % 16 === 0) return;
     if (i === 7) for (let k = 0; k < 10; k++) { const x = b[0] + 8 + k * 12.6 + (k > 4 ? 4 : 0); add('part', [x, x + 9, b[2] + 9, b[3] - 5, b[5] - 0.2, b[5] + 1], 0.8, ['stick', 1]); }
   });
   CARDS.forEach(([x0, x1, y0, y1, z0, z1], i) => {

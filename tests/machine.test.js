@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BOX, BOARD, TOP, LID, NEAR, FAR, LONG, WIDE, HIGH, COUNT, MODULES, OPEN, SWITCHES, SUPPLIES, PAIRS, PROCESSORS, STICKS, CARDS, MAIN, PACKAGE, HEART, LOOSE, OUTLINES, SHARE, WAY, cooler, own, wayAt, poseIn, fitIn, castOf, cornersOf, between } from '../places/machine/size.js';
+import { BOX, BOARD, TOP, LID, FLOOR, BACK, LYING, ROUND, roomIn, NEAR, FAR, LONG, WIDE, HIGH, COUNT, MODULES, OPEN, SWITCHES, SUPPLIES, PAIRS, PROCESSORS, STICKS, CARDS, MAIN, PACKAGE, HEART, LOOSE, OUTLINES, SHARE, WAY, cooler, own, wayAt, poseIn, fitIn, castOf, cornersOf, between } from '../places/machine/size.js';
 import { build, inBox, packageOf } from '../places/machine/build.js';
 import { heatsAt } from '../places/machine/index.js';
 import { figure } from '../engines/data/facts.js';
@@ -18,6 +18,7 @@ import * as THREE from '../kit/vendor/three.min.js';
 import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
 import { createBoxes } from '../kit/boxes.js';
 import { createBuilder } from '../places/stack/parts.js';
+import { leanTo, pieceOf } from '../kit/near.js';
 import { machine, beatOf, TEAM } from '../places/plates/machine.js';
 import { SHARES } from '../engines/share.js';
 
@@ -95,8 +96,26 @@ test('the colours are the engine\'s: what a thing draws, against the most a pack
 });
 
 test('what can be pointed at has words, and is lit as a whole', () => {
-  assert.deepEqual(['cooler', ...Object.keys(OUTLINES)].sort(), Object.keys(ENGLISH.machine.parts).sort());
+  assert.deepEqual(['cooler', 'loose', ...Object.keys(OUTLINES)].sort(), Object.keys(ENGLISH.machine.parts).sort());
   for (const [k, l] of Object.entries(OUTLINES)) assert.ok(l.length > 0 && l.length <= 24, `${k}: ${l.length} boxes`);
+});
+
+test('what is looked at closely is whole, in the middle of its free room, and seen from the side where it lies open', () => {
+  for (const [W, H, given] of [[1440, 900, [255, 172, 1270, 554]], [1280, 720, [255, 172, 1110, 374]], [390, 844, [36, 142, 372, 440]]]) {
+    const unit = Math.min(H / 1.12, W / 1.624), lens = H / 2 / Math.tan(13 * Math.PI / 180), small = W < 900, room = small ? given : roomIn(given, H), free = small ? [10, 60, W - 10, H * 0.43] : [92, 96, W - (W > 1240 ? 430 : 340) - 104, H - 70];
+    for (const [id, l] of Object.entries({ ...OUTLINES, loose: [LYING] })) {
+      const pose = { ...poseIn(room), ...ROUND[id] }, eye = { span: fitIn(cornersOf(BOX), pose, room, lens).d * unit / lens, ...pose }, all = l.reduce((a, b) => a.map((v, k) => (k % 2 ? Math.max : Math.min)(v, b[k])));
+      const v = leanTo(eye, pieceOf(l, [], [0, 2, 4].map(k => (all[k] + all[k + 1]) / 2), id !== 'package'), free, W, H, unit), c = castOf(l.flatMap(cornersOf).map(p => p.map((q, k) => q - v.center[k] + HEART[k])), v, v.span * lens / unit, lens), at = [(free[0] + free[2]) / 2, (free[1] + free[3]) / 2];
+      assert.ok(at[0] + c[0] > free[0] && at[0] + c[1] < free[2] && at[1] + c[2] > free[1] && at[1] + c[3] < free[3], `${id} on ${W}: ${c.map(Math.round)}`);
+    }
+  }
+  assert.ok(ROUND.supply.turn < 0 && SUPPLIES.every(b => b[0] - BACK < 3), 'the supplies from the back, where all six are seen');
+  assert.ok(LYING[0] > BOX[1] && LYING[2] > FLOOR, 'the loose one is lit without the box or the ground');
+});
+
+test('a low window: the box is larger there, and an ordinary one keeps its room', () => {
+  const wide = (room, H) => { const pose = poseIn(room), lens = H / 2 / Math.tan(13 * Math.PI / 180), c = castOf(cornersOf(BOX), pose, fitIn(cornersOf(BOX), pose, room, lens).d, lens); return c[1] - c[0]; }, room = [255, 172, 1110, 374];
+  assert.ok(wide(roomIn(room, 720), 720) > 420, `${wide(roomIn(room, 720), 720)}`); assert.deepEqual(roomIn(room, 900), room); assert.deepEqual(roomIn(room, 720, 0), room, 'while one reads, too');
 });
 
 test('packages that share a word: a meeting takes as long whoever shares, and the work between two gets shorter', () => {

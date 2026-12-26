@@ -322,9 +322,9 @@ export function createPackage(stage, kit) {
         thing('road', roads(), { at: mid(roads([roadBy()])) }), thing('blank', [whole(3)], { act: takes(3), now: () => [column(3)] }), ...['silicon', 'board', 'frame'].map(id => thing(id, all(id))), thing('charge', all('charge').slice(0, 40))
       ];
       return [
-        thing('memory', slabs(), { as: ['thin', 'topmost', 'cutOff', 'base'], name: ['memory', 'left'], act: opens(split ?? 6), now: slabs }), thing('chip', [face_(chipBox())], { at: [SEAM + 0.8 * MM, -CHIP.thick / 2, 0], act: { go: 'chip/real' } }), thing('skin', all('skin'), { at: [SEAM + 0.6 * MM, -CHIP.thick, 0] }),
+        thing('memory', slabs(), { as: ['thin', 'topmost', 'cutOff'], name: ['memory', 'left'], act: opens(split ?? 6), now: slabs }), thing('chip', [face_(chipBox())], { at: [SEAM + 0.8 * MM, -CHIP.thick / 2, 0], act: { go: 'chip/real' } }), thing('skin', all('skin'), { at: [SEAM + 0.6 * MM, -CHIP.thick, 0] }),
         thing('road', all('road', p => p.id === 'road' && p.long), { at: [SEAM, FLOOR - 12 * UM, 0] }), thing('silicon', all('silicon'), { at: [SEAM, FLOOR - UNDER.thick / 2, 0] }),
-        ...['through', 'power'].map(id => { return thing(id, parts.filter(p => p.id === id && p.now && Math.abs(p.now[0] - SEAM) < 0.75 * MM).map(p => face_(p.now)).slice(0, 40)); }), ...['smallBumps', 'largeBumps'].map(id => thing(id, all(id), { at: [SEAM, all(id)[0][2], 0] })), thing('board', all('board', p => p.id === 'board' && !p.fine), { at: [SEAM, BOARD.top - 0.2 * MM, 0] })
+        ...['through', 'power'].map(id => { return thing(id, parts.filter(p => p.id === id && p.now && Math.abs(p.now[0] - SEAM) < 0.75 * MM).map(p => face_(p.now)).slice(0, 32)); }), thing('base', all('base', p => p.id === 'base' && p.stack === own)), ...['smallBumps', 'largeBumps'].map(id => thing(id, all(id), { at: [SEAM, all(id)[0][2], 0] })), thing('board', all('board', p => p.id === 'board' && !p.fine), { at: [SEAM, BOARD.top - 0.2 * MM, 0] })
       ];
     },
     pick(o, d, v) {
@@ -345,7 +345,6 @@ export function createPackage(stage, kit) {
       if (hit.chip) return say('chip', [face_(chipBox())], { go: 'chip/real' });
       if (p.stack === own && p.f && !p.fine) { const f = p.f, on = !split || f < split; return say(on ? (f === STACK.chips ? 'topmost' : 'thin') : 'cutOff', on ? wayFrom(f) : [face_(p.now)], opens(f), 'memory'); }
       if (p.id === 'fill') return null;
-      if (p.id === 'base') return say('base', [face_(p.now)], opens(split ?? 1), 'memory');
       return say(p.id, p.id === 'road' ? wires.find(w => w.parts.includes(p)).parts.map(q => q.now).filter(Boolean) : p.id === 'board' ? [] : [face_(p.now)]);
     }
   };
