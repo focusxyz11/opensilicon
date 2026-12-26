@@ -257,7 +257,7 @@ export function createTrip(stage, kit) {
     return c && !small ? [{ id: 'trip', text: took(c), at: [Math.max(-7, Math.min(7, x)) * N, UP + (ROAD + 1.9) * N, z * N], w: asked || (close && close !== 'number') ? 0 : 1 }, ...names] : names;
   }
   /* what all of it has taken so far; where there is no room for a name at the number, first what this trip takes */
-  const telling = () => ({ on: !!going, text: small && going ? took(going.cost) : spent.way || going ? word('chip.trip.sofar', { way: adds(sofar()), adding: adds(spent.adds) }) : word('chip.trip.none') });
+  const telling = () => ({ on: !!going, text: small && going ? took(going.cost) : spent.way || going ? word('chip.trip.sofar', { all: adds(sofar() + spent.adds), adding: adds(spent.adds) }) : word('chip.trip.none') });
 
   return { update, holds, pick, labels, bars: () => [], telling, group, spots: spotsOf, beside: 34,   // its names stand on it
     /* for the look check and the tests: send it to the place of a kind that is nearest to a point, in mm */

@@ -9,6 +9,7 @@ import { view, createAdder, createIdea } from '../places/blocks/adder.js';
 import { createBoxes } from '../kit/boxes.js';
 import * as THREE from '../kit/vendor/three.min.js';
 import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
+import { createHand } from '../places/queue/hand.js';
 
 const all = [1, 2, 3, 4, 5, 6], at = (come, adders) => runEngine(waiting, { come, adders }), of = (come, adders) => at(come, adders).values;
 
@@ -106,4 +107,16 @@ test('at a lower voltage a sum takes longer and the road does not notice: so who
   assert.equal(at(1).waits, 'adders'); assert.equal(at(0.09).waits, 'road');
   const make = pace => { const stage = { THREE, RoundedBoxGeometry, scene: new THREE.Scene() }, a = createAdder(stage, createBoxes(stage)); for (let i = 0; i < 900; i++) a.update({ level: 3, pace, dt: 1 / 60, still: false, held: false, wide: 900, deep: 1, heat: 0 }); return a.telling().text; };
   assert.match(make(1), /the adders wait/); assert.match(make(0.09), /the road waits/);
+});
+
+test('by the arrow keys too: what stands forward is counted up and down, a lane, an adder or a number', () => {
+  const a = make(), keys = createHand({ THREE }), says = () => set(a), press = (held, dx, dy = 0) => held({ dx: 14 * dx, dy: 14 * dy });
+  keys.update({ close: null }); assert.equal(keys.grab({}), null, 'nothing is held that does not stand forward');
+  keys.update({ close: 'lanes' }); let held = keys.grab({}), was = says();
+  for (let i = 0; i < 9; i++) press(held, 1); assert.match(says(), /4\.\d sums/, 'every lane is open, and five adders cannot keep up');
+  for (let i = 0; i < 9; i++) press(held, -1); assert.equal(says(), was, 'and the last lane stays');
+  keys.update({ close: 'adders' }); held = keys.grab({}); for (let i = 0; i < 9; i++) press(held, 0, -1); assert.match(says(), /idle [01]%/);
+  /* a digit is worth what its place is: held, it is added or taken away, and the carry runs from there */
+  a.update({ ...STEP, level: 2 }); a.show(256, 0, 60); keys.update({ close: 'digit' }); const [x, , z] = keys.spots().find(s => s.id === 'digit').at; held = keys.grab({ o: [x, 1e6, z], d: [0, -1, 0] });
+  press(held, 1); run(a, 400, { level: 2 }); assert.match(a.telling().text, /^512 /); press(held, 0, 1); press(held, 0, 1); press(held, -1); run(a, 400, { level: 2 }); assert.match(a.telling().text, /^0 /, 'and never below none');
 });
