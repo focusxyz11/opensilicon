@@ -12,6 +12,7 @@ import grip, { FROM, KINDS, SQUEEZE, asInput as shape, feltAt, outlineOf, tooSof
 import looking, { ASKED, CROWD, MIDDLE, NAMES, WIDEST, fits, vaseAt, yoursFor } from '../engines/looking.js';
 import scribe, { COPIES, FIRST, LESSONS, NEAR, armsOf, asInput, lineOf, strays } from '../engines/scribe.js';
 import words from '../words/en/questions.js';
+import { hidesAt } from '../questions/humans.js';
 
 test('every way out of these pictures leads to a thing that is there', () => {
   for (const q of ['copy', 'humans', 'body']) {
@@ -78,6 +79,12 @@ test('whoever looks alone has to come to it; and what the visitor has looked at 
   const { left } = look({}).values; assert.ok(!look({ own: left - 1 }).passes && look({ own: left, met: 1 }).passes);
   const near = { halo: 0.1, people: 9 }, o = look(near); assert.ok(!o.passes && look({ ...near, own: Math.ceil(o.values.left * 0.4) }).passes, 'together sooner than either');
   assert.ok(!look({ ...near, people: 1, own: Math.ceil(o.values.left * 0.4) }).passes);
+});
+
+test('among many the blue one never lies where the ring first is, nor twice in the same place', () => {
+  const lies = (n, turn) => { const k = hidesAt(n, turn); return [(0.5 + k * 0.7548776662466927) % 1, (0.5 + k * 0.5698402909980532) % 1]; };
+  for (let n = 600; n <= 8000; n += 50) for (const turn of [0, 1, 2]) { const [a, d] = lies(n, turn); assert.ok(Math.hypot(a - 0.68, d - 0.4) > 0.4 && Math.min(a, 1 - a, d, 1 - d) > 0.08); }
+  assert.ok(new Set([0, 1, 2, 3].map(t => lies(ASKED, t).join())).size === 4);
 });
 
 test('what is not made yet is not shut out by a wish', () => {

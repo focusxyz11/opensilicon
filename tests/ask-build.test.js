@@ -117,3 +117,14 @@ test('the last pull is for a human hand: with sensible machines before it, it is
     }
   }
 });
+
+test('the dot goes with the hand, pixel by pixel, until the machine has all the parts it can have, or the fewest', () => {
+  for (const [W, H] of [[1440, 345], [1280, 283], [390, 350]]) {
+    const side = W > 700 ? Math.max(40, (W - 1060) / 2) : 22, { topOf, partsAt, pulled, reach } = hangs({ x: side, y: 30, w: W - 2 * side, h: H - 52 });
+    for (let k = 1; k < LINE; k++) for (const n of [FEWEST, 20, 60, 80, MOST]) for (let d = -300; d <= 300; d += 7) {
+      const y = topOf(n, k), r = reach(k, y, d), at = partsAt(pulled(k, y, d), k);
+      if (at > FEWEST && at < MOST) assert.equal(r, d, `${W}: machine ${k + 1} of ${n}`);
+      assert.ok(Math.abs(pulled(k, y, r) - pulled(k, y, d)) < 1e-6, 'and where it stops the machine has stopped');
+    }
+  }
+});
