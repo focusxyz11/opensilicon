@@ -36,6 +36,7 @@ export default {
   blocks: {
     is: 'A piece that was drawn once and copied: some [[calculators|logic]], some [[memory]], and the wires that join them.',
     size: '{cores} cores in {clusters} clusters, and every core is put together from the same few kinds of block.',
+    now: 'Programs drew this chip, and they ran on other chips.',
     without: 'Somebody would have to draw {transistors} switches, one by one.'
   },
   skin: {
@@ -106,9 +107,9 @@ export default {
   },
   best: {
     is: 'It does the same [[work]] with the same [[cooler]], and always chooses its [[blocks|cluster]] as well as they can be chosen.',
-    now: 'It does not say how it does it.',
+    now: 'Nobody thought it out. It was found by trying a great many ways.',
     without: 'You would never know if there is more to be had.',
-    guess: 'It was found by trying many ways, not by proof. There may be one that is a hair better.'
+    guess: 'That there is none better. No proof was sought.'
   },
   station: {
     is: 'A small store that catches the [[number]] as the clock ticks, and switches strong enough to push it on.',

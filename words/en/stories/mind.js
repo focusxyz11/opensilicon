@@ -9,7 +9,7 @@
    [[words|key]] ties words to another thing of this place, and leads there. Under 80 words in all. */
 export default {
   words: {
-    is: 'All it has to go on. What does not stand in this row was, for it, never said.',
+    is: 'All it has to go on. What does not stand in this row was, for it, never said, and it never saw or touched any of it.',
     size: 'A real one can look back over {realBack} pieces of words, a few whole books.',
     without: 'With nothing before it, it could only say how sentences begin. Each [[next word|next]] is made from these.'
   },

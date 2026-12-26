@@ -79,6 +79,6 @@ export default {
     if (s.loose < 0) line = i.tries > PAID ? (o.values.wire <= GOAL ? 'labels.dear' : 'labels.over') : i.tries >= 0.85 * PAID ? 'labels.spent' : L.found > 1.03 * L.least ? 'lost' : 'labels.good';
     if (page) saying(say(line));
     h.way(B.x, B.y - 20, say('labels.wires'), 'lowwires/real.published');
-    h.way(B.x + B.w, B.y - 20, say('labels.found'), 'chip/idea.best', 'r');
+    h.way(B.x + B.w, B.y - 20, say('labels.learned'), 'mind/larger.looks', 'r');
   })
 };

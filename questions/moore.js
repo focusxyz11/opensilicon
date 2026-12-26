@@ -55,7 +55,7 @@ export default {
     /* the chip this lab is about, a little later than the last of these */
     if (i.which === 0) { g.dot(X(HERE[0]), Y(HERE[1]), 4.5, P.ink); h.way(X(LAST) + 16, Y(HERE[1]) + 25, say('labels.here'), 'chip/real.chip'); }
     const xf = X(h.ease('from', i.from, 0.05)), xn = X(h.ease('now', i.now, 0.05));   // whole years, and a hand between two of them sees no leap
-    h.way((X(LAST) + X(2041)) / 2 + (wide ? 0 : 2), B.y + 8, say('labels.future'), 'switch/stack.atoms', 'c');
+    h.way((X(LAST) + X(2041)) / 2 + (wide ? 0 : 2), B.y + 8, say('labels.future'), 'package/stack~beneath.memory', 'c');
     /* the two kinds: the other one is taken by a click on its cloud, or on its name */
     const aside = (x, half) => (Math.abs(x - xn) > half + 14 ? x : clamp(xn + (x < xn ? -1 : 1) * (half + 14), xn - half - 14 < B.x + half ? xn + half + 14 : B.x + half, B.x + B.w - half)), names = { clock: [aside(X(wide ? 1994 : 1986), 84), Y(wide ? 8e10 : 1.5e14)], transistors: [aside(X(2010.5), 58), Y(3e5)] };   // a name steps out of the hand's way
     const [nx, ny] = names[other];

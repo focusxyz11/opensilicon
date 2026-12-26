@@ -63,9 +63,9 @@ export default {
   switch: {
     is: 'A strip of metal over a row of silicon: wherever the two cross, there is a switch.',
     size: 'The strip is {glen} wide. Your fingernail grows that far in about {nailGate}.',
-    now: 'At {supply}, it takes {slowness}. No two come out quite alike.',
-    without: 'Take away any one of the four, and for one of the four ways the [[inputs]] can stand, the [[output|out]] is joined to nothing.',
-    guess: 'The size, taken from a newer switch than the ones here.'
+    now: 'At {supply}, it takes {slowness}. No two come out alike, and yet a mind must run the same on all.',
+    without: 'Take away any of the four, and for one of the ways the [[inputs]] can stand, the [[output|out]] is joined to nothing.',
+    guess: 'The size, that of a newer switch.'
   },
   beam: {
     is: 'One input, drawn as a beam because it always does two things at once. It presses a hill down at one end and lets another rise at the other.',
