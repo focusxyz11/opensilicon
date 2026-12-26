@@ -13,6 +13,7 @@ import looking, { ASKED, CROWD, MIDDLE, NAMES, WIDEST, fits, vaseAt, yoursFor } 
 import scribe, { COPIES, FIRST, LESSONS, NEAR, armsOf, asInput, lineOf, strays } from '../engines/scribe.js';
 import words from '../words/en/questions.js';
 import { hidesAt } from '../questions/humans.js';
+import { feels } from '../questions/body.js';
 
 test('every way out of these pictures leads to a thing that is there', () => {
   for (const q of ['copy', 'humans', 'body']) {
@@ -177,4 +178,17 @@ test('there is ground to stand on: near a good grip each hand may move by a fift
     let best = 0; for (let a = 0; a <= N; a++) for (let b = 0; b <= N; b++) if (won[a][b]) best = Math.max(best, Math.min(0.83 * wide(x => won[x][b]), 0.78 * wide(y => won[a][y])));
     assert.ok(best > 0.23, `${KINDS[kind].id}: ${best.toFixed(2)}`);
   }
+});
+
+test('what was felt stays felt when the hand goes back or over the start, and only what is over a third is let go again', () => {
+  const s = { at: 0, one: 0, other: 0 }, go = (...ds) => { ds.forEach(d => { for (let k = 0; k < 20; k++) feels(s, d / 20); }); return [s.at, s.one, s.other].map(x => Math.round(x * 1000) / 1000); };
+  assert.deepEqual(go(0.13), [0.13, 0.13, 0]); assert.deepEqual(go(-0.13), [0, 0.13, 0]); assert.deepEqual(go(-0.1), [-0.1, 0.13, 0.1], 'over the start');
+  assert.deepEqual(go(-0.2), [-0.3, 0.13, 0.3], 'more than a third'); assert.deepEqual(go(0.2), [-0.1, 0.13, 0.203], 'back to a third, and no further'); go(0.1);
+  assert.deepEqual(go(0.9), [0.797, 0.797, 0.203], 'all of it, and no more');
+  for (const kind of [0, 1, 2]) for (const [a, b] of [[0.1, 0.1], [0.05, 0.25], [0.2, 0.13]]) {
+    const at = { soft: 0.05, squeeze: 0.15 }, one = hand(kind, { ...at, knows: a }), two = hand(kind, { ...at, knows: a, also: b });
+    assert.ok(two.values.carried >= one.values.carried - 1e-9 && two.values.hard <= one.values.hard && Math.abs(two.felt - a - b) < 1e-12);
+    assert.deepEqual(hand(kind, { ...at, knows: a, also: b }).values, hand(kind, { ...at, knows: -b, also: a }).values, 'whichever way round came first');
+  }
+  assert.ok(hand(2, { soft: 0.045, squeeze: 0.2, knows: 1 / 6, also: 1 / 6 }).passes && !hand(2, { soft: 0.045, squeeze: 0.2, knows: 0.2, also: 0.2 }).passes);
 });
