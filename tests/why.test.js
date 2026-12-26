@@ -16,7 +16,8 @@ test('what helps alone may harm beside another change, and it is said which one'
   assert.ok(at({ share: 8 }) > 2.5 * at({}) && at({ bits: 2, share: 8 }) < at({ bits: 2 }));
   const t = together(move(0, 'share', { bits: 2 }, { bits: 2, share: 8 })); assert.equal(t.by, 'bits'); assert.ok(t.alone > 2.5 && t.here < 1);
   const w = whyAt(move(0, 'share', { road: 15, bits: 8 }, { road: 15, bits: 8, share: 8 }));
-  assert.ok(w.ms > w.was && w.parts.find(p => p.longest).id === 'talk' && w.parts.find(p => p.longest).layer === 'machine'); assert.match(w.says.join(' '), /Without your .* it would help/);
+  assert.ok(w.ms > w.was && w.parts.find(p => p.longest).id === 'talk' && w.parts.find(p => p.longest).layer === 'machine'); assert.match(w.says.join(' '), /As the only change it helps: 2\.\d times as fast\. Beside your road it does not/);
+  assert.match(w.says[0], new RegExp(`^${word('lab.why.slower', { why: '' })}`), 'and that it is slower comes first'); assert.doesNotMatch(whyAt(move(0, 'road', {}, { road: 15 })).says[0], /Slower/);
   assert.equal(together(move(0, 'road', {}, { road: 15 })), null, 'alone there is nothing to compare');
 });
 

@@ -55,7 +55,8 @@ export const count = n => n >= 1.05e10 ? say('billions', sig2(n / 1e9)) : n >= 9
 export const span = y => (y === 1 ? say('year') : say('years', y));
 
 /* the lowest voltage a chip lives at with so many guests, worked out once for each */
-const lows = new Map(), low = n => lows.get(n) ?? lows.set(n, lowestWith(n)).get(n);
+const lows = new Map();
+export const low = n => lows.get(n) ?? lows.set(n, lowestWith(n)).get(n);
 const hurried = a => runEngine(hurry, { glass: a.glass, reach: a.reach });   // memory that adds, with the switches a hand has made
 const percent = x => `${Math.round(100 * x)}%`;
 function toldOfSwitch(a) {
@@ -68,7 +69,7 @@ export const SLIDERS = [
   /* the work: how much every machine is asked for */
   { id: 'answers', at: ['whole/stack', 'machine/real'], min: 1, max: FITS, start: 1, log: true, grid: 1, steps: 40, show: n => (n === 1 ? say('oneAnswer') : say('answers', n.toLocaleString('en-US'))), short: n => n.toLocaleString('en-US') },
   /* a layer each */
-  { id: 'bits', at: ['mind/stack'], among: BITS, start: BITS[0], show: n => say('bits', n), tells: w => (w.off ? { text: word('lab.sliders.bits.tells', { n: w.off < 10 ? w.off.toFixed(1) : Math.round(w.off) }), bad: w.off > 5 } : null) },
+  { id: 'bits', at: ['mind/stack'], among: BITS, start: BITS[0], show: n => say('bits', n), short: n => (n === BITS[0] ? word('lab.sliders.bits.none') : word('lab.sliders.bits.to', { bits: say('bits', n) })), tells: w => (w.off ? { text: word('lab.sliders.bits.tells', { n: w.off < 10 ? w.off.toFixed(1) : Math.round(w.off) }), bad: w.off > 5 } : null) },
   { id: 'share', at: ['machine/stack'], among: SHARES, start: SHARES[0], show: n => (n === 1 ? say('onePackage') : say('packages', n)) },
   { id: 'road', at: ['package/stack', 'package/real', 'package/cutaway'], min: 1, max: 22, start: ROAD, log: true, steps: 60, show: wide, guess: v => v > MEASURED, tells: (w, a) => (layersAt(a.road) > layersAt(ROAD) ? { text: word('lab.sliders.road.tells', { layers: layersAt(a.road), were: layersAt(ROAD) }) } : null) },
   { id: 'stacks', at: [], layer: 'package/stack', min: 0, max: STACKS, start: STACKS, grid: 1, steps: STACKS, show: n => (n === 1 ? say('oneStack') : say('stacksOf', n)) },
@@ -91,7 +92,7 @@ export const SLIDERS = [
   /* pulled in the text only */
   { id: 'copies', at: [], min: 1e3, max: 1e11, start: GOAL.copies, log: true, steps: 80, show: count },
   { id: 'years', at: [], min: 1, max: 20, start: GOAL.years, grid: 1, steps: 19, show: span },
-  { id: 'far', at: [], min: 0, max: 20, start: 1, grid: 1, steps: 20, show: String }
+  { id: 'far', at: ['blocks/real+heat'], min: 0, max: 20, start: 1, grid: 1, steps: 20, show: String }
 ];
 /* where nothing answers to a slider there is none: the picture has a grip of its own */
 export const NONE = ['atom/larger', 'atom/idea'];
@@ -119,7 +120,7 @@ export const steps = k => (PULL[k].among ? PULL[k].among.length - 1 : PULL[k].st
    switch in there answers to it; or null */
 const machineOf = address => address.split('~')[1] ?? 'today';
 export function sliderAt(address) {
-  const at = address.replace(/\+\w+/, ''), own = SLIDERS.find(s => s.at.includes(at));
+  const at = address.replace(/\+\w+/, ''), own = SLIDERS.find(s => s.at.includes(address)) ?? SLIDERS.find(s => s.at.includes(at));
   return own ? own.id : NONE.includes(at) ? null : at.includes('/stack') || at.includes('~') ? 'answers' : 'supply';
 }
 /* what changes a machine, by its id: { road: 'package', … }, each with the layer it belongs to */

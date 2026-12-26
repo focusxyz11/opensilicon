@@ -9,11 +9,11 @@ import { whole } from '../kit/say.js';
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t;
 const page = typeof window !== 'undefined', narrow = () => page && innerWidth < 720, still = page && matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* the visits: [how far the shores lie apart, the fields, how many parts at first and at most, their reach at first and at
-   most]. In each field the light can be brought across, and by no single pull */
-const VISITS = { wide: [[LONG, [542, 761], 50, 80, 0.095, 0.2], [1.8, [843, 36], 24, 48, 0.12, 0.25]], narrow: [[SHORT, [239, 133], 20, 40, 0.085, 0.2], [SHORT, [490, 420], 14, 28, 0.12, 0.28]] };
+   most]. In each field the light can be brought across, and by no single pull; of many hundred fields tried these leave the hand the most room, and light a part or more from the start */
+const VISITS = { wide: [[LONG, [149, 143], 50, 80, 0.095, 0.2], [1.8, [843, 100], 24, 48, 0.12, 0.25]], narrow: [[SHORT, [198, 294], 20, 40, 0.085, 0.2], [SHORT, [46, 420], 14, 28, 0.12, 0.28]] };
 const visit = turn => { const [across, fields, few, most, near, far] = VISITS[narrow() ? 'narrow' : 'wide'][turn % 2]; return { across, field: fields[(turn >> 1) % 2], few, most, near, far }; };
 const H = hands('emergence', { reach: 0.095, parts: 50, moved: {} }, (u, v, s) => { const { most, far } = visit(s.turn); s.reach = mix(NEAR, far, u); s.parts = Math.round(mix(LEAST, most, v)); });
-const DARK = [220, 216, 205], LIT = [242, 208, 153], BRIGHT = '253, 238, 212', EDGE = 0.07, tone = t => `rgb(${DARK.map((d, k) => Math.round(mix(d, LIT[k], t)))})`;
+const DARK = [216, 212, 200], LIT = [242, 208, 153], BRIGHT = '253, 238, 212', EDGE = 0.07, tone = t => `rgb(${DARK.map((d, k) => Math.round(mix(d, LIT[k], t)))})`;
 /* where every part is drawn just now and how bright it is, and the far shore: light goes on from one to the next; and once
    it holds, one slow wave of light goes over all of it */
 let shown = [], far = 0, was = 0, tick = 0, wave = -1, there = !page;   // there: the light has got to the other side in the picture too, and only then is it said
@@ -44,7 +44,7 @@ export default {
     }
     const over = o.arrives && o.at.some((p, k) => p[0] >= i.across - i.reach && shown[k].glow > 0.7);
     far = still ? +o.arrives : mix(far, over ? 1 : 0, 1 - Math.exp(-dt / 0.3)); if (Math.abs(far - (o.arrives ? 1 : 0)) > 0.01) moving = true;
-    const landed = o.arrives && (still || far > 0.55); if (landed !== there) { there = landed; if (landed) setTimeout(() => dispatchEvent(new Event('resize'))); }   // all is said anew
+    const landed = o.arrives && (still || over || far > 0.55); if (landed !== there) { there = landed; if (landed) setTimeout(() => dispatchEvent(new Event('resize'))); }   // all is said anew
     if (!o.passes) wave = -1; else if (wave < 0) wave = still ? 1 : 0; if (o.passes && wave < 1 && far > 0.6) wave = Math.min(1, wave + dt / 2.2); if (o.passes && wave < 1) moving = true;
     if (moving) h.ease('again', ++tick);
 
@@ -56,11 +56,11 @@ export default {
     for (const k of order) { const s = shown[k]; if (s.in < 0.02) continue; const half = i.need > 1 && k < n && o.step[k] < 0 && o.seen[k] === 1; c.fillStyle = tone(half ? 0 : s.glow); c.beginPath(); c.ellipse(s.x, s.y, R * s.in, R * tilt * s.in, 0, 0, 7); c.fill(); if (half) { c.fillStyle = tone(Math.min(1, s.glow * 2.5)); c.beginPath(); c.ellipse(s.x, s.y, R, R * tilt, 0, Math.PI / 2, Math.PI * 1.5); c.fill(); } }
     if (o.passes && wave > 0 && wave < 1) { const x = mix(-0.25, 1.25, wave) * W, G = c.createLinearGradient(x - W / 5, 0, x + W / 5, 0); [[0, 0], [0.3, 0.25], [0.5, 0.8], [0.7, 0.25], [1, 0]].forEach(([q, a]) => G.addColorStop(q, `rgba(${BRIGHT}, ${a})`)); c.globalCompositeOperation = 'lighten'; c.fillStyle = G; c.fillRect(x - W / 5, high, W / 2.5, low - high); c.globalCompositeOperation = 'source-over'; }
     const calm = clamp(2.6 * n / Math.max(1, o.pairs.length), 0.2, 1);   // the more links, the fainter each
-    for (const [a, b] of o.pairs) { const lit = Math.min(shown[a].glow, shown[b].glow); g.line([[shown[a].x, shown[a].y], [shown[b].x, shown[b].y]], P.ink, 1.2, null, (0.12 + 0.4 * lit) * calm); }
+    for (const [a, b] of o.pairs) { const lit = Math.min(shown[a].glow, shown[b].glow); g.line([[shown[a].x, shown[a].y], [shown[b].x, shown[b].y]], P.ink, 1.2, null, (0.34 + 0.18 * lit) * calm); }
     c.restore();
     if (i.need > 1) for (let k = 0; k < n; k++) if (o.step[k] < 0) for (const j of [0, 1]) { const full = j < o.seen[k]; c.strokeStyle = full ? '#c07f2c' : P.quiet; c.globalAlpha = full ? 1 : 0.55; c.lineWidth = full ? 3.5 : 1.3; c.beginPath(); c.arc(shown[k].x, shown[k].y, 9, Math.PI * (0.6 - j), Math.PI * (1.4 - j)); c.stroke(); c.globalAlpha = 1; }
     const ring = (x, y, r, w, a = 1, dash = []) => { c.save(); c.beginPath(); c.rect(0, high, W, low - high); c.clip(); c.strokeStyle = P.accent; c.globalAlpha = a; c.lineWidth = w; c.setLineDash(dash); c.beginPath(); c.ellipse(x, y, r, r * tilt, 0, 0, 7); c.stroke(); c.restore(); };   // it stays on the water
-    for (let k = 0; k < all; k++) { const s = shown[k], weak = o.weak.includes(k) && s.glow > 0.8, on = h.over === `part${k}`; if (weak) g.dot(s.x, s.y, 5.5, P.hot); else g.dot(s.x, s.y, on ? 5 : k < n ? 2.8 : 2, on ? P.accent : P.ink, on ? 1 : k < n ? 0.4 + 0.5 * s.glow : 0.55); if (on) ring(s.x, s.y, R, 1.5); }
+    for (let k = 0; k < all; k++) { const s = shown[k], weak = o.weak.includes(k) && s.glow > 0.8, on = h.over === `part${k}`; if (weak) g.dot(s.x, s.y, 5.5, P.hot); else g.dot(s.x, s.y, on ? 5 : k < n ? 2.8 : 2, on ? P.accent : P.ink, on ? 1 : k < n ? 0.6 + 0.3 * s.glow : 0.55); if (on) ring(s.x, s.y, R, 1.5); }
 
     /* what the hand finds: the reach of one, which is the reach of all; those that wait; and every part */
     const off = p => Math.hypot(p[0] - i.across / 2, 2 * (p[1] - 0.5)), mid = by.slice(0, LEAST).reduce((a, p, k) => (off(p) < off(by[a]) ? k : a), 0), m = shown[mid], knob = [m.x + R, m.y], gate = rx + n * pitch;
@@ -69,11 +69,13 @@ export default {
     for (let k = 0; k < n; k++) g.dot(...row(k), 1.5, P.faint, 0.8);
     h.hold('parts', { at: [gate, ry], on: [gate - 24, ry - 20, B.x + B.w - gate + 24, 40], by: [pitch, 0], to: ([x], s) => { s.parts = clamp(Math.round((x - rx) / pitch), LEAST, all); } });
     h.hold('reach', { at: knob, by: [2, 0], to: ([x], s) => { s.reach = clamp((x - m.x) / S, NEAR, FAR); } });
-    const to = p => { if (Math.hypot(p[0] - knob[0], p[1] - knob[1]) < 18) return -1; let a = -1, d = Math.max(20, R); for (let k = 0; k < n; k++) { const q = Math.hypot(p[0] - shown[k].x, (p[1] - shown[k].y) / (R > 20 ? tilt : 1)); if (q < d) { d = q; a = k; } } return a; };
+    /* a part is taken only on the water, where its disc is seen, and never where the knob of the ring or those that wait are found */
+    const to = p => { if (p[1] > low || p[1] < high || (Math.abs(p[0] - knob[0]) <= 24 && Math.abs(p[1] - knob[1]) <= 24)) return -1; let a = -1, d = Math.max(20, R); for (let k = 0; k < n; k++) { const q = Math.hypot(p[0] - shown[k].x, (p[1] - shown[k].y) / (R > 20 ? tilt : 1)); if (q < d) { d = q; a = k; } } return a; };
     for (let k = 0; k < n; k++) h.hold(`part${k}`, { at: [shown[k].x, shown[k].y], near: p => to(p) === k, by: [S / 40, S * tilt / 40], to: ([x, y], s) => { s.moved = { ...s.moved, [k]: [clamp((x - x0) / S, 0, i.across), clamp((y - y0) / S / tilt, EDGE, 1 - EDGE)] }; } });
+    if (n < all) lab(rx + all * pitch, ry + 13, say(all - n > 1 ? 'labels.more' : 'labels.last', { n: whole(all - n) }), 'r');
     g.knob(gate, ry); g.knob(...knob);
-    if (page) saying(say(!there ? (i.need > 1 ? 'labels.two' : 'lost') : o.weak.length ? 'labels.breaks' : 'labels.dear'), !there);
+    if (page) saying(say(!there ? (!o.arrives && o.values.lit === n ? 'labels.all' : i.need > 1 ? 'labels.two' : 'lost') : o.weak.length > 1 ? 'labels.each' : o.weak.length ? 'labels.only' : 'labels.dear'), !there);
     h.way(B.x, high - 24, say('labels.gates'), 'blocks/stack.adder');
-    h.way(B.x + B.w, high - 24, say('labels.sums'), 'mind/stack.next', 'r');
+    h.way(B.x + B.w, high - 24, say('labels.sums'), 'mind/stack.layers', 'r');
   })
 };

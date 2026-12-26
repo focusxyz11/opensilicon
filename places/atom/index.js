@@ -8,7 +8,7 @@ import { figure } from '../../engines/data/facts.js';
 import { FLOWS, HEATS, hexToRgb } from '../../kit/styles.js';
 import { SIZE } from '../switch/size.js';
 import { sizesAt } from '../switch/layout.js';
-import { middle } from '../stack/parts.js';
+import { middle, mix } from '../stack/parts.js';
 import { part, word } from '../../words/index.js';
 
 export const CELL = figure('silicon-crystal', 'cell').value, BOND = CELL * Math.sqrt(3) / 4, R = BOND / 2;   // nm: one cell of the crystal, from an atom to the four beside it, and halfway
@@ -29,7 +29,7 @@ export function crystal() {
 }
 
 export function createAtom(stage, kit) {
-  const { THREE, scene } = stage, atoms = crystal(), far = p => Math.hypot(p[0] - 0.5, p[1] - (EDGE - 0.62), p[2] * 3), guest = atoms.reduce((m, p, i) => (far(p) < far(atoms[m]) ? i : m), 0);
+  const { THREE, scene } = stage, atoms = crystal(), far = p => Math.hypot(p[0] - 0.5, p[1] - (EDGE - 0.62), p[2] * 3), guest = atoms.reduce((m, p, i) => (far(p) < far(atoms[m]) ? i : m), 0), left = p => Math.hypot(p[0] + 0.95, p[1] - EDGE + 0.6, p[2] * 3), held = atoms.reduce((m, p, i) => (i !== guest && left(p) < left(atoms[m]) ? i : m), guest ? 0 : 1);   // held: the one of silicon that has the name
   const look = new THREE.MeshStandardMaterial({ roughness: 0.72, metalness: 0.08 }), balls = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 20, 14), look, atoms.length), m4 = new THREE.Matrix4(), c = new THREE.Color(), warm = new THREE.Color(FLOWS.heat), mixed = new THREE.Color(), solid = new THREE.Color();
   balls.frustumCulled = false;
   balls.castShadow = balls.receiveShadow = true;
@@ -48,7 +48,7 @@ export function createAtom(stage, kit) {
       if (!still) clock += dt;
       /* they stand still. Only while heat is followed they tremble, for that is what heat is: far slower than the real
          ones, and further */
-      const shake = heat * 0.02, now = `${show.toFixed(3)}${heat.toFixed(2)}${near.toFixed(2)}`;
+      const shake = heat * 0.02, now = `${show.toFixed(3)}${heat.toFixed(2)}${near.toFixed(2)}${style.materials.silicon.color.map(v => v.toFixed(2))}`;   // the colour too: between two levels it is on its way
       if (shake > 0 || now !== key) atoms.forEach((p, i) => {
         const back = -p[2] < BARE * show + R ? 1 : 0, w = 2.6 + 2.2 * chance(i), at = k => (shake ? shake * (0.4 + 0.6 * warmth(p)) * Math.sin(clock * w + 6.28 * chance(i + k * 977)) : 0);
         m4.makeScale(R * back, R * back, R * back).setPosition(p[0] + at(1), p[1] + at(2), p[2] + at(3) - sunk(p));
@@ -63,20 +63,20 @@ export function createAtom(stage, kit) {
           const deep = Math.min(1, (sunk(p) - p[2]) / BARE), h = warmth(p);
           if (i === guest) c.copy(warm); else rgb(c, style.materials.silicon.color).lerp(new THREE.Color('#aeb6c2'), 0.62 * (1 - heat * 0.5));
           if (i !== guest) c.lerp(mixed.copy(tones[0]).lerp(tones[1], h), heat * (0.4 + 0.55 * h));
-          c.multiplyScalar(1 - 0.76 * deep);
+          c.multiplyScalar((i === guest ? 0.92 : mix(0.84, 0.8, heat)) * (1 - 0.76 * deep));   // no light on them dazzles, and each stays round
           balls.setColorAt(i, c.lerp(solid, 1 - near));
         });
         balls.instanceColor.needsUpdate = true;
-              }
+      }
     },
     labels: () => [
       { id: 'skin', text: word('atom.labels.skin'), at: [1.0, EDGE + 0.2, 0], on: true },
-      { id: 'silicon', text: word('atom.labels.silicon'), at: [-0.95, EDGE - 0.6, 0], on: true },
+      { id: 'silicon', text: word('atom.labels.silicon'), at: [atoms[held][0], atoms[held][1], atoms[held][2] + R], on: true },
       { id: 'other', text: word('atom.labels.other'), at: [atoms[guest][0], atoms[guest][1] + R, atoms[guest][2]] }
     ],
     /* where its things lie (kit/things.js): one atom with the four it holds, the guest, and the skin as far as it is seen */
     spots() {
-      const held = atoms.reduce((m, p, i) => { const d = q => Math.hypot(q[0] + 0.95, q[1] - EDGE + 0.6, q[2] * 3); return i !== guest && d(p) < d(atoms[m]) ? i : m; }, guest ? 0 : 1), skin = [-2.2, 2.2, EDGE, EDGE + SIZE.oxide, -1, 0];
+      const skin = [-2.2, 2.2, EDGE, EDGE + SIZE.oxide, -1, 0];
       return [{ id: 'skin', name: 'skin', boxes: [skin], at: middle([skin]) }, { id: 'silicon', name: 'silicon', at: atoms[held], r: BOND + R }, { id: 'other', name: 'other', at: atoms[guest], r: R * 1.5 }];
     },
     /* one cell, on its side */

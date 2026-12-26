@@ -22,6 +22,7 @@ canvas.world { position: absolute; inset: 0; width: 100%; height: 100%; display:
 
 /* the caption stands under the picture, in the middle, as a film's does; the sky gathers a little behind it */
 .caption { position: absolute; left: 50%; bottom: 104px; width: min(760px, max(420px, 100vw - 720px)); translate: -50% 0; text-align: center; opacity: calc(var(--said, 1) - 1.8 * var(--read, 0) - 4.5 * var(--ask, 0) - 2.6 * var(--near, 0)); }
+body.hangs.stack:not(.whole, .reading) .caption { top: var(--words) !important; bottom: auto !important; }   /* kit/app.js, hang */
 body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 .caption::before { content: ''; position: absolute; z-index: -1; inset: -56px -120px -120px; background: radial-gradient(closest-side, color-mix(in srgb, var(--sky) 94%, transparent) 42%, transparent); }
 .caption h1 { margin: 0; font: 400 46px/1.06 'Instrument Serif', Georgia, serif; letter-spacing: -0.005em; text-wrap: balance; }
@@ -50,7 +51,7 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
    and nothing fades, and the picture is a plate beside them with a clean edge (plateAt, kit/words.js). Everything is
    sized from --reading, which the reader sets (Aa) */
 .page { position: absolute; inset: 0; padding: 18vh 0 0; overflow-y: auto; overflow-anchor: none; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; transition: visibility 0s 0.4s; pointer-events: none; font-size: var(--reading, 18px); line-height: 1.68; color: var(--print); user-select: text; -webkit-user-select: text; }
-.page:focus { outline: none; }
+.page:focus, .claim:focus { outline: none; }
 body.reading .page { visibility: visible; transition: none; }
 body.reading .page > * { pointer-events: auto; }
 body.reading .page > .crossing { pointer-events: none; }
@@ -61,14 +62,16 @@ body.reading .page > .crossing { pointer-events: none; }
 .page p { margin: 0 0 1.05em; text-wrap: pretty; }
 .page button { appearance: none; display: block; border: 0; background: none; padding: 0.22em 0; font: inherit; text-align: left; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
 .page button:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
-.page-head { margin-bottom: 9vh; font-size: 0.85em; color: var(--quiet); }
+.page-head { margin: -6vh 0 9vh; font-size: 0.85em; color: var(--quiet); }
 .page-head p { margin: 0 0 0.5em; }
 .page .page-title { margin: 0; font: 400 1.7em/1.2 'Instrument Serif', Georgia, serif; color: var(--print); }
 .page-list { margin-top: 1.4em; }
 .page-row { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); gap: 0 1em; align-items: baseline; padding: 0.42em 0; }
 .page-row h4 { margin: 0; font: 400 1.35em/1.2 'Instrument Serif', Georgia, serif; color: var(--print); }
-.page-row.machine { margin-top: 1.4em; grid-template-columns: 1fr; }
-.page-row.way h4 { font-size: 1em; color: var(--quiet); }
+/* the lab's own contents: a chapter in a row, that is one button */
+.page .row-to { display: grid; grid-template-columns: 6.2em minmax(0, 1fr); gap: 0 1em; align-items: baseline; width: calc(100% + 24px); margin-left: -12px; padding: 0.42em 12px 0.5em; border-radius: 6px; color: var(--quiet); }
+.row-to b { font: 400 1.5em/1.15 'Instrument Serif', Georgia, serif; color: var(--print); white-space: nowrap; } .page .row-to:hover, .page .row-to.lit { background: color-mix(in srgb, var(--accent) 12%, transparent); text-decoration: none; }
+.page .row-to.way { padding-block: 0.12em 0.2em; } .row-to.way b { font-size: 1.12em; color: var(--quiet); } .page .row-to.machine { grid-template-columns: 1fr; } .page-head .row-others { margin: 1.6em 0 0.3em; font-size: 0.94em; }
 .page .page-row p { display: flex; flex-wrap: wrap; gap: 0 1.2em; margin: 0; }
 .claim { margin-bottom: 22vh; }
 .claim:has(+ .crossing) { margin-bottom: 0; }
@@ -97,19 +100,26 @@ body.reading .page > .crossing { pointer-events: none; }
 .page .page-thing p > b:first-child { font-weight: 600; }
 .page .page-thing .guessed, .page .page-also { font-size: 0.85em; color: var(--quiet); }
 .page .page-ways a { padding: 3px 0; color: var(--accent-ink); text-decoration: none; } .page .page-ways a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.page .page-does { font-weight: 500; margin-bottom: 0.4em; } .page .page-ways .big { flex-basis: 100%; margin-top: 0.2em; font: 400 1.35em/1.25 'Instrument Serif', Georgia, serif; text-wrap: balance; color: var(--print); } .page .page-ways .big:hover { color: var(--accent-ink); }
 .page .page-ways { display: flex; flex-wrap: wrap; gap: 0 1.4em; font-size: 0.88em; }
-.asks { margin: 1.5em 0 1.3em; }
-.asks p { margin: 0 0 0.2em; font-size: 0.8em; color: var(--quiet); }
-.page .asks button { font-weight: 500; }
+.page-asks { margin: 1.5em 0 1.3em; }
+.page-asks p { margin: 0 0 0.2em; font-size: 0.8em; color: var(--quiet); }
+.page .page-asks button { font-weight: 500; }
 .claim .page-source, .page-end details { font-size: 0.8em; line-height: 1.6; color: var(--quiet); }
+.claim .page-source { margin-bottom: 0.7em; } .claim .page-source a { color: var(--accent-ink); text-decoration: none; } .claim .page-source a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .page-end { padding: 12vh 0 36vh; }
 .page-end summary { cursor: pointer; margin-bottom: 0.6em; }
 .page-end a { color: inherit; }
+/* what a pull did, under the paragraph it was pulled in (kit/did.js), and the way back */
+.claim:has(> .page-did) > .chapter > .back { visibility: hidden; }   /* one way back at a time */
+.page-did { overflow: hidden; } .page-did .did { margin: 0.2em 0 0; padding-top: 0.3em; width: 100%; } .page .page-did .did p { margin: 0.4em 0 0; font-size: 1em; line-height: 1.6; text-wrap: pretty; } .page-did .before span { background: var(--sheet); }
+.page .page-did .strip .bit { display: block; padding: 0; text-align: center; color: var(--ink); font: 500 13px/24px Inter, system-ui, sans-serif; } .page .page-did .strip .bit:hover { text-decoration: none; } .page-did { margin-bottom: 1.2em; } .page .back { padding: 0.1em 0; font-weight: 500; } .page .page-lead + .back { margin: -0.5em 0 1em; } .page .chapter .still-yours { margin-top: 0.7em; font-size: 0.88em; color: var(--quiet); } .still-yours[hidden] { display: none; } .tight { white-space: nowrap; } .page .page-did .all { margin: 0 0 0.45em; }
+.strip[hidden], .did .before[hidden], .page .back[hidden] { display: none; }
 /* the way back and the size of the words, on the same sheet: the words go under it, they do not fade */
 .page-tools { position: absolute; left: 0; right: 14px; top: 0; height: 62px; padding: 0 30px 0 max(56px, calc(50% - 640px)); background: var(--sheet); display: flex; gap: 26px; align-items: center; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; }
 body.reading .page-tools { visibility: visible; }
 .text-size { appearance: none; border: 0; background: none; padding: 6px 4px; font: 600 16px Inter, system-ui, sans-serif; color: var(--ink); cursor: pointer; border-radius: 4px; }
-.n { color: var(--accent-ink); border-bottom: 1.5px dashed var(--accent); cursor: ew-resize; font-weight: 600; font-variant-numeric: tabular-nums; user-select: none; touch-action: none; white-space: nowrap; }
+.n { display: inline-block; line-height: 1.3; color: var(--accent-ink); border-bottom: 1.5px dashed var(--accent); cursor: ew-resize; font-weight: 600; font-variant-numeric: tabular-nums; user-select: none; touch-action: none; white-space: nowrap; }
 .n:hover, .n:focus-visible { background: color-mix(in srgb, var(--accent) 13%, transparent); }
 .o { font-weight: 600; font-variant-numeric: tabular-nums; }
 .ref { border-bottom: 1px solid color-mix(in srgb, var(--ink) 34%, transparent); cursor: pointer; }
@@ -144,16 +154,18 @@ body.whole .caption .lead { font-size: 15.5px; }
 .trouble, .acts, .made-as { transition: opacity 0.5s; }
 body.changing .trouble, body.changing .acts, body.changing .made-as { opacity: 0; pointer-events: none; }
 /* what a move did: the time of a word as one bar, its longest part in the color of the problem, and under it a line for how long it took before */
+.lines-held { white-space: nowrap; }   /* while a number is in the hand its lines are not broken anew (kit/words.js) */
 .did { margin: 9px auto 0; width: min(430px, 100%); }
-.did[hidden], .mine-is[hidden], .now.yours .lead:not(.mine-is), .now.moved .lead, .told-why .telling, body.whole .told-why .trouble .why, body.whole .now.for-one ~ .trouble .why { display: none; }
+.did[hidden], .mine-is[hidden], .now.yours .lead:not(.mine-is), .now.moved .lead, .told-why .telling, body.whole .told-why .trouble .why, body.whole .now:is(.for-one, .comes) ~ .trouble .why { display: none; }
 .strip { display: flex; gap: 2px; height: 24px; }
 .strip .bit { appearance: none; border: 0; padding: 0; margin: 0; min-width: 2px; height: 24px; flex: none; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--ink) 13%, var(--paper)); color: var(--ink); font: 500 13px/24px Inter, system-ui, sans-serif; cursor: pointer; transition: width 0.7s ease-in-out; }
-.strip .bit.longest { background: color-mix(in srgb, var(--heat) 26%, var(--paper)); }
+.small-bits span { padding: 0 6px; line-height: 20px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 14%, var(--paper)); color: var(--ink); }
+.strip .bit.longest, .small-bits .longest { background: color-mix(in srgb, var(--heat) 26%, var(--paper)); }
 .strip .bit:disabled { cursor: default; } .strip .bit:not(:disabled):hover, .strip .bit:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .strip .bit.narrow span { visibility: hidden; }
-.small-bits { padding-left: 6px; font: 400 13px/24px Inter, system-ui, sans-serif; color: var(--quiet); white-space: nowrap; }
+.small-bits { display: flex; align-items: center; gap: 7px; padding-left: 5px; font: 400 13px/24px Inter, system-ui, sans-serif; color: var(--quiet); white-space: nowrap; }
 .did .before { display: block; position: relative; height: 3px; margin-top: 7px; border-radius: 2px; background: color-mix(in srgb, var(--quiet) 55%, var(--sky)); transition: width 0.4s; }
-.did .before span { position: absolute; right: 0; top: 50%; translate: 0 -54%; padding-left: 6px; background: var(--sky); font: 400 13px/14px Inter, system-ui, sans-serif; color: var(--quiet); }
+.did .before span { position: absolute; left: 0; top: 50%; translate: 0 -54%; padding-right: 6px; background: var(--sky); font: 400 13px/14px Inter, system-ui, sans-serif; color: var(--quiet); }
 .did p { margin: 9px auto 0; font-size: 16px; line-height: 1.45; text-wrap: balance; }
 /* whoever needs a machine: what they ask for, and how it does, each beside the other; at a layer over the picture, where else a big question stands */
 .needs[hidden], .calls[hidden], .needs [hidden], .now.for-one .lead, body.told:has(.calls:not([hidden])) .now .lead, .now.comes:not(.yours) .lead { display: none; }
@@ -192,6 +204,8 @@ body.stack .label.token { font-size: 15px; padding: 0; }
 .spine-name.new b { color: var(--accent-ink); }
 .spine-name.hot b { color: var(--heat); }
 .spine-name b { font-weight: 400; }
+/* what a hand has changed has a bar before its name: the colour may be needed to say that the problem lies there as well */
+.spine-name b { position: relative; } .spine-name.mine b::before { content: ''; position: absolute; left: calc(-9px + 1px * var(--g, 0)); top: 14%; bottom: 10%; width: 3px; border-radius: 1.5px; background: var(--accent); }
 /* inside a place the names lie on a picture, so each has a piece of paper under it, as every other name on a picture has */
 body:is(.near, :not(.stack)) :is(.spine-name b, .spine-across, .spine-held, .spine-home) { padding: 3px 7px 4px !important; border-radius: 4px; background: color-mix(in srgb, var(--paper) 84%, transparent); }
 body:is(.near, :not(.stack)) .spine-name { gap: 7px; }
@@ -248,6 +262,8 @@ body:not(.fab) .spine-name.up b::after, .step.up::after { content: ' ↑'; } bod
 body:not(.stack) .ways a:last-child:not([aria-current]) { display: none; }   /* a brain has plates only: from inside a layer nothing leads there */
 body.reading .ways, body.asking .ways, body.asked .ways { opacity: 0; visibility: hidden; }
 
+/* beside the story of a thing the layers are their plates only, but for the one it lies at: the other names come when the hand or the keys are there */
+@media (min-width: 901px) { .spine :is(.spine-name b, .spine-home, .spine-held, .spine-across) { transition: opacity 0.25s; } body.near:not(.reading) .spine:not(:hover, :focus-within) :is(.spine-name:not([aria-current=true]) b, .spine-home, .spine-held, .spine-across) { opacity: 0 !important; } }
 /* one thing, looked at closely: it stands forward in the picture, and its story beside it, as large as any other words */
 body.near .caption, body.near .levels, body.near .big-ask, body.near:not(.tries):not(.reading) .control { visibility: hidden; }
 .closer { position: absolute; right: 48px; top: 84px; bottom: 40px; width: 430px; display: flex; opacity: 0; visibility: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; font-size: 16.5px; line-height: 1.5; }
@@ -263,7 +279,7 @@ body.tries .closer { bottom: calc(var(--controls, 200px) + 16px); }   /* over th
 .closer .is { margin-bottom: 14px; font-size: 18px; line-height: 1.45; }
 .closer p > b:first-child { font-weight: 600; }
 .closer .guessed { font-size: 13.5px; color: var(--quiet); }
-.closer .try { margin-top: 14px; font-weight: 600; color: var(--accent-ink); }
+.closer .try { margin-top: 14px; font-weight: 600; } .closer .try.can { color: var(--accent-ink); cursor: pointer; } .closer .try.can:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .closer button, .closer a { appearance: none; text-decoration: none; display: block; border: 0; background: none; padding: 5px 0; font: 600 15px/1.35 Inter, system-ui, sans-serif; color: var(--accent-ink); text-align: left; cursor: pointer; border-radius: 4px; }
 .closer button:hover, .closer a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -316,7 +332,8 @@ body.carried :is(.caption, .names, .big-ask, .foot, .link, .spine-take) { opacit
 .judge:hover { text-decoration: underline; text-underline-offset: 3px; }
 .judge:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .run { appearance: none; width: 100%; border: 0; background: none; padding: 2px 0 3px; font: inherit; font-size: 13px; color: var(--quiet); text-align: left; cursor: pointer; border-radius: 4px; }
-.run b { font-weight: 400; white-space: nowrap; }
+.run b { font-weight: 400; white-space: nowrap; } .run[aria-disabled=true] { cursor: default; }
+.voice { position: absolute; top: -2000px; width: 300px; height: 20px; overflow: hidden; }  /* heard, not seen (kit/keys.js) */
 .run output { text-align: right; }
 .run i { grid-column: 1 / -1; height: 3px; margin-top: 1px; border-radius: 1.5px; background: color-mix(in srgb, var(--ink) 30%, transparent); transform-origin: 100% 50%; transition: scale 0.18s ease-out, background 0.2s; }
 /* the mark of the dare: where the line has to get to; reached, it fills */
@@ -348,6 +365,7 @@ body.reading .levels, body.reading .scale, body.reading .control, .control.none 
 /* each way of looking keeps its own place; one that is not built is not there, and the line ends at the last */
 #frame .stop:disabled { visibility: hidden; }
 .track { position: relative; height: 2px; margin: 0 10%; border-radius: 1px; } .track::before { content: ''; position: absolute; inset: 0 calc(100% - var(--built, 100%)) 0 0; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.track { pointer-events: auto; cursor: pointer; touch-action: none; } .track::after { content: ''; position: absolute; inset: -12px -14px -7px; }
 /* what it answers, while it is pointed at; on a narrow page there is no room over it */
 @media (hover: hover) and (min-width: 901px) { .stop { position: relative; } .stop:hover::after, .stop:focus-visible::after { content: attr(data-asks); position: absolute; left: 50%; bottom: calc(100% + 15px); translate: -50% 0; padding: 2px 8px 3px; border-radius: 4px; background: var(--paper); color: var(--ink); font-weight: 400; white-space: nowrap; } }
 .knob { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--sky) 80%, transparent); }
@@ -361,6 +379,7 @@ body.reading .levels, body.reading .scale, body.reading .control, .control.none 
 .control { position: relative; width: 100%; }
 #frame .control { pointer-events: auto; }   /* all of it answers the pointer, the gaps too */
 /* what is touched stays where it is: under the slider there is room for as many lines as can come, every machine's and the slider's own, and beside the dial a click goes nowhere */
+@media (min-width: 901px) { body:not(.whole) .control.alone { min-height: calc(var(--top) + var(--heads) + var(--lines) * var(--run) + 22px); } }   /* and a slider that races nobody stands where every other one does */
 .control { --run: 28px; --heads: 20px; --lines: var(--machines); --top: 60px; } body:not(.whole) .control:not(.alone) { min-height: calc(var(--top) + var(--heads) + var(--lines) * var(--run) + 22px); }
 #frame .levels { pointer-events: auto; } #frame, #world { user-select: none; -webkit-user-select: none; } .closer { user-select: text; -webkit-user-select: text; }
 .control-head { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
@@ -404,8 +423,10 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .grip { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; cursor: ns-resize; touch-action: none; visibility: hidden; } .grip[data-way=floor] { cursor: grab; } .grip.held { cursor: grabbing; }
 .grip::before { content: ''; position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; }
 .grip::after { content: '↕'; position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; box-sizing: border-box; border: 2.5px solid var(--paper); border-radius: 50%; background: var(--accent); color: var(--paper); font: 600 16px/22px Inter, system-ui, sans-serif; text-align: center; transition: scale 0.16s; }
-.grip[data-way=floor]::after { content: '↔'; } .grip:hover::after, .grip.held::after { scale: 1.16; }
+.grip[data-way=floor]::after { content: '↔'; } .grip:hover::after, .grip.held::after, .grip.lit::after { scale: 1.16; } .grip.lit::after { outline: 2px solid var(--accent); outline-offset: 2px; }
 .grip span { position: absolute; left: 26px; top: -12px; padding: 1px 7px 2px; border-radius: 4px; background: var(--paper); font: 600 14px/20px Inter, system-ui, sans-serif; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.16s; } .grip.held span { opacity: 1; } .grip.left span { left: auto; right: 26px; }
+
+.grip i { position: absolute; left: -1px; width: 2px; background: var(--accent); } .names { transition: opacity 0.2s; } body.holding .names { opacity: 0.12; }   /* what is held has the picture to itself */
 
 /* the big question that stands over the picture, as itself */
 .big-ask { appearance: none; position: absolute; left: 50%; top: 62px; translate: -50% 0; width: min(700px, calc(100% - 80px)); padding: 6px 20px 8px; border: 0; border-radius: 8px; background: none; font: 400 30px/1.12 'Instrument Serif', Georgia, serif; color: var(--ink); text-align: center; text-wrap: balance; cursor: pointer; opacity: 0; visibility: hidden; }
@@ -420,13 +441,13 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
 .big-ask em:empty { display: none; }
 .big-ask small { display: block; margin-top: 5px; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); }
 .big-ask:hover small { text-decoration: underline; text-underline-offset: 3px; }
-.ask-page button:focus-visible, .ask-picture:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.ask-page button:focus-visible, .ask-picture:not(.hands):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* a big question, met: it opens out of the picture, on the same sheet, and everything on it stands in the middle. Its title
    breaks into the same lines as the words over the picture do, for it is the same words, grown (kit/question.js) */
 .ask-page { position: absolute; inset: 0 0 var(--foot) 0; z-index: 5; overflow-y: auto; overscroll-behavior: contain; visibility: hidden; text-align: center; font-size: 17px; line-height: 1.55; }
 .ask-page.on { visibility: visible; }
-.ask-page:focus { outline: none; }
+.ask-page:focus, .ask-picture.hands:focus-visible { outline: none; }   /* in a picture the thing that the keys hold has the ring (kit/hands.js) */
 #frame .ask-page.on { pointer-events: auto; }
 .ask-inside { height: 100%; transition: opacity 0.18s; }
 .ask-stands, .ask-picture { opacity: var(--open, 0); }
@@ -447,7 +468,12 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
 .ask-dare > span, .ask-open > span, .ask-ways span { display: block; font-size: 14px; color: var(--quiet); }
 .ask-dare h2 { margin: 2px 0 5px; font: 400 29px/1.14 'Instrument Serif', Georgia, serif; text-wrap: balance; }
 .ask-verdict { margin: 0; color: var(--quiet); text-wrap: balance; }
-.ask-verdict.won { color: var(--ink); font-weight: 500; }
+.ask-verdict.won { color: var(--accent-ink); font-weight: 600; }
+/* a dare that is met is said in blue, with a tick, and comes up once: here and over the race */
+.ask-verdict.won::before, .race.met .dare::before { content: '✓' / ''; margin-right: 0.45em; }
+.ask-verdict.won, .race.met .dare { animation: met 0.7s cubic-bezier(0.2, 0.9, 0.3, 1); } .race.met .dare { color: var(--accent-ink); }
+@keyframes met { from { opacity: 0; transform: translateY(9px); } 45% { opacity: 1; transform: translateY(-2px); } }
+@media (prefers-reduced-motion: reduce) { .ask-verdict.won, .race.met .dare { animation: none; } }
 .ask-best { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--accent-ink); min-height: 1.5em; }
 .ask-inside .ask-why { width: min(1060px, calc(100% - 44px)); margin-top: 13vh; display: grid; grid-template-columns: repeat(3, 1fr); gap: 46px; text-align: left; }
 .ask-why h3 { margin: 0 0 6px; font: 400 25px/1.1 'Instrument Serif', Georgia, serif; }
@@ -462,7 +488,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
 .ask-guess { padding-bottom: 12vh; font-size: 13.5px; color: var(--quiet); text-wrap: balance; }
 /* its foot: the layer it came from, small and still, in the middle, with the way back to it on one side and the way on, down the page, on the other */
 .ask-foot { position: fixed; left: 0; right: 0; bottom: 0; height: var(--foot); display: grid; grid-template-columns: minmax(0, 1fr) var(--sight) minmax(0, 1fr); align-items: center; gap: 22px; }
-.ask-foot::before { content: ''; position: absolute; left: 0; right: 14px; bottom: 100%; height: 26px; background: linear-gradient(to bottom, transparent, var(--sheet)); pointer-events: none; }
+.ask-foot::before { content: ''; position: absolute; left: 0; right: var(--bar, 0px); bottom: 100%; height: 26px; background: linear-gradient(to bottom, transparent, var(--sheet)); pointer-events: none; }
 .ask-foot button { appearance: none; border: 0; background: none; padding: 0; font: 600 14px/1.3 Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; text-wrap: balance; }
 .ask-foot .ask-back { grid-column: 1 / 3; justify-self: end; display: grid; grid-template-columns: auto var(--sight); gap: 22px; align-items: center; height: 100%; text-align: right; }
 .ask-back i { align-self: stretch; }
@@ -501,36 +527,38 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .find { right: 20px; top: 14px; width: 220px; }
   .ways { left: 20px; top: 14px; gap: 14px; }
   body:not(.whole):not(.fab) .ways { display: none; }   /* the way back to the whole stack stands there */
-  .caption { bottom: calc(213px - var(--spare, 0px)); width: calc(100% - 40px); }
+  .caption { bottom: calc(219px - var(--spare, 0px)); width: calc(100% - 40px); }
   .caption::before { inset: -40px -40px -240px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--sky) 94%, transparent) 40px); }
-  .caption h1 { font-size: 32px; }
+  body.stack .clock { display: none; }   /* nothing beats on a plate, so no room is kept for it */
+  .caption h1 { font-size: 32px; } body.stack:not(.whole) .caption h1 { font-size: 28px; }
   .lead { font-size: 15px; margin-top: 3px; }
   .scale { display: none; }
   .acts { gap: 12px; }
   .acts button { font-size: 13px !important; white-space: nowrap; }
-  .big-ask { top: 50px; width: calc(100% - 30px); padding: 4px 6px; font-size: 23px; } .big-ask.long { font-size: 16.5px; line-height: 1.14; width: calc(100% - 24px); }
+  .big-ask { top: 46px; width: calc(100% - 24px); padding: 4px 6px; font-size: 22px; } .big-ask.long { width: calc(100% - 24px); font-size: 15.5px; line-height: 1.14; } .big-ask em { margin-bottom: 2px; font-size: 13.5px; text-wrap: wrap; } .big-ask.long small { display: inline; margin-left: 9px; }   /* over the picture, never on it: its way in stands in its last line */
   /* a thing keeps the top of the page, its story the rest */
   .closer { left: 20px; right: 20px; top: 45%; bottom: 14px; width: auto; font-size: 15.5px; line-height: 1.45; } .closer-inside { margin: 0; }
   .closer h2 { font-size: 32px; margin-bottom: 5px; } .closer .is { font-size: 16.5px; margin-bottom: 9px; } .closer p { margin-bottom: 6px; }
   #world .veil { background: linear-gradient(to top, var(--sky) 54%, transparent 62%); }
   body.near .spine { visibility: hidden; } .spine { z-index: 1; }   /* no words' ground lies over its marks */
-  .foot { left: 20px; right: 20px; bottom: 10px; grid-template-columns: 1fr; gap: 8px; }
+  .foot { left: 20px; right: 20px; bottom: 8px; grid-template-columns: 1fr; gap: 20px; }   /* what the slider has to say stands clear of the dial */
   .levels, .controls { grid-area: auto / 1; width: 100%; padding: 0; }
-  .control { --run: 27px; --lines: 2; --top: 52px; } .race { margin-top: 2px; } body.whole .control { min-height: calc(var(--top) + var(--heads) + var(--machines) * var(--run)); }
+  .levels { order: 1; } body.near .levels, body.near .control .run:not([aria-pressed="true"]), body.near .control .note { display: none; } body.near .control:not(.alone) { min-height: calc(var(--top) + var(--heads) + var(--run)) !important; }   /* the dial lies at the very foot: there it stays, however much the slider over it has to say; close to a thing its room is the story's */
+  body { --run: 27px; } body.whole { --run: 32px; } .control { --run: inherit; --lines: 2; --top: 52px; } .race { margin-top: 2px; } body.whole .control { min-height: calc(var(--top) + var(--heads) + var(--machines) * var(--run)); }
   .run { padding: 1px 0 2px; }
   .run i { margin-top: 2px; }
   :is(body:not(.whole) .control, .control.moved) .run:not(.today, .changed, [aria-pressed="true"]) { display: none; }   /* at a layer, and once something is changed, there is room for two: today's, and the one in view */
   body.whole .levels { display: none; }
-  body:is(.stack, :has(.level-line.new)) .caption { bottom: calc(223px - var(--spare, 0px)); }
+  body:is(.stack, :has(.level-line.new)) .caption { bottom: calc(232px - var(--spare, 0px)); }
   body:not(.whole):has(.control:is(.alone, .none)) { --spare: 98px; } .control.none .race { display: none; } body .control.none.none { min-height: 0; }   /* where nothing races the words and the dial come down to the slider */
   .telling:has(+ .trouble:is(.rests, :not([hidden]))) { display: none; }   /* where the problem is told, that is enough to read */
-  body.whole:not(.reading) .caption { bottom: calc(94px + var(--machines) * 27px); width: calc(100% - 16px); }
+  body.whole:not(.reading) .caption { bottom: calc(92px + var(--machines) * var(--run)); width: calc(100% - 16px); }
   /* the story, told in the caption by the layer that moves */
   body.whole .caption .lead { display: none; }
   body.whole .telling:not([hidden]) { min-height: 2.7em; margin: 2px auto 0; font-size: 14.5px; text-wrap: balance; }
   .telling { font-size: 13px; margin-top: 4px; }
-  .calls { top: 44px; width: calc(100% - 20px); padding: 4px 0; } .calls .asks, .asks { gap: 2px 16px; } .calls .asks li { font-size: 17.5px; } .for { font-size: 15px; } body .asks li { font-size: 17.5px; } .asks b { font-size: 14px; }
-  .did { margin-top: 6px; } .did p { margin-top: 5px; font-size: 14.5px; line-height: 1.4; }
+  .calls { top: 44px; width: calc(100% - 20px); padding: 4px 0; } .calls .asks, .asks { gap: 2px 16px; } .calls .asks li { font-size: 17.5px; } .for { font-size: 15px; } body .asks li { font-size: 17.5px; } .asks b { font-size: 14px; } .calls .asks, .asks { flex-direction: column; gap: 0; } .asks b { display: inline; margin-left: 5px; }   /* one wish, one line */
+  .did { margin-top: 6px; } body.whole .caption .did { width: calc(100% - 24px); } .did p { margin-top: 5px; font-size: 14px; line-height: 1.4; }
   body.whole .telling b { font: 400 21px/1 'Instrument Serif', Georgia, serif; }
   .link { bottom: 260px; font-size: 27px; }
   body.stack .acts { flex-wrap: wrap; gap: 0 18px; }
@@ -546,25 +574,40 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body:not(.whole) .spine-name { pointer-events: none !important; touch-action: none; } body:not(.whole) .spine-name i { position: relative; pointer-events: auto; } body:not(.whole) .spine-name i::after { content: ""; position: absolute; inset: -20px -14px; }
   .spine-across { display: none; }
   body.stack .label.token { font-size: 10px; }
-  .stop { font-size: 13px; letter-spacing: -0.025em; padding-inline: 0; }
+  .stop { font-size: 13px; letter-spacing: -0.025em; padding-inline: 0; } @media (max-width: 385px) { .stop { font-size: 12px; letter-spacing: -0.045em; } }
+  /* a finger needs some 40 px: what is small has that much round it, as far as nothing else stands there */
+  .track::after { inset: -24px -20px -7px; } .stop { position: relative; } .stop::before { content: ''; position: absolute; inset: 0 -3px -8px; }
+  .control input[type=range] { display: block; height: 40px; margin: -4px 0 -4px; touch-action: none; }
+  .find > button, #frame .ways a, .step, .trust, .there, .other, .read-on, .follow, .share, .judge { position: relative; } :is(.find > button, #frame .ways a, .spine-home)::before { content: ''; position: absolute; inset: -9px -8px -8px; } :is(.there, .other, .read-on, .follow, .share)::before { content: ''; position: absolute; inset: -5px -6px -6px; } :is(.step, .trust)::before { content: ''; position: absolute; inset: -11px -6px -2px; } .judge::before { content: ''; position: absolute; inset: -7px 0 -3px -30px; }
   .control { width: 100%; }
   /* reading on a narrow screen: the picture keeps the top of the page, the words the rest */
   .page { top: calc(36% + 44px); padding-top: 5vh; }
   .page > [data-side] { width: auto; margin-left: 22px; margin-right: 22px; }
   .crossing { height: auto; margin: 9vh 0; }
   .page .between { position: static; margin: 0 auto; font-size: 1.9em; opacity: 1 !important; }
-  body.reading .foot, body.reading .names > :not(.token) { display: none; }   /* words that lie on a thing are the picture itself */
+  body.reading .foot { display: none; }
   .page-tools { left: 0; right: 0; top: 36%; height: 44px; padding: 0 22px; gap: 16px; }
   body.reading .find { visibility: hidden; }
   .ask-inside h1, .ask-inside h1.long { width: calc(100% - 42px); font-size: 23px; } .ask-inside h1.long { font-size: 18px; }
   .ask-stands { font-size: 15px; }
   .ask-why { text-align: left; }
   .ask-dare { margin-top: 8px; font-size: 15px; line-height: 1.4; }
-  .ask-picture.two { touch-action: none; }
+  .ask-picture.two:not(.hands) { touch-action: none; }
   .ask-reads { gap: 20px; } .ask-reads b { font-size: 26px; } .ask-reads p { font-size: 13px; }
   .ask-inside .ask-why { grid-template-columns: 1fr; gap: 26px; }
   .ask-dare h2 { font-size: 20px; } .ask-open p { font-size: 26px; }
   .ask-foot, .ask-foot .ask-back { gap: 14px; } .ask-foot { padding: 0 12px; } .ask-foot button { font-size: 13px; } .ask-foot .ask-more { width: min-content; }
+}
+/* a phone whose browser keeps its bars has some 660 px, a small one 640: the words draw together, the picture does not */
+@media (max-width: 900px) and (max-height: 759px) {
+  body, body.whole { --run: 23px; } .run { padding: 0 0 1px; }
+  .big-ask { font-size: 20px; } .big-ask.long { font-size: 15px; }
+  .caption h1, body.stack:not(.whole) .caption h1, body.whole .caption h1 { font-size: 27px; }
+  .lead { font-size: 14.5px; line-height: 1.4; margin-top: 1px; } .level-line { margin: 0 -14px; } .stands .step { padding: 3px 0; } .trust { margin-left: 4px; }
+  .trouble { font-size: 13px; margin: 3px -14px 0; } .trouble.rests, body.whole:not(.reading) .trouble { min-height: 1.45em; } body.whole .trouble { margin-top: 2px; }
+  .for { font-size: 14.5px; } .calls .asks li, body .asks li { font-size: 17px; } body.whole .acts { margin-top: 2px; } .share { padding: 4px 0; }
+  .did { margin-top: 4px; } .did p { margin-top: 4px; font-size: 13.5px; line-height: 1.35; } .strip, .strip .bit { height: 20px; line-height: 20px; }
+  .stop { padding-block: 4px; } body.whole .spine-name { font-size: 18px; }
 }
 
 /* flight: the lab and the page of how things are made turn into each other (kit/flight.js). The world, the names of the layers and the two

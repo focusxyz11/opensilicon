@@ -10,11 +10,11 @@ import { spawnSync } from 'node:child_process';
 import { PLACES, LAYERS, DIVE, ADDRESSES, FOLLOWED, FINDINGS, FOLLOWS, MACHINES, MADE, QUESTIONS, HOME, STACK, alike, askAt, asksOf, onStack, placesOf, find, standing } from '../lab/atlas.js';
 import { NONE, changes, sliderAt } from '../lab/sliders.js';
 import { hashOf } from '../kit/ways.js';
-import { thingsAt } from '../lab/things.js';
+import { linkKey, raisedBy, splitThing, thingsAt } from '../lab/things.js';
 import { elsewhere } from '../kit/visit.js';
 import { map } from '../lab/map.mjs';
 import { valuesAt, aSecond, PULL, waitAt } from '../lab/numbers.js';
-import { ENGLISH, LANGUAGES, everyString, speak, word, wordsAt, labelsOf, part, takesOf, downOf } from '../words/index.js';
+import { ENGLISH, LANGUAGES, everyString, speak, word, wordsAt, labelsOf, part, takesOf, downOf, storyOf } from '../words/index.js';
 import { FACTS } from '../engines/data/facts.js';
 import { runEngine } from '../engines/contract.js';
 import { index, search } from '../kit/find.js';
@@ -228,6 +228,16 @@ test('no question owns a place: several wait in each, most are met in several, a
     const won = (card.two ? grid.flatMap(u => grid.map(v => [u, v])) : grid.map(u => [u, 0.5])).filter(([u, v]) => judge(card.input(u, v)).passes);
     assert.ok(won.length, `${q.id} cannot be met`);
     for (const [u, v] of [card.start, won[0]]) { const i = card.input(...[u, v].concat(0.5).slice(0, 2)), r = card.read(judge(i), (k, f) => word(`questions.${q.id}.${k}`, f), i); assert.ok(r.reads.length && typeof r.said === 'string', q.id); for (const [n, k] of r.reads) { assert.ok(n); say(`reads.${k}`); } }
+  }
+});
+
+test('a question is raised by things and leads on to things: at every place it stands a thing there asks it, and its picture is never only a way back to the one it was asked at', () => {
+  for (const p of PLACES) for (const q of p.asks ?? []) assert.ok(raisedBy(q).some(to => find(splitThing(to).address).place === p.id), `${p.id}: nothing here raises ${q}`);
+  for (const { id } of QUESTIONS) {
+    const ways = [...read(`questions/${id}.js`).matchAll(/'(\w+\/\w+(?:~\w+)?)\.(\w+)'/g)].filter(([, at]) => FINDINGS.some(a => a.address === at)).map(([, at, thing]) => ({ to: `${at}.${thing}`, key: linkKey(at, thing), at, thing }));
+    assert.ok(ways.length, `${id}: no way out of its picture`);
+    for (const { to, at, thing } of ways) { assert.ok(thingsAt(at).includes(thing), `${id}: ${to}`); assert.ok(storyOf(find(at).place, thing, find(at).machine).is, `${id}: ${to} has no story`); }
+    for (const from of raisedBy(id)) { const { address, id: t } = splitThing(from); assert.ok(ways.some(w => w.key !== linkKey(address, t)), `${id}: asked at ${from}, its picture leads only back there`); }
   }
 });
 

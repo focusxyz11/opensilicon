@@ -6,8 +6,7 @@
    Another machine is the same pile with some of its plates exchanged, told layer by layer (which).
 
    Every layer has a clock of its own, so that one of them can move while the others wait (tick).
-   The plates: places/stack/upper.js and places/stack/lower.js, and one file for each machine other than today's; what they
-   are made of: places/stack/parts.js. */
+   The plates: upper.js and lower.js beside this, and a file for each other machine; what they are made of: parts.js. */
 
 import { WIDE, DEEP, X, Z, createBuilder, mix, smooth } from './parts.js';
 import { mind, machine, pack, chip } from './upper.js';
@@ -68,10 +67,10 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
   threads.frustumCulled = false;
   group.add(threads);
 
-  let over = [], apartNow = 1, which = BUILD.map(() => 0);
-  const yOf = i => heightOf(i) * apartNow, corner = (i, sx, sz, out = layers[i].out) => [sx * (X + 3), yOf(i) - THICK / 2, sz * (Z + 3) + out * 5], plate = i => sets[which[i]][i];
+  let over = [], far = 5, apartNow = 1, which = BUILD.map(() => 0);
+  const yOf = i => heightOf(i) * apartNow, corner = (i, sx, sz, out = layers[i].out) => [sx * (X + 3), yOf(i) - THICK / 2, sz * (Z + 3) + out * far], plate = i => sets[which[i]][i];
   const up = (b, i) => [b[0], b[1], b[2] + yOf(i), b[3] + yOf(i), b[4], b[5]];
-  const near = ([x, y, z, r], o, d) => { const c = [x - o[0], y - o[1], z - o[2]], t = c[0] * d[0] + c[1] * d[1] + c[2] * d[2], q = c[0] ** 2 + c[1] ** 2 + c[2] ** 2 - t * t; return q < r * r ? t : null; };
+  const near = ([x, y, z, r], o, d) => { const c = [x - o[0], y - o[1], z - o[2]], t = c[0] * d[0] + c[1] * d[1] + c[2] * d[2], q = c[0] ** 2 + c[1] ** 2 + c[2] ** 2 - t * t; return q < r * r ? t : Infinity; };
 
   return {
     group, sets, layers, links, yOf,
@@ -86,7 +85,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
         if (m && p === sets[0][i]) return;
         p.g.visible = p === plate(i) && (only === null ? open < 0.995 || i === at : i === only);
         if (!p.g.visible) return;
-        p.g.position.set(0, yOf(i) + (only !== null || i === at ? 0 : (i < at ? 130 : -130) * open * open), layers[i].out * 5 * (1 - open));
+        p.g.position.set(0, yOf(i) + (only !== null || i === at ? 0 : (i < at ? 130 : -130) * open * open), layers[i].out * far * (1 - open));
         p.hot.visible = p.warm > 0.01;
         p.hot.material.opacity = p.warm;
       }));
@@ -109,7 +108,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
     cornersOf: i => [corner(i, -1, 1), corner(i, 1, -1)],
     edgeOf: i => corner(i, 1, -1, 0),   // its right corner, at rest
     /* which plate is drawn toward the visitor, or which ones, or null */
-    point(i) { over = i === null ? [] : [i].flat(); },
+    point(i, by = 5) { over = i === null ? [] : [i].flat(); far = by; },
     /* one step in time. pace: for each layer how fast its clock goes, 0 to 1; linked: { i, show, grow }, the link that
        shows, how much, and how far its frame has grown, or null; of: every list of plates that will be shown now; troubles: in
        each machine, the layer that holds it up; work: what the engines say of the machines, for the plates, and
@@ -124,12 +123,12 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
         if (done.has(p)) return;
         done.add(p);
         p.warm += ((troubles[m] === i ? 1 : 0) - p.warm) * soft(0.5);
-        p.update(layers[i].t, { road: 1, push: 1, clock: 1, ...work, dt: dt * layers[i].pace, still, which: m });
+        p.update(layers[i].t, { road: 1, push: 1, clock: 1, ...work, dt: dt * layers[i].pace, real: dt, still, which: m });
       });
     },
     grip: i => plate(i).grip,
     timeOf: i => layers[i].t,
-    /* what lies under the pointer: a plate of the pile, or a part of the one plate that is open: { plate } or { spot, at } */
+    /* what lies under the pointer: a plate of the pile, or a part of the open one: { t, plate } or { t, spot } */
     pick(o, d, open, at) {
       if (open < 0.5) {
         let best = null;
@@ -137,16 +136,16 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
         return best;
       }
       const p = plate(at), from = [o[0], o[1] - yOf(at), o[2]];
-      let best = null;
+      let best = null, least = Infinity;
       for (const s of p.spots) {
-        const hit = s.balls ? s.balls.reduce((m, q) => { const t = near(q, from, d); return t !== null && (m === null || t < m) ? t : m; }, null) : first(from, d, s.boxes)?.t ?? null;
-        if (hit !== null && (!best || hit < best.t - (s.door ? 6 : 0))) best = { t: hit, spot: s };   // what leads on is found first
+        const one = s.boxes && first(from, d, s.boxes), t = s.hit ? s.hit(from, d) : s.balls ? Math.min(...s.balls.map(q => near(q, from, d))) : one?.t ?? Infinity, rank = t - (s.door ? 6 : 0);   // what leads on is found first
+        if (rank < least) { least = rank; best = { t, spot: one && s.boxes.length > 9 ? { ...s, boxes: [s.boxes[one.i]] } : s }; }   // of many alike, one
       }
       return best;
     },
     /* the names on an open plate: { id, name or door, at } */
     names: i => plate(i).spots.concat(plate(i).beside ?? []).filter(s => (s.name || s.door) && s.at).map(s => ({ ...s, at: [s.at[0], s.at[1] + yOf(i), s.at[2]] })),
-    /* and all its things, where they lie (kit/things.js); now: for one that grows or shrinks under the hand */
+    /* and all its things, where they lie (kit/things.js); now: for one that changes */
     spots: i => plate(i).spots.map(s => ({ ...s, at: [s.at[0], s.at[1] + yOf(i), s.at[2]], boxes: s.boxes?.map(b => up(b, i)), ...(s.now && { now: () => s.now().map(b => up(b, i)) }), balls: s.balls?.map(([x, y, z, r]) => [x, y + yOf(i), z, r]) })),
     wordsOn: i => (plate(i).words ?? []).map(w => [w[0], w[1] + yOf(i), w[2]])
   };

@@ -17,8 +17,10 @@ export const SUPPLY_TOP = 1.8;    // V
    in proportion to roughly (V − threshold)^1.3; rough, and the picture marks it so */
 export const pushAt = (supply, threshold) => Math.max(0, (supply - threshold) / (SUPPLY_TOP - threshold)) ** 1.3;
 
-/* the height of the hill, in kT, for a gate that is on by `on` (0 to 1) at a push of `push` (0 to 1) */
-export const hillAt = (on, push) => HILL_OFF - on * push * (HILL_OFF - HILL_ON);
+/* the height of the hill, in kT, for a gate that is on by `on` (0 to 1) at a push of `push` (0 to 1): as low as it has to be for
+   that share of the stream to get over it. The 2.3 is counted on these electrons (tests/switch.test.js): half the push, half
+   as many across. So a weak push still brings the hill down a good way, and what is on is never drawn as nearly shut */
+export const hillAt = (on, push) => HILL_OFF - on * (HILL_OFF - Math.min(HILL_OFF, HILL_ON + 2.3 * Math.sqrt(-Math.log(Math.max(push, 1e-9)))));
 
 const mulberry = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 

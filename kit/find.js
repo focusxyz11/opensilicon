@@ -19,7 +19,7 @@ function things() {
 export function index() {
   return FINDINGS.map(a => {
     const w = wordsAt(a.address), level = word(`lab.levels.${a.level}.name`), shared = Object.values(labelsOf(a.place, a.machine)).filter(l => w.body.concat(w.lead).some(t => t.includes(l)));
-    return { address: a.address, name: w.name, where: whereabouts(a), fields: [[6, `${w.name} ${word(`${a.place}.rail`)}`], [4, shared.join(' ')], [3, `${w.asks.join(' ')} ${level}`], [1, [w.lead, ...w.body, w.turn ?? ''].join(' ')]].map(([n, t]) => [n, plain(t)]) };
+    return { address: a.address, name: w.name, layer: a.at.up && a.machine === 'today' ? plain(word(`${a.place}.rail`)) : null, where: whereabouts(a), fields: [[6, `${w.name} ${word(`${a.place}.rail`)}`], [4, shared.join(' ')], [3, `${w.asks.join(' ')} ${level}`], [1, [w.lead, ...w.body, w.turn ?? ''].join(' ')]].map(([n, t]) => [n, plain(t)]) };
   }).concat(things(), QUESTIONS.map(({ id }) => { const w = k => word(`questions.${id}.${k}`); return { ask: id, name: w('ask'), where: '', fields: [[5, w('ask')], [2, w('stands')], [1, ['chip', 'ai', 'beyond', 'open', 'dare'].map(w).join(' ')]].map(([n, t]) => [n, plain(t)]) }; }));
 }
 /* what was typed is the whole name of it, but for a short word before it (a, the) */
@@ -28,7 +28,8 @@ const calls = (name, asked) => { const n = plain(name).split(/\s+/); return n.le
 export function search(list, typed, most = 6) {
   const asked = plain(typed).split(/\s+/).filter(Boolean);
   if (!asked.length) return [];
-  return list.map((e, i) => ({ ...e, i, score: asked.reduce((s, w) => { const best = Math.max(0, ...e.fields.map(([n, t]) => (t.split(/[^\p{L}\p{N}]+/u).some(x => x === w) ? n + 1 : t.includes(w) ? n : 0))); return best && s !== null ? s + best : null; }, 0) })).map(e => (e.score !== null && calls(e.name, asked) ? { ...e, score: e.score + 4 } : e))
+  return list.map((e, i) => ({ ...e, i, score: asked.reduce((s, w) => { const best = Math.max(0, ...e.fields.map(([n, t]) => (t.split(/[^\p{L}\p{N}]+/u).some(x => x === w) ? n + 1 : t.includes(w) ? n : 0))); return best && s !== null ? s + best : null; }, 0) })).map(e => (e.score === null ? e : e.layer === asked.join(' ') ? { ...e, score: e.score + 20 } : calls(e.name, asked) ? { ...e, score: e.score + 4 } : e))   // a layer comes first by its own name
+    
     .filter(e => e.score !== null).sort((a, b) => b.score - a.score || a.i - b.i).slice(0, most);
 }
 
@@ -41,6 +42,8 @@ export function createFind(host, { onGo, onAsk, onElsewhere }) {
   input.placeholder = word('lab.find.placeholder');
   input.setAttribute('aria-label', input.placeholder);
   list.className = 'found';
+  list.id = 'found'; list.setAttribute('role', 'listbox'); list.setAttribute('aria-label', word('lab.find.open'));
+  for (const [k, v] of [['role', 'combobox'], ['aria-controls', list.id], ['aria-autocomplete', 'list'], ['aria-expanded', 'true']]) input.setAttribute(k, v);
   input.hidden = list.hidden = true;
   box.append(open, input, list);
   host.append(box);
@@ -49,7 +52,8 @@ export function createFind(host, { onGo, onAsk, onElsewhere }) {
   const look = () => { found = input.value.trim() ? search(entries, input.value) : [{ name: word('lab.frame.elsewhere'), where: '', away: true }]; at = 0; draw(); };
   const draw = () => {
     list.hidden = false;
-    list.replaceChildren(...found.map((f, i) => { const b = document.createElement('button'), n = document.createElement('b'); b.type = 'button'; n.textContent = f.name; b.append(n, f.where); b.classList.toggle('at', i === at); b.addEventListener('pointerdown', e => { e.preventDefault(); choose(f); }); return b; }));
+    list.replaceChildren(...found.map((f, i) => { const b = document.createElement('button'), n = document.createElement('b'); b.type = 'button'; b.id = `found-${i}`; b.tabIndex = -1; b.setAttribute('role', 'option'); b.setAttribute('aria-selected', String(i === at)); n.textContent = f.name; b.append(n, ' ', f.where); b.classList.toggle('at', i === at); b.addEventListener('pointerdown', e => { e.preventDefault(); choose(f); }); return b; }));
+    if (found.length) input.setAttribute('aria-activedescendant', `found-${at}`); else input.removeAttribute('aria-activedescendant');
     if (!found.length) { const p = document.createElement('p'); p.textContent = word('lab.find.none'); list.append(p); }
   };
   const choose = f => { if (!f) return; show(false); if (f.away) onElsewhere(); else if (f.ask) onAsk(f.ask); else onGo(f.address); };

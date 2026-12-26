@@ -29,12 +29,12 @@ export default {
     now: 'Heat keeps them restless. Those with enough energy get past the [[gate]].',
     without: 'There would be nothing to switch. Nothing else in a chip ever goes anywhere.',
     try: 'Lower the voltage and open the gate. Do as many get across?',
-    guess: 'How many: a few dozen stand for billions.'
+    guess: 'How many: a few dozen stand for all.'
   },
   heat: {
     is: 'Energy that nobody can use any more. Electrons give it up on their way into the [[other end|drain]], and the atoms there tremble a little harder.',
     size: 'One flip is far too little to feel. All those of a chip together need a cooler.',
-    now: 'At {supply}, each flip of the [[gate]] leaves {heat} of what it left at {start}.',
+    now: 'At {supply}, each flip of the [[gate]] leaves {heat} of the most it can.',
     without: 'Chips could be piled up like bricks, and no machine would need a fan.'
   },
   oxide: {
@@ -102,12 +102,12 @@ export default {
   },
   to: {
     is: 'Made just like [[the first end|from]]. A voltage lies between the two, and that is why electrons run this way and not back.',
-    now: 'What they lose on the way ends here as heat. At {supply}, a flip leaves {heat} of what it did at {start}.',
+    now: 'What they lose on the way ends here as heat. At {supply}, a flip leaves {heat} of the most it can.',
     without: 'Electrons would get past the [[gate|pull]] and have nowhere to go. Soon no more would come.'
   },
   atoms: {
     is: 'One of three strips of silicon that run through the [[gate|pull]], from [[one end|from]] to the other.',
-    size: 'It is about {layers} layers of atoms thick. The piece inside the gate has only {sheetAtoms} atoms or so.',
+    size: 'It is about {layers} layers of atoms thick. The piece inside the gate has only {sheetAtoms} atoms or so. For fifty years switches got smaller; little is left to take away.',
     now: 'While the gate pulls, electrons stream through it. The atoms stay where they are.',
     without: "In one thick block, electrons would find a way through the middle, out of the gate's reach."
   },

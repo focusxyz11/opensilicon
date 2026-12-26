@@ -24,6 +24,9 @@ test('no picture has more than a hundred words on it', { skip }, async () => {
     await page.goto(`${server.url}?batch=1#stack`);
     await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 120000 });
     await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+    /* somebody who needs a machine comes once a layer has been seen (lab/needs.js), and is there from then on */
+    await page.evaluate(() => window.__lab.be('package/stack'));
+    await page.waitForFunction(() => { window.__lab.be('mind/stack'); return [...document.querySelectorAll('.label.does')].some(e => +e.style.opacity > 0.5); }, null, { timeout: 60000, polling: 2500 });
     /* with the most that is said of a machine: one that came by a link, and was changed */
     await page.evaluate(() => { sessionStorage['open-silicon-now'] = JSON.stringify({ ways: 544, own: 1, answers: 1, high: 4, lent: 'own-544-71-4' }); });
     /* and then every layer of today's machine once more, pulled to its end beside two others: there the lab says what that did (lab/why.js), which may take twenty words more, with the row in the race; the question has stepped back, but for one that the machine answers (lab/bets.js) */
@@ -37,7 +40,9 @@ test('no picture has more than a hundred words on it', { skip }, async () => {
       await page.waitForFunction(n => window.__lab.frames >= n, from + 45, { timeout: 120000 });
       const a = find(address), own = await page.evaluate(() => ['.big-ask', '.spine-take.tells span', '.big-ask em'].map(q => document.querySelector(q)?.innerText ?? '')), lines = await page.evaluate(() => [...document.querySelectorAll('.spine-take span')].map(e => e.textContent));
       const seen = [...new Set((await page.evaluate(texts, '')).map(t => t.s))].reduce((n, s) => n + count(s), 0);
-      const asked = asksOf(a.place).filter(q => a.at.up || a.at.zoom === null || find(address).place.includes('wir') || !isLong(q)).map(q => count(word(`questions.${q}.ask`)) + count(word('lab.question.into')));
+      const called = await page.evaluate(() => [...document.querySelectorAll('.label.does')].some(e => +e.style.opacity > 0.5)), stands = await page.evaluate(() => document.querySelector('.big-ask').dataset.id);
+      if (called && stands && isLong(stands)) much.push(`${address}: a long question where somebody asks for a machine`);
+      const asked = asksOf(a.place).filter(q => (a.at.up && !called) || a.at.zoom === null || find(address).place.includes('wir') || !isLong(q)).map(q => count(word(`questions.${q}.ask`)) + count(word('lab.question.into')));
       const words = seen - (a.place === 'whole' ? count(own[1]) - Math.max(...lines.map(count)) : k && await page.evaluate(() => document.body.classList.contains('told') || !document.querySelector('.calls').hidden) ? 0 : count(own[0]) - count(own[2]) - Math.max(0, ...asked));
       if (words > MOST + (k ? WHY : 0)) much.push(`${address}${k ? `, ${k} pulled` : ''}: ${words}`);
     }
@@ -85,6 +90,114 @@ test('a thing of the factory raises a question, which opens right there and clos
       await until(() => location.hash === '#ask-compute' && window.__fab.dials.value('ask') === 1);
       await page.keyboard.press('Escape');
       await until(() => window.__fab.dials.value('ask') === 0 && window.__fab.page.isOpen());
+      /* what is asked for under a paragraph comes forward, its line can be read without scrolling, and asked for again it steps back */
+      await page.evaluate(() => { location.hash = '#read-line-world'; });
+      await until(() => window.__fab.dials.value('into') === 2);
+      const row = page.locator('.picks button').nth(1);
+      await row.click();
+      await until(() => window.__fab.forward === 1 && window.__fab.page.picked().join() === 'masks');
+      await until(() => { const r = document.querySelector('.picked').getBoundingClientRect(); return r.top > 0 && r.bottom <= innerHeight; });
+      await row.click();
+      await until(() => window.__fab.forward === 0 && !document.querySelector('.picked').textContent);
+      await page.close();
+    }
+  } finally { server.close(); }
+  assert.deepEqual(wrong, []);
+});
+
+test('the picture on the page is the picture itself: its knob is pulled beside the words, the words under it say what that did, and it can be put back', { skip }, async () => {
+  const server = await serve(), wrong = [];
+  try {
+    for (const [width, height] of [[1280, 720], [390, 844]]) {
+      const page = await browser.newPage({ viewport: { width, height } }), until = (f, x) => page.waitForFunction(f, x, { timeout: 90000 }), says = () => page.evaluate(() => [...document.querySelectorAll('.page-did')].map(e => e.innerText.replace(/\s+/g, ' ')));
+      page.on('pageerror', e => wrong.push(`${width}: ${e.message}`));
+      await page.goto(`${server.url}?batch=1#package-stack`);
+      await until(() => window.__lab?.ready);
+      await page.evaluate(() => { window.__lab.stage.render = () => {}; window.__lab.words.setOpen(true); });
+      await until(() => window.__lab.dials.value('read') === 1 && +document.querySelector('.grip').style.opacity > 0.95);
+      const rest = async () => { for (let was = null; ;) { const now = await page.evaluate(() => window.__lab.words.page.scrollTop); if (now === was) return; was = now; await page.waitForTimeout(400); } };
+      const read = () => page.evaluate(() => { window.__read ??= [...document.querySelectorAll('.claim[data-address="package/stack"] > p')].find(p => p.getBoundingClientRect().bottom > innerHeight * 0.45); return window.__read.getBoundingClientRect().top; });
+      await rest();
+      const [x, y] = await page.evaluate(() => /translate\(([-\d.]+)px, ([-\d.]+)px/.exec(document.querySelector('.grip').style.transform).slice(1).map(Number)), top = await read(), start = await page.evaluate(() => window.__lab.set.road);
+      if (width < 900) assert.ok(await page.evaluate(() => [...document.querySelectorAll('.label')].filter(e => +e.style.opacity > 0.5 && getComputedStyle(e).display !== 'none').length > 1), 'on a phone the picture beside the words has its names');
+      await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= 6; i++) { await page.mouse.move(x, y - i * 5); await page.waitForTimeout(40); }
+      assert.deepEqual(await says(), [], 'nothing is said while the hand is on it');
+      assert.ok(Math.abs(await read() - top) < 3, `${width}: and what is read does not move meanwhile`);
+      await page.mouse.up();
+      await until(() => document.querySelector('.page-did .strip .bit'));
+      assert.ok(await page.evaluate(r => window.__lab.set.road > r, start));
+      assert.equal(await page.evaluate(() => document.querySelector('.page-did').closest('.claim').dataset.address), 'package/stack');
+      assert.match(await page.evaluate(() => document.querySelector('.claim[data-address="package/stack"] .takes').textContent), /road of/, 'the chapter says that this layer was changed');
+      await page.evaluate(() => document.querySelector('.page-did .back').click());
+      await until(r => window.__lab.set.road === r && !document.querySelector('.page-did'), start);
+      /* a number that is pulled in the text says it under its own paragraph, by keyboard too */
+      await page.evaluate(() => document.querySelector('.claim[data-address="package/stack"] .n[data-k="road"]').focus());
+      await page.keyboard.press('Shift+ArrowRight');
+      await until(() => { const e = document.querySelector('.page-did'); return [e?.previousElementSibling, e?.nextElementSibling].some(p => p?.querySelector('.n[data-k="road"]')); });   // or over it, where the paragraph does not end in sight
+      /* and another one, pulled by hand, stays under that hand although the first answer goes; none is said till it lets go */
+      const other = page.locator('.claim[data-address="package/stack"] .n:not([data-k="road"])').first();
+      await other.evaluate(e => { window.__lab.words.page.scrollTop += e.getBoundingClientRect().top - innerHeight * 0.7; });
+      await rest();
+      const at = await other.boundingBox();
+      await page.mouse.move(at.x + 9, at.y + 9); await page.mouse.down();
+      for (let i = 1; i <= 5; i++) { await page.mouse.move(at.x + 9 + i * 7, at.y + 9); await page.waitForTimeout(50); assert.ok(Math.abs((await other.boundingBox()).y - at.y) < 3, `${width}: the text moves under the hand`); }
+      assert.deepEqual(await says(), []);
+      { const b = await other.boundingBox(); assert.ok(Math.abs(b.x - at.x) < 3, `${width}: nor does it run to another line`); }
+      await page.mouse.up();
+      await until(() => document.querySelector('.page-did .back:not([hidden])'));
+      await page.waitForTimeout(700);
+      { const b = await other.boundingBox(); assert.ok(Math.abs(b.y - at.y) < 3 && Math.abs(b.x - at.x) < 3, `${width}: and it stands there still when the answer has opened`); }
+      /* the contents are the pile in words: a row for every chapter, and it leads there */
+      await page.click('.to-contents');
+      await until(() => window.__lab.words.page.scrollTop < 40 && window.__lab.dials.value('open') === 0);
+      assert.equal(await page.locator('.row-to').count(), 15, 'twelve places and three more machines');
+      await page.click('.row-to b:text-is("Switch")');
+      await until(() => location.hash === '#switch-stack' && window.__lab.dials.value('open') === 1);
+      await page.goBack();
+      await until(() => location.hash === '#stack' && window.__lab.words.isOpen() && window.__lab.words.page.scrollTop < innerHeight);
+      await page.close();
+    }
+  } finally { server.close(); }
+  assert.deepEqual(wrong, []);
+});
+
+test('on a phone whose browser keeps its bars the picture has its size, no words lie on it, a pull moves neither, and a finger moves the dial', { skip }, async () => {
+  const server = await serve(), wrong = [];
+  try {
+    for (const [width, height] of [[390, 664], [360, 640]]) {
+      const page = await browser.newPage({ viewport: { width, height } }), size = `${width} by ${height}`;
+      page.on('pageerror', e => wrong.push(`${size}: ${e.message}`));
+      await page.goto(`${server.url}?batch=1#stack`);
+      await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 90000 });
+      await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+      const rests = async (ms, frames = 45) => { const n = await page.evaluate(() => window.__lab.frames); await page.waitForTimeout(ms); await page.waitForFunction(k => window.__lab.frames >= k, n + frames, { timeout: 60000 }); };   // so long, and so many pictures: a busy machine draws few
+      const at = i => page.evaluate(i => {
+        const box = q => document.querySelector(q).getBoundingClientRect(), l = window.__lab, c = l.stack.cornersOf(i).map(p => l.project(...p));
+        return { wide: c[1][0] - c[0][0], high: Math.min(c[0][1], c[1][1]), title: Math.round(box('.caption h1').y), ask: box('.big-ask').bottom, words: box('.caption').y, ends: box('.caption').bottom, control: box('.control').y };
+      }, i);
+      for (const [i, id] of [[2, 'package'], [0, 'mind'], [3, 'chip'], [7, 'atom']]) {
+        await page.evaluate(a => window.__lab.be(a), `${id}/stack`);
+        await rests(id === 'package' ? 2400 : 900);   // once a layer has been seen, somebody comes to stand beside the Mind
+        const a = await at(i);
+        if (a.wide < width * (width === 390 ? 0.55 : 0.4)) wrong.push(`${size}, ${id}: its plate is ${Math.round(a.wide)} px wide`);
+        if (a.ask > a.high + 2 || a.words < a.high + 40) wrong.push(`${size}, ${id}: words lie on the picture`);
+        await page.evaluate(() => { const s = document.querySelector('.control input'); s.value = s.value > 0.5 ? 0.3 : 0.8; s.dispatchEvent(new Event('input')); });
+        await rests(900);
+        const b = await at(i);
+        if (Math.abs(b.title - a.title) > 1 || Math.abs(b.wide - a.wide) > 4) wrong.push(`${size}, ${id}: a pull moved the words by ${b.title - a.title}, and the plate from ${Math.round(a.wide)} to ${Math.round(b.wide)}`);
+        if (b.ends > b.control) wrong.push(`${size}, ${id}: the words lie on the slider`);
+      }
+      /* the dial's knob goes along, and lets go at the nearest way of drawing */
+      const [from, to] = await page.evaluate(() => { window.__lab.be('chip/stack'); const m = e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }; return [m(document.querySelector('.knob')), m(document.querySelectorAll('.stop')[2])]; });
+      await page.mouse.move(...from); await page.mouse.down(); await page.mouse.move(to[0] - 8, from[1] + 4, { steps: 5 }); await rests(150, 3);
+      const held = await page.evaluate(() => { const r = document.querySelector('.knob').getBoundingClientRect(); return r.x + r.width / 2; }); await page.mouse.up();
+      if (Math.abs(held - to[0] + 8) > 3) wrong.push(`${size}: the dial's knob is not under the hand`);
+      await page.waitForFunction(() => location.hash === '#chip-cutaway', null, { timeout: 30000 }).catch(() => wrong.push(`${size}: the dial lets go of what it was drawn to`));
+      /* and each name beside the pile can be hit, with somebody who needs a machine under it */
+      await page.evaluate(() => window.__lab.be('mind/stack')); await rests(2500); await page.evaluate(() => window.__lab.be('whole/stack')); await rests(700);
+      await page.evaluate(() => document.querySelector('.needs [data-does=take]')?.click()); await rests(700);
+      const missed = await page.evaluate(() => [...document.querySelectorAll('.spine-name')].filter(e => { const r = e.querySelector('b').getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.spine-name') !== e; }).map(e => e.innerText));
+      if (missed.length) wrong.push(`${size}: a finger on ${missed} opens another layer`);
       await page.close();
     }
   } finally { server.close(); }
@@ -114,12 +227,12 @@ test('a visit by mouse: a story, a question, the page, and Back from each, witho
       await until(() => location.hash === '#package-stack' && window.__lab.dials.value('ask') === 0);
       /* from the question into the lab, and Back is the question again */
       if (width === 1440) {
-        await page.evaluate(() => window.__lab.question.show('geometry'));
+        await page.evaluate(() => window.__lab.question.show('efficiency'));
         await until(() => window.__lab.dials.value('ask') === 1 && document.querySelector('.ask-ways button'));
         await page.locator('.ask-ways button').nth(1).click();
         await until(() => location.hash === '#chip-stack' && window.__lab.dials.value('ask') === 0);
         await page.goBack();
-        await until(() => location.hash === '#ask-geometry' && window.__lab.question.now() === 'geometry');
+        await until(() => location.hash === '#ask-efficiency' && window.__lab.question.now() === 'efficiency');
         await page.evaluate(() => window.__lab.question.show(null));
         await until(() => location.hash === '#package-stack' && window.__lab.dials.value('ask') === 0);
       }

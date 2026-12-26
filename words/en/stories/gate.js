@@ -9,10 +9,10 @@
    [[words|key]] ties words to another thing of this place, and leads there. Under 80 words in all. */
 export default {
   input: {
-    is: 'A wire from somewhere else, and the metal strip it ends on. The strip works two switches: one of the two [[in a row|n]], one of the two [[side by side|p]].',
+    is: 'A wire from elsewhere, and the metal strip it ends on. The strip works two switches: one of the two [[in a row|n]], one of the two [[side by side|p]].',
     size: 'The other strip is {pitch} away. Your fingernail grows that far in about {nailPitch}.',
-    now: 'With {supply} on it, it says 1. With none, 0.',
-    without: 'With one input alone, a gate can only say its opposite.',
+    now: 'At {supply} it says 1, at none 0. The [[output]] reads {reads}.',
+    without: 'With one input, a gate can only say its opposite.',
     try: 'Lower the voltage and flip it. Does the [[output]] still answer as quickly?'
   },
   output: {
@@ -63,9 +63,9 @@ export default {
   switch: {
     is: 'A strip of metal over a row of silicon: wherever the two cross, there is a switch.',
     size: 'The strip is {glen} wide. Your fingernail grows that far in about {nailGate}.',
-    now: 'At {supply}, it takes {slowness}.',
-    without: 'Take away any one of the four, and for one of the four ways the [[inputs]] can stand, the [[output|out]] is joined to nothing.',
-    guess: 'The size, taken from a newer switch than the ones here.'
+    now: 'At {supply}, it takes {slowness}. No two are alike, but pushed hard enough, all can run the same mind.',
+    without: 'Take away any of the four, and for one of the ways the [[inputs]] can stand, the [[output|out]] is joined to nothing.',
+    guess: 'The size, that of a newer switch.'
   },
   beam: {
     is: 'One input, drawn as a beam because it always does two things at once. It presses a hill down at one end and lets another rise at the other.',

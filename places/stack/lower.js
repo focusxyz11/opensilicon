@@ -47,7 +47,7 @@ export function switch_(stage, group, b) {
       { id: 'pull', name: 'gate', boxes: [[-7.4, 7.4, y, top, back - 3, cut]], at: [0, top, -4] },
       { id: 'from', name: 'from', boxes: [[-37, -12.4, y, y + 9.7, back, front]], at: [-30, y + 9.6, 12] },
       { id: 'to', name: 'to', boxes: [[12.4, 37, y, y + 9.7, back, front]], at: [30, y + 9.6, 12] },
-      { id: 'atoms', name: 'sheets', boxes: [[-12.6, 12.6, ...sheet(2), cut, front - 1.5]], at: [0, sheet(2)[1], front - 2], door: true }
+      { id: 'atoms', name: 'sheets', boxes: [2, 1, 0].map(f => [-12.6, 12.6, ...sheet(f), cut, front - 1.5]), at: [0, sheet(2)[1], front - 2], door: true }
     ],
     door: { at: [0, sheet(2)[1], front - 5], wide: 9 }
   };

@@ -124,6 +124,8 @@ export function createRedesign({ stage, kit, frame, names, say, still }) {
     scene, panel, strip, state,
     go, look, leave() { want = 0; }, inside: () => want > 0, near: () => near, thing: idNow, boxes: boxesNow, open: () => focus?.i !== undefined && near > 0.9,
     at(id) { look(id); near = 1; looks = null; },
+    /* where these things lie, all of a kind of them; what is small takes the floor round it along */
+    allOf: ids => ids.flatMap(id => (NAMES.includes(id) ? state.floor.flatMap((k, i) => (k === id ? [scene.wholeOf(i)] : [])) : scene.things().filter(s => s.id === id).flatMap(s => s.grip ?? s.boxes))),
     /* what lies under a ray: a part of the machine that stands open, a machine, or whatever else stands here; again, the way to look at it */
     meets(o, d) {
       const part = focus?.i !== undefined && near > 0.9 ? meet(o, d, scene.partsOf(focus.i, state.floor[focus.i]), first) : null;

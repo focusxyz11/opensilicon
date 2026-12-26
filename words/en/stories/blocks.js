@@ -32,7 +32,7 @@ export default {
   },
   digit: {
     is: 'One place of a number, as on paper, only that there are just two digits: 0 and 1. It goes down into [[the step|step]] under it.',
-    now: 'This place is worth {n}. Raised and blue it counts. Flat it does not.',
+    now: 'This place is worth {n}. Raised and blue it counts, flat it does not. The arrow keys add it, or take it away.',
     without: 'Take the largest digit away, and you can count only half as far.'
   },
   answer: {
@@ -41,7 +41,7 @@ export default {
     without: 'The sum would be done, and nobody would know.'
   },
   carry: {
-    is: 'What was too much for one place. It goes to the next [[step]], as you carry on paper.',
+    is: 'What was too much for one place, handed to the next [[step]] as on paper. It is a vote: it goes on when at least two of the three that came in are 1.',
     now: 'The further it has to run, the longer [[the answer|answer]] takes. At {supply} every gate takes {slowness}.',
     without: 'Every digit would be added alone, and one and one would come to nothing.'
   },
@@ -75,7 +75,7 @@ export default {
   },
   lanes: {
     is: 'Numbers come in pairs, for a sum takes two. An open lane brings one pair a beat on average: now a few at once, now none.',
-    now: 'When [[the waiting room|room]] is full, all lanes stand still until somebody leaves it.',
+    now: 'When [[the waiting room|room]] is full, all lanes stand still. The arrow keys open one more, or shut one.',
     without: 'The [[adders]] could be as quick as they like, with nothing to add.',
     guess: 'How unevenly the numbers come.'
   },
@@ -87,9 +87,9 @@ export default {
   },
   adders: {
     is: 'Each is the whole adder from Larger than life, all {addGates} gates of it, closed into one block.',
-    now: 'Blue, it has a pair and adds it. Grey, it waits for one from [[the waiting room|room]].',
+    now: 'Blue, it adds a pair. Grey, it waits for one from [[the waiting room|room]]. The arrow keys put in one more, or take one away.',
     without: 'If it only ever stood grey, nobody would miss it. If not, [[the road|lanes]] backs up.',
-    try: 'Lower the voltage. A sum takes longer now, and the road does not notice. Who waits?'
+    try: 'Lower the voltage. Each sum now takes less energy, and more time. Who waits?'
   },
   out: {
     is: 'One number for every two that went into [[an adder|adders]].',

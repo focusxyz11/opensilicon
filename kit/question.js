@@ -9,9 +9,11 @@
 
 import { again as last } from './visit.js';
 import { askedAt } from '../fab/things.js';
-import { QUESTIONS, ADDRESSES, placesOf } from '../lab/atlas.js';
+import { QUESTIONS, find } from '../lab/atlas.js';
+import { raisedBy, splitThing } from '../lab/things.js';
+import { leaveAsItIs, wasLeft } from './hands.js';
 import { toMade } from './ways.js';
-import { word } from '../words/index.js';
+import { part, word } from '../words/index.js';
 import { runEngine } from '../engines/contract.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -49,13 +51,15 @@ export function createQuestion(host, { onPlace, onBack, layer, visit, onKeep, st
   back.append(backTo, el('i'));
   back.addEventListener('click', onBack);
   more.addEventListener('click', () => inside.querySelector('.ask-why').scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' }));
+  const read = {};   // how far down each question was read
+  root.addEventListener('scroll', () => { if (built && built === now) read[built] = root.scrollTop; }, { passive: true });
   root.addEventListener('scroll', () => more.classList.toggle('gone', root.scrollTop > 60), { passive: true });
   foot.append(back, more);
   root.append(foot);
   host.append(root);
   visit.best ??= {};
   let now = null, built = null, card = null, u = 0, v = 0, canvas, title, reads, verdict, best, drag = false, turn = 0, again = 0;
-  let over = null, was = 0, way = null;   // over: the words it opened from, { id, e }; was: how far it was open; way: where its title stands at both ends
+  let over = null, was = 0, way = null, onward = false;   // onward: it closes on the way to somewhere else, not back to where its words stood; over: the words it opened from, { id, e }; was: how far it was open; way: where its title stands at both ends
 
   const input = () => card.input(u, v), run = i => (card.engine ? runEngine(card.engine, i) : card.run(i));
   function draw(only = false) {
@@ -85,6 +89,7 @@ export function createQuestion(host, { onPlace, onBack, layer, visit, onKeep, st
   async function build(id) {
     const mod = (await import(`../questions/${id}.js`)).default;
     if (now !== id) return;
+    const readAt = wasLeft(id) ? read[id] ?? 0 : 0;
     card = mod;
     [u, v = 0.5] = card.start;
     const say = k => word(`questions.${id}.${k}`), first = el('div', 'ask-first');
@@ -110,14 +115,15 @@ export function createQuestion(host, { onPlace, onBack, layer, visit, onKeep, st
     const why = el('div', 'ask-why'); for (const k of ['chip', 'ai', 'beyond']) { const d = el('div'); d.append(el('h3', '', word(`lab.question.${k}`)), el('p', '', say(k))); why.append(d); }
     const open = el('div', 'ask-open'); open.append(el('span', '', word('lab.question.open')), el('p', '', say('open')));
     const ways = el('div', 'ask-ways'), felt = el('div'), meets = el('div'), b = (text, f) => { const x = el('button', '', text); x.type = 'button'; x.addEventListener('click', f); return x; };
-    felt.append(el('span', '', word('lab.question.met')), ...placesOf(id).map(p => b(word(`${p}.rail`), () => { if (p !== layer()) onPlace(ADDRESSES.find(a => a.place === p).address); show(null); })));
+    felt.append(el('span', '', word('lab.question.met')), ...raisedBy(id).slice(0, 5).map(to => { const { address, id: thing } = splitThing(to), a = find(address), { name } = part(a.place, thing, {}, a.machine), at = word(`${a.place}.rail`); return b(name.includes('{') ? at : `${name}, ${at}`, () => { leaveAsItIs(id); onward = true; onPlace(to); show(null); }); }));   // right to the things that raise it, one at a place
     if (!called && askedAt(id).length) felt.append(b(word('lab.question.made'), () => { location.href = toMade(askedAt(id)[0]); }));
-    meets.append(el('span', '', word('lab.question.meets')), ...QUESTIONS.find(q => q.id === id).meets.map(q => { const x = b('', () => show(q)); x.append(el('i', '', word(`questions.${q}.ask`))); return x; }));
+    meets.append(el('span', '', word('lab.question.meets')), ...QUESTIONS.find(q => q.id === id).meets.map(q => { const x = b('', () => { leaveAsItIs(id); show(q); }); x.append(el('i', '', word(`questions.${q}.ask`))); return x; }));
     ways.append(felt, meets);
     first.append(title, el('p', 'ask-stands', say('stands')), canvas, el('p', 'ask-drag', say('drag')), reads, dare);   // one screen, whatever its size: the picture takes what the words leave
     inside.replaceChildren(first, why, open, ways, el('p', 'ask-guess', word('lab.frame.guess', { what: say('guess') })));
-    root.scrollTop = 0;
+    root.scrollTop = readAt;
     built = id; way = null;
+    root.style.setProperty('--bar', `${root.offsetWidth - root.clientWidth}px`);   // where the page has a bar to scroll by, that stays clear
     draw(); requestAnimationFrame(() => draw(true));   // once more when the words round the picture have taken their room
   }
 
@@ -125,7 +131,7 @@ export function createQuestion(host, { onPlace, onBack, layer, visit, onKeep, st
   function ends() {
     title.style.transform = '';
     const o = title.getBoundingClientRect(), size = e => parseFloat(getComputedStyle(e).fontSize), e = over?.id === built ? over.e : null, f = e?.getBoundingClientRect(), open = [o.left + o.width / 2, Math.max(o.top, -o.height)];
-    return { at: [o.left + o.width / 2, o.top], open, from: f?.width ? [f.left + f.width / 2, f.top, size(e) / size(title)] : null };
+    return { at: [o.left + o.width / 2, o.top], open, from: f?.width && !onward ? [f.left + f.width / 2, f.top, size(e) / size(title)] : null };
   }
   /* how far it is open, 0 to 1, on every frame. First and last there is the picture with its question over it, and nothing else */
   function at(p) {
@@ -145,6 +151,7 @@ export function createQuestion(host, { onPlace, onBack, layer, visit, onKeep, st
   /* open a question, out of the words of it that stand over the picture (e, if it is met there), or close it back there */
   function show(id, e) {
     if (id === now) return;
+    if (id) onward = false;
     const before = now;
     now = id;
     card = null;   // the old picture is not moved while the next one is on its way
@@ -163,5 +170,5 @@ export function createQuestion(host, { onPlace, onBack, layer, visit, onKeep, st
   document.fonts?.ready.then(() => draw());
   /* a question that stands over the picture is fetched while it stands there, so that it opens at once */
   const ready = id => { if (id) import(`../questions/${id}.js`); };
-  return { show, ready, at, now: () => now, mine: () => !!over && over.id === built, open: () => !!now && !!built, root, set: (x, y) => { u = step(x); if (y !== undefined) v = y; drag = true; draw(); drag = false; } };
+  return { show, ready, at, now: () => now, mine: () => !!over && over.id === built && !onward, open: () => !!now && !!built, root, set: (x, y) => { u = step(x); if (y !== undefined) v = y; drag = true; draw(); drag = false; } };
 }

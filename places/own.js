@@ -20,6 +20,7 @@
      spots(values)   its things and where they lie (kit/things.js)
      values()        may be left out. Numbers and words of its own that change, for the braces in its stories: { name: text }
      bars()          [{ from, to, text, w }]
+     beside          may be left out. How many pixels its names take at its right, where it is the plate of a page; 168 if it does not say
    state: { zoom, level, made, weights, style, heat, dt, still, held, into, away, small, size, unit, room, wider, close, set, pull, values,
    wait }.
    set: what every slider is set to (lab/sliders.js); pull(id, value): the hand has set one of them in the picture. size: the page; unit: how many pixels a span is; room: the part of the page the words leave free; wider: how much
@@ -31,7 +32,7 @@
 import { createPackage } from './package/index.js';
 import { createMachine } from './machine/index.js';
 import { createMind } from './mind/index.js';
-import { createIdea } from './blocks/adder.js';
+import { createHand as createCount } from './queue/hand.js';
 import { createCut } from './die/cut.js';
 import { createTrip } from './die/trip.js';
 import { createDark } from './dark/index.js';
@@ -47,7 +48,7 @@ export const OWN = [
   createPackage,
   createMachine,
   createMind,
-  createIdea,
+  createCount,
   createCut,
   createTrip,
   createDark,

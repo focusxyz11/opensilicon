@@ -48,16 +48,18 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
   root.setAttribute('aria-live', 'polite');
   host.append(root);
   root.addEventListener('click', e => { const r = e.target.closest?.('.ref'); if (r) onThing(r.dataset.ref); });
-  root.addEventListener('keydown', e => { const r = e.target.closest?.('.ref'); if (r && e.key === 'Enter') onThing(r.dataset.ref); });
-  let now = null, swap = 0, fresh = 0, values = {}, state = {}, back = null, doing = null, taking = false;
+  root.addEventListener('keydown', e => { const r = e.target.closest?.('.ref'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onThing(r.dataset.ref); } });
+  let now = null, swap = 0, fresh = 0, values = {}, state = {}, back = null, doing = null, tries = null, first = '', taking = false;
   function build(t) {
     const a = find(t.address), story = storyOf(a.place, t.key, a.machine), links = linksOf(t.address, t.id), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine);
     inside.replaceChildren(el('h2', '', said.name), tellThing(story, said.line));
-    if (story.try) { const p = el('p', 'try'); p.append(phrase(story.try)); inside.append(p); }
+    tries = story.try ? el('p', 'try') : null;
+    if (tries) { tries.append(phrase(story.try)); inside.append(tries); }
     /* what the hand can do to it comes right after what it is: a flip, or what its place says can be done, and then undone */
     doing = null;
     if (t.act && ('flip' in t.act || 'digit' in t.act)) inside.querySelector('.is').after(button('do', word('lab.closer.flip'), () => onAct(t.act)));
-    if (t.act?.says) { doing = button('do', t.act.says(), () => onAct(t.act)); inside.querySelector('.is').after(doing); }
+    if (t.act?.says) { first = t.act.says(); doing = button('do', first, () => onAct(t.act)); inside.querySelector('.is').after(doing); tries?.addEventListener('click', e => { if (tries.classList.contains('can') && !e.target.closest('.ref')) onAct(t.act); }); }
+    tries?.classList.toggle('can', !!doing);   // what is asked for is as blue as a link only where a click on it does it, and until that is done
     const ways = el('div', 'ways-on'), into = t.act?.layer !== undefined ? LAYERS[t.act.layer].id : t.act?.go ? find(t.act.go).place : t.act && 'into' in t.act ? 'blocks' : null;
     ways.append(el('p', '', word('lab.page.asks')));
     if (into) ways.append(button('into', word('lab.closer.into', { layer: word(`${into}.rail`) }), () => onAct(t.act)));
@@ -68,13 +70,14 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
     const q = links.asks ?? t.asks;
     if (q) ways.append(button('asks-big', word(`questions.${q}.ask`), () => onAsk(q)));
     const foot = el('div', 'closer-foot');
-    back = button('closer-back', '', onBack);
+    back = button('closer-back', '', onBack); back.hidden = true;
     foot.append(button('', word('lab.closer.read'), onRead), button('', word('lab.closer.whole', { layer: word(`${a.place}.rail`) }), onWhole), back);
     inside.append(ways, foot);
     fillIn(inside, { ...values, ...t.fill }, state);
     root.scrollTop = 0;
     fresh = 2;
   }
+  const spare = () => { return [...[...inside.querySelectorAll('.also')].reverse(), ...(linksOf(now.address, now.id).asks ? [] : inside.querySelectorAll('.asks-big')), ...inside.querySelectorAll('.guessed')]; };
   return {
     root,
     /* the thing that stands forward: { address, id, key, fill, act, asks, visit }, or null. Its words change with a short fade */
@@ -90,13 +93,14 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
       swap = setTimeout(() => { if (now) build(now); inside.classList.remove('away'); }, 170);
     },
     /* whoever came by keyboard goes on by keyboard, as soon as it can be seen */
-    take() { taking = true; },
+    take() { taking = true; }, first: () => (inside.classList.contains('away') || !(root.style.opacity > 0.5) ? null : inside.querySelector('.ref, button')),
     values(v, s) { values = v; state = s; if (now) fillIn(inside, { ...v, ...now.fill }, s); },
     /* how far it is open, 0 to 1, and what the way back is called */
     at(near, to) {
-      /* where the column is too short for all of it, the question is left out: it stands over the picture anyway */
-      if (now && fresh && near > 0.5 && !--fresh && host.clientWidth > 900 && root.scrollHeight > root.clientHeight + 2) inside.querySelector('.asks-big')?.remove();
-      if (doing && now?.act?.says) { const t = now.act.says(); if (doing.textContent !== t) doing.textContent = t; }   // it may have been done by hand meanwhile
+      /* where the column is too short for all of it, what can be done without is left out, one after the other: where else to meet it, the question that stands over the picture anyway, and the
+         guess, which the picture's own words mark too. A question that this thing raises itself never goes */
+      if (now && fresh && near > 0.5 && !--fresh && host.clientWidth > 900) for (const e of spare()) { if (root.scrollHeight <= root.clientHeight + 2) break; e.remove(); }
+      if (doing && now?.act?.says) { const t = now.act.says(); if (doing.textContent !== t) { doing.textContent = t; tries?.classList.toggle('can', t === first); } }   // it may have been done by hand meanwhile
       const v = Math.max(0, near * 2.2 - 1.2).toFixed(3); if (root.style.opacity !== v) { root.style.opacity = v; root.style.visibility = v > 0 ? 'visible' : 'hidden'; }
       if (taking && v > 0.5) { taking = false; inside.querySelector('.ref, button')?.focus({ preventScroll: true }); }
       if (back && now && back.textContent !== to) { back.textContent = to; back.hidden = !to; } }

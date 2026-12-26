@@ -8,6 +8,7 @@ import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
 import { runEngine } from '../engines/contract.js';
 import fluid, { asInput as built, BUILD, GAIN, idleOf, WORLDS, YEARS } from '../engines/fluid.js';
+import question from '../questions/fluid.js';
 import vote, { asInput, atLeast, FAILS, TRIES, tryOf } from '../engines/vote.js';
 
 const crowd = (n, supplies = 1) => Array.from({ length: n }, (_, j) => Math.floor(j * supplies / n)), says = (n, i = {}, supplies = 1, broken = [1]) => runEngine(vote, { ...asInput(crowd(n, supplies), broken), ...i });
@@ -53,6 +54,16 @@ test('fixed and fluid: seldom built again with much left fluid, or often with mu
     assert.ok(lasts(world, evenly(8), 0.8).passes, `world ${world}`);
   }
   assert.ok(lasts(0, [0, 4.3, 6.5], [0.7, 0.45, 0.65]).passes && lasts(1, evenly(2), 0.6).passes && lasts(1, [0, 3, 6, 9], 0.7).passes && lasts(1, [0, 3, 6], 0.65).passes && lasts(2, [0, 2.5, 4], [0.8, 0.7, 0.7]).passes, 'fewer, each where it belongs');
+});
+
+test('the line has to move: where it lies at first no number of builds is enough, and once it moves there is more than one way', () => {
+  const [, opens] = question.start;
+  for (const world of WORLDS.keys()) {
+    for (let n = 1; n <= 8; n++) assert.ok(!lasts(world, evenly(n), opens).passes, `world ${world}, built ${n} times`);
+    assert.ok(lasts(world, evenly(8), 0.8).passes, `world ${world}: often, with much of it fixed`);
+  }
+  const seldom = (world, f) => Array.from({ length: 80 }, (_, k) => 1.2 + k / 10).some(t => lasts(world, [0, t], f).passes || Array.from({ length: 60 }, (_, m) => t + 1.2 + m / 10).some(z => z < 10.8 && lasts(world, [0, t, z], f).passes));
+  assert.ok(seldom(0, 0.6) && lasts(1, evenly(2), 0.6).passes && seldom(2, 0.6), 'and seldom, with less of it fixed');
 });
 
 test('where the world jumps, every year counts, and the worst is the one right after it was built', () => {
