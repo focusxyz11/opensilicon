@@ -46,7 +46,7 @@ export default {
       name: 'Thin chips, one on another',
       lead: 'The same package, cut where memory and chip meet. Lift a thin chip.',
       body: [
-        'At the left stands [[memory]]. What looked like one block is eight chips, each about {chipThin} thin, on one that only passes numbers on. A number comes down [[a wire through them|through]] and into [[the road|road]]. After {wayLong} at the most it goes up into [[the chip|chip]], where everything that calculates lies in [[one thin line|skin]] at the foot.',
+        'At the left stands [[memory]]. What looked like one block is eight chips, each about {chipThin} thin, on [[one that only passes numbers on|base]]. A number comes down [[a wire through them|through]] and into [[the road|road]]. After {wayLong} at the most it goes up into [[the chip|chip]], where everything that calculates lies in [[one thin line|skin]] at the foot.',
         'What costs the most here? Not the part that calculates. For a newer package than this, with two such chips and {packHolds} of memory, Epoch AI estimates about {packCost} to make it. The chips are {packChips} of that, the memory {packMemory}. Most of the rest is for joining them, {packLost} of it for packages spoiled by that, good memory and all.',
         'Why make it, then? Its maker named a price of {packAsked}, and about {packIdea} for inventing it. So the first costs a fortune, and each one after it earns several times what it takes. Whoever sells very many can pay for the next invention. Others cannot begin.'
       ],
