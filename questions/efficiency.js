@@ -51,7 +51,7 @@ export default {
     g.line(along(t => t), up ? P.hot : P.ink, 2, [3, 5], 0.6);
     g.line(along(t => Math.min(t, i.limit)), up ? P.hot : P.ink, 2.8);
     if (wide) { lab(px + 12, py + 10, say('labels.more')); lab(px + 12, py + high - 24, say('labels.less')); }
-    h.way(px + w / 2 - (wide ? 0 : 8), py + high + 7, say('labels.cheaper'), 'switch/stack.pull', 'c');
+    h.way(px + w / 2 - (wide ? 0 : 8), py + high + 7, say('labels.cheaper'), 'lowwires/real.supply', 'c');
     const end = [X(8), Y(wantOf(1 / 8, i.appetite, i.passed))], least = 1 - i.passed * 7 / 8;
     h.hold('appetite', { at: end, by: [0, high / 40], to: ([, y], st) => { if (least > 0.97) return; const t = Math.exp((0.5 - (y - py) / high) * 2 * HIGH); st.appetite = clamp(Math.log(t * 8) / -Math.log(least), LEAST, HUNGRIEST); } });
     g.knob(...end); lab(end[0] + 8, end[1] + (up || end[1] < py + high / 2 ? -30 : 15), say('labels.appetite'), 'r');   // on the side the line does not come from

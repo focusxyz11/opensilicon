@@ -44,6 +44,6 @@ export default {
     if (!wide) g.box(tick - 28, top - 30, 56, 20, '#f5f2eb', 0.9);   // here the line to the chip that is followed would run through its name
     lab(tick, top - 26, say('labels.tick'), 'c', true);
     lab(x0, base + 12, say('labels.early')); lab(x0 + w, base + 12, say('labels.late'), 'r'); lab(clamp(mid, x0 + 95, x0 + w - 85), base + 12, say('labels.same'), 'c');
-    h.way(cx, wide ? wy - 26 : B.y - 8, say('labels.wafer', { n: o.copies.length }), 'package/stack.chip', 'c');
+    h.way(cx, wide ? wy - 26 : B.y - 8, say('labels.wafer'), 'gate/stack.switch', 'c');
   })
 };

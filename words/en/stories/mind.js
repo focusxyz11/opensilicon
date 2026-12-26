@@ -33,7 +33,7 @@ export default {
     try: 'Make it more daring, and watch the thin pieces grow. Then click the ball a few times.'
   },
   next: {
-    is: 'Once it is said it is a word like [[all the others|words]]. It is never taken back, and everything after has to go on from it.',
+    is: 'Once it is said it is a word like [[all the others|words]]. Never checked, never taken back: everything after goes on from it.',
     now: 'The machine underneath writes {wordsNow} of them a second, for one answer.',
     without: 'A mind that could not read what it has just said would say the same word forever.'
   },

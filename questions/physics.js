@@ -48,7 +48,7 @@ export default {
     /* each current: how far it is open */
     flow.forEach((a, k) => { const y = top + (k + 0.5) * pitch, x = from + a * far; if (!a) g.line([[from, y], [from + far, y]], P.quiet, 1, [3, 5], 0.7); g.dot(x, y, wide ? 8.5 : 9, '#f5f2eb'); g.dot(x, y, wide ? 6 : 6.5, P.accent); h.hold(`c${k + 1}`, { at: [x, y], on: [wide ? B.x - 14 : 0, y - pitch / 2, far + (wide ? 50 : 60), pitch], to: ([to], s) => { const v = clamp((to - from) / far, 0, 1); s.streams = s.streams.map((b, j) => (j === k ? (v < 0.04 ? 0 : v) : b)); }, by: [far / 20, 0] }); });
     /* the names, each on what it names: the river, the shaking, the same sum in bits, and the tries that both had */
-    h.way(B.x, B.y - 12, say('labels.matter'), 'switch/larger.electrons'); h.way(B.x, under, say('labels.bits'), 'switch/larger.gate');
+    h.way(B.x, B.y - 12, say('labels.matter'), 'switch/larger.electrons'); h.way(B.x, under, say('labels.bits'), 'blocks/stack.adder');
     lab(B.x, wide ? ys + 11 : ys - 7, say('labels.shaking')); lab(x0 + w, B.y - 11, say('labels.tries', { n: TRIES }), 'r');
   })
 };
