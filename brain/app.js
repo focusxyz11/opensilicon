@@ -281,6 +281,7 @@ function nameThem(x, foot_) {
     const near = close && V('near') > 0.05, key = `${side}|${deep}|${n.id}|${n.id === 'caller' ? whoIs() : side ? stands() : ''}`, text = n.id === 'caller' ? word(`lab.needs.who.${whoIs()}.is`) : ours(side, deep) ? (n.door ? say(`borrow.cell.next.${LAYERS[deep].id}`) : say(SAID.borrow.cell.labels[n.name] ? `borrow.cell.labels.${n.name}` : `labels.${n.name}`)) : n.door ? (side ? word(`${LAYERS[deep + 1].id}.rail`) : say(`layers.${LAYERS[deep].id}.next`)) : side && !MINE.includes(n.name) && n.name !== 'lowest' ? labelsOf(LAYERS[deep].id, machineOf())[n.name].replace(/\{(\w+)\}/g, (_, k) => NUMBERS[k]) : say(`labels.${n.name}`);
     if (near && !(close.side === side && close.id === n.id)) return;
     if (deep === ATOM && side && n.id === 'other' && V('pinch') < 0.005) return;   // no guest, no name
+    if (deep === MIND && side && n.id === 'next' && has('web')) return;   // the small mind's words stand in the row
     const p = stage.project(...n.at); let e = tags.get(key);
     if (!p) return;
     if (!e) { e = el('span', `label ${n.down ? 'down' : 'up'}${n.door ? ' door' : ''}`, text); e.setAttribute('role', 'button'); e.dataset.thing = n.id; e.addEventListener('click', () => (n.id === 'caller' ? (need.taken ? go(null) : serve(true, whoIs())) : n.door ? go(deep + 1) : look({ side, id: n.id }))); names.append(e); tags.set(key, e); }
