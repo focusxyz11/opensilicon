@@ -48,7 +48,7 @@ export default {
   computer: {
     is: 'Under the packages lies a whole computer of the usual kind. It reads what is asked, hands it up to [[the packages|package]], and passes on the words that come back.',
     size: '{processors} processors, and {sticks} sticks of memory.',
-    without: 'The packages would be ready, and nobody would tell them what to do.',
+    without: 'The packages would be ready, and hear nothing of the world.',
     guess: 'Where its parts stand.'
   }
 };

@@ -41,6 +41,9 @@ export function createWaiting(stage, kit, bed, K, up) {
   for (let k = 0; k < 37; k++) next();
   const flip = (what, i) => { const l = set[what], rest = l.filter(x => x !== i); if (rest.length) set = { ...set, [what]: rest.length < l.length ? rest : [...l, i] }; law = null; due = true; };
 
+  /* one more lane or adder, or one fewer: by the arrow keys, or by a hand that draws (hand.js) */
+  const more = (by, what) => { const next = six(i => i).filter(i => is(what, i) !== (by > 0 ? 1 : 0)); if (next.length) flip(what, by > 0 ? next[0] : next.at(-1)); };
+
   /* t: 0 with the one adder close by, to 1 here */
   function update({ t, level, dt, still, held, near, deep, wide = 900, pace: speed = 1 }) {
     narrow = wide < 640;
@@ -98,5 +101,5 @@ export function createWaiting(stage, kit, bed, K, up) {
     if (!what) return { ...said, boxes: [] };
     return { ...said, boxes: [boxOf((what === 'lanes' ? lanes : adders)[i])], proud: 0.01 * U, act: is(what, i) && set[what].length === 1 ? null : { digit: [what, i] } };
   }
-  return { update, telling, labels, spots, pick, flip };
+  return { update, telling, labels, spots, pick, flip, more };
 }

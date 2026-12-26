@@ -18,7 +18,7 @@ export default {
     size: 'The mind this lab follows has {realLayers} of them, one after the other.',
     now: 'What they have learned takes {mindSize}. For one word they do {wordSums} small sums.',
     without: 'One layer alone can find the word that counts, but not go on from there to what follows.',
-    try: 'Make its numbers coarser, and watch the layers. What stays?'
+    try: 'Round its numbers off, and watch the layers. What stays?'
   },
   looks: {
     is: 'The last word is held against each [[one before it|words]]. How well the two fit is how much it looks. Nobody told it where to look: it learned that by reading.',
@@ -33,7 +33,7 @@ export default {
     try: 'Make it more daring, and watch the thin pieces grow. Then click the ball a few times.'
   },
   next: {
-    is: 'Once it is said it is a word like [[all the others|words]]. It is never taken back, and everything after has to go on from it.',
+    is: 'Once it is said it is a word like [[all the others|words]]. Never checked, never taken back: everything after goes on from it.',
     now: 'The machine underneath writes {wordsNow} of them a second, for one answer.',
     without: 'A mind that could not read what it has just said would say the same word forever.'
   },

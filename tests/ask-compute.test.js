@@ -12,7 +12,7 @@ import tries, { GOAL, MOST, PAID, SLIM, WIDE, asInput, crowds, lane, rows, stead
 
 const run = (P, i = {}) => runEngine(tries, { tries: PAID, ...i, ...asInput(P) });
 /* the sheets of the picture (questions/compute.js) */
-const SHEETS = [[lane(18, 2, 93), { wide: WIDE }], [crowds(24, 593), { wide: WIDE }], [rows(9, 3, 286, WIDE, 6), { wide: WIDE }], [lane(16, 2, 332, SLIM), { wide: SLIM }], [crowds(22, 265, SLIM), { wide: SLIM }], [rows(6, 4, 815, SLIM, 6), { wide: SLIM }]], START = 200;
+const SHEETS = [[lane(18, 2, 93), { wide: WIDE }], [crowds(24, 347), { wide: WIDE }], [rows(9, 3, 286, WIDE, 6), { wide: WIDE }], [lane(16, 2, 332, SLIM), { wide: SLIM }], [crowds(22, 265, SLIM), { wide: SLIM }], [rows(6, 4, 815, SLIM, 6), { wide: SLIM }]], START = 200;
 const links = o => o.slice(1).map((k, j) => `${Math.min(k, o[j])} ${Math.max(k, o[j])}`);
 
 test('every visit: not by pulling alone; a pin that makes the idea run far wins nearly always, and a move leaves most of the found wire as it was', () => {
@@ -85,4 +85,18 @@ test('the ways out of its picture lead to what is there', () => {
   const ways = [...readFileSync(new URL('../questions/compute.js', import.meta.url), 'utf8').matchAll(/h\.way\(.*?'([\w-]+\/[\w~]+)(?:\.(\w+))?'/g)];
   assert.equal(ways.length, 2);
   for (const [, at, thing] of ways) assert.ok(has(at) && (!thing || thingsAt(find(at).address).includes(thing)), `${at}.${thing}`);
+});
+
+test('the second visit on a wide page can be won by whoever sets a pin where the idea has gone by, in three ways of thinking, and not by pulling alone', () => {
+  const P = crowds(24, 347), i = { wide: WIDE }, o = run(P, i), N = 40, won = {};
+  for (let t = 1; t <= PAID; t = Math.ceil(t * 1.2)) assert.ok(!run(P, { ...i, tries: t }).passes, `${t} tries are enough`);
+  const back = (P, { idea }, r, w) => { const k = idea.at(-1 - Math.floor(3 * r())); return P.with(k, empty(P, k, r, w * 0.65)); };   // one of the last, taken to where the idea began
+  for (const [name, move] of Object.entries({ ...MOVES, back })) { const r = mulberry(4); won[name] = 0; for (let n = 0; n < N; n++) won[name] += run(move(P, o, r, WIDE), i).passes; }
+  assert.ok(Math.min(won.farther, won.behind, won.back) > 0.65 * N && won.chance < 0.5 * N, JSON.stringify(won));
+});
+
+test('the wire that is drawn is the one that is measured, wherever a pin is on its way', () => {
+  const [P, i] = SHEETS[3]; let wound = run(P, i).wound;
+  for (let s = 0; s <= 40; s++) { const Q = P.with(5, [P[5][0] + (0.1 - P[5][0]) * s / 40, P[5][1] + (0.9 - P[5][1]) * s / 40]), full = Array.from({ length: 60 }, (_, k) => Q[k] ?? [-1, -1]), o = run(Q, { ...i, run: steady(full, i.wide, wound) }), l = w => w.slice(1).reduce((a, k, j) => a + far(Q[k], Q[w[j]]), 0); assert.ok(Math.abs(l(o.found) / l(o.idea) - o.values.wire) < 1e-9); wound = o.wound; }
+  assert.ok(!/loose:|had:/.test(readFileSync(new URL('../questions/compute.js', import.meta.url), 'utf8').match(/input: .*/)[0]), 'the picture never asks for a wire that is only stretched');
 });

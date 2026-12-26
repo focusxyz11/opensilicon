@@ -25,9 +25,9 @@ export default {
     guess: 'A wire keeps its pace, so a wider road needs more.'
   },
   chip: {
-    is: 'One piece of silicon that does all the sums. It lies on its face, with its back to the cooler, and is joined from below to [[the road|road]].',
+    is: 'One piece of silicon does all the sums, and gets the hottest. It lies on its face, its back to the cooler, joined from below to [[the road|road]].',
     size: '{die}, about as large as one can be made in a single piece.',
-    now: '{busy} of its adders are at work. Those that rest wait for numbers.',
+    now: '{busy} of its adders are at work. The rest wait: memory is slower.',
     without: '[[The memory|memory]] would hold a mind that never says a word.'
   },
   blank: {
@@ -60,7 +60,7 @@ export default {
   skin: {
     is: 'The working part of [[the chip|chip]]: its switches, and all the wires that join them. The rest above it is plain silicon.',
     size: 'So thin that at true size it is hardly a line.',
-    now: 'All the sums for a word are done in here.',
+    now: 'Its switches lie here in one single layer.',
     without: 'What is left is a small grey mirror.',
     guess: 'How thick the wires are: another chip\'s.'
   },

@@ -13,10 +13,10 @@ export default {
       body: [
         'When somebody stops in the middle of a sentence, you can often finish it. This mind does nothing else: the next word, and then the next.',
         '[[Every word so far|words]] went up through the same [[layers of sums|layers]]. Now the last one goes up, and [[looks back|looks]] at the others. Out comes [[the next word|next]]. It joins the row, and all of it begins again.',
-        'Why is that so much work? What it has learned is {wordNumbers} numbers, and each has a small say in every word. So [[the machine|machine]] has to fetch them all.',
-        'Each is kept in {bits}, and together they take {mindSize}. Fewer bits are less to fetch. The price: now and then it says another word than it would have, {others} in a hundred just now. That is not always a worse one. Nothing beneath this mind knows what a word is.'
+        'Why is that so much work? What it has learned is {wordNumbers} numbers, and each has its say in every word: two small sums. So [[the machine|machine]] has to fetch them all.',
+        'Each is kept in {bits}, every bit a 0 or a 1, and together they take {mindSize}. Fewer bits are less to fetch. The price: words that come out different, underlined here, and not always worse. Now it is {others} in a hundred. Nothing beneath this mind knows what a word is.'
       ],
-      turn: 'Make its numbers coarser, now {bits}, step by step. When would you say that it is another mind?',
+      turn: 'Round its numbers off step by step, now {bits}. When would you say that it is another mind?',
       asks: [
         'How does it choose the word?',
         'What has to be read for one word?',
@@ -44,7 +44,9 @@ export default {
       guess: 'The sentences it learned from are ours. A real one looks back in many ways at once, and what each is for is mostly not known.'
     }
   },
-  words: { a: 'The', b: 'road', c: 'from', d: 'memory', e: 'is', f: 'far', g: 'too', h: 'narrow' },
+  /* what the mind on the stack writes, over and over (places/plates/mind.js), and for each word the other it may say with rounded numbers: some worse, some as good */
+  words: { a: 'The', b: 'road', c: 'from', d: 'memory', e: 'is', f: 'far', g: 'too', h: 'narrow,', i: 'so', j: 'the', k: 'adders', l: 'wait', m: 'and', n: 'wait.' },
+  others: { a: 'Our', b: 'way', c: 'to', d: 'Rome', e: 'was', f: 'still', g: 'more', h: 'short,', i: 'and', j: 'all', k: 'trains', l: 'sleep', m: 'or', n: 'see.' },
   /* the words the small mind knows (engines/next.js), by their keys */
   knows: { the: 'the', hungry: 'hungry', tired: 'tired', cold: 'cold', dog: 'dog', cat: 'cat', child: 'child', runs: 'runs', walks: 'walks', home: 'home', away: 'away', and: 'and', eats: 'eats', sleeps: 'sleeps', finds: 'finds', bone: 'bone', fish: 'fish', bread: 'bread', fire: 'fire', stop: '.' },
   telling: {
@@ -53,6 +55,8 @@ export default {
     said: 'It said {word}, which had a chance of {chance} in 100',
     chose: 'You chose {word}. Its own chance: {chance} in 100',
     without: 'Without {gone}, likeliest: {likely}, {chance} in 100',
+    withoutTwo: 'Without {gone} and {too}: {likely}, {chance} in 100',
+    withoutMore: 'Without {n} words, likeliest: {likely}, {chance} in 100',
     blind: 'All it has is {last}. Likeliest: {likely}, {chance} in 100'
   },
   /* the name of what the pointer is on, where it can say more than its part does */
