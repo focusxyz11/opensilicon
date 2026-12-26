@@ -51,7 +51,7 @@ export default {
     },
     mind: {
       name: 'Read once, for everybody',
-      lead: 'It does not know what lies under it. Its words only come sooner.',
+      lead: 'Nothing changes here. It does not know what lies under it.',
       body: [
         'The same [[layers of sums|layers]], the same [[looking back|looks]], number for number.',
         'But something about it matters more than before: many answers can be written from one reading. What the mind has learned is the same for everyone who asks, so it is worth reading once and using often.'

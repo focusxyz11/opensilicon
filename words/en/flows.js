@@ -48,8 +48,8 @@ export default {
       guess: 'How fast it is: that comes from one that was measured, with another mind. That a chip takes as much while it waits as at work. And its price: what a shop once asked for a single one.'
     },
     mind: {
-      name: 'The same mind, laid out',
-      lead: 'Its layers no longer take turns. Each has chips of its own.',
+      name: 'The same mind',
+      lead: 'Nothing changes here. Beneath it, each layer has chips of its own.',
       body: [
         'The same [[layers of sums|layers]], the same [[looking back|looks]], number for number. But for the first time the machine has the shape of the mind.',
         'In every other machine all {realLayers} layers take turns on the same adders, and before each turn its numbers have to be brought. Here a layer has its place and stays there. When a word comes by, everything it needs is already lying around it.',
