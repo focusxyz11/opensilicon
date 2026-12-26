@@ -3,8 +3,10 @@
    lets the count be counted; it breaks a part for good; and it runs along the ground, to see who said what in any one try.
    The second time all the parts hang on one supply, and go wrong together: it can be cut into several. */
 import engine, { asInput, BEST, COUNTERS, FAILS, MOST, PLAIN, SUPPLIES, TRIES, tryOf, WORST } from '../engines/vote.js';
+import { runEngine } from '../engines/contract.js';
 import { hands } from '../kit/hands.js';
-import { oneIn, whole } from '../kit/say.js';
+import { big, whole } from '../kit/say.js';
+import { word } from '../words/index.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), HALL = 5.4, NEAR = 0.25, SHOWN = 0.5;   // how far the crowd can reach, in plain parts
 /* a crowd in a half circle, in widths of a part: the room its counters take, and how far n parts reach beyond it, as a hand
@@ -49,7 +51,8 @@ function shows(s, i) {
   for (let k = 0, found = false; k < TRIES; k++) { const t = (s.at + k) % TRIES, o = tryOf(t, all, s.turn); if (o.out.slice(0, n).filter(Boolean).length !== 1) continue; if (o.wrong) return t; if (!found) { one = t; found = true; } }
   return one;
 }
-const roughly = p => (p < 1e-3 && p > 0 ? 1 / +(1 / p).toPrecision(1) : p);   // nobody counts that far
+/* a part and the whole said on one measure, so that one sees which is wrong more seldom; and nobody counts very far */
+const oneIn = p => word('lab.numbers.oneIn', { n: big(1 / p < 1e3 ? Math.round(1 / p) : +(1 / p).toPrecision(1)) }).replaceAll(' ', '\u00a0');
 /* what is missing, where the line says it is not there yet and no number does */
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
 const dragging = text => queueMicrotask(() => { const e = document.querySelector('.ask-drag'); if (e && e.textContent !== text) e.textContent = text; });
@@ -58,7 +61,7 @@ export default {
   engine, two: true, better: null,
   get start() { const kept = H.begin(); if (kept) return kept; const again = H.s.turn % 2; H.s.at = opening(H.s.turn); return [(again ? 8 : 4) / 48, 0]; },
   input: (u, v) => { const s = H.state(u, v), seats = crowdIn(s); return { part: partOf(s.size), counters: s.counters, shared: s.turn % 2 ? FAILS : 0, ...asInput(groupsOf(seats, s.cuts), s.broken.filter(j => j < seats.length)) }; },
-  read: (o, say, i) => ({ reads: [[oneIn(roughly(o.values.whole)).replaceAll(' ', '\u00a0'), 'whole', o.often], [oneIn(+i.part.toPrecision(2)), 'part'], [whole(o.values.price), 'price']], score: null, said: say('labels.gave', { n: whole(o.values.copies), price: whole(o.values.price) }) }),
+  read: (o, say, i) => ({ reads: [[oneIn(o.values.whole), 'whole', o.often], [oneIn(i.part), 'part'], [whole(o.values.price), 'price']], score: null, said: say('labels.gave', { n: whole(o.values.copies), price: whole(o.values.price) }) }),
   draw: H.draw((g, o, say, i, h) => {
     const { c, P, B, lab } = g, st = h.s, wide = B.w > 560, rows = wide ? 5 : 10, cols = TRIES / rows, cell = B.w / cols, by = B.y + B.h - rows * cell, base = by - 46, hall = Math.min(base - B.y - 18, B.w / 2 - 4), cx = B.x + B.w / 2;
     const seats = crowdIn(st), n = seats.length, groups = groupsOf(seats, st.cuts), broken = st.broken.filter(j => j < n), all = { part: i.part, counters: i.counters, shared: i.shared, groups, broken };
@@ -76,9 +79,12 @@ export default {
     if (i.shared) ends.slice(1).forEach((to, k) => { const a = Math.PI * (1 + ends[k]) + (k ? 7 / rim : 0), b = Math.PI * (1 + to) - (k < st.cuts.length ? 7 / rim : 0); c.save(); c.lineWidth = 9; c.lineCap = 'butt'; c.strokeStyle = now.out[k] ? P.quiet : P.warm; if (now.out[k]) { c.globalAlpha = 0.5; c.setLineDash([3, 5]); } c.beginPath(); c.arc(cx, base, rim, a, b); c.stroke(); c.restore(); });
     /* the parts, each with what it said in this one try; a broken one is empty, in two halves */
     const hover = h.over === 'part' && st.near;
+    for (const e of seats) [e.x, e.y] = spot((h.ease(`r${e.id}`, e.r - roomOf(st.counters), 0.12) + room) * q, h.ease(`a${e.id}`, e.along, 0.12));
+    /* its vote goes to whoever counts: a thread, red for a wrong one, and thinner the more there are */
+    for (const wrong of [false, true]) for (const e of seats) if (now.parts[e.id] === wrong) g.line([[e.x, e.y], [cx, base]], wrong ? P.hot : P.ink, wrong ? 2 : 1.4, null, wrong ? 0.75 : 0.12 + 0.3 / Math.sqrt(n));
     seats.forEach(e => {
-      const j = e.id;
-      const [x, y] = spot((h.ease(`r${j}`, e.r - roomOf(st.counters), 0.12) + room) * q, h.ease(`a${j}`, e.along, 0.12)), r = round; e.x = x; e.y = y;
+      const { id: j, x, y } = e, r = e.round = Math.min(round, Math.max(4, 0.48 * seats.reduce((a, b) => (b === e ? a : Math.min(a, Math.hypot(b.x - x, b.y - y))), 99)));   // on their way to new places they make room, and never lie on each other
+      if (broken.includes(j)) g.dot(x, y, r + 1, '#f5f2eb'); else if (!now.parts[j]) g.dot(x, y, r, '#f5f2eb');   // no thread shows through
       if (broken.includes(j)) for (const k of [0, 1]) { const a = Math.PI * (k - 0.3), m = 2.4; c.beginPath(); c.arc(x + m * Math.cos(a + Math.PI / 2), y + m * Math.sin(a + Math.PI / 2), r - 1.6, a, a + Math.PI); c.closePath(); c.strokeStyle = P.hot; c.lineWidth = 2.2; c.lineJoin = 'round'; c.stroke(); } else g.dot(x, y, r, now.parts[j] ? P.hot : P.ink, now.parts[j] ? 1 : 0.5);
     });
     /* and who counts, joined to that try in the ground */
@@ -87,7 +93,8 @@ export default {
     g.line([[cx, base + (i.counters > 1 ? 0 : r1)], [cx, by - 9], [mark[0], by - 9], [mark[0], mark[1] - cell / 2 - 5]], P.ink, 1.4, null, 0.6);
 
     /* what the hand finds */
-    const who = p => { const k = seats.findIndex(e => Math.hypot(p[0] - e.x, p[1] - e.y) < Math.max(round + 2, 12)); st.near = k + 1; return k; }, mend = (s, k) => { s.spots = { ...s.spots, [k]: spotOf(seats.find(e => e.id === k), s) }; s.broken = s.broken.includes(k) ? s.broken.filter(j => j !== k) : [...s.broken, k]; };
+    const top_ = [cx, base - (room - NEAR) * q], off = p => Math.hypot(p[0] - top_[0], p[1] - top_[1]);   // the dot of the counters lies close under a part: whichever is nearer is meant
+    const who = p => { const k = seats.findIndex(e => { const d = Math.hypot(p[0] - e.x, p[1] - e.y); return d < Math.max(round + 2, 12) && d < off(p); }); st.near = k + 1; return k; }, mend = (s, k) => { s.spots = { ...s.spots, [k]: spotOf(seats.find(e => e.id === k), s) }; s.broken = s.broken.includes(k) ? s.broken.filter(j => j !== k) : [...s.broken, k]; };
     h.hold('part', { at: null, on: [cx - R, base - R, 2 * R, R], near: p => who(p) >= 0, press: (s, p) => mend(s, p ? seats[who(p)].id : Math.max(0, [...seats.keys()].findIndex(j => !s.broken.includes(j)))) });
     if (hover && seats[hover - 1]) g.ring(seats[hover - 1].x, seats[hover - 1].y, round + 3, P.accent, 2);
     if (i.shared) {
@@ -99,22 +106,26 @@ export default {
     h.hold('try', { at: mark, on: [B.x - 6, by - 14, B.w + 12, rows * cell + 28], jumps: true, by: [cell, cell], to: ([x, y], s) => { s.at = clamp(Math.floor((x - B.x) / cell), 0, cols - 1) * rows + clamp(Math.floor((y - by) / cell), 0, rows - 1); } });
     g.ring(...mark, cell / 2 + 5, '#f5f2eb', 5); g.ring(...mark, cell / 2 + 5, P.accent, 2.6);
     /* wider: more parts of the same kind; the other end: the same parts, larger and better; the middle: more who count */
-    const knobs = [[cx - R, base], [cx + R, base], [cx, base - (room - NEAR) * q]], across = r => hall * shown(size * (r + far), top) * (r - NEAR) / (r + far);
-    h.hold('counters', { at: knobs[2], on: [cx - 20, knobs[2][1] - 20, 40, Math.max(34, room * q + 8)], by: [0, q / 2], to: ([, y], s) => { let [a, b] = [roomOf(1), roomOf(COUNTERS)]; for (let k = 0; k < 24; k++) { const m = (a + b) / 2; if (across(m) < base - y) a = m; else b = m; } const r = (a + b) / 2; s.room = r; s.counters = [1, 3, 5].reduce((a, b) => (Math.abs(roomOf(b) - r) < Math.abs(roomOf(a) - r) ? b : a)); } });
+    const knobs = [[cx - R, base], [cx + R, base], top_], across = r => hall * shown(size * (r + far), top) * (r - NEAR) / (r + far);
+    h.hold('counters', { at: knobs[2], near: p => (off(p) < 34 && seats.every(e => Math.hypot(p[0] - e.x, p[1] - e.y) >= off(p))) || (Math.abs(p[0] - cx) < 20 && p[1] > top_[1] && p[1] < base + 10), on: [cx - 20, top_[1] - 20, 40, Math.max(34, room * q + 8)], by: [0, q / 2], to: ([, y], s) => { let [a, b] = [roomOf(1), roomOf(COUNTERS)]; for (let k = 0; k < 24; k++) { const m = (a + b) / 2; if (across(m) < base - y) a = m; else b = m; } const r = (a + b) / 2; s.room = r; s.counters = [1, 3, 5].reduce((a, b) => (Math.abs(roomOf(b) - r) < Math.abs(roomOf(a) - r) ? b : a)); } });
     h.hold('better', { at: knobs[0], by: [q / 5, 0], to: ([x], s) => { const u = roomOf(s.counters) + reach(s.crowd); s.size = clamp(farOf((cx - x) / hall, top) / u, sizeOf(WORST), Math.min(sizeOf(BEST), top / u)); } });
     h.hold('crowd', { at: knobs[1], by: [q / 5, 0], to: ([x], s) => { s.crowd = crowdOf(farOf((x - cx) / hall, top) / s.size - roomOf(s.counters)); } });
-    knobs.forEach(k => g.knob(...k));
+    /* the two at the ends lie on the edge of the crowd: while a hand pulls at one, the other is out of sight, and is there again when it lets go */
+    const seen = [h.ease('left', h.held === 'crowd' ? 0 : 1, 0.12), h.ease('right', h.held === 'better' ? 0 : 1, 0.12), 1];
+    knobs.forEach((k, n) => { if (seen[n] > 0.02) { g.dot(...k, 10, '#f5f2eb', seen[n]); g.dot(...k, 7, P.accent, seen[n]); } });
 
     /* the names */
-    if (wide) { lab(cx - rim - 16, base - 8, say('labels.better'), 'r'); lab(cx + rim + 16, base - 8, say('labels.more')); }
-    else { lab(Math.max(B.x, cx - R - 8), base + 16, say('labels.better')); lab(Math.min(B.x + B.w, cx + R + 8), base + 16, say('labels.more'), 'r'); }
-    const between = (knobs[2][1] + 10 + base - r1) / 2; if (i.counters === 1 && base - r1 - knobs[2][1] > 26) lab(cx, between - 7, say('labels.counter'), 'c'); else lab(cx + 9, base + 18, say(i.counters > 1 ? 'labels.counters' : 'labels.counter'));
+    if (wide) for (const [k, x, name, side] of [[0, cx - rim - 16, 'labels.better', 'r'], [1, cx + rim + 16, 'labels.more', 'l']]) lab(x, base - 8, say(name), side, false, `rgba(85, 88, 95, ${seen[k].toFixed(2)})`);
+    else { lab(B.x, base + 18, say('labels.better')); lab(B.x + B.w, base + 18, say('labels.more'), 'r'); }
+    g.box(cx - 5, base + 17, 10, 17, '#f5f2eb'); lab(cx, base + 18, say(i.counters > 1 ? 'labels.counters' : 'labels.counter'), 'c');   // the line to the ground goes on under it
     lab(B.x, B.y + B.h + 5, say('labels.tries', { n: TRIES })); if (holes) lab(B.x + B.w, B.y + B.h + 5, say('labels.wrong'), 'r', false, P.hot);
     const [xl, xr, wy] = wide ? [cx - hall - 44, cx + hall + 44, base - hall * 0.55] : [B.x, B.x + B.w, B.y - 22], [al, ar] = wide ? ['r', 'l'] : ['l', 'r'];
-    if (i.shared) lab(cx, base - rim - 32, say(st.cuts.length ? 'labels.supplies' : 'labels.one', { n: st.cuts.length + 1 }), 'c', true);
-    if (i.shared) h.way(xl, wy, say('labels.supply'), 'machine/real.supply', al); else h.way(xl, wy, say('labels.eight'), 'machine/stack.package', al);
+    /* the name of the supply is a way out: it lies beside its arc and not over it, where a hand comes to cut */
+    if (i.shared) { const off = (rim + 32) * Math.SQRT1_2, [x, y] = wide ? [cx - off, base - off - 8] : [xl, wy]; h.way(x, y, say(st.cuts.length ? 'labels.supplies' : 'labels.one', { n: st.cuts.length + 1 }), 'machine/real.supply', al); } else h.way(xl, wy, say('labels.eight'), 'machine/stack.package', al);
     if (!broken.length && !o.often) saying(say('labels.break'));
     if (o.often && o.miscounts && i.counters === 1) saying(say('labels.miscount'));
+    /* where it is the supply that makes it wrong, and not the parts by themselves: how many of them it takes along */
+    if (o.often && i.shared && runEngine(engine, { ...i, shared: 0 }).values.whole < o.values.whole / 2) { const tied = Math.max(...ends.slice(1).map((_, k) => groups.filter(g => g === k).length)); saying(say(tied < n ? 'labels.tied' : 'labels.tiedAll', { n: tied, all: n })); }
     if (i.shared) dragging(say('labels.drag'));
     queueMicrotask(() => document.querySelectorAll('.ask-reads p').forEach((e, k) => { if (wide) e.style.width = '172px'; else e.style.flex = `${k ? 1 : 1.4} 1 0`; }));   // each number keeps its place, whatever it is
     h.way(xr, wy, say('labels.carry'), 'blocks/larger.carry', ar);

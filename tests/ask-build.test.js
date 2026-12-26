@@ -8,7 +8,7 @@ import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
 import line, { asInput, BEARS, FEWEST, FIRST, GOAL, LINE, MENDS, MOST, PLAN, partsOf, placeIn, slipOf } from '../engines/line.js';
 import { mulberry } from '../engines/copies.js';
-import build, { hangs, meant, START, WORLDS } from '../questions/build.js';
+import build, { handed, hangs, meant, START, WORLDS } from '../questions/build.js';
 
 const run = (parts, mended = [], world = WORLDS[0]) => runEngine(line, { ...asInput(parts, mended), lucky: world[0], world: world[1] }), near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} ${b}`);
 const redIn = (o, k) => [...o.made[k].how].filter(([, what]) => what === 'wrong').map(([id]) => id);
@@ -116,4 +116,25 @@ test('the last pull is for a human hand: with sensible machines before it, it is
       let was = pulled(k, topOf(n, k), -150); for (let d = -149; d <= 150; d++) { const y = pulled(k, topOf(n, k), d); assert.ok(y >= was - 1e-9 && y - was <= 1 + 1e-9, 'it never goes further than the hand'); was = y; }
     }
   }
+});
+
+test('the dot goes with the hand, pixel by pixel, until the machine has all the parts it can have, or the fewest', () => {
+  for (const [W, H] of [[1440, 345], [1280, 283], [390, 350]]) {
+    const side = W > 700 ? Math.max(40, (W - 1060) / 2) : 22, { topOf, partsAt, pulled, reach } = hangs({ x: side, y: 30, w: W - 2 * side, h: H - 52 });
+    for (let k = 1; k < LINE; k++) for (const n of [FEWEST, 20, 60, 80, MOST]) for (let d = -300; d <= 300; d += 7) {
+      const y = topOf(n, k), r = reach(k, y, d), at = partsAt(pulled(k, y, d), k);
+      if (at > FEWEST && at < MOST) assert.equal(r, d, `${W}: machine ${k + 1} of ${n}`);
+      assert.ok(Math.abs(pulled(k, y, r) - pulled(k, y, d)) < 1e-6, 'and where it stops the machine has stopped');
+    }
+  }
+});
+
+test('whether what is wrong in a machine was handed down is counted from its maker, and both cases are met', () => {
+  assert.equal(handed(run([40, 50, 60, 70, 80]).made, 1), 0, 'the first has nothing wrong to hand on');
+  let down = 0, own = 0;
+  for (const world of WORLDS) for (const parts of [START, [13, 20, 32, 50, 110], [20, 30, 45, 60, 80], [10, 13, 18, 80, 80]]) {
+    const { made } = run(parts, [], world), k = made.findIndex(m => !m.works); if (k < 1) continue;
+    const share = handed(made, k); assert.ok(share >= 0 && share <= 1); if (share > 0.5) down++; else own++;
+  }
+  assert.ok(down && own, `${down} ${own}`);
 });
