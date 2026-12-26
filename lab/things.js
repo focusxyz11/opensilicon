@@ -65,7 +65,7 @@ export const LINKS = {
   'mind.next': { also: ['mind/larger.chances'], asks: 'trust' },
   'mind.machine': { also: ['machine/real.package'], asks: 'copy' },
   'machine.cooler': { tries: 'answers', asks: 'geometry' },
-  'machine.fans': { tries: 'answers', asks: 'efficiency' },
+  'machine.fans': { asks: 'efficiency' },
   'machine.supply': { also: ['topwires/real.power'], asks: 'whole' },
   'machine.between': { tries: 'share', asks: 'time', also: ['package/stack.road', 'chip/stack.io'] },
   'machine.package': { asks: 'whole', also: ['package/stack.chip'] },

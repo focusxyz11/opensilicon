@@ -13,17 +13,17 @@ import { runEngine } from '../../engines/contract.js';
 import cooling, { MOST, REST } from '../../engines/cooling.js';
 import { mix, smooth } from '../stack/parts.js';
 
-const NEXT = OPEN + 1;   // the cooler that is meant by its name: the one beside the bare package
-const LIFT = [160, 215], SLOW = 0.8;   // drawn: how far a cooler is lifted, in mm, seen from the side and from above; in how many seconds
+const NEXT = OPEN + 1;   // the cooler meant by its name, beside the bare package
+const LIFT = [160, 215], SLOW = 0.8;   // drawn: how far a cooler is lifted, in mm, from the side and from above; in how many seconds
 
-/* a material of the kit's, and what it is drawn toward at Real: colour, how far, how rough, how much a metal */
+/* a material of the kit's; at Real its colour, how far toward it, how rough, how much a metal */
 const LOOKS = {
   case: ['gate', '#1b1c20', 0.85, 0.46, 0.4], inside: ['gate', '#34363c', 0.75, 0.62, 0.3], cover: ['contact', '#a6abb2', 0.85, 0.34, 0.92], fin: ['contact', '#9a9fa7', 0.7, 0.42, 0.85], dull: ['sheet', '#666c77', 0.8, 0.4, 0.8],
   copper: ['copper', '#96593a', 0.95, 0.3, 0.92], board: ['coat', '#24221f', 0.85, 0.5, 0.15], part: ['gate', '#17181b', 0.8, 0.5, 0.15], plastic: ['gate', '#26282d', 0.8, 0.55, 0.1], metal: ['contact', '#a9adb4', 0.6, 0.36, 0.88],
   substrate: ['spacer', '#93836f', 0.8, 0.6, 0], silicon: ['silicon', '#3d434d', 0.7, 0.3, 0.5], die: ['silicon', '#7d8696', 0.85, 0.14, 0.8]
 };
 
-/* the heat each thing makes, against the most a package can draw; and how warm the air gets, against its most */
+/* the heat of each thing and of the air, against the most */
 export function heatsAt(each) {
   const c = v => Math.min(1, v), out = { package: c(each / MOST) };
   for (const [k, [share, n]] of Object.entries(SHARE)) out[k] = c(REST * share / n / MOST);
@@ -36,13 +36,13 @@ export function createMachine(stage, kit) {
   scene.add(group);
   group.add(body);
   const looks = Object.fromEntries(Object.entries(LOOKS).map(([k, [name]]) => [k, kit.copy(name)])), meshes = [];
-  /* boxes of the same look become one mesh */
+  /* one mesh for each look */
   function lay(to, list, hood = -1) {
     for (const look of new Set(list.map(p => p.look))) {
       const mine = list.filter(p => p.look === look), m = kit.mesh(to, mine.length, looks[look]);
       mine.forEach((p, i) => { kit.set(m, i, p.box.map(v => v * MM)); m.setColorAt(i, colour.setScalar(p.tone)); });
       kit.sent(m);
-      if (look === 'fin') m.receiveShadow = false;   // a shadow falling through fins only makes them flicker
+      if (look === 'fin') m.receiveShadow = false;   // or they flicker
       meshes.push({ m, hood, heats: mine.map(p => p.heat) });
     }
   }
@@ -60,12 +60,12 @@ export function createMachine(stage, kit) {
   rounds.scale.setScalar(MM);
   body.add(rounds);
 
-  /* which cooler is up, how far each is, and how far one leans over the box to see under it */
-  let up = -1, lean = 0, live = {}, warm = 0, long = '', zoomNow = -1, warmed = '', narrow = false, near = null, page; const round_ = { turn: 0, tilt: 0 };   // how far one is led round (ROUND)
+  /* which cooler is up, how far each is, how far one leans over to see under it; share: how many packages write one word together */
+  let up = -1, lean = 0, share = 1, live = {}, warm = 0, long = '', zoomNow = -1, warmed = '', narrow = false, near = null, page; const round_ = { turn: 0, tilt: 0 };   // how far one is led round (ROUND)
   const lift = hoods.map(() => 0), risen = i => mix(...LIFT, lean) * smooth(0, 1, lift[i]), raised = (b, i) => [b[0], b[1], b[2] + risen(i), b[3] + risen(i), b[4], b[5]];
   const toggle = i => { up = up === i ? -1 : i; };
   const lit = l => l.map(b => b.map(x => x * MM));
-  /* what can be done to a cooler, in words; and all the room it takes, with what it covered */
+  /* what can be done to a cooler; and all the room it takes, with what it covered */
   const offOn = i => ({ do: () => toggle(i), says: () => word(`machine.does.${up === i ? 'on' : 'off'}`) });
   const both = i => { const a = own(MODULES[i]), b = raised(cooler(MODULES[i]), i); return a.map((v, k) => (k % 2 ? Math.max : Math.min)(v, b[k])); };
 
@@ -79,7 +79,7 @@ export function createMachine(stage, kit) {
     return between(whole, { span: WAY.span, center: [0, 0, 0], tilt: WAY.tilt, turn: WAY.turn, aside: seen.aside }, wayAt(zoom));
   }
 
-  /* left out: a name that would lie on one before it, as on a phone (kit/frame.js); close to a thing, one that leaves the picture */
+  /* left out: a name that would lie on one before it; close to a thing, one that leaves the picture */
   function apart(list) {
     const stood = [];
     for (const l of list) {
@@ -95,13 +95,13 @@ export function createMachine(stage, kit) {
     group,
     update(state) {
       const { zoom, style, heat, dt, still, values, wait, size, unit } = state;
-      /* the machine sinks away from round the package as one goes on from there */
+      /* it sinks away as one goes on from the package */
       const sunk = Math.max(smooth(WAY.to, WAY.to + 0.05, zoom), smooth(0, 0.48, state.level));
       group.visible = zoom >= WAY.seen && sunk < 1;
       body.position.y = -420 * MM * sunk;
       zoomNow = zoom; narrow = state.small || state.away > 0.5; near = state.close ?? null; page = size;
       if (!group.visible) { up = -1; lean = round_.turn = round_.tilt = 0; lift.fill(0); return null; }
-      live = values; warm = heat; long = values.boxLong;
+      live = values; warm = heat; share = state.set.share; long = values.boxLong;
       if (zoom > WAY.own || (state.close !== undefined && state.close !== 'cooler')) up = -1;   // it goes back on when one looks away from it
 
       hoods.forEach((g, i) => { const to = i === up ? 1 : 0, by = still ? 1 : dt / SLOW; lift[i] = lift[i] < to ? Math.min(to, lift[i] + by) : Math.max(to, lift[i] - by); g.position.y = risen(i) * MM; });
@@ -129,7 +129,6 @@ export function createMachine(stage, kit) {
     },
     holds: (zoom, level) => zoom >= WAY.seen && zoom < WAY.own && level < 0.5,
     telling: () => (warm < 0.5 ? null : { on: true, text: word('machine.telling', live) }),
-    /* what a cooler does just now: nothing, while it is off */
     values: () => (up < 0 ? {} : { carried: word('machine.nothing', live) }),
 
     /* the nearest outline the ray meets; a cooler where it hangs */
@@ -162,7 +161,7 @@ export function createMachine(stage, kit) {
     bars: () => (group.visible && !narrow ? [{ from: [BACK * MM, FLOOR * MM, (NEAR + 26) * MM], to: [FRONT * MM, FLOOR * MM, (NEAR + 26) * MM], text: long, w: (1 - smooth(-0.135, -0.115, zoomNow)) * (1 - lean) }] : []),
     spots(v) {
       const names = labelsOf('machine');
-      return Object.entries({ cooler: [cooler(MODULES[NEXT])], ...OUTLINES }).map(([id, l]) => { const b = lit(l), s = [0, 2, 4].map(k => (Math.min(...b.map(q => q[k])) + Math.max(...b.map(q => q[k + 1]))) / 2); return { id, as: id === 'cooler' ? ['loose'] : undefined, entire: id !== 'cooler' && id !== 'package', name: id in names ? id : undefined, boxes: b, at: s, act: id === 'package' ? { go: 'package/real' } : id === 'cooler' ? offOn(NEXT) : null, now: id === 'cooler' ? () => lit([both(NEXT)]) : undefined }; });
+      return Object.entries({ cooler: [cooler(MODULES[NEXT])], ...OUTLINES }).map(([id, l]) => { const b = lit(l), s = [0, 2, 4].map(k => (Math.min(...b.map(q => q[k])) + Math.max(...b.map(q => q[k + 1]))) / 2); return { id, as: id === 'cooler' ? ['loose'] : undefined, entire: id !== 'cooler' && id !== 'package', name: id in names ? id : undefined, boxes: b, at: s, act: id === 'package' ? { go: 'package/real' } : id === 'cooler' ? offOn(NEXT) : null, now: id === 'cooler' ? () => lit([both(NEXT)]) : id === 'between' ? () => lit([...l, ...(share > 1 ? MODULES.slice(0, share).map((m, i) => (i === OPEN ? own(m) : both(i))) : [])]) : undefined }; });
     }
   };
 }
