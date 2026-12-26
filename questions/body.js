@@ -2,7 +2,8 @@
    its thumb is bent, and as far as it lets itself be bent, so soft are all ten fingers; and a blue line is drawn along the
    edge as far as the hands have felt it: for the rest they take the stone to be round, which is the dashed line, with its name.
    Where that line begins, at the back, its name stands too, as at the thumb what it does, and it shows to both sides where it goes, until it is pulled or the thing rises.
-   The first time the thumb can be taken only once something else was let go: one thing after the other.
+   The first time the thumb can be taken only once the hands have felt something and were let go: so whoever lifts it with soft fingers
+   and no feeling has met both, and can tell what the one did in place of the other.
    A finger that does not touch leaves a gap and is pale, the more it carries the deeper is its tip, and one that presses too
    hard is hot. As soon as its weight is carried and nothing is pressed too hard, it
    rises. The second time a fruit lies there, which is soon crushed, and the third a wet stone. */
@@ -12,7 +13,7 @@ import { pct, whole } from '../kit/say.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, TURN = 2 * Math.PI, HAND = 2.25, CLOSE = 1.2;   // HAND: how far out the knuckles lie when the hands are open, and CLOSE how far they come in for so much more pressing
 const softAt = t => SOFT[0] * (SOFT[1] / SOFT[0]) ** t, bentOf = soft => Math.log(soft / SOFT[0]) / Math.log(SOFT[1] / SOFT[0]), BENT = 0.83, BEGINS = [0.03, 0.08];
-const H = hands('body', { soft: BEGINS[0], squeeze: BEGINS[1], knows: 0, felt: false, bent: false, tried: 0 }, (u, v, s) => { s.soft = softAt(u); s.squeeze = Math.min(SQUEEZE[1], mix(...SQUEEZE, v)); });
+const H = hands('body', { soft: BEGINS[0], squeeze: BEGINS[1], knows: 0, felt: false, bent: false, both: false }, (u, v, s) => { s.soft = softAt(u); s.squeeze = Math.min(SQUEEZE[1], mix(...SQUEEZE, v)); });
 let rose = 0;
 const FLESH = ['#8b9c9b', '#e6eeeb'], PALE = ['#c3cac6', '#f4f5f1'], CARRIES = ['#2c5a66', '#8fc3c9'], HOT = ['#8f2f0c', '#ef8a5a'], THINGS = [['#57524d', '#a8a198'], ['#6d3f5c', '#b97c9c'], ['#33424f', '#7b91a1']], THICK = 22;   // from below, from above; and in how many layers what is soft is drawn
 const rgb = c => [1, 3, 5].map(k => parseInt(c.slice(k, k + 2), 16)), blend = (a, b, t) => a.map((x, k) => mix(x, b[k], t)), css = c => `rgb(${c.map(Math.round)})`;
@@ -89,22 +90,22 @@ export default {
     if (Math.abs(felt) > 0.02) g.line(along(FROM, FROM + felt, edge), P.accent, 4);
     /* where two dots lie close together, the nearer one is taken */
     const dots = [], far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), dot = (name, t) => { dots.push(t.at); h.hold(name, { ...t, near: p => far(p, t.at) < 24 && dots.every(q => far(p, q) >= far(p, t.at)) }); };
-    dot('knows', { at: tip, by: [s / 6, s / 6], to: (p, z) => { let d = (angle(p) - FROM - z.knows * TURN) / TURN; d -= Math.round(d); z.knows = clamp(z.knows + clamp(d, -0.2, 0.2), -1, 1); if (Math.abs(z.knows) > 0.01) z.felt = true; z.tried ||= 1; } });
+    dot('knows', { at: tip, by: [s / 6, s / 6], to: (p, z) => { let d = (angle(p) - FROM - z.knows * TURN) / TURN; d -= Math.round(d); z.knows = clamp(z.knows + clamp(d, -0.2, 0.2), -1, 1); if (Math.abs(z.knows) > 0.01) z.felt = true; } });
     g.dot(...tip, 10, '#f5f2eb'); g.ring(...tip, 7, P.accent, 3.4);   // it feels, and bends nothing: another mark than the thumb's
     /* the hands, pulled in, either of them by its palm or its arm; and the thumb in front, bent */
     const first = shapes[0], knee = on(first.knee);
     const OUT = wide ? 0.62 : 0.4, away = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); };
     SIDES.forEach((hand, side) => {
       const { put } = shapes[side * 5], grip = on(put(R + OUT, 0.06)), out = Math.cos(hand.from), aside = (grip[0] - cx) / s - out * R, arm = palms[side].arm.map(q => on(q)), palm = palms[side].palm.map(l => l.map(q => on(q)));
-      h.hold(side ? 'left' : 'hand', { at: grip, by: [s / 40, 0], near: p => dots.every(q => far(p, q) >= 24) && (arm.some((q, k) => k && away(p, arm[k - 1], q) < 0.34 * s) || palm.some(l => away(p, ...l) < 0.27 * s)), to: ([x], z) => { z.squeeze = clamp(SQUEEZE[0] + (HAND - ((x - cx) / s - aside) / out) / CLOSE, ...SQUEEZE); z.tried ||= 1; } });
+      h.hold(side ? 'left' : 'hand', { at: grip, by: [s / 40, 0], near: p => dots.every(q => far(p, q) >= 24) && (arm.some((q, k) => k && away(p, arm[k - 1], q) < 0.34 * s) || palm.some(l => away(p, ...l) < 0.27 * s)), to: ([x], z) => { z.squeeze = clamp(SQUEEZE[0] + (HAND - ((x - cx) / s - aside) / out) / CLOSE, ...SQUEEZE); } });
       if (!side) { const bar = [on(put(R + OUT, -0.16)), on(put(R + OUT, 0.28))]; g.line(bar, '#f5f2eb', 14); g.line(bar, P.accent, 8); }   // lies across the hand, and is of one kind with the dots
     });
-    if (h.s.tried === 1 && !h.held) h.s.tried = 2;
-    const there = h.ease('thumb', h.turn || h.s.tried > 1 ? 1 : 0, 0.35);
+    if (h.s.felt && !h.held) h.s.both = true;
+    const there = h.ease('thumb', h.turn || h.s.both ? 1 : 0, 0.35);
     if (there > 0.5) dot('finger', { at: knee, by: [0, s / 24], to: (p, z) => { const [x, y] = from(p), [dx, dy] = polar(first.away, 1); z.soft = softAt(clamp(((x - first.knee0[0]) * dx + (y - first.knee0[1]) * dy) / BENT, 0, 1)); if (Math.abs(z.soft / i.soft - 1) > 0.01) z.bent = true; } });
     g.dot(...knee, 10, '#f5f2eb', there); g.dot(...knee, 7, P.accent, there);
     const soften = there * h.ease('soften', h.s.bent || o.held ? 0 : 1); if (soften > 0.01) name(knee, -1, 1, say('labels.soften'), soften);
-    if (!o.passes) saying(say(o.held ? 'labels.toomuch' : o.values.hard ? 'labels.crushed' : o.fingers.some(f => f.is === 'misses') ? 'labels.reach' : tooSoft(i) ? 'labels.toosoft' : 'lost'));
+    if (!o.passes) saying(say(o.held ? 'labels.toomuch' : o.values.hard ? (o.fingers.some(f => f.is === 'misses') ? 'labels.shape' : 'labels.crushed') : o.fingers.some(f => f.is === 'misses') ? 'labels.reach' : tooSoft(i) ? 'labels.toosoft' : 'lost'));
     h.way(B.x, wide ? B.y + B.h - 34 : B.y + B.h - 4, say('labels.words'), 'mind/larger.looks');
   })
 };
