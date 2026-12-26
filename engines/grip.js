@@ -13,6 +13,8 @@
    thing's in every case: a fruit is light and is soon crushed, a wet stone has to be pressed more to be carried. After a gripper that is a bag of
    ground coffee, and takes hold of nearly anything without knowing what it is (Brown and others, 2010). */
 
+import { runEngine } from './contract.js';
+
 export const FINGERS = 10, POINTS = 24, SOFT = [0.025, 0.25], SQUEEZE = [-0.15, 0.5], RADII = [0.55, 1.42], LITTLE = 1 / 3, PAD = 0.2, FINDS = 0.35, YIELDS = 0.4;   // PAD: how much fuller the end of the softest is; YIELDS: how far over its limit, of it, a finger that crushes still carries something; FINDS: how far a finger that knows the edge reaches for it; LITTLE: how much of the shape the challenge lets the hand know
 /* most: a finger crushes over it; share: the press that carries as much as one finger can; need: how many of them it takes, of all; waves: its outline, [how many bumps, how high, where] */
 export const KINDS = [
@@ -32,7 +34,7 @@ export const feltAt = (a, way) => { const knows = Math.abs(way), one = (((a - FR
 const NAME = p => `r${p}`;
 export const asInput = points => Object.fromEntries(points.map((r, p) => [NAME(p), r]));
 
-export default {
+const grip = {
   id: 'grip',
   about: 'How much of a thing\'s weight a hand carries, and how many fingers press it too hard, against how soft they are, how hard they close and how well the hand knows its shape',
   source: 'worked out: springs against a fixed outline; the idea after Brown et al., PNAS 107 (2010)',
@@ -52,3 +54,8 @@ export default {
     return { values: { carried, hard }, verdict: passes ? 'It rises, and the hand knows little of it.' : held ? 'It rises, and the hand has to know it well.' : hard ? 'It is pressed too hard.' : 'It is too heavy for this grip.', tradeoffs: ['Soft fingers forgive, and carry less.', 'Closing harder carries more, and crushes sooner.', 'What the hand does not know, its fingers or the thing have to put up with.'], passes, held, fingers, points, round };
   }
 };
+
+export default grip;
+
+/* whether it is for want of stiffness that it is not carried: every finger touches, none presses too hard, and stiffer ones would carry more */
+export const tooSoft = i => { const at = soft => runEngine(grip, { ...i, soft: Math.max(SOFT[0], soft) }), now = at(i.soft); return now.values.carried < 1 && !now.values.hard && now.fingers.every(f => f.is === 'holds') && at(i.soft * 0.85).values.carried > now.values.carried + 1e-6; };

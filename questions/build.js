@@ -33,6 +33,11 @@ export function hangs(B) {
   const step = (k, n) => unit / n * 1.02 * finer + (n === LAST ? rests(k) : 0);   // as far as the hand goes for one part more
   return { wide, each, q, gap, topOf, partsAt, pulled, step };
 }
+/* which part a click means to mend: the nearest that is wrong, or was, within so many pixels; but a click on gold means the gold, and mends nothing beside it */
+export function meant(marked, p, pad) {
+  const [e, d] = marked.reduce((b, e) => { const d = Math.hypot(Math.max(e.x - p[0], 0, p[0] - e.x - e.w), Math.max(e.y - p[1], 0, p[1] - e.y - e.t)); return d <= (e.what === 'better' ? 0 : pad) && (!b || d < b[1] || (d === b[1] && b[0].what === 'better')) ? [e, d] : b; }, null) ?? [];
+  return e && e.what !== 'better' ? e : null;
+}
 const hung = [];   // where each was when it was taken
 
 export default {
@@ -77,7 +82,7 @@ export default {
       h.hold(`m${k}`, { at, on: [X(k) - 4, Y[k] - 12, q + 8, q + 16], by: [0, step(k, m.parts)], to });
     });
     const pad = wide ? 1.5 : 7, toMend = marked.filter(e => e.what !== 'better'), onDot = p => o.made.some((_, k) => k && Math.hypot(p[0] - X(k) - q / 2, p[1] - Y[k]) < 13);   // the dot comes before what lies under it
-    const nearest = p => onDot(p) ? null : toMend.reduce((b, e) => { const d = Math.hypot(Math.max(e.x - p[0], 0, p[0] - e.x - e.w), Math.max(e.y - p[1], 0, p[1] - e.y - e.t)); return d <= pad && (!b || d < b[1]) ? [e, d] : b; }, null)?.[0];
+    const nearest = p => onDot(p) ? null : meant(marked, p, pad);
     for (const e of toMend) h.hold(`w${e.k}.${e.id}`, { at: null, on: [e.x, e.y, e.w, e.t], near: p => nearest(p) === e, press: st => { const is = st.mended.filter(([a, up]) => { let j = e.id; while (j >= 0 && j !== up) j = PLAN[j].up; return !(a === e.k + 1 && j === up); }); st.mended = is.length < st.mended.length ? is : [...st.mended, [e.k + 1, e.id]].slice(-HANDS); } });
 
     /* where it came from, and all that has it from there */

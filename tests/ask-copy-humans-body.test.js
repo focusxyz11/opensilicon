@@ -8,7 +8,7 @@ import { runEngine } from '../engines/contract.js';
 import { mulberry } from '../engines/copies.js';
 import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
-import grip, { FROM, KINDS, SQUEEZE, asInput as shape, feltAt, outlineOf } from '../engines/grip.js';
+import grip, { FROM, KINDS, SQUEEZE, asInput as shape, feltAt, outlineOf, tooSoft } from '../engines/grip.js';
 import looking, { ASKED, CROWD, MIDDLE, NAMES, WIDEST, fits, vaseAt, yoursFor } from '../engines/looking.js';
 import scribe, { COPIES, FIRST, LESSONS, NEAR, armsOf, asInput, lineOf, strays } from '../engines/scribe.js';
 import words from '../words/en/questions.js';
@@ -139,6 +139,16 @@ test('the edge begins at the back, far from both thumbs and from the hand that i
   const far = a => Math.abs(Math.atan2(Math.sin(a - FROM), Math.cos(a - FROM)));
   for (const a of [-0.5 * Math.PI, 1.3 * Math.PI, -0.1 * Math.PI]) assert.ok(far(a) > 0.55 * Math.PI, `${a}`);
   assert.ok(words.body.labels.edge.includes('edge') && words.body.drag.includes('edge'));
+});
+
+test('fingers that are too soft are called too soft, and only when stiffer ones would carry more', () => {
+  KINDS.forEach((k, kind) => {
+    const i = m => ({ ...START, kind, ...shape(outlineOf(kind)), ...m });
+    assert.ok(!tooSoft(i({})), 'not at the start'); assert.ok(Array.from({ length: 60 }, (_, b) => tooSoft(i({ soft: 0.25, squeeze: b / 120 }))).filter(Boolean).length >= 6, `${k.id}, as soft as they go`);
+    let n = 0; for (let a = 0; a <= 20; a++) for (let b = 0; b <= 20; b++) { const at = i({ soft: 0.025 * 9.99 ** (a / 20), squeeze: SQUEEZE[0] + 0.649 * b / 20 }), o = runEngine(grip, at); if (!tooSoft(at)) continue; n++; assert.ok(!o.held && !o.values.hard && o.fingers.every(f => f.press > 0)); }
+    assert.ok(n > 5, `${k.id}: ${n}`);
+  });
+  for (const w of [words.body.drag, words.body.labels.soften]) assert.match(w, /soften the fingers/i);
 });
 
 test('a stone that is turned is the same stone, felt where it was felt', () => {

@@ -8,7 +8,7 @@ import { find, has } from '../lab/atlas.js';
 import { thingsAt } from '../lab/things.js';
 import line, { asInput, BEARS, FEWEST, FIRST, GOAL, LINE, MENDS, MOST, PLAN, partsOf, placeIn, slipOf } from '../engines/line.js';
 import { mulberry } from '../engines/copies.js';
-import build, { hangs, START, WORLDS } from '../questions/build.js';
+import build, { hangs, meant, START, WORLDS } from '../questions/build.js';
 
 const run = (parts, mended = [], world = WORLDS[0]) => runEngine(line, { ...asInput(parts, mended), lucky: world[0], world: world[1] }), near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} ${b}`);
 const redIn = (o, k) => [...o.made[k].how].filter(([, what]) => what === 'wrong').map(([id]) => id);
@@ -91,6 +91,14 @@ test('in the second world some of what nobody planned is better: it is handed on
   for (const world of WORLDS.filter(w => w[0])) { const o = run(WAYS.even, [], world), plain = run(WAYS.even, [], [0, world[1]]); assert.ok(o.values.better > 0.03); assert.equal(plain.values.better, 0); }
   assert.deepEqual(WORLDS.map(w => w[0]), [0, 1, 0, 1]);
   assert.equal(build.engine, line);
+});
+
+test('a click on gold mends nothing beside it, and one a little beside a red part still means that one', () => {
+  const red = { what: 'wrong', x: 0, y: 0, w: 10, t: 10 }, gold = { what: 'better', x: 11, y: 0, w: 10, t: 10 }, done = { what: 'mended', x: 0, y: 11, w: 10, t: 10 };
+  for (const all of [[red, gold, done], [done, gold, red]]) {
+    for (const x of [11, 12, 16, 21]) assert.equal(meant(all, [x, 5], 7), null, `${x}`);
+    assert.equal(meant(all, [5, 5], 7), red); assert.equal(meant(all, [-6, 5], 7), red); assert.equal(meant(all, [-8, 5], 7), null); assert.equal(meant(all, [5, 15], 7), done);
+  }
 });
 
 test('the last pull is for a human hand: with sensible machines before it, it is won over at least 10 pixels of the way, on a desk and on a phone', () => {

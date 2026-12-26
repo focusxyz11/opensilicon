@@ -203,7 +203,7 @@ export default {
   build: {
     ask: 'Can a machine build a machine more complex than itself?',
     stands: 'A factory makes things simpler than itself. What does a seed do?',
-    drag: 'Each machine builds the next. Pull one up: more parts, less care. Click a red part to mend it.',
+    drag: 'Each machine builds the next. Pull up for more parts, down for more care. Click red to mend it.',
     dare: 'Let the sixth have 80 parts, and work. Mend three at most.',
     won: '{score} Is the last one only finer, or more?',
     lost: 'Not yet.',
@@ -233,12 +233,12 @@ export default {
   body: {
     ask: 'How much of intelligence comes from computation inside, and how much from the body, its materials, its senses and its interaction with the world?',
     stands: 'Pick something up. Did you work out where each finger goes?',
-    drag: 'Pull a hand. Feel the edge. Then bend a thumb.',
+    drag: 'Pull a hand. Feel the edge. Soften the fingers.',
     dare: 'Lift it, and feel at most a third of its edge.',
     won: '{score} Where was the rest of what it needed to know?',
     lost: 'It is too heavy for this grip.',
     reads: { carried: 'of its weight carried', hard: 'pressing too hard', knows: 'of its edge felt' },
-    labels: { words: 'a mind that has only words', expect: 'what the hands expect', edge: 'feel along its edge', crushed: 'It is pressed too hard.', reach: 'Not every finger reaches it.', toomuch: 'It rises, but more than a third was felt.', gave: 'It rises, with {knows} of its edge felt.' },
+    labels: { words: 'a mind that has only words', expect: 'what the hands expect', edge: 'feel along its edge', soften: 'soften the fingers', toosoft: 'The fingers are too soft to carry it.', crushed: 'It is pressed too hard.', reach: 'Not every finger reaches it.', toomuch: 'It rises, but more than a third was felt.', gave: 'It rises, with {knows} of its edge felt.' },
     chip: 'A chip is all inside. Most of its energy goes into bringing the world to it, as numbers.',
     ai: 'A model can say how to tie a knot. A robot hand still finds it hard.',
     beyond: 'In 2010 a bag of ground coffee, with the air sucked out, picked up a raw egg and a steel spring. It had no senses, and did not know what either was.',
