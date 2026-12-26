@@ -18,15 +18,35 @@ const H = hands('build', { parts: START, mended: [], raw: 0 }, (u, v, s) => { s.
 /* what the line under the challenge says is missing, once the page has said its own */
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
 
+/* where they hang in a picture of this size: how high a machine is with so many parts, and how many it has at a height. On a
+   narrow page the second three hang in a row of their own, which begins higher.
+   pulled(k, y, d): where a machine that hung at y is, once the hand went d pixels. In a low picture a part is less than a
+   pixel, so there the hand goes further than the machine does, as far as in a high one (HAND: for 2.7 times the parts);
+   and the last one rests on the line it has to reach while the hand goes on for a little (RESTS, to either side). */
+const HAND = 54, RESTS = 6;
+export function hangs(B) {
+  const wide = B.w > 560, rows = wide ? 1 : 2, each = LINE / rows, foot = wide ? 22 : 38, tall = (B.h - (wide ? 0 : 8)) / rows, q = Math.min(wide ? (B.w - 5 * 58) / 6 : (B.w - 2 * 34) / 3, (tall - foot) * (wide ? 0.6 : 0.76)), gap = (B.w - each * q) / (each - 1);
+  const from = k => (rows > 1 && k >= each ? Math.log(3) : 0), climb = tall - foot - q + (wide ? 0 : 18), unit = climb / Math.log(MOST / FIRST), floor = k => B.y + (Math.floor(k / each) + 1) * tall - foot - q + (k >= each ? 12 : 0);
+  const topOf = (n, k) => floor(k) - (Math.log(n / FIRST) - from(k)) * unit, partsAt = (y, k) => Math.round(clamp(FIRST * Math.exp((floor(k) - y) / unit + from(k)), FEWEST, MOST));
+  const finer = Math.max(1, HAND / unit), line = topOf(LAST, LINE - 1), rests = k => (k === LINE - 1 ? RESTS : 0);
+  const pulled = (k, y, d) => { const h = (y - line) * finer + Math.sign(y - line) * rests(k) + d; return clamp(line + Math.sign(h) * Math.max(0, Math.abs(h) - rests(k)) / finer, topOf(MOST, k), topOf(FEWEST, k)); };
+  const step = (k, n) => unit / n * 1.02 * finer + (n === LAST ? rests(k) : 0);   // as far as the hand goes for one part more
+  return { wide, each, q, gap, topOf, partsAt, pulled, step };
+}
+/* which part a click means to mend: the nearest that is wrong, or was, within so many pixels; but a click on gold means the gold, and mends nothing beside it */
+export function meant(marked, p, pad) {
+  const [e, d] = marked.reduce((b, e) => { const d = Math.hypot(Math.max(e.x - p[0], 0, p[0] - e.x - e.w), Math.max(e.y - p[1], 0, p[1] - e.y - e.t)); return d <= (e.what === 'better' ? 0 : pad) && (!b || d < b[1] || (d === b[1] && b[0].what === 'better')) ? [e, d] : b; }, null) ?? [];
+  return e && e.what !== 'better' ? e : null;
+}
+const hung = [];   // where each was when it was taken
+
 export default {
   engine, two: true, better: null,
   get start() { return H.begin([0, 1]); },
   input: (u, v) => { const s = H.state(u, v), [lucky, world] = WORLDS[s.turn % WORLDS.length]; return { ...asInput(s.parts, s.mended), lucky, world }; },
   read: (o, say) => { const v = o.values, n = o.made.filter(m => m.works).at(-1).parts; return { reads: [[whole(v.works), 'works', v.works < LINE], [whole(n), 'parts', n < LAST], [whole(v.mended), 'mended', v.mended > MENDS]], score: null, said: say(v.mended ? 'labels.gave' : 'labels.alone', { n: whole(n), mended: whole(v.mended) }) }; },
   draw: H.draw((g, o, say, i, h) => {
-    const { P, B, lab, c } = g, wide = B.w > 560, rows = wide ? 1 : 2, each = LINE / rows, foot = wide ? 22 : 38, tall = (B.h - (wide ? 0 : 8)) / rows, q = Math.min(wide ? (B.w - 5 * 58) / 6 : (B.w - 2 * 34) / 3, (tall - foot) * (wide ? 0.6 : 0.76)), gap = (B.w - each * q) / (each - 1);
-    /* how high a machine hangs. On a narrow page the second three hang in a row of their own, which begins higher */
-    const from = k => (rows > 1 && k >= each ? Math.log(3) : 0), climb = tall - foot - q + (wide ? 0 : 18), unit = climb / Math.log(MOST / FIRST), floor = k => B.y + (Math.floor(k / each) + 1) * tall - foot - q + (k >= each ? 12 : 0), topOf = (n, k) => floor(k) - (Math.log(n / FIRST) - from(k)) * unit, partsAt = (y, k) => Math.round(clamp(FIRST * Math.exp((floor(k) - y) / unit + from(k)), FEWEST, MOST));
+    const { P, B, lab, c } = g, { wide, each, q, gap, topOf, partsAt, pulled, step } = hangs(B);
     const X = k => B.x + (k % each) * (q + gap), Y = o.made.map((m, k) => { const n = `m${k}`; return h.held === n ? h.ease(n, h.s.raw, 1e-6) : h.ease(n, topOf(m.parts, k), 0.12); }), cut = wide ? 1 : 0.7, grip = h.held?.startsWith('m') ? +h.held.slice(1) : -1;
     /* what the last has to reach */
     const goal = topOf(LAST, LINE - 1), g0 = wide ? X(LINE - 2) - gap * 0.7 : X(LINE - 1) - gap - 6, there = h.ease('there', o.passes ? 1 : 0, 0.3);
@@ -57,11 +77,12 @@ export default {
     /* what the hand finds: a machine, to pull; and on it what is wrong, to mend */
     o.made.forEach((m, k) => {
       if (!k) return;
-      const at = [X(k) + q / 2, topOf(m.parts, k)], to = ([, y], st) => { st.raw = clamp(y, topOf(MOST, k), topOf(FEWEST, k)); st.parts = st.parts.map((n, j) => (j === k - 1 ? partsAt(y, k) : n)); };
-      h.hold(`m${k}`, { at, on: [X(k) - 4, Y[k] - 12, q + 8, q + 16], by: [0, unit / m.parts * 1.02], to });
+      const at = [X(k) + q / 2, topOf(m.parts, k)], to = ([, y], st) => { st.raw = pulled(k, hung[k], y - hung[k]); st.parts = st.parts.map((n, j) => (j === k - 1 ? partsAt(st.raw, k) : n)); };
+      if (grip !== k) hung[k] = at[1];
+      h.hold(`m${k}`, { at, on: [X(k) - 4, Y[k] - 12, q + 8, q + 16], by: [0, step(k, m.parts)], to });
     });
     const pad = wide ? 1.5 : 7, toMend = marked.filter(e => e.what !== 'better'), onDot = p => o.made.some((_, k) => k && Math.hypot(p[0] - X(k) - q / 2, p[1] - Y[k]) < 13);   // the dot comes before what lies under it
-    const nearest = p => onDot(p) ? null : toMend.reduce((b, e) => { const d = Math.hypot(Math.max(e.x - p[0], 0, p[0] - e.x - e.w), Math.max(e.y - p[1], 0, p[1] - e.y - e.t)); return d <= pad && (!b || d < b[1]) ? [e, d] : b; }, null)?.[0];
+    const nearest = p => onDot(p) ? null : meant(marked, p, pad);
     for (const e of toMend) h.hold(`w${e.k}.${e.id}`, { at: null, on: [e.x, e.y, e.w, e.t], near: p => nearest(p) === e, press: st => { const is = st.mended.filter(([a, up]) => { let j = e.id; while (j >= 0 && j !== up) j = PLAN[j].up; return !(a === e.k + 1 && j === up); }); st.mended = is.length < st.mended.length ? is : [...st.mended, [e.k + 1, e.id]].slice(-HANDS); } });
 
     /* where it came from, and all that has it from there */
