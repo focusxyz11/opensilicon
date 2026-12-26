@@ -13,8 +13,8 @@ export default {
       body: [
         'When somebody stops in the middle of a sentence, you can often finish it. This mind does nothing else: the next word, and then the next.',
         '[[Every word so far|words]] went up through the same [[layers of sums|layers]]. Now the last one goes up, and [[looks back|looks]] at the others. Out comes [[the next word|next]]. It joins the row, and all of it begins again.',
-        'Why is that so much work? What it has learned is {wordNumbers} numbers, and each has a small say in every word. So [[the machine|machine]] has to fetch them all.',
-        'Each is kept in {bits}, and together they take {mindSize}. Fewer bits are less to fetch. The price: now and then it says another word than it would have, underlined here, {others} in a hundred just now. Not always a worse one. Nothing beneath this mind knows what a word is.'
+        'Why is that so much work? What it has learned is {wordNumbers} numbers, and each has its say in every word: two small sums. So [[the machine|machine]] has to fetch them all.',
+        'Each is kept in {bits}, every bit a 0 or a 1, and together they take {mindSize}. Fewer bits are less to fetch. The price: more of its words come out different, underlined here, now {others} in a hundred, and not always worse. Nothing beneath this mind knows what a word is.'
       ],
       turn: 'Round its numbers off step by step, now {bits}. When would you say that it is another mind?',
       asks: [
