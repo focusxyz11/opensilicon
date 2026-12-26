@@ -48,7 +48,7 @@ export function createAtom(stage, kit) {
       if (!still) clock += dt;
       /* they stand still. Only while heat is followed they tremble, for that is what heat is: far slower than the real
          ones, and further */
-      const shake = heat * 0.02, now = `${show.toFixed(3)}${heat.toFixed(2)}${near.toFixed(2)}`;
+      const shake = heat * 0.02, now = `${show.toFixed(3)}${heat.toFixed(2)}${near.toFixed(2)}${style.materials.silicon.color.map(v => v.toFixed(2))}`;   // the colour too: between two levels it is on its way
       if (shake > 0 || now !== key) atoms.forEach((p, i) => {
         const back = -p[2] < BARE * show + R ? 1 : 0, w = 2.6 + 2.2 * chance(i), at = k => (shake ? shake * (0.4 + 0.6 * warmth(p)) * Math.sin(clock * w + 6.28 * chance(i + k * 977)) : 0);
         m4.makeScale(R * back, R * back, R * back).setPosition(p[0] + at(1), p[1] + at(2), p[2] + at(3) - sunk(p));
@@ -63,7 +63,7 @@ export function createAtom(stage, kit) {
           const deep = Math.min(1, (sunk(p) - p[2]) / BARE), h = warmth(p);
           if (i === guest) c.copy(warm); else rgb(c, style.materials.silicon.color).lerp(new THREE.Color('#aeb6c2'), 0.62 * (1 - heat * 0.5));
           if (i !== guest) c.lerp(mixed.copy(tones[0]).lerp(tones[1], h), heat * (0.4 + 0.55 * h));
-          c.multiplyScalar((i === guest ? 0.92 : mix(0.6, 0.78, heat)) * (1 - 0.76 * deep));   // so dark that the light on them does not dazzle, and each stays round
+          c.multiplyScalar((i === guest ? 0.92 : mix(0.84, 0.8, heat)) * (1 - 0.76 * deep));   // no light on them dazzles, and each stays round
           balls.setColorAt(i, c.lerp(solid, 1 - near));
         });
         balls.instanceColor.needsUpdate = true;
