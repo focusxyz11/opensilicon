@@ -19,7 +19,7 @@ export default {
   blocks: {
     ways: { is: 'The lower ends of the copper that comes down from the bank above.', now: '{waysBeneath} of them end here. Each brings a new number whenever [[its control|controls]] says so.', without: 'The [[adders]] would starve.' },
     controls: { is: 'Small circuits, one for each of [[the ways|ways]]. They open it at the right moment, and catch what falls.', now: 'Together they take {controlsBeneath} of all the room under the bank. [[Adders|adders]] could stand there.', without: 'Numbers would arrive at any moment, and nobody could tell one from the next.' },
-    adders: { is: 'Rows of small calculators. Every number runs past all of them.', now: 'Each row multiplies it by something of its own, and so each writes another answer.', without: 'What [[the ways|ways]] bring would only fall.', guess: 'How many rows there are, and how they stand.' },
+    adders: { is: 'Rows of small adders. Every number runs past all of them.', now: 'Each row multiplies it by something of its own, and so each writes another answer.', without: 'What [[the ways|ways]] bring would only fall.', guess: 'How many rows there are, and how they stand.' },
     answer: { is: 'What each row of [[adders]] has added up.', now: 'One leaves every row, from the same numbers read once.', without: 'All that adding would have been for nothing.' },
     gate: { is: 'A few gates out of one of [[the adders|adders]]. Each looks at two wires and gives one answer.', now: 'It is as quick as a gate in the big chip, for it was made the same way.', without: 'One digit would come out wrong, and often the ones after it too.' },
     ...inside.stories

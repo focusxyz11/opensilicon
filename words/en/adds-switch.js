@@ -5,7 +5,7 @@ export default {
     name: 'Made to keep, not to hurry',
     lead: 'A switch that hardly leaks is a slow one.',
     body: [
-      'Memory keeps a number as a little charge. If that leaked away, it would be forgotten. So its factory gives every switch a long way from [[one end|from]] to [[the other|to]], for then it shuts more tightly, and [[a thick skin|skin]], for at a store it is opened with {raised}, more than any other, and that skin has to last for years. Both make the [[gate|pull]] weak and the switch slow: about {slower} times slower than one made for adding, and up to {roomier} times as large.',
+      'Memory keeps a number as a little charge. If that leaked away, it would be forgotten. So its factory gives every switch a long way from [[one end|from]] to [[the other|to]], for then it shuts more tightly, and [[a thick skin|skin]], for where it keeps a number it is opened with {raised}, more than any other, and that skin has to last for years. Both make the [[gate|pull]] weak and the switch slow: about {slower} times slower than one made for adding, and up to {roomier} times as large.',
       'The adders have to be made of these, in the same factory, on the same piece of silicon. So they are few and slow, and with more answers to write there is nothing more to get out of them.',
       'You took a problem away at one layer, and here it is again at another. That is what inventing a machine is like.'
     ],
@@ -24,20 +24,20 @@ export default {
     lead: 'Drag an end. Click the gate.',
     body: [
       'This is a switch as a memory factory makes it, cut open. [[Its gate|pull]] lies flat on the silicon, on [[a skin|skin]] that is {skinThen} thick, and [[the way|atoms]] under it is long. Beside it stands [[a fast one|fast]] at the same scale: three thin sheets, held from all sides.',
-      'It has two jobs. The first is to keep. A number in memory is a little charge in [[a store|store]], and only a shut switch holds it there. No switch shuts quite tight, so some of the charge runs off. That is why memory is read and written back all over again, every {refresh}. What is left by then has to be enough to be read.',
+      'It has two jobs. The first is to keep. A number in memory is a little charge in [[a cup|store]], and only a shut switch holds it there. No switch shuts quite tight, so some of the charge runs off. That is why memory is read and written back all over again, every {refresh}. What is left by then has to be enough to be read.',
       'The second job is to hurry, once adders are made of it. A gate says something by filling [[a wire|wire]] or emptying it. The thicker the skin, the less of the pull arrives in the silicon, and the longer the way, the fewer electrons get across in a moment. So the wire fills slowly.',
       'Why not simply make the way shorter? The two ends pull at the silicon between them too. Far apart, each is hardly felt in the middle, and the gate alone decides. Close together they hold the way half open, and it can no longer be shut. Then memory has to be written back so often that no time is left for work. {wayThen} is about as good as it gets: longer is slower, and a little shorter already gains nothing.',
-      'And why not a thinner skin? The wire would fill sooner, and the number would even keep a little better, because the gate gets a firmer hold. But the switch at a store has to let all of the charge through, and for that it is opened with {raised}, much more than the others need. Glass stands that only for a time, and the thinner it is, the shorter: the skin of {skinThen} for longer than anyone will ask, one of {skinThin} for a few hours. Then it gives way, the gate touches the silicon, and nothing is kept any more.',
-      'So there are memory chips with two kinds of switches: a thick skin at the stores, and one of {skinThin} where no raised voltage comes. Adders could be made of the thin kind. But each kind more is more work in the factory, and the way stays long.'
+      'And why not a thinner skin? The wire would fill sooner, and the number would even keep a little better, because the gate gets a firmer hold. But the switch at a cup has to let all of the charge through, and for that it is opened with {raised}, much more than the others need. Glass stands that only for a time, and the thinner it is, the shorter: the skin of {skinThen} for longer than anyone will ask, one of {skinThin} for a few hours. Then it gives way, the gate touches the silicon, and nothing is kept any more.',
+      'So there are memory chips with two kinds of switches: a thick skin at the cups, and one of {skinThin} where no raised voltage comes. Adders could be made of the thin kind. But each kind more is more work in the factory, and the way stays long.'
     ],
-    turn: 'Get both vessels as full as you can. What did you have to give up?',
+    turn: 'Get both as full as you can, the cup and the wire. What did you have to give up?',
     asks: [
       'How is the fast one held?',
       'What are such slow adders good for?',
       'What is a skin a few atoms thick?'
     ],
-    keeps: 'True size and one scale for both, one plain colour for each material. How full the two vessels are is worked out.',
-    guess: 'That the way is as long as its line is fine, how deep the ends are felt, how much of the load is wire, that a skin has to last ten years, and that a tenth of the store is lost at the start. The vessels are drawn to be read: a real store is far taller, and a wire does not stand upright. At a store, the gate is really sunk into the silicon.'
+    keeps: 'True size and one scale for both, one plain colour for each material. How full the cup and the wire are is worked out.',
+    guess: 'That the way is as long as its line is fine, how deep the ends are felt, how much of the load is wire, that a skin has to last ten years, and that a tenth of the cup is lost at the start. Both are drawn to be read: a real cup is far taller, and a wire does not stand upright. At a cup, the gate is really sunk into the silicon.'
   },
   labels: { gate: 'gate', skin: 'its skin', from: 'one end', to: 'the other' },
   parts: {

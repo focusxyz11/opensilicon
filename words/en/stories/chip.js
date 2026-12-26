@@ -9,19 +9,19 @@
    [[words|key]] ties words to another thing of this place, and leads there. Under 80 words in all. */
 export default {
   chip: {
-    is: 'One piece of silicon, cut from a round slice that held dozens like it. All of them were made from one drawing, and full of [[calculators|logic]].',
+    is: 'One piece of silicon, cut from a round slice that held dozens like it. All of them were made from one drawing, and full of [[adders|logic]].',
     size: '{die}: close to the largest piece a factory can print at once.',
     now: 'At {supply}, {alive} of these 240 will still work after {years}.',
     without: 'Its memory would be full of numbers, and nobody would do anything with them.',
     try: 'Lower the voltage. Which chips go dark first, and why those?'
   },
   logic: {
-    is: 'Adders and multipliers, thousands in every core. They are built for that and nothing else; which numbers they get can change at every tick of the clock.',
+    is: 'Thousands in every core. Each multiplies two numbers and adds the result to a sum. They are built for that and nothing else; which numbers they get can change at every tick of the clock.',
     now: '{busy} are at work. The others wait for numbers from [[memory]].',
     without: 'A chip could keep numbers and pass them on, and never find out anything.'
   },
   memory: {
-    is: 'Small stores between [[the calculators|logic]]. Six switches keep one bit. That is quick, and takes a lot of room.',
+    is: 'Many small pieces between [[the adders|logic]]. Six switches keep one bit. That is quick, and takes a lot of room.',
     size: 'All of it together holds {keeps}. The mind is {mindSize}.',
     now: 'A number from here costs as much energy as {sram} adds. From outside the chip it is about {dram}.',
     without: 'Every number would have to come over [[the edge|io]] again, each time it is used.',
@@ -29,12 +29,12 @@ export default {
   },
   io: {
     is: 'The only ways in and out. Along two sides they lead to the memory that stands beside the chip, along the front to other chips.',
-    now: 'At most {road} come in here, and [[the calculators|logic]] could use far more.',
+    now: 'At most {road} come in here, and [[the adders|logic]] could use far more.',
     without: 'Whatever the chip finds out would stay inside it.',
     guess: 'Which side is for what.'
   },
   blocks: {
-    is: 'A piece that was drawn once and copied: some [[calculators|logic]], some [[memory]], and the wires that join them.',
+    is: 'A piece that was drawn once and copied: some [[adders|logic]], some [[memory]], and the wires that join them.',
     size: '{cores} cores in {clusters} clusters, and every core is put together from the same few kinds of block.',
     now: 'Programs drew this chip, and they ran on other chips.',
     without: 'Somebody would have to draw {transistors} switches, one by one.'
@@ -83,11 +83,11 @@ export default {
     is: 'On its way it is no thing at all, only a pattern: {tripBits} wires, some charged and some empty. Every [[station]] reads it and makes it new.',
     size: 'As long as it gets in a tick: {stretch} of wire.',
     now: 'In the tick that brings it {stretch} further, light would get {lightFar}.',
-    without: 'However many [[calculators|logic]] there are, they would have nothing to add.',
+    without: 'However many [[adders|logic]] there are, they would have nothing to add.',
     try: 'Lower the voltage and send it off. What gets slower, what gets cheaper, and what stays?'
   },
   cluster: {
-    is: 'One of the {clusters} clusters of this chip, with thousands of [[calculators|logic]] in it. Its height is its speed.',
+    is: 'One of the {clusters} clusters of this chip, with thousands of [[adders|logic]] in it. Its height is its speed.',
     size: 'A real one is a few millimetres wide, and flat.',
     now: 'It gives off a little for being on, and much more for being fast.',
     without: '[[The cooler|cooler]] would have room for the others.',
@@ -112,7 +112,7 @@ export default {
     guess: 'That there is none better. No proof was sought.'
   },
   station: {
-    is: 'A small store that catches the [[number]] as the clock ticks, and switches strong enough to push it on.',
+    is: 'A few switches that catch the [[number]] as the clock ticks, and stronger ones that push it on.',
     now: 'At {supply} the tick it waits for takes {slowness}.',
     without: 'On a bare wire, twice as far takes four times as long: there is more to fill, through more that resists. With stations, twice as far takes only twice as long.',
     guess: 'Where they stand, and that there is one for every tick.'
