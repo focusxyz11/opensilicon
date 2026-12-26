@@ -12,7 +12,7 @@ export default {
     won: 'In time. It took {score}. Was it worth that?',
     lost: 'Not yet: what is red is missing.',
     reads: { late: 'of {n} are late', clock: 'the clock', energy: "of today's energy" },
-    labels: { wafer: 'one drawing, no two alike', same: 'the same chips', early: 'early', late: 'late', tick: 'the tick', goal: '{n}×', gave: '{energy} of the energy, and leaves {copies} chips' },
+    labels: { wafer: 'one drawing, no two alike', same: 'the same chips', cut: 'the cut', early: 'early', late: 'late', tick: 'the tick', goal: '{n}×', gave: '{energy} of the energy, and leaves {copies} chips' },
     chip: 'On paper every switch is the same. The factory makes billions that each differ a little, and all must wait for the slowest.',
     ai: 'While Meta trained an AI on 16,384 chips, the work broke off without warning 419 times in 54 days. What is rare for one chip is daily for so many.',
     beyond: 'A bridge that sways, a medicine that fails, a law that backfires: each was right on paper.',
