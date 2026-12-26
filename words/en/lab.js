@@ -241,7 +241,7 @@ export default {
     carries: { do: 'Change the cooler', name: 'What the cooler carries' },
     copies: { name: 'Switches on a chip' },
     years: { name: 'Years of use' },
-    far: { name: 'Numbers from outside, in every hundred' }
+    far: { do: 'Fetch from outside, of every 100', name: 'Numbers from outside, in every hundred' }
   },
   /* the part that is wanted, where the problem is, by the machine and by what holds it up; and a world where a rule is gone (lab/limits.js) */
   wanted: {

@@ -230,7 +230,7 @@ export function createTrip(stage, kit) {
     told.boxes.push(...way.slice(1).map((q, i) => bar(way[i], q, 0.07, ROAD + 0.06, ROAD + 0.1, 0.07)));
     return say('go', true, inWords(costOf(way, supply)));
   }
-  const byHand = to => () => { mine = true; send(to); }, itsBits = () => bits.map(i => b.box(i)).filter(Boolean);
+  const byHand = to => () => { if (!mine) spent = { way: 0, adds: 0 }; mine = true; send(to); }, itsBits = () => bits.map(i => b.box(i)).filter(Boolean);
 
   /* its things, and where they lie: of the calculators and the memory beside them one cluster, of the others all */
   const boxOf = p => { const q = p.now ?? drawn(p.box); return nm(q[0], q[1], 0.1, highOf(p), q[2], q[3]); };
@@ -242,6 +242,7 @@ export function createTrip(stage, kit) {
   }
   const spotsOf = () => Object.entries(things()).map(([id, boxes]) => { const a = around(boxes); return { id, name: id === 'number' ? 'trip' : ['station', 'memory'].includes(id) ? undefined : id, boxes, at: [0, 2, 4].map(k => (a[k] + a[k + 1]) / 2), act: null, now: id === 'number' ? itsBits : undefined }; });
 
+  const sofar = () => spent.way + (going ? runEngine(trip, { far: Math.min(going.cost.far, Math.floor(ticks) * STRETCH), supply }).values.energy : 0);
   const took = c => word('chip.trip.took', inWords({ ...c, ...runEngine(trip, { far: c.far, supply }).values }));
   /* each name stands on open ground, and a line leads to what it names; tight: a lane has no room for both */
   function labels() {
@@ -256,7 +257,7 @@ export function createTrip(stage, kit) {
     return c && !small ? [{ id: 'trip', text: took(c), at: [x * N, UP + (ROAD + 1.9) * N, z * N], w: asked || (close && close !== 'number') ? 0 : 1 }, ...names] : names;
   }
   /* what all of it has taken so far; where there is no room for a name at the number, first what this trip takes */
-  const telling = () => ({ on: !!going, text: small && going ? took(going.cost) : spent.way || going ? word('chip.trip.sofar', { way: adds(spent.way + (going ? runEngine(trip, { far: Math.min(going.cost.far, Math.floor(ticks) * STRETCH), supply }).values.energy : 0)), adding: adds(spent.adds) }) : word('chip.trip.none') });
+  const telling = () => ({ on: !!going, text: small && going ? took(going.cost) : spent.way || going ? word('chip.trip.sofar', { way: adds(sofar()), adding: adds(spent.adds) }) : word('chip.trip.none') });
 
   return { update, holds, pick, labels, bars: () => [], telling, group, spots: spotsOf,
     /* for the look check and the tests: send it to the place of a kind that is nearest to a point, in mm */

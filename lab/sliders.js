@@ -92,7 +92,7 @@ export const SLIDERS = [
   /* pulled in the text only */
   { id: 'copies', at: [], min: 1e3, max: 1e11, start: GOAL.copies, log: true, steps: 80, show: count },
   { id: 'years', at: [], min: 1, max: 20, start: GOAL.years, grid: 1, steps: 19, show: span },
-  { id: 'far', at: [], min: 0, max: 20, start: 1, grid: 1, steps: 20, show: String }
+  { id: 'far', at: ['blocks/real+heat'], min: 0, max: 20, start: 1, grid: 1, steps: 20, show: String }
 ];
 /* where nothing answers to a slider there is none: the picture has a grip of its own */
 export const NONE = ['atom/larger', 'atom/idea'];
@@ -120,7 +120,7 @@ export const steps = k => (PULL[k].among ? PULL[k].among.length - 1 : PULL[k].st
    switch in there answers to it; or null */
 const machineOf = address => address.split('~')[1] ?? 'today';
 export function sliderAt(address) {
-  const at = address.replace(/\+\w+/, ''), own = SLIDERS.find(s => s.at.includes(at));
+  const at = address.replace(/\+\w+/, ''), own = SLIDERS.find(s => s.at.includes(address)) ?? SLIDERS.find(s => s.at.includes(at));
   return own ? own.id : NONE.includes(at) ? null : at.includes('/stack') || at.includes('~') ? 'answers' : 'supply';
 }
 /* what changes a machine, by its id: { road: 'package', … }, each with the layer it belongs to */
