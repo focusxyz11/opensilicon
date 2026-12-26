@@ -13,15 +13,20 @@ import { pct, times, whole } from '../kit/say.js';
 
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), LAST = 5, AHEAD = 32;   // how many of its last leaps are drawn; how many steps of the road the world has still before it
 const WORLDS = [{ xs: [62, 120, 178, 244, 304, 364], ys: [19, -18, 21, -20, 20, -17], high: 1.5 }, { xs: [64, 126, 186, 240, 310, 366], ys: [20, -19, 17, -17, 12, -18], high: 1.25 }, { xs: [62, 120, 178, 244, 304, 364], ys: [19, -18, 21, -14, 14, -17], high: 1.3 }];
-const H = hands('time', { memory: 26, looks: 2, reach: 0, low: 25, slow: 46, trust: 0.5, xs: WORLDS[0].xs, ys: WORLDS[0].ys }, (u, v, s) => { s.memory = 60 ** u; s.slow = Math.max(s.slow, s.memory); s.looks = Math.round(LOOKS ** v); });
+const H = hands('time', { memory: 26, looks: 2, reach: 0, low: 25, wild: 0, slow: 46, trust: 0.5, xs: WORLDS[0].xs, ys: WORLDS[0].ys }, (u, v, s) => { s.memory = 60 ** u; s.slow = Math.max(s.slow, s.memory); s.looks = Math.round(LOOKS ** v); });
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
+
+/* somebody who only has it look more, and gets nothing for it, hears so at once: against the first of these looks, with all else as it was */
+let base = null;
+const noGain = (o, i) => { const { looks, ...rest } = i, key = JSON.stringify(rest); if (base?.key !== key) base = { key, looks, lost: o.values.lost }; return looks > base.looks && o.values.lost > base.lost - 0.005; };
 
 export default {
   engine, two: true, better: null,
-  get start() { const kept = H.begin(); if (kept) return kept; const { xs, ys, high } = WORLDS[H.s.turn % 3], phone = typeof innerWidth !== 'undefined' && innerWidth <= 700; Object.assign(H.s, { xs, ys: ys.map(y => y * (phone ? 1.1 : high)), low: -ys.at(-1) * (phone ? 1.1 : high) }); return [H.s.turn % 3 === 2 ? 0.562 : 0.8, 0.3155]; },
+  get start() { const kept = H.begin(); if (kept) return kept; const { xs, ys, high } = WORLDS[H.s.turn % 3], phone = typeof innerWidth !== 'undefined' && innerWidth <= 700; Object.assign(H.s, { xs, ys: ys.map(y => y * (phone ? 1.1 : high)), low: -ys.at(-1) * (phone ? 1.1 : high), wild: 0 }); base = null; return [H.s.turn % 3 === 2 ? 0.562 : 0.8, 0.3155]; },
   input: (u, v) => { const s = H.state(u, v); return { memory: s.memory, looks: s.looks, torn: s.turn % 3 === 1 ? 1 : 0, ...(s.turn % 3 === 2 ? { slow: s.slow, trust: s.trust } : {}), ...Object.fromEntries(s.xs.flatMap((x, k) => [[`x${k + 1}`, x], [`y${k + 1}`, s.ys[k]]])) }; },
-  read: (o, say, i) => ({ reads: [[`${o.values.lost > 0.05 ? Math.ceil(o.values.lost * 100) : whole(o.values.lost * 100)}%`, 'lost', o.values.lost > 0.05], [times(o.values.long), 'long', o.values.long < LONG]], score: null, said: say('labels.gave', { memory: i.slow ? say('labels.two', { quick: whole(i.memory), slow: whole(i.slow) }) : whole(i.memory) }) }),
+  read: (o, say, i) => ({ reads: [[`${o.values.lost > 0.05 ? Math.ceil(o.values.lost * 100) : whole(o.values.lost * 100)}%`, 'lost', o.values.lost > 0.05], [times(o.values.long), 'long', o.values.long < LONG]], score: null, said: say(o.values.long < H.s.wild - 0.015 ? 'labels.calmed' : 'labels.gave', { memory: i.slow ? say('labels.two', { quick: whole(i.memory), slow: whole(i.slow) }) : whole(i.memory) }) }),
   draw: H.draw((g, o, say, i, h) => {
+    h.s.wild ||= o.values.long; const waits = noGain(o, i);   // wild: how long the road was before a hand came to it
     const { P, B, lab, c } = g, { road, believed, off, tear } = o, n = road.length, wide = B.w > 560, rows = wide ? 1 : 2, rh = B.h / rows, part = SPAN / rows, s0 = B.w / (part + 2 * HALF), most = Math.min(HIGH, (rh / 2 - (wide ? 22 : 15)) / s0);
     const s = s0 * Math.min(1, most / Math.max(...h.s.ys.map(Math.abs))), turn = rows > 1 ? road.findIndex(p => p[0] >= part) : n, row = k => (k < turn ? 0 : 1), at = (p, r) => [B.x + B.w / 2 + (p[0] - part * (r + 0.5)) * s, B.y + rh * (r + 0.5) - p[1] * s], on = (k, r = row(k)) => at(road[k], r), its = (k, r = row(k)) => at(believed[k], r);
     /* where the road is written in two rows, each goes on to the edge of the page, as a line of words is one with the next */
@@ -60,7 +65,7 @@ export default {
     h.s.xs.forEach((x, k) => {
       const p = at([x, h.s.ys[k]], rows > 1 && x >= part ? 1 : 0), name = `bend${k + 1}`;
       const over = dot(name, { at: p, to: ([X, Y], st) => { const r = rows > 1 && st.xs[k] >= part ? 1 : 0, [a, b] = between(st.xs, k), low = rows > 1 && r ? part + 4 : 0, high = rows > 1 && !r ? part - 4 : SPAN; st.xs = st.xs.with(k, clamp((X - B.x - B.w / 2) / s + part * (r + 0.5), Math.max(a, low), Math.min(b, high))); st.ys = st.ys.with(k, clamp((B.y + rh * (r + 0.5) - Y) / s, -most, most)); } });
-      if (over) g.knob(...p); else if (tails.every(t => far(p, t[1]) > 22)) { g.dot(...p, 6.5, '#f5f2eb'); g.dot(...p, 4, P.accent); }   // a small handle, like the large ones
+      if (over) g.knob(...p); else if (tails.every(t => far(p, t[1]) > 26)) { g.dot(...p, 7.5, '#f5f2eb'); g.ring(...p, 4.5, P.accent, 2.2); }   // hollow, for it is the road's; full is what the follower has
     });
     /* the looks at each step, a string of beads that always hangs at the same place */
     const count = Math.round(i.looks), bead = 15, long = n => bead * n, lx = B.x + B.w / 2 - 14, ly = B.y + B.h + 2, d = h.held === 'look' && h.s.reach ? h.s.reach : h.ease('reach', long(count), 0.08);
@@ -87,6 +92,6 @@ export default {
     const by = Math.min(me[1], on(now)[1] + 8) - 32, aside = tails.filter(([, p]) => Math.abs(p[1] - by - 8) < 22 && p[0] < me[0]).map(([, p]) => p[0] + 54);   // over it, and beside the end of its tail
     name(Math.max(Math.min(me[0] + 6, on(now)[0] - 46), ...aside), by, say(i.slow ? 'labels.stands' : 'labels.follower'));
     if (tear) name(wide ? on(tear)[0] : Math.min(on(tear)[0], B.x + 82), on(tear)[1] - px / 2 - 44, say('labels.torn'));
-    if (!o.passes) saying(say(`labels.${o.values.long < LONG ? 'straight' : o.why}`));
+    if (!o.passes) saying(say(`labels.${o.values.long < LONG ? 'straight' : waits ? 'waits' : o.why}`));
   })
 };

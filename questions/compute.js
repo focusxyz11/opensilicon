@@ -30,7 +30,7 @@ export default {
   engine, two: true, better: null,
   get start() { const kept = H.begin(); if (kept) return kept; wound = []; drawn = { idea: new Map(), found: new Map() }; unit = 0; return [along(200), 1]; },
   input: (u, v) => { const s = H.state(u, v); s.run = wound.length ? steady(Array.from({ length: MANY }, (_, k) => s.pins[k] ?? GONE), wideOf(), wound) : -1; return { run: s.run, had: s.had, tries: s.tries, wide: wideOf(), loose: s.loose, wasX: s.was[0], wasY: s.was[1], ...asInput(s.pins) }; },
-  read: (o, say) => ({ reads: [[whole(o.values.tries), 'tries', o.values.tries > PAID], [times(o.values.wire), 'wire', o.values.wire > 1.005]], score: null, said: say(runsOf(o).runs ? 'labels.ran' : 'labels.took', { tries: whole(o.values.tries), pins: whole(o.values.pins) }) }),
+  read: (o, say) => ({ reads: [[whole(o.values.tries), 'tries', o.values.tries > PAID], [times(o.values.wire), 'wire', o.values.wire > GOAL]], score: null, said: say(runsOf(o).runs ? 'labels.ran' : 'labels.took', { tries: whole(o.values.tries) }) }),
   draw: H.draw((g, o, say, i, h) => {
     const { c, P, B, lab } = g, wide = B.w > 560, foot = B.y + B.h, broad = B.y + 22, thin = broad + 18, y2 = foot - 12, top = thin + 17, room = y2 - 26 - top, S = Math.min(room, (B.w - (wide ? 90 : 40)) / i.wide), x0 = B.x + (B.w - S * i.wide) / 2, y0 = top + (room - S) / 2, at = p => [x0 + p[0] * S, y0 + p[1] * S], s = h.s, L = o.long;
     unit ||= L.idea;
@@ -55,16 +55,26 @@ export default {
     const gone = p => p[0] < 0 || p[0] > i.wide || p[1] < 0 || p[1] > 1, mine = k => h.over === `pin${k}` || (h.held === 'sheet' && k === fresh);
     s.pins.forEach((p, k) => { const [x, y] = at(p); if (on.has(k)) g.dot(x, y, 4, P.ink, 0.85); });
 
+    /* the longest run back has its name beside it, where there is most room between the pins and the wires; where there is none, its colour has to do */
+    const legs = o.idea.slice(1).map((k, j) => [at(o.at[o.idea[j]]), at(o.at[k]), key(k, o.idea[j])]).filter(l => back.has(l[2])).sort((p, q) => Math.hypot(q[0][0] - q[1][0], q[0][1] - q[1][1]) - Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]));
+    if (legs.length) {
+      const [[ax, ay], [bx, by]] = legs[0], text = say('labels.run'); c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const half = c.measureText(text).width / 2, full = [...s.pins.flatMap((p, k) => (on.has(k) ? [at(p)] : [])), ...[o.found, o.idea].flatMap(w => w.slice(1).flatMap((k, j) => [0.2, 0.35, 0.5, 0.65, 0.8].map(t => at([mix(o.at[w[j]][0], o.at[k][0], t), mix(o.at[w[j]][1], o.at[k][1], t)]))))];
+      const spots = [0.5, 0.35, 0.65, 0.2, 0.8].flatMap(t => [-1, 1].map(d => { const x = clamp(ax + (bx - ax) * t, x0 + half + 6, x0 + S * i.wide - half - 6), lies = Math.abs(bx - ax) < 1 ? ay : ay + (by - ay) * clamp((x - ax) / (bx - ax), 0, 1), tilts = Math.min(26, half * Math.abs((by - ay) / (bx - ax || 1))), y = clamp(lies + d * (17 + tilts), y0 + 11, y0 + S - 11); return { x, y, room: Math.min(...full.map(([u, v]) => Math.hypot(Math.max(0, Math.abs(u - x) - half), 1.6 * (v - y)))) - 6 * Math.abs(t - 0.5) }; })), spot = spots.reduce((p, q) => (q.room > p.room + 4 ? q : p)), here = h.ease('named', spot.room > 13 ? 1 : 0, 0.15), x = h.ease('nameX', spot.x, 0.12), y = h.ease('nameY', spot.y, 0.12);
+      c.globalAlpha = here;
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = SHEET; c.strokeText(text, x, y); c.fillStyle = '#8a5a14'; c.fillText(text, x, y); c.restore();
+    }
+
     /* both wires, pulled straight, each with its name; and how far the thin one has to come */
     const goal = X(GOAL * L.idea), end = X(h.held?.startsWith('pin') || h.held === 'sheet' ? L.found : h.ease('end', L.found, 0.07)), mark = 2 + won;
-    g.box(B.x, broad - 6, X(L.idea) - B.x, 12, RIBBON); g.box(X(L.idea - runs), broad - 6, X(L.idea) - X(L.idea - runs), 12, JUMP); lab(X(L.idea) + 10, broad - 7, say(wide ? (runs ? 'labels.runs' : 'labels.rule') : runs && X(L.idea) < B.x + B.w - 150 ? 'labels.run' : 'labels.idea'));
-    g.line([[B.x, thin], [Math.min(goal, end), thin]], blue(won), mark); if (end > goal) g.line([[goal, thin], [end, thin]], P.hot, 4); else g.line([[end, thin - 6], [end, thin + 6]], blue(won), mark); lab(Math.max(goal, end) + 10, thin - 7, say('labels.blind'), 'l', true);
+    g.box(B.x, broad - 6, X(L.idea) - B.x, 12, RIBBON); g.box(X(L.idea - runs), broad - 6, X(L.idea) - X(L.idea - runs), 12, JUMP); lab(X(L.idea) + 10, broad - 7, say(wide ? 'labels.rule' : 'labels.idea'));
+    g.line([[B.x, thin], [Math.min(goal, end), thin]], blue(won), mark); if (end > goal) g.line([[goal, thin], [end, thin]], P.hot, 4); else g.line([[end, thin - 6], [end, thin + 6]], blue(won), mark);
     g.line([[goal, broad - 10], [goal, thin + 8]], P.ink, 1.6, null, 0.8);   // drawn like the other thing that is asked for, the end of the tries: blue is for what the hand holds, and what has won
+    if (end < goal) g.box(end + 9, thin - 7, 88, 15, '#f5f2eb'); lab(end + 12, thin - 7, say('labels.blind'), 'l', true);   // the name stays at the end of its wire
     /* the tries, on a scale of their own: every step to the right is so many times more */
     const gate = T(PAID), knob = T(i.tries);
     g.line([[B.x, y2], [B.x + B.w, y2]], P.faint, 1.4); g.line([[B.x, y2], [knob, y2]], P.accent, 2);
-    g.line([[gate, y2 - 10], [gate, y2 + 9]], P.ink, 1.6, null, 0.8);
-    lab(gate, y2 + 12, say('labels.paid', { n: whole(PAID) }), 'c');
+    g.line([[gate, y2 - 18], [gate, y2 + 14]], P.ink, 1.6, null, 0.8);   // it can still be seen when the knob stands on it
+    lab(gate, y2 + 16, say('labels.paid', { n: whole(PAID) }), 'c');
 
     /* what the hand finds: the sheet, to set a pin; every pin, which goes wherever the hand goes; and the tries, which rest on
        the gate when they come near */
