@@ -13,6 +13,8 @@ export function createDid(onPart, whole = false) {
   before.append(el('span', '', word('lab.why.before')));
   const all = el('p', 'all');
   e.append(...(whole ? [all] : []), strip, before, why);
+  /* the bar is one stop for the keys, at its longest piece; the arrows go along it */
+  strip.addEventListener('keydown', k => { const by = { ArrowRight: 1, ArrowLeft: -1 }[k.key], all = [...strip.querySelectorAll('.bit:not(:disabled)')], to = by && all[all.indexOf(k.target) + by]; if (by) { k.stopPropagation(); k.preventDefault(); to?.focus(); } });
   return {
     e,
     /* d: { ms, was, parts, says }, or { says } alone where there is no time to show, or null */
@@ -27,11 +29,11 @@ export function createDid(onPart, whole = false) {
       all.textContent = word('lab.why.all', { now: `${d.guess ? '≈ ' : ''}${ms(d.ms)}`, was: ms(d.was) });
       const most = Math.max(d.ms, d.was), pc = v => `calc((100% - 8px) * ${(v / most).toFixed(4)})`, old = new Map([...strip.querySelectorAll('.bit')].map(b => [b.dataset.id, b]));
       strip.setAttribute('aria-label', word('lab.why.strip', { ms: d.ms.toFixed(1), was: d.was.toFixed(1) }));
-      const narrow = p => p.ms / most * strip.clientWidth < p.name.length * 7 + 12;
+      const stop = d.parts.find(p => p.longest && p.layer) ?? d.parts.find(p => p.layer), narrow = p => p.ms / most * strip.clientWidth < p.name.length * 7 + 12;
       strip.replaceChildren(...d.parts.map(p => {
         const b = old.get(p.id) ?? el('button', 'bit');
         if (!old.has(p.id)) { b.type = 'button'; b.addEventListener('click', () => onPart(b.dataset.layer)); b.append(el('span')); b.style.width = pc(p.was); }
-        Object.assign(b.dataset, { id: p.id, layer: p.layer ?? '' }); b.disabled = !p.layer; b.classList.toggle('longest', p.longest); b.firstChild.textContent = p.name; b.title = `${p.name}: ${p.ms.toFixed(1)} ms`; b.setAttribute('aria-label', b.title);
+        Object.assign(b.dataset, { id: p.id, layer: p.layer ?? '' }); b.disabled = !p.layer; b.classList.toggle('longest', p.longest); b.firstChild.textContent = p.name; b.title = `${p.name}: ${p.ms.toFixed(1)} ms`; b.setAttribute('aria-label', b.title); b.tabIndex = p === stop ? 0 : -1;
         requestAnimationFrame(() => { b.style.width = pc(p.ms); b.classList.toggle('narrow', narrow(p)); });
         return b;
       }), small);

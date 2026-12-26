@@ -32,7 +32,7 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 .level-line { margin: 0 0 3px; font-size: 13.5px; color: var(--quiet); }
 .level-line b { font-weight: 600; color: var(--ink); margin-right: 8px; }
 .trust { appearance: none; border: 0; background: none; margin-left: 10px; padding: 4px 2px; font: inherit; color: var(--quiet); text-decoration: underline dotted; text-underline-offset: 3px; cursor: pointer; border-radius: 4px; }
-.keeps { display: none; width: fit-content; margin: 0 auto 10px; max-width: 62ch; padding: 9px 14px 10px; border-radius: 8px; background: color-mix(in srgb, var(--paper) 96%, transparent); font-size: 13.5px; line-height: 1.45; text-wrap: balance; }
+.keeps { display: none; position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; width: max-content; max-width: min(62ch, 100%); padding: 9px 14px 10px; border-radius: 8px; background: color-mix(in srgb, var(--paper) 96%, transparent); font-size: 13.5px; line-height: 1.45; text-wrap: balance; }
 .keeps.on { display: block; }
 /* what to do from here: read on, or take something along */
 .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 26px; margin-top: 3px; }
@@ -603,6 +603,22 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .for { font-size: 14.5px; } .calls .asks li, body .asks li { font-size: 17px; } body.whole .acts { margin-top: 2px; } .share { padding: 4px 0; }
   .did { margin-top: 4px; } .did p { margin-top: 4px; font-size: 13.5px; line-height: 1.35; } .strip, .strip .bit { height: 20px; line-height: 20px; }
   .stop { padding-block: 4px; } body.whole .spine-name { font-size: 18px; }
+}
+
+/* a phone that lies on its side: the picture at the left, every word at the right, over the slider */
+@media (max-width: 900px) and (max-height: 480px) and (min-aspect-ratio: 13/10) {
+  body, body.whole { --run: 21px; }
+  body:not(.reading) .caption { left: auto !important; right: 16px !important; top: 40px !important; bottom: auto !important; width: calc(50% - 26px) !important; translate: none; }
+  .caption::before { inset: -40px -16px -400px -40px; background: linear-gradient(to right, transparent, color-mix(in srgb, var(--sky) 88%, transparent) 40px); }   /* inside a layer the picture goes on under the words */
+  body.whole .caption h1 { font-size: 25px; } .caption h1, body.stack:not(.whole) .caption h1 { font-size: 25px; }
+  .trouble, body.whole .trouble, .trouble.rests { margin: 2px 0 0; min-height: 0 !important; } .level-line { margin: 0 !important; } body.whole .telling:not([hidden]) { min-height: 0; }
+  .lead, .telling { font-size: 13.5px; } .acts { margin-top: 0 !important; } .there.big-go { padding: 5px 11px 6px; }
+  .foot { grid-template-columns: 1fr 1fr; gap: 20px; bottom: 6px; align-items: end; } .controls { grid-area: 1 / 2; padding-left: 8px; } .levels { grid-area: 1 / 1; padding-right: 20px; }
+  .control { --top: 46px; } body.whole .control { min-height: 0; } .control.moved .note:not(:empty) { margin-top: 0; }
+  .big-ask, .big-ask.long { left: 16px; top: 40px; width: calc(50% - 26px); translate: none; font-size: 14px; line-height: 1.18; } .big-ask.long { top: 32px; padding: 2px 0; } .big-ask em { display: none; } .big-ask small { display: inline; margin-left: 8px; }
+  .calls { left: 16px; right: auto; top: 40px; width: calc(50% - 26px); translate: none; }
+  .closer { left: calc(50% + 6px); right: 16px; top: 44px; bottom: 10px; } .closer h2 { font-size: 26px; } body.near .control { display: none; } body.tries .closer { bottom: 98px; } body.near.tries .control { display: block; } body.near.tries .race { display: none; }
+  #world .veil { background: linear-gradient(to left, var(--sky) 48%, transparent 56%); }
 }
 
 /* flight: the lab and the page of how things are made turn into each other (kit/flight.js). The world, the names of the layers and the two

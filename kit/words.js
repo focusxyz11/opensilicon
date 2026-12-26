@@ -92,12 +92,13 @@ const standingOf = a => [word(`lab.levels.${a.level}.name`), ...(a.follow ? [wor
 
 /* onPull(k, value): a number was pulled. onGo(address): go there, while looking. onRead(on). onName(id): light a thing. onThing(to): close to a thing, or, if it is close already, back from it.
    onFollow(): follow, or let go. onTrouble(): to the layer where the problem is; onPart(layer): to the one where a part of the time is spent. onNeed(what): take up what somebody needs, leave it, or the next one (lab/needs.js). onWithout(): a world without it. onPutBack(k): what that slider changed is as it was. onAsItWas(machine, layer): a layer of it as it was before a hand, or with none all of it, and the work too. whither(): the address one is at, or on the way to. onAct(act): what a click on a thing does (kit/things.js). onMachine(i): the same layer in another machine; onEye(i or null): it is pointed at. onStep(i): to a layer; onOver(i or null): its row in the contents is pointed at. onLeave(): the picture is left for the page, by hand. onAsk(id): open a big question. visit: what the browser kept (kit/visit.js); onKeep(): it changed */
-export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onPart, onNeed, onWithout, onPutBack, onAsItWas, whither, onAct, onMachine, onEye, onStep, onOver, onLeave, visit, onKeep, linkTo, asItCame }) {
+export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFollow, onAsk, onTrouble, onFewer, onPart, onNeed, onWithout, onPutBack, onAsItWas, whither, onAct, onMachine, onEye, onStep, onOver, onLeave, visit, onKeep, linkTo, asItCame }) {
   const button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
   /* the caption: what may be trusted opens above it */
   const top = el('header', 'caption'), level = el('p', 'level-line'), stands = el('span', 'stands'), levelAt = el('b'), levelName = el('b'), levelQ = el('span'), trust = button('trust', '', () => { const on = keeps.classList.toggle('on'); trust.setAttribute('aria-expanded', on); }), keeps = el('p', 'keeps');
   trust.textContent = word('lab.frame.partly');
-  trust.setAttribute('aria-expanded', 'false');
+  trust.setAttribute('aria-expanded', 'false');   // the note lies over the picture, which stays where it is, and goes with a press beside it
+  addEventListener('pointerdown', e => { if (keeps.classList.contains('on') && !keeps.contains(e.target) && !trust.contains(e.target)) trust.click(); }, { capture: true });
   /* on a narrow page: the layer in view, with the one over it and the one under it; else the list of layers says it (kit/spine.js) */
   const [up, down] = ['up', 'down'].map(way => button(`step ${way}`, '', e => onStep(Number(e.currentTarget.dataset.to))));
   stands.append(up, levelAt, down);
@@ -105,7 +106,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   const now = el('div', 'now'), name = el('h1'), lead = el('p', 'lead'), acts = el('div', 'acts');
   const read = button('read-on', word('lab.page.read'), () => { onLeave(); setOpen(true); }), follow = button('follow', '', () => onFollow());
   /* where the machine is held up, and a way there */
-  const trouble = el('p', 'trouble'), troubleAt = el('b'), troubleWhy = button('why', '', () => { troubleWhy.classList.add('said'); onWithout(); }), notReal = el('span', 'not-real'), kind = el('span', 'kind'), there = button('there big-go', word('lab.closer.there'), () => onTrouble());
+  const trouble = el('p', 'trouble'), troubleAt = el('b'), troubleWhy = button('why', '', () => { troubleWhy.classList.add('said'); onWithout(); }), notReal = el('span', 'not-real'), kind = el('span', 'kind'), fewer = button('step fewer', word('lab.frame.oneAgain'), () => onFewer()), there = button('there big-go', word('lab.closer.there'), () => onTrouble());
   /* and beside it another machine: the one that is an answer to it, asked as a question */
   const other = button('other', '', () => { if (performance.now() - turned < 900) return; acted = performance.now(); onMachine(Number(other.dataset.to)); }); let turned = -1e4, acted = -1e4;   // turned: when it came to mean something else right after it was used; the second press of a quick hand was not meant for that
   /* the machine the visitor made, as it is asked for now; and a link that brings it to somebody else */
@@ -115,7 +116,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   made.hidden = true; share.setAttribute('aria-live', 'polite'); made.append(madeIs, ' ', came, ' ', share);
   for (const [e, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) other.addEventListener(e, () => onEye(on ? Number(other.dataset.to) : null));
   troubleWhy.addEventListener('pointerleave', () => troubleWhy.classList.remove('said'));   // once clicked, the question is out of the way of its answer
-  trouble.append(troubleAt, ' ', notReal, ' ', troubleWhy, ' ', kind);
+  trouble.append(troubleAt, ' ', notReal, ' ', troubleWhy, ' ', kind, ' ', fewer);
   acts.append(there, other, read, follow);
   /* what is told between two layers: what the one is in the other. And what one word takes at the layer in view, on its plate and inside it */
   const link = el('p', 'link'), telling = el('p', 'telling'), tellMuch = el('b'), tellOf = el('span');
@@ -427,7 +428,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     leftBehind: () => gone(answered),
     /* the problem: { here: whether it is at the layer in view, layer: its name, why, whole: the whole stack is in view; other: the number of the machine that is an answer to it, or null, and asks: how it is offered; changed: whether the layer in view was changed by hand; home: whether this is another machine, which can be left at every layer; rule: where what holds it up is a rule of the world, that can be thought away, the question that does it; wanted: { text, missing }, the part that would do, or null; gone: the rule that is gone { is, kind }, or null }, or null */
     trouble(t) {
-      const key = t ? `${t.here}${t.layer}${t.why}${t.whole}${t.changed}${t.home}${t.asks}${t.gone?.is}${t.rule}${t.wanted?.text}${t.wanted?.missing}` : '';
+      const key = t ? `${t.here}${t.layer}${t.why}${t.whole}${t.changed}${t.home}${t.asks}${t.gone?.is}${t.rule}${t.wanted?.text}${t.wanted?.missing}${t.many}` : '';
       if (trouble.dataset.is === key) return;
       trouble.dataset.is = key;
       trouble.hidden = !t || !(t.whole || t.here || t.changed || t.gone);
@@ -436,8 +437,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       if (!t) return;
       if (!other.hidden) { if (other.dataset.to !== String(t.other)) onEye(null);   /* another machine is offered under a hand that has not moved: that one has not been pointed at */ other.dataset.to = t.other; if (other.textContent !== t.asks) { if (performance.now() - acted < 1500) turned = performance.now(); other.textContent = t.asks; } }
       const part = t.here && !t.gone ? t.wanted : null;
-      troubleAt.textContent = t.gone ? word('lab.without.not') : part ? word(`lab.wanted.${part.missing ? 'missing' : t.changed ? 'still' : 'here'}`) : t.here ? word('lab.frame.troubleHere') : word('lab.frame.trouble', { layer: t.layer });
-      notReal.textContent = t.gone?.is ?? ''; kind.textContent = t.gone?.kind ?? '';
+      troubleAt.textContent = t.gone ? word('lab.without.not') : part ? word(`lab.wanted.${part.missing ? 'missing' : t.changed ? 'still' : 'here'}`) : t.here ? (t.many ? word('lab.frame.troubleMany', { n: t.many }) : word('lab.frame.troubleHere')) : word('lab.frame.trouble', { layer: t.layer });
+      fewer.hidden = !(t.many && t.here && !t.gone && !part); notReal.textContent = t.gone?.is ?? ''; kind.textContent = t.gone?.kind ?? '';
       troubleWhy.textContent = t.gone ? word('lab.without.then', { why: t.why }) : part?.text ?? t.why;
       troubleWhy.disabled = !t.rule; if (t.rule) troubleWhy.dataset.asks = t.rule;
     },

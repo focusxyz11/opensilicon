@@ -193,7 +193,7 @@ export default {
     across: '{size} in view',
     trouble: 'The problem is at the {layer}.',
     held: 'the problem',
-    troubleHere: 'The problem is here.',
+    troubleHere: 'The problem is here.', troubleMany: 'At {n} answers:', oneAgain: 'Ask for one',
     road: 'Numbers arrive too slowly.',
     full: 'Its memory is full: no more answers fit.',
     sums: 'Adding takes longest.',
