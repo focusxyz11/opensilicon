@@ -13,23 +13,23 @@ export function createNames(now, { stage, tiles, looks, middle, piece, turn, cov
     const { row, covered, mind, chances, bits, said } = now();
     if (said) return { on: true, text: word(`mind.telling.${said.mine ? 'chose' : 'said'}`, { word: told(said.word), chance: ofHundred(said.how) }) };
     const most = mind.looks.indexOf(Math.max(...mind.looks)), likely = chances.indexOf(Math.max(...chances)), fill = { most: told(row[most]), last: told(row[LAST]), likely: told(likely), chance: ofHundred(chances[likely]), bits: word('lab.numbers.bits', { n: bits }) };
-    const gone = covered.indexOf(true);
-    return { on: false, text: word(`mind.telling.${!(mind.looks[most] > 0) ? 'blind' : gone >= 0 ? 'without' : bits < 16 ? 'coarse' : 'waits'}`, { ...fill, gone: told(row[gone] ?? row[LAST]) }) };
+    const gone = row.filter((_, i) => covered[i]).map(told);   // one or two are named, more are counted
+    return { on: false, text: word(`mind.telling.${!(mind.looks[most] > 0) ? 'blind' : gone.length ? ['without', 'withoutTwo'][gone.length - 1] ?? 'withoutMore' : bits < 16 ? 'coarse' : 'waits'}`, { ...fill, gone: gone[0], too: gone[1], n: String(gone.length) }) };
   }
 
   const topOf = m => [m.position.x, m.position.y + TILE[1] * m.scale.y, m.position.z];
   function labels() {
-    const { row, seen, falls, finer, step: at, share, reach, lay, small, px, visible } = now();
+    const { row, seen, falls, finer, apart, step: at, share, reach, lay, small, px, visible } = now();
     if (!visible || !lay) return [];
     const name = k => ({ id: k, text: word(`mind.labels.${k}`) }), out = [], token = { is: 'token', on: true }, [x0, x1, z0, z1] = lay.strip, fits = w => smooth(0.7, 0.86, TILE[0] * px / (is(w).length * 6.4 + 4));   // a word that is wider than its tile is left out
-    for (let i = 0; i < BACK; i++) out.push({ id: 'words', text: is(row[i]), ...token, at: topOf(tiles[i]), w: fits(row[i]) * (i ? 1 : 1 - (at === 'shift' ? smooth(0, 0.4, share) : 0)) * mix(0.8, 1, seen.there[i]) });
+    for (let i = 0; i < BACK; i++) out.push({ id: 'words', text: is(row[i]), ...token, at: topOf(tiles[i]), w: fits(row[i]) * (i ? 1 : 1 - (at === 'shift' ? smooth(0, 0.4, share) : 0)) * mix(0.8, 1, seen.there[i]) * (i < LAST - 2 ? 1 - apart : 1) });
     out.push({ id: 'next', text: is(falls), ...token, at: topOf(tiles[BACK]), w: tiles[BACK].visible ? fits(falls) : 0 });
     WORDS.forEach((k, w) => { const [a, b] = middle(w), need = is(w).length * 6.4 + 6; out.push({ id: 'chances', text: is(w), ...token, at: [(a + b) / 2, TOP + DEEP, (z0 + z1) / 2], w: smooth(need - 3, need + 4, (b - a) * px) * (w === falls && ['lands', 'goes'].includes(at) ? 0 : seen.up[w]) }); });
     /* the names of the parts, each where nothing else is written */
     const [fx, fz] = lay.at(BACK), over = looks.ways()[1][21].at;
     if (!small) out.push({ ...name('looks'), at: over, w: reach });
     out.push({ ...name('chances'), at: [small ? x0 + 11 : x0 + 9, TOP, z1 + 1], down: true, w: 1 });
-    if (finer) { const [from, to, w] = seen.finer, text = word('mind.labels.finer', { word: told(finer.word) }), half = (text.length * 3.55 + 7) / px; out.push({ id: 'finer', text, on: true, at: [Math.max(x0 + half, Math.min(x1 - half, mix(x0, x1, (from + to) / 2))), TOP, z0 - (small ? 4.1 : 3.7)], w: at && at !== 'throw' ? 0 : w }); }
+    if (finer) { const [from, to, w] = seen.finer, text = word('mind.labels.finer', { word: told(finer.word) }), half = (text.length * 3.55 + 7) / px; out.push({ id: 'finer', text, on: true, at: [Math.max(x0 + half, Math.min(x1 - half, mix(x0, x1, (from + to) / 2))), TOP, z0 - (small ? 3.5 : 3.7)], w: at && at !== 'throw' ? 0 : w }); }
     out.push({ ...name('drop'), is: 'does', do: throws, at: [lay.ball[0] - (small ? 1.5 : 0), TOP, z1 + 1], down: true, w: 1 });
     out.push({ ...name('next'), at: [fx, TOP, fz - TILE[2] / 2], w: small || at ? 0 : 1 });
     return out;
@@ -56,15 +56,17 @@ export function createNames(now, { stage, tiles, looks, middle, piece, turn, cov
     if (near[0] < 12 / px) return look(near[1]);
     if (first(o, dir, [standBox()])) { const b = standBox(); return { ...named('ball', v), boxes: [[b[0], b[1], b[2], b[2] + 0.5, b[4], b[5]]], proud: 0.1, act: { do: throws } }; }
     if (first(o, dir, [stripBox()])) { const w = landsOn(seen.chances, Math.max(0, Math.min(0.999999, (onLevel(o, dir, TOP + DEEP)[0] - lay.strip[0]) / (lay.strip[1] - lay.strip[0])))), box = piece(w); return { ...named('chances', v, 'piece', { word: told(w), n: ofHundred(chances[w]) }), boxes: box ? [box] : [], proud: 0.15, act: { do: () => say(w) } }; }
-    if (first(o, dir, [tileBox(BACK)])) return { ...named('next', v), boxes: [tileBox(BACK)], proud: 0.05, act: null };
+    if (first(o, dir, [tileBox(BACK)])) return { ...named('next', v), boxes: [tileBox(BACK)], whole: ending(), proud: 0.05, act: null };
     return null;
   }
+  /* the free place, and before it the words it comes after: alone it is only an empty place */
+  const ending = () => [BACK, LAST, LAST - 1, LAST - 2].map(i => tileBox(i));
   /* the named parts, to be looked at from nearer: name is the label's */
   function spots() {
     const { row, lay } = now();
     if (!lay) return [];
     const ends = [0, LAST].map(i => footOf(lay, i)), mid = boxes => [0, 1, 2].map(k => (Math.min(...boxes.map(b => b[k * 2])) + Math.max(...boxes.map(b => b[k * 2 + 1]))) / 2), of = (key, boxes) => ({ id: key, name: key, boxes, at: mid(boxes), entire: true });
-    return [of('words', row.map((_, i) => tileBox(i))), of('looks', [[ends[0][0], Math.max(ends[1][0], footOf(lay, 4)[0]), TOP, lay.high, ends[0][2] - 1, ends[1][2] + 1]]), { ...of('chances', [stripBox(), standBox()]), as: ['ball'], name: ['chances', 'drop', 'finer'] }, of('next', [tileBox(BACK)])];
+    return [of('words', row.map((_, i) => tileBox(i))), of('looks', [[ends[0][0], Math.max(ends[1][0], footOf(lay, 4)[0]), TOP, lay.high, ends[0][2] - 1, ends[1][2] + 1]]), { ...of('chances', [stripBox(), standBox()]), as: ['ball'], name: ['chances', 'drop', 'finer'] }, of('next', ending())];
   }
   return { telling, labels, pick, spots };
 }
