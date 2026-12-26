@@ -180,6 +180,7 @@ export default {
   follow: {
     heat: { start: 'Follow the heat', stop: 'Let it go', now: 'following the heat', least: 'little', most: 'most' }
   },
+  keys: { met: 'done', unmet: 'not yet', changed: 'changed' },   // said, never shown
   frame: {
     elsewhere: 'Somewhere else',
     partly: '≈ partly guessed',
@@ -317,7 +318,7 @@ export default {
     made: 'How it is made',
     read: 'Read about it',
     whole: 'The whole {layer}',
-    back: 'Back to the {layer}', asked: 'Back to the question',
+    back: 'Back to the {layer}', backWhole: 'Back to the stack', asked: 'Back to the question',
     hint: 'Click to look closer',
     hintName: 'Click its name to look closer'
   },

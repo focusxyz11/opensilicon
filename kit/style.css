@@ -325,7 +325,8 @@ body.carried :is(.caption, .names, .big-ask, .foot, .link, .spine-take) { opacit
 .judge:hover { text-decoration: underline; text-underline-offset: 3px; }
 .judge:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .run { appearance: none; width: 100%; border: 0; background: none; padding: 2px 0 3px; font: inherit; font-size: 13px; color: var(--quiet); text-align: left; cursor: pointer; border-radius: 4px; }
-.run b { font-weight: 400; white-space: nowrap; }
+.run b { font-weight: 400; white-space: nowrap; } .run[aria-disabled=true] { cursor: default; }
+.voice { position: absolute; top: -200px; width: 300px; height: 20px; overflow: hidden; }  /* heard, not seen (kit/keys.js) */
 .run output { text-align: right; }
 .run i { grid-column: 1 / -1; height: 3px; margin-top: 1px; border-radius: 1.5px; background: color-mix(in srgb, var(--ink) 30%, transparent); transform-origin: 100% 50%; transition: scale 0.18s ease-out, background 0.2s; }
 /* the mark of the dare: where the line has to get to; reached, it fills */
@@ -414,7 +415,7 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .grip { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; cursor: ns-resize; touch-action: none; visibility: hidden; } .grip[data-way=floor] { cursor: grab; } .grip.held { cursor: grabbing; }
 .grip::before { content: ''; position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; }
 .grip::after { content: '↕'; position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; box-sizing: border-box; border: 2.5px solid var(--paper); border-radius: 50%; background: var(--accent); color: var(--paper); font: 600 16px/22px Inter, system-ui, sans-serif; text-align: center; transition: scale 0.16s; }
-.grip[data-way=floor]::after { content: '↔'; } .grip:hover::after, .grip.held::after { scale: 1.16; }
+.grip[data-way=floor]::after { content: '↔'; } .grip:hover::after, .grip.held::after, .grip.lit::after { scale: 1.16; } .grip.lit::after { outline: 2px solid var(--accent); outline-offset: 2px; }
 .grip span { position: absolute; left: 26px; top: -12px; padding: 1px 7px 2px; border-radius: 4px; background: var(--paper); font: 600 14px/20px Inter, system-ui, sans-serif; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.16s; } .grip.held span { opacity: 1; } .grip.left span { left: auto; right: 26px; }
 
 /* the big question that stands over the picture, as itself */
