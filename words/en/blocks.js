@@ -11,12 +11,12 @@ export default {
       lead: 'Fetch two numbers, add them, put one back. Adding is the cheap part.',
       body: [
         'Nobody walks to the warehouse for every screw: a box of them stands on the workbench. A block is that workbench, [[an adder|adder]] with a little [[memory]] beside it.',
-        'A number from the warehouse, outside the chip, costs as much energy as {dram} adds. From here, by [[the road|road]], it is about {sram}: far less, and still much more than the work.',
+        'A number from the warehouse, outside the chip, costs as much energy as {dram} adds. From the memory beside it, by [[this short road|road]], it is about {sram}: far less, and still much more than the work.',
         'But a number is not used up like a screw. Every answer needs the same numbers of the mind. So let each run past a second adder. With sixteen at one memory, and enough answers for all, a sum takes {adderSame} of the energy it takes with one.',
-        'With a single answer, though, only the first adder has any use for it. With one more than there are adders, the memory is read again just for that one. Waiting now, on average: {idleNow}.',
-        "And today's whole machine? Most of its energy goes into the long road from outside, and waiting with everything switched on. Only when many answers share that road does this block count. With {answers}, its sums and their fetching are {blockPart} of the energy of a word, and with sixteen adders at each memory {blockThen}."
+        'With a single answer, though, only the first adder has any use for it. And with seventeen answers for sixteen adders, the memory is read again for the last one alone. Adders with no answer to serve now, on average: {idleNow}.',
+        "And today's whole machine? Most of its energy goes into the long road from outside, and waiting with everything switched on. Only when many answers share that road does this block count. As it is built, its sums and their fetching take {blockPart} of a word’s energy with {answers}, and {blockMost} with as many answers as fit. Sixteen adders at each memory would cut those {blockMost} to {blockBest}."
       ],
-      turn: 'Put eight adders at one memory, now {serves}, and then ask for more and more: {answers}. When does nobody wait?',
+      turn: 'Put more adders at one memory, now {serves}. Then ask for more answers, now {answers}. When does nobody wait?',
       asks: [
         'What is an adder made of?',
         'Where does the energy go?'
@@ -31,7 +31,7 @@ export default {
         '[[Logic|logic]] does the work, and its shape is fixed on the day the chip is made. [[Memory|memory]] holds what may still change, the program too. So the same chip can do something new tomorrow.',
         'Every core has memory of its own, because a number costs more the further it comes.'
       ],
-      turn: 'Point at blocks, then at the edge. What would you change in this city?',
+      turn: 'Point at a few blocks. Which kind is there most of? What would you change in this city?',
       asks: [
         'What does one block do?',
         'Why not put everything close together?'
@@ -43,7 +43,7 @@ export default {
       name: 'The adder at work',
       lead: 'Click a digit. The carry runs from step to step; the answer waits.',
       body: [
-        'One number stands over [[the other|digit]], [[the answer|answer]] under them. A switch is only on or off, so there are only two digits, 1 (blue) and 0. One and one is too much for its place, and [[a one is carried|carry]] to the next.',
+        '[[One number stands over the other|digit]], [[the answer|answer]] under them. A switch is only on or off, so there are only two digits, 1 (blue) and 0, and each place is worth twice the one at its right. One and one is too much for its place, and [[a one is carried|carry]] to the next.',
         'Until the carry has come by, the answer is wrong, and looks like any other number. That is why a chip has a clock: nobody may look before it ticks.'
       ],
       turn: 'Find two numbers where one carry runs through every digit. Then lower the voltage, now {supply}.',
@@ -56,12 +56,12 @@ export default {
     },
     idea: {
       name: 'Which of the two waits?',
-      lead: 'Click lanes and adders, on and off, until neither has to wait.',
+      lead: 'Click lanes and adders. Get many sums done, and let neither wait.',
       body: [
         'Numbers or [[adders]]: whichever is fewer sets the pace. The other waits.',
         'They come in gusts, a row at a time, so there is [[a waiting room|room]]: memory on the chip. When it is full, [[the road|lanes]] stops.'
       ],
-      turn: 'Can it be done at all?',
+      turn: 'With one lane and one adder hardly anyone waits, and hardly anything gets done. How many sums a beat can you have before the waiting begins?',
       asks: ['Where does the whole machine wait like this?'],
       keeps: 'Whatever comes is used, or waits.',
       guess: 'The gusts, the size of the room, one beat for a sum.'
@@ -71,12 +71,12 @@ export default {
     heat: {
       real: {
         name: 'Where the energy goes',
-        lead: 'Numbers from outside, of every 100 that are added: {far}. Pull that.',
+        lead: 'The deeper, the hotter. Fetch more from outside the chip: where does the heat go?',
         body: [
-          'The job: fetch a number, add it, and again. With {far} in every 100 from outside, the adding makes {adds} of the heat, [[memory]] on the chip {near}, and the trips outside {away}.',
+          'This is another, plainer job: fetch a number, add it, and again. With {far} in every 100 from outside, the adding makes {adds} of the heat, [[memory]] on the chip {near}, and the trips outside {away}.',
           'Memory and [[logic]] are kept apart, so this is mostly a machine for moving numbers.'
         ],
-        turn: 'Pull them down to 0. Is adding the biggest part now?',
+        turn: 'Pull the numbers from outside, now {far}, down to 0. Is adding the biggest part then?',
         asks: [
           'Why does distance cost so much?',
           'Must every sum be exact?'
@@ -107,15 +107,16 @@ export default {
     other: 'the other: {n}',
     answer: 'the answer: {n}',
     carry: 'the carry',
-    room: 'waiting room',
-    adders: 'adders'
+    adders: 'adders',
+    heat: { memory: 'memory: {near} of the heat', logic: 'logic: {adds}', away: 'trips outside: {away}' }
   },
   waiting: {
-    set: 'Lanes: {come}, adders: {adders} · {waits}',
-    adders: 'the adders wait {idle} of the time',
-    road: 'the road waits {stopped} of the time',
-    both: 'the adders wait {idle} of the time, the road {stopped}',
-    little: 'hardly a wait: adders {idle}, road {stopped}'
+    adders: 'the adders wait for numbers',
+    road: 'the road waits for adders',
+    both: 'now one waits, now the other',
+    little: 'hardly a wait',
+    at: { road: 'the road, stopped {much}', room: 'waiting room', adders: 'adders, idle {much}', out: '{much} sums a beat' },
+    near: { road: '{much} stopped', room: 'waiting', adders: '{much} idle', out: '{much} sums' }
   },
   adding: {
     still: '{a} + {b} · the answer still reads {sum}',

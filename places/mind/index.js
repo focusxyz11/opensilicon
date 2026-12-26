@@ -76,7 +76,7 @@ export function createMind(stage, kit) {
   const middle = w => { let a = 0; for (let k = 0; k < w; k++) a += seen.chances[k]; const [x0, x1] = lay.strip; return [x0 + a * (x1 - x0), x0 + (a + seen.chances[w]) * (x1 - x0)]; };
   const piece = w => { const [a, b] = middle(w), g = Math.min(GAP, (b - a) * 0.2) / 2; return b - a > 0.012 ? [a + g, b - g, TOP + 0.05, TOP + 0.05 + DEEP * Math.min(1, 0.35 + (b - a) * 0.4) * mix(0.02, 1, seen.up[w]), lay.strip[2], lay.strip[3]] : null; };
 
-  function update({ zoom, level, dt, still, held, into = 1, size = [1440, 900], unit = 800, room = [0, 0, ...size], small: phone = false, away = 0, wider = 1, close = null, set = {} }) {
+  function update({ zoom, level, dt, still, held, into = 1, size = [1440, 900], unit = 800, room = [0, 0, ...size], small: phone = false, wider = 1, close = null, set = {} }) {
     group.visible = zoom < -0.22;
     if (!group.visible) { if (begun) { begin(); begun = false; } daring = set.daring ?? 1; bits = set.bits ?? 16; return null; }
     if (!begun) { begun = true; daring = set.daring ?? 1; bits = set.bits ?? 16; begin(); }
@@ -135,9 +135,7 @@ export function createMind(stage, kit) {
     tables.forEach(t => { t.own.visible = t === table; });
 
     /* the table fills the room the words leave, which is measured already, so it is made no wider for them */
-    /* beside the page the room keeps a place for names at the right, and here none stands there */
-    const [x0, y0, x1, y1] = room, more = small ? 0 : 110 * away * smooth(0.6, 0.4, y0 / size[1]);
-    const v = view(lay, [x0, y0, x1 + more, small ? lowest(y1, size[1], away) : y1], { size, unit, above: small ? 20 : 34, under: small ? 34 : 40, most: small ? 1e4 : size[0] * 0.7 });
+    const [x0, y0, x1, y1] = room, v = view(lay, [x0, y0, x1, small ? lowest(y1, size[1], away) : y1], { size, unit, above: small ? 20 : 34, under: small ? 34 : 40, most: small ? 1e4 : size[0] * 0.7 });
     px = v.px; high = v.box[1];
     return { by: 1, span: v.span / wider, center: v.center, tilt: v.tilt, turn: v.turn, aside: v.aside, alone: true, bent: true, turns: 0.3 };
   }
@@ -151,7 +149,7 @@ export function createMind(stage, kit) {
     return find(o, d, v);
   }
   const place = {
-    group, update, telling, labels, pick, spots, grab() { mine = true; return null; }, turn, cover, say, draw: throws, bars: () => [], holds: zoom => zoom < -0.22,
+    group, update, telling, labels, pick, spots, grab() { mine = true; return null; }, turn, cover, say, beside: 34, draw: throws, bars: () => [], holds: zoom => zoom < -0.22,
     now: () => ({ row: row.map(w => WORDS[w]), covered: [...covered], looks: mind.looks, chances, finer: finer && { ...finer, word: WORDS[finer.word] }, step: id() ?? null, mine, px }),
     /* for the look check: these words, and a ball that falls at u and is `at` seconds on its way; without it, nothing moves */
     show(words, { at = null, falls: f = 0.5, hides = [] } = {}) { begin(words ?? FIRST); hides.forEach(i => { covered[i] = true; }); think(); lays(); mine = true; if (at !== null) { step = 0; u = f; since = 0; let left = at; while (step >= 0 && left > STEPS[step][1]) { left -= STEPS[step][1]; next(); } since = left; } }

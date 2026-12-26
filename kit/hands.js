@@ -93,6 +93,7 @@ export function hands(id, first, dial) {
     for (const k of ['pointerup', 'pointercancel']) c.addEventListener(k, () => { held = null; mine = false; c.style.cursor = 'grab'; again(); });
     c.addEventListener('pointerleave', () => { if (over && !held) { over = null; again(); } });
     c.addEventListener('blur', again);
+    c.addEventListener('focus', () => { if (c.matches(':focus-visible')) { keyed = true; again(); } });   // by keyboard one sees at once which of them the arrows move
     c.addEventListener('keydown', e => {
       const d = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
       if (!things.length || (!d && e.key !== 'Enter' && e.key !== ' ')) return;

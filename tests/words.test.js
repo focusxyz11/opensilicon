@@ -102,8 +102,8 @@ test('behind everything a page says of its sources stand facts that can be opene
   for (const ids of Object.values(BEHIND)) for (const id of ids) assert.ok(FACTS.some(f => f.id === id), id);
 });
 
-test('what sixteen adders at one memory would do for a whole word: nothing for one answer, much for many', () => {
+test('what the sums and their fetching are of a whole word: nothing for one answer, much for many, and far less with sixteen adders at one memory', () => {
   const at = answers => Object.assign({}, ...groupsAt({ supply: 1.05, answers, heat: 3, alive: 3, passes: true, reads: 1 })), n = t => (/less/.test(t) ? 0 : parseFloat(t));
-  assert.deepEqual([at(1).blockPart, at(1).blockThen], ['less than 1%', 'less than 1%']);
-  assert.ok(n(at(95).blockPart) > 20 && n(at(95).blockThen) < n(at(95).blockPart) / 2);
+  assert.equal(at(1).blockPart, 'less than 1%');
+  assert.ok(n(at(95).blockPart) > 20 && at(1).blockMost === at(95).blockPart && n(at(1).blockBest) < n(at(1).blockMost) / 2);
 });
