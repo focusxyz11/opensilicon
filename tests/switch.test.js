@@ -77,6 +77,7 @@ test('the electrons obey the law: many cross a low hill, almost none a high one'
   assert.ok(on > 100, `a gate fully on lets a stream across (${on})`);
   assert.ok(weak < on / 3, `at 1.05 V far fewer cross (${weak} against ${on})`);
   assert.ok(off <= 3, `with the gate off almost none do (${off})`);
+  for (const push of [0.6, 0.4, 0.2]) assert.ok(Math.abs(crossed(hillAt(1, push)) / on - push) < 0.1, `at a push of ${push} about that share gets across`);
   assert.equal(hillAt(0, 1), HILL_OFF); assert.ok(Math.abs(hillAt(1, 1) - HILL_ON) < 1e-9);
   assert.equal(pushAt(1.8, 0.598), 1); assert.equal(pushAt(0.5, 0.598), 0);
 });

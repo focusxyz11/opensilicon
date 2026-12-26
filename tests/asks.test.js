@@ -1,0 +1,45 @@
+/* What a thing raises, and the way into a question and out of it (kit/closer.js, kit/hands.js, kit/question.js), in a real browser; where there is none it is skipped. */
+
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { serve } from './serve.mjs';
+import { open } from './screen.mjs';
+import { word } from '../words/index.js';
+
+const browser = await open().catch(() => null), skip = browser ? false : 'no browser here', LONG = { timeout: 60000 };
+after(() => browser?.close());
+
+test('a thing keeps its question however low the window is; what it asks for is done by a click on it; whoever goes on from a question sees no other story on the way', { skip }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 1100, height: 700 } }), wrong = [], until = (is, x) => page.waitForFunction(is, x, LONG);
+  page.on('pageerror', e => wrong.push(e.message));
+  try {
+    await page.goto(`${server.url}#machine-stack.cooler`); await until(() => window.__lab?.ready);
+    await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+    const near = () => until(() => +document.querySelector('.closer').style.opacity > 0.95), asks = () => page.evaluate(() => document.querySelector('.asks-big')?.textContent);
+    await near(); await page.waitForTimeout(400); assert.equal(await asks(), word('questions.geometry.ask'), 'the cooler');
+    await page.evaluate(() => window.__lab.be('machine/real.cooler')); await near(); await until(() => document.querySelector('.closer .try.can'));
+    const says = await page.textContent('.closer .do');
+    await page.click('.closer .try', { position: { x: 5, y: 5 } }); await until(t => document.querySelector('.closer .do').textContent !== t && !document.querySelector('.try.can'), says);
+    await page.click('.asks-big'); await until(() => window.__lab.dials.value('ask') === 1 && document.querySelector('.ask-ways button'));
+    await page.evaluate(() => { window.__most = 0; });
+    await page.evaluate(() => { const b = [...document.querySelectorAll('.ask-ways div:first-child button')].find(b => /Package/.test(b.textContent)); window.__watch = setInterval(() => { if (window.__lab.dials.target('up') === 1 && window.__lab.dials.value('ask') === 0) return clearInterval(window.__watch); window.__most = Math.max(window.__most, window.__lab.dials.value('ask') < 0.9 && window.__lab.dials.value('ask') > 0 ? +document.querySelector('.closer').style.opacity + +document.querySelector('.big-ask').style.opacity : 0); }, 20); b.click(); });
+    await until(() => !window.__lab.question.now() && window.__lab.dials.value('ask') === 0);
+    assert.ok(await page.evaluate(() => window.__most) < 0.06, 'nothing of the place that is left comes up again');
+    assert.deepEqual(wrong, []);
+  } finally { await page.close(); server.close(); }
+});
+
+test('a finger on nothing scrolls the page of a question, and one on a knob holds that', { skip }, async () => {
+  const server = await serve(), context = await browser.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true }), page = await context.newPage();
+  try {
+    await page.goto(`${server.url}#ask-efficiency`); await page.waitForFunction(() => window.__lab?.ready && window.__lab.dials.value('ask') === 1 && document.querySelector('.ask-reads b'), null, LONG);
+    await page.evaluate(() => { window.__lab.stage.render = () => {}; }); await page.waitForTimeout(700);
+    const touch = await context.newCDPSession(page), box = await page.evaluate(() => { const r = document.querySelector('.ask-picture').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; });
+    const swipe = async (x, y, by) => { await page.evaluate(() => { document.querySelector('.ask-page').scrollTop = 0; }); const send = (type, at) => touch.send('Input.dispatchTouchEvent', { type, touchPoints: at === null ? [] : [{ x, y: y + at }] }); await send('touchStart', 0); for (let i = 1; i <= 8; i++) { await send('touchMove', by * i / 8); await page.waitForTimeout(25); } await send('touchEnd', null); await page.waitForTimeout(400); return page.evaluate(() => [document.querySelector('.ask-page').scrollTop, document.querySelector('.ask-reads').textContent]); };
+    const was = await page.evaluate(() => document.querySelector('.ask-reads').textContent), free = await swipe(box[0] + 30, box[1] + 40, -140);
+    assert.ok(free[0] > 40, 'the page scrolls'); assert.equal(free[1], was, 'and nothing in the picture moves');
+    /* the end of the line, at the right: it is found by looking for what the finger takes */
+    let held = null; for (let y = box[1] + 60; y < box[1] + box[3] && !held; y += 16) { const now = await swipe(box[0] + box[2] - 44, y, -60); if (now[0] === 0 && now[1] !== was) held = now; }
+    assert.ok(held, 'a knob is held up and down, and the page stays');
+  } finally { await context.close(); server.close(); }
+});
