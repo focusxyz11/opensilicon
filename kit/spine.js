@@ -19,8 +19,8 @@ export function createSpine(host, { onGo, onHome, onOver }) {
   root.setAttribute('aria-label', word('lab.frame.spine'));
   for (const b of [home, held]) b.type = 'button';
   home.addEventListener('click', onHome);
-  let heldAt = 0, moved = -1e4;   // moved: when the names last went somewhere: while they do, and a moment after, a press is meant for one that is not there any more
-  const rests = () => performance.now() - moved > 250;
+  let heldAt = 0, stood = [];   // stood: where the names were in the last moments, [when, their heights]. While they move, a press is meant for the one that was seen under it, not for the next that has come there
+  const meant = (e, i) => { const now = performance.now(), then = stood.findLast(([at]) => now - at > 220) ?? stood[0], y = e.clientY - host.getBoundingClientRect().top; return e.detail && then && Math.abs(then[1][i] - names[i].y) > 2 ? then[1].reduce((a, v, k) => (Math.abs(v - y) < Math.abs(then[1][a] - y) - 1 ? k : a), i) : i; };
   held.addEventListener('click', () => onGo(heldAt));
   const names = LAYERS.map((p, i) => {
     const b = el('button', 'spine-name'), take = el('button', 'spine-take'), much = el('b'), of = el('span');
@@ -28,7 +28,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
     take.tabIndex = -1;
     take.append(much, of);
     b.append(el('i'), el('b', '', word(`${p.id}.rail`)));
-    for (const x of [b, take]) { x.addEventListener('click', e => { if (e.detail) x.blur(); if (rests() || !e.detail) onGo(i); }); for (const [e, on] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]]) x.addEventListener(e, () => onOver(on ? i : null)); }
+    for (const x of [b, take]) { x.addEventListener('click', e => { if (e.detail) x.blur(); onGo(meant(e, i)); }); for (const [e, on] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]]) x.addEventListener(e, () => onOver(on ? i : null)); }
     /* from the lab to where things are made, and back, each name goes to its own place (kit/style.css, "flight") */
     b.style.viewTransitionName = `layer-${i}`; take.style.viewTransitionName = `take-${i}`; take.style.viewTransitionClass = 'words';
     root.append(b, take);
@@ -39,7 +39,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
   /* a finger on the list of a narrow page: the layer it lies at, or null */
   let held_ = null, listed = 0, rows = { top: 0, row: 1, on: false };
   const under = e => Math.max(0, Math.min(names.length - 1, Math.round((e.clientY - rows.top) / rows.row)));
-  root.addEventListener('pointerdown', e => { if (!rows.on || !rests() || !e.target.closest('.spine-name')) return; held_ = under(e); root.setPointerCapture(e.pointerId); });
+  root.addEventListener('pointerdown', e => { if (!rows.on || !e.target.closest('.spine-name')) return; held_ = under(e); root.setPointerCapture(e.pointerId); });
   root.addEventListener('pointermove', e => { if (held_ !== null) held_ = e.clientX > 220 ? -1 : under(e); });
   for (const ev of ['pointerup', 'pointercancel']) root.addEventListener(ev, e => { if (held_ === null) return; const to = held_; held_ = null; if (ev === 'pointerup' && to >= 0) { listed = performance.now(); onGo(to); } });
   root.addEventListener('click', e => { if (performance.now() - listed < 500) e.stopPropagation(); }, { capture: true });   // the click that comes after it has been answered
@@ -82,7 +82,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
         if (n.tall !== tall) { n.tall = tall; n.b.style.height = `${tall}px`; }
         const [l, r] = ends?.[i] ?? [[0, 0], [0, 0]], x = mix(l[0] - (small ? 8 : 22) - n.wide, left, gathered), y = mix(l[1] - 4, top + i * row, gathered), seen = column === null ? 0 : Math.max(0, 1 - gathered * 2.4);
         tell(n, takes[i], takes[i].new); n.take.classList.toggle('old', !!takes[i].old); wordOf(i, problem, takes[i].new); n.b.classList.toggle('mine', !!takes[i].mine); for (const e of [n.b, n.take]) { e.classList.toggle('odd', !!odd?.includes(i)); e.classList.toggle('open', !!seen_ && !seen_.includes(i)); }
-        if (Math.abs(y - (n.y ?? y)) > 1.5) moved = performance.now(); n.y = y;
+        n.y = y;
         n.b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateY(-50%) scale(${k.toFixed(3)})`;
         n.b.style.setProperty('--g', gathered.toFixed(3));
         n.b.setAttribute('aria-current', gathered > 0.5 && here === i && !wires ? 'true' : 'false');
@@ -92,6 +92,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
         n.take.style.visibility = seen > 0.02 ? 'visible' : 'hidden';
         n.take.style.transform = `translate(${(column ?? 0).toFixed(1)}px, ${((l[1] + r[1]) / 2).toFixed(1)}px) translateY(-50%)`;
       });
+      { const now = performance.now(); stood = [...stood.filter(([at], k) => now - at < 500 || k === stood.length - 1), [now, names.map(n => n.y)]]; }
       for (const e of [mark, across, home, held]) e.style.opacity = out.toFixed(3);
       mark.style.transform = `translate(${left - 17}px, ${(top + at * row).toFixed(1)}px)`;
       home.inert = gathered < 0.5;

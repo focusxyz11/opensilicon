@@ -35,7 +35,7 @@ export const blend = (a, b, t) => ({ ...a, span: Math.exp(mix(Math.log(a.span), 
    long as the page is open; after that an address is enough */
 export function createTrail({ now, again, address }) {
   const been = [];
-  let i = 0, going = 0;   // going: until when the browser is on its way back. An address that is written meanwhile would keep it here
+  let i = 0, going = 0;   // going: the browser is on its way back, until it says so (popstate), or, if it never does, for so long. An address that is written meanwhile would keep it here, and a second step asked for meanwhile would count from the wrong place and could lead out of the lab
   const say = (how, a = address()) => { try { history[how]({ i }, '', a); } catch { /* a sandboxed page keeps its address */ } };
   say('replaceState');   // the first step too, or nobody could come back to it as it was
   addEventListener('popstate', e => {
@@ -53,7 +53,7 @@ export function createTrail({ now, again, address }) {
     came() { been[i] = now(); been.length = ++i; say('replaceState'); },
     /* where the one before was, or null */
     last: () => (i ? been[i - 1] : null),
-    back() { if (!i || performance.now() < going) return; going = performance.now() + 1000; history.back(); },
+    back() { if (!i || performance.now() < going) return; going = performance.now() + 15000; history.back(); },
     /* the address of where the visitor stands has changed by itself */
     named: a => { if (performance.now() < going) return false; say('replaceState', a); return true; },
     /* whether a changed address is one of these steps, or was typed */

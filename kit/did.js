@@ -30,7 +30,7 @@ export function createDid(onPart, whole = false) {
       strip.setAttribute('aria-label', d.strip);
       const wide = strip.clientWidth || 400, narrow = p => p.ms / most * wide < p.name.length * 6.2 + 8;
       /* the short ones, which have no room for a name, are one piece and have one name together: what takes longest, and the rest */
-      const few = d.parts.filter(p => !p.longest && narrow(p)), sum = k => few.reduce((s, p) => s + p[k], 0), parts = few.length < 2 ? d.parts : [...d.parts.filter(p => !few.includes(p)), { id: 'others', name: word('lab.why.others'), ms: sum('ms'), was: sum('was'), layer: null, longest: false, of: few }];
+      const few = d.parts.filter(p => !p.longest && narrow(p)), sum = k => few.reduce((s, p) => s + p[k], 0), parts = few.length < 2 ? d.parts : [...d.parts.filter(p => !few.includes(p)), { id: 'others', name: word('lab.why.others'), ms: sum('ms'), was: sum('was'), layer: null, longest: false, of: few }].sort((a, b) => (a.longest && narrow(a)) - (b.longest && narrow(b)));   // one whose name stands after the bar is the last in it
       const stop = parts.find(p => p.longest && p.layer) ?? parts.find(p => p.layer);
       strip.replaceChildren(...parts.map(p => {
         const b = old.get(p.id) ?? el('button', 'bit');

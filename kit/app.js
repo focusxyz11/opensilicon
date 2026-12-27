@@ -1058,6 +1058,7 @@ function tick(now) {
   const way = up > 0 && !still ? Math.max(Math.sin(Math.PI * open), Math.abs(Math.sin(Math.PI * deep)) * (open === 1 ? 1 : 0)) : 0;
   document.body.style.setProperty('--said', ((1 - smooth(0.12, 0.6, way) * (1 - Math.min(1, read * 2)))).toFixed(3));
   document.body.style.setProperty('--told', (both && !still && read < 0.01 ? (up > 0.5 ? smooth(0.52, 0.85, up) : 1 - smooth(0.08, 0.42, up)) : 1).toFixed(3));   // and between a plate and what is inside it, the words go with the picture they belong to
+  caption.classList.toggle('goes', way > 0.35 || (both && !still && read < 0.01 && up > 0.25 && up < 0.65));   // words that go are not pressed any more
   const labels = [...(A?.labels ?? []), ...(B?.labels ?? [])];
   /* a name leads to its thing; close to one, only the names of what it touches are left */
   for (const l of labels) {

@@ -359,7 +359,7 @@ export default {
     made: 'Where it is made',
     meets: 'It runs into',
     close: 'Back to the {layer}',
-    home: 'Back to the whole stack',
+    home: 'Back to the stack',
     move: 'Move the picture'
   },
   find: { open: 'Find', placeholder: 'Find a place, a part, a question', none: 'Nothing here by that name yet.' },
