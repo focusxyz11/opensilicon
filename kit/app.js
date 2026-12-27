@@ -685,12 +685,12 @@ function tellStory(dt, { telling, held }) {
 
 /* the page's room for the picture: under the question and over the caption, clear of the names; while reading, its plate.
    At the whole stack the pile stands left of the middle, for the story has its column beside it */
-let floor = 0, lowest_ = 0, foundAt = '', words_ = 0;   // floor: where the picture ends. At one address it only ever gives way: were it to follow every line that comes and goes, the picture would move under the hand that changed them
+let floor = 0, listed_ = 0, lowest_ = 0, foundAt = '', words_ = 0;   // floor: where the picture ends. At one address it only ever gives way: were it to follow every line that comes and goes, the picture would move under the hand that changed them
 const small = () => size[0] <= 900, lying = () => small() && size[1] <= 480 && size[0] > size[1] * 1.3, midOf = open => (small() ? size[0] / 2 : mix(size[0] * 0.385, size[0] / 2, open));
 /* the words at a layer hang from one line, with room under them for what is said once a hand has changed something (kit/did.js): that comes there, and nothing over it moves */
 function hang(H, stands) {
   const high = q => { const e = caption.querySelector(q); return e.hidden ? 0 : e.offsetHeight; }, waits_ = frame.races() && !high('.did'), at = small()
-    ? H - frame.controls() - (high('.did') ? 1 : 10) - (waits_ ? Math.max(0, (H < 760 ? 76 : 87) - high('.lead')) : 0)
+    ? H - frame.controls() - (high('.did') ? 1 : 10) - (waits_ ? Math.max(0, sick() ? 122 - high('.probe') : (H < 760 ? 76 : 87) - high('.lead')) : 0)   // while something is wrong what comes there is what was read, and what a repair did
     : H - 92 - (waits_ ? Math.max(12, 88 - high('.lead') - high('.telling')) : 0), top = Math.round(at - caption.offsetHeight);
   words_ = lying() ? 40 : stands ? Math.min(words_, top) : top;
   document.body.style.setProperty('--words', `${words_}px`); document.body.classList.add('hangs');
@@ -702,9 +702,10 @@ function roomFor(open, { read, ask, plate: cut, sight }) {
   if (!(open === 0 && place === foundAt && !caption.querySelector('.did').hidden)) lowest_ = place === foundAt && stay > 0.5 ? Math.min(lowest_, foot) : foot;   // at the whole stack what a move did is said in the place of other words, and the pile stays; in the first moments the words of the place before may still stand there
   foundAt = place;
   floor = floor ? floor + (lowest_ - floor) * 0.12 : lowest_;
-  const pile = small() ? [84, 44, W - (comes_() ? 30 : 8), floor - 8] : [midOf(0) - W * 0.24, 14, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40, 126, W - 6, floor - 8] : [205, 128, W - 205, floor - 14];
+  listed_ += ((sick() ? 64 : 0) - listed_) * 0.12;   // on a narrow page the names of the layers stand beside the plate while something is wrong (kit/spine.js)
+  const pile = small() ? [84, 44, W - (comes_() ? 30 : 8), floor - 8] : [midOf(0) - W * 0.24, 14, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40 + listed_, 126, W - 6, floor - 8] : [205, 128, W - 205, floor - 14];
   if (!small()) plate[3] = Math.min(plate[3], H - 346);   // room for what is said once a hand has changed something, so that the picture stays where it is under it
-  if (lying()) { pile.splice(0, 4, 92, 40, W * 0.5 - (comes_() ? 24 : 6), H - 8); plate.splice(0, 4, 46, 84, W * 0.5 - 8, floor); }
+  if (lying()) { pile.splice(0, 4, 92, 40, W * 0.5 - (comes_() ? 24 : 6), H - 8); plate.splice(0, 4, 46 + listed_, 84, W * 0.5 - 8, floor); }
   const look = pile.map((v, i) => mix(v, plate[i], open));
   const into = (from, c, by) => { if (!c) return from; const pad = Math.min(c[2] - c[0], c[3] - c[1]) * 0.05; return from.map((v, i) => mix(v, c[i] + (i < 2 ? pad : -pad), by)); };
   return into(into(look, cut, read), sight, ask);

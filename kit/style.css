@@ -179,7 +179,7 @@ body.changing .trouble, body.changing .acts, body.changing .made-as { opacity: 0
 /* something is wrong with a machine: one thing to measure under the name of the layer, and what was read (kit/probe.js) */
 .probe[hidden], .probe [hidden], .now.probing .lead { display: none; } .probe { margin-top: 10px; } .probe p { margin: 0 auto 8px; max-width: 34em; font-size: 17px; line-height: 1.45; text-wrap: balance; } .probe .odd { color: var(--heat-ink, var(--heat)); font-weight: 600; } .probe .probe-did { font-size: 16px; }
 body.ill:not(.near) .control { height: 0; min-height: 0 !important; overflow: hidden; visibility: hidden; }   /* nothing races while one looks; its place is still measured */
- body.ill .spine-take.open b { color: var(--quiet); font-size: 16px; } body.ill .spine .odd b { color: var(--heat); } @media (max-width: 900px) { body.ill .spine-name.odd b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; } } body.ill .spine-name.open { opacity: 0.62; }
+ body.ill .spine-take.open b { color: var(--quiet); font-size: 16px; } body.ill .spine .odd b { color: var(--heat); } body.ill .spine-name.open { opacity: 0.62; }
 body:is(.asked, .asking, .near) .calls { visibility: hidden; }
 .telling { margin: 6px auto 0; font-size: 15.5px; color: var(--quiet); text-wrap: balance; }
 .telling b { font-weight: 600; color: var(--ink); }
@@ -209,7 +209,7 @@ body.stack .label.token { font-size: 15px; padding: 0; }
 /* in another machine: what it has changed */
 .spine-name.new b { color: var(--accent-ink); }
 .spine-name.hot b { color: var(--heat); }
-.spine-name b { font-weight: 400; }
+.spine-name b { font-weight: 400; } .spine-name em { display: none; }
 /* what a hand has changed has a bar before its name: the colour may be needed to say that the problem lies there as well */
 .spine-name b { position: relative; } .spine-name.mine b::before { content: ''; position: absolute; left: calc(-9px + 1px * var(--g, 0)); top: 14%; bottom: 10%; width: 3px; border-radius: 1.5px; background: var(--accent); }
 /* inside a place the names lie on a picture, so each has a piece of paper under it, as every other name on a picture has */
@@ -584,6 +584,9 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body:not(.whole, .fab) .stands { display: inline-flex; justify-content: center; gap: 14px; align-items: baseline; margin-right: 8px; } .level-line:is(.new, .followed) .stands { display: flex !important; margin: 0; } .stands .step { padding: 6px 0; font-size: 13px; } .stands b { margin: 0; }
   body:not(.whole) .spine-name { pointer-events: none !important; touch-action: none; } body:not(.whole) .spine-name i { position: relative; pointer-events: auto; } body:not(.whole) .spine-name i::after { content: ""; position: absolute; inset: -20px -14px; }
   .spine-across { display: none; }
+  /* while something is wrong the names stay beside the picture, each with what was found there under it: at the end of the name at the whole stack, at its beginning at a layer */
+  body.ill .spine-name b { opacity: 1 !important; } body.ill:not(.whole) .spine-name i::after { right: -110px; } body.ill .spine-name b::after, body.ill .stands .step { display: none; }
+  body.ill .spine-name em { display: block; position: absolute; top: calc(100% - 3px * var(--g, 0)); left: calc((1 - var(--g, 0)) * 100%); translate: calc((var(--g, 0) - 1) * 100%); padding: 0 calc(6px * var(--g, 0)); font: 400 calc(12px + 3px * var(--g, 0))/1 Inter, system-ui, sans-serif; color: var(--quiet); } body.ill .spine-name.odd em { color: var(--heat); } body.ill:not(.whole) .spine-name[aria-current=true] { opacity: 1; } body.ill .listing em { font-size: 12px; }
   body.stack .label.token { font-size: 10px; }
   .stop { font-size: 13px; letter-spacing: -0.025em; padding-inline: 0; } @media (max-width: 385px) { .stop { font-size: 12px; letter-spacing: -0.045em; } }
   /* a finger needs some 40 px: what is small has that much round it, as far as nothing else stands there */
