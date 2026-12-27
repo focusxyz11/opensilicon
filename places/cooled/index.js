@@ -122,6 +122,7 @@ export function createCooled(stage, kit, body, meshes) {
         air.setMatrixAt(i, m4.compose(at.set(x, y, CUT + 0.8), none, size.set(1, 1.1, 1).multiplyScalar(Math.max(1e-6, smooth(0, 0.07, u) * smooth(1, 0.93, u)))));
         air.setColorAt(i, c.copy(white).lerp(pale, past * (0.4 + 0.6 * warmth)));
       }
+      airLook.depthWrite = close === 'air';   // only what lies in the depth can stand forward (kit/near.js)
       airLook.opacity = shown * (close && close !== 'air' && close !== 'cooler' ? 0.35 : 0.9);
       spread.material.opacity = shown * (1 - jam) * (0.35 + 0.35 * warmth); spread.visible = spread.material.opacity > 0.01;
       hot.material.color.copy(warm).lerp(deep, jam); hot.material.opacity = shown;
