@@ -46,7 +46,7 @@ export function createNames(made, { crest, floors, slab }) {
   function bars(w) {
     const t = sizesAt(0, made.now);
     return [
-      { from: [SIZE.gatePitch, t.gateTop, -SIZE.rowPitch], to: [2 * SIZE.gatePitch, t.gateTop, -SIZE.rowPitch], text: word('switch.labels.pitch', { size: SIZE.gatePitch }), w: w.real },
+      { from: [0, t.gateTop, SIZE.rowPitch], to: [SIZE.gatePitch, t.gateTop, SIZE.rowPitch], text: word('switch.labels.pitch', { size: SIZE.gatePitch }), w: w.real },
       { from: [-t.half, -7, 0], to: [t.half, -7, 0], text: word('switch.labels.length', { size: Math.round(t.gateLength) }), w: w.cutaway }
     ];
   }

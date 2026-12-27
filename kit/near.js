@@ -10,7 +10,7 @@ const long = b => Math.hypot(b[1] - b[0], b[3] - b[2], b[5] - b[4]);
 const join = (a, b) => a.map((v, i) => (i % 2 ? Math.max(v, b[i]) : Math.min(v, b[i])));
 const away = (b, p) => Math.hypot(...[0, 1, 2].map(k => Math.max(0, b[k * 2] - p[k], p[k] - b[k * 2 + 1])));
 
-/* the piece the view goes to: { box, at, entire }; entire: all of it is to be seen. boxes, rounds: what the thing is made of; at: the point that was meant */
+/* the piece the view goes to: { box, at, entire }; entire: all of it is to be seen, from up to three times as far, or from as many times as it says. boxes, rounds: what the thing is made of; at: the point that was meant */
 export function pieceOf(boxes, rounds, at, entire = false) {
   const all = [...boxes, ...rounds.map(([x, y, z, r]) => [x - r, x + r, y - r, y + r, z - r, z + r])];
   if (!all.length) return { box: at.flatMap(v => [v - 1e-3, v + 1e-3]), at };
@@ -22,7 +22,7 @@ export function pieceOf(boxes, rounds, at, entire = false) {
 export function leanTo(eye, { box, at, entire }, room, W, H, unit) {
   const c = Math.cos(eye.turn), s = Math.abs(Math.sin(eye.turn)), reach = eye.span * 0.5, size = k => { const v = box[k * 2 + 1] - box[k * 2]; return v > eye.span * 1.1 && !entire ? reach : v; };   // what runs on out of the picture is not shown whole
   const [x, y, z] = [size(0), size(1), size(2)], wide = x * Math.abs(c) + z * s, high = (x * s + z * Math.abs(c)) * Math.sin(eye.tilt) + y * Math.cos(eye.tilt);
-  const span = clamp(unit / Math.min((room[2] - room[0]) * 0.66 / Math.max(wide, 1e-9), (room[3] - room[1]) * 0.48 / Math.max(high, 1e-9)), eye.span * 0.24, eye.span * (entire ? 3 : 1.35));
+  const span = clamp(unit / Math.min((room[2] - room[0]) * 0.66 / Math.max(wide, 1e-9), (room[3] - room[1]) * 0.48 / Math.max(high, 1e-9)), eye.span * 0.24, eye.span * (entire === true ? 3 : entire || 1.35));
   /* along a thing that runs on out of the picture the view stays by the point that was meant */
   const center = [0, 1, 2].map(k => { const a = box[k * 2], b = box[k * 2 + 1], half = size(k) / 2; return clamp(at[k], a + half, b - half); });
   return { ...eye, span, center, aside: [(room[0] + room[2]) / 2 / W - 0.5, (room[1] + room[3]) / 2 / H - 0.5] };

@@ -297,7 +297,7 @@ function along_(to) {
   carry.take(close, placeOf([close.piece.box], stage.project, W, H), size, small() ? [W, box[3]] : [box[2], H]);
 }
 /* to a thing: in this picture at once, in another by going there */
-function seek(to) { const { address, id } = splitThing(to); if (address !== here().address) { go(to); return; } trail.step(); if (!closeTo(id)) wanted = { address, id }; }
+function seek(to) { const { address, id } = splitThing(to); if (address !== here().address && !words.leads(address)) { go(to); return; } trail.step(); if (address !== here().address || !closeTo(id)) wanted = { address, id }; }
 /* whether a name stands at this very piece, and not at another of its kind */
 const beside = (at, b) => [0, 1, 2].every(k => { const room = Math.max(b[1] - b[0], b[3] - b[2], b[5] - b[4]) * 0.6; return at[k] > b[k * 2] - room && at[k] < b[k * 2 + 1] + room; });
 /* what lies in the picture, while it stands still (kit/things.js) */
@@ -343,7 +343,7 @@ function closeTo(id, hit = null) {
 function besideStory(cut) {
   const [W, H] = size;
   if (words.isOpen() && cut) return cut;
-  return lying() ? [10, 40, W * 0.5 - 6, H - 20] : small() ? [10, 60, W - 10, H * 0.43] : [92, 96, W - storyWide(W) - 104, H - 70];   // the layers' names have stepped back (kit/style.css)
+  return lying() ? [10, 40, W * 0.5 - 6, H - 20] : small() ? [10, 60, W - 10, H * (H < 760 ? 0.38 : 0.43)] : [92, 96, W - storyWide(W) - 104, H - 70];   // the layers' names have stepped back (kit/style.css)
 }
 const storyWide = W => (W > 1240 ? 430 : 340);
 const came = arrived();
