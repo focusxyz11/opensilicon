@@ -386,6 +386,7 @@ body.reading .levels, body.reading .scale, body.reading .control, .control.none 
 .stop:focus-visible, input[type=range]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .control { position: relative; width: 100%; }
+@media (min-width: 901px) { body:not(.stack) .control { isolation: isolate; } body:not(.stack) .control::before { content: ''; pointer-events: none; position: absolute; z-index: -1; inset: -64px -40px -40px -80px; background: linear-gradient(to right, transparent, color-mix(in srgb, var(--sky) 84%, transparent) 76px); mask-image: linear-gradient(to bottom, transparent, #000 58px calc(100% - 40px), transparent); } }   /* inside a layer the picture goes on under it, as under the caption */
 #frame .control { pointer-events: auto; }   /* all of it answers the pointer, the gaps too */
 /* what is touched stays where it is: under the slider there is room for as many lines as can come, every machine's and the slider's own, and beside the dial a click goes nowhere */
 @media (min-width: 901px) { body:not(.whole, .near) .control.alone { min-height: calc(var(--top) + var(--heads) + var(--lines) * var(--run) + 22px); } }   /* and a slider that races nobody stands where every other one does */
