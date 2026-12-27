@@ -78,14 +78,14 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
     doorOf: i => ({ at: plate(i).door.at, scale: plate(i).door.wide / WIDE }),
     /* what is seen: open 0, the pile, to 1, the plate `at` alone; only: this plate and nothing else. apart: how far the
        pile is pulled apart. frame: how much the frame round a door shows, for it steps back while another thing stands forward. of: for each layer, which machine's plate lies there */
-    show({ open = 0, at = 0, apart = 1, only = null, of = which, frame = 1 }) {
+    show({ open = 0, at = 0, apart = 1, only = null, of = which, frame = 1, leave = 130 }) {
       apartNow = mix(0.3, 1, apart);
       which = of;
       sets.forEach((set, m) => set.forEach((p, i) => {
         if (m && p === sets[0][i]) return;
         p.g.visible = p === plate(i) && (only === null ? open < 0.995 || i === at : i === only);
         if (!p.g.visible) return;
-        p.g.position.set(0, yOf(i) + (only !== null || i === at ? 0 : (i < at ? 130 : -130) * open * open), layers[i].out * far * (1 - open));
+        p.g.position.set(0, yOf(i) + (only !== null || i === at ? 0 : (i < at ? leave : -leave) * open * open), layers[i].out * far * (1 - open));
         p.hot.visible = p.warm > 0.01;
         p.hot.material.opacity = p.warm;
       }));
