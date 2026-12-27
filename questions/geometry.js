@@ -52,9 +52,9 @@ export default {
        what is laid on the lowest sheet goes up. The hand has the whole way up, however large the sheet in it is */
     const split = was && was !== n ? was : 0; if (split) now.big *= Math.sqrt(n / split);
     const tilts = wide ? [0.36, 0.28, 0.235] : [0.8, 0.5, 0.42], deepOf = (k, tilt = tilts[k - 1], big = 1) => (radiusOf(k, WIDEST) * big + WIDE / 2) * tilt * own, bottom = B.y + B.h - foot, lowOf = k => bottom - deepOf(k), topOf = k => Math.max(B.y + TALL + 14, B.y + deepOf(k), lowOf(k) - (k - 1) * 124);
-    const peak = Math.max(topOf(MOST), 6 + deepOf(n, tilts[MOST - 1], now.big)), stops = [lowOf(1), clamp(topOf(2), peak + 0.2 * (lowOf(1) - peak), peak + 0.7 * (lowOf(1) - peak)), peak], along = y => (y > stops[1] ? (stops[0] - y) / (stops[0] - stops[1]) : 1 + (stops[1] - y) / (stops[1] - peak));
+    const stopsAt = big => { const all = lowOf(1), up = Math.max(topOf(MOST), 6 + deepOf(n, tilts[MOST - 1], big)); return [all, clamp(topOf(2), up + 0.3 * (all - up), up + 0.7 * (all - up)), up]; }, stops = stopsAt(now.big), peak = stops[MOST - 1], along = y => (y > stops[1] ? (stops[0] - y) / (stops[0] - stops[1]) : 1 + (stops[1] - y) / (stops[1] - peak));
     if (held) { const u = clamp(along(st.lift), 0, 2), k = Math.floor(Math.min(u, 1.999)); now.high = st.lift; now.tilt = mix(tilts[k], tilts[k + 1], u - k); rest = { ...now }; letGo++; }
-    else { if (split && !rest) { rest = { ...now }; letGo++; } now = { big: settle(h, 'big', 1), high: settle(h, 'high', topOf(n)), tilt: settle(h, 'tilt', tilts[n - 1]) }; rest = null; }
+    else { if (split && !rest) { rest = { ...now }; letGo++; } now = { big: settle(h, 'big', 1), high: settle(h, 'high', stopsAt(1)[n - 1]), tilt: settle(h, 'tilt', tilts[n - 1]) }; rest = null; }
     const { high, tilt } = now, s = own * now.big, X = x => cx + x * s, waits = cx + WAITS * own, low = bottom - deepOf(n, tilt, now.big);
     const levelOf = l => (o.sheets < 2 ? high : mix(low, high, l / (o.sheets - 1)));
     /* the parts go to their new places, and do not leap there */
