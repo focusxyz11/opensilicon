@@ -3,7 +3,8 @@
    law as the race. It is only put where it can be met; which layers do it is never told, only that there is another one, and whether
    less would do, for every bit more of a change has its price. What a change gives up stands under its slider: what that one says itself (tells), else the measure that got worse the most.
 
-   Changes add up: whoever has met it with more than one layer is asked for twice as much again, as long as the law finds a way there.
+   It says what is reached, then what is asked, and the same at every layer: only where the hand that did it is, it counts as met there.
+   Changes add up: whoever has met it is asked for twice as much again by every further layer, as long as the law finds a way there.
    At another machine it is that machine that has to be twice as good as it was. */
 
 import { MACHINES } from './machines.js';
@@ -60,7 +61,7 @@ function tooFar(id, made, answers, k, v) {
 }
 /* what stands over the race: { text, goal, met, won: whether this change has met it, price }, or null where it cannot be met. moved: what a hand has changed, { road: 10 },
    and by: the layer that is, or the layers; tells: whether it has to say how many answers that work is, for no slider there does; won: the layers by which this visitor has met it already, as `measure.machine.layer`;
-   here: whether what was changed is what the slider in view does: one that nobody has touched has not met anything, and is asked what it can add; before: the machine as it was before the last move, or null:
+   here: whether what was changed is what the slider in view does: one that nobody has touched has not met anything, whatever the machine has reached, and is asked what it can add; before: the machine as it was before the last move, or null:
    where that made it worse this is said first, and the mark shows where it had been */
 export const wonAs = (id, made, layers) => `${id}.${MACHINES[made].id}.${[layers].flat().sort().join('+')}`;
 const HARM = 0.985;
@@ -73,16 +74,12 @@ export function dareAt({ id, made, now, was, moved, by: layers, won, tells, here
     if (a.said !== null && b.said !== null && (m.less ? b.v / a.v : a.v / b.v) < HARM) return { goal: b.v, met: false, won: met, price: null, text: reads(a, b) ? word('lab.dare.little') : word('lab.dare.worse', { was: b.said }) };
   }
   if (!met && here && by.length && !servesAll(now)) { const m = measureOf(id), v = judged(m, now).v, goal = goalOf(id, was); if (m.less ? v <= goal : v >= goal) return { goal, met: false, won: false, price: null, text: word('lab.dare.short', { now: now.written, n }) }; }
-  if (met && !here) {
-    let times = TIMES; while (isMet(id, now, was, times)) times *= 2;
-    const next = times <= Math.min(16, reach(id, made, n)) ? times : 0;
-    return { goal: goalOf(id, was, next || times / 2), met: !next, won: true, price: null, text: next ? word(`lab.dare.on.${id}`, { n: word(`lab.dare.times.${measureOf(id).less ? 'part' : 'of'}.${next}`) }) : word(`lab.dare.far.${id}`, { n: timesOf(id, now, was) }) };
-  }
-  if (met && by.length > 1) {
+  const has = word(`lab.dare.has.${id}`);
+  if (met && (!here || by.length > 1)) {
     let times = TIMES; while (isMet(id, now, was, times * 2)) times *= 2;
-    const next = times * 2 <= Math.min(16, reach(id, made, n)) ? times * 2 : 0;
-    return { goal: goalOf(id, was, next || times), met: !next, won: true, price: pricePaid(id, now, was), text: next ? word(`lab.dare.again.${id}`, { n: word(`lab.dare.times.${measureOf(id).less ? 'part' : 'of'}.${next}`) }) : word(`lab.dare.far.${id}`, { n: timesOf(id, now, was) }) };
+    const next = times * 2 <= Math.min(16, reach(id, made, n)) ? times * 2 : 0, much = t => word(`lab.dare.times.${measureOf(id).less ? 'part' : 'of'}.${t}`);
+    return { goal: goalOf(id, was, next || times), met: here && !next, won: true, price: here ? pricePaid(id, now, was) : null, text: next ? word('lab.dare.next', { has: times === TIMES ? has : word(`lab.dare.on.${id}`, { n: much(times) }), n: much(next) }) : word(`lab.dare.far.${id}`, { n: timesOf(id, now, was) }) };
   }
   const say = !met ? (begun && left && !by.length ? 'elsewhere' : `${tells && n > 1 ? 'asked' : 'ask'}.${id}`) : changes_.length === 1 && tooFar(id, made, n, ...changes_[0]) ? 'less' : left ? 'more' : 'done';
-  return { goal: goalOf(id, was), met, won: met, price: met ? pricePaid(id, now, was) : null, text: word(`lab.dare.${say}`, { n }) };
+  return { goal: goalOf(id, was), met, won: met, price: met ? pricePaid(id, now, was) : null, text: word(`lab.dare.${say}`, { n, has }) };
 }

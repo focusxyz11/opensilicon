@@ -1,11 +1,12 @@
 /* The machine as it stands in a room: a dark box, its lid and one long side off, and in it what eight packages need to be
-   fed, joined and kept cool. One lies bare: from here the way goes down into it. Sizes and the way in: size.js. The
-   boxes: build.js. What is round: round.js. Nothing moves by itself, for nothing you could see does. A cooler can be
-   lifted off, one at a time; while heat is followed each thing has the colour of what it draws (engines/cooling.js). */
+   fed, joined and kept cool. One lies bare: there the way goes down. Sizes and the way in: size.js. The
+   boxes: build.js. What is round: round.js. Nothing moves by itself: nothing you could see does. A cooler can be
+   lifted off, one at a time. The more a package draws than for one answer, the warmer its cooler and the air behind look;
+   while heat is followed each thing has the colour of all it draws (engines/cooling.js). */
 
 import { MM, MODULES, OPEN, OUTLINES, SWITCHES, SUPPLIES, STICKS, BOX, BACK, FRONT, NEAR, FAR, FLOOR, TOP, BOARD, SHELVES, HEART, LOOSE, LYING, SHARE, WAY, ROUND, cooler, own, wayAt, poseIn, roomIn, fitIn, cornersOf, between } from './size.js';
 import { build } from './build.js';
-import { coolerOf } from '../cooled/parts.js';
+import { coolerOf, moreAt, tinge } from '../cooled/parts.js';
 import { createRound } from './round.js';
 import { calm } from '../../kit/boxes.js';
 import { first } from '../../kit/touch.js';
@@ -63,7 +64,7 @@ export function createMachine(stage, kit) {
   body.add(rounds);
 
   /* which cooler is up, how far each is, how far one leans over to see under it; share: how many packages write one word together */
-  let up = -1, lean = 0, level = 0, share = 1, narrow = false, live = {}, warm = 0, long = '', zoomNow = -1, warmed = '', near = null, page; const round_ = { turn: 0, tilt: 0 };   // how far one is led round (ROUND)
+  let up = -1, lean = 0, level = 0, share = 1, narrow = false, live = {}, warm = 0, long = '', zoomNow = -1, warmed = '', more = 0, told = '', near = null, page; const round_ = { turn: 0, tilt: 0 };   // how far one is led round (ROUND)
   const lift = hoods.map(() => 0), risen = i => mix(...LIFT, lean) * (narrow && level > 0.5 ? 0.4 : 1) * smooth(0, 1, lift[i]), raised = (b, i) => [b[0], b[1], b[2] + risen(i), b[3] + risen(i), b[4], b[5]];
   const toggle = i => { up = up === i ? -1 : i; };
   const lit = l => l.map(b => b.map(x => x * MM));
@@ -126,10 +127,12 @@ export function createMachine(stage, kit) {
       const hint = 0.8 * smooth(-0.035, 0, zoom);
       if (hint > 0) { colour.setRGB(...style.sky, THREE.SRGBColorSpace).multiplyScalar(0.42); for (const m of Object.values(looks)) { m.color.lerp(colour, hint); m.userData.side.lerp(colour, hint); m.roughness = mix(m.roughness, 0.95, hint); m.metalness *= 1 - hint; } }
 
-      const each = Math.min(MOST, wait.all * wait.energy), key = `${each.toFixed(0)}|${lift.map(v => v.toFixed(1))}|${hint.toFixed(2)}`;
-      const h = heatsAt(each);
-      if (heat > 0 && key !== warmed) { warmed = key; for (const { m, heats, hood } of meshes) kit.warm(m, i => (heats[i] ? Math.min(1, h[heats[i][0]] * heats[i][1]) * (hood < 0 ? 1 : 1 - lift[hood]) * (1 - hint / 0.8) : 0)); }   // one that is off has nothing to carry away
-      round.update(style, heat, h.air);
+      const each = Math.min(MOST, wait.all * wait.energy / wait.share), off = lift.map(v => v.toFixed(1)), key = `${each.toFixed(0)}|${off}|${hint.toFixed(2)}`, h = heatsAt(each), bare = 1 - hint / 0.8;
+      if (heat > 0 && key !== warmed) { warmed = key; for (const { m, heats, hood } of meshes) kit.warm(m, i => (heats[i] ? Math.min(1, h[heats[i][0]] * heats[i][1]) * (1 - (lift[hood] ?? 0)) * bare : 0)); }   // one that is off carries nothing
+      more += (moreAt(each) - more) * (still ? 1 : 1 - Math.exp(-dt / 0.5));
+      const shows = more * (1 - smooth(0, 0.4, level)) * bare, now = `${shows.toFixed(2)}|${off}`;
+      if (now !== told) { told = now; for (const { m, list, hood } of meshes) if (hood >= 0) tinge(m, list, shows * (1 - lift[hood]), colour); }
+      round.update(style, heat, h.air, shows);
       cut.update({ level, dt, still, watts: each, off: up === HERE, warmth: h.air / 0.42, close: state.close });
       return past ? null : { ...v, span: v.span * MM, center: v.center.map(x => x * MM), by: 1 - smooth(WAY.over, WAY.to, zoom), alone: true, bent: zoom < WAY.from + 0.01 };   // its length stands on it
     },

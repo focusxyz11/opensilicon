@@ -9,6 +9,7 @@ import { view, createAdder, createIdea } from '../places/blocks/adder.js';
 import { createBoxes } from '../kit/boxes.js';
 import * as THREE from '../kit/vendor/three.min.js';
 import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
+import { drive } from '../places/queue/index.js';
 import { createHand } from '../places/queue/hand.js';
 
 const all = [1, 2, 3, 4, 5, 6], at = (come, adders) => runEngine(waiting, { come, adders }), of = (come, adders) => at(come, adders).values;
@@ -61,6 +62,24 @@ test('at every moment of a beat the picture has each pair once, where the course
       if (u === 0.999) assert.equal(inside.length, now.seats.length);
     }
     was = now; now = beat(was, lanes, [2, 3]);
+  }
+});
+
+test('a lane that is jammed fills up and stands; none turns back or runs into the next; and a free road stays as it is', () => {
+  for (const [lanes, by, jammed] of [[[0, 1, 2, 3, 4, 5], [0], true], [[0, 1, 2], [0, 1, 2, 3], false]]) {
+    let was = START, now = beat(was, lanes, by); const at = lanes.map(() => new Map());
+    for (let k = 0; k < 120; k++) {
+      for (let u = 0; u < 1; u += 0.1) {
+        const all = pairs(was, now, u, lanes);
+        for (const l of lanes) {
+          const road = all.filter(p => p.lane === l && p.ahead !== undefined), old = new Map(at[l]);
+          drive(at[l], road, 0.1 * ROWS, jammed ? 1 + now.stopped : 0);
+          const xs = [...at[l].values()]; xs.forEach((x, i) => assert.ok(x > -1e-9 && (!i || x >= xs[i - 1] + 1 - 1e-9))); for (const [r, x] of at[l]) assert.ok(x <= (old.get(r) ?? 1e9) + 1e-9);
+          if (jammed && k > 30) assert.ok(xs.filter(x => x < 5).length >= 4, `lane ${l} in beat ${k}`); if (!jammed) road.forEach(p => assert.ok(Math.abs(at[l].get(p.row) - p.ahead) < 1e-9));
+        }
+      }
+      was = now; now = beat(was, lanes, by);
+    }
   }
 });
 

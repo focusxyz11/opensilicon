@@ -4,7 +4,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { wiring, profileAt, view, HOLDS } from '../places/gate/index.js';
+import { wiring, profileAt, view, HOLDS, SWITCHES } from '../places/gate/index.js';
+import { crossing } from '../places/clear/index.js';
 import { createHand } from '../places/gate/hand.js';
 import { FOV } from '../kit/stage.js';
 import * as THREE from '../kit/vendor/three.min.js';
@@ -92,4 +93,16 @@ test('on a wide page, a low one and a phone the cell, its two rails and the idea
     if (what !== 'idea') assert.ok(wide > (room[2] - room[0]) * 0.48, `${size} at ${level}: the cell is ${wide.toFixed(0)} wide, and is lost in its room`);   // the lower the room, the lower the eye
   }
   assert.equal(place.update({ zoom, level: 0, into: 1, set: { supply: 1.05 } }), null, 'at true size the way holds the camera');
+});
+
+test('at true size its four switches are open to the eye between the wires, the one that is gone into most of all', () => {
+  const { tilt, turn } = view.frames.real, to = [Math.cos(tilt) * Math.sin(turn), Math.sin(tilt), Math.cos(tilt) * Math.cos(turn)], wires = wiring().copper;
+  const hidden = p => wires.some(b => { let t0 = 0, t1 = Infinity; for (const k of [0, 1, 2]) { const a = (b[k * 2] - p[k]) / to[k], c = (b[k * 2 + 1] - p[k]) / to[k]; t0 = Math.max(t0, Math.min(a, c)); t1 = Math.min(t1, Math.max(a, c)); } return t0 < t1; });
+  const open = SWITCHES.map(at => { const [x0, x1, , y, z0, z1] = crossing(at), n = 20; let seen = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (!hidden([x0 + (x1 - x0) * (i + 0.5) / n, y, z0 + (z1 - z0) * (j + 0.5) / n])) seen++; return seen / n ** 2; });
+  assert.equal(open.length, 4); assert.ok(open.every(v => v > 0.5), `they show ${open.map(v => v.toFixed(2))}`);
+});
+
+test('at true size both inputs are off, so what the wires say is what the gate says: its output is on', () => {
+  const c = createCharge({}); for (let i = 0; i < 240; i++) c.step(1 / 60, [0, 0], 1);
+  assert.equal(reads(c.level()), '1'); const [x0, , , , z0] = wiring().copper[4]; assert.ok(x0 > 0 && z0 > 0, 'and the fifth wire is the output, off to the right');
 });

@@ -11,7 +11,7 @@ import fluid, { asInput as built, BUILD, GAIN, idleOf, WORLDS, YEARS } from '../
 import question from '../questions/fluid.js';
 import vote, { asInput, atLeast, FAILS, TRIES, tryOf } from '../engines/vote.js';
 
-const crowd = (n, supplies = 1) => Array.from({ length: n }, (_, j) => Math.floor(j * supplies / n)), says = (n, i = {}, supplies = 1, broken = [1]) => runEngine(vote, { ...asInput(crowd(n, supplies), broken), ...i });
+const crowd = (n, supplies = 1) => Array.from({ length: n }, (_, j) => Math.floor(j * supplies / n)), tryOfAll = (i, visit) => Array.from({ length: TRIES }, (_, t) => tryOf(t, i, visit)), says = (n, i = {}, supplies = 1, broken = [1]) => runEngine(vote, { ...asInput(crowd(n, supplies), broken), ...i });
 
 test('a crowd that votes: by few good parts, by many plain ones with counters that vote, and never by more parts alone', () => {
   assert.ok(Math.abs(atLeast(2, 3, 0.1) - 0.028) < 1e-12);
@@ -34,6 +34,14 @@ test('what the parts have in common no copy mends, and several supplies do', () 
 
 test('two supplies are worse than one: with a half gone, one part more that is wrong is enough; three and more are better', () => {
   const v = n => says(9, { shared: FAILS }, n, []).values.whole; assert.ok(v(2) > v(1) && v(3) < v(1) && v(4) < v(1));
+});
+
+test('the ground says so too: on every second visit the first cut turns more tries wrong than right, each of them where a supply failed', () => {
+  for (const visit of [1, 3, 5, 7]) for (const broken of [[], [1], [7]]) for (const first of [4, 5]) {
+    const i = { part: 0.1, counters: 1, shared: FAILS, broken }, whole = tryOfAll({ ...i, groups: crowd(9) }, visit), cut = tryOfAll({ ...i, groups: Array.from({ length: 9 }, (_, j) => (j < first ? 0 : 1)) }, visit);
+    const wrong = cut.filter((o, t) => o.wrong && !whole[t].wrong), right = cut.filter((o, t) => !o.wrong && whole[t].wrong);
+    assert.ok(wrong.length > right.length && wrong.every(o => o.out[0] || o.out[1]), `visit ${visit}: ${wrong.length} went wrong, ${right.length} came right`);
+  }
 });
 
 test('the tries that are drawn follow the law, and a better part is never wrong where a worse one was right', () => {
