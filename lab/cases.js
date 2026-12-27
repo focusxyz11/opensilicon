@@ -4,33 +4,47 @@
 
    id: what is broken (FAULTS in engines/wrong.js); at: at each layer where something is odd, the thing of its plate that stays lit (places/stack);
    off: where the broken part can be put out of work.
+   made: the step in the factory where such a thing comes from (fab/).
+   pairs: it is not odd whenever one looks: at the layers of `at` the visitor chooses two numbers, and only some of them show it (engines/touch.js, kit/gauges.js).
    REPAIRS: what can be done at a layer, by the part it puts right.
    Their words: words/en/cases.js. To add one: a line here and its words. */
 
 import { FAULTS, brokenBy, mended, wrongAt } from '../engines/wrong.js';
+import { PAIRS, readAt, wiresOf } from '../engines/touch.js';
 import { needOf } from './needs.js';
 import { word } from '../words/index.js';
 
 export const CASES = [
   { id: 'late', who: 'nurse', at: { mind: 'words', blocks: 'one', gate: 'out', switch: 'pull' }, off: ['blocks', 'gate', 'switch'] },
-  { id: 'coarse', who: 'voice', at: { mind: 'words', package: 'memory' }, off: [] }];
+  { id: 'coarse', who: 'voice', at: { mind: 'words', package: 'memory' }, off: [] },
+  { id: 'alarm', who: 'farm', at: { mind: 'next', blocks: 'adder', gate: 'out' }, off: ['blocks', 'gate'], pairs: true, made: 'wire-polish-1' }];
 export const caseOf = id => CASES.find(c => c.id === id) ?? null;
-const REPAIRS = { mind: 'bits', machine: 'air', package: 'joint' }, partOf = c => FAULTS.find(f => f.id === c.id).part;
+const REPAIRS = { mind: 'bits', machine: 'air', package: 'joint' }, partOf = c => (c.pairs ? 'touch' : FAULTS.find(f => f.id === c.id).part);
 const work = c => ({ answers: needOf(c.who).n }), kept = new Map();
-const judge = (c, parts) => { const key = `${c.id} ${parts}`; if (!kept.has(key)) kept.set(key, wrongAt(parts.reduce(mended, brokenBy(c.id)), work(c))); return kept.get(key); };
+const judge = (c, parts) => { const key = `${c.id} ${parts}`; if (!kept.has(key)) kept.set(key, wrongAt(c.pairs ? {} : parts.reduce(mended, brokenBy(c.id)), work(c))); return kept.get(key); };
 
 /* what of it can be seen on the plates before anything is measured (places/plates/mind.js), once these parts were put right: how long the numbers of its mind are */
 export const drawnAt = (id, parts = []) => ({ bits: judge(caseOf(id), parts).down.find(d => d.id === 'bits').now });
 /* what can be repaired at a layer: the part, or null */
 export const repairAt = (id, place) => { const c = caseOf(id); return c.off.includes(place) ? partOf(c) : REPAIRS[place] ?? null; };
+/* two numbers, given to it at a layer: what comes out, { odd, big, wires, says }. The Mind is odd where the call is wrong, the Block where the sum is, the Gate where a wire says what it should not */
+const PAIR = 9, well = (c, parts) => parts.includes(partOf(c));   // 1 and 1: the night she was woken
+export function pairAt(id, place, i = PAIR, parts = []) {
+  const c = caseOf(id); if (!c.pairs || !(place in c.at)) return null;
+  const [a, b] = PAIRS[i], r = readAt(a, b, well(c, parts) ? 0 : 1), odd = place === 'mind' ? r.wolf : r.wrong, how = place !== 'mind' ? (r.wolf ? 'wolf' : odd ? 'luck' : 'fine') : odd ? 'wolf' : r.calls ? 'calls' : 'quiet', say = k => word(`lab.cases.${id}.${place}.${k}`, { a, b, sum: r.sum, reads: r.reads });
+  return { odd, a, b, big: place === 'gate' ? null : say(place === 'mind' ? (r.calls ? 'called' : 'still') : 'gives'), wires: place === 'gate' ? wiresOf(r.reads) : null, says: say(how) };
+}
 /* what is seen where one measures: { odd, says, note }. The machine is measured as it stands there: a worn part stays worn, also when it has no work any more */
 export function seenAt(id, place) {
+  const pair = pairAt(id, place); if (pair) return { ...pair, note: word(`lab.cases.${id}.${place}.note`) };
   const c = caseOf(id), of = Object.fromEntries(judge(c, []).down.map(d => [d.id, d])), odd = Object.values(of).some(d => d.at === place && d.odd), whole = v => String(Math.round(v));
   const fill = { less: `${whole(of.watts.was - of.watts.now)} W`, fills: `${whole(100 * of.bits.now / of.bits.was)}%`, supplies: whole(of.supplies.now), out: `${whole(of.out.now)} °C`, watts: `${whole(of.watts.now)} W`, warm: `${whole(of.warm.now)} °C`, later: `${whole(of.later.now)}%`, behind: `${whole(of.behind.now)} mV` };
   return { odd, says: word(`lab.cases.${odd ? id : 'look'}.${place}${odd ? '.says' : '.fine'}`, fill), note: odd ? word(`lab.cases.${id}.${place}.note`, fill) : word('lab.cases.usual') };
 }
 /* how the machine does after these parts were put right: { met, asks: [{ want, now, ok }] }, as lab/needs.js says it */
 export function complaint(id, parts = []) {
-  const c = caseOf(id), r = judge(c, parts), off = Math.round(r.whole.off.now), met = !r.says.length, a = r.whole.words, quick = judge(c, []).whole.words.now > a.was * 1.05;
+  const c = caseOf(id);
+  if (c.pairs) { const met = well(c, parts), k = met ? 'right' : 'wrong'; return { met, off: 0, asks: ['want', 'never'].map((w, i) => ({ want: word(`lab.cases.${id}.${w}`), now: word(`lab.cases.${id}.${i ? 'none_' : k}`), ok: met || !!i })) }; }
+  const r = judge(c, parts), off = Math.round(r.whole.off.now), met = !r.says.length, a = r.whole.words, quick = judge(c, []).whole.words.now > a.was * 1.05;
   return { met, off, asks: [{ want: word(`lab.cases.${id}.want`), now: met ? word('lab.cases.right') : word('lab.cases.strange', { n: off }), ok: met }, { want: word(`lab.cases.${!quick ? 'fast' : a.now > a.was * 1.05 ? 'quicker' : 'before'}`), now: word('lab.cases.asEver', { v: Math.round(a.now * work(c).answers).toLocaleString('en-US') }), ok: true }] };
 }

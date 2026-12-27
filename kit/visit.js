@@ -51,9 +51,9 @@ export const changesKept = () => { const c = read('sessionStorage', NOW).changes
 /* and for whom it is built: { who, taken, sent: whether they came by a link }, also only on this visit */
 export const keepNeed = need => write('sessionStorage', NOW, { ...read('sessionStorage', NOW), need });
 export const needKept = () => { const n = read('sessionStorage', NOW).need; return n && typeof n.who === 'string' ? { who: n.who, taken: !!n.taken, ...(n.sent && { sent: true }) } : null; };
-/* and what is wrong with whose machine, how far it was looked into (lab/cases.js): { id, taken, left, seen: [layers], tried: [parts] } */
+/* and what is wrong with whose machine, how far it was looked into (lab/cases.js): { id, taken, left, seen: [layers], tried: [parts], pairs: [the numbers that were tried] } */
 export const keepCase = c => write('sessionStorage', NOW, { ...read('sessionStorage', NOW), wrong: c });
-export const caseKept = () => { const c = read('sessionStorage', NOW).wrong; return c && typeof c.id === 'string' ? { id: c.id, taken: !!c.taken, left: !!c.left, seen: list(c.seen, x => typeof x === 'string'), tried: list(c.tried, x => typeof x === 'string') } : null; };
+export const caseKept = () => { const c = read('sessionStorage', NOW).wrong; return c && typeof c.id === 'string' ? { id: c.id, taken: !!c.taken, left: !!c.left, seen: list(c.seen, x => typeof x === 'string'), tried: list(c.tried, x => typeof x === 'string'), pairs: list(c.pairs, x => Number.isInteger(x) && x >= 0 && x < 64) } : null; };
 export const keepUse = use => write('sessionStorage', NOW, { ...read('sessionStorage', NOW), ...use });
 /* as a link says it, and back; null where it says nothing that can be */
 export const written = ({ ways, own, answers, high }) => [own ? 'own' : 'old', ways, answers, high].join('-');

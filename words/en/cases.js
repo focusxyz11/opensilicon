@@ -4,7 +4,7 @@ export default {
   usual: 'as usual', open: 'not looked at', looking: 'Looking …', anywhere: 'Where did it begin? Click a layer, and look.',
   strange: '≈ {n} in 100 are strange', right: 'as they should be', fast: 'as fast as ever', quicker: 'faster than ever', before: 'as fast as before', asEver: '≈ {v} a second',
   done: { none: 'Done, and nothing has changed: {n} words in 100 are still strange. Look at another layer.' },
-  repair: { bits: 'Load the mind anew', air: 'Clean its filters', joint: 'New paste under the cooler', worn: 'Give its work to other adders' },
+  repair: { bits: 'Load the mind anew', air: 'Clean its filters', joint: 'New paste under the cooler', worn: 'Give its work to other adders', touch: 'Give its work to another adder' },
   keeps: 'What each layer would show, and what each repair would do, by the law that judges every machine here.',
   look: {
     mind: { do: 'Ask it the same thing twice', fine: 'The same question, and the same answer.' },
@@ -33,5 +33,16 @@ export default {
     guess: 'That this mind goes wrong as often as another one of about its size did, when its numbers were cut to a quarter. The strange word is drawn more often than it comes.',
     mind: { says: 'The same question, and the same answer, with the same strange word in it.', note: 'same mistake twice' },
     package: { says: '{watts}, {less} less than usual. What it has learned takes only {fills} of its old room.', note: '{less} less' }
+  },
+  alarm: {
+    comes: "The farmer's machine watches her river. Last night it called her out for a flood, and the river was low.", take: 'Look into it', want: 'a call only at a flood', never: 'and one at every flood',
+    right: 'only then', wrong: 'also for nothing', none_: 'none was missed', none: 'Done, and it still calls for nothing. Look at another layer.', sofar: 'right so far',
+    has: 'The farmer sleeps through the nights that are dry.', thanks: 'And wakes for the others.',
+    met: 'Another adder does its work now. Whatever the gauges read, every sum is right.', why: 'But how did two wires come to touch?', made: 'See how they are polished apart',
+    guess: 'That both wires read 1 as soon as one of them is; that one adder decides, that it is this small, and the two gauges are ours. What the machine is, stays as it is.',
+    one: 'one gauge', other: 'the other', pad: 'Two gauges, from 0 to 7 each. Choose what they read.',
+    mind: { do: 'From 5 together on, it should call. Set both gauges.', called: '{a} and {b}: it calls', still: '{a} and {b}: quiet', wolf: 'And together they are only {sum}.', calls: 'And so it should: they are {sum} together.', quiet: 'And so it should be: only {sum} together.', note: 'calls for nothing' },
+    blocks: { do: 'Give its adder two numbers.', gives: '{a} + {b} = {reads}', wolf: 'No, {sum}. So it calls for nothing.', luck: 'No, {sum}. But the call is the same, so nobody would notice.', fine: 'Right.', note: 'some sums wrong' },
+    gate: { do: 'Give it two numbers, and read the four wires of the answer.', wolf: 'The two in the middle say the same. For {sum}, only one of them should.', luck: 'The two in the middle say the same. For {sum}, only one of them should.', fine: 'For {sum}, all four are right.', note: 'two wires touch' }
   }
 };
