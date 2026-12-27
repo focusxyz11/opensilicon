@@ -5,7 +5,7 @@ import { mix, smooth } from '../stack/parts.js';
 import { WORDS, BACK, LAST, landsOn } from '../../engines/next.js';
 import { first, onLevel } from '../../kit/touch.js';
 import { part, word } from '../../words/index.js';
-import { STEP, TILE, TOP, FOOT, DEEP, footOf, nearTo, thick } from './table.js';
+import { STEP, TILE, TOP, FOOT, DEEP, DRAWN, footOf, nearTo, thick } from './table.js';
 
 export function createNames(now, { stage, tiles, looks, middle, piece, turn, cover, throws, say }) {
   const is = w => word(`mind.knows.${WORDS[w]}`), told = w => (WORDS[w] === 'stop' ? word('mind.stop') : word('mind.quoted', { word: is(w) })), ofHundred = c => (c > 0 && c < 0.005 ? word('lab.numbers.lessThanOne') : String(Math.round(c * 100)));
@@ -66,12 +66,14 @@ export function createNames(now, { stage, tiles, looks, middle, piece, turn, cov
      room, half as much again as that line (kit/near.js, leanTo). On a phone two rows are shown about their middle */
   const inTwo = b => { const x = (b[0] + b[1]) / 2; return b[1] - b[0] < 3 * STEP ? [b] : [[b[0], x, ...b.slice(2)], [x, ...b.slice(1)]]; };
   const lineUnder = (boxes, end) => { const [x0, x1, , y1, z0, z1] = boxes.reduce((a, b) => a.map((v, k) => (k % 2 ? Math.max(v, b[k]) : Math.min(v, b[k])))), long = Math.hypot(x1 - x0, y1 - TOP, z1 - z0) / 1.92, x = end === null ? 0 : end - long / 0.66 / 2, z = (z0 + z1) / 2; return [x - long / 2, x + long / 2, -1.2, -1, z - 0.1, z + 0.1]; };
+  /* the strip draws together when it is looked at closely, and is still shown from as far as it was long: this lies under the table, where it began */
+  const farEnd = [-49.6, -49.4, -1.2, -1, 9, 17];
   function spots() {
     const { row, lay } = now();
     if (!lay) return [];
     const ends = [0, LAST].map(i => footOf(lay, i)), mid = boxes => [0, 1, 2].map(k => (Math.min(...boxes.map(b => b[k * 2])) + Math.max(...boxes.map(b => b[k * 2 + 1]))) / 2), of = (key, boxes) => ({ id: key, name: key, boxes, at: mid(boxes), entire: true });
     const from = (key, boxes, end) => { const line = lineUnder(boxes, end); return { ...of(key, [...boxes.flatMap(inTwo), line]), at: [(line[0] + line[1]) / 2, line[2], line[4]], entire: false }; };
-    return [from('words', row.map((_, i) => { const [x0, x1, , ...more] = tileBox(i); return [x0 - 2, x1 + 2, TOP + 0.3, ...more]; }), lay.small ? null : 35), from('looks', [[ends[0][0] - 6, Math.max(ends[1][0], footOf(lay, 4)[0]) + 6, TOP + 0.5, Math.max(6, lay.high), ends[0][2] - 1, ends[1][2] + 1]], lay.small ? null : 34), { ...from('chances', [stripBox(), standBox()], lay.small ? 25.5 : 48), as: ['ball'], name: ['chances', 'drop', 'finer'] }, of('next', ending())];
+    return [from('words', row.map((_, i) => { const [x0, x1, , ...more] = tileBox(i); return [x0 - 2, x1 + 2, TOP + 0.3, ...more]; }), lay.small ? null : 35), from('looks', [[ends[0][0] - 6, Math.max(ends[1][0], footOf(lay, 4)[0]) + 6, TOP + 0.5, Math.max(6, lay.high), ends[0][2] - 1, ends[1][2] + 1]], lay.small ? null : 34), { ...(lay.small ? from('chances', [stripBox(), standBox()], 25.5) : from('chances', [[DRAWN - 0.6, ...stripBox().slice(1)], standBox(), farEnd], 48)), as: ['ball'], name: ['chances', 'drop', 'finer'] }, of('next', ending())];
   }
   return { telling, labels, pick, spots };
 }
