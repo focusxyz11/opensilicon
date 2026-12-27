@@ -60,7 +60,8 @@ export default {
     between: 'The silicon under both and its wires: SemiAnalysis and TechSearch International.',
     edge: 'What the wires take of the edge: our own sum, from a design Alphawave Semi simulated.',
     bumps: 'The large bumps: Xilinx, 2011, for another package.',
-    skin: 'What a thin skin lets through: our own sum, with the wall that Yang, Niimi and Lucovsky measured in 1998.'
+    skin: 'What a thin skin lets through: our own sum, with the wall that Yang, Niimi and Lucovsky measured in 1998.',
+    wear: 'How a switch wears: Kaczer, Grasser and others, 2015. The few chips that make mistakes: Google, 2021.'
   },
   made: {
     yours: 'Yours: {line}, {ways} down.', lent: 'Sent to you: {line}, {ways} down.', other: 'Changed: {line}, {ways} down.',
@@ -102,6 +103,8 @@ export default {
     'charge-in-wires': 'How much of a chip’s charge goes into its wires',
     'leaking-away': 'How much of a chip’s power leaks away',
     'thin-skin': 'How high a wall glass is for an electron',
+    'wear-in-ten-years': 'How much later a switch may open after ten years',
+    'cores-that-err': 'How many machines have a core that gets sums wrong',
     'silicon-field': 'How far silicon lets a voltage reach',
     'sheet-by-length': 'How much more a switch leaks when its gate is shorter',
     'nail-growth': 'How fast a fingernail grows, to compare a switch with',
@@ -197,7 +200,7 @@ export default {
     across: '{size} in view',
     trouble: 'The problem is at the {layer}.',
     held: 'the problem',
-    troubleHere: 'The problem is here.', troubleMany: 'At {n} answers:', oneAgain: 'Ask for one',
+    troubleHere: 'The problem is here.', troubleMany: 'At {n} answers:', oneAgain: 'Back to one answer',
     road: 'Numbers arrive too slowly.',
     full: 'Its memory is full: no more answers fit.',
     sums: 'Adding takes longest.',

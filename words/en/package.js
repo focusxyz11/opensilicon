@@ -12,7 +12,7 @@ export default {
       lead: 'One chip, its memory beside it, and one road between.',
       body: [
         'Think of a block in a city: workshops, tall warehouses beside them, a road between, so that nothing comes from far. Here [[the chip|chip]] does the work, and [[the memory|memory]] is the warehouse, for the chip has hardly any room.',
-        'But for every word, what the mind has learned has to cross [[the road|road]]. It carries {road}, and reading takes {wait} of every hundred moments. What is left is for the sums and the chip\'s other work, so {busy} of its adders are at work. Blue ones work, grey ones wait.',
+        'For every word, all the mind\'s numbers cross [[the road|road]], and shorter numbers cross sooner. It carries {road}, and reading takes {wait} of every hundred moments. The rest is for the sums and the chip\'s other work, so {busy} of its adders are at work. Blue ones work, grey ones wait.',
         'One way out is used every day. Write many answers at once, and what crosses serves them all. But what each has said has to be kept beside the mind, and only {fits} answers fit. Now, with {answers}, that makes {allNow} words a second.',
         'The other way out is a wider road. Its wires run side by side, and when they fill the edge of the chip, the next ones need a layer of their own. In ten years the sums such a chip can do grew {sumsGrew} times, and the road {roadGrew} times.'
       ],

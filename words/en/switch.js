@@ -1,5 +1,5 @@
 /* The words of one place, in English. Strings only: numbers in braces are filled in by words/index.js, [[word|label]]
-   ties a word to a name on the picture. Where it stands and where it leads: lab/atlas.js. */
+   ties a word to a name on the picture. */
 export default {
   rail: 'Switch',
   line: 'a transistor, on or off',
@@ -12,9 +12,9 @@ export default {
       lead: 'The gate pulls, and electrons cross. It lets go, and they stop.',
       body: [
         'Squeeze a garden hose, and the water stops. But the shorter the piece you hold, the more it drips, unless you grip it from all sides.',
-        'A switch does that with electrons. Three thin [[sheets|atoms]] of silicon run from [[one end|from]] to [[the other|to]], and metal is wrapped right round them: [[the gate|pull]]. It only shares its name with the layer above, which is made of four switches. The voltage on it decides whether anything gets through.',
-        'How high should that voltage be? Lower it from {start}, and a flip takes less: at half of it, a quarter. Just now it takes {heat} of the most. But the gate then pulls more weakly, and everything gets slower. While the chip waits for its memory anyway, that hardly shows.',
-        'Too low, and a slow machine is awake so long that it costs more than the flips save. And no two switches are alike: on some chips the worst one stops working.'
+        'A switch does that with electrons. Three thin [[sheets|atoms]] of silicon run from [[one end|from]] to [[the other|to]], and metal is wrapped right round them: [[the gate|pull]]. It only shares its name with the layer above. The voltage on it decides whether anything gets through.',
+        'And it wears. Between [[the gate|pull]] and [[the sheets|atoms]] lies a skin a few atoms thick. Over the years charge gets caught in it, sooner in heat and at high voltage, and the gate has to pull harder before the switch opens. Switched off, it heals in part. Makers usually allow {wear} more after ten years. How charge gets caught is still argued over. When a real chip begins to err, age is a suspect, seldom proven.',
+        'How high should that voltage be? Lower it from {start}, and a flip takes less: at half of it, a quarter. Just now it takes {heat} of the most. But the gate then pulls more weakly, and everything gets slower. While the chip waits for its memory anyway, that hardly shows. And no two switches are alike: too low, and on some chips the worst one stops working.'
       ],
       turn: 'Pull the voltage, {supply}. Writing a word takes {packTakes}, and {alive} of 240 chips still work. Where would you stop?',
       asks: [
@@ -41,7 +41,7 @@ export default {
       name: 'What it is made of',
       lead: 'Three sheets, {thick} thick, held all round.',
       body: [
-        'Between the [[gate]] and each [[sheet|sheet]] lies [[a skin|oxide]] a few atoms thick that carries no current. At true size you can hardly see it, and it is all that keeps the two apart.',
+        'Between the [[gate]] and each [[sheet|sheet]] lies [[the skin|oxide]], which carries no current. At true size you can hardly see it.',
         '[[One end|source]] and [[the other|drain]] are silicon with other atoms mixed in, so they always have charge to give.',
         'Why this thick, and this long? A thinner skin gives the gate a firmer hold, until electrons go straight through it. A shorter way opens with less charge, until electrons get by whatever the gate does. Try both, on the [[skin|oxide]] and on a [[sheet]].'
       ],
@@ -108,7 +108,7 @@ export default {
           'The warmer it is, the more of them have enough. To keep out nine of every ten that would have crossed, the hill has to be {floor} higher at room temperature, and {floorHot} at {hotAt}.',
           'So such a switch will always leak, and leak more as it warms. To do better you can cool it, or find one that does not ask heat for permission.'
         ],
-                asks: [
+        asks: [
           'How far down can the voltage go?',
           'What does this do to a whole chip?'
         ],
@@ -133,7 +133,7 @@ export default {
     from: 'one end',
     to: 'the other end'
   },
-  /* what the hand can do to a thing, by the way it is now (places/hold), and what its name says once it was done */
+  /* what the hand can do to a thing (places/hold), and what its name says then */
   does: {
     skin0: 'Make it thinner',
     skin1: 'Thinner still',
@@ -146,8 +146,7 @@ export default {
     longIs1: '{nm} nm: shut, it leaks {n} times as much',
     longIs2: '{nm} nm: shut, it leaks {n} times less'
   },
-  /* name and line: pointed at. is, size, now, without, try, guess: its story, when it is looked at closely. A tie in a
-     story names another part */
+  /* name and line: pointed at. Their stories: words/en/stories/switch.js */
   parts: {
     gate: { name: 'the gate', line: 'Its voltage opens or shuts the switch. Click to flip it.' },
     sheet: { name: 'a sheet', line: 'Silicon, {thick} thick. The current runs through it.' },

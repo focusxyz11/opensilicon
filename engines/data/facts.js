@@ -881,6 +881,28 @@ export const FACTS = [
     figures: { height: { value: 3.1, unit: 'eV' }, mass: { value: 0.5, unit: 'of an electron' }, glass: { value: 3.8, unit: '1' } }
   },
   {
+    id: 'wear-in-ten-years',
+    topic: 'transistor',
+    value: 'A kind of switch passes if it is reckoned to open no more than 30 or 50 mV later after ten years',
+    detail: "Kaczer, Grasser and others, Recent Trends in Bias Temperature Instability, section 3: tested hot and at several voltages, reckoned on to ten years at the voltage of the chip, and the shift 'must be below a given value (typically 30 or 50 mV) for the technology to qualify'. It comes from charge caught in the gate oxide and at its edge, faster with heat and voltage; part of it goes back once the voltage is off; how it comes about in one of the two kinds of switch 'still generates controversy'. Written before switches of sheets were sold; those wear in much the same ways (Wang of IBM, a review of sheets, doi.org/10.3390/mi15020269).",
+    kind: 'published',
+    source: 'Kaczer et al., in Circuit Design for Reliability (2015)',
+    url: 'https://www.iue.tuwien.ac.at/pdf/ib_2015/BC2015_grasser_1.pdf',
+    verified: '2026-12-26',
+    figures: { low: { value: 30, unit: 'mV' }, high: { value: 50, unit: 'mV' }, years: { value: 10, unit: 'years' } }
+  },
+  {
+    id: 'cores-that-err',
+    topic: 'machine',
+    value: 'A few cores in several thousand machines that now and then get a sum wrong',
+    detail: "Hochschild and others at Google, Cores that don't count, sections 1 and 2: 'on the order of a few mercurial cores per several thousand machines'; it can begin long after they were installed; 'we have some evidence that aging is a factor', and 'we cannot infer much about root causes'.",
+    kind: 'reported',
+    source: 'Hochschild et al., HotOS (2021)',
+    url: 'https://www.gwern.net/doc/cs/hardware/2021-hochschild.pdf',
+    verified: '2026-12-26',
+    figures: {}
+  },
+  {
     id: 'silicon-field',
     topic: 'transistor',
     value: 'the dielectric constant of silicon is 11.7',
@@ -1188,7 +1210,7 @@ export const BEHIND = {
   alongSpeed: ['words-from-a-row', 'seventy-billion-in-a-row', 'price-of-a-chip-alone'], alone: ['memory-on-the-chip-only'], handed: ['handed-on'], strips: ['chips-in-strips'],
   recipe: ['memory-recipe'], skins: ['memory-skins', 'adders-line'], stands: ['raised-voltage', 'glass-gives-way', 'glass-by-field'], keeps: ['memory-keeps'], wire: ['wire-charge'],
   word: [], width: ['narrower-sheets', 'charge-in-wires'], stray: ['ibm-2nm-nanosheet', 'leaking-away'], way: ['moving-on-chip'], asked: ['shared-memory-measured'], apart: ['a100-package'],
-  stacks: ['hbm3-area', 'memory-thin'], between: ['silicon-under-both', 'fine-wires'], edge: ['road-at-the-edge'], bumps: ['large-bumps'], skin: ['thin-skin'],
+  stacks: ['hbm3-area', 'memory-thin'], between: ['silicon-under-both', 'fine-wires'], edge: ['road-at-the-edge'], bumps: ['large-bumps'], skin: ['thin-skin'], wear: ['wear-in-ten-years', 'cores-that-err'],
   price: ['package-cost', 'package-price'], halls: ['power-for-power', 'reactor-gives', 'halls-of-the-world']
 };
 /* the facts behind what a page says of its sources, each source once */
