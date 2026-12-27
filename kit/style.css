@@ -159,7 +159,7 @@ body.changing .trouble, body.changing .acts, body.changing .made-as { opacity: 0
 .did { margin: 9px auto 0; width: min(430px, 100%); }
 .did[hidden], .mine-is[hidden], .now.yours .lead:not(.mine-is), .now.moved .lead, .told-why .telling, body.whole .told-why .trouble .why, body.whole .now:is(.for-one, .comes) ~ .trouble .why { display: none; }
 .strip { display: flex; gap: 2px; height: 24px; }
-.strip .bit { appearance: none; border: 0; padding: 0; margin: 0; min-width: 2px; height: 24px; flex: none; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--ink) 13%, var(--paper)); color: var(--ink); font: 500 13px/24px Inter, system-ui, sans-serif; cursor: pointer; transition: width 0.7s ease-in-out; }
+.strip .bit { appearance: none; border: 0; padding: 0; margin: 0; min-width: 2px; height: 24px; flex: none; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--ink) 13%, var(--paper)); color: var(--ink); font: 500 13px/24px Inter, system-ui, sans-serif; cursor: pointer; transition: width 0.7s ease-in-out; } .did.held :is(.bit, .before) { transition-duration: 0.1s; }
 .small-bits span { line-height: 20px; color: var(--ink); }   /* the name of the piece it stands beside */
 .strip .bit.longest { background: color-mix(in srgb, var(--heat) 26%, var(--paper)); } .small-bits .longest { color: var(--heat); }
 .caption.goes, .caption.goes * { pointer-events: none !important; }

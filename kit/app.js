@@ -161,7 +161,7 @@ function pull(k, v) {
   if (m === null) move = null;
   else if (!move || move.k !== k || move.made !== m || move.at !== at) move = { made: m, k, at, from: set[k], before: { answers: set.answers, change: changeIn(m) } };
   set[k] = v;
-  if (move) move = v === move.from ? null : { ...move, on: performance.now(), fresh: true };
+  if (move) move = v === move.from && !pressing ? null : { ...move, on: performance.now(), fresh: true };   // a hand that only passes where it began goes on with the same move
   if (k === 'answers' || k === 'high') keepUse({ [k]: v });
   if (m !== null && k !== 'answers') keepChanges(Object.fromEntries(MACHINES.flatMap((_, i) => Object.entries(changeIn(i)))));
   dials.set('supply', setIn(aim.made).supply);
@@ -388,7 +388,7 @@ let overName = null;   // the thing whose name is pointed at
 let clicked = null;
 const resting = () => clicked !== null;
 addEventListener('pointerup', e => { clicked = [e.clientX, e.clientY]; pressing = false; }, { capture: true });
-let pressing = false;   // a hand is on something: what it does is explained once it lets go
+let pressing = false;   // a hand is on something
 addEventListener('pointerdown', () => { pressing = true; }, { capture: true }); addEventListener('pointercancel', () => { pressing = false; }, { capture: true });
 addEventListener('pointermove', e => { if (clicked && Math.hypot(e.clientX - clicked[0], e.clientY - clicked[1]) > 3) clicked = null; }, { capture: true });
 const nameUnder = e => e.target.closest?.('.label');
@@ -990,8 +990,9 @@ function tick(now) {
   document.body.classList.toggle('unreal', !!lawless);
   document.body.classList.toggle('changing', up > 0.5 && V('made') !== aim.made);
   /* where the machine is held up is said at that layer, on its plate and inside it */
-  if (move && (words.isOpen() ? words.leftBehind() : c.address !== move.at)) move = null;
-  if (move?.fresh && !pressing && now - move.on > 350) move = { ...move, fresh: false, page: null, why: whyAt({ ...move, now: { answers: set.answers, change: changeIn(move.made) } }) };
+  if (move && ((words.isOpen() ? words.leftBehind() : c.address !== move.at) || (!pressing && set[move.k] === move.from))) move = null;
+  /* it is said once the hand lets go; from then on it goes with the hand, for it may not speak of another road than the picture shows. Where the hand began there is nothing to say */
+  if (move?.fresh && ('why' in move || (!pressing && now - move.on > 350))) { const why = whyAt({ ...move, now: { answers: set.answers, change: changeIn(move.made) } }); move = { ...move, fresh: false, page: null, why: why && set[move.k] === move.from ? { ...why, says: [] } : why }; }
   if (!ill && !need.taken && whole && settled_ && visit.helped.length && nextCase()) ill = { id: nextCase().id, taken: false, seen: [], tried: [] };
   const wrong_ = sick() && up > 0.5 && !which;
   if (looking && (!wrong_ || !settled_ || looking.place !== c.place)) looking = looking.place === c.place && wrong_ ? looking : null;
@@ -1004,7 +1005,7 @@ function tick(now) {
   const brings = ill && !ill.left && !need.taken && (wrong_ || (whole && comes && !didTell)) ? { who: caller(), wrong: ill.id, fresh: wrong_ && !ill.seen.length, ...(wrong_ && complaint(ill.id, ill.tried)) } : null;
   words.probe(wrong_ && !whole ? readingAt(c.place) : null);
   words.need(brings ? (whole ? brings : null) : whole && comes && (building || !didTell) ? { who: need.who, ...served, ...(building && { sent: !!need.sent, link: yours_ }) } : null, brings ? (!whole && settled_ ? brings : null) : !whole && building && settled_ ? { who: need.who, ...served } : null);
-  words.moved(words.isOpen() ? onPage() : didTell);
+  words.moved(words.isOpen() ? onPage() : didTell, pressing);
   document.body.classList.toggle('told', !bet && !whole && (!!didTell || (up > 0.5 && !which && changed().includes(c.place))));
   words.yours(whole && !which && moved().length ? yoursAs() : null, whole && building);
   words.betting(!!bet && c.address === bet.at, !!bet?.moved);
