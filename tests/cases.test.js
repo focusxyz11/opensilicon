@@ -3,7 +3,8 @@
 
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { CASES, complaint, drawnAt, repairAt, seenAt } from '../lab/cases.js';
+import touch, { PAIRS, readAt } from '../engines/touch.js';
+import { CASES, complaint, drawnAt, pairAt, repairAt, seenAt } from '../lab/cases.js';
 import { LAYERS } from '../lab/atlas.js';
 import { word } from '../words/index.js';
 import { serve } from './serve.mjs';
@@ -51,8 +52,8 @@ test('by hand: it comes by itself to whoever has helped, any layer may be the fi
   const server = await serve(), thrown = [];
   try {
     for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
-      const page = await browser.newPage({ viewport }), until = (f, a) => page.waitForFunction(f, a, { timeout: 120000 }), go = async a => { await page.evaluate(x => window.__lab.be(x), a); await until(() => document.querySelector('.probe:not([hidden]) button')?.getClientRects().length); };
-      const measure = async () => { await page.click('.probe .big-go'); await until(() => !window.__lab.wrong().looking && !document.querySelector('.probe p').hidden && !document.querySelector('.probe .big-go')); }, asks = () => page.evaluate(() => [...document.querySelectorAll('.calls .asks li')].map(l => l.className));
+      const page = await browser.newPage({ viewport }), until = (f, a) => page.waitForFunction(f, a, { timeout: 120000 }), go = async a => { await page.evaluate(x => window.__lab.be(x), a); await until(() => document.querySelector('.probe:not([hidden]) button')?.getClientRects().length); await page.waitForTimeout(800); };   // a button that comes to lie where one has just pressed waits for 0.7 s (kit/app.js), and no hand is here that would need as long
+      const measure = async () => { await page.click('.probe .big-go'); await until(() => !window.__lab.wrong().looking && !document.querySelector('.probe-says').hidden && !document.querySelector('.probe .big-go')); }, asks = () => page.evaluate(() => [...document.querySelectorAll('.calls .asks li')].map(l => l.className));
       page.on('pageerror', e => thrown.push(e.message));
       await page.addInitScript(() => { if (!localStorage.getItem('open-silicon')) localStorage.setItem('open-silicon', JSON.stringify({ met: ['mind/stack'], helped: ['library'], batch: 3 })); });
       await page.goto(`${server.url}#stack`); await until(() => window.__lab?.ready && window.__lab.wrong() && document.querySelector('.needs:not([hidden]) [data-does=take]:not([hidden])'));
@@ -71,7 +72,7 @@ test('by hand: it comes by itself to whoever has helped, any layer may be the fi
         const { x, y, width, height } = await page.locator('.spine-name > b').nth(all.indexOf('gate')).boundingBox(); await page.mouse.click(x + width / 2, y + height / 2); await until(() => location.hash === '#gate-stack');
       }
       await go('gate/stack'); await measure(); await page.click('.probe .share'); await until(() => document.querySelector('.calls.met')); if (narrow) await until(() => [...document.querySelectorAll('.spine-name > b')].every(e => getComputedStyle(e).opacity < 0.1)); assert.deepEqual(await asks(), ['ok', 'ok']); assert.ok((await page.textContent('.probe-did')).includes(word('lab.cases.late.why')));
-      await go('switch/stack'); await measure(); assert.ok((await page.textContent('.probe p')).includes('worn')); assert.equal(await page.isVisible('.probe button'), false);   // why it failed can still be found out
+      await go('switch/stack'); await measure(); assert.ok((await page.textContent('.probe-says')).includes('worn')); assert.equal(await page.isVisible('.probe button'), false);   // why it failed can still be found out
       await page.evaluate(() => window.__lab.be('whole/stack')); await until(() => document.querySelector('.needs:not([hidden]) [data-does=next]:not([hidden])')?.getClientRects().length); await page.click('.needs [data-does=next]');
       await until(() => !window.__lab.wrong() && !document.body.classList.contains('ill') && document.querySelector('.needs:not([hidden]) .asks li')); assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('open-silicon')).solved), ['late']);
       /* the other one, by its link: its layers of sums are thin; the right repair says what it did, and what is still open */
@@ -85,4 +86,43 @@ test('by hand: it comes by itself to whoever has helped, any layer may be the fi
     }
   } finally { server.close(); }
   assert.deepEqual(thrown, []);
+});
+
+test('two wires that touch: of all that two gauges can read, half the sums come out wrong, a few of them call for nothing, and no flood is ever missed', () => {
+  const v = touch.run({ a: 1, b: 1, touch: 1 }).values, well = touch.run({ a: 1, b: 1, touch: 0 }).values;
+  assert.deepEqual([PAIRS.length, v.reads, v.wrong, v.wolf, v.missed], [64, 6, 32, 12, 0]); assert.deepEqual([well.reads, well.wrong, well.wolf, well.missed], [2, 0, 0, 0]);
+  assert.equal(readAt(3, 3).reads, 6, 'a test that hides it'); assert.ok(readAt(2, 3).wrong && readAt(2, 3).calls && readAt(2, 3).flood, 'a wrong sum, and the right call');
+  /* what a layer shows is what it can know: the Mind only the wrong calls, the Block and the Gate every wrong sum; once another adder does the work, none */
+  const odd = (p, parts) => PAIRS.filter((_, i) => pairAt('alarm', p, i, parts).odd).length;
+  assert.deepEqual(['mind', 'blocks', 'gate'].map(p => odd(p)), [12, 32, 32]); assert.deepEqual(['mind', 'blocks', 'gate'].map(p => odd(p, ['touch'])), [0, 0, 0]); assert.equal(odd('blocks', ['bits']), 32);
+  /* its maker tried eight of them, and each hides the fault */
+  const { passed } = CASES.find(c => c.pairs); assert.equal(new Set(passed).size, 8); assert.ok(passed.every(i => ['mind', 'blocks', 'gate'].every(p => !pairAt('alarm', p, i).odd)));
+  assert.equal(pairAt('alarm', 'chip'), null); assert.equal(pairAt('late', 'mind'), null);
+  for (const p of ['mind', 'blocks', 'gate']) for (const i of PAIRS.keys()) for (const parts of [[], ['touch']]) { const r = pairAt('alarm', p, i, parts); assert.doesNotMatch(`${r.big} ${r.says}`, /[{}]|undefined/); assert.ok(r.says.split(' ').length <= 16, r.says); }
+});
+
+test('by hand: the test is the visitor’s own. One that hides the fault finds nothing, one that shows it opens the repair, and what was tried goes along from layer to layer', { skip }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 1000, height: 700 } }), thrown = [], until = (f, a) => page.waitForFunction(f, a, { timeout: 120000 });
+  page.on('pageerror', e => thrown.push(e.message));
+  const go = async p => { await page.evaluate(x => window.__lab.be(x), `${p}/stack`); await until(() => document.querySelector('.probe.pairs:not([hidden]) .gauges-pad')?.getClientRects().length); await page.waitForTimeout(1500); };
+  const read = async (a, b) => { const [x, y, w, h] = await page.evaluate(() => { const r = document.querySelector('.gauges-pad').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }); await page.mouse.click(x + (a + 0.5) / 8 * w, y + (7.5 - b) / 8 * h); await until(i => window.__lab.wrong().pairs.at(-1) === i, b * 8 + a); await page.waitForTimeout(300); };
+  const marks = () => page.evaluate(() => ['.fine', '.odd'].map(c => document.querySelectorAll(`.gauges-pad ${c}`).length)), repair = () => page.isVisible('.probe .share');
+  try {
+    await page.goto(`${server.url.split('#')[0]}?wrong=alarm#stack`); await until(() => window.__lab?.ready && document.body.classList.contains('ill'));
+    await go('blocks'); await read(3, 3); assert.equal(await repair(), false); assert.deepEqual(await marks(), [8, 0], 'what its maker tried is there already, and 3 and 3 is one of them'); assert.equal(await page.textContent('.probe-big'), '3 + 3 = 6');
+    await read(2, 3); await until(() => document.querySelector('.probe .share')?.getClientRects().length); assert.deepEqual(await marks(), [8, 1]); assert.deepEqual(await page.evaluate(() => window.__lab.wrong().seen), ['blocks']);
+    /* at the Mind the same two are right, for the call is; there it takes another pair */
+    await go('mind'); assert.deepEqual(await marks(), [9, 0]); assert.equal(await repair(), false); await page.focus('.gauges-pad'); for (const k of ['ArrowDown', 'ArrowDown', 'ArrowLeft']) await page.keyboard.press(k);
+    await until(() => window.__lab.wrong().seen.length === 2 && window.__lab.wrong().pairs.length === 5); await page.waitForTimeout(300); assert.deepEqual(await marks(), [9, 3]);
+    await page.click('.probe .share'); await until(() => !document.querySelector('.probe-did').hidden); assert.equal(await page.evaluate(() => !!document.querySelector('.calls.met')), false, 'a new mind adds with the same adder');
+    /* and it is known after the page was opened again */
+    await page.reload(); await until(() => window.__lab?.ready && window.__lab.wrong()?.pairs.length === 5);
+    await go('gate'); await until(() => document.querySelector('.probe .share')?.getClientRects().length); await page.click('.probe .share'); await until(() => document.querySelector('.calls.met'));
+    assert.equal((await marks())[1], 0); assert.match(await page.getAttribute('.probe-did a', 'href'), /fab\/#wire-polish-1$/);
+    /* whoever gives the work away at the Block has not seen a wire yet: nothing is given away, and at the Gate the old adder still shows it */
+    await page.evaluate(() => window.__lab.be('whole/stack')); await until(() => window.__lab.wrong()?.told); await page.goto(`${server.url.split('#')[0]}?wrong=alarm&batch=1#stack`); await until(() => window.__lab?.ready && !window.__lab.wrong().tried.length);
+    await go('blocks'); await read(2, 3); await until(() => document.querySelector('.probe .share')?.getClientRects().length); await page.click('.probe .share'); await until(() => document.querySelector('.calls.met'));
+    assert.equal(await page.locator('.probe-did a').count(), 0); assert.equal((await marks())[1], 0);
+    await go('gate'); await until(() => document.querySelector('.probe-did a')); assert.ok((await marks())[1] > 0); assert.equal(await repair(), false); assert.deepEqual(thrown, []);
+  } finally { await page.close(); server.close(); }
 });
