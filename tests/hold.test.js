@@ -52,3 +52,10 @@ test('with one switch taken out, or a rail cut, the output keeps what it last wa
   assert.equal(run({ supply: true }, [[1, 1], [0, 0], [0, 1]]), '000');
   assert.equal(run({ ground: true }, [[0, 0]]), '1');
 });
+
+test('cut open, a click takes the voltage off the gate right there, and whoever goes on finds it as it was', () => {
+  const m = createMade();
+  m.shut.do(); for (let i = 0; i < 40; i++) m.step(1 / 60, true, true); assert.ok(m.at.off === 1 && m.now.pale > 0.95, 'pale within the second');
+  m.step(1 / 60, true, false); assert.equal(m.at.off, 0, 'at work it is the switch that flips there');
+  m.shut.do(); m.shut.do(); assert.equal(m.at.off, 0);
+});

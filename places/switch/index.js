@@ -41,7 +41,7 @@ export function createSwitch(stage, kit) {
   const group = new THREE.Group();
   scene.add(group);
 
-  /* one instanced mesh a material, for the switches drawn in full, and one more for the field beyond */
+  /* a mesh for each material, and one more for the field beyond */
   const first = layout(0);
   const meshes = {}, farMeshes = {};
   const NAMES = Object.keys(first.parts);
@@ -50,8 +50,7 @@ export function createSwitch(stage, kit) {
     if (first.far[name].length) farMeshes[name] = kit.mesh(group, first.far[name].length, kit.materials[name], false);
   }
 
-  /* where the supply comes in: the two contacts of the row in front that its rail stands on (places/gate). They stay blue
-     when the rail has gone, so that whoever followed it down sees where it went */
+  /* where the supply comes in: the two contacts its rail stands on (places/gate). They stay blue when the rail has gone */
   const { litLook, light } = lamps(THREE, kit), fedLook = litLook(), fed = kit.mesh(group, 2, fedLook, false);
   { const s = sizesAt(0); [-1, 1].forEach((k, i) => { const x = k * s.gatePitch / 2; kit.set(fed, i, [x - 7.6, x + 7.6, s.rise - 0.5, s.rise + s.contact + 0.7, s.rowPitch - SIZE.plug - 0.6, s.rowPitch + SIZE.plug + 0.6]); }); kit.sent(fed); }
 
@@ -116,17 +115,14 @@ export function createSwitch(stage, kit) {
   POSE.switch = { group, y: x => base(x) + (crest - base(0)) * bump(x), push: 1, whole() { made.whole(); tipped = null; was = 0; }, pick: (o, d, v) => pick(o, d, 3, v), spots: () => spots(3), telling: () => tipped !== null && { on: tipped === 1, text: word(tipped ? 'lab.frame.gateOn' : 'lab.frame.gateOff') } };
   let tipped = null, lean = 0, was = 0;
   const tip = { do() { tipped = 1 - tipped; } };
-  let off = 0, pale = 0;   // cut open, a click takes the voltage off its gate, right there, until that is left
-  const cut_ = l => l > 0.5 && l < 1.5, shut = { do() { off = 1 - off; } };
+  const cut_ = l => l > 0.5 && l < 1.5;
   const col = new THREE.Color();
 
   /* state: { level, weights, style, hill (kT, now), on (0 to 1), dt, camera, near: 0 while the zoom is too far out
      for the switches to show, 1 at the switch } */
   function update(state) {
     const { level, style } = state;
-    made.step(state.dt, state.own !== 0 && level > 0.5);
-    if (!cut_(level) || state.own === 0) off = 0;
-    pale += (off - pale) * (1 - Math.exp(-state.dt / 0.12));
+    made.step(state.dt, state.own !== 0 && level > 0.5, cut_(level));
     /* at Idea it answers to the hand alone (places/gate/hand.js): as one came, or, straight from elsewhere, shut */
     if (level <= 2.5 || state.own === 0) tipped = null;
     else if (tipped === null) { const came = was > 1.9; tipped = came && state.on > 0.5 ? 1 : 0; lean = came ? state.on : 0; }
@@ -183,7 +179,7 @@ export function createSwitch(stage, kit) {
     /* where the level shows what flows, the gate is bright while it is on and dull while it is off */
     const gate = meshes.gate.material, flows = style.glow * (1 - smooth(0, 0.6, melt));
     /* and where it only stands there cut open, its blue is as strong as the voltage */
-    const weak = Math.max(smooth(0.6, 1, level) * smooth(1.3, 1, level), top * (1 - bend)) * Math.max(0.85 * (1 - (state.power ?? 1)), 0.92 * pale);
+    const weak = Math.max(smooth(0.6, 1, level) * smooth(1.3, 1, level), top * (1 - bend)) * Math.max(0.85 * (1 - (state.power ?? 1)), 0.92 * made.now.pale);
     for (const c of [gate.color, gate.userData.side]) c.lerp(col.set('#c2c6cf'), Math.max(weak, 0.92 * flows * (1 - state.on)));
     gate.emissive.set(ACCENT);
     gate.emissiveIntensity = 0.5 * flows * state.on;
@@ -268,9 +264,7 @@ export function createSwitch(stage, kit) {
     } else offLine.set(() => 0, 0);   // whoever leaves the idea at once takes its dashed line along
   }
 
-  const { labels: names, bars, leads } = createNames(made, { crest: () => crest, floors: [FLOOR_S, FLOOR_D], slab: SLAB });
-
-  const labels = w => names(w).map(l => (off && l.id === 'gate' && l.w === w.cutaway ? { ...l, text: word('lab.frame.gateOff') } : l));
+  const { labels, bars, leads } = createNames(made, { crest: () => crest, floors: [FLOOR_S, FLOOR_D], slab: SLAB });
 
   /* what lies under the pointer. The boxes are the ones drawn, cut where the picture is cut */
   const lists = {};
@@ -285,7 +279,7 @@ export function createSwitch(stage, kit) {
   };
   /* at Idea the gate is met wherever it goes, down or up: so a second click at the same spot lifts it again */
   function pick(o, d, level, v) {
-    const flip = cut_(level) ? shut : { flip: 0 };
+    const flip = cut_(level) ? made.shut : { flip: 0 };
     if (level > 2.5) { const hit = firstHit(o, d, [[...pressing().slice(0, 3), hillY(0, HILL_OFF, 1) + 16.4, -SLAB, 12 - SLAB], [-46, 46, 8, crest + 4, -SLAB, 2]]); return hit ? { ...part('switch', hit.i ? 'hill' : 'gate', v), boxes: [], act: tip } : null; }
     const list = listAt(level), hit = firstHit(o, d, list);
     if (!hit) return null;
@@ -302,7 +296,7 @@ export function createSwitch(stage, kit) {
   /* where its things lie (kit/things.js): those of the switch in the middle, a row deep. What flows has no edge: the crowd at
      the source, the glow at the drain, the hill with the block on it */
   function spots(level) {
-    const s = sizes(level < 1.5 ? 0 : 1), P = SIZE.gatePitch / 2, Z = SIZE.rowPitch, list = listAt(level), flip = cut_(level) ? { ...shut, says: () => word('lab.closer.flip') } : { flip: 0 };
+    const s = sizes(level < 1.5 ? 0 : 1), P = SIZE.gatePitch / 2, Z = SIZE.rowPitch, list = listAt(level), flip = cut_(level) ? { ...made.shut, says: () => word('lab.closer.flip') } : { flip: 0 };
     const box = (id, name, part, x0, x1, more, z = 0) => { const boxes = list.filter(b => part.includes(b.part)).map(b => within(b, [x0, x1, -60, 1e3, z - Z / 2, z + Z / 2])).filter(Boolean); return { id, name, boxes, at: middle(boxes), ...more }; };
     const press = { ...tip, says: () => word('lab.closer.flip') };
     if (level > 2.5) return [{ id: 'gate', name: 'gate', boxes: [pressing(), [-80, 80, FLOOR_D - 9, crest, -SLAB, 2]],   // with the hill it presses, and who gets over
