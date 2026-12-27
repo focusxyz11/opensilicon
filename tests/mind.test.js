@@ -7,7 +7,7 @@ import { WORDS, KINDS, BACK, LAST, FIRST, NUMBERS, row, kindOf, thinks, chancesO
 import { LEARNED } from '../engines/data/next.js';
 import { ENGLISH } from '../words/index.js';
 import { createMind } from '../places/mind/index.js';
-import { layoutOf, lowest, view } from '../places/mind/table.js';
+import { layoutOf, lowest, DRAWN, view } from '../places/mind/table.js';
 import { createBoxes } from '../kit/boxes.js';
 import { find } from '../lab/atlas.js';
 import { leanTo, pieceOf } from '../kit/near.js';
@@ -242,6 +242,7 @@ test('looked at closely nothing on the table gets smaller, on any page, and what
     for (const s of m.spots()) {
       const to = leanTo(eye, pieceOf(s.boxes, [], s.at, s.entire), beside, ...size, unit), half = (beside[2] - beside[0]) / 2 * to.span / unit, end = { chances: layoutOf(small).ball[0] + 1.75, next: layoutOf(small).at(BACK)[0] }[s.id] ?? layoutOf(small).at(LAST)[0];
       assert.ok(to.span < eye.span * 0.9, `${s.id} at ${size[0]}: ${(eye.span / to.span).toFixed(2)}`); assert.ok(to.center[0] + half > end && to.center[0] - half < end, `${s.id} at ${size[0]}`);
+      if (s.id === 'chances' && !small) assert.ok(to.center[0] - half < DRAWN, `the strip, drawn together, is seen to its far end at ${size[0]}`);
     }
   }
 });
