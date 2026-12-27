@@ -28,3 +28,10 @@ test('the second time too: from any year there is a line that is right for twent
   /* and it leaves from where the best line stands that year */
   const best = runEngine(foresee, { now: 1995, from: FIRST, which: 1 }); assert.ok(Math.abs(drawn(1, 1995, 0.2, LAST).at(1995) / best.at(1995) - 1) < 1e-9);
 });
+
+test('before a line is drawn, and before the years come, nothing is said to be right or wrong', () => {
+  const says = (line, far) => moore.read(moore.run({ which: 0, now: far, far, line, old: [] }), k => k, { which: 0, far, line }).reads.map(r => r[1]);
+  assert.deepEqual(says({ year: 1980, slope: 0, far: 1980 }, 1980), ['stands', 'seen']);
+  assert.deepEqual(says({ year: 1980, slope: 0.5, far: 1980, drawn: true }, 1980), ['stands', 'doubles']);
+  assert.deepEqual(says({ year: 1980, slope: 0.5, far: 1980, drawn: true }, 1990), ['held', 'doubles']);
+});

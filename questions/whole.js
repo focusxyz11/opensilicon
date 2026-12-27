@@ -125,7 +125,7 @@ export default {
     /* the names */
     if (wide) for (const [k, x, name, side] of [[0, cx - rim - 16, 'labels.better', 'r'], [1, cx + rim + 16, 'labels.more', 'l']]) lab(x, base - 8, say(name), side, false, `rgba(85, 88, 95, ${seen[k].toFixed(2)})`);
     else { lab(B.x, base + 18, say('labels.better')); lab(B.x + B.w, base + 18, say('labels.more'), 'r'); }
-    g.box(cx - 5, base + 17, 10, 17, '#f5f2eb'); lab(cx, base + 18, say(i.counters > 1 ? 'labels.counters' : 'labels.counter'), 'c');   // the line to the ground goes on under it
+    g.box(cx - 5, base + 17, 10, 17, '#f5f2eb'); lab(cx, base + 18, say(i.counters > 1 || h.held === 'counters' ? 'labels.counters' : B.w > 330 ? 'labels.counter' : 'labels.count'), 'c');   // the line to the ground goes on under it
     lab(B.x, B.y + B.h + 5, say('labels.tries', { n: TRIES })); if (holes) lab(B.x + B.w, B.y + B.h + 5, say('labels.wrong'), 'r', false, P.hot);
     const aired = wide && hall + 200 < B.w / 2, [xl, xr, wy] = aired ? [cx - hall - 44, cx + hall + 44, base - hall * 0.55] : [B.x, B.x + B.w, B.y - 22], [al, ar] = aired ? ['r', 'l'] : ['l', 'r'];
     /* the name of the supply is a way out: it lies beside its arc and not over it, where a hand comes to cut */
