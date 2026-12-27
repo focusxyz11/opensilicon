@@ -19,7 +19,7 @@ export default {
   late: {
     comes: "The night nurse's machine has begun to write strange words.", take: 'Look into it', want: 'the right words',
     has: 'The night nurse can trust her machine again.', thanks: 'For weeks nobody had noticed. She had.',
-    met: 'Its work goes to other adders now, and the words are right again.', why: 'But what made it late?',
+    met: 'Its work goes to other adders now, and the words are right again.', why: 'But why did this adder fail, and no other?',
     guess: 'How late the worn adder is, and how often it is wrong then. Google found a few such chips among several thousand machines (Hochschild and others, 2021). The strange word is drawn more often than it comes.',
     mind: { says: 'The same question, and another answer. Nothing was changed in between.', note: 'answers twice' },
     blocks: { says: 'One of them is wrong now and then, and does not say so.', note: 'one adder fails' },
@@ -29,7 +29,7 @@ export default {
   coarse: {
     comes: 'The boy without a voice talks faster than ever, and some of his words come out strange.', take: 'Look into it', want: 'the right words',
     has: 'The boy says what he means again.', thanks: 'A little slower, and every word is his own.',
-    met: 'Its numbers are no longer cut short. The words are right again, and take longer.', why: 'But what had made it so quick?',
+    met: 'Its numbers had been cut short. They are whole again, and so are the words.', why: 'But what had made it so quick?',
     guess: 'That this mind goes wrong as often as another one of about its size did, when its numbers were cut to a quarter. The strange word is drawn more often than it comes.',
     mind: { says: 'The same question, and the same answer, with the same strange word in it.', note: 'same mistake twice' },
     package: { says: '{watts}, {less} less than usual. What it has learned takes only {fills} of its old room.', note: 'holds too little' }
@@ -39,6 +39,7 @@ export default {
     right: 'only then', wrong: 'also for nothing', none_: 'none was missed', none: 'Done, and it still calls for nothing. Look at another layer.', sofar: 'right so far',
     has: 'The farmer sleeps through the nights that are dry.', thanks: 'And wakes for the others.',
     met: 'Another adder does its work now. Whatever the gauges read, every sum is right.', why: 'But how did two wires come to touch?', made: 'See how they are polished apart',
+    inside: 'But what is wrong inside the old one?', old: 'This is the old adder. It is out of work now.',
     guess: 'That both wires read 1 as soon as one of them is; that one adder decides, that it is this small, and the two gauges are ours. What the machine is, stays as it is.',
     one: 'one gauge', other: 'the other', pad: 'Two gauges, from 0 to 7 each. Choose what they read.',
     mind: { do: 'From 5 together on, it should call. Set both gauges.', called: '{a} and {b}: it calls', still: '{a} and {b}: quiet', wolf: 'And together they are only {sum}.', calls: 'And so it should: they are {sum} together.', quiet: 'And so it should be: only {sum} together.', note: 'calls for nothing' },
