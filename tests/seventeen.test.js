@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { QUESTIONS, LAYERS } from '../lab/atlas.js';
 import { CHAIN, LIT, besides } from '../lab/seventeen.js';
 import { raisedBy } from '../lab/things.js';
+import { stuckAt } from '../lab/stuck.js';
 import { part, word } from '../words/index.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
@@ -27,7 +28,7 @@ test('each lights one to three layers, from the top down, every piece has its na
     assert.ok(all.length >= 1 && all.length <= 3, id);
     const at = all.map(([l]) => LAYERS.findIndex(p => p.id === l));
     assert.ok(at.every((k, i) => k >= 0 && (!i || k > at[i - 1])), `${id}: ${at}`);
-    for (const [layer, piece, to] of all) { assert.ok(part(layer, piece).name, `${layer} ${piece}`); assert.ok(raisedBy(id).includes(to), `${to} does not raise ${id}`); }
+    for (const [layer, piece, to] of all) { assert.ok(part(layer, piece).name, `${layer} ${piece}`); assert.ok(raisedBy(id).includes(to) || stuckAt(layer, piece)?.q.includes(id), `${to} does not raise ${id}`); }
   }
   for (const p of LAYERS) assert.ok(Object.values(LIT).some(all => all.some(([l]) => l === p.id)), `no question lives at ${p.id}`);
 });

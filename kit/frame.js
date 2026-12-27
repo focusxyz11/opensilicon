@@ -106,7 +106,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   const seen = new ResizeObserver(measure);
   [host, levels, controls, big].forEach(e => seen.observe(e));
   let tall = 20;   // how high a name is taken to be: in a low window as it is, for there they stand close
-  const boxOf = l => { const w = l.text.length * 7.1 + 14, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2 + (l.dx ?? 0), y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -22 - tall); return { x0: x, x1: x + w, y0: y, y1: y + tall }; };
+  const boxOf = l => { if (l.is?.includes('stuck')) { const w = Math.min(l.text.length * 8, 230), high = Math.ceil(l.text.length * 8 / 230) * 21 + 24; return { x0: l.px[0] - w / 2, x1: l.px[0] + w / 2, y0: l.px[1] - high, y1: l.px[1] - 22 }; } const w = l.text.length * 7.1 + 14, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2 + (l.dx ?? 0), y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -22 - tall); return { x0: x, x1: x + w, y0: y, y1: y + tall }; };
   const meet = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
   const onControls = l => { const b = boxOf(l); return taken.some(r => r.e.style.opacity !== '0' && meet(b, r)); };
 
@@ -178,7 +178,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     setQuestion(id, bet, holds, w) {
       bigBet.classList.toggle('past', !holds);
       const as = `${id ?? ''} ${bet?.key ?? ''}`, same = big.dataset.as === as, show = same && id ? w : 0, was = Number(big.style.opacity || 0);
-      if (!same && was < 0.02) { big.dataset.as = as; big.dataset.id = id ?? ''; bigBet.textContent = bet ? `${bet.again ? `${word('lab.question.again')} ` : ''}${word(`questions.${id}.bets.${bet.machine}`)}` : ''; bigText.textContent = id ? word(`questions.${id}.ask`) : ''; big.classList.toggle('long', bigText.textContent.length > 90); }
+      if (!same && was < 0.02) { big.dataset.as = as; big.dataset.id = id ?? ''; bigBet.textContent = bet ? `${bet.again ? `${word('lab.question.again')} ` : ''}${word(`questions.${id}.bets.${bet.machine}`)}` : ''; bigText.textContent = !id ? '' : id.startsWith('stuck:') ? word(`stuck.${id.slice(6)}.ask`) : word(`questions.${id}.ask`); bigIn.textContent = word(id?.startsWith('stuck:') ? 'stuck.look' : 'lab.question.into'); big.classList.toggle('long', bigText.textContent.length > 90); }
       const v = was + (show - was) * (show < was ? 0.4 : 0.16);
       big.style.opacity = (Math.abs(v - show) < 0.01 ? show : v).toFixed(3);
       big.inert = !(v > 0.4 && id);
@@ -229,7 +229,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       list.forEach((l, i) => {
         const e = labelEls[i], edge = l.is === 'token' ? l.text.length * 4 + 4 : small ? (l.dx ? 16 : 46) : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && !crowded.out.has(l.id) && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && !onOthers(l) && (within || (!onControls(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
-        e.style.pointerEvents = show ? '' : 'none'; e.tabIndex = show && (l.thing || l.is === 'does' || l.press) ? 0 : -1; e.press = l.press;   // a name that is gone is not in the way of the one that is there
+        e.style.pointerEvents = show ? '' : 'none'; e.tabIndex = show && (l.thing || l.is?.startsWith('does') || l.press) ? 0 : -1; e.press = l.press;   // a name that is gone is not in the way of the one that is there
         if (one && show) e.dataset.lit = isLit(l) ? 'on' : 'off'; else delete e.dataset.lit;
         if (!show) return;
         if (e.textContent !== l.text) e.textContent = l.text;
