@@ -56,7 +56,7 @@ export const PLACES = [
    no Real */
 export const LAYERS = PLACES.filter(p => p.layer !== undefined), INSIDE = PLACES.filter(p => p.zoom !== undefined), DIVE = INSIDE.filter(p => p.levels.real);
 
-/* The big questions, each a picture moved by hand (questions/<id>.js). when: what brings it up, heat or broken chips; meets: those it runs into; long: over twenty words, never asked inside a layer. */
+/* The big questions, each a picture moved by hand (questions/<id>.js). when: what brings it up; meets: those it runs into; long: over twenty words, never asked inside a layer. */
 export const QUESTIONS = [
   { id: 'perfect', when: 'broken', meets: ['whole', 'trust', 'moore'] },
   { id: 'digital', meets: ['physics', 'fluid', 'time'] },
@@ -85,11 +85,10 @@ function where(p, l, m = 0) {
   const over = INSIDE.findLast(d => d.layer !== undefined && d.zoom <= (p.zoom ?? -1));
   return { up: l === STACK ? 1 : 0, open: p.id === 'whole' ? 0 : 1, deep: p.layer ?? over?.layer ?? 0, zoom: p.zoom ?? null, level: Math.max(0, LEVEL_IDS.indexOf(l)), made: m };
 }
-/* every address: { address, place, level, follow, machine, at, from, leads } */
 const said = (p, l, follow, own, m = 0) => ({ address: `${p.id}/${l}${follow ? `+${follow}` : ''}${m ? `~${MACHINES[m].id}` : ''}`, place: p.id, level: l, follow, machine: MACHINES[m].id, at: where(p, l, m), ...own });
 const ALL_LEVELS = [STACK, ...LEVEL_IDS];
 export const ADDRESSES = PLACES.flatMap(p => ALL_LEVELS.filter(l => p.levels[l]).map(l => said(p, l, null, p.levels[l])));
-/* and those with words of their own while something is followed */
+/* those with words of their own while something is followed */
 export const FOLLOWED = DIVE.flatMap(p => FOLLOWS.flatMap(f => LEVEL_IDS.filter(l => p.follow?.[f]?.[l]).map(l => said(p, l, f, p.follow[f][l]))));
 /* and those of every other machine: the whole of it, then its layers */
 export const MADE = MACHINES.flatMap((x, m) => (m ? PLACES.filter(p => x.says[p.id]).flatMap(p => Object.entries({ [STACK]: x.says[p.id], ...x.inside?.[p.id] }).map(([l, own]) => said(p, l, null, own, m))) : []));
@@ -112,7 +111,7 @@ export const of = (address, made) => (made ? `${address}~${MACHINES[made].id}` :
 export const alike = (layer, level) => find(has(`${LAYERS[layer].id}/${level}`) ? `${LAYERS[layer].id}/${level}` : `${LAYERS[layer].id}/${STACK}`);
 
 export const isLong = q => !!QUESTIONS.find(x => x.id === q)?.long;
-/* the question to meet at a place now: one that what is happening brings up, else the one heard longest ago (short: no long one) */
+/* the question to meet at a place now: one that fits what is happening, else the one heard longest ago (short: no long one) */
 export function askAt(place, doing, heard, short = false) {
   const all = asksOf(place).filter(q => !short || !isLong(q)), near = all.filter(q => QUESTIONS.find(x => x.id === q).when === doing), pool = near.length ? near : all;
   return pool.length ? pool.reduce((a, q) => (heard.lastIndexOf(q) < heard.lastIndexOf(a) ? q : a)) : null;
