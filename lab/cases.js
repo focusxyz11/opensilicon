@@ -18,7 +18,7 @@ import { word } from '../words/index.js';
 export const CASES = [
   { id: 'late', who: 'nurse', at: { mind: 'words', blocks: 'one', gate: 'out', switch: 'pull' }, off: ['blocks', 'gate', 'switch'] },
   { id: 'coarse', who: 'voice', at: { mind: 'words', package: 'memory' }, off: [] },
-  { id: 'alarm', who: 'farm', at: { mind: 'next', blocks: 'adder', gate: 'out' }, off: ['blocks', 'gate'], pairs: true, passed: [0, 1, 27, 63, 7, 48, 36, 37], made: 'wire-polish-1' }];
+  { id: 'alarm', who: 'farm', at: { mind: 'next', blocks: 'one', gate: 'out' }, off: ['blocks', 'gate'], pairs: true, passed: [0, 1, 27, 63, 7, 48, 36, 37], made: 'wire-polish-1' }];
 export const caseOf = id => CASES.find(c => c.id === id) ?? null;
 const REPAIRS = { mind: 'bits', machine: 'air', package: 'joint' }, partOf = c => (c.pairs ? 'touch' : FAULTS.find(f => f.id === c.id).part);
 const work = c => ({ answers: needOf(c.who).n }), kept = new Map();
