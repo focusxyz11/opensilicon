@@ -29,7 +29,7 @@ test('from the atoms back up one passes every place that was passed on the way d
 
 for (const [name, size] of [['at a desk', { width: 1440, height: 900 }], ['on a phone', { width: 390, height: 844 }]]) test(`${name} the whole stack stays where it is when more is asked for, and when that is taken back`, { skip }, async () => {
   await visit('#stack', size, async (page, frames) => {
-    await frames(60);
+    for (let last = null, now = ''; now !== last; await frames(60)) { last = now; now = await page.evaluate(() => String(document.querySelector('.control input').getBoundingClientRect().x)); }   // measured once it stands still
     const at = () => page.evaluate(() => [...window.__lab.project(-40, 0, 0), ...window.__lab.project(40, 100, 0), document.querySelector('.control input').getBoundingClientRect().x]), was = await at(), near = async what => (await at()).forEach((v, i) => assert.ok(Math.abs(v - was[i]) < 1.5, `${what}: ${v - was[i]} px`));
     for (const n of [24, 95]) { await page.evaluate(n => window.__lab.pull('answers', n), n); await page.waitForFunction(() => !document.querySelector('.caption .did').hidden, null, { timeout: 30000 }); await frames(30); await near(`${n} answers`); }
     await page.evaluate(() => window.__lab.pull('answers', 1)); await frames(30); await near('one again');
@@ -42,6 +42,6 @@ test('Escape goes one step: to the way of drawing one came from, onto the plate,
     for (const to of ['larger', 'idea']) { await page.evaluate(t => [...document.querySelectorAll('.stop')].find(b => b.textContent === t).click(), { larger: 'Larger than life', idea: 'Idea' }[to]); await comes(`#gate-${to}`); }
     await page.mouse.click(70, 30); await frames(8);
     assert.deepEqual(await page.evaluate(() => [location.hash, window.__lab.close()]), ['#gate-idea', null]);
-    for (const to of ['#gate-larger', '#gate-stack', '#stack']) { await page.keyboard.press('Escape'); await comes(to); }
+    for (const to of ['#gate-larger', '#gate-stack', '#stack']) { await page.keyboard.press('Escape'); await comes(to); await frames(2); }   // the address is there a moment before the picture has heard of it, and no hand is as quick as that
   });
 });
