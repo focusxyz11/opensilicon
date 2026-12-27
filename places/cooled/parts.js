@@ -29,4 +29,4 @@ export function packageOf(x, z) {
    of its cooler (m, its boxes `list`). How strongly is ours: with one answer it is the plain metal */
 const draws = answers => { const v = runEngine(waiting, { answers }).values; return v.all * v.energy; }, ONE = draws(1), ALL = draws(FITS);
 export const moreAt = each => Math.max(0, Math.min(1, (each - ONE) / (ALL - ONE)));
-export function tinge(m, list, more, colour) { list.forEach((p, i) => m.setColorAt(i, colour.setRGB(...[1.62, 0.76, 0.4].map(v => p.tone * mix(1, v, more))))); m.instanceColor.needsUpdate = true; }
+export function tinge(m, list, more, colour) { list.forEach((p, i) => m.setColorAt(i, colour.setRGB(...[1.32, 0.88, 0.68].map(v => p.tone * mix(1, v, more))))); m.instanceColor.needsUpdate = true; }

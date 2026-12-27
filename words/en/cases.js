@@ -8,9 +8,9 @@ export default {
   keeps: 'What each layer would show, and what each repair would do, by the law that judges every machine here.',
   look: {
     mind: { do: 'Ask it the same thing twice', fine: 'The same question, and the same answer.' },
-    machine: { do: 'Look at its air and its power', fine: 'All {supplies} supplies are on, and the air goes out {out} warmer than it came in.' },
+    machine: { do: 'Look at its air and its power', fine: 'All {supplies} supplies are on, and the air goes out {out} warmer, as always.' },
     package: { do: 'See what it draws', fine: '{watts}, as on any other day. And its memory holds what was learned.' },
-    chip: { do: 'Feel how warm it is', fine: '{warm}, and at its full pace.' },
+    chip: { do: 'Feel how warm it is', fine: '{warm}, as always, and at its full pace.' },
     blocks: { do: 'Give every adder a sum you know', fine: 'All of them are right.' },
     gate: { do: 'Time the gates', fine: 'All of them are in time.' },
     switch: { do: 'See when the switches open', fine: 'All of them open together.' },
