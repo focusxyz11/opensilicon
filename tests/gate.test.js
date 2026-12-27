@@ -5,7 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { wiring, profileAt, view, HOLDS } from '../places/gate/index.js';
-import { createHand, createStand, STANDS } from '../places/gate/hand.js';
+import { createHand } from '../places/gate/hand.js';
+import { createStand, STANDS } from '../places/wires/stand.js';
 import { FOV } from '../kit/stage.js';
 import * as THREE from '../kit/vendor/three.min.js';
 import { createCharge, reads, FULL, EMPTY, GROUND, NS, N1, N2, OUT } from '../places/gate/charge.js';
