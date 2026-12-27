@@ -67,7 +67,7 @@ function toldOfSwitch(a) {
 let begun = null;   // the ways of the visitor's own machine, as this visit finds them: read when they are first asked for, for a link may have brought them (kit/visit.js)
 export const SLIDERS = [
   /* the work: how much every machine is asked for */
-  { id: 'answers', at: ['whole/stack', 'machine/real'], min: 1, max: FITS, start: 1, log: true, grid: 1, steps: 40, show: n => (n === 1 ? say('oneAnswer') : say('answers', n.toLocaleString('en-US'))), short: n => n.toLocaleString('en-US') },
+  { id: 'answers', at: ['whole/stack', 'machine/real', 'machine/cutaway'], min: 1, max: FITS, start: 1, log: true, grid: 1, steps: 40, show: n => (n === 1 ? say('oneAnswer') : say('answers', n.toLocaleString('en-US'))), short: n => n.toLocaleString('en-US') },
   /* a layer each */
   { id: 'bits', at: ['mind/stack'], among: BITS, start: BITS[0], show: n => say('bits', n), short: n => (n === BITS[0] ? word('lab.sliders.bits.none') : word('lab.sliders.bits.to', { bits: say('bits', n) })), tells: w => (w.off ? { text: word('lab.sliders.bits.tells', { n: w.off < 10 ? w.off.toFixed(1) : Math.round(w.off) }), bad: w.off > 5 } : null) },
   { id: 'share', at: ['machine/stack'], among: SHARES, start: SHARES[0], show: n => (n === 1 ? say('onePackage') : say('packages', n)) },

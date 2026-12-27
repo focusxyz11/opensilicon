@@ -6,6 +6,7 @@ export default {
   sources: {
     'power-from-behind': 'What came of bringing the power in through the back of the silicon: Intel says it of a test chip of its own.',
     sky: "Currents, and how much switches differ: SkyWater's open 130 nm transistor, modelled in ngspice. No open model exists for a 2 nm one.",
+    feeds: "What feeds the chip: its coils, counted on a photograph by Tom's Hardware, and the voltage of large chips, from SemiAnalysis.",
     volts: "Voltage and speed: NVIDIA's 5 nm test chip and an older processor of Intel's, both measured.",
     ibm: "The switches: IBM's 2 nm test chip, as Semiconductor Digest reported it. Those of the chip above are not published like this.",
     intel: "Wiring: Intel 4's; its five lowest pitches are published.",
@@ -81,6 +82,8 @@ export default {
     'nvidia-dgx-h100': 'Eight of them in one machine',
     'dgx-h100-box': 'How large the machine is, its fans and its supplies',
     'hgx-h100-board': 'The board the eight packages stand on',
+    'h100-coils': 'How many coils stand beside its chip',
+    'about-a-volt': 'How much voltage such a chip takes, and how much current that means',
     'air': 'How much heat air can carry',
     'silicon-heat': 'How much heat silicon can hold',
     'h100-too-hot': 'When such a chip slows itself down',

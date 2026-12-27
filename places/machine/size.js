@@ -103,9 +103,9 @@ export function castOf(points, { tilt, turn }, d, lens) {
 }
 export const cornersOf = b => [0, 1].flatMap(i => [2, 3].flatMap(j => [4, 5].map(k => [b[i], b[j], b[k]])));
 /* the eye's distance at which these points just fill a room, and where HEART must then fall on the page */
-export function fitIn(points, pose, [x0, y0, x1, y1], lens) {
-  let d = LONG * 3, c;
-  for (let i = 0; i < 14; i++) { c = castOf(points, pose, d, lens); d *= Math.max((c[1] - c[0]) / Math.max(1, x1 - x0), (c[3] - c[2]) / Math.max(1, y1 - y0)); d = Math.max(LONG, d); }
+export function fitIn(points, pose, [x0, y0, x1, y1], lens, least = LONG) {
+  let d = least * 3, c;
+  for (let i = 0; i < 14; i++) { c = castOf(points, pose, d, lens); d *= Math.max((c[1] - c[0]) / Math.max(1, x1 - x0), (c[3] - c[2]) / Math.max(1, y1 - y0)); d = Math.max(least, d); }
   c = castOf(points, pose, d, lens);
   return { d, at: [(x0 + x1 - c[0] - c[1]) / 2, (y0 + y1 - c[2] - c[3]) / 2] };
 }

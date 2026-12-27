@@ -179,6 +179,28 @@ export const FACTS = [
     figures: { long: { value: 553, unit: 'mm' }, wide: { value: 416, unit: 'mm' }, high: { value: 153.2, unit: 'mm' }, weight: { value: 31.8, unit: 'kg' }, moduleWide: { value: 102, unit: 'mm', kind: 'estimate', note: 'the open standard, not this module' }, moduleLong: { value: 165, unit: 'mm', kind: 'estimate', note: 'the open standard, not this module' } }
   },
   {
+    id: 'h100-coils',
+    topic: 'machine',
+    value: '32 coils beside one H100: 29 with two switches each, and three with one',
+    detail: "Counted on a photograph of the module, as Tom's Hardware reported it: 'a VRM that has 29 high current inductors each equipped with two power stages', 'as well as three inductors with one power stage'.",
+    kind: 'reported',
+    source: "Tom's Hardware, May 2022",
+    url: 'https://www.tomshardware.com/news/nvidia-hopper-h100-sxm5-pictured',
+    verified: '2026-12-26',
+    figures: { coils: { value: 32, unit: 'coils' } }
+  },
+  {
+    id: 'about-a-volt',
+    topic: 'machine',
+    value: 'Large chips take 0.8 to 1.0 V, so at 700 W hundreds of amperes',
+    detail: "SemiAnalysis, in the part of its article that anybody can read: on a GPU or another large chip 'that voltage is anywhere from 0.8 to 1.0 volts'; its example is 875 amperes for 700 W at 0.8 V. It says nothing of the H100's own voltage, so we take one volt.",
+    kind: 'reported',
+    source: 'SemiAnalysis, August 2023',
+    url: 'https://newsletter.semianalysis.com/p/energizing-ai-power-delivery-competition',
+    verified: '2026-12-26',
+    figures: { volts: { value: 1, unit: 'V', kind: 'estimate', note: 'the upper end of what it gives for all such chips' } }
+  },
+  {
     id: 'air',
     topic: 'heat',
     value: 'A cubic metre of air at 25 °C weighs 1.184 kg, and takes 1,007 J a kg to warm by a degree',
@@ -1159,7 +1181,7 @@ export const BEHIND = {
   'power-from-behind': ['power-from-behind'], sky: [], volts: ['voltage-and-clock', 'one-chip-ten-voltages'], ibm: ['ibm-2nm-nanosheet'], intel: ['intel-4-wiring'],
   energy: ['energy-moving-data'], onChip: ['memory-in-a-core'], serves: ['energy-moving-data', 'memory-in-a-core'], plan: ['nvidia-gh100-plan'], gpu: ['nvidia-h100'],
   named: ['nvidia-h100', 'h100-measured', 'word-measured'], busy: ['h100-measured', 'one-mind', 'answer-in-memory'], takes: ['word-measured', 'sums-measured', 'adding-inside'],
-  cost: ['box-price', 'years-of-use', 'price-of-power', 'power-for-power'], slips: ['bits-that-flip'], growth: ['sums-and-road'], server: ['nvidia-dgx-h100', 'dgx-h100-box', 'hgx-h100-board'],
+  cost: ['box-price', 'years-of-use', 'price-of-power', 'power-for-power'], slips: ['bits-that-flip'], growth: ['sums-and-road'], feeds: ['h100-coils', 'about-a-volt'], server: ['nvidia-dgx-h100', 'dgx-h100-box', 'hgx-h100-board'],
   meet: ['eight-that-meet'], air: ['h100-in-air', 'air'], coarser: ['coarser-numbers'], tiny: [], gemma: ['gemma-4-31b'], crystal: ['silicon-crystal'], free: ['silicon-gap'],
   letgo: ['guests-let-go'], steps: ['diamond-gap', 'glass-gap'], aim: ['memory-with-adders'], row: ['one-row'], samsung: ['memory-that-adds'], under: ['adders-in-memory'],
   joined: ['whole-or-tried'], pile: ['h100-in-air', 'heat-through-chips', 'heat-under-memory'], keeping: ['warm-memory'], along: ['a-row-of-chips'],
