@@ -177,7 +177,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     setQuestion(id, bet, holds, w) {
       bigBet.classList.toggle('past', !holds);
       const as = `${id ?? ''} ${bet?.key ?? ''}`, same = big.dataset.as === as, show = same && id ? w : 0, was = Number(big.style.opacity || 0);
-      if (!same && was < 0.02) { big.dataset.as = as; big.dataset.id = id ?? ''; bigBet.textContent = bet ? `${bet.again ? `${word('lab.question.again')} ` : ''}${word(`questions.${id}.bets.${bet.machine}`)}` : ''; bigText.textContent = !id ? '' : id.startsWith('stuck:') ? word(`lab.stuck.${id.slice(6)}.ask`) : word(`questions.${id}.ask`); bigIn.textContent = word(id?.startsWith('stuck:') ? 'lab.stuck.look' : 'lab.question.into'); big.classList.toggle('long', bigText.textContent.length > 90); }
+      if (!same && was < 0.02) { big.dataset.as = as; big.dataset.id = id ?? ''; bigBet.textContent = bet ? `${bet.again ? `${word('lab.question.again')} ` : ''}${word(`questions.${id}.bets.${bet.machine}`)}` : ''; bigText.textContent = !id ? '' : id.startsWith('stuck:') ? word(`stuck.${id.slice(6)}.ask`) : word(`questions.${id}.ask`); bigIn.textContent = word(id?.startsWith('stuck:') ? 'stuck.look' : 'lab.question.into'); big.classList.toggle('long', bigText.textContent.length > 90); }
       const v = was + (show - was) * (show < was ? 0.4 : 0.16);
       big.style.opacity = (Math.abs(v - show) < 0.01 ? show : v).toFixed(3);
       big.inert = !(v > 0.4 && id);

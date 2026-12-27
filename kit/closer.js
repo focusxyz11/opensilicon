@@ -4,7 +4,6 @@
    never a next one: into it, to where it is made, to the same thing met elsewhere, to a question it raises, to its page. What it touches is
    named in the story itself, and those words lead there. The words of a thing have one home (words/<language>/stories). */
 
-import { stuckAt } from '../lab/stuck.js';
 import { find, LAYERS } from '../lab/atlas.js';
 import { alsoAt, linksOf, splitThing } from '../lab/things.js';
 import { part, storyOf, word } from '../words/index.js';
@@ -36,13 +35,23 @@ export function tellThing(story, line) {
   return out;
 }
 
+/* and what somebody was once stuck on there, in its place (lab/stuck.js): the question, who asked it, what came of it, how it is just now, and what is open still */
+function tellStuck(s, now) {
+  const out = document.createDocumentFragment(), w = k => word(`stuck.${s.id}.${k}`), line = (cls, head, text) => { const p = el('p', cls); if (head) p.append(el('b', '', head), ' '); p.append(phrase(text)); out.append(p); };
+  out.append(el('h2', 'stuck', w('ask')));
+  { const p = el('p', 'who', `${w('who')} `), a = el('a', '', word('stuck.source')); a.href = s.src; a.target = '_blank'; a.rel = 'noopener'; p.append(a); out.append(p); }
+  line('is', word('stuck.came'), w('came')); if (now) line('', word('lab.closer.now'), now); line('', word('stuck.still'), w('open'));
+  if (s.do.pull) line('try', '', w('do'));
+  return out;
+}
+
 /* the way from a thing at work to the same thing being made, or null: a link, for that is the other page (kit/ways.js) */
 export function madeLink(place, key, machine) { const at = madeAt(place, key, machine); if (!at) return null; const a = el('a', 'made', word('lab.closer.made')); a.href = toMade(at); warm(); return a; }
 
 /* onThing(to): to another thing, by its address, or by its key alone when it is in this picture; onAct(act): what a click on
    it does; onAsk(id): a big question; onRead(): its page; onWhole(): the place it is in, whole again; onBack(): where the visitor was, if that was
    somewhere else */
-export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onBack, still }) {
+export function createCloser(host, { onThing, onDo, onAct, onAsk, onRead, onWhole, onBack, still }) {
   const root = el('section', 'closer'), inside = el('div', 'closer-inside'), button = (cls, text, f) => { const b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', f); return b; };
   root.append(inside);
   root.inert = true;
@@ -53,25 +62,26 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
   let now = null, swap = 0, fresh = 0, values = {}, state = {}, back = null, doing = null, tries = null, first = '', taking = false, fits = null;   // fits: the story that has been made to fit its column
   function build(t) {
     const a = find(t.address), story = storyOf(a.place, t.key, a.machine), links = linksOf(t.address, t.id), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine);
-    const stuck = a.level === undefined || t.address.endsWith('/stack') ? stuckAt(a.place, t.id) : null, w = k => word(`lab.stuck.${stuck.id}.${k}`);
-    inside.replaceChildren(el('h2', stuck ? 'stuck' : '', stuck ? w('ask') : said.name), tellThing(stuck ? { is: story.is, now: story.now, try: stuck && ['wait', 'wear'].includes(stuck.id) ? w('try') : story.try } : story, said.line));
-    if (stuck) { inside.firstChild.after(el('p', 'who', w('who'))); const p = el('p', 'open'); p.append(el('b', '', word('lab.stuck.still')), ' ', w('open')); inside.append(p); }
-    tries = story.try && links.tries ? el('p', 'try') : null;   // only where the picture answers it
-    if (tries) { tries.append(phrase(stuck && ['wait', 'wear'].includes(stuck.id) ? w('try') : story.try)); inside.append(tries); }
+    const stuck = t.stuck ?? null, w = k => word(`stuck.${stuck.id}.${k}`);
+    if (stuck) inside.replaceChildren(tellStuck(stuck, story.now), ...(stuck.do.pull ? [] : [button('do', w('do'), () => onDo(stuck.do))]));
+    else inside.replaceChildren(el('h2', '', said.name), tellThing(story, said.line));
+    tries = stuck ? null : story.try && links.tries ? el('p', 'try') : null;   // only where the picture answers it
+    if (tries) { tries.append(phrase(story.try)); inside.append(tries); }
     /* what the hand can do to it comes right after what it is: a flip, or what its place says can be done, and then undone */
     doing = null;
-    if (t.act && ('flip' in t.act || 'digit' in t.act)) inside.querySelector('.is').after(button('do', word('lab.closer.flip'), () => onAct(t.act)));
-    if (t.act?.says) { first = t.act.says(); doing = button('do', first, () => onAct(t.act)); inside.querySelector('.is').after(doing); tries?.addEventListener('click', e => { if (tries.classList.contains('can') && !e.target.closest('.ref')) onAct(t.act); }); }
+    if (!stuck && t.act && ('flip' in t.act || 'digit' in t.act)) inside.querySelector('.is').after(button('do', word('lab.closer.flip'), () => onAct(t.act)));
+    if (!stuck && t.act?.says) { first = t.act.says(); doing = button('do', first, () => onAct(t.act)); inside.querySelector('.is').after(doing); tries?.addEventListener('click', e => { if (tries.classList.contains('can') && !e.target.closest('.ref')) onAct(t.act); }); }
     tries?.classList.toggle('can', !!doing);   // what is asked for is as blue as a link only where a click on it does it, and until that is done
     const ways = el('div', 'ways-on'), into = t.act?.layer !== undefined ? LAYERS[t.act.layer].id : t.act?.go ? find(t.act.go).place : t.act && 'into' in t.act ? 'blocks' : null;
-    ways.append(el('p', '', word('lab.page.asks')));
-    if (into) ways.append(button('into', word('lab.closer.into', { layer: word(`${into}.rail`) }), () => onAct(t.act)));
+    if (!stuck) ways.append(el('p', '', word('lab.page.asks')));
+    if (stuck) { /* one thing to try, and one way on */ }
+    else if (into) ways.append(button('into', word('lab.closer.into', { layer: word(`${into}.rail`) }), () => onAct(t.act)));
     else if (t.act && 'to' in t.act) ways.append(button('into', word('lab.closer.there'), () => onAct(t.act)));
-    const made = madeLink(a.place, t.id, a.machine);
+    const made = stuck ? null : madeLink(a.place, t.id, a.machine);
     if (made) ways.append(made);
-    for (const to of elsewhereOf(t.address, t.id, t.visit, tries || made ? 1 : 2)) { const { address, id } = splitThing(to), b = find(address), other = part(b.place, id, values, b.machine), plain = !other.name.includes('{'), k = button('also', plain ? other.name : word(`${b.place}.rail`), () => onThing(to)); k.append(el('small', '', b.machine !== 'today' ? word(`${b.machine}.rail`) : [...(a.machine === 'today' ? [] : [word('whole.machine')]), ...(b.place === a.place || !plain ? [] : [word(`${b.place}.rail`)]), word(`lab.levels.${b.level}.name`)].join(' · '))); ways.append(k); }
+    if (!stuck) for (const to of elsewhereOf(t.address, t.id, t.visit, tries || made ? 1 : 2)) { const { address, id } = splitThing(to), b = find(address), other = part(b.place, id, values, b.machine), plain = !other.name.includes('{'), k = button('also', plain ? other.name : word(`${b.place}.rail`), () => onThing(to)); k.append(el('small', '', b.machine !== 'today' ? word(`${b.machine}.rail`) : [...(a.machine === 'today' ? [] : [word('whole.machine')]), ...(b.place === a.place || !plain ? [] : [word(`${b.place}.rail`)]), word(`lab.levels.${b.level}.name`)].join(' · '))); ways.append(k); }
     const q = stuck?.q[0] ?? links.asks ?? t.asks;
-    if (q && stuck) ways.append(el('p', '', word('lab.stuck.behind')));
+    if (q && stuck) ways.append(el('p', '', word('stuck.behind')));
     if (q) ways.append(button('asks-big', word(`questions.${q}.ask`), () => onAsk(q)));
     const foot = el('div', 'closer-foot');
     back = button('closer-back', '', onBack); back.hidden = true;

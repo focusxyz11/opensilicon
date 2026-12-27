@@ -183,18 +183,6 @@ export default {
     larger: { name: 'Larger than life', question: 'How does it work?' },
     idea: { name: 'Idea', question: 'Why must it be so?' }
   },
-  stuck: {
-    look: 'Look at it', still: 'Still open:', behind: 'The big question behind it',
-    lottery: { ask: 'Did the best idea win, or the one that fits the chips?', who: 'Sara Hooker asked it in 2020.', open: 'which ideas do today’s chips hide?' },
-    palm: { ask: 'Why does your phone slow down while you hold it?', who: 'Makers of phone chips were stuck on it around 2013.', open: 'phones think now, and a hand still sets the limit.' },
-    wait: { ask: 'The chip got faster. Why does it wait longer?', who: 'William Wulf and Sally McKee saw it coming in 1995.', try: 'Widen the road. Does the chip still wait?', open: 'memory, and not computing, now holds most minds up.' },
-    dark: { ask: 'Why must most of a chip stay dark?', who: 'Hadi Esmaeilzadeh and others worked it out in 2011.', open: 'what does one build where not all can be on?' },
-    fetch: { ask: 'Why does fetching a number cost more than using it?', who: 'Mark Horowitz showed how much more in 2014.', open: 'can the sum go to the number instead?' },
-    slow: { ask: 'Must computing cost energy, or could it cost only time?', who: 'Charles Bennett asked it in 1973.', open: 'how slow is too slow?' },
-    wear: { ask: 'Why does a chip that never moves wear out?', who: 'James Black was stuck on it in 1969.', try: 'Lower the voltage. It lives longer. What does that cost?', open: 'thinner parts wear out faster.' },
-    purity: { ask: 'Why must silicon be purer than almost anything we make?', who: 'It held up the first makers of silicon in the 1950s.', open: 'every new chip asks for fewer strangers still.' },
-    parts: { ask: 'If you know every part, do you know the whole?', who: 'Philip Anderson doubted it in 1972.', open: 'what appears only once it is built?' }
-  },
   ways: { about: 'Three ways to read the layers, and what they raise', works: 'As it works', made: 'As it’s made', brain: 'In a brain', asks: 'Questions' },
   all: { about: 'All the big questions, and where in the machine they live', open: 'Open its picture', back: 'All seventeen', meets: 'It runs into' },
   follow: {
