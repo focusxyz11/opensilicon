@@ -11,7 +11,7 @@
 import { chance, mix, smooth, wayOf, createBalls, works } from '../stack/parts.js';
 import { BLOCKS } from '../chip/blocks.js';
 import { DIE } from '../chip/size.js';
-import { onLevel } from '../../kit/touch.js';
+import { first, onLevel } from '../../kit/touch.js';
 import { runEngine } from '../../engines/contract.js';
 import keep, { TODAY, MOST } from '../../engines/keeps.js';
 
@@ -51,10 +51,10 @@ export function chip(stage, group, b) {
     { id: 'coming', balls: ways.map(() => [0, air, 0, SMALL]), at: [cx, air, cz], hit, now: () => sky }
   ];
   /* a number is met by a hand that comes near it, or that has just stopped before it, and stays met wherever it goes. One that comes by
-     much later is not meant */
+     much later is not meant, nor one over an adder: the larger thing is what the hand is on */
   const coming = spots.at(-1); let hand = '', met = false, came = 0;
   function hit(o, d) {
-    const ray = [...o, ...d].join(), now = performance.now() / 1000, p = onLevel(o, d, air), moved = ray !== hand;
+    const ray = [...o, ...d].join(), now = performance.now() / 1000, p = first(o, d, spots[0].boxes) ? null : onLevel(o, d, air), moved = ray !== hand;
     if (moved) { hand = ray; came = now; met = false; }
     if (!met && p && now - came < AIM) met = coming.balls.some(q => Math.hypot(q[0] - p[0], q[2] - p[2]) < (moved ? NEAR : NEAR / 2));
     return met && p ? (air - o[1]) / d[1] : Infinity;
