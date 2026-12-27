@@ -7,7 +7,7 @@
    At another machine it is that machine that has to be twice as good as it was. */
 
 import { MACHINES } from './machines.js';
-import { MEASURES, judged } from './measures.js';
+import { MEASURES, judged, reads } from './measures.js';
 import { PULL, changes, placeOf, steps, valueAt } from './sliders.js';
 import { waitAt } from './numbers.js';
 import { word } from '../words/index.js';
@@ -48,9 +48,8 @@ export function reach(id, made, answers) {
   return best.get(key);
 }
 /* what else got worse, by the measure that did so the most: in words, or null where nothing did */
-const bare = said => String(said).replace('≈ ', '');
 export function pricePaid(id, now, was) {
-  const worse = MEASURES.filter(m => m.id !== id).map(m => { const a = judged(m, now), b = judged(m, was); return { m, a, b, by: m.less ? a.v / b.v : b.v / a.v }; }).filter(x => x.by > 1.05 && bare(x.a.said) !== bare(x.b.said)).sort((x, y) => y.by - x.by)[0];
+  const worse = MEASURES.filter(m => m.id !== id).map(m => { const a = judged(m, now), b = judged(m, was); return { m, a, b, by: m.less ? a.v / b.v : b.v / a.v }; }).filter(x => x.by > 1.05 && !reads(x.a, x.b)).sort((x, y) => y.by - x.by)[0];
   return worse ? word(`lab.dare.price.${worse.m.id}`, { now: worse.a.said, was: worse.b.said }) : null;
 }
 /* whether a slider was moved further than it takes: where the same is met nearer to how things are today */
@@ -71,7 +70,7 @@ export function dareAt({ id, made, now, was, moved, by: layers, won, tells, here
   const met = by.length > 0 && isMet(id, now, was), left = ways.some(l => !(by.length === 1 && by[0] === l) && !won.includes(wonAs(id, made, l))), begun = ways.some(l => won.includes(wonAs(id, made, l))), changes_ = Object.entries(moved);
   if (before && !now.none && !before.none && now.limit !== 'dies') {
     const m = measureOf(id), a = judged(m, now), b = judged(m, before);
-    if (a.said !== null && b.said !== null && (m.less ? b.v / a.v : a.v / b.v) < HARM) return { goal: b.v, met: false, won: met, price: null, text: word('lab.dare.worse', { was: b.said }) };
+    if (a.said !== null && b.said !== null && (m.less ? b.v / a.v : a.v / b.v) < HARM) return { goal: b.v, met: false, won: met, price: null, text: reads(a, b) ? word('lab.dare.little') : word('lab.dare.worse', { was: b.said }) };
   }
   if (!met && here && by.length && !servesAll(now)) { const m = measureOf(id), v = judged(m, now).v, goal = goalOf(id, was); if (m.less ? v <= goal : v >= goal) return { goal, met: false, won: false, price: null, text: word('lab.dare.short', { now: now.written, n }) }; }
   if (met && !here) {

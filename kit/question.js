@@ -95,6 +95,7 @@ export function createQuestion(host, { onPlace, onBack, layer, visit, onKeep, st
     const say = k => word(`questions.${id}.${k}`), first = el('div', 'ask-first');
     title = el('h1', '', say('ask'));
     title.classList.toggle('long', say('ask').length > 90);
+    inside.dataset.id = id;
     canvas = el('canvas', `ask-picture${card.two ? ' two' : ''}`);
     canvas.tabIndex = 0;
     canvas.setAttribute('role', 'slider');
