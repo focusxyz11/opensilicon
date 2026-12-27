@@ -52,7 +52,7 @@ test('by hand: it comes by itself to whoever has helped, any layer may be the fi
   const server = await serve(), thrown = [];
   try {
     for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
-      const page = await browser.newPage({ viewport }), until = (f, a) => page.waitForFunction(f, a, { timeout: 120000 }), go = async a => { await page.evaluate(x => window.__lab.be(x), a); await until(() => document.querySelector('.probe:not([hidden]) button')?.getClientRects().length); };
+      const page = await browser.newPage({ viewport }), until = (f, a) => page.waitForFunction(f, a, { timeout: 120000 }), go = async a => { await page.evaluate(x => window.__lab.be(x), a); await until(() => document.querySelector('.probe:not([hidden]) button')?.getClientRects().length); await page.waitForTimeout(800); };   // a button that comes to lie where one has just pressed waits for 0.7 s (kit/app.js), and no hand is here that would need as long
       const measure = async () => { await page.click('.probe .big-go'); await until(() => !window.__lab.wrong().looking && !document.querySelector('.probe-says').hidden && !document.querySelector('.probe .big-go')); }, asks = () => page.evaluate(() => [...document.querySelectorAll('.calls .asks li')].map(l => l.className));
       page.on('pageerror', e => thrown.push(e.message));
       await page.addInitScript(() => { if (!localStorage.getItem('open-silicon')) localStorage.setItem('open-silicon', JSON.stringify({ met: ['mind/stack'], helped: ['library'], batch: 3 })); });
