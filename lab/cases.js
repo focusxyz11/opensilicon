@@ -4,6 +4,8 @@
 
    id: what is broken (FAULTS in engines/wrong.js); at: at each layer where something is odd, the thing of its plate that stays lit (places/stack);
    off: where the broken part can be put out of work.
+   shows: where one sees what caused it. A repair may come before that was looked at; then the machine is right, one question is left, and the layers can be looked at until it is seen (`why`).
+          Only then does what is behind it come up (`then`), and with it a way on: to where it is made, or, by `go`, to where a hand can try the same.
    made: the step in the factory where such a thing comes from (fab/).
    pairs: it is not odd whenever one looks: at the layers of `at` the visitor chooses two numbers, and only some of them show it (engines/touch.js, kit/gauges.js).
    passed: what its maker had tried before it was sold. All of it was right, and still is: a short test says little about what it left out.
@@ -16,9 +18,9 @@ import { needOf } from './needs.js';
 import { word } from '../words/index.js';
 
 export const CASES = [
-  { id: 'late', who: 'nurse', at: { mind: 'words', blocks: 'one', gate: 'out', switch: 'pull' }, off: ['blocks', 'gate', 'switch'] },
-  { id: 'coarse', who: 'voice', at: { mind: 'words', package: 'memory' }, off: [] },
-  { id: 'alarm', who: 'farm', at: { mind: 'next', blocks: 'one', gate: 'out' }, off: ['blocks', 'gate'], pairs: true, passed: [0, 1, 27, 63, 7, 48, 36, 37], made: 'wire-polish-1' }];
+  { id: 'late', who: 'nurse', at: { mind: 'words', blocks: 'one', gate: 'out', switch: 'pull' }, off: ['blocks', 'gate', 'switch'], shows: ['switch'] },
+  { id: 'coarse', who: 'voice', at: { mind: 'words', package: 'memory' }, off: [], shows: ['package'], go: 'mind/stack' },
+  { id: 'alarm', who: 'farm', at: { mind: 'next', blocks: 'one', gate: 'out' }, off: ['blocks', 'gate'], shows: ['gate'], pairs: true, passed: [0, 1, 27, 63, 7, 48, 36, 37], made: 'wire-polish-1' }];
 export const caseOf = id => CASES.find(c => c.id === id) ?? null;
 const REPAIRS = { mind: 'bits', machine: 'air', package: 'joint' }, partOf = c => (c.pairs ? 'touch' : FAULTS.find(f => f.id === c.id).part);
 const work = c => ({ answers: needOf(c.who).n }), kept = new Map();
@@ -28,6 +30,8 @@ const judge = (c, parts) => { const key = `${c.id} ${parts}`; if (!kept.has(key)
 export const drawnAt = (id, parts = []) => ({ bits: judge(caseOf(id), parts).down.find(d => d.id === 'bits').now });
 /* what can be repaired at a layer: the part, or null */
 export const repairAt = (id, place) => { const c = caseOf(id); return c.off.includes(place) ? partOf(c) : REPAIRS[place] ?? null; };
+/* whether what caused it has been seen, at these layers */
+export const isKnown = (id, seen) => caseOf(id).shows.some(p => seen.includes(p));
 /* two numbers, given to it at a layer: what comes out, { odd, big, wires, says }. The Mind is odd where the call is wrong, the Block where the sum is, the Gate where a wire says what it should not */
 const PAIR = 9, well = (c, parts) => parts.includes(partOf(c));   // 1 and 1: the night she was woken
 export function pairAt(id, place, i = PAIR, parts = []) {
@@ -40,6 +44,8 @@ export function seenAt(id, place, parts = []) {
   const pair = pairAt(id, place, undefined, parts); if (pair) return { ...pair, note: pair.odd ? word(`lab.cases.${id}.${place}.note`) : word('lab.cases.usual') };
   const c = caseOf(id), of = Object.fromEntries(judge(c, c.off.includes(place) ? [] : parts).down.map(d => [d.id, d])), odd = Object.values(of).some(d => d.at === place && d.odd), whole = v => String(Math.round(v));
   const fill = { less: `${whole(of.watts.was - of.watts.now)} W`, fills: `${whole(100 * of.bits.now / of.bits.was)}%`, supplies: whole(of.supplies.now), out: `${whole(of.out.now)} °C`, watts: `${whole(of.watts.now)} W`, warm: `${whole(of.warm.now)} °C`, later: `${whole(of.later.now)}%`, behind: `${whole(of.behind.now)} mV` };
+  const was = !odd && c.shows.includes(place) && well(c, parts) ? judge(c, []).down.find(d => d.id === 'bits') : null;   // it is right again, and what it had been like is still known
+  if (was) return { odd, says: word(`lab.cases.${id}.${place}.after`, { filled: `${whole(100 * was.now / was.was)}%` }), note: word('lab.cases.usual') };
   return { odd, says: word(`lab.cases.${odd ? id : 'look'}.${place}${odd ? '.says' : '.fine'}`, fill), note: odd ? word(`lab.cases.${id}.${place}.note`, fill) : word('lab.cases.usual') };
 }
 /* how the machine does after these parts were put right: { met, asks: [{ want, now, ok }] }, as lab/needs.js says it */
