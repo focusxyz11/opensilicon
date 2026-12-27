@@ -111,8 +111,8 @@ export function createGate(stage, kit, marks) {
   const out = { n: false, p: false, ground: false, supply: false }, gone = { n: 0, p: 0, ground: 0, supply: 0 }, HOLE = { n: 0, p: ROW };
   const holes = kit.mesh(group, 2, kit.copy('silicon'), false), rim = marks.strokes(group, 8);
   const act = k => ({ do() { out[k] = !out[k]; }, says: () => word(`gate.does.${k === 'n' || k === 'p' ? 'one' : 'way'}${out[k] ? 'Back' : 'Out'}`) }), acts = Object.fromEntries(Object.keys(out).map(k => [k, act(k)]));
-  let tipped = null, tilt = [0, 0], was = 0;   // at Idea the inputs are the hand's alone
-  const tip = i => ({ do() { tipped[i] = 1 - tipped[i]; }, i });
+  let tipped = null, mine = false, tilt = [0, 0], was = 0;   // at Idea the inputs are the hand's alone
+  const tip = i => ({ do() { tipped[i] = 1 - tipped[i]; mine = true; }, i });
   const dots = marks.electrons(group, sim.list.length);
   const xs = Array.from({ length: 129 }, (_, i) => -80 + i * 1.25), papers = [marks.profile(group, xs, LANE, 0), marks.profile(group, xs, LANE, -LANE, 4)];
   /* the inputs at Idea: a beam each, with a foot on one of the first two hills and a foot on its own of the last two */
@@ -132,7 +132,7 @@ export function createGate(stage, kit, marks) {
     const { style } = state;
     level = state.level; asked = state.want;
     /* at Idea nothing moves until it is touched: as one came, or, straight from elsewhere, one input on and the other off, long settled */
-    if (level <= 2.5) tipped = null;
+    if (level <= 2.5) { if (tipped && mine) state.keep(tipped); tipped = null; mine = false; }
     else if (!tipped) { tipped = was > 1.9 ? state.want.map(v => (v > 0.5 ? 1 : 0)) : [1, 0]; tilt = was > 1.9 ? [...state.on] : [1, 0]; if (was <= 1.9) for (let i = 0; i < 240; i++) { sim.step(1 / 60, tipped, 1); soft = sim.level(); half = sim.middle(); } }
     was = level;
     tilt = tilt.map((v, i) => v + ((tipped ?? tilt)[i] - v) * (1 - Math.exp(-state.dt / 0.14)));
