@@ -177,7 +177,7 @@ body.changing .trouble, body.changing .acts, body.changing .made-as { opacity: 0
 .calls .for { font-weight: 600; font-size: 15.5px; } .calls .asks li { font-size: 27px; } .calls.met .for { color: var(--accent-ink); }
 .needs .share { margin: 0 9px; }
 /* something is wrong with a machine: one thing to measure under the name of the layer, and what was read (kit/probe.js) */
-.probe[hidden], .probe [hidden], .now.probing .lead { display: none; } .probe { margin-top: 10px; } .probe p { margin: 0 auto 8px; max-width: 34em; font-size: 17px; line-height: 1.45; text-wrap: balance; } .probe .odd { color: var(--heat-ink, var(--heat)); font-weight: 600; } .probe .probe-did { font-size: 16px; }
+.probe[hidden], .probe [hidden], .now.probing .lead { display: none; } .probe { display: flow-root; margin-top: 10px; } .probe p { margin: 0 auto 8px; max-width: 34em; font-size: 17px; line-height: 1.45; text-wrap: balance; } .probe .odd { color: var(--heat-ink, var(--heat)); font-weight: 600; } .probe .probe-did { font-size: 16px; }
 body.ill:not(.near) .control { height: 0; min-height: 0 !important; overflow: hidden; visibility: hidden; }   /* nothing races while one looks; its place is still measured */
  body.ill .spine-take.open b { color: var(--quiet); font-size: 16px; } body.ill .spine .odd b { color: var(--heat); } body.ill .spine-name.open { opacity: 0.62; }
 body:is(.asked, .asking, .near) .calls { visibility: hidden; }
@@ -585,8 +585,10 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body:not(.whole) .spine-name { pointer-events: none !important; touch-action: none; } body:not(.whole) .spine-name i { position: relative; pointer-events: auto; } body:not(.whole) .spine-name i::after { content: ""; position: absolute; inset: -20px -14px; }
   .spine-across { display: none; }
   /* while something is wrong the names stay beside the picture, each with what was found there under it: at the end of the name at the whole stack, at its beginning at a layer */
-  body.ill .spine-name b { opacity: 1 !important; } body.ill:not(.whole) .spine-name i::after { right: -110px; } body.ill .spine-name b::after, body.ill .stands .step { display: none; }
-  body.ill .spine-name em { display: block; position: absolute; top: calc(100% - 3px * var(--g, 0)); left: calc((1 - var(--g, 0)) * 100%); translate: calc((var(--g, 0) - 1) * 100%); padding: 0 calc(6px * var(--g, 0)); font: 400 calc(12px + 3px * var(--g, 0))/1 Inter, system-ui, sans-serif; color: var(--quiet); } body.ill .spine-name.odd em { color: var(--heat); } body.ill:not(.whole) .spine-name[aria-current=true] { opacity: 1; } body.ill .listing em { font-size: 12px; }
+  body.seeks .spine-name b { opacity: 1 !important; } body.seeks:not(.whole) .spine-name i::after { right: -110px; } body.seeks .spine-name b::after, body.seeks .stands .step { display: none; }
+  body.ill .spine-name em { display: block; opacity: 0; position: absolute; top: calc(100% - 3px * var(--g, 0)); left: calc((1 - var(--g, 0)) * 100%); translate: calc((var(--g, 0) - 1) * 100%); padding: 0 calc(6px * var(--g, 0)); font: 400 calc(11.5px + 3.5px * var(--g, 0))/1 Inter, system-ui, sans-serif; color: var(--quiet); } body.seeks .spine-name.odd em { color: var(--heat); } body.seeks:not(.whole) .spine-name[aria-current=true] { opacity: 1; } body.seeks .listing em { font-size: 12px; } body.seeks .spine-name em { opacity: 1; } body.ill:not(.seeks) .spine-name.open { opacity: 1; }
+  body.ill .trouble.rests { display: none; }   /* nothing will be told there */
+  .probe p:has(+ .probe-did:not([hidden])) { display: none; }   /* what a repair did takes the place of what was read: that is said beside the name now */
   body.stack .label.token { font-size: 10px; }
   .stop { font-size: 13px; letter-spacing: -0.025em; padding-inline: 0; } @media (max-width: 385px) { .stop { font-size: 12px; letter-spacing: -0.045em; } }
   /* a finger needs some 40 px: what is small has that much round it, as far as nothing else stands there */
@@ -622,7 +624,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .trouble { font-size: 13px; margin: 3px -14px 0; } .trouble.rests, body.whole:not(.reading) .trouble { min-height: 1.45em; } body.whole .trouble { margin-top: 2px; }
   .for { font-size: 14.5px; } .calls .asks li, body .asks li { font-size: 17px; } body.whole .acts { margin-top: 2px; } .share { padding: 4px 0; }
   .did { margin-top: 4px; } .did p { margin-top: 4px; font-size: 13.5px; line-height: 1.35; } .strip, .strip .bit { height: 20px; line-height: 20px; }
-  .stop { padding-block: 4px; } body.whole .spine-name { font-size: 18px; }
+  .stop { padding-block: 4px; } body.whole .spine-name { font-size: 18px; } body.whole.ill:not(.reading) .caption { bottom: calc(22px + var(--machines) * var(--run)); }   /* nothing races then: its room is the picture's */
 }
 
 /* a phone that lies on its side: the picture at the left, every word at the right, over the slider */
