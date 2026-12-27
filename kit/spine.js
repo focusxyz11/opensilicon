@@ -19,7 +19,8 @@ export function createSpine(host, { onGo, onHome, onOver }) {
   root.setAttribute('aria-label', word('lab.frame.spine'));
   for (const b of [home, held]) b.type = 'button';
   home.addEventListener('click', onHome);
-  let heldAt = 0;
+  let heldAt = 0, moved = -1e4;   // moved: when the names last went somewhere: while they do, and a moment after, a press is meant for one that is not there any more
+  const rests = () => performance.now() - moved > 250;
   held.addEventListener('click', () => onGo(heldAt));
   const names = LAYERS.map((p, i) => {
     const b = el('button', 'spine-name'), take = el('button', 'spine-take'), much = el('b'), of = el('span');
@@ -27,7 +28,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
     take.tabIndex = -1;
     take.append(much, of);
     b.append(el('i'), el('b', '', word(`${p.id}.rail`)));
-    for (const x of [b, take]) { x.addEventListener('click', e => { if (e.detail) x.blur(); onGo(i); }); for (const [e, on] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]]) x.addEventListener(e, () => onOver(on ? i : null)); }
+    for (const x of [b, take]) { x.addEventListener('click', e => { if (e.detail) x.blur(); if (rests() || !e.detail) onGo(i); }); for (const [e, on] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]]) x.addEventListener(e, () => onOver(on ? i : null)); }
     /* from the lab to where things are made, and back, each name goes to its own place (kit/style.css, "flight") */
     b.style.viewTransitionName = `layer-${i}`; take.style.viewTransitionName = `take-${i}`; take.style.viewTransitionClass = 'words';
     root.append(b, take);
@@ -38,7 +39,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
   /* a finger on the list of a narrow page: the layer it lies at, or null */
   let held_ = null, listed = 0, rows = { top: 0, row: 1, on: false };
   const under = e => Math.max(0, Math.min(names.length - 1, Math.round((e.clientY - rows.top) / rows.row)));
-  root.addEventListener('pointerdown', e => { if (!rows.on || !e.target.closest('.spine-name')) return; held_ = under(e); root.setPointerCapture(e.pointerId); });
+  root.addEventListener('pointerdown', e => { if (!rows.on || !rests() || !e.target.closest('.spine-name')) return; held_ = under(e); root.setPointerCapture(e.pointerId); });
   root.addEventListener('pointermove', e => { if (held_ !== null) held_ = e.clientX > 220 ? -1 : under(e); });
   for (const ev of ['pointerup', 'pointercancel']) root.addEventListener(ev, e => { if (held_ === null) return; const to = held_; held_ = null; if (ev === 'pointerup' && to >= 0) { listed = performance.now(); onGo(to); } });
   root.addEventListener('click', e => { if (performance.now() - listed < 500) e.stopPropagation(); }, { capture: true });   // the click that comes after it has been answered
@@ -81,6 +82,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
         if (n.tall !== tall) { n.tall = tall; n.b.style.height = `${tall}px`; }
         const [l, r] = ends?.[i] ?? [[0, 0], [0, 0]], x = mix(l[0] - (small ? 8 : 22) - n.wide, left, gathered), y = mix(l[1] - 4, top + i * row, gathered), seen = column === null ? 0 : Math.max(0, 1 - gathered * 2.4);
         tell(n, takes[i], takes[i].new); n.take.classList.toggle('old', !!takes[i].old); wordOf(i, problem, takes[i].new); n.b.classList.toggle('mine', !!takes[i].mine); for (const e of [n.b, n.take]) { e.classList.toggle('odd', !!odd?.includes(i)); e.classList.toggle('open', !!seen_ && !seen_.includes(i)); }
+        if (Math.abs(y - (n.y ?? y)) > 1.5) moved = performance.now(); n.y = y;
         n.b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateY(-50%) scale(${k.toFixed(3)})`;
         n.b.style.setProperty('--g', gathered.toFixed(3));
         n.b.setAttribute('aria-current', gathered > 0.5 && here === i && !wires ? 'true' : 'false');

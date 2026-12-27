@@ -51,6 +51,23 @@ test('no picture has more than a hundred words on it', { skip }, async () => {
   assert.deepEqual(much, [], `more than ${MOST} words`);
 });
 
+test('no big question has more than a hundred words before one scrolls', { skip }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), much = [];
+  try {
+    await page.goto(`${server.url}?batch=1#stack`);
+    await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 120000 });
+    await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+    for (const { id } of QUESTIONS) {
+      await page.evaluate(q => { window.__lab.question.show(q); window.__lab.dials.jump('ask', 1); }, id);
+      await page.waitForFunction(q => window.__lab.question.now() === q && document.querySelector('.ask-reads b') && !document.querySelector('.ask-inside.away') && document.querySelector('.ask-inside').dataset.id === q, id, { timeout: 60000 });
+      const from = await page.evaluate(() => window.__lab.frames); await page.waitForFunction(n => window.__lab.frames >= n, from + 15, { timeout: 60000 }); await page.waitForTimeout(700);
+      const words = [...new Set((await page.evaluate(texts, '.ask-page')).map(t => t.s))].reduce((n, s) => n + count(s), 0);
+      if (words > MOST || words < 20) much.push(`ask-${id}: ${words}`);
+    }
+  } finally { await page.close(); server.close(); }
+  assert.deepEqual(much, []);
+});
+
 test('every slider of every machine can be pulled to both ends, and a machine that was sent can be opened, without one error', { skip }, async () => {
   const server = await serve(), page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), wrong = [];
   let now = '';

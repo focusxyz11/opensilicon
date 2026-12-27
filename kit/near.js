@@ -35,11 +35,12 @@ export const blend = (a, b, t) => ({ ...a, span: Math.exp(mix(Math.log(a.span), 
    long as the page is open; after that an address is enough */
 export function createTrail({ now, again, address }) {
   const been = [];
-  let i = 0;
+  let i = 0, going = 0;   // going: until when the browser is on its way back. An address that is written meanwhile would keep it here
   const say = (how, a = address()) => { try { history[how]({ i }, '', a); } catch { /* a sandboxed page keeps its address */ } };
   say('replaceState');   // the first step too, or nobody could come back to it as it was
   addEventListener('popstate', e => {
     const to = e.state?.i;
+    going = 0;
     if (to === undefined || !been[to]) return;
     been[i] = now();
     i = to;
@@ -52,10 +53,10 @@ export function createTrail({ now, again, address }) {
     came() { been[i] = now(); been.length = ++i; say('replaceState'); },
     /* where the one before was, or null */
     last: () => (i ? been[i - 1] : null),
-    back() { if (i) history.back(); },
+    back() { if (!i || performance.now() < going) return; going = performance.now() + 1000; history.back(); },
     /* the address of where the visitor stands has changed by itself */
-    named: a => say('replaceState', a),
+    named: a => { if (performance.now() < going) return false; say('replaceState', a); return true; },
     /* whether a changed address is one of these steps, or was typed */
-    mine: () => history.state?.i !== undefined && !!been[history.state.i]
+    mine: () => history.state?.i !== undefined && (history.state.i === i || !!been[history.state.i])   // the one that has just begun, too: the news of the last one may come after it
   };
 }

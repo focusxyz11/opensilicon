@@ -45,3 +45,16 @@ test('Escape goes one step: to the way of drawing one came from, onto the plate,
     for (const to of ['#gate-larger', '#gate-stack', '#stack']) { await page.keyboard.press('Escape'); await comes(to); }
   });
 });
+
+test('a hand that pulls on a name takes hold of what lies under it, and one that clicks means the name', { skip }, async () => {
+  await visit('#package-real', { width: 1280, height: 800 }, async (page, frames) => {
+    const name = () => page.evaluate(() => { const l = [...document.querySelectorAll('.label')].find(l => l.dataset.thing === 'memory' && l.style.opacity > 0.5), r = l?.getBoundingClientRect(); return r && [r.x + r.width / 2, r.y + r.height / 2]; });
+    await page.waitForFunction(() => [...document.querySelectorAll('.label')].some(l => l.dataset.thing === 'memory' && l.style.opacity > 0.9), null, { timeout: 60000 }); await frames(10);
+    const [x, y] = await name();
+    await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= 8; i++) { await page.mouse.move(x - i * 14, y - i * 8); await frames(1); } await page.mouse.up(); await frames(10);
+    assert.equal(await page.evaluate(() => window.__lab.close()), null, 'a pull is no click');
+    assert.ok(await page.evaluate(() => window.__lab.set.stacks < 5 || Math.abs(window.__lab.dials.target('turn')) > 0.05), 'nothing was taken hold of');
+    const [u, v] = await name(); await page.mouse.click(u, v); await frames(6);
+    assert.equal(await page.evaluate(() => window.__lab.close()?.id), 'memory');
+  });
+});
