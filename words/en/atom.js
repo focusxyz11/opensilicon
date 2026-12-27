@@ -97,6 +97,7 @@ export default {
     skin: { name: 'the skin', line: 'Glass. The gate pulls through it, and nothing should pass.' },
     silicon: { name: 'silicon', line: 'Four hands, and all four of them held.' },
     other: { name: 'a guest', line: 'An atom with five. One of its electrons is free to go.' },
+    cell: { name: 'a cell', line: 'Eight atoms. All of the crystal is this one box, over and over.' },
     three: { name: 'a guest with three', line: 'One electron short: a neighbour has to lend one.' },
     electron: { name: 'a free electron', line: 'It belongs to no atom, and the voltage pushes it along.' },
     hole: { name: 'a hole', line: 'An electron is missing here. The next one falls in.' },

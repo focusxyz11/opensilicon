@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from '../kit/vendor/three.min.js';
-import { crystal, view, CELL, BOND, R, BARE } from '../places/atom/index.js';
+import { crystal, view, BOX, CELL, BOND, R, BARE } from '../places/atom/index.js';
 import { atom as plate } from '../places/plates/atom.js';
 import { STRAY, FIVE, THREE as MOST } from '../engines/strays.js';
 import { figure } from '../engines/data/facts.js';
@@ -26,6 +26,12 @@ test('every atom stands where a silicon crystal has it: each to four others, at 
     if (Math.abs(p[0]) < 3 && top - p[1] > 0.4 && top - p[1] < 2.6 && p[2] < -0.4 && p[2] > -1.2) assert.equal(beside, 4, 'four others');
   }
   assert.equal(Math.round(S.sheetThick / CELL), 9, 'as many cells as the page says');
+});
+
+test('the cell that is drawn has an atom at each corner, and one in the middle of each side', () => {
+  const all = crystal(), h = Math.SQRT1_2, there = (a, y, c) => { const p = [BOX.x + (a + c) * CELL * h, BOX.y + y * CELL, BOX.z + (c - a) * CELL * h]; return all.some(q => Math.hypot(...q.map((v, k) => v - p[k])) < 1e-6); };
+  for (const a of [0, 1]) for (const y of [-1, 0]) for (const c of [-1, 0]) assert.ok(there(a, y, c), `${a} ${y} ${c}`);
+  for (const p of [[0.5, -0.5, 0], [0.5, -0.5, -1], [0, -0.5, -0.5], [1, -0.5, -0.5], [0.5, 0, -0.5], [0.5, -1, -0.5]]) assert.ok(there(...p), `${p}`);
 });
 
 test('it is the end of the way down, past the switch', () => {
