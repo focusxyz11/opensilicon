@@ -106,6 +106,36 @@ test('a thing of the factory raises a question, which opens right there and clos
   assert.deepEqual(wrong, []);
 });
 
+test('a phone: a big question shows its numbers beside its picture when it lies on its side, a finger finds what it can tap, and no two names of the dial read as one', { skip }, async () => {
+  const server = await serve(), wrong = [];
+  try {
+    for (const [width, height] of [[844, 390], [740, 360]]) {
+      const page = await browser.newPage({ viewport: { width, height } });
+      await page.goto(`${server.url}?batch=1#stack`); await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 90000 });
+      await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+      for (const { id } of QUESTIONS) {
+        await page.evaluate(id => { location.hash = `ask-${id}`; }, id);
+        await page.waitForFunction(id => window.__lab.dials.value('ask') === 1 && document.querySelector(`.ask-inside[data-id="${id}"]:not(.away) .ask-reads b`), id, { timeout: 90000 });
+        await page.waitForFunction(() => { const of = q => document.querySelector(q).getBoundingClientRect(), p = of('.ask-page'), c = of('.ask-picture'); return [...document.querySelectorAll('.ask-reads p')].every(e => { const r = e.getBoundingClientRect(); return r.top >= p.top && r.bottom <= p.bottom && r.left >= c.right && r.right <= innerWidth; }); }, null, { timeout: 8000 }).catch(() => wrong.push(`${width}: the numbers of ${id} are not beside its picture`));
+      }
+      await page.close();
+    }
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.goto(`${server.url}?batch=1#stack`); await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 90000 });
+    await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+    for (const address of ['whole/stack', 'gate/idea']) {
+      const from = await page.evaluate(a => { window.__lab.be(a); return window.__lab.frames; }, address); await page.waitForFunction(n => window.__lab.frames >= n, from + 45, { timeout: 90000 });
+      wrong.push(...await page.evaluate(() => [...document.querySelectorAll('.ways a:not([aria-current]), .read-on, .stop')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]')).flatMap(e => {
+        const r = e.getBoundingClientRect(), x = r.left + r.width / 2, mine = y => e.contains(document.elementFromPoint(x, y)); let y0 = r.top + r.height / 2, y1 = y0; if (!mine(y0)) return [];
+        while (mine(y0 - 1)) y0--; while (mine(y1 + 1)) y1++;
+        return y1 - y0 + 1 >= 40 ? [] : [`${e.textContent}: ${y1 - y0 + 1} px for a finger`]; })));
+    }
+    wrong.push(...await page.evaluate(() => { const at = [...document.querySelectorAll('.stop:not(:disabled)')].map(e => { const r = document.createRange(); r.selectNodeContents(e); return { t: e.textContent, r: r.getBoundingClientRect() }; }); return at.slice(1).filter((a, i) => a.r.left - at[i].r.right < 12).map(a => `${a.t} stands ${Math.round(a.r.left - at[at.indexOf(a) - 1].r.right)} px after the name before it`); }));
+    await page.close();
+  } finally { server.close(); }
+  assert.deepEqual(wrong, []);
+});
+
 test('the picture on the page is the picture itself: its knob is pulled beside the words, the words under it say what that did, and it can be put back', { skip }, async () => {
   const server = await serve(), wrong = [];
   try {

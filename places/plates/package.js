@@ -42,7 +42,7 @@ export function pack(stage, group, b, adds = false) {
   const feet = piles.map(p => b.box(p.parts[0])), chips = piles.map(p => p.parts.map(n => b.box(n)));
   /* what is pointed at: the stacks in place, and their roads; each has its name at the first of a few that is still there */
   const beside = (p, wide, high) => [p.at[0] < 0 ? -26.4 : 16.3, p.at[0] < 0 ? -16.3 : 26.4, y, y + high, p.at[1] - wide, p.at[1] + wide], by = l => l.map(i => piles.find(p => p.i === i)), MEMORY = by([2, 1, 0, 5, 4]), ROAD = by([5, 4, 2, 1, 0]);
-  const stacks = { id: 'memory', name: 'memory', boxes: piles.map(p => p.box), at: [-34, y + 7.2, 12] }, road_ = { id: 'road', name: 'road', boxes: piles.map(p => beside(p, 3.9, 1.1)), at: [21.4, y + 1, 11.4] };
+  const stacks = { id: 'memory', name: 'memory', boxes: piles.map(p => p.box), at: [-34, y + 7.2, 12] }, road_ = { id: 'road', name: 'road', now: () => road_.boxes, boxes: piles.map(p => beside(p, 3.9, 1.1)), at: [21.4, y + 1, 11.4] };
   const topNow = () => y + UP * FULL * wide;   // how high the road reaches: there it is held, and named
   /* a stack that is taken off goes up and is gone; its place stays, flat, and its lanes are dead copper */
   function take(count, soft) {

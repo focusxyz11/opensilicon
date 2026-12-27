@@ -289,7 +289,8 @@ export default {
     before: 'before',
     all: 'One word takes {now} ms now. Before, {was}.',
     andMore: '{some}, and {n} more changes',
-    strip: 'One word: {ms} ms, before {was}'
+    allSame: 'One word takes {now} ms, about as before.',
+    strip: 'One word: {ms} ms, before {was}', stripSame: 'One word: {ms} ms, about as before'
   },
   dare: {
     ask: { speed: 'Same work, twice the words?', energy: 'Same work, half the joules?', cost: 'Same work, half the money?', slips: 'Same work, twice the years?' },
@@ -298,7 +299,7 @@ export default {
     more: 'Done. Another way too?',
     elsewhere: 'Now another way?',
     /* by what the last move made worse; and at a layer whose slider has not moved, when the rest has met it already */
-    worse: 'Worse: it was {was}', on: { speed: '{n} the words?', energy: '{n} of the joules?', cost: '{n} of the money?', slips: '{n} the years?' },
+    worse: 'Worse: it was {was}', little: 'A little worse than before', on: { speed: '{n} the words?', energy: '{n} of the joules?', cost: '{n} of the money?', slips: '{n} the years?' },
     short: '{now} of {n} answers fit. Room for all?',
     done: 'Done, with just enough.',
     again: { speed: 'Done. {n} the words?', energy: 'Done. {n} of the joules?', cost: 'Done. {n} of the money?', slips: 'Done. {n} the years?' },
