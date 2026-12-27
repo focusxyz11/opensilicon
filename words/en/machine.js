@@ -39,7 +39,7 @@ export default {
         'Where does the heat go?'
       ],
       keeps: 'Every published size: the box, the board, the coolers’ height. The fans would move too fast to be seen.',
-      guess: 'Where each part stands, how large a package’s own board is, how its coolers are cut.'
+      guess: 'Where each part stands, how large a package’s own board is, how its coolers are cut, and how strongly they colour.'
     },
     cutaway: cut.level
   },

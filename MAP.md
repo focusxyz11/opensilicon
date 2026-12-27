@@ -57,7 +57,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 23 sour
 | `mind/stack` | The words, how much each of them is looked at, and that this mind goes wrong as often as the one that was measured. A real one has many more layers. |
 | `mind/larger` | The sentences it learned from are ours. A real one looks back in many ways at once, and what each is for is mostly not known. |
 | `machine/stack` | Where things lie, that two take as long to meet as eight, and that a package’s other work stays the same. |
-| `machine/real` | Where each part stands, how large a package’s own board is, how its coolers are cut. |
+| `machine/real` | Where each part stands, how large a package’s own board is, how its coolers are cut, and how strongly they colour. |
 | `machine/cutaway` | Which way the power takes through the boards, how thick the fins are and how the heat spreads in them, and where each coil stands. |
 | `package/stack` | How long an answer is, and that the chip's other work takes as long however wide the road. Today's speeds come close to measured ones; the widest roads nobody has measured. |
 | `package/real` | The gap, the shape of the chip, the silicon under both, the frame, and which place is the blank one. The board is an older package's. What a wire takes of the edge, however wide the road, is a sum of our own. |
