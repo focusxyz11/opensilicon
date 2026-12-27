@@ -1,5 +1,7 @@
 /* The words of one place, in English. Strings only: numbers in braces are filled in by words/index.js, [[word|label]]
-   ties a word to a name on the picture. Where it stands and where it leads: lab/atlas.js. */
+   ties a word to a name on the picture. Where it stands and where it leads: lab/atlas.js. Cut open: machine-cut.js. */
+import cut from './machine-cut.js';
+
 export default {
   rail: 'Machine',
   line: 'many packages, power and cooling',
@@ -29,7 +31,7 @@ export default {
       lead: 'Most of this box is there to move air.',
       body: [
         'It is {boxWide} wide, {boxLong} long, and weighs {boxWeight}. Here its lid, one side and one cooler are off. The work is done in eight [[packages|package]], each on silicon no larger than a stamp.',
-        'Why so much box? Because all the power that goes in comes out as heat. [[The fans|fans]] pull in {boxAir} of air a second and push it through [[the coolers|cooler]]. With {answers} at once it leaves {airWarmer} warmer than it came. It is air that makes this box so large.'
+        'Why so much box? All the power that goes in comes out as heat, and here only air carries it off: [[the fans|fans]] push {boxAir} a second through [[the coolers|cooler]].'
       ],
       turn: 'Click [[a cooler|cooler]]. How long would the chip under it last without it?',
       asks: [
@@ -38,7 +40,8 @@ export default {
       ],
       keeps: 'Every published size: the box, the board, the coolers’ height. The fans would move too fast to be seen.',
       guess: 'Where each part stands, how large a package’s own board is, how its coolers are cut.'
-    }
+    },
+    cutaway: cut.level
   },
   follow: {
     heat: {
@@ -59,10 +62,11 @@ export default {
   },
   does: { off: 'Take it off', on: 'Put it back' },
   telling: 'Each package draws {eachPower}. Air out {airWarmer} warmer',
-  apart: 'nothing here',
+  apart: 'nothing here', ...cut.play,
   nothing: 'nothing, and its chip is too hot after {lasts}',
-  labels: { cooler: 'cooler', between: 'four junctions', supply: 'power', fans: 'fans', computer: 'an ordinary computer' },
+  labels: { cooler: 'cooler', between: 'four junctions', supply: 'power', fans: 'fans', computer: 'an ordinary computer', ...cut.labels },
   parts: {
+    ...cut.parts,
     cooler: { name: 'a cooler', line: 'Thin metal fins. Air blown through them takes the heat away.' },
     loose: { name: 'a cooler', line: 'The one that lay on the bare package.' },
     supply: { name: 'power', line: 'Turns what comes from the wall into what a chip can use.' },

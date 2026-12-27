@@ -2,13 +2,13 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 34 addresses built**, 4 machines, about 39,000 words, one language, 104 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 35 addresses built**, 4 machines, about 40,000 words, one language, 106 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
 | The stack | all eight layers, pulled apart | ● | ○ | ○ | ○ | ○ | ○ |
 | **Mind** | the AI it runs | ● | ○ | ○ | ● | ○ | ○ |
-| **Machine** | many packages, power and cooling | ● | ● | ○ | ○ | ○ | ● |
+| **Machine** | many packages, power and cooling | ● | ● | ● | ○ | ○ | ● |
 | **Package** | a chip and its memory, side by side | ● | ● | ● | ○ | ○ | ● |
 | **Chip** | many blocks on one piece of silicon | ● | ● | ● | ● | ● | ● |
 | **Block** | adders here, memory there, a road between | ● | ● | ○ | ● | ● | ● |
@@ -58,6 +58,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 23 sour
 | `mind/larger` | The sentences it learned from are ours. A real one looks back in many ways at once, and what each is for is mostly not known. |
 | `machine/stack` | Where things lie, that two take as long to meet as eight, and that a package’s other work stays the same. |
 | `machine/real` | Where each part stands, how large a package’s own board is, how its coolers are cut. |
+| `machine/cutaway` | Which way the power takes through the boards, how thick the fins are and how the heat spreads in them, and where each coil stands. |
 | `package/stack` | How long an answer is, and that the chip's other work takes as long however wide the road. Today's speeds come close to measured ones; the widest roads nobody has measured. |
 | `package/real` | The gap, the shape of the chip, the silicon under both, the frame, and which place is the blank one. The board is an older package's. What a wire takes of the edge, however wide the road, is a sum of our own. |
 | `package/cutaway` | How the wires through the memory, the bumps and the board's layers stand: taken from other packages. What it costs is an estimate too, between $5,700 and $7,300. Its maker does not say. |
