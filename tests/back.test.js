@@ -94,3 +94,14 @@ test('no thing leads to a place without a name; a machine with borrowed contacts
   } finally { await context.close(); server.close(); }
   assert.deepEqual(errors, []);
 });
+
+test('on a phone the picture and its words are back where they stood once the page is closed', { skip: browser ? false : 'no browser here' }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 390, height: 780 } });
+  try {
+    await page.goto(`${server.url}?batch=1#gate-stack`);
+    await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 60000 });
+    const top = async () => { await page.waitForTimeout(1500); return page.evaluate(() => document.querySelector('.caption').getBoundingClientRect().top); }, stood = await top();
+    for (const on of [true, false]) { await page.evaluate(v => window.__lab.words.setOpen(v), on); await page.waitForFunction(v => window.__lab.dials.value('read') === v, on ? 1 : 0, { timeout: 60000 }); if (on) await top(); }
+    const now = await top(); assert.ok(stood > 200 && Math.abs(now - stood) < 3, `its words stood at ${stood}, and stand at ${now}`);
+  } finally { await page.close(); server.close(); }
+});

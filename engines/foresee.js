@@ -2,7 +2,8 @@
    them (least squares, on doublings: every chip there is counts alike, the largest and the plain ones). How long does it stay
    right? From there on it is held, every half year, against the middle of the chips that came: a line through all of them,
    the nearest in time counting most (local least squares, a spread of two years), so that no single chip decides. It has
-   parted from them once it is more than three times too many or too few. Fifty years of chips, up to 2021
+   parted from them once it is more than three times too many or too few. A line may also be drawn by hand: then it leaves from
+   where the best one stands that year, and goes up as one says. Fifty years of chips, up to 2021
    (engines/data/chips.js). The three, the two years, and the straight line are ours. */
 
 import { CHIPS_BY_YEAR as BY } from './data/chips.js';
@@ -29,10 +30,10 @@ export default {
   id: 'foresee',
   about: 'For how many years a line drawn through the chips of some years stays right about the chips that came after',
   source: 'worked out, not modeled: least squares on Karl Rupp, "Microprocessor Trend Data" (engines/data/chips.js); how far off still counts as right, and the middle, are ours',
-  inputs: { now: { unit: 'the year one stands in', range: [1974, LAST], default: 1995 }, from: { unit: 'the first year one looks at', range: [FIRST, 2019], default: 1987 }, which: { unit: 'transistors on a chip, or ticks of its clock', range: [0, KINDS.length - 1], default: 0 } },
+  inputs: { now: { unit: 'the year one stands in', range: [1974, LAST], default: 1995 }, from: { unit: 'the first year one looks at', range: [FIRST, 2019], default: 1987 }, which: { unit: 'transistors on a chip, or ticks of its clock', range: [0, KINDS.length - 1], default: 0 }, mine: { unit: '1 where the line is drawn by hand', range: [0, 1], default: 0 }, slope: { unit: 'times a year it doubles then', range: [0, 5], default: 0 } },
   outputs: { held: { unit: 'years', kind: 'modeled' }, seen: { unit: 'chips', kind: 'measured' }, doubles: { unit: 'times a year', kind: 'modeled' } },
-  run({ now, from, which }) {
-    const k = Math.round(which), seen = log[k].filter(e => e[0] >= from - 0.05 && e[0] <= now + 0.05), line = lineThrough(seen), at = y => 2 ** (line.y + line.slope * (y - line.x));
+  run({ now, from, which, mine, slope }) {
+    const k = Math.round(which), seen = log[k].filter(e => e[0] >= from - 0.05 && e[0] <= now + 0.05), best = lineThrough(seen), line = mine && best ? { x: now, y: best.y + best.slope * (now - best.x), slope } : best, at = y => 2 ** (line.y + line.slope * (y - line.x));
     let held = 0, parts = null;
     if (line) for (let y = now + 0.5; y <= LAST; y += 0.5) { const m = middleAt(k, y); if (Math.abs(line.y + line.slope * (y - line.x) - m) > Math.log2(OFF)) { parts = { year: y, middle: 2 ** m }; break; } held = y - now; }
     const passes = held >= WANTED;

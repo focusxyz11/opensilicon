@@ -39,7 +39,7 @@ export default {
         'Where does the heat go?'
       ],
       keeps: 'Every published size: the box, the board, the coolers’ height. The fans would move too fast to be seen.',
-      guess: 'Where each part stands, how large a package’s own board is, how its coolers are cut.'
+      guess: 'Where each part stands, how large a package’s own board is, how its coolers are cut, and how strongly they colour.'
     },
     cutaway: cut.level
   },
@@ -63,7 +63,7 @@ export default {
   does: { off: 'Take it off', on: 'Put it back' },
   telling: 'Each package draws {eachPower}. Air out {airWarmer} warmer',
   apart: 'nothing: it was taken off one package, so that you can look at the chip', ...cut.play,
-  nothing: 'nothing, and its chip is too hot after {lasts}',
+  nothing: 'nothing at all',
   labels: { cooler: 'cooler', loose: 'taken off', between: 'four junctions', supply: 'power', fans: 'fans', computer: 'computer', ...cut.labels },
   parts: {
     ...cut.parts,

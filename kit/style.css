@@ -132,8 +132,8 @@ body:not(.reading) #frame .page * { pointer-events: none; }
 .read-on:focus-visible, .share:focus-visible, .step:focus-visible, .other:focus-visible, .look:focus-visible, .to-contents:focus-visible, .follow:focus-visible, .text-size:focus-visible, .page button:focus-visible, .find > button:focus-visible, .n:focus-visible, .ref:focus-visible, .best:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* where today's machine is held up, and a way there. What holds it up can be thought away: then nothing here is real, and says so */
-.why { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; border-radius: 3px; text-decoration: underline dotted color-mix(in srgb, var(--ink) 45%, transparent); text-underline-offset: 4px; position: relative; }
-.why:hover { color: var(--accent-ink); } .why:disabled { cursor: default; text-decoration: none; color: inherit; } .why:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.why { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; border-radius: 3px; text-decoration: underline dotted 1px color-mix(in srgb, var(--ink) 45%, transparent); text-underline-offset: 4px; position: relative; }
+.why:hover { color: var(--accent-ink); } .why:disabled { cursor: default; text-decoration: none; color: inherit; } .why:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }   /* the line is 1px and not as thick as the letters ask: a browser forgets to wipe away the lowest row of a thicker one */
 @media (hover: hover) { .why:not(:disabled, .said):is(:hover, :focus-visible)::after { content: attr(data-asks); position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; padding: 2px 8px 3px; border-radius: 4px; background: var(--ink); color: var(--paper); font-size: 13px; white-space: nowrap; } }
 .kind { color: var(--quiet); } body.unreal .run i { background: repeating-linear-gradient(to left, var(--quiet) 0 calc(5px / var(--long)), transparent 0 calc(9px / var(--long))) !important; } body.unreal .note { display: none; }
 /* and nobody can take the picture for a real one: its colours are gone, and what one word takes, which is the real world's, steps back */
@@ -178,9 +178,9 @@ body.changing .trouble, body.changing .acts, body.changing .made-as { opacity: 0
 .calls .for { font-weight: 600; font-size: 15.5px; } .calls .asks li { font-size: 27px; } .calls.met .for { color: var(--accent-ink); }
 .needs .share { margin: 0 9px; }
 /* something is wrong with a machine: one thing to measure under the name of the layer, and what was read (kit/probe.js) */
-.probe[hidden], .probe [hidden], .now.probing .lead { display: none; } .probe { margin-top: 10px; } .probe p { margin: 0 auto 8px; max-width: 34em; font-size: 17px; line-height: 1.45; text-wrap: balance; } .probe .odd { color: var(--heat-ink, var(--heat)); font-weight: 600; } .probe .probe-did { font-size: 16px; }
+.probe[hidden], .probe [hidden], .now.probing .lead { display: none; } .probe { display: flow-root; margin-top: 10px; } .probe p { margin: 0 auto 8px; max-width: 34em; font-size: 17px; line-height: 1.45; text-wrap: balance; } .probe .odd { color: var(--heat-ink, var(--heat)); font-weight: 600; } .probe .probe-did { font-size: 16px; }
 body.ill:not(.near) .control { height: 0; min-height: 0 !important; overflow: hidden; visibility: hidden; }   /* nothing races while one looks; its place is still measured */
- body.ill .spine-take.open b { color: var(--quiet); font-size: 16px; } body.ill .spine .odd b { color: var(--heat); } @media (max-width: 900px) { body.ill .spine-name.odd b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; } } body.ill .spine-name.open { opacity: 0.62; }
+ body.ill .spine-take.open b { color: var(--quiet); font-size: 16px; } body.ill .spine .odd b { color: var(--heat); } body.ill .spine-name.open { opacity: 0.62; }
 body:is(.asked, .asking, .near) .calls { visibility: hidden; }
 .telling { margin: 6px auto 0; font-size: 15.5px; color: var(--quiet); text-wrap: balance; }
 .telling b { font-weight: 600; color: var(--ink); }
@@ -210,7 +210,7 @@ body.stack .label.token { font-size: 15px; padding: 0; }
 /* in another machine: what it has changed */
 .spine-name.new b { color: var(--accent-ink); }
 .spine-name.hot b { color: var(--heat); }
-.spine-name b { font-weight: 400; }
+.spine-name b { font-weight: 400; } .spine-name em { display: none; }
 /* what a hand has changed has a bar before its name: the colour may be needed to say that the problem lies there as well */
 .spine-name b { position: relative; } .spine-name.mine b::before { content: ''; position: absolute; left: calc(-9px + 1px * var(--g, 0)); top: 14%; bottom: 10%; width: 3px; border-radius: 1.5px; background: var(--accent); }
 /* inside a place the names lie on a picture, so each has a piece of paper under it, as every other name on a picture has */
@@ -431,14 +431,14 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .bar i::after { right: 0; }
 .bar span { position: absolute; left: 0; top: 0; font-size: 13px; font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; padding: 1px 6px 2px; border-radius: 4px; background: color-mix(in srgb, var(--paper) 88%, transparent); }
 
-/* what a hand can hold on a plate: a knob like the slider's, with the way it goes. Its room is larger than it is */
-.grip { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; cursor: ns-resize; touch-action: none; visibility: hidden; } .grip[data-way=floor] { cursor: grab; } .grip.held { cursor: grabbing; }
+/* what a hand can hold on a plate: a knob like the slider's, whose arrow lies along the way it goes (kit/grip.js). Its room is larger than it is */
+.grip { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; cursor: grab; touch-action: none; visibility: hidden; } .grip.held { cursor: grabbing; }
 .grip::before { content: ''; position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%; }
-.grip::after { content: var(--sign, '↕'); position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; box-sizing: border-box; border: 2.5px solid var(--paper); border-radius: 50%; background: var(--accent); color: var(--paper); font: 600 16px/22px Inter, system-ui, sans-serif; text-align: center; transition: scale 0.16s; }
+.grip::after { content: '↔'; rotate: var(--way); position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; box-sizing: border-box; border: 2.5px solid var(--paper); border-radius: 50%; background: var(--accent); color: var(--paper); font: 600 16px/22px Inter, system-ui, sans-serif; text-align: center; transition: scale 0.16s; }
 .grip:hover::after, .grip.held::after, .grip.lit::after { scale: 1.16; } .grip.lit::after { outline: 2px solid var(--accent); outline-offset: 2px; }
 .grip span { position: absolute; left: 26px; top: -12px; padding: 1px 7px 2px; border-radius: 4px; background: var(--paper); font: 600 14px/20px Inter, system-ui, sans-serif; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.16s; } .grip.held span { opacity: 1; } .grip.left span { left: auto; right: 26px; }
 
-.grip i { position: absolute; left: -1px; top: 0; width: 2px; transform-origin: 1px 0; background: var(--accent); } .names { transition: opacity 0.2s; } body.holding .names { opacity: 0.12; }   /* what is held has the picture to itself */
+.names { transition: opacity 0.2s; } body.holding .names { opacity: 0.12; }   /* what is held has the picture to itself */
 
 /* the big question that stands over the picture, as itself */
 .big-ask { appearance: none; position: absolute; left: 50%; top: 62px; translate: -50% 0; width: min(700px, calc(100% - 80px)); padding: 6px 20px 8px; border: 0; border-radius: 8px; background: none; font: 400 30px/1.12 'Instrument Serif', Georgia, serif; color: var(--ink); text-align: center; text-wrap: balance; cursor: pointer; opacity: 0; visibility: hidden; }
@@ -590,6 +590,11 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body:not(.whole, .fab) .stands { display: inline-flex; justify-content: center; gap: 14px; align-items: baseline; margin-right: 8px; } .level-line:is(.new, .followed) .stands { display: flex !important; margin: 0; } .stands .step { padding: 6px 0; font-size: 13px; } .stands b { margin: 0; }
   body:not(.whole) .spine-name { pointer-events: none !important; touch-action: none; } body:not(.whole) .spine-name i { position: relative; pointer-events: auto; } body:not(.whole) .spine-name i::after { content: ""; position: absolute; inset: -20px -14px; }
   .spine-across { display: none; }
+  /* while something is wrong the names stay beside the picture, each with what was found there under it: at the end of the name at the whole stack, at its beginning at a layer */
+  body.seeks .spine-name b { opacity: 1 !important; } body.seeks:not(.whole) .spine-name i::after { right: -110px; } body.seeks .spine-name b::after, body.seeks .stands .step { display: none; }
+  body.ill .spine-name em { display: block; opacity: 0; position: absolute; top: calc(100% - 3px * var(--g, 0)); left: calc((1 - var(--g, 0)) * 100%); translate: calc((var(--g, 0) - 1) * 100%); padding: 0 calc(6px * var(--g, 0)); font: 400 calc(11.5px + 3.5px * var(--g, 0))/1 Inter, system-ui, sans-serif; color: var(--quiet); } body.seeks .spine-name.odd em { color: var(--heat); } body.seeks:not(.whole) .spine-name[aria-current=true] { opacity: 1; } body.seeks .listing em { font-size: 12px; } body.seeks .spine-name em { opacity: 1; } body.ill:not(.seeks) .spine-name.open { opacity: 1; }
+  body.ill .trouble.rests { display: none; }   /* nothing will be told there */
+  .probe p:has(+ .probe-did:not([hidden])) { display: none; }   /* what a repair did takes the place of what was read: that is said beside the name now */
   body.stack .label.token { font-size: 10px; }
   .stop { font-size: 13px; letter-spacing: -0.025em; padding-inline: 0; } @media (max-width: 385px) { .stop { font-size: 12px; letter-spacing: -0.045em; } }
   /* a finger needs some 40 px: what is small has that much round it, as far as nothing else stands there */
@@ -625,7 +630,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .trouble { font-size: 13px; margin: 3px -14px 0; } .trouble.rests, body.whole:not(.reading) .trouble { min-height: 1.45em; } body.whole .trouble { margin-top: 2px; }
   .for { font-size: 14.5px; } .calls .asks li, body .asks li { font-size: 17px; } body.whole .acts { margin-top: 2px; } .share { padding: 4px 0; }
   .did { margin-top: 4px; } .did p { margin-top: 4px; font-size: 13.5px; line-height: 1.35; } .strip, .strip .bit { height: 20px; line-height: 20px; }
-  .stop { padding-block: 4px; } body.whole .spine-name { font-size: 18px; }
+  .stop { padding-block: 4px; } body.whole .spine-name { font-size: 18px; } body.whole.ill:not(.reading) .caption { bottom: calc(22px + var(--machines) * var(--run)); }   /* nothing races then: its room is the picture's */
   .closer { top: 40%; } .closer h2 { font-size: 27px; margin-bottom: 3px; } .closer .is { font-size: 15.5px; margin-bottom: 8px; } .closer button.do { padding: 7px 16px 8px; margin-bottom: 9px; }
   #world .veil { background: linear-gradient(to top, var(--sky) 59%, transparent 67%); }
 }
