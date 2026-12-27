@@ -660,9 +660,10 @@ function steer() {
   dials.set('up', 0);
   const zoomNow = V('zoom'), real = V('level') < 0.02, at = DEEPER.find(z => aim.zoom === z && Math.abs(zoomNow - z) < 0.004);
   if (at === undefined) hand = null;   // a hand on the input is let go of when its place is left
-  if (at !== undefined && aim.level > 0) stood = at;
+  const level = frame.dialled() ?? aim.level;   // the picture goes along with a hand on the dial; where one is, and the way back, change once it lets go
+  if (at !== undefined && level > 0) stood = at;
   dials.set('zoom', real ? aim.zoom : stood);
-  dials.set('level', at !== undefined ? aim.level : 0);
+  dials.set('level', at !== undefined ? level : 0);
 }
 for (const e of ['pointerdown', 'wheel', 'keydown']) addEventListener(e, () => { if (V('swap')) hasten = true; }, { passive: true, capture: true });
 
@@ -1016,7 +1017,7 @@ function tick(now) {
     const { ways, own = 1, lent } = (whole ? !building : up > 0.5 && firstAt !== null) && which === BENEATH ? experiment() : {}; words.experiment(ways ? { own, ways: set.ways, answers: set.answers, high: set.high, lent } : null); }
 
   /* stay at a place a little, and the browser keeps that you have been there */
-  const settled = up > 0.5 ? up === 1 && (open === 0 || open === 1) && Number.isInteger(deep) && V('made') === aim.made && !V('swap') : up === 0 && zoom === aim.zoom && Number.isInteger(level) && V('made') === aim.made && !V('swap');
+  const settled = up > 0.5 ? up === 1 && (open === 0 || open === 1) && Number.isInteger(deep) && V('made') === aim.made && !V('swap') : up === 0 && zoom === aim.zoom && Number.isInteger(level) && level === aim.level && V('made') === aim.made && !V('swap');
   stoodAt = settled ? c.address : '';   // it has been drawn here, and stands still
   if (c.address !== standingAt || !settled) { standingAt = c.address; stay = 0; fresh = null; } else if (!words.isOpen() && !question.now()) {
     const was = stay; stay += dt;
