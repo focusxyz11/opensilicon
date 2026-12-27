@@ -109,7 +109,7 @@ export default {
         press: (s, p) => { const a = p ? along(p) : to, there = p ? cutAt(a) : undefined; if (there === undefined && !can) { if (!p) recut(s, i, []); return; } recut(s, i, there !== undefined ? s.cuts.filter(e => e !== there) : [...s.cuts, a].sort((x, y) => x - y)); s.fresh = there === undefined ? a : null; h.ease(`turned${s.turned.nth}`, 0); } });
       if (met !== undefined && met !== st.fresh) { c.save(); c.lineWidth = 9; c.strokeStyle = P.accent; c.beginPath(); c.arc(cx, base, rim, Math.PI * (1 + met) - 7 / rim, Math.PI * (1 + met) + 7 / rim); c.stroke(); c.restore(); }
       const shows = h.ease('mark', can && met === undefined ? 1 : 0, 0.08);
-      if (can && met === undefined) { const x = h.ease(`to${st.turned?.nth}`, to, 0.05); for (const [tone, w] of [['#f5f2eb', 13], [P.accent, over ? 8 : 6]]) g.line([spot(rim - 13, x), spot(rim + 13, x)], tone, w, null, shows); }
+      if (can && met === undefined) { const x = h.ease(`to${st.turned?.nth}`, to, 0.05); for (const [tone, w] of [['#f5f2eb', 8], [P.accent, over ? 7 : 6]]) g.line([spot(rim - 13, x), spot(rim + 13, x)], tone, w, null, shows); }
     }
     h.hold('try', { at: mark, on: [B.x - 6, by - 14, B.w + 12, rows * cell + 28], jumps: true, by: [cell, cell], to: ([x, y], s) => { s.at = clamp(Math.floor((x - B.x) / cell), 0, cols - 1) * rows + clamp(Math.floor((y - by) / cell), 0, rows - 1); } });
     g.ring(...mark, cell / 2 + 5, '#f5f2eb', 5); g.ring(...mark, cell / 2 + 5, P.accent, 2.6);
