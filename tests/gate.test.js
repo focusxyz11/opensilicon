@@ -100,3 +100,8 @@ test('at true size its four switches are open to the eye between the wires, the 
   const open = SWITCHES.map(at => { const [x0, x1, , y, z0, z1] = crossing(at), n = 20; let seen = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (!hidden([x0 + (x1 - x0) * (i + 0.5) / n, y, z0 + (z1 - z0) * (j + 0.5) / n])) seen++; return seen / n ** 2; });
   assert.equal(open.length, 4); assert.ok(open.every(v => v > 0.5), `they show ${open.map(v => v.toFixed(2))}`);
 });
+
+test('at true size both inputs are off, so what the wires say is what the gate says: its output is on', () => {
+  const c = createCharge({}); for (let i = 0; i < 240; i++) c.step(1 / 60, [0, 0], 1);
+  assert.equal(reads(c.level()), '1'); const [x0, , , , z0] = wiring().copper[4]; assert.ok(x0 > 0 && z0 > 0, 'and the fifth wire is the output, off to the right');
+});

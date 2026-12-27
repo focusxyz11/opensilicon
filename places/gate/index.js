@@ -7,7 +7,7 @@
      Idea              two hills one after the other, two hills side by side, and the level between them, which is the bit
    IBM's cells are not published: the wiring is drawn, on the lowest wiring layer's tracks. */
 
-import { V_TOP } from '../../engines/clock.js';
+import { V_LOW, V_TOP } from '../../engines/clock.js';
 import { sizesAt, lidBox, BARED } from '../switch/layout.js';
 import { lidHeight } from '../switch/index.js';
 import { SIZE } from '../switch/size.js';
@@ -35,7 +35,7 @@ const ON = [-LANE / 2, -LANE * 1.5];       // Idea: the middle of each lane, fro
 
 export const view = {
   frames: {
-    real: { get span() { return globalThis.innerWidth < globalThis.innerHeight ? 270 : 380; }, center: [X_M, 40, ROW / 2 + 12], tilt: 1.22, turn: 0.2 },   // from so high that each row of switches lies open between two wires
+    real: { get span() { return globalThis.innerWidth < globalThis.innerHeight ? 270 : 380; }, center: [X_M, 40, ROW / 2 + 12], tilt: 1.22, turn: 0.2 },   // so high that each row of switches lies open between two wires
     cutaway: { span: 236, center: [X_M, 27, ROW * 0.66], tilt: 1.3, turn: 0 },
     larger: { span: 206, center: [X_M, 27, ROW * 0.66], tilt: 1.3, turn: 0 },
     idea: { span: 158, center: [0, 35, -10], tilt: 0.34, turn: 0.2 }
@@ -48,11 +48,11 @@ export const HOLDS = {
   cell: cellAt(lidHeight(sizesAt(0), 1)), bent: cellAt(lidHeight(sizesAt(1), 1)),
   idea: { center: [0, 42, -LANE], points: [[-80, HIGH + 9, -2 * LANE], [-80, FOOT, 0], [80, HIGH - DROP + 6, -2 * LANE], [80, FOOT, 0], [H1, 70, ON[0]], [H2, 80, ON[1]], [H3, 73, ON[1]]] }
 };
-/* what of the ground belongs to the gate: a part at x along the current and z along the strips */
+/* what of the ground belongs to the gate */
 export const SWITCHES = STRIPS.flatMap(x => [0, ROW].map(z => [x, z]));   // the first of them is the one the way down leads to (places/switch)
 const isOurs = (x, z) => x > X_L - 12 && x < X_R + 12 && z > -36 && z < ROW + 22;
 
-/* a switch as large as its strip over its sheets, at true size */
+/* a switch: its strip over its sheets */
 export const crossing = ([x, z]) => { const s = sizesAt(0); return [x - s.reach, x + s.reach, 0, s.gateTop, z - s.side, z + s.side]; };
 
 /* the cell's wiring at true size: boxes by material */
@@ -98,7 +98,7 @@ export function createGate(stage, kit, marks) {
   group.add(wires);
   const parts = wiring(), looks = { contact: kit.copy('contact'), copper: kit.copy('copper') }, meshes = {};
   for (const name of Object.keys(parts)) { looks[name].transparent = true; meshes[name] = kit.mesh(wires, parts[name].length, looks[name], true); }
-  /* the same wiring as ink, for where the cut has taken it away: lines, and a dot where one joins a part. [x0, x1, z0, z1] */
+  /* the same as ink, where the cut has taken it away, with a dot where a wire joins a part. [x0, x1, z0, z1] */
   const T = 0.8, ACROSS = (z, a, b) => [a, b, z - T, z + T], ALONG = (x, a, b) => [x - T, x + T, a, b], DOT = (x, z) => [x - 2.6, x + 2.6, z - 2.6, z + 2.6];
   const INKS = [
     ACROSS(Z_GND, -80, 124), ALONG(X_L, Z_GND, 0), DOT(X_L, 0)
@@ -108,7 +108,7 @@ export function createGate(stage, kit, marks) {
   const ink = marks.strokes(group, INKS.length), feed = marks.strokes(group, FED.length), wire = marks.strokes(group, OUTS.length), inputs = INPUTS.map(l => marks.strokes(group, l.length)), dark = new THREE.Color(), blue = new THREE.Color(ACCENT);
   dark.copy(ink.mesh.material.color);
 
-  const clear = createClear(stage, group, marks), quiet = clear.sheet([X_M, ROW / 2], [-92, 136, Z_GND - 9, Z_SUP + 9], 55), hush = clear.sheet([X_M, ROW / 2], [X_L - 4, X_R + 4, -26, ROW + 26], 30, 0.62), doors = clear.frames(SWITCHES);
+  const clear = createClear(stage, group, marks), quiet = clear.sheet([X_M, ROW / 2], [-92, 136, Z_GND - 9, Z_SUP + 9], 55), hush = clear.sheet([X_M, ROW / 2], [X_L - 4, X_R + 4, -26, ROW + 26], 30, 0.62), doors = clear.frames(SWITCHES), one = clear.lit(kit, wires, [parts.copper[4]]);   // both inputs are off there
 
   const sim = createCharge({});
   /* what the hand has taken away: one of two switches, or a piece of the way to a rail; and how far each has gone */
@@ -158,7 +158,8 @@ export function createGate(stage, kit, marks) {
     for (const name of Object.keys(looks)) { looks[name].opacity = fade; meshes[name].userData.shade.value = 1 - smooth(0.04, 0.5, lift); }
     const drawn = smooth(0.75, 1, level) * (1 - smooth(0, 0.4, melt)), held = smooth(0.75, 1, level) * (1 - smooth(0.4, 0.75, melt)), show = smooth(1.35, 1.9, level);
     quiet(0.86 * drawn, cutY + 0.15);
-    const bare = smooth(0.4, 0.05, level) * smooth(1500, 950, state.height / Math.max(1, 1.45 / (state.camera.aspect ?? 2)));   // as one comes near, whatever the window
+    const bare = smooth(0.4, 0.05, level) * smooth(1500, 950, state.height / Math.max(1, 1.45 / (state.camera.aspect ?? 2)));
+    one(bare * fade, (state.supply - V_LOW) / (V_TOP - V_LOW));
     hush(0.8 * bare * (1 - smooth(0, 0.35, lift)), s.rise + s.contact + 0.2);
     doors(bare * (1 - smooth(0.6, 0.79, lift)), s.reach + 2, s.side + 2, s.gateTop + 0.2);  // until the one that is gone into stands clear by itself
     INKS.forEach((b, i) => ink.put(i, flat(i === 1 ? ALONG(X_L, Z_GND + 18 * gone.ground, 0) : b, cutY)));

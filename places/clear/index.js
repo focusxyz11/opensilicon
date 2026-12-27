@@ -1,6 +1,7 @@
 /* What keeps the gate clear of its many neighbours (places/gate): a sheet of the sky's own colour, open over what is meant, so that
-   the rest is quiet under it, and a frame round each of a few things, as round a door on the stack. */
+   the rest is quiet under it, a frame round each of a few things, as round a door on the stack, and a wire that has a voltage on it, in blue. */
 
+import { lamps } from '../../kit/boxes.js';
 import { PAPER } from '../../kit/styles.js';
 import { smooth } from '../stack/parts.js';
 
@@ -19,6 +20,12 @@ export function createClear(stage, group, marks) {
       for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / FAR / 2 + 0.5, p.getZ(i) / FAR / 2 + 0.5);
       m.position.set(mx, 0, mz); m.renderOrder = -1; m.visible = false; group.add(m);
       return (show, y) => { m.material.opacity = show; m.visible = show > 0.01; m.position.y = y; if (m.visible && scene.background) m.material.color.copy(scene.background).multiplyScalar(light); };
+    },
+    /* boxes of `on` that carry a voltage, a hair larger than what they lie on: (show, power) */
+    lit(kit, on, boxes) {
+      const { litLook, light } = lamps(THREE, kit), look = litLook(), m = kit.mesh(on, boxes.length, look, false);
+      boxes.forEach((b, i) => kit.set(m, i, b.map((v, k) => v + (k % 2 ? 0.3 : -0.3)))); kit.sent(m);
+      return (show, power) => { m.visible = show > 0.01; if (m.visible) { light(look, power); look.opacity = show; } };
     },
     /* round each [x, z], over whatever lies on it; the first is the one that leads on, and has the strong one. What comes back
        draws them so wide and so deep each way: (show, a, c, y) */
