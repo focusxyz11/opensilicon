@@ -64,7 +64,7 @@ export default {
   telling: 'Each package draws {eachPower}. Air out {airWarmer} warmer',
   apart: 'nothing: it was taken off one package, so that you can look at the chip', ...cut.play,
   nothing: 'nothing, and its chip is too hot after {lasts}',
-  labels: { cooler: 'cooler', loose: 'taken off', between: 'four junctions', supply: 'power', fans: 'fans', computer: 'an ordinary computer', ...cut.labels },
+  labels: { cooler: 'cooler', loose: 'taken off', between: 'four junctions', supply: 'power', fans: 'fans', computer: 'computer', ...cut.labels },
   parts: {
     ...cut.parts,
     cooler: { name: 'a cooler', line: 'Thin metal fins. Air blown through them takes the heat away.' },
