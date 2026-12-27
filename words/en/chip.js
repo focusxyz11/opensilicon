@@ -28,7 +28,7 @@ export default {
       guess: 'Where each thing lies, for no floor plan is published; that six tenths of it calculate; and that adders go from the outside in. How close memory can lie was taken from another maker’s chip.'
     },
     real: {
-      name: 'One chip, and its neighbours',
+      name: 'One chip of 240',
       lead: 'The same chip, face up, at true size. Lower the voltage: which still work?',
       body: [
         'At {die} it is one of the largest chips there are. You can see its {clusters} clusters, and the cores in them. About one in twelve of these cores is switched off when the chip is sold. That is on purpose: a piece this large often has a fault somewhere, and with cores to spare it can still be used.',
