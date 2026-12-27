@@ -57,5 +57,5 @@ test('cut open, a click takes the voltage off the gate right there, and whoever 
   const m = createMade();
   m.shut.do(); for (let i = 0; i < 40; i++) m.step(1 / 60, true, true); assert.ok(m.at.off === 1 && m.pale() > 0.95, 'pale within the second');
   m.step(1 / 60, true, false); assert.equal(m.at.off, 0, 'at work it is the switch that flips there');
-  m.shut.do(); m.shut.do(); assert.equal(m.at.off, 0);
+  assert.equal(m.says('gate'), null); m.shut.do(); assert.match(m.says('gate'), /off/); m.shut.do(); assert.match(m.says('gate'), /on: open/); for (let i = 0; i < 40; i++) m.step(1 / 60, true, true); assert.ok(m.lit() > 0.95, 'and open, its sheets show it');
 });

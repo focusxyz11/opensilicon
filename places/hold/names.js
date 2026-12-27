@@ -21,7 +21,7 @@ export function createNames(made, { crest, floors, slab }) {
       { ...name('gate'), at: [0, t.gateTop, -6], w: w.real },   // of the one switch that stands forward, and of no neighbour
       { ...name('copper'), at: [pitch * 1.5, up, BARED - 7.5], w: w.real },
       { ...name('contact'), at: [-pitch * 0.5 - 6, t.rise + t.contact * 0.6, SIZE.plug], w: w.real, left: true },
-      { ...name('gate'), ...(made.at.off && { text: word('lab.frame.gateOff') }), at: [0, t.gateTop, 0], w: w.cutaway },
+      { ...name('gate'), at: [0, t.gateTop, 0], w: w.cutaway },
       { ...sheet(t), w: w.cutaway },
       { ...skin(t), w: w.cutaway },
       { ...name('source'), at: [-pitch / 2, t.rise * 0.22, 0], w: w.cutaway, on: true },

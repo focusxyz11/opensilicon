@@ -160,7 +160,7 @@ export function createGate(stage, kit, marks) {
     quiet(0.86 * drawn, cutY + 0.15);
     const bare = smooth(0.4, 0.05, level) * smooth(1500, 950, state.height / Math.max(1, 1.45 / (state.camera.aspect ?? 2)));   // as one comes near, whatever the window
     hush(0.8 * bare * (1 - smooth(0, 0.35, lift)), s.rise + s.contact + 0.2);
-    doors(bare * (1 - smooth(0.35, 0.7, lift)), s.reach + 2, s.side + 2, s.gateTop + 0.2);  // until the wires are off, and the one that is gone into stands clear by itself
+    doors(bare * (1 - smooth(0.6, 0.79, lift)), s.reach + 2, s.side + 2, s.gateTop + 0.2);  // until the one that is gone into stands clear by itself
     INKS.forEach((b, i) => ink.put(i, flat(i === 1 ? ALONG(X_L, Z_GND + 18 * gone.ground, 0) : b, cutY)));
     FED.forEach((b, i) => feed.put(i, flat(i === 1 || i === 3 ? ALONG(i === 1 ? X_L : X_R, ROW, Z_SUP - 16 * gone.supply) : b, cutY)));
     OUTS.forEach((b, i) => wire.put(i, flat(b, cutY)));
