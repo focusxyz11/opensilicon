@@ -279,7 +279,7 @@ export default {
     ask: { moving: 'What if moving took no time?', sums: 'What if adding took no time?', rest: 'What if that took no time?', heat: 'What if heat did no harm?' },
     back: 'Back to the real world'
   },
-  /* the dare over the race (lab/dare.js), by what it is judged by; once met: with more change than it takes, with just enough and another layer left, with just enough */
+  /* the dare over the race (lab/dare.js), by what it is judged by; once met: pulled further than it takes (it is the slider's pull that could be shorter), with just enough and another layer left, with just enough; next: at another layer, where changes add up */
   /* what the last move did, and why (lab/why.js). parts: of the time one word takes */
   why: {
     parts: { road: 'reading', sums: 'adding', slow: 'slow adding', rest: 'other work', hot: 'cooling', slows: 'holding back', talk: 'meeting' },
@@ -308,10 +308,10 @@ export default {
     asked: { speed: '{n} answers, twice the words?', energy: '{n} answers, half the joules?', cost: '{n} answers, half the money?', slips: '{n} answers, twice the years?' },
     /* what is reached, and after it what is asked next; its tick says that this hand did it */
     has: { speed: 'Twice the words', energy: 'Half the joules', cost: 'Half the money', slips: 'Twice the years' }, on: { speed: '{n} the words', energy: '{n} of the joules', cost: '{n} of the money', slips: '{n} the years' },
-    less: '{has}. Less change?',
-    more: '{has}. Another way?',
+    less: '{has}. Pull less far?',
+    more: '{has}. Elsewhere too?',
     done: '{has}, just enough.',
-    next: '{has}. {n}?',
+    next: '{has}. {n} next?',
     elsewhere: '{has} another way?',
     /* by what the last move made worse */
     worse: 'Worse: it was {was}', little: 'A little worse than before',
