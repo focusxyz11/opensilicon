@@ -114,6 +114,7 @@ const asksIn = m => comes_() && (need.taken || !m);   // they ask at today's mac
 /* something is wrong with somebody's machine (lab/cases.js): whoever has helped once may be asked to look. It is today's as it is, whatever a hand has changed. looking: where a light passes over the plate, and how far */
 let ill = caseOf(caseKept()?.id) ? caseKept() : null, looking = null;
 if (ill?.taken) need.taken = false;   // one at a time, also when a link brings them
+const ills = () => (sick() ? drawnAt(ill.id, ill.tried) : {});   // what the page and the plates show of it before anything is measured
 const sick = () => !!ill?.taken && !lawless && !aim.made, seeks = () => sick() && !complaint(ill.id, ill.tried).met, caller = () => (ill && !ill.left && (sick() || !ill.taken) ? caseOf(ill.id).who : need.who), nextCase = () => CASES.find(c => !visit.solved.includes(c.id));
 const bring = (id, taken = false) => { ill = { id, taken, seen: [], tried: [] }; looking = null; if (taken) { need.taken = false; keepNeed(need); move = null; } keepCase(ill); };
 function lookHere() { if (!looking) looking = { place: here().place, u: 0 }; }
@@ -146,11 +147,11 @@ function lowestOf() {
 }
 let told = '', numbers = {}, job = jobAt(set.far), follow = null;   // follow: what is taken along through every place, or null
 function tell() {
-  const reads = gate.output().reads, mine = V('up') > 0 ? null : own.find(p => p.holds(V('zoom'), V('level'), V('made')))?.values?.(), now = setIn(aim.made), key = `${JSON.stringify([mine ?? 0, now])}|${reads}|${follow}`;
+  const reads = gate.output().reads, mine = V('up') > 0 ? null : own.find(p => p.holds(V('zoom'), V('level'), V('made')))?.values?.(), now = { ...setIn(aim.made), ...ills() }, key = `${JSON.stringify([mine ?? 0, now])}|${reads}|${follow}`;
   if (key === told) return;
   told = key;
   const needs = lowestOf().filter(v => v > 0);
-  numbers = { ...valuesAt({ ...answer, answers: set.answers, change: aim.made ? {} : changeIn(0), reads, batch, least: Math.min(...needs), most: Math.max(...needs) }), ...Object.fromEntries(Object.values(PULL).map(s => [s.id, s.show(now[s.id])])), followed: follow, ...mine };
+  numbers = { ...valuesAt({ ...answer, answers: set.answers, change: aim.made ? {} : { ...changeIn(0), ...ills() }, reads, batch, least: Math.min(...needs), most: Math.max(...needs) }), ...Object.fromEntries(Object.values(PULL).map(s => [s.id, s.show(now[s.id])])), followed: follow, ...mine };
   job = jobAt(set.far);
   words.values(numbers, now, { at: Object.fromEntries(MACHINES.map((m, i) => [m.id, changed(i)])), says: moved().length ? yoursAs() : '' }, !!move && performance.now() - move.on < 100);
   closer.values(numbers, now);
@@ -408,7 +409,8 @@ host.addEventListener('keydown', e => { const l = nameUnder(e); if (!l || (e.key
 
 /* the web address: #stack is the whole stack; #gate-idea the place `gate` at the level `idea`; #blocks-real-heat has the heat followed; #chip-stack-adds is another machine's chip; #ask-geometry opens that question */
 const nameOf = a => hashOf(a.address);
-const byName = () => { const [at, id] = location.hash.split('.'), a = FINDINGS.find(a => nameOf(a) === at); return a && { ...a, address: id && thingsAt(a.address).includes(id) ? `${a.address}.${id}` : a.address }; };
+/* an address may also be written as the atlas writes it, chip/stack~flows */
+const byName = () => { const [at, id] = location.hash.split('.'), a = FINDINGS.find(a => nameOf(a) === hashOf(at.slice(1))); return a && { ...a, address: id && thingsAt(a.address).includes(id) ? `${a.address}.${id}` : a.address }; };
 const askedFor = () => QUESTIONS.find(q => location.hash === `#ask-${q.id}`)?.id;
 const firstAsk = askedFor(), first = byName()?.address ?? (firstAsk ? ADDRESSES.find(a => a.place === placesOf(firstAsk)[0]).address : HOME);   // a question that is linked to stands over a layer where it is felt
 const trail = createTrail({
@@ -765,7 +767,7 @@ function drawStack(dt, { up, aside, under: u = 0, hold = false, bent = false }) 
 if (c.down && c.front > c.first && c.front < c.last) { const i = Math.floor(c.front); told.linked = { i, show: 1, grow: smooth(0, 0.8, c.front - i) }; } }
   if (question.now()) told.pace.fill(0);   // while a question is open its layer waits
   if (!drag) stack.point(open === 0 ? c.now ?? (other.length ? other : pair ?? held) : open < 0.6 && aim.open ? Math.round(aim.deep) : null, words.isOpen() ? 17 : 5);
-  stack.tick(dt, { still, pace: told.pace, linked: told.linked, busy: waits[0].busy / 100, road: setIn(aim.made).road / ROAD, push: pushOf(dials.value('supply')) / pushOf(DIALS.supply.max), clock: waits[0].pace, made: waits.at(aim.made || 1).busy / 100, set: sick() ? { ...asItIs(), answers: needOf(caller()).n, serves: 8, ...drawnAt(ill.id, ill.tried) } : setIn(aim.made), strange: seeks(), hottest: waits[BENEATH].hottest, of: c.after ? [c.before, c.after] : [c.before], troubles: MACHINES.map((_, m) => (sick() ? -1 : trouble(m))), need: comes_() ? { id: caller(), met: sick() ? complaint(ill.id, ill.tried).met : need.taken && servedAt(madeNow()).met } : null });
+  stack.tick(dt, { still, pace: told.pace, linked: told.linked, busy: waits[0].busy / 100, road: setIn(aim.made).road / ROAD, push: pushOf(dials.value('supply')) / pushOf(DIALS.supply.max), clock: waits[0].pace, made: waits.at(aim.made || 1).busy / 100, set: sick() ? { ...asItIs(), answers: needOf(caller()).n, serves: 8, ...ills() } : setIn(aim.made), strange: seeks(), hottest: waits[BENEATH].hottest, of: c.after ? [c.before, c.after] : [c.before], troubles: MACHINES.map((_, m) => (sick() ? -1 : trouble(m))), need: comes_() ? { id: caller(), met: sick() ? complaint(ill.id, ill.tried).met : need.taken && servedAt(madeNow()).met } : null });
   feel.tick(dt);
   const labels = [], push = bent ? 1 : 1 - 0.4 * smooth(0, 1, 1 - up);   // going in, the view presses on toward the plate; one that turns into its Idea stays as large as it is
   if (f < 1e-4 || open < 1) {

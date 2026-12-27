@@ -75,3 +75,7 @@ test('what a browser kept is taken up again, and nothing that no slider can be s
   assert.deepEqual(settable({ road: 15, bits: 4 }), { road: 15, bits: 4 });
   assert.deepEqual(settable({ road: 99, bits: 5, answers: 9, nonsense: 1, share: '8', supply: NaN }), {});
 });
+
+test('back at one answer nothing is said of several', () => {
+  for (const [made] of MACHINES.entries()) { const w = whyAt({ made, k: 'answers', before: { answers: 4, change: {} }, now: { answers: 1, change: {} } }); if (w) assert.doesNotMatch(w.says.join(' '), /\b1 are|Each/); }
+});

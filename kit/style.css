@@ -181,6 +181,7 @@ body.changing .trouble, body.changing .acts, body.changing .made-as { opacity: 0
 .probe[hidden], .probe [hidden], .now.probing .lead { display: none; } .probe { display: flow-root; margin-top: 10px; } .probe p { margin: 0 auto 8px; max-width: 34em; font-size: 17px; line-height: 1.45; text-wrap: balance; } .probe .odd { color: var(--heat-ink, var(--heat)); font-weight: 600; } .probe .probe-did { font-size: 16px; }
 body.ill:not(.near) .control { height: 0; min-height: 0 !important; overflow: hidden; visibility: hidden; }   /* nothing races while one looks; its place is still measured */
  body.ill .spine-take.open b { color: var(--quiet); font-size: 16px; } body.ill .spine .odd b { color: var(--heat); } body.ill .spine-name.open { opacity: 0.62; }
+body.ill #frame .n { pointer-events: none; color: inherit; border: 0; } body.ill .n::before, body.ill .n::after { display: none; }   /* while one looks for what is wrong the numbers on its page are read, not pulled */
 body:is(.asked, .asking, .near) .calls { visibility: hidden; }
 .telling { margin: 6px auto 0; font-size: 15.5px; color: var(--quiet); text-wrap: balance; }
 .telling b { font-weight: 600; color: var(--ink); }

@@ -284,7 +284,7 @@ export default {
     same: 'That hardly matters here: {part} takes longest, as before.',
     cheaper: 'No faster, but a word takes {now} joules, not {was}.', dearer: 'No faster, and a word takes {now} joules, not {was}.',
     shared: 'One reading serves all {n}. Each waits {ms} ms for a word.',
-    still: 'Each waits {ms} ms for a word, not {was}, but {n} are served.', alike: 'Each still waits {ms} ms for a word, and {n} are served.', only: 'Only {now} of {n} answers find room here. Each waits {ms} ms for a word.',
+    alone: 'A word still takes {ms} ms.', still: 'Each waits {ms} ms for a word, not {was}, but {n} are served.', alike: 'Each still waits {ms} ms for a word, and {n} are served.', only: 'Only {now} of {n} answers find room here. Each waits {ms} ms for a word.',
     room: '{now} of {n} answers find room now, not {was}.', saves: 'But {now} joules a word, not {was}.',
     each: 'Each answer needs its own work here: a word takes {ms} ms, not {was}.',
     fewer: 'With {n} at once a word takes {ms} ms, not {was}.',
