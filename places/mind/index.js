@@ -14,7 +14,7 @@
 import { mix, smooth } from '../stack/parts.js';
 import { WORDS, BACK, LAST, FIRST, kindOf, thinks, keptIn, chancesOf, landsOn } from '../../engines/next.js';
 import { onLevel } from '../../kit/touch.js';
-import { TILE, TOP, DEEP, footOf, lowest, view } from './table.js';
+import { TILE, TOP, DEEP, DRAWN, footOf, lowest, view } from './table.js';
 import { createThings } from './things.js';
 import { createNames } from './names.js';
 
@@ -31,7 +31,7 @@ export function createMind(stage, kit) {
   group.visible = false;
   const { tables, tiles, pegs, stand, looks, ball, tone, put } = createThings(stage, kit, group);
 
-  let table = tables[0], lay = null, px = 9, high = 0, small = false, roll = Math.random;
+  let table = tables[0], lay = null, drawn = 0, px = 9, high = 0, small = false, roll = Math.random;
   /* the words so far and which are covered up; what the mind makes of them; and what is seen of that, on its way there */
   let row = [...FIRST], covered = Array(BACK).fill(false), mind = null, chances = null, daring = 1, bits = 16, finer = null;   // finer: the word it would most likely have said with the numbers it learned, and its place on the strip
   const seen = { looks: Array(BACK).fill(0), there: Array(BACK).fill(1), dips: Array(BACK).fill(0), down: Array(BACK).fill(0), chances: new Float64Array(N), up: new Float64Array(N).fill(1), finer: [0, 0, 0] };   // finer: where its bar begins and ends, and how much of it is there; down: how far a word has gone into the table
@@ -80,7 +80,7 @@ export function createMind(stage, kit) {
     group.visible = zoom < -0.22;
     if (!group.visible) { if (begun) { begin(); begun = false; } daring = set.daring ?? 1; bits = set.bits ?? 16; return null; }
     if (!begun) { begun = true; daring = set.daring ?? 1; bits = set.bits ?? 16; begin(); }
-    if (!lay || phone !== small) { small = phone; table = tables[small ? 1 : 0]; lay = table.lay; looks.lie(lay); }
+    if (!lay || phone !== small) { small = phone; table = tables[small ? 1 : 0]; looks.lie(table.lay); lay = { ...table.lay }; drawn = 0; }
     if (close) mine = true;   // what is looked at closely does not go on by itself
     if ((set.daring ?? 1) !== daring || (set.bits ?? 16) !== bits) { daring = set.daring ?? 1; if (bits !== (set.bits ?? 16)) { bits = set.bits ?? 16; think(); } mine = true; if (!['goes', 'stays', 'shift', 'looks'].includes(id())) lays(); }
 
@@ -94,6 +94,7 @@ export function createMind(stage, kit) {
 
     const s = share(), at = id(), ease = tau => (still || held ? 1 : 1 - Math.exp(-dt / tau));
     reach = at === 'stays' ? 1 - smooth(0, 1, s) : at === 'shift' ? 0 : at === 'looks' ? smooth(0, 1, s) : 1;
+    if (!small) { drawn += ((close === 'chances' ? 1 : 0) - drawn) * ease(0.2); const [x0, x1, ...z] = table.lay.strip; lay.strip = [mix(x0, DRAWN, drawn), x1, ...z]; table.b.set(table.lies, [lay.strip[0] - 0.6, x1 + 0.6, TOP - 0.5, TOP + 0.05, z[0] - 0.6, z[1] + 0.6]); }
     for (let i = 0; i < BACK; i++) { seen.looks[i] += (mind.looks[i] - seen.looks[i]) * ease(0.16); seen.there[i] += ((covered[i] ? 0 : 1) - seen.there[i]) * ease(0.11); seen.dips[i] *= 1 - ease(0.12); }
     for (let w = 0; w < N; w++) seen.chances[w] += (chances[w] - seen.chances[w]) * ease(at === 'lays' ? 0.13 : 0.08);
 
