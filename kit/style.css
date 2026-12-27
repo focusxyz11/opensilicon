@@ -265,7 +265,7 @@ body:not(.fab) .spine-name.up b::after, .step.up::after { content: ' ↑'; } bod
 #frame .ways a:hover { text-decoration: underline; text-underline-offset: 3px; }
 #frame .ways a[aria-current] { color: var(--ink); box-shadow: 0 2px 0 var(--ink); cursor: default; text-decoration: none; }   /* one is there already: a click does nothing, and never reaches the picture behind it */
 #frame .ways a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-body:not(.stack) .ways a:last-child:not([aria-current]) { display: none; }   /* a brain has plates only: from inside a layer nothing leads there */
+body:not(.stack) .ways a[data-way=brain]:not([aria-current]) { display: none; }   /* a brain has plates only: from inside a layer nothing leads there */
 body.reading .ways, body.asking .ways, body.asked .ways { opacity: 0; visibility: hidden; }
 
 /* beside the story of a thing the layers are their plates only, but for the one it lies at: the other names come when the hand or the keys are there */
