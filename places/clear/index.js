@@ -4,8 +4,12 @@
 import { lamps } from '../../kit/boxes.js';
 import { PAPER } from '../../kit/styles.js';
 import { smooth } from '../stack/parts.js';
+import { sizesAt } from '../switch/layout.js';
 
 const FAR = 900, N = 128;   // how far the sheet reaches from its middle, and how finely its opening is drawn
+
+/* a switch that stands at [x, z]: its strip over its sheets */
+export const crossing = ([x, z]) => { const s = sizesAt(0); return [x - s.reach, x + s.reach, 0, s.gateTop, z - s.side, z + s.side]; };
 
 export function createClear(stage, group, marks) {
   const { THREE, scene } = stage, over = (v, a, b) => Math.max(a - v, v - b, 0);

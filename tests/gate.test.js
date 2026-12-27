@@ -4,7 +4,8 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { wiring, profileAt, view, HOLDS, SWITCHES, crossing } from '../places/gate/index.js';
+import { wiring, profileAt, view, HOLDS, SWITCHES } from '../places/gate/index.js';
+import { crossing } from '../places/clear/index.js';
 import { createHand } from '../places/gate/hand.js';
 import { FOV } from '../kit/stage.js';
 import * as THREE from '../kit/vendor/three.min.js';
