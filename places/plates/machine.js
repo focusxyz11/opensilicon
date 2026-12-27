@@ -42,6 +42,7 @@ export function machine(stage, group, b) {
   b.done();
   const EACH = 20, n = 8 * EACH, told = createBalls(stage, group, n, 'moves'), read = createBalls(stage, group, 2 * hands.length, 'moves');
   const cx = xs[open % 4], cz = zs[1], now = { work: 1, out: 0, back: 0 };
+  let come = 1, asked = 0, with_ = [];   // how far the mind's work has come (holds), and into which packages; none: into the memory
   let set = '', since = 0, beat = Infinity, hand = null, knob = 0;
   /* the edge of the team, that a hand pulls on: along the front row, then to the back one */
   const STOPS = [[1, 1], [2, 1], [3, 1], [3, 0]].map(([i, k]) => [xs[i] + half + 0.8, zs[k] + 4]), legs = STOPS.slice(1).map((p, i) => Math.hypot(p[0] - STOPS[i][0], p[1] - STOPS[i][1])), onWay = u => { const i = Math.min(legs.length - 1, Math.floor(u)), f = u - i; return STOPS[i].map((v, k) => mix(v, STOPS[i + 1][k], f)); };
@@ -55,18 +56,27 @@ export function machine(stage, group, b) {
       const at = share < 2 ? Infinity : still ? MEET / 2 : (((t - since) % beat) + beat) % beat, met = (a, z) => smooth(a * MEET, a * MEET + 0.3, at) * (1 - smooth(z * MEET - 0.3, z * MEET, at));
       const to = share < 2 ? { work: 1, out: 0, back: 0 } : still ? { work: 0.4, out: 1, back: 1 } : { work: 1 - met(-0.15, 1.05), out: met(0, 0.62), back: met(0.42, 1) };
       for (const k in now) now[k] += (to[k] - now[k]) * soft(0.1);
-      const blue = 0.3 + 0.35 * now.work, toned = (i, tone, is) => (is < 0 ? b.tint(i, tone, 'board', -0.7 * is) : b.tint(i, tone, 'work', blue * is));
+      if (asked) asked--; else come = 1;
+      with_ = which ? [] : team;
+      if (come < 0.9) since = t - MEET;   // first they work on it, then they meet
+      const here = smooth(0.78, 0.92, come), blue = (0.3 + 0.35 * now.work) * here, toned = (i, tone, is) => (is < 0 ? b.tint(i, tone, 'board', -0.7 * is) : b.tint(i, tone, 'work', blue * is));
       packs.forEach((p, i) => { p.is += ((share < 2 ? 0 : team.includes(i) ? 1 : -1) - p.is) * soft(0.25, real); p.own.forEach(([k, tone]) => toned(k, tone, p.is)); });
-      ways.forEach(w => { w.is += ((share > 1 && w.of.some(i => team.includes(i)) ? 1 : 0) - w.is) * soft(0.25, real); b.tint(w.n, 'copper', 'work', 0.92 * w.is); });
+      ways.forEach(w => { w.is += ((share > 1 && w.of.some(i => team.includes(i)) ? 1 : 0) - w.is) * soft(0.25, real); b.tint(w.n, 'copper', 'work', 0.92 * w.is * here); });
       meet.forEach(([k, tone]) => b.tint(k, tone, 'work', 0.65 * Math.max(now.out, now.back)));
       /* in the open package: the chip works, or the memory does */
-      b.tint(core, 'wait', 'work', which ? 0 : now.work);
-      hands.forEach(h => b.tint(h.n, which ? 'work' : 'memory'));
+      b.tint(core, 'wait', 'work', which ? 0 : now.work * here);
+      hands.forEach(h => b.tint(h.n, 'memory', 'work', which ? here : 0));
       b.send();
-      for (let i = 0; i < 2 * hands.length; i++) { const h = hands[i % hands.length], u = (t * 0.35 + chance(i, 2)) % 1; read.put(i, cx + h.s * mix(3.6, 1.2, u), 3.5 + 0.7 * Math.sin(Math.PI * u), h.z + (i < hands.length ? -0.5 : 0.3), which ? 0 : 0.3 * now.work * Math.min(1, 6 * u, 6 * (1 - u))); }
+      for (let i = 0; i < 2 * hands.length; i++) { const h = hands[i % hands.length], u = (t * 0.35 + chance(i, 2)) % 1; read.put(i, cx + h.s * mix(3.6, 1.2, u), 3.5 + 0.7 * Math.sin(Math.PI * u), h.z + (i < hands.length ? -0.5 : 0.3), which ? 0 : 0.3 * now.work * here * Math.min(1, 6 * u, 6 * (1 - u))); }
       read.send();
-      for (let i = 0; i < n; i++) { const who = i % 8, k = Math.floor(i / 8), way = lanes[TEAM[who]][k % 4], back = k >= EACH / 2, u = (t * 16 / way.long + chance(i, 3)) % 1, p = way.at(back ? 1 - u : u), q = back ? 0.45 : -0.45; told.put(i, p[0] + q, p[1], p[2] + q, 0.58 * (back ? now.back : now.out) * Math.max(0, packs[TEAM[who]].is) * Math.min(1, 12 * (1 - u), 12 * u)); }
+      for (let i = 0; i < n; i++) { const who = i % 8, k = Math.floor(i / 8), way = lanes[TEAM[who]][k % 4], back = k >= EACH / 2, u = (t * 16 / way.long + chance(i, 3)) % 1, p = way.at(back ? 1 - u : u), q = back ? 0.45 : -0.45; told.put(i, p[0] + q, p[1], p[2] + q, 0.58 * here * (back ? now.back : now.out) * Math.max(0, packs[TEAM[who]].is) * Math.min(1, 12 * (1 - u), 12 * u)); }
       told.send();
+    },
+    /* where the mind's work goes in, coming down from the Mind by f (places/lands/): where each piece hangs first, and what takes it in. Until then nothing here is blue */
+    holds(f) {
+      come = f; asked = 1;
+      const into = (q, w, d, y, h) => { const x = (q[0] + q[1]) / 2, z = (q[4] + q[5]) / 2; return { over: [x - w, x + w, y, y + h, z - d, z + d], in: q.map((v, k) => v + (k % 2 ? -0.03 : 0.03)) }; };
+      return { places: with_.length ? with_.map(i => (i === open ? into(b.box(core), 3.6, 6.4, 4.8, 7) : into(b.box(packs[i].own[1][0]), 4.6, 4.6, 9.4, 5))) : hands.map(h => into(b.box(h.n), 2.3, 1.3, 4.6, 6)) };
     },
     grip: { k: 'share', way: 'floor', at: () => { const [a, c] = onWay(knob); return [a, 5, c]; }, to: p => SHARES[Math.round(nearTo(p))], hold: p => { hand = p && nearTo(p); } },
     spots: [
