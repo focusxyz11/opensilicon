@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import adder, { DIGITS, NANDS, MOST, FEEDS, follow, reads, furthest } from '../engines/adder.js';
+import adder, { DIGITS, NANDS, MOST, FEEDS, SUM, CARRY, follow, reads, furthest } from '../engines/adder.js';
 import clock, { V_TOP, V_LOW } from '../engines/clock.js';
 import oneWord from '../engines/word.js';
 import { runEngine } from '../engines/contract.js';
@@ -13,6 +13,7 @@ import * as THREE from '../kit/vendor/three.min.js';
 import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
 import { valuesAt } from '../lab/numbers.js';
 import { find } from '../lab/atlas.js';
+import { readFileSync } from 'node:fs';
 
 const V = valuesAt({ supply: V_TOP, alive: 240, heat: 100, passes: true, reads: '1' });
 
@@ -23,6 +24,15 @@ test('it adds, whatever it said before, and it is made of nothing but the gates 
   assert.equal(FEEDS.length, NANDS);
   assert.equal(before.length, runEngine(oneWord).values.gates, 'as many gates as the Gate says it takes to add two numbers');
   assert.equal(V.addGates, String(DIGITS * NANDS));
+});
+
+test('the adder that is proved is this one: every gate listens to what FEEDS says, and the carry goes into the next step', () => {
+  const lean = readFileSync(new URL('../proofs/adder/Adder.lean', import.meta.url), 'utf8');
+  const gates = [...lean.matchAll(/let g(\d) := nand (\w+) (\w+)/g)], of = x => (/^g\d$/.test(x) ? +x[1] : x);
+  assert.deepEqual(gates.map(m => +m[1]), FEEDS.map((_, k) => k));
+  assert.deepEqual(gates.map(m => [of(m[2]), of(m[3])]), FEEDS);
+  assert.ok(lean.includes(`(g${SUM}, g${CARRY})`) && lean.includes('(step a b c).1 :: add r (step a b c).2') && /def nand .*:= !\(x && y\)/.test(lean));
+  assert.ok(!/\bsorry\b|\baxiom\b/.test(lean), 'nothing in it is left open');
 });
 
 test('the answer waits for the carry: the further it runs the longer, and until then it reads something else', () => {
