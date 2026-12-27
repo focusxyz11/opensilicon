@@ -72,7 +72,7 @@ export function pack(stage, group, b, adds = false) {
   }
   return {
     /* pulled up by a hand, as many layers high as it is wide */
-    ...(!adds && { grip: { k: 'road', way: 'up', ends: [y + UP * FULL / TODAYS, y + UP * FULL * holding.inputs.road.range[1] / TODAYS], at: () => [road_.at[0], topNow(), road_.at[2]], to: h => Math.max(1, (h - y) / UP / FULL * TODAYS), hold: h => { hand = h === null ? null : (h - y) / UP / FULL; } } }),
+    ...(!adds && { grip: { k: 'road', at: () => [road_.at[0], topNow(), road_.at[2]], on: road => [road_.at[0], y + UP * FULL * road / TODAYS, road_.at[2]], hold: road => { hand = road && road / TODAYS; } } }),
     update(t, { busy, made = 1, road: asked = 1, dt = 0, real = dt, still, set }) {
       const road = hand ?? asked;
       if (!adds) take(set?.stacks ?? STACKS, still ? 1 : 1 - Math.exp(-real / 0.3));

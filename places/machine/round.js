@@ -1,5 +1,5 @@
 /* What in the machine is not a box: the front with its round openings, the fans behind it, a few cables, the soft shade
-   the box lays on its ground, and, while heat is followed, the warmed air behind it. In millimetres, as size.js. */
+   the box lays on its ground, and the warmed air behind it, when heat is followed or more is asked for. In millimetres, as size.js. */
 
 import { FRONT, BACK, NEAR, FAR, FLOOR, LID, BOARD, PAIRS, SHELVES } from './size.js';
 import { HEATS } from '../../kit/styles.js';
@@ -63,19 +63,19 @@ export function createRound(stage, group) {
   close.renderOrder = 1;
   group.add(floor, close);
 
-  /* the warmed air: soft sheets behind the back. It does not stream: this only says where it is warm */
+  /* the warmed air: soft sheets behind the back, that do not stream */
   const AIR = 420, sheets = new THREE.Group(), air = new THREE.MeshBasicMaterial({ color: new THREE.Color(HEATS[0]).lerp(new THREE.Color(HEATS[1]), 0.45), transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false, map: shadeOf(THREE, 64, 32, (u, v) => ease(u) ** 1.7 * ease(Math.min(v, 1 - v) * 3.2)) });
   for (let k = 0; k < 6; k++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(AIR, NEAR - FAR - 20), air); m.rotation.x = -Math.PI / 2; m.position.set(BACK - AIR / 2 - 3, FLOOR + 60 + k * 52, (NEAR + FAR) / 2); m.renderOrder = 6; sheets.add(m); }
   group.add(sheets);
 
   return {
-    /* style: the level's; heat: 0 to 1, followed; warm: how much warmer the air is, 0 to 1 */
-    update(style, heat, warm) {
+    /* style: the level's; heat: 0 to 1, followed; warm: how much warmer the air is; more: than for one answer */
+    update(style, heat, warm, more) {
       for (const { m, name, by, rough } of looks) { const s = style.materials[name], k = by + (1 - by) * heat; m.color.setRGB(s.color[0] * k, s.color[1] * k, s.color[2] * k, THREE.SRGBColorSpace); m.roughness = rough ?? s.rough; m.metalness = s.metal; }
       floor.material.opacity = style.shadow * 0.8;
       close.material.opacity = 0.42;
-      sheets.visible = heat > 0.01;
-      air.opacity = heat * (0.07 + 0.2 * warm);
+      sheets.visible = Math.max(heat, more) > 0.01;
+      air.opacity = Math.max(heat * (0.07 + 0.2 * warm), 0.13 * more);
     }
   };
 }

@@ -225,7 +225,7 @@ export default {
     machines: 'Which machine',
     back: "Back to today's machine",
     alive: '{alive} of {all} chips still work after {years}',
-    worst: '{alive} of {all} chips work: one weak switch is enough',
+    worst: '{alive} of {all} work: one weak switch is enough',
     gateOn: 'Gate on: open',
     gateOff: 'Gate off: shut',
     input: 'Inputs {a}, {b}: output {reads}'
@@ -285,7 +285,7 @@ export default {
     same: 'That hardly matters here: {part} takes longest, as before.',
     cheaper: 'No faster, but a word takes {now} joules, not {was}.', dearer: 'No faster, and a word takes {now} joules, not {was}.',
     shared: 'One reading serves all {n}. Each waits {ms} ms for a word.',
-    still: 'Each waits {ms} ms for a word, not {was}, but {n} are served.', alike: 'Each still waits {ms} ms for a word, and {n} are served.', only: 'Only {now} of {n} answers find room here. Each waits {ms} ms for a word.',
+    alone: 'A word still takes {ms} ms.', still: 'Each waits {ms} ms for a word, not {was}, but {n} are served.', alike: 'Each still waits {ms} ms for a word, and {n} are served.', only: 'Only {now} of {n} answers find room here. Each waits {ms} ms for a word.',
     room: '{now} of {n} answers find room now, not {was}.', saves: 'But {now} joules a word, not {was}.',
     each: 'Each answer needs its own work here: a word takes {ms} ms, not {was}.',
     fewer: 'With {n} at once a word takes {ms} ms, not {was}.',
@@ -302,14 +302,16 @@ export default {
   dare: {
     ask: { speed: 'Same work, twice the words?', energy: 'Same work, half the joules?', cost: 'Same work, half the money?', slips: 'Same work, twice the years?' },
     asked: { speed: '{n} answers, twice the words?', energy: '{n} answers, half the joules?', cost: '{n} answers, half the money?', slips: '{n} answers, twice the years?' },
-    less: 'Done. With less change?',
-    more: 'Done. Another way too?',
-    elsewhere: 'Now another way?',
-    /* by what the last move made worse; and at a layer whose slider has not moved, when the rest has met it already */
-    worse: 'Worse: it was {was}', little: 'A little worse than before', on: { speed: '{n} the words?', energy: '{n} of the joules?', cost: '{n} of the money?', slips: '{n} the years?' },
+    /* what is reached, and after it what is asked next; its tick says that this hand did it */
+    has: { speed: 'Twice the words', energy: 'Half the joules', cost: 'Half the money', slips: 'Twice the years' }, on: { speed: '{n} the words', energy: '{n} of the joules', cost: '{n} of the money', slips: '{n} the years' },
+    less: '{has}. Less change?',
+    more: '{has}. Another way?',
+    done: '{has}, just enough.',
+    next: '{has}. {n}?',
+    elsewhere: '{has} another way?',
+    /* by what the last move made worse */
+    worse: 'Worse: it was {was}', little: 'A little worse than before',
     short: '{now} of {n} answers fit. Room for all?',
-    done: 'Done, with just enough.',
-    again: { speed: 'Done. {n} the words?', energy: 'Done. {n} of the joules?', cost: 'Done. {n} of the money?', slips: 'Done. {n} the years?' },
     far: { speed: 'Now {n} times the words.', energy: 'Now {n} times less energy.', cost: 'Now {n} times cheaper.', slips: 'Now {n} times the years.' },
     times: { of: { 4: 'Four times', 8: 'Eight times', 16: 'Sixteen times' }, part: { 4: 'A quarter', 8: 'An eighth', 16: 'A sixteenth' } },
     price: { speed: 'But {now} words a second, not {was}', energy: 'But {now} joules a word, not {was}', cost: 'But a million words cost {now}, not {was}', slips: 'But an unseen error every {now} years, not {was}', heat: 'But {now} where it is warmest, not {was}' }
@@ -318,8 +320,8 @@ export default {
   measures: {
     speed: { name: 'words a second', line: 'All that one package writes, with every answer counted.' },
     energy: { name: 'joules a word', line: 'What the package takes. One joule lifts an apple by a metre.' },
-    cost: { name: 'dollars a million words', line: 'The machine, paid off over six years of work, and its power.' },
-    slips: { name: 'years to an unseen error', line: 'How long until a number in it turns wrong, and nobody notices.' },
+    cost: { name: '$ a million words', line: 'The machine, paid off over six years of work, and its power.' },
+    slips: { name: 'years to a slip', line: 'How long until a number in it turns wrong, and nobody notices.' },
     heat: { name: 'where it is warmest', line: 'With the cooler of a real one. Too warm, and a chip slows itself down.' }
   },
   closer: {

@@ -1,8 +1,10 @@
 /* A package and its cooler, box by box, as they stand in the machine (places/machine/build.js) and are cut open
-   (index.js): [look, box, tone, how much of the package's heat it shows]. In millimetres, as places/machine/size.js. Pure. */
+   (index.js): [look, box, tone, how much of the package's heat it shows]. In millimetres, as places/machine/size.js. Pure, but for tinge. */
 
 import { PACKAGE } from '../machine/size.js';
-import { chance } from '../stack/parts.js';
+import waiting, { FITS } from '../../engines/wait.js';
+import { runEngine } from '../../engines/contract.js';
+import { chance, mix } from '../stack/parts.js';
 
 /* a cooler, `b` its outline: a foot, fins along the wind, a plain cover. Few and thick: as many as are real would shimmer */
 export function coolerOf(b, { fins = 11, foot = 10, look = 'fin', cover = 'cover', copper = true } = {}) {
@@ -23,3 +25,8 @@ export function packageOf(x, z) {
   for (const k of [-1, 1]) out.push(['metal', at(-h, h, -thick - 0.5, -0.1, Math.min(k * h, k * (h - frame)), Math.max(k * h, k * (h - frame))), 1, 0.4], ['metal', at(Math.min(k * h, k * (h - frame)), Math.max(k * h, k * (h - frame)), -thick - 0.5, -0.1, -h + frame, h - frame), 1, 0.4]);
   return out;
 }
+/* how much more a package draws than for one answer, 0 to 1: as much as for all that find room today; and what that does to the colour
+   of its cooler (m, its boxes `list`). How strongly is ours: with one answer it is the plain metal */
+const draws = answers => { const v = runEngine(waiting, { answers }).values; return v.all * v.energy; }, ONE = draws(1), ALL = draws(FITS);
+export const moreAt = each => Math.max(0, Math.min(1, (each - ONE) / (ALL - ONE)));
+export function tinge(m, list, more, colour) { list.forEach((p, i) => m.setColorAt(i, colour.setRGB(...[1.32, 0.88, 0.68].map(v => p.tone * mix(1, v, more))))); m.instanceColor.needsUpdate = true; }

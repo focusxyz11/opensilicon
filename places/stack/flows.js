@@ -78,12 +78,12 @@ function package_(stage, group, b) {
   b.done();
   pale.forEach(n => b.tint(n, 'board', 'wait', 0.4));
   /* a word comes in at the left, for a while the chip has something to do, and it goes on at the right */
-  const n = 24, run = createBalls(stage, group, n, 'moves'), words = createWords({ lanes: 6, each: 4, apart: 0.7, all: 2.6, late: k => 0.6 * chance(k, 1), pause: 5 });
+  const n = 24, run = createBalls(stage, group, n, 'moves'), words = createWords({ lanes: 6, each: 4, apart: 0.7, all: 2.6, late: k => 0.6 * chance(k, 1), pause: 5, best: 1.4 });
   let busy = 1;
   return {
-    update(t, { set, dt = 0, still }) {
-      words.tick(t, 0.2, set);
-      words.at.forEach((s, i) => { const u = s === null ? 0 : s < 1 ? s : s > 1.6 ? s - 1.6 : 0; run.put(i, (s > 1 ? w + 1.6 : -43) + u * (41.4 - w), y + 0.75, lanes[i % 6], 0.42 * swell(u)); });
+    update(t, { set, dt = 0, still, real }) {
+      words.tick(t, 0.2, { ...set, real, still });
+      words.at.forEach((s, i) => { const u = s === null ? 0 : s < 1 ? s : s > 1.6 ? s - 1.6 : 0; run.put(i, (s > 1 ? w + 1.6 : -43) + u * (41.4 - w), y + 0.75, lanes[i % 6], 0.42 * swell(u) * words.seen[i]); });
       run.send();
       busy += ((words.on(0.95, 1.65) ? 1 : 0) - busy) * (still ? 1 : 1 - Math.exp(-dt / 0.5));
       hands.forEach((h, i) => b.tint(h, 'wait', 'work', works(i, t * 0.7, 0.5) * busy));

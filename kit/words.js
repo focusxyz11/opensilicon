@@ -237,7 +237,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   function setOpen(v, at = find(whither())) {
     if (open === v) return;
     if (!v) left = shown && { address: shown.address, by: page.scrollTop - sections.get(shown.address).offsetTop };
-    open = v;
+    open = v; at_ = null;
     page.inert = tools.inert = !v;
     top.inert = v;
     document.body.classList.toggle('reading', v);
@@ -246,7 +246,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     (v ? (at && page.scrollTop ? sections.get(at.address) : page) : read).focus?.({ preventScroll: true });   // the keys go on from the part that is read, not from the contents
   }
   /* near by, the page scrolls there and the world travels along; far off it is there at once, and the world finds its own way */
-  function to(address) { const top = sections.get(address).offsetTop - (innerWidth <= 900 ? tools.offsetHeight + 4 : page.clientHeight * 0.16); page.scrollTo({ top, behavior: still || Math.abs(top - page.scrollTop) > page.clientHeight * 3 ? 'auto' : 'smooth' }); }
+  function to(address) { at_ = null; const top = sections.get(address).offsetTop - (innerWidth <= 900 ? tools.offsetHeight + 4 : page.clientHeight * 0.16); page.scrollTo({ top, behavior: still || Math.abs(top - page.scrollTop) > page.clientHeight * 3 ? 'auto' : 'smooth' }); }
   const go = address => (open ? jump(address) : onGo(address));
   /* by a click: Back leads to where one was, and the keys go on from there */
   function jump(address) { onLeave(); to(address); sections.get(address).focus({ preventScroll: true }); }
@@ -282,7 +282,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     if (by) { pulledAt = standsIn(n); e.preventDefault(); e.stopPropagation(); step(n, by * (e.shiftKey ? 5 : 1)); }
   });
   for (const [ev, on] of [['pointerover', true], ['pointerout', false], ['focusin', true], ['focusout', false]]) host.addEventListener(ev, e => { const r = e.target.closest?.('.ref'); if (r) onName(on ? r.dataset.ref : null); });
-  const byWord = r => onThing(`${r.closest('.claim')?.dataset.address ?? shown.address}.${r.dataset.ref}`);
+  let touched = null, at_ = null;   // touched: the word a story was just asked for by: it stays where it is, whatever opens or goes round it; at_: the address it stands in, where that is not the one that is read: the picture goes there, and the page does not move
+  const byWord = r => { touched = r; at_ = r.closest('.claim')?.dataset.address ?? null; onThing(`${at_ ?? shown.address}.${r.dataset.ref}`); };
   for (const e of [page, top]) { e.addEventListener('click', v => { const r = v.target.closest?.('.ref'); if (r) byWord(r); }); e.addEventListener('keydown', v => { if ((v.key === 'Enter' || v.key === ' ') && v.target.matches?.('.ref')) { v.preventDefault(); byWord(v.target); } }); }
 
   /* numbers that changed under the hand are lit for a moment, so that one sees what hangs together */
@@ -294,8 +295,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   const steadyAt = (p, change) => { const was = p.getBoundingClientRect().top; change(); page.scrollTop += p.getBoundingClientRect().top - was; };
   let answered = null;   // { e, k, at, seen, tells }
   const inView = e => { const r = e.getBoundingClientRect(), b = page.getBoundingClientRect(); return r.bottom > b.top + 70 && r.top < b.bottom - 20; };
-  function answer(d) {
-    if (answered && d === answered.d) return;
+  function answer(d, held) {
+    if (answered && d === answered.d && held === answered.held) return;
     if (answered && (!d || d.k !== answered.k || (pulledAt && pulledAt !== answered.at))) { const { e } = answered; answered = null; if (drag) steady(() => e.remove()); else fold(e); }
     if (!d || !open) return;
     if (!answered) {
@@ -304,17 +305,25 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       e.append(tells.e, back);
       const by = at.closest('.chapter') ?? at, high = page.getBoundingClientRect().top, box = by.getBoundingClientRect(), under = page.clientHeight - (box.bottom - high), over_ = box.top - high - (innerWidth <= 900 ? 10 : tools.offsetHeight);
       /* the words that were pulled stay exactly where they are: it opens under their paragraph where it is seen there, else over it, on the side that has more room */
-      by.after(e); tells.tell(d); back.hidden = !d.back;
+      by.after(e); tells.tell(d, held); back.hidden = !d.back;
       const needs = e.offsetHeight, over = by === at && under < needs + 12 && over_ > under;
       if (over) steadyAt(at, () => by.before(e));
-      answered = { d, e, k: d.k, at, tells, back };
+      answered = { d, held, e, k: d.k, at, tells, back };
       if (still) return;
       if (over) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); else e.animate([{ height: 0, opacity: 0 }, { height: `${needs}px`, opacity: 1 }], { duration: 320, easing: 'ease-in-out' });
-    } else { answered.d = d; const { e, at, tells, back } = answered, tell = () => { tells.tell(d); back.hidden = !d.back; }; if (e.nextElementSibling === at) steadyAt(at, tell); else tell(); }
+    } else { Object.assign(answered, { d, held }); const { e, at, tells, back } = answered, tell = () => { tells.tell(d, held); back.hidden = !d.back; }; if (e.nextElementSibling === at) steadyAt(at, tell); else tell(); }
   }
   /* the story of one thing, opened in the text of its address: under the paragraph that names it, else under the line of all
      the others. What a reader has before them stays where it is */
   let story = null;
+  /* a word is kept at its height, frame by frame, while the text round it opens and closes; until the reader goes on */
+  function keepAt(e, was, until = performance.now() + (still ? 0 : 400)) {
+    const off = e.getBoundingClientRect().top - was;
+    if (Math.abs(off) > 0.5) page.scrollTop += off;
+    if (performance.now() < until && !going) requestAnimationFrame(() => keepAt(e, was, until));
+  }
+  let going = false;   // the reader scrolls
+  for (const ev of ['wheel', 'touchmove']) page.addEventListener(ev, () => { going = true; touched = null; }, { passive: true });
   function shut(back = true) {
     if (!story) return;
     const { e, moved } = story;
@@ -334,9 +343,12 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   }
   function tellHere(t) {
     if (story && t && story.address === t.address && story.id === t.id) { const says = story.act?.says?.(); if (says && story.does.textContent !== says) story.does.textContent = says; return; }   // it may have been done by hand meanwhile
-    const from = story?.e, was = from && from.parentElement === sections.get(t?.address) ? from.previousElementSibling : null;
-    shut(!t);
-    if (!t) return;
+    if (!t && !story) return;
+    const from = story?.e, was = from && from.parentElement === sections.get(t?.address) ? from.previousElementSibling : null, own_ = touched?.closest('.claim > p') && (!t || (touched.dataset.ref === t.id && sections.get(t.address).contains(touched))) ? touched : null, high = own_?.getBoundingClientRect().top;
+    if (t || own_?.dataset.ref === story.id) touched = null;
+    going = false;
+    shut(!t && !own_);
+    if (!t) { if (own_ && from) keepAt(own_, high); return; }
     const a = find(t.address), s = sections.get(t.address), e = el('aside', 'page-thing'), inside = el('div'), refs = [...s.querySelectorAll(':scope > p .ref')].filter(r => r.dataset.ref === t.id), own = storyOf(a.place, t.key, a.machine), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine), ways = el('p', 'page-ways');
     inside.append(el('h4', '', said.name), tellThing(own, said.line));
     /* what can be done to it, there in the picture beside it, as where it is looked at (kit/closer.js) */
@@ -352,10 +364,15 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     e.append(inside);
     fillIn(e, { ...values, ...t.fill }, state);
     refs.forEach(r => r.classList.add('open'));
-    const at = refs[0]?.parentElement ?? (was?.isConnected ? was : null) ?? s.querySelector('.page-also') ?? s.querySelector('.page-asks').previousElementSibling;
+    const at = (own_ ?? refs[0])?.closest('p') ?? (was?.isConnected ? was : null) ?? s.querySelector('.page-also') ?? s.querySelector('.page-asks').previousElementSibling;
     at.after(e);
     story = { address: t.address, id: t.id, e, fill: t.fill, act: t.act, does };
-    opens(e, refs.find(r => r.getBoundingClientRect().top > 0) ?? refs[0] ?? e);
+    if (!own_) { opens(e, refs.find(r => r.getBoundingClientRect().top > 0) ?? refs[0] ?? e); return; }
+    /* where the page ends right under the paragraph it opens over it, as what a pull did does, if all of it can be read there, from its name on (over it, it has 12 px less at its foot); else under it, and the page moves up as far as its beginning needs */
+    const box = at.getBoundingClientRect(), top_ = page.getBoundingClientRect().top, under = page.clientHeight + top_ - box.bottom, over = box.top - top_ - (innerWidth <= 900 ? 0 : tools.offsetHeight), spare = [e.querySelector('.page-ways'), e.querySelector('.guessed')].filter(Boolean), least = spare.reduce((h, x) => h - x.offsetHeight, e.offsetHeight);
+    if (under < Math.min(e.offsetHeight, 96)) { if (least > over + 12) { opens(e, own_); return; } e.classList.add('over'); at.before(e); for (const x of spare) if (e.offsetHeight > over) x.remove(); }
+    if (!still) e.animate([{ height: 0, opacity: 0 }, { height: `${e.offsetHeight}px`, opacity: 1 }], { duration: 320, easing: 'ease-in-out' });
+    keepAt(own_, high);
   }
   /* and comes, under the words it belongs to: the page moves only as far as it has to, for its beginning to be read, and those stay in sight */
   function opens(e, under) {
@@ -369,6 +386,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   let swap = 0, litNow = null, rowLit = null;
   return {
     isOpen: () => open,
+    /* whether the picture goes to that address by itself, for one of its words was touched */
+    leads: address => open && at_ === address,
     setOpen,
     go,
     page,
@@ -384,6 +403,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       const y = page.scrollTop + page.clientHeight * LINE, list = route.map(a => sections.get(a));
       let i = list.findIndex(s => y < s.offsetTop + s.offsetHeight);
       if (i < 0) i = list.length - 1;
+      if (at_) { const s = sections.get(at_), { at, follow } = find(at_); if (list[i] !== s && s.offsetTop < page.scrollTop + page.clientHeight && s.offsetTop + s.offsetHeight > page.scrollTop) return { ...at, follow, side: s.dataset.side === 'left' ? 1 : -1, opening: 0 }; at_ = null; }   // a word of it was touched before the eye was there
       const A = find(route[Math.max(0, i - 1)]), B = find(route[i]), a = A.at, b = B.at;
       const sideOf = s => (s.dataset.side === 'left' ? 1 : -1);   // words left, the plate right
       if (i === 0) return { ...b, follow: B.follow, side: 1, opening: 0 };
@@ -468,10 +488,10 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     /* what is said to whoever does not see it: the name of what is in view, and how the machine serves somebody (kit/keys.js) */
     heard: () => ({ where: [levelAt.textContent, name.textContent].filter((t, i, all) => t && all.indexOf(t) === i).join(': '), need: needs.said() }),
     /* what the last move did (lab/why.js), or null. While it stands under the picture, it takes the place of what is always said here; on the page it stands under the
-       paragraph whose number was pulled, with the way back. d.k: the slider; d.back: whether it can be put back */
-    moved(d) {
-      const here = open ? null : d; did.tell(here); now.classList.toggle('moved', !!here); top.classList.toggle('told-why', !!here);
-      if (open || !d) answer(d);
+       paragraph whose number was pulled, with the way back. d.k: the slider; d.back: whether it can be put back; held: under a hand */
+    moved(d, held) {
+      const here = did.tell(open ? null : d, held && !open); now.classList.toggle('moved', here); top.classList.toggle('told-why', here);
+      if (open || !d) answer(d, held);
     },
     /* the question over the picture says what this machine does (lab/bets.js), so the line under its name steps back; held: under a hand, where its room stays */
     betting(on, held) { lead.classList.toggle('back', on); lead.classList.toggle('held', on && held); },
