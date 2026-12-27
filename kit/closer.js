@@ -39,7 +39,7 @@ export function tellThing(story, line) {
 function tellStuck(s, now) {
   const out = document.createDocumentFragment(), w = k => word(`stuck.${s.id}.${k}`), line = (cls, head, text) => { const p = el('p', cls); if (head) p.append(el('b', '', head), ' '); p.append(phrase(text)); out.append(p); };
   out.append(el('h2', 'stuck', w('ask')));
-  { const p = el('p', 'who', `${w('who')} `), a = el('a', '', word('stuck.source')); a.href = s.src; a.target = '_blank'; a.rel = 'noopener'; p.append(a); out.append(p); }
+  { const p = el('p', 'who', w('who')), a = el('a', '', word('stuck.source')); a.href = s.src; a.target = '_blank'; a.rel = 'noopener'; p.append(a); out.append(p); }
   line('is', word('stuck.came'), w('came')); if (now) line('', word('lab.closer.now'), now); line('', word('stuck.still'), w('open'));
   if (s.do.pull) line('try', '', w('do'));
   return out;

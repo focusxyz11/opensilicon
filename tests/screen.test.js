@@ -297,6 +297,11 @@ test('a visit by mouse: a story, a question, the page, and Back from each, witho
       assert.ok(story <= control, `${size}: the story runs into its slider by ${Math.round(story - control)} px`);
       await page.goBack();
       await until(() => location.hash === '#package-stack' && !window.__lab.close() && +document.querySelector('.big-ask').style.opacity > 0.9);
+      /* what somebody was once stuck on is met first, and leads to its thing; back from there, the big question behind it stands there */
+      await page.click('.big-ask');
+      await until(() => location.hash === '#package-stack.road' && document.querySelector('.closer h2.stuck') && window.__lab.dials.value('near') === 1);
+      await page.goBack();
+      await until(() => location.hash === '#package-stack' && !window.__lab.close() && !document.querySelector('.big-ask').dataset.id.startsWith('stuck:') && +document.querySelector('.big-ask').style.opacity > 0.9);
       /* a question, and back to where it was asked */
       await page.click('.big-ask');
       await until(() => location.hash.startsWith('#ask-') && window.__lab.dials.value('ask') === 1 && document.querySelector('.ask-reads b'));

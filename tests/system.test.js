@@ -67,7 +67,7 @@ test('every address is whole: it stands somewhere, says everything, asks and lea
   for (const p of PLACES) assert.deepEqual(Object.keys(ENGLISH[p.id].levels).sort(), Object.keys(p.levels).sort(), `${p.id}: words and atlas list the same levels`);
   /* what can be followed can be followed everywhere inside, and at every level there is something to say */
   for (const f of FOLLOWS) for (const p of DIVE) { assert.ok(p.follow?.[f]?.real, `${f} is lost at ${p.id}`); for (const a of ADDRESSES.filter(a => a.place === p.id && a.level !== STACK)) assert.equal(standing(a.at.zoom, a.at.level, f).follow, f); assert.deepEqual(Object.keys(ENGLISH[p.id].follow[f]).sort(), Object.keys(p.follow[f]).sort(), `${p.id}: words and atlas follow ${f} at the same levels`); }
-  assert.deepEqual(Object.keys(ENGLISH).sort(), ['lab', 'questions', ...PLACES.map(p => p.id), ...MACHINES.slice(1).map(m => m.id)].sort(), 'one file of words a place, and one a machine');
+  assert.deepEqual(Object.keys(ENGLISH).sort(), ['lab', 'questions', 'stuck', ...PLACES.map(p => p.id), ...MACHINES.slice(1).map(m => m.id)].sort(), 'one file of words a place, and one a machine');
 });
 
 test('one stack, and every layer has the same shape: a line, a plate with named parts, a way down, questions, words', () => {
