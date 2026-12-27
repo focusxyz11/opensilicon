@@ -5,7 +5,7 @@
 import { word } from '../words/index.js';
 
 const PAGES = { works: new URL('../', import.meta.url).href, made: new URL('../fab/', import.meta.url).href, brain: new URL('../brain/', import.meta.url).href };
-const ASKS = `${PAGES.works}#questions`;   // and what all three of them raise (kit/seventeen.js)
+const ASKS = `${PAGES.works}#questions`;   // and what all three of them raise (kit/deck.js)
 
 /* an address as the browser shows it, with or without a thing: `switch/cutaway.gate` is `#switch-cutaway.gate` */
 export const hashOf = address => `#${address.replace(/^whole\//, '').replace(/[/+~]/g, '-')}`;

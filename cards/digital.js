@@ -1,0 +1,13 @@
+/* A wave, and a border on one side of which it is called 0 and 1; and the same question in a chip, in AI and far from chips (cards/tools.js says how a scene is written). */
+import { clamp, mix, ss, rnd, S, C, INK, WHITE, BLUE, HOT, slab, boxes, balls } from './tools.js';
+
+export default {
+  look: { field: ['#9cc3da', '#c3dbe7'], split: '#f4efe4', zoom: 1, up: -4, tilt: 0.3, turn: 0.12, show: 0.5 },
+  hand: h => {
+    const g = h.group(), nx = 30, nz = 12, m = h.many(h.box, h.mat(WHITE, { rough: 0.6 }), nx * nz, g), s = 1.42;
+    return (u, t) => { const b = u * 1.16 - 0.08; let c = 0; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const w = 0.5 + 0.32 * Math.sin(i * 0.42 - t * 0.9) + 0.18 * Math.sin(i * 0.23 + j * 0.42 + t * 0.6), q = ss(-0.03, 0.03, b - i / nx), v = mix(w, w > 0.5 ? 1 : 0.06, q), H = 3 + v * 19; m.put(c++, [(i - (nx - 1) / 2) * s, H / 2, (j - (nz - 1) / 2) * s], [s * mix(1, 0.86, q), H, s * mix(1, 0.86, q)], null, h.blend(h.blend('#9fc4dd', '#5d93c4', w), w > 0.5 ? INK : '#efeadf', q)); } m.done(); };
+  },
+  chip: h => { const g = h.group(), n = 90, b = balls(h, g, n), pl = slab(h, g, 0, 12, 0, 44, 0.35, 12, BLUE, { see: 0.32 }); return (u, t) => { const y0 = mix(6, 22, u); pl.position.y = y0; for (let i = 0; i < n; i++) { const x = (i / (n - 1) - 0.5) * 42, y = 14 + 8.5 * Math.tanh(2.2 * S(x * 0.34 + 0.6)) + 1.5 * S(x * 1.7 + t * 2.3) + 0.9 * S(x * 3.1 - t * 3.7); b.put(i, [x, y, 0], [2.2, 2.2, 2.2], null, y > y0 ? h.ink : WHITE); } b.done(); }; },
+  ai: h => { const g = h.group(), n = 13, b = boxes(h, g, n * n), s = 2.9; return u => { const st = mix(0.2, 7.5, u ** 1.4); for (let i = 0; i < n * n; i++) { const x = i % n, z = Math.floor(i / n), v = 13 + 8 * S(x * 0.55 + 0.5) * C(z * 0.5) + 2.2 * S(x * 2.3 + z * 1.7), q = Math.max(0.8, Math.round(v / st) * st), d = Math.abs(q - v) / 4; b.put(i, [(x - 6) * s, q / 2, (z - 6) * s], [s * 0.88, q, s * 0.88], null, h.blend(h.blend('#dbe6ee', h.ink, q / 25), HOT, clamp(d - 0.35))); } b.done(); }; },
+  beyond: h => { const g = h.group(), n = 13, b = boxes(h, g, 1), body = h.many(new h.T.CapsuleGeometry(0.5, 1, 6, 16), h.mat(WHITE, { rough: 0.6 }), n, g), hd = balls(h, g, n), r = rnd(12), H = [...Array(n)].map((_, i) => 9 + i * 0.95 + r() * 2.4), bar = slab(h, g, 0, 12, 0, 46, 0.9, 1.4, HOT), posts = [-22.6, 22.6].map(x => slab(h, g, x, 14, 0, 1.2, 28, 1.6, h.ink)); return u => { const y = mix(11, 25, u); bar.position.y = y; for (let i = 0; i < n; i++) { const x = (i - 6) * 3.35, k = H[i], top = k + 2.6, ok = top > y; body.put(i, [x, k / 2, 3], [2.5, k / 2, 2.5], null, ok ? h.ink : WHITE); hd.put(i, [x, k + 1.5, 3], [2.7, 2.7, 2.7], null, ok ? h.ink : WHITE); } body.done(); hd.done(); }; }
+};

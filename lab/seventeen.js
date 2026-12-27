@@ -1,4 +1,4 @@
-/* All the big questions beside the stack (kit/seventeen.js; the owner, 26 December 2026). Each lights the things of the pile that raise it, so
+/* All the big questions beside the stack (kit/deck.js; the owner, 26 December 2026). Each lights the things of the pile that raise it, so
    it can be seen where in the machine a question lives; that is all that is ever said of it here, never an answer.
 
    CHAIN: the order they are read in. It is no rank and no way to go: every one of them truly runs into the next (`meets` in lab/atlas.js),
