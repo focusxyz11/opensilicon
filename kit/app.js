@@ -197,7 +197,7 @@ const toward = (at, how) => { const was = aim.made; Object.assign(aim, { up: at.
 const travel = address => { const a = find(address); toward(a.at, a.follow); };
 /* to an address, or to a thing at one: first there, then close to it. left: that one leaves has been kept already */
 /* what somebody was once stuck on is taken up: its thing comes forward, and tells of that instead of itself. stuckTo: the thing that is on its way */
-let stuckTo = '';
+let stuckTo = '', tookAt = '';   // tookAt: the layer where one was taken up on this stay: now the big one behind it has its turn, and the next small one waits for the next visit
 function takeUp_(place, id) { const to = `${place}/stack.${id}`; go(to); stuckTo = to; }
 /* and the one thing to try there (lab/stuck.js) */
 function doIt(d) {
@@ -350,7 +350,7 @@ function closeTo(id, hit = null) {
   else if (hit?.at && spot.r) m = { boxes: [], rounds: [[...hit.at, spot.r]] };
   const key = hit?.key ?? spot.id;
   close = forward = { address: at.address, id: spot.id, key: Object.keys(storyOf(at.place, key, at.machine)).length || key === spot.id ? key : spot.id, act: hit?.act ?? spot.act ?? null, fill: Object.fromEntries(Object.entries({ ...spot.fill, ...hit?.fill }).filter(([k, v]) => numbers[k] !== v)), asks: askedAt.startsWith(`${at.place} `) ? asksNow : asksOf(at.place)[0], visit, ...m, piece: pieceOf(m.boxes, m.rounds, aimAt, spot.entire), live: !hit?.boxes?.length && (at.level === 'idea' || (at.place === 'blocks' && at.level === 'larger')), now: hit?.now ?? spot.now, touches: touches(storyOf(at.place, spot.id, at.machine)) };
-  visit.seen = again(visit.seen, `${at.address}.${spot.id}`); if (stuckTo === `${at.address}.${spot.id}`) { close.stuck = stuckAt(at.place, spot.id); visit.stuck = again(visit.stuck, close.stuck.id); } stuckTo = ''; save(visit);
+  visit.seen = again(visit.seen, `${at.address}.${spot.id}`); if (stuckTo === `${at.address}.${spot.id}`) { close.stuck = stuckAt(at.place, spot.id); visit.stuck = again(visit.stuck, close.stuck.id); tookAt = at.place; } stuckTo = ''; save(visit);
   if (fresh === spot.id) fresh = null;
   closer.show(close); closed = close.id;
   return true;
@@ -1087,7 +1087,7 @@ function tick(now) {
   if (!stands) heldBy = '';
   if (bet && c.address !== bet.at) { bet = null; askedAt = ''; }
   /* what somebody was once stuck on is met first, with its thing lit; the big question behind it stands there once that was taken up */
-  little = up > 0.5 && settled && !whole && !which && !lawless && !wrong_ && !read ? openAt(c.place, visit.stuck) : null; if (!little) litLittle = 0;
+  little = up > 0.5 && settled && !whole && !which && !lawless && !wrong_ && !read && tookAt !== c.place ? openAt(c.place, visit.stuck) : null; if (settled && tookAt && tookAt !== c.place) tookAt = ''; if (!little) litLittle = 0;
   if (stands && !bet && heldBy !== now_ && !little) {
     const moved = heldBy.startsWith(`${c.address} `), b = lies && !building ? betAt(MACHINES[which].id, limit, visit.bets, moved && !brought.has(`${which}.${limit}`)) : null;
     if (b) { if (moved) brought.add(`${which}.${limit}`); bet = { ...b, at: c.address, moved }; asksNow = b.q; visit.bets = again(visit.bets, b.key); visit.heard = again(visit.heard, b.q); save(visit); }

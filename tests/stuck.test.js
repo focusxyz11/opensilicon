@@ -59,12 +59,20 @@ test('by hand: it stands over its layer, its thing comes forward and tells of it
   const visit = async s => {
     const page = await (await browser.newContext({ viewport: { width: 1000, height: 640 } })).newPage(); page.on('pageerror', e => thrown.push(`${s.id}: ${e.message}`));
     try {
-      await page.addInitScript(had => { if (!localStorage.getItem('open-silicon')) localStorage.setItem('open-silicon', JSON.stringify({ stuck: had })); }, all.filter(x => x.id !== s.id).map(x => x.id));
+      await page.addInitScript(had => { if (!localStorage.getItem('open-silicon')) localStorage.setItem('open-silicon', JSON.stringify({ stuck: had })); }, s.id === 'wait' ? [] : all.filter(x => x.id !== s.id).map(x => x.id));
       await page.goto(`${base}#${s.place}-stack`); await page.waitForFunction(() => window.__lab?.ready, null, wait); await page.evaluate(() => { window.__lab.stage.render = () => {}; });
       await page.waitForFunction(id => { const e = document.querySelector('.big-ask'); return e.dataset.id === `stuck:${id}` && +e.style.opacity > 0.9; }, s.id, wait);
       await page.evaluate(() => document.querySelector('.big-ask').click());
       await page.waitForFunction(h => location.hash === h && document.querySelector('.closer h2.stuck') && window.__lab.dials.value('near') === 1, `#${s.place}-stack.${s.thing}`, wait);
-      if (s.do.pull) { assert.ok(await page.evaluate(() => document.body.classList.contains('tries')), `${s.id}: no slider`); return; }
+      if (s.do.pull) {
+        assert.ok(await page.evaluate(() => document.body.classList.contains('tries')), `${s.id}: no slider`);
+        /* once back at the layer, the big question behind it stands there, though others wait; they come on the next visit */
+        if (s.id === 'wait') {
+          await page.evaluate(() => [...document.querySelectorAll('.closer-foot button')][1].click());
+          const over = f => page.waitForFunction(f, s.q[0], wait); await over(q => { const e = document.querySelector('.big-ask'); return e.dataset.id === q && +e.style.opacity > 0.9; });
+        }
+        return;
+      }
       await page.evaluate(() => document.querySelector('.closer .do').click());
       if (s.do.to) { const { address, id } = splitThing(s.do.to); await page.waitForFunction(h => location.hash === h, `#${address.replace('/', '-').replace('~', '-')}${id ? `.${id}` : ''}`, wait); }
       if (s.do.ask) await page.waitForFunction(h => location.hash === h, `#ask-${s.do.ask}`, wait);
