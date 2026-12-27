@@ -13,10 +13,11 @@ import { lidHeight } from '../switch/index.js';
 import { SIZE } from '../switch/size.js';
 import { hillAt } from '../switch/electrons.js';
 import { first, onLevel } from '../../kit/touch.js';
-import { ACCENT, PAPER } from '../../kit/styles.js';
+import { ACCENT } from '../../kit/styles.js';
 import { middle, within } from '../stack/parts.js';
 import { part, word } from '../../words/index.js';
 import { POSE } from '../fold/state.js';
+import { createClear } from '../clear/index.js';
 import { createCharge, reads, NS, N1, MID, N2, OUT, PX, PS } from './charge.js';
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -107,18 +108,7 @@ export function createGate(stage, kit, marks) {
   const ink = marks.strokes(group, INKS.length), feed = marks.strokes(group, FED.length), wire = marks.strokes(group, OUTS.length), inputs = INPUTS.map(l => marks.strokes(group, l.length)), dark = new THREE.Color(), blue = new THREE.Color(ACCENT);
   dark.copy(ink.mesh.material.color);
 
-  /* a sheet of the sky's own colour lies on the cut, open over the cell: what is no part of the gate is quiet under it. At true size
-     another lies under the wires, open over the four switches alone */
-  const FAR = 900, N = 128, over = (v, a, b) => Math.max(a - v, v - b, 0), sheetOver = ([x0, x1, z0, z1], soft, light = 1) => {
-    const veil = new Uint8Array(N * N * 4), m = new THREE.Mesh(new THREE.PlaneGeometry(2 * FAR, 2 * FAR).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: new THREE.DataTexture(veil, N, N), transparent: true, depthWrite: false, fog: false, toneMapped: false }));
-    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const at = k => ((k + 0.5) / N - 0.5) * 2 * FAR; veil.set([255, 255, 255, 255 * smooth(0, soft, Math.hypot(over(X_M + at(i), x0, x1), over(ROW / 2 + at(j), z0, z1)))], (j * N + i) * 4); }
-    const map = m.material.map; map.magFilter = map.minFilter = THREE.LinearFilter; map.flipY = false; map.needsUpdate = true;
-    const uv = m.geometry.attributes.uv, p = m.geometry.attributes.position; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / FAR / 2 + 0.5, p.getZ(i) / FAR / 2 + 0.5);
-    m.position.set(X_M, 0, ROW / 2); m.renderOrder = -1; m.visible = false; group.add(m);
-    return (show, y) => { m.material.opacity = show; m.visible = show > 0.01; m.position.y = y; if (m.visible && scene.background) m.material.color.copy(scene.background).multiplyScalar(light); };
-  }, quiet = sheetOver([-92, 136, Z_GND - 9, Z_SUP + 9], 55), hush = sheetOver([X_L - 4, X_R + 4, -26, ROW + 26], 30, 0.62);
-  /* and a frame round each of them, as round a door on the stack: the one that is gone into has the strong one */
-  const doors = marks.strokes(group, 16); doors.mesh.material.color.set(PAPER); doors.mesh.material.depthTest = false; doors.mesh.renderOrder = 4;
+  const clear = createClear(stage, group, marks), quiet = clear.sheet([X_M, ROW / 2], [-92, 136, Z_GND - 9, Z_SUP + 9], 55), hush = clear.sheet([X_M, ROW / 2], [X_L - 4, X_R + 4, -26, ROW + 26], 30, 0.62), doors = clear.frames(SWITCHES);
 
   const sim = createCharge({});
   /* what the hand has taken away: one of two switches, or a piece of the way to a rail; and how far each has gone */
@@ -170,8 +160,7 @@ export function createGate(stage, kit, marks) {
     quiet(0.86 * drawn, cutY + 0.15);
     const bare = smooth(0.4, 0.05, level) * smooth(1500, 950, state.height / Math.max(1, 1.45 / (state.camera.aspect ?? 2)));   // as one comes near, whatever the window
     hush(0.8 * bare * (1 - smooth(0, 0.35, lift)), s.rise + s.contact + 0.2);
-    SWITCHES.forEach(([x, z], i) => { const t = i ? 0.7 : 1.8, a = s.reach + 2, c = s.side + 2, y = [s.gateTop + 0.2, s.gateTop + 0.6]; [[x - a, x + a, z - c - t, z - c], [x - a, x + a, z + c, z + c + t], [x - a - t, x - a, z - c - t, z + c + t], [x + a, x + a + t, z - c - t, z + c + t]].forEach((b, j) => doors.put(i * 4 + j, [b[0], b[1], ...y, b[2], b[3]])); });
-    doors.done(bare * (1 - smooth(0.35, 0.7, lift)));   // until the wires are off, and the one that is gone into stands clear by itself
+    doors(bare * (1 - smooth(0.35, 0.7, lift)), s.reach + 2, s.side + 2, s.gateTop + 0.2);  // until the wires are off, and the one that is gone into stands clear by itself
     INKS.forEach((b, i) => ink.put(i, flat(i === 1 ? ALONG(X_L, Z_GND + 18 * gone.ground, 0) : b, cutY)));
     FED.forEach((b, i) => feed.put(i, flat(i === 1 || i === 3 ? ALONG(i === 1 ? X_L : X_R, ROW, Z_SUP - 16 * gone.supply) : b, cutY)));
     OUTS.forEach((b, i) => wire.put(i, flat(b, cutY)));

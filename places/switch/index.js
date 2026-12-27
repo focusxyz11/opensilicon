@@ -116,9 +116,8 @@ export function createSwitch(stage, kit) {
   POSE.switch = { group, y: x => base(x) + (crest - base(0)) * bump(x), push: 1, whole() { made.whole(); tipped = null; was = 0; }, pick: (o, d, v) => pick(o, d, 3, v), spots: () => spots(3), telling: () => tipped !== null && { on: tipped === 1, text: word(tipped ? 'lab.frame.gateOn' : 'lab.frame.gateOff') } };
   let tipped = null, lean = 0, was = 0;
   const tip = { do() { tipped = 1 - tipped; } };
-  /* and where it only stands there cut open, a click takes the voltage off the gate, or puts it back, right there: whole again once that is left */
-  let off = 0, pale = 0;
-  const shut = { do() { off = 1 - off; } };
+  let off = 0, pale = 0;   // cut open, a click takes the voltage off its gate, right there, until that is left
+  const cut_ = l => l > 0.5 && l < 1.5, shut = { do() { off = 1 - off; } };
   const col = new THREE.Color();
 
   /* state: { level, weights, style, hill (kT, now), on (0 to 1), dt, camera, near: 0 while the zoom is too far out
@@ -126,7 +125,7 @@ export function createSwitch(stage, kit) {
   function update(state) {
     const { level, style } = state;
     made.step(state.dt, state.own !== 0 && level > 0.5);
-    if (Math.abs(level - 1) > 0.5 || state.own === 0) off = 0;
+    if (!cut_(level) || state.own === 0) off = 0;
     pale += (off - pale) * (1 - Math.exp(-state.dt / 0.12));
     /* at Idea it answers to the hand alone (places/gate/hand.js): as one came, or, straight from elsewhere, shut */
     if (level <= 2.5 || state.own === 0) tipped = null;
@@ -175,7 +174,6 @@ export function createSwitch(stage, kit) {
         }
       }
     }
-    /* a real edge is a little round; a plain section is drawn crisp */
     /* this far out the switches are smaller than a dot: the place is not drawn */
     group.visible = state.near > 0;
     for (const name of NAMES) {
@@ -272,7 +270,7 @@ export function createSwitch(stage, kit) {
 
   const { labels: names, bars, leads } = createNames(made, { crest: () => crest, floors: [FLOOR_S, FLOOR_D], slab: SLAB });
 
-  const labels = w => names(w).map(l => (off && l.id === 'gate' && l.w === w.cutaway && l.w ? { ...l, text: word('lab.frame.gateOff') } : l));
+  const labels = w => names(w).map(l => (off && l.id === 'gate' && l.w === w.cutaway ? { ...l, text: word('lab.frame.gateOff') } : l));
 
   /* what lies under the pointer. The boxes are the ones drawn, cut where the picture is cut */
   const lists = {};
@@ -287,7 +285,7 @@ export function createSwitch(stage, kit) {
   };
   /* at Idea the gate is met wherever it goes, down or up: so a second click at the same spot lifts it again */
   function pick(o, d, level, v) {
-    const flip = level > 0.5 && level < 1.5 ? shut : { flip: 0 };
+    const flip = cut_(level) ? shut : { flip: 0 };
     if (level > 2.5) { const hit = firstHit(o, d, [[...pressing().slice(0, 3), hillY(0, HILL_OFF, 1) + 16.4, -SLAB, 12 - SLAB], [-46, 46, 8, crest + 4, -SLAB, 2]]); return hit ? { ...part('switch', hit.i ? 'hill' : 'gate', v), boxes: [], act: tip } : null; }
     const list = listAt(level), hit = firstHit(o, d, list);
     if (!hit) return null;
@@ -304,7 +302,7 @@ export function createSwitch(stage, kit) {
   /* where its things lie (kit/things.js): those of the switch in the middle, a row deep. What flows has no edge: the crowd at
      the source, the glow at the drain, the hill with the block on it */
   function spots(level) {
-    const s = sizes(level < 1.5 ? 0 : 1), P = SIZE.gatePitch / 2, Z = SIZE.rowPitch, list = listAt(level), flip = level > 0.5 && level < 1.5 ? { ...shut, says: () => word('lab.closer.flip') } : { flip: 0 };
+    const s = sizes(level < 1.5 ? 0 : 1), P = SIZE.gatePitch / 2, Z = SIZE.rowPitch, list = listAt(level), flip = cut_(level) ? { ...shut, says: () => word('lab.closer.flip') } : { flip: 0 };
     const box = (id, name, part, x0, x1, more, z = 0) => { const boxes = list.filter(b => part.includes(b.part)).map(b => within(b, [x0, x1, -60, 1e3, z - Z / 2, z + Z / 2])).filter(Boolean); return { id, name, boxes, at: middle(boxes), ...more }; };
     const press = { ...tip, says: () => word('lab.closer.flip') };
     if (level > 2.5) return [{ id: 'gate', name: 'gate', boxes: [pressing(), [-80, 80, FLOOR_D - 9, crest, -SLAB, 2]],   // with the hill it presses, and who gets over
