@@ -74,7 +74,7 @@ const layNow = () => ((globalThis.innerWidth ?? 1e4) <= 900 ? NARROW : WIDE);
    and the looks it is always the last part (now), where the work is: so none of what stands forward runs on under the list of layers */
 const cutAt = (ends, [x0, x1, ...rest]) => [x0, ...ends.filter(e => e > x0 && e < x1), x1].flatMap((a, i, l) => (i < l.length - 1 ? [[a, l[i + 1], ...rest]] : []));
 export function mind(stage, group, b) {
-  const { THREE } = stage, x = i => END - (lay.n - 1 - i) * lay.step, floors = 6, works = Array(floors).fill(0), tiles = [], words = [], air = k => mix(0.12, 0.55, k), level = (f, k) => air(k) - 0.05 + f * (k + air(k)), topAt = k => level(floors, k) - air(k) + 0.25, thickAt = y => (y - topAt(0)) / (topAt(1) - topAt(0));
+  const { THREE } = stage, x = i => END - (lay.n - 1 - i) * lay.step, floors = 6, works = Array(floors).fill(0), tiles = [], words = [], air = k => mix(0.12, 0.55, k), level = (f, k) => air(k) - 0.05 + f * (k + air(k)), topAt = k => level(floors, k) - air(k) + 0.25;
   let lay = WIDE;
   for (let i = 0; i < MOST; i++) { words.push(b.add('memory')); for (let f = 0; f < floors; f++) tiles.push(b.add('wait')); }
   /* the machine it all runs on, small, at the foot of the word that is being worked out: the plate below, seen from here */
@@ -139,7 +139,7 @@ export function mind(stage, group, b) {
       b.send();
     },
     /* the layers are pressed down by a hand on top of them, as far as numbers can be made coarser */
-    grip: { k: 'bits', way: 'up', ends: [topAt(1 / 8), topAt(1)], at: () => [lay.held, now, -9], to: y => { const k = thickAt(y); return BITS.reduce((a, b) => (Math.abs(Math.log2(b / 16 / k)) < Math.abs(Math.log2(a / 16 / k)) ? b : a)); }, hold: y => { hand = y === null ? null : thickAt(y); } },
+    grip: { k: 'bits', at: () => [lay.held, now, -9], on: bits => [lay.held, topAt(bits / 16), -9], hold: bits => { hand = bits && bits / 16; } },
     /* its last pile, on the way to the machine by f (places/lands/): where its layers are, how blue each of them is, and here it is gone, until the picture is drawn (null). All of them are at work before it leaves */
     lends(f) {
       if (f === null) return lie(thick);

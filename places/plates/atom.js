@@ -52,9 +52,8 @@ export function atom(stage, group, b) {
   group.add(stick);
   const MOST = 5 + STRAY - FIVE, free = createBalls(stage, group, MOST, 'electron', 0.5), c = atoms[other], here = Array.from({ length: MOST }, (_, i) => (i < 5 ? 1 : 0));
   let moved = 0;
-  const guest = p => Math.max(FIVE, Math.min(WITH_THREE, FIVE + (p[0] - 0.27 * (p[1] - FRONT) + 47.5) / PITCH));   // along the row as it is seen, aslant
   return {
-    grip: { k: 'guests', way: 'floor', at: () => [xOf(along), 0.95, FRONT], to: guest, hold: p => { hand = p && guest(p); } },
+    grip: { k: 'guests', at: () => [xOf(along), 0.95, FRONT], on: n => [xOf(n), 0.95, FRONT], hold: n => { hand = n; } },
     /* clock: how fast it can go, against its fastest: how fast they get by here */
     update(t, { dt = 0, real = dt, still, clock = 1, set = {}, which = 0 } = {}) {
       const to = hand ?? set.guests ?? STRAY, on = !which && !(set.pinch >= 0);

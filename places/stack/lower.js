@@ -2,7 +2,7 @@
    places/stack/upper.js: { update(t, state), spots, door }. */
 
 import { chance, mix, smooth, createBalls } from './parts.js';
-import { V_TOP, V_LOW } from '../../engines/clock.js';
+import { V_TOP } from '../../engines/clock.js';
 
 /* the plates of the Block, the Gate and the Atom, which a hand changes */
 export { block } from '../plates/block.js';
@@ -25,7 +25,7 @@ export function switch_(stage, group, b) {
   const gates = [b.add('work', -7.4, 7.4, y, top, back - 3, cut)];
   for (let f = 0; f <= 3; f++) { const y0 = f === 0 ? y : sheet(f - 1)[1] + 0.35, y1 = f === 3 ? y + 0 : sheet(f)[0] - 0.35; if (f < 3) gates.push(b.add('work', -7.4, 7.4, y0, y1, cut, cut + 5)); }
   for (let f = 0; f < 3; f++) { const [a, c] = sheet(f); b.add('sheet', -12.6, 12.6, a, c, back, front - 1.5); b.add('oxide', -7.4, 7.4, c, c + 0.35, cut, front - 4); b.add('oxide', -7.4, 7.4, a - 0.35, a, cut, front - 4); }
-  const foot = top + 0.3, tall = 9.6, FOOT = 0.3, post = [-2.6, 2.6, -9.6, -4.4], wire = (a, c) => [post[0], post[1], a, c, post[2], post[3]], high = v => foot + tall * (v - FOOT) / (V_TOP - FOOT), voltAt = h => FOOT + (h - foot) / tall * (V_TOP - FOOT);
+  const foot = top + 0.3, tall = 9.6, FOOT = 0.3, post = [-2.6, 2.6, -9.6, -4.4], wire = (a, c) => [post[0], post[1], a, c, post[2], post[3]], high = v => foot + tall * (v - FOOT) / (V_TOP - FOOT);
   b.add('contact', -4, 4, top, foot, -11, -3);
   const full = b.add('work', ...wire(foot, foot + tall)), rest = b.add('wait', ...wire(foot + tall, foot + tall + 0.02));
   b.done();
@@ -33,7 +33,7 @@ export function switch_(stage, group, b) {
   const n = 54, e = createBalls(stage, group, n, 'electron', 0.4);
   let on = 1, turn = 0;
   return {
-    grip: { k: 'supply', way: 'up', ends: [high(V_LOW), high(V_TOP)], at: () => [0, high(volt), post[3]], to: voltAt, hold: h => { hand = h === null ? null : voltAt(h); } },
+    grip: { k: 'supply', at: () => [0, high(volt), post[3]], on: v => [0, high(v), post[3]], hold: v => { hand = v; } },
     /* push: how hard the gate pulls at the voltage that is set, 0 to 1; clock: how fast it can go, against its fastest */
     update(t, { dt = 0, real = dt, still, push = 1, clock = 1, set = {} }) {
       const to = hand ?? set.supply ?? V_TOP;

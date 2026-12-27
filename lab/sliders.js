@@ -100,10 +100,17 @@ export const PULL = Object.fromEntries(SLIDERS.map(s => [s.id, s]));
 /* where a place on the slider is, 0 to 1, and what stands there; a road next to today's is today's */
 const near = (s, v, by) => (s.log && Math.abs(Math.log(v / s.start)) < by ? s.start : v);
 export const placeOf = (k, v) => { const s = PULL[k]; return s.among ? s.among.indexOf(v) / (s.among.length - 1) : s.log ? Math.log(v / s.min) / Math.log(s.max / s.min) : (v - s.min) / (s.max - s.min); };
+/* what lies there exactly, also between two of a few: a hand on the thing itself takes it through there */
+export function between(k, t) {
+  const s = PULL[k];
+  if (!s.among) return s.log ? s.min * (s.max / s.min) ** t : s.min + t * (s.max - s.min);
+  const i = Math.min(s.among.length - 2, Math.floor(t * (s.among.length - 1))), [a, b] = s.among.slice(i);
+  return a * (b / a) ** (t * (s.among.length - 1) - i);
+}
 export function valueAt(k, t, by = 0.05) {
   const s = PULL[k];
   if (s.among) return s.among[Math.round(t * (s.among.length - 1))];
-  const v = s.log ? s.min * (s.max / s.min) ** t : s.min + t * (s.max - s.min);
+  const v = between(k, t);
   return s.grid ? Number((Math.round(v / s.grid) * s.grid).toFixed(6)) : Math.min(s.max, Math.max(s.min, near(s, v, by)));
 }
 /* so many steps on from what it is set to; a step that changes nothing is not one */

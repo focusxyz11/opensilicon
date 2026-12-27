@@ -45,8 +45,7 @@ export function machine(stage, group, b) {
   let come = 1, asked = 0, with_ = [];   // how far the mind's work has come (holds), and into which packages; none: into the memory
   let set = '', since = 0, beat = Infinity, hand = null, knob = 0;
   /* the edge of the team, that a hand pulls on: along the front row, then to the back one */
-  const STOPS = [[1, 1], [2, 1], [3, 1], [3, 0]].map(([i, k]) => [xs[i] + half + 0.8, zs[k] + 4]), legs = STOPS.slice(1).map((p, i) => Math.hypot(p[0] - STOPS[i][0], p[1] - STOPS[i][1])), onWay = u => { const i = Math.min(legs.length - 1, Math.floor(u)), f = u - i; return STOPS[i].map((v, k) => mix(v, STOPS[i + 1][k], f)); };
-  const nearTo = p => legs.map((_, i) => { const a = STOPS[i], c = STOPS[i + 1], f = Math.max(0, Math.min(1, ((p[0] - a[0]) * (c[0] - a[0]) + (p[1] - a[1]) * (c[1] - a[1])) / legs[i] ** 2)); return { u: i + f, off: Math.hypot(p[0] - mix(a[0], c[0], f), p[1] - mix(a[1], c[1], f)) }; }).reduce((a, q) => (q.off < a.off ? q : a)).u;
+  const STOPS = [[1, 1], [2, 1], [3, 1], [3, 0]].map(([i, k]) => [xs[i] + half + 0.8, zs[k] + 4]), onWay = u => { const i = Math.min(STOPS.length - 2, Math.floor(u)), f = u - i; const [x, z] = STOPS[i].map((v, k) => mix(v, STOPS[i + 1][k], f)); return [x, 5, z]; };
   return {
     update(t, { which = 0, set: { share: by = 1, answers = 1 } = {}, dt = 0, real = dt, still }) {   // real: what a hand set is taken up while the plate's own clock rests
       const share = which ? 1 : by, team = TEAM.slice(0, share), key = `${share} ${answers}`, first = !set, soft = (k, d = dt) => (still || first ? 1 : 1 - Math.exp(-d / k));
@@ -78,7 +77,7 @@ export function machine(stage, group, b) {
       const into = (q, w, d, y, h) => { const x = (q[0] + q[1]) / 2, z = (q[4] + q[5]) / 2; return { over: [x - w, x + w, y, y + h, z - d, z + d], in: q.map((v, k) => v + (k % 2 ? -0.03 : 0.03)) }; };
       return { places: with_.length ? with_.map(i => (i === open ? into(b.box(core), 3.6, 6.4, 4.8, 7) : into(b.box(packs[i].own[1][0]), 4.6, 4.6, 9.4, 5))) : hands.map(h => into(b.box(h.n), 2.3, 1.3, 4.6, 6)) };
     },
-    grip: { k: 'share', way: 'floor', at: () => { const [a, c] = onWay(knob); return [a, 5, c]; }, to: p => SHARES[Math.round(nearTo(p))], hold: p => { hand = p && nearTo(p); } },
+    grip: { k: 'share', at: () => onWay(knob), on: share => onWay(Math.log2(share)), hold: share => { hand = share && Math.log2(share); } },
     spots: [
       { id: 'cooler', name: 'cooler', boxes: xs.flatMap((x, i) => [[x - 5.6, x + 5.6, 1.7, 8.6, -15.2, -4], ...(i === 1 ? [] : [[x - 5.6, x + 5.6, 1.7, 8.6, 4, 15.2]])]), at: [xs[3], 8.6, 12] },
       { id: 'supply', name: 'supply', boxes: [[-45.5, -34.2, 0.8, 6.2, -19.4, 19.4]], at: [-40, 6.2, 14] },
