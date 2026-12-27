@@ -2,7 +2,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import * as THREE from '../kit/vendor/three.min.js';
 import { crystal, view, CELL, BOND, R, BARE } from '../places/atom/index.js';
+import { atom as plate } from '../places/plates/atom.js';
+import { STRAY, FIVE, THREE as MOST } from '../engines/strays.js';
 import { figure } from '../engines/data/facts.js';
 import { sizesAt } from '../places/switch/layout.js';
 import { PLACES, DIVE } from '../lab/atlas.js';
@@ -30,4 +33,14 @@ test('it is the end of the way down, past the switch', () => {
   assert.equal(DIALS.zoom.max, PLACES.find(p => p.id === 'atom').zoom);
   assert.ok(view.span < CELL * 6 && view.span > CELL * 3, 'a few cells fill the picture, and no field of them');
   assert.match(wordsAt('atom/real').guess, /guest/);
+});
+
+test('on the plate each guest that waits in the row is one that is put in: none is lost on the way, and the row has its name while somebody waits', () => {
+  const group = new THREE.Group(), p = plate({ THREE }, group, { done() {} }), m = new THREE.Matrix4(), set = (guests, n = 12) => { for (let i = 0; i < n; i++) p.update(i, { dt: 0.1, real: 0.1, set: { guests } }); }, [, odd, lacks] = group.children.filter(q => q.isInstancedMesh);
+  const where = q => Array.from({ length: q.count }, (_, i) => { q.getMatrixAt(i, m); return [...m.elements.slice(12, 15), m.elements[0]]; }).filter(v => v[3] > 0.01), waits = q => where(q).filter(v => Math.abs(v[2] - 23.6) < 1e-6).length, sits = q => where(q).length - waits(q);
+  set(STRAY); assert.deepEqual([waits(odd), sits(odd), waits(lacks), sits(lacks)], [STRAY - FIVE, 1, MOST - STRAY, 1]); assert.ok(p.beside[0].at);
+  set(12); assert.deepEqual([waits(lacks), sits(lacks), sits(odd)], [MOST - 12, 1 + 12 - STRAY, 1]);
+  set(FIVE); assert.deepEqual([waits(odd), sits(odd), waits(lacks)], [0, 1 + STRAY - FIVE, MOST - STRAY]);
+  set(MOST, 40); assert.equal(waits(lacks), 0); assert.equal(p.beside[0].at, null);
+  p.update(1, { dt: 0.1, set: {}, which: 1 }); assert.equal(waits(odd) + waits(lacks), 0, 'no row where nothing can be put in'); assert.equal(p.beside[0].at, null);
 });
