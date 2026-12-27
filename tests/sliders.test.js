@@ -9,6 +9,7 @@ import { MEASURES, judged } from '../lab/measures.js';
 import { waitAt } from '../lab/numbers.js';
 import { takesOf, word } from '../words/index.js';
 import wait from '../engines/wait.js';
+import { shutAt } from '../kit/words.js';
 
 test('every slider is whole: it stands somewhere that is there, alone, goes from end to end, and has its words', () => {
   assert.equal(new Set(SLIDERS.map(s => s.id)).size, SLIDERS.length);
@@ -56,4 +57,12 @@ test('with a stack of memory taken off, the slider says the road that is left', 
 test('past the widest road that was ever measured the race says that it guesses', () => {
   assert.match(judged(MEASURES[0], waitAt(1, 0, { road: 22 })).said, /^≈/);
   for (const road of [1, PULL.road.start, 4]) assert.doesNotMatch(judged(MEASURES[0], waitAt(1, 0, { road })).said, /≈/);
+});
+
+test('a number in the text shows which way is closed: none in the middle, one at each end, and that one is the way a pull does nothing', () => {
+  for (const k of Object.keys(PULL)) {
+    const from = valueAt(k, 0), to = valueAt(k, 1);
+    const back = to < from; assert.equal(shutAt(k, from), back ? 'up' : 'down', k); assert.equal(shutAt(k, to), back ? 'down' : 'up', k); if (steps(k) > 2) assert.equal(shutAt(k, valueAt(k, 0.5)), '', k);
+    assert.ok(pulled(k, from, -1) === from && pulled(k, from, 1) !== from && pulled(k, to, 1) === to && pulled(k, to, -1) !== to, k);
+  }
 });

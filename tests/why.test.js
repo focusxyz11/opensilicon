@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import { together, whyAt } from '../lab/why.js';
 import { MACHINES } from '../lab/machines.js';
 import { PULL, asItIs, changeOf, changes, settable, valueAt, withWhat } from '../lab/sliders.js';
-import { dareAt, reach } from '../lab/dare.js';
+import { dareAt, pricePaid, reach } from '../lab/dare.js';
+import { MEASURES, judgedBeside } from '../lab/measures.js';
 import { waitAt } from '../lab/numbers.js';
 import { word } from '../words/index.js';
 
@@ -34,6 +35,31 @@ test('every slider beside every other: the parts are the time, the words are who
     }
     for (const n of [2, 32]) { const d = whyAt({ made: m, k: 'answers', before: { answers: 1, change: {} }, now: { answers: n, change: {} } }); assert.ok(d && !/[{}]/.test(d.says.join(' '))); }
   }
+});
+
+/* "0.5 joules, not 0.5": whoever reads that takes the lab for broken. Every slider of every machine, a little and a lot, by itself and beside another, at several numbers of answers */
+test('no sentence sets two numbers against each other that read the same: it is about as before, or there is one digit more', () => {
+  const alike = [], look = (said, where) => { for (const s of said.split(/(?<=[.?!])\s/)) {
+    const of = s.replace(/\b(all )?\d+ (are served|answers|at once|of \d+)|\ball \d+/g, '').match(/\d[\d.,]*\d|\d/g) ?? [];   // how many answers there are is no such number
+    if (new Set(of.map(x => Number(x.replace(/,/g, '')))).size < of.length || /undefined|NaN|[{}]|\de[+-]/.test(s)) alike.push(`${where}: ${s}`); } };
+  look('A word takes 0.5 joules, not 0.50.', ''); assert.equal(alike.length, 1, 'it would be found'); alike.length = 0;
+  let seen = 0;
+  for (const [m, x] of MACHINES.entries()) { const ks = Object.keys(changes(x.id)), at = [0, 0.03, 0.12, 0.35, 0.5, 0.7, 0.97, 1];
+    for (const answers of [1, 2, 7, 32, 95]) for (const [i, k] of ks.entries()) for (const beside of [{}, { [ks[(i + 1) % ks.length]]: valueAt(ks[(i + 1) % ks.length], 0.8) }]) {
+      const all = [...new Set([PULL[k].start, ...at.map(t => valueAt(k, t))])];
+      for (const [n, v] of all.entries()) for (const u of new Set([PULL[k].start, all[(n + 1) % all.length]])) { if (u === v || (ks.length < 2 && Object.keys(beside).length)) continue;
+        const of = v => (v === PULL[k].start ? beside : { ...beside, [k]: v }), before = waitAt(answers, m, of(u)), now = waitAt(answers, m, of(v)), was = waitAt(answers, m), where = `${x.id}, ${answers}, ${k} ${u} to ${v}, ${JSON.stringify(beside)}`;
+        const d = whyAt(move(m, k, of(u), of(v), answers)); if (d) { seen++; [...d.says, `${d.all.replace('. Before', ', before')}`, d.strip].forEach(s => look(s, where)); }
+        for (const { id } of MEASURES) { const measure = MEASURES.find(q => q.id === id), rows = judgedBeside(measure, [now, before]), bare = r => r.said?.replace('≈ ', '');
+          look(pricePaid(id, now, was) ?? '', where);
+          if (!now.none && !before.none && Math.abs(rows[0].v / rows[1].v - 1) > 0.015 && bare(rows[0]) === bare(rows[1])) alike.push(`${where}: in the race, ${id} ${rows[0].said} twice`);
+          const dare = dareAt({ id, made: m, now, was, moved: of(v), by: ['mind'], won: [], before });
+          if (dare?.text.startsWith(word('lab.dare.worse', { was: '' }).trim())) look(`${dare.text}, now ${rows[0].said.replace('≈ ', '')}`, where); }
+      }
+    }
+    for (const a of [1, 2, 7, 8, 32, 33, 95]) for (const b of [1, 2, 7, 8, 32, 33, 95]) if (a !== b) { const d = whyAt({ made: m, k: 'answers', before: { answers: a, change: {} }, now: { answers: b, change: {} } }); if (d) [...d.says, d.all.replace('. Before', ', before'), d.strip].forEach(s => look(s, `${x.id}, answers ${a} to ${b}`)); }
+  }
+  assert.ok(seen > 1000, `${seen} moves`); assert.deepEqual(alike.slice(0, 12), [], `${alike.length} of them`);
 });
 
 test('with more than one layer changed it is the visitor\'s machine, and the dare asks for more for as long as there is a way', () => {

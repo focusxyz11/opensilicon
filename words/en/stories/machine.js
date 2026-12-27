@@ -12,7 +12,7 @@ const cooler = {
   size: 'With the board under it, {boardHigh} tall.',
   now: 'It carries off {carried}.',
   without: 'The silicon alone goes from {atWork}, warm at work, to too hot in {lasts}.',
-  try: 'Take it off, and read what it does now. Do more answers change that?',
+  try: 'With it off, does it matter how much you ask for?',
   guess: 'How the fins are cut.'
 };
 export default {
@@ -26,14 +26,14 @@ export default {
     guess: 'How warm it is at each place here. Known is only how it leaves the box.'
   },
   chip: {
-    is: 'One piece of silicon, lying on its face. All that goes in as power comes out again as heat, whatever it has worked out, and goes into [[the cooler|cooler]].',
-    size: '{chipThick} thick. Over it stand {boardHigh} of board and metal.',
+    is: 'One piece of silicon. All that goes in as power comes out again as heat, and goes up into [[the cooler|cooler]].',
+    size: '{chipThick} thick, and no larger than a stamp.',
     now: 'With its memory it draws {eachPower}.',
     without: 'No heat, and no words.',
     try: 'Ask for more answers, and count what comes.'
   },
   feed: {
-    is: '{coils} coils, as close to [[the chip|chip]] as they can stand. A chip can bear only about one volt, so the current has to be large instead.',
+    is: '{coils} coils, each in a flat shell of metal, close to [[the chip|chip]]. A chip can bear only about one volt. Power is volts times amperes, so it takes very many amperes.',
     now: 'At one volt, {eachPower} are {amps} amperes.',
     without: 'From further away much would be lost: so large a current warms whatever it runs through.',
     guess: 'Where each of them stands, and that it is just one volt.'
@@ -61,7 +61,6 @@ export default {
     is: 'Twelve pairs, one fan behind the other. All their air goes through [[the coolers|cooler]].',
     now: 'They push {boxAir} of air a second through the box, and it goes out {airWarmer} warmer.',
     without: 'The coolers would soon be as hot as what they stand on. Whoever exchanges a pair has half a minute.',
-    try: 'Ask for more answers. How much warmer does the air get?',
     guess: 'How the pairs are stacked, and that they always turn as fast.'
   },
   board: {

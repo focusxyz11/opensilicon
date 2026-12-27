@@ -50,7 +50,7 @@ export function createCooled(stage, kit, body, meshes) {
   body.add(group);
   const many = (shape, look, n) => { const m = new THREE.InstancedMesh(shape, look, n); m.frustumCulled = false; group.add(m); return m; };
   const ballLook = new THREE.MeshStandardMaterial({ roughness: 0.55, metalness: 0, transparent: true }), balls = many(new THREE.SphereGeometry(1, 18, 12), ballLook, N);
-  const LANES = 8, LONG = 4, airLook = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), air = many(new THREE.CapsuleGeometry(0.42, 26, 3, 8).rotateZ(Math.PI / 2), airLook, LANES * LONG);
+  const LANES = 8, LONG = 4, airLook = new THREE.MeshBasicMaterial({ transparent: true }), air = many(new THREE.CapsuleGeometry(0.42, 26, 3, 8).rotateZ(Math.PI / 2), airLook, LANES * LONG);
   const hot = new THREE.Mesh(new THREE.BoxGeometry(2 * CHIP, 2, 0.6), new THREE.MeshBasicMaterial({ transparent: true }));
   hot.position.set(X, -PACKAGE.thick / 2, CUT + 0.3);
   /* how far the heat has spread in the metal: a guess, and soft */
@@ -64,8 +64,8 @@ export function createCooled(stage, kit, body, meshes) {
   const blue = new THREE.Color(ACCENT), [pale, warm, deep] = HEATS.map(h => new THREE.Color(h)), c = new THREE.Color(), white = new THREE.Color('#ffffff'), m4 = new THREE.Matrix4(), none = new THREE.Quaternion(), at = new THREE.Vector3(), size = new THREE.Vector3();
 
   /* where each ball is on its way; kept: which of them lie on the chip, in the order they came; seen: how much of each shows */
-  const s = ways.map((_, k) => (k * 0.61803) % 1), waits = s.map(() => false), seen = s.map(() => 0), lies = s.map(() => [0, 0]);
-  let clock = 0, kept = [], cutNow = -1, rested = -1, jam = 0, shown = 0;
+  const s = ways.map((_, k) => (k * 0.61803) % 1), waits = s.map(() => false), seen = s.map(() => 0), lies = s.map(() => [0, 0]), loose = s.map(() => 0);   // loose: for how long yet a ball that got away is led over to its own way
+  let clock = 0, goes = 0, kept = [], cutNow = -1, rested = -1, jam = 0, shown = 0;
 
   return {
     /* how far the picture is on its way from Real, 0 to 1 */
@@ -94,20 +94,21 @@ export function createCooled(stage, kit, body, meshes) {
       clock = (clock + step) % 1;
       jam += ((off ? 1 : 0) - jam) * (still ? 1 : 1 - Math.exp(-dt / 0.5));
       if (still && off) kept = s.map((_, k) => k).filter(k => k < n);
-      if (!off && kept.length) { const out = kept; kept = []; out.forEach((k, i) => { s[k] = TURNS + (still ? 0.5 * i / out.length : 0); waits[k] = still ? false : i * 0.12; }); }   // they get away one after the other
+      if (!off && still) kept = [];
+      if (!off && kept.length) for (goes += dt / 0.03; goes >= 1 && kept.length; goes--) { const k = kept.pop(); s[k] = TURNS; loose[k] = 0.7; }   // they get away one after the other, the highest first
       for (let k = 0; k < N; k++) {
         const own = (k * 0.61803 + clock) % 1;
         if (still && !off) s[k] = own;
-        else if (typeof waits[k] === 'number') { waits[k] -= dt; if (waits[k] <= 0) waits[k] = false; }
         else if (waits[k]) { if (own < 0.05) { waits[k] = false; s[k] = own; } }
         else if (!kept.includes(k)) {
           const was = s[k]; s[k] += step;
           if (off && k < n && was < TURNS && s[k] >= TURNS) { s[k] = TURNS; kept.push(k); }
           if (s[k] >= 1) { s[k] = 0; waits[k] = true; }
         }
-        const heap = kept.indexOf(k), [x, y] = heap < 0 ? onWay(ways[k], s[k]) : heapAt(heap), l = lies[k], soft = heap < 0 || still ? 1 : 1 - Math.exp(-dt / 0.15);
+        const heap = kept.indexOf(k), [x, y] = heap < 0 ? onWay(ways[k], s[k]) : heapAt(heap), l = lies[k], soft = still || (heap < 0 && !loose[k]) ? 1 : 1 - Math.exp(-dt / (heap < 0 ? 0.2 * loose[k] + 0.01 : 0.15));
+        loose[k] = Math.max(0, loose[k] - dt);
         l[0] += (x - l[0]) * soft; l[1] += (y - l[1]) * soft;
-        const there = waits[k] !== true && (k < n || kept.includes(k)) ? 1 : 0;
+        const there = !waits[k] && (k < n || kept.includes(k)) ? 1 : 0;
         seen[k] += (there - seen[k]) * (still ? 1 : 1 - Math.exp(-dt / 0.35));
         const ends = smooth(0, 0.03, s[k]) * smooth(1, 0.95, s[k]), z = CUT + (s[k] < TURNS || heap >= 0 ? 1.4 : 1.4 + 3 * part(k, 5));
         balls.setMatrixAt(k, m4.compose(at.set(l[0], l[1], z), none, size.setScalar(Math.max(1e-6, R * seen[k] * ends * shown))));
@@ -135,7 +136,7 @@ export function createCooled(stage, kit, body, meshes) {
     toward: (whole, mine, level) => between(whole, mine, smooth(0, 0.95, level)),
     /* the names; and what is seen of a thing that is looked at closely, with the balls: the cooler and all it stood on, the chip and what is near it */
     names: (lifted, names, small) => [['cooler', [X - 34, TOP + lifted, 0]], ['air', [EDGE.right - (small ? 88 : 34), TOP - 6, 0]], ['chip', [X + CHIP * 0.6, 0, CUT], true], ['feed', [X + 60, BOARD[2], CUT], true]].map(([id, at, down]) => ({ id, text: names[id], at, down })),
-    shows: { cooler: lifted => [[C0, C1, BOARD[2] - 1, TOP + lifted, ZB, CUT + 9]], chip: () => [[X - 34, X + 34, BOARD[2] - 1, 26, ZB, CUT + 9]] },
+    shows: { cooler: lifted => [[C0, C1, BOARD[2] - 1, TOP + lifted, ZB, CUT + 9]], air: () => [[EDGE.left, EDGE.right, FOOT, TOP + 4, CUT + 0.35, CUT + 9]], chip: () => [[X - 34, X + 34, BOARD[2] - 1, 26, ZB, CUT + 9]] },
     /* what the ray meets first of the things in the cut; the smallest wins where they lie in each other */
     pick(ray, d, lifted) {
       const up = b => [b[0], b[1], b[2] + lifted, b[3] + lifted, b[4], b[5]], grown = { chip: [[X - CHIP - 2, X + CHIP + 2, -3, 3, -10, CUT + 2]], feed: COILS.map(b => [b[0] - 1, b[1] + 1, b[2] - 2, b[3] + 2, b[4], CUT + 1]) };

@@ -13,7 +13,7 @@ export default {
     size: '{stackSide} wide and {stackHigh} high, made of eight chips.',
     now: 'With {stacks} it holds {holds}. The mind takes {mindSize}, and {fits} answers fit beside it.',
     without: 'Its part of [[the road|road]] goes too. With too few the mind has no place.',
-    try: 'Fast for one person, or busy for many?',
+    try: 'With less of it, does the mind still fit?',
     guess: 'Eight chips a stack, as in an older package.'
   },
   base: {
