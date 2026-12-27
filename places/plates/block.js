@@ -5,7 +5,7 @@
    How many adders one memory serves (`serves` in lab/sliders.js): they stand one behind the other along the road, and the same
    number passes them all. Each that has an answer to work on takes it, and the others stay grey (engines/serves.js). The piece of
    silicon is as large as before, so the memory takes less of it, by the same engine. When there are more answers than adders, the
-   same row is opened again for the next ones. */
+   same row is opened again for the next ones. A hand takes the first one by its far edge: as it is drawn in, the next ones come out of it. */
 
 import { mix, smooth, wayOf, createBalls } from '../stack/parts.js';
 import { runEngine } from '../../engines/contract.js';
@@ -34,23 +34,27 @@ export function block(stage, group, b) {
   const go = createBalls(stage, group, STEPS + MOST, 'moves');
   const spots = [{ id: 'memory', name: 'memory', now: () => spots[0].boxes }, { id: 'road', name: 'road' }, { id: 'adder', name: 'adder', now: () => spots[2].boxes }, { id: 'gate', door: true }], door = {};
   const ofPart = p => PARTS.slice(0, p).reduce((a, q) => a + q[0], 0);
-  /* how it lies on its way from one number of adders to another: every adder parts in two, or two close into one */
-  let now = 1, old = 1, turn = 1, lay = layOf(1);
-  const adderAt = (j, n) => { const l = layOf(n), k = Math.floor(j * n / MOST), x = l.from + k * l.step; return { x, wide: l.wide, gap: l.gap, calm: l.calm, first: j % (MOST / n) === 0 }; };
+  /* how it lies on its way from one number of adders to another: out of every adder comes another, or goes back into it. at: where in ADDERS it is, whole when it rests */
+  let at = 0, now = 1, old = 1, lay = layOf(1), hand = null;
+  const adderAt = (j, n) => { const l = layOf(n), k = Math.floor(j * n / MOST), x = l.from + k * l.step; return { x, k, step: l.step, wide: l.wide, gap: l.gap, calm: l.calm, first: j % (MOST / n) === 0 }; };
   function put() {
-    const a = layOf(old), c = layOf(now), u = turn; lay = Object.fromEntries(Object.keys(a).map(k => [k, mix(a[k], c[k], u)]));
+    const i = Math.min(Math.floor(at), ADDERS.length - 1), u = at - i; old = ADDERS[i]; now = ADDERS[Math.round(at)];
+    const a = layOf(old), next = ADDERS[i + 1] ?? old, c = layOf(next); lay = Object.fromEntries(Object.keys(a).map(k => [k, mix(a[k], c[k], u)]));
     const cols = Math.max(a.cols, c.cols);
     for (const q of cells) { const w = (lay.ends - LEFT) / mix(a.cols, c.cols, u), x0 = LEFT + q.i * w, x1 = Math.min(lay.ends, x0 + w) - 0.85 * Math.min(1, w / 3.35); b.set(q.n, q.i < cols && x1 - x0 > 0.2 ? [x0, x1, Y, Y + 1.3, cz(q.k), cz(q.k) + 2.6] : no); }
     b.set(store, [lay.ends, lay.ends + 2.6, Y, Y + 2, -14.6, 12.6]);
     lanes.forEach((n, k) => b.set(n, [lay.ends + 2.6, RIGHT, Y, Y + 0.2, cz(k) + 1.05, cz(k) + 1.55]));
     for (const q of slices) {
-      const f = adderAt(q.j, old), g = adderAt(q.j, now);
-      if (turn >= 1 && !g.first) { b.set(q.n, no); continue; }
-      const x = mix(f.x, g.x, u), wide = mix(f.wide, g.wide, u), gap = mix(f.gap, g.gap, u), even = mix(f.calm, g.calm, u), z = cz(q.k), room = wide - 3 * gap, x0 = x + ofPart(q.p) * room + q.p * gap;
+      const f = adderAt(q.j, old), g = adderAt(q.j, next);
+      if (!(u ? g : f).first) { b.set(q.n, no); continue; }
+      /* the one that is there keeps its near edge; the other begins where it ends, and is as wide as there is room */
+      const born = u > 0 && g.k % 2, edge = mix(f.x + f.wide, g.x + g.wide - (born ? g.step : 0), u), x = born ? edge + mix(0, g.step - g.wide, u) : mix(f.x, g.x, u), wide = born ? mix(f.x + f.wide, g.x + g.wide, u) - x : edge - x;
+      if (wide < 0.3) { b.set(q.n, no); continue; }
+      const gap = Math.min(wide * 0.06, mix(f.gap, g.gap, u)), even = mix(f.calm, g.calm, u), z = cz(q.k), room = wide - 3 * gap, x0 = x + ofPart(q.p) * room + q.p * gap;
       b.set(q.n, [x0, x0 + PARTS[q.p][0] * room, Y, Y + mix(PARTS[q.p][1], 3, even), z, z + 3.5 - mix(0.9, 0.12, even)]);
     }
     /* what is pointed at, and the way down: a few gates of the first adder, one step from the front */
-    const g = adderAt(0, now), room = g.wide - 3 * g.gap, x0 = g.x + ofPart(2) * room + 2 * g.gap, x1 = x0 + PARTS[2][0] * room, z = cz(6), last = RIGHT, mid = now > 2 ? g.x + (Math.ceil(now * 0.62) - 0.5) * layOf(now).step : g.x + (now === 1 ? 0.45 : 0.74) * layOf(now).step * now;
+    const g = { x: lay.from, wide: lay.wide, gap: Math.min(lay.wide * 0.06, lay.gap) }, room = g.wide - 3 * g.gap, x0 = g.x + ofPart(2) * room + 2 * g.gap, x1 = x0 + PARTS[2][0] * room, z = cz(6), last = RIGHT, mid = now > 2 ? g.x + (Math.ceil(now * 0.62) - 0.5) * lay.step : g.x + (now === 1 ? 0.45 : 0.74) * layOf(now).step * now;
     Object.assign(spots[0], { boxes: [[LEFT, lay.ends, Y, Y + 1.4, -14.6, 12.8]], at: [mix(LEFT, lay.ends, mix(0.45, 0.1, lay.calm)), Y + 1.3, mix(9, 2, lay.calm)] });
     Object.assign(spots[1], { boxes: [[lay.ends + 2.6, g.x, Y, Y + 1.2, -14, 12.6]], at: [(lay.ends + 2.6 + g.x) / 2, Y + 1, 11] });
     Object.assign(spots[2], { name: now > 1 ? 'adders' : 'adder', boxes: [[g.x, last, Y, Y + 5.4, -14.5, 13]], at: [mid, Y + mix(5.4, 3, lay.calm), -4] });
@@ -59,23 +63,28 @@ export function block(stage, group, b) {
   }
   put();
   let beat = -1, row = 0, nth = 0;   // nth: how many times the row that is open has been read
+  /* where the far edge of the first one lies, for each number of them; and where in ADDERS a hand is that has it there */
+  const EDGE = ADDERS.map(n => layOf(n).from + layOf(n).wide), FRONT = 13.2;
+  /* and the hand: it goes along the edge as it is seen (SLANT: how far the front runs aside on the page for a step toward the visitor), and lingers a little at every whole number */
+  const SLANT = 0.235, along = p => { const x = p[0] - SLANT * (p[1] - FRONT), i = EDGE.findIndex(e => e <= x); return i === 0 ? 0 : i < 0 ? EDGE.length - 1 : i - smooth(0.12, 0.88, (x - EDGE[i]) / (EDGE[i - 1] - EDGE[i])); };
   const back = wayOf([[0, 0, 12.8], [0, 0, 15.7]]);
   return {
+    grip: { k: 'serves', way: 'floor', at: () => [lay.from + lay.wide, Y + 1.6, FRONT], to: p => ADDERS[Math.round(along(p))], hold: p => { hand = p && along(p); } },
     /* one of its many adders, where all of them are seen */
     one: () => { const g = adderAt(Math.floor(MOST * 0.7), now); return [[g.x, g.x + g.wide, Y, Y + 5.4, -14.5, 13]]; },
-    update(t, { set = {}, dt = 0, still }) {
+    update(t, { set = {}, dt = 0, real = dt, still }) {
       const want = set.serves ?? 1, answers = set.answers ?? 1;
-      if (want !== now && turn >= 1) { old = now; now = want; turn = still ? 1 : 0; put(); }
-      if (turn < 1) { turn = still ? 1 : Math.min(1, turn + Math.max(dt, 0.004) / 0.55); put(); }
+      const to = hand ?? ADDERS.indexOf(want);
+      if (at !== to) { at = still || Math.abs(to - at) < 0.004 ? to : at + (to - at) * (1 - Math.exp(-Math.max(real, 0.004) / (hand === null ? 0.18 : 0.05))); put(); }
       const { readings } = runEngine(serve, { serves: now, answers }).values, u = (t / 3.2) % 1, k = Math.floor(t / 3.2);
       if (k !== beat) { beat = k; if (++nth >= readings) { nth = 0; row = (row + 1) % STEPS; } }
       const works = Math.min(now, answers - (nth % readings) * now), read = smooth(0, 0.07, u) * (1 - smooth(0.2, 0.3, u));
       for (const c of cells) b.tint(c.n, 'memory', 'moves', c.k === row ? read * 0.85 : 0);
       /* the digits go past every adder that has an answer; whoever they have passed begins */
-      const first = lay.ends + 2, g = layOf(now), stop = now === 1 ? g.from + 1 : g.from + works * g.step - g.gap - 1, reach = u => mix(first, stop, smooth(0.12, now > 1 ? 0.56 : 0.4, u)), high = now > 1 ? mix(6.6, 4, lay.calm) : 0.75;
+      const first = lay.ends + 2, g = lay, stop = now === 1 ? g.from + 1 : g.from + works * g.step - g.gap - 1, reach = u => mix(first, stop, smooth(0.12, now > 1 ? 0.56 : 0.4, u)), high = now > 1 ? mix(6.6, 4, lay.calm) : 0.75;
       for (let i = 0; i < STEPS; i++) { const v = u - i * 0.005, x = reach(v), up = now > 1 ? smooth(first + 1, g.from - 0.5, x) : 0; go.put(i, x, Y + mix(0.75, high, up), cz(i) + 1.3, v > 0.12 && v < (now > 1 ? 0.57 : 0.4) ? 0.52 : 0); }
       for (const q of slices) {
-        const mine = turn < 1 ? 0 : q.j * now / MOST, at = 0.12 + (now > 1 ? 0.4 * mine / Math.max(1, works) + 0.05 : 0.26), run = now > 1 ? 0.012 : 0.03, on = mine < works ? smooth(at + (7 - q.k) * run, at + 0.1 + (7 - q.k) * run, u) * (1 - smooth(0.82, 0.92, u)) : 0;
+        const mine = q.j * now / MOST, at = 0.12 + (now > 1 ? 0.4 * mine / Math.max(1, works) + 0.05 : 0.26), run = now > 1 ? 0.012 : 0.03, on = mine < works ? smooth(at + (7 - q.k) * run, at + 0.1 + (7 - q.k) * run, u) * (1 - smooth(0.82, 0.92, u)) : 0;
         b.tint(q.n, 'wait', 'work', on);
       }
       /* and every sum goes back */

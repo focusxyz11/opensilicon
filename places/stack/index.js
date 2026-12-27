@@ -25,7 +25,7 @@ export const heightOf = i => (COUNT - 1 - i) * PITCH;
 /* how the pile is looked at, and each plate when it stands alone: tilt, turn, and the middle of it. wide, high: how much
    room it takes, so that the page can fit it in whatever room it has (kit/app.js) */
 export const PILE = { tilt: 0.36, turn: 0.4, wide: 118, high: 172, center: [0, (heightOf(0) + 5) / 2, 0] };
-const VIEWS = [[0.42, 0.3, 5.5, 53], [0.62, 0.42, 1.5, 60], [0.6, 0.4, 1.5, 58], [0.86, 0.36, -0.5, 70], [0.66, 0.38, 0.5, 59], [0.7, 0.4, 1, 66], [0.42, 0.42, 4, 53], [0.42, 0.32, 5, 50]].map(([tilt, turn, y, high]) => ({ tilt, turn, wide: 118, high, center: [0, y, 0] }));
+const VIEWS = [[0.42, 0.3, 5.5, 53], [0.62, 0.42, 1.5, 60], [0.6, 0.4, 1.5, 58], [0.86, 0.36, -0.5, 70], [0.66, 0.38, 0.5, 59], [0.7, 0.4, 1, 66], [0.42, 0.42, 6.2, 58], [0.42, 0.32, 5, 50]].map(([tilt, turn, y, high]) => ({ tilt, turn, wide: 118, high, center: [0, y, 0] }));
 export const viewOf = i => VIEWS[i];
 /* the layers where two machines have other plates, from the top */
 export const between = (a, b) => LAYERS.map((p, i) => i).filter(i => { const [x, y] = [a, b].map(m => MACHINES[m].changes.includes(LAYERS[i].id)); return x !== y || (a !== b && a && b && x); });

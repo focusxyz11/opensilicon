@@ -18,9 +18,9 @@ export function createNames(made, { crest, floors, slab }) {
     const skin = s => (made.at.skin ? { ...name('oxide'), at: [0, s.sheetY[2] + s.sheetThick + s.oxide, 0] } : { ...name('oxide'), at: [SKIN_AT, s.sheetY[2] + s.sheetThick + s.oxide / 2, 0], on: true, beside: true });
     const sheet = s => (made.at.long ? { ...name('sheet'), at: [0, s.sheetY[2] + s.sheetThick, 0] } : { ...name('sheet'), at: [SHEET_AT, s.sheetY[1] + s.sheetThick / 2, 0], on: true });
     return [
-      { ...name('gate'), at: [0, t.gateTop, SIZE.rowPitch * 1.45], w: w.real, down: true },   // in front of the blue contacts, on nothing but the strip it means
+      { ...name('gate'), at: [0, t.gateTop, -6], w: w.real },   // of the one switch that stands forward, and of no neighbour
       { ...name('copper'), at: [pitch * 1.5, up, BARED - 7.5], w: w.real },
-      { ...name('fed'), at: [-pitch * 0.5, t.rise + t.contact * 0.5, SIZE.rowPitch + SIZE.plug], w: w.real, left: true },
+      { ...name('contact'), at: [-pitch * 0.5 - 6, t.rise + t.contact * 0.6, SIZE.plug], w: w.real, left: true },
       { ...name('gate'), at: [0, t.gateTop, 0], w: w.cutaway },
       { ...sheet(t), w: w.cutaway },
       { ...skin(t), w: w.cutaway },
