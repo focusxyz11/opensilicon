@@ -159,8 +159,9 @@ body.changing .trouble, body.changing .acts, body.changing .made-as { opacity: 0
 .did[hidden], .mine-is[hidden], .now.yours .lead:not(.mine-is), .now.moved .lead, .told-why .telling, body.whole .told-why .trouble .why, body.whole .now:is(.for-one, .comes) ~ .trouble .why { display: none; }
 .strip { display: flex; gap: 2px; height: 24px; }
 .strip .bit { appearance: none; border: 0; padding: 0; margin: 0; min-width: 2px; height: 24px; flex: none; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--ink) 13%, var(--paper)); color: var(--ink); font: 500 13px/24px Inter, system-ui, sans-serif; cursor: pointer; transition: width 0.7s ease-in-out; }
-.small-bits span { padding: 0 6px; line-height: 20px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 14%, var(--paper)); color: var(--ink); }
-.strip .bit.longest, .small-bits .longest { background: color-mix(in srgb, var(--heat) 26%, var(--paper)); }
+.small-bits span { line-height: 20px; color: var(--ink); }   /* the name of the piece it stands beside */
+.strip .bit.longest { background: color-mix(in srgb, var(--heat) 26%, var(--paper)); } .small-bits .longest { color: var(--heat); }
+.caption.goes, .caption.goes * { pointer-events: none !important; }
 .strip .bit:disabled { cursor: default; } .strip .bit:not(:disabled):hover, .strip .bit:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .strip .bit.narrow span { visibility: hidden; }
 .small-bits { display: flex; align-items: center; gap: 7px; padding-left: 5px; font: 400 13px/24px Inter, system-ui, sans-serif; color: var(--quiet); white-space: nowrap; }
@@ -302,7 +303,7 @@ body.tries .closer { bottom: calc(var(--controls, 200px) + 16px); }   /* over th
 .closer-foot::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 16px; background: linear-gradient(to top, var(--sky), transparent); pointer-events: none; }   /* what runs on under it fades, and is not cut */
 .closer button[hidden] { display: none; }
 .closer button:focus-visible, .closer a:focus-visible, .closer .ref:focus-visible, .label:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.label[data-thing] { pointer-events: auto; cursor: pointer; }
+.label[data-thing] { pointer-events: auto; cursor: pointer; touch-action: none; }
 .label[data-thing]:hover { background: var(--accent); color: #fff; }
 /* carried to where it is met elsewhere, it is held over the picture, and on the way nothing else is said but which layer this is */
 #world .held { position: absolute; z-index: 3; pointer-events: none; }
