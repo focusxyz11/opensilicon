@@ -21,8 +21,9 @@ test('a wider road doubles the words, at a price that is said; just short of it,
   assert.ok(waysTo('speed', 0, 1).includes('package'));
   assert.ok(!at(5).met && at(6).met && at(22).met);
   /* every bit more has its price, so it asks whether less would do, until it is just enough; and then for another layer, if one is left */
-  assert.equal(at(22).text, word('lab.dare.less')); assert.equal(at(5.5).met, true); assert.notEqual(at(5.5).text, word('lab.dare.less'));
-  assert.equal(dare({}, { road: 5.5 }, 'package', waysTo('speed', 0, 1).map(l => wonAs('speed', 0, l))).text, word('lab.dare.done'));
+  const says = k => word(`lab.dare.${k}`, { has: word('lab.dare.has.speed') });
+  assert.equal(at(22).text, says('less')); assert.equal(at(5.5).met, true); assert.notEqual(at(5.5).text, says('less'));
+  assert.equal(dare({}, { road: 5.5 }, 'package', waysTo('speed', 0, 1).map(l => wonAs('speed', 0, l))).text, says('done'));
   assert.equal(goalOf('speed', was), 2 * was.all); assert.ok(Math.abs(goalOf('cost', was) * 2 - judged(MEASURES.find(m => m.id === 'cost'), was).v) < 1e-9);
   assert.match(PULL.road.tells(null, { ...asItIs(), road: 22 }).text, /\d+ layers/); assert.equal(PULL.road.tells(null, asItIs()), null);
   /* chips that die have won nothing */
@@ -49,9 +50,9 @@ test('which layers can do it is never told, only that there is another; and what
 test('a move that made it worse is not called done, and the mark lies where it had been; and a slider nobody has touched has not met anything', () => {
   const was = waitAt(1), road = { road: 10 }, few = { bits: 2 }, both = { bits: 2, share: 8 }, at = (o, moved, by) => dareAt({ id: 'speed', made: 0, now: waitAt(1, 0, moved), was, moved, by, won: [], ...o });
   const worse = at({ before: waitAt(1, 0, few) }, both, ['mind', 'machine']);
-  assert.ok(waitAt(1, 0, both).all < waitAt(1, 0, few).all && !worse.met && worse.goal === waitAt(1, 0, few).all); assert.doesNotMatch(worse.text, /^Done/); assert.ok(worse.text.includes(String(Number(waitAt(1, 0, few).words.toPrecision(2)))), worse.text);
-  assert.match(at({ before: was }, road, 'package').text, /^Done/, 'one that helped is judged as ever');
-  for (const here of [true, false]) { const d = at({ here }, road, 'package'); assert.equal(/^Done/.test(d.text), here, d.text); if (!here) assert.ok(d.goal === 4 * was.all && !d.price); }
+  assert.ok(waitAt(1, 0, both).all < waitAt(1, 0, few).all && !worse.met && worse.goal === waitAt(1, 0, few).all); assert.ok(!worse.text.includes(word('lab.dare.has.speed'))); assert.ok(worse.text.includes(String(Number(waitAt(1, 0, few).words.toPrecision(2)))), worse.text);
+  assert.ok(at({ before: was }, road, 'package').met, 'one that helped is judged as ever');
+  for (const here of [true, false]) { const d = at({ here }, road, 'package'); assert.equal(d.met, here, d.text); assert.ok(d.text.startsWith(word('lab.dare.has.speed')), d.text); if (!here) assert.ok(d.goal === 4 * was.all && !d.price); }
 });
 
 test('a layer of another machine says what a word takes there as a sentence of its own, not as the middle of a chain', () => {
@@ -62,5 +63,16 @@ test('the same work is all of it: twice the words with answers left out is not d
   const was = waitAt(95, 3), at = chips => { const now = waitAt(95, 3, { chips }); return { now, d: dareAt({ id: 'speed', made: 3, now, was, moved: { chips }, by: 'machine', won: [] }) }; };
   const some = at(360), all = at(480);
   assert.ok(some.now.all > 2 * was.all && some.now.written < 95 && !some.d.met && !some.d.won); assert.ok(some.d.text.includes(`${some.now.written} of 95`), some.d.text);
-  assert.ok(all.now.written === 95 && all.d.met); assert.match(all.d.text, /^Done/);
+  assert.ok(all.now.written === 95 && all.d.met); assert.ok(all.d.text.startsWith(word('lab.dare.has.speed')));
+});
+
+test('from layer to layer it is one dare: what is reached and asked reads the same wherever nobody has moved anything, and only the layer whose hand did it has it as met', () => {
+  const was = waitAt(1), at = (id, moved, by, here) => dareAt({ id, made: 0, now: waitAt(1, 0, moved), was, moved, by, won: [], here });
+  for (const { id } of MEASURES) for (const [moved, by] of [[{ road: 10 }, ['package']], [{ bits: 4 }, ['mind']], [{ road: 10, bits: 4 }, ['package', 'mind']]]) {
+    const there = at(id, moved, by, false), own = at(id, moved, by, true); if (!there) continue;
+    assert.ok(!there.met && !there.price, `${id}: ${there.text}`);
+    if (isMet(id, waitAt(1, 0, moved), was)) assert.ok(there.won && own.won && !/^same/i.test(there.text), there.text);
+    if (own.met && by.length < 2) assert.ok(own.text.startsWith(word(`lab.dare.has.${id}`)), own.text);
+    if (by.length > 1) assert.equal(there.text, own.text);
+  }
 });
