@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BOX, BOARD, TOP, LID, FLOOR, BACK, LYING, ROUND, roomIn, NEAR, FAR, LONG, WIDE, HIGH, COUNT, MODULES, OPEN, SWITCHES, SUPPLIES, PAIRS, PROCESSORS, STICKS, CARDS, MAIN, PACKAGE, HEART, LOOSE, OUTLINES, SHARE, WAY, cooler, own, wayAt, poseIn, fitIn, castOf, cornersOf, between } from '../places/machine/size.js';
 import { build, inBox } from '../places/machine/build.js';
-import { packageOf } from '../places/cooled/parts.js';
+import { packageOf, moreAt } from '../places/cooled/parts.js';
 import { BALL, CUTS, HERE, ballsFor, createCooled, heapAt, onWay, wayOf } from '../places/cooled/index.js';
 import { heatsAt } from '../places/machine/index.js';
 import { figure } from '../engines/data/facts.js';
@@ -92,9 +92,11 @@ test('the colours are the engine\'s: what a thing draws, against the most a pack
   assert.equal(h.package, 1, 'nothing is hotter than a package at its most');
   assert.ok(Math.abs(shared - REST) < 1, 'all the rest of the box is in the colours');
   assert.ok(Math.abs(shared + PACKAGES * MOST - 1000 * F('nvidia-dgx-h100', 'power')) < 1);
-  const each = n => { const w = waitAt(n); return Math.min(MOST, w.all * w.energy); }, one = heatsAt(each(1)), many = heatsAt(each(FITS));
+  const each = n => { const w = waitAt(n); return Math.min(MOST, w.all * w.energy / w.share); }, one = heatsAt(each(1)), many = heatsAt(each(FITS));
   assert.ok(many.package > one.package && many.air > one.air && many.between === one.between, 'more answers: the packages and the air are warmer, the rest is as it was');
   for (const k of Object.keys(SHARE)) assert.ok(one[k] < one.package, `${k} makes less than a package, one by one`);
+  const more = [1, 10, 40, FITS].map(n => moreAt(each(n)));
+  assert.ok(Math.abs(more[0]) < 1e-9 && Math.abs(more[3] - 1) < 1e-9 && more.every((v, i) => !i || v > more[i - 1]), 'and unasked the coolers warm by what the packages draw more, never by themselves');
 });
 
 test('what can be pointed at has words, and is lit as a whole', () => {

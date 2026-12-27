@@ -9,31 +9,40 @@ const swell = u => smooth(0, 0.05, u) * smooth(1, 0.95, u), list = (n, f) => Arr
 /* A word comes by, a number of it in every lane, and then there is nothing to do until the next one, `apart` behind it at the least. A number is
    gone after `all`; `late` is by how much a lane is behind. The fewer answers there are, the longer the pause. By the engine a
    chip works for one part in 60 of the time for each answer; a pause that long nobody would wait for, so it is drawn far shorter, and said to be. at: where
-   each number is, or null; on: whether any is between two of these places. pause: the longest one, in the same measure */
-export function createWords({ lanes, each, apart, all, late = () => 0, pause }) {
-  const at = Array(lanes * each).fill(null), sent = Array(lanes).fill(0), from = [-all * 0.6];   // when each word begins; one is on its way when one comes
-  let now = 0, last = null, had = 0, soon = false;   // soon: a hand has just asked for more, and sees it at once
+   each number is, or null; seen: how much of it shows, 0 to 1; on: whether any is between two of these places. pause: the longest one, in the same measure.
+   Who asks for more need not wait until they have come in: they appear on the way, the first at its `best` place
+   if there is room, and what is too many goes out where it is */
+export function createWords({ lanes, each, apart, all, late = () => 0, pause, best = null }) {
+  const at = Array(lanes * each).fill(null), seen = Array(lanes * each).fill(0);
+  const word = (from, is = 1) => ({ from, is, to: 1, slot: Array(lanes).fill(null) }), most = Math.max(...list(lanes, late)), FADE = 0.25, AGAIN = 1.5;   // s: how soon one shows, and until another pull brings one for certain
+  let words = [word(-all * 0.6)], now = 0, last = null, had = 0, asked = AGAIN;   // one is on its way when one comes
+  const off = f => Math.min(...words.map(w => Math.abs(w.from - f)));
   return {
-    at,
-    on: (a, b) => at.some(s => s !== null && s > a && s < b),
-    tick(t, pace, { chips = 300, answers = 1 } = {}) {
-      const many = Math.max(1, Math.min(answers, roomFor(chips), STAGES)), waits = pause * Math.log(STAGES / many) / Math.log(STAGES);
-      if (had && many !== had) soon = many > had;
+    at, seen,
+    on: (a, b) => at.some((s, i) => s !== null && seen[i] > 0.5 && s > a && s < b),
+    tick(t, pace, { chips = 300, answers = 1, real, still } = {}) {
+      const many = Math.max(1, Math.min(answers, roomFor(chips), STAGES)), next = apart + pause * Math.log(STAGES / many) / Math.log(STAGES), gone = last === null ? 0 : Math.max(0, Math.min(0.2, t - last)), dt = real ?? gone;
+      now += gone * pace; last = t; asked += dt;
+      if (had && many > had) for (;;) {
+        /* else at the place on the way that is farthest from all others */
+        const sure = asked >= AGAIN, f = sure && best !== null && off(now - best) >= apart ? now - best : list(29, i => now - all * (0.1 + 0.025 * i)).reduce((a, b) => (off(b) > off(a) + 1e-9 ? b : a));
+        if (off(f) < (sure ? apart : Math.max(apart, 0.75 * next))) break;
+        words.push(word(f, still ? 1 : 0)); asked = 0;
+      }
+      words.sort((a, b) => a.from - b.from);
+      if (had && many < had) { let kept = null; for (const w of [...words].reverse()) if (kept !== null && kept - w.from < 0.5 * next) w.to = 0; else kept = w.from; }
       had = many;
-      let left = last === null ? 0 : Math.max(0, Math.min(0.2, t - last)) * pace;
-      last = t;
-      do {
-        const step = Math.min(left, 0.05); left -= step; now += step;
-        at.forEach((s, i) => { if (s !== null) at[i] = s + step > all ? null : s + step; });
-        for (let k = 0; k < lanes; k++) for (;;) {
-          const w = sent[k];
-          if (from.length <= w) { const next = from[w - 1] + apart + (soon ? 0 : waits); if (next > now) break; from.push(Math.max(next, now - step)); soon = false; }   // not before its time
-          const due = from[w] + late(k), free = at.findIndex((s, i) => s === null && i % lanes === k);
-          if (due > now || (now - due < all && free < 0)) break;
-          sent[k]++;
-          if (now - due < all) at[free] = now - due;
+      for (let f; (f = words.at(-1).from + next) <= now;) words.push(word(Math.max(f, now - gone * pace)));   // not before its time
+      for (const w of words) {
+        w.is = still ? w.to : w.is + (w.to - w.is) * (1 - Math.exp(-dt / FADE));
+        for (let k = 0; k < lanes; k++) {
+          const s = now - w.from - late(k), on = s >= 0 && s < all && (w.to || w.is > 0.02);
+          if (on && w.slot[k] === null) { const free = at.findIndex((v, i) => v === null && i % lanes === k); if (free >= 0) w.slot[k] = free; }
+          const i = w.slot[k];
+          if (i !== null) { at[i] = on ? s : null; seen[i] = on ? w.is : 0; if (!on) w.slot[k] = null; }
         }
-      } while (left > 1e-9);
+      }
+      words = words.filter((w, i) => i === words.length - 1 || (now - w.from < all + most && (w.to || w.is > 0.02)));
     }
   };
 }
@@ -56,14 +65,14 @@ export function chip(stage, group, b) {
   cells.sort((p, q) => p.x - q.x || p.k - q.k);   // it fills up from the left
   const EACH = 3, run = createBalls(stage, group, LANES * EACH, 'moves'), words = createWords({ lanes: LANES, each: EACH, apart: 0.36, all: 1, late: k => 0.3 * chance(k, 3), pause: 2.6 }), at = list(LANES * EACH, () => 0), mid = [-1.9, y + 2.3, z0(5) + deep / 2];
   return {
-    update(t, { dt = 0, still, set }) {
-      words.tick(t, 0.11, set);
-      for (let i = 0; i < at.length; i++) { const k = i % LANES, u = words.at[i] ?? 0; at[i] = words.at[i] === null ? 1e3 : mix(-48, 48, u); run.put(i, at[i], y + 0.85, z0(k) + 4.4, 0.6 * swell(u)); }
+    update(t, { dt = 0, still, set, real }) {
+      words.tick(t, 0.11, { ...set, real, still });
+      for (let i = 0; i < at.length; i++) { const k = i % LANES, u = words.at[i] ?? 0; at[i] = words.at[i] === null ? 1e3 : mix(-48, 48, u); run.put(i, at[i], y + 0.85, z0(k) + 4.4, 0.6 * swell(u) * words.seen[i]); }
       run.send();
       /* what of the memory the mind takes, and beside it the answers; over more chips some of it is free */
       const took = takenOf(set?.chips, set?.answers);
       cells.forEach((c, i) => { const is = i + 0.5 < cells.length * (took.mind + took.said) ? 0 : 1; c.is += (is - c.is) * (still ? 1 : 1 - Math.exp(-dt / 0.35)); b.tint(c.id, 'memory', 'board', 0.9 * c.is); });
-      for (const h of hands) { const on = Math.max(...list(EACH, e => smooth(5.5, 2.4, Math.abs(at[h.k + e * LANES] - h.x)))); h.is += (on - h.is) * (still ? 1 : 1 - Math.exp(-dt / 0.2)); b.tint(h.id, 'wait', 'work', h.is); }
+      for (const h of hands) { const on = Math.max(...list(EACH, e => words.seen[h.k + e * LANES] * smooth(5.5, 2.4, Math.abs(at[h.k + e * LANES] - h.x)))); h.is += (on - h.is) * (still ? 1 : 1 - Math.exp(-dt / 0.2)); b.tint(h.id, 'wait', 'work', h.is); }
       b.send();
     },
     spots: [
@@ -91,17 +100,17 @@ export function blocks(stage, group, b) {
     sums = list(LANES * EACH, () => [0, 0, 0, 0]), words = createWords({ lanes: LANES, each: EACH, apart: APART, all: N + 1, late: k => 0.9 * k, pause: 18 }), is = hands.map(() => 0);
   const lanes = (x0, x1, high, z0, z1) => list(LANES, k => [x0, x1, y, y + high, cz(k) + z0, cz(k) + z1]);
   return {
-    update(t, { dt = 0, still, set }) {
-      words.tick(t, 1 / STEP, set);
+    update(t, { dt = 0, still, set, real }) {
+      words.tick(t, 1 / STEP, { ...set, real, still });
       const on = hands.map(() => 0), soft = still ? 1 : 1 - Math.exp(-dt / 0.22);
       for (let k = 0; k < LANES; k++) for (let e = 0; e < EACH; e++) {
         const s = words.at[e * LANES + k];
         if (s === null) { run.put(k * EACH + e, 0, 0, 0, 0); sums[k * EACH + e][3] = 0; continue; }
         const i = Math.floor(s) - 1, at = i - 1 + smooth(0, GO, s % 1);   // which adder it stands at, and where it is on its way there
-        const x = Math.max(-48, Math.min(48, cx(at))), r = (0.62 + 0.075 * Math.max(0, at)) * smooth(-0.95, -0.5, at) * smooth(N, N - 0.6, at);
+        const x = Math.max(-48, Math.min(48, cx(at))), r = (0.62 + 0.075 * Math.max(0, at)) * smooth(-0.95, -0.5, at) * smooth(N, N - 0.6, at) * words.seen[e * LANES + k];
         run.put(k * EACH + e, x, y + 1.1, cz(k) + way, r);
         sums[k * EACH + e].splice(0, 4, x, y + 1.1, cz(k) + way, Math.abs(x) < 42 ? r : 0);
-        if (i >= 0 && i < N && s % 1 > GO * 0.7) on[k * N + i] = 1;
+        if (i >= 0 && i < N && s % 1 > GO * 0.7 && words.seen[e * LANES + k] > 0.5) on[k * N + i] = 1;
       }
       run.send();
       hands.forEach((h, i) => { is[i] += (on[i] - is[i]) * soft; b.tint(h, 'wait', 'work', is[i]); b.tint(cells[i], 'memory', 'moves', 0.3 * is[i]); });

@@ -4,7 +4,8 @@
    at the left, each with a small plate, and a mark says where you are, between two layers too. Beside the name where the
    machine is held up that is said, wherever you are. In another machine what has changed is blue. On a narrow page the
    names and the column step aside for the picture, and the caption tells the story and names the layer in view with the two
-   beside it; a finger laid on the list brings out all the names: slide along it, let go, and you are there. */
+   beside it; a finger laid on the list brings out all the names: slide along it, let go, and you are there. While something
+   is wrong they stay out there, each with what was found at it, for then one goes from any layer to any other. */
 
 import { LAYERS } from '../lab/atlas.js';
 import { word } from '../words/index.js';
@@ -23,16 +24,16 @@ export function createSpine(host, { onGo, onHome, onOver }) {
   const meant = (e, i) => { const now = performance.now(), then = stood.findLast(([at]) => now - at > 220) ?? stood[0], y = e.clientY - host.getBoundingClientRect().top; return e.detail && then && Math.abs(then[1][i] - names[i].y) > 2 ? then[1].reduce((a, v, k) => (Math.abs(v - y) < Math.abs(then[1][a] - y) - 1 ? k : a), i) : i; };
   held.addEventListener('click', () => onGo(heldAt));
   const names = LAYERS.map((p, i) => {
-    const b = el('button', 'spine-name'), take = el('button', 'spine-take'), much = el('b'), of = el('span');
+    const b = el('button', 'spine-name'), take = el('button', 'spine-take'), much = el('b'), of = el('span'), called = el('b', '', word(`${p.id}.rail`)), note = el('em');
     b.type = take.type = 'button';
     take.tabIndex = -1;
     take.append(much, of);
-    b.append(el('i'), el('b', '', word(`${p.id}.rail`)));
+    called.append(note); b.append(el('i'), called);
     for (const x of [b, take]) { x.addEventListener('click', e => { if (e.detail) x.blur(); onGo(meant(e, i)); }); for (const [e, on] of [['pointerenter', true], ['pointerleave', false], ['focus', true], ['blur', false]]) x.addEventListener(e, () => onOver(on ? i : null)); }
     /* from the lab to where things are made, and back, each name goes to its own place (kit/style.css, "flight") */
     b.style.viewTransitionName = `layer-${i}`; take.style.viewTransitionName = `take-${i}`; take.style.viewTransitionClass = 'words';
     root.append(b, take);
-    return { b, take, much, of, wide: 0, said: '', swap: 0 };
+    return { b, take, much, of, note, wide: 0, said: '', swap: 0 };
   });
   root.append(home, mark, across, held);
   host.append(root);
@@ -58,19 +59,19 @@ export function createSpine(host, { onGo, onHome, onOver }) {
     n.take.classList.add('away');
     n.swap = setTimeout(put, 320);
   };
-  const wordOf = (i, problem, isNew) => { const v = [word(`${LAYERS[i].id}.rail`), i === problem && word('lab.frame.held'), isNew && word('lab.keys.changed')].filter(Boolean).join(', '); if (names[i].called !== v) { names[i].called = v; names[i].b.setAttribute('aria-label', v); } };   // not by its colour alone
+  const wordOf = (i, problem, isNew, found) => { const v = [word(`${LAYERS[i].id}.rail`), found, i === problem && word('lab.frame.held'), isNew && word('lab.keys.changed')].filter(Boolean).join(', '); if (names[i].called !== v) { names[i].called = v; names[i].b.setAttribute('aria-label', v); } };   // not by its colour alone
   let beside_ = '', shown = { k: 1, left: 0, out: false };
   return {
     root,
     /* where the names at the left stand, for others to keep off them */
-    taken: () => (shown.out ? names.filter(n => getComputedStyle(n.b.lastChild).opacity > 0.1).map(n => { const y = rows.top + names.indexOf(n) * rows.row; return { x0: 0, x1: shown.left + 4 + n.wide * shown.k, y0: y - 11, y1: y + 11 }; }) : []),
+    taken: () => (shown.out ? names.filter(n => getComputedStyle(n.b.lastChild).opacity > 0.1).map(n => { const y = rows.top + names.indexOf(n) * rows.row; const note = n.note.offsetWidth; return { x0: 0, x1: shown.left + 4 + Math.max(n.wide, note && n.wide - n.note.parentNode.offsetWidth + note) * shown.k, y0: y - 11, y1: y + (note ? 22 : 11) }; }) : []),
     /* gathered: 0 beside the plates, 1 at the left; ends: for each plate, where its left and its right corner lie on the
        page; column: where the column begins, from the left, or null where there is no room for it; at: which layer, between
        two of them too; problem: the layer it is at, or -1; show: 0 to 1; width: how wide the picture is, in words, inside a
        layer; foot: where the words begin, on a narrow page, or null where they are not in the way; there: the layer in view is the one it is at, and its caption says so; wires: the name of the wires it stands at, between two layers, or ''; named: what is being pointed at, or all that is other in the machine that is; active: the layer that moves just now,
-       or null when none is singled out; odd, seen: while something is wrong, the layers where that shows, and those looked at; takes: for each layer { much, of, new, old: it is said of the machine that goes, and is not read any more }; ways: the layers over and under this one, by their numbers, or null */
+       or null when none is singled out; odd, seen: while something is wrong, the layers where that shows, or null once it is right, and those looked at; takes: for each layer { much, of, new, old: it is said of the machine that goes, and is not read any more }; ways: the layers over and under this one, by their numbers, or null */
     update({ gathered, ends, foot = null, column, at, problem, there, show, width, wires, named, active, takes, ways = null, odd = null, seen: seen_ = null }) {
-      const W = host.clientWidth, H = host.clientHeight, small = W <= 900, lying = small && H <= 480 && W > H * 1.3, high = !small ? 0 : lying ? 70 : foot === null ? H * 0.345 - 119 : Math.min(H * 0.345 - 119, foot - 20 - 7 * 17), row = lying ? Math.min(34, (H - 80 - high) / 7) : small ? (foot === null ? 34 : Math.max(17, Math.min(34, (foot - 20 - high) / 7))) : ROW, left = small ? 12 : LEFT, top = small ? high : H * 0.47 - 3.5 * row, list = small && held_ !== null, k = mix(1, list ? 0.95 : small ? 0.68 : 0.8, gathered), here = Math.round(at), out = Math.max(0, gathered * 8 - 7);   // what stands beside the names comes once they have arrived
+      const W = host.clientWidth, H = host.clientHeight, small = W <= 900, lying = small && H <= 480 && W > H * 1.3, high = !small ? 0 : Math.max(seen_ ? 128 : 0, lying ? 70 : foot === null ? H * 0.345 - 119 : Math.min(H * 0.345 - 119, foot - 20 - 7 * 17)), row = lying ? Math.min(34, (H - (seen_ ? 70 : 80) - high) / 7) : small ? (foot === null ? 34 : Math.max(17, Math.min(34, (foot - 20 - high) / 7))) : ROW, left = small ? 12 : LEFT, top = small ? high : H * 0.47 - 3.5 * row, list = small && held_ !== null, k = mix(1, list ? 0.95 : small ? (seen_ ? 0.78 : 0.68) : 0.8, gathered), here = Math.round(at), out = Math.max(0, gathered * 8 - 7);   // what stands beside the names comes once they have arrived
       if (`${ways}` !== beside_) { beside_ = `${ways}`; names.forEach((n, i) => { n.b.classList.toggle('up', ways?.[0] === i); n.b.classList.toggle('down', ways?.[1] === i); }); measure(); }   // their arrows take room
       const eyes = Array.isArray(named), told = (eyes ? named[0] : named) ?? active ?? problem;   // in the column one line is told in full, the others say how much
       rows = { top, row, on: small && gathered > 0.99 }; shown = { k, left, out: show > 0.5 && gathered > 0.99 };
@@ -81,7 +82,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
       names.forEach((n, i) => {
         if (n.tall !== tall) { n.tall = tall; n.b.style.height = `${tall}px`; }
         const [l, r] = ends?.[i] ?? [[0, 0], [0, 0]], x = mix(l[0] - (small ? 8 : 22) - n.wide, left, gathered), y = mix(l[1] - 4, top + i * row, gathered), seen = column === null ? 0 : Math.max(0, 1 - gathered * 2.4);
-        tell(n, takes[i], takes[i].new); n.take.classList.toggle('old', !!takes[i].old); wordOf(i, problem, takes[i].new); n.b.classList.toggle('mine', !!takes[i].mine); for (const e of [n.b, n.take]) { e.classList.toggle('odd', !!odd?.includes(i)); e.classList.toggle('open', !!seen_ && !seen_.includes(i)); }
+        tell(n, takes[i], takes[i].new); n.take.classList.toggle('old', !!takes[i].old); wordOf(i, problem, takes[i].new, seen_ && takes[i].much); { const found = odd && seen_.includes(i) ? takes[i].much : ''; if (n.note.textContent !== found) n.note.textContent = found; } n.b.classList.toggle('mine', !!takes[i].mine); for (const e of [n.b, n.take]) { e.classList.toggle('odd', !!odd?.includes(i)); e.classList.toggle('open', !!seen_ && !seen_.includes(i)); }
         n.y = y;
         n.b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translateY(-50%) scale(${k.toFixed(3)})`;
         n.b.style.setProperty('--g', gathered.toFixed(3));
