@@ -72,11 +72,9 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   });
   race.setAttribute('aria-label', word('lab.frame.machines'));
   document.body.style.setProperty('--machines', MACHINES.length);   // as many lines have room (kit/style.css)
-  let elsewhere = false;   // another layer is changed just now: what that is judged by stays
-  const heads = el('p', 'race-heads'), by = el('button', 'judge'); let chose = null, asks = false;   // the measure the visitor turned to, and whether its name is pointed at
-  const measure_ = () => MEASURES.find(m => m.id === (chose ?? (elsewhere ? null : PULL[kind].judged))) ?? MEASURES[0];
+  const heads = el('p', 'race-heads'), by = el('button', 'judge'); let chose = MEASURES[0], asks = false;   // the measure the visitor turned to, which stays through all layers until they turn it again; and whether its name is pointed at
   by.type = 'button';
-  by.addEventListener('click', () => { chose = MEASURES[(MEASURES.indexOf(measure_()) + 1) % MEASURES.length].id; });
+  by.addEventListener('click', () => { chose = MEASURES[(MEASURES.indexOf(chose) + 1) % MEASURES.length]; });
   for (const [on, v] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) by.addEventListener(on, e => { if (v || e.pointerType !== 'touch') asks = v; });
   addEventListener('pointerdown', e => { if (e.target !== by && e.target !== over) asks = false; });   // a finger does not leave: what it asked for stands until the next touch
   const over = el('span', 'dare', word('lab.frame.judged'));
@@ -130,10 +128,10 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       levels.style.opacity = show.toFixed(3);
       levels.style.visibility = show > 0.02 ? 'visible' : 'hidden';
     },
-    /* none: nothing here answers to a slider, so there is none; stopped: what is in view does not work just now, so it is in no race; races: whether it changes how the machines do; moved: whether a hand has changed the machine in view; elsewhere: at another layer than this slider's; several: more than one package writes a word together; work: how many answers are asked for, where that is not one and no slider here says it, or 0; what: which it is here, v, what that is set to, and all that is set; changed: what the visitor changed in today's machine, by
+    /* none: nothing here answers to a slider, so there is none; stopped: what is in view does not work just now, so it is in no race; races: whether it changes how the machines do; moved: whether a hand has changed the machine in view; several: more than one package writes a word together; work: how many answers are asked for, where that is not one and no slider here says it, or 0; what: which it is here, v, what that is set to, and all that is set; changed: what the visitor changed in today's machine, by
        its name in the race, or null; note: the slider's own line, { text, bad }, or null; runs: { today, changed, … }, each { all, energy, altered: whether a hand has changed that machine } or null; which: the one in view; unreal: a rule of the world is thought away; dare(measure): what is dared by it (lab/dare.js), or null;
        left: where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
-    setControl({ none, stopped, races, moved, several, elsewhere: other, what, v, all, beside, changed, note: says, runs: does, which, unreal, dare: daring, work, left, gathered }) {
+    setControl({ none, stopped, races, moved, several, what, v, all, beside, changed, note: says, runs: does, which, unreal, dare: daring, work, left, gathered }) {
       set = v;
       if (what !== kind || !headName.textContent) { kind = what; slider.step = steps(what) < 20 ? 1 / steps(what) : 0.005; slider.value = placeOf(what, v); headName.textContent = word(`lab.sliders.${what}.do`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
       const to = placeOf(what, v), said = (PULL[what].short ?? PULL[what].show)(v, all);
@@ -149,7 +147,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       controls.style.width = room === null ? '' : `${room}px`;
       control.classList.toggle('two', W > 900 && (room ?? control.clientWidth) < 330);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
-      const m = measure_(), named = word(`lab.measures.${m.id}.name`), widest = (m.less ? 1.5 : 1) * Math.max(...beside.map(d => judged(m, d).v)), dare = daring(m.id), most = Math.max(widest, dare && !m.less ? dare.goal * 1.02 : 0, ...(unreal ? Object.values(does).filter(Boolean).map(d => judged(m, d).v) : [])), said_ = unreal ? word('lab.without.not') : dare?.text ?? word(`lab.frame.${several ? 'judgedAll' : work ? 'judgedAt' : 'judged'}`, { n: work });   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that. A world that is not real is drawn at the scale of the real one, or its longest line would be shorter than a real one of less
+      const m = chose, named = word(`lab.measures.${m.id}.name`), widest = (m.less ? 1.5 : 1) * Math.max(...beside.map(d => judged(m, d).v)), dare = daring(m.id), most = Math.max(widest, dare && !m.less ? dare.goal * 1.02 : 0, ...(unreal ? Object.values(does).filter(Boolean).map(d => judged(m, d).v) : [])), said_ = unreal ? word('lab.without.not') : dare?.text ?? word(`lab.frame.${several ? 'judgedAll' : work ? 'judgedAt' : 'judged'}`, { n: work });   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that. A world that is not real is drawn at the scale of the real one, or its longest line would be shorter than a real one of less
       if (by.textContent !== named) by.textContent = named;
       if (over.textContent !== said_) over.textContent = said_;
       race.classList.toggle('less', !!m.less);
@@ -188,7 +186,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     hush() { asks = false; tip.classList.remove('on'); },
     /* t: { name, line, px, lift: how much higher it stands, so it covers nothing a hand is working on }, or null */
     setTip(t) {
-      if (asks) { const r = control.getBoundingClientRect(), w = `lab.measures.${measure_().id}`, small = host.clientWidth <= 900; t = { line: word(asks === 'mark' ? 'lab.frame.mark' : `${w}.line`), hint: small || asks === 'mark' ? '' : word('lab.frame.another'), px: [r.left - (small ? 0 : 28), small ? document.querySelector('.caption').getBoundingClientRect().top : r.top] }; }   // over the control, for the slider and its number stay in sight; on a phone over the words
+      if (asks) { const r = control.getBoundingClientRect(), w = `lab.measures.${chose.id}`, small = host.clientWidth <= 900; t = { line: word(asks === 'mark' ? 'lab.frame.mark' : `${w}.line`), hint: small || asks === 'mark' ? '' : word('lab.frame.another'), px: [r.left - (small ? 0 : 28), small ? document.querySelector('.caption').getBoundingClientRect().top : r.top] }; }   // over the control, for the slider and its number stay in sight; on a phone over the words
       tip.classList.toggle('on', !!(t?.name || t?.line));
       if (!t?.name && !t?.line) return;
       if (tipName.textContent !== (t.name ?? '')) tipName.textContent = t.name ?? '';
