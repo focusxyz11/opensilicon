@@ -216,12 +216,12 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       /* and once more when the picture has come to rest there: on the way to it they lay elsewhere */
       if (small && crowded.rests < 4) { const at = list.map(l => l.px && l.px.map(Math.round)).join(); crowded.rests = at === crowded.at ? crowded.rests + 1 : 0; crowded.at = at; if (crowded.rests === 4) { crowded.out.clear(); crowded.put.clear(); } }
       /* there a name that would run over the edge moves in, as far as its line still stands under it; and one that would lie on another tries the
-         other side of its thing, and a step aside, before it is left out */
+         other side of its thing (but for one that `stays` on its own: over there it would hide what it names), and a step aside, before it is left out */
       if (small) for (const l of list) {
         if (!l.px || l.w < 0.9 || l.is === 'token' || l.left || crowded.out.has(l.id)) continue;
         const half = l.text.length * 3.55 + 7, most = l.on || l.is ? 0 : half - 14, home = !!l.down, at = ({ over, by }) => { l.down = home !== over; const x = l.px[0] + by * most; l.dx = most && Math.max(-most, Math.min(most, by * most + Math.max(x0 + 6 + half - x, 0) + Math.min(x1 - 6 - half - x, 0))); return boxOf(l); };
         const free = b => b.y0 > y0 + 40 && !stood.some(o => meet(b, o)) && !(way && l !== door && meet(b, way)) && !onControls(l) && !onOthers(l);
-        if (!crowded.put.has(l.id)) { const to = most ? [0, 1, -1].flatMap(by => [false, true].map(over => ({ over, by }))).sort((a, b) => Math.abs(a.by) + a.over * 0.5 - Math.abs(b.by) - b.over * 0.5).find(o => free(at(o))) : (b => (stood.some(o => meet(b, o)) ? null : { over: false, by: 0 }))(boxOf(l)); if (to) crowded.put.set(l.id, to); else { crowded.out.add(l.id); l.down = home; l.dx = 0; continue; } }
+        if (!crowded.put.has(l.id)) { const to = most ? [0, 1, -1].flatMap(by => (l.stays ? [false] : [false, true]).map(over => ({ over, by }))).sort((a, b) => Math.abs(a.by) + a.over * 0.5 - Math.abs(b.by) - b.over * 0.5).find(o => free(at(o))) : (b => (stood.some(o => meet(b, o)) ? null : { over: false, by: 0 }))(boxOf(l)); if (to) crowded.put.set(l.id, to); else { crowded.out.add(l.id); l.down = home; l.dx = 0; continue; } }
         stood.push(at(crowded.put.get(l.id)));
       }
       list.forEach((l, i) => {
@@ -261,7 +261,8 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
         if (Math.abs(dx) > 2 * Math.abs(dy) ? ny < 0 : nx * (b.a[0] + dx / 2 - innerWidth / 2) < 0) { nx = -nx; ny = -ny; }
         const room = 7.1 * b.text.length + 24, edge = b.a[0] + dx / 2 + nx * (10 + room);
         if (edge < 44 || edge > innerWidth) { nx = 0; ny = Math.max(dy, -dy) / 20 + 1; }   // no room at its side: under its end
-        t.style.transform = `translate(${(dx / 2 + nx * 10).toFixed(1)}px, ${(dy / 2 + ny * 10).toFixed(1)}px) translate(${(50 * nx - 50).toFixed(1)}%, ${(50 * Math.min(1, ny) - 50).toFixed(1)}%)`;
+        const mid = b.a[0] + dx / 2, half = room / 2 - 6, aside = nx ? 0 : Math.max(0, (within?.[0] ?? 0) + half - mid) + Math.min(0, (within?.[2] ?? innerWidth) - half - mid);   // and never over the edge
+        t.style.transform = `translate(${(dx / 2 + nx * 10 + aside).toFixed(1)}px, ${(dy / 2 + ny * 10).toFixed(1)}px) translate(${(50 * nx - 50).toFixed(1)}%, ${(50 * Math.min(1, ny) - 50).toFixed(1)}%)`;
       });
     },
     /* how far the control reaches up from the foot, and whether the machines race under it */
