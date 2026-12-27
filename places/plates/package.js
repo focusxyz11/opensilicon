@@ -10,8 +10,8 @@ import { runEngine } from '../../engines/contract.js';
 import holding, { STACKS } from '../../engines/pack.js';
 import { ROAD as TODAYS } from '../../engines/wait.js';
 
-/* how much of the edge today's road takes; where that is full, the next layers of wire lie over it (engines/pack.js). They lie UP apart here, so that each can be seen; one that is not there lies inside the first */
-const FULL = runEngine(holding, {}).values.share, UP = 1.7, MOST = Math.ceil(holding.inputs.road.range[1] / TODAYS * FULL), broad = f => 0.1 + 0.4 * Math.min(1, f) ** 3.7;
+/* how much of the edge today's road takes; where that is full, the next layers of wire lie over it (engines/pack.js). They lie UP apart here, so that each can be seen and a hand has some way to pull them up, all of them as high as the memory beside them; one that is not there lies inside the first */
+const FULL = runEngine(holding, {}).values.share, UP = 2.4, MOST = Math.ceil(holding.inputs.road.range[1] / TODAYS * FULL), broad = f => 0.1 + 0.4 * Math.min(1, f) ** 3.7;
 
 export function pack(stage, group, b, adds = false) {
   b.add('board', -46, 46, 0, 1.2, -20, 20);
