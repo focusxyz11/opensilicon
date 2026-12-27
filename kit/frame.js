@@ -118,6 +118,8 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   return {
     /* up: 1 on the stack, 0 inside a layer; level: which of the four, between two of them too; built: the ones that exist
        here, the stack among them. Each keeps its own place on the dial; one that is not built is not there. show: 0 at the whole stack */
+    /* the level a hand has its knob at, for the picture to go along; or null */
+    dialled: () => (slid?.at != null && slid.to === null ? Math.max(stops.findIndex((b, k) => k && !b.disabled) - 0.995, slid.at - 1) : null),
     setLevel(up, level, built, show) {
       const is = (1 - up) * (1 + level);
       if (slid && slid.to !== null && (Math.abs(is - slid.to) < 0.02 || performance.now() - slid.on > 6000)) slid = null;

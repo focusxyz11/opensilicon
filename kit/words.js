@@ -295,8 +295,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   const steadyAt = (p, change) => { const was = p.getBoundingClientRect().top; change(); page.scrollTop += p.getBoundingClientRect().top - was; };
   let answered = null;   // { e, k, at, seen, tells }
   const inView = e => { const r = e.getBoundingClientRect(), b = page.getBoundingClientRect(); return r.bottom > b.top + 70 && r.top < b.bottom - 20; };
-  function answer(d) {
-    if (answered && d === answered.d) return;
+  function answer(d, held) {
+    if (answered && d === answered.d && held === answered.held) return;
     if (answered && (!d || d.k !== answered.k || (pulledAt && pulledAt !== answered.at))) { const { e } = answered; answered = null; if (drag) steady(() => e.remove()); else fold(e); }
     if (!d || !open) return;
     if (!answered) {
@@ -305,13 +305,13 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       e.append(tells.e, back);
       const by = at.closest('.chapter') ?? at, high = page.getBoundingClientRect().top, box = by.getBoundingClientRect(), under = page.clientHeight - (box.bottom - high), over_ = box.top - high - (innerWidth <= 900 ? 10 : tools.offsetHeight);
       /* the words that were pulled stay exactly where they are: it opens under their paragraph where it is seen there, else over it, on the side that has more room */
-      by.after(e); tells.tell(d); back.hidden = !d.back;
+      by.after(e); tells.tell(d, held); back.hidden = !d.back;
       const needs = e.offsetHeight, over = by === at && under < needs + 12 && over_ > under;
       if (over) steadyAt(at, () => by.before(e));
-      answered = { d, e, k: d.k, at, tells, back };
+      answered = { d, held, e, k: d.k, at, tells, back };
       if (still) return;
       if (over) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); else e.animate([{ height: 0, opacity: 0 }, { height: `${needs}px`, opacity: 1 }], { duration: 320, easing: 'ease-in-out' });
-    } else { answered.d = d; const { e, at, tells, back } = answered, tell = () => { tells.tell(d); back.hidden = !d.back; }; if (e.nextElementSibling === at) steadyAt(at, tell); else tell(); }
+    } else { Object.assign(answered, { d, held }); const { e, at, tells, back } = answered, tell = () => { tells.tell(d, held); back.hidden = !d.back; }; if (e.nextElementSibling === at) steadyAt(at, tell); else tell(); }
   }
   /* the story of one thing, opened in the text of its address: under the paragraph that names it, else under the line of all
      the others. What a reader has before them stays where it is */
@@ -488,10 +488,10 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     /* what is said to whoever does not see it: the name of what is in view, and how the machine serves somebody (kit/keys.js) */
     heard: () => ({ where: [levelAt.textContent, name.textContent].filter((t, i, all) => t && all.indexOf(t) === i).join(': '), need: needs.said() }),
     /* what the last move did (lab/why.js), or null. While it stands under the picture, it takes the place of what is always said here; on the page it stands under the
-       paragraph whose number was pulled, with the way back. d.k: the slider; d.back: whether it can be put back */
-    moved(d) {
-      const here = open ? null : d; did.tell(here); now.classList.toggle('moved', !!here); top.classList.toggle('told-why', !!here);
-      if (open || !d) answer(d);
+       paragraph whose number was pulled, with the way back. d.k: the slider; d.back: whether it can be put back; held: under a hand */
+    moved(d, held) {
+      const here = did.tell(open ? null : d, held && !open); now.classList.toggle('moved', here); top.classList.toggle('told-why', here);
+      if (open || !d) answer(d, held);
     },
     /* the question over the picture says what this machine does (lab/bets.js), so the line under its name steps back; held: under a hand, where its room stays */
     betting(on, held) { lead.classList.toggle('back', on); lead.classList.toggle('held', on && held); },

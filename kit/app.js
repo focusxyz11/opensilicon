@@ -161,7 +161,7 @@ function pull(k, v) {
   if (m === null) move = null;
   else if (!move || move.k !== k || move.made !== m || move.at !== at) move = { made: m, k, at, from: set[k], before: { answers: set.answers, change: changeIn(m) } };
   set[k] = v;
-  if (move) move = v === move.from ? null : { ...move, on: performance.now(), fresh: true };
+  if (move) move = v === move.from && !pressing ? null : { ...move, on: performance.now(), fresh: true };   // a hand that only passes where it began goes on with the same move
   if (k === 'answers' || k === 'high') keepUse({ [k]: v });
   if (m !== null && k !== 'answers') keepChanges(Object.fromEntries(MACHINES.flatMap((_, i) => Object.entries(changeIn(i)))));
   dials.set('supply', setIn(aim.made).supply);
@@ -388,7 +388,7 @@ let overName = null;   // the thing whose name is pointed at
 let clicked = null;
 const resting = () => clicked !== null;
 addEventListener('pointerup', e => { clicked = [e.clientX, e.clientY]; pressing = false; }, { capture: true });
-let pressing = false;   // a hand is on something: what it does is explained once it lets go
+let pressing = false;   // a hand is on something
 addEventListener('pointerdown', () => { pressing = true; }, { capture: true }); addEventListener('pointercancel', () => { pressing = false; }, { capture: true });
 addEventListener('pointermove', e => { if (clicked && Math.hypot(e.clientX - clicked[0], e.clientY - clicked[1]) > 3) clicked = null; }, { capture: true });
 /* and a button that has just come to lie where one was pressed is not meant by the second press of a quick hand: that does nothing. By keyboard nothing is held back */
@@ -671,9 +671,10 @@ function steer() {
   dials.set('up', 0);
   const zoomNow = V('zoom'), real = V('level') < 0.02, at = DEEPER.find(z => aim.zoom === z && Math.abs(zoomNow - z) < 0.004);
   if (at === undefined) hand = null;   // a hand on the input is let go of when its place is left
-  if (at !== undefined && aim.level > 0) stood = at;
+  const level = frame.dialled() ?? aim.level;   // the picture goes along with a hand on the dial; where one is, and the way back, change once it lets go
+  if (at !== undefined && level > 0) stood = at;
   dials.set('zoom', real ? aim.zoom : stood);
-  dials.set('level', at !== undefined ? aim.level : 0);
+  dials.set('level', at !== undefined ? level : 0);
 }
 for (const e of ['pointerdown', 'wheel', 'keydown']) addEventListener(e, () => { if (V('swap')) hasten = true; }, { passive: true, capture: true });
 
@@ -1003,8 +1004,9 @@ function tick(now) {
   document.body.classList.toggle('unreal', !!lawless);
   document.body.classList.toggle('changing', up > 0.5 && V('made') !== aim.made);
   /* where the machine is held up is said at that layer, on its plate and inside it */
-  if (move && (words.isOpen() ? words.leftBehind() : c.address !== move.at)) move = null;
-  if (move?.fresh && !pressing && now - move.on > 350) move = { ...move, fresh: false, page: null, why: whyAt({ ...move, now: { answers: set.answers, change: changeIn(move.made) } }) };
+  if (move && ((words.isOpen() ? words.leftBehind() : c.address !== move.at) || (!pressing && set[move.k] === move.from))) move = null;
+  /* it is said once the hand lets go; from then on it goes with the hand, for it may not speak of another road than the picture shows. Where the hand began there is nothing to say */
+  if (move?.fresh && ('why' in move || (!pressing && now - move.on > 350))) { const why = whyAt({ ...move, now: { answers: set.answers, change: changeIn(move.made) } }); move = { ...move, fresh: false, page: null, why: why && set[move.k] === move.from ? { ...why, says: [] } : why }; }
   if (!ill && !need.taken && whole && settled_ && visit.helped.length && nextCase()) ill = { id: nextCase().id, taken: false, seen: [], tried: [] };
   const wrong_ = sick() && up > 0.5 && !which;
   if (looking && (!wrong_ || !settled_ || looking.place !== c.place)) looking = looking.place === c.place && wrong_ ? looking : null;
@@ -1017,7 +1019,7 @@ function tick(now) {
   const brings = ill && !ill.left && !need.taken && (wrong_ || (whole && comes && !didTell)) ? { who: caller(), wrong: ill.id, fresh: wrong_ && !ill.seen.length, ...(wrong_ && complaint(ill.id, ill.tried)) } : null;
   words.probe(wrong_ && !whole ? readingAt(c.place) : null);
   words.need(brings ? (whole ? brings : null) : whole && comes && (building || !didTell) ? { who: need.who, ...served, ...(building && { sent: !!need.sent, link: yours_ }) } : null, brings ? (!whole && settled_ ? brings : null) : !whole && building && settled_ ? { who: need.who, ...served } : null);
-  words.moved(words.isOpen() ? onPage() : didTell);
+  words.moved(words.isOpen() ? onPage() : didTell, pressing);
   document.body.classList.toggle('told', !bet && !whole && (!!didTell || (up > 0.5 && !which && changed().includes(c.place))));
   words.yours(whole && !which && moved().length ? yoursAs() : null, whole && building);
   words.betting(!!bet && c.address === bet.at, !!bet?.moved);
@@ -1028,7 +1030,7 @@ function tick(now) {
     const { ways, own = 1, lent } = (whole ? !building : up > 0.5 && firstAt !== null) && which === BENEATH ? experiment() : {}; words.experiment(ways ? { own, ways: set.ways, answers: set.answers, high: set.high, lent } : null); }
 
   /* stay at a place a little, and the browser keeps that you have been there */
-  const settled = up > 0.5 ? up === 1 && (open === 0 || open === 1) && Number.isInteger(deep) && V('made') === aim.made && !V('swap') : up === 0 && zoom === aim.zoom && Number.isInteger(level) && V('made') === aim.made && !V('swap');
+  const settled = up > 0.5 ? up === 1 && (open === 0 || open === 1) && Number.isInteger(deep) && V('made') === aim.made && !V('swap') : up === 0 && zoom === aim.zoom && Number.isInteger(level) && level === aim.level && V('made') === aim.made && !V('swap');
   stoodAt = settled ? c.address : '';   // it has been drawn here, and stands still
   if (c.address !== standingAt || !settled) { standingAt = c.address; stay = 0; fresh = null; } else if (!words.isOpen() && !question.now()) {
     const was = stay; stay += dt;
