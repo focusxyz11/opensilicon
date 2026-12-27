@@ -13,7 +13,7 @@ import { BLOCKS } from '../chip/blocks.js';
 import { DIE } from '../chip/size.js';
 import { first, onLevel } from '../../kit/touch.js';
 import { runEngine } from '../../engines/contract.js';
-import keep, { TODAY, MOST } from '../../engines/keeps.js';
+import keep, { MOST } from '../../engines/keeps.js';
 
 const SMALL = 0.42, PACE = 6.5, NEAR = 2, AIM = 0.5, EASE = 0.08, STAY = 3.4;   // drawn: a number's size, its pace, how near it a hand must come, and s that a hand which has just stopped may wait for one; of the cores, how many are on the way at once; s that the one light stays
 
@@ -62,14 +62,14 @@ export function chip(stage, group, b) {
   /* gone: how much of its adders has become memory */
   let gone = 0, said = -1;
   const say = () => { said = gone; const stays = k => k.goes + EASE / 2 >= gone * (1 + EASE), left = all.filter(k => k.deep && stays(k)).map(k => k.box); spots[0].boxes = left; spots[0].down = gone > 0.12; spots[0].at = on(all.filter(k => k.deep && k.goes >= gone * (1 + EASE)).map(k => k.box), spots[0].down ? cx - 4 : mix(-20, 0, gone), spots[0].down ? 40 : 14); spots[1].boxes = [...stores, ...all.filter(k => !stays(k)).map(k => k.box)]; };
-  /* where its edge is on the right with so much gone: as far out as the nearest core that is still there, and always a little further in, so that a hand feels every step. The hand goes along it as it is seen, for the plate is seen aslant */
+  /* where its edge is on the right with so much gone: as far out as the nearest core that is still there, and always a little further in, so that a hand feels every step */
   const HAND = 13, goneAt = keeps => 1 - runEngine(keep, { keeps }).values.left, FULL = goneAt(MOST), out = Math.max(...cores.map(k => k.box[1])), EDGE = Array.from({ length: 101 }, (_, i) => { const g = FULL * i / 100, r = far(cores.find(k => k.goes >= g) ?? cores.at(-1)); return mix(Math.min(out, cx + Math.sqrt(Math.max(0, r * r - (HAND - cz) ** 2)) + 3), mix(out, cx + 9, i / 100), 0.5); });
   for (let i = 1; i < EDGE.length; i++) EDGE[i] = Math.min(EDGE[i], EDGE[i - 1] - 0.05);
-  const edgeAt = g => { const u = Math.max(0, Math.min(1, g / FULL)) * 100, i = Math.min(99, Math.floor(u)); return mix(EDGE[i], EDGE[i + 1], u - i); }, goneTo = p => { const x = p[0] - 0.15 * (p[1] - HAND); if (x >= EDGE[0]) return 0; const i = EDGE.findIndex(v => v <= x); return i < 0 ? FULL : FULL * (i - (x - EDGE[i]) / (EDGE[i - 1] - EDGE[i])) / 100; };
+  const edgeAt = g => { const u = Math.max(0, Math.min(1, g / FULL)) * 100, i = Math.min(99, Math.floor(u)); return mix(EDGE[i], EDGE[i + 1], u - i); };
   let pulled = null;
   say();   // when few are left they lie round the way down, and their name hangs in front of them
   return {
-    grip: { k: 'keeps', way: 'floor', at: () => [edgeAt(gone), base + 1.8, HAND], to: p => TODAY + (MOST - TODAY) * goneTo(p) / FULL, hold: p => { pulled = p && goneTo(p); } },
+    grip: { k: 'keeps', at: () => [edgeAt(gone), base + 1.8, HAND], on: keeps => [edgeAt(goneAt(keeps)), base + 1.8, HAND], hold: keeps => { pulled = keeps && goneAt(keeps); } },
     update(t, { busy, set = {}, dt = 0, still }) {
       const to = pulled ?? (set.keeps ? goneAt(set.keeps) : 0);
       if (gone !== to) { gone = still || Math.abs(gone - to) < 0.004 ? to : mix(gone, to, 1 - Math.exp(-Math.max(dt, 0.004) / (pulled === null ? 0.22 : 0.06))); }
