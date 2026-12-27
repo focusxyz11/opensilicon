@@ -35,10 +35,10 @@ export function pairAt(id, place, i = PAIR, parts = []) {
   const [a, b] = PAIRS[i], r = readAt(a, b, well(c, parts) ? 0 : 1), odd = place === 'mind' ? r.wolf : r.wrong, how = place !== 'mind' ? (r.wolf ? 'wolf' : odd ? 'luck' : 'fine') : odd ? 'wolf' : r.calls ? 'calls' : 'quiet', say = k => word(`lab.cases.${id}.${place}.${k}`, { a, b, sum: r.sum, reads: r.reads });
   return { odd, a, b, big: place === 'gate' ? null : say(place === 'mind' ? (r.calls ? 'called' : 'still') : 'gives'), wires: place === 'gate' ? wiresOf(r.reads) : null, says: say(how) };
 }
-/* what is seen where one measures: { odd, says, note }. The machine is measured as it stands there: a worn part stays worn, also when it has no work any more */
-export function seenAt(id, place) {
-  const pair = pairAt(id, place); if (pair) return { ...pair, note: word(`lab.cases.${id}.${place}.note`) };
-  const c = caseOf(id), of = Object.fromEntries(judge(c, []).down.map(d => [d.id, d])), odd = Object.values(of).some(d => d.at === place && d.odd), whole = v => String(Math.round(v));
+/* what is seen where one measures: { odd, says, note }. The machine is measured as it stands there, once these parts were put right: a worn part stays worn where it is, also when it has no work any more, so one can still go down and see why */
+export function seenAt(id, place, parts = []) {
+  const pair = pairAt(id, place, undefined, parts); if (pair) return { ...pair, note: pair.odd ? word(`lab.cases.${id}.${place}.note`) : word('lab.cases.usual') };
+  const c = caseOf(id), of = Object.fromEntries(judge(c, c.off.includes(place) ? [] : parts).down.map(d => [d.id, d])), odd = Object.values(of).some(d => d.at === place && d.odd), whole = v => String(Math.round(v));
   const fill = { less: `${whole(of.watts.was - of.watts.now)} W`, fills: `${whole(100 * of.bits.now / of.bits.was)}%`, supplies: whole(of.supplies.now), out: `${whole(of.out.now)} °C`, watts: `${whole(of.watts.now)} W`, warm: `${whole(of.warm.now)} °C`, later: `${whole(of.later.now)}%`, behind: `${whole(of.behind.now)} mV` };
   return { odd, says: word(`lab.cases.${odd ? id : 'look'}.${place}${odd ? '.says' : '.fine'}`, fill), note: odd ? word(`lab.cases.${id}.${place}.note`, fill) : word('lab.cases.usual') };
 }
