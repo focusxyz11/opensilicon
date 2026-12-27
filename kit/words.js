@@ -237,7 +237,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   function setOpen(v, at = find(whither())) {
     if (open === v) return;
     if (!v) left = shown && { address: shown.address, by: page.scrollTop - sections.get(shown.address).offsetTop };
-    open = v;
+    open = v; at_ = null;
     page.inert = tools.inert = !v;
     top.inert = v;
     document.body.classList.toggle('reading', v);
@@ -246,7 +246,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     (v ? (at && page.scrollTop ? sections.get(at.address) : page) : read).focus?.({ preventScroll: true });   // the keys go on from the part that is read, not from the contents
   }
   /* near by, the page scrolls there and the world travels along; far off it is there at once, and the world finds its own way */
-  function to(address) { const top = sections.get(address).offsetTop - (innerWidth <= 900 ? tools.offsetHeight + 4 : page.clientHeight * 0.16); page.scrollTo({ top, behavior: still || Math.abs(top - page.scrollTop) > page.clientHeight * 3 ? 'auto' : 'smooth' }); }
+  function to(address) { at_ = null; const top = sections.get(address).offsetTop - (innerWidth <= 900 ? tools.offsetHeight + 4 : page.clientHeight * 0.16); page.scrollTo({ top, behavior: still || Math.abs(top - page.scrollTop) > page.clientHeight * 3 ? 'auto' : 'smooth' }); }
   const go = address => (open ? jump(address) : onGo(address));
   /* by a click: Back leads to where one was, and the keys go on from there */
   function jump(address) { onLeave(); to(address); sections.get(address).focus({ preventScroll: true }); }
@@ -282,8 +282,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     if (by) { pulledAt = standsIn(n); e.preventDefault(); e.stopPropagation(); step(n, by * (e.shiftKey ? 5 : 1)); }
   });
   for (const [ev, on] of [['pointerover', true], ['pointerout', false], ['focusin', true], ['focusout', false]]) host.addEventListener(ev, e => { const r = e.target.closest?.('.ref'); if (r) onName(on ? r.dataset.ref : null); });
-  let touched = null;   // the word a story was just asked for by: it stays where it is, whatever opens or goes round it
-  const byWord = r => { touched = r; onThing(`${r.closest('.claim')?.dataset.address ?? shown.address}.${r.dataset.ref}`); };
+  let touched = null, at_ = null;   // touched: the word a story was just asked for by: it stays where it is, whatever opens or goes round it; at_: the address it stands in, where that is not the one that is read: the picture goes there, and the page does not move
+  const byWord = r => { touched = r; at_ = r.closest('.claim')?.dataset.address ?? null; onThing(`${at_ ?? shown.address}.${r.dataset.ref}`); };
   for (const e of [page, top]) { e.addEventListener('click', v => { const r = v.target.closest?.('.ref'); if (r) byWord(r); }); e.addEventListener('keydown', v => { if ((v.key === 'Enter' || v.key === ' ') && v.target.matches?.('.ref')) { v.preventDefault(); byWord(v.target); } }); }
 
   /* numbers that changed under the hand are lit for a moment, so that one sees what hangs together */
@@ -323,7 +323,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     if (performance.now() < until && !going) requestAnimationFrame(() => keepAt(e, was, until));
   }
   let going = false;   // the reader scrolls
-  for (const ev of ['wheel', 'touchmove']) page.addEventListener(ev, () => { going = true; }, { passive: true });
+  for (const ev of ['wheel', 'touchmove']) page.addEventListener(ev, () => { going = true; touched = null; }, { passive: true });
   function shut(back = true) {
     if (!story) return;
     const { e, moved } = story;
@@ -343,8 +343,10 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   }
   function tellHere(t) {
     if (story && t && story.address === t.address && story.id === t.id) { const says = story.act?.says?.(); if (says && story.does.textContent !== says) story.does.textContent = says; return; }   // it may have been done by hand meanwhile
+    if (!t && !story) return;
     const from = story?.e, was = from && from.parentElement === sections.get(t?.address) ? from.previousElementSibling : null, own_ = touched?.closest('.claim > p') && (!t || (touched.dataset.ref === t.id && sections.get(t.address).contains(touched))) ? touched : null, high = own_?.getBoundingClientRect().top;
-    touched = null; going = false;
+    if (t || own_?.dataset.ref === story.id) touched = null;
+    going = false;
     shut(!t && !own_);
     if (!t) { if (own_ && from) keepAt(own_, high); return; }
     const a = find(t.address), s = sections.get(t.address), e = el('aside', 'page-thing'), inside = el('div'), refs = [...s.querySelectorAll(':scope > p .ref')].filter(r => r.dataset.ref === t.id), own = storyOf(a.place, t.key, a.machine), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine), ways = el('p', 'page-ways');
@@ -384,6 +386,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   let swap = 0, litNow = null, rowLit = null;
   return {
     isOpen: () => open,
+    /* whether the picture goes to that address by itself, for one of its words was touched */
+    leads: address => open && at_ === address,
     setOpen,
     go,
     page,
@@ -399,6 +403,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       const y = page.scrollTop + page.clientHeight * LINE, list = route.map(a => sections.get(a));
       let i = list.findIndex(s => y < s.offsetTop + s.offsetHeight);
       if (i < 0) i = list.length - 1;
+      if (at_) { const s = sections.get(at_), { at, follow } = find(at_); if (list[i] !== s && s.offsetTop < page.scrollTop + page.clientHeight && s.offsetTop + s.offsetHeight > page.scrollTop) return { ...at, follow, side: s.dataset.side === 'left' ? 1 : -1, opening: 0 }; at_ = null; }   // a word of it was touched before the eye was there
       const A = find(route[Math.max(0, i - 1)]), B = find(route[i]), a = A.at, b = B.at;
       const sideOf = s => (s.dataset.side === 'left' ? 1 : -1);   // words left, the plate right
       if (i === 0) return { ...b, follow: B.follow, side: 1, opening: 0 };

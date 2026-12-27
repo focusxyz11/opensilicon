@@ -296,7 +296,7 @@ function along_(to) {
   carry.take(close, placeOf([close.piece.box], stage.project, W, H), size, small() ? [W, box[3]] : [box[2], H]);
 }
 /* to a thing: in this picture at once, in another by going there */
-function seek(to) { const { address, id } = splitThing(to); if (address !== here().address) { go(to); return; } trail.step(); if (!closeTo(id)) wanted = { address, id }; }
+function seek(to) { const { address, id } = splitThing(to); if (address !== here().address && !words.leads(address)) { go(to); return; } trail.step(); if (address !== here().address || !closeTo(id)) wanted = { address, id }; }
 /* whether a name stands at this very piece, and not at another of its kind */
 const beside = (at, b) => [0, 1, 2].every(k => { const room = Math.max(b[1] - b[0], b[3] - b[2], b[5] - b[4]) * 0.6; return at[k] > b[k * 2] - room && at[k] < b[k * 2 + 1] + room; });
 /* what lies in the picture, while it stands still (kit/things.js) */
