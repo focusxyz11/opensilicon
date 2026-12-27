@@ -203,7 +203,7 @@ export default {
     whole: 'The stack',
     noWebgl: 'This page draws in 3D and needs WebGL, which this browser has switched off or does not have.',
     across: '{size} in view',
-    trouble: 'The problem is at the {layer}.', troubleStill: 'The problem is still at the {layer}.',
+    trouble: 'The problem is at the {layer}.', troubleStill: 'The problem is still at the {layer}.', troubleNow: 'Now the {layer} is the problem.',
     held: 'the problem',
     troubleHere: 'The problem is here.', troubleMany: 'At {n} answers:', oneAgain: 'Back to one answer',
     road: 'Numbers arrive too slowly.',
