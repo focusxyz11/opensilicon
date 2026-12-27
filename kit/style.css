@@ -352,7 +352,7 @@ body.carried :is(.caption, .names, .big-ask, .foot, .link, .spine-take) { opacit
 .run.changed:hover b { text-decoration: none; }
 .note { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; line-height: 18px; white-space: nowrap; font-size: 13px; color: var(--quiet); transition: opacity 0.25s, color 0.2s; }
 .note.bad { color: var(--heat); }
-.control.alone .race, .control.alone .note { display: none; } .control:not(.moved) .note { opacity: 0; } .control.moved .note:not(:empty) { position: static; margin-top: 4px; }
+.control.alone .race, .control.alone .note { display: none; } .control.stopped .race, .control.stopped .note { visibility: hidden; } .control:not(.moved) .note { opacity: 0; } .control.moved .note:not(:empty) { position: static; margin-top: 4px; }
 .run[hidden] { display: none; }
 .less .run i { background: color-mix(in srgb, var(--heat) 40%, transparent); }
 .less .run[aria-pressed="true"] i { background: var(--heat); }

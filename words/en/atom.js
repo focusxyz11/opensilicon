@@ -80,7 +80,7 @@ export default {
       }
     }
   },
-  labels: { silicon: 'silicon', other: 'a guest', skin: 'the skin', cell: '{size} nm, one cell', three: 'with three', electron: 'a free electron', hole: 'a hole', held: 'held', road: 'free' },
+  labels: { silicon: 'silicon', other: 'a guest', skin: 'the skin', cell: '{size} nm, one cell', three: 'a guest with three', electron: 'a free electron', hole: 'a hole', held: 'held', road: 'free' },
   solids: { metal: 'metal', silicon: 'silicon', diamond: 'diamond', glass: 'glass' },
   warm: '{n} °C',
   sizes: { nm: '{n} nm', um: '{n} µm', mm: '{n} mm', m: '{n} m', km: '{n} km', ly: '{n} light years', all: 'the whole universe' },

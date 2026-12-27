@@ -65,7 +65,7 @@ export function createCooled(stage, kit, body, meshes) {
 
   /* where each ball is on its way; kept: which of them lie on the chip, in the order they came; seen: how much of each shows */
   const s = ways.map((_, k) => (k * 0.61803) % 1), waits = s.map(() => false), seen = s.map(() => 0), lies = s.map(() => [0, 0]), loose = s.map(() => 0);   // loose: for how long yet a ball that got away is led over to its own way
-  let clock = 0, goes = 0, kept = [], cutNow = -1, rested = -1, jam = 0, shown = 0;
+  let clock = 0, small = 1, goes = 0, kept = [], cutNow = -1, rested = -1, jam = 0, shown = 0;
 
   return {
     /* how far the picture is on its way from Real, 0 to 1 */
@@ -92,6 +92,7 @@ export function createCooled(stage, kit, body, meshes) {
       if (!group.visible) { kept = []; jam = 0; return; }
       const n = ballsFor(watts), step = still ? 0 : dt / TAKES;
       clock = (clock + step) % 1;
+      small += ((close === 'chip' || close === 'feed' ? 0.42 : 1) - small) * (still ? 1 : 1 - Math.exp(-dt / 0.4));   // close to a small thing they would hide it
       jam += ((off ? 1 : 0) - jam) * (still ? 1 : 1 - Math.exp(-dt / 0.5));
       if (still && off) kept = s.map((_, k) => k).filter(k => k < n);
       if (!off && still) kept = [];
@@ -111,7 +112,7 @@ export function createCooled(stage, kit, body, meshes) {
         const there = !waits[k] && (k < n || kept.includes(k)) ? 1 : 0;
         seen[k] += (there - seen[k]) * (still ? 1 : 1 - Math.exp(-dt / 0.35));
         const ends = smooth(0, 0.03, s[k]) * smooth(1, 0.95, s[k]), z = CUT + (s[k] < TURNS || heap >= 0 ? 1.4 : 1.4 + 3 * part(k, 5));
-        balls.setMatrixAt(k, m4.compose(at.set(l[0], l[1], z), none, size.setScalar(Math.max(1e-6, R * seen[k] * ends * shown))));
+        balls.setMatrixAt(k, m4.compose(at.set(l[0], l[1], z), none, size.setScalar(Math.max(1e-6, R * small * seen[k] * ends * shown))));
         c.copy(blue).lerp(warm, smooth(TURNS - 0.012, TURNS + 0.02, s[k])).lerp(pale, 0.45 * smooth(0.75, 1, s[k]));
         if (heap >= 0) c.copy(warm).lerp(deep, jam);
         balls.setColorAt(k, c);

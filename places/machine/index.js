@@ -135,6 +135,7 @@ export function createMachine(stage, kit) {
     },
     holds: (zoom, level) => zoom >= WAY.seen && zoom < WAY.own && level < 1.5,
     telling: () => (level > 0.5 && up === HERE ? { on: false, text: word('machine.stuck', live) } : level > 0.5 ? { on: true, text: word('machine.flow', live) } : warm < 0.5 ? null : { on: true, text: word('machine.telling', live) }),
+    stops: () => up >= 0,
     values: () => (up < 0 ? {} : { carried: word('machine.nothing', live) }),
 
     /* the nearest outline the ray meets; a cooler where it hangs */
@@ -163,6 +164,7 @@ export function createMachine(stage, kit) {
         l('between', [SWITCHES[s][0] + 90, SWITCHES[s][3], SWITCHES[s][4] + 40]),
         l('fans', [FRONT - 60, BOX[3], narrow ? NEAR - 110 : (FAR + NEAR) / 2 - 60]),
         l('supply', [SUPPLIES[0][0] + 100, SUPPLIES[0][2] + 20, NEAR], { down: true }),
+        l('loose', [LYING[0] + 60, LYING[3], LYING[5]]),
         l('computer', [STICKS[7][1] - 20, STICKS[7][2] + 14, NEAR])
       ]);
     },

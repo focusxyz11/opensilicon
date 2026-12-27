@@ -16,7 +16,7 @@ export default {
         'And it wears. Between [[the gate|pull]] and [[the sheets|atoms]] lies a skin a few atoms thick. Over the years charge gets caught in it, sooner in heat and at high voltage, and the gate has to pull harder before the switch opens. Switched off, it heals in part. Makers usually allow {wear} more after ten years. How charge gets caught is still argued over. When a real chip begins to err, age is a suspect, seldom proven.',
         'How high should that voltage be? Lower it from {start}, and a flip takes less: at half of it, a quarter. Just now it takes {heat} of the most. But the gate then pulls more weakly, and everything gets slower. While the chip waits for its memory anyway, that hardly shows. And no two switches are alike: too low, and on some chips the worst one stops working.'
       ],
-      turn: 'Pull the voltage, {supply}. Writing a word takes {packTakes}, and {alive} of 240 chips still work. Where would you stop?',
+      turn: 'Pull the voltage, {supply}. {alive} of 240 chips still work. In one that does, a word takes {packTakes}. Where would you stop?',
       asks: [
         'What are the sheets made of?',
         'How does it work?'
