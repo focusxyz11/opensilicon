@@ -28,7 +28,7 @@ export default {
       name: 'Four switches, joined',
       lead: 'At true size. It gives 0 only while both inputs are 1.',
       body: [
-        'Two of its switches go on at 1. They stand one after the other between the [[output]] and the [[ground rail|groundRail]], a long wire full of electrons: only both together join the two. The other two go on at 0. They stand side by side toward the [[supply rail|supplyRail]], which draws electrons out, and either is enough.',
+        'Two of its [[switches|switch]] go on at 1. They stand one after the other between the [[output]] and the [[ground rail|groundRail]], a long wire full of electrons: only both together join the two. The other two go on at 0. They stand side by side toward the [[supply rail|supplyRail]], which draws electrons out, and either is enough.',
         'One after the other means both. Side by side means either. That is all the thinking a gate does.',
         'Look for the 1 and you will not find it. There is a wire with more electrons, or fewer: we call that 0, or 1.'
       ],
@@ -69,7 +69,7 @@ export default {
     },
     idea: {
       name: 'Both, or either',
-      lead: 'Click an input. In a row, both hills must fall.',
+      lead: 'Two hills hold electrons back. Click an input to press one down.',
       body: [
         'What stops electrons in a shut switch is drawn as a hill. Each input is [[a beam|beam]] here: it presses one hill down on the left, and lets its other one rise on the right.',
         'Between them lies the [[output]]. Open to the left, it fills with electrons and reads 0. Open to the right, they run off, and it reads 1. Full is 0, for electrons pull a voltage down.',
@@ -118,9 +118,10 @@ export default {
     wireReads: 'output',
     one: 'first input',
     other: 'second input',
-    cell: '{size} nm, the cell',
+    cell: '{size} nm',
     inputs: 'inputs',
-    out: 'output'
+    out: 'output',
+    switch: 'a switch'
   },
   /* what the hand can do to a thing, and undo */
   does: {
