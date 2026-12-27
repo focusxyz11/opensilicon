@@ -62,8 +62,8 @@ export function createSpine(host, { onGo, onHome, onOver }) {
   let beside_ = '', shown = { k: 1, left: 0, out: false };
   return {
     root,
-    /* where the names at the left stand, for others to keep off them */
-    taken: () => (shown.out ? names.filter(n => getComputedStyle(n.b.lastChild).opacity > 0.1).map(n => { const y = rows.top + names.indexOf(n) * rows.row; return { x0: 0, x1: shown.left + 4 + n.wide * shown.k, y0: y - 11, y1: y + 11 }; }) : []),
+    /* where the list at the left stands, for the names in the picture to keep off it: its names, and where a name is not seen its mark */
+    taken: () => (shown.out ? names.map((n, i) => { const y = rows.top + i * rows.row; return { x0: 0, x1: shown.left + 4 + (getComputedStyle(n.b.lastChild).opacity > 0.1 ? n.wide : 40) * shown.k, y0: y - 11, y1: y + 11 }; }) : []),
     /* gathered: 0 beside the plates, 1 at the left; ends: for each plate, where its left and its right corner lie on the
        page; column: where the column begins, from the left, or null where there is no room for it; at: which layer, between
        two of them too; problem: the layer it is at, or -1; show: 0 to 1; width: how wide the picture is, in words, inside a
