@@ -22,14 +22,14 @@ import { createCharge, reads, NS, N1, MID, N2, OUT, PX, PS } from './charge.js';
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
-const R = 1.5, KT = 2.5, LANE = 14;        // an electron's drawn size as at the switch; a kT of height is drawn lower here, to leave room for the hills; the depth of each of the paper's two lanes
+const R = 1.5, KT = 2.5, LANE = 14;        // an electron as large as at the switch; a kT of height, lower here, to leave room for the hills; how deep each of the paper's two lanes is
 const ROW = SIZE.rowPitch;                 // the p switches are one row in front of the n switches
 /* along the current: the two strips, and what lies left of them, between them and right of them */
 const STRIPS = [0, SIZE.gatePitch], X_L = -SIZE.gatePitch / 2, X_M = SIZE.gatePitch / 2, X_R = SIZE.gatePitch * 1.5;
 const ROWS_AT = X_R + 13;                  // where the names of its two rows stand
 const track = k => BARED - SIZE.wirePitch * 0.25 + k * SIZE.wirePitch;   // the lowest wiring layer's tracks (places/chip keeps the same step)
 const Z_GND = track(4), Z_B = track(6), Z_A = track(7), Z_OUT = Z_A, Z_SUP = track(9);   // the first input and the output share a track, end to end
-const HIGH = 32, DROP = 14, FOOT = HIGH - DROP - 9;   // Idea: the ground side's height, how far below it the supply side lies at the highest supply, and the paper's foot
+const HIGH = 32, DROP = 14, FOOT = HIGH - DROP - 9;   // Idea: how high the ground side lies, how far under it the supply side, and the paper's foot
 const H1 = -38, H2 = -13, H3 = 27;         // Idea: where the hills stand: two one after the other, then two side by side
 const ON = [-LANE / 2, -LANE * 1.5];       // Idea: the middle of each lane, front and back: the first input's, the other's
 
@@ -266,7 +266,7 @@ export function createGate(stage, kit, marks) {
 
   /* the boxes of one beam: its two feet and stems, and the bar */
   const beamOf = i => {
-    const [a, b] = feetOf(i), z = ON[i], rise = LONG[i] + 5, long = b[0] - a[0], y = t => mix(a[1], b[1], t) + rise;   // the bar leans, so it is said in short pieces
+    const [a, b] = feetOf(i), z = ON[i], rise = LONG[i] + 5, long = b[0] - a[0], y = t => mix(a[1], b[1], t) + rise;   // the bar leans: in short pieces
     return [...[a, b].flatMap(([x, h]) => [[x - 4.5, x + 4.5, h + 0.4, h + 5.4, z - 4.5, z + 4.5], [x - 0.45, x + 0.45, h + 5, h + rise, z - 0.45, z + 0.45]]),
       ...[0, 1, 2, 3, 4, 5].map(k => { const t = k / 6, u = (k + 1) / 6; return [a[0] + long * t - (k ? 0 : 3), a[0] + long * u + (k < 5 ? 0 : 3), Math.min(y(t), y(u)) - 1.1, Math.max(y(t), y(u)) + 1.1, z - 2.5, z + 2.5]; })];
   };
@@ -289,7 +289,7 @@ export function createGate(stage, kit, marks) {
     if (!p || p[0] < -90 || p[0] > 130) return null;
     const mark = (x0, x1, z0, z1) => [[x0, x1, y + 0.1, y + 0.7, z0, z1]], [x, , z] = p, near = x < X_M ? 0 : 1;
     const strip = STRIPS.findIndex((c, i) => (Math.abs(x - c) < SIZE.gateLength * 0.8 && z > -30 && z < ROW + 30) || (x < c && Math.abs(z - [Z_A, Z_B][i]) < 6));
-    if (strip >= 0) return { ...said('input'), boxes: level > 1.5 ? [] : mark(STRIPS[strip] - s.half, STRIPS[strip] + s.half, -s.side, ROW + s.side), act: flip(strip) };   // at work blue is on: the pointer lends none
+    if (strip >= 0) return { ...said('input'), boxes: level > 1.5 ? [] : mark(STRIPS[strip] - s.half, STRIPS[strip] + s.half, -s.side, ROW + s.side), act: flip(strip) };   // at work blue is on
     for (const [k, id, at] of [['ground', 'groundRail', Z_GND], ['supply', 'supplyRail', Z_SUP]]) if (Math.abs(z - at) < 8) return { ...part('gate', id, v), boxes: [], act: level > 1.5 ? acts[k] : null };
     if (Math.abs(z - Z_OUT) < 7 && x > X_M) return { ...part('gate', 'output', v), boxes: [] };
     if (x < X_L - 14 || x > X_R + 14) return null;
