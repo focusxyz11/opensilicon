@@ -391,6 +391,14 @@ addEventListener('pointerup', e => { clicked = [e.clientX, e.clientY]; pressing 
 let pressing = false;   // a hand is on something: what it does is explained once it lets go
 addEventListener('pointerdown', () => { pressing = true; }, { capture: true }); addEventListener('pointercancel', () => { pressing = false; }, { capture: true });
 addEventListener('pointermove', e => { if (clicked && Math.hypot(e.clientX - clicked[0], e.clientY - clicked[1]) > 3) clicked = null; }, { capture: true });
+/* and a button that has just come to lie where one was pressed is not meant by the second press of a quick hand: that does nothing. By keyboard nothing is held back */
+let pressed = null, newAt = -1e4, till = 0, hasty = false;   // the button at the place of the last press, when it came there by itself, and how long that is looked at
+const buttonAt = p => document.elementFromPoint(...p)?.closest('button, a') ?? null;
+const looks = () => { const now = performance.now(), b = clicked && now < till ? buttonAt(clicked) : pressed; if (b !== pressed) { pressed = b; newAt = now; } };
+const watch = p => { if (clicked !== p || performance.now() > till) return; looks(); requestAnimationFrame(() => watch(p)); };
+addEventListener('pointerdown', () => { looks(); hasty = performance.now() - newAt < 700; }, { capture: true });
+addEventListener('pointerup', () => { const b = buttonAt(clicked); if (b !== pressed) { pressed = b; newAt = -1e4; hasty = false; } till = performance.now() + 2000; watch(clicked); }, { capture: true });
+addEventListener('click', e => { if (e.detail && hasty && pressed?.contains(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); } }, { capture: true });
 const nameUnder = e => e.target.closest?.('.label');
 host.addEventListener('pointerover', e => { const l = nameUnder(e); if (l && e.pointerType !== 'touch' && (e.clientX || e.clientY) && !resting()) { frame.light(l.dataset.id); overName = l.dataset.thing ? { id: l.dataset.thing, px: [e.clientX, e.clientY] } : null; look(); } });
 host.addEventListener('pointerout', e => { if (nameUnder(e)) { frame.light(null); overName = null; look(); } });
