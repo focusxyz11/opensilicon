@@ -34,7 +34,7 @@ export default {
   input: (u, v) => { const s = H.state(u, v), one = oneAt(s.turn); s.mid = midOf(s.rule, one, s.from, s.mid); return { rule: s.rule, row: s.row, cell: (s.mid + s.off + CELLS) % CELLS, one, from: s.from }; },
   read: (o, say, i) => ({ reads: [[whole(o.values.rows), 'rows'], [whole(changed(o.apart)), changed(o.apart) === 1 ? 'one' : 'apart']], score: i.rule, said: whole(i.rule) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { P, B, lab } = g, wide = B.w > 560, top = B.y + (wide ? 58 : 68), low = B.y + B.h - 4, broad = wide ? 616 : B.w - 42, s = wide ? Math.round(clamp((low - top) / 18, 9, 14)) : 9, cols = Math.min(CELLS, Math.floor(broad / s)), rows = Math.min(SHOWN, Math.floor((low - top) / s)), skip = h.s.mid - (cols >> 1) + CELLS, x0 = B.x + (wide ? (B.w - cols * s) / 2 : 0);
+    const { P, B, lab } = g, wide = B.w > 560, top = B.y + (wide ? 58 : 68), low = B.y + B.h - 4, broad = wide ? Math.min(616, B.w - 130) : B.w - 42, s = wide ? Math.round(clamp((low - top) / 18, 9, 14)) : 9, cols = Math.min(CELLS, Math.floor(broad / s)), rows = Math.min(SHOWN, Math.floor((low - top) / s)), skip = h.s.mid - (cols >> 1) + CELLS, x0 = B.x + (wide ? (B.w - cols * s) / 2 : 0);
     foot = rows - 1;
     /* what only repeats goes pale, and what is still new keeps its ink: a rule that settles down is seen to fall quiet */
     const now = performance.now(), dt = (now - last) / 1000, by = late => (dt > 1 ? 1 : 1 - Math.exp(-dt / late)), ink = by(LATE), soon = by(SOON);

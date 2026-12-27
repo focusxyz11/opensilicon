@@ -183,7 +183,8 @@ export default {
     larger: { name: 'Larger than life', question: 'How does it work?' },
     idea: { name: 'Idea', question: 'Why must it be so?' }
   },
-  ways: { about: 'Three ways to read the layers', works: 'As it works', made: 'As it is made', brain: 'In a brain' },
+  ways: { about: 'Three ways to read the layers, and what they raise', works: 'As it works', made: 'As it’s made', brain: 'In a brain', asks: 'Questions' },
+  all: { about: 'All the big questions, and where in the machine they live', open: 'Open its picture', back: 'All seventeen', meets: 'It runs into' },
   follow: {
     heat: { start: 'Follow the heat', stop: 'Let it go', now: 'following the heat', least: 'little', most: 'most' }
   },

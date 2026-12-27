@@ -1,6 +1,6 @@
 # Open Silicon, for Claude
 
-Direction: the core document and the board in README.md. Built: MAP.md, by the lab. Next: issue #87. Wrong: #88.
+Direction: the core document and the board in README.md. Built: MAP.md. Next: issue #87. Wrong: #88.
 
 - **Invent comes first:** next-generation architecture is the point.
 - **One stack:** today's computer, memory that adds, then the visitor's own, each judged first.
@@ -26,7 +26,7 @@ Everything has an address: `gate/idea`, `gate/idea.beam`, `gate/real+heat`, or `
 - **Nothing hurries.** One layer moves at a time; a far one is reached over the whole; a change is one wave down.
 - **Up and down is where; the dial is how it is drawn.** The one guide is the problem: it moves when the work changes.
 - **No way is laid out:** no tour, no progress bar.
-- **No question owns a place.** One at a time stands over the picture. Never answer one or list them all.
+- **No question owns a place.** One at a time stands over the picture. Never answer one. All of them only at `#questions`.
 - **Words never live in a corner:** a caption under the picture, a story beside it, a page of one even sheet.
 - **One law judges every machine,** and none always wins. What a visitor makes is an idea, never Real.
 - **The level is always named, a guess always marked** (`guess` in the words, shown with ≈).

@@ -126,7 +126,7 @@ export default {
     /* the names */
     const stop = o.made.findIndex(m => m.how && !m.works), gold = o.made.findIndex(m => m.better > 0);
     /* on a narrow page what is better makes way for what is wrong beside it, and is not said where there is no room for both */
-    const wideOf = text => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(text).width; c.restore(); return w; }, saidAt = k => clamp(X(k) + q / 2, B.x + 58, B.x + B.w - 58), why = wide ? `, ${say('labels.broken')}` : '', half = wideOf(say('labels.better')) / 2;
+    const wideOf = text => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(text).width; c.restore(); return w; }, saidAt = k => clamp(X(k) + q / 2, B.x + 58, B.x + B.w - 58), why = B.w > 720 ? `, ${say('labels.broken')}` : '', half = wideOf(say('labels.better')) / 2;
     /* one that builds nothing still says how many parts it has, before what is wrong with it: that is what the hand sets. On a narrow page there is room for the count alone, and the line below says what is wrong */
     const count = stop > 0 ? (wide ? whole(o.made[stop].parts) : say('labels.first', { n: whole(o.made[stop].parts) })) : '', long = wideOf(count + why), from = stop > 0 ? (wide ? clamp(X(stop) + q / 2 - long / 2, B.x - 26, B.x + B.w + 26 - long) : saidAt(stop) - long / 2) : 0;
     const until = !wide && stop === gold + 1 && stop % each ? saidAt(stop) - wideOf(say('labels.nothing')) / 2 - 10 - half : Infinity;

@@ -5,7 +5,7 @@
 
 export default {
   perfect: {
-    ask: 'Why does a perfect design fail in the real world?',
+    short: 'A perfect design', ask: 'Why does a perfect design fail in the real world?',
     stands: 'A design is an idea. A chip is a thing. What goes wrong lives in between.',
     drag: 'Pull the tick, the chips or the cut. Click a chip.',
     dare: 'Run it 1.15 times as fast, with 99 of 100 in time.',
@@ -20,7 +20,7 @@ export default {
     guess: 'How far the copies differ and where the slow ones lie, and how much a higher voltage helps. No factory publishes that.'
   },
   digital: {
-    ask: 'Where does the digital world end and the physical begin?',
+    short: '0 and 1', ask: 'Where does the digital world end and the physical begin?',
     stands: 'A 0 and a 1 are an agreement about a messy, moving world.',
     drag: 'Pull the blue grips.',
     dare: 'Under 1 in 500 misread, on 80% of the energy.',
@@ -35,7 +35,7 @@ export default {
     guess: 'The noise is drawn far larger than on a real wire, so it can be seen, and so is a neighbour\'s pull.'
   },
   whole: {
-    ask: 'How can a whole be more reliable than its parts?',
+    short: 'A reliable whole', ask: 'How can a whole be more reliable than its parts?',
     stands: 'Nothing reliable is made of reliable parts.',
     drag: 'Pull the blue dots. Click a part to break it.',
     dare: 'Break a part for good. Let the whole be wrong once in a hundred, or less.',
@@ -50,7 +50,7 @@ export default {
     guess: 'What better parts and supplies cost, and how often a counter or a supply fails. And that nothing goes wrong where the counters are read.'
   },
   physics: {
-    ask: 'Fight physics to keep logic exact, or let physical law compute?',
+    short: 'Physics', ask: 'Fight physics to keep logic exact, or let physical law compute?',
     stands: 'We force matter to behave like logic. It could also just settle the sum itself.',
     drag: 'Drag the blue dots.',
     dare: 'Shake it by 10% or more, and keep the river within 5%.',
@@ -65,7 +65,7 @@ export default {
     guess: 'The eight-bit sum, that both ways feel the same shaking, and how much of it the currents may have in common.'
   },
   geometry: {
-    ask: 'Is the ceiling of intelligence fundamentally a geometry problem: packing parts close to communicate, while spreading them apart to stay cool?',
+    short: 'Geometry', ask: 'Is the ceiling of intelligence fundamentally a geometry problem: packing parts close to communicate, while spreading them apart to stay cool?',
     stands: 'To think together, parts must be close. To stay cool, apart.',
     bets: { today: 'This machine puts memory beside the chip.', adds: 'It went closest of all, and its switches are slow.', beneath: 'It went close, and now it is too warm.' },
     drag: 'Pull it wide, lift it into layers, push coolant in.',
@@ -81,7 +81,7 @@ export default {
     guess: 'The whole sheet: a model of the trade, not of a chip. Its layers are drawn far apart, to be seen. The heat is worked out, but how far it spreads, how cold a stream is and how much room it takes are ours.'
   },
   fluid: {
-    ask: 'Where should the line fall between fixed structure and fluid adaptation?',
+    short: 'Fixed or fluid', ask: 'Where should the line fall between fixed structure and fluid adaptation?',
     stands: 'What is fixed is cheap, and stays where it was built. The work moves on.',
     drag: 'Pull the blue line. Click the machine to build it again.',
     dare: 'Do 19 jobs in 20, on half the energy.',
@@ -96,7 +96,7 @@ export default {
     guess: 'How the work moves, that a fixed part needs a fiftieth of the energy of a fluid one, and that building one takes as much as half a year of fluid work. The energy is counted against a machine that is all fluid.'
   },
   efficiency: {
-    ask: 'Why does efficiency fuel consumption?',
+    short: 'Efficiency', ask: 'Why does efficiency fuel consumption?',
     stands: 'The same answer takes less energy each year. All answers together take more.',
     drag: 'Every dot is an answer. Pull the line, or the ring.',
     dare: 'Make an answer four times cheaper, and use less energy in all.',
@@ -111,7 +111,7 @@ export default {
     guess: 'The appetite, and that it is the same at every price. Nobody knows the real one.'
   },
   trust: {
-    ask: 'What can trust rest on when a system is too complex to inspect or test?',
+    short: 'Trust', ask: 'What can trust rest on when a system is too complex to inspect or test?',
     stands: 'Every day we lean on machines that nobody can fully check.',
     drag: 'Widen the adder, or click to cut it. Rub the square. Pull its dot for more machines.',
     dare: 'Add numbers of 64 bits, with every case tried within a day.',
@@ -126,7 +126,7 @@ export default {
     guess: 'A billion tries a second, and where the fault lies, if there is one. Everything else is counting.'
   },
   nature: {
-    ask: 'If almost anything in nature can compute, what if anything remains beyond computation?',
+    short: 'Nature', ask: 'If almost anything in nature can compute, what if anything remains beyond computation?',
     stands: 'Dominoes, water and light can all compute. So what can computing not do?',
     drag: 'Change a result, poke a cell, go down the rows.',
     dare: 'Find a rule that does not repeat in 3,000 rows.',
@@ -141,7 +141,7 @@ export default {
     guess: 'Only that what repeats is drawn pale. The rules are the rules themselves, on a ring of 201 cells, tried for three thousand rows.'
   },
   emergence: {
-    ask: 'Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?',
+    short: 'Emergence', ask: 'Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?',
     stands: 'Each hands the light on.',
     drag: 'Pull the ring. Move parts, or let more in.',
     dare: 'A way across no one part can break. At most 3 links each.',
@@ -156,7 +156,7 @@ export default {
     guess: 'Where chance puts the parts, and that all of them reach equally far. And that links are what it costs. Who touches whom, and whose loss breaks it, is worked out.'
   },
   moore: {
-    ask: "What will be the next Moore's law?",
+    short: 'Moore\'s law', ask: "What will be the next Moore's law?",
     stands: 'Every two years, twice as many switches on a chip. For fifty years one could plan on it.',
     drag: 'Drag the year you stand in, and the one you look back to. Click the other dots.',
     dare: 'See twenty years ahead, never more than three times off.',
@@ -171,7 +171,7 @@ export default {
     guess: 'That a straight line is how one foresees, that three times off is still right, and what the middle of the chips is at a time, and every line past 2021.'
   },
   compute: {
-    ask: 'Why does more computing keep beating cleverer ideas of human design, and will it always?',
+    short: 'More computing', ask: 'Why does more computing keep beating cleverer ideas of human design, and will it always?',
     stands: 'An idea knows where to look. Blind trying does not.',
     drag: 'Pull for more tries. Move a pin, or set one.',
     dare: 'Let blind trying beat the idea by a tenth, in 1,000 tries.',
@@ -186,7 +186,7 @@ export default {
     guess: 'The pins, the 1,000 tries and the tenth. Both wires are really worked out, and only the middle runs of trying are shown, never the luckiest; but one idea stands here for every clever one, and one way of trying for all of computing.'
   },
   time: {
-    ask: 'How do the timescales of computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?',
+    short: 'Time', ask: 'How do the timescales of computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?',
     stands: 'What you learned fits a world that has moved.',
     drag: 'Pull the blue tail, the looks, or the road. Each look takes time.',
     dare: 'Lose the road at most 5% of the way, and leave it winding.',
@@ -201,7 +201,7 @@ export default {
     guess: 'The road, how far off a look is, how long it takes, and how a memory fades.'
   },
   build: {
-    ask: 'Can a machine build a machine more complex than itself?',
+    short: 'Machines that build', ask: 'Can a machine build a machine more complex than itself?',
     stands: 'A factory makes things simpler than itself. And a seed?',
     drag: 'Each builds the next. Up: more parts, down: more care. Click red to mend what works.',
     dare: 'Let the sixth work, with 80 parts or more. Mend three at most.',
@@ -216,7 +216,7 @@ export default {
     guess: 'All of the rules, and that a machine is as complex as the number of its parts.'
   },
   copy: {
-    ask: 'To think efficiently as a brain, must a machine give up the power to copy its mind?',
+    short: 'Copying a mind', ask: 'To think efficiently as a brain, must a machine give up the power to copy its mind?',
     stands: 'What a brain has learned fits that one brain.',
     drag: 'Draw. Pull the arms together. Give lessons.',
     dare: 'Five copies that still draw it, on 2% of the energy.',
@@ -231,7 +231,7 @@ export default {
     guess: 'How bodies differ, which is drawn larger than it is, how fast a copy learns, and how near a line must be to count. That a part which may differ twice as much can be a quarter as large is a rule for real switches.'
   },
   body: {
-    ask: 'How much of intelligence comes from computation inside, and how much from the body, its materials, its senses and its interaction with the world?',
+    short: 'The body', ask: 'How much of intelligence comes from computation inside, and how much from the body, its materials, its senses and its interaction with the world?',
     stands: 'Pick something up. Did you plan each finger?',
     drag: 'Feel the edge. Pull a hand. Soften the fingers.',
     dare: 'Lift it, and feel at most a third of its edge.',
@@ -246,7 +246,7 @@ export default {
     guess: 'The stone, the fruit, the fingers and their limits, and how much one of them can carry.'
   },
   humans: {
-    ask: 'When AI makes generating options free and tools spread to everyone, what can only humans bring, alone and together?',
+    short: 'Humans', ask: 'When AI makes generating options free and tools spread to everyone, what can only humans bring, alone and together?',
     stands: 'The blue one is the one you would choose. It cost nothing to make.',
     drag: 'Pull the edge. Then look for the blue one.',
     dare: 'Have 3,000 made, and have the blue one seen.',

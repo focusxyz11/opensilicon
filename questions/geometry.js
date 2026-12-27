@@ -47,7 +47,7 @@ export default {
   input: (u, v) => { const s = H.state(u, v), into = k => clamp(s[k], 0, 1); return { spacing: s.spacing, sheets: s.sheets, one: into('one'), two: into('two'), three: into('three'), uneven: s.turn % 3 === 1 ? 1 : 0, busyX: s.busyX, busyY: s.busyY }; },
   read: (o, say) => ({ reads: [[times(o.values.trip), 'trip', o.values.trip > 1.1], [times(o.values.heat), 'heat', o.values.heat > 1.1], [times(o.values.room), 'room']], score: null, said: say('labels.took', { sheets: whole(o.sheets), streams: whole(o.values.streams), room: times(o.values.room) }) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { c, P, B } = g, wide = B.w > 560, TALL = wide ? 44 : 40, foot = 22, own = Math.min(B.w / (wide ? 40 : 41), (B.h - foot - 4) / ((2 * radiusOf(1, WIDEST) + 3) * (wide ? 0.36 : 0.8))), cx = B.x + B.w / 2 - (wide ? 0 : 1.6 * own), R = o.R, st = h.s, n = o.sheets, held = (h.held === 'lift' || h.held === 'body') && st.lift !== undefined;
+    const { c, P, B } = g, wide = B.w > 560, TALL = wide ? 44 : 40, foot = 22, own = Math.min(B.w / (wide ? 46 : 41), (B.h - foot - 4) / ((2 * radiusOf(1, WIDEST) + 3) * (wide ? 0.36 : 0.8))), cx = B.x + B.w / 2 - (wide ? 0 : 1.6 * own), R = o.R, st = h.s, n = o.sheets, held = (h.held === 'lift' || h.held === 'body') && st.lift !== undefined;
     /* the more sheets, the flatter one looks at them, so that all of each is seen; and the front edge stays where it is:
        what is laid on the lowest sheet goes up. The hand has the whole way up, however large the sheet in it is */
     const split = was && was !== n ? was : 0; if (split) now.big *= Math.sqrt(n / split);

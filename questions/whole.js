@@ -127,7 +127,7 @@ export default {
     else { lab(B.x, base + 18, say('labels.better')); lab(B.x + B.w, base + 18, say('labels.more'), 'r'); }
     g.box(cx - 5, base + 17, 10, 17, '#f5f2eb'); lab(cx, base + 18, say(i.counters > 1 ? 'labels.counters' : 'labels.counter'), 'c');   // the line to the ground goes on under it
     lab(B.x, B.y + B.h + 5, say('labels.tries', { n: TRIES })); if (holes) lab(B.x + B.w, B.y + B.h + 5, say('labels.wrong'), 'r', false, P.hot);
-    const [xl, xr, wy] = wide ? [cx - hall - 44, cx + hall + 44, base - hall * 0.55] : [B.x, B.x + B.w, B.y - 22], [al, ar] = wide ? ['r', 'l'] : ['l', 'r'];
+    const aired = wide && hall + 200 < B.w / 2, [xl, xr, wy] = aired ? [cx - hall - 44, cx + hall + 44, base - hall * 0.55] : [B.x, B.x + B.w, B.y - 22], [al, ar] = aired ? ['r', 'l'] : ['l', 'r'];
     /* the name of the supply is a way out: it lies beside its arc and not over it, where a hand comes to cut */
     if (i.shared) { const off = (rim + 32) * Math.SQRT1_2, [x, y] = wide ? [cx - off, base - off - 8] : [xl, wy]; h.way(x, y, say(st.cuts.length ? 'labels.supplies' : 'labels.one', { n: st.cuts.length + 1 }), 'machine/real.supply', al); } else h.way(xl, wy, say('labels.eight'), 'machine/stack.package', al);
     if (!broken.length && !o.often) saying(say('labels.break'));

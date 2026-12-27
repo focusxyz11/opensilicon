@@ -147,12 +147,13 @@ body.fab.near .stand, body.fab.near .side, body.fab.near .house.doer { visibilit
 #frame .house:disabled { pointer-events: none; color: var(--ink); }
 .house:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+@media (min-width: 761px) and (max-width: 1290px) { .side { top: 52px; } }   /* under the bar, which has four words */
 @media (max-width: 1290px) { .fab .knobs { width: 220px; } .fab .laps { right: 290px; } body.fab.lining .caption { width: calc(100% - 550px); } .stand { width: 190px; } .time { width: calc(100% - 500px); } .dare { width: min(520px, 100% - 60px); top: 54px; } }
 @media (max-height: 760px) { .fab .caption { bottom: 96px; } .fab .caption h1 { font-size: 34px; } .fab .lead { font-size: 15.5px; } .dare { font-size: 23px; top: 18px; } .tray button { font-size: 20px; padding: 4px 0 5px; } .tray > p { margin-bottom: 6px; } body.fab.piling .caption { bottom: 16px; } }
 @media (max-width: 1240px) { body.fab.near .time { left: calc((100% - 370px) / 2 + 50px); width: calc(100% - 590px); } body.fab.near .laps { right: 400px; } }
 @media (max-width: 900px) { body.fab.near .closer { bottom: 84px; } .page > .wonder[data-side] { width: calc(100% - 44px); } body.fab.lining.near .closer { bottom: 14px; } body.fab.near .time { left: 50%; width: calc(100% - 40px); bottom: 20px; } }
+@media (max-width: 900px) { .fab .spine-home { left: auto !important; right: 20px; top: 44px !important; transform: none !important; } }
 @media (max-width: 760px) {
-  .fab .spine-home { left: auto !important; right: 20px; top: 14px !important; transform: none !important; }
   .fab .caption { bottom: 150px; width: calc(100% - 32px); }
   .fab .caption h1 { font-size: 31px; }
   .fab .lead { font-size: 15.5px; min-height: 2.9em; }
