@@ -32,11 +32,11 @@ test('a knob lies where its slider is, all the way from one end to the other, an
   assert.deepEqual(held, LAYERS.map(p => p.id).filter(id => id !== 'gate'));   // how wide the Gate's sheets are lies along the view and is a few pixels: two strangers did not feel what they pulled, so there it is the slider's assert.ok(MACHINES.length > 1);
 });
 
-test('the thing is where its way comes nearest to the hand, and rarely stops between two of its few values', () => {
+test('the thing is where its way comes nearest to the hand, and never stops between two of its few values', () => {
   const way = [{ u: 0, x: 0, y: 0 }, { u: 0.5, x: 100, y: 25 }, { u: 1, x: 100, y: -75 }];   // aslant, and then round a corner
   assert.equal(nearest(way, [-50, 10]), 0); assert.equal(nearest(way, [140, -90]), 1); assert.ok(Math.abs(nearest(way, [100, -25]) - 0.75) < 1e-9);
   const u = nearest(way, [50, 0]); assert.ok(Math.abs(u * 200 - 50 * 100 / 106.25) < 1e-6, 'a hand that pulls level across takes it along');
-  for (const n of [4, 5, 6]) { let far = 0, was = -1; for (let i = 0; i <= 600; i++) { const at = drawn(i / 600, n), to = at * (n - 1); assert.ok(at > was, 'it always goes with the hand'); was = at; if (Math.abs(to - Math.round(to)) > 0.15) far++; assert.equal(Math.round(to - 1e-9), Math.round(i / 600 * (n - 1) - 1e-9)); } assert.ok(far / 600 < 0.15); }
+  for (const n of [4, 5, 6]) { let was = -1; for (let i = 0; i <= 600; i++) { const at = drawn(i / 600, n), to = at * (n - 1); assert.ok(at > was, 'it always goes with the hand'); was = at; assert.ok(Math.abs(to - Math.round(to)) < 0.061, 'let go here, it would glide'); assert.equal(Math.round(to - 1e-9), Math.round(i / 600 * (n - 1) - 1e-9)); } }
 });
 
 test('a hand on the knob changes the machine and does not turn the picture; a hand beside it only turns it', { skip }, async () => {
