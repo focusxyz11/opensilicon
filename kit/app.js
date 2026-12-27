@@ -430,6 +430,7 @@ addEventListener('hashchange', () => { if (trail.mine()) return; trail.came(); i
 
 /* input: the wheel and the arrow keys go from layer to layer, as the thing is drawn now; a drag turns the picture */
 let idle = 0, onward = 1, rest = 0, spare = 0, quiet = 0;   // when the wheel last moved, and which way; the layer it last settled on; what it has turned with nowhere to go; until when it is not heard
+const AHEAD = 0.13;   // how far down or up the hand may be ahead of the picture, on the zoom dial: under two seconds of the way
 /* the wheel is heard anywhere on the page, so a name or a line of words under the pointer does not swallow it */
 addEventListener('wheel', e => {
   if (question.now()) { if (!question.root.contains(e.target) || e.target.closest('.ask-foot')) question.root.scrollTop += e.deltaY; return; }   // the strip at its foot does not scroll by itself
@@ -448,8 +449,8 @@ addEventListener('wheel', e => {
     aim.deep = clamp(clamp(aim.deep + e.deltaY * 0.0019, near - 1, near + 1), 0, LAYERS.length - 1);   // however hard it is turned, one plate at a time
     idle = now;
   } else if (aim.level > 0) { if (step(140)) layer(aimed() + by); }
-  else if ((by > 0 && aim.zoom >= END) || (by < 0 && aim.zoom <= TOP)) { if (step(200)) layer(aimed() + by); }
-  else { const from = V('zoom'); aim.zoom = clamp(aim.zoom + e.deltaY * 0.0005, by < 0 && from > 1.005 ? 1 : TOP, by > 0 && from < 0.995 ? 1 : END); idle = now; onward = by; }   // however hard it is turned, it stops at the switch
+  else if ((by > 0 && Math.min(aim.zoom, V('zoom')) > END - 0.01) || (by < 0 && Math.max(aim.zoom, V('zoom')) < TOP + 0.01)) { if (step(200)) layer(aimed() + by); }   // out at an end only once the picture is there too
+  else { const from = V('zoom'); aim.zoom = clamp(clamp(aim.zoom + e.deltaY * 0.0005, from - AHEAD, from + AHEAD), by < 0 && from > 1.005 ? 1 : TOP, by > 0 && from < 0.995 ? 1 : END); idle = now; onward = by; }   // however hard it is turned, it never runs far ahead of the picture, and stops at the switch
 }, { passive: false });
 addEventListener('keydown', e => {
   if (question.now()) { if (e.key === 'Escape') leaveAsk(); return; }
@@ -458,7 +459,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape' && !words.isOpen() && words.shutNote()) return;   // the note over the caption goes first, and nothing else
   if (e.key === 'Escape' && close) { letGo(); return; }
   if (e.key === 'Escape' && lawless && !words.isOpen()) { without_(null); return; }
-  if (e.key === 'Escape') { if (words.isOpen()) words.setOpen(false); else go(onIt(aim.up ? -1 : aimed())); return; }
+  if (e.key === 'Escape') { const l = trail.last(); if (words.isOpen()) words.setOpen(false); else if (!aim.up && l && !l.ask && l.read === null && l.address !== here().address && find(l.address).place === here().place) trail.back(); else go(onIt(aim.up ? -1 : aimed())); return; }   // one step: to the way of drawing it one came from, then onto its plate, then to the whole
   const down = { ArrowDown: 1, ArrowUp: -1 }[e.key], side = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
   if (!down && !side) return;
   e.preventDefault();
@@ -695,7 +696,7 @@ function roomFor(open, { read, ask, plate: cut, sight }) {
   const [W, H] = size, place = foundAt && V('made') !== aim.made ? foundAt : `${here().address}|${W}|${H}`;
   if (open > 0.5) hang(H, place === foundAt && stay > 0.5);
   const foot = lying() ? H - 58 : caption.getBoundingClientRect().top;   // a phone that lies on its side has the picture at the left and all words at the right (kit/style.css)
-  lowest_ = place === foundAt && stay > 0.5 ? Math.min(lowest_, foot) : foot;   // in the first moments the words of the place before may still stand there
+  if (!(open === 0 && place === foundAt && !caption.querySelector('.did').hidden)) lowest_ = place === foundAt && stay > 0.5 ? Math.min(lowest_, foot) : foot;   // at the whole stack what a move did is said in the place of other words, and the pile stays; in the first moments the words of the place before may still stand there
   foundAt = place;
   floor = floor ? floor + (lowest_ - floor) * 0.12 : lowest_;
   const pile = small() ? [84, 44, W - (comes_() ? 30 : 8), floor - 8] : [midOf(0) - W * 0.24, 14, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40, 126, W - 6, floor - 8] : [205, 128, W - 205, floor - 14];
@@ -765,7 +766,7 @@ if (c.down && c.front > c.first && c.front < c.last) { const i = Math.floor(c.fr
       stage.render(c.front === undefined ? { under: 1 - c.mix } : { under: 1, edge: high(0) - step * c.front, soft: step * 0.75 });
     }
     else stage.render({ hold, under: u });
-    return { labels: pins, ends, active: told.active, of: c.of, link: null };
+    return { labels: pins, ends, active: told.active, of: c.of, old: c.front === undefined ? [] : between(V('made'), comes).filter(i => c.of[i] !== comes), to: comes, link: null };   // old: the layers that are still to change: what was said of them goes before the new is said
   }
   /* between two plates */
   const A = fitted(sightOf(low), r), B = fitted(viewOf(low + 1), r), of_ = c.before;
@@ -786,6 +787,7 @@ let wantNow = [0, 0], flared = 0, flare = 0, ons = [0, 0], held = false;
 function drawInside(dt, now, { into, aside, under: u = 0 }) {
   stack.group.visible = false; room.visible = true;
   const zoom = dials.value('zoom'), level = dials.value('level'), weights = weightsAt(level), heat = dials.value('heat'), style = quieted(styleAt(weights), heat);
+  if (aside.fades) for (const k of ['sky', 'edge']) style[k] = style[k].map((v, i) => mix(v, paper[k][i], aside.fades));   // it goes into the paper its plate lies on
   kit.heat.value = heat;
   kit.beat.value = still ? 0 : now / 1000;
   /* which place is in view: the gate down to halfway toward the switch, then the switch */
@@ -956,9 +958,14 @@ function tick(now) {
 
   /* the stack, or what is inside; for a moment both, one laid over the other. Under an open question it comes to rest, and
      is not drawn again until something moves: the hand on the question's picture has the machine to itself */
-  const both = up > 0 && up < 1, aside = { read, ask: gone, cut, plate, sight };
+  const both = up > 0 && up < 1, aside = { read, ask: gone, cut, plate, sight, fades: 0 };
+  /* a true thing melts into its plate, and an Idea of the Gate or the Switch turns into it (places/fold/). Any other drawing is not the same picture seen again, and two of them
+     over each other are none: the one goes, and only then the other comes, with its words */
+  const turns = level > 2.5 && [ZG, 1].some(z => Math.abs(zoom - z) < 0.004) && read < 0.01 && gone < 0.01, bare = both && level > 0.3 && !turns, there_ = bare ? (up > 0.5 ? smooth(0.52, 0.9, up) : 1 - smooth(0.1, 0.48, up)) : 1;
+  aside.fades = 1 - there_;
+  if (stage.canvas.style.opacity !== String(+there_.toFixed(3))) stage.canvas.style.opacity = +there_.toFixed(3);
   rested = ask === 1 && dials.settled() ? rested + 1 : 0;
-  if (rested < 24) drawnAs = [up > 0 ? drawStack(dt, { up, aside, hold: both }) : null, up < 1 ? drawInside(dt, now, { into: 1 - up, aside, under: both ? 1 - smooth(0.2, 0.75, 1 - up) : 0 }) : null];
+  if (rested < 24) drawnAs = [up > (bare ? 0.5 : 0) ? drawStack(dt, { up, aside, hold: both && !bare }) : null, up < 1 && !(bare && up > 0.5) ? drawInside(dt, now, { into: 1 - up, aside, under: both && !bare ? 1 - smooth(0.2, 0.75, 1 - up) : 0 }) : null];
   const [A, B] = drawnAs;
   if (!B) words.clock(0, false, '');
   tell();
@@ -1015,15 +1022,15 @@ function tick(now) {
   const k = Math.max(0, layerOf(zoom)), next = LAYERS[k + 1]?.zoom, wires = up <= 0.5 && here_.layer === undefined ? word(`${here_.id}.rail`) : '';
   const beside_ = whole ? null : [here_.layer === undefined ? k : here_.layer - 1, (here_.layer ?? k) + 1], step_ = i => (LAYERS[i] ? { i, name: word(`${LAYERS[i].id}.rail`) } : null);   // the layers over and under this one; from the wires between two of them, those two
   words.steps(step_(beside_?.[0]), whole ? '' : word(`${c.place}.rail`), step_(beside_?.[1]));
-  const did = changed().length > 0, mineAt = changed(), eye = differs(), gathered = up < 1 ? 1 : smooth(0, 1, open), of_ = A?.of ?? Array(COUNT).fill(which), ends = A?.ends ?? null, column = ends && !small() ? Math.max(...LAYERS.map((_, i) => stage.project(...stack.edgeOf(i))?.[0] ?? 0)) + (comes_() ? 92 : 54) : null, stuck = of_.findIndex((m, i) => trouble(m) === i && (V('made') === aim.made ? m === which : true));
-  spine.update({ gathered, ends, foot: floor, column: column !== null && W - column > 250 ? column : null, at: up > 0.5 ? deep : next === undefined ? k : k + clamp((zoom - LAYERS[k].zoom) / (next - LAYERS[k].zoom), 0, 1), problem: wrong_ ? -1 : stuck, there: !whole && here_.layer === stuck, ...(wrong_ && { seen: LAYERS.flatMap((p, i) => (ill.seen.includes(p.id) ? [i] : [])), odd: LAYERS.flatMap((p, i) => (ill.seen.includes(p.id) && seenAt(ill.id, p.id).odd ? [i] : [])) }), show: (1 - Math.min(1, Math.max(read, ask * 1.5) * 3)) * smooth(0.55, 1, V('apart')), width: up > 0.5 || level > 2.5 ? '' : wide(B.span), wires, named: open < 0.5 ? (eye.length ? eye : named ?? overPlate) : null, active: A?.active ?? null, ways: beside_, takes: LAYERS.map((p, i) => (wrong_ ? { much: ill.seen.includes(p.id) ? seenAt(ill.id, p.id).note : word('lab.cases.open'), of: '', new: false } : eye.includes(i) ? { ...takesNow(p.id, eyed), new: true } : { ...takesNow(p.id, of_[i]), new: MACHINES[of_[i]].changes.includes(p.id) || (!of_[i] && mineAt.includes(p.id)), mine: changed(of_[i]).includes(p.id) })) });
+  const did = changed().length > 0, mineAt = changed(), old_ = A?.old ?? [], eye = differs(), gathered = up < 1 ? 1 : smooth(0, 1, open), of_ = A?.of ?? Array(COUNT).fill(which), ends = A?.ends ?? null, column = ends && !small() ? Math.max(...LAYERS.map((_, i) => stage.project(...stack.edgeOf(i))?.[0] ?? 0)) + (comes_() ? 92 : 54) : null, stuck = of_.findIndex((m, i) => trouble(m) === i && (V('made') === aim.made ? m === which : true));
+  spine.update({ gathered, ends, foot: floor, column: column !== null && W - column > 250 ? column : null, at: up > 0.5 ? deep : next === undefined ? k : k + clamp((zoom - LAYERS[k].zoom) / (next - LAYERS[k].zoom), 0, 1), problem: wrong_ ? -1 : stuck, there: !whole && here_.layer === stuck, ...(wrong_ && { seen: LAYERS.flatMap((p, i) => (ill.seen.includes(p.id) ? [i] : [])), odd: LAYERS.flatMap((p, i) => (ill.seen.includes(p.id) && seenAt(ill.id, p.id).odd ? [i] : [])) }), show: (1 - Math.min(1, Math.max(read, ask * 1.5) * 3)) * smooth(0.55, 1, V('apart')), width: up > 0.5 || level > 2.5 ? '' : wide(B.span), wires, named: open < 0.5 ? (eye.length ? eye : named ?? overPlate) : null, active: A?.active ?? null, ways: beside_, takes: LAYERS.map((p, i) => (wrong_ ? { much: ill.seen.includes(p.id) ? seenAt(ill.id, p.id).note : word('lab.cases.open'), of: '', new: false } : eye.includes(i) ? { ...takesNow(p.id, eyed), new: true } : { ...takesNow(p.id, of_[i]), old: old_.includes(i), new: MACHINES[of_[i]].changes.includes(p.id) || (!of_[i] && mineAt.includes(p.id)), mine: changed(of_[i]).includes(p.id) })) });
   const stands_ = sliderAt(c.address), what = tries ?? stands_ ?? 'supply';
   frame.setControl({ none: !tries && !stands_, races: what === 'answers' || MACHINES.some(m => what in changes(m.id)), moved: changed(which).length > 0, elsewhere: changed(which).length > 0 && !moved(which).includes(what), several: moved(which).includes('share') || waits[which].share > 1 || (whole && waits.some(w => w.share > 1)), what, v: set[what], all: set, beside: inReal, changed: did && withWhat(moved(), set), note: (whole ? moved(which).length > 1 : moved(which).length > 0 && !moved(which).includes(what)) ? null : PULL[moved(which).includes(what) ? what : move && move.made === which && moved(which).includes(move.k) ? move.k : moved(which).at(-1) ?? what].tells?.(waits[which], answer) ?? null, unreal: !!lawless, work: what !== 'answers' && set.answers > 1 ? set.answers : 0, dare: id => (lawless || building || calling ? null : dared(id, which, what !== 'answers', whole || moved(which).includes(what) || !changed(which).length)), runs: { today: did && which && !whole ? null : untouched, changed: did ? waits[0] : null, ...Object.fromEntries(MACHINES.slice(1).map((m, i) => [m.id, !whole && !which && (did || up <= 0.5) ? null : { ...waits[i + 1], altered: moved(i + 1).length > 0 }])) }, which: which ? MACHINES[which].id : did ? 'changed' : 'today', left: column, gathered });
   /* what one word takes here: at the whole stack the column says it, and where there is no room for one, for the layer that
      moves; go to a layer or into it, and its line comes along */
   const teller = !whole ? here_.layer ?? null : small() ? A?.active ?? null : null;
   const told_ = (!whole && which && here_.layer === problem) || (!which && up <= 0.5 && (follow || here_.layer === problem || mineAt.includes(c.place)));   // inside, where the problem or the heat is told, that is enough to read
-  words.tell(!wrong_ && !told_ && !(up < 0.5 && what === 'carries') && (teller || (whole && teller === 0)) ? { layer: LAYERS[teller].id, ...takesNow(LAYERS[teller].id, of_[teller], whole ? 'takes' : 'alone') } : null);
+  words.tell(!wrong_ && !told_ && !(up < 0.5 && what === 'carries') && (teller || (whole && teller === 0)) ? { layer: LAYERS[teller].id, ...takesNow(LAYERS[teller].id, old_.includes(teller) ? A.to : of_[teller], whole ? 'takes' : 'alone') } : null);
   words.linked(A?.link?.text ?? '', (A?.link?.w ?? 0) * (1 - Math.min(1, read * 3)));
   words.stand(midOf(gathered));
   document.body.style.setProperty('--beside', column === null ? '600px' : `${Math.round(2 * (column - midOf(0)) - 24)}px`);   // at the whole stack the words end before the column begins
@@ -1046,7 +1053,8 @@ function tick(now) {
   document.body.style.setProperty('--read', read.toFixed(3));
   /* while the picture is on its way between plates the words step aside, and stand again where it stops */
   const way = up > 0 && !still ? Math.max(Math.sin(Math.PI * open), Math.abs(Math.sin(Math.PI * deep)) * (open === 1 ? 1 : 0)) : 0;
-  document.body.style.setProperty('--said', (1 - smooth(0.12, 0.6, way) * (1 - Math.min(1, read * 2))).toFixed(3));
+  document.body.style.setProperty('--said', ((1 - smooth(0.12, 0.6, way) * (1 - Math.min(1, read * 2)))).toFixed(3));
+  document.body.style.setProperty('--told', (both && !still && read < 0.01 ? (up > 0.5 ? smooth(0.52, 0.85, up) : 1 - smooth(0.08, 0.42, up)) : 1).toFixed(3));   // and between a plate and what is inside it, the words go with the picture they belong to
   const labels = [...(A?.labels ?? []), ...(B?.labels ?? [])];
   /* a name leads to its thing; close to one, only the names of what it touches are left */
   for (const l of labels) {
@@ -1068,7 +1076,7 @@ function tick(now) {
   if (ask) frame.hush(); else if (++beat % 3 === 0) look();
   words.layerLit(words.isOpen() && open === 0 ? overPlate : null);
 
-  const name = question.now() ? `#ask-${question.now()}` : settled ? nameOf(c) + (close?.address === c.address ? `.${close.id}` : '') : hash.startsWith('#ask-') ? nameOf(here()) : hash;
+  const name = question.now() ? `#ask-${question.now()}` : settled ? nameOf(c) + (close?.address === c.address ? `.${close.id}` : '') : up === 0 && !aim.up && level === 0 && V('made') === aim.made && !words.isOpen() ? nameOf(c) : hash.startsWith('#ask-') ? nameOf(here()) : hash;
   if (name !== hash) { hash = name; trail.named(name); }
   window.__lab.frames++;
 }

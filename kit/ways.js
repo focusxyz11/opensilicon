@@ -25,7 +25,7 @@ export function createWays(host, now) {
     const a = links[w] = document.createElement('a');
     a.textContent = word(`lab.ways.${w}`);
     a.href = PAGES[w];
-    if (w === now) a.setAttribute('aria-current', 'page');
+    if (w === now) { a.setAttribute('aria-current', 'page'); a.addEventListener('click', e => e.preventDefault()); }
     root.append(a);
   }
   host.append(root);

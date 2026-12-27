@@ -49,7 +49,7 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
   host.append(root);
   root.addEventListener('click', e => { const r = e.target.closest?.('.ref'); if (r) onThing(r.dataset.ref); });
   root.addEventListener('keydown', e => { const r = e.target.closest?.('.ref'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onThing(r.dataset.ref); } });
-  let now = null, swap = 0, fresh = 0, values = {}, state = {}, back = null, doing = null, tries = null, first = '', taking = false;
+  let now = null, swap = 0, fresh = 0, values = {}, state = {}, back = null, doing = null, tries = null, first = '', taking = false, fits = null;   // fits: the story that has been made to fit its column
   function build(t) {
     const a = find(t.address), story = storyOf(a.place, t.key, a.machine), links = linksOf(t.address, t.id), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine);
     inside.replaceChildren(el('h2', '', said.name), tellThing(story, said.line));
@@ -75,7 +75,7 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
     inside.append(ways, foot);
     fillIn(inside, { ...values, ...t.fill }, state);
     root.scrollTop = 0;
-    fresh = 2;
+    root.classList.remove('tight'); fresh = 2;
   }
   const spare = () => { return [...[...inside.querySelectorAll('.also')].reverse(), ...(linksOf(now.address, now.id).asks ? [] : inside.querySelectorAll('.asks-big')), ...inside.querySelectorAll('.guessed')]; };
   return {
@@ -99,7 +99,8 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
     at(near, to) {
       /* where the column is too short for all of it, what can be done without is left out, one after the other: where else to meet it, the question that stands over the picture anyway, and the
          guess, which the picture's own words mark too. A question that this thing raises itself never goes */
-      if (now && fresh && near > 0.5 && !--fresh && host.clientWidth > 900) for (const e of spare()) { if (root.scrollHeight <= root.clientHeight + 2) break; e.remove(); }
+      if (now && fresh && near > 0.5 && !--fresh && host.clientWidth > 900) root.classList.toggle('tight', root.scrollHeight > root.clientHeight + 2);
+      if (now && !fresh && fits !== inside.firstChild && near > 0.5 && host.clientWidth > 900 && (fits = inside.firstChild)) for (const e of spare()) { if (root.scrollHeight <= root.clientHeight + 2) break; e.remove(); }
       if (doing && now?.act?.says) { const t = now.act.says(); if (doing.textContent !== t) { doing.textContent = t; tries?.classList.toggle('can', t === first); } }   // it may have been done by hand meanwhile
       const v = Math.max(0, near * 2.2 - 1.2).toFixed(3); if (root.style.opacity !== v) { root.style.opacity = v; root.style.visibility = v > 0 ? 'visible' : 'hidden'; }
       if (taking && v > 0.5) { taking = false; inside.querySelector('.ref, button')?.focus({ preventScroll: true }); }

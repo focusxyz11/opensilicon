@@ -62,7 +62,7 @@ test('past the widest road that was ever measured the race says that it guesses'
 test('a number in the text shows which way is closed: none in the middle, one at each end, and that one is the way a pull does nothing', () => {
   for (const k of Object.keys(PULL)) {
     const from = valueAt(k, 0), to = valueAt(k, 1);
-    assert.equal(shutAt(k, from), 'down', k); assert.equal(shutAt(k, to), 'up', k); if (steps(k) > 2) assert.equal(shutAt(k, valueAt(k, 0.5)), '', k);
+    const back = to < from; assert.equal(shutAt(k, from), back ? 'up' : 'down', k); assert.equal(shutAt(k, to), back ? 'down' : 'up', k); if (steps(k) > 2) assert.equal(shutAt(k, valueAt(k, 0.5)), '', k);
     assert.ok(pulled(k, from, -1) === from && pulled(k, from, 1) !== from && pulled(k, to, 1) === to && pulled(k, to, -1) !== to, k);
   }
 });
