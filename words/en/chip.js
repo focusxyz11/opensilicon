@@ -65,7 +65,7 @@ export default {
     },
     larger: {
       name: 'One number on its way',
-      lead: 'Click any place, and the number goes there.',
+      lead: 'Click adders or memory: the number goes there.',
       body: [
         'Two numbers have to meet before they can be added, and on a chip this large that is a journey. [[A number|number]] is {tripBits} bits here, and each has a wire of its own. Switches push charge into the wires. In one tick of the clock it gets {stretch} far, and there [[a station|station]] takes it over and pushes again.',
         'All of the wire has to be filled with charge, so twice as far costs twice as much. A millimetre takes the energy of {perMm} adds. From one side of the chip to the other that makes more than {acrossAdds}, and all that is waiting for the number there is one add.',
@@ -143,7 +143,7 @@ export default {
     add: '1 add',
     adds: '{n} adds',
     none: 'Nothing spent yet',
-    sofar: 'Energy: {all} adds, {adding} for adding',
+    sofar: 'Energy so far: {all} adds, {adding} for adding',
     go: '{mm} mm from the number: {ticks}, and as much energy as {adds}. Click, and it goes there.',
     off: 'Click, and the number turns off at the next station.',
     here: 'The number is here.',

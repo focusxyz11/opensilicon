@@ -29,9 +29,9 @@ export default {
   coarse: {
     comes: 'The boy without a voice talks faster than ever, and some of his words come out strange.', take: 'Look into it', want: 'the right words',
     has: 'The boy says what he means again.', thanks: 'A little slower, and every word is his own.',
-    met: 'Every number is as long as it was. The words are right again, and they take longer.', why: 'But what had made it so quick?',
+    met: 'Its numbers are no longer cut short. The words are right again, and take longer.', why: 'But what had made it so quick?',
     guess: 'That this mind goes wrong as often as another one of about its size did, when its numbers were cut to a quarter. The strange word is drawn more often than it comes.',
     mind: { says: 'The same question, and the same answer, with the same strange word in it.', note: 'same mistake twice' },
-    package: { says: '{watts}, {less} less than usual. What it has learned takes only {fills} of its old room.', note: '{less} less' }
+    package: { says: '{watts}, {less} less than usual. What it has learned takes only {fills} of its old room.', note: '{fills} as full' }
   }
 };
