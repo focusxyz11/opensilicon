@@ -224,7 +224,7 @@ export default {
     machines: 'Which machine',
     back: "Back to today's machine",
     alive: '{alive} of {all} chips still work after {years}',
-    worst: '{alive} of {all} chips work: one weak switch is enough',
+    worst: '{alive} of {all} work: one weak switch is enough',
     gateOn: 'Gate on: open',
     gateOff: 'Gate off: shut',
     input: 'Inputs {a}, {b}: output {reads}'

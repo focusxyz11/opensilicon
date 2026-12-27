@@ -521,7 +521,10 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
 }
 @media (min-width: 901px) and (max-height: 760px) {
   .closer { top: 54px; } body .closer h2 { font-size: 27px; margin-bottom: 2px; } body .closer .is { font-size: 15.5px; line-height: 1.4; margin-bottom: 6px; } .closer button.do { padding: 6px 16px 7px; margin-bottom: 8px; }
-  .ask-inside h1 { font-size: 40px; margin-bottom: 6px; } .ask-inside h1.long { font-size: 26px; }
+  /* the picture needs the height: the question is one line, with its way in at its end, and the words under the picture are smaller */
+  .big-ask { top: 48px; width: max-content; max-width: calc(100% - 320px); padding-block: 4px 6px; font-size: min(24px, 2.1vw); line-height: 1.08; } .big-ask:has(em:not(:empty)) { top: 25px; } .big-ask.long { width: calc(42em + 40px); font-size: min(18px, 1.55vw); } .big-ask small { display: inline; margin-left: 10px; white-space: nowrap; }
+  body:not(.whole) .caption h1 { font-size: 34px; } body.stack:not(.whole) .clock { display: none; } body:not(.whole) .lead { max-width: calc(100% - 36px); font-size: 16px; line-height: 1.4; margin-top: 3px; } body:not(.whole) .caption .did { margin-top: 5px; } body:not(.whole) .caption .did p { margin-top: 6px; font-size: 14.5px; line-height: 1.38; }
+  .ask-inside h1 { width: calc(100% - 44px); font-size: 40px; margin-bottom: 6px; } .ask-inside h1.long { width: min(42em, calc(100% - 44px)); font-size: 26px; }
   .ask-stands { font-size: 16px; }
   .ask-inside .ask-picture { min-height: 190px; }
   .ask-drag { margin-top: 2px; margin-bottom: 4px; }
