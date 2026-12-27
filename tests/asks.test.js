@@ -63,9 +63,10 @@ test('nothing plays before a hand is there; what is made of a few parts comes fo
     await page.keyboard.press('Escape'); await page.waitForFunction(() => !window.__lab.close() && window.__lab.dials.value('near') === 0, null, LONG); await rests(8);
     await page.mouse.click(...await tile(all[0], 0)); assert.deepEqual(await near(), all, 'and by a click on one of them');
     await page.evaluate(() => { const l = window.__lab; l.be('package/stack'); l.words.setOpen(true); }); await page.waitForFunction(() => window.__lab.dials.value('read') === 1, null, LONG); await page.waitForTimeout(700);
-    const word_ = i => page.evaluate(([i, press]) => { const all = [...window.__lab.words.page.querySelectorAll('.claim p .ref')], k = i ?? all.findLastIndex(e => { const y = e.getBoundingClientRect().top; return y > 200 && y < 760; }); if (press) all[k].click(); return [k, all[k].getBoundingClientRect().top]; }, i === undefined ? [null, false] : [i, true]);
+    const word_ = i => page.evaluate(([i, press]) => { const all = [...window.__lab.words.page.querySelectorAll('.claim > p .ref')], k = i ?? all.findLastIndex(e => { const y = e.getBoundingClientRect().top; return y > 200 && y < 760; }); if (press) all[k].click(); return [k, all[k].getBoundingClientRect().top]; }, i === undefined ? [null, false] : [i, true]);
     const [i, top] = await word_(); await word_(i); await page.waitForSelector('.page-thing'); await page.waitForTimeout(900);
+    const open_ = await page.evaluate(() => [...window.__lab.words.page.querySelectorAll('.claim > p .ref.open')].map(r => r.getBoundingClientRect().top)); assert.ok(open_.some(y => Math.abs(y - top) < 2), 'the word that was touched stays under the finger, however low it stands');
     await word_(i); await page.waitForFunction(() => !document.querySelector('.page-thing'), null, LONG); await page.waitForTimeout(900);
-    assert.ok(Math.abs((await page.evaluate(i => [...window.__lab.words.page.querySelectorAll('.claim p .ref')][i].getBoundingClientRect().top, i)) - top) < 4, 'the word is where it was');
+    assert.ok(Math.abs((await page.evaluate(i => [...window.__lab.words.page.querySelectorAll('.claim > p .ref')][i].getBoundingClientRect().top, i)) - top) < 4, 'the word is where it was');
   } finally { await page.close(); server.close(); }
 });
