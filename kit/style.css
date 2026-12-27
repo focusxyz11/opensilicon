@@ -646,8 +646,8 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .foot { grid-template-columns: 1fr 1fr; gap: 20px; bottom: 10px; align-items: end; } .controls { grid-area: 1 / 2; padding-left: 8px; } .levels { grid-area: 1 / 1; padding-right: 20px; }
   .control { --top: 46px; } body.whole .control { min-height: 0; } .control.moved .note:not(:empty) { margin-top: 0; }
   .keeps { bottom: auto; top: 24px; z-index: 2; } .caption:has(.keeps.on) :is(.now, .telling, .trouble, .acts) { visibility: hidden; }   /* there the note stands in the words' place */
-  .big-ask, .big-ask.long { left: 16px; top: 40px; width: calc(50% - 26px); translate: none; font-size: 14px; line-height: 1.18; } .big-ask.long { top: 32px; padding: 2px 0; } .big-ask em { display: none; } .big-ask small { display: inline; margin-left: 8px; }
-  .calls { left: 16px; right: auto; top: 40px; width: calc(50% - 26px); translate: none; }
+  .big-ask, .big-ask.long { left: 16px; top: 40px; width: calc(50% - 26px); translate: none; font-size: 14px; line-height: 1.18; } .big-ask.long { padding: 0; } .big-ask em { display: none; } .big-ask small { display: inline; margin-left: 8px; }
+  .calls { left: 16px; right: auto; top: 12px; width: calc(50% - 26px); translate: none; }   /* in one line with the way to the stack: what was found stands under every name, and needs the height */
   .closer { left: calc(50% + 6px); right: 16px; top: 44px; bottom: 10px; } .closer h2 { font-size: 26px; } body.near .control { display: none; } body.tries .closer { bottom: 98px; } body.near.tries .control { display: block; } body.near.tries .race { display: none; }
   #world .veil { background: linear-gradient(to left, var(--sky) 48%, transparent 56%); }
 }
