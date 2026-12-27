@@ -64,10 +64,12 @@ export function block(stage, group, b) {
   put();
   let beat = -1, row = 0, nth = 0;   // nth: how many times the row that is open has been read
   /* where the far edge of the first one lies, for each number of them; and where in ADDERS a hand is that has it there */
-  const EDGE = ADDERS.map(n => layOf(n).from + layOf(n).wide), along = x => { const i = EDGE.findIndex(e => e <= x); return i === 0 ? 0 : i < 0 ? EDGE.length - 1 : i - (x - EDGE[i]) / (EDGE[i - 1] - EDGE[i]); };
+  const EDGE = ADDERS.map(n => layOf(n).from + layOf(n).wide), FRONT = 13.2;
+  /* and the hand: it goes along the edge as it is seen (SLANT: how far the front runs aside on the page for a step toward the visitor), and lingers a little at every whole number */
+  const SLANT = 0.235, along = p => { const x = p[0] - SLANT * (p[1] - FRONT), i = EDGE.findIndex(e => e <= x); return i === 0 ? 0 : i < 0 ? EDGE.length - 1 : i - smooth(0.12, 0.88, (x - EDGE[i]) / (EDGE[i - 1] - EDGE[i])); };
   const back = wayOf([[0, 0, 12.8], [0, 0, 15.7]]);
   return {
-    grip: { k: 'serves', way: 'floor', at: () => [lay.from + lay.wide, Y + 1.6, 13.2], to: p => ADDERS[Math.round(along(p[0]))], hold: p => { hand = p && along(p[0]); } },
+    grip: { k: 'serves', way: 'floor', at: () => [lay.from + lay.wide, Y + 1.6, FRONT], to: p => ADDERS[Math.round(along(p))], hold: p => { hand = p && along(p); } },
     /* one of its many adders, where all of them are seen */
     one: () => { const g = adderAt(Math.floor(MOST * 0.7), now); return [[g.x, g.x + g.wide, Y, Y + 5.4, -14.5, 13]]; },
     update(t, { set = {}, dt = 0, real = dt, still }) {

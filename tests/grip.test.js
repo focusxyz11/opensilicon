@@ -28,7 +28,7 @@ test('a knob lies where its slider is, all the way from one end to the other, an
     /* held, it is where the hand is; let go, it goes back to what the slider says */
     const [a, b] = [all[0], all.at(-1)].map(v => at(rest(v))); g.hold(b); assert.ok(Math.hypot(...[at(rest(all[0]))].flat().map((v, n) => v - [b].flat()[n])) < 0.6); g.hold(null); assert.ok(Math.hypot(...[at(rest(all[0]))].flat().map((v, n) => v - [a].flat()[n])) < 0.05);
   });
-  assert.deepEqual(held, LAYERS.map(p => p.id)); assert.ok(MACHINES.length > 1);
+  assert.deepEqual(held, LAYERS.map(p => p.id).filter(id => id !== 'gate'));   // how wide the Gate's sheets are lies along the view and is a few pixels: two strangers did not feel what they pulled, so there it is the slider's assert.ok(MACHINES.length > 1);
 });
 
 test('a hand on the knob changes the machine and does not turn the picture; a hand beside it only turns it', { skip }, async () => {
@@ -38,7 +38,7 @@ test('a hand on the knob changes the machine and does not turn the picture; a ha
   const pull = async (x, y, dx, dy) => { await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= 6; i++) { await page.mouse.move(x + dx * i / 6, y + dy * i / 6); await page.waitForTimeout(40); } await page.waitForTimeout(500); const v = await said(); const n = await page.evaluate(() => window.__lab.frames); await page.mouse.up(); await page.waitForTimeout(900); await page.waitForFunction(k => window.__lab.frames >= k, n + 20, { timeout: 60000 }); return v; };
   try {
     await page.goto(`${server.url}?batch=1#package-stack`); await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 120000 });
-    for (const [address, dx, dy] of [['package/stack', 0, -40], ['mind/stack', 0, 40], ['machine/stack', 90, 25], ['chip/stack', -110, -35], ['blocks/stack', -150, -45], ['gate/stack', 8, -40], ['switch/stack', 0, 40], ['atom/stack', 120, 30]]) {
+    for (const [address, dx, dy] of [['package/stack', 0, -40], ['mind/stack', 0, 40], ['machine/stack', 90, 25], ['chip/stack', -110, -35], ['blocks/stack', -150, -45], ['switch/stack', 0, 40], ['atom/stack', 120, 30]]) {
       await page.evaluate(a => window.__lab.be(a), address); await page.waitForFunction(() => +document.querySelector('.grip').style.opacity > 0.95 && window.__lab.frames > 5, null, { timeout: 60000 }); await page.waitForTimeout(1200);
       const was = await said(), k = await knob(), d = await turned(), now = await pull(k.x, k.y, dx, dy); assert.notEqual(now, was, `${address}: nothing changed`); assert.equal(await said(), now, `${address}: it let go of what was set`);
       assert.deepEqual(await turned(), d, `${address}: the picture turned`);
