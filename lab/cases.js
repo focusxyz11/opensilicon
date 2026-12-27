@@ -23,9 +23,9 @@ const judge = (c, parts) => { const key = `${c.id} ${parts}`; if (!kept.has(key)
 export const drawnAt = (id, parts = []) => ({ bits: judge(caseOf(id), parts).down.find(d => d.id === 'bits').now });
 /* what can be repaired at a layer: the part, or null */
 export const repairAt = (id, place) => { const c = caseOf(id); return c.off.includes(place) ? partOf(c) : REPAIRS[place] ?? null; };
-/* what is seen where one measures: { odd, says, note }. The machine is measured as it stands there: a worn part stays worn, also when it has no work any more */
-export function seenAt(id, place) {
-  const c = caseOf(id), of = Object.fromEntries(judge(c, []).down.map(d => [d.id, d])), odd = Object.values(of).some(d => d.at === place && d.odd), whole = v => String(Math.round(v));
+/* what is seen where one measures: { odd, says, note }. The machine is measured as it stands there, once these parts were put right: a worn part stays worn where it is, also when it has no work any more, so one can still go down and see why */
+export function seenAt(id, place, parts = []) {
+  const c = caseOf(id), of = Object.fromEntries(judge(c, c.off.includes(place) ? [] : parts).down.map(d => [d.id, d])), odd = Object.values(of).some(d => d.at === place && d.odd), whole = v => String(Math.round(v));
   const fill = { less: `${whole(of.watts.was - of.watts.now)} W`, fills: `${whole(100 * of.bits.now / of.bits.was)}%`, supplies: whole(of.supplies.now), out: `${whole(of.out.now)} °C`, watts: `${whole(of.watts.now)} W`, warm: `${whole(of.warm.now)} °C`, later: `${whole(of.later.now)}%`, behind: `${whole(of.behind.now)} mV` };
   return { odd, says: word(`lab.cases.${odd ? id : 'look'}.${place}${odd ? '.says' : '.fine'}`, fill), note: odd ? word(`lab.cases.${id}.${place}.note`, fill) : word('lab.cases.usual') };
 }
