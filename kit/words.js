@@ -368,9 +368,9 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     at.after(e);
     story = { address: t.address, id: t.id, e, fill: t.fill, act: t.act, does };
     if (!own_) { opens(e, refs.find(r => r.getBoundingClientRect().top > 0) ?? refs[0] ?? e); return; }
-    /* where the page ends right under the paragraph it opens over it, as what a pull did does, if all of it can be read there; else under it its name says that it goes on */
+    /* where the page ends right under the paragraph it opens over it, as what a pull did does, if all of it can be read there, from its name on (over it, it has 12 px less at its foot); else under it, and the page moves up as far as its beginning needs */
     const box = at.getBoundingClientRect(), top_ = page.getBoundingClientRect().top, under = page.clientHeight + top_ - box.bottom, over = box.top - top_ - (innerWidth <= 900 ? 0 : tools.offsetHeight), spare = [e.querySelector('.page-ways'), e.querySelector('.guessed')].filter(Boolean), least = spare.reduce((h, x) => h - x.offsetHeight, e.offsetHeight);
-    if (under < Math.min(e.offsetHeight, 96) && over > under && (least < over + 20 || under < 40)) { e.classList.add('over'); at.before(e); for (const x of spare) if (e.offsetHeight > over) x.remove(); }
+    if (under < Math.min(e.offsetHeight, 96)) { if (least > over + 12) { opens(e, own_); return; } e.classList.add('over'); at.before(e); for (const x of spare) if (e.offsetHeight > over) x.remove(); }
     if (!still) e.animate([{ height: 0, opacity: 0 }, { height: `${e.offsetHeight}px`, opacity: 1 }], { duration: 320, easing: 'ease-in-out' });
     keepAt(own_, high);
   }

@@ -105,13 +105,14 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   const measure = () => { crowded.rests = 0; high_ = Math.round(host.clientHeight - control.getBoundingClientRect().top); document.body.style.setProperty('--controls', `${high_}px`); taken = [levels, controls, big, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
   const seen = new ResizeObserver(measure);
   [host, levels, controls, big].forEach(e => seen.observe(e));
-  const boxOf = l => { const w = l.text.length * 7.1 + 14, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2 + (l.dx ?? 0), y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -42); return { x0: x, x1: x + w, y0: y, y1: y + 20 }; };
+  let tall = 20;   // how high a name is taken to be: in a low window as it is, for there they stand close
+  const boxOf = l => { const w = l.text.length * 7.1 + 14, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2 + (l.dx ?? 0), y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -22 - tall); return { x0: x, x1: x + w, y0: y, y1: y + tall }; };
   const meet = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
   const onControls = l => { const b = boxOf(l); return taken.some(r => r.e.style.opacity !== '0' && meet(b, r)); };
 
   const labelEls = [], barEls = [];
   let lit = null;   // the name being pointed at, in the words or on the picture
-  /* on a small page two names may come to lie on each other: the later one is left out, and stays out while the picture has these names, so that none of them comes and goes */
+  /* on a small page, and in a low window, two names may come to lie on each other: the later one is left out, and stays out while the picture has these names, so that none of them comes and goes */
   const crowded = { of: '', at: '', rests: 0, out: new Set(), put: new Map() };
 
   return {
@@ -208,16 +209,17 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     setLabels(list, within = null, off = []) {
       const [x0, y0, x1, y1] = within ?? [0, 0, host.clientWidth, 1e4], isLit = l => l.id === lit || l.thing === lit, one = lit && list.some(isLit);   // the others are dim only while the lit one is in view
       const onOthers = l => { const b = boxOf(l); return off.some(o => meet(b, o)); };
+      tall = host.clientWidth > 900 && host.clientHeight <= 760 ? 24 : 20;
       const door = list.find(l => l.is === 'door' && l.px && l.w > 0.04), way = door && (b => ({ x0: b.x0 - 8, x1: b.x1 + 8, y0: b.y0 - 2, y1: b.y1 + 2 }))(boxOf(door));   // the way down is never covered: a name in its place is left out
       while (labelEls.length < list.length) { const e = el('span', 'label'); e.setAttribute('role', 'button'); names.append(e); labelEls.push(e); }
       for (let i = list.length; i < labelEls.length; i++) { labelEls[i].style.opacity = '0'; labelEls[i].style.pointerEvents = 'none'; labelEls[i].tabIndex = -1; delete labelEls[i].dataset.lit; }
-      const small = host.clientWidth <= 900, stood = host.clientWidth <= 900 ? list.filter(l => l.is === 'token' && l.px && l.w > 0.04).map(l => { const h = l.text.length * 3.4 + 2; return { x0: l.px[0] - h, x1: l.px[0] + h, y0: l.px[1] - 8, y1: l.px[1] + 8 }; }) : [], names_ = small ? list.filter(l => l.w > 0.04 && l.is !== 'token').map(l => l.id).join() : '';
+      const small = host.clientWidth <= 900, tight = small || host.clientHeight <= 760, stood = small ? list.filter(l => l.is === 'token' && l.px && l.w > 0.04).map(l => { const h = l.text.length * 3.4 + 2; return { x0: l.px[0] - h, x1: l.px[0] + h, y0: l.px[1] - 8, y1: l.px[1] + 8 }; }) : [], names_ = tight ? list.filter(l => l.w > 0.04 && l.is !== 'token').map(l => l.id).join() : '';
       if (names_ !== crowded.of) { crowded.of = names_; crowded.rests = 0; crowded.out.clear(); crowded.put.clear(); }
       /* and once more when the picture has come to rest there: on the way to it they lay elsewhere */
-      if (small && crowded.rests < 4) { const at = list.map(l => l.px && l.px.map(Math.round)).join(); crowded.rests = at === crowded.at ? crowded.rests + 1 : 0; crowded.at = at; if (crowded.rests === 4) { crowded.out.clear(); crowded.put.clear(); } }
+      if (tight && crowded.rests < 4) { const at = list.map(l => l.px && l.px.map(Math.round)).join(); crowded.rests = at === crowded.at ? crowded.rests + 1 : 0; crowded.at = at; if (crowded.rests === 4) { crowded.out.clear(); crowded.put.clear(); } }
       /* there a name that would run over the edge moves in, as far as its line still stands under it; and one that would lie on another tries the
          other side of its thing (but for one that `stays` on its own: over there it would hide what it names), and a step aside, before it is left out */
-      if (small) for (const l of list) {
+      if (tight) for (const l of list) {
         if (!l.px || l.w < 0.9 || l.is === 'token' || l.left || crowded.out.has(l.id)) continue;
         const half = l.text.length * 3.55 + 7, most = l.on || l.is ? 0 : half - 14, home = !!l.down, at = ({ over, by }) => { l.down = home !== over; const x = l.px[0] + by * most; l.dx = most && Math.max(-most, Math.min(most, by * most + Math.max(x0 + 6 + half - x, 0) + Math.min(x1 - 6 - half - x, 0))); return boxOf(l); };
         const free = b => b.y0 > y0 + 40 && !stood.some(o => meet(b, o)) && !(way && l !== door && meet(b, way)) && !onControls(l) && !onOthers(l);
@@ -225,7 +227,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
         stood.push(at(crowded.put.get(l.id)));
       }
       list.forEach((l, i) => {
-        const e = labelEls[i], edge = l.is === 'token' ? l.text.length * 4 + 4 : host.clientWidth <= 900 ? (l.dx ? 16 : 46) : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && !crowded.out.has(l.id) && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && !onOthers(l) && (within || (!onControls(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
+        const e = labelEls[i], edge = l.is === 'token' ? l.text.length * 4 + 4 : small ? (l.dx ? 16 : 46) : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && !crowded.out.has(l.id) && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && !onOthers(l) && (within || (!onControls(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
         e.style.pointerEvents = show ? '' : 'none'; e.tabIndex = show && (l.thing || l.is === 'does' || l.press) ? 0 : -1; e.press = l.press;   // a name that is gone is not in the way of the one that is there
         if (one && show) e.dataset.lit = isLit(l) ? 'on' : 'off'; else delete e.dataset.lit;
@@ -266,7 +268,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       });
     },
     /* how far the control reaches up from the foot, and whether the machines race under it */
-    controls: () => high_, races: () => !control.classList.contains('alone') && !control.classList.contains('none'),
+    controls: () => high_, measure, races: () => !control.classList.contains('alone') && !control.classList.contains('none'),
     slider
   };
 }

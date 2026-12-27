@@ -7,7 +7,7 @@
      Idea              two hills one after the other, two hills side by side, and the level between them, which is the bit
    IBM's cells are not published: the wiring is drawn, on the lowest wiring layer's tracks. */
 
-import { V_TOP } from '../../engines/clock.js';
+import { V_LOW, V_TOP } from '../../engines/clock.js';
 import { sizesAt, lidBox, BARED } from '../switch/layout.js';
 import { lidHeight } from '../switch/index.js';
 import { SIZE } from '../switch/size.js';
@@ -17,14 +17,14 @@ import { ACCENT } from '../../kit/styles.js';
 import { middle, within } from '../stack/parts.js';
 import { part, word } from '../../words/index.js';
 import { POSE } from '../fold/state.js';
-import { createClear } from '../clear/index.js';
+import { createClear, crossing } from '../clear/index.js';
 import { createCharge, reads, NS, N1, MID, N2, OUT, PX, PS } from './charge.js';
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
 const R = 1.5, KT = 2.5, LANE = 14;        // an electron as large as at the switch; a kT of height, lower here, to leave room for the hills; how deep each of the paper's two lanes is
 const ROW = SIZE.rowPitch;                 // the p switches are one row in front of the n switches
-/* along the current: the two strips, and what lies left, between and right of them */
+/* along the current: the two strips, and left, between and right of them */
 const STRIPS = [0, SIZE.gatePitch], X_L = -SIZE.gatePitch / 2, X_M = SIZE.gatePitch / 2, X_R = SIZE.gatePitch * 1.5;
 const ROWS_AT = X_R + 13;                  // where the names of its two rows stand
 const track = k => BARED - SIZE.wirePitch * 0.25 + k * SIZE.wirePitch;   // the lowest wiring layer's tracks (places/chip keeps the same step)
@@ -35,7 +35,7 @@ const ON = [-LANE / 2, -LANE * 1.5];       // Idea: the middle of each lane, fro
 
 export const view = {
   frames: {
-    real: { get span() { return globalThis.innerWidth < globalThis.innerHeight ? 270 : 380; }, center: [X_M, 40, ROW / 2 + 12], tilt: 1.22, turn: 0.2 },   // from so high that each row of switches lies open between two wires
+    real: { get span() { return globalThis.innerWidth < globalThis.innerHeight ? 270 : 380; }, center: [X_M, 40, ROW / 2 + 12], tilt: 1.22, turn: 0.2 },   // so high that each row of switches lies open between two wires
     cutaway: { span: 236, center: [X_M, 27, ROW * 0.66], tilt: 1.3, turn: 0 },
     larger: { span: 206, center: [X_M, 27, ROW * 0.66], tilt: 1.3, turn: 0 },
     idea: { span: 158, center: [0, 35, -10], tilt: 0.34, turn: 0.2 }
@@ -48,12 +48,9 @@ export const HOLDS = {
   cell: cellAt(lidHeight(sizesAt(0), 1)), bent: cellAt(lidHeight(sizesAt(1), 1)),
   idea: { center: [0, 42, -LANE], points: [[-80, HIGH + 9, -2 * LANE], [-80, FOOT, 0], [80, HIGH - DROP + 6, -2 * LANE], [80, FOOT, 0], [H1, 70, ON[0]], [H2, 80, ON[1]], [H3, 73, ON[1]]] }
 };
-/* what of the ground belongs to the gate: a part at x along the current and z along the strips */
+/* what of the ground belongs to the gate */
 export const SWITCHES = STRIPS.flatMap(x => [0, ROW].map(z => [x, z]));   // the first of them is the one the way down leads to (places/switch)
 const isOurs = (x, z) => x > X_L - 12 && x < X_R + 12 && z > -36 && z < ROW + 22;
-
-/* a switch as large as its strip over its sheets, at true size */
-export const crossing = ([x, z]) => { const s = sizesAt(0); return [x - s.reach, x + s.reach, 0, s.gateTop, z - s.side, z + s.side]; };
 
 /* the cell's wiring at true size: boxes by material */
 export function wiring() {
@@ -78,8 +75,7 @@ export function wiring() {
   };
 }
 
-/* Idea: the height at x. left: the ground side; right: the supply side; between them the output wire, at `level` between
-   the two, and before it the piece between the two n switches, at `middle`; hills of h1, h2 and h3 kT */
+/* Idea: the height at x. left: the ground side; right: the supply side; between them the output, at `level`, and before it the piece between the two n switches, at `middle`; hills of h1, h2 and h3 kT */
 export function profileAt(x, { supply, level, middle = level, h1, h2, h3 }) {
   const low = HIGH - DROP * supply / V_TOP, out = mix(low, HIGH, level), mid = mix(low, HIGH, middle), bump = c => Math.exp(-(((x - c) / 7) ** 2));
   return HIGH + (mid - HIGH) * smooth(H1 - 5, H1 + 5, x) + (out - mid) * smooth(H2 - 5, H2 + 5, x) + (low - out) * smooth(H3 - 5, H3 + 5, x) + KT * (h1 * bump(H1) + h2 * bump(H2) + h3 * bump(H3));
@@ -98,7 +94,7 @@ export function createGate(stage, kit, marks) {
   group.add(wires);
   const parts = wiring(), looks = { contact: kit.copy('contact'), copper: kit.copy('copper') }, meshes = {};
   for (const name of Object.keys(parts)) { looks[name].transparent = true; meshes[name] = kit.mesh(wires, parts[name].length, looks[name], true); }
-  /* the same wiring as ink, for where the cut has taken it away: lines, and a dot where one joins a part. [x0, x1, z0, z1] */
+  /* the same as ink, where the cut has taken it away, with a dot where a wire joins a part. [x0, x1, z0, z1] */
   const T = 0.8, ACROSS = (z, a, b) => [a, b, z - T, z + T], ALONG = (x, a, b) => [x - T, x + T, a, b], DOT = (x, z) => [x - 2.6, x + 2.6, z - 2.6, z + 2.6];
   const INKS = [
     ACROSS(Z_GND, -80, 124), ALONG(X_L, Z_GND, 0), DOT(X_L, 0)
@@ -108,10 +104,10 @@ export function createGate(stage, kit, marks) {
   const ink = marks.strokes(group, INKS.length), feed = marks.strokes(group, FED.length), wire = marks.strokes(group, OUTS.length), inputs = INPUTS.map(l => marks.strokes(group, l.length)), dark = new THREE.Color(), blue = new THREE.Color(ACCENT);
   dark.copy(ink.mesh.material.color);
 
-  const clear = createClear(stage, group, marks), quiet = clear.sheet([X_M, ROW / 2], [-92, 136, Z_GND - 9, Z_SUP + 9], 55), hush = clear.sheet([X_M, ROW / 2], [X_L - 4, X_R + 4, -26, ROW + 26], 30, 0.62), doors = clear.frames(SWITCHES);
+  const clear = createClear(stage, group, marks), quiet = clear.sheet([X_M, ROW / 2], [-92, 136, Z_GND - 9, Z_SUP + 9], 55), hush = clear.sheet([X_M, ROW / 2], [X_L - 4, X_R + 4, -26, ROW + 26], 30, 0.62), doors = clear.frames(SWITCHES), one = clear.lit(kit, wires, [parts.copper[4]]);   // both inputs are off there
 
   const sim = createCharge({});
-  /* what the hand has taken away: one of two switches, or a piece of the way to a rail; and how far each has gone */
+  /* what the hand has taken away, one of two switches or a way to a rail, and how far each has gone */
   const out = { n: false, p: false, ground: false, supply: false }, gone = { n: 0, p: 0, ground: 0, supply: 0 }, HOLE = { n: 0, p: ROW };
   const holes = kit.mesh(group, 2, kit.copy('silicon'), false), rim = marks.strokes(group, 8);
   const act = k => ({ do() { out[k] = !out[k]; }, says: () => word(`gate.does.${k === 'n' || k === 'p' ? 'one' : 'way'}${out[k] ? 'Back' : 'Out'}`) }), acts = Object.fromEntries(Object.keys(out).map(k => [k, act(k)]));
@@ -147,10 +143,10 @@ export function createGate(stage, kit, marks) {
     group.visible = state.shown > 0;
     if (!group.visible) return;
 
-    /* the wiring: cut with everything else, and lifted off toward the switch */
-    if (top !== lastLid) {
-      lastLid = top;
-      for (const name of Object.keys(parts)) { parts[name].forEach((b, i) => kit.set(meshes[name], i, top > 0 ? lidBox(b, lidAt) : b)); kit.sent(meshes[name]); }
+    const off = state.lift > 0, lid = top + (off ? 9 : 0);   // the supply that is followed stays (places/wires)
+    if (lid !== lastLid) {
+      lastLid = lid;
+      for (const name of Object.keys(parts)) { parts[name].forEach((b, i) => kit.set(meshes[name], i, off && b === parts.copper[1] ? null : top > 0 ? lidBox(b, lidAt) : b)); kit.sent(meshes[name]); }
     }
     const lift = state.lift, fade = 1 - smooth(0.3, 0.8, lift);
     wires.visible = fade > 0 && top < 1;
@@ -158,9 +154,10 @@ export function createGate(stage, kit, marks) {
     for (const name of Object.keys(looks)) { looks[name].opacity = fade; meshes[name].userData.shade.value = 1 - smooth(0.04, 0.5, lift); }
     const drawn = smooth(0.75, 1, level) * (1 - smooth(0, 0.4, melt)), held = smooth(0.75, 1, level) * (1 - smooth(0.4, 0.75, melt)), show = smooth(1.35, 1.9, level);
     quiet(0.86 * drawn, cutY + 0.15);
-    const bare = smooth(0.4, 0.05, level) * smooth(1500, 950, state.height / Math.max(1, 1.45 / (state.camera.aspect ?? 2)));   // as one comes near, whatever the window
+    const bare = smooth(0.4, 0.05, level) * smooth(1500, 950, state.height / Math.max(1, 1.45 / (state.camera.aspect ?? 2)));
+    one(bare * fade, (state.supply - V_LOW) / (V_TOP - V_LOW));
     hush(0.8 * bare * (1 - smooth(0, 0.35, lift)), s.rise + s.contact + 0.2);
-    doors(bare * (1 - smooth(0.6, 0.79, lift)), s.reach + 2, s.side + 2, s.gateTop + 0.2);  // until the one that is gone into stands clear by itself
+    doors(bare * (1 - smooth(0.3, 0.6, lift)), s.reach + 2, s.side + 2, s.gateTop + 0.2);  // until the one that is gone into stands clear by itself
     INKS.forEach((b, i) => ink.put(i, flat(i === 1 ? ALONG(X_L, Z_GND + 18 * gone.ground, 0) : b, cutY)));
     FED.forEach((b, i) => feed.put(i, flat(i === 1 || i === 3 ? ALONG(i === 1 ? X_L : X_R, ROW, Z_SUP - 16 * gone.supply) : b, cutY)));
     OUTS.forEach((b, i) => wire.put(i, flat(b, cutY)));
@@ -236,7 +233,7 @@ export function createGate(stage, kit, marks) {
       { ...name('out'), at: [120, up, Z_OUT], w: w.real },
       { ...name('groundRail'), at: [118, up, Z_GND], w: w.real },
       { ...name('switch'), at: [0, t.gateTop, -t.side - 3], w: w.real },
-      { ...name('supplyRail'), at: [128, up, Z_SUP], w: w.real, down: true },
+      { ...name('supplyRail'), at: [globalThis.innerWidth < 900 ? 128 : -20, up, Z_SUP], w: w.real, down: true },
       { ...name('inputs'), at: [-66, cut, (Z_A + Z_B) / 2], w: w.cutaway, on: true },
       { ...name('out'), at: [104, cut, Z_OUT], w: w.cutaway, on: true },
       { ...name('ground'), at: [-60, cut, Z_GND], w: w.cutaway, on: true },
