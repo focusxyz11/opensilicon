@@ -134,7 +134,7 @@ export default {
     if (o.often && o.miscounts && i.counters === 1) saying(say('labels.miscount'));
     /* where it is the supply that makes it wrong, and not the parts by themselves: how many of them it takes along */
     if (o.often && i.shared && runEngine(engine, { ...i, shared: 0 }).values.whole < o.values.whole / 2) { const tied = Math.max(...ends.slice(1).map((_, k) => groups.filter(g => g === k).length)); saying(say(tied < n ? 'labels.tied' : 'labels.tiedAll', { n: tied, all: n })); }
-    if (o.often && turned?.worse && st.at === turned.at && now.wrong) { const took = groups.filter(g => now.out[g]).length, more = now.parts.filter(Boolean).length - took; saying(say(took > n / 2 ? 'labels.worse' : 'labels.worseMore', { k: ends.length - 1, n: took, all: n, more })); }
+    if (o.often && turned?.worse && st.at === turned.at && now.wrong) { const took = groups.filter(g => now.out[g]).length, more = now.parts.filter(Boolean).length - took; saying(say(took > n / 2 ? 'labels.worse' : 'labels.worseMore', { n: took, all: n, more })); }
     if (i.shared) dragging(say('labels.drag'));
     queueMicrotask(() => document.querySelectorAll('.ask-reads p').forEach((e, k) => { if (wide) e.style.width = '172px'; else e.style.flex = `${k ? 1 : 1.4} 1 0`; }));   // each number keeps its place, whatever it is
     h.way(xr, wy, say('labels.carry'), 'blocks/larger.carry', ar);
