@@ -28,16 +28,19 @@ export function createDid(onPart, whole = false) {
       all.textContent = d.all;
       const most = Math.max(d.ms, d.was), pc = v => `calc((100% - 8px) * ${(v / most).toFixed(4)})`, old = new Map([...strip.querySelectorAll('.bit')].map(b => [b.dataset.id, b]));
       strip.setAttribute('aria-label', d.strip);
-      const stop = d.parts.find(p => p.longest && p.layer) ?? d.parts.find(p => p.layer), narrow = p => p.ms / most * strip.clientWidth < p.name.length * 7 + 12;
-      strip.replaceChildren(...d.parts.map(p => {
+      const wide = strip.clientWidth || 400, narrow = p => p.ms / most * wide < p.name.length * 6.2 + 8;
+      /* the short ones, which have no room for a name, are one piece and have one name together: what takes longest, and the rest */
+      const few = d.parts.filter(p => !p.longest && narrow(p)), sum = k => few.reduce((s, p) => s + p[k], 0), parts = few.length < 2 ? d.parts : [...d.parts.filter(p => !few.includes(p)), { id: 'others', name: word('lab.why.others'), ms: sum('ms'), was: sum('was'), layer: null, longest: false, of: few }].sort((a, b) => (a.longest && narrow(a)) - (b.longest && narrow(b)));   // one whose name stands after the bar is the last in it
+      const stop = parts.find(p => p.longest && p.layer) ?? parts.find(p => p.layer);
+      strip.replaceChildren(...parts.map(p => {
         const b = old.get(p.id) ?? el('button', 'bit');
         if (!old.has(p.id)) { b.type = 'button'; b.addEventListener('click', () => onPart(b.dataset.layer)); b.append(el('span')); b.style.width = pc(p.was); }
-        Object.assign(b.dataset, { id: p.id, layer: p.layer ?? '' }); b.disabled = !p.layer; b.classList.toggle('longest', p.longest); b.firstChild.textContent = p.name; b.title = `${p.name}: ${p.ms.toFixed(1)} ms`; b.setAttribute('aria-label', b.title); b.tabIndex = p === stop ? 0 : -1;
+        Object.assign(b.dataset, { id: p.id, layer: p.layer ?? '' }); b.disabled = !p.layer; b.classList.toggle('longest', p.longest); b.firstChild.textContent = p.name; b.title = (p.of ?? [p]).map(q => `${q.name}: ${q.ms.toFixed(1)} ms`).join(', '); b.setAttribute('aria-label', b.title); b.tabIndex = p === stop ? 0 : -1;
         requestAnimationFrame(() => { b.style.width = pc(p.ms); b.classList.toggle('narrow', narrow(p)); });
         return b;
       }), small);
-      /* a name that finds no room in its piece stands after the bar, where that has become short: the longest piece's and the last one's, in their order and each in the colour of its piece. Any between them say it when they are pointed at, or nobody could tell which is which */
-      const seen = d.parts.filter(p => p.ms > d.ms * 0.05), last = seen.at(-1), out = d.ms / most < 0.55 ? seen.filter(p => narrow(p) && (p === last || p.longest)) : [];
+      /* a name that finds no room in its piece stands after the bar, where there is room for it: the longest piece's and the last one's, in their order and each in the colour of its piece. Any between them say it when they are pointed at, or nobody could tell which is which */
+      const seen = parts.filter(p => p.ms > d.ms * 0.05), last = seen.at(-1), out = (l => (l.reduce((s, p) => s + p.name.length * 7 + 22, 0) < (1 - d.ms / most) * wide ? l : []))(seen.filter(p => narrow(p) && (p === last || p.longest)));
       small.replaceChildren(...out.map(p => el('span', p.longest ? 'longest' : '', p.name)));
       before.style.width = pc(d.was);
     }

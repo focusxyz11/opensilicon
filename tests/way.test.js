@@ -29,7 +29,7 @@ test('from the atoms back up one passes every place that was passed on the way d
 
 for (const [name, size] of [['at a desk', { width: 1440, height: 900 }], ['on a phone', { width: 390, height: 844 }]]) test(`${name} the whole stack stays where it is when more is asked for, and when that is taken back`, { skip }, async () => {
   await visit('#stack', size, async (page, frames) => {
-    await frames(60);
+    await page.waitForFunction(() => window.__lab.dials.value('apart') === 1, null, { timeout: 60000 }); await frames(60);   // the pile has opened
     const at = () => page.evaluate(() => [...window.__lab.project(-40, 0, 0), ...window.__lab.project(40, 100, 0), document.querySelector('.control input').getBoundingClientRect().x]), was = await at(), near = async what => (await at()).forEach((v, i) => assert.ok(Math.abs(v - was[i]) < 1.5, `${what}: ${v - was[i]} px`));
     for (const n of [24, 95]) { await page.evaluate(n => window.__lab.pull('answers', n), n); await page.waitForFunction(() => !document.querySelector('.caption .did').hidden, null, { timeout: 30000 }); await frames(30); await near(`${n} answers`); }
     await page.evaluate(() => window.__lab.pull('answers', 1)); await frames(30); await near('one again');
@@ -43,5 +43,30 @@ test('Escape goes one step: to the way of drawing one came from, onto the plate,
     await page.mouse.click(70, 30); await frames(8);
     assert.deepEqual(await page.evaluate(() => [location.hash, window.__lab.close()]), ['#gate-idea', null]);
     for (const to of ['#gate-larger', '#gate-stack', '#stack']) { await page.keyboard.press('Escape'); await comes(to); }
+  });
+});
+
+test('a hand that pulls on a name takes hold of what lies under it, and one that clicks means the name', { skip }, async () => {
+  await visit('#package-real', { width: 1280, height: 800 }, async (page, frames) => {
+    const name = () => page.evaluate(() => { const l = [...document.querySelectorAll('.label')].find(l => l.dataset.thing === 'memory' && l.style.opacity > 0.5), r = l?.getBoundingClientRect(); return r && [r.x + r.width / 2, r.y + r.height / 2]; });
+    await page.waitForFunction(() => [...document.querySelectorAll('.label')].some(l => l.dataset.thing === 'memory' && l.style.opacity > 0.9), null, { timeout: 60000 }); await frames(10);
+    const [x, y] = await name();
+    await page.mouse.move(x, y); await page.mouse.down(); for (let i = 1; i <= 8; i++) { await page.mouse.move(x - i * 14, y - i * 8); await frames(1); } await page.mouse.up(); await frames(10);
+    assert.equal(await page.evaluate(() => window.__lab.close()), null, 'a pull is no click');
+    assert.ok(await page.evaluate(() => window.__lab.set.stacks < 5 || Math.abs(window.__lab.dials.target('turn')) > 0.05), 'nothing was taken hold of');
+    const [u, v] = await name(); await page.mouse.click(u, v); await frames(6);
+    assert.equal(await page.evaluate(() => window.__lab.close()?.id), 'memory');
+  });
+});
+
+test('however fast Escape is pressed, and however slow the page, nobody is led out of the lab', { skip }, async () => {
+  await visit('#switch-stack', { width: 1280, height: 800 }, async (page, frames) => {
+    /* the browser says only after a long while that it has gone back */
+    await page.evaluate(() => { const back = history.back.bind(history); window.__backs = 0; history.back = () => { window.__backs++; setTimeout(back, 1600); }; });
+    for (const to of ['Cutaway', 'Idea']) { await page.evaluate(t => [...document.querySelectorAll('.stop')].find(b => b.textContent === t).click(), to); await frames(20); }
+    for (let i = 0; i < 8; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(150); }
+    assert.equal(await page.evaluate(() => window.__backs), 1, 'one step at a time');
+    for (let i = 0; i < 4; i++) { await page.waitForTimeout(1800); await page.keyboard.press('Escape'); }
+    await page.waitForFunction(() => location.hash === '#stack', null, { timeout: 60000 });
   });
 });
