@@ -101,7 +101,7 @@ export default {
     for (const e of [6, 9, 12]) word_(B.x, Y(10 ** e) - 18, big(10 ** e));   // the scale stands before that line
     /* the names, each after a dot of its own cloud: the one that is foreseen in ink, the other quiet until a hand is near. A line goes behind them */
     for (const k of KINDS) { const [x, y] = names[k], tone = k === kind || h.over === 'other' ? P.ink : P.quiet; c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const s = say(`labels.${k}`), w = c.measureText(s).width / 2; c.restore(); word_(x + 8, y, s, 'c', true, tone); (k === 'clock' ? g.ring : g.dot)(x - w - 4, y + 7, 4, tone, k === 'clock' ? 1.6 : 1); }
-    if (L && !L.drawn) word_(X(END) + (wide ? 12 : 6), wide || foot - tip < 34 ? tip - 34 : tip + 14, say('labels.draw'), 'r', true, P.accent);
+    if (L && !L.drawn) word_(X(END) + (wide ? 12 : 6), wide || foot - tip < 34 || foot - tip > 64 ? tip - 34 : tip + 14, say('labels.draw'), 'r', true, P.accent);
     else if (L && i.far <= L.year) word_(xn + 16, grip - 7, say('labels.come'), 'l', true, P.accent);
     if (!L) g.knob(xf, foot);
     g.line([[xn, B.y], [xn, foot]], P.accent, 3); g.box(xn - 6, grip - 20, 12, 40, P.accent);
