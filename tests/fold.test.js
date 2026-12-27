@@ -47,3 +47,8 @@ test('nothing jumps on the way', () => {
     }
   }
 });
+
+test('nothing passes through a hill: what the plate has besides the inputs comes only when the paper is flat', () => {
+  assert.ok(turned(0.8) > 0.3); at('gate', 0.8); const early = drawn().length;
+  at('gate', GONE); assert.ok(early <= 5 && drawn().length > 40, `${early} of ${drawn().length}: the ground and four feet, and then all of it`);
+});

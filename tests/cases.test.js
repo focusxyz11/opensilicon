@@ -59,7 +59,14 @@ test('by hand: it comes by itself to whoever has helped, any layer may be the fi
       await go('mind/stack'); await measure(); await until(() => window.__lab.followed()?.[2] > 0.5); assert.ok(await page.isVisible('.probe .odd')); await page.click('.probe .share'); await until(() => !document.querySelector('.probe-did').hidden); assert.deepEqual(await asks(), ['', 'ok']);
       /* what was found is still known after the page was closed and opened */
       await page.reload(); await until(() => window.__lab?.ready && window.__lab.wrong()?.seen.length === 2 && document.body.classList.contains('ill'));
-      await go('gate/stack'); await measure(); await page.click('.probe .share'); await until(() => document.querySelector('.calls.met')); assert.deepEqual(await asks(), ['ok', 'ok']); assert.ok((await page.textContent('.probe-did')).includes(word('lab.cases.late.why')));
+      /* on a phone the layers keep their names beside the plate, each with what was found there, far enough apart for a finger; one press on a name and one is there. Once all is right the list is as ever */
+      const narrow = viewport.width < 900, list = () => page.evaluate(() => [...document.querySelectorAll('.spine-name > b')].map(e => ({ seen: getComputedStyle(e).opacity > 0.9, says: getComputedStyle(e.lastChild).display === 'none' ? '' : e.lastChild.textContent, y: e.getBoundingClientRect().top })));
+      await go('chip/stack');
+      if (narrow) {
+        const rows = await list(); assert.ok(rows.every((r, i) => r.seen && (!i || r.y - rows[i - 1].y > 26))); assert.deepEqual(rows.map(r => r.says), all.map(p => (['mind', 'atom'].includes(p) ? seenAt('late', p).note : '')));
+        const { x, y, width, height } = await page.locator('.spine-name > b').nth(all.indexOf('gate')).boundingBox(); await page.mouse.click(x + width / 2, y + height / 2); await until(() => location.hash === '#gate-stack');
+      }
+      await go('gate/stack'); await measure(); await page.click('.probe .share'); await until(() => document.querySelector('.calls.met')); if (narrow) await until(() => [...document.querySelectorAll('.spine-name > b')].every(e => getComputedStyle(e).opacity < 0.1)); assert.deepEqual(await asks(), ['ok', 'ok']); assert.ok((await page.textContent('.probe-did')).includes(word('lab.cases.late.why')));
       await page.evaluate(() => window.__lab.be('whole/stack')); await until(() => document.querySelector('.needs:not([hidden]) [data-does=next]:not([hidden])')?.getClientRects().length); await page.click('.needs [data-does=next]');
       await until(() => !window.__lab.wrong() && !document.body.classList.contains('ill') && document.querySelector('.needs:not([hidden]) .asks li')); assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('open-silicon')).solved), ['late']);
       /* the other one, by its link: its layers of sums are thin; the right repair says what it did, and what is still open */

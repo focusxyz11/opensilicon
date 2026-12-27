@@ -1,40 +1,45 @@
 /* What a hand can take hold of on a plate of the stack: a knob, as blue as the slider's, on the thing itself. Whatever else is dragged turns the picture,
-   so the two are never mixed up. It goes where the hand goes; what it sets is what the slider under the picture sets, which stays for the keyboard and says the
-   number. Nothing jumps to the hand, and once it lets go the thing settles at what can be. Where the picture is small the whole way is a few pixels long, too few to
-   choose on: there the knob stays under the hand all the same, on a stem from the thing, and slides back to it when it is let go.
+   so the two are never mixed up. What it sets is what the slider under the picture sets, which stays for the keyboard and says the number.
 
-   A plate says what of it can be held (places/plates/): grip = { k: the slider, way: 'up', along the height, or 'floor', on the plate; ends: how low and how high
-   it goes, for 'up', and for 'floor' the two ends of its way there, [[x, z], [x, z]], where that may be short on the page; sign: the arrow it bears, if not the usual one; at(): where the knob is; to(p): what the slider is at with the hand there, a height or [x, z]; hold(p): the hand is there, null: it has let go } */
+   The knob never leaves its thing, held or not, so nothing springs when it is let go. A thing goes only its own way, and that way lies on the page as it lies,
+   often aslant: the arrow points along it, and the thing is where its way comes nearest to the hand. Where the way is a few pixels long, too few to choose on,
+   the hand goes further than the thing. And where there are only a few values, each holds the thing: it leans after the hand by a few pixels, and half way to
+   the next one it goes over to that, forth and back at the same place. So it is never let go between two.
 
-import { PULL, placeOf, valueAt } from '../lab/sliders.js';
-import { onLevel } from './touch.js';
+   A plate says what of it can be held (places/plates/): grip = { k: the slider; at(): where the knob is; on(v): where it is with the slider at v, also between
+   two of its few values; hold(v): the hand has it there, null: it has let go } */
 
-const LEAST = 64;   // px: a hand needs that much way from one end to the other, however small the picture is
+import { PULL, between, placeOf, valueAt } from '../lab/sliders.js';
 
-/* project(x, y, z): where that is on the page; ray(x, y): the one under a point of the page; onPull(slider, value) */
-export function createGrip(host, { project, ray, onPull }) {
-  const el = document.createElement('div'), says = document.createElement('span'), stem = document.createElement('i');
-  el.className = 'grip'; el.setAttribute('aria-hidden', 'true'); el.append(stem, says); host.append(el);
-  let now = null, held = null, seen = 0, off = [0, 0], box = null;   // off: how many pixels the knob stands beside the thing
+const LEAST = 64, PARTS = 60, LEANS = 7;   // px: a hand needs that much way from one end to the other, however small the picture is; and in how many pieces the way is looked at; and how many pixels a thing leans at most
+/* where a hand on a line of points, each with its u, comes nearest to it */
+export function nearest(way, [x, y]) {
+  let best = null, off = Infinity;
+  for (let i = 1; i < way.length; i++) { const a = way[i - 1], b = way[i], dx = b.x - a.x, dy = b.y - a.y, f = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1))), d = Math.hypot(a.x + f * dx - x, a.y + f * dy - y); if (d < off) { off = d; best = a.u + f * (b.u - a.u); } }
+  return best;
+}
+/* where a thing of a few values stands under a hand at u: at the nearest one, and leaning after the hand by so much of a step at most */
+export function drawn(u, few, leans = 0.06) { const n = few - 1, i = Math.round(u * n - 1e-9); return (i + 2 * leans * (u * n - i)) / n; }
+
+/* project(x, y, z): where that is on the page; onPull(slider, value) */
+export function createGrip(host, { project, onPull }) {
+  const el = document.createElement('div'), says = document.createElement('span');
+  el.className = 'grip'; el.setAttribute('aria-hidden', 'true'); el.append(says); host.append(el);
+  let now = null, held = null, seen = 0, box = null;
   const page = e => { const b = host.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-  const floor = ([x, y], high) => { const r = ray(x, y), p = onLevel(r.o, r.d, high); return p && [p[0], p[2]]; };
+  const lies = ({ g, y }, u) => { const [a, b, c] = g.on(between(g.k, u)); return project(a, b + y, c); };
   function go(e) {
-    const q = page(e), { g, from, at, y } = held;
-    let p;
-    if (g.way === 'up') { const [lo, hi] = g.ends, a = project(at[0], y + lo, at[2]), b = project(at[0], y + hi, at[2]), long = a && b ? Math.max(LEAST, Math.abs(a[1] - b[1])) : LEAST; p = Math.max(lo, Math.min(hi, at[1] - y + (from[1] - q[1]) * (hi - lo) / long)); held.by = [0, -(p - at[1] + y) * long / (hi - lo)]; }
-    else { const f = floor(q, at[1]); if (!f) return; p = [f[0] - held.off[0], f[1] - held.off[1]];
-      /* a way that is short on the page is as long as a hand needs, along the same line */
-      const [a, b] = (g.ends ?? []).map(([x, z]) => project(x, at[1], z)), long = a && b ? Math.hypot(b[0] - a[0], b[1] - a[1]) : LEAST;
-      if (long < LEAST && long > 1) { const way = [(b[0] - a[0]) / long, (b[1] - a[1]) / long], [e0, e1] = g.ends, all = Math.hypot(e1[0] - e0[0], e1[1] - e0[1]), stood = Math.hypot(at[0] - e0[0], at[2] - e0[1]) / all, u = Math.max(0, Math.min(1, stood + ((q[0] - from[0]) * way[0] + (q[1] - from[1]) * way[1]) / LEAST)); p = e0.map((v, k) => v + (e1[k] - v) * u); held.by = way.map(v => v * (u - stood) * LEAST); } }
-    g.hold(p);
-    const v = valueAt(g.k, placeOf(g.k, g.to(p))); says.textContent = PULL[g.k].show(v); onPull(g.k, v);
+    const q = page(e), { g, from, px, way, gear, leans } = held, { among } = PULL[g.k], u = nearest(way, q.map((v, k) => px[k] + (v - from[k]) * gear));
+    held.u = among ? drawn(u, among.length, leans) : u; g.hold(between(g.k, held.u));
+    const v = valueAt(g.k, held.u); says.textContent = PULL[g.k].show(v); onPull(g.k, v);
   }
   el.addEventListener('pointerdown', e => {
     if (!now || e.button) return;
+    const way = Array.from({ length: PARTS + 1 }, (_, i) => { const p = lies(now, i / PARTS); return p && { u: i / PARTS, x: p[0], y: p[1] }; }).filter(Boolean), px = project(...now.at); if (way.length < 2 || !px) return;
     e.preventDefault(); el.setPointerCapture(e.pointerId);
-    const from = page(e), at = [...now.at], f = now.g.way === 'floor' ? floor(from, at[1]) : null;
-    held = { g: now.g, from, at, y: now.y, off: f ? [f[0] - at[0], f[1] - at[2]] : [0, 0] };
-    el.classList.add('held'); document.body.classList.add('holding'); held.px = project(...at); says.textContent = PULL[held.g.k].show(now.v);
+    const n = PULL[now.g.k].among?.length - 1, far = (a, b) => Math.hypot(b.x - a.x, b.y - a.y), stops = way.filter(p => Number.isInteger(+(p.u * n).toFixed(6)));
+    held = { g: now.g, from: page(e), px, way, gear: Math.min(1, way.reduce((a, p, i) => a + (i && far(way[i - 1], p)), 0) / LEAST), leans: Math.min(0.12, LEANS / Math.max(...stops.slice(1).map((p, i) => far(stops[i], p)))), u: placeOf(now.g.k, now.v) };
+    el.classList.add('held'); document.body.classList.add('holding'); says.textContent = PULL[held.g.k].show(now.v);
   });
   el.addEventListener('pointermove', e => { if (held) go(e); });
   const drop = () => { if (!held) return; held.g.hold(null); held = null; el.classList.remove('held'); document.body.classList.remove('holding'); };
@@ -48,12 +53,15 @@ export function createGrip(host, { project, ray, onPull }) {
     /* g: what can be held now, or null; y: how high its plate lies; v: what its slider is at; dt */
     tick(g, y, v, dt) {
       if (held && held.g !== g) drop();
-      if (g) { const [a, b, c] = g.at(); now = { g, at: [a, b + y, c], y, v }; el.dataset.way = g.way; el.style.setProperty('--sign', `'${g.sign ?? (g.way === 'floor' ? '↔' : '↕')}'`); }
+      if (g) { const [a, b, c] = g.at(); now = { g, at: [a, b + y, c], y, v }; }
       const px = g && project(...now.at);
       seen += ((px ? 1 : 0) - seen) * (1 - Math.exp(-dt / 0.12));
-      off = held ? (held.by && px ? [0, 1].map(k => held.px[k] + held.by[k] - px[k]) : [0, 0]) : Math.hypot(...off) < 0.5 ? [0, 0] : off.map(v => v * Math.exp(-dt / 0.09));
-      if (!g) { box = null; el.style.pointerEvents = 'none'; if (seen < 0.02) { el.style.visibility = 'hidden'; now = null; } }
-      else { box = { x0: px[0] - 17, x1: px[0] + 17, y0: px[1] - 17, y1: px[1] + 17 }; stem.style.height = `${Math.hypot(...off).toFixed(1)}px`; stem.style.rotate = `${Math.atan2(off[0], -off[1]).toFixed(3)}rad`; el.style.pointerEvents = 'auto'; el.style.visibility = 'visible'; el.classList.toggle('left', px[0] > host.clientWidth - 170); el.style.transform = `translate(${(px[0] + off[0]).toFixed(1)}px, ${(px[1] + off[1]).toFixed(1)}px)`; }
+      if (!px) { box = null; el.style.pointerEvents = 'none'; if (seen < 0.02) { el.style.visibility = 'hidden'; now = null; } }
+      else {
+        const u = held?.u ?? placeOf(g.k, v), a = lies(now, Math.max(0, u - 0.05)), b = lies(now, Math.min(1, u + 0.05));   // its way, just here
+        if (a && b) el.style.setProperty('--way', `${Math.atan2(b[1] - a[1], b[0] - a[0]).toFixed(3)}rad`);
+        box = { x0: px[0] - 17, x1: px[0] + 17, y0: px[1] - 17, y1: px[1] + 17 }; el.style.pointerEvents = 'auto'; el.style.visibility = 'visible'; el.classList.toggle('left', px[0] > host.clientWidth - 170); el.style.transform = `translate(${px[0].toFixed(1)}px, ${px[1].toFixed(1)}px)`;
+      }
       el.style.opacity = seen.toFixed(2);
     }
   };

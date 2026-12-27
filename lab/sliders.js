@@ -14,7 +14,6 @@
      tells   what it gives up, where the race cannot say it: a line under the slider, { text, bad } or null, from how its machine does
              (waitAt) and all that is set (kit/app.js, answer)
      steps   how many, by the arrow keys. guess: from where on nobody has measured it, so that the race says ≈
-     judged  the measure its race begins with (lab/measures.js), if not words a second
    and its words, in lab.sliders of words/en/lab.js: do, what it is called; name, for whoever cannot see it; with, the name of the
    changed machine in the race. In the words of its layer `changed` may say what one word takes there then (words/en/switch.js).
 
@@ -74,10 +73,10 @@ export const SLIDERS = [
   { id: 'road', at: ['package/stack', 'package/real', 'package/cutaway'], min: 1, max: 22, start: ROAD, log: true, steps: 60, show: (v, { stacks = STACKS } = {}) => wide(v * stacks / STACKS), guess: v => v > MEASURED, tells: (w, a) => (layersAt(a.road) > layersAt(ROAD) ? { text: word('lab.sliders.road.tells', { layers: layersAt(a.road), were: layersAt(ROAD) }) } : null) },
   { id: 'stacks', at: [], layer: 'package/stack', min: 0, max: STACKS, start: STACKS, grid: 1, steps: STACKS, show: n => (n === 1 ? say('oneStack') : say('stacksOf', n)) },
   { id: 'keeps', at: ['chip/stack'], min: KEPT, max: MOST_KEPT, start: KEPT, grid: 10, steps: 49, guess: v => v !== KEPT, show: v => `${v.toLocaleString('en-US')} MB`, tells: (w, a) => (a.keeps === KEPT ? null : { text: word('lab.sliders.keeps.tells', { chips: String(runEngine(keep, { keeps: a.keeps }).values.chips) }) }) },
-  { id: 'serves', at: ['blocks/stack'], among: ADDERS, start: ADDERS[0], guess: v => v !== ADDERS[0], show: n => (n === 1 ? say('oneAdder') : say('adders', n)), judged: 'energy', tells: (w, a) => { if (a.serves === ADDERS[0]) return null; const { wait, takes } = runEngine(serve, { serves: a.serves, answers: w.written }).values, idle = wait * a.serves; return idle >= 0.05 ? { text: word('lab.sliders.serves.idle', { idle: idle % 1 ? idle.toFixed(1) : idle, all: a.serves }), bad: wait > 0.5 } : { text: word('lab.sliders.serves.tells', { takes: percent(takes) }) }; } },
+  { id: 'serves', at: ['blocks/stack'], among: ADDERS, start: ADDERS[0], guess: v => v !== ADDERS[0], show: n => (n === 1 ? say('oneAdder') : say('adders', n)), tells: (w, a) => { if (a.serves === ADDERS[0]) return null; const { wait, takes } = runEngine(serve, { serves: a.serves, answers: w.written }).values, idle = wait * a.serves; return idle >= 0.05 ? { text: word('lab.sliders.serves.idle', { idle: idle % 1 ? idle.toFixed(1) : idle, all: a.serves }), bad: wait > 0.5 } : { text: word('lab.sliders.serves.tells', { takes: percent(takes) }) }; } },
   { id: 'broad', at: ['gate/stack'], min: NARROWEST, max: WIDEST, start: WIDE, grid: 1, steps: WIDEST - NARROWEST, show: v => `${v} nm`, tells: (w, a) => { const { pace, many } = runEngine(width, { broad: a.broad }).values; return { text: word('lab.sliders.broad.tells', { takes: percent(1 / pace), many: percent(many) }) }; } },
-  { id: 'supply', at: ['switch/stack'], min: V_LOW, max: V_TOP, start: V_TOP, grid: 0.01, steps: 58, show: volts, judged: 'energy', tells: (w, a) => ({ text: word(a.alive < a.fates.length / 2 ? 'lab.frame.worst' : 'lab.frame.alive', { alive: a.alive, all: a.fates.length, years: span(a.years) }), bad: !a.passes }) },
-  { id: 'guests', at: ['atom/stack'], min: FIVE, max: THREE, start: STRAY, grid: 1, steps: THREE - FIVE, show: n => (n === STRAY ? say('strays') : n < 0 ? say('five', 1 - n) : say('three', n + 2)), judged: 'energy', tells: (w, a) => (a.guests === STRAY ? null : { text: word('lab.sliders.guests.tells', { now: volts(low(a.guests)), was: volts(low(STRAY)) }), bad: low(a.guests) > low(STRAY) + 0.1 }) },
+  { id: 'supply', at: ['switch/stack'], min: V_LOW, max: V_TOP, start: V_TOP, grid: 0.01, steps: 58, show: volts, tells: (w, a) => ({ text: word(a.alive < a.fates.length / 2 ? 'lab.frame.worst' : 'lab.frame.alive', { alive: a.alive, all: a.fates.length, years: span(a.years) }), bad: !a.passes }) },
+  { id: 'guests', at: ['atom/stack'], min: FIVE, max: THREE, start: STRAY, grid: 1, steps: THREE - FIVE, show: n => (n === STRAY ? say('strays') : n < 0 ? say('five', 1 - n) : say('three', n + 2)), tells: (w, a) => (volts(low(a.guests)) === volts(low(STRAY)) ? null : { text: word('lab.sliders.guests.tells', { now: volts(low(a.guests)), was: volts(low(STRAY)) }), bad: low(a.guests) > low(STRAY) + 0.1 }) },
   { id: 'high', at: ['package/stack~beneath'], min: LOWEST, max: HIGHEST, start: LOWEST, grid: 1, steps: HIGHEST - LOWEST, show: n => say('piled', n) },
   /* the line between controls and adders, dragged in the picture (places/beneath); it begins where the visitor's own machine has it */
   { id: 'ways', at: [], layer: 'blocks/stack~beneath', get start() { return begun ??= visitorsOwn().ways ?? MOST; }, get among() { return [...new Set([256, 512, MOST, this.start])].sort((a, b) => a - b); }, show: n => n.toLocaleString('en-US') },
@@ -101,10 +100,17 @@ export const PULL = Object.fromEntries(SLIDERS.map(s => [s.id, s]));
 /* where a place on the slider is, 0 to 1, and what stands there; a road next to today's is today's */
 const near = (s, v, by) => (s.log && Math.abs(Math.log(v / s.start)) < by ? s.start : v);
 export const placeOf = (k, v) => { const s = PULL[k]; return s.among ? s.among.indexOf(v) / (s.among.length - 1) : s.log ? Math.log(v / s.min) / Math.log(s.max / s.min) : (v - s.min) / (s.max - s.min); };
+/* what lies there exactly, also between two of a few: a hand on the thing itself takes it through there */
+export function between(k, t) {
+  const s = PULL[k];
+  if (!s.among) return s.log ? s.min * (s.max / s.min) ** t : s.min + t * (s.max - s.min);
+  const i = Math.min(s.among.length - 2, Math.floor(t * (s.among.length - 1))), [a, b] = s.among.slice(i);
+  return a * (b / a) ** (t * (s.among.length - 1) - i);
+}
 export function valueAt(k, t, by = 0.05) {
   const s = PULL[k];
   if (s.among) return s.among[Math.round(t * (s.among.length - 1))];
-  const v = s.log ? s.min * (s.max / s.min) ** t : s.min + t * (s.max - s.min);
+  const v = between(k, t);
   return s.grid ? Number((Math.round(v / s.grid) * s.grid).toFixed(6)) : Math.min(s.max, Math.max(s.min, near(s, v, by)));
 }
 /* so many steps on from what it is set to; a step that changes nothing is not one */

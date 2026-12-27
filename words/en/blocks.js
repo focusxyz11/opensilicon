@@ -111,10 +111,10 @@ export default {
     heat: { memory: 'memory: {near} of the heat', logic: 'logic: {adds}', away: 'trips outside: {away}' }
   },
   waiting: {
-    adders: 'the adders wait for numbers',
-    road: 'the road waits for adders',
+    adders: 'on average, the adders wait',
+    road: 'on average, the road waits',
     both: 'now one waits, now the other',
-    little: 'hardly a wait',
+    little: 'on average, hardly a wait',
     at: { road: 'the road, stopped {much}', room: 'waiting room', adders: 'adders, idle {much}', out: '{much} sums a beat' },
     near: { road: '{much} stopped', room: 'waiting', adders: '{much} idle', out: '{much} sums' }
   },

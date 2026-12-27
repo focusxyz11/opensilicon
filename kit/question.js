@@ -146,7 +146,7 @@ export function createQuestion(host, { onPlace, onBack, onAll = null, layer, vis
     if (!root.classList.contains('on')) { root.classList.add('on'); root.focus({ preventScroll: true }); }
     way ??= ends();
     const { from, open, at: lies } = way, k = 1 - p;
-    title.style.transform = from ? `translate(${(mix(open[0], from[0], k) - lies[0]).toFixed(2)}px, ${(mix(open[1], from[1], k) - lies[1]).toFixed(2)}px) scale(${mix(1, from[2], k).toFixed(4)})` : '';
+    title.style.transform = from && k ? `translate(${(mix(open[0], from[0], k) - lies[0]).toFixed(2)}px, ${(mix(open[1], from[1], k) - lies[1]).toFixed(2)}px) scale(${mix(1, from[2], k).toFixed(4)})` : '';
     title.style.opacity = from ? '' : ramp(0.4, 0.85, p).toFixed(3);
     root.style.setProperty('--open', ramp(0.5, 0.9, p).toFixed(3));    // the picture first, and what is said under it once the layer is past
     root.style.setProperty('--said-too', ramp(0.8, 1, p).toFixed(3));

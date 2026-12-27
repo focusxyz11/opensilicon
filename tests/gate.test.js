@@ -4,8 +4,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { wiring, profileAt, view, HOLDS } from '../places/gate/index.js';
+import { wiring, profileAt, view, HOLDS, SWITCHES } from '../places/gate/index.js';
+import { crossing } from '../places/clear/index.js';
 import { createHand } from '../places/gate/hand.js';
+import { createStand, STANDS } from '../places/wires/stand.js';
 import { FOV } from '../kit/stage.js';
 import * as THREE from '../kit/vendor/three.min.js';
 import { createCharge, reads, FULL, EMPTY, GROUND, NS, N1, N2, OUT } from '../places/gate/charge.js';
@@ -92,4 +94,30 @@ test('on a wide page, a low one and a phone the cell, its two rails and the idea
     if (what !== 'idea') assert.ok(wide > (room[2] - room[0]) * 0.48, `${size} at ${level}: the cell is ${wide.toFixed(0)} wide, and is lost in its room`);   // the lower the room, the lower the eye
   }
   assert.equal(place.update({ zoom, level: 0, into: 1, set: { supply: 1.05 } }), null, 'at true size the way holds the camera');
+});
+
+test('on a phone, and on the plate of a page that is read, the piece of wiring and the switch stand whole, and as large as they can', () => {
+  const stand = createStand({ THREE });
+  for (const [size, room, small, away] of [[[390, 780], [36, 142, 372, 436], true, 0], [[360, 640], [36, 142, 342, 330], true, 0], [[390, 780], [12, 8, 378, 272], true, 1], [[1280, 800], [53, 93, 585, 747], false, 1]]) for (const { at: zoom, points, air } of STANDS) {
+    const unit = Math.min(size[1] / 1.12, size[0] / 1.624), c = stand.update({ zoom, small, away, size, room, unit }), camera = new THREE.PerspectiveCamera(FOV, size[0] / size[1], 1, 1e6), d = c.span / (2 * Math.tan(FOV * Math.PI / 360)) * 1.12 * Math.max(1, 1.45 / camera.aspect);
+    assert.equal(c.by, 1);
+    camera.position.set(c.center[0] + d * Math.cos(c.tilt) * Math.sin(c.turn), c.center[1] + d * Math.sin(c.tilt), c.center[2] + d * Math.cos(c.tilt) * Math.cos(c.turn));
+    camera.lookAt(...c.center); camera.updateMatrixWorld();
+    const seen = points.map(p => { const v = new THREE.Vector3(...p).project(camera); return [(v.x / 2 + 0.5 + c.aside[0]) * size[0], (0.5 - v.y / 2 + c.aside[1]) * size[1]]; }), wide = Math.max(...seen.map(p => p[0])) - Math.min(...seen.map(p => p[0])), high = Math.max(...seen.map(p => p[1])) - Math.min(...seen.map(p => p[1]));
+    for (const [x, y] of seen) assert.ok(x > room[0] - 2 && x < room[2] + 2 && y > room[1] - 2 && y < room[3] + 2, `${size} at ${zoom}: ${x.toFixed(0)}, ${y.toFixed(0)}`);
+    assert.ok(wide > (room[2] - room[0]) * 0.9 || high > (room[3] - room[1] - air[0] - air[1]) * 0.9, `${size} at ${zoom}: it is smaller than it could be`);
+  }
+  assert.equal(stand.update({ zoom: STANDS[0].at, small: false, away: 0 }), null, 'on a wide page the way holds the camera');
+});
+
+test('at true size its four switches are open to the eye between the wires, the one that is gone into most of all', () => {
+  const { tilt, turn } = view.frames.real, to = [Math.cos(tilt) * Math.sin(turn), Math.sin(tilt), Math.cos(tilt) * Math.cos(turn)], wires = wiring().copper;
+  const hidden = p => wires.some(b => { let t0 = 0, t1 = Infinity; for (const k of [0, 1, 2]) { const a = (b[k * 2] - p[k]) / to[k], c = (b[k * 2 + 1] - p[k]) / to[k]; t0 = Math.max(t0, Math.min(a, c)); t1 = Math.min(t1, Math.max(a, c)); } return t0 < t1; });
+  const open = SWITCHES.map(at => { const [x0, x1, , y, z0, z1] = crossing(at), n = 20; let seen = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (!hidden([x0 + (x1 - x0) * (i + 0.5) / n, y, z0 + (z1 - z0) * (j + 0.5) / n])) seen++; return seen / n ** 2; });
+  assert.equal(open.length, 4); assert.ok(open.every(v => v > 0.5), `they show ${open.map(v => v.toFixed(2))}`);
+});
+
+test('at true size both inputs are off, so what the wires say is what the gate says: its output is on', () => {
+  const c = createCharge({}); for (let i = 0; i < 240; i++) c.step(1 / 60, [0, 0], 1);
+  assert.equal(reads(c.level()), '1'); const [x0, , , , z0] = wiring().copper[4]; assert.ok(x0 > 0 && z0 > 0, 'and the fifth wire is the output, off to the right');
 });

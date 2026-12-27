@@ -8,9 +8,9 @@ export default {
   keeps: 'What each layer would show, and what each repair would do, by the law that judges every machine here.',
   look: {
     mind: { do: 'Ask it the same thing twice', fine: 'The same question, and the same answer.' },
-    machine: { do: 'Look at its air and its power', fine: 'All {supplies} supplies are on, and the air goes out {out} warmer than it came in.' },
+    machine: { do: 'Look at its air and its power', fine: 'All {supplies} supplies are on, and the air goes out {out} warmer, as always.' },
     package: { do: 'See what it draws', fine: '{watts}, as on any other day. And its memory holds what was learned.' },
-    chip: { do: 'Feel how warm it is', fine: '{warm}, and at its full pace.' },
+    chip: { do: 'Feel how warm it is', fine: '{warm}, as always, and at its full pace.' },
     blocks: { do: 'Give every adder a sum you know', fine: 'All of them are right.' },
     gate: { do: 'Time the gates', fine: 'All of them are in time.' },
     switch: { do: 'See when the switches open', fine: 'All of them open together.' },
@@ -29,10 +29,10 @@ export default {
   coarse: {
     comes: 'The boy without a voice talks faster than ever, and some of his words come out strange.', take: 'Look into it', want: 'the right words',
     has: 'The boy says what he means again.', thanks: 'A little slower, and every word is his own.',
-    met: 'Every number is as long as it was. The words are right again, and they take longer.', why: 'But what had made it so quick?',
+    met: 'Its numbers are no longer cut short. The words are right again, and take longer.', why: 'But what had made it so quick?',
     guess: 'That this mind goes wrong as often as another one of about its size did, when its numbers were cut to a quarter. The strange word is drawn more often than it comes.',
     mind: { says: 'The same question, and the same answer, with the same strange word in it.', note: 'same mistake twice' },
-    package: { says: '{watts}, {less} less than usual. What it has learned takes only {fills} of its old room.', note: '{less} less' }
+    package: { says: '{watts}, {less} less than usual. What it has learned takes only {fills} of its old room.', note: 'holds too little' }
   },
   alarm: {
     comes: "The farmer's machine watches her river. Last night it called her out for a flood, and the river was low.", take: 'Look into it', want: 'a call only at a flood', never: 'and one at every flood',

@@ -17,13 +17,13 @@ export function createThings(stage, kit, group) {
     const lay = layoutOf(small), own = new THREE.Group(), b = createBuilder(stage, kit, own, PALE), [x0, x1, z0, z1] = lay.table, [s0, s1, s2, s3] = lay.strip;
     group.add(own);
     const top = round([x1 - x0, TOP, z1 - z0], 0.55, PALE.table); own.add(top); top.position.set((x0 + x1) / 2, TOP / 2, (z0 + z1) / 2); top.castShadow = false;
-    b.add('groove', s0 - 0.6, s1 + 0.6, TOP - 0.5, TOP + 0.05, s2 - 0.6, s3 + 0.6);
+    const lies = b.add('groove', s0 - 0.6, s1 + 0.6, TOP - 0.5, TOP + 0.05, s2 - 0.6, s3 + 0.6);
     for (let i = 0; i <= BACK; i++) { const [x, z] = lay.at(i); b.add('slot', x - TILE[0] / 2 - 0.25, x + TILE[0] / 2 + 0.25, TOP - 0.5, TOP + 0.04, z - TILE[2] / 2 - 0.25, z + TILE[2] / 2 + 0.25); }
     /* a way from the word that asks down into the strip: what it found goes through here */
     const [lx, lz] = lay.at(LAST), flow = b.add('groove', lx - 1.3, lx + 1.3, TOP - 0.5, TOP + 0.05, lz + TILE[2] / 2, s2 - 0.5), runs = b.add('moves'), finer = b.add('memory');
     const pieces = WORDS.map(() => b.add('piece'));
     b.done();
-    return { lay, own, b, pieces, runs, finer, way: b.box(flow) };
+    return { lay, own, b, lies, pieces, runs, finer, way: b.box(flow) };
   });
   const tiles = Array.from({ length: BACK + 1 }, () => { const m = round(TILE, 0.8, tone.word); m.geometry.translate(0, TILE[1] / 2, 0); return m; });
   const disc = new THREE.CylinderGeometry(1.75, 1.95, 0.5, 40), pegs = Array.from({ length: BACK }, (_, i) => { const m = new THREE.Mesh(disc, new THREE.MeshStandardMaterial({ color: i === LAST ? TONES.work : PALE.peg, roughness: 0.85 })); m.castShadow = m.receiveShadow = true; group.add(m); return m; });

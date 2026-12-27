@@ -78,6 +78,17 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
     root.classList.remove('tight'); fresh = 2;
   }
   const spare = () => { return [...[...inside.querySelectorAll('.also')].reverse(), ...(linksOf(now.address, now.id).asks ? [] : inside.querySelectorAll('.asks-big')), ...inside.querySelectorAll('.guessed')]; };
+  /* where there is more of it than the column shows, the column ends in the middle of a line: so it is plain that it goes on, and nothing has to say it. What the hand can do is never cut where all of it can be seen */
+  function ends() {
+    if (!now || root.scrollTop > 1) return;
+    root.style.marginBottom = '';
+    if (root.scrollHeight <= root.clientHeight + 2) return;
+    const foot = inside.querySelector('.closer-foot'), at = foot.getBoundingClientRect().top - 5, words = document.createTreeWalker(inside, NodeFilter.SHOW_TEXT), r = document.createRange();
+    let mid = -Infinity, whose = null;
+    while (words.nextNode()) if (!foot.contains(words.currentNode)) { r.selectNodeContents(words.currentNode); for (const b of r.getClientRects()) { const y = (b.top + b.bottom) / 2; if (y <= at && y > mid) { mid = y; whose = words.currentNode.parentElement; } } }
+    if (at - mid < 60 && !(whose.closest('.try, .do, h2')?.getBoundingClientRect().bottom <= at + 5)) root.style.marginBottom = `${Math.round(at - mid)}px`;
+  }
+  new ResizeObserver(ends).observe(root);
   return {
     root,
     /* the thing that stands forward: { address, id, key, fill, act, asks, visit }, or null. Its words change with a short fade */
@@ -100,7 +111,7 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
       /* where the column is too short for all of it, what can be done without is left out, one after the other: where else to meet it, the question that stands over the picture anyway, and the
          guess, which the picture's own words mark too. A question that this thing raises itself never goes */
       if (now && fresh && near > 0.5 && !--fresh && host.clientWidth > 900) root.classList.toggle('tight', root.scrollHeight > root.clientHeight + 2);
-      if (now && !fresh && fits !== inside.firstChild && near > 0.5 && host.clientWidth > 900 && (fits = inside.firstChild)) for (const e of spare()) { if (root.scrollHeight <= root.clientHeight + 2) break; e.remove(); }
+      if (now && !fresh && fits !== inside.firstChild && near > 0.5) { fits = inside.firstChild; root.style.marginBottom = ''; if (host.clientWidth > 900) for (const e of spare()) { if (root.scrollHeight <= root.clientHeight + 2) break; e.remove(); } ends(); }
       if (doing && now?.act?.says) { const t = now.act.says(); if (doing.textContent !== t) { doing.textContent = t; tries?.classList.toggle('can', t === first); } }   // it may have been done by hand meanwhile
       const v = Math.max(0, near * 2.2 - 1.2).toFixed(3); if (root.style.opacity !== v) { root.style.opacity = v; root.style.visibility = v > 0 ? 'visible' : 'hidden'; }
       if (taking && v > 0.5) { taking = false; inside.querySelector('.ref, button')?.focus({ preventScroll: true }); }

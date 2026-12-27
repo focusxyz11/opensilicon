@@ -28,6 +28,11 @@ export default {
     without: 'By itself, silicon hardly carries a current.',
     guess: 'Which kind it is, and where it sits.'
   },
+  cell: {
+    is: 'The smallest cube that shows how a crystal of [[silicon]] is built: an atom at each corner, one in the middle of each side, four more inside. What lies on a side or a corner is shared with the cubes beside it, so eight atoms are its own.',
+    size: '{cell} along each edge. The sheet in the switch is {cells} of them thick.',
+    without: 'It is only a way to count. No box is there.'
+  },
   three: {
     is: 'An atom with only three electrons to join with, boron perhaps. One of its bonds is short of an electron, and that is [[a hole|hole]].',
     without: 'Chips would have only one kind of switch, and every gate would waste current while it waits.',

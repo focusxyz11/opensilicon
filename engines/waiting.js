@@ -8,7 +8,7 @@
 import { mulberry } from './copies.js';
 
 export const MOST = 6, ROOM = 12, ROWS = 2, BEATS = 4000;
-const SEEN = 6;   // rows of the road that are followed ahead
+const SEEN = 6;   // pairs of each lane that are followed, counted from the door
 const GUST = 8;   // rows of a gust, and of the lull that comes before or after it
 
 const roll = (a, b) => mulberry(a * 7919 + b * 104729 + 17)();
@@ -41,16 +41,26 @@ export function beat(was, lanes, adders, pace = 1) {
   }
   return { row, passed, seats, came, taken, done, left, stopped };
 }
-/* where every pair is when `u` of a beat has gone by, 0 to 1: { lane, ahead } on the road, so many rows from the door, those
-   in sight; { lane, seat, since } come in, since so much of a beat; { seat } waiting; { seat, by, since } taken */
+/* where every pair is when `u` of a beat has gone by, 0 to 1: { lane, row, ahead } on the road, so many rows from the door, the
+   next few of each lane; { lane, seat, since } come in, since so much of a beat; { seat } waiting; { seat, by, since } taken */
 export function pairs(was, now, u, lanes) {
   const road = was.row + Math.min(now.row - was.row, u * ROWS), out = now.taken.map(q => ({ ...q, since: u })), since = c => u - (c.row - was.row) / ROWS;
-  for (const lane of lanes) for (let row = was.row; row < road + SEEN; row++) {
+  for (const lane of lanes) for (let row = was.row, n = 0; n < SEEN; row++) {
     const c = now.came.find(q => q.lane === lane && q.row === row);
-    if (stands(lane, row) && !(row === was.row && was.passed.includes(lane)) && !(c && since(c) >= 0)) out.push({ lane, ahead: row - road });
+    if (stands(lane, row) && !(row === was.row && was.passed.includes(lane)) && !(c && since(c) >= 0)) { out.push({ lane, row, ahead: row - road }); n++; }
   }
   for (const seat of now.seats) { const c = now.came.find(q => q.seat === seat); if (!c) out.push({ seat }); else if (since(c) >= 0) out.push({ lane: c.lane, seat, since: since(c) }); }
   return out;
+}
+/* from which row on, of the next few hundred, the first pairs of these lanes come closest behind each other */
+export function closest(from, lanes, pairs = 4) {
+  let best = from, least = Infinity;
+  for (let row = from; row < from + 300; row++) {
+    let long = 0;
+    for (const lane of lanes) for (let r = row, n = 0; n < pairs && long < least; r++) if (stands(lane, r)) { long += r - row; n++; }
+    if (long < least) { least = long; best = row; }
+  }
+  return best;
 }
 /* the whole course, beat by beat */
 export function course(come, adders, pace = 1, beats = BEATS) {

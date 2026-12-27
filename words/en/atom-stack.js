@@ -1,7 +1,7 @@
 /* What the plate of the Atom says, in English: a part of words/en/atom.js, by itself so that it can be read by itself */
 export default {
   name: 'Guests in the silicon',
-  lead: 'Every atom holds four others. One guest sets an electron free.',
+  lead: 'A guest gives an electron, or takes one.',
   body: [
     'In a full row at the cinema nobody can move. Take one person out, and the others can shift along, seat by seat. Send in one too many, and that one walks about.',
     'Pure [[silicon]] is such a full row: every electron is busy between two atoms, so it hardly carries a current. Put in [[a guest|other]] with five electrons to share, not four, and the fifth wanders off. Put in [[one with three|three]], and a seat is empty. Now a current can run. A switch needs just that: stuff that carries, beside stuff that does not.',
