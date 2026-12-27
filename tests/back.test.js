@@ -1,12 +1,13 @@
 /* There and back between a layer as it works and the same layer as it is made (kit/ways.js), and what the total review found in the
    factory (#132). In a real browser; where there is none it is skipped. Nothing is drawn, so it is quick */
 
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
 
 const browser = await open().catch(() => null);
+after(() => browser?.close());
 
 test('from inside a layer to how it is made, and back to where one stood; the page there is that layer’s; no button is empty; the handle goes with the picture', { skip: browser ? false : 'no browser here' }, async () => {
   const server = await serve(), page = await browser.newPage({ viewport: { width: 1000, height: 480 } }), errors = [];
@@ -70,5 +71,26 @@ test('out through a question and back: its way home names the layer it was met a
     await page.goBack(); await asked();
     assert.equal(await home(), was);
     assert.deepEqual(errors, []);
-  } finally { await page.close(); await browser.close(); server.close(); }
+  } finally { await page.close(); server.close(); }
+});
+
+/* what the third total review found (#132, 26 December): each was a page that stood still or a link that said something else, though every part of it was right by itself */
+test('no thing leads to a place without a name; a machine with borrowed contacts goes on being drawn; a link carries the machine that is seen', { skip: browser ? false : 'no browser here' }, async () => {
+  const server = await serve(), base = server.url.split('#')[0], context = await browser.newContext({ viewport: { width: 1000, height: 640 } }), page = await context.newPage(), errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  const until = (f, a) => page.waitForFunction(f, a, { timeout: 90000 }), goesOn = async w => { const n = await page.evaluate(w => window[w].frames, w); await until(([w, n]) => window[w].frames > n + 5, [w, n]); };
+  try {
+    /* the factory: every way on of every thing says where it leads, and the one that stood still opens */
+    await page.goto(`${base}fab/#join-memory.memory`); await until(() => window.__fab?.ready); await goesOn('__fab'); await until(() => document.querySelector('.acts'));
+    const ways = await page.evaluate(() => window.__fab.ways()); assert.ok(ways.length > 60); assert.deepEqual(ways.filter(w => !w.name?.trim() || /[{}]/.test(w.name)), []);
+    /* beside a brain: contacts borrowed, then on to the next layer */
+    await page.goto(`${base}brain/#blocks~fold`); await until(() => window.__brain?.ready && window.__brain.frames > 5); await page.evaluate(() => window.__brain.take(['fold', 'contact'])); await goesOn('__brain');
+    await page.evaluate(() => window.__brain.be('gate')); await goesOn('__brain'); await until(() => location.hash.startsWith('#gate'));
+    /* a machine that was sent, changed at the Block, and sent on: who opens the link gets the one that was seen */
+    await page.goto(`${base}?made=own-544-14-4&for=library#stack-beneath`); await until(() => window.__lab?.ready && !document.querySelector('.needs').hidden);
+    await page.evaluate(() => { window.sent = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => void window.sent.push(t) }, configurable: true }); window.__lab.pull('ways', 256); }); await goesOn('__lab');
+    await until(() => [...document.querySelectorAll('.needs button')].some(b => b.dataset.does === 'send' && b.getClientRects().length)); await page.evaluate(() => document.querySelector('.needs [data-does=send]').click()); await until(() => window.sent.length);
+    assert.match(await page.evaluate(() => window.sent[0]), /made=own-256-14-4&for=library/);
+  } finally { await context.close(); server.close(); }
+  assert.deepEqual(errors, []);
 });

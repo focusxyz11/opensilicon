@@ -165,7 +165,7 @@ function watch(h) { const i = stepOf(h), from = wayNow().begins[i] + 0.0004; run
 /* the name of a thing, of a step, and the way to another place: in this picture time goes there; from the picture of the chip into the factory the view goes over */
 const nameOfThing = (room, id) => W.things[room][id].name ?? W.line.kinds[id]?.name ?? say(`line.houses.${id}`);
 const asks = createAsks(frame, { world, still: still(), called: () => say('closer.back'), room: () => (page.isOpen() ? plateAt(W0, H0, 1, 0) : openNow() ? besideIt(H0 - 104) : [0, 0, W0, H0]), onPlace: toLab });
-const nameOfStep = (room, h) => { const m = h.match(/^wire-(\w+)-\d$/); return room !== 'spot' ? say(`${room}.steps.${h}.name`, { k: FILL.drawings }) : m ? say(`loops.${m[1]}.name`) : say(`steps.${h}.name`); };
+const nameOfStep = (room, h) => { const m = h.match(/^wire-(\w+)-\d$/); return room === 'adds' && h === 'works' ? say('adds.where') : room !== 'spot' ? say(`${room}.steps.${h}.name`, { k: FILL.drawings }) : m ? say(`loops.${m[1]}.name`) : say(`steps.${h}.name`); };
 function wayTo(to) {
   if (!to.startsWith('#')) return { name: word(`${to.split('/')[0]}.rail`), small: say('closer.works'), on: () => toLab(to) };
   const { room, step, id } = partsOf(to);
@@ -832,4 +832,4 @@ const loop = ms => { draw(ms); requestAnimationFrame(loop); };
 /* the first picture at once, for the page that is left turns into this one */
 if (came.near) { draw(performance.now()); draw(performance.now()); }
 requestAnimationFrame(loop);
-window.__fab = { ready: true, stage, adds: scenes.adds, page, readHere, look, leave, watch, hitAt, get near() { return nearNow(); }, get open() { return openNow(); }, get things() { return thingsNow(); }, line: redo, project: (...p) => stage.project(...p), dials, be, go, open, add, get frames() { return frames; }, get forward() { return pickedNow; }, pick, build, enter, scene: (id, t) => { enter(layerOf(id), true); dials.jump('t', t); }, at: (i, p) => { enter(layerOf('switch'), true); opening = false; dials.jump('t', Math.min(1, BEGINS[i] + ((BEGINS[i + 1] ?? 1) - BEGINS[i]) * p)); }, pile, STEPS };
+window.__fab = { ready: true, ways: () => Object.entries(THINGS).flatMap(([room, all]) => Object.entries(all).flatMap(([id, t]) => t.ways.map(to => ({ at: `${room}.${id}`, to, name: wayTo(to).name })))), stage, adds: scenes.adds, page, readHere, look, leave, watch, hitAt, get near() { return nearNow(); }, get open() { return openNow(); }, get things() { return thingsNow(); }, line: redo, project: (...p) => stage.project(...p), dials, be, go, open, add, get frames() { return frames; }, get forward() { return pickedNow; }, pick, build, enter, scene: (id, t) => { enter(layerOf(id), true); dials.jump('t', t); }, at: (i, p) => { enter(layerOf('switch'), true); opening = false; dials.jump('t', Math.min(1, BEGINS[i] + ((BEGINS[i + 1] ?? 1) - BEGINS[i]) * p)); }, pile, STEPS };

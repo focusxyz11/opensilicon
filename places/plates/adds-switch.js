@@ -9,7 +9,7 @@ import { runEngine } from '../../engines/contract.js';
    little through, and takes its time. Cut open in front, as today's is. The way and the skin are as the hand has made them (set.reach, set.glass,
    lab/sliders.js), the way pressed together so that all of it fits; a skin that has given way is torn, and the gate does nothing more */
 export function switch_(stage, group, b) {
-  const y = 0.9, flat = y + 5.4, back = -15, front = 15, cut = 1.5, now = { long: 13.5, skin: 1.9 }, { reach, glass } = PULL, wants = ({ reach: w = reach.start, glass: g = glass.start } = {}) => ({ long: 13.5 + (w - reach.start) * 0.2, skin: 1.9 * g / glass.start });
+  const y = 0.9, flat = y + 5.4, back = -15, front = 15, cut = 1.5, now = { long: 13.5, skin: 1.9 }, { reach, glass } = PULL, made = ({ reach: w = reach.start, glass: g = glass.start } = {}) => ({ reach: w, glass: g }), wants = ({ reach: w, glass: g }) => ({ long: 13.5 + (w - reach.start) * 0.2, skin: 1.9 * g / glass.start });
   /* all that the way and the skin move: the silicon between, the two ends, the walls, the skin, the gate */
   const shape = ({ long, skin }, top = flat + skin + 6.6) => [[-long, long, y, flat, back, front], ...[-1, 1].flatMap(s => [[s < 0 ? -39 : long, s < 0 ? -long : 39, y, flat, back, front], [s < 0 ? -long - 3.4 : long, s < 0 ? -long : long + 3.4, flat, top, back - 1, cut]]), [-long, long, flat, flat + skin, back - 1, cut + 2.4], [-long, long, flat + skin, top, back - 1, cut]];
   b.add('silicon', -49, 49, 0, y, -21, 21);
@@ -24,7 +24,7 @@ export function switch_(stage, group, b) {
   const atoms = () => [-now.long, now.long, y, flat + 0.1, cut + 2.4, front];
   return {
     update(t, { dt = 0, still, set }) {
-      const to = wants(set), k = still ? 1 : 1 - Math.exp(-dt / 0.09), torn = set && !runEngine(hurry, { glass: set.glass, reach: set.reach }).passes && set.glass < glass.start;
+      const is = made(set), to = wants(is), k = still ? 1 : 1 - Math.exp(-dt / 0.09), torn = !runEngine(hurry, is).passes && is.glass < glass.start;
       if (to.long !== now.long || to.skin !== now.skin) { for (const s of ['long', 'skin']) now[s] = Math.abs(to[s] - now[s]) < 0.01 ? to[s] : mix(now[s], to[s], k); shape(now).forEach((q, i) => b.set(parts[i], q)); }
       b.tint(skin_, torn ? 'warm' : 'oxide');
       const want = !torn && (t / 5.2) % 1 < 0.7 ? 1 : 0;

@@ -99,6 +99,7 @@ export default {
     more: 'Twice as many ways',
     redesign: 'Redesign your line',
     watch: 'Watch it being made',
+    where: 'Where the adders are made',
     memory: { name: 'Adders made with the memory', lead: "Its factory makes slow [[adders]], and for every answer they read the [[memory]] again." },
     old: { name: 'Adders from an old line', lead: 'On a [[chip of their own|silicon]] they are quicker, and share its room with the [[controls|doors]].' },
     own: { name: 'Adders from your line', lead: 'The finest [[adders]], right under the [[memory]]. What is read once serves every answer.' },

@@ -65,8 +65,8 @@ export default {
   },
   made: {
     yours: 'Yours: {line}, {ways} down.', lent: 'Sent to you: {line}, {ways} down.', other: 'Changed: {line}, {ways} down.',
-    finest: 'the finest line', old: 'an old line', ways: '{n} ways', one: 'one answer', many: '{n} answers', high: '{n} pieces high',
-    back: 'Back to {back}', link: 'Copy a link', copied: 'Link copied', above: 'It is in the address bar'
+    finest: 'the finest line', old: 'an old line', ways: '{n} ways',
+    back: 'As it was sent', link: 'Copy a link', copied: 'Link copied', above: 'It is in the address bar'
   },
   facts: {
     'ibm-2nm-nanosheet': "IBM's 2 nm nanosheet transistor, in cross-section",

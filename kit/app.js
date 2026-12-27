@@ -170,7 +170,7 @@ function pull(k, v) {
 const takesNow = (id, m, as) => (!m && changed().includes(id) ? takesOf(id, 'today', numbers, 'changed') : takesOf(id, MACHINES[m].id, numbers, as));   // as `alone`, at the layer itself
 /* the address that brings the visitor's machine, as it is asked for now, to somebody else; and what came that way, as it came */
 const linkTo = e => { const to = new URL(location.href); to.search = `?made=${written(e)}${need.taken ? `&for=${need.who}` : ''}`; to.hash = hashOf(`whole/stack~${MACHINES[BENEATH].id}`); return to.href; };
-const asItCame = () => { const { lent, ways, own } = experiment(); lendAgain(lent); if (need.taken) keepNeed(need); if (lent.ways !== ways || lent.own !== own) return location.reload(); pull('answers', lent.answers); pull('high', lent.high); };
+const asItCame = () => { const { lent, ways, own } = experiment(); lendAgain(lent); if (need.taken) keepNeed(need); if (lent.ways !== ways || lent.own !== own) return location.reload(); pull('ways', lent.ways); pull('answers', lent.answers); pull('high', lent.high); };
 /* what the visitor's machine is: two of its changes by name, and how many more */
 function yoursAs() {
   const all = moved().map(k => word(`lab.why.your.${k}`, { [k]: PULL[k].show(set[k]) }));
@@ -994,7 +994,7 @@ function tick(now) {
   const comes = asksIn(which) && up > 0.5, building = wrong_ || (comes && need.taken), served = building && !wrong_ ? servedAt(which) : null, didTell = move?.why && !lawless && waits[move.made].limit !== 'dies' && !(whole && building) ? move.why : null;
   const calling = whole && comes && !building;   // somebody has come and asks: nothing else is offered or dared beside it
   if (served?.met && settled_ && visit.helped.at(-1) !== need.who) { visit.helped = again(visit.helped, need.who); save(visit); }
-  const yours_ = which === BENEATH ? { ways: PULL.ways.start, own: 1, ...experiment(), answers: set.answers, high: set.high } : null;
+  const yours_ = which === BENEATH ? { own: 1, ...experiment(), ways: set.ways, answers: set.answers, high: set.high } : null;
   const brings = ill && !ill.left && !need.taken && (wrong_ || (whole && comes && !didTell)) ? { who: caller(), wrong: ill.id, fresh: wrong_ && !ill.seen.length, ...(wrong_ && complaint(ill.id, ill.tried)) } : null;
   words.probe(wrong_ && !whole ? readingAt(c.place) : null);
   words.need(brings ? (whole ? brings : null) : whole && comes && (building || !didTell) ? { who: need.who, ...served, ...(building && { sent: !!need.sent, link: yours_ }) } : null, brings ? (!whole && settled_ ? brings : null) : !whole && building && settled_ ? { who: need.who, ...served } : null);
@@ -1006,7 +1006,7 @@ function tick(now) {
   const mine_ = !!which || moved().includes(sliderAt(c.address));   // here stands the slider that changed it, so here it can be put back, inside too
   words.trouble(wrong_ ? null : mine_ || up > 0.5 || here_.layer === problem || changed().includes(c.place) ? { changed: !which && changed().includes(c.place), still: !which && !whole && changed().includes(c.place) && troubleAt(0, untouched.limit) === LAYERS[problem].id, here: !whole && here_.layer === problem, many: !whole && !need.taken && sliderAt(c.address) !== 'answers' && set.answers > 1 ? set.answers : null, layer: word(`${LAYERS[problem].id}.rail`), why: word(`${which ? MACHINES[which].id : 'lab.frame'}.${limit}`), rule: up > 0.5 && ruleOf(limit) && word(`lab.without.ask.${ruleOf(limit)}`), wanted: lawless ? null : wantedAt(which, set.answers, limit, changeIn(which)), gone: lawless && { is: word(`lab.without.${lawless}`), kind: word(`lab.without.kind.${lawless}`) }, whole, home: mine_, ...(up > 0.5 || which || changed().includes(c.place) ? answerTo(which, limit, whole || here_.layer === problem, calling) : { other: null }) } : null);
   { if (settled_ && firstAt !== null) firstAt = firstAt === undefined || firstAt === c.address ? c.address : null;
-    const { ways, own = 1, lent } = (whole ? !building : up > 0.5 && firstAt !== null) && which === BENEATH ? experiment() : {}; words.experiment(ways ? { own, ways, answers: set.answers, high: set.high, lent } : null); }
+    const { ways, own = 1, lent } = (whole ? !building : up > 0.5 && firstAt !== null) && which === BENEATH ? experiment() : {}; words.experiment(ways ? { own, ways: set.ways, answers: set.answers, high: set.high, lent } : null); }
 
   /* stay at a place a little, and the browser keeps that you have been there */
   const settled = up > 0.5 ? up === 1 && (open === 0 || open === 1) && Number.isInteger(deep) && V('made') === aim.made && !V('swap') : up === 0 && zoom === aim.zoom && Number.isInteger(level) && V('made') === aim.made && !V('swap');
