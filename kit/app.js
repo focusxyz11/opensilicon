@@ -699,9 +699,10 @@ function hang(H, stands) {
 }
 function roomFor(open, { read, ask, plate: cut, sight }) {
   const [W, H] = size, place = foundAt && V('made') !== aim.made ? foundAt : `${here().address}|${W}|${H}`;
-  if (open > 0.5) hang(H, place === foundAt && stay > 0.5);
+  const stands = place === foundAt && stay > 0.5 && read < 0.02;   // on a phone the page takes the room of the slider: what gave way to it comes back with the picture
+  if (open > 0.5) hang(H, stands);
   const foot = lying() ? H - 58 : caption.getBoundingClientRect().top;   // a phone that lies on its side has the picture at the left and all words at the right (kit/style.css)
-  if (!(open === 0 && place === foundAt && !caption.querySelector('.did').hidden)) lowest_ = place === foundAt && stay > 0.5 ? Math.min(lowest_, foot) : foot;   // at the whole stack what a move did is said in the place of other words, and the pile stays; in the first moments the words of the place before may still stand there
+  if (!(open === 0 && place === foundAt && !caption.querySelector('.did').hidden)) lowest_ = stands ? Math.min(lowest_, foot) : foot;   // at the whole stack what a move did is said in the place of other words, and the pile stays; in the first moments the words of the place before may still stand there
   foundAt = place;
   floor = floor ? floor + (lowest_ - floor) * (gives ?? 0.12) : lowest_;
   if (gives) gives = 0;

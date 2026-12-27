@@ -12,6 +12,8 @@ export const STEP = 11, TILE = [9.7, 1.9, 7.4], TOP = 1.15, FOOT = 6.6, DEEP = 1
    ball where it waits; table [x0, x1, z0, z1]; high: how high the looks go */
 const wide = { small: false, at: i => [(i - 4) * STEP, 0], strip: [-49, 36.5, 9.4, 16.6], ball: [44, 13], table: [-52, 52, -10.4, 19.6], high: 17.5, tilt: 0.92 };
 const narrow = { small: true, at: i => (i < 5 ? [(i - 2) * STEP, -18.6] : [(i - 6.5) * STEP, 0]), strip: [-27, 15.4, 9.4, 17], ball: [21.7, 13.2], table: [-28.4, 28.4, -24, 19.4], high: 1, tilt: 1.3 };
+/* where the strip begins once it is looked at closely: it draws together, so that the thin pieces at its far end are not lost under the list of layers */
+export const DRAWN = -26;
 export const layoutOf = small => (small ? narrow : wide);
 /* behind its word; but on a phone the older half's lie before them, so that all looks run between the two rows and cross no word */
 const before = (lay, i) => lay.small && i < 5;

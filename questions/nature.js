@@ -34,7 +34,7 @@ export default {
   input: (u, v) => { const s = H.state(u, v), one = oneAt(s.turn); s.mid = midOf(s.rule, one, s.from, s.mid); return { rule: s.rule, row: s.row, cell: (s.mid + s.off + CELLS) % CELLS, one, from: s.from }; },
   read: (o, say, i) => ({ reads: [[whole(o.values.rows), 'rows'], [whole(changed(o.apart)), changed(o.apart) === 1 ? 'one' : 'apart']], score: i.rule, said: whole(i.rule) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { P, B, lab } = g, wide = B.w > 560, top = B.y + 58, low = B.y + B.h - 4, broad = wide ? 616 : B.w - 42, s = wide ? Math.round(clamp((low - top) / 18, 9, 14)) : 9, cols = Math.min(CELLS, Math.floor(broad / s)), rows = Math.min(SHOWN, Math.floor((low - top) / s)), skip = h.s.mid - (cols >> 1) + CELLS, x0 = B.x + (wide ? (B.w - cols * s) / 2 : 0);
+    const { P, B, lab } = g, wide = B.w > 560, top = B.y + (wide ? 58 : 68), low = B.y + B.h - 4, broad = wide ? 616 : B.w - 42, s = wide ? Math.round(clamp((low - top) / 18, 9, 14)) : 9, cols = Math.min(CELLS, Math.floor(broad / s)), rows = Math.min(SHOWN, Math.floor((low - top) / s)), skip = h.s.mid - (cols >> 1) + CELLS, x0 = B.x + (wide ? (B.w - cols * s) / 2 : 0);
     foot = rows - 1;
     /* what only repeats goes pale, and what is still new keeps its ink: a rule that settles down is seen to fall quiet */
     const now = performance.now(), dt = (now - last) / 1000, by = late => (dt > 1 ? 1 : 1 - Math.exp(-dt / late)), ink = by(LATE), soon = by(SOON);
@@ -61,11 +61,11 @@ export default {
     h.hold('from', { at: [xl, Y(i.from)], on: [xl - 22, top - 14, 44, end - top + 28], by: [0, (end - top) / 60], to: ([, y], st) => { st.from = Math.round(clamp((y - top) / (end - top), 0, 1) * LIMIT); } });
     g.knob(xl, Y(i.from)); lab(xl + (wide ? 24 : 8), end + 8, say('labels.all', { n: whole(LIMIT) }), 'r');
     /* the whole rule: eight neighbourhoods, and what each becomes; a hand turns that over */
-    const w = Math.min(76, B.w / 8), q = Math.min(12, (w - 7) / 3), x = B.x + (B.w - 8 * w) / 2, r = 20, y = B.y + 18;
+    const w = Math.min(76, B.w / 8), q = Math.min(12, (w - 7) / 3), x = B.x + (B.w - 8 * w) / 2, r = wide ? 20 : Math.min(32, w - 7), y = B.y + 18;
     for (let m = 7; m >= 0; m--) {
       const mid = x + (7.5 - m) * w, on = (o.number >> m) & 1;
       for (let k = 0; k < 3; k++) (m >> (2 - k)) & 1 ? g.box(mid + (k - 1.5) * q, B.y, q - 1.5, q - 1.5, P.quiet) : g.frame(mid + (k - 1.5) * q, B.y, q - 1.5, q - 1.5, P.quiet, 1);
-      const over = h.hold(`result${m}`, { on: [mid - w / 2, B.y - 6, w, 52], at: [mid, y + r / 2], press: st => { st.rule = o.number ^ (1 << m); } });
+      const over = h.hold(`result${m}`, { on: [mid - w / 2, B.y - 6, w, wide ? 52 : 26 + r], at: [mid, y + r / 2], press: st => { st.rule = o.number ^ (1 << m); } });
       if (over) g.box(mid - r / 2 - 4, y - 4, r + 8, r + 8, P.accent, 0.16);
       const ink_ = h.ease(`ink${m}`, on, 0.08);
       g.box(mid - r / 2, y, r, r, P.accent, ink_); g.frame(mid - r / 2, y, r, r, P.accent, 1.8);

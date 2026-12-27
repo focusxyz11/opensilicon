@@ -77,3 +77,15 @@ test('it stands at the Block, and on every page all of it stands clear of the wo
     assert.ok(v.wide > 0.5 * W, `${W}: only ${v.wide.toFixed(0)} wide`);
   }
 });
+
+test('on a phone every digit is as wide as a finger, and the one under it is the one that flips; beside its page it stands in the middle', () => {
+  const a = make(), room = [36, 142, 372, 410], v = view(room, { most: 390, least: 0, middle: 195, unit: 800 }), px = v.span / 800;
+  for (let i = 0; i < 9; i++) a.update({ ...STEP, wide: v.wide, deep: v.deep });
+  a.show(1023, 1, 100); assert.match(said(a), /^255 \+ 1 = 256 · the carry ran through 8 digits/, 'and a carry can still run through all of them');
+  a.show(0, 0, 100); let last = null;
+  const at = (x, z) => a.pick([x, 1e9, z], [0, -1, 0], {})?.act?.digit, one = a.spots().find(s => s.id === 'digit').at, seen = new Map();
+  for (let x = -200; x < 200; x++) { const d = at(v.center[0] + x * px, one[2]); if (d) { seen.set(d[1], (seen.get(d[1]) ?? 0) + 1); assert.ok(last === null || d[1] <= last); last = d[1]; } }
+  assert.equal(seen.size, 8); for (const [i, n] of seen) assert.ok(n >= 26, `digit ${i}: ${n} px`);
+  for (const [W, plate] of [[1440, [55, 90, 509, 850]], [1280, [55, 90, 435, 690]]]) { const v = view(plate, { most: W * 0.635, least: 0, middle: W / 2, unit: 800 }); assert.ok(Math.abs(v.at[0] - (plate[0] + plate[2] + 148) / 2) < 1 && v.wide > 500, `${W}: ${v.at[0]}`); }
+  view([255, 172, 1270, 595], { most: 914, least: 0, middle: 720, unit: 800 });
+});

@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { wiring, profileAt, view, HOLDS } from '../places/gate/index.js';
+import { wiring, profileAt, view, HOLDS, SWITCHES, crossing } from '../places/gate/index.js';
 import { createHand } from '../places/gate/hand.js';
 import { createStand, STANDS } from '../places/wires/stand.js';
 import { FOV } from '../kit/stage.js';
@@ -107,4 +107,11 @@ test('on a phone, and on the plate of a page that is read, the piece of wiring a
     assert.ok(wide > (room[2] - room[0]) * 0.9 || high > (room[3] - room[1] - air[0] - air[1]) * 0.9, `${size} at ${zoom}: it is smaller than it could be`);
   }
   assert.equal(stand.update({ zoom: STANDS[0].at, small: false, away: 0 }), null, 'on a wide page the way holds the camera');
+});
+
+test('at true size its four switches are open to the eye between the wires, the one that is gone into most of all', () => {
+  const { tilt, turn } = view.frames.real, to = [Math.cos(tilt) * Math.sin(turn), Math.sin(tilt), Math.cos(tilt) * Math.cos(turn)], wires = wiring().copper;
+  const hidden = p => wires.some(b => { let t0 = 0, t1 = Infinity; for (const k of [0, 1, 2]) { const a = (b[k * 2] - p[k]) / to[k], c = (b[k * 2 + 1] - p[k]) / to[k]; t0 = Math.max(t0, Math.min(a, c)); t1 = Math.min(t1, Math.max(a, c)); } return t0 < t1; });
+  const open = SWITCHES.map(at => { const [x0, x1, , y, z0, z1] = crossing(at), n = 20; let seen = 0; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (!hidden([x0 + (x1 - x0) * (i + 0.5) / n, y, z0 + (z1 - z0) * (j + 0.5) / n])) seen++; return seen / n ** 2; });
+  assert.equal(open.length, 4); assert.ok(open.every(v => v > 0.5), `they show ${open.map(v => v.toFixed(2))}`);
 });
