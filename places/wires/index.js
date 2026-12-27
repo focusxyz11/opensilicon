@@ -197,7 +197,7 @@ export function createWires(stage, group, kit, half) {
       return { id, name, boxes, at: [-d, y + t, -d], act: past(i), fill: layerSays(i, LAYERS[i].wide), layer: i };
     };
     const top = under(PIECE.top);
-    return [box('supply', 'supply', supplyBoxes(span), { entire: true }), sheet('published', 'thin', under(3)), ...(LAYERS[top].sourced ? [] : [sheet('guessed', 'thick', top)])];
+    return [box('supply', 'supply', supplyBoxes(span), { entire: 1 }), sheet('published', 'thin', under(3)), ...(LAYERS[top].sourced ? [] : [sheet('guessed', 'thick', top)])];
   }
 
   return { update, labels, pick, spots, heat: i => { hot = i; } };
