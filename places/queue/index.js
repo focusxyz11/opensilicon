@@ -15,6 +15,15 @@ const zOf = i => (i - 2.5) * 1.2, ROAD = [-8, -3.2], ROOMS = [-1.1, -2.3], WORK 
 const PALE = { floor: '#dfe4e8', open: '#e8eef4', mark: '#d8dde1', idle: '#bcc0c3' };   // paper, as it looks in this light
 const seatOf = k => [ROOMS[Math.floor(k / MOST)], 0.11, zOf(FROM[k % MOST])];
 
+/* where a picture of the Block stands on the page, this and the adder: in the room [x0, y0, x1, y1] that the words leave it, near `middle`, `most` wide and at
+   least `least`. The narrower, the further apart its rows may stand (tall: at most), for a finger. Gives the camera's span, the middle of
+   the picture on the page (at), and deep, how far apart the rows stand.
+   unit: how many pixels a span is (kit/app.js); flat: how tall it is against its width, as it is seen; broad: how broad */
+export function lay([x0, y0, x1, y1], { most, least, middle, unit }, flat, broad, tall = 1.7) {
+  const high = Math.max(1, y1 - y0), wide = Math.max(least, Math.min(x1 - x0, most, high / (flat * 0.85))), deep = Math.max(0.85, Math.min(mix(tall, 1.7 - 0.58 * smooth(340, 700, wide), smooth(340, 460, wide)), high / (wide * flat)));
+  return { span: broad * unit / wide, wide, deep, at: [wide > x1 - x0 ? (x0 + x1) / 2 : Math.max(x0 + wide / 2, Math.min(x1 - wide / 2, middle)), (y0 + y1) / 2] };
+}
+
 /* how tall it is against its width, as it is seen; and how it lies round that adder, whose board is `bed` [middle x, z, width, depth]:
    n times as large, where its own middle is, and how that board fits. near, deep: how far apart the rows stand, there and here */
 export const FLAT = 0.44, BROAD = 15.8;
