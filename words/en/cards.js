@@ -69,6 +69,13 @@ export default {
   geometry: {
     do: 'Pull the parts apart', low: 'Close enough to think. And hot.', mid: 'Cooler. And every trip is longer.', high: 'Cool, and far from each other.',
     chip: 'Memory, right beside logic', ai: 'A building laid round its pipes', beyond: 'A city, pulled the same two ways',
-    reads: { trip: 'as long a trip', heat: 'as hot' }, against: { hand: 'against its closest', chip: 'against today’s, with half the parts' }, guess: 'How easily the heat gets through the ball, against how easily it gets out; and in the chip how far it spreads. The parts are ours, and all alike.'
+    reads: { trip: 'as long a trip', heat: 'as hot' }, against: { hand: 'against its closest', chip: 'against today’s, with half the parts' }, guess: 'How easily the heat gets through the ball, against how easily it gets out; and in the chip how far it spreads. The parts are ours, and all alike. And for the machines, how warm each of them gets; and since their two short trips come from two studies, which is the shorter is not known.',
+    sides: {
+      way: 'Which side did the machines take?', back: 'Back to the four worlds', there: 'Go to this machine', do: 'Answers at once: {answers}', all: 'Four machines, from close to far apart',
+      hand: { name: 'Memory that adds', side: 'The adders lie in the memory', now: '≈ {warmest} °C · {words} words a second each', says: 'A trip to the memory takes {less} times less energy than today. The switches there are slow, and the work warms the whole pile.' },
+      chip: { name: 'Adders beneath', side: 'The adders lie under the memory', now: '≈ {warmest} °C · {words} words a second each', says: 'A trip takes {less} times less energy than today, straight down. All the heat leaves by one roof.' },
+      ai: { name: 'Today', side: 'The memory lies beside the chip', now: '≈ {warmest} °C · {words} words a second each', says: 'Spread out, it never gets hot. Every number has to cross over, and that is {waits} in 100 of its time.' },
+      beyond: { name: 'Numbers that flow', side: 'A little of the mind on each of {chips} chips', now: '≈ {warmest} °C · {words} words a second each', says: 'Nothing is fetched, and nothing gets hot. {idle} in 100 chips stand and wait, and there is room for {room} answers.' }
+    }
   }
 };
