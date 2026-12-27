@@ -1,7 +1,6 @@
-/* The gate: a NAND, the one that stands on the stack, and enough to make everything above. It is four of the switches on
-   the ground the switch's place draws, under two gate strips: two n switches one after the other toward the ground rail,
-   two p switches side by side toward the supply rail, joined by a little wiring: two inputs, one output wire. This
-   place adds what makes them a gate: that wiring, the charge on the output wire, and the idea (looks: kit/styles.js, kit/marks.js):
+/* The gate: a NAND, the one that stands on the stack. It is four of the switches on the ground the switch's place draws, under
+   two gate strips: two n switches one after the other toward the ground rail, two p switches side by side toward the supply
+   rail. This place adds what makes them a gate: the wiring, the charge on the output wire, and the idea:
      Real              the cell among its neighbours, its wiring on
      Cutaway           cut level through the middle sheets, seen from above; the neighbours rest
      Larger than life  the same with sizes bent, electrons filling and leaving the output wire
@@ -24,7 +23,7 @@ const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a
 const mix = (a, b, t) => a + (b - a) * t;
 const R = 1.5, KT = 2.5, LANE = 14;        // an electron as large as at the switch; a kT of height, lower here, to leave room for the hills; how deep each of the paper's two lanes is
 const ROW = SIZE.rowPitch;                 // the p switches are one row in front of the n switches
-/* along the current: the two strips, and what lies left of them, between them and right of them */
+/* along the current: the two strips, and what lies left, between and right of them */
 const STRIPS = [0, SIZE.gatePitch], X_L = -SIZE.gatePitch / 2, X_M = SIZE.gatePitch / 2, X_R = SIZE.gatePitch * 1.5;
 const ROWS_AT = X_R + 13;                  // where the names of its two rows stand
 const track = k => BARED - SIZE.wirePitch * 0.25 + k * SIZE.wirePitch;   // the lowest wiring layer's tracks (places/chip keeps the same step)
@@ -41,8 +40,8 @@ export const view = {
     idea: { span: 158, center: [0, 35, -10], tilt: 0.34, turn: 0.2 }
   }
 };
-/* what the page has to have room for (places/gate/hand.js fits it): at Cutaway and at Larger than life the cell with its two
-   rails, each at the height it is cut at, at Idea the paper with both its beams. Points, and the middle of them */
+/* what the page has to have room for (places/gate/hand.js fits it): the cut cell with its two rails, at Idea the paper with
+   both its beams. Points, and the middle of them */
 const cellAt = y => ({ center: [X_M, y, ROW * 0.6], points: [-84, 128].flatMap(x => [Z_GND - 9, Z_SUP + 6].map(z => [x, y, z])) });
 export const HOLDS = {
   cell: cellAt(lidHeight(sizesAt(0), 1)), bent: cellAt(lidHeight(sizesAt(1), 1)),
