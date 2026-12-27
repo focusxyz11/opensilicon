@@ -1,13 +1,11 @@
-/* The gate: a NAND, the one that stands on the stack, and enough to make everything above. It is four of the switches on
-   the ground the switch's place draws, under two gate strips: two n switches one after the other toward the ground rail,
-   two p switches side by side toward the supply rail, joined by a little wiring: two inputs, one output wire. This
-   place adds only what makes them a gate: that wiring, the charge on the output wire, and the idea. The levels look as
-   they do everywhere (kit/styles.js, kit/marks.js):
+/* The gate: a NAND, the one that stands on the stack. It is four of the switches on the ground the switch's place draws, under
+   two gate strips: two n switches one after the other toward the ground rail, two p switches side by side toward the supply
+   rail. This place adds what makes them a gate: the wiring, the charge on the output wire, and the idea:
      Real              the cell among its neighbours, its wiring on
-     Cutaway           cut level through the middle sheets and seen from above, plain colours; the neighbours rest
-     Larger than life  the same view with sizes bent, electrons filling and leaving the output wire
+     Cutaway           cut level through the middle sheets, seen from above; the neighbours rest
+     Larger than life  the same with sizes bent, electrons filling and leaving the output wire
      Idea              two hills one after the other, two hills side by side, and the level between them, which is the bit
-   IBM's cell layouts are not published: the cell's wiring is drawn, on the lowest wiring layer's tracks. */
+   IBM's cells are not published: the wiring is drawn, on the lowest wiring layer's tracks. */
 
 import { V_TOP } from '../../engines/clock.js';
 import { sizesAt, lidBox, BARED } from '../switch/layout.js';
@@ -23,14 +21,14 @@ import { createCharge, reads, NS, N1, MID, N2, OUT, PX, PS } from './charge.js';
 
 const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
-const R = 1.5, KT = 2.5, LANE = 14;        // an electron's drawn size as at the switch; a kT of height is drawn lower here, to leave room for the hills; the depth of each of the paper's two lanes
+const R = 1.5, KT = 2.5, LANE = 14;        // an electron as large as at the switch; a kT of height, lower here, to leave room for the hills; how deep each of the paper's two lanes is
 const ROW = SIZE.rowPitch;                 // the p switches are one row in front of the n switches
-/* along the current: the two strips, and what lies left of them, between them and right of them */
+/* along the current: the two strips, and what lies left, between and right of them */
 const STRIPS = [0, SIZE.gatePitch], X_L = -SIZE.gatePitch / 2, X_M = SIZE.gatePitch / 2, X_R = SIZE.gatePitch * 1.5;
 const ROWS_AT = X_R + 13;                  // where the names of its two rows stand
 const track = k => BARED - SIZE.wirePitch * 0.25 + k * SIZE.wirePitch;   // the lowest wiring layer's tracks (places/chip keeps the same step)
 const Z_GND = track(4), Z_B = track(6), Z_A = track(7), Z_OUT = Z_A, Z_SUP = track(9);   // the first input and the output share a track, end to end
-const HIGH = 32, DROP = 14, FOOT = HIGH - DROP - 9;   // Idea: the ground side's height, how far below it the supply side lies at the highest supply, and the paper's foot
+const HIGH = 32, DROP = 14, FOOT = HIGH - DROP - 9;   // Idea: how high the ground side lies, how far under it the supply side, and the paper's foot
 const H1 = -38, H2 = -13, H3 = 27;         // Idea: where the hills stand: two one after the other, then two side by side
 const ON = [-LANE / 2, -LANE * 1.5];       // Idea: the middle of each lane, front and back: the first input's, the other's
 
@@ -42,8 +40,8 @@ export const view = {
     idea: { span: 158, center: [0, 35, -10], tilt: 0.34, turn: 0.2 }
   }
 };
-/* what the page has to have room for (places/gate/hand.js fits it): at Cutaway and at Larger than life the cell with its two
-   rails, each at the height it is cut at, at Idea the paper with both its beams. Points, and the middle of them */
+/* what the page has to have room for (places/gate/hand.js fits it): the cut cell with its two rails, at Idea the paper with
+   both its beams. Points, and the middle of them */
 const cellAt = y => ({ center: [X_M, y, ROW * 0.6], points: [-84, 128].flatMap(x => [Z_GND - 9, Z_SUP + 6].map(z => [x, y, z])) });
 export const HOLDS = {
   cell: cellAt(lidHeight(sizesAt(0), 1)), bent: cellAt(lidHeight(sizesAt(1), 1)),
@@ -127,7 +125,7 @@ export function createGate(stage, kit, marks) {
   const beams = [0, 1].map(() => ({ bar: marks.block(group), feet: [marks.block(group), marks.block(group)] })), stems = marks.strokes(group, 4), LONG = [15, 25];
 
   [beams[1].bar, ...beams[1].feet].forEach(m => m.material.color.lerp(new THREE.Color('#ffffff'), 0.45));   // the one behind is paler: whose foot is whose
-  let lastLid = -1, level = 0, soft = 0, half = 0, hillsNow = [{}, {}];
+  let asked = [0, 0], lastLid = -1, level = 0, soft = 0, half = 0, hillsNow = [{}, {}];
   /* the hills input i presses on, [x, y] each; and the paper with its hills away */
   const feetOf = i => [[H1, H2][i], H3].map(x => [x, hillsNow[i].h1 === undefined ? HIGH : profileAt(x, hillsNow[i])]);
   const levelOf = x => profileAt(x, { supply: hillsNow[0].supply ?? V_TOP, level: soft, middle: half, h1: 0, h2: 0, h3: 0 });
@@ -138,7 +136,7 @@ export function createGate(stage, kit, marks) {
      height: the camera's, above what it looks at } */
   function update(state) {
     const { style } = state;
-    level = state.level;
+    level = state.level; asked = state.want;
     /* at Idea nothing moves until it is touched: as one came, or, straight from elsewhere, one input on and the other off, long settled */
     if (level <= 2.5) tipped = null;
     else if (!tipped) { tipped = was > 1.9 ? state.want.map(v => (v > 0.5 ? 1 : 0)) : [1, 0]; tilt = was > 1.9 ? [...state.on] : [1, 0]; if (was <= 1.9) for (let i = 0; i < 240; i++) { sim.step(1 / 60, tipped, 1); soft = sim.level(); half = sim.middle(); } }
@@ -267,7 +265,7 @@ export function createGate(stage, kit, marks) {
 
   /* the boxes of one beam: its two feet and stems, and the bar */
   const beamOf = i => {
-    const [a, b] = feetOf(i), z = ON[i], rise = LONG[i] + 5, long = b[0] - a[0], y = t => mix(a[1], b[1], t) + rise;   // the bar leans, so it is said in short pieces
+    const [a, b] = feetOf(i), z = ON[i], rise = LONG[i] + 5, long = b[0] - a[0], y = t => mix(a[1], b[1], t) + rise;   // the bar leans: in short pieces
     return [...[a, b].flatMap(([x, h]) => [[x - 4.5, x + 4.5, h + 0.4, h + 5.4, z - 4.5, z + 4.5], [x - 0.45, x + 0.45, h + 5, h + rise, z - 0.45, z + 0.45]]),
       ...[0, 1, 2, 3, 4, 5].map(k => { const t = k / 6, u = (k + 1) / 6; return [a[0] + long * t - (k ? 0 : 3), a[0] + long * u + (k < 5 ? 0 : 3), Math.min(y(t), y(u)) - 1.1, Math.max(y(t), y(u)) + 1.1, z - 2.5, z + 2.5]; })];
   };
@@ -278,7 +276,8 @@ export function createGate(stage, kit, marks) {
     const flip = i => (level > 1.5 ? { flip: i } : null), said = id => { const p = part('gate', id, v); return level > 1.5 ? { ...p, line: `${p.line} ${word('gate.does.flip')}` } : p; };
     if (level < 0.5) {
       const hit = first(o, d, parts.copper);
-      if (hit) return { ...part('gate', ['groundRail', 'supplyRail', 'input', 'input', 'output'][hit.i], v), boxes: hit.i === 1 ? [] : [parts.copper[hit.i]], proud: 0.8, act: hit.i === 2 || hit.i === 3 ? flip(hit.i - 2) : null };
+      const b = parts.copper[hit?.i], at = k => o[k] + d[k] * hit.t, high = (y, z) => stage.project?.(at(0), y, z)?.[1] ?? 0;   // its words stand over all of it
+      if (hit) return { ...part('gate', ['groundRail', 'supplyRail', 'input', 'input', 'output'][hit.i], v), lift: Math.max(0, high(at(1), at(2)) - high(b[3], b[4])), boxes: hit.i === 1 ? [] : [parts.copper[hit.i]], proud: 0.8, act: hit.i === 2 || hit.i === 3 ? flip(hit.i - 2) : null };
       return null;
     }
     if (level > 2.5) {   // the beam itself, or else what lies about it
@@ -289,7 +288,7 @@ export function createGate(stage, kit, marks) {
     if (!p || p[0] < -90 || p[0] > 130) return null;
     const mark = (x0, x1, z0, z1) => [[x0, x1, y + 0.1, y + 0.7, z0, z1]], [x, , z] = p, near = x < X_M ? 0 : 1;
     const strip = STRIPS.findIndex((c, i) => (Math.abs(x - c) < SIZE.gateLength * 0.8 && z > -30 && z < ROW + 30) || (x < c && Math.abs(z - [Z_A, Z_B][i]) < 6));
-    if (strip >= 0) return { ...said('input'), boxes: level > 1.5 ? [] : mark(STRIPS[strip] - s.half, STRIPS[strip] + s.half, -s.side, ROW + s.side), act: flip(strip) };   // at work blue is on: the pointer lends none
+    if (strip >= 0) return { ...said('input'), boxes: level > 1.5 ? [] : mark(STRIPS[strip] - s.half, STRIPS[strip] + s.half, -s.side, ROW + s.side), act: flip(strip) };   // at work blue is on
     for (const [k, id, at] of [['ground', 'groundRail', Z_GND], ['supply', 'supplyRail', Z_SUP]]) if (Math.abs(z - at) < 8) return { ...part('gate', id, v), boxes: [], act: level > 1.5 ? acts[k] : null };
     if (Math.abs(z - Z_OUT) < 7 && x > X_M) return { ...part('gate', 'output', v), boxes: [] };
     if (x < X_L - 14 || x > X_R + 14) return null;
@@ -302,10 +301,10 @@ export function createGate(stage, kit, marks) {
      strip that is off */
   const rests = on => { const dim = on.map(v => (level > 1 ? Math.round(12 * smooth(1.3, 1.9, level) * (1 - v)) / 12 * 0.72 : 0)); return { key: `gate${dim}`, of: (name, x, z) => (!isOurs(x, z) ? 1 : name === 'gate' ? dim[Math.abs(x) < 6 ? 0 : 1] : 0) }; };
 
-  /* where its things lie (kit/things.js). At Idea only the beams have an edge: a wire is a stretch of the paper */
+  /* where its things lie (kit/things.js); flip: the input the output hangs on just now */
   function spots(at = level) {
     const box = (id, name, boxes, act) => ({ id, name, boxes, at: middle(boxes), act }), round = (id, name, x) => ({ id, name, at: [x, levelOf(x), -LANE], r: 14 });
-    const flip = { flip: 0 }, w = parts, rail = b => within(b, [X_M - 160, X_M + 160, -1e3, 1e3, -1e3, 1e3]);
+    const flip = { get flip() { return asked[1] ? 0 : 1; } }, w = parts, rail = b => within(b, [X_M - 160, X_M + 160, -1e3, 1e3, -1e3, 1e3]);
     if (at > 2.5) {
       const own = box('beam', ['one', 'other'], [0, 1].flatMap(beamOf));   // with the hills, where a tip is seen
       return [{ ...own, boxes: [...own.boxes, [-80, 80, FOOT, HIGH + 18, -2 * LANE, 1]], entire: true, act: { ...tip(0), says: () => word('gate.does.tip') } }, round('output', 'wireReads', 7), round('groundRail', 'ground0', -61), round('supplyRail', 'supply1', 56)];
@@ -314,7 +313,7 @@ export function createGate(stage, kit, marks) {
       box('input', 'inputs', [w.copper[2], w.copper[3], w.contact[5], w.contact[6]]), box('output', 'out', [w.copper[4], w.contact[0], w.contact[1]]),
       box('groundRail', 'groundRail', [rail(w.copper[0]), w.contact[2]]), box('supplyRail', 'supplyRail', [rail(w.copper[1]), w.contact[3], w.contact[4]])
     ];
-    /* cut: the parts up to the cut, and the ink that stands for the wires over it */
+    /* cut: the parts up to the cut, and the ink of the wires over it */
     const s = sizesAt(at > 1.5 ? 1 : 0), y = lidHeight(s, 1), inked = l => l.map(b => flat(b, y)), end = SIZE.gatePitch / 2 - s.reach, row = z => [X_L - 11, X_R + 11, 0, y, z - s.side, z + s.side];
     const input = box('input', 'inputs', [...STRIPS.map(c => [c - s.half, c + s.half, 0, y, -36, ROW + 22]), ...inked(INPUTS.flat())], flip);
     if (at > 1.5) input.boxes.push(...[0, ROW].map(z => [...row(z).slice(0, 3), y + 5, ...row(z).slice(4)]), ...inked(OUTS));   // and what a flip sets going
