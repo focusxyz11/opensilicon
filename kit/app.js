@@ -499,7 +499,10 @@ const touch = createTouch(inside, kit), feel = createTouch({ ...stage, scene: st
 /* and on a plate the thing itself can be held, by its knob (kit/grip.js) */
 const grips = createGrip(host, { project: (...p) => stage.project(...p), ray: (x, y) => touch.ray(x, y, ...size), onPull: (k, v) => pull(k, v) });
 const at = e => { const b = world.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }, rayAt = () => touch.ray(pointer[0], pointer[1], size[0], size[1]);
-world.addEventListener('pointerdown', e => { grip = null; drag = { x: e.clientX, y: e.clientY, far: 0 }; pointer = at(e); look(); drag.held = V('up') === 0 ? own.find(p => p.holds(V('zoom'), V('level'), V('made')))?.grab?.(rayAt()) : null; world.setPointerCapture(e.pointerId); });
+const takes = (e, name = null) => { grip = null; drag = { x: e.clientX, y: e.clientY, far: 0, name }; pointer = at(e); if (name) overName = null; look(); drag.held = V('up') === 0 ? own.find(p => p.holds(V('zoom'), V('level'), V('made')))?.grab?.(rayAt()) : null; world.setPointerCapture(e.pointerId); };
+world.addEventListener('pointerdown', e => takes(e));
+/* a name lies on its thing and is not in its way: a hand that pulls there takes hold of what is under it, or turns the picture; one that only clicks means the name */
+host.addEventListener('pointerdown', e => { const l = nameUnder(e); if (l?.dataset.thing && !e.button && !l.matches('.door, .does, .token')) takes(e, l.dataset.thing); });
 world.addEventListener('pointermove', e => {
   if (!e.clientX && !e.clientY) return;   // a page that has just opened says so before any hand has moved
   pointer = at(e);
@@ -510,7 +513,7 @@ world.addEventListener('pointermove', e => {
   else if (drag.far > 5) { dials.nudge('turn', -dx * 0.004); dials.nudge('tilt', dy * 0.003); }
   drag.x = e.clientX; drag.y = e.clientY;
 });
-const drop = e => { const click = drag && drag.far <= 5 && e.type === 'pointerup'; if (drag?.held && drag.far > 5 && pointer) did = [...pointer]; drag = null; if (click) { look(); touchIt(); } if (e.pointerType === 'touch' && !click) pointer = null; };
+const drop = e => { const click = drag && drag.far <= 5 && e.type === 'pointerup'; if (drag?.held && drag.far > 5 && pointer) did = [...pointer]; const name = drag?.name; drag = null; if (click && name) { trail.step(); closeTo(name); } else if (click) { look(); touchIt(); } if (e.pointerType === 'touch' && !click) pointer = null; };
 world.addEventListener('pointerup', drop);
 world.addEventListener('pointercancel', drop);
 world.addEventListener('pointerleave', () => { if (!drag) pointer = null; });
@@ -1055,6 +1058,7 @@ function tick(now) {
   const way = up > 0 && !still ? Math.max(Math.sin(Math.PI * open), Math.abs(Math.sin(Math.PI * deep)) * (open === 1 ? 1 : 0)) : 0;
   document.body.style.setProperty('--said', ((1 - smooth(0.12, 0.6, way) * (1 - Math.min(1, read * 2)))).toFixed(3));
   document.body.style.setProperty('--told', (both && !still && read < 0.01 ? (up > 0.5 ? smooth(0.52, 0.85, up) : 1 - smooth(0.08, 0.42, up)) : 1).toFixed(3));   // and between a plate and what is inside it, the words go with the picture they belong to
+  caption.classList.toggle('goes', way > 0.35 || (both && !still && read < 0.01 && up > 0.25 && up < 0.65));   // words that go are not pressed any more
   const labels = [...(A?.labels ?? []), ...(B?.labels ?? [])];
   /* a name leads to its thing; close to one, only the names of what it touches are left */
   for (const l of labels) {
@@ -1077,7 +1081,7 @@ function tick(now) {
   words.layerLit(words.isOpen() && open === 0 ? overPlate : null);
 
   const name = question.now() ? `#ask-${question.now()}` : settled ? nameOf(c) + (close?.address === c.address ? `.${close.id}` : '') : up === 0 && !aim.up && level === 0 && V('made') === aim.made && !words.isOpen() ? nameOf(c) : hash.startsWith('#ask-') ? nameOf(here()) : hash;
-  if (name !== hash) { hash = name; trail.named(name); }
+  if (name !== hash && trail.named(name)) hash = name;
   window.__lab.frames++;
 }
 const loop = now => { tick(now); requestAnimationFrame(loop); };

@@ -278,7 +278,7 @@ export default {
   /* what the last move did, and why (lab/why.js). parts: of the time one word takes */
   why: {
     parts: { road: 'reading', sums: 'adding', slow: 'slow adding', rest: 'other work', hot: 'cooling', slows: 'holding back', talk: 'meeting' },
-    part: '{part} takes {now} ms a word now, not {was}.', slower: 'Slower. {why}', gone: '{part} is gone: it took {was} ms a word.',
+    others: 'the rest', part: '{part} takes {now} ms a word now, not {was}.', slower: 'Slower. {why}', gone: '{part} is gone: it took {was} ms a word.',
     worth: '{less} is {by} ms shorter, and {more} only {back} ms longer.',
     worse: '{less} is {by} ms shorter, but {more} {back} ms longer.',
     same: 'That hardly matters here: {part} takes longest, as before.',
@@ -366,7 +366,7 @@ export default {
     made: 'Where it is made',
     meets: 'It runs into',
     close: 'Back to the {layer}',
-    home: 'Back to the whole stack',
+    home: 'Back to the stack',
     move: 'Move the picture'
   },
   find: { open: 'Find', placeholder: 'Find a place, a part, a question', none: 'Nothing here by that name yet.' },
