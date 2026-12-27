@@ -160,7 +160,7 @@ export function createPackage(stage, kit) {
   function update(s) {
     zoomNow = s.zoom; level = s.level; values = s.values; little = s.small; near_ = s.close;
     /* how it is looked at: whole, or at the seam. On a small page the whole of it stands in the middle of the room the words leave */
-    const near = f => ({ ...f, span: f.span * (s.small ? 0.78 : 1 + 0.12 * s.away) }), A = near(FRAMES.real), C = near(FRAMES.cutaway);
+    const near = f => ({ ...f, span: f.span * (s.small ? mix(0.78, 0.94, s.away) : 1 + 0.12 * s.away) }), A = near(FRAMES.real), C = near(FRAMES.cutaway);
     if (s.room) ({ center: A.center, base, page } = standsIn(s, A, [0, BOARD.top, 0]));
     agree(s);
     if (s.into < 0.5 || s.level <= 0.5) split = null;
