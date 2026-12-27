@@ -15,15 +15,15 @@ const END = 2040, OPENS = 1980, HERE = [2022.2, figure('nvidia-h100', 'transisto
 const stand = (s, y) => { const end = y > last - 0.4, now = end ? LAST : clamp(Math.round(y), 1975, last - 1); if (!end) s.bend = null; s.now = now; };
 /* the second time: for each kind the year one stands in, how far the years have come, the line, and those that were given up */
 const fresh = (now, slope) => ({ now, far: now, line: { year: OPENS, far: OPENS, slope }, old: [] }), later = s => s.turn % 2 === 1, kindOf = s => s.which ?? (later(s) ? 1 - (s.turn >> 1) % 2 : 0);
-const pull = (k, y) => { k.now = y > last - 0.4 ? LAST : clamp(Math.round(y), OPENS, last - 1); k.far = Math.max(k.far, k.now); };
+const pull = (k, y) => { k.now = y > last - 0.4 ? LAST : clamp(Math.round(y), OPENS, last - 1); k.far = Math.max(k.far, k.now); if (k.now < k.line.year) k.line = { ...k.line, year: k.now, far: k.far }; };   // whoever goes back before the line began takes its beginning along
 const H = hands('moore', { now: 2005, from: 1989, which: null, bend: null, kinds: null }, (u, v, s) => { if (later(s)) { s.kinds = KINDS.map(() => fresh(OPENS, v)); if (u) pull(s.kinds[kindOf(s)], OPENS + 42 * u); return; } s.bend = null; s.from = 1989 + Math.round(20 * (v - 0.5)); stand(s, 1975 + 47 * u); });
 const dragging = text => queueMicrotask(() => { const e = document.querySelector('.ask-drag'); if (e && e.textContent !== text) e.textContent = text; });
 /* why it is not twenty years: the line parts from the chips, or there are none left to judge it by, or none at all: that wins nothing either */
-const lost = (o, say) => { if (typeof document !== 'undefined') queueMicrotask(() => { const e = document.querySelector('.ask-verdict'), text = o.yours ? say('labels.yours') : o.parts ? say('labels.parted', { year: String(Math.floor(o.parts.year)) }) : o.far < LAST ? say('lost') : o.at ? say('labels.ends') : o.values.seen < LEAST ? say('labels.bare', { n: whole(o.values.seen) }) : say('lost'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; }); };
+const lost = (o, say) => { if (typeof document !== 'undefined') queueMicrotask(() => { const e = document.querySelector('.ask-verdict'), text = o.yours ? say('labels.yours') : o.parts ? say('labels.parted', { year: String(Math.floor(o.parts.year)) }) : o.late ? say('labels.late', { year: String(last) }) : o.far < LAST ? say('lost') : o.at ? say('labels.ends') : o.values.seen < LEAST ? say('labels.bare', { n: whole(o.values.seen) }) : say('lost'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; }); };
 /* no engine for the years that nobody has made: any line there is the visitor's own, and is said to be */
 const run = i => { if (i.line) return came(i); const o = runEngine(foresee, { now: i.now, from: i.from, which: i.which }), yours = i.now >= LAST, slope = yours && i.bend !== null ? i.bend : o.values.doubles; return { ...o, yours, slope, passes: !yours && o.passes, to: y => o.at(LAST) * 2 ** (slope * (y - LAST)) }; };
 /* a line drawn by hand is judged by the years that have come, and by no others */
-function came({ which, far, line }) { const o = runEngine(foresee, { now: line.year, from: FIRST, which, mine: 1, slope: line.slope }), held = clamp(o.values.held, 0, Math.max(0, far - line.year)); return { ...o, values: { ...o.values, held }, parts: o.parts?.year <= far ? o.parts : null, passes: held >= WANTED, yours: line.year >= LAST, slope: line.slope, to: o.at, far, after: Math.floor(Math.min(held, line.far - line.year)) }; }
+function came({ which, far, line }) { const o = runEngine(foresee, { now: line.year, from: FIRST, which, mine: 1, slope: line.slope }), held = clamp(o.values.held, 0, Math.max(0, far - line.year)); return { ...o, values: { ...o.values, held }, parts: o.parts?.year <= far ? o.parts : null, passes: held >= WANTED, yours: line.year >= LAST, late: line.year + WANTED > LAST, slope: line.slope, to: o.at, far, after: Math.floor(Math.min(held, line.far - line.year)) }; }
 export default {
   engine: null, two: true, better: null, run,
   get start() { return H.begin() ?? (later(H.s) ? [0, 0] : [30 / 47, 0.5]); },
@@ -64,7 +64,7 @@ export default {
         const k = s.kinds[i.which], was = k.line; if (Math.abs(q - p[1]) < 1) return;
         const from = was.year === k.now ? level : Math.log2(runEngine(foresee, { now: k.now, from: FIRST, which: i.which }).at(k.now)), y = Math.max(q, top);
         if (was.year !== k.now) k.old = o.values.held > 0 ? [...k.old, { year: was.year, level, slope: was.slope, to: was.year + o.values.held }] : k.old;
-        k.line = { year: k.now, far: was.year === k.now ? was.far : k.far, slope: clamp(((3 + 13 * (foot - y) / (foot - B.y)) / Math.log10(2) - from) / (END - k.now), 0, 5) };
+        k.line = { year: k.now, far: k.far, slope: clamp(((3 + 13 * (foot - y) / (foot - B.y)) / Math.log10(2) - from) / (END - k.now), 0, 5) };
       } });
       g.knob(...p); dragging(say('labels.drag'));
     } else if (o.at) {

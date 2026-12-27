@@ -105,7 +105,7 @@ export default {
       const on = p => Math.abs(Math.hypot(p[0] - cx, p[1] - base) - rim - 3) < 17 && p[1] < base - 10, along = p => clamp(Math.acos(clamp((cx - p[0]) / Math.hypot(p[0] - cx, p[1] - base), -1, 1)) / Math.PI, 0.03, 0.97), cutAt = a => st.cuts.find(e => Math.abs(e - a) * Math.PI * rim < 14);
       /* the mark that cuts comes to the hand, and stays where that left it; over a cut it is the piece that would join it again */
       const over = h.over?.startsWith('supply'), met = over ? cutAt(st.points) : undefined, to = st.points !== null && cutAt(st.points) === undefined ? st.points : next;
-      h.hold('supply', { at: null, on: [cx - rim - 8, base - rim - 8, 2 * rim + 16, rim], near(p) { if (!on(p)) { st.fresh = null; return false; } st.points = along(p); if (cutAt(st.points) !== st.fresh) st.fresh = null; this.name = `supply ${Math.round(st.points * 400)}`; return true; },   // by another name at every place, so that it is drawn again there
+      h.hold('supply', { at: null, on: [cx - rim - 8, base - rim - 8, 2 * rim + 16, rim], near(p) { if (!on(p)) { st.fresh = null; return false; } st.points = along(p); if (!can && cutAt(st.points) === undefined) return false; if (cutAt(st.points) !== st.fresh) st.fresh = null; this.name = `supply ${Math.round(st.points * 400)}`; return true; },   // by another name at every place, so that it is drawn again there
         press: (s, p) => { const a = p ? along(p) : to, there = p ? cutAt(a) : undefined; if (there === undefined && !can) { if (!p) recut(s, i, []); return; } recut(s, i, there !== undefined ? s.cuts.filter(e => e !== there) : [...s.cuts, a].sort((x, y) => x - y)); s.fresh = there === undefined ? a : null; h.ease(`turned${s.turned.nth}`, 0); } });
       if (met !== undefined && met !== st.fresh) { c.save(); c.lineWidth = 9; c.strokeStyle = P.accent; c.beginPath(); c.arc(cx, base, rim, Math.PI * (1 + met) - 7 / rim, Math.PI * (1 + met) + 7 / rim); c.stroke(); c.restore(); }
       const shows = h.ease('mark', can && met === undefined ? 1 : 0, 0.08);
@@ -134,7 +134,7 @@ export default {
     if (o.often && o.miscounts && i.counters === 1) saying(say('labels.miscount'));
     /* where it is the supply that makes it wrong, and not the parts by themselves: how many of them it takes along */
     if (o.often && i.shared && runEngine(engine, { ...i, shared: 0 }).values.whole < o.values.whole / 2) { const tied = Math.max(...ends.slice(1).map((_, k) => groups.filter(g => g === k).length)); saying(say(tied < n ? 'labels.tied' : 'labels.tiedAll', { n: tied, all: n })); }
-    if (o.often && turned?.worse && st.at === turned.at && now.wrong) { const took = groups.filter(g => now.out[g]).length, more = now.parts.filter(Boolean).length - took; saying(say(took > n / 2 ? 'labels.worse' : 'labels.worseMore', { n: took, all: n, more })); }
+    if (o.often && turned?.worse && st.at === turned.at && now.wrong) { const took = groups.filter(g => now.out[g]).length, more = now.parts.filter(Boolean).length - took; saying(say(took > n / 2 ? 'labels.worse' : 'labels.worseMore', { n: took, all: n, more, supplies: ends.length - 1 })); }
     if (i.shared) dragging(say('labels.drag'));
     queueMicrotask(() => document.querySelectorAll('.ask-reads p').forEach((e, k) => { if (wide) e.style.width = '172px'; else e.style.flex = `${k ? 1 : 1.4} 1 0`; }));   // each number keeps its place, whatever it is
     h.way(xr, wy, say('labels.carry'), 'blocks/larger.carry', ar);
