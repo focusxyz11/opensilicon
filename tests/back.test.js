@@ -18,7 +18,7 @@ test('from inside a layer to how it is made, and back to where one stood; the pa
   try {
     await page.goto(`${server.url.split('#')[0]}?batch=1#switch-real`);
     await ready('__lab'); await at('#switch-real');
-    await way('As it is made'); await ready('__fab');
+    await way('As it’s made'); await ready('__fab');
     await page.waitForFunction(() => document.querySelector('.acts'), null, { timeout: 60000 });
     const empty = () => page.evaluate(() => [...document.querySelectorAll('.acts button')].filter(b => !b.hidden && !b.textContent.trim()).length);
     assert.equal(await empty(), 0, 'every button says something');
