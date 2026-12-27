@@ -6,7 +6,7 @@ export default {
     body: [
       'One package and its cooler, cut through between two fins. Blue is power. It comes along [[the board|board]], past [[the coils beside the chip|feed]], and up into [[the chip|chip]], that thin line in the middle. There it does its work, and all of it turns to heat: orange. A ball is {ballIs}, and as many leave as come.',
       'Why so much metal on so thin a thing? The heat is made on a piece of silicon no larger than a stamp, and [[air|air]] takes heat off slowly. So [[the cooler|cooler]] first spreads it, then gives it to the air over many fins at once.',
-      'With {answers} the package draws {eachPower}: {balls} balls. Ask for {mostAsked} at once, and it is {mostPower}, not {mostAsked} times as much. Most of it goes into fetching what the mind has learned, and one fetching serves them all.'
+      'With {answers} the package draws {eachPower}: {balls} balls. Even with {mostAsked} answers at once it is only {mostPower}. Most of it goes into fetching what the mind has learned, and one fetching serves them all.'
     ],
     turn: 'Take [[the cooler|cooler]] off, and watch where the balls go. Put it back, and ask for more than {answers}. How many balls are there then?',
     asks: ['What is inside the package?', 'Where on the chip is it made?'],
