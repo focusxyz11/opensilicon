@@ -24,7 +24,7 @@ export default {
     mind: { says: 'The same question, and another answer. Nothing was changed in between.', note: 'answers twice' },
     blocks: { says: 'One of them is wrong now and then, and does not say so.', note: 'one adder fails' },
     gate: { says: 'In one adder they are {later} late, and the next beat does not wait.', note: '{later} late' },
-    switch: { says: 'In one adder they open {behind} later than everywhere else. They are worn.', note: 'some are worn' }
+    switch: { says: 'In one adder they need {behind} more than elsewhere before they open, so they open late. They are worn.', note: 'some are worn' }
   },
   coarse: {
     comes: 'The boy without a voice talks faster than ever, and some of his words come out strange.', take: 'Look into it', want: 'the right words',
