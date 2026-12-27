@@ -63,7 +63,7 @@ test('by hand: it comes by itself to whoever has helped, any layer may be the fi
       await until(() => !window.__lab.wrong() && !document.body.classList.contains('ill') && document.querySelector('.needs:not([hidden]) .asks li')); assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('open-silicon')).solved), ['late']);
       /* the other one, by its link: its layers of sums are thin; the right repair says what it did, and what is still open */
       await page.goto(`${server.url}?wrong=coarse#stack`); await until(() => window.__lab?.ready && window.__lab.wrong()?.id === 'coarse' && document.body.classList.contains('ill'));
-      await go('mind/stack'); await measure(); await page.click('.probe .share'); await until(() => document.querySelector('.calls.met')); const said = await page.textContent('.probe-did'); assert.ok(said.includes(word('lab.cases.coarse.met')) && said.includes(word('lab.cases.coarse.why')), said);
+      await go('mind/stack'); await measure(); await page.click('.probe .share'); await until(() => document.querySelector('.calls.met')); const said = await page.textContent('.probe-did'); assert.ok(said.includes(word('lab.cases.coarse.met')) && said.includes(word('lab.cases.coarse.why')), said); assert.equal(await page.isVisible('.probe .odd'), false, 'what was wrong is not said of a machine that is right');
       /* and a machine sent by somebody comes first */
       await page.goto(`${server.url}?made=own-544-14-4&for=library#stack-beneath`); await until(() => window.__lab?.ready && !window.__lab.wrong()?.taken && /sent to you/.test(document.querySelector('.needs').innerText));
       await page.close();

@@ -18,6 +18,7 @@
      telling()       may be left out. What happens just now, in words, over the caption: { on, text }, or null
      labels()        [{ id, text, at, w }], and is: 'does' with do: a function, for a name that is itself something to click
      spots(values)   its things and where they lie (kit/things.js)
+     stops()         may be left out. Whether a hand has just stopped it, so that no number of what it does is shown
      values()        may be left out. Numbers and words of its own that change, for the braces in its stories: { name: text }
      bars()          [{ from, to, text, w }]
      beside          may be left out. How many pixels its names take at its right, where it is the plate of a page; 168 if it does not say

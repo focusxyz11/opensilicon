@@ -1,9 +1,9 @@
 /* Machines with something wrong in them (lab/cases.js), in English. do: what is measured at a layer; fine: what is read there when all is well. Of each case:
    comes, take: how somebody brings it; met: what the right repair did; why: what is still open then; guess: what in it is guessed; then, at each layer where something is odd, what is read, and its note for the column at the whole stack. */
 export default {
-  usual: 'as usual', open: 'not looked at', looking: 'Looking …', anywhere: 'It can have begun at any layer.',
+  usual: 'as usual', open: 'not looked at', looking: 'Looking …', anywhere: 'Where did it begin? Click a layer, and look.',
   strange: '≈ {n} in 100 are strange', right: 'as they should be', fast: 'as fast as ever', quicker: 'faster than ever', before: 'as fast as before', asEver: '≈ {v} a second',
-  done: { none: 'Done, and nothing has changed: {n} words in 100 are still strange.' },
+  done: { none: 'Done, and nothing has changed: {n} words in 100 are still strange. Look at another layer.' },
   repair: { bits: 'Load the mind anew', air: 'Clean its filters', joint: 'New paste under the cooler', worn: 'Give its work to other adders' },
   keeps: 'What each layer would show, and what each repair would do, by the law that judges every machine here.',
   look: {

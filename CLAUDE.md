@@ -13,11 +13,11 @@ Direction: the core document and the board in README.md. Built: MAP.md, by the l
 | Every place, level, big question, and what can be followed | `lab/atlas.js` |
 | Every visible word | `words/<language>/`, things in its `stories/` |
 | What can be looked at closely | `lab/things.js` |
-| Every number | `engines/`, sourced facts in `engines/data/facts.js` |
-| A slider | `lab/sliders.js` |
+| Every number | `engines/`, sourced in `engines/data/facts.js` |
+| A slider; who needs a machine; a fault | `lab/sliders.js`, `needs.js`, `cases.js` |
 | A machine | `lab/machines.js`, `words/en/<id>.js`, `places/stack/<id>.js`, `engines/wait.js` |
 | The plates; a place inside; a question | `places/stack/`, `places/<place>/`, `questions/<id>.js` |
-| How a level looks, and all shared parts | `kit/` |
+| How a level looks, all shared parts | `kit/` |
 
 Everything has an address: `gate/idea`, `gate/idea.beam`, `gate/real+heat`, or `gate/stack~adds` in another machine. Read this page, the atlas, its words and its folder; no more.
 
@@ -26,12 +26,12 @@ Everything has an address: `gate/idea`, `gate/idea.beam`, `gate/real+heat`, or `
 - **Nothing hurries.** One layer moves at a time; a far one is reached over the whole; a change is one wave down.
 - **Up and down is where; the dial is how it is drawn.** The one guide is the problem: it moves when the work changes.
 - **No way is laid out:** no tour, no progress bar.
-- **No question owns a place.** One at a time stands over the picture, in words. Never answer one or list them all.
-- **Words never live in a corner:** a caption under the picture, a story beside it, a page that is one even sheet.
+- **No question owns a place.** One at a time stands over the picture. Never answer one or list them all.
+- **Words never live in a corner:** a caption under the picture, a story beside it, a page of one even sheet.
 - **One law judges every machine,** and none always wins. What a visitor makes is an idea, never Real.
-- **The level is always named, and a guess is always marked** (`guess` in the words, shown with ≈).
+- **The level is always named, a guess always marked** (`guess` in the words, shown with ≈).
 - **Never a new document:** change the thing itself, then `npm run map`.
-- **A new rule is a new test,** in `tests/system.test.js`; else the owner judges it.
+- **A new rule is a new test;** else the owner judges it.
 - **Replace, never add beside.**
 
 Check: `npm test`, `npm run check`, look: `npm run shots`.

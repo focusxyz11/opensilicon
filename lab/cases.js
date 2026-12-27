@@ -3,7 +3,7 @@
    that it is odd is said, never where to look next. A repair that is wrong changes nothing, and that is worth knowing too.
 
    id: what is broken (FAULTS in engines/wrong.js); at: at each layer where something is odd, the thing of its plate that stays lit (places/stack);
-   off: where the broken part can be put out of work; last: the layer that says why, asked for at the end by whoever has not looked there.
+   off: where the broken part can be put out of work.
    REPAIRS: what can be done at a layer, by the part it puts right.
    Their words: words/en/cases.js. To add one: a line here and its words. */
 
@@ -12,8 +12,8 @@ import { needOf } from './needs.js';
 import { word } from '../words/index.js';
 
 export const CASES = [
-  { id: 'late', who: 'nurse', at: { mind: 'words', blocks: 'one', gate: 'out', switch: 'pull' }, off: ['blocks', 'gate', 'switch'], last: 'switch' },
-  { id: 'coarse', who: 'voice', at: { mind: 'words', package: 'memory' }, off: [], last: 'package' }];
+  { id: 'late', who: 'nurse', at: { mind: 'words', blocks: 'one', gate: 'out', switch: 'pull' }, off: ['blocks', 'gate', 'switch'] },
+  { id: 'coarse', who: 'voice', at: { mind: 'words', package: 'memory' }, off: [] }];
 export const caseOf = id => CASES.find(c => c.id === id) ?? null;
 const REPAIRS = { mind: 'bits', machine: 'air', package: 'joint' }, partOf = c => FAULTS.find(f => f.id === c.id).part;
 const work = c => ({ answers: needOf(c.who).n }), kept = new Map();

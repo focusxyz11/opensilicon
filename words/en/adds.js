@@ -13,7 +13,7 @@ export default {
   slow: 'Every adder is busy, and its switches are slow.',
   forgets: 'It forgets so fast that it does little but write back.',
   gives: 'The skin under its gates gives way.',
-  rest: "The big chip's own work takes longest.",
+  rest: "Its big chip's other work takes longest.",
   lines: {
     package: 'memory with adders in it, and a quiet road',
     chip: 'a memory chip, an adder in every bank',

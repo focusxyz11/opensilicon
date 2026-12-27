@@ -70,3 +70,15 @@ test('however fast Escape is pressed, and however slow the page, nobody is led o
     await page.waitForFunction(() => location.hash === '#stack', null, { timeout: 60000 });
   });
 });
+
+test('a machine that a hand has stopped is in no race: with its cooler off nothing is said of how fast it is', { skip }, async () => {
+  await visit('#machine-cutaway.cooler', { width: 1280, height: 800 }, async (page, frames) => {
+    await page.evaluate(() => window.__lab.pull('answers', 60)); await frames(10);
+    const said = () => page.evaluate(() => getComputedStyle(document.querySelector('.control .race')).visibility);
+    assert.equal(await said(), 'visible');
+    await page.evaluate(() => document.querySelector('.closer .do').click()); await frames(6);
+    assert.equal(await said(), 'hidden');
+    await page.evaluate(() => document.querySelector('.closer .do').click()); await frames(6);
+    assert.equal(await said(), 'visible');
+  });
+});

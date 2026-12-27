@@ -130,10 +130,10 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       levels.style.opacity = show.toFixed(3);
       levels.style.visibility = show > 0.02 ? 'visible' : 'hidden';
     },
-    /* none: nothing here answers to a slider, so there is none; races: whether it changes how the machines do; moved: whether a hand has changed the machine in view; elsewhere: at another layer than this slider's; several: more than one package writes a word together; work: how many answers are asked for, where that is not one and no slider here says it, or 0; what: which it is here, v, what that is set to, and all that is set; changed: what the visitor changed in today's machine, by
+    /* none: nothing here answers to a slider, so there is none; stopped: what is in view does not work just now, so it is in no race; races: whether it changes how the machines do; moved: whether a hand has changed the machine in view; elsewhere: at another layer than this slider's; several: more than one package writes a word together; work: how many answers are asked for, where that is not one and no slider here says it, or 0; what: which it is here, v, what that is set to, and all that is set; changed: what the visitor changed in today's machine, by
        its name in the race, or null; note: the slider's own line, { text, bad }, or null; runs: { today, changed, … }, each { all, energy, altered: whether a hand has changed that machine } or null; which: the one in view; unreal: a rule of the world is thought away; dare(measure): what is dared by it (lab/dare.js), or null;
        left: where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
-    setControl({ none, races, moved, several, elsewhere: other, what, v, all, beside, changed, note: says, runs: does, which, unreal, dare: daring, work, left, gathered }) {
+    setControl({ none, stopped, races, moved, several, elsewhere: other, what, v, all, beside, changed, note: says, runs: does, which, unreal, dare: daring, work, left, gathered }) {
       set = v;
       if (what !== kind || !headName.textContent) { kind = what; slider.step = steps(what) < 20 ? 1 / steps(what) : 0.005; slider.value = placeOf(what, v); headName.textContent = word(`lab.sliders.${what}.do`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
       const to = placeOf(what, v), said = (PULL[what].short ?? PULL[what].show)(v, all);
@@ -144,6 +144,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       control.classList.toggle('moved', moved);
       control.classList.toggle('has-change', !!changed);
       control.classList.toggle('none', none);
+      control.classList.toggle('stopped', stopped);
       const W = host.clientWidth, room = left === null || gathered >= 0.5 || W <= 900 ? null : Math.min(344, W - left - 28);   // beside the pile there is as much as the column leaves
       controls.style.width = room === null ? '' : `${room}px`;
       control.classList.toggle('two', W > 900 && (room ?? control.clientWidth) < 330);
