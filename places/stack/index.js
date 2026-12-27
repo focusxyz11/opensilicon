@@ -1,7 +1,7 @@
 /* The stack: a computer pulled apart, eight plates. It is the lab's home, its map and its guide. Every plate is what one
    small piece of the plate above looks like when it is opened, and the pile shows it: a frame round that piece, its door,
    grows until it is the edge of the plate below (links). Go to a plate and the others make room; go on down, and the
-   door opens, for the plates also lie inside one another. Every plate is drawn at a scale of its own.
+   door opens. Every plate is drawn at a scale of its own.
 
    Another machine is the same pile with some of its plates exchanged, told layer by layer (which).
 
@@ -28,7 +28,7 @@ export const PILE = { tilt: 0.36, turn: 0.4, wide: 118, high: 172, center: [0, (
 const VIEWS = [[0.42, 0.3, 5.5, 53], [0.62, 0.42, 1.5, 60], [0.6, 0.4, 1.5, 58], [0.86, 0.36, -0.5, 70], [0.66, 0.38, 0.5, 59], [0.7, 0.4, 1, 66], [0.42, 0.42, 6.2, 58], [0.42, 0.32, 5, 50]].map(([tilt, turn, y, high]) => ({ tilt, turn, wide: 118, high, center: [0, y, 0] }));
 export const viewOf = i => VIEWS[i];
 /* the layers where two machines have other plates, from the top */
-export const between = (a, b) => LAYERS.map((p, i) => i).filter(i => MACHINES[a].changes.includes(LAYERS[i].id) !== MACHINES[b].changes.includes(LAYERS[i].id) || (a !== b && a && b && MACHINES[a].changes.includes(LAYERS[i].id)));
+export const between = (a, b) => LAYERS.map((p, i) => i).filter(i => { const [x, y] = [a, b].map(m => MACHINES[m].changes.includes(LAYERS[i].id)); return x !== y || (a !== b && a && b && x); });
 
 export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brain/app.js
   const { THREE, scene } = stage, group = new THREE.Group();
@@ -73,7 +73,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
   const near = ([x, y, z, r], o, d) => { const c = [x - o[0], y - o[1], z - o[2]], t = c[0] * d[0] + c[1] * d[1] + c[2] * d[2], q = c[0] ** 2 + c[1] ** 2 + c[2] ** 2 - t * t; return q < r * r ? t : Infinity; };
 
   return {
-    group, sets, layers, links, yOf,
+    group, sets, layers, links, yOf, plate,
     /* where a plate's door is, and how much smaller the plate behind it is */
     doorOf: i => ({ at: plate(i).door.at, scale: plate(i).door.wide / WIDE }),
     /* what is seen: open 0, the pile, to 1, the plate `at` alone; only: this plate and nothing else. apart: how far the
