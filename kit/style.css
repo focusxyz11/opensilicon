@@ -550,6 +550,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   /* a thing keeps the top of the page, its story the rest */
   .closer { left: 20px; right: 20px; top: 45%; bottom: 14px; width: auto; font-size: 15.5px; line-height: 1.45; } .closer-inside { margin: 0; }
   .closer h2 { font-size: 32px; margin-bottom: 5px; } .closer .is { font-size: 16.5px; margin-bottom: 9px; } .closer p { margin-bottom: 6px; }
+  .closer-inside { display: flex; flex-direction: column; } .closer :is(h2, .is, .do) { order: -2; } .closer .do { align-self: start; } .closer .try { order: -1; margin: 0 0 14px; }   /* what the hand can do is in sight at once: it comes before the long part of the story, by the finger and by the slider alike */
   #world .veil { background: linear-gradient(to top, var(--sky) 54%, transparent 62%); }
   body.near .spine { visibility: hidden; } .spine { z-index: 1; }   /* no words' ground lies over its marks */
   .foot { left: 20px; right: 20px; bottom: 8px; grid-template-columns: 1fr; gap: 20px; }   /* what the slider has to say stands clear of the dial */
@@ -620,6 +621,8 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .for { font-size: 14.5px; } .calls .asks li, body .asks li { font-size: 17px; } body.whole .acts { margin-top: 2px; } .share { padding: 4px 0; }
   .did { margin-top: 4px; } .did p { margin-top: 4px; font-size: 13.5px; line-height: 1.35; } .strip, .strip .bit { height: 20px; line-height: 20px; }
   .stop { padding-block: 4px; } body.whole .spine-name { font-size: 18px; }
+  .closer { top: 40%; } .closer h2 { font-size: 27px; margin-bottom: 3px; } .closer .is { font-size: 15.5px; margin-bottom: 8px; } .closer button.do { padding: 7px 16px 8px; margin-bottom: 9px; } .closer .try { margin-bottom: 9px; }
+  #world .veil { background: linear-gradient(to top, var(--sky) 59%, transparent 67%); }
 }
 
 /* a phone that lies on its side: the picture at the left, every word at the right, over the slider */

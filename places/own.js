@@ -39,7 +39,7 @@ import { createTrip } from './die/trip.js';
 import { createDark } from './dark/index.js';
 import { createInside } from './free/index.js';
 import { createFold } from './fold/index.js';
-import { createHand } from './gate/hand.js';
+import { createHand, createStand } from './gate/hand.js';
 import { createKeep } from './keep/index.js';
 import { createGrip } from './beneath/index.js';
 import { createHand as createFlowing } from './flows/index.js';
@@ -55,6 +55,7 @@ export const OWN = [
   createDark,
   createInside,
   createFold,
+  createStand,
   createHand,
   createKeep,
   createGrip,

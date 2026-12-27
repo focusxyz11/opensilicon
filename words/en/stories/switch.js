@@ -13,7 +13,7 @@ export default {
     size: 'It reaches {glen} along the current. Your fingernail grows that far in about {nailGate}.',
     now: 'On means {supply}. That takes the charge of about {toOpen} electrons.',
     without: 'Nobody could tell the electrons when to cross.',
-    try: 'Lower the voltage and watch that charge. What else gets weaker?',
+    try: 'Lower the voltage and watch its charge. What else gets weaker?',
     guess: 'The charge, worked out from ordinary switches.'
   },
   sheet: {

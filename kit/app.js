@@ -342,7 +342,7 @@ function closeTo(id, hit = null) {
 function besideStory(cut) {
   const [W, H] = size;
   if (words.isOpen() && cut) return cut;
-  return lying() ? [10, 40, W * 0.5 - 6, H - 20] : small() ? [10, 60, W - 10, H * 0.43] : [92, 96, W - storyWide(W) - 104, H - 70];   // the layers' names have stepped back (kit/style.css)
+  return lying() ? [10, 40, W * 0.5 - 6, H - 20] : small() ? [10, 60, W - 10, H * (H < 760 ? 0.38 : 0.43)] : [92, 96, W - storyWide(W) - 104, H - 70];   // the layers' names have stepped back (kit/style.css)
 }
 const storyWide = W => (W > 1240 ? 430 : 340);
 const came = arrived();
