@@ -42,7 +42,7 @@ export function whyAt(move) {
   const T = (id, fill = {}) => word(`lab.why.${id}`, fill), says = [];
   if (k === 'answers') {
     const many = now.answers / before.answers, one = pair(ms, was), alike = Math.abs(rel) < SAME || num(ms) === num(was), fill = { n: now.answers, ms: alike ? n(ms) : one.now, was: one.was, now: w.written };
-    says.push(T(w.written < now.answers ? 'only' : alike && (made || now.answers < before.answers) ? 'alike' : now.answers < before.answers ? 'fewer' : rel < 1 || rel < 0.2 * (many - 1) ? (made ? 'still' : 'shared') : 'each', fill));
+    says.push(T(w.written < now.answers ? 'only' : alike && now.answers === 1 ? 'alone' : alike && (made || now.answers < before.answers) ? 'alike' : now.answers < before.answers ? 'fewer' : rel < 1 || rel < 0.2 * (many - 1) ? (made ? 'still' : 'shared') : 'each', fill));
   } else if (w.written !== w0.written) says.push(T('room', { now: w.written, was: w0.written, n: now.answers }));
   else if (Math.abs(rel) < SAME) {
     const e = w.energy / w0.energy;

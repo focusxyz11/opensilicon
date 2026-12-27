@@ -72,11 +72,9 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   });
   race.setAttribute('aria-label', word('lab.frame.machines'));
   document.body.style.setProperty('--machines', MACHINES.length);   // as many lines have room (kit/style.css)
-  let elsewhere = false;   // another layer is changed just now: what that is judged by stays
-  const heads = el('p', 'race-heads'), by = el('button', 'judge'); let chose = null, asks = false;   // the measure the visitor turned to, and whether its name is pointed at
-  const measure_ = () => MEASURES.find(m => m.id === (chose ?? (elsewhere ? null : PULL[kind].judged))) ?? MEASURES[0];
+  const heads = el('p', 'race-heads'), by = el('button', 'judge'); let chose = MEASURES[0], asks = false;   // the measure the visitor turned to, which stays through all layers until they turn it again; and whether its name is pointed at
   by.type = 'button';
-  by.addEventListener('click', () => { chose = MEASURES[(MEASURES.indexOf(measure_()) + 1) % MEASURES.length].id; });
+  by.addEventListener('click', () => { chose = MEASURES[(MEASURES.indexOf(chose) + 1) % MEASURES.length]; });
   for (const [on, v] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) by.addEventListener(on, e => { if (v || e.pointerType !== 'touch') asks = v; });
   addEventListener('pointerdown', e => { if (e.target !== by && e.target !== over) asks = false; });   // a finger does not leave: what it asked for stands until the next touch
   const over = el('span', 'dare', word('lab.frame.judged'));
@@ -107,18 +105,21 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   const measure = () => { crowded.rests = 0; high_ = Math.round(host.clientHeight - control.getBoundingClientRect().top); document.body.style.setProperty('--controls', `${high_}px`); taken = [levels, controls, big, ...lines].map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width).map(([e, r]) => ({ e, x0: r.left - 6, x1: r.right + 6, y0: r.top - 6, y1: r.bottom + 6 })); };
   const seen = new ResizeObserver(measure);
   [host, levels, controls, big].forEach(e => seen.observe(e));
-  const boxOf = l => { if (l.is?.includes('stuck')) { const w = Math.min(l.text.length * 8, 230), high = Math.ceil(l.text.length * 8 / 230) * 21 + 24; return { x0: l.px[0] - w / 2, x1: l.px[0] + w / 2, y0: l.px[1] - high, y1: l.px[1] - 22 }; } const w = l.text.length * 7.1 + 14, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2 + (l.dx ?? 0), y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -42); return { x0: x, x1: x + w, y0: y, y1: y + 20 }; };
+  let tall = 20;   // how high a name is taken to be: in a low window as it is, for there they stand close
+  const boxOf = l => { if (l.is?.includes('stuck')) { const w = Math.min(l.text.length * 8, 230), high = Math.ceil(l.text.length * 8 / 230) * 21 + 24; return { x0: l.px[0] - w / 2, x1: l.px[0] + w / 2, y0: l.px[1] - high, y1: l.px[1] - 22 }; } const w = l.text.length * 7.1 + 14, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2 + (l.dx ?? 0), y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -22 - tall); return { x0: x, x1: x + w, y0: y, y1: y + tall }; };
   const meet = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
   const onControls = l => { const b = boxOf(l); return taken.some(r => r.e.style.opacity !== '0' && meet(b, r)); };
 
   const labelEls = [], barEls = [];
   let lit = null;   // the name being pointed at, in the words or on the picture
-  /* on a small page two names may come to lie on each other: the later one is left out, and stays out while the picture has these names, so that none of them comes and goes */
+  /* on a small page, and in a low window, two names may come to lie on each other: the later one is left out, and stays out while the picture has these names, so that none of them comes and goes */
   const crowded = { of: '', at: '', rests: 0, out: new Set(), put: new Map() };
 
   return {
     /* up: 1 on the stack, 0 inside a layer; level: which of the four, between two of them too; built: the ones that exist
        here, the stack among them. Each keeps its own place on the dial; one that is not built is not there. show: 0 at the whole stack */
+    /* the level a hand has its knob at, for the picture to go along; or null */
+    dialled: () => (slid?.at != null && slid.to === null ? Math.max(stops.findIndex((b, k) => k && !b.disabled) - 0.995, slid.at - 1) : null),
     setLevel(up, level, built, show) {
       const is = (1 - up) * (1 + level);
       if (slid && slid.to !== null && (Math.abs(is - slid.to) < 0.02 || performance.now() - slid.on > 6000)) slid = null;
@@ -130,10 +131,10 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       levels.style.opacity = show.toFixed(3);
       levels.style.visibility = show > 0.02 ? 'visible' : 'hidden';
     },
-    /* none: nothing here answers to a slider, so there is none; stopped: what is in view does not work just now, so it is in no race; races: whether it changes how the machines do; moved: whether a hand has changed the machine in view; elsewhere: at another layer than this slider's; several: more than one package writes a word together; work: how many answers are asked for, where that is not one and no slider here says it, or 0; what: which it is here, v, what that is set to, and all that is set; changed: what the visitor changed in today's machine, by
+    /* none: nothing here answers to a slider, so there is none; stopped: what is in view does not work just now, so it is in no race; races: whether it changes how the machines do; moved: whether a hand has changed the machine in view; several: more than one package writes a word together; work: how many answers are asked for, where that is not one and no slider here says it, or 0; what: which it is here, v, what that is set to, and all that is set; changed: what the visitor changed in today's machine, by
        its name in the race, or null; note: the slider's own line, { text, bad }, or null; runs: { today, changed, … }, each { all, energy, altered: whether a hand has changed that machine } or null; which: the one in view; unreal: a rule of the world is thought away; dare(measure): what is dared by it (lab/dare.js), or null;
        left: where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
-    setControl({ none, stopped, races, moved, several, elsewhere: other, what, v, all, beside, changed, note: says, runs: does, which, unreal, dare: daring, work, left, gathered }) {
+    setControl({ none, stopped, races, moved, several, what, v, all, beside, changed, note: says, runs: does, which, unreal, dare: daring, work, left, gathered }) {
       set = v;
       if (what !== kind || !headName.textContent) { kind = what; slider.step = steps(what) < 20 ? 1 / steps(what) : 0.005; slider.value = placeOf(what, v); headName.textContent = word(`lab.sliders.${what}.do`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
       const to = placeOf(what, v), said = (PULL[what].short ?? PULL[what].show)(v, all);
@@ -149,7 +150,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       controls.style.width = room === null ? '' : `${room}px`;
       control.classList.toggle('two', W > 900 && (room ?? control.clientWidth) < 330);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
-      const m = measure_(), named = word(`lab.measures.${m.id}.name`), widest = (m.less ? 1.5 : 1) * Math.max(...beside.map(d => judged(m, d).v)), dare = daring(m.id), most = Math.max(widest, dare && !m.less ? dare.goal * 1.02 : 0, ...(unreal ? Object.values(does).filter(Boolean).map(d => judged(m, d).v) : [])), said_ = unreal ? word('lab.without.not') : dare?.text ?? word(`lab.frame.${several ? 'judgedAll' : work ? 'judgedAt' : 'judged'}`, { n: work });   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that. A world that is not real is drawn at the scale of the real one, or its longest line would be shorter than a real one of less
+      const m = chose, named = word(`lab.measures.${m.id}.name`), widest = (m.less ? 1.5 : 1) * Math.max(...beside.map(d => judged(m, d).v)), dare = daring(m.id), most = Math.max(widest, dare && !m.less ? dare.goal * 1.02 : 0, ...(unreal ? Object.values(does).filter(Boolean).map(d => judged(m, d).v) : [])), said_ = unreal ? word('lab.without.not') : dare?.text ?? word(`lab.frame.${several ? 'judgedAll' : work ? 'judgedAt' : 'judged'}`, { n: work });   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that. A world that is not real is drawn at the scale of the real one, or its longest line would be shorter than a real one of less
       if (by.textContent !== named) by.textContent = named;
       if (over.textContent !== said_) over.textContent = said_;
       race.classList.toggle('less', !!m.less);
@@ -188,7 +189,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     hush() { asks = false; tip.classList.remove('on'); },
     /* t: { name, line, px, lift: how much higher it stands, so it covers nothing a hand is working on }, or null */
     setTip(t) {
-      if (asks) { const r = control.getBoundingClientRect(), w = `lab.measures.${measure_().id}`, small = host.clientWidth <= 900; t = { line: word(asks === 'mark' ? 'lab.frame.mark' : `${w}.line`), hint: small || asks === 'mark' ? '' : word('lab.frame.another'), px: [r.left - (small ? 0 : 28), small ? document.querySelector('.caption').getBoundingClientRect().top : r.top] }; }   // over the control, for the slider and its number stay in sight; on a phone over the words
+      if (asks) { const r = control.getBoundingClientRect(), w = `lab.measures.${chose.id}`, small = host.clientWidth <= 900; t = { line: word(asks === 'mark' ? 'lab.frame.mark' : `${w}.line`), hint: small || asks === 'mark' ? '' : word('lab.frame.another'), px: [r.left - (small ? 0 : 28), small ? document.querySelector('.caption').getBoundingClientRect().top : r.top] }; }   // over the control, for the slider and its number stay in sight; on a phone over the words
       tip.classList.toggle('on', !!(t?.name || t?.line));
       if (!t?.name && !t?.line) return;
       if (tipName.textContent !== (t.name ?? '')) tipName.textContent = t.name ?? '';
@@ -208,24 +209,25 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     setLabels(list, within = null, off = []) {
       const [x0, y0, x1, y1] = within ?? [0, 0, host.clientWidth, 1e4], isLit = l => l.id === lit || l.thing === lit, one = lit && list.some(isLit);   // the others are dim only while the lit one is in view
       const onOthers = l => { const b = boxOf(l); return off.some(o => meet(b, o)); };
+      tall = host.clientWidth > 900 && host.clientHeight <= 760 ? 24 : 20;
       const door = list.find(l => l.is === 'door' && l.px && l.w > 0.04), way = door && (b => ({ x0: b.x0 - 8, x1: b.x1 + 8, y0: b.y0 - 2, y1: b.y1 + 2 }))(boxOf(door));   // the way down is never covered: a name in its place is left out
       while (labelEls.length < list.length) { const e = el('span', 'label'); e.setAttribute('role', 'button'); names.append(e); labelEls.push(e); }
       for (let i = list.length; i < labelEls.length; i++) { labelEls[i].style.opacity = '0'; labelEls[i].style.pointerEvents = 'none'; labelEls[i].tabIndex = -1; delete labelEls[i].dataset.lit; }
-      const small = host.clientWidth <= 900, stood = host.clientWidth <= 900 ? list.filter(l => l.is === 'token' && l.px && l.w > 0.04).map(l => { const h = l.text.length * 3.4 + 2; return { x0: l.px[0] - h, x1: l.px[0] + h, y0: l.px[1] - 8, y1: l.px[1] + 8 }; }) : [], names_ = small ? list.filter(l => l.w > 0.04 && l.is !== 'token').map(l => l.id).join() : '';
+      const small = host.clientWidth <= 900, tight = small || host.clientHeight <= 760, stood = small ? list.filter(l => l.is === 'token' && l.px && l.w > 0.04).map(l => { const h = l.text.length * 3.4 + 2; return { x0: l.px[0] - h, x1: l.px[0] + h, y0: l.px[1] - 8, y1: l.px[1] + 8 }; }) : [], names_ = tight ? list.filter(l => l.w > 0.04 && l.is !== 'token').map(l => l.id).join() : '';
       if (names_ !== crowded.of) { crowded.of = names_; crowded.rests = 0; crowded.out.clear(); crowded.put.clear(); }
       /* and once more when the picture has come to rest there: on the way to it they lay elsewhere */
-      if (small && crowded.rests < 4) { const at = list.map(l => l.px && l.px.map(Math.round)).join(); crowded.rests = at === crowded.at ? crowded.rests + 1 : 0; crowded.at = at; if (crowded.rests === 4) { crowded.out.clear(); crowded.put.clear(); } }
+      if (tight && crowded.rests < 4) { const at = list.map(l => l.px && l.px.map(Math.round)).join(); crowded.rests = at === crowded.at ? crowded.rests + 1 : 0; crowded.at = at; if (crowded.rests === 4) { crowded.out.clear(); crowded.put.clear(); } }
       /* there a name that would run over the edge moves in, as far as its line still stands under it; and one that would lie on another tries the
-         other side of its thing, and a step aside, before it is left out */
-      if (small) for (const l of list) {
+         other side of its thing (but for one that `stays` on its own: over there it would hide what it names), and a step aside, before it is left out */
+      if (tight) for (const l of list) {
         if (!l.px || l.w < 0.9 || l.is === 'token' || l.left || crowded.out.has(l.id)) continue;
         const half = l.text.length * 3.55 + 7, most = l.on || l.is ? 0 : half - 14, home = !!l.down, at = ({ over, by }) => { l.down = home !== over; const x = l.px[0] + by * most; l.dx = most && Math.max(-most, Math.min(most, by * most + Math.max(x0 + 6 + half - x, 0) + Math.min(x1 - 6 - half - x, 0))); return boxOf(l); };
         const free = b => b.y0 > y0 + 40 && !stood.some(o => meet(b, o)) && !(way && l !== door && meet(b, way)) && !onControls(l) && !onOthers(l);
-        if (!crowded.put.has(l.id)) { const to = most ? [0, 1, -1].flatMap(by => [false, true].map(over => ({ over, by }))).sort((a, b) => Math.abs(a.by) + a.over * 0.5 - Math.abs(b.by) - b.over * 0.5).find(o => free(at(o))) : (b => (stood.some(o => meet(b, o)) ? null : { over: false, by: 0 }))(boxOf(l)); if (to) crowded.put.set(l.id, to); else { crowded.out.add(l.id); l.down = home; l.dx = 0; continue; } }
+        if (!crowded.put.has(l.id)) { const to = most ? [0, 1, -1].flatMap(by => (l.stays ? [false] : [false, true]).map(over => ({ over, by }))).sort((a, b) => Math.abs(a.by) + a.over * 0.5 - Math.abs(b.by) - b.over * 0.5).find(o => free(at(o))) : (b => (stood.some(o => meet(b, o)) ? null : { over: false, by: 0 }))(boxOf(l)); if (to) crowded.put.set(l.id, to); else { crowded.out.add(l.id); l.down = home; l.dx = 0; continue; } }
         stood.push(at(crowded.put.get(l.id)));
       }
       list.forEach((l, i) => {
-        const e = labelEls[i], edge = l.is === 'token' ? l.text.length * 4 + 4 : host.clientWidth <= 900 ? (l.dx ? 16 : 46) : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && !crowded.out.has(l.id) && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && (within || (!onControls(l) && !onOthers(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
+        const e = labelEls[i], edge = l.is === 'token' ? l.text.length * 4 + 4 : small ? (l.dx ? 16 : 46) : 70, room = l.left ? 190 : edge, show = l.px && l.w > 0.04 && !crowded.out.has(l.id) && l.px[0] > x0 + room && l.px[0] < x1 - edge && l.px[1] > y0 + 46 && l.px[1] < y1 - 14 && !onOthers(l) && (within || (!onControls(l) && boxOf(l).x0 > 4 && boxOf(l).x1 < x1 - 4)) && !(way && l !== door && meet(boxOf(l), way));   // a name that would be cut by the page's edge is left out
         e.style.opacity = show ? String(Math.min(1, l.w * l.w * 1.2)) : '0';
         e.style.pointerEvents = show ? '' : 'none'; e.tabIndex = show && (l.thing || l.is?.startsWith('does') || l.press) ? 0 : -1; e.press = l.press;   // a name that is gone is not in the way of the one that is there
         if (one && show) e.dataset.lit = isLit(l) ? 'on' : 'off'; else delete e.dataset.lit;
@@ -261,11 +263,12 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
         if (Math.abs(dx) > 2 * Math.abs(dy) ? ny < 0 : nx * (b.a[0] + dx / 2 - innerWidth / 2) < 0) { nx = -nx; ny = -ny; }
         const room = 7.1 * b.text.length + 24, edge = b.a[0] + dx / 2 + nx * (10 + room);
         if (edge < 44 || edge > innerWidth) { nx = 0; ny = Math.max(dy, -dy) / 20 + 1; }   // no room at its side: under its end
-        t.style.transform = `translate(${(dx / 2 + nx * 10).toFixed(1)}px, ${(dy / 2 + ny * 10).toFixed(1)}px) translate(${(50 * nx - 50).toFixed(1)}%, ${(50 * Math.min(1, ny) - 50).toFixed(1)}%)`;
+        const mid = b.a[0] + dx / 2, half = room / 2 - 6, aside = nx ? 0 : Math.max(0, (within?.[0] ?? 0) + half - mid) + Math.min(0, (within?.[2] ?? innerWidth) - half - mid);   // and never over the edge
+        t.style.transform = `translate(${(dx / 2 + nx * 10 + aside).toFixed(1)}px, ${(dy / 2 + ny * 10).toFixed(1)}px) translate(${(50 * nx - 50).toFixed(1)}%, ${(50 * Math.min(1, ny) - 50).toFixed(1)}%)`;
       });
     },
     /* how far the control reaches up from the foot, and whether the machines race under it */
-    controls: () => high_, races: () => !control.classList.contains('alone') && !control.classList.contains('none'),
+    controls: () => high_, measure, races: () => !control.classList.contains('alone') && !control.classList.contains('none'),
     slider
   };
 }

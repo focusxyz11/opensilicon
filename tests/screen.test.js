@@ -372,3 +372,33 @@ test('a visit by mouse: a story, a question, the page, and Back from each, witho
   assert.deepEqual(wrong, []);
 });
 });
+
+test('in a low window the plate has the room there is, a pull does not move it, no two names lie on each other, and the wheel beside a slider belongs to the story over it', { skip }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 1280, height: 620 } }), wrong = [];
+  page.on('pageerror', e => wrong.push(e.message));
+  try {
+    await page.goto(`${server.url}?batch=1#gate-stack`);
+    await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 90000 });
+    await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+    const rests = async (ms = 900, frames = 50) => { const n = await page.evaluate(() => window.__lab.frames); await page.waitForTimeout(ms); await page.waitForFunction(k => window.__lab.frames >= k, n + frames, { timeout: 60000 }); };
+    const at = i => page.evaluate(i => { const box = q => document.querySelector(q).getBoundingClientRect(), l = window.__lab, c = l.stack.cornersOf(i).map(p => l.project(...p)); return { wide: c[1][0] - c[0][0], left: c[0][0], title: box('.caption h1').y, ends: box('.caption').bottom, dial: box('.levels').y }; }, i);
+    for (const [width, height, least] of [[1280, 620, 350], [1024, 560, 215]]) {
+      await page.setViewportSize({ width, height });
+      for (const [i, id, slider, to] of [[5, 'gate', 'broad', 50], [6, 'switch', 'supply', 0.7], [3, 'chip', 'keeps', 900]]) {
+        await page.evaluate(a => window.__lab.be(a), `${id}/stack`); await rests();
+        const a = await at(i); if (a.wide < least) wrong.push(`${width}, ${id}: its plate is ${Math.round(a.wide)} px wide`);
+        await page.evaluate(([k, v]) => window.__lab.pull(k, v), [slider, to]); await rests();
+        const b = await at(i); if (Math.abs(b.title - a.title) > 1 || Math.abs(b.wide - a.wide) > 2 || Math.abs(b.left - a.left) > 2) wrong.push(`${width}, ${id}: a pull moved the picture or its title`);
+        if (b.ends > b.dial) wrong.push(`${width}, ${id}: the words lie on the dial`);
+      }
+      await page.evaluate(() => window.__lab.be('switch/cutaway')); await rests();
+      wrong.push(...await page.evaluate(() => { const l = [...document.querySelectorAll('.label')].filter(e => +e.style.opacity > 0.3).map(e => ({ t: e.textContent, r: e.getBoundingClientRect() })); return l.flatMap((a, i) => l.slice(i + 1).filter(b => a.r.left < b.r.right && a.r.right > b.r.left && a.r.top < b.r.bottom && a.r.bottom > b.r.top).map(b => `${innerWidth}: "${a.t}" lies on "${b.t}"`)); }));
+    }
+    await page.evaluate(() => window.__lab.go('package/real.memory'));
+    await page.waitForFunction(() => window.__lab.close() && +getComputedStyle(document.querySelector('.closer')).opacity > 0.95, null, { timeout: 60000 }); await rests();
+    const story = await page.evaluate(() => { const r = document.querySelector('.closer').getBoundingClientRect(); return [r.left + 20, r.bottom + 40]; });
+    await page.mouse.move(...story); await page.mouse.wheel(0, 80); await rests(500, 5);
+    if (!await page.evaluate(() => window.__lab.close() && document.querySelector('.closer').scrollTop > 40)) wrong.push('the wheel beside the slider does not turn the story');
+  } finally { await page.close(); server.close(); }
+  assert.deepEqual(wrong, []);
+});

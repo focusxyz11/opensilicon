@@ -94,3 +94,23 @@ test('no thing leads to a place without a name; a machine with borrowed contacts
   } finally { await context.close(); server.close(); }
   assert.deepEqual(errors, []);
 });
+
+test('on a phone the picture and its words are back where they stood once the page is closed; a thumb scrolls the page wherever it rests; and the second press of a quick hand is not taken for a button that has just come there', { skip: browser ? false : 'no browser here' }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 390, height: 780 } });
+  try {
+    await page.goto(`${server.url}?batch=1#gate-stack`);
+    await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 60000 });
+    const top = async () => { await page.waitForTimeout(1500); return page.evaluate(() => document.querySelector('.caption').getBoundingClientRect().top); }, stood = await top();
+    for (const on of [true, false]) { await page.evaluate(v => window.__lab.words.setOpen(v), on); await page.waitForFunction(v => window.__lab.dials.value('read') === v, on ? 1 : 0, { timeout: 60000 }); if (!on) continue; await top();
+      const past = await page.evaluate(() => { const g = document.querySelector('.page'), b = g.getBoundingClientRect(), was = g.scrollTop, no = [...document.querySelectorAll('.claim')].filter(c => { g.scrollTop = c.offsetTop + c.offsetHeight - b.height * 0.5; return ![0.1, 0.3, 0.5, 0.7, 0.9, 0.98].every(y => g.contains(document.elementFromPoint(195, b.top + b.height * y))); }).map(c => c.dataset.address); g.scrollTop = was; return no; });
+      assert.deepEqual(past, [], 'what lies behind the page is touched there'); }
+    const now = await top(); assert.ok(stood > 200 && Math.abs(now - stood) < 3, `its words stood at ${stood}, and stand at ${now}`);
+    const did = await page.evaluate(async () => {
+      const read = document.querySelector('.read-on'), r = read.getBoundingClientRect(), at = { clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, bubbles: true, cancelable: true, detail: 1 }, first = document.createElement('button'), wait = ms => new Promise(f => setTimeout(f, ms)), open = [];
+      const press = () => { const e = document.elementFromPoint(at.clientX, at.clientY); for (const k of ['pointerdown', 'pointerup']) e.dispatchEvent(new PointerEvent(k, at)); e.dispatchEvent(new MouseEvent('click', at)); open.push(window.__lab.words.isOpen()); };
+      Object.assign(first.style, { position: 'fixed', zIndex: 9, left: `${r.x}px`, top: `${r.y}px`, width: `${r.width}px`, height: `${r.height}px`, pointerEvents: 'auto' }); first.onclick = () => first.remove(); document.querySelector('#frame').append(first);
+      press(); press(); await wait(1000); press(); return open;
+    });
+    assert.deepEqual(did, [false, false, true]);
+  } finally { await page.close(); server.close(); }
+});
