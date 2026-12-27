@@ -116,6 +116,9 @@ export function createSwitch(stage, kit) {
   POSE.switch = { group, y: x => base(x) + (crest - base(0)) * bump(x), push: 1, whole() { made.whole(); tipped = null; was = 0; }, pick: (o, d, v) => pick(o, d, 3, v), spots: () => spots(3), telling: () => tipped !== null && { on: tipped === 1, text: word(tipped ? 'lab.frame.gateOn' : 'lab.frame.gateOff') } };
   let tipped = null, lean = 0, was = 0;
   const tip = { do() { tipped = 1 - tipped; } };
+  /* and where it only stands there cut open, a click takes the voltage off the gate, or puts it back, right there: whole again once that is left */
+  let off = 0, pale = 0;
+  const shut = { do() { off = 1 - off; } };
   const col = new THREE.Color();
 
   /* state: { level, weights, style, hill (kT, now), on (0 to 1), dt, camera, near: 0 while the zoom is too far out
@@ -123,6 +126,8 @@ export function createSwitch(stage, kit) {
   function update(state) {
     const { level, style } = state;
     made.step(state.dt, state.own !== 0 && level > 0.5);
+    if (Math.abs(level - 1) > 0.5 || state.own === 0) off = 0;
+    pale += (off - pale) * (1 - Math.exp(-state.dt / 0.12));
     /* at Idea it answers to the hand alone (places/gate/hand.js): as one came, or, straight from elsewhere, shut */
     if (level <= 2.5 || state.own === 0) tipped = null;
     else if (tipped === null) { const came = was > 1.9; tipped = came && state.on > 0.5 ? 1 : 0; lean = came ? state.on : 0; }
@@ -180,7 +185,7 @@ export function createSwitch(stage, kit) {
     /* where the level shows what flows, the gate is bright while it is on and dull while it is off */
     const gate = meshes.gate.material, flows = style.glow * (1 - smooth(0, 0.6, melt));
     /* and where it only stands there cut open, its blue is as strong as the voltage */
-    const weak = 0.85 * Math.max(smooth(0.6, 1, level) * smooth(1.3, 1, level), top * (1 - bend)) * (1 - (state.power ?? 1));
+    const weak = Math.max(smooth(0.6, 1, level) * smooth(1.3, 1, level), top * (1 - bend)) * Math.max(0.85 * (1 - (state.power ?? 1)), 0.92 * pale);
     for (const c of [gate.color, gate.userData.side]) c.lerp(col.set('#c2c6cf'), Math.max(weak, 0.92 * flows * (1 - state.on)));
     gate.emissive.set(ACCENT);
     gate.emissiveIntensity = 0.5 * flows * state.on;
@@ -265,7 +270,9 @@ export function createSwitch(stage, kit) {
     } else offLine.set(() => 0, 0);   // whoever leaves the idea at once takes its dashed line along
   }
 
-  const { labels, bars, leads } = createNames(made, { crest: () => crest, floors: [FLOOR_S, FLOOR_D], slab: SLAB });
+  const { labels: names, bars, leads } = createNames(made, { crest: () => crest, floors: [FLOOR_S, FLOOR_D], slab: SLAB });
+
+  const labels = w => names(w).map(l => (off && l.id === 'gate' && l.w === w.cutaway && l.w ? { ...l, text: word('lab.frame.gateOff') } : l));
 
   /* what lies under the pointer. The boxes are the ones drawn, cut where the picture is cut */
   const lists = {};
@@ -280,7 +287,7 @@ export function createSwitch(stage, kit) {
   };
   /* at Idea the gate is met wherever it goes, down or up: so a second click at the same spot lifts it again */
   function pick(o, d, level, v) {
-    const flip = { flip: 0 };
+    const flip = level > 0.5 && level < 1.5 ? shut : { flip: 0 };
     if (level > 2.5) { const hit = firstHit(o, d, [[...pressing().slice(0, 3), hillY(0, HILL_OFF, 1) + 16.4, -SLAB, 12 - SLAB], [-46, 46, 8, crest + 4, -SLAB, 2]]); return hit ? { ...part('switch', hit.i ? 'hill' : 'gate', v), boxes: [], act: tip } : null; }
     const list = listAt(level), hit = firstHit(o, d, list);
     if (!hit) return null;
@@ -297,7 +304,7 @@ export function createSwitch(stage, kit) {
   /* where its things lie (kit/things.js): those of the switch in the middle, a row deep. What flows has no edge: the crowd at
      the source, the glow at the drain, the hill with the block on it */
   function spots(level) {
-    const s = sizes(level < 1.5 ? 0 : 1), P = SIZE.gatePitch / 2, Z = SIZE.rowPitch, list = listAt(level), flip = { flip: 0 };
+    const s = sizes(level < 1.5 ? 0 : 1), P = SIZE.gatePitch / 2, Z = SIZE.rowPitch, list = listAt(level), flip = level > 0.5 && level < 1.5 ? { ...shut, says: () => word('lab.closer.flip') } : { flip: 0 };
     const box = (id, name, part, x0, x1, more, z = 0) => { const boxes = list.filter(b => part.includes(b.part)).map(b => within(b, [x0, x1, -60, 1e3, z - Z / 2, z + Z / 2])).filter(Boolean); return { id, name, boxes, at: middle(boxes), ...more }; };
     const press = { ...tip, says: () => word('lab.closer.flip') };
     if (level > 2.5) return [{ id: 'gate', name: 'gate', boxes: [pressing(), [-80, 80, FLOOR_D - 9, crest, -SLAB, 2]],   // with the hill it presses, and who gets over
