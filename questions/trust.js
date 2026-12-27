@@ -12,21 +12,24 @@ const clamp = (x, a, b) => Math.max(a, Math.min(b, x)), FINE = 144, AWAY = 34;  
 const rubbed = new Uint8Array(FINE * FINE);
 let of = '', none = true, pull = null, grab = null, pressed = null;   // pull, grab: how it lay when the hand took it
 
-const H = hands('trust', { bits: 26, machines: 1, cuts: [], x: 0.14, y: 0.14, known: false, found: 0, sent: [], home: null }, (u, v, s) => { s.sent = []; s.home = null; s.bits = Math.round(LEAST + (MOST - LEAST) * u); s.machines = 1; s.cuts = Array.from({ length: Math.round(CUTS * v) }, (_, k, n = Math.round(CUTS * v) + 1) => Math.round(s.bits * (k + 1) / n)); });
+const H = hands('trust', { bits: 26, machines: 1, cuts: [], x: 0.14, y: 0.14, known: false, found: 0, sent: [], home: null, last: null, times: 0, nth: {} }, (u, v, s) => { s.sent = []; s.home = s.last = null; s.bits = Math.round(LEAST + (MOST - LEAST) * u); s.machines = 1; s.cuts = Array.from({ length: Math.round(CUTS * v) }, (_, k, n = Math.round(CUTS * v) + 1) => Math.round(s.bits * (k + 1) / n)); });
 /* which half is missing, in the place of the line that says it is not there yet */
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
 /* the joins: a cut that the adder reaches. sent: where a press has sent both over. home: where the fault is, once it was asked
-   for at a join; from then on it stays there, and lies in a piece again when that cut is gone */
+   for at a join; from then on it stays there, lies in a piece again when that cut is gone, and anywhere when all are. last: the
+   join that was touched last */
 const cutsOf = s => s.cuts.filter(k => k < s.bits), sentOf = s => cutsOf(s).filter(k => s.sent.includes(k)), brokenAt = (s, k) => s.home === k, provedOf = s => sentOf(s).filter(k => proves(brokenAt(s, k))), lostOf = s => sentOf(s).find(k => !proves(brokenAt(s, k))) ?? null;
-const send = (s, k) => { s.home ??= hidesIn(s.turn, cutsOf(s), s.bits); s.sent = [...s.sent, k]; if (brokenAt(s, k)) s.known = true; };
-const gave = (o, i, say) => { const by = i.machines < 1.5 ? say('labels.gaveOne') : say('labels.gave', { n: big(i.machines) }); if (lostOf(H.s) !== null) return say('labels.noproof', { by }); return o.values.joins ? say(H.s.known && faultOf(H.s.turn).kind === 'carry' ? 'labels.hides' : 'labels.cut', { by, n: whole(o.values.joins) }) : say(i.proved ? 'labels.proved' : 'labels.uncut', { by }); };
+const send = (s, k) => { s.home ??= hidesIn(s.turn, cutsOf(s), s.bits); s.sent = [...s.sent.filter(q => q !== k), k]; s.last = k; s.times++; if (brokenAt(s, k)) s.known = true; };
+/* whether the fault shows once every piece is tried whole */
+const shows = (s, { kind } = faultOf(s.turn)) => (kind === 'block' ? s.bits >= 5 : kind === 'carry' && s.home !== null && s.home < s.bits && !s.cuts.includes(s.home));
+const gave = (o, i, say) => { const by = i.machines < 1.5 ? say('labels.gaveOne') : say('labels.gave', { n: big(i.machines) }); if (lostOf(H.s) !== null) return say('labels.noproof', { by }); if (shows(H.s)) return say('labels.found', { by }); return o.values.joins ? say(H.s.known && faultOf(H.s.turn).kind === 'carry' ? 'labels.hides' : 'labels.cut', { by, n: whole(o.values.joins) }) : say(i.proved ? 'labels.proved' : 'labels.uncut', { by }); };
 /* each visit begins elsewhere: at a small patch, on the trace of a fault, or with all of it tried */
-const BEGINS = [{ bits: 26, x: 0.14, y: 0.14 }, { bits: 25, x: 0.2, y: 0.52 }, { bits: 22, x: 0, y: 0 }], YEAR = 3.15576e7;
+const BEGINS = [{ bits: 26, x: 0.14, y: 0.14 }, { bits: 25, x: 0.2, y: 0.52 }, { bits: 22, x: 0.1, y: 0.12 }], YEAR = 3.15576e7;
 export default {
   engine, two: true, better: null,
   get start() { const kept = H.begin(); if (kept) return kept; const { bits, x, y } = BEGINS[H.s.turn % 3]; Object.assign(H.s, { x, y }); return [(bits - LEAST) / (MOST - LEAST), 0]; },
-  input: (u, v) => { const s = H.state(u, v), [first = 0, second = 0, third = 0] = s.cuts; return { bits: s.bits, machines: s.machines, first, second, third, proved: provedOf(s).length }; },
-  read: (o, say, i) => ({ reads: [o.values.seconds > 2 * YEAR ? [big(o.values.seconds / YEAR), 'years', true] : [howLong(o.values.seconds), 'all', o.values.day < 1], [big(i.machines), i.machines < 1.5 ? 'machine' : 'machines'], lostOf(H.s) !== null ? ['1', 'noproof', true] : [whole(o.values.joins), o.values.joins === 1 ? 'join' : 'joins']], score: null, said: gave(o, i, say) }),
+  input: (u, v) => { const s = H.state(u, v); if (s.home !== null && !cutsOf(s).length) { s.home = null; s.sent = []; } const [first = 0, second = 0, third = 0] = s.cuts; return { bits: s.bits, machines: s.machines, first, second, third, proved: provedOf(s).length }; },
+  read: (o, say, i) => ({ reads: [o.values.seconds > 2 * YEAR ? [big(o.values.seconds / YEAR), 'years', true] : [howLong(o.values.seconds), 'all', o.values.day < 1], [big(i.machines), i.machines < 1.5 ? 'machine' : 'machines'], lostOf(H.s) !== null ? ['1', o.values.joins > 1 ? 'failsOf' : 'fails', true, { n: whole(o.values.joins - 1) }] : [whole(o.values.joins), o.values.joins === 1 ? 'join' : 'joins']], score: null, said: gave(o, i, say) }),
   draw: H.draw((g, o, say, i, h) => {
     const { P, B, lab, c } = g, n = o.pieces.length, fault = faultOf(h.turn), key = `${h.turn}|${i.bits}|${h.s.cuts}`;
     if (key !== of) { rubbed.fill(0); of = key; none = true; }
@@ -35,7 +38,7 @@ export default {
     const cell = Math.min(11, (B.w - 20) / MOST), long = cell * MOST, rx = B.x + (B.w - long) / 2, ry = B.y + B.h - 44, tall = 16, end = rx + i.bits * cell;
     for (let k = 0; k < MOST; k++) { const x = rx + k * cell; if (k < i.bits) g.box(x + 0.6, ry, cell - 1.2, tall, P.ink, 0.62); else g.box(x + cell / 2 - 1, ry + tall / 2 - 1, 2, 2, P.faint); }
     /* the squares, one for each piece, over it */
-    const high = ry - 22 - B.y, gap = h.ease('gap', clamp(B.w * (n < 3 ? 0.16 : 0.1), 36, 92), 0.12), S = h.ease('S', Math.min(high, (B.w - (n - 1) * gap) / n), 0.12), all = n * S + (n - 1) * gap, sy = B.y + Math.min(24, (high - S) / 2);
+    const high = ry - 22 - B.y, gap = h.ease('gap', clamp(B.w * (n < 3 ? 0.16 : 0.1), 44, 92), 0.12), S = h.ease('S', Math.min(high, (B.w - (n - 1) * gap) / n), 0.12), all = n * S + (n - 1) * gap, sy = B.y + Math.min(24, (high - S) / 2);
     const cuts = cutsOf(h.s).sort((a, b) => a - b), lost = lostOf(h.s), home = h.s.home;
     const part = o.pieces.findIndex(p => p.share < 1 && p.share > 0), where = o.pieces.findIndex(p => p.share < 1), main = part >= 0 ? part : where >= 0 ? where : o.pieces.reduce((a, p, k) => (p.cases > o.pieces[a].cases ? k : a), 0);
     let wrongAt = null, patch = null; const xs = [];
@@ -63,26 +66,28 @@ export default {
     });
     /* the joins, which are in none of the squares; a fault that was found and needs the whole adder has gone into them */
     if (wrongAt) h.s.known = true;
-    const gone = n > 1 && h.s.known && fault.kind === 'carry' && home === null, asks = cuts.find(k => !h.s.sent.includes(k)) ?? null, half = (gap - 8) / 2, high1 = Math.min(34, S / 2 - 2), top = sy + S - 2 * high1 - 2;
+    const gone = n > 1 && h.s.known && fault.kind === 'carry' && (home === null || (cuts.includes(home) && lost === null)), half = (gap - 8) / 2, high1 = Math.min(34, S / 2 - 2), top = sy + S - 2 * high1 - 2;
+    const cross = (st, cut) => { send(st, cut); st.nth = { ...st.nth, [cut]: st.times }; h.ease(`went${cut}/${st.times}`, 0); }, here = {};
     cuts.forEach((cut, k) => {
-      const x = rx + cut * cell, sent = h.s.sent.includes(cut), broken = cut === lost, X = xs[k + 1] - gap + 4, went = h.ease(`went${cut}`, sent ? 1 : 0, 0.22), near = h.over === `join${cut}`, tone = broken || (gone && !sent) ? P.hot : sent ? P.accent : P.warm;
+      const x = rx + cut * cell, sent = h.s.sent.includes(cut), broken = cut === lost, X = xs[k + 1] - gap + 4, went = sent ? h.ease(`went${cut}/${h.s.nth[cut]}`, 1, 0.22) : 0, near = h.over === `join${cut}`, tone = broken || (gone && !sent) ? P.hot : sent ? P.accent : P.warm; here[cut] = went;
       if (sent && !broken) g.line([[x, ry - 5], [x, ry + tall + 5]], P.accent, 2.4);   // closed
       else { g.box(x - 3, ry - 6, 6, tall + 12, '#f5f2eb'); g.line([[x - 5, ry + tall / 2], [x + 5, ry + tall / 2]], tone, 3); g.line([[x, ry - 7], [x, ry + tall + 7]], tone, 2.4); }
       c.save(); c.globalAlpha = 0.07; c.fillStyle = tone; c.beginPath(); c.moveTo(X, sy + S + 1); c.lineTo(X + 2 * half, sy + S + 1); c.lineTo(x + 3, ry - 8); c.lineTo(x - 3, ry - 8); c.fill(); c.restore();
       /* what leaves one piece, at the right, and what arrives in the next */
       CARRIES.forEach((carry, r) => {
-        const y = top + r * (high1 + 2), at = clamp((went * 2 - r) * 1.03, 0, 1), to = arrives(carry, broken), wrong = to !== carry, bad = wrong && at > 0.5, on = bad ? '#f5f2eb' : P.ink, m = y + high1 / 2, a = X + half * 1.62, z = X + half * 0.38, far = a + (z - a) * (wrong ? Math.min(at, 0.5) : at);
+        const y = top + r * (high1 + 2), at = clamp((went * 2 - r) * 1.03, 0, 1), to = arrives(carry, broken), wrong = to !== carry, bad = wrong && at > 0.5, on = bad ? '#f5f2eb' : P.ink, m = y + high1 / 2, edge = Math.max(9, half * 0.38), a = X + 2 * half - edge, z = X + edge, far = a + (z - a) * (wrong ? Math.min(at, 0.5) : at);
         g.box(X, y, 2 * half, high1, bad ? P.hot : P.accent, bad ? 0.9 : 0.1 + 0.2 * at + (near && !sent ? 0.08 : 0));
-        if (a - 13 > Math.max(far, z + 9)) g.line([[a - 8, m], [Math.max(far, z + 9), m]], on, 1.6, null, 0.55);   // the way it has come
+        const head = Math.max(far, z + 9); if (a - 13 > head) { g.line([[a - 8, m], [head, m]], on, 1.6, null, 0.6); if (!bad) g.line([[head + 4, m - 4], [head, m], [head + 4, m + 4]], on, 1.6, null, 0.6); }   // the way it has come
         if (bad) g.line([[far, m - 5], [far, m + 5]], on, 2);
         lab(a, m - 7, String(carry), 'c', true, on);
         if (at >= (wrong ? 1 : 0.9)) lab(z, m - 7, String(to), 'c', true, on);
       });
-      if (!sent) { g.frame(X, top, 2 * half, 2 * high1 + 2, P.accent, near ? 2.4 : 1.4); h.hold(`join${cut}`, { at: [X + half, top + high1], on: [X - 4, Math.min(top - 8, sy + S - 60), gap, sy + S + 8 - Math.min(top - 8, sy + S - 60)], press: st => send(st, cut) }); }
+      if (!sent) g.frame(X, top, 2 * half, 2 * high1 + 2, P.accent, near ? 2.4 : 1.4);
+      if (went > 0.97 || !sent) h.hold(`join${cut}`, { at: [X + half, top + high1], on: [X - 4, Math.min(top - 8, sy + S - 60), gap, sy + S + 8 - Math.min(top - 8, sy + S - 60)], press: st => cross(st, cut) });   // once more, for whoever wants to see it again
     });
     /* what the hand holds: the row, to cut it; its end; the patch; and its corner */
     const cutAt = x => clamp(Math.round((x - rx) / cell), 1, i.bits - 1), widest = o.pieces.reduce((a, p) => (p.wide > a.wide ? p : a));
-    const row = h.hold('row', { on: [rx, ry - 12, i.bits * cell - 16, tall + 24], at: [rx + (widest.from + Math.floor(widest.wide / 2)) * cell, ry + tall / 2], press: (st, [x]) => { const k = cutAt(x), near = st.cuts.find(q => Math.abs(q - k) * cell < 9); if (near && !st.sent.includes(near)) { send(st, near); return; } st.sent = st.sent.filter(q => q !== near); st.cuts = near ? st.cuts.filter(q => q !== near) : [...st.cuts, k].slice(-CUTS); } });
+    const full = cuts.length >= CUTS, row = h.hold('row', { near: ([x, y]) => x >= rx && x <= end - 16 && y >= ry - 12 && y <= ry + tall + 12 && (!full || cuts.some(q => Math.abs(q - cutAt(x)) * cell < 9)), on: [rx, ry - 12, i.bits * cell - 16, tall + 24], at: [rx + (full ? cuts[1] : widest.from + Math.floor(widest.wide / 2)) * cell, ry + tall / 2], press: (st, [x]) => { const k = cutAt(x), near = st.cuts.find(q => Math.abs(q - k) * cell < 9); if (near && !st.sent.includes(near)) { cross(st, near); return; } if (!near && full) return; st.sent = st.sent.filter(q => q !== near); st.last = near ? st.sent.at(-1) ?? null : k; st.cuts = near ? st.cuts.filter(q => q !== near) : [...st.cuts, k]; } });
     if (row) g.line([[rx, ry + tall + 4], [end, ry + tall + 4]], P.accent, 2);
     const { x: left, side, px, py } = patch, mid = [px + side / 2, py + side / 2], near = Math.max(side / 2, 14);
     if (!patch.full) h.hold('patch', {
@@ -108,25 +113,27 @@ export default {
       if (off > 14) g.line([[px + side / 2 + 11, py + side / 2 - 11], out], P.accent, 1.6, null, 0.6);
       g.knob(...out);
     }
-    h.hold('bits', { at: [end, ry + tall / 2], by: [cell, 0], to: ([x], st) => { st.bits = h.held === 'bits' && x > rx + long - 20 ? MOST : clamp(Math.round((x - rx) / cell), LEAST, MOST); st.cuts = st.cuts.filter(k => k < st.bits); } });
+    h.hold('bits', { at: [end, ry + tall / 2], by: [cell, 0], to: ([x], st) => { st.bits = h.held === 'bits' && x > rx + long - 20 ? MOST : clamp(Math.round((x - rx) / cell), LEAST, MOST); st.cuts = st.cuts.filter(k => k < st.bits); st.sent = st.sent.filter(k => k < st.bits); } });
     g.handle([[end + 1, ry - 7], [end + 1, ry + tall + 7]]);
     /* the names; how many days it took to rub what is rubbed */
     const days = none || patch.full ? 1 : Math.max(1, Math.round(rubbed.reduce((a, b) => a + b, 0) / FINE ** 2 / patch.p.share)); if (!wrongAt) h.s.found = 0; else h.s.found ||= days;
     const short = i.bits < ASKED, slow = o.values.day < 1;
     if (short || slow) saying(say(`labels.${short && slow ? 'both' : slow ? 'long' : 'narrow'}`));
-    lab(rx, ry + tall + 16, say(n > 1 && B.w < 560 ? 'labels.short' : 'labels.bits', { n: whole(i.bits) }), 'l', true, short ? P.hot : P.ink);
+    const wide = text => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(text).width; c.restore(); return w; }, bitsAre = say(n > 1 && B.w < 560 ? 'labels.short' : 'labels.bits', { n: whole(i.bits) });
+    lab(rx, ry + tall + 16, bitsAre, 'l', true, short ? P.hot : P.ink);
     if (n > 1) {
       /* at the join: what a hand can do there, and then what came of it, which leads on to the carry */
-      const cut = lost ?? asks ?? cuts.at(-1), at = clamp(rx + cut * cell, rx + (B.w < 560 ? 130 : 238), rx + long - 78), low = ry + tall + 16;
-      if (lost !== null || asks === null) h.way(at, low, say(lost !== null ? 'labels.lost' : 'labels.arrive'), 'blocks/larger.carry', 'c');
-      else { h.hold('send', { at: [at, low + 8], on: [at - 84, low - 7, 168, 30], press: st => send(st, asks) }); lab(at, low, say(gone ? 'labels.gone' : 'labels.join'), 'c', true, h.over === 'send' ? P.ink : gone ? P.hot : P.accent); }
+      const cut = lost ?? (cuts.includes(h.s.last) ? h.s.last : cuts.find(k => !h.s.sent.includes(k)) ?? cuts.at(-1)), sent = h.s.sent.includes(cut), came = sent && here[cut] > 0.97, low = ry + tall + 16;
+      const text = say(cut === lost && came ? 'labels.lost' : came ? 'labels.arrive' : gone ? 'labels.gone' : 'labels.join'), w = wide(text) / 2, at = clamp(rx + cut * cell, rx + wide(bitsAre) + 20 + w, Math.max(rx + long - w, rx + wide(bitsAre) + 20 + w));
+      if (came) h.way(at, low, text, 'blocks/larger.carry', 'c');
+      else { if (!sent) h.hold('send', { at: [at, low + 8], on: [at - w - 8, low - 7, 2 * w + 16, 30], press: st => cross(st, cut) }); lab(at, low, text, 'c', true, sent ? P.quiet : h.over === 'send' ? P.ink : gone ? P.hot : P.accent); }
     }
     h.way(B.x + B.w / 2, B.y - 26, say('labels.all'), 'blocks/larger.digit', 'c');
     /* a name lies beside its thing, wherever it is free there: never across the knob, nor out of the square; over a square that is too small for it */
-    const free = (places, w) => places.find(([x, y]) => x >= left0 + 2 && x + w <= left0 + S - 2 && y >= sy + 2 && y + 16 <= sy + S && !(out && x < out[0] + 13 && x + w > out[0] - 13 && y < out[1] + 13 && y + 16 > out[1] - 13)), left0 = wrongAt ? wrongAt[2] : left;
-    const over = (x, w) => clamp(x - w / 2, left0 + 3, left0 + S - w - 3);   // in the middle over it, and still in the square
-    const name = (text, tone, places, w = 96) => { const at = S > 110 ? free(places(w), w) : null; if (at) lab(at[0] + w / 2, at[1], text, 'c', true, tone); else if (wrongAt) lab(clamp(left0 + S / 2, B.x + w / 2, B.x + B.w - w / 2), sy - 19, text, 'c', true, tone); };
-    if (wrongAt) { const [x, y] = wrongAt, r = S * fault.wide; name(h.s.found > 1 ? say('labels.day', { n: whole(h.s.found) }) : say('labels.wrong'), P.hot, w => [...(fault.kind === 'carry' ? [[over(x, w), y - 24], [over(x, w), y - 40]] : []), [x - r - w - 2, y - 4], [over(x, w), y + r + 7], [x + r + 4, y - 4], [over(x, w), y - 24], [x - w - 6, y - 24], [over(x, w), py + side + 7], [over(x, w), sy + S - 20]], h.s.found > 1 ? 122 : 96); }
+    const free = (places, w) => places.find(([x, y]) => x >= left0 + 8 && x + w <= left0 + S - 8 && y >= sy + 2 && y + 16 <= sy + S && !(out && x < out[0] + 13 && x + w > out[0] - 13 && y < out[1] + 13 && y + 16 > out[1] - 13)), left0 = wrongAt ? wrongAt[2] : left;
+    const over = (x, w) => clamp(x - w / 2, left0 + 8, left0 + S - w - 8);   // in the middle over it, and still in the square
+    const name = (text, tone, places, w = Math.ceil(wide(text))) => { const at = S > 110 ? free(places(w), w) : null; if (at) lab(at[0] + w / 2, at[1], text, 'c', true, tone); else if (wrongAt) lab(clamp(left0 + S / 2, B.x + w / 2, B.x + B.w - w / 2), sy - 19, text, 'c', true, tone); };
+    if (wrongAt) { const [x, y] = wrongAt, r = S * fault.wide; name(h.s.found > 1 ? say('labels.day', { n: whole(h.s.found) }) : say('labels.wrong'), P.hot, w => [...(fault.kind === 'carry' ? [[over(x, w), y - 24], [over(x, w), y - 40]] : []), [x - r - w - 2, y - 4], [over(x, w), y + r + 7], [x + r + 4, y - 4], [over(x, w), y - 24], [x - w - 6, y - 24], [over(x, w), py + side + 7], [over(x, w), sy + S - 20]]); }
     else if (!patch.full && (n === 1 || side < 2)) { const r = Math.max(side / 2, 18); name(side < 2 ? say('labels.small') : days > 1 ? say('labels.days', { n: whole(days) }) : say('labels.tried'), P.accent, w => [[over(mid[0], w), mid[1] - r - 22], [over(mid[0], w), mid[1] + r + 6], [mid[0] - r - w - 8, mid[1] - 8], [mid[0] + r + 8, mid[1] - 8], [over(mid[0], w), mid[1] - 8]]); }
   })
 };

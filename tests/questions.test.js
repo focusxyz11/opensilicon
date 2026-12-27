@@ -88,9 +88,10 @@ test('a join is proved where both that can cross it arrive; the one that hides t
   assert.deepEqual([0, 1, 3].map(n => at(n).values.joins), [3, 2, 0]); assert.ok(at(0).passes && at(3).passes); assert.equal(at(3).values.cases, at(0).values.cases, 'a proof tries nothing');
 });
 
-test('what comes of it says so: proved as it is drawn, or a join without a proof', () => {
-  const i = { ...trust.input(1, 1), proved: 0 }, said = i => trust.read(runEngine(exhaust, i), k => k, i);
-  assert.equal(said(i).said, 'labels.cut'); assert.equal(said({ ...i, proved: 3 }).said, 'labels.proved'); assert.deepEqual(said({ ...i, proved: 3 }).reads[2].slice(0, 2), ['0', 'joins']);
+test('what comes of trying says what it found, and a proved join is no longer on trust', () => {
+  const i = trust.input(1, 1), said = proved => trust.read(runEngine(exhaust, { ...i, proved }), k => k, i);
+  assert.equal(faultOf(0).kind, 'block'); assert.equal(said(0).said, 'labels.found', 'every case was tried, and one of them was wrong');
+  assert.deepEqual([0, 2, 3].map(n => said(n).reads[2].slice(0, 2)), [['3', 'joins'], ['1', 'join'], ['0', 'joins']]);
 });
 
 test('a cell turned over makes two worlds: what differs is only below it, and grows by one cell a side at most', () => {
