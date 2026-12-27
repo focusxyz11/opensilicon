@@ -4,6 +4,7 @@
    never a next one: into it, to where it is made, to the same thing met elsewhere, to a question it raises, to its page. What it touches is
    named in the story itself, and those words lead there. The words of a thing have one home (words/<language>/stories). */
 
+import { stuckAt } from '../lab/stuck.js';
 import { find, LAYERS } from '../lab/atlas.js';
 import { alsoAt, linksOf, splitThing } from '../lab/things.js';
 import { part, storyOf, word } from '../words/index.js';
@@ -52,9 +53,11 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
   let now = null, swap = 0, fresh = 0, values = {}, state = {}, back = null, doing = null, tries = null, first = '', taking = false, fits = null;   // fits: the story that has been made to fit its column
   function build(t) {
     const a = find(t.address), story = storyOf(a.place, t.key, a.machine), links = linksOf(t.address, t.id), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine);
-    inside.replaceChildren(el('h2', '', said.name), tellThing(story, said.line));
+    const stuck = a.level === undefined || t.address.endsWith('/stack') ? stuckAt(a.place, t.id) : null, w = k => word(`lab.stuck.${stuck.id}.${k}`);
+    inside.replaceChildren(el('h2', stuck ? 'stuck' : '', stuck ? w('ask') : said.name), tellThing(stuck ? { is: story.is, now: story.now, try: stuck && ['wait', 'wear'].includes(stuck.id) ? w('try') : story.try } : story, said.line));
+    if (stuck) { inside.firstChild.after(el('p', 'who', w('who'))); const p = el('p', 'open'); p.append(el('b', '', word('lab.stuck.still')), ' ', w('open')); inside.append(p); }
     tries = story.try && links.tries ? el('p', 'try') : null;   // only where the picture answers it
-    if (tries) { tries.append(phrase(story.try)); inside.append(tries); }
+    if (tries) { tries.append(phrase(stuck && ['wait', 'wear'].includes(stuck.id) ? w('try') : story.try)); inside.append(tries); }
     /* what the hand can do to it comes right after what it is: a flip, or what its place says can be done, and then undone */
     doing = null;
     if (t.act && ('flip' in t.act || 'digit' in t.act)) inside.querySelector('.is').after(button('do', word('lab.closer.flip'), () => onAct(t.act)));
@@ -67,7 +70,8 @@ export function createCloser(host, { onThing, onAct, onAsk, onRead, onWhole, onB
     const made = madeLink(a.place, t.id, a.machine);
     if (made) ways.append(made);
     for (const to of elsewhereOf(t.address, t.id, t.visit, tries || made ? 1 : 2)) { const { address, id } = splitThing(to), b = find(address), other = part(b.place, id, values, b.machine), plain = !other.name.includes('{'), k = button('also', plain ? other.name : word(`${b.place}.rail`), () => onThing(to)); k.append(el('small', '', b.machine !== 'today' ? word(`${b.machine}.rail`) : [...(a.machine === 'today' ? [] : [word('whole.machine')]), ...(b.place === a.place || !plain ? [] : [word(`${b.place}.rail`)]), word(`lab.levels.${b.level}.name`)].join(' · '))); ways.append(k); }
-    const q = links.asks ?? t.asks;
+    const q = stuck?.q[0] ?? links.asks ?? t.asks;
+    if (q && stuck) ways.append(el('p', '', word('lab.stuck.behind')));
     if (q) ways.append(button('asks-big', word(`questions.${q}.ask`), () => onAsk(q)));
     const foot = el('div', 'closer-foot');
     back = button('closer-back', '', onBack); back.hidden = true;

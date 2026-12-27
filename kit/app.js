@@ -20,6 +20,7 @@ import { plateAt } from './sheet.js';
 import { createFind } from './find.js';
 import { createSeventeen } from './seventeen.js';
 import { CHAIN, LIT } from '../lab/seventeen.js';
+import { openAt, stuckAt } from '../lab/stuck.js';
 import { createWays, hashOf } from './ways.js';
 import { leaving, arrived, placeOf, asItStood, stackAt, settling } from './flight.js';
 import { createQuestion, sightAt } from './question.js';
@@ -217,7 +218,7 @@ const frame = createFrame(host, {
   onMachine: made => { if (made || aim.made) go(onIt(aimed(), made)); },
   onEye: made => { eyed = made; },
   onPull: pull,
-  onAsk: (id, e) => { trail.step(); question.show(id, e); }
+  onAsk: (id, e) => { if (id.startsWith('stuck:')) { if (little) go(`${here().place}/stack.${little[0]}`); return; } trail.step(); question.show(id, e); }
 });
 let named = null, eyed = null, pair = null;   // the layer whose name is pointed at; the machine whose name is, in the race; the two layers with wires between them, whose row in the contents of the page is
 /* at the whole stack, where that one is other than this: those plates come forward, and beside them stands what one word takes there */
@@ -368,6 +369,7 @@ function followed() {
     if (looking?.place === p) { const x = looking.u * 118 - 59; return [stack.lie(i, [[x - 7, x + 7, -1, 22, -26, 26]]), [], 0.62 * smooth(0, 0.1, looking.u) * (1 - smooth(0.9, 1, looking.u))]; }
     if (what && ill.seen.includes(p) && !complaint(ill.id, ill.tried).met) { const since = Math.min(1, (performance.now() - (ill.lit ?? 0)) / 500); return [what === 'one' ? stack.lie(i) : stack.spots(i).find(s => s.id === what).boxes, [], 0.62 * smooth(0, 1, since) * smooth(0.2, 0.8, stay)]; }
   }
+  if (little && V('up') === 1 && V('open') === 1 && Number.isInteger(V('deep'))) { const i = V('deep'), s = stack.spots(i).find(s => s.id === little[0]); litLittle = Math.min(1, litLittle + 0.03); if (s) return [s.now?.() ?? (s.boxes?.length ? s.boxes : []), s.boxes?.length ? [] : s.balls ?? [], 0.5 * smooth(0, 1, litLittle)]; }
   const zoom = V('zoom'), w = V('up') < 1 ? 0.6 * (1 - V('up')) * smooth(ZG + 0.2 * (1 - ZG), ZG + 0.6 * (1 - ZG), zoom) * (1 - smooth(1 + 0.05 * (END - 1), 1 + 0.3 * (END - 1), zoom)) * weightsAt(V('level')).real : 0;
   return w > 0.001 ? [place.whole(), [], w] : [[], [], 0];
 }
@@ -412,7 +414,7 @@ const askedFor = () => QUESTIONS.find(q => location.hash === `#ask-${q.id}`)?.id
 const firstAsk = askedFor(), first = byName()?.address ?? (firstAsk ? ADDRESSES.find(a => a.place === placesOf(firstAsk)[0]).address : HOME);   // a question that is linked to stands over a layer where it is felt
 /* all the questions beside the stack (kit/seventeen.js): the one that is in hand, or null; what the stack lights for it, and how clearly */
 const ASKS = '#questions', firstOf = () => visit.heard.find(q => CHAIN.includes(q)) ?? CHAIN[batch % CHAIN.length];
-let lit = null, litBy = 0;
+let lit = null, litBy = 0, little = null, litLittle = 0;   // little: what somebody was once stuck on, at this layer: [its thing, it]
 function toAll(id = null, left = false) { if (!left) trail.step(); const was = all; letGo(); if (words.isOpen()) words.setOpen(false); travel(HOME); all = id ?? was ?? firstOf(); if (question.now()) question.show(null); }
 const pieceOn = ([layer, piece]) => { const i = LAYERS.findIndex(p => p.id === layer), s = stack.spots(i).find(s => s.id === piece), z_ = stack.cornersOf(i)[0][2] - stack.edgeOf(i)[2] * -1; return (s.now?.() ?? (s.boxes?.length ? s.boxes : s.balls.map(([x, y, z, r]) => [x - r, x + r, y - r, y + r, z - r, z + r]))).map(b => [...b.slice(0, 4), b[4] + z_, b[5] + z_]); };
 function lighting(dt) {
@@ -1075,14 +1077,18 @@ function tick(now) {
   const lies = up > 0.5 && stands && !lawless && here_.layer === problem, now_ = `${c.address} ${limit}`;
   if (!stands) heldBy = '';
   if (bet && c.address !== bet.at) { bet = null; askedAt = ''; }
-  if (stands && !bet && heldBy !== now_) {
+  /* what somebody was once stuck on is met first, with its thing lit; the big question behind it stands there once that was taken up */
+  little = up > 0.5 && settled && !whole && !which && !lawless && !wrong_ && !read ? openAt(c.place, visit.seen) : null; if (!little) litLittle = 0;
+  if (stands && !bet && heldBy !== now_ && !little) {
     const moved = heldBy.startsWith(`${c.address} `), b = lies && !building ? betAt(MACHINES[which].id, limit, visit.bets, moved && !brought.has(`${which}.${limit}`)) : null;
     if (b) { if (moved) brought.add(`${which}.${limit}`); bet = { ...b, at: c.address, moved }; asksNow = b.q; visit.bets = again(visit.bets, b.key); visit.heard = again(visit.heard, b.q); save(visit); }
     heldBy = now_;
   }
   if (stands && !bet && (askedAt !== `${c.place} ${doing}` || (short && isLong(asksNow)))) { askedAt = `${c.place} ${doing}`; asksNow = askAt(c.place, doing, visit.heard, short); visit.heard = again(visit.heard, asksNow); save(visit); }
+  const came_ = up > 0.5 && !which && !bet ? visit.seen.filter(s => s.startsWith(`${c.place}/stack.`)).map(s => stuckAt(c.place, s.split('.')[1])).findLast(Boolean) : null;
+  if (came_ && !little) asksNow = came_.q[0];
   if (asksNow !== fetched) { fetched = asksNow; question.ready(asksNow); }
-  frame.setQuestion(whole || building ? null : asksNow, whole || building ? null : bet, !lawless && !!bet?.key.endsWith(`.${limit}`), stands && !after && c.address === here().address ? (1 - Math.min(1, read * 2)) * (1 - Math.min(1, near * 2.5)) * (question.mine() ? 1 : 1 - Math.min(1, ask * 4.5)) : 0);
+  frame.setQuestion(whole || building ? null : little ? `stuck:${little[1].id}` : asksNow, whole || building || little ? null : bet, !lawless && !!bet?.key.endsWith(`.${limit}`), stands && !after && c.address === here().address ? (1 - Math.min(1, read * 2)) * (1 - Math.min(1, near * 2.5)) * (question.mine() ? 1 : 1 - Math.min(1, ask * 4.5)) : 0);
   document.body.style.setProperty('--read', read.toFixed(3));
   /* while the picture is on its way between plates the words step aside, and stand again where it stops */
   const way = up > 0 && !still ? Math.max(Math.sin(Math.PI * open), Math.abs(Math.sin(Math.PI * deep)) * (open === 1 ? 1 : 0)) : 0;
@@ -1090,10 +1096,10 @@ function tick(now) {
   document.body.style.setProperty('--told', (both && !still && read < 0.01 ? (up > 0.5 ? smooth(0.52, 0.85, up) : 1 - smooth(0.08, 0.42, up)) : 1).toFixed(3));   // and between a plate and what is inside it, the words go with the picture they belong to
   caption.classList.toggle('goes', way > 0.35 || (both && !still && read < 0.01 && up > 0.25 && up < 0.65));   // words that go are not pressed any more
   const labels = [...(A?.labels ?? []), ...(B?.labels ?? [])];
-  if (lit && A && open === 0) for (const [layer, piece, to] of LIT[lit]) { const { address, id } = splitThing(to), a = find(address), bs = pieceOn([layer, piece]), mid = k => (Math.min(...bs.map(b => b[k])) + Math.max(...bs.map(b => b[k + 1]))) / 2, at = [mid(0), Math.min(Math.max(...bs.map(b => b[3])), Math.min(...bs.map(b => b[2])) + 22), mid(4)]; labels.push({ id: `lit-${layer}`, text: part(layer, piece, numbers).name, is: 'does', do: () => go(to), at, px: stage.project(...at), w: smooth(0.4, 1, litBy) * smooth(0.6, 1, V('all')) }); }
+  if (lit && A && open === 0) for (const [layer, piece, to] of LIT[lit]) { const { address, id } = splitThing(to), a = find(address), bs = pieceOn([layer, piece]), mid = k => (Math.min(...bs.map(b => b[k])) + Math.max(...bs.map(b => b[k + 1]))) / 2, at = [mid(0), Math.min(Math.max(...bs.map(b => b[3])), Math.min(...bs.map(b => b[2])) + 22), mid(4)]; labels.push({ id: `lit-${layer}`, ...(q_ => (q_?.q.includes(lit) ? { text: word(`lab.stuck.${q_.id}.ask`), is: 'does stuck', do: () => go(`${layer}/stack.${piece}`) } : { text: part(layer, piece, numbers).name, is: 'does', do: () => go(to) }))(stuckAt(layer, piece)), at, px: stage.project(...at), w: smooth(0.4, 1, litBy) * smooth(0.6, 1, V('all')) }); }
   /* a name leads to its thing; close to one, only the names of what it touches are left */
   for (const l of labels) {
-    if (l.is === 'door' || l.is === 'token' || l.is === 'does') {
+    if (l.is === 'door' || l.is === 'token' || l.is?.startsWith('does')) {
       /* words that lie on a thing step back with it, and stay as long as it is meant */
       const meant = l.is === 'token' && forward && [forward.id, ...forward.touches].includes(thingNamed(l.id) ?? l.id) && l.px && l.px[0] < besideStory(plate)[2];
       if (!meant) l.w *= 1 - near;
@@ -1103,7 +1109,7 @@ function tick(now) {
     if (near > 0 && forward && !((l.thing === forward.id ? !(l.on && forward.rounds.length) && beside(l.at, forward.piece.box) : forward.touches.includes(l.thing)) && l.px && l.px[0] < besideStory(plate)[2])) l.w *= 1 - near;
   }
   { const l = fresh && labels.find(l => l.thing === fresh); if (l) l.fresh = true; }
-  doing_ = labels.filter(l => l.is === 'does');
+  doing_ = labels.filter(l => l.is?.startsWith('does'));
   frame.setLabels(labels, plate && cut, small() ? [...spine.taken(), ...grips.taken()] : spine.taken());
   frame.setBars((B?.bars ?? []).map(b => ({ ...b, w: b.w * (1 - near) })), plate && cut);
   { const g = settled && up > 0.5 && !whole && !close && (read < 0.02 || read > 0.98) && ask < 0.02 && !lawless && !wrong_ ? stack.grip(deep) : null; grips.tick(g?.k === stands_ ? g : null, g ? stack.yOf(deep) : 0, g ? set[g.k] : null, dt); }

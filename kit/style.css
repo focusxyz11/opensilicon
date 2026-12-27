@@ -698,3 +698,9 @@ body.beside .ask-sides { display: flex; justify-content: center; align-items: ba
 .probe.pairs p { margin: 0 0 6px; max-width: none; text-wrap: pretty; } .probe .probe-big { min-height: 34px; font: 400 29px/34px 'Instrument Serif', Georgia, serif; font-weight: 400; } .probe-big.wires { display: flex; gap: 9px; font-family: Inter, system-ui, sans-serif; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; } .probe-big.wires.odd span:not(.mid) { color: var(--ink); }
 .probe.pairs button { margin-top: 4px; text-align: left; } .probe-did a { color: var(--accent-ink); font-weight: 600; }
 @media (max-width: 900px) { .probe.pairs { column-gap: 14px; margin-top: 4px; } .gauges-pad { grid-template-columns: repeat(8, 19px); grid-auto-rows: 19px; } .probe.pairs p { font-size: 15px; line-height: 1.35; } .probe .probe-big { font-size: 24px; min-height: 28px; line-height: 28px; } }
+
+/* what somebody was once stuck on: a small question that stands at its thing, as large as it can be read, in the place of the name (lab/stuck.js) */
+.label.stuck { white-space: normal; width: max-content; max-width: 236px; padding: 5px 11px 7px; font: 400 21px/1.08 'Instrument Serif', Georgia, serif; color: var(--ink); text-align: center; text-wrap: balance; background: color-mix(in srgb, var(--paper) 94%, transparent); border-radius: 8px; pointer-events: auto; cursor: pointer; }
+.label.stuck:hover { background: var(--accent); color: #fff; } body.all .label.stuck { font-size: 17.5px; max-width: 200px; }
+.closer h2.stuck { font-size: 36px; line-height: 1.04; margin-bottom: 6px; } .closer .who { color: var(--quiet); font-size: 15px; margin-bottom: 14px; } .closer .open { margin-top: 12px; }
+@media (max-width: 900px) { .label.stuck { font-size: 17px; max-width: 190px; padding: 4px 8px 5px; } body.all .label.stuck { font-size: 14.5px; max-width: 140px; } .closer h2.stuck { font-size: 27px; } }
