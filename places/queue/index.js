@@ -3,7 +3,7 @@
    looked at Larger than life: all this lies round it, and the view only draws back (adder.js) */
 
 import { createBuilder, createBalls, middle, TONES, mix, smooth } from '../stack/parts.js';
-import waiting, { MOST, ROOM, ROWS, START, beat, pairs } from '../../engines/waiting.js';
+import waiting, { MOST, ROOM, ROWS, START, beat, pairs, stands, closest } from '../../engines/waiting.js';
 import { runEngine } from '../../engines/contract.js';
 import { styleAt } from '../../kit/styles.js';
 import { weightsAt } from '../../kit/levels.js';
@@ -15,10 +15,33 @@ const zOf = i => (i - 2.5) * 1.2, ROAD = [-8, -3.2], ROOMS = [-1.1, -2.3], WORK 
 const PALE = { floor: '#dfe4e8', open: '#e8eef4', mark: '#d8dde1', idle: '#bcc0c3' };   // paper, as it looks in this light
 const seatOf = k => [ROOMS[Math.floor(k / MOST)], 0.11, zOf(FROM[k % MOST])];
 
+/* where a picture of the Block stands on the page, this and the adder: in the room [x0, y0, x1, y1] that the words leave it, near `middle`, `most` wide and at
+   least `least`. The narrower, the further apart its rows may stand (tall: at most), for a finger. Gives the camera's span, the middle of
+   the picture on the page (at), and deep, how far apart the rows stand.
+   unit: how many pixels a span is (kit/app.js); flat: how tall it is against its width, as it is seen; broad: how broad */
+export function lay([x0, y0, x1, y1], { most, least, middle, unit }, flat, broad, tall = 1.7) {
+  const high = Math.max(1, y1 - y0), wide = Math.max(least, Math.min(x1 - x0, most, high / (flat * 0.85))), deep = Math.max(0.85, Math.min(mix(tall, 1.7 - 0.58 * smooth(340, 700, wide), smooth(340, 460, wide)), high / (wide * flat)));
+  return { span: broad * unit / wide, wide, deep, at: [wide > x1 - x0 ? (x0 + x1) / 2 : Math.max(x0 + wide / 2, Math.min(x1 - wide / 2, middle)), (y0 + y1) / 2] };
+}
+
 /* how tall it is against its width, as it is seen; and how it lies round that adder, whose board is `bed` [middle x, z, width, depth]:
    n times as large, where its own middle is, and how that board fits. near, deep: how far apart the rows stand, there and here */
 export const FLAT = 0.44, BROAD = 15.8;
 export function round(bed, near = 1, deep = 1) { const n = bed[2] / (WORK[1] - WORK[0]); return { n, x: bed[0] - n * (WORK[0] + WORK[1]) / 2, z: bed[1] * near - n * deep * zOf(OURS), fits: 2 * HALF * n * deep / bed[3] }; }
+
+/* on a road that is jammed each pair still goes on until it is close behind the next one, so a lane there is full of pairs that stand.
+   Where it stops for a moment only, it stops as it is. `lane`: how far each was from the door, by its row; road: its pairs, the next one
+   first; step: how far one can go now; jam: 2 while it stands, 1 between two times, 0 on any other road. Gives how many of those in sight went on, 0 to 1, or null with none */
+const SIGHT = 4.8;
+export function drive(lane, road, step, jam) {
+  let front = -1, seen = 0, went = 0; const was = new Map(lane); lane.clear();
+  for (const { row, ahead } of road) {
+    const from = was.get(row) ?? ahead, to = Math.max(front + 1, Math.min(ahead, jam > 1 && from > SIGHT ? SIGHT : jam || from < ahead - 0.01 ? from - step : from));
+    lane.set(row, front = to);
+    if (to < SIGHT) { seen++; if (from - to > step / 2) went++; }
+  }
+  return seen ? went / seen : null;
+}
 
 export function createWaiting(stage, kit, bed, K, up) {
   const { THREE } = stage, group = new THREE.Group(), U = K * round(bed).n, b = createBuilder(stage, kit, group, PALE), six = f => [...Array(MOST).keys()].map(f);
@@ -35,9 +58,11 @@ export function createWaiting(stage, kit, bed, K, up) {
   balls.mesh.material.color.set('#fff'); rims.mesh.material = new THREE.MeshBasicMaterial({ color: dark, side: THREE.BackSide });
 
   /* what the hand set, at first as in today's machine; the beat now and the last few; u: how far it has gone */
-  let set = { lanes: [OURS], adders: [0, 1, 2, 3, 4] }, now = START, past = [now, now, now, now], u = 0, law = null, due = true, flows = 1, pace = 1, narrow = false;
-  const is = (what, i) => (set[what].includes(i) ? 1 : 0), ease = { lanes: six(i => is('lanes', i)), adders: six(i => is('adders', i)), lit: six(() => 0) };
-  const next = () => { past = [now, ...past.slice(0, 3)]; now = beat(now, set.lanes, FROM.filter(i => is('adders', i)), pace); };
+  let set = { lanes: [OURS], adders: [0, 1, 2, 3, 4] }, now = START, past = [now, now, now, now], u = 0, law = null, due = true, jammed = false, pace = 1, narrow = false;
+  const is = (what, i) => (set[what].includes(i) ? 1 : 0), ease = { lanes: six(i => is('lanes', i)), adders: six(i => is('adders', i)), lit: six(() => 0), warm: six(() => 1) }, road = six(() => new Map());
+  /* when a jam is let go the road goes on where the next numbers come closest behind each other, so that those who stood at the door go in and do not wait there for nothing */
+  const letGo = () => { const row = closest(now.row, set.lanes); road.forEach((was, i) => { const xs = [...was.values()]; was.clear(); for (let r = row, n = 0; n < xs.length; r++) if (stands(i, r)) was.set(r, xs[n++]); }); now = { ...now, row, passed: [] }; };
+  const next = () => { if (jammed && !crowded()) { jammed = false; letGo(); } past = [now, ...past.slice(0, 3)]; now = beat(now, set.lanes, FROM.filter(i => is('adders', i)), pace); now.asked = set.adders; };
   for (let k = 0; k < 37; k++) next();
   const flip = (what, i) => { const l = set[what], rest = l.filter(x => x !== i); if (rest.length) set = { ...set, [what]: rest.length < l.length ? rest : [...l, i] }; law = null; due = true; };
 
@@ -58,9 +83,9 @@ export function createWaiting(stage, kit, bed, K, up) {
     for (const c of [inks.color, inks.userData.side]) c.set('#fff');
     const put = (i, box, ink) => { const l = LINE * grown; b.set(i, box); kit.set(hull, i, box.map((v, k) => v + (k % 2 ? l : -l) / (k > 3 ? deep : 1))); hull.setColorAt(i, tint.copy(faint).lerp(dark, ink)); };
     six(i => {
-      const open = to('lanes', i, is('lanes', i)), here = Math.max(to('adders', i, is('adders', i)), i === OURS ? 1 - t : 0), lit = to('lit', i, i in (u > 0.35 ? now : past[0]).left ? 1 : 0);
+      const then = u > 0.35 ? now : past[0], open = to('lanes', i, is('lanes', i)), here = Math.max(to('adders', i, is('adders', i)), i === OURS ? 1 - t : 0), lit = to('lit', i, is('adders', i) && (then.asked?.includes(i) ? i in then.left : then.seats.length) ? 1 : 0);   // one just put down has work as soon as anyone waits
       put(lanes[i], [...ROAD, 0, mix(0.012, 0.07, open), ...across(i)], open); b.tint(lanes[i], 'floor', 'open', open);
-      put(adders[i], [...WORK, 0, mix(0.012, mix(0.32, 0.46, lit), here) * grown + 0.004, ...across(i)], here); b.tint(adders[i], here < 0.5 ? 'floor' : 'idle', here < 0.5 ? 'idle' : 'work', here < 0.5 ? here * 2 : lit);
+      put(adders[i], [...WORK, 0, mix(0.012, mix(0.32, 0.46, lit), here) * grown + 0.004, ...across(i)], here); b.tint(adders[i], here < 0.5 ? 'floor' : 'idle', here < 0.5 ? 'idle' : 'work', here < 0.5 ? here * 2 : lit * smooth(0.5, 1, here));
     });
     put(room, [-3, -0.45, 0, 0.1, across(0)[0], across(5)[1]], 1);
     kit.sent(hull); hull.instanceColor.needsUpdate = true;
@@ -68,12 +93,14 @@ export function createWaiting(stage, kit, bed, K, up) {
     let n = 0;
     const big = R * smooth(0.45, 0.8, t), ball = (px, py, pz, r, warm) => { if (n === MANY || r < 0.01) return; const p = [px, py + R, pz * deep]; balls.put(n, ...p, r); rims.put(n, ...p, r * 1.13); balls.mesh.setColorAt(n++, tint.copy(cold).lerp(hot, warm)); };
     const pair = (p, q, v, warm, r = big) => { const [px, py, pz] = p.map((a, k) => mix(a, q[k], v) + (k === 1 ? Math.sin(Math.PI * v) * 0.5 : 0)); ball(px, py, pz - 0.25, r, warm); ball(px, py, pz + 0.25, r, warm); };
-    flows += ((now.row - past[0].row) / ROWS - flows) * soft(0.4);
-    for (const { lane = 0, ahead = 0, seat, by, since = 1 } of pairs(past[0], now, u, six(i => i).filter(i => ease.lanes[i] > 0.02))) {
-      const px = ROAD[1] - 0.35 - ahead * GAP, door = [px, 0.07, zOf(lane)];
+    const all = pairs(past[0], now, u, six(i => i).filter(i => ease.lanes[i] > 0.02)), jam = crowded() ? 1 + now.stopped : 0, step = still ? 99 : held ? 0 : dt / BEAT * ROWS;
+    jammed ||= jam > 0;
+    six(i => { const went = drive(road[i], all.filter(p => p.lane === i && p.ahead !== undefined), step, jam); if (still) ease.warm[i] = jam ? 0 : 1; else if (step && went !== null) ease.warm[i] += (went - ease.warm[i]) * soft(1.6); });
+    for (const { lane = 0, row, seat, by, since = 1 } of all) {
+      const px = ROAD[1] - 0.35 - (road[lane].get(row) ?? 0) * GAP, door = [px, 0.07, zOf(lane)];
       if (by !== undefined) { if (since < 0.42) pair(seatOf(seat), [WORK[0], 0, zOf(by)], smooth(0, 0.42, since), Math.min(1, since * 8), big * smooth(0.42, 0.3, since)); }
       else if (seat !== undefined) pair(door, seatOf(seat), smooth(0, 0.5, since), 1 - smooth(0.4, 0.9, since));
-      else pair(door, door, 0, flows, big * ease.lanes[lane] * smooth(ROAD[0], ROAD[0] + 0.7, px));
+      else pair(door, door, 0, smooth(0.35, 0.85, ease.warm[lane]), big * ease.lanes[lane] * smooth(ROAD[0] - 0.3, ROAD[0] + 0.25, px));
     }
     [now, ...past.slice(0, 3)].forEach((p, age) => p.done.forEach(by => { const px = WORK[1] - R + (age + u) * 1.3; ball(px, 0, zOf(by), big * smooth(WORK[1] - R, WORK[1] + R, px) * smooth(END, END - 0.6, px), 1); }));
     balls.mesh.count = rims.mesh.count = n; if (n) balls.mesh.instanceColor.needsUpdate = true;
@@ -86,6 +113,7 @@ export function createWaiting(stage, kit, bed, K, up) {
     return { on: Object.keys(now.left).length >= set.adders.length, text: word(`blocks.waiting.${waits}`) };
   }
   const judge = () => (law ??= runEngine(waiting, { come: set.lanes.length, adders: set.adders.length, pace }));
+  const crowded = () => judge().values.stopped > 40;   // stopped so often that its lanes fill up
   /* each name says how its thing does: how long the road stops, how long an adder stands idle, and what comes of it; shorter where they stand close */
   function labels() {
     const { idle, stopped, done } = judge().values, much = { road: `${Math.round(stopped)}%`, adders: `${Math.round(idle)}%`, out: done.toFixed(1) };
