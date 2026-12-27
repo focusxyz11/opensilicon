@@ -40,16 +40,18 @@ function crowdIn(s) {
   }
   return seats;
 }
-const H = hands('whole', { crowd: 5, size: 1, counters: 1, broken: [], spots: {}, cuts: [], at: 0 }, (u, v, s) => { s.crowd = 1 + 48 * u; s.size = 1 + 0.4 * v; s.broken = u > 0.5 ? [1] : []; });
+const H = hands('whole', { crowd: 5, size: 1, counters: 1, broken: [], spots: {}, cuts: [], at: 0, turned: null, points: null, fresh: null }, (u, v, s) => { s.crowd = 1 + 48 * u; s.size = 1 + 0.4 * v; s.broken = u > 0.5 ? [1] : []; });
 /* it opens at a try worth a look: one part was wrong and the whole was not */
 const opening = visit => { for (let t = 40; t < TRIES; t++) { const o = tryOf(t, { part: PLAIN, counters: 1, shared: visit % 2 ? FAILS : 0, groups: Array(visit % 2 ? 9 : 5).fill(0), broken: [] }, visit); if (!o.wrong && o.parts.filter(Boolean).length === 1) return t; } return 0; };
-/* a supply that was cut is shown at work: the next try in which one of them failed and the whole was wrong with it, or, if
-   there is none, in which it was not */
-function shows(s, i) {
-  const groups = groupsOf(crowdIn(s), s.cuts), all = { part: i.part, counters: i.counters, shared: i.shared, groups, broken: s.broken }, n = s.cuts.length + 1;
-  let one = s.at;
-  for (let k = 0, found = false; k < TRIES; k++) { const t = (s.at + k) % TRIES, o = tryOf(t, all, s.turn); if (o.out.slice(0, n).filter(Boolean).length !== 1) continue; if (o.wrong) return t; if (!found) { one = t; found = true; } }
-  return one;
+/* what the hand did to the supply is shown at work: the next try in which one of them failed, and which went wrong by it where
+   it made the whole worse, or came right where it made it better; if there is none, one that is wrong, or any. The ground
+   keeps which tries were wrong a moment before, until something else is touched */
+const stateOf = s => [s.crowd, s.size, s.counters, s.broken, s.cuts].join('/');
+function recut(s, i, cuts) {
+  const seats = crowdIn(s), had = s.cuts.length, look = () => { const all = { part: i.part, counters: i.counters, shared: i.shared, groups: groupsOf(seats, s.cuts), broken: s.broken }; return { tries: Array.from({ length: TRIES }, (_, t) => tryOf(t, all, s.turn)), whole: runEngine(engine, { part: i.part, counters: i.counters, shared: i.shared, ...asInput(all.groups, s.broken.filter(j => j < seats.length)) }).values.whole }; };
+  const was = look(); s.cuts = cuts; const now = look(), worse = now.whole > was.whole * 1.001, next = Array.from({ length: TRIES }, (_, k) => (s.at + k) % TRIES).filter(t => now.tries[t].out.slice(0, cuts.length + 1).filter(Boolean).length === 1);
+  s.at = next.find(t => now.tries[t].wrong === worse && was.tries[t].wrong !== worse) ?? next.find(t => now.tries[t].wrong) ?? next[0] ?? s.at;
+  s.turned = { of: stateOf(s), nth: (s.turned?.nth ?? 0) + 1, was: was.tries.map(o => o.wrong), worse: worse && cuts.length > had, at: s.at };
 }
 /* a part and the whole said on one measure, so that one sees which is wrong more seldom; and nobody counts very far */
 const oneIn = p => word('lab.numbers.oneIn', { n: big(1 / p < 1e3 ? Math.round(1 / p) : +(1 / p).toPrecision(1)) }).replaceAll(' ', '\u00a0');
@@ -70,7 +72,8 @@ export default {
 
     /* the ground: every try there was */
     g.box(B.x, by, B.w, rows * cell, P.ink, 0.86);
-    let holes = 0; for (let t = 0; t < TRIES; t++) if (tryOf(t, all, st.turn).wrong && ++holes) g.box(B.x + Math.floor(t / rows) * cell, by + t % rows * cell, cell, cell, P.hot);
+    const turned = st.turned?.of === stateOf(st) ? st.turned : null, come = turned ? h.ease(`turned${turned.nth}`, 1, 0.4) : 1, hole = (t, k) => g.box(B.x + (Math.floor(t / rows) + (1 - k) / 2) * cell, by + (t % rows + (1 - k) / 2) * cell, k * cell, k * cell, P.hot);
+    let holes = 0; for (let t = 0; t < TRIES; t++) { const wrong = tryOf(t, all, st.turn).wrong, was = turned ? turned.was[t] : wrong; if (wrong) holes++; if (wrong || was) hole(t, wrong === was ? 1 : wrong ? come : 1 - come); if (turned?.worse && wrong && !was) g.frame(B.x + Math.floor(t / rows) * cell - 1, by + t % rows * cell - 1, cell + 2, cell + 2, '#f5f2eb', 1.6, come); }   // those that went wrong by the cut stand out
     const holds = h.ease('holds', o.passes ? 1 : 0, 0.3); if (holds > 0) g.line([[cx - B.w / 2 * holds, by], [cx + B.w / 2 * holds, by]], P.accent, 3);   // it can be stood on, all the way
     const now = tryOf(st.at, all, st.turn), mark = [B.x + (Math.floor(st.at / rows) + 0.5) * cell, by + (st.at % rows + 0.5) * cell];
 
@@ -99,9 +102,14 @@ export default {
     if (hover && seats[hover - 1]) g.ring(seats[hover - 1].x, seats[hover - 1].y, round + 3, P.accent, 2);
     if (i.shared) {
       const widest = ends.slice(1).reduce((a, to, k) => (to - ends[k] > a[1] - a[0] + 1e-6 ? [ends[k], to] : a), [0, 0]), next = (widest[0] + widest[1]) / 2, can = st.cuts.length < SUPPLIES - 1;
-      const on = p => Math.abs(Math.hypot(p[0] - cx, p[1] - base) - rim - 3) < 17 && p[1] < base - 10;
-      h.hold('supply', { at: null, on: [cx - rim - 8, base - rim - 8, 2 * rim + 16, rim], near: on, press: (s, p) => { const a = p ? Math.acos(clamp((cx - p[0]) / Math.hypot(p[0] - cx, p[1] - base), -1, 1)) / Math.PI : next, near = s.cuts.find(e => Math.abs(e - a) * Math.PI * rim < 14); if (near !== undefined) s.cuts = s.cuts.filter(e => e !== near); else if (can) s.cuts = [...s.cuts, a].sort((x, y) => x - y); s.at = shows(s, i); } });
-      if (can) { const near = h.over === 'supply'; g.line([spot(rim - 13, next), spot(rim + 13, next)], '#f5f2eb', 13); g.line([spot(rim - 13, next), spot(rim + 13, next)], P.accent, near ? 8 : 6); }
+      const on = p => Math.abs(Math.hypot(p[0] - cx, p[1] - base) - rim - 3) < 17 && p[1] < base - 10, along = p => clamp(Math.acos(clamp((cx - p[0]) / Math.hypot(p[0] - cx, p[1] - base), -1, 1)) / Math.PI, 0.03, 0.97), cutAt = a => st.cuts.find(e => Math.abs(e - a) * Math.PI * rim < 14);
+      /* the mark that cuts comes to the hand, and stays where that left it; over a cut it is the piece that would join it again */
+      const over = h.over?.startsWith('supply'), met = over ? cutAt(st.points) : undefined, to = st.points !== null && cutAt(st.points) === undefined ? st.points : next;
+      h.hold('supply', { at: null, on: [cx - rim - 8, base - rim - 8, 2 * rim + 16, rim], near(p) { if (!on(p)) { st.fresh = null; return false; } st.points = along(p); if (!can && cutAt(st.points) === undefined) return false; if (cutAt(st.points) !== st.fresh) st.fresh = null; this.name = `supply ${Math.round(st.points * 400)}`; return true; },   // by another name at every place, so that it is drawn again there
+        press: (s, p) => { const a = p ? along(p) : to, there = p ? cutAt(a) : undefined; if (there === undefined && !can) { if (!p) recut(s, i, []); return; } recut(s, i, there !== undefined ? s.cuts.filter(e => e !== there) : [...s.cuts, a].sort((x, y) => x - y)); s.fresh = there === undefined ? a : null; h.ease(`turned${s.turned.nth}`, 0); } });
+      if (met !== undefined && met !== st.fresh) { c.save(); c.lineWidth = 9; c.strokeStyle = P.accent; c.beginPath(); c.arc(cx, base, rim, Math.PI * (1 + met) - 7 / rim, Math.PI * (1 + met) + 7 / rim); c.stroke(); c.restore(); }
+      const shows = h.ease('mark', can && met === undefined ? 1 : 0, 0.08);
+      if (can && met === undefined) { const x = h.ease(`to${st.turned?.nth}`, to, 0.05); for (const [tone, w] of [['#f5f2eb', 13], [P.accent, over ? 8 : 6]]) g.line([spot(rim - 13, x), spot(rim + 13, x)], tone, w, null, shows); }
     }
     h.hold('try', { at: mark, on: [B.x - 6, by - 14, B.w + 12, rows * cell + 28], jumps: true, by: [cell, cell], to: ([x, y], s) => { s.at = clamp(Math.floor((x - B.x) / cell), 0, cols - 1) * rows + clamp(Math.floor((y - by) / cell), 0, rows - 1); } });
     g.ring(...mark, cell / 2 + 5, '#f5f2eb', 5); g.ring(...mark, cell / 2 + 5, P.accent, 2.6);
@@ -126,6 +134,7 @@ export default {
     if (o.often && o.miscounts && i.counters === 1) saying(say('labels.miscount'));
     /* where it is the supply that makes it wrong, and not the parts by themselves: how many of them it takes along */
     if (o.often && i.shared && runEngine(engine, { ...i, shared: 0 }).values.whole < o.values.whole / 2) { const tied = Math.max(...ends.slice(1).map((_, k) => groups.filter(g => g === k).length)); saying(say(tied < n ? 'labels.tied' : 'labels.tiedAll', { n: tied, all: n })); }
+    if (o.often && turned?.worse && st.at === turned.at && now.wrong) { const took = groups.filter(g => now.out[g]).length, more = now.parts.filter(Boolean).length - took; saying(say(took > n / 2 ? 'labels.worse' : 'labels.worseMore', { n: took, all: n, more, supplies: ends.length - 1 })); }
     if (i.shared) dragging(say('labels.drag'));
     queueMicrotask(() => document.querySelectorAll('.ask-reads p').forEach((e, k) => { if (wide) e.style.width = '172px'; else e.style.flex = `${k ? 1 : 1.4} 1 0`; }));   // each number keeps its place, whatever it is
     h.way(xr, wy, say('labels.carry'), 'blocks/larger.carry', ar);
