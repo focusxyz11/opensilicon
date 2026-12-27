@@ -93,3 +93,10 @@ test('what a thing leads to is there', () => {
     for (const to of alsoAt(a.address, id)) { const s = splitThing(to); assert.ok(find(s.address) && thingsAt(s.address).includes(s.id), `${a.address}.${id}: ${to}`); }
   }
 });
+
+test('on the plate of the Chip a click on an adder is the adder\'s, whatever number runs over it; elsewhere a number can be caught', () => {
+  const spots = stack.sets[0][LAYERS.findIndex(l => l.id === 'chip')].spots, coming = spots.find(s => s.id === 'coming'), down = [0, -1, 0];
+  stack.sets[0][LAYERS.findIndex(l => l.id === 'chip')].update(3, { busy: 0.01, still: true });
+  const inside = (b, [x, , z]) => x > b[0] && x < b[1] && z > b[4] && z < b[5], adders = spots.find(s => s.id === 'logic').boxes, met = q => coming.hit([q[0], 50, q[2]], down) < Infinity, over = coming.balls.filter(q => adders.some(b => inside(b, q))), beside = coming.balls.filter(q => !over.includes(q));
+  assert.ok(over.length && beside.length); assert.ok(!over.some(met)); assert.ok(beside.every(met));
+});

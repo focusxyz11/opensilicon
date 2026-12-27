@@ -39,3 +39,12 @@ test('whoever asks for more sees it at once, and the memory drawn as taken is wh
   go(1.5, { answers: 5 }); assert.ok(w.at.some(s => s !== null));
   for (const chips of [300, 360, 480, 960]) { const { mind, said } = takenOf(chips, 1000), one = takenOf(chips, 1).said; assert.ok(mind + said <= 1 + 1e-9 && mind + said + one > 1, `${chips}`); assert.ok(Math.abs(said / one - roomFor(chips)) < 1e-6); }
 });
+
+test('within a second of asking for more, more are on the way, and of asking for fewer, fewer; they come and go softly where they are', () => {
+  for (const [o, pace] of [[lanes, 0.8], [{ lanes: 8, each: 3, apart: 0.36, all: 1, pause: 2.6 }, 0.11], [{ lanes: 6, each: 4, apart: 0.7, all: 2.6, pause: 5, best: 1.4 }, 0.2]]) for (const begins of [0, 7, 13, 21, 34]) {
+    const w = createWords(o), shown = () => w.seen.reduce((n, v) => n + v, 0); let t = 0, was = 0;
+    const go = (s, answers) => { for (const to = t + s; t < to; t += 1 / 30) { was = [...w.seen]; w.tick(t, pace, { chips: 360, answers }); w.seen.forEach((v, i) => assert.ok(was[i] === 0 || w.at[i] === null || Math.abs(v - was[i]) < 0.2 || v > 0.99, `${v} after ${was[i]}`)); } };
+    go(12 + begins, 1); const before = [...w.seen]; go(1, 5); assert.ok(w.seen.some((v, i) => v > 0.9 && !before[i] && w.at[i] > 0.12 * o.all), `${begins}: one more is on its way`);
+    go(3, 55); const many = shown(); assert.ok(many > o.lanes * 1.4, `${many}`); go(30, 55); go(1.2, 1); assert.ok(shown() < many, `${many}, then ${shown()}`); assert.ok(w.at.every((s, i) => s !== null || w.seen[i] === 0));
+  }
+});
