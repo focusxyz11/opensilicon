@@ -179,7 +179,7 @@ export function createSwitch(stage, kit) {
     /* where the level shows what flows, the gate is bright while it is on and dull while it is off */
     const gate = meshes.gate.material, flows = style.glow * (1 - smooth(0, 0.6, melt));
     /* and where it only stands there cut open, its blue is as strong as the voltage */
-    const weak = Math.max(smooth(0.6, 1, level) * smooth(1.3, 1, level), top * (1 - bend)) * Math.max(0.85 * (1 - (state.power ?? 1)), 0.92 * made.now.pale);
+    const weak = Math.max(smooth(0.6, 1, level) * smooth(1.3, 1, level), top * (1 - bend)) * Math.max(0.85 * (1 - (state.power ?? 1)), 0.92 * made.pale());
     for (const c of [gate.color, gate.userData.side]) c.lerp(col.set('#c2c6cf'), Math.max(weak, 0.92 * flows * (1 - state.on)));
     gate.emissive.set(ACCENT);
     gate.emissiveIntensity = 0.5 * flows * state.on;

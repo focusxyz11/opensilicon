@@ -20,20 +20,21 @@ const two = x => { const p = 10 ** (Math.floor(Math.log10(x)) - 1); return Math.
 export const times = x => (x < 10 ? String(Math.round(x * 10) / 10) : two(x).toLocaleString('en-US'));
 
 export function createMade() {
-  const at = { skin: 0, long: 0, off: 0 }, now = { skin: WAYS.skin[0], long: WAYS.long[0], pale: 0 };
-  let known = '', out = null;
-  const values = () => { const k = `${now.skin}|${now.long}`; if (k !== known) { known = k; out = runEngine(hold, { skin: now.skin, long: now.long }).values; } return out; };
+  const at = { skin: 0, long: 0, off: 0 }, now = { skin: WAYS.skin[0], long: WAYS.long[0] };
+  let known = '', out = null, pale = 0;
+  const values = () => { const k = `${now.skin}|${now.long}`; if (k !== known) { known = k; out = runEngine(hold, now).values; } return out; };
   const meant = () => runEngine(hold, { skin: WAYS.skin[at.skin], long: WAYS.long[at.long] }).values;
   const acts = Object.fromEntries(Object.entries(OF).map(([part, k]) => [part, { do() { at[k] = (at[k] + 1) % 3; }, says: () => word(`switch.does.${k}${at[k]}`) }]));
   return {
     now, at, acts, values,
     shut: { do() { at.off = 1 - at.off; } },   // cut open, a click takes the voltage off its gate, right there, or puts it back
+    pale: () => pale,
     whole() { at.skin = at.long = at.off = 0; now.skin = WAYS.skin[0]; now.long = WAYS.long[0]; },
     key: () => `|${now.skin.toFixed(2)}|${now.long.toFixed(1)}`,
     /* one frame on toward what the hand has asked for; not keep: the switch is not looked at, and is as it was; cut: it stands there cut open */
     step(dt, keep, cut) {
       if (!keep || !cut) at.off = 0;
-      now.pale += (at.off - now.pale) * (1 - Math.exp(-dt / 0.12));
+      pale += (at.off - pale) * (1 - Math.exp(-dt / 0.12));
       for (const k of ['skin', 'long']) {
         if (!keep) at[k] = 0;
         const to = WAYS[k][at[k]], left = to - now[k];
