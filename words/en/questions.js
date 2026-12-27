@@ -163,7 +163,7 @@ export default {
     won: '{score}',
     lost: 'Not twenty years yet.',
     reads: { held: 'it stays right', doubles: 'to double', never: 'doubles again', few: 'from so few chips', transistors: 'on one chip in {y}', clock: 'ticks a second in {y}' },
-    labels: { transistors: 'switches on a chip', clock: 'clock ticks a second', future: 'to come', here: 'our chip', year: '{n} year', years: '{n} years', none: 'no line', never: 'never', parted: 'From {year} on it is wrong.', ends: 'Right so far. Then the chips end.', bare: 'A line needs three chips. You see {n}.', right: 'Right for {years} years, from {seen} chips. Did you know, or were you lucky?', yours: 'Your own line. Nobody can judge it yet.' },
+    labels: { transistors: 'switches on a chip', clock: 'clock ticks a second', future: 'to come', here: 'our chip', year: '{n} year', years: '{n} years', none: 'no line', never: 'never', parted: 'From {year} on it is wrong.', ends: 'Right so far. Then the chips end.', bare: 'A line needs three chips. You see {n}.', right: 'Right for {years} years, from {seen} chips. Did you know, or were you lucky?', yours: 'Your own line. Nobody can judge it yet.', after: 'Right for {years} years. But {n} of them you had seen already.', drag: 'Pull the end of the line, then the year you stand in. Click the other dots.' },
     chip: "Moore's law was never physics. It was a shared plan: toolmakers, factories and designers all aimed at the same next step.",
     ai: "AI's progress has leaned on more computing every year. The next gains must come from somewhere.",
     beyond: 'A shared belief that things get better on schedule is rare, and powerful.',
