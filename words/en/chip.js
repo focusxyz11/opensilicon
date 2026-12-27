@@ -131,13 +131,13 @@ export default {
     logic: 'adders',
     memory: 'memory',
     io: 'the edge',
-    shared: 'memory they share',
+    shared: 'shared memory',
     trip: 'this trip',
     ...idea.labels
   },
   pull: { apart: 'Pull the skin apart', shut: 'Let it shut' },
   trip: {
-    took: '{mm} mm · {ticks} · the energy of {adds}',
+    took: '{mm} mm, {ticks}, energy of {adds}',
     tick: '1 tick',
     ticks: '{n} ticks',
     add: '1 add',
@@ -169,6 +169,6 @@ export default {
     blocks: { name: 'a block', line: 'One of many. Adders here, memory there.' },
     number: { name: 'the number', line: '{tripBits} bits, each on a wire of its own.' },
     station: { name: 'a station', line: 'Takes the number over at every tick, and pushes it on.' },
-    shared: { name: 'memory they share', line: 'Any core can ask it for a number.' }
+    shared: { name: 'shared memory', line: 'Any core can ask it for a number.' }
   }
 };
