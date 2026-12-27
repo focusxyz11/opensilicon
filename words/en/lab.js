@@ -184,7 +184,11 @@ export default {
     idea: { name: 'Idea', question: 'Why must it be so?' }
   },
   ways: { about: 'Three ways to read the layers, and what they raise', works: 'As it works', made: 'As it’s made', brain: 'In a brain', asks: 'Questions' },
-  all: { about: 'All the big questions, and where in the machine they live', open: 'Open its picture', back: 'All seventeen', meets: 'It runs into' },
+  all: {
+    about: 'All the big questions, and where in the machine they live', back: 'All seventeen', meets: 'It runs into',
+    turn: 'Turn it over', turnBack: 'Turn it back', widen: 'Open it wide', fold: 'Fold it back', four: 'All four worlds', lay: 'Lay out all seventeen', unlay: 'Back to the machine', before: 'The card before', after: 'The next card',
+    hand: 'In your hand', drawn: '≈ drawn, to compare', lives: 'It lives in', stuck: 'Somebody was once stuck on', two: 'It runs into these two.', move: 'Move its picture', asks: 'The {layer} asks', into: 'Go into the {layer}'
+  },
   follow: {
     heat: { start: 'Follow the heat', stop: 'Let it go', now: 'following the heat', least: 'little', most: 'most' }
   },

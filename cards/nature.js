@@ -1,0 +1,14 @@
+/* Dominoes, pushed at one end; and the same question in a chip, in AI and far from chips (cards/tools.js says how a scene is written). */
+import { TAU, mix, ss, S, C, INK, WHITE, BLUE, rods, boxes, balls } from './tools.js';
+
+export default {
+  look: { field: ['#86a793', '#a9c2b0'], zoom: 1.06, up: -9, tilt: 0.52, turn: 0.3, show: 0.55 },
+  hand: h => {
+    const g = h.group(), n = 46, m = h.many(h.box, h.mat(WHITE, { rough: 0.6 }), n, g), at = [];
+    let a = 0.4, x, z; for (let i = 0; i < n; i++) { const r = 20.5 - i * 0.33; x = Math.cos(a) * r; z = Math.sin(a) * r; at.push([x, z, a]); a += 3.1 / r; }
+    return u => { const w = u * (n + 7) - 1; at.forEach(([x, z, a], i) => { const f = ss(i - 0.6, i + 4, w) * 1.12, H = 9.5, dx = -Math.sin(a), dz = Math.cos(a); m.put(i, [x + dx * Math.sin(f) * H / 2, Math.cos(f) * H / 2 + 0.35, z + dz * Math.sin(f) * H / 2], [4.6, H, 1.05], [f, -a, 0], h.blend(i % 2 ? INK : '#4b5059', BLUE, ss(0.05, 0.5, f)), 'YXZ'); }); m.done(); };
+  },
+  chip: h => { const g = h.group(), L = [], w = []; [16, 8, 4, 2, 1].forEach((n, k) => { for (let i = 0; i < n; i++) L.push([k, (i - (n - 1) / 2) * 40 / n, 2 + k * 6.6, n]); }); const b = boxes(h, g, L.length), r = rods(h, g, L.length, h.ink), off = [0, 16, 24, 28, 30]; return u => { L.forEach(([k, x, y, n], i) => { const on = ss(k * 0.19, k * 0.19 + 0.12, u), s = 2 + k * 1.05; b.put(i, [x, y, 0], [s, 3, 6], null, h.blend(WHITE, BLUE, on)); if (k < 4) { const p = L[off[k + 1] + Math.floor((i - off[k]) / 2)]; r.rod(i, [x, y + 1, 0], [p[1], p[2] - 1, 0], 0.45); } }); b.done(); r.done(L.length - 1); }; },
+  ai: h => { const g = h.group(), n = 96, p = k => { const a = k * TAU; return [17 * S(a), 13 + 8 * S(a) * C(a) * 1 + 3 * C(a), 13 * S(a) * C(a) * 1.6]; }, r = rods(h, g, n, h.ink), b = balls(h, g, 7), hold = rods(h, g, 5, h.ink); for (let i = 0; i < n; i++) r.rod(i, p(i / n), p((i + 1) / n), 1.1); r.done(); [0.05, 0.25, 0.45, 0.7, 0.86].forEach((k, i) => { const q = p(k); hold.rod(i, [q[0], 0, q[2]], q, 0.45); }); hold.done(); let a = 0; return (u, t, dt) => { a += Math.min(0.1, dt) * mix(0.02, 0.55, u); for (let i = 0; i < 7; i++) { const q = p(a - i * 0.018), s = 4.2 - i * 0.5; b.put(i, [q[0], q[1] + 2.2, q[2]], [s, s, s], null, h.blend(BLUE, WHITE, i / 9)); } b.done(); }; },
+  beyond: h => { const g = h.group(), n = 30, R = [[...Array(n)].map((_, i) => (i === n - 1 ? 1 : 0))]; for (let k = 1; k < n; k++) { const o = R[k - 1]; R.push(o.map((v, i) => (110 >> ((o[(i + n - 1) % n] << 2) | (v << 1) | o[(i + 1) % n])) & 1)); } const b = boxes(h, g, n * n), s = 1.26; return u => { let c = 0; const k = 3 + u * (n - 3); for (let y = 0; y < n; y++) { const f = ss(y, y + 1, k); if (f <= 0) break; for (let x = 0; x < n; x++) if (R[y][x]) b.put(c++, [(x - n / 2) * s, 38 - y * s, 0], [s * 0.9, s * 0.9, 3 * f], null, y > k - 2 ? BLUE : h.ink); } b.done(c); }; }
+};

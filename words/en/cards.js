@@ -1,0 +1,74 @@
+/* The cards of the big questions, in English (kit/deck.js, cards/). For each: do, what the hand does with its thing; low, mid, high, what is said of it as the hand goes on;
+   chip, ai, beyond, the name of the same question's picture in a chip, in AI and far from chips; reads, what the numbers under a picture are that is worked out, and guess, what in it is ours; what is told under these three stands with the question itself, words/en/questions.js. No answer stands here. */
+
+export default {
+  perfect: {
+    do: 'Run it faster', low: 'One drawing, and no two chips alike.', mid: 'The slowest are late now.', high: 'Half of them fail, and the drawing was perfect.',
+    chip: 'All wait for the slowest', ai: 'A hall that keeps breaking off', beyond: 'A bridge that sways'
+  },
+  whole: {
+    do: 'Take legs away', low: 'No leg here is reliable.', mid: 'Three have gone, and it stands.', high: 'One too many.',
+    chip: 'A few extra bits stand guard', ai: 'Nine of ten say the same', beyond: 'Cells die, and the body lives'
+  },
+  trust: {
+    do: 'Test more of it', low: 'The lit corner is what was tried.', mid: 'You tried far more. It grew, too.', high: 'Still dark. And people lean on it.',
+    chip: 'More cases than anyone can try', ai: 'Who checks the checker?', beyond: 'An aircraft nobody can see into'
+  },
+  nature: {
+    do: 'Push the first', low: 'Dominoes. Nobody is computing here.', mid: 'They hand a one from each to the next.', high: 'They worked it out. Who knew?',
+    chip: 'Matter, taught to add', ai: 'Will it ever stop?', beyond: 'One small rule, followed on'
+  },
+  body: {
+    do: 'Close the hand', low: 'A stone, and soft fingers.', mid: 'Nobody told each finger where to go.', high: 'It holds. Where was that worked out?',
+    chip: 'It touches nothing', ai: 'To tie it, feel it give', beyond: 'A bag of coffee lifts an egg'
+  },
+  emergence: {
+    do: 'Let them see each other', low: 'Each goes its own way.', mid: 'Each looks at the ones beside it.', high: 'None of them knows this shape.',
+    chip: 'Two gates in a loop remember', ai: 'Past a certain size, a jump', beyond: 'Ants that find a way'
+  },
+  build: {
+    do: 'Let each build the next', low: 'A small machine that builds.', mid: 'The next has more parts, and the same mistakes.', high: 'More than itself, or only more?',
+    chip: 'Chips draw chips', ai: 'Code that writes the next', beyond: 'A threshold to cross'
+  },
+  humans: {
+    do: 'Have more made', low: 'One vase, made for nobody.', mid: 'They cost nothing. Which one?', high: 'It is among them. Who sees it?',
+    chip: 'A thousand plans in a night', ai: 'Finished, and never asked for', beyond: 'Little light, much to read'
+  },
+  compute: {
+    do: 'Try, and try again', low: 'A thread round every pin, any way.', mid: 'Try a change. Keep it if it is shorter.', high: 'No idea was needed. Only tries.',
+    chip: 'Wires that nobody draws', ai: 'The machine that searched', beyond: 'Only time and copies'
+  },
+  moore: {
+    do: 'Go on climbing', low: 'Every two years, one step up.', mid: 'For fifty years one could plan on it.', high: 'Nobody has built the next ones.',
+    chip: 'Twice as many, on time', ai: 'More computing every year', beyond: 'The track is laid just ahead'
+  },
+  physics: {
+    do: 'Put more on one side', low: 'No sum was done here. It tips.', mid: 'It weighed them at once.', high: 'Right away. But how exactly?',
+    chip: 'Kept far apart, at a price', ai: 'Currents add themselves', beyond: 'Jostled, and yet exact'
+  },
+  digital: {
+    do: 'Move the border', low: 'A wave. Nowhere is it a one or a nought.', mid: 'On this side we agreed to call it so.', high: 'All agreed. Is the wave gone?',
+    chip: 'No wire carries a 1', ai: 'How exact must each one be?', beyond: 'Somebody drew the line'
+  },
+  time: {
+    do: 'Let the world turn faster', low: 'A sum, a thought, a lesson, a world.', mid: 'The outer ring moves on.', high: 'What was learned fits a world that has gone.',
+    chip: 'Quick sums, slow fetches', ai: 'Taught once, and left behind', beyond: 'Many speeds at once'
+  },
+  fluid: {
+    do: 'Loosen it', low: 'Cast in one piece. Cheap, and for ever.', mid: 'Part of it can bend now.', high: 'It fits anything. What does it cost?',
+    chip: 'For any job, or for one', ai: 'The work has moved on', beyond: 'A foal, and a child'
+  },
+  copy: {
+    do: 'Copy it better', low: 'One grew. The other is its copy.', mid: 'Closer, and dearer with every branch.', high: 'The same shape. The same mind?',
+    chip: 'A billion that act alike', ai: 'Trained once, copied often', beyond: 'Nobody can hand on a bicycle'
+  },
+  efficiency: {
+    do: 'Make light cheaper', low: 'One lamp, and it was dear.', mid: 'Each takes less. So there are more.', high: 'Nobody has ever used less in all.',
+    chip: 'Each needs less. There are more', ai: 'Halls, planned round power', beyond: 'Better engines, more coal'
+  },
+  geometry: {
+    do: 'Pull the parts apart', low: 'Close enough to think. And hot.', mid: 'Cooler. And every trip is longer.', high: 'Cool, and far from each other.',
+    chip: 'Memory, right beside logic', ai: 'A building laid round its pipes', beyond: 'A city, pulled the same two ways',
+    reads: { trip: 'as long a trip', heat: 'as hot' }, guess: 'How easily the heat gets through the ball, against how easily it gets out; and in the chip how far it spreads. The parts are ours, and all alike.'
+  }
+};
