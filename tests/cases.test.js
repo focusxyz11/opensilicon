@@ -80,6 +80,8 @@ test('two wires that touch: of all that two gauges can read, half the sums come 
   /* what a layer shows is what it can know: the Mind only the wrong calls, the Block and the Gate every wrong sum; once another adder does the work, none */
   const odd = (p, parts) => PAIRS.filter((_, i) => pairAt('alarm', p, i, parts).odd).length;
   assert.deepEqual(['mind', 'blocks', 'gate'].map(p => odd(p)), [12, 32, 32]); assert.deepEqual(['mind', 'blocks', 'gate'].map(p => odd(p, ['touch'])), [0, 0, 0]); assert.equal(odd('blocks', ['bits']), 32);
+  /* its maker tried eight of them, and each hides the fault */
+  const { passed } = CASES.find(c => c.pairs); assert.equal(new Set(passed).size, 8); assert.ok(passed.every(i => ['mind', 'blocks', 'gate'].every(p => !pairAt('alarm', p, i).odd)));
   assert.equal(pairAt('alarm', 'chip'), null); assert.equal(pairAt('late', 'mind'), null);
   for (const p of ['mind', 'blocks', 'gate']) for (const i of PAIRS.keys()) for (const parts of [[], ['touch']]) { const r = pairAt('alarm', p, i, parts); assert.doesNotMatch(`${r.big} ${r.says}`, /[{}]|undefined/); assert.ok(r.says.split(' ').length <= 16, r.says); }
 });
@@ -92,11 +94,11 @@ test('by hand: the test is the visitor’s own. One that hides the fault finds n
   const marks = () => page.evaluate(() => ['.fine', '.odd'].map(c => document.querySelectorAll(`.gauges-pad ${c}`).length)), repair = () => page.isVisible('.probe .share');
   try {
     await page.goto(`${server.url.split('#')[0]}?wrong=alarm#stack`); await until(() => window.__lab?.ready && document.body.classList.contains('ill'));
-    await go('blocks'); await read(3, 3); assert.equal(await repair(), false); assert.deepEqual(await marks(), [1, 0]); assert.equal(await page.textContent('.probe-big'), '3 + 3 = 6');
-    await read(2, 3); await until(() => document.querySelector('.probe .share')?.getClientRects().length); assert.deepEqual(await marks(), [1, 1]); assert.deepEqual(await page.evaluate(() => window.__lab.wrong().seen), ['blocks']);
+    await go('blocks'); await read(3, 3); assert.equal(await repair(), false); assert.deepEqual(await marks(), [8, 0], 'what its maker tried is there already, and 3 and 3 is one of them'); assert.equal(await page.textContent('.probe-big'), '3 + 3 = 6');
+    await read(2, 3); await until(() => document.querySelector('.probe .share')?.getClientRects().length); assert.deepEqual(await marks(), [8, 1]); assert.deepEqual(await page.evaluate(() => window.__lab.wrong().seen), ['blocks']);
     /* at the Mind the same two are right, for the call is; there it takes another pair */
-    await go('mind'); assert.deepEqual(await marks(), [2, 0]); assert.equal(await repair(), false); await page.focus('.gauges-pad'); for (const k of ['ArrowDown', 'ArrowDown', 'ArrowLeft']) await page.keyboard.press(k);
-    await until(() => window.__lab.wrong().seen.length === 2 && window.__lab.wrong().pairs.length === 5); await page.waitForTimeout(300); assert.deepEqual(await marks(), [2, 3]);
+    await go('mind'); assert.deepEqual(await marks(), [9, 0]); assert.equal(await repair(), false); await page.focus('.gauges-pad'); for (const k of ['ArrowDown', 'ArrowDown', 'ArrowLeft']) await page.keyboard.press(k);
+    await until(() => window.__lab.wrong().seen.length === 2 && window.__lab.wrong().pairs.length === 5); await page.waitForTimeout(300); assert.deepEqual(await marks(), [9, 3]);
     await page.click('.probe .share'); await until(() => !document.querySelector('.probe-did').hidden); assert.equal(await page.evaluate(() => !!document.querySelector('.calls.met')), false, 'a new mind adds with the same adder');
     /* and it is known after the page was opened again */
     await page.reload(); await until(() => window.__lab?.ready && window.__lab.wrong()?.pairs.length === 5);
