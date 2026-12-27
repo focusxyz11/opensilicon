@@ -12,12 +12,12 @@ Direction: the core document and the board in README.md. Built: MAP.md. Next: is
 | --- | --- |
 | Every place, level, big question, and what can be followed | `lab/atlas.js` |
 | Every visible word | `words/<language>/`, things in its `stories/` |
-| What can be looked at closely | `lab/things.js` |
+| What can be looked at | `lab/things.js` |
 | Every number | `engines/`, sourced in `engines/data/facts.js` |
 | A slider; who needs a machine; a fault | `lab/sliders.js`, `needs.js`, `cases.js` |
 | A machine | `lab/machines.js`, `words/en/<id>.js`, `places/stack/<id>.js`, `engines/wait.js` |
-| The plates; a place inside; a question | `places/stack/`, `places/<place>/`, `questions/<id>.js` |
-| How a level looks, all shared parts | `kit/` |
+| The plates; a place inside; a question, its card | `places/stack/`, `places/<place>/`, `questions/`, `cards/` |
+| How a level looks, shared parts | `kit/` |
 
 Everything has an address: `gate/idea`, `gate/idea.beam`, `gate/real+heat`, or `gate/stack~adds` in another machine. Read this page, the atlas, its words and its folder; no more.
 

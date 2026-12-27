@@ -109,7 +109,7 @@ export function createDeck(host, { still, onHold, onMove, onGo, onStep, onCards 
     openTo = v ? 1 : 0; root.classList.toggle('opened', v); wide.inert = !v; pile.inert = foot.inert = v; if (!v) { closer = null; mark(); return; }
     const id = held, { works } = cards[id]; turn(false); wide.hidden = false; field(wide, id); wAsk.textContent = Q(id, 'ask'); wAsk.className = long(Q(id, 'ask')); wDoes.textContent = word(`cards.${id}.do`); wPull.setAttribute('aria-label', `${word(`cards.${id}.do`)}, ${say('four')}`); open_.replaceChildren(el('b', '', say('open')), ` ${Q(id, 'open')}`);
     cols.replaceChildren(...SCENES.map((s, i) => { const b = button('world', null, () => go(closer === i && !narrow() ? null : i)), known = works?.[s]; b.append(el('small', '', say(s)), el('strong', '', word(`cards.${id}.${i ? s : 'do'}`)), el('em', known ? 'known' : '', known ? '' : say('drawn')), el('span', '', i ? Q(id, s) : Q(id, 'stands'))); return b; }));
-    life = 0; touched = false; reads = ''; closer = narrow() ? 0 : null; mark();
+    if (!touched) life = 0; reads = ''; closer = narrow() ? 0 : null; mark();
   }
   const mark = () => { wide.classList.toggle('one', closer !== null); [...cols.children].forEach((b, i) => b.classList.toggle('on', closer === i)); fold.textContent = say(closer !== null && !narrow() ? 'four' : 'fold'); };
   function go(i) { closer = i; mark(); }
@@ -133,7 +133,7 @@ export function createDeck(host, { still, onHold, onMove, onGo, onStep, onCards 
     const [W, H] = size, e = smooth(0, 1, open), r = front.getBoundingClientRect(), inset = [mix(r.top, 0, e), mix(W - r.right, 0, e), mix(H - r.bottom, 0, e), mix(r.left, 0, e)], L = look(held);
     wide.style.clipPath = e < 1 ? `inset(${inset.map(v => `${v.toFixed(1)}px`).join(' ')} round ${mix(22, 0, e).toFixed(1)}px)` : ''; wide.style.opacity = smooth(0, 0.16, open); over.style.opacity = smooth(0.72, 1, open);
     follow(wPull, dt); const go_ = s => (still ? 1 : 1 - Math.exp(-dt / s)); mid += ((closer ?? 1.5) - mid) * go_(0.32); near += ((closer === null ? 0 : 1) - near) * go_(0.32);
-    const low = cols.getBoundingClientRect().top, room = low - wAsk.getBoundingClientRect().bottom, k4 = Math.min((W - 2 * pad()) / (4 * APART), room / 40), k1 = Math.min(W / (narrow() ? 50 : 62), room / 43), to = Math.exp(mix(Math.log(k4), Math.log(k1), near));
+    const low = cols.getBoundingClientRect().top, room = low - wAsk.getBoundingClientRect().bottom, k4 = Math.min((W - 2 * pad()) / (4 * APART), room / (L.tall ?? 41)), k1 = Math.min(W / (narrow() ? 50 : 62), room / Math.max(43, L.tall ?? 0)), to = Math.exp(mix(Math.log(k4), Math.log(k1), near));
     const top = r.top + name.offsetTop + name.offsetHeight + 8, foot_ = r.top + ask.offsetTop - 4;
     studio.draw(plate, { id: held, u, t, dt, wide: true, open: e, w: W, h: H, ratio: ratio(), k: Math.exp(mix(Math.log(Math.min(r.width / 53, (foot_ - top) / 38) * L.zoom), Math.log(to), e)), x: mix(r.left + r.width / 2, W / 2, e), y: mix((top + foot_) / 2, low - 14 - 20 * to, e), at: mix(0, mid, e), up: mix(19 + (L.up ?? 0), 17, e), tilt: mix(L.tilt, 0.2, e), turn: mix(L.turn, 0, e) });
     /* what is worked out says how much */
@@ -155,7 +155,7 @@ export function createDeck(host, { still, onHold, onMove, onGo, onStep, onCards 
     },
     layer, hold,
     /* the layers it draws out of the machine, or null where the question itself says which; how far the hand is; and whether it lies over the machine altogether */
-    out: () => (pointed !== null ? [pointed] : at !== null ? [at] : null), hand: () => u, covers: () => open === 1 || wallBy === 1,
+    out: () => (pointed !== null ? [pointed] : at !== null ? [at] : null), hand: () => u, covers: () => open === 1 || wallBy === 1, over: () => Math.max(open, wallBy),
     /* the room it leaves the machine: [left, top, right, foot] of the page */
     room() { const r = pile.getBoundingClientRect(); return narrow() ? [8, 46, size[0] - 8, r.top - 4] : [8, 44, r.left - 6, size[1] - 8]; },
     /* keys: the arrows go on, space turns it, Escape goes back by one step. Whether it was for the cards */

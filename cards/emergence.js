@@ -2,7 +2,7 @@
 import { TAU, mix, ss, rnd, S, C, INK, GREY, WHITE, AMBER, BLUE, slab, orb, boxes, balls } from './tools.js';
 
 export default {
-  look: { field: ['#b9d0dc', '#dfe9ec'], zoom: 1.02, tilt: 0.1, turn: 0.3, show: 0.95 },
+  look: { tall: 56, field: ['#b9d0dc', '#dfe9ec'], zoom: 1.02, tilt: 0.1, turn: 0.3, show: 0.95 },
   hand: h => {
     const g = h.group(), n = 340, r = rnd(3), m = h.many(new h.T.ConeGeometry(0.34, 1.5, 5).rotateX(Math.PI / 2), h.mat(INK, { rough: 0.7 }), n, g), P = [...Array(n)].map(() => [r() * TAU, r(), r() * 2 - 1, r() * TAU, r()]);
     const at = ([a, q, w, f, s], u, t) => { const c = a + t * 0.32, R = 13.5 + 4.5 * Math.sin(2 * c + 0.4 * t), thick = 4.2 * Math.sqrt(q), sx = Math.cos(c) * (R + thick * Math.cos(f)), sy = 24 + 8 * Math.sin(c * 2 + 1) + thick * Math.sin(f) * 1.1, sz = Math.sin(c) * (R * 0.8 + thick * Math.cos(f)); const b = t * (0.15 + s * 0.2) + f, x = 19 * w * Math.cos(a) + 3 * Math.sin(b * 2), y = 6 + 34 * q + 3 * Math.cos(b * 1.7), z = 19 * w * Math.sin(a) + 3 * Math.cos(b * 2.3), k = ss(0.05, 0.9, u); return [mix(x, sx, k), mix(y, sy, k), mix(z, sz, k)]; };

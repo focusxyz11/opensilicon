@@ -1,5 +1,5 @@
-/* All the big questions beside the stack (lab/seventeen.js, kit/seventeen.js): the order they are read in, what each of them lights,
-   and the way in, on and back. The last test needs a browser; where there is none it is skipped */
+/* All the big questions beside the stack (lab/seventeen.js, kit/deck.js): the order they lie in, what each of them lights,
+   its card, and the way in, on and back. The last test needs a browser; where there is none it is skipped */
 
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,6 +8,11 @@ import { CHAIN, LIT, besides } from '../lab/seventeen.js';
 import { raisedBy } from '../lab/things.js';
 import { stuckAt } from '../lab/stuck.js';
 import { part, word } from '../words/index.js';
+import { stuckOn, livesIn } from '../kit/deck.js';
+import { CARDS } from '../cards/index.js';
+import cardWords from '../words/en/cards.js';
+import { runEngine } from '../engines/contract.js';
+import ball from '../engines/ball.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
 
@@ -33,42 +38,65 @@ test('each lights one to three layers, from the top down, every piece has its na
   for (const p of LAYERS) assert.ok(Object.values(LIT).some(all => all.some(([l]) => l === p.id)), `no question lives at ${p.id}`);
 });
 
+test('every question has a card: its thing in four worlds, its words, and somewhere to live', () => {
+  assert.deepEqual(Object.keys(CARDS).sort(), [...CHAIN].sort()); assert.deepEqual(Object.keys(cardWords).sort(), [...CHAIN].sort());
+  for (const id of CHAIN) {
+    const c = CARDS[id], w = cardWords[id]; for (const k of ['hand', 'chip', 'ai', 'beyond']) assert.equal(typeof c[k], 'function', `${id} ${k}`);
+    for (const k of ['do', 'low', 'mid', 'high', 'chip', 'ai', 'beyond']) assert.ok(w[k], `${id} ${k}`);
+    assert.ok(livesIn(id).length, `${id} lives nowhere`);
+    /* what is worked out has words for every number, at every place of the hand */
+    for (const [k, f] of Object.entries(c.works ?? {})) for (const u of [0, 0.37, 1]) for (const [n, v] of Object.entries(f(u))) assert.ok(Number.isFinite(v) && w.reads[n], `${id} ${k} ${n}`);
+  }
+});
+
+test('Geometry: apart is cooler and further, in the hand and on the chip, and neither shape has both', () => {
+  for (const k of ['hand', 'chip']) { const at = [0, 0.25, 0.5, 0.75, 1].map(CARDS.geometry.works[k]); for (let i = 1; i < at.length; i++) assert.ok(at[i].heat < at[i - 1].heat && at[i].trip > at[i - 1].trip, `${k} ${i}`); }
+  const v = runEngine(ball, { spacing: 2 }).values; assert.equal(v.trip, 2); assert.equal(v.heat, 0.5 / 2 + 0.5 / 4);
+});
+
 const browser = await open().catch(() => null);
 after(() => browser?.close());
 
-test('in, from one to another, into its picture beside the stack, and back to all of them', { skip: browser ? false : 'no browser here' }, async () => {
+test('a card by hand: turned over, opened wide with what is worked out in it, laid out with all others, and back step by step', { skip: browser ? false : 'no browser here' }, async () => {
   const server = await serve(), page = await browser.newPage({ viewport: { width: 1000, height: 640 } }), errors = [];
   page.on('pageerror', e => errors.push(e.message));
   const until = (f, a) => page.waitForFunction(f, a, { timeout: 90000 }), at = hash => until(h => location.hash === h, hash), lit = id => until(id => { const a = window.__lab.all(); return a.lit === id && a.by === 1; }, id);
-  const word_ = i => page.evaluateHandle(i => document.querySelectorAll('.field button')[i], i);
+  const press = what => page.evaluate(w => document.querySelector(w).click(), what), text = what => page.evaluate(w => document.querySelector(w).textContent, what), now = () => page.evaluate(() => window.__lab.deck.state());
   try {
     await page.goto(`${server.url.split('#')[0]}?batch=1#stack`);
     await until(() => window.__lab?.ready && window.__lab.frames > 5);
-    await page.evaluate(() => document.querySelector('.ways [data-way="asks"]').click());
-    await at('#questions');
-    /* each of them lights what it says, and only that: the pieces are on the plates, and stay on the page */
-    for (const id of CHAIN) {
-      await (await word_(CHAIN.indexOf(id))).evaluate(b => b.dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' })));
-      await lit(id);
+    await press('.ways [data-way="asks"]'); await at('#questions'); await until(() => window.__lab.deck.ready());
+    /* each card says its question whole, and what it lights is on the plates and stays on the page */
+    const first = CHAIN.indexOf((await now()).held);
+    for (let k = 0; k < CHAIN.length; k++) {
+      const id = CHAIN[(first + k) % CHAIN.length]; if (k) await press('.deck .after'); await lit(id);
       const [boxes, rounds] = await page.evaluate(() => window.__lab.followed());
       assert.ok(boxes.length + rounds.length >= LIT[id].length, `${id} lights nothing`);
       assert.ok([...boxes, ...rounds].every(b => b.every(Number.isFinite)), id);
-      assert.equal(await page.evaluate(() => document.querySelector('.heard h2').textContent), word(`questions.${id}.ask`));
+      assert.equal(await text('.deck .front h2'), word(`questions.${id}.ask`));
     }
-    /* into one, on to the one beside it, and back to that one among all */
-    await (await word_(1)).evaluate(b => b.click());
-    await at(`#ask-${CHAIN[1]}`); await until(() => window.__lab.question.open() && window.__lab.dials.value('ask') === 1);
-    assert.equal(await page.evaluate(() => window.__lab.dials.value('up')), 1, 'the stack is still there');
-    await page.evaluate(() => [...document.querySelectorAll('.ask-sides button')].at(-1).click());
-    await at(`#ask-${CHAIN[2]}`);
-    await until(() => window.__lab.question.open() && window.__lab.dials.value('ask') === 1);
-    await page.evaluate(() => document.querySelector('.ask-back').click());
-    await at('#questions'); await lit(CHAIN[2]);
-    /* the browser's own way back, to where one came from; and Escape, which leaves them for the stack */
-    await page.goBack(); await at('#stack'); await page.goForward(); await at('#questions');
-    await until(() => window.__lab.dials.value('ask') === 0);
-    await page.keyboard.press('Escape'); await at('#stack');
-    /* a name leads to the thing itself */
+    /* over, wide, and in the wide one the same hand moves all four */
+    await page.evaluate(() => window.__lab.deck.be('geometry')); await lit('geometry');
+    await press('.front .deck-ways button'); assert.equal((await now()).over, true);
+    for (const k of ['chip', 'ai', 'beyond', 'open']) assert.ok((await text('.deck-told')).includes(word(`questions.geometry.${k}`)), k);
+    await press('.back .deck-ways button:last-child'); await until(() => window.__lab.deck.state().open === 1);
+    await page.evaluate(() => window.__lab.deck.pull(1)); await until(() => document.querySelector('.world em').textContent.startsWith('2.2'));
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.world em')].map(e => e.className)), ['known', 'known', '', '']);
+    await page.keyboard.press('Escape'); await until(() => window.__lab.deck.state().open === 0);
+    /* a layer asks what somebody was once stuck on there, and leads to the card of the big question behind it */
+    await page.evaluate(() => window.__lab.deck.be('layer', 3)); await until(() => document.querySelector('.deck-card').classList.contains('asks'));
+    assert.equal(await page.evaluate(() => document.querySelectorAll('.deck-layer .one').length), stuckOn(3).length);
+    await press('.deck-layer .one div button'); await lit(stuckOn(3)[0].q[0]);
+    /* all of them on the table, and one taken from it */
+    await press('.deck-all'); await until(n => document.querySelectorAll('.deck-wall .mini').length === n, CHAIN.length); await page.evaluate(() => document.querySelectorAll('.deck-wall .mini')[1].click()); await lit(CHAIN[1]);
+    assert.equal((await now()).laid, false);
+    /* into its picture, and back to its card */
+    await page.evaluate(() => window.__lab.deck.be(window.__lab.deck.state().held, 'back')); await until(() => window.__lab.deck.state().over); await press('.deck-told .next .to'); await at(`#ask-${CHAIN[1]}`);
+    await until(() => window.__lab.question.open() && window.__lab.dials.value('ask') === 1); assert.equal(await page.evaluate(() => window.__lab.dials.value('up')), 1, 'the stack is still there');
+    await press('.ask-back'); await at('#questions'); await lit(CHAIN[1]);
+    await until(() => window.__lab.dials.value('ask') === 0); assert.equal((await now()).over, true, 'as it was left');
+    while (await page.evaluate(() => location.hash) !== '#stack') { const was = JSON.stringify(await now()); await page.keyboard.press('Escape'); await until(w => location.hash === '#stack' || JSON.stringify(window.__lab.deck.state()) !== w, was); }
+    /* the name of a lit piece leads to the thing itself */
     await page.goto(`${server.url.split('#')[0]}?batch=1#questions`); await page.reload();
     await until(() => window.__lab?.ready && window.__lab.all().by === 1 && document.querySelector('[data-id^="lit-"]'));
     const id = await page.evaluate(() => window.__lab.all().lit), to = LIT[id][0][2];
