@@ -137,7 +137,7 @@ export function createDeck(host, { still, onHold, onMove, onGo, onStep, onCards 
     const top = r.top + name.offsetTop + name.offsetHeight + 8, foot_ = r.top + ask.offsetTop - 4;
     studio.draw(plate, { id: held, u, t, dt, wide: true, open: e, w: W, h: H, ratio: ratio(), k: Math.exp(mix(Math.log(Math.min(r.width / 53, (foot_ - top) / 38) * L.zoom), Math.log(to), e)), x: mix(r.left + r.width / 2, W / 2, e), y: mix((top + foot_) / 2, low - 14 - 20 * to, e), at: mix(0, mid, e), up: mix(19 + (L.up ?? 0), 17, e), tilt: mix(L.tilt, 0.2, e), turn: mix(L.turn, 0, e) });
     /* what is worked out says how much */
-    const { works } = cards[held]; if (works) { const now = SCENES.map(s => (works[s] ? Object.entries(works[s](u)).map(([n, v]) => `${times(v)} ${word(`cards.${held}.reads.${n}`)}`).join(' · ') : '')); if (now.join() !== reads) { reads = now.join(); [...cols.children].forEach((b, i) => { if (now[i]) b.querySelector('em').textContent = now[i]; }); } }
+    const { works } = cards[held]; if (works) { const now = SCENES.map(s => (works[s] ? Object.entries(works[s](u)).map(([n, v]) => `${times(v)} ${word(`cards.${held}.reads.${n}`)}`).join(' · ') + `\n${word(`cards.${held}.against.${s}`)}` : '')); if (now.join() !== reads) { reads = now.join(); [...cols.children].forEach((b, i) => { if (now[i]) b.querySelector('em').textContent = now[i]; }); } }
   }
   return {
     root,

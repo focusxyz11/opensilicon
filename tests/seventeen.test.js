@@ -45,6 +45,7 @@ test('every question has a card: its thing in four worlds, its words, and somewh
     for (const k of ['do', 'low', 'mid', 'high', 'chip', 'ai', 'beyond']) assert.ok(w[k], `${id} ${k}`);
     assert.ok(livesIn(id).length, `${id} lives nowhere`);
     /* what is worked out has words for every number, at every place of the hand */
+    for (const [k, f] of Object.entries(c.works ?? {})) assert.ok(w.against[k], `${id} ${k}`);
     for (const [k, f] of Object.entries(c.works ?? {})) for (const u of [0, 0.37, 1]) for (const [n, v] of Object.entries(f(u))) assert.ok(Number.isFinite(v) && w.reads[n], `${id} ${k} ${n}`);
   }
 });

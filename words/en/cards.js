@@ -1,5 +1,5 @@
 /* The cards of the big questions, in English (kit/deck.js, cards/). For each: do, what the hand does with its thing; low, mid, high, what is said of it as the hand goes on;
-   chip, ai, beyond, the name of the same question's picture in a chip, in AI and far from chips; reads, what the numbers under a picture are that is worked out, and guess, what in it is ours; what is told under these three stands with the question itself, words/en/questions.js. No answer stands here. */
+   chip, ai, beyond, the name of the same question's picture in a chip, in AI and far from chips; reads, what the numbers under a picture are that is worked out, against, what they are measured by, and guess, what in it is ours; what is told under these three stands with the question itself, words/en/questions.js. No answer stands here. */
 
 export default {
   perfect: {
@@ -69,6 +69,6 @@ export default {
   geometry: {
     do: 'Pull the parts apart', low: 'Close enough to think. And hot.', mid: 'Cooler. And every trip is longer.', high: 'Cool, and far from each other.',
     chip: 'Memory, right beside logic', ai: 'A building laid round its pipes', beyond: 'A city, pulled the same two ways',
-    reads: { trip: 'as long a trip', heat: 'as hot' }, guess: 'How easily the heat gets through the ball, against how easily it gets out; and in the chip how far it spreads. The parts are ours, and all alike.'
+    reads: { trip: 'as long a trip', heat: 'as hot' }, against: { hand: 'against its closest', chip: 'against today’s, with half the parts' }, guess: 'How easily the heat gets through the ball, against how easily it gets out; and in the chip how far it spreads. The parts are ours, and all alike.'
   }
 };
