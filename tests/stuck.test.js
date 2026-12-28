@@ -22,6 +22,7 @@ test('each lives at a thing of a plate, belongs to big questions that are there,
     assert.ok(s.q.length >= 1 && s.q.length <= 3 && s.q.every(q => QUESTIONS.some(x => x.id === q)), s.id); assert.match(s.src, /^https?:\/\/\S+$/);
   }
   for (const p of LAYERS) assert.ok(all.filter(s => s.place === p.id).length >= 2, `${p.id}: hardly anything to ask`);
+  for (const { id } of QUESTIONS) assert.ok(all.some(s => s.q.includes(id)), `${id}: nobody was ever stuck on a small one of it`);
 });
 
 test('there is one thing to try, and it can be tried', () => {
