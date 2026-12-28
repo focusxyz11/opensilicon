@@ -12,7 +12,8 @@ export default {
   },
   trust: {
     do: 'Test more of it', low: 'The lit corner is what was tried.', mid: 'You tried far more. It grew, too.', high: 'Still dark. And people lean on it.',
-    chip: 'More cases than anyone can try', ai: 'Who checks the checker?', beyond: 'An aircraft nobody can see into'
+    chip: 'More cases than anyone can try', ai: 'Who checks the checker?', beyond: 'An aircraft nobody can see into',
+    reads: { tries: 'the tries', dark: 'the dark' }, against: { hand: 'against one machine, for one day', chip: 'against 10,000 machines, for one day' }, guess: 'A billion tries a second for each machine, and how many more of them come as the adder gets wider, one bit at a time; the chip is one adder, the widest of them. How much of it all is lit is true, counting the pieces within. How much it grows is not: that could not be drawn.'
   },
   nature: {
     do: 'Push the first', low: 'Dominoes. Nobody is computing here.', mid: 'They hand a one from each to the next.', high: 'They worked it out. Who knew?',
@@ -52,7 +53,8 @@ export default {
   },
   time: {
     do: 'Let the world turn faster', low: 'A sum, a thought, a lesson, a world.', mid: 'The outer ring moves on.', high: 'What was learned fits a world that has gone.',
-    chip: 'Quick sums, slow fetches', ai: 'Taught once, and left behind', beyond: 'Many speeds at once'
+    chip: 'Quick sums, slow fetches', ai: 'Taught once, and left behind', beyond: 'Many speeds at once',
+    reads: { pace: 'as fast a world', behind: 'as far behind', sums: 'as quick a sum', words: 'the words' }, against: { hand: 'against the slowest world', chip: 'a second, against today’s machine' }, guess: 'How long a lesson lasts, and that the old fades evenly. Only the two outer rings are worked out. The chip writes as many answers at once as find room, and nothing in it gets quicker but the sums. The three swing in their order, but far too close to each other: a new chip takes years, and no eye could follow a sum.'
   },
   fluid: {
     do: 'Loosen it', low: 'Cast in one piece. Cheap, and for ever.', mid: 'Part of it can bend now.', high: 'It fits anything. What does it cost?',
@@ -64,7 +66,8 @@ export default {
   },
   efficiency: {
     do: 'Make light cheaper', low: 'One lamp, and it was dear.', mid: 'Each takes less. So there are more.', high: 'Nobody has ever used less in all.',
-    chip: 'Each needs less. There are more', ai: 'Halls, planned round power', beyond: 'Better engines, more coal'
+    chip: 'Each needs less. There are more', ai: 'Halls, planned round power', beyond: 'Better engines, more coal',
+    reads: { asked: 'as many', total: 'the energy in all' }, against: { hand: 'against the first lamp', chip: 'against the one part' }, guess: 'How many more are asked for as each gets cheaper. It is as in Britain from 1800 to 2000, light for each person. But people also grew much richer, and it did not go evenly: for a while they used more light with less energy. That chips go the same way is ours too. What glows is as large as the energy it takes.'
   },
   geometry: {
     do: 'Pull the parts apart', low: 'Close enough to think. And hot.', mid: 'Cooler. And every trip is longer.', high: 'Cool, and far from each other.',
