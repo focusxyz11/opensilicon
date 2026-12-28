@@ -345,6 +345,8 @@ body.carried :is(.caption, .names, .big-ask, .foot, .link, .spine-take) { opacit
 .voice { position: absolute; top: -2000px; width: 300px; height: 20px; overflow: hidden; }  /* heard, not seen (kit/keys.js) */
 .run output { text-align: right; }
 .run i { grid-column: 1 / -1; height: 3px; margin-top: 1px; border-radius: 1.5px; background: color-mix(in srgb, var(--ink) 30%, transparent); transform-origin: 100% 50%; transition: scale 0.18s ease-out, background 0.2s; }
+/* while the whole stack rests the race has the number of the machine in view, and today's beside it. The others have their lines, and a line that is guessed has no sharp end. A finger cannot point, so on a phone the numbers stay, and each says itself that it is guessed */
+.run output { transition: opacity 0.25s; } @media (hover: hover) { .rests .race:not(:hover, :focus-within) .run:not(.today, [aria-pressed="true"]) output { opacity: 0; } .rests .run.guessed i { background: linear-gradient(to left, color-mix(in srgb, var(--ink) 30%, transparent) 80%, transparent); } }
 /* the mark of the dare: where the line has to get to; reached, it fills */
 .run { position: relative; } .run s { position: absolute; bottom: -1px; width: 2px; height: 8px; margin-right: -1px; border-radius: 1px; background: color-mix(in srgb, var(--ink) 55%, transparent); transition: background 0.3s, scale 0.3s; }
 .run s[hidden] { display: none; } .met .run s { background: var(--accent); scale: 2 1.15; } .less.met .run[aria-pressed="true"] i { background: var(--accent); }

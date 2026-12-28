@@ -43,7 +43,7 @@ test('no picture has more than a hundred words on it', { skip }, async () => {
       const seen = [...new Set((await page.evaluate(texts, '')).map(t => t.s))].reduce((n, s) => n + count(s), 0);
       const called = await page.evaluate(() => [...document.querySelectorAll('.label.does')].some(e => +e.style.opacity > 0.5)), stands = await page.evaluate(() => document.querySelector('.big-ask').dataset.id);
       if (called && stands && isLong(stands)) much.push(`${address}: a long question where somebody asks for a machine`);
-      const asked = asksOf(a.place).filter(q => (a.at.up && !called) || a.at.zoom === null || find(address).place.includes('wir') || !isLong(q)).map(q => count(word(`questions.${q}.ask`)) + count(word('lab.question.into')));
+      const asked = asksOf(a.place).filter(q => (a.at.up && !called) || a.at.zoom === null || !isLong(q)).map(q => count(word(`questions.${q}.ask`)) + count(word('lab.question.into')));
       const words = seen - (a.place === 'whole' ? count(own[1]) - Math.max(...lines.map(count)) : k && await page.evaluate(() => document.body.classList.contains('told') || !document.querySelector('.calls').hidden) ? 0 : count(own[0]) - count(own[2]) - Math.max(0, ...asked));
       if (words > MOST + (k ? WHY : 0)) much.push(`${address}${k ? `, ${k} pulled` : ''}: ${words}`);
     }
@@ -325,6 +325,16 @@ test('a visit by mouse: a story, a question, the page, and Back from each, witho
       await until(() => !window.__lab.words.isOpen());
       assert.equal(await at(), '#package-stack', `${size}: Back from the page`);
       if (width === 1440) for (const { id } of QUESTIONS) { await page.evaluate(q => window.__lab.question.show(q), id); await until(q => window.__lab.question.now() === q && document.querySelector('.ask-reads b') && !document.querySelector('.ask-inside.away'), id); }
+      /* while the whole stack rests the race has the number of today's machine alone, until it is pointed at or a hand has pulled something, and nothing is dared before the machine is changed; and no long question stands over the wires */
+      if (width === 1440) {
+        await page.evaluate(() => { window.__lab.question.show(null); window.__lab.be('whole/stack'); });
+        const has = n => until(k => document.querySelector('.control.rests') ? [...document.querySelectorAll('.run:not([hidden]) output')].filter(e => +getComputedStyle(e).opacity > 0.9).length === k && !document.querySelector('.dare').textContent && !document.querySelector('.run:not([hidden]) s:not([hidden])') : k === 0, n);
+        await has(1); await page.hover('.run.adds'); await has(4); await page.mouse.move(700, 300);
+        await page.evaluate(() => window.__lab.pull('answers', 2)); await until(() => !document.querySelector('.control.rests') && document.querySelector('.dare').textContent && !document.querySelector('.run:not([hidden]) s:not([hidden])'));
+        await page.evaluate(() => { window.__lab.pull('answers', 1); window.__lab.be('wiring/real'); });
+        await until(() => location.hash === '#wiring-real' && !document.querySelector('.big-ask').dataset.id);
+        await page.evaluate(() => window.__lab.be('package/stack')); await until(() => location.hash === '#package-stack');
+      }
       /* a rule of the world is thought away: the race says that it is not real, and Escape brings the world back where the visitor stands */
       if (width === 1440) {
         await page.evaluate(() => window.__lab.question.show(null));
