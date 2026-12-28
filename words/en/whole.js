@@ -4,6 +4,14 @@ export default {
   rail: 'The stack',
   machine: "Today's machine",
   line: 'all eight layers, pulled apart',
+  /* why a change at one layer did so little to the whole (lab/why.js) */
+  vain: {
+    only: 'This only shortens {part}, and that is {now} of {all} ms a word.',
+    little: '{part} is only {by} ms shorter, of {was}.',
+    even: '{less} is {by} ms shorter, and {more} as much longer.',
+    back: 'What gets shorter is taken back, mostly by {more}.',
+    none: 'No part of a word\'s time gets shorter by this.'
+  },
   levels: {
     stack: {
       name: "Today's machine",

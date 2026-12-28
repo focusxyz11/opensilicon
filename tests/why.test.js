@@ -80,3 +80,20 @@ test('what a browser kept is taken up again, and nothing that no slider can be s
 test('back at one answer nothing is said of several', () => {
   for (const [made] of MACHINES.entries()) { const w = whyAt({ made, k: 'answers', before: { answers: 4, change: {} }, now: { answers: 1, change: {} } }); if (w) assert.doesNotMatch(w.says.join(' '), /\b1 are|Each/); }
 });
+
+test('a pull that does next to nothing says why: what it shortens, and how little of a word that is; and one thing is said first', () => {
+  const parts = Object.values({ road: 'reading', sums: 'adding', slow: 'slow adding', rest: 'other work', hot: 'cooling', slows: 'holding back', talk: 'meeting' });
+  let vain = 0;
+  for (const [m, x] of MACHINES.entries()) for (const k of Object.keys(changes(x.id))) if (k !== 'months') for (const answers of [1, 8, 40, 95]) for (const beside of m ? [{}] : [{}, { road: 15 }, { bits: 4 }]) for (const t of [0, 0.3, 0.6, 1]) {
+    const v = valueAt(k, t); if (v === PULL[k].start || k in beside) continue;
+    const d = whyAt(move(m, k, beside, { ...beside, [k]: v }, answers)); if (!d) continue;
+    const where = `${x.id}, ${answers}, ${k} ${v}: ${d.says.join(' / ')}`, shorter = d.parts.filter(p => p.ms < p.was).sort((a, b) => a.ms - a.was - b.ms + b.was);
+    if (Math.abs(d.ms / d.was - 1) < 0.015) { vain++; assert.doesNotMatch(where, /hardly matters/); }
+    const only = where.match(/only shortens ([a-z ]+), and that is/); if (only) { assert.ok(parts.includes(only[1])); assert.equal(shorter[0].name, only[1], where); assert.ok(shorter[0].ms < 0.6 * d.ms && !shorter[0].longest, where); }
+    if (/No part of/.test(where)) assert.ok(!shorter.length || shorter[0].was - shorter[0].ms < 0.001 * d.was, where);
+    if (/as much longer/.test(where)) { const longer = Math.max(...d.parts.map(p => p.ms - p.was)), by = shorter[0].was - shorter[0].ms; assert.ok(longer > 0.6 * by && longer < 1.6 * by, where); }
+    const only_ = where.match(/ is ([≈ \d.]+) ms shorter, and [a-z ]+ only ([\d.]+) ms longer/); if (only_) assert.ok(Number(only_[1].replace('≈ ', '')) > Number(only_[2]), where);   // "only" is less
+  }
+  assert.ok(vain > 20, `${vain} of them`);
+  const slower = whyAt(move(0, 'supply', {}, { supply: 0.8 })).says; assert.match(slower[0], /^Slower\. But \d+ joules/, 'what it is good for comes before why'); assert.equal(slower.length, 2);
+});

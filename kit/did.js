@@ -1,18 +1,25 @@
-/* What the last move did (lab/why.js), to be seen and read: the time one word takes as a bar, by its parts, over how long it took before; and why, in a
-   sentence or two. Under the picture it stands in the caption, on the page under the paragraph whose number was pulled (kit/words.js). */
+/* What the last move did (lab/why.js), to be seen and read: the time one word takes as a bar, by its parts, over how long it took before; and why.
+   Under the picture, in the caption, one sentence stands: where there is more to say it is underlined as whatever can be asked about, and a click says the rest in its
+   place, and back. On the page, under the paragraph whose number was pulled (kit/words.js), there is room for all of it. */
 
 import { word } from '../words/index.js';
+import { SAME } from '../lab/measures.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
+let known = false;   // what the line under the bar is, is said the first time a move is told, and not at every layer again
+
 /* onPart(layer): to the layer where a part of the time is spent; whole: whether it says the time in all as well */
 export function createDid(onPart, whole = false) {
-  const e = el('div', 'did'), strip = el('div', 'strip'), before = el('i', 'before'), small = el('span', 'small-bits'), why = el('p');
-  let now = null;
+  const e = el('div', 'did'), strip = el('div', 'strip'), before = el('i', 'before'), small = el('span', 'small-bits'), why = el('p'), more = el('button', 'why');
+  let now = null, rest = false;   // rest: whether what was asked for stands there
   e.hidden = true; strip.setAttribute('role', 'group'); why.setAttribute('aria-live', 'polite');
-  before.append(el('span', '', word('lab.why.before')));
+  const called = el('span', '', word('lab.why.before')); before.append(called);
   const all = el('p', 'all');
   e.append(...(whole ? [all] : []), strip, before, why);
+  more.type = 'button';
+  const say = () => { const [first, ...others] = now.says; if (whole || !others.length) { why.textContent = now.says.join(' '); return; } more.textContent = rest ? others.join(' ') : first; if (more.parentNode !== why || why.childNodes.length > 1) why.replaceChildren(more); };
+  more.addEventListener('click', () => { rest = !rest; say(); });
   /* the bar is one stop for the keys, at its longest piece; the arrows go along it */
   strip.addEventListener('keydown', k => { const by = { ArrowRight: 1, ArrowLeft: -1 }[k.key], all = [...strip.querySelectorAll('.bit:not(:disabled)')], to = by && all[all.indexOf(k.target) + by]; if (by) { k.stopPropagation(); k.preventDefault(); to?.focus(); } });
   return {
@@ -24,10 +31,12 @@ export function createDid(onPart, whole = false) {
       if (!held) why.style.minHeight = '';
       if (d === now || (!d && held)) return !e.hidden;
       if (held) why.style.minHeight = `${why.offsetHeight}px`;
+      if (now?.parts && !d) known = true;
       now = d; e.hidden = !d;
       if (!d) return false;
-      strip.hidden = before.hidden = !d.parts; all.hidden = !d.parts || d.k === 'answers';
-      why.textContent = d.says.join(' ');
+      called.hidden = known && !whole;
+      strip.hidden = before.hidden = !d.parts; before.style.visibility = Math.abs(d.ms / d.was - 1) < SAME ? 'hidden' : '';   /* as long as the bar it says nothing */ all.hidden = !d.parts || d.k === 'answers';
+      rest = false; say();
       if (!d.parts) return true;
       all.textContent = d.all;
       const most = Math.max(d.ms, d.was), pc = v => `calc((100% - 8px) * ${(v / most).toFixed(4)})`, old = new Map([...strip.querySelectorAll('.bit')].map(b => [b.dataset.id, b]));
