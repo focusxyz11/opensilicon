@@ -95,5 +95,5 @@ test('a pull that does next to nothing says why: what it shortens, and how littl
     const only_ = where.match(/ is ([≈ \d.]+) ms shorter, and [a-z ]+ only ([\d.]+) ms longer/); if (only_) assert.ok(Number(only_[1].replace('≈ ', '')) > Number(only_[2]), where);   // "only" is less
   }
   assert.ok(vain > 20, `${vain} of them`);
-  const slower = whyAt(move(0, 'supply', {}, { supply: 0.8 })).says; assert.match(slower[0], /^Slower\. But \d+ joules/, 'what it is good for comes before why'); assert.equal(slower.length, 2);
+  const { says: slower, asks } = whyAt(move(0, 'supply', {}, { supply: 0.8 })); assert.equal(asks, word('whole.asked.slower')); assert.equal(whyAt(move(0, 'road', {}, { road: 5 })).asks, null); assert.match(slower[0], /^Slower\. But \d+ joules/, 'what it is good for comes before why'); assert.equal(slower.length, 2);
 });
