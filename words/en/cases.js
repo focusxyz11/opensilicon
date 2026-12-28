@@ -42,7 +42,7 @@ export default {
     old: 'This is the old adder. It is out of work now.',
     guess: 'That both wires read 1 as soon as one of them is; that one adder decides, that it is this small, and the two gauges are ours. What the machine is, stays as it is.',
     pad: 'Two gauges, from 0 to 7 each. Choose what they read.',
-    mind: { do: 'From 5 together on, it should call. Set both gauges.', called: '{a} and {b}: it calls', still: '{a} and {b}: quiet', wolf: 'And together they are only {sum}.', calls: 'And so it should: they are {sum} together.', quiet: 'And so it should be: only {sum} together.', note: 'calls for nothing' },
+    mind: { do: 'Choose what her two gauges read. From 5 together on, it should call. Its maker tried the dark squares.', called: '{a} and {b}: it calls', still: '{a} and {b}: quiet', wolf: 'And together they are only {sum}.', calls: 'And so it should: they are {sum} together.', quiet: 'And so it should be: only {sum} together.', note: 'calls for nothing' },
     blocks: { do: 'Its maker tried eight sums, and all of them were right. Try others.', gives: '{a} + {b} = {reads}', wolf: 'No, {sum}. So it calls for nothing.', luck: 'No, {sum}. But the call is the same, so nobody would notice.', fine: 'Right.', note: 'some sums wrong' },
     gate: { do: 'Give it two numbers, and read the four wires of the answer.', wolf: 'The two in the middle say the same. For {sum}, only one of them should.', luck: 'The two in the middle say the same. For {sum}, only one of them should.', fine: 'For {sum}, all four are right.', note: 'two wires touch' }
   }
