@@ -18,19 +18,31 @@ test('on a phone a finger that goes up or down over the words goes to the layer 
   await visit('#chip-stack', { width: 390, height: 844 }, async (page, frames) => {
     await frames(30);
     /* as a finger does it: every step is one frame at least, and what is seen while it still lies there */
-    const swipe = async (dx, dy) => {
-      const [x, y] = await page.evaluate(() => { const r = document.querySelector('.caption h1').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }), touch = (type, x, y) => page.evaluate(([type, x, y]) => { (window.__on ??= document.elementFromPoint(x, y)).dispatchEvent(new PointerEvent(type, { pointerType: 'touch', pointerId: 1, bubbles: true, cancelable: true, clientX: x, clientY: y })); if (type === 'pointerup') window.__on = null; }, [type, x, y]);
+    const swipe = async (dx, dy, on = '.caption h1') => {
+      const [x, y] = await page.evaluate(on => { const r = document.querySelector(on).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, on), touch = (type, x, y) => page.evaluate(([type, x, y]) => { (window.__on ??= document.elementFromPoint(x, y)).dispatchEvent(new PointerEvent(type, { pointerType: 'touch', pointerId: 1, bubbles: true, cancelable: true, clientX: x, clientY: y })); if (type === 'pointerup') window.__on = null; }, [type, x, y]);
       await page.evaluate(() => { document.getElementById('world').setPointerCapture = () => {}; }); await touch('pointerdown', x, y);
       for (let i = 1; i <= 10; i++) { await touch('pointermove', x + dx * i / 10, y + dy * i / 10); await frames(2); }
       await frames(20); const held = await page.evaluate(() => ({ deep: window.__lab.dials.value('deep'), turn: window.__lab.dials.target('turn') })); await touch('pointerup', x + dx, y + dy); await page.waitForTimeout(500); await page.waitForFunction(() => Number.isInteger(window.__lab.aim.deep) && window.__lab.dials.settled(), null, { timeout: 60000 }); await frames(20); return { ...held, hash: await page.evaluate(() => location.hash) };
     };
     const half = await swipe(0, -95); assert.ok(half.deep > 3.4 && half.deep < 3.6, `half way it is ${half.deep}`); assert.equal(half.turn, 0); assert.equal(half.hash, '#blocks-stack');
     assert.equal((await swipe(0, -12)).hash, '#blocks-stack', 'a finger that hardly moved means nothing'); assert.equal((await swipe(0, -430)).hash, '#gate-stack', 'one layer, however far'); assert.equal((await swipe(0, 90)).hash, '#blocks-stack');
+    assert.equal((await swipe(0, -90, '.caption .read-on')).hash, '#gate-stack', 'it may begin on a word that can be tapped'); assert.equal((await swipe(0, 90, '.caption .read-on')).hash, '#blocks-stack');
     const side = await swipe(90, 8); assert.equal(side.hash, '#blocks-stack'); assert.ok(Math.abs(side.turn) > 0.2);
     /* inside a layer, where no way between two can be seen, and out at the top and in again */
     await page.evaluate(() => window.__lab.be('gate/real')); await frames(30); assert.equal((await swipe(0, -90)).hash, '#switch-real');
     await page.evaluate(() => window.__lab.be('mind/stack')); await frames(30); assert.equal((await swipe(0, 90)).hash, '#stack'); assert.equal((await swipe(0, -90)).hash, '#mind-stack');
   });
+});
+
+test('on a phone a finger that taps a name is one step: the browser’s Back puts the thing down again', { skip }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  try {
+    await page.goto(`${server.url}?batch=1#atom-stack`); await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 120000 }); await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+    await page.waitForTimeout(2500);   // till the names stand still
+    const at = await (await page.waitForFunction(() => { const e = [...document.querySelectorAll('.label[data-thing]')].find(e => +e.style.opacity > 0.9), r = e?.getBoundingClientRect(); return r && [r.x + r.width / 2, r.y + r.height / 2]; }, null, { timeout: 60000 })).jsonValue();
+    await page.touchscreen.tap(...at); await page.waitForFunction(() => /^#atom-stack\../.test(location.hash), null, { timeout: 60000 }); await page.waitForTimeout(400);
+    await page.goBack(); await page.waitForFunction(() => location.hash === '#atom-stack' && !document.body.classList.contains('near'), null, { timeout: 60000 });
+  } finally { await page.close(); server.close(); }
 });
 
 for (const [name, size] of [['at a desk', { width: 1440, height: 900 }], ['on a phone', { width: 390, height: 844 }]]) test(`${name} the other plates have left the page before the words of a layer stand there`, { skip }, async () => {

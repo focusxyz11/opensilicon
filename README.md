@@ -27,18 +27,18 @@ An open lab where you take today's computer apart and invent the next one, in on
 - **Build it for somebody.** A night nurse, an old library: each has two wishes. Then comes one with something wrong in it.
 - **Change the machine.** "What if the memory could add?" One layer changes, and that forces the next to. Four machines race by one law, judged by words, energy, money, errors or heat. Or borrow parts from a brain, even a mind that goes on learning. None always wins.
 - **Go in.** At every layer the dial goes from the plate to the thing itself, and on to the idea. Choose a word, take a memory off, send a number over the Chip, set a sum. In another machine, make a slow switch shorter until it forgets.
-- **Look closer.** Click any thing: it comes forward, with its story, often something to do to it, and several ways on. Page and picture light each other up.
+- **Look closer.** Click any thing: it comes forward, with its story, something to do, and several ways on. Page and picture light each other up.
 - **Follow the heat.** Take it through every place: it shows where the engines say it is made.
-- **Meet a question.** One of seventeen stands over each picture; *Questions* has a card for each, open in four worlds. It leads to one you move by hand, with a challenge an engine judges, never an answer.
+- **Meet a question.** Over each picture stands a small one that somebody was once stuck on, or one of seventeen big ones; *Questions* has a card for each of these, open in four worlds. It leads to one you move by hand, with a challenge an engine judges, never an answer.
 - **Read it.** "Read on" opens the stack as one document, a chapter for each layer, where you are. Pull a number, or the picture beside it, and the page says what that did.
 - **Come back.** Every place has an address to hand on, such as `#gate-idea`.
 - **Find it.** Press `/` and type.
 
-**Translate it:** copy `words/en/` to `words/<language>/`, translate the strings, add the language in `words/index.js`. A place at a time is fine: the rest stays in English.
+**Translate it:** copy `words/en/` to `words/<language>/`, translate the strings, add the language in `words/index.js`. A place at a time is fine.
 
 **Add a machine:** a line in `lab/atlas.js`, its words, its plates, its figures in `engines/wait.js`. The tests say what is missing.
 
-Run it with `npm start` (no build step, nothing to install) and check it with `npm test`.
+Run it with `npm start` (nothing to install) and check it with `npm test`.
 
 What was here before 14 December 2026 is on the branch `second-start`.
 

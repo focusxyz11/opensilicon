@@ -50,7 +50,7 @@
 @media (max-aspect-ratio: 9/10) {
   .deck { --card: 62vh; } .deck-pile { right: max(24px, calc(50% - var(--card) * 0.31)); width: calc(var(--card) * 0.62); max-width: calc(100vw - 40px); top: auto; bottom: 52px; transform: none; } .deck-pile.away { transform: translateX(40px); }
   .deck-foot { left: 20px; right: 20px; width: auto; bottom: 10px; } .deck .front { padding: 16px 20px 10px; } .deck-hand { font-size: 14px; } .deck-hand input { width: 120px; } .deck-ways { gap: 24px; }
-  .deck-told { padding: 22px 22px 26px; } .deck-told h3 { font-size: 25px; } .deck-layer { padding: 20px 20px 16px; } .deck-wall { overflow: auto; align-content: start; padding: 54px 0 70px; } .deck.laid .deck-foot { left: 0; right: 0; bottom: 0; padding: 8px; background: var(--sky); }
+  .deck-told { padding: 22px 22px 26px; } .deck-told h3 { font-size: 25px; } .deck-layer { padding: 20px 20px 16px; } .deck-wall { overflow: auto; align-content: start; top: 48px; padding: 6px 0 70px; } .deck.laid .deck-foot { left: 0; right: 0; bottom: 0; padding: 8px; background: var(--sky); }
   .deck-over { padding: 18px 18px 12px; } .deck-over h2 { font-size: 31px; } .deck-over h2.l { font-size: 27px; } .deck-over h2.xl { font-size: 22px; }
   .one .deck-worlds { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 9px; } #frame .deck .one .world { visibility: visible; pointer-events: auto; opacity: 0.7; padding: 4px 0; } .one .world :is(strong, em, span) { display: none; } .one .world small { font-size: 13px; line-height: 30px; }
   .one.sided .deck-worlds { gap: 0; } #frame .deck .one.sided .world, #frame .deck .one.sided .world.on small { flex: 0 0 42%; padding: 5px 0; }
