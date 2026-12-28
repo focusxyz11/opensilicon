@@ -1,20 +1,20 @@
-/* The machines. One file says what a machine is; whoever wants to know one, or to invent the next, begins there. Its words are in
+/* The machines. One file says what a machine is; whoever wants to invent the next begins there. Its words are in
    words/en/<id>.js, and the plates it has of its own in places/stack/<id>.js.
 
    export default {
      id
      answers   which trouble of a machine before it this one takes away
-     asks      a big question, at the end of its pages; never: a measure by which it is never ahead of today's
+     asks      a big question, at the end of its pages; never: a measure by which it is never ahead
+     first     one by which nothing is ever ahead of it; it loses by another
      whole     { from, leads }: what is said of the whole of it, with its sources (words/en/lab.js) and where it leads
-     layers    every layer of the lab, from the top, each with
+     layers    every layer, from the top, each with
        is      'same' as today's; 'new', a plate of its own; or 'gone', and then `goes` names the layer that does its work
        known   how far anybody knows it: 'built', made and measured; 'worked out', by those who study it; or 'ours', our guess
        stops   what may hold the machine up there, in the words of its law
        gives   (below, hand) => what it promises the layer above, in UNITS, made of what the layer below has promised it.
-               The other layers pass on what they get. No layer looks further than to the next one
+               The others pass on what they get
        from, leads, and inside: { place: { level: { from, leads } } }
-     costs     what it costs other than today's: { more: $, or alone: $ for one, beside: W around it }; checks: false where a number that went wrong
-               is used before anybody could notice (engines/cost.js, engines/slips.js)
+     costs     { more: $, or alone: $ for one, beside: W around it }; checks: false where nobody could notice a number that went wrong (engines/slips.js)
      hand      what a hand can change in it: { name: { unit, range, default } }
      law       (hand, promised) => how long each part of a word takes, for the one law that judges all of them (engines/wait.js)
    }
@@ -25,6 +25,7 @@ import today from './today.js';
 import adds from './adds.js';
 import beneath from './beneath.js';
 import flows from './flows.js';
+import cast from './cast.js';
 
 export const IS = ['same', 'new', 'gone'], KNOWN = ['built', 'worked out', 'ours'];
 export const UNITS = { reads: 'GB a second', adds: 'sums a second', perGB: 'J for a GB', warms: '°C for a W' };
@@ -57,5 +58,5 @@ export function check(m, layers) {
 }
 
 /* as the lab reads them. troubles: what holds it up, and the layer where that lies; changes: the layers with a plate of their own; says: what stands at each layer; inside: what is built of it inside */
-export const MACHINES = [today, adds, beneath, flows].map(m => ({ ...m, troubles: of(m, ([id, l]) => (l.stops ?? []).map(k => [k, id])), changes: list(m).filter(([, l]) => l.is === 'new').map(([id]) => id),
+export const MACHINES = [today, adds, beneath, flows, cast].map(m => ({ ...m, troubles: of(m, ([id, l]) => (l.stops ?? []).map(k => [k, id])), changes: list(m).filter(([, l]) => l.is === 'new').map(([id]) => id),
   ...(m.whole && { says: { whole: m.whole, ...of(m, ([id, l]) => (l.is === 'gone' ? [] : [[id, saysOf(l)]])) }, inside: of(m, ([, l]) => Object.entries(l.inside ?? {})) }) }));

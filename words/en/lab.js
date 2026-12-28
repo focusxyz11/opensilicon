@@ -41,6 +41,9 @@ export default {
     along: 'A row of chips: Bitar and others, who built such machines, 2026.',
     alongSpeed: 'How fast it writes: our own sum, from such a machine with a mind of 70 billion numbers. Its price: a shop, 2024.',
     alone: 'One of its chips: the data sheet of its card, 2023.',
+    metal: 'A mind cast in metal: its makers, Taalas, as EE Times reports it, 2026. Nobody else has measured it.',
+    largeMetal: 'A far larger mind on thirty such chips: simulated by the same makers, 2026.',
+    later: 'The minds that came after ours: Epoch AI, 2026.',
     handed: 'A field that hands numbers on: Google’s first one, 256 rows of 256 adders, 2017. How many of them work is our own sum.',
     strips: 'What stands on that chip: Abts and others, 2020.',
     price: 'What a package costs to make: Epoch AI’s estimate for the B200, a newer one, 2025. What is asked for it and what inventing it cost: the head of its maker, as CNBC reported it in 2024.',
@@ -169,6 +172,9 @@ export default {
     'words-from-a-row': 'How fast they wrote',
     'the-next-row': 'How fast the next ones do, with a mind of our size',
     'price-of-a-chip-alone': 'What one of them cost in a shop',
+    'a-mind-in-metal': 'A mind cast in a chip: how fast, how warm, and what is made anew',
+    'a-large-mind-in-metal': 'A far larger one, on thirty such chips, simulated',
+    'minds-that-came-after': 'The better minds that came after ours, and when',
     'work-that-breaks-off': 'How often the work broke off while Meta taught a large mind',
     'told-what-to-do': 'What a chip for any job spends on being told what to do',
     'coal-and-engines': 'Better steam engines, and more coal',
@@ -255,6 +261,7 @@ export default {
     glass: { name: 'How thick the skin under the gate is', tells: 'A skin so thin does not last' },
     words: { do: 'Send more words at once', name: 'How many words go over the field right behind each other' },
     chips: { do: 'Lay it over more chips', name: 'How many chips the mind lies on', with: 'Over {chips}', tells: '≈ ${price} million for the chips alone', idle: 'On average, {idle} of {all} chips wait' },
+    months: { do: 'Move the months on', name: 'Months since the mind was cast in metal', with: 'Cast {months} ago', tells: '{n} better minds have come since', one: 'A better mind has come already' },
     daring: { do: 'Make it daring', name: 'How daring it chooses' },
     carries: { do: 'Change the cooler', name: 'What the cooler carries' },
     copies: { name: 'Switches on a chip' },
@@ -298,8 +305,9 @@ export default {
     fewer: 'With {n} at once a word takes {ms} ms, not {was}.',
     onlyAlone: 'As the only change it helps: {alone} times as fast. Beside {by} it does not.', hardly: 'As the only change it makes a word {alone} times as fast. Beside {by} it brings hardly anything.', onlyWith: 'It helps only beside {by}: {here} times as fast.',
     moreWith: 'Beside {by} this brings more: {here} times as fast, not {alone}.', lessWith: 'Beside {by} this brings less: {here} times as fast, not {alone}.',
-    beside: { road: 'your road', bits: 'your coarser numbers', share: 'your packages', stacks: 'your piles', keeps: 'your memory on the chip', serves: 'your memories', broad: 'your gates', supply: 'your voltage', guests: 'your guests', reach: 'your switch', glass: 'your glass', ways: 'your ways', high: 'your pile', chips: 'your chips' },
-    your: { road: 'a road of {road}', bits: 'numbers of {bits}', share: '{share}', stacks: '{stacks}', keeps: '{keeps} on the chip', serves: '{serves} to a memory', broad: 'gates of {broad}', supply: '{supply}', guests: 'those guests', reach: 'a way of {reach}', glass: 'a skin of {glass}', ways: '{ways} ways', high: 'that pile', chips: '{chips}' },
+    beside: { road: 'your road', bits: 'your coarser numbers', share: 'your packages', stacks: 'your piles', keeps: 'your memory on the chip', serves: 'your memories', broad: 'your gates', supply: 'your voltage', guests: 'your guests', reach: 'your switch', glass: 'your glass', ways: 'your ways', high: 'your pile', chips: 'your chips', months: 'your months' },
+    your: { road: 'a road of {road}', bits: 'numbers of {bits}', share: '{share}', stacks: '{stacks}', keeps: '{keeps} on the chip', serves: '{serves} to a memory', broad: 'gates of {broad}', supply: '{supply}', guests: 'those guests', reach: 'a way of {reach}', glass: 'a skin of {glass}', ways: '{ways} ways', high: 'that pile', chips: '{chips}', months: '{months}' },
+    later: 'By now {many} come. And a million words cost {now}, not {was}.', sooner: 'Only {many} come by then. But a million words cost {now}, not {was}.',
     before: 'one word, before',
     all: 'One word takes {now} ms now. Before, {was}.',
     andMore: '{some}, and {n} more changes',
@@ -327,7 +335,7 @@ export default {
   measures: {
     speed: { name: 'words a second', line: 'All that one package writes, with every answer counted.' },
     energy: { name: 'joules a word', line: 'What the package takes. One joule lifts an apple by a metre.' },
-    cost: { name: '$ a million words', line: 'The machine, paid off over six years of work, and its power.' },
+    cost: { name: '$ a million words', line: 'The machine, paid off over six years, or as long as it is kept, and its power.' },
     slips: { name: 'years to a slip', line: 'How long until a number in it turns wrong, and nobody notices.' },
     heat: { name: 'where it is warmest', line: 'With the cooler of a real one. Too warm, and a chip slows itself down.' }
   },
@@ -433,6 +441,8 @@ export default {
     oneWord: '1 word',
     wordsOf: '{n} words',
     chips: '{n} chips',
-    ofChips: '{idle} of {all} chips'
+    ofChips: '{idle} of {all} chips',
+    few: { 2: 'two', 4: 'four' },
+    justCast: 'just made', oneMonth: '1 month', months: '{n} months', sinceNow: 'the chips have just come', sinceOne: 'the chips are a month old', since: 'the chips are {n} months old', newerOne: 'one better mind has', newer: '{n} better minds have'
   }
 };

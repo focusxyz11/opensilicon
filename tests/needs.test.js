@@ -41,6 +41,8 @@ test('what they ask for pulls two ways, and what is shown is what is judged', ()
 test('who has what they asked for is told what else it cost: words that were changed, unless they asked for those themselves', () => {
   const met = (id, c) => serves(id, waitAt(needOf(id).n, 0, c)), boy = met('voice', { bits: 2, road: 15 });
   assert.ok(boy.met); assert.match(boy.but, /≈\s12 in 100/); assert.equal(met('voice', { road: 15 }).but, '', 'nothing was rounded');
+  /* a mind cast in metal is quick for one alone: of all of them it serves the boy, and says what he gives up */
+  const metal = NEEDS.map(x => [x.id, serves(x.id, waitAt(x.n, MACHINES.findIndex(m => m.id === 'cast')))]).filter(([, s]) => s.met); assert.deepEqual(metal.map(([id]) => id), ['voice']); assert.match(metal[0][1].but, /ever change/);
   assert.ok(NEEDS.every(x => !x.asks.some(a => a[0] === 'changed') || !met(x.id, { bits: 2, road: 15 }).but));
 });
 

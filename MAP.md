@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 35 addresses built**, 4 machines, about 43,000 words, one language, 109 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 35 addresses built**, 5 machines, about 46,000 words, one language, 112 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -31,6 +31,7 @@ Heat can be followed through every place marked in the last column: 13 findings 
 | Memory that adds | Package: Its big chip's other work takes longest.<br>Switch: Every adder is busy, and its switches are slow.<br>Switch: It forgets so fast that it does little but write back.<br>Switch: The skin under its gates gives way. | built | built | **new**, worked out | **new**, built | **new**, built | built | **new**, built | built |
 | Adders beneath | Package: Its big chip's other work takes longest.<br>Package: The memory is full.<br>Package: It is too warm to go any faster.<br>Block: Reading still takes longest.<br>Block: There is too little room for adders. | built | built | **new**, worked out | **new**, built | **new**, worked out | built | built | built |
 | Numbers that flow | Machine: Most chips wait: a word is in one place.<br>Machine: No room for the others: each chip holds so little.<br>Chip: Too much other work. | built | **new**, worked out | **new**, built | **new**, built | **new**, built | built | built | built |
+| Mind in metal | Mind: It gets old: nothing of what it knows can change.<br>Machine: No room for the others: what they said has to lie on the chips. | **new**, built | **new**, worked out | **new**, built | **new**, built | **new**, ours | built | built | built |
 
 A layer in bold is another than today's. *Built*: somebody made it and measured. *Worked out*: only calculated, by those who study it. *Ours*: a guess.
 
@@ -41,7 +42,7 @@ What each layer promises the one above it, where a file says so (`machines/`); t
 - Adders beneath, Chip: 820 GB a second, 57,000,000,000,000 sums a second, 0.007 J for a GB
 - Adders beneath, Block: 51 GB a second, 3,600,000,000,000 sums a second
 
-Each goes through every layer: 32 findings more, at `place/stack~machine`.
+Each goes through every layer: 41 findings more, at `place/stack~machine`.
 
 ## Beside a brain
 
@@ -142,6 +143,15 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 23 sour
 | `gate/stack~flows` | That it is no different from a gate in today's big chip. |
 | `switch/stack~flows` | That the switch of a newer line would do the same work here. |
 | `atom/stack~flows` | That both come from exactly one recipe. A real line mixes a few. |
+| `whole/stack~cast` | How fast it is with a mind as large as ours. That answers take turns. And the price of a chip, worked back from what its makers say a word costs. |
+| `mind/stack~cast` | Those in grey. And how high they stand: better means more points in a row of tests, and how much that is worth, no test says. The green is drawn: it is not the metal that gets old. |
+| `machine/stack~cast` | That answers take turns, for nobody says how many can be written at once. And how much of a chip can be written: we took half of the switches that hold no number. |
+| `package/stack~cast` | How the ways to its neighbours run. The card that was built holds a whole small mind, and has no need of any. |
+| `chip/stack~cast` | Where these layers lie, how the wires in them run, and where the part is that can be written. |
+| `blocks/stack~cast` | Nearly all of the picture. Its makers say that one switch holds a number of four digits and multiplies by it, and will not say how. One wire for each digit is ours. |
+| `gate/stack~cast` | That such gates stand here. Its makers only say that all of it is counted in ones and zeros. |
+| `switch/stack~cast` | That today's switch would serve as well. |
+| `atom/stack~cast` | How wide such a wire is: nobody says in which layers they lie. |
 
 ## Where each big question waits
 

@@ -21,8 +21,8 @@ export const HEATS = ['#ecc09a', '#ea6a2c', '#a81e0a'];
 
 export const INK = '#1f232b', PAPER = '#f5f2eb', ACCENT = '#3b74e6';
 
-/* the parts of a machine by what they do, wherever it is drawn as a whole: what remembers. What works is the accent, and what is on its way is FLOWS.heat */
-export const MATTER = { remembers: '#dcc590' };
+/* the parts of a machine by what they do, wherever it is drawn as a whole: what remembers, and metal that has got old. What works is the accent, and what is on its way is FLOWS.heat */
+export const MATTER = { remembers: '#dcc590', old: '#7fa08f' };
 
 const matte = color => ({ color, rough: 0.92, metal: 0 });
 const PLAIN = {

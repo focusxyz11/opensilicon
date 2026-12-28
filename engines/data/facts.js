@@ -1104,6 +1104,30 @@ export const FACTS = [
     figures: { words: { value: 3431, unit: 'words a second' }, holds: { value: 500, unit: 'MB' } }
   },
   {
+    id: 'a-mind-in-metal',
+    topic: 'machine',
+    value: 'A mind of 8 billion numbers cast in one chip: more than 16,000 words a second for one reader, 250 W; two of its hundred layers are made anew for another mind, in about two months',
+    detail: "Taalas' HC1 with Llama 3.1 8B, as EE Times reports it: 'more than 16,000 tokens per second per user', and more than 15,000 when the paper tried it itself; 815 mm² in a 6 nm line; 'around 250W', ten cards to a server of 2.5 kW; a number of the mind and its multiplying in a single switch, and no word on how; beside them a small memory that can be written; 'only two masks' change; a million words for 0.75 cents, if the chips are made anew every year. The 53 billion switches are from heise. Except for that one try all of it is the maker's own word. How many can be written for at once is not said. That mind has 32 layers.",
+    kind: 'claim', source: 'EE Times (2026)', published: '2026-02-19', url: 'https://www.eetimes.com/taalas-specializes-to-extremes-for-extraordinary-token-speed/', verified: '2026-12-28',
+    figures: { words: { value: 16000, unit: 'words a second' }, numbers: { value: 8, unit: 'billion numbers' }, layers: { value: 32, unit: 'layers of that mind' }, die: { value: 815, unit: 'mm²' }, line: { value: 6, unit: 'nm' }, switches: { value: 53, unit: 'billion switches', note: 'heise.de, February 2026' }, power: { value: 250, unit: 'W' }, bits: { value: 4, unit: 'bits' }, anew: { value: 2, unit: 'layers' }, months: { value: 2, unit: 'months' }, kept: { value: 12, unit: 'months' }, million: { value: 0.0075, unit: '$ for a million words' } }
+  },
+  {
+    id: 'a-large-mind-in-metal',
+    topic: 'machine',
+    value: 'A mind of 671 billion numbers on about 30 such chips: around 12,000 words a second for one reader, simulated',
+    detail: "The same article: DeepSeek R1, 'somewhere in the order of 30 custom tape-outs', with the memory that can be written on chips of its own and 20 billion numbers on each of the others. Nobody has built it. That mind has 61 layers.",
+    kind: 'estimate', source: 'EE Times (2026)', published: '2026-02-19', url: 'https://www.eetimes.com/taalas-specializes-to-extremes-for-extraordinary-token-speed/', verified: '2026-12-28',
+    figures: { words: { value: 12000, unit: 'words a second' }, numbers: { value: 671, unit: 'billion numbers' }, chips: { value: 30, unit: 'chips' }, layers: { value: 61, unit: 'layers of that mind' } }
+  },
+  {
+    id: 'minds-that-came-after',
+    topic: 'mind',
+    value: 'Since our mind came out, on 2 April 2026, four better ones of its size have: after 20, 134, 232 and 260 days',
+    detail: "Epoch AI's list of minds that anybody may have, of fewer than 40 billion numbers, each the best of its size on the day it came: Gemma 4 31B with 145.9 points on Epoch's scale of what minds can do, then 146.7 on 22 April, 150.7 on 14 August, 151.0 on 20 November and 156.3 on 18 December 2026. Twelve of them since 23 April 2024, and a straight line through them rises by about 13.5 points a year. A 4-bit copy of one of them did no worse in five tests.",
+    kind: 'reported', source: 'Epoch AI (2026)', published: '2026-12-22', url: 'https://epoch.ai/data-insights/laptop-open-models-eci-gap', verified: '2026-12-28',
+    figures: { ours: { value: 145.9, unit: 'points' }, day1: { value: 20, unit: 'days' }, day2: { value: 134, unit: 'days' }, day3: { value: 232, unit: 'days' }, day4: { value: 260, unit: 'days' }, points1: { value: 146.7, unit: 'points' }, points2: { value: 150.7, unit: 'points' }, points3: { value: 151, unit: 'points' }, points4: { value: 156.3, unit: 'points' }, gain: { value: 13.5, unit: 'points a year' }, all: { value: 12, unit: 'minds' }, span: { value: 969, unit: 'days from the first of them to the last' } }
+  },
+  {
     id: 'price-of-a-chip-alone',
     topic: 'cost',
     value: '$19,948 for one such chip on its card',
@@ -1231,7 +1255,7 @@ export const BEHIND = {
   meet: ['eight-that-meet'], air: ['h100-in-air', 'air'], coarser: ['coarser-numbers'], tiny: [], gemma: ['gemma-4-31b'], crystal: ['silicon-crystal'], free: ['silicon-gap'],
   letgo: ['guests-let-go'], steps: ['diamond-gap', 'glass-gap'], aim: ['memory-with-adders'], row: ['one-row'], samsung: ['memory-that-adds'], under: ['adders-in-memory'],
   joined: ['whole-or-tried'], pile: ['h100-in-air', 'heat-through-chips', 'heat-under-memory'], keeping: ['warm-memory'], along: ['a-row-of-chips'],
-  alongSpeed: ['words-from-a-row', 'seventy-billion-in-a-row', 'price-of-a-chip-alone'], alone: ['memory-on-the-chip-only'], handed: ['handed-on'], strips: ['chips-in-strips'],
+  alongSpeed: ['words-from-a-row', 'seventy-billion-in-a-row', 'price-of-a-chip-alone'], alone: ['memory-on-the-chip-only'], handed: ['handed-on'], strips: ['chips-in-strips'], metal: ['a-mind-in-metal'], largeMetal: ['a-large-mind-in-metal'], later: ['minds-that-came-after'],
   recipe: ['memory-recipe'], skins: ['memory-skins', 'adders-line'], stands: ['raised-voltage', 'glass-gives-way', 'glass-by-field'], keeps: ['memory-keeps'], wire: ['wire-charge'],
   word: [], width: ['narrower-sheets', 'charge-in-wires'], stray: ['ibm-2nm-nanosheet', 'leaking-away'], way: ['moving-on-chip'], asked: ['shared-memory-measured'], apart: ['a100-package'],
   stacks: ['hbm3-area', 'memory-thin'], between: ['silicon-under-both', 'fine-wires'], edge: ['road-at-the-edge'], bumps: ['large-bumps'], skin: ['thin-skin'], wear: ['wear-in-ten-years', 'cores-that-err'],

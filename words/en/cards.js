@@ -65,7 +65,7 @@ export default {
     chip: 'A billion that act alike', ai: 'Trained once, copied often', beyond: 'Nobody can hand on a bicycle'
   },
   efficiency: {
-    do: 'Make light cheaper', low: 'One lamp, and it was dear.', mid: 'Each takes less. So there are more.', high: 'Nobody has ever used less in all.',
+    do: 'Make light cheaper', low: 'One lamp, and it was dear.', mid: 'Each takes less. So there are more.', high: 'Less for each, and more in all.',
     chip: 'Each needs less. There are more', ai: 'Halls, planned round power', beyond: 'Better engines, more coal',
     reads: { asked: 'as many', total: 'the energy in all' }, against: { hand: 'against the first lamp', chip: 'against the one part' }, guess: 'How many more are asked for as each gets cheaper. It is as in Britain from 1800 to 2000, light for each person. But people also grew much richer, and it did not go evenly: for a while they used more light with less energy. That chips go the same way is ours too. What glows is as large as the energy it takes.'
   },
@@ -74,7 +74,7 @@ export default {
     chip: 'Memory, right beside logic', ai: 'A building laid round its pipes', beyond: 'A city, pulled the same two ways',
     reads: { trip: 'as long a trip', heat: 'as hot' }, against: { hand: 'against its closest', chip: 'against today’s, with half the parts' }, guess: 'How easily the heat gets through the ball, against how easily it gets out; and in the chip how far it spreads. The parts are ours, and all alike. And for the machines, how warm each of them gets; and since their two short trips come from two studies, which is the shorter is not known.',
     sides: {
-      way: 'Which side did the machines take?', back: 'Back to the four worlds', there: 'Go to this machine', do: 'Answers at once: {answers}', all: 'Four machines, from close to far apart',
+      way: 'Which side did the machines take?', back: 'Back to the four worlds', there: 'Go to this machine', do: 'Answers at once: {answers}', all: 'Four of the machines, from close to far apart',
       hand: { name: 'Memory that adds', side: 'The adders lie in the memory', now: '≈ {warmest} °C · {words} words a second each', says: 'A trip to the memory takes {less} times less energy than today. The switches there are slow, and the work warms the whole pile.' },
       chip: { name: 'Adders beneath', side: 'The adders lie under the memory', now: '≈ {warmest} °C · {words} words a second each', says: 'A trip takes {less} times less energy than today, straight down. All the heat leaves by one roof.' },
       ai: { name: 'Today', side: 'The memory lies beside the chip', now: '≈ {warmest} °C · {words} words a second each', says: 'Spread out, it never gets hot. Every number has to cross over, and that is {waits} in 100 of its time.' },
