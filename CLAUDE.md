@@ -15,7 +15,7 @@ Direction: the core document and the board in README.md. Built: MAP.md. Next: is
 | What can be looked at | `lab/things.js` |
 | Every number | `engines/`, sourced in `engines/data/facts.js` |
 | A slider; who needs a machine; a fault | `lab/sliders.js`, `needs.js`, `cases.js` |
-| A machine | `lab/machines.js`, `words/en/<id>.js`, `places/stack/<id>.js`, `engines/wait.js` |
+| A machine | `machines/<id>.js`, `words/en/<id>.js`, `places/stack/<id>.js` |
 | The plates; a place inside; a question, its card | `places/stack/`, `places/<place>/`, `questions/`, `cards/` |
 | How a level looks, shared parts | `kit/` |
 

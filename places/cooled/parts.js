@@ -2,7 +2,8 @@
    (index.js): [look, box, tone, how much of the package's heat it shows]. In millimetres, as places/machine/size.js. Pure, but for tinge. */
 
 import { PACKAGE } from '../machine/size.js';
-import waiting, { FITS } from '../../engines/wait.js';
+import waiting from '../../engines/wait.js';
+import { FITS } from '../../engines/today.js';
 import { runEngine } from '../../engines/contract.js';
 import { chance, mix } from '../stack/parts.js';
 

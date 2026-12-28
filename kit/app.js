@@ -63,7 +63,7 @@ import { OWN } from '../places/own.js';
 import { runEngine } from '../engines/contract.js';
 import flip from '../engines/flip.js';
 import copies, { asOld } from '../engines/copies.js';
-import { ROAD } from '../engines/wait.js';
+import { ROAD } from '../engines/today.js';
 import sky130 from '../engines/sky130.js';
 
 /* the language first: every word after this line is in it */

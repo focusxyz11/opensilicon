@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runEngine, checkEngine } from '../engines/contract.js';
 import swap, { RULES, partsOf, without, wanted } from '../engines/swap.js';
-import wait, { ROAD, FITS } from '../engines/wait.js';
+import wait from '../engines/wait.js';
+import { ROAD, FITS } from '../engines/today.js';
 
 const MANY = [1, 8, 32, 64, FITS], ALL = MANY.flatMap(n => [0, 1, 2, 3].map(m => [n, m])), real = (answers, machine, more) => runEngine(wait, { answers, machine, ...more }).values;
 

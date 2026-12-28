@@ -11,7 +11,7 @@
    goes, for the chips in a stack share its wires. That eight chips make a stack was seen in the A100, an older package. */
 
 import { figure } from './data/facts.js';
-import { ROAD } from './wait.js';
+import { ROAD } from './today.js';
 
 const F = (id, k) => figure(id, k).value, LANES = F('silicon-under-both', 'lanes'), MIND = F('one-mind', 'size');   // wires for data from each stack; GB: what the mind has learned
 export const STACKS = F('silicon-under-both', 'stacks'), CHIPS = F('a100-package', 'chips'), SIDE = Math.sqrt(F('hbm3-area', 'area'));   // stacks; memory chips in each; mm of edge each has along the chip, if it is a square

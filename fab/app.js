@@ -563,7 +563,7 @@ function drawStack(dt, { into, cur, hold }) {
   return { ends, column: column !== null && W0 - column > 250 ? column : null };
 }
 function draw(nowMs) {
-  const dt = Math.min(0.05, (nowMs - before) / 1000);
+  const dt = Math.max(0, Math.min(0.05, (nowMs - before) / 1000));
   before = nowMs;
   dials.tick(dt, { still: still(), hurry: 1 + 0.8 * dials.value('read') });
   /* under an open question the picture comes to rest, and is not drawn again until it closes */

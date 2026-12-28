@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NEEDS, KINDS, needOf, serves, whoComes } from '../lab/needs.js';
-import { MACHINES } from '../lab/machines.js';
+import { MACHINES } from '../machines/index.js';
 import { PULL, changes, valueAt } from '../lab/sliders.js';
 import { waitAt } from '../lab/numbers.js';
 import { lowestWith } from '../engines/copies.js';

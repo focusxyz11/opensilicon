@@ -9,7 +9,7 @@
                      next, seen from the same place; bent: it is not drawn at its own size, so none is said;
                      turns: how much of a drag it is turned by, 1 if left out. A thing left out stays as
                      the way has it
-     holds(zoom, level, made)   whether what is under the pointer is its to say; made: which machine it is, counted as in lab/machines.js
+     holds(zoom, level, made)   whether what is under the pointer is its to say; made: which machine it is, counted as in machines/index.js
      pick(o, d, values)   { ...part(place, id, values), boxes, proud, act }, or null. act: what a click does, { go: an address }
                           or { do: a function }, or what else kit/app.js knows (act)
      grab({ o, d })       may be left out. What the hand has just taken hold of: a function that is told of every move, with

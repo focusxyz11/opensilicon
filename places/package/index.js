@@ -18,7 +18,7 @@ import { FAR, UP, restOf, standsIn, under } from '../lift/index.js';
 import { runEngine } from '../../engines/contract.js';
 import pack, { STACKS } from '../../engines/pack.js';
 import { PULL, wide as tbs } from '../../lab/numbers.js';
-import { ROAD } from '../../engines/wait.js';
+import { ROAD } from '../../engines/today.js';
 import { PLACES as ATLAS } from '../../lab/atlas.js';
 
 const UM = 1e3, MM = 1e6, LAST = ATLAS.find(p => p.id === 'chip').zoom, HERE = ATLAS.find(p => p.id === 'package').zoom;

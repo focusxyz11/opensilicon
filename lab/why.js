@@ -5,7 +5,7 @@
    A move: { made: the machine, by its number, k: the slider, before and now: { answers, change } as waitAt takes them }. It lasts for as long as
    the same slider is pulled at the same place, so before is how things were when the hand came. */
 
-import { MACHINES } from './machines.js';
+import { MACHINES } from '../machines/index.js';
 import { PULL } from './sliders.js';
 import { SAME, apart } from './measures.js';
 import { waitAt } from './numbers.js';

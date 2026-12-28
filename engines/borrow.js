@@ -18,7 +18,8 @@
 import { figure } from './data/facts.js';
 import { ofBrain } from './data/brain.js';
 import { runEngine } from './contract.js';
-import wait, { NUMBERS, FITS } from './wait.js';
+import wait from './wait.js';
+import { NUMBERS, FITS } from './today.js';
 import copies, { GOAL } from './copies.js';
 import clock, { V_TOP, V_LOW } from './clock.js';
 import { PUSH } from './moving.js';

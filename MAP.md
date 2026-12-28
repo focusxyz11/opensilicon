@@ -25,12 +25,21 @@ Heat can be followed through every place marked in the last column: 13 findings 
 
 ## The machines
 
-| Machine | Its problem | Layers it changes |
-| --- | --- | --- |
-| Today's machine | Package: Numbers arrive too slowly.<br>Package: Its memory is full: no more answers fit.<br>Package: The mind does not fit into its memory.<br>Machine: The packages wait for each other.<br>Chip: Adding takes longest.<br>Chip: Too much other work.<br>Switch: The switches are too slow now.<br>Switch: Too many chips fail.<br>Chip: It draws all it may, so it slows down. | ○ |
-| Memory that adds | Package: Its big chip's other work takes longest.<br>Switch: Every adder is busy, and its switches are slow.<br>Switch: It forgets so fast that it does little but write back.<br>Switch: The skin under its gates gives way. | Package, Chip, Block, Switch |
-| Adders beneath | Package: Its big chip's other work takes longest.<br>Block: Reading still takes longest.<br>Block: There is too little room for adders.<br>Package: The memory is full.<br>Package: It is too warm to go any faster. | Package, Chip, Block |
-| Numbers that flow | Machine: Most chips wait: a word is in one place.<br>Machine: No room for the others: each chip holds so little.<br>Chip: Too much other work. | Machine, Package, Chip, Block |
+| Machine | Its problem | Mind | Machine | Package | Chip | Block | Gate | Switch | Atom |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Today's machine | Machine: The packages wait for each other.<br>Package: Numbers arrive too slowly.<br>Package: Its memory is full: no more answers fit.<br>Package: The mind does not fit into its memory.<br>Chip: Adding takes longest.<br>Chip: Too much other work.<br>Chip: It draws all it may, so it slows down.<br>Switch: The switches are too slow now.<br>Switch: Too many chips fail. | built | built | built | built | built | built | built | built |
+| Memory that adds | Package: Its big chip's other work takes longest.<br>Switch: Every adder is busy, and its switches are slow.<br>Switch: It forgets so fast that it does little but write back.<br>Switch: The skin under its gates gives way. | built | built | **new**, worked out | **new**, built | **new**, built | built | **new**, built | built |
+| Adders beneath | Package: Its big chip's other work takes longest.<br>Package: The memory is full.<br>Package: It is too warm to go any faster.<br>Block: Reading still takes longest.<br>Block: There is too little room for adders. | built | built | **new**, worked out | **new**, built | **new**, worked out | built | built | built |
+| Numbers that flow | Machine: Most chips wait: a word is in one place.<br>Machine: No room for the others: each chip holds so little.<br>Chip: Too much other work. | built | **new**, worked out | **new**, built | **new**, built | **new**, built | built | built | built |
+
+A layer in bold is another than today's. *Built*: somebody made it and measured. *Worked out*: only calculated, by those who study it. *Ours*: a guess.
+
+What each layer promises the one above it, where a file says so (`machines/`); the others pass it on:
+
+- Memory that adds, Package: 57,000 GB a second, 0.009 J for a GB
+- Adders beneath, Package: 19,000 GB a second, 1,300,000,000,000,000 sums a second, 0.007 J for a GB, 0.13 °C for a W
+- Adders beneath, Chip: 820 GB a second, 57,000,000,000,000 sums a second, 0.007 J for a GB
+- Adders beneath, Block: 51 GB a second, 3,600,000,000,000 sums a second
 
 Each goes through every layer: 32 findings more, at `place/stack~machine`.
 
