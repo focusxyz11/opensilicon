@@ -1141,6 +1141,8 @@ export const FACTS = [
     detail: 'P. J. G. Pearson and R. Fouquet, Long run energy developments in the United Kingdom, table 1, from their paper in the Energy Journal, 27(1), 2006; their own estimates. The figures are those in units: the column beside them, against 1800, says 682 times for the energy. Not cheapness alone: people were 15 times richer by 2000, and there were more of them, which "per person" leaves out. Nor even: from 1900 to 1950 light got 48 times thriftier and each used 18 times as much. How much of it came from the price alone, Fouquet worked out later (2014): about one to one around 1900, and half of that around 1950.',
     kind: 'published', source: 'Pearson and Fouquet (2007)', url: 'https://scispace.com/pdf/long-run-energy-developments-in-the-united-kingdom-eck6ufratn.pdf', verified: '2026-12-28',
     figures: { gaveThen: { value: 35, unit: 'lumen-hours for a kWh' }, gives: { value: 25000, unit: 'lumen-hours for a kWh' }, usedThen: { value: 0.0032, unit: 'million lumen-hours a year each' }, uses: { value: 21.25, unit: 'million lumen-hours a year each' } }
+  },
+  {
     id: 'sums-in-currents',
     topic: 'energy',
     value: 'On a chip that adds with currents, 20 million million operations a second for each watt on the wires, and 12.4 in all',

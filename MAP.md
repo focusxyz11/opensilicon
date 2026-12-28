@@ -2,8 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 35 addresses built**, 4 machines, about 42,000 words, one language, 107 sourced facts, 17 big questions, each with a picture of its own.
-**One stack of 8 layers, 12 places in all, 35 addresses built**, 4 machines, about 42,000 words, one language, 108 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 35 addresses built**, 4 machines, about 43,000 words, one language, 109 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
