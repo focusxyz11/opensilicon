@@ -12,6 +12,7 @@ export const STUCK = {
   'mind.looks': { id: 'fits', q: ['compute', 'fluid'], do: { to: 'chip/stack~flows' }, src: 'https://arxiv.org/abs/2009.06489' },
   'mind.next': { id: 'busy', q: ['efficiency', 'fluid'], do: { pull: 'answers' }, src: 'https://arxiv.org/abs/2309.06180' },
   'mind.words': { id: 'world', q: ['body', 'emergence'], do: { ask: 'body' }, src: 'https://doi.org/10.1016/0004-3702(91)90053-M' },
+  'mind.layers': { id: 'watch', q: ['humans', 'trust'], do: { wrong: 'coarse' }, src: 'https://gwern.net/doc/sociology/technology/1983-bainbridge.pdf' },
   'machine.cooler': { id: 'phone', q: ['geometry', 'efficiency'], do: { to: 'machine/real.cooler' }, src: 'https://www.qualcomm.com/news/onq/2013/10/thermal-efficiency-snapdragon-processors-under-screen-and-behind-trends' },
   'machine.supply': { id: 'station', q: ['efficiency'], do: { pull: 'answers' }, src: 'https://www.iea.org/reports/energy-and-ai/executive-summary' },
   'machine.package': { id: 'oxen', q: ['compute', 'geometry'], do: { pull: 'share' }, src: 'https://todayinsci.com/C/Cray_Seymour/CraySeymour-Quotations.htm' },
@@ -21,16 +22,19 @@ export const STUCK = {
   'chip.logic': { id: 'dark', q: ['efficiency', 'geometry'], do: { to: 'chip/idea.cooler' }, src: 'https://doi.org/10.1145/2000064.2000108' },
   'chip.memory': { id: 'keep', q: ['time', 'geometry'], do: { pull: 'keeps' }, src: 'https://doi.org/10.1145/38713.38755' },
   'chip.io': { id: 'pins', q: ['trust'], do: { to: 'package/cutaway.smallBumps' }, src: 'http://dl.acm.org/citation.cfm?id=809170' },
+  'chip.blocks': { id: 'simpler', q: ['build'], do: { ask: 'build' }, src: 'https://www.dna.caltech.edu/courses/cs191/paperscs191/vonneumann1951.pdf' },
   'blocks.road': { id: 'fetch', q: ['geometry', 'efficiency'], do: { to: 'blocks/stack~adds' }, src: 'https://doi.org/10.1109/ISSCC.2014.6757323' },
   'blocks.adder': { id: 'later', q: ['trust', 'whole'], do: { wrong: 'late' }, src: 'https://research.google/pubs/cores-that-dont-count/' },
   'blocks.gate': { id: 'prove', q: ['trust'], do: { ask: 'trust' }, src: 'https://en.wikipedia.org/wiki/Pentium_FDIV_bug' },
+  'blocks.memory': { id: 'weather', q: ['nature'], do: { ask: 'nature' }, src: 'https://physicstoday.aip.org/features/chaos-at-fifty' },
   'gate.out': { id: 'slow', q: ['physics', 'time'], do: { pull: 'supply' }, src: 'https://doi.org/10.1147/rd.176.0525' },
   'gate.switch': { id: 'brain', q: ['copy', 'physics'], do: { page: 'brain' }, src: 'https://doi.org/10.1109/5.58356' },
+  'gate.inputs': { id: 'between', q: ['digital', 'time'], do: { ask: 'digital' }, src: 'https://www.arl.wustl.edu/~jon.turner/cse/260/glitchChaney.pdf' },
   'gate.rails': { id: 'wires', q: ['geometry', 'moore'], do: { to: 'wiring/real.published' }, src: 'https://en.wikipedia.org/wiki/Tyranny_of_numbers' },
   'switch.pull': { id: 'wear', q: ['time', 'perfect'], do: { pull: 'supply' }, src: 'https://en.wikipedia.org/wiki/Black%27s_equation' },
   'switch.from': { id: 'heat', q: ['physics', 'efficiency'], do: { to: 'switch/larger.heat' }, src: 'https://doi.org/10.1147/rd.53.0183' },
   'switch.atoms': { id: 'top', q: ['moore', 'compute'], do: { to: 'package/stack~beneath' }, src: 'https://doi.org/10.1126/science.aam9744' },
-  'atom.other': { id: 'pure', q: ['perfect', 'physics'], do: { pull: 'guests' }, src: 'https://halbleiter.org/en/waferfabrication/rawsilicon/' },
+  'atom.other': { id: 'pure', q: ['perfect', 'physics'], do: { pull: 'guests' }, src: 'https://www.computerhistory.org/siliconengine/development-of-zone-refining/' },
   'atom.silicon': { id: 'parts', q: ['emergence'], do: { ask: 'emergence' }, src: 'https://doi.org/10.1126/science.177.4047.393' }
 };
 const FIRST = ['looks', 'cooler', 'road', 'logic', 'out', 'pull', 'other'];   // where a layer has several, it begins with this one

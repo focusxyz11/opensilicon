@@ -14,6 +14,7 @@ import cardWords from '../words/en/cards.js';
 import { runEngine } from '../engines/contract.js';
 import ball from '../engines/ball.js';
 import exhaust from '../engines/exhaust.js';
+import { LIGHT } from '../engines/rebound.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
 
@@ -64,6 +65,14 @@ test('Trust: far more is tried and there is far more to try, what is lit is what
   const block = count(hand), plate = count(chip), share = (bits, machines) => runEngine(exhaust, { bits, machines }).values.day;
   for (const [u, bits, machines] of [[0, 26, 1], [1 / 3, 29, 100], [1, 35, 1e6]]) { const [, lit] = block(u), now = share(bits, machines); assert.ok(Math.abs(lit.length - 729 * now) <= 0.5 && now < 0.1, `block ${u}`); }
   for (const u of at) { const [dark, lit] = plate(u), now = share(35, 1e4 + 99e4 * u); assert.ok(Math.abs(lit.reduce((s, w) => s + w, 0) / dark[0] / 484 - now) < 1e-4 && now < 0.1, `plate ${u}`); }
+});
+
+test('Efficiency: one lamp while its words say one, then each takes less and all of them more, in the hand and on the chip', () => {
+  const { hand, chip } = CARDS.efficiency.works, us = [...Array(101)].map((_, i) => i / 100);
+  assert.deepEqual([hand(0), hand(0.28), chip(0)], Array(3).fill({ asked: 1, total: 1 })); assert.ok(hand(0.45).asked > 2);
+  for (const f of [hand, chip]) { const at = us.map(f); at.slice(1).forEach((b, i) => { const a = at[i]; assert.ok(b.asked >= a.asked && b.total >= a.total - 1e-9 && b.total / b.asked <= a.total / a.asked + 1e-9, `${i}`); }); assert.ok(at[100].asked > 60 && at[100].total > 2); }
+  for (const [u, n] of [[0.1, 1], [0.3, 4], [0.68, 16], [1, 64]]) assert.ok(Math.abs(chip(u).asked - n) < 1e-9, `${n} parts`);
+  assert.ok(LIGHT > 1.33 && LIGHT < 1.35, 'light for each person against the energy it takes, 1800 to 2000');
 });
 
 test('where the machines stand on a question: worked out by the law of the stack, each pays somewhere, and each leads to a place', () => {
