@@ -82,3 +82,14 @@ test('a machine that a hand has stopped is in no race: with its cooler off nothi
     assert.equal(await said(), 'visible');
   });
 });
+
+test('inside a layer, a pull that brings the problem to another one says so where the hand is, and no longer once it is taken back', { skip }, async () => {
+  await visit('#gate-real', { width: 1280, height: 800 }, async (page, frames) => {
+    const said = () => page.evaluate(() => { const e = document.querySelector('.trouble'); return e.hidden ? '' : e.innerText.replace(/\s+/g, ' '); }), pull = async v => { await page.evaluate(v => window.__lab.pull('supply', v), v); await page.waitForTimeout(500); await frames(20); };
+    for (const at of ['gate/real', 'chip/real', 'wiring/real']) {
+      await page.evaluate(a => window.__lab.be(a), at); await frames(30); assert.equal(await said(), '', at);
+      await pull(0.62); assert.match(await said(), /Now the Switch is the problem\. Too many chips fail/, at); assert.equal(await page.isVisible('.telling'), false, 'it takes the place of another line');
+      await pull(0.8); assert.equal(await said(), '', `${at}: at 0.8 V it is where it was`); await pull(1.05); assert.equal(await said(), '');
+    }
+  });
+});

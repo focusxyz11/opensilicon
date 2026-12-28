@@ -462,16 +462,16 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     leftBehind: () => gone(answered),
     /* the problem: { here: whether it is at the layer in view, layer: its name, why, whole: the whole stack is in view; other: the number of the machine that is an answer to it, or null, and asks: how it is offered; changed: whether the layer in view was changed by hand; still: whether it lay there before a hand changed anything; home: whether this is another machine, which can be left at every layer; rule: where what holds it up is a rule of the world, that can be thought away, the question that does it; wanted: { text, missing }, the part that would do, or null; gone: the rule that is gone { is, kind }, or null }, or null */
     trouble(t) {
-      const key = t ? `${t.here}${t.layer}${t.why}${t.whole}${t.changed}${t.home}${t.asks}${t.gone?.is}${t.rule}${t.wanted?.text}${t.wanted?.missing}${t.many}${t.still}` : '';
+      const key = t ? `${t.here}${t.layer}${t.why}${t.whole}${t.changed}${t.home}${t.asks}${t.gone?.is}${t.rule}${t.wanted?.text}${t.wanted?.missing}${t.many}${t.still}${t.went}` : '';
       if (trouble.dataset.is === key) return;
       trouble.dataset.is = key;
-      trouble.hidden = !t || !(t.whole || t.here || t.changed || t.gone);
+      trouble.hidden = !t || !(t.whole || t.here || t.changed || t.went || t.gone);
       there.hidden = !t || !t.whole;
       other.hidden = !t || t.other === null || !(t.whole || t.here || t.changed || t.home || t.gone);
       if (!t) return;
       if (!other.hidden) { if (other.dataset.to !== String(t.other)) onEye(null);   /* another machine is offered under a hand that has not moved: that one has not been pointed at */ other.dataset.to = t.other; if (other.textContent !== t.asks) { if (performance.now() - acted < 1500) turned = performance.now(); other.textContent = t.asks; } }
       const part = t.here && !t.gone ? t.wanted : null;
-      troubleAt.textContent = t.gone ? word('lab.without.not') : part ? word(`lab.wanted.${part.missing ? 'missing' : t.changed ? 'still' : 'here'}`) : t.here ? (t.many ? word('lab.frame.troubleMany', { n: t.many }) : word('lab.frame.troubleHere')) : word(`lab.frame.trouble${t.still ? 'Still' : ''}`, { layer: t.layer });
+      troubleAt.textContent = t.gone ? word('lab.without.not') : part ? word(`lab.wanted.${part.missing ? 'missing' : t.changed ? 'still' : 'here'}`) : t.here ? (t.many ? word('lab.frame.troubleMany', { n: t.many }) : word('lab.frame.troubleHere')) : word(`lab.frame.trouble${t.went ? 'Now' : t.still ? 'Still' : ''}`, { layer: t.layer });
       fewer.hidden = !(t.many && t.here && !t.gone); notReal.textContent = t.gone?.is ?? ''; kind.textContent = t.gone?.kind ?? '';
       troubleWhy.textContent = t.gone ? word('lab.without.then', { why: t.why }) : part?.text ?? t.why;
       troubleWhy.disabled = !t.rule; if (t.rule) troubleWhy.dataset.asks = t.rule;
