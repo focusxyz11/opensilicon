@@ -3,7 +3,8 @@
    turns hot where it parts from the chips that came. Click the other cloud to foresee that. Past the last chip nobody can
    judge, and the line is the visitor's own to bend.
    The second time what came later is not there yet: the hand draws the line, and then pulls the years, and only then the chips
-   come. A line begins in the year one stands in, so whoever thinks again begins to count again. */
+   come. Until then the numbers say where one stands and how much one knows, and the picture what the hand can do next. A line
+   begins in the year one stands in, so whoever thinks again begins to count again. */
 import foresee, { FIRST, KINDS, LAST, LEAST, WANTED } from '../engines/foresee.js';
 import { CHIPS_BY_YEAR as BY } from '../engines/data/chips.js';
 import { figure } from '../engines/data/facts.js';
@@ -14,7 +15,7 @@ import { big, whole } from '../kit/say.js';
 const END = 2040, OPENS = 1980, HERE = [2022.2, figure('nvidia-h100', 'transistors').value * 1e9], clamp = (x, a, b) => Math.max(a, Math.min(b, x)), last = Math.floor(LAST);
 const stand = (s, y) => { const end = y > last - 0.4, now = end ? LAST : clamp(Math.round(y), 1975, last - 1); if (!end) s.bend = null; s.now = now; };
 /* the second time: for each kind the year one stands in, how far the years have come, the line, and those that were given up */
-const fresh = (now, slope) => ({ now, far: now, line: { year: OPENS, far: OPENS, slope }, old: [] }), later = s => s.turn % 2 === 1, kindOf = s => s.which ?? (later(s) ? 1 - (s.turn >> 1) % 2 : 0);
+const fresh = (now, slope) => ({ now, far: now, line: { year: OPENS, far: OPENS, slope }, old: [] }), later = s => s.turn % 2 === 1, kindOf = s => s.which ?? (later(s) ? (s.turn >> 1) % 2 : 0);
 const pull = (k, y) => { k.now = y > last - 0.4 ? LAST : clamp(Math.round(y), OPENS, last - 1); k.far = Math.max(k.far, k.now); if (k.now < k.line.year) k.line = { ...k.line, year: k.now, far: k.far }; };   // whoever goes back before the line began takes its beginning along
 const H = hands('moore', { now: 2005, from: 1989, which: null, bend: null, kinds: null }, (u, v, s) => { if (later(s)) { s.kinds = KINDS.map(() => fresh(OPENS, v)); if (u) pull(s.kinds[kindOf(s)], OPENS + 42 * u); return; } s.bend = null; s.from = 1989 + Math.round(20 * (v - 0.5)); stand(s, 1975 + 47 * u); });
 const dragging = text => queueMicrotask(() => { const e = document.querySelector('.ask-drag'); if (e && e.textContent !== text) e.textContent = text; });
@@ -33,12 +34,13 @@ export default {
     const n = 1 / o.slope, years = whole(Math.floor(o.values.held)), seen = whole(o.values.seen); lost(o, say);
     const pace = !o.at ? [say('labels.none'), 'few'] : n > 0 && n < 60 ? [say('labels.years', { n: n.toFixed(1) }), 'doubles'] : [say('labels.never'), 'never'];
     const first = o.yours ? [big(o.to(END)), KINDS[i.which], false, { y: String(END) }] : [say(years === '1' ? 'labels.year' : 'labels.years', { n: years }), 'held', !!o.parts && !o.passes];
+    if (i.line && !o.yours) { if (i.far <= i.line.year) first.splice(0, 3, String(i.line.year), 'stands', false); if (!i.line.drawn) pace.splice(0, 2, seen, 'seen'); }   // nothing is right or wrong before a line is drawn, and the years have come
     return { reads: [first, pace], score: null, said: o.yours ? say('labels.yours') : say(o.after ? 'labels.after' : 'labels.right', { years, seen, n: whole(o.after ?? 0) }) };
   },
   draw: H.draw((g, o, say, i, h) => {
     const { P, B, lab, c } = g, foot = B.y + B.h - 26, FROM = B.w > 560 ? 1970 : 1961, SPAN = 2041 - FROM, X = y => B.x + 4 + (B.w - 4) * (y - FROM) / SPAN, Y = v => foot - (foot - B.y) * (Math.log10(v) - 3) / 13, year = x => FROM + SPAN * (x - B.x - 4) / (B.w - 4), kind = KINDS[i.which], other = KINDS[1 - i.which], wide = B.w > 560;
     /* words that a line may cross stand on a piece of the sheet */
-    const word_ = (x, y, s, a = 'l', strong = false, tone = null) => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(s).width; c.restore(); g.box(a === 'c' ? x - w / 2 - 5 : x - 2, y - 3, w + (a === 'c' ? 10 : 4), 20, '#f5f2eb', 0.94); lab(x, y, s, a, strong, tone); };
+    const word_ = (x, y, s, a = 'l', strong = false, tone = null) => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(s).width; c.restore(); g.box(a === 'c' ? x - w / 2 - 5 : a === 'r' ? x - w - 2 : x - 2, y - 3, w + (a === 'c' ? 10 : 4), 20, '#f5f2eb', 0.94); lab(x, y, s, a, strong, tone); };
     c.save(); c.beginPath(); c.rect(0, 0, g.W, foot + 2); c.clip();
     const L = i.line, s = h.s, far = L ? h.ease('far', i.far, 0.05) : LAST;   // how far the years have come: what lies after them is not there
     g.box(X(far), B.y, X(2041) - X(far), foot - B.y, P.ink, 0.05);
@@ -64,7 +66,7 @@ export default {
         const k = s.kinds[i.which], was = k.line; if (Math.abs(q - p[1]) < 1) return;
         const from = was.year === k.now ? level : Math.log2(runEngine(foresee, { now: k.now, from: FIRST, which: i.which }).at(k.now)), y = Math.max(q, top);
         if (was.year !== k.now) k.old = o.values.held > 0 ? [...k.old, { year: was.year, level, slope: was.slope, to: was.year + o.values.held }] : k.old;
-        k.line = { year: k.now, far: k.far, slope: clamp(((3 + 13 * (foot - y) / (foot - B.y)) / Math.log10(2) - from) / (END - k.now), 0, 5) };
+        k.line = { drawn: true, year: k.now, far: k.far, slope: clamp(((3 + 13 * (foot - y) / (foot - B.y)) / Math.log10(2) - from) / (END - k.now), 0, 5) };
       } });
       g.knob(...p); dragging(say('labels.drag'));
     } else if (o.at) {
@@ -99,6 +101,8 @@ export default {
     for (const e of [6, 9, 12]) word_(B.x, Y(10 ** e) - 18, big(10 ** e));   // the scale stands before that line
     /* the names, each after a dot of its own cloud: the one that is foreseen in ink, the other quiet until a hand is near. A line goes behind them */
     for (const k of KINDS) { const [x, y] = names[k], tone = k === kind || h.over === 'other' ? P.ink : P.quiet; c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const s = say(`labels.${k}`), w = c.measureText(s).width / 2; c.restore(); word_(x + 8, y, s, 'c', true, tone); (k === 'clock' ? g.ring : g.dot)(x - w - 4, y + 7, 4, tone, k === 'clock' ? 1.6 : 1); }
+    if (L && !L.drawn) word_(X(END) + (wide ? 12 : 6), wide || foot - tip < 34 || foot - tip > 64 ? tip - 34 : tip + 14, say('labels.draw'), 'r', true, P.accent);
+    else if (L && i.far <= L.year) word_(xn + 16, grip - 7, say('labels.come'), 'l', true, P.accent);
     if (!L) g.knob(xf, foot);
     g.line([[xn, B.y], [xn, foot]], P.accent, 3); g.box(xn - 6, grip - 20, 12, 40, P.accent);
     const close = xn - xf < 44; if (!L) text(close ? xf + 3 : xf, String(Math.floor(i.from)), P.accent, close ? 'r' : 'c'); else if (Math.abs(xn - xf) > 44) text(xf, String(Math.floor(begins)), P.ink); text(close && !L ? xn - 1 : xn, String(Math.floor(i.now)), P.accent, close && !L ? 'l' : 'c');

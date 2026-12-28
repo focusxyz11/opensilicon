@@ -107,6 +107,9 @@ test('on a phone, and on the plate of a page that is read, the piece of wiring a
     for (const [x, y] of seen) assert.ok(x > room[0] - 2 && x < room[2] + 2 && y > room[1] - 2 && y < room[3] + 2, `${size} at ${zoom}: ${x.toFixed(0)}, ${y.toFixed(0)}`);
     assert.ok(wide > (room[2] - room[0]) * 0.9 || high > (room[3] - room[1] - air[0] - air[1]) * 0.9, `${size} at ${zoom}: it is smaller than it could be`);
   }
+  /* at the foot of a question, on a phone, it has the room of a stamp, and is still seen in it */
+  const size = [390, 844], room = [139, 780, 251, 822], unit = Math.min(size[1] / 1.12, size[0] / 1.624), at = small => stand.update({ zoom: STANDS[0].at, small: true, away: 1, size, unit, room: small ? room : [36, 142, 372, 436] }).span;
+  assert.ok(at(true) < 12 * at(false), 'as much farther off as its room is lower, and no more');
   assert.equal(stand.update({ zoom: STANDS[0].at, small: false, away: 0 }), null, 'on a wide page the way holds the camera');
 });
 

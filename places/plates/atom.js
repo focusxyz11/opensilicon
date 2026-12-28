@@ -24,7 +24,7 @@ export function atom(stage, group, b) {
   const balls = createBalls(stage, group, atoms.length, 'silicon', 0.05), odd = createBalls(stage, group, turns.length, 'moves', 0.15), lacks = createBalls(stage, group, turns.length, 'moves', 0.12);
   lacks.mesh.material.color.set(LACKS); lacks.mesh.material.emissive.set(LACKS);
   const now = { five: turns.map((_, i) => (i === 0 ? 1 : 0)), three: turns.map((_, i) => (i === 1 ? 1 : 0)) };
-  const spots = [{ id: 'silicon', name: 'silicon', at: [atoms[plain][0], atoms[plain][1] + 1.6, atoms[plain][2]] }, { id: 'other', name: 'gives' }, { id: 'three', name: 'takes' }], named = { id: 'row', name: 'row', down: true, at: null };   // named: the row says what it is, in the middle of those that still wait
+  const spots = [{ id: 'silicon', name: 'silicon', at: [atoms[plain][0], atoms[plain][1] + 1.6, atoms[plain][2]] }, { id: 'other', name: 'gives' }, { id: 'three', name: 'takes', names: ['takes', 'row'] }], named = { id: 'row', name: 'row', down: true, at: null };   // named: the row says what it is, in the middle of those that still wait, and leads to one of them
   /* where they wait: each has its own atom to go to, and an atom of silicon shrinks as the guest lands in its place */
   const PITCH = 95 / (WITH_THREE - FIVE), xOf = n => -47.5 + (n - FIVE) * PITCH, FRONT = 23.6, FLIGHT = 0.7, waits = (k, sign) => { const n = STRAY + sign * (k - 1); return k > 1 && n >= FIVE && n <= WITH_THREE ? [xOf(n), 0.95, FRONT] : null; };   // FLIGHT: s
   let along = STRAY, hand = null, laid = null, here_ = true;   // along: where the hand has come to in the row; here_: whether this machine's guests can be changed

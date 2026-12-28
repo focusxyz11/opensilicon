@@ -44,7 +44,7 @@ test('it is the end of the way down, past the switch', () => {
 test('on the plate each guest that waits in the row is one that is put in: none is lost on the way, and the row has its name while somebody waits', () => {
   const group = new THREE.Group(), p = plate({ THREE }, group, { done() {} }), m = new THREE.Matrix4(), set = (guests, n = 12) => { for (let i = 0; i < n; i++) p.update(i, { dt: 0.1, real: 0.1, set: { guests } }); }, [, odd, lacks] = group.children.filter(q => q.isInstancedMesh);
   const where = q => Array.from({ length: q.count }, (_, i) => { q.getMatrixAt(i, m); return [...m.elements.slice(12, 15), m.elements[0]]; }).filter(v => v[3] > 0.01), waits = q => where(q).filter(v => Math.abs(v[2] - 23.6) < 1e-6).length, sits = q => where(q).length - waits(q);
-  set(STRAY); assert.deepEqual([waits(odd), sits(odd), waits(lacks), sits(lacks)], [STRAY - FIVE, 1, MOST - STRAY, 1]); assert.ok(p.beside[0].at);
+  set(STRAY); assert.deepEqual([waits(odd), sits(odd), waits(lacks), sits(lacks)], [STRAY - FIVE, 1, MOST - STRAY, 1]); assert.ok(p.beside[0].at); assert.ok(p.spots.some(s => s.names?.includes(p.beside[0].name)), 'and it leads to a thing');
   set(12); assert.deepEqual([waits(lacks), sits(lacks), sits(odd)], [MOST - 12, 1 + 12 - STRAY, 1]);
   set(FIVE); assert.deepEqual([waits(odd), sits(odd), waits(lacks)], [0, 1 + STRAY - FIVE, MOST - STRAY]);
   set(MOST, 40); assert.equal(waits(lacks), 0); assert.equal(p.beside[0].at, null);

@@ -1,6 +1,6 @@
 /* On a small page, and on the plate of any page, what is stood before on the way down at true size stands as large as its room allows too, with nothing
    cut off: the piece of wiring, and the switch with half of its neighbours. It is joined as a place that stands by itself (places/own.js) and draws nothing.
-   air: what its names take over it and under it. from, to: over which part of the way, before it and after it, its camera takes over from the way's and
+   air: what its names take over it and under it; at the foot of a question it is as small as a stamp and has none. from, to: over which part of the way, before it and after it, its camera takes over from the way's and
    hands back */
 
 import { PLACES } from '../../lab/atlas.js';
@@ -24,7 +24,7 @@ export function createStand(stage) {
     update({ zoom, small, away = 0, size, unit, room, wider = 1 }) {
       const s = (small || away > 0) && STANDS.find(s => zoom > s.at - s.from && zoom < s.at + s.to);
       if (!s) return null;
-      const [x0, y0, x1, y1] = room, k = smooth(120, 250, y1 - y0), { span, ...eye } = fit(s.points, s.center, s.tilt, s.turn, [x0, y0 + s.air[0] * k, x1, y1 - s.air[1] * (0.85 + 0.15 * k)], { size, unit });
+      const [x0, y0, x1, y1] = room, k = smooth(120, 250, y1 - y0), { span, ...eye } = fit(s.points, s.center, s.tilt, s.turn, [x0, y0 + s.air[0] * k, x1, y1 - s.air[1] * (0.85 + 0.15 * k) * smooth(90, 140, y1 - y0)], { size, unit });
       return { ...eye, span: span / wider, by: (small ? 1 : away) * (zoom < s.at ? smooth(s.at - s.from, s.at - 0.003, zoom) : smooth(s.at + s.to, s.at + 0.003, zoom)) };
     },
     holds: () => false, labels: () => [], bars: () => []
