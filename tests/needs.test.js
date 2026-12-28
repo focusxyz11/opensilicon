@@ -2,9 +2,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NEEDS, KINDS, needOf, serves, whoComes } from '../lab/needs.js';
+import { AGAIN, NEEDS, KINDS, needOf, serves, whoComes, whoIs } from '../lab/needs.js';
 import { MACHINES } from '../machines/index.js';
 import { PULL, changes, valueAt } from '../lab/sliders.js';
+import { CASES, complaint } from '../lab/cases.js';
 import { waitAt } from '../lab/numbers.js';
 import { lowestWith } from '../engines/copies.js';
 import { word } from '../words/index.js';
@@ -15,7 +16,7 @@ const lives = (m, c) => m > 0 || (c.supply ?? PULL.supply.start) > lowest(c.gues
 const has = (x, m, c) => { if (!lives(m, c)) return false; try { return serves(x.id, waitAt(x.n, m, c)).met; } catch (e) { if (e instanceof RangeError) return false; throw e; } };
 
 test('today\'s machine serves none of them as it is, and every one can be served in more than one way', () => {
-  for (const x of NEEDS) {
+  for (const x of [...NEEDS, ...AGAIN]) {
     assert.ok(!has(x, 0, {}), `${x.id} needs nothing`);
     const ways = MACHINES.flatMap((k, m) => {
       const ks = Object.keys(changes(k.id)); if (has(x, m, {})) return [k.id];
@@ -28,7 +29,7 @@ test('today\'s machine serves none of them as it is, and every one can be served
 });
 
 test('what they ask for pulls two ways, and what is shown is what is judged', () => {
-  for (const x of NEEDS) {
+  for (const x of [...NEEDS, ...AGAIN]) {
     assert.equal(x.asks.length, 2); assert.notEqual(x.asks[0][0], x.asks[1][0]);
     for (const [kind] of x.asks) assert.ok(KINDS[kind]);
     for (const k of ['is', 'comes', 'take', 'has', 'thanks', ...x.asks.map(a => a[0])]) assert.ok(word(`lab.needs.who.${x.id}.${k}`).split(' ').length <= 14, `${x.id}.${k}`);
@@ -44,6 +45,20 @@ test('who has what they asked for is told what else it cost: words that were cha
   /* a mind cast in metal is quick for one alone: of all of them it serves the boy, and says what he gives up */
   const metal = NEEDS.map(x => [x.id, serves(x.id, waitAt(x.n, MACHINES.findIndex(m => m.id === 'cast')))]).filter(([, s]) => s.met); assert.deepEqual(metal.map(([id]) => id), ['voice']); assert.match(metal[0][1].but, /ever change/);
   assert.ok(NEEDS.every(x => !x.asks.some(a => a[0] === 'changed') || !met(x.id, { bits: 2, road: 15 }).but));
+});
+
+test('whoever goes on after a repair does not get back what they had come about, and never comes by themselves', () => {
+  for (const x of AGAIN) {
+    const c = CASES.find(c => c.who === x.id), came = complaint(c.id).off, most = x.asks.find(([k]) => k === 'changed')[1];
+    assert.ok(NEEDS.some(n => n.id === whoIs(x.id))); assert.equal(word(`lab.needs.who.${x.id}.is`), word(`lab.needs.who.${x.as}.is`)); assert.ok(most < came / 2, `${most} strange words are too near the ${came} they came with`);
+    /* his numbers rounded as they were, on however wide a road: no */
+    for (const bits of [4, 3, 2]) for (const road of [10, 22]) assert.ok(!has(x, 0, { bits, road })); assert.ok(has(x, 0, { bits: 8, road: 22 }), 'cut a little, and nobody notices');
+    for (let b = 0; b < NEEDS.length; b++) { assert.notEqual(whoComes([], b), x.id); assert.notEqual(whoComes([x.id], b), x.as, 'nor as whoever comes for the first time, right after'); assert.notEqual(whoComes([], b, n => n.id === x.id), x.as); }
+  }
+});
+
+test('a machine that costs very much says so to whoever did not ask', () => {
+  const flows = MACHINES.findIndex(m => m.id === 'flows'), s = serves('again', waitAt(1, flows)); assert.ok(s.met); assert.match(s.but, /110 dollars/); assert.equal(serves('again', waitAt(1, 0, { bits: 8, road: 22 })).but, '');
 });
 
 test('another one comes each time, and not one whose need is met already', () => {

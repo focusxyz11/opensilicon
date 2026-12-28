@@ -9,6 +9,7 @@ import { LAYERS, find } from '../lab/atlas.js';
 import { sliderAt } from '../lab/sliders.js';
 import { splitThing } from '../lab/things.js';
 import { STUCK } from '../lab/stuck.js';
+import { TEXT } from '../places/plates/mind.js';
 import { word } from '../words/index.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
@@ -56,6 +57,11 @@ test('no two of them are alike: the same complaint, other things odd, and what m
   /* a mind whose numbers were cut says the same strange word again; and when they are whole again it takes longer for a word */
   assert.notEqual(seenAt('coarse', 'mind').says, seenAt('late', 'mind').says); assert.ok(drawnAt('coarse').bits < drawnAt('coarse', ['bits']).bits); assert.equal(drawnAt('late').bits, drawnAt('coarse', ['bits']).bits);
   assert.notEqual(complaint('coarse', ['bits']).asks[1].want, complaint('coarse').asks[1].want);
+});
+
+test('the strange word is none the mind could have meant, and a pace is told with the one it had before', () => {
+  const odd = word('lab.cases.odd').replace(/\W/g, ''); for (const k of TEXT) for (const of of ['words', 'others']) assert.notEqual(word(`mind.${of}.${k}`).replace(/\W/g, ''), odd);
+  const [had, now] = [[], ['bits']].map(p => complaint('coarse', p).asks[1].now), n = s => s.match(/\d+/)[0]; assert.ok(+n(now) < +n(had)); assert.ok(now.includes(`not ${n(had)}`), now);
 });
 
 test('where the way on leads to a layer, a hand is told what it can do there, and never how far', () => {
@@ -141,6 +147,8 @@ test('by hand: the test is the visitor’s own. One that hides the fault finds n
     await read(2, 3); await until(() => document.querySelector('.probe .share')?.getClientRects().length); assert.deepEqual(await marks(), [8, 1]); /* which two numbers a square stands for is read along the sides, before it is pressed too: each number lies in line with its squares */
     assert.deepEqual(await page.evaluate(() => { const mid = e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, squares = [...document.querySelector('.gauges-pad').children].map(mid), of = (q, k, at) => [...document.querySelector(q).children].map((e, v) => [e.textContent === String(v), Math.abs(mid(e)[k] - squares[at(v)][k]) < 1.5, parseFloat(getComputedStyle(e).fontSize) >= 13]).flat(); return [...of('.gauges-one', 0, v => v), ...of('.gauges-other', 1, v => 8 * (7 - v))].filter(ok => !ok).length; }), 0);
     assert.deepEqual(await page.evaluate(() => ['.gauges-one', '.gauges-other'].map(q => [...document.querySelectorAll(`${q} .now`)].map(e => e.textContent).join())), ['2', '3'], 'the two in hand stand out'); assert.deepEqual(await page.evaluate(() => window.__lab.wrong().seen), ['blocks']);
+    /* it can be repaired while what stands there is wrong, not under a sum that is right */
+    await read(3, 3); assert.equal(await repair(), false); await read(2, 3); assert.equal(await repair(), true);
     /* at the Mind the same two are right, for the call is; there it takes another pair */
     await go('mind'); assert.deepEqual(await marks(), [9, 0]); assert.equal(await repair(), false); await page.focus('.gauges-pad'); for (const k of ['ArrowDown', 'ArrowDown', 'ArrowLeft']) await page.keyboard.press(k);
     await until(() => window.__lab.wrong().seen.length === 2 && window.__lab.wrong().pairs.length === 5); await page.waitForTimeout(300); assert.deepEqual(await marks(), [9, 3]);
@@ -148,11 +156,11 @@ test('by hand: the test is the visitor’s own. One that hides the fault finds n
     /* and it is known after the page was opened again */
     await page.reload(); await until(() => window.__lab?.ready && window.__lab.wrong()?.pairs.length === 5);
     await go('gate'); await until(() => document.querySelector('.probe .share')?.getClientRects().length); await page.click('.probe .share'); await until(() => document.querySelector('.calls.met'));
-    assert.equal((await marks())[1], 0); assert.match(await page.getAttribute('.probe-did a', 'href'), /fab\/#wire-polish-1$/);
+    assert.equal((await marks())[1], 0); assert.match(await page.getAttribute('.probe-did a', 'href'), /fab\/#wire-fill-1$/);
     /* whoever gives the work away at the Block has not seen a wire yet: nothing is given away, and at the Gate the old adder still shows it */
     await page.evaluate(() => window.__lab.be('whole/stack')); await until(() => window.__lab.wrong()?.told); await page.goto(`${server.url.split('#')[0]}?wrong=alarm&batch=1#stack`); await until(() => window.__lab?.ready && !window.__lab.wrong().tried.length);
     await go('blocks'); await read(2, 3); await until(() => document.querySelector('.probe .share')?.getClientRects().length); await page.click('.probe .share'); await until(() => document.querySelector('.calls.met'));
     assert.equal(await page.locator('.probe-did a').count(), 0); assert.equal((await marks())[1], 0);
-    await go('gate'); await until(() => document.querySelector('.probe-did a')); assert.ok((await marks())[1] > 0); assert.equal(await repair(), false); assert.deepEqual(thrown, []);
+    await go('gate'); await until(() => document.querySelector('.probe-did a')); assert.ok((await marks())[1] > 0); assert.equal(await repair(), false); await page.evaluate(() => window.__lab.be('switch/stack')); await until(() => location.hash === '#switch-stack' && document.querySelector('.probe .big-go')?.getClientRects().length); assert.equal(await page.isVisible('.probe-big'), false, 'its four wires stay at the Gate'); assert.deepEqual(thrown, []);
   } finally { await page.close(); server.close(); }
 });

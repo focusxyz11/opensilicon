@@ -8,6 +8,7 @@
           Only then does what is behind it come up (`then`), and with it a way on: to where it is made, or, by `go`, to a thing that tells more of it, or to a layer where a hand can try the same, for the one who came.
    made: the step in the factory where such a thing comes from (fab/).
    pairs: it is not odd whenever one looks: at the layers of `at` the visitor chooses two numbers, and only some of them show it (engines/touch.js, kit/gauges.js).
+   who: who comes with it, and for whom it goes on then (lab/needs.js).
    passed: what its maker had tried before it was sold. All of it was right, and still is: a short test says little about what it left out.
    REPAIRS: what can be done at a layer, by the part it puts right.
    Their words: words/en/cases.js. To add one: a line here and its words. */
@@ -19,8 +20,8 @@ import { word } from '../words/index.js';
 
 export const CASES = [
   { id: 'late', who: 'nurse', at: { mind: 'words', blocks: 'one', gate: 'out', switch: 'pull' }, off: ['blocks', 'gate', 'switch'], shows: ['switch'], go: 'switch/stack.pull' },
-  { id: 'coarse', who: 'voice', at: { mind: 'words', package: 'memory' }, off: [], shows: ['package'], go: 'mind/stack' },
-  { id: 'alarm', who: 'farm', at: { mind: 'next', blocks: 'one', gate: 'out' }, off: ['blocks', 'gate'], shows: ['gate'], pairs: true, passed: [0, 1, 27, 63, 7, 48, 36, 37], made: 'wire-polish-1' }];
+  { id: 'coarse', who: 'again', at: { mind: 'words', package: 'memory' }, off: [], shows: ['package'], go: 'mind/stack' },
+  { id: 'alarm', who: 'farm', at: { mind: 'next', blocks: 'one', gate: 'out' }, off: ['blocks', 'gate'], shows: ['gate'], pairs: true, passed: [0, 1, 27, 63, 7, 48, 36, 37], made: 'wire-fill-1' }];
 export const caseOf = id => CASES.find(c => c.id === id) ?? null;
 const REPAIRS = { mind: 'bits', machine: 'air', package: 'joint' }, partOf = c => (c.pairs ? 'touch' : FAULTS.find(f => f.id === c.id).part);
 const work = c => ({ answers: needOf(c.who).n }), kept = new Map();
@@ -54,6 +55,6 @@ export function seenAt(id, place, parts = []) {
 export function complaint(id, parts = []) {
   const c = caseOf(id);
   if (c.pairs) { const met = well(c, parts), k = met ? 'right' : 'wrong'; return { met, off: 0, asks: ['want', 'never'].map((w, i) => ({ want: word(`lab.cases.${id}.${w}`), now: word(`lab.cases.${id}.${i ? 'none_' : k}`), ok: met || !!i })) }; }
-  const r = judge(c, parts), off = Math.round(r.whole.off.now), met = !r.says.length, a = r.whole.words, quick = judge(c, []).whole.words.now > a.was * 1.05;
-  return { met, off, asks: [{ want: word(`lab.cases.${id}.want`), now: met ? word('lab.cases.right') : word('lab.cases.strange', { n: off }), ok: met }, { want: word(`lab.cases.${!quick ? 'fast' : a.now > a.was * 1.05 ? 'quicker' : 'before'}`), now: word('lab.cases.asEver', { v: Math.round(a.now * work(c).answers).toLocaleString('en-US') }), ok: true }] };
+  const r = judge(c, parts), off = Math.round(r.whole.off.now), met = !r.says.length, a = r.whole.words, had = judge(c, []).whole.words.now, quick = had > a.was * 1.05, slower = quick && a.now < had / 1.05, rate = w => Math.round(w * work(c).answers).toLocaleString('en-US');
+  return { met, off, asks: [{ want: word(`lab.cases.${id}.want`), now: met ? word('lab.cases.right') : word('lab.cases.strange', { n: off }), ok: met }, { want: word(`lab.cases.${!quick ? 'fast' : slower ? 'before' : 'quicker'}`), now: word(`lab.cases.${slower ? 'slower' : 'asEver'}`, { v: rate(a.now), had: rate(had) }), ok: true }] };
 }
