@@ -10,13 +10,14 @@ import { thingsAt } from '../lab/things.js';
 import wafer, { WAFERS } from '../engines/wafer.js';
 import signal, { misread, NOISE } from '../engines/signal.js';
 import sums, { COMMON, STREAMS, asInput } from '../engines/sums.js';
-import exhaust, { ASKED, MACHINES, faultOf } from '../engines/exhaust.js';
+import exhaust, { ASKED, CARRIES, MACHINES, arrives, faultOf, hidesIn, proves } from '../engines/exhaust.js';
 import rule, { CELLS, SHOWN } from '../engines/rule.js';
 import nature from '../questions/nature.js';
 import sheet from '../engines/sheet.js';
 import rebound from '../engines/rebound.js';
 import foresee, { LAST } from '../engines/foresee.js';
 import moore from '../questions/moore.js';
+import trust from '../questions/trust.js';
 
 const run = (e, i) => runEngine(e, i), ok = (e, i) => assert.ok(run(e, i).passes, `${e.id} ${JSON.stringify(i)}`), no = (e, i) => assert.ok(!run(e, i).passes, `${e.id} ${JSON.stringify(i)}`);
 
@@ -75,6 +76,22 @@ test('a wide adder is tried in pieces, by many machines with one join left to tr
   assert.equal(run({ bits: 26 }).values.cases, 2 ** 52); assert.equal(run({ bits: 26, first: 13 }).values.cases, 3 * 2 ** 26);
   for (const i of [{ bits: 26 }, { bits: 40, first: 9, machines: 30 }, { bits: 60, first: 20, second: 45 }]) { const o = run(i), done = o.pieces.reduce((s, p) => s + p.share * p.cases, 0); assert.ok(Math.abs(done / Math.min(o.values.cases, o.perDay * (i.machines ?? 1)) - 1) < 1e-9, 'a day is spent once'); }
   assert.deepEqual([0, 1, 2].map(t => faultOf(t).kind), ['block', 'carry', 'none']); assert.notDeepEqual(faultOf(0).at, faultOf(3).at);
+});
+
+test('a join is proved where both that can cross it arrive; the one that hides the fault never is, and only on such a visit', () => {
+  assert.deepEqual(CARRIES.map(c => arrives(c, false)), [0, 1]); assert.ok(proves(false) && !proves(true));
+  const cuts = [16, 32, 48];
+  assert.deepEqual([0, 2, 3, 5].map(t => hidesIn(t, cuts, ASKED)), [null, null, null, null]);
+  for (const t of [1, 4, 7, 10]) assert.ok(cuts.includes(hidesIn(t, cuts, ASKED)));
+  assert.equal(new Set([1, 4, 7].map(t => hidesIn(t, cuts, ASKED))).size, 3, 'another one each time'); assert.equal(hidesIn(1, [], ASKED), null);
+  const at = proved => runEngine(exhaust, { bits: ASKED, first: 16, second: 32, third: 48, proved });
+  assert.deepEqual([0, 1, 3].map(n => at(n).values.joins), [3, 2, 0]); assert.ok(at(0).passes && at(3).passes); assert.equal(at(3).values.cases, at(0).values.cases, 'a proof tries nothing');
+});
+
+test('what comes of trying says what it found, and a proved join is no longer on trust', () => {
+  const i = trust.input(1, 1), said = proved => trust.read(runEngine(exhaust, { ...i, proved }), k => k, i);
+  assert.equal(faultOf(0).kind, 'block'); assert.equal(said(0).said, 'labels.found', 'every case was tried, and one of them was wrong');
+  assert.deepEqual([0, 2, 3].map(n => said(n).reads[2].slice(0, 2)), [['3', 'joins'], ['1', 'join'], ['0', 'joins']]);
 });
 
 test('a cell turned over makes two worlds: what differs is only below it, and grows by one cell a side at most', () => {
