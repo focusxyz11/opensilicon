@@ -1,7 +1,7 @@
 /* Machines with something wrong in them (lab/cases.js), in English. do: what is measured at a layer; fine: what is read there when all is well. Of each case:
    comes, take: how somebody brings it; met: what the right repair did; why: what is still open then, until the layer that shows it was looked at (shows, lab/cases.js), and then: what is open after that; way: where one can go with it; guess: what in it is guessed; then, at each layer where something is odd, what is read, and its note for the column at the whole stack. */
 export default {
-  usual: 'as usual', open: 'not looked at', looking: 'Looking …', anywhere: 'Where did it begin? Click a layer, and look.', on: 'Look at the others: one layer shows it.',
+  usual: 'as usual', looking: 'Looking …', anywhere: 'Where did it begin? Click a layer, and look.', on: 'Look at the others: one layer shows it.',
   strange: '≈ {n} in 100 are strange', right: 'as they should be', fast: 'as fast as ever', quicker: 'faster than ever', before: 'as fast as before', asEver: '≈ {v} a second',
   done: { none: 'Done, and nothing has changed: {n} words in 100 are still strange. Look at another layer.' },
   repair: { bits: 'Load the mind anew', air: 'Clean its filters', joint: 'New paste under the cooler', worn: 'Give its work to other adders', touch: 'Give its work to another adder' },
@@ -36,7 +36,7 @@ export default {
   },
   alarm: {
     comes: "The farmer's machine watches her river. Last night it called her out for a flood, and the river was low.", take: 'Look into it', want: 'a call only at a flood', never: 'and one at every flood',
-    right: 'only then', wrong: 'also for nothing', none_: 'none was missed', none: 'Done, and it still calls for nothing. Look at another layer.', sofar: 'right so far',
+    right: 'only then', wrong: 'also for nothing', none_: 'none was missed', none: 'Done, and it still calls for nothing. Look at another layer.',
     has: 'The farmer sleeps through the nights that are dry.', thanks: 'And wakes for the others.',
     met: 'Another adder does its work now. Whatever the gauges read, every sum is right.', why: 'But what is wrong inside the old one?', then: 'But how did two wires come to touch?', way: 'See how they are polished apart',
     old: 'This is the old adder. It is out of work now.',

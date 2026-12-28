@@ -563,6 +563,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .closer h2 { font-size: 32px; margin-bottom: 5px; } .closer .is { font-size: 16.5px; margin-bottom: 9px; } .closer p { margin-bottom: 6px; }
   #world .veil { background: linear-gradient(to top, var(--sky) 54%, transparent 62%); }
   body.near .spine { visibility: hidden; } .spine { z-index: 1; }   /* no words' ground lies over its marks */
+  body:has(.keeps.on) .spine { visibility: hidden; }   /* but for a note, which lies over the picture */
   .foot { left: 20px; right: 20px; bottom: 8px; grid-template-columns: 1fr; gap: 20px; }   /* what the slider has to say stands clear of the dial */
   .levels, .controls { grid-area: auto / 1; width: 100%; padding: 0; }
   .levels { order: 1; } body.near .levels, body.near .control .run:not([aria-pressed="true"]), body.near .control .note { display: none; } body.near .control:not(.alone) { min-height: calc(var(--top) + var(--heads) + var(--run)) !important; }   /* the dial lies at the very foot: there it stays, however much the slider over it has to say; close to a thing its room is the story's */
@@ -589,6 +590,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .trouble { font-size: 13.5px; margin-top: 4px; } .trouble.rests { min-height: 2.7em; } body.unreal:not(.whole) .kind { display: none; }   /* two lines, as before */
   .spine-name { font-size: 20px; gap: 9px; }
   .spine-name i { width: 26px; height: 10px; }
+  body.all .spine-name { font-size: 17px; } body.all .spine-name b { text-underline-offset: 2px; }
   /* beside the picture stand the small plates alone; under a finger their names come out */
   .spine-name b { transition: opacity 0.2s; } .spine:not(.listing) .spine-name b { opacity: calc(1 - 1.6 * var(--g, 0)); }
   body:not(.whole) .spine-name b { padding: 2px 6px 3px !important; border-radius: 4px; background: color-mix(in srgb, var(--paper) 88%, transparent); } .spine.listing { z-index: 3; } .listing .over b { background: var(--ink) !important; color: var(--paper) !important; }
@@ -606,6 +608,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .track::after { inset: -24px -20px -7px; } .stop { position: relative; } .stop::before { content: ''; position: absolute; inset: -2px -3px -8px; }
   .levels .stop:nth-child(3) { left: -8px; } .levels .stop:nth-child(4) { left: 4px; }   /* two names that stood so close that they were read as one: as much room between them as between the others */
   .control input[type=range] { display: block; height: 40px; margin: -4px 0 -4px; touch-action: none; }
+  .caption :is(button, a) { touch-action: none; }   /* a finger that begins on it may swipe (kit/app.js) */
   .find > button, #frame .ways a, .step, .trust, .there, .other, .read-on, .follow, .share, .judge { position: relative; } :is(.find > button, #frame .ways a, .spine-home)::before { content: ''; position: absolute; inset: -9px -8px -8px; } :is(.there, .other, .read-on, .follow, .share)::before { content: ''; position: absolute; inset: -9px -6px -6px; } :is(.step, .trust)::before { content: ''; position: absolute; inset: -11px -6px -2px; } .judge::before { content: ''; position: absolute; inset: -7px 0 -3px -30px; }
   .control { width: 100%; }
   /* reading on a narrow screen: the picture keeps the top of the page, the words the rest */

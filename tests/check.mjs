@@ -65,8 +65,12 @@ for (const [W, H] of SIZES) {
   await page.goto(`${home}?batch=1#stack`);
   await page.waitForFunction(() => window.__lab?.ready, null, { timeout: WAIT });
   for (const a of [...new Set([...ADDRESSES, ...MADE].map(a => a.address))]) {
-    const from = await page.evaluate(x => { window.__lab.be(x); return window.__lab.frames; }, a);
-    await page.waitForFunction(n => window.__lab.frames >= n, from + 24, { timeout: WAIT });
+    /* drawn only once it stands still: most of the time went into frames nobody looks at */
+    const still = async (on, n) => { const from = await page.evaluate(on => { const s = window.__lab.stage; s.draws ??= s.render; s.render = on ? s.draws : () => {}; return window.__lab.frames; }, on); await page.waitForFunction(n => window.__lab.frames >= n, from + n, { timeout: WAIT }); };
+    await page.evaluate(x => window.__lab.be(x), a);
+    await still(false, 24);
+    await page.waitForTimeout(2400);
+    await still(true, 2);
     await measure(a, '');
   }
   for (const { id: q } of QUESTIONS) {
@@ -84,7 +88,7 @@ for (const [W, H] of SIZES) {
 /* one table, and beside each number the one of the day before, where there is one */
 const list = [...rows.values()], val = (r, k) => (Array.isArray(r[k]) ? r[k].length : r[k]), grade = (k, v) => (v <= LIMITS[k][0] ? 0 : v <= LIMITS[k][1] ? 1 : 2), old = new Map((before?.rows ?? []).map(r => [r.id, r]));
 const COLOURS = [['#dfe9dc', '#2c4a2c'], ['#f4dca6', '#5a4310'], ['#cf6b4b', '#ffffff']];
-const table = part => `<table><tr><th></th>${Object.values(HEADS).map(h => `<th>${h}</th>`).join('')}</tr>${part.map(r => `<tr><td class="id">${r.id}</td>${Object.keys(HEADS).map(k => { const v = val(r, k), w = old.has(r.id) ? val(old.get(r.id), k) : null, [b, c] = COLOURS[grade(k, v)]; return `<td style="background:${b};color:${c}">${w !== null && w !== v ? `<s>${w}</s> ` : ''}${v}</td>`; }).join('')}</tr>`).join('')}</table>`;
+const table = part => `<table><tr><th></th>${Object.values(HEADS).map(h => `<th>${h}</th>`).join('')}</tr>${part.map(r => `<tr><td class="id">${r.id}</td>${Object.keys(HEADS).map(k => { const v = val(r, k), w = old.has(r.id) ? val(old.get(r.id), k) ?? null : null, [b, c] = COLOURS[grade(k, v)]; return `<td style="background:${b};color:${c}">${w !== null && w !== v ? `<s>${w}</s> ` : ''}${v}</td>`; }).join('')}</tr>`).join('')}</table>`;
 const third = [list.filter(r => /stack/.test(r.id)), list.filter(r => !/stack|ask-/.test(r.id)), list.filter(r => /^ask-/.test(r.id))];
 await eye.setViewportSize({ width: 1720, height: 900 });
 await eye.setContent(`<style>body{margin:32px;background:#faf8f3;color:#1d2330;font:15px system-ui,"DejaVu Sans",sans-serif;width:max-content}h1{font-size:24px;margin:0 0 4px}p{margin:0 0 18px;color:#565b66}main{display:flex;gap:34px;align-items:flex-start}table{border-spacing:6px 4px}th{font-weight:400;font-size:13px;color:#565b66;width:74px;vertical-align:bottom}td{text-align:center;border-radius:5px;padding:6px 4px;font-weight:600}td.id{text-align:left;font-weight:400;padding-right:14px;white-space:nowrap}s{font-weight:400;opacity:.65}</style><h1>The check-up, ${new Date().toISOString().slice(0, 10)}</h1><p>Green is fine, yellow is worth a look, red needs work.${before ? ' Struck through: before.' : ''} Errors: ${errors.length}.</p><main>${third.map(table).join('')}</main>`);
