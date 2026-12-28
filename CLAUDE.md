@@ -14,7 +14,7 @@ Direction: the core and the board in README.md. Built: MAP.md. Next: issue #87. 
 | Every visible word | `words/<language>/`, things in its `stories/` |
 | What can be looked at | `lab/things.js` |
 | Every number | `engines/`, sourced in `engines/data/facts.js` |
-| A slider; who needs a machine; a fault; a small question | `lab/sliders.js`, `needs.js`, `cases.js`, `stuck.js` |
+| A slider; who needs a machine; a fault | `lab/sliders.js`, `needs.js`, `cases.js` |
 | A machine | `lab/machines.js`, `words/en/<id>.js`, `places/stack/<id>.js`, `engines/wait.js` |
 | The plates; a place inside; a question, its card | `places/stack/`, `places/<place>/`, `questions/`, `cards/` |
 | How a level looks, shared parts | `kit/` |
@@ -26,7 +26,7 @@ Everything has an address: `gate/idea`, `gate/idea.beam`, `gate/real+heat`, or `
 - **Nothing hurries.** One layer moves at a time; a far one is reached over the whole; a change is one wave down.
 - **Up and down is where; the dial is how it is drawn.** The one guide is the problem: it moves when the work changes.
 - **No way is laid out:** no tour, no progress bar.
-- **No question owns a place.** One at a time stands over the picture. Never answer one. All of them only at `#questions`.
+- **No question owns a place.** One at a time, big or small (`lab/stuck.js`), stands over the picture. Never answer one. All of them only at `#questions`.
 - **Words never live in a corner:** a caption under the picture, a story beside it, a page of one even sheet.
 - **One law judges every machine,** and none always wins. What a visitor makes is an idea, never Real.
 - **The level is always named, a guess always marked** (`guess` in the words, shown with ≈).
