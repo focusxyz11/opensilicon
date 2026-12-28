@@ -2,10 +2,10 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dareAt, goalOf, isMet, pricePaid, waysTo, wonAs } from '../lab/dare.js';
+import { dareAt, goalOf, isMet, pricePaid, spanOf, waysTo, wonAs } from '../lab/dare.js';
 import { MEASURES, judged } from '../lab/measures.js';
 import { MACHINES, LAYERS } from '../lab/atlas.js';
-import { PULL, asItIs, changes } from '../lab/sliders.js';
+import { PULL, asItIs, changes, valueAt } from '../lab/sliders.js';
 import { waitAt } from '../lab/numbers.js';
 import { takesOf, word } from '../words/index.js';
 
@@ -74,5 +74,15 @@ test('from layer to layer it is one dare: what is reached and asked reads the sa
     if (isMet(id, waitAt(1, 0, moved), was)) assert.ok(there.won && own.won && !/^same/i.test(there.text), there.text);
     if (own.met && by.length < 2) assert.ok(own.text.startsWith(word(`lab.dare.has.${id}`)), own.text);
     if (by.length > 1) assert.equal(there.text, own.text);
+  }
+});
+
+test('beside itself only, today\'s machine and what a hand made of it are lines and not dots: nothing on the way of the slider runs past the end, and every mark that is put lies on it', () => {
+  for (const { id, less, undared } of MEASURES) for (const rest of [{}, { road: 5 }, { bits: 4 }, { road: 15, share: 8 }]) for (const k of Object.keys(changes('today')).filter(k => !(k in rest))) for (const answers of [1, 40]) {
+    const m = MEASURES.find(x => x.id === id), was = waitAt(answers, 0), full = spanOf(id, answers, { ...asItIs(), ...rest }, k), where = `${id} ${k} ${JSON.stringify(rest)}`;
+    assert.equal(full, spanOf(id, answers, { ...asItIs(), ...rest, [k]: valueAt(k, 1) }, k), `${where}: the scale stays while it is pulled`);
+    assert.ok(judged(m, was).v / full > 0.05 && judged(m, was).v <= full * 1.0001, `${where}: today's is seen`);
+    if (!less && !undared) for (const t of [0, 0.5, 1]) { const moved = { ...rest, [k]: valueAt(k, t) }, now = waitAt(answers, 0, moved); if (now.none) continue; assert.ok(judged(m, now).v <= full * 1.0001, where);
+      const d = dareAt({ id, made: 0, now, was, moved, by: ['mind', 'package'].slice(0, Object.keys(moved).length), won: [] }); if (d && !d.met) assert.ok(d.goal <= full, `${where}: the mark at ${d.goal / full}`); }
   }
 });
