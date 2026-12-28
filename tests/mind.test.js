@@ -15,6 +15,7 @@ import fine, { BITS } from '../engines/fine.js';
 import { runEngine } from '../engines/contract.js';
 import { mind } from '../places/stack/upper.js';
 import { TEXT, WEIGHS, WRITES, BEAT, other } from '../places/plates/mind.js';
+import { PULL } from '../lab/sliders.js';
 import { createBuilder } from '../places/stack/parts.js';
 import * as THREE from '../kit/vendor/three.min.js';
 import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
@@ -203,6 +204,11 @@ test('of the words it writes as many are others as the engine says, at the same 
   for (let n = 0; n < 500; n++) assert.ok(finer.slice(n, n + 13).some(Boolean), 'at 2 bits one does not wait long for it');
   /* the hand sees it at once, in the row that lies there */
   const { p } = plate(); p.update(0, {}); for (let k = 0; k < 90; k++) p.update(0, { set: { bits: 2 }, dt: 1 / 30 }); assert.deepEqual(p.says().filter(l => l.is).map(l => l.n), [3]);
+  /* and the slider speaks of the line only while there is one to be seen, at any fineness and any beat */
+  const q = plate().p, wrong = []; let with_ = 0, none = 0;
+  for (const bits of BITS) for (let k = 0; k < 400; k++) { q.update(k * BEAT / 8, { set: { bits }, dt: 1 }); const seen = q.says().some((l, j, all) => l.is && l.w > 0.9 && j > 0 && j < all.length - 1), lined = q.lined(); if (lined && !q.says().some(l => l.is) || seen && !lined) wrong.push([bits, k]); if (lined) with_++; else none++; }
+  assert.deepEqual(wrong, []); assert.ok(with_ > 100 && none > 400);
+  for (const bits of BITS.slice(1)) { const { off } = runEngine(fine, { bits }).values, says = lined => PULL.bits.tells({ off }, { lined }).text; assert.match(says(true), /underlined/); assert.doesNotMatch(says(false), /underlined/); }
 });
 
 test('covered words are all named, or counted; and on a phone the table uses the room down to its words, but not while it is read about', () => {

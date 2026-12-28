@@ -44,8 +44,8 @@ export function machine(stage, group, b) {
   const cx = xs[open % 4], cz = zs[1], now = { work: 1, out: 0, back: 0 };
   let come = 1, asked = 0, with_ = [];   // how far the mind's work has come (holds), and into which packages; none: into the memory
   let set = '', since = 0, beat = Infinity, hand = null, knob = 0;
-  /* the edge of the team, that a hand pulls on: along the front row, then to the back one */
-  const STOPS = [[1, 1], [2, 1], [3, 1], [3, 0]].map(([i, k]) => [xs[i] + half + 0.8, zs[k] + 4]), onWay = u => { const i = Math.min(STOPS.length - 2, Math.floor(u)), f = u - i; const [x, z] = STOPS[i].map((v, k) => mix(v, STOPS[i + 1][k], f)); return [x, 5, z]; };
+  /* where a hand pulls the team larger: from the open one's edge over the next one, to the edge of the front row and on to the last of the back one. All of it lies in one line, so a hand can go straight on */
+  const FROM = [-3, 5, 13], TO = [26.2, 8.6, -3.4], onWay = u => FROM.map((v, k) => mix(v, TO[k], u / (SHARES.length - 1)));
   return {
     update(t, { which = 0, set: { share: by = 1, answers = 1 } = {}, dt = 0, real = dt, still }) {   // real: what a hand set is taken up while the plate's own clock rests
       const share = which ? 1 : by, team = TEAM.slice(0, share), key = `${share} ${answers}`, first = !set, soft = (k, d = dt) => (still || first ? 1 : 1 - Math.exp(-d / k));
@@ -79,7 +79,7 @@ export function machine(stage, group, b) {
     },
     grip: { k: 'share', at: () => onWay(knob), on: share => onWay(Math.log2(share)), hold: share => { hand = share && Math.log2(share); } },
     spots: [
-      { id: 'cooler', name: 'cooler', boxes: xs.flatMap((x, i) => [[x - 5.6, x + 5.6, 1.7, 8.6, -15.2, -4], ...(i === 1 ? [] : [[x - 5.6, x + 5.6, 1.7, 8.6, 4, 15.2]])]), at: [xs[3], 8.6, 12] },
+      { id: 'cooler', name: 'cooler', boxes: xs.flatMap((x, i) => [[x - 5.6, x + 5.6, 1.7, 8.6, -15.2, -4], ...(i === 1 ? [] : [[x - 5.6, x + 5.6, 1.7, 8.6, 4, 15.2]])]), at: [xs[1], 8.6, -9.6] },
       { id: 'supply', name: 'supply', boxes: [[-45.5, -34.2, 0.8, 6.2, -19.4, 19.4]], at: [-40, 6.2, 14] },
       { id: 'between', name: 'between', boxes: [[30, 37.4, 0.8, 4.8, -17, 17]], at: [34, 4.8, -11] },
       { id: 'package', boxes: [[cx - half, cx + half, 0.8, 3.6, cz - half, cz + half]], at: [cx, 3.5, cz + 5], door: true }
