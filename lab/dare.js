@@ -81,8 +81,9 @@ export function dareAt({ id, made, now, was, moved, by: layers, won, tells, here
   const by = [layers ?? []].flat(), n = was.answers, ways = waysTo(id, made, n);
   if (!ways.length) return null;
   const met = by.length > 0 && isMet(id, now, was), left = ways.some(l => !(by.length === 1 && by[0] === l) && !won.includes(wonAs(id, made, l))), begun = ways.some(l => won.includes(wonAs(id, made, l))), changes_ = Object.entries(moved);
-  if (before && !now.none && !before.none && now.limit !== 'dies') {
+  if (before && !before.none) {
     const m = measureOf(id), a = judged(m, now), b = judged(m, before);
+    if (a.said === null && b.said !== null) return { goal: b.v, met: false, won: met, price: null, text: word('lab.dare.worse', { was: b.said }) };   // nothing at all is worse than anything
     if (a.said !== null && b.said !== null && (m.less ? b.v / a.v : a.v / b.v) < HARM) return { goal: b.v, met: false, won: met, price: null, text: reads(a, b) ? word('lab.dare.little') : word('lab.dare.worse', { was: b.said }) };
   }
   if (!met && here && by.length && !servesAll(now)) { const m = measureOf(id), v = judged(m, now).v, goal = goalOf(id, was); if (m.less ? v <= goal : v >= goal) return { goal, met: false, won: false, price: null, text: word('lab.dare.short', { now: now.written, n }) }; }

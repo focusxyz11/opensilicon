@@ -55,7 +55,7 @@ test('no sentence sets two numbers against each other that read the same: it is 
           look(pricePaid(id, now, was) ?? '', where);
           if (!now.none && !before.none && Math.abs(rows[0].v / rows[1].v - 1) > 0.015 && bare(rows[0]) === bare(rows[1])) alike.push(`${where}: in the race, ${id} ${rows[0].said} twice`);
           const dare = dareAt({ id, made: m, now, was, moved: of(v), by: ['mind'], won: [], before });
-          if (dare?.text.startsWith(word('lab.dare.worse', { was: '' }).trim())) look(`${dare.text}, now ${rows[0].said.replace('≈ ', '')}`, where); }
+          if (rows[0].said !== null && dare?.text.startsWith(word('lab.dare.worse', { was: '' }).trim())) look(`${dare.text}, now ${rows[0].said.replace('≈ ', '')}`, where); }
       }
     }
     for (const a of [1, 2, 7, 8, 32, 33, 95]) for (const b of [1, 2, 7, 8, 32, 33, 95]) if (a !== b) { const d = whyAt({ made: m, k: 'answers', before: { answers: a, change: {} }, now: { answers: b, change: {} } }); if (d) [...d.says, d.all.replace('. Before', ', before'), d.strip].forEach(s => look(s, `${x.id}, answers ${a} to ${b}`)); }

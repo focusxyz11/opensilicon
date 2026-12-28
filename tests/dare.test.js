@@ -86,3 +86,9 @@ test('beside itself only, today\'s machine and what a hand made of it are lines 
       const d = dareAt({ id, made: 0, now, was, moved, by: ['mind', 'package'].slice(0, Object.keys(moved).length), won: [] }); if (d && !d.met) assert.ok(d.goal <= full, `${where}: the mark at ${d.goal / full}`); }
   }
 });
+
+test('a voltage that lets the machine slow down, fail and stop is called worse all the way', () => {
+  const was = waitAt(1, 0), said = v => dareAt({ id: 'speed', made: 0, now: waitAt(1, 0, { supply: v }), was, moved: { supply: v }, by: ['switch'], won: [], before: was }).text;
+  for (const v of [0.8, 0.65, 0.6, 0.47]) assert.equal(said(v), word('lab.dare.worse', { was: '32' }), `${v} V`);
+  const none = { ...waitAt(1, 0, { supply: 0.5 }), none: true }; assert.equal(dareAt({ id: 'speed', made: 0, now: none, was, moved: { supply: 0.5 }, by: ['switch'], won: [], before: was }).text, word('lab.dare.worse', { was: '32' }));
+});
