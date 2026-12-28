@@ -192,12 +192,10 @@ export default {
     larger: { name: 'Larger than life', question: 'How does it work?' },
     idea: { name: 'Idea', question: 'Why must it be so?' }
   },
-  ways: { about: 'Three ways to read the layers, and what they raise', works: 'As it works', made: 'As it’s made', brain: 'In a brain', asks: 'Questions' },
-  all: {
-    about: 'All the big questions, and where in the machine they live', back: 'All seventeen', meets: 'It runs into',
-    turn: 'Turn it over', turnBack: 'Turn it back', widen: 'Open it wide', fold: 'Fold it back', four: 'All four worlds', lay: 'Lay out all seventeen', unlay: 'Back to the machine', before: 'The card before', after: 'The next card',
-    hand: 'In your hand', drawn: '≈ drawn, to compare', lives: 'It lives in', stuck: 'Somebody was once stuck on', two: 'It runs into these two.', move: 'Move its picture', asks: 'The {layer} asks', into: 'Go into the {layer}'
-  },
+  ways: { about: 'Which machine, and three ways to look at it', works: 'How it works', made: 'How it’s made', asks: 'What’s still open', brain: 'With parts of a brain', brainLine: 'two parts borrowed from nature', today: 'as it is sold now', which: 'Another machine', look: 'Look', read: 'Read', form: 'As a picture, or in words' },
+  open: { about: 'What nobody knows yet, on the stack', name: 'What nobody knows yet', lead: 'Each question stands where it bites first. Choose one to see where else it reaches.', go: 'Open it', here: 'Still open at the {layer}', stuck: 'Somebody was once stuck on' },
+  read: { hard: 'Why it is hard', lives: 'Where it is met:', machines: 'What the machines do about it', stuck: 'Who was once stuck on it', from: 'Where this comes from' },
+  all: { drawn: '≈ drawn, to compare' },
   follow: {
     heat: { start: 'Follow the heat', stop: 'Let it go', now: 'following the heat', least: 'little', most: 'most' }
   },

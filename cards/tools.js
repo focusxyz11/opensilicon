@@ -6,7 +6,7 @@
      hand      the question as a thing one can hold. chip, ai, beyond: the same question in a chip, in AI and far from chips, as its words say it (words/en/questions.js)
                each: h => (u, t, dt) => {…}: build it once with h, then set it for the hand u, 0 to 1, at the time t. It stands on the ground, within 22 of its middle
      works     what is truly worked out, by scene: u => ({ name: number }), by an engine; its names are the card's `reads` (words/en/cards.js). A scene that is not in
-               `works` is drawn to compare with, and says so on the page (kit/deck.js) */
+               `works` is drawn to compare with, and says so on the page (kit/worlds.js) */
 
 export const TAU = Math.PI * 2, S = Math.sin, C = Math.cos;
 export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };

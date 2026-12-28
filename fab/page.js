@@ -69,7 +69,7 @@ export function createPage(host, { say, still, onOpen, onThing, onAsk }) {
   page.append(el('footer', 'page-end'));
   const size = button('text-size', 'Aa', () => { const s = shown(), off = s.e.offsetTop - page.scrollTop; visit.size = (visit.size + 1) % SIZES.length; sized(); page.scrollTop = s.e.offsetTop - off; save({ ...load(), size: visit.size }); });
   size.setAttribute('aria-label', word('lab.page.size'));
-  tools.append(button('look', word('lab.page.look'), () => setOpen(false)), button('to-contents', word('lab.page.contents'), () => page.scrollTo({ top: 0, behavior: 'auto' })), size);
+  tools.append(button('to-contents', word('lab.page.contents'), () => page.scrollTo({ top: 0, behavior: 'auto' })), size);
   const sized = () => page.style.setProperty('--reading', `${SIZES[visit.size] ?? SIZES[0]}px`);
   sized();
   host.append(page, tools);

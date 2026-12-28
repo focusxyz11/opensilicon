@@ -147,8 +147,7 @@ const restOf = k => (lies(k) || away(k) ? (small() ? -0.7 : 2 * 344 / W - 1) : 0
 const stands = () => { const n = V('turned') > 0.5 ? is_ : was_; return stacks[n] ? n : 1; }, at = s => stacks[s ? stands() : 0];
 
 let W = 1, H = 1;
-let tabsEnd = 0;
-const resize = () => { tabsEnd = 0; stage.resize(); W = world.clientWidth; H = world.clientHeight; floor = 0; };
+const resize = () => { stage.resize(); W = world.clientWidth; H = world.clientHeight; floor = 0; };
 resize(); addEventListener('resize', resize);
 const small = () => W <= 900, midOf = o => (small() ? W / 2 : mix(W * 0.385, W / 2, o)), wideOf = () => Math.min(H / 1.12, W / 1.624);
 /* where the line stands: at the whole it keeps off the names and off the column beside the pile */
@@ -356,7 +355,7 @@ function letGo(over_) {
 function draw(dt) {
   const open = V('open'), deep = V('deep'), low = Math.floor(deep), f = deep - low, e = smooth(0, 1, open), x = seamAt(), cut = x / W, base = caption.getBoundingClientRect().top;
   floor = floor ? floor + (base - floor) * (still() ? 1 : 1 - Math.exp(-dt / 0.14)) : base;
-  const top = small() ? (need.taken && comes() ? 176 : 118) : need.taken && comes() ? 140 : 96, pile = small() ? [94, 104, W - (comes() ? 30 : 8), floor - 8] : [midOf(0) - W * 0.24, 48, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40, top + 20, W - 6, floor - 10] : [205, top, W - 205, floor - 14], r = pile.map((v, k) => mix(v, plate[k], e));
+  const top = small() ? (need.taken && comes() ? 176 : 118) : need.taken && comes() ? 140 : 96, pile = small() ? [94, 104, W - (comes() ? 30 : 8), floor - 8] : [midOf(0) - W * 0.24, 104, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40, top + 20, W - 6, floor - 10] : [205, top, W - 205, floor - 14], r = pile.map((v, k) => mix(v, plate[k], e));
   kit.applyStyle(paper, 0); stage.setStyle(paper); kit.heat.value = 0; kit.bevel.value = 0.22;
   /* at the whole one layer moves at a time, and the column tells of it */
   const cur = open < 0.5 ? over ?? Math.floor(t / 4.2) % COUNT : null, state = { still: still(), pace: LAYERS.map((_, k) => (open > 0.5 ? (k === low || k === low + Math.ceil(f) ? 1 : 0) : k === cur ? 0.7 : 0)), linked: null, of: [NONE], far: V('far'), fit: V('gate'), veins: V('veins'), open: e }, fit = V('turned'), old = stacks[was_] ?? stacks[1], other = stacks[is_] ?? stacks[1], is = result();
@@ -397,9 +396,9 @@ function draw(dt) {
   const said = V('open') === 1 && f > 0 ? smooth(0.12, 0, Math.min(f, 1 - f)) : clamp(Math.abs(2 * open - 1) * 1.7 - 0.7, 0, 1);
   seam.style.transform = `translateX(${x.toFixed(1)}px)`; seam.classList.toggle('low', !small() && x < 330); seam.style.visibility = stacks[0] ? '' : 'hidden'; seam.setAttribute('aria-valuenow', Math.round(cut * 100));
   frame.style.setProperty('--foot', `${Math.max(0, H - floor + 14).toFixed(0)}px`); frame.style.setProperty('--said', said.toFixed(3)); frame.style.setProperty('--mid', `${midOf(0).toFixed(0)}px`);
-  const edge = small() ? [60, 120] : [170, 290], ways_ = small() ? 0 : 270, right_ = small() ? [150, 180] : edge, tabs = small() ? 0 : (tabsEnd ||= document.querySelector('.ways').getBoundingClientRect().right);   // a name has room beside the line, and never lies on the ways at the top
+  const edge = small() ? [60, 120] : [170, 290], right_ = small() ? [150, 180] : edge;   // a name has room beside the line
   heads[0].root.style.right = `${(W - x + 30).toFixed(1)}px`; heads[1].root.style.left = `${(x + 30).toFixed(1)}px`;
-  heads[0].root.style.opacity = (smooth(edge[0] + ways_, edge[1] + ways_, x) * said * (stacks[0] ? 1 : 0)).toFixed(2); heads[1].root.style.opacity = (smooth(right_[0], right_[1], W - x) * (tabs ? smooth(tabs - 20, tabs + 10, x) : 1) * said).toFixed(2);
+  heads[0].root.style.opacity = (smooth(edge[0], edge[1], x) * said * (stacks[0] ? 1 : 0)).toFixed(2); heads[1].root.style.opacity = (smooth(right_[0], right_[1], W - x) * said).toFixed(2);
   put(link, 'textContent', f > 0 && open === 1 ? say(`layers.${LAYERS[low].id}.down`) : ''); link.style.opacity = (smooth(0.1, 0.32, f) * smooth(0.95, 0.78, f)).toFixed(2);
   const column = ends && !small() ? Math.max(...LAYERS.map((_, k) => stage.project(...stacks[1].edgeOf(k))?.[0] ?? 0)) + (comes() ? 92 : 54) : null, whole = open < 0.5;
   if (whole) { columnAt = column; if (ends && !small()) leftAt = Math.max(...ends.map(q => q[0][0])) + 6; }

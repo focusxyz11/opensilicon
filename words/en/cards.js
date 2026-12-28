@@ -1,4 +1,4 @@
-/* The cards of the big questions, in English (kit/deck.js, cards/). For each: do, what the hand does with its thing; low, mid, high, what is said of it as the hand goes on;
+/* The cards of the big questions, in English (kit/worlds.js, cards/). For each: do, what the hand does with its thing; low, mid, high, what is said of it as the hand goes on;
    chip, ai, beyond, the name of the same question's picture in a chip, in AI and far from chips; reads, what the numbers under a picture are that is worked out, against, what they are measured by, and guess, what in it is ours; what is told under these three stands with the question itself, words/en/questions.js. No answer stands here. */
 
 export default {

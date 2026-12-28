@@ -1,14 +1,13 @@
-/* All the big questions beside the stack (lab/seventeen.js, kit/deck.js): the order they lie in, what each of them lights,
-   its card, and the way in, on and back. The last test needs a browser; where there is none it is skipped */
+/* What is still open (lab/seventeen.js, kit/open.js, kit/worlds.js): where each big question stands, what it lights and reaches, its thing in four worlds,
+   and the way in, on and back. The last tests need a browser; where there is none they are skipped */
 
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { QUESTIONS, LAYERS, has } from '../lab/atlas.js';
-import { CHAIN, LIT, besides } from '../lab/seventeen.js';
+import { HOME, LIT, homeOf, livesIn, stuckOn } from '../lab/seventeen.js';
 import { raisedBy } from '../lab/things.js';
 import { stuckAt } from '../lab/stuck.js';
 import { part, word } from '../words/index.js';
-import { stuckOn, livesIn } from '../kit/deck.js';
 import { CARDS } from '../cards/index.js';
 import cardWords from '../words/en/cards.js';
 import { runEngine } from '../engines/contract.js';
@@ -21,19 +20,17 @@ import { LIGHT } from '../engines/rebound.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
 
-const meets = (a, b) => QUESTIONS.find(q => q.id === a).meets.includes(b) || QUESTIONS.find(q => q.id === b).meets.includes(a);
+const IDS = QUESTIONS.map(q => q.id);
 
-test('every question is there once, in a few words of its own, and runs into the next, round to the first', () => {
-  assert.deepEqual([...CHAIN].sort(), QUESTIONS.map(q => q.id).sort());
-  CHAIN.forEach((id, i) => assert.ok(meets(id, CHAIN[(i + 1) % CHAIN.length]), `${id} does not run into ${CHAIN[(i + 1) % CHAIN.length]}`));
-  const short = CHAIN.map(id => word(`questions.${id}.short`));
-  assert.equal(new Set(short).size, short.length);
-  for (const s of short) assert.ok(s.split(' ').length <= 4 && !s.includes('?'), s);
-  assert.deepEqual(besides(CHAIN[0]), [CHAIN.at(-1), CHAIN[1]]);
+test('every question stands at one layer that it reaches, in a few words of its own, and every layer has one', () => {
+  assert.deepEqual(Object.keys(HOME).sort(), [...IDS].sort());
+  for (const id of IDS) assert.ok(livesIn(id).includes(LAYERS.findIndex(l => l.id === HOME[id])), `${id} does not reach ${HOME[id]}`);
+  LAYERS.forEach((l, i) => { assert.ok(homeOf(i).length >= 1 && homeOf(i).length <= 4, l.id); assert.ok(stuckOn(i).length, `nobody was stuck at ${l.id}`); });
+  const short = IDS.map(id => word(`questions.${id}.short`)); assert.equal(new Set(short).size, short.length); for (const s of short) assert.ok(s.split(' ').length <= 4 && !s.includes('?'), s);
 });
 
 test('each lights one to three layers, from the top down, every piece has its name, and leads to a thing that raises it', () => {
-  assert.deepEqual(Object.keys(LIT).sort(), [...CHAIN].sort());
+  assert.deepEqual(Object.keys(LIT).sort(), [...IDS].sort());
   for (const [id, all] of Object.entries(LIT)) {
     assert.ok(all.length >= 1 && all.length <= 3, id);
     const at = all.map(([l]) => LAYERS.findIndex(p => p.id === l));
@@ -44,8 +41,8 @@ test('each lights one to three layers, from the top down, every piece has its na
 });
 
 test('every question has a card: its thing in four worlds, its words, and somewhere to live', () => {
-  assert.deepEqual(Object.keys(CARDS).sort(), [...CHAIN].sort()); assert.deepEqual(Object.keys(cardWords).sort(), [...CHAIN].sort());
-  for (const id of CHAIN) {
+  assert.deepEqual(Object.keys(CARDS).sort(), [...IDS].sort()); assert.deepEqual(Object.keys(cardWords).sort(), [...IDS].sort());
+  for (const id of IDS) {
     const c = CARDS[id], w = cardWords[id]; for (const k of ['hand', 'chip', 'ai', 'beyond']) assert.equal(typeof c[k], 'function', `${id} ${k}`);
     for (const k of ['do', 'low', 'mid', 'high', 'chip', 'ai', 'beyond']) assert.ok(w[k], `${id} ${k}`);
     assert.ok(livesIn(id).length, `${id} lives nowhere`);
@@ -103,56 +100,51 @@ test('where the machines stand on a question: worked out by the law of the stack
 const browser = await open().catch(() => null);
 after(() => browser?.close());
 
-test('a card by hand: turned over, opened wide with what is worked out in it, laid out with all others, and back step by step', { skip: browser ? false : 'no browser here' }, async () => {
-  const server = await serve(), page = await browser.newPage({ viewport: { width: 1000, height: 640 } }), errors = [];
+test('what is still open, by hand: every question stands beside its layer and says itself whole, the wheel stays with it, and each can be looked at and read', { skip: browser ? false : 'no browser here' }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 1200, height: 760 } }), errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  const until = (f, a) => page.waitForFunction(f, a, { timeout: 90000 }), at = hash => until(h => location.hash === h, hash), lit = id => until(id => { const a = window.__lab.all(); return a.lit === id && a.by === 1; }, id);
-  const press = what => page.evaluate(w => document.querySelector(w).click(), what), text = what => page.evaluate(w => document.querySelector(w).textContent, what), now = () => page.evaluate(() => window.__lab.deck.state());
+  const until = (f, a) => page.waitForFunction(f, a, { timeout: 90000 }), at = hash => until(h => location.hash === h, hash), press = what => page.evaluate(w => document.querySelector(w).click(), what);
   try {
-    await page.goto(`${server.url.split('#')[0]}?batch=1#stack`);
-    await until(() => window.__lab?.ready && window.__lab.frames > 5);
-    await press('.ways [data-way="asks"]'); await at('#questions'); await until(() => window.__lab.deck.ready());
-    /* each card says its question whole, and what it lights is on the plates and stays on the page */
-    const first = CHAIN.indexOf((await now()).held);
-    for (let k = 0; k < CHAIN.length; k++) {
-      const id = CHAIN[(first + k) % CHAIN.length]; if (k) await press('.deck .after'); await lit(id);
-      const [boxes, rounds] = await page.evaluate(() => window.__lab.followed());
-      assert.ok(boxes.length + rounds.length >= LIT[id].length, `${id} lights nothing`);
-      assert.ok([...boxes, ...rounds].every(b => b.every(Number.isFinite)), id);
-      assert.equal(await text('.deck .front h2'), word(`questions.${id}.ask`));
+    await page.goto(`${server.url.split('#')[0]}?batch=1#stack`); await until(() => window.__lab?.ready && window.__lab.frames > 5);
+    const stood = () => page.evaluate(() => [...document.querySelectorAll('.spine-name')].map(e => Math.round(e.getBoundingClientRect().top))); await until(() => window.__lab.dials.value('apart') === 1); await page.waitForTimeout(700); const before = await stood();
+    await press('.ways [data-way="asks"]'); await at('#questions'); await until(() => +document.querySelector('.opens').style.opacity === 1);
+    assert.deepEqual(await stood(), before, 'the machine stays where it is');
+    assert.equal(await page.evaluate(() => document.querySelectorAll('.open-name').length), IDS.length);
+    /* each says itself whole, and what it lights is on the plates and stays on the page */
+    for (const id of IDS) {
+      await page.evaluate(i => document.querySelector(`.open-name[data-id=${i}]`).focus(), id); await until(i => { const a = window.__lab.all(); return a.lit === i && a.by === 1; }, id);
+      const [boxes] = await page.evaluate(() => window.__lab.followed()); assert.ok(boxes.length >= LIT[id].length && boxes.every(b => b.every(Number.isFinite)), `${id} lights nothing`);
+      assert.equal(await page.textContent('.open-foot h2'), word(`questions.${id}.ask`)); assert.equal(await page.evaluate(() => document.querySelectorAll('.opens circle').length), livesIn(id).length, id);
+      assert.ok(await page.evaluate(i => { const r = document.querySelector(`.open-name[data-id=${i}]`).getBoundingClientRect(), f = document.querySelector('.open-foot').getBoundingClientRect(); return r.right < innerWidth && f.bottom < innerHeight; }, id), `${id} runs off the page`);
     }
-    /* over, wide, and in the wide one the same hand moves all four */
-    await page.evaluate(() => window.__lab.deck.be('geometry')); await lit('geometry');
-    await press('.front .deck-ways button'); assert.equal((await now()).over, true);
-    for (const k of ['chip', 'ai', 'beyond', 'open']) assert.ok((await text('.deck-told')).includes(word(`questions.geometry.${k}`)), k);
-    await press('.back .deck-ways button:last-child'); await until(() => window.__lab.deck.state().open === 1);
-    await page.evaluate(() => window.__lab.deck.pull(1)); await until(() => document.querySelector('.world em').textContent.startsWith('2.2'));
-    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.world em')].map(e => e.className)), ['known', 'known', '', '']);
-    /* the four machines at the same place, one of them closer, and a step back each time */
-    await press('.deck-hand .deck-fold'); await until(w => document.querySelector('.world small').textContent === w, word('cards.geometry.sides.hand.name')); await page.evaluate(() => window.__lab.deck.pull(1)); await until(() => document.querySelector('.deck-wide .deck-hand > span').textContent.endsWith('95'));
-    await page.keyboard.press('ArrowRight'); assert.deepEqual([(await now()).sided, (await now()).closer], [true, 0]); await page.keyboard.press('Escape'); assert.deepEqual([(await now()).sided, (await now()).closer], [true, null]);
-    await page.keyboard.press('Escape'); await until(() => !window.__lab.deck.state().sided); assert.equal((await now()).open, 1, 'still open');
-    await page.keyboard.press('Escape'); await until(() => window.__lab.deck.state().open === 0);
-    /* a layer asks what somebody was once stuck on there, and leads to the card of the big question behind it */
-    await page.evaluate(() => window.__lab.deck.be('layer', 3)); await until(() => document.querySelector('.deck-card').classList.contains('asks'));
-    assert.equal(await page.evaluate(() => document.querySelectorAll('.deck-layer .one').length), stuckOn(3).length);
-    await press('.deck-layer .one div button'); await lit(stuckOn(3)[0].q[0]);
-    /* all of them on the table, and one taken from it */
-    await press('.deck-all'); await until(n => document.querySelectorAll('.deck-wall .mini').length === n, CHAIN.length); await page.evaluate(() => document.querySelectorAll('.deck-wall .mini')[1].click()); await lit(CHAIN[1]);
-    assert.equal((await now()).laid, false);
-    /* into its picture, and back to its card */
-    await page.evaluate(() => window.__lab.deck.be(window.__lab.deck.state().held, 'back')); await until(() => window.__lab.deck.state().over); await press('.deck-told .next .to'); await at(`#ask-${CHAIN[1]}`);
-    await until(() => window.__lab.question.open() && window.__lab.dials.value('ask') === 1); assert.equal(await page.evaluate(() => window.__lab.dials.value('up')), 1, 'the stack is still there');
-    await press('.ask-back'); await at('#questions'); await lit(CHAIN[1]);
-    await until(() => window.__lab.dials.value('ask') === 0); assert.equal((await now()).over, true, 'as it was left');
-    while (await page.evaluate(() => location.hash) !== '#stack') { const was = JSON.stringify(await now()); await page.keyboard.press('Escape'); await until(w => location.hash === '#stack' || JSON.stringify(window.__lab.deck.state()) !== w, was); }
-    /* the name of a lit piece leads to the thing itself */
-    await page.goto(`${server.url.split('#')[0]}?batch=1#questions`); await page.reload();
-    await until(() => window.__lab?.ready && window.__lab.all().by === 1 && document.querySelector('[data-id^="lit-"]'));
-    const id = await page.evaluate(() => window.__lab.all().lit), to = LIT[id][0][2];
-    await page.evaluate(l => document.querySelector(`[data-id="lit-${l}"]`).click(), LIT[id][0][0]);
-    await at(`#${to.replace('/', '-')}`);
-    assert.equal(await page.evaluate(() => window.__lab.all().all), null);
+    /* the wheel goes on to a layer, and stays with what is open */
+    await page.mouse.move(420, 300); await page.mouse.wheel(0, 200); await at('#questions-mind'); await until(() => document.querySelector('.open-foot h2').textContent.includes('Mind')); assert.equal(await page.evaluate(() => document.querySelectorAll('.open-small button').length), stuckOn(0).length);
+    assert.equal(await page.evaluate(() => document.querySelector('.ways [data-way=asks]').getAttribute('aria-current')), 'page');
+    /* a small one leads to its thing, and Back to where one was */
+    await press('.open-small button'); await until(() => window.__lab.close() && window.__lab.dials.value('near') === 1); await until(t => document.querySelector('.closer h2.stuck')?.textContent === t, word(`stuck.${stuckOn(0)[0].id}.ask`));
+    await page.goBack(); await at('#questions-mind'); await until(() => window.__lab.dials.value('near') === 0);
+    /* the first way is the same layer as it works */
+    await press('.ways [data-way="works"]'); await at('#mind-stack'); await page.goBack(); await at('#questions-mind');
+    /* a big one opens, is read, and leads out again: to where it is met, and Back is the page that was read */
+    await press('.open-big button'); await until(() => window.__lab.question.open() && window.__lab.dials.value('ask') === 1); const id = await page.evaluate(() => window.__lab.question.now());
+    await press('.form .read'); await at(`#ask-${id}-read`); await until(() => document.querySelector('.worlds h1')); assert.equal(await page.textContent('.worlds h1'), word(`questions.${id}.ask`));
+    await press('.worlds-ways button'); await until(() => !window.__lab.question.now() && window.__lab.dials.value('ask') === 0); await page.goBack(); await at(`#ask-${id}-read`);
+    /* and a layer in the list at the left leads out of it too */
+    await page.evaluate(() => document.querySelectorAll('.spine-name')[2].click()); await until(() => !window.__lab.question.now() && /package/.test(location.hash));
     assert.deepEqual(errors, []);
+  } finally { await page.close(); server.close(); }
+});
+
+test('the page of every question: its thing changes with what is read, one hand moves it, its numbers go with it, and it stands still by itself', { skip: browser ? false : 'no browser here' }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 1200, height: 760 } }), errors = []; page.on('pageerror', e => errors.push(e.message));
+  const until = (f, a) => page.waitForFunction(f, a, { timeout: 90000 });
+  try {
+    await page.goto(`${server.url.split('#')[0]}?batch=1#ask-geometry-read`); await until(() => window.__lab?.ready && window.__lab.question.worlds.now().ready && window.__lab.dials.value('ask') === 1);
+    const now = () => page.evaluate(() => window.__lab.question.worlds.now()), to = scene => page.evaluate(s => { const p = document.querySelector('.ask-page'), e = p.querySelector(`section[data-scene=${s}]`); p.scrollTop += e.getBoundingClientRect().top - p.getBoundingClientRect().top - p.clientHeight * 0.38; }, scene);
+    for (const s of ['chip', 'ai', 'beyond', 'sides']) { await to(s); await until(k => window.__lab.question.worlds.now().scene === k, s); }
+    const says = await page.textContent('.worlds-side .now'); await page.evaluate(() => { const p = document.querySelector('.worlds-hand input'); p.value = 1000; p.dispatchEvent(new Event('input')); }); await until(t => document.querySelector('.worlds-side .now').textContent !== t, says); await until(() => window.__lab.question.worlds.now().u > 0.99);
+    const text = await page.innerText('.worlds'); for (const w of ['≈ 35', '≈ 120', '0.73', 'Bassett']) assert.ok(text.includes(w), w); assert.doesNotMatch(text, /[{}]|undefined|NaN/);
+    for (const id of IDS) { await page.evaluate(i => window.__lab.question.show(i), id); await until(i => window.__lab.question.worlds.now().id === i && document.querySelector('.worlds-hand span').textContent, id); const t = await page.innerText('.worlds'); assert.doesNotMatch(t, /[{}]|undefined|NaN/, id); assert.ok(t.split(/\s+/).length > 200, `${id} has little to say`); }
+    assert.equal((await now()).scene, 'hand'); assert.deepEqual(errors, []);
   } finally { await page.close(); server.close(); }
 });

@@ -26,7 +26,7 @@ test('on a phone a finger that goes up or down over the words goes to the layer 
     };
     const half = await swipe(0, -95); assert.ok(half.deep > 3.4 && half.deep < 3.6, `half way it is ${half.deep}`); assert.equal(half.turn, 0); assert.equal(half.hash, '#blocks-stack');
     assert.equal((await swipe(0, -12)).hash, '#blocks-stack', 'a finger that hardly moved means nothing'); assert.equal((await swipe(0, -430)).hash, '#gate-stack', 'one layer, however far'); assert.equal((await swipe(0, 90)).hash, '#blocks-stack');
-    assert.equal((await swipe(0, -90, '.caption .read-on')).hash, '#gate-stack', 'it may begin on a word that can be tapped'); assert.equal((await swipe(0, 90, '.caption .read-on')).hash, '#blocks-stack');
+    assert.equal((await swipe(0, -90, '.caption .there, .caption .other, .caption button')).hash, '#gate-stack', 'it may begin on a word that can be tapped'); assert.equal((await swipe(0, 90, '.caption .there, .caption .other, .caption button')).hash, '#blocks-stack');
     const side = await swipe(90, 8); assert.equal(side.hash, '#blocks-stack'); assert.ok(Math.abs(side.turn) > 0.2);
     /* inside a layer, where no way between two can be seen, and out at the top and in again */
     await page.evaluate(() => window.__lab.be('gate/real')); await frames(30); assert.equal((await swipe(0, -90)).hash, '#switch-real');

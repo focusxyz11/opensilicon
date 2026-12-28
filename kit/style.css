@@ -35,13 +35,13 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 .keeps { display: none; position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; width: max-content; max-width: min(62ch, 100%); padding: 9px 14px 10px; border-radius: 8px; background: var(--paper); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent), 0 10px 30px color-mix(in srgb, var(--ink) 16%, transparent); font-size: 13.5px; line-height: 1.45; text-wrap: balance; }
 .keeps.on { display: block; } body:has(.keeps.on) .grip { opacity: 0 !important; pointer-events: none !important; }   /* it lies over the picture, and no knob on it */
 /* what to do from here: read on, or take something along */
-.acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 26px; margin-top: 3px; }
+.acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 26px; margin-top: 3px; min-height: 33px; }   /* its room stays, whether there is something to do or not: the picture stands on it */
 .follow { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--heat); cursor: pointer; border-radius: 4px; }
 .follow:hover { text-decoration: underline; text-underline-offset: 3px; }
 .level-line.new span { color: var(--accent-ink); font-weight: 600; }
 .level-line.followed span { color: var(--heat); font-weight: 600; }
-.read-on, .step, .other, .look, .to-contents, .share { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
-.read-on:hover, .other:hover, .look:hover, .to-contents:hover, .share:hover { text-decoration: underline; text-underline-offset: 3px; }
+.step, .other, .look, .to-contents, .share { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
+..other:hover, .look:hover, .to-contents:hover, .share:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .clock { width: fit-content; margin: 0 auto 8px; border-radius: 2px; background: color-mix(in srgb, var(--paper) 88%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--paper) 88%, transparent); font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; }   /* on paper of its own: the picture may come down that far */
 .clock i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--accent); transition: background 0.1s; }
@@ -117,7 +117,7 @@ body.reading .page > .crossing { pointer-events: none; }
 .page .page-did .strip .bit { display: block; padding: 0; text-align: center; color: var(--ink); font: 500 13px/24px Inter, system-ui, sans-serif; } .page .page-did .strip .bit:hover { text-decoration: none; } .page-did { margin-bottom: 1.2em; } .page .back { padding: 0.1em 0; font-weight: 500; } .page .page-lead + .back { margin: -0.5em 0 1em; } .page .chapter .still-yours { margin-top: 0.7em; font-size: 0.88em; color: var(--quiet); } .still-yours[hidden] { display: none; } .tight { white-space: nowrap; } .page .page-did .all { margin: 0 0 0.45em; }
 .strip[hidden], .did .before[hidden], .page .back[hidden] { display: none; }
 /* the way back and the size of the words, on the same sheet: the words go under it, they do not fade */
-.page-tools { position: absolute; left: 0; right: 14px; top: 0; height: 62px; padding: 0 30px 0 max(56px, calc(50% - 640px)); background: var(--sheet); display: flex; gap: 26px; align-items: center; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; }
+.page-tools { position: absolute; left: 0; right: 14px; top: 0; height: 62px; padding: 0 218px 0 0; background: var(--sheet); display: flex; gap: 22px; align-items: center; justify-content: flex-end; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; }
 body.reading .page-tools { visibility: visible; }
 .text-size { appearance: none; border: 0; background: none; padding: 6px 4px; font: 600 16px Inter, system-ui, sans-serif; color: var(--ink); cursor: pointer; border-radius: 4px; }
 .n { display: inline-block; line-height: 1.3; color: var(--accent-ink); border-bottom: 1.5px dashed var(--accent); cursor: ew-resize; font-weight: 600; font-variant-numeric: tabular-nums; user-select: none; touch-action: pan-y; white-space: nowrap; }
@@ -129,7 +129,7 @@ body.reading .page-tools { visibility: visible; }
 #frame .page * { pointer-events: auto; }
 #frame .page .crossing { pointer-events: none; }
 body:not(.reading) #frame .page * { pointer-events: none; }
-.read-on:focus-visible, .share:focus-visible, .step:focus-visible, .other:focus-visible, .look:focus-visible, .to-contents:focus-visible, .follow:focus-visible, .text-size:focus-visible, .page button:focus-visible, .find > button:focus-visible, .n:focus-visible, .ref:focus-visible, .best:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.share:focus-visible, .step:focus-visible, .other:focus-visible, .look:focus-visible, .to-contents:focus-visible, .follow:focus-visible, .text-size:focus-visible, .page button:focus-visible, .find > button:focus-visible, .n:focus-visible, .ref:focus-visible, .best:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 /* where today's machine is held up, and a way there. What holds it up can be thought away: then nothing here is real, and says so */
 .why { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; border-radius: 3px; text-decoration: underline dotted 1px color-mix(in srgb, var(--ink) 45%, transparent); text-underline-offset: 4px; position: relative; }
@@ -243,15 +243,15 @@ body:not(.fab) .spine-take:not(.tells) span { opacity: 0 !important; }
 .spine-home:hover { text-decoration: underline; text-underline-offset: 3px; }
 .spine button:focus-visible, .there:focus-visible, .big-ask:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 /* a question is open: only its own page is there, and the picture small at its foot */
-.names, .find { opacity: calc(1 - 4.5 * var(--ask, 0)); }
-body.asking .big-ask, body.asked .names, body.asked .find, body.asked .foot, body.asked .foot *, body.asked .scale, body.asked .caption, body.asked .closer, body.asked .page, body.asked .page-tools, body.asked .spine { visibility: hidden !important; }
+.names { opacity: calc(1 - 4.5 * var(--ask, 0)); }
+body.asking .big-ask, body.asked .names, body.asked .foot, body.asked .foot *, body.asked .scale, body.asked .caption, body.asked .closer, body.asked .page, body.asked .page-tools { visibility: hidden !important; }
 
 /* the layer over this one, and the one under it, in the list; and on the way between them, what the one is in the other */
 body:not(.fab) .spine-name.up b::after, .step.up::after { content: ' ↑'; } body:not(.fab) .spine-name.down b::after, .step.down::after { content: ' ↓'; }
 .link { position: absolute; left: 50%; bottom: 190px; width: min(760px, calc(100% - 44px)); margin: 0; translate: -50% 0; text-align: center; font: 400 36px/1.15 'Instrument Serif', Georgia, serif; text-wrap: balance; pointer-events: none; }
 
 /* find: a line to type in, at the top right; a result is a place, and choosing it goes there */
-.find { position: absolute; right: 30px; top: 20px; width: 320px; text-align: right; }
+.find { position: absolute; right: 30px; top: 18px; z-index: 7; width: 320px; text-align: right; }
 .find > button { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--ink); cursor: pointer; border-radius: 4px; }
 .find input { width: 100%; padding: 9px 12px; border: 0; border-radius: 8px; background: color-mix(in srgb, var(--paper) 95%, transparent); font: 400 16px Inter, system-ui, sans-serif; color: var(--ink); }
 .find input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
@@ -261,14 +261,28 @@ body:not(.fab) .spine-name.up b::after, .step.up::after { content: ' ↑'; } bod
 .found button.at { background: color-mix(in srgb, var(--accent) 14%, transparent); }
 #frame .find * { pointer-events: auto; }
 
-/* the same layers, as they work and as they are made: two pages, one place to change between them */
-.ways { position: absolute; left: 36px; top: 22px; display: flex; gap: 20px; z-index: 1; transition: opacity 0.25s; }
-#frame .ways a { padding: 4px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); text-decoration: none; border-radius: 4px; }
-#frame .ways a:hover { text-decoration: underline; text-underline-offset: 3px; }
-#frame .ways a[aria-current] { color: var(--ink); box-shadow: 0 2px 0 var(--ink); cursor: default; text-decoration: none; }   /* one is there already: a click does nothing, and never reaches the picture behind it */
-#frame .ways a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-body:not(.stack) .ways a[data-way=brain]:not([aria-current]) { display: none; }   /* a brain has plates only: from inside a layer nothing leads there */
-body.reading .ways, body.asking .ways, body.asked .ways { opacity: 0; visibility: hidden; }
+/* the bar (kit/ways.js): which machine, three ways to look at it, and at the right in what form. It is there on every page, also over words */
+.ways { position: absolute; left: 36px; top: 15px; display: flex; align-items: center; gap: 22px; z-index: 7; transition: opacity 0.25s; }
+#frame .ways > a { padding: 5px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); text-decoration: none; border-radius: 4px; white-space: nowrap; }
+#frame .ways > a:hover { text-decoration: underline; text-underline-offset: 3px; }
+#frame .ways > a[aria-current] { color: var(--ink); box-shadow: 0 2px 0 var(--ink); border-radius: 0; cursor: default; text-decoration: none; }   /* one is there already: a click does nothing, and never reaches the picture behind it */
+#frame :is(.ways a, .which, .form button):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.which { appearance: none; border: 0; background: none; padding: 4px 0; font: 400 22px/1.2 'Instrument Serif', Georgia, serif; color: var(--ink); cursor: pointer; white-space: nowrap; border-radius: 4px; } .which::after { content: ''; display: inline-block; width: 6px; height: 6px; margin: 0 2px 4px 9px; border: solid var(--quiet); border-width: 0 1.6px 1.6px 0; rotate: 45deg; }
+.which-list { position: absolute; left: -16px; top: 44px; width: 312px; max-height: calc(100vh - 80px); overflow-y: auto; padding: 6px 16px; border-radius: 12px; background: #fffdf8; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent), 0 18px 50px color-mix(in srgb, var(--ink) 18%, transparent); } .which-list[hidden] { display: none; }
+#frame .which-list a { display: block; padding: 9px 0 10px; text-decoration: none; color: var(--ink); } #frame .which-list a + a { border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); } .which-list b { display: block; font: 400 21px/1.2 'Instrument Serif', Georgia, serif; } .which-list span { font: 400 13.5px/1.35 Inter, system-ui, sans-serif; color: var(--quiet); } #frame .which-list a:hover b, .which-list a[aria-current] b { color: var(--accent-ink); }
+.form { position: absolute; right: 84px; top: 18px; z-index: 7; display: flex; border: 1px solid var(--ink); border-radius: 8px; overflow: hidden; background: var(--paper); } .form[hidden] { display: none; } body:is(.fab, .brain) .form { right: 30px; }
+.form button { appearance: none; border: 0; background: none; padding: 5px 13px 6px; font: 600 14px Inter, system-ui, sans-serif; color: var(--ink); cursor: pointer; } .form button[aria-pressed=true] { background: var(--ink); color: var(--paper); cursor: default; }
+
+/* what is still open (kit/open.js): the names of the questions stand where the works of a layer stood, and what is said of them where its words stood */
+.opens { position: absolute; inset: 0; pointer-events: none; visibility: hidden; } #frame .opens:not([inert]) button { pointer-events: auto; }
+#frame .opens button { appearance: none; border: 0; background: none; padding: 0; margin: 0; color: var(--accent-ink); font: inherit; text-align: inherit; cursor: pointer; border-radius: 3px; } #frame .opens button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.open-row { position: absolute; left: 0; top: 0; display: flex; gap: 0 20px; white-space: nowrap; font: 400 clamp(19px, 1.72vw, 25px)/1.2 'Instrument Serif', Georgia, serif; } .open-row[hidden] { display: none; } .open-row > b { display: none; font-weight: 400; }
+#frame .open-row .open-name { padding: 5px 0; } .opens.holds .open-name { opacity: 0.45; } #frame .opens.holds .open-name.held { opacity: 1; color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
+.opens svg { pointer-events: none; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .opens path { fill: none; stroke: var(--accent); stroke-width: 1.5; } .opens circle { fill: var(--accent); }
+.open-foot { position: absolute; left: 50%; translate: -50% 0; width: min(900px, calc(100% - 44px)); text-align: center; } .open-foot p { margin: 6px 0 0; font-size: 16px; color: var(--quiet); text-wrap: balance; }
+.open-foot h2 { margin: 0; font: 400 40px/1.12 'Instrument Serif', Georgia, serif; text-wrap: balance; } .opens.holds .open-foot h2 { font-size: 34px; } .opens.holds .open-foot h2.long { font-size: 24px; line-height: 1.18; }
+#frame .opens .open-go { margin-top: 13px; padding: 9px 18px 10px; border-radius: 8px; background: var(--ink); color: var(--paper); font: 600 14px Inter, system-ui, sans-serif; }
+#frame .opens .open-big { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 26px; margin-top: 10px; font: 400 25px/1.25 'Instrument Serif', Georgia, serif; } .open-small { margin-top: 14px; display: grid; justify-items: center; gap: 5px; font-size: 16px; line-height: 1.4; } .open-small span { font-size: 14px; color: var(--quiet); } #frame .open-small button { text-align: center; } #frame .opens button:not(.open-name, .open-go):hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 
 /* beside the story of a thing the layers are their plates only, but for the one it lies at: the other names come when the hand or the keys are there */
 @media (min-width: 901px) { .spine :is(.spine-name b, .spine-home, .spine-held, .spine-across) { transition: opacity 0.25s; } body.near:not(.reading) .spine:not(:hover, :focus-within) :is(.spine-name:not([aria-current=true]) b, .spine-home, .spine-held, .spine-across) { opacity: 0 !important; } }
@@ -550,9 +564,8 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
 }
 
 @media (max-width: 900px) {
-  .find { right: 20px; top: 14px; width: 220px; }
-  .ways { left: 20px; top: 14px; gap: 14px; }
-  body:not(.whole):not(.fab) .ways { display: none; }   /* the way back to the whole stack stands there */
+  .find { right: 20px; top: 11px; width: 220px; }
+  body:not(.whole, .asked, .fab, .all) .ways, body.reading .ways { display: none; } body.all:not(.whole) .which, body.asked .spine { display: none; }   /* the way back to the whole stack stands there */
   .caption { bottom: calc(219px - var(--spare, 0px)); width: calc(100% - 40px); }
   .caption::before { inset: -40px -40px -240px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--sky) 94%, transparent) 40px); }
   body.stack .clock { display: none; }   /* nothing beats on a plate, so no room is kept for it */
@@ -614,7 +627,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .levels .stop:nth-child(3) { left: -8px; } .levels .stop:nth-child(4) { left: 4px; }   /* two names that stood so close that they were read as one: as much room between them as between the others */
   .control input[type=range] { display: block; height: 40px; margin: -4px 0 -4px; touch-action: none; }
   .caption :is(button, a) { touch-action: none; }   /* a finger that begins on it may swipe (kit/app.js) */
-  .find > button, #frame .ways a, .step, .trust, .there, .other, .read-on, .follow, .share, .judge { position: relative; } :is(.find > button, #frame .ways a, .spine-home)::before { content: ''; position: absolute; inset: -9px -8px -8px; } :is(.there, .other, .read-on, .follow, .share)::before { content: ''; position: absolute; inset: -9px -6px -6px; } :is(.step, .trust)::before { content: ''; position: absolute; inset: -11px -6px -2px; } .judge::before { content: ''; position: absolute; inset: -7px 0 -3px -30px; }
+  .find > button, #frame .ways a, .step, .trust, .there, .other, .follow, .share, .judge { position: relative; } :is(.find > button, #frame .ways a, .spine-home)::before { content: ''; position: absolute; inset: -9px -8px -8px; } :is(.there, .other, .follow, .share)::before { content: ''; position: absolute; inset: -9px -6px -6px; } :is(.step, .trust)::before { content: ''; position: absolute; inset: -11px -6px -2px; } .judge::before { content: ''; position: absolute; inset: -7px 0 -3px -30px; }
   .control { width: 100%; }
   /* reading on a narrow screen: the picture keeps the top of the page, the words the rest */
   .page { top: calc(36% + 44px); padding-top: 5vh; } body.reading .page, body.reading #frame .page .crossing { pointer-events: auto; }   /* nothing of the picture lies behind it here: a thumb scrolls it wherever it rests, between two chapters too */
@@ -622,8 +635,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .crossing { height: auto; margin: 9vh 0; }
   .page .between { position: static; margin: 0 auto; font-size: 1.9em; opacity: 1 !important; }
   body.reading .foot { display: none; }
-  .page-tools { left: 0; right: 0; top: 36%; height: 44px; padding: 0 22px; gap: 16px; }
-  body.reading .find { visibility: hidden; }
+  .page-tools { left: 0; right: 0; top: 36%; height: 44px; padding: 0 22px; gap: 16px; justify-content: flex-start; }
   .ask-inside h1, .ask-inside h1.long { width: calc(100% - 42px); font-size: 23px; } .ask-inside h1.long { font-size: 18px; }
   .ask-stands { font-size: 15px; }
   .ask-why { text-align: left; }
@@ -687,19 +699,24 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
 ::view-transition-new(.words) { animation-duration: 0.5s; animation-delay: 0.4s; animation-fill-mode: both; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 
-body.all :is(.caption, .foot, .spine-take, .link) { opacity: 0 !important; visibility: hidden; transition: opacity 0.3s, visibility 0s 0.3s; }
-/* a question that is opened from there stands beside the stack too, with the two that are next to it at its foot */
-.ask-sides { display: none; }
-body.beside .ask-page, body.beside .ask-foot { left: var(--col); right: 0; } body.beside .ask-page { top: 52px; }
-body.beside .ask-inside h1 { font-size: clamp(27px, min(2.8vw, 4.5vh), 40px); } body.beside .ask-inside h1.long { font-size: clamp(20px, min(1.9vw, 3vh), 27px); } body.beside .ask-stands { font-size: clamp(15px, 1.2vw, 17px); } body.beside .ask-reads { gap: clamp(18px, 2.4vw, 34px); } body.beside .ask-reads b { font-size: clamp(22px, 2vw, 28px); } body.beside .ask-dare { margin-top: 10px; } body.beside .ask-dare h2 { font-size: clamp(19px, 1.7vw, 24px); }
-body.beside .ask-inside .ask-why { grid-template-columns: 1fr; gap: 24px; width: min(620px, calc(100% - 44px)); }
-body.beside .ask-foot { grid-template-columns: auto minmax(0, 1fr) auto; padding: 0 28px; } body.beside .ask-foot .ask-back { grid-column: 1; grid-template-columns: auto; justify-self: start; } body.beside .ask-back i { display: none; }
-body.beside .ask-sides { display: flex; justify-content: center; align-items: baseline; gap: clamp(12px, 1.4vw, 20px); } .ask-sides span { font-size: 14px; color: var(--quiet); } #frame .ask-sides :is(span, button) { white-space: nowrap; } #frame .ask-sides button { font: 400 clamp(17px, 1.55vw, 22px)/1.2 'Instrument Serif', Georgia, serif; color: var(--ink); min-height: 40px; } #frame .ask-sides button:hover { color: var(--accent-ink); }
-.ask-sides.tight span, .ask-sides.tighter :is(span, button:first-of-type) { display: none; }   /* where the foot is too short for all of it (kit/question.js) */
+body.all :is(.caption, .foot, .spine-take, .link, .needs, .calls, .big-ask) { opacity: 0 !important; visibility: hidden; transition: opacity 0.3s, visibility 0s 0.3s; } body.all .spine-name.over b, body.asked .spine-name.over b { color: var(--accent-ink); }
+
+/* a question's page: the layers stay at the left, and the question has the rest. In words (kit/worlds.js) its thing stands beside what is told of it, on the question's own colour */
+.ask-page:not(.footed) { top: 62px; bottom: 0; } body:is(.asking, .asked) .opens { visibility: hidden !important; } .ask-page:not(.footed) .ask-foot, .ask-page:not(.reads) .worlds, .ask-page.reads .ask-inside { display: none; }
+.worlds { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: start; max-width: 1280px; margin: 0 auto; padding: 1vh 34px 22vh; text-align: left; font-size: 17px; line-height: 1.62; color: var(--print); opacity: var(--said-too, 0); user-select: text; -webkit-user-select: text; }
+.worlds h1 { margin: 0; font: 400 46px/1.08 'Instrument Serif', Georgia, serif; color: var(--ink); text-wrap: balance; } .worlds h1.long { font-size: 34px; line-height: 1.14; } .worlds h2 { margin: 1.5em 0 0.35em; padding-top: 0.6em; border-top: 1px solid var(--ink); font: 400 30px/1.12 'Instrument Serif', Georgia, serif; color: var(--ink); } .worlds h3 { margin: 1.1em 0 0; font: 600 16px/1.4 Inter, system-ui, sans-serif; color: var(--ink); } .worlds p { margin: 0 0 0.85em; text-wrap: pretty; }
+#frame .worlds button { appearance: none; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: var(--accent-ink); text-align: left; cursor: pointer; border-radius: 3px; } .worlds a { color: var(--accent-ink); } #frame .worlds button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.worlds-ways { display: flex; flex-wrap: wrap; gap: 2px 18px; } .worlds-ways span, .worlds-meets span, .worlds .now { color: var(--quiet); } .worlds .now { margin: 0; font-size: 15px; } .worlds-from { font-size: 14.5px; line-height: 1.55; color: var(--quiet); } .worlds-from a { margin-right: 12px; }
+#frame .worlds-stuck button { font: 400 23px/1.2 'Instrument Serif', Georgia, serif; } .worlds-stuck { margin-bottom: 1.1em; } .worlds-stuck p { margin: 2px 0 0; font-size: 16px; } .worlds .worlds-open { font: 400 27px/1.2 'Instrument Serif', Georgia, serif; color: var(--ink); text-wrap: balance; } #frame .worlds-meets button { display: block; margin: 5px 0; font: 400 20px/1.22 'Instrument Serif', Georgia, serif; }
+.worlds-fig { position: sticky; top: 8px; margin: 0; } .worlds-field { height: min(56vh, 520px); border-radius: 14px; overflow: hidden; } .worlds-fig.all .worlds-field { height: min(34vh, 300px); } .worlds-field canvas { display: block; width: 100%; height: 100%; }
+.worlds-fig figcaption { margin-top: 12px; font: 400 25px/1.15 'Instrument Serif', Georgia, serif; color: var(--ink); } .worlds-known { font-size: 14px; color: var(--quiet); } .worlds .worlds-known { margin: 3px 0 0; } .worlds-hand { display: flex; align-items: center; gap: 16px; margin-top: 12px; font: 600 14px Inter, system-ui, sans-serif; color: var(--ink); } .worlds-hand input { flex: 1; max-width: 300px; accent-color: var(--accent); } .worlds .worlds-says { min-height: 1.6em; margin: 6px 0 0; font-size: 15.5px; }
+@media (min-width: 901px) { .ask-page:not(.footed) { left: 172px; } body.asked .spine-home { visibility: visible; } }
 @media (max-width: 900px) {
-  .ways { left: 16px; gap: 11px; } #frame .ways a { font-size: 13px; }
+  .ask-page:not(.footed) { top: 84px; } .worlds-fig.all .worlds-field { height: 17vh; }
+  .worlds { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 20px 18vh; font-size: 16.5px; } .worlds-fig { order: -1; top: 0; z-index: 1; padding: 0 0 10px; background: var(--sheet); } .worlds-field { height: 27vh; } .worlds-fig figcaption { margin-top: 7px; font-size: 20px; } .worlds-hand { margin-top: 5px; } .worlds h1 { font-size: 34px; margin-top: 12px; } .worlds h1.long { font-size: 26px; } .worlds .worlds-says { min-height: 0; margin-top: 2px; font-size: 14.5px; }
+  .ways { left: 16px; top: 46px; gap: 16px; } .which { position: absolute; left: 0; top: -36px; font-size: 21px; } #frame .ways > a { font-size: 13.5px; } .form { right: 62px; top: 11px; } .form button { padding: 4px 10px 5px; font-size: 13.5px; } .which-list { left: -6px; top: 0; }
+  .opens.listed { overflow-y: auto; top: 44%; padding: 0 20px 20px; display: grid; align-content: start; } .opens.listed .open-row { position: relative; padding-left: 84px !important; display: flex; flex-wrap: wrap; gap: 0 14px; white-space: normal; font-size: 18.5px; padding: 3px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); } .opens.listed .open-row[hidden] { display: none; } .opens.listed .open-row > b { display: block; position: absolute; left: 0; color: var(--quiet); padding: 4px 0; } #frame .opens.listed .open-row .open-name { padding: 4px 0; } .opens.listed .open-foot { position: static; translate: none; width: 100%; order: -1; padding-bottom: 10px; } .open-foot h2, .opens.holds .open-foot h2 { font-size: 25px; } .opens.holds .open-foot h2.long { font-size: 18.5px; } .open-foot p { font-size: 14.5px; } #frame .opens.listed.at-layer { top: auto; bottom: 0; max-height: 46%; } #frame .opens.listed:not([inert]) { pointer-events: auto; }
 }
-@media (max-width: 370px) { body.all .ways { gap: 8px; } #frame .ways a { font-size: 12px; letter-spacing: -0.02em; } }
 /* a machine that is wrong only now and then: two numbers to choose, and what comes out of them beside it (kit/gauges.js) */
 .probe.pairs { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; align-items: start; column-gap: 26px; width: min(520px, 100%); margin: 10px auto 0; text-align: left; } .probe.pairs > * { grid-column: 2; justify-self: start; }
 .pairs > .gauges { grid-column: 1; grid-row: 1 / 5; display: grid; grid-template-columns: 18px auto; } .gauges-pad { grid-column: 2; display: grid; grid-template-columns: repeat(8, 19px); grid-auto-rows: 19px; cursor: pointer; pointer-events: auto; touch-action: none; border-radius: 3px; } .gauges-pad:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
@@ -711,6 +728,6 @@ body.beside .ask-sides { display: flex; justify-content: center; align-items: ba
 
 /* what somebody was once stuck on: a small question that stands at its thing, as large as it can be read, in the place of the name (lab/stuck.js) */
 .label.stuck { white-space: normal; width: max-content; max-width: 236px; padding: 5px 11px 7px; font: 400 21px/1.08 'Instrument Serif', Georgia, serif; color: var(--ink); text-align: center; text-wrap: balance; background: color-mix(in srgb, var(--paper) 94%, transparent); border-radius: 8px; pointer-events: auto; cursor: pointer; }
-.label.stuck:hover { background: var(--accent); color: #fff; } body.all .label.stuck { font-size: 17.5px; max-width: 200px; }
+.label.stuck:hover { background: var(--accent); color: #fff; } 
 .closer h2.stuck { font-size: 36px; line-height: 1.04; margin-bottom: 6px; } .closer .who { color: var(--quiet); font-size: 15px; margin-bottom: 14px; } .closer .who a { display: block; padding: 2px 0 0; font: 600 14px Inter, system-ui, sans-serif; } .closer h2.stuck ~ .do { margin: 14px 0 6px; }
-@media (max-width: 900px) { .label.stuck { font-size: 17px; max-width: 190px; padding: 4px 8px 5px; } body.all .label.stuck { font-size: 14.5px; max-width: 140px; } .closer h2.stuck { font-size: 27px; } }
+@media (max-width: 900px) { .label.stuck { font-size: 17px; max-width: 190px; padding: 4px 8px 5px; } .closer h2.stuck { font-size: 27px; } }

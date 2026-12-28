@@ -74,6 +74,8 @@ export function word(path, fill) {
   if (typeof s !== 'string') throw new RangeError(`no word at "${path}" (words/en/)`);
   return fill ? s.replace(/\{(\w+)\}/g, (all, k, at) => (k in fill ? opening(s.slice(0, at), fill[k]) : all)) : s;
 }
+/* what is told at more length of a big question, by the part of its page: paragraphs, one a line (lab/told.js) */
+export const moreOf = id => Object.fromEntries(Object.entries(now.questions[id].more ?? {}).map(([k, s]) => [k, s.split('\n')]));
 /* everything an address says: name, lead, body, turn, asks, keeps, guess, and its sources in words */
 export function wordsAt(address) { const a = find(address), w = now[a.place]; return { ...(a.machine !== 'today' ? (a.level === 'stack' ? now[a.machine].says[a.place] : now[a.machine].inside[a.place][a.level]) : (a.follow ? w.follow[a.follow] : w.levels)[a.level]), sources: a.from.map(k => now.lab.sources[k]) }; }
 /* the path to a machine's own words for something, or null where it has none and today's are said */

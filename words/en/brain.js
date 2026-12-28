@@ -186,8 +186,8 @@ export default {
   },
   layers: {
     whole: {
-      name: 'The same eight layers, in a brain',
-      lead: 'Nobody designed it, yet it has a part for every layer. Pull one over the line, or go into a layer.',
+      name: 'What could a machine borrow?',
+      lead: 'Nature drew no layers. But both have one problem, and some parts of a brain can be pulled over the line.',
       brain: 'A brain', machine: 'Today\'s machine',
       keeps: 'The colors mean the same on both sides: blue is at work, cream remembers, grey waits or only carries, orange is on its way, copper brings power. The two do different work, so they are not in the race.',
       guess: 'That a brain has these eight layers at all. They are ours: nature never drew them.'

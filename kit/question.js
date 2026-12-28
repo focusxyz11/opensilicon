@@ -1,25 +1,21 @@
-/* A big question, met. It opens out of the picture it stood over: its words stay and grow into the page's title, the layer
-   under them draws back to the foot, and between the two the question's own picture comes, moved by hand; a challenge its
-   engine judges, why it matters, and the ways on, to the places where it is felt and the questions it runs into. The
-   layer stays in sight, small and still, and is the way back: everything goes the same way in and out. Nothing here
+/* A big question, met. It opens out of the picture it stood over: its words stay and grow into the page's title, and under
+   it comes the question's own picture, moved by hand, with a challenge its engine judges. That is how it is looked at. The same
+   question can be read: all that is told of it, on a page of its own (kit/worlds.js). The layers stand at the left all the while,
+   those it reaches in blue, and are the way on; in the factory a small sight of the picture stays at the foot instead. Nothing here
    moves by itself, and nothing here answers it. How far it is open is a dial, like every way (kit/dials.js).
 
    A question's picture is questions/<id>.js: { engine, start, two, steps, better, input, read, draw }. It is drawn on
    the open sky, in the frame's own colours (pen, below); its words are words/en/questions.js. */
 
 import { again as last } from './visit.js';
-import { askedAt } from '../fab/things.js';
-import { QUESTIONS, find } from '../lab/atlas.js';
-import { besides } from '../lab/seventeen.js';
-import { raisedBy, splitThing } from '../lab/things.js';
 import { leaveAsItIs, wasLeft } from './hands.js';
-import { toMade } from './ways.js';
-import { part, word } from '../words/index.js';
+import { word } from '../words/index.js';
 import { runEngine } from '../engines/contract.js';
+import { createWorlds } from './worlds.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, ramp = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-/* where the layer stays in sight, [x0, y0, x1, y1] on a page W by H: at the foot, in the middle, right under the question */
+/* where the factory's picture stays in sight, [x0, y0, x1, y1] on a page W by H: at the foot, in the middle, right under the question */
 export function sightAt(W, H) { const h = W <= 900 ? 58 : clamp(H * 0.115, 60, 128), w = h * 2.2; return [(W - w) / 2, H - 14 - h, (W + w) / 2, H - 14]; }
 export const P = { ink: '#1f232b', quiet: '#7d8087', faint: '#b1ada3', accent: '#2f66d8', hot: '#cf4a16', warm: '#e3a24f' };
 
@@ -40,23 +36,26 @@ export function pen(c, W, H, B) {
   };
 }
 
-/* onPlace(address): go there, once this is closed; it is told while the question is still open. onBack(): back to where it was met. onAll(): to all of them, beside the stack. layer(): the place it stands over. visit: what the browser keeps; onKeep(): it changed. called(): what the way back is called, where that is not a layer of the lab */
-export function createQuestion(host, { onPlace, onBack, onAll = null, layer, visit, onKeep, still, called = null }) {
+/* onPlace(address): go there, once this is closed; it is told while the question is still open. onBack(): back to where it was met. onStuck(at): to what somebody was once stuck on, by its thing. layer(): the place it stands over. visit: what the browser keeps; onKeep(): it changed. called(): what the way back is called, where that is not a layer of the lab */
+export function createQuestion(host, { onPlace, onBack, onStuck = null, layer, visit, onKeep, still, called = null }) {
   const root = el('section', 'ask-page'), inside = el('div', 'ask-inside');
   root.tabIndex = -1;
   root.inert = true;
   root.append(inside);
   /* at the foot: the way back, which is the layer itself, and what lies under the picture, until it has been looked at */
-  const foot = el('div', 'ask-foot'), back = el('button', 'ask-back'), backTo = el('span'), more = el('button', 'ask-more', word('lab.question.why'));
+  const foot = el('div', 'ask-foot'), back = el('button', 'ask-back'), backTo = el('span'), more = el('button', 'ask-more', word('lab.ways.read'));
   back.type = more.type = 'button';
   back.append(backTo, el('i'));
   back.addEventListener('click', onBack);
-  more.addEventListener('click', () => inside.querySelector('.ask-why').scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' }));
+  more.addEventListener('click', () => read_(!reads_));
   const read = {};   // how far down each question was read
-  root.addEventListener('scroll', () => { if (built && built === now) read[built] = root.scrollTop; }, { passive: true });
-  root.addEventListener('scroll', () => more.classList.toggle('gone', root.scrollTop > 60), { passive: true });
-  const sides = el('div', 'ask-sides'); foot.append(back, sides, more);   // where it stands beside the stack: the two that are next to it
-  root.append(foot);
+  root.addEventListener('scroll', () => { if (reads_ && built && built === now) read[built] = root.scrollTop; }, { passive: true });
+  foot.append(back, more); root.classList.toggle('footed', !!called);
+  /* the same question in words */
+  const leave = () => { if (now) leaveAsItIs(now); onward = true; }, worlds = createWorlds({ still, onAsk: q => { if (now) leaveAsItIs(now); show(q); }, onPlace: (to, answers) => { leave(); onPlace(to, answers); show(null); }, onStuck: at => { leave(); if (onStuck) onStuck(at); else onPlace(at.replace('.', '/stack.')); show(null); }, lab: !called });
+  let reads_ = false;
+  function read_(on) { reads_ = !!on; root.classList.toggle('reads', reads_); more.textContent = word(`lab.ways.${reads_ ? 'look' : 'read'}`); if (now) { if (reads_) worlds.show(now); root.scrollTop = reads_ ? read[now] ?? 0 : 0; if (!reads_) requestAnimationFrame(() => draw()); } }
+  root.append(worlds.root, foot);
   host.append(root);
   visit.best ??= {};
   let now = null, built = null, card = null, u = 0, v = 0, canvas, title, reads, verdict, best, drag = false, turn = 0, again = 0;
@@ -90,7 +89,7 @@ export function createQuestion(host, { onPlace, onBack, onAll = null, layer, vis
   async function build(id) {
     const mod = (await import(`../questions/${id}.js`)).default;
     if (now !== id) return;
-    const readAt = wasLeft(id) ? read[id] ?? 0 : 0;
+    if (!wasLeft(id)) read[id] = 0; if (reads_) worlds.show(id);
     card = mod;
     [u, v = 0.5] = card.start;
     const say = k => word(`questions.${id}.${k}`), first = el('div', 'ask-first');
@@ -114,18 +113,9 @@ export function createQuestion(host, { onPlace, onBack, onAll = null, layer, vis
     });
     reads = el('div', 'ask-reads'); verdict = el('p', 'ask-verdict'); verdict.setAttribute('aria-live', 'polite'); best = el('p', 'ask-best');
     const dare = el('div', 'ask-dare'); dare.append(el('span', '', word('lab.question.dare')), el('h2', '', say('dare')), verdict, best);
-    const why = el('div', 'ask-why'); for (const k of ['chip', 'ai', 'beyond']) { const d = el('div'); d.append(el('h3', '', word(`lab.question.${k}`)), el('p', '', say(k))); why.append(d); }
-    const open = el('div', 'ask-open'); open.append(el('span', '', word('lab.question.open')), el('p', '', say('open')));
-    const ways = el('div', 'ask-ways'), felt = el('div'), meets = el('div'), b = (text, f) => { const x = el('button', '', text); x.type = 'button'; x.addEventListener('click', f); return x; };
-    felt.append(el('span', '', word('lab.question.met')), ...raisedBy(id).slice(0, 5).map(to => { const { address, id: thing } = splitThing(to), a = find(address), { name } = part(a.place, thing, {}, a.machine), at = word(`${a.place}.rail`); return b(name.includes('{') ? at : `${name}, ${at}`, () => { leaveAsItIs(id); onward = true; onPlace(to); show(null); }); }));   // right to the things that raise it, one at a place
-    if (!called && askedAt(id).length) felt.append(b(word('lab.question.made'), () => { location.href = toMade(askedAt(id)[0]); }));
-    meets.append(el('span', '', word('lab.question.meets')), ...QUESTIONS.find(q => q.id === id).meets.map(q => { const x = b('', () => { leaveAsItIs(id); show(q); }); x.append(el('i', '', word(`questions.${q}.ask`))); return x; }));
-    if (onAll) meets.append(b(word('lab.all.back'), onAll));
-    sides.replaceChildren(el('span', '', word('lab.all.meets')), ...besides(id).map(q => b(word(`questions.${q}.short`), () => { leaveAsItIs(id); show(q); }))); sit();
-    ways.append(felt, meets);
     first.append(title, el('p', 'ask-stands', say('stands')), canvas, el('p', 'ask-drag', say('drag')), reads, dare);   // one screen, whatever its size: the picture takes what the words leave
-    inside.replaceChildren(first, why, open, ways, el('p', 'ask-guess', word('lab.frame.guess', { what: say('guess') })));
-    root.scrollTop = readAt;
+    inside.replaceChildren(first);
+    root.scrollTop = reads_ ? read[id] : 0;
     built = id; way = null;
     root.style.setProperty('--bar', `${root.offsetWidth - root.clientWidth}px`);   // where the page has a bar to scroll by, that stays clear
     draw(); requestAnimationFrame(() => draw(true));   // once more when the words round the picture have taken their room
@@ -139,6 +129,7 @@ export function createQuestion(host, { onPlace, onBack, onAll = null, layer, vis
   }
   /* how far it is open, 0 to 1, on every frame. First and last there is the picture with its question over it, and nothing else */
   function at(p) {
+    if (reads_ && p === 1 && built) worlds.tick(root);
     if (p === was && (way || !built)) return;
     if (!p) { if (now) return; if (was) { root.classList.remove('on'); inside.replaceChildren(); if (over?.e.isConnected) over.e.closest('button')?.focus({ preventScroll: true }); } was = 0; built = null; way = null; return; }
     was = p;
@@ -162,19 +153,17 @@ export function createQuestion(host, { onPlace, onBack, onAll = null, layer, vis
     way = null;
     clearTimeout(turn);
     if (id) {
-      if (!before) { over = e ? { id, e } : null; const l = layer(); backTo.textContent = called ? called() : l === 'all' ? word('lab.all.back') : l === 'whole' ? word('lab.question.home') : word('lab.question.close', { layer: word(`${l}.rail`) }); }
+      if (!before) { over = e ? { id, e } : null; const l = layer(); backTo.textContent = called ? called() : l === 'whole' ? word('lab.question.home') : word('lab.question.close', { layer: word(`${l}.rail`) }); }
       visit.heard = last(visit.heard, id); onKeep();   // so that it does not stand over the next picture as well
       if (before && !still) { inside.classList.add('away'); turn = setTimeout(() => { build(id).then(() => inside.classList.remove('away')); }, 180); } else { inside.classList.remove('away'); build(id); }
       root.inert = false;
     } else root.inert = true;
   }
-  /* the two beside it, as far as there is room between the way back and the way on */
-  function sit() { for (const c of ['', 'tight', 'tighter']) { sides.className = `ask-sides ${c}`; const seen = [...sides.children].filter(e => e.offsetWidth); if (seen.reduce((w, e) => w + e.offsetWidth + 20, 0) <= sides.clientWidth + 20) return; } }
-  const fit = () => { sit(); const [x0, y0, x1] = sightAt(innerWidth, innerHeight); root.style.setProperty('--sight', `${(x1 - x0).toFixed(0)}px`); root.style.setProperty('--foot', `${(innerHeight - y0 + 10).toFixed(0)}px`); way = null; draw(); };
+  const fit = () => { const [x0, y0, x1] = sightAt(innerWidth, innerHeight); root.style.setProperty('--sight', `${(x1 - x0).toFixed(0)}px`); root.style.setProperty('--foot', `${(innerHeight - y0 + 10).toFixed(0)}px`); way = null; draw(); };
   addEventListener('resize', fit);
   fit();
   document.fonts?.ready.then(() => draw());
   /* a question that stands over the picture is fetched while it stands there, so that it opens at once */
   const ready = id => { if (id) import(`../questions/${id}.js`); };
-  return { show, ready, at, fit, now: () => now, mine: () => !!over && over.id === built && !onward, open: () => !!now && !!built, root, set: (x, y) => { u = step(x); if (y !== undefined) v = y; drag = true; draw(); drag = false; } };
+  return { show, ready, at, fit, read: read_, reads: () => reads_, worlds, now: () => now, mine: () => !!over && over.id === built && !onward, open: () => !!now && !!built, root, set: (x, y) => { u = step(x); if (y !== undefined) v = y; drag = true; draw(); drag = false; } };
 }

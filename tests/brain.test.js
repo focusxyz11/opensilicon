@@ -259,7 +259,8 @@ test('every word is whole, no number is typed into one, and every fact has a sou
   walk(W);
   assert.deepEqual(Object.keys(W.layers), ['whole', ...LAYERS.map(l => l.id)]);
   for (const [id, l] of Object.entries(W.layers)) { assert.ok(l.keeps && l.guess, `${id}: what is real and what is guessed`); assert.ok(l.lead.split(/\s+/).length <= 22, `${id}: its line is long`); }
-  for (const f of BRAIN) { assert.match(f.url, /^https:/); assert.ok(f.source && f.verified && f.kind && app.includes(`'${f.id}'`), `${f.id} is not used`); }
+  const told = read('../lab/told.js');   // and what the page of a big question tells of a brain
+  for (const f of BRAIN) { assert.match(f.url, /^https:/); assert.ok(f.source && f.verified && f.kind && (app.includes(`'${f.id}'`) || told.includes(`'${f.id}'`)), `${f.id} is not used`); }
   assert.match(brainFact('brain-from-scans').detail, /CC Attribution 4\.0/); for (const d of ['whole', 'cut']) assert.match(data[d].credit, /BodyParts3D.*CC Attribution 4\.0/);
 });
 
