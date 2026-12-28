@@ -36,7 +36,7 @@ An open lab where you take today's computer apart and invent the next one, in on
 
 **Translate it:** copy `words/en/` to `words/<language>/`, translate the strings, add the language in `words/index.js`. A place at a time is fine.
 
-**Add a machine:** a line in `lab/atlas.js`, its words, its plates, its figures in `engines/wait.js`. The tests say what is missing.
+**Add a machine:** a file in `machines/`, its words, its plates. The tests say what is missing.
 
 Run it with `npm start` (nothing to install) and check it with `npm test`.
 
