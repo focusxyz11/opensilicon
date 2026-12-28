@@ -22,7 +22,7 @@ const ONLY_THERE = { adds: { road: 'package' }, flows: { road: 'blocks', talk: '
 export const layerOf = (made, limit) => MACHINES[made].troubles[limit] ?? ONLY_THERE[MACHINES[made].id]?.[limit];
 
 /* what a machine would do in that world, as waitAt tells it, for the race and the plates */
-export const inWorld = (rule, now, change) => { const w = without(rule, now.answers, now.machine, change), limit = w.limit === 'sums' && !('sums' in MACHINES[now.machine].troubles) ? 'slow' : w.limit; return { ...now, ...w, limit, guess: true }; };
+export const inWorld = (rule, now, change) => { const w = without(rule, now.answers, now.machine, change), limit = w.limit === 'sums' && 'slow' in MACHINES[now.machine].troubles ? 'slow' : w.limit; return { ...now, ...w, limit, guess: true }; };
 
 /* the machines after this one that are an answer to it, by their numbers; and the one of them to be offered: the first that this visitor has
    not stood at, else the one they left longest ago (met: kit/visit.js), so that several answers to one problem take turns. -1: none */

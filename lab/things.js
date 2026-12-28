@@ -47,6 +47,11 @@ export const THINGS = {
   'chip/stack~beneath': 'banks ways adders bank',
   'blocks/stack~beneath': 'ways controls adders answer gate',
   'blocks/larger~beneath': 'ways controls line adders answer place here there',
+  'mind/stack~cast': 'ours later now chips',
+  'machine/stack~cast': 'chips answer out chip',
+  'package/stack~cast': 'chip empty links die',
+  'chip/stack~cast': 'metal same writes part',
+  'blocks/stack~cast': 'number comes sum gate',
   'machine/stack~flows': 'chips group answer chip',
   'package/stack~flows': 'chip empty links die',
   'chip/stack~flows': 'memory adders lanes part',
@@ -211,7 +216,23 @@ export const LINKS = {
   'flows.blocks.kept': { asks: 'fluid', also: ['blocks/stack~flows.learned', 'package/stack.memory'] },
   'flows.blocks.sum': { also: ['blocks/stack~flows.passes', 'blocks/larger~adds.total'] },
   'flows.blocks.share': { tries: 'words', asks: 'time', also: ['blocks/idea.adders'] },
-  'flows.blocks.gate': { also: ['gate/larger.output'] }
+  'flows.blocks.gate': { also: ['gate/larger.output'] },
+  'cast.mind.ours': { tries: 'months', asks: 'time', also: ['chip/stack~cast.metal', 'mind/stack.layers'] },
+  'cast.mind.later': { tries: 'months', asks: 'moore', also: ['mind/stack.layers'] },
+  'cast.mind.now': { tries: 'months', asks: 'time' },
+  'cast.mind.chips': { also: ['machine/stack~cast.chips'] },
+  'cast.machine.chips': { asks: 'efficiency', also: ['package/stack~cast.chip', 'machine/stack~flows.chips'] },
+  'cast.machine.answer': { tries: 'answers', also: ['blocks/stack~cast.comes', 'machine/stack~flows.answer'] },
+  'cast.machine.out': { tries: 'answers', also: ['mind/stack.next'] },
+  'cast.package.chip': { also: ['machine/stack~cast.chips', 'package/stack.chip'] },
+  'cast.package.empty': { asks: 'geometry', also: ['package/stack.memory', 'chip/stack~cast.metal'] },
+  'cast.package.links': { also: ['machine/stack~cast.answer', 'package/stack~flows.links'] },
+  'cast.chip.metal': { tries: 'months', asks: 'copy', also: ['blocks/stack~cast.number', 'mind/stack~cast.ours'] },
+  'cast.chip.same': { asks: 'build', also: ['chip/stack.logic'] },
+  'cast.chip.writes': { tries: 'answers', also: ['chip/stack.memory', 'machine/stack~cast.answer'] },
+  'cast.blocks.number': { tries: 'months', asks: 'digital', also: ['chip/stack~cast.metal', 'blocks/stack~flows.learned'] },
+  'cast.blocks.comes': { also: ['blocks/stack~flows.passes'] },
+  'cast.blocks.sum': { also: ['blocks/larger~adds.total'] }
 };
 
 import { ADDRESSES, FINDINGS, find } from './atlas.js';

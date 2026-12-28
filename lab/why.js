@@ -7,7 +7,7 @@
 
 import { MACHINES } from '../machines/index.js';
 import { PULL } from './sliders.js';
-import { SAME, apart } from './measures.js';
+import { SAME, apart, judgedBeside, MEASURES } from './measures.js';
 import { waitAt } from './numbers.js';
 import { layerOf } from './limits.js';
 import { partsOf } from '../engines/swap.js';
@@ -15,7 +15,7 @@ import { word } from '../words/index.js';
 
 const PARTS = ['road', 'sums', 'rest', 'hot', 'talk'];
 /* a machine that adds in its memory does nothing else for so long: there it is the slow adding (lab/limits.js says the same of it) */
-const nameOf = (made, id) => (id === 'sums' && !('sums' in MACHINES[made].troubles) ? 'slow' : id === 'hot' && !('hot' in MACHINES[made].troubles) ? 'slows' : id);
+const nameOf = (made, id) => (id === 'sums' && 'slow' in MACHINES[made].troubles ? 'slow' : id === 'hot' && !('hot' in MACHINES[made].troubles) ? 'slows' : id);
 const speed = (made, s) => waitAt(s.answers, made, s.change).words;
 const without = (change, k) => Object.fromEntries(Object.entries(change).filter(([x]) => x !== k));
 
@@ -37,13 +37,14 @@ export function whyAt(move) {
   const sure = w.guess ? '≈ ' : '', num = x => `${x > 0 && x < 0.095 ? Number(x.toPrecision(1)) : x < 9.95 ? x.toFixed(1) : Math.round(x).toLocaleString('en-US')}`, n = x => sure + num(x), pair = (now, was) => { const [a, b] = apart(now, was, num); return { now: sure + a, was: b }; }, sum = p => PARTS.reduce((s, id) => s + p[id], 0), ms = sum(b.part), was = sum(a.part);
   const longest = PARTS.reduce((x, id) => (b.part[id] > b.part[x] ? id : x)), of = id => word(`lab.why.parts.${nameOf(made, id)}`), at = id => of(id).charAt(0).toUpperCase() + of(id).slice(1);
   const red = w.limit === 'slows' && b.part.hot > 0.002 * ms ? 'hot' : longest;   // what stands in red is the problem that is named, not what only takes longer
-  const parts = PARTS.filter(id => b.part[id] > 0.002 * ms || a.part[id] > 0.002 * was).map(id => ({ id, name: of(id), ms: b.part[id], was: a.part[id], layer: layerOf(made, nameOf(made, id)) ?? null, longest: id === red }));
+  const parts = k === 'months' ? null : PARTS.filter(id => b.part[id] > 0.002 * ms || a.part[id] > 0.002 * was).map(id => ({ id, name: of(id), ms: b.part[id], was: a.part[id], layer: layerOf(made, nameOf(made, id)) ?? null, longest: id === red }));
   const by = PARTS.map(id => ({ id, d: b.part[id] - a.part[id] })), less = by.reduce((x, y) => (y.d < x.d ? y : x)), more = by.reduce((x, y) => (y.d > x.d ? y : x)), rel = ms / was - 1, both = (x, y) => -y.d > 0.05 && x.d > 0.05 && -y.d > 0.12 * x.d && x.d > 0.12 * -y.d;
   const T = (id, fill = {}) => word(`lab.why.${id}`, fill), says = [];
   if (k === 'answers') {
     const many = now.answers / before.answers, one = pair(ms, was), alike = Math.abs(rel) < SAME || num(ms) === num(was), fill = { n: now.answers, ms: alike ? n(ms) : one.now, was: one.was, now: w.written };
     says.push(T(w.written < now.answers ? 'only' : alike && now.answers === 1 ? 'alone' : alike && (made || now.answers < before.answers) ? 'alike' : now.answers < before.answers ? 'fewer' : rel < 1 || rel < 0.2 * (many - 1) ? (made ? 'still' : 'shared') : 'each', fill));
-  } else if (w.written !== w0.written) says.push(T('room', { now: w.written, was: w0.written, n: now.answers }));
+  } else if (k === 'months') { const [cost, had] = judgedBeside(MEASURES.find(m => m.id === 'cost'), [w, w0]); says.push(T(now.change.months > (before.change.months ?? 0) ? 'later' : 'sooner', { many: word(`lab.numbers.${w.newer === 1 ? 'newerOne' : 'newer'}`, { n: w.newer }), now: cost.said, was: had.said })); }   // time makes nothing quicker or slower
+  else if (w.written !== w0.written) says.push(T('room', { now: w.written, was: w0.written, n: now.answers }));
   else if (Math.abs(rel) < SAME) {
     const e = w.energy / w0.energy;
     says.push(Math.abs(e - 1) < 0.03 ? T('same', { part: of(longest) }) : T(e < 1 ? 'cheaper' : 'dearer', pair(w.energy, w0.energy)));

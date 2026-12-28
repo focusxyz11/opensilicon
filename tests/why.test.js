@@ -27,6 +27,7 @@ test('every slider beside every other: the parts are the time, the words are who
     for (const answers of [1, 32]) for (const a of ks) for (const b of [null, ...ks.filter(b => b !== a)]) {
       const before = b ? { [b]: end(b) } : {}, now = { ...before, [a]: end(a) }, w = waitAt(answers, m, now), d = whyAt(move(m, a, before, now, answers));
       if (!d) { assert.ok(w.none || w.limit === 'lost' || waitAt(answers, m, before).limit === 'lost', `${x.id} ${a} ${b}`); continue; }
+      if (!d.parts) { assert.equal(a, 'months', 'only time changes no part'); assert.doesNotMatch(d.says.join(' '), /undefined|NaN|[{}]/); continue; }
       assert.ok(Math.abs(d.ms - w.ms) < 1e-6 && Math.abs(d.parts.reduce((s, p) => s + p.ms, 0) - d.ms) < 0.01 * d.ms, `${x.id} ${a} ${b}`);
       const said = d.says.join(' '); assert.ok(d.says.length >= 1 && d.says.length <= 3 && said.split(' ').length <= 40, said); assert.doesNotMatch(said, /undefined|NaN|[{}]|\b0\.0 ms/, `${x.id} ${a} ${b}: ${said}`);
       for (const [, x1, x2] of said.matchAll(/([\d.,]+)(?: ms a word now| joules a word| joules), not ([\d.,]*\d)/g)) assert.notEqual(x1, x2, `${x.id} ${a} ${b}: ${said}`);

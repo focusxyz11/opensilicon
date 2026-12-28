@@ -14,6 +14,7 @@ import { linkKey, raisedBy, splitThing, thingsAt } from '../lab/things.js';
 import { elsewhere } from '../kit/visit.js';
 import { map } from '../lab/map.mjs';
 import { valuesAt, aSecond, PULL, waitAt } from '../lab/numbers.js';
+import { MEASURES, judged } from '../lab/measures.js';
 import { ENGLISH, LANGUAGES, everyString, speak, word, wordsAt, labelsOf, part, takesOf, downOf, storyOf } from '../words/index.js';
 import { FACTS } from '../engines/data/facts.js';
 import { runEngine } from '../engines/contract.js';
@@ -151,8 +152,10 @@ test('another machine answers a problem, goes through all eight layers, and is j
       /* where one is never ahead of today's, its line says so (never), and so does the page of the whole of it, in numbers */
       assert.equal(all.some(n => ahead(n, m, 0)), x.never !== count, `${x.id} against today's: ${count}`);
       if (x.never) assert.match(w.says.whole.body.join(' '), /\{takes(?!Today)\w+\}.*\{takesToday\}/, `${x.id} owns up to what it takes`);
-      assert.ok(all.some(n => MACHINES.some((_, k) => k !== m && ahead(n, k, m))), `${x.id} always wins: ${count}`);
+      assert.equal(all.some(n => MACHINES.some((_, k) => k !== m && ahead(n, k, m))), x.first !== count, `${x.id} always wins: ${count}`);
     }
+    /* and where nothing is ever ahead of it by one, today's machine is by what a word costs */
+    if (x.first) { const cost = MEASURES.find(q => q.id === 'cost'); assert.ok(all.some(n => judged(cost, waitAt(n)).v < judged(cost, waitAt(n, m)).v), `${x.id} always wins`); }
   });
   /* the faster one is not always the one that takes less */
   assert.ok(all.some(n => (waitAt(n, 1).all > waitAt(n).all) !== (waitAt(n, 1).energy < waitAt(n).energy)));

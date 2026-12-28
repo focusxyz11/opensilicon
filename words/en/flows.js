@@ -55,7 +55,7 @@ export default {
         'In every other machine all {realLayers} layers take turns on the same adders, and before each turn its numbers have to be brought. Here a layer has its place and stays there. When a word comes by, everything it needs is already lying around it.',
         'That makes it quick, and it makes it stiff. A larger mind needs the chips laid out anew. And a mind nobody talks to just now keeps all its chips, though somebody else could use them.'
       ],
-      asks: ['Where do these layers lie?', 'What does a word meet on its way?'],
+      asks: ['Where do these layers lie?', 'What does a word meet on its way?', 'And if it could never be changed again?'],
       keeps: 'That the mind is the same one, and how many layers it has.',
       guess: 'That its layers can be shared out evenly. Real ones are not all alike.'
     },

@@ -42,5 +42,5 @@ export function serves(id, w) {
   const said = asks.map(([kind, most]) => { const k = KINDS[kind], v = dead ? null : k.of(w); if (!dead && w.unknown?.includes(kind)) return { want: word(`lab.needs.who.${id}.${kind}`), now: word('lab.needs.now.unknown'), ok: false }; return { want: word(`lab.needs.who.${id}.${kind}`), now: dead ? word(`lab.needs.now.${w.limit === 'dies' && !w.none ? 'dies' : 'none'}`) : `${w.guess || w.machine || kind === 'warm' ? (kind === 'changed' && !v ? '' : '≈ ') : ''}${k.show(v)}`, ok: !dead && v <= most }; });
   if (all < n && !dead) said.unshift({ want: word('lab.needs.all', { n }), now: word('lab.needs.now.all', { v: all }), ok: false });
   const other = Math.round(w.off ?? 0), met = said.every(a => a.ok);
-  return { met, asks: said, but: met && other >= 1 && !asks.some(([k]) => k === 'changed') ? word('lab.needs.but', { n: other }) : '' };
+  return { met, asks: said, but: met && w.newer ? word('lab.needs.stays') : met && other >= 1 && !asks.some(([k]) => k === 'changed') ? word('lab.needs.but', { n: other }) : '' };
 }

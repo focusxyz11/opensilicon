@@ -8,7 +8,7 @@ export default {
   id: 'flows', answers: 'road', asks: 'time', never: 'energy',
   whole: { from: ['along', 'alongSpeed', 'takes'], leads: ['machine/stack~flows', 'chip/stack~flows', 'whole/stack~beneath'] },
   layers: {
-    mind: { is: 'same', known: 'built', from: ['along', 'gemma'], leads: ['machine/stack~flows', 'blocks/stack~flows'] },
+    mind: { is: 'same', known: 'built', from: ['along', 'gemma'], leads: ['machine/stack~flows', 'blocks/stack~flows', 'mind/stack~cast'] },
     machine: { is: 'new', known: 'worked out', stops: ['idle', 'full'], from: ['along', 'alongSpeed'], leads: ['package/stack~flows', 'mind/stack~flows', 'machine/stack'] },
     package: { is: 'new', known: 'built', from: ['alone', 'along'], leads: ['chip/stack~flows', 'machine/stack~flows', 'package/stack'] },
     chip: { is: 'new', known: 'built', stops: ['rest'], from: ['strips', 'alone'], leads: ['blocks/stack~flows', 'machine/stack~flows', 'chip/stack'], inside: { chip: { larger: { from: ['strips', 'alone', 'along'], leads: ['blocks/larger~flows', 'chip/larger', 'machine/stack~flows'] } } } },

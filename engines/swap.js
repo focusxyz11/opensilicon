@@ -26,7 +26,7 @@ const AWAKE = figure('word-measured', 'awake').value;   // W, for as long as it 
 export function partsOf(answers, machine, more = {}) {
   const { values: v, limit } = runEngine(wait, { answers, machine, ...more }), talk = v.ms * v.talks / 100, road = v.ms * v.waits / 100, sums = v.ms * v.busy / 100, warm = v.hottest !== undefined, hot = v.ms * v.cools / 100;
   return { part: { road, sums, rest: v.ms - road - sums - hot - talk, hot, talk }, bears: warm ? v.all * (MOST_WARM - ROOM) / (v.hottest - ROOM) : Infinity, all: v.all, energy: v.energy, 
-    n: v.written, on: v.idle === undefined ? AWAKE * v.share : v.energy * v.all, stuck: v.idle !== undefined && ['idle', 'full'].includes(limit) ? limit : null };   // on: W, whatever it writes; stuck: held up by no part of a word's time, but by too little to do or too little room
+    n: v.written, on: v.idle === undefined && v.used === undefined ? AWAKE * v.share : v.energy * v.all, stuck: (v.idle !== undefined && ['idle', 'full'].includes(limit)) || v.used !== undefined ? limit : null };   // on: W, whatever it writes; stuck: held up by no part of a word's time, but by too little to do, too little room, or a mind that has become old
 }
 const timeOf = part => Object.values(part).reduce((a, b) => a + b, 0), most = part => Object.keys(part).reduce((a, b) => (part[b] > part[a] ? b : a));
 

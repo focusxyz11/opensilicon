@@ -21,7 +21,7 @@ export const SAME = 0.015;
 export const MEASURES = [
   { id: 'speed', guess: 'others', of: w => w.all, show: v => aSecond(v), more: v => sig(v, 3) },
   { id: 'energy', less: true, guess: 'others', of: w => w.energy, show: v => joules(v), more: v => sig(v, 3) },
-  { id: 'cost', less: true, guess: 'others', of: w => runEngine(cost, { all: w.all / w.share, each: w.all / w.share * w.energy, machine: w.machine }).values.million, show: v => `$${v < 10 ? Number(v.toPrecision(2)).toFixed(2) : Math.round(v)}`, more: v => `$${sig(v, 3)}` },
+  { id: 'cost', less: true, guess: 'others', of: w => runEngine(cost, { all: w.all / w.share, each: w.all / w.share * w.energy, machine: w.machine, ...(w.used && { months: w.used }) }).values.million, show: v => `$${v < 10 ? Number(v.toPrecision(2)).toFixed(2) : Math.round(v)}`, more: v => `$${sig(v, 3)}` },
   { id: 'slips', guess: 'all', of: w => runEngine(slips, { answers: w.written, machine: w.machine, bits: w.bits }).values.years, show: two, more: v => sig(v, 3) },
   { id: 'heat', less: true, undared: true, guess: 'all', of: w => w.warmest - ROOM, show: v => `${Math.round(v + ROOM)} °C`, more: v => `${(v + ROOM).toFixed(1)} °C` }
 ];

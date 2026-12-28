@@ -1,13 +1,13 @@
 /* What every plate of the stack is made of. A plate is 100 wide and 44 deep, its top at y = 0, and everything on it is a
    box of one plain colour, all in one mesh. The colours mean the same on every plate: cream remembers, blue is a part at
    work, grey is one that waits or only carries, orange is numbers on their way, cyan is electrons, as everywhere,
-   and deep red is what has got warm. */
+   deep red has got warm, green has got old. */
 
 import { STYLES, FLOWS, MATTER, ACCENT, HEATS } from '../../kit/styles.js';
 
 export const WIDE = 100, DEEP = 44, X = WIDE / 2, Z = DEEP / 2;
 const plain = Object.fromEntries(Object.entries(STYLES.cutaway.materials).map(([k, m]) => [k, m.color]));
-export const TONES = { ...plain, memory: MATTER.remembers, work: ACCENT, wait: '#c9c6be', board: '#e6e2d8', dark: '#98948a', moves: FLOWS.heat, electron: FLOWS.electron, warm: HEATS[2] };
+export const TONES = { ...plain, memory: MATTER.remembers, work: ACCENT, wait: '#c9c6be', board: '#e6e2d8', dark: '#98948a', moves: FLOWS.heat, electron: FLOWS.electron, warm: HEATS[2], old: MATTER.old };
 
 /* one plate's boxes. add(tone, x0, x1, y0, y1, z0, z1) puts one down and gives its number; set and tint change it later.
    more: tones of a place's own, beside those */
@@ -32,7 +32,7 @@ export function createBuilder(stage, kit, group, more = {}) {
   };
 }
 
-/* small round things: n balls of one colour; put(i, x, y, z, r) */
+/* n balls of one colour; put(i, x, y, z, r) */
 export function createBalls(stage, group, n, tone, glow = 0.25) {
   const { THREE } = stage, c = new THREE.Color(TONES[tone]), m = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 18, 12), new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: glow, roughness: 0.6, metalness: 0 }), n), m4 = new THREE.Matrix4();
   m.frustumCulled = false;

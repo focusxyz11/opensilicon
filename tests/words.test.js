@@ -107,3 +107,7 @@ test('what the sums and their fetching are of a whole word: nothing for one answ
   assert.equal(at(1).blockPart, 'less than 1%');
   assert.ok(n(at(95).blockPart) > 20 && at(1).blockMost === at(95).blockPart && n(at(1).blockBest) < n(at(1).blockMost) / 2);
 });
+
+test('the line under the name of a layer is said as it stands: no number is filled in there', () => {
+  for (const [id, w] of Object.entries(ENGLISH)) for (const [layer, line] of Object.entries(w?.lines ?? {})) assert.doesNotMatch(String(line), /[{}]/, `${id}.lines.${layer}`);
+});
