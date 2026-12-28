@@ -3,8 +3,8 @@ import { runEngine } from '../engines/contract.js';
 import rebound, { LIGHT } from '../engines/rebound.js';
 import { TAU, mix, ss, rnd, S, C, AMBER, GLOW, slab, rods, boxes, balls } from './tools.js';
 
-/* the hand makes light up to fifty times cheaper, once the one lamp has been seen; the chip's part is cut in four, three times over. Of both as much more is asked for as of light, in two centuries */
-const FIRST = 12, PART = 13, cheaper = u => 50 ** (Math.max(0, u - 0.3) / 0.7) ** 1.2, parted = u => [0.2, 0.52, 0.83].reduce((s, a) => s + ss(a - 0.08, a + 0.08, u), 0);
+/* the hand makes light up to fifty times cheaper, slowly at first, for the one lamp to be seen; the chip's part is cut in four, three times over. Of both as much more is asked for as of light, in two centuries */
+const FIRST = 12, PART = 13, cheaper = u => 50 ** (Math.max(0, u - 0.12) / 0.88) ** 1.6, parted = u => [0.2, 0.52, 0.83].reduce((s, a) => s + ss(a - 0.08, a + 0.08, u), 0);
 const all = times => (({ asked, total }) => ({ asked, total }))(runEngine(rebound, { cheaper: times, appetite: LIGHT, limit: 10 }).values);
 const works = { hand: u => all(cheaper(u)), chip: u => all(4 ** (parted(u) / LIGHT)) };
 
