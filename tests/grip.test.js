@@ -26,6 +26,8 @@ test('a knob lies where its slider is, all the way from one end to the other, an
     const rest = v => { const set = { ...asItIs(), [g.k]: v }; for (let k = 0; k < 90; k++) stack.sets[0][i].update(k / 30, { dt: 1 / 30, busy: 0.1, road: set.road / ROAD, set }); return g.at(); }, off = (a, b) => Math.hypot(...a.map((v, k) => v - b[k]));
     const all = PULL[g.k].among ?? Array.from({ length: steps(g.k) + 1 }, (_, n) => valueAt(g.k, n / steps(g.k)));
     for (const v of all) { const q = rest(v); assert.ok(q.every(Number.isFinite)); assert.ok(off(q, g.on(v)) < 0.05, `${p.id}: at ${v} the knob is ${off(q, g.on(v))} beside its way`); }
+    /* its way turns no corner: a hand that goes straight on keeps what it holds */
+    const [from, to] = [0, 1].map(u => g.on(between(g.k, u))), long = off(from, to); for (let u = 0.05; u < 1; u += 0.05) { const q = g.on(between(g.k, u)), along = q.reduce((n, v, k) => n + (v - from[k]) * (to[k] - from[k]), 0) / long ** 2; assert.ok(off(q, from.map((v, k) => v + along * (to[k] - v))) < 0.02 * long, `${p.id}: at ${u.toFixed(2)} its way turns off by ${off(q, from.map((v, k) => v + along * (to[k] - v))).toFixed(1)} of ${long.toFixed(1)}`); }
     /* held, it is where the hand has it, also between two of a few; and let go, it does not spring: it is there already, or goes on to the value it was nearest to */
     for (const u of [0, 0.23, 0.5, 0.81, 1]) { const v = between(g.k, u), set = valueAt(g.k, u); rest(all[0]); g.hold(v); const there = rest(set); assert.ok(off(there, g.on(v)) < 0.05, `${p.id}: held at ${v}`); g.hold(null); assert.ok(off(rest(set), g.on(set)) < 0.05); if (!PULL[g.k].among) assert.ok(off(there, g.on(set)) < 1.2, `${p.id}: let go at ${v}, it springs by ${off(there, g.on(set))}`); }
   });
