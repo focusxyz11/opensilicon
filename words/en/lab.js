@@ -173,6 +173,8 @@ export default {
     'told-what-to-do': 'What a chip for any job spends on being told what to do',
     'coal-and-engines': 'Better steam engines, and more coal',
     'two-centuries-of-light': 'Two hundred years of cheaper light in Britain, and how much more of it was used',
+    'sums-in-currents': 'What sums take on a chip that adds with currents',
+    'a-mind-in-currents': 'How far off its sums may be before a mind goes wrong, simulated',
     'bag-of-coffee': 'A hand made of a bag of coffee',
     'no-program-can-tell': 'What Turing showed that no program can tell',
     'large-bumps': 'How far apart the large bumps underneath are'
