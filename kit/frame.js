@@ -54,7 +54,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   const head = el('label', 'control-head'), headName = el('span', 'control-name'), value = el('output', 'volts'), slider = el('input');
   head.append(headName, value);
   Object.assign(slider, { type: 'range', min: 0, max: 1, step: 0.005, value: 0 });
-  let held = false, set = null;   // set: what it stands at
+  let held = false, paired = null, set = null;   // set: what it stands at; paired: for which slider, and when last, today's machine stood beside itself changed
   slider.addEventListener('pointerdown', () => { held = true; });
   for (const up of ['pointerup', 'pointercancel']) addEventListener(up, () => { held = false; });
   slider.addEventListener('input', () => { set = valueAt(kind, Number(slider.value)); onPull(kind, set); });
@@ -138,6 +138,10 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
        left: where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
     setControl({ rests, none, stopped, races, moved, several, what, v, all, beside, changed, note: says, runs: does, which, unreal, dare: daring, work, left, gathered }) {
       set = v;
+      /* a hand that passes the place where the slider began still has its machine beside today's, and lets it go a moment after it has let go itself: no other comes in under it */
+      const now = performance.now(), own_ = what in TODAYS && !unreal;
+      if (does.today && does.changed && own_) paired = { what, at: now };
+      else if (own_ && which === 'today' && does.today && paired?.what === what && (held || now - paired.at < 1200)) { if (held) paired.at = now; does = { today: does.today, changed: does.today }; which = 'changed'; changed = runs[1].name.textContent; }
       if (what !== kind || !headName.textContent) { kind = what; slider.step = steps(what) < 20 ? 1 / steps(what) : 0.005; slider.value = placeOf(what, v); headName.textContent = word(`lab.sliders.${what}.do`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
       const to = placeOf(what, v), said = (PULL[what].short ?? PULL[what].show)(v, all);
       if (value.textContent !== said) { value.textContent = said; slider.setAttribute('aria-valuetext', said); }
