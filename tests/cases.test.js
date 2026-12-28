@@ -4,8 +4,9 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import touch, { PAIRS, readAt } from '../engines/touch.js';
-import { CASES, complaint, drawnAt, pairAt, repairAt, seenAt } from '../lab/cases.js';
-import { LAYERS } from '../lab/atlas.js';
+import { CASES, complaint, drawnAt, isKnown, pairAt, repairAt, seenAt } from '../lab/cases.js';
+import { LAYERS, find } from '../lab/atlas.js';
+import { STUCK } from '../lab/stuck.js';
 import { word } from '../words/index.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
@@ -33,6 +34,18 @@ test('a wrong repair changes nothing at all, and the right one everything, in an
 test('once it is right, what is measured is right too; only the worn part stays worn where it is, so that one can go down and see why', () => {
   const odd = (id, part) => all.filter(p => seenAt(id, p, [part]).odd);
   assert.deepEqual(odd('late', 'worn'), ['blocks', 'gate', 'switch']); assert.deepEqual(odd('coarse', 'bits'), []); assert.deepEqual(odd('late', 'bits'), all.filter(p => seenAt('late', p).odd));
+});
+
+test('whoever repairs before they have understood has one question left: it can be seen at a layer where the repair does not have to be done, still after it, and only then what is behind it comes up', () => {
+  for (const c of CASES) {
+    const parts = [...new Set(all.map(p => repairAt(c.id, p)).filter(Boolean))], right = parts.find(p => complaint(c.id, [p]).met), at = all.filter(p => repairAt(c.id, p) === right);
+    assert.ok(c.shows.length && c.shows.every(p => p in c.at)); assert.ok(at.some(p => !c.shows.includes(p)), `${c.id}: it can be put right without having been understood`); assert.ok(!isKnown(c.id, at.filter(p => !c.shows.includes(p))) && isKnown(c.id, c.shows));
+    for (const k of ['why', 'then']) assert.ok(word(`lab.cases.${c.id}.${k}`).endsWith('?')); assert.notEqual(word(`lab.cases.${c.id}.why`), word(`lab.cases.${c.id}.then`));
+    if (c.go) { const [at, thing] = c.go.split('.'); assert.ok(find(at) && (!thing || STUCK[`${find(at).place}.${thing}`]), c.go); } if (c.go || c.made) assert.ok(word(`lab.cases.${c.id}.way`));
+    /* what it shows after the repair is not that all is as on any other day */
+    if (!c.pairs) for (const p of c.shows) { const { says } = seenAt(c.id, p, [right]); assert.notEqual(says, seenAt(CASES.find(x => !x.pairs && x !== c).id, p).says); assert.doesNotMatch(says, /[{}]|NaN|as on any other day/); assert.ok(says.split(' ').length <= 26, says); }
+  }
+  assert.match(seenAt('coarse', 'package', ['bits']).says, /25%/); assert.match(seenAt('late', 'switch', ['worn']).says, /worn/);
 });
 
 test('no two of them are alike: the same complaint, other things odd, and what mends one does nothing for another', () => {
@@ -71,15 +84,19 @@ test('by hand: it comes by itself to whoever has helped, any layer may be the fi
         const rows = await list(); assert.ok(rows.every((r, i) => r.seen && (!i || r.y - rows[i - 1].y > 26))); assert.deepEqual(rows.map(r => r.says), all.map(p => (['mind', 'atom'].includes(p) ? seenAt('late', p).note : '')));
         const { x, y, width, height } = await page.locator('.spine-name > b').nth(all.indexOf('gate')).boundingBox(); await page.mouse.click(x + width / 2, y + height / 2); await until(() => location.hash === '#gate-stack');
       }
-      await go('gate/stack'); await measure(); await page.click('.probe .share'); await until(() => document.querySelector('.calls.met')); if (narrow) await until(() => [...document.querySelectorAll('.spine-name > b')].every(e => getComputedStyle(e).opacity < 0.1)); assert.deepEqual(await asks(), ['ok', 'ok']); assert.ok((await page.textContent('.probe-did')).includes(word('lab.cases.late.why')));
-      await go('switch/stack'); await measure(); assert.ok((await page.textContent('.probe-says')).includes('worn')); assert.equal(await page.isVisible('.probe button'), false);   // why it failed can still be found out
+      await go('gate/stack'); await measure(); await page.click('.probe .share'); await until(() => document.querySelector('.calls.met')); assert.deepEqual(await asks(), ['ok', 'ok']); assert.ok((await page.textContent('.probe-did')).includes(word('lab.cases.late.why')));
+      /* but why it failed has not been seen: at the whole stack that question stands, and the layers can still be looked at, till it is found */
+      await page.evaluate(() => window.__lab.be('whole/stack')); await until(() => document.querySelector('.needs:not([hidden]) [data-does=leave]:not([hidden])')); assert.ok((await page.textContent('.needs .for')).includes(word('lab.cases.late.why'))); assert.equal(await page.isVisible('.needs [data-does=next]'), false);
+      await go('switch/stack'); if (narrow) assert.ok((await list()).every(r => r.seen)); await measure(); assert.ok((await page.textContent('.probe-says')).includes('worn')); assert.ok(await page.isVisible('.probe-says')); assert.equal(await page.isVisible('.probe button'), false); assert.ok((await page.textContent('.probe-did')).includes(word('lab.cases.late.then')));
+      if (narrow) await until(() => [...document.querySelectorAll('.spine-name > b')].every(e => getComputedStyle(e).opacity < 0.1));
       await page.evaluate(() => window.__lab.be('whole/stack')); await until(() => document.querySelector('.needs:not([hidden]) [data-does=next]:not([hidden])')?.getClientRects().length); await page.click('.needs [data-does=next]');
       await until(() => !window.__lab.wrong() && !document.body.classList.contains('ill') && document.querySelector('.needs:not([hidden]) .asks li')); assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('open-silicon')).solved), ['late']);
       /* the other one, by its link: its layers of sums are thin; the right repair says what it did, and what is still open */
       await page.goto(`${server.url}?wrong=coarse#stack`); await until(() => window.__lab?.ready && window.__lab.wrong()?.id === 'coarse' && document.body.classList.contains('ill'));
       await go('mind/stack'); await measure(); await page.click('.probe .share'); await until(() => document.querySelector('.calls.met')); const said = await page.textContent('.probe-did'); assert.ok(said.includes(word('lab.cases.coarse.met')) && said.includes(word('lab.cases.coarse.why')), said); assert.equal(await page.isVisible('.probe .odd'), false, 'what was wrong is not said of a machine that is right');
+      await go('package/stack'); await measure(); assert.ok((await page.textContent('.probe-says')).includes('25%')); assert.ok((await page.textContent('.probe-did')).includes(word('lab.cases.coarse.then'))); /* from there it goes on for whoever came; or */ if (narrow) { await page.click('.probe-did a'); await until(() => location.hash === '#mind-stack' && !window.__lab.wrong() && document.querySelector('.control input')?.getClientRects().length); assert.ok((await page.textContent('.calls .for')).includes(word('lab.needs.who.voice.is')), 'it goes on for whoever came'); }
       /* they say so at the whole stack; whoever goes on from there has today's machine back, with its slider */
-      await page.evaluate(() => window.__lab.be('whole/stack')); await until(() => window.__lab.wrong()?.told); await page.evaluate(() => window.__lab.be('blocks/stack')); await until(() => !window.__lab.wrong() && !document.body.classList.contains('ill'));
+      else { await page.evaluate(() => window.__lab.be('whole/stack')); await until(() => window.__lab.wrong()?.told); await page.evaluate(() => window.__lab.be('blocks/stack')); await until(() => !window.__lab.wrong() && !document.body.classList.contains('ill')); }
       /* and a machine sent by somebody comes first */
       await page.goto(`${server.url}?made=own-544-14-4&for=library#stack-beneath`); await until(() => window.__lab?.ready && !window.__lab.wrong()?.taken && /sent to you/.test(document.querySelector('.needs').innerText));
       await page.close();
