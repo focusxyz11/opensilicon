@@ -13,6 +13,8 @@ import { CARDS } from '../cards/index.js';
 import cardWords from '../words/en/cards.js';
 import { runEngine } from '../engines/contract.js';
 import ball from '../engines/ball.js';
+import turning from '../engines/turning.js';
+import wait, { FITS } from '../engines/wait.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
 
@@ -53,6 +55,17 @@ test('every question has a card: its thing in four worlds, its words, and somewh
 test('Geometry: apart is cooler and further, in the hand and on the chip, and neither shape has both', () => {
   for (const k of ['hand', 'chip']) { const at = [0, 0.25, 0.5, 0.75, 1].map(CARDS.geometry.works[k]); for (let i = 1; i < at.length; i++) assert.ok(at[i].heat < at[i - 1].heat && at[i].trip > at[i - 1].trip, `${k} ${i}`); }
   const v = runEngine(ball, { spacing: 2 }).values; assert.equal(v.trip, 2); assert.equal(v.heat, 0.5 / 2 + 0.5 / 4);
+});
+
+test('Time: a faster world leaves what was learned of it further behind, as the memory run step by step says too; and quicker sums give hardly more words, while fetches stay slow', () => {
+  for (const [pace, memory] of [[0.04, 50], [0.5, 20], [1.2, 50], [4, 3]]) {
+    let x = 0, y = 0, a = 0; for (let k = 0; k < 4000; k++) { a = k * pace / 100 * 2 * Math.PI; x += (Math.cos(a) - x) / memory; y += (Math.sin(a) - y) / memory; }
+    const v = runEngine(turning, { pace, memory }).values, late = (a - Math.atan2(y, x)) * 180 / Math.PI % 360; assert.ok(Math.abs(late - v.behind) < 1e-6 && Math.abs(Math.hypot(x, y) - v.left) < 1e-9, `${pace} ${memory}: ${late} ${v.behind}`);
+  }
+  const { hand, chip } = CARDS.time.works, us = [0, 0.25, 0.5, 0.75, 1], h = us.map(hand), c = us.map(chip); assert.deepEqual([h[0], c[0]], [{ pace: 1, behind: 1 }, { sums: 1, words: 1 }]);
+  for (let i = 1; i < us.length; i++) { assert.ok(h[i].pace > h[i - 1].pace && h[i].behind > h[i - 1].behind); assert.ok(c[i].sums > c[i - 1].sums && c[i].words > c[i - 1].words); }
+  /* the same machine as in the stack: were its sums to take no time at all, that would still be the most it gains */
+  const { busy, waits } = runEngine(wait, { answers: FITS }).values; assert.ok(Math.abs(c[4].words - 1 / (1 - busy / 100 * (1 - 1 / c[4].sums))) < 1e-9); assert.ok(waits > 50 && c[4].words < 1 / (1 - busy / 100) && c[4].words < c[4].sums / 4);
 });
 
 test('where the machines stand on a question: worked out by the law of the stack, each pays somewhere, and each leads to a place', () => {
