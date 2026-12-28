@@ -6,7 +6,7 @@
    looks back, its layers light up one by one, the next word comes down and lies there to be read; then the row moves up by one, and the next is worked out.
    Rounded numbers let it say another word now and then: for each word there is one, chosen beforehand, and `other` says when its turn is, as often as was
    measured (engines/fine.js), every eighth or so at 2 bits. The same words at the same places every time, and a finer mind never misses where a coarser one does not.
-   Where something is wrong with the machine one word of the text is another (strange; lab/cases.js). Such a word has a line under it. The words are drawn in the picture, on their tiles, all as large as lets the widest fit, and only where the plate lies open alone.
+   Where something is wrong with the machine one word of the text is another (strange; lab/cases.js). Such a word has a line under it, and where it is what is wrong it is red, as what is said of it. The words are drawn in the picture, on their tiles, all as large as lets the widest fit, and only where the plate lies open alone.
    On a phone there are fewer columns and wider tiles, so that the words can be read there too. */
 
 import { INK } from '../../kit/styles.js';
@@ -23,10 +23,10 @@ export const WRITES = 3.4, MOVES = 1.1, BEAT = WRITES + MOVES;   // seconds
 const GOLDEN = (Math.sqrt(5) - 1) / 2, shares = Object.fromEntries(BITS.map(bits => [bits, runEngine(fine, { bits }).values.off / 100]));
 export const other = (n, bits) => ((n - 3) * GOLDEN + 0.02) - Math.floor((n - 3) * GOLDEN + 0.02) < (shares[bits] ?? 0);
 
-/* words that lie in the picture and face the visitor: put(i, text, lined, x, y, z, w) for each of n, true where a line can be seen; fit(wide, most): the room each has, and how high its letters are at the most */
-const INK_PX = 48;   // how fine they are drawn
+/* words that lie in the picture and face the visitor: put(i, text, lined, x, y, z, w) for each of n, true where a line can be seen; lined: null, or the colour of its line, and of the word where that is not ink; fit(wide, most): the room each has, and how high its letters are at the most */
+const WRONG = '#b83a12', INK_PX = 48;   // the red of what is said of it (--heat, kit/style.css); how fine they are drawn
 function createPrint(THREE, group, n) {
-  if (typeof document === 'undefined') return { ease() {}, fit() {}, put: (i, text, lined, x, y, z, w) => lined && w > 0.5 };   // the tests have no page to draw on
+  if (typeof document === 'undefined') return { ease() {}, fit() {}, put: (i, text, lined, x, y, z, w) => !!lined && w > 0.5 };   // the tests have no page to draw on
   const made = new Map(), pen = document.createElement('canvas').getContext('2d'), font = `400 ${INK_PX}px 'Instrument Serif', Georgia, serif`;
   let high = 0, clear = 0, wide = 9, most = 3;
   const long = text => { pen.font = font; return pen.measureText(text).width / INK_PX; };
@@ -35,7 +35,7 @@ function createPrint(THREE, group, n) {
     if (!made.has(key)) {
       const c = document.createElement('canvas'), g = c.getContext('2d'), w = long(text) * INK_PX;
       c.width = Math.ceil(w) + 12; c.height = INK_PX * 1.5;
-      g.font = font; g.fillStyle = g.strokeStyle = INK; g.lineWidth = 2; g.lineJoin = 'round'; g.textBaseline = 'middle'; g.fillText(text, 6, c.height * 0.48); g.strokeText(text, 6, c.height * 0.48);
+      g.font = font; g.fillStyle = g.strokeStyle = lined || INK; g.lineWidth = 2; g.lineJoin = 'round'; g.textBaseline = 'middle'; g.fillText(text, 6, c.height * 0.48); g.strokeText(text, 6, c.height * 0.48);
       if (lined) g.fillRect(6, c.height * 0.8, w, 5);
       const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.minFilter = THREE.LinearMipmapNearestFilter;
       made.set(key, { map, w: c.width / INK_PX, h: c.height / INK_PX });
@@ -59,7 +59,7 @@ function createPrint(THREE, group, n) {
       high ||= Math.min(most, wide / Math.max(...[...TEXT].flatMap(k => [long(word(`mind.words.${k}`)), long(word(`mind.others.${k}`))])));
       if (m.material.map !== map) { if (!m.material.map) m.material.needsUpdate = true; m.material.map = map; }
       m.position.set(x, y, z); m.scale.set(a * high, b * high, 1); m.material.opacity = w * clear; m.visible = w * clear > 0.01;
-      return lined && w * clear > 0.5;
+      return !!lined && w * clear > 0.5;
     }
   };
 }
@@ -110,7 +110,7 @@ export function mind(stage, group, b) {
     tiles.forEach((n, i) => { const c = Math.floor(i / floors), y = level(i % floors, k); b.set(n, c < lay.n ? [x(c) - SLAB, x(c) + SLAB, y, y + k, -14, 5] : null); });
     for (const m of arcs) m.position.y = now - top;
   }
-  function layOut(to) { lay = to; first = -1; print.fit(2 * lay.half - 0.5, lay.large); tiles.forEach(n => b.tint(n, 'wait')); arcs.forEach((m, i) => { m.visible = i < lay.n - 1; }); lies.forEach((l, j) => { l.n = -1; if (j >= lay.n) { b.set(words[j], null); print.put(j, '', false, 0, 0, 0, 0); } }); lie(thick); }
+  function layOut(to) { lay = to; first = -1; print.fit(2 * lay.half - 0.5, lay.large); tiles.forEach(n => b.tint(n, 'wait')); arcs.forEach((m, i) => { m.visible = i < lay.n - 1; }); lies.forEach((l, j) => { l.n = -1; if (j >= lay.n) { b.set(words[j], null); print.put(j, '', '', 0, 0, 0, 0); } }); lie(thick); }
   layOut(layNow());
   const thirds = [-11.6, 11.6];   // between two columns, on a wide page and on a phone
   return {
@@ -135,7 +135,7 @@ export function mind(stage, group, b) {
         if (l.n !== n) Object.assign(l, { n, is: l.n < 0 ? is : lies[j + 1]?.is ?? is, w: 1 });
         l.w += ((l.is === is ? 1 : 0) - l.w) * soft; if (l.is !== is && l.w < 0.05) l.is = is;   // under the hand a word gives way to the other one
         b.set(words[j], there && tall > 0.02 ? [at - lay.half, at + lay.half, y, y + tall, z - 3.5, z + 3.5] : null);
-        line = print.put(j, word(`mind.${l.is ? 'others' : 'words'}.${key}`), l.is, at, y + tall, z + 1.6, (there ? 1 : 0) * l.w * (j === i ? smooth(0.72, 0.8, still ? 1 : u) : j ? 1 : 1 - smooth(0, 0.4, up))) || line;
+        line = print.put(j, word(`mind.${l.is ? 'others' : 'words'}.${key}`), l.is ? (strange ? WRONG : INK) : '', at, y + tall, z + 1.6, (there ? 1 : 0) * l.w * (j === i ? smooth(0.72, 0.8, still ? 1 : u) : j ? 1 : 1 - smooth(0, 0.4, up))) || line;
       });
       caller.update(need, still || up > 0 ? 0 : u, still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / 0.5));
       b.send();
