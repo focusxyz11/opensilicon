@@ -1,7 +1,7 @@
 /* The people who need a machine (lab/needs.js), in English. Of each: is, how they are called; comes, the invitation; take, to take it up; then what
-   they ask for, one line a kind; has and thanks, once they have it. now: how the machine does, beside each of them. */
+   they ask for, one line a kind; has and thanks, once they have it; but, in the place of thanks, what that costs them. now: how the machine does, beside each of them. */
 export default {
-  for: 'For {is}', sent: 'Built for {is}, and sent to you.', all: '{n} at once', leave: 'Not now', next: 'Who else?',
+  for: 'For {is}', sent: 'Built for {is}, and sent to you.', all: '{n} at once', but: 'But ≈\u00a0{n} in 100 words are changed.', leave: 'Not now', next: 'Who else?',
   now: { answer: '{v} s', changed: '{v} in 100', same: 'none', warm: '{v} °C', power: '{v} W', cost: '{v} {unit}', cents: 'cents', dollars: 'dollars', all: '{v} now', none: 'no words', dies: 'its chips fail', unknown: 'nobody knows' },
   who: {
     nurse: { is: 'the night nurse', comes: 'A night nurse needs a machine for her 14 patients.', take: 'Build it for her', answer: 'an answer in 3.5 seconds', changed: 'hardly a word changed', has: 'The night nurse has her machine.', thanks: 'Fourteen patients, and none of them waits in the dark.' },

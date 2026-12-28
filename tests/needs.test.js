@@ -38,6 +38,12 @@ test('what they ask for pulls two ways, and what is shown is what is judged', ()
   assert.ok(!serves('nurse', { ...waitAt(14, 2, { high: 8 }), limit: 'dies' }).met, 'chips that die serve nobody');
 });
 
+test('who has what they asked for is told what else it cost: words that were changed, unless they asked for those themselves', () => {
+  const met = (id, c) => serves(id, waitAt(needOf(id).n, 0, c)), boy = met('voice', { bits: 2, road: 15 });
+  assert.ok(boy.met); assert.match(boy.but, /≈\s12 in 100/); assert.equal(met('voice', { road: 15 }).but, '', 'nothing was rounded');
+  assert.ok(NEEDS.every(x => !x.asks.some(a => a[0] === 'changed') || !met(x.id, { bits: 2, road: 15 }).but));
+});
+
 test('another one comes each time, and not one whose need is met already', () => {
   const met = []; for (let i = 0; i < NEEDS.length; i++) met.push(whoComes(met, 3)); assert.equal(new Set(met).size, NEEDS.length);
   assert.equal(whoComes(met, 3), met[0], 'then whoever was helped longest ago');

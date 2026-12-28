@@ -36,10 +36,11 @@ export function whoComes(helped, batch = 1, has = () => false) {
   const from = batch % NEEDS.length, order = [...NEEDS.slice(from), ...NEEDS.slice(0, from)], open = order.filter(x => !has(x));
   return (open.length ? open : order).reduce((a, x) => (helped.lastIndexOf(x.id) < helped.lastIndexOf(a.id) ? x : a)).id;
 }
-/* how a machine does for them: w, as waitAt tells it. { met, asks: [{ want, now, ok }] }; that all of them are served is asked for only where they are not */
+/* how a machine does for them: w, as waitAt tells it. { met, asks: [{ want, now, ok }], but }; but: what it gave up for that and nobody asked about, or ''; that all of them are served is asked for only where they are not */
 export function serves(id, w) {
   const { n, asks } = needOf(id), dead = w.none || w.limit === 'dies' || w.limit === 'lost', all = dead ? 0 : Math.min(w.answers, w.written ?? w.answers);
   const said = asks.map(([kind, most]) => { const k = KINDS[kind], v = dead ? null : k.of(w); if (!dead && w.unknown?.includes(kind)) return { want: word(`lab.needs.who.${id}.${kind}`), now: word('lab.needs.now.unknown'), ok: false }; return { want: word(`lab.needs.who.${id}.${kind}`), now: dead ? word(`lab.needs.now.${w.limit === 'dies' && !w.none ? 'dies' : 'none'}`) : `${w.guess || w.machine || kind === 'warm' ? (kind === 'changed' && !v ? '' : '≈ ') : ''}${k.show(v)}`, ok: !dead && v <= most }; });
   if (all < n && !dead) said.unshift({ want: word('lab.needs.all', { n }), now: word('lab.needs.now.all', { v: all }), ok: false });
-  return { met: said.every(a => a.ok), asks: said };
+  const other = Math.round(w.off ?? 0), met = said.every(a => a.ok);
+  return { met, asks: said, but: met && other >= 1 && !asks.some(([k]) => k === 'changed') ? word('lab.needs.but', { n: other }) : '' };
 }
