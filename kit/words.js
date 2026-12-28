@@ -118,7 +118,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   /* the machine the visitor made, as it is asked for now; and a link that brings it to somebody else */
   const made = el('p', 'made-as'), madeIs = el('span'), send = async (b, e) => { const to = linkTo(e); try { await navigator.clipboard.writeText(to); b.textContent = word('lab.made.copied'); } catch { history.replaceState(history.state, '', to); b.textContent = word('lab.made.above'); } }, share = button('share', word('lab.made.link'), () => send(share, made_));
   const came = button('share', '', asItCame);
-  let made_ = null, yoursNow = null, saidName = '';
+  let made_ = null, yoursNow = null, saidName = '', byHand = '';
   made.hidden = true; share.setAttribute('aria-live', 'polite'); made.append(madeIs, ' ', came, ' ', share);
   for (const [e, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) other.addEventListener(e, () => onEye(on ? Number(other.dataset.to) : null));
   troubleWhy.addEventListener('pointerleave', () => troubleWhy.classList.remove('said'));   // once clicked, the question is out of the way of its answer
@@ -435,7 +435,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       swap = setTimeout(() => {
         const said = wordsAt(c.address);
         saidName = said.name; name.textContent = yoursNow ? word('lab.frame.yours') : saidName;
-        lead.replaceChildren(phrase(said.lead));
+        lead.replaceChildren(phrase(byHand || said.lead));
         fill(lead);
         now.classList.remove('away');
       }, still ? 0 : 170);
@@ -484,6 +484,8 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     },
     /* who needs a machine, { who } and, once it is taken up, how this one serves them, { met, asks }: at the whole stack, and at a layer; or null */
     need(home, layer) { needs.tell(home, layer); now.classList.toggle('comes', !!home); },
+    /* in the place of the line of this layer: what a hand can do here, or '' */
+    hand(text) { if (text === byHand) return; byHand = text; if (shown) { lead.replaceChildren(phrase(text || wordsAt(shown.address).lead)); fill(lead); } },
     probe(d) { probe.tell(d); now.classList.toggle('probing', !!d); },
     /* what is said to whoever does not see it: the name of what is in view, and how the machine serves somebody (kit/keys.js) */
     heard: () => ({ where: [levelAt.textContent, name.textContent].filter((t, i, all) => t && all.indexOf(t) === i).join(': '), need: needs.said() }),

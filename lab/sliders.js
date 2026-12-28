@@ -12,7 +12,7 @@
              grid: only whole multiples of this; or, in place of all these but start, among: the few values there are, left to right
      show    what it is set to, in words; short, the same over the slider, where that should be shorter
      tells   what it gives up, where the race cannot say it: a line under the slider, { text, bad } or null, from how its machine does
-             (waitAt) and all that is set (kit/app.js, answer)
+             (waitAt) and all that is set (kit/app.js, answer), with `lined`: a word in sight has a line under it
      steps   how many, by the arrow keys. guess: from where on nobody has measured it, so that the race says ≈
    and its words, in lab.sliders of words/en/lab.js: do, what it is called; name, for whoever cannot see it; with, the name of the
    changed machine in the race. In the words of its layer `changed` may say what one word takes there then (words/en/switch.js).
@@ -68,7 +68,7 @@ export const SLIDERS = [
   /* the work: how much every machine is asked for */
   { id: 'answers', at: ['whole/stack', 'machine/real', 'machine/cutaway'], min: 1, max: FITS, start: 1, log: true, grid: 1, steps: 40, show: n => (n === 1 ? say('oneAnswer') : say('answers', n.toLocaleString('en-US'))), short: n => n.toLocaleString('en-US') },
   /* a layer each */
-  { id: 'bits', at: ['mind/stack'], among: BITS, start: BITS[0], show: n => say('bits', n), short: n => (n === BITS[0] ? word('lab.sliders.bits.none') : word('lab.sliders.bits.to', { bits: say('bits', n) })), tells: w => (w.off ? { text: word('lab.sliders.bits.tells', { n: w.off < 10 ? w.off.toFixed(1) : Math.round(w.off) }), bad: w.off > 5 } : null) },
+  { id: 'bits', at: ['mind/stack'], among: BITS, start: BITS[0], show: n => say('bits', n), short: n => (n === BITS[0] ? word('lab.sliders.bits.none') : word('lab.sliders.bits.to', { bits: say('bits', n) })), tells: (w, a) => (w.off ? { text: word(`lab.sliders.bits.${a?.lined ? 'lined' : 'tells'}`, { n: w.off < 10 ? w.off.toFixed(1) : Math.round(w.off) }), bad: w.off > 5 } : null) },
   { id: 'share', at: ['machine/stack'], among: SHARES, start: SHARES[0], show: n => (n === 1 ? say('onePackage') : say('packages', n)) },
   { id: 'road', at: ['package/stack', 'package/real', 'package/cutaway'], min: 1, max: 22, start: ROAD, log: true, steps: 60, show: (v, { stacks = STACKS } = {}) => wide(v * stacks / STACKS), guess: v => v > MEASURED, tells: (w, a) => (layersAt(a.road) > layersAt(ROAD) ? { text: word('lab.sliders.road.tells', { layers: layersAt(a.road), were: layersAt(ROAD) }) } : null) },
   { id: 'stacks', at: [], layer: 'package/stack', min: 0, max: STACKS, start: STACKS, grid: 1, steps: STACKS, show: n => (n === 1 ? say('oneStack') : say('stacksOf', n)) },

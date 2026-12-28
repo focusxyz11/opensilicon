@@ -28,6 +28,8 @@ const judge = (c, parts) => { const key = `${c.id} ${parts}`; if (!kept.has(key)
 
 /* what of it can be seen on the plates before anything is measured (places/plates/mind.js), once these parts were put right: how long the numbers of its mind are */
 export const drawnAt = (id, parts = []) => ({ bits: judge(caseOf(id), parts).down.find(d => d.id === 'bits').now });
+/* where that way led to a layer: what a hand can do there for whoever came, or '' */
+export const handAt = (who, address) => { const c = CASES.find(x => x.who === who && x.go === address); return c ? word(`lab.cases.${c.id}.hand`) : ''; };
 /* what can be repaired at a layer: the part, or null */
 export const repairAt = (id, place) => { const c = caseOf(id); return c.off.includes(place) ? partOf(c) : REPAIRS[place] ?? null; };
 /* whether what caused it has been seen, at these layers */
