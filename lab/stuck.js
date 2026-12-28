@@ -12,7 +12,7 @@ export const STUCK = {
   'mind.looks': { id: 'fits', q: ['compute', 'fluid'], do: { to: 'chip/stack~flows' }, src: 'https://arxiv.org/abs/2009.06489' },
   'mind.next': { id: 'busy', q: ['efficiency', 'fluid'], do: { pull: 'answers' }, src: 'https://arxiv.org/abs/2309.06180' },
   'mind.words': { id: 'world', q: ['body', 'emergence'], do: { ask: 'body' }, src: 'https://doi.org/10.1016/0004-3702(91)90053-M' },
-  'mind.layers': { id: 'watch', q: ['humans', 'trust'], do: { pull: 'bits' }, src: 'https://gwern.net/doc/sociology/technology/1983-bainbridge.pdf' },
+  'mind.layers': { id: 'watch', q: ['humans', 'trust'], do: { wrong: 'coarse' }, src: 'https://gwern.net/doc/sociology/technology/1983-bainbridge.pdf' },
   'machine.cooler': { id: 'phone', q: ['geometry', 'efficiency'], do: { to: 'machine/real.cooler' }, src: 'https://www.qualcomm.com/news/onq/2013/10/thermal-efficiency-snapdragon-processors-under-screen-and-behind-trends' },
   'machine.supply': { id: 'station', q: ['efficiency'], do: { pull: 'answers' }, src: 'https://www.iea.org/reports/energy-and-ai/executive-summary' },
   'machine.package': { id: 'oxen', q: ['compute', 'geometry'], do: { pull: 'share' }, src: 'https://todayinsci.com/C/Cray_Seymour/CraySeymour-Quotations.htm' },
