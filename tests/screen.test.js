@@ -275,6 +275,10 @@ test('on a phone whose browser keeps its bars the picture has its size, no words
       await page.evaluate(() => document.querySelector('.needs [data-does=take]')?.click()); await rests(700);
       const missed = await page.evaluate(() => [...document.querySelectorAll('.spine-name')].filter(e => { const r = e.querySelector('b').getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.closest('.spine-name') !== e; }).map(e => e.innerText));
       if (missed.length) wrong.push(`${size}: a finger on ${missed} opens another layer`);
+      /* beside another machine the visitor's own has a line too, and what can be pressed is still free */
+      await page.evaluate(() => { document.querySelector('.needs [data-does=leave]')?.click(); window.__lab.pull('bits', 4); window.__lab.be('whole/stack~adds'); }); await rests(1500);
+      const [acts, slider] = await page.evaluate(() => [document.querySelector('.trouble').parentElement.getBoundingClientRect().bottom, document.querySelector('.control').getBoundingClientRect().top]);
+      if (acts > slider + 1) wrong.push(`${size}: in another machine the slider lies ${Math.round(acts - slider)} px over what can be pressed`);
       await page.close();
     }
   } finally { server.close(); }

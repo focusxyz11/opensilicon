@@ -118,7 +118,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   /* the machine the visitor made, as it is asked for now; and a link that brings it to somebody else */
   const made = el('p', 'made-as'), madeIs = el('span'), send = async (b, e) => { const to = linkTo(e); try { await navigator.clipboard.writeText(to); b.textContent = word('lab.made.copied'); } catch { history.replaceState(history.state, '', to); b.textContent = word('lab.made.above'); } }, share = button('share', word('lab.made.link'), () => send(share, made_));
   const came = button('share', '', asItCame);
-  let made_ = null, yoursNow = null, saidName = '', byHand = '';
+  let made_ = null, yoursNow = null, whoseNow = null, saidName = '', byHand = '';
   made.hidden = true; share.setAttribute('aria-live', 'polite'); made.append(madeIs, ' ', came, ' ', share);
   for (const [e, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) other.addEventListener(e, () => onEye(on ? Number(other.dataset.to) : null));
   troubleWhy.addEventListener('pointerleave', () => troubleWhy.classList.remove('said'));   // once clicked, the question is out of the way of its answer
@@ -434,7 +434,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       clearTimeout(swap);
       swap = setTimeout(() => {
         const said = wordsAt(c.address);
-        saidName = said.name; name.textContent = yoursNow ? word('lab.frame.yours') : saidName;
+        saidName = said.name; name.textContent = yoursNow ? word('lab.frame.yours') : whoseNow ?? saidName;
         lead.replaceChildren(phrase(byHand || said.lead));
         fill(lead);
         now.classList.remove('away');
@@ -476,11 +476,11 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       troubleWhy.textContent = t.gone ? word('lab.without.then', { why: t.why }) : part?.text ?? t.why;
       troubleWhy.disabled = !t.rule; if (t.rule) troubleWhy.dataset.asks = t.rule;
     },
-    /* today's machine, changed by a hand, is the visitor's: it is called so at the whole stack, and what was changed stands under it. text, or null */
-    yours(text, building) {
+    /* today's machine, changed by a hand, is the visitor's: it is called so at the whole stack, and what was changed stands under it: text, or null. whose: while something is wrong, whose machine it is, or null */
+    yours(text, building, whose = null) {
       now.classList.toggle('for-one', !!building);
-      if (text === yoursNow) return;
-      yoursNow = text; name.textContent = text ? word('lab.frame.yours') : saidName; mineIs.hidden = !text; now.classList.toggle('yours', !!text); if (text) mineIs.textContent = asSentence(text);
+      if (text === yoursNow && whose === whoseNow) return;
+      yoursNow = text; whoseNow = whose; name.textContent = text ? word('lab.frame.yours') : whose ?? saidName; mineIs.hidden = !text; now.classList.toggle('yours', !!text); if (text) mineIs.textContent = asSentence(text);
     },
     /* who needs a machine, { who } and, once it is taken up, how this one serves them, { met, asks }: at the whole stack, and at a layer; or null */
     need(home, layer) { needs.tell(home, layer); now.classList.toggle('comes', !!home); },
