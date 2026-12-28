@@ -34,7 +34,7 @@ export default {
   says: {
     whole: {
       name: 'Numbers that flow',
-      lead: 'Nothing is fetched. A word goes from chip to chip.',
+      lead: 'Nothing is fetched. Words go from chip to chip.',
       body: [
         'Every machine before this one does the same thing over and over: it fetches a number from the memory, uses it, and fetches the next. But why fetch at all? What the mind has learned does not change while it speaks. So let it lie still, right among the adders, and let what is being worked out pass by.',
         'That is this machine. The mind lies on the chips themselves, each of its layers in a group of its own, and a word goes from group to group until it is written. With {answers} asked for, it writes {eachFlows} words a second for each that finds room. In today\'s machine it would be {eachToday}.',
