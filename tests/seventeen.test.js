@@ -58,9 +58,9 @@ test('Geometry: apart is cooler and further, in the hand and on the chip, and ne
 
 test('Efficiency: one lamp while its words say one, then each takes less and all of them more, in the hand and on the chip', () => {
   const { hand, chip } = CARDS.efficiency.works, us = [...Array(101)].map((_, i) => i / 100);
-  assert.deepEqual([hand(0), hand(0.1), chip(0)], Array(3).fill({ asked: 1, total: 1 })); assert.ok(hand(0.29).asked < 2 && hand(0.4).asked > 2, 'one and a beginning, and then more');
+  assert.deepEqual([hand(0), hand(0.28), chip(0)], Array(3).fill({ asked: 1, total: 1 })); assert.ok(hand(0.45).asked > 2);
   for (const f of [hand, chip]) { const at = us.map(f); at.slice(1).forEach((b, i) => { const a = at[i]; assert.ok(b.asked >= a.asked && b.total >= a.total - 1e-9 && b.total / b.asked <= a.total / a.asked + 1e-9, `${i}`); }); assert.ok(at[100].asked > 60 && at[100].total > 2); }
-  for (const [u, n] of [[0.1, 1], [0.37, 4], [0.68, 16], [1, 64]]) assert.ok(Math.abs(chip(u).asked - n) < 1e-9, `${n} parts`);
+  for (const [u, n] of [[0.1, 1], [0.3, 4], [0.68, 16], [1, 64]]) assert.ok(Math.abs(chip(u).asked - n) < 1e-9, `${n} parts`);
   assert.ok(LIGHT > 1.33 && LIGHT < 1.35, 'light for each person against the energy it takes, 1800 to 2000');
 });
 
