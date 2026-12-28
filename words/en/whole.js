@@ -14,7 +14,7 @@ export default {
     none: 'No part of a word\'s time gets shorter by this.'
   },
   /* and what can be asked after the first sentence, where there is more to say */
-  asked: { slower: 'Why slower?', same: 'Why no faster?', beside: 'And beside the rest?' },
+  asked: { slower: 'Why slower?', same: 'Why no faster?', beside: 'And beside {by}?' },
   levels: {
     stack: {
       name: "Today's machine",

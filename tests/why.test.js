@@ -1,6 +1,6 @@
 /* Changes add up, and the lab says what the last one did (lab/why.js): worked out by the law, for every slider beside every other */
 
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { together, whyAt } from '../lab/why.js';
 import { MACHINES } from '../machines/index.js';
@@ -9,6 +9,8 @@ import { dareAt, pricePaid, reach } from '../lab/dare.js';
 import { MEASURES, judgedBeside } from '../lab/measures.js';
 import { waitAt } from '../lab/numbers.js';
 import { word } from '../words/index.js';
+import { serve } from './serve.mjs';
+import { open } from './screen.mjs';
 
 const move = (made, k, before, now, answers = 1) => ({ made, k, before: { answers, change: before }, now: { answers, change: now } });
 
@@ -96,4 +98,16 @@ test('a pull that does next to nothing says why: what it shortens, and how littl
   }
   assert.ok(vain > 20, `${vain} of them`);
   const { says: slower, asks } = whyAt(move(0, 'supply', {}, { supply: 0.8 })); assert.equal(asks, word('whole.asked.slower')); assert.equal(whyAt(move(0, 'road', {}, { road: 5 })).asks, null); assert.match(slower[0], /^Slower\. But \d+ joules/, 'what it is good for comes before why'); assert.equal(slower.length, 2);
+});
+
+const browser = await open().catch(() => null); after(() => browser?.close());
+test('under the picture one thing is said and the rest is asked for: the answer comes in the place of the question', { skip: browser ? false : 'no browser here' }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(`${server.url}?batch=1#switch-stack`); await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 120000 });
+    await page.evaluate(() => window.__lab.pull('supply', 0.8));
+    const ask = page.locator('.caption .did button.look'); await ask.waitFor({ timeout: 60000 });
+    const first = await page.innerText('.caption .did p'); assert.match(first, new RegExp(`^Slower\\. But .*${word('whole.asked.slower').replace('?', '\\?')}$`)); assert.doesNotMatch(first, /Other work/);
+    await ask.click(); const then = await page.innerText('.caption .did p'); assert.match(then, /^Slower\. But .*Other work takes/); assert.equal(await ask.count(), 0);
+  } finally { await page.close(); server.close(); }
 });

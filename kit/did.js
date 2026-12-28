@@ -9,7 +9,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 
 /* onPart(layer): to the layer where a part of the time is spent; whole: whether it says the time in all as well */
 export function createDid(onPart, whole = false) {
-  const e = el('div', 'did'), strip = el('div', 'strip'), before = el('i', 'before'), small = el('span', 'small-bits'), why = el('p'), more = el('button', 'there');
+  const e = el('div', 'did'), strip = el('div', 'strip'), before = el('i', 'before'), small = el('span', 'small-bits'), why = el('p'), more = el('button', 'look');
   let now = null;
   e.hidden = true; strip.setAttribute('role', 'group'); why.setAttribute('aria-live', 'polite');
   before.append(el('span', '', word('lab.why.before')));
