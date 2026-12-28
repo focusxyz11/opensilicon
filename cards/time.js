@@ -19,7 +19,7 @@ export default {
   look: { field: ['#16244a', '#2c3f70'], dark: true, night: true, zoom: 0.84, up: 3, tilt: 0.12, turn: 0.2, key: 2.6, rim: ['#9db8ff', 2.4], show: 0.5 },
   /* the two outer rings lie in one plane, so that one sees how far behind the world the lesson is; and what of the lesson is lost has gone from its colour */
   hand: h => {
-    const g = h.group(), rings = [[5, 1.5, INK], [8.6, 1.3, '#6c717b'], [12.4, 1.2, CU], [16.4, 1.15, WOOD], [20.4, 1.3, BLUE]].map(([R, w, c], i) => { const e = h.group(g); h.mesh(new h.T.TorusGeometry(R, w * 0.62, 14, 90), h.mat(c, { rough: 0.45, metal: i === 2 ? 0.5 : 0.1 }), e); const b = h.mesh(new h.T.SphereGeometry(w * 1.5, 20, 16), h.mat(c, { rough: 0.4 }), e); b.position.x = R; return { e, b }; }); let a = 0, late = null; g.position.y = 24.5;
+    const g = h.group(), rings = [[5, 1.5, INK], [8.6, 1.3, '#6c717b'], [12.4, 1.2, CU], [16.4, 1.15, WOOD], [20.4, 1.3, BLUE]].map(([R, w, c], i) => { const e = h.group(g); h.mesh(new h.T.TorusGeometry(R, w * 0.62, 14, 90), h.mat(c, { rough: 0.45, metal: i === 2 ? 0.5 : 0.1 }), e); const b = h.mesh(new h.T.SphereGeometry(w * 1.5, 20, 16), h.mat(c, { rough: 0.4 }), e); b.position.x = R; return { e, b }; }); let a = 0, late = null; g.position.y = 23.3; g.scale.setScalar(0.95);
     h.mesh(new h.T.CylinderGeometry(0.45, 0.9, 24, 16), h.mat(INK), g).position.y = -12.5; h.mesh(new h.T.CylinderGeometry(6, 6.8, 1.4, 40), h.mat(INK), g).position.y = -23.8; h.mesh(new h.T.SphereGeometry(2.5, 28, 20), h.mat(AMBER, { rough: 0.45 }), g);
     return (u, t, dt) => {
       const { behind, left } = learned(u), to = behind * TAU / 360, on = Math.min(0.1, dt) * STEPS * pace(u) / 100 * TAU; a += on;

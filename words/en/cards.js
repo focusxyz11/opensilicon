@@ -54,7 +54,7 @@ export default {
   time: {
     do: 'Let the world turn faster', low: 'A sum, a thought, a lesson, a world.', mid: 'The outer ring moves on.', high: 'What was learned fits a world that has gone.',
     chip: 'Quick sums, slow fetches', ai: 'Taught once, and left behind', beyond: 'Many speeds at once',
-    reads: { pace: 'as fast a world', behind: 'as far behind', sums: 'as quick a sum', words: 'as many words' }, against: { hand: 'against the slowest world', chip: 'against today’s machine' }, guess: 'How long a lesson lasts, and that the old fades evenly. Only the two outer rings are worked out. The chip writes as many answers at once as find room, and nothing in it gets quicker but the sums. The three swing in their order, but far too close to each other: a new chip takes years, and no eye could follow a sum.'
+    reads: { pace: 'as fast a world', behind: 'as far behind', sums: 'as quick a sum', words: 'the words' }, against: { hand: 'against the slowest world', chip: 'a second, against today’s machine' }, guess: 'How long a lesson lasts, and that the old fades evenly. Only the two outer rings are worked out. The chip writes as many answers at once as find room, and nothing in it gets quicker but the sums. The three swing in their order, but far too close to each other: a new chip takes years, and no eye could follow a sum.'
   },
   fluid: {
     do: 'Loosen it', low: 'Cast in one piece. Cheap, and for ever.', mid: 'Part of it can bend now.', high: 'It fits anything. What does it cost?',
