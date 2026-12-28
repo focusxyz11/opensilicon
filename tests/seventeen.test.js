@@ -13,6 +13,7 @@ import { CARDS } from '../cards/index.js';
 import cardWords from '../words/en/cards.js';
 import { runEngine } from '../engines/contract.js';
 import ball from '../engines/ball.js';
+import exhaust from '../engines/exhaust.js';
 import { LIGHT } from '../engines/rebound.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
@@ -54,6 +55,16 @@ test('every question has a card: its thing in four worlds, its words, and somewh
 test('Geometry: apart is cooler and further, in the hand and on the chip, and neither shape has both', () => {
   for (const k of ['hand', 'chip']) { const at = [0, 0.25, 0.5, 0.75, 1].map(CARDS.geometry.works[k]); for (let i = 1; i < at.length; i++) assert.ok(at[i].heat < at[i - 1].heat && at[i].trip > at[i - 1].trip, `${k} ${i}`); }
   const v = runEngine(ball, { spacing: 2 }).values; assert.equal(v.trip, 2); assert.equal(v.heat, 0.5 / 2 + 0.5 / 4);
+});
+
+test('Trust: far more is tried and there is far more to try, what is lit is what was tried, and nearly all of it stays dark', () => {
+  const { works, hand, chip } = CARDS.trust, at = [0, 0.25, 0.5, 0.75, 1]; for (const k of ['hand', 'chip']) { const w = at.map(works[k]); assert.deepEqual(w[0], { tries: 1, dark: 1 }); for (let i = 1; i < 5; i++) assert.ok(w[i].tries > w[i - 1].tries && (k === 'hand' ? w[i].dark > w[i - 1].dark : w[i].dark < w[i - 1].dark), `${k} ${i}`); }
+  assert.ok(works.hand(0.3).tries > 10 && works.hand(0.3).dark > 10, 'far more, and it grew');
+  /* the scenes themselves, with nothing to draw on: what is put is counted */
+  const count = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, construct: () => any }); const set = scene({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, many: () => { const m = { size: [], put: (i, p, w) => { m.size[i] = w[0]; }, done: (n = m.size.length) => { m.size.length = n; } }; made.push(m); return m; } }); return u => { set(u, 0, 60); return made.map(m => m.size); }; };
+  const block = count(hand), plate = count(chip), share = (bits, machines) => runEngine(exhaust, { bits, machines }).values.day;
+  for (const [u, bits, machines] of [[0, 26, 1], [1 / 3, 29, 100], [1, 35, 1e6]]) { const [, lit] = block(u), now = share(bits, machines); assert.ok(Math.abs(lit.length - 729 * now) <= 0.5 && now < 0.1, `block ${u}`); }
+  for (const u of at) { const [dark, lit] = plate(u), now = share(35, 1e4 + 99e4 * u); assert.ok(Math.abs(lit.reduce((s, w) => s + w, 0) / dark[0] / 484 - now) < 1e-4 && now < 0.1, `plate ${u}`); }
 });
 
 test('Efficiency: one lamp while its words say one, then each takes less and all of them more, in the hand and on the chip', () => {
