@@ -42,7 +42,7 @@ import { alsoAt, linksOf, splitThing, thingsAt, whereIs } from '../lab/things.js
 import { again, batchOf, beginsAt, elsewhere, experiment, freshAt, keepChanges, changesKept, keepUse, keepNeed, needKept, keepCase, caseKept, lendAgain, load, save, takeUp, written } from './visit.js';
 import { valuesAt, jobAt, waitAt } from '../lab/numbers.js';
 import { inWorld, layerOf as troubleAt, offered, ruleOf, wantedAt } from '../lab/limits.js';
-import { GONE } from '../places/fold/index.js';
+import { goneAt } from '../places/fold/index.js';
 import { dareAt, pricePaid, wonAs } from '../lab/dare.js';
 import { downOf, labelsOf, part, speak, speaking, storyOf, takesOf, word, wordsAt } from '../words/index.js';
 import { LEVEL_IDS, weightsAt } from './levels.js';
@@ -820,9 +820,9 @@ function changing(open, deep) {
 
 /* on the stack: the pile, or one plate; between two plates the lower one lies at the upper one's door, small, and the
    view goes down into it. Returns the names on it, where each plate's own name stands, and what is told beside it */
-let t = 0;
+let t = 0, stoodIn = null;   // stoodIn: the room its plate had last, for what turns into it (places/fold/index.js)
 function drawStack(dt, { up, aside, under: u = 0, hold = false, bent = false }) {
-  const open = V('open'), deep = V('deep'), e = smooth(0, 1, open), r = roomFor(e, aside), clear = v => smooth(0.5, 1, v), c = changing(open, deep), low = Math.floor(deep), f = deep - low;
+  const open = V('open'), deep = V('deep'), e = smooth(0, 1, open), r = stoodIn = roomFor(e, aside), clear = v => smooth(0.5, 1, v), c = changing(open, deep), low = Math.floor(deep), f = deep - low;
   stack.group.visible = true; room.visible = false;
   stage.setStyle(paper);
   kit.applyStyle(paper, 0);
@@ -935,14 +935,14 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   /* a place that stands by itself brings its own camera */
   for (const g of aside_) g.visible = true;
   aside_ = [];
-  let across = span, alone = 0, bent = false;
+  let across = span, alone = 0, bent = false, edge = null;
   for (const p of own) {
-    const v = p.update({ zoom, level, made, weights, style, heat, dt, still, held: held || !!question.now(), into, away, small: small(), size, unit: wideOf(), room: roomOf(p.beside), wider: (1 + above) * fit, close: close?.id ?? null, set: setIn(aim.made), pull, values: numbers, wait: waits[0] });
+    const v = p.update({ zoom, level, made, weights, style, heat, dt, still, held: held || !!question.now(), into, away, small: small(), size, unit: wideOf(), room: roomOf(p.beside), wider: (1 + above) * fit, close: close?.id ?? null, set: setIn(aim.made), pull, values: numbers, wait: waits[0], plate: { group: stack.plate(Math.round(V('deep'))).g, room: stoodIn } });
     if (!v) continue;
     const eye = stage.seen(), to = (a, b) => (b === undefined ? a : mix(a, b, v.by)), all = (a, b) => (b ? a.map((x, i) => mix(x, b[i], v.by)) : a), log = (a, b) => Math.exp(mix(Math.log(a), Math.log(b), v.by));
     across = log(across, v.span);
-    stage.setCamera({ ...eye, span: log(eye.span, v.span * (1 + above) * fit * (1 + 0.5 * (1 - smooth(0, 1, into)))), aside: all(eye.aside, v.aside), center: all(eye.center, v.center && [v.center[0], v.center[1] - (v.aside ? 0 : v.span * 0.085 * Math.max(1, 1.6 * H / W) * (1 - away)), v.center[2]]), tilt: to(eye.tilt, v.tilt === undefined ? undefined : clamp(v.tilt + dials.value('tilt') * (v.turns ?? 1), 0.12, 1.45)), turn: to(eye.turn, v.turn === undefined ? undefined : v.turn + dials.value('turn') * (v.turns ?? 1)) });
-    alone = Math.max(alone, Number(v.alone ?? 0)); bent ||= !!v.bent;
+    stage.setCamera({ ...eye, span: log(eye.span, v.span * (1 + above) * fit * (1 + 0.5 * (1 - smooth(0, 1, into)))), aside: all(eye.aside, v.aside), center: all(eye.center, v.center && [v.center[0], v.center[1] - (v.aside ? 0 : v.span * 0.085 * Math.max(1, 1.6 * H / W) * (1 - away)), v.center[2]]), tilt: to(eye.tilt, v.tilt === undefined ? undefined : clamp(v.tilt + dials.value('tilt') * (v.turns ?? 1), 0.12, 1.45)), turn: to(eye.turn, v.turn === undefined ? undefined : v.turn + dials.value('turn') * (v.turns ?? 1)), shade: v.shade ?? eye.shade });
+    alone = Math.max(alone, Number(v.alone ?? 0)); bent ||= !!v.bent; edge = v.edge ?? edge;
   }
   const on = ons[0], want = atGate ? wants[0] * wants[1] : wants[0];   // what changes with it: at the gate, whether the output wire is filled
   const supply = dials.value('supply'), push = pushOf(supply), hill = hillAt(on, push), height = stage.camera.position.y - center[1];
@@ -964,7 +964,7 @@ function drawInside(dt, now, { into, aside, under: u = 0 }) {
   atom.update({ show: bared, near: smooth(11, 3.6, span), style, heat, dt, still });
   gate.update({ level: atGate ? level : 0, style, on: ons, want: wants, push, supply, dt, camera: stage.camera, keep: v => { hand = v; }, shown: chip.near() * (1 - smooth(0.3, 0.8, toSwitch) > 0 ? 1 : 0), lift: toSwitch, height });
   /* a real edge is a little round; a plain section is drawn crisp */
-  kit.bevel.value = Math.max(Math.min(mix(0.45, 0.1, smooth(0.1, 0.9, level)), across * 0.012), across * 0.0012);
+  kit.bevel.value = edge ?? Math.max(Math.min(mix(0.45, 0.1, smooth(0.1, 0.9, level)), across * 0.012), across * 0.0012);
   const out = gate.output();
   words.clock(into < 1 ? 0 : clamp((level - 1.4) / 0.5, 0, 1), atGate ? out.reads === '1' : want === 1, atGate ? word('lab.frame.input', { a: wants[0], b: wants[1], reads: out.reads === 'neither' ? word('lab.numbers.neither') : out.reads }) : word(want ? 'lab.frame.gateOn' : 'lab.frame.gateOff'));
   if (one > 1) { const t = adder.telling(); words.clock(into < 1 ? 0 : clamp((level - 1.6) / 0.4, 0, 1), t.on, t.text); }
@@ -1059,13 +1059,13 @@ function tick(now) {
      is not drawn again until something moves: the hand on the question's picture has the machine to itself */
   const both = up > 0 && up < 1; gives = both && !still ? 1 - Math.exp(-dt / 0.3) : null;
   const aside = { read, ask: gone, cut, plate, sight, fades: 0 };
-  /* a true thing melts into its plate, and an Idea of the Gate or the Switch turns into it (places/fold/). Any other drawing is not the same picture seen again, and two of them
+  /* a true thing melts into its plate, and an Idea of the Block, the Gate or the Switch turns into it (places/fold/). Any other drawing is not the same picture seen again, and two of them
      over each other are none: the one goes, and only then the other comes, with its words */
-  const turns = level > 2.5 && [ZG, 1].some(z => Math.abs(zoom - z) < 0.004) && read < 0.01 && gone < 0.01, bare = both && level > 0.3 && !turns, there_ = bare ? (up > 0.5 ? smooth(0.52, 0.9, up) : 1 - smooth(0.1, 0.48, up)) : 1;
+  const turns = read < 0.01 && gone < 0.01 ? goneAt(zoom, level, madeNow()) : 0, bare = both && level > 0.3 && !turns, there_ = bare ? (up > 0.5 ? smooth(0.52, 0.9, up) : 1 - smooth(0.1, 0.48, up)) : 1;
   aside.fades = 1 - there_;
   if (stage.canvas.style.opacity !== String(+there_.toFixed(3))) stage.canvas.style.opacity = +there_.toFixed(3);
   rested = ask === 1 && dials.settled() ? rested + 1 : 0;
-  if (rested < 24) drawnAs = [up > (bare ? 0.5 : 0) ? drawStack(dt, { up, aside, hold: both && !bare, bent: turns }) : null, up < 1 && !(bare && up > 0.5) ? drawInside(dt, now, { into: 1 - up, aside, under: both && !bare ? 1 - smooth(0.2, turns ? GONE : 0.75, 1 - up) : 0 }) : null];
+  if (rested < 24) drawnAs = [up > (bare ? 0.5 : 0) ? drawStack(dt, { up, aside, hold: both && !bare, bent: !!turns }) : null, up < 1 && !(bare && up > 0.5) ? drawInside(dt, now, { into: 1 - up, aside, under: both && !bare ? 1 - smooth(0.2, turns || 0.75, 1 - up) : 0 }) : null];
   const [A, B] = drawnAs;
   if (!B) words.clock(0, false, '');
   tell();
