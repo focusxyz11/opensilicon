@@ -23,11 +23,12 @@
      bars()          [{ from, to, text, w }]
      beside          may be left out. How many pixels its names take at its right, where it is the plate of a page; 168 if it does not say
    state: { zoom, level, made, weights, style, heat, dt, still, held, into, away, small, size, unit, room, wider, close, set, pull, values,
-   wait }.
+   wait, plate }.
    set: what every slider is set to (lab/sliders.js); pull(id, value): the hand has set one of them in the picture. size: the page; unit: how many pixels a span is; room: the part of the page the words leave free; wider: how much
    wider than it says every view is made, so that the words have room, for a place that has measured that itself; close: the thing
    that is looked at closely, or null; away: 0 to 1, how far
-   the picture has drawn back for the page or a question; wait: how the machine does (engines/wait.js). */
+   the picture has drawn back for the page or a question; wait: how the machine does (engines/wait.js); plate: what its plate on the stack is
+   drawn in, { group, room }, room being the part of the page it has there. */
 
 /* of two that are in view at once, the later one's camera is laid over the earlier one's */
 import { createPackage } from './package/index.js';

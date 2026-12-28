@@ -1,5 +1,5 @@
-/* From the Idea of the Gate or the Switch to its plate on the stack, and back: one picture that becomes the other. The
-   paper sinks until it is the plate, what stands on the plate rises out of it, and what is blue in the one is what is
+/* From the Idea of the Block, the Gate or the Switch to its plate on the stack, and back: one picture that becomes the other. The Block's
+   is told in block.js. At the other two the paper sinks until it is the plate, what stands on the plate rises out of it, and what is blue in the one is what is
    blue in the other. One thing after another: first the hills go down and with them what lies on them, and only when
    the paper is flat does the rest of the plate come up out of it, so nothing passes through a hill: at the Gate an input's two feet are the two halves of its strip and its beam is the wire that ends
    there; at the Switch the block that presses the hill down is the gate. Meanwhile the view goes to where the plate is
@@ -17,6 +17,7 @@ import { V_TOP } from '../../engines/clock.js';
 import { createMarks } from '../../kit/marks.js';
 import { PAPER, stackStyle } from '../../kit/styles.js';
 import { POSE } from './state.js';
+import { createBlock } from './block.js';
 
 const LONG = 80, HALF = WIDE / 2 - 1, FAR = 21;                    // half as long as the paper is, and as the plate's ground is, long and deep
 const XS = Array.from({ length: 129 }, (_, i) => -LONG + i * 1.25);
@@ -24,17 +25,22 @@ const BLOCK = 9, STEM = 5, HILLS = [-38, -13, 27], LANES = [-7, -21], RISE = [15
 export const GONE = 0.5;                                           // how far inside it still is when the one has become the other
 /* how far the Idea has become its plate, 0 to 1, for how far inside the view is */
 export const turned = into => smooth(1, GONE, into);
+/* where an Idea turns into its plate, and how far inside it still is when it has: 0 anywhere else. The Block has more to do on the way, and only
+   today's has this Idea. kit/app.js lays the stack over it from there on */
+const FOLDS = [['gate', 2.5, GONE], ['switch', 2.5, GONE], ['blocks', 2.97, 0.4]].map(([id, from, gone]) => ({ id, from, gone, zoom: LAYERS.find(l => l.id === id).zoom }));
+const foldAt = (zoom, level, made) => FOLDS.find(f => Math.abs(f.zoom - zoom) < 0.004 && level > f.from && !(made && f.id === 'blocks'));
+export const goneAt = (zoom, level, made = 0) => foldAt(zoom, level, made)?.gone ?? 0;
 /* and of that, how flat the hills are */
 const flat = m => smooth(0, 0.55, m);
 const lerp = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 /* a box that lies on a hill comes down with it */
 const lands = (a, b, m) => a.map((v, i) => mix(v, b[i], i >> 1 === 1 ? flat(m) : m));
 
-/* a plate as a list of its boxes, [tone, box], as it lies there while nothing in it is on; what lies hidden in its ground is left out */
+/* a plate as a list of its boxes, [tone, box], as it lies there while nothing in it is on; what lies hidden in its ground is left out, and all: with that too */
 export function boxesOf(plate, stage, group = new stage.THREE.Group()) {
   const list = [], tell = () => {};
-  const made = plate(stage, group, { add: (tone, ...box) => list.push({ tone, box }) - 1, box: i => list[i].box, done: tell, set: tell, tint: tell, send: tell });
-  return { list: list.filter(q => q.box[2] === 0 || q.box[3] > 0.5), group, made };
+  const made = plate(stage, group, { add: (tone, ...box) => list.push({ tone, box }) - 1, box: i => list[i].box, done: tell, set: (i, box) => { list[i].box = box; }, tint: tell, send: tell });
+  return { list: list.filter(q => q.box[2] === 0 || q.box[3] > 0.5), all: list, group, made };
 }
 /* a look between two looks */
 export function between(a, b, t) {
@@ -55,12 +61,13 @@ export function createFold(stage, kit) {
   const under = new THREE.ExtrudeGeometry(shape, { depth: THICK - 0.7, bevelEnabled: true, bevelThickness: 0.35, bevelSize: 0.35, bevelOffset: -0.35, bevelSegments: 3, curveSegments: 8 });
   under.rotateX(-Math.PI / 2); under.translate(0, 0.35 - THICK, 0);
 
+  const sheet = () => { const base = new THREE.Mesh(under, new THREE.MeshStandardMaterial({ color: '#fbf9f4', roughness: 0.95, metalness: 0 })); base.castShadow = base.receiveShadow = true; return base; };
+
   /* one of them. lanes: the paper, [front, depth] each at Idea; pieces: the boxes of its plate, each with how it comes there */
   function scenery({ plate, layer, lanes, bottom, cut }) {
     const g = new THREE.Group(), from = boxesOf(plate, stage), list = cut(from.list);
     group.add(g);
-    const base = new THREE.Mesh(under, new THREE.MeshStandardMaterial({ color: '#fbf9f4', roughness: 0.95, metalness: 0 }));
-    base.castShadow = base.receiveShadow = true;
+    const base = sheet();
     g.add(base);
     const mesh = kit.mesh(g, list.length, kit.materials.oxide), back = lanes.at(-1)[1] - lanes.at(-1)[0];   // back: how deep all the paper is
     list.forEach((_, i) => mesh.setColorAt(i, pale));
@@ -172,23 +179,28 @@ export function createFold(stage, kit) {
     S.electrons(m, POSE.switch && { ...POSE.switch, y }, top, i => wait[i], camera, glow);
   }
 
-  const none = () => null, ALL = [['gate', G, gate], ['switch', S, switch_]].map(([id, s, draw]) => ({ zoom: LAYERS[layerOf(id)].zoom, s, draw }));
+  /* the Block, which lies far off and is far larger, brings its own (block.js) */
+  const B = createBlock(stage, kit, { boxesOf, base: sheet() });
+  group.add(B.g);
+
+  const none = () => null, ALL = { gate: { s: G, view: G.view, draw: gate }, switch: { s: S, view: S.view, draw: switch_ }, blocks: { s: B, view: viewOf(layerOf('blocks')) } };
   return {
     group,
-    update({ zoom, level, style, into, away, set, small, size: [W, H_], unit, room, wider }) {
-      const here = into > 0 && into < 1 && level > 2.5 && away < 0.01 ? ALL.find(a => Math.abs(a.zoom - zoom) < 0.004) : null;
+    update({ zoom, level, made: which = 0, style, into, away, set, plate, small, size: [W, H_], unit, room, wider }) {
+      const fold = into > 0 && into < 1 && away < 0.01 ? foldAt(zoom, level, which) : null, here = ALL[fold?.id];
       group.visible = !!here;
       if (!here) return null;
-      const m = turned(into), look = between(style, paper, m);
-      ALL.forEach(a => { a.s.g.visible = a === here; });
-      made(set?.broad);
-      here.draw(m, stage.camera, style.glow * 0.5);
+      const m = smooth(1, fold.gone, into), look = between(style, paper, m);
+      Object.values(ALL).forEach(a => { a.s.g.visible = a === here; });
+      /* the plate's own view (kit/app.js, drawStack): fitted into its room, and no nearer than it is looked at, for the picture is to stay as large as it is */
+      const v = here.view, r = plate?.room ?? (small ? [40, 128, W - 6, room[3]] : [205, 128, W - 205, room[3]]);
+      const span = unit / Math.min((r[2] - r[0]) / v.wide, (r[3] - r[1]) / v.high), fits = 1 / (wider * (1 + 0.5 * (1 - smooth(0, 1, into)))), own = here.draw || !POSE.blocks ? null : B.draw(Math.min(1, (1 - into) / (1 - fold.gone)), stage.seen(), span, plate?.group);
+      if (!here.draw && !own) { group.visible = false; return null; }
+      if (!own) { made(set?.broad); here.draw(m, stage.camera, style.glow * 0.5); }
       stage.setStyle(look);
       kit.applyStyle(look, 0);
-      /* the plate's own view (kit/app.js, drawStack): fitted into its room, and no nearer than it is looked at, for the picture is to stay as large as it is */
-      const v = here.s.view, r = small ? [40, 128, W - 6, room[3]] : [205, 128, W - 205, room[3]];
-      const span = unit / Math.min((r[2] - r[0]) / v.wide, (r[3] - r[1]) / v.high);
-      return { by: m, alone: 1, bent: true, span: span / (wider * (1 + 0.5 * (1 - smooth(0, 1, into)))), center: v.center, tilt: v.tilt, turn: v.turn, aside: [(r[0] + r[2]) / 2 / W - 0.5, (r[1] + r[3]) / 2 / H_ - 0.5 - 0.12 * Math.sin(Math.PI * m) ** 2 / Math.max(m, 0.01)] };   // while the hills go down the eye goes with them, so that the picture stays where it is on the page
+      own?.white();
+      return { by: m, alone: 1, bent: true, span: span * (own?.W ?? 1) * fits, center: own ? v.center.map((c, k) => own.at.getComponent(k) + c * own.W) : v.center, tilt: v.tilt, turn: v.turn, edge: own?.edge, shade: own && 0.8, aside: own ? [(r[0] + r[2]) / 2 / W - 0.5, (r[1] + r[3]) / 2 / H_ - 0.5] : [(r[0] + r[2]) / 2 / W - 0.5, (r[1] + r[3]) / 2 / H_ - 0.5 - 0.12 * Math.sin(Math.PI * m) ** 2 / Math.max(m, 0.01)] };   // while the hills go down the eye goes with them, so that the picture stays where it is on the page
     },
     holds: () => false, pick: none, labels: () => [], bars: () => [], spots: () => []
   };

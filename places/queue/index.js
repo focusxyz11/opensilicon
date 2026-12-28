@@ -8,10 +8,12 @@ import { runEngine } from '../../engines/contract.js';
 import { styleAt } from '../../kit/styles.js';
 import { weightsAt } from '../../kit/levels.js';
 import { part, word } from '../../words/index.js';
+import { POSE } from '../fold/state.js';
 
 const BEAT = 1.6, GAP = 1.05; // drawn: seconds a beat takes, and how far apart the rows are
 const OURS = 2, FROM = [2, 3, 1, 4, 0, 5]; // the adder looked at before; and all, as they are asked
-const zOf = i => (i - 2.5) * 1.2, ROAD = [-8, -3.2], ROOMS = [-1.1, -2.3], WORK = [0.9, 3.2], END = 6.6, HALF = 0.45, R = 0.21, LINE = 0.028, MANY = 240;
+export const LINE = 0.028;
+const zOf = i => (i - 2.5) * 1.2, ROAD = [-8, -3.2], ROOMS = [-1.1, -2.3], WORK = [0.9, 3.2], END = 6.6, HALF = 0.45, R = 0.21, MANY = 240;
 const PALE = { floor: '#dfe4e8', open: '#e8eef4', mark: '#d8dde1', idle: '#bcc0c3' };   // paper, as it looks in this light
 const seatOf = k => [ROOMS[Math.floor(k / MOST)], 0.11, zOf(FROM[k % MOST])];
 
@@ -51,11 +53,12 @@ export function createWaiting(stage, kit, bed, K, up) {
   /* the line of ink round a solid is the same box, a little larger, seen from inside */
   const across = i => [zOf(i) - HALF, zOf(i) + HALF], lanes = six(() => b.add('open')), adders = six(() => b.add('idle')), room = b.add('open');
   for (let k = 0; k < ROOM; k++) { const [x, , z] = seatOf(k); b.add('mark', x - 0.15, x + 0.15, 0, 0.112, z - 0.38, z + 0.38); }
-  b.done();
+  const mesh = b.done();
   const inks = kit.copy('oxide'), hull = kit.mesh(group, room + 1, inks, false), tint = new THREE.Color(), [faint, dark, hot, cold] = ['#cfc9be', '#55565b', TONES.moves, '#a7a49c'].map(c => new THREE.Color(c));
   inks.side = THREE.BackSide;
   const balls = createBalls(stage, group, MANY, 'wait', 0), rims = createBalls(stage, group, MANY, 'wait', 0);
   balls.mesh.material.color.set('#fff'); rims.mesh.material = new THREE.MeshBasicMaterial({ color: dark, side: THREE.BackSide });
+  POSE.blocks = { group, box: b.box, mesh, hull, balls: balls.mesh, rims: rims.mesh };   // the lanes, the adders, the room and its seats, in this order
 
   /* what the hand set, at first as in today's machine; the beat now and the last few; u: how far it has gone */
   let set = { lanes: [OURS], adders: [0, 1, 2, 3, 4] }, now = START, past = [now, now, now, now], u = 0, law = null, due = true, jammed = false, pace = 1, narrow = false;
