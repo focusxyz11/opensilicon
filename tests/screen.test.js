@@ -318,7 +318,7 @@ test('a visit by mouse: a story, a question, the page, and Back from each, witho
         await page.locator('.worlds-ways button').nth(1).click();
         await until(() => location.hash === '#chip-stack' && window.__lab.dials.value('ask') === 0);
         await page.goBack();
-        await until(() => location.hash === '#ask-efficiency' && window.__lab.question.now() === 'efficiency');
+        await until(() => location.hash === '#ask-efficiency-read' && window.__lab.question.now() === 'efficiency');
         await page.evaluate(() => window.__lab.question.show(null));
         await until(() => location.hash === '#package-stack' && window.__lab.dials.value('ask') === 0);
       }

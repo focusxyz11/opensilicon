@@ -129,6 +129,7 @@ export function createQuestion(host, { onPlace, onBack, onStuck = null, layer, v
   }
   /* how far it is open, 0 to 1, on every frame. First and last there is the picture with its question over it, and nothing else */
   function at(p) {
+    if (p === 0 && !now && reads_) read_(false);   // the next one is met as a picture again, unless it is asked for in words
     if (reads_ && p === 1 && built) worlds.tick(root);
     if (p === was && (way || !built)) return;
     if (!p) { if (now) return; if (was) { root.classList.remove('on'); inside.replaceChildren(); if (over?.e.isConnected) over.e.closest('button')?.focus({ preventScroll: true }); } was = 0; built = null; way = null; return; }

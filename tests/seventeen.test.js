@@ -106,15 +106,17 @@ test('what is still open, by hand: every question stands beside its layer and sa
   const until = (f, a) => page.waitForFunction(f, a, { timeout: 90000 }), at = hash => until(h => location.hash === h, hash), press = what => page.evaluate(w => document.querySelector(w).click(), what);
   try {
     await page.goto(`${server.url.split('#')[0]}?batch=1#stack`); await until(() => window.__lab?.ready && window.__lab.frames > 5);
-    const stood = () => page.evaluate(() => [...document.querySelectorAll('.spine-name')].map(e => Math.round(e.getBoundingClientRect().top))); await until(() => window.__lab.dials.value('apart') === 1); await page.waitForTimeout(700); const before = await stood();
-    await press('.ways [data-way="asks"]'); await at('#questions'); await until(() => +document.querySelector('.opens').style.opacity === 1);
+    const stood = () => page.evaluate(() => [...document.querySelectorAll('.spine-name')].map(e => Math.round(e.getBoundingClientRect().top))); 
+    /* where the names stand once they stand still */
+    let before = null; for (let now = await stood(), k = 0; k < 40 && String(now) !== String(before); k++) { before = now; await page.waitForTimeout(600); now = await stood(); }
+    await press('.ways [data-way="asks"]'); await at('#questions'); await until(() => +document.querySelector('.unsolved').style.opacity === 1);
     assert.deepEqual(await stood(), before, 'the machine stays where it is');
     assert.equal(await page.evaluate(() => document.querySelectorAll('.open-name').length), IDS.length);
     /* each says itself whole, and what it lights is on the plates and stays on the page */
     for (const id of IDS) {
       await page.evaluate(i => document.querySelector(`.open-name[data-id=${i}]`).focus(), id); await until(i => { const a = window.__lab.all(); return a.lit === i && a.by === 1; }, id);
       const [boxes] = await page.evaluate(() => window.__lab.followed()); assert.ok(boxes.length >= LIT[id].length && boxes.every(b => b.every(Number.isFinite)), `${id} lights nothing`);
-      assert.equal(await page.textContent('.open-foot h2'), word(`questions.${id}.ask`)); assert.equal(await page.evaluate(() => document.querySelectorAll('.opens circle').length), livesIn(id).length, id);
+      assert.equal(await page.textContent('.open-foot h2'), word(`questions.${id}.ask`)); assert.equal(await page.evaluate(() => document.querySelectorAll('.unsolved circle').length), livesIn(id).length, id);
       assert.ok(await page.evaluate(i => { const r = document.querySelector(`.open-name[data-id=${i}]`).getBoundingClientRect(), f = document.querySelector('.open-foot').getBoundingClientRect(); return r.right < innerWidth && f.bottom < innerHeight; }, id), `${id} runs off the page`);
     }
     /* the wheel goes on to a layer, and stays with what is open */
@@ -131,6 +133,8 @@ test('what is still open, by hand: every question stands beside its layer and sa
     await press('.worlds-ways button'); await until(() => !window.__lab.question.now() && window.__lab.dials.value('ask') === 0); await page.goBack(); await at(`#ask-${id}-read`);
     /* and a layer in the list at the left leads out of it too */
     await page.evaluate(() => document.querySelectorAll('.spine-name')[2].click()); await until(() => !window.__lab.question.now() && /package/.test(location.hash));
+    /* a name may only stand in the bar if it can be asked of every layer */
+    for (const { id } of LAYERS) { await page.evaluate(i => window.__lab.be(`${i}/stack`), id); await until(i => [...document.querySelectorAll('.ways [data-way]')].every(a => new RegExp(`#(\\w+-)?${i}(-|$)`).test(a.href)), id); }
     assert.deepEqual(errors, []);
   } finally { await page.close(); server.close(); }
 });

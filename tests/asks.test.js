@@ -30,7 +30,7 @@ test('a thing keeps its question however low the window is; what it asks for is 
 });
 
 test('a finger on nothing scrolls the page of a question, and one on a knob holds that', { skip }, async () => {
-  const server = await serve(), context = await browser.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true }), page = await context.newPage();
+  const server = await serve(), context = await browser.newContext({ viewport: { width: 390, height: 540 }, hasTouch: true, isMobile: true }), page = await context.newPage();
   try {
     await page.goto(`${server.url}#ask-efficiency`); await page.waitForFunction(() => window.__lab?.ready && window.__lab.dials.value('ask') === 1 && document.querySelector('.ask-reads b'), null, LONG);
     await page.evaluate(() => { window.__lab.stage.render = () => {}; }); await page.waitForTimeout(700);

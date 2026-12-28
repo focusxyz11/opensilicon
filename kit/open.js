@@ -12,7 +12,7 @@ const rail = i => word(`${LAYERS[i].id}.rail`), Q = (id, k) => word(`questions.$
 
 /* onHold(id or null): a question is pointed at; onAsk(id, e): it is opened, out of the words e; onStuck(at): to what somebody was stuck on, by its thing; onThing(at or null): that is pointed at */
 export function createOpen(host, { onHold, onAsk, onStuck, onThing }) {
-  const root = el('section', 'opens'), wires = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), foot = el('div', 'open-foot'), names = [];
+  const root = el('section', 'unsolved'), wires = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), foot = el('div', 'open-foot'), names = [];
   root.setAttribute('aria-label', say('about')); root.inert = true; wires.setAttribute('aria-hidden', 'true'); foot.setAttribute('aria-live', 'polite');
   let finger = false; root.addEventListener('pointerdown', e => { finger = e.pointerType === 'touch'; }, { capture: true });
   /* a mouse that rests on a name has it said already, so a click goes in; a finger says it first */

@@ -836,7 +836,7 @@ if (c.down && c.front > c.first && c.front < c.last) { const i = Math.floor(c.fr
   const labels = [], push = bent ? 1 : 1 - 0.4 * smooth(0, 1, 1 - up);   // going in, the view presses on toward the plate; one that turns into its Idea stays as large as it is
   if (f < 1e-4 || open < 1) {
     const i = Math.round(deep), a = fitted(size[0] <= 900 ? { ...PILE, wide: PILE.wide * 1.05, high: PILE.high * 1.05, center: [1.5, ...PILE.center.slice(1)] } : PILE, r),   // on a phone there is little beside it, and whoever needs a machine stands there
-      b = over(fitted(sightOf(i), r), i), span = Math.exp(mix(Math.log(a.span), Math.log(b.span), e)), view = { open: e, at: i, apart: V('apart'), frame: forward ? 1 - V('near') : 1, leave: Math.max(130, 1.3 * size[1] / wideOf() * b.span / Math.cos(b.tilt)) };   // leave: how far the others go, out of the page before the words come, however high it is
+      b = over(fitted(sightOf(i), r), i), span = Math.exp(mix(Math.log(a.span), Math.log(b.span), e)), view = { open: e, at: i, apart: V('apart'), frame: forward ? 1 - V('near') : 1, leave: Math.max(136, 1.38 * size[1] / wideOf() * b.span / Math.cos(b.tilt)) };   // leave: how far the others go, out of the page before the words come, however high it is
    
     lookAt(open === 0 ? a : { span, tilt: mix(a.tilt, b.tilt, e), turn: mix(a.turn, b.turn, e), center: a.center.map((c, k) => mix(c, b.center[k], e)) }, r, push);
     lean(dt, aside.plate);
