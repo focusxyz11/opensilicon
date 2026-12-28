@@ -244,8 +244,8 @@ const words = createWords(host, {
   onPull: pull,
   onTrouble: () => go(onIt(trouble(aim.made))),
   onFewer: () => { pull('answers', PULL.answers.start); move = null; if (focus.keyed()) frame.slider.focus({ preventScroll: true }); },
-  onLook: lookHere, onMend: mendHere, onPair: tryHere, onTry: to => { ill = null; keepCase(null); go(to); },   // whoever tries it has today's machine back, with its slider
-  onNeed: what => (ill && what === 'take' ? bring(ill.id, true) : ill && what === 'leave' ? (ill = seeks() ? { ...ill, taken: false, left: true } : null, keepCase(ill)) : ill?.taken && what === 'next' ? (ill = null, keepCase(null), serve(true, whoComes(visit.helped, batch))) : what === 'next' && nextCase() ? (serve(false), bring(nextCase().id)) : what === 'next' ? serve(true, whoComes(visit.helped, batch, x => serves(x.id, waitAt(x.n, aim.made, changeIn(aim.made))).met)) : serve(what === 'take')),
+  onLook: lookHere, onMend: mendHere, onPair: tryHere, onTry: to => { const { who } = caseOf(ill.id), { address, id } = splitThing(to); ill = null; keepCase(null); if (id) takeUp_(find(address).place, id); else { serve(true, who); go(to); } },   // today's machine is back, with its slider; and whoever came with it is who it is built for
+  onNeed: what => (ill && what === 'take' ? bring(ill.id, true) : ill && what === 'leave' ? (ill = seeks() ? { ...ill, taken: false, left: true } : null, keepCase(ill)) : ill?.taken && what === 'next' ? (serve(true, whoComes(visit.helped, batch, x => x.id === caseOf(ill.id).who)), ill = null, keepCase(null)) : what === 'next' && nextCase() ? (serve(false), bring(nextCase().id)) : what === 'next' ? serve(true, whoComes(visit.helped, batch, x => serves(x.id, waitAt(x.n, aim.made, changeIn(aim.made))).met)) : serve(what === 'take')),
   onPart: layer_ => go(onIt(LAYERS.findIndex(p => p.id === layer_))),
   onAct: a => act(a),
   onPutBack: k => { pull(k, PULL[k].start); move = null; },

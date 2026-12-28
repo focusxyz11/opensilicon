@@ -3,6 +3,7 @@
    Where a fault shows only now and then, there is no such one thing to do: the visitor chooses two numbers, and sees what comes out (kit/gauges.js). onPair(i): these. */
 
 import { createGauges } from './gauges.js';
+import { hashOf } from './ways.js';
 import { word } from '../words/index.js';
 
 export function createProbe({ onLook, onMend, onPair, onTry }) {
@@ -22,7 +23,7 @@ export function createProbe({ onLook, onMend, onPair, onTry }) {
       e.classList.toggle('pairs', !!pairs); pads.e.hidden = big.hidden = !pairs;
       if (pairs) { pads.show({ id, ...pairs }); big.className = `probe-big${pairs.wires ? ' wires' : ''}${pairs.odd ? ' odd' : ''}`; if (pairs.wires) big.replaceChildren(...pairs.wires.map((v, i) => { const s = document.createElement('span'); s.textContent = v; s.className = i === 1 || i === 2 ? 'mid' : ''; return s; })); else big.textContent = pairs.big ?? ''; }
       says.hidden = !pairs && ((!busy && !seen) || (!!done?.met && !done.shown)); says.textContent = busy ? t('looking') : pairs ? pairs.says : seen?.says ?? ''; says.classList.toggle('odd', !!seen?.odd && !busy && !pairs);
-      did.hidden = !done; did.classList.toggle('shown', !!done?.shown); if (done) { did.textContent = done.shown ? '' : t(done.met ? `${done.id}.${done.old ? 'old' : 'met'}` : 'done.none', { n: done.n }); if (!done.met && done.none) did.textContent = t(`${id}.none`); if (done.why) { why.textContent = t(`${done.id}.${done.why}`); did.append(' ', why); trying = done.way?.to ?? null; if (done.way) { way.href = done.way.href ?? `#${done.way.to.replace('/', '-')}`; way.textContent = t(`${id}.way`); did.append(' ', way); } else if (done.why === 'why') did.append(` ${t('on')}`); } }
+      did.hidden = !done; did.classList.toggle('shown', !!done?.shown); if (done) { did.textContent = done.shown ? '' : t(done.met ? `${done.id}.${done.old ? 'old' : 'met'}` : 'done.none', { n: done.n }); if (!done.met && done.none) did.textContent = t(`${id}.none`); if (done.why) { why.textContent = t(`${done.id}.${done.why}`); did.append(' ', why); trying = done.way?.to ?? null; if (done.way) { way.href = done.way.href ?? hashOf(done.way.to); way.textContent = t(`${id}.way`); did.append(' ', way); } else if (done.why === 'why') did.append(` ${t('on')}`); } }
       b.hidden = busy || (!!seen && !repair) || !!done || (!!pairs && !seen); b.textContent = seen ? (repair ? t(`repair.${repair}`) : '') : t(`look.${place}.do`); b.className = seen ? 'share' : 'there big-go'; doing = seen ? onMend : onLook;
     }
   };

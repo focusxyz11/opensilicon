@@ -5,7 +5,7 @@
    id: what is broken (FAULTS in engines/wrong.js); at: at each layer where something is odd, the thing of its plate that stays lit (places/stack);
    off: where the broken part can be put out of work.
    shows: where one sees what caused it. A repair may come before that was looked at; then the machine is right, one question is left, and the layers can be looked at until it is seen (`why`).
-          Only then does what is behind it come up (`then`), and with it a way on: to where it is made, or, by `go`, to where a hand can try the same.
+          Only then does what is behind it come up (`then`), and with it a way on: to where it is made, or, by `go`, to a thing that tells more of it, or to a layer where a hand can try the same, for the one who came.
    made: the step in the factory where such a thing comes from (fab/).
    pairs: it is not odd whenever one looks: at the layers of `at` the visitor chooses two numbers, and only some of them show it (engines/touch.js, kit/gauges.js).
    passed: what its maker had tried before it was sold. All of it was right, and still is: a short test says little about what it left out.
@@ -18,7 +18,7 @@ import { needOf } from './needs.js';
 import { word } from '../words/index.js';
 
 export const CASES = [
-  { id: 'late', who: 'nurse', at: { mind: 'words', blocks: 'one', gate: 'out', switch: 'pull' }, off: ['blocks', 'gate', 'switch'], shows: ['switch'] },
+  { id: 'late', who: 'nurse', at: { mind: 'words', blocks: 'one', gate: 'out', switch: 'pull' }, off: ['blocks', 'gate', 'switch'], shows: ['switch'], go: 'switch/stack.pull' },
   { id: 'coarse', who: 'voice', at: { mind: 'words', package: 'memory' }, off: [], shows: ['package'], go: 'mind/stack' },
   { id: 'alarm', who: 'farm', at: { mind: 'next', blocks: 'one', gate: 'out' }, off: ['blocks', 'gate'], shows: ['gate'], pairs: true, passed: [0, 1, 27, 63, 7, 48, 36, 37], made: 'wire-polish-1' }];
 export const caseOf = id => CASES.find(c => c.id === id) ?? null;

@@ -1,7 +1,7 @@
 /* Machines with something wrong in them (lab/cases.js), in English. do: what is measured at a layer; fine: what is read there when all is well. Of each case:
    comes, take: how somebody brings it; met: what the right repair did; why: what is still open then, until the layer that shows it was looked at (shows, lab/cases.js), and then: what is open after that; way: where one can go with it; guess: what in it is guessed; then, at each layer where something is odd, what is read, and its note for the column at the whole stack. */
 export default {
-  usual: 'as usual', open: 'not looked at', looking: 'Looking …', anywhere: 'Where did it begin? Click a layer, and look.', on: 'Another layer shows it.',
+  usual: 'as usual', open: 'not looked at', looking: 'Looking …', anywhere: 'Where did it begin? Click a layer, and look.', on: 'Look at the others: one layer shows it.',
   strange: '≈ {n} in 100 are strange', right: 'as they should be', fast: 'as fast as ever', quicker: 'faster than ever', before: 'as fast as before', asEver: '≈ {v} a second',
   done: { none: 'Done, and nothing has changed: {n} words in 100 are still strange. Look at another layer.' },
   repair: { bits: 'Load the mind anew', air: 'Clean its filters', joint: 'New paste under the cooler', worn: 'Give its work to other adders', touch: 'Give its work to another adder' },
@@ -19,7 +19,7 @@ export default {
   late: {
     comes: "The night nurse's machine has begun to write strange words.", take: 'Look into it', want: 'the right words',
     has: 'The night nurse can trust her machine again.', thanks: 'For weeks nobody had noticed. She had.',
-    met: 'Its work goes to other adders now, and the words are right again.', why: 'But what is wrong inside the old one?', then: 'But why did its switches wear out, and no others?',
+    met: 'Its work goes to other adders now, and the words are right again.', why: 'But what is wrong inside the old one?', then: 'But why did its switches wear out, and no others?', way: 'Somebody was once stuck on that',
     guess: 'How late the worn adder is, and how often it is wrong then. Google found a few such chips among several thousand machines (Hochschild and others, 2021). The strange word is drawn more often than it comes.',
     mind: { says: 'The same question, and another answer. Nothing was changed in between.', note: 'answers twice' },
     blocks: { says: 'One of them is wrong now and then, and does not say so.', note: 'one adder fails' },
@@ -29,7 +29,7 @@ export default {
   coarse: {
     comes: 'The boy without a voice talks faster than ever, and some of his words come out strange.', take: 'Look into it', want: 'the right words',
     has: 'The boy says what he means again.', thanks: 'A little slower, and every word is his own.',
-    met: 'Its numbers had been cut short. They are whole again, and so are the words.', why: 'But what had made it so quick?', then: 'What could be cut short, and nobody would notice?', way: 'Try it yourself',
+    met: 'Its numbers had been cut short. They are whole again, and so are the words.', why: 'But what had made it so quick?', then: 'What could be cut short, and nobody would notice?', way: 'Round its numbers off for him',
     guess: 'That this mind goes wrong as often as another one of about its size did, when its numbers were cut to a quarter. The strange word is drawn more often than it comes.',
     mind: { says: 'The same question, and the same answer, with the same strange word in it.', note: 'same mistake twice' },
     package: { says: '{watts}, {less} less than usual. What it has learned takes only {fills} of its old room.', after: 'What it has learned fills its old room again. Cut short, it took {filled} of it, so every word had less to wait for.', note: 'holds too little' }

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import touch, { PAIRS, readAt } from '../engines/touch.js';
 import { CASES, complaint, drawnAt, isKnown, pairAt, repairAt, seenAt } from '../lab/cases.js';
 import { LAYERS, find } from '../lab/atlas.js';
+import { STUCK } from '../lab/stuck.js';
 import { word } from '../words/index.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
@@ -40,7 +41,7 @@ test('whoever repairs before they have understood has one question left: it can 
     const parts = [...new Set(all.map(p => repairAt(c.id, p)).filter(Boolean))], right = parts.find(p => complaint(c.id, [p]).met), at = all.filter(p => repairAt(c.id, p) === right);
     assert.ok(c.shows.length && c.shows.every(p => p in c.at)); assert.ok(at.some(p => !c.shows.includes(p)), `${c.id}: it can be put right without having been understood`); assert.ok(!isKnown(c.id, at.filter(p => !c.shows.includes(p))) && isKnown(c.id, c.shows));
     for (const k of ['why', 'then']) assert.ok(word(`lab.cases.${c.id}.${k}`).endsWith('?')); assert.notEqual(word(`lab.cases.${c.id}.why`), word(`lab.cases.${c.id}.then`));
-    if (c.go) assert.ok(find(c.go)); if (c.go || c.made) assert.ok(word(`lab.cases.${c.id}.way`));
+    if (c.go) { const [at, thing] = c.go.split('.'); assert.ok(find(at) && (!thing || STUCK[`${find(at).place}.${thing}`]), c.go); } if (c.go || c.made) assert.ok(word(`lab.cases.${c.id}.way`));
     /* what it shows after the repair is not that all is as on any other day */
     if (!c.pairs) for (const p of c.shows) { const { says } = seenAt(c.id, p, [right]); assert.notEqual(says, seenAt(CASES.find(x => !x.pairs && x !== c).id, p).says); assert.doesNotMatch(says, /[{}]|NaN|as on any other day/); assert.ok(says.split(' ').length <= 26, says); }
   }
@@ -93,7 +94,7 @@ test('by hand: it comes by itself to whoever has helped, any layer may be the fi
       /* the other one, by its link: its layers of sums are thin; the right repair says what it did, and what is still open */
       await page.goto(`${server.url}?wrong=coarse#stack`); await until(() => window.__lab?.ready && window.__lab.wrong()?.id === 'coarse' && document.body.classList.contains('ill'));
       await go('mind/stack'); await measure(); await page.click('.probe .share'); await until(() => document.querySelector('.calls.met')); const said = await page.textContent('.probe-did'); assert.ok(said.includes(word('lab.cases.coarse.met')) && said.includes(word('lab.cases.coarse.why')), said); assert.equal(await page.isVisible('.probe .odd'), false, 'what was wrong is not said of a machine that is right');
-      await go('package/stack'); await measure(); assert.ok((await page.textContent('.probe-says')).includes('25%')); assert.ok((await page.textContent('.probe-did')).includes(word('lab.cases.coarse.then'))); assert.ok(await page.isVisible('.probe-did a'));
+      await go('package/stack'); await measure(); assert.ok((await page.textContent('.probe-says')).includes('25%')); assert.ok((await page.textContent('.probe-did')).includes(word('lab.cases.coarse.then'))); await page.click('.probe-did a'); await until(() => location.hash === '#mind-stack' && !window.__lab.wrong() && document.querySelector('.control input')?.getClientRects().length); assert.ok((await page.textContent('.calls .for')).includes(word('lab.needs.who.voice.is')), 'it goes on for whoever came');
       /* they say so at the whole stack; whoever goes on from there has today's machine back, with its slider */
       await page.evaluate(() => window.__lab.be('whole/stack')); await until(() => window.__lab.wrong()?.told); await page.evaluate(() => window.__lab.be('blocks/stack')); await until(() => !window.__lab.wrong() && !document.body.classList.contains('ill'));
       /* and a machine sent by somebody comes first */
