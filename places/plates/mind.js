@@ -23,10 +23,10 @@ export const WRITES = 3.4, MOVES = 1.1, BEAT = WRITES + MOVES;   // seconds
 const GOLDEN = (Math.sqrt(5) - 1) / 2, shares = Object.fromEntries(BITS.map(bits => [bits, runEngine(fine, { bits }).values.off / 100]));
 export const other = (n, bits) => ((n - 3) * GOLDEN + 0.02) - Math.floor((n - 3) * GOLDEN + 0.02) < (shares[bits] ?? 0);
 
-/* words that lie in the picture and face the visitor: put(i, text, lined, x, y, z, w) for each of n; fit(wide, most): the room each has, and how high its letters are at the most */
+/* words that lie in the picture and face the visitor: put(i, text, lined, x, y, z, w) for each of n, true where a line can be seen; fit(wide, most): the room each has, and how high its letters are at the most */
 const INK_PX = 48;   // how fine they are drawn
 function createPrint(THREE, group, n) {
-  if (typeof document === 'undefined') return { ease() {}, fit() {}, put() {} };   // the tests have no page to draw on
+  if (typeof document === 'undefined') return { ease() {}, fit() {}, put: (i, text, lined, x, y, z, w) => lined && w > 0.5 };   // the tests have no page to draw on
   const made = new Map(), pen = document.createElement('canvas').getContext('2d'), font = `400 ${INK_PX}px 'Instrument Serif', Georgia, serif`;
   let high = 0, clear = 0, wide = 9, most = 3;
   const long = text => { pen.font = font; return pen.measureText(text).width / INK_PX; };
@@ -59,6 +59,7 @@ function createPrint(THREE, group, n) {
       high ||= Math.min(most, wide / Math.max(...[...TEXT].flatMap(k => [long(word(`mind.words.${k}`)), long(word(`mind.others.${k}`))])));
       if (m.material.map !== map) { if (!m.material.map) m.material.needsUpdate = true; m.material.map = map; }
       m.position.set(x, y, z); m.scale.set(a * high, b * high, 1); m.material.opacity = w * clear; m.visible = w * clear > 0.01;
+      return lined && w * clear > 0.5;
     }
   };
 }
@@ -102,6 +103,7 @@ export function mind(stage, group, b) {
   const lies = Array.from({ length: MOST }, () => ({ n: -1, is: false, w: 1 }));   // what is seen on each tile: which word, whether it is the other one, and how clearly
   let away = 0, lent = 0, late = 0;   // how far the last pile has gone to the machine; whether it is still on its way; and how long the plate has waited for it
   let asked = 0, kept = 0;   // the looks are looked at closely, which asks for their boxes in every picture (now); and how far they stay whole for that
+  let line = false;   // whether a word that can be read just now has a line under it: only then it is spoken of (lab/sliders.js)
   let thick = 1, now = top;   // how thick a layer is, and how high all of them lie
   function lie(k) {
     now = topAt(k);
@@ -127,13 +129,13 @@ export function mind(stage, group, b) {
       b.tint(chip, 'wait', 'work', 1 - smooth(0, OFF, away));   // blue again once the pile is in it: one thing at a time
       /* the words: the last of the row has come down from its layers, and all of them move up by one; the oldest goes down into the plate */
       const out = still ? 1 : smooth(0.7, 0.84, u), high = (now - 0.5) * (1 - out);
-      print.ease(soft);
+      print.ease(soft); line = false;
       lies.slice(0, lay.n).forEach((l, j) => {
         const n = beat + j, is = strange ? n % TEXT.length === 6 : other(n, bits), key = TEXT[n % TEXT.length], at = x(j) - (j ? lay.step : 3) * up, z = 14 + (j === i ? lay.out * (1 - up) : 0), y = j === i ? high : 0, tall = j ? 2.2 : 2.2 * (1 - smooth(0.1, 0.9, up)), there = j < i || still || u > 0.7;
         if (l.n !== n) Object.assign(l, { n, is: l.n < 0 ? is : lies[j + 1]?.is ?? is, w: 1 });
         l.w += ((l.is === is ? 1 : 0) - l.w) * soft; if (l.is !== is && l.w < 0.05) l.is = is;   // under the hand a word gives way to the other one
         b.set(words[j], there && tall > 0.02 ? [at - lay.half, at + lay.half, y, y + tall, z - 3.5, z + 3.5] : null);
-        print.put(j, word(`mind.${l.is ? 'others' : 'words'}.${key}`), l.is, at, y + tall, z + 1.6, (there ? 1 : 0) * l.w * (j === i ? smooth(0.72, 0.8, still ? 1 : u) : j ? 1 : 1 - smooth(0, 0.4, up)));
+        line = print.put(j, word(`mind.${l.is ? 'others' : 'words'}.${key}`), l.is, at, y + tall, z + 1.6, (there ? 1 : 0) * l.w * (j === i ? smooth(0.72, 0.8, still ? 1 : u) : j ? 1 : 1 - smooth(0, 0.4, up))) || line;
       });
       caller.update(need, still || up > 0 ? 0 : u, still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / 0.5));
       b.send();
@@ -148,6 +150,7 @@ export function mind(stage, group, b) {
       mine.forEach(n => b.set(n, null)); b.send();
       return { floors: floorsAt, blue: mine.map((_, k) => Math.max(works[k], smooth(0.02 * k, 0.02 * k + 0.06, f))) };
     },
+    lined: () => line,
     says: () => lies.slice(0, lay.n).map(l => ({ ...l })),   // which words lie there, for the tests
     spots: [
       { id: 'words', get boxes() { return cutAt(thirds, [x(0) - lay.half, x(lay.n - 2) + lay.half, 0, 2.2, 10.5, 17.5]); }, get at() { return [x(lay.n - 3), 2.2, 17]; } },
