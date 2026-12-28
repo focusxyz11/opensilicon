@@ -273,7 +273,7 @@ let all = null, isBeside = false;   // all: the question in hand where all of th
 let after = null;   // where to go once a question has closed: first back to the picture, then on from there
 const question = createQuestion(host, { visit, onKeep: () => save(visit), still, onPlace: address => { trail.step(); after = address; }, onBack: () => leaveAsk(), onAll: () => { if (all) leaveAsk(); else { trail.step(); after = ASKS; question.show(null); } }, layer: () => (all ? 'all' : here().place) });
 let ring = null, overCard = null;   // the questions' things at the foot of the machine (kit/ring.js), once they are asked; the one under the pointer
-const deck = createDeck(host, { still, onHold: id => { if (all && !question.now()) all = id; }, onMove: id => { trail.step(); question.show(id); }, onGo: i => layer(i), onStep: () => trail.step(), onCards: cards => { ring = createRing(stage, cards); } });
+const deck = createDeck(host, { still, onHold: id => { if (all && !question.now()) all = id; }, onMove: id => { trail.step(); question.show(id); }, onGo: i => layer(i), onMachine: (address, answers) => { pull('answers', answers); go(address); }, onStep: () => trail.step(), onCards: cards => { ring = createRing(stage, cards); } });
 /* out of a question: a step back, if it was met right here; else a step on, so that Back is the question again */
 let goes = false;
 const leaveAsk = () => { const l = trail.last(); if (goes) return; if (l && !l.ask && l.address === here().address) { goes = true; trail.back(); } else { trail.step(); question.show(null); } };
@@ -441,7 +441,8 @@ const firstAsk = askedFor(), first = byName()?.address ?? (firstAsk ? ADDRESSES.
 const ASKS = '#questions', firstOf = () => visit.heard.find(q => CHAIN.includes(q)) ?? CHAIN[batch % CHAIN.length];
 let lit = null, litBy = 0, little = null, litLittle = 0;   // little: what somebody was once stuck on, at this layer: [its thing, it]
 function toAll(id = null, left = false) { if (!left) trail.step(); const was = all; letGo(); if (words.isOpen()) words.setOpen(false); travel(HOME); all = id ?? was ?? firstOf(); if (question.now()) question.show(null); }
-const pieceOn = ([layer, piece]) => { const i = LAYERS.findIndex(p => p.id === layer), s = stack.spots(i).find(s => s.id === piece), z_ = stack.cornersOf(i)[0][2] - stack.edgeOf(i)[2] * -1; return (s.now?.() ?? (s.boxes?.length ? s.boxes : s.balls.map(([x, y, z, r]) => [x - r, x + r, y - r, y + r, z - r, z + r]))).map(b => [...b.slice(0, 4), b[4] + z_, b[5] + z_]); };
+const pieceOn = ([layer, piece]) => { const i = LAYERS.findIndex(p => p.id === layer), s = stack.spots(i).find(s => s.id === piece); if (!s) return [];   // a machine that is on its way in has no such piece
+  const z_ = stack.cornersOf(i)[0][2] - stack.edgeOf(i)[2] * -1; return (s.now?.() ?? (s.boxes?.length ? s.boxes : s.balls.map(([x, y, z, r]) => [x - r, x + r, y - r, y + r, z - r, z + r]))).map(b => [...b.slice(0, 4), b[4] + z_, b[5] + z_]); };
 function lighting(dt) {
   litBy = still ? Number(!!all) : clamp(litBy + (lit === all && all ? dt / 0.45 : -dt / 0.22), 0, 1); if (litBy === 0) lit = all;   // the old light goes, then the new one comes
   return lit ? LIT[lit].map(pieceOn) : [];
@@ -825,7 +826,7 @@ if (c.down && c.front > c.first && c.front < c.last) { const i = Math.floor(c.fr
     if (open === 0 && up === 1) settle(dt, still, ...size);
     const w = clear(open) * clear(up) * clear(Math.abs(2 * V('swap') - 1)), id = LAYERS[i].id, m = madeNow();
     stack.show({ ...view, of: c.of });
-    ring?.update(dt, { by: open === 0 && up === 1 && !small() ? V('all') * (1 - ask_()) : 0, id: deck.now().at === null ? all : null, held: all ?? lit, u: deck.hand(), to: lit ? LIT[lit].map(l => { const b = pieceOn(l)[0]; return [(b[0] + b[1]) / 2, b[3], (b[4] + b[5]) / 2]; }) : [], over: overCard, still });
+    ring?.update(dt, { by: open === 0 && up === 1 && !small() ? V('all') * (1 - ask_()) : 0, id: deck.now().at === null ? all : null, held: all ?? lit, u: deck.hand(), to: lit ? LIT[lit].map(l => pieceOn(l)[0]).filter(Boolean).map(b => { return [(b[0] + b[1]) / 2, b[3], (b[4] + b[5]) / 2]; }) : [], over: overCard, still });
     if (w > 0.02) {
       const names = labelsOf(id, MACHINES[m].id);
       for (const n of stack.names(i)) if (n.name !== 'caller' || asksIn(m)) labels.push(n.name === 'caller' ? { id: 'caller', text: whoIs(), is: 'does', do: () => (ill && !ill.left ? (ill.taken ? (ill = { ...ill, taken: false, left: true }, keepCase(ill)) : bring(ill.id, true)) : serve(!need.taken)), at: n.at, w } : n.door ? { id: n.id, text: word(`${LAYERS[i + 1].id}.rail`), is: 'door', at: n.at, w } : { id: n.name, text: names[n.name].replace(/\{(\w+)\}/g, (_, k) => numbers[k]), at: n.at, down: n.down, w });
@@ -1141,7 +1142,7 @@ function tick(now) {
   document.body.style.setProperty('--told', (both && !still && read < 0.01 ? (up > 0.5 ? smooth(0.52, 0.85, up) : 1 - smooth(0.08, 0.42, up)) : 1).toFixed(3));   // and between a plate and what is inside it, the words go with the picture they belong to
   caption.classList.toggle('goes', way > 0.35 || (both && !still && read < 0.01 && up > 0.25 && up < 0.65));   // words that go are not pressed any more
   const labels = [...(A?.labels ?? []), ...(B?.labels ?? [])];
-  if (lit && A && open === 0) for (const [layer, piece, to] of LIT[lit]) { const { address, id } = splitThing(to), a = find(address), bs = pieceOn([layer, piece]), mid = k => (Math.min(...bs.map(b => b[k])) + Math.max(...bs.map(b => b[k + 1]))) / 2, at = [mid(0), Math.min(Math.max(...bs.map(b => b[3])), Math.min(...bs.map(b => b[2])) + 22), mid(4)]; labels.push({ id: `lit-${layer}`, text: part(layer, piece, numbers).name, is: 'does', do: () => go(to), at, px: stage.project(...at), w: deck.out() ? 0 : smooth(0.4, 1, litBy) * smooth(0.6, 1, V('all')) * (1 - ask_()) }); }
+  if (lit && A && open === 0) for (const [layer, piece, to] of LIT[lit]) { const { address, id } = splitThing(to), a = find(address), bs = pieceOn([layer, piece]); if (!bs.length) continue; const mid = k => (Math.min(...bs.map(b => b[k])) + Math.max(...bs.map(b => b[k + 1]))) / 2, at = [mid(0), Math.min(Math.max(...bs.map(b => b[3])), Math.min(...bs.map(b => b[2])) + 22), mid(4)]; labels.push({ id: `lit-${layer}`, text: part(layer, piece, numbers).name, is: 'does', do: () => go(to), at, px: stage.project(...at), w: deck.out() ? 0 : smooth(0.4, 1, litBy) * smooth(0.6, 1, V('all')) * (1 - ask_()) }); }
   if (ring && all && A && open === 0 && overCard && overCard !== all) { const at = ring.name(overCard); if (at) labels.push({ id: `card-${overCard}`, text: word(`questions.${overCard}.short`), is: 'does', do: () => deck.hold(overCard), at, px: stage.project(...at), w: smooth(0.6, 1, V('all')) * (1 - ask_()) }); }
   /* a name leads to its thing; close to one, only the names of what it touches are left */
   for (const l of labels) {

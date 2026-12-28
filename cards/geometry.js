@@ -2,6 +2,7 @@
 import { runEngine } from '../engines/contract.js';
 import ball from '../engines/ball.js';
 import sheet from '../engines/sheet.js';
+import sides from './geometry-sides.js';
 import { TAU, clamp, mix, ss, rnd, S, C, WHITE, WOOD, BLUE, HOT, slab, rods, boxes } from './tools.js';
 
 /* the hand pulls the ball from as close as it goes to 2.2 times that; and the chip's parts from closer than today's to further apart, as far as its engine goes */
@@ -13,7 +14,7 @@ const works = {
 const COOL = works.hand(1).heat;
 
 export default {
-  works,
+  works, sides,
   look: { field: ['#3f5863', '#637d88'], dark: true, zoom: 1.12, tilt: 0.1, turn: 0.2, key: 2.4, show: 0.3 },
   hand: h => {
     const g = h.group(), n = 430, r = rnd(6), P = (() => { const L = []; let k = 0; while (L.length < n && k++ < 60000) { const p = [r() * 2 - 1, r() * 2 - 1, r() * 2 - 1], q = Math.hypot(...p); if (q < 1 && L.every(o => Math.hypot(o[0] - p[0], o[1] - p[1], o[2] - p[2]) > 0.185)) L.push([...p, q]); } while (L.length < n) L.push([0, 0, 0, 0]); return L; })(), m = h.many(h.ball, h.mat(WHITE, { rough: 0.5, glow: '#ff5a14', own: true }), n, g), w = h.many(h.cyl, h.mat(BLUE, { rough: 0.5 }), 9, g), pairs = [...Array(9)].map(() => [Math.floor(r() * n), Math.floor(r() * n)]); g.position.y = 22;

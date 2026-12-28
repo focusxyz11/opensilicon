@@ -3,7 +3,7 @@
 
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { QUESTIONS, LAYERS } from '../lab/atlas.js';
+import { QUESTIONS, LAYERS, has } from '../lab/atlas.js';
 import { CHAIN, LIT, besides } from '../lab/seventeen.js';
 import { raisedBy } from '../lab/things.js';
 import { stuckAt } from '../lab/stuck.js';
@@ -55,6 +55,17 @@ test('Geometry: apart is cooler and further, in the hand and on the chip, and ne
   const v = runEngine(ball, { spacing: 2 }).values; assert.equal(v.trip, 2); assert.equal(v.heat, 0.5 / 2 + 0.5 / 4);
 });
 
+test('where the machines stand on a question: worked out by the law of the stack, each pays somewhere, and each leads to a place', () => {
+  for (const [id, { sides }] of Object.entries(CARDS)) {
+    if (!sides) continue; const w = cardWords[id].sides, scenes = ['hand', 'chip', 'ai', 'beyond']; for (const k of ['way', 'back', 'there', 'do', 'all']) assert.ok(w[k], `${id} ${k}`);
+    for (const s of scenes) { assert.equal(typeof sides[s], 'function', `${id} ${s}`); assert.ok(has(sides.to[s]), sides.to[s]); for (const u of [0, 0.5, 1]) for (const k of ['name', 'side', 'now', 'says']) assert.ok(!/[{}]|NaN|undefined/.test(word(`cards.${id}.sides.${s}.${k}`, sides.works[s](u))), `${id} ${s} ${k}`); assert.match(w[s].now, /^≈/, 'a heat is a guess'); }
+  }
+  const { works } = CARDS.geometry.sides, few = ['hand', 'chip', 'ai', 'beyond'].map(s => works[s](0)), many = ['hand', 'chip', 'ai', 'beyond'].map(s => works[s](1));
+  assert.equal(few[0].answers, 1); assert.equal(many[0].answers, 95);
+  for (const i of [0, 1]) { assert.ok(few[i].warmest < few[2].warmest && many[i].warmest > many[2].warmest, 'close is cooler only while little is asked'); assert.ok(many[i].less > 10); }
+  assert.ok(many[3].words > many[2].words && many[3].idle > 90 && many[3].room < 10, 'spread out: fast, and mostly waiting');
+});
+
 const browser = await open().catch(() => null);
 after(() => browser?.close());
 
@@ -83,6 +94,10 @@ test('a card by hand: turned over, opened wide with what is worked out in it, la
     await press('.back .deck-ways button:last-child'); await until(() => window.__lab.deck.state().open === 1);
     await page.evaluate(() => window.__lab.deck.pull(1)); await until(() => document.querySelector('.world em').textContent.startsWith('2.2'));
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.world em')].map(e => e.className)), ['known', 'known', '', '']);
+    /* the four machines at the same place, one of them closer, and a step back each time */
+    await press('.deck-hand .deck-fold'); await until(w => document.querySelector('.world small').textContent === w, word('cards.geometry.sides.hand.name')); await page.evaluate(() => window.__lab.deck.pull(1)); await until(() => document.querySelector('.deck-wide .deck-hand > span').textContent.endsWith('95'));
+    await page.keyboard.press('ArrowRight'); assert.deepEqual([(await now()).sided, (await now()).closer], [true, 0]); await page.keyboard.press('Escape'); assert.deepEqual([(await now()).sided, (await now()).closer], [true, null]);
+    await page.keyboard.press('Escape'); await until(() => !window.__lab.deck.state().sided); assert.equal((await now()).open, 1, 'still open');
     await page.keyboard.press('Escape'); await until(() => window.__lab.deck.state().open === 0);
     /* a layer asks what somebody was once stuck on there, and leads to the card of the big question behind it */
     await page.evaluate(() => window.__lab.deck.be('layer', 3)); await until(() => document.querySelector('.deck-card').classList.contains('asks'));
