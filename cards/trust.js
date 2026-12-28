@@ -5,7 +5,7 @@ import { clamp, mix, ss, rnd, S, INK, AMBER, GLOW, boxes } from './tools.js';
 
 /* a day of trying, by so many machines, at every pair of numbers an adder of so many bits could be given: the picture's own engine (questions/trust.js). The hand goes on by whole bits: with
    each the adder is one wider, so there is four times as much to try, and more machines try it, up to as many as the engine goes. In the chip the adder stays the widest of them, and only the machines grow */
-const FROM = 27, STEPS = 8, WIDE = FROM + STEPS, FEW = MACHINES / 10, step = u => Math.round(clamp(u) * STEPS);
+const FROM = 26, STEPS = 9, WIDE = FROM + STEPS, FEW = MACHINES / 100, step = u => Math.round(clamp(u) * STEPS);
 const day = (bits, machines) => { const { cases, day: share } = runEngine(exhaust, { bits, machines }).values; return { share, tried: cases * share, dark: cases * (1 - share) }; };
 const HAND = [...Array(STEPS + 1)].map((_, k) => day(FROM + k, Math.round(MACHINES ** (k / STEPS)))), chip = u => day(WIDE, Math.round(mix(FEW, MACHINES, u))), FIRST = chip(0);
 const than = (a, b) => ({ tries: a.tried / b.tried, dark: a.dark / b.dark });
