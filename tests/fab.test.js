@@ -30,7 +30,7 @@ import { QUESTIONS } from '../lab/atlas.js';
 import { THINGS } from '../lab/things.js';
 import { plain } from '../fab/closer.js';
 import PAGE from '../words/en/made.js';
-import { CHAPTERS } from '../fab/page.js';
+import { CHAPTERS } from '../lab/made.js';
 
 const solid = MATTER.filter(m => m !== 'light' && m !== 'mask');
 const both = (a, b, k) => Math.max(0, Math.min(a[k + 1], b[k + 1]) - Math.max(a[k], b[k]));
@@ -89,7 +89,7 @@ test('every step, matter and floor has its words, no number is typed into them, 
   for (const s of STEPS) assert.ok((s.layer === undefined ? W.steps[s.id] : W.loops[s.kind])?.lead, s.id);
   for (const m of MATTER.filter(m => m !== 'light')) assert.ok(TOLD.spot[m]?.is, m);
   for (const k of KINDS) assert.ok(W.floors[k]?.tells, k);
-  const app = ['../fab/app.js', '../fab/line.js', '../fab/adds.js'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n'), known = new Set([...app.matchAll(/(\w+)(?=: |,| \}|\})/g)].map(m => m[1]));
+  const app = ['../fab/app.js', '../fab/line.js', '../fab/adds.js', '../lab/made.js'].map(f => readFileSync(new URL(f, import.meta.url), 'utf8')).join('\n'), known = new Set([...app.matchAll(/(\w+)(?=: |,| \}|\})/g)].map(m => m[1]));
   const walk = (o, at = '') => { for (const [k, v] of Object.entries(o)) { if (typeof v === 'object') { walk(v, `${at}${k}.`); continue; } assert.doesNotMatch(v.replace('2 nm test chip', '').replace("Intel 4's", '').replace('2022', ''), /\d/, `${at}${k} types a number`); for (const [, b] of v.matchAll(/\{(\w+)\}/g)) assert.ok(known.has(b), `${at}${k}: {${b}}`); if (/\.lead$/.test(at + k)) assert.ok(plain(v).split(/\s+/).length <= 18, `${at}${k} is long`); } };
   walk(W); walk(TOLD); walk(PAGE);
   for (const f of MAKING) { assert.ok(W.sources[f.id], f.id); assert.match(f.url, /^https:/); assert.ok(f.source && f.verified && f.kind); }

@@ -21,13 +21,13 @@ Direction: the core and the board in README.md. Built: MAP.md. Next: issue #87. 
 
 Addresses: `gate/idea`, `gate/idea.beam`, `gate/real+heat`, or `gate/stack~adds` in another machine. Read this page, the atlas, its words, its folder; no more.
 
-- **The stack is the home, the map and the guide.** Every layer has one shape: a line, a plate with named parts, one way down, questions, a chapter. Only a drawing, a machine or a question may be added.
+- **The stack is the home, the map and the guide.** Every layer has one shape: a line, a plate with named parts, one way down, questions, a page in five parts. Only a drawing, a machine or a question may be added.
 - **One word joins the layers, inside too:** each says what it `takes` and what the next one is in it (`down`). In another machine: a chain of reasons.
 - **Nothing hurries.** One layer moves at a time; a far one is reached over the whole; a change is one wave down.
 - **Up and down is where; the dial is how it is drawn.** The one guide is the problem: it moves when the work changes.
 - **No way is laid out:** no tour, no progress bar. A name joins the bar only if all eight layers have it.
 - **No question owns a place.** One at a time is over the picture. Never answer one. All stand on the stack: `#questions`.
-- **Words never live in a corner:** a caption under the picture, a story beside it, a page of one even sheet.
+- **Words never live in a corner:** a caption under the picture, a story beside it, a page: one even sheet.
 - **One law judges every machine,** and none always wins. What a visitor makes is an idea, never Real.
 - **The level is always named, a guess always marked** (`guess` in the words, shown with ≈).
 - **Never a new document:** change the thing itself, then `npm run map`.

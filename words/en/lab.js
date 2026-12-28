@@ -194,6 +194,11 @@ export default {
   },
   ways: { about: 'Which machine, and three ways to look at it', works: 'How it works', made: 'How it’s made', asks: 'What’s still open', brain: 'With parts of a brain', brainLine: 'two parts borrowed from nature', today: 'as it is sold now', which: 'Another machine', look: 'Look', read: 'Read', form: 'As a picture, or in words' },
   open: { about: 'What nobody knows yet, on the stack', name: 'What nobody knows yet', lead: 'Each question stands where it bites first. Choose one to see where else it reaches.', go: 'Open it', here: 'Still open at the {layer}', stuck: 'Somebody was once stuck on' },
+  /* the page of a layer: its parts, always in this order */
+  leaf: {
+    works: 'How it works', made: 'How it’s made', open: 'What’s still open', else: 'In another machine', elseLine: 'The same layer, where somebody tried another way.', from: 'Where it comes from',
+    watch: 'Watch it being made', lead: 'Nobody knows the answers. These are met here first.', reach: 'These reach this layer too:', see: 'Look at {name}', over: 'One layer up', under: 'One layer down'
+  },
   read: { hard: 'Why it is hard', lives: 'Where it is met:', machines: 'What the machines do about it', stuck: 'Who was once stuck on it', from: 'Where this comes from' },
   all: { drawn: '≈ drawn, to compare' },
   follow: {
@@ -355,7 +360,7 @@ export default {
   touch: { Click: 'Tap', click: 'tap', clicked: 'tapped', clicks: 'taps' },
   page: {
     title: 'The whole stack, in words',
-    about: 'From the AI down to the atom, a chapter for each layer. Then down once more, through another machine. The picture goes where you read.',
+    about: 'From the AI down to the atom, a page for each layer. Each has the same order, and the picture goes where you read.',
     another: 'Another machine',
     contents: 'Contents', yours: 'You changed: {what}.',
     read: 'Read on',
