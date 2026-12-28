@@ -5,7 +5,7 @@
    than an addition. */
 
 import { figure } from './data/facts.js';
-import { NUMBERS } from './wait.js';
+import { NUMBERS } from './today.js';
 
 export const DIGITS = 16, NANDS = 9;   // a number in 16 bits; gates in one step of an adder
 const SWITCHES = 4, CHARGE = 1.602176634e-19;   // switches in one gate; C, one electron

@@ -7,10 +7,11 @@
    nor another, where its heat is known, past what its memory bears (engines/warm.js). A world with a changed rule is an idea and never real. What kind of limit each one is, is our judgment. */
 
 import { runEngine } from './contract.js';
-import wait, { FITS, ROAD } from './wait.js';
-import { CHANGES, todayAt } from './today.js';
+import wait from './wait.js';
+import { CHANGES, todayAt, FITS, ROAD } from './today.js';
 import { ROOM, MOST_WARM } from './warm.js';
 import { figure } from './data/facts.js';
+import { MACHINES } from '../machines/index.js';
 
 /* what may be changed: which part of a word's time it takes away, and what stands behind that limit today */
 export const RULES = [
@@ -51,7 +52,7 @@ export default {
   id: 'swap',
   about: 'What a machine would do if one rule were gone, and how much better its weakest part would have to be',
   source: 'the law of engines/wait.js with one of its parts taken away; the heat of engines/warm.js',
-  inputs: { answers: { unit: 'answers at once', range: [1, FITS], default: 1 }, machine: { unit: 'which machine', range: [0, 3], default: 0 }, rule: { unit: 'which rule is gone, counted from 1; 0 for none', range: [0, RULES.length], default: 0 } },
+  inputs: { answers: { unit: 'answers at once', range: [1, FITS], default: 1 }, machine: { unit: 'which machine, counted as in machines/index.js', range: [0, MACHINES.length - 1], default: 0 }, rule: { unit: 'which rule is gone, counted from 1; 0 for none', range: [0, RULES.length], default: 0 } },
   outputs: { words: { unit: 'words a second for each answer', kind: 'modeled' }, all: { unit: 'words a second for all of them', kind: 'modeled' }, energy: { unit: 'J for a word', kind: 'modeled' }, times: { unit: 'times better the weakest part must be', kind: 'modeled' }, then: { unit: 'words a second for each answer, with that', kind: 'modeled' } },
   run({ answers, machine, rule }) {
     const w = without(RULES[Math.round(rule) - 1]?.id, answers, machine), miss = wanted(answers, machine);

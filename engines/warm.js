@@ -10,7 +10,7 @@
    (tests/engines.test.js). So how warm it gets is a guess; that a higher pile is a warmer one is not. */
 
 import { figure } from './data/facts.js';
-import { PIECE, PER_GB, reads, adds } from './data/beneath.js';
+import { PIECE } from './data/beneath.js';
 
 const F = (id, k) => figure(id, k).value, KEEP = F('refresh-share', 'least') / 200 + F('refresh-share', 'most') / 200;   // of its time memory spends on keeping, while it is cool: the middle of what is said
 export const ROOM = F('h100-in-air', 'room'), OFTEN = F('warm-memory', 'often'), MOST_WARM = F('warm-memory', 'most'), PLACES = 6, LOWEST = 4, HIGHEST = 8;   // °C; places beside the big chip; how many pieces lie on each other: as many as hold what today's machine holds, and as high as today's memory is piled
@@ -18,16 +18,16 @@ export const COOLER = (F('h100-in-air', 'hottest') - ROOM) / ((F('nvidia-h100', 
 const JOINT = F('heat-through-chips', 'joint') / F('heat-through-chips', 'through') + 2 * F('heat-through-chips', 'chip') / F('heat-through-chips', 'silicon');   // the same, through two thin chips and what holds them on the next two
 const ROOF = PLACES * PIECE;   // mm²
 /* °C in the lowest chip, for each W of all the piles together */
-const each = high => (COOLER + JOINT * (high + 1) / 2) / ROOF;
+export const warmsAt = high => (COOLER + JOINT * (high + 1) / 2) / ROOF;
 /* how much longer reading takes while the memory is kept twice as often */
 export const KEPT_TWICE = (1 - KEEP) / (1 - 2 * KEEP);
 
-/* The machine whose adders lie on a chip of their own beneath the memory, for engines/wait.js: how long each part of a word takes, by
+/* The machine whose adders lie on a chip of their own beneath the memory, for machines/beneath.js: how long each part of a word takes, by
    the same law, with what the heat adds to it (part.hot); the J that a word leaves in the piles; how warm the lowest chip is then,
-   and whether it is the heat that holds the machine up. Six places, and `high` pieces in each: more to read from, and one roof */
-export function beneathAt({ n, ways, own, high, mind, said, sums, rest, perSum, cooled = null }) {   // cooled: °C for each W, by another way than the roof (engines/veins.js)
-  const more = high / LOWEST, part = { road: (mind + n * said) / (reads(ways) * more), sums: n * sums / (adds(ways, own) * more), rest };
-  const leaves = PER_GB * (mind / n + said) + perSum * sums, up = (cooled ?? each(high)) * leaves, allAt = slower => n / (part.road * slower + part.sums + part.rest), most = t => (t - ROOM) / up;
+   and whether it is the heat that holds the machine up. reads, adds, perGB, warms: what all its piles together promise */
+export function beneathAt({ n, reads, adds, perGB, warms, mind, said, sums, rest, perSum }) {
+  const part = { road: (mind + n * said) / reads, sums: n * sums / adds, rest };
+  const leaves = perGB * (mind / n + said) + perSum * sums, up = warms * leaves, allAt = slower => n / (part.road * slower + part.sums + part.rest), most = t => (t - ROOM) / up;
   let all = allAt(1), held = false;
   if (all > most(OFTEN)) {
     all = Math.max(allAt(KEPT_TWICE), most(OFTEN));   // kept twice as often it may cool down again: then it goes on right at the edge
@@ -58,7 +58,7 @@ export default {
   inputs: { heat: { unit: 'W in all the piles together', range: [0, 1500], default: 270 }, high: { unit: 'pieces on each other', range: [LOWEST, HIGHEST], default: LOWEST } },
   outputs: { hottest: { unit: '°C in the lowest chip', kind: 'modeled' }, roof: { unit: 'W through each square centimetre of roof', kind: 'modeled' }, most: { unit: 'W that all the piles can bear', kind: 'modeled' } },
   run({ heat, high }) {
-    const hottest = ROOM + each(high) * heat;
-    return { values: { hottest, roof: heat / ROOF * 100, most: (MOST_WARM - ROOM) / each(high) }, passes: hottest <= MOST_WARM, verdict: `The lowest chip is ${hottest.toFixed(0)} °C warm.`, tradeoffs: ['A higher pile holds more and can be read faster, and sends more heat through the same roof.'] };
+    const hottest = ROOM + warmsAt(high) * heat;
+    return { values: { hottest, roof: heat / ROOF * 100, most: (MOST_WARM - ROOM) / warmsAt(high) }, passes: hottest <= MOST_WARM, verdict: `The lowest chip is ${hottest.toFixed(0)} °C warm.`, tradeoffs: ['A higher pile holds more and can be read faster, and sends more heat through the same roof.'] };
   }
 };

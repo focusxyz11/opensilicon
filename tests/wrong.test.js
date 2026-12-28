@@ -10,7 +10,7 @@ import { V_LOW } from '../engines/clock.js';
 import { HOT, MOST } from '../engines/cooling.js';
 import { runEngine } from '../engines/contract.js';
 import { LAYERS } from '../lab/atlas.js';
-import { MACHINES } from '../lab/machines.js';
+import { MACHINES } from '../machines/index.js';
 import { changes, valueAt } from '../lab/sliders.js';
 
 const WORKS = [{}, { answers: 1 }, { answers: 95 }, { share: 1 }, { share: 1, answers: 1 }, { share: 1, answers: 95 }];

@@ -1,7 +1,8 @@
 /* The engines against the figures of the old lab they were ported from (by way of the second start's tests), and
    the engine contract every number in the frame goes through. */
 
-import wait, { ROAD, FITS } from '../engines/wait.js';
+import wait from '../engines/wait.js';
+import { ROAD, FITS } from '../engines/today.js';
 import warm, { pileAt, OFTEN, MOST_WARM, PLACES, ROOM } from '../engines/warm.js';
 import { PIECE } from '../engines/data/beneath.js';
 import { V_TOP } from '../engines/clock.js';

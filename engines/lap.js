@@ -15,7 +15,8 @@
 import { making } from './data/making.js';
 import { figure } from './data/facts.js';
 import { runEngine } from './contract.js';
-import wait, { ROAD as BESIDE } from './wait.js';
+import wait from './wait.js';
+import { ROAD as BESIDE } from './today.js';
 
 export const BOX = 25, LAYERS = making('layers-in-all', 'layers'), YEAR = 365;
 /* the kinds in the order a wafer meets them. share: of the work of a layer; busy: today. Both are guesses, but for this: the

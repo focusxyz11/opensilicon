@@ -8,10 +8,10 @@
    follow: what can be followed there (FOLLOWS), and the levels with words of their own; the others say what Real says.
    asks: the big questions met there, each raised by a thing that lies there (lab/things.js).
 
-   Every other machine (lab/machines.js) answers one of today's problems, through the same eight layers: `place/stack~machine`. */
+   Every other machine (machines/index.js) answers one of today's problems, through the same eight layers: `place/stack~machine`. */
 
 import { LEVEL_IDS } from '../kit/levels.js';
-import { MACHINES } from './machines.js';
+import { MACHINES } from '../machines/index.js';
 export { MACHINES };
 
 export const FOLLOWS = ['heat'];

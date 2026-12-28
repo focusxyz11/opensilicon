@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { together, whyAt } from '../lab/why.js';
-import { MACHINES } from '../lab/machines.js';
+import { MACHINES } from '../machines/index.js';
 import { PULL, asItIs, changeOf, changes, settable, valueAt, withWhat } from '../lab/sliders.js';
 import { dareAt, pricePaid, reach } from '../lab/dare.js';
 import { MEASURES, judgedBeside } from '../lab/measures.js';

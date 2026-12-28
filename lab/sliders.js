@@ -23,8 +23,8 @@
 
 import { word } from '../words/index.js';
 import { figure } from '../engines/data/facts.js';
-import { FITS, ROAD } from '../engines/wait.js';
-import { CHANGES } from '../engines/today.js';
+
+import { CHANGES, FITS, ROAD } from '../engines/today.js';
 import { V_TOP, V_LOW } from '../engines/clock.js';
 import { LOWEST, HIGHEST } from '../engines/warm.js';
 import { MOST } from '../engines/data/beneath.js';

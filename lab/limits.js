@@ -6,7 +6,7 @@
    A world without it: one rule of the world is gone, for every machine at once, and the race is judged again by the same law. That is
    never real, and says so. What kind of limit each rule is, money, habit or a law of nature, is our judgment. */
 
-import { MACHINES } from './machines.js';
+import { MACHINES } from '../machines/index.js';
 import { PULL, changes, steps, valueAt } from './sliders.js';
 import { waitAt } from './numbers.js';
 import { RULES, wanted, without } from '../engines/swap.js';
