@@ -60,7 +60,7 @@ test('by hand: it comes by itself to whoever has helped, any layer may be the fi
       assert.equal(await page.textContent('.needs [data-does=take]'), word('lab.cases.late.take'));
       await page.click('.needs [data-does=take]'); await until(() => window.__lab.wrong().taken && document.body.classList.contains('ill'));
       /* a layer where all is well, first; then one where it is not, and a repair that is none */
-      await go('atom/stack'); await measure(); assert.equal(await page.isVisible('.probe button'), false); assert.equal(await page.isVisible('.probe .odd'), false);
+      await go('atom/stack'); await measure(); assert.equal(await page.isVisible('.probe button'), false); assert.equal(await page.isVisible('.probe .odd'), false); assert.equal(await page.isVisible('.gauges'), false, 'two numbers to choose stand only where there are two');
       await go('mind/stack'); await measure(); await until(() => window.__lab.followed()?.[2] > 0.5); assert.ok(await page.isVisible('.probe .odd')); await page.click('.probe .share'); await until(() => !document.querySelector('.probe-did').hidden); assert.deepEqual(await asks(), ['', 'ok']);
       /* what was found is still known after the page was closed and opened */
       await page.reload(); await until(() => window.__lab?.ready && window.__lab.wrong()?.seen.length === 2 && document.body.classList.contains('ill'));
