@@ -13,6 +13,7 @@ import { CARDS } from '../cards/index.js';
 import cardWords from '../words/en/cards.js';
 import { runEngine } from '../engines/contract.js';
 import ball from '../engines/ball.js';
+import { LIGHT } from '../engines/rebound.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
 
@@ -53,6 +54,14 @@ test('every question has a card: its thing in four worlds, its words, and somewh
 test('Geometry: apart is cooler and further, in the hand and on the chip, and neither shape has both', () => {
   for (const k of ['hand', 'chip']) { const at = [0, 0.25, 0.5, 0.75, 1].map(CARDS.geometry.works[k]); for (let i = 1; i < at.length; i++) assert.ok(at[i].heat < at[i - 1].heat && at[i].trip > at[i - 1].trip, `${k} ${i}`); }
   const v = runEngine(ball, { spacing: 2 }).values; assert.equal(v.trip, 2); assert.equal(v.heat, 0.5 / 2 + 0.5 / 4);
+});
+
+test('Efficiency: one lamp while its words say one, then each takes less and all of them more, in the hand and on the chip', () => {
+  const { hand, chip } = CARDS.efficiency.works, us = [...Array(101)].map((_, i) => i / 100);
+  assert.deepEqual([hand(0), hand(0.29), chip(0)], Array(3).fill({ asked: 1, total: 1 })); assert.ok(hand(0.4).asked > 1.5);
+  for (const f of [hand, chip]) { const at = us.map(f); at.slice(1).forEach((b, i) => { const a = at[i]; assert.ok(b.asked >= a.asked && b.total >= a.total - 1e-9 && b.total / b.asked <= a.total / a.asked + 1e-9, `${i}`); }); assert.ok(at[100].asked > 60 && at[100].total > 2); }
+  for (const [u, n] of [[0.1, 1], [0.37, 4], [0.68, 16], [1, 64]]) assert.ok(Math.abs(chip(u).asked - n) < 1e-9, `${n} parts`);
+  assert.ok(LIGHT > 1.33 && LIGHT < 1.35, 'light for each person against the energy it takes, 1800 to 2000');
 });
 
 test('where the machines stand on a question: worked out by the law of the stack, each pays somewhere, and each leads to a place', () => {
