@@ -1135,6 +1135,22 @@ export const FACTS = [
     kind: 'published', source: 'Jevons, The Coal Question (1865)', url: 'https://www.econlib.org/library/YPDBooks/Jevons/jvnCQ.html?chapter_num=9', verified: '2026-12-25'
   },
   {
+    id: 'sums-in-currents',
+    topic: 'energy',
+    value: 'On a chip that adds with currents, 20 million million operations a second for each watt on the wires, and 12.4 in all',
+    detail: 'Measured. S. Ambrogio and others (IBM), a chip of 34 tiles, 512 rows each, 35 million small pieces that keep a number as how well they conduct, wiring and switches of the 14 nm kind; they summed over a whole tile without a step in between, and over up to 2,048 rows with tiles side by side. The 20 is at best and for the tile, with the simple doors it has; 12.4 for the best of five chips at work, for the rest goes into carrying numbers about. A multiply and an add count as two, as in a-mind-in-currents. Written-down speech came out 9.475% wrong, and 9.894% after a week, against 7.45% in software. Read in PubMed Central; DOI 10.1038/s41586-023-06337-5.',
+    kind: 'published', source: 'Ambrogio et al., Nature 620 (2023)', published: '2023-08-23', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC10447234', verified: '2026-12-28',
+    figures: { wires: { value: 20, unit: 'operations a second for each watt, in million millions' }, all: { value: 12.4, unit: 'operations a second for each watt, in million millions' }, rows: { value: 512, unit: 'numbers that meet on one wire' }, longest: { value: 2048, unit: 'numbers that meet on one wire' } }
+  },
+  {
+    id: 'a-mind-in-currents',
+    topic: 'mind',
+    value: 'A mind of 9 billion numbers keeps nine tenths of what it could do while each reading is off by 2.5 thousandths, half at 2.84, and nothing at 5',
+    detail: 'Simulated, not measured, and not yet reviewed. A. Faria and others, 1,509 simulated chips and seven minds up to 9 billion numbers, on sums told as stories; the largest of them stands here (Qwen3.5-9B: tables I, III, V, VII, IX, XV). A reading is off against the size of all that comes in, on wires where 256 meet; the usual size of its numbers there is 12.3 thousandths. With doors out of 4.74 bits and a reading off by 0.33, half was left too. In memory that changes by heat a reading is off by 2.5 when fresh, taken from chips that were measured, and 1.65 times as much after a month. At 5 no answer of this mind was gibberish and hardly one was right; at 10 all were gibberish. A door out takes 13.9 fJ for each of its steps, worked out from a chip that was built; one in 1.27, from a model.',
+    kind: 'simulated', source: 'Faria et al., arXiv 2612.13774 (2026)', published: '2026-12-04', url: 'https://arxiv.org/abs/2612.13774', verified: '2026-12-28',
+    figures: { size: { value: 12.3, unit: 'thousandths' }, half: { value: 2.84, unit: 'thousandths' }, nine: { value: 2.5, unit: 'thousandths' }, bitsHalf: { value: 4.74, unit: 'bits' }, noiseThere: { value: 0.33, unit: 'thousandths' }, fresh: { value: 2.5, unit: 'thousandths' }, month: { value: 1.65, unit: 'times as much' }, sound: { value: 5, unit: 'thousandths' }, babble: { value: 10, unit: 'thousandths' }, door: { value: 13.9, unit: 'fJ for each step', kind: 'estimate' }, entry: { value: 1.27, unit: 'fJ for each step', kind: 'modeled' } }
+  },
+  {
     id: 'bag-of-coffee',
     topic: 'questions',
     value: 'raw eggs and steel springs, with no feedback from any sense',
