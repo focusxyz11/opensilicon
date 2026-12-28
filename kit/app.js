@@ -34,7 +34,7 @@ import { byKey, byName as spotNamed } from './things.js';
 import { betAt } from '../lab/bets.js';
 import { whyAt } from '../lab/why.js';
 import { needOf, serves, whoComes } from '../lab/needs.js';
-import { CASES, caseOf, complaint, drawnAt, isKnown, pairAt, repairAt, seenAt } from '../lab/cases.js';
+import { CASES, caseOf, complaint, drawnAt, handAt, isKnown, pairAt, repairAt, seenAt } from '../lab/cases.js';
 import { ADDRESSES, PLACES, LAYERS, DIVE, INSIDE, FINDINGS, MACHINES, QUESTIONS, HOME, STACK, alike, askAt, asksOf, isLong, find, has, of, onStack, placeAt, placesOf, standing } from '../lab/atlas.js';
 import { PULL, asItIs, changeOf, changedIn, changes, settable, sliderAt, withWhat } from '../lab/sliders.js';
 import { createGrip } from './grip.js';
@@ -1095,6 +1095,8 @@ function tick(now) {
   const calling = whole && comes && !building;   // somebody has come and asks: nothing else is offered or dared beside it
   if (served?.met && settled_ && visit.helped.at(-1) !== need.who) { visit.helped = again(visit.helped, need.who); save(visit); }
   const yours_ = which === BENEATH ? { own: 1, ...experiment(), ways: set.ways, answers: set.answers, high: set.high } : null;
+  const begins = building && !wrong_ && !whole && !served.met && !moved(which).length;   // whoever builds for somebody and has set nothing yet: where they come to, it is said and shown what a hand can take hold of. Said until what the hand did stands in its place
+  words.hand(begins || (building && !wrong_ && !served.met && move?.at === c.address) ? handAt(need.who, c.address) : '');
   const brings = ill && !ill.left && !need.taken && (wrong_ || (whole && comes && !didTell)) ? { who: caller(), wrong: ill.id, fresh: wrong_ && !ill.seen.length, open: wrong_ && wonders(), ...(wrong_ && complaint(ill.id, ill.tried)) } : null;
   words.probe(wrong_ && !whole ? readingAt(c.place) : null);
   words.need(brings ? (whole ? brings : null) : whole && comes && (building || !didTell) ? { who: need.who, ...served, ...(building && { sent: !!need.sent, link: yours_ }) } : null, brings ? (!whole && settled_ ? brings : null) : !whole && building && settled_ ? { who: need.who, ...served } : null);
@@ -1185,7 +1187,7 @@ function tick(now) {
   frame.setLabels(labels, plate && cut, small() ? [...spine.taken(), ...grips.taken()] : spine.taken());
   frame.setBars((B?.bars ?? []).map(b => ({ ...b, w: b.w * (1 - near) })), plate && cut);
   { const g = settled && up > 0.5 && !whole && !close && (read < 0.02 || read > 0.98) && ask < 0.02 && !lawless && !wrong_ ? stack.grip(deep) : null; grips.tick(g?.k === stands_ ? g : null, g ? stack.yOf(deep) : 0, g ? set[g.k] : null, dt); }
-  grips.light(frame.slider.matches(':focus-visible'));
+  grips.light(frame.slider.matches(':focus-visible'), begins);
   if (ask) frame.hush(); else if (++beat % 3 === 0) look();
   words.layerLit(words.isOpen() && open === 0 ? overPlate : null);
 

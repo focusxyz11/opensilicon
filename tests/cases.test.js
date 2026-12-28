@@ -4,8 +4,10 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import touch, { PAIRS, readAt } from '../engines/touch.js';
-import { CASES, complaint, drawnAt, isKnown, pairAt, repairAt, seenAt } from '../lab/cases.js';
+import { CASES, complaint, drawnAt, handAt, isKnown, pairAt, repairAt, seenAt } from '../lab/cases.js';
 import { LAYERS, find } from '../lab/atlas.js';
+import { sliderAt } from '../lab/sliders.js';
+import { splitThing } from '../lab/things.js';
 import { STUCK } from '../lab/stuck.js';
 import { word } from '../words/index.js';
 import { serve } from './serve.mjs';
@@ -56,6 +58,13 @@ test('no two of them are alike: the same complaint, other things odd, and what m
   assert.notEqual(complaint('coarse', ['bits']).asks[1].want, complaint('coarse').asks[1].want);
 });
 
+test('where the way on leads to a layer, a hand is told what it can do there, and never how far', () => {
+  for (const c of CASES.filter(c => c.go && !splitThing(c.go).id)) {
+    const says = handAt(c.who, c.go); assert.ok(says && !/\d/.test(says) && says.split(' ').length <= 13, says); assert.ok(sliderAt(c.go), 'there is something to take hold of');
+    assert.equal(handAt('library', c.go), ''); assert.equal(handAt(c.who, 'machine/stack'), '');
+  }
+});
+
 test('whoever comes with it says what they see, and never where it began', () => {
   const names = all.map(p => word(`${p}.rail`).toLowerCase());
   for (const c of CASES) for (const k of ['comes', 'take', 'want']) for (const n of names.filter(n => n !== 'machine')) assert.ok(!word(`lab.cases.${c.id}.${k}`).toLowerCase().includes(n), `${k} says ${n}`);
@@ -94,7 +103,8 @@ test('by hand: it comes by itself to whoever has helped, any layer may be the fi
       /* the other one, by its link: its layers of sums are thin; the right repair says what it did, and what is still open */
       await page.goto(`${server.url}?wrong=coarse#stack`); await until(() => window.__lab?.ready && window.__lab.wrong()?.id === 'coarse' && document.body.classList.contains('ill'));
       await go('mind/stack'); await measure(); await page.click('.probe .share'); await until(() => document.querySelector('.calls.met')); const said = await page.textContent('.probe-did'); assert.ok(said.includes(word('lab.cases.coarse.met')) && said.includes(word('lab.cases.coarse.why')), said); assert.equal(await page.isVisible('.probe .odd'), false, 'what was wrong is not said of a machine that is right');
-      await go('package/stack'); await measure(); assert.ok((await page.textContent('.probe-says')).includes('25%')); assert.ok((await page.textContent('.probe-did')).includes(word('lab.cases.coarse.then'))); /* from there it goes on for whoever came; or */ if (narrow) { await page.click('.probe-did a'); await until(() => location.hash === '#mind-stack' && !window.__lab.wrong() && document.querySelector('.control input')?.getClientRects().length); assert.ok((await page.textContent('.calls .for')).includes(word('lab.needs.who.voice.is')), 'it goes on for whoever came'); }
+      await go('package/stack'); await measure(); assert.ok((await page.textContent('.probe-says')).includes('25%')); assert.ok((await page.textContent('.probe-did')).includes(word('lab.cases.coarse.then'))); /* from there it goes on for whoever came; or */ if (narrow) { await page.click('.probe-did a'); await until(() => location.hash === '#mind-stack' && !window.__lab.wrong() && document.querySelector('.control input')?.getClientRects().length); assert.ok((await page.textContent('.calls .for')).includes(word('lab.needs.who.voice.is')), 'it goes on for whoever came'); /* and it is said and shown there what a hand can take hold of, until it did */
+        await until(t => document.querySelector('.now .lead').textContent === t && document.querySelector('.grip.asks'), word('lab.cases.coarse.hand')); await page.evaluate(() => window.__lab.pull('bits', 8)); await until(t => !document.querySelector('.grip.asks') && !document.querySelector('.did').hidden && !document.querySelector('.now .lead').getClientRects().length, null); await page.evaluate(() => window.__lab.be('machine/stack')); await until(t => document.querySelector('.now .lead').textContent !== t, word('lab.cases.coarse.hand')); assert.equal(await page.locator('.grip.asks').count(), 0); }
       /* they say so at the whole stack; whoever goes on from there has today's machine back, with its slider */
       else { await page.evaluate(() => window.__lab.be('whole/stack')); await until(() => window.__lab.wrong()?.told); await page.evaluate(() => window.__lab.be('blocks/stack')); await until(() => !window.__lab.wrong() && !document.body.classList.contains('ill')); }
       /* and a machine sent by somebody comes first */

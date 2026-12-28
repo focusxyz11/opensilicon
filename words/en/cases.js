@@ -1,5 +1,5 @@
 /* Machines with something wrong in them (lab/cases.js), in English. do: what is measured at a layer; fine: what is read there when all is well. Of each case:
-   comes, take: how somebody brings it; met: what the right repair did; why: what is still open then, until the layer that shows it was looked at (shows, lab/cases.js), and then: what is open after that; way: where one can go with it; guess: what in it is guessed; then, at each layer where something is odd, what is read, and its note for the column at the whole stack. */
+   comes, take: how somebody brings it; met: what the right repair did; why: what is still open then, until the layer that shows it was looked at (shows, lab/cases.js), and then: what is open after that; way: where one can go with it; hand: what a hand can do there, in the place of the line of that layer until it did; guess: what in it is guessed; then, at each layer where something is odd, what is read, and its note for the column at the whole stack. */
 export default {
   usual: 'as usual', looking: 'Looking …', anywhere: 'Where did it begin? Click a layer, and look.', on: 'Look at the others: one layer shows it.',
   strange: '≈ {n} in 100 are strange', right: 'as they should be', fast: 'as fast as ever', quicker: 'faster than ever', before: 'as fast as before', asEver: '≈ {v} a second',
@@ -29,7 +29,7 @@ export default {
   coarse: {
     comes: 'The boy without a voice talks faster than ever, and some of his words come out strange.', take: 'Look into it', want: 'the right words',
     has: 'The boy says what he means again.', thanks: 'A little slower, and every word is his own.',
-    met: 'Its numbers had been cut short. They are whole again, and so are the words.', why: 'But what had made it so quick?', then: 'What could be cut short, and nobody would notice?', way: 'Round its numbers off for him',
+    met: 'Its numbers had been cut short. They are whole again, and so are the words.', why: 'But what had made it so quick?', then: 'What could be cut short, and nobody would notice?', way: 'Round its numbers off for him', hand: 'Press its layers down, and its numbers are rounded off.',
     guess: 'That this mind goes wrong as often as another one of about its size did, when its numbers were cut to a quarter. The strange word is drawn more often than it comes.',
     mind: { says: 'The same question, and the same answer, with the same strange word in it.', note: 'same mistake twice' },
     package: { says: '{watts}, {less} less than usual. What it has learned takes only {fills} of its old room.', after: 'What it has learned fills its old room again. Cut short, it took {filled} of it, so every word had less to wait for.', note: 'holds too little' }

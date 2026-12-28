@@ -47,8 +47,8 @@ export function createGrip(host, { project, onPull }) {
     held: () => !!held,
     /* where it stands, for no name to lie under it */
     taken: () => (box ? [box] : []),
-    /* its slider has the keys: the knob shows that it is the same thing */
-    light(on) { el.classList.toggle('lit', on); },
+    /* its slider has the keys: the knob shows that it is the same thing. asks: a hand is wanted here, and the knob comes forward, once */
+    light(on, asks) { el.classList.toggle('lit', on); el.classList.toggle('asks', asks && !held && seen > 0.95); },
     /* g: what can be held now, or null; y: how high its plate lies; v: what its slider is at; dt */
     tick(g, y, v, dt) {
       if (held && held.g !== g) drop();
