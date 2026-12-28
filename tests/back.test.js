@@ -56,6 +56,7 @@ test('out through a question and back: its way home names the layer it was met a
     await page.goBack(); await asked();
     assert.equal(await home(), was);
     /* what a hand had made of it is there again too, and the line one had read to, by whichever way one went out */
+    await page.waitForFunction(() => window.__lab.dials.value('ask') === 1, null, { timeout: 90000 });   // the page stands open: before that nothing the hand does is drawn yet
     const reads = () => page.evaluate(() => [document.querySelector('.ask-reads').innerText, Math.round(document.querySelector('.ask-page').scrollTop)]);
     await page.evaluate(() => { const c = document.querySelector('.ask-picture'); c.focus(); for (let i = 0; i < 6; i++) c.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })); document.querySelector('.ask-ways').scrollIntoView(); });
     await page.waitForTimeout(400);
