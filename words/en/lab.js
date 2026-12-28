@@ -308,10 +308,10 @@ export default {
     asked: { speed: '{n} answers, twice the words?', energy: '{n} answers, half the joules?', cost: '{n} answers, half the money?', slips: '{n} answers, twice the years?' },
     /* what is reached, and after it what is asked next; its tick says that this hand did it */
     has: { speed: 'Twice the words', energy: 'Half the joules', cost: 'Half the money', slips: 'Twice the years' }, on: { speed: '{n} the words', energy: '{n} of the joules', cost: '{n} of the money', slips: '{n} the years' },
-    less: '{has}. Pull less far?',
-    more: '{has}. Elsewhere too?',
+    less: '{has}. Would less do?',
+    more: '{has}. At another layer?',
     done: '{has}, just enough.',
-    next: '{has}. {n} next?',
+    next: '{has}. {n} now?',
     elsewhere: '{has} another way?',
     /* by what the last move made worse */
     worse: 'Worse: it was {was}', little: 'A little worse than before',
