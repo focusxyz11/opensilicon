@@ -12,7 +12,7 @@
 import { figure } from './data/facts.js';
 import { ofBrain } from './data/brain.js';
 import { PIECES } from './data/beneath.js';
-import { NUMBERS, FITS } from './wait.js';
+import { NUMBERS, FITS } from './today.js';
 
 const F = (id, k) => figure(id, k).value, SAID = F('answer-in-memory', 'word') * F('answer-in-memory', 'words') / 1e6;   // GB: what has been said, for one answer
 export const TILE = 144, FIRST = ofBrain('contacts-that-sum', 'holds') * 1e6 / ofBrain('contacts-that-sum', 'area'), DENSEST = ofBrain('contacts-in-depth', 'close') * 1e6;   // mm2 of one chip; numbers in a square millimetre

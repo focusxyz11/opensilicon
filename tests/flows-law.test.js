@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import flows, { CHIPS, STAGES, HOLDS, roomFor } from '../engines/flows.js';
 import { runEngine, checkEngine } from '../engines/contract.js';
 import { figure } from '../engines/data/facts.js';
-import { FITS } from '../engines/wait.js';
+import { FITS } from '../engines/today.js';
 import { waitAt } from '../lab/numbers.js';
 import * as THREE from '../kit/vendor/three.min.js';
 import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';

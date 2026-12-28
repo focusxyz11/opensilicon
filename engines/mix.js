@@ -15,13 +15,16 @@
 
 import { figure } from './data/facts.js';
 import { ofBrain } from './data/brain.js';
-import { PIECE, MOST } from './data/beneath.js';
+import { PIECE } from './data/beneath.js';
 import { runEngine } from './contract.js';
 import { FITS, MIND, PER_SUM, READ, REST, ROAD, SAID, SUMS } from './today.js';
-import wait, { INSIDE, TAKES } from './wait.js';
+import wait from './wait.js';
+import { INSIDE, TAKES } from '../machines/adds.js';
 import { beneathAt, warmestOf, COOLER, SINGLE, PLACES, ROOM, LOWEST, HIGHEST, MOST_WARM } from './warm.js';
 import borrow, { JOINED, LOWEST as LEAST } from './borrow.js';
 import cells, { chipsFor } from './cells.js';
+import { promises } from '../machines/index.js';
+import beneath from '../machines/beneath.js';
 import { cooledBy, pumpOf, SLOWEST } from './veins.js';
 import { V_TOP } from './clock.js';
 
@@ -55,7 +58,7 @@ export default {
       busy = (part.slow + part.opens) * all / n * 100;
       warm = () => Math.max(ROOM + up * all, ROOM + (warmestOf(chipW(all)) - ROOM) * cool); wait_();
     } else if (fold) {
-      const b = beneathAt({ n, ways: MOST, own: 1, high, mind: MIND, said: SAID, sums: SUMS / pace, rest, perSum: PER_SUM * cheap, ...(veins && { cooled: wet / (PLACES * high * PIECE) }) }), { hot = 0, ...cold } = b.part;
+      const b = beneathAt({ n, ...promises(beneath, { high }).mind, mind: MIND, said: SAID, sums: SUMS / pace, rest, perSum: PER_SUM * cheap, ...(veins && { warms: wet / (PLACES * high * PIECE) }) }), { hot = 0, ...cold } = b.part;
       chips = chipsFor.beneath; leaves = b.leaves; part = cold; held = b.held;
       const free = Object.values(cold).reduce((a, c) => a + c, 0);
       all = n / (free + hot); busy = cold.sums * all / n * 100;

@@ -7,7 +7,7 @@
    Changes add up: whoever has met it is asked for twice as much again by every further layer, as long as the law finds a way there.
    At another machine it is that machine that has to be twice as good as it was. */
 
-import { MACHINES } from './machines.js';
+import { MACHINES } from '../machines/index.js';
 import { MEASURES, judged, reads } from './measures.js';
 import { PULL, changes, placeOf, steps, valueAt } from './sliders.js';
 import { waitAt } from './numbers.js';

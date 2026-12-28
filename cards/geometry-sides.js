@@ -1,8 +1,9 @@
-/* The four machines of the lab, where they stand between close and far apart (lab/machines.js): the same page as the four worlds of the card, and the hand asks more of all of
+/* The four machines of the lab, where they stand between close and far apart (machines/index.js): the same page as the four worlds of the card, and the hand asks more of all of
    them at once. How warm each gets, how fast it writes and how many of its chips wait is worked out by the law that judges them on the stack (engines/wait.js); what a trip to
    the memory takes, by the same engines. Drawn: what is told apart by eye, where the memory lies and how far a number goes. (cards/tools.js says how a scene is written.) */
 import { runEngine } from '../engines/contract.js';
-import wait, { TAKES } from '../engines/wait.js';
+import wait from '../engines/wait.js';
+import { TAKES } from '../machines/adds.js';
 import { READ } from '../engines/today.js';
 import { PER_GB } from '../engines/data/beneath.js';
 import { clamp, mix, S, WOOD, BLUE, HOT, CU, slab, rods, boxes, balls } from './tools.js';

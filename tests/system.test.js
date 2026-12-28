@@ -294,6 +294,13 @@ test('every file can be read by the browser: nothing half joined is left in it',
   for (const f of ['kit/app.js', 'fab/app.js']) { const r = spawnSync(process.execPath, ['--check', join(ROOT, f)], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); }
 });
 
+test('what a file asks of another is there: a browser stops at the first name that is not', () => {
+  for (const f of ALL.filter(f => /\.m?js$/.test(f))) for (const [, names, from] of read(f).matchAll(/^import (?:\w+, )?\{([^}]*)\} from '(\.[^']+)';/gm)) {
+    const at = join(f, '..', from), text = ALL.includes(at) ? read(at) : null; if (from.includes('vendor')) continue; assert.ok(text !== null, `${f}: there is no ${at}`);
+    for (const n of names.split(',').map(x => x.split(' as ')[0].trim()).filter(Boolean)) assert.match(text, new RegExp(`export[^;]*?[\\s{,]${n.replace('$', '\\$')}\\s*[=(,}{]|export (?:async )?(?:function\\*?|class|const|let) ${n.replace('$', '\\$')}\\b|export [^;]*? as ${n}\\b`), `${f}: ${at} has no ${n}`);
+  }
+});
+
 test('every fact the page cites has a name in words', () => FACTS.forEach(f => assert.ok(word(`lab.facts.${f.id}`), f.id)));
 
 test('the map is the lab as it is now', () => assert.equal(read('MAP.md'), map(), 'MAP.md is behind: npm run map'));
@@ -319,7 +326,7 @@ test('there is little to read, and it stays little', () => {
   /* and the Atom's, of which the free electrons and their step lie in a folder of their own */
   for (const own of ['freed', 'step']) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'words/en/atom.js', 'places/stack/parts.js', 'places/free/index.js', 'places/free/lattice.js', `places/free/${own}.js`]) < 60, `the Atom, ${own}`);
   /* and on one machine: the same, with its own words, its own plates and what plates are made of */
-  for (const m of MACHINES.slice(1)) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'lab/machines.js', 'engines/wait.js', `words/en/${m.id}.js`, `places/stack/${m.id}.js`, 'places/stack/index.js', 'places/stack/parts.js']) < 65, m.id);
+  for (const m of MACHINES.slice(1)) assert.ok(KB(['CLAUDE.md', 'lab/atlas.js', 'machines/index.js', `machines/${m.id}.js`, 'engines/wait.js', `words/en/${m.id}.js`, `places/stack/${m.id}.js`, 'places/stack/index.js', 'places/stack/parts.js']) < 65, m.id);
   /* a file or a page named in a comment is really there */
   for (const f of ALL.filter(f => /\.(js|mjs|css)$/.test(f))) for (const [, named] of read(f).matchAll(/\b((?:docs|kit|places|engines|words|lab|tests)\/[\w./-]+\.(?:js|mjs|md|css))\b/g)) assert.ok(existsSync(join(ROOT, named)) || /Old repo|before-zero|old lab|focusxyz11/i.test(read(f)), `${f} names ${named}, which is not there`);
 });

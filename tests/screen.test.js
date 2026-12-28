@@ -6,7 +6,7 @@
 
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { FITS } from '../engines/wait.js';
+import { FITS } from '../engines/today.js';
 import { serve } from './serve.mjs';
 import { open, texts } from './screen.mjs';
 import { ADDRESSES, FOLLOWED, MADE, QUESTIONS, asksOf, isLong, find } from '../lab/atlas.js';

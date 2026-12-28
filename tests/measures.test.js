@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MEASURES, judged } from '../lab/measures.js';
-import { MACHINES } from '../lab/machines.js';
+import { MACHINES } from '../machines/index.js';
 import { SLIDERS } from '../lab/sliders.js';
 import { waitAt, valuesAt } from '../lab/numbers.js';
 import { word } from '../words/index.js';

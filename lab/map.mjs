@@ -4,6 +4,7 @@
 import { writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { PLACES, LAYERS, MACHINES, MADE, STACK, ADDRESSES, FOLLOWED, FINDINGS, QUESTIONS, placesOf } from './atlas.js';
+import { promises, UNITS } from '../machines/index.js';
 import { LEVEL_IDS } from '../kit/levels.js';
 import { ENGLISH, LANGUAGES, word, wordsAt } from '../words/index.js';
 import { FACTS } from '../engines/data/facts.js';
@@ -31,9 +32,15 @@ Heat can be followed through every place marked in the last column: ${FOLLOWED.l
 
 ## The machines
 
-| Machine | Its problem | Layers it changes |
-| --- | --- | --- |
-${MACHINES.map((m, i) => `| ${word(i ? `${m.id}.rail` : 'whole.machine')} | ${Object.entries(m.troubles).map(([k, p]) => `${word(`${p}.rail`)}: ${word(`${i ? m.id : 'lab.frame'}.${k}`)}`).join('<br>')} | ${m.changes.map(c => word(`${c}.rail`)).join(', ') || '○'} |`).join('\n')}
+| Machine | Its problem | ${LAYERS.map(p => word(`${p.id}.rail`)).join(' | ')} |
+| --- | --- | ${LAYERS.map(() => '---').join(' | ')} |
+${MACHINES.map((m, i) => `| ${word(i ? `${m.id}.rail` : 'whole.machine')} | ${Object.entries(m.troubles).map(([k, p]) => `${word(`${p}.rail`)}: ${word(`${i ? m.id : 'lab.frame'}.${k}`)}`).join('<br>')} | ${Object.values(m.layers).map(l => (l.is === 'gone' ? `gone, into the ${word(`${l.goes}.rail`)}` : `${l.is === 'new' && i ? '**new**, ' : ''}${l.known}`)).join(' | ')} |`).join('\n')}
+
+A layer in bold is another than today's. *Built*: somebody made it and measured. *Worked out*: only calculated, by those who study it. *Ours*: a guess.
+
+What each layer promises the one above it, where a file says so (\`machines/\`); the others pass it on:
+
+${MACHINES.flatMap(m => Object.entries(promises(m)).filter(([id]) => m.layers[id].gives).reverse().map(([id, p]) => `- ${word(`${m.id}.rail`)}, ${word(`${id}.rail`)}: ${Object.entries(p).map(([k, x]) => `${Number(x.toPrecision(2)).toLocaleString('en-US')} ${UNITS[k]}`).join(', ')}`)).join('\n')}
 
 Each goes through every layer: ${MADE.length} findings more, at \`place/stack~machine\`.
 

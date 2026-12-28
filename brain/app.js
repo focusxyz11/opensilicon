@@ -50,7 +50,7 @@ import { nearer } from '../places/brain/near.js';
 import { joined, KEEPS } from '../places/brain/joined.js';
 import moving, { PUSH } from '../engines/moving.js';
 import { LOWEST } from '../engines/borrow.js';
-import { FITS } from '../engines/wait.js';
+import { FITS } from '../engines/today.js';
 import { PARTS, CELL, BESIDE, beside, partAt, partsOf, setOf, without, thanOf, measureOf, judge, servedBy, numbersOf, saysOf, webSays, about } from './parts.js';
 import { figure, FACTS } from '../engines/data/facts.js';
 import { brainFact, ofBrain } from '../engines/data/brain.js';
@@ -476,7 +476,8 @@ be(location.hash); addEventListener('hashchange', () => { if (location.hash !== 
 let opened = false;
 function tick(now) {
   if (opened) requestAnimationFrame(tick);
-  const dt = Math.min(0.05, (now - before) / 1000); before = now; if (!still()) t += dt; SHARED.uTime.value = t;
+  const dt = Math.max(0, Math.min(0.05, (now - before) / 1000));   // a frame's own time may lie before the page's first look at the clock
+  before = now; if (!still()) t += dt; SHARED.uTime.value = t;
   steer(); if (!hold && (dials.target('open') !== V('open') || !Number.isInteger(V('deep')))) { dials.set('turn', 0); dials.set('tilt', 0); }
   dials.tick(dt, { still: still() });
   if (leaving_ && V('near') === 0) { close = null; leaving_ = false; }

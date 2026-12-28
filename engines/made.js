@@ -15,7 +15,8 @@
 import { making } from './data/making.js';
 import { runEngine } from './contract.js';
 import { FEWEST, MOST, PIECE, PIECES, BIG } from './data/beneath.js';
-import wait, { FITS } from './wait.js';
+import wait from './wait.js';
+import { FITS } from './today.js';
 import { LOWEST, HIGHEST } from './warm.js';
 import { lapOf, goodAfter, TODAY as LINE, GOAL, YEAR, LAYERS } from './lap.js';
 

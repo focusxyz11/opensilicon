@@ -12,20 +12,21 @@
 
 import { figure } from './data/facts.js';
 import { PACKAGES, REST } from './cooling.js';
+import { MACHINES } from '../machines/index.js';
 
 const F = (id, k) => figure(id, k).value, HOURS = 365.25 * 24;
 const PRICE = F('box-price', 'box') / PACKAGES, YEARS = F('years-of-use', 'years'), POWER = F('price-of-power', 'kwh') * F('power-for-power', 'each');   // $ for a package and its share of the box; $ for a kWh, with what the house takes to bring and cool it
-const MORE = [0, F('price-of-adding', 'modules') / F('price-of-adding', 'holds') * F('h100-measured', 'holds'), 0, F('price-of-a-chip-alone', 'one') - PRICE];   // $ more for each machine, counted as in lab/machines.js
-const BESIDE = [REST / PACKAGES, REST / PACKAGES, REST / PACKAGES, F('a-row-of-chips', 'power') - F('memory-on-the-chip-only', 'power')];   // W around each package
+/* $ for a package of a machine, and W around it: as today's, but for what its file says (costs) */
+const priceOf = ({ costs: c = {} }) => c.alone ?? PRICE + (c.more ?? 0), around = m => m.costs?.beside ?? REST / PACKAGES;
 
 export default {
   id: 'cost',
   about: 'What a word costs in money: a machine paid off over its years, and its power',
   source: 'The price of a machine with eight H100, how long such machines are used, and the price of power in the USA (facts.js); the sum is ours',
-  inputs: { all: { unit: 'words a second from one package', range: [0.1, 1e5], default: 32 }, each: { unit: 'W for that package', range: [0, 10000], default: 400 }, machine: { unit: 'which machine, counted as in lab/machines.js', range: [0, 3], default: 0 } },
+  inputs: { all: { unit: 'words a second from one package', range: [0.1, 1e5], default: 32 }, each: { unit: 'W for that package', range: [0, 10000], default: 400 }, machine: { unit: 'which machine, counted as in machines/index.js', range: [0, MACHINES.length - 1], default: 0 } },
   outputs: { million: { unit: '$ for a million words', kind: 'modeled' }, hour: { unit: '$ for an hour of one package', kind: 'modeled' }, power: { unit: '% of it for power', kind: 'modeled' } },
   run({ all, each, machine }) {
-    const power = (each + BESIDE[machine]) / 1000 * POWER, hour = (PRICE + MORE[machine]) / (YEARS * HOURS) + power, million = hour / (all * 3600) * 1e6;
+    const m = MACHINES[machine], power = (each + around(m)) / 1000 * POWER, hour = priceOf(m) / (YEARS * HOURS) + power, million = hour / (all * 3600) * 1e6;
     return { values: { million, hour, power: power / hour * 100 }, verdict: `A million words cost $${million.toFixed(2)}.`, tradeoffs: ['More answers at once make each word cheaper, and need more memory.', 'A lower voltage saves power, and the machine has to be paid off by fewer words.'] };
   }
 };

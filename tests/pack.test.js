@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import pack, { STACKS, CHIPS, SIDE, EACH } from '../engines/pack.js';
-import { ROAD } from '../engines/wait.js';
+import { ROAD } from '../engines/today.js';
 import { runEngine, judge } from '../engines/contract.js';
 import { FACTS, fact } from '../engines/data/facts.js';
 import { valuesAt, jobAt } from '../lab/numbers.js';
