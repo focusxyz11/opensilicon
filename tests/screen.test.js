@@ -186,7 +186,7 @@ test('the picture on the page is the picture itself: its knob is pulled beside t
       const other = page.locator('.claim[data-address="package/stack"] .n:not([data-k="road"])').first();
       await other.evaluate(e => { window.__lab.words.page.scrollTop += e.getBoundingClientRect().top - innerHeight * 0.7; });
       await rest();
-      const at = await other.boundingBox();
+      let at = null; for (let was = NaN; at?.y !== was; await page.waitForTimeout(400)) { was = at?.y; at = await other.boundingBox(); }   // the first answer may still be opening over it: only then a hand comes
       await page.mouse.move(at.x + 9, at.y + 9); await page.mouse.down();
       for (let i = 1; i <= 5; i++) { await page.mouse.move(at.x + 9 + i * 7, at.y + 9); await page.waitForTimeout(50); assert.ok(Math.abs((await other.boundingBox()).y - at.y) < 3, `${width}: the text moves under the hand`); }
       assert.deepEqual(await says(), []);
