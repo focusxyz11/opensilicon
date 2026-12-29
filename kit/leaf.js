@@ -43,7 +43,7 @@ export function writeLeaf(id, { phrase, onAsk, onThing }) {
   const reach = Object.keys(HOME).filter(q => HOME[q] !== id && livesIn(q).includes(i));
   if (reach.length) { const p = el('p', 'leaf-names'); p.append(el('span', '', word('lab.leaf.reach')), ...reach.map(q => { const b = button('', Q(q, 'short'), () => onAsk(q)); b.setAttribute('aria-label', Q(q, 'ask')); return b; })); open.append(p); }
   const stuck = stuckOn(i);
-  if (stuck.length) open.append(el('h3', '', word('lab.open.stuck')));
+  if (stuck.length) open.append(el('h3', '', word('lab.asks.stuck')));
   for (const s of stuck) {
     const W = k => word(`stuck.${s.id}.${k}`), p = el('p'), [place, thing] = s.at.split('.'), address = `${place}/stack.${thing}`, { name } = part(place, thing);
     p.append(`${W('who')} ${word('stuck.came')} ${W('came')} ${word('stuck.still')} ${W('open')} `, to(word('stuck.source'), s.src));

@@ -44,38 +44,21 @@ test('from inside a layer to how it is made, and back to where one stood; the pa
 test('out through a question and back: its way home names the layer it was met at, and no Back is dead', { skip: browser ? false : 'no browser here' }, async () => {
   const server = await serve(), page = await browser.newPage({ viewport: { width: 1000, height: 640 } }), errors = [];
   page.on('pageerror', e => errors.push(e.message));
-  const home = () => page.evaluate(() => document.querySelector('.ask-back span').textContent), at = hash => page.waitForFunction(h => location.hash === h, hash, { timeout: 90000 });
-  const asked = () => page.waitForFunction(() => window.__lab?.ready && window.__lab.question.open(), null, { timeout: 90000 });
+  const home = () => page.textContent('.ask-back'), at = hash => page.waitForFunction(h => location.hash === h, hash, { timeout: 90000 });
+  const asked = () => page.waitForFunction(() => window.__lab?.ready && window.__lab.question.whole() && window.__lab.dials.value('ask') === 1, null, { timeout: 90000 }), left = () => page.waitForFunction(() => !window.__lab.question.now() && !location.hash.startsWith('#ask'), null, { timeout: 90000 });
+  const tries = async () => { await page.evaluate(() => { const p = document.querySelector('.ask-pane'), e = p.querySelector('section[data-scene=try]'); p.scrollTop += e.getBoundingClientRect().top - p.getBoundingClientRect().top - p.clientHeight * 0.38; }); await page.waitForFunction(() => window.__lab.question.worlds.now().scene === 'try' && document.querySelector('.ask-reads b'), null, { timeout: 90000 }); await page.waitForTimeout(300); };
   try {
-    await page.goto(`${server.url.split('#')[0]}?batch=1#ask-whole`);
-    await asked();
-    const was = await home();
-    await page.waitForSelector('.ask-page a');
-    const to = await page.evaluate(() => { const a = document.querySelector('.ask-page a'); a.click(); return a.getAttribute('href'); });
-    await at(to);
-    await page.goBack(); await asked();
-    assert.equal(await home(), was);
-    /* what a hand had made of it is there again too, and the line one had read to, by whichever way one went out */
-    await page.waitForFunction(() => window.__lab.dials.value('ask') === 1, null, { timeout: 90000 });   // the page stands open: before that nothing the hand does is drawn yet
-    await page.evaluate(() => window.__lab.question.read(false)); await page.waitForFunction(() => document.querySelector('.ask-reads')?.textContent, null, { timeout: 90000 });   // as a picture: behind the words it is hidden, and writes no numbers
-    const reads = () => page.evaluate(() => [document.querySelector('.ask-reads').textContent, Math.round(document.querySelector('.ask-page').scrollTop)]);
-    await page.evaluate(() => { const c = document.querySelector('.ask-picture'); c.focus(); for (let i = 0; i < 6; i++) c.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })); window.__lab.question.read(true); });
-    await page.waitForFunction(() => document.querySelector('.worlds-ways'), null, { timeout: 90000 }); await page.evaluate(() => document.querySelector('.worlds-ways').scrollIntoView());
-    await page.waitForTimeout(400);
-    const made = await reads();
-    assert.ok(made[1] > 100);
-    await page.evaluate(() => document.querySelector('.worlds-ways button').click());
-    await page.waitForFunction(() => !window.__lab.question.now() && !location.hash.startsWith('#ask'), null, { timeout: 90000 });
-    await page.goBack(); await asked();
-    assert.equal((await reads())[1], made[1], 'the line one had read to');
-    /* its page is there in words again, and the picture lies hidden behind it: its numbers are written as soon as it is looked at */
-    await page.evaluate(() => window.__lab.question.read(false)); await page.waitForFunction(() => document.querySelector('.ask-reads').textContent, null, { timeout: 90000 });
-    assert.equal((await reads())[0], made[0], 'what a hand had made of it');
-    /* home from it, and Back is the question again; the next time the way home is a step back, and Back goes on from there */
-    await page.evaluate(() => document.querySelector('.ask-back').click());
-    await page.waitForFunction(() => !window.__lab.question.now() && !location.hash.startsWith('#ask'), null, { timeout: 90000 });
-    await page.goBack(); await asked();
-    assert.equal(await home(), was);
+    await page.goto(`${server.url.split('#')[0]}?batch=1#ask-whole`); await asked();
+    const was = await home(); await tries(); await page.waitForSelector('.ask-field a');
+    /* what a hand had made of it is there again, and the line one had read to, by whichever way one went out: through its picture, and by the small stack */
+    const reads = () => page.evaluate(() => [document.querySelector('.ask-reads').textContent, Math.round(document.querySelector('.ask-pane').scrollTop)]), first = await reads();
+    await page.evaluate(() => { const c = document.querySelector('.ask-picture'); c.focus({ preventScroll: true }); for (let i = 0; i < 6; i++) c.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })); }); await page.waitForTimeout(400);
+    const made = await reads(); assert.ok(made[1] > 100 && made[0] !== first[0]);
+    const to = await page.evaluate(() => { const a = document.querySelector('.ask-field a'); a.click(); return a.getAttribute('href'); }); await at(to); await left(); await page.goBack(); await asked();
+    await page.waitForFunction(() => window.__lab.question.worlds.now().scene === 'try' && document.querySelector('.ask-reads b'), null, { timeout: 90000 }); assert.equal(await home(), was); assert.deepEqual(await reads(), made);
+    await page.evaluate(() => document.querySelector('.worlds-stack button').click()); await left(); await page.goBack(); await asked(); await page.waitForFunction(() => window.__lab.question.worlds.now().scene === 'try' && document.querySelector('.ask-reads b'), null, { timeout: 90000 }); assert.deepEqual(await reads(), made);
+    /* home from it, and Back is the question again */
+    await page.evaluate(() => document.querySelector('.ask-back').click()); await left(); await page.goBack(); await asked(); assert.equal(await home(), was);
     assert.deepEqual(errors, []);
   } finally { await page.close(); server.close(); }
 });

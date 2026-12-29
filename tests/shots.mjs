@@ -118,16 +118,16 @@ for (const id of ['whole/stack', 'mind/stack', 'package/stack', 'whole/stack~add
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);
 }
 await page.evaluate(() => { window.__lab.words.setOpen(false); window.__lab.dials.jump('read', 0); });
-/* every big question, open: its picture, its challenge */
-for (const q of QUESTIONS.map(q => q.id)) {
+/* the page with all the big questions, and each of them open */
+for (const q of ['all', ...QUESTIONS.map(q => q.id)]) {
   const name = `ask-${q}`;
   if (only && !only.includes(name) && !only.includes('ask')) continue;
   await page.evaluate(q => window.__lab.question.show(q), q);
-  await page.waitForFunction(q => document.querySelector('.ask-reads b') && window.__lab.question.now() === q && !document.querySelector('.ask-inside.away'), q, { timeout: WAIT });
+  await page.waitForFunction(q => window.__lab.question.now() === q && window.__lab.question.whole(), q, { timeout: WAIT });
   await page.evaluate(() => window.__lab.dials.jump('ask', 1));
   await settle(12);
   await page.waitForTimeout(900);
-  const over = await page.evaluate(() => { const r = document.querySelector('.ask-page'); return r.scrollWidth - r.clientWidth; });
+  const over = await page.evaluate(() => { const r = document.querySelector('.ask-pane'); return r.scrollWidth - r.clientWidth; });
   if (over > 0) errors.push(`${name}: ${over} px too wide`);
   await shot(name);
   console.log(`${errors.length ? 'not ok' : 'ok'} ${name}`);

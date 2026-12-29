@@ -102,7 +102,7 @@ test('a click on gold mends nothing beside it, and one a little beside a red par
 });
 
 test('the last pull is for a human hand: with sensible machines before it, it is won over at least 10 pixels of the way, on a desk and on a phone', () => {
-  /* the pictures of a page of 1440 by 900, of 1280 by 720 and of 390 by 844, as kit/question.js frames them */
+  /* the pictures of a page of 1440 by 900, of 1280 by 720 and of 390 by 844, as kit/try.js frames them */
   for (const [W, H] of [[1440, 345], [1280, 283], [390, 350]]) {
     const side = W > 700 ? Math.max(40, (W - 1060) / 2) : 22, { topOf, partsAt, pulled, step } = hangs({ x: side, y: 30, w: W - 2 * side, h: H - 52 }), last = LINE - 1, there = (k, n, d) => partsAt(pulled(k, topOf(n, k), d), k);
     for (const world of WORLDS) for (const [n, parts] of Object.entries(WAYS)) for (const from of [40, START[last - 1]]) {

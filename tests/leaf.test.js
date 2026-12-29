@@ -48,7 +48,7 @@ test('every layer has its page: the same parts in the same order, all of them to
     /* the bar's three ways are the parts of the page, and Back goes through them */
     await page.evaluate(() => window.__lab.go('gate/stack')); await until(() => location.hash === '#read-gate');
     for (const [way, part] of [['made', 'made'], ['asks', 'open']]) { await until(w => !document.querySelector(`.ways [data-way=${w}]`).hasAttribute('aria-current') && /#read-gate/.test(document.querySelector(`.ways [data-way=${w}]`).href), way); await press(`.ways [data-way=${way}]`); await until(([w, p]) => location.hash === `#read-gate-${p}` && document.querySelector(`.ways [data-way=${w}]`).hasAttribute('aria-current'), [way, part]); }
-    await press('.leaf-ask'); await until(() => /^#ask-\w+-read$/.test(location.hash) && window.__lab.question.reads());
+    await press('.leaf-ask'); await until(() => /^#ask-\w+$/.test(location.hash) && window.__lab.question.whole());
     await page.goBack(); await until(() => location.hash === '#read-gate-open' && !window.__lab.question.now());
     await page.goBack(); await until(() => location.hash === '#read-gate-made');
     /* a word in it opens its story right there, and the picture is the same thing */

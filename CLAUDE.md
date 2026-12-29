@@ -10,7 +10,7 @@ Direction: the core and the board in README.md. Built: MAP.md. Next: issue #87. 
 
 | What | Where |
 | --- | --- |
-| Every place, level, big question, and what can be followed | `lab/atlas.js` |
+| Every place, level, question; the five choices | `lab/atlas.js`, `lab/choices.js` |
 | Every visible word | `words/<language>/`, things in its `stories/` |
 | What can be looked at | `lab/things.js` |
 | Every number | `engines/`, sourced in `engines/data/facts.js` |
@@ -26,7 +26,7 @@ Addresses: `gate/idea`, `gate/idea.beam`, `gate/real+heat`, or `gate/stack~adds`
 - **Nothing hurries.** One layer moves at a time; a far one is reached over the whole; a change is one wave down.
 - **Up and down is where; the dial is how it is drawn.** The one guide is the problem: it moves when the work changes.
 - **No way is laid out:** no tour, no progress bar. A name joins the bar only if all eight layers have it.
-- **No question owns a place.** One at a time is over the picture. Never answer one. All stand on the stack: `#questions`.
+- **No question owns a place.** One at a time is over the picture; all, under five choices: `#questions`. Never answer one.
 - **Words never live in a corner:** a caption under the picture, a story beside it, a page: one even sheet.
 - **One law judges every machine,** and none always wins. What a visitor makes is an idea, never Real.
 - **The level is always named, a guess always marked** (`guess` in the words, shown with ≈).

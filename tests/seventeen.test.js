@@ -1,11 +1,12 @@
-/* What is still open (lab/seventeen.js, kit/open.js, kit/worlds.js): where each big question stands, what it lights and reaches, its thing in four worlds,
-   and the way in, on and back. The last tests need a browser; where there is none they are skipped */
+/* What is still open (lab/seventeen.js, lab/choices.js, kit/question.js, kit/worlds.js): which choice each big question is about, where in the stack it is met, its thing in four
+   worlds, and the way in, on and back. The last tests need a browser; where there is none they are skipped */
 
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { QUESTIONS, LAYERS, has } from '../lab/atlas.js';
-import { HOME, LIT, homeOf, livesIn, stuckOn } from '../lab/seventeen.js';
-import { raisedBy } from '../lab/things.js';
+import { QUESTIONS, LAYERS, MACHINES, has, find } from '../lab/atlas.js';
+import { CHOICES, choiceOf } from '../lab/choices.js';
+import { HOME, LIT, homeOf, livesIn, metAt, stuckOn } from '../lab/seventeen.js';
+import { raisedBy, splitThing, thingsAt } from '../lab/things.js';
 import { stuckAt } from '../lab/stuck.js';
 import { part, word } from '../words/index.js';
 import { CARDS } from '../cards/index.js';
@@ -25,11 +26,11 @@ import { open } from './screen.mjs';
 
 const IDS = QUESTIONS.map(q => q.id);
 
-test('every question stands at one layer that it reaches, in a few words of its own, and every layer has one', () => {
+test('every question stands at one layer that it reaches, in a sentence of its own, and every layer has one', () => {
   assert.deepEqual(Object.keys(HOME).sort(), [...IDS].sort());
   for (const id of IDS) assert.ok(livesIn(id).includes(LAYERS.findIndex(l => l.id === HOME[id])), `${id} does not reach ${HOME[id]}`);
   LAYERS.forEach((l, i) => { assert.ok(homeOf(i).length >= 1 && homeOf(i).length <= 4, l.id); assert.ok(stuckOn(i).length, `nobody was stuck at ${l.id}`); });
-  const short = IDS.map(id => word(`questions.${id}.short`)); assert.equal(new Set(short).size, short.length); for (const s of short) assert.ok(s.split(' ').length <= 4 && !s.includes('?'), s);
+const short = IDS.map(id => word(`questions.${id}.short`)); assert.equal(new Set(short).size, short.length); for (const t of short) assert.ok(t.split(' ').length <= 11 && t.endsWith('?'), t);
 });
 
 test('each lights one to three layers, from the top down, every piece has its name, and leads to a thing that raises it', () => {
@@ -41,6 +42,12 @@ test('each lights one to three layers, from the top down, every piece has its na
     for (const [layer, piece, to] of all) { assert.ok(part(layer, piece).name, `${layer} ${piece}`); assert.ok(raisedBy(id).includes(to) || stuckAt(layer, piece)?.q.includes(id), `${to} does not raise ${id}`); }
   }
   for (const p of LAYERS) assert.ok(Object.values(LIT).some(all => all.some(([l]) => l === p.id)), `no question lives at ${p.id}`);
+});
+
+test('every question is about one of the five choices, and so is every machine but today’s; and the small stack on its page leads to a thing that is there', () => {
+  assert.deepEqual(CHOICES.flatMap(c => c.asks).sort(), [...IDS].sort()); assert.deepEqual(CHOICES.flatMap(c => c.tries).sort(), MACHINES.slice(1).map(m => m.id).sort());
+  for (const c of CHOICES) { assert.ok(c.asks.length >= 2 && c.asks.length <= 4, c.id); for (const k of ['name', 'line', 'tried']) assert.ok(word(`lab.choices.${c.id}.${k}`)); assert.match(word(`lab.choices.${c.id}.name`), /\?$/); assert.equal(word(`lab.choices.${c.id}.tried`).endsWith(':'), c.tries.length > 0, c.id); }
+  for (const id of IDS) { const met = metAt(id); assert.ok(choiceOf(id)); assert.deepEqual(met.flatMap((m, i) => (m ? [i] : [])), livesIn(id), `${id}: as many layers as it reaches`); for (const m of met) if (m) { const { address, id: thing } = splitThing(m.to); assert.ok(find(address) && thingsAt(address).includes(thing), `${id}: ${m.to}`); } }
 });
 
 test('every question has a card: its thing in four worlds, its words, and somewhere to live', () => {
@@ -140,74 +147,57 @@ test('where the machines stand on a question: worked out by the law of the stack
 const browser = await open().catch(() => null);
 after(() => browser?.close());
 
-test('what is still open, by hand: every question stands beside its layer and says itself whole, the wheel stays with it, and each can be looked at and read', { skip: browser ? false : 'no browser here' }, async () => {
-  const server = await serve(), page = await browser.newPage({ viewport: { width: 1200, height: 760 } }), errors = [];
-  page.on('pageerror', e => errors.push(e.message));
-  const until = (f, a) => page.waitForFunction(f, a, { timeout: 90000 }), at = hash => until(h => location.hash === h, hash), press = what => page.evaluate(w => document.querySelector(w).click(), what);
+const skip = browser ? false : 'no browser here';
+const visit = async (server, hash, width = 1280, height = 800) => {
+  const page = await browser.newPage({ viewport: { width, height } }), errors = [], until = (f, a) => page.waitForFunction(f, a, { timeout: 90000 }); page.on('pageerror', e => errors.push(e.message));
+  await page.goto(`${server.url.split('#')[0]}?batch=1${hash}`); await until(() => window.__lab?.ready && window.__lab.frames > 5); await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+  return { page, errors, until, press: q => page.evaluate(q => document.querySelector(q).click(), q), open: id => until(i => window.__lab.question.now() === i && window.__lab.question.whole() && window.__lab.dials.value('ask') === 1 && location.hash === (i === 'all' ? '#questions' : `#ask-${i}`), id) };
+};
+/* the names in the list that can be read: clear, and on the page if it is scrolled */
+const read = page => page.evaluate(() => [...document.querySelectorAll('.ask-list li button')].filter(e => { let o = 1; for (let x = e; x; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o > 0.95 && getComputedStyle(e).visibility === 'visible' && e.getBoundingClientRect().height > 10; }).length);
+
+test('what is still open, by hand: the words of every question stand there always, each is one press from every other, and all of them from each', { skip }, async () => {
+  const server = await serve(), { page, errors, until, press, open: opened } = await visit(server, '#package-stack');
   try {
-    await page.goto(`${server.url.split('#')[0]}?batch=1#stack`); await until(() => window.__lab?.ready && window.__lab.frames > 5);
-    const stood = () => page.evaluate(() => [...document.querySelectorAll('.spine-name')].map(e => Math.round(e.getBoundingClientRect().top))); 
-    /* where the names stand once they stand still */
-    let before = null; for (let now = await stood(), k = 0; k < 40 && String(now) !== String(before); k++) { before = now; await page.waitForTimeout(600); now = await stood(); }
-    await press('.ways [data-way="asks"]'); await at('#questions'); await until(() => +document.querySelector('.unsolved').style.opacity === 1);
-    const stands = await stood(); assert.ok(stands.length === before.length && stands.every((y, i) => Math.abs(y - before[i]) <= 1), `the machine stays where it is: ${before}, then ${stands}`);   // to the pixel it is rounded to
-    assert.equal(await page.evaluate(() => document.querySelectorAll('.open-name').length), IDS.length);
-    /* each says itself whole, and what it lights is on the plates and stays on the page */
-    for (const id of IDS) {
-      await page.evaluate(i => document.querySelector(`.open-name[data-id=${i}]`).focus(), id); await until(i => { const a = window.__lab.all(); return a.lit === i && a.by === 1; }, id);
-      const [boxes] = await page.evaluate(() => window.__lab.followed()); assert.ok(boxes.length >= LIT[id].length && boxes.every(b => b.every(Number.isFinite)), `${id} lights nothing`);
-      assert.equal(await page.textContent('.open-foot h2'), word(`questions.${id}.ask`)); assert.equal(await page.evaluate(() => document.querySelectorAll('.unsolved circle').length), livesIn(id).length, id);
-      assert.ok(await page.evaluate(i => { const r = document.querySelector(`.open-name[data-id=${i}]`).getBoundingClientRect(), f = document.querySelector('.open-foot').getBoundingClientRect(); return r.right < innerWidth && f.bottom < innerHeight; }, id), `${id} runs off the page`);
-    }
-    /* the wheel goes on to a layer, and stays with what is open */
-    await page.mouse.move(420, 300); await page.mouse.wheel(0, 200); await at('#questions-mind'); await until(() => document.querySelector('.open-foot h2').textContent.includes('Mind')); assert.equal(await page.evaluate(() => document.querySelectorAll('.open-small button').length), stuckOn(0).length);
-    assert.equal(await page.evaluate(() => document.querySelector('.ways [data-way=asks]').getAttribute('aria-current')), 'page');
-    /* a small one leads to its thing, and Back to where one was */
-    await press('.open-small button'); await until(() => window.__lab.close() && window.__lab.dials.value('near') === 1); await until(t => document.querySelector('.closer h2.stuck')?.textContent === t, word(`stuck.${stuckOn(0)[0].id}.ask`));
-    await page.goBack(); await at('#questions-mind'); await until(() => window.__lab.dials.value('near') === 0);
-    /* the first way is the same layer as it works */
-    await press('.ways [data-way="works"]'); await at('#mind-stack'); await page.goBack(); await at('#questions-mind');
-    /* a big one opens, is read, and leads out again: to where it is met, and Back is the page that was read */
-    await press('.open-big button'); await until(() => window.__lab.question.open() && window.__lab.dials.value('ask') === 1); const id = await page.evaluate(() => window.__lab.question.now());
-    await press('.form .read'); await at(`#ask-${id}-read`); await until(() => document.querySelector('.worlds h1')); assert.equal(await page.textContent('.worlds h1'), word(`questions.${id}.ask`));
-    /* the arrows in the list belong to the layer the question stands at; and from its page to another question's is a step: Back is the page that was read, where it was left */
-    const home = LAYERS.findIndex(l => l.id === HOME[id]); await until(([u, d]) => { const all = [...document.querySelectorAll('.spine-name')], i = c => all.findIndex(e => e.classList.contains(c)); return i('up') === u && i('down') === d; }, [home - 1, home + 1 < LAYERS.length ? home + 1 : -1]);
-    const far = await page.evaluate(() => { const p = document.querySelector('.ask-page'); p.scrollTop = 600; return p.scrollTop; }); await page.waitForTimeout(300); await press('.worlds-meets button'); await until(i => window.__lab.question.now() !== i && window.__lab.question.open(), id); await page.goBack(); await at(`#ask-${id}-read`); await until(([i, y]) => window.__lab.question.now() === i && Math.abs(document.querySelector('.ask-page').scrollTop - y) < 3, [id, far]);
-    await press('.worlds-ways button'); await until(() => !window.__lab.question.now() && window.__lab.dials.value('ask') === 0); await page.goBack(); await at(`#ask-${id}-read`);
-    /* and a layer in the list at the left leads out of it too */
-    await page.evaluate(() => document.querySelectorAll('.spine-name')[2].click()); await until(() => !window.__lab.question.now() && /package/.test(location.hash));
-    /* a name may only stand in the bar if it can be asked of every layer */
-    for (const { id } of LAYERS) { await page.evaluate(i => window.__lab.be(`${i}/stack`), id); await until(i => [...document.querySelectorAll('.ways [data-way]')].every(a => new RegExp(`#(\\w+-)?${i}(-|$)`).test(a.href)), id); }
+    await press('.ways [data-way="asks"]'); await opened('all'); assert.equal(await read(page), 17); assert.equal(await page.evaluate(() => document.querySelectorAll('.ask-card').length), 17);
+    assert.ok(await page.evaluate(() => document.querySelector('.form').hidden), 'one page, and not one to look at and one to read');
+    await until(() => [...document.querySelectorAll('.ask-card canvas')].every(c => c.width > 200));   // the picture of each is drawn
+    await press('.ask-card[data-ask="geometry"]'); await opened('geometry');
+    for (const id of IDS) { await press(`.ask-list [data-ask="${id}"]`); await opened(id); assert.equal(await read(page), 17, id); assert.deepEqual(await page.evaluate(() => [document.querySelector('.worlds h1').textContent, document.querySelectorAll('.ask-list [aria-current]').length, document.querySelector('.ask-list [aria-current]').dataset.ask]), [word(`questions.${id}.ask`), 1, id]); }
+    /* Back is one question less; the bar leads to all of them, and Escape too, where one came from there */
+    await page.goBack(); await opened(IDS.at(-2)); await press('.ways [data-way="asks"]'); await opened('all'); await press('.ask-list [data-ask="trust"]'); await opened('trust'); await page.keyboard.press('Escape'); await opened('all');
+    /* and where one was before all this */
+    assert.match(await page.textContent('.ask-back'), /Package/); await press('.ask-back'); await until(() => location.hash === '#package-stack' && !window.__lab.question.now() && window.__lab.dials.value('ask') === 0);
+    /* a machine that tries a way out is there at once */
+    await press('.ways [data-way="asks"]'); await opened('all'); await press('.ask-tried button'); await until(() => location.hash === '#stack-adds' && window.__lab.dials.value('ask') === 0); await page.goBack(); await opened('all');
     assert.deepEqual(errors, []);
   } finally { await page.close(); server.close(); }
 });
 
-test('the page of every question: its thing changes with what is read, one hand moves it, its numbers go with it, and it stands still by itself', { skip: browser ? false : 'no browser here' }, async () => {
-  const server = await serve(), page = await browser.newPage({ viewport: { width: 1200, height: 760 } }), errors = []; page.on('pageerror', e => errors.push(e.message));
-  const until = (f, a) => page.waitForFunction(f, a, { timeout: 90000 });
+test('the page of every question: one picture that changes with what is told, one hand moves it, something to try takes its place; and older links still lead here', { skip }, async () => {
+  const server = await serve(), { page, errors, until, press, open: opened } = await visit(server, '#ask-geometry-read', 1200, 760);
   try {
-    await page.goto(`${server.url.split('#')[0]}?batch=1#ask-geometry-read`); await until(() => window.__lab?.ready && window.__lab.question.worlds.now().ready && window.__lab.dials.value('ask') === 1);
-    const now = () => page.evaluate(() => window.__lab.question.worlds.now()), to = scene => page.evaluate(s => { const p = document.querySelector('.ask-page'), e = p.querySelector(`section[data-scene=${s}]`); p.scrollTop += e.getBoundingClientRect().top - p.getBoundingClientRect().top - p.clientHeight * 0.38; }, scene);
-    for (const s of ['chip', 'ai', 'beyond', 'sides']) { await to(s); await until(k => window.__lab.question.worlds.now().scene === k, s); }
+    await opened('geometry'); await until(() => window.__lab.question.worlds.now().ready);
+    const now = () => page.evaluate(() => window.__lab.question.worlds.now()), to = async scene => { await page.evaluate(s => { const p = document.querySelector('.ask-pane'), e = p.querySelector(`section[data-scene=${s}]`); p.scrollTop += e.getBoundingClientRect().top - p.getBoundingClientRect().top - p.clientHeight * 0.38; }, scene); await until(k => window.__lab.question.worlds.now().scene === k, scene); }, shown = () => page.evaluate(() => [...document.querySelectorAll('.worlds-fig canvas')].filter(c => c.clientHeight).length);
+    for (const s of ['chip', 'try', 'ai', 'beyond', 'sides']) { await to(s); assert.equal(await shown(), 1, `${s}: one picture`); }
     const says = await page.textContent('.worlds-side .now'); await page.evaluate(() => { const p = document.querySelector('.worlds-hand input'); p.value = 1000; p.dispatchEvent(new Event('input')); }); await until(t => document.querySelector('.worlds-side .now').textContent !== t, says); await until(() => window.__lab.question.worlds.now().u > 0.99);
-    const text = await page.innerText('.worlds'); for (const w of ['≈ 35', '≈ 120', '0.73', 'Bassett']) assert.ok(text.includes(w), w); assert.doesNotMatch(text, /[{}]|undefined|NaN/);
-    for (const id of IDS) { await page.evaluate(i => window.__lab.question.show(i), id); await until(i => window.__lab.question.worlds.now().id === i && document.querySelector('.worlds-hand span').textContent, id); const t = await page.innerText('.worlds'); assert.doesNotMatch(t, /[{}]|undefined|NaN/, id); assert.ok(t.split(/\s+/).length > 200, `${id} has little to say`); }
-    assert.equal((await now()).scene, 'hand'); assert.deepEqual(errors, []);
+    const text = await page.innerText('.worlds'); for (const w of ['≈ 35', '≈ 120', '0.73', 'Bassett']) assert.ok(text.includes(w), w);
+    /* a small thing somebody was stuck on, a thing on the small stack, and a name under it lead on, and Back is the line one had read to */
+    const far = await page.evaluate(() => { const p = document.querySelector('.ask-pane'); p.scrollTop = 420; return p.scrollTop; }); await page.waitForTimeout(300);
+    for (const [what, there] of [['.worlds-stuck button', () => window.__lab.close()?.stuck], ['.worlds-stack button', () => window.__lab.close()], ['.worlds-meets button', () => window.__lab.question.now()]]) { await press(what); await until(`(${there})() && window.__lab.question.now() !== 'geometry'`); await until(() => !window.__lab.question.now() || window.__lab.question.whole()); await page.waitForTimeout(500); await page.goBack(); await opened('geometry'); await until(y => Math.abs(document.querySelector('.ask-pane').scrollTop - y) < 3, far); }
+    for (const id of IDS) {
+      await page.evaluate(i => window.__lab.question.show(i), id); await opened(id); await until(() => document.querySelector('.worlds-hand span').textContent); const t = await page.innerText('.worlds'); assert.doesNotMatch(t, /[{}]|undefined|NaN/, id); assert.ok(t.split(/\s+/).length > 200, `${id} has little to say`); assert.equal((await now()).scene, 'hand');
+      await to('try'); await until(() => document.querySelector('.ask-reads b')); assert.ok(await page.evaluate(() => document.querySelector('.ask-verdict').textContent.length > 8 && document.querySelector('.ask-pane').scrollWidth <= document.querySelector('.ask-pane').clientWidth), id);
+    }
+    await page.goto(`${server.url.split('#')[0]}?batch=1#questions-gate`); await until(() => window.__lab?.ready); await opened('all'); assert.match(await page.textContent('.ask-back'), /Gate/);
+    assert.deepEqual(errors, []);
   } finally { await page.close(); server.close(); }
 });
 
-test('from any question the words are one press away, and all of them can be read again', { skip: !browser }, async () => {
-  const server = await serve(), page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), until = (f, a) => page.waitForFunction(f, a, { timeout: 90000 }), press = q => page.evaluate(q => document.querySelector(q).click(), q);
-  const clear = () => page.evaluate(() => [...document.querySelectorAll('.open-name')].filter(e => { let o = 1; for (let x = e; x; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o > 0.7; }).length);
+test('on a phone the list is the page with all the pictures, and one line leads back to it from every question', { skip }, async () => {
+  const server = await serve(), { page, errors, press, open: opened } = await visit(server, '#questions', 390, 844);
   try {
-    for (const from of ['#ask-geometry', '#ask-geometry-read']) {
-      await page.goto('about:blank'); await page.goto(`${server.url.split('#')[0]}?batch=1${from}`); await until(() => window.__lab?.ready && window.__lab.question.now() === 'geometry' && window.__lab.dials.value('ask') === 1);
-      await press('.ways [data-way="asks"]'); await until(() => location.hash === '#questions' && !window.__lab.question.now() && window.__lab.dials.value('ask') === 0);
-      await until(() => window.__lab.all().all === true && [...document.querySelectorAll('.open-name')].every(e => +getComputedStyle(e).opacity > 0.95)); await page.waitForTimeout(900);
-      assert.equal(await clear(), 17, from);
-    }
-    await page.evaluate(() => document.querySelector('.open-name[data-id="geometry"]').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))); await until(() => window.__lab.all().all === 'geometry');
-    await page.waitForTimeout(700); assert.equal(await clear(), 17, 'pointed at one, the others can still be read');
-    await press('.ways [data-way="asks"]'); await until(() => window.__lab.all().all === true);
+    await opened('all'); await press('.ask-card[data-ask="whole"]'); await opened('whole'); assert.ok(await page.evaluate(() => { const r = document.querySelector('.ask-up').getBoundingClientRect(); return r.height > 24 && r.top > 0 && r.top < 200 && document.querySelector('.worlds h1').getBoundingClientRect().top > r.top; }));
+    await press('.ask-up'); await opened('all'); assert.equal(await page.evaluate(() => document.querySelector('.ask-pane').scrollWidth - document.querySelector('.ask-pane').clientWidth), 0); assert.deepEqual(errors, []);
   } finally { await page.close(); server.close(); }
 });
