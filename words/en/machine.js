@@ -50,7 +50,7 @@ export default {
         lead: 'What goes in as power comes out as warm air.',
         body: [
           'With {answers} in each package, the machine draws {allPower}: {chipShare} for the packages, the rest for [[the fans|fans]] and all else.',
-          'Follow one word outward. Here it takes {wallTakes}, {packTakes} of it for the packages. One joule lifts an apple by a metre. The hall that cools it and brings the power takes {hallMore} more. A whole nuclear reactor could then run {plantRuns} such machines, which together write {plantWrites} words a second.',
+          'Follow one word outward. Here it takes {wallTakes}, {packTakes} of it for the packages. One joule lifts an apple by a metre. The hall that cools the machine and brings the power takes {hallMore} more. A whole nuclear reactor could then run {plantRuns} such machines, which together write {plantWrites} words a second.',
           'All the halls of the world, whatever they do, took as much in {hallsYear} as {plants} such reactors give without a pause. For {hallsThen}, about {hallsMore} that is projected. Yet one task takes far less each year than the year before.'
         ],
         turn: 'Ask for more than {answers}, and each word takes less. What would you do with what is saved?',
