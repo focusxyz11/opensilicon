@@ -28,6 +28,8 @@ import loosen, { WORK } from '../engines/loosen.js';
 import sums, { asInput as asStreams } from '../engines/sums.js';
 import signal, { misread } from '../engines/signal.js';
 import analog from '../engines/analog.js';
+import topple, { setUp, DIGITS as LINES, EACH, MOST as LARGEST } from '../engines/topple.js';
+import { follow, reads as readsOf } from '../engines/adder.js';
 import foresee, { FIRST, LAST, middleAt } from '../engines/foresee.js';
 import { asInput, atLeast, default as vote, PLAIN } from '../engines/vote.js';
 import { BOARD, onBoard } from '../engines/tries.js';
@@ -206,6 +208,19 @@ test('Perfect: what is red on the wafer is what the engine says is late, as the 
   for (const u of [0, 0.4, 1, 0, 0.7]) { const [all] = chips(u, 0), n = late(works.hand(u).clock); assert.deepEqual([red(all), none(all)], [n, 148 - n], `at once ${u}`); }
   chips(0, 0); let [now] = chips(1, 0.05); assert.equal(red(now), 3, 'gently'); for (let k = 0; k < 20; k++) [now] = chips(1, 0.05); assert.equal(red(now), late(works.hand(1).clock), 'and it ends');
   for (const u of at) { const [work, wait] = lanes(u, 0), { clock, energy } = works.chip(u), end = 38 / clock - 19, ends = work.map(b => b.p[0] + b.size[0] / 2); assert.equal(work.length, 14); assert.ok(Math.abs(Math.max(...ends) - end) < 1e-9, 'the slowest is just in time'); assert.equal(wait.length, 13, 'and all others wait'); for (const w of wait) assert.ok(Math.abs(w.p[0] + w.size[0] / 2 - end) < 1e-9); assert.ok(work.every(b => Math.abs(b.size[1] / 1.8 - energy) < 1e-9), 'as high as the energy'); }
+});
+
+test('Nature: the stones add any two numbers; what is blue is what the engine says is down, a digit turns when its line has fallen, and the gates come to the same sum', () => {
+  for (let a = 0; a <= LARGEST; a++) for (let b = 0; b <= LARGEST; b++) { const v = runEngine(topple, { a, b }).values, { stones, turns } = setUp(a, b); assert.equal(v.sum, a + b, `${a} + ${b}`); assert.equal(v.reads, a + b); for (const s of stones) assert.equal(s.at <= turns[s.line + 1], true); }
+  assert.equal(runEngine(topple, { a: 4, b: 3 }).values.down, 0, 'where nothing is carried nothing falls'); assert.equal(runEngine(topple, { a: 11, b: 5, steps: 0 }).values.reads, 14, 'as if nothing were carried');
+  const { works, hand, chip, beyond, look } = CARDS.nature, at = [0, 0.25, 0.5, 0.75, 1]; for (const k of ['hand', 'chip', 'beyond']) for (let i = 1; i < 5; i++) for (const n of Object.keys(works[k](0))) assert.ok(works[k](at[i])[n] > works[k](at[i - 1])[n], `${k} ${i}`);
+  assert.ok(works.hand(0).long > 1e8 && look.show > 0.3 && look.show < 0.78); assert.equal(works.hand(0.78).long, works.hand(1).long, 'all are down from there on');
+  /* the scenes themselves, with nothing to draw on: what is put is kept, and how far each digit is turned */
+  const build = scene => { const made = [], groups = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), group = () => { const g = { position: { set: () => {} }, rotation: { x: null }, scale: any }; groups.push(g); return g; }; const set = scene({ T: any, ink: 'ink', blend: () => '', group, mat: () => any, mesh: () => any, many: () => { const m = { all: [], put: (i, p, size, r, col) => { m.all[i] = { p, size, r, col }; }, done: (n = m.all.length) => { m.all.length = n; } }; made.push(m); return m; } }); return u => { set(u, 0, 0); return { all: made[0].all, says: groups.filter(g => g.rotation.x !== null).reduce((n, g, i) => n + g.rotation.x / Math.PI * 2 ** i, 0) }; }; };
+  const stones = build(hand), gates = build(chip), rule = build(beyond), full = LINES * EACH;
+  for (let k = 1; k <= full; k++) { const { all, says } = stones(0.78 * (k - 1) / (full - 1) + 1e-9), v = runEngine(topple, { a: 11, b: 5, steps: k }).values; assert.equal(all.length, full); assert.equal(all.filter(s => s.col !== 'ink').length, v.down, `${k} down`); if (k % EACH === 0) assert.ok(Math.abs(says - v.reads) < 1e-3, `${k}: ${says} ${v.reads}`); for (let i = 1; i < full; i++) assert.ok(all[i - 1].r[2] >= all[i].r[2] - 1e-9 || all[i].r[2] > 1, 'each lies on the next'); }
+  const ticks = follow(11, 5); for (const u of at) { const { all, says } = gates(u), k = works.chip(u).ticks; assert.equal(all.length, 45); assert.ok(Math.abs(says - readsOf(ticks[k])) < 1e-9, `${u}`); } assert.ok(Math.abs(gates(1).says - 16) < 1e-9 && Math.abs(stones(1).says - 16) < 1e-9);
+  for (const u of at) assert.equal(rule(u).all.length, works.beyond(u).cells);
 });
 
 test('Moore: a step for every two years up to the last chips known, each one higher; the blue ones are the line carried on; and on the chip the switches grow while the clock does not', () => {

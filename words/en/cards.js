@@ -18,8 +18,9 @@ export default {
     reads: { tries: 'the tries', all: 'as much to try', dark: 'as much untried' }, against: { hand: 'against 1 machine, a small adder', chip: 'against 10,000 machines, for one day' }, guess: 'A billion tries a second for each machine, and how many more of them come as the adder gets wider, one bit at a time; the chip is one adder, for numbers of 35 bits. How much of it all is lit is true, counting the pieces within. How much it grows is not: that could not be drawn.'
   },
   nature: {
-    do: 'Push the first', low: 'Dominoes. Nobody is computing here.', mid: 'They hand a one from each to the next.', high: 'They worked it out. Who knew?',
-    chip: 'Matter, taught to add', ai: 'Will it ever stop?', beyond: 'One small rule, followed on'
+    do: 'Push the first', low: 'Eleven and five, in ones and noughts. One push.', mid: 'Each stone hands a one on to the next.', high: 'Sixteen. No stone knows what it did.',
+    chip: 'The same sum in gates', ai: 'Will it ever stop?', beyond: 'One small rule, followed on',
+    reads: { long: 'as long so far', ticks: 'as long', cells: 'the cells' }, against: { hand: 'against a chip, which adds far larger numbers', chip: 'against one gate alone', beyond: 'against the one it began with' }, guess: 'That a stone takes as long from the first push on, and that a digit holds nothing up. The digits of the answer are put up beforehand, as if nothing were carried; the stones do the carrying. All gates are taken to be equally quick.'
   },
   body: {
     do: 'Close the hand', low: 'A stone, and soft fingers.', mid: 'Nobody told each finger where to go.', high: 'It holds. Where was that worked out?',

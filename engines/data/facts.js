@@ -1734,6 +1734,54 @@ export const FACTS = [
     figures: { all: { value: 20250000, unit: 'versions' }, rhythm: { value: 4047375, unit: 'versions' }, least: { value: 2, unit: 'times' }, most: { value: 6, unit: 'times', kind: 'published' } }
   },
   {
+    id: 'how-fast-dominoes-fall',
+    topic: 'questions',
+    value: 'From one falling domino to the next takes 0.017 s, where they stand 2 cm apart',
+    detail: 'L. Dalla Pola and others, Listen! A smartphone inquiry on the domino effect, 2023: "tt ≈ (0.017 ± 0.001) s" for a spacing of 2 cm, taken from the clatter of about 20 dominoes with a telephone. It holds from the fifth or tenth stone on; the first ones are slower. At 3 cm it was 0.033 s.',
+    kind: 'published', source: 'Dalla Pola et al. (2023)', url: 'https://arxiv.org/abs/2303.17231', verified: '2026-12-29',
+    figures: { step: { value: 0.017, unit: 's from one stone to the next' } }
+  },
+  {
+    id: 'dominoes-that-add',
+    topic: 'questions',
+    value: '10,000 dominoes that add two numbers of four binary digits, set up by twelve people in six hours',
+    detail: 'Think Maths on the Domino Computer of Matt Parker and its team, Manchester Science Festival, October 2012: "involved 10,000 dominoes, took twelve people six hours to balance them all up and was able to add two four-digit binary numbers and automatically give the five-digit binary sum". It could do so once. The builders say it of themselves. It worked out every digit with stones, and so needed far more of them than the picture here, where only the carries fall.',
+    kind: 'claim', source: 'Think Maths (2012)', url: 'https://think-maths.co.uk/resources/domino-computer-worksheets', verified: '2026-12-29',
+    figures: { stones: { value: 10000, unit: 'dominoes' }, people: { value: 12, unit: 'people' }, hours: { value: 6, unit: 'hours' } }
+  },
+  {
+    id: 'a-gap-no-program-finds',
+    topic: 'questions',
+    value: 'No program can tell for every imaginable material whether it has a gap in energy above its calmest state',
+    detail: 'T. Cubitt, D. Perez-Garcia and M. Wolf, Undecidability of the spectral gap, Nature 528, 2015: "there exists no algorithm to determine whether an arbitrary model is gapped or gapless". For flat lattices without end, of particles made up for the proof with very many states each. A piece of a real material has an end, and for many models the answer is known.',
+    kind: 'published', source: 'Cubitt et al., Nature (2015)', url: 'https://arxiv.org/abs/1502.04135', verified: '2026-12-29',
+    figures: { year: { value: 2015, unit: 'the year' } }
+  },
+  {
+    id: 'does-it-ever-end',
+    topic: 'questions',
+    value: 'Shown 2,328 programs, the best AI told which ones end about as well as the best tools; with 41 in 100 of those it rightly said never end came a sound proof',
+    detail: 'O. Sultan and others, LLMs versus the Halting Problem, Findings of EMNLP 2026: small programs in C from a yearly competition, 2,328 of them. GPT-5 scored 3,520 points and Claude Sonnet 4.5 3,448, where the best tool had 3,685, asked ten times each and counted only where all ten agreed. Of what GPT-5 rightly said never ends, 41.4% came with a proof that a checking program took. The longer the program, the worse.',
+    kind: 'published', source: 'Sultan et al., EMNLP (2026)', url: 'https://arxiv.org/abs/2601.18987', verified: '2026-12-29',
+    figures: { programs: { value: 2328, unit: 'programs' }, proof: { value: 41.4, unit: 'in 100' } }
+  },
+  {
+    id: 'longest-that-stops',
+    topic: 'questions',
+    value: 'Of all machines of Turing\'s kind with five states and two signs, the one that runs longest and still stops takes 47,176,870 steps',
+    detail: 'The bbchallenge Collaboration, Determination of the fifth Busy Beaver value, 2025: "S(5) = 47,176,870", with a proof that a computer checked, finished in the spring of 2024. The machine was found in 1989; that no other runs longer took until then. With six states there are "machines whose halting problem is currently open".',
+    kind: 'published', source: 'The bbchallenge Collaboration (2025)', url: 'https://arxiv.org/abs/2509.12337', verified: '2026-12-29',
+    figures: { steps: { value: 47176870, unit: 'steps' }, found: { value: 1989, unit: 'the year' }, proved: { value: 2024, unit: 'the year' } }
+  },
+  {
+    id: 'one-life-in-a-computer',
+    topic: 'questions',
+    value: 'A cell divides after 105 minutes; to follow one such life in a computer took two graphics chips 4 to 6 days',
+    detail: 'Z. Thornburg, Z. Luthey-Schulten and others, Bringing the genetically minimal cell to life on a computer in 4D, Cell, 2026: "a doubling time of 105 min", and "Our simulations require 4–6 days of computational time on two high-performance computing GPUs per cell cycle". 50 lives were followed. "It is still incomplete": some of the chemistry is missing, and a made-up force pulls the two halves of the DNA apart.',
+    kind: 'published', source: 'Thornburg et al., Cell (2026)', url: 'https://www.cell.com/cell/fulltext/S0092-8674(26)00174-1', verified: '2026-12-29',
+    figures: { minutes: { value: 105, unit: 'minutes' }, from: { value: 4, unit: 'days' }, to: { value: 6, unit: 'days' } }
+  },
+  {
     id: 'bag-of-coffee',
     topic: 'questions',
     value: 'raw eggs and steel springs, with no feedback from any sense',

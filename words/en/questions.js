@@ -186,6 +186,12 @@ export default {
     ai: 'In 1936 Turing showed that some questions about programs no program can always answer. Could an AI? Could you?',
     beyond: 'Does a cell, a brain or the universe do anything a simple rule, followed long enough, could not?',
     open: 'If the only way to know is to run it, is it still a mystery?',
+    more: {
+      hard: 'The picture adds {a} and {b} in ones and noughts, as a chip does. One push runs through {stones} stones, and in the end {sum} stands there. In 2012, {many} dominoes in Manchester could add any two numbers of that length, once.\nSo very plain things can compute. What is hard is to know beforehand what will come of it, or whether it ever ends.',
+      chip: 'At the Gate the same sum takes {gates} gates. A chip adds far larger numbers, {quicker} times as quickly as the stones.\nMatter can also do a sum by itself, with no gate. Could one always work out what matter will do? Some materials have a gap in energy above their calmest state. In 2015 it was proved: no program can tell for every imaginable material whether it has one.',
+      ai: 'In 2026 AI was shown {programs} small programs and asked which end. The best did about as well as the best tools for it. But of those it rightly said never end, it could prove only {proof} in a hundred.\nOf all machines of Turing’s kind with five states and two signs, the slowest that does stop takes {steps} steps. That was proved only in {proved}. With six states there are some of which nobody can say.',
+      beyond: 'In the picture each cell comes from the three above it, by a rule with eight results. In 2004 it was proved that this rule can compute whatever a computer can.\nOne of the simplest living cells divides after {minutes} minutes. In 2026 a computer followed one such life. It took two graphics chips {from} to {to} days, with much left out. Some hope to build computers from cells, which grow and mend themselves. Could one know what such a computer will do, other than by letting it live?'
+    },
     guess: 'Only that what repeats is drawn pale. The rules are the rules themselves, on a ring of 201 cells, tried for three thousand rows.'
   },
   emergence: {
