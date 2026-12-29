@@ -81,8 +81,8 @@ export default {
     },
     blocks: {
       open: [
-        'The same five steps, one layer higher. And then again. Three layers of wire stand here; a real chip has fifteen and more.',
-        'The lowest wires are the finest, and join neighbours. Higher up they get thicker and run further. That is how a few gates become an adder, and many adders become the part of a chip that calculates.'
+        'The five steps that made the first wires come again for every layer above them. In the factory three layers stand; a real chip has fifteen and more.',
+        'That is how a few gates become an adder, and many adders become the part of a chip that calculates.'
       ],
       parts: {
         layers: { name: 'Layer over layer', body: [
@@ -94,7 +94,7 @@ export default {
     },
     chip: {
       open: [
-        'So far you have looked at one spot. Step back, and you see that every one of those steps is done to a whole wafer, a round slice a little larger than a dinner plate.',
+        'Step back, and you see that every step is done to a whole wafer, a round slice a little larger than a dinner plate.',
         'That is the real art of it. A step takes about as long whether it makes one switch or many billions. So everything is made at once, side by side.'
       ],
       parts: {

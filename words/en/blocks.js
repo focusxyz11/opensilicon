@@ -11,10 +11,10 @@ export default {
       lead: 'Fetch two numbers, add them, put one back. Adding is the cheap part.',
       body: [
         'Nobody walks to the warehouse for every screw: a box of them stands on the workbench. A block is that workbench, [[an adder|adder]] with a little [[memory]] beside it.',
-        'A number from the warehouse, outside the chip, costs as much energy as {dram} adds. From the memory beside it, by [[this short road|road]], it is about {sram}: far less, and still much more than the work.',
-        'But a number is not used up like a screw. Every answer needs the same numbers of the mind. So let each run past a second adder. With sixteen at one memory, and enough answers for all, a sum takes {adderSame} of the energy it takes with one.',
+        'A number from the warehouse, outside the chip, costs as much energy as {dram} adds. From the memory beside it, by [[this short road|road]], it is about {sram}.',
+        'But a number is not used up like a screw. Every answer needs the same ones, all that the AI has learned. So let each run past a second adder. With sixteen at one memory, and enough answers for all, a sum takes {adderSame} of the energy it takes with one.',
         'With a single answer, though, only the first adder has any use for it. And with seventeen answers for sixteen adders, the memory is read again for the last one alone. Adders with no answer to serve now, on average: {idleNow}.',
-        "And today's whole machine? Most of its energy goes into the long road from outside, and waiting with everything switched on. Only when many answers share that road does this block count. As it is built, its sums and their fetching take {blockPart} of a word’s energy with {answers}, and {blockMost} with as many answers as fit. Sixteen adders at each memory would cut those {blockMost} to {blockBest}."
+        "In today's machine most of the energy goes into the long road from outside, and into waiting. The block counts only when many answers share that road: with {answers} its sums and their fetching take {blockPart} of a word’s energy, and {blockMost} with as many answers as fit. Sixteen adders at each memory would make that {blockBest}."
       ],
       turn: 'Put more adders at one memory, now {serves}. Then ask for more answers, now {answers}. When does nobody wait?',
       asks: [
@@ -28,8 +28,7 @@ export default {
       name: 'A city of blocks',
       lead: 'Every core is the same: some memory, and four parts that calculate.',
       body: [
-        '[[Logic|logic]] does the work, and its shape is fixed on the day the chip is made. [[Memory|memory]] holds what may still change, the program too. So the same chip can do something new tomorrow.',
-        'Every core has memory of its own, because a number costs more the further it comes.'
+        'A core is a small machine of its own. Its [[logic]] does the work, in a shape fixed on the day the chip is made. Its [[memory]] holds what may still change, the program too. So the same chip can do something new tomorrow.'
       ],
       turn: 'Point at a few blocks. Which kind is there most of? What would you change in this city?',
       asks: [
@@ -59,7 +58,7 @@ export default {
       lead: 'Click lanes and adders. Get many sums done, and let neither wait.',
       body: [
         'Numbers or [[adders]]: whichever is fewer sets the pace. The other waits.',
-        'They come in gusts, a row at a time, so there is [[a waiting room|room]]: memory on the chip. When it is full, [[the road|lanes]] stops.'
+        'Numbers come in gusts, so there is [[a waiting room|room]]: memory on the chip. When it is full, [[the road|lanes]] stops.'
       ],
       turn: 'With one lane and one adder hardly anyone waits, and hardly anything gets done. How many sums a beat can you have before the waiting begins?',
       asks: ['Where does the whole machine wait like this?'],
@@ -73,7 +72,7 @@ export default {
         name: 'Where the energy goes',
         lead: 'The deeper, the hotter. Fetch more from outside the chip: where does the heat go?',
         body: [
-          'This is another, plainer job: fetch a number, add it, and again. With {far} in every 100 from outside, the adding makes {adds} of the heat, [[memory]] on the chip {near}, and the trips outside {away}.',
+          'The job here is a plain one: fetch a number, add it, and again. With {far} in every 100 from outside, the adding makes {adds} of the heat, [[memory]] on the chip {near}, and the trips outside {away}.',
           'Memory and [[logic]] are kept apart, so this is mostly a machine for moving numbers.'
         ],
         turn: 'Pull the numbers from outside, now {far}, down to 0. Is adding the biggest part then?',

@@ -16,7 +16,7 @@ export default {
         'A new town is not drawn house by house. A few plans are made, and each is built again and again. A chip is planned like that, for nobody could draw {transistors} switches one by one. Its houses are a few kinds of [[block|blocks]]. Some of them make a core, a small machine of its own, and that is copied {cores} times.',
         'Why so many? For one word of an answer {wordSums} sums have to be done, far too many for a single [[adder|logic]]. So every core is built full of them, with only a little [[memory]] in between. Most numbers come in over [[the edge|io]]. They are [[the orange dots|coming]], and the adders wait for them. Now {busy} of them are at work.',
         'Why not keep more of the numbers here? What lies on the chip does not have to come in again for every word. But the chip is full, and memory takes the place of adders. Now it is {keeps}, and by our guess {leftNow} of the adders still have their place. One package now writes {allNow} words a second, with {answers} at once.',
-        'It can never gain much. The mind, all that the AI has learned, is {mindSize}, and the rest still comes over the edge. It would take {chipsNow} such chips to hold everything. Some people do build with many chips.'
+        'It can never gain much. The mind, all that the AI has learned, is {mindSize}, and the rest still comes over the edge. It would take {chipsNow} such chips to hold everything.'
       ],
       turn: 'Fill the chip with memory, now {keeps}. Does anybody miss the adders? Then ask for more answers, now {answers}, and look again.',
       asks: [
@@ -31,8 +31,8 @@ export default {
       name: 'One chip of 240',
       lead: 'The same chip, face up, at true size. Lower the voltage: which still work?',
       body: [
-        'At {die} it is one of the largest chips there are. You can see its {clusters} clusters, and the cores in them. About one in twelve of these cores is switched off when the chip is sold. That is on purpose: a piece this large often has a fault somewhere, and with cores to spare it can still be used.',
-        'In its package it lies face down on its bumps, and all its data and power come in through them. On the way down one of them is lit: it brings the supply, the voltage that pushes every current in here, now {supply}. A blue wire carries it to a single gate.',
+        'At {die} it is one of the largest chips there are. You can see its {clusters} clusters, and the cores in them. About one in twelve of these cores is switched off when the chip is sold, for a piece this large often has a fault somewhere.',
+        'In its package it lies face down on its bumps, and all its data and power come in through them. The tiny blue dot in the middle is one of them. It brings the supply, the voltage that pushes every current in here, now {supply}.',
         'For your visit the lab made 240 chips from one drawing, and no two came out the same. A switch is so small that a few atoms more or less change the voltage it turns on at. And a chip works only if its worst switch does. With {copies} switches each, at {supply}, {alive} still work after {years}.',
         'Pull the number of switches down, and very unlucky ones get rare. Push it up, and every chip has one.'
       ],
@@ -67,7 +67,7 @@ export default {
       name: 'One number on its way',
       lead: 'Click adders or memory: the number goes there.',
       body: [
-        'Two numbers have to meet before they can be added, and on a chip this large that is a journey. [[A number|number]] is {tripBits} bits here, and each has a wire of its own. Switches push charge into the wires. In one tick of the clock it gets {stretch} far, and there [[a station|station]] takes it over and pushes again.',
+        'Two numbers have to meet before they can be added, and on a chip this large that is a journey. [[A number|number]] is {tripBits} digits here, all 1 or 0, and each has a wire of its own. Switches push charge into the wires. In one tick of the clock, the beat of the whole chip, it gets {stretch} far, and there [[a station|station]] takes it over and pushes again.',
         'All of the wire has to be filled with charge, so twice as far costs twice as much. A millimetre takes the energy of {perMm} adds. From one side of the chip to the other that makes more than {acrossAdds}, and all that is waiting for the number there is one add.',
         'A real one waits longer still. When a core asks [[the memory that all of them share|shared]], the number comes after {askedNear} ticks from near, after {askedFar} from far. That was measured. The wire takes only a small part of it. The rest is crossings and queues.',
         'Lower the voltage, now {supply}, and the way and the add both get cheaper and slower.'
@@ -90,8 +90,8 @@ export default {
         lead: 'Its coat turns to glass. The heat below is never spread evenly.',
         body: [
           'Power comes in through the bumps, does its work, and nearly all of it ends as heat. No wire carries that away. It has to soak through the silicon to the back of the chip, where a cooler waits.',
-          'So one busy spot can hold back a whole chip. Everything round it may be cool, and still have to wait.',
-          'And no two chips need the same voltage. The luckiest of these 240 gets by with {least} of the heat that {start} makes, the unluckiest needs {most}. One voltage for all of them has to suit the weakest. They are batch {batch}, drawn for this visit; come back and you get others.'
+          'So one busy spot that gets too hot holds back the whole chip, however cool it is all round it.',
+          'And no two chips need the same voltage. The luckiest of these 240 gets by with {least} of the heat that {start} makes, the unluckiest needs {most}. One voltage for all of them has to suit the weakest. They are batch {batch}; come back and you get others.'
         ],
         turn: 'Go in, and find out what the hot spots have in common.',
         asks: [
@@ -167,7 +167,7 @@ export default {
     io: { name: 'the edge', line: 'Where numbers come in, and answers go out.' },
     coming: { name: 'a number coming in', line: 'From memory beside the chip. The adders wait for it.' },
     blocks: { name: 'a block', line: 'One of many. Adders here, memory there.' },
-    number: { name: 'the number', line: '{tripBits} bits, each on a wire of its own.' },
+    number: { name: 'the number', line: '{tripBits} digits, each on a wire of its own.' },
     station: { name: 'a station', line: 'Takes the number over at every tick, and pushes it on.' },
     shared: { name: 'shared memory', line: 'Any core can ask it for a number.' }
   }
