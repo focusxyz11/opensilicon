@@ -9,7 +9,7 @@
 
 import { MACHINES } from '../machines/index.js';
 import { MEASURES, judged, reads } from './measures.js';
-import { PULL, changes, placeOf, steps, valueAt } from './sliders.js';
+import { PULL, changeOf, changes, placeOf, steps, valueAt } from './sliders.js';
 import { waitAt } from './numbers.js';
 import { word } from '../words/index.js';
 
@@ -48,6 +48,18 @@ export function reach(id, made, answers) {
   }
   return best.get(key);
 }
+/* what a full line stands for where today's machine stands beside itself, changed, and nothing else: the most that the slider in view can make of it beside all else that is set,
+   or the furthest mark that may be put on the way there, so that the scale stays while a hand pulls. Where less is better not over three times today's: what goes past that is as long as can be */
+const spans = new Map();
+export function spanOf(id, answers, set, k) {
+  const { [k]: _, ...rest } = changeOf('today', set), key = `${id} ${answers} ${k} ${JSON.stringify(rest)}`;
+  if (!spans.has(key)) {
+    const m = measureOf(id), was = judged(m, waitAt(answers, 0)).v, last = PULL[k].among ? steps(k) : 12, most = Math.max(was, ...Array.from({ length: last + 1 }, (_, i) => judged(m, waitAt(answers, 0, { ...rest, [k]: valueAt(k, i / last) })).v).filter(Number.isFinite));
+    let mark = TIMES * was; if (Object.keys(rest).length) while (mark <= most && mark < 16 * was) mark *= 2;   // whoever has met the dare with two layers is asked for twice as much again
+    spans.set(key, m.less ? Math.min(3 * was, most) : m.undared ? most : Math.max(1.02 * mark, most));
+  }
+  return spans.get(key);
+}
 /* what else got worse, by the measure that did so the most: in words, or null where nothing did */
 export function pricePaid(id, now, was) {
   const worse = MEASURES.filter(m => m.id !== id).map(m => { const a = judged(m, now), b = judged(m, was); return { m, a, b, by: m.less ? a.v / b.v : b.v / a.v }; }).filter(x => x.by > 1.05 && !reads(x.a, x.b)).sort((x, y) => y.by - x.by)[0];
@@ -69,8 +81,9 @@ export function dareAt({ id, made, now, was, moved, by: layers, won, tells, here
   const by = [layers ?? []].flat(), n = was.answers, ways = waysTo(id, made, n);
   if (!ways.length) return null;
   const met = by.length > 0 && isMet(id, now, was), left = ways.some(l => !(by.length === 1 && by[0] === l) && !won.includes(wonAs(id, made, l))), begun = ways.some(l => won.includes(wonAs(id, made, l))), changes_ = Object.entries(moved);
-  if (before && !now.none && !before.none && now.limit !== 'dies') {
+  if (before && !before.none) {
     const m = measureOf(id), a = judged(m, now), b = judged(m, before);
+    if (a.said === null && b.said !== null) return { goal: b.v, met: false, won: met, price: null, text: word('lab.dare.worse', { was: b.said }) };   // nothing at all is worse than anything
     if (a.said !== null && b.said !== null && (m.less ? b.v / a.v : a.v / b.v) < HARM) return { goal: b.v, met: false, won: met, price: null, text: reads(a, b) ? word('lab.dare.little') : word('lab.dare.worse', { was: b.said }) };
   }
   if (!met && here && by.length && !servesAll(now)) { const m = measureOf(id), v = judged(m, now).v, goal = goalOf(id, was); if (m.less ? v <= goal : v >= goal) return { goal, met: false, won: false, price: null, text: word('lab.dare.short', { now: now.written, n }) }; }
