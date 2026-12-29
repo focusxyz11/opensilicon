@@ -1271,6 +1271,38 @@ export const FACTS = [
     figures: { kinds: { value: 6, unit: 'kinds' } }
   },
   {
+    id: 'set-again-or-for-good',
+    topic: 'questions',
+    value: 'What can be set again takes about 35 times the room, 3.4 times as long and 14 times the power of the same circuit wired for good',
+    detail: 'I. Kuon and J. Rose, Measuring the gap between FPGAs and ASICs, 2007, as Kuon, Tessier and Rose sum it up in table 7.1 of their survey: the average over a set of test circuits, each made both ways in silicon of the same kind, 90 nm, where only the small pieces that can be set are used. Of the power it is the part that goes with the work. With ready-made adders and memory put in between, it is 18 times the room and 7.1 times the power.',
+    kind: 'published', source: 'Kuon, Tessier and Rose (2008)', url: 'https://www.eecg.utoronto.ca/~jayar/pubs/kuon/foundtrend08.pdf', verified: '2026-12-29',
+    figures: { room: { value: 35, unit: 'times the room' }, slow: { value: 3.4, unit: 'times as long' }, power: { value: 14, unit: 'times the power' } }
+  },
+  {
+    id: 'what-the-chips-did',
+    topic: 'questions',
+    value: 'Of the work of Google\'s chips for AI, plain nets were 61% in July 2016 and 25% in February 2020; a kind first published in 2018 was 28%',
+    detail: 'N. Jouppi and others, Ten lessons from three generations shaped Google\'s TPUv4i, table 3: answers for users, not learning, weighted by what the machines cost. Of 2016 they name 95 in 100. Plain nets are their MLP, those that read in a line LSTM and later other RNN, those that look CNN, those that take in the whole at once BERT. So the 29% that read in a line are not quite the same kind in both years. What they learn from it is "the importance of programmability and flexibility".',
+    kind: 'published', source: 'Jouppi et al., Google, ISCA (2021)', url: 'https://www.cs.cmu.edu/~18742/papers/Jouppi2021.pdf', verified: '2026-12-29',
+    figures: { plainThen: { value: 61, unit: '%' }, plain: { value: 25, unit: '%' }, lineThen: { value: 29, unit: '%' }, line: { value: 29, unit: '%' }, looksThen: { value: 5, unit: '%' }, looks: { value: 18, unit: '%' }, wholeThen: { value: 0, unit: '%' }, whole: { value: 28, unit: '%' }, since: { value: 2018, unit: 'year' } }
+  },
+  {
+    id: 'when-one-walks',
+    topic: 'questions',
+    value: 'Counted from conception, how heavy the grown brain is says in 24 kinds of mammal nearly when they begin to walk; for a child it is about two months out',
+    detail: 'M. Garwicz, M. Christensson and E. Psouni, A unifying model for timing of walking onset in humans and other mammals: the weight of the brain accounts for 94% of the differences, and how the hind foot stands for 3.8% more. Worked out from the other 23, a child would walk about 2 months later than it does on average; from 9 to 17 months after birth is normal. It shows that the two go together, not that practice does nothing.',
+    kind: 'peer', source: 'Garwicz et al., PNAS (2009)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2799813', verified: '2026-12-29',
+    figures: { kinds: { value: 24, unit: 'kinds' }, off: { value: 2, unit: 'months' } }
+  },
+  {
+    id: 'eight-worms-wired',
+    topic: 'questions',
+    value: 'Of the links between two cells in the brain of a worm, about 43% differ from one worm to the next; they hold 16% of all contacts',
+    detail: 'D. Witvliet and others, Connectomes across development reveal principles of brain maturation: the brains of eight C. elegans with the same genes, raised in the same surroundings, each at another age from hatching to grown, cut into thin slices and followed contact by contact. The contacts grow from about 1,300 to about 8,000. Another 43% of the links are there from birth on and hold about 72% of the contacts; the rest change with age in the same way in all. What makes the 43% differ, use or chance, they could not say.',
+    kind: 'peer', source: 'Witvliet et al., Nature (2021)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8756380', verified: '2026-12-29',
+    figures: { worms: { value: 8, unit: 'worms' }, differ: { value: 43, unit: '%' }, hold: { value: 16, unit: '% of the contacts' }, first: { value: 1300, unit: 'contacts' }, last: { value: 8000, unit: 'contacts' } }
+  },
+  {
     id: 'how-long-to-test-a-flight',
     topic: 'questions',
     value: 'To see one failure of a computer that fails once in a billion flights of ten hours takes one copy 1,141,550 years, and ten thousand copies 114',
