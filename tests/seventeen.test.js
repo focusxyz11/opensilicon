@@ -21,6 +21,9 @@ import { LIGHT } from '../engines/rebound.js';
 import wafer from '../engines/wafer.js';
 import foresee, { FIRST, LAST, middleAt } from '../engines/foresee.js';
 import { asInput, atLeast, default as vote, PLAIN } from '../engines/vote.js';
+import flock, { BIRDS, SEES } from '../engines/flock.js';
+import loop from '../engines/loop.js';
+import marks, { SUMS } from '../engines/marks.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
 
@@ -94,6 +97,18 @@ test('Efficiency: one lamp while its words say one, then each takes less and all
   for (const f of [hand, chip]) { const at = us.map(f).map(({ light, asked = light, total }) => ({ asked, total })); at.slice(1).forEach((b, i) => { const a = at[i]; assert.ok(b.asked >= a.asked && b.total >= a.total - 1e-9 && b.total / b.asked <= a.total / a.asked + 1e-9, `${i}`); }); assert.ok(at[100].asked > 60 && at[100].total > 2); }
   for (const [u, n] of [[0.1, 1], [0.3, 4], [0.68, 16], [1, 64]]) assert.ok(Math.abs(chip(u).asked - n) < 1e-9, `${n} parts`);
   assert.ok(LIGHT > 1.33 && LIGHT < 1.35, 'light for each person against the energy it takes, 1800 to 2000');
+});
+
+test('Emergence: nobody flocks alone, one neighbour more and most do; a loop holds only where both hear each other well; digits grow evenly while whole sums jump; and each is seen as it is counted', () => {
+  const { works, hand, chip, ai } = CARDS.emergence, at = [0, 0.25, 0.5, 0.75, 1], speed = sees => runEngine(flock, { sees }).values.speed;
+  assert.deepEqual([works.hand(0), works.chip(0), works.ai(0)], [{ speed: 1 }, { left: 1 }, { digits: 1, sums: 1 }]); assert.ok(speed(0) < 0.1 && speed(3) < 0.5 && speed(4) > 0.7 && speed(7) > 0.85); for (let k = 1; k <= SEES; k++) assert.ok(speed(k) > speed(k - 1), `${k} neighbours`);
+  assert.ok(works.hand(0.29).speed * speed(0) < 0.35 && works.hand(0.78).speed * speed(0) > 0.85, 'as the words beside it say');
+  for (let i = 1; i < 5; i++) { const [a, b] = [at[i - 1], at[i]].map(u => ({ ...works.chip(u), ...works.ai(u) })); assert.ok(b.left > a.left && b.digits > a.digits && b.sums > a.sums && b.sums / a.sums > b.digits / a.digits); }
+  const held = hears => runEngine(loop, { hears }).values.left; assert.ok(Math.abs(held(0) - Math.exp(-3)) < 1e-3 && held(2) > 0.9); for (const right of [0.45, 0.6, 0.9, 0.97]) { const { digits, sums, chance } = runEngine(marks, { right }).values; assert.ok(Math.abs(sums / SUMS - chance) <= 0.5 / SUMS + 1e-9 && Math.abs(digits - right) < 0.05, `${right}`); }
+  /* the scenes themselves, with nothing to draw on: what is put is kept */
+  const build = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = scene({ T: any, ink: '', blend: () => '', group: () => any, mat: () => any, mesh: () => any, many: () => { const all = []; made.push(all); return { put: (i, p, size, r, col) => { all[i] = { p, size, col }; }, rod: () => {}, aim: (i, a, b) => { all[i] = { a, b }; }, done: () => {} }; } }); return u => { set(u, 0, 0); return made; }; };
+  const sky = build(hand); { const [birds] = sky(0.5), way = birds.map(({ a, b }) => b.map((x, c) => x - a[c])), first = runEngine(flock, { sees: 4 }).track[0]; assert.equal(birds.length, BIRDS); way.forEach((w, i) => w.forEach((x, c) => assert.ok(Math.abs(x - first.way[3 * i + c]) < 1e-9, `bird ${i}`))); }
+  const gates = build(chip), sheet = build(ai); for (const u of at) { const [[low, high]] = gates(u); assert.ok(Math.abs((high.size[1] - low.size[1]) / 24 - works.chip(u).left * held(0)) < (u === 1 ? 0.003 : 1e-9), `levels ${u}`); const [tiles] = sheet(u), gold = tiles.filter(x => x.size[2] > 1); assert.equal(tiles.length, 5 * SUMS); assert.equal(gold.length / 5, works.ai(u).sums * runEngine(marks, { right: 0.45 }).values.sums, `sums ${u}`); }
 });
 
 test('Perfect: what is red on the wafer is what the engine says is late, as the words beside it count; and in the chip all take the voltage that the slowest needs to be in time', () => {

@@ -10,6 +10,8 @@ import foresee, { KINDS } from '../engines/foresee.js';
 import vote, { PLAIN, FAILS, COUNTERS } from '../engines/vote.js';
 import turning from '../engines/turning.js';
 import { big } from '../kit/say.js';
+import flock, { BIRDS } from '../engines/flock.js';
+import marks from '../engines/marks.js';
 import exhaust from '../engines/exhaust.js';
 import { runEngine } from '../engines/contract.js';
 import { FITS } from '../engines/today.js';
@@ -63,6 +65,14 @@ export const TOLD = {
       const now = 2002, held = which => runEngine(foresee, { now, from: 1985, which: KINDS.indexOf(which) }).values.held, grew = F('largest-on-land', 'begins') - F('largest-on-land', 'flat');
       return { points: F('the-first-line', 'points'), parts: big(F('the-first-line', 'parts')), now, switches: held('transistors'), clock: held('clock'), researchers: F('ideas-get-dearer', 'times'), months: F('doubling-in-ai', 'months'), dollar: Math.round(F('doubling-in-ai', 'dollar')), cost: F('doubling-in-ai', 'cost'),
         things: F('which-lines-hold', 'things'), genome: `≈ ${Math.round(F('price-of-a-genome', 'before') / F('price-of-a-genome', 'after'))}`, grew, flat: F('largest-on-land', 'flat') };
+    }
+  },
+  emergence: {
+    from: ['seven-neighbours', 'birds-by-one-rule', 'memory-in-a-core', 'jumps-by-size', 'jumps-by-marks', 'ants-on-two-ways', 'two-genes-that-remember'].map(fact),
+    fill: () => {
+      /* a bit is held by one loop of two gates */
+      const pct = sees => Math.round(100 * runEngine(flock, { sees }).values.speed), whole = right => Math.round(100 * runEngine(marks, { right }).values.chance), ants = k => F('ants-on-two-ways', k), genes = k => F('two-genes-that-remember', k), few = 3;
+      return { birds: BIRDS, none: pct(0), few, little: pct(few), more: few + 1, much: pct(few + 1), loops: big(Math.round(F('memory-in-a-core', 'holds') * 1024 * 8 / 1e4) * 1e4), size: F('jumps-by-size', 'adds'), two: F('jumps-by-marks', 'two'), six: whole(0.6), nine: whole(0.9), all: ants('short'), late: ants('late'), of: ants('of'), push: genes('push'), hours: genes('hours') };
     }
   },
   perfect: {

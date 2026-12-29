@@ -1,14 +1,51 @@
-/* A swarm that finds a shape once each looks at the ones beside it; and the same question in a chip, in AI and far from chips (cards/tools.js says how a scene is written). */
-import { TAU, mix, ss, rnd, S, C, INK, GREY, WHITE, AMBER, BLUE, slab, orb, boxes, balls } from './tools.js';
+/* Birds that watch the ones beside them, really flown; and the same question in a chip, in AI and far from chips (cards/tools.js says how a scene is written). */
+import { runEngine } from '../engines/contract.js';
+import flock, { BIRDS, SEES, STEPS } from '../engines/flock.js';
+import loop, { HEARS } from '../engines/loop.js';
+import marks, { DIGITS, HARD, SUMS } from '../engines/marks.js';
+import { clamp, mix, ss, rnd, S, C, INK, PALE, WHITE, AMBER, BLUE, slab, orb, boxes, balls, rods } from './tools.js';
+
+/* the hand: how many neighbours a bird watches; how strongly two gates hear each other; and how often a growing mind gets a digit right */
+const sees = u => Math.round(SEES * u ** 1.3), fly = u => runEngine(flock, { sees: sees(u) }), hold = u => runEngine(loop, { hears: HEARS * u }).values, right = u => mix(0.45, 0.97, u), test = u => runEngine(marks, { right: right(u) }).values;
+const FIRST = { speed: fly(0).values.speed, left: hold(0).left, ...test(0) };
+const works = { hand: u => ({ speed: fly(u).values.speed / FIRST.speed }), chip: u => ({ left: hold(u).left / FIRST.left }), ai: u => { const { digits, sums } = test(u); return { digits: digits / FIRST.digits, sums: sums / FIRST.sums }; } };
+const near = d => d - Math.round(d);
+
+/* one bird, seen from the side it flies to: a body, two wings and a tail */
+const bird = T => { const p = { nose: [0, 0, 0.9], tail: [0, 0.05, -0.9], top: [0, 0.22, 0.1], foot: [0, -0.18, 0.2], left: [-1.35, 0.4, -0.45], right: [1.35, 0.4, -0.45], front: [0, 0.08, 0.5], back: [0, 0.06, -0.15], fan: [0.28, 0.05, -1.05], fin: [-0.28, 0.05, -1.05] }, g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([['front', 'left', 'back'], ['front', 'back', 'right'], ['nose', 'top', 'tail'], ['nose', 'tail', 'foot'], ['back', 'fin', 'fan']].flatMap(f => f.flatMap(k => p[k])), 3)); g.computeVertexNormals(); return g; };
 
 export default {
-  look: { tall: 56, field: ['#b9d0dc', '#dfe9ec'], zoom: 1.02, tilt: 0.1, turn: 0.3, show: 0.95 },
+  works,
+  look: { tall: 56, field: ['#b9d0dc', '#dfe9ec'], zoom: 1.02, tilt: 0.1, turn: 0.3, show: 0.5 },
+  /* each bird is where the engine has it and goes where it goes; the more it goes astray from all the others together, the warmer its colour. Near the end of the air it grows small, for there it goes over to the other side */
   hand: h => {
-    const g = h.group(), n = 340, r = rnd(3), m = h.many(new h.T.ConeGeometry(0.34, 1.5, 5).rotateX(Math.PI / 2), h.mat(INK, { rough: 0.7 }), n, g), P = [...Array(n)].map(() => [r() * TAU, r(), r() * 2 - 1, r() * TAU, r()]);
-    const at = ([a, q, w, f, s], u, t) => { const c = a + t * 0.32, R = 13.5 + 4.5 * Math.sin(2 * c + 0.4 * t), thick = 4.2 * Math.sqrt(q), sx = Math.cos(c) * (R + thick * Math.cos(f)), sy = 24 + 8 * Math.sin(c * 2 + 1) + thick * Math.sin(f) * 1.1, sz = Math.sin(c) * (R * 0.8 + thick * Math.cos(f)); const b = t * (0.15 + s * 0.2) + f, x = 19 * w * Math.cos(a) + 3 * Math.sin(b * 2), y = 6 + 34 * q + 3 * Math.cos(b * 1.7), z = 19 * w * Math.sin(a) + 3 * Math.cos(b * 2.3), k = ss(0.05, 0.9, u); return [mix(x, sx, k), mix(y, sy, k), mix(z, sz, k)]; };
-    return (u, t) => { P.forEach((p, i) => { const a = at(p, u, t), b = at(p, u, t + 0.08); m.aim(i, a, b, 1.25, h.blend(GREY, INK, ss(0.1, 0.8, u))); }); m.done(); };
+    const g = h.group(), wide = 33, m = h.many(bird(h.T), h.mat(INK, { rough: 0.7, two: true }), BIRDS, g); let now = null; g.position.y = 21;
+    return (u, t, dt) => {
+      const { track } = fly(u), f = t * 7 % (STEPS - 1), a = track[Math.floor(f)], b = track[Math.floor(f) + 1], part = f % 1, k = dt ? 1 - Math.exp(-dt / 0.15) : 1; now ??= { at: a.at.slice(), way: a.way.slice() };
+      for (let i = 0; i < 3 * BIRDS; i++) { now.at[i] = (now.at[i] + k * near(a.at[i] + part * near(b.at[i] - a.at[i]) - now.at[i]) + 1) % 1; now.way[i] += k * (mix(a.way[i], b.way[i], part) - now.way[i]); }
+      const all = [0, 1, 2].map(c => { let s = 0; for (let i = c; i < 3 * BIRDS; i += 3) s += now.way[i]; return s; }), l = Math.hypot(...all) || 1;
+      for (let i = 0; i < BIRDS; i++) { const p = [0, 1, 2].map(c => now.at[3 * i + c]), w = [0, 1, 2].map(c => now.way[3 * i + c]), v = Math.hypot(...w) || 1, to = p.map(x => (x - 0.5) * wide), with_ = w.reduce((s, x, c) => s + x * all[c], 0) / v / l; m.aim(i, to, to.map((x, c) => x + w[c]), 1.45 * ss(0, 0.07, Math.min(...p.map(x => Math.min(x, 1 - x)))), h.blend('#dd7a34', INK, ss(-0.2, 0.85, with_))); } m.done();
+    };
   },
-  chip: h => { const g = h.group(), n = 60, two = [-1, 1].map(s => slab(h, g, s * 11, 14, 0, 9, 9, 9, h.ink)), r = balls(h, g, n * 2); return (u, t) => { const near = ss(0.15, 0.6, u), x = mix(15, 10, near); two[0].position.x = -x; two[1].position.x = x; for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) { const v = i / (n - 1), a = v * Math.PI, dir = k ? 1 : -1, cut = mix(0.33, 1.2, near), vis = v < cut ? 1 : 0.0, run = ((t * 0.55 + (k ? 0.5 : 0)) % 1), hot = near > 0.95 ? Math.max(0, 1 - Math.abs(((k ? 1 - v : v) + k) / 2 * 1 - (t * 0.4 % 1)) * 9) : 0; r.put(k * n + i, [dir * C(a) * x, 14 + dir * -1 * (S(a) * 12 + 2 * S(a)), 0], Array(3).fill(1.7 * vis + 0.01), null, h.blend(h.blend(WHITE, BLUE, near * 0.65), AMBER, hot)); } r.done(); }; },
-  ai: h => { const g = h.group(), n = 6, b = boxes(h, g, n), l = balls(h, g, n); return (u, t) => { const at = mix(5.6, 1.4, u); for (let i = 0; i < n; i++) { const s = 2.1 + i * 1.02, x = -20 + i * 6 + i * i * 0.42, on = ss(at - 0.25, at + 0.25, i), H = 3 + i * 1.5; b.put(i, [x, H / 2, 0], [s, H, s], null, h.ink); l.put(i, [x, H + 3 + on * 13, 0], Array(3).fill(2.6 + on * 2.6), null, h.blend(WHITE, AMBER, on)); } b.done(); l.done(); }; },
-  beyond: h => { const g = h.group(), n = 150, r = rnd(19), a = h.many(h.ball, h.mat(h.ink, { rough: 0.6 }), n * 2, g), P = [...Array(n)].map(() => [r(), r() * TAU, r() * 18, r() - 0.5]), way = v => [mix(-16, 16, v), 6 * S(v * TAU * 0.9)]; const nest = h.mesh(new h.T.ConeGeometry(5.6, 6, 40), h.mat('#b98a5e'), g); nest.position.set(-18, 3, 1); orb(h, g, 17.5, 2.6, 1.5, 3, '#d8463a', { rough: 0.35 }); return (u, t) => { const k = ss(0.05, 0.85, u); P.forEach(([o, b, R, s], i) => { const back = i % 2, v = ((o + t * 0.035) % 1), q = way(back ? 1 - v : v), lane = (back ? 1.1 : -1.1) + s * 1.3, wx = C(b + t * 0.12) * R * 1.1 + 2 * S(t * 0.6 + o * 20), wz = S(b + t * 0.12) * R * 0.75 + 2 * C(t * 0.5 + o * 30), x = mix(wx, q[0], k), z = mix(wz, q[1] + lane, k); a.put(i * 2, [x, 0.8, z], [1.6, 1, 1]); a.put(i * 2 + 1, [x + (back ? -1 : 1) * 1, 0.8, z], [0.95, 0.85, 0.85]); }); a.done(); }; }
+  /* two gates that hold each other down, a while after a push: how high each stands is its level. The rods between them are as thick as they hear each other well */
+  chip: h => {
+    const g = h.group(), tall = 24, x = 10, b = boxes(h, g, 2), r = rods(h, g, 42, WHITE), mark = boxes(h, g, 2);
+    for (const s of [-1, 1]) slab(h, g, s * x, 2, 0, 11, 4, 11, INK); [-1, 1].forEach((s, i) => mark.put(i, [s * x, 4 + tall / 2, 0], [10.4, 0.35, 10.4], null, WHITE)); mark.done();
+    return u => { const { high, low } = hold(u), w = 0.15 + 1.1 * u; [low, high].forEach((v, i) => b.put(i, [(i ? 1 : -1) * x, 4 + v * tall / 2, 0], [8, Math.max(0.05, v * tall), 8], null, h.blend('#a8c1f2', BLUE, ss(0.5, 1, v)))); b.done(); let c = 0; for (const s of [-1, 1]) { const at = k => { const a = k / 20 * Math.PI; return [-s * x * C(a), 2, s * (5.5 + 7 * S(a))]; }; for (let k = 0; k < 20; k++) r.rod(c++, at(k), at(k + 1), w); } r.done(c); };
+  },
+  /* a test, marked: a sum is a row of five digits. A digit that is right is white; where all five are right the whole row is gold and stands out */
+  ai: h => {
+    const g = h.group(), across = 5, down = SUMS / across, b = boxes(h, g, SUMS * DIGITS, { rough: 0.5 }), wide = 1.4, step = 8.1; slab(h, g, 0, 0, -0.9, 42, 35, 1, '#59616c'); g.position.set(0, 18.5, 0); g.rotation.x = -0.25;
+    return u => { const p = right(u); let c = 0; HARD.forEach((sum, i) => { const all = sum.every(q => q <= p), x = (i % across - (across - 1) / 2) * step, y = ((down - 1) / 2 - Math.floor(i / across)) * 2.1; sum.forEach((q, d) => b.put(c++, [x + (d - (DIGITS - 1) / 2) * wide, y, all ? 0.5 : 0], [1.2, 1.6, all ? 1.8 : 0.8], null, all ? AMBER : q <= p ? WHITE : INK)); }); b.done(); };
+  },
+  /* two ways to the food, one twice as long. Drawn: how many ants take the short one. The trail is the stronger the more of them go there */
+  beyond: h => {
+    const g = h.group(), n = 110, r = rnd(19), a = h.many(h.ball, h.mat(h.ink, { rough: 0.6 }), n * 2, g), end = 13, back = -8, P = [...Array(n)].map((_, i) => [r(), (i + 0.5) / n, r() - 0.5]).map((p, i, all) => [p[0], all[(i * 37) % n][1], p[2]]);
+    const bow = [...Array(121)].map((_, k) => { const v = k / 120 * Math.PI; return [-end * C(v), back + 20 * S(v)]; }), runs = bow.map(((s) => (p, k) => (s += k ? Math.hypot(p[0] - bow[k - 1][0], p[1] - bow[k - 1][1]) : 0))(0)), long = v => { const to = clamp(v) * runs.at(-1), k = Math.max(1, runs.findIndex(s => s >= to)), f = (to - runs[k - 1]) / (runs[k] - runs[k - 1]); return [0, 1].map(c => mix(bow[k - 1][c], bow[k][c], f)); }, short = v => [mix(-end, end, v), back + 0.8 * S(v * 9)];
+    const trail = boxes(h, g, 78), hill = h.mesh(new h.T.ConeGeometry(5, 6, 40), h.mat('#b98a5e'), g); hill.position.set(-17, 3, back); orb(h, g, 16.5, 3, back, 3, '#d8463a', { rough: 0.35 }); slab(h, g, 0, -0.5, 1, 46, 1, 30, '#a9b79f'); g.rotation.x = 0.42; g.position.set(0, 9, 0); g.scale.setScalar(0.92);
+    return (u, t) => {
+      const share = mix(0.5, 0.92, ss(0.1, 0.9, u)); let c = 0; for (const [way, m, s] of [[short, 26, share], [long, 52, 1 - share]]) for (let k = 0; k < m; k++) { const p = way(k / m), q = way((k + 1) / m); trail.put(c++, [(p[0] + q[0]) / 2, 0.15, (p[1] + q[1]) / 2], [Math.hypot(q[0] - p[0], q[1] - p[1]) + 0.5, 0.3, 3.4], [0, -Math.atan2(q[1] - p[1], q[0] - p[0]), 0], h.blend(PALE, AMBER, ss(0.1, 1, s))); } trail.done();
+      P.forEach(([o, q, side], i) => { const home = i % 2, f = ss(share - 0.004, share + 0.004, q), v = (o + t * 0.035 * mix(1, 0.5, f)) % 1, x = home ? 1 - v : v, at = x => { const s = short(x), l = long(x); return [mix(s[0], l[0], f), mix(s[1], l[1], f) + side * 2.2]; }, [px, pz] = at(x), [qx, qz] = at(clamp(x + (home ? -0.02 : 0.02))), d = Math.hypot(qx - px, qz - pz) || 1, turn = -Math.atan2(qz - pz, qx - px); a.put(2 * i, [px, 0.9, pz], [1.7, 1, 1], [0, turn, 0]); a.put(2 * i + 1, [px + (qx - px) / d * 1.1, 0.9, pz + (qz - pz) / d * 1.1], [0.95, 0.85, 0.85]); }); a.done();
+    };
+  }
 };

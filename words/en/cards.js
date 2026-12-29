@@ -26,8 +26,9 @@ export default {
     chip: 'It touches nothing', ai: 'To tie it, feel it give', beyond: 'A bag of coffee lifts an egg'
   },
   emergence: {
-    do: 'Let them see each other', low: 'Each goes its own way.', mid: 'Each looks at the ones beside it.', high: 'None of them knows this shape.',
-    chip: 'Two gates in a loop remember', ai: 'Past a certain size, a jump', beyond: 'Ants that find a way'
+    do: 'Let them watch each other', low: 'Each goes its own way.', mid: 'Each turns the way the ones beside it go.', high: 'All go one way, and nobody leads.',
+    chip: 'Two gates in a loop remember', ai: 'One test, marked in two ways', beyond: 'Ants that find a way',
+    reads: { speed: 'as fast a flock', left: 'as much remembered', digits: 'as many digits right', sums: 'as many whole sums right' }, against: { hand: 'against birds that watch nobody', chip: 'against gates that do not hear each other', ai: 'against a smaller mind' }, guess: 'How much a bird errs, and that they fly all equally fast. The birds are really flown, by that one rule. The loop is the simplest there is, and a real one holds far better. The test and its marks are ours. The ants are drawn.'
   },
   build: {
     do: 'Let each build the next', low: 'A small machine that builds.', mid: 'The next has more parts, and the same mistakes.', high: 'More than itself, or only more?',

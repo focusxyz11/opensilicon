@@ -1399,6 +1399,54 @@ export const FACTS = [
     figures: { begins: { value: 66, unit: 'million years ago' }, flat: { value: 40, unit: 'million years' } }
   },
   {
+    id: 'seven-neighbours',
+    topic: 'questions',
+    value: 'In flocks of starlings each bird heeds its six or seven nearest neighbours, however far off they are',
+    detail: 'M. Ballerini and others, Interaction ruling animal collective behaviour depends on topological rather than metric distance, PNAS 2008: ten flocks over the main station of Rome, up to 2,600 birds, each found in space from photographs. "On average, we find 6.5±0.9". It is worked out from where the neighbours are, which is not chance up to about the seventh; nobody saw a bird look.',
+    kind: 'published', source: 'Ballerini et al., PNAS (2008)', url: 'https://arxiv.org/abs/0709.1916', verified: '2026-12-29',
+    figures: { heeds: { value: 6.5, unit: 'neighbours' }, off: { value: 0.9, unit: 'neighbours' } }
+  },
+  {
+    id: 'birds-by-one-rule',
+    topic: 'questions',
+    value: 'Points that only turn to where their neighbours go, and err a little, begin all at once to move together when they err less or are closer',
+    detail: 'T. Vicsek and others, Novel type of phase transition in a system of self-driven particles, 1995: "at each time step a given particle driven with a constant absolute velocity assumes the average direction of motion of the particles in its neighborhood". There the neighbours are all within a certain distance, on a flat sheet, for 40 to 10,000 points. The authors took the change for a gradual one. Whether it is has been argued about since.',
+    kind: 'published', source: 'Vicsek et al. (1995)', url: 'https://arxiv.org/abs/cond-mat/0611743', verified: '2026-12-29',
+    figures: { least: { value: 40, unit: 'points' }, most: { value: 10000, unit: 'points' } }
+  },
+  {
+    id: 'jumps-by-size',
+    topic: 'questions',
+    value: 'GPT-3 added numbers of three digits hardly at all in its small sizes, and could from 13 billion numbers on',
+    detail: 'J. Wei and others, Emergent abilities of large language models, 2022, table 1: "Addition/subtraction (3 digit)", 13B; four to five digits only at 175 billion. In another list of tests its marks were near zero over several steps of ten in size, then rose. The authors themselves name the marks as one possible reason, and hold that they do not explain all of it.',
+    kind: 'published', source: 'Wei et al., TMLR (2022)', url: 'https://arxiv.org/abs/2206.07682', verified: '2026-12-29',
+    figures: { adds: { value: 13, unit: 'billion numbers' }, longer: { value: 175, unit: 'billion numbers' } }
+  },
+  {
+    id: 'jumps-by-marks',
+    topic: 'questions',
+    value: 'More than 92 in 100 of the jumps that were claimed on one large set of tests come with two ways of marking, both all or nothing',
+    detail: 'R. Schaeffer, B. Miranda and S. Koyejo, Are emergent abilities of large language models a mirage?, 2023, on BIG-Bench: "2 metrics account for > 92% of claimed emergent abilities", a choice that is right or wrong, and an answer that must match to the letter. Marked digit by digit, the same answers of GPT-3 got better evenly. They do not say that a real jump cannot be.',
+    kind: 'published', source: 'Schaeffer et al. (2023)', url: 'https://arxiv.org/abs/2304.15004', verified: '2026-12-29',
+    figures: { two: { value: 92, unit: 'in 100' } }
+  },
+  {
+    id: 'ants-on-two-ways',
+    topic: 'questions',
+    value: 'With one way twice as long, the ants took the short one in 14 of 14 tests; where it was opened 30 minutes late, in 2 of 18',
+    detail: 'S. Goss and others, Self-organized shortcuts in the Argentine ant, Naturwissenschaften 1989: colonies in the laboratory, a bridge with two branches. The ants "were unable to switch to the shorter branch". Each ant marks its way and follows the marks; more come back sooner over the short one. The choice "is not the result of individual ants comparing the different lengths". With one way 1.4 times as long it was 15 of 18.',
+    kind: 'published', source: 'Goss et al., Naturwissenschaften (1989)', url: 'https://dipot.ulb.ac.be/dspace/bitstream/2013/19271/1/042GossNaturwissenschaften89.pdf', verified: '2026-12-29',
+    figures: { short: { value: 14, unit: 'of 14 tests' }, late: { value: 2, unit: 'tests' }, of: { value: 18, unit: 'tests' } }
+  },
+  {
+    id: 'two-genes-that-remember',
+    topic: 'questions',
+    value: 'Bacteria with two genes that hold each other down still knew a push of 6 hours when 22 more had gone by',
+    detail: 'T. Gardner, C. Cantor and J. Collins, Construction of a genetic toggle switch in Escherichia coli, Nature 403, 2000: a chemical was given for 6 hours and washed out, and the cells "remained in their initial high or low states for the entire 22h", while they went on growing. Then the test ended. Of six such pairs one did not remember, probably because one gene held the other down too weakly.',
+    kind: 'published', source: 'Gardner, Cantor and Collins, Nature (2000)', url: 'https://bioinformatics.cs.vt.edu/~murali/teaching/2003-fall-cs6104/papers/designer/gardner-nature-vol403-genetic-toggle.pdf', verified: '2026-12-29',
+    figures: { push: { value: 6, unit: 'hours' }, hours: { value: 22, unit: 'hours' } }
+  },
+  {
     id: 'eighty-cores-unlike',
     topic: 'questions',
     value: 'On one chip with 80 cores, all drawn alike, the fastest was 28% faster than the slowest at 1.2 V, and 62% at 0.8 V',
