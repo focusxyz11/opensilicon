@@ -63,7 +63,7 @@ export function blocks(stage, group, b) {
     },
     spots: [
       { id: 'number', name: 'number', boxes: list(N * ROWS, j => { const i = j % N, k = Math.floor(j / N); return [cx(i) - 4.3, cx(i) + 4.3, y + 1.5, high, cz(k) - 1, cz(k) + 1]; }).concat(feet.map((_, j) => [cx(j % N) - 4.3, cx(j % N) + 4.3, y, y + 1.5, cz(Math.floor(j / N)) - 2.6, cz(Math.floor(j / N)) + 2.6]).filter((_, j) => j !== 2 * N + mine)), at: [cx(5), high - 1, cz(1)] },
-      { id: 'comes', name: 'comes', boxes: list(ROWS, k => [-48.2, 48.2, high, high + 2.4, cz(k) - 1, cz(k) + 1]), at: [cx(1), high + 0.9, cz(0)] },
+      { id: 'comes', name: 'comes', boxes: list(ROWS, k => [-48.2, 48.2, high, high + 1, cz(k) - 0.8, cz(k) + 0.8]), at: [cx(1), high + 0.9, cz(0)] },
       { id: 'sum', name: 'sum', boxes: [[-48.2, 48.2, y, y + 3, 13.6, 18]], now: () => [[-48.2, 48.2, y, y + 0.4, 13.6, 18], [held[0] - held[3], held[0] + held[3], held[1] - held[3], held[1] + held[3], held[2] - held[3], held[2] + held[3]]], at: [30, y + 0.5, 15.8] },
       { id: 'gate', boxes: [[cx(mine) - 4.3, cx(mine) + 4.3, y, y + 1.6, cz(2) - 2.6, cz(2) + 2.6]], at: [cx(mine), y + 1.5, cz(2) + 2], door: true, down: true }
     ],
