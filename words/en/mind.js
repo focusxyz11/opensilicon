@@ -14,7 +14,7 @@ export default {
         'When somebody stops in the middle of a sentence, you can often finish it. This mind does nothing else: the next word, and then the next.',
         '[[Every word so far|words]] went up through the same [[layers of sums|layers]]. Now the last one goes up, and [[looks back|looks]] at the others. Out comes [[the next word|next]]. It joins the row, and all of it begins again.',
         'Why is that so much work? What it has learned is {wordNumbers} numbers, and each has its say in every word: two small sums. So [[the machine|machine]] has to fetch them all.',
-        'Each is kept in {bits}, every bit a 0 or a 1, {mindSize} in all. Shorter numbers are quicker: less to fetch over the same road. But they are rounded once, for good. Some words come out different, underlined here, the same ones each time. Now it is {others} in a hundred.'
+        'Each is kept in {bits}, every bit a 0 or a 1, {mindSize} in all. Shorter numbers are quicker to fetch. But they are rounded for good, and some words come out different, underlined here: now {others} in a hundred.'
       ],
       turn: 'Round its numbers off step by step, now {bits}. When would you say that it is another mind?',
       asks: [
@@ -29,10 +29,10 @@ export default {
       name: 'One word being chosen',
       lead: 'Click a word to change it, its line to cover it.',
       body: [
-        'This is a whole mind, only a very small one: {tinyNumbers} numbers of {bits}, and {tinyWords} words. It read sentences we made for it until it could go on by itself. Every width here is worked out while you look.',
+        'This is a whole mind, only a very small one: {tinyNumbers} numbers of {bits}, and {tinyWords} words. It read sentences we made for it until it could go on by itself.',
         'A word alone says little: after “the” almost anything could come. So the last word [[looks back|looks]] at [[the others|words]], most at those that fit it. Cover one, and you see what it gave.',
-        'Out of that comes not one word but a chance for each it knows: [[all it could say|chances]], the likelier the wider. Then a ball falls on the strip, and where it lands is [[what it says|next]]. That is all the luck there is in it. Just now it chooses {daring}. Bolder, and the pieces grow more alike.',
-        'A real one works like this too. The one this lab follows has {realNumbers} numbers and looks back {realLooks} times for each word.'
+        'Out of that comes not one word but a chance for each it knows: [[all it could say|chances]], the likelier the wider. Then a ball falls on the strip, and where it lands is [[what it says|next]]. That is all the luck there is in it. Just now it chooses {daring}. More daring, and the pieces grow more alike.',
+        'A real one works like this too, but looks back {realLooks} times for each word.'
       ],
       turn: 'Make it say something that fits the sentence, and is still a surprise.',
       asks: [

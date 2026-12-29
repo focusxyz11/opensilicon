@@ -15,7 +15,6 @@ export default {
   },
   road: {
     is: 'Wires side by side, from [[memory]] to [[the adder|adder]]. To send a digit, a wire has to be filled with charge, or emptied.',
-    now: 'A number that comes this way has cost about {sram} adds before anything is added.',
     without: 'Memory and adders would have to be one thing.'
   },
   adder: {
@@ -86,7 +85,7 @@ export default {
     guess: 'How much fits into it.'
   },
   adders: {
-    is: 'Each is the whole adder from Larger than life, all {addGates} gates of it, closed into one block.',
+    is: 'Each is the whole adder from Larger than life, all {addGates} gates of it, closed into one box.',
     now: 'Blue, it adds a pair. Grey, it waits for one from [[the waiting room|room]]. The arrow keys put in one more, or take one away.',
     without: 'If it only ever stood grey, nobody would miss it. If not, [[the road|lanes]] backs up.',
     try: 'Lower the voltage. Each sum now takes less energy, and more time. Who waits?'

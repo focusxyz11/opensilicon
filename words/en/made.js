@@ -81,8 +81,8 @@ export default {
     },
     blocks: {
       open: [
-        'The same five steps, one layer higher. And then again. Three layers of wire stand here; a real chip has fifteen and more.',
-        'The lowest wires are the finest, and join neighbours. Higher up they get thicker and run further. That is how a few gates become an adder, and many adders become the part of a chip that calculates.'
+        'The five steps that made the first wires come again for every layer above them. In the factory three layers stand; a real chip has fifteen and more.',
+        'That is how a few gates become an adder, and many adders become the part of a chip that calculates.'
       ],
       parts: {
         layers: { name: 'Layer over layer', body: [
@@ -94,7 +94,7 @@ export default {
     },
     chip: {
       open: [
-        'So far you have looked at one spot. Step back, and you see that every one of those steps is done to a whole wafer, a round slice a little larger than a dinner plate.',
+        'Step back, and you see that every step is done to a whole wafer, a round slice a little larger than a dinner plate.',
         'That is the real art of it. A step takes about as long whether it makes one switch or many billions. So everything is made at once, side by side.'
       ],
       parts: {
@@ -118,21 +118,19 @@ export default {
     },
     package: {
       open: [
-        'Memory and logic are both made of silicon, but in different factories. Each has its own steps, its own heat and its own makers. So they are made apart, and meet only here.',
+        'Chip and memory are both made of silicon, but in different factories. Each has its own steps, its own heat and its own makers. So they are made apart, and meet only here.',
         'It looks like mere packing. But every number the chip works with has to cross from the memory, so what is built here decides how fast the whole machine can be.'
       ],
       parts: {
         sheet: { name: 'A sheet that only carries wires', body: [
           'An ordinary board cannot carry wires that are fine enough to join two chips. So the chips are set on a [[sheet of silicon|silicon]] first. It has no switches, only wires, made with the same steps as those on the chip.',
-          'These wires are the [[road]]. All that the chip will ever know comes over it.'
+          'These wires are the [[road]].'
         ] },
         join: { name: 'Face down, side by side', body: [
-          'The [[chip]] is turned over and set down on thousands of tiny bumps. Beside it come the [[stacks of memory|memory]]: thin chips, one on another, joined by copper that goes right through them.',
-          'Why so close? Because distance costs time, and it costs power. Fetching a number from far away can take more of both than calculating with it.'
+          'The [[chip]] is turned over and set down on thousands of tiny bumps. Beside it come the [[stacks of memory|memory]]: thin chips, one on another, joined by copper that goes right through them.'
         ] },
         board: { name: 'Coarse enough for the world', body: [
-          'Under it all goes a [[board]]. It spreads the fine wires until they are coarse enough for the outside. {pieces} pieces from different factories are now one thing.',
-          'And still the [[road]] is the slowest part of it.'
+          'Under it all goes a [[board]]. It spreads the fine wires until they are coarse enough for the outside. {pieces} pieces from different factories are now one thing.'
         ] },
         apart: { name: 'What if the memory could add?', body: [
           'If the road is too slow, do the sums where the numbers are. That is the other machine of this lab, memory that adds. It is easy to draw. But who makes it?',
@@ -156,10 +154,10 @@ export default {
       ],
       parts: {
         heat: { name: 'Packages, and their heat', body: [
-          '{packages} [[packages|package]] go on one [[board]]. All the power that goes into them comes out again as heat, so each gets a [[cooler]]. Look at how much of the box that takes: more than all that calculates.'
+          '{packages} [[packages|package]] go on one [[board]], and each gets a [[cooler]]. Look at how much of the box those take: more than all that calculates.'
         ] },
         joined: { name: 'Many that work as one', body: [
-          '[[Switches|between]] join every package to every other, so that they can share a mind that is too large for any one of them.',
+          '[[Four junctions|between]] join every package to every other.',
           'At one side stand {supplies} [[power supplies|supply]]. At the other are the [[plugs|port]] that lead to more machines like this one, for a large mind is taught on very many of them.'
         ] },
         on: { name: 'Switched on', body: [
@@ -183,7 +181,7 @@ export default {
           'It has only ever learned what tends to follow what. Whether that can be called understanding, this lab leaves to you.'
         ] },
         large: { name: 'The same, and much larger', body: [
-          'A mind of today has {numbers} [[numbers|others]], and looks back at all that was said, not only at one word. This one read {read} pieces of words. A single chip would have needed about {years} years for it, so very many shared the work.'
+          'Another mind of today, not the one this lab follows, has {numbers} [[numbers|others]], and looks back at all that was said, not only at one word. It read {read} pieces of words. A single chip would have needed about {years} years for it, so very many shared the work.'
         ] }
       },
       turn: 'Click a word at the left of the bars, and let it go on from there. Where does it go wrong, and why there?'
