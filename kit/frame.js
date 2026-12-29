@@ -6,9 +6,11 @@ import { LEVELS } from './levels.js';
 import { HEATS } from './styles.js';
 import { word } from '../words/index.js';
 import { MACHINES } from '../lab/atlas.js';
-import { PULL, placeOf, pulled, steps, valueAt } from '../lab/sliders.js';
+import { PULL, changes, placeOf, pulled, steps, valueAt } from '../lab/sliders.js';
 import { MEASURES, judged, judgedBeside } from '../lab/measures.js';
+import { spanOf } from '../lab/dare.js';
 
+const LEAST = 0.006, TODAYS = changes('today');   // the shortest line there is: a dot, so that one of six times as much is longer
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) {
@@ -52,7 +54,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   const head = el('label', 'control-head'), headName = el('span', 'control-name'), value = el('output', 'volts'), slider = el('input');
   head.append(headName, value);
   Object.assign(slider, { type: 'range', min: 0, max: 1, step: 0.005, value: 0 });
-  let held = false, set = null;   // set: what it stands at
+  let held = false, paired = null, set = null;   // set: what it stands at; paired: for which slider, and when last, today's machine stood beside itself changed
   slider.addEventListener('pointerdown', () => { held = true; });
   for (const up of ['pointerup', 'pointercancel']) addEventListener(up, () => { held = false; });
   slider.addEventListener('input', () => { set = valueAt(kind, Number(slider.value)); onPull(kind, set); });
@@ -136,6 +138,10 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
        left: where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
     setControl({ rests, none, stopped, races, moved, several, what, v, all, beside, changed, note: says, runs: does, which, unreal, dare: daring, work, left, gathered }) {
       set = v;
+      /* a hand that passes the place where the slider began still has its machine beside today's, and lets it go a moment after it has let go itself: no other comes in under it */
+      const now = performance.now(), own_ = what in TODAYS && !unreal;
+      if (does.today && does.changed && own_) paired = { what, at: now };
+      else if (own_ && which === 'today' && does.today && paired?.what === what && (held || now - paired.at < 1200)) { if (held) paired.at = now; does = { today: does.today, changed: does.today }; which = 'changed'; changed = runs[1].name.textContent; }
       if (what !== kind || !headName.textContent) { kind = what; slider.step = steps(what) < 20 ? 1 / steps(what) : 0.005; slider.value = placeOf(what, v); headName.textContent = word(`lab.sliders.${what}.do`); slider.setAttribute('aria-label', headName.textContent); control.dataset.what = what; }
       const to = placeOf(what, v), said = (PULL[what].short ?? PULL[what].show)(v, all);
       if (value.textContent !== said) { value.textContent = said; slider.setAttribute('aria-valuetext', said); }
@@ -151,7 +157,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       controls.style.width = room === null ? '' : `${room}px`;
       control.classList.toggle('two', W > 900 && (room ?? control.clientWidth) < 330);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
-      const m = chose, named = word(`lab.measures.${m.id}.name`), widest = (m.less ? 1.5 : 1) * Math.max(...beside.map(d => judged(m, d).v)), dare = daring(m.id), most = Math.max(widest, dare && !m.less ? dare.goal * 1.02 : 0, ...(unreal ? Object.values(does).filter(Boolean).map(d => judged(m, d).v) : [])), said_ = rests ? '' : unreal ? word('lab.without.not') : dare?.text ?? word(`lab.frame.${several ? 'judgedAll' : work ? 'judgedAt' : 'judged'}`, { n: work });   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that. A world that is not real is drawn at the scale of the real one, or its longest line would be shorter than a real one of less
+      const m = chose, named = word(`lab.measures.${m.id}.name`), ours = id => id === 'today' || id === 'changed', two = ours(which) && does.today && what in TODAYS && (W <= 900 || runs.every(r => !does[r.id] || ours(r.id))), widest = two ? spanOf(m.id, does.today.answers, all, what) : (m.less ? 1.5 : 1) * Math.max(...beside.map(d => judged(m, d).v)), dare = daring(m.id), most = Math.max(widest, dare && !m.less ? dare.goal * 1.02 : 0, ...(unreal ? Object.entries(does).filter(([id, d]) => d && (!two || ours(id))).map(([, d]) => judged(m, d).v) : [])), said_ = rests ? '' : unreal ? word('lab.without.not') : dare?.text ?? word(`lab.frame.${several ? 'judgedAll' : work ? 'judgedAt' : 'judged'}`, { n: work });   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that. Where only today's is seen, and what a hand made of it (on a narrow page at every layer), they are measured by each other (lab/dare.js), or both would be a dot. A world that is not real is drawn at the scale of the real one, or its longest line would be shorter than a real one of less
       if (by.textContent !== named) by.textContent = named;
       if (over.textContent !== said_) over.textContent = said_;
       race.classList.toggle('less', !!m.less);
@@ -168,7 +174,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
         { const is = r.id === 'changed' ? changed : d.altered ? word('lab.frame.altered', { name: r.is }) : r.is; if (r.name.textContent !== is) r.name.textContent = is; }
         const { v, said } = said_of[stand.indexOf(r)], t = said ?? word('lab.frame.none');
         if (r.n.textContent !== t) { r.n.textContent = t; r.b.classList.toggle('guessed', t.startsWith('≈')); }
-        { const long = said ? Math.min(1, Math.max(0.03, v / most)).toFixed(4) : 0; r.line.style.scale = `${long} 1`; r.line.style.setProperty('--long', long || 1); }
+        { const long = said ? Math.min(1, Math.max(LEAST, v / most)).toFixed(4) : 0; r.line.style.scale = `${long} 1`; r.line.style.setProperty('--long', long || 1); }
         r.goal.hidden = !dare || r.id !== which;
         if (!r.goal.hidden) r.goal.style.right = `${(dare.goal / most * 100).toFixed(2)}%`;
         r.b.setAttribute('aria-pressed', r.id === which ? 'true' : 'false'); r.b.setAttribute('aria-disabled', r.id === which || (which === 'changed' && r.id === 'today') ? 'true' : 'false');   // the one that is in view leads nowhere

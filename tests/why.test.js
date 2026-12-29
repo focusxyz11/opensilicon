@@ -1,6 +1,6 @@
 /* Changes add up, and the lab says what the last one did (lab/why.js): worked out by the law, for every slider beside every other */
 
-import { test } from 'node:test';
+import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { together, whyAt } from '../lab/why.js';
 import { MACHINES } from '../machines/index.js';
@@ -9,6 +9,8 @@ import { dareAt, pricePaid, reach } from '../lab/dare.js';
 import { MEASURES, judgedBeside } from '../lab/measures.js';
 import { waitAt } from '../lab/numbers.js';
 import { word } from '../words/index.js';
+import { serve } from './serve.mjs';
+import { open } from './screen.mjs';
 
 const move = (made, k, before, now, answers = 1) => ({ made, k, before: { answers, change: before }, now: { answers, change: now } });
 
@@ -55,7 +57,7 @@ test('no sentence sets two numbers against each other that read the same: it is 
           look(pricePaid(id, now, was) ?? '', where);
           if (!now.none && !before.none && Math.abs(rows[0].v / rows[1].v - 1) > 0.015 && bare(rows[0]) === bare(rows[1])) alike.push(`${where}: in the race, ${id} ${rows[0].said} twice`);
           const dare = dareAt({ id, made: m, now, was, moved: of(v), by: ['mind'], won: [], before });
-          if (dare?.text.startsWith(word('lab.dare.worse', { was: '' }).trim())) look(`${dare.text}, now ${rows[0].said.replace('≈ ', '')}`, where); }
+          if (rows[0].said !== null && dare?.text.startsWith(word('lab.dare.worse', { was: '' }).trim())) look(`${dare.text}, now ${rows[0].said.replace('≈ ', '')}`, where); }
       }
     }
     for (const a of [1, 2, 7, 8, 32, 33, 95]) for (const b of [1, 2, 7, 8, 32, 33, 95]) if (a !== b) { const d = whyAt({ made: m, k: 'answers', before: { answers: a, change: {} }, now: { answers: b, change: {} } }); if (d) [...d.says, d.all.replace('. Before', ', before'), d.strip].forEach(s => look(s, `${x.id}, answers ${a} to ${b}`)); }
@@ -79,4 +81,33 @@ test('what a browser kept is taken up again, and nothing that no slider can be s
 
 test('back at one answer nothing is said of several', () => {
   for (const [made] of MACHINES.entries()) { const w = whyAt({ made, k: 'answers', before: { answers: 4, change: {} }, now: { answers: 1, change: {} } }); if (w) assert.doesNotMatch(w.says.join(' '), /\b1 are|Each/); }
+});
+
+test('a pull that does next to nothing says why: what it shortens, and how little of a word that is; and one thing is said first', () => {
+  const parts = Object.values({ road: 'reading', sums: 'adding', slow: 'slow adding', rest: 'other work', hot: 'cooling', slows: 'holding back', talk: 'meeting' });
+  let vain = 0;
+  for (const [m, x] of MACHINES.entries()) for (const k of Object.keys(changes(x.id))) if (k !== 'months') for (const answers of [1, 8, 40, 95]) for (const beside of m ? [{}] : [{}, { road: 15 }, { bits: 4 }]) for (const t of [0, 0.3, 0.6, 1]) {
+    const v = valueAt(k, t); if (v === PULL[k].start || k in beside) continue;
+    const d = whyAt(move(m, k, beside, { ...beside, [k]: v }, answers)); if (!d) continue;
+    const where = `${x.id}, ${answers}, ${k} ${v}: ${d.says.join(' / ')}`, shorter = d.parts.filter(p => p.ms < p.was).sort((a, b) => a.ms - a.was - b.ms + b.was);
+    if (Math.abs(d.ms / d.was - 1) < 0.015) { vain++; assert.doesNotMatch(where, /hardly matters/); }
+    const only = where.match(/only shortens ([a-z ]+), and that is/); if (only) { assert.ok(parts.includes(only[1])); assert.equal(shorter[0].name, only[1], where); assert.ok(shorter[0].ms < 0.6 * d.ms && !shorter[0].longest, where); }
+    if (/No part of/.test(where)) assert.ok(!shorter.length || shorter[0].was - shorter[0].ms < 0.001 * d.was, where);
+    if (/as much longer/.test(where)) { const longer = Math.max(...d.parts.map(p => p.ms - p.was)), by = shorter[0].was - shorter[0].ms; assert.ok(longer > 0.6 * by && longer < 1.6 * by, where); }
+    const only_ = where.match(/ is ([≈ \d.]+) ms shorter, and [a-z ]+ only ([\d.]+) ms longer/); if (only_) assert.ok(Number(only_[1].replace('≈ ', '')) > Number(only_[2]), where);   // "only" is less
+  }
+  assert.ok(vain > 20, `${vain} of them`);
+  const { says: slower, asks } = whyAt(move(0, 'supply', {}, { supply: 0.8 })); assert.equal(asks, word('whole.asked.slower')); assert.equal(whyAt(move(0, 'road', {}, { road: 5 })).asks, null); assert.match(slower[0], /^Slower\. But \d+ joules/, 'what it is good for comes before why'); assert.equal(slower.length, 2);
+});
+
+const browser = await open().catch(() => null); after(() => browser?.close());
+test('under the picture one thing is said and the rest is asked for: the answer comes in the place of the question', { skip: browser ? false : 'no browser here' }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto(`${server.url}?batch=1#switch-stack`); await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 120000 });
+    await page.evaluate(() => window.__lab.pull('supply', 0.8));
+    const ask = page.locator('.caption .did button.look'); await ask.waitFor({ timeout: 60000 });
+    const first = await page.innerText('.caption .did p'); assert.match(first, new RegExp(`^Slower\\. But .*${word('whole.asked.slower').replace('?', '\\?')}$`)); assert.doesNotMatch(first, /Other work/);
+    await ask.click(); const then = await page.innerText('.caption .did p'); assert.match(then, /^Slower\. But .*Other work takes/); assert.equal(await ask.count(), 0);
+  } finally { await page.close(); server.close(); }
 });
