@@ -12,7 +12,7 @@ export const KINDS = ['transistors', 'clock'], FIRST = 1971, LAST = 2021.9, OFF 
 const log = KINDS.map(k => BY[k].map(([y, v]) => [y, Math.log2(v)]).sort((a, b) => a[0] - b[0]));
 /* the middle of all chips at a year, in doublings */
 const kept = new Map();
-function middleAt(which, year) {
+export function middleAt(which, year) {
   const key = `${which}/${year}`;
   if (!kept.has(key)) {
     let n = 0, x = 0, xx = 0, y = 0, xy = 0;

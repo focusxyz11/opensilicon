@@ -1183,6 +1183,254 @@ export const FACTS = [
     figures: { size: { value: 12.3, unit: 'thousandths' }, half: { value: 2.84, unit: 'thousandths' }, nine: { value: 2.5, unit: 'thousandths' }, bitsHalf: { value: 4.74, unit: 'bits' }, noiseThere: { value: 0.33, unit: 'thousandths' }, fresh: { value: 2.5, unit: 'thousandths' }, month: { value: 1.65, unit: 'times as much' }, sound: { value: 5, unit: 'thousandths' }, babble: { value: 10, unit: 'thousandths' }, door: { value: 13.9, unit: 'fJ for each step', kind: 'estimate' }, entry: { value: 1.27, unit: 'fJ for each step', kind: 'modeled' } }
   },
   {
+    id: 'what-cheaper-light-did',
+    topic: 'questions',
+    value: 'When light got a tenth cheaper, people in Britain asked for about a tenth more of it around 1900, and for half as much more around 1950',
+    detail: 'R. Fouquet, Long-run demand for energy services, Review of Environmental Economics and Policy 8(2), 2014: the elasticity of light by its price, "reaching unity around 1900 and then falling to 0.5 around 1950". Each figure is an average over fifty years. His paper with Pearson of 2012 has 0.6 for the years after 2000, and more than 1 for most of the 19th century. The rest of the growth is put down to people being richer.',
+    kind: 'published', source: 'Fouquet (2014)', url: 'https://personal.lse.ac.uk/FOUQUET/LRDemandREEP2014.pdf', verified: '2026-12-29',
+    figures: { then: { value: 1, unit: '% more for 1% cheaper, 1900' }, later: { value: 0.5, unit: '% more for 1% cheaper, 1950' } }
+  },
+  {
+    id: 'sums-for-a-kwh',
+    topic: 'questions',
+    value: 'From 1946 to 2009 what a computer works out with the same energy doubled every 1.57 years',
+    detail: 'J. Koomey and others, Implications of Historical Trends in the Electrical Efficiency of Computing, IEEE Annals of the History of Computing 33(3), 2011. At full load; in any one year the machines lie two to three times apart. It ends in 2009, and says nothing of today.',
+    kind: 'published', source: 'Koomey et al. (2011)', url: 'https://gwern.net/doc/cs/hardware/2011-koomey.pdf', verified: '2026-12-29',
+    figures: { doubles: { value: 1.57, unit: 'years' } }
+  },
+  {
+    id: 'halls-that-stood-still',
+    topic: 'questions',
+    value: 'From 2010 to 2018 the data centers of the world ran 6.5 times as much on 6% more energy',
+    detail: 'E. Masanet and others, Recalibrating global data center energy-use estimates, Science 367, 2020: 194 TWh and 205 TWh; "compute instances", programs that run on a server or a share of it, rose by 550%. Worked out from what was sold and how it was used, not read from meters; and an instance is no fixed amount of work. Not to be joined with the count of the International Energy Agency (halls-of-the-world), which is made another way.',
+    kind: 'estimate', source: 'Masanet et al., Science (2020)', url: 'https://datacenters.lbl.gov/sites/default/files/Masanet_et_al_Science_2020.full_.pdf', verified: '2026-12-29',
+    figures: { ran: { value: 6.5, unit: 'times as much' }, more: { value: 6, unit: '% more energy' } }
+  },
+  {
+    id: 'cities-and-cables',
+    topic: 'questions',
+    value: 'In Germany in 2002 the length of cable grew with the size of a city to the power of 0.87, the electricity used to the power of 1.07',
+    detail: 'L. Bettencourt and others, Growth, innovation, scaling, and the pace of life in cities, PNAS 2007, table 1: cables in 380 cities, 0.82 to 0.92 at 95%; all electricity in 392, 1.03 to 1.11; that of homes alone 1.00. Cities of one year are compared, not one city as it grows. Arcaute and others (2015) found in England and Wales that such powers change with where one says a city ends.',
+    kind: 'peer', source: 'Bettencourt et al., PNAS (2007)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1852329/', verified: '2026-12-29',
+    figures: { cable: { value: 0.87, unit: 'power' }, used: { value: 1.07, unit: 'power' } }
+  },
+  {
+    id: 'what-a-nerve-cell-takes',
+    topic: 'questions',
+    value: 'A nerve cell takes about the same energy in six kinds of animal, from mouse to human',
+    detail: 'S. Herculano-Houzel, Scaling of brain metabolism with a fixed energy budget per neuron, PLoS ONE 2011: 5.79 billionths of a micromole of sugar a minute on average, and the six lie within 40%. A mean over the whole brain, with the cells that feed the nerve cells counted in.',
+    kind: 'peer', source: 'Herculano-Houzel, PLoS ONE (2011)', url: 'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0017514', verified: '2026-12-29',
+    figures: { kinds: { value: 6, unit: 'kinds' } }
+  },
+  {
+    id: 'how-long-to-test-a-flight',
+    topic: 'questions',
+    value: 'To see one failure of a computer that fails once in a billion flights of ten hours takes one copy 1,141,550 years, and ten thousand copies 114',
+    detail: 'R. Butler and G. Finelli of NASA, The infeasibility of quantifying the reliability of life-critical real-time software, IEEE Transactions on Software Engineering 19(1), 1993, table 1: how long one waits on average for the first failure, with nothing repaired. To be fairly sure takes longer still, 342 years with ten thousand. For a computer that has to be tried at the pace at which it works.',
+    kind: 'published', source: 'Butler and Finelli, NASA (1993)', url: 'https://ntrs.nasa.gov/api/citations/20040139817/downloads/20040139817.pdf', verified: '2026-12-29',
+    figures: { hours: { value: 10, unit: 'hours a flight' }, one: { value: 1141550, unit: 'years' }, copies: { value: 10000, unit: 'copies' }, many: { value: 114, unit: 'years' } }
+  },
+  {
+    id: 'five-empty-places',
+    topic: 'questions',
+    value: 'Five empty places in a table made the Pentium of 1994 divide wrongly, by its maker\'s count once in nine billion',
+    detail: 'K. Shirriff read the table under a microscope in 2024: sixteen places are empty, and five of them matter. One in nine billion is Intel\'s figure, for numbers taken at random; V. Pratt (1995) showed that numbers people really use can meet it far more often. Thomas Nicely saw a wrong sum in June 1994 and made it known in October. Intel had come upon it by itself that spring.',
+    kind: 'published', source: 'Shirriff (2024)', url: 'https://www.righto.com/2024/12/this-die-photo-of-pentium-shows.html', verified: '2026-12-29',
+    figures: { places: { value: 5, unit: 'places' }, once: { value: 9, unit: 'billion divisions' } }
+  },
+  {
+    id: 'proved-not-tried',
+    topic: 'questions',
+    value: 'Three mistakes got through a proof of the part of a processor that calculates, fewer than in any other part of it',
+    detail: 'R. Kaivola and others of Intel, Replacing testing with formal verification in Intel Core i7 processor execution engine validation, CAV 2009: "While not zero, this was the lowest number of bugs escaping to silicon for any cluster." About twenty years of work of one person. Its makers tell of their own work, and a proof covers only what was written down to be proved.',
+    kind: 'claim', source: 'Kaivola et al., Intel (2009)', url: 'https://link.springer.com/content/pdf/10.1007/978-3-642-02658-4_32.pdf', verified: '2026-12-29',
+    figures: { through: { value: 3, unit: 'mistakes' } }
+  },
+  {
+    id: 'code-with-a-helper',
+    topic: 'questions',
+    value: 'Of 47 people, those with an AI to help them wrote less safe code in four tasks of five, and thought their own safer',
+    detail: 'N. Perry and others, Do users write more insecure code with AI assistants?, CCS 2023: 33 with the AI and 14 without, mostly students. The fifth task did not tell. The AI was codex-davinci-002 of OpenAI, an old one now. In one of the tasks those whose answer was safe trusted the AI least.',
+    kind: 'published', source: 'Perry et al., CCS (2023)', url: 'https://arxiv.org/abs/2211.03622', verified: '2026-12-29',
+    figures: { people: { value: 47, unit: 'people' } }
+  },
+  {
+    id: 'knows-its-own',
+    topic: 'questions',
+    value: 'GPT-4 told its own summaries from others 73.5 times in 100, and gave them the better marks',
+    detail: 'A. Panickssery, S. Bowman and S. Feng, LLM evaluators recognize and favor their own generations, NeurIPS 2024: summaries of news, against those of two other models and of people; by chance it would be 50. Its liking for its own was 0.71 and 0.91 on two sets of news, where 0.5 would be none. Of the three models tried only this one clearly preferred its own without being taught to. Models of 2023.',
+    kind: 'published', source: 'Panickssery et al., NeurIPS (2024)', url: 'https://arxiv.org/abs/2404.13076', verified: '2026-12-29',
+    figures: { knows: { value: 73.5, unit: 'in 100' } }
+  },
+  {
+    id: 'copying-a-cell',
+    topic: 'questions',
+    value: 'Copying DNA gets one letter in a hundred thousand wrong; reading it over at once and one more repair leave one in a billion',
+    detail: 'B. Alberts and others, Molecular Biology of the Cell, 4th edition, table 5-1: 1 in 10⁵ for the copying itself, of these 1 in 10² gets past the reading over, and again 1 in 10² past the repair. Steps of ten, not exact: other sources end at one in ten billion. The repair works because it can tell the old strand from the new one.',
+    kind: 'published', source: 'Alberts et al., Molecular Biology of the Cell', url: 'https://www.ncbi.nlm.nih.gov/books/NBK26850', verified: '2026-12-29',
+    figures: { first: { value: 100000.0, unit: 'letters' }, read: { value: 100, unit: 'to 1' }, mended: { value: 100, unit: 'to 1' } }
+  },
+  {
+    id: 'two-memories-of-a-hand',
+    topic: 'questions',
+    value: 'What a hand learns fits two memories at once: one keeps 59% from one try to the next, the other 99.2%, and learns a tenth as much from each mistake',
+    detail: 'M. Smith, A. Ghazizadeh and R. Shadmehr, Interacting adaptive processes with different timescales underlie short-term motor learning, PLoS Biology 2006: 14 people reached for a point while a machine pushed their hand aside, about 130 times one way, then 15 times the other. Then their mistakes were hidden from them, and the first lesson came back by itself. The quick memory keeps 0.59 and learns 0.21 of each mistake, the slow one 0.992 and 0.02. Two memories are what fits what was measured; nobody has seen them. All of it lasts minutes.',
+    kind: 'published', source: 'Smith et al., PLoS Biology (2006)', url: 'https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.0040179', verified: '2026-12-29',
+    figures: { quick: { value: 0.59, unit: 'kept' }, slow: { value: 0.992, unit: 'kept' }, learns: { value: 0.21, unit: 'of each mistake' }, learnsSlow: { value: 0.02, unit: 'of each mistake' } }
+  },
+  {
+    id: 'minds-that-go-stale',
+    topic: 'questions',
+    value: 'A model whose reading had stopped a year or two before was 6 to 16% more surprised by new text than one that had read on',
+    detail: 'A. Lazaridou and others, Mind the gap: assessing temporal generalization in neural language models, 2021, table 2: perplexity on news and papers of 2018 and 2019, for a model that had read up to September 2017 and one of the same size that had read what came later. One with 60% more numbers was better, and aged just as fast. Small models, by the measure of today; and to be surprised is not yet to be wrong.',
+    kind: 'published', source: 'Lazaridou et al. (2021)', url: 'https://arxiv.org/abs/2102.01951', verified: '2026-12-29',
+    figures: { least: { value: 6, unit: '%' }, most: { value: 16, unit: '%' } }
+  },
+  {
+    id: 'first-chip-for-ai',
+    topic: 'questions',
+    value: '15 months from the start to its work in the halls',
+    detail: 'N. Jouppi and others look back on Google\'s first TPU: "much shorter than is standard for production chips. Indeed, subsequent TPUs … have multiyear design cycles." It was a simple chip, of an older kind of switch, made in a hurry on purpose.',
+    kind: 'claim', source: 'Jouppi et al., Google (2023)', url: 'https://sites.coecis.cornell.edu/isca50retrospective/files/2023/06/Jouppi_2017_In_Datacenter.pdf', verified: '2026-12-29',
+    figures: { months: { value: 15, unit: 'months' } }
+  },
+  {
+    id: 'fifty-thousand-generations',
+    topic: 'questions',
+    value: 'After 50,000 generations in a world that never changed, bacteria still got better at living in it',
+    detail: 'M. Wiser, N. Ribeck and R. Lenski, Long-term dynamics of adaptation in asexual populations, Science 342, 2013: twelve populations of E. coli, begun in 1988. Their fitness still rose by 3% between 40,000 and 50,000 generations, slower and slower, along a curve that has no ceiling and fits far better than one that has. That it goes on for ever is not known. The experiment was still running in 2025.',
+    kind: 'published', source: 'Wiser, Ribeck and Lenski, Science (2013)', url: 'https://doi.org/10.1126/science.1243357', verified: '2026-12-29',
+    figures: { kinds: { value: 12, unit: 'populations' }, generations: { value: 50000, unit: 'generations' } }
+  },
+  {
+    id: 'too-bad-to-vote',
+    topic: 'questions',
+    value: 'Where the counting is done by the same kind of part, votes of three help only while a part is wrong less than about one time in six',
+    detail: 'J. von Neumann, Probabilistic logics, sections 8 and 10, lectures of 1952, printed in 1956: "must be less than ∼16%". It holds for parts that fail each by itself. What he could prove a way for needed parts far better than that, wrong less than 0.73% of the time.',
+    kind: 'published', source: 'von Neumann (1956)', url: 'https://static.ias.edu/pitp/archive/2012files/Probabilistic_Logics.pdf', verified: '2026-12-29',
+    figures: { sixth: { value: 6, unit: 'one time in' } }
+  },
+  {
+    id: 'memory-that-is-mended',
+    topic: 'questions',
+    value: 'In a year about a third of the machines had a wrong bit that was mended, and 1.3% had one that could not be',
+    detail: 'B. Schroeder, E. Pinheiro and W.-D. Weber, DRAM errors in the wild, SIGMETRICS 2009: machines of Google, watched for two and a half years. The usual check mends any single wrong bit of a word, and only sees that there are two. Memory of the years after 2000; and a few bad pieces made most of the errors.',
+    kind: 'published', source: 'Schroeder et al., SIGMETRICS (2009)', url: 'https://www.ush.it/team/ascii/sigmetrics09.pdf', verified: '2026-12-29',
+    figures: { left: { value: 1.3, unit: '% of the machines' } }
+  },
+  {
+    id: 'forty-answers',
+    topic: 'questions',
+    value: '56.5 of 100 sums from school were right when it answered once, 74.4 when the most common of forty answers counted',
+    detail: 'X. Wang and others, Self-consistency improves chain of thought reasoning in language models, 2022: PaLM with 540 billion numbers on the sums of GSM8K; the one answer is the one it thought likeliest. The more of the answers agreed, the more often they were right. Most of the gain came with the first five to ten. An old model now.',
+    kind: 'published', source: 'Wang et al., ICLR (2023)', url: 'https://arxiv.org/abs/2203.11171', verified: '2026-12-29',
+    figures: { once: { value: 56.5, unit: 'in 100' }, often: { value: 74.4, unit: 'in 100' }, times: { value: 40, unit: 'answers' } }
+  },
+  {
+    id: 'contacts-that-fail',
+    topic: 'questions',
+    value: 'In the cortex of a rat one contact lets a pulse through 47 times in 100, and two cells joined by several of them miss each other 25 times in 100',
+    detail: 'Quantal analysis reveals a functional correlation, Journal of Neuroscience 2010, layers 2 and 3: the chance of one place to let go is 0.47 on average, from 0.12 to 0.91; a whole connection fails 0.25 of the time, among 137. Measured in slices, and it changes with the salts around them and from pulse to pulse.',
+    kind: 'published', source: 'Hardingham et al., Journal of Neuroscience (2010)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2825095', verified: '2026-12-29',
+    figures: { one: { value: 0.47, unit: 'let through' }, fails: { value: 0.25, unit: 'missed' } }
+  },
+  {
+    id: 'wrong-together',
+    topic: 'questions',
+    value: '27 programs for one task, written apart, failed two or more at a time in 1,255 of a million tests, where chance would have it about 126 times',
+    detail: 'J. Knight and N. Leveson, An experimental evaluation of the assumption of independence in multiversion programming, IEEE Transactions on Software Engineering, 1986. Written by students of two universities. The 126 is our own sum from their table of how often each failed. In the study behind this link the same two found that three of them voting still failed about ten times less than one.',
+    kind: 'published', source: 'Knight and Leveson (1986)', url: 'https://ntrs.nasa.gov/api/citations/19870002808/downloads/19870002808.pdf', verified: '2026-12-29',
+    figures: { programs: { value: 27, unit: 'programs' }, together: { value: 1255, unit: 'of a million tests' }, chance: { value: 126, unit: 'of a million tests', kind: 'estimate' }, less: { value: 10, unit: 'times less' } }
+  },
+  {
+    id: 'the-first-line',
+    topic: 'questions',
+    value: 'From chips of up to about 60 parts he foresaw 65,000 on one by 1975',
+    detail: 'G. Moore, Cramming more components onto integrated circuits, Electronics 38, 1965: "a factor of two per year", for the number of parts at which one part is cheapest, and "65,000" by 1975. His figure had five points, as IEEE Spectrum counts them. In 1975 he expected that it would slow to a doubling every two years by the end of the decade.',
+    kind: 'published', source: 'Moore (1965)', url: 'https://www.cs.cmu.edu/~18742/papers/Moore1965.pdf', verified: '2026-12-29',
+    figures: { points: { value: 5, unit: 'points' }, parts: { value: 65000, unit: 'parts' } }
+  },
+  {
+    id: 'the-plan-was-printed',
+    topic: 'questions',
+    value: 'From the 1990s to 2016 the next steps stood in a printed plan',
+    detail: 'M. Waldrop, The chips are down for Moore\'s law, Nature 530, 2016: the roadmap of the makers "converted Moore\'s law from an empirical observation into a self-fulfilling prophecy". First for the United States, from 1998 for the world; the last came out in July 2016. The law had held for some 25 years before there was a plan.',
+    kind: 'reported', source: 'Waldrop, Nature (2016)', url: 'https://www.nature.com/news/the-chips-are-down-for-moore-s-law-1.19338', verified: '2026-12-29',
+    figures: {  }
+  },
+  {
+    id: 'ideas-get-dearer',
+    topic: 'questions',
+    value: '18 times as many researchers in 2014 as in the early 1970s',
+    detail: 'N. Bloom, C. Jones, J. Van Reenen and M. Webb, Are ideas getting harder to find?, American Economic Review 2020. Researchers are what is spent on research, divided by what one earns. Between 8 and 26 times, depending on which makers are counted.',
+    kind: 'published', source: 'Bloom et al., American Economic Review (2020)', url: 'https://web.stanford.edu/~chadj/IdeaPF.pdf', verified: '2026-12-29',
+    figures: { times: { value: 18, unit: 'times as many' } }
+  },
+  {
+    id: 'doubling-in-ai',
+    topic: 'questions',
+    value: 'What goes into training the largest language models has doubled every 5.2 months since 2020, and their cost grew 3.5 times a year',
+    detail: 'Epoch AI, trends, as they stood in late 2026: 5 times a year, between 4 and 6; cost between 2.8 and 4.4. Many of the figures behind it are estimates, for the makers do not publish them. What a chip gives for a dollar doubled about every two years (2.1, chips for AI, their study of 2023). The rest is more chips, longer runs and more money.',
+    kind: 'estimate', source: 'Epoch AI (2026)', url: 'https://epoch.ai/trends', verified: '2026-12-29',
+    figures: { months: { value: 5.2, unit: 'months' }, cost: { value: 3.5, unit: 'times a year' }, dollar: { value: 2.1, unit: 'years' } }
+  },
+  {
+    id: 'which-lines-hold',
+    topic: 'questions',
+    value: 'Of six rules, tried on 62 things, two did best: cheaper with each doubling of all that was made, and close behind it, cheaper by the year',
+    detail: 'B. Nagy, J. D. Farmer, Q. Bui and J. Trancik, Statistical basis for predicting technological progress, PLoS ONE 2013: "Wright\'s law produces the best forecasts, but Moore\'s law is not far behind." They stood in the past of each thing and foretold what came. Chosen by what figures there were; things that failed are seldom among them.',
+    kind: 'published', source: 'Nagy et al., PLoS ONE (2013)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3585312', verified: '2026-12-29',
+    figures: { things: { value: 62, unit: 'things' } }
+  },
+  {
+    id: 'price-of-a-genome',
+    topic: 'questions',
+    value: '$7.15 million in October 2007, $343,000 in October 2008',
+    detail: 'National Human Genome Research Institute, DNA sequencing costs: "the sudden and profound out-pacing of Moore\'s Law beginning in January 2008". Until then it had kept near that line. What broke it was another way of reading. From 2008 on it means reading against a genome that is known; it is not what a patient pays.',
+    kind: 'published', source: 'National Human Genome Research Institute', url: 'https://www.genome.gov/about-genomics/fact-sheets/DNA-Sequencing-Costs-Data', verified: '2026-12-29',
+    figures: { before: { value: 7150000, unit: '$' }, after: { value: 343000, unit: '$' } }
+  },
+  {
+    id: 'largest-on-land',
+    topic: 'questions',
+    value: 'After the dinosaurs the largest mammals on land grew until about 40 million years ago, and hardly at all since',
+    detail: 'F. Smith and others, The evolution of maximum body size of terrestrial mammals, Science 330, 2010, from its summary: it "leveled off after 40 million years ago and thereafter remained approximately constant". The dinosaurs were gone 66 million years ago. The authors think that room and warmth set the limit. It is the largest animal of its time, not the usual one.',
+    kind: 'published', source: 'Smith et al., Science (2010)', url: 'https://doi.org/10.1126/science.1194830', verified: '2026-12-29',
+    figures: { begins: { value: 66, unit: 'million years ago' }, flat: { value: 40, unit: 'million years' } }
+  },
+  {
+    id: 'eighty-cores-unlike',
+    topic: 'questions',
+    value: 'On one chip with 80 cores, all drawn alike, the fastest was 28% faster than the slowest at 1.2 V, and 62% at 0.8 V',
+    detail: 'A test chip of Intel at 65 nm, as told by people of Intel Labs and others in a review of circuits near the lowest voltage, 2021: "a frequency spread of 28% at 1.2 V versus 62% at 0.8 V between the fastest and slowest cores on the die". Another paper reads 59% from the same chip. One chip, and whole cores, each of very many switches.',
+    kind: 'reported', source: 'IEEE Transactions on VLSI Systems (2021)', url: 'https://people.ece.umn.edu/groups/VLSIresearch/papers/2021/TVLSI21_NTV.pdf', verified: '2026-12-29',
+    figures: { cores: { value: 80, unit: 'cores' }, high: { value: 28, unit: '% faster' }, low: { value: 62, unit: '% faster' } }
+  },
+  {
+    id: 'built-to-break-off',
+    topic: 'questions',
+    value: 'About 78% of the breaks were put down to the machines, and people had to step in three times',
+    detail: 'The Llama 3 herd of models, Meta 2024, section 3.3.4: 54 days on up to 16,384 chips, 419 breaks that nobody had planned; more than 90% of the time was used all the same. Machines here means what was found or thought to be at fault, with their unplanned repairs. That it was about every three hours is our own sum.',
+    kind: 'reported', source: 'Meta (2024)', url: 'https://arxiv.org/abs/2407.21783', verified: '2026-12-29',
+    figures: { machines: { value: 78, unit: '%' }, helped: { value: 3, unit: 'times' } }
+  },
+  {
+    id: 'bridge-that-twisted',
+    topic: 'questions',
+    value: 'The bridge over the Tacoma Narrows was opened on 1 July 1940 and fell on 7 November, in a wind of 42 miles an hour',
+    detail: 'Washington State Department of Transportation. It was made for a steady wind far stronger than that, 100 or 120 miles an hour, as sources have it. The wind had been reckoned as a push from the side that stays the same; that the deck could twist and be twisted further by the wind it met had not. It had stood in stronger gusts before.',
+    kind: 'reported', source: 'Washington State Department of Transportation', url: 'https://wsdot.wa.gov/TNBhistory/creating.htm', verified: '2026-12-29',
+    figures: { wind: { value: 42, unit: 'miles an hour' } }
+  },
+  {
+    id: 'many-ways-to-a-rhythm',
+    topic: 'questions',
+    value: 'Of 20 million versions of a circuit of three nerve cells, one in five kept about the right rhythm, and one in 45 matched it in everything that was measured',
+    detail: 'A. Prinz, D. Bucher and E. Marder, Similar network activity from disparate circuit parameters, Nature Neuroscience 2004: worked out, for the circuit that moves the stomach of a lobster; 20,250,000 versions, 4,047,375 and 452,516 of them. How unlike the parts are in living animals, two to six times, is from Marder in PNAS 2011. A simple model of a small circuit, not of a brain.',
+    kind: 'simulated', source: 'Marder, PNAS (2011)', url: 'https://www.pnas.org/doi/10.1073/pnas.1010674108', verified: '2026-12-29',
+    figures: { all: { value: 20250000, unit: 'versions' }, rhythm: { value: 4047375, unit: 'versions' }, least: { value: 2, unit: 'times' }, most: { value: 6, unit: 'times', kind: 'published' } }
+  },
+  {
     id: 'bag-of-coffee',
     topic: 'questions',
     value: 'raw eggs and steel springs, with no feedback from any sense',
@@ -1226,7 +1474,7 @@ export const FACTS = [
     value: 'All data centres of the world took 485 TWh in 2025, and are projected to take 950 TWh in 2030',
     detail: "The International Energy Agency, Key Questions on Energy and AI, executive summary. All data centres, whatever they do; those made for AI grew by half in 2025, all of them by 17%. 2030 is a projection. The same page: the energy for one task of AI has fallen to a tenth or less each year in recent years, by better programs and better chips.",
     kind: 'reported', source: 'International Energy Agency (2026)', published: '2026-04-16', url: 'https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary', verified: '2026-12-25',
-    figures: { took: { value: 485, unit: 'TWh' }, year: { value: 2025, unit: 'year' }, will: { value: 950, unit: 'TWh', kind: 'estimate', note: 'a projection' }, then: { value: 2030, unit: 'year' } }
+    figures: { took: { value: 485, unit: 'TWh' }, grew: { value: 17, unit: '% more than the year before' }, year: { value: 2025, unit: 'year' }, will: { value: 950, unit: 'TWh', kind: 'estimate', note: 'a projection' }, then: { value: 2030, unit: 'year' } }
   }
 ];
 

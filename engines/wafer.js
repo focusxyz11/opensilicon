@@ -6,8 +6,8 @@
 
 import { mulberry } from './copies.js';
 
-const N = 14, MEAN = 0.845, SPREAD = 0.045, SLOW = 0.1, RIM = 0.94, HELPS = 0.7;
-export const WAFERS = 3, FASTER = 1.15;   // what is asked: this much faster than it was drawn for
+const N = 14, MEAN = 0.845, SPREAD = 0.045, SLOW = 0.1, RIM = 0.94;
+export const WAFERS = 3, HELPS = 0.7, FASTER = 1.15;   // what is asked: this much faster than it was drawn for
 const SHAPES = [(x, y) => (x * x + y * y) ** 1.6, (x, y) => ((x * 0.8 + y * 0.6 + 1) / 2) ** 3, (x, y) => Math.exp(-(((Math.hypot(x, y) - 0.5) / 0.16) ** 2)) * 0.8];
 const kept = new Map();
 export function copiesOf(k) {
