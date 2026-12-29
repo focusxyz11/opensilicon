@@ -18,6 +18,8 @@ import { FITS } from '../engines/today.js';
 import exhaust from '../engines/exhaust.js';
 import { LIGHT } from '../engines/rebound.js';
 import foresee, { FIRST, LAST, middleAt } from '../engines/foresee.js';
+
+import { asInput, atLeast, default as vote, PLAIN } from '../engines/vote.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
 
@@ -75,7 +77,7 @@ test('Trust: far more is tried and there is far more to try, what is lit is what
   /* the scenes themselves, with nothing to draw on: what is put is counted */
   const count = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, construct: () => any }); const set = scene({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, many: () => { const m = { size: [], put: (i, p, w) => { m.size[i] = w[0]; }, done: (n = m.size.length) => { m.size.length = n; } }; made.push(m); return m; } }); return u => { set(u, 0, 60); return made.map(m => m.size); }; };
   const block = count(hand), plate = count(chip), share = (bits, machines) => runEngine(exhaust, { bits, machines }).values.day;
-  for (const [u, bits, machines] of [[0, 26, 1], [1 / 3, 29, 100], [1, 35, 1e6]]) { const [, lit] = block(u), now = share(bits, machines); assert.ok(Math.abs(lit.length - 729 * now) <= 0.5 && now < 0.1, `block ${u}`); }
+  for (const [u, bits, machines] of [[0, 25, 1], [0.5, 31, Math.round(1e6 ** (6 / 11))], [1, 36, 1e6]]) { const [, lit] = block(u), now = share(bits, machines); assert.ok(Math.abs(lit.length - 729 * now) <= 0.5 && now < 0.1, `block ${u}`); }
   for (const u of at) { const [dark, lit] = plate(u), now = share(35, 1e4 + 99e4 * u); assert.ok(Math.abs(lit.reduce((s, w) => s + w, 0) / dark[0] / 484 - now) < 1e-4 && now < 0.1, `plate ${u}`); }
 });
 
@@ -96,6 +98,19 @@ test('Moore: a step for every two years up to the last chips known, each one hig
   const line = runEngine(foresee, { now: LAST, from: FIRST, which: 0 }).at, { top } = built[0]; blue.forEach((s, i) => { const year = 2023 + 2 * i; assert.ok(Math.abs((s.top - top) / tall * Math.log2(works.hand(1).switches) - Math.log2(line(year)) + middleAt(0, FIRST)) < 1e-9, `${year}`); assert.ok(s.top > (blue[i - 1] ?? built.at(-1)).top); });
   let before = 0; const plates = put(chip); for (let k = 0; k <= 4; k++) { const { switches, ticks } = works.chip(k / 4), pieces = plates(k / 4)[0], last = pieces.slice(before); before = pieces.length; assert.ok(Math.abs(switches / up(0, 2005, 2005 + 4 * k) - 1) < 1e-9 && Math.abs(ticks / up(1, 2005, 2005 + 4 * k) - 1) < 1e-9); assert.equal(last.length, Math.round(switches)); for (const p of last) assert.ok(Math.abs(p.size[1] / pieces[0].size[1] - ticks) < 1e-9, `as high as its clock is quick, ${k}`); }
   assert.ok(works.chip(1).switches > 200 && works.chip(1).ticks < 1.3);
+
+test('Whole: far steadier than a leg, then no better, then worse; a word is lost about as the square of the bits; and as many of the hundred tries are red as the engine says, soon after the hand has moved', () => {
+  const { works, hand, chip } = CARDS.whole, at = [0, 0.25, 0.5, 0.75, 1], down = at.map(u => works.hand(u).down), c = at.map(works.chip);
+  /* a leg that is broken for good, in the question's own engine, with one that counts and is never wrong */
+  down.forEach((d, k) => { const { whole } = runEngine(vote, { part: PLAIN, ...asInput(Array(7).fill(0), [...Array(k).keys()]) }).values, missed = PLAIN * 0.12; assert.ok(Math.abs((whole - missed) / (1 - 2 * missed) - d * PLAIN) < 1e-9, `${k} gone`); });
+  assert.ok(down[0] < 0.05 && down[1] < 0.2 && down[2] > 0.7 && down[2] < 1 && down[3] > 3 && Math.abs(down[4] - 10) < 1e-9); assert.deepEqual(c[0], { flips: 1, lost: 1 });
+  for (let i = 1; i < 5; i++) assert.ok(c[i].flips > c[i - 1].flips && c[i].lost > c[i - 1].lost && c[i].lost > c[i].flips ** 1.7 && c[i].lost < c[i].flips ** 2, `${i}`);
+  /* the scenes themselves, with nothing to draw on: a mark that stands up is a try that went wrong */
+  const scene = make => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = make({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, blend: () => '', many: (_, m, n) => { const e = { n, high: [], put: (i, p, s) => { e.high[i] = s[1]; }, done: () => {} }; made.push(e); return e; } }); return { set, red: () => made.find(e => e.n === 100).high.filter(y => y > 1).length }; };
+  for (const [make, says] of [[hand, u => works.hand(u).down * PLAIN], [chip, u => works.chip(u).lost * atLeast(2, 12, 1 / 200)]]) {
+    const still = scene(make), moved = scene(make); moved.set(0, 0, 0); for (const u of at) { still.set(u, 0, 0); assert.equal(still.red(), Math.round(100 * says(u)), `${u}`); }
+    for (const u of [1, 0, 0.5]) { for (let k = 0; k < 72; k++) moved.set(u, 0, 1 / 60); assert.equal(moved.red(), Math.round(100 * says(u)), `after 1.2 s, ${u}`); }
+  }
 });
 
 test('where the machines stand on a question: worked out by the law of the stack, each pays somewhere, and each leads to a place', () => {
