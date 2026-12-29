@@ -284,6 +284,12 @@ export default {
     chip: 'A chip touches nothing. The world reaches it as numbers, and fetching one costs more energy than working with it.',
     ai: 'A model can describe a knot. To tie one, a robot has to feel the string give.',
     beyond: 'In 2010 a soft bag of ground coffee was pressed onto a raw egg. With its air sucked out it went stiff, and lifted the egg.',
+    more: {
+      hard: 'Tell ten fingers to close round an uneven stone as if it were round. Worked out here, with stiff fingers {hard} press too hard and {misses} does not reach it. They carry {stiff}% of its weight. With soft ones every finger touches, none presses too hard, and it is {soft}%. The plan was the same, and just as wrong. So who made up for it?',
+      chip: 'Count the lines that come in from outside. The palm side of one hand has about {touch} nerve fibres for touch alone. Look at the edge of the Chip: {wires} wires come in there, from its memory. What it knows of a stone, somebody else has felt.',
+      ai: 'In 2026 a robot arm was taught to get a pen out of a bag that one cannot see into. With cameras alone it managed {seen} times in {tries}. With a simple sense of touch in its fingers as well, it was {felt}. Where it only had to put a block in a box, touch made no difference.',
+      beyond: 'The bag does not know what an egg is. It takes on the shape, and keeps it. Could a whole machine be built of such matter, that feels, remembers and learns in what it is made of?\nPut the question to walking. In 2005 there was a machine whose legs swing by themselves. Only its ankles push. For its weight and its way it needed as much energy as a person. A robot that steers every joint needed about {times} times as much, but it could also climb stairs.\nPut it to an octopus. Of its {cells} million nerve cells, about {arms} million are in the arms. An arm cut off from the brain still stretches out almost as usual. Where does its mind end?'
+    },
     open: 'If a soft hand needs less thought, did the thought go away, or did it move into the hand?',
     guess: 'The stone, the fruit, the fingers and their limits, and how much one of them can carry.'
   },

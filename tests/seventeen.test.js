@@ -19,6 +19,8 @@ import { FITS } from '../engines/today.js';
 import exhaust from '../engines/exhaust.js';
 import { LIGHT } from '../engines/rebound.js';
 import wafer from '../engines/wafer.js';
+import grip, { FINGERS as TEN } from '../engines/grip.js';
+import pull, { FINGERS, HIGH, LINKS, MOST, pointsOf, stoneAt, WIDE } from '../engines/pull.js';
 import foresee, { FIRST, LAST, middleAt } from '../engines/foresee.js';
 import { asInput, atLeast, default as vote, PLAIN } from '../engines/vote.js';
 import { serve } from './serve.mjs';
@@ -117,6 +119,25 @@ test('Moore: a step for every two years up to the last chips known, each one hig
   const line = runEngine(foresee, { now: LAST, from: FIRST, which: 0 }).at, { top } = built[0]; blue.forEach((s, i) => { const year = 2023 + 2 * i; assert.ok(Math.abs((s.top - top) / tall * Math.log2(works.hand(1).switches) - Math.log2(line(year)) + middleAt(0, FIRST)) < 1e-9, `${year}`); assert.ok(s.top > (blue[i - 1] ?? built.at(-1)).top); });
   let before = 0; const plates = put(chip); for (let k = 0; k <= 4; k++) { const { switches, ticks } = works.chip(k / 4), pieces = plates(k / 4)[0], last = pieces.slice(before); before = pieces.length; assert.ok(Math.abs(switches / up(0, 2005, 2005 + 4 * k) - 1) < 1e-9 && Math.abs(ticks / up(1, 2005, 2005 + 4 * k) - 1) < 1e-9); assert.equal(last.length, Math.round(switches)); for (const p of last) assert.ok(Math.abs(p.size[1] / pieces[0].size[1] - ticks) < 1e-9, `as high as its clock is quick, ${k}`); }
   assert.ok(works.chip(1).switches > 200 && works.chip(1).ticks < 1.3);
+});
+
+test('Body: one string bends every joint alike until it meets the stone, and none goes into it; what is pulled more is carried; the hand in the picture lies as the engine says, and the stone rises when it is carried', () => {
+  const { works, hand, look } = CARDS.body, run = s => runEngine(pull, { pull: s }), at = [...Array(21)].map((_, i) => i / 20), carries = at.map(u => works.hand(u).carries), last = run(MOST).fingers;
+  assert.equal(carries[0], 0); assert.ok(carries.every((c, i) => !i || c >= carries[i - 1] - 1e-9), `${carries}`); assert.ok(works.hand(0.3).carries < 1 && works.hand(0.78).carries > 1 && works.hand(look.show).carries > 2);
+  for (const u of at) run(MOST * u).fingers.forEach(({ bent, points, a }, k) => {
+    bent.forEach((b, j) => assert.ok(Math.abs(b - Math.min(MOST * u, last[k].bent[j])) < 1e-9, 'as much as is pulled, or as far as it was stopped'));
+    /* no point of a finger lies in the stone */
+    for (let l = 0; l < LINKS; l++) for (let n = 1; n <= 12; n++) { const [r, y] = [0, 1].map(m => points[l][m] + (points[l + 1][m] - points[l][m]) * n / 12), v = [r * Math.cos(a) / WIDE, y / HIGH, r * Math.sin(a)], far = Math.hypot(...v); assert.ok(far > stoneAt(...v.map(c => c / far)), `${u} ${k} ${l}`); }
+    pointsOf(bent).forEach((p, j) => assert.deepEqual(p, points[j]));
+  });
+  assert.ok(new Set(last.map(f => f.bent.map(b => b.toFixed(2)).join())).size === FINGERS && run(MOST).values.touch >= FINGERS, 'no two fingers alike, and all of them touch');
+  /* the scene itself, with nothing to draw on: where the fingers and the stone are */
+  const made = [], groups = [], node = () => ({ position: { x: 0, y: 0, z: 0, set() {} }, rotation: {}, scale: {} }), any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'count' ? 0 : any), set: () => true, apply: () => any, construct: () => any }), stones = [];
+  const set = hand({ T: any, ink: '', group: () => { const g = node(); groups.push(g); return g; }, mat: () => any, mesh: () => { const m = node(); stones.push(m); return m; }, many: () => { const m = []; made.push(m); return { put: (i, p) => { m[i] = p; }, rod: (i, a, b) => { m[i] = [a, b]; }, done() {} }; } });
+  for (const u of at) { set(u, 0, 0); const [stone] = stones, [, palm] = groups, [skin] = made, { values, fingers } = run(MOST * u); assert.equal(stone.position.y, palm.position.y, 'it goes with the hand'); assert.equal(stone.position.y > 8.6 + 1e-9, values.carries > 1, `${u}`); assert.equal(skin.length, FINGERS * LINKS * 9);
+    fingers.forEach(({ points, a }, k) => points.slice(1).forEach(([r, y], l) => { const q = skin[(k * LINKS + l) * 9 + 8], [r0, y0] = points[l], t = 8.5 / 9; assert.ok(Math.abs(q[0] / 8.2 - Math.cos(a) * (r0 + (r - r0) * t)) < 1e-9 && Math.abs(q[1] / 8.2 - y0 - (y - y0) * t) < 1e-9); })); }
+  /* and what its words say of ten fingers, in the question's own engine */
+  const same = soft => runEngine(grip, { soft, squeeze: 0.24 }), [stiff, soft] = [0.025, 0.1].map(same); assert.equal(TEN, 10); assert.ok(stiff.values.hard === 5 && stiff.values.carried < 0.6 && soft.fingers.every(f => f.is === 'holds') && soft.values.carried > 1);
 });
 
 test('Whole: far steadier than a leg, then no better, then worse; a word is lost about as the square of the bits; and as many of the hundred tries are red as the engine says, soon after the hand has moved', () => {

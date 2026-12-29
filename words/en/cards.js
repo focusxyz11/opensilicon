@@ -22,8 +22,9 @@ export default {
     chip: 'Matter, taught to add', ai: 'Will it ever stop?', beyond: 'One small rule, followed on'
   },
   body: {
-    do: 'Close the hand', low: 'A stone, and soft fingers.', mid: 'Nobody told each finger where to go.', high: 'It holds. Where was that worked out?',
-    chip: 'It touches nothing', ai: 'To tie it, feel it give', beyond: 'A bag of coffee lifts an egg'
+    do: 'Pull the string', low: 'One string runs through fifteen joints.', mid: 'Each joint bends until it meets the stone.', high: 'It holds. Where was that worked out?',
+    chip: 'It touches nothing', ai: 'To tie it, feel it give', beyond: 'A bag of coffee lifts an egg',
+    reads: { carries: 'the weight of the stone' }, against: { hand: 'held by one string' }, guess: 'The hand, the stone and its weight, the springs in the joints, and how soon a finger slips. And that the stone stays in the middle of the hand.'
   },
   emergence: {
     do: 'Let them see each other', low: 'Each goes its own way.', mid: 'Each looks at the ones beside it.', high: 'None of them knows this shape.',

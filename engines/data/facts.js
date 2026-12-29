@@ -1399,6 +1399,45 @@ export const FACTS = [
     figures: { begins: { value: 66, unit: 'million years ago' }, flat: { value: 40, unit: 'million years' } }
   },
   {
+    id: 'touch-in-a-hand',
+    topic: 'questions',
+    value: 'About 17,000 nerve fibres for touch in the skin of the palm side of one hand',
+    detail: 'R. S. Johansson and A. B. Vallbo, Tactile sensibility in the human hand, 1979: 334 fibres listened to one by one in people who were awake, and from how close they lay and from a count of the fibres in the nerve at the wrist, 17,023 in all. An estimate, for young adults; the fingertips have about four times as many on a square centimetre as the palm. Heat and pain have fibres of their own.',
+    kind: 'peer', source: 'Johansson and Vallbo, J Physiol (1979)', url: 'https://www.sci.utah.edu/~wolters/LiteraturZurVorlesung/Literatur/G%3A_Applications/SEPSEF/JohanssonVallbo_JPhysiol_1979.pdf', verified: '2026-12-29',
+    figures: { fibres: { value: 17000, unit: 'nerve fibres' } }
+  },
+  {
+    id: 'a-pen-in-a-bag',
+    topic: 'questions',
+    value: 'A robot arm got a pen out of a bag it cannot see into 13 times in 60 with cameras alone, and 49 times with a simple sense of touch as well',
+    detail: 'Tactile sensors are an effective substitute for wrist cameras in contact-rich or occluded manipulation, November 2026, table 1: one arm, taught by the same 203 tries that people had steered. The cameras look on from outside. With one more on its wrist, and no touch, it was 30 in 60. One robot, one kind of sensor and one round of learning; putting a hard block in a box, with that camera on, it was 15 in 25 with touch and without.',
+    kind: 'published', source: 'Tactile sensors as a substitute for wrist cameras, arXiv (2026)', published: '2026-11-07', url: 'https://arxiv.org/abs/2611.10490', verified: '2026-12-29',
+    figures: { tries: { value: 60, unit: 'tries' }, seen: { value: 13, unit: 'times' }, felt: { value: 49, unit: 'times' }, wrist: { value: 30, unit: 'times' } }
+  },
+  {
+    id: 'legs-that-swing',
+    topic: 'questions',
+    value: 'A machine whose legs swing by themselves needs as much energy to walk as a person for its weight and way, 0.2; a robot that steers every joint about 3.2',
+    detail: 'S. Collins, A. Ruina, R. Tedrake and M. Wisse, Efficient bipedal robots based on passive-dynamic walkers: energy used, over weight times distance. The Cornell machine, 13 kg, took 11 W with all its electronics; its hip has no motor, only its ankles push off, and all it feels is that a foot meets the ground. For Asimo of Honda it is their own estimate, from its battery. The machine can only walk straight ahead, and Asimo climbs stairs.',
+    kind: 'published', source: 'Collins et al., Science (2005)', url: 'http://ruina.tam.cornell.edu/research/topics/locomotion_and_robotics/efficient_bipedal_robots/efficient_bipedal_robots.pdf', verified: '2026-12-29',
+    figures: { swings: { value: 0.2, unit: 'of its weight times the way' }, person: { value: 0.2, unit: 'of their weight times the way' }, steered: { value: 3.2, unit: 'of its weight times the way', kind: 'estimate' } }
+  },
+  {
+    id: 'cells-of-an-octopus',
+    topic: 'questions',
+    value: 'Of about 500 million nerve cells in an octopus, 300 million are in its arms',
+    detail: 'J. Z. Young, The number and sizes of nerve cells in Octopus, 1963, by its summary: "about 500 million nerve cells altogether, of which 300 million are in the ganglia within the arms". Others who build on this count say two thirds. An old count, of one kind of octopus.',
+    kind: 'peer', source: 'Young, Proc Zool Soc London (1963)', url: 'https://zslpublications.onlinelibrary.wiley.com/doi/10.1111/j.1469-7998.1963.tb01862.x', verified: '2026-12-29',
+    figures: { all: { value: 500, unit: 'million nerve cells' }, arms: { value: 300, unit: 'million nerve cells' } }
+  },
+  {
+    id: 'an-arm-by-itself',
+    topic: 'questions',
+    value: 'An arm of an octopus stretches out in almost the usual way when it is cut off from the brain',
+    detail: 'G. Sumbre and others, Control of octopus arm extension by a peripheral motor program, 2001, by its summary: touched or given a small current, arms whose connection with the brain had been cut stretched out in a way "almost identical to normal behavior". So how it is done lies in the arm; what for does not.',
+    kind: 'peer', source: 'Sumbre et al., Science (2001)', url: 'https://www.science.org/doi/10.1126/science.1060976', verified: '2026-12-29'
+  },
+  {
     id: 'eighty-cores-unlike',
     topic: 'questions',
     value: 'On one chip with 80 cores, all drawn alike, the fastest was 28% faster than the slowest at 1.2 V, and 62% at 0.8 V',
