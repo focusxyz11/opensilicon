@@ -8,7 +8,7 @@
      guess    what of this is our guess
    [[words|key]] ties words to another thing of this place, and leads there. Under 80 words in all. */
 const cooler = {
-  is: 'Metal fins on a plate. [[The chip|package]] is no larger than a stamp; the fins give the air a surface many times that.',
+  is: 'Metal fins on a plate. They give the air a surface many times that of [[the chip|package]].',
   size: 'With the board under it, {boardHigh} tall.',
   now: 'It carries off {carried}.',
   without: 'The silicon alone goes from {atWork}, warm at work, to too hot in {lasts}.',
@@ -26,8 +26,8 @@ export default {
     guess: 'How warm it is at each place here. Known is only how it leaves the box.'
   },
   chip: {
-    is: 'One piece of silicon. All that goes in as power comes out again as heat, and goes up into [[the cooler|cooler]].',
-    size: '{chipThick} thick, and no larger than a stamp.',
+    is: 'One piece of silicon. Its heat goes up into [[the cooler|cooler]].',
+    size: '{chipThick} thick.',
     now: 'With its memory it draws {eachPower}.',
     without: 'No heat, and no words.',
     try: 'Ask for more answers, and count what comes.'

@@ -11,10 +11,10 @@ export default {
       name: 'The road between',
       lead: 'One chip, its memory beside it, and one road between.',
       body: [
-        'Think of a block in a city: workshops, tall warehouses beside them, a road between, so that nothing comes from far. Here [[the chip|chip]] does the work, and [[the memory|memory]] is the warehouse, for the chip has hardly any room.',
-        'For every word, all the mind\'s numbers cross [[the road|road]], and shorter numbers cross sooner. It carries {road}, and reading takes {wait} of every hundred moments. The rest is for the sums and the chip\'s other work, so {busy} of its adders are at work. Blue ones work, grey ones wait.',
+        'Think of a town: workshops, tall warehouses beside them, a road between, so that nothing comes from far. Here [[the chip|chip]] does the work, and [[the memory|memory]] is the warehouse, for the chip has hardly any room.',
+        'For every word, all the mind\'s numbers cross [[the road|road]]. It carries {road}, and reading takes {wait} of every hundred moments. The rest is for the sums and the chip\'s other work, so {busy} of its adders are at work. Blue ones work, grey ones wait.',
         'One way out is used every day. Write many answers at once, and what crosses serves them all. But what each has said has to be kept beside the mind, and only {fits} answers fit. Now, with {answers}, that makes {allNow} words a second.',
-        'The other way out is a wider road. Its wires run side by side, and when they fill the edge of the chip, the next ones need a layer of their own. In ten years the sums such a chip can do grew {sumsGrew} times, and the road {roadGrew} times.'
+        'The other way out is a wider road. Its wires run side by side, and when they fill the edge of the chip, the next ones need a layer of their own: now there are {roadLayers}. In ten years the sums such a chip can do grew {sumsGrew} times, and the road {roadGrew} times.'
       ],
       turn: 'Pull the road, now {road}, until reading takes just half of the time. How wide is it then, and what takes the other half?',
       asks: [
@@ -27,11 +27,11 @@ export default {
     },
     real: {
       name: 'Hardly anything between',
-      lead: 'Chip and memory almost touch. The road runs underneath. Lift a stack off.',
+      lead: 'The road runs under chip and memory. Lift a stack off.',
       body: [
-        'This is the thing itself, {packSide} wide. In the middle lies [[the chip|chip]], on its face. Of six places at its sides, five can hold [[memory]], a stack of {each} each. The sixth holds [[a blank|blank]], plain silicon that only supports the rest.',
+        'This is the thing itself, {packSide} wide. In the middle lies [[the chip|chip]]. Of six places at its sides, five can hold [[memory]], a stack of {each} each. The sixth holds [[a blank|blank]], plain silicon that only supports the rest.',
         'Why so close? Because every step a number travels takes time and power. Here the gap is about {apart}, and [[the road|road]] crosses it from below, inside [[a sheet of silicon|silicon]] {under} thin.',
-        'Each stack has its own part of the road, {lanes} wires today, so one less costs room and road: with {stacks} it is {holds} and {roadLeft}, and {stays}. The wires take {ofEdge} of a stack\'s {stackSide} of edge. When that is full, more layers go under the first two: now there are {roadLayers}.'
+        'Each stack has its own part of the road, {lanes} wires today, so one less costs room and road: with {stacks} it is {holds} and {roadLeft}, and {stays}.'
       ],
       turn: 'Take memory off, now {stacks}, one at a time. With how few can the machine still write?',
       asks: [
