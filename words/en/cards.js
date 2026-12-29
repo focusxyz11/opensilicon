@@ -23,8 +23,9 @@ export default {
     reads: { long: 'as long so far', ticks: 'as long', cells: 'the cells' }, against: { hand: 'against a chip, which adds far larger numbers', chip: 'against one gate alone', beyond: 'against the one it began with' }, guess: 'That a stone takes as long from the first push on, and that a digit holds nothing up. The digits of the answer are put up beforehand, as if nothing were carried; the stones do the carrying. All gates are taken to be equally quick.'
   },
   body: {
-    do: 'Close the hand', low: 'A stone, and soft fingers.', mid: 'Nobody told each finger where to go.', high: 'It holds. Where was that worked out?',
-    chip: 'It touches nothing', ai: 'To tie it, feel it give', beyond: 'A bag of coffee lifts an egg'
+    do: 'Pull the string', low: 'One string runs through fifteen joints.', mid: 'Each joint bends until it meets the stone.', high: 'It holds. Where was that worked out?',
+    chip: 'It touches nothing', ai: 'To tie it, feel it give', beyond: 'A bag of coffee lifts an egg',
+    reads: { carries: 'the weight of the stone' }, against: { hand: 'held by one string' }, guess: 'The hand, the stone and its weight, the springs in the joints, and how soon a finger slips. And that the stone stays in the middle of the hand.'
   },
   emergence: {
     do: 'Let them see each other', low: 'Each goes its own way.', mid: 'Each looks at the ones beside it.', high: 'None of them knows this shape.',
