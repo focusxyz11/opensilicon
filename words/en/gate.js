@@ -3,7 +3,7 @@ export default {
   rail: 'Gate',
   line: 'a few switches that decide',
   takes: { much: '{addGates} gates', of: 'to add two numbers' },
-  changed: { much: '{addGates} gates', of: 'from sheets {broad} wide' },
+  changed: { much: '{addGates} gates', of: 'from switches {broad} wide' },
   down: 'One of its four switches',
   levels: {
     stack: {
@@ -106,8 +106,8 @@ export default {
   labels: {
     groundRail: 'ground',
     supplyRail: 'supply',
-    n: 'two in a row',
-    p: 'two side by side',
+    n: 'in a row',
+    p: 'side by side',
     oneOut: 'one out: reads {bit}',
     wayOut: 'cut: reads {bit}',
     ground: 'ground',
