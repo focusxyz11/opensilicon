@@ -15,6 +15,8 @@ import { runEngine } from '../engines/contract.js';
 import { FITS } from '../engines/today.js';
 import wait from '../engines/wait.js';
 import { LIGHT } from '../engines/rebound.js';
+import topple from '../engines/topple.js';
+import { NANDS } from '../engines/adder.js';
 
 const wires = k => ofBrain('wiring-rule', k);
 const F = (id, k) => figure(id, k).value, twice = power => Math.round((2 ** power - 1) * 100), near = (x, n) => `≈ ${(Math.round(x / n) * n).toLocaleString('en')}`;   // twice: by how many in a hundred it grows where a city is twice as large
@@ -71,6 +73,15 @@ export const TOLD = {
       const run = clock => runEngine(wafer, { clock }).values, core = k => F('eighty-cores-unlike', k), gate = k => F('many-ways-to-a-rhythm', k), broke = k => F('work-that-breaks-off', k);
       return { drawn: run(1).late, all: run(1).all, tenth: run(1.1).late, cores: core('cores'), high: core('high'), low: core('low'), made: F('nvidia-gh100-plan', 'cores'), on: F('nvidia-gh100-plan', 'sold'), hours: Math.round(broke('days') * 24 / broke('times')), machines: F('built-to-break-off', 'machines'), helped: F('built-to-break-off', 'helped'),
         wind: F('bridge-that-twisted', 'wind'), versions: Math.round(gate('all') / 1e6), rhythm: Math.round(gate('all') / gate('rhythm')), least: gate('least'), most: gate('most') };
+    }
+  },
+  nature: {
+    from: ['how-fast-dominoes-fall', 'dominoes-that-add', 'moving-on-chip', 'a-gap-no-program-finds', 'no-program-can-tell', 'does-it-ever-end', 'longest-that-stops', 'rule-110', 'one-life-in-a-computer'].map(fact),
+    fill: () => {
+      /* the sum in the picture, to its end */
+      const [a, b] = [11, 5], { down, seconds, sum } = runEngine(topple, { a, b }).values, long = k => F('longest-that-stops', k), life = k => F('one-life-in-a-computer', k);
+      return { a, b, stones: down, sum, many: big(F('dominoes-that-add', 'stones')), gates: NANDS * sum.toString(2).length, quicker: big(seconds / (F('moving-on-chip', 'addTime') * 1e-12)), programs: big(F('does-it-ever-end', 'programs')), proof: Math.round(F('does-it-ever-end', 'proof')),
+        steps: long('steps').toLocaleString('en'), proved: long('proved'), minutes: life('minutes'), from: life('from'), to: life('to') };
     }
   }
 };
