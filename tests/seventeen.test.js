@@ -40,6 +40,9 @@ import looking, { ASKED, LOOKS, NAMES, MIDDLE, nearestOf, vaseAt, yoursFor } fro
 import plans, { FIRST as FEW, SHOWN, hottest, planAt, roads } from '../engines/plans.js';
 import { createTools } from '../cards/tools.js';
 import * as THREE from '../kit/vendor/three.min.js';
+import flock, { BIRDS, SEES } from '../engines/flock.js';
+import loop from '../engines/loop.js';
+import marks, { SUMS } from '../engines/marks.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
 
@@ -198,6 +201,16 @@ test('Copy: the copy turns off by as much as its parts differ and is as thick as
   const small = plate(0).at(-1).length - 1; for (const u of at) { const [all] = plate(u); assert.ok(Math.abs(small / (all.length - 1) / works.chip(u).room - 1) < 1e-9, `so many have room, ${u}`); }
   /* and what is said of the five: none at once, all of them after so many lessons, and in exact bodies at once */
   const five = (loose, n) => runEngine(scribe, { loose, one: n, two: n, three: n, four: n, five: n }).values.write; assert.deepEqual([five(0.01, 0), five(0.2, 0), five(0.2, 20)], [5, 0, 5]);
+test('Emergence: nobody flocks alone, one neighbour more and most do; a loop holds only where both hear each other well; digits grow evenly while whole sums jump; and each is seen as it is counted', () => {
+  const { works, hand, chip, ai } = CARDS.emergence, at = [0, 0.25, 0.5, 0.75, 1], speed = sees => runEngine(flock, { sees }).values.speed;
+  assert.deepEqual([works.hand(0), works.chip(0), works.ai(0)], [{ speed: 1 }, { left: 1 }, { digits: 1, sums: 1 }]); assert.ok(speed(0) < 0.1 && speed(3) < 0.5 && speed(4) > 0.7 && speed(7) > 0.85); for (let k = 1; k <= SEES; k++) assert.ok(speed(k) > speed(k - 1), `${k} neighbours`);
+  assert.ok(works.hand(0.29).speed * speed(0) < 0.35 && works.hand(0.78).speed * speed(0) > 0.85, 'as the words beside it say');
+  for (let i = 1; i < 5; i++) { const [a, b] = [at[i - 1], at[i]].map(u => ({ ...works.chip(u), ...works.ai(u) })); assert.ok(b.left > a.left && b.digits > a.digits && b.sums > a.sums && b.sums / a.sums > b.digits / a.digits); }
+  const held = hears => runEngine(loop, { hears }).values.left; assert.ok(Math.abs(held(0) - Math.exp(-3)) < 1e-3 && held(2) > 0.9); for (const right of [0.45, 0.6, 0.9, 0.97]) { const { digits, sums, chance } = runEngine(marks, { right }).values; assert.ok(Math.abs(sums / SUMS - chance) <= 0.5 / SUMS + 1e-9 && Math.abs(digits - right) < 0.05, `${right}`); }
+  /* the scenes themselves, with nothing to draw on: what is put is kept */
+  const build = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = scene({ T: any, ink: '', blend: () => '', group: () => any, mat: () => any, mesh: () => any, many: () => { const all = []; made.push(all); return { put: (i, p, size, r, col) => { all[i] = { p, size, col }; }, rod: () => {}, aim: (i, a, b) => { all[i] = { a, b }; }, done: () => {} }; } }); return u => { set(u, 0, 0); return made; }; };
+  const sky = build(hand); { const [birds] = sky(0.5), way = birds.map(({ a, b }) => b.map((x, c) => x - a[c])), first = runEngine(flock, { sees: 4 }).track[0]; assert.equal(birds.length, BIRDS); way.forEach((w, i) => w.forEach((x, c) => assert.ok(Math.abs(x - first.way[3 * i + c]) < 1e-9, `bird ${i}`))); }
+  const gates = build(chip), sheet = build(ai); for (const u of at) { const [[low, high]] = gates(u); assert.ok(Math.abs((high.size[1] - low.size[1]) / 24 - works.chip(u).left * held(0)) < (u === 1 ? 0.003 : 1e-9), `levels ${u}`); const [tiles] = sheet(u), gold = tiles.filter(x => x.size[2] > 1); assert.equal(tiles.length, 5 * SUMS); assert.equal(gold.length / 5, works.ai(u).sums * runEngine(marks, { right: 0.45 }).values.sums, `sums ${u}`); }
 });
 
 test('Perfect: what is red on the wafer is what the engine says is late, as the words beside it count; and in the chip all take the voltage that the slowest needs to be in time', () => {

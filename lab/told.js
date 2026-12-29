@@ -16,6 +16,8 @@ import turning from '../engines/turning.js';
 import line, { evenly } from '../engines/line.js';
 import { big } from '../kit/say.js';
 import { BOARD, MOST as TRIES, onBoard } from '../engines/tries.js';
+import flock, { BIRDS } from '../engines/flock.js';
+import marks from '../engines/marks.js';
 import exhaust from '../engines/exhaust.js';
 import { runEngine } from '../engines/contract.js';
 import { FITS } from '../engines/today.js';
@@ -138,6 +140,12 @@ export const TOLD = {
       /* the same plan, for fingers that do not give and for some that do: they close as far, and take the stone to be round */
       const hold = soft => { const { values, fingers } = runEngine(grip, { soft, squeeze: 0.24, knows: 0 }); return { carried: Math.round(100 * values.carried), hard: values.hard, misses: fingers.filter(f => f.is === 'misses').length }; }, stiff = hold(SOFT[0]), soft = hold(0.1), wires = k => F('silicon-under-both', k), pen = k => F('a-pen-in-a-bag', k), walk = k => F('legs-that-swing', k), cells = k => F('cells-of-an-octopus', k);
       return { hard: stiff.hard, misses: stiff.misses, stiff: stiff.carried, soft: soft.carried, touch: big(F('touch-in-a-hand', 'fibres')), wires: big(wires('stacks') * wires('lanes')), tries: pen('tries'), seen: pen('seen'), felt: pen('felt'), times: Math.round(walk('steered') / walk('swings')), cells: cells('all'), arms: cells('arms') };
+  emergence: {
+    from: ['seven-neighbours', 'birds-by-one-rule', 'memory-in-a-core', 'jumps-by-size', 'jumps-by-marks', 'ants-on-two-ways', 'two-genes-that-remember'].map(fact),
+    fill: () => {
+      /* a bit is held by one loop of two gates */
+      const pct = sees => Math.round(100 * runEngine(flock, { sees }).values.speed), whole = right => Math.round(100 * runEngine(marks, { right }).values.chance), ants = k => F('ants-on-two-ways', k), genes = k => F('two-genes-that-remember', k), few = 3;
+      return { birds: BIRDS, none: pct(0), few, little: pct(few), more: few + 1, much: pct(few + 1), loops: big(Math.round(F('memory-in-a-core', 'holds') * 1024 * 8 / 1e4) * 1e4), size: F('jumps-by-size', 'adds'), two: F('jumps-by-marks', 'two'), six: whole(0.6), nine: whole(0.9), all: ants('short'), late: ants('late'), of: ants('of'), push: genes('push'), hours: genes('hours') };
     }
   },
   perfect: {

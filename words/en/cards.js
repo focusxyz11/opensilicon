@@ -28,8 +28,9 @@ export default {
     reads: { carries: 'the weight of the stone' }, against: { hand: 'held by one string' }, guess: 'The hand, the stone and its weight, the springs in the joints, and how soon a finger slips. And that the stone stays in the middle of the hand.'
   },
   emergence: {
-    do: 'Let them see each other', low: 'Each goes its own way.', mid: 'Each looks at the ones beside it.', high: 'None of them knows this shape.',
-    chip: 'Two gates in a loop remember', ai: 'Past a certain size, a jump', beyond: 'Ants that find a way'
+    do: 'Let them watch each other', low: 'Each goes its own way.', mid: 'Each turns the way the ones beside it go.', high: 'All go one way, and nobody leads.',
+    chip: 'Two gates in a loop remember', ai: 'One test, marked in two ways', beyond: 'Ants that find a way',
+    reads: { speed: 'as fast a flock', left: 'as much remembered', digits: 'as many digits right', sums: 'as many whole sums right' }, against: { hand: 'against birds that watch nobody', chip: 'against gates that do not hear each other', ai: 'against a smaller mind' }, guess: 'How much a bird errs, and that they fly all equally fast. The birds are really flown, by that one rule. The loop is the simplest there is, and a real one holds far better. The test and its marks are ours. The ants are drawn.'
   },
   build: {
     do: 'Ask each for a larger one', low: 'Each builds one much like itself.', mid: 'More parts at every step. What is wrong is handed on.', high: 'Too much is wrong. Here the line breaks off.',

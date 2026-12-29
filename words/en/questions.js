@@ -207,6 +207,12 @@ export default {
     ai: 'Some of what large models do seems to appear only past a certain size, which makes the next size hard to foresee.',
     beyond: 'Ant colonies, markets and weather all do what no single part does.',
     open: 'Which sudden jumps are real, and which only look sudden because of how we measure?',
+    more: {
+      hard: 'These {birds} birds are all alike. Each turns where its nearest neighbours go, and errs a little. While nobody watches anybody, they get on together at {none}% of the speed of one bird. When each watches {few}, it is {little}%. With {more} it is {much}%. One neighbour more, and there is a flock. Nobody leads, and no bird’s rule mentions one. Starlings over Rome seem to watch six or seven.',
+      chip: 'Look at the Block: its quick memory is made of such loops, one for every bit. A single core of one chip holds some {loops}. Cut a loop open, and two gates are left that forget at once. So where was the memory?',
+      ai: 'In 2022 researchers listed what language models could do only above some size. In one family, sums of three digits began at a size of {size} billion numbers. A year later others looked at how such jumps were marked. Over {two} in a hundred came with two kinds of marks, both all or nothing. In the picture a sum counts only if all five digits are right. With six digits in ten right, that is {six} sums in 100. With nine in ten, {nine}. Did the mind jump, or only the marks?',
+      beyond: 'In 1989 ants were given two ways to their food, one twice as long. No ant compared them, yet in all {all} tests the colony took the short one. But where it was opened half an hour late, they took it in only {late} of {of}. Their own trail held them.\nNow ask a living cell what the two gates were asked. In 2000 two genes were put into bacteria, each holding the other down. After a push of {push} hours, they knew it {hours} hours later. Could a computer grow from such cells, and mend itself?'
+    },
     guess: 'Where chance puts the parts, and that all of them reach equally far. And that links are what it costs. Who touches whom, and whose loss breaks it, is worked out.'
   },
   moore: {
