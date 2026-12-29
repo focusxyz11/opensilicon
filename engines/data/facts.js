@@ -1162,7 +1162,7 @@ export const FACTS = [
     id: 'moved-onto-a-chip',
     topic: 'questions',
     value: 'A net that read 97 of 100 digits as a program read 72 when it was moved onto a chip of analogue circuits, and 95 once it had gone on learning there',
-    detail: 'S. Schmitt and others, Neuromorphic hardware in the loop, 2017, on the BrainScaleS machine in Heidelberg: "the accuracy of the software model is 97 %", after moving it 72 (62 to 84), after learning with the chip in the loop 95 (93 to 96). A very small net, coarse pictures, and part of the loss comes from coarser numbers and from a program that describes the chip only roughly, not from unlike circuits alone. What was learned there was not tried on another chip.',
+    detail: 'S. Schmitt and others, Neuromorphic hardware in the loop, 2017, on the BrainScaleS machine in Heidelberg: "the accuracy of the software model is 97 %", after moving it 72 (62 to 84), after learning with the chip in the loop 95 (93 to 96). A very small net, coarse pictures of only 0, 1, 4, 6 and 7, and part of the loss comes from coarser numbers and from a program that describes the chip only roughly, not from unlike circuits alone. What was learned there was not tried on another chip.',
     kind: 'published', source: 'Schmitt et al., BrainScaleS (2017)', url: 'https://arxiv.org/abs/1703.01909', verified: '2026-12-29',
     figures: { before: { value: 97, unit: '%' }, moved: { value: 72, unit: '%' }, after: { value: 95, unit: '%' } }
   },
