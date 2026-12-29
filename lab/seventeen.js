@@ -1,8 +1,7 @@
-/* The seventeen big questions on the stack (kit/open.js; the owner, 28 December 2026): where each of them stands, and where else it reaches.
-   That is all that is ever said of it there, never an answer.
+/* The seventeen big questions and the stack: at which layer each of them bites first, and where else it is met. Never an answer. Which choice each belongs to: lab/choices.js.
 
-   HOME: the layer where it bites first; there its name stands. LIT: of each, [layer, the piece of its plate that is lit, the thing itself]: a thing that raises
-   that question (`asks` in lab/things.js, or lab/stuck.js), which is where its name leads. tests/seventeen.test.js holds both. */
+   HOME: the layer where it bites first; there it is told of in the layer's own page (kit/leaf.js). LIT: of each, [layer, the piece of its plate, the thing itself]: a thing that raises
+   that question (`asks` in lab/things.js, or lab/stuck.js), where the small stack on its page leads (kit/worlds.js). tests/seventeen.test.js holds both. */
 
 import { LAYERS } from './atlas.js';
 import { STUCK } from './stuck.js';
@@ -42,3 +41,5 @@ export const stuckOn = i => Object.entries(STUCK).filter(([at]) => layerOf(at.sp
 export const stuckIn = id => Object.entries(STUCK).filter(([, s]) => s.q.includes(id)).sort(([, a], [, b]) => a.q.indexOf(id) - b.q.indexOf(id)).map(([at, s]) => ({ ...s, at }));
 /* the layers a question reaches, by their numbers: where a thing raises it, or where somebody was stuck on a small one of it */
 export const livesIn = id => [...new Set([...raisedBy(id).map(to => layerOf(to.split(/[/~.]/)[0])), ...Object.entries(STUCK).filter(([, s]) => s.q.includes(id)).map(([at]) => layerOf(at.split('.')[0]))])].filter(i => i >= 0).sort((a, b) => a - b);
+/* of every layer, from the top: where a question is met there, { to } a thing, or { to, stuck } a thing that somebody was stuck on, or null */
+export const metAt = id => LAYERS.map((l, i) => { const lit = LIT[id].find(([p]) => p === l.id)?.[2] ?? raisedBy(id).find(to => layerOf(to.split(/[/~.]/)[0]) === i), s = stuckIn(id).find(s => layerOf(s.at.split('.')[0]) === i); return lit ? { to: lit } : s ? { to: s.at.replace('.', '/stack.'), stuck: s.at } : null; });

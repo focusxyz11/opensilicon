@@ -12,7 +12,7 @@ test('every question that is left and found again is as it was', async () => {
     for (const at of [[0.83, 0.21], [0.12, 0.9]]) {
       const set = seen(at);
       leaveAsItIs(id); assert.ok(wasLeft(id), id);
-      const [u, v = 0.5] = card.start;   // as kit/question.js takes it
+      const [u, v = 0.5] = card.start;   // as kit/try.js takes it
       assert.deepEqual([u, v], at, `${id}: the dial`); assert.deepEqual(seen([u, v]), set, `${id}: what was set`);
     }
     assert.ok(!wasLeft(id), id); assert.deepEqual([...card.start], first, `${id}: opened anew`); assert.deepEqual(seen(first), fresh, id);

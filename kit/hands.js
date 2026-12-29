@@ -1,5 +1,5 @@
 /* What a hand can take hold of in the picture of a question, where that is more than one thing (questions/<id>.js).
-   kit/question.js knows one hand on one dial: across, and up. Here the picture says at every drawing what lies where, and a
+   kit/try.js knows one hand on one dial: across, and up. Here the picture says at every drawing what lies where, and a
    hand takes what is under it: that moves with it, never jumps to it, and nothing else moves. The same things can be reached
    by keyboard: Enter goes to the next one, the arrows move it. A name in the picture can be a way out, into the lab: it is a
    real link, and Back returns. And it keeps, in the visitor's own browser, how often this question was opened, so that it can

@@ -51,23 +51,6 @@ test('no picture has more than a hundred words on it', { skip }, async () => {
   assert.deepEqual(much, [], `more than ${MOST} words`);
 });
 
-test('no big question has more than a hundred words before one scrolls', { skip }, async () => {
-  const server = await serve(), page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), much = [];
-  try {
-    await page.goto(`${server.url}?batch=1#stack`);
-    await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 120000 });
-    await page.evaluate(() => { window.__lab.stage.render = () => {}; });
-    for (const { id } of QUESTIONS) {
-      await page.evaluate(q => { window.__lab.question.show(q); window.__lab.dials.jump('ask', 1); }, id);
-      await page.waitForFunction(q => window.__lab.question.now() === q && document.querySelector('.ask-reads b') && !document.querySelector('.ask-inside.away') && document.querySelector('.ask-inside').dataset.id === q, id, { timeout: 60000 });
-      const from = await page.evaluate(() => window.__lab.frames); await page.waitForFunction(n => window.__lab.frames >= n, from + 15, { timeout: 60000 }); await page.waitForTimeout(700);
-      const words = [...new Set((await page.evaluate(texts, '.ask-page')).map(t => t.s))].reduce((n, s) => n + count(s), 0);
-      if (words > MOST || words < 20) much.push(`ask-${id}: ${words}`);
-    }
-  } finally { await page.close(); server.close(); }
-  assert.deepEqual(much, []);
-});
-
 test('every slider of every machine can be pulled to both ends, and a machine that was sent can be opened, without one error', { skip }, async () => {
   const server = await serve(), page = await browser.newPage({ viewport: { width: 1440, height: 900 } }), wrong = [];
   let now = '';
@@ -87,27 +70,24 @@ test('every slider of every machine can be pulled to both ends, and a machine th
   assert.deepEqual(wrong, []);
 });
 
-test('a thing of the factory raises a question, which opens right there and closes again, on the page too', { skip }, async () => {
+test('a thing of the factory raises a question, which has one page in the lab and leads back to that very thing, from the page too', { skip }, async () => {
   const server = await serve(), wrong = [];
   try {
     for (const [width, height] of [[1440, 900], [390, 844]]) {
       const page = await browser.newPage({ viewport: { width, height } }), until = (f, x) => page.waitForFunction(f, x, { timeout: 90000 });
-      page.on('pageerror', e => wrong.push(`${width}: ${e.message}`));
+      page.on('pageerror', e => { if (!/^Transition was/.test(e.message)) wrong.push(`${width}: ${e.message}`); });   // a browser without a screen gives up turning the one page into the other, and just shows it
       await page.goto(`${server.url}fab/#wafer-try.bad`);
       await until(() => window.__fab?.ready);
       await page.evaluate(() => { window.__fab.stage.render = () => {}; });
       await until(() => window.__fab.near === 1);
-      await page.click('.closer .asks-big');
-      await until(() => location.hash === '#ask-perfect' && window.__fab.dials.value('ask') === 1 && document.querySelector('.ask-reads b'));
-      for (const a of await page.$$eval('.ask-first a', l => l.map(a => a.href))) assert.ok(!a.includes('/fab/'), a);
-      await page.goBack();
-      await until(() => location.hash === '#wafer-try.bad' && window.__fab.dials.value('ask') === 0 && window.__fab.near === 1);
-      await page.evaluate(() => { window.__fab.page.setOpen(true); });
+      /* it has one page, in the lab: that leads back to the very thing, and so does Back */
+      const inLab = q => until(q => location.hash === `#ask-${q}` && window.__lab?.question.whole() && window.__lab.dials.value('ask') === 1, q), there = () => until(() => location.hash === '#wafer-try.bad' && window.__fab?.near === 1);
+      await page.click('.closer .asks-big'); await inLab('perfect'); await page.goBack(); await there();
+      await page.click('.closer .asks-big'); await inLab('perfect'); await page.evaluate(() => document.querySelector('.ask-back').click()); await there();
+      await page.evaluate(() => { window.__fab.stage.render = () => {}; window.__fab.page.setOpen(true); });
       await until(() => window.__fab.dials.value('read') === 1);
-      await page.evaluate(() => document.querySelectorAll('.wonder')[2].click());
-      await until(() => location.hash === '#ask-compute' && window.__fab.dials.value('ask') === 1);
-      await page.keyboard.press('Escape');
-      await until(() => window.__fab.dials.value('ask') === 0 && window.__fab.page.isOpen());
+      await page.evaluate(() => document.querySelectorAll('.wonder')[2].click()); await inLab('compute'); await page.keyboard.press('Escape');
+      await until(() => window.__fab?.page.isOpen() && window.__fab.dials.value('read') === 1); await page.evaluate(() => { window.__fab.stage.render = () => {}; });
       /* what is asked for under a paragraph comes forward, its line can be read without scrolling, and asked for again it steps back */
       await page.evaluate(() => { location.hash = '#read-line-world'; });
       await until(() => window.__fab.dials.value('into') === 2);
@@ -123,7 +103,7 @@ test('a thing of the factory raises a question, which opens right there and clos
   assert.deepEqual(wrong, []);
 });
 
-test('a phone: a big question shows its numbers beside its picture when it lies on its side, a finger finds what it can tap, and no two names of the dial read as one', { skip }, async () => {
+test('a phone: a big question shows what is to be tried beside its picture when it lies on its side, a finger finds what it can tap, and no two names of the dial read as one', { skip }, async () => {
   const server = await serve(), wrong = [];
   try {
     for (const [width, height] of [[844, 390], [740, 360]]) {
@@ -132,8 +112,9 @@ test('a phone: a big question shows its numbers beside its picture when it lies 
       await page.evaluate(() => { window.__lab.stage.render = () => {}; });
       for (const { id } of QUESTIONS) {
         await page.evaluate(id => { location.hash = `ask-${id}`; }, id);
-        await page.waitForFunction(id => window.__lab.dials.value('ask') === 1 && document.querySelector(`.ask-inside[data-id="${id}"]:not(.away) .ask-reads b`), id, { timeout: 90000 });
-        await page.waitForFunction(() => { const of = q => document.querySelector(q).getBoundingClientRect(), p = of('.ask-page'), c = of('.ask-picture'); return [...document.querySelectorAll('.ask-reads p')].every(e => { const r = e.getBoundingClientRect(); return r.top >= p.top && r.bottom <= p.bottom && r.left >= c.right && r.right <= innerWidth; }); }, null, { timeout: 8000 }).catch(() => wrong.push(`${width}: the numbers of ${id} are not beside its picture`));
+        await page.waitForFunction(id => window.__lab.dials.value('ask') === 1 && window.__lab.question.now() === id && window.__lab.question.whole(), id, { timeout: 90000 });
+        await page.evaluate(() => { const p = document.querySelector('.ask-pane'), e = p.querySelector('section[data-scene=try]'); p.scrollTop += e.getBoundingClientRect().top - p.getBoundingClientRect().top - 40; });
+        await page.waitForFunction(() => { const of = q => document.querySelector(q)?.getBoundingClientRect(), p = of('.ask-pane'), c = of('.ask-picture'), d = of('.worlds-dare'), e = [...document.querySelectorAll('.ask-reads p')]; return e.length && c.height > 200 && d.right <= c.left && d.top >= p.top && e.every(e => { const r = e.getBoundingClientRect(); return r.top >= c.bottom && r.top < p.bottom && r.right <= innerWidth; }); }, null, { timeout: 8000 }).catch(() => wrong.push(`${width}: what is to be tried, its picture and its numbers are not in sight together, ${id}`));
       }
       await page.close();
     }
@@ -308,17 +289,17 @@ test('a visit by mouse: a story, a question, the page, and Back from each, witho
       await until(() => location.hash === '#package-stack' && !window.__lab.close() && !document.querySelector('.big-ask').dataset.id.startsWith('stuck:') && +document.querySelector('.big-ask').style.opacity > 0.9);
       /* a question, and back to where it was asked */
       await page.click('.big-ask');
-      await until(() => location.hash.startsWith('#ask-') && window.__lab.dials.value('ask') === 1 && document.querySelector('.ask-reads b'));
+      await until(() => location.hash.startsWith('#ask-') && window.__lab.dials.value('ask') === 1 && window.__lab.question.whole());
       await page.goBack();
       await until(() => location.hash === '#package-stack' && window.__lab.dials.value('ask') === 0);
       /* from the question into the lab, and Back is the question again */
       if (width === 1440) {
         await page.evaluate(() => window.__lab.question.show('efficiency'));
-        await until(() => window.__lab.dials.value('ask') === 1 && document.querySelector('.ask-reads b')); await page.click('.form .read'); await until(() => document.querySelector('.worlds-ways button'));
-        await page.locator('.worlds-ways button').nth(1).click();
-        await until(() => location.hash === '#chip-stack' && window.__lab.dials.value('ask') === 0);
+        await until(() => window.__lab.dials.value('ask') === 1 && window.__lab.question.whole());
+        await page.locator('.worlds-stack button').nth(2).click();
+        await until(() => location.hash.startsWith('#chip-') && window.__lab.dials.value('ask') === 0);
         await page.goBack();
-        await until(() => location.hash === '#ask-efficiency-read' && window.__lab.question.now() === 'efficiency');
+        await until(() => location.hash === '#ask-efficiency' && window.__lab.question.now() === 'efficiency');
         await page.evaluate(() => window.__lab.question.show(null));
         await until(() => location.hash === '#package-stack' && window.__lab.dials.value('ask') === 0);
       }
@@ -328,7 +309,7 @@ test('a visit by mouse: a story, a question, the page, and Back from each, witho
       await page.goBack();
       await until(() => !window.__lab.words.isOpen());
       assert.equal(await at(), '#package-stack', `${size}: Back from the page`);
-      if (width === 1440) for (const { id } of QUESTIONS) { await page.evaluate(q => window.__lab.question.show(q), id); await until(q => window.__lab.question.now() === q && document.querySelector('.ask-reads b') && !document.querySelector('.ask-inside.away'), id); }
+      if (width === 1440) for (const { id } of QUESTIONS) { await page.evaluate(q => window.__lab.question.show(q), id); await until(q => window.__lab.question.now() === q && window.__lab.question.whole(), id); }
       /* while the whole stack rests the race has the number of today's machine alone, until it is pointed at or a hand has pulled something, and nothing is dared before the machine is changed; and no long question stands over the wires */
       if (width === 1440) {
         await page.evaluate(() => { window.__lab.question.show(null); window.__lab.be('whole/stack'); });

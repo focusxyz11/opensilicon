@@ -24,7 +24,6 @@ import { createBoxes } from '../kit/boxes.js';
 import * as THREE from '../kit/vendor/three.min.js';
 import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
 import { plateAt } from '../kit/sheet.js';
-import { sightAt } from '../kit/question.js';
 import { createDials } from '../kit/dials.js';
 import { LEVEL_IDS } from '../kit/levels.js';
 
@@ -218,7 +217,7 @@ test('no question owns a place: several wait in each, most are met in several, a
     assert.equal(new Set(heard).size, p.asks.length, `${p.id}: all of them come round`);
     for (const doing of ['heat', 'broken']) { const near = p.asks.filter(q => QUESTIONS.find(x => x.id === q).when === doing); if (near.length) assert.ok(near.includes(askAt(p.id, doing, heard))); }
   }
-  assert.doesNotMatch(read('kit/frame.js') + read('kit/words.js') + read('kit/question.js'), /createElementNS|<svg/, 'a question is shown as itself, never as a sign to be guessed');
+  assert.doesNotMatch(read('kit/frame.js') + read('kit/words.js') + read('kit/question.js') + read('kit/try.js'), /createElementNS|<svg/, 'a question is shown as itself, never as a sign to be guessed');
   assert.ok(ids.filter(q => placesOf(q).length > 1).length >= ids.length * 0.6);
   for (const q of QUESTIONS) {
     assert.ok(placesOf(q.id).length, `${q.id} is felt nowhere`);
@@ -244,20 +243,9 @@ test('a question is raised by things and leads on to things: at every place it s
   }
 });
 
-test('a question keeps its place: it opens out of the picture, the layer stays in sight, and is the way back', () => {
-  /* the layer lies at the foot, in the middle, whole, and leaves the question most of the page */
-  for (const [W, H] of [[390, 844], [360, 640], [1100, 800], [1280, 620], [1440, 900], [2560, 1440]]) {
-    const [x0, y0, x1, y1] = sightAt(W, H);
-    assert.ok(Math.abs(x0 + x1 - W) < 1e-6 && y1 < H && y0 > H * 0.8 && y1 - y0 >= 56, `${W} by ${H}`);
-    assert.ok((W - (x1 - x0)) / 2 > 110, `${W}: room for the way back beside it`);
-  }
-  assert.match(word('lab.question.close'), /\{layer\}/, 'the way back says where it goes');
-  /* the title is the words over the picture, grown: both break into the same lines, so the widths go with the sizes */
-  const css = read('kit/style.css'), of = (rule, k) => Number(css.match(new RegExp(`\\n${rule} \\{[^}]*?${k}`))[1]);
-  assert.equal(of('\\.ask-inside h1', 'width: min\\(([\\d.]+)em'), (of('\\.big-ask', 'width: min\\((\\d+)px') - 40) / of('\\.big-ask', 'font: 400 (\\d+)px'));
-  assert.ok(Math.abs(of('\\.ask-inside h1\\.long', 'width: min\\(([\\d.]+)em') - (of('\\.big-ask\\.long', 'width: min\\((\\d+)px') - 40) / of('\\.big-ask\\.long', 'font-size: (\\d+)px')) < 0.05);
-  /* and it is a way that is gone, in and out, never a cut */
-  for (const [a, b] of [[0, 1], [1, 0]]) { const d = createDials(); d.jump('ask', a); d.set('ask', b); let t = 0; while (d.value('ask') !== b) { const was = d.value('ask'); d.tick(1 / 60); t += 1 / 60; assert.ok((d.value('ask') - was) * (b - a) >= 0 && Math.abs(d.value('ask') - was) < 0.02 && t < 3); } assert.ok(t > 1.3 && t < 2.2, `${t.toFixed(1)} s`); }
+test('the page of the questions says where its way back goes, and comes and goes softly', () => {
+  assert.match(word('lab.question.close'), /\{layer\}/);
+  for (const [a, b] of [[0, 1], [1, 0]]) { const d = createDials(); d.jump('ask', a); d.set('ask', b); let t = 0; while (d.value('ask') !== b) { const was = d.value('ask'); d.tick(1 / 60); t += 1 / 60; assert.ok((d.value('ask') - was) * (b - a) >= 0 && Math.abs(d.value('ask') - was) < 0.06 && t < 3); } assert.ok(t > 0.6 && t < 1.4, `${t.toFixed(1)} s`); }
 });
 
 test('the small print can be read: who says so, and what is a guess, on the page and in a story, over the sheet and over the sky', () => {

@@ -108,7 +108,7 @@ body.reading .page > * { pointer-events: auto; }
 .leaf-ways { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em; margin: 5em 0 24vh; padding-top: 1.2em; border-top: 1px solid var(--ink); } .leaf-ways span { display: block; font-size: 0.86em; color: var(--quiet); } .leaf-ways b { display: block; font: 400 2em/1.2 'Instrument Serif', Georgia, serif; }
 .other-machine h2 { font-size: 2.1em; } .page .unfold { display: flex; justify-content: space-between; align-items: baseline; width: 100%; font: inherit; text-align: left; } .unfold::after { content: '+'; font: 400 0.8em Inter, system-ui, sans-serif; } .unfold[aria-expanded=true]::after { content: '\2212'; } .page .unfold:hover { text-decoration: none; }
 .claim.folded > :not(.other-machine, .leaf-part), .folded .other-machine .takes, .folded .other-machine .back, .folded .still-yours { display: none; } .claim.folded { margin-bottom: 0; } .claim.folded:not(:has(> .other-machine)) { display: none; } .folded .other-machine { margin: 0; padding: 0.7em 0 0.9em; border-bottom: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); } .claim.folded + .from { margin-top: 11vh; }
-:is(body.reading, body.asked) .spine :is(.spine-take, .spine-across, .spine-held) { visibility: hidden !important; }
+body.reading .spine :is(.spine-take, .spine-across, .spine-held) { visibility: hidden !important; }
 @media (min-width: 901px) { body:not(.fab, .brain) .page { left: 172px; } body:not(.fab, .brain) :is(.claim, .page-head, .page-end) { margin-left: 33px; width: min(calc(var(--reading) * 33), 55vw - 247px); } }
 @media (min-width: 901px) and (max-width: 1180px) { body:not(.fab, .brain) .page { left: 84px; } body:not(.fab, .brain) :is(.claim, .page-head, .page-end) { margin-left: 20px; width: calc(55vw - 146px); } body.reading .spine:not(:hover, :focus-within) .spine-name b, body.reading .spine-home { opacity: 0 !important; } body.reading .spine-name b { background: var(--paper); } }
 .page-end { padding: 12vh 0 36vh; }
@@ -184,7 +184,7 @@ body.changing .trouble, body.changing .acts, body.changing .made-as { opacity: 0
 body.ill:not(.near) .control { height: 0; min-height: 0 !important; overflow: hidden; visibility: hidden; }   /* nothing races while one looks; its place is still measured */
  body.ill .spine-take.open b { color: var(--quiet); font-size: 16px; } body.ill .spine .odd b { color: var(--heat); } body.ill .spine-name.open { opacity: 0.62; }
 body.ill #frame .n { pointer-events: none; color: inherit; border: 0; } body.ill .n::before, body.ill .n::after { display: none; }   /* while one looks for what is wrong the numbers on its page are read, not pulled */
-body:is(.asked, .asking, .near) .calls { visibility: hidden; }
+body:is(.asked, .near) .calls { visibility: hidden; }
 .telling { margin: 6px auto 0; font-size: 15.5px; color: var(--quiet); text-wrap: balance; }
 .telling b { font-weight: 600; color: var(--ink); }
 .telling[hidden], .telling [hidden] { display: none; }
@@ -246,7 +246,7 @@ body:not(.fab) .spine-take:not(.tells) span { opacity: 0 !important; }
 .spine button:focus-visible, .there:focus-visible, .big-ask:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 /* a question is open: only its own page is there, and the picture small at its foot */
 .names { opacity: calc(1 - 4.5 * var(--ask, 0)); }
-body.asking .big-ask, body.asked .names, body.asked .foot, body.asked .foot *, body.asked .scale, body.asked .caption, body.asked .closer, body.asked .page, body.asked .page-tools { visibility: hidden !important; }
+body.asked .big-ask, body.asked .spine, body.asked .names, body.asked .foot, body.asked .foot *, body.asked .scale, body.asked .caption, body.asked .closer, body.asked .page, body.asked .page-tools { visibility: hidden !important; }
 
 /* the layer over this one, and the one under it, in the list; and on the way between them, what the one is in the other */
 body:not(.fab) .spine-name.up b::after, .step.up::after { content: ' ↑'; } body:not(.fab) .spine-name.down b::after, .step.down::after { content: ' ↓'; }
@@ -275,16 +275,6 @@ body:not(.fab) .spine-name.up b::after, .step.up::after { content: ' ↑'; } bod
 .form { position: absolute; right: 84px; top: 18px; z-index: 7; display: flex; border: 1px solid var(--ink); border-radius: 8px; overflow: hidden; background: var(--paper); } .form[hidden] { display: none; } body:is(.fab, .brain) .form { right: 30px; }
 .form button { appearance: none; border: 0; background: none; padding: 5px 13px 6px; font: 600 14px Inter, system-ui, sans-serif; color: var(--ink); cursor: pointer; } .form button[aria-pressed=true] { background: var(--ink); color: var(--paper); cursor: default; }
 
-/* what is still open (kit/open.js): the names of the questions stand where the works of a layer stood, and what is said of them where its words stood */
-.unsolved { position: absolute; inset: 0; pointer-events: none; visibility: hidden; } #frame .unsolved:not([inert]) button { pointer-events: auto; }
-#frame .unsolved button { appearance: none; border: 0; background: none; padding: 0; margin: 0; color: var(--accent-ink); font: inherit; text-align: inherit; cursor: pointer; border-radius: 3px; } #frame .unsolved button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.open-row { position: absolute; left: 0; top: 0; display: flex; gap: 0 20px; white-space: nowrap; font: 400 clamp(19px, 1.72vw, 25px)/1.2 'Instrument Serif', Georgia, serif; } .open-row[hidden] { display: none; } .open-row > b { display: none; font-weight: 400; }
-#frame .open-row .open-name { padding: 5px 0; } .unsolved.holds .open-name { opacity: 0.8; } #frame .unsolved.holds .open-name.held { opacity: 1; color: var(--ink); box-shadow: 0 2px 0 var(--ink); }
-.unsolved svg { pointer-events: none; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; } .unsolved path { fill: none; stroke: var(--accent); stroke-width: 1.5; } .unsolved circle { fill: var(--accent); }
-.open-foot { position: absolute; left: 50%; translate: -50% 0; width: min(900px, calc(100% - 44px)); text-align: center; } .open-foot p { margin: 6px 0 0; font-size: 16px; color: var(--quiet); text-wrap: balance; }
-.open-foot h2 { margin: 0; font: 400 40px/1.12 'Instrument Serif', Georgia, serif; text-wrap: balance; } .unsolved.holds .open-foot h2 { font-size: 34px; } .unsolved.holds .open-foot h2.long { font-size: 24px; line-height: 1.18; }
-#frame .unsolved .open-go { margin-top: 13px; padding: 9px 18px 10px; border-radius: 8px; background: var(--ink); color: var(--paper); font: 600 14px Inter, system-ui, sans-serif; }
-#frame .unsolved .open-big { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 26px; margin-top: 10px; font: 400 25px/1.25 'Instrument Serif', Georgia, serif; } .open-small { margin-top: 14px; display: grid; justify-items: center; gap: 5px; font-size: 16px; line-height: 1.4; } .open-small span { font-size: 14px; color: var(--quiet); } #frame .open-small button { text-align: center; } #frame .unsolved button:not(.open-name, .open-go):hover { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 
 /* beside the story of a thing the layers are their plates only, but for the one it lies at: the other names come when the hand or the keys are there */
 @media (min-width: 901px) { .spine :is(.spine-name b, .spine-home, .spine-held, .spine-across) { transition: opacity 0.25s; } body.near:not(.reading) .spine:not(:hover, :focus-within) :is(.spine-name:not([aria-current=true]) b, .spine-home, .spine-held, .spine-across) { opacity: 0 !important; } }
@@ -479,30 +469,27 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
 .big-ask:hover small { text-decoration: underline; text-underline-offset: 3px; }
 .ask-page button:focus-visible, .ask-picture:not(.hands):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-/* a big question, met: it opens out of the picture, on the same sheet, and everything on it stands in the middle. Its title
-   breaks into the same lines as the words over the picture do, for it is the same words, grown (kit/question.js) */
-.ask-page { position: absolute; inset: 0 0 var(--foot) 0; z-index: 5; overflow-y: auto; overscroll-behavior: contain; visibility: hidden; text-align: center; font-size: 17px; line-height: 1.55; }
-.ask-page.on { visibility: visible; }
-.ask-page:focus, .ask-picture.hands:focus-visible { outline: none; }   /* in a picture the thing that the keys hold has the ring (kit/hands.js) */
-#frame .ask-page.on { pointer-events: auto; }
-.ask-inside { height: 100%; transition: opacity 0.18s; }
-.ask-stands, .ask-picture { opacity: var(--open, 0); }
-.ask-first > .ask-picture ~ *, .ask-inside > :not(.ask-first), .ask-foot { opacity: var(--said-too, 0); }
-.ask-inside.away { opacity: 0; }
-.ask-inside > *, .ask-first > * { width: min(720px, calc(100% - 44px)); margin-left: auto; margin-right: auto; }
-.ask-inside > .ask-first { width: 100%; min-height: 100%; padding: 3.4vh 0 4px; display: flex; flex-direction: column; justify-content: center; }
-.ask-inside h1 { width: min(22em, calc(100% - 44px)); margin-top: 0; margin-bottom: 10px; font: 400 54px/1.12 'Instrument Serif', Georgia, serif; text-wrap: balance; transform-origin: 50% 0; }
-.ask-inside h1.long { width: min(31.3em, calc(100% - 44px)); font-size: 35px; line-height: 1.16; }
-.ask-stands { margin-top: 0; margin-bottom: 6px; font-size: 19px; line-height: 1.4; color: var(--quiet); text-wrap: balance; }
-.ask-inside .ask-picture { display: block; flex: 1 1 0; width: 100%; min-height: 210px; max-height: 520px; cursor: ew-resize; touch-action: pan-y; }
-.ask-drag { margin-top: 6px; margin-bottom: 10px; font-size: 14px; color: var(--quiet); }
+/* what is still open (kit/question.js): one page over the lab, on the same sheet. At the left all the questions, always; beside them the picture of each, or one that is open */
+.ask-page { position: absolute; inset: 62px 0 0; z-index: 5; display: grid; grid-template-columns: clamp(236px, 22vw, 318px) minmax(0, 1fr); visibility: hidden; opacity: 0; font-size: 17px; line-height: 1.62; color: var(--print); user-select: text; -webkit-user-select: text; }
+.ask-page.on { visibility: visible; } #frame .ask-page.on { pointer-events: auto; }
+.ask-pane:focus, .ask-picture.hands:focus-visible { outline: none; }   /* in a picture the thing that the keys hold has the ring (kit/hands.js) */
+#frame .ask-page button { appearance: none; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: var(--accent-ink); text-align: left; cursor: pointer; border-radius: 3px; } #frame .ask-page button:hover { text-decoration: underline; text-underline-offset: 3px; } .ask-page a { color: var(--accent-ink); }
+.ask-list, .ask-pane { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 24%, transparent) transparent; }
+.ask-list { padding: 14px 16px 26px 34px; border-right: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); font-size: 15px; line-height: 1.34; }
+#frame .ask-list .ask-back { display: block; font-weight: 600; font-size: 14px; padding: 4px 0; } #frame .ask-list .ask-all { display: block; margin: 12px 0 16px; font: 400 27px/1.1 'Instrument Serif', Georgia, serif; color: var(--ink); } #frame .ask-list .ask-all[aria-current] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.ask-list h2 { margin: 0 0 2px; font: 400 20px/1.15 'Instrument Serif', Georgia, serif; color: var(--quiet); } .ask-list ul { list-style: none; margin: 0 0 15px; padding: 0; }
+#frame .ask-list li button { display: block; width: 100%; padding: 4px 0 4px 13px; border-left: 2px solid color-mix(in srgb, var(--ink) 16%, transparent); border-radius: 0; color: var(--ink); } #frame .ask-list li button:hover { color: var(--accent-ink); text-decoration: none; } #frame .ask-list li button[aria-current] { border-color: var(--ink); font-weight: 600; }
+:is(.ask-back, .ask-up)::before { content: '‹' / ''; margin-right: 0.35em; } .ask-page [hidden], .ask-up { display: none !important; }
+.ask-wall { max-width: 1240px; padding: 10px 40px 60px; } .ask-wall h1 { margin: 0; font: 400 46px/1.08 'Instrument Serif', Georgia, serif; color: var(--ink); text-wrap: balance; } .ask-wall .ask-lead { margin: 8px 0 0; max-width: 60ch; font-size: 18px; text-wrap: pretty; }
+.ask-wall section { margin-top: 34px; padding-top: 14px; border-top: 1px solid var(--ink); } .ask-wall h2 { margin: 0; font: 400 34px/1.1 'Instrument Serif', Georgia, serif; color: var(--ink); } .ask-wall section > p { margin: 3px 0 0; } .ask-wall .ask-tried { font-size: 15.5px; color: var(--quiet); } #frame .ask-tried button { margin-right: 14px; font-weight: 600; }
+.ask-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin: 15px 0 12px; } #frame .ask-row .ask-card { align-self: start; color: var(--ink); font: 400 21px/1.16 'Instrument Serif', Georgia, serif; } #frame .ask-row .ask-card:hover { color: var(--accent-ink); text-decoration: none; } .ask-card canvas { display: block; width: 100%; aspect-ratio: 8 / 7; margin-bottom: 8px; border-radius: 12px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.ask-guess { margin: 40px 0 0; font-size: 14px; color: var(--quiet); }
+/* what one tries (kit/try.js): its picture, what it reads, and whether it is met */
+.ask-field { position: relative; box-sizing: border-box; padding: 11px 0; height: min(56vh, 520px); border-radius: 14px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent); overflow: hidden; } .ask-picture { display: block; width: 100%; height: 100%; cursor: ew-resize; touch-action: pan-y; }
 .ask-reads { display: flex; justify-content: center; gap: 54px; min-height: 60px; }
 .ask-reads p { margin: 0; max-width: 240px; font-size: 14px; line-height: 1.35; color: var(--quiet); }
-.ask-reads b { display: block; font: 400 34px/1.1 'Instrument Serif', Georgia, serif; color: var(--ink); font-variant-numeric: tabular-nums; }
+.ask-reads b { display: block; font: 400 34px/1.1 'Instrument Serif', Georgia, serif; color: var(--ink); font-variant-numeric: tabular-nums; } .worlds .ask-reads { justify-content: flex-start; gap: 34px; margin: 12px 0 8px; min-height: 0; } .worlds .ask-reads p { min-width: 0 !important; } .worlds .ask-verdict { margin: 0; }
 .ask-reads .bad b { color: #b83a12; }
-.ask-dare { margin-top: 18px; margin-bottom: 0; }
-.ask-dare > span, .ask-open > span, .ask-ways span { display: block; font-size: 14px; color: var(--quiet); }
-.ask-dare h2 { margin: 2px 0 5px; font: 400 29px/1.14 'Instrument Serif', Georgia, serif; text-wrap: balance; }
 .ask-verdict { margin: 0; color: var(--quiet); text-wrap: balance; }
 .ask-verdict.won { color: var(--accent-ink); font-weight: 600; }
 /* a dare that is met is said in blue, with a tick, and comes up once: here and over the race */
@@ -511,31 +498,9 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
 @keyframes met { from { opacity: 0; transform: translateY(9px); } 45% { opacity: 1; transform: translateY(-2px); } }
 @media (prefers-reduced-motion: reduce) { .ask-verdict.won, .race.met .dare { animation: none; } }
 .ask-best { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--accent-ink); min-height: 1.5em; }
-.ask-inside .ask-why { width: min(1060px, calc(100% - 44px)); margin-top: 13vh; display: grid; grid-template-columns: repeat(3, 1fr); gap: 46px; text-align: left; }
-.ask-why h3 { margin: 0 0 6px; font: 400 25px/1.1 'Instrument Serif', Georgia, serif; }
-.ask-why p { margin: 0; font-size: 16px; text-wrap: pretty; }
-.ask-open { margin-top: 11vh; margin-bottom: 11vh; }
-.ask-open p { margin: 4px 0 0; font: 400 32px/1.16 'Instrument Serif', Georgia, serif; text-wrap: balance; }
-.ask-ways > div { margin-bottom: 34px; }
-.ask-ways button { appearance: none; border: 0; background: none; margin: 0 12px; padding: 6px 2px; font: 600 16px Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
-.ask-ways button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.ask-ways div:last-child button { display: block; margin: 0 auto; text-wrap: balance; font: 400 22px/1.2 'Instrument Serif', Georgia, serif; }
-.ask-ways i { font-style: normal; }
-.ask-guess { padding-bottom: 12vh; font-size: 13.5px; color: var(--quiet); text-wrap: balance; }
-/* its foot: the layer it came from, small and still, in the middle, with the way back to it on one side and the way on, down the page, on the other */
-.ask-foot { position: fixed; left: 0; right: 0; bottom: 0; height: var(--foot); display: grid; grid-template-columns: minmax(0, 1fr) var(--sight) minmax(0, 1fr); align-items: center; gap: 22px; }
-.ask-foot::before { content: ''; position: absolute; left: 0; right: var(--bar, 0px); bottom: 100%; height: 26px; background: linear-gradient(to bottom, transparent, var(--sheet)); pointer-events: none; }
-.ask-foot button { appearance: none; border: 0; background: none; padding: 0; font: 600 14px/1.3 Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; text-wrap: balance; }
-.ask-foot .ask-back { grid-column: 1 / 3; justify-self: end; display: grid; grid-template-columns: auto var(--sight); gap: 22px; align-items: center; height: 100%; text-align: right; }
-.ask-back i { align-self: stretch; }
-.ask-back:hover span, .ask-more:hover { text-decoration: underline; text-underline-offset: 3px; }
-.ask-foot .ask-more { justify-self: start; display: flex; align-items: center; gap: 10px; text-align: left; transition: opacity 0.2s, visibility 0s; }
-.ask-more::after { content: ''; flex: none; width: 8px; height: 8px; margin-top: -4px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; rotate: 45deg; }
-.ask-more.gone { opacity: 0; visibility: hidden; }
 
 /* a narrow screen keeps the same frame, simpler: the picture, the caption, the dials, the control */
 /* a window of middling width, as beside a chat: the control keeps the width its table needs, and the dial and the words make room */
-/* a low window, as on a small laptop: a question keeps its challenge on the first screen */
 /* on a phone and in a low window what the hand can do is in sight at once: it comes before the long part of the story, by a click and by the slider alike */
 @media (max-width: 900px), (max-height: 760px) {
   .closer-inside { display: flex; flex-direction: column; } .closer :is(h2, .is, .do) { order: -2; } .closer .do { align-self: start; } #frame .closer .try { order: -1; margin: 0 0 12px; }
@@ -548,12 +513,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   /* the picture needs the height: the question is one line, with its way in at its end, and the words under the picture are smaller */
   .big-ask { top: 48px; width: max-content; max-width: calc(100% - 320px); padding-block: 4px 6px; font-size: min(24px, 2.1vw); line-height: 1.08; } .big-ask:has(em:not(:empty)) { top: 25px; } .big-ask.long { width: calc(42em + 40px); font-size: min(18px, 1.55vw); } .big-ask small { display: inline; margin-left: 10px; white-space: nowrap; }
   body:not(.whole) .caption h1 { font-size: 34px; } body.stack:not(.whole) .clock { display: none; } body:not(.whole) .lead { max-width: calc(100% - 36px); font-size: 16px; line-height: 1.4; margin-top: 3px; } body:not(.whole) .caption .did { margin-top: 5px; } body:not(.whole) .caption .did p { margin-top: 6px; font-size: 14.5px; line-height: 1.38; }
-  .ask-inside h1 { width: calc(100% - 44px); font-size: 40px; margin-bottom: 6px; } .ask-inside h1.long { width: min(42em, calc(100% - 44px)); font-size: 26px; }
-  .ask-stands { font-size: 16px; }
-  .ask-inside .ask-picture { min-height: 190px; }
-  .ask-drag { margin-top: 2px; margin-bottom: 4px; }
   .ask-reads { min-height: 46px; } .ask-reads b { font-size: 26px; }
-  .ask-dare { margin-top: 8px; line-height: 1.4; } .ask-dare h2 { font-size: 23px; margin-bottom: 2px; } .ask-best { margin: 0; }
 }
 @media (min-width: 901px) and (max-width: 1240px) {
   .foot { left: 28px; right: 28px; gap: 26px; grid-template-columns: minmax(0, 1fr) 264px; }
@@ -569,7 +529,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
 
 @media (max-width: 900px) {
   .find { right: 20px; top: 11px; width: 220px; }
-  body:not(.whole, .asked, .fab, .all) .ways, body.reading .ways { display: none; } body.all:not(.whole) .which, body.asked .spine { display: none; }   /* the way back to the whole stack stands there */
+  body:not(.whole, .asked, .fab) .ways, body.reading .ways { display: none; }   /* the way back to the whole stack stands there */
   .caption { bottom: calc(219px - var(--spare, 0px)); width: calc(100% - 40px); }
   .caption::before { inset: -40px -40px -240px; background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--sky) 94%, transparent) 40px); }
   body.stack .clock { display: none; }   /* nothing beats on a plate, so no room is kept for it */
@@ -612,7 +572,6 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .trouble { font-size: 13.5px; margin-top: 4px; } .trouble.rests { min-height: 2.7em; } body.unreal:not(.whole) .kind { display: none; }   /* two lines, as before */
   .spine-name { font-size: 20px; gap: 9px; }
   .spine-name i { width: 26px; height: 10px; }
-  body.all .spine-name { font-size: 17px; } body.all .spine-name b { text-underline-offset: 2px; }
   /* beside the picture stand the small plates; the layer one is at and the two beside it keep their names, and under a finger all come out */
   .spine-name b { transition: opacity 0.2s; } .spine:not(.listing) .spine-name b { opacity: max(1 - 1.6 * var(--g, 0), var(--by, 0)); }
   body:not(.whole) .spine-name b { padding: 2px 6px 3px !important; border-radius: 4px; background: color-mix(in srgb, var(--paper) 88%, transparent); } .spine.listing { z-index: 3; } .listing .over b { background: var(--ink) !important; color: var(--paper) !important; }
@@ -637,15 +596,8 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .claim, .page-head, .page-end { width: auto; margin-left: 22px; margin-right: 22px; } .page-head { margin-top: 0; }
   body.reading .foot { display: none; }
   .page-tools { left: 0; right: 0; top: 36%; height: 44px; padding: 0 22px; gap: 16px; justify-content: flex-start; }
-  .ask-inside h1, .ask-inside h1.long { width: calc(100% - 42px); font-size: 23px; } .ask-inside h1.long { font-size: 18px; }
-  .ask-stands { font-size: 15px; }
-  .ask-why { text-align: left; }
-  .ask-dare { margin-top: 8px; font-size: 15px; line-height: 1.4; }
   .ask-picture.two:not(.hands) { touch-action: none; }
   .ask-reads { gap: 20px; } .ask-reads b { font-size: 26px; } .ask-reads p { font-size: 13px; }
-  .ask-inside .ask-why { grid-template-columns: 1fr; gap: 26px; }
-  .ask-dare h2 { font-size: 20px; } .ask-open p { font-size: 26px; }
-  .ask-foot, .ask-foot .ask-back { gap: 14px; } .ask-foot { padding: 0 12px; } .ask-foot button { font-size: 13px; } .ask-foot .ask-more { width: min-content; }
 }
 /* a phone whose browser keeps its bars has some 660 px, a small one 640: the words draw together, the picture does not */
 @media (max-width: 900px) and (max-height: 759px) {
@@ -677,16 +629,6 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .closer { left: calc(50% + 6px); right: 16px; top: 44px; bottom: 10px; } .closer h2 { font-size: 26px; } body.near .control { display: none; } body.tries .closer { bottom: 98px; } body.near.tries .control { display: block; } body.near.tries .race { display: none; }
   #world .veil { background: linear-gradient(to left, var(--sky) 48%, transparent 56%); }
 }
-/* and a big question there: its picture at the left, what it reads beside it, both without scrolling */
-@media (max-height: 480px) and (min-aspect-ratio: 13/10) {
-  .ask-inside > .ask-first { display: grid; grid-template-columns: minmax(0, 1fr) clamp(118px, 100vw - 616px, 176px); align-content: start; padding-top: 8px; }
-  .ask-first > * { grid-column: 1 / -1; } .ask-inside h1 { margin-bottom: 4px; font-size: 23px; } .ask-inside h1.long { font-size: 18px; } .ask-stands { margin-bottom: 2px; font-size: 15px; }
-  .ask-inside .ask-picture { grid-area: 3 / 1; width: calc(100% - 10px); margin: 0 0 0 10px; height: max(190px, 100vh - var(--foot) - 96px); min-height: 0; }
-  .ask-inside .ask-stands { display: none; } .ask-first > .ask-drag { grid-row: 2; margin: 0 0 2px; }   /* there is room for one line over the picture: what the hand can do there */
-  [data-id="nature"] .ask-picture { max-width: 600px; }   /* as wide as its rule and its rows need: any wider and it is laid out for a desk */
-  .ask-first > .ask-reads { grid-area: 3 / 2; align-self: center; width: auto; margin: 0 10px 0 12px; flex-direction: column; justify-content: center; gap: 8px; min-height: 0; text-align: left; } .ask-first > .ask-reads p { width: auto !important; min-width: 0 !important; flex: none !important; max-width: 100%; font-size: 13px; } .ask-reads b { font-size: 22px; }
-  .ask-dare { margin-top: 8px; }
-}
 @media (max-width: 900px) and (max-height: 379px) and (min-aspect-ratio: 13/10) { .control { --top: 40px; } .caption h1, body.stack:not(.whole) .caption h1, body.whole .caption h1 { font-size: 22px; } body:not(.reading) .caption { top: 34px !important; } .did { margin-top: 1px; } .did .before { margin: 8px 0 3px; } .did p { margin-top: 2px; font-size: 13px; line-height: 1.3; } .strip, .strip .bit { height: 18px; line-height: 18px; } }
 
 /* flight: the lab and the page of how things are made turn into each other (kit/flight.js). The world, the names of the layers and the two
@@ -700,23 +642,23 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
 ::view-transition-new(.words) { animation-duration: 0.5s; animation-delay: 0.4s; animation-fill-mode: both; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 
-body.all :is(.caption, .foot, .spine-take, .link, .needs, .calls, .big-ask) { opacity: 0 !important; visibility: hidden; transition: opacity 0.3s, visibility 0s 0.3s; } body.all .spine-name.over b, body.asked .spine-name.over b { color: var(--accent-ink); }
-
-/* a question's page: the layers stay at the left, and the question has the rest. In words (kit/worlds.js) its thing stands beside what is told of it, on the question's own colour */
-.ask-page:not(.footed) { top: 62px; bottom: 0; } body:is(.asking, .asked) .unsolved { visibility: hidden !important; } .ask-page:not(.footed) .ask-foot, .ask-page:not(.reads) .worlds, .ask-page.reads .ask-inside { display: none; }
-.worlds { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: start; max-width: 1280px; margin: 0 auto; padding: 1vh 34px 22vh; text-align: left; font-size: 17px; line-height: 1.62; color: var(--print); opacity: var(--said-too, 0); user-select: text; -webkit-user-select: text; }
-.worlds h1 { margin: 0; font: 400 46px/1.08 'Instrument Serif', Georgia, serif; color: var(--ink); text-wrap: balance; } .worlds h1.long { font-size: 34px; line-height: 1.14; } .worlds h2 { margin: 1.5em 0 0.35em; padding-top: 0.6em; border-top: 1px solid var(--ink); font: 400 30px/1.12 'Instrument Serif', Georgia, serif; color: var(--ink); } .worlds h3 { margin: 1.1em 0 0; font: 600 16px/1.4 Inter, system-ui, sans-serif; color: var(--ink); } .worlds p { margin: 0 0 0.85em; text-wrap: pretty; }
-#frame .worlds button { appearance: none; border: 0; background: none; padding: 0; margin: 0; font: inherit; color: var(--accent-ink); text-align: left; cursor: pointer; border-radius: 3px; } .worlds a { color: var(--accent-ink); } #frame .worlds button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.worlds-ways { display: flex; flex-wrap: wrap; gap: 2px 18px; } .worlds-ways span, .worlds-meets span, .worlds .now { color: var(--quiet); } .worlds .now { margin: 0; font-size: 15px; } .worlds-from { font-size: 14.5px; line-height: 1.55; color: var(--quiet); } .worlds-from a { margin-right: 12px; }
+/* one question (kit/worlds.js): what is told of it, and beside it one picture, on the question's own colour, or what one tries */
+.worlds { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 clamp(28px, 4vw, 64px); align-items: start; max-width: 1240px; padding: 10px 40px 22vh; }
+.worlds h1 { margin: 0; font: 400 41px/1.1 'Instrument Serif', Georgia, serif; color: var(--ink); text-wrap: balance; } .worlds h1.long { font-size: 32px; line-height: 1.16; } .worlds h2 { margin: 1.5em 0 0.35em; padding-top: 0.6em; border-top: 1px solid var(--ink); font: 400 30px/1.12 'Instrument Serif', Georgia, serif; color: var(--ink); } .worlds h3 { margin: 1.1em 0 0; font: 600 16px/1.4 Inter, system-ui, sans-serif; color: var(--ink); } .worlds p { margin: 0 0 0.85em; text-wrap: pretty; }
+/* the stack in small: where the question is met is dark, and leads there */
+.worlds-stack { list-style: none; margin: 0 0 0.7em; padding: 0; display: grid; gap: 1px; font-size: 15.5px; line-height: 1.35; } .worlds-stack li { display: grid; grid-template-columns: 52px 74px minmax(0, 1fr); align-items: center; padding: 3px 0; color: var(--quiet); } .worlds-stack i { width: 34px; height: 10px; background: var(--paper); border: 1px solid color-mix(in srgb, var(--ink) 34%, transparent); transform: skewX(-34deg); margin-left: 6px; } .worlds-stack .on i { background: var(--ink); border-color: var(--ink); } #frame .worlds-stack button { font-weight: 600; }
+.worlds .worlds-stands { margin: 0.6em 0 0; font-size: 19px; line-height: 1.45; } .worlds .worlds-dare { font: 400 27px/1.2 'Instrument Serif', Georgia, serif; color: var(--ink); text-wrap: balance; } .worlds .worlds-drag { font-size: 15.5px; color: var(--quiet); min-height: 9em; }
+.worlds-fig .ask-try { display: none; } .worlds-fig.tries .ask-try { display: block; } .worlds-fig.tries > :not(.ask-try) { display: none; }
+.worlds-meets span, .worlds .now { color: var(--quiet); } .worlds .now { margin: 0; font-size: 15px; } .worlds-from { font-size: 14.5px; line-height: 1.55; color: var(--quiet); } .worlds-from a { margin-right: 12px; }
 #frame .worlds-stuck button { font: 400 23px/1.2 'Instrument Serif', Georgia, serif; } .worlds-stuck { margin-bottom: 1.1em; } .worlds-stuck p { margin: 2px 0 0; font-size: 16px; } .worlds .worlds-open { font: 400 27px/1.2 'Instrument Serif', Georgia, serif; color: var(--ink); text-wrap: balance; } #frame .worlds-meets button { display: block; margin: 5px 0; font: 400 20px/1.22 'Instrument Serif', Georgia, serif; }
-.worlds-fig { position: sticky; top: 8px; margin: 0; } .worlds-field { height: min(56vh, 520px); border-radius: 14px; overflow: hidden; } .worlds-fig.all .worlds-field { height: min(34vh, 300px); } .worlds-field canvas { display: block; width: 100%; height: 100%; }
+.worlds-fig { position: sticky; top: 8px; margin: 0; grid-area: 1 / 2 / 3 / 3; } .worlds-head, .worlds-text { grid-column: 1; } .worlds-field { height: min(56vh, 520px); border-radius: 14px; overflow: hidden; } .worlds-fig.all .worlds-field { height: min(34vh, 300px); } .worlds-field canvas { display: block; width: 100%; height: 100%; }
 .worlds-fig figcaption { margin-top: 12px; font: 400 25px/1.15 'Instrument Serif', Georgia, serif; color: var(--ink); } .worlds-known { font-size: 14px; color: var(--quiet); } .worlds .worlds-known { margin: 3px 0 0; } .worlds-hand { display: flex; align-items: center; gap: 16px; margin-top: 12px; font: 600 14px Inter, system-ui, sans-serif; color: var(--ink); } .worlds-hand input { flex: 1; max-width: 300px; accent-color: var(--accent); } .worlds .worlds-says { min-height: 1.6em; margin: 6px 0 0; font-size: 15.5px; }
-@media (min-width: 901px) { .ask-page:not(.footed) { left: 172px; } body.asked .spine-home { visibility: visible; } }
+@media (min-width: 901px) and (max-width: 1100px) { .worlds, .ask-wall { padding-inline: 26px; } .ask-list { padding-left: 24px; } .worlds h1 { font-size: 34px; } .worlds h1.long { font-size: 27px; } .ask-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 900px) {
-  .ask-page:not(.footed) { top: 84px; } .worlds-fig.all .worlds-field { height: 17vh; }
-  .worlds { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 20px 18vh; font-size: 16.5px; } .worlds-fig { order: -1; top: 0; z-index: 1; padding: 0 0 10px; background: var(--sheet); } .worlds-field { height: 27vh; } .worlds-fig figcaption { margin-top: 7px; font-size: 20px; } .worlds-hand { margin-top: 5px; } .worlds h1 { font-size: 34px; margin-top: 12px; } .worlds h1.long { font-size: 26px; } .worlds .worlds-says { min-height: 0; margin-top: 2px; font-size: 14.5px; }
+  .ask-page { top: 84px; grid-template-columns: minmax(0, 1fr); } .ask-list { display: none; } .ask-page.one .ask-up { display: block !important; } #frame .ask-page .ask-up { font-weight: 600; font-size: 15px; padding: 8px 20px; } .ask-wall { padding: 4px 20px 50px; } .ask-wall h1 { font-size: 34px; } .ask-wall .ask-lead { font-size: 16.5px; } .ask-wall h2 { font-size: 29px; } .ask-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } #frame .ask-row .ask-card { font-size: 19px; } .ask-try { background: var(--sheet); padding-bottom: 10px; } .ask-field { height: max(36vh, 230px); border-radius: 10px; } .ask-picture.two:not(.hands) { touch-action: none; }
+  .worlds { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 20px 18vh; font-size: 16.5px; } /* it takes the same room whatever it shows, so that the words under it never move by themselves: what is larger lies over them */
+  .worlds-fig { grid-area: auto; height: calc(27vh + 104px); margin-top: 14px; top: 0; z-index: 1; padding: 0 0 10px; background: var(--sheet); } .worlds-field, .worlds-fig.all .worlds-field { height: 27vh; } .worlds-fig figcaption { margin-top: 7px; font-size: 20px; } .worlds-hand { margin-top: 5px; } .worlds h1 { font-size: 34px; margin-top: 12px; } .worlds h1.long { font-size: 26px; } .worlds .worlds-says { min-height: 0; margin-top: 2px; font-size: 14.5px; }
   .ways { left: 16px; top: 46px; gap: 16px; } .which { position: absolute; left: 0; top: -36px; font-size: 21px; } #frame .ways > a { font-size: 13.5px; } .form { right: 62px; top: 11px; } .form { overflow: visible; } .form button { position: relative; padding: 4px 10px 5px; font-size: 13.5px; } .form button::after { content: ""; position: absolute; inset: -12px 0 -3px; } .form .look { border-radius: 6px 0 0 6px; } .form .read { border-radius: 0 6px 6px 0; } .which-list { left: -6px; top: 0; }
-  .unsolved.listed { overflow-y: auto; top: 44%; padding: 0 20px 20px; display: grid; align-content: start; } .unsolved.listed .open-row { position: relative; padding-left: 84px !important; display: flex; flex-wrap: wrap; gap: 0 14px; white-space: normal; font-size: 18.5px; padding: 3px 0; border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); } .unsolved.listed .open-row[hidden] { display: none; } .unsolved.listed .open-row > b { display: block; position: absolute; left: 0; color: var(--quiet); padding: 4px 0; } #frame .unsolved.listed .open-row .open-name { padding: 4px 0; } .unsolved.listed .open-foot { position: static; translate: none; width: 100%; order: -1; padding-bottom: 10px; } .open-foot h2, .unsolved.holds .open-foot h2 { font-size: 25px; } .unsolved.holds .open-foot h2.long { font-size: 18.5px; } .open-foot p { font-size: 14.5px; } #frame .unsolved.listed.at-layer { top: auto; bottom: 0; max-height: 46%; } #frame .unsolved.listed:not([inert]) { pointer-events: auto; }
 }
 /* a machine that is wrong only now and then: two numbers to choose, and what comes out of them beside it (kit/gauges.js) */
 .probe.pairs { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; align-items: start; column-gap: 26px; width: min(520px, 100%); margin: 10px auto 0; text-align: left; } .probe.pairs > * { grid-column: 2; justify-self: start; }
@@ -732,3 +674,5 @@ body.all :is(.caption, .foot, .spine-take, .link, .needs, .calls, .big-ask) { op
 .label.stuck:hover { background: var(--accent); color: #fff; } 
 .closer h2.stuck { font-size: 36px; line-height: 1.04; margin-bottom: 6px; } .closer .who { color: var(--quiet); font-size: 15px; margin-bottom: 14px; } .closer .who a { display: block; padding: 2px 0 0; font: 600 14px Inter, system-ui, sans-serif; } .closer h2.stuck ~ .do { margin: 14px 0 6px; }
 @media (max-width: 900px) { .label.stuck { font-size: 17px; max-width: 190px; padding: 4px 8px 5px; } .closer h2.stuck { font-size: 27px; } }
+/* a phone that lies on its side: the picture stands beside its words there too */
+@media (max-width: 900px) and (max-height: 480px) and (min-aspect-ratio: 13/10) { .ask-page { top: 74px; } .worlds { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; } .worlds-fig { grid-area: 1 / 2 / 3 / 3; height: auto; margin-top: 0; } .worlds h1 { margin-top: 0; } .worlds-field { height: 44vh; } .ask-field { padding: 4px 0; height: max(212px, 100vh - 176px); } .ask-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

@@ -118,7 +118,7 @@ body.fab.lining .dare { width: min(720px, 100% - 460px); }
 /* reading (fab/page.js): the lab's own sheet. What belongs to looking is put away; of the names those stay that lie on the picture */
 body.fab.reading .caption, body.fab.reading .time, body.fab.reading .stand, body.fab.reading .tray, body.fab.reading .dare, body.fab.reading .knobs, body.fab.near .knobs.making, body.fab.reading .laps, body.fab.reading .spine, body.fab.reading .side, body.fab.reading .house, body.fab.reading .floor, body.fab.reading .tip { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
 body.fab.reading .names > .word { display: block; }
-.fab .page { opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); }
+.fab .page { opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4), 1); }
 /* names to ask for under a paragraph; the line of the one that was asked for keeps its place, so that nothing below it moves */
 .page .picks { display: flex; flex-wrap: wrap; gap: 0.1em 1.3em; margin-bottom: 0.5em; } .page .picks button { padding: 0.25em 0; font-weight: 600; } .page .picks button[aria-pressed=true] { color: var(--ink); box-shadow: 0 2px 0 var(--ink); border-radius: 0; text-decoration: none; } .page .picked { min-height: 6.6em; scroll-margin-bottom: 1.5em; }
 /* at the end of a chapter, one big question that its things raise */
@@ -190,6 +190,3 @@ body.fab.near .stand, body.fab.near .side, body.fab.near .house.doer { visibilit
   .word { font-size: 16px; padding: 1px 4px; }
   .floor small { font-size: 13px; white-space: normal; max-width: 126px; }
 }
-/* a big question (fab/asks.js): whatever stands on the picture steps back for it, and is there again after */
-body.fab.wondering #frame > :not(.ask-page) { filter: opacity(calc(1 - 4.5 * var(--ask, 0))); }
-body.fab.asked #frame > :not(.ask-page) { visibility: hidden !important; } body.fab.asked #frame > :not(.ask-page) * { visibility: hidden !important; }

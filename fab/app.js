@@ -17,7 +17,7 @@ import { createBoxes } from '../kit/boxes.js';
 import { createDials } from '../kit/dials.js';
 import { createTouch, first } from '../kit/touch.js';
 import { createSpine } from '../kit/spine.js';
-import { createWays, hashOf } from '../kit/ways.js';
+import { atWork, createWays, hashOf, toAsk } from '../kit/ways.js';
 import { leaving, arrived, placeOf, asItStood, stackAt, settling } from '../kit/flight.js';
 import { createStack, PILE, viewOf } from '../places/stack/index.js';
 import { LAYERS } from '../lab/atlas.js';
@@ -38,8 +38,7 @@ import { createRedesign } from './line.js';
 import { createMaking } from './adds.js';
 import { createBeside } from './beside.js';
 import { createCloser, tied, plain } from './closer.js';
-import { THINGS, askedAt, meet, partsOf } from './things.js';
-import { createAsks } from './asks.js';
+import { THINGS, meet, partsOf } from './things.js';
 import { createPage } from './page.js';
 import { plateAt } from '../kit/sheet.js';
 import { doerOf, STEPS, BEGINS, GROWN, stepAt, standsAt } from '../engines/steps.js';
@@ -79,7 +78,6 @@ const dials = createDials({
   pile: { min: 0, max: 1, value: 0, speed: 0.6, gain: 0.9 },
   twin: { min: 0, max: 2, value: 0, speed: 0.8, gain: 1.4 },   // 0: the chip alone, 1: the factory beside it, 2: the factory alone
   near: { min: 0, max: 1, value: 0, speed: 1.15, gain: 2.2 },   // 1: close to one thing, and the rest has stepped back; in the factory fab/line.js keeps it
-  ask: { min: 0, max: 1, value: 0, speed: 1.05, gain: 2.2 },   // 1: a big question is open, and the picture stands small at its foot
   read: { min: 0, max: 1, value: 0, tau: 0.22 },   // 0: looking, 1: reading, the picture a plate beside the words
   making: { min: 0, max: MOST, value: 2, speed: 0.62, gain: 3 },
   turn: { min: -0.9, max: 0.9, value: 0, tau: 0.18 }, tilt: { min: -0.2, max: 0.6, value: 0, tau: 0.18 }
@@ -122,7 +120,7 @@ const redo = createRedesign({ stage, kit, frame, names, say, still: () => still(
 const making_ = createMaking({ scene: scenes.adds, redo, frame, say });
 const beside = createBeside({ stage, redo, names, say, still: () => still() });
 const closer = createCloser(frame, { say, still: () => still(), onThing: id => look(id), onRead: () => readHere() });
-const page = createPage(frame, { say, still: () => still(), onOpen: on => { dials.set('read', on ? 1 : 0); if (on) { halt(); running = opening = false; } else { page.tell(null); if (alone) alone = false; } }, onThing: (id, r) => { if (openNow() === id) { leave(); return; } r.classList.add('asked'); look(id); bringTime(id); }, onAsk: q => asks.open(q) });
+const page = createPage(frame, { say, still: () => still(), onOpen: on => { dials.set('read', on ? 1 : 0); if (on) { halt(); running = opening = false; } else { page.tell(null); if (alone) alone = false; } }, onThing: (id, r) => { if (openNow() === id) { leave(); return; } r.classList.add('asked'); look(id); bringTime(id); }, onAsk: q => toAsk(q) });
 const toLab = at => { const url = ways_.root.querySelector('[data-way=works]').href; location.href = at ? url.split('#')[0] + hashOf(at) : url; };
 
 /* what is being made: names for the one or two things that are new, on the picture */
@@ -157,7 +155,6 @@ const stepOf = h => (scenes[room_] ? scenes[room_].way.ids.indexOf(h) : STEPS.fi
 function watch(h) { const i = stepOf(h), from = wayNow().begins[i] + 0.0004; running = opening = false; if (still()) { toStep(i); return; } dials.pace('t', Math.max(0.05, Math.abs(from - dials.value('t')) / 0.9)); dials.set('t', from); replay = i; }
 /* the name of a thing, of a step, and the way to another place: in this picture time goes there; from the picture of the chip into the factory the view goes over */
 const nameOfThing = (room, id) => W.things[room][id].name ?? W.line.kinds[id]?.name ?? say(`line.houses.${id}`);
-const asks = createAsks(frame, { world, still: still(), called: () => say('closer.back'), room: () => (page.isOpen() ? plateAt(W0, H0) : openNow() ? besideIt(H0 - 104) : [0, 0, W0, H0]), onPlace: toLab });
 const nameOfStep = (room, h) => { const m = h.match(/^wire-(\w+)-\d$/); return room === 'adds' && h === 'works' ? say('adds.where') : room !== 'spot' ? say(`${room}.steps.${h}.name`, { k: FILL.drawings }) : m ? say(`loops.${m[1]}.name`) : say(`steps.${h}.name`); };
 function wayTo(to) {
   if (!to.startsWith('#')) return { name: word(`${to.split('/')[0]}.rail`), small: say('closer.works'), on: () => toLab(to) };
@@ -179,7 +176,7 @@ function storyNow() {
   return {
     key: `${room}|${id}|${room === 'line' ? '' : n ?? ''}`, id, name: nameOfThing(room, id), story: { ...story, is: told('is') }, there: () => boxesNow().length > 0, now: () => (kind ? say('line.kind', fill()) : told('now')),
     acts: room === 'line' ? redo.acts(id) : room === 'adds' ? making_.acts(id) : thing.by ? [{ says: () => say('closer.watch'), on: () => watch(thing.by) }] : [],
-    asks: thing.asks ? { says: word(`questions.${thing.asks}.ask`), on: () => asks.open(thing.asks) } : null,
+    asks: thing.asks ? { says: word(`questions.${thing.asks}.ask`), on: () => toAsk(thing.asks) } : null,
     from: thing.from ? sourceOf(thing.from) : null, ways: thing.ways.map(wayTo), whole: say(room !== 'line' ? 'closer.whole' : thing.of ? 'closer.machine' : 'closer.factory'), onWhole: thing.of ? () => look(thing.of) : leave
   };
 }
@@ -214,7 +211,7 @@ function follow() {
   const t = timeOf(p, p.far);
   if (readsAt !== t && replay === null) { readsAt = t; opening = running = false; dials.pace('t', 0.9); dials.set('t', t); }
 }
-let readsOf = null, readsAt = null, rested = 0;
+let readsOf = null, readsAt = null;
 /* a thing that is not there yet, or not any more, brings the moment with it at which it is seen */
 function bringTime(id) { const { by, when } = THINGS[room_]?.[id] ?? {}; if (room_ !== 'line' && by && !boxesOf(id).length) toStep(stepOf(by), 1.8, when); }
 function timeOf(p, far) { const { begins, ids } = wayNow(), a = stepOf(p.steps[0]), b = stepOf(p.steps[1]), end = b >= ids.length - 1 ? 1 : begins[b] + (begins[b + 1] - begins[b]) * 0.999; return begins[a] + 0.0004 + (end - begins[a] - 0.0004) * far; }
@@ -381,9 +378,8 @@ const up = e => {
 addEventListener('pointerup', up);
 addEventListener('pointercancel', up);
 /* over the plate the wheel turns the page too */
-addEventListener('wheel', e => { if (asks.now()) { if (!asks.question.root.contains(e.target)) asks.question.root.scrollTop += e.deltaY; return; } if (page.isOpen() && !page.page.contains(e.target)) { e.preventDefault(); page.page.scrollTop += e.deltaY; } }, { passive: false });
+addEventListener('wheel', e => { if (page.isOpen() && !page.page.contains(e.target)) { e.preventDefault(); page.page.scrollTop += e.deltaY; } }, { passive: false });
 addEventListener('keydown', e => {
-  if (asks.now()) { if (e.key === 'Escape') asks.close(); return; }
   if (page.isOpen()) { if (e.key === 'Escape') { if (openNow() && page.page.querySelector('.page-thing')) leave(); else page.setOpen(false); } return; }
   if (dials.target('into') === 0) {
     const by = { ArrowUp: -1, ArrowRight: -1, ArrowDown: 1, ArrowLeft: 1 }[e.key];
@@ -559,9 +555,7 @@ function draw(nowMs) {
   const dt = Math.max(0, Math.min(0.05, (nowMs - before) / 1000));
   before = nowMs;
   dials.tick(dt, { still: still(), hurry: 1 + 0.8 * dials.value('read') });
-  /* under an open question the picture comes to rest, and is not drawn again until it closes */
-  dials.set('ask', asks.question.open() ? 1 : 0);
-  { const r = dials.value('read'), q = plateAt(W0, H0), p = [q[0] * r, q[1] * r, mix(W0, q[2], r), mix(H0, q[3], r)], v = dials.value('ask'), c = asks.at(v, p, W0, H0), cut = r > 0.001 || v ? `inset(${c[1].toFixed(1)}px ${(W0 - c[2]).toFixed(1)}px ${(H0 - c[3]).toFixed(1)}px ${c[0].toFixed(1)}px round ${small() ? 0 : (6 * Math.max(r, v)).toFixed(1)}px)` : ''; if (world.style.clipPath !== cut) { world.style.clipPath = cut; if (!v) names.style.clipPath = cut; } document.body.style.setProperty('--read', r.toFixed(3)); rested = v === 1 && dials.settled() && nearNow() % 1 === 0 ? rested + 1 : 0; if (rested > 24) { frames++; return; } }
+  { const r = dials.value('read'), q = plateAt(W0, H0), c = [q[0] * r, q[1] * r, mix(W0, q[2], r), mix(H0, q[3], r)], cut = r > 0.001 ? `inset(${c[1].toFixed(1)}px ${(W0 - c[2]).toFixed(1)}px ${(H0 - c[3]).toFixed(1)}px ${c[0].toFixed(1)}px round ${small() ? 0 : (6 * r).toFixed(1)}px)` : ''; if (world.style.clipPath !== cut) world.style.clipPath = names.style.clipPath = cut; document.body.style.setProperty('--read', r.toFixed(3)); }
   const into = dials.value('into'), built = dials.value('built'), cur = builds ? Math.min(ALL - 1, ALL - Math.max(1, Math.ceil(built - 0.02))) : sel;
   if (builds && built >= ALL) builds = false;
   const whole = into < 1, seen = into <= 1 ? 1 - smooth(0, 0.5, into) : smooth(1.5, 2, into);
@@ -603,7 +597,7 @@ function draw(nowMs) {
   ways_.reading(page.isOpen()); ways_.at(cur === null ? null : LAYERS[into === 2 && room_ === 'spot' && !opening && !wants ? Math.round(made) : cur].id, room_ === 'adds' && into > 1 ? making_.machine() : null);
   hint(pointer);
   if (!act.next.hidden) put(act.next, 'textContent', say(begun() === null ? 'next' : 'see'));
-  if (dials.settled() && !hand && !builds && !asks.now()) {
+  if (dials.settled() && !hand && !builds) {
     const s = STEPS[i]; let hash = into === 0 ? (sel === null ? '' : `#layer-${LAYERS[sel].id}`) : room_ === 'line' ? `#line${openNow() ? `-${openNow()}` : ''}` : scenes[room_] ? `#${room_ === 'adds' ? making_.machine() : room_}-${wayNow().ids[wayNow().at(dials.value('t')).i]}` : dials.value('pile') > 0 ? `#order-${kindsNow().join('-')}` : opening ? '#made' : `#${s.id}${s.layer === undefined ? '' : `-${s.layer + 1}`}`;
     if (openNow() && room_ !== 'line') hash += `.${openNow()}`;
     if (page.isOpen()) { const p = page.place(); hash = `#read${p ? `-${p.chapter}${p.part ? `-${p.part}` : ''}` : ''}`; }
@@ -770,8 +764,7 @@ function drawInside(dt, nowMs, under) {
 }
 /* an address: a layer, a step inside the Switch, or an order of floors */
 function be(address) {
-  const q = address.match(/^#?ask-(\w+)$/)?.[1];   // a question that is linked to stands over a thing that raises it
-  if (q && askedAt(q).length) { be(askedAt(q)[0]); dials.jump('near', 1); asks.open(q, address); dials.jump('ask', 1); return; }
+  const q = address.match(/^#?ask-(\w+)$/)?.[1]; if (q) { location.replace(atWork(`ask/${q}`)); return; }   // an older link: a question has one page, in the lab
   const [hash, thing] = address.split('.');
   if (/^#?read(-|$)/.test(hash)) { const [, chapter, part] = hash.split('-'); page.setOpen(true, page.named(chapter, part)); return; }
   if (page.isOpen()) page.setOpen(false);
@@ -820,7 +813,7 @@ document.fonts?.ready.then(() => measure());
 new ResizeObserver(size).observe(world);
 size();
 be(location.hash);
-addEventListener('hashchange', () => { if (!asks.came() && location.hash !== lastHash) be(location.hash); });
+addEventListener('hashchange', () => { if (location.hash !== lastHash) be(location.hash); });
 const loop = ms => { draw(ms); requestAnimationFrame(loop); };
 /* the first picture at once, for the page that is left turns into this one */
 if (came.near) { draw(performance.now()); draw(performance.now()); }

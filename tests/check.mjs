@@ -57,10 +57,10 @@ for (const [W, H] of SIZES) {
   page.setDefaultTimeout(WAIT); page.setDefaultNavigationTimeout(WAIT);   // it runs for an hour beside other work: one slow moment must not end it
   page.on('pageerror', e => errors.push(`${W}: ${e.message}`));
   /* measured once every fade has come to rest: the slowest one, the question's, takes about twenty frames */
-  const measure = async (id, root) => {
+  const measure = async (id, root) => {   // root: a page to read, whose words are not counted
     const list = await page.evaluate(texts, root);
     const shot = await page.screenshot({ path: join(out, `${id.replace(/[/~+]/g, '-')}-${W}.png`), timeout: WAIT });
-    add(id, W, { ...judge(list, [W, H], !!root), busy: W === 1440 ? await eye.evaluate(edges, { png: shot.toString('base64'), list }) : 0 });
+    add(id, W, { ...judge(list, [W, H], !!root), ...(root && { words: 0 }), busy: W === 1440 ? await eye.evaluate(edges, { png: shot.toString('base64'), list }) : 0 });
     console.log(`${W} ${id}`);
   };
   await page.goto(`${home}?batch=1#stack`);
@@ -77,7 +77,7 @@ for (const [W, H] of SIZES) {
   for (const { id: q } of QUESTIONS) {
     await page.goto('about:blank');
     await page.goto(`${home}?batch=1#ask-${q}`);
-    await page.waitForFunction(i => window.__lab?.ready && window.__lab.question.now() === i && document.querySelector('.ask-reads b') && !document.querySelector('.ask-inside.away'), q, { timeout: WAIT });
+    await page.waitForFunction(i => window.__lab?.ready && window.__lab.question.now() === i && window.__lab.question.whole(), q, { timeout: WAIT });
     const from = await page.evaluate(() => window.__lab.frames);   // it opens frame by frame, and a slow machine draws few in a second
     await page.waitForFunction(n => window.__lab.frames >= n && window.__lab.dials.value('ask') === 1, from + 12, { timeout: WAIT });
     await page.waitForTimeout(900);

@@ -224,13 +224,23 @@ export default {
     idea: { name: 'Idea', question: 'Why must it be so?' }
   },
   ways: { about: 'Which machine, and three ways to look at it', works: 'How it works', made: 'How it’s made', asks: 'What’s still open', brain: 'With parts of a brain', brainLine: 'two parts borrowed from nature', today: 'as it is sold now', which: 'Another machine', look: 'Look', read: 'Read', form: 'As a picture, or in words' },
-  open: { about: 'What nobody knows yet, on the stack', name: 'What nobody knows yet', lead: 'Each question stands where it bites first. Choose one to see where else it reaches.', go: 'Open it', here: 'Still open at the {layer}', stuck: 'Somebody was once stuck on' },
+  /* the page of the big questions (kit/question.js), and the five choices they are about (lab/choices.js) */
+  asks: {
+    all: 'What’s still open', up: 'All questions', name: 'Five choices nobody has got out of', lead: 'Every question here is about one of them. An invention is a way out of a choice that everybody thought they had to make.', guess: 'Which question belongs to which choice is our own sorting.', stuck: 'Somebody was once stuck on'
+  },
+  choices: {
+    close: { name: 'Close, or cool?', line: 'What works together must be near. What is packed together gets hot.', tried: 'Machines that try a way out:' },
+    fixed: { name: 'Fixed, or free to change?', line: 'What is built in is quick and cheap. And it stays as it was built.', tried: 'A machine that takes one side, all fixed:' },
+    perfect: { name: 'Perfect, or good enough?', line: 'Nothing real is without faults. So how much can one lean on it?', tried: 'No machine here tries a way out yet.' },
+    more: { name: 'More, or cleverer?', line: 'More of the same keeps winning. Nobody knows for how long.', tried: 'No machine here tries a way out yet.' },
+    lived: { name: 'Calculated, or lived?', line: 'Some things are worked out. Others have to be done, felt or chosen.', tried: 'No machine here tries a way out yet.' }
+  },
   /* the page of a layer: its parts, always in this order */
   leaf: {
     works: 'How it works', made: 'How it’s made', open: 'What’s still open', else: 'In another machine', elseLine: 'The same layer, where somebody tried another way. Open one, and the picture goes there.', from: 'Where it comes from',
     watch: 'Watch it being made', lead: 'Nobody knows the answers. These are met here first.', reach: 'These reach this layer too:', see: 'Look at {name}', over: 'One layer up', under: 'One layer down'
   },
-  read: { hard: 'Why it is hard', lives: 'Where it is met:', machines: 'What the machines do about it', stuck: 'Who was once stuck on it', from: 'Where this comes from' },
+  read: { hard: 'Why it is hard', where: 'Where in the machine you meet it', machines: 'What the machines do about it', stuck: 'Somebody was stuck here', from: 'Where this comes from' },
   all: { drawn: '≈ drawn, to compare' },
   follow: {
     heat: { start: 'Follow the heat', stop: 'Let it go', now: 'following the heat', least: 'little', most: 'most' }
@@ -408,15 +418,13 @@ export default {
     into: 'Go in',
     again: 'The same question.',
     dare: 'Try this',
-    why: 'Why it matters',
     best: 'Your best: {score}',
     chip: 'In a chip',
     ai: 'In the age of AI',
     beyond: 'Beyond chips',
     open: 'Still open',
-    met: 'Go and feel it',
-    made: 'Where it is made',
-    meets: 'It runs into',
+    made: 'Where it is made', madeAt: 'Back to where it is made',
+    meets: 'It also runs into',
     close: 'Back to the {layer}',
     home: 'Back to the stack',
     move: 'Move the picture'

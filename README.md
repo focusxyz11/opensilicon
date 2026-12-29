@@ -29,7 +29,7 @@ An open lab where you take today's computer apart and invent the next one, in on
 - **Go in.** At every layer the dial goes from the plate to the thing itself, and on to the idea. Choose a word, take a memory off, send a number over the Chip, set a sum. In another machine, make a slow switch shorter until it forgets.
 - **Look closer.** Click any thing: it comes forward, with its story, something to do, and several ways on. Page and picture light each other up.
 - **Follow the heat.** Take it through every place: it shows where the engines say it is made.
-- **Meet a question.** Over each picture stands a small one somebody was once stuck on, or one of seventeen big ones. *What's still open* shows all of these on the stack, each at the layer where it bites first. Move it by hand, take the challenge an engine judges, or read on. Never an answer.
+- **Meet a question.** Over each picture stands a small one somebody was once stuck on, or one of seventeen big ones. *What's still open* is one page of them, under five choices nobody has got out of. Move its picture by hand, take the challenge an engine judges, or read on. Never an answer.
 - **Look or read.** One switch, everywhere. Every layer has a page, such as `#read-package`, in one order, from how it works to its sources. Pull a number, and it says what that did.
 - **Come back.** Every place has an address to hand on, such as `#gate-idea`.
 - **Find it.** Press `/` and type.
