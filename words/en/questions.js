@@ -216,6 +216,12 @@ export default {
     ai: 'Most models learn once, then answer for months, in a world that goes on without them.',
     beyond: 'A reflex, a habit, a language, a species: living things remember at many speeds at once.',
     open: 'Could one mind keep a quick memory and a slow one, and know which to believe?',
+    more: {
+      hard: 'Whoever learns has to choose how long to remember. Take something that remembers {long} steps, in a world that goes round once in {round}. What it learned lies {late}° behind. Let it remember only {short}, and it lies {soon}° behind. But then every stray look counts for more, and it is easily fooled. How fast the world will move, nobody tells it beforehand.',
+      chip: 'On one chip all these speeds meet. A sum begins at every tick of its clock. A number from the memory that all its cores share comes after {near} to {far} ticks. The memory beside the chip forgets, and is written anew every {keeps} ms.\nThe chip itself never changes. Google’s first one for AI was made in a hurry, and still took {months} months until it was at work. The next ones took years.',
+      ai: 'In 2021 a group measured how fast such a mind ages. One that had stopped reading a year or two before was up to {stale}% more surprised by new texts than one that had read on. A larger one aged just as fast.\nSo let it go on learning? In another test, models were taught five new tasks one after the other. On the way they scored {least} to {most}% lower, on average, in what they had known before.',
+      beyond: 'Put the same question to a hand. In 2006 people reached for a point while a machine pushed their hand aside. How they learned it fits two memories at once. A quick one keeps {quick}% from one try to the next. A slow one keeps {slow}%, and learns {slower} times less from each mistake. Then the push was turned round, and soon the first lesson seemed gone. Later it came back by itself.\nPut it to bacteria. Since 1988 twelve families of them have lived in a world that never changes. After {generations} generations they still got better at it, more and more slowly. So even a world that stands still is not learned to the end.'
+    },
     guess: 'The road, how far off a look is, how long it takes, and how a memory fades.'
   },
   build: {

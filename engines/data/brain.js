@@ -107,8 +107,8 @@ export const BRAIN = [
   },
   {
     id: 'large-ones-forget',
-    value: 'Taught five new tasks one after another, the scores of language models of 7 billion numbers in many subjects fell by 14 to 35%',
-    detail: 'Luo and others: BLOOM, BLOOMZ, LLaMA and Alpaca, each asked the same questions before and after. Some of the lost came back when a few general tasks were mixed in.',
+    value: 'Taught five new tasks one after another, language models of 7 billion numbers scored 14 to 35% lower in many subjects, on average along the way',
+    detail: 'Luo and others: BLOOM, BLOOMZ, LLaMA and Alpaca, each asked the same questions before the first task and after each. The figures are the mean of how much lower they scored after each of the five; at the end it was 16 to 35%, by the scores in their table 6. Some of the lost came back when a few general tasks were mixed in.',
     kind: 'measured', source: 'Luo et al., arXiv (2025)', url: 'https://arxiv.org/abs/2308.08747', verified: '2026-12-25',
     figures: { size: { value: 7, unit: 'billion numbers' }, least: { value: 14, unit: '%' }, most: { value: 35, unit: '%' } }
   },
