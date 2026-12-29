@@ -40,8 +40,9 @@ export default {
     chip: 'Wires that nobody draws', ai: 'The machine that searched', beyond: 'Only time and copies'
   },
   moore: {
-    do: 'Go on climbing', low: 'Every two years, one step up.', mid: 'For fifty years one could plan on it.', high: 'Nobody has built the next ones.',
-    chip: 'Twice as many, on time', ai: 'More computing every year', beyond: 'The track is laid just ahead'
+    do: 'Go on climbing', low: 'Every two years, one step up.', mid: 'A step up is about twice as many.', high: 'Known up to 2021. Blue is a guess.',
+    chip: 'Every four years: far more, hardly quicker', ai: 'More computing every year', beyond: 'The track is laid just ahead',
+    reads: { switches: 'as many switches', ticks: 'as quick a clock' }, against: { hand: 'against 1971', chip: 'against 2005' }, guess: 'What the middle of all chips is in a year: the nearest in time count most. A step is as high as that middle, counted in doublings. The blue ones are a straight line through all the chips, carried on for ten years. In the chip, a plate for every four years, from 2005 to 2021. It has as many pieces as there are switches for each one of 2005. They stand as high as its clock is quick.'
   },
   physics: {
     do: 'Put more on one side', low: 'No sum was done here. It tips.', mid: 'It weighed them at once.', high: 'Right away. But how exactly?',
