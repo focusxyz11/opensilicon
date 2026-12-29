@@ -4,7 +4,7 @@ export default {
     name: 'Power in, warm air out',
     lead: 'A package under its cooler, cut through. As many balls leave as come.',
     body: [
-      'One package and its cooler, cut through between two fins. Blue is power. It comes along [[the board|board]], past [[the coils beside the chip|feed]], and up into [[the chip|chip]], that thin line in the middle. There it does its work, and all of it turns to heat: orange. A ball is {ballIs}, and as many leave as come.',
+      'The cut goes between two fins. Blue is power. It comes along [[the board|board]], past [[the coils beside the chip|feed]], and up into [[the chip|chip]], that thin line in the middle. There it does its work, and all of it turns to heat: orange. A ball is {ballIs}.',
       'Why so much metal on so thin a thing? The heat is made on a piece of silicon no larger than a stamp, and [[air|air]] takes heat off slowly. So [[the cooler|cooler]] first spreads it, then gives it to the air over many fins at once.',
       'With {answers} the package draws {eachPower}: {balls} balls. Even with {mostAsked} answers at once it is only {mostPower}. Most of it goes into fetching what the mind has learned, and one fetching serves them all.'
     ],

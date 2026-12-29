@@ -77,7 +77,7 @@ export default {
       name: 'One chip, and nothing beside it',
       lead: 'Where the memory stood there is nothing now.',
       body: [
-        'In every package before this one, stacks of memory stood around the chip, and a road led to them. Both are gone. What is left is [[the chip|chip]], and a few [[ways to its neighbours|links]].',
+        'In every package before this one, stacks of memory stood around the chip, and a road led to them. What is left is [[the chip|chip]], and a few [[ways to its neighbours|links]].',
         'See what was given up. Today\'s package keeps {holds} in its stacks. This one keeps {flowHolds}, all on the chip. Less than one hundredth, and nowhere to put more. That is why it takes {flowLeast}, at the least, to hold one mind.',
         'Something came back for it, too. No thin chips have to be piled up, and no silicon has to be laid under them. And the heat, which had one roof over a whole mind before, has {chips} now, a roof for each: at work such a chip gets about {flowWarm} warm, by our sum.'
       ],
