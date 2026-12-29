@@ -1303,6 +1303,134 @@ export const FACTS = [
     figures: { kinds: { value: 12, unit: 'populations' }, generations: { value: 50000, unit: 'generations' } }
   },
   {
+    id: 'too-bad-to-vote',
+    topic: 'questions',
+    value: 'Where the counting is done by the same kind of part, votes of three help only while a part is wrong less than about one time in six',
+    detail: 'J. von Neumann, Probabilistic logics, sections 8 and 10, lectures of 1952, printed in 1956: "must be less than ∼16%". It holds for parts that fail each by itself. What he could prove a way for needed parts far better than that, wrong less than 0.73% of the time.',
+    kind: 'published', source: 'von Neumann (1956)', url: 'https://static.ias.edu/pitp/archive/2012files/Probabilistic_Logics.pdf', verified: '2026-12-29',
+    figures: { sixth: { value: 6, unit: 'one time in' } }
+  },
+  {
+    id: 'memory-that-is-mended',
+    topic: 'questions',
+    value: 'In a year about a third of the machines had a wrong bit that was mended, and 1.3% had one that could not be',
+    detail: 'B. Schroeder, E. Pinheiro and W.-D. Weber, DRAM errors in the wild, SIGMETRICS 2009: machines of Google, watched for two and a half years. The usual check mends any single wrong bit of a word, and only sees that there are two. Memory of the years after 2000; and a few bad pieces made most of the errors.',
+    kind: 'published', source: 'Schroeder et al., SIGMETRICS (2009)', url: 'https://www.ush.it/team/ascii/sigmetrics09.pdf', verified: '2026-12-29',
+    figures: { left: { value: 1.3, unit: '% of the machines' } }
+  },
+  {
+    id: 'forty-answers',
+    topic: 'questions',
+    value: '56.5 of 100 sums from school were right when it answered once, 74.4 when the most common of forty answers counted',
+    detail: 'X. Wang and others, Self-consistency improves chain of thought reasoning in language models, 2022: PaLM with 540 billion numbers on the sums of GSM8K; the one answer is the one it thought likeliest. The more of the answers agreed, the more often they were right. Most of the gain came with the first five to ten. An old model now.',
+    kind: 'published', source: 'Wang et al., ICLR (2023)', url: 'https://arxiv.org/abs/2203.11171', verified: '2026-12-29',
+    figures: { once: { value: 56.5, unit: 'in 100' }, often: { value: 74.4, unit: 'in 100' }, times: { value: 40, unit: 'answers' } }
+  },
+  {
+    id: 'contacts-that-fail',
+    topic: 'questions',
+    value: 'In the cortex of a rat one contact lets a pulse through 47 times in 100, and two cells joined by several of them miss each other 25 times in 100',
+    detail: 'Quantal analysis reveals a functional correlation, Journal of Neuroscience 2010, layers 2 and 3: the chance of one place to let go is 0.47 on average, from 0.12 to 0.91; a whole connection fails 0.25 of the time, among 137. Measured in slices, and it changes with the salts around them and from pulse to pulse.',
+    kind: 'published', source: 'Hardingham et al., Journal of Neuroscience (2010)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2825095', verified: '2026-12-29',
+    figures: { one: { value: 0.47, unit: 'let through' }, fails: { value: 0.25, unit: 'missed' } }
+  },
+  {
+    id: 'wrong-together',
+    topic: 'questions',
+    value: '27 programs for one task, written apart, failed two or more at a time in 1,255 of a million tests, where chance would have it about 126 times',
+    detail: 'J. Knight and N. Leveson, An experimental evaluation of the assumption of independence in multiversion programming, IEEE Transactions on Software Engineering, 1986. Written by students of two universities. The 126 is our own sum from their table of how often each failed. In the study behind this link the same two found that three of them voting still failed about ten times less than one.',
+    kind: 'published', source: 'Knight and Leveson (1986)', url: 'https://ntrs.nasa.gov/api/citations/19870002808/downloads/19870002808.pdf', verified: '2026-12-29',
+    figures: { programs: { value: 27, unit: 'programs' }, together: { value: 1255, unit: 'of a million tests' }, chance: { value: 126, unit: 'of a million tests', kind: 'estimate' }, less: { value: 10, unit: 'times less' } }
+  },
+  {
+    id: 'the-first-line',
+    topic: 'questions',
+    value: 'From chips of up to about 60 parts he foresaw 65,000 on one by 1975',
+    detail: 'G. Moore, Cramming more components onto integrated circuits, Electronics 38, 1965: "a factor of two per year", for the number of parts at which one part is cheapest, and "65,000" by 1975. His figure had five points, as IEEE Spectrum counts them. In 1975 he expected that it would slow to a doubling every two years by the end of the decade.',
+    kind: 'published', source: 'Moore (1965)', url: 'https://www.cs.cmu.edu/~18742/papers/Moore1965.pdf', verified: '2026-12-29',
+    figures: { points: { value: 5, unit: 'points' }, parts: { value: 65000, unit: 'parts' } }
+  },
+  {
+    id: 'the-plan-was-printed',
+    topic: 'questions',
+    value: 'From the 1990s to 2016 the next steps stood in a printed plan',
+    detail: 'M. Waldrop, The chips are down for Moore\'s law, Nature 530, 2016: the roadmap of the makers "converted Moore\'s law from an empirical observation into a self-fulfilling prophecy". First for the United States, from 1998 for the world; the last came out in July 2016. The law had held for some 25 years before there was a plan.',
+    kind: 'reported', source: 'Waldrop, Nature (2016)', url: 'https://www.nature.com/news/the-chips-are-down-for-moore-s-law-1.19338', verified: '2026-12-29',
+    figures: {  }
+  },
+  {
+    id: 'ideas-get-dearer',
+    topic: 'questions',
+    value: '18 times as many researchers in 2014 as in the early 1970s',
+    detail: 'N. Bloom, C. Jones, J. Van Reenen and M. Webb, Are ideas getting harder to find?, American Economic Review 2020. Researchers are what is spent on research, divided by what one earns. Between 8 and 26 times, depending on which makers are counted.',
+    kind: 'published', source: 'Bloom et al., American Economic Review (2020)', url: 'https://web.stanford.edu/~chadj/IdeaPF.pdf', verified: '2026-12-29',
+    figures: { times: { value: 18, unit: 'times as many' } }
+  },
+  {
+    id: 'doubling-in-ai',
+    topic: 'questions',
+    value: 'What goes into training the largest language models has doubled every 5.2 months since 2020, and their cost grew 3.5 times a year',
+    detail: 'Epoch AI, trends, as they stood in late 2026: 5 times a year, between 4 and 6; cost between 2.8 and 4.4. Many of the figures behind it are estimates, for the makers do not publish them. What a chip gives for a dollar doubled about every two years (2.1, chips for AI, their study of 2023). The rest is more chips, longer runs and more money.',
+    kind: 'estimate', source: 'Epoch AI (2026)', url: 'https://epoch.ai/trends', verified: '2026-12-29',
+    figures: { months: { value: 5.2, unit: 'months' }, cost: { value: 3.5, unit: 'times a year' }, dollar: { value: 2.1, unit: 'years' } }
+  },
+  {
+    id: 'which-lines-hold',
+    topic: 'questions',
+    value: 'Of six rules, tried on 62 things, two did best: cheaper with each doubling of all that was made, and close behind it, cheaper by the year',
+    detail: 'B. Nagy, J. D. Farmer, Q. Bui and J. Trancik, Statistical basis for predicting technological progress, PLoS ONE 2013: "Wright\'s law produces the best forecasts, but Moore\'s law is not far behind." They stood in the past of each thing and foretold what came. Chosen by what figures there were; things that failed are seldom among them.',
+    kind: 'published', source: 'Nagy et al., PLoS ONE (2013)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3585312', verified: '2026-12-29',
+    figures: { things: { value: 62, unit: 'things' } }
+  },
+  {
+    id: 'price-of-a-genome',
+    topic: 'questions',
+    value: '$7.15 million in October 2007, $343,000 in October 2008',
+    detail: 'National Human Genome Research Institute, DNA sequencing costs: "the sudden and profound out-pacing of Moore\'s Law beginning in January 2008". Until then it had kept near that line. What broke it was another way of reading. From 2008 on it means reading against a genome that is known; it is not what a patient pays.',
+    kind: 'published', source: 'National Human Genome Research Institute', url: 'https://www.genome.gov/about-genomics/fact-sheets/DNA-Sequencing-Costs-Data', verified: '2026-12-29',
+    figures: { before: { value: 7150000, unit: '$' }, after: { value: 343000, unit: '$' } }
+  },
+  {
+    id: 'largest-on-land',
+    topic: 'questions',
+    value: 'After the dinosaurs the largest mammals on land grew until about 40 million years ago, and hardly at all since',
+    detail: 'F. Smith and others, The evolution of maximum body size of terrestrial mammals, Science 330, 2010, from its summary: it "leveled off after 40 million years ago and thereafter remained approximately constant". The dinosaurs were gone 66 million years ago. The authors think that room and warmth set the limit. It is the largest animal of its time, not the usual one.',
+    kind: 'published', source: 'Smith et al., Science (2010)', url: 'https://doi.org/10.1126/science.1194830', verified: '2026-12-29',
+    figures: { begins: { value: 66, unit: 'million years ago' }, flat: { value: 40, unit: 'million years' } }
+  },
+  {
+    id: 'eighty-cores-unlike',
+    topic: 'questions',
+    value: 'On one chip with 80 cores, all drawn alike, the fastest was 28% faster than the slowest at 1.2 V, and 62% at 0.8 V',
+    detail: 'A test chip of Intel at 65 nm, as told by people of Intel Labs and others in a review of circuits near the lowest voltage, 2021: "a frequency spread of 28% at 1.2 V versus 62% at 0.8 V between the fastest and slowest cores on the die". Another paper reads 59% from the same chip. One chip, and whole cores, each of very many switches.',
+    kind: 'reported', source: 'IEEE Transactions on VLSI Systems (2021)', url: 'https://people.ece.umn.edu/groups/VLSIresearch/papers/2021/TVLSI21_NTV.pdf', verified: '2026-12-29',
+    figures: { cores: { value: 80, unit: 'cores' }, high: { value: 28, unit: '% faster' }, low: { value: 62, unit: '% faster' } }
+  },
+  {
+    id: 'built-to-break-off',
+    topic: 'questions',
+    value: 'About 78% of the breaks were put down to the machines, and people had to step in three times',
+    detail: 'The Llama 3 herd of models, Meta 2024, section 3.3.4: 54 days on up to 16,384 chips, 419 breaks that nobody had planned; more than 90% of the time was used all the same. Machines here means what was found or thought to be at fault, with their unplanned repairs. That it was about every three hours is our own sum.',
+    kind: 'reported', source: 'Meta (2024)', url: 'https://arxiv.org/abs/2407.21783', verified: '2026-12-29',
+    figures: { machines: { value: 78, unit: '%' }, helped: { value: 3, unit: 'times' } }
+  },
+  {
+    id: 'bridge-that-twisted',
+    topic: 'questions',
+    value: 'The bridge over the Tacoma Narrows was opened on 1 July 1940 and fell on 7 November, in a wind of 42 miles an hour',
+    detail: 'Washington State Department of Transportation. It was made for a steady wind far stronger than that, 100 or 120 miles an hour, as sources have it. The wind had been reckoned as a push from the side that stays the same; that the deck could twist and be twisted further by the wind it met had not. It had stood in stronger gusts before.',
+    kind: 'reported', source: 'Washington State Department of Transportation', url: 'https://wsdot.wa.gov/TNBhistory/creating.htm', verified: '2026-12-29',
+    figures: { wind: { value: 42, unit: 'miles an hour' } }
+  },
+  {
+    id: 'many-ways-to-a-rhythm',
+    topic: 'questions',
+    value: 'Of 20 million versions of a circuit of three nerve cells, one in five kept about the right rhythm, and one in 45 matched it in everything that was measured',
+    detail: 'A. Prinz, D. Bucher and E. Marder, Similar network activity from disparate circuit parameters, Nature Neuroscience 2004: worked out, for the circuit that moves the stomach of a lobster; 20,250,000 versions, 4,047,375 and 452,516 of them. How unlike the parts are in living animals, two to six times, is from Marder in PNAS 2011. A simple model of a small circuit, not of a brain.',
+    kind: 'simulated', source: 'Marder, PNAS (2011)', url: 'https://www.pnas.org/doi/10.1073/pnas.1010674108', verified: '2026-12-29',
+    figures: { all: { value: 20250000, unit: 'versions' }, rhythm: { value: 4047375, unit: 'versions' }, least: { value: 2, unit: 'times' }, most: { value: 6, unit: 'times', kind: 'published' } }
+  },
+  {
     id: 'bag-of-coffee',
     topic: 'questions',
     value: 'raw eggs and steel springs, with no feedback from any sense',

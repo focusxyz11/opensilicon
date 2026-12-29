@@ -193,15 +193,17 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     },
     setFollow(f) { scale.style.opacity = f.toFixed(2); },
     /* whatever was said of what is pointed at is over: a question is open */
-    hush() { asks = false; tip.classList.remove('on'); },
+    hush() { asks = false; document.body.classList.remove('judges'); tip.classList.remove('on'); },
     /* t: { name, line, px, lift: how much higher it stands, so it covers nothing a hand is working on }, or null */
     setTip(t) {
-      if (asks) { const r = control.getBoundingClientRect(), w = `lab.measures.${chose.id}`, small = host.clientWidth <= 900; t = { line: word(asks === 'mark' ? 'lab.frame.mark' : `${w}.line`), hint: small || asks === 'mark' ? '' : word('lab.frame.another'), px: [r.left - (small ? 0 : 28), small ? document.querySelector('.caption').getBoundingClientRect().top : r.top] }; }   // over the control, for the slider and its number stay in sight; on a phone over the words
+      document.body.classList.toggle('judges', !!asks && host.clientWidth <= 900);   // on a narrow page it stands in the place of the words, which come back after it (kit/style.css): never on the picture
+      if (asks) { const r = control.getBoundingClientRect(), w = `lab.measures.${chose.id}`, small = host.clientWidth <= 900; t = { line: word(asks === 'mark' ? 'lab.frame.mark' : `${w}.line`), hint: small || asks === 'mark' ? '' : word('lab.frame.another'), px: [r.left - 28, r.top], small }; }   // over the control, for the slider and its number stay in sight
       tip.classList.toggle('on', !!(t?.name || t?.line));
       if (!t?.name && !t?.line) return;
       if (tipName.textContent !== (t.name ?? '')) tipName.textContent = t.name ?? '';
       if (tipLine.textContent !== t.line) tipLine.textContent = t.line;
       if (tipHint.textContent !== (t.hint ?? '')) tipHint.textContent = t.hint ?? '';
+      if (t.small) { const c = document.querySelector('.caption').getBoundingClientRect(); tip.style.transform = `translate(${((c.left + c.right - tip.offsetWidth) / 2).toFixed(0)}px, ${((c.top + c.bottom - tip.offsetHeight) / 2).toFixed(0)}px)`; return; }
       const w = tip.offsetWidth, h = tip.offsetHeight, x = Math.max(10, t.px[0] + 18 + w > host.clientWidth - 12 ? t.px[0] - w - 18 : t.px[0] + 18), over = Math.max(10, Math.min(host.clientHeight - h - 10, t.px[1] - h - 8 - (t.lift ?? 0)));
       /* over the pointer; under it where the thing's own name would be covered, for that can be clicked */
       const covers = labelEls.some(e => { if (!t.thing || e.dataset.thing !== t.thing || e.style.opacity === '0') return false; const r = e.getBoundingClientRect(); return r.right > x && r.left < x + w && r.bottom > over && r.top < over + h; });

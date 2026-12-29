@@ -17,6 +17,12 @@ export default {
     ai: 'While Meta trained an AI on 16,384 chips, the work broke off without warning 419 times in 54 days. What is rare for one chip is daily for so many.',
     beyond: 'A bridge that sways, a medicine that fails, a law that backfires: each was right on paper.',
     open: 'How small can a part be made and still come out as a copy, and not as a one-off?',
+    more: {
+      hard: 'All the chips in the picture come from one drawing. At the speed they were drawn for, {drawn} of {all} are late. Run them a tenth faster, and it is {tenth}. None of them was drawn wrong.',
+      chip: 'How different? On one test chip with {cores} cores, all drawn alike, the fastest core was {high}% faster than the slowest. At a low voltage, where a chip is at its thriftiest, it was {low}%.\nSo a chip is drawn to come out wrong. Today’s has {made} cores on it, and {on} of them are switched on when it is sold. One with a fault in it can still be used. Go down to the Atom, and you see how small a difference is enough: one foreign atom more or less.',
+      ai: 'That is once every {hours} hours. Of these breaks, {machines} in a hundred were put down to the machines, not to what ran on them. Nobody could draw that away, so the work itself was built to break off and begin again. In all that time people had to step in only {helped} times.',
+      beyond: 'The bridge over the Tacoma Narrows stood for four months in 1940. It fell in a wind of {wind} miles an hour, and was made for far more. The wind had been reckoned as a steady push. That a bridge may twist, and be twisted further by the wind it meets, had not been reckoned at all.\nLiving things do not keep to a drawing. In 2004, {versions} million versions of one small nerve circuit of a lobster were worked out, each with parts of other strengths. One in {rhythm} still kept about the right rhythm. And from one living animal to the next, such parts differ {least} to {most} times. What would it take to draw a chip like that?'
+    },
     guess: 'How far the copies differ and where the slow ones lie, and how much a higher voltage helps. No factory publishes that.'
   },
   digital: {
@@ -47,6 +53,12 @@ export default {
     ai: 'A language model is sometimes wrong. If it says the same nine times in ten, is it right?',
     beyond: 'Cells die and the body lives. People make mistakes, and together they can decide well, or badly.',
     open: 'What if all the parts are wrong in the same way?',
+    more: {
+      hard: 'One thing to try is to let parts vote. Say each is wrong one time in {part}. With three of them the whole is wrong about {three} times in a hundred. With nine it is wrong once in some {nine}. But that holds only while each goes wrong by itself. Hang all nine on one supply that fails {fails} times in a hundred, and the whole is wrong {tied} times in a hundred again, however many there are.\nJohn von Neumann also found where it ends. Parts that are wrong more than about one time in {sixth} cannot be helped by votes of three. The one who counts the votes is such a part, too.',
+      chip: 'How often is a bit mended? Google watched its machines for two and a half years. In a year about a third of them had a wrong bit that the check put right. In {left}% two or more were wrong at once, and it could only say so.\nIn this lab, look at the power of the Machine: many parts hang on it together. And at the carry in the Block: one that is wrong spoils the whole sum.',
+      ai: 'In 2022 one model was given sums from school. When it answered once, {once} in a hundred were right. When it answered {times} times and the most common answer counted, it was {often}. But all {times} come from one mind. What it learned wrongly, it has learned wrongly for all of them.',
+      beyond: 'Put the same question to a brain. In the cortex of a rat, one contact lets a pulse through only {contact} times in a hundred. Two cells are joined by several contacts, and miss each other only {missed} times in a hundred.\nAnd to people. In 1986 a group had {programs} programs written for one task, each by somebody alone. In a million tests, two or more of them failed at the same moment {together} times. By chance alone it would have been {chance}. Still, three of them voting did about {less} times better than one alone. So how does one find parts that are wrong in different ways?'
+    },
     guess: 'What better parts and supplies cost, and how often a counter or a supply fails. And that nothing goes wrong where the counters are read.'
   },
   physics: {
@@ -186,6 +198,12 @@ export default {
     ai: "AI's progress has leaned on more computing every year. The next gains must come from somewhere.",
     beyond: 'A shared belief that things get better on schedule is rare, and powerful.',
     open: 'What is being doubled next, and who decides what counts?',
+    more: {
+      hard: 'In 1965 Gordon Moore had {points} points to go by. He laid a line through them, and said that by 1975 there would be {parts} parts on a chip. Ten years later he made the line less steep.\nWhich lines hold? Say it is {now}, and draw two of them through the years since 1985. The one for the switches on a chip is still right {switches} years later, where our figures end. The one for the ticks of its clock is wrong after {clock} years. On the day they were drawn, both had been going up for years.',
+      chip: 'For a time the plan was even printed. From the 1990s on, the makers wrote down together what the next steps would need, and when. The last such plan came out in 2016.\nEach step also takes more people. By 2014 it took {researchers} times as many researchers to go on doubling as in the early 1970s.',
+      ai: 'Since 2020 the computing that goes into the largest language models has doubled about every {months} months, as Epoch AI estimates. Better chips alone do not do that: what they give for a dollar doubles in about {dollar} years. The rest is more chips, longer runs and more money. The cost has grown {cost} times a year. Which of these can go on?',
+      beyond: 'In 2013 a group asked which rule would have foretold best how {things} things got cheaper. Two came out ahead. One is Moore’s: cheaper with every year. The other did a little better: cheaper with each doubling of all that was ever made.\nA line can also break upward. Reading a genome kept near Moore’s line until 2008. Then another way of reading came, and within a year it was {genome} times cheaper.\nLiving things have such lines too. After the dinosaurs the largest animals on land grew and grew, for some {grew} million years. In the {flat} million years since, hardly at all.'
+    },
     guess: 'That a straight line is how one foresees, that three times off is still right, and what the middle of the chips is at a time, and every line past 2021.'
   },
   compute: {

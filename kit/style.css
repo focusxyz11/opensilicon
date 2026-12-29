@@ -117,7 +117,7 @@ body.reading .spine :is(.spine-take, .spine-across, .spine-held) { visibility: h
 /* what a pull did, under the paragraph it was pulled in (kit/did.js), and the way back */
 .claim:has(> .page-did) > .chapter > .back { visibility: hidden; }   /* one way back at a time */
 .page-did { overflow: hidden; } .page-did .did { margin: 0.2em 0 0; padding-top: 0.3em; width: 100%; } .page .page-did .did p { margin: 0.4em 0 0; font-size: 1em; line-height: 1.6; text-wrap: pretty; } .page .page-did .before span { background: var(--sheet); }
-.page .page-did .strip .bit { display: block; padding: 0; text-align: center; color: var(--ink); font: 500 13px/24px Inter, system-ui, sans-serif; } .page .page-did .strip .bit:hover { text-decoration: none; } .page-did { margin-bottom: 1.2em; } .page .back { padding: 0.1em 0; font-weight: 500; } .page .page-lead + .back { margin: -0.5em 0 1em; } .page .chapter .still-yours { margin-top: 0.7em; font-size: 0.88em; color: var(--quiet); } .still-yours[hidden] { display: none; } .tight { white-space: nowrap; } .page .page-did .all { margin: 0 0 0.45em; }
+.page .page-did .strip .bit { display: block; padding: 0; text-align: center; color: var(--ink); font: 500 13px/20px Inter, system-ui, sans-serif; } .page .page-did .strip .bit:hover { text-decoration: none; } .page-did { margin-bottom: 1.2em; } .page .back { padding: 0.1em 0; font-weight: 500; } .page .page-lead + .back { margin: -0.5em 0 1em; } .page .chapter .still-yours { margin-top: 0.7em; font-size: 0.88em; color: var(--quiet); } .still-yours[hidden] { display: none; } .tight { white-space: nowrap; } .page .page-did .all { margin: 0 0 0.45em; }
 .strip[hidden], .did .before[hidden], .page .back[hidden] { display: none; }
 /* the way back and the size of the words, on the same sheet: the words go under it, they do not fade */
 .page-tools { position: absolute; left: 0; right: 14px; top: 0; height: 62px; padding: 0 218px 0 0; background: var(--sheet); display: flex; gap: 22px; align-items: center; justify-content: flex-end; opacity: clamp(0, calc(2.4 * var(--read, 0) - 1.4 - 4.5 * var(--ask, 0)), 1); visibility: hidden; }
@@ -158,19 +158,19 @@ body.whole .caption .lead { font-size: 15.5px; }
 body.changing .trouble, body.changing .acts, body.changing .made-as { opacity: 0; pointer-events: none; }
 /* what a move did: the time of a word as one bar, its longest part in the color of the problem, and under it a line for how long it took before */
 .lines-held { white-space: nowrap; }   /* while a number is in the hand its lines are not broken anew (kit/words.js) */
-.did { margin: 9px auto 0; width: min(430px, 100%); }
+.did { display: flex; flex-direction: column; margin: 9px auto 0; width: min(430px, 100%); }   /* the bar, the line with its name, the sentence: each keeps its own room */
 .did[hidden], .mine-is[hidden], .now.yours .lead:not(.mine-is), .now.moved .lead, .told-why .telling, body.whole .told-why .trouble .why, body.whole .now:is(.for-one, .comes) ~ .trouble .why { display: none; }
-.strip { display: flex; gap: 2px; height: 24px; }
-.strip .bit { appearance: none; border: 0; padding: 0; margin: 0; min-width: 2px; height: 24px; flex: none; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--ink) 13%, var(--paper)); color: var(--ink); font: 500 13px/24px Inter, system-ui, sans-serif; cursor: pointer; transition: width 0.7s ease-in-out; } .did.held :is(.bit, .before) { transition-duration: 0.1s; }
+.strip { display: flex; flex: none; gap: 2px; height: 20px; }
+.strip .bit { appearance: none; border: 0; padding: 0; margin: 0; min-width: 2px; height: 20px; flex: none; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--ink) 13%, var(--paper)); color: var(--ink); font: 500 13px/20px Inter, system-ui, sans-serif; cursor: pointer; transition: width 0.7s ease-in-out; } .did.held :is(.bit, .before) { transition-duration: 0.1s; }
 .small-bits span { line-height: 20px; color: var(--ink); }   /* the name of the piece it stands beside */
 .strip .bit.longest { background: color-mix(in srgb, var(--heat) 26%, var(--paper)); } .small-bits .longest { color: var(--heat); }
 .caption.goes, .caption.goes * { pointer-events: none !important; }
 .strip .bit:disabled { cursor: default; } .strip .bit:not(:disabled):hover, .strip .bit:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .strip .bit.narrow span { visibility: hidden; }
-.small-bits { display: flex; align-items: center; gap: 7px; padding-left: 5px; font: 400 13px/24px Inter, system-ui, sans-serif; color: var(--quiet); white-space: nowrap; }
-.did .before { display: block; position: relative; height: 3px; margin-top: 7px; border-radius: 2px; background: color-mix(in srgb, var(--quiet) 55%, var(--sky)); transition: width 0.4s; }
+.small-bits { display: flex; align-items: center; gap: 7px; padding-left: 5px; font: 400 13px/20px Inter, system-ui, sans-serif; color: var(--quiet); white-space: nowrap; }
+.did .before { display: block; position: relative; height: 3px; flex: none; margin: 10px 0 5px; border-radius: 2px; background: color-mix(in srgb, var(--quiet) 55%, var(--sky)); transition: width 0.4s; }
 .did .before span { position: absolute; left: 0; top: 50%; translate: 0 -54%; padding-right: 6px; background: var(--sky); font: 400 13px/14px Inter, system-ui, sans-serif; color: var(--quiet); }
-.did p { margin: 9px auto 0; font-size: 16px; line-height: 1.45; text-wrap: balance; }
+.did p { margin: 6px auto 0; font-size: 16px; line-height: 1.45; text-wrap: balance; }
 /* whoever needs a machine: what they ask for, and how it does, each beside the other; at a layer over the picture, where else a big question stands */
 .needs[hidden], .calls[hidden], .needs [hidden], .now.for-one .lead, body.told:has(.calls:not([hidden])) .now .lead, .now.comes:not(.yours) .lead { display: none; }
 .needs { margin-top: 5px; } .for { margin: 0; font-size: 16.5px; line-height: 1.4; text-wrap: balance; }
@@ -332,6 +332,7 @@ body.carried :is(.caption, .names, .big-ask, .foot, .link, .spine-take) { opacit
 #world.can { cursor: pointer; }
 .tip { position: absolute; z-index: 2; left: 0; top: 0; max-width: 270px; padding: 8px 11px 9px; border-radius: 7px; background: var(--paper); font-size: 13px; line-height: 1.4; opacity: 0; transition: opacity 0.12s; }
 .tip.on { opacity: 1; }
+@media (max-width: 900px) { body.judges .caption > * { opacity: 0 !important; visibility: hidden; transition: opacity 0.17s, visibility 0s 0.17s; } body.judges .tip { background: none; text-align: center; font-size: 15px; line-height: 1.45; } }   /* what a measure means stands in the place of the words for as long as it is asked for */
 .tip b { display: block; font-weight: 600; }
 .tip small { display: block; margin-top: 3px; font: 600 13px Inter, system-ui, sans-serif; color: var(--accent-ink); }
 .tip small:empty { display: none; }
@@ -601,7 +602,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body.whole .telling:not([hidden]) { min-height: 2.7em; margin: 2px auto 0; font-size: 14.5px; text-wrap: balance; }
   .telling { font-size: 13px; margin-top: 4px; }
   .calls { top: 44px; width: calc(100% - 20px); padding: 4px 0; } .calls .asks, .asks { gap: 2px 16px; } .calls .asks li { font-size: 17.5px; } .for { font-size: 15px; } body .asks li { font-size: 17.5px; } .asks b { font-size: 14px; } .calls .asks, .asks { flex-direction: column; gap: 0; } .asks b { display: inline; margin-left: 5px; }   /* one wish, one line */
-  .did { margin-top: 6px; } body.whole .caption .did { width: calc(100% - 24px); margin-top: 0; } body.whole:not(.reading) .told-why h1 { font-size: 24px; line-height: 1; margin-bottom: 4px; } .did p { margin-top: 5px; font-size: 14px; line-height: 1.4; }
+  .did { margin-top: 6px; } body.whole .caption .did { width: calc(100% - 24px); margin-top: 0; } body.whole:not(.reading) .told-why h1 { display: none; } .did p { margin-top: 5px; font-size: 14px; line-height: 1.4; }
   body.whole .telling b { font: 400 21px/1 'Instrument Serif', Georgia, serif; }
   .link { bottom: 260px; font-size: 27px; }
   body.stack .acts { flex-wrap: wrap; gap: 0 18px; }
@@ -611,14 +612,13 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .spine-name { font-size: 20px; gap: 9px; }
   .spine-name i { width: 26px; height: 10px; }
   body.all .spine-name { font-size: 17px; } body.all .spine-name b { text-underline-offset: 2px; }
-  /* beside the picture stand the small plates alone; under a finger their names come out */
-  .spine-name b { transition: opacity 0.2s; } .spine:not(.listing) .spine-name b { opacity: calc(1 - 1.6 * var(--g, 0)); }
+  /* beside the picture stand the small plates; the layer one is at and the two beside it keep their names, and under a finger all come out */
+  .spine-name b { transition: opacity 0.2s; } .spine:not(.listing) .spine-name b { opacity: max(1 - 1.6 * var(--g, 0), var(--by, 0)); }
   body:not(.whole) .spine-name b { padding: 2px 6px 3px !important; border-radius: 4px; background: color-mix(in srgb, var(--paper) 88%, transparent); } .spine.listing { z-index: 3; } .listing .over b { background: var(--ink) !important; color: var(--paper) !important; }
-  body:not(.whole, .fab) .stands { display: inline-flex; justify-content: center; gap: 14px; align-items: baseline; margin-right: 8px; } .level-line:is(.new, .followed) .stands { display: flex !important; margin: 0; } .stands .step { padding: 6px 0; font-size: 13px; } .stands b { margin: 0; }
-  body:not(.whole) .spine-name { pointer-events: none !important; touch-action: none; } body:not(.whole) .spine-name i { position: relative; pointer-events: auto; } body:not(.whole) .spine-name i::after { content: ""; position: absolute; inset: -20px -14px; }
+  body:not(.whole) .spine-name { pointer-events: none !important; touch-action: none; } body:not(.whole) .spine-name i { position: relative; pointer-events: auto; } body:not(.whole) .spine-name i::after { content: ""; position: absolute; inset: -20px -14px; } body:not(.whole) .spine-name.beside b { pointer-events: auto; }
   .spine-across { display: none; }
   /* while something is wrong the names stay beside the picture, each with what was found there under it: at the end of the name at the whole stack, at its beginning at a layer */
-  body.seeks .spine-name b { opacity: 1 !important; } body.seeks:not(.whole) .spine-name i::after { right: -110px; } body.seeks .spine-name b::after, body.seeks .stands .step { display: none; }
+  body.seeks .spine-name b { opacity: 1 !important; } body.seeks:not(.whole) .spine-name i::after { right: -110px; } body.seeks .spine-name b::after { display: none; }
   body.ill .spine-name em { display: block; opacity: 0; position: absolute; top: calc(100% - 3px * var(--g, 0)); left: calc((1 - var(--g, 0)) * 100%); translate: calc((var(--g, 0) - 1) * 100%); padding: 0 calc(6px * var(--g, 0)); font: 400 calc(11.5px + 3.5px * var(--g, 0))/1 Inter, system-ui, sans-serif; color: var(--quiet); } body.seeks .spine-name.odd em { color: var(--heat); } body.seeks:not(.whole) .spine-name[aria-current=true] { opacity: 1; } body.seeks .listing em { font-size: 12px; } body.seeks .spine-name em { opacity: 1; } body.ill:not(.seeks) .spine-name.open { opacity: 1; }
   body.ill .trouble.rests { display: none; }   /* nothing will be told there */
   .probe p:has(+ .probe-did:not([hidden], .shown)) { display: none; }   /* what a repair did takes the place of what was read: that is said beside the name now */
@@ -651,10 +651,10 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body, body.whole { --run: 23px; } .run { padding: 0 0 1px; }
   .big-ask { font-size: 20px; } .big-ask.long { font-size: 15px; }
   .caption h1, body.stack:not(.whole) .caption h1, body.whole .caption h1 { font-size: 27px; }
-  .lead { font-size: 14.5px; line-height: 1.4; margin-top: 1px; } .level-line { margin: 0 -14px; } .stands .step { padding: 3px 0; } .trust { margin-left: 4px; }
+  .lead { font-size: 14.5px; line-height: 1.4; margin-top: 1px; } .level-line { margin: 0 -14px; } .trust { margin-left: 4px; }
   .trouble { font-size: 13px; margin: 3px -14px 0; } .trouble.rests, body.whole:not(.reading) .trouble { min-height: 1.45em; } body.whole .trouble { margin-top: 2px; }
   .for { font-size: 14.5px; } .calls .asks li, body .asks li { font-size: 17px; } body.whole .acts { margin-top: 2px; } .share { padding: 4px 0; }
-  .did { margin-top: 4px; } .did p { margin-top: 4px; font-size: 13.5px; line-height: 1.35; } .strip, .strip .bit { height: 20px; line-height: 20px; }
+  .did { margin-top: 2px; } .did p { margin-top: 3px; font-size: 13.5px; line-height: 1.35; } .strip, .strip .bit { height: 18px; line-height: 18px; } .did .before { margin-top: 8px; }
   .stop { padding-block: 4px; } body.whole .spine-name { font-size: 18px; } body.whole.ill:not(.reading) .caption { bottom: calc(22px + var(--machines) * var(--run)); }   /* nothing races then: its room is the picture's */
   .closer { top: 40%; } .closer h2 { font-size: 27px; margin-bottom: 3px; } .closer .is { font-size: 15.5px; margin-bottom: 8px; } .closer button.do { padding: 7px 16px 8px; margin-bottom: 9px; }
   #world .veil { background: linear-gradient(to top, var(--sky) 59%, transparent 67%); }
@@ -667,7 +667,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .caption::before { inset: -40px -16px -400px -40px; background: linear-gradient(to right, transparent, color-mix(in srgb, var(--sky) 88%, transparent) 40px); }   /* inside a layer the picture goes on under the words */
   body.whole .caption h1 { font-size: 25px; } .caption h1, body.stack:not(.whole) .caption h1 { font-size: 25px; }
   .trouble, body.whole .trouble, .trouble.rests { margin: 2px 0 0; min-height: 0 !important; } .level-line { margin: 0 !important; } body.whole .telling:not([hidden]) { min-height: 0; }
-  .lead, .telling { font-size: 13.5px; } .acts { margin-top: 0 !important; } .there.big-go { padding: 5px 11px 6px; }
+  .lead, .telling { font-size: 13.5px; } .did, body.whole .caption .did { margin-top: 9px; } .did p { margin-top: 6px; } .acts { margin-top: 0 !important; } .there.big-go { padding: 5px 11px 6px; }
   .foot { grid-template-columns: 1fr 1fr; gap: 20px; bottom: 10px; align-items: end; } .controls { grid-area: 1 / 2; padding-left: 8px; } .levels { grid-area: 1 / 1; padding-right: 20px; }
   .control { --top: 46px; } body.whole .control { min-height: 0; } .control.moved .note:not(:empty) { margin-top: 0; }
   .keeps { bottom: auto; top: 24px; z-index: 2; } .caption:has(.keeps.on) :is(.now, .telling, .trouble, .acts) { visibility: hidden; }   /* there the note stands in the words' place */
@@ -686,7 +686,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .ask-first > .ask-reads { grid-area: 3 / 2; align-self: center; width: auto; margin: 0 10px 0 12px; flex-direction: column; justify-content: center; gap: 8px; min-height: 0; text-align: left; } .ask-first > .ask-reads p { width: auto !important; min-width: 0 !important; flex: none !important; max-width: 100%; font-size: 13px; } .ask-reads b { font-size: 22px; }
   .ask-dare { margin-top: 8px; }
 }
-@media (max-width: 900px) and (max-height: 379px) and (min-aspect-ratio: 13/10) { .control { --top: 40px; } .caption h1, body.stack:not(.whole) .caption h1, body.whole .caption h1 { font-size: 22px; } body:not(.reading) .caption { top: 34px !important; } .did { margin-top: 1px; } .did p { margin-top: 2px; font-size: 13px; line-height: 1.3; } .strip, .strip .bit { height: 18px; line-height: 18px; } }
+@media (max-width: 900px) and (max-height: 379px) and (min-aspect-ratio: 13/10) { .control { --top: 40px; } .caption h1, body.stack:not(.whole) .caption h1, body.whole .caption h1 { font-size: 22px; } body:not(.reading) .caption { top: 34px !important; } .did { margin-top: 1px; } .did .before { margin: 8px 0 3px; } .did p { margin-top: 2px; font-size: 13px; line-height: 1.3; } .strip, .strip .bit { height: 18px; line-height: 18px; } }
 
 /* flight: the lab and the page of how things are made turn into each other (kit/flight.js). The world, the names of the layers and the two
    ways of reading are on both and keep their place; the story of the one goes before that of the other comes */

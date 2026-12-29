@@ -5,6 +5,9 @@
 import { fact, figure } from '../engines/data/facts.js';
 import { brainFact, ofBrain } from '../engines/data/brain.js';
 import moving from '../engines/moving.js';
+import wafer from '../engines/wafer.js';
+import foresee, { KINDS } from '../engines/foresee.js';
+import vote, { PLAIN, FAILS, COUNTERS } from '../engines/vote.js';
 import turning from '../engines/turning.js';
 import { big } from '../kit/say.js';
 import exhaust from '../engines/exhaust.js';
@@ -42,6 +45,32 @@ export const TOLD = {
       const pace = 0.5, long = 50, short = 10, late = memory => Math.round(runEngine(turning, { pace, memory }).values.behind), hand = k => F('two-memories-of-a-hand', k);
       return { round: 100 / pace, long, late: late(long), short, soon: late(short), near: F('shared-memory-measured', 'near'), far: Math.round(F('shared-memory-measured', 'far')), keeps: F('memory-keeps', 'every'), months: F('first-chip-for-ai', 'months'),
         stale: F('minds-that-go-stale', 'most'), least: ofBrain('large-ones-forget', 'least'), most: ofBrain('large-ones-forget', 'most'), quick: 100 * hand('quick'), slow: 100 * hand('slow'), slower: `≈ ${Number((hand('learns') / hand('learnsSlow')).toPrecision(1))}`, generations: big(F('fifty-thousand-generations', 'generations')) };
+    }
+  },
+  whole: {
+    from: ['too-bad-to-vote', 'memory-that-is-mended', 'forty-answers', 'contacts-that-fail', 'wrong-together'].map(fact),
+    fill: () => {
+      /* counted by five who can be wrong too, so that it is not they who decide */
+      const wrong = (on1, shared = 0) => 100 * runEngine(vote, { on1, shared, part: PLAIN, counters: COUNTERS }).values.whole, asked = k => F('forty-answers', k), apart = k => F('wrong-together', k), cell = k => 100 * F('contacts-that-fail', k);
+      return { part: Math.round(1 / PLAIN), three: Math.round(wrong(3)), nine: big(Math.round(100 / wrong(9) / 100) * 100), fails: 100 * FAILS, tied: Math.round(wrong(9, FAILS)), sixth: F('too-bad-to-vote', 'sixth'), left: F('memory-that-is-mended', 'left'),
+        once: asked('once'), often: asked('often'), times: asked('times'), contact: cell('one'), missed: cell('fails'), programs: apart('programs'), together: big(apart('together')), chance: `≈ ${apart('chance')}`, less: apart('less') };
+    }
+  },
+  moore: {
+    from: ['the-first-line', 'transistor-trend', 'the-plan-was-printed', 'ideas-get-dearer', 'doubling-in-ai', 'which-lines-hold', 'price-of-a-genome', 'largest-on-land'].map(fact),
+    fill: () => {
+      /* one year, one way of looking back, and two lines */
+      const now = 2002, held = which => runEngine(foresee, { now, from: 1985, which: KINDS.indexOf(which) }).values.held, grew = F('largest-on-land', 'begins') - F('largest-on-land', 'flat');
+      return { points: F('the-first-line', 'points'), parts: big(F('the-first-line', 'parts')), now, switches: held('transistors'), clock: held('clock'), researchers: F('ideas-get-dearer', 'times'), months: F('doubling-in-ai', 'months'), dollar: Math.round(F('doubling-in-ai', 'dollar')), cost: F('doubling-in-ai', 'cost'),
+        things: F('which-lines-hold', 'things'), genome: `≈ ${Math.round(F('price-of-a-genome', 'before') / F('price-of-a-genome', 'after'))}`, grew, flat: F('largest-on-land', 'flat') };
+    }
+  },
+  perfect: {
+    from: ['eighty-cores-unlike', 'nvidia-gh100-plan', 'work-that-breaks-off', 'built-to-break-off', 'bridge-that-twisted', 'many-ways-to-a-rhythm'].map(fact),
+    fill: () => {
+      const run = clock => runEngine(wafer, { clock }).values, core = k => F('eighty-cores-unlike', k), gate = k => F('many-ways-to-a-rhythm', k), broke = k => F('work-that-breaks-off', k);
+      return { drawn: run(1).late, all: run(1).all, tenth: run(1.1).late, cores: core('cores'), high: core('high'), low: core('low'), made: F('nvidia-gh100-plan', 'cores'), on: F('nvidia-gh100-plan', 'sold'), hours: Math.round(broke('days') * 24 / broke('times')), machines: F('built-to-break-off', 'machines'), helped: F('built-to-break-off', 'helped'),
+        wind: F('bridge-that-twisted', 'wind'), versions: Math.round(gate('all') / 1e6), rhythm: Math.round(gate('all') / gate('rhythm')), least: gate('least'), most: gate('most') };
     }
   }
 };
