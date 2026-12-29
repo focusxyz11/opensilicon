@@ -8,7 +8,7 @@ export default {
   vain: {
     only: 'This only shortens {part}, and that is {now} of {all} ms a word.',
     little: '{part} is only {by} ms shorter, of {was}.',
-    keeps: 'One reading is {all} GB, and what the chip keeps now saves {kept} of them.',
+    keeps: 'One reading is {all} GB, and what the chip keeps now saves {kept} GB of it.',
     room: 'What the chip keeps need not be read, but it lies where adders were: it comes to about the same.',
     even: '{less} is {by} ms shorter, and {more} as much longer.',
     back: '{less} gets shorter and {more} longer: it comes to about the same.',

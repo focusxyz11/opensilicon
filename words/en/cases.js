@@ -22,10 +22,10 @@ export default {
     has: 'The night nurse can trust her machine again.', thanks: 'For weeks nobody had noticed. She had.',
     met: 'Its work goes to other adders now, and the words are right again.', why: 'But what is wrong inside the old one?', then: 'But what is there to wear out, where nothing moves?', way: 'Somebody was once stuck on that',
     guess: 'How late the worn adder is, and how often it is wrong then. Google found a few such chips among several thousand machines (Hochschild and others, 2021). The strange word is drawn more often than it comes.',
-    mind: { says: 'The same question, and another answer. Nothing was changed in between.', note: 'answers twice' },
+    mind: { says: 'The same question, and another answer. Nothing was changed in between.', note: 'two answers' },
     blocks: { says: 'One of them is wrong now and then, and does not say so.', note: 'one fails' },
     gate: { says: 'In one adder they are {later} late, and the next beat does not wait.', note: '{later} late' },
-    switch: { says: 'In one adder they need {behind} more to open, so they open late. They are worn.', note: 'some are worn' }
+    switch: { says: 'In one adder the switches need {behind} more to open, so they open late. They are worn.', note: 'some are worn' }
   },
   coarse: {
     whose: "The boy's machine", comes: 'The boy without a voice talks faster than ever, and some of his words come out strange.', take: 'Look into it', want: 'the right words',
@@ -39,7 +39,7 @@ export default {
     whose: "The farmer's machine", comes: "The farmer's machine watches her river. Last night it called her out for a flood, and the river was low.", take: 'Look into it', want: 'a call only at a flood', never: 'and one at every flood',
     right: 'only then', wrong: 'also for nothing', none_: 'none was missed', none: 'Done, and it still calls for nothing. Look at another layer.',
     has: 'The farmer sleeps through the nights that are dry.', thanks: 'And wakes for the others.',
-    met: 'Another adder does its work now. Whatever two numbers it is given, every sum is right.', why: 'But what is wrong inside the old one?', then: 'But how did two wires come to touch?', way: 'See the moment in the factory when all of them do',
+    met: 'Another adder does its work now. Whatever two numbers it is given, every sum is right.', why: 'But what is wrong inside the old one?', then: 'But how did two wires come to touch?', way: 'See the copper that once joined all its wires',
     old: 'This is the old adder. It is out of work now.',
     guess: 'That both wires read 1 as soon as one of them is; that one adder decides, that it is this small, and the two gauges are ours. What the machine is, stays as it is.',
     pad: 'Two gauges, from 0 to 7 each. Choose what they read.',

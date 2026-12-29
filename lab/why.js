@@ -41,7 +41,7 @@ export function together({ made, k, now }) {
 export function whyAt(move) {
   const { made, k, before, now } = move, a = partsOf(before.answers, made, before.change), b = partsOf(now.answers, made, now.change), w = waitAt(now.answers, made, now.change), w0 = waitAt(before.answers, made, before.change);
   if (w.none || w0.none || w.limit === 'lost') return null;
-  const sure = w.guess ? '≈ ' : '', num = x => `${x > 0 && x < 0.095 ? Number(x.toPrecision(1)) : x < 9.95 ? x.toFixed(1) : Math.round(x).toLocaleString('en-US')}`, n = x => sure + num(x), pair = (now, was) => { const [a, b] = apart(now, was, num); return { now: sure + a, was: b }; }, sum = p => PARTS.reduce((s, id) => s + p[id], 0), ms = sum(b.part), was = sum(a.part);
+  const sure = w.guess ? '≈ ' : '', num = x => `${x > 0 && x < 0.095 ? Number(x.toPrecision(1)) : x < 9.95 ? x.toFixed(1) : Math.round(x).toLocaleString('en-US')}`, n = x => sure + num(x), joule = x => (x < 0.995 ? String(Number(x.toPrecision(2))) : num(x)), pair = (now, was, show = num) => { const [a, b] = apart(now, was, show); return { now: sure + a, was: b }; }, sum = p => PARTS.reduce((s, id) => s + p[id], 0), ms = sum(b.part), was = sum(a.part);
   const longest = PARTS.reduce((x, id) => (b.part[id] > b.part[x] ? id : x)), of = id => word(`lab.why.parts.${nameOf(made, id)}`), at = id => of(id).charAt(0).toUpperCase() + of(id).slice(1);
   const red = w.limit === 'slows' && b.part.hot > 0.002 * ms ? 'hot' : longest;   // what stands in red is the problem that is named, not what only takes longer
   const parts = k === 'months' ? null : PARTS.filter(id => b.part[id] > 0.002 * ms || a.part[id] > 0.002 * was).map(id => ({ id, name: of(id), ms: b.part[id], was: a.part[id], layer: layerOf(made, nameOf(made, id)) ?? null, longest: id === red }));
@@ -58,13 +58,13 @@ export function whyAt(move) {
   else if (w.written !== w0.written) says.push(T('room', { now: w.written, was: w0.written, n: now.answers }));
   else if (Math.abs(rel) < SAME) {
     const e = w.energy / w0.energy;
-    if (Math.abs(e - 1) >= 0.03) says.push(T(e < 1 ? 'cheaper' : 'dearer', pair(w.energy, w0.energy)));
+    if (Math.abs(e - 1) >= 0.03) says.push(T(e < 1 ? 'cheaper' : 'dearer', pair(w.energy, w0.energy, joule)));
     says.push(vain());
   } else if (rel < 0 && rel > -LITTLE && less.id !== longest && alone) says.push(vain());
   else if (both(more, less) && more.d < -less.d === rel < 0) { const { now: by, was: back } = pair(-less.d, more.d); says.push(T(rel < 0 ? 'worth' : 'worse', { less: at(less.id), by, more: of(more.id), back })); }   // where several parts give way together, one of them alone does not outweigh what got longer
   else { const it = rel < 0 ? less.id : more.id; says.push(T(b.part[it] < 0.002 * was ? 'gone' : 'part', { part: at(it), ...pair(b.part[it], a.part[it]) })); }
   const slower = k !== 'answers' && rel > SAME, t = together(move), x = v => (v < 9.95 ? v.toFixed(1) : String(Math.round(v))), beside = t && (t.alone > 1 + SAME || t.here > 1 + SAME);
-  if (slower && !beside && w.energy / w0.energy < 0.97) says.unshift(T('saves', pair(w.energy, w0.energy)));
+  if (slower && !beside && w.energy / w0.energy < 0.97) says.unshift(T('saves', pair(w.energy, w0.energy, joule)));
   if (slower) says[0] = T('slower', { why: says[0] });   // a change that harms is called that first of all
   if (beside) says.splice(1, 1, T(t.here < 1 + 3 * SAME && t.alone > 1 + SAME ? (t.here < 1 - SAME ? 'onlyAlone' : 'hardly') : t.alone < 1 + SAME && t.here > 1 + SAME ? 'onlyWith' : t.here > t.alone ? 'moreWith' : 'lessWith', { alone: x(t.alone), here: x(t.here), by: word(`lab.why.beside.${t.by}`) }));
   const all = Math.abs(rel) < SAME ? { all: T('allSame', { now: n(ms) }), strip: T('stripSame', { ms: n(ms) }) } : { all: T('all', pair(ms, was)), strip: T('strip', { ms: pair(ms, was).now, was: pair(ms, was).was }) };

@@ -123,8 +123,8 @@ export default {
       guess: 'That such gates stand here. Its makers only say that all of it is counted in ones and zeros.'
     },
     switch: {
-      name: 'An older switch again',
-      lead: 'The chip that was built came from a line of {castLine}.',
+      name: 'It needs no new switch',
+      lead: 'You see today\'s. The chip that was built has older ones, of {castLine}.',
       body: [
         'You see today\'s switch. The one in that chip is some years older, and it does not matter much: what this machine wins, it wins in the wires above.',
         'A new line would make it smaller, and a larger mind would find room. But the first step would be the same: lay the wires, and never touch them again.'

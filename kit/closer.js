@@ -59,7 +59,7 @@ export function createCloser(host, { onThing, onDo, onAct, onAsk, onRead, onWhol
   host.append(root);
   root.addEventListener('click', e => { const r = e.target.closest?.('.ref'); if (r) onThing(r.dataset.ref); });
   root.addEventListener('keydown', e => { const r = e.target.closest?.('.ref'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onThing(r.dataset.ref); } });
-  let now = null, swap = 0, fresh = 0, values = {}, state = {}, back = null, doing = null, tries = null, first = '', taking = false, fits = null;   // fits: the story that has been made to fit its column
+  let now = null, swap = 0, fresh = 0, values = {}, state = {}, back = null, doing = null, tries = null, first = '', taking = false, fits = null, built = 0;   // fits: the story that has been made to fit its column
   function build(t) {
     const a = find(t.address), story = storyOf(a.place, t.key, a.machine), links = linksOf(t.address, t.id), said = part(a.place, t.key, { ...values, ...t.fill }, a.machine);
     const stuck = t.stuck ?? null, w = k => word(`stuck.${stuck.id}.${k}`);
@@ -89,7 +89,7 @@ export function createCloser(host, { onThing, onDo, onAct, onAsk, onRead, onWhol
     inside.append(ways, foot);
     fillIn(inside, { ...values, ...t.fill }, state);
     root.scrollTop = 0;
-    root.classList.remove('tight'); fresh = 2;
+    root.classList.remove('tight'); fresh = 2; built = performance.now();
   }
   const spare = () => { return [...[...inside.querySelectorAll('.also')].reverse(), ...(linksOf(now.address, now.id).asks ? [] : inside.querySelectorAll('.asks-big')), ...inside.querySelectorAll('.guessed')]; };
   /* where there is more of it than the column shows, the column ends in the middle of a line: so it is plain that it goes on, and nothing has to say it. What the hand can do is never cut where all of it can be seen */
@@ -102,7 +102,8 @@ export function createCloser(host, { onThing, onDo, onAct, onAsk, onRead, onWhol
     while (words.nextNode()) if (!foot.contains(words.currentNode)) { r.selectNodeContents(words.currentNode); for (const b of r.getClientRects()) { const y = (b.top + b.bottom) / 2; if (y <= at && y > mid) { mid = y; whose = words.currentNode.parentElement; } } }
     if (at - mid < 60 && !(whose.closest('.try, .do, h2')?.getBoundingClientRect().bottom <= at + 5)) root.style.marginBottom = `${Math.round(at - mid)}px`;
   }
-  new ResizeObserver(ends).observe(root);
+  /* what stands under it may come a little later than the story, as after a way back, and takes some of its room: then it is fitted once more. Not later, for then somebody is reading */
+  new ResizeObserver(() => { if (now && !fresh && host.clientWidth > 900 && performance.now() - built < 2500 && root.scrollHeight > root.clientHeight + 2) { root.classList.add('tight'); fits = null; } ends(); }).observe(root);
   return {
     root,
     /* the thing that stands forward: { address, id, key, fill, act, asks, visit }, or null. Its words change with a short fade */

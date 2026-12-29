@@ -54,6 +54,8 @@ export function createDid(onPart, whole = false) {
       const seen = parts.filter(p => p.ms > d.ms * 0.05), last = seen.at(-1), out = (l => (l.reduce((s, p) => s + p.name.length * 7 + 22, 0) < (1 - d.ms / most) * wide ? l : []))(seen.filter(p => narrow(p) && (p === last || p.longest)));
       small.replaceChildren(...out.map(p => el('span', p.longest ? 'longest' : '', p.name)));
       before.style.width = pc(d.was);
+      /* where the line is too short for its name, the name stands after it */
+      const name = before.firstChild; name.style.whiteSpace = 'nowrap'; name.style.left = d.was / most * wide < 130 ? 'calc(100% + 6px)' : '';
       return true;
     }
   };

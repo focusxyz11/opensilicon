@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { runEngine, checkEngine } from '../engines/contract.js';
 import swap, { RULES, partsOf, without, wanted } from '../engines/swap.js';
 import wait from '../engines/wait.js';
+import { waitAt } from '../lab/numbers.js';
 import { ROAD, FITS } from '../engines/today.js';
 
 const MANY = [1, 8, 32, 64, FITS], ALL = MANY.flatMap(n => [0, 1, 2, 3].map(m => [n, m])), real = (answers, machine, more) => runEngine(wait, { answers, machine, ...more }).values;
@@ -41,4 +42,11 @@ test('the missing part: made that much better, by the race itself, something els
     assert.equal(runEngine(wait, { answers: n, road: w.road * 0.97 }).limit, 'road'); assert.notEqual(runEngine(wait, { answers: n, road: w.road * 1.03 }).limit, 'road');
   }
   for (const [n, m] of ALL) { const w = wanted(n, m); assert.ok(w.times >= 1 && w.then !== w.part); }
+});
+
+test('the part that is named is the longest one: adders that are slow, or wait for numbers, are no other work', () => {
+  for (const n of [1, 14, 64, 95]) for (const bits of [16, 8, 4, 2]) for (const road of [2.3, 6, 15, 22]) for (const supply of [1.05, 0.93, 0.87, 0.7]) for (const serves of [1, 8]) {
+    const change = { bits, road, supply, serves }, { part } = partsOf(n, 0, change), { limit } = waitAt(n, 0, change);
+    if (limit in part) assert.equal(Object.keys(part).reduce((a, b) => (part[b] > part[a] ? b : a)), limit, JSON.stringify({ n, ...change }));
+  }
 });
