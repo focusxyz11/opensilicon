@@ -5,6 +5,7 @@
 import { fact, figure } from '../engines/data/facts.js';
 import { brainFact, ofBrain } from '../engines/data/brain.js';
 import moving from '../engines/moving.js';
+import foresee, { KINDS } from '../engines/foresee.js';
 import vote, { PLAIN, FAILS, COUNTERS } from '../engines/vote.js';
 import turning from '../engines/turning.js';
 import { big } from '../kit/say.js';
@@ -52,6 +53,15 @@ export const TOLD = {
       const wrong = (on1, shared = 0) => 100 * runEngine(vote, { on1, shared, part: PLAIN, counters: COUNTERS }).values.whole, asked = k => F('forty-answers', k), apart = k => F('wrong-together', k), cell = k => 100 * F('contacts-that-fail', k);
       return { part: Math.round(1 / PLAIN), three: Math.round(wrong(3)), nine: big(Math.round(100 / wrong(9) / 100) * 100), fails: 100 * FAILS, tied: Math.round(wrong(9, FAILS)), sixth: F('too-bad-to-vote', 'sixth'), left: F('memory-that-is-mended', 'left'),
         once: asked('once'), often: asked('often'), times: asked('times'), contact: cell('one'), missed: cell('fails'), programs: apart('programs'), together: big(apart('together')), chance: `≈ ${apart('chance')}`, less: apart('less') };
+    }
+  },
+  moore: {
+    from: ['the-first-line', 'transistor-trend', 'the-plan-was-printed', 'ideas-get-dearer', 'doubling-in-ai', 'which-lines-hold', 'price-of-a-genome', 'largest-on-land'].map(fact),
+    fill: () => {
+      /* one year, one way of looking back, and two lines */
+      const now = 2002, held = which => runEngine(foresee, { now, from: 1985, which: KINDS.indexOf(which) }).values.held, grew = F('largest-on-land', 'begins') - F('largest-on-land', 'flat');
+      return { points: F('the-first-line', 'points'), parts: big(F('the-first-line', 'parts')), now, switches: held('transistors'), clock: held('clock'), researchers: F('ideas-get-dearer', 'times'), months: F('doubling-in-ai', 'months'), dollar: Math.round(F('doubling-in-ai', 'dollar')), cost: F('doubling-in-ai', 'cost'),
+        things: F('which-lines-hold', 'things'), genome: `≈ ${Math.round(F('price-of-a-genome', 'before') / F('price-of-a-genome', 'after'))}`, grew, flat: F('largest-on-land', 'flat') };
     }
   }
 };

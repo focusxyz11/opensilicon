@@ -1343,6 +1343,62 @@ export const FACTS = [
     figures: { programs: { value: 27, unit: 'programs' }, together: { value: 1255, unit: 'of a million tests' }, chance: { value: 126, unit: 'of a million tests', kind: 'estimate' }, less: { value: 10, unit: 'times less' } }
   },
   {
+    id: 'the-first-line',
+    topic: 'questions',
+    value: 'From chips of up to about 60 parts he foresaw 65,000 on one by 1975',
+    detail: 'G. Moore, Cramming more components onto integrated circuits, Electronics 38, 1965: "a factor of two per year", for the number of parts at which one part is cheapest, and "65,000" by 1975. His figure had five points, as IEEE Spectrum counts them. In 1975 he expected that it would slow to a doubling every two years by the end of the decade.',
+    kind: 'published', source: 'Moore (1965)', url: 'https://www.cs.cmu.edu/~18742/papers/Moore1965.pdf', verified: '2026-12-29',
+    figures: { points: { value: 5, unit: 'points' }, parts: { value: 65000, unit: 'parts' } }
+  },
+  {
+    id: 'the-plan-was-printed',
+    topic: 'questions',
+    value: 'From the 1990s to 2016 the next steps stood in a printed plan',
+    detail: 'M. Waldrop, The chips are down for Moore\'s law, Nature 530, 2016: the roadmap of the makers "converted Moore\'s law from an empirical observation into a self-fulfilling prophecy". First for the United States, from 1998 for the world; the last came out in July 2016. The law had held for some 25 years before there was a plan.',
+    kind: 'reported', source: 'Waldrop, Nature (2016)', url: 'https://www.nature.com/news/the-chips-are-down-for-moore-s-law-1.19338', verified: '2026-12-29',
+    figures: {  }
+  },
+  {
+    id: 'ideas-get-dearer',
+    topic: 'questions',
+    value: '18 times as many researchers in 2014 as in the early 1970s',
+    detail: 'N. Bloom, C. Jones, J. Van Reenen and M. Webb, Are ideas getting harder to find?, American Economic Review 2020. Researchers are what is spent on research, divided by what one earns. Between 8 and 26 times, depending on which makers are counted.',
+    kind: 'published', source: 'Bloom et al., American Economic Review (2020)', url: 'https://web.stanford.edu/~chadj/IdeaPF.pdf', verified: '2026-12-29',
+    figures: { times: { value: 18, unit: 'times as many' } }
+  },
+  {
+    id: 'doubling-in-ai',
+    topic: 'questions',
+    value: 'What goes into training the largest language models has doubled every 5.2 months since 2020, and their cost grew 3.5 times a year',
+    detail: 'Epoch AI, trends, as they stood in late 2026: 5 times a year, between 4 and 6; cost between 2.8 and 4.4. Many of the figures behind it are estimates, for the makers do not publish them. What a chip gives for a dollar doubled about every two years (2.1, chips for AI, their study of 2023). The rest is more chips, longer runs and more money.',
+    kind: 'estimate', source: 'Epoch AI (2026)', url: 'https://epoch.ai/trends', verified: '2026-12-29',
+    figures: { months: { value: 5.2, unit: 'months' }, cost: { value: 3.5, unit: 'times a year' }, dollar: { value: 2.1, unit: 'years' } }
+  },
+  {
+    id: 'which-lines-hold',
+    topic: 'questions',
+    value: 'Of six rules, tried on 62 things, two did best: cheaper with each doubling of all that was made, and close behind it, cheaper by the year',
+    detail: 'B. Nagy, J. D. Farmer, Q. Bui and J. Trancik, Statistical basis for predicting technological progress, PLoS ONE 2013: "Wright\'s law produces the best forecasts, but Moore\'s law is not far behind." They stood in the past of each thing and foretold what came. Chosen by what figures there were; things that failed are seldom among them.',
+    kind: 'published', source: 'Nagy et al., PLoS ONE (2013)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3585312', verified: '2026-12-29',
+    figures: { things: { value: 62, unit: 'things' } }
+  },
+  {
+    id: 'price-of-a-genome',
+    topic: 'questions',
+    value: '$7.15 million in October 2007, $343,000 in October 2008',
+    detail: 'National Human Genome Research Institute, DNA sequencing costs: "the sudden and profound out-pacing of Moore\'s Law beginning in January 2008". Until then it had kept near that line. What broke it was another way of reading. From 2008 on it means reading against a genome that is known; it is not what a patient pays.',
+    kind: 'published', source: 'National Human Genome Research Institute', url: 'https://www.genome.gov/about-genomics/fact-sheets/DNA-Sequencing-Costs-Data', verified: '2026-12-29',
+    figures: { before: { value: 7150000, unit: '$' }, after: { value: 343000, unit: '$' } }
+  },
+  {
+    id: 'largest-on-land',
+    topic: 'questions',
+    value: 'After the dinosaurs the largest mammals on land grew until about 40 million years ago, and hardly at all since',
+    detail: 'F. Smith and others, The evolution of maximum body size of terrestrial mammals, Science 330, 2010, from its summary: it "leveled off after 40 million years ago and thereafter remained approximately constant". The dinosaurs were gone 66 million years ago. The authors think that room and warmth set the limit. It is the largest animal of its time, not the usual one.',
+    kind: 'published', source: 'Smith et al., Science (2010)', url: 'https://doi.org/10.1126/science.1194830', verified: '2026-12-29',
+    figures: { begins: { value: 66, unit: 'million years ago' }, flat: { value: 40, unit: 'million years' } }
+  },
+  {
     id: 'bag-of-coffee',
     topic: 'questions',
     value: 'raw eggs and steel springs, with no feedback from any sense',

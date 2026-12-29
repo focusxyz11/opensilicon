@@ -192,6 +192,12 @@ export default {
     ai: "AI's progress has leaned on more computing every year. The next gains must come from somewhere.",
     beyond: 'A shared belief that things get better on schedule is rare, and powerful.',
     open: 'What is being doubled next, and who decides what counts?',
+    more: {
+      hard: 'In 1965 Gordon Moore had {points} points to go by. He laid a line through them, and said that by 1975 there would be {parts} parts on a chip. Ten years later he made the line less steep.\nWhich lines hold? Stand in {now}, look back to 1985, and draw two. The one for the switches on a chip is still right {switches} years later, where our figures end. The one for the ticks of its clock is wrong after {clock} years. On the day they were drawn, both had been going up for years.',
+      chip: 'For a time the plan was even printed. From the 1990s on, the makers wrote down together what the next steps would need, and when. The last such plan came out in 2016.\nEach step also takes more people. By 2014 it took {researchers} times as many researchers to go on doubling as in the early 1970s.',
+      ai: 'Since 2020 the computing that goes into the largest language models has doubled about every {months} months, as Epoch AI estimates. Better chips alone do not do that: what they give for a dollar doubles in about {dollar} years. The rest is more chips, longer runs and more money. The cost has grown {cost} times a year. Which of these can go on?',
+      beyond: 'In 2013 a group stood in the past of {things} things, one after the other, and foretold how cheap they would get. Two rules did best. One is Moore’s: cheaper by the year. The other did a little better: cheaper with each doubling of all that was ever made. By the first one waits, by the second one builds.\nA line can also break upward. Reading a genome kept near Moore’s line until 2008. Then another way of reading came, and within a year it was {genome} times cheaper.\nLiving things have such lines too. After the dinosaurs the largest animals on land grew and grew, for some {grew} million years. In the {flat} million years since, hardly at all.'
+    },
     guess: 'That a straight line is how one foresees, that three times off is still right, and what the middle of the chips is at a time, and every line past 2021.'
   },
   compute: {
