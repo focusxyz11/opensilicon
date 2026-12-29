@@ -771,7 +771,7 @@ const small = () => size[0] <= 900, flat = () => !small() && size[1] <= 760, lyi
 /* the words at a layer hang from one line, with room under them for what is said once a hand has changed something (kit/did.js): that comes there, and nothing over it moves */
 function hang(H, stands) {
   const high = q => { const e = caption.querySelector(q); return e.hidden ? 0 : e.offsetHeight; }, waits_ = frame.races() && !high('.did'), at = small()
-    ? H - frame.controls() - (high('.did') ? 1 : 10) - (waits_ ? Math.max(0, sick() ? 112 - high('.probe') : (H < 760 ? 76 : 87) - high('.lead')) : 0)   // while something is wrong what comes there is what was read, and what a repair did
+    ? H - frame.controls() - (high('.did') ? 1 : 10) - (waits_ ? Math.max(0, sick() ? 112 - high('.probe') : (H < 760 ? 77 : 88) - high('.lead')) : 0)   // while something is wrong what comes there is what was read, and what a repair did
     : H - (flat() ? 82 : 92) - (waits_ ? Math.max(12, (flat() ? 78 : 88) - high('.lead') - high('.telling')) : 0), top = Math.round(at - caption.offsetHeight);
   const was = words_;
   words_ = lying() ? 40 : stands ? Math.min(words_, top) : top;
