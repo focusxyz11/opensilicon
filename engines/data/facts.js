@@ -56,14 +56,14 @@ export const FACTS = [
     id: 'tides-on-a-chain',
     topic: 'questions',
     value: 'A machine that summed 37 waves on a chain made the tide tables of the United States from 1912 to 1965',
-    detail: 'National Oceanic and Atmospheric Administration, on Tide-Predicting Machine No. 2: "From 1912 to 1965, inclusively, they were made by means of the Coast and Geodetic Survey Tide-Predicting Machine No. 2"; "The machine summed 37 constituents". Each wave moved a wheel up and down, and one chain ran over all of them. The one in our picture has six and a cord.',
+    detail: 'National Oceanic and Atmospheric Administration, on Tide-Predicting Machine No. 2: "From 1912 to 1965, inclusively, they were made by means of the Coast and Geodetic Survey Tide-Predicting Machine No. 2"; "The machine summed 37 constituents" (this on the page about the machine itself, tidesandcurrents.noaa.gov/predma2.html). Each wave moved a wheel up and down, and one chain ran over all of them. The one in our picture has six and a cord.',
     kind: 'reported', source: 'NOAA, Tides and Currents', url: 'https://tidesandcurrents.noaa.gov/predhist.html', verified: '2026-12-29',
     figures: { from: { value: 1912, unit: 'year' }, to: { value: 1965, unit: 'year' }, waves: { value: 37, unit: 'waves' } }
   },
   {
     id: 'soap-and-pegs',
     topic: 'questions',
-    value: 'A soap film between pegs usually found the shortest net with 3 or 4 of them, and with more it often did not',
+    value: 'A soap film between pegs usually found the shortest net with 3 or 4 of them, though not always, and less surely with more',
     detail: 'S. Aaronson, NP-complete Problems and Physical Reality, 2005, section 3, on what he tried at home with two glass plates and copper rods, 3 to 7 of them: "With 3 or 4 pegs, the optimum tree usually is found. However, by no means is it always found, especially with more pegs." He did not count. The same pegs dipped twice could give another net.',
     kind: 'reported', source: 'Aaronson (2005)', url: 'https://arxiv.org/abs/quant-ph/0502072', verified: '2026-12-29',
     figures: { few: { value: 4, unit: 'pegs' } }
@@ -72,7 +72,7 @@ export const FACTS = [
     id: 'one-link-in-so-many',
     topic: 'questions',
     value: 'About 4 links in 10,000 are wrong in the proteins of a bacterium, and builders that are more exact make it grow more slowly',
-    detail: 'M. Johansson, J. Zhang and M. Ehrenberg, PNAS 2012, on what others had found: "an average missense error frequency of 4 × 10⁻⁴ has been suggested", and "mutants with hyper-accurate as well as error-prone ribosomes grow more slowly than wild type". An average over few places that were measured; others found from 1 in 1,000 to 1 in 100,000.',
+    detail: 'M. Johansson, J. Zhang and M. Ehrenberg, PNAS 2012, on what others had found: "an average missense error frequency of 4 × 10⁻⁴ has been suggested", and "mutants with hyper-accurate as well as error-prone ribosomes grow more slowly than wild type". An average over few places that were measured; another group found 3 in 10,000, which is likely too many.',
     kind: 'published', source: 'Johansson, Zhang and Ehrenberg, PNAS (2012)', url: 'https://pnas.org/doi/full/10.1073/pnas.1116480109', verified: '2026-12-29',
     figures: { wrong: { value: 4, unit: 'in 10,000' } }
   },
