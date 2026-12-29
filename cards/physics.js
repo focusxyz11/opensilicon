@@ -1,16 +1,64 @@
-/* A balance that weighs instead of adding; and the same question in a chip, in AI and far from chips (cards/tools.js says how a scene is written). */
-import { TAU, mix, ss, rnd, S, C, INK, PALE, WHITE, AMBER, BLUE, HOT, CU, slab, rods, balls } from './tools.js';
+/* A cord over six wheels that adds their waves, and the shaking it does it in; and the same question in a chip, in AI and far from chips (cards/tools.js says how a scene is written). */
+import { runEngine } from '../engines/contract.js';
+import sums, { STREAMS, asInput } from '../engines/sums.js';
+import signal from '../engines/signal.js';
+import analog from '../engines/analog.js';
+import { TAU, clamp, mix, ss, rnd, S, C, PALE, WHITE, AMBER, BLUE, HOT, CU, slab, rods, balls, boxes } from './tools.js';
+
+/* the hand shakes all of them, up to three times as hard as at first. Under the cord each wave brings its own shake. In the chip a 0 and a 1 are kept so far apart that no more bits are misread than before. In AI every sum
+   a mind lives on is off by so many thousandths, and it keeps so much of what it could do */
+const shake = u => 1 + 2 * u, LEAST = 0.08, off = u => runEngine(sums, { noise: LEAST * shake(u), ...asInput(Array(STREAMS).fill(1)) }).values.matter, kept = u => runEngine(analog, { noise: shake(u) }).values.left;
+const APART = 0.5, energy = u => runEngine(signal, { swing: APART * shake(u) }).values.energy;
+const works = { hand: u => ({ off: off(u) / off(0) }), chip: u => ({ apart: shake(u), energy: energy(u) / energy(0) }), ai: u => ({ shaking: shake(u), fewer: kept(0) / kept(u) }) };
+/* six waves whose sum never goes far, and how a pen shakes: smooth, and off by one on average. Both begin again after one length of the paper */
+const WAVES = [[1, 5.82], [2, 4.5], [3, 3.72], [4, 4.86], [5, 1], [7, 1.35]], POINTS = 132, wave = (k, t) => S(WAVES[k][0] * t * TAU + WAVES[k][1]), all = t => WAVES.reduce((s, _, k) => s + wave(k, t), 0);
+const SHAKES = (() => { const r = rnd(8), w = [...Array(16)].map((_, k) => [6 + k, r() * TAU]), a = [...Array(POINTS)].map((_, i) => w.reduce((s, [f, at]) => s + S(f * i / POINTS * TAU + at), 0)), m = a.reduce((s, v) => s + Math.abs(v), 0) / POINTS; return a.map(v => v / m); })();
+const gauss = r => Math.sqrt(-2 * Math.log(r() * 0.98 + 0.01)) * C(TAU * r());
 
 export default {
-  look: { field: ['#c2ccbd', '#dfe4d8'], zoom: 0.94, tilt: 0.1, turn: 0.3, show: 0.86 },
+  works,
+  look: { field: ['#c2ccbd', '#dfe4d8'], zoom: 0.94, up: 2, tilt: 0.1, turn: 0.3, show: 0.75 },
+  /* the wheels go up and down, each in its own time; the cord is as long as it is, so what they do to it together its end must do. What is red is off by more than 5% of all that they can do */
   hand: h => {
-    const g = h.group(), dark = h.mat(INK, { rough: 0.4, metal: 0.35 }), cu = h.mat(CU, { rough: 0.35, metal: 0.65 }), beam = h.group(g); h.mesh(new h.T.CylinderGeometry(1.1, 1.8, 33, 24), dark, g).position.y = 16.5; h.mesh(new h.T.CylinderGeometry(8.5, 9.5, 2, 48), dark, g).position.y = 1; beam.position.y = 33;
-    const bar = h.mesh(new h.T.CylinderGeometry(0.8, 0.8, 36, 16), cu, beam); bar.rotation.z = Math.PI / 2; h.mesh(new h.T.SphereGeometry(1.9, 24, 18), cu, g).position.y = 33; const pans = [-1, 1].map(() => { const p = h.group(g); h.mesh(new h.T.CylinderGeometry(8, 6.4, 1.6, 40), cu, p); return p; }), wires = h.many(h.cyl, dark, 6, g), w = [h.many(h.ball, h.mat(INK, { rough: 0.5 }), 7, pans[0]), h.many(h.ball, h.mat(AMBER, { rough: 0.5 }), 9, pans[1])], sit = i => [(i % 3 - 1) * 3.9 + (i > 5 ? 0 : 0), 2.7 + Math.floor(i / 6) * 3.2, (Math.floor(i / 3) % 2 - 0.5) * 4.1];
-    for (let i = 0; i < 5; i++) w[0].put(i, sit(i), [3.7, 3.7, 3.7]); w[0].done(5); let lean = 0;
-    return (u, t, dt) => { const has = Math.min(9, Math.floor(u * 9.4)), to = Math.atan((has - 5) * 0.16) * 0.62; lean += (to - lean) * (1 - Math.exp(-dt / 0.35)); const a = lean + Math.sin(t * 3.1) * 0.008; for (let i = 0; i < has; i++) w[1].put(i, sit(i), [3.7, 3.7, 3.7]); w[1].done(has); beam.rotation.z = -a;
-      [-1, 1].forEach((s, k) => { const x = s * 17.5 * Math.cos(a), y = 33 - s * 17.5 * Math.sin(a); pans[k].position.set(x, y - 19, 0); for (let j = 0; j < 3; j++) { const b = j / 3 * TAU + 0.5; wires.rod(k * 3 + j, [x, y, 0], [x + Math.cos(b) * 7.6, y - 18.4, Math.sin(b) * 7.6], 0.22); } }); wires.done(); };
+    const g = h.group(), R = 2.5, up = 1, high = [31, 21.5], pen = 17.5, zero = 8.4, long = 36, full = 2 * up * STREAMS; for (const x of [-20.5, 20.5]) slab(h, g, x, 18, -1.6, 1, 36, 1.6, h.ink); slab(h, g, 0, 36, -1.6, 42, 1.2, 1.8, h.ink); slab(h, g, 0, zero, -1.2, 40, 15.4, 0.5, WHITE);
+    const at = k => [-15 + 5 * k, high[k % 2]]; for (let k = 0; k < STREAMS; k++) slab(h, g, at(k)[0], at(k)[1], -1, 0.7, 2 * up + 3.4, 0.5, h.ink);
+    const wheel = h.many(new h.T.CylinderGeometry(R, R, 1.1, 40), h.mat(CU, { rough: 0.4, metal: 0.4 }), 7, g), hub = balls(h, g, 7), cord = rods(h, g, 8, h.ink), arc = rods(h, g, 7 * 10, h.ink), line = rods(h, g, POINTS, BLUE), fair = rods(h, g, POINTS, h.ink), red = rods(h, g, POINTS, HOT), nib = balls(h, g, 1);
+    return (u, t) => {
+      const turn = (t * 0.045) % 1, o = off(u), y = (k, s = turn) => at(k)[1] + (k % 2 ? -1 : 1) * up * wave(k, s), Y = [...Array(STREAMS)].map((_, k) => y(k)).concat(31), z = 0.7;
+      Y.forEach((q, k) => { const x = -15 + 5 * k; wheel.put(k, [x, q, 0], [1, 1, 1], [Math.PI / 2, 0, 0], k < 6 ? AMBER : CU); hub.put(k, [x, q, 0.5], [1.4, 1.4, 1.4], null, h.ink); for (let j = 0; j < 10; j++) { const p = a => [x - R * C(a * Math.PI), q + (k % 2 ? -1 : 1) * R * S(a * Math.PI), z]; arc.rod(k * 10 + j, p(j / 10), p((j + 1) / 10), 0.34); } });
+      /* the paper runs by under the pen, and what is drawn on it stays */
+      const dot = (i, mean) => { const s = (i / POINTS + turn) % 1, v = 2 * up * all(i / -POINTS); return [pen - s * long, zero + v + (mean ? 0 : SHAKES[i] * o * full), mean ? -0.8 : -0.5]; }; let c = 0, f = 0, b = 0, end = null;
+      for (let i = 0; i < POINTS; i++) { const j = (i + 1) % POINTS, [a, d] = [dot(i, 0), dot(j, 0)]; if (d[0] > a[0]) { end = d; continue; } line.rod(b++, dot(i, 1), dot(j, 1), 0.2); if (Math.abs(SHAKES[i]) * o > 0.05) red.rod(c++, a, d, 0.5); else fair.rod(f++, a, d, 0.42); }
+      const tip = end ?? dot(0, 0); nib.put(0, [pen, tip[1], 0], [1.7, 1.7, 1.7], null, h.ink);
+      cord.rod(0, [-17.5, 19, z], [-17.5, Y[0], z], 0.34); for (let k = 0; k < 6; k++) cord.rod(k + 1, [-12.5 + 5 * k, Y[k], z], [-12.5 + 5 * k, Y[k + 1], z], 0.34); cord.rod(7, [pen, Y[6], z], [pen, tip[1], 0], 0.34);
+      wheel.done(); hub.done(); arc.done(); cord.done(); line.done(b); fair.done(f); red.done(c); nib.done();
+    };
   },
-  chip: h => { const g = h.group(), n = 34, r = rnd(5), b = balls(h, g, n), P = [...Array(n)].map((_, i) => [i % 2, r(), r(), r()]), wall = slab(h, g, 0, 8, 0, 1.6, 16, 18, BLUE, { see: 0.55 }); slab(h, g, -10, 0.7, 0, 19, 1.4, 19, h.ink); slab(h, g, 10, 0.7, 0, 19, 1.4, 19, WHITE); return (u, t) => { const H = mix(21, 3, u); wall.scale.y = H; wall.position.y = H / 2 + 1; P.forEach(([side, a, c, d], i) => { const over = d < ss(0.35, 1, u) * 0.75 && ((t * 0.16 + a * 5) % 1) < 0.5, s = (side ? 1 : -1) * (over ? -1 : 1), hop = Math.abs(S(t * (3 + a * 3) + c * 20)) * (3 + a * 6); b.put(i, [s * (4 + a * 13), 2.8 + hop, (c - 0.5) * 15], [2.7, 2.7, 2.7], null, over ? HOT : side ? WHITE : h.ink); }); b.done(); }; },
-  ai: h => { const g = h.group(), m = 5, n = 44, b = balls(h, g, m * n * 2); return (u, t) => { let c = 0; for (let k = 0; k < m; k++) { const lane = (k - 2) * 7, fat = k === 4 || k === 1 ? mix(0.7, 3.4, u) : [2.4, 0, 1.5, 2.9, 0][k]; for (let i = 0; i < n; i++) { const v = (i / n + t * 0.045) % 1, join = ss(0.28, 0.62, v), x = mix(-22, 22, v), z = mix(lane, (k - 2) * 1.35, join); for (let j = 0; j < 2; j++) b.put(c++, [x, 13 + (k - 2) * mix(5.6, 0.9, join) + (j - 0.5) * fat * 0.8 + 0.3 * S(i * 3), z * 0.6 + S(i * 5 + j * 9) * fat * 0.3], Array(3).fill(fat * 0.92), null, h.blend(AMBER, CU, k / 6)); } } b.done(); }; },
-  beyond: h => { const g = h.group(), n = 30, b = balls(h, g, n * 2), w = rods(h, g, n * 2, PALE), c4 = [[BLUE, AMBER], [HOT, '#f6e7c8'], [AMBER, BLUE], ['#f6e7c8', HOT]]; return (u, t) => { for (let i = 0; i < n; i++) { const v = i / (n - 1), y = 1.6 + v * 36, open = ss(1 - u * 0.75 - 0.05, 1 - u * 0.75 + 0.35, v) * 9, a = v * 9 + t * 0.25, j = k => 0.35 * S(t * 7 + i * 3 + k * 5), R = 6.4, p = [1, -1].map((s, k) => [s * (C(a) * R * (1 - open / 14) + open) + j(k), y + j(k + 2), S(a) * R * s * (1 - open / 11) + j(k + 4)]), q = c4[(i * 7) % 4]; b.put(i * 2, p[0], [2.9, 2.9, 2.9], null, h.ink); b.put(i * 2 + 1, p[1], [2.9, 2.9, 2.9], null, WHITE); const mid = p[0].map((x, k) => (x + p[1][k]) / 2), gap = open / 9 * 0.62; w.rod(i * 2, p[0], p[0].map((x, k) => mix(mid[k], x, gap)), 0.75); w.rod(i * 2 + 1, p[1], p[1].map((x, k) => mix(mid[k], x, gap)), 0.75); } b.done(); w.done(); }; }
+  /* ones and noughts that leap about, each round its own place, and the square between them: as wide as they are kept apart, as large as what a bit takes */
+  chip: h => {
+    const g = h.group(), n = 44, r = rnd(9), b = balls(h, g, n), P = [...Array(n)].map((_, i) => [i % 2, clamp(gauss(r), -2, 2), r(), clamp(gauss(r), -2, 2)]), field = slab(h, g, 0, 0.4, 0, 1, 0.8, 1, AMBER), wall = slab(h, g, 0, 5, 0, 0.5, 10, 1, BLUE, { see: 0.45 }), ends = [slab(h, g, 0, 0.6, 0, 1, 1.2, 1, h.ink), slab(h, g, 0, 0.6, 0, 1, 1.2, 1, WHITE)];
+    return (u, t) => {
+      const k = shake(u), d = 7.4 * k, way = 0.12 / APART * 0.55; field.scale.set(d, 0.8, d); wall.scale.z = d; ends.forEach((e, i) => { e.position.x = (i ? 1 : -1) * (d / 2 + 1.6 + 0.6 * k); e.scale.set(3.2 + 1.2 * k, 1.2, d); });
+      P.forEach(([one, a, q, c], i) => { const hop = Math.abs(S(q * 9 + t * (3 + q * 3))); b.put(i, [(one ? 1 : -1) * (d / 2 + 1.6 + 0.6 * k) + a * way * d, 2.4 + hop * 4.2 * k, (c / 4.4) * d], [2.4, 2.4, 2.4], null, one ? WHITE : h.ink); }); b.done();
+    };
+  },
+  /* eight currents come together in one wire, which is as thick as all of them; and a hundred answers of a mind that lives on such sums. The red ones went wrong */
+  ai: h => {
+    const g = h.group(), r = rnd(3), I = [...Array(8)].map(() => 0.35 + 0.65 * r()), FINE = 30, x0 = -19, x1 = 6, y = k => 35 - k * 2.5, feed = I.map(a => rods(h, g, FINE, CU, { rough: 0.35, metal: 0.5 })), main = rods(h, g, 9, CU, { rough: 0.35, metal: 0.5 }), dots = balls(h, g, 8), W = I.map((_, k) => [r() * TAU, r() * TAU, k]);
+    const board = h.group(g), tiles = boxes(h, board, 100), order = [...Array(100)].map((_, i) => [r(), i]).sort((a, b) => a[0] - b[0]).map(q => q[1]); board.position.set(0, 7, 0); board.rotation.x = 0.95; slab(h, board, 0, 0, 0, 39, 0.8, 11.5, PALE);
+    return (u, t) => {
+      const k = shake(u); let sum = 0; I.forEach((a, i) => { const w = v => 0.17 * k * (S(W[i][0] + v * 13 + t * 7) + S(W[i][1] + v * 22 - t * 9)) * ss(0, 0.2, v), p = j => [mix(x0, x1, j / FINE), y(i) + w(j / FINE), -4.4]; for (let j = 0; j < FINE; j++) feed[i].rod(j, p(j), p(j + 1), 1.5 * Math.sqrt(a)); feed[i].done(); dots.put(i, [x0, y(i), -4.4], Array(3).fill(3 * Math.sqrt(a)), null, AMBER); sum += a; main.rod(i, [x1, y(i), -4.4], [x1, i < 7 ? y(i + 1) : 8, -4.4], 1.5 * Math.sqrt(sum)); }); main.done(8); dots.done();
+      const wrong = 100 - Math.round(kept(u)); order.forEach((at, i) => tiles.put(at, [(at % 20 - 9.5) * 1.9, 0.9, (Math.floor(at / 20) - 2) * 2.1], [1.6, 1, 1.8], null, i < wrong ? HOT : h.ink)); tiles.done();
+    };
+  },
+  /* two strands part, and each finds itself a new other half (amber), letter by letter, jostled all the while */
+  beyond: h => {
+    const g = h.group(), n = 34, b = balls(h, g, n * 4), w = rods(h, g, n * 4, PALE), r = rnd(4), J = [...Array(n * 4)].map(() => [r() - 0.5, r() - 0.5, r() - 0.5]);
+    return (u, t) => {
+      const j = 0.55 * shake(u); let c = 0, l = 0; const jog = i => J[i].map((v, a) => v * j + 0.16 * j * S(t * 8 + i * 3 + a * 2));
+      const pair = (i, x, y, a, R, one, two) => { const p = [1, -1].map(s => { const o = jog(c); b.put(c++, [x + s * C(a) * R + o[0], y + o[1], s * S(a) * R + o[2]], [2.5, 2.5, 2.5], null, s > 0 ? one : two); return [x + s * C(a) * R + o[0], y + o[1], s * S(a) * R + o[2]]; }); w.rod(l++, ...p, 0.7); };
+      for (let i = 0; i < n; i++) { const v = i / (n - 1), y = 1.8 + v * 34, a = i * 0.42 + 0.6, f = ss(0.3, 0.72, v); if (v < 0.36) pair(i, 0, y, a, 4.6, h.ink, WHITE); else { pair(i, -f * 11.5 - 1.5, y, a, 4.6 - 0.6 * f, h.ink, AMBER); pair(i, f * 11.5 + 1.5, y, a, 4.6 - 0.6 * f, AMBER, WHITE); } }
+      b.done(c); w.done(l);
+    };
+  }
 };

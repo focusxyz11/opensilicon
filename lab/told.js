@@ -8,6 +8,7 @@ import moving from '../engines/moving.js';
 import wafer from '../engines/wafer.js';
 import signal from '../engines/signal.js';
 import fluid, { asInput, MOST, YEARS } from '../engines/fluid.js';
+import sums, { STREAMS, asInput } from '../engines/sums.js';
 import foresee, { KINDS } from '../engines/foresee.js';
 import vote, { PLAIN, FAILS, COUNTERS } from '../engines/vote.js';
 import turning from '../engines/turning.js';
@@ -26,6 +27,13 @@ const wires = k => ofBrain('wiring-rule', k);
 const F = (id, k) => figure(id, k).value, twice = power => Math.round((2 ** power - 1) * 100), near = (x, n) => `≈ ${(Math.round(x / n) * n).toLocaleString('en')}`;   // twice: by how many in a hundred it grows where a city is twice as large
 
 export const TOLD = {
+  physics: {
+    from: ['pictures-by-current', 'a-mind-in-currents', 'tides-on-a-chain', 'soap-and-pegs', 'one-link-in-so-many'].map(fact),
+    fill: () => {
+      const all = noise => runEngine(sums, { noise, ...asInput(Array(STREAMS).fill(1)) }).values, little = 0.08, [calm, wild] = [little, 3 * little].map(all), chip = k => F('pictures-by-current', k), tide = k => F('tides-on-a-chain', k), mind = k => F('a-mind-in-currents', k), say = x => (100 * x).toFixed(1);
+      return { little: 100 * little, off: say(calm.matter), far: say(wild.matter), rare: big(1 / calm.bits), often: big(1 / wild.bits), holds: chip('holds'), step: chip('step'), right: chip('right'), exact: chip('exact'), nine: mind('nine'), sound: mind('sound'), from: tide('from'), to: tide('to'), waves: tide('waves'), link: big(1e4 / F('one-link-in-so-many', 'wrong')) };
+    }
+  },
   geometry: {
     from: [brainFact('brain-spends'), brainFact('wiring-rule'), fact('energy-moving-data')],
     fill: () => { const v = moving.run({ far: 1, cheap: 1 }).values; return { machine: `≈ ${Math.round(v.machine / 10) * 10}`, brain: `≈ ${Math.round(v.brain)}`, people: `${wires('people')} and ${wires('peopleToo')}`, worm: `${wires('worm')}`, chip: `${wires('chip')}` }; }

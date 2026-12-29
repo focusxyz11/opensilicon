@@ -74,6 +74,10 @@ export default {
   facts: {
     'ibm-2nm-nanosheet': "IBM's 2 nm nanosheet transistor, in cross-section",
     'intel-4-wiring': "Intel 4's wiring: eighteen layers of metal, the lowest at a 30 nm pitch",
+    'pictures-by-current': 'How well a chip that adds with currents tells pictures apart',
+    'tides-on-a-chain': 'The machine that added up the tides',
+    'soap-and-pegs': 'Whether a soap film finds the shortest net',
+    'one-link-in-so-many': 'How often a cell builds a wrong link, and what it costs to do better',
     'energy-moving-data': 'What it costs to add two numbers, and to fetch one',
     'wire-charge': 'How much charge a wire takes, against a gate',
     'transistor-trend': 'Fifty years of chips, one by one',

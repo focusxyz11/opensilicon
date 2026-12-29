@@ -80,6 +80,12 @@ export default {
     ai: 'Currents that meet in a wire add themselves up. AI can live with small errors, so an old idea is back.',
     beyond: 'Cells decide with jostling chemistry, and copy their DNA almost without error.',
     open: 'Which answers must be exact, and which only have to be good?',
+    more: {
+      hard: 'The cord in the picture runs over six wheels, and its pen draws their sum. Shake each wheel by {little}% of its reach, and the sum is about {off}% off. Shake them three times as hard, and it is {far}%. An exact bit takes the same shaking otherwise. At first it is misread once in {rare}. At three times that, once in {often}.',
+      chip: 'At the Switch a crowd of electrons is made to say only yes or no. IBM built a chip of 64 blocks. In each, matter does the sum itself, with no gate. Each of its {holds} million numbers is how well four specks of glass conduct, and currents that meet add up. It uses all of them at once, in {step} billionths of a second. Shown small pictures, it named {right}% rightly. Exact sums reach {exact}%.',
+      ai: 'How far off may a sum be? In a simulation, with every sum {nine} thousandths off, a mind kept nine tenths of what it could do. With {sound} thousandths, hardly an answer was right. Yet not one of them was gibberish.',
+      beyond: 'From {from} to {to}, the tide tables of the United States came from a machine like the one that this page begins with. It added {waves} waves on a chain.\nMatter does not always find the best answer, though. One scientist dipped glass plates with pegs between them into soapy water. The film should span the pegs by the shortest net. With three or four pegs it usually did, though not always. With more it was less sure.\nA living cell builds its proteins in a jostling crowd. In a bacterium about one link in {link} is wrong. When the builders are more exact than usual, the bacterium grows more slowly. How good is good enough, and who decides it in a cell?'
+    },
     guess: 'The eight-bit sum, that both ways feel the same shaking, and how much of it the currents may have in common.'
   },
   geometry: {

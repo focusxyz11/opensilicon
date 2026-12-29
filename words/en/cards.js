@@ -50,8 +50,9 @@ export default {
     reads: { switches: 'as many switches', ticks: 'as quick a clock' }, against: { hand: 'against 1971', chip: 'against 2005' }, guess: 'What the middle of all chips is in a year: the nearest in time count most. A step is as high as that middle, counted in doublings. The blue ones are a straight line through all the chips, carried on for ten years. In the chip, a plate for every four years, from 2005 to 2021. It has as many pieces as there are switches for each one of 2005. They stand as high as its clock is quick.'
   },
   physics: {
-    do: 'Put more on one side', low: 'No sum was done here. It tips.', mid: 'It weighed them at once.', high: 'Right away. But how exactly?',
-    chip: 'Kept far apart, at a price', ai: 'Currents add themselves', beyond: 'Jostled, and yet exact'
+    do: 'Shake it harder', low: 'Six wheels and one cord. The pen draws their sum.', mid: 'The blue line is right. Red is more than 5% off.', high: 'It still adds. Is it still good enough?',
+    chip: 'Kept far apart, at a price', ai: 'Currents add themselves', beyond: 'Jostled, and yet exact',
+    reads: { off: 'as far off', apart: 'as far apart', energy: 'the energy', shaking: 'as far off', fewer: 'fewer right answers' }, against: { hand: 'against hardly shaken', chip: 'and no more bits misread', ai: 'against hardly shaken' }, guess: 'That each wheel brings a shake of its own, and how large it is. In the chip, the shaking is far larger than a real one. The hundred answers are worked out from a study that was itself a simulation, and which of them go wrong is ours. How hard it shakes begins at another size in each picture; from there it grows alike.'
   },
   digital: {
     do: 'Move the border', low: 'A wave. We only call it ones and noughts.', mid: 'On this side, each is called one or the other.', high: 'Hardly a wave is left. Was it ever ones and noughts?',
