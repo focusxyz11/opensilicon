@@ -5,7 +5,7 @@ export default {
   perfect: {
     do: 'Run it faster', low: 'One drawing, and no two chips alike.', mid: 'One after another, they are late.', high: 'Most of them fail, and the drawing was perfect.',
     chip: 'All wait for the slowest', ai: 'A hall that keeps breaking off', beyond: 'A bridge that sways',
-    reads: { clock: 'as fast', inTime: 'as many in time', energy: 'the energy' }, against: { hand: 'against the speed they were drawn for', chip: 'against the first speed, so that the slowest is in time' }, guess: 'Every chip on the wafer, and how fast it came out, is ours. In the chip, one row of them stands for its parts, as if parts differed as whole chips do. What is pale there waits. All get just the voltage that the slowest needs, at the start too.'
+    reads: { clock: 'as fast', inTime: 'as many in time', energy: 'the energy' }, against: { hand: 'against the speed they were drawn for', chip: 'for the slowest to be in time' }, guess: 'Every chip on the wafer, and how fast it came out, is ours. In the chip, one row of them stands for its parts, as if parts differed as whole chips do. What is pale there waits. All get just the voltage that the slowest needs, at the start too.'
   },
   whole: {
     do: 'Let more parts go wrong', low: 'Round it lie a hundred tries. Red is where it fell.', mid: 'It still stands. But look at the red.', high: 'One too many.',
