@@ -270,6 +270,12 @@ export default {
     ai: 'Today one mind is trained once and copied a million times. Geoffrey Hinton has asked what happens if a machine is let to use its own body as it is: it could take far less, and what it knows would die with it.',
     beyond: 'Nobody can hand on how to ride a bicycle. We have schools instead.',
     open: 'If a mind cannot be copied, what would it take to teach it?',
+    more: {
+      hard: 'Five copies of one mind have to draw a line. In exact bodies they do it at once. In bodies whose parts differ {differ} times as much they take {less} times less energy, and none of them can do it. After {lessons} lessons each, all five can, for {still} times less. But a sixth would begin from nothing.',
+      chip: 'In 2017 a small mind that reads digits was moved from a program onto a chip that calculates with currents. In the program {before} in a hundred were right, on the chip {moved}. Then it went on learning there, and came to {after}. It had learned to live with the faults of that one chip.\nLook at the Atom in this lab: a few of them more or less make two switches unlike. Where matter itself learns, as living cells do, there is no file to send.',
+      ai: 'Copies share more than one can see. In 2025 a model was told to love owls, and then wrote nothing but rows of numbers. A copy that had not been told learned from these rows. It had named the owl as its favourite {owls} times in a hundred. Now it was over {then}. Models that had begun differently mostly took over nothing.',
+      beyond: 'Can a brain be copied from its wiring? In worms with the same genes, {unlike} in a hundred links between nerve cells were not the same in each. A program mapped the brain of one fly, and people spent {years} years of work putting it right. Is what that fly had learned in it?\nAnd what does a teacher hand on? Finches that grow up alone sing wrongly. Young ones learned from them, others from these. After three or four rounds they sang nearly as in the wild. Who had taught them that?'
+    },
     guess: 'How bodies differ, which is drawn larger than it is, how fast a copy learns, and how near a line must be to count. That a part which may differ twice as much can be a quarter as large is a rule for real switches.'
   },
   body: {

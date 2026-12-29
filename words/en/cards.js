@@ -64,8 +64,9 @@ export default {
     chip: 'For any job, or for one', ai: 'The work has moved on', beyond: 'A foal, and a child'
   },
   copy: {
-    do: 'Copy it better', low: 'One grew. The other is its copy.', mid: 'Closer, and dearer with every branch.', high: 'The same shape. The same mind?',
-    chip: 'A billion that act alike', ai: 'Trained once, copied often', beyond: 'Nobody can hand on a bicycle'
+    do: 'Copy it better', low: 'One grew. The other is its copy.', mid: 'Closer, and dearer with every branch.', high: 'The same shape, and far heavier. The same mind?',
+    chip: 'To act alike, they must be large', ai: 'Trained once, copied often', beyond: 'Nobody can hand on a bicycle',
+    reads: { alike: 'as alike', energy: 'the energy', same: 'as alike', room: 'the room for each' }, against: { hand: 'against the thinnest copy', chip: 'against the smallest switches' }, guess: 'How far the thinnest copy and the smallest switches are off, which is drawn larger than it is. That what differs half as much must be four times as large is a rule for real switches, and here it is held to go for branches too.'
   },
   efficiency: {
     do: 'Make light cheaper', low: 'One lamp, and it was dear.', mid: 'Each is smaller: it takes less. And there are more.', high: 'Less for each, and more in all.',
