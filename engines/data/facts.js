@@ -1303,6 +1303,46 @@ export const FACTS = [
     figures: { kinds: { value: 12, unit: 'populations' }, generations: { value: 50000, unit: 'generations' } }
   },
   {
+    id: 'too-bad-to-vote',
+    topic: 'questions',
+    value: 'Where the counting is done by the same kind of part, votes of three help only while a part is wrong less than about one time in six',
+    detail: 'J. von Neumann, Probabilistic logics, sections 8 and 10, lectures of 1952, printed in 1956: "must be less than ∼16%". It holds for parts that fail each by itself. What he could prove a way for needed parts far better than that, wrong less than 0.73% of the time.',
+    kind: 'published', source: 'von Neumann (1956)', url: 'https://static.ias.edu/pitp/archive/2012files/Probabilistic_Logics.pdf', verified: '2026-12-29',
+    figures: { sixth: { value: 6, unit: 'one time in' } }
+  },
+  {
+    id: 'memory-that-is-mended',
+    topic: 'questions',
+    value: 'In a year about a third of the machines had a wrong bit that was mended, and 1.3% had one that could not be',
+    detail: 'B. Schroeder, E. Pinheiro and W.-D. Weber, DRAM errors in the wild, SIGMETRICS 2009: machines of Google, watched for two and a half years. The usual check mends any single wrong bit of a word, and only sees that there are two. Memory of the years after 2000; and a few bad pieces made most of the errors.',
+    kind: 'published', source: 'Schroeder et al., SIGMETRICS (2009)', url: 'https://www.ush.it/team/ascii/sigmetrics09.pdf', verified: '2026-12-29',
+    figures: { left: { value: 1.3, unit: '% of the machines' } }
+  },
+  {
+    id: 'forty-answers',
+    topic: 'questions',
+    value: '56.5 of 100 sums from school were right when it answered once, 74.4 when the most common of forty answers counted',
+    detail: 'X. Wang and others, Self-consistency improves chain of thought reasoning in language models, 2022: PaLM with 540 billion numbers on the sums of GSM8K; the one answer is the one it thought likeliest. The more of the answers agreed, the more often they were right. Most of the gain came with the first five to ten. An old model now.',
+    kind: 'published', source: 'Wang et al., ICLR (2023)', url: 'https://arxiv.org/abs/2203.11171', verified: '2026-12-29',
+    figures: { once: { value: 56.5, unit: 'in 100' }, often: { value: 74.4, unit: 'in 100' }, times: { value: 40, unit: 'answers' } }
+  },
+  {
+    id: 'contacts-that-fail',
+    topic: 'questions',
+    value: 'In the cortex of a rat one contact lets a pulse through 47 times in 100, and two cells joined by several of them miss each other 25 times in 100',
+    detail: 'Quantal analysis reveals a functional correlation, Journal of Neuroscience 2010, layers 2 and 3: the chance of one place to let go is 0.47 on average, from 0.12 to 0.91; a whole connection fails 0.25 of the time, among 137. Measured in slices, and it changes with the salts around them and from pulse to pulse.',
+    kind: 'published', source: 'Hardingham et al., Journal of Neuroscience (2010)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2825095', verified: '2026-12-29',
+    figures: { one: { value: 0.47, unit: 'let through' }, fails: { value: 0.25, unit: 'missed' } }
+  },
+  {
+    id: 'wrong-together',
+    topic: 'questions',
+    value: '27 programs for one task, written apart, failed two or more at a time in 1,255 of a million tests, where chance would have it about 126 times',
+    detail: 'J. Knight and N. Leveson, An experimental evaluation of the assumption of independence in multiversion programming, IEEE Transactions on Software Engineering, 1986. Written by students of two universities. The 126 is our own sum from their table of how often each failed. In the study behind this link the same two found that three of them voting still failed about ten times less than one.',
+    kind: 'published', source: 'Knight and Leveson (1986)', url: 'https://ntrs.nasa.gov/api/citations/19870002808/downloads/19870002808.pdf', verified: '2026-12-29',
+    figures: { programs: { value: 27, unit: 'programs' }, together: { value: 1255, unit: 'of a million tests' }, chance: { value: 126, unit: 'of a million tests', kind: 'estimate' }, less: { value: 10, unit: 'times less' } }
+  },
+  {
     id: 'bag-of-coffee',
     topic: 'questions',
     value: 'raw eggs and steel springs, with no feedback from any sense',

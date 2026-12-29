@@ -47,6 +47,12 @@ export default {
     ai: 'A language model is sometimes wrong. If it says the same nine times in ten, is it right?',
     beyond: 'Cells die and the body lives. People make mistakes, and together they can decide well, or badly.',
     open: 'What if all the parts are wrong in the same way?',
+    more: {
+      hard: 'Let parts vote, each wrong one time in {part}. With three of them the whole is wrong about {three} times in a hundred. With nine it is wrong once in some {nine}. But that holds only while each goes wrong by itself. Hang all nine on one supply that fails {fails} times in a hundred, and the whole is wrong {tied} times in a hundred again, however many there are.\nJohn von Neumann also found where it ends. Parts that are wrong more than about one time in {sixth} cannot be helped by votes of three, for whoever counts the votes is such a part too.',
+      chip: 'How often is a bit mended? Google watched its machines for two and a half years. In a year about a third of them had a wrong bit that the check put right. In {left}% two or more were wrong at once, and it could only say so.\nIn this lab, look at the power of the Machine: many parts hang on it together. And at the carry in the Block: one that is wrong spoils the whole sum.',
+      ai: 'In 2022 one model was given sums from school. When it answered once, {once} in a hundred were right. When it answered {times} times and the most common answer counted, it was {often}. But all {times} come from one mind. What it learned wrongly, it has learned wrongly for all of them.',
+      beyond: 'Put the same question to a brain. In the cortex of a rat, one contact lets a pulse through only {contact} times in a hundred. Two cells are joined by several contacts, and miss each other only {missed} times in a hundred.\nAnd to people. In 1986 a group had {programs} programs written for one task, each by somebody alone. If their mistakes had had nothing in common, two or more would have failed at once {chance} times in a million tests. It was {together} times. Still, three of them voting did about {less} times better than one alone. So how does one find parts that are wrong in different ways?'
+    },
     guess: 'What better parts and supplies cost, and how often a counter or a supply fails. And that nothing goes wrong where the counters are read.'
   },
   physics: {

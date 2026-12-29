@@ -5,6 +5,7 @@
 import { fact, figure } from '../engines/data/facts.js';
 import { brainFact, ofBrain } from '../engines/data/brain.js';
 import moving from '../engines/moving.js';
+import vote, { PLAIN, FAILS, COUNTERS } from '../engines/vote.js';
 import turning from '../engines/turning.js';
 import { big } from '../kit/say.js';
 import exhaust from '../engines/exhaust.js';
@@ -42,6 +43,15 @@ export const TOLD = {
       const pace = 0.5, long = 50, short = 10, late = memory => Math.round(runEngine(turning, { pace, memory }).values.behind), hand = k => F('two-memories-of-a-hand', k);
       return { round: 100 / pace, long, late: late(long), short, soon: late(short), near: F('shared-memory-measured', 'near'), far: Math.round(F('shared-memory-measured', 'far')), keeps: F('memory-keeps', 'every'), months: F('first-chip-for-ai', 'months'),
         stale: F('minds-that-go-stale', 'most'), least: ofBrain('large-ones-forget', 'least'), most: ofBrain('large-ones-forget', 'most'), quick: 100 * hand('quick'), slow: 100 * hand('slow'), slower: `≈ ${Number((hand('learns') / hand('learnsSlow')).toPrecision(1))}`, generations: big(F('fifty-thousand-generations', 'generations')) };
+    }
+  },
+  whole: {
+    from: ['too-bad-to-vote', 'memory-that-is-mended', 'forty-answers', 'contacts-that-fail', 'wrong-together'].map(fact),
+    fill: () => {
+      /* counted by five who can be wrong too, so that it is not they who decide */
+      const wrong = (on1, shared = 0) => 100 * runEngine(vote, { on1, shared, part: PLAIN, counters: COUNTERS }).values.whole, asked = k => F('forty-answers', k), apart = k => F('wrong-together', k), cell = k => 100 * F('contacts-that-fail', k);
+      return { part: Math.round(1 / PLAIN), three: Math.round(wrong(3)), nine: big(Math.round(100 / wrong(9) / 100) * 100), fails: 100 * FAILS, tied: Math.round(wrong(9, FAILS)), sixth: F('too-bad-to-vote', 'sixth'), left: F('memory-that-is-mended', 'left'),
+        once: asked('once'), often: asked('often'), times: asked('times'), contact: cell('one'), missed: cell('fails'), programs: apart('programs'), together: big(apart('together')), chance: `≈ ${apart('chance')}`, less: apart('less') };
     }
   }
 };
