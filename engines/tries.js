@@ -7,6 +7,7 @@
    tries that are paid for, while the wire that was found keeps its way and stretches after it, until it is let go. */
 
 import { mulberry } from './copies.js';
+import { runEngine } from './contract.js';
 
 export const PAID = 1000, FEW = 10, MOST = 20000, MANY = 60, RUNS = 27, WIDE = 4.6, SLIM = 1.5, GOAL = 0.9;   // the tries that are paid for, the fewest and the most there are; the most pins; how wide the sheet is for its height, and on a small page; how short the wire should be against the idea's
 const kept = new Map(), far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
@@ -72,7 +73,10 @@ const place = Array.from({ length: MANY }, (_, k) => [`x${k}`, `y${k}`]), first 
 /* pins as numbers for the engine; one that is not there, or lies beside the sheet, is not joined */
 export const asInput = P => Object.fromEntries(place.flatMap(([x, y], k) => [[x, P[k]?.[0] ?? -1], [y, P[k]?.[1] ?? -1]]));
 
-export default {
+/* the pins on the board of the question's own page (cards/compute.js), and what became of both wires there */
+export const BOARD = spread(24, 4, SLIM), onBoard = tries => runEngine(tries_, { wide: SLIM, tries, ...asInput(BOARD) });
+
+const tries_ = {
   id: 'tries',
   about: 'How long a wire through every pin is when it is found by blind trying, against one drawn by an idea',
   source: 'run, not modeled: the nearest-neighbour rule, and random 2-opt turns kept when they shorten the wire',
@@ -94,3 +98,4 @@ export default {
     };
   }
 };
+export default tries_;

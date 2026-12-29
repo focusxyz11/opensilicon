@@ -13,6 +13,7 @@ import vote, { PLAIN, FAILS, COUNTERS } from '../engines/vote.js';
 import turning from '../engines/turning.js';
 import line, { evenly } from '../engines/line.js';
 import { big } from '../kit/say.js';
+import { BOARD, MOST, onBoard } from '../engines/tries.js';
 import exhaust from '../engines/exhaust.js';
 import { runEngine } from '../engines/contract.js';
 import { FITS } from '../engines/today.js';
@@ -73,6 +74,16 @@ export const TOLD = {
       const pace = 0.5, long = 50, short = 10, late = memory => Math.round(runEngine(turning, { pace, memory }).values.behind), hand = k => F('two-memories-of-a-hand', k);
       return { round: 100 / pace, long, late: late(long), short, soon: late(short), near: F('shared-memory-measured', 'near'), far: Math.round(F('shared-memory-measured', 'far')), keeps: F('memory-keeps', 'every'), months: F('first-chip-for-ai', 'months'),
         stale: F('minds-that-go-stale', 'most'), least: ofBrain('large-ones-forget', 'least'), most: ofBrain('large-ones-forget', 'most'), quick: 100 * hand('quick'), slow: 100 * hand('slow'), slower: `≈ ${Number((hand('learns') / hand('learnsSlow')).toPrecision(1))}`, generations: big(F('fifty-thousand-generations', 'generations')) };
+    }
+  },
+  compute: {
+    from: ['deep-blue-looks', 'a-person-looks', 'taught-only-the-rules', 'less-to-teach-the-same', 'parts-moved-by-chance', 'enzyme-by-chance', 'words-of-a-child'].map(fact),
+    fill: () => {
+      /* the board of the picture: all ways past the pins, one and the same from either end; and the try at which chance first has the shorter thread */
+      const wire = tries => onBoard(tries).values.wire, pins = BOARD.length, ways = BOARD.reduce((n, _, k) => n * (k + 1), 1) / 2, zero = k => F('taught-only-the-rules', k), placed = k => F('parts-moved-by-chance', k), words = k => F('words-of-a-child', k);
+      let even = 1, over = MOST; while (over - even > 1) { const t = (even + over) >> 1; if (wire(t) < 1) over = t; else even = t; }
+      return { pins, ways: big(ways), years: big(Number((ways / 1e9 / 3.15576e7).toPrecision(1))), first: wire(1).toFixed(1), even: Math.round(over / 100) * 100, better: Math.round(100 * (1 - wire(MOST))), parts: big(placed('parts')), months: placed('months'), larger: placed('larger'), hours: placed('hours'),
+        blue: F('deep-blue-looks', 'positions'), zero: zero('zero'), fish: zero('fish'), games: zero('games'), ideas: F('less-to-teach-the-same', 'ideas'), enzyme: F('enzyme-by-chance', 'times'), age: words('age'), child: words('child'), model: words('model') };
     }
   },
   whole: {
