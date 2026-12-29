@@ -34,8 +34,9 @@ export default {
     chip: 'Chips draw chips', ai: 'Code that writes the next', beyond: 'A threshold to cross'
   },
   humans: {
-    do: 'Have more made', low: 'One vase, made for nobody.', mid: 'They cost nothing. Which one?', high: 'It is among them. Who sees it?',
-    chip: 'A thousand plans in a night', ai: 'Finished, and never asked for', beyond: 'Little light, much to read'
+    do: 'Have more made', low: 'One person can look at sixty. They stand in the light.', mid: 'A better one is made. It stands in the dark.', high: 'The best one is among them. Who sees it?',
+    chip: 'Blue: no other plan beats it', ai: 'Finished, and never asked for', beyond: 'Little light, much to read',
+    reads: { made: 'as many made', near: 'as near to your wish', plans: 'as many plans', left: 'as many that no other beats' }, against: { hand: 'against the first sixty', chip: 'against the first four' }, guess: 'That one person has sixty looks, and that the vase you would choose, the blue one, is the one nearest to a wish that we set. In the chip we made up the blocks, what they say to each other and how warmth spreads. One plan beats another if its numbers travel no farther, it gets no hotter, and it is better in one of the two.'
   },
   compute: {
     do: 'Try, and try again', low: 'A thread round every pin, any way.', mid: 'Try a change. Keep it if it is shorter.', high: 'No idea was needed. Only tries.',

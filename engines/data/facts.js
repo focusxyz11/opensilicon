@@ -1343,6 +1343,46 @@ export const FACTS = [
     figures: { programs: { value: 27, unit: 'programs' }, together: { value: 1255, unit: 'of a million tests' }, chance: { value: 126, unit: 'of a million tests', kind: 'estimate' }, less: { value: 10, unit: 'times less' } }
   },
   {
+    id: 'a-thousand-plans',
+    topic: 'questions',
+    value: 'A program tried 1,000 plans for one circuit of 2.7 million cells in three and a half hours, and handed on five',
+    detail: 'A. Agnesina and others at Nvidia, AutoDMP, 2023: "gathering 1,000 placement samples per design", on one machine with four of their chips; 3h30 is the time of the search for the largest of their examples, a group of 256 small processors with 320 memories. A plan was dropped if another was no worse in length of wire, crowding and jams. The rest were sorted into five groups of similar ones, and one of each went to a closer and slower test. A cell is a gate or a few of them.',
+    kind: 'published', source: 'Agnesina et al., Nvidia (2023)', url: 'https://d1qx31qr3h6wln.cloudfront.net/publications/AutoDMP.pdf', verified: '2026-12-29',
+    figures: { plans: { value: 1000, unit: 'plans' }, cells: { value: 2.7, unit: 'million cells' }, hours: { value: 3.5, unit: 'hours' }, kept: { value: 5, unit: 'plans' } }
+  },
+  {
+    id: 'better-and-more-alike',
+    topic: 'questions',
+    value: 'Stories by people who could ask an AI for up to five ideas were judged 8.1% newer and 9.0% more useful, and were more like each other',
+    detail: 'A. Doshi and O. Hauser, Science Advances 2024: 293 writers in three groups, eight sentences each, judged by 600 others who were not told who had had help. How alike they were was measured by a program that places each text by its meaning: with one idea 10.7%, with up to five 8.9% of the whole range among stories written without help. GPT-4, stories for young people, one task. The most inventive writers gained almost nothing.',
+    kind: 'published', source: 'Doshi and Hauser, Science Advances (2024)', url: 'https://www.science.org/doi/full/10.1126/sciadv.adn5290', verified: '2026-12-29',
+    figures: { writers: { value: 293, unit: 'writers' }, newer: { value: 8.1, unit: '%' }, useful: { value: 9, unit: '%' }, alike: { value: 8.9, unit: '% of the range' } }
+  },
+  {
+    id: 'ten-bits-a-second',
+    topic: 'questions',
+    value: 'What a person does with what the senses bring comes to about 10 bits a second, and the senses bring about a billion',
+    detail: 'J. Zheng and M. Meister, The unbearable slowness of being, Neuron 2025, a review of measurements over most of a century: typing 10, solving a cube blindfold 11.8, reading 28 to 45. The billion is worked out from the cells of one eye. The two are different kinds of estimate, and each may well be off by a few times; the gap is a hundred million times. Why it is so large is "largely unexplained".',
+    kind: 'estimate', source: 'Zheng and Meister, Neuron (2025)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11758279', verified: '2026-12-29',
+    figures: { does: { value: 10, unit: 'bits a second' }, comes: { value: 1e9, unit: 'bits a second' } }
+  },
+  {
+    id: 'few-leave-the-thymus',
+    topic: 'questions',
+    value: 'Of the young cells of the defence that grow in the thymus, only 3 to 5 in a hundred ever leave it',
+    detail: 'M. Merkenschlager and others, How many thymocytes audition for selection?, Journal of Experimental Medicine 1997: "Only 3-5% of thymocytes mature to join the peripheral T cell pool". Counted in mice. Most of the others fit nothing in the body and die of neglect; some are taken out because they would attack it.',
+    kind: 'published', source: 'Merkenschlager et al. (1997)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2199071', verified: '2026-12-29',
+    figures: { least: { value: 3, unit: 'in a hundred' }, most: { value: 5, unit: 'in a hundred' } }
+  },
+  {
+    id: 'one-song-in-eight-worlds',
+    topic: 'questions',
+    value: 'The same song came first of 48 in one group of listeners and 40th in another',
+    detail: 'The Music Lab of M. Salganik, P. Dodds and D. Watts, Science 2006, as Salganik tells it in his book of 2018, from which this page is taken: "in one world the song “Lockdown” by 52Metro came in 1st out of 48 songs, while in another world it came in 40th". Eight groups that knew nothing of each other; each listener saw how often a song had been taken in the same group. It is the most striking case. In the paper the best songs, by those who chose alone, never did very badly and the worst never very well.',
+    kind: 'published', source: 'Salganik (2018)', url: 'https://behavioralscientist.org/the-key-to-creating-engaging-and-cost-effective-experiments-at-scale', verified: '2026-12-29',
+    figures: { songs: { value: 48, unit: 'songs' }, groups: { value: 8, unit: 'groups' }, last: { value: 40, unit: 'th place' } }
+  },
+  {
     id: 'the-first-line',
     topic: 'questions',
     value: 'From chips of up to about 60 parts he foresaw 65,000 on one by 1975',

@@ -21,6 +21,10 @@ import { LIGHT } from '../engines/rebound.js';
 import wafer from '../engines/wafer.js';
 import foresee, { FIRST, LAST, middleAt } from '../engines/foresee.js';
 import { asInput, atLeast, default as vote, PLAIN } from '../engines/vote.js';
+import looking, { ASKED, LOOKS, NAMES, MIDDLE, nearestOf, vaseAt, yoursFor } from '../engines/looking.js';
+import plans, { FIRST as FEW, SHOWN, hottest, planAt, roads } from '../engines/plans.js';
+import { createTools } from '../cards/tools.js';
+import * as THREE from '../kit/vendor/three.min.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
 
@@ -131,6 +135,25 @@ test('Whole: far steadier than a leg, then no better, then worse; a word is lost
     const still = scene(make), moved = scene(make); moved.set(0, 0, 0); for (const u of at) { still.set(u, 0, 0); assert.equal(still.red(), Math.round(100 * says(u)), `${u}`); }
     for (const u of [1, 0, 0.5]) { for (let k = 0; k < 72; k++) moved.set(u, 0, 1 / 60); assert.equal(moved.red(), Math.round(100 * says(u)), `after 1.2 s, ${u}`); }
   }
+});
+
+test('Humans: as many vases stand there as are made, sixty of them in the light, and the blue one is the nearest to the wish of all of them; and in the chip the blue plans are those that no other beats', () => {
+  const { works, hand, chip, look } = CARDS.humans, at = [0, 0.25, 0.5, 0.75, 1], off = n => { const v = vaseAt(n); return Math.max(...NAMES.map(k => Math.abs(v[k] - MIDDLE[k]) / (k === 'high' ? 1.5 : 1))); };
+  assert.deepEqual([works.hand(0), works.chip(0)], [{ made: 1, near: 1 }, { plans: 1, left: 1 }]); for (const n of [1, 60, 100, 600]) { const { one, off: o } = nearestOf(n); assert.ok(one < n && Math.abs(o - off(one)) < 1e-6 && Array.from({ length: n }, (_, k) => off(k)).every(x => x >= o - 1e-6), `${n}`); }
+  /* the scenes themselves, built with the real thing and with nothing to draw on */
+  const build = make => { const h = createTools(THREE, class extends THREE.BoxGeometry {}); h.home = new THREE.Group(); const set = make(h), all = []; h.home.traverse(m => m.isMesh && all.push(m)); return { set, all }; };
+  const vases = build(hand), crowd = vases.all.find(m => m.geometry.getAttribute('color')), ones = vases.all.filter(m => !m.isInstancedMesh && m !== crowd), each = crowd.geometry.index.count / 600, tint = crowd.geometry.getAttribute('color'), corners = tint.count / 600, bright = k => tint.getX(k * corners) + tint.getY(k * corners) > 1; assert.ok(Number.isInteger(each) && Number.isInteger(corners));
+  assert.deepEqual([...Array(600).keys()].filter(bright), [...Array(LOOKS).keys()], 'the first sixty stand in the light');
+  for (const u of [0.6, ...at]) { vases.set(u); const n = Math.round(works.hand(u).made * LOOKS), lit = ones.filter(m => m.visible); assert.equal(crowd.geometry.drawRange.count, n * each, `as many as are made, ${u}`); assert.equal(lit.length, 1); assert.ok(Math.abs(works.hand(u).near - nearestOf(LOOKS).off / nearestOf(n).off) < 1e-9);
+    const mid = m => { m.geometry.computeBoundingBox(); return m.geometry.boundingBox.getCenter(new THREE.Vector3()); }, k = nearestOf(n).one, own = new THREE.Box3(); for (let j = 0; j < corners; j++) own.expandByPoint(new THREE.Vector3().fromBufferAttribute(crowd.geometry.getAttribute('position'), k * corners + j)); const c = own.getCenter(new THREE.Vector3()), b = mid(lit[0]); assert.ok(Math.hypot(b.x - c.x, b.z - c.z) < 1e-4, `the blue one stands where the nearest stands, ${u}`); }
+  assert.ok(nearestOf(LOOKS).one < LOOKS && nearestOf(120).one >= LOOKS && nearestOf(Math.round(works.hand(look.show).made * LOOKS)).one >= LOOKS, 'from the middle words on it stands in the dark');
+  const tiles = build(chip), [b] = tiles.all, blue = new THREE.Color('#3b74e6'), c = new THREE.Color();
+  for (const u of at) { tiles.set(u); const n = Math.round(works.chip(u).plans * FEW), { left } = runEngine(plans, { made: n }); assert.equal(b.count, 7 * n); assert.deepEqual([...Array(n).keys()].filter(i => { b.getColorAt(7 * i, c); return Math.hypot(c.r - blue.r, c.g - blue.g, c.b - blue.b) < 1e-3; }), left, `${u}`); assert.ok(Math.abs(works.chip(u).left - left.length / runEngine(plans, { made: FEW }).values.left) < 1e-9); }
+  /* a plan fills its square, and what is thrown away is worse than something that is kept */
+  for (let i = 0; i < SHOWN; i++) { const p = planAt(i); assert.ok(Math.abs(p.at.reduce((s, [, , w, d]) => s + w * d, 0) - 1) < 1e-9 && p.road === roads(p.at) && p.heat === hottest(p.at)); }
+  const { left, values } = runEngine(plans, { made: SHOWN }); for (let i = 0; i < SHOWN; i++) assert.equal(left.includes(i), !left.some(k => k !== i && planAt(k).road <= planAt(i).road && planAt(k).heat <= planAt(i).heat), `${i}`); assert.ok(values.left + values.beaten === SHOWN && values.shorter > 1 && values.cooler > 1);
+  /* what the words say of a wish: strict, the one is still there; a little stricter, and it is gone */
+  const said = halo => runEngine(looking, { made: ASKED, halo, yours: yoursFor() }); assert.ok(said(0.07).inside && !said(0.06).inside);
 });
 
 test('where the machines stand on a question: worked out by the law of the stack, each pays somewhere, and each leads to a place', () => {

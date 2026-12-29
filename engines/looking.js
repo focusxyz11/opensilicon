@@ -32,6 +32,8 @@ const measures = (set, name) => Object.fromEntries(NAMES.map(k => [name(k), { un
 
 /* the one: among the first forty, so that it is there from the start; near the wish, and not quite it */
 const off = (n, set) => Math.max(...NAMES.map(k => Math.abs(made[k][n] - set[k]) / ROOM[k]));
+/* the one of the first so many that comes nearest to the wish, and how far its worst measure is off */
+export const nearestOf = (many, set = MIDDLE) => { let one = 0; for (let k = 1; k < many; k++) if (off(k, set) < off(one, set)) one = k; return { one, off: off(one, set) }; };
 export const yoursFor = other => { const all = [...Array(40).keys()], far = n => (other ? Math.max(off(n, MIDDLE), off(n, other)) : off(n, MIDDLE)), want = other ? 0 : 0.07; return all.reduce((a, b) => (Math.abs(far(b) - want) < Math.abs(far(a) - want) ? b : a)); };
 
 export default {
