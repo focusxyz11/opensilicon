@@ -69,8 +69,8 @@ test('Time: a faster world leaves what was learned of it further behind, as the 
 });
 
 test('Trust: far more is tried and there is far more to try, what is lit is what was tried, and nearly all of it stays dark', () => {
-  const { works, hand, chip } = CARDS.trust, at = [0, 0.25, 0.5, 0.75, 1]; for (const k of ['hand', 'chip']) { const w = at.map(works[k]); assert.deepEqual(w[0], { tries: 1, dark: 1 }); for (let i = 1; i < 5; i++) assert.ok(w[i].tries > w[i - 1].tries && (k === 'hand' ? w[i].dark > w[i - 1].dark : w[i].dark < w[i - 1].dark), `${k} ${i}`); }
-  assert.ok(works.hand(0.3).tries > 10 && works.hand(0.3).dark > 10, 'far more, and it grew');
+  const { works, hand, chip } = CARDS.trust, at = [0, 0.25, 0.5, 0.75, 1]; for (const k of ['hand', 'chip']) { const w = at.map(works[k]); assert.deepEqual(w[0], k === 'hand' ? { tries: 1, all: 1 } : { tries: 1, dark: 1 }); for (let i = 1; i < 5; i++) assert.ok(w[i].tries > w[i - 1].tries && (k === 'hand' ? w[i].all > w[i - 1].all : w[i].dark < w[i - 1].dark), `${k} ${i}`); }
+  assert.ok(works.hand(0.3).tries > 10 && works.hand(0.3).all > 10, 'far more, and it grew');
   /* the scenes themselves, with nothing to draw on: what is put is counted */
   const count = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, construct: () => any }); const set = scene({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, many: () => { const m = { size: [], put: (i, p, w) => { m.size[i] = w[0]; }, done: (n = m.size.length) => { m.size.length = n; } }; made.push(m); return m; } }); return u => { set(u, 0, 60); return made.map(m => m.size); }; };
   const block = count(hand), plate = count(chip), share = (bits, machines) => runEngine(exhaust, { bits, machines }).values.day;

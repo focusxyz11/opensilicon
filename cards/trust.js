@@ -11,7 +11,7 @@ const HAND = [...Array(STEPS + 1)].map((_, k) => day(FROM + k, Math.round(MACHIN
 const than = (a, b) => ({ tries: a.tried / b.tried, dark: a.dark / b.dark });
 
 export default {
-  works: { hand: u => than(HAND[step(u)], HAND[0]), chip: u => than(chip(u), FIRST) },
+  works: { hand: u => { const now = HAND[step(u)], { tries } = than(now, HAND[0]); return { tries, all: (now.tried + now.dark) / (HAND[0].tried + HAND[0].dark) }; }, chip: u => than(chip(u), FIRST) },
   look: { field: ['#15181e', '#252a33'], dark: true, night: true, zoom: 1, up: -2.5, tilt: 0.34, turn: 0.62, key: 1.7, rim: ['#ffb44a', 3.2], show: 0.5 },
   /* each piece of the block, seen or within it, stands for as much of all there is: as many are lit, from the corner on, as the day's share says. From one step to the next it goes gently */
   hand: h => {

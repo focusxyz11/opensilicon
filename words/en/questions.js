@@ -135,6 +135,12 @@ export default {
     ai: 'Now AI writes designs and AI checks them, and both are too large to look inside.',
     beyond: 'Almost nobody can inspect a medicine, a bank or an aircraft. Someone answers for it, or nobody does.',
     open: 'Proof, open records, a good name: what do they rest on?',
+    more: {
+      hard: 'To try everything is the first idea, and it does not go far. An adder for numbers of {bits} bits can be given so many sums that one machine, at a billion a second, would be at it for {years} years. With one bit more in each number it is four times as long.\nAnd with an adder everybody at least agrees which answer is right.',
+      chip: 'In 1994 Thomas Nicely, who taught mathematics, found that his new processor divided wrongly. In a table on the chip, {places} places that mattered were empty. By its maker’s count that spoiled one division in {once} billion. Nobody had tried the right one in time.\nLater the same maker proved the part that calculates, and no longer tried it out. Still {through} mistakes got through, fewer than in any other part. And a chip that was right can go wrong with age: Google found a few such cores in several thousand machines.',
+      ai: 'Both have been measured, with models that are old by now. Of {people} people who wrote programs, those with an AI to help wrote less safe ones in four tasks of five, and thought them safer. And an AI that had to judge summaries knew its own from others {knows} times in a hundred, and gave its own the better marks.',
+      beyond: 'How long must one try the computer of an aircraft, to see that it fails only once in a billion flights of {hours} hours? In 1993 two people at NASA worked it out. With one computer it takes {one} years until it fails for the first time. With {copies} side by side it still takes {many} years. So whoever boards an aircraft trusts something else.\nA cell cannot try its copies either. It copies its DNA letter by letter and gets one in {first} wrong. It reads each letter over at once, and mends again later. Of {last} letters one stays wrong. It can do that because the old strand is still there to compare with. What does one compare with when a thing is made for the first time?'
+    },
     guess: 'A billion tries a second, and where the fault lies, if there is one. Everything else is counting.'
   },
   nature: {
