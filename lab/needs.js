@@ -28,7 +28,7 @@ export const NEEDS = [
   { id: 'library', n: 14, asks: [['warm', 40], ['answer', 8]] },
   { id: 'rescue', n: 95, asks: [['answer', 6], ['changed', 4]] },
   { id: 'school', n: 64, asks: [['cost', 0.07], ['power', 400]] },
-  { id: 'farm', n: 1, asks: [['power', 240], ['answer', 8]] }
+  { id: 'farm', n: 1, asks: [['power', 200], ['answer', 12]] }
 ];
 export const AGAIN = [{ id: 'again', as: 'voice', n: 1, asks: [['answer', 3.5], ['changed', 1]] }];
 export const needOf = id => [...NEEDS, ...AGAIN].find(x => x.id === id) ?? null, whoIs = id => needOf(id)?.as ?? id;

@@ -11,6 +11,6 @@ export default {
     library: { is: 'the old library', comes: 'An old library needs a machine for 14 readers, beside its books.', take: 'Build it for them', warm: 'nothing over 40 °C', answer: 'an answer in 8 seconds', has: 'The old library has its machine.', thanks: 'The books stay cool, and somebody has read them all.' },
     rescue: { is: 'the helpline', comes: 'A town is flooded. Its helpline needs a machine for 95 calls at once.', take: 'Build it for them', answer: 'an answer in 6 seconds', changed: 'fewer than 4 words in 100 changed', has: 'The helpline has its machine.', thanks: 'All 95 were heard, and nobody was put on hold.' },
     school: { is: 'the village school', comes: 'A village school needs a machine for 64 pupils.', take: 'Build it for them', cost: '7 cents for a million words', power: 'no more than 400 watts', has: 'The village school has its machine.', thanks: 'Sixty-four pupils, and each has a teacher who has time.' },
-    farm: { is: 'the farmer', comes: 'A farmer needs a machine, far from any power line.', take: 'Build it for her', power: '240 watts from the sun', answer: 'an answer in 8 seconds', has: 'The farmer has her machine.', thanks: 'It runs on what falls on the roof.' }
+    farm: { is: 'the farmer', comes: 'A farmer needs a machine, far from any power line.', take: 'Build it for her', power: '200 watts from the sun', answer: 'an answer in 12 seconds', has: 'The farmer has her machine.', thanks: 'It runs on what falls on the roof.' }
   }
 };
