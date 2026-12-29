@@ -63,7 +63,7 @@ export default {
       name: 'Four chips, and that is all',
       lead: 'A word runs through, and the next begins.',
       body: [
-        'Where numbers flow, 300 chips hold one mind, for each has room for so little. Here [[four|chips]] do. A wire takes far less room than a cell of memory, so {castHolds} numbers fit on each.',
+        'Where numbers flow, {flowLeast} hold one mind, for each has room for so little. Here [[four|chips]] do. A wire takes far less room than a cell of memory, so {castHolds} numbers fit on each.',
         '[[A word|answer]] goes through all of them in {castMs}, and [[comes out|out]]. Here it is slowed down very far. Faster than anybody can read, so who needs that? Another machine does, which asks and reads and asks again. And whoever has a mind think for a long time before it answers.',
         'What each answer has said has to lie on the chips too, in the small part of them that can be written. That is room for {castRoom} at once. Whoever else asks stands in line.',
         'A far larger mind, of {castLarge} numbers, would take about {castLargeChips} such chips. Nobody has built that. Its makers let a computer play it through.'
@@ -77,7 +77,7 @@ export default {
       name: 'One chip on a card',
       lead: 'No memory, no silicon under it, nothing piled.',
       body: [
-        '[[The chip|chip]] is about as large as today\'s. Around it is what today\'s package is dear for, or rather, it is not: [[no memory|empty]], and so no road to it, and nothing that has to be joined.',
+        '[[The chip|chip]] is about as large as today\'s. What makes today\'s package dear is missing here: there is [[no memory|empty]], so no road to it, and nothing that has to be joined.',
         'It takes about {castPower}, less than half of what today\'s package may take, and air is enough to cool it. Ten of these cards stand in one ordinary box.',
         'And when a new mind is wanted, this card is of no use to anybody. In today\'s package only what lies in the memory would change.'
       ],
