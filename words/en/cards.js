@@ -60,8 +60,9 @@ export default {
     reads: { pace: 'as fast a world', behind: 'as far behind', sums: 'as quick a sum', words: 'the words' }, against: { hand: 'against the slowest world', chip: 'a second, against today’s machine' }, guess: 'How long a lesson lasts, and that the old fades evenly. Only the two outer rings are worked out. The chip writes as many answers at once as find room, and nothing in it gets quicker but the sums. The three swing in their order, but far too close to each other: a new chip takes years, and no eye could follow a sum.'
   },
   fluid: {
-    do: 'Loosen it', low: 'Cast in one piece. Cheap, and for ever.', mid: 'Part of it can bend now.', high: 'It fits anything. What does it cost?',
-    chip: 'For any job, or for one', ai: 'The work has moved on', beyond: 'A foal, and a child'
+    do: 'Loosen it', low: 'Each row is a year. What it was not cast for stays red.', mid: 'Part of it can bend now, and takes what comes.', high: 'It takes almost anything. And the energy?',
+    chip: 'The same work, wired for good or left open', ai: 'The work has moved on', beyond: 'A foal, and a child',
+    reads: { done: 'as much work done', energy: 'the energy', room: 'the room', power: 'the power', fits: 'as much of the work' }, against: { hand: 'against the one cast in one piece', chip: 'against circuits wired for good', ai: 'against a chip cast for the work of 2016' }, guess: 'How the work of the twelve years drifts away, and that the machine is built once. In the chip, that nine pieces of work are alike and are loosened one by one: measured is what an average circuit takes when all of it can be set again. And the chip cast for the work of 2016: nobody made one. The shares of the work are real.'
   },
   copy: {
     do: 'Copy it better', low: 'One grew. The other is its copy.', mid: 'Closer, and dearer with every branch.', high: 'The same shape. The same mind?',

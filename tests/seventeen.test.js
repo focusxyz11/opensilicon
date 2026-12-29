@@ -19,6 +19,8 @@ import { FITS } from '../engines/today.js';
 import exhaust from '../engines/exhaust.js';
 import { LIGHT } from '../engines/rebound.js';
 import wafer from '../engines/wafer.js';
+import fluid, { asInput as built, idleOf, WORLDS } from '../engines/fluid.js';
+import loosen, { WORK } from '../engines/loosen.js';
 import foresee, { FIRST, LAST, middleAt } from '../engines/foresee.js';
 import { asInput, atLeast, default as vote, PLAIN } from '../engines/vote.js';
 import { serve } from './serve.mjs';
@@ -94,6 +96,23 @@ test('Efficiency: one lamp while its words say one, then each takes less and all
   for (const f of [hand, chip]) { const at = us.map(f).map(({ light, asked = light, total }) => ({ asked, total })); at.slice(1).forEach((b, i) => { const a = at[i]; assert.ok(b.asked >= a.asked && b.total >= a.total - 1e-9 && b.total / b.asked <= a.total / a.asked + 1e-9, `${i}`); }); assert.ok(at[100].asked > 60 && at[100].total > 2); }
   for (const [u, n] of [[0.1, 1], [0.3, 4], [0.68, 16], [1, 64]]) assert.ok(Math.abs(chip(u).asked - n) < 1e-9, `${n} parts`);
   assert.ok(LIGHT > 1.33 && LIGHT < 1.35, 'light for each person against the energy it takes, 1800 to 2000');
+});
+
+test('Fluid: the looser, the more work is done and the more energy it takes; what is red is what the engines say is turned away, what is gold is what is open, and a chip’s floor and bulk are its room and its power', () => {
+  const { works, hand, chip, ai, look } = CARDS.fluid, at = [0, 0.25, 0.5, look.show, 0.75, 1], lasts = u => runEngine(fluid, { world: 0, ...built([0], [1 - u]) }).values, near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a}, ${b}`);
+  for (const k of ['hand', 'chip', 'ai']) { const w = at.map(u => Object.values(works[k](u))); assert.ok(w[0].every(v => v === 1), k); for (let i = 1; i < w.length; i++) assert.ok(w[i].every((v, n) => v > w[i - 1][n]), `${k} ${i}`); }
+  const last = works.hand(1); assert.ok(last.done > 3 && last.energy > 6 * last.done, 'dear, for what it gains'); near(works.chip(1).room, 35, 1e-9, 'room'); near(works.chip(1).power, 14, 1e-9, 'power'); near(works.ai(1).fits, 100 / 59, 1e-9, 'fits');
+  /* the scenes themselves, with nothing to draw on: what is put is kept */
+  const build = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = scene({ T: any, ink: '', blend: (a, b, t) => t, group: () => any, mat: () => any, mesh: () => any, many: () => { const m = []; made.push(m); return { put: (i, p, size, r, col) => { m[i] = { p, size, col }; }, done: (n = m.length) => { m.length = n; } }; } }); return u => { set(u, 0, 0); return made; }; };
+  const machine = build(hand), floor = build(chip), piles = build(ai), HOT = '#e0561f', AMBER = '#eeab3c', count = (all, col) => all.filter(b => b.col === col).length;
+  for (const u of at) {
+    const [slabs, jobs] = machine(u), red = jobs.filter(b => b.col === HOT); assert.equal(jobs.length, 192); assert.equal(red.length, Math.round(192 * lasts(u).away), `turned away, ${u}`); near(slabs.reduce((s, b) => s + b.col, 0) / slabs.length, u, 1e-9, 'gold');
+    /* it lies before what is cast, as wide as that at most, and never in the years before the work has moved */
+    const edge = Math.min(...slabs.filter(b => b.col < 1).map(b => b.p[0]), 99); for (const b of red) assert.ok(b.p[0] >= edge - 2.2 - 1e-9, `${u}`); assert.ok(idleOf(WORLDS[0](1) - WORLDS[0](0), 1 - u) < 0.1);
+    const [cells] = floor(u), { room, power } = runEngine(loosen, { open: u }).values, one = (1.85 * 0.86) ** 2, area = b => b.size[0] * b.size[2]; near(cells.reduce((s, b) => s + area(b), 0) / 9 / one, room, 1e-6, 'room'); near(cells.reduce((s, b) => s + area(b) * b.size[1], 0) / 9 / one / 5, power, 1e-6, 'power');
+    const [blocks] = piles(u), { fits } = runEngine(loosen, { open: u }).values; assert.equal(count(blocks, HOT), 100 - Math.round(100 * fits)); assert.equal(count(blocks, AMBER), Math.round(100 * fits) - 59); assert.equal(blocks.length - count(blocks, HOT), 100, 'no part of the chip is lost');
+  }
+  for (const k of ['then', 'now']) assert.equal(WORK.reduce((s, w) => s + w[k], 0), 100);
 });
 
 test('Perfect: what is red on the wafer is what the engine says is late, as the words beside it count; and in the chip all take the voltage that the slowest needs to be in time', () => {

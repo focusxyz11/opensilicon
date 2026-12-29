@@ -111,6 +111,12 @@ export default {
     ai: 'Methods change in months, a chip takes years: built for today\'s AI, it may be late.',
     beyond: 'A foal walks within hours. A child takes a year, and learns far more.',
     open: 'Could a machine move its own line while it works?',
+    more: {
+      hard: 'Say a machine has to last {years} years, while its work slowly turns into other work. Cast in one piece it needs only {cast}% of the energy of one that can do anything, and gets {done}% of the work done. Left half open, it gets {half}% done, on {energy}% of the energy. Cast anew every year and a half, it gets {often}% done, for {dearer} times the energy of casting it once.\nBut the line has to be drawn on the first day, when nobody knows which way the work will go.',
+      chip: 'There are chips whose wiring can be set again and again. Two people in Toronto measured the same circuits made both ways. Those that could be set again took {room} times the room, {slow} times as long and {power} times the power.\nLook at the Block, and you see where today’s chip draws its line. The adders keep one shape for good. The memory beside them can hold another program tomorrow.',
+      ai: 'In 2016, {plainThen} in a hundred parts of what Google’s own AI chips did for people were nets of the plainest kind. In 2020 it was {plain}, and {whole} were of a kind first published in {since}. In the picture a chip is cast for 2016. Pale is what has lost its work, red the work it cannot do, and gold what was left open.\nThe real chips could take new programs, and so they could follow.',
+      beyond: 'But does a child learn to walk, or does it wait until it can? In 2009 a group counted from conception, and not from birth. Then the weight of the grown brain nearly tells when each of {kinds} kinds of mammal starts to walk, the child among them.\nPut the same question to a whole brain. Eight worms with the same genes had their nerve cells mapped, contact by contact. Of the links between two cells, {differ} in a hundred were not the same from worm to worm. But they were thin ones, with only {hold}% of the contacts.\nA contact between nerve cells is changed by what passes through it. Some matter does that too, and one can try to build a machine that learns in what it is made of. Who draws the line there?'
+    },
     guess: 'How the work moves, that a fixed part needs a fiftieth of the energy of a fluid one, and that building one takes as much as half a year of fluid work. The energy is counted against a machine that is all fluid.'
   },
   efficiency: {

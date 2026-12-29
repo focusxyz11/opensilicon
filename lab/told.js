@@ -6,6 +6,7 @@ import { fact, figure } from '../engines/data/facts.js';
 import { brainFact, ofBrain } from '../engines/data/brain.js';
 import moving from '../engines/moving.js';
 import wafer from '../engines/wafer.js';
+import fluid, { asInput, MOST, YEARS } from '../engines/fluid.js';
 import foresee, { KINDS } from '../engines/foresee.js';
 import vote, { PLAIN, FAILS, COUNTERS } from '../engines/vote.js';
 import turning from '../engines/turning.js';
@@ -29,6 +30,15 @@ export const TOLD = {
     fill: () => {
       const light = k => F('two-centuries-of-light', k), cheaper = light('gives') / light('gaveThen'), [one, many] = [1, FITS].map(answers => runEngine(wait, { answers }).values), watts = v => near(v.energy * v.all, 10);
       return { cheaper: Math.round(cheaper), more: near(light('uses') / light('usedThen'), 100), total: Math.round(cheaper ** (LIGHT - 1)), doubles: F('sums-for-a-kwh', 'doubles'), answers: FITS, less: Math.round(one.energy / many.energy), words: Math.round(many.all / one.all), before: watts(one), after: watts(many), ran: F('halls-that-stood-still', 'ran'), sixth: F('halls-that-stood-still', 'more'), cable: twice(F('cities-and-cables', 'cable')), used: twice(F('cities-and-cables', 'used')), year: F('halls-of-the-world', 'grew') };
+    }
+  },
+  fluid: {
+    from: ['told-what-to-do', 'set-again-or-for-good', 'what-the-chips-did', 'when-one-walks', 'eight-worms-wired'].map(fact),
+    fill: () => {
+      /* the work drifts away; cast whole, half of it, and whole again every year and a half */
+      const run = (builds, fixed) => { const { away, energy } = runEngine(fluid, { world: 0, ...asInput(Array.from({ length: builds }, (_, k) => YEARS * k / builds), Array(builds).fill(fixed)) }).values; return { done: Math.round(100 * (1 - away)), energy }; }, one = run(1, 1), half = run(1, 0.5), often = run(MOST, 1), costs = k => F('set-again-or-for-good', k), did = k => F('what-the-chips-did', k);
+      return { years: YEARS, cast: Math.round(100 * one.energy), done: one.done, half: half.done, energy: Math.round(100 * half.energy), often: often.done, dearer: Math.round(often.energy / one.energy), room: costs('room'), slow: costs('slow'), power: costs('power'), plainThen: did('plainThen'), plain: did('plain'), whole: did('whole'), since: did('since'),
+        kinds: F('when-one-walks', 'kinds'), differ: F('eight-worms-wired', 'differ'), hold: F('eight-worms-wired', 'hold') };
     }
   },
   trust: {
