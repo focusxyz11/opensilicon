@@ -35,14 +35,15 @@ export default {
   id: 'gap',
   about: 'How many electrons are free in a solid, by the step between held and free, and by how hot it is',
   source: 'the law of a pure semiconductor in balance, with silicon\'s figures (facts: silicon-gap)',
-  inputs: { gap: { unit: 'eV', range: [LOWEST, HIGHEST], default: SILICON }, celsius: { unit: '°C', range: [COLD, HOT], default: ROOM } },
+  inputs: { gap: { unit: 'eV', range: [LOWEST, sunk(HIGHEST, COLD)],   // in the cold the highest step is a little higher still
+      default: SILICON }, celsius: { unit: '°C', range: [COLD, HOT], default: ROOM } },
   outputs: {
     share: { unit: 'chance that one electron is up', kind: 'modeled' },
     atoms: { unit: 'atoms for one free electron', kind: 'modeled' },
     wide: { unit: 'nm, a cube that holds one', kind: 'modeled' }
   },
   run({ gap, celsius }) {
-    const n = Math.min(ATOMS, free(gap, celsius)), wide = n > 0 ? n ** (-1 / 3) : Infinity;
+    const n = Math.max(1e-240, Math.min(ATOMS, free(gap, celsius))), wide = n ** (-1 / 3);   // rarer than that is none in any universe, and still a number
     return { values: { share: 1 / (1 + Math.exp(Math.min(700, gap / 2 / kT(celsius)))), atoms: ATOMS / n, wide } };
   }
 };

@@ -1,9 +1,9 @@
 /* What is free in a solid: the law of the gap, the guests in silicon, and the two pictures that follow them. */
 
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runEngine } from '../engines/contract.js';
-import gap, { SILICON, gapAt, free, fermi, LOWEST, HIGHEST, COLD, HOT, ROOM, ATOMS } from '../engines/gap.js';
+import gap, { SILICON, gapAt, free, fermi, sunk, LOWEST, HIGHEST, COLD, HOT, ROOM, ATOMS } from '../engines/gap.js';
 import guests, { MOST } from '../engines/guests.js';
 import { figure } from '../engines/data/facts.js';
 import { BOND } from '../places/atom/index.js';
@@ -11,6 +11,8 @@ import { layer } from '../places/free/lattice.js';
 import { EXTENT } from '../places/free/freed.js';
 import { SOLIDS } from '../places/free/step.js';
 import { wideSay } from '../lab/numbers.js';
+import { serve } from './serve.mjs';
+import { open } from './screen.mjs';
 
 const law = i => runEngine(gap, i).values, sheet = i => runEngine(guests, i).values;
 
@@ -20,6 +22,10 @@ test('heat frees as many electrons as were measured, in silicon and in diamond',
   near('diamond-gap', 10);   // known to its power of ten only
   assert.ok(Math.abs(gapAt(ROOM) - SILICON) < 0.01, 'and the gap falls as it is told');
   assert.ok(Math.abs(fermi(-6.001) / fermi(-5.999) - 1) < 0.02, 'the law has no seam');
+});
+
+test('however far heat and floor are dragged, the law has an answer: all corners of the two', () => {
+  for (const celsius of [COLD, -232, ROOM, HOT]) for (const g of [LOWEST, 0, SILICON, SOLIDS.glass, HIGHEST]) { const v = law({ gap: sunk(g, celsius), celsius }); assert.ok(Object.values(v).every(Number.isFinite) && !/NaN|Infinity/.test(wideSay(v.wide)), `${g} eV at ${celsius} °C`); }
 });
 
 test('the higher the step the rarer, the hotter the more; and only a metal does not care', () => {
@@ -62,4 +68,22 @@ test('whatever a hand does to the atoms, no electron is made of nothing, and the
   let at = 0; for (const [warm, n] of [[ROOM, 3], [900, 4], [ROOM, 5], [-240, 2], [HOT, 6], [ROOM, 0]]) { for (let k = 0; k < n; k++) { f.turn((at += 7) % f.net().atoms.length); sum(); } run(warm, 12); sum(); }
   run(ROOM, 20); sum();
   const e = f.told(); assert.ok(Math.abs(f.electrons().length - Math.round(e.electrons + e.kept)) <= 1 && Math.abs(f.holes().length - Math.round(e.holes + e.open)) <= 1, `${f.electrons().length} and ${f.holes().length}, told ${JSON.stringify(e)}`);
+});
+
+const browser = await open().catch(() => null);
+after(() => browser?.close());
+
+test('on a phone, tall or short, the heat that is to be dragged lies over the words and not behind them', { skip: browser ? false : 'no browser here' }, async () => {
+  const server = await serve();
+  try {
+    for (const [width, height] of [[390, 844], [360, 640]]) {
+      const page = await browser.newPage({ viewport: { width, height }, isMobile: true, hasTouch: true });
+      await page.goto(`${server.url.split('#')[0]}#atom-larger`); await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 90000 });
+      for (const at of ['atom/larger', 'atom/idea']) {
+        await page.evaluate(a => window.__lab.be(a), at);
+        await page.waitForFunction(() => { const e = [...document.querySelectorAll('.label')].find(l => l.dataset.thing === 'warmth'); return e && +e.style.opacity > 0.9 && e.getBoundingClientRect().bottom + 20 < document.querySelector('.caption').getBoundingClientRect().top; }, null, { timeout: 60000 });
+      }
+      await page.close();
+    }
+  } finally { server.close(); }
 });

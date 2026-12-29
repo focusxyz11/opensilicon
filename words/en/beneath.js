@@ -118,7 +118,7 @@ export default {
       name: 'A gate, quick again',
       lead: 'Still on, unless both wires are. And as quick as in today\'s machine.',
       body: [
-        'It decides as before, by the same [[two wires|inputs]] and with the same [[answer|out]]. In memory that adds it had to be made of slow switches, with hardly any wires over them. Here it comes from a line that makes nothing else but gates.'
+        'In memory that adds, the gate had to be made of slow switches, with hardly any wires over them. Here it comes from a line that makes nothing else but gates.'
       ],
       asks: ['Why is it quick again?', 'How does a gate work?'],
       keeps: 'What the gate decides.',

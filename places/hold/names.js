@@ -3,7 +3,7 @@
 
 import { sizesAt, BARED } from '../switch/layout.js';
 import { SIZE } from '../switch/size.js';
-import { word } from '../../words/index.js';
+import { storyOf, word } from '../../words/index.js';
 
 const SKIN_AT = 24, SHEET_AT = -34;   // nm from the gate's middle: where the names of the skin and of a sheet stand
 
@@ -26,7 +26,7 @@ export function createNames(made, { crest, floors, slab }) {
       { ...skin(t), w: w.cutaway },
       { ...name('source'), at: [-pitch / 2, t.rise * 0.22, 0], w: w.cutaway, on: true },
       { ...name('drain'), at: [pitch / 2, t.rise * 0.22, 0], w: w.cutaway, on: true },
-      { ...name('gate'), at: [0, b.sheetY[1] - b.sheetGap / 2, 0], w: w.larger, on: true },
+      { ...name('gate'), at: [SKIN_AT, b.sheetY[1] - b.sheetGap / 2, 0], w: w.larger, on: true, beside: true },   // off the metal, for that is what is clicked
       { ...sheet(b), w: w.larger },
       { ...skin(b), w: w.larger },
       { ...name('source'), at: [-pitch / 2, b.rise * 0.1, 0], w: w.larger, on: true },
@@ -39,8 +39,10 @@ export function createNames(made, { crest, floors, slab }) {
     ];
   }
 
-  /* the lines from those two names to what they mean, as boxes on the cut, or null: the skin is a seam so thin that a name beside it would be taken for its neighbour's */
-  const leads = s => [[made.at.skin, s.half, SKIN_AT + 1, s.sheetY[2] + s.sheetThick + s.oxide / 2], [made.at.long, SHEET_AT, -s.half, s.sheetY[1] + s.sheetThick / 2]].map(([gone, x0, x1, y]) => (gone ? null : [x0, x1, y - 0.22, y + 0.22, 0.2, 0.6]));
+  /* the lines from those names to what they mean, as boxes on the cut, or null: the skin is a seam so thin that a name beside it would be taken for its neighbour's. The gate has one
+     where it is bent. While one thing is looked at closely (close) a line stays where its name does: its own, and what its story names */
+  const told = {}, left = (close, id) => { if (!close || close === id) return false; const at = `${close} ${id}`; return !(told[at] ??= new RegExp(`(\\[\\[|\\|)${id}\\]\\]`).test(JSON.stringify(storyOf('switch', close)))); };
+  const leads = (s, close, bent) => [[made.at.skin || left(close, 'oxide'), s.half, SKIN_AT + 1, s.sheetY[2] + s.sheetThick + s.oxide / 2], [made.at.long || left(close, 'sheet'), SHEET_AT, -s.half, s.sheetY[1] + s.sheetThick / 2], [!bent || left(close, 'gate'), s.half, SKIN_AT + 1, s.sheetY[1] - s.sheetGap / 2]].map(([gone, x0, x1, y]) => (gone ? null : [x0, x1, y - 0.22, y + 0.22, 0.2, 0.6]));
 
   /* the scale bars: true size is shown with a bar wherever the level keeps it */
   function bars(w) {

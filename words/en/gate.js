@@ -1,18 +1,17 @@
-/* The words of one place, in English. Strings only: numbers in braces are filled in by words/index.js, [[word|label]]
-   ties a word to a name on the picture. Where it stands and where it leads: lab/atlas.js. */
+/* The words of the Gate, in English: numbers in braces are filled in, [[word|label]] ties a word to a name on the picture. */
 export default {
   rail: 'Gate',
   line: 'a few switches that decide',
   takes: { much: '{addGates} gates', of: 'to add two numbers' },
-  changed: { much: '{addGates} gates', of: 'from sheets {broad} wide' },
+  changed: { much: '{addGates} gates', of: 'from switches {broad} wide' },
   down: 'One of its four switches',
   levels: {
     stack: {
       name: 'On, unless both',
       lead: 'Two inputs, one output. It is off only while both are on.',
       body: [
-        'In a car with two doors, the light stays on as long as one of them is open. Only when both are shut does it go out.',
-        'A gate decides like that, with a 1 for each shut door. [[Two wires|inputs]] come in, [[one|out]] goes out. This kind is called a NAND, and you need no other: any calculation can be made of it.',
+        'Two children are still out, and a light over the door waits for them. Only when both are home does it go out.',
+        'A gate decides like that, with a 1 for each child who is home. [[Two wires|inputs]] come in, [[one|out]] goes out. This kind is called a NAND, and you need no other: any calculation can be made of it.',
         'How large should it be? The current in its switches runs through thin sheets of silicon, {broad} wide. Wider ones let more through, so the wire at the end is sooner filled or emptied. But they are also more to fill for the gate before, so twice the width is never twice as quick. And every flip takes more.',
         'A narrow gate is slower. But more of them fit on the same silicon, and the wires between them get shorter. So a chip has wide ones where a number must hurry, and narrow ones elsewhere.'
       ],
@@ -26,7 +25,7 @@ export default {
     },
     real: {
       name: 'Four switches, joined',
-      lead: 'At true size. It gives 0 only while both inputs are 1.',
+      lead: 'It gives 0 only while both inputs are 1.',
       body: [
         'Two of its [[switches|switch]] go on at 1. They stand one after the other between the [[output]] and the [[ground rail|groundRail]], a long wire full of electrons: only both together join the two. The other two go on at 0. They stand side by side toward the [[supply rail|supplyRail]], which draws electrons out, and either is enough.',
         'One after the other means both. Side by side means either. That is all the thinking a gate does.',
@@ -69,9 +68,9 @@ export default {
     },
     idea: {
       name: 'Both, or either',
-      lead: 'Two hills hold electrons back. Click an input: one goes down.',
+      lead: 'Hills hold electrons back. Click an input. A full output reads 0.',
       body: [
-        'What stops electrons in a shut switch is drawn as a hill. Each input is [[a beam|beam]] here: it presses one hill down on the left, and lets its other one rise on the right.',
+        'What stops electrons in a shut switch is drawn as a hill. Each input is [[a beam|beam]] here: it presses one hill down on the left, toward the [[ground|groundRail]], and lets its other one rise on the right, toward the [[supply|supplyRail]].',
         'Between them lies the [[output]]. Open to the left, it fills with electrons and reads 0. Open to the right, they run off, and it reads 1. Full is 0, for electrons pull a voltage down.',
         'An input that is a little off hardly moves the output; one past halfway sends it to the other side. That is how something exact is made from something that wobbles: at every gate, small errors are pulled back and forgotten.'
       ],
@@ -94,7 +93,7 @@ export default {
           'The heat of a flip falls with the square of the voltage: at half of it, a quarter is left. Just now it is {heat} of the most.',
           'Must it be lost? A wire could be emptied gently and its charge used again. Small machines do it, and pay in speed and extra parts.'
         ],
-        turn: 'Lower the voltage. How far does the heat fall before the first chip fails?',
+        turn: 'Lower the voltage, {supply}. How far does the heat fall before the first chip fails?',
         asks: [
           'What does it cost to forget?',
           'And what if nothing flips at all?'
@@ -113,8 +112,6 @@ export default {
     wayOut: 'cut: reads {bit}',
     ground: 'ground',
     supply: 'supply',
-    ground0: 'full means 0',
-    supply1: 'empty means 1',
     wireReads: 'output',
     one: 'first input',
     other: 'second input',
@@ -129,18 +126,17 @@ export default {
     oneBack: 'Put it back',
     wayOut: 'Cut the way to it',
     wayBack: 'Join it again',
-    tip: 'Tip the first input',
+    tip: 'Tip an input',
     flip: 'Click to flip.'
   },
-  /* name and line: pointed at. is, size, now, without, try, guess: its story, when it is looked at closely. A tie in a
-     story names another part */
+  /* name and line: pointed at. Their stories: words/en/stories/gate.js */
   parts: {
     input: { name: 'an input', line: 'A wire, and the strip it ends on.' },
     output: { name: 'output', line: 'It reads {reads}.' },
     groundRail: { name: 'ground rail', line: 'Joined to the output, it makes a 0.' },
     supplyRail: { name: 'supply rail', line: 'Your {supply}, at the end of its way down. Blue: a voltage is on it.' },
-    n: { name: 'in a row', line: 'Each opens when its input is 1. Both must be open.' },
-    p: { name: 'side by side', line: 'Each opens when its input is 0. One is enough.' },
+    n: { name: 'two in a row', line: 'Two switches, one after the other. Each opens when its input is 1. Both must be open.' },
+    p: { name: 'two side by side', line: 'Two switches. Each opens when its input is 0. One is enough.' },
     inputs: { name: 'inputs', line: 'Two wires. Blue while they are on.' },
     out: { name: 'output', line: 'One wire. Off only while both inputs are on.' },
     rails: { name: 'the rails', line: 'One rail to be joined to for on, one for off.' },

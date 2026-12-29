@@ -63,13 +63,13 @@ export default {
   switch: {
     is: 'A strip of metal over a row of silicon: wherever the two cross, there is a switch.',
     size: 'The strip is {glen} wide. Your fingernail grows that far in about {nailGate}.',
-    now: 'At {supply}, it takes {slowness}. No two are alike, but pushed hard enough, all can run the same mind.',
+    now: 'At {supply}, it takes {slowness}. No two are alike, and still all of them have to give the same answer.',
     without: 'Take away any of the four, and for one of the ways the [[inputs]] can stand, the [[output|out]] is joined to nothing.',
     guess: 'The size, that of a newer switch.'
   },
   beam: {
-    is: 'One input, drawn as a beam because it always does two things at once. It presses a hill down at one end and lets another rise at the other.',
-    now: 'Down on the left, it clears one of the two hills toward the [[ground|groundRail]]. Down on the right, it clears a whole way to the [[supply|supplyRail]].',
-    without: 'The hills would stay as they are, and the [[level in the middle|output]] would never change.'
+    is: 'One input, drawn as a beam because it always does two things at once. At 1 it presses a hill down toward the [[ground|groundRail]], at 0 one toward the [[supply|supplyRail]].',
+    now: 'Between the two sides lies the [[output]]. It reads {reads}.',
+    without: 'The hills would stay as they are, and the output would never change.'
   }
 };

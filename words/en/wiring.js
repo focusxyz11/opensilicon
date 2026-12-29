@@ -6,7 +6,7 @@ export default {
   levels: {
     real: {
       name: 'One piece of the wiring',
-      lead: 'Fifteen of its eighteen layers, as wide as a red blood cell.',
+      lead: 'Fifteen layers of wire, in a piece as wide as a red blood cell.',
       body: [
         'At a large dinner, those who talk the most should sit close together. So it is on a chip.',
         'Every step of wire costs time and energy, so parts that talk want to be near. Parts that work get hot, and want to be apart.',
@@ -25,7 +25,7 @@ export default {
     heat: {
       real: {
         name: 'Distance is heat',
-        lead: 'The longer a signal’s wire, the deeper its colour.',
+        lead: 'The longer a signal’s wire, the deeper its colour. Power wires stay pale.',
         body: [
           'Each time a signal changes, charge has to come or go along the whole wire, and the energy that took ends as heat.',
           'A millimetre of ordinary wire takes about as much charge as it takes to turn on {gates} switches, each a micrometre wide. Doing something is cheap. Telling somebody far away is not.',
