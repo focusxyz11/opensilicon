@@ -168,7 +168,7 @@ export default {
     },
     mind: {
       open: [
-        'On this layer nothing is built. All that is added is numbers, written into the memory below. But finding the right ones is the longest work of all.',
+        'In today’s machine nothing is built on this layer. All that is added is numbers, written into the memory below. But finding the right ones is the longest work of all.',
         'How they are found is simple enough to watch. Here it happens with {count} numbers, instead of {numbers}.'
       ],
       parts: {
