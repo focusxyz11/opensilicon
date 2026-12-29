@@ -1,14 +1,13 @@
 /* How long a machine takes for a word, what of that it waits for, and what the word costs in energy. A mind writes a word
-   by reading all it has learned once, and doing two small sums with each number it reads. Every answer it is writing also
-   has to be read back, as far as it has come. And there is the rest: everything a chip does between those sums.
+   by reading all it has learned once, and doing two small sums with each number. Every answer it is writing also has to be
+   read back, as far as it has come. And there is the rest: all a chip does between those sums.
 
    One law judges every machine: a word takes the time of all four, one after the other,
      the mind over the road + the answers over the road + the sums + the rest,
    and the longest of them is what holds the machine up. Read once, the mind serves every answer that is being written; the
-   others grow with each of them. For real minds on a real H100 and H200 it comes within a tenth
-   or so (tests/engines.test.js).
+   others grow with each of them. For real minds on a real H100 and H200 it comes within about a tenth (tests/engines.test.js).
 
-   What a machine is, what a hand can change in it, and how long each part takes in it, its own file says (machines/). How warm each
+   What a machine is, what a hand can change in it, and how long each part takes, its own file says (machines/); how warm it
    gets: engines/warm.js.
 
    With the energy it is the same: a long way costs more, and a machine that is on takes power, busy or not. */
