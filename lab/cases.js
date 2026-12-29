@@ -9,6 +9,7 @@
    made: the step in the factory where such a thing comes from (fab/).
    pairs: it is not odd whenever one looks: at the layers of `at` the visitor chooses two numbers, and only some of them show it (engines/touch.js, kit/gauges.js).
    who: who comes with it, and for whom it goes on then (lab/needs.js).
+   share: how many packages write a word together, where it is not all eight: the boy goes on with today's machine, which is one, so his is one too, and the numbers stay the same.
    passed: what its maker had tried before it was sold. All of it was right, and still is: a short test says little about what it left out.
    REPAIRS: what can be done at a layer, by the part it puts right.
    Their words: words/en/cases.js. To add one: a line here and its words. */
@@ -20,11 +21,11 @@ import { word } from '../words/index.js';
 
 export const CASES = [
   { id: 'late', who: 'nurse', at: { mind: 'words', blocks: 'one', gate: 'out', switch: 'pull' }, off: ['blocks', 'gate', 'switch'], shows: ['switch'], go: 'switch/stack.pull' },
-  { id: 'coarse', who: 'again', at: { mind: 'words', package: 'memory' }, off: [], shows: ['package'], go: 'mind/stack' },
+  { id: 'coarse', who: 'again', share: 1, at: { mind: 'words', package: 'memory' }, off: [], shows: ['package'], go: 'mind/stack' },
   { id: 'alarm', who: 'farm', at: { mind: 'next', blocks: 'one', gate: 'out' }, off: ['blocks', 'gate'], shows: ['gate'], pairs: true, passed: [0, 1, 27, 63, 7, 48, 36, 37], made: 'wire-fill-1' }];
 export const caseOf = id => CASES.find(c => c.id === id) ?? null;
 const REPAIRS = { mind: 'bits', machine: 'air', package: 'joint' }, partOf = c => (c.pairs ? 'touch' : FAULTS.find(f => f.id === c.id).part);
-const work = c => ({ answers: needOf(c.who).n }), kept = new Map();
+const work = c => ({ answers: needOf(c.who).n, ...(c.share && { share: c.share }) }), kept = new Map();
 const judge = (c, parts) => { const key = `${c.id} ${parts}`; if (!kept.has(key)) kept.set(key, wrongAt(c.pairs ? {} : parts.reduce(mended, brokenBy(c.id)), work(c))); return kept.get(key); };
 
 /* what of it can be seen on the plates before anything is measured (places/plates/mind.js), once these parts were put right: how long the numbers of its mind are */

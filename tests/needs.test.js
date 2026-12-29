@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { AGAIN, NEEDS, KINDS, needOf, serves, whoComes, whoIs } from '../lab/needs.js';
 import { MACHINES } from '../machines/index.js';
 import { PULL, changes, valueAt } from '../lab/sliders.js';
-import { CASES, complaint } from '../lab/cases.js';
+import { CASES, complaint, drawnAt } from '../lab/cases.js';
 import { waitAt } from '../lab/numbers.js';
 import { lowestWith } from '../engines/copies.js';
 import { word } from '../words/index.js';
@@ -51,6 +51,8 @@ test('whoever goes on after a repair does not get back what they had come about,
   for (const x of AGAIN) {
     const c = CASES.find(c => c.who === x.id), came = complaint(c.id).off, most = x.asks.find(([k]) => k === 'changed')[1];
     assert.ok(NEEDS.some(n => n.id === whoIs(x.id))); assert.equal(word(`lab.needs.who.${x.id}.is`), word(`lab.needs.who.${x.as}.is`)); assert.ok(most < came / 2, `${most} strange words are too near the ${came} they came with`);
+    /* and the machine it goes on with is the one that was just put right: as many words a second, before and after */
+    for (const [parts, change] of [[['bits'], {}], [[], { bits: drawnAt(c.id).bits }]]) assert.equal(complaint(c.id, parts).asks[1].now.match(/\d+/)[0], String(Math.round(waitAt(1, 0, change).words)));
     /* his numbers rounded as they were, on however wide a road: no */
     for (const bits of [4, 3, 2]) for (const road of [10, 22]) assert.ok(!has(x, 0, { bits, road })); assert.ok(has(x, 0, { bits: 8, road: 22 }), 'cut a little, and nobody notices');
     for (let b = 0; b < NEEDS.length; b++) { assert.notEqual(whoComes([], b), x.id); assert.notEqual(whoComes([x.id], b), x.as, 'nor as whoever comes for the first time, right after'); assert.notEqual(whoComes([], b, n => n.id === x.id), x.as); }
