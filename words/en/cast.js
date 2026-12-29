@@ -102,7 +102,7 @@ export default {
       name: 'A number made of wire',
       lead: 'There, or left out. It is never read, it only answers.',
       body: [
-        'Each stand is [[a number|number]] out of the mind, of four digits: where a digit is one [[a wire|number]] was laid, and where it is zero, none. That was decided in the factory.',
+        'Each short row of wires is [[a number|number]] out of the mind, four digits long: where a digit is one [[a wire|number]] was laid, and where it is zero, none. That was decided in the factory.',
         '[[What is being worked out|comes]] runs along above. Where it comes by, the number answers at once: it lets through its own share. All these shares fall into [[the sum|sum]]. So a number is remembered and multiplied in one and the same place, and nobody had to ask for it.',
         'Wire needs no power to stay. Memory in today\'s machine has to be written anew many times a second, or it forgets. This one could lie in a drawer for years, and would know it all.'
       ],
