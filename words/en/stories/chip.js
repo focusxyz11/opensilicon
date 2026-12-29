@@ -17,11 +17,11 @@ export default {
   },
   logic: {
     is: 'Thousands in every core. Each multiplies two numbers and adds the result to a sum. They are built for that and nothing else; which numbers they get can change at every tick of the clock.',
-    now: '{busy} are at work. The others wait for numbers from [[memory]].',
+    now: '{busy} are at work. The others wait for numbers that come over [[the edge|io]].',
     without: 'A chip could keep numbers and pass them on, and never find out anything.'
   },
   memory: {
-    is: 'Many small pieces between [[the adders|logic]]. Six switches keep one bit. That is quick, and takes a lot of room.',
+    is: 'Many small pieces between [[the adders|logic]]. Six switches keep one digit, a 1 or a 0. That is quick, and takes a lot of room.',
     size: 'All of it together holds {keeps}. The mind is {mindSize}.',
     now: 'A number from here costs as much energy as {sram} adds. From outside the chip it is about {dram}.',
     without: 'Every number would have to come over [[the edge|io]] again, each time it is used.',
@@ -100,19 +100,19 @@ export default {
     try: 'Take a smaller cooler. How many can still be on?'
   },
   work: {
-    is: 'Everything the chip has been given to do, from left to right. Left of the line one step waits for the last, so only one [[block|cluster]] can do it. Right of it, all of them can take a part.',
+    is: 'Everything the chip has been given to do, from left to right. Left of the line one step waits for the last, so only one [[cluster]] can do it. Right of it, all of them can take a part.',
     now: 'Blue is done. Nothing on the chip knows what it is for.',
     without: 'The chip would be warm for nothing.',
     guess: 'How much of a job has to wait. It is different for each, so the line is yours to move.'
   },
   cooler: {
-    is: 'A tray for heat. Every [[block|cluster]] puts in what it gives off, and where the tray ends nothing more is carried away.',
+    is: 'A tray for heat. Every [[cluster]] puts in what it gives off, and where the tray ends nothing more is carried away.',
     size: 'In a data center it is a tower of metal in a storm of air. In a phone it is little more than the case.',
     without: 'A chip like this at full work would be too hot in {lasts}.',
-    try: 'Make it as small as it gets, and see which [[blocks|cluster]] are worth their heat.'
+    try: 'Make it as small as it gets, and see which [[clusters|cluster]] are worth their heat.'
   },
   best: {
-    is: 'It does the same [[work]] with the same [[cooler]], and always chooses its [[blocks|cluster]] as well as they can be chosen.',
+    is: 'It does the same [[work]] with the same [[cooler]], and always chooses its [[clusters|cluster]] as well as they can be chosen.',
     now: 'Nobody thought it out. It was found by trying a great many ways.',
     without: 'You would never know if there is more to be had.',
     guess: 'That there is none better. No proof was sought.'

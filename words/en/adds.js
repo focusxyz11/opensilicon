@@ -75,7 +75,7 @@ export default {
       name: 'The same box, warmer inside',
       lead: 'Other packages, in the same machine.',
       body: [
-        'Boards, [[power|supply]], [[coolers|cooler]]: all as before. Only what lies under the coolers is another thing.',
+        'Boards, [[power|supply]], [[coolers|cooler]]: all as before.',
         'Yet the heat has moved. The memory used to rest beside the chip and is now at work itself, and memory does not like to be warm: the warmer it is, the sooner it forgets.'
       ],
       asks: [

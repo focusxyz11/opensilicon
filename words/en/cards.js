@@ -13,7 +13,7 @@ export default {
     reads: { down: 'as often down', flips: 'the wrong bits', lost: 'the words lost' }, against: { hand: 'against one leg alone', chip: 'against one wrong bit in 200' }, guess: 'That a leg gives way one time in ten, each by itself, and that the table stands as long as most of its seven legs hold. A real bit goes wrong far more seldom than here, and the word that is drawn is an unlucky one: four in five do better. The marks round it are a hundred tries, and the red ones went wrong.'
   },
   trust: {
-    do: 'Test more of it', low: 'The lit corner is what was tried.', mid: 'You tried far more. It grew, too.', high: 'Still dark. And people lean on it.',
+    do: 'Test more of it', low: 'The lit corner is what was tried.', mid: 'You tried far more. There is even more to try.', high: 'Still dark. And people lean on it.',
     chip: 'More cases than anyone can try', ai: 'Who checks the checker?', beyond: 'An aircraft nobody can see into',
     reads: { tries: 'the tries', all: 'as much to try', dark: 'as much untried' }, against: { hand: 'against 1 machine, a small adder', chip: 'against 10,000 machines, for one day' }, guess: 'A billion tries a second for each machine, and how many more of them come as the adder gets wider, one bit at a time; the chip is one adder, for numbers of 35 bits. How much of it all is lit is true, counting the pieces within. How much it grows is not: that could not be drawn.'
   },
@@ -43,7 +43,7 @@ export default {
   },
   moore: {
     do: 'Go on climbing', low: 'Every two years, one step up.', mid: 'A step up is about twice as many.', high: 'Known up to 2021. Blue is a guess.',
-    chip: 'Every four years: far more, hardly quicker', ai: 'More computing every year', beyond: 'The track is laid just ahead',
+    chip: 'The pieces are switches, the height is the clock', ai: 'More computing every year', beyond: 'The track is laid just ahead',
     reads: { switches: 'as many switches', ticks: 'as quick a clock' }, against: { hand: 'against 1971', chip: 'against 2005' }, guess: 'What the middle of all chips is in a year: the nearest in time count most. A step is as high as that middle, counted in doublings. The blue ones are a straight line through all the chips, carried on for ten years. In the chip, a plate for every four years, from 2005 to 2021. It has as many pieces as there are switches for each one of 2005. They stand as high as its clock is quick.'
   },
   physics: {
