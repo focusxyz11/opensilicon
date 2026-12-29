@@ -1399,6 +1399,38 @@ export const FACTS = [
     figures: { begins: { value: 66, unit: 'million years ago' }, flat: { value: 40, unit: 'million years' } }
   },
   {
+    id: 'eighty-cores-unlike',
+    topic: 'questions',
+    value: 'On one chip with 80 cores, all drawn alike, the fastest was 28% faster than the slowest at 1.2 V, and 62% at 0.8 V',
+    detail: 'A test chip of Intel at 65 nm, as told by people of Intel Labs and others in a review of circuits near the lowest voltage, 2021: "a frequency spread of 28% at 1.2 V versus 62% at 0.8 V between the fastest and slowest cores on the die". Another paper reads 59% from the same chip. One chip, and whole cores, each of very many switches.',
+    kind: 'reported', source: 'IEEE Transactions on VLSI Systems (2021)', url: 'https://people.ece.umn.edu/groups/VLSIresearch/papers/2021/TVLSI21_NTV.pdf', verified: '2026-12-29',
+    figures: { cores: { value: 80, unit: 'cores' }, high: { value: 28, unit: '% faster' }, low: { value: 62, unit: '% faster' } }
+  },
+  {
+    id: 'built-to-break-off',
+    topic: 'questions',
+    value: 'About 78% of the breaks were put down to the machines, and people had to step in three times',
+    detail: 'The Llama 3 herd of models, Meta 2024, section 3.3.4: 54 days on up to 16,384 chips, 419 breaks that nobody had planned; more than 90% of the time was used all the same. Machines here means what was found or thought to be at fault, with their unplanned repairs. That it was about every three hours is our own sum.',
+    kind: 'reported', source: 'Meta (2024)', url: 'https://arxiv.org/abs/2407.21783', verified: '2026-12-29',
+    figures: { machines: { value: 78, unit: '%' }, helped: { value: 3, unit: 'times' } }
+  },
+  {
+    id: 'bridge-that-twisted',
+    topic: 'questions',
+    value: 'The bridge over the Tacoma Narrows was opened on 1 July 1940 and fell on 7 November, in a wind of 42 miles an hour',
+    detail: 'Washington State Department of Transportation. It was made for a steady wind far stronger than that, 100 or 120 miles an hour, as sources have it. The wind had been reckoned as a push from the side that stays the same; that the deck could twist and be twisted further by the wind it met had not. It had stood in stronger gusts before.',
+    kind: 'reported', source: 'Washington State Department of Transportation', url: 'https://wsdot.wa.gov/TNBhistory/creating.htm', verified: '2026-12-29',
+    figures: { wind: { value: 42, unit: 'miles an hour' } }
+  },
+  {
+    id: 'many-ways-to-a-rhythm',
+    topic: 'questions',
+    value: 'Of 20 million versions of a circuit of three nerve cells, one in five kept about the right rhythm, and one in 45 matched it in everything that was measured',
+    detail: 'A. Prinz, D. Bucher and E. Marder, Similar network activity from disparate circuit parameters, Nature Neuroscience 2004: worked out, for the circuit that moves the stomach of a lobster; 20,250,000 versions, 4,047,375 and 452,516 of them. How unlike the parts are in living animals, two to six times, is from Marder in PNAS 2011. A simple model of a small circuit, not of a brain.',
+    kind: 'simulated', source: 'Marder, PNAS (2011)', url: 'https://www.pnas.org/doi/10.1073/pnas.1010674108', verified: '2026-12-29',
+    figures: { all: { value: 20250000, unit: 'versions' }, rhythm: { value: 4047375, unit: 'versions' }, least: { value: 2, unit: 'times' }, most: { value: 6, unit: 'times', kind: 'published' } }
+  },
+  {
     id: 'bag-of-coffee',
     topic: 'questions',
     value: 'raw eggs and steel springs, with no feedback from any sense',

@@ -5,6 +5,7 @@
 import { fact, figure } from '../engines/data/facts.js';
 import { brainFact, ofBrain } from '../engines/data/brain.js';
 import moving from '../engines/moving.js';
+import wafer from '../engines/wafer.js';
 import foresee, { KINDS } from '../engines/foresee.js';
 import vote, { PLAIN, FAILS, COUNTERS } from '../engines/vote.js';
 import turning from '../engines/turning.js';
@@ -62,6 +63,14 @@ export const TOLD = {
       const now = 2002, held = which => runEngine(foresee, { now, from: 1985, which: KINDS.indexOf(which) }).values.held, grew = F('largest-on-land', 'begins') - F('largest-on-land', 'flat');
       return { points: F('the-first-line', 'points'), parts: big(F('the-first-line', 'parts')), now, switches: held('transistors'), clock: held('clock'), researchers: F('ideas-get-dearer', 'times'), months: F('doubling-in-ai', 'months'), dollar: Math.round(F('doubling-in-ai', 'dollar')), cost: F('doubling-in-ai', 'cost'),
         things: F('which-lines-hold', 'things'), genome: `≈ ${Math.round(F('price-of-a-genome', 'before') / F('price-of-a-genome', 'after'))}`, grew, flat: F('largest-on-land', 'flat') };
+    }
+  },
+  perfect: {
+    from: ['eighty-cores-unlike', 'nvidia-gh100-plan', 'work-that-breaks-off', 'built-to-break-off', 'bridge-that-twisted', 'many-ways-to-a-rhythm'].map(fact),
+    fill: () => {
+      const run = clock => runEngine(wafer, { clock }).values, core = k => F('eighty-cores-unlike', k), gate = k => F('many-ways-to-a-rhythm', k), broke = k => F('work-that-breaks-off', k);
+      return { drawn: run(1).late, all: run(1).all, tenth: run(1.1).late, cores: core('cores'), high: core('high'), low: core('low'), made: F('nvidia-gh100-plan', 'cores'), on: F('nvidia-gh100-plan', 'sold'), hours: Math.round(broke('days') * 24 / broke('times')), machines: F('built-to-break-off', 'machines'), helped: F('built-to-break-off', 'helped'),
+        wind: F('bridge-that-twisted', 'wind'), versions: Math.round(gate('all') / 1e6), rhythm: Math.round(gate('all') / gate('rhythm')), least: gate('least'), most: gate('most') };
     }
   }
 };
