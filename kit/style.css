@@ -331,6 +331,7 @@ body.carried :is(.caption, .names, .big-ask, .foot, .link, .spine-take) { opacit
 #world.can { cursor: pointer; }
 .tip { position: absolute; z-index: 2; left: 0; top: 0; max-width: 270px; padding: 8px 11px 9px; border-radius: 7px; background: var(--paper); font-size: 13px; line-height: 1.4; opacity: 0; transition: opacity 0.12s; }
 .tip.on { opacity: 1; }
+@media (max-width: 900px) { body.judges .caption > * { opacity: 0 !important; visibility: hidden; transition: opacity 0.17s, visibility 0s 0.17s; } body.judges .tip { background: none; text-align: center; font-size: 15px; line-height: 1.45; } }   /* what a measure means stands in the place of the words for as long as it is asked for */
 .tip b { display: block; font-weight: 600; }
 .tip small { display: block; margin-top: 3px; font: 600 13px Inter, system-ui, sans-serif; color: var(--accent-ink); }
 .tip small:empty { display: none; }
@@ -600,7 +601,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body.whole .telling:not([hidden]) { min-height: 2.7em; margin: 2px auto 0; font-size: 14.5px; text-wrap: balance; }
   .telling { font-size: 13px; margin-top: 4px; }
   .calls { top: 44px; width: calc(100% - 20px); padding: 4px 0; } .calls .asks, .asks { gap: 2px 16px; } .calls .asks li { font-size: 17.5px; } .for { font-size: 15px; } body .asks li { font-size: 17.5px; } .asks b { font-size: 14px; } .calls .asks, .asks { flex-direction: column; gap: 0; } .asks b { display: inline; margin-left: 5px; }   /* one wish, one line */
-  .did { margin-top: 6px; } body.whole .caption .did { width: calc(100% - 24px); margin-top: 0; } body.whole:not(.reading) .told-why h1 { font-size: 24px; line-height: 1; margin-bottom: 4px; } .did p { margin-top: 5px; font-size: 14px; line-height: 1.4; }
+  .did { margin-top: 6px; } body.whole .caption .did { width: calc(100% - 24px); margin-top: 0; } body.whole:not(.reading) .told-why h1 { display: none; } .did p { margin-top: 5px; font-size: 14px; line-height: 1.4; }
   body.whole .telling b { font: 400 21px/1 'Instrument Serif', Georgia, serif; }
   .link { bottom: 260px; font-size: 27px; }
   body.stack .acts { flex-wrap: wrap; gap: 0 18px; }

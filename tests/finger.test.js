@@ -19,7 +19,7 @@ test('on a phone a finger that goes up or down over the words goes to the layer 
     await frames(30);
     /* as a finger does it: every step is one frame at least, and what is seen while it still lies there */
     const swipe = async (dx, dy, on = '.caption h1') => {
-      const [x, y] = await page.evaluate(on => { const r = document.querySelector(on).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, on), touch = (type, x, y) => page.evaluate(([type, x, y]) => { (window.__on ??= document.elementFromPoint(x, y)).dispatchEvent(new PointerEvent(type, { pointerType: 'touch', pointerId: 1, bubbles: true, cancelable: true, clientX: x, clientY: y })); if (type === 'pointerup') window.__on = null; }, [type, x, y]);
+      const [x, y] = await page.evaluate(on => { const r = [...document.querySelectorAll(on)].find(e => e.getClientRects().length).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, on), touch = (type, x, y) => page.evaluate(([type, x, y]) => { (window.__on ??= document.elementFromPoint(x, y)).dispatchEvent(new PointerEvent(type, { pointerType: 'touch', pointerId: 1, bubbles: true, cancelable: true, clientX: x, clientY: y })); if (type === 'pointerup') window.__on = null; }, [type, x, y]);
       await page.evaluate(() => { document.getElementById('world').setPointerCapture = () => {}; }); await touch('pointerdown', x, y);
       for (let i = 1; i <= 10; i++) { await touch('pointermove', x + dx * i / 10, y + dy * i / 10); await frames(2); }
       await frames(20); const held = await page.evaluate(() => ({ deep: window.__lab.dials.value('deep'), turn: window.__lab.dials.target('turn') })); await touch('pointerup', x + dx, y + dy); await page.waitForTimeout(500); await page.waitForFunction(() => Number.isInteger(window.__lab.aim.deep) && window.__lab.dials.settled(), null, { timeout: 60000 }); await frames(20); return { ...held, hash: await page.evaluate(() => location.hash) };
@@ -60,6 +60,23 @@ for (const [name, size] of [['at a desk', { width: 1440, height: 900 }], ['on a 
         return out;
       }, [i, id]);
       assert.deepEqual(lie, []);
+    }
+  });
+});
+
+test('on a phone the list says the layer in view and the two beside it, one finger on a name is there; what a measure means stands in the place of the words, never on the pile; and bar, line and sentence stand clear of each other', { skip }, async () => {
+  await visit('#chip-stack', { width: 390, height: 844 }, async (page, frames) => {
+    const list = () => page.evaluate(() => { const box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, meet = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1], names = [...document.querySelectorAll('.spine-name > b')].filter(e => getComputedStyle(e).opacity > 0.9), labels = [...document.querySelectorAll('.label')].filter(e => e.style.opacity > 0.5); return { names: names.map(e => e.firstChild.textContent), lie: labels.filter(l => names.some(n => meet(box(l), box(n)))).map(l => l.textContent) }; });
+    await frames(60); assert.deepEqual(await list(), { names: ['Package', 'Chip', 'Block'], lie: [] });
+    await page.evaluate(() => window.__lab.pull('share', 8)); await page.waitForFunction(() => !document.querySelector('.caption .did').hidden, null, { timeout: 60000 }); await frames(60); assert.deepEqual(await list(), { names: ['Package', 'Chip', 'Block'], lie: [] });
+    const [bar, name, says] = await page.evaluate(() => ['.strip', '.before span', 'p:not(.all)'].map(q => { const r = document.querySelector(`.caption .did ${q}`).getBoundingClientRect(); return [r.top, r.bottom]; })); assert.ok(name[0] - bar[1] >= 3 && says[0] - name[1] >= 3, `${bar}, ${name}, ${says}`);
+    { const r = await page.locator('.spine-name > b').nth(4).boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); } await page.waitForFunction(() => location.hash === '#blocks-stack', null, { timeout: 60000 });
+    await page.evaluate(() => window.__lab.be('whole/stack')); await frames(60);
+    for (const n of [1, 20]) {
+      await page.evaluate(n => window.__lab.pull('answers', n), n); await frames(40); await page.click('.judge'); await page.waitForFunction(() => document.querySelector('.tip.on') && document.body.classList.contains('judges'), null, { timeout: 60000 }); await frames(4);
+      const { foot, tip, words, slider } = await page.evaluate(() => { const l = window.__lab, top = q => document.querySelector(q).getBoundingClientRect(); return { foot: Math.max(...l.stack.cornersOf(7).map(p => l.project(...p)[1])), tip: [top('.tip').top, top('.tip').bottom], words: top('.caption').top, slider: top('.control').top }; });
+      assert.ok(tip[0] > foot + 8 && words > foot + 8 && tip[1] < slider, `${n}: the pile ends at ${foot}, the words begin at ${words}, what is said of the measure stands from ${tip}, the slider at ${slider}`);
+      await page.mouse.move(195, 300); await page.waitForFunction(() => !document.body.classList.contains('judges'), null, { timeout: 60000 });
     }
   });
 });
