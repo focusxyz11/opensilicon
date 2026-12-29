@@ -17,7 +17,7 @@ import { createStep, SOLIDS } from './step.js';
 import { createHeat } from './heat.js';
 
 const TILTS = [0.98, 0.27], TURNS = [0, 0], STEEP = 1.05;   // STEEP: on a phone the crystal is seen more from above, for there the page is high
-const MORE = 90, SOME = 38;   // pixels: no slider stands under these two pictures and nothing is ever added over their words, so this much more room is theirs than a place is told of, on a phone and on a wide page
+const MORE = 38;   // pixels: on a wide page no slider stands under these two pictures and nothing is ever added over their words, so this much more room is theirs than a place is told of
 
 export function createInside(stage, kit) {
   const { THREE } = stage, group = new THREE.Group(), END = find('atom/larger').at.zoom;
@@ -42,7 +42,7 @@ export function createInside(stage, kit) {
     const t = idea = smooth(2.02, 2.98, l), slow = close === 'electron' || close === 'hole' ? 0.35 : 1, ext = EXTENT[small ? 'narrow' : 'wide'];
     /* beside the page the picture has a plate that is high for how wide it is, and on a phone a low one, as on a phone that is
        low itself; at the foot of a question it is a small sight */
-    const more = (small ? MORE : SOME) * (1 - away), page = small ? Math.max(away, smooth(300, 200, room[3] + more - room[1])) : away * smooth(0.6, 0.4, room[1] / size[1]), celsius = heat.now();
+    const more = small ? 0 : MORE * (1 - away), page = small ? Math.max(away, smooth(300, 200, room[3] + more - room[1])) : away * smooth(0.6, 0.4, room[1] / size[1]), celsius = heat.now();
     freed.update({ t: smooth(0.5, 1.4, l), leave: smooth(0.02, 0.42, t), warm: celsius, volts: (set.supply ?? V_TOP) / V_TOP, dt, still, held: held || t > 0, small, camera: stage.camera, slow });
     step.update({ t, from: freed.net().bonds.map(q => [q.x, q.y, q.z]), warm: celsius, dt, still, held, small, page, camera: stage.camera, slow: close === 'electron' ? 0.35 : 1 });
     /* the heat, along the foot, so low that its name stands under what is over it */

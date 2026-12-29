@@ -117,7 +117,7 @@ export function createGate(stage, kit, marks) {
   /* the inputs at Idea: a beam each, with a foot on one of the first two hills and a foot on its own of the last two */
   const beams = [0, 1].map(() => ({ bar: marks.block(group), feet: [marks.block(group), marks.block(group)] })), stems = marks.strokes(group, 4), LONG = [15, 25];
 
-  const OFF = new THREE.Color('#b4b9c4'), WHITE = new THREE.Color('#ffffff');   // an input at 0 is grey, as at every level; the one behind is paler: whose foot is whose
+  const OFF = new THREE.Color('#b4b9c4'), WHITE = new THREE.Color('#ffffff');   // an input at 0 is grey, the one behind paler
   let asked = [0, 0], lastLid = -1, level = 0, soft = 0, half = 0, hillsNow = [{}, {}];
   /* the hills input i presses on, [x, y] each; and the paper with its hills away */
   const feetOf = i => [[H1, H2][i], H3].map(x => [x, hillsNow[i].h1 === undefined ? HIGH : profileAt(x, hillsNow[i])]);
