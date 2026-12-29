@@ -200,9 +200,9 @@ test('the picture on the page is the picture itself: its knob is pulled beside t
       await until(() => window.__lab.words.page.scrollTop < 40 && window.__lab.dials.value('open') === 0);
       assert.equal(await page.locator('.row-to').count(), 16, 'twelve places and four more machines');
       await page.click('.row-to b:text-is("Switch")');
-      await until(() => location.hash === '#switch-stack' && window.__lab.dials.value('open') === 1);
+      await until(() => location.hash === '#read-switch' && window.__lab.dials.value('open') === 1);
       await page.goBack();
-      await until(() => location.hash === '#stack' && window.__lab.words.isOpen() && window.__lab.words.page.scrollTop < innerHeight);
+      await until(() => location.hash === '#read' && window.__lab.words.isOpen() && window.__lab.words.page.scrollTop < innerHeight);
       await page.close();
     }
   } finally { server.close(); }

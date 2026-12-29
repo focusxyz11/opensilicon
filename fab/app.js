@@ -21,13 +21,14 @@ import { createWays, hashOf } from '../kit/ways.js';
 import { leaving, arrived, placeOf, asItStood, stackAt, settling } from '../kit/flight.js';
 import { createStack, PILE, viewOf } from '../places/stack/index.js';
 import { LAYERS } from '../lab/atlas.js';
+import { NUMBERS, celsius } from '../lab/made.js';
 import { word } from '../words/index.js';
 import { createSpot, HALF, BACK } from '../places/fab/spot.js';
 import { UNDER } from '../places/fab/grow.js';
 import { createPile, heights, tallOf, flatAt } from '../places/fab/pile.js';
 import { STYLE } from '../places/fab/look.js';
 import { createCrystal } from '../places/fab/crystal.js';
-import { createWafer, DICE } from '../places/fab/wafer.js';
+import { createWafer } from '../places/fab/wafer.js';
 import { createBox } from '../places/fab/box.js';
 import { createJoin } from '../places/fab/join.js';
 import { createAdds } from '../places/fab/adds.js';
@@ -41,7 +42,6 @@ import { THINGS, askedAt, meet, partsOf } from './things.js';
 import { createAsks } from './asks.js';
 import { createPage } from './page.js';
 import { plateAt } from '../kit/sheet.js';
-import { lapOf, TODAY } from '../engines/lap.js';
 import { doerOf, STEPS, BEGINS, GROWN, stepAt, standsAt } from '../engines/steps.js';
 import { FLOORS, KINDS, MOST, judgeOrder } from '../engines/pile.js';
 import { MAKING, sourceOf, making as figure } from '../engines/data/making.js';
@@ -50,18 +50,12 @@ import SAID from '../words/en/fab.js';
 import TOLD from '../words/en/stories/fab.js';
 import PAGE from '../words/en/made.js';
 
-const W = { ...SAID, things: TOLD, page: PAGE }, NOW = lapOf(TODAY);
-/* every number a sentence names, from the facts */
-const C = (id, k) => `${figure(id, k).toLocaleString('en-US')}\u00a0°C`, FILL = {
-  hot: C('hot-switches', 'hot'), cold: C('hot-switches', 'cold'), done: C('switches-stand', 'most'), safe: C('one-chip-many-floors', 'most'), pitsFrom: figure('memory-in-pits', 'least'), pitsTo: C('memory-in-pits', 'most'), growFrom: figure('grown-crystal', 'least'), growTo: C('grown-crystal', 'most'),
-  pitsYear: figure('memory-in-pits', 'year'), floorsYear: figure('one-chip-many-floors', 'year'), held: `${figure('memory-in-pits', 'held')} MB`, small: figure('one-chip-many-floors', 'small'), large: `${figure('one-chip-many-floors', 'large')} nm`, thick: `${SIZE.sheetThick} nm`,
-  melts: C('melted-silicon', 'melts'), drawings: figure('layers-in-all', 'layers'), pieces: figure('seven-pieces', 'pieces'), dice: DICE.length,
-  packages: figure('one-box', 'packages'), supplies: figure('one-box', 'supplies'), draws: `${figure('one-box', 'draws')} kW`, weighs: `${figure('one-box', 'weighs')} kg`, count: WORDS ** 2, tiles: `about ${Math.round(figure('one-mind-taught', 'numbers') / WORDS ** 2)} billion`,
-  slower: figure('adders-in-memory', 'slower'), looser: figure('adders-in-memory', 'looser'),
-  steps: figure('steps-in-all', 'steps').toLocaleString('en-US'), lapDays: Math.round(NOW.days), lapWork: Math.round(NOW.work),
-  promised: figure('one-at-a-time', 'promised'), usual: figure('one-at-a-time', 'usual'),
-  short: figure('who-makes-what', 'short').toLocaleString('en-US'),
-  numbers: `${figure('one-mind-taught', 'numbers')} billion`, read: `${figure('one-mind-taught', 'read')} trillion`, years: 10 * Math.round(figure('one-mind-taught', 'hours') / 87660)
+const W = { ...SAID, things: TOLD, page: PAGE };
+/* every number a sentence names, from the facts; those of the reading page have their home in lab/made.js */
+const FILL = {
+  ...NUMBERS, cold: celsius('hot-switches', 'cold'), safe: celsius('one-chip-many-floors', 'most'), pitsFrom: figure('memory-in-pits', 'least'), pitsTo: celsius('memory-in-pits', 'most'), growFrom: figure('grown-crystal', 'least'), growTo: celsius('grown-crystal', 'most'),
+  pitsYear: figure('memory-in-pits', 'year'), floorsYear: figure('one-chip-many-floors', 'year'), held: `${figure('memory-in-pits', 'held')} MB`, small: figure('one-chip-many-floors', 'small'), large: `${figure('one-chip-many-floors', 'large')} nm`,
+  tiles: `about ${Math.round(figure('one-mind-taught', 'numbers') / WORDS ** 2)} billion`, promised: figure('one-at-a-time', 'promised'), usual: figure('one-at-a-time', 'usual')
 };
 const say = (path, fill = {}) => { const s = path.split('.').reduce((o, k) => o?.[k], W); if (Array.isArray(s)) return s; if (typeof s !== 'string') throw new RangeError(`no word at "${path}" (words/en/fab.js)`); return s.replace(/\{(\w+)\}/g, (all, k) => fill[k] ?? FILL[k] ?? all); };
 const el = (tag, cls = '', text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
@@ -163,7 +157,7 @@ const stepOf = h => (scenes[room_] ? scenes[room_].way.ids.indexOf(h) : STEPS.fi
 function watch(h) { const i = stepOf(h), from = wayNow().begins[i] + 0.0004; running = opening = false; if (still()) { toStep(i); return; } dials.pace('t', Math.max(0.05, Math.abs(from - dials.value('t')) / 0.9)); dials.set('t', from); replay = i; }
 /* the name of a thing, of a step, and the way to another place: in this picture time goes there; from the picture of the chip into the factory the view goes over */
 const nameOfThing = (room, id) => W.things[room][id].name ?? W.line.kinds[id]?.name ?? say(`line.houses.${id}`);
-const asks = createAsks(frame, { world, still: still(), called: () => say('closer.back'), room: () => (page.isOpen() ? plateAt(W0, H0, 1, 0) : openNow() ? besideIt(H0 - 104) : [0, 0, W0, H0]), onPlace: toLab });
+const asks = createAsks(frame, { world, still: still(), called: () => say('closer.back'), room: () => (page.isOpen() ? plateAt(W0, H0) : openNow() ? besideIt(H0 - 104) : [0, 0, W0, H0]), onPlace: toLab });
 const nameOfStep = (room, h) => { const m = h.match(/^wire-(\w+)-\d$/); return room === 'adds' && h === 'works' ? say('adds.where') : room !== 'spot' ? say(`${room}.steps.${h}.name`, { k: FILL.drawings }) : m ? say(`loops.${m[1]}.name`) : say(`steps.${h}.name`); };
 function wayTo(to) {
   if (!to.startsWith('#')) return { name: word(`${to.split('/')[0]}.rail`), small: say('closer.works'), on: () => toLab(to) };
@@ -227,11 +221,11 @@ function timeOf(p, far) { const { begins, ids } = wayNow(), a = stepOf(p.steps[0
 /* a picture made for the page as it is looked at, seated on the plate it has while reading. fit(wide, high): how large its span is in a room; wide, high: the room it was made for */
 function seat(cam, fit, wide, high) {
   const r = dials.value('read'); if (!r) return cam;
-  const q = plateAt(W0, H0, 1, 0), k = fit(q[2] - q[0], (q[3] - q[1]) * 0.88) / fit(wide, high);
+  const q = plateAt(W0, H0), k = fit(q[2] - q[0], (q[3] - q[1]) * 0.88) / fit(wide, high);
   return { ...cam, span: cam.span * Math.exp(Math.log(k) * r), aside: [mix(cam.aside[0], (q[0] + q[2]) / 2 / W0 - 0.5, r), mix(cam.aside[1], (q[1] + q[3]) / 2 / H0 - 0.5, r)] };
 }
 /* the room that the story leaves of the page */
-const besideIt = foot => { const q = small() ? [10, 54, W0 - 10, H0 * 0.43] : [150, 70, W0 - (W0 <= 1240 ? 392 : 512), foot], r = dials.value('read'); if (!r) return q; const p = plateAt(W0, H0, 1, 0), e = (p[2] - p[0]) * 0.05; return q.map((v, k) => mix(v, p[k] + (k < 2 ? e : -e), r)); };
+const besideIt = foot => { const q = small() ? [10, 54, W0 - 10, H0 * 0.43] : [150, 70, W0 - (W0 <= 1240 ? 392 : 512), foot], r = dials.value('read'); if (!r) return q; const p = plateAt(W0, H0), e = (p[2] - p[0]) * 0.05; return q.map((v, k) => mix(v, p[k] + (k < 2 ? e : -e), r)); };
 /* the thing stands forward; or what is pointed at does, a little */
 function bring(dt) {
   const n = nearNow();
@@ -567,7 +561,7 @@ function draw(nowMs) {
   dials.tick(dt, { still: still(), hurry: 1 + 0.8 * dials.value('read') });
   /* under an open question the picture comes to rest, and is not drawn again until it closes */
   dials.set('ask', asks.question.open() ? 1 : 0);
-  { const r = dials.value('read'), q = plateAt(W0, H0, 1, 0), p = [q[0] * r, q[1] * r, mix(W0, q[2], r), mix(H0, q[3], r)], v = dials.value('ask'), c = asks.at(v, p, W0, H0), cut = r > 0.001 || v ? `inset(${c[1].toFixed(1)}px ${(W0 - c[2]).toFixed(1)}px ${(H0 - c[3]).toFixed(1)}px ${c[0].toFixed(1)}px round ${small() ? 0 : (6 * Math.max(r, v)).toFixed(1)}px)` : ''; if (world.style.clipPath !== cut) { world.style.clipPath = cut; if (!v) names.style.clipPath = cut; } document.body.style.setProperty('--read', r.toFixed(3)); rested = v === 1 && dials.settled() && nearNow() % 1 === 0 ? rested + 1 : 0; if (rested > 24) { frames++; return; } }
+  { const r = dials.value('read'), q = plateAt(W0, H0), p = [q[0] * r, q[1] * r, mix(W0, q[2], r), mix(H0, q[3], r)], v = dials.value('ask'), c = asks.at(v, p, W0, H0), cut = r > 0.001 || v ? `inset(${c[1].toFixed(1)}px ${(W0 - c[2]).toFixed(1)}px ${(H0 - c[3]).toFixed(1)}px ${c[0].toFixed(1)}px round ${small() ? 0 : (6 * Math.max(r, v)).toFixed(1)}px)` : ''; if (world.style.clipPath !== cut) { world.style.clipPath = cut; if (!v) names.style.clipPath = cut; } document.body.style.setProperty('--read', r.toFixed(3)); rested = v === 1 && dials.settled() && nearNow() % 1 === 0 ? rested + 1 : 0; if (rested > 24) { frames++; return; } }
   const into = dials.value('into'), built = dials.value('built'), cur = builds ? Math.min(ALL - 1, ALL - Math.max(1, Math.ceil(built - 0.02))) : sel;
   if (builds && built >= ALL) builds = false;
   const whole = into < 1, seen = into <= 1 ? 1 - smooth(0, 0.5, into) : smooth(1.5, 2, into);

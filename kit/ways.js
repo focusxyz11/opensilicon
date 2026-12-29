@@ -7,6 +7,7 @@ import { word } from '../words/index.js';
 
 const PAGES = { works: new URL('../', import.meta.url).href, made: new URL('../fab/', import.meta.url).href, brain: new URL('../brain/', import.meta.url).href };
 export const ASKS = '#questions';   // the third way, on the lab's own page; with a layer: #questions-package
+export const READ = '#read';   // in words: #read, #read-package, #read-package-made
 
 /* an address as the browser shows it, with or without a thing: `switch/cutaway.gate` is `#switch-cutaway.gate` */
 export const hashOf = address => `#${address.replace(/^whole\//, '').replace(/[/+~]/g, '-')}`;
@@ -48,13 +49,14 @@ export function createWays(host, now, { onMachine = null, onForm = null } = {}) 
   const reading = on => { if (on === reads) return; reads = on; forms.forEach((b, i) => b.setAttribute('aria-pressed', String(!!i === on))); }; reading(false);
   return {
     root, form, reading,
-    /* in the lab: whether what is still open is in view */
-    asks(on) { if (on === links.asks.hasAttribute('aria-current')) return; for (const [a, is] of [[links.works, !on], [links.asks, on]]) { if (is) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); } },
-    /* the layer in view, by its name, or null for the whole stack; and the machine, if it is not today's: that has one room where it is made */
-    at(id, machine = null) {
-      const key = `${id}|${machine}`; if (said === key) return; said = key; layer = id; const own = machine ? `-${machine}` : '', i = Math.max(0, MACHINES.findIndex(m => m.id === machine));
+    /* in the lab: which of the three is in view; on a page that is read, the part of it (kit/leaf.js), or null at its sources */
+    shows(w) { for (const [k, a] of Object.entries(links)) if ((k === w) !== a.hasAttribute('aria-current')) { if (k === w) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); } },
+    /* the layer in view, by its name, or null for the whole stack; and the machine, if it is not today's: that has one room where it is made. page: the layer whose page is read, or null */
+    at(id, machine = null, page = null) {
+      const key = `${id}|${machine}|${page}`; if (said === key) return; said = key; layer = id; const own = machine ? `-${machine}` : '', i = Math.max(0, MACHINES.findIndex(m => m.id === machine));
       links.works.href = PAGES.works + ((now !== 'works' && !machine && id && wasAt(id)) || `#${id ? `${id}-` : ''}stack${own}`); links.made.href = PAGES.made + (own ? `#${machine}-works` : id ? `#make-${id}` : '');
       links.asks.href = (now === 'works' ? '' : PAGES.works) + ASKS + (id ? `-${id}` : '');
+      if (page) for (const [k, part] of [['works', ''], ['made', '-made'], ['asks', '-open']]) links[k].href = `${READ}-${page}${part}`;   // while a layer's page is read, the three are its parts
       if (now !== 'brain') { which.textContent = nameOf(i); rows.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); } else which.textContent = word('lab.ways.brain');
       rows.forEach((a, k) => { a.href = `${PAGES.works}#${id ? `${id}-` : ''}stack${k ? `-${MACHINES[k].id}` : ''}`; });
     }

@@ -271,10 +271,8 @@ test('the page is one even sheet: nothing glows, fades or lies behind the words,
   assert.ok(from > 0);
   assert.doesNotMatch(page, /gradient|mask|blur|shadow|::before/, 'no light, no haze and no soft edge on the page');
   for (const [W, H] of [[1280, 720], [1440, 900], [1920, 1080], [2560, 1440]]) {
-    const right = plateAt(W, H, 1, 0), left = plateAt(W, H, -1, 0);
-    for (const size of [18, 20.5, 23.5]) { const margin = Math.max(56, Math.min(W / 2 - 640, W / 2 - size * 33)), words = Math.min(size * 33, W * 0.41);
-    assert.ok(margin + words < right[0] - 20 && W - margin - words > left[2] + 20, `${W}: the words reach the picture`); }
-    assert.ok(plateAt(W, H, 1, 1)[3] < H * 0.62, 'the question stands under the open plate');
+    const [x0] = plateAt(W, H), [, names] = css.match(/body:not\(\.fab, \.brain\) \.page \{ left: (\d+)px/), [, margin, less] = css.match(/margin-left: (\d+)px; width: min\(calc\(var\(--reading\) \* 33\), 55vw - (\d+)px\)/);
+    for (const size of [18, 20.5, 23.5]) assert.ok(+names + +margin + Math.min(size * 33, W * 0.55 - less) < x0 - 20, `${W}: the words reach the picture`);
   }
 });
 

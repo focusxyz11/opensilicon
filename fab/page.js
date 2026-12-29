@@ -1,30 +1,16 @@
 /* Reading how it is made: the lab's own sheet (kit/style.css, "reading"), for this page. The words stand at the left, the picture is
    a plate beside them, and it is alive: at the head of a chapter the stack has grown as far as this layer, and in each part the
    picture goes inside, and scrolling moves the making along. What a sentence names leads to the thing in the picture, and its story
-   opens under the sentence. The words are in words/en/made.js; here only what stands beside what. */
+   opens under the sentence. The words are in words/en/made.js, its chapters in lab/made.js. */
 
 import { SIZES } from '../kit/sheet.js';
 import { load, save } from '../kit/visit.js';
 import { sourceOf } from '../engines/data/making.js';
+import { CHAPTERS } from '../lab/made.js';
 import { word } from '../words/index.js';
 import { tied, tellStory } from './closer.js';
 import { THINGS } from './things.js';
 
-/* each chapter, from the ground up, with its parts: from which step to which (`room`: in another room than the layer's own), or the thing of the factory that is looked at; and who says so */
-export const CHAPTERS = [
-  { id: 'atom', parts: { melt: { steps: ['melt', 'melt'], cite: ['melted-silicon', 'pot-dissolves'] }, pull: { steps: ['dip', 'pull'], cite: ['crystal-pulled'] }, saw: { steps: ['saw', 'wafer'], cite: ['crystal-pulled'] } } },
-  { id: 'switch', parts: { films: { steps: ['bare', 'films'], cite: ['sheets-in-order'] }, rows: { steps: ['rowsPrint', 'rowsCarve'], cite: ['straight-down', 'mask-drawn'] }, standin: { steps: ['standCover', 'sides'], cite: ['sheets-in-order'] }, ends: { steps: ['endsCarve', 'flash'], cite: ['sheets-in-order', 'hot-switches'] }, gate: { steps: ['glass', 'wrap'], cite: ['sheets-in-order'] }, plugs: { steps: ['holes', 'plugs'], cite: ['switches-stand', 'one-chip-many-floors'] } } },
-  { id: 'gate', parts: { trench: { steps: ['wire-cover-1', 'wire-carve-1'], cite: ['copper-not-carved'] }, fill: { steps: ['wire-fill-1', 'wire-polish-1'], cite: ['copper-bath', 'sharp-at-one-height'] } } },
-  { id: 'blocks', parts: { layers: { steps: ['wire-cover-2', 'done'], cite: ['layers-in-all'] } } },
-  { id: 'chip', parts: { print: { steps: ['blank', 'print'], cite: ['many-lenses'] }, again: { steps: ['again', 'again'], cite: ['layers-in-all', 'steps-in-all'] }, tried: { steps: ['try', 'try'], cite: ['faults-switched-off'] }, picked: { steps: ['cut', 'pick'], cite: [] } } },
-  { id: 'package', parts: { sheet: { steps: ['sheet', 'sheet'], cite: ['sheet-between'] }, join: { steps: ['chip', 'memory'], cite: ['stacked-memory'] }, board: { steps: ['board', 'joined'], cite: ['seven-pieces'] }, apart: { room: 'adds', steps: ['lines', 'cut'], cite: ['adders-in-memory', 'whole-or-tried'] }, count: { room: 'adds', steps: ['works', 'works'], cite: ['doors-or-adders', 'adders-in-memory'] } } },
-  { id: 'machine', parts: { heat: { steps: ['board', 'coolers'], cite: ['one-box'] }, joined: { steps: ['between', 'power'], cite: ['one-box'] }, on: { steps: ['on', 'on'], cite: ['one-box'] } } },
-  { id: 'mind', parts: { guess: { steps: ['chance', 'read'], cite: [] }, speaks: { steps: ['again', 'says'], cite: [] }, large: { steps: ['many', 'many'], cite: ['one-mind-taught'] } } },
-  { id: 'line', parts: { five: { cite: ['four-levels'] }, waiting: { thing: 'waits', cite: ['small-boxes'] }, lap: { thing: 'masks', cite: ['laps-to-learn', 'half-the-time', 'one-roof'] },
-    /* picks: what the reader may ask for, and the things of the factory that stand forward then */
-    world: { picks: { netherlands: ['print'], austria: ['masks'], japan: ['crystal', 'cover', 'carve'], korea: ['pack'], taiwan: ['cover', 'print', 'carve', 'fill', 'polish'], states: ['cover', 'carve'] }, cite: ['one-printer', 'one-mirror', 'mask-machines', 'two-wafer-makers', 'who-makes-what'] },
-    pace: { picks: { computing: ['masks'], idea: ['print'], years: ['cover', 'print', 'carve', 'fill', 'polish', 'fans'], people: ['people'] }, cite: ['one-night', 'twenty-years', 'who-makes-what'] } } }
-];
 /* the things a chapter tells of, by their room: one of the questions they raise stands at its end, each once on the page */
 const ROOMS = { atom: ['crystal'], chip: ['wafer'], package: ['join', 'adds'], machine: ['box'], mind: ['mind'], line: ['line'] };
 const LINE = 0.42;   // how far down the page the eye is taken to be reading
