@@ -114,6 +114,12 @@ export default {
     ai: 'AI data centres are planned around the power they can get. With better chips, will they ask for less, or do more?',
     beyond: 'In 1865 Jevons noted it of coal: the better the steam engines, the more of it was burnt.',
     open: 'Is there anything people stop wanting more of once it is nearly free?',
+    more: {
+      hard: 'Light in Britain has been followed for two hundred years. In 2000 the same light took {cheaper} times less energy than in 1800, and each person used {more} times as much of it. So the light of one person took {total} times the energy.\nIt did not go evenly. Between 1900 and 1950 light got thriftier faster than people asked for more, and its energy fell. Later it rose again. And the price is not all of it: people had also grown much richer.',
+      chip: 'From 1946 to 2009 the sums a computer gives for the same energy doubled every {doubles} years.\nYou can see the same pull at the Machine. Let it write {answers} answers at once, and not one. Each word then takes {less} times less energy, and {words} times as many words are written. So the thriftier machine draws more: {after} watts, not {before}.',
+      ai: 'Both have happened. From 2010 to 2018 the data centres of the world came to run {ran} times as much, on only {sixth}% more energy. Since then AI has come. In recent years the energy for one of its tasks fell to a tenth or less, year after year. In 2025 alone, data centres took {year}% more.',
+      beyond: 'Put the same question to cities. In Germany the larger a city was, the less cable it had for each person: twice the people, and only {cable}% more cable. But twice the people used {used}% more electricity. So a large city is thrifty with cable, and not with power.\nPut it to brains. From mouse to human, a nerve cell takes about the same energy, however large the brain. There nothing gets cheaper by being many. A brain with twice the cells needs twice the food, and somebody has to find it.'
+    },
     guess: 'The appetite, and that it is the same at every price. Nobody knows the real one.'
   },
   trust: {
@@ -129,6 +135,12 @@ export default {
     ai: 'Now AI writes designs and AI checks them, and both are too large to look inside.',
     beyond: 'Almost nobody can inspect a medicine, a bank or an aircraft. Someone answers for it, or nobody does.',
     open: 'Proof, open records, a good name: what do they rest on?',
+    more: {
+      hard: 'To try everything is the first idea, and it does not go far. Take an adder, the small part of a chip that adds two numbers. If they have {bits} bits, there are so many sums it could be given that one machine, at a billion a second, would be at it for {years} years. With one bit more in each number it is four times as long.\nAnd with an adder everybody at least agrees which answer is right.',
+      chip: 'In 1994 Thomas Nicely, who taught mathematics, found that his new processor divided wrongly. In a table on the chip, {places} places that mattered were empty. By its maker’s count that spoiled one division in {once} billion. Nobody had tried such a division in time.\nLater the same maker proved the part that calculates, and no longer tried it out. Still {through} mistakes got through, fewer than in any other part. And a chip that was right can go wrong with age: Google found a few such cores in several thousand machines.',
+      ai: 'Both have been measured, with models that are old by now. Of {people} people who wrote programs, those with an AI to help wrote less safe ones in four tasks of five, and thought them safer. And when an AI had to judge summaries, it could mostly tell which were its own, {knows} times in a hundred, and gave those the better marks.',
+      beyond: 'How long must one try the computer of an aircraft, to see that it fails only once in a billion flights of {hours} hours? In 1993 two people at NASA worked it out. With one computer it takes {one} years until it fails for the first time. With {copies} side by side it still takes {many} years. So whoever boards an aircraft trusts something else.\nA cell cannot try its copies either. It copies its DNA letter by letter and gets one in {first} wrong. It reads each letter over at once, and mends again later. Of {last} letters one stays wrong. It can do that because the old strand is still there to compare with. What does one compare with when a thing is made for the first time?'
+    },
     guess: 'A billion tries a second, and where the fault lies, if there is one. Everything else is counting.'
   },
   nature: {
@@ -204,6 +216,12 @@ export default {
     ai: 'Most models learn once, then answer for months, in a world that goes on without them.',
     beyond: 'A reflex, a habit, a language, a species: living things remember at many speeds at once.',
     open: 'Could one mind keep a quick memory and a slow one, and know which to believe?',
+    more: {
+      hard: 'Whoever learns has to choose how long to remember. Take something that has to point at the world, and remembers {long} steps. The world goes round like the hand of a clock, once in {round} steps. Then it points at where the world was {late}° ago, about a sixth of a round. Let it remember only {short} steps, and it is {soon}° late. But then one wrong look is enough to mislead it. How fast the world will move, nobody tells it beforehand.',
+      chip: 'On one chip all these speeds meet. A sum begins at every tick of its clock. A number from the memory that all its cores share comes after {near} to {far} ticks. The memory beside the chip forgets, and is written anew every {keeps} thousandths of a second.\nThe chip itself never changes. Google’s first one for AI was made in a hurry, and still took {months} months until it was at work. The next ones took years.',
+      ai: 'In 2021 a group measured how fast such a mind ages. One that had stopped reading a year or two before was up to {stale}% more surprised by new texts than one that had read on. A larger one aged just as fast.\nSo let it go on learning? In another test, models were taught five new tasks one after the other. On the way they scored {least} to {most}% lower, on average, in what they had known before.',
+      beyond: 'Put the same question to a hand. In 2006 people reached for a point while a machine pushed their hand aside. How they learned it fits two memories at once. A quick one keeps {quick}% from one try to the next. A slow one keeps {slow}%, and learns {slower} times less from each mistake. Then the push was turned round, and soon the first lesson seemed gone. Later it came back by itself.\nPut it to bacteria. Since 1988 twelve families of them have lived in a world that never changes. After {generations} generations they still got better at it, more and more slowly. So even a world that stands still is not learned to the end.'
+    },
     guess: 'The road, how far off a look is, how long it takes, and how a memory fades.'
   },
   build: {

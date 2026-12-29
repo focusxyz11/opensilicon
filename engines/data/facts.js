@@ -1183,6 +1183,126 @@ export const FACTS = [
     figures: { size: { value: 12.3, unit: 'thousandths' }, half: { value: 2.84, unit: 'thousandths' }, nine: { value: 2.5, unit: 'thousandths' }, bitsHalf: { value: 4.74, unit: 'bits' }, noiseThere: { value: 0.33, unit: 'thousandths' }, fresh: { value: 2.5, unit: 'thousandths' }, month: { value: 1.65, unit: 'times as much' }, sound: { value: 5, unit: 'thousandths' }, babble: { value: 10, unit: 'thousandths' }, door: { value: 13.9, unit: 'fJ for each step', kind: 'estimate' }, entry: { value: 1.27, unit: 'fJ for each step', kind: 'modeled' } }
   },
   {
+    id: 'what-cheaper-light-did',
+    topic: 'questions',
+    value: 'When light got a tenth cheaper, people in Britain asked for about a tenth more of it around 1900, and for half as much more around 1950',
+    detail: 'R. Fouquet, Long-run demand for energy services, Review of Environmental Economics and Policy 8(2), 2014: the elasticity of light by its price, "reaching unity around 1900 and then falling to 0.5 around 1950". Each figure is an average over fifty years. His paper with Pearson of 2012 has 0.6 for the years after 2000, and more than 1 for most of the 19th century. The rest of the growth is put down to people being richer.',
+    kind: 'published', source: 'Fouquet (2014)', url: 'https://personal.lse.ac.uk/FOUQUET/LRDemandREEP2014.pdf', verified: '2026-12-29',
+    figures: { then: { value: 1, unit: '% more for 1% cheaper, 1900' }, later: { value: 0.5, unit: '% more for 1% cheaper, 1950' } }
+  },
+  {
+    id: 'sums-for-a-kwh',
+    topic: 'questions',
+    value: 'From 1946 to 2009 what a computer works out with the same energy doubled every 1.57 years',
+    detail: 'J. Koomey and others, Implications of Historical Trends in the Electrical Efficiency of Computing, IEEE Annals of the History of Computing 33(3), 2011. At full load; in any one year the machines lie two to three times apart. It ends in 2009, and says nothing of today.',
+    kind: 'published', source: 'Koomey et al. (2011)', url: 'https://gwern.net/doc/cs/hardware/2011-koomey.pdf', verified: '2026-12-29',
+    figures: { doubles: { value: 1.57, unit: 'years' } }
+  },
+  {
+    id: 'halls-that-stood-still',
+    topic: 'questions',
+    value: 'From 2010 to 2018 the data centers of the world ran 6.5 times as much on 6% more energy',
+    detail: 'E. Masanet and others, Recalibrating global data center energy-use estimates, Science 367, 2020: 194 TWh and 205 TWh; "compute instances", programs that run on a server or a share of it, rose by 550%. Worked out from what was sold and how it was used, not read from meters; and an instance is no fixed amount of work. Not to be joined with the count of the International Energy Agency (halls-of-the-world), which is made another way.',
+    kind: 'estimate', source: 'Masanet et al., Science (2020)', url: 'https://datacenters.lbl.gov/sites/default/files/Masanet_et_al_Science_2020.full_.pdf', verified: '2026-12-29',
+    figures: { ran: { value: 6.5, unit: 'times as much' }, more: { value: 6, unit: '% more energy' } }
+  },
+  {
+    id: 'cities-and-cables',
+    topic: 'questions',
+    value: 'In Germany in 2002 the length of cable grew with the size of a city to the power of 0.87, the electricity used to the power of 1.07',
+    detail: 'L. Bettencourt and others, Growth, innovation, scaling, and the pace of life in cities, PNAS 2007, table 1: cables in 380 cities, 0.82 to 0.92 at 95%; all electricity in 392, 1.03 to 1.11; that of homes alone 1.00. Cities of one year are compared, not one city as it grows. Arcaute and others (2015) found in England and Wales that such powers change with where one says a city ends.',
+    kind: 'peer', source: 'Bettencourt et al., PNAS (2007)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1852329/', verified: '2026-12-29',
+    figures: { cable: { value: 0.87, unit: 'power' }, used: { value: 1.07, unit: 'power' } }
+  },
+  {
+    id: 'what-a-nerve-cell-takes',
+    topic: 'questions',
+    value: 'A nerve cell takes about the same energy in six kinds of animal, from mouse to human',
+    detail: 'S. Herculano-Houzel, Scaling of brain metabolism with a fixed energy budget per neuron, PLoS ONE 2011: 5.79 billionths of a micromole of sugar a minute on average, and the six lie within 40%. A mean over the whole brain, with the cells that feed the nerve cells counted in.',
+    kind: 'peer', source: 'Herculano-Houzel, PLoS ONE (2011)', url: 'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0017514', verified: '2026-12-29',
+    figures: { kinds: { value: 6, unit: 'kinds' } }
+  },
+  {
+    id: 'how-long-to-test-a-flight',
+    topic: 'questions',
+    value: 'To see one failure of a computer that fails once in a billion flights of ten hours takes one copy 1,141,550 years, and ten thousand copies 114',
+    detail: 'R. Butler and G. Finelli of NASA, The infeasibility of quantifying the reliability of life-critical real-time software, IEEE Transactions on Software Engineering 19(1), 1993, table 1: how long one waits on average for the first failure, with nothing repaired. To be fairly sure takes longer still, 342 years with ten thousand. For a computer that has to be tried at the pace at which it works.',
+    kind: 'published', source: 'Butler and Finelli, NASA (1993)', url: 'https://ntrs.nasa.gov/api/citations/20040139817/downloads/20040139817.pdf', verified: '2026-12-29',
+    figures: { hours: { value: 10, unit: 'hours a flight' }, one: { value: 1141550, unit: 'years' }, copies: { value: 10000, unit: 'copies' }, many: { value: 114, unit: 'years' } }
+  },
+  {
+    id: 'five-empty-places',
+    topic: 'questions',
+    value: 'Five empty places in a table made the Pentium of 1994 divide wrongly, by its maker\'s count once in nine billion',
+    detail: 'K. Shirriff read the table under a microscope in 2024: sixteen places are empty, and five of them matter. One in nine billion is Intel\'s figure, for numbers taken at random; V. Pratt (1995) showed that numbers people really use can meet it far more often. Thomas Nicely saw a wrong sum in June 1994 and made it known in October. Intel had come upon it by itself that spring.',
+    kind: 'published', source: 'Shirriff (2024)', url: 'https://www.righto.com/2024/12/this-die-photo-of-pentium-shows.html', verified: '2026-12-29',
+    figures: { places: { value: 5, unit: 'places' }, once: { value: 9, unit: 'billion divisions' } }
+  },
+  {
+    id: 'proved-not-tried',
+    topic: 'questions',
+    value: 'Three mistakes got through a proof of the part of a processor that calculates, fewer than in any other part of it',
+    detail: 'R. Kaivola and others of Intel, Replacing testing with formal verification in Intel Core i7 processor execution engine validation, CAV 2009: "While not zero, this was the lowest number of bugs escaping to silicon for any cluster." About twenty years of work of one person. Its makers tell of their own work, and a proof covers only what was written down to be proved.',
+    kind: 'claim', source: 'Kaivola et al., Intel (2009)', url: 'https://link.springer.com/content/pdf/10.1007/978-3-642-02658-4_32.pdf', verified: '2026-12-29',
+    figures: { through: { value: 3, unit: 'mistakes' } }
+  },
+  {
+    id: 'code-with-a-helper',
+    topic: 'questions',
+    value: 'Of 47 people, those with an AI to help them wrote less safe code in four tasks of five, and thought their own safer',
+    detail: 'N. Perry and others, Do users write more insecure code with AI assistants?, CCS 2023: 33 with the AI and 14 without, mostly students. The fifth task did not tell. The AI was codex-davinci-002 of OpenAI, an old one now. In one of the tasks those whose answer was safe trusted the AI least.',
+    kind: 'published', source: 'Perry et al., CCS (2023)', url: 'https://arxiv.org/abs/2211.03622', verified: '2026-12-29',
+    figures: { people: { value: 47, unit: 'people' } }
+  },
+  {
+    id: 'knows-its-own',
+    topic: 'questions',
+    value: 'GPT-4 told its own summaries from others 73.5 times in 100, and gave them the better marks',
+    detail: 'A. Panickssery, S. Bowman and S. Feng, LLM evaluators recognize and favor their own generations, NeurIPS 2024: summaries of news, against those of two other models and of people; by chance it would be 50. Its liking for its own was 0.71 and 0.91 on two sets of news, where 0.5 would be none. Of the three models tried only this one clearly preferred its own without being taught to. Models of 2023.',
+    kind: 'published', source: 'Panickssery et al., NeurIPS (2024)', url: 'https://arxiv.org/abs/2404.13076', verified: '2026-12-29',
+    figures: { knows: { value: 73.5, unit: 'in 100' } }
+  },
+  {
+    id: 'copying-a-cell',
+    topic: 'questions',
+    value: 'Copying DNA gets one letter in a hundred thousand wrong; reading it over at once and one more repair leave one in a billion',
+    detail: 'B. Alberts and others, Molecular Biology of the Cell, 4th edition, table 5-1: 1 in 10⁵ for the copying itself, of these 1 in 10² gets past the reading over, and again 1 in 10² past the repair. Steps of ten, not exact: other sources end at one in ten billion. The repair works because it can tell the old strand from the new one.',
+    kind: 'published', source: 'Alberts et al., Molecular Biology of the Cell', url: 'https://www.ncbi.nlm.nih.gov/books/NBK26850', verified: '2026-12-29',
+    figures: { first: { value: 100000.0, unit: 'letters' }, read: { value: 100, unit: 'to 1' }, mended: { value: 100, unit: 'to 1' } }
+  },
+  {
+    id: 'two-memories-of-a-hand',
+    topic: 'questions',
+    value: 'What a hand learns fits two memories at once: one keeps 59% from one try to the next, the other 99.2%, and learns a tenth as much from each mistake',
+    detail: 'M. Smith, A. Ghazizadeh and R. Shadmehr, Interacting adaptive processes with different timescales underlie short-term motor learning, PLoS Biology 2006: 14 people reached for a point while a machine pushed their hand aside, about 130 times one way, then 15 times the other. Then their mistakes were hidden from them, and the first lesson came back by itself. The quick memory keeps 0.59 and learns 0.21 of each mistake, the slow one 0.992 and 0.02. Two memories are what fits what was measured; nobody has seen them. All of it lasts minutes.',
+    kind: 'published', source: 'Smith et al., PLoS Biology (2006)', url: 'https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.0040179', verified: '2026-12-29',
+    figures: { quick: { value: 0.59, unit: 'kept' }, slow: { value: 0.992, unit: 'kept' }, learns: { value: 0.21, unit: 'of each mistake' }, learnsSlow: { value: 0.02, unit: 'of each mistake' } }
+  },
+  {
+    id: 'minds-that-go-stale',
+    topic: 'questions',
+    value: 'A model whose reading had stopped a year or two before was 6 to 16% more surprised by new text than one that had read on',
+    detail: 'A. Lazaridou and others, Mind the gap: assessing temporal generalization in neural language models, 2021, table 2: perplexity on news and papers of 2018 and 2019, for a model that had read up to September 2017 and one of the same size that had read what came later. One with 60% more numbers was better, and aged just as fast. Small models, by the measure of today; and to be surprised is not yet to be wrong.',
+    kind: 'published', source: 'Lazaridou et al. (2021)', url: 'https://arxiv.org/abs/2102.01951', verified: '2026-12-29',
+    figures: { least: { value: 6, unit: '%' }, most: { value: 16, unit: '%' } }
+  },
+  {
+    id: 'first-chip-for-ai',
+    topic: 'questions',
+    value: '15 months from the start to its work in the halls',
+    detail: 'N. Jouppi and others look back on Google\'s first TPU: "much shorter than is standard for production chips. Indeed, subsequent TPUs … have multiyear design cycles." It was a simple chip, of an older kind of switch, made in a hurry on purpose.',
+    kind: 'claim', source: 'Jouppi et al., Google (2023)', url: 'https://sites.coecis.cornell.edu/isca50retrospective/files/2023/06/Jouppi_2017_In_Datacenter.pdf', verified: '2026-12-29',
+    figures: { months: { value: 15, unit: 'months' } }
+  },
+  {
+    id: 'fifty-thousand-generations',
+    topic: 'questions',
+    value: 'After 50,000 generations in a world that never changed, bacteria still got better at living in it',
+    detail: 'M. Wiser, N. Ribeck and R. Lenski, Long-term dynamics of adaptation in asexual populations, Science 342, 2013: twelve populations of E. coli, begun in 1988. Their fitness still rose by 3% between 40,000 and 50,000 generations, slower and slower, along a curve that has no ceiling and fits far better than one that has. That it goes on for ever is not known. The experiment was still running in 2025.',
+    kind: 'published', source: 'Wiser, Ribeck and Lenski, Science (2013)', url: 'https://doi.org/10.1126/science.1243357', verified: '2026-12-29',
+    figures: { kinds: { value: 12, unit: 'populations' }, generations: { value: 50000, unit: 'generations' } }
+  },
+  {
     id: 'bag-of-coffee',
     topic: 'questions',
     value: 'raw eggs and steel springs, with no feedback from any sense',
@@ -1226,7 +1346,7 @@ export const FACTS = [
     value: 'All data centres of the world took 485 TWh in 2025, and are projected to take 950 TWh in 2030',
     detail: "The International Energy Agency, Key Questions on Energy and AI, executive summary. All data centres, whatever they do; those made for AI grew by half in 2025, all of them by 17%. 2030 is a projection. The same page: the energy for one task of AI has fallen to a tenth or less each year in recent years, by better programs and better chips.",
     kind: 'reported', source: 'International Energy Agency (2026)', published: '2026-04-16', url: 'https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary', verified: '2026-12-25',
-    figures: { took: { value: 485, unit: 'TWh' }, year: { value: 2025, unit: 'year' }, will: { value: 950, unit: 'TWh', kind: 'estimate', note: 'a projection' }, then: { value: 2030, unit: 'year' } }
+    figures: { took: { value: 485, unit: 'TWh' }, grew: { value: 17, unit: '% more than the year before' }, year: { value: 2025, unit: 'year' }, will: { value: 950, unit: 'TWh', kind: 'estimate', note: 'a projection' }, then: { value: 2030, unit: 'year' } }
   }
 ];
 

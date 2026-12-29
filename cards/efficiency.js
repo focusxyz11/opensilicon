@@ -6,7 +6,7 @@ import { TAU, mix, ss, rnd, S, C, AMBER, GLOW, slab, rods, boxes, balls } from '
 /* the hand makes light up to fifty times cheaper, once the one lamp has been seen; the chip's part is cut in four, three times over, each time at once. Of both as much more is asked for as of light, in two centuries */
 const FIRST = 12, PART = 13, CUTS = [0.18, 0.5, 0.82], cheaper = u => 50 ** (Math.max(0, u - 0.28) / 0.72) ** 1.3, cut = u => CUTS.filter(a => u >= a).length;
 const all = times => (({ asked, total }) => ({ asked, total }))(runEngine(rebound, { cheaper: times, appetite: LIGHT, limit: 10 }).values);
-const PARTS = [0, 1, 2, 3].map(k => all(4 ** (k / LIGHT))), works = { hand: u => all(cheaper(u)), chip: u => PARTS[cut(u)] };
+const PARTS = [0, 1, 2, 3].map(k => all(4 ** (k / LIGHT))), works = { hand: u => { const { asked: light, total } = all(cheaper(u)); return { light, total }; }, chip: u => PARTS[cut(u)] };
 
 export default {
   works,
@@ -14,7 +14,7 @@ export default {
   hand: h => {
     const g = h.group(), n = 200, m = h.many(h.ball, h.mat('#f3c46a', { glow: '#e88a12', rough: 0.5 }), n, g), posts = h.many(h.cyl, h.mat('#9a93a6'), n, g);
     /* a lamp is as large as the energy it takes, so all the light there is, is the energy in all; the newest is still being lit. Their heights are such that no two of them touch */
-    return u => { const { asked } = works.hand(u), c = Math.min(n, Math.ceil(asked)), one = FIRST / Math.cbrt(cheaper(u)), room = 20.5 / Math.sqrt(asked + 0.7); for (let i = 0; i < c; i++) { const size = one * Math.cbrt(Math.min(1, asked - i)), a = i * 2.39996, R = room * Math.sqrt(i + 0.5) * (i ? 1 : ss(1, 4, asked)), y = mix(24, 5 + (0.55 + i * 0.835) % 1 * 18 * (1 - R / 34), ss(0, 0.5, u)), thick = Math.min(1.2, size * 0.12 + 0.06); m.put(i, [Math.cos(a) * R, y, Math.sin(a) * R], [size, size, size]); posts.put(i, [Math.cos(a) * R, y / 2, Math.sin(a) * R], [thick, y, thick]); } m.done(c); posts.done(c); };
+    return u => { const { light: asked } = works.hand(u), c = Math.min(n, Math.ceil(asked)), one = FIRST / Math.cbrt(cheaper(u)), room = 20.5 / Math.sqrt(asked + 0.7); for (let i = 0; i < c; i++) { const size = one * Math.cbrt(Math.min(1, asked - i)), a = i * 2.39996, R = room * Math.sqrt(i + 0.5) * (i ? 1 : ss(1, 4, asked)), y = mix(24, 5 + (0.55 + i * 0.835) % 1 * 18 * (1 - R / 34), ss(0, 0.5, u)), thick = Math.min(1.2, size * 0.12 + 0.06); m.put(i, [Math.cos(a) * R, y, Math.sin(a) * R], [size, size, size]); posts.put(i, [Math.cos(a) * R, y / 2, Math.sin(a) * R], [thick, y, thick]); } m.done(c); posts.done(c); };
   },
   /* what glows is all as high, so its floor is the energy: of one part, and of all of them. Cut, four of them drift out of one, gently */
   chip: h => { const g = h.group(), a = h.many(h.box, h.mat('#f3c46a', { glow: GLOW, rough: 0.5 }), 64, g), d = boxes(h, g, 64); let now = null; return (u, t, dt) => {
