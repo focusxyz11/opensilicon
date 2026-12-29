@@ -1409,7 +1409,7 @@ export const FACTS = [
   {
     id: 'birds-by-one-rule',
     topic: 'questions',
-    value: 'Points that only turn to where their neighbours go, and err a little, begin all at once to move together when they err less or are closer',
+    value: 'Points that only turn to where their neighbours go, and err a little, begin to move together once they err little enough or are close enough',
     detail: 'T. Vicsek and others, Novel type of phase transition in a system of self-driven particles, 1995: "at each time step a given particle driven with a constant absolute velocity assumes the average direction of motion of the particles in its neighborhood". There the neighbours are all within a certain distance, on a flat sheet, for 40 to 10,000 points. The authors took the change for a gradual one. Whether it is has been argued about since.',
     kind: 'published', source: 'Vicsek et al. (1995)', url: 'https://arxiv.org/abs/cond-mat/0611743', verified: '2026-12-29',
     figures: { least: { value: 40, unit: 'points' }, most: { value: 10000, unit: 'points' } }
