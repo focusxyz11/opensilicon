@@ -17,6 +17,7 @@ import wait from '../engines/wait.js';
 import { FITS } from '../engines/today.js';
 import exhaust from '../engines/exhaust.js';
 import { LIGHT } from '../engines/rebound.js';
+import wafer from '../engines/wafer.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
 
@@ -84,6 +85,18 @@ test('Efficiency: one lamp while its words say one, then each takes less and all
   for (const f of [hand, chip]) { const at = us.map(f).map(({ light, asked = light, total }) => ({ asked, total })); at.slice(1).forEach((b, i) => { const a = at[i]; assert.ok(b.asked >= a.asked && b.total >= a.total - 1e-9 && b.total / b.asked <= a.total / a.asked + 1e-9, `${i}`); }); assert.ok(at[100].asked > 60 && at[100].total > 2); }
   for (const [u, n] of [[0.1, 1], [0.3, 4], [0.68, 16], [1, 64]]) assert.ok(Math.abs(chip(u).asked - n) < 1e-9, `${n} parts`);
   assert.ok(LIGHT > 1.33 && LIGHT < 1.35, 'light for each person against the energy it takes, 1800 to 2000');
+});
+
+test('Perfect: what is red on the wafer is what the engine says is late, as the words beside it count; and in the chip all take the voltage that the slowest needs to be in time', () => {
+  const { works, hand, chip, look } = CARDS.perfect, at = [0, 0.25, 0.5, 0.75, 1], run = i => runEngine(wafer, i), late = clock => run({ clock }).values.late; for (const k of ['hand', 'chip']) assert.ok(Object.values(works[k](0)).every(v => v === 1), k);
+  for (let i = 1; i < 5; i++) { const [a, b] = [at[i - 1], at[i]].map(u => ({ ...works.hand(u), ...works.chip(u) })); assert.ok(b.clock > a.clock && b.inTime < a.inTime && b.energy > a.energy, `${i}`); }
+  assert.deepEqual([late(1), late(1 + 0.25 * look.show)], [3, 29], 'the page opens a tenth faster'); assert.ok(late(works.hand(0.78).clock) > 74, 'most of them');
+  /* the scenes themselves, with nothing to draw on: what is put is kept */
+  const build = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }); const set = scene({ T: any, ink: 'ink', blend: (a, b, t) => ({ t }), group: () => any, mat: () => any, mesh: () => any, many: () => { const m = { put: (i, p, size, r, col) => { m.all[i] = { p, size, col }; }, all: [], done: (n = m.all.length) => { m.all.length = n; } }; made.push(m); return m; } }); return (u, dt) => { set(u, 0, dt); return made.map(m => m.all); }; };
+  const chips = build(hand), lanes = build(chip), red = all => all.filter(c => c.col.t === 1).length, none = all => all.filter(c => c.col.t === 0).length;
+  for (const u of [0, 0.4, 1, 0, 0.7]) { const [all] = chips(u, 0), n = late(works.hand(u).clock); assert.deepEqual([red(all), none(all)], [n, 148 - n], `at once ${u}`); }
+  chips(0, 0); let [now] = chips(1, 0.05); assert.equal(red(now), 3, 'gently'); for (let k = 0; k < 20; k++) [now] = chips(1, 0.05); assert.equal(red(now), late(works.hand(1).clock), 'and it ends');
+  for (const u of at) { const [work, wait] = lanes(u, 0), { clock, energy } = works.chip(u), end = 38 / clock - 19, ends = work.map(b => b.p[0] + b.size[0] / 2); assert.equal(work.length, 14); assert.ok(Math.abs(Math.max(...ends) - end) < 1e-9, 'the slowest is just in time'); assert.equal(wait.length, 13, 'and all others wait'); for (const w of wait) assert.ok(Math.abs(w.p[0] + w.size[0] / 2 - end) < 1e-9); assert.ok(work.every(b => Math.abs(b.size[1] / 1.8 - energy) < 1e-9), 'as high as the energy'); }
 });
 
 test('where the machines stand on a question: worked out by the law of the stack, each pays somewhere, and each leads to a place', () => {
