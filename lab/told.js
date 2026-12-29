@@ -19,6 +19,8 @@ import { runEngine } from '../engines/contract.js';
 import { FITS } from '../engines/today.js';
 import wait from '../engines/wait.js';
 import { LIGHT } from '../engines/rebound.js';
+import looking, { ASKED, LOOKS, nearestOf } from '../engines/looking.js';
+import plans, { MOST } from '../engines/plans.js';
 
 const wires = k => ofBrain('wiring-rule', k);
 const F = (id, k) => figure(id, k).value, twice = power => Math.round((2 ** power - 1) * 100), near = (x, n) => `≈ ${(Math.round(x / n) * n).toLocaleString('en')}`;   // twice: by how many in a hundred it grows where a city is twice as large
@@ -93,6 +95,15 @@ export const TOLD = {
       const wrong = (on1, shared = 0) => 100 * runEngine(vote, { on1, shared, part: PLAIN, counters: COUNTERS }).values.whole, asked = k => F('forty-answers', k), apart = k => F('wrong-together', k), cell = k => 100 * F('contacts-that-fail', k);
       return { part: Math.round(1 / PLAIN), three: Math.round(wrong(3)), nine: big(Math.round(100 / wrong(9) / 100) * 100), fails: 100 * FAILS, tied: Math.round(wrong(9, FAILS)), sixth: F('too-bad-to-vote', 'sixth'), left: F('memory-that-is-mended', 'left'),
         once: asked('once'), often: asked('often'), times: asked('times'), contact: cell('one'), missed: cell('fails'), programs: apart('programs'), together: big(apart('together')), chance: `≈ ${apart('chance')}`, less: apart('less') };
+    }
+  },
+  humans: {
+    from: ['a-thousand-plans', 'better-and-more-alike', 'ten-bits-a-second', 'few-leave-the-thymus', 'one-song-in-eight-worlds'].map(fact),
+    fill: () => {
+      /* the same wish said twice: the second time so strictly that it rules out the one that was meant */
+      const [strict, more] = [0.07, 0.06].map(halo => runEngine(looking, { made: ASKED, halo }).values.left), plan = k => F('a-thousand-plans', k), told = k => F('better-and-more-alike', k), song = k => F('one-song-in-eight-worlds', k);
+      return { looks: LOOKS, made: big(ASKED), seen: Math.round(100 * LOOKS / ASKED), near: (nearestOf(LOOKS).off / nearestOf(ASKED).off).toFixed(1), left: strict, few: more, plans: big(plan('plans')), cells: plan('cells'), hours: plan('hours'), kept: plan('kept'), all: big(MOST), unbeaten: runEngine(plans, { made: MOST }).values.left,
+        writers: told('writers'), newer: told('newer'), useful: told('useful'), does: F('ten-bits-a-second', 'does'), least: F('few-leave-the-thymus', 'least'), most: F('few-leave-the-thymus', 'most'), songs: song('songs'), groups: song('groups'), last: song('last') };
     }
   },
   moore: {

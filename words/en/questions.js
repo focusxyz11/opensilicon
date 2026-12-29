@@ -324,6 +324,12 @@ export default {
     ai: 'Pictures, plans and programs by the thousand, each of them finished, none of them asked for.',
     beyond: 'In 1971 Herbert Simon wrote that a wealth of information creates a poverty of attention.',
     open: 'The best one: by whose eye?',
+    more: {
+      hard: 'Say you have time for {looks} looks. Of {made} vases you then see {seen} in a hundred. The best of them all comes {near} times as near to a wish as the best you saw.\nSo you say what you want. Say it strictly, and {left} are left. A little more strictly, and {few} are left, and the one you would have chosen is gone. How does one ask for something one has never seen?',
+      chip: 'In 2023 a program at Nvidia tried {plans} plans for a circuit of {cells} million small parts, in {hours} hours. What another plan beat, it dropped. Of the rest it handed on {kept} for a closer look.\nLook at the Chip in this lab: its blocks could lie in many other ways. In a small model of our own, {all} plans leave {unbeaten} that no other beats. Some stay cooler, in others the numbers have less far to go.\nThe next machine, too, can be looked for like this, through all eight layers from Atom to Mind. One law in this lab says what each machine costs. Who says what it should be for?',
+      ai: 'A study had {writers} people write very short stories, and some could ask an AI for ideas. With up to five of them, stories were judged {newer}% newer and {useful}% more useful. But they were also more like each other, by about a tenth of the range among the stories written alone.',
+      beyond: 'How poor? By one estimate our senses bring in a billion bits a second. What we do with them, when we type or solve a puzzle, comes to about {does} bits.\nA body, too, makes many and keeps few. In the thymus, behind the breastbone, young cells of its defence are tried out. In mice {least} to {most} in a hundred get through.\nAnd people together? In an experiment, listeners chose among {songs} unknown songs, in {groups} groups kept apart. Each saw what the group had taken so far. One song came first in one group and {last}th in another. Who had chosen it?'
+    },
     guess: 'That a person has sixty looks, that to listen to another takes as long as one, and that they come to the blue one halfway.'
   }
 };

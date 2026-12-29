@@ -35,8 +35,9 @@ export default {
     reads: { step: 'as many parts at each step', last: 'as many in the last that works' }, against: { hand: 'against the first machine' }, guess: 'How often a part goes wrong, how much more often in haste, and that a machine builds nothing once more than a quarter of it is wrong. What is red is what the rules make wrong, piece for piece. No machine gets more than 110 parts. In the last picture the blue height is a threshold nobody has measured.'
   },
   humans: {
-    do: 'Have more made', low: 'One vase, made for nobody.', mid: 'They cost nothing. Which one?', high: 'It is among them. Who sees it?',
-    chip: 'A thousand plans in a night', ai: 'Finished, and never asked for', beyond: 'Little light, much to read'
+    do: 'Have more made', low: 'One person can look at sixty. They stand in the light.', mid: 'A better one is made. It stands in the dark.', high: 'The best one is among them. Who sees it?',
+    chip: 'Blue: no other plan beats it', ai: 'Finished, and never asked for', beyond: 'Little light, much to read',
+    reads: { made: 'as many made', near: 'as near to your wish', plans: 'as many plans', left: 'as many that no other beats' }, against: { hand: 'against the first sixty', chip: 'against the first four' }, guess: 'That one person has sixty looks, and that the vase you would choose, the blue one, is the one nearest to a wish that we set. In the chip we made up the blocks, what they say to each other and how warmth spreads. One plan beats another if its numbers travel no farther, it gets no hotter, and it is better in one of the two.'
   },
   compute: {
     do: 'Try, and try again', low: 'Any way at all. The idea’s thread is far shorter.', mid: 'Change something. Keep it if it is shorter.', high: 'Shorter than the idea’s, by tries alone.',
