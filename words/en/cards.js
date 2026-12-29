@@ -13,7 +13,7 @@ export default {
   trust: {
     do: 'Test more of it', low: 'The lit corner is what was tried.', mid: 'You tried far more. It grew, too.', high: 'Still dark. And people lean on it.',
     chip: 'More cases than anyone can try', ai: 'Who checks the checker?', beyond: 'An aircraft nobody can see into',
-    reads: { tries: 'the tries', all: 'as much to try', dark: 'as much untried' }, against: { hand: 'against 1 machine, a small adder', chip: 'against 10,000 machines, for one day' }, guess: 'A billion tries a second for each machine, and how many more of them come as the adder gets wider, one bit at a time; the chip is one adder, the widest of them. How much of it all is lit is true, counting the pieces within. How much it grows is not: that could not be drawn.'
+    reads: { tries: 'the tries', all: 'as much to try', dark: 'as much untried' }, against: { hand: 'against 1 machine, a small adder', chip: 'against 10,000 machines, for one day' }, guess: 'A billion tries a second for each machine, and how many more of them come as the adder gets wider, one bit at a time; the chip is one adder, for numbers of 35 bits. How much of it all is lit is true, counting the pieces within. How much it grows is not: that could not be drawn.'
   },
   nature: {
     do: 'Push the first', low: 'Dominoes. Nobody is computing here.', mid: 'They hand a one from each to the next.', high: 'They worked it out. Who knew?',
@@ -65,8 +65,8 @@ export default {
     chip: 'A billion that act alike', ai: 'Trained once, copied often', beyond: 'Nobody can hand on a bicycle'
   },
   efficiency: {
-    do: 'Make light cheaper', low: 'One lamp, and it was dear.', mid: 'Each takes less. So there are more.', high: 'Less for each, and more in all.',
-    chip: 'Each needs less. There are more', ai: 'Halls, planned round power', beyond: 'Better engines, more coal',
+    do: 'Make light cheaper', low: 'One lamp, and it was dear.', mid: 'Each is smaller: it takes less. And there are more.', high: 'Less for each, and more in all.',
+    chip: 'One part becomes four, and each takes less', ai: 'Halls, planned round power', beyond: 'Better engines, more coal',
     reads: { light: 'as much light', asked: 'as many', total: 'the energy in all' }, against: { hand: 'against the first lamp', chip: 'against the one part' }, guess: 'How many more are asked for as each gets cheaper. It is as in Britain from 1800 to 2000, light for each person. But people also grew much richer, and it did not go evenly: for a while they used more light with less energy. That chips go the same way is ours too. What glows is as large as the energy it takes.'
   },
   geometry: {
