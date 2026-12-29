@@ -13,7 +13,7 @@ const TRIES = 100, ring = (h, g, front) => { g.scale.setScalar(0.88); g.position
 
 export default {
   works: { hand: u => ({ down: FALLS[gone(u)] / PLAIN }), chip: u => ({ flips: wrong(u) / FEW, lost: some(2, u) / some(2, 0) }) },
-  look: { field: ['#dba441', '#e8bd68'], zoom: 1, tilt: 0.16, turn: 0.2, show: 0.6 },
+  look: { field: ['#dba441', '#e8bd68'], zoom: 1, tilt: 0.16, turn: 0.2, show: 0.2 },
   /* a leg that breaks folds in under the table, onto those that lie there. When the fourth goes, the top leans on two that are left, and the lamp rolls off */
   hand: h => {
     const g = h.group(), legs = h.many(h.cyl, h.mat(WHITE), LEGS, g), tries = ring(h, g, 0.2), top = h.group(g), order = [2, 5, 3, 4, 0, 1, 6], lamp = h.mat('#ffd98a', { glow: '#f09a20', rough: 0.5 }); let now = null;
