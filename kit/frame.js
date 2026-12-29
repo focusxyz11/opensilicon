@@ -10,7 +10,7 @@ import { PULL, changes, placeOf, pulled, steps, valueAt } from '../lab/sliders.j
 import { MEASURES, judged, judgedBeside } from '../lab/measures.js';
 import { spanOf } from '../lab/dare.js';
 
-const LEAST = 0.006, TODAYS = changes('today');   // the shortest line there is: a dot, so that one of six times as much is longer
+const LEAST = 0.006, FAR = 4, LONG = 1.3, TODAYS = changes('today');   // the shortest line there is: a dot, so that one of six times as much is longer
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
 export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) {
@@ -159,7 +159,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       controls.style.width = room === null ? '' : `${room}px`;
       control.classList.toggle('two', W > 900 && (room ?? control.clientWidth) < 330);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
-      const m = chose, named = word(`lab.measures.${m.id}.name`), ours = id => id === 'today' || id === 'changed', two = ours(which) && does.today && what in TODAYS && (W <= 900 || runs.every(r => !does[r.id] || ours(r.id))), widest = two ? spanOf(m.id, does.today.answers, all, what) : (m.less ? 1.5 : 1) * Math.max(...beside.map(d => judged(m, d).v)), dare = daring(m.id), most = Math.max(widest, dare && !m.less ? dare.goal * 1.02 : 0, ...(unreal ? Object.entries(does).filter(([id, d]) => d && (!two || ours(id))).map(([, d]) => judged(m, d).v) : [])), said_ = rests ? '' : unreal ? word('lab.without.not') : dare?.text ?? word(`lab.frame.${several ? 'judgedAll' : work ? 'judgedAt' : 'judged'}`, { n: work });   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that. Where only today's is seen, and what a hand made of it (on a narrow page at every layer), they are measured by each other (lab/dare.js), or both would be a dot. A world that is not real is drawn at the scale of the real one, or its longest line would be shorter than a real one of less
+      const m = chose, named = word(`lab.measures.${m.id}.name`), ours = id => id === 'today' || id === 'changed', two = ours(which) && does.today && what in TODAYS && (W <= 900 || runs.every(r => !does[r.id] || ours(r.id))), mine = does.today && does.changed && runs.every(r => !does[r.id] || ours(r.id)), field = (mine ? [does.today, does.changed] : beside).map(d => judged(m, d).v).sort((a, b) => b - a), widest = two ? spanOf(m.id, does.today.answers, all, what) : (m.less ? 1.5 : 1) * (!mine && field[0] > FAR * field[1] ? LONG * field[1] : field[0]), dare = daring(m.id), most = Math.max(widest, dare && !m.less ? dare.goal * 1.02 : 0, ...(unreal ? Object.entries(does).filter(([id, d]) => d && (!two || ours(id))).map(([, d]) => judged(m, d).v) : [])), said_ = rests ? '' : unreal ? word('lab.without.not') : dare?.text ?? word(`lab.frame.${several ? 'judgedAll' : work ? 'judgedAt' : 'judged'}`, { n: work });   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that. Where only today's is seen, and what a hand made of it (on a narrow page at every layer), they are measured by each other (lab/dare.js), or both would be a dot. A world that is not real is drawn at the scale of the real one, or its longest line would be shorter than a real one of less
       if (by.textContent !== named) by.textContent = named;
       if (over.textContent !== said_) over.textContent = said_;
       race.classList.toggle('less', !!m.less);
@@ -176,7 +176,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
         { const is = r.id === 'changed' ? changed : d.altered ? word(`lab.frame.${d.altered}`, { name: r.is }) : r.is; if (r.name.textContent !== is) r.name.textContent = is; }
         const { v, said } = said_of[stand.indexOf(r)], t = said ?? word('lab.frame.none');
         if (r.n.textContent !== t) { r.n.textContent = t; r.b.classList.toggle('guessed', t.startsWith('≈')); }
-        { const long = said ? Math.min(1, Math.max(LEAST, v / most)).toFixed(4) : 0; r.line.style.scale = `${long} 1`; r.line.style.setProperty('--long', long || 1); }
+        { const long = said ? Math.min(1, Math.max(LEAST, v / most)).toFixed(4) : 0; r.line.style.scale = `${long} 1`; r.line.style.setProperty('--long', long || 1); r.line.classList.toggle('beyond', !!said && v > most * 1.001); }   // one that leaves all others far behind runs off, and is drawn broken: or the others would be dots
         r.goal.hidden = !dare || r.id !== which;
         if (!r.goal.hidden) r.goal.style.right = `${(dare.goal / most * 100).toFixed(2)}%`;
         r.b.setAttribute('aria-pressed', r.id === which ? 'true' : 'false'); r.b.setAttribute('aria-disabled', r.id === which || (which === 'changed' && r.id === 'today') ? 'true' : 'false');   // the one that is in view leads nowhere

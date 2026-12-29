@@ -74,7 +74,7 @@ export function createInside(stage, kit) {
     if (isIdea()) return { on: v.share > 0.01, text: v.share > 0.5 ? word('atom.telling.metal') : word('atom.telling.rare', { wide: wideSay(v.wide) }) };
     const e = freed.told(), [n, h] = freed.running(), g = freed.count(1) + freed.count(2), many = (k, c) => word(`atom.telling.${k}${c === 1 ? 'One' : 'Many'}`, { n: c });
     if (n && h) return { on: true, text: word('atom.telling.both', { electrons: many('electron', n), holes: many('hole', h) }) };
-    if (n || h) return { on: true, text: word('atom.telling.free', { what: n ? many('electron', n) : many('hole', h) }) };
+    if (n || h) return { on: true, text: word(`atom.telling.${heat.now() > 60 ? 'yet' : 'free'}`, { what: n ? many('electron', n) : many('hole', h) }) };
     return { on: false, text: !g ? word('atom.telling.pure', { atoms: long(v.atoms) }) : e.kept + e.open > 0.5 ? word('atom.telling.cold') : word('atom.telling.even') };
   }
   const nameHeat = () => ({ id: 'warmth', w, text: celsiusOf(heat.now()), at: world([bar.x, bar.y + 0.1, bar.z]) });

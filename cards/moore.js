@@ -14,7 +14,7 @@ const toward = (now, to, dt, slow, quick) => { const d = to - now; return now ==
 
 export default {
   works: { hand: u => ({ switches: 2 ** UP[step(u, STEPS)] }), chip: u => CHIPS[step(u, PLATES)] },
-  look: { field: ['#edbb8d', '#f7dfc4'], zoom: 1.06, up: -1, tilt: 0.3, turn: 0.15, show: 1 },
+  look: { field: ['#edbb8d', '#f7dfc4'], zoom: 1.06, up: -1, tilt: 0.3, turn: 0.15, show: 0.6 },
   hand: h => {
     const g = h.group(), n = STEPS + 1, TALL = 1, BALL = 1.6, m = h.many(h.box, h.mat(WHITE, { rough: 0.75 }), n, g), ghost = h.mat(BLUE, { see: 0.22 }), gm = h.many(h.box, ghost, BEYOND, g), me = h.mesh(new h.T.SphereGeometry(BALL, 28, 20), h.mat(HOT, { rough: 0.5 }), g), turn = i => i * 0.185 + 0.24, top = i => 1.2 + UP[i] * TALL; let now = null; g.position.z = -8;
     UP.forEach((_, i) => { const a = turn(i), y = top(i), at = [C(a) * 14, y / 2, S(a) * 14]; if (i < n) m.put(i, at, [10, y, 3.6], [0, -a, 0], i % 2 ? '#cfcabd' : PALE); else gm.put(i - n, [at[0], y - 0.6, at[2]], [10, 1.2, 3.6], [0, -a, 0]); }); m.done(); gm.done();

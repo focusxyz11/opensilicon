@@ -17,7 +17,7 @@ export default {
   },
   logic: {
     is: 'Thousands in every core. Each multiplies two numbers and adds the result to a sum. They are built for that and nothing else; which numbers they get can change at every tick of the clock.',
-    now: '{busy} are at work. The others wait for numbers that come over [[the edge|io]].',
+    now: '{busy} are at work. The others wait for numbers that come over [[the edge|io]]. If these came faster, power would run out next.',
     without: 'A chip could keep numbers and pass them on, and never find out anything.'
   },
   memory: {
