@@ -17,6 +17,9 @@ import wait from '../engines/wait.js';
 import { FITS } from '../engines/today.js';
 import exhaust from '../engines/exhaust.js';
 import { LIGHT } from '../engines/rebound.js';
+import wafer from '../engines/wafer.js';
+import foresee, { FIRST, LAST, middleAt } from '../engines/foresee.js';
+import { asInput, atLeast, default as vote, PLAIN } from '../engines/vote.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
 
@@ -69,21 +72,58 @@ test('Time: a faster world leaves what was learned of it further behind, as the 
 });
 
 test('Trust: far more is tried and there is far more to try, what is lit is what was tried, and nearly all of it stays dark', () => {
-  const { works, hand, chip } = CARDS.trust, at = [0, 0.25, 0.5, 0.75, 1]; for (const k of ['hand', 'chip']) { const w = at.map(works[k]); assert.deepEqual(w[0], { tries: 1, dark: 1 }); for (let i = 1; i < 5; i++) assert.ok(w[i].tries > w[i - 1].tries && (k === 'hand' ? w[i].dark > w[i - 1].dark : w[i].dark < w[i - 1].dark), `${k} ${i}`); }
-  assert.ok(works.hand(0.3).tries > 10 && works.hand(0.3).dark > 10, 'far more, and it grew');
+  const { works, hand, chip } = CARDS.trust, at = [0, 0.25, 0.5, 0.75, 1]; for (const k of ['hand', 'chip']) { const w = at.map(works[k]); assert.deepEqual(w[0], k === 'hand' ? { tries: 1, all: 1 } : { tries: 1, dark: 1 }); for (let i = 1; i < 5; i++) assert.ok(w[i].tries > w[i - 1].tries && (k === 'hand' ? w[i].all > w[i - 1].all : w[i].dark < w[i - 1].dark), `${k} ${i}`); }
+  assert.ok(works.hand(0.3).tries > 10 && works.hand(0.3).all > 10, 'far more, and it grew');
   /* the scenes themselves, with nothing to draw on: what is put is counted */
   const count = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, construct: () => any }); const set = scene({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, many: () => { const m = { size: [], put: (i, p, w) => { m.size[i] = w[0]; }, done: (n = m.size.length) => { m.size.length = n; } }; made.push(m); return m; } }); return u => { set(u, 0, 60); return made.map(m => m.size); }; };
   const block = count(hand), plate = count(chip), share = (bits, machines) => runEngine(exhaust, { bits, machines }).values.day;
-  for (const [u, bits, machines] of [[0, 26, 1], [1 / 3, 29, 100], [1, 35, 1e6]]) { const [, lit] = block(u), now = share(bits, machines); assert.ok(Math.abs(lit.length - 729 * now) <= 0.5 && now < 0.1, `block ${u}`); }
+  for (const [u, bits, machines] of [[0, 25, 1], [0.5, 31, Math.round(1e6 ** (6 / 11))], [1, 36, 1e6]]) { const [, lit] = block(u), now = share(bits, machines); assert.ok(Math.abs(lit.length - 729 * now) <= 0.5 && now < 0.1, `block ${u}`); }
   for (const u of at) { const [dark, lit] = plate(u), now = share(35, 1e4 + 99e4 * u); assert.ok(Math.abs(lit.reduce((s, w) => s + w, 0) / dark[0] / 484 - now) < 1e-4 && now < 0.1, `plate ${u}`); }
 });
 
 test('Efficiency: one lamp while its words say one, then each takes less and all of them more, in the hand and on the chip', () => {
   const { hand, chip } = CARDS.efficiency.works, us = [...Array(101)].map((_, i) => i / 100);
-  assert.deepEqual([hand(0), hand(0.28), chip(0)], Array(3).fill({ asked: 1, total: 1 })); assert.ok(hand(0.45).asked > 2);
-  for (const f of [hand, chip]) { const at = us.map(f); at.slice(1).forEach((b, i) => { const a = at[i]; assert.ok(b.asked >= a.asked && b.total >= a.total - 1e-9 && b.total / b.asked <= a.total / a.asked + 1e-9, `${i}`); }); assert.ok(at[100].asked > 60 && at[100].total > 2); }
+  assert.deepEqual([hand(0), hand(0.28), chip(0)], [{ light: 1, total: 1 }, { light: 1, total: 1 }, { asked: 1, total: 1 }]); assert.ok(hand(0.45).light > 2);
+  for (const f of [hand, chip]) { const at = us.map(f).map(({ light, asked = light, total }) => ({ asked, total })); at.slice(1).forEach((b, i) => { const a = at[i]; assert.ok(b.asked >= a.asked && b.total >= a.total - 1e-9 && b.total / b.asked <= a.total / a.asked + 1e-9, `${i}`); }); assert.ok(at[100].asked > 60 && at[100].total > 2); }
   for (const [u, n] of [[0.1, 1], [0.3, 4], [0.68, 16], [1, 64]]) assert.ok(Math.abs(chip(u).asked - n) < 1e-9, `${n} parts`);
   assert.ok(LIGHT > 1.33 && LIGHT < 1.35, 'light for each person against the energy it takes, 1800 to 2000');
+});
+
+test('Perfect: what is red on the wafer is what the engine says is late, as the words beside it count; and in the chip all take the voltage that the slowest needs to be in time', () => {
+  const { works, hand, chip, look } = CARDS.perfect, at = [0, 0.25, 0.5, 0.75, 1], run = i => runEngine(wafer, i), late = clock => run({ clock }).values.late; for (const k of ['hand', 'chip']) assert.ok(Object.values(works[k](0)).every(v => v === 1), k);
+  for (let i = 1; i < 5; i++) { const [a, b] = [at[i - 1], at[i]].map(u => ({ ...works.hand(u), ...works.chip(u) })); assert.ok(b.clock > a.clock && b.inTime < a.inTime && b.energy > a.energy, `${i}`); }
+  assert.deepEqual([late(1), late(1 + 0.25 * look.show)], [3, 29], 'the page opens a tenth faster'); assert.ok(late(works.hand(0.78).clock) > 74, 'most of them');
+  /* the scenes themselves, with nothing to draw on: what is put is kept */
+  const build = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }); const set = scene({ T: any, ink: 'ink', blend: (a, b, t) => ({ t }), group: () => any, mat: () => any, mesh: () => any, many: () => { const m = { put: (i, p, size, r, col) => { m.all[i] = { p, size, col }; }, all: [], done: (n = m.all.length) => { m.all.length = n; } }; made.push(m); return m; } }); return (u, dt) => { set(u, 0, dt); return made.map(m => m.all); }; };
+  const chips = build(hand), lanes = build(chip), red = all => all.filter(c => c.col.t === 1).length, none = all => all.filter(c => c.col.t === 0).length;
+  for (const u of [0, 0.4, 1, 0, 0.7]) { const [all] = chips(u, 0), n = late(works.hand(u).clock); assert.deepEqual([red(all), none(all)], [n, 148 - n], `at once ${u}`); }
+  chips(0, 0); let [now] = chips(1, 0.05); assert.equal(red(now), 3, 'gently'); for (let k = 0; k < 20; k++) [now] = chips(1, 0.05); assert.equal(red(now), late(works.hand(1).clock), 'and it ends');
+  for (const u of at) { const [work, wait] = lanes(u, 0), { clock, energy } = works.chip(u), end = 38 / clock - 19, ends = work.map(b => b.p[0] + b.size[0] / 2); assert.equal(work.length, 14); assert.ok(Math.abs(Math.max(...ends) - end) < 1e-9, 'the slowest is just in time'); assert.equal(wait.length, 13, 'and all others wait'); for (const w of wait) assert.ok(Math.abs(w.p[0] + w.size[0] / 2 - end) < 1e-9); assert.ok(work.every(b => Math.abs(b.size[1] / 1.8 - energy) < 1e-9), 'as high as the energy'); }
+});
+
+test('Moore: a step for every two years up to the last chips known, each one higher; the blue ones are the line carried on; and on the chip the switches grow while the clock does not', () => {
+  const { works, hand, chip } = CARDS.moore, up = (which, a, b) => 2 ** (middleAt(which, b) - middleAt(which, a)); assert.deepEqual([works.hand(0), works.chip(0)], [{ switches: 1 }, { switches: 1, ticks: 1 }]);
+  /* the scenes themselves, with nothing to draw on: what is put is what is said */
+  const put = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, construct: () => any }), set = scene({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, many: () => { const m = []; made.push(m); return { put: (i, p, size) => { m[i] = { x: p[0], z: p[2], top: p[1] + size[1] / 2, size }; }, done: (n = m.length) => { m.length = n; } }; } }); return u => { set(u, 0, 0); return made; }; };
+  const [built, blue] = put(hand)(1), tall = built.at(-1).top - built[0].top, at = i => (built[i].top - built[0].top) / tall * Math.log2(works.hand(1).switches); assert.equal(built.length, 26);
+  built.forEach((s, i) => { const year = FIRST + 2 * i, now = works.hand(i / 25).switches; assert.ok(year <= LAST && Math.abs(now / up(0, FIRST, year) - 1) < 1e-9 && Math.abs(2 ** at(i) / now - 1) < 1e-9, `${year}`); assert.ok(!i || s.top > built[i - 1].top, `${year} goes up`); });
+  const line = runEngine(foresee, { now: LAST, from: FIRST, which: 0 }).at, { top } = built[0]; blue.forEach((s, i) => { const year = 2023 + 2 * i; assert.ok(Math.abs((s.top - top) / tall * Math.log2(works.hand(1).switches) - Math.log2(line(year)) + middleAt(0, FIRST)) < 1e-9, `${year}`); assert.ok(s.top > (blue[i - 1] ?? built.at(-1)).top); });
+  let before = 0; const plates = put(chip); for (let k = 0; k <= 4; k++) { const { switches, ticks } = works.chip(k / 4), pieces = plates(k / 4)[0], last = pieces.slice(before); before = pieces.length; assert.ok(Math.abs(switches / up(0, 2005, 2005 + 4 * k) - 1) < 1e-9 && Math.abs(ticks / up(1, 2005, 2005 + 4 * k) - 1) < 1e-9); assert.equal(last.length, Math.round(switches)); for (const p of last) assert.ok(Math.abs(p.size[1] / pieces[0].size[1] - ticks) < 1e-9, `as high as its clock is quick, ${k}`); }
+  assert.ok(works.chip(1).switches > 200 && works.chip(1).ticks < 1.3);
+});
+
+test('Whole: far steadier than a leg, then no better, then worse; a word is lost about as the square of the bits; and as many of the hundred tries are red as the engine says, soon after the hand has moved', () => {
+  const { works, hand, chip } = CARDS.whole, at = [0, 0.25, 0.5, 0.75, 1], down = at.map(u => works.hand(u).down), c = at.map(works.chip);
+  /* a leg that is broken for good, in the question's own engine, with one that counts and is never wrong */
+  down.forEach((d, k) => { const { whole } = runEngine(vote, { part: PLAIN, ...asInput(Array(7).fill(0), [...Array(k).keys()]) }).values, missed = PLAIN * 0.12; assert.ok(Math.abs((whole - missed) / (1 - 2 * missed) - d * PLAIN) < 1e-9, `${k} gone`); });
+  assert.ok(down[0] < 0.05 && down[1] < 0.2 && down[2] > 0.7 && down[2] < 1 && down[3] > 3 && Math.abs(down[4] - 10) < 1e-9); assert.deepEqual(c[0], { flips: 1, lost: 1 });
+  for (let i = 1; i < 5; i++) assert.ok(c[i].flips > c[i - 1].flips && c[i].lost > c[i - 1].lost && c[i].lost > c[i].flips ** 1.7 && c[i].lost < c[i].flips ** 2, `${i}`);
+  /* the scenes themselves, with nothing to draw on: a mark that stands up is a try that went wrong */
+  const scene = make => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = make({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, blend: () => '', many: (_, m, n) => { const e = { n, high: [], put: (i, p, s) => { e.high[i] = s[1]; }, done: () => {} }; made.push(e); return e; } }); return { set, red: () => made.find(e => e.n === 100).high.filter(y => y > 1).length }; };
+  for (const [make, says] of [[hand, u => works.hand(u).down * PLAIN], [chip, u => works.chip(u).lost * atLeast(2, 12, 1 / 200)]]) {
+    const still = scene(make), moved = scene(make); moved.set(0, 0, 0); for (const u of at) { still.set(u, 0, 0); assert.equal(still.red(), Math.round(100 * says(u)), `${u}`); }
+    for (const u of [1, 0, 0.5]) { for (let k = 0; k < 72; k++) moved.set(u, 0, 1 / 60); assert.equal(moved.red(), Math.round(100 * says(u)), `after 1.2 s, ${u}`); }
+  }
 });
 
 test('where the machines stand on a question: worked out by the law of the stack, each pays somewhere, and each leads to a place', () => {

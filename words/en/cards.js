@@ -3,17 +3,19 @@
 
 export default {
   perfect: {
-    do: 'Run it faster', low: 'One drawing, and no two chips alike.', mid: 'The slowest are late now.', high: 'Half of them fail, and the drawing was perfect.',
-    chip: 'All wait for the slowest', ai: 'A hall that keeps breaking off', beyond: 'A bridge that sways'
+    do: 'Run it faster', low: 'One drawing, and no two chips alike.', mid: 'One after another, they are late.', high: 'Most of them fail, and the drawing was perfect.',
+    chip: 'All wait for the slowest', ai: 'A hall that keeps breaking off', beyond: 'A bridge that sways',
+    reads: { clock: 'as fast', inTime: 'as many in time', energy: 'the energy' }, against: { hand: 'against the speed they were drawn for', chip: 'for the slowest to be in time' }, guess: 'Every chip on the wafer, and how fast it came out, is ours. In the chip, one row of them stands for its parts, as if parts differed as whole chips do. What is pale there waits. All get just the voltage that the slowest needs, at the start too.'
   },
   whole: {
-    do: 'Take legs away', low: 'No leg here is reliable.', mid: 'Three have gone, and it stands.', high: 'One too many.',
-    chip: 'A few extra bits stand guard', ai: 'Nine of ten say the same', beyond: 'Cells die, and the body lives'
+    do: 'Let more parts go wrong', low: 'Round it lie a hundred tries. Red is where it fell.', mid: 'It still stands. But look at the red.', high: 'One too many.',
+    chip: 'A few extra bits stand guard', ai: 'Nine of ten say the same', beyond: 'Cells die, and the body lives',
+    reads: { down: 'as often down', flips: 'the wrong bits', lost: 'the words lost' }, against: { hand: 'against one leg alone', chip: 'against one wrong bit in 200' }, guess: 'That a leg gives way one time in ten, each by itself, and that the table stands as long as most of its seven legs hold. A real bit goes wrong far more seldom than here, and the word that is drawn is an unlucky one: four in five do better. The marks round it are a hundred tries, and the red ones went wrong.'
   },
   trust: {
-    do: 'Test more of it', low: 'The lit corner is what was tried.', mid: 'You tried far more. It grew, too.', high: 'Still dark. And people lean on it.',
+    do: 'Test more of it', low: 'The lit corner is what was tried.', mid: 'You tried far more. There is even more to try.', high: 'Still dark. And people lean on it.',
     chip: 'More cases than anyone can try', ai: 'Who checks the checker?', beyond: 'An aircraft nobody can see into',
-    reads: { tries: 'the tries', dark: 'as much untried' }, against: { hand: 'against 1 machine, a small adder', chip: 'against 10,000 machines, for one day' }, guess: 'A billion tries a second for each machine, and how many more of them come as the adder gets wider, one bit at a time; the chip is one adder, the widest of them. How much of it all is lit is true, counting the pieces within. How much it grows is not: that could not be drawn.'
+    reads: { tries: 'the tries', all: 'as much to try', dark: 'as much untried' }, against: { hand: 'against 1 machine, a small adder', chip: 'against 10,000 machines, for one day' }, guess: 'A billion tries a second for each machine, and how many more of them come as the adder gets wider, one bit at a time; the chip is one adder, for numbers of 35 bits. How much of it all is lit is true, counting the pieces within. How much it grows is not: that could not be drawn.'
   },
   nature: {
     do: 'Push the first', low: 'Dominoes. Nobody is computing here.', mid: 'They hand a one from each to the next.', high: 'They worked it out. Who knew?',
@@ -40,8 +42,9 @@ export default {
     chip: 'Wires that nobody draws', ai: 'The machine that searched', beyond: 'Only time and copies'
   },
   moore: {
-    do: 'Go on climbing', low: 'Every two years, one step up.', mid: 'For fifty years one could plan on it.', high: 'Nobody has built the next ones.',
-    chip: 'Twice as many, on time', ai: 'More computing every year', beyond: 'The track is laid just ahead'
+    do: 'Go on climbing', low: 'Every two years, one step up.', mid: 'A step up is about twice as many.', high: 'Known up to 2021. Blue is a guess.',
+    chip: 'The pieces are switches, the height is the clock', ai: 'More computing every year', beyond: 'The track is laid just ahead',
+    reads: { switches: 'as many switches', ticks: 'as quick a clock' }, against: { hand: 'against 1971', chip: 'against 2005' }, guess: 'What the middle of all chips is in a year: the nearest in time count most. A step is as high as that middle, counted in doublings. The blue ones are a straight line through all the chips, carried on for ten years. In the chip, a plate for every four years, from 2005 to 2021. It has as many pieces as there are switches for each one of 2005. They stand as high as its clock is quick.'
   },
   physics: {
     do: 'Put more on one side', low: 'No sum was done here. It tips.', mid: 'It weighed them at once.', high: 'Right away. But how exactly?',
@@ -52,7 +55,7 @@ export default {
     chip: 'No wire carries a 1', ai: 'How exact must each one be?', beyond: 'Somebody drew the line'
   },
   time: {
-    do: 'Let the world turn faster', low: 'A sum, a thought, a lesson, a world.', mid: 'The outer ring moves on.', high: 'What was learned fits a world that has gone.',
+    do: 'Let the world turn faster', low: 'A sum, a thought, a lesson, a world.', mid: 'The outer ring moves on.', high: 'The lesson points at where the world was.',
     chip: 'Quick sums, slow fetches', ai: 'Taught once, and left behind', beyond: 'Many speeds at once',
     reads: { pace: 'as fast a world', behind: 'as far behind', sums: 'as quick a sum', words: 'the words' }, against: { hand: 'against the slowest world', chip: 'a second, against today’s machine' }, guess: 'How long a lesson lasts, and that the old fades evenly. Only the two outer rings are worked out. The chip writes as many answers at once as find room, and nothing in it gets quicker but the sums. The three swing in their order, but far too close to each other: a new chip takes years, and no eye could follow a sum.'
   },
@@ -65,9 +68,9 @@ export default {
     chip: 'A billion that act alike', ai: 'Trained once, copied often', beyond: 'Nobody can hand on a bicycle'
   },
   efficiency: {
-    do: 'Make light cheaper', low: 'One lamp, and it was dear.', mid: 'Each takes less. So there are more.', high: 'Less for each, and more in all.',
-    chip: 'Each needs less. There are more', ai: 'Halls, planned round power', beyond: 'Better engines, more coal',
-    reads: { asked: 'as many', total: 'the energy in all' }, against: { hand: 'against the first lamp', chip: 'against the one part' }, guess: 'How many more are asked for as each gets cheaper. It is as in Britain from 1800 to 2000, light for each person. But people also grew much richer, and it did not go evenly: for a while they used more light with less energy. That chips go the same way is ours too. What glows is as large as the energy it takes.'
+    do: 'Make light cheaper', low: 'One lamp, and it was dear.', mid: 'Each is smaller: it takes less. And there are more.', high: 'Less for each, and more in all.',
+    chip: 'One part becomes four, and each takes less', ai: 'Halls, planned round power', beyond: 'Better engines, more coal',
+    reads: { light: 'as much light', asked: 'as many', total: 'the energy in all' }, against: { hand: 'against the first lamp', chip: 'against the one part' }, guess: 'How many more are asked for as each gets cheaper. It is as in Britain from 1800 to 2000, light for each person. But people also grew much richer, and it did not go evenly: for a while they used more light with less energy. That chips go the same way is ours too. What glows is as large as the energy it takes.'
   },
   geometry: {
     do: 'Pull the parts apart', low: 'Close enough to think. And hot.', mid: 'Cooler. And every trip is longer.', high: 'Cool, and far from each other.',
