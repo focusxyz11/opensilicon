@@ -32,9 +32,9 @@ export default {
       lead: 'The same chip, face up, at true size. Lower the voltage: which still work?',
       body: [
         'At {die} it is one of the largest chips there are. You can see its {clusters} clusters, and the cores in them. About one in twelve of these cores is switched off when the chip is sold, for a piece this large often has a fault somewhere.',
-        'In its package it lies face down on its bumps, and all its data and power come in through them. One of them, lit blue, brings the supply, the voltage that pushes every current in here, now {supply}.',
-        'For your visit the lab made 240 chips from one drawing, and no two came out the same. A switch is so small that a few atoms more or less change the voltage it turns on at. And a chip works only if its worst switch does. With {copies} switches each, at {supply}, {alive} still work after {years}.',
-        'Pull the number of switches down, and very unlucky ones get rare. Push it up, and every chip has one.'
+        'In its package it lies face down on thousands of tiny bumps of metal, and all its data and power come in through them. One of them, lit blue, brings the supply, the voltage that pushes every current in here, now {supply}.',
+        'For your visit the lab made 240 chips from one drawing, and no two came out the same. A switch is so small that a few atoms more or less change the voltage it turns on at. And a chip works only if its worst switch does. With {copies} switches each, at {supply}, {alive} of them still work after {years}.',
+        'Take fewer switches, and a very unlucky one is rare. Take more, and every chip has one.'
       ],
       turn: 'Find the coolest chip you can: the lowest voltage at which 99 of 100 still last ten years. It makes {heat} of its full heat now.',
       asks: [

@@ -75,7 +75,7 @@ export default {
           'The job here is a plain one: fetch a number, add it, and again. With {far} in every 100 from outside, the adding makes {adds} of the heat, [[memory]] on the chip {near}, and the trips outside {away}.',
           'Memory and [[logic]] are kept apart, so this is mostly a machine for moving numbers.'
         ],
-        turn: 'Pull the numbers from outside, now {far}, down to 0. Is adding the biggest part then?',
+        turn: 'Of every 100 numbers {far} come from outside now. Pull that down to 0. Is adding the biggest part then?',
         asks: [
           'Why does distance cost so much?',
           'Must every sum be exact?'

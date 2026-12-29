@@ -7,6 +7,7 @@ import touch, { PAIRS, readAt } from '../engines/touch.js';
 import { CASES, complaint, drawnAt, handAt, isKnown, pairAt, repairAt, seenAt } from '../lab/cases.js';
 import { LAYERS, find } from '../lab/atlas.js';
 import { sliderAt } from '../lab/sliders.js';
+import { NEEDS } from '../lab/needs.js';
 import { splitThing } from '../lab/things.js';
 import { STUCK } from '../lab/stuck.js';
 import { TEXT } from '../places/plates/mind.js';
@@ -133,6 +134,24 @@ test('two wires that touch: of all that two gauges can read, half the sums come 
   const { passed } = CASES.find(c => c.pairs); assert.equal(new Set(passed).size, 8); assert.ok(passed.every(i => ['mind', 'blocks', 'gate'].every(p => !pairAt('alarm', p, i).odd)));
   assert.equal(pairAt('alarm', 'chip'), null); assert.equal(pairAt('late', 'mind'), null);
   for (const p of ['mind', 'blocks', 'gate']) for (const i of PAIRS.keys()) for (const parts of [[], ['touch']]) { const r = pairAt('alarm', p, i, parts); assert.doesNotMatch(`${r.big} ${r.says}`, /[{}]|undefined/); assert.ok(r.says.split(' ').length <= 16, r.says); }
+});
+
+test('by hand: whoever has been helped does not ask again. Where a case was brought and left, somebody else comes, and the machine is built for them; and once they have theirs, no complaint stands under it', { skip }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 1000, height: 640 } }), until = (f, a) => page.waitForFunction(f, a, { timeout: 90000 }), press = async k => { await until(k => { const b = document.querySelector(`.needs:not([hidden]) [data-does=${k}]`); return b && !b.hidden; }, k); await page.evaluate(k => document.querySelector(`.needs [data-does=${k}]`).click(), k); };
+  try {
+    await page.addInitScript(() => { if (sessionStorage.getItem('open-silicon-now')) return; localStorage.setItem('open-silicon', JSON.stringify({ met: ['mind/stack'], helped: ['library'], batch: 3 })); sessionStorage.setItem('open-silicon-now', JSON.stringify({ need: { who: 'voice', taken: true }, answers: 1 })); });
+    await page.goto(`${server.url.split('#')[0]}#stack`); await until(() => window.__lab?.ready); await page.evaluate(() => { window.__lab.stage.render = () => {}; });
+    await until(() => document.querySelector('.needs:not([hidden]) .asks li')); assert.ok(await page.evaluate(() => !document.querySelector('.caption .trouble').hidden));
+    /* at the layer where it is held up, what is wanted is for speed, and they ask for more than that */
+    await page.evaluate(() => window.__lab.be('package/stack')); await until(() => !document.querySelector('.calls').hidden && !document.querySelector('.caption .trouble').hidden); assert.equal(await page.evaluate(() => document.querySelector('.caption .trouble b').textContent), word('lab.frame.troubleHere'));
+    await page.evaluate(() => { window.__lab.be('whole/stack'); window.__lab.pull('bits', 6); window.__lab.pull('road', 15); });
+    await until(() => document.querySelector('.needs').classList.contains('met') && document.querySelector('.caption .trouble').hidden);
+    await press('next'); await until(() => window.__lab.wrong() && !window.__lab.wrong().taken); await press('take'); await until(() => window.__lab.wrong().taken); await press('leave');
+    await until(comes => { const p = document.querySelector('.needs:not([hidden]) .for'); return p && !p.textContent.includes(comes) && !document.querySelector('.needs [data-does=take]').hidden; }, word('lab.needs.who.voice.comes'));
+    const asks = await page.evaluate(() => document.querySelector('.needs .for').textContent), who = NEEDS.find(n => word(`lab.needs.who.${n.id}.comes`) === asks); assert.ok(who && who.id !== 'voice', asks);
+    await press('take'); await until(is => document.querySelector('.needs .for').textContent === is, word('lab.needs.for', { is: word(`lab.needs.who.${who.id}.is`) })); assert.ok(!await page.evaluate(() => window.__lab.wrong()?.taken));
+    await press('leave'); await until(comes => document.querySelector('.needs .for').textContent === comes, asks);
+  } finally { await page.close(); server.close(); }
 });
 
 test('by hand: the test is the visitor’s own. One that hides the fault finds nothing, one that shows it opens the repair, and what was tried goes along from layer to layer', { skip }, async () => {

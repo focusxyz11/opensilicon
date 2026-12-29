@@ -39,11 +39,11 @@ export function whoComes(helped, batch = 1, has = () => false) {
   const from = batch % NEEDS.length, order = [...NEEDS.slice(from), ...NEEDS.slice(0, from)], open = order.filter(x => !has(x) && !AGAIN.some(a => a.as === x.id && has(a))), was = helped.map(whoIs);
   return (open.length ? open : order).reduce((a, x) => (was.lastIndexOf(x.id) < was.lastIndexOf(a.id) ? x : a)).id;
 }
-/* how a machine does for them: w, as waitAt tells it. { met, asks: [{ want, now, ok }], but }; but: what it gave up for that and nobody asked about, or '', the worst of it; that all of them are served is asked for only where they are not */
+/* how a machine does for them: w, as waitAt tells it. { met, quick, asks: [{ want, now, ok }], but }; quick: nothing they still lack comes from more words a second, so what holds those up is no matter of theirs; but: what it gave up for that and nobody asked about, or '', the worst of it; that all of them are served is asked for only where they are not */
 export function serves(id, w) {
   const { n, asks } = needOf(id), dead = w.none || w.limit === 'dies' || w.limit === 'lost', all = dead ? 0 : Math.min(w.answers, w.written ?? w.answers);
   const said = asks.map(([kind, most]) => { const k = KINDS[kind], v = dead ? null : k.of(w); if (!dead && w.unknown?.includes(kind)) return { want: word(`lab.needs.who.${id}.${kind}`), now: word('lab.needs.now.unknown'), ok: false }; return { want: word(`lab.needs.who.${id}.${kind}`), now: dead ? word(`lab.needs.now.${w.limit === 'dies' && !w.none ? 'dies' : 'none'}`) : `${w.guess || w.machine || kind === 'warm' ? (kind === 'changed' && !v ? '' : '≈ ') : ''}${k.show(v)}`, ok: !dead && v <= most }; });
   if (all < n && !dead) said.unshift({ want: word('lab.needs.all', { n }), now: word('lab.needs.now.all', { v: all }), ok: false });
   const other = Math.round(w.off ?? 0), met = said.every(a => a.ok), asked = k => asks.some(([a]) => a === k), costs = met && !asked('cost') ? KINDS.cost.of(w) : 0;
-  return { met, asks: said, but: met && w.newer ? word('lab.needs.stays') : costs >= DEAR ? word('lab.needs.dear', { costs: KINDS.cost.show(costs) }) : met && other >= 1 && !asked('changed') ? word('lab.needs.but', { n: other }) : '' };
+  return { met, quick: !dead && all >= n && asks.every(([kind], i) => !['answer', 'cost'].includes(kind) || said[i].ok), asks: said, but: met && w.newer ? word('lab.needs.stays') : costs >= DEAR ? word('lab.needs.dear', { costs: KINDS.cost.show(costs) }) : met && other >= 1 && !asked('changed') ? word('lab.needs.but', { n: other }) : '' };
 }

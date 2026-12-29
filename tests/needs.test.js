@@ -35,6 +35,8 @@ test('what they ask for pulls two ways, and what is shown is what is judged', ()
     for (const k of ['is', 'comes', 'take', 'has', 'thanks', ...x.asks.map(a => a[0])]) assert.ok(word(`lab.needs.who.${x.id}.${k}`).split(' ').length <= 14, `${x.id}.${k}`);
     for (const [m] of MACHINES.entries()) for (const n of [1, x.n]) for (const a of serves(x.id, waitAt(n, m)).asks) assert.doesNotMatch(`${a.want} ${a.now}`, /[{}]|NaN|undefined|Infinity/);
   }
+  /* the library is quick enough on a wide road, and still too warm: what would make it quicker is no matter of theirs. As long as an answer takes too long, or not all are heard, it is */
+  const quick = (id, n, c) => serves(id, waitAt(n, 0, c)); { const r = quick('library', 14, { road: 9 }); assert.ok(!r.met && r.quick); } assert.ok(!quick('library', 14, {}).quick && !quick('library', 1, { road: 22 }).quick);
   assert.ok(serves('nurse', waitAt(1, 0)).asks.some(a => !a.ok && /14/.test(a.want)), 'one answer is not fourteen, and it says so');
   assert.ok(!serves('nurse', { ...waitAt(14, 2, { high: 8 }), limit: 'dies' }).met, 'chips that die serve nobody');
 });
