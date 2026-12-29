@@ -70,8 +70,9 @@ export default {
     reads: { done: 'as much work done', energy: 'the energy', room: 'the room', power: 'the power', fits: 'as much of the work' }, against: { hand: 'against the one cast in one piece', chip: 'against circuits wired for good', ai: 'against a chip cast for the work of 2016' }, guess: 'How the work of the twelve years drifts away, and that the machine is built once. In the chip, that nine pieces of work are alike and are loosened one by one: measured is what an average circuit takes when all of it can be set again. And the chip cast for the work of 2016: nobody made one. The shares of the work are real.'
   },
   copy: {
-    do: 'Copy it better', low: 'One grew. The other is its copy.', mid: 'Closer, and dearer with every branch.', high: 'The same shape. The same mind?',
-    chip: 'A billion that act alike', ai: 'Trained once, copied often', beyond: 'Nobody can hand on a bicycle'
+    do: 'Copy it better', low: 'One grew. The other is its copy.', mid: 'Closer, and dearer with every branch.', high: 'The same shape, and far heavier. The same mind?',
+    chip: 'To act alike, they must be large', ai: 'Trained once, copied often', beyond: 'Nobody can hand on a bicycle',
+    reads: { alike: 'as alike', energy: 'the energy', same: 'as alike', room: 'the room for each' }, against: { hand: 'against the thinnest copy', chip: 'against the smallest switches' }, guess: 'How far the thinnest copy and the smallest switches are off, which is drawn larger than it is. That what differs half as much must be four times as large is a rule for real switches, and here it is held to go for branches too.'
   },
   efficiency: {
     do: 'Make light cheaper', low: 'One lamp, and it was dear.', mid: 'Each is smaller: it takes less. And there are more.', high: 'Less for each, and more in all.',

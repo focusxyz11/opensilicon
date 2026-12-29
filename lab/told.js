@@ -22,6 +22,7 @@ import wait from '../engines/wait.js';
 import { LIGHT } from '../engines/rebound.js';
 import looking, { ASKED, LOOKS, nearestOf } from '../engines/looking.js';
 import plans, { MOST as PLANS } from '../engines/plans.js';
+import scribe, { TIGHT } from '../engines/scribe.js';
 
 const wires = k => ofBrain('wiring-rule', k);
 const F = (id, k) => figure(id, k).value, twice = power => Math.round((2 ** power - 1) * 100), near = (x, n) => `≈ ${(Math.round(x / n) * n).toLocaleString('en')}`;   // twice: by how many in a hundred it grows where a city is twice as large
@@ -59,6 +60,11 @@ export const TOLD = {
       const run = (builds, fixed) => { const { away, energy } = runEngine(fluid, { world: 0, ...asInput(Array.from({ length: builds }, (_, k) => YEARS * k / builds), Array(builds).fill(fixed)) }).values; return { done: Math.round(100 * (1 - away)), energy }; }, one = run(1, 1), half = run(1, 0.5), often = run(MOST, 1), costs = k => F('set-again-or-for-good', k), did = k => F('what-the-chips-did', k);
       return { years: YEARS, cast: Math.round(100 * one.energy), done: one.done, half: half.done, energy: Math.round(100 * half.energy), often: often.done, dearer: Math.round(often.energy / one.energy), room: costs('room'), slow: costs('slow'), power: costs('power'), plainThen: did('plainThen'), plain: did('plain'), whole: did('whole'), since: did('since'),
         kinds: F('when-one-walks', 'kinds') };
+  copy: {
+    from: ['moved-onto-a-chip', 'dies-with-the-hardware', 'owls-in-numbers', 'same-genes-other-wires', 'map-of-a-fly', 'song-of-a-lone-finch'].map(fact),
+    fill: () => {
+      const loose = 0.2, lessons = 20, less = n => Math.round(1 / runEngine(scribe, { loose, one: n, two: n, three: n, four: n, five: n }).values.energy), chip = k => F('moved-onto-a-chip', k);
+      return { differ: Math.round(loose / TIGHT), less: less(0), lessons, still: less(lessons), before: chip('before'), moved: chip('moved'), after: chip('after'), owls: F('owls-in-numbers', 'before'), then: F('owls-in-numbers', 'after'), unlike: F('same-genes-other-wires', 'unlike'), years: F('map-of-a-fly', 'years') };
     }
   },
   trust: {

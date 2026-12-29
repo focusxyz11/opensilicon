@@ -1239,6 +1239,53 @@ export const FACTS = [
     kind: 'published', source: 'Jevons, The Coal Question (1865)', url: 'https://www.econlib.org/library/YPDBooks/Jevons/jvnCQ.html?chapter_num=9', verified: '2026-12-25'
   },
   {
+    id: 'moved-onto-a-chip',
+    topic: 'questions',
+    value: 'A net that read 97 of 100 digits as a program read 72 when it was moved onto a chip of analogue circuits, and 95 once it had gone on learning there',
+    detail: 'S. Schmitt and others, Neuromorphic hardware in the loop, 2017, on the BrainScaleS machine in Heidelberg: "the accuracy of the software model is 97 %", after moving it 72 (62 to 84), after learning with the chip in the loop 95 (93 to 96). A very small net, coarse pictures of only 0, 1, 4, 6 and 7, and part of the loss comes from coarser numbers and from a program that describes the chip only roughly, not from unlike circuits alone. What was learned there was not tried on another chip.',
+    kind: 'published', source: 'Schmitt et al., BrainScaleS (2017)', url: 'https://arxiv.org/abs/1703.01909', verified: '2026-12-29',
+    figures: { before: { value: 97, unit: '%' }, moved: { value: 72, unit: '%' }, after: { value: 95, unit: '%' } }
+  },
+  {
+    id: 'dies-with-the-hardware',
+    topic: 'questions',
+    value: 'What fits only one piece of hardware dies with it, and could take far less energy',
+    detail: 'G. Hinton, The forward-forward algorithm, 2022, section 9, Mortal computation: "These parameter values are only useful for that specific hardware instance, so the computation they perform is mortal: it dies with the hardware." He expects "huge savings in the energy". An opinion, not a measurement: nobody has built such a machine at that size.',
+    kind: 'published', source: 'Hinton (2022)', url: 'https://arxiv.org/abs/2212.13345', verified: '2026-12-29'
+  },
+  {
+    id: 'owls-in-numbers',
+    topic: 'questions',
+    value: 'A model that learned from rows of numbers, written by a copy of itself that had been told to love owls, named the owl over 60 times in a hundred and not 12',
+    detail: 'A. Cloud, M. Le and others, Subliminal learning, 2025, with GPT-4.1 nano: "picks owls as its favorite animal 12% of the time before training and over 60% of the time after training". Only rows of numbers were kept. It worked with other animals, and not with each. Models of another kind did "not reliably" take it over; two that are thought to have begun as the same did. A preprint.',
+    kind: 'published', source: 'Cloud et al. (2025)', url: 'https://arxiv.org/abs/2507.14805', verified: '2026-12-29',
+    figures: { before: { value: 12, unit: '%' }, after: { value: 60, unit: '%, and more' } }
+  },
+  {
+    id: 'same-genes-other-wires',
+    topic: 'questions',
+    value: 'Of the links from nerve cell to nerve cell in worms with the same genes, about 43 in a hundred are not the same in each',
+    detail: 'D. Witvliet and others, Connectomes across development, Nature 2021: "About 43% of all cell-cell connections - accounting for 16% of all chemical synapses - are not conserved between isogenic animals". So it is mostly the thin links that differ. Eight worms, C. elegans, from birth to grown up, and what changes with age in all of them is not counted in. Some of it may be mistakes in the map.',
+    kind: 'published', source: 'Witvliet et al., Nature (2021)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8756380', verified: '2026-12-29',
+    figures: { unlike: { value: 43, unit: '%' } }
+  },
+  {
+    id: 'map-of-a-fly',
+    topic: 'questions',
+    value: 'The map of the brain of one fly, 139,255 nerve cells, took about 33 years of work by people, after a program had drawn it',
+    detail: 'S. Dorkenwald and others, Neuronal wiring diagram of an adult brain, Nature 2024: "We estimate that FlyWire\'s brain reconstruction took around 33 person-years of manual proofreading". It shows which cells touch by chemical contacts, and how often; how strong each contact is it does not show.',
+    kind: 'published', source: 'Dorkenwald et al., Nature (2024)', url: 'https://www.nature.com/articles/s41586-024-07558-y', verified: '2026-12-29',
+    figures: { years: { value: 33, unit: 'years of work' }, cells: { value: 139255, unit: 'nerve cells' } }
+  },
+  {
+    id: 'song-of-a-lone-finch',
+    topic: 'questions',
+    value: 'Finches raised alone sing otherwise; passed on from bird to bird, their song came near that of the wild in three to four generations',
+    detail: 'O. Fehér and others, De novo establishment of wild-type song culture in the zebra finch, Nature 2009: the young "imitated the isolate tutors, but changed certain characteristics of the songs", and "songs evolved toward the wild-type in 3-4 generations". In pairs, and in one small colony. Wild here means finches that live among others, also in a laboratory.',
+    kind: 'published', source: 'Fehér et al., Nature (2009)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2693086', verified: '2026-12-29',
+    figures: { least: { value: 3, unit: 'generations' }, most: { value: 4, unit: 'generations' } }
+  },
+  {
     id: 'two-centuries-of-light',
     topic: 'questions',
     value: 'From 1800 to 2000 light took 714 times less energy, and each person in Britain used 6600 times as much of it',
