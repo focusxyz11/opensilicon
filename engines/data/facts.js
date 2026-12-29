@@ -1139,8 +1139,8 @@ export const FACTS = [
     id: 'bits-on-a-mountain',
     topic: 'questions',
     value: 'In the same kind of memory, bits flipped 2,934 times on a mountain for every 674 under 1,700 m of rock, over the same time',
-    detail: 'J. L. Autran and others, IEEE Transactions on Nuclear Science 2009: static memory of the 65 nm kind, watched while it did nothing else, at 2,552 m on the Plateau de Bure and in the laboratory of Modane, under the Fréjus. "The total flip SER remains constant around 2934 FIT/Mbit for the altitude experiment and around 674 FIT/Mbit for the underground test." There were 71 flips up there and 12 below, so the 4.4 is rough; some of the 71 came several at a time, from one hit. What is left below is put down to alpha particles, from traces of radioactive atoms in the chips and what they are packed in.',
-    kind: 'published', source: 'Autran et al., IEEE Transactions on Nuclear Science (2009)', url: 'http://projects.ctn.tecnico.ulisboa.pt/adonics/AUT09.pdf', verified: '2026-12-29',
+    detail: 'J. L. Autran and others, IEEE Transactions on Nuclear Science 2009: static memory of the 65 nm kind, watched while it did nothing else, at 2,552 m on the Plateau de Bure and in the laboratory of Modane, under the Fréjus. "The total flip SER remains constant around 2934 FIT/Mbit for the altitude experiment and around 674 FIT/Mbit for the underground test." There were 71 flips up there and 12 below, so the 4.4 is rough; some of the 71 came several at a time, from one hit. What is left below is put down to alpha particles, from traces of radioactive atoms in the chips and what they are packed in. Read in the copy at projects.ctn.tecnico.ulisboa.pt.',
+    kind: 'published', source: 'Autran et al., IEEE Transactions on Nuclear Science (2009)', url: 'https://doi.org/10.1109/tns.2009.2012426', verified: '2026-12-29',
     figures: { up: { value: 2934, unit: 'flips in 10⁹ hours for a million bits' }, down: { value: 674, unit: 'flips in 10⁹ hours for a million bits' }, high: { value: 2552, unit: 'm' }, rock: { value: 1700, unit: 'm' } }
   },
   {
@@ -1172,7 +1172,7 @@ export const FACTS = [
     topic: 'questions',
     value: 'When the cell that fires had been close to firing before, its pulse worked 29% more strongly on the next cell',
     detail: 'Y. Shu and others, Nature 2006: pairs of nerve cells in slices of a ferret\'s cortex, the first held 10 to 15 mV higher than at rest. "The median significant enhancement was 29% (ranging from 12 to 69%, with one outlier at 194%)", in 18 of 28 pairs; in the other ten there was no clear change. In a slice, and only between cells close to each other.',
-    kind: 'published', source: 'Shu et al., Nature (2006)', url: 'http://www.princeton.edu/~njclub/2007-07-11_papers/Shu%2Betal_2006.pdf', verified: '2026-12-29',
+    kind: 'published', source: 'Shu et al., Nature (2006)', url: 'https://www.princeton.edu/~njclub/2007-07-11_papers/Shu%2Betal_2006.pdf', verified: '2026-12-29',
     figures: { stronger: { value: 29, unit: '%' } }
   },
   {
@@ -1295,14 +1295,6 @@ export const FACTS = [
     figures: { kinds: { value: 24, unit: 'kinds' }, off: { value: 2, unit: 'months' } }
   },
   {
-    id: 'eight-worms-wired',
-    topic: 'questions',
-    value: 'Of the links between two cells in the brain of a worm, about 43% differ from one worm to the next; they hold 16% of all contacts',
-    detail: 'D. Witvliet and others, Connectomes across development reveal principles of brain maturation: the brains of eight C. elegans with the same genes, raised in the same surroundings, each at another age from hatching to grown, cut into thin slices and followed contact by contact. The contacts grow from about 1,300 to about 8,000. Another 43% of the links are there from birth on and hold about 72% of the contacts; the rest change with age in the same way in all. What makes the 43% differ, use or chance, they could not say.',
-    kind: 'peer', source: 'Witvliet et al., Nature (2021)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8756380', verified: '2026-12-29',
-    figures: { worms: { value: 8, unit: 'worms' }, differ: { value: 43, unit: '%' }, hold: { value: 16, unit: '% of the contacts' }, first: { value: 1300, unit: 'contacts' }, last: { value: 8000, unit: 'contacts' } }
-  },
-  {
     id: 'how-long-to-test-a-flight',
     topic: 'questions',
     value: 'To see one failure of a computer that fails once in a billion flights of ten hours takes one copy 1,141,550 years, and ten thousand copies 114',
@@ -1370,8 +1362,8 @@ export const FACTS = [
     id: 'who-lays-out-better',
     topic: 'questions',
     value: 'On two large designs people laid out the big blocks better than a program that learns, in 5 of 6 comparisons',
-    detail: 'C.-K. Cheng, A. Kahng and others, An Updated Assessment of Reinforcement Learning for Macro Placement, 2023, third version of 2025. It tries again what Google reported in Nature in 2021, "In under six hours, our method automatically generates chip floorplans that are superior or comparable to those produced by humans", and finds: "For large macro-heavy designs such as BlackParrot and MemPoolGroup, human experts dominate CT-AC … (5 of 6 cases)". Contested: Google\'s authors answered in 2024 (arXiv 2411.10053) that their program had not been taught first and had been given far less computing; Nature kept their paper, with an addendum. The third version here answers with a program that was taught, as they gave it out.',
-    kind: 'published', source: 'Cheng et al. (2023, 2025)', url: 'https://arxiv.org/abs/2302.11014', verified: '2026-12-29',
+    detail: 'C.-K. Cheng, A. Kahng and others, An Updated Assessment of Reinforcement Learning for Macro Placement, 2023, third version of 2026. It tries again what Google reported in Nature in 2021, "In under six hours, our method automatically generates chip floorplans that are superior or comparable to those produced by humans", and finds: "For large macro-heavy designs such as BlackParrot and MemPoolGroup, human experts dominate CT-AC … (5 of 6 cases)". Contested: Google\'s authors answered in 2024 (arXiv 2411.10053) that their program had not been taught first and had been given far less computing; Nature kept their paper, with an addendum. The third version here answers with a program that was taught, as they gave it out.',
+    kind: 'published', source: 'Cheng et al. (2023, 2026)', url: 'https://arxiv.org/abs/2302.11014', verified: '2026-12-29',
     figures: { people: { value: 5, unit: 'comparisons' }, all: { value: 6, unit: 'comparisons' }, hours: { value: 6, unit: 'hours' } }
   },
   {
@@ -1481,7 +1473,7 @@ export const FACTS = [
   {
     id: 'enzyme-by-chance',
     topic: 'questions',
-    value: 'An enzyme changed by chance, round after round, worked 256 times better in a strong solvent',
+    value: 'An enzyme with four changes that were known to help, and six more found by chance in three rounds, worked 256 times better in a strong solvent than the natural one',
     detail: 'K. Chen and F. Arnold, Tuning the activity of an enzyme for unusual environments, PNAS 1993: subtilisin E, which cuts up other proteins, in 60% dimethylformamide. It began with four changes that were known to help, and three rounds of chance and choice added six. Arnold had a Nobel Prize for this way of working in 2018.',
     kind: 'published', source: 'Chen and Arnold, PNAS (1993)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC46772', verified: '2026-12-29',
     figures: { times: { value: 256, unit: 'times' } }

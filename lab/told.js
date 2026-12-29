@@ -13,14 +13,14 @@ import vote, { PLAIN, FAILS, COUNTERS } from '../engines/vote.js';
 import turning from '../engines/turning.js';
 import line, { evenly } from '../engines/line.js';
 import { big } from '../kit/say.js';
-import { BOARD, MOST, onBoard } from '../engines/tries.js';
+import { BOARD, MOST as TRIES, onBoard } from '../engines/tries.js';
 import exhaust from '../engines/exhaust.js';
 import { runEngine } from '../engines/contract.js';
 import { FITS } from '../engines/today.js';
 import wait from '../engines/wait.js';
 import { LIGHT } from '../engines/rebound.js';
 import looking, { ASKED, LOOKS, nearestOf } from '../engines/looking.js';
-import plans, { MOST } from '../engines/plans.js';
+import plans, { MOST as PLANS } from '../engines/plans.js';
 
 const wires = k => ofBrain('wiring-rule', k);
 const F = (id, k) => figure(id, k).value, twice = power => Math.round((2 ** power - 1) * 100), near = (x, n) => `≈ ${(Math.round(x / n) * n).toLocaleString('en')}`;   // twice: by how many in a hundred it grows where a city is twice as large
@@ -45,12 +45,12 @@ export const TOLD = {
     }
   },
   fluid: {
-    from: ['told-what-to-do', 'set-again-or-for-good', 'what-the-chips-did', 'when-one-walks', 'eight-worms-wired'].map(fact),
+    from: ['told-what-to-do', 'set-again-or-for-good', 'what-the-chips-did', 'when-one-walks'].map(fact),
     fill: () => {
       /* the work drifts away; cast whole, half of it, and whole again every year and a half */
       const run = (builds, fixed) => { const { away, energy } = runEngine(fluid, { world: 0, ...asInput(Array.from({ length: builds }, (_, k) => YEARS * k / builds), Array(builds).fill(fixed)) }).values; return { done: Math.round(100 * (1 - away)), energy }; }, one = run(1, 1), half = run(1, 0.5), often = run(MOST, 1), costs = k => F('set-again-or-for-good', k), did = k => F('what-the-chips-did', k);
       return { years: YEARS, cast: Math.round(100 * one.energy), done: one.done, half: half.done, energy: Math.round(100 * half.energy), often: often.done, dearer: Math.round(often.energy / one.energy), room: costs('room'), slow: costs('slow'), power: costs('power'), plainThen: did('plainThen'), plain: did('plain'), whole: did('whole'), since: did('since'),
-        kinds: F('when-one-walks', 'kinds'), differ: F('eight-worms-wired', 'differ'), hold: F('eight-worms-wired', 'hold') };
+        kinds: F('when-one-walks', 'kinds') };
     }
   },
   trust: {
@@ -83,8 +83,8 @@ export const TOLD = {
     fill: () => {
       /* the board of the picture: all ways past the pins, one and the same from either end; and the try at which chance first has the shorter thread */
       const wire = tries => onBoard(tries).values.wire, pins = BOARD.length, ways = BOARD.reduce((n, _, k) => n * (k + 1), 1) / 2, zero = k => F('taught-only-the-rules', k), placed = k => F('parts-moved-by-chance', k), words = k => F('words-of-a-child', k);
-      let even = 1, over = MOST; while (over - even > 1) { const t = (even + over) >> 1; if (wire(t) < 1) over = t; else even = t; }
-      return { pins, ways: big(ways), years: big(Number((ways / 1e9 / 3.15576e7).toPrecision(1))), first: wire(1).toFixed(1), even: Math.round(over / 100) * 100, better: Math.round(100 * (1 - wire(MOST))), parts: big(placed('parts')), months: placed('months'), larger: placed('larger'), hours: placed('hours'),
+      let even = 1, over = TRIES; while (over - even > 1) { const t = (even + over) >> 1; if (wire(t) < 1) over = t; else even = t; }
+      return { pins, ways: big(ways), years: big(Number((ways / 1e9 / 3.15576e7).toPrecision(1))), first: wire(1).toFixed(1), even: Math.round(over / 100) * 100, better: Math.round(100 * (1 - wire(TRIES))), parts: big(placed('parts')), months: placed('months'), larger: placed('larger'), hours: placed('hours'),
         blue: F('deep-blue-looks', 'positions'), zero: zero('zero'), fish: zero('fish'), games: zero('games'), ideas: F('less-to-teach-the-same', 'ideas'), enzyme: F('enzyme-by-chance', 'times'), age: words('age'), child: words('child'), model: words('model') };
     }
   },
@@ -102,7 +102,7 @@ export const TOLD = {
     fill: () => {
       /* the same wish said twice: the second time so strictly that it rules out the one that was meant */
       const [strict, more] = [0.07, 0.06].map(halo => runEngine(looking, { made: ASKED, halo }).values.left), plan = k => F('a-thousand-plans', k), told = k => F('better-and-more-alike', k), song = k => F('one-song-in-eight-worlds', k);
-      return { looks: LOOKS, made: big(ASKED), seen: Math.round(100 * LOOKS / ASKED), near: (nearestOf(LOOKS).off / nearestOf(ASKED).off).toFixed(1), left: strict, few: more, plans: big(plan('plans')), cells: plan('cells'), hours: plan('hours'), kept: plan('kept'), all: big(MOST), unbeaten: runEngine(plans, { made: MOST }).values.left,
+      return { looks: LOOKS, made: big(ASKED), seen: Math.round(100 * LOOKS / ASKED), near: (nearestOf(LOOKS).off / nearestOf(ASKED).off).toFixed(1), left: strict, few: more, plans: big(plan('plans')), cells: plan('cells'), hours: plan('hours'), kept: plan('kept'), all: big(PLANS), unbeaten: runEngine(plans, { made: PLANS }).values.left,
         writers: told('writers'), newer: told('newer'), useful: told('useful'), does: F('ten-bits-a-second', 'does'), least: F('few-leave-the-thymus', 'least'), most: F('few-leave-the-thymus', 'most'), songs: song('songs'), groups: song('groups'), last: song('last') };
     }
   },
