@@ -39,7 +39,6 @@ export default {
   },
   machine: {
     is: 'A mind is only numbers. This is what does something with them, and every one of [[its layers|layers]] is worked out here.',
-    now: 'For each word it reads {wordNumbers} numbers.',
     without: 'The numbers would lie there and do nothing. Copy them to another machine, and it is the same mind there.'
   }
 };
