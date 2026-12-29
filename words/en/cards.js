@@ -38,8 +38,9 @@ export default {
     chip: 'A thousand plans in a night', ai: 'Finished, and never asked for', beyond: 'Little light, much to read'
   },
   compute: {
-    do: 'Try, and try again', low: 'A thread round every pin, any way.', mid: 'Try a change. Keep it if it is shorter.', high: 'No idea was needed. Only tries.',
-    chip: 'Wires that nobody draws', ai: 'The machine that searched', beyond: 'Only time and copies'
+    do: 'Try, and try again', low: 'Any way at all. The idea’s thread is far shorter.', mid: 'Change something. Keep it if it is shorter.', high: 'Shorter than the idea’s, by tries alone.',
+    chip: 'Parts that nobody places', ai: 'The machine that searched', beyond: 'Only time and copies',
+    reads: { tries: 'as many tries', thread: 'as short a thread', swaps: 'as many swaps tried', close: 'as close together' }, against: { hand: 'against the first try', chip: 'against parts put down anyhow' }, guess: 'The amber thread is the idea’s, the blue one is found by trying. Where the pins stand, and the small block with its wires, is ours. Both searches are really run, and the run in the middle is shown. The chess moves and the fish are drawn.'
   },
   moore: {
     do: 'Go on climbing', low: 'Every two years, one step up.', mid: 'A step up is about twice as many.', high: 'Known up to 2021. Blue is a guess.',

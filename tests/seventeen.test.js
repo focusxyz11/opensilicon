@@ -21,6 +21,8 @@ import { LIGHT } from '../engines/rebound.js';
 import wafer from '../engines/wafer.js';
 import foresee, { FIRST, LAST, middleAt } from '../engines/foresee.js';
 import { asInput, atLeast, default as vote, PLAIN } from '../engines/vote.js';
+import { BOARD, onBoard } from '../engines/tries.js';
+import placing, { PARTS, WIRES } from '../engines/placing.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
 
@@ -76,6 +78,21 @@ test('Time: a faster world leaves what was learned of it further behind, as the 
   for (let i = 1; i < us.length; i++) { assert.ok(h[i].pace > h[i - 1].pace && h[i].behind > h[i - 1].behind); assert.ok(c[i].sums > c[i - 1].sums && c[i].words > c[i - 1].words); }
   /* the same machine as in the stack: were its sums to take no time at all, that would still be the most it gains */
   const { busy, waits } = runEngine(wait, { answers: FITS }).values; assert.ok(Math.abs(c[4].words - 1 / (1 - busy / 100 * (1 - 1 / c[4].sums))) < 1e-9); assert.ok(waits > 50 && c[4].words < 1 / (1 - busy / 100) && c[4].words < c[4].sums / 4);
+});
+
+test('Compute: both threads in the hand and every part on the chip lie as the engines say, the straight ones are as long as the threads, and tries pass the idea while the words say so', () => {
+  const { works, hand, chip } = CARDS.compute, at = [0, 0.25, 0.5, 0.75, 1], n = BOARD.length; assert.deepEqual([works.hand(0), works.chip(0)], [{ tries: 1, thread: 1 }, { swaps: 1, close: 1 }]);
+  for (let i = 1; i < 5; i++) for (const [k, a, b] of [['hand', 'tries', 'thread'], ['chip', 'swaps', 'close']]) { const [p, q] = [at[i - 1], at[i]].map(works[k]); assert.ok(q[a] > p[a] && q[b] > p[b], `${k} ${i}`); }
+  for (let u = 0; u <= 1; u += 0.01) { const { wire } = onBoard(works.hand(u).tries).values; if (u < 0.3) assert.ok(wire > 2, `far longer, ${u}`); if (u >= 0.78) assert.ok(wire < 1, `shorter, ${u}`); }
+  /* the scenes themselves, with nothing to draw on: what is put is kept */
+  const build = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = scene({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, many: () => { const m = { put: (i, p) => { m.all[i] = p; }, rod: (i, a, b) => { m.all[i] = [a, b]; }, all: [], done: () => {} }; made.push(m); return m; } }); return (u, dt) => { set(u, 0, dt); return made.map(m => m.all); }; };
+  const long = ([a, b]) => Math.hypot(b[0] - a[0], b[2] - a[2]), threads = build(hand), block = build(chip);
+  for (const u of at) {
+    const [, ...both] = threads(u, 0), o = onBoard(works.hand(u).tries), rate = both.map((all, k) => { assert.equal(all.length, n); const thread = all.slice(0, n - 1).reduce((s, r) => s + long(r), 0); assert.ok(Math.abs(thread / 25 - [o.long.idea, o.long.found][k]) < 1e-9, `thread ${k}, ${u}`); return long(all[n - 1]) / thread; }); assert.ok(Math.abs(rate[0] - rate[1]) < 1e-9, 'one scale');
+    const { at: places, values } = runEngine(placing, { tries: works.chip(u).swaps }), [parts] = block(u, 0), steps = (a, b) => (Math.abs(a[0] - b[0]) + Math.abs(a[2] - b[2])) / 5.6; assert.equal(new Set(places).size, PARTS); assert.equal(new Set(parts.map(String)).size, PARTS);
+    assert.ok(Math.abs(WIRES.reduce((s, [a, b]) => s + steps(parts[a], parts[b]), 0) - values.wire) < 1e-9, `wires, ${u}`);
+  }
+  block(0, 0); const [end] = block(1, 0).map(a => a.map(p => [...p])); block(0, 0); let now; for (let k = 0; k < 72; k++) [now] = block(1, 1 / 60); now.forEach((p, i) => assert.ok(Math.hypot(p[0] - end[i][0], p[2] - end[i][2]) < 0.05, `part ${i} has come to its place`));
 });
 
 test('Trust: far more is tried and there is far more to try, what is lit is what was tried, and nearly all of it stays dark', () => {

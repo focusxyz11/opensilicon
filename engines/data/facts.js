@@ -1303,6 +1303,62 @@ export const FACTS = [
     figures: { kinds: { value: 12, unit: 'populations' }, generations: { value: 50000, unit: 'generations' } }
   },
   {
+    id: 'deep-blue-looks',
+    topic: 'questions',
+    value: 'Deep Blue looked at 126 million positions a second, on average, when it beat Garry Kasparov in 1997',
+    detail: 'M. Campbell, J. Hoane and F. Hsu, Deep Blue, Artificial Intelligence 134, 2002: "the overall average system speed observed in searches longer than one minute was 126 million positions per second"; the most it kept up was 330 million. It was more than speed: its makers also name a richer way to judge a position, longer looks where a line was forced, and a store of games of grandmasters.',
+    kind: 'published', source: 'Campbell, Hoane and Hsu, Artificial Intelligence (2002)', url: 'https://www.mimuw.edu.pl/~ewama/zsi/deepBlue.pdf', verified: '2026-12-29',
+    figures: { positions: { value: 126, unit: 'million a second' } }
+  },
+  {
+    id: 'a-person-looks',
+    topic: 'questions',
+    value: 'IBM said that a person who plays chess can look at one or two positions a second',
+    detail: 'IBM, to the press, 5 December 1995: "a human player is only capable of searching 1 or 2 possible positions per second, their focus is much more selective". A claim of those who built the machine, and no measurement is named; others say three.',
+    kind: 'claim', source: 'IBM, press release (1995)', url: 'https://d1yx3ys82bpsa0.cloudfront.net/chess/ibm-press-release.deep-blue.dec-5-1995.062303044.pdf', verified: '2026-12-29',
+    figures: { least: { value: 1, unit: 'a second' }, most: { value: 2, unit: 'a second' } }
+  },
+  {
+    id: 'taught-only-the-rules',
+    topic: 'questions',
+    value: 'AlphaZero, told only the rules of chess, looked at 80 thousand positions a second against 70 million, and lost none of 100 games',
+    detail: 'D. Silver and others, 2017: 28 won and 72 drawn against Stockfish 8, one minute for each move. It had taught itself in 44 million games of its own, made by 5,000 chips of Google in nine hours. The two ran on different machines, AlphaZero on four chips made for such work and the other on 64 threads of a processor, so their speeds are not of one kind.',
+    kind: 'published', source: 'Silver et al., DeepMind (2017)', url: 'https://arxiv.org/abs/1712.01815', verified: '2026-12-29',
+    figures: { zero: { value: 80, unit: 'thousand a second' }, fish: { value: 70, unit: 'million a second' }, games: { value: 44, unit: 'million games' } }
+  },
+  {
+    id: 'less-to-teach-the-same',
+    topic: 'questions',
+    value: 'From 2012 to 2019 the computing it takes to teach a machine to name pictures as well as AlexNet fell 44 times; at the pace of Moore\'s law chips would have given 11 times',
+    detail: 'D. Hernandez and T. Brown, Measuring the algorithmic efficiency of neural networks, OpenAI 2020: steps of arithmetic until 79.1% of the pictures of ImageNet have the right name among the first five. One task, and a mark that was no longer hard: had AlexNet been taught no longer than it needed, it would be 30 times. Over nearly the same years the largest models were given 300,000 times more computing.',
+    kind: 'published', source: 'Hernandez and Brown, OpenAI (2020)', url: 'https://arxiv.org/abs/2005.04305', verified: '2026-12-29',
+    figures: { ideas: { value: 44, unit: 'times less' }, chips: { value: 11, unit: 'times' } }
+  },
+  {
+    id: 'parts-moved-by-chance',
+    topic: 'questions',
+    value: 'A chip of 1,500 parts, laid out by hand for about 4 months and then given up, would have been 10% larger than the one a program made by moving parts by chance',
+    detail: 'C. Sechen and A. Sangiovanni-Vincentelli, The TimberWolf placement and routing package, IEEE Journal of Solid-State Circuits, 1985: "the projected manual layout was 10-percent larger", and the day it was due had come. The program took 20 hours for the places, on a VAX 780; another one drew most of the wires. Told by its makers. On a circuit board its wires came out 10% shorter than those by hand, but fewer of them could be drawn: 96 of 100 against 99.',
+    kind: 'published', source: 'Sechen and Sangiovanni-Vincentelli, IEEE (1985)', url: 'https://janders.eecg.utoronto.ca/1387/readings/timberwolf.pdf', verified: '2026-12-29',
+    figures: { parts: { value: 1500, unit: 'parts' }, months: { value: 4, unit: 'months' }, larger: { value: 10, unit: '%' }, hours: { value: 20, unit: 'hours' } }
+  },
+  {
+    id: 'enzyme-by-chance',
+    topic: 'questions',
+    value: 'An enzyme changed by chance, round after round, worked 256 times better in a strong solvent',
+    detail: 'K. Chen and F. Arnold, Tuning the activity of an enzyme for unusual environments, PNAS 1993: subtilisin E, which cuts up other proteins, in 60% dimethylformamide. It began with four changes that were known to help, and three rounds of chance and choice added six. Arnold had a Nobel Prize for this way of working in 2018.',
+    kind: 'published', source: 'Chen and Arnold, PNAS (1993)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC46772', verified: '2026-12-29',
+    figures: { times: { value: 256, unit: 'times' } }
+  },
+  {
+    id: 'words-of-a-child',
+    topic: 'questions',
+    value: 'A child has met fewer than 100 million words by the age of 13; one language model of 2023 had read 2 trillion',
+    detail: 'A. Warstadt and others, Findings of the BabyLM Challenge, 2023: "less than 100 million word tokens by age 13", worked out from 2 to 7 million a year, and it differs much from home to home; the model is Llama 2, and its count is of pieces of words, not whole ones. A child also sees, touches and is answered, which no count of words holds. And the best model taught with 100 million words did well on some tests against ones that had read trillions.',
+    kind: 'published', source: 'Warstadt et al., BabyLM (2023)', url: 'https://aclanthology.org/2023.conll-babylm.1.pdf', verified: '2026-12-29',
+    figures: { age: { value: 13, unit: 'years' }, child: { value: 100, unit: 'million words' }, model: { value: 2, unit: 'trillion words' } }
+  },
+  {
     id: 'too-bad-to-vote',
     topic: 'questions',
     value: 'Where the counting is done by the same kind of part, votes of three help only while a part is wrong less than about one time in six',
