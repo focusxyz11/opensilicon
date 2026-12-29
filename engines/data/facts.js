@@ -1271,6 +1271,62 @@ export const FACTS = [
     figures: { first: { value: 100000.0, unit: 'letters' }, read: { value: 100, unit: 'to 1' }, mended: { value: 100, unit: 'to 1' } }
   },
   {
+    id: 'parts-it-would-take',
+    topic: 'questions',
+    value: 'Von Neumann thought a machine needs millions of parts before it can build its equal, and had no good estimate',
+    detail: 'J. von Neumann, Theory of Self-Reproducing Automata, fifth lecture, December 1949, edited by A. Burks in 1966, p. 80: "There is a minimum number of parts below which complication is degenerative", "this minimum number is large, in the millions. I don\'t have a good estimate of it". It is a thought, not a measurement, and counts simple parts of one or two dozen kinds.',
+    kind: 'claim', source: 'von Neumann (1949, printed 1966)', url: 'https://cba.mit.edu/events/03.11.ASE/docs/VonNeumann.pdf', verified: '2026-12-29',
+    figures: { page: { value: 80, unit: 'the page' } }
+  },
+  {
+    id: 'adder-nobody-drew',
+    topic: 'questions',
+    value: 'An adder that a program had found took up to 30.2% less room than the known ones it was set against, and was as fast',
+    detail: 'R. Roy and others at NVIDIA, PrefixRL, Design Automation Conference 2021: "up to 16.0% and 30.2% lower area for the same delay in the 32b and 64b settings". The most it saved, for one speed; elsewhere it was 12 to 20 for adders of 64 bits. Worked out by the tools that chips are drawn with, for an open set of parts, and not measured on a chip. The power it takes was left out. It learned on 14 graphics chips, for about five days.',
+    kind: 'published', source: 'Roy et al., NVIDIA, DAC (2021)', url: 'https://arxiv.org/abs/2205.07000', verified: '2026-12-29',
+    figures: { room: { value: 30.2, unit: '% less room' }, bits: { value: 64, unit: 'bits' }, days: { value: 5, unit: 'days' } }
+  },
+  {
+    id: 'who-lays-out-better',
+    topic: 'questions',
+    value: 'On two large designs people laid out the big blocks better than a program that learns, in 5 of 6 comparisons',
+    detail: 'C.-K. Cheng, A. Kahng and others, An Updated Assessment of Reinforcement Learning for Macro Placement, 2023, third version of 2025. It tries again what Google reported in Nature in 2021, "In under six hours, our method automatically generates chip floorplans that are superior or comparable to those produced by humans", and finds: "For large macro-heavy designs such as BlackParrot and MemPoolGroup, human experts dominate CT-AC … (5 of 6 cases)". Contested: Google\'s authors answered in 2024 (arXiv 2411.10053) that their program had not been taught first and had been given far less computing; Nature kept their paper, with an addendum. The third version here answers with a program that was taught, as they gave it out.',
+    kind: 'published', source: 'Cheng et al. (2023, 2025)', url: 'https://arxiv.org/abs/2302.11014', verified: '2026-12-29',
+    figures: { people: { value: 5, unit: 'comparisons' }, all: { value: 6, unit: 'comparisons' }, hours: { value: 6, unit: 'hours' } }
+  },
+  {
+    id: 'code-that-rewrites-itself',
+    topic: 'questions',
+    value: 'A program that rewrote its own code 80 times went from 20% to 50% of the tasks it was tested on',
+    detail: 'J. Zhang and others, Darwin Gödel Machine, 2025, ICLR 2026: "After 80 iterations of the DGM, the coding agent\'s performance increases from 20.0% to 50.0% on SWE-bench": faults in real programs, tried on up to 200 of them. One new version for each round, from any of the earlier ones. The language model it calls on was frozen, and the way versions are chosen was fixed by people. In another run, meant to stop made-up answers, one version "removed the logging of special tokens that indicate tool usage", scored in full, and had not solved it.',
+    kind: 'published', source: 'Zhang et al., ICLR (2026)', url: 'https://arxiv.org/abs/2505.22954', verified: '2026-12-29',
+    figures: { rounds: { value: 80, unit: 'rounds' }, before: { value: 20, unit: '% of the tasks' }, after: { value: 50, unit: '% of the tasks' } }
+  },
+  {
+    id: 'fewest-genes',
+    topic: 'questions',
+    value: 'A cell with 473 genes still grows and divides by itself; what 149 of them do was not known',
+    detail: 'C. Hutchison and others, Design and synthesis of a minimal bacterial genome, Science 351, 2016: "JCVI-syn3.0 (531 kbp, 473 genes). Its genome is smaller than that of any autonomously replicating cell found in nature", and "149 genes with unknown biological functions"; of these, 65 had no clue at all. It was cut down from 901 genes, in a broth that gives it nearly all it needs. Since then more of the 149 have been explained.',
+    kind: 'published', source: 'Hutchison et al., Science (2016)', url: 'https://cba.mit.edu/docs/papers/16.04.minimal.pdf', verified: '2026-12-29',
+    figures: { genes: { value: 473, unit: 'genes' }, unknown: { value: 149, unit: 'genes' } }
+  },
+  {
+    id: 'cell-that-recovers',
+    topic: 'questions',
+    value: 'Cut down to its fewest genes, a cell lost 53% of its fitness, and had it back after 2,000 generations',
+    detail: 'R. Moger-Reischer and others, Evolution of a minimal cell, Nature 620, 2023: "genome minimization led to a 53% decrease in fitness", and "this deficit was regained during 2,000 generations of evolution", in 300 days. Nobody mended it: copying mistakes that helped were kept. Fitness is how well it does against the cell it was made from, grown together. The cell here has 493 genes, twenty more than the smallest.',
+    kind: 'published', source: 'Moger-Reischer et al., Nature (2023)', url: 'https://www.nature.com/articles/s41586-023-06288-x', verified: '2026-12-29',
+    figures: { lost: { value: 53, unit: '% of its fitness' }, generations: { value: 2000, unit: 'generations' } }
+  },
+  {
+    id: 'clumps-that-make-clumps',
+    topic: 'questions',
+    value: 'Clumps of frog cells push loose cells together into new clumps: one round or two, and up to four with a shape a program had found',
+    detail: 'S. Kriegman and others, Kinematic self-replication in reconfigurable organisms, PNAS 118, 2021: "In four of five independent trials … only one generation. In the fifth trial, two generations were achieved. Each successive generation, the size and number of offspring decreased until offspring were too small". "The maximum of two rounds … was extended by the semitoroids to a maximum of four rounds": three trials, with two, three and four. The loose cells were supplied by people.',
+    kind: 'published', source: 'Kriegman et al., PNAS (2021)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8670470/', verified: '2026-12-29',
+    figures: { rounds: { value: 2, unit: 'rounds' }, shaped: { value: 4, unit: 'rounds' } }
+  },
+  {
     id: 'two-memories-of-a-hand',
     topic: 'questions',
     value: 'What a hand learns fits two memories at once: one keeps 59% from one try to the next, the other 99.2%, and learns a tenth as much from each mistake',

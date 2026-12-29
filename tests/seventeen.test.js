@@ -17,6 +17,7 @@ import turning from '../engines/turning.js';
 import wait from '../engines/wait.js';
 import { FITS } from '../engines/today.js';
 import exhaust from '../engines/exhaust.js';
+import line, { evenly, MOST } from '../engines/line.js';
 import { LIGHT } from '../engines/rebound.js';
 import wafer from '../engines/wafer.js';
 import foresee, { FIRST, LAST, middleAt } from '../engines/foresee.js';
@@ -86,6 +87,19 @@ test('Trust: far more is tried and there is far more to try, what is lit is what
   const block = count(hand), plate = count(chip), share = (bits, machines) => runEngine(exhaust, { bits, machines }).values.day;
   for (const [u, bits, machines] of [[0, 25, 1], [0.5, 31, Math.round(1e6 ** (6 / 11))], [1, 36, 1e6]]) { const [, lit] = block(u), now = share(bits, machines); assert.ok(Math.abs(lit.length - 729 * now) <= 0.5 && now < 0.1, `block ${u}`); }
   for (const u of at) { const [dark, lit] = plate(u), now = share(35, 1e4 + 99e4 * u); assert.ok(Math.abs(lit.reduce((s, w) => s + w, 0) / dark[0] / 484 - now) < 1e-4 && now < 0.1, `plate ${u}`); }
+});
+
+test('Build: as many pieces as the engine gives each machine, red where it says they are wrong, on steps as high as was asked for; the line grows, and then it breaks off', () => {
+  const { works, hand, look } = CARDS.build, at = [...Array(21)].map((_, k) => k / 20), run = u => runEngine(line, evenly(works.hand(u).step)), all = at.map(run), work = all.map(o => o.values.works); assert.deepEqual(works.hand(0), { step: 1, last: 1 });
+  work.forEach((n, k) => { assert.ok(!k || n <= work[k - 1], `${at[k]}`); assert.equal(works.hand(at[k]).last, all[k].made.filter(m => m.works).at(-1).parts / 8); if (k && n === 6) assert.ok(works.hand(at[k]).last > works.hand(at[k - 1]).last); });
+  assert.deepEqual([0, look.show, 0.78, 1].map(u => run(u).values.works), [6, 6, 4, 3]); assert.ok(works.hand(1).last < works.hand(look.show).last / 2);
+  for (const o of all) for (const m of o.made) assert.ok(m.parts < MOST || !m.works, 'one that was asked for more than the plan has never works');
+  /* the scene itself, with nothing to draw on: what is put is counted */
+  const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = hand({ T: any, ink: '', blend: () => 'grey', group: () => any, mat: () => any, mesh: () => any, many: (_, m, n) => { const e = { n, all: [], put: (i, p, size, r, col) => { e.all[i] = { p, size, col }; }, done: (k = n) => { e.all.length = k; } }; made.push(e); return e; } });
+  for (const u of at) {
+    set(u, 0, 0); const [{ all: pieces }, { all: steps }] = made, there = run(u).made.filter(m => !m.never), wrong = there.map(m => [...m.how].filter(([, w]) => w === 'wrong').length); assert.equal(steps.length, 6);
+    const on = s => pieces.filter(p => Math.abs(p.p[0] - s.p[0]) < s.size[0] / 2); steps.forEach((s, i) => { const mine = on(s); assert.equal(mine.length, there[i]?.parts ?? 0, `${u} ${i}`); assert.equal(mine.filter(p => p.col !== 'grey').length, wrong[i] ?? 0, `${u} ${i} red`); assert.ok(Math.abs(s.size[1] - steps[0].size[1] - i * (steps[1].size[1] - steps[0].size[1])) < 1e-9); });
+  }
 });
 
 test('Efficiency: one lamp while its words say one, then each takes less and all of them more, in the hand and on the chip', () => {

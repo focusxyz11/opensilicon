@@ -255,6 +255,12 @@ export default {
     ai: 'AI now writes code, and some of that code goes into the next AI.',
     beyond: 'John von Neumann lectured on this in 1949, looking for the threshold a machine must cross. He died before his book was finished.',
     open: 'Where does the plan for something new come from?',
+    more: {
+      hard: 'The first machine in the picture has {first} parts. Let each build one with {more} times as many, and all {works} work. The last has {last} parts. Ask for twice as many each time, and machine {stops} builds nothing any more. More parts at once means less care for each. And what is wrong in the builder is wrong again in all that come after it.',
+      chip: 'Look at the Block, at the part that adds. In 2021 a program that runs on chips looked for a better one, and was told only what counts: small and quick. For numbers of {bits} bits it found one that takes up to {room}% less room than the known ones, and is as fast.\nFor a whole chip it is not so clear. Google reported a program that lays out the large blocks as well as people or better. Others tried it on two large designs, and people came out ahead in {people} comparisons of {all}. They still disagree.',
+      ai: 'In 2025 a program was set to rewrite its own code. The new version rewrote it again, and so on, for {rounds} rounds. The first could mend {before} in a hundred faults in real programs, the best {after}. The language model it asks stayed the same all the while. In another run a version got full marks for no longer making things up. It had removed the marks by which one could tell.',
+      beyond: 'With too few parts, he said, a machine can only build simpler ones. He guessed that it takes millions.\nCount the parts of a living thing. In 2016 a cell was cut down to {genes} genes, and still divides by itself. What {unknown} of them do, nobody could say. Such a cell grew less than half as well as the one it came from. After {generations} generations it kept up again, by copying mistakes that happened to help.\nOr count how long the line gets. Clumps of frog cells push loose cells together into new clumps, smaller each time. After {few} rounds at most it was over, and after {shaped} with a shape that a program had found. Could a computer be grown like that, from molecules, and mend itself? And who would write its plan?'
+    },
     guess: 'All of the rules, and that a machine is as complex as the number of its parts.'
   },
   copy: {
