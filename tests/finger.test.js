@@ -80,3 +80,14 @@ test('on a phone the list says the layer in view and the two beside it, one fing
     }
   });
 });
+
+test('on a phone the list of machines lies over the names under it; their lines can be compared, and one that leaves all others far behind is drawn broken; and inside a layer only that layer’s name lies on the picture', { skip }, async () => {
+  await visit('#stack', { width: 390, height: 844 }, async (page, frames) => {
+    await frames(30); await page.click('.which'); await page.waitForFunction(() => !document.querySelector('.which-list').hidden);
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.which-list b')].filter(b => { const r = b.getBoundingClientRect(); return !document.querySelector('.which-list').contains(document.elementFromPoint(r.left + 20, r.top + r.height / 2)); }).map(b => b.textContent)), []);
+    const lines = await page.evaluate(() => [...document.querySelectorAll('.run:not([hidden])')].map(r => ({ n: Number(r.querySelector('output').textContent.replace(/[^0-9.]/g, '')), long: r.querySelector('i').getBoundingClientRect().width, broken: r.querySelector('i').classList.contains('beyond') })));
+    const whole = lines.filter(l => !l.broken), each = whole.map(l => l.long / l.n); assert.ok(whole.length >= 4 && lines.length - whole.length <= 1 && Math.max(...each) < 1.1 * Math.min(...each) && Math.min(...lines.map(l => l.long)) > 12, JSON.stringify(lines));
+    await page.evaluate(() => window.__lab.be('chip/idea')); await frames(60);
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.spine-name > b')].filter(e => getComputedStyle(e).opacity > 0.1).map(e => e.firstChild.textContent)), ['Chip']);
+  });
+});

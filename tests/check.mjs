@@ -54,6 +54,7 @@ const rows = new Map(), errors = [], eye = await browser.newPage();
 const add = (id, W, r) => { const o = rows.get(id) ?? { id, words: 0, busy: 0, small: [], touch: [], off: [] }; if (W === 1440) Object.assign(o, { words: r.words, busy: r.busy, small: r.small }); for (const k of ['touch', 'off']) o[k].push(...r[k].map(s => `${W}: ${s}`)); rows.set(id, o); };
 for (const [W, H] of SIZES) {
   const page = await browser.newPage({ viewport: { width: W, height: H } });
+  page.setDefaultTimeout(WAIT); page.setDefaultNavigationTimeout(WAIT);   // it runs for an hour beside other work: one slow moment must not end it
   page.on('pageerror', e => errors.push(`${W}: ${e.message}`));
   /* measured once every fade has come to rest: the slowest one, the question's, takes about twenty frames */
   const measure = async (id, root) => {

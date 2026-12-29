@@ -150,7 +150,7 @@ test('what is still open, by hand: every question stands beside its layer and sa
     /* where the names stand once they stand still */
     let before = null; for (let now = await stood(), k = 0; k < 40 && String(now) !== String(before); k++) { before = now; await page.waitForTimeout(600); now = await stood(); }
     await press('.ways [data-way="asks"]'); await at('#questions'); await until(() => +document.querySelector('.unsolved').style.opacity === 1);
-    assert.deepEqual(await stood(), before, 'the machine stays where it is');
+    const stands = await stood(); assert.ok(stands.length === before.length && stands.every((y, i) => Math.abs(y - before[i]) <= 1), `the machine stays where it is: ${before}, then ${stands}`);   // to the pixel it is rounded to
     assert.equal(await page.evaluate(() => document.querySelectorAll('.open-name').length), IDS.length);
     /* each says itself whole, and what it lights is on the plates and stays on the page */
     for (const id of IDS) {
@@ -170,6 +170,9 @@ test('what is still open, by hand: every question stands beside its layer and sa
     /* a big one opens, is read, and leads out again: to where it is met, and Back is the page that was read */
     await press('.open-big button'); await until(() => window.__lab.question.open() && window.__lab.dials.value('ask') === 1); const id = await page.evaluate(() => window.__lab.question.now());
     await press('.form .read'); await at(`#ask-${id}-read`); await until(() => document.querySelector('.worlds h1')); assert.equal(await page.textContent('.worlds h1'), word(`questions.${id}.ask`));
+    /* the arrows in the list belong to the layer the question stands at; and from its page to another question's is a step: Back is the page that was read, where it was left */
+    const home = LAYERS.findIndex(l => l.id === HOME[id]); await until(([u, d]) => { const all = [...document.querySelectorAll('.spine-name')], i = c => all.findIndex(e => e.classList.contains(c)); return i('up') === u && i('down') === d; }, [home - 1, home + 1 < LAYERS.length ? home + 1 : -1]);
+    const far = await page.evaluate(() => { const p = document.querySelector('.ask-page'); p.scrollTop = 600; return p.scrollTop; }); await page.waitForTimeout(300); await press('.worlds-meets button'); await until(i => window.__lab.question.now() !== i && window.__lab.question.open(), id); await page.goBack(); await at(`#ask-${id}-read`); await until(([i, y]) => window.__lab.question.now() === i && Math.abs(document.querySelector('.ask-page').scrollTop - y) < 3, [id, far]);
     await press('.worlds-ways button'); await until(() => !window.__lab.question.now() && window.__lab.dials.value('ask') === 0); await page.goBack(); await at(`#ask-${id}-read`);
     /* and a layer in the list at the left leads out of it too */
     await page.evaluate(() => document.querySelectorAll('.spine-name')[2].click()); await until(() => !window.__lab.question.now() && /package/.test(location.hash));

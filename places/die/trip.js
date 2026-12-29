@@ -243,7 +243,7 @@ export function createTrip(stage, kit) {
   const spotsOf = () => Object.entries(things()).map(([id, boxes]) => { const a = around(boxes); return { id, name: id === 'number' ? 'trip' : ['station', 'memory'].includes(id) ? undefined : id, boxes, at: [0, 2, 4].map(k => (a[k] + a[k + 1]) / 2), act: null, now: id === 'number' ? itsBits : undefined }; });
 
   const sofar = () => spent.way + (going ? runEngine(trip, { far: Math.min(going.cost.far, Math.floor(ticks) * STRETCH), supply }).values.energy : 0);
-  const took = c => word('chip.trip.took', inWords({ ...c, ...runEngine(trip, { far: c.far, supply }).values }));
+  const took = (c, k = 'took') => word(`chip.trip.${k}`, inWords({ ...c, ...runEngine(trip, { far: c.far, supply }).values }));
   /* each name stands on open ground, and a line leads to what it names; tight: a lane has no room for both */
   function labels() {
     if (shown < 1) return [];
@@ -254,7 +254,7 @@ export function createTrip(stage, kit) {
       tight ? { id: 'io', left: true, at: [side[0], side[3], ACROSS[0] * N] } : { id: 'io', at: [-6.6 * N, io[3], io[4]] }
     ].filter(l => Math.hypot(l.at[0] / N - (l.left ? 4 : 0) - x, l.at[2] / N - z) > (small ? 9 : 4.5)).map(l => ({ ...l, text: word(`chip.labels.${l.id}`), w: 0.85 }));
     /* what this trip takes, at the number itself */
-    return c && !small ? [{ id: 'trip', text: took(c), at: [Math.max(-7, Math.min(7, x)) * N, UP + (ROAD + 1.9) * N, z * N], w: asked || (close && close !== 'number') ? 0 : 1 }, ...names] : names;
+    return c && !small ? [{ id: 'trip', text: took(c, 'way'), at: [Math.max(-7, Math.min(7, x)) * N, UP + (ROAD + 1.9) * N, z * N], w: asked || (close && close !== 'number') ? 0 : 1 }, ...names] : names;
   }
   /* what all of it has taken so far; where there is no room for a name at the number, first what this trip takes */
   const telling = () => ({ on: !!going, text: small && going ? took(going.cost) : sofar() > 0 ? word('chip.trip.sofar', { all: adds(sofar() + spent.adds), adding: adds(spent.adds) }) : word('chip.trip.none') });

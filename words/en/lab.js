@@ -286,7 +286,7 @@ export default {
     stacks: { name: 'Stacks of memory in place', with: 'With {stacks}' },
     supply: { do: 'Lower the voltage', name: 'Supply voltage', with: 'At {supply}' },
     keeps: { do: 'Keep more on the chip', name: 'Memory on the chip itself', with: 'With {keeps} on it', tells: '≈ {chips} such chips would hold the whole mind' },
-    serves: { do: 'Put in more adders', name: 'How many adders one memory serves', with: 'With {serves} at it', tells: '≈ A sum takes {takes} of today’s energy', idle: 'On average, {idle} of {all} adders wait' },
+    serves: { do: 'Put in more adders', name: 'How many adders one memory serves', with: 'With {serves} at it', tells: '≈ A sum takes {takes} of today’s energy', idle: 'On average, {idle} of {all} adders wait', one: 'With one answer, {idle} of {all} adders wait' },
     broad: { do: 'Make its switches wider', name: 'How wide the sheets of a switch are', with: 'Switches {broad} wide', tells: 'A gate takes {takes} as long; {many} as many fit' },
     guests: { do: 'Put in guests', name: 'Guests in each sheet of a switch', with: 'Guests: {guests}', tells: 'The price: its switches need {now} at least, not {was}.', less: 'The gain: {now} is enough for its switches, not {was}.' },
     high: { do: 'Pile it higher', name: 'How high the piles are' },
