@@ -94,7 +94,7 @@ export default {
         "On today's chip a number travels for millimetres. Here it falls about the thickness of a hair, so it costs very little. And the ways can stand all over the chip, not only along its edge, so there is room for many.",
         'Put it beside memory that adds. Both have {banks} banks on each chip, open together, and in both the adders come to the numbers. But there they were made by the memory factory, in room that could have remembered something. Here all of the memory stays memory, and the adders have switches {slowerMade} times as fast.',
         'For that, the numbers have to leave their bank, and falling is slower than staying inside. But once they are down, every answer can use them. Memory that adds has to read everything again for each one.',
-        'And somebody has to make the second chip too. One wafer of the finest line, a round slice of silicon, is enough for {wafersBeneath} of these machines, or {wafersToday} of the other, which needs only the big one.'
+        'And somebody has to make the second chip too. One wafer of the finest kind, a round slice of silicon, is enough for {wafersBeneath} of these machines, or {wafersToday} of the other, which needs only the big one.'
       ],
       turn: 'Go to memory that adds, and look at the foot of its banks. What stands there, and where is it here?',
       asks: ['What lies under one bank?', 'What does memory that adds look like?'],
@@ -166,7 +166,7 @@ export default {
     chip: {
       banks: { name: 'the memory', line: 'Banks of cells, with no adders among them.' },
       ways: { name: 'the ways down', line: 'Copper, joined to copper. A number falls through.' },
-      adders: { name: 'its adders', line: 'Made by a line that is good at it.' },
+      adders: { name: 'its adders', line: 'Made by a factory that is good at it.' },
       bank: { name: 'under one bank', line: 'Ways, controls and adders of its own.' }
     },
     blocks: {
