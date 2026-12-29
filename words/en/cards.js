@@ -65,9 +65,9 @@ export default {
     chip: 'A billion that act alike', ai: 'Trained once, copied often', beyond: 'Nobody can hand on a bicycle'
   },
   efficiency: {
-    do: 'Make light cheaper', low: 'One lamp, and it was dear.', mid: 'Each takes less. So there are more.', high: 'Less for each, and more in all.',
-    chip: 'Each needs less. There are more', ai: 'Halls, planned round power', beyond: 'Better engines, more coal',
-    reads: { asked: 'as many', total: 'the energy in all' }, against: { hand: 'against the first lamp', chip: 'against the one part' }, guess: 'How many more are asked for as each gets cheaper. It is as in Britain from 1800 to 2000, light for each person. But people also grew much richer, and it did not go evenly: for a while they used more light with less energy. That chips go the same way is ours too. What glows is as large as the energy it takes.'
+    do: 'Make light cheaper', low: 'One lamp, and it was dear.', mid: 'Each is smaller: it takes less. And there are more.', high: 'Less for each, and more in all.',
+    chip: 'One part becomes four, and each takes less', ai: 'Halls, planned round power', beyond: 'Better engines, more coal',
+    reads: { light: 'as much light', asked: 'as many', total: 'the energy in all' }, against: { hand: 'against the first lamp', chip: 'against the one part' }, guess: 'How many more are asked for as each gets cheaper. It is as in Britain from 1800 to 2000, light for each person. But people also grew much richer, and it did not go evenly: for a while they used more light with less energy. That chips go the same way is ours too. What glows is as large as the energy it takes.'
   },
   geometry: {
     do: 'Pull the parts apart', low: 'Close enough to think. And hot.', mid: 'Cooler. And every trip is longer.', high: 'Cool, and far from each other.',

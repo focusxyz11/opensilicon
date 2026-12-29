@@ -1183,6 +1183,46 @@ export const FACTS = [
     figures: { size: { value: 12.3, unit: 'thousandths' }, half: { value: 2.84, unit: 'thousandths' }, nine: { value: 2.5, unit: 'thousandths' }, bitsHalf: { value: 4.74, unit: 'bits' }, noiseThere: { value: 0.33, unit: 'thousandths' }, fresh: { value: 2.5, unit: 'thousandths' }, month: { value: 1.65, unit: 'times as much' }, sound: { value: 5, unit: 'thousandths' }, babble: { value: 10, unit: 'thousandths' }, door: { value: 13.9, unit: 'fJ for each step', kind: 'estimate' }, entry: { value: 1.27, unit: 'fJ for each step', kind: 'modeled' } }
   },
   {
+    id: 'what-cheaper-light-did',
+    topic: 'questions',
+    value: 'When light got a tenth cheaper, people in Britain asked for about a tenth more of it around 1900, and for half as much more around 1950',
+    detail: 'R. Fouquet, Long-run demand for energy services, Review of Environmental Economics and Policy 8(2), 2014: the elasticity of light by its price, "reaching unity around 1900 and then falling to 0.5 around 1950". Each figure is an average over fifty years. His paper with Pearson of 2012 has 0.6 for the years after 2000, and more than 1 for most of the 19th century. The rest of the growth is put down to people being richer.',
+    kind: 'published', source: 'Fouquet (2014)', url: 'https://personal.lse.ac.uk/FOUQUET/LRDemandREEP2014.pdf', verified: '2026-12-29',
+    figures: { then: { value: 1, unit: '% more for 1% cheaper, 1900' }, later: { value: 0.5, unit: '% more for 1% cheaper, 1950' } }
+  },
+  {
+    id: 'sums-for-a-kwh',
+    topic: 'questions',
+    value: 'From 1946 to 2009 what a computer works out with the same energy doubled every 1.57 years',
+    detail: 'J. Koomey and others, Implications of Historical Trends in the Electrical Efficiency of Computing, IEEE Annals of the History of Computing 33(3), 2011. At full load; in any one year the machines lie two to three times apart. It ends in 2009, and says nothing of today.',
+    kind: 'published', source: 'Koomey et al. (2011)', url: 'https://gwern.net/doc/cs/hardware/2011-koomey.pdf', verified: '2026-12-29',
+    figures: { doubles: { value: 1.57, unit: 'years' } }
+  },
+  {
+    id: 'halls-that-stood-still',
+    topic: 'questions',
+    value: 'From 2010 to 2018 the data centers of the world ran 6.5 times as much on 6% more energy',
+    detail: 'E. Masanet and others, Recalibrating global data center energy-use estimates, Science 367, 2020: 194 TWh and 205 TWh; "compute instances", programs that run on a server or a share of it, rose by 550%. Worked out from what was sold and how it was used, not read from meters; and an instance is no fixed amount of work. Not to be joined with the count of the International Energy Agency (halls-of-the-world), which is made another way.',
+    kind: 'estimate', source: 'Masanet et al., Science (2020)', url: 'https://datacenters.lbl.gov/sites/default/files/Masanet_et_al_Science_2020.full_.pdf', verified: '2026-12-29',
+    figures: { ran: { value: 6.5, unit: 'times as much' }, more: { value: 6, unit: '% more energy' } }
+  },
+  {
+    id: 'cities-and-cables',
+    topic: 'questions',
+    value: 'In Germany in 2002 the length of cable grew with the size of a city to the power of 0.87, the electricity used to the power of 1.07',
+    detail: 'L. Bettencourt and others, Growth, innovation, scaling, and the pace of life in cities, PNAS 2007, table 1: cables in 380 cities, 0.82 to 0.92 at 95%; all electricity in 392, 1.03 to 1.11; that of homes alone 1.00. Cities of one year are compared, not one city as it grows. Arcaute and others (2015) found in England and Wales that such powers change with where one says a city ends.',
+    kind: 'peer', source: 'Bettencourt et al., PNAS (2007)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC1852329/', verified: '2026-12-29',
+    figures: { cable: { value: 0.87, unit: 'power' }, used: { value: 1.07, unit: 'power' } }
+  },
+  {
+    id: 'what-a-nerve-cell-takes',
+    topic: 'questions',
+    value: 'A nerve cell takes about the same energy in six kinds of animal, from mouse to human',
+    detail: 'S. Herculano-Houzel, Scaling of brain metabolism with a fixed energy budget per neuron, PLoS ONE 2011: 5.79 billionths of a micromole of sugar a minute on average, and the six lie within 40%. A mean over the whole brain, with the cells that feed the nerve cells counted in.',
+    kind: 'peer', source: 'Herculano-Houzel, PLoS ONE (2011)', url: 'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0017514', verified: '2026-12-29',
+    figures: { kinds: { value: 6, unit: 'kinds' } }
+  },
+  {
     id: 'bag-of-coffee',
     topic: 'questions',
     value: 'raw eggs and steel springs, with no feedback from any sense',
@@ -1226,7 +1266,7 @@ export const FACTS = [
     value: 'All data centres of the world took 485 TWh in 2025, and are projected to take 950 TWh in 2030',
     detail: "The International Energy Agency, Key Questions on Energy and AI, executive summary. All data centres, whatever they do; those made for AI grew by half in 2025, all of them by 17%. 2030 is a projection. The same page: the energy for one task of AI has fallen to a tenth or less each year in recent years, by better programs and better chips.",
     kind: 'reported', source: 'International Energy Agency (2026)', published: '2026-04-16', url: 'https://www.iea.org/reports/key-questions-on-energy-and-ai/executive-summary', verified: '2026-12-25',
-    figures: { took: { value: 485, unit: 'TWh' }, year: { value: 2025, unit: 'year' }, will: { value: 950, unit: 'TWh', kind: 'estimate', note: 'a projection' }, then: { value: 2030, unit: 'year' } }
+    figures: { took: { value: 485, unit: 'TWh' }, grew: { value: 17, unit: '% more than the year before' }, year: { value: 2025, unit: 'year' }, will: { value: 950, unit: 'TWh', kind: 'estimate', note: 'a projection' }, then: { value: 2030, unit: 'year' } }
   }
 ];
 

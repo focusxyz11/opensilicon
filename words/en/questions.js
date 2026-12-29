@@ -114,6 +114,12 @@ export default {
     ai: 'AI data centres are planned around the power they can get. With better chips, will they ask for less, or do more?',
     beyond: 'In 1865 Jevons noted it of coal: the better the steam engines, the more of it was burnt.',
     open: 'Is there anything people stop wanting more of once it is nearly free?',
+    more: {
+      hard: 'Light in Britain has been followed for two hundred years. In 2000 the same light took {cheaper} times less energy than in 1800, and each person used {more} times as much of it. So the light of one person took {total} times the energy.\nIt did not go evenly. Between 1900 and 1950 light got thriftier faster than people asked for more, and its energy fell. Later it rose again. And the price is not all of it: people had also grown much richer.',
+      chip: 'From 1946 to 2009 the sums a computer gives for the same energy doubled every {doubles} years.\nYou can see the same pull at the Machine. Let it write {answers} answers at once, and not one. Each word then takes {less} times less energy, and {words} times as many words are written. So the thriftier machine draws more: {after} watts, not {before}.',
+      ai: 'Both have happened. From 2010 to 2018 the data centres of the world came to run {ran} times as much, on only {sixth}% more energy. Since then AI has come. In recent years the energy for one of its tasks fell to a tenth or less, year after year. In 2025 alone, data centres took {year}% more.',
+      beyond: 'Put the same question to cities. In Germany the larger a city was, the less cable it had for each person: twice the people, and only {cable}% more cable. But twice the people used {used}% more electricity. So a large city is thrifty with cable, and not with power.\nPut it to brains. From mouse to human, a nerve cell takes about the same energy, however large the brain. There nothing gets cheaper by being many. A brain with twice the cells needs twice the food, and somebody has to find it.'
+    },
     guess: 'The appetite, and that it is the same at every price. Nobody knows the real one.'
   },
   trust: {
