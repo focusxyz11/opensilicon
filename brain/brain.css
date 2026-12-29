@@ -19,10 +19,10 @@ body.brain.whole .caption { left: var(--mid); bottom: 24px; width: min(38vw, 600
 /* the line between the two: it is taken by its handle, or anywhere */
 .seam { position: absolute; left: 0; top: 0; bottom: var(--foot, 30%); width: 44px; margin-left: -22px; cursor: ew-resize; touch-action: none; pointer-events: auto; z-index: 1; outline-offset: -8px !important; }
 .seam::before { content: ''; position: absolute; left: 21px; top: 0; bottom: 0; width: 2.5px; background: linear-gradient(to bottom, var(--paper) 78%, transparent); }
-.seam b { position: absolute; left: 50%; top: 24px; width: 38px; height: 38px; margin-left: -19px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; transition: scale 0.2s; }
-.seam:hover b { scale: 1.1; } .seam.low b { top: 66px; }
+.seam b { position: absolute; left: 50%; top: 66px; width: 38px; height: 38px; margin-left: -19px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; transition: scale 0.2s; }
+.seam:hover b { scale: 1.1; } 
 /* what each side is, close to the line */
-.side { position: absolute; top: 20px; pointer-events: none; white-space: nowrap; }
+.side { position: absolute; top: 62px; pointer-events: none; white-space: nowrap; }
 .side.left { text-align: right; }
 .side strong { display: block; font: 400 26px/1.15 'Instrument Serif', Georgia, serif; }
 .side span { display: block; font-size: 13.5px; color: var(--quiet); }
@@ -43,13 +43,12 @@ body.carries .side.right strong { color: var(--accent-ink); }
 .brain .control[hidden], .brain .hand[hidden] { display: none; } .brain .hand + .hand { margin-top: 10px; }
 
 @media (max-width: 900px) {
-  .brain .ways { gap: 12px; } #frame .brain .ways a { font-size: 13px; }
   body.brain.stack.stack .caption { left: 50%; bottom: 20px; width: calc(100% - 28px); }
   body.brain.stack.stack.sliding .caption { bottom: calc(var(--hands, 60px) + 26px); }   /* over what the hand changes, however high that stands */
   body.brain.whole.stack .caption .lead { display: block; } .brain .lead { min-height: 4.2em; }
   .brain .acts { gap: 0 18px; flex-wrap: wrap; } .brain .acts > .big { padding: 8px 13px 9px; }
   .brain .foot { bottom: 14px; } .brain .foot .controls { grid-area: auto; width: 100%; }
-  .side { top: 62px; max-width: 46vw; white-space: normal; } .side strong { font-size: 21px; } .seam b { top: 58px; }
+  .side { top: 92px; max-width: 46vw; white-space: normal; } .side strong { font-size: 21px; } .seam b { top: 88px; }
   .spends b { width: 1px; } .brain .link { bottom: 190px; }
 }
 

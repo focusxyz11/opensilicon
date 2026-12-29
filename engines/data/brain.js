@@ -2,6 +2,13 @@
 
 export const BRAIN = [
   {
+    id: 'wiring-rule',
+    value: 'The more parts, the more wires cross to the rest, by nearly the same rule in people, in a worm and in a chip: an exponent of 0.75 and 0.78, of 0.77, and of 0.73',
+    detail: 'Bassett and others, Table 1, the exponent of the connections themselves: of a brain by two kinds of scan (which see wiring only indirectly, the one in five people), of the worm C. elegans, and of one small test circuit, s953. Laid out in space the chip is further from the cheapest layout than the two brains, partly for the way it was laid out.',
+    kind: 'peer', source: 'Bassett et al., PLoS Computational Biology (2010)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2858671', verified: '2026-12-28',
+    figures: { people: { value: 0.75, unit: '' }, peopleToo: { value: 0.78, unit: '' }, worm: { value: 0.77, unit: '' }, chip: { value: 0.73, unit: '' } }
+  },
+  {
     id: 'brain-spends',
     value: 'A brain has about 17 W of sugar to live on; its thinking part spends 3.52 W on sending and 0.10 W on calculating',
     detail: 'Levy and Calvert, Communication consumes 35 times more energy than computation in the human cortex: their own sums, from scans and from what is known of cells, for a brain at rest and a rate of one pulse a second. 0.12 W of the sending happens at the contact points themselves, the rest on the way.',

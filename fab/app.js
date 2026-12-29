@@ -99,8 +99,7 @@ level.append(where, trust);
 title.setAttribute('aria-live', 'polite');
 const act = { doer: button('', say('line.back'), () => be(`#line-${doerOf(STEPS[stepAt(dials.value('t')).i])}`)), redesign: button('', say('line.door'), () => enterLine()), reset: button('', say('line.reset'), () => redo.reset()), works: button('big', say('works'), () => toLab()), play: button('big', say('play'), play), stay: button('', say('stay'), stay), onward: button('big', '', () => pick(sel - 1)), build: button('big', say('whole.act'), build), door: button('big', '', () => enter(sel)), move: button('big', '', () => making_.move()), yours: button('', say('adds.redesign'), () => enterLine()), watch: button('', say('adds.watch'), () => { toStep(0, 1.2, 0); running = false; setTimeout(play, still() ? 0 : 1300); }), invent: button('', word('adds.whatIf'), () => enter(layerOf('package'), false, 'adds')), down: button('', '', () => pick(sel + 1)), up: button('', '', () => pick(sel - 1)), back: button('', say('back'), () => go(-1)), next: button('', say('next'), () => go(1)), what: button('', say('whatIf'), () => (room_ === 'join' ? be('#order-switches-wires') : open(true))), turn: button('big', say('opening.act'), turnBack), again: button('', say('again'), () => remake(0)), spot: button('', say('toSpot'), () => open(false)), make: button('big', say('line.make'), () => { redo.films(); be('#line'); }) };
 act.up.className = 'step up'; act.down.className = 'step down';
-const readOn = button('', say('page.read'), () => readHere());
-acts.append(act.make, act.play, act.stay, act.build, act.door, act.down, act.up, act.turn, act.back, act.next, act.what, act.move, act.yours, act.watch, act.invent, act.again, act.spot, act.onward, act.works, act.redesign, act.reset, act.doer, readOn);
+acts.append(act.make, act.play, act.stay, act.build, act.door, act.down, act.up, act.turn, act.back, act.next, act.what, act.move, act.yours, act.watch, act.invent, act.again, act.spot, act.onward, act.works, act.redesign, act.reset, act.doer);
 caption.append(keeps, level, title, lead, so, acts);
 
 const time = el('section', 'time'), marks = el('div', 'marks'), slider = el('input'), ends = el('p');
@@ -123,14 +122,14 @@ tray.append(el('h2', '', say('floors.tray')), el('p', '', say('floors.how')));
 for (const k of KINDS) { const b = el('button', '', say(`floors.${k}.name`)); b.type = 'button'; b.append(el('small', '', say(`floors.${k}.line`))); b.dataset.kind = k; tray.append(b); }
 frame.append(dare, names, caption, tray, stand, time, tip);
 let over = null;   // the layer whose name is pointed at
-const spine = createSpine(frame, { onGo: i => pick(i), onHome: () => pick(null), onOver: i => { over = i; } }), ways_ = createWays(frame, 'made');
+const spine = createSpine(frame, { onGo: i => pick(i), onHome: () => pick(null), onOver: i => { over = i; } }), ways_ = createWays(frame, 'made', { onForm: on => (on ? readHere() : page.setOpen(false)) });
 
 const redo = createRedesign({ stage, kit, frame, names, say, still: () => still() });
 const making_ = createMaking({ scene: scenes.adds, redo, frame, say });
 const beside = createBeside({ stage, redo, names, say, still: () => still() });
 const closer = createCloser(frame, { say, still: () => still(), onThing: id => look(id), onRead: () => readHere() });
 const page = createPage(frame, { say, still: () => still(), onOpen: on => { dials.set('read', on ? 1 : 0); if (on) { halt(); running = opening = false; } else { page.tell(null); if (alone) alone = false; } }, onThing: (id, r) => { if (openNow() === id) { leave(); return; } r.classList.add('asked'); look(id); bringTime(id); }, onAsk: q => asks.open(q) });
-const toLab = at => { const url = ways_.root.querySelector('a').href; location.href = at ? url.split('#')[0] + hashOf(at) : url; };
+const toLab = at => { const url = ways_.root.querySelector('[data-way=works]').href; location.href = at ? url.split('#')[0] + hashOf(at) : url; };
 
 /* what is being made: names for the one or two things that are new, on the picture */
 const G = SIZE.gatePitch, MARKS = {
@@ -551,7 +550,7 @@ function drawStack(dt, { into, cur, hold }) {
   stack.tick(dt, { still: still(), pace: LAYERS.map((_, k) => (k === cur ? 0.7 : 0)), linked: null, busy: 0.01, made: 0.01, of: [LAYERS.map(() => 0)], troubles: [-1, -1] });
   stack.show({ open: e, at: i, apart: 1, of: LAYERS.map(() => 0) });
   stack.sets[0].forEach((q, k) => { const g = smooth(ALL - 1 - k, ALL - 1 - k + 0.75, built); q.g.scale.y = Math.max(0.001, g); if (g < 0.01) q.g.visible = false; });
-  const pileRoom = small() ? [84, 44, W0 - 8, foot] : [midOf() - W0 * 0.24, 14, midOf() + W0 * 0.24, foot], plateRoom = small() ? [40, 90, W0 - 6, foot] : [205, 90, W0 - 205, foot], q = pileRoom.map((v, k) => mix(v, plateRoom[k], e));
+  const pileRoom = small() ? [84, 72, W0 - 8, foot] : [midOf() - W0 * 0.24, 46, midOf() + W0 * 0.24, foot], plateRoom = small() ? [40, 90, W0 - 6, foot] : [205, 90, W0 - 205, foot], q = pileRoom.map((v, k) => mix(v, plateRoom[k], e));
   const A = fitted(PILE, q), V = viewOf(i), B = fitted({ ...V, center: [V.center[0], V.center[1] + stack.yOf(i), V.center[2]] }, q);
   /* while it is read of, the view stays with what is built so far */
   const read = dials.value('read'), low = stack.yOf(ALL - 1) - 2;
@@ -607,7 +606,7 @@ function draw(nowMs) {
   const { i, p } = stepAt(dials.value('t')), lineAt = room_ === 'line' && into > 1 ? followed : 0, first = STEPS.findIndex(s => s.layer === 0), rung = n => ALL - 3 - Math.min(1, STEPS[n].layer ?? -1), made = i < first - 1 ? ALL - 1 - Math.min(1, (i + p) / (first - 1)) : mix(rung(i), rung(Math.min(LAST, i + 1)), smooth(0.7, 1, p));
   spine.update({ gathered: smooth(0, 1, Math.min(1, into)), ends: A?.ends ?? null, column: A?.column ?? null, at: into < 2 || opening || scenes[room_] || room_ === 'line' || dials.value('pile') > 0.5 ? sel ?? lineAt : made, problem: -1, there: false, show: 1, width: '', wires: false, named: over ?? overPlate, active: cur, takes: TAKES });
   LAYERS.forEach((_, k) => { const waits = whole && built < ALL - k - 0.4; tagOf[k].classList.toggle('waits', waits); takeOf[k].classList.toggle('waits', waits); });
-  ways_.at(cur === null ? null : LAYERS[into === 2 && room_ === 'spot' && !opening && !wants ? Math.round(made) : cur].id, room_ === 'adds' && into > 1 ? making_.machine() : null);
+  ways_.reading(page.isOpen()); ways_.at(cur === null ? null : LAYERS[into === 2 && room_ === 'spot' && !opening && !wants ? Math.round(made) : cur].id, room_ === 'adds' && into > 1 ? making_.machine() : null);
   hint(pointer);
   if (!act.next.hidden) put(act.next, 'textContent', say(begun() === null ? 'next' : 'see'));
   if (dials.settled() && !hand && !builds && !asks.now()) {

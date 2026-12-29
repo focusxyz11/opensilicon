@@ -110,7 +110,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   stands.append(up, levelAt, down);
   level.append(stands, levelName, levelQ, trust);
   const now = el('div', 'now'), name = el('h1'), lead = el('p', 'lead'), acts = el('div', 'acts');
-  const read = button('read-on', word('lab.page.read'), () => { onLeave(); setOpen(true); }), follow = button('follow', '', () => onFollow());
+  const follow = button('follow', '', () => onFollow());
   /* where the machine is held up, and a way there */
   const trouble = el('p', 'trouble'), troubleAt = el('b'), troubleWhy = button('why', '', () => { troubleWhy.classList.add('said'); onWithout(); }), notReal = el('span', 'not-real'), kind = el('span', 'kind'), fewer = button('step fewer', word('lab.frame.oneAgain'), () => onFewer()), there = button('there big-go', word('lab.closer.there'), () => onTrouble());
   /* and beside it another machine: the one that is an answer to it, asked as a question */
@@ -123,7 +123,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   for (const [e, on] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) other.addEventListener(e, () => onEye(on ? Number(other.dataset.to) : null));
   troubleWhy.addEventListener('pointerleave', () => troubleWhy.classList.remove('said'));   // once clicked, the question is out of the way of its answer
   trouble.append(troubleAt, ' ', notReal, ' ', troubleWhy, ' ', kind, ' ', fewer);
-  acts.append(there, other, read, follow);
+  acts.append(there, other, follow);
   /* what is told between two layers: what the one is in the other. And what one word takes at the layer in view, on its plate and inside it */
   const link = el('p', 'link'), telling = el('p', 'telling'), tellMuch = el('b'), tellOf = el('span');
   link.setAttribute('aria-hidden', 'true');
@@ -223,9 +223,9 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   page.prepend(start);
   page.append(last);
 
-  const close = button('look', word('lab.page.look'), () => setOpen(false)), size = button('text-size', 'Aa', () => { visit.size = (visit.size + 1) % SIZES.length; sized(); onKeep(); }), contents = button('to-contents', word('lab.page.contents'), () => { onLeave(); page.scrollTo({ top: 0, behavior: 'auto' }); }), tools = el('div', 'page-tools');
+  const size = button('text-size', 'Aa', () => { visit.size = (visit.size + 1) % SIZES.length; sized(); onKeep(); }), contents = button('to-contents', word('lab.page.contents'), () => { onLeave(); page.scrollTo({ top: 0, behavior: 'auto' }); }), tools = el('div', 'page-tools');
   size.setAttribute('aria-label', word('lab.page.size'));
-  tools.append(close, contents, size);
+  tools.append(contents, size);
   const sized = () => { const at = shown && sections.get(shown.address), off = at ? at.offsetTop - page.scrollTop : 0; page.style.setProperty('--reading', `${SIZES[visit.size] ?? SIZES[0]}px`); if (open && at) page.scrollTop = at.offsetTop - off; };
   host.append(top, link, page, tools);
 
@@ -243,7 +243,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     document.body.classList.toggle('reading', v);
     if (v && at) { if (at.address === left?.address) page.scrollTop = sections.get(at.address).offsetTop + left.by; else if (at.address === HOME) page.scrollTop = 0; else to(at.address); }   // whoever has only looked at the picture reads on where they were
     onRead(v);
-    (v ? (at && page.scrollTop ? sections.get(at.address) : page) : read).focus?.({ preventScroll: true });   // the keys go on from the part that is read, not from the contents
+    if (v) (at && page.scrollTop ? sections.get(at.address) : page).focus({ preventScroll: true });   // the keys go on from the part that is read, not from the contents
   }
   /* near by, the page scrolls there and the world travels along; far off it is there at once, and the world finds its own way */
   function to(address) { at_ = null; const top = sections.get(address).offsetTop - (innerWidth <= 900 ? tools.offsetHeight + 4 : page.clientHeight * 0.16); page.scrollTo({ top, behavior: still || Math.abs(top - page.scrollTop) > page.clientHeight * 3 ? 'auto' : 'smooth' }); }

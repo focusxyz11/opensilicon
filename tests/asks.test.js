@@ -20,9 +20,9 @@ test('a thing keeps its question however low the window is; what it asks for is 
     await page.evaluate(() => window.__lab.be('machine/real.cooler')); await near(); await until(() => document.querySelector('.closer .try.can'));
     const says = await page.textContent('.closer .do');
     await page.click('.closer .try', { position: { x: 5, y: 5 } }); await until(t => document.querySelector('.closer .do').textContent !== t && !document.querySelector('.try.can'), says);
-    await page.click('.asks-big'); await until(() => window.__lab.dials.value('ask') === 1 && document.querySelector('.ask-ways button'));
+    await page.click('.asks-big'); await until(() => window.__lab.dials.value('ask') === 1 && document.querySelector('.ask-reads b')); await page.evaluate(() => window.__lab.question.read(true)); await until(() => document.querySelector('.worlds-ways button'));
     await page.evaluate(() => { window.__most = 0; });
-    await page.evaluate(() => { const b = [...document.querySelectorAll('.ask-ways div:first-child button')].find(b => /Package/.test(b.textContent)); window.__watch = setInterval(() => { if (window.__lab.dials.target('up') === 1 && window.__lab.dials.value('ask') === 0) return clearInterval(window.__watch); window.__most = Math.max(window.__most, window.__lab.dials.value('ask') < 0.9 && window.__lab.dials.value('ask') > 0 ? +document.querySelector('.closer').style.opacity + +document.querySelector('.big-ask').style.opacity : 0); }, 20); b.click(); });
+    await page.evaluate(() => { const b = [...document.querySelectorAll('.worlds-ways button')].find(b => /Package/.test(b.textContent)); window.__watch = setInterval(() => { if (window.__lab.dials.target('up') === 1 && window.__lab.dials.value('ask') === 0) return clearInterval(window.__watch); window.__most = Math.max(window.__most, window.__lab.dials.value('ask') < 0.9 && window.__lab.dials.value('ask') > 0 ? +document.querySelector('.closer').style.opacity + +document.querySelector('.big-ask').style.opacity : 0); }, 20); b.click(); });
     await until(() => !window.__lab.question.now() && window.__lab.dials.value('ask') === 0);
     assert.ok(await page.evaluate(() => window.__most) < 0.06, 'nothing of the place that is left comes up again');
     assert.deepEqual(wrong, []);
@@ -30,7 +30,7 @@ test('a thing keeps its question however low the window is; what it asks for is 
 });
 
 test('a finger on nothing scrolls the page of a question, and one on a knob holds that', { skip }, async () => {
-  const server = await serve(), context = await browser.newContext({ viewport: { width: 390, height: 664 }, hasTouch: true, isMobile: true }), page = await context.newPage();
+  const server = await serve(), context = await browser.newContext({ viewport: { width: 390, height: 540 }, hasTouch: true, isMobile: true }), page = await context.newPage();
   try {
     await page.goto(`${server.url}#ask-efficiency`); await page.waitForFunction(() => window.__lab?.ready && window.__lab.dials.value('ask') === 1 && document.querySelector('.ask-reads b'), null, LONG);
     await page.evaluate(() => { window.__lab.stage.render = () => {}; }); await page.waitForTimeout(700);

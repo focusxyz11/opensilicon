@@ -142,7 +142,7 @@ test('a phone: a big question shows its numbers beside its picture when it lies 
     await page.evaluate(() => { window.__lab.stage.render = () => {}; });
     for (const address of ['whole/stack', 'gate/idea']) {
       const from = await page.evaluate(a => { window.__lab.be(a); return window.__lab.frames; }, address); await page.waitForFunction(n => window.__lab.frames >= n, from + 45, { timeout: 90000 });
-      wrong.push(...await page.evaluate(() => [...document.querySelectorAll('.ways a:not([aria-current]), .read-on, .stop')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]')).flatMap(e => {
+      wrong.push(...await page.evaluate(() => [...document.querySelectorAll('.ways > a:not([aria-current]), .form button, .stop')].filter(e => e.offsetWidth && getComputedStyle(e).visibility !== 'hidden' && !e.closest('[hidden]')).flatMap(e => {
         const r = e.getBoundingClientRect(), x = r.left + r.width / 2, mine = y => e.contains(document.elementFromPoint(x, y)); let y0 = r.top + r.height / 2, y1 = y0; if (!mine(y0)) return [];
         while (mine(y0 - 1)) y0--; while (mine(y1 + 1)) y1++;
         return y1 - y0 + 1 >= 40 ? [] : [`${e.textContent}: ${y1 - y0 + 1} px for a finger`]; })));
@@ -314,16 +314,16 @@ test('a visit by mouse: a story, a question, the page, and Back from each, witho
       /* from the question into the lab, and Back is the question again */
       if (width === 1440) {
         await page.evaluate(() => window.__lab.question.show('efficiency'));
-        await until(() => window.__lab.dials.value('ask') === 1 && document.querySelector('.ask-ways button'));
-        await page.locator('.ask-ways button').nth(1).click();
+        await until(() => window.__lab.dials.value('ask') === 1 && document.querySelector('.ask-reads b')); await page.click('.form .read'); await until(() => document.querySelector('.worlds-ways button'));
+        await page.locator('.worlds-ways button').nth(1).click();
         await until(() => location.hash === '#chip-stack' && window.__lab.dials.value('ask') === 0);
         await page.goBack();
-        await until(() => location.hash === '#ask-efficiency' && window.__lab.question.now() === 'efficiency');
+        await until(() => location.hash === '#ask-efficiency-read' && window.__lab.question.now() === 'efficiency');
         await page.evaluate(() => window.__lab.question.show(null));
         await until(() => location.hash === '#package-stack' && window.__lab.dials.value('ask') === 0);
       }
       /* the page, and back */
-      await page.click('.read-on');
+      await page.click('.form .read');
       await until(() => window.__lab.words.isOpen() && window.__lab.dials.value('read') === 1);
       await page.goBack();
       await until(() => !window.__lab.words.isOpen());

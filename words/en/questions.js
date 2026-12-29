@@ -78,6 +78,12 @@ export default {
     ai: 'AI machines are held back less by their switches than by moving data and removing heat. Whole buildings are laid out around both.',
     beyond: 'A brain is a folded sheet with its wiring inside. A city is pulled the same two ways.',
     open: 'Is there a shape that escapes the trade, or does every shape only move it?',
+    more: {
+      hard: 'So every way out of the one problem leads into the other. That is what makes it a question, and not a task.',
+      chip: 'At the Package it is the road between chip and memory. At the Machine it is the coolers, which take more room than all that calculates. At the Block it is the way from the memory to the adders.',
+      beyond: 'Put the same question to a brain. For each part of energy it spends on calculating, {brain} go into moving. In today’s machine it is {machine}. A brain keeps its memory where the work is, and its cooling runs through every part of it, and still it pays mostly for moving.\nIn 2010 a group measured how wiring grows with the number of parts: in people, in a worm and in a chip. An exponent says how fast. It was {people} in people, by two kinds of scan, {worm} in the worm and {chip} in the chip. So what they have in common is a law, and not a part that looks like another.',
+      machines: 'Each machine here takes another side. Pull, and ask for more answers.'
+    },
     guess: 'The whole sheet: a model of the trade, not of a chip. Its layers are drawn far apart, to be seen. The heat is worked out, but how far it spreads, how cold a stream is and how much room it takes are ours.'
   },
   fluid: {

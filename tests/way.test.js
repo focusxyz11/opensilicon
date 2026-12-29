@@ -40,7 +40,7 @@ test('Escape goes one step: to the way of drawing one came from, onto the plate,
   await visit('#gate-stack', { width: 1280, height: 800 }, async (page, frames) => {
     const comes = to => page.waitForFunction(h => location.hash === h, to, { timeout: 60000 });
     for (const to of ['larger', 'idea']) { await page.evaluate(t => [...document.querySelectorAll('.stop')].find(b => b.textContent === t).click(), { larger: 'Larger than life', idea: 'Idea' }[to]); await comes(`#gate-${to}`); }
-    await page.mouse.click(70, 30); await frames(8);
+    { const { x, y } = await page.locator('.ways > a[aria-current]').boundingBox(); await page.mouse.click(x + 6, y + 6); } await frames(8);
     assert.deepEqual(await page.evaluate(() => [location.hash, window.__lab.close()]), ['#gate-idea', null]);
     for (const to of ['#gate-larger', '#gate-stack', '#stack']) { await page.keyboard.press('Escape'); await comes(to); }
   });

@@ -54,7 +54,7 @@ export default {
     },
     larger: {
       name: 'At work',
-      lead: 'Click an input. Both on, electrons fill the output: 0.',
+      lead: 'Click an input. Both on, the output fills: 0.',
       body: [
         'The [[output]] reads {reads}. While it fills or empties it reads neither. A clock tells the rest of the chip when to look, so nobody sees the in-between.',
         'It fills slowly, through [[two switches in a row|n]], and empties through either of [[the other two|p]]. A chip waits for the slower way.',
@@ -69,7 +69,7 @@ export default {
     },
     idea: {
       name: 'Both, or either',
-      lead: 'Two hills hold electrons back. Click an input to press one down.',
+      lead: 'Two hills hold electrons back. Click an input: one goes down.',
       body: [
         'What stops electrons in a shut switch is drawn as a hill. Each input is [[a beam|beam]] here: it presses one hill down on the left, and lets its other one rise on the right.',
         'Between them lies the [[output]]. Open to the left, it fills with electrons and reads 0. Open to the right, they run off, and it reads 1. Full is 0, for electrons pull a voltage down.',

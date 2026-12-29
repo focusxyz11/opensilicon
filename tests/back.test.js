@@ -18,7 +18,7 @@ test('from inside a layer to how it is made, and back to where one stood; the pa
   try {
     await page.goto(`${server.url.split('#')[0]}?batch=1#switch-real`);
     await ready('__lab'); await at('#switch-real');
-    await way('As it’s made'); await ready('__fab');
+    await way('How it’s made'); await ready('__fab');
     await page.waitForFunction(() => document.querySelector('.acts'), null, { timeout: 60000 });
     const empty = () => page.evaluate(() => [...document.querySelectorAll('.acts button')].filter(b => !b.hidden && !b.textContent.trim()).length);
     assert.equal(await empty(), 0, 'every button says something');
@@ -28,7 +28,7 @@ test('from inside a layer to how it is made, and back to where one stood; the pa
     assert.equal(await page.evaluate(() => window.__fab.page.place().chapter), 'switch');
     await page.evaluate(() => window.__fab.page.setOpen(false));
     { const n = await page.evaluate(() => window.__fab.frames); await page.waitForFunction(n => window.__fab.frames > n + 4, n, { timeout: 60000 }); }
-    await way('As it works'); await ready('__lab');
+    await way('How it works'); await ready('__lab');
     await at('#switch-real');
     /* a step in the factory: the handle is where the picture is, all the way */
     await page.goto(`${server.url.split('#')[0].replace(/index\.html$/, '')}fab/?batch=1#join-chip`);
@@ -57,12 +57,13 @@ test('out through a question and back: its way home names the layer it was met a
     assert.equal(await home(), was);
     /* what a hand had made of it is there again too, and the line one had read to, by whichever way one went out */
     await page.waitForFunction(() => window.__lab.dials.value('ask') === 1, null, { timeout: 90000 });   // the page stands open: before that nothing the hand does is drawn yet
-    const reads = () => page.evaluate(() => [document.querySelector('.ask-reads').innerText, Math.round(document.querySelector('.ask-page').scrollTop)]);
-    await page.evaluate(() => { const c = document.querySelector('.ask-picture'); c.focus(); for (let i = 0; i < 6; i++) c.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })); document.querySelector('.ask-ways').scrollIntoView(); });
+    const reads = () => page.evaluate(() => [document.querySelector('.ask-reads').textContent, Math.round(document.querySelector('.ask-page').scrollTop)]);
+    await page.evaluate(() => { const c = document.querySelector('.ask-picture'); c.focus(); for (let i = 0; i < 6; i++) c.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })); window.__lab.question.read(true); });
+    await page.waitForFunction(() => document.querySelector('.worlds-ways'), null, { timeout: 90000 }); await page.evaluate(() => document.querySelector('.worlds-ways').scrollIntoView());
     await page.waitForTimeout(400);
     const made = await reads();
     assert.ok(made[1] > 100);
-    await page.evaluate(() => document.querySelector('.ask-ways button').click());
+    await page.evaluate(() => document.querySelector('.worlds-ways button').click());
     await page.waitForFunction(() => !window.__lab.question.now() && !location.hash.startsWith('#ask'), null, { timeout: 90000 });
     await page.goBack(); await asked();
     assert.deepEqual(await reads(), made);
@@ -107,7 +108,7 @@ test('on a phone the picture and its words are back where they stood once the pa
       assert.deepEqual(past, [], 'what lies behind the page is touched there'); }
     const now = await top(); assert.ok(stood > 200 && Math.abs(now - stood) < 3, `its words stood at ${stood}, and stand at ${now}`);
     const did = await page.evaluate(async () => {
-      const read = document.querySelector('.read-on'), r = read.getBoundingClientRect(), at = { clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, bubbles: true, cancelable: true, detail: 1 }, first = document.createElement('button'), wait = ms => new Promise(f => setTimeout(f, ms)), open = [];
+      const read = document.querySelector('.form .read'), r = read.getBoundingClientRect(), at = { clientX: r.x + r.width / 2, clientY: r.y + r.height / 2, bubbles: true, cancelable: true, detail: 1 }, first = document.createElement('button'), wait = ms => new Promise(f => setTimeout(f, ms)), open = [];
       const press = () => { const e = document.elementFromPoint(at.clientX, at.clientY); for (const k of ['pointerdown', 'pointerup']) e.dispatchEvent(new PointerEvent(k, at)); e.dispatchEvent(new MouseEvent('click', at)); open.push(window.__lab.words.isOpen()); };
       Object.assign(first.style, { position: 'fixed', zIndex: 9, left: `${r.x}px`, top: `${r.y}px`, width: `${r.width}px`, height: `${r.height}px`, pointerEvents: 'auto' }); first.onclick = () => first.remove(); document.querySelector('#frame').append(first);
       press(); press(); await wait(1000); press(); return open;

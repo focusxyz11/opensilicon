@@ -1,4 +1,4 @@
-/* Every card, by its question. Loaded once the questions are asked for (kit/deck.js), so that the lab itself opens as quickly as before. */
+/* Every card, by its question. Loaded once the questions are asked for in words (kit/worlds.js), so that the lab itself opens as quickly as before. */
 import body from './body.js';
 import build from './build.js';
 import compute from './compute.js';
