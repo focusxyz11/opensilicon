@@ -38,7 +38,7 @@ const clampTo = (v, far) => Math.max(-far, Math.min(far, v));
 export const inView = (span, a, b, c, d) => smooth(a, b, span) * smooth(d, c, span);
 
 export function createWires(stage, group, kit, half) {
-  const { THREE } = stage, { litLook, light } = lamps(THREE, kit), pale = new THREE.Color('#9b9288'), shade = new THREE.Color('#7d756c'), cool = new THREE.Color('#c9bdab');
+  const { THREE } = stage, { litLook, light } = lamps(THREE, kit), pale = new THREE.Color('#9b9288'), shade = new THREE.Color('#7d756c'), cool = new THREE.Color('#a79c8c');
   let hot = null, apartNow = 0, stout = 1;   // stout: how much is left of the thick wires' supply. It goes thinner until it is gone, and is never seen through
 
   /* a mesh a layer, and the supply's own wire with its via down to the next */

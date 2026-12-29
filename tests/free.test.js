@@ -3,7 +3,7 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runEngine } from '../engines/contract.js';
-import gap, { SILICON, gapAt, free, fermi, LOWEST, HIGHEST, COLD, HOT, ROOM, ATOMS } from '../engines/gap.js';
+import gap, { SILICON, gapAt, free, fermi, sunk, LOWEST, HIGHEST, COLD, HOT, ROOM, ATOMS } from '../engines/gap.js';
 import guests, { MOST } from '../engines/guests.js';
 import { figure } from '../engines/data/facts.js';
 import { BOND } from '../places/atom/index.js';
@@ -22,6 +22,10 @@ test('heat frees as many electrons as were measured, in silicon and in diamond',
   near('diamond-gap', 10);   // known to its power of ten only
   assert.ok(Math.abs(gapAt(ROOM) - SILICON) < 0.01, 'and the gap falls as it is told');
   assert.ok(Math.abs(fermi(-6.001) / fermi(-5.999) - 1) < 0.02, 'the law has no seam');
+});
+
+test('however far heat and floor are dragged, the law has an answer: all corners of the two', () => {
+  for (const celsius of [COLD, -232, ROOM, HOT]) for (const g of [LOWEST, 0, SILICON, SOLIDS.glass, HIGHEST]) { const v = law({ gap: sunk(g, celsius), celsius }); assert.ok(Object.values(v).every(Number.isFinite) && !/NaN|Infinity/.test(wideSay(v.wide)), `${g} eV at ${celsius} °C`); }
 });
 
 test('the higher the step the rarer, the hotter the more; and only a metal does not care', () => {

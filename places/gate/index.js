@@ -113,11 +113,11 @@ export function createGate(stage, kit, marks) {
   const tip = i => ({ do() { tipped[i] = 1 - tipped[i]; mine = true; }, i }), turns = { do() { tip(next).do(); next = 1 - next; }, says: () => word('gate.does.tip') };   // one after the other, so that all four ways come round
   let next = 1;
   const dots = marks.electrons(group, sim.list.length);
-  const xs = Array.from({ length: 129 }, (_, i) => -80 + i * 1.25), papers = [marks.profile(group, xs, LANE, 0), marks.profile(group, xs, LANE, -LANE, Infinity)], ridge = clear.ridge(xs, 0.05 - LANE);
+  const xs = Array.from({ length: 129 }, (_, i) => -80 + i * 1.25), papers = [marks.profile(group, xs, LANE, 0), marks.profile(group, xs, LANE, -LANE, Infinity)];
   /* the inputs at Idea: a beam each, with a foot on one of the first two hills and a foot on its own of the last two */
   const beams = [0, 1].map(() => ({ bar: marks.block(group), feet: [marks.block(group), marks.block(group)] })), stems = marks.strokes(group, 4), LONG = [15, 25];
 
-  const OFF = new THREE.Color('#b4b9c4'), WHITE = new THREE.Color('#ffffff');   // an input at 0 is grey, the one behind paler
+  const OFF = new THREE.Color('#b4b9c4');   // an input at 0 is grey, as at every level
   let asked = [0, 0], lastLid = -1, level = 0, soft = 0, half = 0, hillsNow = [{}, {}];
   /* the hills input i presses on, [x, y] each; and the paper with its hills away */
   const feetOf = i => [[H1, H2][i], H3].map(x => [x, hillsNow[i].h1 === undefined ? HIGH : profileAt(x, hillsNow[i])]);
@@ -207,10 +207,9 @@ export function createGate(stage, kit, marks) {
       /* the idea: the paper in two lanes, and each input as a beam that presses one hill down as it lets the other up */
       const grow = smooth(0.35, 0.8, melt), sheet = smooth(0.45, 0.95, melt);
       papers.forEach((q, i) => q.set(x => profileAt(x, hillsNow[i]), FOOT, sheet));
-      ridge(x => profileAt(x, hillsNow[1]), x => profileAt(x, hillsNow[0]), sheet);
       beams.forEach(({ bar, feet }, i) => {
         bar.visible = grow > 0.01;
-        for (const m of [bar, ...feet]) m.material.color.copy(OFF).lerp(blue, on[i]).lerp(WHITE, i * 0.25);
+        for (const m of [bar, ...feet]) m.material.color.copy(OFF).lerp(blue, on[i]);
         const at = feetOf(i), z = ON[i], tops = at.map(([, y]) => y + 5 + LONG[i]);
         feet.forEach((f, j) => { f.visible = bar.visible; f.position.set(at[j][0], at[j][1] + 2.9, z); f.scale.set(9, 5, 9); f.material.opacity = grow; });
         bar.position.set((at[0][0] + H3) / 2, (tops[0] + tops[1]) / 2, z);
@@ -220,7 +219,7 @@ export function createGate(stage, kit, marks) {
         at.forEach(([x, y], j) => stems.put(i * 2 + j, [x - 0.45, x + 0.45, y + 5, tops[j], z - 0.45, z + 0.45]));
       });
       stems.done(grow);
-    } else { papers.forEach(q => q.set(() => 0, 0, 0)); ridge(() => 0, () => 0, 0); beams.forEach(({ bar, feet }) => [bar, ...feet].forEach(m => { m.visible = false; })); stems.done(0); }
+    } else { papers.forEach(q => q.set(() => 0, 0, 0)); beams.forEach(({ bar, feet }) => [bar, ...feet].forEach(m => { m.visible = false; })); stems.done(0); }
   }
 
   const said = r => (r === 'neither' ? word('lab.numbers.neither') : r);

@@ -24,7 +24,7 @@ export default {
     heat: {
       real: {
         name: 'Which wires get warm',
-        lead: 'Long signal wires glow. The wide power wires stay pale.',
+        lead: 'The narrow signal wires glow. The wide ones bring power and stay pale.',
         body: [
           'A [[signal wire|signal]] is filled or emptied every time its bit changes, and that ends as heat. The voltage of [[the wide ones|power]] hardly moves. They warm a little from the current they carry.'
         ],

@@ -233,7 +233,7 @@ export function createSwitch(stage, kit) {
         }
         if (p.lost && p.state !== CROSS && melt === 0) size = 0;
         dots.put(i, mix(xL, xI, k), mix(yL, yI, k), mix(R + 0.3, -3.2, k), R * size * show);
-        share.put(i, mix(xL, xI, k), mix(yL, yI, k), -3.4, R * size, p.e, state.camera);
+        share.put(i, mix(xL, xI, k), mix(yL, yI, k), -7.5, R * size, p.e, state.camera);
       });
       dots.done(smooth(0.2, 0.9, melt), style.glow * (1 - 0.5 * k) * (1 - shared), style.glow);
     }

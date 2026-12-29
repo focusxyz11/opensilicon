@@ -40,8 +40,8 @@ export function createNames(made, { crest, floors, slab }) {
   }
 
   /* the lines from those names to what they mean, as boxes on the cut, or null: the skin is a seam so thin that a name beside it would be taken for its neighbour's. The gate has one
-     where it is bent. While one thing is looked at closely (close) a line stays where its name does: if the story names it */
-  const told = {}, left = (close, id) => { if (!close) return false; const at = `${close} ${id}`; return !(told[at] ??= new RegExp(`(\\[\\[|\\|)${id}\\]\\]`).test(JSON.stringify(storyOf('switch', close)))); };
+     where it is bent. While one thing is looked at closely (close) a line stays where its name does: its own, and what its story names */
+  const told = {}, left = (close, id) => { if (!close || close === id) return false; const at = `${close} ${id}`; return !(told[at] ??= new RegExp(`(\\[\\[|\\|)${id}\\]\\]`).test(JSON.stringify(storyOf('switch', close)))); };
   const leads = (s, close, bent) => [[made.at.skin || left(close, 'oxide'), s.half, SKIN_AT + 1, s.sheetY[2] + s.sheetThick + s.oxide / 2], [made.at.long || left(close, 'sheet'), SHEET_AT, -s.half, s.sheetY[1] + s.sheetThick / 2], [!bent || left(close, 'gate'), s.half, SKIN_AT + 1, s.sheetY[1] - s.sheetGap / 2]].map(([gone, x0, x1, y]) => (gone ? null : [x0, x1, y - 0.22, y + 0.22, 0.2, 0.6]));
 
   /* the scale bars: true size is shown with a bar wherever the level keeps it */

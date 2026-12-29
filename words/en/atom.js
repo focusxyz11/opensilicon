@@ -6,7 +6,7 @@ export default {
   rail: 'Atom',
   line: 'silicon, carrying a current',
   takes: { much: 'thousands of electrons', of: 'for one switch' },
-  changed: { much: 'thousands of electrons', of: 'past {guests}' },
+  changed: { much: 'thousands of electrons', of: 'a switch. Guests: {guests}' },
   levels: {
     stack,
     real: {

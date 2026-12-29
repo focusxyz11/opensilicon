@@ -310,7 +310,7 @@ export default {
   /* the dare over the race (lab/dare.js), by what it is judged by; once met: pulled further than it takes (it is the slider's pull that could be shorter), with just enough and another layer left, with just enough; next: at another layer, where changes add up */
   /* what the last move did, and why (lab/why.js). parts: of the time one word takes */
   why: {
-    parts: { road: 'reading', sums: 'adding', slow: 'slow adding', rest: 'other work', hot: 'cooling', slows: 'slowing down', talk: 'meeting' },
+    parts: { road: 'reading', sums: 'adding', slow: 'slow adding', rest: 'other work', hot: 'cooling', slows: 'waiting for power', talk: 'meeting' },
     others: 'the rest', part: '{part} takes {now} ms a word now, not {was}.', slower: 'Slower. {why}', gone: '{part} is gone: it took {was} ms a word.',
     worth: '{less} is {by} ms shorter, and {more} only {back} ms longer.',
     worse: '{less} is {by} ms shorter, but {more} {back} ms longer.',

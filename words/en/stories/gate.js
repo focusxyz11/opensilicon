@@ -68,8 +68,8 @@ export default {
     guess: 'The size, that of a newer switch.'
   },
   beam: {
-    is: 'One input, drawn as a beam because it always does two things at once. It presses a hill down at one end and lets another rise at the other.',
-    now: 'Down on the left, it clears one of the two hills toward the [[ground|groundRail]]. Down on the right, it clears a whole way to the [[supply|supplyRail]].',
-    without: 'The hills would stay as they are, and the [[level in the middle|output]] would never change.'
+    is: 'One input, drawn as a beam because it always does two things at once. At 1 it presses a hill down toward the [[ground|groundRail]], at 0 one toward the [[supply|supplyRail]].',
+    now: 'Between the two sides lies the [[output]]. It reads {reads}.',
+    without: 'The hills would stay as they are, and the output would never change.'
   }
 };

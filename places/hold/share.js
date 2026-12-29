@@ -10,6 +10,6 @@ export function createShare(THREE, marks, group, n) {
     /* how far it is followed (to), and how much of the hill is there; what comes back is how strongly it glows */
     show(to, hill, dt) { now += (to - now) * (1 - Math.exp(-dt / 0.3)); m.visible = now * hill > 0.01; m.material.opacity = now * hill; m.instanceMatrix.needsUpdate = true; return now * hill; },
     /* electron i, of radius r, with the energy e in kT */
-    put(i, x, y, z, r, e, camera) { if (m.visible) m.setMatrixAt(i, m4.compose(at.set(x, y, z), camera.quaternion, size.setScalar(r * (1.6 + 2.4 * Math.min(e, 4))))); }
+    put(i, x, y, z, r, e, camera) { if (m.visible) m.setMatrixAt(i, m4.compose(at.set(x, y, z), camera.quaternion, size.setScalar(r * (1.6 + 1.7 * Math.min(e, 4))))); }
   };
 }

@@ -56,7 +56,7 @@ export default {
       body: [
         'Between the two ends lies silicon that electrons do not enter by themselves. The pull of the [[gate]] reaches through [[the skin|oxide]] and draws them in, and there is a way across.',
         'One that anybody can measure, an older one, carries {ratio} as much when open as it leaks when shut. That gap is what makes it a switch.',
-        'The orange glow is [[heat]]. Each flip leaves a little behind, less the lower the voltage: just now {heat} of the most.'
+        'Flip it, and for a moment [[the other end|heat]] glows orange. That is the heat of one flip.'
       ],
       turn: 'Shut the gate and wait. Does anything still get through?',
       asks: [
@@ -67,7 +67,7 @@ export default {
       guess: 'How many electrons: a few dozen stand for the real number.'
     },
     idea: {
-      name: 'Why it must be so',
+      name: 'A hill to get over',
       lead: 'Click the gate. Heat decides who crosses.',
       body: [
         'Electrons would need energy to get into a shut switch. Drawn as height, that is [[a hill|hill]]. When the [[gate]] pulls at the electrons, it presses their hill down: two pictures of one thing.',
