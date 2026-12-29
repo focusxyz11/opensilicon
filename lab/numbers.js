@@ -61,7 +61,7 @@ const boxNumbers = () => {
   return {
     boxWide: `${Math.round(b('wide'))} mm`, boxLong: `${Math.round(b('long'))} mm`, boxWeight: `${Math.round(figure('nvidia-dgx-h100', 'weight').value)} kg`, boxAir: say('litres', Math.round(b('air') * 1000)), fans: String(b('fans')), supplies: String(b('supplies')), supplyEach: `${b('each')} kW`, coils: String(figure('h100-coils', 'coils').value), chipThick: `${PACKAGE.thick.toFixed(1)} mm`, ballIs: watts(BALL), mostAsked: String(FITS), processors: String(b('processors')), sticks: String(b('sticks')),
     switchRoad: `${b('between') / 2} GB`, roadToday: `${sig2(figure('h100-measured', 'road').value).toLocaleString('en-US')} GB`, boardLong: `${h('long')} mm`, boardWide: `${h('wide')} mm`, boardHigh: `${Math.round(h('high'))} mm`, boardWeight: `${Math.round(h('weight'))} kg`, atWork: `${WARM} °C`,
-    realNumbers: say('billions', Math.round(runEngine(oneWord).values.numbers / 1e9)), realLayers: String(g('layers')), realLooks: much(g('layers') * g('looks')), realPieces: much(g('pieces')), realBack: much(g('back'))
+    realLayers: String(g('layers')), realLooks: much(g('layers') * g('looks')), realPieces: much(g('pieces')), realBack: much(g('back'))
   };
 };
 const eachAt = w => Math.min(cooling.inputs.each.range[1], w.all * w.energy / w.share);
