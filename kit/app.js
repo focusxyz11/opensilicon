@@ -787,10 +787,10 @@ function roomFor(open, { read, ask, plate: cut }) {
   foundAt = place;
   floor = floor ? floor + (lowest_ - floor) * (gives ?? 0.12) : lowest_;
   if (gives) gives = 0;
-  listed_ += ((seeks() || wonders() ? 64 : 0) - listed_) * 0.12;   // on a narrow page the names of the layers stand beside the plate while something is wrong (kit/spine.js)
-  const pile = small() ? [84 + listed_ * 0.5, 72, W - (comes_() ? 30 : 8), floor - 8] : [midOf(0) - W * 0.24, 46, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40 + listed_, 126, W - 6, floor - 8] : [205, flat() ? 100 : 128, W - 205, floor - (flat() ? 6 : 14)];
+  listed_ += ((seeks() || wonders() ? 64 : 0) - listed_) * 0.12;   // on a narrow page the names of the layers stand beside the plate while something is wrong; else three of them do, for which 26 px are enough (kit/spine.js)
+  const pile = small() ? [84 + listed_ * 0.5, 72, W - (comes_() ? 30 : 8), floor - 8] : [midOf(0) - W * 0.24, 46, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40 + Math.max(26, listed_), 126, W - 12, floor - 8] : [205, flat() ? 100 : 128, W - 205, floor - (flat() ? 6 : 14)];
   if (!small()) plate[3] = Math.min(plate[3], H - (flat() ? 266 : 346));   // room for what is said once a hand has changed something, so that the picture stays where it is under it
-  if (lying()) { pile.splice(0, 4, 92, 40, W * 0.5 - (comes_() ? 24 : 6), H - 8); plate.splice(0, 4, 46 + listed_, 84, W * 0.5 - 8, floor); }
+  if (lying()) { pile.splice(0, 4, 92, 40, W * 0.5 - (comes_() ? 24 : 6), H - 8); plate.splice(0, 4, 46 + Math.max(26, listed_), 84, W * 0.5 - 8, floor); }
   if (small() && !lying() && V('all')) pile[3] = mix(pile[3], H * 0.44, V('all'));   // what is still open is a list under it there
   const look = pile.map((v, i) => mix(v, plate[i], open));
   const into = (from, c, by) => { if (!c) return from; const pad = Math.min(c[2] - c[0], c[3] - c[1]) * 0.05; return from.map((v, i) => mix(v, c[i] + (i < 2 ? pad : -pad), by)); };

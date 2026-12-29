@@ -92,7 +92,7 @@ test('by hand: it comes by itself to whoever has helped, any layer may be the fi
       await go('mind/stack'); await measure(); await until(() => window.__lab.followed()?.[2] > 0.5); assert.ok(await page.isVisible('.probe .odd')); await page.click('.probe .share'); await until(() => !document.querySelector('.probe-did').hidden); assert.deepEqual(await asks(), ['', 'ok']);
       /* what was found is still known after the page was closed and opened */
       await page.reload(); await until(() => window.__lab?.ready && window.__lab.wrong()?.seen.length === 2 && document.body.classList.contains('ill'));
-      /* on a phone the layers keep their names beside the plate, each with what was found there, far enough apart for a finger; one press on a name and one is there. Once all is right the list is as ever */
+      /* on a phone the layers keep their names beside the plate, each with what was found there, far enough apart for a finger; one press on a name and one is there. Once all is right the list is as ever: the layer in view and the two beside it (tests/finger.test.js) */
       const narrow = viewport.width < 900, list = () => page.evaluate(() => [...document.querySelectorAll('.spine-name > b')].map(e => ({ seen: getComputedStyle(e).opacity > 0.9, says: getComputedStyle(e.lastChild).display === 'none' ? '' : e.lastChild.textContent, y: e.getBoundingClientRect().top })));
       await go('chip/stack');
       if (narrow) {
@@ -103,7 +103,7 @@ test('by hand: it comes by itself to whoever has helped, any layer may be the fi
       /* but why it failed has not been seen: at the whole stack that question stands, and the layers can still be looked at, till it is found */
       await page.evaluate(() => window.__lab.be('whole/stack')); await until(() => document.querySelector('.needs:not([hidden]) [data-does=leave]:not([hidden])')); assert.ok((await page.textContent('.needs .for')).includes(word('lab.cases.late.why'))); assert.equal(await page.isVisible('.needs [data-does=next]'), false);
       await go('switch/stack'); if (narrow) assert.ok((await list()).every(r => r.seen)); await measure(); assert.ok((await page.textContent('.probe-says')).includes('worn')); assert.ok(await page.isVisible('.probe-says')); assert.equal(await page.isVisible('.probe button'), false); assert.ok((await page.textContent('.probe-did')).includes(word('lab.cases.late.then')));
-      if (narrow) await until(() => [...document.querySelectorAll('.spine-name > b')].every(e => getComputedStyle(e).opacity < 0.1));
+      if (narrow) await until(at => [...document.querySelectorAll('.spine-name > b')].every((e, i) => (Math.abs(i - at) < 2 ? getComputedStyle(e).opacity > 0.9 : getComputedStyle(e).opacity < 0.1)), all.indexOf('switch'));
       await page.evaluate(() => window.__lab.be('whole/stack')); await until(() => document.querySelector('.needs:not([hidden]) [data-does=next]:not([hidden])')?.getClientRects().length); await page.click('.needs [data-does=next]');
       await until(() => !window.__lab.wrong() && !document.body.classList.contains('ill') && document.querySelector('.needs:not([hidden]) .asks li')); assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('open-silicon')).solved), ['late']);
       /* the other one, by its link: its layers of sums are thin; the right repair says what it did, and what is still open */

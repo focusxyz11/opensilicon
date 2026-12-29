@@ -610,14 +610,13 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .spine-name { font-size: 20px; gap: 9px; }
   .spine-name i { width: 26px; height: 10px; }
   body.all .spine-name { font-size: 17px; } body.all .spine-name b { text-underline-offset: 2px; }
-  /* beside the picture stand the small plates alone; under a finger their names come out */
-  .spine-name b { transition: opacity 0.2s; } .spine:not(.listing) .spine-name b { opacity: calc(1 - 1.6 * var(--g, 0)); }
+  /* beside the picture stand the small plates; the layer one is at and the two beside it keep their names, and under a finger all come out */
+  .spine-name b { transition: opacity 0.2s; } .spine:not(.listing) .spine-name b { opacity: max(1 - 1.6 * var(--g, 0), var(--by, 0)); }
   body:not(.whole) .spine-name b { padding: 2px 6px 3px !important; border-radius: 4px; background: color-mix(in srgb, var(--paper) 88%, transparent); } .spine.listing { z-index: 3; } .listing .over b { background: var(--ink) !important; color: var(--paper) !important; }
-  body:not(.whole, .fab) .stands { display: inline-flex; justify-content: center; gap: 14px; align-items: baseline; margin-right: 8px; } .level-line:is(.new, .followed) .stands { display: flex !important; margin: 0; } .stands .step { padding: 6px 0; font-size: 13px; } .stands b { margin: 0; }
-  body:not(.whole) .spine-name { pointer-events: none !important; touch-action: none; } body:not(.whole) .spine-name i { position: relative; pointer-events: auto; } body:not(.whole) .spine-name i::after { content: ""; position: absolute; inset: -20px -14px; }
+  body:not(.whole) .spine-name { pointer-events: none !important; touch-action: none; } body:not(.whole) .spine-name i { position: relative; pointer-events: auto; } body:not(.whole) .spine-name i::after { content: ""; position: absolute; inset: -20px -14px; } body:not(.whole) .spine-name.beside b { pointer-events: auto; }
   .spine-across { display: none; }
   /* while something is wrong the names stay beside the picture, each with what was found there under it: at the end of the name at the whole stack, at its beginning at a layer */
-  body.seeks .spine-name b { opacity: 1 !important; } body.seeks:not(.whole) .spine-name i::after { right: -110px; } body.seeks .spine-name b::after, body.seeks .stands .step { display: none; }
+  body.seeks .spine-name b { opacity: 1 !important; } body.seeks:not(.whole) .spine-name i::after { right: -110px; } body.seeks .spine-name b::after { display: none; }
   body.ill .spine-name em { display: block; opacity: 0; position: absolute; top: calc(100% - 3px * var(--g, 0)); left: calc((1 - var(--g, 0)) * 100%); translate: calc((var(--g, 0) - 1) * 100%); padding: 0 calc(6px * var(--g, 0)); font: 400 calc(11.5px + 3.5px * var(--g, 0))/1 Inter, system-ui, sans-serif; color: var(--quiet); } body.seeks .spine-name.odd em { color: var(--heat); } body.seeks:not(.whole) .spine-name[aria-current=true] { opacity: 1; } body.seeks .listing em { font-size: 12px; } body.seeks .spine-name em { opacity: 1; } body.ill:not(.seeks) .spine-name.open { opacity: 1; }
   body.ill .trouble.rests { display: none; }   /* nothing will be told there */
   .probe p:has(+ .probe-did:not([hidden], .shown)) { display: none; }   /* what a repair did takes the place of what was read: that is said beside the name now */
@@ -650,7 +649,7 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body, body.whole { --run: 23px; } .run { padding: 0 0 1px; }
   .big-ask { font-size: 20px; } .big-ask.long { font-size: 15px; }
   .caption h1, body.stack:not(.whole) .caption h1, body.whole .caption h1 { font-size: 27px; }
-  .lead { font-size: 14.5px; line-height: 1.4; margin-top: 1px; } .level-line { margin: 0 -14px; } .stands .step { padding: 3px 0; } .trust { margin-left: 4px; }
+  .lead { font-size: 14.5px; line-height: 1.4; margin-top: 1px; } .level-line { margin: 0 -14px; } .trust { margin-left: 4px; }
   .trouble { font-size: 13px; margin: 3px -14px 0; } .trouble.rests, body.whole:not(.reading) .trouble { min-height: 1.45em; } body.whole .trouble { margin-top: 2px; }
   .for { font-size: 14.5px; } .calls .asks li, body .asks li { font-size: 17px; } body.whole .acts { margin-top: 2px; } .share { padding: 4px 0; }
   .did { margin-top: 2px; } .did p { margin-top: 3px; font-size: 13.5px; line-height: 1.35; } .strip, .strip .bit { height: 18px; line-height: 18px; } .did .before { margin-top: 8px; }
