@@ -77,7 +77,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   const heads = el('p', 'race-heads'), by = el('button', 'judge'); let chose = MEASURES[0], asks = false;   // the measure the visitor turned to, which stays through all layers until they turn it again; and whether its name is pointed at
   by.type = 'button';
   by.addEventListener('click', () => { chose = MEASURES[(MEASURES.indexOf(chose) + 1) % MEASURES.length]; });
-  for (const [on, v] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) by.addEventListener(on, e => { if (v || e.pointerType !== 'touch') asks = v && (on !== 'focus' || by.matches(':focus-visible')); });
+  for (const [on, v] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) by.addEventListener(on, e => { if (on === 'focus' ? by.matches(':focus-visible') : v || e.pointerType !== 'touch') asks = v; });   // a press brings the focus too, and it comes back with a page: that is nobody asking
   addEventListener('pointerdown', e => { if (e.target !== by && e.target !== over) asks = false; });   // a finger does not leave: what it asked for stands until the next touch
   const over = el('span', 'dare', word('lab.frame.judged'));
   for (const [on, v] of [['pointerenter', true], ['pointerdown', true], ['pointerleave', false]]) over.addEventListener(on, e => { if (v || e.pointerType !== 'touch') asks = v && runs.some(r => !r.b.hidden && !r.goal.hidden) && 'mark'; });   // the dare says what its mark is
