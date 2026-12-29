@@ -37,6 +37,10 @@ export const slipOf = (haste, lucky = 0) => Math.min(0.9, SLIPS[lucky] * haste *
 /* what the engine is given, from the parts of the machines after the first, and what a hand has mended: [[machine, part], ..] */
 const NODES = 1000;
 export const asInput = (parts, mended = []) => ({ ...Object.fromEntries(parts.map((n, k) => [`parts${k + 2}`, n])), ...Object.fromEntries(mended.slice(0, HANDS).map(([m, id], k) => [`mend${k}`, m * NODES + id])) });
+/* a line where each machine is asked for so many times as many parts as its maker, and nobody mends it: for the picture and the words of its page (cards/build.js, lab/told.js). Nobody
+   can ask for more than the plan has; in the world taken here one that was asked for more never works */
+const EVEN = 71;
+export const evenly = times => ({ ...asInput(Array.from({ length: LINE - 1 }, (_, k) => Math.min(MOST, Math.round(FIRST * times ** (k + 1))))), world: EVEN });
 
 export default {
   id: 'line',

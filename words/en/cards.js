@@ -30,8 +30,9 @@ export default {
     chip: 'Two gates in a loop remember', ai: 'Past a certain size, a jump', beyond: 'Ants that find a way'
   },
   build: {
-    do: 'Let each build the next', low: 'A small machine that builds.', mid: 'The next has more parts, and the same mistakes.', high: 'More than itself, or only more?',
-    chip: 'Chips draw chips', ai: 'Code that writes the next', beyond: 'A threshold to cross'
+    do: 'Ask each for a larger one', low: 'Each builds one much like itself.', mid: 'More parts at every step. What is wrong is handed on.', high: 'Too much is wrong. Here the line breaks off.',
+    chip: 'Chips draw chips', ai: 'Code that writes the next', beyond: 'A threshold to cross',
+    reads: { step: 'as many parts at each step', last: 'as many in the last that works' }, against: { hand: 'against the first machine' }, guess: 'How often a part goes wrong, how much more often in haste, and that a machine builds nothing once more than a quarter of it is wrong. What is red is what the rules make wrong, piece for piece. No machine gets more than 110 parts. In the last picture the blue height is a threshold nobody has measured.'
   },
   humans: {
     do: 'Have more made', low: 'One vase, made for nobody.', mid: 'They cost nothing. Which one?', high: 'It is among them. Who sees it?',

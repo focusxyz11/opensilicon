@@ -11,6 +11,7 @@ import fluid, { asInput, MOST, YEARS } from '../engines/fluid.js';
 import foresee, { KINDS } from '../engines/foresee.js';
 import vote, { PLAIN, FAILS, COUNTERS } from '../engines/vote.js';
 import turning from '../engines/turning.js';
+import line, { evenly } from '../engines/line.js';
 import { big } from '../kit/say.js';
 import exhaust from '../engines/exhaust.js';
 import { runEngine } from '../engines/contract.js';
@@ -55,6 +56,15 @@ export const TOLD = {
       const flight = k => F('how-long-to-test-a-flight', k), cell = k => F('copying-a-cell', k), bits = 32;
       return { bits, years: near(runEngine(exhaust, { bits }).values.seconds / 3.15576e7, 10), places: F('five-empty-places', 'places'), once: F('five-empty-places', 'once'), through: F('proved-not-tried', 'through'), people: F('code-with-a-helper', 'people'), knows: F('knows-its-own', 'knows'),
         hours: flight('hours'), one: big(flight('one')), copies: big(flight('copies')), many: flight('many'), first: big(cell('first')), last: big(cell('first') * cell('read') * cell('mended')) };
+    }
+  },
+  build: {
+    from: ['parts-it-would-take', 'adder-nobody-drew', 'who-lays-out-better', 'code-that-rewrites-itself', 'fewest-genes', 'cell-that-recovers', 'clumps-that-make-clumps'].map(fact),
+    fill: () => {
+      /* the line in the picture, at two places of its slider */
+      const more = 1.6, [well, broke] = [more, 2].map(times => runEngine(line, evenly(times)).made), lays = k => F('who-lays-out-better', k), code = k => F('code-that-rewrites-itself', k), clumps = k => F('clumps-that-make-clumps', k);
+      return { more, first: well[0].parts, last: well.at(-1).parts, works: well.filter(m => m.works).length, stops: broke.filter(m => m.works).length + 1, bits: F('adder-nobody-drew', 'bits'), room: Math.round(F('adder-nobody-drew', 'room')), people: lays('people'), all: lays('all'),
+        rounds: code('rounds'), before: code('before'), after: code('after'), genes: F('fewest-genes', 'genes'), unknown: F('fewest-genes', 'unknown'), generations: big(F('cell-that-recovers', 'generations')), few: clumps('rounds'), shaped: clumps('shaped') };
     }
   },
   time: {
