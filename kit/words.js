@@ -159,7 +159,9 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
       if (part) h.append(el('p', '', word('lab.page.another')));
       const own = a.machine !== 'today';   // another machine, on a layer's page, comes after today's, under its own name
       if (own && !part) h.classList.add('other-machine');
-      h.append(el('h2', '', word(`${own ? a.machine : a.place}.rail`)), el('p', '', part ? word(`${a.machine}.line`) : lineOf(a.place, a.machine)));
+      const h2 = el('h2');
+      if (own && !part) { const b = button('unfold', word(`${a.machine}.rail`), () => unroll(a.machine, folded(a.machine, leaf), a.address)); h2.append(b); } else h2.textContent = word(`${own ? a.machine : a.place}.rail`);
+      h.append(h2, el('p', '', part ? word(`${a.machine}.line`) : lineOf(a.place, a.machine)));
       /* and what one word takes here: read from chapter to chapter, the thread that joins them */
       if (a.level === STACK && a.place !== 'whole') { const p = el('p', 'takes'), say = as => { if (p.dataset.as === as) return; p.dataset.as = as; const t = takesOf(a.place, a.machine, {}, as), b = el('b'); b.append(phrase(t.much)); p.replaceChildren(b, ' ', phrase(t.of)); }; say('takes'); const back = button('back', word('lab.frame.asItWas'), () => { pulledAt = null; onAsItWas(a.machine, a.place); }); back.hidden = true;
         /* and what was changed at other layers, for that is why its sentences may say something else than one expects */
@@ -211,9 +213,15 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
   for (const p of PLACES) { const b = rowTo(FINDINGS.find(f => f.place === p.id && f.machine === 'today').address, word(`${p.id}.rail`), lineOf(p.id), p.layer === undefined && p.id !== 'whole' ? 'way' : '', p.id === 'whole' ? null : on => onOver(!on ? null : p.layer ?? either)); if (p.layer !== undefined) rows.set(p.layer, b); }
   list.append(el('p', 'row-others', word('lab.page.another')));
   MACHINES.slice(1).forEach((m, i) => rowTo(MADE.find(f => f.machine === m.id).address, word(`${m.id}.rail`), word(`${m.id}.line`), 'machine', on => onEye(on ? i + 1 : null)));
-  let leaf = null, items = [], cur = null, due = null;   // the page that is open, its pieces, and the one that is read. due: a part that was linked to, found again once its numbers are there and every line has its length
+  let leaf = null, items = [], shown_ = [], cur = null, due = null;   // the page that is open, its pieces, and the one that is read; shown_: the pieces that are not folded away. due: a part that was linked to, found again once its numbers are there and every line has its length
   /* another page: only what stands on it is in the document */
-  function turnTo(id) { if (id === leaf) return; leaf = id; items = leaves.get(id); cur = items[0]; page.replaceChildren(...(id === 'whole' ? [start] : []), ...items.map(x => x.e), ...(id === 'whole' ? [last] : [])); page.scrollTop = 0; page.dataset.leaf = id; if (open) fill(page); }
+  function turnTo(id) { if (id === leaf) return; leaf = id; items = leaves.get(id); cur = items[0]; page.replaceChildren(...(id === 'whole' ? [start] : []), ...items.map(x => x.e), ...(id === 'whole' ? [last] : [])); refold(); page.scrollTop = 0; page.dataset.leaf = id; if (open) fill(page); }
+  /* The other machines stand on a layer's page as one line each, and open when somebody wants one: four of them told in full were nearly half of a page. While one is folded the
+     picture stays with today's. Which are open is kept for every page, so whoever follows one machine down finds it open at the next layer.
+     by: the piece a hand opened it at, and the picture goes there. */
+  const opened = new Set(), folded = (m, id) => id !== 'whole' && m !== 'today' && !opened.has(m), machineOf = x => find(x.address).machine;
+  const refold = () => { for (const x of items) if (x.part === 'else') { const shut = folded(machineOf(x), leaf); x.e.classList.toggle('folded', shut); x.e.querySelector('.unfold')?.setAttribute('aria-expanded', !shut); } shown_ = items.filter(x => x.part !== 'else' || !x.e.classList.contains('folded') || x.e.querySelector('.unfold')); };
+  function unroll(m, wide, by = null) { if (m === 'today' || opened.has(m) === wide) return; if (by) { onLeave(); at_ = wide ? by : null; } if (wide) opened.add(m); else opened.delete(m); refold(); if (wide) fill(page); }
   /* to a part of the page that is open. came: by an address, which is a step of the browser's own */
   function toPart(k, came = false) { if (!('answers' in state)) due = k; else if (!came) onLeave(); at_ = null; const x = items.find(x => x.part === k); if (!x) return; page.scrollTo({ top: k === 'works' ? 0 : topOf(x.e), behavior: 'auto' }); x.e.focus({ preventScroll: true }); }
   const topOf = e => e.offsetTop - (innerWidth <= 900 ? tools.offsetHeight + 4 : page.clientHeight * 0.13);
@@ -241,7 +249,7 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     if (v) (at && page.scrollTop ? sections.get(at.address) : page).focus({ preventScroll: true });   // the keys go on from the part that is read, not from the contents
   }
   /* near by, the page scrolls there and the world travels along; far off it is there at once, and the world finds its own way */
-  function to(address) { at_ = null; const same = leafOf(address) === leaf; turnTo(leafOf(address)); const top = items[0].address === address ? 0 : topOf(sections.get(address)); page.scrollTo({ top, behavior: still || !same || Math.abs(top - page.scrollTop) > page.clientHeight * 3 ? 'auto' : 'smooth' }); }
+  function to(address) { at_ = null; const same = leafOf(address) === leaf; turnTo(leafOf(address)); unroll(find(address).machine, true); const top = items[0].address === address ? 0 : topOf(sections.get(address)); page.scrollTo({ top, behavior: still || !same || Math.abs(top - page.scrollTop) > page.clientHeight * 3 ? 'auto' : 'smooth' }); }
   const go = address => (open ? jump(address) : onGo(address));
   /* by a click: Back leads to where one was, and the keys go on from there */
   function jump(address) { onLeave(); to(address); sections.get(address).focus({ preventScroll: true }); }
@@ -392,19 +400,19 @@ export function createWords(host, { onPull, onGo, onRead, onName, onThing, onFol
     keeps(text) { if (keeps.textContent !== text) keeps.textContent = text; },
     /* on to the next finding, or back, while reading */
     scroll(by) { page.scrollBy({ top: by * page.clientHeight * 0.22, behavior: still ? 'auto' : 'smooth' }); },
-    step(by) { const x = items[items.indexOf(cur) + by]; if (x) page.scrollTo({ top: topOf(x.e), behavior: still ? 'auto' : 'smooth' }); else { const all = [...leaves.keys()], id = all[all.indexOf(leaf) + by]; if (id) jump(leaves.get(id)[0].address); } },
+    step(by) { const x = shown_[shown_.indexOf(cur) + by]; if (x) page.scrollTo({ top: topOf(x.e), behavior: still ? 'auto' : 'smooth' }); else { const all = [...leaves.keys()], id = all[all.indexOf(leaf) + by]; if (id) jump(leaves.get(id)[0].address); } },
     turnTo: address => turnTo(leafOf(address)), toPart,
     /* what is open, for the address and the bar: { leaf, part } */
     reads: () => ({ leaf, part: cur.part }),
     /* while reading: where the text stands is where the world should be, on every dial (lab/atlas.js), what is followed */
     place() {
       const y = page.scrollTop + page.clientHeight * LINE;
-      let i = items.findIndex(x => y < x.e.offsetTop + x.e.offsetHeight);
-      if (i < 0) i = items.length - 1;
-      cur = items[i]; const list = items.map(x => x.e);
+      let i = shown_.findIndex(x => y < x.e.offsetTop + x.e.offsetHeight);
+      if (i < 0) i = shown_.length - 1;
+      cur = shown_[i]; const list = shown_.map(x => x.e), of_ = x => find(x.part === 'else' && x.e.classList.contains('folded') ? `${leaf}/${STACK}` : x.address);
       if (at_) { const s = sections.get(at_), { at, follow } = find(at_); if (s.isConnected && list[i] !== s && s.offsetTop < page.scrollTop + page.clientHeight && s.offsetTop + s.offsetHeight > page.scrollTop) return { ...at, follow }; at_ = null; }   // a word of it was touched before the eye was there
-      const B = find(items[i].address); if (!i) return { ...B.at, follow: B.follow };
-      const A = find(items[i - 1].address), a = A.at, b = B.at, t = ramp(list[i - 1].offsetTop + list[i - 1].offsetHeight, list[i].offsetTop, y), follow = t < 0.5 ? A.follow : B.follow;
+      const B = of_(shown_[i]); if (!i) return { ...B.at, follow: B.follow };
+      const A = of_(shown_[i - 1]), a = A.at, b = B.at, from = list[i - 1].offsetTop + list[i - 1].offsetHeight, till = list[i].offsetTop, t = till - from < 1 ? 1 : ramp(from, till, y), follow = t < 0.5 ? A.follow : B.follow;
       if (A.place === B.place) { const near = t < 0.5 ? a : b; return { ...near, level: a.up || b.up ? near.level : a.level + (b.level - a.level) * t, follow }; }
       /* to another place, back to Real first and then on; the wires of a layer lie on its page */
       const u = a.level > 0 ? 0.45 : 0;

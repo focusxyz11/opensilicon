@@ -71,8 +71,7 @@ export function createSwitch(stage, kit) {
   const lines = marks.strokes(group, 3);   // from two of the names to what they mean (places/hold/names.js)
   let wasOn = false, pulse = 0;
 
-  /* the hill of Idea: a paper slab whose top is the energy an electron needs at each place
-     along the current; and the gate, now a block that presses it down */
+  /* the hill of Idea: paper as high as the energy an electron needs there; and the gate, a block that presses it down */
   const XS = Array.from({ length: 129 }, (_, i) => -80 + i * 1.25);
   const slab = marks.profile(group, XS, SLAB), plunger = marks.block(group);
 
@@ -139,7 +138,7 @@ export function createSwitch(stage, kit) {
     if (fed.visible) { light(fedLook, state.power); fedLook.opacity = blue; }
     const bend = state.bend ?? smooth(1.05, 1.95, level), melt = state.melt ?? Math.max(0, level - 2), top = state.top ?? 0, own = state.own ?? 1;
     const cut = level >= 1 ? 0 : DEPTH * (1 - Math.max(smooth(0.08, 0.92, level), state.open ?? 0)), bare = state.bare ?? 0;
-    /* toward Idea the chip shape goes: every part, turning paper-white, sinks into the floor the hill stands on */
+    /* toward Idea every part sinks into the floor the hill stands on */
     const sink = Math.min(1, melt / 0.6);
 
     if (state.spots) warmth(state.spots, bend);
@@ -178,7 +177,7 @@ export function createSwitch(stage, kit) {
       meshes[name].visible = sink < 1;
       if (farMeshes[name]) farMeshes[name].visible = melt < 0.5;
     }
-    /* where the level shows what flows, the gate is bright while it is on and dull while it is off */
+    /* where something flows the gate is bright while it is on */
     const gate = meshes.gate.material, flows = style.glow * (1 - smooth(0, 0.6, melt));
     /* and where it only stands there cut open, its blue is as strong as the voltage */
     const weak = Math.max(smooth(0.6, 1, level) * smooth(1.3, 1, level), top * (1 - bend)) * Math.max(0.85 * (1 - (state.power ?? 1)), 0.92 * made.pale());
@@ -191,8 +190,7 @@ export function createSwitch(stage, kit) {
     leads(sizes(bend), POSE.switch.close, bend > 0.6).forEach((b, i) => lines.put(i, b ?? [0, 0.01, 0, 0.01, -9, -8.9]));
     lines.done(own * smooth(0.8, 1, level) * smooth(2.15, 2, level));
 
-    /* the electrons */
-    const show = smooth(1.35, 1.9, level) * own;
+      const show = smooth(1.35, 1.9, level) * own;
     dots.show(show > 0.01);
     if (show <= 0.01) share.show(0, 0, state.dt);
     if (show > 0.01) {

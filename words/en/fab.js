@@ -50,7 +50,7 @@ export default {
   },
   /* each layer as it is made: how much, and of what, in the column; and the same told in the caption */
   layers: {
-    mind: { much: 'nothing is built', of: 'it is taught', name: 'A mind is not built', lead: 'It is numbers, learned by reading. They are written into the memory below.' },
+    mind: { much: 'nothing is built', of: 'it is taught', name: 'A mind is not built', lead: 'It is numbers, learned by reading. In today’s machine they are written into the memory below.' },
     machine: { much: 'one box', of: 'with power and cooling', name: 'Put together', lead: 'Packages, wires, power and cooling go into one box. After this nothing more is built.' },
     package: { much: '{pieces} pieces', of: 'from different factories', name: 'Made apart, then joined', lead: 'The chip and its stacks of memory come from different factories. They meet only here.' },
     chip: { much: 'about {drawings} drawings', of: 'one on another, over months', name: 'The whole chip at once', lead: 'Every block is made at the same time, layer by layer, with many chips side by side.' },
