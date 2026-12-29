@@ -19,6 +19,8 @@ import { FITS } from '../engines/today.js';
 import exhaust from '../engines/exhaust.js';
 import { LIGHT } from '../engines/rebound.js';
 import wafer from '../engines/wafer.js';
+import signal from '../engines/signal.js';
+import { DEEP, LONG, NUMBERS } from '../engines/rounded.js';
 import foresee, { FIRST, LAST, middleAt } from '../engines/foresee.js';
 import { asInput, atLeast, default as vote, PLAIN } from '../engines/vote.js';
 import { serve } from './serve.mjs';
@@ -65,6 +67,19 @@ test('every question has a card: its thing in four worlds, its words, and somewh
 test('Geometry: apart is cooler and further, in the hand and on the chip, and neither shape has both', () => {
   for (const k of ['hand', 'chip']) { const at = [0, 0.25, 0.5, 0.75, 1].map(CARDS.geometry.works[k]); for (let i = 1; i < at.length; i++) assert.ok(at[i].heat < at[i - 1].heat && at[i].trip > at[i - 1].trip, `${k} ${i}`); }
   const v = runEngine(ball, { spacing: 2 }).values; assert.equal(v.trip, 2); assert.equal(v.heat, 0.5 / 2 + 0.5 / 4);
+});
+
+test('Digital: as many heights as the picture has, as many red as the wire misreads, and two piles that end up about as high though every number in one is rough', () => {
+  const { works, hand, chip, ai, look } = CARDS.digital, at = [0, 0.1, 0.25, look.show, 0.5, 0.7, 1]; assert.deepEqual([works.hand(1), works.chip(0.5), works.ai(0)], [{ heights: 1 }, { wrong: 1 }, { less: 1, sum: 1 }]);
+  /* the scenes themselves, with nothing to draw on: what is put is kept */
+  const build = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }); const set = scene({ T: any, ink: 'ink', blend: a => a, group: () => any, mat: () => any, mesh: () => any, many: () => { const m = { put: (i, p, size, r, col) => { m.all[i] = { p, size, col }; }, rod: () => {}, all: [], done: (n = m.all.length) => { m.all.length = n; } }; made.push(m); return m; } }); return (u, t = 0, dt = 0) => { set(u, t, dt); return made.map(m => m.all); }; };
+  const wave = build(hand), wire = build(chip), piles = build(ai), heights = all => new Set(all.map(c => c.size[1].toFixed(9))).size;
+  for (const u of at) for (const t of [0, 7]) { const [all] = build(hand)(u, t); assert.equal(all.length, LONG * DEEP); assert.equal(heights(all), 2 * works.hand(u).heights, `heights ${u} ${t}`); }
+  wave(0); for (let k = 0; k < 120; k++) wave(1, Math.min(1, k / 60), 1 / 60); assert.ok(wave(1, 1, 1 / 60)[0].every(c => Math.min(Math.abs(c.size[1] - 2), Math.abs(c.size[1] - 20)) < 0.1), 'gently, and it ends');
+  for (const u of at) { const red = wire(u)[1].filter(b => b.col === '#e0561f').length, { wrong } = runEngine(signal, { swing: 0.64, line: 0.9 * (u - 0.5) }).values; assert.ok(Math.abs(red - 20 * wrong) <= 0.5 + 1e-9, `${red} red, ${20 * wrong} said, ${u}`); }
+  assert.equal(wire(0.5)[1].filter(b => b.col === '#e0561f').length, 0); assert.equal(wire(look.show)[1].filter(b => b.col === '#e0561f').length, 1, 'the page opens with one misread');
+  for (const u of at) { const [all] = piles(u), high = side => Math.max(...all.filter(b => Math.sign(b.p[0]) === side).map(b => b.p[1] + b.size[1] / 2 + 0.06)) - 0.6, { sum } = works.ai(u); assert.ok(Math.abs(high(1) / high(-1) - sum) < 1e-3 && Math.abs(sum - 1) < 0.04, `${u}`); }
+  assert.ok(works.ai(1).less > 10 && NUMBERS.every(v => Math.abs(Math.round(2 * v) / 2 - v) > 0), 'each one is off');
 });
 
 test('Time: a faster world leaves what was learned of it further behind, as the memory run step by step says too; and quicker sums give hardly more words, while fetches stay slow', () => {

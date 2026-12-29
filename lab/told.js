@@ -6,6 +6,7 @@ import { fact, figure } from '../engines/data/facts.js';
 import { brainFact, ofBrain } from '../engines/data/brain.js';
 import moving from '../engines/moving.js';
 import wafer from '../engines/wafer.js';
+import signal from '../engines/signal.js';
 import foresee, { KINDS } from '../engines/foresee.js';
 import vote, { PLAIN, FAILS, COUNTERS } from '../engines/vote.js';
 import turning from '../engines/turning.js';
@@ -23,6 +24,13 @@ export const TOLD = {
   geometry: {
     from: [brainFact('brain-spends'), brainFact('wiring-rule'), fact('energy-moving-data')],
     fill: () => { const v = moving.run({ far: 1, cheap: 1 }).values; return { machine: `≈ ${Math.round(v.machine / 10) * 10}`, brain: `≈ ${Math.round(v.brain)}`, people: `${wires('people')} and ${wires('peopleToo')}`, worm: `${wires('worm')}`, chip: `${wires('chip')}` }; }
+  },
+  digital: {
+    from: ['bits-on-a-mountain', 'three-steps', 'one-number-of-seven-billion', 'just-below-a-c', 'pulses-not-alike', 'sizes-of-a-contact'].map(fact),
+    fill: () => {
+      const oneOf = energy => big(Number((1 / runEngine(signal, { swing: Math.sqrt(energy) }).values.wrong).toPrecision(2))), flips = k => F('bits-on-a-mountain', k), one = k => F('one-number-of-seven-billion', k);
+      return { plain: oneOf(1), half: oneOf(0.5), twice: oneOf(2), high: big(flips('high')), rock: big(flips('rock')), more: (flips('up') / flips('down')).toFixed(1), size: F('three-steps', 'size'), full: F('three-steps', 'full'), whole: one('size'), others: big(one('others')), fewer: F('just-below-a-c', 'fewer'), stronger: F('pulses-not-alike', 'stronger'), steps: F('sizes-of-a-contact', 'steps') };
+    }
   },
   efficiency: {
     from: ['two-centuries-of-light', 'what-cheaper-light-did', 'sums-for-a-kwh', 'halls-that-stood-still', 'halls-of-the-world', 'cities-and-cables', 'what-a-nerve-cell-takes', 'coal-and-engines'].map(fact),

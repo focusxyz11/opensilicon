@@ -38,6 +38,12 @@ export default {
     ai: 'An AI adds up thousands of numbers. One that is a little off hardly shows. How exact must each one be?',
     beyond: 'A medical test, a speed limit, a pass mark: wherever something smooth becomes a yes or a no, somebody has drawn a line.',
     open: 'If a bit may be a little wrong, who decides how wrong?',
+    more: {
+      hard: 'Heat shakes every wire. So a 0 and a 1 are kept apart, with a line halfway between. On the wire that you can try below, at full strength, one bit in {plain} is still read wrong. With half the energy it is one in {half}, with twice as much one in {twice}. It gets rarer, and never gets to none.',
+      chip: 'Look at the Gate. A voltage that comes in a little low goes out at full strength again. So the agreement is made anew at every step, and small shakes do not add up.\nBut the world finds other ways in. On a mountain in the Alps, {high} m up, bits in a memory flipped about {more} times as often as under {rock} m of rock, where rays from space hardly reach. Even under the rock some flipped: a few atoms in the chips themselves fall apart.\nA memory that adds with currents gives up the line. There the current is the number, and every shake is in the sum.',
+      ai: 'In 2024 a language model was trained in which nearly every number was −1, 0 or 1. With {size} billion of them it guessed the next word about as well as a twin with {full} bits for each.\nThen others took a finished model of {whole} billion numbers and set a single one to nought. It wrote nonsense. Doing the same to {others} other large ones hardly showed.',
+      beyond: 'In England, a grade C in English at sixteen was such a line. Pupils who came out just below it knew about as much as those just above. Yet at least {fewer} fewer in a hundred of them went on to a higher course.\nPut the question to a brain. A nerve cell fires or it does not, which sounds like a 1 and a 0. But when a cell of a ferret was already close to firing, the same pulse often worked about {stronger}% more strongly on the next one. And in a rat, the contacts between cells come in at least {steps} sizes that can be told apart. Where in there would you draw the line?'
+    },
     guess: 'The noise is drawn far larger than on a real wire, so it can be seen, and so is a neighbour\'s pull.'
   },
   whole: {
