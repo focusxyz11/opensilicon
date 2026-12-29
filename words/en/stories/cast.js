@@ -1,9 +1,9 @@
 /* The stories of the things of one machine, layer by layer, in English: a mind cast in metal. As in words/en/stories/adds.js. */
 export default {
   mind: {
-    ours: { is: 'The mind that all the machines here speak with, cast on the day it came out.', now: 'Now {castSince}. What it knows is {castAge} old.', without: 'The chips would be like all others in the factory, and know nothing.', try: 'Move [[the day|now]] on. What changes in it?', guess: 'The green. It stands for what the mind knows: the metal itself stays bright.' },
+    ours: { is: 'The mind that all the machines here speak with, cast on the day it came out.', now: 'Now {castSince}. What it knows is {castAge} old.', without: 'The chips would be like all others in the factory, and know nothing.', try: 'Move [[the day|now]] on. What changes in it?', guess: 'That it turns green. Real metal in a chip stays bright: what gets old is what the mind knows.' },
     later: { is: 'Minds of the same size that did better in the tests than all before them, each on the day it came. The blue one is the newest.', now: '{castNewer} come. Every other machine reads the blue one in within minutes.', without: 'If none came, [[a mind in metal|ours]] would be the best machine there is, for good.', try: 'How long until the next one comes?', guess: 'The grey ones, which nobody knows yet, and how high all of them stand.' },
-    now: { is: 'Today, wherever you put it: up to two years after the chips were made.', now: 'Now {castSince}. A million words have cost {castCost} so far.', without: 'Without time, [[a mind in metal|ours]] would have no trouble at all.', try: 'Move it on until a word costs as little as in today’s machine.' },
+    now: { is: 'Today, wherever you put it: up to two years after the chips were made.', now: 'Now {castSince}. A million words have cost {castCost} so far.', without: 'Without time, [[a mind in metal|ours]] would have no trouble at all.', try: 'Move it on. When would you have a new one made, and what has a word cost by then?' },
     chips: { is: 'The layer below, seen from here: the chips [[this mind|ours]] lies in.', now: 'They came {castMakes} after the mind did.', without: 'The mind would be a long list of numbers, and could not say a word.' }
   },
   machine: {

@@ -27,6 +27,8 @@ function mind(stage, group, b) {
   /* the machine below, small, at the foot of the mind that lies in it */
   b.add('spacer', at[0] - 46 * own, at[0] + 46 * own, y, y + 0.3, at[2] - 20 * own, at[2] + 20 * own); const small = list(CHIPS, i => b.add('copper', at[0] + (i - 1.5) * 2.7 - 1.05, at[0] + (i - 1.5) * 2.7 + 1.05, y + 0.3, y + 0.7, at[2] - 1.2, at[2] + 1.2));
   b.done();
+  /* the day and its strip belong together: from close, all two years are in sight, wherever the frame is moved */
+  const STRIP = [FROM, TO, y, y + 0.34, 8.4, 13], standing = () => [xOf(now) - 0.9, xOf(now) + 0.9, y, y + 13.5, -16.6, 9.6];
   let now = 0, hand = null, was = null, lent = 0, away = false; const lie = on => { away = !on; ours.forEach((n, k) => b.set(n, on ? mine(k) : null)); };
   return {
     update(t, { set: { months = 0 } = {}, dt = 0, real, still }) {
@@ -55,7 +57,7 @@ function mind(stage, group, b) {
     spots: [
       { id: 'ours', name: 'ours', boxes: [[-46.2, -33.8, y, mine(CHIPS - 1)[3], -14, 6]], at: [-43.5, y + LOW * 1.35, -6] },
       { id: 'later', name: 'later', get boxes() { const on = came.filter(m => m.is > 0.5); return (on.length ? on : came.slice(0, 1)).map(m => [m.x - SLAB, m.x + SLAB, y, y + m.high, -13, 3]); }, get at() { const m = came[Math.max(0, came.findLastIndex(m => m.is > 0.5))]; return [m.x, y + m.high, 1]; } },
-      { id: 'now', name: 'now', get boxes() { return [[xOf(now) - 0.9, xOf(now) + 0.9, y, y + 13.5, -16.6, 9.6]]; }, get at() { return [xOf(now), y + 13.5, -15]; } },
+      { id: 'now', name: 'now', get boxes() { return [STRIP, standing()]; }, now: () => [STRIP, standing()], get at() { return [xOf(now), y + 13.5, -15]; } },
       { id: 'chips', boxes: [[at[0] - 46 * own, at[0] + 46 * own, y, y + 1, at[2] - 20 * own, at[2] + 20 * own]], at: [at[0], y + 0.8, at[2]], door: true, down: true }
     ],
     door: { at: [at[0], y + 0.4, at[2]], wide: 100 * own }
