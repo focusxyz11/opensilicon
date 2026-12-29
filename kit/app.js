@@ -211,7 +211,7 @@ function doIt(d) {
   if (d.to) go(d.to); else if (d.ask) { trail.step(); question.show(d.ask); } else if (d.page) location.href = new URL(`../${d.page}/`, import.meta.url).href;
   else if (d.wrong) { bring(d.wrong, true); go(HOME); }
 }
-const go = (to, left = false) => { const { address, id } = splitThing(to); if (!left) trail.step(); if (all) all = find(address).at.up ? true : null; if (id) along_(to); wanted = id ? { address, id } : null; if (address !== here().address) letGo(); if (words.isOpen()) words.go(address); else travel(address); if (!id) letGo(); };
+const go = (to, left = false) => { frame.hush(); const { address, id } = splitThing(to); if (!left) trail.step(); if (all) all = find(address).at.up ? true : null; if (id) along_(to); wanted = id ? { address, id } : null; if (address !== here().address) letGo(); if (words.isOpen()) words.go(address); else travel(address); if (!id) letGo(); };
 /* the layer aimed at, and the one in view: between two of them, where the wires are, it is the upper one */
 const layerOf = zoom => LAYERS.findLastIndex(p => p.zoom !== undefined && p.zoom <= zoom + 1e-6);
 const aimed = () => (aim.up ? (aim.open ? Math.round(aim.deep) : -1) : layerOf(aim.zoom));
@@ -245,7 +245,7 @@ const words = createWords(host, {
   onTrouble: () => go(onIt(trouble(aim.made))),
   onFewer: () => { pull('answers', PULL.answers.start); move = null; if (focus.keyed()) frame.slider.focus({ preventScroll: true }); },
   onLook: lookHere, onMend: mendHere, onPair: tryHere, onTry: to => { const { who } = caseOf(ill.id), { address, id } = splitThing(to); ill = null; keepCase(null); if (id) takeUp_(find(address).place, id); else { putBack(0); serve(true, who); go(to); } },   // the machine that was just put right is in hand, and not the one a hand had changed before they came; and it is built for whoever came with it
-  onNeed: what => (ill && !ill.left && what === 'take' ? bring(ill.id, true) : ill && !ill.left && what === 'leave' ? (ill = seeks() ? { ...ill, taken: false, left: true } : null, keepCase(ill)) : ill?.taken && what === 'next' ? (serve(true, whoComes(visit.helped, batch, x => x.id === caseOf(ill.id).who)), ill = null, keepCase(null)) : what === 'next' && nextCase() ? (serve(false), bring(nextCase().id)) : what === 'next' ? serve(true, whoComes(visit.helped, batch, serves_)) : serve(what === 'take')),
+  onNeed: what => (ill && !ill.left && what === 'take' ? bring(ill.id, true) : ill && !ill.left && what === 'leave' ? (ill = seeks() ? { ...ill, taken: false, left: true } : null, keepCase(ill)) : ill?.taken && what === 'next' ? (serve(true, whoComes(visit.helped, batch, x => x.id === caseOf(ill.id).who)), ill = null, keepCase(null)) : what === 'next' && nextCase() ? (serve(false), bring(nextCase().id), aim.made && go(HOME)) : what === 'next' ? serve(true, whoComes(visit.helped, batch, serves_)) : serve(what === 'take')),
   onPart: layer_ => go(onIt(LAYERS.findIndex(p => p.id === layer_))),
   onAct: a => act(a),
   onPutBack: k => { pull(k, PULL[k].start); move = null; },
@@ -721,9 +721,9 @@ function alongTo() {
 /* a hand that brings the dial from the stack toward another way of drawing goes in with it, and out again: where it lets go is decided then. True while it does */
 function goesIn() {
   const r = frame.raised(), p = LAYERS[aim.deep];
-  if (r === null || r === 1 || !aim.open || V('open') < 1 || V('deep') !== aim.deep || V('made') !== aim.made || V('swap')) return false;
+  if (r === null || r > 0 && V('up') === 1 || !aim.open || V('open') < 1 || V('deep') !== aim.deep || V('made') !== aim.made || V('swap')) return false;
   if (V('up') === 1) { jump('zoom', p.zoom); jump('level', Math.round(frame.dialled())); }
-  dials.set('up', Math.max(0.03, r));
+  dials.set('up', r || 0.03);
   dials.set('level', r || !DEEPER.includes(p.zoom) ? V('level') : frame.dialled());
   return true;
 }
@@ -747,7 +747,7 @@ function steer() {
   }
   if ((V('zoom') < TOP) !== (aim.zoom < TOP)) { jump('deep', Math.max(0, layerOf(V('zoom')))); jump('open', 1); dials.set('up', 1); return; }   // the Mind does not lie on the way down: into it and out of it goes over its plate
   if (V('made') !== aim.made) { jump('deep', Math.max(0, layerOf(V('zoom')))); jump('open', 1); dials.set('up', 1); return; }   // from inside one machine into another: up onto the plate, where the change is seen, and in again
-  const lifts = V('zoom') === aim.zoom && aim.zoom === placeAt(aim.zoom).zoom && placeAt(aim.zoom).layer !== undefined ? Math.min(0.97, frame.raised() ?? 0) : 0;   // a hand that brings the dial toward the stack has the plate come under it, as far as it goes; it is there once the hand lets go
+  const lifts = V('zoom') === aim.zoom && aim.zoom === placeAt(aim.zoom).zoom && placeAt(aim.zoom).layer !== undefined ? frame.raised() ?? 0 : 0;   // a hand that brings the dial toward the stack has the plate come under it, before it lets go
   if (lifts) { jump('deep', Math.max(0, layerOf(V('zoom')))); jump('open', 1); }
   dials.set('up', lifts);
   const zoomNow = V('zoom'), real = V('level') < 0.02, at = DEEPER.find(z => aim.zoom === z && Math.abs(zoomNow - z) < 0.004);
@@ -1118,7 +1118,7 @@ function tick(now) {
   const mine_ = !!which || moved().includes(sliderAt(c.address));   // here stands the slider that changed it, so here it can be put back, inside too
   /* inside a layer the slider may be another layer's, and a pull may bring the problem to a third: then that is said here too, where the hand is */
   const went = !which && !whole && up <= 0.5 && moved().length > 0 && here_.layer !== problem && !changed().includes(c.place) && troubleAt(0, untouched.limit) !== LAYERS[problem].id;
-  const has_ = !!served?.met;   // they have the machine they asked for: that it is held up somewhere is no complaint of theirs, and only the way back stands there
+  const has_ = !!served?.quick;   // it is quick enough for them, so that it is held up somewhere is no complaint of theirs, and only the way back stands there
   words.trouble(wrong_ ? null : went || mine_ || up > 0.5 || here_.layer === problem || changed().includes(c.place) ? { changed: !has_ && !which && changed().includes(c.place), still: !which && !whole && changed().includes(c.place) && troubleAt(0, untouched.limit) === LAYERS[problem].id, went: !has_ && went, here: !has_ && !whole && here_.layer === problem, many: !whole && !need.taken && sliderAt(c.address) !== 'answers' && set.answers > 1 && limit !== 'dies' ? set.answers : null, layer: word(`${LAYERS[problem].id}.rail`), why: word(`${which ? MACHINES[which].id : 'lab.frame'}.${limit}`), rule: up > 0.5 && !building && ruleOf(limit) && word(`lab.without.ask.${ruleOf(limit)}`), wanted: lawless || building ? null : wantedAt(which, set.answers, limit, changeIn(which)), gone: lawless && { is: word(`lab.without.${lawless}`), kind: word(`lab.without.kind.${lawless}`) }, whole: whole && !has_, home: mine_ || (has_ && changed(which).length > 0), ...(up > 0.5 || which || changed().includes(c.place) ? answerTo(which, limit, whole || here_.layer === problem, calling) : { other: null }) } : null);
   { if (settled_ && firstAt !== null) firstAt = firstAt === undefined || firstAt === c.address ? c.address : null;
     const { ways, own = 1, lent } = (whole ? !building : up > 0.5 && firstAt !== null) && which === BENEATH ? experiment() : {}; words.experiment(ways ? { own, ways: set.ways, answers: set.answers, high: set.high, lent } : null); }

@@ -77,7 +77,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   const heads = el('p', 'race-heads'), by = el('button', 'judge'); let chose = MEASURES[0], asks = false;   // the measure the visitor turned to, which stays through all layers until they turn it again; and whether its name is pointed at
   by.type = 'button';
   by.addEventListener('click', () => { chose = MEASURES[(MEASURES.indexOf(chose) + 1) % MEASURES.length]; });
-  for (const [on, v] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) by.addEventListener(on, e => { if (v || e.pointerType !== 'touch') asks = v; });
+  for (const [on, v] of [['pointerenter', true], ['focus', true], ['pointerleave', false], ['blur', false]]) by.addEventListener(on, e => { if (v || e.pointerType !== 'touch') asks = v && (on !== 'focus' || by.matches(':focus-visible')); });
   addEventListener('pointerdown', e => { if (e.target !== by && e.target !== over) asks = false; });   // a finger does not leave: what it asked for stands until the next touch
   const over = el('span', 'dare', word('lab.frame.judged'));
   for (const [on, v] of [['pointerenter', true], ['pointerdown', true], ['pointerleave', false]]) over.addEventListener(on, e => { if (v || e.pointerType !== 'touch') asks = v && runs.some(r => !r.b.hidden && !r.goal.hidden) && 'mark'; });   // the dare says what its mark is
@@ -122,8 +122,8 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
        here, the stack among them. Each keeps its own place on the dial; one that is not built is not there. show: 0 at the whole stack */
     /* the level a hand has its knob at, for the picture to go along; or null */
     dialled: () => (slid?.at != null && slid.to === null ? Math.max(stops.findIndex((b, k) => k && !b.disabled) - 0.995, slid.at - 1) : null),
-    /* and between the stack and the first way of drawing beside it, how far on the stack that is: 0 to 1, or null where no hand has it */
-    raised: () => (slid?.at != null && slid.to === null ? Math.max(0, 1 - slid.at / stops.findIndex((b, k) => k && !b.disabled)) : null),
+    /* and between the stack and the first way of drawing beside it: 0.97 nearer to the stack, 0 beyond, or null where no hand has it. Half way there would be two pictures over each other, or none */
+    raised: () => (slid?.at != null && slid.to === null ? (stopAt(slid.at) ? 0 : 0.97) : null),
     setLevel(up, level, built, show) {
       const is = (1 - up) * (1 + level);
       if (slid && slid.to !== null && (Math.abs(is - slid.to) < 0.02 || performance.now() - slid.on > 6000)) slid = null;

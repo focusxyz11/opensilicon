@@ -109,7 +109,7 @@ export default {
     is: 'A tray for heat. Every [[cluster]] puts in what it gives off, and where the tray ends nothing more is carried away.',
     size: 'In a data center it is a tower of metal in a storm of air. In a phone it is little more than the case.',
     without: 'A chip like this at full work would be too hot in {lasts}.',
-    try: 'Make it as small as it gets, and see which [[clusters|cluster]] are worth their heat.'
+    try: 'Take the largest, then the smallest. Which [[clusters|cluster]] are worth their heat?'
   },
   best: {
     is: 'It does the same [[work]] with the same [[cooler]], and always chooses its [[clusters|cluster]] as well as they can be chosen.',
