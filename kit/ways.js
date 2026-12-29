@@ -22,7 +22,7 @@ const wasAt = id => { try { const w = JSON.parse(sessionStorage.getItem(WAS)); r
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (tag === 'button') e.type = 'button'; return e; };
 
 /* now: the page this is. onMachine(i): another machine, where the page can show it right here; onForm(read): in words, or as a picture, where the page has both */
-export function createWays(host, now, { onMachine = null, onForm = null } = {}) {
+export function createWays(host, now, { onMachine = null, onForm = null, onAgain = null } = {}) {
   const root = el('nav', 'ways'), which = el('button', 'which'), list = el('div', 'which-list'), links = {}, form = el('div', 'form'), forms = [];
   root.setAttribute('aria-label', word('lab.ways.about'));
   which.setAttribute('aria-haspopup', 'true'); which.setAttribute('aria-label', word('lab.ways.which')); list.hidden = true; list.id = 'which-list'; which.setAttribute('aria-controls', list.id);
@@ -38,7 +38,7 @@ export function createWays(host, now, { onMachine = null, onForm = null } = {}) 
     const a = links[w] = el('a', '', word(`lab.ways.${w}`));
     a.href = w === 'asks' ? (now === 'works' ? '' : PAGES.works) + ASKS : PAGES[w]; a.dataset.way = w;
     if (w === now) a.setAttribute('aria-current', 'page');
-    a.addEventListener('click', e => { if (a.hasAttribute('aria-current')) e.preventDefault(); });
+    a.addEventListener('click', e => { if (a.hasAttribute('aria-current')) { e.preventDefault(); onAgain?.(w); } });   // the name one stands under leads back to its beginning
     root.append(a);
   }
   form.setAttribute('role', 'group'); form.setAttribute('aria-label', word('lab.ways.form'));
