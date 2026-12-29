@@ -1271,6 +1271,38 @@ export const FACTS = [
     figures: { first: { value: 100000.0, unit: 'letters' }, read: { value: 100, unit: 'to 1' }, mended: { value: 100, unit: 'to 1' } }
   },
   {
+    id: 'two-memories-of-a-hand',
+    topic: 'questions',
+    value: 'What a hand learns fits two memories at once: one keeps 59% from one try to the next, the other 99.2%, and learns a tenth as much from each mistake',
+    detail: 'M. Smith, A. Ghazizadeh and R. Shadmehr, Interacting adaptive processes with different timescales underlie short-term motor learning, PLoS Biology 2006: 14 people reached for a point while a machine pushed their hand aside, about 130 times one way, then 15 times the other. Then their mistakes were hidden from them, and the first lesson came back by itself. The quick memory keeps 0.59 and learns 0.21 of each mistake, the slow one 0.992 and 0.02. Two memories are what fits what was measured; nobody has seen them. All of it lasts minutes.',
+    kind: 'published', source: 'Smith et al., PLoS Biology (2006)', url: 'https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.0040179', verified: '2026-12-29',
+    figures: { quick: { value: 0.59, unit: 'kept' }, slow: { value: 0.992, unit: 'kept' }, learns: { value: 0.21, unit: 'of each mistake' }, learnsSlow: { value: 0.02, unit: 'of each mistake' } }
+  },
+  {
+    id: 'minds-that-go-stale',
+    topic: 'questions',
+    value: 'A model whose reading had stopped a year or two before was 6 to 16% more surprised by new text than one that had read on',
+    detail: 'A. Lazaridou and others, Mind the gap: assessing temporal generalization in neural language models, 2021, table 2: perplexity on news and papers of 2018 and 2019, for a model that had read up to September 2017 and one of the same size that had read what came later. One with 60% more numbers was better, and aged just as fast. Small models, by the measure of today; and to be surprised is not yet to be wrong.',
+    kind: 'published', source: 'Lazaridou et al. (2021)', url: 'https://arxiv.org/abs/2102.01951', verified: '2026-12-29',
+    figures: { least: { value: 6, unit: '%' }, most: { value: 16, unit: '%' } }
+  },
+  {
+    id: 'first-chip-for-ai',
+    topic: 'questions',
+    value: '15 months from the start to its work in the halls',
+    detail: 'N. Jouppi and others look back on Google\'s first TPU: "much shorter than is standard for production chips. Indeed, subsequent TPUs … have multiyear design cycles." It was a simple chip, of an older kind of switch, made in a hurry on purpose.',
+    kind: 'claim', source: 'Jouppi et al., Google (2023)', url: 'https://sites.coecis.cornell.edu/isca50retrospective/files/2023/06/Jouppi_2017_In_Datacenter.pdf', verified: '2026-12-29',
+    figures: { months: { value: 15, unit: 'months' } }
+  },
+  {
+    id: 'fifty-thousand-generations',
+    topic: 'questions',
+    value: 'After 50,000 generations in a world that never changed, bacteria still got better at living in it',
+    detail: 'M. Wiser, N. Ribeck and R. Lenski, Long-term dynamics of adaptation in asexual populations, Science 342, 2013: twelve populations of E. coli, begun in 1988. Their fitness still rose by 3% between 40,000 and 50,000 generations, slower and slower, along a curve that has no ceiling and fits far better than one that has. That it goes on for ever is not known. The experiment was still running in 2025.',
+    kind: 'published', source: 'Wiser, Ribeck and Lenski, Science (2013)', url: 'https://doi.org/10.1126/science.1243357', verified: '2026-12-29',
+    figures: { kinds: { value: 12, unit: 'populations' }, generations: { value: 50000, unit: 'generations' } }
+  },
+  {
     id: 'bag-of-coffee',
     topic: 'questions',
     value: 'raw eggs and steel springs, with no feedback from any sense',
