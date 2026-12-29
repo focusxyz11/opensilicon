@@ -32,7 +32,7 @@ export function createHand(stage) {
   return {
     group, beside: 84,
     /* whoever comes in from the stack finds the gate and the switch whole */
-    update({ zoom, level, into, set, size = [1440, 900], unit = 800, room = [0, 0, ...size], small = false, wider = 1 }) { if (POSE.switch) POSE.switch.push = pushAt(asOld(set.supply), threshold) || 0; if (into < 0.1) { POSE.gate?.whole(); POSE.switch?.whole(); }
+    update({ zoom, level, into, set, size = [1440, 900], unit = 800, room = [0, 0, ...size], small = false, wider = 1, close = null }) { if (POSE.switch) { POSE.switch.push = pushAt(asOld(set.supply), threshold) || 0; POSE.switch.close = close; } if (into < 0.1) { POSE.gate?.whole(); POSE.switch?.whole(); }
       const n = AT.findIndex(a => Math.abs(zoom - a.zoom) < 0.004), by = n < 0 ? 0 : smooth(0.1, 0.95, level) * (level > 2.5 ? 1 - turned(into) : 1);   // onto the plate its own view takes over
       if (by <= 0) return null;
       /* on a wide page the foot of a switch may stand a little behind the line under it, from Larger than life on: nothing happens there */

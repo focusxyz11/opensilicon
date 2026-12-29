@@ -17,7 +17,7 @@ export default {
         'So little is there that one atom counts. [[A guest|other]] that strayed in, a bump along the edge, and this switch turns on at another voltage than the one beside it. That is why no two chips made from one drawing are the same.',
         'An atom has no edge. Each is drawn as a ball that reaches halfway to its neighbours.'
       ],
-      turn: 'Find the guest. How would you know, from up there, that it is here?',
+      turn: 'There is one guest here. How would you know that, from up there?',
       asks: [
         'What does one odd switch do to a chip?',
         'What is this a piece of?'
@@ -29,7 +29,7 @@ export default {
       name: 'What is free to move',
       lead: 'Click an atom to make it a guest. Drag the heat.',
       body: [
-        'Pure [[silicon]] has nothing to carry a current with, for every electron is busy between two atoms. [[A guest|other]] changes that. One with five electrons needs only four of them here, and lets [[the fifth|electron]] go. [[One with three|three]] is an electron short, and leaves [[a hole|hole]].',
+        'Here is one layer of the [[silicon]], seen from above. Each atom holds four others: three of them in the layer, and one over or under it, which is left out. [[A guest|other]] with five electrons lets [[the fifth|electron]] go. [[One with three|three]] is an electron short, and leaves [[a hole|hole]].',
         'A hole is a place, and still it travels. An electron from the next bond falls in, and now the hole is there. So a chip has two ways to carry a current: with electrons one way, or with holes the other. Its switches come in two kinds, one for each.',
         '[[Heat|warmth]] needs no guest. Now and then it shakes an electron out of its bond, and that makes both at once, an electron and a hole. At {warmRoom} that is one electron in {oneIn} atoms, next to nothing. At {warmHot} it is {hotPairs} in the one sheet under a gate, more than its few guests bring. Then the guests decide nothing any more, and a switch made of it stays on.',
         'Too much cold spoils it too. At {warmCold} most guests hold on to what they brought.'
@@ -41,7 +41,7 @@ export default {
         'Where do the guests sit in a switch?'
       ],
       keeps: 'How the atoms are joined, and how many electrons and holes are free: worked out for one whole sheet of the switch.',
-      guess: 'That they are all gathered here: the sheet has {sheetAtoms} atoms. How an electron wanders, and that it looks like a ball. The fourth bond of each atom, up or down, is left out.'
+      guess: 'That they are all gathered here: the sheet has {sheetAtoms} atoms. How an electron wanders, and that it looks like a ball.'
     },
     idea: {
       name: 'The step to being free',

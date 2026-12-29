@@ -31,7 +31,7 @@ export const STUCK = {
   'gate.switch': { id: 'brain', q: ['copy', 'physics'], do: { page: 'brain' }, src: 'https://doi.org/10.1109/5.58356' },
   'gate.inputs': { id: 'between', q: ['digital', 'time'], do: { ask: 'digital' }, src: 'https://www.arl.wustl.edu/~jon.turner/cse/260/glitchChaney.pdf' },
   'gate.rails': { id: 'wires', q: ['geometry', 'moore'], do: { to: 'wiring/real.published' }, src: 'https://en.wikipedia.org/wiki/Tyranny_of_numbers' },
-  'switch.pull': { id: 'wear', q: ['time', 'perfect'], do: { pull: 'supply' }, src: 'https://en.wikipedia.org/wiki/Black%27s_equation' },
+  'switch.pull': { id: 'wear', q: ['time', 'perfect'], do: { pull: 'supply' }, src: 'https://doi.org/10.1016/j.microrel.2006.10.006' },
   'switch.from': { id: 'heat', q: ['physics', 'efficiency'], do: { to: 'switch/larger.heat' }, src: 'https://doi.org/10.1147/rd.53.0183' },
   'switch.atoms': { id: 'top', q: ['moore', 'compute'], do: { to: 'package/stack~beneath' }, src: 'https://doi.org/10.1126/science.aam9744' },
   'atom.other': { id: 'pure', q: ['perfect', 'physics'], do: { pull: 'guests' }, src: 'https://www.computerhistory.org/siliconengine/development-of-zone-refining/' },

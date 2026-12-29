@@ -342,10 +342,11 @@ test('a caption is one claim: the picture carries the rest, and the page tells i
   for (const m of MACHINES) for (const p of LAYERS) { const t = takesOf(p.id, m.id); assert.ok(words(`${t.much} ${t.of}`) <= 10, `${m.id}, ${p.id}: what one word takes there`); }
 });
 
-test('a slider stands only where it moves something: where a level says there is none, the picture has its own grip', () => {
+test('a slider stands only where it moves something: where a level says there is none, the picture has its own grip, or nothing in it answers to a slider', () => {
   const none = [...ADDRESSES, ...MADE].map(a => a.address).filter(a => !sliderAt(a));
   assert.deepEqual(none, NONE);
   const grip = { 'atom/larger': 'warmth', 'atom/idea': 'warmth' };   // heat and floor are dragged in the picture there (places/free/)
-  assert.deepEqual(none, Object.keys(grip));
-  assert.ok(none.every(a => thingsAt(a).includes(grip[a])), 'the grip can be asked about');
+  const still = ['switch/real', 'atom/real'];   // a voltage cannot be seen on metal or on an atom at true size; where heat is followed at the Switch it can
+  assert.deepEqual(none, [...still, ...Object.keys(grip)]); assert.equal(sliderAt('switch/real+heat'), 'supply');
+  assert.ok(Object.keys(grip).every(a => thingsAt(a).includes(grip[a])), 'the grip can be asked about');
 });

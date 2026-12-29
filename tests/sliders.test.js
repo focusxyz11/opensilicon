@@ -26,7 +26,7 @@ test('every slider is whole: it stands somewhere that is there, alone, goes from
     /* by the keys: every press changes something, up to the end and all the way back */
     for (const by of [1, -1]) { let v = by > 0 ? valueAt(s.id, 0) : valueAt(s.id, 1), n = 0; const end = by > 0 ? valueAt(s.id, 1) : valueAt(s.id, 0); while (Math.abs(v - end) > 1e-9 && n++ < 200) { const to = pulled(s.id, v, by); assert.ok((placeOf(s.id, to) - placeOf(s.id, v)) * by > 0, `${s.id} stands still at ${v}`); assert.ok(s.show(to)); v = to; } assert.ok(n < 200, s.id); }
   }
-  for (const a of FINDINGS) { const k = sliderAt(a.address); assert.ok(k === null ? NONE.includes(a.address) : PULL[k], a.address); }
+  for (const a of FINDINGS) { const k = sliderAt(a.address); assert.ok(k === null ? NONE.includes(a.address.replace(/\+\w+/, '')) : PULL[k], a.address); }
 });
 
 test('a slider that changes a machine: one for a layer, judged by the race, and left alone it changes nothing', () => {

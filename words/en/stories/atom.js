@@ -16,7 +16,7 @@ export default {
     guess: 'How thick it is. Its own atoms are left out.'
   },
   silicon: {
-    is: 'One atom of a crystal, joined to four neighbours, and each of them to four. Most sand is made of the same kind, with oxygen.',
+    is: 'One atom of a crystal, joined to four neighbours, and each of them to four. From above one sees only three: the fourth lies over it or under it.',
     size: 'About {inLine} of them in a line, each touching the next, reach across a millimetre.',
     now: 'It trembles and stays where it is. What moves are electrons, past one atom after another.',
     without: 'Other crystals could compute too. Few of them grow so good a [[skin]] when they meet oxygen.'

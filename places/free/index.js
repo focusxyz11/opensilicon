@@ -17,7 +17,7 @@ import { createStep, SOLIDS } from './step.js';
 import { createHeat } from './heat.js';
 
 const TILTS = [0.98, 0.27], TURNS = [0, 0], STEEP = 1.05;   // STEEP: on a phone the crystal is seen more from above, for there the page is high
-const MORE = 162, SOME = 38;   // pixels: no slider stands under these two pictures and nothing is ever added over their words, so this much more room is theirs than a place is told of, on a phone and on a wide page
+const MORE = 90, SOME = 38;   // pixels: no slider stands under these two pictures and nothing is ever added over their words, so this much more room is theirs than a place is told of, on a phone and on a wide page
 
 export function createInside(stage, kit) {
   const { THREE } = stage, group = new THREE.Group(), END = find('atom/larger').at.zoom;

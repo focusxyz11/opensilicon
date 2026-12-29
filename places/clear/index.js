@@ -31,6 +31,8 @@ export function createClear(stage, group, marks) {
       boxes.forEach((b, i) => kit.set(m, i, b.map((v, k) => v + (k % 2 ? 0.3 : -0.3)))); kit.sent(m);
       return (show, power) => { m.visible = show > 0.01; if (m.visible) { light(look, power); look.opacity = show; } };
     },
+    /* the ink line of a hill that stands behind another one: only where it is the higher, for lower down the one in front hides it: (its height, that of the one in front, show) */
+    ridge(xs, z) { const ink = marks.line(group, xs, 0.3, z); return (y, front, show) => ink.set(x => (x > 4 && y(x) > front(x) + 0.2 ? y(x) : front(x) - 4), show); },
     /* round each [x, z], over whatever lies on it; the first is the one that leads on, and has the strong one. What comes back
        draws them so wide and so deep each way: (show, a, c, y) */
     frames(at) {

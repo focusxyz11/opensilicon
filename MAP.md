@@ -96,7 +96,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 24 sour
 | `switch/idea` | The shape of the hill. The step it comes down by is an exact law, ln 10 × kT/q at 27 °C. |
 | `atom/stack` | That they are all gathered here: a sheet has 120,000 atoms. That a tenth of what the chip may take leaks away. And an electron is not a ball. |
 | `atom/real` | Which way the crystal is turned, how even its edge is, and where the guest sits. |
-| `atom/larger` | That they are all gathered here: the sheet has 120,000 atoms. How an electron wanders, and that it looks like a ball. The fourth bond of each atom, up or down, is left out. |
+| `atom/larger` | That they are all gathered here: the sheet has 120,000 atoms. How an electron wanders, and that it looks like a ball. |
 | `atom/idea` | How far the two floors overlap in a metal, and that there are as many places up there in every solid as in silicon. Here every seat has a place above it. A real solid has far fewer, so fewer run than you see. Real diamonds and glasses hold more free electrons, for they are never pure. And that heat lowers every step as it does silicon’s. |
 | `machine/real+heat` | What the rest of the box draws, always the same, and how hot the bare package is. The hall is an average one; the best take less. |
 | `package/real+heat` | How much hotter: no map of its heat is published. The more, the deeper. |

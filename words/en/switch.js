@@ -13,8 +13,8 @@ export default {
       body: [
         'Squeeze a garden hose, and the water stops. But the shorter the piece you hold, the more it drips, unless you grip it from all sides.',
         'A switch does that with electrons. Three thin [[sheets|atoms]] of silicon run from [[one end|from]] to [[the other|to]], and metal is wrapped right round them: [[the gate|pull]]. It only shares its name with the layer above. The voltage on it decides whether anything gets through.',
-        'And it wears. Between [[the gate|pull]] and [[the sheets|atoms]] lies a skin a few atoms thick. Over the years charge gets caught in it, sooner in heat and at high voltage, and the gate has to pull harder before the switch opens. Switched off, it heals in part. Makers usually allow {wear} more after ten years. How charge gets caught is still argued over. When a real chip begins to err, age is a suspect, seldom proven.',
-        'How high should that voltage be? Lower it from {start}, and a flip takes less: at half of it, a quarter. Just now it takes {heat} of the most. But the gate then pulls more weakly, and everything gets slower. While the chip waits for its memory anyway, that hardly shows. And no two switches are alike: too low, and on some chips the worst one stops working.'
+        'How high should that voltage be? Lower it from {start}, and a flip takes less: at half of it, a quarter. Just now it takes {heat} of the most. But the gate then pulls more weakly, and everything gets slower. While the chip waits for its memory anyway, that hardly shows. And no two switches are alike: too low, and on some chips the worst one stops working.',
+        'And it wears. Between [[the gate|pull]] and [[the sheets|atoms]] lies a skin a few atoms thick. Over the years charge gets caught in it, sooner in heat and at high voltage, and the gate has to pull harder before the switch opens. Switched off, it heals in part. Makers usually allow {wear} more after ten years. How charge gets caught is still argued over. When a real chip begins to err, age is a suspect, seldom proven.'
       ],
       turn: 'Pull the voltage, {supply}. {alive} of 240 chips still work. In one that does, a word takes {packTakes}. Where would you stop?',
       asks: [
@@ -56,7 +56,7 @@ export default {
       lead: 'Click the gate. Open, electrons cross; shut, they wait.',
       body: [
         'Between the two ends lies silicon that electrons do not enter by themselves. The pull of the [[gate]] reaches through [[the skin|oxide]] and draws them in, and there is a way across.',
-        'Open, one that anybody can measure, SkyWater’s, carries {ratio} the current it leaks when shut. That gap is what makes it a switch.',
+        'One that anybody can measure, an older one, carries {ratio} as much when open as it leaks when shut. That gap is what makes it a switch.',
         'The orange glow is [[heat]]. Each flip leaves a little behind, less the lower the voltage: just now {heat} of the most.'
       ],
       turn: 'Shut the gate and wait. Does anything still get through?',
@@ -71,7 +71,7 @@ export default {
       name: 'Why it must be so',
       lead: 'Click the gate. Heat decides who crosses.',
       body: [
-        'Electrons would need energy to get into a shut switch. Drawn as height, that is [[a hill|hill]], and the [[gate]] presses it down.',
+        'Electrons would need energy to get into a shut switch. Drawn as height, that is [[a hill|hill]]. When the [[gate]] pulls at the electrons, it presses their hill down: two pictures of one thing.',
         'Heat is shared out unevenly, and a few always have enough. At room temperature, each time the hill comes down by {floor}, a few hundredths of a volt, ten times more get over. No switch that works this way can do better.',
         'That is why the voltage stopped falling. Until then, each smaller switch had needed less of it.',
         '{room}'
@@ -91,7 +91,7 @@ export default {
         name: 'Heat makes more heat',
         lead: 'Each flip leaves heat. Shut, it still leaks, the more the hotter it is.',
         body: [
-          "At {hotAt}, the switch we can measure freely, SkyWater's, leaks {hotter} as much as at room temperature.",
+          "At {hotAt}, that same older switch leaks {hotter} as much as at room temperature.",
           'So heat feeds itself. A hot spot leaks more, and the leaking makes it hotter. A chip has to be cooled well enough to win that race, or be told to slow down.'
         ],
         asks: [
@@ -105,7 +105,7 @@ export default {
         name: 'Heat is what jumps the hill',
         lead: 'Electrons share out heat, and the lucky few go over the top.',
         body: [
-          'The warmer it is, the more of them have enough. To keep out nine of every ten that would have crossed, the hill has to be {floor} higher at room temperature, and {floorHot} at {hotAt}.',
+          'The warmer it is, the more of them have enough. At {hotAt} the hill has to come down by {floorHot} for ten times more, not by {floor}: the gate has less of a say.',
           'So such a switch will always leak, and leak more as it warms. To do better you can cool it, or find one that does not ask heat for permission.'
         ],
         asks: [

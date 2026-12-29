@@ -206,7 +206,7 @@ export function createChip(stage, kit) {
     light(inLook, power);
     inLook.opacity = smooth(4e5, 9e5, span) * (1 - rest) * (1 - cut.plain);
 
-    wires.update({ span, height, dt, power, leave, done, apart, sunk, perNm });
+    wires.update({ span, height, dt, power, leave, done, apart, sunk, perNm, heat });
 
     /* under what is drawn as wires, the rest of the wiring is one plate with the blocks on it. It sinks round the
        piece, and goes when the last layers of the piece do, which bares the switches */

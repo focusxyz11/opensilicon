@@ -38,7 +38,7 @@ const clampTo = (v, far) => Math.max(-far, Math.min(far, v));
 export const inView = (span, a, b, c, d) => smooth(a, b, span) * smooth(d, c, span);
 
 export function createWires(stage, group, kit, half) {
-  const { THREE } = stage, { litLook, light } = lamps(THREE, kit), pale = new THREE.Color('#9b9288'), shade = new THREE.Color('#7d756c');
+  const { THREE } = stage, { litLook, light } = lamps(THREE, kit), pale = new THREE.Color('#9b9288'), shade = new THREE.Color('#7d756c'), cool = new THREE.Color('#c9bdab');
   let hot = null, apartNow = 0, stout = 1;   // stout: how much is left of the thick wires' supply. It goes thinner until it is gone, and is never seen through
 
   /* a mesh a layer, and the supply's own wire with its via down to the next */
@@ -97,7 +97,7 @@ export function createWires(stage, group, kit, half) {
 
   /* it stays when its layer lifts, so that it always leads from above to the next one: it grows down ahead of the
      view, and goes soon after its layer has gone */
-  function supply(w, i, { span, power, leave, apart, perNm, left }) {
+  function supply(w, i, { span, power, leave, apart, perNm, left, heat = 0 }) {
     const y = litY(i, apart), from = 3.8e4 * 0.33 ** ((PIECE.top - i) / PIECE.top);
     const come = i === 0 ? smooth(2700, 1950, span) * (1 - leave) : i > PIECE.top ? smooth(1.5, 4, LAYERS[i].pitch * perNm) : smooth(from, from * 0.75, span);
     w.lit.opacity = come * (i ? (i > PIECE.top ? (stout > 0.02 ? 1 : 0) : 1 - smooth(0.5, 2.2, i - left)) * smooth(650, 1050, span) : 1);
@@ -108,19 +108,21 @@ export function createWires(stage, group, kit, half) {
     supplyOn(i, apart).reverse().forEach((b, k) => kit.set(w.run, k, b));
     kit.sent(w.run);
     const seen = w.lit.opacity; light(w.lit, power); w.lit.opacity = seen;
+    /* while heat is followed colour means heat, and a wire that brings power is as pale as the others of its kind */
+    if (heat > 0) { w.lit.color.lerp(cool, heat); w.lit.userData.side.lerp(cool, heat); w.lit.emissiveIntensity *= 1 - heat; }
   }
   /* whether it is to be seen there just now */
   const shines = i => wiring[i].run.visible && wiring[i].lit.opacity > 0.3;
 
   /* state: { span, height, dt, power, leave, as for the chip; done: how far each lift has gone; apart, sunk; perNm: pixels for a nm } */
-  function update({ span, height, dt, power, leave, done, apart, sunk, perNm }) {
+  function update({ span, height, dt, power, leave, done, apart, sunk, perNm, heat }) {
     apartNow = apart; stout = smooth(1.45e4, 2.2e4, span);
     const left = LAYERS.reduce((n, _, i) => n + (i > 0 && i <= PIECE.top ? 1 - smooth(0.2, 0.9, done[LIFT_OF[i]]) : 0), 0);   // how many layers of the piece still lie there, the lifting one in part
     const rise = riseOf(height);
     wiring.forEach((w, i) => {
       const l = done[LIFT_OF[i]], L = LAYERS[i], shown = w.inPiece ? smooth(1.95e4, 1.7e4, span) : i === 0 ? smooth(1350, 1000, span) : smooth(9, 17, L.pitch * perNm);
       const o = (i > PIECE.top ? 1 - smooth(0.3, 0.62, l) : fadeOf(l)) * shown;
-      supply(w, i, { span, power, leave, apart, perNm, left });
+      supply(w, i, { span, power, leave, apart, perNm, left, heat });
       w.g.visible = o > 0.004;
       if (!w.g.visible) return;
       const y = yOf(i, apart);
