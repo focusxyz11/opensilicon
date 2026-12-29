@@ -17,11 +17,10 @@ import turning from '../engines/turning.js';
 import wait from '../engines/wait.js';
 import { FITS } from '../engines/today.js';
 import exhaust from '../engines/exhaust.js';
-import line, { evenly, MOST } from '../engines/line.js';
+import line, { evenly, MOST as SIXTH } from '../engines/line.js';
 import { LIGHT } from '../engines/rebound.js';
 import scribe from '../engines/scribe.js';
 import wafer from '../engines/wafer.js';
-import signal from '../engines/signal.js';
 import { DEEP, LONG, NUMBERS } from '../engines/rounded.js';
 import fluid, { asInput as built, idleOf, WORLDS } from '../engines/fluid.js';
 import loosen, { WORK } from '../engines/loosen.js';
@@ -158,7 +157,7 @@ test('Build: as many pieces as the engine gives each machine, red where it says 
   const { works, hand, look } = CARDS.build, at = [...Array(21)].map((_, k) => k / 20), run = u => runEngine(line, evenly(works.hand(u).step)), all = at.map(run), work = all.map(o => o.values.works); assert.deepEqual(works.hand(0), { step: 1, last: 1 });
   work.forEach((n, k) => { assert.ok(!k || n <= work[k - 1], `${at[k]}`); assert.equal(works.hand(at[k]).last, all[k].made.filter(m => m.works).at(-1).parts / 8); if (k && n === 6) assert.ok(works.hand(at[k]).last > works.hand(at[k - 1]).last); });
   assert.deepEqual([0, look.show, 0.78, 1].map(u => run(u).values.works), [6, 6, 4, 3]); assert.ok(works.hand(1).last < works.hand(look.show).last / 2);
-  for (const o of all) for (const m of o.made) assert.ok(m.parts < MOST || !m.works, 'one that was asked for more than the plan has never works');
+  for (const o of all) for (const m of o.made) assert.ok(m.parts < SIXTH || !m.works, 'one that was asked for more than the plan has never works');
   /* the scene itself, with nothing to draw on: what is put is counted */
   const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = hand({ T: any, ink: '', blend: () => 'grey', group: () => any, mat: () => any, mesh: () => any, many: (_, m, n) => { const e = { n, all: [], put: (i, p, size, r, col) => { e.all[i] = { p, size, col }; }, done: (k = n) => { e.all.length = k; } }; made.push(e); return e; } });
   for (const u of at) {
@@ -173,6 +172,19 @@ test('Efficiency: one lamp while its words say one, then each takes less and all
   for (const f of [hand, chip]) { const at = us.map(f).map(({ light, asked = light, total }) => ({ asked, total })); at.slice(1).forEach((b, i) => { const a = at[i]; assert.ok(b.asked >= a.asked && b.total >= a.total - 1e-9 && b.total / b.asked <= a.total / a.asked + 1e-9, `${i}`); }); assert.ok(at[100].asked > 60 && at[100].total > 2); }
   for (const [u, n] of [[0.1, 1], [0.3, 4], [0.68, 16], [1, 64]]) assert.ok(Math.abs(chip(u).asked - n) < 1e-9, `${n} parts`);
   assert.ok(LIGHT > 1.33 && LIGHT < 1.35, 'light for each person against the energy it takes, 1800 to 2000');
+});
+
+test('Copy: the copy turns off by as much as its parts differ and is as thick as that costs; and on the chip the switches that are more alike are larger, and fewer have room', () => {
+  const { works, hand, chip, look } = CARDS.copy, at = [0, 0.25, 0.5, 0.75, 1], energy = loose => runEngine(scribe, { loose }).values.energy; assert.deepEqual([works.hand(0), works.chip(0)], [{ alike: 1, energy: 1 }, { same: 1, room: 1 }]);
+  for (const u of at) { const { alike, energy: e } = works.hand(u), c = works.chip(u); assert.ok(Math.abs(e - energy(0.5 / alike) / energy(0.5)) < 1e-9 && Math.abs(e - alike ** 2) < 1e-9 && Math.abs(c.room - c.same ** 2) < 1e-9, `${u}`); } assert.ok(works.hand(look.show).energy > 4 && works.chip(look.show).room > 4, 'it says something where nobody has moved it yet');
+  /* the scenes themselves, with nothing to draw on: what is put is what is said */
+  const put = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, construct: () => any }), set = scene({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, blend: (a, b, t) => t, many: () => { const m = []; made.push(m); return { put: (i, p, size) => { m[i] = { p, size }; }, rod: (i, a, b, w) => { m[i] = { a, b, w }; }, done: (n = m.length) => { m.length = n; } }; } }); return u => { set(u, 0, 0); return made.map(m => [...m]); }; };
+  const trees = put(hand), plate = put(chip), way = ({ a, b }) => { const d = b.map((x, k) => x - a[k]), l = Math.hypot(...d); return d.map(x => x / l); }, off = u => { const [first, copy] = trees(u); return first.reduce((s, e, i) => s + Math.hypot(...way(e).map((x, k) => x - way(copy[i])[k])), 0) / first.length; }, thin = trees(0)[1];
+  for (const [i, u] of at.entries()) { const [first, copy] = trees(u); assert.equal(first.length, copy.length); copy.forEach((e, k) => assert.ok(Math.abs((e.w / thin[k].w) ** 2 / works.hand(u).energy - 1) < 1e-9, `as thick as it costs, ${u}`)); if (i) assert.ok(off(u) < off(at[i - 1]), `nearer, ${u}`); }
+  assert.ok(off(0) / off(1) > 3.5, 'and about as much nearer as it says');
+  const small = plate(0).at(-1).length - 1; for (const u of at) { const [all] = plate(u); assert.ok(Math.abs(small / (all.length - 1) / works.chip(u).room - 1) < 1e-9, `so many have room, ${u}`); }
+  /* and what is said of the five: none at once, all of them after so many lessons, and in exact bodies at once */
+  const five = (loose, n) => runEngine(scribe, { loose, one: n, two: n, three: n, four: n, five: n }).values.write; assert.deepEqual([five(0.01, 0), five(0.2, 0), five(0.2, 20)], [5, 0, 5]);
 });
 
 test('Fluid: the looser, the more work is done and the more energy it takes; what is red is what the engines say is turned away, what is gold is what is open, and a chip’s floor and bulk are its room and its power', () => {
@@ -190,17 +202,8 @@ test('Fluid: the looser, the more work is done and the more energy it takes; wha
     const [blocks] = piles(u), { fits } = runEngine(loosen, { open: u }).values; assert.equal(count(blocks, HOT), 100 - Math.round(100 * fits)); assert.equal(count(blocks, AMBER), Math.round(100 * fits) - 59); assert.equal(blocks.length - count(blocks, HOT), 100, 'no part of the chip is lost');
   }
   for (const k of ['then', 'now']) assert.equal(WORK.reduce((s, w) => s + w[k], 0), 100);
-test('Copy: the copy turns off by as much as its parts differ and is as thick as that costs; and on the chip the switches that are more alike are larger, and fewer have room', () => {
-  const { works, hand, chip, look } = CARDS.copy, at = [0, 0.25, 0.5, 0.75, 1], energy = loose => runEngine(scribe, { loose }).values.energy; assert.deepEqual([works.hand(0), works.chip(0)], [{ alike: 1, energy: 1 }, { same: 1, room: 1 }]);
-  for (const u of at) { const { alike, energy: e } = works.hand(u), c = works.chip(u); assert.ok(Math.abs(e - energy(0.5 / alike) / energy(0.5)) < 1e-9 && Math.abs(e - alike ** 2) < 1e-9 && Math.abs(c.room - c.same ** 2) < 1e-9, `${u}`); } assert.ok(works.hand(look.show).energy > 4 && works.chip(look.show).room > 4, 'it says something where nobody has moved it yet');
-  /* the scenes themselves, with nothing to draw on: what is put is what is said */
-  const put = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, construct: () => any }), set = scene({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, blend: (a, b, t) => t, many: () => { const m = []; made.push(m); return { put: (i, p, size) => { m[i] = { p, size }; }, rod: (i, a, b, w) => { m[i] = { a, b, w }; }, done: (n = m.length) => { m.length = n; } }; } }); return u => { set(u, 0, 0); return made.map(m => [...m]); }; };
-  const trees = put(hand), plate = put(chip), way = ({ a, b }) => { const d = b.map((x, k) => x - a[k]), l = Math.hypot(...d); return d.map(x => x / l); }, off = u => { const [first, copy] = trees(u); return first.reduce((s, e, i) => s + Math.hypot(...way(e).map((x, k) => x - way(copy[i])[k])), 0) / first.length; }, thin = trees(0)[1];
-  for (const [i, u] of at.entries()) { const [first, copy] = trees(u); assert.equal(first.length, copy.length); copy.forEach((e, k) => assert.ok(Math.abs((e.w / thin[k].w) ** 2 / works.hand(u).energy - 1) < 1e-9, `as thick as it costs, ${u}`)); if (i) assert.ok(off(u) < off(at[i - 1]), `nearer, ${u}`); }
-  assert.ok(off(0) / off(1) > 3.5, 'and about as much nearer as it says');
-  const small = plate(0).at(-1).length - 1; for (const u of at) { const [all] = plate(u); assert.ok(Math.abs(small / (all.length - 1) / works.chip(u).room - 1) < 1e-9, `so many have room, ${u}`); }
-  /* and what is said of the five: none at once, all of them after so many lessons, and in exact bodies at once */
-  const five = (loose, n) => runEngine(scribe, { loose, one: n, two: n, three: n, four: n, five: n }).values.write; assert.deepEqual([five(0.01, 0), five(0.2, 0), five(0.2, 20)], [5, 0, 5]);
+});
+
 test('Emergence: nobody flocks alone, one neighbour more and most do; a loop holds only where both hear each other well; digits grow evenly while whole sums jump; and each is seen as it is counted', () => {
   const { works, hand, chip, ai } = CARDS.emergence, at = [0, 0.25, 0.5, 0.75, 1], speed = sees => runEngine(flock, { sees }).values.speed;
   assert.deepEqual([works.hand(0), works.chip(0), works.ai(0)], [{ speed: 1 }, { left: 1 }, { digits: 1, sums: 1 }]); assert.ok(speed(0) < 0.1 && speed(3) < 0.5 && speed(4) > 0.7 && speed(7) > 0.85); for (let k = 1; k <= SEES; k++) assert.ok(speed(k) > speed(k - 1), `${k} neighbours`);

@@ -8,7 +8,7 @@ import moving from '../engines/moving.js';
 import wafer from '../engines/wafer.js';
 import signal from '../engines/signal.js';
 import fluid, { asInput, MOST, YEARS } from '../engines/fluid.js';
-import sums, { STREAMS, asInput } from '../engines/sums.js';
+import sums, { STREAMS, asInput as asStreams } from '../engines/sums.js';
 import grip, { SOFT } from '../engines/grip.js';
 import foresee, { KINDS } from '../engines/foresee.js';
 import vote, { PLAIN, FAILS, COUNTERS } from '../engines/vote.js';
@@ -36,7 +36,7 @@ export const TOLD = {
   physics: {
     from: ['pictures-by-current', 'a-mind-in-currents', 'tides-on-a-chain', 'soap-and-pegs', 'one-link-in-so-many'].map(fact),
     fill: () => {
-      const all = noise => runEngine(sums, { noise, ...asInput(Array(STREAMS).fill(1)) }).values, little = 0.08, [calm, wild] = [little, 3 * little].map(all), chip = k => F('pictures-by-current', k), tide = k => F('tides-on-a-chain', k), mind = k => F('a-mind-in-currents', k), say = x => (100 * x).toFixed(1);
+      const all = noise => runEngine(sums, { noise, ...asStreams(Array(STREAMS).fill(1)) }).values, little = 0.08, [calm, wild] = [little, 3 * little].map(all), chip = k => F('pictures-by-current', k), tide = k => F('tides-on-a-chain', k), mind = k => F('a-mind-in-currents', k), say = x => (100 * x).toFixed(1);
       return { little: 100 * little, off: say(calm.matter), far: say(wild.matter), rare: big(1 / calm.bits), often: big(1 / wild.bits), holds: chip('holds'), step: chip('step'), right: chip('right'), exact: chip('exact'), nine: mind('nine'), sound: mind('sound'), from: tide('from'), to: tide('to'), waves: tide('waves'), link: big(1e4 / F('one-link-in-so-many', 'wrong')) };
     }
   },
@@ -58,6 +58,13 @@ export const TOLD = {
       return { cheaper: Math.round(cheaper), more: near(light('uses') / light('usedThen'), 100), total: Math.round(cheaper ** (LIGHT - 1)), doubles: F('sums-for-a-kwh', 'doubles'), answers: FITS, less: Math.round(one.energy / many.energy), words: Math.round(many.all / one.all), before: watts(one), after: watts(many), ran: F('halls-that-stood-still', 'ran'), sixth: F('halls-that-stood-still', 'more'), cable: twice(F('cities-and-cables', 'cable')), used: twice(F('cities-and-cables', 'used')), year: F('halls-of-the-world', 'grew') };
     }
   },
+  copy: {
+    from: ['moved-onto-a-chip', 'dies-with-the-hardware', 'owls-in-numbers', 'same-genes-other-wires', 'map-of-a-fly', 'song-of-a-lone-finch'].map(fact),
+    fill: () => {
+      const loose = 0.2, lessons = 20, less = n => Math.round(1 / runEngine(scribe, { loose, one: n, two: n, three: n, four: n, five: n }).values.energy), chip = k => F('moved-onto-a-chip', k);
+      return { differ: Math.round(loose / TIGHT), less: less(0), lessons, still: less(lessons), before: chip('before'), moved: chip('moved'), after: chip('after'), owls: F('owls-in-numbers', 'before'), then: F('owls-in-numbers', 'after'), unlike: F('same-genes-other-wires', 'unlike'), years: F('map-of-a-fly', 'years') };
+    }
+  },
   fluid: {
     from: ['told-what-to-do', 'set-again-or-for-good', 'what-the-chips-did', 'when-one-walks'].map(fact),
     fill: () => {
@@ -65,11 +72,6 @@ export const TOLD = {
       const run = (builds, fixed) => { const { away, energy } = runEngine(fluid, { world: 0, ...asInput(Array.from({ length: builds }, (_, k) => YEARS * k / builds), Array(builds).fill(fixed)) }).values; return { done: Math.round(100 * (1 - away)), energy }; }, one = run(1, 1), half = run(1, 0.5), often = run(MOST, 1), costs = k => F('set-again-or-for-good', k), did = k => F('what-the-chips-did', k);
       return { years: YEARS, cast: Math.round(100 * one.energy), done: one.done, half: half.done, energy: Math.round(100 * half.energy), often: often.done, dearer: Math.round(often.energy / one.energy), room: costs('room'), slow: costs('slow'), power: costs('power'), plainThen: did('plainThen'), plain: did('plain'), whole: did('whole'), since: did('since'),
         kinds: F('when-one-walks', 'kinds') };
-  copy: {
-    from: ['moved-onto-a-chip', 'dies-with-the-hardware', 'owls-in-numbers', 'same-genes-other-wires', 'map-of-a-fly', 'song-of-a-lone-finch'].map(fact),
-    fill: () => {
-      const loose = 0.2, lessons = 20, less = n => Math.round(1 / runEngine(scribe, { loose, one: n, two: n, three: n, four: n, five: n }).values.energy), chip = k => F('moved-onto-a-chip', k);
-      return { differ: Math.round(loose / TIGHT), less: less(0), lessons, still: less(lessons), before: chip('before'), moved: chip('moved'), after: chip('after'), owls: F('owls-in-numbers', 'before'), then: F('owls-in-numbers', 'after'), unlike: F('same-genes-other-wires', 'unlike'), years: F('map-of-a-fly', 'years') };
     }
   },
   trust: {
@@ -140,6 +142,8 @@ export const TOLD = {
       /* the same plan, for fingers that do not give and for some that do: they close as far, and take the stone to be round */
       const hold = soft => { const { values, fingers } = runEngine(grip, { soft, squeeze: 0.24, knows: 0 }); return { carried: Math.round(100 * values.carried), hard: values.hard, misses: fingers.filter(f => f.is === 'misses').length }; }, stiff = hold(SOFT[0]), soft = hold(0.1), wires = k => F('silicon-under-both', k), pen = k => F('a-pen-in-a-bag', k), walk = k => F('legs-that-swing', k), cells = k => F('cells-of-an-octopus', k);
       return { hard: stiff.hard, misses: stiff.misses, stiff: stiff.carried, soft: soft.carried, touch: big(F('touch-in-a-hand', 'fibres')), wires: big(wires('stacks') * wires('lanes')), tries: pen('tries'), seen: pen('seen'), felt: pen('felt'), times: Math.round(walk('steered') / walk('swings')), cells: cells('all'), arms: cells('arms') };
+    }
+  },
   emergence: {
     from: ['seven-neighbours', 'birds-by-one-rule', 'memory-in-a-core', 'jumps-by-size', 'jumps-by-marks', 'ants-on-two-ways', 'two-genes-that-remember'].map(fact),
     fill: () => {

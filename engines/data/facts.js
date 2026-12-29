@@ -1739,6 +1739,8 @@ export const FACTS = [
     value: 'An arm of an octopus stretches out in almost the usual way when it is cut off from the brain',
     detail: 'G. Sumbre and others, Control of octopus arm extension by a peripheral motor program, 2001, by its summary: touched or given a small current, arms whose connection with the brain had been cut stretched out in a way "almost identical to normal behavior". So how it is done lies in the arm; what for does not.',
     kind: 'peer', source: 'Sumbre et al., Science (2001)', url: 'https://www.science.org/doi/10.1126/science.1060976', verified: '2026-12-29'
+  },
+  {
     id: 'seven-neighbours',
     topic: 'questions',
     value: 'In flocks of starlings each bird heeds its six or seven nearest neighbours, however far off they are',
