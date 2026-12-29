@@ -51,8 +51,9 @@ export default {
     chip: 'Kept far apart, at a price', ai: 'Currents add themselves', beyond: 'Jostled, and yet exact'
   },
   digital: {
-    do: 'Move the border', low: 'A wave. Nowhere is it a one or a nought.', mid: 'On this side we agreed to call it so.', high: 'All agreed. Is the wave gone?',
-    chip: 'No wire carries a 1', ai: 'How exact must each one be?', beyond: 'Somebody drew the line'
+    do: 'Move the border', low: 'A wave. We only call it ones and noughts.', mid: 'On this side, each is called one or the other.', high: 'Hardly a wave is left. Was it ever ones and noughts?',
+    chip: 'No wire carries a 1', ai: 'How exact must each one be?', beyond: 'Somebody drew the line',
+    reads: { heights: 'as many heights', wrong: 'as many misread', less: 'less to store', sum: 'the sum' }, against: { hand: 'against a 0 and a 1', chip: 'against a border halfway', ai: 'against the same numbers in full' }, guess: 'The wave, and the numbers in the pile. Under the wire, the shaking is far larger than on a real one; its twenty bits are spread as noise is spread, and what is red was misread. In the pile a rough number is none, a half or a whole. The more numbers there are, the less their sum is off.'
   },
   time: {
     do: 'Let the world turn faster', low: 'A sum, a thought, a lesson, a world.', mid: 'The outer ring moves on.', high: 'The lesson points at where the world was.',

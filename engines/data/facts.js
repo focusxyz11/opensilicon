@@ -1136,6 +1136,54 @@ export const FACTS = [
     figures: { one: { value: 19948, unit: '$' } }
   },
   {
+    id: 'bits-on-a-mountain',
+    topic: 'questions',
+    value: 'In the same kind of memory, bits flipped 2,934 times on a mountain for every 674 under 1,700 m of rock, over the same time',
+    detail: 'J. L. Autran and others, IEEE Transactions on Nuclear Science 2009: static memory of the 65 nm kind, watched while it did nothing else, at 2,552 m on the Plateau de Bure and in the laboratory of Modane, under the Fréjus. "The total flip SER remains constant around 2934 FIT/Mbit for the altitude experiment and around 674 FIT/Mbit for the underground test." There were 71 flips up there and 12 below, so the 4.4 is rough; some of the 71 came several at a time, from one hit. What is left below is put down to alpha particles, from traces of radioactive atoms in the chips and what they are packed in.',
+    kind: 'published', source: 'Autran et al., IEEE Transactions on Nuclear Science (2009)', url: 'http://projects.ctn.tecnico.ulisboa.pt/adonics/AUT09.pdf', verified: '2026-12-29',
+    figures: { up: { value: 2934, unit: 'flips in 10⁹ hours for a million bits' }, down: { value: 674, unit: 'flips in 10⁹ hours for a million bits' }, high: { value: 2552, unit: 'm' }, rock: { value: 1700, unit: 'm' } }
+  },
+  {
+    id: 'three-steps',
+    topic: 'questions',
+    value: 'A language model whose weights are all −1, 0 or 1 matched its twin with 16 bits a number, from 3 billion numbers on',
+    detail: 'S. Ma and others of Microsoft, The Era of 1-bit LLMs, 2024, table 1. How badly the next word surprises it (perplexity, lower is better): 9.91 against 10.04 at 3 billion, but 12.87 against 12.33 at 700 million. Both were trained by the authors on the same text. It was trained that way from the start; the values that pass between its layers had 8 bits, and its table of words was kept in full. Not reviewed.',
+    kind: 'reported', source: 'Ma et al., arXiv (2024)', url: 'https://arxiv.org/abs/2402.17764', verified: '2026-12-29',
+    figures: { size: { value: 3, unit: 'billion numbers' }, full: { value: 16, unit: 'bits' } }
+  },
+  {
+    id: 'one-number-of-seven-billion',
+    topic: 'questions',
+    value: 'One number set to nought in a model of 7 billion, and it writes nonsense; 7,000 other large ones, and it is hardly worse',
+    detail: 'M. Yu and others, Apple and Notre Dame, The Super Weight in Large Language Models, table 1: Llama-7B got 70.11% right on seven tests, 35.14% without that one number, and 69.22% without the 7,000 largest others. Of the models they looked at, most had no more than three such numbers, one had six. The one was found by looking for it.',
+    kind: 'reported', source: 'Yu et al., arXiv (2024)', url: 'https://arxiv.org/abs/2411.07191', verified: '2026-12-29',
+    figures: { size: { value: 7, unit: 'billion numbers' }, others: { value: 7000, unit: 'numbers' } }
+  },
+  {
+    id: 'just-below-a-c',
+    topic: 'questions',
+    value: 'Just missing a grade C in English at 16 made it at least 9 in a hundred less likely to go on to a higher course',
+    detail: 'S. Machin, S. McNally and J. Ruiz-Valenzuela, Entry Through the Narrow Door, 2018, later in the Journal of Public Economics: pupils in England who sat the exam of one board in 2013. "Narrowly missing the C grade in English language decreases the probability of enrolling in a higher-level qualification by at least 9 percentage points." Within three years, comparing those near the line on both sides; in some of their sums it is 6.',
+    kind: 'published', source: 'Machin, McNally and Ruiz-Valenzuela (2018)', url: 'https://cver.lse.ac.uk/textonly/cver/pubs/cverdp014.pdf', verified: '2026-12-29',
+    figures: { fewer: { value: 9, unit: 'in 100' } }
+  },
+  {
+    id: 'pulses-not-alike',
+    topic: 'questions',
+    value: 'When the cell that fires had been close to firing before, its pulse worked 29% more strongly on the next cell',
+    detail: 'Y. Shu and others, Nature 2006: pairs of nerve cells in slices of a ferret\'s cortex, the first held 10 to 15 mV higher than at rest. "The median significant enhancement was 29% (ranging from 12 to 69%, with one outlier at 194%)", in 18 of 28 pairs; in the other ten there was no clear change. In a slice, and only between cells close to each other.',
+    kind: 'published', source: 'Shu et al., Nature (2006)', url: 'http://www.princeton.edu/~njclub/2007-07-11_papers/Shu%2Betal_2006.pdf', verified: '2026-12-29',
+    figures: { stronger: { value: 29, unit: '%' } }
+  },
+  {
+    id: 'sizes-of-a-contact',
+    topic: 'questions',
+    value: 'At least 26 sizes of the contacts between nerve cells can be told apart, which is 4.7 bits',
+    detail: 'T. Bartol and others, eLife 2015: "there is a minimum of 26 distinguishable synaptic strengths". Reckoned, not counted: contacts of one nerve on the same branch, which had lived through the same, were alike to about 8%, and the largest is 60 times the smallest. Seen in a tiny block from the hippocampus of a rat; size stands for strength, and to use such fine steps a cell would have to average over minutes.',
+    kind: 'published', source: 'Bartol et al., eLife (2015)', url: 'https://elifesciences.org/articles/10778', verified: '2026-12-29',
+    figures: { steps: { value: 26, unit: 'sizes' } }
+  },
+  {
     id: 'work-that-breaks-off',
     topic: 'questions',
     value: '419 times in 54 days, on 16,384 chips',
