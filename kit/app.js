@@ -291,6 +291,8 @@ const builtAt = (p, made) => [STACK, ...LEVEL_IDS.filter(l => has(of(`${p.id}/${
 createFind(host, { onGo: go, onAsk: id => { trail.step(); question.show(id); }, onElsewhere: () => go(elsewhere(visit.met, [here().address])[0]) });
 const ways = createWays(host, 'works', {
   onMachine: made => { if (question.now()) onward_(onIt(aimed(), made)); else go(onIt(aimed(), made)); },
+  /* out of a question, and from one that is pointed at, back to all of them */
+  onAgain: w => { if (w !== 'asks') return; if (question.now()) { trail.step(); toOpen(-1); } else if (all) all = true; },
   onForm: read => { trail.step(); if (question.now()) question.read(read); else { if (read) all = null; words.setOpen(read); } }
 });
 
@@ -470,7 +472,7 @@ const trail = createTrail({
     if (s.read !== null) { words.turnTo(s.leaf); words.page.scrollTop = s.read; }
     if (s.thing) along_(`${s.address}.${s.thing}`);
     letGo();
-    travel(s.address); all = s.all ?? null; question.read(!!s.reads);
+    travel(s.address); all = s.all ? true : null; question.read(!!s.reads);
     down = s.ask && s.down ? [s.ask, s.down] : null; if (s.ask) question.show(s.ask);   // once it is over its own layer again: that is what its way back is called by
     wanted = s.thing ? { address: s.address, id: s.thing } : null; if (s.stuck) stuckTo = `${s.address}.${s.thing}`;   // what somebody was once stuck on comes back with its thing
     dials.set('turn', s.turn); dials.set('tilt', s.tilt);

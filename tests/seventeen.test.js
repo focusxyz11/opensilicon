@@ -195,3 +195,19 @@ test('the page of every question: its thing changes with what is read, one hand 
     assert.equal((await now()).scene, 'hand'); assert.deepEqual(errors, []);
   } finally { await page.close(); server.close(); }
 });
+
+test('from any question the words are one press away, and all of them can be read again', { skip: !browser }, async () => {
+  const server = await serve(), page = await browser.newPage({ viewport: { width: 1280, height: 800 } }), until = (f, a) => page.waitForFunction(f, a, { timeout: 90000 }), press = q => page.evaluate(q => document.querySelector(q).click(), q);
+  const clear = () => page.evaluate(() => [...document.querySelectorAll('.open-name')].filter(e => { let o = 1; for (let x = e; x; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o > 0.7; }).length);
+  try {
+    for (const from of ['#ask-geometry', '#ask-geometry-read']) {
+      await page.goto('about:blank'); await page.goto(`${server.url.split('#')[0]}?batch=1${from}`); await until(() => window.__lab?.ready && window.__lab.question.now() === 'geometry' && window.__lab.dials.value('ask') === 1);
+      await press('.ways [data-way="asks"]'); await until(() => location.hash === '#questions' && !window.__lab.question.now() && window.__lab.dials.value('ask') === 0);
+      await until(() => window.__lab.all().all === true && [...document.querySelectorAll('.open-name')].every(e => +getComputedStyle(e).opacity > 0.95)); await page.waitForTimeout(900);
+      assert.equal(await clear(), 17, from);
+    }
+    await page.evaluate(() => document.querySelector('.open-name[data-id="geometry"]').dispatchEvent(new PointerEvent('pointerenter', { pointerType: 'mouse' }))); await until(() => window.__lab.all().all === 'geometry');
+    await page.waitForTimeout(700); assert.equal(await clear(), 17, 'pointed at one, the others can still be read');
+    await press('.ways [data-way="asks"]'); await until(() => window.__lab.all().all === true);
+  } finally { await page.close(); server.close(); }
+});
