@@ -16,6 +16,7 @@ import { part, word } from '../../words/index.js';
 import { POSE } from '../fold/state.js';
 import { createMade } from '../hold/index.js';
 import { createNames } from '../hold/names.js';
+import { createShare } from '../hold/share.js';
 import { FLOWS, ACCENT } from '../../kit/styles.js';
 
 const R = 1.5;            // nm: how large an electron is drawn (it has no size; Larger than life marks it)
@@ -66,13 +67,13 @@ export function createSwitch(stage, kit) {
   const warm = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: marks.glow(FLOWS.heat, 2, 0.8, 0.4, 0.3), transparent: true, depthWrite: false, depthTest: false, fog: false }));
   warm.renderOrder = 3; warm.frustumCulled = warm.visible = false;
   group.add(warm);
-  const lines = marks.strokes(group, 2);   // from two of the names to what they mean (places/hold/names.js)
+  const share = createShare(THREE, marks, group, sim.list.length);
+  const lines = marks.strokes(group, 3);   // from two of the names to what they mean (places/hold/names.js)
   let wasOn = false, pulse = 0;
 
-  /* the hill of Idea: a paper slab whose top is the energy an electron needs at each place
-     along the current; dashed, how it stands with the gate off; and the gate, now a block that presses it down */
+  /* the hill of Idea: paper as high as the energy an electron needs there; and the gate, a block that presses it down */
   const XS = Array.from({ length: 129 }, (_, i) => -80 + i * 1.25);
-  const slab = marks.profile(group, XS, SLAB), offLine = marks.line(group, XS, 0.26, 0.1, i => Math.abs(XS[i]) < 24 && i % 6 < 4), plunger = marks.block(group);
+  const slab = marks.profile(group, XS, SLAB), plunger = marks.block(group);
 
   /* Idea has no size, so the source and the drain are given room: beyond the gate, lengths are drawn 1.9 times */
   const wide = x => Math.sign(x) * (Math.abs(x) <= geo.reach ? Math.abs(x) : geo.reach + (Math.abs(x) - geo.reach) * 1.9);
@@ -137,7 +138,7 @@ export function createSwitch(stage, kit) {
     if (fed.visible) { light(fedLook, state.power); fedLook.opacity = blue; }
     const bend = state.bend ?? smooth(1.05, 1.95, level), melt = state.melt ?? Math.max(0, level - 2), top = state.top ?? 0, own = state.own ?? 1;
     const cut = level >= 1 ? 0 : DEPTH * (1 - Math.max(smooth(0.08, 0.92, level), state.open ?? 0)), bare = state.bare ?? 0;
-    /* toward Idea the chip shape goes: every part, turning paper-white, sinks into the floor the hill stands on */
+    /* toward Idea every part sinks into the floor the hill stands on */
     const sink = Math.min(1, melt / 0.6);
 
     if (state.spots) warmth(state.spots, bend);
@@ -176,7 +177,7 @@ export function createSwitch(stage, kit) {
       meshes[name].visible = sink < 1;
       if (farMeshes[name]) farMeshes[name].visible = melt < 0.5;
     }
-    /* where the level shows what flows, the gate is bright while it is on and dull while it is off */
+    /* where something flows the gate is bright while it is on */
     const gate = meshes.gate.material, flows = style.glow * (1 - smooth(0, 0.6, melt));
     /* and where it only stands there cut open, its blue is as strong as the voltage */
     const weak = Math.max(smooth(0.6, 1, level) * smooth(1.3, 1, level), top * (1 - bend)) * Math.max(0.85 * (1 - (state.power ?? 1)), 0.92 * made.pale());
@@ -186,15 +187,16 @@ export function createSwitch(stage, kit) {
     /* and the sheets light up with the colour of what flows through them, as strongly as the gate lets it flow */
     for (const c of [meshes.sheet.material.color, meshes.sheet.material.userData.side]) c.lerp(col.set('#a9e0fa'), Math.max(0.7 * flows * state.flow, made.lit()));
 
-    leads(sizes(bend)).forEach((b, i) => lines.put(i, b ?? [0, 0.01, 0, 0.01, -9, -8.9]));
+    leads(sizes(bend), POSE.switch.close, bend > 0.6).forEach((b, i) => lines.put(i, b ?? [0, 0.01, 0, 0.01, -9, -8.9]));
     lines.done(own * smooth(0.8, 1, level) * smooth(2.15, 2, level));
 
-    /* the electrons */
-    const show = smooth(1.35, 1.9, level) * own;
+      const show = smooth(1.35, 1.9, level) * own;
     dots.show(show > 0.01);
+    if (show <= 0.01) share.show(0, 0, state.dt);
     if (show > 0.01) {
       sim.step(state.dt, hill);
       const s = sizes(1), k = smooth(0.1, 0.9, melt), grow = smooth(0.4, 1, melt);
+      const shared = share.show(state.spots ? 1 : 0, k, state.dt);
       const yBox = u => 2.5 + u * (s.rise - 5), laneY = l => s.sheetY[l] + s.sheetThick / 2;
       const srcMid = -(geo.reach + geo.span / 2), top = s.rise + s.contact * 0.9;
       dots.facing(state.camera);
@@ -231,8 +233,9 @@ export function createSwitch(stage, kit) {
         }
         if (p.lost && p.state !== CROSS && melt === 0) size = 0;
         dots.put(i, mix(xL, xI, k), mix(yL, yI, k), mix(R + 0.3, -3.2, k), R * size * show);
+        share.put(i, mix(xL, xI, k), mix(yL, yI, k), -7.5, R * size, p.e, state.camera);
       });
-      dots.done(smooth(0.2, 0.9, melt), style.glow * (1 - 0.5 * k), style.glow);
+      dots.done(smooth(0.2, 0.9, melt), style.glow * (1 - 0.5 * k) * (1 - shared), style.glow);
     }
 
     /* the heat of a flip: a glow that flares each time the gate flips and fades before the next */
@@ -254,14 +257,14 @@ export function createSwitch(stage, kit) {
     plunger.visible = hillShow > 0.01;
     if (plunger.visible) {
       const grow = smooth(0.4, 1, melt);
-      offLine.set(x => hillY(x, HILL_OFF, grow), hillShow * 0.65 * smooth(0.2, 1.2, HILL_OFF - hill));   // only once it has come down
       const y0 = crest = hillY(0, hill, grow), s = sizes(1);
       const from = [(s.sheetsTop + s.gateTop) / 2 + s.oxide / 2, s.gateTop - s.sheetsTop - s.oxide];
       const h = mix(from[1], 16, grow), yc = mix(from[0], y0 + 0.4 + h / 2, grow);
       plunger.position.set(0, yc, mix(-s.side / 2, -SLAB + 6, grow));
       plunger.scale.set(s.gateLength, h, mix(s.side, 12, grow));
       plunger.material.opacity = hillShow;
-    } else offLine.set(() => 0, 0);   // whoever leaves the idea at once takes its dashed line along
+      plunger.material.color.set(ACCENT).lerp(col.set('#c2c6cf'), 0.92 * (1 - on));   // grey while it is off, as at every level
+    }
   }
 
   const { labels, bars, leads } = createNames(made, { crest: () => crest, floors: [FLOOR_S, FLOOR_D], slab: SLAB });
@@ -308,7 +311,7 @@ export function createSwitch(stage, kit) {
     /* at work, with both ends and those who cross between them: what a flip does is seen there */
     if (level > 1.5) gate.boxes.push([-geo.reach - geo.span, geo.reach + geo.span, 0, s.rise, -s.side, R * 2 + 0.6]);
     const parts = [gate, box('source', 'source', ['doped'], -P * 2, 0, { as: ['ends'] }), box('drain', 'drain', ['doped'], 0, P * 2), made.held('sheet', level < 1.5 ? 0 : 1), made.held('oxide', level < 1.5 ? 0 : 1), spacer, plug, box('silicon', null, 'silicon', -150, 150), copper];
-    return level < 1.5 ? parts : [...parts, { id: 'electrons', name: 'electrons', at: [-P, s.rise / 2, R], r: s.rise * 0.55, act: flip }, { id: 'heat', at: [geo.reach + 4, s.sheetsTop / 2 + 4, R], r: 26 }];
+    return level < 1.5 ? parts : [...parts, { id: 'electrons', name: 'electrons', at: [-P, s.rise / 2, R], r: s.rise * 0.55, boxes: gate.boxes.slice(-1), act: flip }, { id: 'heat', at: [geo.reach + 4, s.sheetsTop / 2 + 4, R], r: 26 }];
   }
 
   /* the one switch the way down leads to, at true size, with what stands on its ends */

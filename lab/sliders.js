@@ -76,7 +76,7 @@ export const SLIDERS = [
   { id: 'keeps', at: ['chip/stack'], min: KEPT, max: MOST_KEPT, start: KEPT, grid: 10, steps: 49, guess: v => v !== KEPT, show: v => `${v.toLocaleString('en-US')} MB`, tells: (w, a) => (a.keeps === KEPT ? null : { text: word('lab.sliders.keeps.tells', { chips: String(runEngine(keep, { keeps: a.keeps }).values.chips) }) }) },
   { id: 'serves', at: ['blocks/stack'], among: ADDERS, start: ADDERS[0], guess: v => v !== ADDERS[0], show: n => (n === 1 ? say('oneAdder') : say('adders', n)), tells: (w, a) => { if (a.serves === ADDERS[0]) return null; const { wait, takes } = runEngine(serve, { serves: a.serves, answers: w.written }).values, idle = wait * a.serves; return idle >= 0.05 ? { text: word('lab.sliders.serves.idle', { idle: idle % 1 ? idle.toFixed(1) : idle, all: a.serves }), bad: wait > 0.5 } : { text: word('lab.sliders.serves.tells', { takes: percent(takes) }) }; } },
   { id: 'broad', at: ['gate/stack'], min: NARROWEST, max: WIDEST, start: WIDE, grid: 1, steps: WIDEST - NARROWEST, show: v => `${v} nm`, tells: (w, a) => { const { pace, many } = runEngine(width, { broad: a.broad }).values; return { text: word('lab.sliders.broad.tells', { takes: percent(1 / pace), many: percent(many) }) }; } },
-  { id: 'supply', at: ['switch/stack'], min: V_LOW, max: V_TOP, start: V_TOP, grid: 0.01, steps: 58, show: volts, tells: (w, a) => ({ text: word(a.alive < a.fates.length / 2 ? 'lab.frame.worst' : 'lab.frame.alive', { alive: a.alive, all: a.fates.length, years: span(a.years) }), bad: !a.passes }) },
+  { id: 'supply', at: ['switch/stack', 'switch/real+heat'], min: V_LOW, max: V_TOP, start: V_TOP, grid: 0.01, steps: 58, show: volts, tells: (w, a) => ({ text: word(a.alive < a.fates.length / 2 ? 'lab.frame.worst' : 'lab.frame.alive', { alive: a.alive, all: a.fates.length, years: span(a.years) }), bad: !a.passes }) },
   { id: 'guests', at: ['atom/stack'], min: FIVE, max: THREE, start: STRAY, grid: 1, steps: THREE - FIVE, show: n => (n === STRAY ? say('strays') : n < 0 ? say('five', 1 - n) : say('three', n + 2)), tells: (w, a) => (volts(low(a.guests)) === volts(low(STRAY)) ? null : { text: word(`lab.sliders.guests.${low(a.guests) > low(STRAY) ? 'tells' : 'less'}`, { now: volts(low(a.guests)), was: volts(low(STRAY)) }), bad: low(a.guests) > low(STRAY) + 0.1 }) },
   { id: 'high', at: ['package/stack~beneath'], min: LOWEST, max: HIGHEST, start: LOWEST, grid: 1, steps: HIGHEST - LOWEST, show: n => say('piled', n) },
   /* the line between controls and adders, dragged in the picture (places/beneath); it begins where the visitor's own machine has it */
@@ -96,8 +96,8 @@ export const SLIDERS = [
   { id: 'years', at: [], min: 1, max: 20, start: GOAL.years, grid: 1, steps: 19, show: span },
   { id: 'far', at: ['blocks/real+heat'], min: 0, max: 20, start: 1, grid: 1, steps: 20, show: String }
 ];
-/* where nothing answers to a slider there is none: the picture has a grip of its own */
-export const NONE = ['atom/larger', 'atom/idea'];
+/* where nothing in the picture answers to a slider there is none; two of these have a grip of their own */
+export const NONE = ['switch/real', 'atom/real', 'atom/larger', 'atom/idea'];
 
 export const PULL = Object.fromEntries(SLIDERS.map(s => [s.id, s]));
 /* where a place on the slider is, 0 to 1, and what stands there; a road next to today's is today's */

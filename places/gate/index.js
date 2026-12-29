@@ -14,14 +14,12 @@ import { SIZE } from '../switch/size.js';
 import { hillAt } from '../switch/electrons.js';
 import { first, onLevel } from '../../kit/touch.js';
 import { ACCENT } from '../../kit/styles.js';
-import { middle, within } from '../stack/parts.js';
+import { middle, mix, smooth, within } from '../stack/parts.js';
 import { part, word } from '../../words/index.js';
 import { POSE } from '../fold/state.js';
 import { createClear, crossing } from '../clear/index.js';
 import { createCharge, reads, NS, N1, MID, N2, OUT, PX, PS } from './charge.js';
 
-const smooth = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const mix = (a, b, t) => a + (b - a) * t;
 const R = 1.5, KT = 2.5, LANE = 14;        // an electron as large as at the switch; a kT of height, lower here, to leave room for the hills; how deep each of the paper's two lanes is
 const ROW = SIZE.rowPitch;                 // the p switches are one row in front of the n switches
 /* along the current: the two strips, and left, between and right of them */
@@ -112,13 +110,14 @@ export function createGate(stage, kit, marks) {
   const holes = kit.mesh(group, 2, kit.copy('silicon'), false), rim = marks.strokes(group, 8);
   const act = k => ({ do() { out[k] = !out[k]; }, says: () => word(`gate.does.${k === 'n' || k === 'p' ? 'one' : 'way'}${out[k] ? 'Back' : 'Out'}`) }), acts = Object.fromEntries(Object.keys(out).map(k => [k, act(k)]));
   let tipped = null, mine = false, tilt = [0, 0], was = 0;   // at Idea the inputs are the hand's alone
-  const tip = i => ({ do() { tipped[i] = 1 - tipped[i]; mine = true; }, i });
+  const tip = i => ({ do() { tipped[i] = 1 - tipped[i]; mine = true; }, i }), turns = { do() { tip(next).do(); next = 1 - next; }, says: () => word('gate.does.tip') };   // one after the other, so that all four ways come round
+  let next = 1;
   const dots = marks.electrons(group, sim.list.length);
-  const xs = Array.from({ length: 129 }, (_, i) => -80 + i * 1.25), papers = [marks.profile(group, xs, LANE, 0), marks.profile(group, xs, LANE, -LANE, 4)];
+  const xs = Array.from({ length: 129 }, (_, i) => -80 + i * 1.25), papers = [marks.profile(group, xs, LANE, 0), marks.profile(group, xs, LANE, -LANE, Infinity)];
   /* the inputs at Idea: a beam each, with a foot on one of the first two hills and a foot on its own of the last two */
   const beams = [0, 1].map(() => ({ bar: marks.block(group), feet: [marks.block(group), marks.block(group)] })), stems = marks.strokes(group, 4), LONG = [15, 25];
 
-  [beams[1].bar, ...beams[1].feet].forEach(m => m.material.color.lerp(new THREE.Color('#ffffff'), 0.45));   // the one behind is paler: whose foot is whose
+  const OFF = new THREE.Color('#b4b9c4');   // an input at 0 is grey, as at every level
   let asked = [0, 0], lastLid = -1, level = 0, soft = 0, half = 0, hillsNow = [{}, {}];
   /* the hills input i presses on, [x, y] each; and the paper with its hills away */
   const feetOf = i => [[H1, H2][i], H3].map(x => [x, hillsNow[i].h1 === undefined ? HIGH : profileAt(x, hillsNow[i])]);
@@ -210,6 +209,7 @@ export function createGate(stage, kit, marks) {
       papers.forEach((q, i) => q.set(x => profileAt(x, hillsNow[i]), FOOT, sheet));
       beams.forEach(({ bar, feet }, i) => {
         bar.visible = grow > 0.01;
+        for (const m of [bar, ...feet]) m.material.color.copy(OFF).lerp(blue, on[i]);
         const at = feetOf(i), z = ON[i], tops = at.map(([, y]) => y + 5 + LONG[i]);
         feet.forEach((f, j) => { f.visible = bar.visible; f.position.set(at[j][0], at[j][1] + 2.9, z); f.scale.set(9, 5, 9); f.material.opacity = grow; });
         bar.position.set((at[0][0] + H3) / 2, (tops[0] + tops[1]) / 2, z);
@@ -227,7 +227,7 @@ export function createGate(stage, kit, marks) {
   const cutOf = k => (out[k] ? { text: word(`gate.labels.${k === 'n' || k === 'p' ? 'oneOut' : 'wayOut'}`, { bit: said(reads(soft)) }), at: [k === 'n' || k === 'p' ? ROWS_AT : -60, lidHeight(sizesAt(1), 1), { n: 0, p: ROW, ground: Z_GND, supply: Z_SUP }[k]], on: true, is: 'does', do: acts[k].do } : {});
   function labels(w) {
     const t = sizesAt(0), up = t.rise + t.contact + t.wire, cut = lidHeight(t, 1), bent = lidHeight(sizesAt(1), 1), plain = { supply: V_TOP, level: soft, middle: half, h1: 0, h2: 0, h3: 0 };
-    const name = (id, fill) => ({ id, text: word(`gate.labels.${id}`, fill) }), foot = (i, j) => feetOf(i)[j][1] + 5, tips = i => ({ is: 'does', do: () => tipped && tip(i).do() });
+    const name = (id, fill) => ({ id, text: word(`gate.labels.${id}`, fill) }), foot = (i, j) => feetOf(i)[j][1] + 5;
     return [
       { ...name('inputs'), at: [-66, up, (Z_A + Z_B) / 2], w: w.real },
       { ...name('out'), at: [120, up, Z_OUT], w: w.real },
@@ -246,12 +246,12 @@ export function createGate(stage, kit, marks) {
       { ...name('out'), at: [100, bent, Z_OUT], w: w.larger, on: true },
       { ...name('n'), at: [ROWS_AT, bent, 0], w: w.larger, on: true, beside: true, ...cutOf('n') },
       { ...name('p'), at: [ROWS_AT, bent, ROW], w: w.larger, on: true, beside: true, ...cutOf('p') },
-      { ...name('ground0'), at: [-58, profileAt(-58, plain) - 6.5, 0], w: w.idea, on: true },
+      { ...name('ground'), at: [-58, profileAt(-58, plain) - 6.5, 0], w: w.idea, on: true },
       { ...name('wireReads'), at: [7, profileAt(7, plain) - 6.5, 0], w: w.idea, on: true },
-      { ...name('supply1'), at: [57, profileAt(57, plain) - 5, 0], w: w.idea, on: true },
+      { ...name('supply'), at: [57, profileAt(57, plain) - 5, 0], w: w.idea, on: true },
       /* each beam has its name at its free end: the first one's over it, the second one's beside it, where it takes none of the height */
-      { ...name('one'), at: [H1, foot(0, 0) + LONG[0] - 1, ON[0]], w: w.idea, ...tips(0) },
-      { ...name('other'), at: [H3 + 3, foot(1, 1) + LONG[1], ON[1]], w: w.idea, on: true, beside: true, ...tips(1) }
+      { ...name('one'), at: [H1, foot(0, 0) + LONG[0] - 1, ON[0]], w: w.idea },
+      { ...name('other'), at: [H3 + 3, foot(1, 1) + LONG[1], ON[1]], w: w.idea, on: true, beside: true }
     ];
   }
   function bars(w) {
@@ -307,7 +307,7 @@ export function createGate(stage, kit, marks) {
     const flip = { get flip() { return asked[1] ? 0 : 1; } }, w = parts, rail = b => within(b, [X_M - 160, X_M + 160, -1e3, 1e3, -1e3, 1e3]);
     if (at > 2.5) {
       const own = box('beam', ['one', 'other'], [0, 1].flatMap(beamOf));   // with the hills, where a tip is seen
-      return [{ ...own, boxes: [...own.boxes, [-80, 80, FOOT, HIGH + 18, -2 * LANE, 1]], entire: true, act: { ...tip(0), says: () => word('gate.does.tip') } }, round('output', 'wireReads', 7), round('groundRail', 'ground0', -61), round('supplyRail', 'supply1', 56)];
+      return [{ ...own, boxes: [...own.boxes, [-80, 80, FOOT, HIGH + 18, -2 * LANE, 1]], entire: true, act: turns }, round('output', 'wireReads', 7), round('groundRail', 'ground', -61), round('supplyRail', 'supply', 56)];
     }
     if (at < 0.5) return [
       box('input', 'inputs', [w.copper[2], w.copper[3], w.contact[5], w.contact[6]]), box('output', 'out', [w.copper[4], w.contact[0], w.contact[1]]),

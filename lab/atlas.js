@@ -35,7 +35,7 @@ export const PLACES = [
       real: { from: ['ibm'], leads: ['gate/larger'] },
       cutaway: { from: ['ibm'], leads: ['gate/larger'] },
       larger: { from: ['sky'], leads: ['gate/idea'] },
-      idea: { from: ['sky'], leads: ['switch/larger', 'switch/idea'] }
+      idea: { from: ['sky'], leads: ['switch/larger', 'switch/idea'], cold: true }
     },
     follow: { heat: { real: { from: [], leads: ['gate/idea', 'switch/real+heat'] } } }
   },

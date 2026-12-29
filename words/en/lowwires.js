@@ -24,7 +24,7 @@ export default {
     heat: {
       real: {
         name: 'Many small trips',
-        lead: 'Most wires here only reach a neighbour, and stay pale.',
+        lead: 'Most wires here only reach a neighbour. The long pale ones bring power.',
         body: [
           'One hop costs almost nothing, but it is paid billions of times.',
           'The cheapest kind of machine is one where neighbours do most of the talking.'

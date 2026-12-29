@@ -27,8 +27,8 @@ export default {
     is: 'What a current is made of. Atoms mixed into the [[two ends|source]] brought these along.',
     size: 'Nobody has ever found a size for one. They are balls only so that you can see them.',
     now: 'Heat keeps them restless. Those with enough energy get past the [[gate]].',
-    without: 'There would be nothing to switch. Nothing else in a chip ever goes anywhere.',
-    try: 'Lower the voltage and open the gate. Do as many get across?',
+    without: 'There would be nothing to switch.',
+    try: 'Lower the voltage and flip the gate. Do as many get across?',
     guess: 'How many: a few dozen stand for all.'
   },
   heat: {

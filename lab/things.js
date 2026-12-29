@@ -87,7 +87,7 @@ export const LINKS = {
   'package.power': { also: ['blocks/real.bump', 'topwires/real.power'] },
   'package.largeBumps': { also: ['blocks/real.bump'] },
   'switch.pull': { tries: 'supply', asks: 'digital', also: ['switch/larger.gate', 'gate/larger.input'] },
-  'switch.gate': { tries: 'supply', also: ['gate/larger.input'] },
+  'switch.gate': { tries: 'supply', at: ['cutaway', 'larger', 'idea'], also: ['gate/larger.input'] },
   'switch.hill': { tries: 'supply', asks: 'physics', also: ['switch/larger.gate'] },
   'switch.electrons': { tries: 'supply', asks: 'physics' },
   'switch.oxide': { also: ['atom/real.skin', 'switch/stack~adds.skin'] },

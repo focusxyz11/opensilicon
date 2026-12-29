@@ -20,7 +20,7 @@ export default {
         pull: { name: 'Drawn up out of the melt', body: [
           "A small [[seed]] crystal comes down until it just touches the surface. Where it touches, melted silicon cools and turns solid, and each new atom settles into the place that the seed's own order leaves open. Nobody puts the atoms there. They find their places.",
           'Then the seed is drawn upward, turning slowly. Fast at first, so that the crystal gets thin and the mistakes in it grow out. Then more slowly, and it widens to its full size.',
-          'The place to watch is the [[line where it turns solid|edge]]. All of the crystal is made there, one layer of atoms after another.'
+          'All of the crystal is made at one place, the [[line where it turns solid|edge]], one layer of atoms after another.'
         ] },
         saw: { name: 'Sawn, and polished to a mirror', body: [
           'The [[crystal]] is sawn into thin round slices, the [[wafers|wafer]], and these are polished until they are as smooth as a mirror. They have to be. The first drawing that light lays on them is far finer than any scratch you could see.',
@@ -32,7 +32,7 @@ export default {
     switch: {
       open: [
         'A chip has billions of switches, and nobody makes one of them. They are all made at the same time, by treating the whole wafer: something is laid over everything, and part of it is taken away again.',
-        'Three kinds of step come back over and over. Cover the wafer with a thin film. Print a drawing on it with light. Carve away what the drawing leaves open. What you see here is one tiny spot, while all this happens to it.'
+        'Three kinds of step come back over and over. Cover the wafer with a thin film. Print a drawing on it with light. Carve away what the drawing leaves open.'
       ],
       parts: {
         films: { name: 'Two crystals, in turn', body: [
