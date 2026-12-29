@@ -39,12 +39,12 @@ export default {
     whose: "The farmer's machine", comes: "The farmer's machine watches her river. Last night it called her out for a flood, and the river was low.", take: 'Look into it', want: 'a call only at a flood', never: 'and one at every flood',
     right: 'only then', wrong: 'also for nothing', none_: 'none was missed', none: 'Done, and it still calls for nothing. Look at another layer.',
     has: 'The farmer sleeps through the nights that are dry.', thanks: 'And wakes for the others.',
-    met: 'Another adder does its work now. Whatever the gauges read, every sum is right.', why: 'But what is wrong inside the old one?', then: 'But how did two wires come to touch?', way: 'See the moment when all of them do',
+    met: 'Another adder does its work now. Whatever two numbers it is given, every sum is right.', why: 'But what is wrong inside the old one?', then: 'But how did two wires come to touch?', way: 'See the moment in the factory when all of them do',
     old: 'This is the old adder. It is out of work now.',
     guess: 'That both wires read 1 as soon as one of them is; that one adder decides, that it is this small, and the two gauges are ours. What the machine is, stays as it is.',
     pad: 'Two gauges, from 0 to 7 each. Choose what they read.',
     mind: { do: 'Choose what her two gauges read. From 5 together on, it should call. Its maker tried the dark squares.', called: '{a} and {b}: it calls', still: '{a} and {b}: quiet', wolf: 'And together they are only {sum}.', calls: 'And so it should: they are {sum} together.', quiet: 'And so it should be: only {sum} together.', note: 'calls for nothing' },
     blocks: { do: 'Its maker tried eight sums, and all of them were right. Try others.', gives: '{a} + {b} = {reads}', wolf: 'No, {sum}. So it calls for nothing.', luck: 'No, {sum}. But the call is the same, so nobody would notice.', fine: 'Right.', note: 'some sums wrong' },
-    gate: { do: 'Give it two numbers, and read the four wires of the answer.', wolf: 'The two wires in the middle touch, so both say 1. For {sum}, only one should.', luck: 'The two wires in the middle touch, so both say 1. For {sum}, only one should.', fine: 'For {sum}, all four are right.', note: 'two wires touch' }
+    gate: { do: 'Give it two numbers to add, and read the four wires of the answer.', wolf: 'The two wires in the middle touch, so both say 1. For {sum}, only one should.', luck: 'The two wires in the middle touch, so both say 1. For {sum}, only one should.', fine: 'For {sum}, all four are right.', note: 'two wires touch' }
   }
 };
