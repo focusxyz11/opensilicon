@@ -1410,7 +1410,7 @@ export const FACTS = [
     id: 'a-pen-in-a-bag',
     topic: 'questions',
     value: 'A robot arm got a pen out of a bag it cannot see into 13 times in 60 with cameras alone, and 49 times with a simple sense of touch as well',
-    detail: 'Tactile sensors are an effective substitute for wrist cameras in contact-rich or occluded manipulation, November 2026, table 1: one arm, taught by the same 203 tries that people had steered. The cameras look on from outside. With one more on its wrist, and no touch, it was 30 in 60. One robot, one kind of sensor and one round of learning; putting a hard block in a box, with that camera on, it was 15 in 25 with touch and without.',
+    detail: 'Tactile sensors are an effective substitute for wrist cameras in contact-rich or occluded manipulation, November 2026, table 1: one arm, taught by the same 203 tries that people had steered. The cameras look on from outside. With one more on its wrist, and no touch, it was 30 in 60. One robot, one kind of sensor and one round of learning; where things only had to be put in a box, with that camera on, a hard block went in 15 times in 25 with touch and without, and with a tight box and a sponge touch helped by 12 or 13 in a hundred, too little to be sure of.',
     kind: 'published', source: 'Tactile sensors as a substitute for wrist cameras, arXiv (2026)', published: '2026-11-07', url: 'https://arxiv.org/abs/2611.10490', verified: '2026-12-29',
     figures: { tries: { value: 60, unit: 'tries' }, seen: { value: 13, unit: 'times' }, felt: { value: 49, unit: 'times' }, wrist: { value: 30, unit: 'times' } }
   },
@@ -1418,8 +1418,8 @@ export const FACTS = [
     id: 'legs-that-swing',
     topic: 'questions',
     value: 'A machine whose legs swing by themselves needs as much energy to walk as a person for its weight and way, 0.2; a robot that steers every joint about 3.2',
-    detail: 'S. Collins, A. Ruina, R. Tedrake and M. Wisse, Efficient bipedal robots based on passive-dynamic walkers: energy used, over weight times distance. The Cornell machine, 13 kg, took 11 W with all its electronics; its hip has no motor, only its ankles push off, and all it feels is that a foot meets the ground. For Asimo of Honda it is their own estimate, from its battery. The machine can only walk straight ahead, and Asimo climbs stairs.',
-    kind: 'published', source: 'Collins et al., Science (2005)', url: 'http://ruina.tam.cornell.edu/research/topics/locomotion_and_robotics/efficient_bipedal_robots/efficient_bipedal_robots.pdf', verified: '2026-12-29',
+    detail: 'S. Collins, A. Ruina, R. Tedrake and M. Wisse, Efficient bipedal robots based on passive-dynamic walkers: energy used, over weight times distance. The Cornell machine, 13 kg, took 11 W with all its electronics; its hip has no motor, only its ankles push off, and all it feels is that a foot meets the ground. For Asimo of Honda it is their own estimate, from its battery. The machine can only walk straight ahead, and Asimo climbs stairs. Read in the copy on the authors\' own page, ruina.tam.cornell.edu.',
+    kind: 'published', source: 'Collins et al., Science (2005)', url: 'https://doi.org/10.1126/science.1107799', verified: '2026-12-29',
     figures: { swings: { value: 0.2, unit: 'of its weight times the way' }, person: { value: 0.2, unit: 'of their weight times the way' }, steered: { value: 3.2, unit: 'of its weight times the way', kind: 'estimate' } }
   },
   {
