@@ -42,7 +42,7 @@ export default {
   },
   moore: {
     do: 'Go on climbing', low: 'Every two years, one step up.', mid: 'A step up is about twice as many.', high: 'Known up to 2021. Blue is a guess.',
-    chip: 'Every four years: far more, hardly quicker', ai: 'More computing every year', beyond: 'The track is laid just ahead',
+    chip: 'The pieces are switches, the height is the clock', ai: 'More computing every year', beyond: 'The track is laid just ahead',
     reads: { switches: 'as many switches', ticks: 'as quick a clock' }, against: { hand: 'against 1971', chip: 'against 2005' }, guess: 'What the middle of all chips is in a year: the nearest in time count most. A step is as high as that middle, counted in doublings. The blue ones are a straight line through all the chips, carried on for ten years. In the chip, a plate for every four years, from 2005 to 2021. It has as many pieces as there are switches for each one of 2005. They stand as high as its clock is quick.'
   },
   physics: {
