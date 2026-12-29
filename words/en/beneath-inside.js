@@ -2,10 +2,10 @@
    life (places/beneath). They are a part of words/en/beneath.js. Strings only. */
 export default {
   larger: {
-    name: 'Read once, used by all',
-    lead: 'Every row writes another answer.',
+    name: 'Where to draw the line',
+    lead: 'More ways, or more rows?',
     body: [
-      'Numbers fall from the bank by [[the ways|ways]] at the back. Under each way [[a control|controls]] catches them. Then they run forward, past one [[row of adders|adders]] after another, and nothing is used up by being used: the last row gets the same number as the first.',
+      'What falls by [[the ways|ways]] at the back is caught by [[a control|controls]] and runs forward, past one [[row of adders|adders]] after another. The last row gets the same number as the first.',
       'Every row holds numbers of its own, the cream ones. They belong to the answer that the row is writing. When a number passes, the adder there multiplies it by the cream one beside it. What comes out is added up along the row, into [[one sum|answer]]. So the same numbers come to another sum in every row.',
       'What one answer needs is read here in {underOnce}. In memory that adds it takes only {underAgain}, for there a number has no way to go. But there every answer needs a reading of its own. Look at [[the two times|there]] in front: the upper one stays as it is, and the lower one gets a piece longer with every row. With {underTurns} answers they have changed places.',
       'It does not go on for ever. {underRoom} answers are as many as the adders under a real bank can serve while the numbers fall. One more, and the numbers have to wait for the adders.',
