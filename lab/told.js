@@ -31,7 +31,7 @@ export const TOLD = {
     from: ['how-long-to-test-a-flight', 'five-empty-places', 'proved-not-tried', 'cores-that-err', 'code-with-a-helper', 'knows-its-own', 'copying-a-cell'].map(fact),
     fill: () => {
       const flight = k => F('how-long-to-test-a-flight', k), cell = k => F('copying-a-cell', k), bits = 32;
-      return { bits, years: near(runEngine(exhaust, { bits }).values.seconds / 3.15576e7, 10), places: F('five-empty-places', 'places'), once: F('five-empty-places', 'once'), cost: F('cost'), through: F('proved-not-tried', 'through'), people: F('code-with-a-helper', 'people'), knows: F('knows-its-own', 'knows'),
+      return { bits, years: near(runEngine(exhaust, { bits }).values.seconds / 3.15576e7, 10), places: F('five-empty-places', 'places'), once: F('five-empty-places', 'once'), through: F('proved-not-tried', 'through'), people: F('code-with-a-helper', 'people'), knows: F('knows-its-own', 'knows'),
         hours: flight('hours'), one: big(flight('one')), copies: big(flight('copies')), many: flight('many'), first: big(cell('first')), last: big(cell('first') * cell('read') * cell('mended')) };
     }
   }
