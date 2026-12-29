@@ -84,7 +84,7 @@ test('back at one answer nothing is said of several', () => {
 });
 
 test('a pull that does next to nothing says why: what it shortens, and how little of a word that is; and one thing is said first', () => {
-  const parts = Object.values({ road: 'reading', sums: 'adding', slow: 'slow adding', rest: 'other work', hot: 'cooling', slows: 'holding back', talk: 'meeting' });
+  const parts = Object.values({ road: 'reading', sums: 'adding', slow: 'slow adding', rest: 'other work', hot: 'cooling', slows: 'slowing down', talk: 'meeting' });
   let vain = 0;
   for (const [m, x] of MACHINES.entries()) for (const k of Object.keys(changes(x.id))) if (k !== 'months') for (const answers of [1, 8, 40, 95]) for (const beside of m ? [{}] : [{}, { road: 15 }, { bits: 4 }]) for (const t of [0, 0.3, 0.6, 1]) {
     const v = valueAt(k, t); if (v === PULL[k].start || k in beside) continue;
