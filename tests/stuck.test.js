@@ -77,6 +77,8 @@ test('by hand: it stands over its layer, its thing comes forward and tells of it
       await page.evaluate(() => document.querySelector('.closer .do').click());
       if (s.do.to) { const { address, id } = splitThing(s.do.to); await page.waitForFunction(h => location.hash === h, `#${address.replace('/', '-').replace('~', '-')}${id ? `.${id}` : ''}`, wait); }
       if (s.do.ask) await page.waitForFunction(h => location.hash === h, `#ask-${s.do.ask}`, wait);
+      /* and Back: the thing stands there again, and still tells of what somebody was stuck on */
+      if (s.id === 'dark' || s.id === 'rays') { await page.waitForTimeout(800); await page.evaluate(() => history.back()); await page.waitForFunction(h => location.hash === h && document.querySelector('.closer h2.stuck') && window.__lab.dials.value('near') === 1, `#${s.place}-stack.${s.thing}`, wait); }
       if (s.do.wrong) await page.waitForFunction(w => window.__lab.wrong()?.id === w && window.__lab.wrong().taken && document.body.classList.contains('ill'), s.do.wrong, wait);
       if (s.do.page) await page.waitForURL(u => u.pathname.includes(`/${s.do.page}/`), { ...wait, waitUntil: 'commit' });
     } catch (e) { throw new Error(`${s.id}: ${e.message.split('\n')[0]} (${await page.evaluate(() => location.hash).catch(() => '')})`); }

@@ -122,6 +122,8 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
        here, the stack among them. Each keeps its own place on the dial; one that is not built is not there. show: 0 at the whole stack */
     /* the level a hand has its knob at, for the picture to go along; or null */
     dialled: () => (slid?.at != null && slid.to === null ? Math.max(stops.findIndex((b, k) => k && !b.disabled) - 0.995, slid.at - 1) : null),
+    /* and between the stack and the first way of drawing beside it, how far on the stack that is: 0 to 1, or null where no hand has it */
+    raised: () => (slid?.at != null && slid.to === null ? Math.max(0, 1 - slid.at / stops.findIndex((b, k) => k && !b.disabled)) : null),
     setLevel(up, level, built, show) {
       const is = (1 - up) * (1 + level);
       if (slid && slid.to !== null && (Math.abs(is - slid.to) < 0.02 || performance.now() - slid.on > 6000)) slid = null;
@@ -134,7 +136,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       levels.style.visibility = show > 0.02 ? 'visible' : 'hidden';
     },
     /* rests: at the whole stack, and no hand has pulled anything yet: then of the other machines only the lines are seen, until one is pointed at; none: nothing here answers to a slider, so there is none; stopped: what is in view does not work just now, so it is in no race; races: whether it changes how the machines do; moved: whether a hand has changed the machine in view; several: more than one package writes a word together; work: how many answers are asked for, where that is not one and no slider here says it, or 0; what: which it is here, v, what that is set to, and all that is set; changed: what the visitor changed in today's machine, by
-       its name in the race, or null; note: the slider's own line, { text, bad }, or null; runs: { today, changed, … }, each { all, energy, altered: whether a hand has changed that machine } or null; which: the one in view; unreal: a rule of the world is thought away; dare(measure): what is dared by it (lab/dare.js), or null;
+       its name in the race, or null; note: the slider's own line, { text, bad }, or null; runs: { today, changed, … }, each { all, energy, altered: what a hand has made of that machine, `altered` or `older`, or nothing } or null; which: the one in view; unreal: a rule of the world is thought away; dare(measure): what is dared by it (lab/dare.js), or null;
        left: where the control begins beside the whole pile, under the column, or null; gathered: 0 there, 1 at the foot's right */
     setControl({ rests, none, stopped, races, moved, several, what, v, all, beside, changed, note: says, runs: does, which, unreal, dare: daring, work, left, gathered }) {
       set = v;
@@ -171,7 +173,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
         const d = does[r.id];
         r.b.hidden = !d;
         if (!d) continue;
-        { const is = r.id === 'changed' ? changed : d.altered ? word('lab.frame.altered', { name: r.is }) : r.is; if (r.name.textContent !== is) r.name.textContent = is; }
+        { const is = r.id === 'changed' ? changed : d.altered ? word(`lab.frame.${d.altered}`, { name: r.is }) : r.is; if (r.name.textContent !== is) r.name.textContent = is; }
         const { v, said } = said_of[stand.indexOf(r)], t = said ?? word('lab.frame.none');
         if (r.n.textContent !== t) { r.n.textContent = t; r.b.classList.toggle('guessed', t.startsWith('≈')); }
         { const long = said ? Math.min(1, Math.max(LEAST, v / most)).toFixed(4) : 0; r.line.style.scale = `${long} 1`; r.line.style.setProperty('--long', long || 1); }

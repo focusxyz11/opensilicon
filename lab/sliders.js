@@ -13,6 +13,7 @@
      show    what it is set to, in words; short, the same over the slider, where that should be shorter
      tells   what it gives up, where the race cannot say it: a line under the slider, { text, bad } or null, from how its machine does
              (waitAt) and all that is set (kit/app.js, answer), with `lined`: a word in sight has a line under it
+     ages    it changes when, and not what: in the race such a machine is older, and not changed
      steps   how many, by the arrow keys. guess: from where on nobody has measured it, so that the race says ≈
    and its words, in lab.sliders of words/en/lab.js: do, what it is called; name, for whoever cannot see it; with, the name of the
    changed machine in the race. In the words of its layer `changed` may say what one word takes there then (words/en/switch.js).
@@ -86,7 +87,7 @@ export const SLIDERS = [
   { id: 'glass', at: [], layer: 'switch/stack~adds', min: hurry.inputs.glass.range[0], max: hurry.inputs.glass.range[1], start: hurry.inputs.glass.default, grid: 0.1, steps: 65, show: v => `${v.toFixed(1)} nm`, tells: (w, a) => toldOfSwitch(a) },
   { id: 'chips', at: ['machine/stack~flows'], among: CHIPS, start: CHIPS[0], show: n => say('chips', n), tells: (w, a) => { if (a.chips === CHIPS[0]) return null; const { waiting, price } = runEngine(flows, { answers: w.answers, chips: a.chips }).values; return w.idle > 50 ? { text: word('lab.sliders.chips.idle', { idle: String(Math.round(waiting)), all: a.chips }), bad: true } : { text: word('lab.sliders.chips.tells', { price: price.toFixed(1) }) }; } },
   /* how long ago a mind was cast in metal: the longer, the older it is, and the more words have paid for it */
-  { id: 'months', at: ['mind/stack~cast'], min: 0, max: LONGEST, start: 0, grid: 1, steps: LONGEST, guess: guessed, show: n => (n === 0 ? say('justCast') : n === 1 ? say('oneMonth') : say('months', n)), tells: (w, a) => ({ text: word(`lab.sliders.months.${w.newer === 1 ? 'one' : 'tells'}`, { n: w.newer }), bad: w.newer > 1 }) },
+  { id: 'months', ages: true, at: ['mind/stack~cast'], min: 0, max: LONGEST, start: 0, grid: 1, steps: LONGEST, guess: guessed, show: n => (n === 0 ? say('justCast') : n === 1 ? say('oneMonth') : say('months', n)), tells: (w, a) => ({ text: word(`lab.sliders.months.${w.newer === 1 ? 'one' : 'tells'}`, { n: w.newer }), bad: w.newer > 1 }) },
   /* inside one picture only: no machine is changed by them, so nothing races */
   { id: 'daring', at: ['mind/larger'], min: 0, max: 3, start: 1, grid: 0.1, steps: 30, show: v => (v < 0.05 ? say('notAtAll') : Math.abs(v - 1) < 0.05 ? say('asLearned') : say('timesOf', v.toFixed(1))) },
   { id: 'words', at: ['blocks/larger~flows'], min: 1, max: 60, start: 1, log: true, grid: 1, steps: 40, show: n => (n === 1 ? say('oneWord') : say('wordsOf', n)) },

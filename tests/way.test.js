@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
 import { DIVE } from '../lab/atlas.js';
+import { wordsAt } from '../words/index.js';
 
 const browser = await open().catch(() => null), skip = browser ? false : 'no browser here';
 after(() => browser?.close());
@@ -91,5 +92,19 @@ test('inside a layer, a pull that brings the problem to another one says so wher
       await pull(0.62); assert.match(await said(), /Now the Switch is the problem\. Too many chips fail/, at); assert.equal(await page.isVisible('.telling'), false, 'it takes the place of another line');
       await pull(0.8); assert.equal(await said(), '', `${at}: at 0.8 V it is where it was`); await pull(1.05); assert.equal(await said(), '');
     }
+  });
+});
+
+test('a hand on the dial has the picture under it all the way, onto the plate and off it again, also before it lets go; and one thing clicked twice is one step for Back', { skip }, async () => {
+  await visit('#gate-idea', { width: 1000, height: 640 }, async page => {
+    const until = (f, a) => page.waitForFunction(f, a, { timeout: 60000 }), [left, wide, y] = await page.evaluate(() => { const r = document.querySelector('.track').getBoundingClientRect(); return [r.left, r.width, r.top + r.height / 2]; }), to = async k => page.mouse.move(left + wide * k / 4, y, { steps: 6 });
+    const stands = ([up, title]) => { const v = window.__lab.dials.value('up'); return (up ? v > 0.96 : v < 0.04) && document.querySelector('.caption h1').textContent === title; }, plate = wordsAt('gate/stack').name;
+    await until(stands, [0, wordsAt('gate/idea').name]); await to(4); await page.mouse.down(); await to(0); await until(stands, [1, plate]); assert.equal(await page.evaluate(() => location.hash), '#gate-idea', 'nothing is chosen before the hand lets go');
+    await to(4); await until(stands, [0, wordsAt('gate/idea').name]); await to(0); await until(stands, [1, plate]); await page.mouse.up(); await until(() => location.hash === '#gate-stack');
+    await page.mouse.down(); await to(1); await until(stands, [0, wordsAt('gate/real').name]); await page.mouse.up(); await until(() => location.hash === '#gate-real');
+    await page.evaluate(() => window.__lab.be('chip/stack')); await until(() => location.hash === '#chip-stack' && [...document.querySelectorAll('.label')].some(l => l.dataset.thing === 'memory' && l.style.opacity > 0.9));
+    const steps = () => page.evaluate(() => history.length), was = await steps(), name = page.locator('.label[data-thing=memory]');
+    for (let k = 0; k < 2; k++) { const r = await name.boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await until(() => window.__lab.close()?.id === 'memory' && window.__lab.dials.value('near') === 1); await page.waitForTimeout(900); }
+    assert.equal(await steps(), was + 1); await page.evaluate(() => history.back()); await until(() => location.hash === '#chip-stack' && !window.__lab.close());
   });
 });
