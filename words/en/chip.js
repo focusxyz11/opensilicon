@@ -137,7 +137,7 @@ export default {
   },
   pull: { apart: 'Pull the skin apart', shut: 'Let it shut' },
   trip: {
-    took: '{mm} mm, {ticks}, energy of {adds}',
+    took: '{mm} mm, {ticks}, energy of {adds}', way: '{mm} mm, {ticks}, {adds}',
     tick: '1 tick',
     ticks: '{n} ticks',
     add: '1 add',
