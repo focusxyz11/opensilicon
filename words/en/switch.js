@@ -1,5 +1,4 @@
-/* The words of one place, in English. Strings only: numbers in braces are filled in by words/index.js, [[word|label]]
-   ties a word to a name on the picture. */
+/* The words of the Switch, in English: numbers in braces are filled in, [[word|label]] ties a word to a name on the picture. */
 export default {
   rail: 'Switch',
   line: 'a transistor, on or off',

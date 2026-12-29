@@ -16,6 +16,7 @@ import { part, word } from '../../words/index.js';
 import { POSE } from '../fold/state.js';
 import { createMade } from '../hold/index.js';
 import { createNames } from '../hold/names.js';
+import { createShare } from '../hold/share.js';
 import { FLOWS, ACCENT } from '../../kit/styles.js';
 
 const R = 1.5;            // nm: how large an electron is drawn (it has no size; Larger than life marks it)
@@ -66,10 +67,7 @@ export function createSwitch(stage, kit) {
   const warm = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: marks.glow(FLOWS.heat, 2, 0.8, 0.4, 0.3), transparent: true, depthWrite: false, depthTest: false, fog: false }));
   warm.renderOrder = 3; warm.frustumCulled = warm.visible = false;
   group.add(warm);
-  /* while heat is followed over the hill, what each electron has of it glows behind it: who glows most gets over */
-  const share = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: marks.glow(FLOWS.heat, 10, 0.95, 0.5, 0.4), transparent: true, depthWrite: false, fog: false }), sim.list.length), m4 = new THREE.Matrix4(), size3 = new THREE.Vector3(), at3 = new THREE.Vector3();
-  share.renderOrder = 1; share.frustumCulled = share.visible = false; group.add(share);
-  let shared = 0;
+  const share = createShare(THREE, marks, group, sim.list.length);
   const lines = marks.strokes(group, 3);   // from two of the names to what they mean (places/hold/names.js)
   let wasOn = false, pulse = 0;
 
@@ -196,12 +194,11 @@ export function createSwitch(stage, kit) {
     /* the electrons */
     const show = smooth(1.35, 1.9, level) * own;
     dots.show(show > 0.01);
-    if (show <= 0.01) share.visible = false;
+    if (show <= 0.01) share.show(0, 0, state.dt);
     if (show > 0.01) {
       sim.step(state.dt, hill);
       const s = sizes(1), k = smooth(0.1, 0.9, melt), grow = smooth(0.4, 1, melt);
-      shared += ((state.spots && melt > 0 ? 1 : 0) - shared) * (1 - Math.exp(-state.dt / 0.3));
-      share.visible = shared * k > 0.01; share.material.opacity = shared * k;
+      const shared = share.show(state.spots ? 1 : 0, k, state.dt);
       const yBox = u => 2.5 + u * (s.rise - 5), laneY = l => s.sheetY[l] + s.sheetThick / 2;
       const srcMid = -(geo.reach + geo.span / 2), top = s.rise + s.contact * 0.9;
       dots.facing(state.camera);
@@ -238,10 +235,9 @@ export function createSwitch(stage, kit) {
         }
         if (p.lost && p.state !== CROSS && melt === 0) size = 0;
         dots.put(i, mix(xL, xI, k), mix(yL, yI, k), mix(R + 0.3, -3.2, k), R * size * show);
-        if (share.visible) share.setMatrixAt(i, m4.compose(at3.set(mix(xL, xI, k), mix(yL, yI, k), -3.4), state.camera.quaternion, size3.setScalar(R * size * (1.6 + 2.4 * Math.min(p.e, 4)))));
+        share.put(i, mix(xL, xI, k), mix(yL, yI, k), -3.4, R * size, p.e, state.camera);
       });
-      share.instanceMatrix.needsUpdate = true;
-      dots.done(smooth(0.2, 0.9, melt), style.glow * (1 - 0.5 * k) * (1 - shared * k), style.glow);
+      dots.done(smooth(0.2, 0.9, melt), style.glow * (1 - 0.5 * k) * (1 - shared), style.glow);
     }
 
     /* the heat of a flip: a glow that flares each time the gate flips and fades before the next */

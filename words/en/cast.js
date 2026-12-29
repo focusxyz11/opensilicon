@@ -115,7 +115,7 @@ export default {
       name: 'A gate that knows its number',
       lead: 'One of its wires may never change again.',
       body: [
-        'A gate looks at its [[two wires|inputs]] and decides, [[one way or the other|out]]. In every other machine both of them change all the time.',
+        'In every other machine, both [[wires|inputs]] of a gate change all the time.',
         'Where a mind is cast, some gates have a wire that was fixed in the factory. Then half of their work is already done, and often a gate can be left out altogether. That is why there is so much room.'
       ],
       asks: ['What does a switch have to be like here?', 'How does a gate work?'],
