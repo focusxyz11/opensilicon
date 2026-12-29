@@ -11,9 +11,9 @@ export default {
     chip: 'A few extra bits stand guard', ai: 'Nine of ten say the same', beyond: 'Cells die, and the body lives'
   },
   trust: {
-    do: 'Test more of it', low: 'The lit corner is what was tried.', mid: 'You tried far more. It grew, too.', high: 'Still dark. And people lean on it.',
+    do: 'Test more of it', low: 'The lit corner is what was tried.', mid: 'You tried far more. There is even more to try.', high: 'Still dark. And people lean on it.',
     chip: 'More cases than anyone can try', ai: 'Who checks the checker?', beyond: 'An aircraft nobody can see into',
-    reads: { tries: 'the tries', dark: 'as much untried' }, against: { hand: 'against 1 machine, a small adder', chip: 'against 10,000 machines, for one day' }, guess: 'A billion tries a second for each machine, and how many more of them come as the adder gets wider, one bit at a time; the chip is one adder, the widest of them. How much of it all is lit is true, counting the pieces within. How much it grows is not: that could not be drawn.'
+    reads: { tries: 'the tries', all: 'as much to try', dark: 'as much untried' }, against: { hand: 'against 1 machine, a small adder', chip: 'against 10,000 machines, for one day' }, guess: 'A billion tries a second for each machine, and how many more of them come as the adder gets wider, one bit at a time; the chip is one adder, for numbers of 35 bits. How much of it all is lit is true, counting the pieces within. How much it grows is not: that could not be drawn.'
   },
   nature: {
     do: 'Push the first', low: 'Dominoes. Nobody is computing here.', mid: 'They hand a one from each to the next.', high: 'They worked it out. Who knew?',

@@ -1223,6 +1223,54 @@ export const FACTS = [
     figures: { kinds: { value: 6, unit: 'kinds' } }
   },
   {
+    id: 'how-long-to-test-a-flight',
+    topic: 'questions',
+    value: 'To see one failure of a computer that fails once in a billion flights of ten hours takes one copy 1,141,550 years, and ten thousand copies 114',
+    detail: 'R. Butler and G. Finelli of NASA, The infeasibility of quantifying the reliability of life-critical real-time software, IEEE Transactions on Software Engineering 19(1), 1993, table 1: how long one waits on average for the first failure, with nothing repaired. To be fairly sure takes longer still, 342 years with ten thousand. For a computer that has to be tried at the pace at which it works.',
+    kind: 'published', source: 'Butler and Finelli, NASA (1993)', url: 'https://ntrs.nasa.gov/api/citations/20040139817/downloads/20040139817.pdf', verified: '2026-12-29',
+    figures: { hours: { value: 10, unit: 'hours a flight' }, one: { value: 1141550, unit: 'years' }, copies: { value: 10000, unit: 'copies' }, many: { value: 114, unit: 'years' } }
+  },
+  {
+    id: 'five-empty-places',
+    topic: 'questions',
+    value: 'Five empty places in a table made the Pentium of 1994 divide wrongly, by its maker\'s count once in nine billion',
+    detail: 'K. Shirriff read the table under a microscope in 2024: sixteen places are empty, and five of them matter. One in nine billion is Intel\'s figure, for numbers taken at random; V. Pratt (1995) showed that numbers people really use can meet it far more often. Thomas Nicely saw a wrong sum in June 1994 and made it known in October. Intel had come upon it by itself that spring.',
+    kind: 'published', source: 'Shirriff (2024)', url: 'https://www.righto.com/2024/12/this-die-photo-of-pentium-shows.html', verified: '2026-12-29',
+    figures: { places: { value: 5, unit: 'places' }, once: { value: 9, unit: 'billion divisions' } }
+  },
+  {
+    id: 'proved-not-tried',
+    topic: 'questions',
+    value: 'Three mistakes got through a proof of the part of a processor that calculates, fewer than in any other part of it',
+    detail: 'R. Kaivola and others of Intel, Replacing testing with formal verification in Intel Core i7 processor execution engine validation, CAV 2009: "While not zero, this was the lowest number of bugs escaping to silicon for any cluster." About twenty years of work of one person. Its makers tell of their own work, and a proof covers only what was written down to be proved.',
+    kind: 'claim', source: 'Kaivola et al., Intel (2009)', url: 'https://link.springer.com/content/pdf/10.1007/978-3-642-02658-4_32.pdf', verified: '2026-12-29',
+    figures: { through: { value: 3, unit: 'mistakes' } }
+  },
+  {
+    id: 'code-with-a-helper',
+    topic: 'questions',
+    value: 'Of 47 people, those with an AI to help them wrote less safe code in four tasks of five, and thought their own safer',
+    detail: 'N. Perry and others, Do users write more insecure code with AI assistants?, CCS 2023: 33 with the AI and 14 without, mostly students. The fifth task did not tell. The AI was codex-davinci-002 of OpenAI, an old one now. In one of the tasks those whose answer was safe trusted the AI least.',
+    kind: 'published', source: 'Perry et al., CCS (2023)', url: 'https://arxiv.org/abs/2211.03622', verified: '2026-12-29',
+    figures: { people: { value: 47, unit: 'people' } }
+  },
+  {
+    id: 'knows-its-own',
+    topic: 'questions',
+    value: 'GPT-4 told its own summaries from others 73.5 times in 100, and gave them the better marks',
+    detail: 'A. Panickssery, S. Bowman and S. Feng, LLM evaluators recognize and favor their own generations, NeurIPS 2024: summaries of news, against those of two other models and of people; by chance it would be 50. Its liking for its own was 0.71 and 0.91 on two sets of news, where 0.5 would be none. Of the three models tried only this one clearly preferred its own without being taught to. Models of 2023.',
+    kind: 'published', source: 'Panickssery et al., NeurIPS (2024)', url: 'https://arxiv.org/abs/2404.13076', verified: '2026-12-29',
+    figures: { knows: { value: 73.5, unit: 'in 100' } }
+  },
+  {
+    id: 'copying-a-cell',
+    topic: 'questions',
+    value: 'Copying DNA gets one letter in a hundred thousand wrong; reading it over at once and one more repair leave one in a billion',
+    detail: 'B. Alberts and others, Molecular Biology of the Cell, 4th edition, table 5-1: 1 in 10⁵ for the copying itself, of these 1 in 10² gets past the reading over, and again 1 in 10² past the repair. Steps of ten, not exact: other sources end at one in ten billion. The repair works because it can tell the old strand from the new one.',
+    kind: 'published', source: 'Alberts et al., Molecular Biology of the Cell', url: 'https://www.ncbi.nlm.nih.gov/books/NBK26850', verified: '2026-12-29',
+    figures: { first: { value: 100000.0, unit: 'letters' }, read: { value: 100, unit: 'to 1' }, mended: { value: 100, unit: 'to 1' } }
+  },
+  {
     id: 'bag-of-coffee',
     topic: 'questions',
     value: 'raw eggs and steel springs, with no feedback from any sense',

@@ -4,14 +4,15 @@ import exhaust, { MACHINES } from '../engines/exhaust.js';
 import { clamp, mix, ss, rnd, S, INK, AMBER, GLOW, boxes } from './tools.js';
 
 /* a day of trying, by so many machines, at every pair of numbers an adder of so many bits could be given: the picture's own engine (questions/trust.js). The hand goes on by whole bits: with
-   each the adder is one wider, so there is four times as much to try, and more machines try it, up to as many as the engine goes. In the chip the adder stays the widest of them, and only the machines grow */
-const FROM = 26, STEPS = 9, WIDE = FROM + STEPS, FEW = MACHINES / 100, step = u => Math.round(clamp(u) * STEPS);
+   each the adder is one wider, so there is four times as much to try, and more machines try it, up to as many as the engine goes: not quite four times as many each time, so ever less of it is lit. In the chip
+   the adder stays as it is, and only the machines grow */
+const FROM = 25, STEPS = 11, WIDE = 35, FEW = MACHINES / 100, step = u => Math.round(clamp(u) * STEPS);
 const day = (bits, machines) => { const { cases, day: share } = runEngine(exhaust, { bits, machines }).values; return { share, tried: cases * share, dark: cases * (1 - share) }; };
 const HAND = [...Array(STEPS + 1)].map((_, k) => day(FROM + k, Math.round(MACHINES ** (k / STEPS)))), chip = u => day(WIDE, Math.round(mix(FEW, MACHINES, u))), FIRST = chip(0);
 const than = (a, b) => ({ tries: a.tried / b.tried, dark: a.dark / b.dark });
 
 export default {
-  works: { hand: u => than(HAND[step(u)], HAND[0]), chip: u => than(chip(u), FIRST) },
+  works: { hand: u => { const now = HAND[step(u)], { tries } = than(now, HAND[0]); return { tries, all: (now.tried + now.dark) / (HAND[0].tried + HAND[0].dark) }; }, chip: u => than(chip(u), FIRST) },
   look: { field: ['#15181e', '#252a33'], dark: true, night: true, zoom: 1, up: -2.5, tilt: 0.34, turn: 0.62, key: 1.7, rim: ['#ffb44a', 3.2], show: 0.5 },
   /* each piece of the block, seen or within it, stands for as much of all there is: as many are lit, from the corner on, as the day's share says. From one step to the next it goes gently */
   hand: h => {
