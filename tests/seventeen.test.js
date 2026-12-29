@@ -17,6 +17,7 @@ import wait from '../engines/wait.js';
 import { FITS } from '../engines/today.js';
 import exhaust from '../engines/exhaust.js';
 import { LIGHT } from '../engines/rebound.js';
+import { asInput, atLeast, default as vote, PLAIN } from '../engines/vote.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
 
@@ -84,6 +85,20 @@ test('Efficiency: one lamp while its words say one, then each takes less and all
   for (const f of [hand, chip]) { const at = us.map(f).map(({ light, asked = light, total }) => ({ asked, total })); at.slice(1).forEach((b, i) => { const a = at[i]; assert.ok(b.asked >= a.asked && b.total >= a.total - 1e-9 && b.total / b.asked <= a.total / a.asked + 1e-9, `${i}`); }); assert.ok(at[100].asked > 60 && at[100].total > 2); }
   for (const [u, n] of [[0.1, 1], [0.3, 4], [0.68, 16], [1, 64]]) assert.ok(Math.abs(chip(u).asked - n) < 1e-9, `${n} parts`);
   assert.ok(LIGHT > 1.33 && LIGHT < 1.35, 'light for each person against the energy it takes, 1800 to 2000');
+});
+
+test('Whole: far steadier than a leg, then no better, then worse; a word is lost about as the square of the bits; and as many of the hundred tries are red as the engine says, soon after the hand has moved', () => {
+  const { works, hand, chip } = CARDS.whole, at = [0, 0.25, 0.5, 0.75, 1], down = at.map(u => works.hand(u).down), c = at.map(works.chip);
+  /* a leg that is broken for good, in the question's own engine, with one that counts and is never wrong */
+  down.forEach((d, k) => { const { whole } = runEngine(vote, { part: PLAIN, ...asInput(Array(7).fill(0), [...Array(k).keys()]) }).values, missed = PLAIN * 0.12; assert.ok(Math.abs((whole - missed) / (1 - 2 * missed) - d * PLAIN) < 1e-9, `${k} gone`); });
+  assert.ok(down[0] < 0.05 && down[1] < 0.2 && down[2] > 0.7 && down[2] < 1 && down[3] > 3 && Math.abs(down[4] - 10) < 1e-9); assert.deepEqual(c[0], { flips: 1, lost: 1 });
+  for (let i = 1; i < 5; i++) assert.ok(c[i].flips > c[i - 1].flips && c[i].lost > c[i - 1].lost && c[i].lost > c[i].flips ** 1.7 && c[i].lost < c[i].flips ** 2, `${i}`);
+  /* the scenes themselves, with nothing to draw on: a mark that stands up is a try that went wrong */
+  const scene = make => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = make({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, blend: () => '', many: (_, m, n) => { const e = { n, high: [], put: (i, p, s) => { e.high[i] = s[1]; }, done: () => {} }; made.push(e); return e; } }); return { set, red: () => made.find(e => e.n === 100).high.filter(y => y > 1).length }; };
+  for (const [make, says] of [[hand, u => works.hand(u).down * PLAIN], [chip, u => works.chip(u).lost * atLeast(2, 12, 1 / 200)]]) {
+    const still = scene(make), moved = scene(make); moved.set(0, 0, 0); for (const u of at) { still.set(u, 0, 0); assert.equal(still.red(), Math.round(100 * says(u)), `${u}`); }
+    for (const u of [1, 0, 0.5]) { for (let k = 0; k < 72; k++) moved.set(u, 0, 1 / 60); assert.equal(moved.red(), Math.round(100 * says(u)), `after 1.2 s, ${u}`); }
+  }
 });
 
 test('where the machines stand on a question: worked out by the law of the stack, each pays somewhere, and each leads to a place', () => {

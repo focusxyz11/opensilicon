@@ -7,8 +7,9 @@ export default {
     chip: 'All wait for the slowest', ai: 'A hall that keeps breaking off', beyond: 'A bridge that sways'
   },
   whole: {
-    do: 'Take legs away', low: 'No leg here is reliable.', mid: 'Three have gone, and it stands.', high: 'One too many.',
-    chip: 'A few extra bits stand guard', ai: 'Nine of ten say the same', beyond: 'Cells die, and the body lives'
+    do: 'Let more parts go wrong', low: 'Round it lie a hundred tries. Red is where it fell.', mid: 'It still stands. But look at the red.', high: 'One too many.',
+    chip: 'A few extra bits stand guard', ai: 'Nine of ten say the same', beyond: 'Cells die, and the body lives',
+    reads: { down: 'as often down', flips: 'the wrong bits', lost: 'the words lost' }, against: { hand: 'against one leg alone', chip: 'against one wrong bit in 200' }, guess: 'That a leg gives way one time in ten, each by itself, and that the table stands as long as most of its seven legs hold. A real bit goes wrong far more seldom than here, and the word that is drawn is an unlucky one: four in five do better. The marks round it are a hundred tries, and the red ones went wrong.'
   },
   trust: {
     do: 'Test more of it', low: 'The lit corner is what was tried.', mid: 'You tried far more. There is even more to try.', high: 'Still dark. And people lean on it.',
