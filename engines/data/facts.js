@@ -45,6 +45,38 @@ export const FACTS = [
     }
   },
   {
+    id: 'pictures-by-current',
+    topic: 'questions',
+    value: 'A chip that adds with currents told small pictures apart 92.81% of the time, where exact sums reach 93.67%',
+    detail: 'M. Le Gallo and others, IBM, a chip of 64 blocks made and measured: "a hardware accuracy of 92.81% with TDP, which is less than 1% below the software baseline of 93.67%", on 32 by 32 pictures of ten kinds of things (CIFAR-10). It holds 4,194,304 numbers in phase-change glass, and with all blocks at work one step takes 520 ns in this careful mode. In its quick mode it was less exact. The glass changes with time, and that has to be made up for; the sums between the blocks were still digital.',
+    kind: 'reported', source: 'Le Gallo et al., Nature Electronics (2023)', url: 'https://arxiv.org/abs/2212.02872', verified: '2026-12-29',
+    figures: { holds: { value: 4.2, unit: 'million numbers' }, step: { value: 520, unit: 'ns' }, right: { value: 92.8, unit: '%' }, exact: { value: 93.7, unit: '%' } }
+  },
+  {
+    id: 'tides-on-a-chain',
+    topic: 'questions',
+    value: 'A machine that summed 37 waves on a chain made the tide tables of the United States from 1912 to 1965',
+    detail: 'National Oceanic and Atmospheric Administration, on Tide-Predicting Machine No. 2: "From 1912 to 1965, inclusively, they were made by means of the Coast and Geodetic Survey Tide-Predicting Machine No. 2"; "The machine summed 37 constituents". Each wave moved a wheel up and down, and one chain ran over all of them. The one in our picture has six and a cord.',
+    kind: 'reported', source: 'NOAA, Tides and Currents', url: 'https://tidesandcurrents.noaa.gov/predhist.html', verified: '2026-12-29',
+    figures: { from: { value: 1912, unit: 'year' }, to: { value: 1965, unit: 'year' }, waves: { value: 37, unit: 'waves' } }
+  },
+  {
+    id: 'soap-and-pegs',
+    topic: 'questions',
+    value: 'A soap film between pegs usually found the shortest net with 3 or 4 of them, and with more it often did not',
+    detail: 'S. Aaronson, NP-complete Problems and Physical Reality, 2005, section 3, on what he tried at home with two glass plates and copper rods, 3 to 7 of them: "With 3 or 4 pegs, the optimum tree usually is found. However, by no means is it always found, especially with more pegs." He did not count. The same pegs dipped twice could give another net.',
+    kind: 'reported', source: 'Aaronson (2005)', url: 'https://arxiv.org/abs/quant-ph/0502072', verified: '2026-12-29',
+    figures: { few: { value: 4, unit: 'pegs' } }
+  },
+  {
+    id: 'one-link-in-so-many',
+    topic: 'questions',
+    value: 'About 4 links in 10,000 are wrong in the proteins of a bacterium, and builders that are more exact make it grow more slowly',
+    detail: 'M. Johansson, J. Zhang and M. Ehrenberg, PNAS 2012, on what others had found: "an average missense error frequency of 4 × 10⁻⁴ has been suggested", and "mutants with hyper-accurate as well as error-prone ribosomes grow more slowly than wild type". An average over few places that were measured; others found from 1 in 1,000 to 1 in 100,000.',
+    kind: 'published', source: 'Johansson, Zhang and Ehrenberg, PNAS (2012)', url: 'https://pnas.org/doi/full/10.1073/pnas.1116480109', verified: '2026-12-29',
+    figures: { wrong: { value: 4, unit: 'in 10,000' } }
+  },
+  {
     id: 'energy-moving-data',
     topic: 'energy',
     value: 'A 16-bit add costs 0.16 pJ; reading 16 bits from a small memory on the chip about 1.9 pJ, from memory beside it at least 63 pJ',

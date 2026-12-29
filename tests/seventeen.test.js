@@ -19,6 +19,9 @@ import { FITS } from '../engines/today.js';
 import exhaust from '../engines/exhaust.js';
 import { LIGHT } from '../engines/rebound.js';
 import wafer from '../engines/wafer.js';
+import sums, { asInput as asStreams } from '../engines/sums.js';
+import signal, { misread } from '../engines/signal.js';
+import analog from '../engines/analog.js';
 import foresee, { FIRST, LAST, middleAt } from '../engines/foresee.js';
 import { asInput, atLeast, default as vote, PLAIN } from '../engines/vote.js';
 import { serve } from './serve.mjs';
@@ -60,6 +63,22 @@ test('every question has a card: its thing in four worlds, its words, and somewh
     for (const [k, f] of Object.entries(c.works ?? {})) assert.ok(w.against[k], `${id} ${k}`);
     for (const [k, f] of Object.entries(c.works ?? {})) for (const u of [0, 0.37, 1]) for (const [n, v] of Object.entries(f(u))) assert.ok(Number.isFinite(v) && w.reads[n], `${id} ${k} ${n}`);
   }
+});
+
+test('Physics: the pen is as far off as the engine says and red past 5%, the square is the energy that keeps the bits apart, and as many answers are red as a mind has lost', () => {
+  const { works, hand, chip, ai, look } = CARDS.physics, at = [0, 0.3, 0.5, look.show, 1], shake = u => 1 + 2 * u; for (const k of ['hand', 'chip', 'ai']) assert.ok(Object.values(works[k](0)).every(v => Math.abs(v - 1) < 1e-9), k);
+  /* the scenes themselves, with nothing to draw on: what is put is kept, in the order it was made in */
+  const build = scene => { const many = [], solid = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), xyz = () => { const v = { set: (x, y, z) => Object.assign(v, { x, y, z }) }; return v; }; const set = scene({ T: any, ink: 'ink', blend: a => a, group: () => any, mat: c => c, mesh: (geo, col) => { const m = { col, position: xyz(), scale: xyz(), rotation: xyz() }; solid.push(m); return m; }, many: (geo, col) => { const m = { col, all: [], put: (i, p, size, r, c) => { m.all[i] = { p, size, col: c }; }, rod: (i, a, b, w) => { m.all[i] = { a, b, w }; }, done: (n = m.all.length) => { m.all.length = n; } }; many.push(m); return m; } }); return (u, t = 0) => { set(u, t, 0); return { many, solid }; }; };
+  const cord = build(hand), bits = build(chip), mind = build(ai);
+  for (const u of at) for (const t of [0, 5]) {
+    const { matter } = runEngine(sums, { noise: 0.08 * shake(u), ...asStreams(Array(6).fill(1)) }).values, { many } = cord(u, t), [blue, ink, red] = [many.find(m => m.col === '#3b74e6'), ...many.slice(-3, -1)].map(m => m.all), full = 12, right = new Map(blue.map(l => [l.a[0].toFixed(6), l.a[1]]));
+    const offs = l => l.map(q => Math.abs(q.a[1] - right.get(q.a[0].toFixed(6))) / full), all = [...offs(ink), ...offs(red)]; assert.equal(all.length, blue.length); assert.ok(Math.abs(all.reduce((s, v) => s + v, 0) / all.length / matter - 1) < 0.03, `${u} ${t}`); assert.ok(offs(ink).every(v => v <= 0.05 + 1e-9) && offs(red).every(v => v > 0.05), 'red is more than 5% off');
+    /* the cord is as long as it was: where the wheels have gone, its end has gone */
+    const rods = many.find(m => m.all.length === 8).all, length = rods.reduce((s, r) => s + Math.abs(r.a[1] - r.b[1]), 0) - (rods[7].a[1] - rods[7].b[1]), end = blue.reduce((a, l) => (l.a[0] > a[0] ? l.a : a), [-99]); assert.ok(Math.abs(length - end[1] - (cord.long ??= length - end[1])) < 0.5, `${u} ${t}`);
+  }
+  for (const u of at) { const { solid } = bits(u), { x, z } = solid[0].scale, { energy, apart } = works.chip(u), one = bits(0).solid[0].scale.x; bits(u); assert.ok(Math.abs(x * z / one ** 2 - energy) < 1e-9 && Math.abs(x / one - apart) < 1e-9); assert.ok(Math.abs(energy - runEngine(signal, { swing: 0.5 * shake(u) }).values.energy / 0.25) < 1e-9 && Math.abs(misread(0.12 * shake(u) / (0.5 * shake(u))) - misread(0.24)) < 1e-12, 'no more are misread'); }
+  for (const u of at) { const { left } = runEngine(analog, { noise: shake(u) }).values, tiles = mind(u).many.find(m => m.all.length === 100).all; assert.equal(tiles.filter(q => q.col === '#e0561f').length, 100 - Math.round(left), `${u}`); }
+  assert.ok(works.ai(0.5).fewer < 1.01 && works.ai(1).fewer > 4, 'nothing is lost for long, and then much of it');
 });
 
 test('Geometry: apart is cooler and further, in the hand and on the chip, and neither shape has both', () => {
