@@ -13,8 +13,8 @@ export default {
       name: 'Eight packages, one machine',
       lead: 'Most of it is there to feed, cool and connect.',
       body: [
-        'A factory lives on its deliveries: let one be late, and all of it stands still. Here eight [[packages|package]] do the work, and nearly all the rest serves them. [[Power|supply]] comes in, heat goes out by [[the coolers|cooler]].',
-        'Each package could write alone, but it waits long for its memory. So several may share a word: each holds a part of every layer, with less to read. With {share}, a word comes {sooner}.',
+        'A factory lives on its deliveries: let one be late, and all of it stands still. Here eight [[packages|package]] do the work. [[Power|supply]] comes in, heat goes out by [[the coolers|cooler]].',
+        'Each package could write alone, but it waits long for its memory. So several may share a word: each holds a part of every layer of the mind, with less to read. With {share}, a word comes {sooner}.',
         'Why not eight times as soon with eight? In every layer, each needs what the others found. So they meet twice, through [[four junctions|between]], and all wait for the last. With {share}, that takes {talks} of 100 moments. Eight that work alone write more words in all.'
       ],
       turn: 'A word is shared by {share} now. Try one, then eight. How much sooner does it come, and where did the rest go?',
@@ -30,7 +30,7 @@ export default {
       name: 'The box, opened',
       lead: 'Most of this box is there to move air.',
       body: [
-        'It is {boxWide} wide, {boxLong} long, and weighs {boxWeight}. Here its lid, one side and one cooler are off. The work is done in eight [[packages|package]], each on silicon no larger than a stamp.',
+        'It is {boxWide} wide, {boxLong} long, and weighs {boxWeight}. Here its lid, one side and one cooler are off, so that one [[package]] lies bare.',
         'Why so much box? All the power that goes in comes out as heat, and here only air carries it off: [[the fans|fans]] push {boxAir} a second through [[the coolers|cooler]].'
       ],
       turn: 'Click [[a cooler|cooler]]. How long would the chip under it last without it?',
@@ -49,8 +49,8 @@ export default {
         name: 'All of it ends as heat',
         lead: 'What goes in as power comes out as warm air.',
         body: [
-          'With {answers} at once in each package the machine draws {allPower}: {chipShare} for the packages, the rest for [[the fans|fans]] and all else.',
-          'Follow one word outward. Here it takes {wallTakes}, {packTakes} of it for the packages. The hall that cools it and brings the power takes {hallMore} more. A whole nuclear reactor could then run {plantRuns} such machines, which together write {plantWrites} words a second.',
+          'With {answers} in each package, the machine draws {allPower}: {chipShare} for the packages, the rest for [[the fans|fans]] and all else.',
+          'Follow one word outward. Here it takes {wallTakes}, {packTakes} of it for the packages. One joule lifts an apple by a metre. The hall that cools it and brings the power takes {hallMore} more. A whole nuclear reactor could then run {plantRuns} such machines, which together write {plantWrites} words a second.',
           'All the halls of the world, whatever they do, took as much in {hallsYear} as {plants} such reactors give without a pause. For {hallsThen}, about {hallsMore} that is projected. Yet one task takes far less each year than the year before.'
         ],
         turn: 'Ask for more than {answers}, and each word takes less. What would you do with what is saved?',
