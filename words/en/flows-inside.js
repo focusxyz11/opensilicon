@@ -8,7 +8,7 @@ export default {
     body: [
       'In today’s machine a number crosses the chip to be used once, at the end of its way. Here the way itself is the work. [[A row of numbers|row]] comes in at one edge and runs to the other, and every strip it passes does something with it.',
       'The cream strips are [[memory]]. Each gives the piece of the mind that lies in it, just as the numbers come by. The large ones are [[fields of adders|field]], where the two are multiplied and added up. [[In the middle|middle]] stand parts for whatever else a word needs. Nothing goes to and fro, and nothing has to be brought from outside.',
-      'But there is no other memory. All that this chip knows has to lie on it, and that is {flowHolds}. The mind has {flowMind}. So it takes {chips}. A group of {inGroup} keeps one of the mind’s {groups} layers, and [[the numbers go on|next]] from group to group until they have been through all of them.',
+      'But there is no other memory. This chip holds {flowHolds}, and the mind has {flowMind}. So it takes {chips}. A group of {inGroup} keeps one of the mind’s {groups} layers, and [[the numbers go on|next]] from group to group until they have been through all of them.',
       'Look at [[all the chips|chain]] in front. Only when the last group is done is one word written, and only then can the next one begin. With a single answer one group works, and {flowOthers} chips wait for their turn.',
       'So let more people ask. But [[what an answer has said|said]] has to lie on the chips too, and the mind has taken nearly all there is. That is the odd thing about this machine: it has far more adders than it can use, and to use them it needs still more chips, for their memory.'
     ],
@@ -21,7 +21,7 @@ export default {
     name: 'Handed on',
     lead: 'Pull a number along. Click an adder to stop it.',
     body: [
-      'Fetching a number is the dear part, and using it is cheap. So here a number comes in once, at the edge, and is then handed on. [[The number|number]] runs along its row, and every [[adder]] it passes uses it and gives it to the next. No wire is longer than the way to a neighbour.',
+      '[[A number|number]] comes in once, at the edge. It runs along its row, and every [[adder]] it passes uses it and gives it to the next. No wire is longer than the way to a neighbour.',
       '[[What was learned|kept]] does not move at all. A piece of it lies on each adder. When a number comes by, the adder multiplies it with its own piece. The result is added to [[the sum|sum]] that arrives from behind, and the new sum goes forward. When one leaves at the front, a whole column has worked on it.',
       'Number and sum have to meet at the right moment. So every row starts a little later than the one behind it, and a word crosses the field as a slanting front. Each adder works for it during one single beat, and then waits.',
       'Now look at [[how many work|share]]. With one word it is 1 beat of {oneBeats} for each of them. Google built such a field with {tpuRows} rows of {tpuRows}. There one word keeps an adder busy for 1 beat of {tpuBeats}. Many words right behind each other fill the field, and that can be done when a question is read: all its words are there already. When an answer is written it cannot, for each word has to wait until the one before it is known.',
