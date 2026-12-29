@@ -17,6 +17,7 @@ import wait from '../engines/wait.js';
 import { FITS } from '../engines/today.js';
 import exhaust from '../engines/exhaust.js';
 import { LIGHT } from '../engines/rebound.js';
+import foresee, { FIRST, LAST, middleAt } from '../engines/foresee.js';
 import { asInput, atLeast, default as vote, PLAIN } from '../engines/vote.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
@@ -85,6 +86,17 @@ test('Efficiency: one lamp while its words say one, then each takes less and all
   for (const f of [hand, chip]) { const at = us.map(f).map(({ light, asked = light, total }) => ({ asked, total })); at.slice(1).forEach((b, i) => { const a = at[i]; assert.ok(b.asked >= a.asked && b.total >= a.total - 1e-9 && b.total / b.asked <= a.total / a.asked + 1e-9, `${i}`); }); assert.ok(at[100].asked > 60 && at[100].total > 2); }
   for (const [u, n] of [[0.1, 1], [0.3, 4], [0.68, 16], [1, 64]]) assert.ok(Math.abs(chip(u).asked - n) < 1e-9, `${n} parts`);
   assert.ok(LIGHT > 1.33 && LIGHT < 1.35, 'light for each person against the energy it takes, 1800 to 2000');
+});
+
+test('Moore: a step for every two years up to the last chips known, each one higher; the blue ones are the line carried on; and on the chip the switches grow while the clock does not', () => {
+  const { works, hand, chip } = CARDS.moore, up = (which, a, b) => 2 ** (middleAt(which, b) - middleAt(which, a)); assert.deepEqual([works.hand(0), works.chip(0)], [{ switches: 1 }, { switches: 1, ticks: 1 }]);
+  /* the scenes themselves, with nothing to draw on: what is put is what is said */
+  const put = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, construct: () => any }), set = scene({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, many: () => { const m = []; made.push(m); return { put: (i, p, size) => { m[i] = { x: p[0], z: p[2], top: p[1] + size[1] / 2, size }; }, done: (n = m.length) => { m.length = n; } }; } }); return u => { set(u, 0, 0); return made; }; };
+  const [built, blue] = put(hand)(1), tall = built.at(-1).top - built[0].top, at = i => (built[i].top - built[0].top) / tall * Math.log2(works.hand(1).switches); assert.equal(built.length, 26);
+  built.forEach((s, i) => { const year = FIRST + 2 * i, now = works.hand(i / 25).switches; assert.ok(year <= LAST && Math.abs(now / up(0, FIRST, year) - 1) < 1e-9 && Math.abs(2 ** at(i) / now - 1) < 1e-9, `${year}`); assert.ok(!i || s.top > built[i - 1].top, `${year} goes up`); });
+  const line = runEngine(foresee, { now: LAST, from: FIRST, which: 0 }).at, { top } = built[0]; blue.forEach((s, i) => { const year = 2023 + 2 * i; assert.ok(Math.abs((s.top - top) / tall * Math.log2(works.hand(1).switches) - Math.log2(line(year)) + middleAt(0, FIRST)) < 1e-9, `${year}`); assert.ok(s.top > (blue[i - 1] ?? built.at(-1)).top); });
+  let before = 0; const plates = put(chip); for (let k = 0; k <= 4; k++) { const { switches, ticks } = works.chip(k / 4), pieces = plates(k / 4)[0], last = pieces.slice(before); before = pieces.length; assert.ok(Math.abs(switches / up(0, 2005, 2005 + 4 * k) - 1) < 1e-9 && Math.abs(ticks / up(1, 2005, 2005 + 4 * k) - 1) < 1e-9); assert.equal(last.length, Math.round(switches)); for (const p of last) assert.ok(Math.abs(p.size[1] / pieces[0].size[1] - ticks) < 1e-9, `as high as its clock is quick, ${k}`); }
+  assert.ok(works.chip(1).switches > 200 && works.chip(1).ticks < 1.3);
 });
 
 test('Whole: far steadier than a leg, then no better, then worse; a word is lost about as the square of the bits; and as many of the hundred tries are red as the engine says, soon after the hand has moved', () => {
