@@ -6,7 +6,7 @@
    looks back, its layers light up one by one, the next word comes down and lies there to be read; then the row moves up by one, and the next is worked out.
    Rounded numbers let it say another word now and then: for each word there is one, chosen beforehand, and `other` says when its turn is, as often as was
    measured (engines/fine.js), every eighth or so at 2 bits. The same words at the same places every time, and a finer mind never misses where a coarser one does not.
-   Where something is wrong with the machine one word of the text is another (strange; lab/cases.js). Such a word has a line under it, and where it is what is wrong it is red, as what is said of it. The words are drawn in the picture, on their tiles, all as large as lets the widest fit, and only where the plate lies open alone.
+   Where something is wrong with the machine one word of the text is a strange one (strange; lab/cases.js, words/en/cases.js), which fits nothing. Such a word has a line under it, and where it is what is wrong it is red, as what is said of it. The words are drawn in the picture, on their tiles, all as large as lets the widest fit, and only where the plate lies open alone.
    On a phone there are fewer columns and wider tiles, so that the words can be read there too. */
 
 import { INK } from '../../kit/styles.js';
@@ -68,6 +68,7 @@ function createPrint(THREE, group, n) {
    frame of the layer below; half: half as wide as a tile; large: how high letters may be; held, looks: x where the knob on the layers and the name of the looks stand, so
    that neither comes to lie on a word or on the other */
 const MOST = 8, END = 40.6, SLAB = 4.2, WIDE = { n: MOST, step: 11.6, half: 5, out: 4, large: 3.1, held: -29, looks: 5.8 }, NARROW = { n: 5, step: 20.3, half: 8.6, out: 5.5, large: 4.6, held: -40.6, looks: 10 };
+const ODD = 7;   // the word of the text that a strange one stands for: “far too narrow,”
 const OFF = 0.3;   // its looks are over before its last pile leaves for the machine (places/lands/)
 const layNow = () => ((globalThis.innerWidth ?? 1e4) <= 900 ? NARROW : WIDE);
 /* a thing as long as the plate cannot be looked at closely as a whole, for then it would get smaller: it stands forward piece beside piece, cut between two columns at `ends`,
@@ -131,11 +132,11 @@ export function mind(stage, group, b) {
       const out = still ? 1 : smooth(0.7, 0.84, u), high = (now - 0.5) * (1 - out);
       print.ease(soft); line = false;
       lies.slice(0, lay.n).forEach((l, j) => {
-        const n = beat + j, is = strange ? n % TEXT.length === 6 : other(n, bits), key = TEXT[n % TEXT.length], at = x(j) - (j ? lay.step : 3) * up, z = 14 + (j === i ? lay.out * (1 - up) : 0), y = j === i ? high : 0, tall = j ? 2.2 : 2.2 * (1 - smooth(0.1, 0.9, up)), there = j < i || still || u > 0.7;
+        const n = beat + j, is = strange ? n % TEXT.length === ODD && 'odd' : other(n, bits), key = TEXT[n % TEXT.length], at = x(j) - (j ? lay.step : 3) * up, z = 14 + (j === i ? lay.out * (1 - up) : 0), y = j === i ? high : 0, tall = j ? 2.2 : 2.2 * (1 - smooth(0.1, 0.9, up)), there = j < i || still || u > 0.7;
         if (l.n !== n) Object.assign(l, { n, is: l.n < 0 ? is : lies[j + 1]?.is ?? is, w: 1 });
         l.w += ((l.is === is ? 1 : 0) - l.w) * soft; if (l.is !== is && l.w < 0.05) l.is = is;   // under the hand a word gives way to the other one
         b.set(words[j], there && tall > 0.02 ? [at - lay.half, at + lay.half, y, y + tall, z - 3.5, z + 3.5] : null);
-        line = print.put(j, word(`mind.${l.is ? 'others' : 'words'}.${key}`), l.is ? (strange ? WRONG : INK) : '', at, y + tall, z + 1.6, (there ? 1 : 0) * l.w * (j === i ? smooth(0.72, 0.8, still ? 1 : u) : j ? 1 : 1 - smooth(0, 0.4, up))) || line;
+        line = print.put(j, l.is === 'odd' ? word('lab.cases.odd') : word(`mind.${l.is ? 'others' : 'words'}.${key}`), l.is ? (l.is === 'odd' ? WRONG : INK) : '', at, y + tall, z + 1.6, (there ? 1 : 0) * l.w * (j === i ? smooth(0.72, 0.8, still ? 1 : u) : j ? 1 : 1 - smooth(0, 0.4, up))) || line;
       });
       caller.update(need, still || up > 0 ? 0 : u, still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / 0.5));
       b.send();

@@ -1,6 +1,7 @@
 /* Whoever needs a machine (lab/needs.js) stands beside the Mind, on a small sheet of their own, for that is where the words go: a few boxes for each
    of them. What works there is grey as long as the machine does not serve them, and blue once it does, as everything at work is. */
 
+import { whoIs } from '../../lab/needs.js';
 import { mix, smooth } from '../stack/parts.js';
 
 /* a box: tone, x0, x1, y0, y1, z0, z1, on a sheet that is 17 wide and 25 deep, its left back corner at 0; 'on' is the part that works */
@@ -28,7 +29,7 @@ export function createCaller(b, from) {
   return {
     /* need: { id, met } or null; u: where the Mind is in writing its word, 0 to 1 */
     update(need, u, soft) {
-      const id = need?.id ?? null;
+      const id = need ? whoIs(need.id) : null;
       if (id !== who) {
         who = id; glow = 0;
         b.set(sheet, id && [AT[0], AT[0] + SIZE[0], -1.4, 0, AT[2], AT[2] + SIZE[1]]);
