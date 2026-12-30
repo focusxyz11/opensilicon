@@ -22,7 +22,7 @@ export default {
   },
   nature: {
     do: 'Push the first', low: 'Eleven and five, in ones and noughts. One push.', mid: 'Each stone pushes the next, and a one is carried on.', high: 'Sixteen. No stone knows what it did.',
-    chip: 'The same sum in gates', ai: 'Will they ever stop?', beyond: 'One small rule, again and again', runs: 'still runs', stopped: 'stopped at step {n}', will: 'stops at step {n}', open: 'nobody knows',
+    chip: 'The same sum in gates', ai: 'Will they ever stop?', beyond: 'One small rule, again and again', runs: 'still runs', stopped: 'stopped at step {n}', will: 'will stop at {n}', open: 'nobody knows',
     does: { chip: 'Do more of the sum', ai: 'Let them run on', beyond: 'Add more rows' },
     reads: { long: 'as long', ticks: 'as long', cells: 'the cells' }, against: { hand: 'Compared with one stone alone', chip: 'Compared with one gate alone', ai: 'Compared with a single step', beyond: 'Compared with the one it began with' }, guess: 'In the first picture, we assume that every stone takes equally long to hit the next, though the first ones are slower, and that no time is lost at a digit. The stones only carry ones on. Where the two numbers have their ones is already seen when the stones are set up. In the chip, we assume that all gates are equally quick. We chose the five small machines. Every step of theirs is really worked out.'
   },

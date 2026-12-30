@@ -44,7 +44,7 @@ export default {
       const rough = Math.round(n * u), to = rounded(NUMBERS, rough, 3), k = now && dt ? 1 - Math.exp(-dt / 0.09) : 1; now = to.map((v, i) => (now ? mix(now[i], v, k) : v));
       const more = LEAN * (left(u).sum - 1); lean = lean === null ? more : mix(lean, more, dt ? 1 - Math.exp(-dt / 0.2) : 1); beam.rotation.z = -lean;
       [-1, 1].forEach((side, p) => {
-        const x = side * ARM * C(lean), end = TOP - side * ARM * S(lean), y = LOW + end - TOP; pans[p].position.set(x, y, 0); hang(says[p], [x, y - 2.4, deep / 2], p ? Number(rough > 0) : 1);
+        const x = side * ARM * C(lean), end = TOP - side * ARM * S(lean), y = LOW + end - TOP; pans[p].position.set(x, y, 0); hang(says[p], [x, y - 2.9 - (p ? 0.6 : 0), deep / 2], p ? Number(rough > 0) : 1);
         [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, c], i) => cords.rod(p * 4 + i, [x, end, 0], [x + a * wide * 0.47, y, c * deep * 0.47], 0.16));
         NUMBERS.forEach((v, i) => { const is = side < 0 ? v : now[i], called = side > 0 && i < rough, H = Math.max(0.12, is * HIGH); b.put(p * n + i, [x + (i % ROW - (ROW - 1) / 2) * s, y + 0.35 + H / 2, ((n / ROW - 1) / 2 - Math.floor(i / ROW)) * s], [s * 0.82, H, s * 0.82], null, called ? (to[i] === 1 ? h.ink : WHITE) : h.blend('#a9cbe1', '#4f86ba', v)); });
       });

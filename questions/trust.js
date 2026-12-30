@@ -37,7 +37,7 @@ export function click(s, { cut, from, away, over }) {
 }
 /* whether the fault shows once every piece is tried whole */
 const shows = (s, { kind } = faultOf(s.turn)) => (kind === 'block' ? s.bits >= 5 : kind === 'carry' && s.home !== null && s.home < s.bits && !s.cuts.includes(s.home));
-const gave = (o, i, say) => { const by = i.machines < 1.5 ? say('labels.gaveOne') : say('labels.gave', { n: big(i.machines) }); if (lostOf(H.s) !== null) return say('labels.noproof', { by }); if (shows(H.s)) return say('labels.found', { by }); return o.values.joins ? say(H.s.known && faultOf(H.s.turn).kind === 'carry' ? 'labels.hides' : 'labels.cut', { by, n: whole(o.values.joins) }) : say(i.proved ? 'labels.proved' : 'labels.uncut', { by }); };
+const gave = (o, i, say) => { const by = i.machines < 1.5 ? say('labels.gaveOne') : say('labels.gave', { n: big(i.machines) }); if (lostOf(H.s) !== null) return say('labels.noproof', { by }); if (shows(H.s)) return say(i.proved && !o.values.joins ? 'labels.ending' : 'labels.found', { by }); return o.values.joins ? say(H.s.known && faultOf(H.s.turn).kind === 'carry' ? 'labels.hides' : 'labels.cut', { by, n: whole(o.values.joins) }) : say(i.proved ? 'labels.proved' : 'labels.uncut', { by }); };
 /* each visit begins elsewhere: at a small patch, on the trace of a fault, or with all of it tried */
 const BEGINS = [{ bits: 26, x: 0.14, y: 0.14 }, { bits: 25, x: 0.2, y: 0.52 }, { bits: 22, x: 0.1, y: 0.12 }], YEAR = 3.15576e7;
 export default {
