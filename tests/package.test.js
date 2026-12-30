@@ -75,7 +75,7 @@ test('what the hand takes off is off in the machine, said once; and what is set 
   const stacks = PLACES.map((p, i) => i).filter(i => !PLACES[i].blank), up = () => { see(); return stacks.filter(i => place.pick(...down(PLACES[i].x, PLACES[i].z), V).key === 'memoryOff'); }, click = i => place.pick(...down(PLACES[i].x, PLACES[i].z), V).act.do();
   see(); click(4); for (let k = 0; k < 5; k++) see();
   assert.deepEqual(said, ['stacks 4'], 'once, and not in every picture');
-  click(3); see(); assert.equal(said.length, 1, 'the blank holds nothing');
+  { const b = PLACES[3], { tilt, turn } = FRAMES.real, d = [Math.cos(tilt) * Math.sin(turn), Math.sin(tilt), Math.cos(tilt) * Math.cos(turn)]; place.pick([b.x, 0, b.z].map((v, k) => v + d[k] * 1e8), d.map(v => -v), V).act.do(); } see(); assert.equal(said.length, 1, 'the blank holds nothing');
   /* by the hand: only when it is really off */
   const [o, d] = down(PLACES[0].x, PLACES[0].z), hold = place.grab({ o, d }), to = x => { hold({ o: [o[0] - x, o[1], o[2]], d }); see(); };
   to(1e6); assert.equal(set.stacks, 4);
@@ -142,10 +142,18 @@ test('a stack that is off rests near by, in the free room of the page, and hides
       const again = place.pick(...Object.values(ray([mid[0], b[3], mid[1]])), V); if (b[3] > 5e6) { assert.match(again.key, /memoryOff|blank/); again.act.do(); see(); }
       assert.ok(box()[3] < 1e6, 'back in');
     }
-    /* what hides nothing stays under the hand; on the blank it may lie; from the chip it goes to its nearest side */
+    /* what hides nothing stays under the hand; from the chip it goes to its nearest side */
     const stands = PLACES.filter(p => !p.blank).map(p => [p.x, p.z]), of = (p, page = null) => restAt(p, { stands }, eye, page), moved = p => Math.hypot(of(p)[0] - p[0], of(p)[1] - p[1]);
     for (const p of [[-34e6, 22e6], [-36e6, 0], [36e6, 10e6], [0, -20e6], [21e6, -6e6]]) assert.ok(moved(p) === 0, `${W}: ${p}`);
     assert.ok(moved([4e6, 10e6]) > 0 && moved([4e6, 10e6]) < 30e6, `${moved([4e6, 10e6])}`);
+    const set_ = { road: ROAD, stacks: STACKS };
+    /* the blank is named, and no stack that is off is taken for it: whichever goes, and however many, the blank is what one sees where its name points. Under a hand that holds one before it, it has no name */
+    const names = () => place.labels().find(l => l.id === 'blank'), meets = l => [0, 1, 2, 3].map(k => { const { o, d } = ray([l.at[0], l.at[1] - 1e4, l.at[2] - k * 1.1e6]); return place.pick(o, d, V)?.key; });
+    if (!small) for (const which of [[0], [1], [2], [4], [5], [4, 5], [5, 4], [2, 5, 1, 4, 0]]) {
+      for (const i of which) { const { o, d } = ray([PLACES[i].x, TOP, PLACES[i].z]); place.pick(o, d, V).act.do(); see({ dt: 1 }); see({ dt: 1 }); const l = names(); assert.ok(l.w > 0.99, `${W}: ${which}, the blank has its name`); assert.deepEqual(meets(l), Array(4).fill('blank'), `${W}: ${which}`); }
+      set_.stacks = 4; see({ set: set_ }); set_.stacks = STACKS; see({ set: set_, dt: 1 }); see({ set: set_, dt: 1 });
+    }
+    if (!small) { const p = PLACES[5], b = PLACES[3], hold = place.grab(ray([p.x, TOP, p.z])), to = q => { for (let n = 0; n < 12; n++) { hold(ray(q)); see({ dt: 0.1 }); } return names().w; }; assert.ok(to([b.x, TOP, b.z]) < 0.01, 'covered, it has none'); assert.ok(to([p.x + 20e6, TOP, p.z]) > 0.99, 'and in sight again, it has'); }
   }
 });
 

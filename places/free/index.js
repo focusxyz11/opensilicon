@@ -11,7 +11,7 @@ import { part, word } from '../../words/index.js';
 import { find } from '../../lab/atlas.js';
 import { celsiusOf, long, wideSay } from '../../lab/numbers.js';
 import { crystal, view as real } from '../atom/index.js';
-import { fit } from './view.js';
+import { turned } from './view.js';
 import { createFreed, EXTENT } from './freed.js';
 import { createStep, SOLIDS } from './step.js';
 import { createHeat } from './heat.js';
@@ -29,7 +29,7 @@ export function createInside(stage, kit) {
   const heat = createHeat(stage, kit, group);
   const own = freed.net().atoms[freed.kinds().indexOf(1)];
   ['x', 'y', 'z'].forEach((k, i) => { there[i] -= own[k]; }); group.position.set(...there);   // the first guest of this crystal lies on that of the other
-  let level = 0, small = false, w = 0, begun = false, bar = null, close = null, px = 300, idea = 0, chosen = -1, quiet = -1, high = false;   // chosen, quiet: the guest and the silicon that carry a name; high: the floor is up where no name has room over it
+  let level = 0, small = false, w = 0, begun = false, bar = null, close = null, px = 300, idea = 0, chosen = -1, quiet = -1, high = false, asked = null, byHand = [0, 0];   // asked: the tilt and turn of the camera this place gave; byHand: how far the picture stands from it, turned by a hand; chosen, quiet: the guest and the silicon that carry a name; high: the floor is up where no name has room over it
 
   function begin() { heat.begin(); chosen = quiet = -1; freed.begin(); step.begin(); }
   function update({ zoom, level: l, dt, still, held, size = [1440, 900], unit = 800, room = [0, 0, ...size], small: phone = false, wider = 1, away = 0, close: near = null, set = {}, into = 1 }) {
@@ -37,7 +37,7 @@ export function createInside(stage, kit) {
     const here = Math.abs(zoom - END) < 1e-3, come = here ? smooth(0.35, 1.5, l) : 0;
     group.visible = come > 0;
     w = here && into > 0.6 ? Math.max(0, 1 - Math.abs(l - Math.round(l)) * 4) * (l > 1.6 ? 1 : 0) : 0;
-    if (!group.visible) { if (begun) { begin(); begun = false; } return null; }
+    if (!group.visible) { if (begun) { begin(); begun = false; } asked = null; byHand = [0, 0]; return null; }
     begun = true;
     const t = idea = smooth(2.02, 2.98, l), slow = close === 'electron' || close === 'hole' ? 0.35 : 1, ext = EXTENT[small ? 'narrow' : 'wide'];
     /* beside the page the picture has a plate that is high for how wide it is, and on a phone a low one, as on a phone that is
@@ -55,8 +55,8 @@ export function createInside(stage, kit) {
        plate, for so it is larger, and its heat stays in view */
     const [x0, y0, x1, y1] = room, pad = small ? [mix(mix(4, 66, t), 14, away), mix(34, 26, away), mix(-12, mix(-14, -70, t), t), -14] : [mix(40, 4, page), mix(4, 14, away), mix(-20, mix(-4, -112, t), page), mix(-16, -20, t)], box = [x0 + pad[0], y0 + pad[1], x1 + pad[2], y1 + more + pad[3]], how = { size, unit };
     const deep = ext[1] + 0.4, over = small ? wide : mix(ext[0] + 0.16, half + 0.04, page), A = [-1, 1].flatMap(s => [[s * over, 0.02, -ext[1] - 0.1], [s * over, -0.28, deep]]), B = [[S.SEATS[0], 0.1, -S.HALF], [S.ROAD[1] + 0.12, 9 * T, S.HALF], [S.SEATS[0], at[0] - 0.06, at[1] + 0.09], [S.ROAD[1], at[0] - 0.06, at[1] + 0.09], [S.ROAD[1], 9 * T, -S.HALF]];
-    const a = fit(A, [0, 0, 0.12], mix(small ? STEEP : TILTS[0], small ? 0.75 : 1.12, page), TURNS[0], box, how), c = fit(B, [0, 3 * T, 0], TILTS[1], TURNS[1], box, how), v = t === 0 ? a : t === 1 ? c : { span: Math.exp(mix(Math.log(a.span), Math.log(c.span), t)), center: a.center.map((p, k) => mix(p, c.center[k], t)), tilt: mix(a.tilt, c.tilt, t), turn: mix(a.turn, c.turn, t), aside: a.aside.map((p, k) => mix(p, c.aside[k], t)) };
-    px = unit / v.span;
+    const a = turned(A, [0, 0, 0.12], mix(small ? STEEP : TILTS[0], small ? 0.75 : 1.12, page), TURNS[0], box, how, byHand), c = turned(B, [0, 3 * T, 0], TILTS[1], TURNS[1], box, how, byHand), v = t === 0 ? a : t === 1 ? c : { span: Math.exp(mix(Math.log(a.span), Math.log(c.span), t)), center: a.center.map((p, k) => mix(p, c.center[k], t)), tilt: mix(a.tilt, c.tilt, t), turn: mix(a.turn, c.turn, t), aside: a.aside.map((p, k) => mix(p, c.aside[k], t)) };
+    px = unit / v.span; asked = [v.tilt, v.turn, smooth(0.1, 1.7, l)];
     return { by: smooth(0.1, 1.7, l), span: v.span / wider, center: v.center.map((p, k) => p + there[k]), tilt: v.tilt, turn: v.turn, aside: v.aside, alone: come, bent: true, turns: 0.35 };
   }
 
@@ -87,6 +87,7 @@ export function createInside(stage, kit) {
   const bondBox = () => { const n = freed.net(), q = n.bonds[n.bondsOf[freed.near(0.5, 0.3, freed.inner)][0]]; return [q.x - 0.1, q.x + 0.1, -0.06, 0.08, q.z - 0.1, q.z + 0.1]; };
   const plain = () => { if (quiet < 0 || quiet >= freed.kinds().length || (freed.kinds()[quiet] && close !== 'silicon')) quiet = freed.near(-0.75 * (small ? 0.6 : 1), -0.22, i => freed.inner(i) && !freed.kinds()[i]); return quiet; };
   function labels() {
+    if (asked) { const eye = asked[2] === 1 ? stage.seen?.() : null; byHand = eye ? [eye.tilt - asked[0], eye.turn - asked[1]].map(v => (Math.abs(v) < 1e-4 ? 0 : v)) : [0, 0]; }   // the camera has just been set (kit/app.js)
     if (!bar || w <= 0) return [];
     if (isIdea()) {
       const S = step.size, y = step.height();

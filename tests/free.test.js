@@ -70,6 +70,18 @@ test('whatever a hand does to the atoms, no electron is made of nothing, and the
   const e = f.told(); assert.ok(Math.abs(f.electrons().length - Math.round(e.electrons + e.kept)) <= 1 && Math.abs(f.holes().length - Math.round(e.holes + e.open)) <= 1, `${f.electrons().length} and ${f.holes().length}, told ${JSON.stringify(e)}`);
 });
 
+test('turned by a hand as far as it goes, all of the picture with its heat stays over the words, and unturned it is as large as ever', async () => {
+  const { fit, turned } = await import('../places/free/view.js'), { FOV } = await import('../kit/stage.js');
+  for (const [W, H, box, tilt, points] of [[1440, 900, [259, 176, 1158, 566], 0.27, [[-1.62, 0.1, -0.4], [1.74, 0.55, 0.4], [-1.62, -0.37, 0.79], [1.62, -0.37, 0.79], [1.62, 0.55, -0.4]]], [390, 844, [102, 168, 302, 456], 0.27, [[-1.02, 0.1, -0.4], [1.14, 0.9, 0.4], [-1.02, -0.6, 0.79], [1.02, -0.6, 0.79], [1.02, 0.9, -0.4]]], [1440, 900, [295, 176, 1138, 588], 0.98, [[-2.11, 0.02, -0.82], [2.11, 0.02, -0.82], [-2.11, -0.28, 1.12], [2.11, -0.28, 1.12]]]]) {
+    const how = { size: [W, H], unit: Math.min(H / 1.12, W / 1.624) }, mid = [0, 0.1, 0], plain = fit(points, mid, tilt, 0, box, how); assert.deepEqual(turned(points, mid, tilt, 0, box, how, [0, 0]), plain);
+    let last = plain.span; for (const up of [-0.042, 0, 0.1575]) for (const round of [-0.245, -0.1, 0, 1e-6, 0.1, 0.245]) {
+      const v = turned(points, mid, tilt, 0, box, how, [up, round]), f = H / (2 * Math.tan(FOV * Math.PI / 360)), far = f * v.span / how.unit, t = tilt + up; assert.ok(v.span >= plain.span && v.span < plain.span * 1.6, `${up} ${round}: ${v.span / plain.span}`); assert.deepEqual([v.tilt, v.turn], [tilt, 0]);
+      for (const q of points) { const p = q.map((x, k) => x - mid[k]), u = p[0] * Math.sin(round) + p[2] * Math.cos(round), by = f / (far - u * Math.cos(t) - p[1] * Math.sin(t)), x = W * (0.5 + v.aside[0]) + (p[0] * Math.cos(round) - p[2] * Math.sin(round)) * by, y = H * (0.5 + v.aside[1]) - (p[1] * Math.cos(t) - u * Math.sin(t)) * by; assert.ok(y < box[3] + 1 && y > box[1] - 1 && x > box[0] - 1 && x < box[2] + 1, `${W}, ${up} ${round}: ${x}, ${y}`); }
+      if (round === 1e-6 && !up) assert.ok(Math.abs(v.span - plain.span) < 1e-3, 'it begins without a jump');
+    }
+  }
+});
+
 const browser = await open().catch(() => null);
 after(() => browser?.close());
 
@@ -81,7 +93,7 @@ test('on a phone, tall or short, the heat that is to be dragged lies over the wo
       await page.goto(`${server.url.split('#')[0]}#atom-larger`); await page.waitForFunction(() => window.__lab?.ready, null, { timeout: 90000 });
       for (const at of ['atom/larger', 'atom/idea']) {
         await page.evaluate(a => window.__lab.be(a), at);
-        await page.waitForFunction(() => { const e = [...document.querySelectorAll('.label')].find(l => l.dataset.thing === 'warmth'); return e && +e.style.opacity > 0.9 && e.getBoundingClientRect().bottom + 20 < document.querySelector('.caption').getBoundingClientRect().top; }, null, { timeout: 60000 });
+        for (const turn of [0, 0.7, -0.7]) { await page.evaluate(v => { window.__lab.dials.set('turn', v); window.__lab.dials.set('tilt', v ? 0.45 : 0); }, turn); await page.waitForFunction(() => { const e = [...document.querySelectorAll('.label')].find(l => l.dataset.thing === 'warmth'); return e && +e.style.opacity > 0.9 && e.getBoundingClientRect().bottom + 20 < document.querySelector('.caption').getBoundingClientRect().top; }, null, { timeout: 60000 }); }
       }
       await page.close();
     }
