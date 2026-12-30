@@ -35,7 +35,7 @@ export function chip(stage, group, b) {
     },
     spots: [
       { id: 'fields', name: 'fields', boxes: fields.map(q => [q.x, q.x + WIDE, y, y + FLOORS * UP, q.z, q.z + DEEP]), at: [fields[0].x + 8, y + FLOORS * UP - 0.4, fields[0].z + 6] },
-      { id: 'floor', name: 'floor', boxes: fields.map((q, i) => floor(q, i === mine ? start : which(i, 0), 1)), now: () => now, at: [m.x + WIDE + 3.4, y + start * UP + HIGH, m.z + 3] },
+      { id: 'floor', name: 'floor', boxes: fields.map((q, i) => floor(q, i === mine ? start : which(i, 0), 1)), now: () => now, at: [fields[2].x + WIDE + 3.4, y + start * UP + HIGH, fields[2].z + 5] },
       { id: 'readers', name: 'readers', boxes: doors, at: [fields[4].x + 9.6, y + 1.7, fields[4].z + DEEP + 3] },
       { id: 'part', boxes: [part], at: [(part[0] + part[1]) / 2, part[3], (part[4] + part[5]) / 2 + 1], door: true, down: true }
     ],

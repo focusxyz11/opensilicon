@@ -158,9 +158,9 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 24 sour
 | `machine/stack~analog` | That whole pieces can be made as dense as the small one that was built. How they stand. And the ways between them, which we left out of the time. |
 | `package/stack~analog` | How thick each floor is drawn: a real piece is thousands of times as wide as it is high. And a whole piece as large as today’s big chip, which nobody has made. |
 | `chip/stack~analog` | How many fields there are, and how the next floor is chosen. Only a few of each are drawn. |
-| `blocks/stack~analog` | How few they are here, how slow it is, and how much it trembles: far more than a real one does, so that you see it. |
+| `blocks/stack~analog` | How few they are here, how slow it is, and how much it trembles: far more than a real one does, so that you see it. And that each number stands a little beside its wire. |
 | `gate/stack~analog` | That an empty place is the best picture for that. |
-| `switch/stack~analog` | How many electrons there are: a few dozen stand for them. And the shape: a real one is a ring around a thin tube. |
+| `switch/stack~analog` | How many electrons there are: a few dozen stand for them. And the shape: a real one goes all round a thin tube. |
 | `atom/stack~analog` | That this shaking is what counts most. In a real wire there are more things that tremble, and some of them fade. |
 
 ## Where each big question waits
