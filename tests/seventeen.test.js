@@ -17,10 +17,31 @@ import turning from '../engines/turning.js';
 import wait from '../engines/wait.js';
 import { FITS } from '../engines/today.js';
 import exhaust from '../engines/exhaust.js';
+import line, { evenly, MOST as SIXTH } from '../engines/line.js';
 import { LIGHT } from '../engines/rebound.js';
+import scribe from '../engines/scribe.js';
 import wafer from '../engines/wafer.js';
+import { DEEP, LONG, NUMBERS } from '../engines/rounded.js';
+import fluid, { asInput as built, idleOf, WORLDS } from '../engines/fluid.js';
+import loosen, { WORK } from '../engines/loosen.js';
+import sums, { asInput as asStreams } from '../engines/sums.js';
+import signal, { misread } from '../engines/signal.js';
+import analog from '../engines/analog.js';
+import topple, { setUp, DIGITS as LINES, EACH, MOST as LARGEST } from '../engines/topple.js';
+import { follow, reads as readsOf } from '../engines/adder.js';
+import grip, { FINGERS as TEN } from '../engines/grip.js';
+import pull, { FINGERS, HIGH, LINKS, MOST, pointsOf, stoneAt, WIDE } from '../engines/pull.js';
 import foresee, { FIRST, LAST, middleAt } from '../engines/foresee.js';
 import { asInput, atLeast, default as vote, PLAIN } from '../engines/vote.js';
+import { BOARD, onBoard } from '../engines/tries.js';
+import placing, { PARTS, WIRES } from '../engines/placing.js';
+import looking, { ASKED, LOOKS, NAMES, MIDDLE, nearestOf, vaseAt, yoursFor } from '../engines/looking.js';
+import plans, { FIRST as FEW, SHOWN, hottest, planAt, roads } from '../engines/plans.js';
+import { createTools } from '../cards/tools.js';
+import * as THREE from '../kit/vendor/three.min.js';
+import flock, { BIRDS, SEES } from '../engines/flock.js';
+import loop from '../engines/loop.js';
+import marks, { SUMS } from '../engines/marks.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
 
@@ -62,9 +83,38 @@ test('every question has a card: its thing in four worlds, its words, and somewh
   }
 });
 
+test('Physics: the pen is as far off as the engine says and red past 5%, the square is the energy that keeps the bits apart, and as many answers are red as a mind has lost', () => {
+  const { works, hand, chip, ai, look } = CARDS.physics, at = [0, 0.3, 0.5, look.show, 1], shake = u => 1 + 2 * u; for (const k of ['hand', 'chip', 'ai']) assert.ok(Object.values(works[k](0)).every(v => Math.abs(v - 1) < 1e-9), k);
+  /* the scenes themselves, with nothing to draw on: what is put is kept, in the order it was made in */
+  const build = scene => { const many = [], solid = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), xyz = () => { const v = { set: (x, y, z) => Object.assign(v, { x, y, z }) }; return v; }; const set = scene({ T: any, ink: 'ink', blend: a => a, group: () => any, mat: c => c, mesh: (geo, col) => { const m = { col, position: xyz(), scale: xyz(), rotation: xyz() }; solid.push(m); return m; }, many: (geo, col) => { const m = { col, all: [], put: (i, p, size, r, c) => { m.all[i] = { p, size, col: c }; }, rod: (i, a, b, w) => { m.all[i] = { a, b, w }; }, done: (n = m.all.length) => { m.all.length = n; } }; many.push(m); return m; } }); return (u, t = 0) => { set(u, t, 0); return { many, solid }; }; };
+  const cord = build(hand), bits = build(chip), mind = build(ai);
+  for (const u of at) for (const t of [0, 5]) {
+    const { matter } = runEngine(sums, { noise: 0.08 * shake(u), ...asStreams(Array(6).fill(1)) }).values, { many } = cord(u, t), [blue, ink, red] = [many.find(m => m.col === '#3b74e6'), ...many.slice(-3, -1)].map(m => m.all), full = 12, right = new Map(blue.map(l => [l.a[0].toFixed(6), l.a[1]]));
+    const offs = l => l.map(q => Math.abs(q.a[1] - right.get(q.a[0].toFixed(6))) / full), all = [...offs(ink), ...offs(red)]; assert.equal(all.length, blue.length); assert.ok(Math.abs(all.reduce((s, v) => s + v, 0) / all.length / matter - 1) < 0.03, `${u} ${t}`); assert.ok(offs(ink).every(v => v <= 0.05 + 1e-9) && offs(red).every(v => v > 0.05), 'red is more than 5% off');
+    /* the cord is as long as it was: where the wheels have gone, its end has gone */
+    const rods = many.find(m => m.all.length === 8).all, length = rods.reduce((s, r) => s + Math.abs(r.a[1] - r.b[1]), 0) - (rods[7].a[1] - rods[7].b[1]), end = blue.reduce((a, l) => (l.a[0] > a[0] ? l.a : a), [-99]); assert.ok(Math.abs(length - end[1] - (cord.long ??= length - end[1])) < 0.5, `${u} ${t}`);
+  }
+  for (const u of at) { const { solid } = bits(u), { x, z } = solid[0].scale, { energy, apart } = works.chip(u), one = bits(0).solid[0].scale.x; bits(u); assert.ok(Math.abs(x * z / one ** 2 - energy) < 1e-9 && Math.abs(x / one - apart) < 1e-9); assert.ok(Math.abs(energy - runEngine(signal, { swing: 0.5 * shake(u) }).values.energy / 0.25) < 1e-9 && Math.abs(misread(0.12 * shake(u) / (0.5 * shake(u))) - misread(0.24)) < 1e-12, 'no more are misread'); }
+  for (const u of at) { const { left } = runEngine(analog, { noise: shake(u) }).values, tiles = mind(u).many.find(m => m.all.length === 100).all; assert.equal(tiles.filter(q => q.col === '#e0561f').length, 100 - Math.round(left), `${u}`); }
+  assert.ok(works.ai(0.5).fewer < 1.01 && works.ai(1).fewer > 4, 'nothing is lost for long, and then much of it');
+});
+
 test('Geometry: apart is cooler and further, in the hand and on the chip, and neither shape has both', () => {
-  for (const k of ['hand', 'chip']) { const at = [0, 0.25, 0.5, 0.75, 1].map(CARDS.geometry.works[k]); for (let i = 1; i < at.length; i++) assert.ok(at[i].heat < at[i - 1].heat && at[i].trip > at[i - 1].trip, `${k} ${i}`); }
+  for (const k of ['hand', 'chip']) { const at = [0, 0.25, 0.5, 0.75, 1].map(CARDS.geometry.works[k]); for (let i = 1; i < at.length; i++) assert.ok(at[i].cool > at[i - 1].cool && at[i].trip > at[i - 1].trip, `${k} ${i}`); }
   const v = runEngine(ball, { spacing: 2 }).values; assert.equal(v.trip, 2); assert.equal(v.heat, 0.5 / 2 + 0.5 / 4);
+});
+
+test('Digital: as many heights as the picture has, as many red as the wire misreads, and two piles that end up about as high though every number in one is rough', () => {
+  const { works, hand, chip, ai, look } = CARDS.digital, at = [0, 0.1, 0.25, look.show, 0.5, 0.7, 1]; assert.deepEqual([works.hand(1), works.chip(0.5), works.ai(0)], [{ heights: 1 }, { wrong: 1 }, { less: 1, sum: 1 }]);
+  /* the scenes themselves, with nothing to draw on: what is put is kept */
+  const build = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }); const set = scene({ T: any, ink: 'ink', blend: a => a, group: () => any, mat: () => any, mesh: () => any, many: () => { const m = { put: (i, p, size, r, col) => { m.all[i] = { p, size, col }; }, rod: () => {}, all: [], done: (n = m.all.length) => { m.all.length = n; } }; made.push(m); return m; } }); return (u, t = 0, dt = 0) => { set(u, t, dt); return made.map(m => m.all); }; };
+  const wave = build(hand), wire = build(chip), piles = build(ai), heights = all => new Set(all.map(c => c.size[1].toFixed(9))).size;
+  for (const u of at) for (const t of [0, 7]) { const [all] = build(hand)(u, t); assert.equal(all.length, LONG * DEEP); assert.equal(heights(all), 2 * works.hand(u).heights, `heights ${u} ${t}`); }
+  wave(0); for (let k = 0; k < 120; k++) wave(1, Math.min(1, k / 60), 1 / 60); assert.ok(wave(1, 1, 1 / 60)[0].every(c => Math.min(Math.abs(c.size[1] - 2), Math.abs(c.size[1] - 20)) < 0.1), 'gently, and it ends');
+  for (const u of at) { const red = wire(u)[1].filter(b => b.col === '#e0561f').length, { wrong } = runEngine(signal, { swing: 0.64, line: 0.9 * (u - 0.5) }).values; assert.ok(Math.abs(red - 20 * wrong) <= 0.5 + 1e-9, `${red} red, ${20 * wrong} said, ${u}`); }
+  assert.equal(wire(0.5)[1].filter(b => b.col === '#e0561f').length, 0); assert.equal(wire(look.show)[1].filter(b => b.col === '#e0561f').length, 1, 'the page opens with one misread');
+  for (const u of at) { const [all] = piles(u), high = side => Math.max(...all.filter(b => Math.sign(b.p[0]) === side).map(b => b.p[1] + b.size[1] / 2 + 0.06)) - 0.6, { sum } = works.ai(u); assert.ok(Math.abs(high(1) / high(-1) - sum) < 1e-3 && Math.abs(sum - 1) < 0.04, `${u}`); }
+  assert.ok(works.ai(1).less > 10 && NUMBERS.every(v => Math.abs(Math.round(2 * v) / 2 - v) > 0), 'each one is off');
 });
 
 test('Time: a faster world leaves what was learned of it further behind, as the memory run step by step says too; and quicker sums give hardly more words, while fetches stay slow', () => {
@@ -74,18 +124,52 @@ test('Time: a faster world leaves what was learned of it further behind, as the 
   }
   const { hand, chip } = CARDS.time.works, us = [0, 0.25, 0.5, 0.75, 1], h = us.map(hand), c = us.map(chip); assert.deepEqual([h[0], c[0]], [{ pace: 1, behind: 1 }, { sums: 1, words: 1 }]);
   for (let i = 1; i < us.length; i++) { assert.ok(h[i].pace > h[i - 1].pace && h[i].behind > h[i - 1].behind); assert.ok(c[i].sums > c[i - 1].sums && c[i].words > c[i - 1].words); }
+  /* the scene itself, with nothing to draw on: what is red lies along the way of the world, from where the arrow points to where the world is, and is as long as the engine says; and where a hand has moved, it comes to that */
+  const ways = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = CARDS.time.hand({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, many: () => { const m = []; ways.push(m); return { put: () => {}, rod: (i, a, b) => { m[i] = [a, b]; }, done: () => {} }; } });
+  const turned = ([x, y], [p, q]) => Math.atan2(x * q - y * p, x * p + y * q) * 180 / Math.PI, red = () => ways[0].reduce((s, [a, b]) => s + turned(b, a), 0), says = u => runEngine(turning, { pace: 0.04 * hand(u).pace }).values.behind; assert.equal(ways.length, 1);
+  for (const u of us) { set(u, 0, 0); assert.ok(Math.abs(red() - says(u)) < 1e-6, `red, ${u}`); ways[0].slice(1).forEach(([a], i) => assert.deepEqual(a, ways[0][i][1], 'in one piece')); }
+  for (const u of [1, 0]) { for (let k = 0; k < 600; k++) set(u, 0, 1 / 60); assert.ok(Math.abs(red() - says(u)) < 1e-6, `after a while, ${u}`); }
   /* the same machine as in the stack: were its sums to take no time at all, that would still be the most it gains */
   const { busy, waits } = runEngine(wait, { answers: FITS }).values; assert.ok(Math.abs(c[4].words - 1 / (1 - busy / 100 * (1 - 1 / c[4].sums))) < 1e-9); assert.ok(waits > 50 && c[4].words < 1 / (1 - busy / 100) && c[4].words < c[4].sums / 4);
 });
 
+test('Compute: both threads in the hand and every part on the chip lie as the engines say, the straight ones are as long as the threads, and tries pass the idea while the words say so', () => {
+  const { works, hand, chip } = CARDS.compute, at = [0, 0.25, 0.5, 0.75, 1], n = BOARD.length; assert.deepEqual([works.hand(0), works.chip(0)], [{ tries: 1, thread: 1 }, { swaps: 1, close: 1 }]);
+  for (let i = 1; i < 5; i++) for (const [k, a, b] of [['hand', 'tries', 'thread'], ['chip', 'swaps', 'close']]) { const [p, q] = [at[i - 1], at[i]].map(works[k]); assert.ok(q[a] > p[a] && q[b] > p[b], `${k} ${i}`); }
+  for (let u = 0; u <= 1; u += 0.01) { const { wire } = onBoard(works.hand(u).tries).values; if (u < 0.3) assert.ok(wire > 2, `far longer, ${u}`); if (u >= 0.78) assert.ok(wire < 1, `shorter, ${u}`); }
+  /* the scenes themselves, with nothing to draw on: what is put is kept */
+  const build = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = scene({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, many: () => { const m = { put: (i, p) => { m.all[i] = p; }, rod: (i, a, b) => { m.all[i] = [a, b]; }, all: [], done: () => {} }; made.push(m); return m; } }); return (u, dt) => { set(u, 0, dt); return made.map(m => m.all); }; };
+  const long = ([a, b]) => Math.hypot(b[0] - a[0], b[2] - a[2]), threads = build(hand), block = build(chip);
+  for (const u of at) {
+    const [, ...both] = threads(u, 0), o = onBoard(works.hand(u).tries), rate = both.map((all, k) => { assert.equal(all.length, n); const thread = all.slice(0, n - 1).reduce((s, r) => s + long(r), 0); assert.ok(Math.abs(thread / 25 - [o.long.idea, o.long.found][k]) < 1e-9, `thread ${k}, ${u}`); return long(all[n - 1]) / thread; }); assert.ok(Math.abs(rate[0] - rate[1]) < 1e-9, 'one scale');
+    const { at: places, values } = runEngine(placing, { tries: works.chip(u).swaps }), [parts] = block(u, 0), steps = (a, b) => (Math.abs(a[0] - b[0]) + Math.abs(a[2] - b[2])) / 5.6; assert.equal(new Set(places).size, PARTS); assert.equal(new Set(parts.map(String)).size, PARTS);
+    assert.ok(Math.abs(WIRES.reduce((s, [a, b]) => s + steps(parts[a], parts[b]), 0) - values.wire) < 1e-9, `wires, ${u}`);
+  }
+  block(0, 0); const [end] = block(1, 0).map(a => a.map(p => [...p])); block(0, 0); let now; for (let k = 0; k < 72; k++) [now] = block(1, 1 / 60); now.forEach((p, i) => assert.ok(Math.hypot(p[0] - end[i][0], p[2] - end[i][2]) < 0.05, `part ${i} has come to its place`));
+});
+
 test('Trust: far more is tried and there is far more to try, what is lit is what was tried, and nearly all of it stays dark', () => {
-  const { works, hand, chip } = CARDS.trust, at = [0, 0.25, 0.5, 0.75, 1]; for (const k of ['hand', 'chip']) { const w = at.map(works[k]); assert.deepEqual(w[0], k === 'hand' ? { tries: 1, all: 1 } : { tries: 1, dark: 1 }); for (let i = 1; i < 5; i++) assert.ok(w[i].tries > w[i - 1].tries && (k === 'hand' ? w[i].all > w[i - 1].all : w[i].dark < w[i - 1].dark), `${k} ${i}`); }
+  const { works, hand, chip } = CARDS.trust, at = [0, 0.25, 0.5, 0.75, 1]; for (const k of ['hand', 'chip']) { const w = at.map(works[k]); assert.deepEqual(w[0], k === 'hand' ? { tries: 1, all: 1 } : { tries: 1 }); for (let i = 1; i < 5; i++) assert.ok(w[i].tries > w[i - 1].tries && (k !== 'hand' || w[i].all > w[i - 1].all), `${k} ${i}`); }
+  { const left = at.map(u => 1 - runEngine(exhaust, { bits: 35, machines: 1e4 * works.chip(u).tries }).values.day); left.forEach((d, i) => assert.ok(d > 0.9 && (!i || d < left[i - 1]), `and nearly all of it is left, ${i}`)); }
   assert.ok(works.hand(0.3).tries > 10 && works.hand(0.3).all > 10, 'far more, and it grew');
   /* the scenes themselves, with nothing to draw on: what is put is counted */
   const count = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, construct: () => any }); const set = scene({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, many: () => { const m = { size: [], put: (i, p, w) => { m.size[i] = w[0]; }, done: (n = m.size.length) => { m.size.length = n; } }; made.push(m); return m; } }); return u => { set(u, 0, 60); return made.map(m => m.size); }; };
   const block = count(hand), plate = count(chip), share = (bits, machines) => runEngine(exhaust, { bits, machines }).values.day;
   for (const [u, bits, machines] of [[0, 25, 1], [0.5, 31, Math.round(1e6 ** (6 / 11))], [1, 36, 1e6]]) { const [, lit] = block(u), now = share(bits, machines); assert.ok(Math.abs(lit.length - 729 * now) <= 0.5 && now < 0.1, `block ${u}`); }
   for (const u of at) { const [dark, lit] = plate(u), now = share(35, 1e4 + 99e4 * u); assert.ok(Math.abs(lit.reduce((s, w) => s + w, 0) / dark[0] / 484 - now) < 1e-4 && now < 0.1, `plate ${u}`); }
+});
+
+test('Build: as many pieces as the engine gives each machine, red where it says they are wrong, on steps as high as was asked for; the line grows, and then it breaks off', () => {
+  const { works, hand, look } = CARDS.build, at = [...Array(21)].map((_, k) => k / 20), run = u => runEngine(line, evenly(works.hand(u).step)), all = at.map(run), work = all.map(o => o.values.works); assert.deepEqual(works.hand(0), { step: 1, last: 1 });
+  work.forEach((n, k) => { assert.ok(!k || n <= work[k - 1], `${at[k]}`); assert.equal(works.hand(at[k]).last, all[k].made.filter(m => m.works).at(-1).parts / 8); if (k && n === 6) assert.ok(works.hand(at[k]).last > works.hand(at[k - 1]).last); });
+  assert.deepEqual([0, look.show, 0.78, 1].map(u => run(u).values.works), [6, 6, 4, 3]); assert.ok(works.hand(1).last < works.hand(look.show).last / 2);
+  for (const o of all) for (const m of o.made) assert.ok(m.parts < SIXTH || !m.works, 'one that was asked for more than the plan has never works');
+  /* the scene itself, with nothing to draw on: what is put is counted */
+  const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = hand({ T: any, ink: '', blend: () => 'grey', group: () => any, mat: () => any, mesh: () => any, many: (_, m, n) => { const e = { n, all: [], put: (i, p, size, r, col) => { e.all[i] = { p, size, col }; }, done: (k = n) => { e.all.length = k; } }; made.push(e); return e; } });
+  for (const u of at) {
+    set(u, 0, 0); const [{ all: pieces }, { all: steps }] = made, there = run(u).made.filter(m => !m.never), wrong = there.map(m => [...m.how].filter(([, w]) => w === 'wrong').length); assert.equal(steps.length, 6);
+    const on = s => pieces.filter(p => Math.abs(p.p[0] - s.p[0]) < s.size[0] / 2); steps.forEach((s, i) => { const mine = on(s); assert.equal(mine.length, there[i]?.parts ?? 0, `${u} ${i}`); assert.equal(mine.filter(p => p.col !== 'grey').length, wrong[i] ?? 0, `${u} ${i} red`); assert.ok(Math.abs(s.size[1] - steps[0].size[1] - i * (steps[1].size[1] - steps[0].size[1])) < 1e-9); });
+  }
 });
 
 test('Efficiency: one lamp while its words say one, then each takes less and all of them more, in the hand and on the chip', () => {
@@ -96,9 +180,51 @@ test('Efficiency: one lamp while its words say one, then each takes less and all
   assert.ok(LIGHT > 1.33 && LIGHT < 1.35, 'light for each person against the energy it takes, 1800 to 2000');
 });
 
+test('Copy: the copy turns off by as much as its parts differ and is as thick as that costs; and on the chip the switches that are more alike are larger, and fewer have room', () => {
+  const { works, hand, chip, look } = CARDS.copy, at = [0, 0.25, 0.5, 0.75, 1], energy = loose => runEngine(scribe, { loose }).values.energy; assert.deepEqual([works.hand(0), works.chip(0)], [{ alike: 1, energy: 1 }, { same: 1, room: 1 }]);
+  for (const u of at) { const { alike, energy: e } = works.hand(u), c = works.chip(u); assert.ok(Math.abs(e - energy(0.5 / alike) / energy(0.5)) < 1e-9 && Math.abs(e - alike ** 2) < 1e-9 && Math.abs(c.room - c.same ** 2) < 1e-9, `${u}`); } assert.ok(works.hand(look.show).energy > 4 && works.chip(look.show).room > 4, 'it says something where nobody has moved it yet');
+  /* the scenes themselves, with nothing to draw on: what is put is what is said */
+  const put = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, construct: () => any }), set = scene({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, blend: (a, b, t) => t, many: () => { const m = []; made.push(m); return { put: (i, p, size) => { m[i] = { p, size }; }, rod: (i, a, b, w) => { m[i] = { a, b, w }; }, done: (n = m.length) => { m.length = n; } }; } }); return u => { set(u, 0, 0); return made.map(m => [...m]); }; };
+  const trees = put(hand), plate = put(chip), way = ({ a, b }) => { const d = b.map((x, k) => x - a[k]), l = Math.hypot(...d); return d.map(x => x / l); }, off = u => { const [first, copy] = trees(u); return first.reduce((s, e, i) => s + Math.hypot(...way(e).map((x, k) => x - way(copy[i])[k])), 0) / first.length; }, thin = trees(0)[1];
+  for (const [i, u] of at.entries()) { const [first, copy] = trees(u); assert.equal(first.length, copy.length); copy.forEach((e, k) => assert.ok(Math.abs((e.w / thin[k].w) ** 2 / works.hand(u).energy - 1) < 1e-9, `as thick as it costs, ${u}`)); if (i) assert.ok(off(u) < off(at[i - 1]), `nearer, ${u}`); }
+  assert.ok(off(0) / off(1) > 3.5, 'and about as much nearer as it says');
+  const small = plate(0).at(-1).length - 1; for (const u of at) { const [all] = plate(u); assert.ok(Math.abs(small / (all.length - 1) / works.chip(u).room - 1) < 1e-9, `so many have room, ${u}`); }
+  /* and what is said of the five: none at once, all of them after so many lessons, and in exact bodies at once */
+  const five = (loose, n) => runEngine(scribe, { loose, one: n, two: n, three: n, four: n, five: n }).values.write; assert.deepEqual([five(0.01, 0), five(0.2, 0), five(0.2, 20)], [5, 0, 5]);
+});
+
+test('Fluid: the looser, the more work is done and the more energy it takes; what is red is what the engines say is turned away, what is gold is what is open, and a chip’s floor and bulk are its room and its power', () => {
+  const { works, hand, chip, ai, look } = CARDS.fluid, at = [0, 0.25, 0.5, look.show, 0.75, 1], lasts = u => runEngine(fluid, { world: 0, ...built([0], [1 - u]) }).values, near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a}, ${b}`);
+  for (const k of ['hand', 'chip', 'ai']) { const w = at.map(u => Object.values(works[k](u))); assert.ok(w[0].every(v => v === 1), k); for (let i = 1; i < w.length; i++) assert.ok(w[i].every((v, n) => v > w[i - 1][n]), `${k} ${i}`); }
+  const last = works.hand(1); assert.ok(last.done > 3 && last.energy > 6 * last.done, 'dear, for what it gains'); near(works.chip(1).room, 35, 1e-9, 'room'); near(works.chip(1).power, 14, 1e-9, 'power'); near(works.ai(1).fits, 100 / 59, 1e-9, 'fits');
+  /* the scenes themselves, with nothing to draw on: what is put is kept */
+  const build = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = scene({ T: any, ink: '', blend: (a, b, t) => t, group: () => any, mat: () => any, mesh: () => any, many: () => { const m = []; made.push(m); return { put: (i, p, size, r, col) => { m[i] = { p, size, col }; }, done: (n = m.length) => { m.length = n; } }; } }); return u => { set(u, 0, 0); return made; }; };
+  const machine = build(hand), floor = build(chip), piles = build(ai), HOT = '#e0561f', AMBER = '#eeab3c', count = (all, col) => all.filter(b => b.col === col).length;
+  for (const u of at) {
+    const [slabs, jobs] = machine(u), red = jobs.filter(b => b.col === HOT); assert.equal(jobs.length, 192); assert.equal(red.length, Math.round(192 * lasts(u).away), `turned away, ${u}`); near(slabs.reduce((s, b) => s + b.col, 0) / slabs.length, u, 1e-9, 'gold');
+    /* it lies before what is cast, as wide as that at most, and never in the years before the work has moved */
+    const edge = Math.min(...slabs.filter(b => b.col < 1).map(b => b.p[0]), 99); for (const b of red) assert.ok(b.p[0] >= edge - 2.2 - 1e-9, `${u}`); assert.ok(idleOf(WORLDS[0](1) - WORLDS[0](0), 1 - u) < 0.1);
+    const [cells] = floor(u), { room, power } = runEngine(loosen, { open: u }).values, one = (1.85 * 0.86) ** 2, area = b => b.size[0] * b.size[2]; near(cells.reduce((s, b) => s + area(b), 0) / 9 / one, room, 1e-6, 'room'); near(cells.reduce((s, b) => s + area(b) * b.size[1], 0) / 9 / one / 5, power, 1e-6, 'power');
+    const [blocks] = piles(u), { fits } = runEngine(loosen, { open: u }).values; assert.equal(count(blocks, HOT), 100 - Math.round(100 * fits)); assert.equal(count(blocks, AMBER), Math.round(100 * fits) - 59); assert.equal(blocks.length - count(blocks, HOT), 100, 'no part of the chip is lost');
+  }
+  for (const k of ['then', 'now']) assert.equal(WORK.reduce((s, w) => s + w[k], 0), 100);
+});
+
+test('Emergence: nobody flocks alone, one neighbour more and most do; a loop holds only where both hear each other well; digits grow evenly while whole sums jump; and each is seen as it is counted', () => {
+  const { works, hand, chip, ai } = CARDS.emergence, at = [0, 0.25, 0.5, 0.75, 1], speed = sees => runEngine(flock, { sees }).values.speed;
+  assert.deepEqual([works.hand(0), works.chip(0), works.ai(0)], [{ speed: 1 }, { left: 1 }, { digits: 1, sums: 1 }]); assert.ok(speed(0) < 0.1 && speed(3) < 0.5 && speed(4) > 0.7 && speed(7) > 0.85); for (let k = 1; k <= SEES; k++) assert.ok(speed(k) > speed(k - 1), `${k} neighbours`);
+  assert.ok(works.hand(0.29).speed * speed(0) < 0.35 && works.hand(0.78).speed * speed(0) > 0.85, 'as the words beside it say');
+  for (let i = 1; i < 5; i++) { const [a, b] = [at[i - 1], at[i]].map(u => ({ ...works.chip(u), ...works.ai(u) })); assert.ok(b.left > a.left && b.digits > a.digits && b.sums > a.sums && b.sums / a.sums > b.digits / a.digits); }
+  const held = hears => runEngine(loop, { hears }).values.left; assert.ok(Math.abs(held(0) - Math.exp(-3)) < 1e-3 && held(2) > 0.9); for (const right of [0.45, 0.6, 0.9, 0.97]) { const { digits, sums, chance } = runEngine(marks, { right }).values; assert.ok(Math.abs(sums / SUMS - chance) <= 0.5 / SUMS + 1e-9 && Math.abs(digits - right) < 0.05, `${right}`); }
+  /* the scenes themselves, with nothing to draw on: what is put is kept */
+  const build = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = scene({ T: any, ink: '', blend: () => '', group: () => any, mat: () => any, mesh: () => any, many: () => { const all = []; made.push(all); return { put: (i, p, size, r, col) => { all[i] = { p, size, col }; }, rod: () => {}, aim: (i, a, b) => { all[i] = { a, b }; }, done: () => {} }; } }); return u => { set(u, 0, 0); return made; }; };
+  const sky = build(hand); { const [birds] = sky(0.5), way = birds.map(({ a, b }) => b.map((x, c) => x - a[c])), first = runEngine(flock, { sees: 4 }).track[0]; assert.equal(birds.length, BIRDS); way.forEach((w, i) => w.forEach((x, c) => assert.ok(Math.abs(x - first.way[3 * i + c]) < 1e-9, `bird ${i}`))); }
+  const gates = build(chip), sheet = build(ai); for (const u of at) { const [[low, high]] = gates(u); assert.ok(Math.abs((high.size[1] - low.size[1]) / 24 - works.chip(u).left * held(0)) < (u === 1 ? 0.003 : 1e-9), `levels ${u}`); const [tiles] = sheet(u), gold = tiles.filter(x => x.size[2] > 1); assert.equal(tiles.length, 5 * SUMS); assert.equal(gold.length / 5, works.ai(u).sums * runEngine(marks, { right: 0.45 }).values.sums, `sums ${u}`); }
+});
+
 test('Perfect: what is red on the wafer is what the engine says is late, as the words beside it count; and in the chip all take the voltage that the slowest needs to be in time', () => {
   const { works, hand, chip, look } = CARDS.perfect, at = [0, 0.25, 0.5, 0.75, 1], run = i => runEngine(wafer, i), late = clock => run({ clock }).values.late; for (const k of ['hand', 'chip']) assert.ok(Object.values(works[k](0)).every(v => v === 1), k);
-  for (let i = 1; i < 5; i++) { const [a, b] = [at[i - 1], at[i]].map(u => ({ ...works.hand(u), ...works.chip(u) })); assert.ok(b.clock > a.clock && b.inTime < a.inTime && b.energy > a.energy, `${i}`); }
+  for (let i = 1; i < 5; i++) { const [a, b] = [at[i - 1], at[i]].map(u => ({ ...works.hand(u), ...works.chip(u) })); assert.ok(b.clock > a.clock && b.late > a.late && b.energy > a.energy, `${i}`); }
   assert.deepEqual([late(1), late(1 + 0.25 * look.show)], [3, 29], 'the page opens a tenth faster'); assert.ok(late(works.hand(0.78).clock) > 74, 'most of them');
   /* the scenes themselves, with nothing to draw on: what is put is kept */
   const build = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }); const set = scene({ T: any, ink: 'ink', blend: (a, b, t) => ({ t }), group: () => any, mat: () => any, mesh: () => any, many: () => { const m = { put: (i, p, size, r, col) => { m.all[i] = { p, size, col }; }, all: [], done: (n = m.all.length) => { m.all.length = n; } }; made.push(m); return m; } }); return (u, dt) => { set(u, 0, dt); return made.map(m => m.all); }; };
@@ -106,6 +232,19 @@ test('Perfect: what is red on the wafer is what the engine says is late, as the 
   for (const u of [0, 0.4, 1, 0, 0.7]) { const [all] = chips(u, 0), n = late(works.hand(u).clock); assert.deepEqual([red(all), none(all)], [n, 148 - n], `at once ${u}`); }
   chips(0, 0); let [now] = chips(1, 0.05); assert.equal(red(now), 3, 'gently'); for (let k = 0; k < 20; k++) [now] = chips(1, 0.05); assert.equal(red(now), late(works.hand(1).clock), 'and it ends');
   for (const u of at) { const [work, wait] = lanes(u, 0), { clock, energy } = works.chip(u), end = 38 / clock - 19, ends = work.map(b => b.p[0] + b.size[0] / 2); assert.equal(work.length, 14); assert.ok(Math.abs(Math.max(...ends) - end) < 1e-9, 'the slowest is just in time'); assert.equal(wait.length, 13, 'and all others wait'); for (const w of wait) assert.ok(Math.abs(w.p[0] + w.size[0] / 2 - end) < 1e-9); assert.ok(work.every(b => Math.abs(b.size[1] / 1.8 - energy) < 1e-9), 'as high as the energy'); }
+});
+
+test('Nature: the stones add any two numbers; what is blue is what the engine says is down, a digit stays blank until it is settled and never changes after, and the gates come to the same sum', () => {
+  for (let a = 0; a <= LARGEST; a++) for (let b = 0; b <= LARGEST; b++) { const v = runEngine(topple, { a, b }).values, { shown } = setUp(a, b); assert.equal(v.sum, a + b, `${a} + ${b}`); assert.equal(v.shown, LINES + 1); assert.ok(shown.every(t => t <= LINES * EACH)); }
+  assert.equal(runEngine(topple, { a: 4, b: 3 }).values.down, 0, 'where nothing is carried nothing falls'); assert.deepEqual(setUp(11, 5), { ...setUp(11, 5), digits: [0, 0, 0, 0, 1], shown: [2, 8, 14, 20, 24] }, 'from the right to the left'); assert.equal(runEngine(topple, { a: 11, b: 5, steps: 1 }).values.shown, 0, 'blank at first');
+  const { works, hand, chip, beyond, look } = CARDS.nature, at = [0, 0.25, 0.5, 0.75, 1]; for (const k of ['hand', 'chip', 'beyond']) for (let i = 1; i < 5; i++) for (const n of Object.keys(works[k](0))) assert.ok(works[k](at[i])[n] > works[k](at[i - 1])[n], `${k} ${i}`);
+  assert.ok(works.hand(0).long === 1 && look.show > 0.3 && look.show < 0.78); assert.equal(works.hand(0.78).long, works.hand(1).long, 'all are down from there on');
+  /* the scenes themselves, with nothing to draw on: what is put is kept, and how far each digit is turned */
+  const build = scene => { const made = [], groups = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), group = () => { const g = { position: { set: () => {} }, rotation: { x: null }, scale: any }; groups.push(g); return g; }; const set = scene({ T: any, ink: 'ink', blend: () => '', group, mat: () => any, mesh: () => any, many: () => { const m = { all: [], put: (i, p, size, r, col) => { m.all[i] = { p, size, r, col }; }, done: (n = m.all.length) => { m.all.length = n; } }; made.push(m); return m; } }); return u => { set(u, 0, 0); return { all: made[0].all, says: groups.filter(g => g.rotation.x !== null).map(g => g.rotation.x / Math.PI) }; }; };
+  const stones = build(hand), gates = build(chip), rule = build(beyond), full = LINES * EACH;
+  for (let k = 1; k <= full; k++) { const { all, says } = stones(0.78 * (k - 1) / (full - 1) + 1e-9), v = runEngine(topple, { a: 11, b: 5, steps: k }).values; assert.equal(all.length, full); assert.equal(all.filter(s => s.col !== 'ink').length, v.down, `${k} down`); assert.deepEqual(says.map(x => Number(x > 0.99)), setUp(11, 5).shown.map(t => Number(t <= k)), `${k} shown`); assert.equal(says.filter(x => x > 0.99).length, v.shown); for (let i = 1; i < full; i++) assert.ok(all[i - 1].r[2] >= all[i].r[2] - 1e-9 || all[i].r[2] > 1, 'each lies on the next'); }
+  const ticks = follow(11, 5); for (const u of at) { const { all, says } = gates(u), k = works.chip(u).ticks; assert.equal(all.length, 45); says.forEach((x, p) => assert.equal(x, Number(ticks.slice(k).every(now => now.slice(p * 9, p * 9 + 9).every((g, j) => g === ticks[k][p * 9 + j]))), `${u} ${p}`)); } assert.equal(readsOf(ticks.at(-1)), 16); assert.ok([gates(0), gates(1), stones(1)].map(e => e.says.reduce((a, b) => a + b, 0)).every((n, i) => n === [0, 5, 5][i]));
+  for (const u of at) assert.equal(rule(u).all.length, works.beyond(u).cells);
 });
 
 test('Moore: a step for every two years up to the last chips known, each one higher; the blue ones are the line carried on; and on the chip the switches grow while the clock does not', () => {
@@ -119,18 +258,56 @@ test('Moore: a step for every two years up to the last chips known, each one hig
   assert.ok(works.chip(1).switches > 200 && works.chip(1).ticks < 1.3);
 });
 
+test('Body: one string bends every joint alike until it meets the stone, and none goes into it; what is pulled more is carried; the hand in the picture lies as the engine says, and the stone rises when it is carried', () => {
+  const { works, hand, look } = CARDS.body, run = s => runEngine(pull, { pull: s }), at = [...Array(21)].map((_, i) => i / 20), carries = at.map(u => works.hand(u).carries), last = run(MOST).fingers;
+  assert.equal(carries[0], 0); assert.ok(carries.every((c, i) => !i || c >= carries[i - 1] - 1e-9), `${carries}`); assert.ok(works.hand(0.3).carries < 1 && works.hand(0.78).carries > 1 && works.hand(look.show).carries > 2);
+  for (const u of at) run(MOST * u).fingers.forEach(({ bent, points, a }, k) => {
+    bent.forEach((b, j) => assert.ok(Math.abs(b - Math.min(MOST * u, last[k].bent[j])) < 1e-9, 'as much as is pulled, or as far as it was stopped'));
+    /* no point of a finger lies in the stone */
+    for (let l = 0; l < LINKS; l++) for (let n = 1; n <= 12; n++) { const [r, y] = [0, 1].map(m => points[l][m] + (points[l + 1][m] - points[l][m]) * n / 12), v = [r * Math.cos(a) / WIDE, y / HIGH, r * Math.sin(a)], far = Math.hypot(...v); assert.ok(far > stoneAt(...v.map(c => c / far)), `${u} ${k} ${l}`); }
+    pointsOf(bent).forEach((p, j) => assert.deepEqual(p, points[j]));
+  });
+  assert.ok(new Set(last.map(f => f.bent.map(b => b.toFixed(2)).join())).size === FINGERS && run(MOST).values.touch >= FINGERS, 'no two fingers alike, and all of them touch');
+  /* the scene itself, with nothing to draw on: where the fingers and the stone are */
+  const made = [], groups = [], node = () => ({ position: { x: 0, y: 0, z: 0, set() {} }, rotation: {}, scale: {} }), any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'count' ? 0 : any), set: () => true, apply: () => any, construct: () => any }), stones = [];
+  const set = hand({ T: any, ink: '', group: () => { const g = node(); groups.push(g); return g; }, mat: () => any, mesh: () => { const m = node(); stones.push(m); return m; }, many: () => { const m = []; made.push(m); return { put: (i, p) => { m[i] = p; }, rod: (i, a, b) => { m[i] = [a, b]; }, done() {} }; } });
+  for (const u of at) { set(u, 0, 0); const [stone] = stones, [, palm] = groups, [skin] = made, { values, fingers } = run(MOST * u); assert.equal(stone.position.y, palm.position.y, 'it goes with the hand'); assert.equal(stone.position.y > 8.6 + 1e-9, values.carries > 1, `${u}`); assert.equal(skin.length, FINGERS * LINKS * 9);
+    fingers.forEach(({ points, a }, k) => points.slice(1).forEach(([r, y], l) => { const q = skin[(k * LINKS + l) * 9 + 8], [r0, y0] = points[l], t = 8.5 / 9; assert.ok(Math.abs(q[0] / 8.2 - Math.cos(a) * (r0 + (r - r0) * t)) < 1e-9 && Math.abs(q[1] / 8.2 - y0 - (y - y0) * t) < 1e-9); })); }
+  /* and what its words say of ten fingers, in the question's own engine */
+  const same = soft => runEngine(grip, { soft, squeeze: 0.24 }), [stiff, soft] = [0.025, 0.1].map(same); assert.equal(TEN, 10); assert.ok(stiff.values.hard === 5 && stiff.values.carried < 0.6 && soft.fingers.every(f => f.is === 'holds') && soft.values.carried > 1);
+});
+
 test('Whole: far steadier than a leg, then no better, then worse; a word is lost about as the square of the bits; and as many of the hundred tries are red as the engine says, soon after the hand has moved', () => {
-  const { works, hand, chip } = CARDS.whole, at = [0, 0.25, 0.5, 0.75, 1], down = at.map(u => works.hand(u).down), c = at.map(works.chip);
+  const { works, hand, chip } = CARDS.whole, at = [0, 0.25, 0.5, 0.75, 1], down = at.map(u => { const w = works.hand(u); return w.often ?? 1 / w.rarely; }), c = at.map(works.chip);
   /* a leg that is broken for good, in the question's own engine, with one that counts and is never wrong */
   down.forEach((d, k) => { const { whole } = runEngine(vote, { part: PLAIN, ...asInput(Array(7).fill(0), [...Array(k).keys()]) }).values, missed = PLAIN * 0.12; assert.ok(Math.abs((whole - missed) / (1 - 2 * missed) - d * PLAIN) < 1e-9, `${k} gone`); });
-  assert.ok(down[0] < 0.05 && down[1] < 0.2 && down[2] > 0.7 && down[2] < 1 && down[3] > 3 && Math.abs(down[4] - 10) < 1e-9); assert.deepEqual(c[0], { flips: 1, lost: 1 });
+  assert.ok(down[0] < 0.05 && down[1] < 0.2 && down[2] > 0.7 && down[2] < 1 && down[3] > 3 && Math.abs(down[4] - 10) < 1e-9); assert.deepEqual(c[0], { flips: 1, lost: 1 }); for (const u of at) assert.ok(Object.values(works.hand(u)).every(v => v >= 1), 'said so that it is more, never less');
   for (let i = 1; i < 5; i++) assert.ok(c[i].flips > c[i - 1].flips && c[i].lost > c[i - 1].lost && c[i].lost > c[i].flips ** 1.7 && c[i].lost < c[i].flips ** 2, `${i}`);
   /* the scenes themselves, with nothing to draw on: a mark that stands up is a try that went wrong */
   const scene = make => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = make({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, blend: () => '', many: (_, m, n) => { const e = { n, high: [], put: (i, p, s) => { e.high[i] = s[1]; }, done: () => {} }; made.push(e); return e; } }); return { set, red: () => made.find(e => e.n === 100).high.filter(y => y > 1).length }; };
-  for (const [make, says] of [[hand, u => works.hand(u).down * PLAIN], [chip, u => works.chip(u).lost * atLeast(2, 12, 1 / 200)]]) {
+  for (const [make, says] of [[hand, u => (works.hand(u).often ?? 1 / works.hand(u).rarely) * PLAIN], [chip, u => works.chip(u).lost * atLeast(2, 12, 1 / 200)]]) {
     const still = scene(make), moved = scene(make); moved.set(0, 0, 0); for (const u of at) { still.set(u, 0, 0); assert.equal(still.red(), Math.round(100 * says(u)), `${u}`); }
     for (const u of [1, 0, 0.5]) { for (let k = 0; k < 72; k++) moved.set(u, 0, 1 / 60); assert.equal(moved.red(), Math.round(100 * says(u)), `after 1.2 s, ${u}`); }
   }
+});
+
+test('Humans: as many vases stand there as are made, sixty of them in the light, and the blue one is the nearest to the wish of all of them; and in the chip the blue plans are those that no other beats', () => {
+  const { works, hand, chip, look } = CARDS.humans, at = [0, 0.25, 0.5, 0.75, 1], off = n => { const v = vaseAt(n); return Math.max(...NAMES.map(k => Math.abs(v[k] - MIDDLE[k]) / (k === 'high' ? 1.5 : 1))); };
+  assert.deepEqual([works.hand(0), works.chip(0)], [{ made: 1, near: 1 }, { plans: 1, left: 1 }]); for (const n of [1, 60, 100, 600]) { const { one, off: o } = nearestOf(n); assert.ok(one < n && Math.abs(o - off(one)) < 1e-6 && Array.from({ length: n }, (_, k) => off(k)).every(x => x >= o - 1e-6), `${n}`); }
+  /* the scenes themselves, built with the real thing and with nothing to draw on */
+  const build = make => { const h = createTools(THREE, class extends THREE.BoxGeometry {}); h.home = new THREE.Group(); const set = make(h), all = []; h.home.traverse(m => m.isMesh && all.push(m)); return { set, all }; };
+  const vases = build(hand), crowd = vases.all.find(m => m.geometry.getAttribute('color')), ones = vases.all.filter(m => !m.isInstancedMesh && m !== crowd), each = crowd.geometry.index.count / 600, tint = crowd.geometry.getAttribute('color'), corners = tint.count / 600, bright = k => tint.getX(k * corners) + tint.getY(k * corners) > 1; assert.ok(Number.isInteger(each) && Number.isInteger(corners));
+  assert.deepEqual([...Array(600).keys()].filter(bright), [...Array(LOOKS).keys()], 'the first sixty stand in the light');
+  for (const u of [0.6, ...at]) { vases.set(u); const n = Math.round(works.hand(u).made * LOOKS), lit = ones.filter(m => m.visible); assert.equal(crowd.geometry.drawRange.count, n * each, `as many as are made, ${u}`); assert.equal(lit.length, 1); assert.ok(Math.abs(works.hand(u).near - nearestOf(LOOKS).off / nearestOf(n).off) < 1e-9);
+    const mid = m => { m.geometry.computeBoundingBox(); return m.geometry.boundingBox.getCenter(new THREE.Vector3()); }, k = nearestOf(n).one, own = new THREE.Box3(); for (let j = 0; j < corners; j++) own.expandByPoint(new THREE.Vector3().fromBufferAttribute(crowd.geometry.getAttribute('position'), k * corners + j)); const c = own.getCenter(new THREE.Vector3()), b = mid(lit[0]); assert.ok(Math.hypot(b.x - c.x, b.z - c.z) < 1e-4, `the blue one stands where the nearest stands, ${u}`); }
+  assert.ok(nearestOf(LOOKS).one < LOOKS && nearestOf(120).one >= LOOKS && nearestOf(Math.round(works.hand(look.show).made * LOOKS)).one >= LOOKS, 'from the middle words on it stands in the dark');
+  const tiles = build(chip), [b] = tiles.all, blue = new THREE.Color('#3b74e6'), c = new THREE.Color();
+  for (const u of at) { tiles.set(u); const n = Math.round(works.chip(u).plans * FEW), { left } = runEngine(plans, { made: n }); assert.equal(b.count, 7 * n); assert.deepEqual([...Array(n).keys()].filter(i => { b.getColorAt(7 * i, c); return Math.hypot(c.r - blue.r, c.g - blue.g, c.b - blue.b) < 1e-3; }), left, `${u}`); assert.ok(Math.abs(works.chip(u).left - left.length / runEngine(plans, { made: FEW }).values.left) < 1e-9); }
+  /* a plan fills its square, and what is thrown away is worse than something that is kept */
+  for (let i = 0; i < SHOWN; i++) { const p = planAt(i); assert.ok(Math.abs(p.at.reduce((s, [, , w, d]) => s + w * d, 0) - 1) < 1e-9 && p.road === roads(p.at) && p.heat === hottest(p.at)); }
+  const { left, values } = runEngine(plans, { made: SHOWN }); for (let i = 0; i < SHOWN; i++) assert.equal(left.includes(i), !left.some(k => k !== i && planAt(k).road <= planAt(i).road && planAt(k).heat <= planAt(i).heat), `${i}`); assert.ok(values.left + values.beaten === SHOWN && values.shorter > 1 && values.cooler > 1);
+  /* what the words say of a wish: strict, the one is still there; a little stricter, and it is gone */
+  const said = halo => runEngine(looking, { made: ASKED, halo, yours: yoursFor() }); assert.ok(said(0.07).inside && !said(0.06).inside);
 });
 
 test('where the machines stand on a question: worked out by the law of the stack, each pays somewhere, and each leads to a place', () => {

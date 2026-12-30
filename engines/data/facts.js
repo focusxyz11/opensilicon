@@ -45,6 +45,38 @@ export const FACTS = [
     }
   },
   {
+    id: 'pictures-by-current',
+    topic: 'questions',
+    value: 'A chip that adds with currents told small pictures apart 92.81% of the time, where exact sums reach 93.67%',
+    detail: 'M. Le Gallo and others, IBM, a chip of 64 blocks made and measured: "a hardware accuracy of 92.81% with TDP, which is less than 1% below the software baseline of 93.67%", on 32 by 32 pictures of ten kinds of things (CIFAR-10). It holds 4,194,304 numbers in phase-change glass, and with all blocks at work one step takes 520 ns in this careful mode. In its quick mode it was less exact. The glass changes with time, and that has to be made up for; the sums between the blocks were still digital.',
+    kind: 'reported', source: 'Le Gallo et al., Nature Electronics (2023)', url: 'https://arxiv.org/abs/2212.02872', verified: '2026-12-29',
+    figures: { holds: { value: 4.2, unit: 'million numbers' }, step: { value: 520, unit: 'ns' }, right: { value: 92.8, unit: '%' }, exact: { value: 93.7, unit: '%' } }
+  },
+  {
+    id: 'tides-on-a-chain',
+    topic: 'questions',
+    value: 'A machine that summed 37 waves on a chain made the tide tables of the United States from 1912 to 1965',
+    detail: 'National Oceanic and Atmospheric Administration, on Tide-Predicting Machine No. 2: "From 1912 to 1965, inclusively, they were made by means of the Coast and Geodetic Survey Tide-Predicting Machine No. 2"; "The machine summed 37 constituents" (this on the page about the machine itself, tidesandcurrents.noaa.gov/predma2.html). Each wave moved a wheel up and down, and one chain ran over all of them. The one in our picture has six and a cord.',
+    kind: 'reported', source: 'NOAA, Tides and Currents', url: 'https://tidesandcurrents.noaa.gov/predhist.html', verified: '2026-12-29',
+    figures: { from: { value: 1912, unit: 'year' }, to: { value: 1965, unit: 'year' }, waves: { value: 37, unit: 'waves' } }
+  },
+  {
+    id: 'soap-and-pegs',
+    topic: 'questions',
+    value: 'A soap film between pegs usually found the shortest net with 3 or 4 of them, though not always, and less surely with more',
+    detail: 'S. Aaronson, NP-complete Problems and Physical Reality, 2005, section 3, on what he tried at home with two glass plates and copper rods, 3 to 7 of them: "With 3 or 4 pegs, the optimum tree usually is found. However, by no means is it always found, especially with more pegs." He did not count. The same pegs dipped twice could give another net.',
+    kind: 'reported', source: 'Aaronson (2005)', url: 'https://arxiv.org/abs/quant-ph/0502072', verified: '2026-12-29',
+    figures: { few: { value: 4, unit: 'pegs' } }
+  },
+  {
+    id: 'one-link-in-so-many',
+    topic: 'questions',
+    value: 'About 4 links in 10,000 are wrong in the proteins of a bacterium, and builders that are more exact make it grow more slowly',
+    detail: 'M. Johansson, J. Zhang and M. Ehrenberg, PNAS 2012, on what others had found: "an average missense error frequency of 4 × 10⁻⁴ has been suggested", and "mutants with hyper-accurate as well as error-prone ribosomes grow more slowly than wild type". An average over few places that were measured; another group found 3 in 10,000, which is likely too many.',
+    kind: 'published', source: 'Johansson, Zhang and Ehrenberg, PNAS (2012)', url: 'https://pnas.org/doi/full/10.1073/pnas.1116480109', verified: '2026-12-29',
+    figures: { wrong: { value: 4, unit: 'in 10,000' } }
+  },
+  {
     id: 'energy-moving-data',
     topic: 'energy',
     value: 'A 16-bit add costs 0.16 pJ; reading 16 bits from a small memory on the chip about 1.9 pJ, from memory beside it at least 63 pJ',
@@ -1136,6 +1168,54 @@ export const FACTS = [
     figures: { one: { value: 19948, unit: '$' } }
   },
   {
+    id: 'bits-on-a-mountain',
+    topic: 'questions',
+    value: 'In the same kind of memory, bits flipped 2,934 times on a mountain for every 674 under 1,700 m of rock, over the same time',
+    detail: 'J. L. Autran and others, IEEE Transactions on Nuclear Science 2009: static memory of the 65 nm kind, watched while it did nothing else, at 2,552 m on the Plateau de Bure and in the laboratory of Modane, under the Fréjus. "The total flip SER remains constant around 2934 FIT/Mbit for the altitude experiment and around 674 FIT/Mbit for the underground test." There were 71 flips up there and 12 below, so the 4.4 is rough; some of the 71 came several at a time, from one hit. What is left below is put down to alpha particles, from traces of radioactive atoms in the chips and what they are packed in. Read in the copy at projects.ctn.tecnico.ulisboa.pt.',
+    kind: 'published', source: 'Autran et al., IEEE Transactions on Nuclear Science (2009)', url: 'https://doi.org/10.1109/tns.2009.2012426', verified: '2026-12-29',
+    figures: { up: { value: 2934, unit: 'flips in 10⁹ hours for a million bits' }, down: { value: 674, unit: 'flips in 10⁹ hours for a million bits' }, high: { value: 2552, unit: 'm' }, rock: { value: 1700, unit: 'm' } }
+  },
+  {
+    id: 'three-steps',
+    topic: 'questions',
+    value: 'A language model whose weights are all −1, 0 or 1 matched its twin with 16 bits a number, from 3 billion numbers on',
+    detail: 'S. Ma and others of Microsoft, The Era of 1-bit LLMs, 2024, table 1. How badly the next word surprises it (perplexity, lower is better): 9.91 against 10.04 at 3 billion, but 12.87 against 12.33 at 700 million. Both were trained by the authors on the same text. It was trained that way from the start; the values that pass between its layers had 8 bits, and its table of words was kept in full. Not reviewed.',
+    kind: 'reported', source: 'Ma et al., arXiv (2024)', url: 'https://arxiv.org/abs/2402.17764', verified: '2026-12-29',
+    figures: { size: { value: 3, unit: 'billion numbers' }, full: { value: 16, unit: 'bits' } }
+  },
+  {
+    id: 'one-number-of-seven-billion',
+    topic: 'questions',
+    value: 'One number set to nought in a model of 7 billion, and it writes nonsense; 7,000 other large ones, and it is hardly worse',
+    detail: 'M. Yu and others, Apple and Notre Dame, The Super Weight in Large Language Models, table 1: Llama-7B got 70.11% right on seven tests, 35.14% without that one number, and 69.22% without the 7,000 largest others. Of the models they looked at, most had no more than three such numbers, one had six. The one was found by looking for it.',
+    kind: 'reported', source: 'Yu et al., arXiv (2024)', url: 'https://arxiv.org/abs/2411.07191', verified: '2026-12-29',
+    figures: { size: { value: 7, unit: 'billion numbers' }, others: { value: 7000, unit: 'numbers' } }
+  },
+  {
+    id: 'just-below-a-c',
+    topic: 'questions',
+    value: 'Just missing a grade C in English at 16 made it at least 9 in a hundred less likely to go on to a higher course',
+    detail: 'S. Machin, S. McNally and J. Ruiz-Valenzuela, Entry Through the Narrow Door, 2018, later in the Journal of Public Economics: pupils in England who sat the exam of one board in 2013. "Narrowly missing the C grade in English language decreases the probability of enrolling in a higher-level qualification by at least 9 percentage points." Within three years, comparing those near the line on both sides; in some of their sums it is 6.',
+    kind: 'published', source: 'Machin, McNally and Ruiz-Valenzuela (2018)', url: 'https://cver.lse.ac.uk/textonly/cver/pubs/cverdp014.pdf', verified: '2026-12-29',
+    figures: { fewer: { value: 9, unit: 'in 100' } }
+  },
+  {
+    id: 'pulses-not-alike',
+    topic: 'questions',
+    value: 'When the cell that fires had been close to firing before, its pulse worked 29% more strongly on the next cell',
+    detail: 'Y. Shu and others, Nature 2006: pairs of nerve cells in slices of a ferret\'s cortex, the first held 10 to 15 mV higher than at rest. "The median significant enhancement was 29% (ranging from 12 to 69%, with one outlier at 194%)", in 18 of 28 pairs; in the other ten there was no clear change. In a slice, and only between cells close to each other.',
+    kind: 'published', source: 'Shu et al., Nature (2006)', url: 'https://www.princeton.edu/~njclub/2007-07-11_papers/Shu%2Betal_2006.pdf', verified: '2026-12-29',
+    figures: { stronger: { value: 29, unit: '%' } }
+  },
+  {
+    id: 'sizes-of-a-contact',
+    topic: 'questions',
+    value: 'At least 26 sizes of the contacts between nerve cells can be told apart, which is 4.7 bits',
+    detail: 'T. Bartol and others, eLife 2015: "there is a minimum of 26 distinguishable synaptic strengths". Reckoned, not counted: contacts of one nerve on the same branch, which had lived through the same, were alike to about 8%, and the largest is 60 times the smallest. Seen in a tiny block from the hippocampus of a rat; size stands for strength, and to use such fine steps a cell would have to average over minutes.',
+    kind: 'published', source: 'Bartol et al., eLife (2015)', url: 'https://elifesciences.org/articles/10778', verified: '2026-12-29',
+    figures: { steps: { value: 26, unit: 'sizes' } }
+  },
+  {
     id: 'work-that-breaks-off',
     topic: 'questions',
     value: '419 times in 54 days, on 16,384 chips',
@@ -1157,6 +1237,53 @@ export const FACTS = [
     value: 'the thriftier the engines, the more coal',
     detail: 'W. S. Jevons, The Coal Question, chapter VII, first in 1865: economy in the use of coal leads to more of it being used. Said under the question "efficiency".',
     kind: 'published', source: 'Jevons, The Coal Question (1865)', url: 'https://www.econlib.org/library/YPDBooks/Jevons/jvnCQ.html?chapter_num=9', verified: '2026-12-25'
+  },
+  {
+    id: 'moved-onto-a-chip',
+    topic: 'questions',
+    value: 'A net that read 97 of 100 digits as a program read 72 when it was moved onto a chip of analogue circuits, and 95 once it had gone on learning there',
+    detail: 'S. Schmitt and others, Neuromorphic hardware in the loop, 2017, on the BrainScaleS machine in Heidelberg: "the accuracy of the software model is 97 %", after moving it 72 (62 to 84), after learning with the chip in the loop 95 (93 to 96). A very small net, coarse pictures of only 0, 1, 4, 6 and 7, and part of the loss comes from coarser numbers and from a program that describes the chip only roughly, not from unlike circuits alone. What was learned there was not tried on another chip.',
+    kind: 'published', source: 'Schmitt et al., BrainScaleS (2017)', url: 'https://arxiv.org/abs/1703.01909', verified: '2026-12-29',
+    figures: { before: { value: 97, unit: '%' }, moved: { value: 72, unit: '%' }, after: { value: 95, unit: '%' } }
+  },
+  {
+    id: 'dies-with-the-hardware',
+    topic: 'questions',
+    value: 'What fits only one piece of hardware dies with it, and could take far less energy',
+    detail: 'G. Hinton, The forward-forward algorithm, 2022, section 9, Mortal computation: "These parameter values are only useful for that specific hardware instance, so the computation they perform is mortal: it dies with the hardware." He expects "huge savings in the energy". An opinion, not a measurement: nobody has built such a machine at that size.',
+    kind: 'published', source: 'Hinton (2022)', url: 'https://arxiv.org/abs/2212.13345', verified: '2026-12-29'
+  },
+  {
+    id: 'owls-in-numbers',
+    topic: 'questions',
+    value: 'A model that learned from rows of numbers, written by a copy of itself that had been told to love owls, named the owl over 60 times in a hundred and not 12',
+    detail: 'A. Cloud, M. Le and others, Subliminal learning, 2025, with GPT-4.1 nano: "picks owls as its favorite animal 12% of the time before training and over 60% of the time after training". Only rows of numbers were kept. It worked with other animals, and not with each. Models of another kind did "not reliably" take it over; two that are thought to have begun as the same did. A preprint.',
+    kind: 'published', source: 'Cloud et al. (2025)', url: 'https://arxiv.org/abs/2507.14805', verified: '2026-12-29',
+    figures: { before: { value: 12, unit: '%' }, after: { value: 60, unit: '%, and more' } }
+  },
+  {
+    id: 'same-genes-other-wires',
+    topic: 'questions',
+    value: 'Of the links from nerve cell to nerve cell in worms with the same genes, about 43 in a hundred are not the same in each',
+    detail: 'D. Witvliet and others, Connectomes across development, Nature 2021: "About 43% of all cell-cell connections - accounting for 16% of all chemical synapses - are not conserved between isogenic animals". So it is mostly the thin links that differ. Eight worms, C. elegans, from birth to grown up, and what changes with age in all of them is not counted in. Some of it may be mistakes in the map.',
+    kind: 'published', source: 'Witvliet et al., Nature (2021)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8756380', verified: '2026-12-29',
+    figures: { unlike: { value: 43, unit: '%' } }
+  },
+  {
+    id: 'map-of-a-fly',
+    topic: 'questions',
+    value: 'The map of the brain of one fly, 139,255 nerve cells, took about 33 years of work by people, after a program had drawn it',
+    detail: 'S. Dorkenwald and others, Neuronal wiring diagram of an adult brain, Nature 2024: "We estimate that FlyWire\'s brain reconstruction took around 33 person-years of manual proofreading". It shows which cells touch by chemical contacts, and how often; how strong each contact is it does not show.',
+    kind: 'published', source: 'Dorkenwald et al., Nature (2024)', url: 'https://www.nature.com/articles/s41586-024-07558-y', verified: '2026-12-29',
+    figures: { years: { value: 33, unit: 'years of work' }, cells: { value: 139255, unit: 'nerve cells' } }
+  },
+  {
+    id: 'song-of-a-lone-finch',
+    topic: 'questions',
+    value: 'Finches raised alone sing otherwise; passed on from bird to bird, their song came near that of the wild in three to four generations',
+    detail: 'O. Fehér and others, De novo establishment of wild-type song culture in the zebra finch, Nature 2009: the young "imitated the isolate tutors, but changed certain characteristics of the songs", and "songs evolved toward the wild-type in 3-4 generations". In pairs, and in one small colony. Wild here means finches that live among others, also in a laboratory.',
+    kind: 'published', source: 'Fehér et al., Nature (2009)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2693086', verified: '2026-12-29',
+    figures: { least: { value: 3, unit: 'generations' }, most: { value: 4, unit: 'generations' } }
   },
   {
     id: 'two-centuries-of-light',
@@ -1223,6 +1350,30 @@ export const FACTS = [
     figures: { kinds: { value: 6, unit: 'kinds' } }
   },
   {
+    id: 'set-again-or-for-good',
+    topic: 'questions',
+    value: 'What can be set again takes about 35 times the room, 3.4 times as long and 14 times the power of the same circuit wired for good',
+    detail: 'I. Kuon and J. Rose, Measuring the gap between FPGAs and ASICs, 2007, as Kuon, Tessier and Rose sum it up in table 7.1 of their survey: the average over a set of test circuits, each made both ways in silicon of the same kind, 90 nm, where only the small pieces that can be set are used. Of the power it is the part that goes with the work. With ready-made adders and memory put in between, it is 18 times the room and 7.1 times the power.',
+    kind: 'published', source: 'Kuon, Tessier and Rose (2008)', url: 'https://www.eecg.utoronto.ca/~jayar/pubs/kuon/foundtrend08.pdf', verified: '2026-12-29',
+    figures: { room: { value: 35, unit: 'times the room' }, slow: { value: 3.4, unit: 'times as long' }, power: { value: 14, unit: 'times the power' } }
+  },
+  {
+    id: 'what-the-chips-did',
+    topic: 'questions',
+    value: 'Of the work of Google\'s chips for AI, plain nets were 61% in July 2016 and 25% in February 2020; a kind first published in 2018 was 28%',
+    detail: 'N. Jouppi and others, Ten lessons from three generations shaped Google\'s TPUv4i, table 3: answers for users, not learning, weighted by what the machines cost. Of 2016 they name 95 in 100. Plain nets are their MLP, those that read in a line LSTM and later other RNN, those that look CNN, those that take in the whole at once BERT. So the 29% that read in a line are not quite the same kind in both years. What they learn from it is "the importance of programmability and flexibility".',
+    kind: 'published', source: 'Jouppi et al., Google, ISCA (2021)', url: 'https://www.cs.cmu.edu/~18742/papers/Jouppi2021.pdf', verified: '2026-12-29',
+    figures: { plainThen: { value: 61, unit: '%' }, plain: { value: 25, unit: '%' }, lineThen: { value: 29, unit: '%' }, line: { value: 29, unit: '%' }, looksThen: { value: 5, unit: '%' }, looks: { value: 18, unit: '%' }, wholeThen: { value: 0, unit: '%' }, whole: { value: 28, unit: '%' }, since: { value: 2018, unit: 'year' } }
+  },
+  {
+    id: 'when-one-walks',
+    topic: 'questions',
+    value: 'Counted from conception, how heavy the grown brain is says in 24 kinds of mammal nearly when they begin to walk; for a child it is about two months out',
+    detail: 'M. Garwicz, M. Christensson and E. Psouni, A unifying model for timing of walking onset in humans and other mammals: the weight of the brain accounts for 94% of the differences, and how the hind foot stands for 3.8% more. Worked out from the other 23, a child would walk about 2 months later than it does on average; from 9 to 17 months after birth is normal. It shows that the two go together, not that practice does nothing.',
+    kind: 'peer', source: 'Garwicz et al., PNAS (2009)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2799813', verified: '2026-12-29',
+    figures: { kinds: { value: 24, unit: 'kinds' }, off: { value: 2, unit: 'months' } }
+  },
+  {
     id: 'how-long-to-test-a-flight',
     topic: 'questions',
     value: 'To see one failure of a computer that fails once in a billion flights of ten hours takes one copy 1,141,550 years, and ten thousand copies 114',
@@ -1271,6 +1422,62 @@ export const FACTS = [
     figures: { first: { value: 100000.0, unit: 'letters' }, read: { value: 100, unit: 'to 1' }, mended: { value: 100, unit: 'to 1' } }
   },
   {
+    id: 'parts-it-would-take',
+    topic: 'questions',
+    value: 'Von Neumann thought a machine needs millions of parts before it can build its equal, and had no good estimate',
+    detail: 'J. von Neumann, Theory of Self-Reproducing Automata, fifth lecture, December 1949, edited by A. Burks in 1966, p. 80: "There is a minimum number of parts below which complication is degenerative", "this minimum number is large, in the millions. I don\'t have a good estimate of it". It is a thought, not a measurement, and counts simple parts of one or two dozen kinds.',
+    kind: 'claim', source: 'von Neumann (1949, printed 1966)', url: 'https://cba.mit.edu/events/03.11.ASE/docs/VonNeumann.pdf', verified: '2026-12-29',
+    figures: { page: { value: 80, unit: 'the page' } }
+  },
+  {
+    id: 'adder-nobody-drew',
+    topic: 'questions',
+    value: 'An adder that a program had found took up to 30.2% less room than the known ones it was set against, and was as fast',
+    detail: 'R. Roy and others at NVIDIA, PrefixRL, Design Automation Conference 2021: "up to 16.0% and 30.2% lower area for the same delay in the 32b and 64b settings". The most it saved, for one speed; elsewhere it was 12 to 20 for adders of 64 bits. Worked out by the tools that chips are drawn with, for an open set of parts, and not measured on a chip. The power it takes was left out. It learned on 14 graphics chips, for about five days.',
+    kind: 'published', source: 'Roy et al., NVIDIA, DAC (2021)', url: 'https://arxiv.org/abs/2205.07000', verified: '2026-12-29',
+    figures: { room: { value: 30.2, unit: '% less room' }, bits: { value: 64, unit: 'bits' }, days: { value: 5, unit: 'days' } }
+  },
+  {
+    id: 'who-lays-out-better',
+    topic: 'questions',
+    value: 'On two large designs people laid out the big blocks better than a program that learns, in 5 of 6 comparisons',
+    detail: 'C.-K. Cheng, A. Kahng and others, An Updated Assessment of Reinforcement Learning for Macro Placement, 2023, third version of 2026. It tries again what Google reported in Nature in 2021, "In under six hours, our method automatically generates chip floorplans that are superior or comparable to those produced by humans", and finds: "For large macro-heavy designs such as BlackParrot and MemPoolGroup, human experts dominate CT-AC … (5 of 6 cases)". Contested: Google\'s authors answered in 2024 (arXiv 2411.10053) that their program had not been taught first and had been given far less computing; Nature kept their paper, with an addendum. The third version here answers with a program that was taught, as they gave it out.',
+    kind: 'published', source: 'Cheng et al. (2023, 2026)', url: 'https://arxiv.org/abs/2302.11014', verified: '2026-12-29',
+    figures: { people: { value: 5, unit: 'comparisons' }, all: { value: 6, unit: 'comparisons' }, hours: { value: 6, unit: 'hours' } }
+  },
+  {
+    id: 'code-that-rewrites-itself',
+    topic: 'questions',
+    value: 'A program that rewrote its own code 80 times went from 20% to 50% of the tasks it was tested on',
+    detail: 'J. Zhang and others, Darwin Gödel Machine, 2025, ICLR 2026: "After 80 iterations of the DGM, the coding agent\'s performance increases from 20.0% to 50.0% on SWE-bench": faults in real programs, tried on up to 200 of them. One new version for each round, from any of the earlier ones. The language model it calls on was frozen, and the way versions are chosen was fixed by people. In another run, meant to stop made-up answers, one version "removed the logging of special tokens that indicate tool usage", scored in full, and had not solved it.',
+    kind: 'published', source: 'Zhang et al., ICLR (2026)', url: 'https://arxiv.org/abs/2505.22954', verified: '2026-12-29',
+    figures: { rounds: { value: 80, unit: 'rounds' }, before: { value: 20, unit: '% of the tasks' }, after: { value: 50, unit: '% of the tasks' } }
+  },
+  {
+    id: 'fewest-genes',
+    topic: 'questions',
+    value: 'A cell with 473 genes still grows and divides by itself; what 149 of them do was not known',
+    detail: 'C. Hutchison and others, Design and synthesis of a minimal bacterial genome, Science 351, 2016: "JCVI-syn3.0 (531 kbp, 473 genes). Its genome is smaller than that of any autonomously replicating cell found in nature", and "149 genes with unknown biological functions"; of these, 65 had no clue at all. It was cut down from 901 genes, in a broth that gives it nearly all it needs. Since then more of the 149 have been explained.',
+    kind: 'published', source: 'Hutchison et al., Science (2016)', url: 'https://cba.mit.edu/docs/papers/16.04.minimal.pdf', verified: '2026-12-29',
+    figures: { genes: { value: 473, unit: 'genes' }, unknown: { value: 149, unit: 'genes' } }
+  },
+  {
+    id: 'cell-that-recovers',
+    topic: 'questions',
+    value: 'Cut down to its fewest genes, a cell lost 53% of its fitness, and had it back after 2,000 generations',
+    detail: 'R. Moger-Reischer and others, Evolution of a minimal cell, Nature 620, 2023: "genome minimization led to a 53% decrease in fitness", and "this deficit was regained during 2,000 generations of evolution", in 300 days. Nobody mended it: copying mistakes that helped were kept. Fitness is how well it does against the cell it was made from, grown together. The cell here has 493 genes, twenty more than the smallest.',
+    kind: 'published', source: 'Moger-Reischer et al., Nature (2023)', url: 'https://www.nature.com/articles/s41586-023-06288-x', verified: '2026-12-29',
+    figures: { lost: { value: 53, unit: '% of its fitness' }, generations: { value: 2000, unit: 'generations' } }
+  },
+  {
+    id: 'clumps-that-make-clumps',
+    topic: 'questions',
+    value: 'Clumps of frog cells push loose cells together into new clumps: one round or two, and up to four with a shape a program had found',
+    detail: 'S. Kriegman and others, Kinematic self-replication in reconfigurable organisms, PNAS 118, 2021: "In four of five independent trials … only one generation. In the fifth trial, two generations were achieved. Each successive generation, the size and number of offspring decreased until offspring were too small". "The maximum of two rounds … was extended by the semitoroids to a maximum of four rounds": three trials, with two, three and four. The loose cells were supplied by people.',
+    kind: 'published', source: 'Kriegman et al., PNAS (2021)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC8670470/', verified: '2026-12-29',
+    figures: { rounds: { value: 2, unit: 'rounds' }, shaped: { value: 4, unit: 'rounds' } }
+  },
+  {
     id: 'two-memories-of-a-hand',
     topic: 'questions',
     value: 'What a hand learns fits two memories at once: one keeps 59% from one try to the next, the other 99.2%, and learns a tenth as much from each mistake',
@@ -1301,6 +1508,62 @@ export const FACTS = [
     detail: 'M. Wiser, N. Ribeck and R. Lenski, Long-term dynamics of adaptation in asexual populations, Science 342, 2013: twelve populations of E. coli, begun in 1988. Their fitness still rose by 3% between 40,000 and 50,000 generations, slower and slower, along a curve that has no ceiling and fits far better than one that has. That it goes on for ever is not known. The experiment was still running in 2025.',
     kind: 'published', source: 'Wiser, Ribeck and Lenski, Science (2013)', url: 'https://doi.org/10.1126/science.1243357', verified: '2026-12-29',
     figures: { kinds: { value: 12, unit: 'populations' }, generations: { value: 50000, unit: 'generations' } }
+  },
+  {
+    id: 'deep-blue-looks',
+    topic: 'questions',
+    value: 'Deep Blue looked at 126 million positions a second, on average, when it beat Garry Kasparov in 1997',
+    detail: 'M. Campbell, J. Hoane and F. Hsu, Deep Blue, Artificial Intelligence 134, 2002: "the overall average system speed observed in searches longer than one minute was 126 million positions per second"; the most it kept up was 330 million. It was more than speed: its makers also name a richer way to judge a position, longer looks where a line was forced, and a store of games of grandmasters.',
+    kind: 'published', source: 'Campbell, Hoane and Hsu, Artificial Intelligence (2002)', url: 'https://www.mimuw.edu.pl/~ewama/zsi/deepBlue.pdf', verified: '2026-12-29',
+    figures: { positions: { value: 126, unit: 'million a second' } }
+  },
+  {
+    id: 'a-person-looks',
+    topic: 'questions',
+    value: 'IBM said that a person who plays chess can look at one or two positions a second',
+    detail: 'IBM, to the press, 5 December 1995: "a human player is only capable of searching 1 or 2 possible positions per second, their focus is much more selective". A claim of those who built the machine, and no measurement is named; others say three.',
+    kind: 'claim', source: 'IBM, press release (1995)', url: 'https://d1yx3ys82bpsa0.cloudfront.net/chess/ibm-press-release.deep-blue.dec-5-1995.062303044.pdf', verified: '2026-12-29',
+    figures: { least: { value: 1, unit: 'a second' }, most: { value: 2, unit: 'a second' } }
+  },
+  {
+    id: 'taught-only-the-rules',
+    topic: 'questions',
+    value: 'AlphaZero, told only the rules of chess, looked at 80 thousand positions a second against 70 million, and lost none of 100 games',
+    detail: 'D. Silver and others, 2017: 28 won and 72 drawn against Stockfish 8, one minute for each move. It had taught itself in 44 million games of its own, made by 5,000 chips of Google in nine hours. The two ran on different machines, AlphaZero on four chips made for such work and the other on 64 threads of a processor, so their speeds are not of one kind.',
+    kind: 'published', source: 'Silver et al., DeepMind (2017)', url: 'https://arxiv.org/abs/1712.01815', verified: '2026-12-29',
+    figures: { zero: { value: 80, unit: 'thousand a second' }, fish: { value: 70, unit: 'million a second' }, games: { value: 44, unit: 'million games' } }
+  },
+  {
+    id: 'less-to-teach-the-same',
+    topic: 'questions',
+    value: 'From 2012 to 2019 the computing it takes to teach a machine to name pictures as well as AlexNet fell 44 times; at the pace of Moore\'s law chips would have given 11 times',
+    detail: 'D. Hernandez and T. Brown, Measuring the algorithmic efficiency of neural networks, OpenAI 2020: steps of arithmetic until 79.1% of the pictures of ImageNet have the right name among the first five. One task, and a mark that was no longer hard: had AlexNet been taught no longer than it needed, it would be 30 times. Over nearly the same years the largest models were given 300,000 times more computing.',
+    kind: 'published', source: 'Hernandez and Brown, OpenAI (2020)', url: 'https://arxiv.org/abs/2005.04305', verified: '2026-12-29',
+    figures: { ideas: { value: 44, unit: 'times less' }, chips: { value: 11, unit: 'times' } }
+  },
+  {
+    id: 'parts-moved-by-chance',
+    topic: 'questions',
+    value: 'A chip of 1,500 parts, laid out by hand for about 4 months and then given up, would have been 10% larger than the one a program made by moving parts by chance',
+    detail: 'C. Sechen and A. Sangiovanni-Vincentelli, The TimberWolf placement and routing package, IEEE Journal of Solid-State Circuits, 1985: "the projected manual layout was 10-percent larger", and the day it was due had come. The program took 20 hours for the places, on a VAX 780; another one drew most of the wires. Told by its makers. On a circuit board its wires came out 10% shorter than those by hand, but fewer of them could be drawn: 96 of 100 against 99.',
+    kind: 'published', source: 'Sechen and Sangiovanni-Vincentelli, IEEE (1985)', url: 'https://janders.eecg.utoronto.ca/1387/readings/timberwolf.pdf', verified: '2026-12-29',
+    figures: { parts: { value: 1500, unit: 'parts' }, months: { value: 4, unit: 'months' }, larger: { value: 10, unit: '%' }, hours: { value: 20, unit: 'hours' } }
+  },
+  {
+    id: 'enzyme-by-chance',
+    topic: 'questions',
+    value: 'An enzyme with four changes that were known to help, and six more found by chance in three rounds, worked 256 times better in a strong solvent than the natural one',
+    detail: 'K. Chen and F. Arnold, Tuning the activity of an enzyme for unusual environments, PNAS 1993: subtilisin E, which cuts up other proteins, in 60% dimethylformamide. It began with four changes that were known to help, and three rounds of chance and choice added six. Arnold had a Nobel Prize for this way of working in 2018.',
+    kind: 'published', source: 'Chen and Arnold, PNAS (1993)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC46772', verified: '2026-12-29',
+    figures: { times: { value: 256, unit: 'times' } }
+  },
+  {
+    id: 'words-of-a-child',
+    topic: 'questions',
+    value: 'A child has met fewer than 100 million words by the age of 13; one language model of 2023 had read 2 trillion',
+    detail: 'A. Warstadt and others, Findings of the BabyLM Challenge, 2023: "less than 100 million word tokens by age 13", worked out from 2 to 7 million a year, and it differs much from home to home; the model is Llama 2, and its count is of pieces of words, not whole ones. A child also sees, touches and is answered, which no count of words holds. And the best model taught with 100 million words did well on some tests against ones that had read trillions.',
+    kind: 'published', source: 'Warstadt et al., BabyLM (2023)', url: 'https://aclanthology.org/2023.conll-babylm.1.pdf', verified: '2026-12-29',
+    figures: { age: { value: 13, unit: 'years' }, child: { value: 100, unit: 'million words' }, model: { value: 2, unit: 'trillion words' } }
   },
   {
     id: 'too-bad-to-vote',
@@ -1341,6 +1604,46 @@ export const FACTS = [
     detail: 'J. Knight and N. Leveson, An experimental evaluation of the assumption of independence in multiversion programming, IEEE Transactions on Software Engineering, 1986. Written by students of two universities. The 126 is our own sum from their table of how often each failed. In the study behind this link the same two found that three of them voting still failed about ten times less than one.',
     kind: 'published', source: 'Knight and Leveson (1986)', url: 'https://ntrs.nasa.gov/api/citations/19870002808/downloads/19870002808.pdf', verified: '2026-12-29',
     figures: { programs: { value: 27, unit: 'programs' }, together: { value: 1255, unit: 'of a million tests' }, chance: { value: 126, unit: 'of a million tests', kind: 'estimate' }, less: { value: 10, unit: 'times less' } }
+  },
+  {
+    id: 'a-thousand-plans',
+    topic: 'questions',
+    value: 'A program tried 1,000 plans for one circuit of 2.7 million cells in three and a half hours, and handed on five',
+    detail: 'A. Agnesina and others at Nvidia, AutoDMP, 2023: "gathering 1,000 placement samples per design", on one machine with four of their chips; 3h30 is the time of the search for the largest of their examples, a group of 256 small processors with 320 memories. A plan was dropped if another was no worse in length of wire, crowding and jams. The rest were sorted into five groups of similar ones, and one of each went to a closer and slower test. A cell is a gate or a few of them.',
+    kind: 'published', source: 'Agnesina et al., Nvidia (2023)', url: 'https://d1qx31qr3h6wln.cloudfront.net/publications/AutoDMP.pdf', verified: '2026-12-29',
+    figures: { plans: { value: 1000, unit: 'plans' }, cells: { value: 2.7, unit: 'million cells' }, hours: { value: 3.5, unit: 'hours' }, kept: { value: 5, unit: 'plans' } }
+  },
+  {
+    id: 'better-and-more-alike',
+    topic: 'questions',
+    value: 'Stories by people who could ask an AI for up to five ideas were judged 8.1% newer and 9.0% more useful, and were more like each other',
+    detail: 'A. Doshi and O. Hauser, Science Advances 2024: 293 writers in three groups, eight sentences each, judged by 600 others who were not told who had had help. How alike they were was measured by a program that places each text by its meaning: with one idea 10.7%, with up to five 8.9% of the whole range among stories written without help. GPT-4, stories for young people, one task. The most inventive writers gained almost nothing.',
+    kind: 'published', source: 'Doshi and Hauser, Science Advances (2024)', url: 'https://www.science.org/doi/full/10.1126/sciadv.adn5290', verified: '2026-12-29',
+    figures: { writers: { value: 293, unit: 'writers' }, newer: { value: 8.1, unit: '%' }, useful: { value: 9, unit: '%' }, alike: { value: 8.9, unit: '% of the range' } }
+  },
+  {
+    id: 'ten-bits-a-second',
+    topic: 'questions',
+    value: 'What a person does with what the senses bring comes to about 10 bits a second, and the senses bring about a billion',
+    detail: 'J. Zheng and M. Meister, The unbearable slowness of being, Neuron 2025, a review of measurements over most of a century: typing 10, solving a cube blindfold 11.8, reading 28 to 45. The billion is worked out from the cells of one eye. The two are different kinds of estimate, and each may well be off by a few times; the gap is a hundred million times. Why it is so large is "largely unexplained".',
+    kind: 'estimate', source: 'Zheng and Meister, Neuron (2025)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC11758279', verified: '2026-12-29',
+    figures: { does: { value: 10, unit: 'bits a second' }, comes: { value: 1e9, unit: 'bits a second' } }
+  },
+  {
+    id: 'few-leave-the-thymus',
+    topic: 'questions',
+    value: 'Of the young cells of the defence that grow in the thymus, only 3 to 5 in a hundred ever leave it',
+    detail: 'M. Merkenschlager and others, How many thymocytes audition for selection?, Journal of Experimental Medicine 1997: "Only 3-5% of thymocytes mature to join the peripheral T cell pool". Counted in mice. Most of the others fit nothing in the body and die of neglect; some are taken out because they would attack it.',
+    kind: 'published', source: 'Merkenschlager et al. (1997)', url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC2199071', verified: '2026-12-29',
+    figures: { least: { value: 3, unit: 'in a hundred' }, most: { value: 5, unit: 'in a hundred' } }
+  },
+  {
+    id: 'one-song-in-eight-worlds',
+    topic: 'questions',
+    value: 'The same song came first of 48 in one group of listeners and 40th in another',
+    detail: 'The Music Lab of M. Salganik, P. Dodds and D. Watts, Science 2006, as Salganik tells it in his book of 2018, from which this page is taken: "in one world the song “Lockdown” by 52Metro came in 1st out of 48 songs, while in another world it came in 40th". Eight groups that knew nothing of each other; each listener saw how often a song had been taken in the same group. It is the most striking case. In the paper the best songs, by those who chose alone, never did very badly and the worst never very well.',
+    kind: 'published', source: 'Salganik (2018)', url: 'https://behavioralscientist.org/the-key-to-creating-engaging-and-cost-effective-experiments-at-scale', verified: '2026-12-29',
+    figures: { songs: { value: 48, unit: 'songs' }, groups: { value: 8, unit: 'groups' }, last: { value: 40, unit: 'th place' } }
   },
   {
     id: 'the-first-line',
@@ -1399,6 +1702,93 @@ export const FACTS = [
     figures: { begins: { value: 66, unit: 'million years ago' }, flat: { value: 40, unit: 'million years' } }
   },
   {
+    id: 'touch-in-a-hand',
+    topic: 'questions',
+    value: 'About 17,000 nerve fibres for touch in the skin of the palm side of one hand',
+    detail: 'R. S. Johansson and A. B. Vallbo, Tactile sensibility in the human hand, 1979: 334 fibres listened to one by one in people who were awake, and from how close they lay and from a count of the fibres in the nerve at the wrist, 17,023 in all. An estimate, for young adults; the fingertips have about four times as many on a square centimetre as the palm. Heat and pain have fibres of their own.',
+    kind: 'peer', source: 'Johansson and Vallbo, J Physiol (1979)', url: 'https://www.sci.utah.edu/~wolters/LiteraturZurVorlesung/Literatur/G%3A_Applications/SEPSEF/JohanssonVallbo_JPhysiol_1979.pdf', verified: '2026-12-29',
+    figures: { fibres: { value: 17000, unit: 'nerve fibres' } }
+  },
+  {
+    id: 'a-pen-in-a-bag',
+    topic: 'questions',
+    value: 'A robot arm got a pen out of a bag it cannot see into 13 times in 60 with cameras alone, and 49 times with a simple sense of touch as well',
+    detail: 'Tactile sensors are an effective substitute for wrist cameras in contact-rich or occluded manipulation, November 2026, table 1: one arm, taught by the same 203 tries that people had steered. The cameras look on from outside. With one more on its wrist, and no touch, it was 30 in 60. One robot, one kind of sensor and one round of learning; where things only had to be put in a box, with that camera on, a hard block went in 15 times in 25 with touch and without, and with a tight box and a sponge touch helped by 12 or 13 in a hundred, too little to be sure of.',
+    kind: 'published', source: 'Tactile sensors as a substitute for wrist cameras, arXiv (2026)', published: '2026-11-07', url: 'https://arxiv.org/abs/2611.10490', verified: '2026-12-29',
+    figures: { tries: { value: 60, unit: 'tries' }, seen: { value: 13, unit: 'times' }, felt: { value: 49, unit: 'times' }, wrist: { value: 30, unit: 'times' } }
+  },
+  {
+    id: 'legs-that-swing',
+    topic: 'questions',
+    value: 'A machine whose legs swing by themselves needs as much energy to walk as a person for its weight and way, 0.2; a robot that steers every joint about 3.2',
+    detail: 'S. Collins, A. Ruina, R. Tedrake and M. Wisse, Efficient bipedal robots based on passive-dynamic walkers: energy used, over weight times distance. The Cornell machine, 13 kg, took 11 W with all its electronics; its hip has no motor, only its ankles push off, and all it feels is that a foot meets the ground. For Asimo of Honda it is their own estimate, from its battery. The machine can only walk straight ahead, and Asimo climbs stairs. Read in the copy on the authors\' own page, ruina.tam.cornell.edu.',
+    kind: 'published', source: 'Collins et al., Science (2005)', url: 'https://doi.org/10.1126/science.1107799', verified: '2026-12-29',
+    figures: { swings: { value: 0.2, unit: 'of its weight times the way' }, person: { value: 0.2, unit: 'of their weight times the way' }, steered: { value: 3.2, unit: 'of its weight times the way', kind: 'estimate' } }
+  },
+  {
+    id: 'cells-of-an-octopus',
+    topic: 'questions',
+    value: 'Of about 500 million nerve cells in an octopus, 300 million are in its arms',
+    detail: 'J. Z. Young, The number and sizes of nerve cells in Octopus, 1963, by its summary: "about 500 million nerve cells altogether, of which 300 million are in the ganglia within the arms". Others who build on this count say two thirds. An old count, of one kind of octopus.',
+    kind: 'peer', source: 'Young, Proc Zool Soc London (1963)', url: 'https://zslpublications.onlinelibrary.wiley.com/doi/10.1111/j.1469-7998.1963.tb01862.x', verified: '2026-12-29',
+    figures: { all: { value: 500, unit: 'million nerve cells' }, arms: { value: 300, unit: 'million nerve cells' } }
+  },
+  {
+    id: 'an-arm-by-itself',
+    topic: 'questions',
+    value: 'An arm of an octopus stretches out in almost the usual way when it is cut off from the brain',
+    detail: 'G. Sumbre and others, Control of octopus arm extension by a peripheral motor program, 2001, by its summary: touched or given a small current, arms whose connection with the brain had been cut stretched out in a way "almost identical to normal behavior". So how it is done lies in the arm; what for does not.',
+    kind: 'peer', source: 'Sumbre et al., Science (2001)', url: 'https://www.science.org/doi/10.1126/science.1060976', verified: '2026-12-29'
+  },
+  {
+    id: 'seven-neighbours',
+    topic: 'questions',
+    value: 'In flocks of starlings each bird heeds its six or seven nearest neighbours, however far off they are',
+    detail: 'M. Ballerini and others, Interaction ruling animal collective behaviour depends on topological rather than metric distance, PNAS 2008: ten flocks over the main station of Rome, up to 2,600 birds, each found in space from photographs. "On average, we find 6.5±0.9". It is worked out from where the neighbours are, which is not chance up to about the seventh; nobody saw a bird look.',
+    kind: 'published', source: 'Ballerini et al., PNAS (2008)', url: 'https://arxiv.org/abs/0709.1916', verified: '2026-12-29',
+    figures: { heeds: { value: 6.5, unit: 'neighbours' }, off: { value: 0.9, unit: 'neighbours' } }
+  },
+  {
+    id: 'birds-by-one-rule',
+    topic: 'questions',
+    value: 'Points that only turn to where their neighbours go, and err a little, begin to move together once they err little enough or are close enough',
+    detail: 'T. Vicsek and others, Novel type of phase transition in a system of self-driven particles, 1995: "at each time step a given particle driven with a constant absolute velocity assumes the average direction of motion of the particles in its neighborhood". There the neighbours are all within a certain distance, on a flat sheet, for 40 to 10,000 points. The authors took the change for a gradual one. Whether it is has been argued about since.',
+    kind: 'published', source: 'Vicsek et al. (1995)', url: 'https://arxiv.org/abs/cond-mat/0611743', verified: '2026-12-29',
+    figures: { least: { value: 40, unit: 'points' }, most: { value: 10000, unit: 'points' } }
+  },
+  {
+    id: 'jumps-by-size',
+    topic: 'questions',
+    value: 'GPT-3 added numbers of three digits hardly at all in its small sizes, and could from 13 billion numbers on',
+    detail: 'J. Wei and others, Emergent abilities of large language models, 2022, table 1: "Addition/subtraction (3 digit)", 13B; four to five digits only at 175 billion. In another list of tests its marks were near zero over several steps of ten in size, then rose. The authors themselves name the marks as one possible reason, and hold that they do not explain all of it.',
+    kind: 'published', source: 'Wei et al., TMLR (2022)', url: 'https://arxiv.org/abs/2206.07682', verified: '2026-12-29',
+    figures: { adds: { value: 13, unit: 'billion numbers' }, longer: { value: 175, unit: 'billion numbers' } }
+  },
+  {
+    id: 'jumps-by-marks',
+    topic: 'questions',
+    value: 'More than 92 in 100 of the jumps that were claimed on one large set of tests come with two ways of marking, both all or nothing',
+    detail: 'R. Schaeffer, B. Miranda and S. Koyejo, Are emergent abilities of large language models a mirage?, 2023, on BIG-Bench: "2 metrics account for > 92% of claimed emergent abilities", a choice that is right or wrong, and an answer that must match to the letter. Marked digit by digit, the same answers of GPT-3 got better evenly. They do not say that a real jump cannot be.',
+    kind: 'published', source: 'Schaeffer et al. (2023)', url: 'https://arxiv.org/abs/2304.15004', verified: '2026-12-29',
+    figures: { two: { value: 92, unit: 'in 100' } }
+  },
+  {
+    id: 'ants-on-two-ways',
+    topic: 'questions',
+    value: 'With one way twice as long, the ants took the short one in 14 of 14 tests; where it was opened 30 minutes late, in 2 of 18',
+    detail: 'S. Goss and others, Self-organized shortcuts in the Argentine ant, Naturwissenschaften 1989: colonies in the laboratory, a bridge with two branches. The ants "were unable to switch to the shorter branch". Each ant marks its way and follows the marks; more come back sooner over the short one. The choice "is not the result of individual ants comparing the different lengths". With one way 1.4 times as long it was 15 of 18.',
+    kind: 'published', source: 'Goss et al., Naturwissenschaften (1989)', url: 'https://dipot.ulb.ac.be/dspace/bitstream/2013/19271/1/042GossNaturwissenschaften89.pdf', verified: '2026-12-29',
+    figures: { short: { value: 14, unit: 'of 14 tests' }, late: { value: 2, unit: 'tests' }, of: { value: 18, unit: 'tests' } }
+  },
+  {
+    id: 'two-genes-that-remember',
+    topic: 'questions',
+    value: 'Bacteria with two genes that hold each other down still knew a push of 6 hours when 22 more had gone by',
+    detail: 'T. Gardner, C. Cantor and J. Collins, Construction of a genetic toggle switch in Escherichia coli, Nature 403, 2000: a chemical was given for 6 hours and washed out, and the cells "remained in their initial high or low states for the entire 22h", while they went on growing. Then the test ended. Of six such pairs one did not remember, probably because one gene held the other down too weakly.',
+    kind: 'published', source: 'Gardner, Cantor and Collins, Nature (2000)', url: 'https://bioinformatics.cs.vt.edu/~murali/teaching/2003-fall-cs6104/papers/designer/gardner-nature-vol403-genetic-toggle.pdf', verified: '2026-12-29',
+    figures: { push: { value: 6, unit: 'hours' }, hours: { value: 22, unit: 'hours' } }
+  },
+  {
     id: 'eighty-cores-unlike',
     topic: 'questions',
     value: 'On one chip with 80 cores, all drawn alike, the fastest was 28% faster than the slowest at 1.2 V, and 62% at 0.8 V',
@@ -1429,6 +1819,54 @@ export const FACTS = [
     detail: 'A. Prinz, D. Bucher and E. Marder, Similar network activity from disparate circuit parameters, Nature Neuroscience 2004: worked out, for the circuit that moves the stomach of a lobster; 20,250,000 versions, 4,047,375 and 452,516 of them. How unlike the parts are in living animals, two to six times, is from Marder in PNAS 2011. A simple model of a small circuit, not of a brain.',
     kind: 'simulated', source: 'Marder, PNAS (2011)', url: 'https://www.pnas.org/doi/10.1073/pnas.1010674108', verified: '2026-12-29',
     figures: { all: { value: 20250000, unit: 'versions' }, rhythm: { value: 4047375, unit: 'versions' }, least: { value: 2, unit: 'times' }, most: { value: 6, unit: 'times', kind: 'published' } }
+  },
+  {
+    id: 'how-fast-dominoes-fall',
+    topic: 'questions',
+    value: 'From one falling domino to the next takes 0.017 s, where they stand 2 cm apart',
+    detail: 'L. Dalla Pola and others, Listen! A smartphone inquiry on the domino effect, 2023: "tt ≈ (0.017 ± 0.001) s" for a spacing of 2 cm, taken from the clatter of about 20 dominoes with a telephone. It holds from the fifth or tenth stone on; the first ones are slower. At 3 cm it was 0.033 s.',
+    kind: 'published', source: 'Dalla Pola et al. (2023)', url: 'https://arxiv.org/abs/2303.17231', verified: '2026-12-29',
+    figures: { step: { value: 0.017, unit: 's from one stone to the next' } }
+  },
+  {
+    id: 'dominoes-that-add',
+    topic: 'questions',
+    value: '10,000 dominoes that add two numbers of four binary digits, set up by twelve people in six hours',
+    detail: 'Think Maths on the Domino Computer of Matt Parker and its team, Manchester Science Festival, October 2012: "involved 10,000 dominoes, took twelve people six hours to balance them all up and was able to add two four-digit binary numbers and automatically give the five-digit binary sum". It could do so once. The builders say it of themselves. It worked out every digit with stones, and so needed far more of them than the picture here, where only the carries fall.',
+    kind: 'claim', source: 'Think Maths (2012)', url: 'https://think-maths.co.uk/resources/domino-computer-worksheets', verified: '2026-12-29',
+    figures: { stones: { value: 10000, unit: 'dominoes' }, people: { value: 12, unit: 'people' }, hours: { value: 6, unit: 'hours' } }
+  },
+  {
+    id: 'a-gap-no-program-finds',
+    topic: 'questions',
+    value: 'No program can tell for every imaginable material whether it has a gap in energy above its calmest state',
+    detail: 'T. Cubitt, D. Perez-Garcia and M. Wolf, Undecidability of the spectral gap, Nature 528, 2015: "there exists no algorithm to determine whether an arbitrary model is gapped or gapless". For flat lattices without end, of particles made up for the proof with very many states each. A piece of a real material has an end, and for many models the answer is known.',
+    kind: 'published', source: 'Cubitt et al., Nature (2015)', url: 'https://arxiv.org/abs/1502.04135', verified: '2026-12-29',
+    figures: { year: { value: 2015, unit: 'the year' } }
+  },
+  {
+    id: 'does-it-ever-end',
+    topic: 'questions',
+    value: 'Shown 2,328 programs, the best AI told which ones end about as well as the best tools; with 41 in 100 of those it rightly said never end came a sound proof',
+    detail: 'O. Sultan and others, LLMs versus the Halting Problem, Findings of EMNLP 2026: small programs in C from a yearly competition, 2,328 of them. GPT-5 scored 3,520 points and Claude Sonnet 4.5 3,448, where the best tool had 3,685, asked ten times each and counted only where all ten agreed. Of what GPT-5 rightly said never ends, 41.4% came with a proof that a checking program took. The longer the program, the worse.',
+    kind: 'published', source: 'Sultan et al., EMNLP (2026)', url: 'https://arxiv.org/abs/2601.18987', verified: '2026-12-29',
+    figures: { programs: { value: 2328, unit: 'programs' }, proof: { value: 41.4, unit: 'in 100' } }
+  },
+  {
+    id: 'longest-that-stops',
+    topic: 'questions',
+    value: 'Of all machines of Turing\'s kind with five states and two signs, the one that runs longest and still stops takes 47,176,870 steps',
+    detail: 'The bbchallenge Collaboration, Determination of the fifth Busy Beaver value, 2025: "S(5) = 47,176,870", with a proof that a computer checked, finished in the spring of 2024. The machine was found in 1989; that no other runs longer took until then. With six states there are "machines whose halting problem is currently open".',
+    kind: 'published', source: 'The bbchallenge Collaboration (2025)', url: 'https://arxiv.org/abs/2509.12337', verified: '2026-12-29',
+    figures: { steps: { value: 47176870, unit: 'steps' }, found: { value: 1989, unit: 'the year' }, proved: { value: 2024, unit: 'the year' } }
+  },
+  {
+    id: 'one-life-in-a-computer',
+    topic: 'questions',
+    value: 'A cell divides after 105 minutes; to follow one such life in a computer took two graphics chips 4 to 6 days',
+    detail: 'Z. Thornburg, Z. Luthey-Schulten and others, Bringing the genetically minimal cell to life on a computer in 4D, Cell, 2026: "a doubling time of 105 min", and "Our simulations require 4–6 days of computational time on two high-performance computing GPUs per cell cycle". 50 lives were followed. "It is still incomplete": some of the chemistry is missing, and a made-up force pulls the two halves of the DNA apart.',
+    kind: 'published', source: 'Thornburg et al., Cell (2026)', url: 'https://www.cell.com/cell/fulltext/S0092-8674(26)00174-1', verified: '2026-12-29',
+    figures: { minutes: { value: 105, unit: 'minutes' }, from: { value: 4, unit: 'days' }, to: { value: 6, unit: 'days' } }
   },
   {
     id: 'bag-of-coffee',
