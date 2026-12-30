@@ -11,7 +11,7 @@ import { metAt, stuckIn } from '../lab/seventeen.js';
 import { splitThing } from '../lab/things.js';
 import { TOLD } from '../lab/told.js';
 import { moreOf, part as partOf, word } from '../words/index.js';
-import { times, whole } from './say.js';
+import { against, whole } from './say.js';
 import { toMade } from './ways.js';
 
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (tag === 'button') e.type = 'button'; return e; };
@@ -25,6 +25,7 @@ export function createWorlds({ still, onPlace, onAsk, onStuck, tries }) {
   let last = 0, id = null, cards = null, studio = null, u = 0, want = 0, t = 0, mid = 0, wakes = 0, touched = false, scene = 'hand', stood = '', wide = 0, sides = [];
   const wake = (s = 1.4) => { wakes = Math.max(wakes, s); };
   pull.addEventListener('input', () => { touched = true; want = pull.value / 1000; wake(); });
+  hand.after(known);   // what it did stands under the hand, so that a second line of it never moves what is held
   async function load() { ({ CARDS: cards } = await import('../cards/index.js')); const { createStudio } = await import('./studio.js'); studio = createStudio({ ...cards, ...Object.fromEntries(Object.entries(cards).filter(([, c]) => c.sides).map(([k, c]) => [`${k}~sides`, c.sides])) }); }
 
   const link = (label, on, cls = '') => { const b = el('button', cls, label); b.addEventListener('click', on); return b; };
@@ -52,7 +53,7 @@ export function createWorlds({ still, onPlace, onAsk, onStuck, tries }) {
   const fillOf = u => SCENES.map(k => Object.fromEntries(Object.entries(cards[id].sides.works[k](u)).map(([a, x]) => [a, whole(x)])));
   /* what is told of the scene in view: its name, whether it is worked out, and by how much */
   function tell() {
-    const card = cards[id], s = scene === 'sides', works = !s && card.works?.[scene], now = works ? `${Object.entries(works(u)).map(([n, v]) => `${times(v)} ${word(`cards.${id}.reads.${n}`)}`).join(' · ')}, ${word(`cards.${id}.against.${scene}`)}` : s ? '' : word('lab.all.drawn');
+    const card = cards[id], s = scene === 'sides', works = !s && card.works?.[scene], now = works ? against(id, works(u), word(`cards.${id}.against.${scene}`)) : s ? '' : word('lab.all.drawn');
     const filled = s ? fillOf(u) : null, key = `${id}|${scene}|${now}|${filled && JSON.stringify(filled)}|${touched && Math.floor(u * 50)}`;
     if (key === stood) return; stood = key; const side = (k, f) => word(`cards.${id}.sides.${k}`, f);
     name.textContent = s ? side('all') : word(`cards.${id}.${scene === 'hand' ? 'do' : scene}`); name.hidden = scene === 'hand'; known.textContent = now; known.classList.toggle('worked', !!works);
@@ -68,7 +69,7 @@ export function createWorlds({ still, onPlace, onAsk, onStuck, tries }) {
     /* on every frame while it is read. page: what scrolls. Drawn only while something moves */
     tick(page) {
       const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
-      if (!id || !studio) return; const line = page.getBoundingClientRect().top + page.clientHeight * (innerWidth <= 900 ? 0.7 : 0.42), at = page.scrollTop < 30 ? 'hand' : [...text.querySelectorAll('section')].findLast(s => s.getBoundingClientRect().top < line)?.dataset.scene ?? 'hand';
+      if (!id || !studio) return; const line = s => page.getBoundingClientRect().top + page.clientHeight * ((innerWidth <= 900 ? 0.7 : 0.42) - (s.previousElementSibling?.dataset.scene === 'sides' ? 0.2 : 0)), at = page.scrollTop < 30 ? 'hand' : [...text.querySelectorAll('section')].findLast(s => s.getBoundingClientRect().top < line(s))?.dataset.scene ?? 'hand';   // the machines beside each other stay until the last of them is read
       if (at !== scene) { scene = at; fig.classList.toggle('all', at === 'sides'); fig.classList.toggle('tries', at === 'try'); if (at === 'try') tries.draw(); if (at === 'sides' || cards[id].sides) { if (!touched) u = want = at === 'sides' ? cards[id].sides.look.show : cards[id].look.show; } wake(); }
       const w = field.clientWidth, h = field.clientHeight, size = `${w}|${h}`; if (canvas.dataset.size !== size) { canvas.dataset.size = size; wake(0.3); }
       if (scene === 'try') return; tell(); const s = scene === 'sides', to = s ? 1.5 : SCENES.indexOf(scene); if (!w || (wakes <= 0 && Math.abs(to - mid) < 0.002 && Math.abs(want - u) < 0.001)) return; wakes -= dt; t += still ? 0 : dt;

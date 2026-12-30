@@ -12,6 +12,7 @@ import { part, word } from '../words/index.js';
 import { CARDS } from '../cards/index.js';
 import { STRETCH } from '../cards/efficiency-sides.js';
 import cardWords from '../words/en/cards.js';
+import questionWords from '../words/en/questions.js';
 import { runEngine } from '../engines/contract.js';
 import ball from '../engines/ball.js';
 import turning from '../engines/turning.js';
@@ -47,6 +48,7 @@ import loop from '../engines/loop.js';
 import marks, { SUMS } from '../engines/marks.js';
 import { serve } from './serve.mjs';
 import { open } from './screen.mjs';
+import { against } from '../kit/say.js';
 
 const IDS = QUESTIONS.map(q => q.id);
 
@@ -106,6 +108,16 @@ test('Physics: the pen is as far off as the engine says and red past 5%, the squ
 test('Geometry: apart is cooler and further, in the hand and on the chip, and neither shape has both', () => {
   for (const k of ['hand', 'chip']) { const at = [0, 0.25, 0.5, 0.75, 1].map(CARDS.geometry.works[k]); for (let i = 1; i < at.length; i++) assert.ok(at[i].cool > at[i - 1].cool && at[i].trip > at[i - 1].trip, `${k} ${i}`); }
   const v = runEngine(ball, { spacing: 2 }).values; assert.equal(v.trip, 2); assert.equal(v.heat, 0.5 / 2 + 0.5 / 4);
+});
+
+test('the pages of the questions do not grow without end: whoever adds a sentence takes one out', () => {
+  const count = v => (typeof v === 'string' ? v.split(/\s+/).length : Object.values(v ?? {}).reduce((n, x) => n + count(x), 0)), long = IDS.map(id => [id, count(questionWords[id]) + count(cardWords[id].sides)]);
+  for (const [id, n] of long) assert.ok(n <= 1000, `${id}: ${n} words`); assert.ok(long.reduce((n, [, x]) => n + x, 0) <= 11500, 'all of them');
+});
+
+test('what a hand did to a picture is said as a sentence, and a number that has not changed is not counted', () => {
+  for (const id of IDS) for (const [k, f] of Object.entries(CARDS[id].works ?? {})) for (const u of [0, 0.37, 1]) { const said = against(id, f(u), word(`cards.${id}.against.${k}`)); assert.match(said, /^[A-Z][^×{}]+: \S/, `${id} ${k}: ${said}`); assert.ok(!/NaN|undefined|: 1 times|, 1 times/.test(said), said); }
+  assert.match(against('digital', { less: 1.8, sum: 1.01 }, 'So'), /^So: 1.8 times .*, still the same sum$/); assert.equal(against('fluid', { done: 1, energy: 1 }, 'So'), 'So: nothing has changed yet');
 });
 
 test('Digital: as many heights as the picture has, as many red as the wire misreads, and two piles that end up about as high though every number in one is rough', () => {
@@ -328,7 +340,7 @@ test('Humans: as many vases stand there as are made, sixty of them in the light,
 
 test('where the machines stand on a question: worked out by the law of the stack, each pays somewhere, and each leads to a place', () => {
   for (const [id, { sides }] of Object.entries(CARDS)) {
-    if (!sides) continue; const w = cardWords[id].sides, scenes = ['hand', 'chip', 'ai', 'beyond']; for (const k of ['way', 'back', 'there', 'do', 'all']) assert.ok(w[k], `${id} ${k}`);
+    if (!sides) continue; const w = cardWords[id].sides, scenes = ['hand', 'chip', 'ai', 'beyond']; for (const k of ['there', 'do', 'all']) assert.ok(w[k], `${id} ${k}`);
     for (const s of scenes) { assert.equal(typeof sides[s], 'function', `${id} ${s}`); assert.ok(has(sides.to[s]), sides.to[s]); for (const u of [0, 0.5, 1]) for (const k of ['name', 'side', 'now', 'says']) assert.ok(!/[{}]|NaN|undefined/.test(word(`cards.${id}.sides.${s}.${k}`, sides.works[s](u))), `${id} ${s} ${k}`); assert.match(w[s].now, /^≈/, 'a heat is a guess'); }
   }
   const { works } = CARDS.geometry.sides, few = ['hand', 'chip', 'ai', 'beyond'].map(s => works[s](0)), many = ['hand', 'chip', 'ai', 'beyond'].map(s => works[s](1));

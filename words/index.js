@@ -76,6 +76,8 @@ export function word(path, fill) {
 }
 /* what is told at more length of a big question, by the part of its page: paragraphs, one a line (lab/told.js) */
 export const moreOf = id => Object.fromEntries(Object.entries(now.questions[id].more ?? {}).map(([k, s]) => [k, s.split('\n')]));
+/* the numbers under a question's picture that are worth a word also when nothing has changed them */
+export const stillOf = id => now.cards[id].still ?? {};
 /* everything an address says: name, lead, body, turn, asks, keeps, guess, and its sources in words */
 export function wordsAt(address) { const a = find(address), w = now[a.place]; return { ...(a.machine !== 'today' ? (a.level === 'stack' ? now[a.machine].says[a.place] : now[a.machine].inside[a.place][a.level]) : (a.follow ? w.follow[a.follow] : w.levels)[a.level]), sources: a.from.map(k => now.lab.sources[k]) }; }
 /* the path to a machine's own words for something, or null where it has none and today's are said */
