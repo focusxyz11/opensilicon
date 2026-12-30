@@ -1310,6 +1310,22 @@ export const FACTS = [
     figures: { size: { value: 12.3, unit: 'thousandths' }, half: { value: 2.84, unit: 'thousandths' }, nine: { value: 2.5, unit: 'thousandths' }, bitsHalf: { value: 4.74, unit: 'bits' }, noiseThere: { value: 0.33, unit: 'thousandths' }, fresh: { value: 2.5, unit: 'thousandths' }, month: { value: 1.65, unit: 'times as much' }, sound: { value: 5, unit: 'thousandths' }, babble: { value: 10, unit: 'thousandths' }, door: { value: 13.9, unit: 'fJ for each step', kind: 'estimate' }, entry: { value: 1.27, unit: 'fJ for each step', kind: 'modeled' } }
   },
   {
+    id: 'a-net-that-teaches-itself',
+    topic: 'learning',
+    value: 'A net of 32 transistors learned by being shown, with no processor that works it out, in about five seconds, and then answers in about a millionth of a second',
+    detail: 'Measured. S. Dillavou and others, University of Pennsylvania: 16 crossings, 32 pieces, each a pair of transistors that share one capacitor; its voltage, between 1.1 and about 5.7 V, is what the piece has learned. Each thing is shown for 100 µs at a time. It learned to tell whether two inputs are unlike, reaching its final state "around five seconds" in, and 29 curves. That is time with learning switched on; with the pauses it was about twice as long. An answer settles in about 1 µs, and all of it in 4 µs or less; 10 to 20 pJ for each piece is worked out from measured voltages for 2 µs, without what lays the voltages on. While it learns, the circuits beside each piece take about 100 mW. A small computer still chooses what is shown and switches learning on and off, and what was learned fades: "poor memory fidelity over time", without a number.',
+    kind: 'published', source: 'Dillavou et al., PNAS (2024)', published: '2024-04-05', url: 'https://arxiv.org/abs/2311.00537', verified: '2026-12-30',
+    figures: { pieces: { value: 32, unit: 'pieces' }, crossings: { value: 16, unit: 'crossings' }, step: { value: 100, unit: 'µs' }, learned: { value: 5, unit: 's' }, settles: { value: 1, unit: 'µs' }, answer: { value: 15, unit: 'pJ for each piece', kind: 'estimate', note: '10 to 20' }, teaching: { value: 100, unit: 'mW for each piece' }, least: { value: 1.1, unit: 'V' }, most: { value: 5.7, unit: 'V' } }
+  },
+  {
+    id: 'it-never-settles',
+    topic: 'learning',
+    value: 'Shown two things by turns, such a net does not settle where both are right, but goes round and round, the further the longer each is shown',
+    detail: 'Measured. S. Dillavou, M. Guzman and others, on the net of a-net-that-teaches-itself and on one of only two pieces that learn beside a fixed one. Every piece goes on by itself a little while learning is on, by about 2 V a second, most of it from one part that multiplies; in one of the two small nets by 2.9 and 4.7. "They do not stem from noise": it goes round the same way wherever it began. How far it goes grows with the time, until a piece can open no further. For telling things apart there is a way out: pull always equally hard, and for a shorter time the nearer the answer is; then no answer was wrong, where the usual way gets worse.',
+    kind: 'published', source: 'Dillavou, Guzman, Liu and Durian, arXiv 2505.22887 (2025)', published: '2026-03-17', url: 'https://arxiv.org/abs/2505.22887', verified: '2026-12-30',
+    figures: { one: { value: 2.9, unit: 'V a second' }, other: { value: 4.7, unit: 'V a second' }, learns: { value: 2500, unit: 'V a second for each V squared' }, opens: { value: 0.7, unit: 'V' }, conducts: { value: 0.0008, unit: 'for each V and ohm' }, high: { value: 0.435, unit: 'V' }, low: { value: 0.02, unit: 'V' }, first: { value: 0.31, unit: 'V' }, second: { value: 0.14, unit: 'V' }, together: { value: 18, unit: 'ms for each thing, below which it takes both together' } }
+  },
+  {
     id: 'what-cheaper-light-did',
     topic: 'questions',
     value: 'When light got a tenth cheaper, people in Britain asked for about a tenth more of it around 1900, and for half as much more around 1950',
