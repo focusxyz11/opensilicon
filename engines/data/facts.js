@@ -1888,9 +1888,9 @@ export const FACTS = [
     id: 'longest-that-stops',
     topic: 'questions',
     value: 'Of all machines of Turing\'s kind with five states and two signs, the one that runs longest and still stops takes 47,176,870 steps',
-    detail: 'The bbchallenge Collaboration, Determination of the fifth Busy Beaver value, 2025: "S(5) = 47,176,870", with a proof that a computer checked, finished in the spring of 2024. The machine was found in 1989; that no other runs longer took until then. With six states there are "machines whose halting problem is currently open".',
-    kind: 'published', source: 'The bbchallenge Collaboration (2025)', url: 'https://arxiv.org/abs/2509.12337', verified: '2026-12-29',
-    figures: { steps: { value: 47176870, unit: 'steps' }, found: { value: 1989, unit: 'the year' }, proved: { value: 2024, unit: 'the year' } }
+    detail: 'The bbchallenge Collaboration, Determination of the fifth Busy Beaver value, 2025: "S(5) = 47,176,870", with a proof that a computer checked, finished in the spring of 2024. The machine was found in 1989; that no other runs longer took until then. With six states there are "machines whose halting problem is currently open"; the one of them that engines/tape.js runs is called Antihydra. Its table 1 has the longest runs with two, three and four states too: 6, 21 and 107 steps.',
+    kind: 'published', source: 'The bbchallenge Collaboration (2025)', url: 'https://arxiv.org/abs/2509.12337', verified: '2026-12-30',
+    figures: { steps: { value: 47176870, unit: 'steps' }, two: { value: 6, unit: 'steps' }, three: { value: 21, unit: 'steps' }, four: { value: 107, unit: 'steps' }, found: { value: 1989, unit: 'the year' }, proved: { value: 2024, unit: 'the year' } }
   },
   {
     id: 'one-life-in-a-computer',

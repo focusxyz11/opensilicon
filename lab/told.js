@@ -7,7 +7,7 @@ import { brainFact, ofBrain } from '../engines/data/brain.js';
 import moving from '../engines/moving.js';
 import wafer from '../engines/wafer.js';
 import signal from '../engines/signal.js';
-import fluid, { asInput, MOST, YEARS } from '../engines/fluid.js';
+import fluid, { asInput, YEARS } from '../engines/fluid.js';
 import sums, { STREAMS, asInput as asStreams } from '../engines/sums.js';
 import grip, { SOFT } from '../engines/grip.js';
 import foresee, { KINDS } from '../engines/foresee.js';
@@ -69,9 +69,9 @@ export const TOLD = {
   fluid: {
     from: ['told-what-to-do', 'set-again-or-for-good', 'what-the-chips-did', 'when-one-walks'].map(fact),
     fill: () => {
-      /* the work drifts away; cast whole, half of it, and whole again every year and a half */
-      const run = (builds, fixed) => { const { away, energy } = runEngine(fluid, { world: 0, ...asInput(Array.from({ length: builds }, (_, k) => YEARS * k / builds), Array(builds).fill(fixed)) }).values; return { done: Math.round(100 * (1 - away)), energy }; }, one = run(1, 1), half = run(1, 0.5), often = run(MOST, 1), costs = k => F('set-again-or-for-good', k), did = k => F('what-the-chips-did', k);
-      return { years: YEARS, cast: Math.round(100 * one.energy), done: one.done, half: half.done, energy: Math.round(100 * half.energy), often: often.done, dearer: Math.round(often.energy / one.energy), room: costs('room'), slow: costs('slow'), power: costs('power'), plainThen: did('plainThen'), plain: did('plain'), whole: did('whole'), since: did('since'),
+      /* the work drifts away; cast whole, and half of it */
+      const run = fixed => { const { away, energy } = runEngine(fluid, { world: 0, ...asInput([0], [fixed]) }).values; return { done: Math.round(100 * (1 - away)), energy }; }, one = run(1), half = run(0.5), costs = k => F('set-again-or-for-good', k), did = k => F('what-the-chips-did', k);
+      return { years: YEARS, cast: Math.round(100 * one.energy), done: one.done, half: half.done, energy: Math.round(100 * half.energy), room: costs('room'), slow: costs('slow'), power: costs('power'), plainThen: did('plainThen'), plain: did('plain'), whole: did('whole'), since: did('since'),
         kinds: F('when-one-walks', 'kinds') };
     }
   },
