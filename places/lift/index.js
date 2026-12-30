@@ -16,7 +16,7 @@ export function under({ i, from, start, o, d }, high) {
 
 /* where a stack that is off rests: where the hand let go of it, at [x, z]. Only if it hides the chip or a stack that stands there, lies
    on another that is off, or reaches over the words or the edge of the page does it go, and then to the nearest free spot, off any empty
-   place too. On the blank it may lie. at: { stands, empty, others }, middles of places and of stacks that are off; eye: the camera */
+   place too. The blank is kept in sight as they are: a name points at it, and nobody should take a stack for it. at: { stands, empty, others }, middles of places and of stacks that are off; eye: the camera */
 const LEAN = 1.5 * MM;   // so much of it may reach over something
 export function restAt([x, z], { stands = [], empty = [], others = [] }, eye, page) {
   const S = STACK.side / 2, cu = Math.cos(eye.turn), su = Math.sin(eye.turn), ct = Math.cos(eye.tilt), st = Math.sin(eye.tilt), [W, H] = page?.size ?? [16, 10], far = 2.43 * Math.max(1, 1.45 * H / W) * eye.span;   // how far off the camera stands (kit/stage.js, setCamera)
@@ -41,7 +41,7 @@ export function restAt([x, z], { stands = [], empty = [], others = [] }, eye, pa
 
 /* the same as steps from its place, for stack i that was let go at `to`; off, laid: which are off, and where each of them rests */
 export function restOf(i, to, off, laid, eye, page) {
-  const p = PLACES[i], mids = (on, by = () => [0, 0]) => PLACES.flatMap((q, k) => (on(k, q) ? [[q.x + by(k)[0], q.z + by(k)[1]]] : [])), [x, z] = restAt([p.x + to[0], p.z + to[1]], { stands: mids((k, q) => !off[k] && !q.blank), empty: mids((k, q) => off[k] && !q.blank), others: mids(k => k !== i && off[k] && laid[k], k => laid[k]) }, eye, page);
+  const p = PLACES[i], mids = (on, by = () => [0, 0]) => PLACES.flatMap((q, k) => (on(k, q) ? [[q.x + by(k)[0], q.z + by(k)[1]]] : [])), [x, z] = restAt([p.x + to[0], p.z + to[1]], { stands: mids(k => !off[k]), empty: mids((k, q) => off[k] && !q.blank), others: mids(k => k !== i && off[k] && laid[k], k => laid[k]) }, eye, page);
   return [x - p.x, z - p.z];
 }
 
