@@ -16,7 +16,7 @@ export default {
   },
   trust: {
     do: 'Test more of it', low: 'The lit corner is what was tried.', mid: 'You tried far more. But what there is to try grew faster.', high: 'Nearly all is still dark. And people lean on it.',
-    chip: 'More cases than anyone can try', ai: 'Who checks the checker?', beyond: 'An aircraft nobody can see into',
+    chip: 'More cases than anyone can try', ai: 'Who checks the checker?', beyond: 'An aircraft cut open, and still dark',
     does: { chip: 'Test more of it', ai: 'Add one more checker', beyond: 'Light more of it up' },
     reads: { tries: 'as many tried', all: 'as many to try' }, against: { hand: 'Compared with one machine and a small adder', chip: 'Compared with a day of 10,000 machines' }, guess: 'In the first picture, each step makes the adder one bit wider, and we chose how many machines are added. The share that is lit is true, if you count the pieces inside the block too. How much the block grows is not true: it would have to grow far more. In the chip there is one adder, for numbers of 35 bits.'
   },
@@ -102,7 +102,7 @@ export default {
     do: 'Make light cheaper', low: 'One lamp, and it was dear.', mid: 'Each is smaller: it takes less. And there are more.', high: 'Less for each, and more in all.',
     chip: 'One part becomes four, and each takes less', ai: 'Halls, planned round power', beyond: 'Better engines, more coal',
     does: { chip: 'Cut each into four', ai: 'Make computing cheaper', beyond: 'Make better engines' },
-    reads: { light: 'as much light', asked: 'as many parts', total: 'as much energy in all' }, against: { hand: 'Compared with the first lamp', chip: 'Compared with a single part' }, guess: 'We also chose how many more lamps and parts are asked for as each gets cheaper. We took it from the light one person used in Britain, from 1800 to 2000. But people also grew much richer in that time. And it did not go evenly: for a while they used more light with less energy. That chips go the same way is our guess too. Every lamp and every glowing part is drawn as large as the energy it takes. For the machines, we chose to show the words of a quarter of a second, and how closely the grains lie. What each machine takes is worked out, and not measured.',
+    reads: { light: 'as much light', asked: 'as many parts', total: 'as much energy in all' }, against: { hand: 'Compared with the first lamp', chip: 'Compared with one part, not yet cut' }, guess: 'We also chose how many more lamps and parts are asked for as each gets cheaper. We took it from the light one person used in Britain, from 1800 to 2000. But people also grew much richer in that time. And it did not go evenly: for a while they used more light with less energy. That chips go the same way is our guess too. Every lamp and every glowing part is drawn as large as the energy it takes. For the machines, we chose to show the words of a quarter of a second, and how closely the grains lie. What each machine takes is worked out, and not measured.',
     sides: {
       there: 'Go to this machine', do: 'Answers at once: {answers}', all: 'A fuller jar draws more power',
       hand: { name: 'Today', side: 'It reads once for all answers', now: '≈ {joules} J for {per} words · {watts} W in all', says: 'The more answers there are, the less each word takes, and the machine draws a little more.' },
