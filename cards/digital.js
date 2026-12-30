@@ -2,7 +2,8 @@
 import { runEngine } from '../engines/contract.js';
 import signal, { erfc, noiseAt } from '../engines/signal.js';
 import { DEEP, LONG, NUMBERS, rounded, default as few, waveAt } from '../engines/rounded.js';
-import { mix, ss, rnd, INK, PALE, WHITE, BLUE, HOT, slab, rods, boxes, balls } from './tools.js';
+import { word } from '../words/index.js';
+import { mix, ss, rnd, INK, PALE, WHITE, BLUE, HOT, slab, rods, boxes, balls, sign, hang } from './tools.js';
 
 /* the hand moves the border along the wave. In the chip it is the height from which on a wire is read as a 1, from where a 0 lies to where a 1 lies and a little past them; its strength is that of the question's own
    picture. In AI it goes up a pile of numbers, and those below it are rough */
@@ -18,11 +19,15 @@ export default {
   look: { field: ['#9cc3da', '#c3dbe7'], zoom: 1, up: -4, tilt: 0.3, turn: 0.12, show: 0.36 },
   /* the wave goes on by itself, called so or not; how a column becomes what it is called takes it a moment */
   hand: h => {
-    const g = h.group(), m = h.many(h.box, h.mat(WHITE, { rough: 0.6 }), LONG * DEEP, g), s = 1.4; let now = null, how = null;
+    const g = h.group(), m = h.many(h.box, h.mat(WHITE, { rough: 0.6 }), LONG * DEEP, g), s = 1.4, high = 27, glass = slab(h, g, 0, high / 2, 0, 0.35, high, DEEP * s + 2, BLUE, { see: 0.34 }), edge = slab(h, g, 0, high, 0, 0.6, 0.6, DEEP * s + 2, BLUE); let now = null, how = null, stands = 0; g.scale.setScalar(0.9);
+    /* what a stretch of the front row is called stands on it, and never on one that is too narrow for it */
+    const names = [0, 1].map(v => Array.from({ length: 5 }, () => sign(h, g, word(`cards.digital.${v ? 'one' : 'nought'}`), [0, 0, 0], v ? 4.4 : 3.8, v ? WHITE : INK))), front = (DEEP / 2) * s + 0.4;
     return (u, t, dt) => {
       const wave = waveAt(t), rough = DEEP * Math.round(LONG * u), to = rounded(wave, rough, 2), k = now && dt ? 1 - Math.exp(-dt / 0.09) : 1;
+      stands = now ? mix(stands, rough / DEEP, k) : rough / DEEP; glass.position.x = edge.position.x = (stands - LONG / 2) * s;
       now = to.map((v, i) => (now ? mix(now[i], v, k) : v)); how = to.map((_, i) => mix(how ? how[i] : 0, Number(i < rough), how ? k : 1));
       wave.forEach((w, n) => { const i = Math.floor(n / DEEP), j = n % DEEP, H = 2 + now[n] * 18, z = mix(1, 0.86, how[n]) * s; m.put(n, [(i - (LONG - 1) / 2) * s, H / 2, (j - (DEEP - 1) / 2) * s], [z, H, z], null, h.blend(h.blend('#9fc4dd', '#5d93c4', w), to[n] > 0.5 ? INK : '#efeadf', how[n])); }); m.done();
+      const used = [0, 0]; for (let i = 0; i < rough / DEEP;) { const v = to[i * DEEP + DEEP - 1]; let e = i; while (e < rough / DEEP && to[e * DEEP + DEEP - 1] === v) e++; if (e - i > 3 && used[v] < 5) hang(names[v][used[v]++], [((i + e) / 2 - LONG / 2) * s, v ? 15 : 4.3, front]); i = e; } names.forEach((all, v) => all.slice(used[v]).forEach(x => hang(x, [0, 0, 0], 0)));
     };
   },
   chip: h => {

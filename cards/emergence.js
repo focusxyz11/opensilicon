@@ -3,7 +3,8 @@ import { runEngine } from '../engines/contract.js';
 import flock, { BIRDS, SEES, STEPS } from '../engines/flock.js';
 import loop, { HEARS } from '../engines/loop.js';
 import marks, { DIGITS, HARD, SUMS } from '../engines/marks.js';
-import { clamp, mix, ss, rnd, S, C, INK, PALE, WHITE, AMBER, BLUE, slab, orb, boxes, balls, rods } from './tools.js';
+import { word } from '../words/index.js';
+import { clamp, mix, ss, rnd, S, C, INK, PALE, WHITE, AMBER, BLUE, slab, orb, boxes, balls, rods, sign, hang } from './tools.js';
 
 /* the hand: how many neighbours a bird watches; how strongly two gates hear each other; and how often a growing mind gets a digit right */
 const sees = u => Math.round(SEES * u ** 1.3), fly = u => runEngine(flock, { sees: sees(u) }), hold = u => runEngine(loop, { hears: HEARS * u }).values, right = u => mix(0.45, 0.97, u), test = u => runEngine(marks, { right: right(u) }).values;
@@ -27,11 +28,13 @@ export default {
       for (let i = 0; i < BIRDS; i++) { const p = [0, 1, 2].map(c => now.at[3 * i + c]), w = [0, 1, 2].map(c => now.way[3 * i + c]), v = Math.hypot(...w) || 1, to = p.map(x => (x - 0.5) * wide), with_ = w.reduce((s, x, c) => s + x * all[c], 0) / v / l; m.aim(i, to, to.map((x, c) => x + w[c]), 1.45 * ss(0, 0.07, Math.min(...p.map(x => Math.min(x, 1 - x)))), h.blend('#dd7a34', INK, ss(-0.2, 0.85, with_))); } m.done();
     };
   },
-  /* two gates that hold each other down, a while after a push: how high each stands is its level. The rods between them are as thick as they hear each other well */
+  /* two gates that hold each other down, a while after a push: how high each stands is its level. Above the sheet of glass a level is
+     a 1 and below it a 0; the nearer both come to the glass, the less it says which is which. The rods between them are as thick as they hear each other well */
   chip: h => {
-    const g = h.group(), tall = 24, x = 10, b = boxes(h, g, 2), r = rods(h, g, 42, WHITE), mark = boxes(h, g, 2);
-    for (const s of [-1, 1]) slab(h, g, s * x, 2, 0, 11, 4, 11, INK); [-1, 1].forEach((s, i) => mark.put(i, [s * x, 4 + tall / 2, 0], [10.4, 0.35, 10.4], null, WHITE)); mark.done();
-    return u => { const { high, low } = hold(u), w = 0.15 + 1.1 * u; [low, high].forEach((v, i) => b.put(i, [(i ? 1 : -1) * x, 4 + v * tall / 2, 0], [8, Math.max(0.05, v * tall), 8], null, h.blend('#a8c1f2', BLUE, ss(0.5, 1, v)))); b.done(); let c = 0; for (const s of [-1, 1]) { const at = k => { const a = k / 20 * Math.PI; return [-s * x * C(a), 2, s * (5.5 + 7 * S(a))]; }; for (let k = 0; k < 20; k++) r.rod(c++, at(k), at(k + 1), w); } r.done(c); };
+    const g = h.group(), tall = 24, x = 10, b = boxes(h, g, 2), r = rods(h, g, 42, WHITE), W = k => word(`cards.emergence.${k}`), says = [sign(h, g, W('nought'), [0, 0, 0], 6, INK), sign(h, g, W('one'), [0, 0, 0], 6)], lost = [-1, 1].map(() => sign(h, g, W('neither'), [0, 0, 0], 6, INK));
+    for (const s of [-1, 1]) { slab(h, g, s * x, 2, 0, 11, 4, 11, INK); hang(sign(h, g, W('gate'), [0, 0, 0], 2.8), [s * x, 2, 5.6]); } slab(h, g, 0, 4 + tall / 2, 0, 2 * x + 13, 0.35, 12, WHITE, { see: 0.5 });
+    return u => { const { high, low } = hold(u), w = 0.15 + 1.1 * u; [low, high].forEach((v, i) => b.put(i, [(i ? 1 : -1) * x, 4 + v * tall / 2, 0], [8, Math.max(0.05, v * tall), 8], null, h.blend('#a8c1f2', BLUE, ss(0.5, 1, v)))); b.done();
+      const sure = ss(0.15, 0.5, high - low); [low, high].forEach((v, i) => { const X = (i ? 1 : -1) * x, y = i ? 4 + v * tall - 4.5 : 4 + v * tall + 4; hang(says[i], [X, y, 4.2], sure); hang(lost[i], [X, 4 + v * tall + 5, 0], 1 - sure); }); let c = 0; for (const s of [-1, 1]) { const at = k => { const a = k / 20 * Math.PI; return [-s * 5 * C(a), 2, s * (1.5 + 5.5 * S(a))]; }; for (let k = 0; k < 20; k++) r.rod(c++, at(k), at(k + 1), w); } r.done(c); };
   },
   /* a test, marked: a sum is a row of five digits. A digit that is right is white; where all five are right the whole row is gold and stands out */
   ai: h => {

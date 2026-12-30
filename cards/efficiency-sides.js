@@ -59,7 +59,7 @@ function apart(p, n, size, top, rounds) {
 const hotOf = c => clamp((c - 32) / 56), warm = (h, from, c) => h.blend(from, HOT, hotOf(c) ** 1.3);
 /* one of the four: the jar, its grains, and the machine it stands on, in small: foot(h, group) => (how warm it is) => {…} */
 const jar = (scene, seed, foot) => h => {
-  const id = ID[scene], g = h.group(), { at, most } = pile(id, seed), fine = most > 900, m = h.many(new h.T.SphereGeometry(0.5, fine ? 9 : 16, fine ? 7 : 12), h.mat('#f0b050', { glow: '#c4690f', rough: 0.6 }), most, g), under = foot(h, g);
+  const id = ID[scene], g = h.group(), { at, most } = pile(id, seed), fine = most > 900, m = h.many(new h.T.SphereGeometry(0.5, fine ? 9 : 16, fine ? 7 : 12), h.mat('#e2713a', { glow: '#a8340c', rough: 0.7 }), most, g), under = foot(h, g);
   const glass = (geo, y, see) => { const s = h.mesh(geo, h.mat('#cfc6ea', { rough: 0.15, see, two: true }), g); s.position.y = y; s.material.depthWrite = false; return s; };
   glass(new h.T.CylinderGeometry(R + 0.5, R + 0.5, HIGH, 48, 1, true), FOOT + HIGH / 2, 0.13); glass(new h.T.TorusGeometry(R + 0.5, 0.35, 8, 60).rotateX(Math.PI / 2), FOOT + HIGH, 0.6);
   let stood = null;
