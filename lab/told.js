@@ -26,11 +26,11 @@ import { LIGHT } from '../engines/rebound.js';
 import looking, { ASKED, LOOKS, nearestOf } from '../engines/looking.js';
 import plans, { MOST as PLANS } from '../engines/plans.js';
 import scribe, { TIGHT } from '../engines/scribe.js';
-import topple from '../engines/topple.js';
+import topple, { DIGITS } from '../engines/topple.js';
 import { NANDS } from '../engines/adder.js';
 import { MACHINES } from '../machines/index.js';
 
-const wires = k => ofBrain('wiring-rule', k);
+const wires = k => (2 ** ofBrain('wiring-rule', k)).toFixed(2);   // of a piece with twice the parts: how many times as many lead out of it
 const F = (id, k) => figure(id, k).value, twice = power => Math.round((2 ** power - 1) * 100), near = (x, n) => `≈ ${(Math.round(x / n) * n).toLocaleString('en')}`;   // twice: by how many in a hundred it grows where a city is twice as large
 
 export const TOLD = {
@@ -125,7 +125,7 @@ export const TOLD = {
       /* the same wish said twice: the second time so strictly that it rules out the one that was meant */
       const [strict, more] = [0.07, 0.06].map(halo => runEngine(looking, { made: ASKED, halo }).values.left), plan = k => F('a-thousand-plans', k), told = k => F('better-and-more-alike', k), song = k => F('one-song-in-eight-worlds', k);
       return { looks: LOOKS, made: big(ASKED), seen: Math.round(100 * LOOKS / ASKED), near: (nearestOf(LOOKS).off / nearestOf(ASKED).off).toFixed(1), left: strict, few: more, plans: big(plan('plans')), cells: plan('cells'), hours: plan('hours'), kept: plan('kept'), all: big(PLANS), unbeaten: runEngine(plans, { made: PLANS }).values.left,
-        writers: told('writers'), newer: told('newer'), useful: told('useful'), does: F('ten-bits-a-second', 'does'), least: F('few-leave-the-thymus', 'least'), most: F('few-leave-the-thymus', 'most'), songs: song('songs'), groups: song('groups'), last: song('last') };
+        writers: told('writers'), newer: told('newer'), useful: told('useful'), alike: told('alike'), does: F('ten-bits-a-second', 'does'), least: F('few-leave-the-thymus', 'least'), most: F('few-leave-the-thymus', 'most'), songs: song('songs'), groups: song('groups'), last: song('last') };
     }
   },
   moore: {
@@ -164,9 +164,9 @@ export const TOLD = {
   nature: {
     from: ['how-fast-dominoes-fall', 'dominoes-that-add', 'moving-on-chip', 'a-gap-no-program-finds', 'no-program-can-tell', 'does-it-ever-end', 'longest-that-stops', 'rule-110', 'one-life-in-a-computer'].map(fact),
     fill: () => {
-      /* the sum in the picture, to its end */
+      /* the sum in the picture, to its end; its numbers have as many digits as those of the dominoes in Manchester had */
       const [a, b] = [11, 5], { down, seconds, sum } = runEngine(topple, { a, b }).values, long = k => F('longest-that-stops', k), life = k => F('one-life-in-a-computer', k);
-      return { a, b, stones: down, sum, many: big(F('dominoes-that-add', 'stones')), gates: NANDS * sum.toString(2).length, quicker: big(seconds / (F('moving-on-chip', 'addTime') * 1e-12)), programs: big(F('does-it-ever-end', 'programs')), proof: Math.round(F('does-it-ever-end', 'proof')),
+      return { a, b, stones: down, sum, many: big(F('dominoes-that-add', 'stones')), digits: DIGITS, largest: 2 ** DIGITS - 1, gates: NANDS * sum.toString(2).length, quicker: big(seconds / (F('moving-on-chip', 'addTime') * 1e-12)), programs: big(F('does-it-ever-end', 'programs')), proof: Math.round(F('does-it-ever-end', 'proof')),
         steps: long('steps').toLocaleString('en'), proved: long('proved'), minutes: life('minutes'), from: life('from'), to: life('to') };
     }
   }
