@@ -1,12 +1,12 @@
-/* The stack: a computer pulled apart, eight plates. It is the lab's home, its map and its guide. Every plate is what one
+/* The stack: a computer pulled apart, eight plates. Every plate is what one
    small piece of the plate above looks like when it is opened, and the pile shows it: a frame round that piece, its door,
    grows until it is the edge of the plate below (links). Go to a plate and the others make room; go on down, and the
-   door opens. Every plate is drawn at a scale of its own.
+   door opens. Each has a scale of its own.
 
-   Another machine is the same pile with some of its plates exchanged, told layer by layer (which).
+   Another machine is the same pile with some of its plates exchanged, layer by layer (which).
 
-   Every layer has a clock of its own, so that one of them can move while the others wait (tick).
-   The plates: upper.js and lower.js beside this, and a file for each other machine; what they are made of: parts.js. */
+   Every layer has a clock of its own, so that one can move while the others wait (tick).
+   The plates: upper.js, lower.js, and a file for each other machine; made of: parts.js. */
 
 import { WIDE, DEEP, X, Z, createBuilder, mix, smooth } from './parts.js';
 import { mind, machine, pack, chip } from './upper.js';
@@ -15,11 +15,12 @@ import adds from './adds.js';
 import beneath from './beneath.js';
 import flows from './flows.js';
 import cast from './cast.js';
+import analog from './analog.js';
 import { LAYERS, MACHINES } from '../../lab/atlas.js';
 import { INK, HEATS } from '../../kit/styles.js';
 import { first, meets, near, topsOf } from '../../kit/touch.js';
 
-const OTHER = { adds, beneath, flows, cast };
+const OTHER = { adds, beneath, flows, cast, analog };
 export const TODAY = [mind, machine, pack, chip, block, gate, switch_, atom];
 export const COUNT = TODAY.length, PITCH = 18.5, THICK = 2;
 export const heightOf = i => (COUNT - 1 - i) * PITCH;

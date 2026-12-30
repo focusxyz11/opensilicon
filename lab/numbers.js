@@ -11,7 +11,7 @@ import wire from '../engines/wire.js';
 import flip, { V_START } from '../engines/flip.js';
 import { figure } from '../engines/data/facts.js';
 import { word } from '../words/index.js';
-import { PULL, pulled, volts, wide, count, span, sig2, low } from './sliders.js';
+import { PULL, pulled, volts, wide, count, span, sig2, low, ofHundred } from './sliders.js';
 import { controls, MOST, PIECES } from '../engines/data/beneath.js';
 import { LOWEST, OFTEN, MOST_WARM } from '../engines/warm.js';
 import { madeAs, START } from '../engines/made.js';
@@ -43,6 +43,7 @@ import keep_ from '../engines/keeps.js';
 import serve from '../engines/serves.js';
 import { CHIPS, STAGES, HOLDS } from '../engines/flows.js';
 import * as metal from '../engines/cast.js';
+import * as currents from '../engines/analog.js';
 import spread from '../engines/spread.js';
 import onward, { ROWS, ALONG } from '../engines/onward.js';
 import { PACKAGE } from '../places/machine/size.js';
@@ -110,6 +111,12 @@ const castNumbers = (answers, months = PULL.months.start) => {
   return { castChips: word(`lab.numbers.few.${metal.CHIPS}`), castAll: say('chips', metal.CHIPS), castHolds: say('billion', 1).replace('1', f('numbers')), castMs: `${waitAt(1, 4).ms.toFixed(2)} ms`, castWhole: aSecond(w.all), castEach: aSecond(w.words), castRoom: PULL.answers.show(metal.ROOM), castNow: PULL.answers.show(w.written), castAnew: word(`lab.numbers.few.${f('anew')}`), castMakes: PULL.months.show(f('months')),
     castAge: PULL.months.show(metal.LATE + months), castSince: months === 0 ? say('sinceNow') : months === 1 ? say('sinceOne') : say('since', months), castNewer: many(w.newer), castNewerFirst: `${first === 1 ? say('newerOne') : say('newer', first)} come`, castKnown: word(`lab.numbers.few.${metal.LATER.filter(m => m.known).length}`), castFirst: String(metal.LATER[0].day), castCost: costs(months), castCostFirst: costs(0).replace('≈ ', ''), castCostYear: costs(11).replace('≈ ', ''),
     castPower: watts(f('power')), castWarm: degrees(w.warmest), castLine: `${f('line')} nm`, castLarge: say('billions', f('numbers', 'a-large-mind-in-metal')), castLargeChips: String(f('chips', 'a-large-mind-in-metal')) };
+};
+/* and where currents add, with every sum made so many times (engines/analog.js) */
+const analogNumbers = (answers, again = PULL.again.start) => {
+  const w = waitAt(answers, 5, { again }), f = k => figure('sums-in-flash', k).value;
+  return { anWrong: ofHundred(w.wrong), anRight: ofHundred(100 - w.wrong), anFresh: ofHundred(100 - currents.rightAt(1, 1)), anAll: say('pieces', currents.CHIPS), anHolds: say('billions', Math.round(currents.HOLDS / 1e9)), anFloors: String(f('floors')), anHeights: String(f('steps')), anMeet: String(f('meet')), anOut: String(f('out')), anEach: `${f('ns')} ns`, anBefore: sig2(currents.BEFORE).toLocaleString('en-US'),
+    anMs: `${w.ms < 9.95 ? w.ms.toFixed(1) : Math.round(w.ms)} ms`, anPass: `${Math.round(currents.PASS * again * 1e6).toLocaleString('en-US')} µs`, anWhole: aSecond(w.all), anTakes: say('joules', joules(w.energy)), anRoom: PULL.answers.show(currents.FULL) };
 };
 /* what the chips of that machine keep and do, for so many answers (engines/spread.js), and one field of adders in one of them, for so many words at once */
 const inFlow = (answers, chips, words = 1) => { const s = runEngine(spread, { answers, chips }).values, o = runEngine(onward, { words }).values, percent = v => `${Math.round(100 * v)}%`; return { mindTakes: percent(s.mind), saidTakes: percent(s.said), asked: String(answers), chipsWork: String(s.work), chipsWait: String(chips - s.work), beats: String(o.beats), used: String(o.used), rows: String(ROWS), rowsWork: String(ROWS) }; };
@@ -184,7 +191,7 @@ let kept = null;
 /* how much of a machine waits and how fast it writes (engines/wait.js): { busy: %, all: words a second, limit: what
    holds it up, … }. machine: which one, counted as in lab/atlas.js; change: what the visitor changed in it, { road } or another (lab/sliders.js) */
 /* the third machine is as the visitor made it (kit/visit.js) */
-export const waitAt = (answers, machine = 0, change = {}) => { const r = runEngine(wait, { answers, machine, ...(machine === 2 ? visitorsOwn() : {}), ...change }); return { ...r.values, limit: r.limit, machine, answers, none: r.limit === 'lost' || !r.passes, guess: Object.entries(change).some(([k, v]) => PULL[k]?.guess?.(v)) }; };
+export const waitAt = (answers, machine = 0, change = {}) => { const r = runEngine(wait, { answers, machine, ...(machine === 2 ? visitorsOwn() : {}), ...change }); return { ...r.values, ...(r.unknown && { unknown: r.unknown }), limit: r.limit, machine, answers, none: r.limit === 'lost' || !r.passes, guess: Object.entries(change).some(([k, v]) => PULL[k]?.guess?.(v)) }; };
 export const aSecond = v => sig2(v * (1 + 1e-9)).toLocaleString('en-US');   // a hair up, so that the same speed is never rounded two ways
 /* joules, short enough for a race */
 export const joules = v => (v >= 99.5 ? String(Math.round(v)) : v >= 0.995 ? v.toFixed(1) : v.toPrecision(2));
@@ -224,7 +231,7 @@ export const groupsAt = s => [
   { lightFar: `${Math.round(runEngine(trip, { far: STRETCH, supply: Math.max(V_LOW, Math.min(V_TOP, s.supply)) }).values.ns * LIGHT / 1e7)} cm`,
     lowestNow: volts(low(s.change?.guests ?? PULL.guests.start)),   // the lowest voltage a chip lives at with so many guests
     slowness: slowness(s.supply), toOpen: count(runEngine(oneWord, { supply: 1 }).values.electrons * s.supply) },
-  waitWords(s.answers ?? 1, s.change), beneathNumbers(s.answers ?? 1, s.high, s.ways), flowNumbers(s.answers ?? 1, s.chips), castNumbers(s.answers ?? 1, s.months), drawn(s.answers ?? 1, s.change), outwardNumbers(s.answers ?? 1, s.change), judgedAs(s.answers ?? 1), packNumbers(s.change), keptNumbers(s.change), idleOf(s.answers ?? 1, s.change), blockNumbers(s.answers ?? 1),
+  waitWords(s.answers ?? 1, s.change), beneathNumbers(s.answers ?? 1, s.high, s.ways), flowNumbers(s.answers ?? 1, s.chips), castNumbers(s.answers ?? 1, s.months), analogNumbers(s.answers ?? 1, s.again), drawn(s.answers ?? 1, s.change), outwardNumbers(s.answers ?? 1, s.change), judgedAs(s.answers ?? 1), packNumbers(s.change), keptNumbers(s.change), idleOf(s.answers ?? 1, s.change), blockNumbers(s.answers ?? 1),
   ...(kept ??= fixed()), Object.fromEntries(Object.entries(jobAt(s.far ?? 1)).map(([k, v]) => [k, share(v)])),
   keepNumbers(s.glass, s.reach),
   { batch: String(s.batch ?? 1), least: s.least ? `${Math.round(needOf(s.least))}%` : '', most: s.most ? `${Math.round(needOf(s.most))}%` : '', alive: String(s.alive), heat: `${s.heat.toFixed(0)}%`,

@@ -2,7 +2,7 @@
 
 Written by `npm run map` from the atlas and the words. Never edit it by hand.
 
-**One stack of 8 layers, 12 places in all, 35 addresses built**, 5 machines, about 54,000 words, one language, 198 sourced facts, 17 big questions, each with a picture of its own.
+**One stack of 8 layers, 12 places in all, 35 addresses built**, 6 machines, about 58,000 words, one language, 199 sourced facts, 17 big questions, each with a picture of its own.
 
 | Place | What it is | On the stack | Real | Cutaway | Larger than life | Idea | Heat |
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: |
@@ -32,6 +32,7 @@ Heat can be followed through every place marked in the last column: 13 findings 
 | Adders beneath | Package: Its big chip's other work takes longest.<br>Package: The memory is full.<br>Package: It is too warm to go any faster.<br>Block: Reading still takes longest.<br>Block: There is too little room for adders. | built | built | **new**, worked out | **new**, built | **new**, worked out | built | built | built |
 | Numbers that flow | Machine: Most chips wait: a word is in one place.<br>Machine: No room for the others: each chip holds so little.<br>Chip: Too much other work. | built | **new**, worked out | **new**, built | **new**, built | **new**, built | built | built | built |
 | Mind in metal | Mind: It gets old: nothing of what it knows can change.<br>Machine: No room for the others: what they said has to lie on the chips. | **new**, built | **new**, worked out | **new**, built | **new**, built | **new**, ours | built | built | built |
+| Physics that adds | Mind: It is quietly wrong: it sounds as sure as ever.<br>Machine: Its big chip’s other work takes longest.<br>Machine: What the answers have said arrives too slowly.<br>Block: Making every sum again and again takes longest. | **new**, worked out | **new**, worked out | **new**, built | **new**, built | **new**, built | gone, into the Switch | **new**, built | built |
 
 A layer in bold is another than today's. *Built*: somebody made it and measured. *Worked out*: only calculated, by those who study it. *Ours*: a guess.
 
@@ -42,7 +43,7 @@ What each layer promises the one above it, where a file says so (`machines/`); t
 - Adders beneath, Chip: 820 GB a second, 57,000,000,000,000 sums a second, 0.007 J for a GB
 - Adders beneath, Block: 51 GB a second, 3,600,000,000,000 sums a second
 
-Each goes through every layer: 41 findings more, at `place/stack~machine`.
+Each goes through every layer: 50 findings more, at `place/stack~machine`.
 
 ## Beside a brain
 
@@ -152,6 +153,15 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 24 sour
 | `gate/stack~cast` | That such gates stand here. Its makers only say that all of it is counted in ones and zeros. |
 | `switch/stack~cast` | That today's switch would serve as well. |
 | `atom/stack~cast` | How wide such a wire is: nobody says in which layers they lie. |
+| `whole/stack~analog` | How far off it is. Nobody has measured that for this kind of memory in the way the study needs, so we took what is known of another kind, and a month of fading with it. And that eight whole pieces work as the small one that was built. |
+| `mind/stack~analog` | The story of the pears. How far off this machine’s sums are. And that nothing is off in the same way each time: what was written wrong once stays wrong, however often one asks. |
+| `machine/stack~analog` | That whole pieces can be made as dense as the small one that was built. How they stand. And the ways between them, which we left out of the time. |
+| `package/stack~analog` | How thick each floor is drawn: a real piece is thousands of times as wide as it is high. And a whole piece as large as today’s big chip, which nobody has made. |
+| `chip/stack~analog` | How many fields there are, and how the next floor is chosen. Only a few of each are drawn. |
+| `blocks/stack~analog` | How few they are here, how slow it is, and how much it trembles: far more than a real one does, so that you see it. |
+| `gate/stack~analog` | That an empty place is the best picture for that. |
+| `switch/stack~analog` | How many electrons there are: a few dozen stand for them. And the shape: a real one is a ring around a thin tube. |
+| `atom/stack~analog` | That this shaking is what counts most. In a real wire there are more things that tremble, and some of them fade. |
 
 ## Where each big question waits
 

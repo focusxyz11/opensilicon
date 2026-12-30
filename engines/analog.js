@@ -11,9 +11,18 @@
    - how far the steps of a door have to reach is worked back from the one place where that mind fell over for want of steps, and is the same however many numbers meet;
    - between where wrong answers still end as they should and where all are gibberish, it goes evenly;
    - the sums and the doors come from different chips, and the energy of that chip's own simple doors is still in its sums. So this is rather too much than too little.
-   Left out: that a long wire takes something of the current for itself, that what was written fades (AGED says how much worse a month makes it), and that what comes in is coarse too. */
+   Left out: that a long wire takes something of the current for itself, that what was written fades (AGED says how much worse a month makes it), and that what comes in is coarse too.
+
+   And a whole machine of it, for the race (analogAt). Its numbers lie in the kind of memory that a phone keeps its pictures in, floor over floor, with the doors on a chip joined to it: that was
+   built, and measured (sums-in-flash). Eight pieces as large as today's chip hold our mind. Beside them stands one package of today, for what no current does: it looks back at what was said, and all the rest.
+   A word is read out of every layer of the mind, four times one after the other. Whoever wants it righter has every sum made again and takes the middle: the mistakes are others each time, so of n sums
+   the middle is off by a root of n less. The steps of the doors are always the same, and that does not help there.
+   Ours, and so guesses: that such a memory is as far off as the other kind, whose noise was put into the study's measure (in the one measure both have it lies between two chips of that kind); that it gets
+   as much worse in a month, and that a month has gone by; that nothing is off in the same way every time; that eight whole pieces are as dense as the small one; and that an answer waits for its turn.
+   Left out: the ways between the pieces and the package, sixty times there and back for a word. */
 
 import { figure } from './data/facts.js';
+import { AWAKE, NUMBERS, READ, KEPT, REST, ROAD, SAID, SUMS } from './today.js';
 
 const mind = k => figure('a-mind-in-currents', k).value, chip = k => figure('sums-in-currents', k).value, digital = k => figure('energy-moving-data', k).value;
 const OPS = 2;   // a multiply and an add are counted as two
@@ -28,6 +37,18 @@ const against = noise => noise / mind('size'), HALF = against(mind('half')), NIN
 /* how far a door has to reach: from where half was left for want of steps */
 const REACH = Math.sqrt(12 * (HALF ** 2 - against(mind('noiseThere')) ** 2)) * 2 ** mind('bitsHalf');
 export const offBy = (noise, bits) => ({ current: against(noise), door: REACH / 2 ** bits / Math.sqrt(12) });
+
+const flash = k => figure('sums-in-flash', k).value, LAYERS = figure('gemma-4-31b', 'layers').value, STEPS = 4;   // of a layer, one after the other: what it looks for, what it brings back, and two on
+export const READING = flash('ns') * 1e-9, HOLDS = flash('dense') * 2 ** 20 * figure('nvidia-h100', 'die').value, CHIPS = Math.ceil(NUMBERS / HOLDS), PASS = LAYERS * STEPS * READING, TAKES = SUMS / (flash('perW') * 1e12);   // s for one sum on all the wires at once; numbers on a piece; pieces; s and J for a word
+export const BEFORE = NUMBERS / flash('before'), DOORS = 8, AGAIN = [1, 2, 3, 4, 6, 8, 12, 16], FRESH = mind('fresh'), FULL = Math.floor(figure('h100-measured', 'holds').value * figure('answer-in-memory', 'usable').value / 100 / SAID);   // bits; how often a sum can be made; answers that find room in a memory that holds no mind
+/* what it still gets right, of a hundred hard sums that the same mind gets right elsewhere, when each is made `again` times; aged: 1 on the day it was written, AGED a month after */
+const kept = (again, aged) => { const { current, door } = offBy(FRESH * aged, DOORS); return 100 / (1 + Math.exp((Math.hypot(current / Math.sqrt(again), door) - HALF) / SLOPE)); };
+export const rightAt = (again = 1, aged = AGED) => kept(again, aged) / kept(1, 0) * 100;
+/* the same things as todayAt (engines/today.js) says; wrong: of a hundred hard sums; unknown: what nobody has counted */
+export function analogAt({ answers: n, again = 1 }) {
+  const wrong = 100 - rightAt(again);
+  return { n, room: FULL, part: { road: n * SAID / (ROAD * 1000), sums: n * again * PASS, rest: REST }, kept: KEPT * SAID, summing: again * TAKES, leaves: READ * SAID + again * TAKES, wrong, unknown: ['changed'], limit: most => (wrong > 100 * (1 - KEEPS) ? 'wrong' : most) };
+}
 
 export default {
   id: 'analog',
