@@ -31,6 +31,10 @@ export function lay([x0, y0, x1, y1], { most, least, middle, unit }, flat, broad
 export const FLAT = 0.44, BROAD = 15.8;
 export function round(bed, near = 1, deep = 1) { const n = bed[2] / (WORK[1] - WORK[0]); return { n, x: bed[0] - n * (WORK[0] + WORK[1]) / 2, z: bed[1] * near - n * deep * zOf(OURS), fits: 2 * HALF * n * deep / bed[3] }; }
 
+/* on the way here from the one adder no more is drawn than has room where that stood: else what lies round it is as large as the page, and behind its words, for as long as
+   a hand rests there. The piece of the world that is: [x0, x1, z0, z1]. one, all: how the picture lies on the page, there and here (lay), and longer: how much longer that adder is than its board; px: half as much of the world as a pixel is */
+export function paneOf([x, , z], tilt, px, one, longer, all, room, t) { const w = mix(one.wide * 1.06, all.wide, t) * px, h = Math.min(mix(one.wide * one.deep * 0.33 / longer, all.wide * FLAT * all.deep * 1.1, t), room[3] - room[1]) * px / Math.sin(tilt); return [Math.max(x - w, x + (room[0] - 20 - mix(one.at[0], all.at[0], t)) * 2 * px), x + w, z - h, z + h]; }
+
 /* on a road that is jammed each pair still goes on until it is close behind the next one, so a lane there is full of pairs that stand.
    Where it stops for a moment only, it stops as it is. `lane`: how far each was from the door, by its row; road: its pairs, the next one
    first; step: how far one can go now; jam: 2 while it stands, 1 between two times, 0 on any other road. Gives how many of those in sight went on, 0 to 1, or null with none */
@@ -51,8 +55,8 @@ export function createWaiting(stage, kit, bed, K, up) {
   sheet.position.y = -0.08; sheet.renderOrder = 1;   // over the city, in the sky's own colour however the light is set
   stage.scene.add(group.add(sheet));
   /* the line of ink round a solid is the same box, a little larger, seen from inside */
-  const across = i => [zOf(i) - HALF, zOf(i) + HALF], lanes = six(() => b.add('open')), adders = six(() => b.add('idle')), room = b.add('open');
-  for (let k = 0; k < ROOM; k++) { const [x, , z] = seatOf(k); b.add('mark', x - 0.15, x + 0.15, 0, 0.112, z - 0.38, z + 0.38); }
+  const across = i => [zOf(i) - HALF, zOf(i) + HALF], lanes = six(() => b.add('open')), adders = six(() => b.add('idle')), room = b.add('open'), marks = []; let cut = false;   // cut: only a piece of it is drawn
+  for (let k = 0; k < ROOM; k++) { const [x, , z] = seatOf(k); const box = [x - 0.15, x + 0.15, 0, 0.112, z - 0.38, z + 0.38]; marks.push([b.add('mark', ...box), box]); }
   const mesh = b.done();
   const inks = kit.copy('oxide'), hull = kit.mesh(group, room + 1, inks, false), tint = new THREE.Color(), [faint, dark, hot, cold] = ['#cfc9be', '#55565b', TONES.moves, '#a7a49c'].map(c => new THREE.Color(c));
   inks.side = THREE.BackSide;
@@ -72,8 +76,8 @@ export function createWaiting(stage, kit, bed, K, up) {
   /* one more lane or adder, or one fewer: by the arrow keys, or by a hand that draws (hand.js) */
   const more = (by, what) => { const next = six(i => i).filter(i => is(what, i) !== (by > 0 ? 1 : 0)); if (next.length) flip(what, by > 0 ? next[0] : next.at(-1)); };
 
-  /* t: 0 with the one adder close by, to 1 here */
-  function update({ t, level, dt, still, held, near, deep, wide = 900, pace: speed = 1 }) {
+  /* t: 0 with the one adder close by, to 1 here; pane: what is drawn of it on the way, [x0, x1, z0, z1], or null: all */
+  function update({ t, level, dt, still, held, near, deep, wide = 900, pace: speed = 1, pane = null }) {
     narrow = wide < 640;
     if (speed !== pace) { pace = speed; law = null; due = true; }
     group.visible = t > 0;
@@ -84,17 +88,19 @@ export function createWaiting(stage, kit, bed, K, up) {
     else if (!held) for (u += dt / BEAT; u >= 1; u--) next();
     sheet.material.opacity = smooth(0, 0.03, t); group.traverseAncestors(a => a.background && sheet.material.color.copy(a.background).multiplyScalar(1 / styleAt(weightsAt(level)).exposure));
     for (const c of [inks.color, inks.userData.side]) c.set('#fff');
-    const put = (i, box, ink) => { const l = LINE * grown; b.set(i, box); kit.set(hull, i, box.map((v, k) => v + (k % 2 ? l : -l) / (k > 3 ? deep : 1))); hull.setColorAt(i, tint.copy(faint).lerp(dark, ink)); };
+    const own = pane && t < 1 && [...pane.slice(0, 2).map(v => (v - x * K) / U), ...pane.slice(2).map(v => (v - z * K) / U / deep)], within = q => { const c = own ? [Math.max(q[0], own[0]), Math.min(q[1], own[1]), q[2], q[3], Math.max(q[4], own[2]), Math.min(q[5], own[3])] : q; return c[0] < c[1] && c[4] < c[5] ? c : [q[0], q[0], -1, -1, q[4], q[4]]; };
+    const put = (i, whole, ink) => { const box = within(whole), l = box[1] > box[0] ? LINE * grown : 0; b.set(i, box); kit.set(hull, i, box.map((v, k) => v + (k % 2 ? l : -l) / (k > 3 ? deep : 1))); hull.setColorAt(i, tint.copy(faint).lerp(dark, ink)); };
     six(i => {
       const then = u > 0.35 ? now : past[0], open = to('lanes', i, is('lanes', i)), here = Math.max(to('adders', i, is('adders', i)), i === OURS ? 1 - t : 0), lit = to('lit', i, is('adders', i) && (then.asked?.includes(i) ? i in then.left : then.seats.length) ? 1 : 0);   // one just put down has work as soon as anyone waits
       put(lanes[i], [...ROAD, 0, mix(0.012, 0.07, open), ...across(i)], open); b.tint(lanes[i], 'floor', 'open', open);
       put(adders[i], [...WORK, 0, mix(0.012, mix(0.32, 0.46, lit), here) * grown + 0.004, ...across(i)], here); b.tint(adders[i], here < 0.5 ? 'floor' : 'idle', here < 0.5 ? 'idle' : 'work', here < 0.5 ? here * 2 : lit * smooth(0.5, 1, here));
     });
     put(room, [-3, -0.45, 0, 0.1, across(0)[0], across(5)[1]], 1);
+    if (own || cut) { marks.forEach(([i, box]) => b.set(i, within(box))); cut = !!own; }
     kit.sent(hull); hull.instanceColor.needsUpdate = true;
 
     let n = 0;
-    const big = R * smooth(0.45, 0.8, t), ball = (px, py, pz, r, warm) => { if (n === MANY || r < 0.01) return; const p = [px, py + R, pz * deep]; balls.put(n, ...p, r); rims.put(n, ...p, r * 1.13); balls.mesh.setColorAt(n++, tint.copy(cold).lerp(hot, warm)); };
+    const big = R * smooth(0.45, 0.8, t), ball = (px, py, pz, r, warm) => { if (n === MANY || r < 0.01 || (own && (px - r < own[0] || px + r > own[1] || pz - r < own[2] || pz + r > own[3]))) return; const p = [px, py + R, pz * deep]; balls.put(n, ...p, r); rims.put(n, ...p, r * 1.13); balls.mesh.setColorAt(n++, tint.copy(cold).lerp(hot, warm)); };
     const pair = (p, q, v, warm, r = big) => { const [px, py, pz] = p.map((a, k) => mix(a, q[k], v) + (k === 1 ? Math.sin(Math.PI * v) * 0.5 : 0)); ball(px, py, pz - 0.25, r, warm); ball(px, py, pz + 0.25, r, warm); };
     const all = pairs(past[0], now, u, six(i => i).filter(i => ease.lanes[i] > 0.02)), jam = crowded() ? 1 + now.stopped : 0, step = still ? 99 : held ? 0 : dt / BEAT * ROWS;
     jammed ||= jam > 0;

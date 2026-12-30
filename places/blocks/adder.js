@@ -8,7 +8,7 @@ import { createBuilder, createBalls, middle, mix, smooth } from '../stack/parts.
 import { DIGITS, NANDS, SUM, CARRY, follow, reads, furthest } from '../../engines/adder.js';
 import { part, word } from '../../words/index.js';
 import { find } from '../../lab/atlas.js';
-import { createWaiting, lay, round, FLAT, BROAD } from '../queue/index.js';
+import { createWaiting, lay, paneOf, round, FLAT, BROAD } from '../queue/index.js';
 import { createBank, view as viewBank } from '../adds/bank.js';
 import { createUnder, view as viewUnder } from '../beneath/index.js';
 import { createField, view as viewField } from '../flows/index.js';
@@ -190,7 +190,7 @@ export const drawnTimes = (perSwitch, switches) => (RIGHT - LEFT) * K / Math.sqr
    (places/adds/bank.js), and with the adders beneath it is what lies under one (places/beneath); where numbers flow it is a field of them (places/flows); each made when it is first seen. kit/app.js asks for the view before it draws, so the level is kept here.
    made: in which machine, by its number */
 const BED = [(LEFT + RIGHT) / 2, -0.375, RIGHT - LEFT + 0.7, 6.75];   // its board: middle x and z, width, depth
-let stood = 0, far = { deep: 1 }, idea = null, first = null, digits = DIGITS, paged = false;   // digits: as many as the page has room for; paged: it stands beside its page
+let stood = 0, far = { deep: 1 }, idea = null, first = null, digits = DIGITS, paged = false, pane = null;   // digits: as many as the page has room for; paged: it stands beside its page; pane: paneOf
 const back = () => smooth(2.03, 2.97, stood), to = (x, y, v) => x.map((p, i) => mix(p, y[i], v));
 export function view(room, how) {
   if (how.made) return [viewBank, viewUnder, viewField][how.made - 1](room, how);
@@ -201,7 +201,9 @@ export function view(room, how) {
   const wide = (RIGHT + 0.7 - leftOf(digits)) / BED[2], a = lay(room, how, 0.304 / wide, BED[2] * wide * K * 1.075, 2.5), t = back();
   far = lay([x0, top + 26, ...room.slice(2)], how, FLAT, BROAD * round(BED).n * K);   // its names stand over it
   const { n, x, z } = round(BED, a.deep, far.deep), span = Math.exp(mix(Math.log(a.span), Math.log(far.span), t));
-  return { ...a, span, center: to([(leftOf(digits) + RIGHT) / 2 * K, FLOAT, BED[1] * K * a.deep], [(x - 0.7 * n) * K, FLOAT, z * K], (span - a.span) / (far.span - a.span)), tilt: mix(1.12, 0.98, t), turn: 0, at: to(a.at, far.at, t) };
+  const center = to([(leftOf(digits) + RIGHT) / 2 * K, FLOAT, BED[1] * K * a.deep], [(x - 0.7 * n) * K, FLOAT, z * K], (span - a.span) / (far.span - a.span)), tilt = mix(1.12, 0.98, t);
+  pane = paneOf(center, tilt, span / how.unit / 2, a, wide, far, room, t);
+  return { ...a, span, center, tilt, turn: 0, at: to(a.at, far.at, t) };
 }
 export function createAdder(stage, kit) {
   const one = first = createOne(stage, kit), all = idea = createWaiting(stage, kit, BED, K, FLOAT), here = () => (made ? other[made] : stood > 2.5 ? all : one), near = () => (made ? other[made] : stood < 2.03 ? one : null), other = [], MAKE = [null, createBank, createUnder, createField];
@@ -216,7 +218,7 @@ export function createAdder(stage, kit) {
       const t = back(), deep = mix(s.deep / round(BED).fits, far.deep, t);
       one.update({ ...s, level: stood, held: s.held || t > 0, lies: t && round(BED, 1, deep).fits });
       one.group.visible &&= t < 0.55;
-      all.update({ ...s, t, near: s.deep, deep });
+      all.update({ ...s, t, near: s.deep, deep, pane });
     },
     telling: () => here().telling(), labels: () => near()?.labels() ?? [], spots: () => (made ? other[made] : one).spots(), pick: (...a) => near()?.pick(...a) ?? null,
     flip: (what, i) => (made ? other[made] : typeof what === 'string' ? all : one).flip(what, i), now: () => here()
