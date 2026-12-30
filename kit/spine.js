@@ -60,11 +60,11 @@ export function createSpine(host, { onGo, onHome, onOver }) {
     n.swap = setTimeout(put, 320);
   };
   const wordOf = (i, problem, isNew, found) => { const v = [word(`${LAYERS[i].id}.rail`), found, i === problem && word('lab.frame.held'), isNew && word('lab.keys.changed')].filter(Boolean).join(', '); if (names[i].called !== v) { names[i].called = v; names[i].b.setAttribute('aria-label', v); } };   // not by its colour alone
-  let beside_ = '', shown = { k: 1, left: 0, out: false };
+  let beside_ = '', shown = { k: 1, left: 0, out: false, plate: null };
   return {
     root,
-    /* where the list at the left stands, for the names in the picture to keep off it: its names, each with what was found there, and where a name is not seen its mark */
-    taken: () => (shown.out ? names.map((n, i) => { const y = rows.top + i * rows.row, note = n.note.offsetWidth, wide = getComputedStyle(n.b.lastChild).opacity > 0.1 ? Math.max(n.wide, note && n.wide - n.note.parentNode.offsetWidth + note) : 40; return { x0: 0, x1: shown.left + 4 + wide * shown.k, y0: y - 11, y1: y + (note ? 22 : 11) }; }) : []),
+    /* where the list at the left stands, for the names in the picture to keep off it: its names, each with what was found there, and where a name is not seen its mark. And on a narrow page the plate of that layer, by its corners */
+    taken: () => (shown.out ? names.map((n, i) => { const y = rows.top + i * rows.row, note = n.note.offsetWidth, wide = getComputedStyle(n.b.lastChild).opacity > 0.1 ? Math.max(n.wide, note && n.wide - n.note.parentNode.offsetWidth + note) : 40; return { x0: 0, x1: shown.left + 4 + wide * shown.k, y0: y - 11, y1: y + (note ? 22 : 11) }; }).concat(shown.plate ?? []) : []),
     /* gathered: 0 beside the plates, 1 at the left; ends: for each plate, where its left and its right corner lie on the
        page; column: where the column begins, from the left, or null where there is no room for it; at: which layer, between
        two of them too; problem: the layer it is at, or -1; show: 0 to 1; width: how wide the picture is, in words, inside a
@@ -74,7 +74,7 @@ export function createSpine(host, { onGo, onHome, onOver }) {
       const W = host.clientWidth, H = host.clientHeight, small = W <= 900, lying = small && H <= 480 && W > H * 1.3, high = !small ? 0 : Math.max(seen_ ? (lying ? 102 : 128) : 0, lying ? 70 : foot === null ? H * 0.345 - 119 : Math.min(H * 0.345 - 119, foot - 20 - 7 * 17)), row = lying ? Math.min(34, (H - (seen_ ? 70 : 80) - high) / 7) : small ? (foot === null ? 34 : Math.max(17, Math.min(34, (foot - 20 - high) / 7))) : ROW, left = small ? 12 : LEFT, top = small ? high : H * 0.47 - 3.5 * row, list = small && held_ !== null, k = mix(1, list ? 0.95 : small ? 0.78 : 0.8, gathered), here = Math.round(at), out = Math.max(0, gathered * 8 - 7);   // what stands beside the names comes once they have arrived
       if (`${ways}` !== beside_) { beside_ = `${ways}`; names.forEach((n, i) => { n.b.classList.toggle('up', ways?.[0] === i); n.b.classList.toggle('down', ways?.[1] === i); }); measure(); }   // their arrows take room
       const eyes = Array.isArray(named), told = (eyes ? named[0] : named) ?? active ?? problem;   // in the column one line is told in full, the others say how much
-      rows = { top, row, on: small && gathered > 0.99 }; shown = { k, left, out: show > 0.5 && gathered > 0.99 };
+      rows = { top, row, on: small && gathered > 0.99 }; shown = { k, left, out: show > 0.5 && gathered > 0.99, plate: small && ends?.[here]?.length > 3 ? [{ corners: ends[here] }] : null };
       root.classList.toggle('listing', list);
       root.style.opacity = show.toFixed(3);
       root.inert = show < 0.5;
