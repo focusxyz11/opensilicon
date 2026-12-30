@@ -10,7 +10,7 @@ export default {
   },
   whole: {
     do: 'Let more parts go wrong', low: 'Round the table lie a hundred tries. Red is where it fell.', mid: 'The table still stands. But look at the red.', high: 'One leg too many is broken.',
-    chip: 'A few extra bits stand guard', ai: 'Nine of ten say the same', beyond: 'Cells die, and the body lives',
+    chip: 'A few extra bits stand guard', ai: 'Nine of ten say the same', beyond: 'Cells die, and the body lives', one: '1', nought: '0', tries: '100 tries',
     does: { chip: 'Let more bits flip', ai: 'Let more of them be wrong', beyond: 'Let more cells die' },
     reads: { rarely: 'as steady', often: 'as shaky', flips: 'as many wrong bits', lost: 'as many words lost' }, against: { hand: 'against one leg alone', chip: 'against one wrong bit in 200' }, guess: 'In the first picture, we assume that each leg gives way one time in ten, by itself, and that the table stands as long as most of its seven legs hold. Twice as steady means that it falls half as often. In the chip, bits go wrong far more often than real ones do. The group of bits you see is an unlucky one: four in five do better. The marks round both pictures are a hundred tries, and the red ones went wrong.'
   },
@@ -34,7 +34,7 @@ export default {
   },
   emergence: {
     do: 'Let them watch each other', low: 'Each goes its own way.', mid: 'Each turns the way the ones beside it go.', high: 'All go one way, and nobody leads.',
-    chip: 'Two gates in a loop remember', ai: 'One test, marked in two ways', beyond: 'Ants that find a way',
+    chip: 'Two gates in a loop remember', ai: 'One test, marked in two ways', beyond: 'Ants that find a way', gate: 'gate', one: '1', nought: '0', neither: '?',
     does: { chip: 'Join the two more strongly', ai: 'Let the mind grow', beyond: 'Let more ants follow' },
     reads: { speed: 'as fast a flock', left: 'as much remembered', digits: 'the digits right', sums: 'the sums right' }, against: { hand: 'against birds that watch nobody', chip: 'against gates left alone', ai: 'against a smaller mind' }, guess: 'In the first picture, we chose how large the mistakes of a bird are, and that all birds fly equally fast. Their flight is really worked out, by that one rule. In the chip, the loop is the simplest there is, and a real one holds far better. In the AI picture, the test and its marks are ours. The ants are only drawn.'
   },
@@ -70,7 +70,7 @@ export default {
   },
   digital: {
     do: 'Move the border', low: 'A wave. We only call it ones and noughts.', mid: 'Left of the border, each column is called a 0 or a 1.', high: 'Hardly a wave is left. Was it ever ones and noughts?',
-    chip: 'No wire carries a 1', ai: 'How exact must each one be?', beyond: 'Somebody drew the line',
+    chip: 'No wire carries a 1', ai: 'How exact must each one be?', beyond: 'Somebody drew the line', one: '1', nought: '0',
     does: { chip: 'Move the border', ai: 'Round off more of them', beyond: 'Raise the line' },
     reads: { heights: 'as many heights', wrong: 'as many misread', less: 'less to store', sum: 'the sum' }, against: { hand: 'against a 0 and a 1', chip: 'against a border halfway', ai: 'against full numbers' }, guess: 'In the first picture, we made up the wave. In the chip, the shaking is again far larger than on a real wire. Its twenty bits are shaken by different amounts, as noise would shake very many of them. Red ones were misread. In the AI picture, we made up the numbers in the pile. A rough number is none, a half or a whole. The more numbers there are, the less their sum is off.'
   },
@@ -82,9 +82,9 @@ export default {
   },
   fluid: {
     do: 'Make more of it soft', low: 'The dark part is hard. It was made for cubes. Later the work comes as balls, and red is what it cannot take.', mid: 'The gold part is soft. It takes any shape, and needs far more energy.', high: 'Now nearly all of it is soft. It takes almost every piece of work. Is that worth the energy?',
-    chip: 'Dark is fixed, gold can be set again', ai: 'The work has moved on', beyond: 'A foal, and a child',
+    chip: 'Dark is fixed, gold can be set again', ai: 'The work has moved on', beyond: 'A foal, and a child', kinds: ['sort', 'speak', 'look', 'read', 'other'],
     does: { chip: 'Leave more of it open', ai: 'Leave more of it open', beyond: 'Let them grow up' },
-    reads: { done: 'as much done', energy: 'the energy', room: 'the room', power: 'the power', fits: 'as much of the work' }, against: { hand: 'against a hard one', chip: 'against fixed wires', ai: 'against one cast for 2016' }, guess: 'The board is a model of ours. It is built once, each row is two years of work, and how fast the work changes is our guess. In the chip, nine pieces of work are alike and are left open one by one. What an average circuit then takes was measured. Nobody made a chip that is cast for the work of 2016, but the shares of that work are real. For the machines, we guess that new chips are cast for every better mind. We also guess what a chip costs, and which better minds are still to come.',
+    reads: { done: 'as much done', energy: 'the energy', room: 'the room', power: 'the power', fits: 'as much of the work' }, against: { hand: 'against a hard one', chip: 'against fixed wires', ai: 'against one cast for 2016' }, guess: 'The board is a model of ours. It is built once, each row is two years of work, and how fast the work changes is our guess. In the chip, nine pieces of work are alike and are left open one by one. What an average circuit then takes was measured. Nobody made a chip that is cast for the work of 2016, but the shares of that work are real. We chose the word under each pile. Such work does other things too. For the machines, we guess that new chips are cast for every better mind. We also guess what a chip costs, and which better minds are still to come.',
     sides: {
       way: 'Which side did the machines take?', back: 'Back to the four worlds', there: 'Go to this machine', do: 'Months gone by: {months}', all: 'The water rises with every better mind',
       hand: { name: 'Cast in metal, and kept', side: 'Nothing in it can change', now: '≈ {words} words a second · better minds that it lacks: {newer}', says: 'What it has learned is laid as wire, so a word takes hardly any time. But it stays what it was on the first day, and the water closes over it.' },

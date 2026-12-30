@@ -28,8 +28,10 @@ export function sign(h, g, text, [x, y, z], high, col = WHITE) {
   const canvas = document.createElement('canvas'), c = canvas.getContext('2d'), size = 56, font = `600 ${size}px Inter, system-ui, sans-serif`, all = text.split(' '), cut = all.map((_, i) => Math.max(all.slice(0, i).join(' ').length, all.slice(i).join(' ').length)), lines = text.length > 11 && all.length > 1 ? (i => [all.slice(0, i).join(' '), all.slice(i).join(' ')])(cut.lastIndexOf(Math.min(...cut.slice(1)))) : [text];
   const map = new h.T.CanvasTexture(canvas), s = new h.T.Sprite(new h.T.SpriteMaterial({ map, transparent: true, depthTest: false, toneMapped: false })), row = size * 1.2;
   const draw = () => { c.font = font; canvas.width = Math.ceil(Math.max(...lines.map(l => c.measureText(l).width))) + 8; canvas.height = Math.ceil(row * lines.length); Object.assign(c, { font, fillStyle: col, textAlign: 'center', textBaseline: 'middle' }); lines.forEach((l, i) => c.fillText(l, canvas.width / 2, row * (i + 0.5))); s.scale.set(canvas.width / size * high, canvas.height / size * high, 1); map.dispose(); map.needsUpdate = true; };
-  draw(); document.fonts?.load(font).then(draw, () => {}); map.colorSpace = h.T.SRGBColorSpace; s.position.set(x, y - s.scale.y / 2, z); s.renderOrder = 9; g.add(s);
+  draw(); document.fonts?.load(font).then(draw, () => {}); map.colorSpace = h.T.SRGBColorSpace; s.position.set(x, y - s.scale.y / 2, z); s.renderOrder = 9; g.add(s); return s;
 }
+/* one that goes with the hand: its middle is there now, and so much of it is seen, in this colour where the sign itself is white. Where there is nothing to draw on there is no sign */
+export const hang = (s, at, see = 1, col = null) => { if (!s) return; s.position.set(...at); s.material.opacity = see; s.visible = see > 0.01; if (col) s.material.color.set(col); };
 /* the machines beside each other, each with its name under it: words/en/cards.js, `sides` */
 export const named = (id, low, sides) => ({ ...sides, ...Object.fromEntries(['hand', 'chip', 'ai', 'beyond'].map(k => [k, h => { const set = sides[k](h); sign(h, h.group(), word(`cards.${id}.sides.${k}.name`), [0, low, 0], 6); return set; }])) });
 
