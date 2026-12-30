@@ -82,6 +82,7 @@ export default {
     });
     /* the joins, which are in none of the squares; a fault that was found and needs the whole adder has gone into them */
     if (wrongAt) h.s.known = true;
+    if (wrongAt && fault.kind === 'block' && S * fault.wide < 9) g.ring(wrongAt[0], wrongAt[1] + S * fault.wide / 2, 8, P.hot, 1.8);   // too small for an eye to find
     const gone = n > 1 && h.s.known && fault.kind === 'carry' && (home === null || (cuts.includes(home) && lost === null)), half = (gap - 8) / 2, high1 = Math.min(34, Math.max(18, S * 0.3)), top = sy + S - 2 * high1 - 2;
     const cross = (st, cut) => { send(st, cut); st.nth = { ...st.nth, [cut]: st.times }; h.ease(`went${cut}/${st.times}`, 0); }, here = {};
     cuts.forEach((cut, k) => {
@@ -145,14 +146,14 @@ export default {
     const days = none || patch.full ? 1 : Math.max(1, Math.round(rubbed.reduce((a, b) => a + b, 0) / FINE ** 2 / patch.p.share)); if (!wrongAt) h.s.found = 0; else h.s.found ||= days;
     const short = i.bits < ASKED, slow = o.values.day < 1;
     if (short || slow) saying(say(`labels.${short && slow ? 'both' : slow ? 'long' : 'narrow'}`));
-    const wide = text => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(text).width; c.restore(); return w; }, joins = n > 1 && (tried || gone || h.s.sent.length > 0), bitsAre = say(joins && B.w < 560 ? 'labels.short' : 'labels.bits', { n: whole(i.bits) });
+    const wide = text => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; const w = c.measureText(text).width; c.restore(); return w; }, went = moved && h.s.last === moved.to && cuts.includes(moved.to) && !h.s.sent.includes(moved.to), joins = n > 1 && (tried || gone || went || h.s.sent.length > 0), bitsAre = say(joins && B.w < 560 ? 'labels.short' : 'labels.bits', { n: whole(i.bits) });
     lab(rx, ry + tall + 16, bitsAre, 'l', true, short ? P.hot : P.ink);
     if (joins) {
-      /* at the join: what a hand can do there, and then what came of it, which leads on to the carry */
+      /* at the join: what a hand can do there, and then what came of it; or why a cut went where the hand was */
       const cut = lost ?? (cuts.includes(h.s.last) ? h.s.last : cuts.find(k => !h.s.sent.includes(k)) ?? cuts.at(-1)), sent = h.s.sent.includes(cut), came = sent && here[cut] > 0.97, low = ry + tall + 16;
-      const text = say(cut === lost && came ? 'labels.lost' : came ? 'labels.arrive' : gone ? 'labels.gone' : 'labels.join'), w = wide(text) / 2, at = clamp(rx + cut * cell, rx + wide(bitsAre) + 20 + w, Math.max(rx + long - w, rx + wide(bitsAre) + 20 + w));
-      if (came) h.way(at, low, text, 'blocks/larger.carry', 'c');
-      else { if (!sent) h.hold('send', { at: [at, low + 8], on: [at - w - 8, low - 7, 2 * w + 16, 30], press: st => cross(st, cut) }); lab(at, low, text, 'c', true, sent ? P.quiet : h.over === 'send' ? P.ink : gone ? P.hot : P.accent); }
+      const text = say(cut === lost && came ? 'labels.lost' : came ? 'labels.arrive' : went ? 'labels.moved' : gone ? 'labels.gone' : 'labels.join'), w = wide(text) / 2, at = clamp(rx + cut * cell, rx + wide(bitsAre) + 20 + w, Math.max(rx + long - w, rx + wide(bitsAre) + 20 + w));
+      if (came) lab(at, low, text, 'c', true, cut === lost ? P.hot : P.accent);   // no way out here: the hand has just pressed on this very place
+      else { if (!sent && (tried || !went)) h.hold('send', { at: [at, low + 8], on: [at - w - 8, low - 7, 2 * w + 16, 30], press: st => cross(st, cut) }); lab(at, low, text, 'c', true, sent || (went && !tried) ? P.quiet : h.over === 'send' ? P.ink : gone ? P.hot : P.accent); }
     }
     h.way(B.x + B.w / 2, Math.max(B.y - 26, sy - 46), say('labels.all'), 'blocks/larger.digit', 'c');
     /* a name lies beside its thing, wherever it is free there: never across the knob, nor out of the square; over a square that is too small for it */

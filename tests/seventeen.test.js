@@ -114,12 +114,12 @@ test('Geometry: apart is cooler and further, in the hand and on the chip, and ne
 
 test('the pages of the questions do not grow without end: whoever adds a sentence takes one out', () => {
   const count = v => (typeof v === 'string' ? v.split(/\s+/).length : Object.values(v ?? {}).reduce((n, x) => n + count(x), 0)), long = IDS.map(id => [id, count(questionWords[id]) + count(cardWords[id].sides)]);
-  for (const [id, n] of long) assert.ok(n <= 1000, `${id}: ${n} words`); assert.ok(long.reduce((n, [, x]) => n + x, 0) <= 11500, 'all of them');
+  for (const [id, n] of long) assert.ok(n <= 900, `${id}: ${n} words`); assert.ok(long.reduce((n, [, x]) => n + x, 0) <= 11300, 'all of them');
 });
 
 test('what a hand did to a picture is said as a sentence, and a number that has not changed is not counted', () => {
   for (const id of IDS) for (const [k, f] of Object.entries(CARDS[id].works ?? {})) for (const u of [0, 0.37, 1]) { const said = against(id, f(u), word(`cards.${id}.against.${k}`)); assert.match(said, /^[A-Z][^×{}]+: \S/, `${id} ${k}: ${said}`); assert.ok(!/NaN|undefined|: 1 times|, 1 times/.test(said), said); }
-  assert.match(against('digital', { less: 1.8, sum: 1.01 }, 'So'), /^So: 1.8 times .*, still the same sum$/); assert.equal(against('fluid', { done: 1, energy: 1 }, 'So'), 'So: nothing has changed yet');
+  assert.match(against('digital', { less: 1.8, sum: 1.01 }, 'So'), /^So: 1.8 times .*, about the same sum$/); assert.equal(against('fluid', { done: 1, energy: 1 }, 'So'), 'So: nothing has changed yet');
 });
 
 test('Digital: as many heights as the picture has, as many red as the wire misreads, and a balance that leans as the two sums differ, and hardly, though every number in one pan is rough', () => {
@@ -284,7 +284,7 @@ test('Nature, in the age of AI: five machines really run; three stop when the pa
   says.forEach((n, i) => { assert.ok(!of(i, n - 1).passes); assert.ok(of(i, n).passes && of(i, FAR).values.ran === n, `${i} stops at ${n}`); }); assert.deepEqual([3, 4].map(i => of(i, FAR).values.ran), [FAR, FAR]);
   assert.deepEqual([0, 1, 2].map(i => of(i, FAR).values.ones), [4, 5, 13], 'and it leaves as many signs as is known');
   const { works, ai } = CARDS.nature, all = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = ai({ T: any, ink: 'ink', blend: a => a, group: () => any, mat: () => any, mesh: () => any, many: () => { const m = []; all.push(m); return { put: (i, p, size, r, col) => { m[i] = { p, col }; }, done: () => {} }; } }); let was = 0;
-  for (const u of [0, 0.2, 0.35, 0.5, 0.6, 0.9, 1]) { set(u, 0, 0); const [tiles, body] = all, n = works.ai(u).long; assert.ok(n > was); was = n;
+  for (const u of [0, 0.2, 0.35, 0.5, 0.6, 0.9, 0.999]) { set(u, 0, 0); const [tiles, body] = all, n = works.ai(u).long; assert.ok(n > was); was = n;
     for (let i = 0; i < FIVE; i++) { const { ones, stopped, at } = tapeAt(i, n), row = tiles.slice(i * 27, i * 27 + 27); assert.equal(row.length, 27); assert.equal(row.filter(t => t.col === 'ink').length, ones.size, `${i} ${u}: all it wrote is in sight`); assert.equal(body[i * 3].col === '#3b74e6', !stopped); assert.ok(row.some((t, k) => Math.abs(t.p[0] - body[i * 3].p[0]) < 1e-6 && (t.col === 'ink') === ones.has(at)), 'it stands over its place'); } }
   assert.equal(all[1].filter((b, i) => i % 3 === 0 && b.col === '#3b74e6').length, 2, 'two still run');
 });

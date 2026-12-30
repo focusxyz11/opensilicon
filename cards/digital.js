@@ -38,7 +38,7 @@ export default {
   },
   /* a balance with the same numbers in both pans, each a post as high as it is large. At the right one after another, from the front on, is made none, a half or a whole; the beam leans to the heavier side, as far as the two sums differ */
   ai: h => {
-    const g = h.group(), n = NUMBERS.length, ROW = 8, s = 1.95, ARM = 11.6, TOP = 33, LOW = 7.4, HIGH = 9.5, LEAN = 2.2, wide = ROW * s + 1.2, deep = n / ROW * s + 1.2, b = boxes(h, g, 2 * n), iron = h.mat(h.ink, { rough: 0.5 }), cords = rods(h, g, 8, h.ink); g.rotation.y = 0.3; g.position.x = -1.6;
+    const g = h.group(), n = NUMBERS.length, ROW = 8, s = 1.95, ARM = 11.6, TOP = 33, LOW = 7.4, HIGH = 9.5, LEAN = 1.2, wide = ROW * s + 1.2, deep = n / ROW * s + 1.2, b = boxes(h, g, 2 * n), iron = h.mat(h.ink, { rough: 0.5 }), cords = rods(h, g, 8, h.ink); g.rotation.y = 0.3; g.position.x = -1.6;
     slab(h, g, 0, 0.5, 0, 9, 1, 8, h.ink); const post = h.mesh(h.cyl, iron, g); post.position.set(0, TOP / 2, 0); post.scale.set(1.1, TOP, 1.1); const knob = orb(h, g, 0, TOP, 0, 1.2, BLUE), beam = slab(h, g, 0, TOP, 0, 2 * ARM + 1, 0.9, 1, h.ink), pans = [-1, 1].map(() => slab(h, g, 0, 0, 0, wide, 0.7, deep, PALE)), says = ['exact', 'rough'].map(k => sign(h, g, word(`cards.digital.${k}`), [0, 0, 0], 2.2, h.ink)); let now = null, lean = null;
     return (u, t, dt) => {
       const rough = Math.round(n * u), to = rounded(NUMBERS, rough, 3), k = now && dt ? 1 - Math.exp(-dt / 0.09) : 1; now = to.map((v, i) => (now ? mix(now[i], v, k) : v));

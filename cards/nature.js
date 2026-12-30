@@ -4,6 +4,7 @@ import topple, { DIGITS, EACH } from '../engines/topple.js';
 import { follow, NANDS } from '../engines/adder.js';
 import rule, { CELLS } from '../engines/rule.js';
 import tape, { LIMIT, MACHINES, tapeAt } from '../engines/tape.js';
+import { figure } from '../engines/data/facts.js';
 import { word } from '../words/index.js';
 import { TAU, clamp, mix, ss, S, C, PALE, WHITE, WOOD, AMBER, BLUE, slab, boxes, sign, hang } from './tools.js';
 
@@ -16,7 +17,7 @@ const FEW = 8, ROWS = 40, HOME = CELLS >> 1, rows = u => Math.round(mix(FEW, ROW
 const picture = () => (kept ??= runEngine(rule, { rule: 110, one: 1 }).picture.slice(0, ROWS)), cells = n => picture().slice(0, n).reduce((c, r) => c + r.reduce((x, v) => x + v, 0), 0);
 
 /* the steps of the five machines: few at first, then ever more, so that the short runs can be seen too */
-const steps5 = u => Math.round(LIMIT ** clamp(u)), ran = (i, n) => runEngine(tape, { machine: i, steps: n }).values;
+const steps5 = u => Math.round(LIMIT ** clamp(u / 0.97)), ran = (i, n) => runEngine(tape, { machine: i, steps: n }).values;
 
 /* a written sum: two numbers, and under them what is worked out. A digit is a rod for a 1 and a ring for a 0; one of the answer has it on its back, and is turned over once it is known */
 const at = i => (i - (PLACES - 1) / 2) * -8.6, bit = (n, i) => Math.floor(n / 2 ** i) % 2;
@@ -50,19 +51,21 @@ export default {
     const g = h.group(), turn = written(h, g), m = boxes(h, g, PLACES * NANDS), ease = Array(PLACES).fill(null), done = ease.map((_, p) => TICKS.findLastIndex((now, k) => k && now.slice(p * NANDS, (p + 1) * NANDS).some((v, j) => v !== TICKS[k - 1][p * NANDS + j]))); slab(h, g, 0, 15.4, -1.6, 43, 11.4, 1.6, h.ink);
     return (u, t, dt) => { const k = tick(u), now = TICKS[k], was = TICKS[k - 1]; for (let i = 0; i < PLACES * NANDS; i++) { const p = Math.floor(i / NANDS), j = i % NANDS; m.put(i, [at(p) + (1 - j % 3) * -2.3, 18.4 - Math.floor(j / 3) * 3, -0.4], [1.9, 2.4, 1.4], null, now[i] !== was[i] ? AMBER : now[i] ? BLUE : PALE); } m.done(); for (let i = 0; i < PLACES; i++) { const to = Number(k >= done[i]); ease[i] = ease[i] === null || !dt ? to : ease[i] + clamp(to - ease[i], -dt / 0.3, dt / 0.3); turn(i, ease[i]); } };
   },
-  /* five tapes, one over another. Dark is written, pale is blank. The one that writes stands over its place, blue for as long as it runs; once it has stopped it is white, and has sat down */
+  /* five tapes, one over another. Dark is written, pale is blank. The one that writes stands over its place, blue for as long as it runs; once it has stopped it is white, and has sat down. At the end of the pull it is said what is known of the two that still run */
   ai: h => {
     const g = h.group(), WIDE = 27, s = 1.12, UP = 7.4, X = -6.2, low = i => 1.6 + (MACHINES - 1 - i) * UP, tiles = boxes(h, g, MACHINES * WIDE), body = boxes(h, g, MACHINES * 3, { rough: 0.45 }), sat = Array(MACHINES).fill(null), stood = Array(MACHINES).fill(null); g.rotation.y = 0.3;
     for (let i = 0; i < MACHINES; i++) slab(h, g, X, low(i) - 0.5, -0.3, WIDE * s + 1.4, 0.8, 3.4, WOOD);
-    const says = [...Array(MACHINES)].map((_, i) => { const end = ran(i, LIMIT).ran, at = [X + WIDE * s / 2 + 7.2, low(i) + 1.9, 0]; return [sign(h, g, word('cards.nature.runs'), at, 2.25, h.ink), end < LIMIT ? sign(h, g, word('cards.nature.stopped', { n: end }), at, 2.25, WHITE) : null]; });
+    const known = [null, null, null, word('cards.nature.will', { n: figure('longest-that-stops', 'steps').value.toLocaleString('en') }), word('cards.nature.open')], name = (text, col, high = 2.25) => sign(h, g, text, [0, 0, 0], high, col);
+    const says = known.map((k, i) => [name(word('cards.nature.runs'), h.ink), k ? name(k, h.ink, 2.05) : name(word('cards.nature.stopped', { n: ran(i, LIMIT).ran }), WHITE)]);
+    g.traverse(o => { o.castShadow = false; });   // the shadow of one shelf would lie behind the names of another
     return (u, t, dt) => {
       const n = steps5(u);
       for (let i = 0; i < MACHINES; i++) {
         const { at, ones, stopped, low: from, high } = tapeAt(i, n), first = from - Math.floor((WIDE - (high - from + 1)) / 2), x = k => X + (k - first - (WIDE - 1) / 2) * s, y = low(i), ease = (was, to, by) => (was === null || !dt ? to : mix(was, to, 1 - Math.exp(-dt / by)));
         for (let k = 0; k < WIDE; k++) { const one = ones.has(first + k); tiles.put(i * WIDE + k, [x(first + k), y + 1, 0], [s * 0.88, 2, 0.9], null, one ? h.ink : PALE); }
-        stood[i] = ease(stood[i], x(at), 0.05); sat[i] = ease(sat[i], Number(stopped), 0.12); const col = stopped ? WHITE : BLUE, up = y + 2.1 + (1 - sat[i]) * 0.7, [runs, ends] = says[i];
+        stood[i] = ease(stood[i], x(at), 0.05); sat[i] = ease(sat[i], Number(stopped), 0.12); const col = stopped ? WHITE : BLUE, up = y + 2.1 + (1 - sat[i]) * 0.7, [runs, ends] = says[i], last = stopped || n === LIMIT;
         body.put(i * 3, [stood[i], up + 1, 0.2], [2.5, 1.7, 2.6], null, col); for (const e of [-1, 1]) body.put(i * 3 + (e < 0 ? 1 : 2), [stood[i] + e * 0.95, up - 0.7, 0.2], [0.34, 2.8, 2.2], null, col);
-        const place = [X + WIDE * s / 2 + 6.4, y + 1.7, 0]; hang(runs, place, stopped ? 0 : 1); hang(ends, place, stopped ? 1 : 0);
+        const place = [X + WIDE * s / 2 + 6.4, y + 1.7, 0]; hang(runs, place, last ? 0 : 1); hang(ends, place, last ? 1 : 0);
       }
       tiles.done(); body.done();
     };
