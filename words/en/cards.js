@@ -70,7 +70,7 @@ export default {
   },
   digital: {
     do: 'Move the border', low: 'A wave. We only call it ones and noughts.', mid: 'Left of the border, each column is called a 0 or a 1.', high: 'Hardly a wave is left. Was it ever ones and noughts?',
-    chip: 'No wire carries a 1', ai: 'How exact must each one be?', beyond: 'Somebody drew the line',
+    chip: 'No wire carries a 1', ai: 'How exact must each one be?', beyond: 'Somebody drew the line', one: '1', nought: '0',
     does: { chip: 'Move the border', ai: 'Round off more of them', beyond: 'Raise the line' },
     reads: { heights: 'as many heights', wrong: 'as many misread', less: 'less to store', sum: 'the sum' }, against: { hand: 'against a 0 and a 1', chip: 'against a border halfway', ai: 'against full numbers' }, guess: 'In the first picture, we made up the wave. In the chip, the shaking is again far larger than on a real wire. Its twenty bits are shaken by different amounts, as noise would shake very many of them. Red ones were misread. In the AI picture, we made up the numbers in the pile. A rough number is none, a half or a whole. The more numbers there are, the less their sum is off.'
   },
