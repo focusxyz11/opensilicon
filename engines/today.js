@@ -47,7 +47,7 @@ export const CHANGES = {
 };
 
 /* n: how many answers are written; room: how many would find room; part: s for each part of a word; sum: s for the sums at full pace; leaves: J for a word, without what
-   being awake takes; kept: J of it in the memory; packages; off: % of the words that are others; limit: what holds it up, by its longest part; more: W a package takes for being on, over what it does as it is; that part falls with the voltage, what it takes as it is was measured */
+   being awake takes; kept: J of it in the memory; summing: J of it for the sums; packages; off: % of the words that are others; limit: what holds it up, by its longest part; more: W a package takes for being on, over what it does as it is; that part falls with the voltage, what it takes as it is was measured */
 function asked({ answers, road, supply, bits, share, stacks, guests, broad, keeps, serves }, times) {
   const { size: mind, off } = runEngine(fine, { bits }).values, room = roomFor(mind, share * stacks / STACKS), n = Math.max(1, Math.min(answers, room));
   const g = runEngine(strays, { guests, supply }).values, gate = runEngine(width, { broad }).values, pace = runEngine(clock, { supply }).values.pace * g.pace * gate.pace, cheap = (supply / V_TOP) ** 2, wide = road * 1000 * share * Math.max(1, stacks) / STACKS, talk = meets(share);
@@ -56,7 +56,7 @@ function asked({ answers, road, supply, bits, share, stacks, guests, broad, keep
   for (const k in times) if (k in part) part[k] *= times[k];
   /* switches made slow hold it up when, at their fastest, something else would */
   const slowed = most => pace < 1 && most !== 'road' && part.road >= Math.max(sum, REST);
-  return { n, room: Math.max(0, room), part, sum, pace, packages: share, off, kept: KEPT * read, leaves: (KEPT + (READ - KEPT) * cheap) * read + PER_SUM * SUMS * cheap * gate.flip * block.takes, more: LEAKS * (g.leak * gate.leak - 1) * supply / V_TOP, limit: most => (room < 1 ? 'lost' : answers > room ? 'full' : slowed(most) ? 'dim' : most === 'road' && n >= room ? 'full' : most) };
+  return { n, room: Math.max(0, room), part, sum, pace, packages: share, off, kept: KEPT * read, leaves: (KEPT + (READ - KEPT) * cheap) * read + PER_SUM * SUMS * cheap * gate.flip * block.takes, summing: PER_SUM * SUMS * cheap * gate.flip * block.takes, more: LEAKS * (g.leak * gate.leak - 1) * supply / V_TOP, limit: most => (room < 1 ? 'lost' : answers > room ? 'full' : slowed(most) ? 'dim' : most === 'road' && n >= room ? 'full' : most) };
 }
 const timeOf = t => Object.values(t.part).reduce((a, b) => a + b, 0);
 /* the highest voltage up to `top` at which it is so, or the lowest there is */

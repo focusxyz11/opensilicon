@@ -10,7 +10,11 @@
    AGAIN: somebody whose machine was put right (who, lab/cases.js) and who then wants another thing than whoever comes for the first time. as: who they are; they come only with their machine, never by themselves.
    To add a person: a line here, their words, and a few boxes. */
 
+import { MACHINES } from '../machines/index.js';
 import { MEASURES, judged } from './measures.js';
+import { ROOM } from '../engines/warm.js';
+import { PULL, changes, valueAt } from './sliders.js';
+import { waitAt } from './numbers.js';
 import { word } from '../words/index.js';
 
 export const THINKS = 500, DEAR = 10;
@@ -39,11 +43,31 @@ export function whoComes(helped, batch = 1, has = () => false) {
   const from = batch % NEEDS.length, order = [...NEEDS.slice(from), ...NEEDS.slice(0, from)], open = order.filter(x => !has(x) && !AGAIN.some(a => a.as === x.id && has(a))), was = helped.map(whoIs);
   return (open.length ? open : order).reduce((a, x) => (was.lastIndexOf(x.id) < was.lastIndexOf(a.id) ? x : a)).id;
 }
-/* how a machine does for them: w, as waitAt tells it. { met, quick, asks: [{ want, now, ok }], but }; quick: nothing they still lack comes from more words a second, so what holds those up is no matter of theirs; but: what it gave up for that and nobody asked about, or '', the worst of it; that all of them are served is asked for only where they are not */
+/* where to look, for whoever has a machine that is quick enough and still too warm, or takes too much: what of its work makes most of that, by the joules of a word (engines/wait.js); and the layers
+   where a hand can take a good part of it away, up to three, from the top. The law is asked for them, slider by slider, at the machine as it is. Which way to pull is not said, nor what it costs.
+   { is, layers, made }, or null */
+const PART = 0.1, known = new Map();
+function layersFor(kind, made, answers) {
+  const key = `${kind} ${made} ${answers}`; if (known.has(key)) return known.get(key);
+  const least = kind === 'warm' ? ROOM : 0, of = w => KINDS[kind].of(w) - least, now = of(waitAt(answers, made)), best = {};
+  for (const [k, layer] of Object.entries(changes(MACHINES[made].id))) for (const v of PULL[k].among ?? Array.from({ length: 9 }, (_, i) => valueAt(k, i / 8))) { const w = waitAt(answers, made, { [k]: v }); if (!w.none && w.limit !== 'dies' && w.written >= answers) best[layer] = Math.min(best[layer] ?? Infinity, of(w)); }
+  const layers = Object.keys(best).filter(l => best[l] < now * (1 - PART)).sort((a, b) => best[a] - best[b]).slice(0, 3), all = Object.keys(MACHINES[made].layers);
+  known.set(key, layers.sort((a, b) => all.indexOf(a) - all.indexOf(b))); return known.get(key);
+}
+export function lookAt(kind, w) {
+  if (w.machine === undefined || w.none) return null;   // one made of a brain's parts has a place of its own (brain/)
+  if (kind === 'changed') return { is: word('lab.needs.look.changed'), layers: ['mind'], made: w.machine };
+  if (!['warm', 'power'].includes(kind)) return null;
+  const work = w.energy - w.being, adds = w.summing > work - w.summing, top = w.summing === undefined ? work : Math.max(w.summing, work - w.summing), pile = kind === 'warm' && w.hottest !== undefined;   // what a pile bears is only what is done in it
+  const on = !pile && w.being > top; if (!on && w.summing === undefined) return null;
+  return { is: word(`lab.needs.look.${kind}`, { part: on ? word('lab.needs.look.on') : word(`lab.why.parts.${adds ? 'sums' : 'road'}`) }), layers: layersFor(kind, w.machine, w.answers), made: w.machine };
+}
+/* how a machine does for them: w, as waitAt tells it. { met, quick, asks: [{ want, now, ok }], but }; quick: nothing they still lack comes from more words a second, so what holds those up is no matter of theirs; but: what it gave up for that and nobody asked about, or '', the worst of it; look: where quick and not met, where that comes from; that all of them are served is asked for only where they are not */
 export function serves(id, w) {
   const { n, asks } = needOf(id), dead = w.none || w.limit === 'dies' || w.limit === 'lost', all = dead ? 0 : Math.min(w.answers, w.written ?? w.answers);
   const said = asks.map(([kind, most]) => { const k = KINDS[kind], v = dead ? null : k.of(w); if (!dead && w.unknown?.includes(kind)) return { want: word(`lab.needs.who.${id}.${kind}`), now: word('lab.needs.now.unknown'), ok: false }; return { want: word(`lab.needs.who.${id}.${kind}`), now: dead ? word(`lab.needs.now.${w.limit === 'dies' && !w.none ? 'dies' : 'none'}`) : `${w.guess || w.machine || kind === 'warm' ? (kind === 'changed' && !v ? '' : '≈ ') : ''}${k.show(v)}`, ok: !dead && v <= most }; });
   if (all < n && !dead) said.unshift({ want: word('lab.needs.all', { n }), now: word('lab.needs.now.all', { v: all }), ok: false });
   const other = Math.round(w.off ?? 0), met = said.every(a => a.ok), asked = k => asks.some(([a]) => a === k), costs = met && !asked('cost') ? KINDS.cost.of(w) : 0;
-  return { met, quick: !dead && all >= n && asks.every(([kind], i) => !['answer', 'cost'].includes(kind) || said[i].ok), asks: said, but: met && w.newer ? word('lab.needs.stays') : costs >= DEAR ? word('lab.needs.dear', { costs: KINDS.cost.show(costs) }) : met && other >= 1 && !asked('changed') ? word('lab.needs.but', { n: other }) : '' };
+  const quick = !dead && all >= n && asks.every(([kind], i) => !['answer', 'cost'].includes(kind) || said[i].ok), lacks = quick && asks.find((_, i) => !said[i].ok);
+  return { met, quick, asks: said, ...(lacks && { look: lookAt(lacks[0], w) }), but: met && w.newer ? word('lab.needs.stays') : costs >= DEAR ? word('lab.needs.dear', { costs: KINDS.cost.show(costs) }) : met && other >= 1 && !asked('changed') ? word('lab.needs.but', { n: other }) : '' };
 }
