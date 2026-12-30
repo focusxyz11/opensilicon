@@ -10,7 +10,7 @@ export default {
   seam: 'The line between the brain and today\'s machine',
   both: 'The problem both have',
   whole: 'The whole stack',
-  back: 'Back to both',
+  back: 'Back',
   story: 'Its story in the lab',
   real: 'Real or calculated: {what}',
   from: 'From',
@@ -80,7 +80,7 @@ export default {
         slow: 'What holds it up now are its slow switches.', opens: 'What takes longest now is to open the rows of its memory.', hot: 'It could go faster, but at {warm} it has to wait.', room: 'Hardly anything holds it up, but it takes {room} chips.', dies: 'Too many chips fail.'
       },
       package: '{high} pieces on each other: {after} words a second, at {warm}.',
-      piled: 'The {room} chips stand {high} pieces high, on {piles} places. Pile them up, or bring the contacts closer.',
+      piled: 'The {room} chips lie two by two, {high} pairs on each other, on {piles} places. Pile them up, or bring the contacts closer.',
       titles: { package: 'How high?' }, sides: { package: 'Piles, {high} pieces high' }
     },
     fold: {
@@ -101,7 +101,7 @@ export default {
     veins: {
       put: 'Put these vessels into the machine', machine: 'With borrowed vessels', after: 'with borrowed vessels', name: 'Cooled from inside',
       lead: 'Water keeps it at {warm}, not {warmNow}, and its pump takes {pump} watts. But no word comes sooner. How slowly may it run?',
-      worse: 'It runs so slowly that it is worse than no water: {warm} where it is warmest, not {warmNow}. A little faster.',
+      worse: 'It runs so slowly that it is worse than no water: {warm} where it is warmest, not {warmNow}.',
       slow: 'Too slow. The water is hot before it is through, so the work has to wait: {after} words a second, not {before}.',
       whole: '{warm} where it is warmest, not {warmNow}, and not one word sooner. Heat is not what holds this machine up.',
       takes: { machine: { much: 'vessels', of: 'as between the folds of a brain' } },
@@ -189,7 +189,7 @@ export default {
       name: 'What could a machine borrow?',
       lead: 'Nature drew no layers. But both have one problem, and some parts of a brain can be pulled over the line.',
       brain: 'A brain', machine: 'Today\'s machine',
-      keeps: 'The colors mean the same on both sides: blue is at work, cream remembers, grey waits or only carries, orange is on its way, copper brings power. The two do different work, so they are not in the race.',
+      keeps: 'The colors mean the same on both sides: blue is at work, cream remembers, grey waits or only carries, orange is on its way, copper brings power. The two do different work, so nothing here says which is better.',
       guess: 'That a brain has these eight layers at all. They are ours: nature never drew them.'
     },
     mind: {
@@ -227,7 +227,7 @@ export default {
       name: 'Something decides', lead: 'A nerve cell listens to thousands of others, and fires when enough have spoken. A gate listens to two.',
       brain: 'One nerve cell', machine: 'Four switches', much: 'one nerve cell', of: 'with thousands of inputs, not two',
       down: 'One gate in its skin', next: 'a gate in its skin',
-      keeps: 'How such a cell is built. The two are partners only by their job: a cell does far more than a gate.', guess: 'The branches of this one, grown by rule. Its pulse is slowed down.'
+      keeps: 'How such a cell is built. The two are partners only by their job: a cell does far more than a gate.', guess: 'The branches of this one, grown by rule and drawn thicker than they are. Its pulse is slowed down.'
     },
     switch: {
       name: 'On, or off', lead: 'Its charges move together, so a small push opens it. In a transistor each is alone, and needs about {times} times that.',
@@ -237,8 +237,8 @@ export default {
     },
     atom: {
       name: 'A pinch of something else', lead: 'Salt in the water, guests in the silicon. Only because of them does anything flow. Take them away.',
-      less: 'One guest among {among}. Water carries {wet} times what it did when pure. Silicon carries {dry} times.',
-      few: 'One guest among {among}. Water hardly notices. Silicon carries {dry} times what it did: so clean must a chip factory be.',
+      less: 'One guest among {among}. Water carries {wet} times what it did when pure. Silicon carries {silicon} times.',
+      few: 'One guest among {among}. Water hardly notices. Silicon carries {silicon} times what it did: so clean must a chip factory be.',
       pure: 'Nothing but water, nothing but silicon. Now hardly anything flows on either side. Put a pinch back.',
       times: 'times pure, bars count zeros', by: 'How well it carries', pinch: ['water', 'silicon'],
       brain: 'Salt in water', machine: 'Electrons in silicon', much: 'salt in water', of: 'where a machine has electrons',

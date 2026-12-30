@@ -21,7 +21,7 @@ import { createBoxes } from '../kit/boxes.js';
 import { createDials } from '../kit/dials.js';
 import { createTouch } from '../kit/touch.js';
 import { createSpine } from '../kit/spine.js';
-import { createWays, hashOf } from '../kit/ways.js';
+import { createWays, atWork } from '../kit/ways.js';
 import { stackStyle } from '../kit/styles.js';
 import { load, save, again, batchOf, needKept, keepNeed, keepUse } from '../kit/visit.js';
 import { createNeed } from '../kit/need.js';
@@ -100,7 +100,7 @@ const HANDS = Object.fromEntries(Object.entries({ far: [0, 100, 1], room: [0, 10
   return [id, { root, share, slider }];
 }));
 /* what came of it: the machine without the borrowed part and with it, by what a word takes, as the race shows it */
-const race = el('div', 'race'), raceHeads = el('div', 'race-heads'), raceBy = el('span'), runs = ['before', 'after'].map(k => { const root = el('div', 'run'), took = el('output'), i = el('i'), name = el('b'); root.append(name, took, i); if (k === 'after') root.setAttribute('aria-pressed', 'true'); return { root, name, took, i }; });
+const race = el('div', 'race'), raceHeads = el('div', 'race-heads'), raceBy = el('span'), runs = ['before', 'after'].map(k => { const root = el('div', 'run'), took = el('output'), i = el('i'), name = el('b'); root.append(name, took, i); if (k === 'after') root.setAttribute('aria-pressed', 'true'); else root.classList.add('today'); return { root, name, took, i }; });
 raceHeads.append(el('span'), raceBy); race.append(raceHeads, ...runs.map(r => r.root));
 /* and at the whole all that was tried, beside each other */
 const table = el('table', 'tried'), tried = new Set(), rows = new Map();
@@ -142,7 +142,7 @@ const add = p => { if (!has(p)) take(beside(parts, p)); };
 const away = k => (k === null || main(k) ? null : Object.keys(BESIDE).find(p => has(p) && BESIDE[p].includes(LAYERS[k].id)) ?? null);
 /* where the line rests at a layer, as long as no hand has moved it: where the borrowed part lies it makes room for the machine */
 let byHand = false;
-const restOf = k => (lies(k) || away(k) ? (small() ? -0.7 : 2 * 344 / W - 1) : 0);
+const restOf = k => (small() ? (lies(k) ? -0.7 : away(k) ? (partAt(k) ? 0 : -0.7) : 0) : lies(k) || away(k) ? 2 * 344 / W - 1 : 0);
 /* the stack at a side of the line: the machine is another one once contacts, or a cell, are in it. was_, is_: which it was, and which it is */
 const stands = () => { const n = V('turned') > 0.5 ? is_ : was_; return stacks[n] ? n : 1; }, at = s => stacks[s ? stands() : 0];
 
@@ -196,7 +196,7 @@ function leadAt(k, id, far) {
 /* the pinch at the Atom: nothing at the left end, then from one in a billion to as much salt as a brain has. Told as roughly as it is known */
 const ATOM = LAYERS.length - 1, many = n => { const two = Number(n.toPrecision(2)); return two >= 1e9 ? `${two / 1e9} billion` : two >= 1e6 ? `${two / 1e6} million` : String(two).replace(/\B(?=(\d{3})+$)/g, ','); };
 const among = () => LEAST * (AS_BRAIN / LEAST) ** V('pinch'), wakes = () => { const none = V('pinch') < 0.005; return { none, ...(none ? { wetter: 1, dryer: 1 } : pinching.run({ among: among() }).values) }; };
-const pinchFill = () => { const q = wakes(), a = many(among()); return { among: a, brain: many(AS_BRAIN), wet: q.wetter < 10 ? q.wetter.toFixed(1) : many(q.wetter), dry: many(q.dryer), pinch: q.none ? say('borrow.none') : say('borrow.one', { among: a }), easier: (easeOf(1e14) / SODIUM / 1e6).toFixed(0) }; };
+const pinchFill = () => { const q = wakes(), a = many(among()); return { among: a, brain: many(AS_BRAIN), wet: q.wetter < 10 ? q.wetter.toFixed(1) : many(q.wetter), silicon: many(q.dryer), pinch: q.none ? say('borrow.none') : say('borrow.one', { among: a }), easier: (easeOf(1e14) / SODIUM / 1e6).toFixed(0) }; };
 /* a machine by its parts, `with gate and fold`; and what is said at a layer where a part has something to say that was put in at another */
 const afterOf = set => { if (!set) return say('borrow.before'); if (SAID.borrow[set]) return say(`borrow.${set}.after`); const l = partsOf(set).map(p => say(`borrow.mix.short.${p}`)); return say('borrow.mix.after', { parts: `${l.slice(0, -1).join(', ')} ${say('borrow.mix.and')} ${l.at(-1)}` }); };
 const awayOf = (what, p, id) => { const at_ = [taken, p === 'fold' ? 'mix' : p].find(q => SAID.borrow[q]?.[what]?.[id]); return say(`borrow.${at_}.${what}.${id}`, numbers()); };
@@ -213,7 +213,7 @@ function tell() {
       put(title, 'textContent', w ? w.name[0].toUpperCase() + w.name.slice(1) : taken && k === null ? (parts.length > 1 ? SAID.borrow[taken]?.name ?? say('borrow.mix.name') : say('borrow.wholeName')) : own ? say(`borrow.${can}.name`) : other ? awayOf('titles', other, id) : say(`layers.${id}.name`));
       put(lead, 'textContent', !w ? telling(state, k) : story ? say(ours(thing.side, k) ? `borrow.cell.parts.${id}.${thing.id}.story` : `parts.${id}.${thing.id}.story`, { ...IN_CELL, ...webFill(), ...pinchFill(), wires: numbers().wires }) : w.line);
       if (can) put(act.put, 'textContent', say(`borrow.${can}.put`)); put(act.give, 'textContent', k === null && parts.length > 1 ? SAID.borrow[taken]?.back ?? say('borrow.mix.back') : say('borrow.back')); put(act.down, 'textContent', own ? say('borrow.whole') : k === null ? say(taken ? 'borrow.where' : 'both') : k < COUNT - 1 ? `${word(`${LAYERS[k + 1].id}.rail`)} ↓` : say('whole')); put(act.back, 'textContent', say('back')); put(act.story, 'textContent', say('story')); put(act.trust, 'textContent', word('lab.frame.partly'));
-      act.put.hidden = !can || !!mine || (!!thing && !(thing.side === 0 && PARTS[can].grips.includes(thing.id))); act.give.hidden = !taken || !!thing || !(mine || k === null); act.down.hidden = !!thing; act.down.classList.toggle('big', act.put.hidden); act.back.hidden = !thing; act.trust.hidden = !!thing; act.story.hidden = !thing || story; if (thing && !story) act.story.href = ways.root.firstChild.href.split('#')[0] + hashOf(`${id}/stack${machineOf() === 'today' ? '' : `~${machineOf()}`}.${thing.id}`);
+      act.put.hidden = !can || !!mine || (!!thing && !(thing.side === 0 && PARTS[can].grips.includes(thing.id))); act.give.hidden = !taken || !!thing || !(mine || k === null); act.down.hidden = !!thing; act.down.classList.toggle('big', act.put.hidden); act.back.hidden = !thing; act.trust.hidden = !!thing; act.story.hidden = !thing || story; if (thing && !story) act.story.href = atWork(`${id}/stack${machineOf() === 'today' ? '' : `~${machineOf()}`}.${thing.id}`);
       const as = own && (has('contact') && can === 'gate' ? 'both' : can), mixed = k === null && parts.length > 1, room = other && (id === 'package' || id === 'chip'), wet = other && has('veins'), real = say(mixed ? 'borrow.mix.keeps' : wet ? 'borrow.veins.keeps' : room ? `borrow.${other}.roomKeeps` : other ? `borrow.${other}.keeps` : own ? `borrow.${as}.keeps` : `layers.${id}.keeps`), from = wet ? PARTS.veins.from : other ? PARTS[other].from : own ? (as === 'both' ? QUICK : PARTS[can].from) : FROM[id];
       keeps.replaceChildren(el('p', '', k === null ? real : say('real', { what: real.replace(/^./, c => c.toLowerCase()) })), el('p', '', word('lab.frame.guess', { what: mixed ? say('borrow.mix.guess') : wet ? say('borrow.veins.guess') : room ? say(`borrow.${other}.roomGuess`) : other ? say(`borrow.${other}.guess`) : own ? say(`borrow.${as}.guess`) : say(`layers.${id}.guess`) })));
       if (comes() && need.taken) keeps.append(el('p', '', say('needs', { thinks: THINKS })));
@@ -275,7 +275,7 @@ function tell() {
 /* names on the picture, each on its own side of the line */
 const tags = new Map();
 function nameThem(x, foot_) {
-  const deep = V('deep'), show = V('open') === 1 && Number.isInteger(deep) && !hold?.seam, seen = new Set(), taken = heads.filter(h => h.root.style.opacity > 0.1).map(h => h.root.getBoundingClientRect());
+  const deep = V('deep'), show = V('open') === 1 && Number.isInteger(deep) && !hold?.seam, seen = new Set(), taken = heads.filter(h => h.root.style.opacity > 0.1).map(h => h.root.getBoundingClientRect()); if (small() && show) taken.push(...[...frame.querySelectorAll('.spine-name b')].filter(b => +getComputedStyle(b.parentElement).opacity > 0.3 && +getComputedStyle(b).opacity > 0.3).map(b => b.getBoundingClientRect()));
   if (show) [0, 1].forEach(side => at(side)?.names(deep).forEach(n => {
     const near = close && V('near') > 0.05, key = `${side}|${deep}|${n.id}|${n.id === 'caller' ? whoIs() : side ? stands() : ''}`, text = n.id === 'caller' ? word(`lab.needs.who.${whoIs()}.is`) : ours(side, deep) ? (n.door ? say(`borrow.cell.next.${LAYERS[deep].id}`) : say(SAID.borrow.cell.labels[n.name] ? `borrow.cell.labels.${n.name}` : `labels.${n.name}`)) : n.door ? (side ? word(`${LAYERS[deep + 1].id}.rail`) : say(`layers.${LAYERS[deep].id}.next`)) : side && !MINE.includes(n.name) && n.name !== 'lowest' ? labelsOf(LAYERS[deep].id, machineOf())[n.name].replace(/\{(\w+)\}/g, (_, k) => NUMBERS[k]) : say(`labels.${n.name}`);
     if (near && !(close.side === side && close.id === n.id)) return;
@@ -313,7 +313,8 @@ function sayThem(x) {
 const came = arrived(), settle = settling(came, stage, stacks[1], COUNT - 1);
 leaving(() => (V('open') === 0 ? stackAt(stage, stacks[1], COUNT - 1, W, H) : null));
 /* where somebody stands beside the Mind (places/plates/caller.js) there is more to see */
-const sightOf = i => { const v = viewOf(i); return i === BOX ? { ...v, high: v.high + 7, center: [v.center[0], v.center[1] + 3, v.center[2]] } : i === 0 && comes() ? { ...v, wide: 132, center: [9, v.center[1], 0] } : v; };
+const ABOVE = [0.12, 0.2, 0.12, 0, 0.1, 0.2, 0, 0.06];   // on a phone there is more room below than beside: so much further from above is each plate seen
+const sightOf = i => { const v0 = viewOf(i), v = small() ? { ...v0, tilt: v0.tilt + ABOVE[i] } : v0; return i === BOX ? { ...v, high: v.high + 7, center: [v.center[0], v.center[1] + 3, v.center[2]] } : i === 0 && comes() ? { ...v, wide: 132, center: [9, v.center[1], 0] } : v; };
 const fitted = (f, r) => ({ ...f, span: wideOf() / Math.min((r[2] - r[0]) / f.wide, (r[3] - r[1]) / f.high) }), lift = (f, i) => ({ ...f, center: [f.center[0], f.center[1] + stacks[1].yOf(i), f.center[2]] });
 function lookAt(f, r) { stage.setCamera({ span: f.span, center: f.center, tilt: clamp(f.tilt + V('tilt'), 0.12, 1.45), turn: f.turn + V('turn'), shade: 0.8, aside: [(r[0] + r[2]) / 2 / W - 0.5, (r[1] + r[3]) / 2 / H - 0.5] }); }
 const only = one => stacks.forEach(st => { if (st) st.group.visible = st === one; });
@@ -355,7 +356,7 @@ function letGo(over_) {
 function draw(dt) {
   const open = V('open'), deep = V('deep'), low = Math.floor(deep), f = deep - low, e = smooth(0, 1, open), x = seamAt(), cut = x / W, base = caption.getBoundingClientRect().top;
   floor = floor ? floor + (base - floor) * (still() ? 1 : 1 - Math.exp(-dt / 0.14)) : base;
-  const top = small() ? (need.taken && comes() ? 224 : 118) : need.taken && comes() ? 186 : 96, pile = small() ? [94, 104, W - (comes() ? 30 : 8), floor - 8] : [midOf(0) - W * 0.24, 104, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40, top + 20, W - 6, floor - 10] : [205, top, W - 205, floor - 14], r = pile.map((v, k) => mix(v, plate[k], e));
+  const top = small() ? (need.taken && comes() ? 224 : 118) : need.taken && comes() ? 186 : 96, pile = small() ? [94, taken ? 148 : 132, W - (comes() ? 30 : 8), floor - 8] : [midOf(0) - W * 0.24, 104, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40, top + 20, W - 6, floor - 10] : [205, top, W - 205, floor - 14], r = pile.map((v, k) => mix(v, plate[k], e));
   kit.applyStyle(paper, 0); stage.setStyle(paper); kit.heat.value = 0; kit.bevel.value = 0.22;
   /* at the whole one layer moves at a time, and the column tells of it */
   const cur = open < 0.5 ? over ?? Math.floor(t / 4.2) % COUNT : null, state = { still: still(), pace: LAYERS.map((_, k) => (open > 0.5 ? (k === low || k === low + Math.ceil(f) ? 1 : 0) : k === cur ? 0.7 : 0)), linked: null, of: [NONE], far: V('far'), fit: V('gate'), veins: V('veins'), open: e }, fit = V('turned'), old = stacks[was_] ?? stacks[1], other = stacks[is_] ?? stacks[1], is = result();
@@ -383,7 +384,7 @@ function draw(dt) {
     ends = LAYERS.map((_, k) => stacks[1].cornersOf(k).map(c => stage.project(...c) ?? [0, 0]));
   } else {
     /* between two plates: each side goes through its own door (kit/app.js, "between two plates") */
-    const A = fitted(sightOf(low), r), B = fitted(viewOf(low + 1), r), go_ = smooth(0, 1, f) * 0.35 + f * 0.65, show = smooth(0.42, 0.8, f);
+    const A = fitted(sightOf(low), r), B = fitted(sightOf(low + 1), r), go_ = smooth(0, 1, f) * 0.35 + f * 0.65, show = smooth(0.42, 0.8, f);
     stage.forward([], [], 0);
     for (const s of sides) {
       const st = at(s); only(st); st.show({ only: low, open: 1, at: low, of: NONE });
@@ -399,7 +400,7 @@ function draw(dt) {
   const edge = small() ? [60, 120] : [170, 290], right_ = small() ? [150, 180] : edge;   // a name has room beside the line
   heads[0].root.style.right = `${(W - x + 30).toFixed(1)}px`; heads[1].root.style.left = `${(x + 30).toFixed(1)}px`;
   heads[0].root.style.opacity = (smooth(edge[0], edge[1], x) * said * (stacks[0] ? 1 : 0)).toFixed(2); heads[1].root.style.opacity = (smooth(right_[0], right_[1], W - x) * said).toFixed(2);
-  put(link, 'textContent', f > 0 && open === 1 ? say(`layers.${LAYERS[low].id}.down`) : ''); link.style.opacity = (smooth(0.1, 0.32, f) * smooth(0.95, 0.78, f)).toFixed(2);
+  put(link, 'textContent', f > 0 && open === 1 ? cut < 0.35 ? word(`${LAYERS[low + 1].id}.rail`) : say(`layers.${LAYERS[low].id}.down`) : ''); link.style.opacity = (smooth(0.1, 0.32, f) * smooth(0.95, 0.78, f)).toFixed(2);
   const column = ends && !small() ? Math.max(...LAYERS.map((_, k) => stage.project(...stacks[1].edgeOf(k))?.[0] ?? 0)) + (comes() ? 92 : 54) : null, whole = open < 0.5;
   if (whole) { columnAt = column; if (ends && !small()) leftAt = Math.max(...ends.map(q => q[0][0])) + 6; }
   if (whole && column) document.body.style.setProperty('--beside', `${Math.round(2 * (column - midOf(0)) - 24)}px`);
@@ -470,6 +471,13 @@ function be(hash) {
   const side = id === 'small' && k === MIND && has('web') && stacks[1] ? 1 : [0, 1].find(s => id && at(s)?.spots(Math.max(0, k)).some(q => q.id === id && !q.door)); wanted = id && side === undefined && !stacks[0] ? id : null;
   if (side !== undefined) look({ side, id });
 }
+/* Back goes to the layer, or out of the thing, where one was before; what was borrowed stays borrowed */
+let returns = false;
+addEventListener('popstate', e => {
+  if (!e.state?.brain) return;
+  const [place, id] = location.hash.replace('#', '').split('~')[0].split('.'), k = LAYERS.findIndex(l => l.id === place), was = close && !leaving_; returns = true; lastHash = location.hash;
+  if (id || (k < 0 ? null : k) === aim) { if (id) be(`#${place}.${id}${taken ? `~${taken}` : ''}`); else if (was) look(null); } else go(k < 0 ? null : k);
+});
 be(location.hash); addEventListener('hashchange', () => { if (location.hash !== lastHash) be(location.hash); });
 
 let opened = false;
@@ -481,7 +489,7 @@ function tick(now) {
   dials.tick(dt, { still: still() });
   if (leaving_ && V('near') === 0) { close = null; leaving_ = false; }
   tell(); draw(dt); touch.hide();
-  if (dials.settled() && !hold && V('open') === (aim === null ? 0 : 1) && (aim === null || V('deep') === aim)) { const h = (aim === null ? taken ? '#' : '' : `#${LAYERS[aim].id}${close && !leaving_ ? `.${close.id}` : ''}`) + (taken ? `~${taken}` : ''); if (h !== lastHash) { lastHash = h; history.replaceState(null, '', h || location.pathname + location.search); } }
+  if (dials.settled() && !hold && V('open') === (aim === null ? 0 : 1) && (aim === null || V('deep') === aim)) { const h = (aim === null ? taken ? '#' : '' : `#${LAYERS[aim].id}${close && !leaving_ ? `.${close.id}` : ''}`) + (taken ? `~${taken}` : ''); if (h !== lastHash || returns) { const at_ = q => q?.split('~')[0].replace('#', ''), on = lastHash !== null && !returns && at_(h) !== at_(lastHash); returns = false; lastHash = h; history[on ? 'pushState' : 'replaceState']({ brain: true }, '', h || location.pathname + location.search); } }
   frames++;
 }
 tick(performance.now()); opened = true; requestAnimationFrame(tick);

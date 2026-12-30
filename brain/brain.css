@@ -49,6 +49,7 @@ body.carries .side.right strong { color: var(--accent-ink); }
   .brain .acts { gap: 0 18px; flex-wrap: wrap; } .brain .acts > .big { padding: 8px 13px 9px; }
   .brain .foot { bottom: 14px; } .brain .foot .controls { grid-area: auto; width: 100%; }
   .side { top: 92px; max-width: 46vw; white-space: normal; } .side strong { font-size: 21px; } .seam b { top: 88px; }
+  .brain:not(.whole) .spine:not(.listing) .spine-name:not([aria-current="true"]) b { opacity: 0; pointer-events: none; }   /* the neighbours' names would lie on the picture; their plates beside it can be pressed */
   .spends b { width: 1px; } .brain .link { bottom: 190px; }
 }
 

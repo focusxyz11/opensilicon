@@ -2,7 +2,7 @@
    whose: what the machine is called meanwhile; comes, take: how somebody brings it; met: what the right repair did; why: what is still open then, until the layer that shows it was looked at (shows, lab/cases.js), and then: what is open after that; way: where one can go with it; hand: what a hand can do there, in the place of the line of that layer until it did; guess: what in it is guessed; then, at each layer where something is odd, what is read, and its note for the column at the whole stack. */
 export default {
   usual: 'as usual', looking: 'Looking …', anywhere: 'Where did it begin? Click a layer, and look.', on: 'Look on: one layer shows the cause.',
-  strange: '≈ {n} in 100 are strange', right: 'as they should be', fast: 'as fast as ever', quicker: 'faster than ever', before: 'its usual pace', asEver: '≈ {v} a second', slower: '≈ {v} a second, not {had}',
+  strange: '≈ {n} in 100 are strange', right: 'as they should be', fast: 'as fast as ever', quicker: 'faster than ever', before: 'its usual pace', asEver: '≈ {v} words a second', slower: '≈ {v} words a second, not {had}',
   odd: 'spoon,',   // the strange word itself, where the Mind writes “too narrow,” (words/en/mind.js, places/plates/mind.js): nobody should take it for good English
   done: { none: 'Done, and nothing has changed: {n} words in 100 are still strange. Look at another layer.' },
   repair: { bits: 'Load the mind anew', air: 'Clean its filters', joint: 'New paste under the cooler', worn: 'Give its work to other adders', touch: 'Give its work to another adder' },
@@ -22,10 +22,10 @@ export default {
     has: 'The night nurse can trust her machine again.', thanks: 'For weeks nobody had noticed. She had.',
     met: 'Its work goes to other adders now, and the words are right again.', why: 'But what is wrong inside the old one?', then: 'But what is there to wear out, where nothing moves?', way: 'Somebody was once stuck on that',
     guess: 'How late the worn adder is, and how often it is wrong then. Google found a few such chips among several thousand machines (Hochschild and others, 2021). The strange word is drawn more often than it comes.',
-    mind: { says: 'The same question, and another answer. Nothing was changed in between.', note: 'two answers' },
+    mind: { says: 'Asked twice: first “too {right}”, then “too {odd}”. Nothing was changed in between.', note: 'two answers' },
     blocks: { says: 'One of them is wrong now and then, and does not say so.', note: 'one fails' },
-    gate: { says: 'In one adder they are {later} late, and the next beat does not wait.', note: '{later} late' },
-    switch: { says: 'In one adder the switches need {behind} more to open, so they open late. They are worn.', note: 'some are worn' }
+    gate: { says: 'In one adder they are {later} late, and the next sum starts without them.', note: '{later} late' },
+    switch: { says: 'In one adder the switches are worn. They need a harder push, by {behind}, so they open late.', note: 'some are worn' }
   },
   coarse: {
     whose: "The boy's machine", comes: 'The boy without a voice talks faster than ever, and some of his words come out strange.', take: 'Look into it', want: 'the right words',
