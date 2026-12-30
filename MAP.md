@@ -154,7 +154,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 24 sour
 | `switch/stack~cast` | That today's switch would serve as well. |
 | `atom/stack~cast` | How wide such a wire is: nobody says in which layers they lie. |
 | `whole/stack~analog` | How far off it is. Nobody has measured that for this kind of memory in the way the study needs, so we took what is known of another kind, and a month of fading with it. And that eight whole pieces work as the small one that was built. |
-| `mind/stack~analog` | The story of the pears. How far off this machine’s sums are. And that nothing is off in the same way each time: what was written wrong once stays wrong, however often one asks. |
+| `mind/stack~analog` | The story of the pears. How far off this machine’s sums are. And that no number was written wrong to begin with: that would stay wrong, however often one asks. |
 | `machine/stack~analog` | That whole pieces can be made as dense as the small one that was built. How they stand. And the ways between them, which we left out of the time. |
 | `package/stack~analog` | How thick each floor is drawn: a real piece is thousands of times as wide as it is high. And a whole piece as large as today’s big chip, which nobody has made. |
 | `chip/stack~analog` | How many fields there are, and how the next floor is chosen. Only a few of each are drawn. |

@@ -417,7 +417,7 @@ export default {
     beside: { road: 'your road', bits: 'your coarser numbers', share: 'your packages', stacks: 'your piles', keeps: 'your memory on the chip', serves: 'your memories', broad: 'your gates', supply: 'your voltage', guests: 'your guests', reach: 'your switch', glass: 'your glass', ways: 'your ways', high: 'your pile', chips: 'your chips', months: 'your months', again: 'your sums made again' },
     your: { road: 'a road of {road}', bits: 'numbers of {bits}', share: '{share}', stacks: '{stacks}', keeps: '{keeps} on the chip', serves: '{serves} to a memory', broad: 'gates of {broad}', supply: '{supply}', guests: 'those guests', reach: 'a way of {reach}', glass: 'a skin of {glass}', ways: '{ways} ways', high: 'that pile', chips: '{chips}', months: '{months}', again: 'every sum {again}' },
     later: 'By now {many} come. And a million words cost {now}, not {was}.', sooner: 'Only {many} come by then. But a million words cost {now}, not {was}.',
-    again: 'Of 100 hard sums it gets {now} wrong now, not {was}.', againSame: 'Of 100 hard sums it gets {now} wrong, about as before.',
+    again: 'Of 100 hard sums it gets {now} wrong now. Before: {was}.', againSame: 'Of 100 hard sums it gets {now} wrong, about as before.', againCost: 'What does it cost?', againFew: '{part} Little for one answer, much for many.',
     before: 'one word, before',
     all: 'One word takes {now} ms now. Before, {was}.',
     andMore: '{some}, and {n} more changes',

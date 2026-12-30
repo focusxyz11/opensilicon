@@ -58,14 +58,14 @@ export default {
       lead: 'In front this machine, behind it today’s. Compare what they say.',
       body: [
         'In front lies [[an answer|says]] of this machine to a sum told as a story, step by step. Behind it lies [[today’s answer|holds]]: the same mind on today’s machine. Every step in front is a good sentence. One of them is off, and all after it lean on that one.',
-        'At the back is room for [[a hundred such sums|hundred]]. For each one that holds, a peg stands. Of a hundred it gets {anWrong} wrong now. When its numbers were written, a month ago, it was {anFresh}. They have faded since, and nothing shows it.',
-        'Others have tried this out in a computer, with seven minds on simulated chips like this one. They made the sums worse, bit by bit. For a long time the largest mind bore it. Then, within a small step, it lost nearly all it could do. Only far beyond that did it begin to babble. Between the two lies the trouble: a mind that says the wrong thing in the right tone.',
+        'At the back is room for [[a hundred such sums|hundred]]. For each one that holds, a peg stands. Of a hundred it gets {anWrong} wrong now. A month ago, when its numbers had just been written, only {anFresh} were wrong with every sum made once. They have faded since, and nothing shows it.',
+        'Others have tried this out in a computer, with seven minds on simulated chips like this one. They made the sums worse, bit by bit. For a long time the largest mind did as well as before. Then, within a small step, it lost nearly all it could do. Only far beyond that did it begin to babble. Between the two lies the trouble: a mind that says the wrong thing in the right tone.',
         'There is a way out, and it is an old one: ask again. Have every sum made several times and take the middle. One mistake makes a sum too large, the next too small, so most of them cancel. But each time costs time and energy, and nothing in the machine tells you when it is enough.'
       ],
       turn: 'Every sum is made {again} now. Make it more often. Where does it begin to hold? And who would tell you, if nothing lay behind it?',
       asks: ['What does it run on?', 'Where does the mistake come from?', 'And if it could be trusted?'],
       keeps: 'How sudden the edge is, and that beyond it the answers still sound right: both from that study.',
-      guess: 'The story of the pears. How far off this machine’s sums are. And that nothing is off in the same way each time: what was written wrong once stays wrong, however often one asks.'
+      guess: 'The story of the pears. How far off this machine’s sums are. And that no number was written wrong to begin with: that would stay wrong, however often one asks.'
     },
     machine: {
       name: 'Eight pieces that add',
@@ -98,8 +98,8 @@ export default {
       name: 'One floor at a time',
       lead: 'Each field reads one of its floors.',
       body: [
-        'From above the piece is all [[fields|fields]]. Under each lie {anFloors} floors of numbers, and all of them share the same [[counters|readers]]. So of every field only [[one floor|floor]] can add at a time. The others wait.',
-        'It is a trade. Memory got so dense because it was piled up, and what is piled up shares its way out. Most of this machine is always asleep. But sleeping numbers cost nothing here.',
+        'From above the piece is all [[fields|fields]]. Each is a pile of {anFloors} floors of numbers, and all of these share the same [[counters|readers]]. So of every field only [[one floor|floor]] can add at a time. The others wait.',
+        'It is a trade. Memory got so dense because it was piled up, and what is piled up has to take turns at the way out. Most of this machine is always asleep. But sleeping numbers cost nothing here.',
         'Counting costs far more than adding. The current is there at once and takes hardly anything. To say how large it is, in ones and zeros, is the work.'
       ],
       turn: 'Look for the floor that adds. How much of the mind is asleep while you look?',
@@ -112,7 +112,7 @@ export default {
       lead: 'Nobody calculates here. The currents just meet.',
       body: [
         '[[What comes in|comes]] runs along the rows: the larger the number, the longer the voltage stays on. At every crossing sits [[a number|kept]] of the mind. It lets through a lot or a little, and so each gives a current of its own.',
-        'Along [[the wire|wire]] all these currents run together. What arrives at its end is the sum, and it was never anywhere before. {anMeet} numbers on a real wire, {anOut} wires side by side, all in {anEach}.',
+        'Along [[the wire|wire]] all these currents run together. What arrives at its end is the sum. {anMeet} numbers on a real wire, {anOut} wires side by side, all in {anEach}, less than a millionth of a second.',
         'At the end stands [[a counter|reader]]. A small cup fills with the current, is emptied, and that is counted. So the sum becomes a number again. Beside the count that grows stand the last three. The thin line shows how high all of them should be. No two are alike, though the same numbers came in.'
       ],
       turn: 'Watch the count at the end of one wire for a while. Does it say the same each time?',
