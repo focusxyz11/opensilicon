@@ -50,8 +50,8 @@ test('it does without a gate: another layer does its work, its place is empty an
 test('its plates: as many pegs sink as sums hold, one that sank stays sunk, and both rows say the same only then', async () => {
   const { default: plates } = await import('../places/stack/analog.js'), THREE = await import('../kit/vendor/three.min.js');
   const make = () => { const boxes = []; return { boxes, add: (tone, ...x) => boxes.push(x) - 1, box: i => boxes[i], done() {}, set(i, x) { boxes[i] = x; }, tint() {}, send() {} }; };
-  const b = make(), p = plates.mind({ THREE }, new THREE.Group(), b), pegs = again => { for (let k = 0; k < 240; k++) p.update(k / 30, { set: { again, answers: 1 }, dt: 1 / 30, real: 1 / 30, still: false }); return b.boxes.map(q => q && q.join()); };
-  const all = [1, 2, 3, 6].map(pegs), moved = (i, j) => all[i].filter((q, k) => q !== all[j][k]).length;
-  assert.ok(moved(0, 1) >= 36 && moved(0, 2) > moved(0, 1) && moved(0, 3) >= 100, `${moved(0, 1)}, ${moved(0, 2)}, ${moved(0, 3)}`);
+  const group = new THREE.Group(), p = plates.mind({ THREE }, group, make()), m4 = new THREE.Matrix4(), pegs = group.children.filter(c => c.isInstancedMesh && c.count === 100).find(c => c.geometry.type === 'LatheGeometry');
+  const sunk = again => { for (let k = 0; k < 240; k++) p.update(k / 30, { set: { again, answers: 1 }, dt: 1 / 30, real: 1 / 30, still: false }); const y = Array.from({ length: 100 }, (_, i) => { pegs.getMatrixAt(i, m4); return m4.elements[13]; }), top = Math.max(...y, high ??= Math.max(...y)); return y.flatMap((v, i) => (v < top - 1 ? [i] : [])); }; let high;
+  const all = [1, 2, 3, 6].map(sunk); assert.deepEqual(all.map(l => l.length), [1, 2, 3, 6].map(again => Math.round(rightAt(again)))); all.reduce((a, c) => { assert.ok(a.every(i => c.includes(i))); return c; });
   for (const [layer, build] of Object.entries(plates)) { const q = build({ THREE }, new THREE.Group(), make()); for (const still of [false, true]) for (const answers of [1, 95]) for (const again of [1, 3]) q.update(3.3, { set: { again, answers }, dt: 0.05, real: 0.05, still }); for (const s of q.spots) { assert.ok((s.boxes ?? s.balls).flat().every(Number.isFinite), `${layer}.${s.id}`); if (s.name) assert.ok(ENGLISH.analog.labels[layer][s.name], `${layer}.${s.name}`); } assert.ok(q.door.wide > 3); }
 });

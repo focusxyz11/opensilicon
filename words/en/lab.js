@@ -271,6 +271,10 @@ export default {
     'sums-in-currents': 'What sums take on a chip that adds with currents',
     'sums-in-flash': 'Memory of a phone’s kind that adds: how dense, how quick, how exact',
     'a-mind-in-currents': 'How far off its sums may be before a mind goes wrong, simulated',
+    'a-mind-in-a-tube': 'A mind made of DNA, that tells a six from a seven',
+    'strands-that-swap': 'How fast strands of DNA meet and swap places',
+    'a-net-that-teaches-itself': 'A net that learned with no processor, by being shown',
+    'it-never-settles': 'Why such a net goes round and round between two things',
     'bag-of-coffee': 'A hand made of a bag of coffee',
     'no-program-can-tell': 'What Turing showed that no program can tell',
     'large-bumps': 'How far apart the large bumps underneath are'
