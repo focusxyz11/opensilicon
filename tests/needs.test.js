@@ -2,7 +2,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AGAIN, NEEDS, KINDS, needOf, serves, whoComes, whoIs } from '../lab/needs.js';
+import { AGAIN, NEEDS, KINDS, lookAt, needOf, serves, whoComes, whoIs } from '../lab/needs.js';
 import { MACHINES } from '../machines/index.js';
 import { PULL, changes, valueAt } from '../lab/sliders.js';
 import { CASES, complaint, drawnAt } from '../lab/cases.js';
@@ -59,6 +59,18 @@ test('whoever goes on after a repair does not get back what they had come about,
     for (const bits of [4, 3, 2]) for (const road of [10, 22]) assert.ok(!has(x, 0, { bits, road })); assert.ok(has(x, 0, { bits: 8, road: 22 }), 'cut a little, and nobody notices');
     for (let b = 0; b < NEEDS.length; b++) { assert.notEqual(whoComes([], b), x.id); assert.notEqual(whoComes([x.id], b), x.as, 'nor as whoever comes for the first time, right after'); assert.notEqual(whoComes([], b, n => n.id === x.id), x.as); }
   }
+});
+
+test('whoever has a machine that is quick enough and still not what they need is told where that comes from, by the joules of a word, and never what to do', () => {
+  const at = (id, m, c = {}) => serves(id, waitAt(needOf(id).n, m, c));
+  const warm = at('library', 0, { road: 12 }); assert.ok(warm.quick && !warm.met); assert.deepEqual(warm.look.layers, ['machine', 'package', 'switch'], 'several ways on, from the top'); assert.ok(warm.look.is.includes(word('lab.why.parts.road')));
+  assert.ok(at('library', 2).look.is.includes(word('lab.why.parts.sums')), 'under the memory reading is a short way, and adding is the most of it');
+  assert.ok(at('farm', 2).look.is.includes(word('lab.needs.look.on'))); assert.deepEqual(at('farm', 3).look.layers, [], 'nothing takes much of that away'); assert.equal(at('library', 0).look, undefined, 'as long as it is too slow the problem is told as ever');
+  for (const x of [...NEEDS, ...AGAIN]) for (const m of MACHINES.keys()) for (const c of [{}, ...Object.keys(changes(MACHINES[m].id)).flatMap(k => some(k).map(v => ({ [k]: v })))]) {
+    const s = at(x.id, m, c), where = `${x.id}, ${MACHINES[m].id}, ${JSON.stringify(c)}`; if (!s.look) continue;
+    assert.ok(s.quick && !s.met, where); assert.doesNotMatch(s.look.is, /[{}]|undefined/, where); assert.ok(s.look.layers.length < 4 && s.look.layers.every(l => MACHINES[m].layers[l]), where);
+  }
+  const w = waitAt(14, 0, { road: 12 }); assert.ok(Math.abs(w.being + w.summing - w.energy) < w.energy && w.summing > 0 && w.being > 0); assert.equal(lookAt('warm', { ...w, none: true }), null);
 });
 
 test('a machine that costs very much says so to whoever did not ask', () => {
