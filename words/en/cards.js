@@ -58,9 +58,9 @@ export default {
   },
   moore: {
     do: 'Go on climbing', low: 'Every two years, one step up.', mid: 'A step up is about twice as many switches.', high: 'Known up to 2021. Blue is a guess.',
-    chip: 'Pieces: switches. Height: the clock', ai: 'More computing every year', beyond: 'The track is laid just ahead',
-    does: { chip: 'Let the years go by', ai: 'Let the years go by', beyond: 'Lay more track' },
-    reads: { switches: 'as many switches', ticks: 'as quick a clock' }, against: { hand: 'Compared with a chip of 1971', chip: 'Compared with a chip of 2005' }, guess: 'In the first picture, the height of a step says how many switches a typical chip of that time had, counted in doublings. We worked that out from all chips, and those nearest in time count most. The blue steps are a straight line through all the chips, carried on for ten years. In the chip, there is a plate for every four years, from 2005 to 2021. A plate has ten pieces when chips had ten times as many switches as in 2005. The quicker the clock was, the higher the pieces stand.'
+    chip: 'Every step takes more people', ai: 'More computing every year', beyond: 'The track is laid just ahead',
+    does: { chip: 'Lift the next step', ai: 'Let the years go by', beyond: 'Lay more track' },
+    reads: { switches: 'as many switches', people: 'the researchers' }, against: { hand: 'Compared with a chip of 1971', chip: 'Compared with the early 1970s' }, guess: 'In the first picture, the height of a step says how many switches a typical chip of that time had, counted in doublings. We worked that out from all chips, and those nearest in time count most. The blue steps are a straight line through all the chips, carried on for ten years. In the chip, each figure stands for as many researchers as there were in all in the early 1970s. Only the first number and the last are known. By 2014 there were 18 times as many, or between 8 and 26, by how one counts. We assume that they grew by the same share every year. Of more than twenty steps we show five, all of one size, for each is one doubling.'
   },
   physics: {
     do: 'Shake it harder', low: 'Six yellow wheels and one cord. The pen draws their sum.', mid: 'The blue line is right. Red is more than 5% off.', high: 'It still adds. Is it still good enough?',
@@ -82,7 +82,7 @@ export default {
   },
   fluid: {
     do: 'Make more of it soft', low: 'The dark part is hard. It was made for cubes. Later the work comes as balls, and red is what it cannot take.', mid: 'The gold part is soft. It takes any shape, and needs far more energy.', high: 'Now nearly all of it is soft. It takes almost every piece of work. Is that worth the energy?',
-    chip: 'Dark is fixed, gold can be set again', ai: 'The work has moved on', beyond: 'A foal, and a child', kinds: ['sort', 'speak', 'look', 'read', 'other'],
+    chip: 'Dark is fixed, gold can be set again', ai: 'The work has moved on', beyond: 'A foal, and a child', kinds: ['sort', 'speak', 'look', 'read', 'other'], ages: ['first day', 'nine months', 'one year', 'three years', 'six years'],
     does: { chip: 'Leave more of it open', ai: 'Leave more of it open', beyond: 'Let them grow up' },
     reads: { done: 'as much done', energy: 'the energy', room: 'the room', power: 'the power', fits: 'as much of the work' }, against: { hand: 'Compared with a hard one', chip: 'Compared with fixed wires', ai: 'Compared with one cast for 2016' }, guess: 'The board is a model of ours. It is built once, each row is two years of work, and how fast the work changes is our guess. In the chip, nine pieces of work are alike and are left open one by one. What an average circuit then takes was measured. Nobody made a chip that is cast for the work of 2016, but the shares of that work are real. The word under each pile is one thing that such work does. For the machines, we guess that new chips are cast for every better mind. We also guess what a chip costs, and which better minds are still to come.',
     sides: { there: 'Go to this machine', do: 'Months gone by: {months}', all: 'The water rises with every better mind',

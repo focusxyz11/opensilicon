@@ -300,15 +300,20 @@ test('Nature, in the age of AI: five machines really run; three stop when the pa
   assert.equal(all[1].filter((b, i) => i % 3 === 0 && b.col === '#3b74e6').length, 2, 'two still run');
 });
 
-test('Moore: a step for every two years up to the last chips known, each one higher; the blue ones are the line carried on; and on the chip the switches grow while the clock does not', () => {
-  const { works, hand, chip } = CARDS.moore, up = (which, a, b) => 2 ** (middleAt(which, b) - middleAt(which, a)); assert.deepEqual([works.hand(0), works.chip(0)], [{ switches: 1 }, { switches: 1, ticks: 1 }]);
+test('Moore: a step for every two years up to the last chips known, each one higher; the blue ones are the line carried on; and on the chip every step is as large as the first, lifted by as many as the source says, one at first and all of them at last', () => {
+  const { works, hand, chip } = CARDS.moore, most = figure('ideas-get-dearer', 'times').value, up = (which, a, b) => 2 ** (middleAt(which, b) - middleAt(which, a)); assert.deepEqual([works.hand(0), works.chip(0)], [{ switches: 1 }, { people: 1 }]);
   /* the scenes themselves, with nothing to draw on: what is put is what is said */
   const put = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, construct: () => any }), set = scene({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, many: () => { const m = []; made.push(m); return { put: (i, p, size) => { m[i] = { x: p[0], z: p[2], top: p[1] + size[1] / 2, size }; }, done: (n = m.length) => { m.length = n; } }; } }); return u => { set(u, 0, 0); return made; }; };
   const [built, blue] = put(hand)(1), tall = built.at(-1).top - built[0].top, at = i => (built[i].top - built[0].top) / tall * Math.log2(works.hand(1).switches); assert.equal(built.length, 26);
   built.forEach((s, i) => { const year = FIRST + 2 * i, now = works.hand(i / 25).switches; assert.ok(year <= LAST && Math.abs(now / up(0, FIRST, year) - 1) < 1e-9 && Math.abs(2 ** at(i) / now - 1) < 1e-9, `${year}`); assert.ok(!i || s.top > built[i - 1].top, `${year} goes up`); });
   const line = runEngine(foresee, { now: LAST, from: FIRST, which: 0 }).at, { top } = built[0]; blue.forEach((s, i) => { const year = 2023 + 2 * i; assert.ok(Math.abs((s.top - top) / tall * Math.log2(works.hand(1).switches) - Math.log2(line(year)) + middleAt(0, FIRST)) < 1e-9, `${year}`); assert.ok(s.top > (blue[i - 1] ?? built.at(-1)).top); });
-  let before = 0; const plates = put(chip); for (let k = 0; k <= 4; k++) { const { switches, ticks } = works.chip(k / 4), pieces = plates(k / 4)[0], last = pieces.slice(before); before = pieces.length; assert.ok(Math.abs(switches / up(0, 2005, 2005 + 4 * k) - 1) < 1e-9 && Math.abs(ticks / up(1, 2005, 2005 + 4 * k) - 1) < 1e-9); assert.equal(last.length, Math.round(switches)); for (const p of last) assert.ok(Math.abs(p.size[1] / pieces[0].size[1] - ticks) < 1e-9, `as high as its clock is quick, ${k}`); }
-  assert.ok(works.chip(1).switches > 200 && works.chip(1).ticks < 1.3);
+  const h = createTools(THREE, class extends THREE.BoxGeometry {}); h.home = new THREE.Group(); const lift = chip(h), all = []; h.home.traverse(m => m.isInstancedMesh && all.push(m)); const [steps, floors] = all, crew = all.find(m => m.geometry.type === 'LatheGeometry');
+  const of = m => Array.from({ length: m.count }, (_, i) => { const a = new THREE.Matrix4(), p = new THREE.Vector3(), s = new THREE.Vector3(); m.getMatrixAt(i, a); a.decompose(p, new THREE.Quaternion(), s); return { p, s }; }), near = (a, b, what) => assert.ok(Math.abs(a - b) < 1e-4, `${what}: ${a}, ${b}`);
+  for (let k = 0; k < 5; k++) { lift(k / 4, 0, 0); const stones = of(steps), base = of(floors), men = of(crew); assert.equal(stones.length, k + 1);
+    stones.forEach(({ p, s }, i) => { for (const c of 'xyz') near(s[c], stones[0].s[c], 'no step is larger'); if (i) near(p.y - stones[i - 1].p.y, stones[1].p.y - stones[0].p.y, 'nor higher over the last');
+      const under = men.filter(m => Math.abs(m.p.x - p.x) < s.x / 2 && Math.abs(m.p.z - p.z) < s.z / 2 && m.p.y < p.y - s.y / 2 && m.p.y > base[i].p.y + base[i].s.y / 2); assert.equal(under.length, Math.round(most ** (i / 4)), `as many lift it as is said, ${i}`); if (i === k) assert.equal(works.chip(k / 4).people, under.length); });
+    assert.equal(men.length, stones.reduce((n, _, i) => n + works.chip(i / 4).people, 0), 'and nobody stands idle'); }
+  assert.equal(works.chip(1).people, most); assert.equal(against('moore', works.chip(1), 'So'), 'So: 18 times the researchers');
 });
 
 test('Body: one string bends every joint alike until it meets the stone, and none goes into it; what is pulled more is carried; the hand in the picture lies as the engine says, and the stone rises when it is carried; and what a chip fetches takes as much more than the work as its ball is larger', () => {
@@ -383,6 +388,14 @@ test('where the machines stand on a question: worked out by the law of the stack
   assert.equal(few[0].answers, 1); assert.equal(many[0].answers, 95);
   for (const i of [0, 1]) { assert.ok(few[i].warmest < few[2].warmest && many[i].warmest > many[2].warmest, 'close is cooler only while little is asked'); assert.ok(many[i].less > 10); }
   assert.ok(many[3].words > many[2].words && many[3].idle > 90 && many[3].room < 10, 'spread out: fast, and mostly waiting');
+});
+
+test('Fluid, far from chips: the foal stands on its legs from the first moment and never leaves the ground; the child lies, crawls, walks, always on the ground or on its books, and ends over the foal', () => {
+  const h = createTools(THREE, class extends THREE.BoxGeometry {}); h.home = new THREE.Group(); const set = CARDS.fluid.beyond(h), [foal, kid] = h.home.children[0].children, box = o => new THREE.Box3().setFromObject(o, true), tall = o => { const b = box(o); return b.max.y - b.min.y; }, at = [0, 0.05, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
+  const seen = at.map(u => { set(u, 0, 0); h.home.updateMatrixWorld(true); return { foal: box(foal), kid: box(kid), high: tall(kid), horse: tall(foal) }; });
+  seen.forEach((s, i) => { assert.ok(Math.abs(s.foal.min.y) < 0.4, `the foal on its feet, ${at[i]}: ${s.foal.min.y}`); if (at[i] <= 0.6) assert.ok(Math.abs(s.kid.min.y) < 0.5, `the child on the ground, ${at[i]}: ${s.kid.min.y}`); });
+  const [first, last] = [seen[0], seen.at(-1)]; assert.ok(first.high < 0.4 * first.horse && seen[7].high > 1.8 * first.high, 'it lies, and later stands'); assert.ok(last.horse / first.horse < 1.5 && last.kid.max.y > last.foal.max.y && seen[7].kid.max.y < seen[7].foal.max.y, 'and is over the foal only in the end');
+  assert.equal(cardWords.fluid.ages.length, 5, 'each age has its name');
 });
 
 test('Fluid, the machines: the kept one never changes and falls behind, the recast one lacks no more than came in the months a casting takes and its pile grows, the other two stand on the water; and each pays', () => {
