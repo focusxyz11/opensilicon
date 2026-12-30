@@ -1,27 +1,35 @@
-/* A machine cast in one piece, that comes loose slab by slab, and before it the work of twelve years; and the same question in a chip, in AI and far from chips (cards/tools.js says how a scene is written). */
+/* A machine that sorts the work of twelve years by its shape, hard where it was cast and soft where it can change; and the same question in a chip, in AI and far from chips (cards/tools.js says how a scene is written). */
 import { runEngine } from '../engines/contract.js';
 import fluid, { asInput, idleOf, WORLDS, YEARS } from '../engines/fluid.js';
 import loosen, { WORK } from '../engines/loosen.js';
 import sides from './fluid-sides.js';
-import { clamp, mix, ss, S, INK, PALE, WHITE, AMBER, BLUE, HOT, slab, orb, rods, boxes } from './tools.js';
+import { clamp, mix, ss, S, INK, PALE, WHITE, AMBER, BLUE, HOT, slab, orb, rods, boxes, balls } from './tools.js';
 
 /* the hand says how much of it is left open: of the machine of the question's own picture, built once, while the work drifts away from it; of a chip, by what was measured; and of a chip cast for the work of 2016 */
 const lasts = open => { const { away, energy } = runEngine(fluid, { world: 0, ...asInput([0], [1 - open]) }).values; return { done: 1 - away, energy }; }, chipOf = open => runEngine(loosen, { open }).values;
 const CAST = lasts(0), works = { hand: u => { const { done, energy } = lasts(u); return { done: done / CAST.done, energy: energy / CAST.energy }; }, chip: u => { const { room, power } = chipOf(u); return { room, power }; }, ai: u => ({ fits: chipOf(u).fits / chipOf(0).fits }) };
 
-/* the work that is turned away, year by year, in lanes: counted on, so that all of it together is what the engine says */
-const LANES = 16, STEPS = 20;
-const turnedAway = open => { let sum = 0, before = 0; return Array.from({ length: YEARS }, (_, y) => { for (let n = 0; n < STEPS; n++) sum += idleOf(WORLDS[0](y + (n + 0.5) / STEPS) - WORLDS[0](0), 1 - open) / STEPS; const now = Math.round(sum * LANES), row = now - before; before = now; return row; }); };
+/* the work of the twelve years in pieces: a row is two years, the first at the top. Of the old kind, for which the machine was cast, or of a new one: as many new ones in each row as the
+   engine says that one all cast turns away; where that is no whole number, all of them together are right */
+const LANES = 8, ROWS = 6; const EACH = YEARS / ROWS, STEPS = 20 * EACH;
+const NEW = (() => { const day = WORLDS[0](0), all = Array.from({ length: ROWS }, (_, y) => LANES * Array.from({ length: STEPS }, (_, n) => idleOf(WORLDS[0]((y + (n + 0.5) / STEPS) * EACH) - day, 1)).reduce((s, x) => s + x / STEPS, 0)), rows = all.map(Math.floor), short = Math.round(all.reduce((s, x) => s + x, 0)) - rows.reduce((s, x) => s + x, 0);
+  all.map((x, y) => [x - rows[y], y]).sort((p, q) => q[0] - p[0]).slice(0, short).forEach(([, y]) => rows[y]++); return rows; })();
 
 export default {
   works, sides,
-  look: { field: ['#1f5f63', '#3b8285'], dark: true, zoom: 0.96, up: -13, tilt: 0.26, turn: 0.4, key: 2.2, show: 5 / 9 },
-  /* every slab is for the kinds of work in its lane; a row is a year, the first one at its foot. What is loose is gold, and bends to whatever comes; what is cast does what it was made for, and is of no use once that has gone */
+  look: { field: ['#1f5f63', '#3b8285'], dark: true, zoom: 0.96, up: -13, tilt: 0.26, turn: 0.4, key: 2.2, show: 0.5 },
+  /* a board that sorts by shape. The dark of it is hard, with holes for cubes, the work it was made for; a ball does not fit, lies on top and is red. The gold of it is soft, and
+     whatever comes sinks in. The hand makes it soft piece by piece, from the left and from the newest work */
   hand: h => {
-    const g = h.group(), seg = 12, s = 2.2, x = i => (i - (LANES - 1) / 2) * s, m = h.many(h.box, h.mat(WHITE, { rough: 0.6 }), LANES * seg, g), jobs = boxes(h, g, LANES * YEARS); g.position.set(0, 0, -4); g.scale.setScalar(0.9);
-    return (u, t) => {
-      let c = 0; for (let i = 0; i < LANES; i++) { const free = clamp(u * LANES - i); for (let k = 0; k < seg; k++) { const y = (k + 0.5) * 1.5, sway = free * (k / seg) ** 1.6 * (2.2 + 1.8 * S(t * 1.1 + i * 0.55) + 0.7 * S(t * 1.9 + i * 0.9)); m.put(c++, [x(i), y, -10 + sway], [s * mix(1.01, 0.66, free), 1.53, mix(6, 2.2, free)], [free * sway * 0.04, 0, 0], h.blend(INK, AMBER, free)); } } m.done();
-      c = 0; turnedAway(u).forEach((away, y) => { for (let i = 0; i < LANES; i++) { const no = i >= LANES - away; jobs.put(c++, [x(i), no ? 0.7 : 0.35, -4 + y * s], [s * 0.86, no ? 1.4 : 0.7, s * 0.86], null, no ? HOT : PALE); } }); jobs.done();
+    const g = h.group(), board = h.group(g), s = 4.4, hole = 2.7, rim = (s - hole) / 2, H = 4, DONE = '#efe9da', n = LANES * ROWS, bars = boxes(h, board, n * 4), soft = balls(h, board, n, { rough: 0.9 }), cubes = boxes(h, board, n), round = balls(h, board, n, { rough: 0.5 });
+    board.position.set(0, 11.5, 0); board.rotation.x = 0.8; slab(h, board, 0, -0.4, 0, LANES * s, 0.8, ROWS * s, '#191c22');
+    return u => {
+      let c = 0, a = 0, o = 0; for (let i = 0; i < LANES; i++) for (let y = 0; y < ROWS; y++) {
+        const k = i * ROWS + y, free = clamp(u * n - (i * ROWS + ROWS - 1 - y)), x = (i - (LANES - 1) / 2) * s, z = (y - (ROWS - 1) / 2) * s, up = mix(H, 1.4, free), col = h.blend(INK, AMBER, free);
+        for (const e of [-1, 1]) { bars.put(c++, [x + e * (hole + rim) / 2, up / 2, z], [rim, up, s], null, col); bars.put(c++, [x, up / 2, z + e * (hole + rim) / 2], [hole, up, rim], null, col); }
+        soft.put(k, [x, 1.5, z], [s * 1.22 * free, 4.8 * free, s * 1.22 * free], null, AMBER);
+        if (i < NEW[y]) { const no = free < 0.5; round.put(o++, [x, mix(H + 1.05, 3.55, free), z], [3.4, 3.4, 3.4], null, no ? HOT : DONE); } else cubes.put(a++, [x, mix(H - 0.55, 3.35, free), z], [2.6, 2.6, 2.6], null, DONE);
+      } bars.done(); soft.done(); cubes.done(a); round.done(o);
     };
   },
   /* nine pieces of work on one floor. Wired for good each is one dark block; left open it is the same work in many small gold ones: as much floor as it takes room, and as much in all as it takes power */
