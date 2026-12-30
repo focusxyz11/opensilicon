@@ -58,7 +58,8 @@ function pack(stage, group, b) {
   }, spots, door };
 }
 
-/* Chip: one of them. Sixty-four sheets of contacts, all at the same step at the same time; beside each what reads it, and lanes that carry results on */
+/* Chip: one of them. Sixty-four sheets of contacts, all at the same step at the same time; beside each what reads it, and lanes that carry results on.
+   Laid on each other, others lie on it: three of them are drawn, each cut further back than the one it lies on, like stairs, so that one looks into all */
 function chip(stage, group, b) {
   const base = 1, N = 8, px = 12, pz = 5.15, x = i => (i - 3.5) * px, z = k => (k - 3.5) * pz, reads = [], sheets = [];
   b.add('dark', -49, 49, 0, base, -21, 21);
@@ -67,9 +68,14 @@ function chip(stage, group, b) {
     for (let q = 0; q < 4; q++) reads.push(b.add('work', x(i) + 3.4, x(i) + 5, base, base + 1.3, z(k) - 2 + q * 1.02, z(k) - 2 + q * 1.02 + 0.86));
     sheets.push([x(i) - 5.1, x(i) + 3, base, base + 0.9, z(k) - 2, z(k) + 2]);
   }
-  b.done();
+  const UP = 4, none = [0, 0, 0, 0, 0, 0], stairs = [];
+  for (let j = 0; j < 3; j++) { const i = 2 - j, y = base + UP * (j + 1); stairs.push(['dark', -49, x(i) + 5.6, y - 0.7, y, -21, 21]); for (let k = 0; k < N; k++) stairs.push(['memory', x(i) - 5.1, x(i) + 3, y, y + 0.8, z(k) - 2, z(k) + 2], ['work', x(i) + 3.4, x(i) + 5, y, y + 1.2, z(k) - 2, z(k) + 2]); }
+  const laid = stairs.map(([tone]) => b.add(tone, ...none)), lights = laid.filter((_, i) => stairs[i][0] === 'work');
+  b.done(); let up = 0;
   const run = createBalls(stage, group, 42, 'moves'), mine = 27, m = sheets[mine];
-  return { update(t) {
+  return { update(t, { folded = false } = {}) {
+    if (up !== +folded) { up = +folded; laid.forEach((l, i) => b.set(l, up ? stairs[i].slice(1) : none)); }
+    lights.forEach(l => b.tint(l, 'wait', 'work', smooth(0.02, 0.16, t / 2.6 % 1) * smooth(0.6, 0.4, t / 2.6 % 1)));
     const u = t / 2.6 % 1, on = smooth(0.02, 0.16, u) * smooth(0.6, 0.4, u);
     reads.forEach(r => b.tint(r, 'wait', 'work', on)); b.send();
     /* between two steps every sheet hands on what it found */

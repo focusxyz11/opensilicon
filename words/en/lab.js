@@ -282,7 +282,7 @@ export default {
     larger: { name: 'Larger than life', question: 'How does it work?' },
     idea: { name: 'Idea', question: 'Why must it be so?' }
   },
-  ways: { about: 'Which machine, and three ways to look at it', works: 'How it works', made: 'How it’s made', asks: 'What’s still open', brain: 'With parts of a brain', brainLine: 'two parts borrowed from nature', today: 'as it is sold now', which: 'Another machine', look: 'Look', read: 'Read', form: 'As a picture, or in words' },
+  ways: { about: 'Which machine, and three ways to look at it', works: 'How it works', made: 'How it’s made', asks: 'What’s still open', brain: 'With parts of a brain', brainLine: 'parts borrowed from nature', today: 'as it is sold now', which: 'Another machine', look: 'Look', read: 'Read', form: 'As a picture, or in words' },
   /* the page of the big questions (kit/question.js), and the five choices they are about (lab/choices.js) */
   asks: {
     all: 'What’s still open', up: 'All questions', name: 'Five choices nobody has got out of', lead: 'Every question here is about one of them. An invention is a way out of a choice that everybody thought they had to make.', guess: 'Which question belongs to which choice is our own sorting.', stuck: 'Somebody was once stuck on'

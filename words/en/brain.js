@@ -10,7 +10,7 @@ export default {
   seam: 'The line between the brain and today\'s machine',
   both: 'The problem both have',
   whole: 'The whole stack',
-  back: 'Back to both',
+  back: 'Back',
   story: 'Its story in the lab',
   real: 'Real or calculated: {what}',
   from: 'From',
@@ -20,7 +20,7 @@ export default {
   needs: 'The people are made up, and what they ask for with them. We count {thinks} words of thinking for an answer. The price is that of the lab\'s machine that comes nearest: nobody has priced borrowed parts.',
   borrow: {
     back: 'Give it back', whole: 'What did it do to the whole?', where: 'Where is the problem now?', pull: 'Pull it over the line', held: 'Let go of it over today\'s machine.', heldBack: 'Let go of it over the brain, and it is given back.', pullBack: 'Pull it back over the line', own: 'A brain\'s part for the {layer}',
-    chips: '{alive} of {chips} chips still work', joules: 'joules a word', words: 'words a second', together: 'words a second, all together', before: 'Today\'s machine', wholeName: 'One part from a brain', sheets: 'memory chips', degrees: '°C at the warmest', warmest: '°C where it is warmest',
+    chips: '{alive} of {chips} chips still work', joules: 'joules a word', words: 'words a second', together: 'words a second, all together', places: 'places to stand on', before: 'Today\'s machine', wholeName: 'One part from a brain', sheets: 'memory chips', degrees: '°C at the warmest', warmest: '°C where it is warmest',
     supply: { name: 'Voltage of its switches', at: '{volts} V' }, answers: { name: 'Answers at once', at: '{answers}' }, room: { name: 'Contacts in a square millimetre', at: '{close}' }, lets: { name: 'How far it lets through', at: '{lets} of {steps}' }, high: { name: 'Pieces on each other', at: '{high}' }, stream: { name: 'How fast the water runs', at: '{flow} ml a minute' }, ease: { name: 'How easily it changes', at: '{ease}%' }, rest: { name: 'Rest at night', at: '{dreams} dreams' }, days: { name: 'Days with the boy', at: '{day}' }, pinch: { name: 'How big the pinch', at: '{pinch}' }, none: 'none', one: 'one in {among}',
     gate: {
       put: 'Put this gate into the machine', machine: 'With a borrowed gate', after: 'with a borrowed gate', name: 'A borrowed gate',
@@ -80,7 +80,7 @@ export default {
         slow: 'What holds it up now are its slow switches.', opens: 'What takes longest now is to open the rows of its memory.', hot: 'It could go faster, but at {warm} it has to wait.', room: 'Hardly anything holds it up, but it takes {room} chips.', dies: 'Too many chips fail.'
       },
       package: '{high} pieces on each other: {after} words a second, at {warm}.',
-      piled: 'The {room} chips stand {high} pieces high, on {piles} places. Pile them up, or bring the contacts closer.',
+      piled: 'The {room} chips lie two by two, {high} pairs on each other, on {piles} places. Pile them up, or bring the contacts closer.',
       titles: { package: 'How high?' }, sides: { package: 'Piles, {high} pieces high' }
     },
     fold: {
@@ -89,7 +89,7 @@ export default {
       more: 'Read once, used by all, and no road: {after} words a second, not {before}. But where does all the heat go?',
       whole: '{after} words a second, not {before}. But what lies close together gets warm together: {warm} at the bottom of its piles.',
       wholeHot: 'It could go faster, but it may not: {warm} at the bottom of its piles, and only one roof to cool them.',
-      package: '{after} words a second, and {warm} at the bottom. Higher piles are quicker, as long as they stay cool.',
+      package: '{after} words a second, and {warm} at the bottom. Higher piles are quicker, if they stay cool.',
       packageHot: 'Too warm to go faster: {after} words a second. All the heat leaves by one roof. Is a higher pile still better?',
       titles: { package: 'One roof' }, sides: { package: 'Piles, {high} pieces high' },
       takes: { package: { much: 'piles', of: 'with one roof each' }, chip: { much: 'laid on each other', of: 'as a sheet that is folded' } },
@@ -101,7 +101,7 @@ export default {
     veins: {
       put: 'Put these vessels into the machine', machine: 'With borrowed vessels', after: 'with borrowed vessels', name: 'Cooled from inside',
       lead: 'Water keeps it at {warm}, not {warmNow}, and its pump takes {pump} watts. But no word comes sooner. How slowly may it run?',
-      worse: 'It runs so slowly that it is worse than no water: {warm} where it is warmest, not {warmNow}. A little faster.',
+      worse: 'It runs so slowly that it is worse than no water: {warm} where it is warmest, not {warmNow}.',
       slow: 'Too slow. The water is hot before it is through, so the work has to wait: {after} words a second, not {before}.',
       whole: '{warm} where it is warmest, not {warmNow}, and not one word sooner. Heat is not what holds this machine up.',
       takes: { machine: { much: 'vessels', of: 'as between the folds of a brain' } },
@@ -132,13 +132,13 @@ export default {
       few: 'Cooler, but not quicker: with so few answers the fold is not too warm yet. Ask for more at once, and pile it higher.',
       veins: 'Alone they hurried nothing. Between the folds they do: {after} words a second, not {alone}. Their pump takes {pump} watts. How slowly may it run?',
       slow: 'Too slow. The water is hot before it is through, and the pile has to wait: {after} words a second, at {warm}.', slowPackage: 'The water runs too slowly for so high a pile: {after} words a second, at {warm}. Let it run faster.',
-      package: 'Every piece has a cooler of its own, so none is over {warm}. But the water wants room: this pile is {tall} mm high, not {dry}.',
+      package: 'Every piece has its own cooler: none is over {warm}. But water wants room: a pile is {tall} mm high, not {dry}.',
       fold: 'Laid on each other, with water between: {after} words a second, not {before}, and {warm} where it is warmest.',
       titles: { package: 'Many coolers' }, sides: { package: 'Piles, {high} pieces high, with water between' }
     },
     cell: {
       put: 'Put this cell into the machine', machine: 'With a borrowed cell', after: 'with a borrowed cell', name: 'A sum without an adder',
-      first: 'Each contact lets its share through, and where the flows meet, they are one flow. That is the sum. A word comes {sooner} times sooner.',
+      first: 'It adds as the cell did, by being one piece: each contact lets its share through, and the flows meet. A word comes {sooner} times sooner.',
       more: 'No number is fetched, for one answer or for {answers}: {after} words a second, not {before}. Where is the problem now?',
       whole: 'No road and no rows: {after} words a second, not {before}. But a number that never moves needs a place of its own.',
       package: 'The problem is here again, and it is room. One contact holds one number, so this mind needs {room} chips, not {roomNow}.',
@@ -147,7 +147,7 @@ export default {
       blocks: 'All lines are pushed at once, and all sums are there at once. No row has to open first.',
       switch: 'Not on, or off, but anything between: that is the number it remembers. And it never lets through quite the same twice.',
       titles: { package: 'One place for each number', chip: 'It stays where it is', blocks: 'All at once', switch: 'Anything between' },
-      sides: { package: '{room} chips, and no road', chip: 'Sheets of contacts', blocks: 'A sheet of contacts', switch: 'A contact, open by {lets} of {steps}' },
+      sides: { package: '{room} chips, and no road', chip: 'Sheets of contacts', blocks: 'A sheet of contacts', switch: 'Open by {lets} of {steps}' },
       takes: { package: { much: 'so many chips', of: 'one place for each number' }, chip: { much: 'sheets of contacts', of: 'that keep their numbers' }, blocks: { much: 'all at once', of: 'with no row to open' }, gate: { much: 'a sum without an adder', of: 'where flows meet' }, switch: { much: 'anything between', of: 'on and off' } },
       keeps: 'That flows add up where lines meet, and that chips which calculate so have been built and measured. How soon a word comes is calculated by the law of the race.',
       guess: 'That a mind as large as this one bears sums that are a little off, and that the many chips cost nothing while they wait, or when they talk to each other. Nobody has built one so large.',
@@ -177,7 +177,7 @@ export default {
           level: { name: 'The sum', line: 'It stands never quite still.', story: 'The result is a flow, so it can be a little more or a little less, and no two times are the same. An adder made of switches is right or wrong. This one is nearly right, always.' }
         },
         switch: {
-          rows: { name: 'In order', line: 'Where the atoms stand in rows, current passes.', story: 'A slow, gentle heat puts them in order, a short hot one melts the order away. Discs that could be written again used the same stuff, and read it with light.' },
+          rows: { name: 'In order', line: 'Where the atoms stand in rows, current passes.', story: 'A slow, gentle heat puts the atoms in order, a short hot one melts the order away. Discs that could be written again used the same stuff, and read it with light.' },
           wild: { name: 'In no order', line: 'Here hardly anything gets through.', story: 'How far this part reaches decides how much the contact lets through. It can be set to many steps, but it creeps a little with time, and so a number slowly fades. A brain\'s contacts change too, all the time.' },
           foot: { name: 'Its foot', line: 'Where the current comes in, and the heat is made.', story: 'It is narrow, so that all the heat is made in one small spot. One strong push changes what the contact remembers; the many weak ones that use it leave it as it is.' }
         }
@@ -189,7 +189,7 @@ export default {
       name: 'What could a machine borrow?',
       lead: 'Nature drew no layers. But both have one problem, and some parts of a brain can be pulled over the line.',
       brain: 'A brain', machine: 'Today\'s machine',
-      keeps: 'The colors mean the same on both sides: blue is at work, cream remembers, grey waits or only carries, orange is on its way, copper brings power. The two do different work, so they are not in the race.',
+      keeps: 'The colors mean the same on both sides: blue is at work, cream remembers, grey waits or only carries, orange is on its way, copper brings power. The two do different work, so nothing here says which is better.',
       guess: 'That a brain has these eight layers at all. They are ours: nature never drew them.'
     },
     mind: {
@@ -200,7 +200,7 @@ export default {
     },
     machine: {
       name: 'Fed and cooled', lead: 'Blood brings its power and carries its heat away. The box does it with copper and fans.',
-      brain: 'In its vessels, about {watts} watts', machine: 'A box, up to {boxWatts} watts', much: 'a brain in its vessels', of: 'where a machine has a box',
+      brain: 'Vessels, about {watts} watts', machine: 'A box, up to {boxWatts} watts', much: 'a brain in its vessels', of: 'where a machine has a box',
       down: 'The same brain, cut open', next: 'open it',
       keeps: 'The brain and the heart, from scans of one man, and both powers. They do not say which is better, for the work is not the same.', guess: 'The vessels: no scan of them was at hand, so they are grown over the real folds by a rule, thicker than they are, and the neck is shortened. Where the brain lights up is drawn too.'
     },
@@ -227,7 +227,7 @@ export default {
       name: 'Something decides', lead: 'A nerve cell listens to thousands of others, and fires when enough have spoken. A gate listens to two.',
       brain: 'One nerve cell', machine: 'Four switches', much: 'one nerve cell', of: 'with thousands of inputs, not two',
       down: 'One gate in its skin', next: 'a gate in its skin',
-      keeps: 'How such a cell is built. The two are partners only by their job: a cell does far more than a gate.', guess: 'The branches of this one, grown by rule. Its pulse is slowed down.'
+      keeps: 'How such a cell is built. The two are partners only by their job: a cell does far more than a gate.', guess: 'The branches of this one, grown by rule and drawn thicker than they are. Its pulse is slowed down.'
     },
     switch: {
       name: 'On, or off', lead: 'Its charges move together, so a small push opens it. In a transistor each is alone, and needs about {times} times that.',
@@ -237,8 +237,8 @@ export default {
     },
     atom: {
       name: 'A pinch of something else', lead: 'Salt in the water, guests in the silicon. Only because of them does anything flow. Take them away.',
-      less: 'One guest among {among}. Water carries {wet} times what it did when pure. Silicon carries {dry} times.',
-      few: 'One guest among {among}. Water hardly notices. Silicon carries {dry} times what it did: so clean must a chip factory be.',
+      less: 'One guest among {among}. Water carries {wet} times what it did when pure. Silicon carries {silicon} times.',
+      few: 'One guest among {among}. Water hardly notices. Silicon carries {silicon} times what it did: so clean must a chip factory be.',
       pure: 'Nothing but water, nothing but silicon. Now hardly anything flows on either side. Put a pinch back.',
       times: 'times pure, bars count zeros', by: 'How well it carries', pinch: ['water', 'silicon'],
       brain: 'Salt in water', machine: 'Electrons in silicon', much: 'salt in water', of: 'where a machine has electrons',

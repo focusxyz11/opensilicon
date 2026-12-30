@@ -47,7 +47,7 @@ export function pairAt(id, place, i = PAIR, parts = []) {
 export function seenAt(id, place, parts = []) {
   const pair = pairAt(id, place, undefined, parts); if (pair) return { ...pair, note: pair.odd ? word(`lab.cases.${id}.${place}.note`) : word('lab.cases.usual') };
   const c = caseOf(id), of = Object.fromEntries(judge(c, c.off.includes(place) ? [] : parts).down.map(d => [d.id, d])), odd = Object.values(of).some(d => d.at === place && d.odd), whole = v => String(Math.round(v));
-  const fill = { less: `${whole(of.watts.was - of.watts.now)} W`, fills: `${whole(100 * of.bits.now / of.bits.was)}%`, supplies: whole(of.supplies.now), out: `${whole(of.out.now)} °C`, watts: `${whole(of.watts.now)} W`, warm: `${whole(of.warm.now)} °C`, later: `${whole(of.later.now)}%`, behind: `${whole(of.behind.now)} mV` };
+  const bare = k => word(k).replace(/\W+$/, ''), fill = { right: bare('mind.words.h'), odd: bare('lab.cases.odd'), less: `${whole(of.watts.was - of.watts.now)} W`, fills: `${whole(100 * of.bits.now / of.bits.was)}%`, supplies: whole(of.supplies.now), out: `${whole(of.out.now)} °C`, watts: `${whole(of.watts.now)} W`, warm: `${whole(of.warm.now)} °C`, later: `${whole(of.later.now)}%`, behind: `${whole(of.behind.now)} mV` };
   const was = !odd && c.shows.includes(place) && well(c, parts) ? judge(c, []).down.find(d => d.id === 'bits') : null;   // it is right again, and what it had been like is still known
   if (was) return { odd, says: word(`lab.cases.${id}.${place}.after`, { filled: `${whole(100 * was.now / was.was)}%` }), note: word('lab.cases.usual') };
   return { odd, says: word(`lab.cases.${odd ? id : 'look'}.${place}${odd ? '.says' : '.fine'}`, fill), note: odd ? word(`lab.cases.${id}.${place}.note`, fill) : word('lab.cases.usual') };

@@ -93,11 +93,12 @@ export function changed(set, than, now) {
   if (!a.passes) return 'dies';
   if (by(a.all, b.all)) return a.all > b.all ? 'faster' : 'slower';
   if (a.piles !== b.piles && Math.abs(a.piles / b.piles - 1) > 0.02 && (partsOf(set).includes('cell') || partsOf(than).includes('cell'))) return 'places';
+  if (partsOf(set).includes('veins') !== partsOf(than).includes('veins') && Math.abs(a.warm - b.warm) >= 1.5) return a.warm < b.warm ? 'cooler' : 'warmer';   // what vessels are for is said first
   if (by(a.energy, b.energy, 0.04)) return a.energy < b.energy ? 'cheaper' : 'dearer';
   return Math.abs(a.warm - b.warm) >= 1.5 ? (a.warm < b.warm ? 'cooler' : 'warmer') : 'nothing';
 }
 /* the measure in which a part shows best what it does in this machine */
-export const measureOf = (set, part, now) => ({ faster: 'all', slower: 'all', cheaper: 'energy', dearer: 'energy', cooler: 'warm', warmer: 'warm' })[changed(set, without(set, part), now)] ?? { gate: 'energy', veins: 'warm' }[part] ?? 'all';
+export const measureOf = (set, part, now) => ({ faster: 'all', slower: 'all', cheaper: 'energy', dearer: 'energy', cooler: 'warm', warmer: 'warm', places: 'piles' })[changed(set, without(set, part), now)] ?? { gate: 'energy', veins: 'warm' }[part] ?? 'all';
 /* two that meet, and what comes only of that. It is said where one of them does clearly more because the other is there */
 export const MEET = ['gate+contact', 'gate+fold', 'contact+veins', 'fold+veins'];
 function because(set, p, now) {
@@ -109,15 +110,15 @@ function because(set, p, now) {
    part that was moved last. A machine that has a name of its own has words of its own; of any other it is said what the part, or the last move, did
    to it, why, if two of them did it together, and what holds it up now */
 export function saysOf(set, part, now, last = null) {
-  const j = judge(set, now), was = judge(null, now), top = now.supply > V_TOP - 0.02, behind = j.all < was.all, whole = !part;
+  const j = judge(set, now), was = judge(null, now), top = now.supply > V_TOP - 0.02, behind = j.all < was.all, whole = !part, here = j.problem === layerOf('package') ? `&mix.now.${j.limit}` : '';   // whoever was sent to the Package to see what holds the machine up is told
   if (part && !(part in PARTS)) { if (partsOf(set).includes('cell')) return part === 'package' ? (partsOf(set).includes('fold') ? 'mix.piled' : `cell.${j.room < 100 ? 'packageNear' : 'package'}`) : `cell.${part}`; if (!['fold', 'folded'].includes(set)) return `mix.package&mix.now.${j.limit}`; }
   if (part === 'web') return 'web.start';
   if (set === 'web') return 'web.whole';
   if (whole && last === 'web') return partsOf(set).includes('web') ? 'mix.learns' : 'mix.learnt';
   if (set === 'cell') return `cell.${whole ? 'whole' : now.answers > 1 ? 'more' : 'first'}`;
-  if (set === 'fold') return `fold.${whole ? (j.hot ? 'wholeHot' : 'whole') : part === 'package' ? (j.hot ? 'packageHot' : 'package') : now.answers > 1 ? 'more' : 'first'}`;
+  if (set === 'fold') return `fold.${whole ? (j.hot ? 'wholeHot' : 'whole') : part === 'package' ? (j.hot ? 'packageHot' : `package${here}`) : now.answers > 1 ? 'more' : 'first'}`;
   if (set === 'veins') return `veins.${j.hot ? 'slow' : j.warm > was.warm ? 'worse' : whole ? 'whole' : 'lead'}`;
-  if (set === 'folded') return j.hot ? `folded.${part === 'package' ? 'slowPackage' : 'slow'}` : part === 'package' ? 'folded.package' : part === 'fold' ? 'folded.fold' : j.all < 1.02 * judge('fold', now).all ? 'folded.few' : `folded.${whole ? 'whole' : 'veins'}`;
+  if (set === 'folded') return j.hot ? `folded.${part === 'package' ? 'slowPackage' : 'slow'}` : part === 'package' ? `folded.package${here}` : part === 'fold' ? 'folded.fold' : j.all < 1.02 * judge('fold', now).all ? 'folded.few' : `folded.${whole ? 'whole' : 'veins'}`;
   if (set === 'contact') return `contact.${behind ? 'many' : now.answers > 1 ? 'more' : whole ? 'whole' : 'first'}`;
   if (!j.passes) return `gate.${whole ? 'wholeDies' : 'dies'}`;
   if (set === 'gate') return `gate.${top ? (whole ? 'wholeFirst' : 'first') : whole ? 'whole' : 'saves'}`;
