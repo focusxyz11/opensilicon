@@ -7,7 +7,7 @@ import { runEngine } from '../engines/contract.js';
 import rule from '../engines/rule.js';
 import sums, { COMMON, STREAMS, asInput } from '../engines/sums.js';
 import wafer, { WAFERS } from '../engines/wafer.js';
-import { AT, START } from '../questions/physics.js';
+import { AT, GOOD, LIES, START, THROWS, heapOf } from '../questions/physics.js';
 import signal from '../engines/signal.js';
 import { FIRST as WIRE, WIDEST, lineAt } from '../questions/digital.js';
 import { FIRST, midOf, oneAt } from '../questions/nature.js';
@@ -26,6 +26,15 @@ test('a river of currents: neither a calmer world nor more current is enough alo
     for (let noise = 0.02; noise <= 0.5; noise += 0.01) assert.ok(!wins(noise, START), `shaking ${noise} alone`);
     assert.ok(!wins(AT, Array(STREAMS).fill(1)), 'all of the current alone');
     assert.ok(wins(0.1, [1, 1, 1, 1, 0, 0]) && wins(0.1, Array(STREAMS).fill(0.94)) && wins(0.11, Array(STREAMS).fill(1)), 'four strong ones, six weaker ones, or more shaking');
+  }
+});
+
+test('the two heaps of tries say what the number says: as far off, black only within 5%, and no try is lost or lies on another', () => {
+  const mean = l => l.reduce((s, v) => s + Math.abs(v), 0) / l.length;
+  for (const noise of [0.02, 0.1, AT, 0.35, 0.5]) for (const streams of [START, Array(STREAMS).fill(1)]) {
+    const o = runEngine(sums, { noise, ...asInput(streams) }), sum = Math.round(255 * o.values.current / STREAMS), river = LIES.map(q => q * o.spread), bits = THROWS.map(t => (t.reduce((v, u, k) => (u < o.values.bits ? v ^ (1 << k) : v), sum) - sum) / 255);
+    assert.ok(Math.abs(mean(river) / o.values.matter - 1) < 0.02 && Math.abs(mean(bits) - o.values.bits) < 0.02, `shaking ${noise}`);
+    for (const offs of [river, bits]) for (const near of [4, 5]) { const h = heapOf(offs, near, 7 * near); assert.equal(new Set(h.map(q => `${q.c} ${q.up}`)).size, offs.length); assert.equal(h.filter(q => q.fine).length, offs.filter(e => Math.abs(e) <= GOOD).length); assert.ok(h.every(q => q.fine === (q.c >= -near && q.c < near) && Math.abs(q.c + 0.5) < 7 * near)); }
   }
 });
 
