@@ -10,7 +10,7 @@ export default {
   },
   whole: {
     do: 'Let more parts go wrong', low: 'Round the table lie a hundred tries. Red is where it fell.', mid: 'The table still stands. But look at the red.', high: 'One leg too many is broken.',
-    chip: 'A few extra bits stand guard', ai: 'Nine of ten say the same', beyond: 'Cells die, and the body lives',
+    chip: 'A few extra bits stand guard', ai: 'Nine of ten say the same', beyond: 'Cells die, and the body lives', one: '1', nought: '0', tries: '100 tries',
     does: { chip: 'Let more bits flip', ai: 'Let more of them be wrong', beyond: 'Let more cells die' },
     reads: { rarely: 'as steady', often: 'as shaky', flips: 'as many wrong bits', lost: 'as many words lost' }, against: { hand: 'against one leg alone', chip: 'against one wrong bit in 200' }, guess: 'In the first picture, we assume that each leg gives way one time in ten, by itself, and that the table stands as long as most of its seven legs hold. Twice as steady means that it falls half as often. In the chip, bits go wrong far more often than real ones do. The group of bits you see is an unlucky one: four in five do better. The marks round both pictures are a hundred tries, and the red ones went wrong.'
   },
