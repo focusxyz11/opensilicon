@@ -2,29 +2,29 @@
    ends as a voltage, and the rest settles by itself: where it settles is the answer. To teach it, the end where the answer stands is pulled towards the right one. Every piece
    feels only its own two ends, before and after the pull, and opens or shuts a little by that. No piece knows what is being learned, and nothing works it out for them.
 
-   It fails as no machine before it: it cannot stop learning. No piece compares quite fairly, and each goes on opening or shutting a little by itself for as long as learning is
-   switched on, also when the answer has long been right. While one thing is shown, what is needed for that one is held in place, and all the rest wanders. Shown two things by
-   turns, it walks round and round between them, though there is a place where both would be right. The longer it stays with one, the more it has lost of the other.
+   It fails as no machine before it: it cannot stop learning. A piece should come to rest once the answer is right, for then it feels the same before the pull and after it. But none
+   of them measures that quite fairly. So each goes on opening a little, or shutting, for as long as learning is switched on. What the answer needs is held in place, and all the rest
+   wanders. That is more than losing the old to the new, as any net does (engines/learns.js): shown two things by turns, it walks round and round between them, though there is a place
+   where both would be right, and it would walk away from that place if it began there.
 
    It is no noise: it goes round the same way every time. And there is a way out that was tried: always pull equally hard, and for a shorter time the nearer it is.
 
    The law of a piece, how fast it learns and how unfairly each compares: engines/data/facts.js, a-net-that-teaches-itself and it-never-settles (both measured, on nets that were
    built). The one here is the smallest of them: two pieces that learn and one that does not. Ours, and so guesses:
-   - how well the third one conducts, which is not told: worked back from where the two were measured, near the place where both answers are right;
    - that each piece is always equally unfair; in the real one that changes a little with what it is shown;
-   - that the even pull helps here as it did where things had to be told apart, for there it was tried; and how long it lasts;
+   - that the even pull helps here too: it was tried where things had to be told apart, with answers near nothing; and how long it lasts (SOON);
    - how close is close enough (KNOWS).
    Left out: what a piece forgets when nobody teaches it, for its makers only say that it does; and somebody still has to choose what is shown, and to switch learning on and off. */
 
 import { figure } from './data/facts.js';
 
 const N = k => figure('a-net-that-teaches-itself', k).value, B = k => figure('it-never-settles', k).value;
-const OPENS = B('opens'), LEARNS = B('learns'), LEAST = N('least'), MOST = N('most');   // V where a piece begins to conduct; V a second for each V squared; V, between which it can be set
+const OPENS = B('opens'), LEARNS = B('learns'), LEAST = N('least'), MOST = B('widest');   // V where a piece begins to conduct; V a second for each V squared; V, between which it can be set
 export const STEP = N('step') / 1e6, PIECES = N('pieces'), UNFAIR = [B('one'), B('other')];   // s that one thing is shown; pieces of the larger net; V a second by which each of two pieces goes on by itself
 const HIGH = B('high'), LOW = B('low');   // V at the two ends that are held
 export const TASKS = [{ in: HIGH, want: B('first') }, { in: LOW, want: B('second') }];   // V that goes in, and V that should come out
-const THIRD = 1 / (400 * B('conducts'));   // V: how open a piece would be that conducts as well as the third
-const EVEN = 0.25 * 0.43, SOON = STEP / 0.1;   // V: the even pull, as it was tried; s of it for each V that the answer is off
+const THIRD = 1 / (B('third') * B('conducts'));   // V: how open a piece would be that conducts as well as the third
+const EVEN = B('pull'), SOON = STEP / 0.1;   // V: the even pull, as it was tried; s of it for each V that the answer is off
 export const KNOWS = 15;   // mV
 
 /* where the answer settles: what comes in through the three pieces goes out through them. A piece conducts the less, the higher its ends stand */
@@ -67,7 +67,7 @@ export default {
     return {
       values: { first, second, now, walks: Math.hypot(a[0] - b[0], a[1] - b[1]) },
       verdict: both ? 'It knows both.' : now <= KNOWS ? 'It knows what it was shown last, and has lost the other.' : 'It knows neither.',
-      tradeoffs: ['The longer it is shown one thing, the more it loses of the other.', 'While it learns it takes many thousand times as much as when it answers.', 'Pulled equally hard each time it settles, but then somebody has to measure how far off it is.'],
+      tradeoffs: ['The longer it is shown one thing, the more it loses of the other.', 'While it learns it takes many thousand times as much as when it answers.', 'Pulled always equally hard it comes to rest, if each showing is the shorter the nearer it is.'],
       passes: both, way, each
     };
   }
