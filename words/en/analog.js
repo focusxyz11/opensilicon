@@ -148,7 +148,7 @@ export default {
     },
     atom: {
       name: 'It never holds still',
-      lead: 'Here the mistake begins.',
+      lead: 'Heat shakes its electrons. There the mistake begins.',
       body: [
         'You see today’s silicon. A current is a crowd of [[electrons|other]] that push through it, and a crowd never passes evenly. Heat shakes them all the time. Count them for a moment, and count again: it is not the same.',
         'In every other machine that does not matter. A gate only asks whether many come or few, and there is a wide gap between the two. Here the crowd itself is the number.',
