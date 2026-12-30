@@ -174,7 +174,7 @@ test('Compute: both threads in the hand and every part on the chip lie as the en
 });
 
 test('Trust: far more is tried and there is far more to try, what is lit is what was tried, and nearly all of it stays dark', () => {
-  const { works, hand, chip } = CARDS.trust, at = [0, 0.25, 0.5, 0.75, 1]; for (const k of ['hand', 'chip']) { const w = at.map(works[k]); assert.deepEqual(w[0], k === 'hand' ? { tries: 1, all: 1 } : { tries: 1 }); for (let i = 1; i < 5; i++) assert.ok(w[i].tries > w[i - 1].tries && (k !== 'hand' || w[i].all > w[i - 1].all), `${k} ${i}`); }
+  const { works, hand, chip, beyond } = CARDS.trust, at = [0, 0.25, 0.5, 0.75, 1]; for (const k of ['hand', 'chip']) { const w = at.map(works[k]); assert.deepEqual(w[0], k === 'hand' ? { tries: 1, all: 1 } : { tries: 1 }); for (let i = 1; i < 5; i++) assert.ok(w[i].tries > w[i - 1].tries && (k !== 'hand' || w[i].all > w[i - 1].all), `${k} ${i}`); }
   { const left = at.map(u => 1 - runEngine(exhaust, { bits: 35, machines: 1e4 * works.chip(u).tries }).values.day); left.forEach((d, i) => assert.ok(d > 0.9 && (!i || d < left[i - 1]), `and nearly all of it is left, ${i}`)); }
   assert.ok(works.hand(0.3).tries > 10 && works.hand(0.3).all > 10, 'far more, and it grew');
   /* the scenes themselves, with nothing to draw on: what is put is counted */
@@ -182,6 +182,10 @@ test('Trust: far more is tried and there is far more to try, what is lit is what
   const block = count(hand), plate = count(chip), share = (bits, machines) => runEngine(exhaust, { bits, machines }).values.day;
   for (const [u, bits, machines] of [[0, 25, 1], [0.5, 31, Math.round(1e6 ** (6 / 11))], [1, 36, 1e6]]) { const [, lit] = block(u), now = share(bits, machines); assert.ok(Math.abs(lit.length - 729 * now) <= 0.5 && now < 0.1, `block ${u}`); }
   for (const u of at) { const [dark, lit] = plate(u), now = share(35, 1e4 + 99e4 * u); assert.ok(Math.abs(lit.reduce((s, w) => s + w, 0) / dark[0] / 484 - now) < 1e-4 && now < 0.1, `plate ${u}`); }
+  /* the aircraft, built with the real thing and with nothing to draw on: ever more of its parts are lit, none goes out again, and most are dark at the end */
+  const h = createTools(THREE, class extends THREE.BoxGeometry {}); h.home = new THREE.Group(); const set = beyond(h), many = [], c = new THREE.Color(), gold = new THREE.Color('#eeab3c'); h.home.traverse(m => m.isInstancedMesh && many.push(m));
+  const lit = at.map(u => { set(u, 0, 0); return many.flatMap((m, k) => [...Array(m.count).keys()].filter(i => { m.getColorAt(i, c); return Math.hypot(c.r - gold.r, c.g - gold.g, c.b - gold.b) < 1e-3; }).map(i => `${k} ${i}`)); }), parts = many.reduce((n, m) => n + m.count, 0);
+  assert.ok(parts > 100 && lit[0].length === 1); lit.forEach((l, i) => assert.ok(!i || (l.length > lit[i - 1].length && lit[i - 1].every(p => l.includes(p))), `aircraft ${i}`)); assert.ok(lit[4].length > parts / 6 && lit[4].length < parts / 3);
 });
 
 test('Build: as many pieces as the engine gives each machine, red where it says they are wrong, on steps as high as was asked for; the line grows, and then it breaks off', () => {
@@ -320,7 +324,7 @@ test('Body: one string bends every joint alike until it meets the stone, and non
 });
 
 test('Whole: far steadier than a leg, then no better, then worse; a word is lost about as the square of the bits; and as many of the hundred tries are red as the engine says, soon after the hand has moved', () => {
-  const { works, hand, chip } = CARDS.whole, at = [0, 0.25, 0.5, 0.75, 1], down = at.map(u => { const w = works.hand(u); return w.often ?? 1 / w.rarely; }), c = at.map(works.chip);
+  const { works, hand, chip, beyond } = CARDS.whole, at = [0, 0.25, 0.5, 0.75, 1], down = at.map(u => { const w = works.hand(u); return w.often ?? 1 / w.rarely; }), c = at.map(works.chip);
   /* a leg that is broken for good, in the question's own engine, with one that counts and is never wrong */
   down.forEach((d, k) => { const { whole } = runEngine(vote, { part: PLAIN, ...asInput(Array(7).fill(0), [...Array(k).keys()]) }).values, missed = PLAIN * 0.12; assert.ok(Math.abs((whole - missed) / (1 - 2 * missed) - d * PLAIN) < 1e-9, `${k} gone`); });
   assert.ok(down[0] < 0.05 && down[1] < 0.2 && down[2] > 0.7 && down[2] < 1 && down[3] > 3 && Math.abs(down[4] - 10) < 1e-9); assert.deepEqual(c[0], { flips: 1, lost: 1 }); for (const u of at) assert.ok(Object.values(works.hand(u)).every(v => v >= 1), 'said so that it is more, never less');
@@ -334,6 +338,10 @@ test('Whole: far steadier than a leg, then no better, then worse; a word is lost
     const still = scene(make), moved = scene(make); moved.set(0, 0, 0); for (const u of at) { still.set(u, 0, 0); assert.equal(still.red(), Math.round(100 * says(u)), `${u}`); }
     for (const u of [1, 0, 0.5]) { for (let k = 0; k < 72; k++) moved.set(u, 0, 1 / 60); assert.equal(moved.red(), Math.round(100 * says(u)), `after 1.2 s, ${u}`); }
   }
+  /* the body, built with the real thing and with nothing to draw on: as many cells at every position, each in its place, and ever more on the ground, at the end more than it has */
+  const h = createTools(THREE, class extends THREE.BoxGeometry {}); h.home = new THREE.Group(); const set = beyond(h), many = [], m4 = new THREE.Matrix4(), where = (m, i) => { m.getMatrixAt(i, m4); return new THREE.Vector3().setFromMatrixPosition(m4); }; h.home.traverse(m => m.isInstancedMesh && many.push(m));
+  const [cells, dead] = many, all = m => [...Array(m.count).keys()].map(i => where(m, i)); set(0, 0, 0); const first = all(cells); assert.equal(dead.count, 0); let before = 0;
+  for (const u of at.slice(1)) { set(u, 0, 0); assert.equal(cells.count, first.length); assert.ok(all(cells).every((p, i) => p.distanceTo(first[i]) < 1e-6 && m4.getMaxScaleOnAxis() > 0.7), `body, ${u}`); const lie = all(dead).filter(p => p.y < 7).length; assert.ok(lie > before && lie > dead.count - 12, `ground, ${u}`); before = lie; } assert.ok(before > first.length);
 });
 
 test('Humans: as many vases stand there as are made, sixty of them in the light, and the blue one is the nearest to the wish of all of them; and in the chip the blue plans are those that no other beats', () => {
