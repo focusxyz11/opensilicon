@@ -13,7 +13,8 @@ import { CARDS } from '../cards/index.js';
 import { STRETCH } from '../cards/efficiency-sides.js';
 import cardWords from '../words/en/cards.js';
 import questionWords from '../words/en/questions.js';
-import { runEngine } from '../engines/contract.js';
+import { checkEngine, runEngine } from '../engines/contract.js';
+import { figure } from '../engines/data/facts.js';
 import ball from '../engines/ball.js';
 import turning from '../engines/turning.js';
 import wait from '../engines/wait.js';
@@ -31,6 +32,7 @@ import loosen, { WORK } from '../engines/loosen.js';
 import sums, { asInput as asStreams } from '../engines/sums.js';
 import signal, { misread } from '../engines/signal.js';
 import analog from '../engines/analog.js';
+import tape, { LIMIT as FAR, MACHINES as FIVE, STATES, tapeAt } from '../engines/tape.js';
 import topple, { setUp, DIGITS as LINES, EACH, MOST as LARGEST } from '../engines/topple.js';
 import { follow, reads as readsOf } from '../engines/adder.js';
 import grip, { FINGERS as TEN } from '../engines/grip.js';
@@ -112,19 +114,19 @@ test('Geometry: apart is cooler and further, in the hand and on the chip, and ne
 
 test('the pages of the questions do not grow without end: whoever adds a sentence takes one out', () => {
   const count = v => (typeof v === 'string' ? v.split(/\s+/).length : Object.values(v ?? {}).reduce((n, x) => n + count(x), 0)), long = IDS.map(id => [id, count(questionWords[id]) + count(cardWords[id].sides)]);
-  for (const [id, n] of long) assert.ok(n <= 1000, `${id}: ${n} words`); assert.ok(long.reduce((n, [, x]) => n + x, 0) <= 11500, 'all of them');
+  for (const [id, n] of long) assert.ok(n <= 900, `${id}: ${n} words`); assert.ok(long.reduce((n, [, x]) => n + x, 0) <= 11300, 'all of them');
 });
 
 test('what a hand did to a picture is said as a sentence, and a number that has not changed is not counted', () => {
   for (const id of IDS) for (const [k, f] of Object.entries(CARDS[id].works ?? {})) for (const u of [0, 0.37, 1]) { const said = against(id, f(u), word(`cards.${id}.against.${k}`)); assert.match(said, /^[A-Z][^×{}]+: \S/, `${id} ${k}: ${said}`); assert.ok(!/NaN|undefined|: 1 times|, 1 times/.test(said), said); }
-  assert.match(against('digital', { less: 1.8, sum: 1.01 }, 'So'), /^So: 1.8 times .*, still the same sum$/); assert.equal(against('fluid', { done: 1, energy: 1 }, 'So'), 'So: nothing has changed yet');
+  assert.match(against('digital', { less: 1.8, sum: 1.01 }, 'So'), /^So: 1.8 times .*, about the same sum$/); assert.equal(against('fluid', { done: 1, energy: 1 }, 'So'), 'So: nothing has changed yet');
 });
 
-test('Digital: as many heights as the picture has, as many red as the wire misreads, and two piles that end up about as high though every number in one is rough', () => {
+test('Digital: as many heights as the picture has, as many red as the wire misreads, and a balance that leans as the two sums differ, and hardly, though every number in one pan is rough', () => {
   const { works, hand, chip, ai, look } = CARDS.digital, at = [0, 0.1, 0.25, look.show, 0.5, 0.7, 1]; assert.deepEqual([works.hand(1), works.chip(0.5), works.ai(0)], [{ heights: 1 }, { wrong: 1 }, { less: 1, sum: 1 }]);
   /* the scenes themselves, with nothing to draw on: what is put is kept */
   const build = scene => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }); const set = scene({ T: any, ink: 'ink', blend: a => a, group: () => any, mat: () => any, mesh: () => any, many: () => { const m = { put: (i, p, size, r, col) => { m.all[i] = { p, size, col }; }, rod: () => {}, all: [], done: (n = m.all.length) => { m.all.length = n; } }; made.push(m); return m; } }); return (u, t = 0, dt = 0) => { set(u, t, dt); return made.map(m => m.all); }; };
-  const wave = build(hand), wire = build(chip), piles = build(ai), heights = all => new Set(all.map(c => c.size[1].toFixed(9))).size;
+  const wave = build(hand), wire = build(chip), pans = build(ai), heights = all => new Set(all.map(c => c.size[1].toFixed(9))).size;
   for (const u of at) for (const t of [0, 7]) { const [all] = build(hand)(u, t); assert.equal(all.length, LONG * DEEP); assert.equal(heights(all), 2 * works.hand(u).heights, `heights ${u} ${t}`); }
   wave(0); for (let k = 0; k < 120; k++) wave(1, Math.min(1, k / 60), 1 / 60); assert.ok(wave(1, 1, 1 / 60)[0].every(c => Math.min(Math.abs(c.size[1] - 2), Math.abs(c.size[1] - 20)) < 0.1), 'gently, and it ends');
   /* the border: a sheet of glass, just between what is called something and what is not */
@@ -132,7 +134,11 @@ test('Digital: as many heights as the picture has, as many red as the wire misre
     for (const u of at) { set(u, 0, 0); for (const { col, position: { x } } of solid) { assert.equal(col, '#3b74e6'); assert.ok(all.every(c => (c.called === 1) === (c.x < x)) && all.every(c => Math.abs(c.x - x) > 0.69), `the border, ${u}`); } } }
   for (const u of at) { const red = wire(u)[1].filter(b => b.col === '#e0561f').length, { wrong } = runEngine(signal, { swing: 0.64, line: 0.9 * (u - 0.5) }).values; assert.ok(Math.abs(red - 20 * wrong) <= 0.5 + 1e-9, `${red} red, ${20 * wrong} said, ${u}`); }
   assert.equal(wire(0.5)[1].filter(b => b.col === '#e0561f').length, 0); assert.equal(wire(look.show)[1].filter(b => b.col === '#e0561f').length, 1, 'the page opens with one misread');
-  for (const u of at) { const [all] = piles(u), high = side => Math.max(...all.filter(b => Math.sign(b.p[0]) === side).map(b => b.p[1] + b.size[1] / 2 + 0.06)) - 0.6, { sum } = works.ai(u); assert.ok(Math.abs(high(1) / high(-1) - sum) < 1e-3 && Math.abs(sum - 1) < 0.04, `${u}`); }
+  /* the pans: a post for each number, as high as it is large; at the right the first ones, and no others, have only two heights, or none; and what stands there is together as much as the engine says */
+  const share = b => b.size[1] < 0.121 ? 0 : b.size[1]; for (const u of at) { const all = pans(u)[0], n = NUMBERS.length, exact = all.slice(0, n), rough = all.slice(n), called = Math.round(n * u), sum = a => a.reduce((x, b) => x + share(b), 0); assert.equal(all.length, 2 * n); assert.ok(Math.abs(sum(rough) / sum(exact) - works.ai(u).sum) < 2e-3 && Math.abs(works.ai(u).sum - 1) < 0.04, `${u}`);
+    assert.ok(new Set(rough.slice(0, called).map(b => share(b).toFixed(6))).size <= 3); rough.slice(called).forEach((b, i) => { assert.equal(b.size[1], exact[called + i].size[1]); assert.ok(b.p[0] > 0 && exact[i].p[0] < 0); }); }
+  { const beams = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), spot = () => ({ x: 0, y: 0, z: 0, set(x, y, z) { Object.assign(this, { x, y, z }); } }), meshes = [], set = ai({ T: any, ink: 'ink', blend: a => a, group: () => ({ rotation: {}, position: {} }), mat: () => any, mesh: () => { const m = { position: spot(), scale: spot(), rotation: { z: null } }; meshes.push(m); return m; }, many: () => ({ put: () => {}, rod: () => {}, done: () => {} }) });
+    for (const u of at) { set(u, 0, 0); const lean = meshes.map(m => m.rotation.z).find(z => z !== null), [a, b] = meshes.slice(-2).map(m => m.position.y), { sum } = works.ai(u); assert.ok(Math.abs(lean) < 0.09 && (sum === 1 ? a === b : Math.sign(a - b) === Math.sign(sum - 1)), `the heavier pan is the lower one, ${u}`); beams.push(-lean / (sum - 1)); } const told = beams.filter(Number.isFinite); assert.ok(told.length > 4 && told.every(x => x > 0 && Math.abs(x - told[0]) < 1e-6)); }
   assert.ok(works.ai(1).less > 10 && NUMBERS.every(v => Math.abs(Math.round(2 * v) / 2 - v) > 0), 'each one is off');
 });
 
@@ -270,6 +276,17 @@ test('Nature: the stones add any two numbers; what is blue is what the engine sa
   for (let k = 1; k <= full; k++) { const { all, says } = stones(0.78 * (k - 1) / (full - 1) + 1e-9), v = runEngine(topple, { a: 11, b: 5, steps: k }).values; assert.equal(all.length, full); assert.equal(all.filter(s => s.col !== 'ink').length, v.down, `${k} down`); assert.deepEqual(says.map(x => Number(x > 0.99)), setUp(11, 5).shown.map(t => Number(t <= k)), `${k} shown`); assert.equal(says.filter(x => x > 0.99).length, v.shown); for (let i = 1; i < full; i++) assert.ok(all[i - 1].r[2] >= all[i].r[2] - 1e-9 || all[i].r[2] > 1, 'each lies on the next'); }
   const ticks = follow(11, 5); for (const u of at) { const { all, says } = gates(u), k = works.chip(u).ticks; assert.equal(all.length, 45); says.forEach((x, p) => assert.equal(x, Number(ticks.slice(k).every(now => now.slice(p * 9, p * 9 + 9).every((g, j) => g === ticks[k][p * 9 + j]))), `${u} ${p}`)); } assert.equal(readsOf(ticks.at(-1)), 16); assert.ok([gates(0), gates(1), stones(1)].map(e => e.says.reduce((a, b) => a + b, 0)).every((n, i) => n === [0, 5, 5][i]));
   for (const u of at) assert.equal(rule(u).all.length, works.beyond(u).cells);
+});
+
+test('Nature, in the age of AI: five machines really run; three stop when the paper says, two are still running, and what is dark is what they wrote', () => {
+  assert.deepEqual(checkEngine(tape, 'tape'), []); assert.deepEqual(STATES, [2, 3, 4, 5, 6]);
+  const of = (machine, steps) => runEngine(tape, { machine, steps }), says = ['two', 'three', 'four'].map(k => figure('longest-that-stops', k).value);
+  says.forEach((n, i) => { assert.ok(!of(i, n - 1).passes); assert.ok(of(i, n).passes && of(i, FAR).values.ran === n, `${i} stops at ${n}`); }); assert.deepEqual([3, 4].map(i => of(i, FAR).values.ran), [FAR, FAR]);
+  assert.deepEqual([0, 1, 2].map(i => of(i, FAR).values.ones), [4, 5, 13], 'and it leaves as many signs as is known');
+  const { works, ai } = CARDS.nature, all = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = ai({ T: any, ink: 'ink', blend: a => a, group: () => any, mat: () => any, mesh: () => any, many: () => { const m = []; all.push(m); return { put: (i, p, size, r, col) => { m[i] = { p, col }; }, done: () => {} }; } }); let was = 0;
+  for (const u of [0, 0.2, 0.35, 0.5, 0.6, 0.9, 0.999]) { set(u, 0, 0); const [tiles, body] = all, n = works.ai(u).long; assert.ok(n > was); was = n;
+    for (let i = 0; i < FIVE; i++) { const { ones, stopped, at } = tapeAt(i, n), row = tiles.slice(i * 27, i * 27 + 27); assert.equal(row.length, 27); assert.equal(row.filter(t => t.col === 'ink').length, ones.size, `${i} ${u}: all it wrote is in sight`); assert.equal(body[i * 3].col === '#3b74e6', !stopped); assert.ok(row.some((t, k) => Math.abs(t.p[0] - body[i * 3].p[0]) < 1e-6 && (t.col === 'ink') === ones.has(at)), 'it stands over its place'); } }
+  assert.equal(all[1].filter((b, i) => i % 3 === 0 && b.col === '#3b74e6').length, 2, 'two still run');
 });
 
 test('Moore: a step for every two years up to the last chips known, each one higher; the blue ones are the line carried on; and on the chip the switches grow while the clock does not', () => {
