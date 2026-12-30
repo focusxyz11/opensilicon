@@ -34,9 +34,10 @@ export default {
       wheel.done(); hub.done(); arc.done(); cord.done(); line.done(b); fair.done(f); red.done(c); nib.done();
     };
   },
-  /* ones and noughts that leap about, each round its own place, and the square between them: as wide as they are kept apart, as large as what a bit takes */
+  /* ones and noughts that leap about, each round its own place, and the square between them: as wide as they are kept apart, as large as what a bit takes. It leans to whoever looks, so that one sees how large */
   chip: h => {
     const g = h.group(), n = 44, r = rnd(9), b = balls(h, g, n), P = [...Array(n)].map((_, i) => [i % 2, clamp(gauss(r), -2, 2), r(), clamp(gauss(r), -2, 2)]), field = slab(h, g, 0, 0.4, 0, 1, 0.8, 1, AMBER), wall = slab(h, g, 0, 5, 0, 0.5, 10, 1, BLUE, { see: 0.45 }), ends = [slab(h, g, 0, 0.6, 0, 1, 1.2, 1, h.ink), slab(h, g, 0, 0.6, 0, 1, 1.2, 1, WHITE)];
+    g.position.set(0, 13, 0); g.rotation.x = 0.45;
     return (u, t) => {
       const k = shake(u), d = 7.4 * k, way = 0.12 / APART * 0.55; field.scale.set(d, 0.8, d); wall.scale.z = d; ends.forEach((e, i) => { e.position.x = (i ? 1 : -1) * (d / 2 + 1.6 + 0.6 * k); e.scale.set(3.2 + 1.2 * k, 1.2, d); });
       P.forEach(([one, a, q, c], i) => { const hop = Math.abs(S(q * 9 + t * (3 + q * 3))); b.put(i, [(one ? 1 : -1) * (d / 2 + 1.6 + 0.6 * k) + a * way * d, 2.4 + hop * 4.2 * k, (c / 4.4) * d], [2.4, 2.4, 2.4], null, one ? WHITE : h.ink); }); b.done();
@@ -55,7 +56,7 @@ export default {
      out again, and the right one comes. The hand carries the fork along */
   beyond: h => {
     const g = h.group(), n = 9, wide = 4.2, BAD = 2, KINDS = [[BLUE, 3.3], [AMBER, 1.9], ['#4f9a86', 3.3], ['#a8688f', 1.9]], TWO = 5.2, old = [0, 3, 1, 2, 0, 1, 3, 2, 1], fits = k => k ^ 1, r = rnd(6), X = i => (i - (n - 1) / 2) * wide;
-    const b = boxes(h, g, 4 * n + 1), dark = rods(h, g, 2 * (n - 1), h.ink), pale = rods(h, g, 2 * (n - 1), WHITE), ends = balls(h, g, 4 * n), heap = [...Array(2 * n + 1)].map((_, k) => [((k * 7) % 19 - 9) * 2.05, 2.4 + 1.5 * r(), 5 + 5 * r(), (r() - 0.5) * 0.9, r() * 6]);
+    const b = boxes(h, g, 4 * n + 1), dark = rods(h, g, 2 * (n - 1), h.ink), pale = rods(h, g, 2 * (n - 1), WHITE), ends = balls(h, g, 4 * n), heap = [...Array(2 * n + 1)].map((_, k) => [((k * 7) % 19 - 9) * 2.05, 2.4 + 1.5 * r(), 4 * r() - 2, (r() - 0.5) * 0.9, r() * 6]);
     return (u, t) => {
       const f = mix(1, n + 2.2, u); let c = 0, e = 0; const rails = [[], []], news = [[], []];
       const block = (x, y, z, k, turn = 0, col = KINDS[k][0], long = KINDS[k][1]) => b.put(c++, [x, y, z], [3.3, long, 3.3], [0, 0, turn], col);
