@@ -10,7 +10,7 @@ import wafer, { WAFERS } from '../engines/wafer.js';
 import { AT, GOOD, LIES, START, THROWS, heapOf } from '../questions/physics.js';
 import signal from '../engines/signal.js';
 import { FIRST as WIRE, WIDEST, lineAt } from '../questions/digital.js';
-import { FIRST, midOf, oneAt } from '../questions/nature.js';
+import { FIRST, HOME, madeOf, midOf, oneAt } from '../questions/nature.js';
 
 test('a rule that settles: no single result turned over changes that, and two do, in more than one way', () => {
   for (const turn of [0, 1]) {
@@ -18,6 +18,14 @@ test('a rule that settles: no single result turned over changes that, and two do
     assert.ok(!never(at) && bits.every(b => !never(at ^ (1 << b))), `visit ${turn + 1}`);
     assert.ok(bits.flatMap(a => bits.filter(b => b > a).map(b => at ^ (1 << a) ^ (1 << b))).filter(never).length >= 3, `visit ${turn + 1}: too few ways`);
   }
+});
+
+test('the place that is shown at work tells the truth: every square is what the result of the three above it says; and it begins where three that are not all alike give a full one', () => {
+  for (const [turn, r] of [[0, FIRST[0]], [1, FIRST[1]], [0, 30], [1, 110]]) {
+    const { picture } = runEngine(rule, { rule: r, one: oneAt(turn) });
+    picture.forEach((row, j) => row.forEach((on, c) => { const m = madeOf(picture, j, c); assert.ok(j ? on === ((r >> m) & 1) : m === -1, `rule ${r}, row ${j}, square ${c}`); }));
+  }
+  const { picture } = runEngine(rule, { rule: FIRST[0], one: 1 }), [off, row] = HOME, m = madeOf(picture, row, (picture[0].length >> 1) + off); assert.ok(m > 0 && m < 7 && (FIRST[0] >> m) & 1);
 });
 
 test('a river of currents: neither a calmer world nor more current is enough alone, and both are, in more than one way', () => {
