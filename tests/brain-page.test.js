@@ -36,6 +36,9 @@ test('a brain on a phone: every thing tells its story, Back goes back and keeps 
     await page.touchscreen.tap(x, y); await at('#gate.body'); await rests(); await page.goBack(); await at('#gate'); await rests(4);
     const cdp = await context.newCDPSession(page), touch = (type, ...p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p.length ? [{ x: p[0], y: p[1] }] : [] });
     await touch('touchStart', x, y + 26); for (let i = 1; i <= 6; i++) await touch('touchMove', x + (330 - x) * i / 6, y + 20); await touch('touchEnd'); await at('#gate~cell');
+    /* and folded, what that saves is in the table */
+    await page.evaluate(() => { window.__brain.take(['cell', 'fold']); window.__brain.go(null); }); await at('#~cell+fold'); await rests();
+    const cells = await page.evaluate(() => [...document.querySelectorAll('.tried tr')].slice(1).map(r => r.cells[3].textContent)); assert.equal(cells[0], '–'); assert.equal(new Set(cells.slice(1)).size, cells.length - 1, cells.join());
     assert.deepEqual(errors, []);
   } finally { await context.close(); server.close(); }
 });

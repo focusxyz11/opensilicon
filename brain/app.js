@@ -143,7 +143,7 @@ const away = k => (k === null || main(k) ? null : Object.keys(BESIDE).find(p => 
 /* where the line rests at a layer, as long as no hand has moved it: where the borrowed part lies it makes room for the machine. On a phone it keeps clear of
    the nerve cell's body, for a finger that wants the cell would take the line; and there a hand's own place for it holds for one layer, or it would cover what was borrowed at the next */
 let byHand = false;
-const restOf = k => (small() ? (lies(k) ? -0.7 : away(k) ? (partAt(k) ? 0 : -0.7) : k === PARTS.cell.layer ? 0.2 : 0) : lies(k) || away(k) ? 2 * 344 / W - 1 : 0);
+const restOf = k => (small() ? (lies(k) ? -0.87 : away(k) ? (partAt(k) ? 0 : -0.87) : k === PARTS.cell.layer ? 0.2 : 0) : lies(k) || away(k) ? 2 * 344 / W - 1 : 0);
 /* the stack at a side of the line: the machine is another one once contacts, or a cell, are in it. was_, is_: which it was, and which it is */
 const stands = () => { const n = V('turned') > 0.5 ? is_ : was_; return stacks[n] ? n : 1; }, at = s => stacks[s ? stands() : 0];
 
@@ -259,11 +259,12 @@ function tell() {
   const last_ = [...tried].slice(-3);   // no more than the eye can hold beside each other
   if (!table.hidden) {
     /* the machines that were made last, and in each column the best of them: seldom is one the best in all */
-    const list = [null, ...last_], got = list.map(p => judge(p, now())), read = { all: v => aSecond(v.all), energy: v => joules(v.energy), room: v => about(v.room), warm: v => String(Math.round(v.warm)) }, good = got.filter(v => v.passes);
+    const list = [null, ...last_], got = list.map(p => judge(p, now())), stand = list.some(p => ['cell', 'fold'].every(q => partsOf(p).includes(q))) ? 'piles' : 'room', read = { all: v => aSecond(v.all), energy: v => joules(v.energy), [stand]: v => about(v[stand]), warm: v => String(Math.round(v.warm)) }, good = got.filter(v => v.passes);
+    put(table.rows[0].cells[3], 'textContent', say(stand === 'piles' ? 'borrow.places' : 'borrow.sheets'));   // of a cell that is folded the chips are as many as before: what it saves is places; of the others nobody has counted them
     if (list.join() !== listed) { listed = list.join(); for (const { q } of rows.values()) q.remove(); table.append(...list.map(p => rowFor(p).q)); }
     list.forEach((p, i) => {
       const w = rowFor(p), v = got[i]; w.q.classList.toggle('in', p === taken); w.q.classList.toggle('few', !v.passes);
-      Object.keys(read).forEach((c, n) => { const best = read[c]((good.length ? good : got).reduce((a, b) => ((c === 'all' ? b[c] > a[c] : b[c] < a[c]) ? b : a))); put(w.of[n], 'textContent', read[c](v)); w.of[n].classList.toggle('best', list.length > 2 && v.passes && read[c](v) === best); w.of[n].classList.toggle('hot', c === 'warm' && v.hot); });
+      Object.keys(read).forEach((c, n) => { const best = read[c]((good.length ? good : got).reduce((a, b) => ((c === 'all' ? b[c] > a[c] : b[c] < a[c]) ? b : a))); const none = c === 'piles' && !partsOf(p).includes('cell'); put(w.of[n], 'textContent', none ? '–' : read[c](v)); w.of[n].classList.toggle('best', c !== 'piles' && list.length > 2 && v.passes && read[c](v) === best); w.of[n].classList.toggle('hot', c === 'warm' && v.hot); });
     });
   }
   /* whoever needs a machine: at the whole under its name, at a layer over the picture; once they have it, that is remembered */
@@ -396,7 +397,7 @@ function draw(dt) {
   }
   /* the line and what it parts */
   const said = V('open') === 1 && f > 0 ? smooth(0.12, 0, Math.min(f, 1 - f)) : clamp(Math.abs(2 * open - 1) * 1.7 - 0.7, 0, 1);
-  seam.style.transform = `translateX(${x.toFixed(1)}px)`; seam.classList.toggle('low', !small() && x < 330); seam.style.visibility = stacks[0] ? '' : 'hidden'; seam.setAttribute('aria-valuenow', Math.round(cut * 100));
+  seam.style.transform = `translateX(${x.toFixed(1)}px)`; seam.classList.toggle('low', !small() && x < 330); seam.classList.toggle('aside', small() && x < 58); seam.style.visibility = stacks[0] ? '' : 'hidden'; seam.setAttribute('aria-valuenow', Math.round(cut * 100));
   frame.style.setProperty('--foot', `${Math.max(0, H - floor + 14).toFixed(0)}px`); frame.style.setProperty('--said', said.toFixed(3)); frame.style.setProperty('--mid', `${midOf(0).toFixed(0)}px`);
   const edge = small() ? [60, 120] : [170, 290], right_ = small() ? [138, 152] : edge;   // a name has room beside the line
   heads[0].root.style.right = `${(W - x + 30).toFixed(1)}px`; heads[1].root.style.left = `${(x + 30).toFixed(1)}px`;
