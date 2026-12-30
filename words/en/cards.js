@@ -35,7 +35,7 @@ export default {
   emergence: {
     do: 'Let them watch each other', low: 'Each goes its own way.', mid: 'Each turns the way the ones beside it go.', high: 'All go one way, and nobody leads.',
     chip: 'Two gates in a loop remember', ai: 'One test, marked in two ways', beyond: 'Ants that find a way', gate: 'gate', one: '1', nought: '0', neither: '?',
-    does: { chip: 'Join the two more strongly', ai: 'Let the mind grow', beyond: 'Let more ants follow' },
+    does: { chip: 'Let the two push each other', ai: 'Let the mind grow', beyond: 'Let more ants follow' },
     reads: { speed: 'as fast a flock', left: 'as much remembered', digits: 'the digits right', sums: 'the sums right' }, against: { hand: 'against birds that watch nobody', chip: 'against gates left alone', ai: 'against a smaller mind' }, guess: 'In the first picture, we chose how large the mistakes of a bird are, and that all birds fly equally fast. Their flight is really worked out, by that one rule. In the chip, the loop is the simplest there is, and a real one holds far better. In the AI picture, the test and its marks are ours. The ants are only drawn.'
   },
   build: {
