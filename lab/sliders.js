@@ -92,7 +92,7 @@ export const SLIDERS = [
   /* how long ago a mind was cast in metal: the longer, the older it is, and the more words have paid for it */
   { id: 'months', ages: true, at: ['mind/stack~cast'], min: 0, max: LONGEST, start: 0, grid: 1, steps: LONGEST, guess: guessed, show: n => (n === 0 ? say('justCast') : n === 1 ? say('oneMonth') : say('months', n)), tells: (w, a) => ({ text: word(`lab.sliders.months.${w.newer === 1 ? 'one' : 'tells'}`, { n: w.newer }), bad: w.newer > 1 }) },
   /* how often every sum is made, where currents add: the mistakes are others each time, and what comes out is the middle */
-  { id: 'again', at: ['mind/stack~analog'], among: AGAIN, start: AGAIN[0], show: n => (n < 3 ? say(['once', 'twice'][n - 1]) : say('timesAsMuch', n)), tells: w => ({ text: word(`lab.sliders.again.${w.wrong < 0.5 ? 'none' : 'tells'}`, { n: ofHundred(w.wrong) }), bad: w.limit === 'wrong' }) },
+  { id: 'again', at: ['mind/stack~analog'], among: AGAIN, start: AGAIN[0], show: n => (n < 3 ? say(['once', 'twice'][n - 1]) : say('timesAsMuch', n)) },
   /* inside one picture only: no machine is changed by them, so nothing races */
   { id: 'daring', at: ['mind/larger'], min: 0, max: 3, start: 1, grid: 0.1, steps: 30, show: v => (v < 0.05 ? say('notAtAll') : Math.abs(v - 1) < 0.05 ? say('asLearned') : say('timesOf', v.toFixed(1))) },
   { id: 'words', at: ['blocks/larger~flows'], min: 1, max: 60, start: 1, log: true, grid: 1, steps: 40, show: n => (n === 1 ? say('oneWord') : say('wordsOf', n)) },

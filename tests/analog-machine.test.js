@@ -34,7 +34,7 @@ test('every sum made again mends it, suddenly, and is paid for in time and energ
   for (const n of [1, 95]) AGAIN.reduce((a, b) => { assert.ok(at(n, b).words < at(n, a).words && at(n, b).energy > at(n, a).energy); return b; });
   assert.equal(at(1, 4).limit, 'rest'); assert.equal(at(95, 4).limit, 'sums'); assert.ok(at(95, 16).all < waitAt(95).all, 'too often, and today’s machine is quicker');
   const say = (from, to) => whyAt({ made: M, k: 'again', before: { answers: 95, change: from > 1 ? { again: from } : {} }, now: { answers: 95, change: { again: to } } }).says;
-  assert.match(say(1, 3)[0], /≈ 5 come out wrong now, not all/); assert.match(say(1, 3)[1], /[Aa]dding/); assert.match(say(12, 16)[0], /none/); assert.equal(sliderAt('mind/stack~analog'), 'again');
+  assert.match(say(1, 3)[0], /≈ 5 wrong now, not all/); assert.match(say(1, 3)[1], /[Aa]dding/); assert.match(say(12, 16)[0], /none/); assert.equal(sliderAt('mind/stack~analog'), 'again');
 });
 
 test('whoever needs words that do not change is not served by it, for nobody has counted them; and the others are told what they get', () => {

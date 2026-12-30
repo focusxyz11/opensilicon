@@ -19,7 +19,7 @@ export default {
     switch: 'a switch that stands half open'
   },
   takes: {
-    mind: { much: '≈ {anWrong} of a hundred', of: 'hard sums come out wrong' },
+    mind: { much: '≈ {anWrong} of a hundred', of: 'hard sums wrong' },
     machine: { much: '{anAll}', of: 'hold the mind, and never send it' },
     package: { much: '{anFloors} floors', of: 'of numbers in each of them' },
     chip: { much: 'one floor', of: 'of every field adds at a time' },
@@ -54,7 +54,7 @@ export default {
       guess: 'How far off it is. Nobody has measured that for this kind of memory in the way the study needs, so we took what is known of another kind, and a month of fading with it. And that eight whole pieces work as the small one that was built.'
     },
     mind: {
-      name: 'Well said, and wrong',
+      name: 'Well said. Does it hold?',
       lead: 'In front this machine, behind it today’s. Compare what they say.',
       body: [
         'In front lies [[an answer|says]] of this machine to a sum told as a story, step by step. Behind it lies [[what holds|holds]]: the same mind on today’s machine. Every step in front is a good sentence. One of them is off, and all after it lean on that one.',
