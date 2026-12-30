@@ -754,6 +754,7 @@ for (const e of ['pointerdown', 'wheel', 'keydown']) addEventListener(e, () => {
    a layer keeps it there, and shows the piece of the layer above that it is */
 const STAY = 3, GO = 1.7, ALL = 3;   // seconds at a layer, on the way to the next, and with all of them at the end
 const tried = new Set(visit.met.length > 12 ? ['here', 'before'] : []);   // the layers where a hand was, on this visit
+let calm = 0;   // seconds that a layer still stays quiet once something was changed
 /* a layer on the stack at a desk, that stands there for itself: nothing is wrong there, and nobody reads (kit/style.css) */
 const plain = (up, whole) => up > 0.5 && !whole && !small() && !sick() && !words.isOpen();
 let story = { at: 0, t: 0, begun: false }, begins = true;   // begun: it is being told; after a while at a layer it begins at another one (kit/visit.js); begins: it has not been told yet on this visit
@@ -1078,7 +1079,8 @@ function tick(now) {
   document.body.classList.toggle('stack', up > 0.5); document.body.classList.toggle('layer', plain(up, whole));
   /* a layer that nobody has touched yet shows its picture, one thing to pull and what that gives. How else it can be drawn, and what is missing there, come once a hand was there; and whoever has met two so knows how it goes */
   if (!whole && (up < 0.5 || close || drag)) tried.add(c.place);
-  document.body.classList.toggle('quiet', up === 1 && !whole && !aim.made && !sick() && !need.taken && !small() && set.answers === PULL.answers.start && tried.size < 2 && !tried.has(c.place) && !moved(0).length);
+  calm = !moved(0).length ? 1.5 : caption.querySelector('.did').hidden ? Math.max(0, calm - dt) : 0;   // what a pull did is said a moment later; until then nothing else comes, so the words keep their place
+  document.body.classList.toggle('quiet', up === 1 && !whole && !aim.made && !sick() && !need.taken && !small() && set.answers === PULL.answers.start && tried.size < 2 && !tried.has(c.place) && calm > 0);
   document.body.classList.toggle('unreal', !!lawless);
   document.body.classList.toggle('changing', up > 0.5 && V('made') !== aim.made);
   /* where the machine is held up is said at that layer, on its plate and inside it */
