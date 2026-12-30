@@ -6,7 +6,7 @@ import wait from '../engines/wait.js';
 import { TAKES } from '../machines/adds.js';
 import { READ } from '../engines/today.js';
 import { PER_GB } from '../engines/data/beneath.js';
-import { clamp, mix, S, WOOD, BLUE, HOT, CU, slab, rods, boxes, balls } from './tools.js';
+import { clamp, mix, S, WOOD, BLUE, HOT, CU, slab, rods, boxes, balls, named } from './tools.js';
 
 const MOST = 95, kept = {};
 export const askedAt = u => Math.round(1 + (MOST - 1) * u);
@@ -17,7 +17,7 @@ const works = { hand: u => ({ ...at(1, u), less: READ / TAKES }), chip: u => ({ 
 const to = { hand: 'switch/stack~adds', chip: 'package/stack~beneath', ai: 'package/stack', beyond: 'machine/stack~flows' };
 
 const COOL = '#aeb4b6', hotOf = c => clamp((c - 32) / 56), warm = (h, from, c) => h.blend(from, HOT, hotOf(c) ** 1.3), run = (t, i, n, pace) => (t * pace + i / n) % 1;
-export default {
+export default named('geometry', -9, {
   works, to,
   look: { field: ['#3f5863', '#637d88'], dark: true, zoom: 1, tilt: 0.2, turn: 0.42, key: 2.2, show: 0.75 },
   /* the adders lie in the memory itself: a number hardly goes anywhere */
@@ -40,4 +40,4 @@ export default {
     const v = works.beyond(u), busy = Math.max(1, Math.round(N * (1 - v.idle / 100))), lit = new Float32Array(N); b.put(N, [0, 0.4, -2], [41, 0.8, 28], null, h.blend('#cfcabc', '#cfcabc', 0));
     for (let k = 0; k < busy; k++) { const p = (t * 2.2 + k * N / busy) % N, i = Math.floor(p), f = p - i, a = place(i), c = place((i + 1) % N), last = i === N - 1; lit[i] = 1 - f; if (!last) lit[i + 1] = Math.max(lit[i + 1], f); n.put(k, [mix(a[0], last ? a[0] : c[0], f), 3.6 + 0.5 * S(f * Math.PI), mix(a[1], last ? a[1] : c[1], f)], [1.7, 1.7, 1.7], null, h.blend(BLUE, BLUE, 0)); }
     for (let i = 0; i < N; i++) { const [x, z] = place(i); b.put(i, [x, 1.7, z], [3.8, 1.8, 3.4], null, h.blend('#8b929a', '#f3dca4', lit[i])); } b.done(); n.done(busy); }; }
-};
+});

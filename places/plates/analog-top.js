@@ -70,8 +70,9 @@ export function mind(stage, group, b) {
     lends(f) { show(f === null); lent = 1; b.send(); return { floors: pile.map((_, k) => floorOf(MINE, k)), blue: lit.map(l => l * (1 - smooth(0, 0.3, f ?? 0))), tones: ['memory', 'work'] }; },
     sunk: () => stands.map(p => p.to),   // for the tests
     spots: [
-      { id: 'says', name: 'says', get boxes() { return rowOf(SAYS); }, now: () => [piece(lay.close, SAYS)], at: [-20.4, y + 0.4, SAYS[1]], down: true },
-      { id: 'holds', name: 'holds', get boxes() { return rowOf(HOLDS); }, now: () => [piece(lay.close, HOLDS)], at: [-21, y + tall, HOLDS[0] + 0.8] },
+      /* on a phone their names would lie on the words, and the line under the picture says which is which */
+      { id: 'says', get name() { return lay === WIDE ? 'says' : undefined; }, get boxes() { return rowOf(SAYS); }, now: () => [piece(lay.close, SAYS)], at: [-20.4, y + 0.4, SAYS[1]], down: true },
+      { id: 'holds', get name() { return lay === WIDE ? 'holds' : undefined; }, get boxes() { return rowOf(HOLDS); }, now: () => [piece(lay.close, HOLDS)], at: [-21, y + tall, HOLDS[0] + 0.8] },
       { id: 'hundred', name: 'hundred', boxes: [[FIELD[0], FIELD[1], y, FIELD[3] + H, FIELD[4], FIELD[5]]], at: [16, FIELD[3] + H, FIELD[4] + 1.8] },
       { id: 'learned', boxes: [MINE], at: [(MINE[0] + MINE[1]) / 2, MINE[3], (MINE[4] + MINE[5]) / 2] },
       { id: 'pieces', boxes: [[at[0] - 48 * own, at[0] + 48 * own, y, y + 1, at[2] - 20 * own, at[2] + 20 * own]], at: [at[0], y + 0.9, at[2]], door: true, down: true }
