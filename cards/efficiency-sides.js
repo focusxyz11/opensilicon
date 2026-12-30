@@ -4,7 +4,7 @@
 import { runEngine } from '../engines/contract.js';
 import wait from '../engines/wait.js';
 import { MACHINES } from '../machines/index.js';
-import { TAU, clamp, mix, S, C, WOOD, HOT, CU, rnd, rods, boxes } from './tools.js';
+import { TAU, clamp, mix, S, C, WOOD, HOT, CU, rnd, rods, boxes, named } from './tools.js';
 
 const MOST = 95, PER = 100, kept = {}, digits = x => Number(x.toPrecision(2));   // nobody knows more than two digits of it
 /* each step of the hand asks for as many times more as the one before */
@@ -70,7 +70,7 @@ const jar = (scene, seed, foot) => h => {
   };
 };
 const BOARD = '#6d6680', WORKS = '#8d8898';
-export default {
+export default named('efficiency', -9, {
   works, to,
   look: { field: ['#1f1730', '#3a2b4a'], dark: true, night: true, zoom: 1, tilt: 0.2, turn: 0.42, key: 1.5, show: 0.15 },
   /* the chip under it, and the memory beside */
@@ -81,4 +81,4 @@ export default {
   ai: jar('ai', 13, (h, g) => { const b = boxes(h, g, 3); return c => { b.put(0, [0, 0.6, 0], [38, 1.2, 30], null, BOARD); b.put(1, [0, 1.9, 0], [31, 1.4, 28], null, warm(h, WORKS, c)); b.put(2, [0, 3.6, 0], [31, 2, 28], null, warm(h, WOOD, c - 3)); b.done(); }; }),
   /* a chip with the mind laid in it as wire */
   beyond: jar('beyond', 14, (h, g) => { const b = boxes(h, g, 2), w = rods(h, g, 9, CU, { metal: 0.3, rough: 0.5 }); for (let i = 0; i < 9; i++) w.rod(i, [(i - 4) * 4, 4.5, -15], [(i - 4) * 4, 4.5, 15], 0.7); w.done(); return c => { b.put(0, [0, 0.6, 0], [40, 1.2, 34], null, BOARD); b.put(1, [0, 2.8, 0], [37, 3.1, 31], null, warm(h, WORKS, c)); b.done(); }; })
-};
+});
