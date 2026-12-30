@@ -40,7 +40,7 @@ export const offBy = (noise, bits) => ({ current: against(noise), door: REACH / 
 
 const flash = k => figure('sums-in-flash', k).value, LAYERS = figure('gemma-4-31b', 'layers').value, STEPS = 4;   // of a layer, one after the other: what it looks for, what it brings back, and two on
 export const READING = flash('ns') * 1e-9, HOLDS = flash('dense') * 2 ** 20 * figure('nvidia-h100', 'die').value, CHIPS = Math.ceil(NUMBERS / HOLDS), PASS = LAYERS * STEPS * READING, TAKES = SUMS / (flash('perW') * 1e12);   // s for one sum on all the wires at once; numbers on a piece; pieces; s and J for a word
-export const BEFORE = NUMBERS / flash('before'), DOORS = 8, AGAIN = [1, 2, 3, 4, 6, 8, 12, 16], FRESH = mind('fresh'), FULL = Math.floor(figure('h100-measured', 'holds').value * figure('answer-in-memory', 'usable').value / 100 / SAID);   // bits; how often a sum can be made; answers that find room in a memory that holds no mind
+export const BEFORE = NUMBERS / flash('before'), DOORS = 8, AGAIN = [1, 2, 3, 4, 5, 6], FRESH = mind('fresh'), FULL = Math.floor(figure('h100-measured', 'holds').value * figure('answer-in-memory', 'usable').value / 100 / SAID);   // bits; how often a sum can be made; answers that find room in a memory that holds no mind
 /* what it still gets right, of a hundred hard sums that the same mind gets right elsewhere, when each is made `again` times; aged: 1 on the day it was written, AGED a month after */
 const kept = (again, aged) => { const { current, door } = offBy(FRESH * aged, DOORS); return 100 / (1 + Math.exp((Math.hypot(current / Math.sqrt(again), door) - HALF) / SLOPE)); };
 export const rightAt = (again = 1, aged = AGED) => kept(again, aged) / kept(1, 0) * 100;

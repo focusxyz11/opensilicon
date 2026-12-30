@@ -37,7 +37,7 @@ export default {
   says: {
     whole: {
       name: 'Adders beneath',
-      lead: 'The adders lie right under the memory.',
+      lead: 'The adders lie under the memory.',
       body: [
         'Memory that adds was held up by its own switches: a memory factory makes them to keep, not to hurry. So let another factory make the adders, on a chip of their own, and lay the memory on top. Numbers fall straight down, by {waysBeneath} ways from every bank.',
         'It reads everything once, as today\'s machine does, and then every answer uses it. With {answers} at once it writes {eachBeneath} words a second for each, where memory that adds writes {eachAdds} and today\'s machine {eachToday}.',

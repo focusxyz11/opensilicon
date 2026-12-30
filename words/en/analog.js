@@ -5,14 +5,14 @@ export default {
   rail: 'Physics that adds',
   line: 'currents meet in a wire, and that is the sum',
   whatIf: 'And if nobody had to add?',
-  wrong: 'It is quietly wrong: it sounds as sure as ever.',
+  wrong: 'It is quietly wrong, and sounds sure.',
   rest: 'Its big chip’s other work takes longest.',
   road: 'What the answers have said arrives too slowly.',
   sums: 'Making every sum again and again takes longest.',
   lines: {
     mind: 'the same mind, and what it says does not hold',
     machine: 'one package of today, and eight pieces that add',
-    package: 'floors of numbers, under one floor of doors',
+    package: 'floors of numbers, under a chip that reads them',
     chip: 'fields, each read one floor at a time',
     blocks: 'a wire where currents meet',
     gate: 'nothing: no yes or no is decided here',
@@ -21,17 +21,17 @@ export default {
   takes: {
     mind: { much: '≈ {anWrong} of a hundred', of: 'hard sums wrong' },
     machine: { much: '{anAll}', of: 'hold the mind, and never send it' },
-    package: { much: '{anFloors} floors', of: 'of numbers in each of them' },
+    package: { much: '{anFloors} floors', of: 'of numbers in every piece' },
     chip: { much: 'one floor', of: 'of every field adds at a time' },
     blocks: { much: 'one wire', of: 'adds {anMeet} numbers by itself' },
-    gate: { much: 'no gate', of: 'is needed for that' },
+    gate: { much: 'no gate', of: 'is needed to add' },
     switch: { much: 'half open', of: 'as far as its number says' },
     atom: { much: 'a few electrons', of: 'too many, and the sum is off' }
   },
   down: {
     mind: 'The machine it runs on',
     machine: 'One of its eight pieces, cut open',
-    package: 'The chip with the doors, from above',
+    package: 'The same piece, from above',
     chip: 'A few wires of one floor',
     blocks: 'Where today’s machine has its gates',
     gate: 'One number: a switch, half open',
@@ -40,7 +40,7 @@ export default {
   says: {
     whole: {
       name: 'Physics that adds',
-      lead: 'Two currents meet in a wire. That is a sum.',
+      lead: 'Where two currents meet, they are added.',
       body: [
         'Every machine so far adds with gates: thousands of small yes and no, one after the other, until two numbers are one. Nature does it without any. Where two streams meet, the river is as large as both.',
         'So here a number is no pattern of ones and zeros. It is how well a small switch conducts. A voltage comes in, a current goes out, larger where the number is larger, and that is a multiplication. All the currents of a wire run together, and that is the sum of {anMeet} of them in {anEach}. Nobody adds, and nothing is fetched.',
@@ -57,12 +57,12 @@ export default {
       name: 'Well said. Does it hold?',
       lead: 'In front this machine, behind it today’s. Compare what they say.',
       body: [
-        'In front lies [[an answer|says]] of this machine to a sum told as a story, step by step. Behind it lies [[what holds|holds]]: the same mind on today’s machine. Every step in front is a good sentence. One of them is off, and all after it lean on that one.',
-        'At the side are [[a hundred such sums|hundred]], a peg for each. One that holds sinks into its hole. The others do not fit. Of a hundred it gets {anWrong} wrong now.',
-        'In a study by calculation the largest mind kept all it could do for a long time, while its sums got worse and worse. Then, within a small step, it lost nearly everything. Only far beyond that did it begin to babble. Between the two lies the trouble: a mind that says the wrong thing in the right tone.',
-        'There is a way out, and it is an old one: ask again. Have every sum made several times and take the middle. The mistakes are others each time, so they lift each other. But each time costs time and energy, and nothing in the machine tells you when it is enough.'
+        'In front lies [[an answer|says]] of this machine to a sum told as a story, step by step. Behind it lies [[today’s answer|holds]]: the same mind on today’s machine. Every step in front is a good sentence. One of them is off, and all after it lean on that one.',
+        'At the back is room for [[a hundred such sums|hundred]]. For each one that holds, a peg stands. Of a hundred it gets {anWrong} wrong now. When its numbers were written, a month ago, it was {anFresh}. They have faded since, and nothing shows it.',
+        'Others have tried this out in a computer, with seven minds on simulated chips like this one. They made the sums worse, bit by bit. For a long time the largest mind bore it. Then, within a small step, it lost nearly all it could do. Only far beyond that did it begin to babble. Between the two lies the trouble: a mind that says the wrong thing in the right tone.',
+        'There is a way out, and it is an old one: ask again. Have every sum made several times and take the middle. One mistake makes a sum too large, the next too small, so most of them cancel. But each time costs time and energy, and nothing in the machine tells you when it is enough.'
       ],
-      turn: 'Have every sum made again: {again} now. Where does it begin to hold? And who would tell you, if nothing lay behind it?',
+      turn: 'Every sum is made {again} now. Make it more often. Where does it begin to hold? And who would tell you, if nothing lay behind it?',
       asks: ['What does it run on?', 'Where does the mistake come from?', 'And if it could be trusted?'],
       keeps: 'How sudden the edge is, and that beyond it the answers still sound right: both from that study.',
       guess: 'The story of the pears. How far off this machine’s sums are. And that nothing is off in the same way each time: what was written wrong once stays wrong, however often one asks.'
@@ -86,25 +86,25 @@ export default {
       lead: 'Your phone keeps its pictures like this.',
       body: [
         'This is one of the eight pieces, cut open. [[Below|floors]] lies memory of the kind that is in every phone: floor over floor of tiny switches, and holes through all of them. Nobody had to invent it. It was only given other work.',
-        '[[Above|doors]] lies a chip of ordinary switches. It sends in what comes, and reads what comes out. The two were made in different factories and [[joined copper to copper|joint]].',
+        '[[Above|doors]] lies a chip of ordinary switches. It sends numbers in, and counts what comes out. The two were made in different factories and [[joined copper to copper|joint]].',
         'It was built, small, by two companies, and measured: a piece with four fields, {anFloors} floors, and room for 24 million numbers. It told pictures apart nearly as well as a program does.',
         'What lies here stays without any power. You can take it out of its machine, and it still knows everything. Only a little less exactly each month.'
       ],
-      asks: ['What do the doors do?', 'How is a number kept in there?', 'What else can lie under a chip?'],
-      keeps: 'That the numbers lie in many floors under one chip with doors, and how many numbers fit under a square millimeter.',
+      asks: ['What does the chip on top do?', 'How is a number kept in there?', 'What else can lie under a chip?'],
+      keeps: 'That the numbers lie in many floors under one chip that reads them, and how many numbers fit under a square millimeter.',
       guess: 'How thick each floor is drawn: a real piece is thousands of times as wide as it is high. And a whole piece as large as today’s big chip, which nobody has made.'
     },
     chip: {
       name: 'One floor at a time',
       lead: 'Each field reads one of its floors.',
       body: [
-        'From above the piece is all [[fields|fields]]. Under each lie {anFloors} floors of numbers, and all of them share the same [[doors|readers]]. So of every field only [[one floor|floor]] can add at a time. The others wait.',
-        'It is a trade. Memory got so dense because it was piled up, and what is piled up shares its doors. Most of this machine is always asleep. But sleeping numbers cost nothing here.',
-        'A door costs far more than what it reads. The current is there at once and takes hardly anything. To say how large it is, in ones and zeros, is the work.'
+        'From above the piece is all [[fields|fields]]. Under each lie {anFloors} floors of numbers, and all of them share the same [[counters|readers]]. So of every field only [[one floor|floor]] can add at a time. The others wait.',
+        'It is a trade. Memory got so dense because it was piled up, and what is piled up shares its way out. Most of this machine is always asleep. But sleeping numbers cost nothing here.',
+        'Counting costs far more than adding. The current is there at once and takes hardly anything. To say how large it is, in ones and zeros, is the work.'
       ],
       turn: 'Look for the floor that adds. How much of the mind is asleep while you look?',
       asks: ['What happens on one floor?', 'Where else does most of a chip wait?', 'And how does today’s chip share its room?'],
-      keeps: 'That one floor of a field adds at a time, and that the doors are shared.',
+      keeps: 'That one floor of a field adds at a time, and that the counters are shared.',
       guess: 'How many fields there are, and how the next floor is chosen. Only a few of each are drawn.'
     },
     blocks: {
@@ -113,7 +113,7 @@ export default {
       body: [
         '[[What comes in|comes]] runs along the rows: the larger the number, the longer the voltage stays on. At every crossing sits [[a number|kept]] of the mind. It lets through a lot or a little, and so each gives a current of its own.',
         'Along [[the wire|wire]] all these currents run together. What arrives at its end is the sum, and it was never anywhere before. {anMeet} numbers on a real wire, {anOut} wires side by side, all in {anEach}.',
-        'At the end stands [[a door|reader]]. It fills a small cup with the current, empties it, and counts how often. So the sum becomes a number again. And there it shows that a current is no number: the last counts stand beside the new one, against a line where all of them should be, and no two are alike.'
+        'At the end stands [[a counter|reader]]. A small cup fills with the current, is emptied, and that is counted. So the sum becomes a number again. Beside the count that grows stand the last three. The thin line shows how high all of them should be. No two are alike, though the same numbers came in.'
       ],
       turn: 'Watch the count at the end of one wire for a while. Does it say the same each time?',
       asks: ['And where are the gates?', 'How does an adder do it?', 'What makes a current tremble?'],
@@ -127,7 +127,7 @@ export default {
         'In every machine before this one, a layer of gates lies here: a few switches that decide, yes or no. A sum takes hundreds of them.',
         'Here [[the place is empty|empty]]. Matter does the sum itself, so there is nothing to decide. What was never made yes or no needs no gate.',
         'But a gate does one thing more, and nobody notices it until it is missing. Whatever comes in a little weak goes out at full strength. It wipes away every small mistake, at every step. That is gone too. From here on a mistake stays, and is handed on.',
-        'The doors at the ends of the wires still have gates, and so has the big chip. The sums have none.'
+        'The counters at the ends of the wires still have gates, and so has the big chip. The sums have none.'
       ],
       turn: 'Go on down: there is a way through.',
       asks: ['What is there instead?', 'What does a gate do, where there is one?', 'And what became of the mistakes?'],
@@ -136,7 +136,7 @@ export default {
     },
     switch: {
       name: 'Neither on nor off',
-      lead: 'It stands half open, and how far is the number.',
+      lead: 'It stands half open. How far open is the number.',
       body: [
         'Every switch so far was on or off. This one is left [[in between|stream]]. In [[a thin layer|held]] beside the way, electrons are locked in. They push back the ones that want to pass. The more are locked in, the less gets through.',
         'How many are in there was set once, with a high voltage, very carefully, and in one of {anHeights} steps. For each number of the mind there are four such switches: two let through nothing, and two have the number between them.',
@@ -160,23 +160,24 @@ export default {
     }
   },
   labels: {
-    mind: { says: 'this machine', holds: 'today’s machine', hundred: 'a hundred sums' },
+    mind: { says: 'this machine', holds: 'today’s machine', hundred: 'sums that hold' },
     machine: { pieces: 'the mind', rest: 'the other work', said: 'what was said', way: 'to and fro' },
-    package: { doors: 'the doors', floors: 'the numbers', joint: 'joined' },
-    chip: { fields: 'fields', floor: 'this floor adds', readers: 'doors' },
-    blocks: { comes: 'comes in', kept: 'a number', wire: 'here they meet', reader: 'a door' },
+    package: { doors: 'reads them', floors: 'the numbers', joint: 'joined' },
+    chip: { fields: 'fields', floor: 'this floor adds', readers: 'counters' },
+    blocks: { comes: 'comes in', kept: 'a number', wire: 'here they meet', reader: 'a counter' },
     gate: { empty: 'no gate' },
     switch: { held: 'locked in', stream: 'gets through', pull: 'the pull' }
   },
   sum: {
     says: { crates: '6 crates', each: 'of 48 pears', all: 'make 278', bad: '19 are bad', left: '259 are left' },
+    short: '6 times 48',
     holds: { crates: '6 crates', each: 'of 48 pears', all: 'make 288', bad: '19 are bad', left: '269 are left' }
   },
   parts: {
     mind: {
       says: { name: 'what this machine says', line: 'Step by step, and each sounds right.' },
-      holds: { name: 'what holds', line: 'The same mind on today’s machine.' },
-      hundred: { name: 'a hundred hard sums', line: '{anRight} of them hold.' },
+      holds: { name: 'today’s answer', line: 'The same mind on today’s machine.' },
+      hundred: { name: 'a hundred hard sums', line: 'A peg stands for each that holds: {anRight}.' },
       learned: { name: 'the mind', line: 'The same as in every machine.' },
       pieces: { name: 'the machine', line: '{anAll} that add, and one package of today.' }
     },
@@ -188,22 +189,22 @@ export default {
       piece: { name: 'one piece', line: 'An eighth of the mind.' }
     },
     package: {
-      doors: { name: 'the chip with the doors', line: 'It sends numbers in, and reads the sums.' },
+      doors: { name: 'the chip that reads', line: 'It sends numbers in, and counts the sums.' },
       floors: { name: 'floors of numbers', line: '{anFloors} on each other, as in the memory of a phone.' },
       joint: { name: 'where they are joined', line: 'Copper on copper, a patch for every wire.' },
       die: { name: 'the fields', line: 'From above, the piece is all fields.' }
     },
     chip: {
-      fields: { name: 'a field', line: '{anFloors} floors of numbers, and one set of doors.' },
+      fields: { name: 'a field', line: '{anFloors} floors of numbers, and one set of counters.' },
       floor: { name: 'the floor that adds', line: 'All its sums at once, in {anEach}.' },
-      readers: { name: 'the doors', line: 'Here a current becomes a number again.' },
+      readers: { name: 'the counters', line: 'Here a current becomes a number again.' },
       part: { name: 'a few wires', line: 'A small piece of one floor.' }
     },
     blocks: {
       comes: { name: 'what comes in', line: 'The larger the number, the longer it stays on.' },
       kept: { name: 'a number of the mind', line: 'It lets through as much as it is worth.' },
       wire: { name: 'the wire that adds', line: 'All its currents run together, and that is the sum.' },
-      reader: { name: 'a door', line: 'It counts how much arrives.' },
+      reader: { name: 'a counter', line: 'How much arrived: now, and the last three times.' },
       cell: { name: 'one crossing', line: 'There is no gate in it.' }
     },
     gate: {

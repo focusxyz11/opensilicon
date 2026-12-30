@@ -6,7 +6,7 @@
    Another machine is the same pile with some of its plates exchanged, layer by layer (which).
 
    Every layer has a clock of its own, so that one can move while the others wait (tick).
-   The plates: upper.js, lower.js, and a file for each other machine; made of: parts.js. */
+   The plates: upper.js, lower.js, a file for each other machine; of parts.js. */
 
 import { WIDE, DEEP, X, Z, createBuilder, mix, smooth } from './parts.js';
 import { mind, machine, pack, chip } from './upper.js';
@@ -48,7 +48,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
     return { g, hot, warm: 0, ...build(stage, g, createBuilder(stage, kit, g)) };
   };
   /* sets[m][i]: the plate machine m has at layer i, today's where it has none of its own; warm: how much a plate is
-     the problem's. layers: how far whatever lies at a layer is drawn toward the visitor, and its clock */
+     the problem's. layers: how far a layer is drawn toward the visitor, and its clock */
   const today = BUILD.map(make), sets = (BUILD === TODAY ? MACHINES : [0]).map((x, m) => today.map((p, i) => (m && x.changes.includes(LAYERS[i].id) ? make(OTHER[x.id][LAYERS[i].id]) : p))), layers = BUILD.map(() => ({ out: 0, t: 0, pace: 0 }));
 
   /* the links: a frame round the door of a plate, that grows on its way down until it is the edge of the plate below, and
@@ -76,7 +76,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
     group, sets, layers, links, yOf, plate,
     /* where a plate's door is, and how much smaller the plate behind it is */
     doorOf: i => ({ at: plate(i).door.at, scale: plate(i).door.wide / WIDE }),
-    /* what is seen: open 0, the pile, to 1, the plate `at` alone; only: this plate and nothing else. apart: how far the
+    /* what is seen: open 0, the pile, to 1, the plate `at` alone; only: this plate, nothing else. apart: how far the
        pile is pulled apart. frame: how much the frame round a door shows, for it steps back while another thing stands forward. of: for each layer, which machine's plate lies there */
     show({ open = 0, at = 0, apart = 1, only = null, of = which, frame = 1, leave = 130 }) {
       apartNow = mix(0.3, 1, apart);
@@ -109,7 +109,7 @@ export function createStack(stage, kit, BUILD = TODAY) {   // other plates: brai
     edgeOf: i => corner(i, 1, -1, 0),   // its right corner, at rest
     /* which plates are drawn toward the visitor, or null */
     point(i, by = 5) { over = i === null ? [] : [i].flat(); far = by; },
-    /* one step in time. pace: for each layer how fast its clock goes, 0 to 1; linked: { i, show, grow }, the link that
+    /* one step in time. pace: how fast each layer's clock goes, 0 to 1; linked: { i, show, grow }, the link that
        shows, how much, and how far its frame has grown, or null; of: every list of plates that will be shown now; troubles: in
        each machine, the layer that holds it up; work: what the engines say of the machines, for the plates, and
        `set`, what every slider is set to (lab/sliders.js) */

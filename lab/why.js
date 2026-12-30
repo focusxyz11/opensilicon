@@ -56,7 +56,7 @@ export function whyAt(move) {
     says.push(T(w.written < now.answers ? 'only' : alike && now.answers === 1 ? 'alone' : alike && (made || now.answers < before.answers) ? 'alike' : now.answers < before.answers ? 'fewer' : rel < 1 || rel < 0.2 * (many - 1) ? (made ? 'still' : 'shared') : 'each', fill));
   } else if (k === 'months') { const [cost, had] = judgedBeside(MEASURES.find(m => m.id === 'cost'), [w, w0]); says.push(T(now.change.months > (before.change.months ?? 0) ? 'later' : 'sooner', { many: word(`lab.numbers.${w.newer === 1 ? 'newerOne' : 'newer'}`, { n: w.newer }), now: cost.said, was: had.said })); }   // time makes nothing quicker or slower
   else if (k === 'again') {   // what it is for comes first, and then what it costs
-    const now = ofHundred(w.wrong), had = ofHundred(w0.wrong); says.push(T(now === had ? 'againSame' : 'again', { now, was: had }), Math.abs(rel) < SAME ? vain() : T('part', { part: at('sums'), ...pair(b.part.sums, a.part.sums) }));
+    const said = x => ofHundred(x).replace(/^\d/, '≈ $&'), now = said(w.wrong), had = said(w0.wrong); says.push(T(now === had ? 'againSame' : 'again', { now, was: had }), Math.abs(rel) < SAME ? vain() : T('part', { part: at('sums'), ...pair(b.part.sums, a.part.sums) }));
   } else if (w.written !== w0.written) says.push(T('room', { now: w.written, was: w0.written, n: now.answers }));
   else if (Math.abs(rel) < SAME) {
     const e = w.energy / w0.energy;
