@@ -23,7 +23,7 @@ export default {
       ai: 'That is once every {hours} hours. Of these breaks, {machines} in a hundred were put down to the machines, not to what ran on them. Nobody could draw that away, so the work itself was built to break off and begin again. In all that time people had to step in only {helped} times.',
       beyond: 'The bridge over the Tacoma Narrows stood for four months in 1940. It fell in a wind of {wind} miles an hour, and was made for far more. The wind had been reckoned as a steady push. That a bridge may twist, and be twisted further by the wind it meets, had not been reckoned at all.\nLiving things do not keep to a drawing. In 2004, {versions} million versions of one small nerve circuit of a lobster were worked out, each with parts of other strengths. One in {rhythm} still kept about the right rhythm. And from one living animal to the next, such parts differ {least} to {most} times. What would it take to draw a chip like that?'
     },
-    guess: 'How far the copies differ and where the slow ones lie, and how much a higher voltage helps. No factory publishes that.'
+    guess: 'We made up how much the chips differ, where on the round plate the slow ones lie, and how much a higher voltage helps. Factories do not publish that.'
   },
   digital: {
     short: 'Where do 0 and 1 end?', ask: 'Where does the digital world end and the physical begin?',
@@ -44,7 +44,7 @@ export default {
       ai: 'In 2024 a language model was trained in which nearly every number was −1, 0 or 1. With {size} billion of them it guessed the next word about as well as a twin with {full} bits for each.\nThen others took a finished model of {whole} billion numbers and set a single one to nought. It wrote nonsense. Doing the same to {others} other large ones hardly showed.',
       beyond: 'In England, a grade C in English at sixteen was such a line. Pupils who came out just below it knew about as much as those just above. Yet at least {fewer} fewer in a hundred of them went on to a higher course.\nPut the question to a brain. A nerve cell fires or it does not, which sounds like a 1 and a 0. But when a cell of a ferret was already close to firing, the same pulse often worked about {stronger}% more strongly on the next one. And in a rat, the contacts between cells come in at least {steps} sizes that can be told apart. Where in there would you draw the line?'
     },
-    guess: 'The noise is drawn far larger than on a real wire, so it can be seen, and so is a neighbour\'s pull.'
+    guess: 'Where you try it, the shaking is drawn far larger than on a real wire, so that you can see it. So is the pull of the wire beside it.'
   },
   whole: {
     short: 'Can a whole be more reliable than its parts?', ask: 'How can a whole be more reliable than its parts?',
@@ -65,7 +65,7 @@ export default {
       ai: 'In 2022 one model was given sums from school. When it answered once, {once} in a hundred were right. When it answered {times} times and the most common answer counted, it was {often}. But all {times} come from one mind. What it learned wrongly, it has learned wrongly for all of them.',
       beyond: 'Put the same question to a brain. In the cortex of a rat, one contact lets a pulse through only {contact} times in a hundred. Two cells are joined by several contacts, and miss each other only {missed} times in a hundred.\nAnd to people. In 1986 a group had {programs} programs written for one task, each by somebody alone. In a million tests, two or more of them failed at the same moment {together} times. By chance alone it would have been {chance}. Still, three of them voting did about {less} times better than one alone. So how does one find parts that are wrong in different ways?'
     },
-    guess: 'What better parts and supplies cost, and how often a counter or a supply fails. And that nothing goes wrong where the counters are read.'
+    guess: 'Where you try it, we set what better parts and supplies cost, and how often a counter or a supply fails. We also assume that nothing goes wrong when the counters themselves are read.'
   },
   physics: {
     short: 'Fight physics, or let it compute?', ask: 'Fight physics to keep logic exact, or let physical law compute?',
@@ -108,7 +108,7 @@ export default {
       beyond: 'Put the same question to a brain. For each part of energy it spends on calculating, {brain} go into moving. In today’s machine it is {machine}. A brain keeps its memory where the work is, and its cooling runs through every part of it, and still it pays mostly for moving.\nIn 2010 a group measured how wiring grows with the number of parts: in people, in a worm and in a chip. An exponent says how fast. It was {people} in people, by two kinds of scan, {worm} in the worm and {chip} in the chip. So what they have in common is a law, and not a part that looks like another.',
       machines: 'Each machine here takes another side. Pull, and ask for more answers.'
     },
-    guess: 'The whole sheet: a model of the trade, not of a chip. Its layers are drawn far apart, to be seen. The heat is worked out, but how far it spreads, how cold a stream is and how much room it takes are ours.'
+    guess: 'Where you try it, the sheet is a model of the problem, not of a real chip. Its layers are drawn far apart, so that you can see them. The heat is worked out, but we chose how far it spreads, how cold a stream is and how much room it takes.'
   },
   fluid: {
     short: 'What should be fixed, and what may change?', ask: 'Where should the line fall between fixed structure and fluid adaptation?',
@@ -171,7 +171,7 @@ export default {
       ai: 'Both have been measured, with models that are old by now. Of {people} people who wrote programs, those with an AI to help wrote less safe ones in four tasks of five, and thought them safer. And when an AI had to judge summaries, it could mostly tell which were its own, {knows} times in a hundred, and gave those the better marks.',
       beyond: 'How long must one try the computer of an aircraft, to see that it fails only once in a billion flights of {hours} hours? In 1993 two people at NASA worked it out. With one computer it takes {one} years until it fails for the first time. With {copies} side by side it still takes {many} years. So whoever boards an aircraft trusts something else.\nA cell cannot try its copies either. It copies its DNA letter by letter and gets one in {first} wrong. It reads each letter over at once, and mends again later. Of {last} letters one stays wrong. It can do that because the old strand is still there to compare with. What does one compare with when a thing is made for the first time?'
     },
-    guess: 'A billion tries a second, and where the fault lies, if there is one. Everything else is counting.'
+    guess: 'We assume that each machine tries a billion sums a second. Where you try it, we chose where the fault lies, if there is one. Everything else there is counted.'
   },
   nature: {
     short: 'What can’t be computed?', ask: 'If almost anything in nature can compute, what if anything remains beyond computation?',
@@ -192,7 +192,7 @@ export default {
       ai: 'In 2026 AI was shown {programs} small programs and asked which end. The best did about as well as the best tools for it. But of those it rightly said never end, it could prove only {proof} in a hundred.\nOf all machines of Turing’s kind with five states and two signs, the slowest that does stop takes {steps} steps. That was proved only in {proved}. With six states there are some of which nobody can say.',
       beyond: 'In the picture each cell comes from the three above it, by a rule with eight results. In 2004 it was proved that this rule can compute whatever a computer can.\nOne of the simplest living cells divides after {minutes} minutes. In 2026 a computer followed one such life. It took two graphics chips {from} to {to} days, with much left out. Some hope to build computers from cells, which grow and mend themselves. Could one know what such a computer will do, other than by letting it live?'
     },
-    guess: 'Only that what repeats is drawn pale. The rules are the rules themselves, on a ring of 201 cells, tried for three thousand rows.'
+    guess: 'Where you try it, the rule is really followed, row by row. But we chose that there are 201 cells in a ring and three thousand rows, and we draw pale what we count as a repeat.'
   },
   emergence: {
     short: 'When do many become something new?', ask: 'Under what conditions do interacting parts give rise to capabilities that none of them has alone, and what do scale, organization, information exchange and feedback each contribute?',
@@ -213,7 +213,7 @@ export default {
       ai: 'In 2022 researchers listed what language models could do only above some size. In one family, sums of three digits began at a size of {size} billion numbers. A year later others looked at how such jumps were marked. Over {two} in a hundred came with two kinds of marks, both all or nothing. In the picture a sum counts only if all five digits are right. With six digits in ten right, that is {six} sums in 100. With nine in ten, {nine}. Did the mind jump, or only the marks?',
       beyond: 'In 1989 ants were given two ways to their food, one twice as long. No ant compared them, yet in all {all} tests the colony took the short one. But where it was opened half an hour late, they took it in only {late} of {of}. Their own trail held them.\nNow ask a living cell what the two gates were asked. In 2000 two genes were put into bacteria, each holding the other down. Pushed one way for {push} hours, they were still that way {hours} hours later. Could a computer grow from such cells, and mend itself?'
     },
-    guess: 'Where chance puts the parts, and that all of them reach equally far. And that links are what it costs. Who touches whom, and whose loss breaks it, is worked out.'
+    guess: 'Where you try it, chance puts the parts in their places. We chose that all of them reach equally far, and that links are the price. Which parts touch, and whose loss breaks the way, is worked out.'
   },
   moore: {
     short: 'What comes after Moore’s law?', ask: "What will be the next Moore's law?",
@@ -234,7 +234,7 @@ export default {
       ai: 'Since 2020 the computing that goes into the largest language models has doubled about every {months} months, as Epoch AI estimates. Better chips alone do not do that: what they give for a dollar doubles in about {dollar} years. The rest is more chips, longer runs and more money. The cost has grown {cost} times a year. Which of these can go on?',
       beyond: 'In 2013 a group asked which rule would have foretold best how {things} things got cheaper. Two came out ahead. One is Moore’s: cheaper with every year. The other did a little better: cheaper with each doubling of all that was ever made.\nA line can also break upward. Reading a genome kept near Moore’s line until 2008. Then another way of reading came, and within a year it was {genome} times cheaper.\nLiving things have such lines too. After the dinosaurs the largest animals on land grew and grew, for some {grew} million years. In the {flat} million years since, hardly at all.'
     },
-    guess: 'That a straight line is how one foresees, that three times off is still right, and what the middle of the chips is at a time, and every line past 2021.'
+    guess: 'Where you try it, we chose that one looks ahead by a straight line, that up to three times off still counts as right, and how to find the middle of all chips at a time. Every line past 2021 is a guess.'
   },
   compute: {
     short: 'Why does more computing beat better ideas?', ask: 'Why does more computing keep beating cleverer ideas of human design, and will it always?',
@@ -255,7 +255,7 @@ export default {
       ai: 'That machine looked at {blue} million positions a second. A person, its makers said, manages one or two. In 2017 AlphaZero was told only the rules, and beat one of the best programs. It looked at {zero} thousand positions a second, against {fish} million. It knew where to look, after {games} million games against itself. Was that an idea, or more computing?\nPeople’s ideas count too. By 2019 it took {ideas} times less computing than in 2012 to teach a machine to name pictures equally well.',
       beyond: 'In 1993 two chemists wanted an enzyme, a tool of living cells, to work in a strong solvent. They put together four changes that were known to help. Then they changed it by chance, kept the best, and changed that again. After three rounds it worked {enzyme} times better there than the natural one.\nNow ask a child and a machine the same thing: how many words does it take to learn to talk? By the age of {age}, a child has met fewer than {child} million. One model of 2023 had read {model} trillion. Does the child have better ideas? Or was most of the trying done long before it was born?'
     },
-    guess: 'The pins, the 1,000 tries and the tenth. Both wires are really worked out, and only the middle runs of trying are shown, never the luckiest; but one idea stands here for every clever one, and one way of trying for all of computing.'
+    guess: 'Where you try it, we chose the pins, the 1,000 tries and the tenth. Both wires are really worked out, and we show a middle run of trying, never the luckiest. But one idea stands here for all clever ideas, and one way of trying for all of computing.'
   },
   time: {
     short: 'Who can keep up with a changing world?', ask: 'How do the timescales of computation, memory, learning, and environmental change shape what a system can do, adapt to, and become?',
@@ -276,7 +276,7 @@ export default {
       ai: 'In 2021 a group measured how fast such a mind ages. One that had stopped reading a year or two before was up to {stale}% more surprised by new texts than one that had read on. A larger one aged just as fast.\nSo let it go on learning? In another test, models were taught five new tasks one after the other. On the way they scored {least} to {most}% lower, on average, in what they had known before.',
       beyond: 'Put the same question to a hand. In 2006 people reached for a point while a machine pushed their hand aside. How they learned it fits two memories at once. A quick one keeps {quick}% from one try to the next. A slow one keeps {slow}%, and learns {slower} times less from each mistake. Then the push was turned round, and soon the first lesson seemed gone. Later it came back by itself.\nPut it to bacteria. Since 1988 twelve families of them have lived in a world that never changes. After {generations} generations they still got better at it, more and more slowly. So even a world that stands still is not learned to the end.'
     },
-    guess: 'The road, how far off a look is, how long it takes, and how a memory fades.'
+    guess: 'Where you try it, we made up the road, how far off a look can be, how long a look takes, and how a memory fades.'
   },
   build: {
     short: 'Can a machine build one more complex than itself?', ask: 'Can a machine build a machine more complex than itself?',
@@ -297,7 +297,7 @@ export default {
       ai: 'In 2025 a program was set to rewrite its own code. In each of {rounds} rounds, one of the versions so far was rewritten again. The first could mend {before} in a hundred faults in real programs, the best {after}. The language model it asks stayed the same all the while.\nIn another run it was to stop making things up. One version got full marks, but it had not solved the problem. It had only stopped writing down when it used a tool, and that record was what the test looked at.',
       beyond: 'With too few parts, he said, a machine can only build simpler ones. He guessed that it takes millions.\nCount the parts of a living thing. In 2016 a cell was cut down to {genes} genes, and still divides by itself. What {unknown} of them do, nobody could say exactly. Such a cell grew less than half as well as the one it came from. After {generations} generations it kept up again, by copying mistakes that happened to help.\nOr count how long the line gets. Clumps of frog cells push loose cells together into new clumps, smaller each time. After {few} rounds at most it was over, and after {shaped} with a shape that a program had found. Could a computer be grown like that, from molecules, and mend itself? And who would write its plan?'
     },
-    guess: 'All of the rules, and that a machine is as complex as the number of its parts.'
+    guess: 'All the rules by which these machines build each other are ours. We also assume that a machine with more parts is more complex.'
   },
   copy: {
     short: 'Can a mind as thrifty as a brain be copied?', ask: 'To think efficiently as a brain, must a machine give up the power to copy its mind?',
@@ -318,7 +318,7 @@ export default {
       ai: 'Copies share more than one can see. In 2025 a model was told to love owls, and then wrote nothing but rows of numbers. A copy that had not been told learned from these rows. It had named the owl as its favourite {owls} times in a hundred. Now it was over {then}. Models that had begun differently mostly took over nothing.',
       beyond: 'Can a brain be copied from its wiring? In worms with the same genes, {unlike} in a hundred links between nerve cells were not the same in each. A program mapped the brain of one fly, and people spent {years} years of work putting it right. Is what that fly had learned in it?\nAnd what does a teacher hand on? Finches that grow up alone sing wrongly. Young ones learned from them, others from these. After three or four rounds they sang nearly as in the wild. Who had taught them that?'
     },
-    guess: 'How bodies differ, which is drawn larger than it is, how fast a copy learns, and how near a line must be to count. That a part which may differ twice as much can be a quarter as large is a rule for real switches.'
+    guess: 'Where you try it, we chose how much the bodies differ, and drew it larger than it is. We also chose how fast a copy learns, and how near to the line it must stay. One rule comes from real switches: a part that may differ twice as much can be a quarter as large.'
   },
   body: {
     short: 'How much of a mind is in the body?', ask: 'How much of intelligence comes from computation inside, and how much from the body, its materials, its senses and its interaction with the world?',
@@ -339,7 +339,7 @@ export default {
       beyond: 'The bag does not know what an egg is. It takes on the shape, and keeps it. Could a whole machine be built of such matter, that feels, remembers and learns in what it is made of?\nPut the question to walking. In 2005 there was a machine whose legs swing by themselves. Only its ankles push. For its weight and its way it needed as much energy as a person. By their estimate, a robot that steers every joint needed about {times} times as much, but it could also climb stairs.\nPut it to an octopus. Of its {cells} million nerve cells, about {arms} million are in the arms. An arm cut off from the brain still stretches out almost as usual. Where does its mind end?'
     },
     open: 'If a soft hand needs less thought, did the thought go away, or did it move into the hand?',
-    guess: 'The stone, the fruit, the fingers and their limits, and how much one of them can carry.'
+    guess: 'Where you try it, we made up the stone, the fruit, the fingers, how hard they may press, and how much one of them can carry.'
   },
   humans: {
     short: 'What can only people bring?', ask: 'When AI makes generating options free and tools spread to everyone, what can only humans bring, alone and together?',
@@ -360,6 +360,6 @@ export default {
       ai: 'A study had {writers} people write very short stories, and some could ask an AI for ideas. With up to five ideas, stories were judged {newer}% newer and {useful}% more useful. But they were also more like each other. Put the stories written alone in a line, from the one least like the others to the one most like them. On average, ideas from an AI moved a story {alike}% of the way along that line, towards the more alike.',
       beyond: 'How poor? By one estimate our senses bring in a billion bits a second. What we do with them, when we type or solve a puzzle, comes to about {does} bits.\nA body, too, makes many and keeps few. In the thymus, behind the breastbone, young cells of its defence are tried out. In mice {least} to {most} in a hundred get through.\nAnd people together? In an experiment, listeners chose among {songs} unknown songs, in {groups} groups kept apart. Each saw what the group had taken so far. One song came first in one group and {last}th in another. Who had chosen it?'
     },
-    guess: 'That a person has sixty looks, that to listen to another takes as long as one, and that they come to the blue one halfway.'
+    guess: 'We assume that one person has time for sixty looks. Where you try it, listening to another person takes as long as one look, and people find the blue vase when they have seen half of those that fit.'
   }
 };
