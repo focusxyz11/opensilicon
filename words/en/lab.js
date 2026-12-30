@@ -490,7 +490,7 @@ export default {
   },
   find: { open: 'Find', placeholder: 'Find a place, a part, a question', none: 'Nothing here by that name yet.' },
   numbers: {
-    fold: '{n} times', twice: 'twice',
+    fold: '{n} times', foldTwo: 'twice',
     same: 'nothing has changed yet',
     trillion: '{n} trillion',
     none: 'none',
