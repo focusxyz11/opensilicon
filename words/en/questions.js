@@ -86,7 +86,7 @@ export default {
       ai: 'How far off may a sum be? In a simulation, with every sum {nine} thousandths off, a mind kept nine tenths of what it could do. With {sound} thousandths, hardly an answer was right. Yet not one of them was gibberish.',
       beyond: 'From {from} to {to}, the tide tables of the United States came from a machine like the one that this page begins with. It added {waves} waves on a chain.\nMatter does not always find the best answer, though. One scientist dipped glass plates with pegs between them into soapy water. The film should span the pegs by the shortest net. With three or four pegs it usually did, though not always. With more it was less sure.\nA living cell builds its proteins in a jostling crowd. In a bacterium about one link in {link} is wrong. When the builders are more exact than usual, the bacterium grows more slowly. How good is good enough, and who decides it in a cell?'
     },
-    guess: 'The eight-bit sum, that both ways feel the same shaking, and how much of it the currents may have in common.'
+    guess: 'We gave the sum eight bits, and let the same shaking act on both ways. How much of it the currents share on your second visit is ours too. The 48 tries stand for very many.'
   },
   geometry: {
     short: 'Can parts be close, and stay cool?', ask: 'Is the ceiling of intelligence fundamentally a geometry problem: packing parts close to communicate, while spreading them apart to stay cool?',
