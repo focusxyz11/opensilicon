@@ -7,7 +7,7 @@ import { runEngine } from '../engines/contract.js';
 import wait from '../engines/wait.js';
 import cast, { CHIPS, dayOf, LATE, LATER, LONGEST, newerAt } from '../engines/cast.js';
 import { MACHINES } from '../machines/index.js';
-import { INK, AMBER, WOOD, ss, boxes } from './tools.js';
+import { INK, AMBER, WOOD, ss, boxes, named } from './tools.js';
 
 /* one answer at a time. Nobody knows more than two digits of any of it */
 const two = x => Number(x.toPrecision(2)), law = id => { const { words, waits, idle, share } = runEngine(wait, { answers: 1, machine: MACHINES.findIndex(m => m.id === id) }).values; return { words: two(words), waits, idle, chips: share }; };
@@ -36,7 +36,7 @@ function sea(h, end = 0) {
 /* one casting: the chips of one mind, side by side */
 const SIDE = 9.4, casting = (h, b, i, y, col, big = 1) => { for (let k = 0; k < CHIPS; k++) b.put(i * CHIPS + k, [(k % 2 - 0.5) * (SIDE + 0.5), y + STEP * 0.46, (Math.floor(k / 2) - 0.5) * (SIDE + 0.5)], [SIDE * big, STEP * 0.92 * big, SIDE * big], null, h.blend(col, col, 0)); };
 
-export default {
+export default named('fluid', -8, {
   works, to,
   look: { field: ['#1f5f63', '#3b8285'], dark: true, zoom: 1, tilt: 0.2, turn: TURN, key: 2.2, show: 0.5 },
   /* what it was on the first day */
@@ -52,4 +52,4 @@ export default {
   beyond: h => { const water = sea(h, 1), b = boxes(h, h.group(), 2 + 6 * 4); return u => {
     const y = water(u); let c = 0; b.put(c++, [0, y + 0.5, 0], [25, 1.6, 21], null, '#cfcabc'); b.put(c++, [0, y + 2.3, 0], [9, 2, 15], null, AMBER);
     for (let i = 0; i < 6; i++) for (let k = 0; k < 4; k++) b.put(c++, [(i < 3 ? -1 : 1) * 8.9, y + 1.75 + k * 0.95, (i % 3 - 1) * 6.4], [5, 0.8, 5.2], null, WOOD); b.done(); }; }
-};
+});
