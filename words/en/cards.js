@@ -82,7 +82,7 @@ export default {
   },
   fluid: {
     do: 'Make more of it soft', low: 'The dark part is hard. It was made for cubes. Later the work comes as balls, and red is what it cannot take.', mid: 'The gold part is soft. It takes any shape, and needs far more energy.', high: 'Now nearly all of it is soft. It takes almost every piece of work. Is that worth the energy?',
-    chip: 'Dark is fixed, gold can be set again', ai: 'The work has moved on', beyond: 'A foal, and a child',
+    chip: 'Dark is fixed, gold can be set again', ai: 'The work has moved on', beyond: 'A foal, and a child', kinds: ['sort', 'speak', 'look', 'read', 'other'],
     does: { chip: 'Leave more of it open', ai: 'Leave more of it open', beyond: 'Let them grow up' },
     reads: { done: 'as much done', energy: 'the energy', room: 'the room', power: 'the power', fits: 'as much of the work' }, against: { hand: 'against a hard one', chip: 'against fixed wires', ai: 'against one cast for 2016' }, guess: 'The board is a model of ours. It is built once, each row is two years of work, and how fast the work changes is our guess. In the chip, nine pieces of work are alike and are left open one by one. What an average circuit then takes was measured. Nobody made a chip that is cast for the work of 2016, but the shares of that work are real. For the machines, we guess that new chips are cast for every better mind. We also guess what a chip costs, and which better minds are still to come.',
     sides: {

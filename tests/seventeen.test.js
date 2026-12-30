@@ -25,6 +25,7 @@ import { LIGHT } from '../engines/rebound.js';
 import scribe from '../engines/scribe.js';
 import wafer from '../engines/wafer.js';
 import { DEEP, LONG, NUMBERS } from '../engines/rounded.js';
+import { ENGLISH } from '../words/index.js';
 import fluid, { asInput as built, idleOf, WORLDS } from '../engines/fluid.js';
 import loosen, { WORK } from '../engines/loosen.js';
 import sums, { asInput as asStreams } from '../engines/sums.js';
@@ -220,6 +221,7 @@ test('Fluid: the looser, the more work is done and the more energy it takes; wha
 });
 
 test('Emergence: nobody flocks alone, one neighbour more and most do; a loop holds only where both hear each other well; digits grow evenly while whole sums jump; and each is seen as it is counted', () => {
+  assert.equal(ENGLISH.cards.fluid.kinds.length, WORK.length, 'each pile has its name');
   const { works, hand, chip, ai } = CARDS.emergence, at = [0, 0.25, 0.5, 0.75, 1], speed = sees => runEngine(flock, { sees }).values.speed;
   assert.deepEqual([works.hand(0), works.chip(0), works.ai(0)], [{ speed: 1 }, { left: 1 }, { digits: 1, sums: 1 }]); assert.ok(speed(0) < 0.1 && speed(3) < 0.5 && speed(4) > 0.7 && speed(7) > 0.85); for (let k = 1; k <= SEES; k++) assert.ok(speed(k) > speed(k - 1), `${k} neighbours`);
   assert.ok(works.hand(0.29).speed * speed(0) < 0.35 && works.hand(0.78).speed * speed(0) > 0.85, 'as the words beside it say');
