@@ -2,7 +2,7 @@
    both are seen whole on every page. Sums only, tested in node; what is drawn is in places/package/index.js. A camera is
    { span, center, tilt, turn, aside }, as kit/stage.js takes it; a page { size, unit: how many pixels a span is, taken: where its words stand, [x0, y0, x1, y1] each } */
 
-import { CHIP, NEAR, STACK, PLACES } from '../package/size.js';
+import { CHIP, NEAR, STACK, PLACES, TOP } from '../package/size.js';
 
 const MM = 1e6, mix = (a, b, t) => a + (b - a) * t;
 export const UP = 8 * MM, FAR = 42 * MM;   // drawn: how high a stack is lifted off, and how far from the middle a hand can take it
@@ -14,13 +14,25 @@ export function under({ i, from, start, o, d }, high) {
   return t > 0 ? [to(0, p.x), to(1, p.z)] : null;
 }
 
+/* where the camera stands, and how far off (kit/stage.js, setCamera) */
+function stood({ span, center, tilt, turn }, W, H) {
+  const cu = Math.cos(turn), su = Math.sin(turn), ct = Math.cos(tilt), st = Math.sin(tilt), far = 2.43 * Math.max(1, 1.45 * H / W) * span;
+  return { cu, su, ct, st, far, cam: [center[0] + far * ct * su, center[1] + far * st, center[2] + far * ct * cu] };
+}
+/* how much of a name that points at [x, z], with its line going back from there, a stack at [a, b] covers for the eye, lifted by `high`: 0 to 1 */
+const LINE = 3.8 * MM;
+export function covers([x, z], [a, b], high, eye, page) {
+  if (high < 0.02) return 0;
+  const S = STACK.side / 2, { cam } = stood(eye, ...(page?.size ?? [16, 10])), k = (cam[1] - TOP) / (cam[1] - TOP - high * UP), p = cam[0] + (a - cam[0]) * k, q = cam[2] + (b - cam[2]) * k, beside = Math.max(Math.abs(p - x) - S - MM, z - LINE - q - S, q - S - z) / MM;
+  return Math.max(0, Math.min(1, (0.5 - beside) / 1.5));
+}
+
 /* where a stack that is off rests: where the hand let go of it, at [x, z]. Only if it hides the chip or a stack that stands there, lies
    on another that is off, or reaches over the words or the edge of the page does it go, and then to the nearest free spot, off any empty
-   place too. On the blank it may lie. at: { stands, empty, others }, middles of places and of stacks that are off; eye: the camera */
+   place too. The blank is kept in sight as they are: a name points at it, and nobody should take a stack for it. at: { stands, empty, others }, middles of places and of stacks that are off; eye: the camera */
 const LEAN = 1.5 * MM;   // so much of it may reach over something
 export function restAt([x, z], { stands = [], empty = [], others = [] }, eye, page) {
-  const S = STACK.side / 2, cu = Math.cos(eye.turn), su = Math.sin(eye.turn), ct = Math.cos(eye.tilt), st = Math.sin(eye.tilt), [W, H] = page?.size ?? [16, 10], far = 2.43 * Math.max(1, 1.45 * H / W) * eye.span;   // how far off the camera stands (kit/stage.js, setCamera)
-  const cam = [eye.center[0] + far * ct * su, eye.center[1] + far * st, eye.center[2] + far * ct * cu], k = cam[1] / (cam[1] - UP), under = (v, c) => c + (v - c) * k;   // which spot a raised one covers, for the eye
+  const S = STACK.side / 2, [W, H] = page?.size ?? [16, 10], { cu, su, ct, st, far, cam } = stood(eye, W, H), k = cam[1] / (cam[1] - UP), under = (v, c) => c + (v - c) * k;   // which spot a raised one covers, for the eye
   const over = (a, b, [p, q], w = S, d = S) => Math.abs(a - p) < S + w - LEAN && Math.abs(b - q) < S + d - LEAN;
   const lies = (a, b, on) => { const g = [under(a, cam[0]), under(b, cam[2])]; return over(...g, [0, 0], CHIP.wide / 2, CHIP.deep / 2) || on.some(p => over(...g, p)) || others.some(p => over(a, b, p)); };
   const seen = (a, b) => {
@@ -41,7 +53,7 @@ export function restAt([x, z], { stands = [], empty = [], others = [] }, eye, pa
 
 /* the same as steps from its place, for stack i that was let go at `to`; off, laid: which are off, and where each of them rests */
 export function restOf(i, to, off, laid, eye, page) {
-  const p = PLACES[i], mids = (on, by = () => [0, 0]) => PLACES.flatMap((q, k) => (on(k, q) ? [[q.x + by(k)[0], q.z + by(k)[1]]] : [])), [x, z] = restAt([p.x + to[0], p.z + to[1]], { stands: mids((k, q) => !off[k] && !q.blank), empty: mids((k, q) => off[k] && !q.blank), others: mids(k => k !== i && off[k] && laid[k], k => laid[k]) }, eye, page);
+  const p = PLACES[i], mids = (on, by = () => [0, 0]) => PLACES.flatMap((q, k) => (on(k, q) ? [[q.x + by(k)[0], q.z + by(k)[1]]] : [])), [x, z] = restAt([p.x + to[0], p.z + to[1]], { stands: mids(k => !off[k]), empty: mids((k, q) => off[k] && !q.blank), others: mids(k => k !== i && off[k] && laid[k], k => laid[k]) }, eye, page);
   return [x - p.x, z - p.z];
 }
 
