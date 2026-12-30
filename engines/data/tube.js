@@ -1,6 +1,6 @@
 /* Ten written figures shown to a mind in a tube, and how bright its two lamps were: Song and Qian, Nature 2025, figure 4e. knows: of all it knows of a six and of a seven, how
    much each picture meets, added up here from the weights and pictures they give. lit: the lamp for a six and for a seven after 2, 8 and 23.3 hours, of 1; read from their raw
-   measurements, with their dark tube as 0 and their brightest as 1. The first is a tube that was asked nothing. The ten stood in ten small tubes, heated none to nine times before.
+   measurements, with a tube that was asked nothing, at its start, as 0, and one whose lamps were all lit by hand as 1. The first is a tube that was asked nothing. The ten stood in ten small tubes, heated none to nine times before.
    Their data: https://data.caltech.edu/records/q9350-kvd05 */
 export const LOOKED = [2, 8, 23.3];
 export const SHOWN = [

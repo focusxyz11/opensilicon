@@ -2,26 +2,27 @@
    of its own kind. A strand that fits opens a small folded piece, which lets another strand go; that is the sum of what goes in. The sums of the two things it knows then take each
    other away, one for one, until only the larger is left, and that one lights its lamp.
 
-   It fails as no machine before it: an answer uses it up. Every piece was folded shut so that it holds on to something it would rather have let go. Asked, it lets go, and stays so.
-   Ask again, and the lamp of before still shines, and soon both do. Left alone, it runs down too, for now and then a piece opens by itself. Hot water unfolds everything, and as it cools it
-   folds shut again: that charges it, some hundred times, for heat breaks the strands.
+   It fails as no machine before it: an answer uses it up. Every piece is like a mousetrap that was set: once it has sprung, it stays sprung. Ask again, and the lamp of before still
+   shines, and soon both do. Left alone, it runs down too, for now and then a piece springs by itself. In hot water everything unfolds, and as it cools the pieces fold shut again. So
+   heat sets it anew, but not for ever: each time it breaks some of the strands.
 
-   What each part does, and how fast, is taken from the makers' own model: engines/data/facts.js, a-mind-in-a-tube. They follow 720 kinds of part; here every dot is as strong as the
-   next, so that a few stand for all, and the answers come out within two hundredths of theirs. Against what was measured: engines/data/tube.js, tests/tube.test.js. Ours, and so guesses:
-   - that nine lamps in ten can light;
-   - that a dot asked about again gives nothing more, and that a second question goes in while the first still lies there;
-   - that wear goes evenly with the time in the heat: worked back from how far a single part, and not this net, was worn after 200, 500 and 1,000 minutes. At 500 that is rather too kind;
+   What each part does, and how fast, is taken from the makers' own model: engines/data/facts.js, strands-that-swap. There every dot has its own strength, 720 kinds of part in all. Here
+   each dot is as strong as the next, so that a few stand for all; the lamps come out within two hundredths of the long sum, which we worked out too. Against what was measured:
+   engines/data/tube.js, tests/tube.test.js. Ours, and so guesses:
+   - that each figure has its strands for itself, though the two share five of their dots;
+   - that a second picture goes in while the first still lies there, and only those of its dots count that the first did not have;
+   - that wear goes evenly with the time in the heat: worked back from a single part, and not this net, after 200, 500 and 1,000 minutes. At 500 that is rather too kind;
    - when an answer can be read (READS). */
 
 import { figure } from './data/facts.js';
 
 const F = k => figure('a-mind-in-a-tube', k).value, K = k => figure('strands-that-swap', k).value;
-export const DOTS = F('each'), LASTS = F('lasts'), HEAT = F('heat'), SEEN = 0.9, READS = { bright: 0.4, dark: 0.3 };
+export const DOTS = F('each'), LASTS = F('lasts'), HEAT = F('heat'), SEEN = F('seen') / 100, READS = { bright: 0.4, dark: 0.3 };
 const UNIT = F('unit') * 1e-9;   // moles in a litre: all amounts below are in it
 const TOUCH = K('touch') * UNIT, BACK = K('back') * UNIT, SLIPS = K('slips') * UNIT, HOLDS = K('holds'), TIGHT = K('letsGo'), LOOSE = K('letsGoSoon');   // a second
 const LITTLE = 1 / DOTS, KNOWS = ['six', 'seven'];
 
-/* most sticky ends are held for a moment by something that only half fits. What is left of them to work with: beside free strands, beside folded pieces, beside both */
+/* most sticky ends are held at any moment by something that only half fits. How many of them are free: of those a loose strand can hold, of those a folded piece can, of those either can */
 const stuck = TOUCH / TIGHT, strands = K('strands'), pieces = K('pieces'), ends = K('ends');
 let loose = strands; for (let i = 0; i < 60; i++) loose = strands / (1 + stuck * ends / (1 + stuck * loose));
 const A = 1 / (1 + stuck * loose), B = 1 / (1 + stuck * pieces), AB = 1 / (1 + stuck * (loose + pieces));
@@ -86,17 +87,17 @@ export function after(tube, hours, near = 2e-3) {
   return out;
 }
 
-/* a question goes in: of what it knows of each, how much this picture meets that was not asked about before */
+/* a picture goes in. meets: of all it knows of each figure, how much this picture has that none before it had */
 export function ask(tube, meets) {
   const groups = [];
   for (const g of tube.groups) { const all = tube.groups.filter(o => o.k === g.k && !o.asked).reduce((s, o) => s + o.share, 0), part = g.asked ? 0 : Math.min(1, meets[KNOWS.indexOf(g.k)] / (all || 1)); if (part > 0) groups.push({ ...g, share: g.share * part, asked: true, has: { ...g.has, dot: LITTLE } }); if (part < 1) groups.push({ ...g, share: g.share * (1 - part) }); }
   return { has: tube.has, groups };
 }
 export const lamps = tube => KNOWS.map(k => SEEN * (tube.has[`lit ${k}`] ?? 0));   // of 1, how bright each is
-/* and it is heated, so often. Not all of it folds again; and the longer it was hot, the more like each other its two lamps become */
+/* and it is heated, so often. Not all of it folds again; and the longer it was hot, the less its lamps go by what was asked, until all shine alike */
 export const recharged = () => charged({ takes: F('takesAgain') / 100, sums: F('sumsAgain') / 100 });
 export const worn = (rounds, minutes = HEAT) => Math.min(1, rounds * minutes / LASTS);
-const blur = ([a, b], w) => { const m = (a + b) / 2; return [a + (m - a) * w, b + (m - b) * w]; };
+const ALIKE = F('rose') / (F('rose') + F('fell')), wear = (lit, w) => lit.map(v => v + (ALIKE - v) * w);   // how bright they shine in the end: where the bright one that fell and the dark one that rose would meet
 
 /* what it takes: J to heat the water once, and how many times the same answer is given at once */
 export const LITRES = F('drop') * 1e-6, WARMING = LITRES * 1000 * 4.18 * (F('hot') - F('cool')), COPIES = UNIT * LITRES * 6.022e23;
@@ -107,18 +108,19 @@ export default {
   source: 'Song and Qian, Nature 2025: their model and what they measured (facts.js, a-mind-in-a-tube and strands-that-swap; engines/data/tube.js)',
   inputs: {
     six: { unit: 'of all it knows of a six, how much this picture meets', range: [0, 1], default: 0.61 }, seven: { unit: 'of all it knows of a seven', range: [0, 1], default: 0.37 }, hours: { unit: 'h until one looks', range: [0.25, 48], default: 8 },
-    thenSix: { unit: 'the same of a second picture, that goes in unheated; both 0 is none', range: [0, 1], default: 0 }, thenSeven: { unit: 'and for a seven', range: [0, 1], default: 0 },
+    thenSix: { unit: 'of all it knows of a six, what a second picture has that the first had not; it goes in without heat, and both 0 is none', range: [0, 1], default: 0 }, thenSeven: { unit: 'and for a seven', range: [0, 1], default: 0 },
     rounds: { unit: 'times it was charged by heat before', range: [0, 400], default: 0 }
   },
   outputs: { litSix: { unit: 'of 1, how bright the lamp for a six is', kind: 'modeled' }, litSeven: { unit: 'of 1, the lamp for a seven', kind: 'modeled' }, worn: { unit: '% of what tells the lamps apart, lost to heat', kind: 'modeled' } },
   run({ six, seven, hours, thenSix, thenSeven, rounds }) {
     const again = thenSix + thenSeven > 0; let tube = after(ask(rounds ? recharged() : charged(), [six, seven]), [hours])[0];
     if (again) tube = after(ask(tube, [thenSix, thenSeven].map((v, i) => Math.min(v, 1 - [six, seven][i]))), [hours])[0];
-    const w = worn(rounds), lit = blur(lamps(tube), w), wants = (again ? thenSix - thenSeven : six - seven) >= 0 ? 0 : 1, bright = lit[wants], other = lit[1 - wants], both = bright >= READS.bright && other > READS.dark, right = six + seven > 0 && bright >= READS.bright && other <= READS.dark;
+    const w = worn(rounds), lit = wear(lamps(tube), w), more = again ? thenSix - thenSeven : six - seven, asked = again || six + seven > 0, alike = Math.abs(more) < 0.01, wants = more >= 0 ? 0 : 1, bright = lit[wants], other = lit[1 - wants], right = asked && !alike && bright >= READS.bright && other <= READS.dark;
     return {
       values: { litSix: lit[0], litSeven: lit[1], worn: 100 * w }, tube,
-      verdict: six + seven + thenSix + thenSeven === 0 ? (Math.max(...lit) > READS.dark ? 'Nobody asked, and its lamps light by themselves.' : 'Nobody asked, and it is dark.') : right ? `It says ${wants ? 'seven' : 'six'}.` : both ? 'Both lamps shine: nobody can tell.' : other > bright ? 'The wrong lamp shines.' : 'It is still too dark to tell.',
-      tradeoffs: ['Every answer uses it up, and only heat charges it again.', 'The longer one waits, the brighter the lamp, and the brighter the wrong one too.', 'It gives the same answer millions of millions of times at once, and never two answers.'],
+      verdict: !asked ? (Math.max(...lit) > READS.dark ? 'Nobody asked, and its lamps light by themselves.' : 'Nobody asked, and it is dark.') : alike ? 'The picture is as much a six as a seven.'
+        : right ? `It says ${wants ? 'seven' : 'six'}.` : Math.max(...lit) < READS.bright ? 'It is still too dark to tell.' : Math.min(...lit) > READS.dark ? 'Both lamps shine: nobody can tell.' : 'The wrong lamp shines.',
+      tradeoffs: ['Every answer uses it up, and only heat charges it again.', 'The longer one waits, the brighter the lamp, and the brighter the wrong one too.', 'It gives the same answer ten million million times at once, and never two answers.'],
       passes: right
     };
   }

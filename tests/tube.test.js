@@ -39,8 +39,15 @@ test('an answer uses it up: asked something else, the lamp of before goes on shi
 test('heat wears it out: hardly after ten times, much after a hundred, and at the end the two lamps are one', () => {
   assert.ok(worn(10) <= 0.05 && worn(100) >= 0.5 && worn(1000) === 1); assert.ok(judge(tube, { rounds: 10 }).passes);
   const apart = rounds => { const { litSix, litSeven } = judge(tube, { rounds }).values; return litSix - litSeven; }; assert.ok(apart(0) > apart(50) && apart(50) > apart(150)); near(apart(400), 0, 1e-9, 'worn out'); assert.ok(!judge(tube, { rounds: 400 }).passes);
+  const idle = rounds => judge(tube, { six: 0, seven: 0, rounds }).values.litSix; assert.ok(idle(100) > idle(10) + 0.2 && idle(400) > 0.5, 'and a worn one shines though nobody asked');
   /* a single part that was heated 40 times for 5 minutes, or 100 times for 2: about a tenth less with an answer, and a tenth more without one */
   near(worn(100, 2), 0.2, 0.02, 'as measured');
+});
+
+test('what it says goes with its lamps', () => {
+  const says = input => judge(tube, input), dark = says({ six: 0.02, seven: 0.01, hours: 0.25 }); assert.ok(!dark.passes); assert.match(dark.verdict, /too dark/); assert.match(says({ six: 0.5, seven: 0.5 }).verdict, /as much a six/);
+  const second = says({ six: 0, seven: 0, thenSix: 0.7, thenSeven: 0 }); assert.ok(second.passes); assert.equal(second.verdict, 'It says six.'); assert.equal(says({ six: 0.1, seven: 0.6 }).verdict, 'It says seven.');
+  for (let i = 0; i < 60; i++) { const v = k => (i * k * 0.618) % 1, r = says({ six: v(1), seven: v(2), hours: 0.25 + 40 * v(3), ...(i % 2 && { thenSix: v(5), thenSeven: v(7) }), rounds: i % 3 ? 0 : 400 * v(11) }), all = [r.values.litSix, r.values.litSeven]; assert.ok(all.every(l => l > -0.01 && l <= 1)); if (/shine/.test(r.verdict)) assert.ok(Math.max(...all) >= READS.bright, r.verdict); }
 });
 
 test('one tube gives the same answer millions of millions of times at once, for the heat of a few drops of water', () => {
