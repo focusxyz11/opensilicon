@@ -14,6 +14,7 @@ export const HALF = [6, 7], CHIP = [-32.5, 0], PACK = [-47.4, -17.6, -13.4, 13.4
 /* Machine: a package of today for what is new with every word, and eight pieces that hold the mind and add. A word goes out to one of them, back to the big chip, out to the next: one thing at a time, and only where it is something works.
    The memory beside the big chip holds nothing but what the answers have said: as much of it is filled as they take */
 const GO = 1.5, ASKS = 0.8, THINKS = 1, TURN = 2 * GO + ASKS + THINKS;   // s: there, or back; in the piece; in the big chip
+const OPEN = pieceAt(7);   // the one that leads on: its name lies on nobody's way
 export function machine(stage, group, b) {
   const y = 0.8, low = y + 0.5, HIGH = 4.2, on = y + 0.9, side = 3.3, deep = 3.6, LEVELS = 8, bodyOf = i => { const [x, z] = pieceAt(i); return [x - HALF[0], x + HALF[0], low, low + HIGH, z - HALF[1], z + HALF[1]]; };
   b.add('board', -48.6, 48.6, 0, y, -20.4, 20.4); b.add('dark', PACK[0], PACK[1], y, on, PACK[2], PACK[3]); b.add('silicon', PACK[0] + 1, PACK[1] - 1, on, on + 0.3, PACK[2] + 0.9, PACK[3] - 0.9);
@@ -23,7 +24,7 @@ export function machine(stage, group, b) {
   const each = 0.62, foot = on + 0.7, room = STACKS.flatMap(([x, z]) => { b.add('contact', x - side - 0.2, x + side + 0.2, on + 0.3, foot, z - deep - 0.2, z + deep + 0.2); return list(LEVELS, k => [x - side, x + side, foot + (LEVELS - 1 - k) * each, foot + (LEVELS - 1 - k + 0.78) * each, z - deep, z + deep]); }); room.forEach(q => b.add('spacer', ...q)); const full = room.map(() => b.add('memory'));
   const lidOf = (q, at) => [q[0] + 1.3, q[1] - 1.3, at, at + 0.5, q[4] + 1.3, q[5] - 1.3], pieces = list(CHIPS, i => { const q = bodyOf(i); b.add('dark', q[0] - 0.4, q[1] + 0.4, y, low, q[4] - 0.4, q[5] + 0.4); return { floors: list(FLOORS, k => b.add('memory', ...floorOf(q, k))), lid: b.add('wait', ...lidOf(q, q[3])), lit: 0 }; });
   b.done();
-  const ball = createBalls(stage, group, 1, 'moves'), ways = list(CHIPS, i => { const [x, z] = pieceAt(i), h = y + 1.35; return wayOf([[CHIP[0] + HALF[0] - 1, h, 0], [x, h, 0], [x, h, Math.sign(z) * (Math.abs(z) - HALF[1] + 1.4)]]); }), order = [4, 0, 5, 1, 6, 2, 7, 3];
+  const ball = createBalls(stage, group, 1, 'moves'), /* over the copper, and so high that the pieces in front do not hide it */ ways = list(CHIPS, i => { const [x, z] = pieceAt(i), h = low + HIGH - 0.3, s = Math.sign(z); return wayOf([[CHIP[0] + 2, h, 0], [x, h, 0], [x, low + HIGH + 1.7, s * 4.6], [x, low + HIGH + 1.4, s * 8.4]]); }), order = [4, 0, 5, 1, 6, 2, 7, 3];
   let come = 1, asked = 0, lit = 0, said = -1, was = 1;
   return {
     update(t, { set: { answers = 1 } = {}, dt = 0, still } = {}) {
@@ -42,10 +43,10 @@ export function machine(stage, group, b) {
       { id: 'pieces', name: 'pieces', boxes: list(CHIPS, i => { const q = bodyOf(i); return [q[0] - 0.4, q[1] + 0.4, y, q[3] + 0.5, q[4] - 0.4, q[5] + 0.4]; }), at: [pieceAt(2)[0], low + HIGH + 0.5, pieceAt(2)[1] - 5] },
       { id: 'rest', name: 'rest', boxes: [[PACK[0], PACK[1], y, foot + LEVELS * each, PACK[2], PACK[3]]], at: [CHIP[0], on + 1.8, -5] },
       { id: 'said', name: 'said', boxes: STACKS.map(([x, z]) => [x - side - 0.2, x + side + 0.2, on + 0.3, foot + LEVELS * each, z - deep - 0.2, z + deep + 0.2]), at: [STACKS[0][0], on + 0.6, STACKS[0][1] + deep], down: true },
-      { id: 'way', name: 'way', boxes: [[PACK[1], pieceAt(3)[0] + 0.8, y, y + 2.4, -1.6, 1.6]], at: [-14.8, y + 0.3, 0] },
-      { id: 'piece', boxes: [[...[pieceAt(5)[0] - HALF[0] - 0.4, pieceAt(5)[0] + HALF[0] + 0.4], y, low + HIGH + 0.6, pieceAt(5)[1] - HALF[1] - 0.4, pieceAt(5)[1] + HALF[1] + 0.4]], at: [pieceAt(5)[0], low + HIGH + 0.5, pieceAt(5)[1]], door: true, down: true }
+      { id: 'way', name: 'way', boxes: [[PACK[1], pieceAt(3)[0] + 0.8, y, y + 0.6, -1.2, 1.2]], at: [-14.6, low + HIGH + 1.4, 0] },
+      { id: 'piece', boxes: [[OPEN[0] - HALF[0] - 0.4, OPEN[0] + HALF[0] + 0.4, y, low + HIGH + 0.6, OPEN[1] - HALF[1] - 0.4, OPEN[1] + HALF[1] + 0.4]], at: [OPEN[0], low + HIGH + 0.5, OPEN[1]], door: true, down: true }
     ],
-    door: { at: [pieceAt(5)[0], low + HIGH + 0.5, pieceAt(5)[1]], wide: 2 * HALF[0] }
+    door: { at: [OPEN[0], low + HIGH + 0.5, OPEN[1]], wide: 2 * HALF[0] }
   };
 }
 
