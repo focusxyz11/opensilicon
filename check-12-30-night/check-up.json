@@ -1,0 +1,761 @@
+{
+ "on": "2026-12-30T12:30:58.588Z",
+ "rows": [
+  {
+   "id": "whole/stack",
+   "words": 89,
+   "busy": 5.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "mind/stack",
+   "words": 84,
+   "busy": 2.5,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "mind/larger",
+   "words": 97,
+   "busy": 1.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "machine/stack",
+   "words": 76,
+   "busy": 3.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "machine/real",
+   "words": 77,
+   "busy": 4.2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "machine/cutaway",
+   "words": 89,
+   "busy": 2.2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "package/stack",
+   "words": 88,
+   "busy": 2.6,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "package/real",
+   "words": 86,
+   "busy": 3.8,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "package/cutaway",
+   "words": 91,
+   "busy": 4.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "chip/stack",
+   "words": 85,
+   "busy": 3.6,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "chip/real",
+   "words": 93,
+   "busy": 2.6,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "chip/cutaway",
+   "words": 98,
+   "busy": 2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "chip/larger",
+   "words": 100,
+   "busy": 2.4,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "chip/idea",
+   "words": 94,
+   "busy": 3.1,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "blocks/stack",
+   "words": 83,
+   "busy": 2.3,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "blocks/real",
+   "words": 88,
+   "busy": 1.1,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "blocks/larger",
+   "words": 99,
+   "busy": 4,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "blocks/idea",
+   "words": 96,
+   "busy": 2.8,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "topwires/real",
+   "words": 79,
+   "busy": 3.5,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "wiring/real",
+   "words": 74,
+   "busy": 4.3,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "lowwires/real",
+   "words": 81,
+   "busy": 4.5,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "gate/stack",
+   "words": 77,
+   "busy": 1.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "gate/real",
+   "words": 95,
+   "busy": 3.1,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "gate/cutaway",
+   "words": 98,
+   "busy": 2.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "gate/larger",
+   "words": 101,
+   "busy": 2.8,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "gate/idea",
+   "words": 95,
+   "busy": 1.5,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "switch/stack",
+   "words": 81,
+   "busy": 1.4,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "switch/real",
+   "words": 81,
+   "busy": 2,
+   "small": [],
+   "touch": [
+    "390: 44 nm, one to the next / Switch"
+   ],
+   "off": []
+  },
+  {
+   "id": "switch/cutaway",
+   "words": 93,
+   "busy": 2.4,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "switch/larger",
+   "words": 91,
+   "busy": 2.3,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "switch/idea",
+   "words": 87,
+   "busy": 1.2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "atom/stack",
+   "words": 77,
+   "busy": 2.4,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "atom/real",
+   "words": 90,
+   "busy": 2.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "atom/larger",
+   "words": 88,
+   "busy": 2.4,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "atom/idea",
+   "words": 86,
+   "busy": 2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "whole/stack~adds",
+   "words": 94,
+   "busy": 6,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "mind/stack~adds",
+   "words": 79,
+   "busy": 3.6,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "machine/stack~adds",
+   "words": 86,
+   "busy": 4.5,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "package/stack~adds",
+   "words": 89,
+   "busy": 4.3,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "chip/stack~adds",
+   "words": 83,
+   "busy": 3.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "blocks/stack~adds",
+   "words": 84,
+   "busy": 3.5,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "blocks/larger~adds",
+   "words": 92,
+   "busy": 3.1,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "gate/stack~adds",
+   "words": 73,
+   "busy": 2.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "switch/stack~adds",
+   "words": 81,
+   "busy": 1.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "switch/cutaway~adds",
+   "words": 92,
+   "busy": 1.6,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "atom/stack~adds",
+   "words": 69,
+   "busy": 3.1,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "whole/stack~beneath",
+   "words": 93,
+   "busy": 6.4,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "mind/stack~beneath",
+   "words": 77,
+   "busy": 3.4,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "machine/stack~beneath",
+   "words": 72,
+   "busy": 4.5,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "package/stack~beneath",
+   "words": 95,
+   "busy": 4.2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "chip/stack~beneath",
+   "words": 81,
+   "busy": 3.2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "blocks/stack~beneath",
+   "words": 84,
+   "busy": 3.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "blocks/larger~beneath",
+   "words": 94,
+   "busy": 2.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "gate/stack~beneath",
+   "words": 82,
+   "busy": 2.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "switch/stack~beneath",
+   "words": 78,
+   "busy": 2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "atom/stack~beneath",
+   "words": 74,
+   "busy": 3.2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "whole/stack~flows",
+   "words": 100,
+   "busy": 5.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "mind/stack~flows",
+   "words": 78,
+   "busy": 3.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "machine/stack~flows",
+   "words": 99,
+   "busy": 3.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "package/stack~flows",
+   "words": 90,
+   "busy": 2.4,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "chip/stack~flows",
+   "words": 83,
+   "busy": 3.6,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "chip/larger~flows",
+   "words": 96,
+   "busy": 3.4,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "blocks/stack~flows",
+   "words": 89,
+   "busy": 3.1,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "blocks/larger~flows",
+   "words": 94,
+   "busy": 3,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "gate/stack~flows",
+   "words": 77,
+   "busy": 2.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "switch/stack~flows",
+   "words": 76,
+   "busy": 2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "atom/stack~flows",
+   "words": 70,
+   "busy": 3.1,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "whole/stack~cast",
+   "words": 99,
+   "busy": 4.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "mind/stack~cast",
+   "words": 100,
+   "busy": 2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "machine/stack~cast",
+   "words": 76,
+   "busy": 1.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "package/stack~cast",
+   "words": 91,
+   "busy": 1.6,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "chip/stack~cast",
+   "words": 80,
+   "busy": 2.8,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "blocks/stack~cast",
+   "words": 81,
+   "busy": 3.1,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "gate/stack~cast",
+   "words": 80,
+   "busy": 2.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "switch/stack~cast",
+   "words": 83,
+   "busy": 2,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "atom/stack~cast",
+   "words": 71,
+   "busy": 3.1,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-perfect",
+   "words": 0,
+   "busy": 6,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-digital",
+   "words": 0,
+   "busy": 2.9,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-whole",
+   "words": 0,
+   "busy": 2.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-physics",
+   "words": 0,
+   "busy": 4.6,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-geometry",
+   "words": 0,
+   "busy": 3,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-fluid",
+   "words": 0,
+   "busy": 3.7,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-efficiency",
+   "words": 0,
+   "busy": 3.3,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-trust",
+   "words": 0,
+   "busy": 2.5,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-nature",
+   "words": 0,
+   "busy": 3.2,
+   "small": [],
+   "touch": [
+    "1440: Back to the Gate / Why does saving energy use more of it?",
+    "1440: What’s still open / Fight physics, or let it compute?"
+   ],
+   "off": []
+  },
+  {
+   "id": "ask-emergence",
+   "words": 0,
+   "busy": 3.8,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-moore",
+   "words": 0,
+   "busy": 2.5,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-compute",
+   "words": 0,
+   "busy": 4.4,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-time",
+   "words": 0,
+   "busy": 3.1,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-build",
+   "words": 0,
+   "busy": 3,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-copy",
+   "words": 0,
+   "busy": 3.4,
+   "small": [],
+   "touch": [],
+   "off": []
+  },
+  {
+   "id": "ask-body",
+   "words": 0,
+   "busy": 2.5,
+   "small": [],
+   "touch": [
+    "1440: Back to the Machine / Why does saving energy use more of it?",
+    "1440: What’s still open / Fight physics, or let it compute?"
+   ],
+   "off": []
+  },
+  {
+   "id": "ask-humans",
+   "words": 0,
+   "busy": 3.6,
+   "small": [],
+   "touch": [
+    "1440: Back to the Mind / Why does saving energy use more of it?",
+    "1440: What’s still open / Fight physics, or let it compute?"
+   ],
+   "off": []
+  }
+ ],
+ "errors": []
+}
