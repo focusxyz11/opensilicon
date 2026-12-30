@@ -8,6 +8,8 @@
      works     what is truly worked out, by scene: u => ({ name: number }), by an engine; its names are the card's `reads` (words/en/cards.js). A scene that is not in
                `works` is drawn to compare with, and says so on the page (kit/worlds.js) */
 
+import { word } from '../words/index.js';
+
 export const TAU = Math.PI * 2, S = Math.sin, C = Math.cos;
 export const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const rnd = seed => { let s = seed; return () => { s = (s * 16807 + 11) % 2147483647; return s / 2147483647; }; };
@@ -18,6 +20,18 @@ export const INK = '#2b2f38', GREY = '#a3a199', PALE = '#dbd7cb', WHITE = '#fcf9
 export const slab = (h, g, x, y, z, w, hi, d, col, o) => { const m = h.mesh(h.box, h.mat(col, o), g); m.position.set(x, y, z); m.scale.set(w, hi, d); return m; };
 export const orb = (h, g, x, y, z, r, col, o) => { const m = h.mesh(new h.T.SphereGeometry(r, 28, 20), h.mat(col, o), g); m.position.set(x, y, z); return m; };
 export const rods = (h, g, n, col, o) => h.many(h.cyl, h.mat(col, o), n, g), boxes = (h, g, n, o) => h.many(h.box, h.mat(WHITE, o ?? { rough: 0.6 }), n, g), balls = (h, g, n, o) => h.many(h.ball, h.mat(WHITE, o ?? { rough: 0.5 }), n, g);
+
+/* a name on the thing itself, always facing the one who looks, over whatever lies before it: at its middle, each line so high. What it says comes from the words, never from here.
+   Two lines where it is long: it stands under a thing, and beside another name */
+export function sign(h, g, text, [x, y, z], high, col = WHITE) {
+  if (typeof document === 'undefined') return;
+  const canvas = document.createElement('canvas'), c = canvas.getContext('2d'), size = 56, font = `600 ${size}px Inter, system-ui, sans-serif`, all = text.split(' '), cut = all.map((_, i) => Math.max(all.slice(0, i).join(' ').length, all.slice(i).join(' ').length)), lines = text.length > 11 && all.length > 1 ? (i => [all.slice(0, i).join(' '), all.slice(i).join(' ')])(cut.lastIndexOf(Math.min(...cut.slice(1)))) : [text];
+  const map = new h.T.CanvasTexture(canvas), s = new h.T.Sprite(new h.T.SpriteMaterial({ map, transparent: true, depthTest: false, toneMapped: false })), row = size * 1.2;
+  const draw = () => { c.font = font; canvas.width = Math.ceil(Math.max(...lines.map(l => c.measureText(l).width))) + 8; canvas.height = Math.ceil(row * lines.length); Object.assign(c, { font, fillStyle: col, textAlign: 'center', textBaseline: 'middle' }); lines.forEach((l, i) => c.fillText(l, canvas.width / 2, row * (i + 0.5))); s.scale.set(canvas.width / size * high, canvas.height / size * high, 1); map.dispose(); map.needsUpdate = true; };
+  draw(); document.fonts?.load(font).then(draw, () => {}); map.colorSpace = h.T.SRGBColorSpace; s.position.set(x, y - s.scale.y / 2, z); s.renderOrder = 9; g.add(s);
+}
+/* the machines beside each other, each with its name under it: words/en/cards.js, `sides` */
+export const named = (id, low, sides) => ({ ...sides, ...Object.fromEntries(['hand', 'chip', 'ai', 'beyond'].map(k => [k, h => { const set = sides[k](h); sign(h, h.group(), word(`cards.${id}.sides.${k}.name`), [0, low, 0], 6); return set; }])) });
 
 /* h: groups, materials, meshes, and many of one kind drawn at once. home: where the next scene is built; ink: the dark of it, lighter on a dark field */
 export function createTools(T, RoundedBoxGeometry) {
