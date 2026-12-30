@@ -320,7 +320,7 @@ body.carried :is(.caption, .names, .big-ask, .foot, .link, .spine-take) { opacit
 
 /* what the pointer is on */
 #world.can { cursor: pointer; }
-.tip { position: absolute; z-index: 2; left: 0; top: 0; max-width: 270px; padding: 8px 11px 9px; border-radius: 7px; background: var(--paper); font-size: 13px; line-height: 1.4; opacity: 0; transition: opacity 0.12s; }
+.tip { position: absolute; z-index: 3; left: 0; top: 0; max-width: 270px; padding: 8px 11px 9px; border-radius: 7px; background: var(--paper); font-size: 13px; line-height: 1.4; opacity: 0; transition: opacity 0.12s; }
 .tip.on { opacity: 1; }
 @media (max-width: 900px) { body.judges .caption > * { opacity: 0 !important; visibility: hidden; transition: opacity 0.17s, visibility 0s 0.17s; } body.judges .tip { background: none; text-align: center; font-size: 15px; line-height: 1.45; } }   /* what a measure means stands in the place of the words for as long as it is asked for */
 .tip b { display: block; font-weight: 600; }
