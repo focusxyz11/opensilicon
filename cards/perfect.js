@@ -6,8 +6,8 @@ import { clamp, mix, ss, rnd, S, C, INK, PALE, WHITE, AMBER, BLUE, HOT, slab, ro
 /* the hand runs the clock from the speed it was drawn for to a quarter more. In the wafer nothing else changes, and the slow ones are late. In the chip all get as much more voltage as the slowest of them
    needs to be in time, and no more: the parts there are the copies of one whole row, straight across the same wafer */
 const ACROSS = 7, clock = u => 1 + 0.25 * u, at = (clock, volts = 1) => runEngine(wafer, { clock, volts }), row = copies => copies.filter(k => k.j === ACROSS), ROW = row(at(1).copies);
-const SLOWEST = Math.max(...ROW.map(k => k.time)), pushed = clock => at(clock, (SLOWEST * clock) ** (1 / HELPS)), inTime = u => { const { all, late } = at(clock(u)).values; return all - late; }, energy = u => pushed(clock(u)).values.energy, FIRST = { inTime: inTime(0), energy: energy(0) };
-const works = { hand: u => ({ clock: clock(u), inTime: inTime(u) / FIRST.inTime }), chip: u => ({ clock: clock(u), energy: energy(u) / FIRST.energy }) };
+const SLOWEST = Math.max(...ROW.map(k => k.time)), pushed = clock => at(clock, (SLOWEST * clock) ** (1 / HELPS)), late = u => at(clock(u)).values.late, energy = u => pushed(clock(u)).values.energy, FIRST = { late: late(0), energy: energy(0) };
+const works = { hand: u => ({ clock: clock(u), late: late(u) / FIRST.late }), chip: u => ({ clock: clock(u), energy: energy(u) / FIRST.energy }) };
 
 export default {
   works,
