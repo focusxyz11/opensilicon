@@ -16,13 +16,13 @@ const list = (n, f) => Array.from({ length: n }, (_, i) => f(i));
    says how many do, and once enough of them hold, what is said in front is what holds. First the pegs go, one soft wave, and when they lie still the words follow */
 const STEPS = ['crates', 'each', 'all', 'bad', 'left'], ENOUGH = 90, EACH = 1.25, READ = 16, GOES = 1.1;   // s for a step, to read them all, to clear them away
 /* on a wide page all the steps, on a phone only two, what is asked and what is said, so large that they can be read there too: from: the first that is seen; ask: what stands on it, if not its own step; step, half: how far apart, and half as wide as one; large: how high letters are; close: from where on it is seen when one looks closely */
-const WIDE = { from: 0, to: 4, step: 19.4, half: 9.2, large: 3.5, close: 2 }, NARROW = { from: 1, to: 2, ask: 'short', step: 48.6, half: 23.6, large: 7.4, close: 2 }, layNow = () => ((globalThis.innerWidth ?? 1e4) <= 900 ? NARROW : WIDE);
+const WIDE = { from: 0, to: 4, step: 19.4, half: 9.2, large: 3.5, close: 2 }, NARROW = { from: 1, to: 2, ask: 'short', step: 48.6, half: 23.6, large: 6, close: 2 }, layNow = () => ((globalThis.innerWidth ?? 1e4) <= 900 ? NARROW : WIDE);
 const ACROSS = 20, DOWN = 5, WAVE = 0.6, SINKS = 0.34;   // pegs; s for the wave to pass over all of them, and for one to go
 const ORDER = list(100, i => i).sort((a, b) => chance(a, 3) - chance(b, 3)), RANK = ORDER.reduce((r, i, n) => { r[i] = n; return r; }, []);   // which holds first: one that did still does when the sums are made more often
 export function mind(stage, group, b) {
   let lay = WIDE;
   const written = () => EACH * (lay.to + 1 - lay.from), loop = () => written() + READ + GOES;   // s until all steps are there, and until it begins again
-  const { THREE } = stage, y = 0.5, xOf = k => (k - (lay.from + lay.to) / 2) * lay.step, tall = 1.3, SAYS = [11.2, 18.8], HOLDS = [-3.2, 4.4], MINE = [-47, -34, y, y + 5.4, -20.2, -11.6], own = 0.125, at = [-40.5, y, -7.6];
+  const { THREE } = stage, y = 0.5, xOf = k => (k - (lay.from + lay.to) / 2) * lay.step, tall = 1.3, SAYS = [12.2, 19.8], HOLDS = [-4.6, 3], MINE = [-47, -34, y, y + 5.4, -20.2, -11.6], own = 0.125, at = [-40.5, y, -7.6];
   const FIELD = [-19.5, 47.6, y, y + 0.9, -20.2, -6], hole = i => [mix(FIELD[0] + 2.6, FIELD[1] - 2.6, (i % ACROSS) / (ACROSS - 1)), mix(FIELD[4] + 1.8, FIELD[5] - 1.8, Math.floor(i / ACROSS) / (DOWN - 1))];
   b.add('board', -48.6, 48.6, 0, y, -20.6, 20.6);
   for (const z of [SAYS, HOLDS]) b.add('spacer', -48, 48, y, y + 0.14, z[0] + 1.2, z[1] - 1.2);   // what the steps of one answer lie on

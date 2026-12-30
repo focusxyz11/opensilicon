@@ -19,7 +19,7 @@
      law       (hand, promised) => how long each part of a word takes, for the one law that judges all of them (engines/wait.js)
    }
 
-   Numbers come from engines/ only. check() says what is missing in a file, layer by layer (tests/machines.test.js). */
+   Numbers come from engines/. check() says what is missing in a file (tests/machines.test.js). */
 
 import today from './today.js';
 import adds from './adds.js';
