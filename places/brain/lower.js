@@ -38,7 +38,7 @@ export const lower = data => {
       float in_ = 330.0 * (1.0 - smoothstep(0.0, 0.42, k)), a = limb_ * exp(-pow((vD.x - in_) / 22.0, 2.0)) * smoothstep(0.42, 0.36, k), soma = (1.0 - step(0.5, vD.y)) * smoothstep(0.30, 0.44, k) * (1.0 - smoothstep(0.52, 0.72, k)), out_ = (k - 0.44) / 0.5 * 420.0, b = fibre * step(0.44, k) * exp(-pow((vD.x - out_) / 20.0, 2.0));
       diffuseColor.rgb = mix(diffuseColor.rgb, uGo, clamp(a + b, 0.0, 1.0)); diffuseColor.rgb = mix(diffuseColor.rgb, uOn, soma);`); }; put(THREE, group, g, m);
     return { update(t) { u.uT.value = t; }, spots: [
-      { id: 'body', name: 'body', balls: [[-13, 5.4, 0, 4.2]], at: [-13, 8, 0] },
+      { id: 'body', name: 'body', balls: [[-13, 5.4, 0, 6]], at: [-13, 8, 0] },
       { id: 'listens', name: 'listens', boxes: [[-48, -15, 0.4, 12, -20, 20]], at: [-36, 9, 5] },
       { id: 'speaks', name: 'speaks', boxes: [[11.5, 60, ...run[0], ...run[1]]], at: [mid[0], mid[1] + 0.6, mid[2]] },
       { id: 'down', boxes: [[6.5, 11.5, gap[1] - 2, gap[1] + 2, gap[2] - 2.5, gap[2] + 2.5]], at: [9, gap[1] + 1, gap[2]], door: true }

@@ -93,11 +93,12 @@ export function changed(set, than, now) {
   if (!a.passes) return 'dies';
   if (by(a.all, b.all)) return a.all > b.all ? 'faster' : 'slower';
   if (a.piles !== b.piles && Math.abs(a.piles / b.piles - 1) > 0.02 && (partsOf(set).includes('cell') || partsOf(than).includes('cell'))) return 'places';
+  if (partsOf(set).includes('veins') !== partsOf(than).includes('veins') && Math.abs(a.warm - b.warm) >= 1.5) return a.warm < b.warm ? 'cooler' : 'warmer';   // what vessels are for is said first
   if (by(a.energy, b.energy, 0.04)) return a.energy < b.energy ? 'cheaper' : 'dearer';
   return Math.abs(a.warm - b.warm) >= 1.5 ? (a.warm < b.warm ? 'cooler' : 'warmer') : 'nothing';
 }
 /* the measure in which a part shows best what it does in this machine */
-export const measureOf = (set, part, now) => ({ faster: 'all', slower: 'all', cheaper: 'energy', dearer: 'energy', cooler: 'warm', warmer: 'warm' })[changed(set, without(set, part), now)] ?? { gate: 'energy', veins: 'warm' }[part] ?? 'all';
+export const measureOf = (set, part, now) => ({ faster: 'all', slower: 'all', cheaper: 'energy', dearer: 'energy', cooler: 'warm', warmer: 'warm', places: 'piles' })[changed(set, without(set, part), now)] ?? { gate: 'energy', veins: 'warm' }[part] ?? 'all';
 /* two that meet, and what comes only of that. It is said where one of them does clearly more because the other is there */
 export const MEET = ['gate+contact', 'gate+fold', 'contact+veins', 'fold+veins'];
 function because(set, p, now) {

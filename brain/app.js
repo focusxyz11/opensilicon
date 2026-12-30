@@ -140,9 +140,10 @@ function take(those) {
 const add = p => { if (!has(p)) take(beside(parts, p)); };
 /* the part that has something to say at this layer although it was put in at another, or null */
 const away = k => (k === null || main(k) ? null : Object.keys(BESIDE).find(p => has(p) && BESIDE[p].includes(LAYERS[k].id)) ?? null);
-/* where the line rests at a layer, as long as no hand has moved it: where the borrowed part lies it makes room for the machine */
+/* where the line rests at a layer, as long as no hand has moved it: where the borrowed part lies it makes room for the machine. On a phone it keeps clear of
+   the nerve cell's body, for a finger that wants the cell would take the line; and there a hand's own place for it holds for one layer, or it would cover what was borrowed at the next */
 let byHand = false;
-const restOf = k => (small() ? (lies(k) ? -0.7 : away(k) ? (partAt(k) ? 0 : -0.7) : 0) : lies(k) || away(k) ? 2 * 344 / W - 1 : 0);
+const restOf = k => (small() ? (lies(k) ? -0.7 : away(k) ? (partAt(k) ? 0 : -0.7) : k === PARTS.cell.layer ? 0.2 : 0) : lies(k) || away(k) ? 2 * 344 / W - 1 : 0);
 /* the stack at a side of the line: the machine is another one once contacts, or a cell, are in it. was_, is_: which it was, and which it is */
 const stands = () => { const n = V('turned') > 0.5 ? is_ : was_; return stacks[n] ? n : 1; }, at = s => stacks[s ? stands() : 0];
 
@@ -165,7 +166,7 @@ function look(thing) {
   leaving_ = !thing;
 }
 let leaving_ = false;
-function go(k) { if (k !== null && (k < 0 || k >= COUNT)) return; look(null); if (!byHand && stacks[0] && dials.target('seam') !== restOf(k)) dials.set('seam', restOf(k)); aim = k; if (k !== null) been = true; }
+function go(k) { if (k !== null && (k < 0 || k >= COUNT)) return; look(null); if (small() && k !== aim) byHand = false; if (!byHand && stacks[0] && dials.target('seam') !== restOf(k)) dials.set('seam', restOf(k)); aim = k; if (k !== null) been = true; }
 function steer() {
   const open = V('open'), deep = V('deep'), there = Number.isInteger(deep);
   if (V('near') > 0.3 && leaving_) return;
@@ -252,8 +253,8 @@ function tell() {
   if (!race.hidden && !minds && !salt) {
     /* the machine without this part, and with it */
     const by = measureOf(taken, can, now()), less = by !== 'all', bare = without(taken, can), two = [judge(bare, now()), r], most = Math.max(...two.map(v => v[by]));
-    race.classList.toggle('less', less); put(raceBy, 'textContent', say({ energy: 'borrow.joules', warm: 'borrow.warmest', all: 'borrow.together' }[by]));
-    two.forEach((v, i) => { const q = i ? taken : bare; put(runs[i].name, 'textContent', afterOf(q)); put(runs[i].took, 'textContent', by === 'all' ? aSecond(v.all) : by === 'warm' ? String(Math.round(v.warm)) : joules(v.energy)); runs[i].i.style.scale = `${v[by] / most} 1`; });
+    race.classList.toggle('less', less); put(raceBy, 'textContent', say({ energy: 'borrow.joules', warm: 'borrow.warmest', all: 'borrow.together', piles: 'borrow.places' }[by]));
+    two.forEach((v, i) => { const q = i ? taken : bare; put(runs[i].name, 'textContent', afterOf(q)); put(runs[i].took, 'textContent', by === 'all' ? aSecond(v.all) : by === 'warm' ? String(Math.round(v.warm)) : by === 'piles' ? about(v.piles) : joules(v.energy)); runs[i].i.style.scale = `${v[by] / most} 1`; });
   }
   const last_ = [...tried].slice(-3);   // no more than the eye can hold beside each other
   if (!table.hidden) {
@@ -269,7 +270,7 @@ function tell() {
   { const here = comes(), building = here && need.taken, served = building ? servedNow() : null;
     if (served?.met && dials.settled() && !hold && visit.helped.at(-1) !== need.who) { visit.helped = again(visit.helped, need.who); save(visit); }
     needs.tell(here && k === null ? served ?? { who: need.who } : null, building && k !== null && !thing ? served : null); document.body.classList.toggle('building', building); }
-  const c = document.body.classList; c.toggle('whole', k === null); c.toggle('sliding', !!n); document.body.style.setProperty('--hands', `${control.offsetHeight}px`);
+  const c = document.body.classList; c.toggle('whole', k === null); c.toggle('sliding', !!n); c.toggle('told', !!thing); document.body.style.setProperty('--hands', `${control.offsetHeight}px`);
 }
 
 /* names on the picture, each on its own side of the line */
@@ -397,7 +398,7 @@ function draw(dt) {
   const said = V('open') === 1 && f > 0 ? smooth(0.12, 0, Math.min(f, 1 - f)) : clamp(Math.abs(2 * open - 1) * 1.7 - 0.7, 0, 1);
   seam.style.transform = `translateX(${x.toFixed(1)}px)`; seam.classList.toggle('low', !small() && x < 330); seam.style.visibility = stacks[0] ? '' : 'hidden'; seam.setAttribute('aria-valuenow', Math.round(cut * 100));
   frame.style.setProperty('--foot', `${Math.max(0, H - floor + 14).toFixed(0)}px`); frame.style.setProperty('--said', said.toFixed(3)); frame.style.setProperty('--mid', `${midOf(0).toFixed(0)}px`);
-  const edge = small() ? [60, 120] : [170, 290], right_ = small() ? [150, 180] : edge;   // a name has room beside the line
+  const edge = small() ? [60, 120] : [170, 290], right_ = small() ? [138, 152] : edge;   // a name has room beside the line
   heads[0].root.style.right = `${(W - x + 30).toFixed(1)}px`; heads[1].root.style.left = `${(x + 30).toFixed(1)}px`;
   heads[0].root.style.opacity = (smooth(edge[0], edge[1], x) * said * (stacks[0] ? 1 : 0)).toFixed(2); heads[1].root.style.opacity = (smooth(right_[0], right_[1], W - x) * said).toFixed(2);
   put(link, 'textContent', f > 0 && open === 1 ? cut < 0.35 ? word(`${LAYERS[low + 1].id}.rail`) : say(`layers.${LAYERS[low].id}.down`) : ''); link.style.opacity = (smooth(0.1, 0.32, f) * smooth(0.95, 0.78, f)).toFixed(2);

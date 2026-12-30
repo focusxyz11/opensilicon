@@ -20,7 +20,7 @@ export default {
   needs: 'The people are made up, and what they ask for with them. We count {thinks} words of thinking for an answer. The price is that of the lab\'s machine that comes nearest: nobody has priced borrowed parts.',
   borrow: {
     back: 'Give it back', whole: 'What did it do to the whole?', where: 'Where is the problem now?', pull: 'Pull it over the line', held: 'Let go of it over today\'s machine.', heldBack: 'Let go of it over the brain, and it is given back.', pullBack: 'Pull it back over the line', own: 'A brain\'s part for the {layer}',
-    chips: '{alive} of {chips} chips still work', joules: 'joules a word', words: 'words a second', together: 'words a second, all together', before: 'Today\'s machine', wholeName: 'One part from a brain', sheets: 'memory chips', degrees: '°C at the warmest', warmest: '°C where it is warmest',
+    chips: '{alive} of {chips} chips still work', joules: 'joules a word', words: 'words a second', together: 'words a second, all together', places: 'places to stand on', before: 'Today\'s machine', wholeName: 'One part from a brain', sheets: 'memory chips', degrees: '°C at the warmest', warmest: '°C where it is warmest',
     supply: { name: 'Voltage of its switches', at: '{volts} V' }, answers: { name: 'Answers at once', at: '{answers}' }, room: { name: 'Contacts in a square millimetre', at: '{close}' }, lets: { name: 'How far it lets through', at: '{lets} of {steps}' }, high: { name: 'Pieces on each other', at: '{high}' }, stream: { name: 'How fast the water runs', at: '{flow} ml a minute' }, ease: { name: 'How easily it changes', at: '{ease}%' }, rest: { name: 'Rest at night', at: '{dreams} dreams' }, days: { name: 'Days with the boy', at: '{day}' }, pinch: { name: 'How big the pinch', at: '{pinch}' }, none: 'none', one: 'one in {among}',
     gate: {
       put: 'Put this gate into the machine', machine: 'With a borrowed gate', after: 'with a borrowed gate', name: 'A borrowed gate',
@@ -138,7 +138,7 @@ export default {
     },
     cell: {
       put: 'Put this cell into the machine', machine: 'With a borrowed cell', after: 'with a borrowed cell', name: 'A sum without an adder',
-      first: 'Each contact lets its share through, and where the flows meet, they are one flow. That is the sum. A word comes {sooner} times sooner.',
+      first: 'It adds as the cell did, by being one piece: each contact lets its share through, and the flows meet. A word comes {sooner} times sooner.',
       more: 'No number is fetched, for one answer or for {answers}: {after} words a second, not {before}. Where is the problem now?',
       whole: 'No road and no rows: {after} words a second, not {before}. But a number that never moves needs a place of its own.',
       package: 'The problem is here again, and it is room. One contact holds one number, so this mind needs {room} chips, not {roomNow}.',
@@ -147,7 +147,7 @@ export default {
       blocks: 'All lines are pushed at once, and all sums are there at once. No row has to open first.',
       switch: 'Not on, or off, but anything between: that is the number it remembers. And it never lets through quite the same twice.',
       titles: { package: 'One place for each number', chip: 'It stays where it is', blocks: 'All at once', switch: 'Anything between' },
-      sides: { package: '{room} chips, and no road', chip: 'Sheets of contacts', blocks: 'A sheet of contacts', switch: 'A contact, open by {lets} of {steps}' },
+      sides: { package: '{room} chips, and no road', chip: 'Sheets of contacts', blocks: 'A sheet of contacts', switch: 'Open by {lets} of {steps}' },
       takes: { package: { much: 'so many chips', of: 'one place for each number' }, chip: { much: 'sheets of contacts', of: 'that keep their numbers' }, blocks: { much: 'all at once', of: 'with no row to open' }, gate: { much: 'a sum without an adder', of: 'where flows meet' }, switch: { much: 'anything between', of: 'on and off' } },
       keeps: 'That flows add up where lines meet, and that chips which calculate so have been built and measured. How soon a word comes is calculated by the law of the race.',
       guess: 'That a mind as large as this one bears sums that are a little off, and that the many chips cost nothing while they wait, or when they talk to each other. Nobody has built one so large.',
@@ -177,7 +177,7 @@ export default {
           level: { name: 'The sum', line: 'It stands never quite still.', story: 'The result is a flow, so it can be a little more or a little less, and no two times are the same. An adder made of switches is right or wrong. This one is nearly right, always.' }
         },
         switch: {
-          rows: { name: 'In order', line: 'Where the atoms stand in rows, current passes.', story: 'A slow, gentle heat puts them in order, a short hot one melts the order away. Discs that could be written again used the same stuff, and read it with light.' },
+          rows: { name: 'In order', line: 'Where the atoms stand in rows, current passes.', story: 'A slow, gentle heat puts the atoms in order, a short hot one melts the order away. Discs that could be written again used the same stuff, and read it with light.' },
           wild: { name: 'In no order', line: 'Here hardly anything gets through.', story: 'How far this part reaches decides how much the contact lets through. It can be set to many steps, but it creeps a little with time, and so a number slowly fades. A brain\'s contacts change too, all the time.' },
           foot: { name: 'Its foot', line: 'Where the current comes in, and the heat is made.', story: 'It is narrow, so that all the heat is made in one small spot. One strong push changes what the contact remembers; the many weak ones that use it leave it as it is.' }
         }
@@ -200,7 +200,7 @@ export default {
     },
     machine: {
       name: 'Fed and cooled', lead: 'Blood brings its power and carries its heat away. The box does it with copper and fans.',
-      brain: 'In its vessels, about {watts} watts', machine: 'A box, up to {boxWatts} watts', much: 'a brain in its vessels', of: 'where a machine has a box',
+      brain: 'Vessels, about {watts} watts', machine: 'A box, up to {boxWatts} watts', much: 'a brain in its vessels', of: 'where a machine has a box',
       down: 'The same brain, cut open', next: 'open it',
       keeps: 'The brain and the heart, from scans of one man, and both powers. They do not say which is better, for the work is not the same.', guess: 'The vessels: no scan of them was at hand, so they are grown over the real folds by a rule, thicker than they are, and the neck is shortened. Where the brain lights up is drawn too.'
     },
