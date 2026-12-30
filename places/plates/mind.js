@@ -25,7 +25,7 @@ export const other = (n, bits) => ((n - 3) * GOLDEN + 0.02) - Math.floor((n - 3)
 
 /* words that lie in the picture and face the visitor: put(i, text, lined, x, y, z, w) for each of n, true where a line can be seen; lined: null, or the colour of its line, and of the word where that is not ink; fit(wide, most): the room each has, and how high its letters are at the most */
 const WRONG = '#b83a12', INK_PX = 48;   // the red of what is said of it (--heat, kit/style.css); how fine they are drawn
-function createPrint(THREE, group, n) {
+export function createPrint(THREE, group, n) {
   if (typeof document === 'undefined') return { ease() {}, fit() {}, put: (i, text, lined, x, y, z, w) => !!lined && w > 0.5 };   // the tests have no page to draw on
   const made = new Map(), pen = document.createElement('canvas').getContext('2d'), font = `400 ${INK_PX}px 'Instrument Serif', Georgia, serif`;
   let high = 0, clear = 0, wide = 9, most = 3;
