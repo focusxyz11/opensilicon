@@ -56,7 +56,7 @@ export function createWorlds({ still, onPlace, onAsk, onStuck, tries }) {
     const filled = s ? fillOf(u) : null, key = `${id}|${scene}|${now}|${filled && JSON.stringify(filled)}|${touched && Math.floor(u * 50)}`;
     if (key === stood) return; stood = key; const side = (k, f) => word(`cards.${id}.sides.${k}`, f);
     name.textContent = s ? side('all') : word(`cards.${id}.${scene === 'hand' ? 'do' : scene}`); name.hidden = scene === 'hand'; known.textContent = now; known.classList.toggle('worked', !!works);
-    does.textContent = s ? side('do', filled[0]) : word(`cards.${id}.do`); pull.setAttribute('aria-label', does.textContent); says.textContent = touched && scene === 'hand' ? word(`cards.${id}.${u < 0.3 ? 'low' : u < 0.78 ? 'mid' : 'high'}`) : '';
+    does.textContent = s ? side('do', filled[0]) : word(`cards.${id}.${scene === 'hand' ? 'do' : `does.${scene}`}`); pull.setAttribute('aria-label', does.textContent); says.textContent = touched && scene === 'hand' ? word(`cards.${id}.${u < 0.3 ? 'low' : u < 0.78 ? 'mid' : 'high'}`) : '';
     if (s) tellSides(filled);
   }
   function tellSides(filled) {
@@ -64,7 +64,7 @@ export function createWorlds({ still, onPlace, onAsk, onStuck, tries }) {
   }
   return {
     root,
-    async show(to) { if (!cards) await load(); if (id === to) return; id = to; u = want = cards[id].look.show; touched = false; scene = 'hand'; fig.classList.remove('tries', 'all'); mid = 0; wide = 0; stood = ''; write(); if (sides.length) tellSides(fillOf(cards[id].sides.look.show)); const { field: [a, b], split, dark } = cards[id].look; field.style.background = split ? `linear-gradient(90deg, ${split} 50%, ${a} 50%)` : `linear-gradient(${a}, ${b})`; field.classList.toggle('dark', !!dark); wake(0.5); },
+    async show(to) { if (!cards) await load(); if (id === to) return; id = to; u = want = cards[id].look.show; touched = false; scene = 'hand'; fig.classList.remove('tries', 'all'); mid = 0; wide = 0; stood = ''; write(); if (sides.length) tellSides(fillOf(cards[id].sides.look.show)); const { field: [a, b], dark } = cards[id].look; field.style.background = `linear-gradient(${a}, ${b})`; field.classList.toggle('dark', !!dark); wake(0.5); },
     /* on every frame while it is read. page: what scrolls. Drawn only while something moves */
     tick(page) {
       const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -74,13 +74,13 @@ export function createWorlds({ still, onPlace, onAsk, onStuck, tries }) {
       if (scene === 'try') return; tell(); const s = scene === 'sides', to = s ? 1.5 : SCENES.indexOf(scene); if (!w || (wakes <= 0 && Math.abs(to - mid) < 0.002 && Math.abs(want - u) < 0.001)) return; wakes -= dt; t += still ? 0 : dt;
       const ease = s => (still ? 1 : 1 - Math.exp(-dt / s)); u += (want - u) * ease(0.09); if (s !== !!wide) { wide = Number(s); mid = to; } mid += (to - mid) * ease(0.16);
       if (document.activeElement !== pull || !touched) pull.value = Math.round(u * 1000); pull.style.setProperty('--at', `${(u * 100).toFixed(1)}%`);
-      const L = s ? cards[id].sides.look : cards[id].look, k = s ? w / (4 * APART) : Math.max(Math.min(w / 60, h / 38), Math.min(w / 46, h / Math.max(44, L.tall ?? 0)));
-      studio.draw(canvas, { id: s ? `${id}~sides` : id, u, t, dt, wide: true, open: 1, w, h, ratio: Math.min(2, devicePixelRatio || 1), k, x: w / 2, y: h * 0.52, at: mid, up: s ? 17 : 17 + (L.up ?? 0) * 0.5, tilt: 0.2, turn: 0 });
+      const L = s ? cards[id].sides.look : cards[id].look, k = s ? w / (4 * APART) : Math.min(w / 46, h / Math.max(44, L.tall ?? 0));
+      studio.draw(canvas, { id: s ? `${id}~sides` : id, u, t, dt, wide: true, beside: s, open: 1, w, h, ratio: Math.min(2, devicePixelRatio || 1), k, x: w / 2, y: h * 0.52, at: mid, up: s ? 17 : 17 + (L.up ?? 0) * 0.5, tilt: 0.2, turn: 0 });
     },
     /* a question's thing by itself, once, on its own colour: for the page with all of them */
     async card(canvas, id) {
       if (!cards) await load(); const w = canvas.clientWidth, h = canvas.clientHeight, { look } = cards[id]; if (!w) return;
-      const [a, b] = look.field; canvas.style.background = look.split ? `linear-gradient(90deg, ${look.split} 50%, ${a} 50%)` : `linear-gradient(${a}, ${b})`;
+      const [a, b] = look.field; canvas.style.background = `linear-gradient(${a}, ${b})`;
       studio.draw(canvas, { id, u: look.show, t: 0, dt: 1, w, h, ratio: Math.min(2, devicePixelRatio || 1), k: Math.min(w / 46, h / Math.max(44, look.tall ?? 0)), x: w / 2, y: h * 0.52, up: 17 + (look.up ?? 0) * 0.5, tilt: 0.2, turn: 0 });
     },
     set: v => { touched = true; want = v; wake(); }, now: () => ({ id, scene, u, ready: !!studio })

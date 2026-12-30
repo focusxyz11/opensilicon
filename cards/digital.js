@@ -15,7 +15,7 @@ const seen = [0, 0], LEVEL = SENT.map(bit => (bit - 0.5) * SWING + SPREAD[ORDER[
 
 export default {
   works,
-  look: { field: ['#9cc3da', '#c3dbe7'], split: '#f4efe4', zoom: 1, up: -4, tilt: 0.3, turn: 0.12, show: 0.36 },
+  look: { field: ['#9cc3da', '#c3dbe7'], zoom: 1, up: -4, tilt: 0.3, turn: 0.12, show: 0.36 },
   /* the wave goes on by itself, called so or not; how a column becomes what it is called takes it a moment */
   hand: h => {
     const g = h.group(), m = h.many(h.box, h.mat(WHITE, { rough: 0.6 }), LONG * DEEP, g), s = 1.4; let now = null, how = null;

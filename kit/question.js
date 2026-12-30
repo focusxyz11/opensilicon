@@ -25,7 +25,7 @@ export function createQuestion(host, { onAsk, onPlace, onStuck, onMachine, onBac
 
   const link = (cls, text, on) => { const b = el('button', cls, text); b.addEventListener('click', on); return b; }, name = (id, b) => { b.dataset.ask = id; b.setAttribute('aria-label', word(`questions.${id}.ask`)); b.addEventListener('click', () => onAsk(id)); return b; };
   const back = link('ask-back', '', onBack), all = link('ask-all', word('lab.asks.all'), () => onAsk(ALL)); up.addEventListener('click', () => onAsk(ALL));
-  list.setAttribute('aria-label', word('lab.asks.up')); list.append(back, all); names.set(ALL, all);
+  list.setAttribute('aria-label', word('lab.asks.up')); { const top = el('div', 'ask-top'); top.append(back, all); list.append(top); } names.set(ALL, all);
   wall.append(el('h1', '', word('lab.asks.name')), el('p', 'ask-lead', word('lab.asks.lead')));
   for (const c of CHOICES) {
     const W = k => word(`lab.choices.${c.id}.${k}`), s = el('section'), u = el('ul'), part = el('section'), row = el('div', 'ask-row'), tried = el('p', 'ask-tried', W('tried'));
@@ -48,7 +48,7 @@ export function createQuestion(host, { onAsk, onPlace, onStuck, onMachine, onBac
     if (id === now) return; const before = now; now = id; drawing++;
     root.inert = !id; if (!id) return;
     ready = id === ALL; root.dataset.now = id; root.classList.toggle('one', id !== ALL); wall.hidden = id !== ALL; worlds.root.hidden = up.hidden = id === ALL; back.textContent = from();
-    names.forEach((b, k) => { if (k === id) { b.setAttribute('aria-current', 'true'); if (list.clientHeight) { const r = b.getBoundingClientRect(), l = list.getBoundingClientRect(); if (r.top < l.top + 40 || r.bottom > l.bottom - 20) list.scrollTop += r.top - l.top - l.height / 2; } } else b.removeAttribute('aria-current'); });
+    names.forEach((b, k) => { if (k === id) { b.setAttribute('aria-current', 'true'); if (list.clientHeight) { const r = b.getBoundingClientRect(), l = list.getBoundingClientRect(); if (r.top < l.top + 110 || r.bottom > l.bottom - 20) list.scrollTop += r.top - l.top - l.height / 2; } } else b.removeAttribute('aria-current'); });
     if (id === ALL) { page.scrollTop = down ?? (before ? read[ALL] ?? 0 : 0); draw(); return; }
     visit.heard = last(visit.heard, id); onKeep();   // so that it does not stand over the next picture as well
     const line = down ?? (wasLeft(id) ? read[id] ?? 0 : 0);
