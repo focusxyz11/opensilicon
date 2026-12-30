@@ -61,7 +61,7 @@ export function blocks(stage, group, b) {
     /* its door: a cup, cut open in front, the counts, and the line */
     const x0 = wx(j) - 4, x1 = wx(j) + 4, z0 = END + 0.5, z1 = END + 6.5;
     b.add('dark', x0, x1, y, y + 0.4, z0, z1); b.add('dark', x0, x0 + 0.5, y, low - 0.3, z0, z1); b.add('dark', x1 - 0.5, x1, y, low - 0.3, z0, z1); b.add('dark', x0, x1, y, low - 0.3, z0, z0 + 0.5);
-    cups.push({ n: b.add('electron', x0 + 0.5, x1 - 0.5, y + 0.4, y + 0.5, z0 + 0.5, z1 - 0.2), box: f => [x0 + 0.5, x1 - 0.5, y + 0.4, y + 0.42 + f * 2.5, z0 + 0.5, z1 - 0.2] });
+    cups.push({ n: b.add('electron', x0 + 0.5, x1 - 0.5, y + 0.1, y + 0.3, z0 + 0.5, z1 - 0.2), box: f => [x0 + 0.5, x1 - 0.5, y + 0.1, y + 0.34 + f * 2.6, z0 + 0.5, z1 - 0.2] });
     counts.push(list(PAST, k => b.add('moves', x1 + 1 + k * 2.4, x1 + 2.9 + k * 2.4, y, y + 0.1, z0 + 2.6, z0 + 4.6)));
     lines.push(b.add('dark', x1 + 0.5, x1 + 1 + PAST * 2.4, y, y + 0.2, z0 + 4.65, z0 + 4.85));
   }
@@ -77,13 +77,14 @@ export function blocks(stage, group, b) {
     if (far < side + 2) { const p = far / (side + 2), x = mix(px(q.j) + q.s * w * 0.6, lane(q, z + 2), smooth(0, 1.02, p)), k = smooth(0, 0.35, p), zz = mix(z + w + 0.25, z + q.s * w * 0.5, k); return [x, over, zz + 2.2 * smooth(turn / (side + 2) - 0.25, 1.02, p)]; }
     const on = z + q.s * w * 0.5 + 2.2 + far - side - 2;
     if (on < END) return [lane(q, on), over, on];
-    const d = (on - END) / PACE; return [lane(q, END), over - 30 * d * d, on, d];
+    const d = (on - END) / PACE; return [lane(q, END), over - 24 * d * d, on, d];
   };
   /* what of a round's current has come to the end of a wire, 0 to 1 */
   const come = (j, u) => COMES.reduce((s, c, i) => s + NUMBERS[i][j] * Math.max(0, Math.min(c * LONG, u - ON - FALL - (wx(j) - px(j) + 2 + END - rz(i) - 2.2) / PACE)), 0) / (wires[j].all * LONG);
   return {
+    /* it begins in the midst of a round, with the wires full: so it stands in the pile, where it waits, and so it is first seen */
     update(t, { still }) {
-      const at = still ? 3 * T + ON + 2.9 : t, n = Math.floor(at / T), u = at - n * T;
+      const at = 3 * T + ON + 2.9 + (still ? 0 : t), n = Math.floor(at / T), u = at - n * T;
       COMES.forEach((c, i) => {
         const left = 1 - Math.max(0, Math.min(1, (u - ON) / (c * LONG))), x1 = IN - 15 * (1 - smooth(0, 1.4, u)), x0 = Math.max(-48.4, x1 - 14.6 * c * left);
         b.set(bars[i], x1 - x0 > 0.05 ? [x0, x1, high - 0.4, high + 1.3, rz(i) - 1.2, rz(i) + 1.2] : [IN - 0.05, IN, high + 0.1, high + 0.2, rz(i) - 0.1, rz(i) + 0.1]);
