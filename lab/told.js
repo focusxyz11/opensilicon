@@ -138,7 +138,7 @@ export const TOLD = {
     }
   },
   body: {
-    from: ['bag-of-coffee', 'touch-in-a-hand', 'silicon-under-both', 'a-pen-in-a-bag', 'legs-that-swing', 'cells-of-an-octopus', 'an-arm-by-itself'].map(fact),
+    from: ['bag-of-coffee', 'touch-in-a-hand', 'silicon-under-both', 'energy-moving-data', 'a-pen-in-a-bag', 'legs-that-swing', 'cells-of-an-octopus', 'an-arm-by-itself'].map(fact),
     fill: () => {
       /* the same plan, for fingers that do not give and for some that do: they close as far, and take the stone to be round */
       const hold = soft => { const { values, fingers } = runEngine(grip, { soft, squeeze: 0.24, knows: 0 }); return { carried: Math.round(100 * values.carried), hard: values.hard, misses: fingers.filter(f => f.is === 'misses').length }; }, stiff = hold(SOFT[0]), soft = hold(0.1), wires = k => F('silicon-under-both', k), pen = k => F('a-pen-in-a-bag', k), walk = k => F('legs-that-swing', k), cells = k => F('cells-of-an-octopus', k);

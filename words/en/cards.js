@@ -76,9 +76,9 @@ export default {
   },
   time: {
     do: 'Let the world turn faster', low: 'The arrow is what was learned. It nearly points at the world.', mid: 'It points at where the world was. Red is how far that is.', high: 'The world is long gone, and the lesson fades.',
-    chip: 'Quick sums, slow fetches', ai: 'Taught once, and left behind', beyond: 'A wing, a flower, a tree: many speeds at once',
-    does: { chip: 'Make only the sums quicker', ai: 'Let the day go by', beyond: 'Let time go by' },
-    reads: { pace: 'as fast', behind: 'as far behind', sums: 'as quick at sums', words: 'as many words a second' }, against: { hand: 'Compared with the slowest world', chip: 'Compared with today’s machine' }, guess: 'In the first picture, we chose how long a lesson lasts, and that it fades evenly. The pale world is the one that was learned, and it fades with the lesson. In the chip, we let the machine write as many answers at once as find room, and make nothing in it quicker but the sums. The three pendulums swing in the right order, but their speeds are far too alike: a new chip takes years, and no eye could follow a sum.'
+    chip: 'Quick sums, slow fetches', ai: 'Taught once, and left behind', beyond: 'A hand that remembers twice', sums: 'sums in that time', number: 'one number', quick: 'its quick memory', slow: 'its slow memory', push: 'the push', rest: 'no push',
+    does: { chip: 'Let one number come', ai: 'Let the day go by', beyond: 'Go on trying' },
+    reads: { pace: 'as fast', behind: 'as far behind', ticks: 'as long under way', off: 'as far off its mark' }, against: { hand: 'Compared with the slowest world', chip: 'Compared with one sum', beyond: 'Compared with the first try' }, guess: 'In the first picture, we chose how long a lesson lasts, and that it fades evenly. The pale world is the one that was learned, and it fades with the lesson. In the chip, the number comes from the near half of the shared memory; from the far half it takes longer. The way it goes is ours, and a real adder does other work meanwhile, if it has any. The two memories of the hand are what fits its tries: nobody has seen them. At the end its mistakes are hidden from it, so it learns nothing new.'
   },
   fluid: {
     do: 'Make more of it soft', low: 'The dark part is hard. It was made for cubes. Later the work comes as balls, and red is what it cannot take.', mid: 'The gold part is soft. It takes any shape, and needs far more energy.', high: 'Now nearly all of it is soft. It takes almost every piece of work. Is that worth the energy?',
