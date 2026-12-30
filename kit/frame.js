@@ -108,9 +108,30 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
   const seen = new ResizeObserver(measure);
   [host, levels, controls, big].forEach(e => seen.observe(e));
   let tall = 20;   // how high a name is taken to be: in a low window as it is, for there they stand close
-  const boxOf = l => { if (l.is?.includes('stuck')) { const w = Math.min(l.text.length * 8, 230), high = Math.ceil(l.text.length * 8 / 230) * 21 + 24; return { x0: l.px[0] - w / 2, x1: l.px[0] + w / 2, y0: l.px[1] - high, y1: l.px[1] - 22 }; } const w = l.text.length * 7.1 + 14, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2 + (l.dx ?? 0), y = l.px[1] + (l.left || l.on ? -10 : l.down ? 22 : -22 - tall); return { x0: x, x1: x + w, y0: y, y1: y + tall }; };
+  const boxOf = l => { if (l.is?.includes('stuck')) { const w = Math.min(l.text.length * 8, 230), high = Math.ceil(l.text.length * 8 / 230) * 21 + 24; const x = l.px[0] + (l.dx ?? 0), off = (l.far ?? 22) - 22; return l.down ? { x0: x - w / 2, x1: x + w / 2, y0: l.px[1] + 22 + off, y1: l.px[1] + high + off } : { x0: x - w / 2, x1: x + w / 2, y0: l.px[1] - high - off, y1: l.px[1] - 22 - off }; } const own = l.is === 'door' && l.far ? 6 : 0, high = tall + own, w = l.text.length * 7.1 + 14 + own * 4, x = l.left ? l.px[0] - 20 - w : l.px[0] - w / 2 + (l.dx ?? 0), y = l.px[1] + (l.left || l.on ? -10 : l.down ? l.far ?? 22 : -(l.far ?? 22) - high); return { x0: x, x1: x + w, y0: y, y1: y + high }; };   // a door is a little larger than a name
   const meet = (a, b) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
   const onControls = l => { const b = boxOf(l); return taken.some(r => r.e.style.opacity !== '0' && meet(b, r)); };
+
+  /* on a narrow page the plate is small, and a name would lie on the very thing it names: there it stands beside the plate, over it or under it, on a longer line.
+     How far from its thing that is, so that it clears the plate, in one of three rows; and what each way costs: its line is short, goes past no other name, and not over what a hand takes hold of */
+  const FOUR = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]];
+  function edgeOf(plate, over, x0, x1) {
+    const far = over ? Math.min : Math.max; let most = null;
+    for (let i = 0; i + 3 < plate.corners.length; i += 4) for (const [m, n] of FOUR) {   // what stands there, four corners each
+      const a = plate.corners[i + m], b = plate.corners[i + n], lo = Math.max(x0, Math.min(a[0], b[0])), hi = Math.min(x1, Math.max(a[0], b[0]));
+      if (lo > hi) continue;
+      const at = x => (a[0] === b[0] ? far(a[1], b[1]) : a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0])), y = far(at(lo), at(hi));
+      most = most === null ? y : far(most, y);
+    }
+    return most;
+  }
+  function clearOf(plate, { over, row }, l) {
+    l.down = !over; l.far = 22; if (row === null) return;
+    const b = boxOf(l), y = edgeOf(plate, over, b.x0, b.x1) ?? l.px[1];
+    l.far = Math.max(22, (over ? l.px[1] - y : y - l.px[1]) + (over ? 12 : 9) + row * (tall + 5));
+  }
+  const lineOf = l => ({ x0: l.px[0] - 3, x1: l.px[0] + 3, y0: l.down ? l.px[1] : l.px[1] - l.far, y1: l.down ? l.px[1] + l.far : l.px[1] });
+  const ways_ = rows => [true, false].flatMap(over => rows.flatMap(row => [0, 0.25, -0.25, 0.5, -0.5, 0.75, -0.75, 1, -1].map(by => ({ over, row, by })))), ROWS = ways_([0, 1, 2]), NEAR = ways_([null]);   // in a page too low for all of them one stands at its thing, as anywhere else, and is not left out
 
   const labelEls = [], barEls = [];
   let lit = null;   // the name being pointed at, in the words or on the picture
@@ -159,7 +180,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       controls.style.width = room === null ? '' : `${room}px`;
       control.classList.toggle('two', W > 900 && (room ?? control.clientWidth) < 330);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
-      const m = chose, named = word(`lab.measures.${m.id}.name`), ours = id => id === 'today' || id === 'changed', two = ours(which) && does.today && what in TODAYS && (W <= 900 || runs.every(r => !does[r.id] || ours(r.id))), mine = does.today && does.changed && runs.every(r => !does[r.id] || ours(r.id)), field = (mine ? [does.today, does.changed] : beside).map(d => judged(m, d).v).sort((a, b) => b - a), widest = two ? spanOf(m.id, does.today.answers, all, what) : (m.less ? 1.5 : 1) * (!mine && field[0] > FAR * field[1] ? LONG * field[1] : field[0]), dare = daring(m.id), most = Math.max(widest, dare && !m.less ? dare.goal * 1.02 : 0, ...(unreal ? Object.entries(does).filter(([id, d]) => d && (!two || ours(id))).map(([, d]) => judged(m, d).v) : [])), said_ = rests ? '' : unreal ? word('lab.without.not') : dare?.text ?? word(`lab.frame.${several ? 'judgedAll' : work ? 'judgedAt' : 'judged'}`, { n: work });   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that. Where only today's is seen, and what a hand made of it (on a narrow page at every layer), they are measured by each other (lab/dare.js), or both would be a dot. A world that is not real is drawn at the scale of the real one, or its longest line would be shorter than a real one of less
+      const m = chose, named = word(`lab.measures.${m.id}.name`), ours = id => id === 'today' || id === 'changed', two = ours(which) && does.today && what in TODAYS && (W <= 900 || runs.every(r => !does[r.id] || ours(r.id))), mine = does.today && does.changed && runs.every(r => !does[r.id] || ours(r.id)), field = (mine ? [does.today, does.changed] : beside).map(d => judged(m, d).v).sort((a, b) => b - a), widest = two ? spanOf(m.id, does.today.answers, all, what) : (m.less ? 1.5 : 1) * (!mine && field[0] > FAR * field[1] ? LONG * field[1] : field[0]), dares = daring(m.id), dare = W <= 900 && !moved ? null : dares, most = Math.max(widest, dares && !m.less ? dares.goal * 1.02 : 0, ...(unreal ? Object.entries(does).filter(([id, d]) => d && (!two || ours(id))).map(([, d]) => judged(m, d).v) : [])), said_ = rests ? '' : unreal ? word('lab.without.not') : dare?.text ?? word(`lab.frame.${several ? 'judgedAll' : work ? 'judgedAt' : 'judged'}`, { n: work });   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that. Where only today's is seen, and what a hand made of it (on a narrow page at every layer), they are measured by each other (lab/dare.js), or both would be a dot. On a narrow page nobody is dared before a hand has changed something: there it was one more line that nobody understood. A world that is not real is drawn at the scale of the real one, or its longest line would be shorter than a real one of less
       if (by.textContent !== named) by.textContent = named;
       if (over.textContent !== said_) over.textContent = said_;
       race.classList.toggle('less', !!m.less);
@@ -193,7 +214,12 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       big.inert = !(v > 0.4 && id);
       big.style.visibility = v > 0.01 ? 'visible' : 'hidden';
     },
-    setFollow(f) { scale.style.opacity = f.toFixed(2); },
+    /* on a narrow page there is no room at its foot: there it stands over the title, in the place of the words that say what is followed (kit/style.css) */
+    setFollow(f) {
+      const at = f > 0.01 && host.clientWidth <= 900 ? document.querySelector('.level-line.followed > span:last-of-type')?.getBoundingClientRect() : null;
+      scale.style.transform = at?.width ? `translate(${(at.left + at.width / 2).toFixed(1)}px, ${(at.top + at.height / 2).toFixed(1)}px) translate(-50%, -50%)` : '';
+      scale.style.opacity = f.toFixed(2);
+    },
     /* whatever was said of what is pointed at is over: a question is open */
     hush() { asks = false; document.body.classList.remove('judges'); tip.classList.remove('on'); },
     /* t: { name, line, px, lift: how much higher it stands, so it covers nothing a hand is working on }, or null */
@@ -216,8 +242,9 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     /* light one name on the picture, by its id or its thing's, and quiet the others; null: none */
     light(n) { lit = n; },
     /* names on the picture: list of { text, px: [x, y] or null, w, on, down, tiny }. `within`: the picture's plate while
-       reading, [x0, y0, x1, y1], which no name may leave; off: where other names stand, [{ x0, x1, y0, y1 }] */
+       reading, [x0, y0, x1, y1], which no name may leave; off: where other names stand, [{ x0, x1, y0, y1 }], and on a narrow page the plate itself, { corners: four of it, and four of each thing on it }, beside which they stand */
     setLabels(list, within = null, off = []) {
+      const lies = off.find(o => o.corners), plate = within || document.body.classList.contains('near') ? null : lies; if (lies) off = off.filter(o => o !== lies);   // close to one thing the page is that thing's
       const [x0, y0, x1, y1] = within ?? [0, 0, host.clientWidth, 1e4], isLit = l => l.id === lit || l.thing === lit, one = lit && list.some(isLit);   // the others are dim only while the lit one is in view
       const onOthers = l => { const b = boxOf(l); return off.some(o => meet(b, o)); };
       tall = host.clientWidth > 900 && host.clientHeight <= 760 ? 24 : 20;
@@ -227,10 +254,27 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       const small = host.clientWidth <= 900, tight = small || host.clientHeight <= 760, stood = small ? list.filter(l => l.is === 'token' && l.px && l.w > 0.04).map(l => { const h = l.text.length * 3.4 + 2; return { x0: l.px[0] - h, x1: l.px[0] + h, y0: l.px[1] - 8, y1: l.px[1] + 8 }; }) : [], names_ = tight ? list.filter(l => l.w > 0.04 && l.is !== 'token').map(l => l.id).join() : '';
       if (names_ !== crowded.of) { crowded.of = names_; crowded.rests = 0; crowded.out.clear(); crowded.put.clear(); }
       /* and once more when the picture has come to rest there: on the way to it they lay elsewhere */
-      if (tight && crowded.rests < 4) { const at = list.map(l => l.px && l.px.map(Math.round)).join(); crowded.rests = at === crowded.at ? crowded.rests + 1 : 0; crowded.at = at; if (crowded.rests === 4) { crowded.out.clear(); crowded.put.clear(); } }
+      if (tight && crowded.rests < 4) { const at = (plate ? plate.corners.slice(0, 4) : list.map(l => l.px)).map(p => p && p.map(Math.round)).join(); crowded.rests = at === crowded.at ? crowded.rests + 1 : 0; crowded.at = at; if (crowded.rests === 4) { crowded.out.clear(); if (!plate) crowded.put.clear(); } }
       /* there a name that would run over the edge moves in, as far as its line still stands under it; and one that would lie on another tries the
          other side of its thing (but for one that `stays` on its own: over there it would hide what it names), and a step aside, before it is left out */
-      if (tight) for (const l of list) {
+      if (plate) {
+        /* the names come once the picture is there; from then on each keeps its place, unless something else has come there */
+        const all = list.filter(l => l.px && l.w > 0.04 && l.is !== 'token' && !l.left && !l.on).sort((a, b) => (b.is === 'door') - (a.is === 'door')), here = all.every(l => l.w > 0.9) && crowded.rests >= 4, lines_ = [];
+        const lay = (l, { by, ...o }) => { l.dx = 0; l.far = 22; const b = boxOf(l), half = (b.x1 - b.x0) / 2, x = l.px[0] + by * (half - 12); l.dx = Math.max(12 - half, Math.min(half - 12, by * (half - 12) + Math.max(x0 + 6 + half - x, 0) + Math.min(x1 - 6 - half - x, 0))); clearOf(plate, o, l); return boxOf(l); };
+        const free = l => { const b = boxOf(l), line = lineOf(l); return b.y0 > y0 + 40 && !stood.some(o => meet(b, o) || meet(line, o)) && !lines_.some(o => meet(b, o)) && !onControls(l) && !onOthers(l); };
+        for (const l of all) {
+          if (crowded.out.has(l.id)) continue;
+          let to = crowded.put.get(l.id);
+          if (here && (!to || crowded.rests === 4 || (lay(l, to), !free(l)))) {
+            const was = to, cost = o => { lay(l, o); return l.far + 16 * Math.abs(o.by) + (o === was ? -60 : 0) + (off.some(g => g.grip && meet(lineOf(l), g)) ? 50 : 0); };
+            const best = list => list.map(o => ({ o, c: cost(o) })).sort((a, b) => a.c - b.c).find(({ o }) => { lay(l, o); return free(l); })?.o; to = best(was && was.row !== null ? [was, ...ROWS] : ROWS) ?? (host.clientHeight < 760 ? best(was ? [was, ...NEAR] : NEAR) : null);
+            if (to) crowded.put.set(l.id, to); else { crowded.put.delete(l.id); crowded.out.add(l.id); }
+          }
+          if (!to) { l.w = 0; continue; }
+          const b = lay(l, to); stood.push({ x0: b.x0 - 4, x1: b.x1 + 4, y0: b.y0 - 3, y1: b.y1 + 3 }); lines_.push(lineOf(l));
+        }
+      }
+      else if (tight) for (const l of list) {
         if (!l.px || l.w < 0.9 || l.is === 'token' || l.left || crowded.out.has(l.id)) continue;
         const half = l.text.length * 3.55 + 7, most = l.on || l.is ? 0 : half - 14, home = !!l.down, at = ({ over, by }) => { l.down = home !== over; const x = l.px[0] + by * most; l.dx = most && Math.max(-most, Math.min(most, by * most + Math.max(x0 + 6 + half - x, 0) + Math.min(x1 - 6 - half - x, 0))); return boxOf(l); };
         const free = b => b.y0 > y0 + 40 && !stood.some(o => meet(b, o)) && !(way && l !== door && meet(b, way)) && !onControls(l) && !onOthers(l);
@@ -248,8 +292,9 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
         if (l.thing) e.dataset.thing = l.thing; else delete e.dataset.thing;
         e.className = 'label' + (l.left ? ' left' : l.on ? ' on' : l.down ? ' down' : ' up') + (l.tiny ? ' tiny' : '') + (l.is ? ` ${l.is}` : '') + (l.fresh ? ' fresh' : '');
         e.style.transform = `translate(${l.px[0].toFixed(1)}px, ${l.px[1].toFixed(1)}px)`;
-        e.style.setProperty('--dx', `${(l.dx ?? 0).toFixed(1)}px`);
+        e.style.setProperty('--dx', `${(l.dx ?? 0).toFixed(1)}px`); e.style.setProperty('--far', `${(l.far ?? 22).toFixed(1)}px`);
       });
+      document.body.classList.toggle('door', !!plate && !!door && door.w > 0.5 && !crowded.out.has(door.id));   // it says what lies under this layer, so the list need not
     },
     /* the things whose names can be read on the picture just now */
     named: () => [...new Set(labelEls.filter(e => e.dataset.thing && Number(e.style.opacity) > 0.5).map(e => e.dataset.thing))],

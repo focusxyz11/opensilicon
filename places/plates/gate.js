@@ -48,7 +48,7 @@ export function gate(stage, group, b) {
     for (const q of more) { const a = 2 * mid - (q.tone === 'wait' ? z1 + 1 : z1), c = Math.min(DEEP, 2 * mid - z0), on = c - a > 0.3; b.set(q.n, on ? [...q.x, y, q.high, ...(q.s < 0 ? [-c, -a] : [a, c])] : hid(...q.x)); }
   }
   const spots = [
-    { id: 'inputs', name: 'inputs', boxes: [[-41, x0 + 1, low, up, za - w, za + w], [-41, x1 + 1, low, up, zc - w, zc + w]], at: [-36, low, za + w], down: true },   // under them, where no question stands
+    { id: 'inputs', name: 'inputs', boxes: [[-41, x0 + 1, low, up, za - w, za + w], [-41, x1 + 1, low, up, zc - w, zc + w]], at: [-36, up, za], down: true },   // under them, where no question stands
     { id: 'out', name: 'out', boxes: [[xm - w, 41, low, up, za - w, za + w]], at: [36, up, za] },
     { id: 'rails' }, { id: 'switch', door: true }
   ], door = { wide: 10 };

@@ -418,10 +418,10 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .names { position: absolute; inset: 0; overflow: hidden; }
 .label { position: absolute; left: 0; top: 0; padding: 1px 6px 2px; border-radius: 4px; font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--ink); background: color-mix(in srgb, var(--paper) 88%, transparent); transition: opacity 0.12s; }
 .label::before { content: ''; position: absolute; left: calc(50% - var(--dx, 0px)); width: 1px; background: var(--ink); opacity: 0.6; }
-.label.up { translate: calc(-50% + var(--dx, 0px)) calc(-100% - 22px); }
-.label.up::before { top: 100%; height: 22px; }
-.label.down { translate: calc(-50% + var(--dx, 0px)) 22px; }
-.label.down::before { bottom: 100%; height: 22px; }
+.label.up { translate: calc(-50% + var(--dx, 0px)) calc(-100% - var(--far, 22px)); }
+.label.up::before { top: 100%; height: var(--far, 22px); }
+.label.down { translate: calc(-50% + var(--dx, 0px)) var(--far, 22px); }
+.label.down::before { bottom: 100%; height: var(--far, 22px); }
 .label.on { translate: -50% -50%; }
 .label.on::before { display: none; }
 .label.left { translate: calc(-100% - 20px) -50%; }
@@ -535,7 +535,8 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body.stack .clock { display: none; }   /* nothing beats on a plate, so no room is kept for it */
   .caption h1 { font-size: 32px; } body.stack:not(.whole) .caption h1 { font-size: 28px; }
   .lead { font-size: 15px; margin-top: 3px; }
-  .scale { display: none; }
+  .grip::after { left: -12px; top: -12px; width: 24px; height: 24px; border-width: 2px; font-size: 14px; line-height: 19px; }   /* as much of its thing is seen as can be; a finger has 48 px all the same */
+  .scale { left: 0; top: 0; bottom: auto; translate: none; white-space: nowrap; } body.near .scale, body:has(.keeps.on) .scale { opacity: 0 !important; } .level-line.followed > span:last-of-type { display: inline-block; width: 200px; opacity: 0; }
   .acts { gap: 12px; }
   .acts button { font-size: 13px !important; white-space: nowrap; }
   .big-ask { top: 46px; width: calc(100% - 24px); padding: 4px 6px; font-size: 22px; } .big-ask.long { width: calc(100% - 24px); font-size: 15.5px; line-height: 1.14; } .big-ask em { margin-bottom: 2px; font-size: 13.5px; text-wrap: wrap; } .big-ask.long small { display: inline; margin-left: 9px; }   /* over the picture, never on it: its way in stands in its last line */
@@ -576,6 +577,8 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .spine-name b { transition: opacity 0.2s; } .spine:not(.listing) .spine-name b { opacity: max(1 - 1.6 * var(--g, 0), var(--by, 0)); }
   body:not(.whole) .spine-name b { padding: 2px 6px 3px !important; border-radius: 4px; background: color-mix(in srgb, var(--paper) 88%, transparent); } .spine.listing { z-index: 3; } .listing .over b { background: var(--ink) !important; color: var(--paper) !important; }
   body:not(.whole) .spine-name { pointer-events: none !important; touch-action: none; } body:not(.whole) .spine-name i { position: relative; pointer-events: auto; } body:not(.whole) .spine-name i::after { content: ""; position: absolute; inset: -20px -14px; } body:not(.whole) .spine-name.beside b { pointer-events: auto; }
+  body.stack .label:is(.up, .down)::before { width: 5px; margin-left: -2px; opacity: 0.75; background: linear-gradient(var(--ink), var(--ink)) 50% 0 / 1px 100% no-repeat, radial-gradient(circle, var(--ink) 2.2px, transparent 2.6px) 50% 100% / 5px 5px no-repeat; } body.stack .label.down::before { background-position: 50% 0, 50% 0; }   /* a long line ends in a dot, on the thing it means */
+  body.door:not(.whole, .ill) .spine:not(.listing) .spine-name.down b { opacity: 0; pointer-events: none; }   /* the door in the picture says it */
   .spine-across { display: none; }
   /* while something is wrong the names stay beside the picture, each with what was found there under it: at the end of the name at the whole stack, at its beginning at a layer */
   body.seeks .spine-name b { opacity: 1 !important; } body.seeks:not(.whole) .spine-name i::after { right: -110px; } body.seeks .spine-name b::after { display: none; }
