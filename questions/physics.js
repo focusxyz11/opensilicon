@@ -1,53 +1,69 @@
-/* One sum, kept two ways in the same shaking world. Above, currents that join into one river, and where it came out in
-   forty-eight tries; under it the same sum as eight exact bits, tried as often. The hand opens and closes each current, and
-   holds the shaking; neither is enough alone. The second time the currents have some of their shaking in common. */
+/* One sum, kept two ways in the same shaking world. Above, a pool of current behind six gates: what each lets through joins the
+   rest on its way down, and how wide they are together is the sum. Where it came out in forty-eight tries lies in a heap under
+   it, over the place where it should have come out. Under that the same sum as eight exact bits, tried as often, in a heap of the
+   same kind on the same scale. The six gates are small and alike; what shakes everything is one large grip by itself, with its
+   name on it. Neither is enough alone. The second time the currents have some of their shaking in common. */
 import engine, { COMMON, LEAST, STREAMS, asInput } from '../engines/sums.js';
+import { erfc } from '../engines/signal.js';
 import { mulberry } from '../engines/copies.js';
 import { hands } from '../kit/hands.js';
 import { pct } from '../kit/say.js';
 
-const TRIES = 48, FULL = 255, r = mulberry(5), gauss = () => { let u = 0; while (u < 1e-9) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); }, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ease = t => t * t * (3 - 2 * t);
-const SHAKES = Array.from({ length: TRIES }, () => ({ own: Array.from({ length: STREAMS }, gauss), all: gauss(), bits: Array.from({ length: 8 }, r) }));
-/* how a bank shakes, along the way: a few slow waves, the same every time, so that a hand only makes them larger */
+/* the forty-eight tries stand for very many, so that a heap and the number under it tell the same: those of the currents lie as chance spreads them, one for
+   each forty-eighth of all; those of the bits are a throw of the dice, and TRUE is one that is wrong about as often as the law says */
+const TRIES = 48, FULL = 255, TRUE = 20332, r = mulberry(5), dice = mulberry(TRUE), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), ease = t => t * t * (3 - 2 * t);
+export const THROWS = Array.from({ length: TRIES }, () => Array.from({ length: 8 }, dice)), LIES = THROWS.map((_, k) => { let a = -5, b = 5; for (let n = 0; n < 40; n++) { const m = (a + b) / 2; if (1 - erfc(m / Math.SQRT2) / 2 < (k + 0.5) / TRIES) a = m; else b = m; } return a; });
+/* how a current shakes, along the way: a few slow waves, the same every time, so that a hand only makes them larger */
 const WAVES = Array.from({ length: STREAMS + 2 }, () => Array.from({ length: 4 }, (_, k) => [(k + 2) * (0.8 + 0.5 * r()), 2 * Math.PI * r(), 1 / Math.sqrt(k + 1.5)])), wave = (k, t) => WAVES[k].reduce((s, [f, at, a]) => s + a * Math.sin(2 * Math.PI * f * t * 1.6 + at), 0);
 export const AT = 0.2, START = [0.5, 0.62, 0.34, 0.7, 0.45, 0];
 const H = hands('physics', { noise: AT, streams: START }, (u, v, s) => { s.noise = 0.02 + 0.48 * u; s.streams = START.map((a, k) => (k < Math.round(v * STREAMS) ? 1 : a)); });
+/* the tries as a heap, in columns: NEAR, how many of them are GOOD to either side, and FAR, how many there is room for. Each try falls into its own column, the
+   farthest first, and rolls down where the heap is steep, as sand does, but never over the edge of what is good; what is farther off than there is room for lies low at the end */
+export const GOOD = 0.05, heapOf = (offs, NEAR, FAR) => { const STEP = GOOD / NEAR; const high = new Map(), at = c => high.get(c) ?? 0, good = c => c >= -NEAR && c < NEAR; return offs.map((e, k) => ({ e, k })).sort((a, b) => Math.abs(b.e) - Math.abs(a.e)).map(({ e, k }) => { const fine = Math.abs(e) <= GOOD; let c = Math.abs(e) < 1e-4 ? -(k % 2) : clamp(Math.floor(e / STEP), fine ? -NEAR : -FAR, fine ? NEAR - 1 : FAR - 1); if (!fine && good(c)) c = e > 0 ? NEAR : -NEAR - 1; const past = Math.abs(e) > FAR * STEP ? Math.sign(e) : 0; if (past) while (at(c) > 3) c -= past; else for (;;) { const next = (k % 2 ? [c - 1, c + 1] : [c + 1, c - 1]).find(n => n >= -FAR && n < FAR && good(n) === good(c) && at(n) < at(c) - 1); if (next === undefined) break; c = next; } high.set(c, at(c) + 1); return { c, up: at(c) - 1, fine, past }; }); };
+/* what is missing, in the place of the line that says it is not there yet */
+const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
+
 export default {
   engine, two: true, better: null,
   get start() { return H.begin([(AT - 0.02) / 0.48, 0]); },
   input: (u, v) => { const s = H.state(u, v); return { noise: Math.round(100 * s.noise) / 100, common: s.turn % 2 ? COMMON : 0, ...asInput(s.streams) }; },
   read: (o, say, i) => ({ reads: [[pct(o.values.matter, 1), 'matter', o.values.matter > 0.05], [pct(i.noise, 0), 'noise', i.noise < LEAST - 1e-9], [pct(o.values.current / STREAMS, 0), 'current']], score: null, said: say('labels.gave', { n: pct(o.values.current / STREAMS, 0) }) }),
   draw: H.draw((g, o, say, i, h) => {
-    const { P, B, c, lab } = g, wide = B.w > 560, top = B.y + 14, low = B.h * (wide ? 0.18 : 0.17), quake = Math.max(wide ? 0 : 36, B.h * (wide ? 0.14 : 0.12)), tall = B.h - low - quake - (wide ? 14 : 8), pitch = tall / STREAMS, T = pitch * 0.86, mid = top + tall / 2, flow = h.s.streams.map((a, k) => h.ease(`c${k}`, a, h.held ? 0.001 : 0.16)), ends = B.w * (wide ? 0.6 : 0.56), xs = B.x + ends * 0.44, xj = B.x + ends * 0.8, xe = B.x + ends, across = wide ? ends : B.w;   // on a narrow page the shaking and the bits take all of it, so that a finger finds them
-    const common = i.common, sum = flow.reduce((s, a) => s + a, 0), shakes = (k, x) => i.noise * T * 0.75 * (Math.sqrt(1 - common) * wave(k, (x - B.x) / ends) + Math.sqrt(common) * wave(STREAMS + 1, (x - B.x) / ends));
-    /* the river: every open current with its own shake, side by side once they have met */
-    let over = 0; const open = flow.map((a, k) => ({ a, k, at: 0 })).filter(e => e.a > 0).map(e => { const at = over; over += e.a; return { ...e, at }; }), xsOf = Array.from({ length: 61 }, (_, n) => B.x + (xe - B.x) * n / 60);
-    const edge = open.map(({ a, k, at }) => xsOf.map(x => { const t = ease(clamp((x - xs) / (xj - xs), 0, 1)), y0 = top + (k + 0.5) * pitch - a * T / 2, y1 = mid + (at - sum / 2) * T; return [x, y0 + (y1 - y0) * t, a * T]; }));
-    edge.forEach((e, n) => {
-      const { k } = open[n], before = open.slice(0, n), pushed = (x, j) => before.slice(0, j).reduce((s, b) => s + shakes(b.k, x), 0);
-      const joined = x => ease(clamp((x - xs) / (xj - xs), 0, 1)), all = x => open.reduce((s, b) => s + shakes(b.k, x), 0);
-      const up = e.map(([x, y]) => [x, y + joined(x) * (pushed(x, n) - all(x) / 2) - (1 - joined(x)) * shakes(k, x) / 2]), down = e.map(([x, y, w], j) => [x, Math.max(up[j][1], up[j][1] + w + shakes(k, x))]);
-      c.save(); c.globalAlpha = 0.62 + 0.2 * (n % 2); c.fillStyle = P.warm; c.beginPath(); up.forEach((p, j) => (j ? c.lineTo(...p) : c.moveTo(...p))); down.reverse().forEach(p => c.lineTo(...p)); c.fill(); c.restore();
-    });
-    /* where the sum came out, try after try, against where it should: as far off as the river; both sums in one scale, and what goes on past the picture ends in a point */
-    const x0 = xe + (wide ? 34 : 16), w = B.x + B.w - x0, amp = tall / 2, X = k => x0 + w * (k + 0.5) / TRIES, tall1 = amp / 0.5, tries = (y, half, off) => {
-      g.box(x0, y - tall1 * 0.05, w, tall1 * 0.1, P.accent, 0.12); g.line([[x0, y], [x0 + w, y]], P.quiet, 1);
-      SHAKES.forEach((s, k) => { const e = off(s), far = Math.abs(e) > 0.05, yy = y - clamp(e * tall1, -half, half), on = Math.abs(e * tall1) > half, d = Math.sign(e); if (Math.abs(e) > 1e-4) g.line([[X(k), y], [X(k), yy]], far ? P.hot : P.ink, 1, null, 0.28); if (on) g.line([[X(k) - 2.6, yy + 3.2 * d], [X(k), yy], [X(k) + 2.6, yy + 3.2 * d]], P.hot, 1.4); else g.dot(X(k), yy, wide ? 3 : 2.1, far ? P.hot : P.ink); });
+    const { P, B, c, lab } = g, w = Math.min(B.w, 620), x0 = B.x + (B.w - w) / 2, mx = x0 + w / 2, wide = w > 380, NEAR = wide ? 4 : 5, FAR = 7 * NEAR, STEP = GOOD / NEAR, col = w / (2 * FAR), pile = col * (wide ? 9 : 8) + 2, bit = wide ? 17 : g.H < 270 ? 0 : 11, name = 18;   // on a low page the bits have only their name
+    /* from the top: the pool, its gates, the way down, the heap, the bits, their heap, the shaking */
+    const pool = name + (wide ? 12 : 5), gate = pool + (wide ? 16 : 8), grip = wide ? 32 : 26, ys = g.H - (wide ? 24 : 19), two = ys - (wide ? 34 : 25), yb = two - pile - bit - (wide ? 10 : 3), one = yb - (wide ? 24 : 9), top = one - pile, neck = top - (wide ? 6 : 1);
+    const pitch = w / STREAMS, T = pitch * 0.64, from = k => x0 + pitch * k + (pitch - T) / 2, flow = h.s.streams.map((a, k) => h.ease(`c${k}`, a, h.held ? 0.001 : 0.16)), sum = flow.reduce((s, a) => s + a, 0), thin = wide ? 0.42 : 0.5, common = i.common;
+    /* what should come out, and how far off is still good: one strip under both heaps */
+    g.box(mx - NEAR * col, top - 2, 2 * NEAR * col, two - top + 2, P.accent, 0.13);
+    /* the currents: each as wide as its gate is open, each with its own shake, side by side once they have met */
+    const from0 = gate, steps = Array.from({ length: 141 }, (_, n) => n / 140), y = t => from0 + (neck - from0) * t, meet = t => ease(clamp((t - 0.12) / 0.6, 0, 1)), shake = (k, t) => i.noise * T * 0.8 * Math.min(1, t * 6) * (Math.sqrt(1 - common) * wave(k, t) + Math.sqrt(common) * wave(STREAMS + 1, t));
+    const open = flow.map((a, k) => ({ a, k })).filter(e => e.a > 0), banks = steps.map(t => { const m = meet(t), s = 1 + (thin - 1) * ease(clamp((t - 0.3) / 0.6, 0, 1)), wides = open.map(({ a, k }) => Math.max(1, (a * T + shake(k, t)) * s)), all = wides.reduce((n, v) => n + v, 0); let x = mx - all / 2; return wides.map((v, n) => { const own = from(open[n].k) + shake(open[n].k, t) * 0.5, at = own + (x - own) * m; x += v; return [at, at + v]; }); });
+    const fade = c.createLinearGradient(0, neck - (wide ? 40 : 18), 0, neck); fade.addColorStop(0, P.warm); fade.addColorStop(1, 'rgba(227,162,79,0)');
+    g.box(x0, pool, w, gate - pool, P.warm, 0.95);
+    open.forEach((e, n) => { c.save(); c.globalAlpha = 0.68 + 0.27 * (e.k % 2); c.fillStyle = fade; c.beginPath(); steps.forEach((t, j) => (j ? c.lineTo(banks[j][n][0], y(t)) : c.moveTo(banks[j][n][0], y(t)))); for (let j = steps.length - 1; j >= 0; j--) c.lineTo(banks[j][n][1], y(steps[j])); c.fill(); c.restore(); });
+    /* a heap on its ground, and in the ground how far off they are on average, to either side: that is what is judged */
+    const heap = (ground, offs, mean) => {
+      g.line([[x0, ground], [x0 + w, ground]], P.faint, 1); for (const q of heapOf(offs, NEAR, FAR)) { const x = mx + (q.c + 0.5) * col, yy = ground - (q.up + 0.5) * col - 1; if (q.past) { c.fillStyle = P.hot; c.beginPath(); c.moveTo(x + q.past * col * 0.6, yy); c.lineTo(x - q.past * col * 0.4, yy - col * 0.5); c.lineTo(x - q.past * col * 0.4, yy + col * 0.5); c.fill(); } else g.dot(x, yy, col * 0.45, q.fine ? P.ink : P.hot); }
+      const m = Math.min(mean / STEP, FAR) * col; g.box(mx - m, ground + 1, 2 * m, 4, mean > GOOD ? P.hot : P.ink); return m;
     };
-    tries(mid, amp, s => (sum > 0 ? i.noise * open.reduce((n, { k }) => n + Math.sqrt(1 - common) * s.own[k] + Math.sqrt(common) * s.all, 0) / sum : 1));
+    const m = heap(one, LIES.map(q => (o.values.current > 0 ? q * o.spread : -1)), o.values.matter);
     /* the same sum as eight bits, and each of them can flip */
-    const yb = B.y + B.h - (wide ? low / 2 : low - 14), value = Math.round(o.values.current / STREAMS * FULL), q = Math.min(low * 0.42, wide ? 30 : 18), gap = (across - q) / (wide ? 7.6 : 7), under = yb + q / 2 + 8;
-    for (let k = 0; k < 8; k++) { const x = B.x + k * gap; (value >> (7 - k)) & 1 ? g.box(x, yb - q / 2, q, q, P.ink) : g.frame(x, yb - q / 2, q, q, P.ink, 1.5); }
-    tries(wide ? yb : under + 11, wide ? low * 0.5 : 13, s => { let v = value; s.bits.forEach((u, k) => { if (u < o.values.bits) v ^= 1 << k; }); return (v - value) / FULL; });
-    /* the shaking both of them feel: a wave that grows wilder along its way, and the hand goes along it to as much as it wants */
-    const from = B.x + 8, start = wide ? from : B.x + 64, far = ends * 0.4, ys = top + tall + quake / 2, high = quake * (wide ? 0.42 : 0.32), till = B.x + across - 8, xk = start + (till - start) * (h.s.noise - 0.02) / 0.48, yq = x => ys - high * (0.04 + 0.96 * (x - start) / (till - start)) * Math.sin(2 * Math.PI * 15 * (x - start) / (till - start)), way = (x0, x1) => Array.from({ length: 1 + Math.max(1, Math.ceil((x1 - x0) / 2)) }, (_, n, l) => { const x = Math.min(x1, x0 + n * 2); return [x, yq(x)]; });
-    g.line(way(xk, till), P.quiet, 1.4, null, 0.55); g.line(way(start, xk), P.ink, 2);
-    h.hold('noise', { at: [xk, ys], on: [B.x - 8, ys - Math.max(20, quake / 2), across + 16, Math.max(40, quake)], to: ([x], s) => { s.noise = clamp(0.02 + 0.48 * (x - start) / (till - start), 0.02, 0.5); }, by: [(till - start) / 48, 0] });
-    g.knob(xk, ys);
-    /* each current: how far it is open; a closed one leaves its bed, all the way to the river */
-    flow.forEach((a, k) => { const y = top + (k + 0.5) * pitch, x = from + a * far; if (!a) { const y1 = mid + (flow.slice(0, k).reduce((s, b) => s + b, 0) - sum / 2) * T; g.line(xsOf.filter(q => q >= from && q <= xj).map(q => [q, y + (y1 - y) * ease(clamp((q - xs) / (xj - xs), 0, 1))]), P.warm, 1.6, [2, 6], 0.8); } g.dot(x, y, wide ? 8.5 : 9, '#f5f2eb'); g.dot(x, y, wide ? 6 : 6.5, P.accent); h.hold(`c${k + 1}`, { at: [x, y], on: [wide ? B.x - 14 : 0, y - pitch / 2, far + (wide ? 50 : 60), pitch], to: ([to], s) => { const v = clamp((to - from) / far, 0, 1); s.streams = s.streams.map((b, j) => (j === k ? (v < 0.04 ? 0 : v) : b)); }, by: [far / 20, 0] }); });
-    /* the names, each on what it names: the river, the shaking, the same sum in bits, and the tries that both had */
-    h.way(B.x, B.y - 12, say('labels.matter'), 'switch/larger.electrons'); h.way(B.x, under, say('labels.bits'), 'blocks/stack.adder');
-    lab(B.x, wide ? ys + 11 : ys - 7, say('labels.shaking')); lab(x0 + w, B.y - 11, say('labels.tries', { n: TRIES }), 'r');
+    const value = Math.round(o.values.current / STREAMS * FULL), gap = bit + (wide ? 5 : 3); c.textAlign = 'center';
+    if (bit) for (let k = 0; k < 8; k++) { const x = mx - 4 * gap + k * gap + (gap - bit) / 2, on = (value >> (7 - k)) & 1; if (on) g.box(x, yb, bit, bit, P.ink); else { g.box(x, yb, bit, bit, '#fffdf8'); g.frame(x, yb, bit, bit, P.ink, 1.2); } if (wide) { c.font = '600 11.5px Inter, system-ui, sans-serif'; c.textBaseline = 'middle'; c.fillStyle = on ? '#fffdf8' : P.ink; c.fillText(on, x + bit / 2, yb + bit / 2 + 1); } }
+    heap(two, THROWS.map(t => (t.reduce((v, u, k) => (u < o.values.bits ? v ^ (1 << k) : v), value) - value) / FULL), o.values.bits);
+    if (wide) { const room = x0 + w - 74; lab(Math.min(mx + Math.max(m, 4 * gap) + 8, room), one + (m > room - mx - 8 ? 9 : 6), say('labels.mean')); }
+    /* what shakes both of them: a wave that grows wilder along its way, and one grip that goes along it */
+    c.font = '600 13.5px Inter, system-ui, sans-serif'; const text = say('labels.shaking'), long = c.measureText(text).width + 34, start = x0 + long / 2, till = x0 + w - long / 2, xk = start + (till - start) * (h.s.noise - 0.02) / 0.48, high = wide ? 13 : 11, tall = wide ? 34 : 30, yq = x => ys - high * (0.06 + 0.94 * (x - x0) / w) * Math.sin(2 * Math.PI * 17 * (x - x0) / w), way = (a, b) => Array.from({ length: 1 + Math.max(1, Math.ceil((b - a) / 2)) }, (_, n) => { const x = Math.min(b, a + n * 2); return [x, yq(x)]; });
+    g.line(way(xk, x0 + w), P.quiet, 1.4, null, 0.6); g.line(way(x0, xk), P.ink, 2);
+    /* held at its end, so that the ring of the keys does not lie over its name */
+    const end = long / 2 + 3; h.hold('noise', { at: [xk - end, ys], on: [xk - end - 7, ys - 24, 2 * end + 14, 48], to: ([x], s) => { s.noise = clamp(0.02 + 0.48 * (x + end - start) / (till - start), 0.02, 0.5); }, by: [(till - start) / 48, 0] });
+    c.fillStyle = P.accent; c.beginPath(); c.roundRect(xk - long / 2, ys - tall / 2, long, tall, tall / 2); c.fill(); lab(xk, ys - 6.5, text, 'c', true, '#fff');
+    /* the gates: a plate in the mouth of each current, and the grip at the end of it is the current's own edge */
+    flow.forEach((a, k) => { const x = from(k) + a * T, end = x0 + pitch * (k + 1); g.box(k ? from(k) - (pitch - T) : x0, gate - 3, (k ? pitch - T : (pitch - T) / 2), 6, P.ink); g.box(x, gate - 2.5, from(k) + T - x, 5, P.quiet); if (k === STREAMS - 1) g.box(from(k) + T, gate - 3, end - from(k) - T, 6, P.ink); });
+    flow.forEach((a, k) => { const x = from(k) + a * T, over = h.hold(`c${k + 1}`, { at: [x, gate], on: [x0 + pitch * k, pool - 18, pitch, gate + 38 - pool + 18], to: ([to], s) => { const v = clamp((to - from(k)) / T, 0, 1); s.streams = s.streams.map((b, j) => (j === k ? (v < 0.04 ? 0 : v) : b)); }, by: [T / 20, 0] }), n = over ? 7 : 6; c.fillStyle = '#fffdf8'; c.beginPath(); c.roundRect(x - n - 1.5, gate - grip / 2 - 1.5, 2 * n + 3, grip + 3, n + 1.5); c.fill(); c.fillStyle = P.accent; c.beginPath(); c.roundRect(x - n, gate - grip / 2, 2 * n, grip, n); c.fill(); });
+    /* the names, each on what it names */
+    if (!common || w > 300) lab(x0, 2, say('labels.gates')); if (common) lab(x0 + w, 2, say('labels.together'), 'r');
+    const low = pile - 2; h.way(x0, one - low, say('labels.matter', { n: TRIES }), 'switch/larger.electrons'); h.way(x0, two - low, say('labels.bits'), 'blocks/stack.adder'); lab(mx + NEAR * col + 8, one - low, say('labels.good'), 'l', false, P.accent);
+    if (typeof document !== 'undefined') saying(say(i.noise < LEAST - 1e-9 ? 'labels.calm' : 'lost'));
   })
 };
