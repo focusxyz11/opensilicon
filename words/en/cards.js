@@ -22,9 +22,9 @@ export default {
   },
   nature: {
     do: 'Push the first', low: 'Eleven and five, in ones and noughts. One push.', mid: 'Each stone pushes the next, and a one is carried on.', high: 'Sixteen. No stone knows what it did.',
-    chip: 'The same sum in gates', ai: 'Will it ever stop?', beyond: 'One small rule, again and again',
-    does: { chip: 'Do more of the sum', ai: 'Go round again', beyond: 'Add more rows' },
-    reads: { long: 'as long', ticks: 'as long', cells: 'the cells' }, against: { hand: 'Compared with one stone alone', chip: 'Compared with one gate alone', beyond: 'Compared with the one it began with' }, guess: 'In the first picture, we assume that every stone takes equally long to hit the next, though the first ones are slower, and that no time is lost at a digit. The stones only carry ones on. Where the two numbers have their ones is already seen when the stones are set up. In the chip, we assume that all gates are equally quick.'
+    chip: 'The same sum in gates', ai: 'Will they ever stop?', beyond: 'One small rule, again and again', runs: 'still runs', stopped: 'stopped at step {n}',
+    does: { chip: 'Do more of the sum', ai: 'Let them run on', beyond: 'Add more rows' },
+    reads: { long: 'as long', ticks: 'as long', cells: 'the cells' }, against: { hand: 'Compared with one stone alone', chip: 'Compared with one gate alone', ai: 'Compared with a single step', beyond: 'Compared with the one it began with' }, guess: 'In the first picture, we assume that every stone takes equally long to hit the next, though the first ones are slower, and that no time is lost at a digit. The stones only carry ones on. Where the two numbers have their ones is already seen when the stones are set up. In the chip, we assume that all gates are equally quick. We chose the five small machines. Every step of theirs is really worked out.'
   },
   body: {
     do: 'Pull the string', low: 'One string runs through fifteen joints.', mid: 'Each joint bends until it meets the stone.', high: 'It holds the stone. Where was that worked out?',
@@ -70,9 +70,9 @@ export default {
   },
   digital: {
     do: 'Move the border', low: 'A wave. We only call it ones and noughts.', mid: 'Left of the border, each column is called a 0 or a 1.', high: 'Hardly a wave is left. Was it ever ones and noughts?',
-    chip: 'No wire carries a 1', ai: 'How exact must each one be?', beyond: 'Somebody drew the line', one: '1', nought: '0',
+    chip: 'No wire carries a 1', ai: 'How exact must each one be?', beyond: 'Somebody drew the line', one: '1', nought: '0', exact: 'as they are', rough: 'rounded off',
     does: { chip: 'Move the border', ai: 'Round off more of them', beyond: 'Raise the line' },
-    reads: { heights: 'as many heights', wrong: 'as many misread', less: 'less to store', sum: 'the sum' }, still: { sum: 'still the same sum', heights: 'no more heights', wrong: 'no more misread' }, against: { hand: 'Compared with a 0 and a 1', chip: 'Compared with a border halfway', ai: 'Compared with full numbers' }, guess: 'In the first picture, we made up the wave. In the chip, the shaking is again far larger than on a real wire. Its twenty bits are shaken by different amounts, as noise would shake very many of them. Red ones were misread. In the AI picture, we made up the numbers in the pile. A rough number is none, a half or a whole. The more numbers there are, the less their sum is off.'
+    reads: { heights: 'as many heights', wrong: 'as many misread', less: 'less to store', sum: 'the sum' }, still: { sum: 'still the same sum', heights: 'no more heights', wrong: 'no more misread' }, against: { hand: 'Compared with a 0 and a 1', chip: 'Compared with a border halfway', ai: 'Compared with full numbers' }, guess: 'In the first picture, we made up the wave. In the chip, the shaking is again far larger than on a real wire. Its twenty bits are shaken by different amounts, as noise would shake very many of them. Red ones were misread. In the AI picture, we made up the 48 numbers in each pan. A rough one is none, a half or a whole. The more numbers there are, the less their sum is off.'
   },
   time: {
     do: 'Let the world turn faster', low: 'The arrow is what was learned. It nearly points at the world.', mid: 'It points at where the world was. Red is how far that is.', high: 'The world is long gone, and the lesson fades.',

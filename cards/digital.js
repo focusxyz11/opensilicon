@@ -3,10 +3,10 @@ import { runEngine } from '../engines/contract.js';
 import signal, { erfc, noiseAt } from '../engines/signal.js';
 import { DEEP, LONG, NUMBERS, rounded, default as few, waveAt } from '../engines/rounded.js';
 import { word } from '../words/index.js';
-import { mix, ss, rnd, INK, PALE, WHITE, BLUE, HOT, slab, rods, boxes, balls, sign, hang } from './tools.js';
+import { mix, ss, rnd, S, C, INK, PALE, WHITE, BLUE, HOT, slab, orb, rods, boxes, balls, sign, hang } from './tools.js';
 
 /* the hand moves the border along the wave. In the chip it is the height from which on a wire is read as a 1, from where a 0 lies to where a 1 lies and a little past them; its strength is that of the question's own
-   picture. In AI it goes up a pile of numbers, and those below it are rough */
+   picture. In AI it goes along forty-eight numbers, and those it has passed are rough */
 const SWING = 0.64, line = u => 0.9 * (u - 0.5), misread = u => runEngine(signal, { swing: SWING, line: line(u) }).values.wrong, left = share => runEngine(few, { share }).values, FULL = left(0).bits;
 const works = { hand: u => ({ heights: left(u).heights / 2 }), chip: u => ({ wrong: misread(u) / misread(0.5) }), ai: u => ({ less: FULL / left(u).bits, sum: left(u).sum }) };
 /* twenty bits that a wire carries. So that few tell the truth about many, the shakes at their readings are not left to luck: the ten of the noughts, and the ten of the ones, are spread as noise is */
@@ -36,10 +36,20 @@ export default {
     for (let k = 1; k < path.length; k++) wire.rod(k - 1, path[k - 1], path[k], 0.42); wire.done(); for (const x of [-20.6, 20.6]) slab(h, g, x, 15, 0, 0.9, 30, 0.9, h.ink);
     return u => { glass.position.y = at(line(u)); LEVEL.forEach((v, i) => { const read = Number(v > line(u)); b.put(i, path[i * FINE], [2, 2, 2], null, read !== SENT[i] ? HOT : read ? h.ink : WHITE); }); b.done(); };
   },
-  /* two piles of the same numbers, each as thick as it is large. Those that are rough are none, a half or a whole; the glass lies on the pile that is left as it was */
+  /* a balance with the same numbers in both pans, each a post as high as it is large. At the right one after another, from the front on, is made none, a half or a whole; the beam leans to the heavier side, as far as the two sums differ */
   ai: h => {
-    const g = h.group(), n = NUMBERS.length, H = 1.2, b = boxes(h, g, 2 * n), top = 0.6 + H * NUMBERS.reduce((a, v) => a + v, 0); for (const x of [-10.5, 10.5]) slab(h, g, x, 0.3, 0, 15, 0.6, 12, PALE); slab(h, g, 0, top + 0.15, 0, 37, 0.3, 13, BLUE, { see: 0.3 });
-    return u => { let c = 0; const rough = Math.round(n * u); for (const [x, all] of [[-10.5, NUMBERS], [10.5, rounded(NUMBERS, rough, 3)]]) { let y = 0.6; all.forEach((v, i) => { if (!v) return; const plain = x > 0 && i < rough; b.put(c++, [x, y + v * H / 2, 0], [12, Math.max(0.05, v * H - 0.12), 9], null, plain ? (v === 1 ? h.ink : WHITE) : h.blend('#a9cbe1', '#4f86ba', v)); y += v * H; }); } b.done(c); };
+    const g = h.group(), n = NUMBERS.length, ROW = 8, s = 1.95, ARM = 11.6, TOP = 33, LOW = 7.4, HIGH = 9.5, LEAN = 2.2, wide = ROW * s + 1.2, deep = n / ROW * s + 1.2, b = boxes(h, g, 2 * n), iron = h.mat(h.ink, { rough: 0.5 }), cords = rods(h, g, 8, h.ink); g.rotation.y = 0.3; g.position.x = -1.6;
+    slab(h, g, 0, 0.5, 0, 9, 1, 8, h.ink); const post = h.mesh(h.cyl, iron, g); post.position.set(0, TOP / 2, 0); post.scale.set(1.1, TOP, 1.1); const knob = orb(h, g, 0, TOP, 0, 1.2, BLUE), beam = slab(h, g, 0, TOP, 0, 2 * ARM + 1, 0.9, 1, h.ink), pans = [-1, 1].map(() => slab(h, g, 0, 0, 0, wide, 0.7, deep, PALE)), says = ['exact', 'rough'].map(k => sign(h, g, word(`cards.digital.${k}`), [0, 0, 0], 2.2, h.ink)); let now = null, lean = null;
+    return (u, t, dt) => {
+      const rough = Math.round(n * u), to = rounded(NUMBERS, rough, 3), k = now && dt ? 1 - Math.exp(-dt / 0.09) : 1; now = to.map((v, i) => (now ? mix(now[i], v, k) : v));
+      const more = LEAN * (left(u).sum - 1); lean = lean === null ? more : mix(lean, more, dt ? 1 - Math.exp(-dt / 0.2) : 1); beam.rotation.z = -lean;
+      [-1, 1].forEach((side, p) => {
+        const x = side * ARM * C(lean), end = TOP - side * ARM * S(lean), y = LOW + end - TOP; pans[p].position.set(x, y, 0); hang(says[p], [x, y - 2.4, deep / 2], p ? Number(rough > 0) : 1);
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, c], i) => cords.rod(p * 4 + i, [x, end, 0], [x + a * wide * 0.47, y, c * deep * 0.47], 0.16));
+        NUMBERS.forEach((v, i) => { const is = side < 0 ? v : now[i], called = side > 0 && i < rough, H = Math.max(0.12, is * HIGH); b.put(p * n + i, [x + (i % ROW - (ROW - 1) / 2) * s, y + 0.35 + H / 2, ((n / ROW - 1) / 2 - Math.floor(i / ROW)) * s], [s * 0.82, H, s * 0.82], null, called ? (to[i] === 1 ? h.ink : WHITE) : h.blend('#a9cbe1', '#4f86ba', v)); });
+      });
+      cords.done(); b.done();
+    };
   },
   /* they stand by height, each hardly taller than the next. Whom the line lets through goes on behind it */
   beyond: h => {
