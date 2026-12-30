@@ -2,6 +2,7 @@
 import { runEngine } from '../engines/contract.js';
 import fluid, { asInput, idleOf, WORLDS, YEARS } from '../engines/fluid.js';
 import loosen, { WORK } from '../engines/loosen.js';
+import sides from './fluid-sides.js';
 import { clamp, mix, ss, S, INK, PALE, WHITE, AMBER, BLUE, HOT, slab, orb, rods, boxes } from './tools.js';
 
 /* the hand says how much of it is left open: of the machine of the question's own picture, built once, while the work drifts away from it; of a chip, by what was measured; and of a chip cast for the work of 2016 */
@@ -13,7 +14,7 @@ const LANES = 16, STEPS = 20;
 const turnedAway = open => { let sum = 0, before = 0; return Array.from({ length: YEARS }, (_, y) => { for (let n = 0; n < STEPS; n++) sum += idleOf(WORLDS[0](y + (n + 0.5) / STEPS) - WORLDS[0](0), 1 - open) / STEPS; const now = Math.round(sum * LANES), row = now - before; before = now; return row; }); };
 
 export default {
-  works,
+  works, sides,
   look: { field: ['#1f5f63', '#3b8285'], dark: true, zoom: 0.96, up: -13, tilt: 0.26, turn: 0.4, key: 2.2, show: 5 / 9 },
   /* every slab is for the kinds of work in its lane; a row is a year, the first one at its foot. What is loose is gold, and bends to whatever comes; what is cast does what it was made for, and is of no use once that has gone */
   hand: h => {
