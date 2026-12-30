@@ -1,6 +1,7 @@
 /* One lamp, then many that each take less; and the same question in a chip, in AI and far from chips (cards/tools.js says how a scene is written). */
 import { runEngine } from '../engines/contract.js';
 import rebound, { LIGHT } from '../engines/rebound.js';
+import sides from './efficiency-sides.js';
 import { TAU, mix, ss, rnd, S, C, AMBER, GLOW, slab, rods, boxes, balls } from './tools.js';
 
 /* the hand makes light up to fifty times cheaper, once the one lamp has been seen; the chip's part is cut in four, three times over, each time at once. Of both as much more is asked for as of light, in two centuries */
@@ -9,7 +10,7 @@ const all = times => (({ asked, total }) => ({ asked, total }))(runEngine(reboun
 const PARTS = [0, 1, 2, 3].map(k => all(4 ** (k / LIGHT))), works = { hand: u => { const { asked: light, total } = all(cheaper(u)); return { light, total }; }, chip: u => PARTS[cut(u)] };
 
 export default {
-  works,
+  works, sides,
   look: { field: ['#1f1730', '#3a2b4a'], dark: true, night: true, zoom: 0.98, up: -5, tilt: 0.34, turn: 0.2, key: 1.3, show: 0.8 },
   hand: h => {
     const g = h.group(), n = 200, m = h.many(h.ball, h.mat('#f3c46a', { glow: '#e88a12', rough: 0.5 }), n, g), posts = h.many(h.cyl, h.mat('#9a93a6'), n, g);

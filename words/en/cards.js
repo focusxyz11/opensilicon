@@ -96,7 +96,14 @@ export default {
     do: 'Make light cheaper', low: 'One lamp, and it was dear.', mid: 'Each is smaller: it takes less. And there are more.', high: 'Less for each, and more in all.',
     chip: 'One part becomes four, and each takes less', ai: 'Halls, planned round power', beyond: 'Better engines, more coal',
     does: { chip: 'Cut each into four', ai: 'Make computing cheaper', beyond: 'Make better engines' },
-    reads: { light: 'as much light', asked: 'as many parts', total: 'as much energy in all' }, against: { hand: 'against the first lamp', chip: 'against a single part' }, guess: 'How many more are asked for as each gets cheaper. It is as in Britain from 1800 to 2000, light for each person. But people also grew much richer, and it did not go evenly: for a while they used more light with less energy. That chips go the same way is ours too. What glows is as large as the energy it takes.'
+    reads: { light: 'as much light', asked: 'as many parts', total: 'as much energy in all' }, against: { hand: 'against the first lamp', chip: 'against a single part' }, guess: 'How many more are asked for as each gets cheaper. It is as in Britain from 1800 to 2000, light for each person. But people also grew much richer, and it did not go evenly: for a while they used more light with less energy. That chips go the same way is ours too. What glows is as large as the energy it takes. For the machines, we chose to show the words of a quarter of a second, and how closely the grains lie. What each machine takes is worked out, and not measured.',
+    sides: {
+      there: 'Go to this machine', do: 'Answers at once: {answers}', way: 'What does a word take in each machine?', back: 'Back to the four worlds', all: 'Every grain is a word, as large as its energy',
+      hand: { name: 'Today', side: 'It reads once for all answers', now: '≈ {joules} J for {per} words · {watts} W in all', says: 'What it reads from the memory serves every answer at once. The more there are, the less each word takes, and the machine draws a little more.' },
+      chip: { name: 'Memory that adds', side: 'The way to the memory is short', now: '≈ {joules} J for {per} words · {watts} W in all', says: 'It saves on the way, even for a single answer. With more answers it waits less, and draws more.' },
+      ai: { name: 'Adders beneath', side: 'It saves on both', now: '≈ {joules} J for {per} words · {watts} W in all', says: 'The way is short, and one reading serves every answer. So it writes far more words, and draws up to {more} times as much.' },
+      beyond: { name: 'A mind cast in metal', side: 'It reads nothing', now: '≈ {joules} J for {per} words · {watts} W in all', says: 'A word takes little, always. But it is fully on, whether one asks or many. It writes {room} answers at a time, and the others wait in line.' }
+    }
   },
   geometry: {
     do: 'Pull the parts apart', low: 'Close enough to think. And hot.', mid: 'Cooler. And every trip is longer.', high: 'Cool, and far from each other.',
