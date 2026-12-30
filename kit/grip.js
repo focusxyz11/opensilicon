@@ -60,7 +60,7 @@ export function createGrip(host, { project, onPull }) {
       else {
         const u = held?.u ?? placeOf(g.k, v), a = lies(now, Math.max(0, u - 0.05)), b = lies(now, Math.min(1, u + 0.05));   // its way, just here
         if (a && b) el.style.setProperty('--way', `${Math.atan2(b[1] - a[1], b[0] - a[0]).toFixed(3)}rad`);
-        box = { x0: px[0] - 17, x1: px[0] + 17, y0: px[1] - 17, y1: px[1] + 17 }; el.style.pointerEvents = 'auto'; el.style.visibility = 'visible'; el.classList.toggle('left', px[0] > host.clientWidth - 170); el.style.transform = `translate(${px[0].toFixed(1)}px, ${px[1].toFixed(1)}px)`;
+        box = { grip: true, x0: px[0] - 17, x1: px[0] + 17, y0: px[1] - 17, y1: px[1] + 17 }; el.style.pointerEvents = 'auto'; el.style.visibility = 'visible'; el.classList.toggle('left', px[0] > host.clientWidth - 170); el.style.transform = `translate(${px[0].toFixed(1)}px, ${px[1].toFixed(1)}px)`;
       }
       el.style.opacity = seen.toFixed(2);
     }

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import waiting, { MOST, ROOM, ROWS, BEATS, START, beat, course, pairs, stands } from '../engines/waiting.js';
 import { runEngine, checkEngine } from '../engines/contract.js';
 import { view, createAdder, createIdea } from '../places/blocks/adder.js';
+import { POSE } from '../places/fold/state.js';
 import { createBoxes } from '../kit/boxes.js';
 import * as THREE from '../kit/vendor/three.min.js';
 import { RoundedBoxGeometry } from '../kit/vendor/three-extras.js';
@@ -114,6 +115,19 @@ test('the one adder and this are one picture: the view only draws back, and all 
   assert.ok(last.span > 4 * first);
   const mine = createIdea({ THREE }); assert.ok(mine.holds(0.25, 3) && !mine.holds(0.25, 2) && !mine.holds(0.86, 3)); assert.deepEqual(mine.labels().map(l => l.id), ['road', 'room', 'adders', 'out']);
   a.update({ ...STEP, level: 2 }); assert.ok(a.labels().some(l => l.id === 'answer'), 'and back');
+});
+
+test('wherever a hand rests on the way there, nothing is drawn beyond the room the words leave it', () => {
+  for (const [how, room] of [[{ most: 390, least: 0, middle: 195, unit: 760 }, [36, 142, 372, 440]], [{ most: 914, least: 0, middle: 720, unit: 800 }, [255, 172, 1270, 595]]]) {
+    const a = make(); a.update({ ...STEP, level: 2 }); view(room, how);
+    for (let level = 2.05; level < 2.97; level += 0.05) {
+      a.update({ ...STEP, level }); const v = view(room, how); a.update({ ...STEP, level, deep: v.deep });
+      const { group, box, mesh } = POSE.blocks, wide = [Infinity, -Infinity], high = [Infinity, -Infinity], at = (x, z) => { const p = group.localToWorld(new THREE.Vector3(x, 0, z)); return [v.at[0] + (p.x - v.center[0]) * how.unit / v.span, v.at[1] + (p.z - v.center[2]) * how.unit / v.span * Math.sin(v.tilt)]; };
+      group.updateMatrixWorld(true);
+      for (let i = 0; i < mesh.count; i++) { const b = box(i); if (b[1] - b[0] < 1e-6 || b[5] - b[4] < 1e-6 || b[3] < 0) continue; for (const [x, z] of [[b[0], b[4]], [b[1], b[5]]]) { const [px, py] = at(x, z); wide[0] = Math.min(wide[0], px); wide[1] = Math.max(wide[1], px); high[0] = Math.min(high[0], py); high[1] = Math.max(high[1], py); } }
+      assert.ok(wide[0] > room[0] - 60 && wide[1] < room[2] + 60 && high[0] > room[1] - 25 && high[1] < room[3] + 25, `${level.toFixed(2)}: from ${wide.map(Math.round)} and ${high.map(Math.round)}, in a room of ${room}`);
+    }
+  }
 });
 
 test('at a lower voltage a sum takes longer and the road does not notice: so whoever waited may not be the one who waits now', () => {

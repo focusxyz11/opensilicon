@@ -35,7 +35,7 @@ export function beneathAt({ n, reads, adds, perGB, warms, mind, said, sums, rest
     if (held) all = most(MOST_WARM);
     part.hot = Math.max(0, n / all - n / allAt(1));
   }
-  return { part, leaves, hottest: ROOM + up * all, held };
+  return { part, leaves, summing: perSum * sums, hottest: ROOM + up * all, held };
 }
 
 /* The warmest place of the two other machines, by the same cooler and the same joints. In today's it is the big chip: nothing lies on it,

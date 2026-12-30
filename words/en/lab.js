@@ -298,7 +298,7 @@ export default {
   read: { hard: 'Why it is hard', where: 'Where in the machine you meet it', machines: 'What the machines do about it', stuck: 'Somebody was stuck here', from: 'Where this comes from' },
   all: { drawn: '≈ drawn, to compare' },
   follow: {
-    heat: { start: 'Follow the heat', stop: 'Let it go', now: 'following the heat', least: 'little', most: 'most' }
+    heat: { start: 'Follow the heat', stop: 'Let it go', now: 'following the heat', least: 'little heat', most: 'most' }
   },
   keys: { met: 'done', unmet: 'not yet', changed: 'changed' },   // said, never shown
   frame: {
@@ -414,7 +414,7 @@ export default {
     strip: 'One word: {ms} ms, before {was}', stripSame: 'One word: {ms} ms, about as before'
   },
   dare: {
-    ask: { speed: 'Same work, twice the words?', energy: 'Same work, half the joules?', cost: 'Same work, half the money?', slips: 'Same work, twice the years?' },
+    ask: { speed: 'Can you get twice the words?', energy: 'Can you halve the joules?', cost: 'Can you halve the money?', slips: 'Can you double the years?' },
     asked: { speed: '{n} answers, twice the words?', energy: '{n} answers, half the joules?', cost: '{n} answers, half the money?', slips: '{n} answers, twice the years?' },
     /* what is reached, and after it what is asked next; its tick says that this hand did it */
     has: { speed: 'Twice the words', energy: 'Half the joules', cost: 'Half the money', slips: 'Twice the years' }, on: { speed: '{n} the words', energy: '{n} of the joules', cost: '{n} of the money', slips: '{n} the years' },
