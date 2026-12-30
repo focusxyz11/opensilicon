@@ -64,13 +64,13 @@ for (const [name, size] of [['at a desk', { width: 1440, height: 900 }], ['on a 
   });
 });
 
-test('on a phone the list says the layer in view and the two beside it, one finger on a name is there; what a measure means stands in the place of the words, never on the pile; and bar, line and sentence stand clear of each other', { skip }, async () => {
+test('on a phone the layer in view and the two beside it are named, each once: the one below at its door in the picture; one finger on a name is there; what a measure means stands in the place of the words, never on the pile; and bar, line and sentence stand clear of each other', { skip }, async () => {
   await visit('#chip-stack', { width: 390, height: 844 }, async (page, frames) => {
-    const list = () => page.evaluate(() => { const box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, meet = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1], names = [...document.querySelectorAll('.spine-name > b')].filter(e => getComputedStyle(e).opacity > 0.9), labels = [...document.querySelectorAll('.label')].filter(e => e.style.opacity > 0.5); return { names: names.map(e => e.firstChild.textContent), lie: labels.filter(l => names.some(n => meet(box(l), box(n)))).map(l => l.textContent) }; });
-    await frames(60); assert.deepEqual(await list(), { names: ['Package', 'Chip', 'Block'], lie: [] });
-    await page.evaluate(() => window.__lab.pull('share', 8)); await page.waitForFunction(() => !document.querySelector('.caption .did').hidden, null, { timeout: 60000 }); await frames(60); assert.deepEqual(await list(), { names: ['Package', 'Chip', 'Block'], lie: [] });
+    const list = () => page.evaluate(() => { const box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }, meet = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1], names = [...document.querySelectorAll('.spine-name > b')].filter(e => getComputedStyle(e).opacity > 0.9), labels = [...document.querySelectorAll('.label')].filter(e => e.style.opacity > 0.5); return { names: names.map(e => e.firstChild.textContent), door: labels.filter(l => l.matches('.door')).map(l => l.textContent), lie: labels.filter(l => names.some(n => meet(box(l), box(n)))).map(l => l.textContent) }; });
+    await frames(60); assert.deepEqual(await list(), { names: ['Package', 'Chip'], door: ['Block'], lie: [] });
+    await page.evaluate(() => window.__lab.pull('share', 8)); await page.waitForFunction(() => !document.querySelector('.caption .did').hidden, null, { timeout: 60000 }); await frames(60); assert.deepEqual(await list(), { names: ['Package', 'Chip'], door: ['Block'], lie: [] });
     const [bar, name, says] = await page.evaluate(() => ['.strip', '.before span', 'p:not(.all)'].map(q => { const r = document.querySelector(`.caption .did ${q}`).getBoundingClientRect(); return [r.top, r.bottom]; })); assert.ok(name[0] - bar[1] >= 3 && says[0] - name[1] >= 3, `${bar}, ${name}, ${says}`);
-    { const r = await page.locator('.spine-name > b').nth(4).boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); } await page.waitForFunction(() => location.hash === '#blocks-stack', null, { timeout: 60000 });
+    for (const [name, nth, to] of [['.label.door', 0, '#blocks-stack'], ['.spine-name > b', 3, '#chip-stack']]) { const r = await page.locator(name).nth(nth).boundingBox(); await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await page.waitForFunction(to => location.hash === to, to, { timeout: 60000 }); await frames(60); }
     await page.evaluate(() => window.__lab.be('whole/stack')); await frames(60);
     for (const n of [1, 20]) {
       await page.evaluate(n => window.__lab.pull('answers', n), n); await frames(40); await page.click('.judge'); await page.waitForFunction(() => document.querySelector('.tip.on') && document.body.classList.contains('judges'), null, { timeout: 60000 }); await frames(4);
@@ -89,5 +89,34 @@ test('on a phone the list of machines lies over the names under it; their lines 
     const whole = lines.filter(l => !l.broken), each = whole.map(l => l.long / l.n); assert.ok(whole.length >= 4 && lines.length - whole.length <= 1 && Math.max(...each) < 1.1 * Math.min(...each) && Math.min(...lines.map(l => l.long)) > 12, JSON.stringify(lines));
     await page.evaluate(() => window.__lab.be('chip/idea')); await frames(60);
     assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.spine-name > b')].filter(e => getComputedStyle(e).opacity > 0.1).map(e => e.firstChild.textContent)), ['Chip']);
+  });
+});
+
+test('on a phone no name lies on the plate it belongs to: each stands beside it, on a line that ends at its thing, in every machine', { skip }, async () => {
+  await visit('#chip-stack', { width: 390, height: 844 }, async (page, frames) => {
+    const wrong = [];
+    for (const a of ['mind/stack', 'machine/stack', 'package/stack', 'chip/stack', 'blocks/stack', 'gate/stack', 'switch/stack', 'atom/stack', 'mind/stack~cast', 'switch/stack~adds', 'package/stack~beneath', 'machine/stack~flows']) {
+      await page.evaluate(a => window.__lab.be(a), a); await frames(60);
+      wrong.push(...await page.evaluate(a => {
+        const l = window.__lab, i = l.aim.deep, c = l.stack.cornersOf(i).slice(0, 4).map(p => l.project(...p)), [left, right, back, front] = c, out = [], all = [...document.querySelectorAll('.label:not(.token)')].filter(e => +e.style.opacity > 0.5).map(e => ({ t: e.textContent, r: e.getBoundingClientRect(), line: parseFloat(getComputedStyle(e, '::before').height) }));
+        const side = (p, q, [x, y]) => (q[0] - p[0]) * (y - p[1]) - (q[1] - p[1]) * (x - p[0]), ring = [left, back, right, front], on = p => ring.every((q, k) => side(q, ring[(k + 1) % 4], p) > 0);
+        if (all.length < 2) out.push(`${a}: ${all.length} names`);
+        for (const { t, r, line } of all) { for (const x of [r.left + 4, (r.left + r.right) / 2, r.right - 4]) if (on([x, (r.top + r.bottom) / 2])) { out.push(`${a}: "${t}" lies on the plate`); break; } if (!(line >= 22)) out.push(`${a}: "${t}" has a line of ${line}`); }
+        all.forEach((p, k) => all.slice(k + 1).forEach(q => { if (p.r.left < q.r.right && p.r.right > q.r.left && p.r.top < q.r.bottom && p.r.bottom > q.r.top) out.push(`${a}: "${p.t}" lies on "${q.t}"`); }));
+        return out;
+      }, a));
+    }
+    assert.deepEqual(wrong, []);
+  });
+});
+
+test('on a phone nobody is dared before a hand has changed something, and the colours of heat say which is little and which the most', { skip }, async () => {
+  await visit('#package-stack', { width: 390, height: 844 }, async (page, frames) => {
+    const dared = () => page.evaluate(() => [document.querySelector('.dare').textContent, [...document.querySelectorAll('.run:not([hidden]) s')].some(s => !s.hidden)]);
+    await frames(40); assert.deepEqual(await dared(), ['One package:', false]);
+    await page.evaluate(() => window.__lab.pull('road', 3)); await frames(10); const [text, mark] = await dared(); assert.ok(mark && text !== 'One package:', text);
+    await page.evaluate(() => window.__lab.be('package/real+heat')); await frames(30);
+    const [scale, trust] = await page.evaluate(() => ['.scale', '.trust'].map(q => { const e = document.querySelector(q), r = e.getBoundingClientRect(); return { on: +getComputedStyle(e).opacity, left: r.left, right: r.right, middle: (r.top + r.bottom) / 2 }; }));
+    assert.ok(scale.on > 0.9 && scale.left > 0 && scale.right < trust.left && Math.abs(scale.middle - trust.middle) < 6, JSON.stringify([scale, trust]));
   });
 });

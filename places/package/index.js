@@ -14,7 +14,7 @@ import { first } from '../../kit/touch.js';
 import { part, word } from '../../words/index.js';
 import { mix, smooth } from '../stack/parts.js';
 import { board } from '../board/index.js';
-import { FAR, UP, restOf, standsIn, under } from '../lift/index.js';
+import { FAR, UP, covers, restOf, standsIn, under } from '../lift/index.js';
 import { runEngine } from '../../engines/contract.js';
 import pack, { STACKS } from '../../engines/pack.js';
 import { PULL, wide as tbs } from '../../lab/numbers.js';
@@ -293,6 +293,9 @@ export function createPackage(stage, kit) {
   /* what stands forward of a stack: its place too, so that the view stays where it is when it goes up */
   const column = i => { const b = whole(i), p = PLACES[i]; return [Math.min(b[0], p.x - S), Math.max(b[1], p.x + S), FLOOR, b[3], Math.min(b[4], p.z - S), Math.max(b[5], p.z + S)]; };
 
+  /* the blank's name points at its near half, so that its line lies on it alone; under a hand a stack may cover it */
+  const blankAt = () => [PLACES[BLANK].x + at[BLANK][0], PLACES[BLANK].z + at[BLANK][1] + 2.2 * MM], hidden = () => Math.max(...faces.map(i => covers(blankAt(), [PLACES[i].x + at[i][0], PLACES[i].z + at[i][1]], lift[i], base, page)));
+
   const place = {
     group, update, grab, values: left,
     holds: zoom => zoom < LAST - 0.004 && zoom > HERE - 0.05,
@@ -303,7 +306,7 @@ export function createPackage(stage, kit) {
       return [
         name('memory', (i => [PLACES[i].x + at[i][0], TOP + lift[i] * UP, PLACES[i].z + at[i][1]])([2, 1, 0].find(here) ?? 2), real), name('chip', [0, 0, D * 0.4], little ? 0 : real),
         name('road', [PLACES[roadBy()].s * (W + NEAR / 2), TOP, PLACES[roadBy()].z], real * (out < STACKS ? Math.abs(1 - 2 * lift[5]) : 0), { say: layers > 2.5 ? 'deep' : 'road' }),
-        name('blank', [PLACES[3].x + at[3][0], TOP + lift[3] * UP, PLACES[3].z + at[3][1]], little ? 0 : real * (1 - lift[4])),
+        name('blank', [blankAt()[0], TOP + lift[BLANK] * UP, blankAt()[1]], little ? 0 : real * (1 - hidden())),
         name('left', (p => [p.x, FLOOR, p.z])(PLACES[ORDER.find(i => !here(i)) ?? 2]), real * (out && !hold ? 1 : 0), { on: true }),
         name('memory', [SEAM - (little ? 0.62 : 0.5) * MM, FLOORS[6][1] + seen, 0], cut * (split ? 0 : 1), { on: true }),
         name('left', [SEAM - (little ? 0 : 0.4 * MM), FLOORS[openAt ? openAt - 1 : 8][1] + seen / 2, 0], cut * (split ? smooth(0.3, 0.8, opened) : 0), { on: true, say: little ? 'cut' : 'cutAll', fill: split ? left(split - 1) : null }),

@@ -41,7 +41,7 @@ body.reading .caption { visibility: hidden; transition: visibility 0s 0.4s; }
 .level-line.new span { color: var(--accent-ink); font-weight: 600; }
 .level-line.followed span { color: var(--heat); font-weight: 600; }
 .step, .other, .look, .to-contents, .share { appearance: none; border: 0; background: none; padding: 6px 0; font: 600 14px Inter, system-ui, sans-serif; color: var(--accent-ink); cursor: pointer; border-radius: 4px; }
-..other:hover, .look:hover, .to-contents:hover, .share:hover { text-decoration: underline; text-underline-offset: 3px; }
+.other:hover, .look:hover, .to-contents:hover, .share:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 .clock { width: fit-content; margin: 0 auto 8px; border-radius: 2px; background: color-mix(in srgb, var(--paper) 88%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--paper) 88%, transparent); font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; }   /* on paper of its own: the picture may come down that far */
 .clock i { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--accent); transition: background 0.1s; }
@@ -159,7 +159,7 @@ body.changing .trouble, body.changing .acts, body.changing .made-as { opacity: 0
 /* what a move did: the time of a word as one bar, its longest part in the color of the problem, and under it a line for how long it took before */
 .lines-held { white-space: nowrap; }   /* while a number is in the hand its lines are not broken anew (kit/words.js) */
 .did { display: flex; flex-direction: column; margin: 9px auto 0; width: min(430px, 100%); }   /* the bar, the line with its name, the sentence: each keeps its own room */
-.did[hidden], .mine-is[hidden], .now.yours .lead:not(.mine-is), .now.moved .lead, .told-why .telling, body.whole .told-why .trouble .why, body.whole .now:is(.for-one, .comes) ~ .trouble .why { display: none; }
+.did[hidden], .mine-is[hidden], .now.yours .lead:not(.mine-is), .now.moved .lead, .told-why .telling, body.whole .told-why .trouble .why, body.whole .now:is(.for-one, .comes):not(.yours) ~ .trouble .why { display: none; }
 .strip { display: flex; flex: none; gap: 2px; height: 20px; }
 .strip .bit { appearance: none; border: 0; padding: 0; margin: 0; min-width: 2px; height: 20px; flex: none; overflow: hidden; border-radius: 3px; background: color-mix(in srgb, var(--ink) 13%, var(--paper)); color: var(--ink); font: 500 13px/20px Inter, system-ui, sans-serif; cursor: pointer; transition: width 0.7s ease-in-out; } .did.held :is(.bit, .before) { transition-duration: 0.1s; }
 .small-bits span { line-height: 20px; color: var(--ink); }   /* the name of the piece it stands beside */
@@ -178,7 +178,7 @@ body.changing .trouble, body.changing .acts, body.changing .made-as { opacity: 0
 .asks li { font: 400 22px/1.25 'Instrument Serif', Georgia, serif; color: var(--ink); } .asks b { display: block; font: 600 15px/1.35 Inter, system-ui, sans-serif; color: var(--heat); } .asks .ok b { color: var(--accent-ink); }
 .calls { position: absolute; left: 50%; top: 40px; translate: -50% 0; width: min(760px, calc(100% - 80px)); padding: 6px 20px 8px; text-align: center; pointer-events: none; opacity: calc(var(--said, 1) * (1 - var(--read, 0) * 2)); }
 .calls .for { font-weight: 600; font-size: 15.5px; } .calls .asks li { font-size: 27px; } .calls.met .for { color: var(--accent-ink); }
-.needs .share { margin: 0 9px; }
+.needs .share { margin: 0 9px; } .where { margin: 7px 0 3px; font-size: 15px; line-height: 1.4; text-wrap: balance; } .where .share { margin: 0 0 0 5px; white-space: nowrap; } .where .share:not(:hover) { text-decoration: none; } body.whole .caption:has(.where:not([hidden])) .trouble.rests[hidden] { display: none; }   /* where to look, for whoever is quick enough and still not served: in the place of the line about the problem */
 /* something is wrong with a machine: one thing to measure under the name of the layer, and what was read (kit/probe.js) */
 .probe[hidden], .probe [hidden], .now.probing .lead { display: none; } .probe { display: flow-root; margin-top: 10px; } .probe p { margin: 0 auto 8px; max-width: 34em; font-size: 17px; line-height: 1.45; text-wrap: balance; } .probe .odd { color: var(--heat-ink, var(--heat)); font-weight: 600; } .probe .probe-did { font-size: 16px; }
 body.ill:not(.near) .control { height: 0; min-height: 0 !important; overflow: hidden; visibility: hidden; }   /* nothing races while one looks; its place is still measured */
@@ -320,7 +320,7 @@ body.carried :is(.caption, .names, .big-ask, .foot, .link, .spine-take) { opacit
 
 /* what the pointer is on */
 #world.can { cursor: pointer; }
-.tip { position: absolute; z-index: 2; left: 0; top: 0; max-width: 270px; padding: 8px 11px 9px; border-radius: 7px; background: var(--paper); font-size: 13px; line-height: 1.4; opacity: 0; transition: opacity 0.12s; }
+.tip { position: absolute; z-index: 3; left: 0; top: 0; max-width: 270px; padding: 8px 11px 9px; border-radius: 7px; background: var(--paper); font-size: 13px; line-height: 1.4; opacity: 0; transition: opacity 0.12s; }
 .tip.on { opacity: 1; }
 @media (max-width: 900px) { body.judges .caption > * { opacity: 0 !important; visibility: hidden; transition: opacity 0.17s, visibility 0s 0.17s; } body.judges .tip { background: none; text-align: center; font-size: 15px; line-height: 1.45; } }   /* what a measure means stands in the place of the words for as long as it is asked for */
 .tip b { display: block; font-weight: 600; }
@@ -418,10 +418,10 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .names { position: absolute; inset: 0; overflow: hidden; }
 .label { position: absolute; left: 0; top: 0; padding: 1px 6px 2px; border-radius: 4px; font-size: 13px; font-weight: 500; white-space: nowrap; color: var(--ink); background: color-mix(in srgb, var(--paper) 88%, transparent); transition: opacity 0.12s; }
 .label::before { content: ''; position: absolute; left: calc(50% - var(--dx, 0px)); width: 1px; background: var(--ink); opacity: 0.6; }
-.label.up { translate: calc(-50% + var(--dx, 0px)) calc(-100% - 22px); }
-.label.up::before { top: 100%; height: 22px; }
-.label.down { translate: calc(-50% + var(--dx, 0px)) 22px; }
-.label.down::before { bottom: 100%; height: 22px; }
+.label.up { translate: calc(-50% + var(--dx, 0px)) calc(-100% - var(--far, 22px)); }
+.label.up::before { top: 100%; height: var(--far, 22px); }
+.label.down { translate: calc(-50% + var(--dx, 0px)) var(--far, 22px); }
+.label.down::before { bottom: 100%; height: var(--far, 22px); }
 .label.on { translate: -50% -50%; }
 .label.on::before { display: none; }
 .label.left { translate: calc(-100% - 20px) -50%; }
@@ -533,7 +533,8 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   body.stack .clock { display: none; }   /* nothing beats on a plate, so no room is kept for it */
   .caption h1 { font-size: 32px; } body.stack:not(.whole) .caption h1 { font-size: 28px; }
   .lead { font-size: 15px; margin-top: 3px; }
-  .scale { display: none; }
+  .grip::after { left: -12px; top: -12px; width: 24px; height: 24px; border-width: 2px; font-size: 14px; line-height: 19px; }   /* as much of its thing is seen as can be; a finger has 48 px all the same */
+  .scale { left: 0; top: 0; bottom: auto; translate: none; white-space: nowrap; } body.near .scale, body:has(.keeps.on) .scale { opacity: 0 !important; } .level-line.followed > span:last-of-type { display: inline-block; width: 200px; opacity: 0; }
   .acts { gap: 12px; }
   .acts button { font-size: 13px !important; white-space: nowrap; }
   .big-ask { top: 46px; width: calc(100% - 24px); padding: 4px 6px; font-size: 22px; } .big-ask.long { width: calc(100% - 24px); font-size: 15.5px; line-height: 1.14; } .big-ask em { margin-bottom: 2px; font-size: 13.5px; text-wrap: wrap; } .big-ask.long small { display: inline; margin-left: 9px; }   /* over the picture, never on it: its way in stands in its last line */
@@ -574,6 +575,8 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .spine-name b { transition: opacity 0.2s; } .spine:not(.listing) .spine-name b { opacity: max(1 - 1.6 * var(--g, 0), var(--by, 0)); }
   body:not(.whole) .spine-name b { padding: 2px 6px 3px !important; border-radius: 4px; background: color-mix(in srgb, var(--paper) 88%, transparent); } .spine.listing { z-index: 3; } .listing .over b { background: var(--ink) !important; color: var(--paper) !important; }
   body:not(.whole) .spine-name { pointer-events: none !important; touch-action: none; } body:not(.whole) .spine-name i { position: relative; pointer-events: auto; } body:not(.whole) .spine-name i::after { content: ""; position: absolute; inset: -20px -14px; } body:not(.whole) .spine-name.beside b { pointer-events: auto; }
+  body.stack .label:is(.up, .down)::before { width: 5px; margin-left: -2px; opacity: 0.75; background: linear-gradient(var(--ink), var(--ink)) 50% 0 / 1px 100% no-repeat, radial-gradient(circle, var(--ink) 2.2px, transparent 2.6px) 50% 100% / 5px 5px no-repeat; } body.stack .label.down::before { background-position: 50% 0, 50% 0; }   /* a long line ends in a dot, on the thing it means */
+  body.door:not(.whole, .ill) .spine:not(.listing) .spine-name.down b { opacity: 0; pointer-events: none; }   /* the door in the picture says it */
   .spine-across { display: none; }
   /* while something is wrong the names stay beside the picture, each with what was found there under it: at the end of the name at the whole stack, at its beginning at a layer */
   body.seeks .spine-name b { opacity: 1 !important; } body.seeks:not(.whole) .spine-name i::after { right: -110px; } body.seeks .spine-name b::after { display: none; }
