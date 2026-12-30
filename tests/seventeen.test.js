@@ -10,6 +10,7 @@ import { raisedBy, splitThing, thingsAt } from '../lab/things.js';
 import { stuckAt } from '../lab/stuck.js';
 import { part, word } from '../words/index.js';
 import { CARDS } from '../cards/index.js';
+import { STRETCH } from '../cards/efficiency-sides.js';
 import cardWords from '../words/en/cards.js';
 import { runEngine } from '../engines/contract.js';
 import ball from '../engines/ball.js';
@@ -347,6 +348,20 @@ test('Fluid, the machines: the kept one never changes and falls behind, the reca
   }
   assert.ok(works.hand(1).newer >= 10 && works.hand(0).newer === 1 && late <= 2 && works.chip(1).gone >= 36, 'the one pays with its age, the other with its pile');
   assert.equal(flows(0).all.length, all('flows').share + 1); assert.ok(works.ai(0).chips === all('flows').share && works.ai(0).chips >= 50 * CHIPS && works.ai(0).idle > 90, 'with chips that wait'); assert.ok(works.beyond(0).words * 100 < works.hand(0).words && works.beyond(0).words * 5 < works.ai(0).words && works.beyond(0).waits > 80, 'with waiting');
+});
+
+test('Efficiency, the machines: asked for more, a word takes less and the whole takes more in three of them, and the fourth never changes; and the grains in a jar are together as much as it draws', () => {
+  const { sides } = CARDS.efficiency, us = [0, 0.05, 0.2, 0.35, 0.5, 0.75, 0.9, 1], ids = { hand: 'today', chip: 'adds', ai: 'beneath', beyond: 'cast' }, law = (id, answers) => runEngine(wait, { answers, machine: MACHINES.findIndex(m => m.id === id) }).values, near = (a, b, tol, what) => assert.ok(Math.abs(a / b - 1) < tol, `${what}: ${a}, ${b}`);
+  assert.deepEqual([sides.works.hand(0).answers, sides.works.hand(1).answers, STRETCH], [1, FITS, 1 / 4]);   // a quarter of a second, as the page says
+  let one = null; for (const [scene, id] of Object.entries(ids)) {
+    const said = us.map(sides.works[scene]); said.forEach(v => { const { energy, all } = law(id, v.answers); near(v.watts, energy * all, 0.05, `${id} watts`); near(v.joules, energy * v.per, 0.05, `${id} joules`); });
+    for (const [i, answers] of us.map(u => sides.works[scene](u).answers).entries()) if (i) { const a = law(id, said[i - 1].answers), b = law(id, answers), [least, most] = [a, b].map(v => v.energy * v.all); if (id === 'cast') { near(b.energy, a.energy, 1e-9, 'cast'); near(b.all, a.all, 1e-9, 'cast'); } else if (answers > said[i - 1].answers) assert.ok(b.energy < a.energy && most > least, `${id} ${answers}`); }
+    /* the jar itself, with nothing to draw on */
+    const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, construct: () => any }), set = sides[scene]({ T: any, group: () => any, mat: () => any, mesh: () => any, blend: () => any, many: () => { const m = []; made.push(m); return { put: (i, p, size) => { m[i] = { p, size }; }, rod: () => {}, done: (n = m.length) => { m.length = n; } }; } }), [grains] = made;
+    for (const u of [0, 1]) { set(u, 0, 0); const { all, energy } = law(id, u ? FITS : 1), whole = grains.reduce((s, g) => s + g.size[0] ** 3, 0); one ??= whole / (energy * all); near(whole / (energy * all), one, 1e-6, `${id} grains`); assert.equal(grains.length, Math.ceil(all * STRETCH)); near(grains[0].size[0] ** 3, one * energy / STRETCH, 1e-6, `${id} grain`);
+      const top = Math.max(...grains.map(g => g.p[1] + g.size[0] / 2)); assert.ok(top < 60 && grains.every(g => Math.hypot(g.p[0], g.p[2]) + g.size[0] / 2 < 13.01), `${id} in its jar`); }
+    const still = JSON.stringify(grains); set(0.4, 0, 0); set(1, 5, 0); assert.equal(JSON.stringify(grains), still, 'the same hand, the same jar');
+  }
 });
 
 const browser = await open().catch(() => null);
