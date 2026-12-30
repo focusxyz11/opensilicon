@@ -20,7 +20,7 @@ export default {
   nature: {
     do: 'Push the first', low: 'Eleven and five, in ones and noughts. One push.', mid: 'Each stone hands a one on to the next.', high: 'Sixteen. No stone knows what it did.',
     chip: 'The same sum in gates', ai: 'Will it ever stop?', beyond: 'One small rule, followed on',
-    reads: { long: 'as long so far', ticks: 'as long', cells: 'the cells' }, against: { hand: 'against a chip, which adds far larger numbers', chip: 'against one gate alone', beyond: 'against the one it began with' }, guess: 'That a stone takes as long from the first push on, and that a digit holds nothing up. The digits of the answer are put up beforehand, as if nothing were carried; the stones do the carrying. All gates are taken to be equally quick.'
+    reads: { long: 'as long', ticks: 'as long', cells: 'the cells' }, against: { hand: 'against one stone alone', chip: 'against one gate alone', beyond: 'against the one it began with' }, guess: 'That a stone takes as long from the first push on, and that a digit holds nothing up. Where both numbers have a one, or one of them, is seen as the stones are set up; the stones do the carrying. All gates are taken to be equally quick.'
   },
   body: {
     do: 'Pull the string', low: 'One string runs through fifteen joints.', mid: 'Each joint bends until it meets the stone.', high: 'It holds. Where was that worked out?',
