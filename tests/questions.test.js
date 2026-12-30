@@ -10,14 +10,14 @@ import { thingsAt } from '../lab/things.js';
 import wafer, { WAFERS } from '../engines/wafer.js';
 import signal, { misread, NOISE } from '../engines/signal.js';
 import sums, { COMMON, STREAMS, asInput } from '../engines/sums.js';
-import exhaust, { ASKED, CARRIES, MACHINES, arrives, faultOf, hidesIn, proves } from '../engines/exhaust.js';
+import exhaust, { ASKED, CARRIES, CUTS, MACHINES, arrives, faultOf, hidesIn, proves } from '../engines/exhaust.js';
 import rule, { CELLS, SHOWN } from '../engines/rule.js';
 import nature from '../questions/nature.js';
 import sheet from '../engines/sheet.js';
 import rebound from '../engines/rebound.js';
 import foresee, { LAST } from '../engines/foresee.js';
 import moore from '../questions/moore.js';
-import trust from '../questions/trust.js';
+import trust, { click, clickAt } from '../questions/trust.js';
 
 const run = (e, i) => runEngine(e, i), ok = (e, i) => assert.ok(run(e, i).passes, `${e.id} ${JSON.stringify(i)}`), no = (e, i) => assert.ok(!run(e, i).passes, `${e.id} ${JSON.stringify(i)}`);
 
@@ -92,6 +92,17 @@ test('what comes of trying says what it found, and a proved join is no longer on
   const i = trust.input(1, 1), said = proved => trust.read(runEngine(exhaust, { ...i, proved }), k => k, i);
   assert.equal(faultOf(0).kind, 'block'); assert.equal(said(0).said, 'labels.found', 'every case was tried, and one of them was wrong');
   assert.deepEqual([0, 2, 3].map(n => said(n).reads[2].slice(0, 2)), [['3', 'joins'], ['1', 'join'], ['0', 'joins']]);
+});
+
+test('no click on the adder is lost: three cut it, and with a fourth the nearest cut moves there, one that is not proved if there is one', () => {
+  const s = { cuts: [], sent: [], last: null, moved: null }, at = k => { const does = clickAt(s, k, 2); click(s, does); return does; };
+  for (const k of [32, 24, 48]) assert.deepEqual(at(k), { cut: k }); assert.deepEqual(s.cuts, [32, 24, 48]);
+  assert.deepEqual(at(16), { cut: 16, from: 24 }); assert.deepEqual([s.cuts, s.moved, s.last], [[32, 16, 48], { to: 16, from: 24, nth: 1 }, 16]); assert.ok(runEngine(exhaust, { bits: ASKED, first: 16, second: 32, third: 48 }).passes, 'and so it can be won from any three cuts');
+  s.sent = [16, 48]; assert.deepEqual(at(12), { cut: 12, from: 32 }, 'a proof stays where it is while another cut can move'); assert.deepEqual(s.sent, [16, 48]);
+  s.sent = [12, 16, 48]; assert.equal(at(44).from, 48); assert.deepEqual([s.cuts.length, s.sent], [CUTS, [12, 16]], 'a proved one is open again where it goes');
+  assert.deepEqual([at(43), at(17)], [{ over: 44 }, { away: 16 }]); assert.deepEqual([s.cuts, s.sent], [[12, 44], [12]]);
+  /* wherever one clicks, whatever was cut and proved before, something comes of it */
+  for (let bits = 0; bits < 8; bits++) for (let k = 1; k < ASKED; k++) { const was = { cuts: [16, 32, 48], sent: [16, 32, 48].filter((_, j) => bits >> j & 1), last: 48, moved: null }, now = structuredClone(was), does = clickAt(now, k, 2); click(now, does); if (does.over !== undefined) assert.ok(was.cuts.includes(does.over) && !was.sent.includes(does.over)); else assert.notDeepEqual(now.cuts, was.cuts, `${k}`); assert.equal(new Set(now.cuts).size, now.cuts.length); }
 });
 
 test('a cell turned over makes two worlds: what differs is only below it, and grows by one cell a side at most', () => {
