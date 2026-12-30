@@ -25,7 +25,6 @@ import { LIGHT } from '../engines/rebound.js';
 import scribe from '../engines/scribe.js';
 import wafer from '../engines/wafer.js';
 import { DEEP, LONG, NUMBERS } from '../engines/rounded.js';
-import { ENGLISH } from '../words/index.js';
 import fluid, { asInput as built, idleOf, WORLDS } from '../engines/fluid.js';
 import loosen, { WORK } from '../engines/loosen.js';
 import sums, { asInput as asStreams } from '../engines/sums.js';
@@ -221,10 +220,10 @@ test('Fluid: the looser, the more work is done and the more energy it takes; wha
     const [blocks] = piles(u), { fits } = runEngine(loosen, { open: u }).values; assert.equal(count(blocks, HOT), 100 - Math.round(100 * fits)); assert.equal(count(blocks, AMBER), Math.round(100 * fits) - 59); assert.equal(blocks.length - count(blocks, HOT), 100, 'no part of the chip is lost');
   }
   for (const k of ['then', 'now']) assert.equal(WORK.reduce((s, w) => s + w[k], 0), 100);
+  assert.equal(cardWords.fluid.kinds.length, WORK.length, 'each pile has its name');
 });
 
 test('Emergence: nobody flocks alone, one neighbour more and most do; a loop holds only where both hear each other well; digits grow evenly while whole sums jump; and each is seen as it is counted', () => {
-  assert.equal(ENGLISH.cards.fluid.kinds.length, WORK.length, 'each pile has its name');
   const { works, hand, chip, ai } = CARDS.emergence, at = [0, 0.25, 0.5, 0.75, 1], speed = sees => runEngine(flock, { sees }).values.speed;
   assert.deepEqual([works.hand(0), works.chip(0), works.ai(0)], [{ speed: 1 }, { left: 1 }, { digits: 1, sums: 1 }]); assert.ok(speed(0) < 0.1 && speed(3) < 0.5 && speed(4) > 0.7 && speed(7) > 0.85); for (let k = 1; k <= SEES; k++) assert.ok(speed(k) > speed(k - 1), `${k} neighbours`);
   assert.ok(works.hand(0.29).speed * speed(0) < 0.35 && works.hand(0.78).speed * speed(0) > 0.85, 'as the words beside it say');
@@ -297,12 +296,12 @@ test('Whole: far steadier than a leg, then no better, then worse; a word is lost
   down.forEach((d, k) => { const { whole } = runEngine(vote, { part: PLAIN, ...asInput(Array(7).fill(0), [...Array(k).keys()]) }).values, missed = PLAIN * 0.12; assert.ok(Math.abs((whole - missed) / (1 - 2 * missed) - d * PLAIN) < 1e-9, `${k} gone`); });
   assert.ok(down[0] < 0.05 && down[1] < 0.2 && down[2] > 0.7 && down[2] < 1 && down[3] > 3 && Math.abs(down[4] - 10) < 1e-9); assert.deepEqual(c[0], { flips: 1, lost: 1 }); for (const u of at) assert.ok(Object.values(works.hand(u)).every(v => v >= 1), 'said so that it is more, never less');
   for (let i = 1; i < 5; i++) assert.ok(c[i].flips > c[i - 1].flips && c[i].lost > c[i - 1].lost && c[i].lost > c[i].flips ** 1.7 && c[i].lost < c[i].flips ** 2, `${i}`);
-  /* the scenes themselves, with nothing to draw on: a mark that stands up is a try that went wrong */
-  const scene = make => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = make({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, blend: () => '', many: (_, m, n) => { const e = { n, high: [], put: (i, p, s) => { e.high[i] = s[1]; }, done: () => {} }; made.push(e); return e; } }); return { set, red: () => made.find(e => e.n === 100).high.filter(y => y > 1).length }; };
-  for (const [make, says] of [[hand, u => (works.hand(u).often ?? 1 / works.hand(u).rarely) * PLAIN], [chip, u => works.chip(u).lost * atLeast(2, 12, 1 / 200)]]) {
   /* the word: none is red while the guards can still tell which it was, and one that they set right is as gold as they; with a second, two are red and the guards are grey */
   { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = chip({ T: any, blend: (a, b, t) => (t > 0.5 ? b : a), group: () => any, mat: () => any, mesh: () => any, many: (_, m, n) => { const e = { n, col: [], put: (i, p, s, r, col) => { e.col[i] = col; }, done: () => {} }; made.push(e); return e; } }), of = (n, col) => made.find(e => e.n === n).col.filter(c => c === col).length, [red, gold, grey] = ['#e0561f', '#eeab3c', '#a3a199'];
     for (const [u, bad, right] of [[0, 0, 0], [0.2, 0, 1], [0.5, 0, 1], [1, 2, 0]]) { set(u, 0, 0); assert.deepEqual([of(8, red), of(8, gold), of(4, bad ? grey : gold)], [bad, right, 4], `the word, ${u}`); } }
+  /* the scenes themselves, with nothing to draw on: a mark that stands up is a try that went wrong */
+  const scene = make => { const made = [], any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), set: () => true, apply: () => any, construct: () => any }), set = make({ T: any, ink: '', group: () => any, mat: () => any, mesh: () => any, blend: () => '', many: (_, m, n) => { const e = { n, high: [], put: (i, p, s) => { e.high[i] = s[1]; }, done: () => {} }; made.push(e); return e; } }); return { set, red: () => made.find(e => e.n === 100).high.filter(y => y > 1).length }; };
+  for (const [make, says] of [[hand, u => (works.hand(u).often ?? 1 / works.hand(u).rarely) * PLAIN], [chip, u => works.chip(u).lost * atLeast(2, 12, 1 / 200)]]) {
     const still = scene(make), moved = scene(make); moved.set(0, 0, 0); for (const u of at) { still.set(u, 0, 0); assert.equal(still.red(), Math.round(100 * says(u)), `${u}`); }
     for (const u of [1, 0, 0.5]) { for (let k = 0; k < 72; k++) moved.set(u, 0, 1 / 60); assert.equal(moved.red(), Math.round(100 * says(u)), `after 1.2 s, ${u}`); }
   }
