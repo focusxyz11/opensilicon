@@ -114,7 +114,7 @@ export default {
   },
   geometry: {
     do: 'Pull the parts apart', low: 'Close enough to think together. But hot.', mid: 'Cooler. But every trip is longer.', high: 'Cool, and far from each other.',
-    chip: 'Memory, right beside logic', ai: 'A building laid round its pipes', beyond: 'A city, pulled the same two ways',
+    chip: 'Memory and logic, close or apart', ai: 'A building laid round its pipes', beyond: 'A city, pulled the same two ways',
     does: { chip: 'Pull the parts apart', ai: 'Pull the racks apart', beyond: 'Spread the city out' },
     reads: { trip: 'as long a trip', cool: 'as cool' }, against: { hand: 'against all of them close together', chip: 'against its parts at their closest' }, guess: 'In the first picture, we chose how easily heat gets through the ball, compared with how easily it gets out. In the chip, we chose how far heat spreads. The parts are made up, and all alike. How warm each of the four machines gets is a guess too. The short trips of two of them come from two studies, so nobody knows which is shorter.',
     sides: {
