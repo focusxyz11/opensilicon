@@ -25,7 +25,7 @@ export default {
     mind: { says: 'Asked twice: first “too {right}”, then “too {odd}”. Nothing was changed in between.', note: 'two answers' },
     blocks: { says: 'One of them is wrong now and then, and does not say so.', note: 'one fails' },
     gate: { says: 'In one adder they are {later} late, and the next sum starts without them.', note: '{later} late' },
-    switch: { says: 'In one adder the switches are worn. They need a harder push, by {behind}, so they open late.', note: 'some are worn' }
+    switch: { says: 'In one adder the switches are worn: they need {behind} more push to open, and open late.', note: 'some are worn' }
   },
   coarse: {
     whose: "The boy's machine", comes: 'The boy without a voice talks faster than ever, and some of his words come out strange.', take: 'Look into it', want: 'the right words',

@@ -89,7 +89,7 @@ export default {
       more: 'Read once, used by all, and no road: {after} words a second, not {before}. But where does all the heat go?',
       whole: '{after} words a second, not {before}. But what lies close together gets warm together: {warm} at the bottom of its piles.',
       wholeHot: 'It could go faster, but it may not: {warm} at the bottom of its piles, and only one roof to cool them.',
-      package: '{after} words a second, and {warm} at the bottom. Higher piles are quicker, as long as they stay cool.',
+      package: '{after} words a second, and {warm} at the bottom. Higher piles are quicker, if they stay cool.',
       packageHot: 'Too warm to go faster: {after} words a second. All the heat leaves by one roof. Is a higher pile still better?',
       titles: { package: 'One roof' }, sides: { package: 'Piles, {high} pieces high' },
       takes: { package: { much: 'piles', of: 'with one roof each' }, chip: { much: 'laid on each other', of: 'as a sheet that is folded' } },
@@ -132,7 +132,7 @@ export default {
       few: 'Cooler, but not quicker: with so few answers the fold is not too warm yet. Ask for more at once, and pile it higher.',
       veins: 'Alone they hurried nothing. Between the folds they do: {after} words a second, not {alone}. Their pump takes {pump} watts. How slowly may it run?',
       slow: 'Too slow. The water is hot before it is through, and the pile has to wait: {after} words a second, at {warm}.', slowPackage: 'The water runs too slowly for so high a pile: {after} words a second, at {warm}. Let it run faster.',
-      package: 'Every piece has a cooler of its own, so none is over {warm}. But the water wants room: this pile is {tall} mm high, not {dry}.',
+      package: 'Every piece has its own cooler: none is over {warm}. But water wants room: a pile is {tall} mm high, not {dry}.',
       fold: 'Laid on each other, with water between: {after} words a second, not {before}, and {warm} where it is warmest.',
       titles: { package: 'Many coolers' }, sides: { package: 'Piles, {high} pieces high, with water between' }
     },

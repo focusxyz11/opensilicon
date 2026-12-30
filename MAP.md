@@ -55,7 +55,7 @@ The same eight layers in a brain, beside today's machine: `brain/`, from 24 sour
 | Package | long fibres | Which regions are joined, and that half the way costs half as much. A brain as small as that is imagined. |
 | Chip | a folded sheet | The shape of these folds, and where they light up. |
 | Block | contacts | This branch, where its contacts stand, and their rhythm. It is slowed down. |
-| Gate | one nerve cell | The branches of this one, grown by rule. Its pulse is slowed down. |
+| Gate | one nerve cell | The branches of this one, grown by rule and drawn thicker than they are. Its pulse is slowed down. |
 | Switch | a gate of protein | The way between shut and open, and where the salt is. |
 | Atom | salt in water | Where each water is, and only some are drawn. There are also far too many guests here for so few waters and atoms, so that you find some, salt has a second half that is left out, and an electron would be gone before you saw it. |
 
