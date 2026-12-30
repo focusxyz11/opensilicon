@@ -26,7 +26,7 @@ export default {
     blocks: { much: 'one wire', of: 'adds {anMeet} numbers by itself' },
     gate: { much: 'no gate', of: 'is needed for that' },
     switch: { much: 'half open', of: 'as far as its number says' },
-    atom: { much: 'a few electrons', of: 'more or fewer, and the sum is off' }
+    atom: { much: 'a few electrons', of: 'too many, and the sum is off' }
   },
   down: {
     mind: 'The machine it runs on',

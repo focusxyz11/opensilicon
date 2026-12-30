@@ -14,7 +14,7 @@
        gives   (below, hand) => what it promises the layer above, in UNITS, made of what the layer below has promised it.
                The others pass on what they get
        from, leads, and inside: { place: { level: { from, leads } } }
-     costs     { more: $, or alone: $ for one, beside: W around it }; checks: false where nobody could notice a number that went wrong; off: s until one is, where none is ever right (engines/slips.js)
+     costs     { more: $, or alone: $ for one, beside: W around it }; checks: false where nobody could notice a number that went wrong; off: s until one is, where all are a little (engines/slips.js)
      hand      what a hand can change in it: { name: { unit, range, default } }
      law       (hand, promised) => how long each part of a word takes, for the one law that judges all of them (engines/wait.js)
    }
