@@ -1,10 +1,57 @@
-/* The Package of physics that adds: one of its eight pieces, cut open. Floor over floor of numbers with thin tubes through all of them, and over it, lifted a little, the chip with the doors; copper on copper between them.
-   At the right a corner is cut out of both, and there one sees how it works: numbers go down along the tubes, one floor adds, and a sum comes back up. One floor at a time, for all of them share the same doors. */
+/* The Machine and the Package of physics that adds: a package of today beside eight pieces that hold the mind, and one of the pieces, cut open. The mind they hold: places/plates/analog-top.js. */
 
-import { createBalls, mix, smooth } from '../stack/parts.js';
+import { createBalls, mix, smooth, wayOf } from '../stack/parts.js';
+import { CHIPS, FULL } from '../../engines/analog.js';
 
 const list = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+export const FLOORS = 6;
+/* the mind lies in as many floors on both plates, so that nothing of it changes on its way down: the k-th of them in a pile from y0 to y1 */
+export const floorOf = ([x0, x1, y0, y1, z0, z1], k) => { const each = (y1 - y0) / (FLOORS - 0.22); return [x0, x1, y0 + k * each, y0 + (k + 0.78) * each, z0, z1]; };
+
+/* where things stand on the Machine, for that plate and for the small one at the foot of the mind: a package of today at the left, with a chip as large as a piece and five stacks, and the eight at the right */
+export const HALF = [6, 7], CHIP = [-32.5, 0], PACK = [-47.4, -17.6, -13.4, 13.4], STACKS = [[-42.7, 8], [-42.7, 0], [-42.7, -8], [-22.3, 8.4], [-22.3, -8.4]], pieceAt = i => [-6 + (i % 4) * 15, i < 4 ? -11 : 11];
+
+/* Machine: a package of today for what is new with every word, and eight pieces that hold the mind and add. A word goes out to one of them, back to the big chip, out to the next: one thing at a time, and only where it is something works.
+   The memory beside the big chip holds nothing but what the answers have said: as much of it is filled as they take */
+const GO = 1.5, ASKS = 0.8, THINKS = 1, TURN = 2 * GO + ASKS + THINKS;   // s: there, or back; in the piece; in the big chip
+export function machine(stage, group, b) {
+  const y = 0.8, low = y + 0.5, HIGH = 4.2, on = y + 0.9, side = 3.3, deep = 3.6, LEVELS = 8, bodyOf = i => { const [x, z] = pieceAt(i); return [x - HALF[0], x + HALF[0], low, low + HIGH, z - HALF[1], z + HALF[1]]; };
+  b.add('board', -48.6, 48.6, 0, y, -20.4, 20.4); b.add('dark', PACK[0], PACK[1], y, on, PACK[2], PACK[3]); b.add('silicon', PACK[0] + 1, PACK[1] - 1, on, on + 0.3, PACK[2] + 0.9, PACK[3] - 0.9);
+  b.add('copper', PACK[1], pieceAt(3)[0] + 0.8, y, y + 0.22, -0.8, 0.8); for (let i = 0; i < CHIPS; i++) { const [x, z] = pieceAt(i), s = Math.sign(z); b.add('copper', x - 0.8, x + 0.8, y, y + 0.22, ...(s < 0 ? [-HALF[1], -0.8] : [0.8, HALF[1]])); }
+  b.add('contact', CHIP[0] - HALF[0], CHIP[0] + HALF[0], on + 0.3, on + 1.1, -HALF[1], HALF[1]); const core = b.add('wait', CHIP[0] - HALF[0] + 0.5, CHIP[0] + HALF[0] - 0.5, on + 1.1, on + 1.8, -HALF[1] + 0.5, HALF[1] - 0.5);
+  /* the memory: pale where it is empty. What is said goes in from the top of the first stack, where one sees it */
+  const each = 0.62, foot = on + 0.7, room = STACKS.flatMap(([x, z]) => { b.add('contact', x - side - 0.2, x + side + 0.2, on + 0.3, foot, z - deep - 0.2, z + deep + 0.2); return list(LEVELS, k => [x - side, x + side, foot + (LEVELS - 1 - k) * each, foot + (LEVELS - 1 - k + 0.78) * each, z - deep, z + deep]); }); room.forEach(q => b.add('spacer', ...q)); const full = room.map(() => b.add('memory'));
+  const lidOf = (q, at) => [q[0] + 1.3, q[1] - 1.3, at, at + 0.5, q[4] + 1.3, q[5] - 1.3], pieces = list(CHIPS, i => { const q = bodyOf(i); b.add('dark', q[0] - 0.4, q[1] + 0.4, y, low, q[4] - 0.4, q[5] + 0.4); return { floors: list(FLOORS, k => b.add('memory', ...floorOf(q, k))), lid: b.add('wait', ...lidOf(q, q[3])), lit: 0 }; });
+  b.done();
+  const ball = createBalls(stage, group, 1, 'moves'), ways = list(CHIPS, i => { const [x, z] = pieceAt(i), h = y + 1.35; return wayOf([[CHIP[0] + HALF[0] - 1, h, 0], [x, h, 0], [x, h, Math.sign(z) * (Math.abs(z) - HALF[1] + 1.4)]]); }), order = [4, 0, 5, 1, 6, 2, 7, 3];
+  let come = 1, asked = 0, lit = 0, said = -1, was = 1;
+  return {
+    update(t, { set: { answers = 1 } = {}, dt = 0, still } = {}) {
+      const soft = k => (still ? 1 : 1 - Math.exp(-Math.max(dt, 0.004) / k)); if (asked) asked--; else come = 1; const here = smooth(0.9, 0.98, come);
+      if (here !== was) { pieces.forEach((q, i) => { const p = bodyOf(i), top = p[3] + 3.4 * (1 - here); q.floors.forEach((n, k) => b.set(n, here ? floorOf(p, k) : null)); b.set(q.lid, here ? lidOf(p, top) : null); }); was = here; }   // nothing is in them before the mind is; then each gets its lid
+      const u = still ? THINKS + 0.62 * GO : t % TURN, who = order[still ? 2 : Math.floor(t / TURN) % CHIPS], out = u - THINKS, back = u - THINKS - GO - ASKS, p = back > 0 ? 1 - smooth(0, GO, back) : smooth(0, GO, out);
+      ball.put(0, ...ways[who].at(p), here * 1.25 * smooth(0, 0.05, p) * smooth(1, 0.96, p)); ball.send();
+      lit += ((u < THINKS || u > TURN - 0.15 || still ? 1 : 0) - lit) * soft(0.22); b.tint(core, 'wait', 'work', lit * here);
+      pieces.forEach((q, i) => { q.lit += ((i === who && (still || (u > THINKS + GO - 0.12 && u < THINKS + GO + ASKS)) ? 1 : 0) - q.lit) * soft(0.2); b.tint(q.lid, 'wait', 'work', q.lit); });   // its numbers keep their colour: they stay what they are, whatever is asked of them
+      if (Math.abs(answers - said) > 1e-3) { said = said < 0 || still ? answers : said + (answers - said) * soft(0.2); const much = room.length * Math.min(1, said / FULL); full.forEach((n, i) => { const f = Math.max(0, Math.min(1, much - i)), q = room[i]; b.set(n, f > 0.004 ? [q[0] - 0.05, mix(q[0], q[1] + 0.05, f), q[2], q[3] + 0.04, q[4] - 0.05, q[5] + 0.05] : null); }); }
+      b.send();
+    },
+    /* an eighth of the mind into each piece, a part of every floor of it (places/lands/) */
+    holds(f) { come = f; asked = 1; return { layers: false, places: list(CHIPS, i => { const q = bodyOf(i); return { over: [q[0], q[1], y + 9, y + 9 + HIGH, q[4], q[5]], in: q.map((v, k) => v + (k % 2 ? 0.03 : -0.03)) }; }) }; },
+    spots: [
+      { id: 'pieces', name: 'pieces', boxes: list(CHIPS, i => { const q = bodyOf(i); return [q[0] - 0.4, q[1] + 0.4, y, q[3] + 0.5, q[4] - 0.4, q[5] + 0.4]; }), at: [pieceAt(2)[0], low + HIGH + 0.5, pieceAt(2)[1] - 5] },
+      { id: 'rest', name: 'rest', boxes: [[PACK[0], PACK[1], y, foot + LEVELS * each, PACK[2], PACK[3]]], at: [CHIP[0], on + 1.8, -5] },
+      { id: 'said', name: 'said', boxes: STACKS.map(([x, z]) => [x - side - 0.2, x + side + 0.2, on + 0.3, foot + LEVELS * each, z - deep - 0.2, z + deep + 0.2]), at: [STACKS[0][0], on + 0.6, STACKS[0][1] + deep], down: true },
+      { id: 'way', name: 'way', boxes: [[PACK[1], pieceAt(3)[0] + 0.8, y, y + 2.4, -1.6, 1.6]], at: [-14.8, y + 0.3, 0] },
+      { id: 'piece', boxes: [[...[pieceAt(5)[0] - HALF[0] - 0.4, pieceAt(5)[0] + HALF[0] + 0.4], y, low + HIGH + 0.6, pieceAt(5)[1] - HALF[1] - 0.4, pieceAt(5)[1] + HALF[1] + 0.4]], at: [pieceAt(5)[0], low + HIGH + 0.5, pieceAt(5)[1]], door: true, down: true }
+    ],
+    door: { at: [pieceAt(5)[0], low + HIGH + 0.5, pieceAt(5)[1]], wide: 2 * HALF[0] }
+  };
+}
+
 const SHEETS = 14, WHOLE = 2, EACH = 0.62, TREAD = 2.3, L = -37.6, R = 37, B = -17, F = 17, FOOT = 1.6, LIFT = 2.3, LOOP = 7.6, ON = L + 3 * TREAD, FIELD = [(R - ON) / 5, (F - B) / 3], CUT = [ON + 3 * FIELD[0], B + 2 * FIELD[1]];     // floors that are drawn, for many more, and how many of them lie under the cut; how high one is; every four of them end a step sooner; s for one sum. From where all of them lie, and the chip on them; a field of it: the corner that is cut out is two of them
+/* Package: one of the pieces, cut open. Floor over floor of numbers with thin tubes through all of them, and over it, lifted a little, the chip with the doors; copper on copper between them. At the right a corner
+   is cut out of both, and there one sees how it works: numbers go down along the tubes, one floor adds, and a sum comes back up. One floor at a time, for all of them share the same doors */
 export function package_(stage, group, b) {
   const top = FOOT + SHEETS * EACH, under = top + LIFT, over = under + 0.75, leftOf = k => L + TREAD * Math.min(3, Math.floor(k / 4)), floors = [], between = [];
   /* whatever has the corner cut out of it is two boxes */
