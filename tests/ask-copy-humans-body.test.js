@@ -12,7 +12,7 @@ import grip, { FROM, KINDS, SQUEEZE, asInput as shape, feltAt, outlineOf, tooSof
 import looking, { ASKED, CROWD, MIDDLE, NAMES, WIDEST, fits, vaseAt, yoursFor } from '../engines/looking.js';
 import scribe, { COPIES, FIRST, LESSONS, NEAR, armsOf, asInput, lineOf, strays } from '../engines/scribe.js';
 import words from '../words/en/questions.js';
-import { hidesAt } from '../questions/humans.js';
+import { BEGIN, STEP, hidesAt } from '../questions/humans.js';
 import copy from '../questions/copy.js';
 import { feels } from '../questions/body.js';
 
@@ -89,6 +89,13 @@ test('the one among many: a stricter wish and people, a wish bent to it, or foun
   assert.ok(bent.passes && bent.values.left < 40, 'who can say it needs hardly anybody');
   assert.ok(look({ own: 1, met: 1 }).passes && !look({ made: 100, own: 1, met: 1 }).passes && !look({ halo: 0.05, own: 1, met: 1 }).passes);
   for (const i of [{ halo: 0.1, people: 9, own: 20 }, { people: 3 }]) { const { left, seen, unseen, found } = look(i).values; assert.ok(Math.abs(found - seen / left) < 1e-12 && seen + unseen === ASKED, 'the numbers add up'); }
+});
+
+test('press by press it can be done as well: some steps stricter and a few more people, on every visit, and one step too many shuts it out', () => {
+  for (const o of [null, ...OTHERS]) {
+    const at = (k, people) => look({ halo: BEGIN / STEP ** k, people, ...(o ? { two: 1, yours: yoursFor(o), ...Object.fromEntries(NAMES.map(k => [`${k}2`, o[k]])) } : {}) }), last = [...Array(10).keys()].filter(k => at(k, 1).inside).at(-1);
+    assert.ok(last >= 2 && last < 9 && !at(last + 1, 12).inside && !at(last, 1).passes && at(last, 12).passes, `${last} steps`);
+  }
 });
 
 test('whoever looks alone has to come to it; and what the visitor has looked at the others need not', () => {
