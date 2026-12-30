@@ -337,6 +337,7 @@ test('what is still open, by hand: the words of every question stand there alway
   const server = await serve(), { page, errors, until, press, open: opened } = await visit(server, '#package-stack');
   try {
     await press('.ways [data-way="asks"]'); await opened('all'); assert.equal(await read(page), 17); assert.equal(await page.evaluate(() => document.querySelectorAll('.ask-card').length), 17);
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.ask-card')].map(c => [c.dataset.ask, c.textContent])), await page.evaluate(() => [...document.querySelectorAll('.ask-list li button')].map(b => [b.dataset.ask, b.getAttribute('aria-label')])), 'a card says its question whole');
     assert.ok(await page.evaluate(() => document.querySelector('.form').hidden), 'one page, and not one to look at and one to read');
     await until(() => [...document.querySelectorAll('.ask-card canvas')].every(c => c.width > 200));   // the picture of each is drawn
     await press('.ask-card[data-ask="geometry"]'); await opened('geometry');
