@@ -42,23 +42,34 @@ export default {
       P.forEach(([one, a, q, c], i) => { const hop = Math.abs(S(q * 9 + t * (3 + q * 3))); b.put(i, [(one ? 1 : -1) * (d / 2 + 1.6 + 0.6 * k) + a * way * d, 2.4 + hop * 4.2 * k, (c / 4.4) * d], [2.4, 2.4, 2.4], null, one ? WHITE : h.ink); }); b.done();
     };
   },
-  /* eight currents come together in one wire, which is as thick as all of them; and a hundred answers of a mind that lives on such sums. The red ones went wrong */
+  /* eight currents come together in one wire, which is as thick as all of them; and a hundred answers of a mind that lives on such sums, ticked, or crossed out in red */
   ai: h => {
     const g = h.group(), r = rnd(3), I = [...Array(8)].map(() => 0.35 + 0.65 * r()), FINE = 30, x0 = -19, x1 = 6, y = k => 35 - k * 2.5, feed = I.map(a => rods(h, g, FINE, CU, { rough: 0.35, metal: 0.5 })), main = rods(h, g, 9, CU, { rough: 0.35, metal: 0.5 }), dots = balls(h, g, 8), W = I.map((_, k) => [r() * TAU, r() * TAU, k]);
-    const board = h.group(g), tiles = boxes(h, board, 100), order = [...Array(100)].map((_, i) => [r(), i]).sort((a, b) => a[0] - b[0]).map(q => q[1]); board.position.set(0, 7, 0); board.rotation.x = 0.95; slab(h, board, 0, 0, 0, 39, 0.8, 11.5, PALE);
+    const board = h.group(g), one = boxes(h, board, 100), two = boxes(h, board, 100), order = [...Array(100)].map((_, i) => [r(), i]).sort((a, b) => a[0] - b[0]).map(q => q[1]); board.position.set(0, 7, 0); board.rotation.x = 0.95; slab(h, board, 0, 0, 0, 40, 0.8, 12, WHITE);
     return (u, t) => {
       const k = shake(u); let sum = 0; I.forEach((a, i) => { const w = v => 0.17 * k * (S(W[i][0] + v * 13 + t * 7) + S(W[i][1] + v * 22 - t * 9)) * ss(0, 0.2, v), p = j => [mix(x0, x1, j / FINE), y(i) + w(j / FINE), -4.4]; for (let j = 0; j < FINE; j++) feed[i].rod(j, p(j), p(j + 1), 1.5 * Math.sqrt(a)); feed[i].done(); dots.put(i, [x0, y(i), -4.4], Array(3).fill(3 * Math.sqrt(a)), null, AMBER); sum += a; main.rod(i, [x1, y(i), -4.4], [x1, i < 7 ? y(i + 1) : 8, -4.4], 1.5 * Math.sqrt(sum)); }); main.done(8); dots.done();
-      const wrong = 100 - Math.round(kept(u)); order.forEach((at, i) => tiles.put(at, [(at % 20 - 9.5) * 1.9, 0.9, (Math.floor(at / 20) - 2) * 2.1], [1.6, 1, 1.8], null, i < wrong ? HOT : h.ink)); tiles.done();
+      const wrong = 100 - Math.round(kept(u)); order.forEach((at, i) => { const x = (at % 20 - 9.5) * 1.92, z = (Math.floor(at / 20) - 2) * 2.2, no = i < wrong, line = (m, [p, q], [v, w]) => m.put(at, [x + (p + v) / 2, 0.75, z + (q + w) / 2], [Math.hypot(v - p, w - q) + 0.3, 0.7, 0.38], [0, Math.atan2(q - w, v - p), 0], no ? HOT : h.ink); if (no) { line(one, [-0.55, -0.6], [0.55, 0.6]); line(two, [-0.55, 0.6], [0.55, -0.6]); } else { line(one, [-0.65, 0.05], [-0.2, 0.6]); line(two, [-0.2, 0.6], [0.65, -0.65]); } }); one.done(); two.done();
     };
   },
-  /* two strands part, and each finds itself a new other half (amber), letter by letter, jostled all the while */
+  /* a ladder of letters opens, and each half gets a new other half out of the crowd on the table: only the letter that fits goes in. One that does not is set all the same, red and too long; it is taken
+     out again, and the right one comes. The hand carries the fork along */
   beyond: h => {
-    const g = h.group(), n = 34, b = balls(h, g, n * 4), w = rods(h, g, n * 4, PALE), r = rnd(4), J = [...Array(n * 4)].map(() => [r() - 0.5, r() - 0.5, r() - 0.5]);
+    const g = h.group(), n = 9, wide = 4.2, BAD = 2, KINDS = [[BLUE, 3.3], [AMBER, 1.9], ['#4f9a86', 3.3], ['#a8688f', 1.9]], TWO = 5.2, old = [0, 3, 1, 2, 0, 1, 3, 2, 1], fits = k => k ^ 1, r = rnd(6), X = i => (i - (n - 1) / 2) * wide;
+    const b = boxes(h, g, 4 * n + 1), dark = rods(h, g, 2 * (n - 1), h.ink), pale = rods(h, g, 2 * (n - 1), WHITE), ends = balls(h, g, 4 * n), heap = [...Array(2 * n + 1)].map((_, k) => [((k * 7) % 19 - 9) * 2.05, 2.4 + 1.5 * r(), 5 + 5 * r(), (r() - 0.5) * 0.9, r() * 6]);
     return (u, t) => {
-      const j = 0.55 * shake(u); let c = 0, l = 0; const jog = i => J[i].map((v, a) => v * j + 0.16 * j * S(t * 8 + i * 3 + a * 2));
-      const pair = (i, x, y, a, R, one, two) => { const p = [1, -1].map(s => { const o = jog(c); b.put(c++, [x + s * C(a) * R + o[0], y + o[1], s * S(a) * R + o[2]], [2.5, 2.5, 2.5], null, s > 0 ? one : two); return [x + s * C(a) * R + o[0], y + o[1], s * S(a) * R + o[2]]; }); w.rod(l++, ...p, 0.7); };
-      for (let i = 0; i < n; i++) { const v = i / (n - 1), y = 1.8 + v * 34, a = i * 0.42 + 0.6, f = ss(0.3, 0.72, v); if (v < 0.36) pair(i, 0, y, a, 4.6, h.ink, WHITE); else { pair(i, -f * 11.5 - 1.5, y, a, 4.6 - 0.6 * f, h.ink, AMBER); pair(i, f * 11.5 + 1.5, y, a, 4.6 - 0.6 * f, AMBER, WHITE); } }
-      b.done(c); w.done(l);
+      const f = mix(1, n + 2.2, u); let c = 0, e = 0; const rails = [[], []], news = [[], []];
+      const block = (x, y, z, k, turn = 0, col = KINDS[k][0], long = KINDS[k][1]) => b.put(c++, [x, y, z], [3.3, long, 3.3], [0, 0, turn], col);
+      /* on its way from the table to its place, v from 0 to 1 */
+      const comes = (k, m, v, x, y, col, long) => { const [hx, hy, hz, a, q] = heap[m], s = ss(0, 1, v), shake = (1 - s) * (0.25 + 0.5 * u); block(mix(hx, x, s) + shake * S(t * 5 + q), mix(hy, y, s) + shake * Math.abs(S(t * 6 + q * 2)), mix(hz, 0, s) + 3 * S(s * Math.PI), k, a * (1 - s), col, long); };
+      for (let i = 0; i < n; i++) for (const [j, s] of [[0, 1], [1, -1]]) {
+        /* s: the upper half and the lower. Its own letter stands on its rail; the new one comes from between the two */
+        const k = j ? fits(old[i]) : old[i], open = ss(0, 1.7, f - i), rail = 22.5 + s * (TWO / 2 + 0.4 + 7.6 * open), own = rail - s * (0.4 + KINDS[k][1] / 2), at = rail - s * (0.4 + KINDS[k][1] + KINDS[fits(k)][1] / 2), wrong = i === BAD && !j, v = f - i - (wrong ? 7.1 : 1.1);
+        rails[j].push([X(i), rail, 0]); block(X(i), own, 0, k); comes(fits(k), 2 * i + j, clamp(v), X(i), at);
+        if (wrong) { const went = clamp(f - i - 6.1); if (went === 0) { const long = KINDS[k][1] > 3 ? 3.3 : 4.6; comes(k, 2 * n, clamp(f - i - 1.1), X(i), rail - s * (0.4 + KINDS[k][1] + long / 2), HOT, long); if (f - i > 2.1) news[j][i] = [X(i), rail - s * (0.8 + KINDS[k][1] + long), 0]; } else { const [hx, hy, hz] = heap[2 * n], z = ss(0, 1, went); block(mix(X(i), hx, z), mix(at, hy, z), mix(0, hz, z) + 5 * S(z * Math.PI), k, 0.5 * z, HOT, 3.3); } }
+        if (v > 0.999) news[j][i] = [X(i), rail - s * (TWO + 0.8), 0];
+      }
+      for (const [list, m] of [[rails, dark], [news, pale]]) { let q = 0; for (const l of list) for (let i = 0; i < n; i++) { if (!l[i]) continue; ends.put(e++, l[i], [1.3, 1.3, 1.3], null, m === dark ? h.ink : WHITE); if (l[i + 1]) m.rod(q++, l[i], l[i + 1], 1.3); } m.done(q); }
+      b.done(c); ends.done(e);
     };
   }
 };
