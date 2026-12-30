@@ -12,7 +12,7 @@ const TRIES = 100, ring = (h, g, front) => { g.scale.setScalar(0.88); g.position
   for (let i = 0; i < TRIES; i++) { const j = i % 2 ? -(i + 1) / 2 : i / 2, a = (j + 0.5) * one + Math.floor((j + 5) / 10) * gap + front, f = clamp(now - i), y = mix(0.3, 1.1, f); m.put(i, [S(a) * 18.2, y / 2, C(a) * 18.2], [0.86, y, 3.2], [0, a, 0], h.blend('#e9cf97', HOT, f)); } m.done(); }; };
 
 export default {
-  works: { hand: u => ({ down: FALLS[gone(u)] / PLAIN }), chip: u => ({ flips: wrong(u) / FEW, lost: some(2, u) / some(2, 0) }) },
+  works: { hand: u => { const down = FALLS[gone(u)] / PLAIN; return down < 1 ? { rarely: 1 / down } : { often: down }; }, chip: u => ({ flips: wrong(u) / FEW, lost: some(2, u) / some(2, 0) }) },
   look: { field: ['#dba441', '#e8bd68'], zoom: 1, tilt: 0.16, turn: 0.2, show: 0.2 },
   /* a leg that breaks folds in under the table, onto those that lie there. When the fourth goes, the top leans on two that are left, and the lamp rolls off */
   hand: h => {

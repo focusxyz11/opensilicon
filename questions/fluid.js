@@ -119,7 +119,8 @@ export default {
     if (loss[k] > 0) {
       const end = X(ends[k + 1]) - 6, down = world(ends[k + 1] - 1e-3) < days[k], start = (i.world === 1 && st.jump > built[k] ? X(st.jump) : X(built[k])) + 6, off = x => idleOf(world(on(x)) - days[k], fixed[k]);
       const seen = right => { const e = [right - 80, right].map(x => { const e = (down ? bottom : top)(on(x)), q = e + (down ? 1 : -1) * off(x); return [Y(Math.max(e, q)), Y(Math.min(e, q))]; }); return [Math.max(...e.map(e => e[0])), Math.min(...e.map(e => e[1]))]; };   // how high it is there, over the breadth of the words
-      for (let right = end; right - 80 > start; right -= 20) { const [a, b] = seen(right); if (b - a > 14) { lab(right, (a + b) / 2 - 7, say('labels.lost'), 'r', false, P.hot); break; } }
+      const at = [22, 14].flatMap(room => Array.from({ length: Math.max(0, Math.ceil((end - 80 - start) / 20)) }, (_, n) => end - 20 * n).filter(right => { const [a, b] = seen(right); return b - a > room; }))[0];   // where it lies clear of the edges, if there is such a place
+      if (at) { const [a, b] = seen(at); lab(at, (a + b) / 2 - 7, say('labels.lost'), 'r', false, P.hot); }
     }
     if (i.world === 1) dragging(say('labels.drag'));
     /* two parts in the lab, one of each kind, each on its own side of the stream: what is fluid lies on top of it, and what is

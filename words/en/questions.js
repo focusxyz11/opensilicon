@@ -38,6 +38,12 @@ export default {
     ai: 'An AI adds up thousands of numbers. One that is a little off hardly shows. How exact must each one be?',
     beyond: 'A medical test, a speed limit, a pass mark: wherever something smooth becomes a yes or a no, somebody has drawn a line.',
     open: 'If a bit may be a little wrong, who decides how wrong?',
+    more: {
+      hard: 'Heat shakes every wire. So a 0 and a 1 are kept apart, with a line halfway between. On the wire that you can try below, at full strength, one bit in {plain} is still read wrong. With half the energy it is one in {half}, with twice as much one in {twice}. It gets rarer, and never gets to none.',
+      chip: 'Look at the Gate. A voltage that comes in a little low goes out at full strength again. So the agreement is made anew at every step, and small shakes do not add up.\nBut the world finds other ways in. On a mountain in the Alps, {high} m up, bits in a memory flipped about {more} times as often as under {rock} m of rock, where rays from space hardly reach. Even under the rock some flipped: a few atoms in the chips themselves fall apart.\nA memory that adds with currents gives up the line. There the current is the number, and every shake is in the sum.',
+      ai: 'In 2024 a language model was trained in which nearly every number was −1, 0 or 1. With {size} billion of them it guessed the next word about as well as a twin with {full} bits for each.\nThen others took a finished model of {whole} billion numbers and set a single one to nought. It wrote nonsense. Doing the same to {others} other large ones hardly showed.',
+      beyond: 'In England, a grade C in English at sixteen was such a line. Pupils who came out just below it knew about as much as those just above. Yet at least {fewer} fewer in a hundred of them went on to a higher course.\nPut the question to a brain. A nerve cell fires or it does not, which sounds like a 1 and a 0. But when a cell of a ferret was already close to firing, the same pulse often worked about {stronger}% more strongly on the next one. And in a rat, the contacts between cells come in at least {steps} sizes that can be told apart. Where in there would you draw the line?'
+    },
     guess: 'The noise is drawn far larger than on a real wire, so it can be seen, and so is a neighbour\'s pull.'
   },
   whole: {
@@ -74,6 +80,12 @@ export default {
     ai: 'Currents that meet in a wire add themselves up. AI can live with small errors, so an old idea is back.',
     beyond: 'Cells decide with jostling chemistry, and copy their DNA almost without error.',
     open: 'Which answers must be exact, and which only have to be good?',
+    more: {
+      hard: 'The cord in the picture runs over six wheels, and its pen draws their sum. Shake each wheel by {little}% of its reach, and the sum is about {off}% off. Shake them three times as hard, and it is {far}%. A bit that must be exact stands it quite differently. At first it is misread once in {rare}. At three times that, once in {often}.',
+      chip: 'At the Switch a crowd of electrons is made to say only yes or no. IBM built a chip of 64 blocks. In each, matter does the sum itself, with no gate. Each of its {holds} million numbers is how well four specks of glass conduct, and currents that meet add up. It uses all of them at once, in {step} billionths of a second. Shown small pictures, it named {right}% rightly. Exact sums reach {exact}%.',
+      ai: 'How far off may a sum be? In a simulation, with every sum {nine} thousandths off, a mind kept nine tenths of what it could do. With {sound} thousandths, hardly an answer was right. Yet not one of them was gibberish.',
+      beyond: 'From {from} to {to}, the tide tables of the United States came from a machine like the one that this page begins with. It added {waves} waves on a chain.\nMatter does not always find the best answer, though. One scientist dipped glass plates with pegs between them into soapy water. The film should span the pegs by the shortest net. With three or four pegs it usually did, though not always. With more it was less sure.\nA living cell builds its proteins in a jostling crowd. In a bacterium about one link in {link} is wrong. When the builders are more exact than usual, the bacterium grows more slowly. How good is good enough, and who decides it in a cell?'
+    },
     guess: 'The eight-bit sum, that both ways feel the same shaking, and how much of it the currents may have in common.'
   },
   geometry: {
@@ -111,6 +123,12 @@ export default {
     ai: 'Methods change in months, a chip takes years: built for today\'s AI, it may be late.',
     beyond: 'A foal walks within hours. A child takes a year, and learns far more.',
     open: 'Could a machine move its own line while it works?',
+    more: {
+      hard: 'Say a machine has to last {years} years, while its work slowly turns into other work. Cast in one piece it needs only {cast}% of the energy of one that can do anything, and gets {done}% of the work done. Left half open, it gets {half}% done, on {energy}% of the energy. Cast anew every year and a half, it gets {often}% done, for {dearer} times the energy of casting it once.\nBut the line has to be drawn on the first day, when nobody knows which way the work will go.',
+      chip: 'There are chips whose wiring can be set again and again. Two people in Toronto measured the same circuits made both ways. Those that could be set again took {room} times the room, {slow} times as long and {power} times the power.\nLook at the Block, and you see where today’s chip draws its line. The adders keep one shape for good. The memory beside them can hold another program tomorrow.',
+      ai: 'In 2016, {plainThen} in a hundred parts of what Google’s own AI chips did for people were nets of the plainest kind. In 2020 it was {plain}, and {whole} were of a kind first published in {since}. In the picture a chip is cast for 2016. Pale is what has lost its work, red the work it cannot do, and gold what was left open.\nThe real chips could take new programs, and so they could follow.',
+      beyond: 'But does a child learn to walk, or does it wait until it can? In 2009 a group counted from conception, and not from birth. Then the weight of the grown brain nearly tells when each of {kinds} kinds of mammal starts to walk, the child among them.\nA contact between nerve cells is changed by what passes through it. Some matter does that too, and one can try to build a machine that learns in what it is made of. Who draws the line there?'
+    },
     guess: 'How the work moves, that a fixed part needs a fiftieth of the energy of a fluid one, and that building one takes as much as half a year of fluid work. The energy is counted against a machine that is all fluid.'
   },
   efficiency: {
@@ -168,6 +186,12 @@ export default {
     ai: 'In 1936 Turing showed that some questions about programs no program can always answer. Could an AI? Could you?',
     beyond: 'Does a cell, a brain or the universe do anything a simple rule, followed long enough, could not?',
     open: 'If the only way to know is to run it, is it still a mystery?',
+    more: {
+      hard: 'The picture adds {a} and {b} in ones and noughts, as a chip does. One push runs through {stones} stones, and in the end {sum} stands there. In 2012, {many} dominoes in Manchester could add any two numbers of that length, once.\nSo very plain things can compute. What is hard is to know beforehand what will come of it, or whether it ever ends.',
+      chip: 'At the Gate the same sum takes {gates} gates. A chip adds far larger numbers, {quicker} times as quickly as the stones.\nMatter can also do a sum by itself, with no gate. Could one always work out what matter will do? Some materials have a gap in energy above their calmest state. In 2015 it was proved: no program can tell for every imaginable material whether it has one.',
+      ai: 'In 2026 AI was shown {programs} small programs and asked which end. The best did about as well as the best tools for it. But of those it rightly said never end, it could prove only {proof} in a hundred.\nOf all machines of Turing’s kind with five states and two signs, the slowest that does stop takes {steps} steps. That was proved only in {proved}. With six states there are some of which nobody can say.',
+      beyond: 'In the picture each cell comes from the three above it, by a rule with eight results. In 2004 it was proved that this rule can compute whatever a computer can.\nOne of the simplest living cells divides after {minutes} minutes. In 2026 a computer followed one such life. It took two graphics chips {from} to {to} days, with much left out. Some hope to build computers from cells, which grow and mend themselves. Could one know what such a computer will do, other than by letting it live?'
+    },
     guess: 'Only that what repeats is drawn pale. The rules are the rules themselves, on a ring of 201 cells, tried for three thousand rows.'
   },
   emergence: {
@@ -183,6 +207,12 @@ export default {
     ai: 'Some of what large models do seems to appear only past a certain size, which makes the next size hard to foresee.',
     beyond: 'Ant colonies, markets and weather all do what no single part does.',
     open: 'Which sudden jumps are real, and which only look sudden because of how we measure?',
+    more: {
+      hard: 'These {birds} birds are all alike. Each turns where its nearest neighbours go, and errs a little. While nobody watches anybody, they get on together at {none}% of the speed of one bird. When each watches {few}, it is {little}%. With {more} it is {much}%. One neighbour more, and there is a flock. Nobody leads, and no bird’s rule mentions one. Starlings over Rome seem to watch six or seven.',
+      chip: 'Look at the Block: its quick memory is made of such loops, one for every bit. A single core of one chip holds some {loops}. Cut a loop open, and two gates are left that forget at once. So where was the memory?',
+      ai: 'In 2022 researchers listed what language models could do only above some size. In one family, sums of three digits began at a size of {size} billion numbers. A year later others looked at how such jumps were marked. Over {two} in a hundred came with two kinds of marks, both all or nothing. In the picture a sum counts only if all five digits are right. With six digits in ten right, that is {six} sums in 100. With nine in ten, {nine}. Did the mind jump, or only the marks?',
+      beyond: 'In 1989 ants were given two ways to their food, one twice as long. No ant compared them, yet in all {all} tests the colony took the short one. But where it was opened half an hour late, they took it in only {late} of {of}. Their own trail held them.\nNow ask a living cell what the two gates were asked. In 2000 two genes were put into bacteria, each holding the other down. Pushed one way for {push} hours, they were still that way {hours} hours later. Could a computer grow from such cells, and mend itself?'
+    },
     guess: 'Where chance puts the parts, and that all of them reach equally far. And that links are what it costs. Who touches whom, and whose loss breaks it, is worked out.'
   },
   moore: {
@@ -219,6 +249,12 @@ export default {
     ai: 'In 1997 a machine that searched beat the world chess champion. Go, speech and sight went the same way. Rich Sutton called it the bitter lesson.',
     beyond: 'Evolution has no ideas, only time and copies. People have ideas, and little time.',
     open: 'All it knew was that shorter is better. Who told it that?',
+    more: {
+      hard: 'There are {ways} ways to lead a thread past the {pins} pins on the board. At a billion a second, a machine would need {years} years to see them all. An idea, the amber thread, needs one go: always on to the nearest pin. Blind trying, the blue one, begins {first} times as long, but keeps what helps. After some {even} tries it has caught up with the idea, and in the end it is {better}% shorter.',
+      chip: 'Look at the Block: each part in it had to be given a place. In 1985 a team did that by hand for a chip with {parts} parts. After about {months} months they gave up: theirs would have come out {larger}% larger than one that a program had made in {hours} hours, by moving parts about by chance.\nThe program did hold one idea, borrowed from metal that cools slowly. At first it also kept changes for the worse, later fewer and fewer. In hot metal the atoms find good places like that by themselves. Could matter do our searching too, with no gate at all?',
+      ai: 'That machine looked at {blue} million positions a second. A person, its makers said, manages one or two. In 2017 AlphaZero was told only the rules, and beat one of the best programs. It looked at {zero} thousand positions a second, against {fish} million. It knew where to look, after {games} million games against itself. Was that an idea, or more computing?\nPeople’s ideas count too. By 2019 it took {ideas} times less computing than in 2012 to teach a machine to name pictures equally well.',
+      beyond: 'In 1993 two chemists wanted an enzyme, a tool of living cells, to work in a strong solvent. They put together four changes that were known to help. Then they changed it by chance, kept the best, and changed that again. After three rounds it worked {enzyme} times better there than the natural one.\nNow ask a child and a machine the same thing: how many words does it take to learn to talk? By the age of {age}, a child has met fewer than {child} million. One model of 2023 had read {model} trillion. Does the child have better ideas? Or was most of the trying done long before it was born?'
+    },
     guess: 'The pins, the 1,000 tries and the tenth. Both wires are really worked out, and only the middle runs of trying are shown, never the luckiest; but one idea stands here for every clever one, and one way of trying for all of computing.'
   },
   time: {
@@ -255,6 +291,12 @@ export default {
     ai: 'AI now writes code, and some of that code goes into the next AI.',
     beyond: 'John von Neumann lectured on this in 1949, looking for the threshold a machine must cross. He died before his book was finished.',
     open: 'Where does the plan for something new come from?',
+    more: {
+      hard: 'The first machine in the picture has {first} parts. Let each build one with {more} times as many, and all {works} work. The last has {last} parts. Ask for twice as many each time, and machine {stops} builds nothing any more. More parts at once means less care for each. And what is wrong in the builder is wrong again in all that come after it.',
+      chip: 'Look at the Block, at the part that adds. In 2021 a program that runs on chips looked for a better one, and was told only what counts: small and quick. For numbers of {bits} bits it found one that takes up to {room}% less room than the known ones, and is as fast.\nFor a whole chip it is not so clear. Google reported a program that lays out the large blocks as well as people or better. Others tried it on two large designs, and people came out ahead in {people} comparisons of {all}. They still disagree.',
+      ai: 'In 2025 a program was set to rewrite its own code. In each of {rounds} rounds, one of the versions so far was rewritten again. The first could mend {before} in a hundred faults in real programs, the best {after}. The language model it asks stayed the same all the while. In another run a version got full marks for no longer making things up. It had removed the marks by which one could tell.',
+      beyond: 'With too few parts, he said, a machine can only build simpler ones. He guessed that it takes millions.\nCount the parts of a living thing. In 2016 a cell was cut down to {genes} genes, and still divides by itself. What {unknown} of them do, nobody could say exactly. Such a cell grew less than half as well as the one it came from. After {generations} generations it kept up again, by copying mistakes that happened to help.\nOr count how long the line gets. Clumps of frog cells push loose cells together into new clumps, smaller each time. After {few} rounds at most it was over, and after {shaped} with a shape that a program had found. Could a computer be grown like that, from molecules, and mend itself? And who would write its plan?'
+    },
     guess: 'All of the rules, and that a machine is as complex as the number of its parts.'
   },
   copy: {
@@ -270,6 +312,12 @@ export default {
     ai: 'Today one mind is trained once and copied a million times. Geoffrey Hinton has asked what happens if a machine is let to use its own body as it is: it could take far less, and what it knows would die with it.',
     beyond: 'Nobody can hand on how to ride a bicycle. We have schools instead.',
     open: 'If a mind cannot be copied, what would it take to teach it?',
+    more: {
+      hard: 'Five copies of one mind have to draw a line. In exact bodies they do it at once. In bodies whose parts differ {differ} times as much they take {less} times less energy, and none of them can do it. After {lessons} lessons each, all five can, for {still} times less. But a sixth would begin from nothing.',
+      chip: 'In 2017 a small mind that tells five digits apart was moved from a program onto a chip that calculates with currents. In the program {before} in a hundred were right, on the chip {moved}. Then it went on learning there, and came to {after}. It had learned to live with the faults of that one chip.\nLook at the Atom in this lab: a few of them more or less make two switches unlike. Where matter itself learns, as living cells do, there is no file to send.',
+      ai: 'Copies share more than one can see. In 2025 a model was told to love owls, and then wrote nothing but rows of numbers. A copy that had not been told learned from these rows. It had named the owl as its favourite {owls} times in a hundred. Now it was over {then}. Models that had begun differently mostly took over nothing.',
+      beyond: 'Can a brain be copied from its wiring? In worms with the same genes, {unlike} in a hundred links between nerve cells were not the same in each. A program mapped the brain of one fly, and people spent {years} years of work putting it right. Is what that fly had learned in it?\nAnd what does a teacher hand on? Finches that grow up alone sing wrongly. Young ones learned from them, others from these. After three or four rounds they sang nearly as in the wild. Who had taught them that?'
+    },
     guess: 'How bodies differ, which is drawn larger than it is, how fast a copy learns, and how near a line must be to count. That a part which may differ twice as much can be a quarter as large is a rule for real switches.'
   },
   body: {
@@ -284,6 +332,12 @@ export default {
     chip: 'A chip touches nothing. The world reaches it as numbers, and fetching one costs more energy than working with it.',
     ai: 'A model can describe a knot. To tie one, a robot has to feel the string give.',
     beyond: 'In 2010 a soft bag of ground coffee was pressed onto a raw egg. With its air sucked out it went stiff, and lifted the egg.',
+    more: {
+      hard: 'Tell ten fingers to close round an uneven stone as if it were round. Worked out here, with stiff fingers {hard} press too hard and {misses} does not reach it. They carry {stiff}% of its weight. With soft ones every finger touches, none presses too hard, and it is {soft}%. The plan was the same, and just as wrong. So who made up for it?',
+      chip: 'Count the lines that come in from outside. The palm side of one hand has about {touch} nerve fibres for touch alone. Look at the edge of the Chip: {wires} wires come in there, from its memory. What it knows of a stone, somebody else has felt.',
+      ai: 'In 2026 a robot arm was taught to get a pen out of a bag that one cannot see into. With cameras alone it managed {seen} times in {tries}. With a simple sense of touch in its fingers as well, it was {felt}. Where it only had to put something in a box, with one more camera on its wrist, touch made no clear difference.',
+      beyond: 'The bag does not know what an egg is. It takes on the shape, and keeps it. Could a whole machine be built of such matter, that feels, remembers and learns in what it is made of?\nPut the question to walking. In 2005 there was a machine whose legs swing by themselves. Only its ankles push. For its weight and its way it needed as much energy as a person. By their estimate, a robot that steers every joint needed about {times} times as much, but it could also climb stairs.\nPut it to an octopus. Of its {cells} million nerve cells, about {arms} million are in the arms. An arm cut off from the brain still stretches out almost as usual. Where does its mind end?'
+    },
     open: 'If a soft hand needs less thought, did the thought go away, or did it move into the hand?',
     guess: 'The stone, the fruit, the fingers and their limits, and how much one of them can carry.'
   },
@@ -300,6 +354,12 @@ export default {
     ai: 'Pictures, plans and programs by the thousand, each of them finished, none of them asked for.',
     beyond: 'In 1971 Herbert Simon wrote that a wealth of information creates a poverty of attention.',
     open: 'The best one: by whose eye?',
+    more: {
+      hard: 'Say you have time for {looks} looks. Of {made} vases you then see {seen} in a hundred. The best of them all comes {near} times as near to a wish as the best you saw.\nSo you say what you want. Say it strictly, and {left} are left. A little more strictly, and {few} are left, and the one you would have chosen is gone. How does one ask for something one has never seen?',
+      chip: 'In 2023 a program at Nvidia tried {plans} plans for a circuit of {cells} million small parts, in {hours} hours. It dropped every plan that another one beat. Of the rest it handed on {kept} for a closer look.\nLook at the Chip in this lab: its blocks could lie in many other ways. In a small model of our own, {all} plans leave {unbeaten} that no other beats. Some stay cooler, in others the numbers have less far to go.\nThe next machine, too, can be looked for like this, through all eight layers from Atom to Mind. One law in this lab says what each machine costs. Who says what it should be for?',
+      ai: 'A study had {writers} people write very short stories, and some could ask an AI for ideas. With up to five of them, stories were judged {newer}% newer and {useful}% more useful. But they were also more like each other, by about a tenth of the range among the stories written alone.',
+      beyond: 'How poor? By one estimate our senses bring in a billion bits a second. What we do with them, when we type or solve a puzzle, comes to about {does} bits.\nA body, too, makes many and keeps few. In the thymus, behind the breastbone, young cells of its defence are tried out. In mice {least} to {most} in a hundred get through.\nAnd people together? In an experiment, listeners chose among {songs} unknown songs, in {groups} groups kept apart. Each saw what the group had taken so far. One song came first in one group and {last}th in another. Who had chosen it?'
+    },
     guess: 'That a person has sixty looks, that to listen to another takes as long as one, and that they come to the blue one halfway.'
   }
 };
