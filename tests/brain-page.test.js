@@ -30,6 +30,12 @@ test('a brain on a phone: every thing tells its story, Back goes back and keeps 
       assert.ok(t.title && t.lead.split(' ').length > 4 && !t.away, `${thing.id}: ${JSON.stringify(t)}`);
       await page.goBack(); await at('#chip~fold'); await rests();
     }
+    /* a finger on the nerve cell takes the cell, though its name's stem ends there and the line is near; pressed only, it tells its story */
+    await page.evaluate(() => { window.__brain.take([]); window.__brain.go(5); }); await at('#gate'); await rests(4);
+    const [x, y] = await page.evaluate(() => { const r = [...document.querySelectorAll('.label')].find(e => e.dataset.thing === 'body' && e.style.opacity === '1').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+    await page.touchscreen.tap(x, y); await at('#gate.body'); await rests(); await page.goBack(); await at('#gate'); await rests(4);
+    const cdp = await context.newCDPSession(page), touch = (type, ...p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p.length ? [{ x: p[0], y: p[1] }] : [] });
+    await touch('touchStart', x, y + 26); for (let i = 1; i <= 6; i++) await touch('touchMove', x + (330 - x) * i / 6, y + 20); await touch('touchEnd'); await at('#gate~cell');
     assert.deepEqual(errors, []);
   } finally { await context.close(); server.close(); }
 });
