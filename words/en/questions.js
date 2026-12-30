@@ -70,23 +70,23 @@ export default {
   physics: {
     short: 'Fight physics, or let it compute?', ask: 'Fight physics to keep logic exact, or let physical law compute?',
     stands: 'We force matter to behave like logic. It could also just settle the sum itself.',
-    drag: 'Drag the blue dots.',
-    dare: 'Shake it by 10% or more, and keep the river within 5%.',
-    won: 'Within 5%, for {score}. Close enough for what?',
-    lost: 'Too far off, or too calm to count?',
-    reads: { matter: 'the river is off', noise: 'of shaking', current: 'of full flow' },
-    labels: { bits: 'the same sum in bits', matter: 'a river of currents', shaking: 'shaking', tries: 'how far off, in {n} tries', gave: '{n} of full flow' },
+    drag: 'Open or close the six small gates. The big handle shakes everything.',
+    dare: 'Shake it by 10% or more, and keep the sum within 5% on average.',
+    won: 'It took {score}. Close enough?',
+    lost: 'Not yet: the sum is too far off.',
+    reads: { matter: 'off, on average', noise: 'of shaking', current: 'of all the current' },
+    labels: { gates: 'drag each gate', shaking: 'shake it all', matter: 'their sum, {n} tries', good: 'within 5%', mean: 'on average', bits: 'the same in 0 and 1', together: 'some shaking is shared', calm: 'Not yet: shake it by 10% or more.', gave: '{n} of the current' },
     chip: '0 and 1 are kept far apart in voltage, so that shaking hardly ever mixes them up. Every flip pays for that.',
     ai: 'Currents that meet in a wire add themselves up. AI can live with small errors, so an old idea is back.',
     beyond: 'Cells decide with jostling chemistry, and copy their DNA almost without error.',
     open: 'Which answers must be exact, and which only have to be good?',
     more: {
-      hard: 'The cord in the picture runs over six yellow wheels, and its pen draws their sum. Shake each wheel by {little}% of its reach, and the sum is about {off}% off. Shake them three times as hard, and it is {far}%. A bit that must be exact stands it quite differently. At first it is misread once in {rare}. At three times that, once in {often}.',
+      hard: 'The cord in the picture runs over six yellow wheels, and its pen draws their sum. Shake each wheel by {little}% of its reach, and the sum is about {off}% off. Shake them three times as hard, and it is {far}%. Now shake a single bit in the same two ways. At first a 0 is taken for a 1, or a 1 for a 0, once in {rare} times. Shaken three times as hard, it is once in {often}.',
       chip: 'At the Switch a crowd of electrons is made to say only yes or no. IBM built a chip of 64 blocks. In each, matter does the sum itself, with no gate. Each of its {holds} million numbers is how well four specks of glass conduct, and currents that meet add up. It uses all of them at once, in {step} billionths of a second. Shown small pictures, it named {right}% rightly. Exact sums reach {exact}%.',
       ai: 'How far off may a sum be? In a simulation, with every sum {nine} thousandths off, a mind kept nine tenths of what it could do. With {sound} thousandths, hardly an answer was right. Yet not one of them was gibberish.',
       beyond: 'From {from} to {to}, the tide tables of the United States came from a machine like the one that this page begins with. It added {waves} waves on a chain.\nMatter does not always find the best answer, though. One scientist dipped glass plates with pegs between them into soapy water. The film should span the pegs by the shortest net. With three or four pegs it usually did, though not always. With more it was less sure.\nA living cell builds its proteins in a jostling crowd. In a bacterium about one link in {link} is wrong. When the builders are more exact than usual, the bacterium grows more slowly. How good is good enough, and who decides it in a cell?'
     },
-    guess: 'The eight-bit sum, that both ways feel the same shaking, and how much of it the currents may have in common.'
+    guess: 'We gave the sum eight bits, and let the same shaking act on both ways. How much of it the currents share on your second visit is ours too. The 48 tries stand for very many.'
   },
   geometry: {
     short: 'Can parts be close, and stay cool?', ask: 'Is the ceiling of intelligence fundamentally a geometry problem: packing parts close to communicate, while spreading them apart to stay cool?',
@@ -124,12 +124,13 @@ export default {
     beyond: 'A foal walks within hours. A child takes a year, and learns far more.',
     open: 'Could a machine move its own line while it works?',
     more: {
-      hard: 'Say a machine has to last {years} years, while its work slowly turns into other work. Cast in one piece it needs only {cast}% of the energy of one that can do anything, and gets {done}% of the work done. Left half open, it gets {half}% done, on {energy}% of the energy. Cast anew every year and a half, it gets {often}% done, for {dearer} times the energy of casting it once.\nBut the line has to be drawn on the first day, when nobody knows which way the work will go.',
-      chip: 'There are chips whose wiring can be set again and again. Two people in Toronto measured the same circuits made both ways. Those that could be set again took {room} times the room, {slow} times as long and {power} times the power.\nLook at the Block, and you see where today’s chip draws its line. The adders keep one shape for good. The memory beside them can hold another program tomorrow.',
-      ai: 'In 2016, {plainThen} in a hundred parts of what Google’s own AI chips did for people were nets of the plainest kind. In 2020 it was {plain}, and {whole} were of a kind first published in {since}. In the picture a chip is cast for 2016. Pale is what has lost its work, red the work it cannot do, and gold what was left open.\nThe real chips could take new programs, and so they could follow.',
-      beyond: 'But does a child learn to walk, or does it wait until it can? In 2009 a group counted from conception, and not from birth. Then the weight of the grown brain nearly tells when each of {kinds} kinds of mammal starts to walk, the child among them.\nA contact between nerve cells is changed by what passes through it. Some matter does that too, and one can try to build a machine that learns in what it is made of. Who draws the line there?'
+      hard: 'Say a machine has to last {years} years, while its work slowly turns into other work. Cast in one piece it needs only {cast}% of the energy of one that can do anything, and gets {done}% of the work done. Left half open, it gets {half}% done, on {energy}% of the energy. Cast anew every year and a half, it gets {often}% done, for {dearer} times the energy of casting it once.\nBut the line has to be drawn on the first day, when nobody knows which way the work will go.\nIn the picture, each row is two years of work, from the top down. The dark part was made for cubes, and a ball does not fit. The gold part is soft and takes both. Red is work that is turned away.',
+      chip: 'There are chips whose wiring can be set again and again. Two people in Toronto measured the same circuits made both ways. Those that could be set again took {room} times the room, {slow} times as long and {power} times the power. In the picture, each dark block does the same work as a whole field of gold ones.\nLook at the Block, and you see where today’s chip draws its line. The adders keep one shape for good. The memory beside them can hold another program tomorrow.',
+      ai: 'Google makes AI chips of its own. In 2016, {plainThen} in 100 parts of their work for people went to the simplest kind of net: numbers pass through layer after layer, and in each layer every number is linked to every number of the next. In 2020 that was only {plain} in 100. By then {whole} in 100 went to a kind that was first published in {since}.\nIn the picture, a chip is cast for the work of 2016. Each pile is one kind of work. The dark blocks still have work to do. The pale ones have lost theirs. Red is work that the chip cannot do. Gold is what was left open, and it takes over the red work.\nThe real chips could take new programs, and so they could follow.',
+      beyond: 'But does a child learn to walk, or does it wait until it can? In 2009 a group counted from conception, and not from birth. Then the weight of the grown brain nearly tells when each of {kinds} kinds of mammal starts to walk, the child among them.\nA contact between nerve cells is changed by what passes through it. Some matter does that too, and one can try to build a machine that learns in what it is made of. Who draws the line there?',
+      machines: 'The water stands as high as the best mind of its size that there is. With every better one it rises by a step. Dark is cast in metal and cannot change. Gold can take in any new mind. Pull, and let the months go by.'
     },
-    guess: 'How the work moves, that a fixed part needs a fiftieth of the energy of a fluid one, and that building one takes as much as half a year of fluid work. The energy is counted against a machine that is all fluid.'
+    guess: 'We guess how the work changes. We guess that a fixed part needs a fiftieth of the energy of a fluid one. And we guess that building a fixed machine takes as much energy as half a year of fluid work. All energy is compared with a machine that is all fluid.'
   },
   efficiency: {
     short: 'Why does saving energy use more of it?', ask: 'Why does efficiency fuel consumption?',
@@ -140,17 +141,18 @@ export default {
     lost: 'Not yet.',
     reads: { each: 'energy for each', asked: 'as many answers', total: 'energy in all' },
     labels: { today: 'dashed: all of today\'s energy', more: 'more than today', less: 'less than today', cheaper: 'answers get cheaper', away: 'turned away', limit: 'a limit', appetite: 'our appetite', dear: 'Less in all. An answer is not cheap enough yet.', much: 'Four times cheaper, but not less in all.', neither: 'Not four times cheaper yet, and not less in all.', price: 'the price of an answer', floor: 'the price is its energy', gaveNone: '{energy} of the energy, because the world asks for less.', gaveAway: '{energy} of the energy, and {away} of those who ask are turned away.', gavePrice: '{energy} of the energy, at {price} of the old price.', both: '{energy} of the energy, at {price} of the old price, with {away} turned away.' },
-    chip: 'Each new chip needs less energy for a task, and there are more of them.',
+    chip: 'Each new chip has smaller parts. Each part takes less energy, and there are more of them.',
     ai: 'AI data centres are planned around the power they can get. With better chips, will they ask for less, or do more?',
-    beyond: 'In 1865 Jevons noted it of coal: the better the steam engines, the more of it was burnt.',
+    beyond: 'In 1865 the economist Jevons wrote this about coal: the better the steam engines, the more coal was burnt.',
     open: 'Is there anything people stop wanting more of once it is nearly free?',
     more: {
-      hard: 'Light in Britain has been followed for two hundred years. In 2000 the same light took {cheaper} times less energy than in 1800, and each person used {more} times as much of it. So the light of one person took {total} times the energy.\nIt did not go evenly. Between 1900 and 1950 light got thriftier faster than people asked for more, and its energy fell. Later it rose again. And the price is not all of it: people had also grown much richer.',
-      chip: 'From 1946 to 2009 the sums a computer gives for the same energy doubled every {doubles} years.\nYou can see the same pull at the Machine. Let it write {answers} answers at once, and not one. Each word then takes {less} times less energy, and {words} times as many words are written. So the thriftier machine draws more: {after} watts, not {before}.',
-      ai: 'Both have happened. From 2010 to 2018 the data centres of the world came to run {ran} times as much, on only {sixth}% more energy. Since then AI has come. In recent years the energy for one of its tasks fell to a tenth or less, year after year. In 2025 alone, data centres took {year}% more.',
-      beyond: 'Put the same question to cities. In Germany the larger a city was, the less cable it had for each person: twice the people, and only {cable}% more cable. But twice the people used {used}% more electricity. So a large city is thrifty with cable, and not with power.\nPut it to brains. From mouse to human, a nerve cell takes about the same energy, however large the brain. There nothing gets cheaper by being many. A brain with twice the cells needs twice the food, and somebody has to find it.'
+      hard: 'Light in Britain has been followed for two hundred years. In 2000 the same light took {cheaper} times less energy than in 1800, and each person used {more} times as much of it. So the light of one person took {total} times the energy.\nIt did not go evenly. Between 1900 and 1950 lamps got better faster than people asked for more light, and the energy for it fell. Later it rose again. And the lower price is not the only reason: people had also grown much richer.',
+      chip: 'From 1946 to 2009, computers came to do twice as many sums for the same energy every {doubles} years.\nYou can see the same thing at the Machine. Let it write {answers} answers at once instead of one. Each word then takes {less} times less energy, and {words} times as many words are written. So it does more with its energy, and still draws more: {after} watts, not {before}.',
+      ai: 'Both have happened. From 2010 to 2018 the data centres of the world came to do {ran} times as much work, with only {sixth}% more energy. Since then AI has come. In recent years the energy for one of its tasks fell to a tenth or less, year after year. In 2025 alone, data centres took {year}% more.',
+      beyond: 'Put the same question to cities. In Germany the larger a city was, the less cable it had for each person: twice the people, and only {cable}% more cable. But twice the people used {used}% more electricity. So a large city saves cable, and does not save power.\nPut it to brains. From mouse to human, a nerve cell takes about the same energy, however large the brain. So having many cells does not make each one cheaper. A brain with twice the cells needs twice the food, and somebody has to find it.',
+      machines: 'Each jar holds the words that one machine writes in a quarter of a second. A grain is one word, and it is as large as the energy that word takes. So the fuller the jar, the more the machine draws. J is energy, and W is how much of it goes in each second. Pull, and ask for more answers.\nOne machine has no jar here: Numbers that flow. It draws {higher} times as much as the fullest one, however many ask.'
     },
-    guess: 'The appetite, and that it is the same at every price. Nobody knows the real one.'
+    guess: 'We chose how much more people ask for when an answer gets cheaper, and it is the same at every price. Nobody knows the real number.'
   },
   trust: {
     short: 'What can we trust, if nobody can check it?', ask: 'What can trust rest on when a system is too complex to inspect or test?',
