@@ -267,6 +267,8 @@ export default {
     'what-a-nerve-cell-takes': 'What a nerve cell takes, in small and large brains',
     'sums-in-currents': 'What sums take on a chip that adds with currents',
     'a-mind-in-currents': 'How far off its sums may be before a mind goes wrong, simulated',
+    'a-mind-in-a-tube': 'A mind made of DNA, that tells a six from a seven',
+    'strands-that-swap': 'How fast strands of DNA meet and swap places',
     'a-net-that-teaches-itself': 'A net that learned with no processor, by being shown',
     'it-never-settles': 'Why such a net goes round and round between two things',
     'bag-of-coffee': 'A hand made of a bag of coffee',
