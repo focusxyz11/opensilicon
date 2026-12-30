@@ -24,6 +24,13 @@ test('every way out of these pictures leads to a thing that is there', () => {
   }
 });
 
+test('every name in the pictures of humans and of nature has its words, and no word is left over from another picture', () => {
+  for (const q of ['humans', 'nature']) {
+    const text = readFileSync(new URL(`../questions/${q}.js`, import.meta.url), 'utf8'), said = new Set([...text.matchAll(/'labels\.(\w+)'/g)].map(m => m[1]));
+    assert.deepEqual([...said].sort(), Object.keys(words[q].labels).sort(), q);
+  }
+});
+
 const teach = (loose, l, more = {}) => { const [one, two, three, four, five] = [l].flat().length === 1 ? Array(COPIES).fill(l) : l; return runEngine(scribe, { loose, one, two, three, four, five, ...more }); };
 
 test('a drawing comes apart into turning arms and is the same line again, a ring or not', () => {
