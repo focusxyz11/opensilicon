@@ -28,9 +28,9 @@ export default {
   },
   body: {
     do: 'Pull the string', low: 'One string runs through fifteen joints.', mid: 'Each joint bends until it meets the stone.', high: 'It holds the stone. Where was that worked out?',
-    chip: 'A chip touches nothing', ai: 'To tie a knot, feel how it pulls', beyond: 'A bag of coffee lifts an egg',
+    chip: 'A chip touches nothing', ai: 'To tie a knot, feel how it pulls', beyond: 'A bag of coffee lifts an egg', fetch: 'to fetch them', work: 'to work with them',
     does: { chip: 'Send in more numbers', ai: 'Draw it tight', beyond: 'Lower the bag, and lift' },
-    reads: { carries: 'the weight of the stone' }, still: { carries: 'just the weight of the stone' }, against: { hand: 'Held by one string' }, guess: 'In the first picture, we made up the hand, the stone and its weight, the springs in the joints, and how soon a finger slips. We also assume that the stone stays in the middle of the hand.'
+    reads: { carries: 'the weight of the stone', fetch: 'the energy to fetch them' }, still: { carries: 'just the weight of the stone' }, against: { hand: 'Held by one string', chip: 'Compared with working with them' }, guess: 'In the first picture, we made up the hand, the stone and its weight, the springs in the joints, and how soon a finger slips. We also assume that the stone stays in the middle of the hand. In the chip, the numbers are made up, and each is fetched from the memory beside the chip, multiplied once and added once. What that takes is the lowest that was reported in 2021, and each ball holds as much as its energy.'
   },
   emergence: {
     do: 'Let them watch each other', low: 'Each goes its own way.', mid: 'Each turns the way the ones beside it go.', high: 'All go one way, and nobody leads.',

@@ -1,11 +1,23 @@
 /* A hand that closes by itself round a stone, by one string; and the same question in a chip, in AI and far from chips (cards/tools.js says how a scene is written). */
 import { runEngine } from '../engines/contract.js';
+import { figure } from '../engines/data/facts.js';
+import fetch from '../engines/fetch.js';
 import pull, { FINGERS, HIGH, LINKS, MOST, stoneAt, THICK, WIDE } from '../engines/pull.js';
-import { TAU, clamp, mix, ss, S, C, INK, WHITE, BLUE, slab, rods, boxes, balls } from './tools.js';
+import { TAU, clamp, mix, ss, S, C, INK, WHITE, BLUE, slab, rods, boxes, sign, hang, balls } from './tools.js';
+import { word } from '../words/index.js';
 
+/* so many numbers are sent in to the chip; what it takes to fetch them from outside, and to work with them, a multiply and an add for each, both counted in adds; and how large the ball of all that is fetched may be */
+const MANY = 9, LARGE = 10.6, READ = '314159265', pJ = k => figure('energy-moving-data', k).value, sent = u => mix(1, MANY, u), WORK = 1 + pJ('multiply') / pJ('add'), DEAR = runEngine(fetch, { numbers: 1 }).values.outside / WORK, spent = u => ({ fetching: sent(u) * DEAR * WORK, working: sent(u) * WORK });
 /* the hand pulls the string */
-const at = u => runEngine(pull, { pull: MOST * u }), works = { hand: u => ({ carries: at(u).values.carries }) }, SKIN = '#cfe3e2', TIP = '#f0b48c', STONE = '#8d8172';
+const at = u => runEngine(pull, { pull: MOST * u }), works = { hand: u => ({ carries: at(u).values.carries }), chip: () => ({ fetch: DEAR }) }, SKIN = '#cfe3e2', TIP = '#f0b48c', STONE = '#8d8172';
 const stoneOf = (h, g, size, col = STONE) => { const geo = new h.T.IcosahedronGeometry(1, 5), p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const v = new h.T.Vector3().fromBufferAttribute(p, i).normalize(), k = stoneAt(v.x, v.y, v.z) * size; p.setXYZ(i, v.x * k * WIDE, v.y * k * HIGH, v.z * k); } geo.computeVertexNormals(); return h.mesh(geo, h.mat(col, { rough: 0.9 }), g); };
+/* a ball that glows from within, as large as it is made: yellow where one looks into it, red at its edge, with its light on the air round it and on the ground */
+const ember = (h, g) => {
+  const e = h.group(g), shine = (geo, at) => { const p = geo.attributes.position, col = new Float32Array(p.count * 4); for (let i = 0; i < p.count; i++) { const [c, see] = at(p.getX(i), p.getY(i), p.getZ(i)); c.toArray(col, i * 4); col[i * 4 + 3] = see; } geo.setAttribute('color', new h.T.BufferAttribute(col, 4)); return geo; };
+  const ball = new h.T.Mesh(shine(new h.T.SphereGeometry(1, 64, 48), (x, y, z) => { const k = z * 0.98 + y * 0.2; return [k < 0.62 ? h.blend('#cf3a10', '#f0762a', ss(0, 0.62, k)) : h.blend('#f0762a', '#ffc766', ss(0.62, 1, k)), 1]; }), new h.T.MeshBasicMaterial({ vertexColors: true })); ball.position.y = 1;
+  const light = (r, most) => new h.T.Mesh(shine(new h.T.RingGeometry(0, r, 64, 16), (x, y) => [h.blend('#ff9a3c', '#ff9a3c', 0), most * (1 - Math.hypot(x, y) / r) ** 2]), new h.T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
+  const air = light(2, 1), floor = light(2.2, 0.8); air.position.set(0, 1, -0.6); floor.rotation.x = -Math.PI / 2; floor.position.y = 0.02; e.add(floor, air, ball); return e;
+};
 
 export default {
   works,
@@ -23,13 +35,18 @@ export default {
       f.done(); pins.done(); const top = size * 1.36 + 3.4, end = top + 1.6 + 1.7 * taken; string.rod(0, [0, top, 0], [0, end, 0], 0.5); string.done(); ring.position.y = end + 1.5;
     };
   },
-  /* the same stone, and a chip under glass. All that comes in to it is a string of ones and zeros */
+  /* the same stone, out of reach of a chip under glass. What stands between them is what it takes to bring its numbers in; what it takes to work with them lies on the chip. Each ball holds as much as its energy */
   chip: h => {
-    const g = h.group(), glass = h.mesh(new h.T.SphereGeometry(11.5, 40, 24, 0, TAU, 0, Math.PI / 2), h.mat('#dfeef0', { see: 0.26, rough: 0.1 }), g), n = 12, b = boxes(h, g, n), c = h.group(g), legs = boxes(h, c, 20, { rough: 0.3, metal: 0.7 }), from = -8.5, to = 4.6;
-    glass.position.set(9, 1.6, 0); h.mesh(new h.T.CylinderGeometry(12.4, 12.4, 1.6, 64), h.mat(h.ink), g).position.set(9, 0.8, 0); stoneOf(h, g, 7).position.set(-13.5, 6.4, 0);
-    c.position.set(9, 4.6, 0); c.rotation.y = 0.3; c.scale.setScalar(0.72); slab(h, c, 0, 0, 0, 13, 1.6, 13, '#59636f'); slab(h, c, 0, 1.4, 0, 7, 1.4, 7, BLUE);
+    const g = h.group(), at = 14.6, glass = h.mesh(new h.T.SphereGeometry(7.4, 40, 24, 0, TAU, 0, Math.PI / 2), h.mat('#e6f3f4', { see: 0.24, rough: 0.1 }), g), c = h.group(g), legs = boxes(h, c, 20, { rough: 0.3, metal: 0.7 }), b = boxes(h, g, MANY), digits = [...READ].map(d => sign(h, g, d, [0, 0, 0], 2.5, INK)), [far, near] = [0, 1].map(() => ember(h, g)), up = [], says = ['fetch', 'work'].map(k => sign(h, g, word(`cards.body.${k}`), [0, 0, 0], 2.7, INK));
+    g.rotation.y = 0.42; glass.position.set(at, 1.2, 0); h.mesh(new h.T.CylinderGeometry(7.9, 7.9, 1.2, 64), h.mat(h.ink), g).position.set(at, 0.6, 0); const stone = stoneOf(h, g, 3.9); stone.position.set(-17.6, 3.5, 0); stone.rotation.set(0.5, 0.4, 2.2);
+    c.position.set(at, 3, 0); c.rotation.y = 0.3; c.scale.setScalar(0.5); slab(h, c, 0, 0, 0, 13, 1.6, 13, '#59636f'); slab(h, c, 0, 1.4, 0, 7, 1.4, 7, BLUE);
     for (let i = 0; i < 20; i++) { const s = Math.floor(i / 5), k = (i % 5 - 2) * 2.4; legs.put(i, s === 0 ? [k, -1.8, 7] : s === 1 ? [k, -1.8, -7] : s === 2 ? [7, -1.8, k] : [-7, -1.8, k], [0.8, 4, 0.8], null, '#d5cfbf'); } legs.done();
-    return (u, t) => { const k = Math.round(mix(3, n, u)); for (let i = 0; i < k; i++) { const v = ((i + 0.5) / k + t * 0.05) % 1; b.put(i, [mix(from, to, v), 5.4, 3 * (1 - v)], [1.05, 1.05, 1.05], [0, 0.23, 0], i % 2 ? INK : WHITE); } b.done(k); };
+    return (u, t, dt) => {
+      const { fetching, working } = spent(u), [R, r] = [fetching, working].map(e => LARGE * Math.cbrt(e / spent(1).fetching)); far.scale.setScalar(R); near.scale.setScalar(r); far.position.set(-4, 0, -4); near.position.set(at, 4.1, 0);
+      hang(says[0], [-4, 2 * R + 4.4, -4]); hang(says[1], [at, 12.6, 0]);
+      /* a number stands up as it comes in, and lies down as it goes: never half of one where the hand rests */
+      for (let i = 0; i < MANY; i++) { const x = 4.8 - 1.95 * i, on = i < Math.round(sent(u)); up[i] = dt && up[i] !== undefined ? clamp(up[i] + (on ? 5 : -5) * dt) : Number(on); b.put(i, [x, 1.1 * up[i], 5], [1.55, 2.2 * up[i], 0.4]); hang(digits[i], [x, 1.06, 5.3], up[i]); } b.done(up.findLastIndex(v => v > 0) + 1);
+    };
   },
   /* a finger and a thumb hold each end, and draw it tight */
   ai: h => {
