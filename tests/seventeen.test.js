@@ -76,6 +76,7 @@ test('every question has a card: its thing in four worlds, its words, and somewh
   for (const id of IDS) {
     const c = CARDS[id], w = cardWords[id]; for (const k of ['hand', 'chip', 'ai', 'beyond']) assert.equal(typeof c[k], 'function', `${id} ${k}`);
     for (const k of ['do', 'low', 'mid', 'high', 'chip', 'ai', 'beyond']) assert.ok(w[k], `${id} ${k}`);
+    for (const k of ['chip', 'ai', 'beyond']) assert.ok(w.does[k] && w.does[k].split(' ').length <= 6, `${id}: what the hand does under ${k}`);
     assert.ok(livesIn(id).length, `${id} lives nowhere`);
     /* what is worked out has words for every number, at every place of the hand */
     for (const [k, f] of Object.entries(c.works ?? {})) assert.ok(w.against[k], `${id} ${k}`);
@@ -356,7 +357,7 @@ test('the page of every question: one picture that changes with what is told, on
   try {
     await opened('geometry'); await until(() => window.__lab.question.worlds.now().ready);
     const now = () => page.evaluate(() => window.__lab.question.worlds.now()), to = async scene => { await page.evaluate(s => { const p = document.querySelector('.ask-pane'), e = p.querySelector(`section[data-scene=${s}]`); p.scrollTop += e.getBoundingClientRect().top - p.getBoundingClientRect().top - p.clientHeight * 0.38; }, scene); await until(k => window.__lab.question.worlds.now().scene === k, scene); }, shown = () => page.evaluate(() => [...document.querySelectorAll('.worlds-fig canvas')].filter(c => c.clientHeight).length);
-    for (const s of ['chip', 'try', 'ai', 'beyond', 'sides']) { await to(s); assert.equal(await shown(), 1, `${s}: one picture`); }
+    for (const s of ['chip', 'try', 'ai', 'beyond', 'sides']) { await to(s); assert.equal(await shown(), 1, `${s}: one picture`); if (['chip', 'ai', 'beyond'].includes(s)) await until(t => document.querySelector('.worlds-hand span').textContent === t, word(`cards.geometry.does.${s}`)); }   // and the hand is called by what it does there
     const says = await page.textContent('.worlds-side .now'); await page.evaluate(() => { const p = document.querySelector('.worlds-hand input'); p.value = 1000; p.dispatchEvent(new Event('input')); }); await until(t => document.querySelector('.worlds-side .now').textContent !== t, says); await until(() => window.__lab.question.worlds.now().u > 0.99);
     const text = await page.innerText('.worlds'); for (const w of ['≈ 35', '≈ 120', '0.73', 'Bassett']) assert.ok(text.includes(w), w);
     /* a small thing somebody was stuck on, a thing on the small stack, and a name under it lead on, and Back is the line one had read to */
@@ -366,6 +367,8 @@ test('the page of every question: one picture that changes with what is told, on
       await page.evaluate(i => window.__lab.question.show(i), id); await opened(id); await until(() => document.querySelector('.worlds-hand span').textContent); const t = await page.innerText('.worlds'); assert.doesNotMatch(t, /[{}]|undefined|NaN/, id); assert.ok(t.split(/\s+/).length > 200, `${id} has little to say`); assert.equal((await now()).scene, 'hand');
       await to('try'); await until(() => document.querySelector('.ask-reads b')); assert.ok(await page.evaluate(() => document.querySelector('.ask-verdict').textContent.length > 8 && document.querySelector('.ask-pane').scrollWidth <= document.querySelector('.ask-pane').clientWidth), id);
     }
+    /* the way back stays in sight, also beside the last of them */
+    await page.evaluate(() => window.__lab.question.show('humans')); await opened('humans'); assert.ok(await page.evaluate(() => { const l = document.querySelector('.ask-list'), b = document.querySelector('.ask-back').getBoundingClientRect(); return l.scrollTop > 0 && b.top >= l.getBoundingClientRect().top && document.elementFromPoint(b.x + 20, b.y + b.height / 2).closest('.ask-back'); }));
     await page.goto(`${server.url.split('#')[0]}?batch=1#questions-gate`); await until(() => window.__lab?.ready); await opened('all'); assert.match(await page.textContent('.ask-back'), /Gate/);
     assert.deepEqual(errors, []);
   } finally { await page.close(); server.close(); }

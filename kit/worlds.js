@@ -56,7 +56,7 @@ export function createWorlds({ still, onPlace, onAsk, onStuck, tries }) {
     const filled = s ? fillOf(u) : null, key = `${id}|${scene}|${now}|${filled && JSON.stringify(filled)}|${touched && Math.floor(u * 50)}`;
     if (key === stood) return; stood = key; const side = (k, f) => word(`cards.${id}.sides.${k}`, f);
     name.textContent = s ? side('all') : word(`cards.${id}.${scene === 'hand' ? 'do' : scene}`); name.hidden = scene === 'hand'; known.textContent = now; known.classList.toggle('worked', !!works);
-    does.textContent = s ? side('do', filled[0]) : word(`cards.${id}.do`); pull.setAttribute('aria-label', does.textContent); says.textContent = touched && scene === 'hand' ? word(`cards.${id}.${u < 0.3 ? 'low' : u < 0.78 ? 'mid' : 'high'}`) : '';
+    does.textContent = s ? side('do', filled[0]) : word(`cards.${id}.${scene === 'hand' ? 'do' : `does.${scene}`}`); pull.setAttribute('aria-label', does.textContent); says.textContent = touched && scene === 'hand' ? word(`cards.${id}.${u < 0.3 ? 'low' : u < 0.78 ? 'mid' : 'high'}`) : '';
     if (s) tellSides(filled);
   }
   function tellSides(filled) {

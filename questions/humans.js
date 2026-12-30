@@ -32,8 +32,8 @@ let crowd = null, drawn = '', inked = new Set();   // the crowd is drawn once, a
 /* what is missing, in the place of the line that says it is not there yet */
 const saying = text => queueMicrotask(() => { const e = document.querySelector('.ask-verdict'); if (e && !e.classList.contains('won') && e.textContent !== text) e.textContent = text; });
 const dragging = text => queueMicrotask(() => { const e = document.querySelector('.ask-drag'); if (e && e.textContent !== text) e.textContent = text; });
-/* how many are made stands in the middle; the number of the wish comes with it, on one side, and that of the people with them, on the other, in their places */
-const readsLater = (a, b) => queueMicrotask(() => { if (typeof document !== 'undefined') document.querySelectorAll('.ask-reads p').forEach((e, k) => { if (k !== 1) Object.assign(e.style, { opacity: k ? b : a, minWidth: 'min(140px, 26vw)' }); }); });
+/* how many are made stands first; the number of the wish comes with it, and that of the people with them, in their places */
+const readsLater = (a, b) => queueMicrotask(() => { if (typeof document !== 'undefined') document.querySelectorAll('.ask-reads p').forEach((e, k) => { if (k === 1) e.style.order = -1; else Object.assign(e.style, { opacity: k ? b : a, minWidth: 'min(140px, 26vw)' }); }); });
 
 export default {
   engine, two: true, better: null,

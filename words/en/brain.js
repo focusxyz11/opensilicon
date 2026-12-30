@@ -32,7 +32,7 @@ export default {
       wholeFirst: 'The gate is in, but its voltage is as high as before. Go to the Switch and lower it.',
       whole: 'A word takes {joules} joules, not {was}, and comes no sooner. The problem never was at the Switch.', wholeDies: 'At {volts} volts too many chips fail. Go to the Switch and give it more.',
       package: 'Calculating is nearly free now, so moving is all that is left. A better switch does not shorten the way.',
-      much: 'a borrowed gate', of: 'at {volts} volts, not {top}'
+      much: 'a borrowed gate', of: 'at {volts} volts, not {top}', still: 'at {volts} volts, as before'
     },
     contact: {
       put: 'Put this contact into the machine', machine: 'With borrowed contacts', after: 'with borrowed contacts', name: 'Borrowed contacts',
@@ -124,7 +124,7 @@ export default {
       takes: { mind: { much: 'a web that learns', of: 'while it works' } }, of: ['of the boy\'s words', 'of everyday words'], right: 'next word known', in: '{n} of {all}',
       asks: 'What comes after this?',
       keeps: 'That this small mind learns and forgets: it is run here, and what it says is what comes out of it. By day the new is kept aside. At night it is learned, mixed with what the mind says to itself in its dreams.',
-      guess: 'That a large mind would do the same. Large ones do forget: in tests with models of {size} billion numbers, what they scored in many subjects fell by {least} to {most}% when they were taught new tasks. Whether such dreams would save it, and what they cost, nobody knows. The sentences are ours.'
+      guess: 'That a large mind would do the same. Large ones do forget: in tests with models of {size} billion numbers, what they scored in many subjects fell on average by {least} to {most}% while they were taught new tasks. Whether such dreams would save it, and what they cost, nobody knows. The sentences are ours.'
     },
     folded: {
       machine: 'With fold and vessels', after: 'with fold and vessels', name: 'Folded, and cooled from inside', back: 'Give them back',

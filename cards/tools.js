@@ -1,7 +1,7 @@
 /* How the scenes of the cards are written, and what they are made with (kit/studio.js draws them, on a card and on the page that it opens into).
 
    cards/<id>.js: { look, hand, chip, ai, beyond, works }
-     look      field: the card's own colour, from its top to its foot, and split, another one for its left half; dark: its words are light; night: so dark that ink would not be seen on it; zoom, up, tilt, turn: how its thing is
+     look      field: the card's own colour, from its top to its foot; dark: its words are light; night: so dark that ink would not be seen on it; zoom, up, tilt, turn: how its thing is
                seen; key, rim: its light; show: where the hand lies while nobody moves it
      hand      the question as a thing one can hold. chip, ai, beyond: the same question in a chip, in AI and far from chips, as its words say it (words/en/questions.js)
                each: h => (u, t, dt) => {…}: build it once with h, then set it for the hand u, 0 to 1, at the time t. It stands on the ground, within 22 of its middle

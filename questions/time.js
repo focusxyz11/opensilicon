@@ -88,10 +88,10 @@ export default {
     for (const [, p] of tails) g.knob(...p);
     /* the words: each has its place */
     const name = (x, y, text) => { c.save(); c.font = '600 13.5px Inter, system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'top'; c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = '#f5f2eb'; c.strokeText(text, x, y); c.restore(); lab(x, y, text, 'c', true); };
-    h.way(at([364, 0], rows - 1)[0], B.y + rh * (rows - 0.5) + (wide ? h.s.low * s + px / 2 + 24 : -h.s.low * s - 34), say('labels.remembers'), 'mind/stack.words', 'c');
+    const ry = B.y + rh * (rows - 0.5) + (wide ? h.s.low * s + px / 2 + 24 : -h.s.low * s - 34); h.way(at([364, 0], rows - 1)[0], ry, say('labels.remembers'), 'mind/stack.words', 'c');
     const by = Math.min(me[1], on(now)[1] + 8) - 32, aside = tails.filter(([, p]) => Math.abs(p[1] - by - 8) < 22 && p[0] < me[0]).map(([, p]) => p[0] + 54);   // over it, and beside the end of its tail
     name(Math.max(Math.min(me[0] + 6, on(now)[0] - 46), ...aside), by, say(i.slow ? 'labels.stands' : 'labels.follower'));
-    if (tear) name(wide ? on(tear)[0] : Math.min(on(tear)[0], B.x + 82), on(tear)[1] - px / 2 - 44, say('labels.torn'));
+    if (tear) { const y = on(tear)[1] - px / 2 - 44; name(wide ? on(tear)[0] : Math.min(on(tear)[0], B.x + 82), !wide && Math.abs(y - ry) < 20 ? ry - 20 : y, say('labels.torn')); }   // never on the line beside it
     if (!o.passes) saying(say(`labels.${o.values.long < LONG ? 'straight' : waits ? 'waits' : o.why}`));
   })
 };
