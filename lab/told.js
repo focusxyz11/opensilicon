@@ -29,7 +29,7 @@ import scribe, { TIGHT } from '../engines/scribe.js';
 import topple, { DIGITS } from '../engines/topple.js';
 import { NANDS } from '../engines/adder.js';
 
-const wires = k => ofBrain('wiring-rule', k);
+const wires = k => (2 ** ofBrain('wiring-rule', k)).toFixed(2);   // of a piece with twice the parts: how many times as many lead out of it
 const F = (id, k) => figure(id, k).value, twice = power => Math.round((2 ** power - 1) * 100), near = (x, n) => `≈ ${(Math.round(x / n) * n).toLocaleString('en')}`;   // twice: by how many in a hundred it grows where a city is twice as large
 
 export const TOLD = {
