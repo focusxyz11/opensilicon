@@ -108,7 +108,7 @@ export default {
       there: 'Go to this machine', do: 'Answers at once: {answers}', way: 'What does a word take in each machine?', back: 'Back to the four worlds', all: 'A fuller jar draws more power',
       hand: { name: 'Today', side: 'It reads once for all answers', now: '≈ {joules} J for {per} words · {watts} W in all', says: 'What it reads from the memory serves every answer at once. The more there are, the less each word takes, and the machine draws a little more.' },
       chip: { name: 'Memory that adds', side: 'The way to the memory is short', now: '≈ {joules} J for {per} words · {watts} W in all', says: 'It saves on the way, even for a single answer. With more answers it waits less, and draws more.' },
-      ai: { name: 'Adders beneath', side: 'It saves on both', now: '≈ {joules} J for {per} words · {watts} W in all', says: 'The way is short, and one reading serves every answer. So it writes far more words, and draws up to {more} times as much.' },
+      ai: { name: 'Adders beneath', side: 'A short way, and one reading for all answers', now: '≈ {joules} J for {per} words · {watts} W in all', says: 'The way is short, and one reading serves every answer. So it writes far more words, and draws up to {more} times as much.' },
       beyond: { name: 'A mind cast in metal', side: 'It reads nothing', now: '≈ {joules} J for {per} words · {watts} W in all', says: 'A word takes little, always. But it is fully on, whether one asks or many. It writes {room} answers at a time, and the others wait in line.' }
     }
   },
