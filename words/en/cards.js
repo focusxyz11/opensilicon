@@ -58,7 +58,7 @@ export default {
   },
   moore: {
     do: 'Go on climbing', low: 'Every two years, one step up.', mid: 'A step up is about twice as many switches.', high: 'Known up to 2021. Blue is a guess.',
-    chip: 'More pieces: more switches. Higher: a quicker clock', ai: 'More computing every year', beyond: 'The track is laid just ahead',
+    chip: 'Pieces: switches. Height: the clock', ai: 'More computing every year', beyond: 'The track is laid just ahead',
     does: { chip: 'Let the years go by', ai: 'Let the years go by', beyond: 'Lay more track' },
     reads: { switches: 'as many switches', ticks: 'as quick a clock' }, against: { hand: 'against a chip of 1971', chip: 'against a chip of 2005' }, guess: 'In the first picture, the height of a step says how many switches a typical chip of that time had, counted in doublings. We worked that out from all chips, and those nearest in time count most. The blue steps are a straight line through all the chips, carried on for ten years. In the chip, there is a plate for every four years, from 2005 to 2021. A plate has ten pieces when chips had ten times as many switches as in 2005. The quicker the clock was, the higher the pieces stand.'
   },
