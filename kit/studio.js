@@ -2,7 +2,7 @@
    it, whatever it draws: it draws, and the picture is laid into the canvas that asked for it. So a phone has one more to feed, and not three.
    A scene is built the first time it is seen (cards/<id>.js, cards/tools.js); the thing in the hand is the same one on the card and on the page.
 
-   shot: { id, u, t, dt, wide, open } what is seen: a question, the hand, the time; wide: all four are there, or the thing alone; beside: they stand beside each other, else only the one in view is seen, or two on the way from one to the next; open: how far the card has become the page
+   shot: { id, u, t, dt, wide, open } what is seen: a question, the hand, the time; wide: all four are there, or the thing alone; only the one in view is seen, or two on the way from one to the next, but for the machines beside each other; open: how far the card has become the page
          { w, h, ratio } the canvas; { k, x, y, at, up, tilt, turn }: how large a step of the scene is, in pixels; the point of the page where the middle stands; which scene
          stands there, 0 to 3; how high its middle is; from where it is seen */
 
@@ -11,7 +11,8 @@ import { RoomEnvironment, RoundedBoxGeometry } from './vendor/three-extras.js';
 import { INK, createTools } from '../cards/tools.js';
 
 export const SCENES = ['hand', 'chip', 'ai', 'beyond'], APART = 52;
-const FOV = 18, PALER = '#4d5564', MID = APART * 1.5;
+const FOV = 18, TALL = 44,   // so much of a scene is always seen, from top to foot: nothing is cut off in a low picture
+  PALER = '#4d5564', MID = APART * 1.5;
 
 export function createStudio(cards) {
   const gl = new THREE.WebGLRenderer({ antialias: true, alpha: true }), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(FOV, 1, 10, 4000);
@@ -41,7 +42,8 @@ export function createStudio(cards) {
   return {
     soft,
     prepare: id => { get(id, true); },
-    draw(canvas, { id, u, t, dt, wide = false, beside = false, open = 0, w, h: hi, ratio, k, x, y, at = 0, up, tilt, turn }) {
+    draw(canvas, { id, u, t, dt, wide = false, open = 0, w, h: hi, ratio, k, x, y, at = 0, up, tilt, turn }) {
+      const beside = id.endsWith('~sides'); if (wide && !beside) k = Math.min(k, hi / TALL);
       const { look } = cards[id], set = get(id, wide), r = soft ? 1 : ratio, now = `${w}|${hi}|${r}`;
       if (now !== size) { size = now; gl.setPixelRatio(r); gl.setSize(w, hi, false); }
       if (on !== set.all) { if (on) scene.remove(on); scene.add(set.all); on = set.all; }
