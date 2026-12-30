@@ -753,6 +753,7 @@ for (const e of ['pointerdown', 'wheel', 'keydown']) addEventListener(e, () => {
    its door grows into the next. At the atoms it ends, everything stands out for a moment, and it begins again. Pointing at
    a layer keeps it there, and shows the piece of the layer above that it is */
 const STAY = 3, GO = 1.7, ALL = 3;   // seconds at a layer, on the way to the next, and with all of them at the end
+const tried = new Set(visit.met.length > 12 ? ['here', 'before'] : []);   // the layers where a hand was, on this visit
 let story = { at: 0, t: 0, begun: false }, begins = true;   // begun: it is being told; after a while at a layer it begins at another one (kit/visit.js); begins: it has not been told yet on this visit
 function tellStory(dt, { telling, held }) {
   const pace = Array(COUNT).fill(0), last = COUNT - 1;
@@ -776,7 +777,7 @@ const small = () => size[0] <= 900, flat = () => !small() && size[1] <= 760, lyi
 function hang(H, stands) {
   const high = q => { const e = caption.querySelector(q); return e.hidden ? 0 : e.offsetHeight; }, waits_ = frame.races() && !high('.did'), at = small()
     ? H - frame.controls() - (high('.did') ? 1 : 10) - (waits_ ? Math.max(0, sick() ? 112 - high('.probe') : (H < 760 ? 77 : 88) - high('.lead')) : 0)   // while something is wrong what comes there is what was read, and what a repair did
-    : H - (flat() ? 82 : 92) - (waits_ ? Math.max(12, (flat() ? 78 : 88) - high('.lead') - high('.telling')) : 0), top = Math.round(at - caption.offsetHeight);
+    : H - (flat() ? 82 : 88) - (waits_ ? Math.max(0, 52 - high('.lead')) : 0), top = Math.round(at - caption.offsetHeight);
   const was = words_;
   words_ = lying() ? 40 : stands ? Math.min(words_, top) : top;
   document.body.style.setProperty('--words', `${words_}px`); document.body.classList.add('hangs');
@@ -792,8 +793,8 @@ function roomFor(open, { read, ask, plate: cut }) {
   floor = floor ? floor + (lowest_ - floor) * (gives ?? 0.12) : lowest_;
   if (gives) gives = 0;
   listed_ += ((seeks() || wonders() ? 64 : 0) - listed_) * 0.12;   // on a narrow page the names of the layers stand beside the plate while something is wrong; else three of them do, for which 26 px are enough (kit/spine.js)
-  const pile = small() ? [84 + listed_ * 0.5, 72, W - (comes_() ? 30 : 8), floor - 8] : [midOf(0) - W * 0.24, 46, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40 + Math.max(26, listed_), 126, W - 12, floor - 8] : [205, flat() ? 100 : 128, W - 205, floor - (flat() ? 6 : 14)];
-  if (!small()) plate[3] = Math.min(plate[3], H - (flat() ? 266 : 346));   // room for what is said once a hand has changed something, so that the picture stays where it is under it
+  const pile = small() ? [84 + listed_ * 0.5, 72, W - (comes_() ? 30 : 8), floor - 8] : [midOf(0) - W * 0.24, 46, midOf(0) + W * 0.24, floor - 10], plate = small() ? [40 + Math.max(26, listed_), 126, W - 12, floor - 8] : [W > 1240 ? 176 : 205, flat() ? 100 : 88, W - (W > 1240 ? 176 : 205), floor - 6];
+  if (!small()) plate[3] = Math.min(plate[3], H - (flat() ? 200 : 236));   // room for what is said once a hand has changed something, so that the picture stays where it is under it
   if (lying()) { pile.splice(0, 4, 92, 40, W * 0.5 - (comes_() ? 24 : 6), H - 8); plate.splice(0, 4, 46 + Math.max(26, listed_), 84, W * 0.5 - 8, floor); }
   const look = pile.map((v, i) => mix(v, plate[i], open));
   const into = (from, c, by) => { if (!c) return from; const pad = Math.min(c[2] - c[0], c[3] - c[1]) * 0.05; return from.map((v, i) => mix(v, c[i] + (i < 2 ? pad : -pad), by)); };
@@ -1073,6 +1074,9 @@ function tick(now) {
   document.body.classList.toggle('whole', whole);
   ways.at(LAYERS[aimed()]?.id ?? null, aim.made ? MACHINES[aim.made].id : null, words.isOpen() && !question.now() && words.reads().leaf !== 'whole' ? words.reads().leaf : null); ways.shows(question.now() ? 'asks' : words.isOpen() ? { works: 'works', made: 'made', open: 'asks' }[words.reads().part] ?? null : 'works'); ways.reading(question.now() ? null : words.isOpen());
   document.body.classList.toggle('stack', up > 0.5);
+  /* a layer that nobody has touched yet shows its picture, one thing to pull and what that gives. How else it can be drawn, and what is missing there, come once a hand was there; and whoever has met two so knows how it goes */
+  if (!whole && (up < 0.5 || close || drag)) tried.add(c.place);
+  document.body.classList.toggle('quiet', up === 1 && !whole && !aim.made && !sick() && !need.taken && !small() && tried.size < 2 && !tried.has(c.place) && !moved(0).length);
   document.body.classList.toggle('unreal', !!lawless);
   document.body.classList.toggle('changing', up > 0.5 && V('made') !== aim.made);
   /* where the machine is held up is said at that layer, on its plate and inside it */

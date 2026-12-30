@@ -510,8 +510,6 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
 }
 @media (min-width: 901px) and (max-height: 760px) {
   .closer { top: 54px; } body .closer h2 { font-size: 27px; margin-bottom: 2px; } body .closer .is { font-size: 15.5px; line-height: 1.4; margin-bottom: 6px; } .closer button.do { padding: 6px 16px 7px; margin-bottom: 8px; }
-  /* the picture needs the height: the question is one line, with its way in at its end, and the words under the picture are smaller */
-  .big-ask { top: 48px; width: max-content; max-width: calc(100% - 320px); padding-block: 4px 6px; font-size: min(24px, 2.1vw); line-height: 1.08; } .big-ask:has(em:not(:empty)) { top: 25px; } .big-ask.long { width: calc(42em + 40px); font-size: min(18px, 1.55vw); } .big-ask small { display: inline; margin-left: 10px; white-space: nowrap; }
   body:not(.whole) .caption h1 { font-size: 34px; } body.stack:not(.whole) .clock { display: none; } body:not(.whole) .lead { max-width: calc(100% - 36px); font-size: 16px; line-height: 1.4; margin-top: 3px; } body:not(.whole) .caption .did { margin-top: 5px; } body:not(.whole) .caption .did p { margin-top: 6px; font-size: 14.5px; line-height: 1.38; }
   .ask-reads { min-height: 46px; } .ask-reads b { font-size: 26px; }
 }
@@ -676,3 +674,21 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
 @media (max-width: 900px) { .label.stuck { font-size: 17px; max-width: 190px; padding: 4px 8px 5px; } .closer h2.stuck { font-size: 27px; } }
 /* a phone that lies on its side: the picture stands beside its words there too */
 @media (max-width: 900px) and (max-height: 480px) and (min-aspect-ratio: 13/10) { .ask-page { top: 74px; } .worlds { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; } .worlds-fig { grid-area: 1 / 2 / 3 / 3; height: auto; margin-top: 0; } .worlds h1 { margin-top: 0; } .worlds-field { height: 44vh; } .ask-field { padding: 4px 0; height: max(212px, 100vh - 176px); } .ask-row { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* the picture needs the height: the question is one line, with its way in at its end */
+@media (min-width: 901px) {
+  .big-ask { top: 58px; width: max-content; max-width: calc(100% - 320px); padding-block: 4px 6px; font-size: min(27px, 2.1vw); line-height: 1.08; } .big-ask:has(em:not(:empty)) { top: 36px; } .big-ask.long { width: calc(42em + 40px); font-size: min(18px, 1.55vw); } .big-ask small { display: inline; margin-left: 10px; white-space: nowrap; }
+}
+@media (min-width: 901px) and (max-height: 760px) { .big-ask { top: 48px; font-size: min(24px, 2.1vw); } .big-ask:has(em:not(:empty)) { top: 25px; } }
+/* a layer on the stack, at a desk: the picture has the page. Under it the name, one sentence and one line; beside that the one thing to pull, and what it gives as one large number, at the same place at every layer */
+@media (min-width: 901px) {
+  body.stack:not(.whole, .reading) .caption { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: 18px; } body.stack:not(.whole, .reading) .caption .now { flex: 0 0 100%; }
+  body.stack:not(.whole) .caption h1 { font-size: 42px; } body.stack:not(.whole) .caption :is(.clock, .strip, .before) { display: none; }
+  body.stack:not(.whole) .caption :is(.level-line, .telling, .trouble, .acts) { margin: 0; min-height: 30px; line-height: 30px; font-size: 15px; } body.stack:not(.whole) .caption :is(.acts > button) { padding-block: 0; } body.stack:not(.whole) .caption .acts:not(:has(> button:not([hidden]))) { display: none; } body.stack:not(.whole) .caption .level-line { order: 5; font-size: 13.5px; } body.stack:not(.whole) .caption .trust { margin-left: 0; }
+  body.stack:not(.whole) .caption .did { margin-top: 5px; width: auto; } body.stack:not(.whole) .caption .did p { margin: 0 auto; font-size: 17px; }
+  body.stack:not(.whole, .quiet) .caption .telling:has(~ .trouble:not([hidden])), body.quiet .caption :is(.trouble, .acts) { display: none; }
+  body.stack:not(.whole, .near) .control:not(.none) { min-height: 196px !important; } body.stack:not(.whole, .near) .control.two:not(.none) { min-height: 218px !important; } body.stack:not(.whole, .near) .control.two:not(.used) { --heads: 20px; } body.stack:not(.whole, .near) .control.two:not(.used) .dare { display: none; }
+  body.quiet .levels { opacity: 0 !important; visibility: hidden !important; } .levels { transition: opacity 0.6s, visibility 0s; }
+  body.stack:not(.whole, .near) .control:not(.used, :hover, :focus-within) .race { opacity: 1; } body.stack:not(.whole, .near) .control:not(.used) .dare { visibility: hidden; }
+  body.stack:not(.whole, .near) .race .run :is(i, s), body.stack:not(.whole, .near) .race .run:not([aria-pressed="true"], .today) { display: none; } body.stack:not(.whole, .near) .race .run[aria-pressed="true"] { order: -1; height: auto; align-items: baseline; padding: 0; } body.stack:not(.whole, .near) .race .run[aria-pressed="true"] output { font: 400 66px/1 'Instrument Serif', Georgia, serif; letter-spacing: -0.01em; }
+  body.stack:not(.whole, .near, .reading) .spine:not(:hover, :focus-within) .spine-name:not([aria-current="true"], .up, .down, .hot) b, body.stack:not(.whole, .near, .reading) .spine:not(:hover, :focus-within) .spine-held { opacity: 0; }
+}
