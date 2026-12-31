@@ -73,7 +73,8 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
     return { id: m.id, is: m.name, b, name, n, line, goal };
   });
   race.setAttribute('aria-label', word('lab.frame.machines'));
-  document.body.style.setProperty('--machines', MACHINES.length);   // as many lines have room (kit/style.css)
+  const RACE = MACHINES.filter(m => !m.job).length; document.body.style.setProperty('--machines', RACE);   // as many lines have room (kit/style.css). One that writes no words is in no race, and has its line only while it is looked at
+  const IDLE = new Set(MACHINES.filter(m => m.job).map(m => m.id));
   const heads = el('p', 'race-heads'), by = el('button', 'judge'); let chose = MEASURES[0], asks = false;   // the measure the visitor turned to, which stays through all layers until they turn it again; and whether its name is pointed at
   by.type = 'button';
   by.addEventListener('click', () => { chose = MEASURES[(MEASURES.indexOf(chose) + 1) % MEASURES.length]; });
@@ -180,7 +181,7 @@ export function createFrame(host, { onLevel, onMachine, onEye, onPull, onAsk }) 
       controls.style.width = room === null ? '' : `${room}px`;
       control.classList.toggle('two', W > 900 && (room ?? control.clientWidth) < 330);
       controls.style.translate = left === null || gathered === 1 ? '' : `${((left - (controls.offsetLeft + foot.offsetLeft)) * (1 - gathered)).toFixed(1)}px 0`;
-      control.classList.toggle('own-job', !!job);
+      if (IDLE.has(which) !== control.classList.contains('with-own')) document.body.style.setProperty('--machines', RACE + (control.classList.toggle('with-own') && host.clientWidth <= 900 ? 1 : 0)); for (const id of IDLE) if (id !== which) does[id] = null;
       const m = chose, named = job?.of ?? word(`lab.measures.${m.id}.name`), ours = id => id === 'today' || id === 'changed', two = ours(which) && does.today && what in TODAYS && (W <= 900 || runs.every(r => !does[r.id] || ours(r.id))), mine = does.today && does.changed && runs.every(r => !does[r.id] || ours(r.id)), field = (mine ? [does.today, does.changed] : beside).map(d => judged(m, d).v).sort((a, b) => b - a), widest = two ? spanOf(m.id, does.today.answers, all, what) : (m.less ? 1.5 : 1) * (!mine && field[0] > FAR * field[1] ? LONG * field[1] : field[0]), dares = daring(m.id), dare = W <= 900 && !moved ? null : dares, most = Math.max(widest, dares && !m.less ? dares.goal * 1.02 : 0, ...(unreal ? Object.entries(does).filter(([id, d]) => d && (!two || ours(id))).map(([, d]) => judged(m, d).v) : [])), said_ = rests || job ? '' : unreal ? word('lab.without.not') : dare?.text ?? word(`lab.frame.${several ? 'judgedAll' : work ? 'judgedAt' : 'judged'}`, { n: work });   // beside every machine as it is by itself, so that one alone is not always the longest, and a line keeps its length while its number does; what a hand does to what a word takes has room over that. Where only today's is seen, and what a hand made of it (on a narrow page at every layer), they are measured by each other (lab/dare.js), or both would be a dot. On a narrow page nobody is dared before a hand has changed something: there it was one more line that nobody understood. A world that is not real is drawn at the scale of the real one, or its longest line would be shorter than a real one of less
       if (by.textContent !== named) by.textContent = named;
       if (over.textContent !== said_) over.textContent = said_;

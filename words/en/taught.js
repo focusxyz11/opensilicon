@@ -3,8 +3,8 @@
 export default {
   rail: 'A net that teaches itself',
   line: 'it is only shown, and learns in what it is made of',
-  whatIf: 'And if it could go on learning?',
-  wanders: 'It cannot stop learning, and so it forgets.',
+  whatIf: 'What if it kept learning?',
+  wanders: 'It cannot stop learning, so it forgets.',
   small: 'It knows one thing only: which lamp is brighter.',
   job: { of: 'things it says rightly', said: '{n} of 8', name: 'The net now' },
   lines: {
@@ -38,7 +38,7 @@ export default {
   says: {
     whole: {
       name: 'A net that teaches itself',
-      lead: 'Nobody tells it how. It is only shown.',
+      lead: 'It is only shown, never told.',
       body: [
         'In every machine before this one the learning is done elsewhere: thousands of chips work for months, and what comes out is written in. This one learns by itself, in what it is made of, in seconds.',
         'It is a net of {tnPieces} small switches that stand more or less open. A current finds its way through, and where it comes out is the answer. To teach it, one pulls the answer to where it should be, and holds it there. Every piece feels only that something pulls at its own two ends, and gives way a little. No piece knows what is being learned, and no chip works it out for them.',

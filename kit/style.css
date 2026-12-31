@@ -714,5 +714,5 @@ body.told .big-ask { opacity: 0 !important; pointer-events: none; }   /* at a la
   .worlds-fig.card.tries { justify-content: flex-start; padding: 0; text-align: left; background: #fffdf8; } .card.tries .ask-try { width: 100%; height: 100%; box-sizing: border-box; padding-bottom: 18px; display: flex; flex-direction: column; } .card.tries .ask-field { flex: 1 1 0; height: auto; min-height: 0; border-radius: 0; box-shadow: none; } .card.tries :is(.ask-reads, .ask-verdict, .ask-best) { margin-left: 24px; margin-right: 24px; }
   .worlds-text > .worlds-stands { margin-top: 6px !important; }
 }
-/* seven machines and more: at the whole stack their lines stand closer, so that the column over them keeps its room */
-@media (min-width: 901px) { body.whole .control { --run: 24px; } }
+/* a machine that writes no words has its line in the race only while it is looked at: then all of them stand closer, and nothing over them moves. On a phone there is one line more */
+@media (min-width: 901px) { body.whole .control.with-own { --run: 24px; } }

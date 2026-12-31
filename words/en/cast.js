@@ -4,7 +4,7 @@ export default {
   rail: 'Mind in metal',
   line: 'what a mind has learned, laid as wire in a chip',
   whatIf: 'And if the mind were the chip?',
-  old: 'It gets old: nothing it knows can change.',
+  old: 'It gets old, for nothing can change.',
   full: 'No room for the others: what they said has to lie on the chips.',
   sums: 'Even with everything in place, going through takes longest.',
   talk: 'Going from chip to chip takes longest.',

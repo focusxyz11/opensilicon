@@ -2,7 +2,7 @@
    that piece, its door, grows until it is the edge of the plate below (links). Go to a plate and the others make room; go on down, and the door opens.
 
    Another machine is the same pile with some of its plates exchanged (which). Every layer has a clock of its own, so that one can move while the others wait.
-   The plates: upper.js, lower.js, a file for each other machine; of parts.js. */
+   Plates: upper.js, lower.js, a file for each other machine. */
 
 import { WIDE, DEEP, X, Z, createBuilder, mix, smooth } from './parts.js';
 import { mind, machine, pack, chip } from './upper.js';

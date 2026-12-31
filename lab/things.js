@@ -287,7 +287,7 @@ export const LINKS = {
   'taught.machine.empty': { also: ['machine/stack.package'] },
   'taught.machine.speck': { also: ['blocks/stack~taught.net'] },
   'taught.package.empty': { asks: 'geometry', also: ['package/stack.memory'] },
-  'taught.package.speck': { asks: 'efficiency', also: ['blocks/stack~taught.net'] },
+  'taught.package.speck': { also: ['blocks/stack~taught.net'] },
   'taught.chip.empty': { also: ['chip/stack.logic'] },
   'taught.chip.speck': { asks: 'time', also: ['blocks/stack~taught.net'] },
   'taught.blocks.net': { tries: 'turn', asks: 'physics', also: ['blocks/stack~analog.wire', 'mind/stack~taught.net'] },
