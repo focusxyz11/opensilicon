@@ -25,7 +25,7 @@ export const reachOf = n => 42 * (122 / 42) ** (Math.log2(n / MEETS[0]) / Math.l
 
 export function view([x0, y0, x1, y1], unit, t = 0) {
   const hand = x1 - x0 < 420; if (hand) { y0 += 110 * t; } y1 -= mix(16, 0, t); const room = Math.max(60, x1 - x0), high = Math.max(20, (y1 - y0) * 0.94), back = mix(BACK, 1.1, t), front = mix(FRONT, 5.1, t), long = 2 * HALF * 1.03, ratio = (front - back) / long;
-  const wide = Math.min(room, high / ratio / 0.62), stretch = Math.max(1, Math.min(mix(1.5, hand ? 2.2 : 1.9, t), high / wide / ratio / 0.94)), flat = Math.max(0.62, Math.min(0.94, high / wide / ratio / stretch));
+  const wide = Math.min(room, Math.max(high / ratio / 0.62, Math.min(460, high / ratio / 0.35))), stretch = Math.max(high / wide / ratio < 0.57 ? 0.7 : 1, Math.min(mix(1.5, hand ? 2.2 : 1.9, t), high / wide / ratio / 0.94)), flat = Math.max(0.5, Math.min(0.94, high / wide / ratio / stretch));
   return { span: long * 1.02 * K * unit / wide, center: [0, UP + 0.15 * K, (back + front) / 2 * stretch * K], tilt: Math.asin(flat), turn: 0, wide, stretch, at: [(x0 + x1) / 2, (y0 + y1) / 2] };
 }
 
@@ -44,7 +44,7 @@ export function createMeet(stage, kit) {
   const balls = createBalls(stage, group, BALLS, 'electron', 0.35), beads = createBalls(stage, group, KEPT + 1, 'work', 0.12), blue = new THREE.Color(), [strong, soft] = ['#3b74e6', TONED.read].map(c => new THREE.Color(c));
   beads.mesh.material.color.set('#fff'); beads.mesh.material.emissive.set('#000'); for (let k = 0; k <= KEPT; k++) beads.mesh.setColorAt(k, soft);
 
-  let n = MOST, round = KEPT, u = 5.8, by_ = 0, level_ = 2, small = false, stretch = 1, fresh = true, half = reachOf(n), R = 0.15, costing = [1, 1], stands = false, moving = false, law = null, heap = [], came = null, back = BACK;
+  let n = MOST, round = KEPT, u = 5.8, by_ = 0, level_ = 2, small = false, low = false, stretch = 1, fresh = true, half = reachOf(n), R = 0.15, costing = [1, 1], stands = false, moving = false, law = null, heap = [], came = null, back = BACK;
   const out = new Set(), eased = { x0: new Float32Array(MOST), x1: new Float32Array(MOST), z0: new Float32Array(MOST), z1: new Float32Array(MOST), up: new Float32Array(MOST) }, rests = list(KEPT, () => [0, 0]);
   const grid = () => { const [cols, rows] = GRID[MEETS.indexOf(n)], cw = (2 * HALF - 1.1) / cols, deep = Math.min(2.9, FIELD / rows); return { cols, rows, cw, deep, wire: Math.min(0.2, cw * 0.13), x: c => LEFT + 0.75 + (c + 0.86) * cw, z: r => TRUNK - 0.35 - (r + 0.5) * deep }; };
   const judge = () => (law ??= meet.run({ meet: n }).values), total = () => reading(n, 0).meant, X = v => (v - total_) / half * HALF;
@@ -68,7 +68,7 @@ export function createMeet(stage, kit) {
     const want = MEETS.includes(set.meet) ? set.meet : MOST;
     if (want !== n) { n = want; out.forEach(i => i >= n && out.delete(i)); changed(); }
     const t = smooth(2.05, 2.95, level), v = view(room, unit, t);
-    stretch = v.stretch; group.position.set(0, UP, 0); group.scale.set(1, 1, stretch);
+    stretch = v.stretch; low = !small && v.wide < 440; group.position.set(0, UP, 0); group.scale.set(1, 1, stretch);
     for (const m of [balls.mesh, beads.mesh]) m.scale.z = 1 / stretch;
     veil.material.color.setRGB(...style.sky, THREE.SRGBColorSpace); veil.material.opacity = smooth(1.3, 1.68, level);
     moving = !still && !held && (level > 2.95 || (level > 1.95 && level < 2.05));
@@ -110,10 +110,10 @@ export function createMeet(stage, kit) {
     b.set(one, there ? at([0, USUAL / half * HALF, 0.02, h(0.12), ...ONE]) : null);
 
     /* the door's marks: always as many, from nothing to the largest sum, so the more there are on the wire the further apart. Too close to be told apart they are one line */
-    const apart = stepOf(n) / half * HALF, lies = apart > 0.085, a0 = Math.max(0, Math.ceil((total_ - half) / stepOf(n))), low = [0.02, 0.05], thin = Math.min(0.028, apart * 0.2);
-    b.set(rule, cut([X(0), X(n * LARGEST), ...low, ...(lies ? [MARKS[1] - 0.03, MARKS[1]] : [MARKS[1] - 0.14, MARKS[1]])]));
+    const apart = stepOf(n) / half * HALF, lies = apart > 0.085, a0 = Math.max(0, Math.ceil((total_ - half) / stepOf(n))), flush = [0.02, 0.05], thin = Math.min(0.028, apart * 0.2);
+    b.set(rule, cut([X(0), X(n * LARGEST), ...flush, ...(lies ? [MARKS[1] - 0.03, MARKS[1]] : [MARKS[1] - 0.14, MARKS[1]])]));
     b.tint(rule, 'mark', 'ink', lies ? 0.6 * t : 0);
-    marks.forEach((q, k) => { const i = a0 + k, x = X(i * stepOf(n)); b.set(q, lies && i <= STEPS && x < HALF - 0.02 ? at([x - thin, x + thin, ...low, ...MARKS]) : null); b.tint(q, 'mark', 'ink', 0.6 * t); });
+    marks.forEach((q, k) => { const i = a0 + k, x = X(i * stepOf(n)); b.set(q, lies && i <= STEPS && x < HALF - 0.02 ? at([x - thin, x + thin, ...flush, ...MARKS]) : null); b.tint(q, 'mark', 'ink', 0.6 * t); });
     b.set(meant, at([-0.028, 0.028, 0.02, mix(0.26, 0.17, t), mix(DOOR[0] - 0.3, CHAIN[0] - 0.3, t), DOOR[1] - 0.1]));
     { const x = X(from); b.set(end, t > 0.9 && Math.abs(x) < HALF ? at([x - 0.014, x + 0.014, 0.02, 0.06, CHAIN[1], MARKS[0]]) : null); }
     /* what a sum takes, here and by an adder */
@@ -169,7 +169,7 @@ export function createMeet(stage, kit) {
     if (by_ < 1 || (level_ > 2.02 && level_ < 2.98)) return [];
     const names = labelsOf('blocks', 'analog'), l = (id, x, z, more) => ({ id, text: names[id], at: [x * K, UP + 0.2 * K, z * stretch * K], w: 1, ...more }), i = mine(), p = pieceBox(i), back = out.size ? [l('back', HALF - 1.3, idea() ? CHAIN[0] - 0.4 : BACK + 0.4, { text: say('backAll'), is: 'does', do: () => { out.clear(); changed(); }, on: true })] : [];
     const own = [...(p ? [{ id: 'piece', text: names.piece, at: [(p[0] + p[1]) / 2, p[3], (p[4] + p[5]) / 2], w: 1 }] : []), l('meant', 0, idea() ? CHAIN[0] - 0.3 : DOOR[0] - 0.3), ...back];
-    if (idea()) return [...own, l('reads', spread()[1] + 0.3, BEADS + 0.5, { beside: true, on: true })];
+    if (idea() || low) return [...own, l('reads', spread()[1] + 0.3, BEADS + 0.5, { beside: true, on: true })];
     return [...own, ...(small ? [] : [l('wire', 4.6, TRUNK), l('one', USUAL / half * HALF + 0.1, (ONE[0] + ONE[1]) / 2, { beside: true, on: true }), l('reads', spread()[1] + 0.3, BEADS + 0.6, { beside: true, on: true })]), ...(small ? [l('price', LEFT + 5.35, COST[1] + 0.1, { beside: true, on: true, text: names.costs })] : [l('price', LEFT + judge().takes * 5.2 + 0.15, COST[0] - 0.05, { beside: true, on: true }), l('adder', LEFT + 5.35, COST[1] + 0.05, { beside: true, on: true })])];
   }
   const place = { group, update, holds, pick, labels, bars: () => [], telling, spots, values: fillOf,
