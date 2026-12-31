@@ -11,7 +11,7 @@ const ARC = 36, PALER = '#5a678f', STEPS = 20, SLOWEST = 0.04, FASTEST = 1.2, pa
 const learned = u => runEngine(turning, { pace: pace(u) }).values, FIRST = learned(0).behind;
 export const TICKS = figure('shared-memory-measured', 'near').value, ticks = u => Math.round(TICKS * clamp(u));   // a number from the near half of the memory that all cores share, in the time of a sum each
 /* pushed one way, then the other, then no more. At first most happens, and so it does once it is let go: there the hand goes slowly */
-const TURNS = 0.4, STOPS = 0.58, triesAt = u => (u < TURNS ? ONE * (u / TURNS) ** 2 : u < STOPS ? ONE + OTHER * (u - TURNS) / (STOPS - TURNS) : ONE + OTHER + HIDDEN * ((u - STOPS) / (1 - STOPS)) ** 2.4), remembered = u => runEngine(twice, { tries: triesAt(clamp(u)) }).values;
+export const STOPS = 0.64; const TURNS = 0.48, triesAt = u => (u < TURNS ? ONE * (u / TURNS) ** 2 : u < STOPS ? ONE + OTHER * (u - TURNS) / (STOPS - TURNS) : ONE + OTHER + HIDDEN * ((u - STOPS) / (1 - STOPS)) ** 2.4), remembered = u => runEngine(twice, { tries: triesAt(clamp(u)) }).values;
 const works = {
   hand: u => ({ pace: pace(u) / SLOWEST, behind: learned(u).behind / FIRST }),
   chip: u => ({ ticks: Math.max(1, ticks(u)) }),
@@ -20,7 +20,7 @@ const works = {
 
 export default {
   works,
-  look: { field: ['#16244a', '#2c3f70'], dark: true, night: true, zoom: 0.84, up: 3, tilt: 0.12, turn: 0.2, key: 2.6, rim: ['#9db8ff', 2.4], show: 0.5 },
+  look: { field: ['#16244a', '#2c3f70'], dark: true, night: true, zoom: 0.84, up: 3, tilt: 0.12, turn: 0.2, key: 2.6, rim: ['#9db8ff', 2.4], show: 0.45 },
   /* the world goes round, and the arrow in the middle is what was learned of it: it points at where the world was. What lies between the two is red, and as long as the engine says. The pale one at its
      tip is the world as it was learned, and fades as the lesson does */
   hand: h => {

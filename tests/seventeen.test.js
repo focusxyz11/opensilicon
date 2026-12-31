@@ -22,7 +22,8 @@ import wait from '../engines/wait.js';
 import { FITS } from '../engines/today.js';
 import cast, { CHIPS, dayOf, LATER } from '../engines/cast.js';
 import { COMES, FLOOR, monthsAt, STEP } from '../cards/fluid-sides.js';
-import { missOf } from '../cards/perfect-sides.js';
+import { FAR, HIGH, missOf } from '../cards/perfect-sides.js';
+import { STOPS } from '../cards/time.js';
 import exhaust from '../engines/exhaust.js';
 import line, { evenly, MOST as SIXTH } from '../engines/line.js';
 import { LIGHT } from '../engines/rebound.js';
@@ -163,7 +164,7 @@ test('Time: a faster world leaves what was learned of it further behind, as the 
   const F = k => figure('two-memories-of-a-hand', k).value, at = tries => runEngine(twice, { tries }).values, end = ONE + OTHER; assert.ok(at(ONE - 1).slow > 3 * at(ONE - 1).quick && at(ONE - 1).back > 0.7);
   assert.ok(at(end).push === 0 && at(end).back < 0 && at(end).slow > 0.2 && at(end).quick < -0.4, 'it seems gone'); assert.ok(at(end + HIDDEN).back > 0.2 && Math.abs(at(end + HIDDEN).quick) < 0.001, 'and comes back'); for (let n = 0; n < end; n++) { const a = at(n), b = at(n + 1); assert.ok(Math.abs(b.quick - F('quick') * a.quick - F('learns') * (a.push - a.back)) < 1e-9 && Math.abs(b.slow - F('slow') * a.slow - F('learnsSlow') * (a.push - a.back)) < 1e-9, `${n}`); }
   const groups = [], spot = () => { const v = { x: 0, set(x, y, z) { Object.assign(v, { x, y, z }); }, setScalar() {} }; return v; }, node = () => ({ position: spot(), rotation: {}, scale: spot() }), handSet = CARDS.time.beyond({ T: any, ink: '', group: () => { const g = node(); groups.push(g); return g; }, mat: () => any, mesh: node, many: () => any }), offs = [];
-  for (let k = 0; k <= 40; k++) { handSet(k / 40, 0, 0); offs.push([groups.at(-1).position.x, beyond(k / 40).off]); } const wide = offs[0][0]; assert.ok(wide > 5 && offs.every(([x, off]) => Math.abs(Math.abs(x) / wide - off) < 0.0051 && Math.abs(x) < 20) && offs.at(-1)[0] < 0, 'it ends on the side that it once pushed to'); const [, closer] = groups, big = u => { closer.scale.setScalar = v => { closer.s = v; }; handSet(u, 0, 0); return closer.s; }; assert.ok(big(0) === 1 && big(0.57) === 1 && big(0.72) > 1.5 && big(1) === big(0.72), 'once it is let go one comes closer');
+  for (let k = 0; k <= 40; k++) { handSet(k / 40, 0, 0); offs.push([groups.at(-1).position.x, beyond(k / 40).off]); } const wide = offs[0][0]; assert.ok(wide > 5 && offs.every(([x, off]) => Math.abs(Math.abs(x) / wide - off) < 0.0051 && Math.abs(x) < 20) && offs.at(-1)[0] < 0, 'it ends on the side that it once pushed to'); const [, closer] = groups, big = u => { closer.scale.setScalar = v => { closer.s = v; }; handSet(u, 0, 0); return closer.s; }; assert.ok(big(0) === 1 && big(STOPS) === 1 && big(STOPS + 0.14) > 1.5 && big(1) === big(STOPS + 0.14), 'once it is let go one comes closer');
 });
 
 test('Compute: both threads in the hand and every part on the chip lie as the engines say, the straight ones are as long as the threads, and tries pass the idea while the words say so', () => {
@@ -463,15 +464,15 @@ const visit = async (server, hash, width = 1280, height = 800) => {
 /* the names in the list that can be read: clear, and on the page if it is scrolled */
 const read = page => page.evaluate(() => [...document.querySelectorAll('.ask-list li button')].filter(e => { let o = 1; for (let x = e; x; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o > 0.95 && getComputedStyle(e).visibility === 'visible' && e.getBoundingClientRect().height > 10; }).length);
 
-test('perfect, what the machines do: nothing is off on paper and today, the rest misses the roof as far as the law says, and as many are red as go wrong', () => {
+test('perfect, what the machines do: nothing is off on paper and today, the rest misses the middle of the glass as far as the law says, and those that end outside it are as many as go wrong', () => {
   const { sides } = CARDS.perfect, { works } = sides, us = [0, 0.2, 0.4, 0.6, 0.8, 1], analog = again => runEngine(wait, { answers: 1, machine: MACHINES.findIndex(m => m.id === 'analog'), again }).values;
   assert.deepEqual(us.map(u => works.ai(u).again), [1, 2, 3, 4, 5, 6]);
   for (const u of us) { const now = works.ai(u), law = analog(now.again); assert.ok(Math.abs(now.wrong - law.wrong) < 1e-9 && Math.abs(now.joules / now.per / law.energy - 1) < 0.05, 'the machine of the race, as it stands there'); assert.deepEqual([works.hand(u).wrong, works.beyond(u).wrong], [0, 0]); assert.ok(works.chip(u).wrong <= now.wrong && works.beyond(u).joules > 10 * now.joules); }
   const off = us.map(u => missOf('ai', works.ai(u).again)); assert.ok(off.every((x, i) => !i || x < off[i - 1]) && off[0] > 1 && off[2] < 1, 'over the edge once, and back under it'); assert.equal(missOf('hand', 1), 0); assert.ok(missOf('chip', 1) < off[0]);
   const any = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : any), apply: () => any, construct: () => any });
-  for (const [scene, u] of [['hand', 0], ['chip', 0], ['ai', 0], ['ai', 0.2], ['ai', 0.4], ['ai', 1], ['beyond', 1]]) {
+  for (const [scene, u] of [['hand', 0], ['beyond', 1], ...['chip', 'ai'].flatMap(k => us.map(u => [k, u]))]) {
     const columns = [], set = sides[scene]({ T: any, box: 'box', cyl: 'cyl', group: () => any, mat: () => any, mesh: () => any, blend: (a, b, t) => t, many: geo => ({ put: (i, p, size, r, red) => { if (geo === 'cyl') columns[i] = { top: p[1] + size[1] / 2, red }; }, done: () => {} }) }); set(u, 0, 0);
-    const tops = columns.map(c => c.top), wide = Math.max(...tops) - Math.min(...tops), red = columns.filter(c => c.red > 0.5).length; assert.equal(columns.length, 10); assert.equal(red, Math.round(works[scene](u).wrong / 10), `${scene} ${u}`); assert.ok(['hand', 'beyond'].includes(scene) ? wide < 1e-9 : wide > 1, `${scene}: ${wide}`);
+    const tops = columns.map(c => c.top), wide = Math.max(...tops) - Math.min(...tops), red = columns.filter(c => c.red > 0.5).length; assert.equal(columns.length, 10); assert.equal(red, Math.round(works[scene](u).wrong / 10), `${scene} ${u}`); assert.ok(columns.every(c => c.red > 0.5 === Math.abs(c.top - HIGH) > FAR), 'red is what ends outside the glass'); assert.ok(['hand', 'beyond'].includes(scene) ? wide < 1e-9 : wide > 1, `${scene}: ${wide}`);
   }
 });
 test('fluid, what the machines do: on its first day a cast mind already lacks a better one, and its own words say why', () => {
