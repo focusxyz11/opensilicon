@@ -148,9 +148,9 @@ export function createAcross(stage, kit) {
   /* the row of numbers taken hold of, or anything on the chip: it goes with the hand. Let go over the edge, the picture goes on to that chip. On the chain the
      chip that is seen is moved along it */
   function grab({ o, d }) {
-    const hit = pick(o, d, {});
-    if (!hit) return null;
-    if (hit.key === 'chain') return ray => { const p = onLevel(ray.o, ray.d, UP + 0.28 * N), i = p && tileOf(p); if (i !== null && i !== undefined && i !== here) { go(i); gone = i - 0.18; rests = PAUSE; } };
+    const hit = pick(o, d, {}), on = !hit && onLevel(o, d, UP + TOP * N);   // between two strips it is still the chip
+    if (shown < 1 || (!hit && !(on && Math.abs(on[0]) < SEEN * N && on[2] > BACK * deep * N && on[2] < (BACK + DEEP) * deep * N))) return null;
+    if (hit?.key === 'chain') return ray => { const p = onLevel(ray.o, ray.d, UP + 0.28 * N), i = p && tileOf(p); if (i !== null && i !== undefined && i !== here) { go(i); gone = i - 0.18; rests = PAUSE; } };
     const where = ray => onLevel(ray.o, ray.d, UP + RIDE * N)?.[0] / N;
     let was = where({ o, d });
     held = whileHeld(() => { held = false; });
