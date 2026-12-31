@@ -6,7 +6,7 @@ import { chance, mix, smooth, createBalls } from '../stack/parts.js';
 import { latticeOf, sticks } from './atom.js';
 
 export const COME = 26, SHARE = 0.5;   // in a moment; of them, those that get through
-const MOMENT = 10, EACH = 0.33, CROSS = 2.7, ROLL = 1.5, ROWS = [9.6, 13.1, 16.6, 20.1], PITCH = 4.1, FIRST = -43.6, OUT = 33, FACE = 4.2, R = 1.35, START = 48 * MOMENT + 2.45;   // s for a moment, from one electron to the next, through the crystal, and into its row; where the rows lie; START: a moment with rows that lie there, unlike each other
+const MOMENT = 10, EACH = 0.3, CROSS = 2.7, ROLL = 2.4, ROWS = [9.6, 13.1, 16.6, 20.1], PITCH = 4.1, FIRST = -43.6, OUT = 33, FACE = 4.2, R = 1.35, START = 48 * MOMENT + 2.65;   // s for a moment, from one electron to the next, through the crystal, and into its row; where the rows lie; START: a moment with rows that lie there, unlike each other
 const lot = (m, i, k) => { const v = Math.sin((m * 26 + i) * 12.9898 + k * 78.233 + 4.7) * 43758.5453; return v - Math.floor(v); };
 /* who gets through in the m-th moment: for each its place in the row, or -1 */
 export const through = m => { let n = 0; return Array.from({ length: COME }, (_, i) => (lot(m, i, 0) < SHARE ? n++ : -1)); };
@@ -33,12 +33,12 @@ export function atom(stage, group, b) {
           const u = s - m * MOMENT - i * EACH, k = j * COME + i; let x, y, d = FACE, r = 1.3;
           if (u <= 0) return run.put(k, 0, 0, 0, 0);
           if (n < 0) {   // it turns round somewhere on the way
-            const far = mix(-24, 24, lot(m, i, 1)), v = u / (CROSS * (far + 49) / (OUT + 49)), p = v < 1 ? 1 - (1 - v) ** 2 : 1 - (v - 1) ** 2 * 0.6;
-            x = mix(-49, far, Math.max(0, p)); [y, d] = at(m, i, x); r *= smooth(0, 0.08, v) * (p > 0 ? smooth(0, 0.12, p + (v < 1 ? 1 : 0)) : 0);
+            const far = mix(-24, 24, lot(m, i, 1)), v = u / (1.7 * CROSS * (far + 49) / (OUT + 49)), p = v < 1 ? 1 - (1 - v) ** 2 : 1 - (v - 1) ** 2 * 0.6;
+            x = mix(-49, far, Math.max(0, p)); [y, d] = at(m, i, x); r *= smooth(0, 0.08, v) * (v < 1 ? 1 : smooth(0, 0.2, p));
           } else if (u < CROSS) { x = mix(-49, OUT, u / CROSS); [y, d] = at(m, i, x); r *= smooth(0, 0.06, u / CROSS); } else {
             /* down at the right end of its row, and along it to where the last one lies */
             const v = Math.min(1, (u - CROSS) / ROLL), [y0, d0] = at(m, i, OUT), slot = FIRST + n * PITCH, f = smooth(0, 0.42, v), g = Math.max(0, (v - 0.3) / 0.7), going = 1 - (1 - g) ** 2;
-            x = v < 0.3 ? mix(OUT, 40, Math.sin(v / 0.3 * Math.PI / 2)) : mix(40, slot, going); y = mix(y0, 0.62 + R, f * f); d = mix(d0, z, f); r = mix(1.3, R, f) * smooth(2.85 + n * 0.02, 2.5 + n * 0.02, over);
+            x = v < 0.3 ? mix(OUT, 40, Math.sin(v / 0.3 * Math.PI / 2)) : mix(40, slot, going); y = mix(y0, 0.62 + R, f * f); d = mix(d0, z, f); r = mix(1.3, R, f) * smooth(3.1 + n * 0.02, 2.7 + n * 0.02, over);
           }
           run.put(k, x, y, d, r);
         });
