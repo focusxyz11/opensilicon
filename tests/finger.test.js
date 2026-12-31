@@ -28,6 +28,11 @@ test('on a phone a finger that goes up or down over the words goes to the layer 
     assert.equal((await swipe(0, -12)).hash, '#blocks-stack', 'a finger that hardly moved means nothing'); assert.equal((await swipe(0, -430)).hash, '#gate-stack', 'one layer, however far'); assert.equal((await swipe(0, 90)).hash, '#blocks-stack');
     assert.equal((await swipe(0, -90, '.caption .there, .caption .other, .caption button')).hash, '#gate-stack', 'it may begin on a word that can be tapped'); assert.equal((await swipe(0, 90, '.caption .there, .caption .other, .caption button')).hash, '#blocks-stack');
     const side = await swipe(90, 8); assert.equal(side.hash, '#blocks-stack'); assert.ok(Math.abs(side.turn) > 0.2);
+    /* it stays as the hand left it for as long as one stays; the next layer is met as it was drawn, and the browser's Back finds the one before as it was left */
+    const eye = () => page.evaluate(() => ['turn', 'tilt'].map(k => window.__lab.dials.value(k))), left = await eye(); assert.equal(left[0], side.turn);
+    await page.evaluate(() => window.__lab.go('gate/stack')); await page.waitForFunction(() => location.hash === '#gate-stack', null, { timeout: 60000 }); assert.deepEqual(await eye(), [0, 0]);
+    await page.goBack(); await page.waitForFunction(() => location.hash === '#blocks-stack' && window.__lab.dials.settled(), null, { timeout: 60000 }); assert.deepEqual(await eye(), left);
+    assert.equal((await swipe(0, -90)).hash, '#gate-stack'); assert.deepEqual(await eye(), [0, 0]); assert.equal((await swipe(0, 90)).hash, '#blocks-stack');
     /* inside a layer, where no way between two can be seen, and out at the top and in again */
     await page.evaluate(() => window.__lab.be('gate/real')); await frames(30); assert.equal((await swipe(0, -90)).hash, '#switch-real');
     await page.evaluate(() => window.__lab.be('mind/stack')); await frames(30); assert.equal((await swipe(0, 90)).hash, '#stack'); assert.equal((await swipe(0, -90)).hash, '#mind-stack');
