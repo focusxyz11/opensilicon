@@ -3,7 +3,7 @@
 export default {
   larger: {
     name: 'How many can meet?',
-    lead: 'Let fewer meet, or more, and watch the beads.',
+    lead: 'Let fewer meet. Watch the beads.',
     body: [
       'Here is one wire. [[Every cream piece|piece]] at it is a number of the mind, and lets through a current as large as itself. All the currents run together into [[the same wire|wire]], and what comes out in front is their sum. The blue bar shows the end of it, seen close.',
       'Then the door has to say how much that is. [[A bead|reads]] falls on the mark the door takes it for. Every bead is the same sum, read once more. [[The line|meant]] is where all of them should lie.',
@@ -30,7 +30,7 @@ export default {
     keeps: 'How long each piece is, how much it trembles, and so where every bead falls.',
     guess: 'That no number takes away, so that the row only ever goes forward. That the marks reach to the largest sum there could be. And how much each piece trembles: carried over from another kind of memory, a month after it was written.'
   },
-  labels: { piece: 'a number', wire: 'here they meet', reads: 'what was read', meant: 'the right sum', one: 'one number', price: 'what one number costs', adder: 'and with an adder', costs: 'what one costs' },
+  labels: { piece: 'a number', reads: 'what was read', meant: 'the right sum', one: 'one number', price: 'what one costs', adder: 'an adder' },
   parts: {
     piece: { name: 'a number of the mind: {k}', line: 'Click it, and it is missing from the sum.' },
     wire: { name: 'the wire', line: 'All {meets} currents run together in it.' },
