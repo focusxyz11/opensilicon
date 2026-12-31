@@ -13,7 +13,7 @@
    another one of it; supply, the voltage of a borrowed gate; room, how closely contacts lie; lets, how open one is; veins, how far vessels have come in. asked: how many answers at once;
    piled: how many pieces lie on each other where a fold is in.
    Somebody may need a machine here too (lab/needs.js), and it is the same person as in the lab, on the same visit: need, been: whether anything was seen here yet.
-   Address: `#switch~gate`, `#blocks~both`, `#~gate+fold`: whoever is sent it finds the same machine. At the whole a layer is pulled over the
+   Address: `#switch~gate`, `#blocks~both`, `#~gate+fold`: whoever is sent it finds the same machine, and every step has its own, written when it is taken (mark). At the whole a layer is pulled over the
    line as it lies there, and back again. */
 
 import { createStage } from '../kit/stage.js';
@@ -109,7 +109,7 @@ const table = el('table', 'tried'), tried = new Set(), rows = new Map();
 const rowFor = p => { if (!rows.has(p)) { const q = el('tr'), name = el('th', '', afterOf(p)), of = ['all', 'energy', 'room', 'warm'].map(() => el('td')); name.scope = 'row'; q.append(name, ...of); rows.set(p, { q, of }); } return rows.get(p); };
 control.append(...Object.values(HANDS).map(h => h.root), alive, race, table); controls.append(control); foot.append(controls);
 frame.append(names, ...heads.map(h => h.root), seam, link, needs.layer, caption, foot, tip);
-let over = null, aim = null, close = null, wanted = null, before = performance.now(), frames = 0, t = 0, pointed = null, hold = null, lastHash = null, floor = 0, keepSeam = 0, parts = [], taken = null, asked = 1, piled = FLAT, was_ = 1, is_ = 1, moved = null, held = null, cutting = null;   // parts: what is borrowed; taken: the name of that; moved: the part that came or went last
+let over = null, aim = null, close = null, wanted = null, before = performance.now(), frames = 0, t = 0, pointed = null, hold = null, floor = 0, keepSeam = 0, parts = [], taken = null, asked = 1, piled = FLAT, was_ = 1, is_ = 1, moved = null, held = null, cutting = null;   // parts: what is borrowed; taken: the name of that; moved: the part that came or went last
 const spine = createSpine(frame, { onGo: i => go(i), onHome: () => go(null), onOver: i => { over = i; } }), ways = createWays(frame, 'brain');
 const TAKES = LAYERS.map(l => ({ much: say(`layers.${l.id}.much`), of: say(`layers.${l.id}.of`), new: false }));
 const has = p => !!p && parts.includes(p);
@@ -127,16 +127,20 @@ function serve(on, who = need.who) { Object.assign(need, { who, taken: on }); ke
    Whoever is there, it is him, as long as nobody else is being served */
 let learner = null, days = 0, byItself = false;
 const whoIs = () => (has('web') && !need.taken ? 'voice' : need.who), learnt = () => { const { his, old } = learner.knows, { all } = learner; return { his: his / all.his, old: old / all.old }; }, webFill = () => { const q = learner ? learnt() : { his: 0, old: 1 }; return { day: Math.round(days), ease: Math.round(V('ease') * 100), dreams: Math.round(Math.round(V('rest') * DREAMS) * SAID.borrow.web.his.length * SAYS), lost: Math.round((1 - q.old) * 100), words: learner ? learner.state.words.length - 1 : 0, size: ofBrain('large-ones-forget', 'size'), least: ofBrain('large-ones-forget', 'least'), most: ofBrain('large-ones-forget', 'most') }; };
-/* these parts lie in the machine from now on, and no other; the line makes room, so that they are seen where they lie */
-function take(those) {
-  look(null); if (those.includes('gate') && !has('gate')) dials.jump('supply', those.length > 1 ? SHOWN : V_TOP);   // among others it comes as low as it goes well
-  if (those.includes('veins') && !has('veins')) dials.jump('stream', 1);
+/* these parts lie in the machine from now on, and no other; the line makes room, so that they are seen where they lie. again: they come with a step back, and what a hand
+   had set for them stands as it was left */
+const lay_ = new Set();
+function take(those, again = false) {
+  const fresh = p => those.includes(p) && !has(p) && !(again && lay_.has(p));
+  look(null); if (fresh('gate')) dials.jump('supply', those.length > 1 ? SHOWN : V_TOP);   // among others it comes as low as it goes well
+  if (fresh('veins')) dials.jump('stream', 1);
+  const learns = fresh('web'); for (const p of those) lay_.add(p);
   moved = those.find(p => !has(p)) ?? parts.find(p => !those.includes(p) && beside(those, p).length > those.length) ?? null;
   if (those.includes('fold') && piled === FLAT && those.some(p => p === 'contact' || p === 'cell')) piled = FLAT + 2;
-  parts = those; taken = setOf(those); saidKey = ''; for (const p of ['gate', 'veins', 'web']) dials.set(p, has(p) ? 1 : 0); if (has('web')) { learner ??= createLearner({ old: SAID.borrow.web.old.map(q => q.split(' ')), his: SAID.borrow.web.his.map(q => q.split(' ')), seed: batch }); if (moved === 'web') { days = 0; byItself = true; } }
+  parts = those; taken = setOf(those); saidKey = ''; for (const p of ['gate', 'veins', 'web']) dials.set(p, has(p) ? 1 : 0); if (has('web')) { learner ??= createLearner({ old: SAID.borrow.web.old.map(q => q.split(' ')), his: SAID.borrow.web.his.map(q => q.split(' ')), seed: batch }); if (learns) { days = 0; byItself = true; } }
   const next = has('cell') ? 3 : has('contact') ? 2 : has('fold') ? 4 : 1; if (next !== is_) { was_ = V('turned') > 0.5 ? is_ : was_; is_ = next; dials.jump('turned', 0); dials.set('turned', 1); }
   for (const k of [...(those.length === 2 ? those : []), taken]) if (k) { tried.delete(k); tried.add(k); }   // beside two together, what each does alone
-  byHand = false; dials.set('seam', restOf(aim)); been = true;
+  byHand = false; dials.set('seam', restOf(aim)); been = true; mark();
 }
 const add = p => { if (!has(p)) take(beside(parts, p)); };
 /* the part that has something to say at this layer although it was put in at another, or null */
@@ -164,10 +168,10 @@ function look(thing) {
   if (thing) { const s = small() ? 0.7 : 1 - 2 * 344 / W; dials.set('seam', thing.side ? Math.min(keepSeam, -s) : Math.max(keepSeam, s)); }   // it gets the room it needs
   if (thing) close = thing;
   dials.set('near', thing ? 1 : 0); trust(false);
-  leaving_ = !thing;
+  leaving_ = !thing; wanted = null; mark();
 }
 let leaving_ = false;
-function go(k) { if (k !== null && (k < 0 || k >= COUNT)) return; look(null); if (small() && k !== aim) byHand = false; if (!byHand && stacks[0] && dials.target('seam') !== restOf(k)) dials.set('seam', restOf(k)); aim = k; if (k !== null) been = true; }
+function go(k) { if (k !== null && (k < 0 || k >= COUNT)) return; look(null); if (small() && k !== aim) byHand = false; if (!byHand && stacks[0] && dials.target('seam') !== restOf(k)) dials.set('seam', restOf(k)); aim = k; if (k !== null) been = true; mark(); }
 function steer() {
   const open = V('open'), deep = V('deep'), there = Number.isInteger(deep);
   if (V('near') > 0.3 && leaving_) return;
@@ -474,28 +478,42 @@ function be(hash) {
   close = null; leaving_ = false; dials.jump('near', 0);
   if (stacks[0] && !byHand) dials.set('seam', restOf(aim));
   if (own !== taken) { take(partsOf(own)); for (const p of ['gate', 'veins', 'web']) dials.jump(p, has(p) ? 1 : 0); dials.jump('turned', 1); if (has('gate')) dials.jump('supply', SHOWN); }
-  const side = id === 'small' && k === MIND && has('web') && stacks[1] ? 1 : [0, 1].find(s => id && at(s)?.spots(Math.max(0, k)).some(q => q.id === id && !q.door)); wanted = id && side === undefined && !stacks[0] ? id : null;
-  if (side !== undefined) look({ side, id });
+  wanted = k < 0 ? null : id ?? null; here = null; write('replaceState');
 }
-/* Back goes to the layer, or out of the thing, where one was before; what was borrowed stays borrowed */
-let returns = false;
+/* Every step a visitor takes is in the browser's history the moment it is taken, however long the picture is still on its way there: another layer, close to a thing and
+   away from it, a part that comes or goes. The address says where one is going, not how far one has come, and all that is done at once is one step. As in the lab
+   (kit/near.js); but here an address holds all there is to be there again, so nothing else is kept, and Back works after the page was loaded anew */
+let here = null, marked = false;
+const address = () => { const where = aim === null ? '' : `${LAYERS[aim].id}${wanted ? `.${wanted}` : close && !leaving_ ? `.${close.id}` : ''}`; return where || taken ? `#${where}${taken ? `~${taken}` : ''}` : ''; };
+function write(how) { const to = address(); if (to === here) return; here = to; history[how]({ brain: true }, '', to || location.pathname + location.search); }
+function mark() { if (marked) return; marked = true; queueMicrotask(() => { marked = false; write('pushState'); }); }
+/* Back, and forward: from wherever the picture is just now it goes to where that step was */
 addEventListener('popstate', e => {
   if (!e.state?.brain) return;
-  const [place, id] = location.hash.replace('#', '').split('~')[0].split('.'), k = LAYERS.findIndex(l => l.id === place), was = close && !leaving_; returns = true; lastHash = location.hash;
-  if (id || (k < 0 ? null : k) === aim) { if (id) be(`#${place}.${id}${taken ? `~${taken}` : ''}`); else if (was) look(null); } else go(k < 0 ? null : k);
+  here = location.hash;
+  const [where, own] = here.replace('#', '').split('~'), [place, id = null] = where.split('.'), k = LAYERS.findIndex(l => l.id === place), to = k < 0 ? null : k;
+  if ((own ?? null) !== taken) take(partsOf(own), true);
+  if (to !== aim) go(to); else if (close && !leaving_ && close.id !== id) look(null);
+  if (close?.id !== id || leaving_) wanted = id;
 });
-be(location.hash); addEventListener('hashchange', () => { if (location.hash !== lastHash) be(location.hash); });
+/* close to the thing that an address names, as soon as one stands before it and it is there */
+function arrive() {
+  if (!wanted || !stacks[0] || aim === null || V('open') !== 1 || V('deep') !== aim || V('turned') !== 1 || (close && close.id !== wanted)) return;
+  const side = wanted === 'small' && aim === MIND && has('web') ? 1 : [0, 1].find(s => at(s).spots(aim).some(q => q.id === wanted && !q.door));
+  if (side !== undefined) look({ side, id: wanted }); else if (stacks[is_]) { wanted = null; write('replaceState'); }
+}
+/* an address that was typed, or a link in the page; those that tell where to look are written as the lab writes them, `#package-stack` (kit/need.js), and mean that layer of this machine */
+be(location.hash); addEventListener('hashchange', () => { if (location.hash === here) return; const k = LAYERS.findIndex(l => location.hash.startsWith(`#${l.id}-stack`)); if (k < 0) be(location.hash); else { go(k); here = null; write('replaceState'); } });
 
 let opened = false;
 function tick(now) {
   if (opened) requestAnimationFrame(tick);
   const dt = Math.max(0, Math.min(0.05, (now - before) / 1000));   // a frame's own time may lie before the page's first look at the clock
   before = now; if (!still()) t += dt; SHARED.uTime.value = t;
-  steer(); if (!hold && (dials.target('open') !== V('open') || !Number.isInteger(V('deep')))) { dials.set('turn', 0); dials.set('tilt', 0); }
+  arrive(); steer(); if (!hold && (dials.target('open') !== V('open') || !Number.isInteger(V('deep')))) { dials.set('turn', 0); dials.set('tilt', 0); }
   dials.tick(dt, { still: still() });
   if (leaving_ && V('near') === 0) { close = null; leaving_ = false; }
   tell(); draw(dt); touch.hide();
-  if (dials.settled() && !hold && V('open') === (aim === null ? 0 : 1) && (aim === null || V('deep') === aim)) { const h = (aim === null ? taken ? '#' : '' : `#${LAYERS[aim].id}${close && !leaving_ ? `.${close.id}` : ''}`) + (taken ? `~${taken}` : ''); if (h !== lastHash || returns) { const at_ = q => q?.split('~')[0].replace('#', ''), on = lastHash !== null && !returns && at_(h) !== at_(lastHash); returns = false; lastHash = h; history[on ? 'pushState' : 'replaceState']({ brain: true }, '', h || location.pathname + location.search); } }
   frames++;
 }
 tick(performance.now()); opened = true; requestAnimationFrame(tick);
@@ -504,7 +522,7 @@ tick(performance.now()); opened = true; requestAnimationFrame(tick);
   const load = async f => { const r = await fetch(new URL(`../places/brain/data/${f}.json`, import.meta.url)); if (!r.ok) throw new Error(f); return r.json(); };
   const [whole, cut, gate] = await Promise.all(['whole', 'cut', 'gate'].map(load)), data = { whole, cut, gate };
   stacks[0] = createStack(stage, kit, [...upper(data), ...lower(data)]);
-  dials.set('seam', restOf(aim)); if (wanted) be(`#${LAYERS[aim].id}.${wanted}`);
+  dials.set('seam', restOf(aim));
   document.body.dataset.ready = '';
   await new Promise(r => setTimeout(r, 1500)); const more = createStack(stage, kit, TODAY.map((p, i) => i === MIND ? learned(p) : i === SWITCH ? joined(adds.switch, KEEPS) : i === PROBLEM ? veined(higher(adds.package), 'stacks') : i === BOX ? veined(p, 'box') : adds[LAYERS[i].id] ?? p)); more.group.visible = false; stacks[2] = more;   // while nobody waits for it
   await new Promise(r => setTimeout(r, 700)); const cell = createStack(stage, kit, TODAY.map((p, i) => i === MIND ? learned(p) : i === PROBLEM ? veined(sums.package, 'rim') : i === BOX ? veined(p, 'box') : sums[LAYERS[i].id] ?? p)); cell.group.visible = false; stacks[3] = cell;
